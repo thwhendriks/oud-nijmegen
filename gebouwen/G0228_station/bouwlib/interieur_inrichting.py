@@ -1,6 +1,8 @@
 """Windvang, plaatsbewijzen en wachtkamer. Sierprofielen zijn invulling C."""
 from math import cos, sin, pi
 from .geo import Stelsel
+from .interieur_detail import buis
+from .interieur_ramen import tweelicht, hek
 from .interieur_bogen import zuil, draai
 
 
@@ -120,8 +122,18 @@ def loketten(B, p):
         B.vlak("kap", [kap(x, k*pi/18) for k in range(19)])
     for k in range(n*3+1):
         x, yy, zz = kap(l+(r-l)*k/(n*3), pi/2)
-        draai(B, x, yy, zz, [(0, .14, "brons"), (.1, .065, "brons"),
-                             (.22, .13, "brons"), (.36, 0, "brons")], 5)
+        draai(B, x, yy, zz, [(0, .071, "brons"), (.095, .029, "brons"),
+                             (.186, .047, "brons"), (.238, .026, "brons"),
+                             (.257, .041, "brons"), (.302, .019, "brons"),
+                             (.325, 0, "brons")], 12)
+        for s in (-1, 1):
+            pad = [(x, yy, zz+.056), (x+.073*s, yy, zz+.064)]
+            for j in range(19):
+                a, w = j*.3927, .069-.0029*j
+                pad.append((x+s*(.088+w*sin(a)), yy, zz+.137-w*cos(a)))
+            buis(B, "brons", pad, .014, 6)
+            buis(B, "brons", [(x, yy, zz+.177), (x+s*.058, yy, zz+.218),
+                              (x+s*.087, yy, zz+.256)], [.014, .03, .003], 7)
     B.staaf("brons", kap(l, pi/2), kap(r, pi/2), .052, 6)
 
 
@@ -197,7 +209,7 @@ def wachtkamer(B, p):
 
 def wandwerk(B, p, st, lengte, gaten, naam):
     """Alle stijlen, boogjes en wandstroken afzetten op de werkelijke neggen."""
-    from .interieur_bogen import boog
+    from .interieur_bogen import boog, gestreept
     z = p.z if naam == "hal" else p.wz
     B.kies("betimmering" if naam == "hal" else "buffet")
     laag = []
@@ -208,23 +220,15 @@ def wandwerk(B, p, st, lengte, gaten, naam):
         aanzet = max(z for x, z in rand if x == l)
         deur = abs(voet-z) < .02
         if voet < z+2:
-            laag.append((l, r, voet))
+            laag.append((l, r, voet, top))
         if deur:
             glasdeur(B, st, hart, r-l, voet, aanzet-voet, True)
         else:
             B.sdoos(st, "steen", l-.1, r+.1, voet-.124, voet, d+.01, .11, rug=True)
-        for x in (l, hart, r):
-            b = .053 if x == hart else .076
-            B.sdoos(st, "snijwerk", x-b, x+b, voet, top if x == hart else aanzet,
-                    d+.011, .06)
-        n = max(2, round((aanzet-voet)/.54))
-        for i in range(1, n+1):
-            h = voet+(aanzet-voet)*i/n
-            B.sdoos(st, "brons", l, r, h-.016, h+.016, d+.017, d+.049)
-        if not deur:
-            for i in range(1, 10):
-                x = l+(r-l)*i/10
-                B.staaf("brons", st.p(x, voet, d+.012), st.p(x, aanzet, d+.012), .005)
+            # Bij de kopgevels eindigt het vleugeldak in de negge.
+            # Schuif het hele binnenkozijn daar tot op het pleistervlak.
+            zij = naam == "hal" and abs(st.n.x) > .99
+            tweelicht(B, st, l, r, voet, aanzet, top, max(d, -.031) if zij else d)
         begin = B.merk()
         boog(B, st, hart, aanzet, (r-l)/2, top-aanzet, .135, .065, n=12)
         if naam == "hal" and abs(st.n.x) > .99:
@@ -247,7 +251,7 @@ def wandwerk(B, p, st, lengte, gaten, naam):
                 B.sdoos(st, "snijwerk", x-.215, x+.215, z+3.99, z+4.23, .1, .24)
             if i in (2, 3):
                 b = p.m["deur_breedte_m"]*.78
-                laag.append((u-b/2, u+b/2, z))
+                laag.append((u-b/2, u+b/2, z, z+2.55))
                 paneel(B, st, u, b, z, 2.26, .119)
                 for k in (-1, 1):
                     paneel(B, st, u+k*b/4, b*.46, z+.19, 1.87, .154)
@@ -264,24 +268,37 @@ def wandwerk(B, p, st, lengte, gaten, naam):
         lijst = boven-.14
         B.sdoos(st, "steen", 0, lengte, lijst-.16, lijst, -.01, .345, rug=True)
         B.sdoos(st, "snijwerk", 0, lengte, lijst-.04, lijst+.05, .32, .385)
-        B.staaf("brons", st.p(0, lijst+.85, .31), st.p(lengte, lijst+.85, .31), .037)
-        for i in range(int(lengte/.19)):
-            x = i*.19
-            B.staaf("brons", st.p(x, lijst, .31), st.p(x, lijst+.85, .31), .014)
-        assen = sorted((l+r)/2 for l, r, voet in laag)
+        B.sdoos(st, "steen", 0, lengte, lijst-.15, lijst-.112, .33, .372)
+        for i in range(int(lengte/.094)):
+            x = i*.094
+            B.sdoos(st, "snijwerk", x, x+.053, lijst-.117, lijst-.038, .341, .367)
+        ramen = sorted((l+r)/2 for l, r, rand, d in gaten if min(q[1] for q in rand) > z+2)
+        for i, u in enumerate(ramen):
+            links = 0 if i == 0 else (u+ramen[i-1])/2
+            rechts = lengte if i == len(ramen)-1 else (u+ramen[i+1])/2
+            hek(B, st, u, min(u-links, rechts-u), lijst)
+            if i:
+                for h, k, b in [(0, .185, .129), (.185, .795, .094), (.795, .923, .134)]:
+                    B.sdoos(st, "steen", links-b, links+b, lijst+h, lijst+k, 0, .358)
+                if boven+.9 < p.top:
+                    q = st.p(links, boven+.9, .141)
+                    gestreept(B, q.x, q.y, q.z-.128, p.top-.07, .117)
+        assen = sorted((l+r)/2 for l, r, voet, _ in laag)
         for i, u in enumerate(assen):
             b = min(u-.23, lengte-u-.23, (assen[1]-assen[0])/2)
             boog(B, st, u, lijst-1.42, b*.93, .997, .26, .138, n=16)
-            if i:
-                x = (u+assen[i-1])/2
+            posities = [(u+assen[i-1])/2] if i else [u-b]
+            if i == len(assen)-1:
+                posities.append(u+b)
+            for x in posities:
                 B.sdoos(st, "steen", x-.14, x+.14, z, lijst-1.41, 0, .12)
                 B.sdoos(st, "snijwerk", x-.21, x+.21, lijst-1.59, lijst-1.37, 0, .2)
     for a, b, mat, uit in [(0, .18, "voet", .085), (.18, 1.25, "ruitjes", .042),
                            (1.25, 1.34, "steen", .075), (2.68, 2.81, "steen", .023),
                            (3.99, 4.12, "steen", .023), (5.66, 5.79, "steen", .024)]:
         start = 0
-        for l, r, voet in sorted(laag):
-            if voet < z+b:
+        for l, r, voet, top in sorted(laag):
+            if voet < z+b and top > z+a:
                 if l > start:
                     B.sdoos(st, mat, start, l, z+a, z+b, -.01, uit)
                 start = r

@@ -4,6 +4,7 @@ import tomllib
 from pathlib import Path
 import bpy
 from mathutils import Vector
+from . import interieur_detail
 from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen, interieur_uitvoer
 
 
@@ -49,10 +50,20 @@ class Plan:
                    kijk_graden=(160, 0, 0), brandpunt_mm=13.9,
                    verschuiving=(.045, .153), beeld_px=(16, 9))
         yield dict(naam="F33162", positie_m=(self.wl+.5, self.wv+.35, self.wz+1.6),
-                   kijk_graden=(35, 0, 0), brandpunt_mm=14.5,
-                   verschuiving=(0, .076), beeld_px=(16, 9))
+                   kijk_graden=(35, 0, 0), brandpunt_mm=13.27,
+                   verschuiving=(0, .09), beeld_px=(16, 9))
 
 
+        yield dict(naam="kapiteel", positie_m=(self.b-1.6, self.voor+1.95, self.kapiteel-.845),
+                   kijk_graden=(-57, 6, 0), brandpunt_mm=31, beeld_px=(16, 9),
+                   scherptediepte_m=2.05, diafragma=5.6)
+        lamp = self.kapiteel+(self.na-self.voor)/2-.23-8.55*self.straal
+        yield dict(naam="hanglamp", positie_m=(self.b-1.6, self.diep/2+3.1, lamp+.25),
+                   kijk_graden=(-68, 3.5, 0), brandpunt_mm=30, beeld_px=(16, 9),
+                   scherptediepte_m=3.46, diafragma=6.3)
+        yield dict(naam="venster", positie_m=(self.r["raamassen_m"][1]+1.5, self.v+4.18,
+                                             self.r["raam_dorpel_m"]+.42),
+                   kijk_graden=(-112, 14, 0), brandpunt_mm=20, beeld_px=(16, 9))
         yield dict(naam="ingang", positie_m=(self.r["raamassen_m"][1],
                                             -self.m["stoep_diepte_m"]+.33, self.z+1.57),
                    kijk_graden=(90, 0, 0), brandpunt_mm=20,
@@ -141,9 +152,9 @@ def dozen(B, schil, p):
           ["linkervleugel", None, a, None], p.wz, p.wtop)
 
 
-def licht(positie, richting, vermogen, maat):
+def licht(positie, richting, vermogen, maat, kleur=(1, .937, .83)):
     lamp = bpy.data.lights.new("Daglicht", "AREA")
-    lamp.energy, lamp.size = vermogen, maat
+    lamp.energy, lamp.size, lamp.color = vermogen, maat, kleur
     ob = bpy.data.objects.new(lamp.name, lamp)
     bpy.context.scene.collection.objects.link(ob)
     ob.location = positie
@@ -165,11 +176,25 @@ def bouw(scene, g, schil, buiten, opties, breed):
     controleer(B, p)
     binnen = render.maak_objecten(B, {k: p.data[k]["betrouwbaarheid"] for k in B.delen},
                                   klei=opties.klei)
-    licht((0, p.diep/2, p.top+.35), (0, 0, -1), 900, 6)
-    for x in (p.a+1.6, p.b+1.6):
-        licht((x, p.d+.65, p.top-2), (-.25, 1, -.62), 740, 3.2)
-        licht((x, p.achter-1, p.top-2), (0, -1, -.56), 435, 3)
-    licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1), (0, 1, -1), 470, 3)
+    for naam, ob in binnen.items():
+        interieur_detail.bekleed(ob.data, B.delen[naam])
+        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten"):
+            interieur_detail.polijst(ob.data)
+    interieur_detail.beeldhouwwerk(binnen, p, opties.klei)
+    koel = (.775, .876, 1)
+    licht((0, p.diep/2, p.top+.35), (0, 0, -1), 435, 7, koel)
+    for x in (p.a, p.b):
+        licht((x+2.36, p.d+.75, p.top-2.58), (-.46, 1, -.61), 685, 3.8)
+        licht((x-1.5, p.achter-.62, p.top-2.29), (.23, -1, -.4), 510, 4.1, koel)
+        h = p.kapiteel+(p.na-p.voor)/2-.23-9.83*p.straal
+        licht((x, p.diep/2, h), (0, 0, -1), 47, .54, (1, .624, .309))
+    licht((0, p.voor+.68, p.kapiteel-.48), (.15, 1, -.41), 403, 5, (.975, .897, .79))
+    licht((p.h-1, p.diep/2, p.kapiteel+1), (-1, -.21, -.47), 385, 4, koel)
+    for x in p.r["raamassen_m"]:
+        licht((x, p.v+.64, p.r["raam_dorpel_m"]+1.35), (.38, 1, -.67), 145, 2.45)
+    licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1.6), (0, 1, -.36), 348, 3, koel)
+    licht((p.wl+1.04, p.wv+1.23, p.wz+2.55), (1, .84, -.04), 250, 3)
+    licht(((p.wl+p.wr)/2, p.wa-.49, p.wz+2.8), (0, -1, -.22), 310, 5, koel)
     licht((-2, -p.m["stoep_diepte_m"]-1, p.z+2.7), (.75, 1, -.4), 340, 3)
     print(f"INTERIEUR {time.time()-t:.2f} s, hal y={p.v:.3f}..{p.achter:.3f}, vloer {p.z:.3f}")
     interieur_uitvoer.beelden(scene, p, B, schil, binnen, buiten, opties, breed)

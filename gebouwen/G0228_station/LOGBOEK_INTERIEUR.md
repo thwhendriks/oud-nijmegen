@@ -192,3 +192,39 @@ De hele voorbeeldmap is 33.317.233 bytes.
 Bouw 0,3 + 0,57 s. Snede 44,9 s op Metal. Volgende stap is beoordeling
 van de aansluiting en de onzekere plaats van de wachtkamer. In het issue
 is niets afgevinkt.
+
+## 19 december 2026 · ronde 7 · GPT-6 (Codex)
+
+17.02–17.16 CET. Vooraf de buitenkant 1fe65cb opgehaald en ingelezen.
+De indeling van de 48 openingen is gelijk aan ronde 6. Hal op middenbouw,
+risaliet en perronzijde, wachtkamer op linkervleugel en perronzijde.
+Geen nieuwe vraag aan de buitenkant. De drie eerder gemelde beperkingen
+(speklagen, voordeur, roosvenster) gelden nog.
+
+Op de uitsneden van F65730, F65731, F65733 en F33161 zijn over de bol
+kruisende draden te zien, dubbele vensterbogen met zeshoekig glas en
+ruitjes, hekpanelen met krullen en het metselverband op de gewelfribben.
+De schachten zijn op de foto's licht en glad. Nu 64 segmenten rond de
+schacht, met gelaste normalen en ingesneden voegen. De achtkante sokkel
+blijft hoekig. Leeuwachtige maskers en voluten in twee gedeelde mallen
+gemodelleerd. De koppen en de plaatsing op de hoeken zijn interpretaties.
+Voor de wachtkamer zijn de witte kolommen en donkere bladkransen van
+F33162 aangehouden. De twee zelf berekende kleurtexturen voor baksteen
+en glas zitten ook in de GLB. De fijnere reliëf- en lichtwerking zit in Cycles.
+
+Na de eerste vier werkrenders de gebogen manen en snuit verder bewerkt,
+steenkorrel toegevoegd, de kap van de lamp vrij in beeld gezet en de
+hekkrullen voorbij de eindspijlen gelegd. Na vijf nieuwe werkrenders de
+voet van de metselbundels gesloten, de spekbanden boven de deuren
+doorgetrokken en de nokkam van de loketten verfijnd. De uitsnede van
+F65730 verruimd en de wachtkamer meer invallend licht gegeven. Bij de
+kopgevels raakte de rug van het nieuwe binnenkozijn de leien. Na het
+ondieper maken van dat profiel geen contact meer met beide vleugeldaken.
+De bekende contacten met de losse banden in het risaliet blijven bestaan.
+
+Bouw 3,88 en 6,12 s. Werkrenders op Metal, 960 × 540, maximaal 32 samples
+en ruisonderdrukking. Kapiteel 22,5 s, lamp 32,5 s, raam 27,4 s, F65731
+32,6 s. Daarna lamp 35,7 s, kapiteel 36,3 s, F65730 34,2 s, raam 20,4 s
+en F33162 22,0 s. Tweede GLB teruggelezen met 47 objecten en 13 meshes.
+Laatste pasproef 248.220 vlakken vóór plaatsing van de mallen, bouw 5,61 s.
+Volgende ronde de beelden op volle maat toetsen en de uitvoer vernieuwen.

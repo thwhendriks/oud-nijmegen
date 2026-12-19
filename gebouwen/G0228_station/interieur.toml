@@ -27,7 +27,7 @@ methode = "Perspectiefpassing op zuilvoeten en kapitelen, rechte verticalen. x v
 betrouwbaarheid = "C"
 # afstand wand, fractie, oog, richting in graden, brandpunt in mm, verschuiving x en y
 F65731 = [0.85, 0.382, 2.90, 173, 13.8, 0.022, 0.114]
-F65730 = [0.93, 0.087, 2.10, 157, 27.1, 0.134, 0.071]
+F65730 = [0.93, 0.087, 2.10, 157, 23.8, 0.117, 0.080]
 
 # Klassen per Blender-object betreffen de herkenbare vorm. Plaats, profielmaten
 # en detaillering zijn schattingen C tenzij anders vermeld. Alle bronnen vóór 1930.
@@ -141,4 +141,36 @@ De binnenpui is circa een deurblad vóór de perronwand geplaatst. De kleine
 openingen boven het buffet zijn weergegeven als donkere nissen. De planken,
 roeden, paneelverdeling, beslag, kapitelen en lijstdikten zijn op het oog
 verdeeld binnen deze maten. Er zijn geen opmetingen van de detaillering.
+"""
+
+[masker]
+bron = "F65730 (kapiteel naast loketten), F65731 (sluitsteen en zuil) en F65733 (open muil), vóór 1930"
+methode = "Vier hoekmaskers afgewisseld met voluten. De kop beslaat ongeveer de halve schachtdiameter. Poten tot de halsring, bladpunten ongeveer een halve diameter lager. Uitwerking van snuit, manen en tenen en herhaling bij de sluitsteen zijn interpretaties."
+betrouwbaarheid = "C"
+
+[voluut]
+bron = "F65730 en F65731, vóór 1930"
+methode = "Dubbele krullen met middennerf en afhangende bladpunten tussen de dierkoppen, verdeeld over de ruimte tussen halsring en dekplaat. Diameter krul ongeveer een derde schachtdiameter. Achterzijde gespiegeld."
+betrouwbaarheid = "B"
+
+[detail]
+bron = "F65730, F65731, F65733, F33161 en F33162, vóór 1930"
+betrouwbaarheid = "C"
+methode = """
+F65730 toont boven de eivormige bol een kap van 1,2 boldiameter en een
+glimmende bus van ruim één boldiameter hoog. Kruisend draadnet, vier
+meridianen en geribde felsranden geschat uit de donkere lijnen. Beugel en
+katrol naar F65731, snoeren ingekort voor de toestand na de bouw.
+F33161 toont per bovenraam circa elf spijlen, omgekrulde einden, schoren
+en fijne tussenregels. Hoogte bijna een derde raambreedte. F65733 toont
+circa negen langwerpige zeskanten per licht met kleine ruitjes ertussen.
+Loodbanden, metaalprofielen en glasvariatie geschat. De kam boven de
+loketten op F65730 is uitgewerkt als bronzen palmetten van circa een
+halve zuildiameter breed, met twee spiegelende krullen. F65731 toont zes
+baksteenlagen per donkere band op de ingezette zuiltjes, F65733 lichtere
+lint- en stootvoegen op de gewelfribben. Geschat laagritme 67 mm met
+stenen van gemiddeld 184 mm, aangepast aan de omtrek. F33162 toont
+uitbuikende gekrulde bladranden op witgeschilderde kolommen.
+Kleur van lood, blauwgrijs ijzer en glimmend geelkoper en het verschil
+tussen koel invallend licht en warm opaalglas zijn vrije interpretaties.
 """

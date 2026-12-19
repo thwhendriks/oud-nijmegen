@@ -2,7 +2,7 @@
 from contextlib import contextmanager
 from pathlib import Path
 import bpy
-from . import geo, render, uitvoer
+from . import geo, render, uitvoer, interieur_detail
 
 
 def losse_band(p, mat, punten):
@@ -14,6 +14,8 @@ def losse_band(p, mat, punten):
 def opname(p, B, schil, binnen, buiten, naam, klei):
     selectie = geo.Bouwer()
     verborgen = []
+    mallen = {}
+    reliëfs = [ob for k, ob in binnen.items() if k not in B.delen]
     kaart = naam == "betrouwbaarheid"
     entree = naam == "ingang"
 
@@ -84,12 +86,25 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
                 if mat != "matglas" or not deuropening(punten):
                     selectie.vlak(mat, punten)
 
+    if kaart:
+        for ob in reliëfs:
+            if ob.data not in mallen:
+                mallen[ob.data] = ob.data.materials[0]
+                ob.data.materials[0] = bpy.data.materials["betr_"+ob["betrouwbaarheid"]]
+    elif naam == "doorsnede":
+        for ob in reliëfs:
+            if ob.location.x < 0:
+                verborgen.remove(ob)
     tijdelijk = render.maak_objecten(selectie, {}, klei=klei and not kaart)
+    for k, ob in tijdelijk.items():
+        interieur_detail.bekleed(ob.data, selectie.delen[k])
     try:
         for obj in verborgen:
             obj.hide_render = True
         yield
     finally:
+        for me, mat in mallen.items():
+            me.materials[0] = mat
         for obj in verborgen:
             obj.hide_render = False
         for obj in tijdelijk.values():
@@ -100,16 +115,30 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
 
 def exporteer(binnen, pad):
     kopieën = []
+    mallen = {}
     for naam, obj in binnen.items():
-        k = uitvoer._kopie(obj, "interieur_"+naam)
-        uitvoer._las(k.data)
-        for i, mat in enumerate(list(k.data.materials)):
-            k.data.materials[i] = uitvoer._effen_materiaal(mat)
+        if obj.data in mallen:
+            k = mallen[obj.data].copy()
+            bpy.context.scene.collection.objects.link(k)
+        else:
+            k = uitvoer._kopie(obj, "interieur_"+naam)
+            mallen[obj.data] = k
+            uitvoer._las(k.data, .00005)
+            for i, mat in enumerate(list(k.data.materials)):
+                e = uitvoer._effen_materiaal(mat)
+                if mat.name in ("rib", "matglas") and not any(n.type == "TEX_IMAGE" for n in e.node_tree.nodes):
+                    t = e.node_tree.nodes.new("ShaderNodeTexImage")
+                    t.image = bpy.data.images["Patroon_"+mat.name]
+                    bs = next(n for n in e.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                    e.node_tree.links.new(t.outputs[0], bs.inputs["Base Color"])
+                k.data.materials[i] = e
+        k.matrix_world = obj.matrix_world
         kopieën.append(k)
-    uitvoer._exporteer(kopieën, str(pad), draco=True)
+    uitvoer._exporteer(kopieën, str(pad), draco=True, pas_toe=False)
+    meshes = {k.data for k in kopieën}
     for k in kopieën:
-        me = k.data
         bpy.data.objects.remove(k, do_unlink=True)
+    for me in meshes:
         bpy.data.meshes.remove(me)
     print(f"GLB interieur {pad.stat().st_size/1e6:.2f} MB")
 
