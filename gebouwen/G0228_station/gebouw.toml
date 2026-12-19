@@ -1,5 +1,9 @@
 # Station Nijmegen, het gebouw van 1894. Verwoest in 1944.
 # Regel: vul geen maat in zonder bron.
+#
+# Assen van het model: X langs de voorgevel (rechts gezien vanaf het plein),
+# Y de diepte in (het plein ligt bij negatieve Y), Z omhoog. Nulpunt: midden van
+# de voorgevel van de middenbouw, op het maaiveld van het plein. Maten in meters.
 
 id = "G0228"
 naam = "Station Nijmegen (stationsgebouw van C.H. Peters)"
@@ -23,28 +27,487 @@ bron = "Toelichting beschermd stadsgezicht (RCE); nl.wikipedia.org"
 betrouwbaarheid = "B"
 
 [ligging]
-referentiepunt = "nog te kiezen"
+referentiepunt = "midden van de voorgevel van de middenbouw, op het maaiveld van het Stationsplein"
 bron = ""
 betrouwbaarheid = "C"
+opmerking = "Rijksdriehoekscoördinaten nog niet bepaald; daarvoor is een kaart op schaal nodig."
 
-# De bouwdelen komen hier. Vul per bouwdeel de maten, de bronnen en de methode in.
+# ---------------------------------------------------------------------------
+# De maatstok
+# ---------------------------------------------------------------------------
+# Er is geen harde maat gevonden (geen bouwtekening, geen gemeten perronkap).
+# De schaal komt uit foto GN8177, een scherp glasnegatief van ca. 1930-1939:
+#   1. De hoofden van staande volwassenen liggen op de horizon van de foto. De
+#      camera stond dus op ooghoogte: 1,65 m boven het plein (aanname, +/- 0,1 m).
+#   2. De afstand in pixels tussen de horizon en het maaiveld bij de stoep geeft
+#      de schaal ter plaatse: 72,5 pixels per meter bij de linkerdeur van het risaliet.
+#   3. De gootlijn van de middenbouw loopt in de foto schuin af. Het verdwijnpunt
+#      daarvan op de horizon geeft de schaal op elke plek van de gevel.
+#   4. Controle: een deuropening onder de luifel meet zo 1,45 x 2,65 m, de tram op
+#      GN44447 (tweeasser, bak ca. 8,5 m) past bij een middenbouw van 27 tot 30 m.
+# Alle maten hieronder hangen aan deze schaal. Een fout van 5% in de ooghoogte
+# geeft 5% fout in alle hoogten. Daarom is geen enkele maat beter dan B, tenzij
+# twee foto's hem onafhankelijk bevestigen (dan A voor de vorm, B voor de maat).
+
+[maatstok]
+foto = "GN8177"
+ooghoogte_m = 1.65
+schaal_px_per_m = 72.5
+bron = "GN8177, gecontroleerd met GN44447"
+methode = "horizon op ooghoogte, verdwijnpunt van de gootlijn, deur en tram als controle"
+betrouwbaarheid = "B"
+
+# ---------------------------------------------------------------------------
+# Bouwdelen
+# ---------------------------------------------------------------------------
+
+[[bouwdeel]]
+naam = "middenbouw"
+omschrijving = "Hoge hal van twee bouwlagen onder een afgeknot schilddak, links en rechts van het risaliet drie vensterassen."
+x_links_m = -14.3
+x_rechts_m = 13.7
+diepte_m = 16.0
+hoogte_vloer_m = 0.7
+hoogte_goot_m = 11.2
+hoogte_nok_m = 16.1
+dakhelling_graden = 50
+dakhelling_zij_graden = 63
+raamassen_links_m = [-12.25, -9.4, -6.55]
+raamassen_rechts_m = [6.05, 8.75, 11.45]
+raam_breedte_m = 1.75
+raam_dorpel_m = 6.9
+raam_geboorte_m = 9.15
+raam_boog_m = 0.65
+deur_breedte_m = 1.45
+deur_hoogte_m = 2.65
+stoep_diepte_m = 1.8
+treden = 5
+dakkapellen_x_m = [-9.4, 8.75]
+schoorstenen = [[12.3, 3.6, 12.6, 15.6], [-12.7, 12.4, 12.6, 15.6]]   # x, y, onderkant, bovenkant
+materiaal = "rode baksteen met speklagen en blokken van lichte natuursteen, hardstenen plint, leien dak"
+bronnen = ["GN8177", "GN8178", "GN44447", "F33007", "F45955", "GN285", "F67796"]
+methode = """
+Breedte: uit GN8177 met de maatstok, samen 29,3 m van de linkerhoek tot de buitenkant van de toren.
+De plaats van het midden is getoetst met twee schuine foto's uit tegengestelde richting (GN8177 van links, F33007 van rechts).
+De vensterassen liggen op gelijke afstand (2,78 m, in de foto getoetst met het verdwijnpunt).
+Goot 11,2 m: links en rechts apart gemeten, beide 11,2 m. Nok 16,1 m en steilere kopse dakvlakken (63 graden):
+bijgesteld op de overlay met GN8177. Diepte 16 m: geschat uit luchtfoto F67796 (verhouding tot de breedte).
+"""
+betrouwbaarheid = "A"
+opmerking = "Vorm A (zes foto's). Maten B. Diepte C."
+
+[[bouwdeel]]
+naam = "middenrisaliet"
+omschrijving = "Vooruitspringend middendeel met drie hoge halvensters, klok en topgevel met leeuw."
+x_links_m = -4.75
+x_rechts_m = 4.75
+voorsprong_m = 0.6
+hoogte_lijst_m = 14.3
+hoogte_top_m = 19.7
+top_breedte_m = 1.2
+hoogte_bekroning_m = 21.3
+hoogte_leeuw_m = 23.15
+raamassen_m = [-3.16, 0.0, 3.16]
+raam_breedte_m = 2.0
+raam_dorpel_m = 6.6
+raam_geboorte_m = 10.3
+raam_boog_m = 0.9
+raam_midden_lager_m = 0.45
+deur_breedte_m = 1.5
+klok_hoogte_m = 12.2
+klok_straal_m = 1.0
+gevelraam_breedte_m = 0.72
+gevelraam_stap_m = 0.9
+gevelraam_dorpel_m = 14.7
+gevelraam_top_m = 17.6
+schouderpinakel_x_m = 2.7
+dak_diepte_m = 16.0
+bronnen = ["GN8177", "GN8178", "F45955", "F33027", "GN44447", "GN285"]
+methode = """
+Alle hoogten uit GN8177 met de maatstok: lijst 14,3 m, top van de gevel 19,7 m, kop van de leeuw 23,15 m,
+hart van de klok 12,2 m, middellijn klok 2,05 m. Het dwarsdak achter de topgevel is zichtbaar op GN285 en F93501;
+de lengte ervan is aangenomen over de hele diepte, aan de perronzijde afgewolfd.
+"""
+betrouwbaarheid = "A"
+opmerking = "Beeldhouwwerk (leeuw, hoekfiguren, wapen) sterk vereenvoudigd."
+
+[[bouwdeel]]
+naam = "traptoren"
+omschrijving = "Ronde traptoren op de rechtervoorhoek van de middenbouw, met uitkragende bovenbouw en leien spits."
+x_m = 13.8
+y_m = 0.1
+straal_m = 1.15
+straal_boven_m = 1.35
+hoogte_kraag_m = 12.3
+hoogte_goot_m = 14.7
+hoogte_spits_m = 20.5
+hoogte_top_m = 23.6
+bronnen = ["GN8177", "GN8178", "F33007", "GN44447"]
+methode = "GN8177 met de maatstok: schacht 2,1 m breed, bovenbouw 2,65 m, dakvoet 14,7 m, punt van de spits 20,5 m, windvaan 23,6 m."
+betrouwbaarheid = "A"
+
+[[bouwdeel]]
+naam = "luifel"
+omschrijving = "Afdak over de volle breedte van de middenbouw, het middendeel verder uitgebouwd, met klok."
+hoogte_muur_m = 6.4
+hoogte_rand_m = 4.15
+uitsteek_m = 4.3
+uitsteek_midden_m = 5.6
+midden_x_links_m = -7.3
+midden_x_rechts_m = 7.3
+kolommen_zij = 3
+kolommen_midden = 5
+klok_hoogte_m = 5.3
+klok_straal_m = 0.6
+bronnen = ["GN8177", "GN8178", "GN11219", "F45955", "F67796"]
+methode = "Aanzet tegen de muur 6,4 m en dakrand ca. 3,95 m uit GN8177. De uitsteek is geschat uit luchtfoto F67796 en uit de schaduw op GN8177."
+betrouwbaarheid = "B"
+opmerking = "De luifel is jonger dan 1894: op de vroege foto's ontbreekt hij niet, maar de klok en dekking wisselen. Kolommen en schoren zijn stijlinvulling."
+
+[[bouwdeel]]
+naam = "linkervleugel"
+omschrijving = "Lage vleugel van één bouwlaag met kap, negen traveeën, in het midden een topgeveltje. Hier lagen wachtkamers en restauratie."
+x_links_m = -42.3
+x_rechts_m = -14.3
+y_voorgevel_m = 3.0
+diepte_m = 10.0
+hoogte_vloer_m = 0.7
+hoogte_goot_m = 6.3
+hoogte_nok_m = 9.7
+dakhelling_graden = 58
+traveeen = 9
+topgevel_travee = 5
+topgevel_breedte_m = 3.0
+topgevel_hoogte_m = 9.9
+topgevel_pinakel_m = 11.2
+raam_breedte_m = 1.7
+raam_dorpel_m = 1.75
+raam_geboorte_m = 4.45
+raam_boog_m = 0.55
+dakkapel_traveeen = [1.0, 2.5, 4.0, 6.0, 7.5, 9.0]
+zonneschermen_traveeen = [6, 7, 8]
+bronnen = ["GN44447", "F33007", "F33104", "GN285", "F67796", "F33035"]
+methode = """
+Travee 3,1 m: op GN44447 liggen vier vensters tussen het topgeveltje en de middenbouw over 13,3 m.
+Het topgeveltje staat in het midden (GN285, F67796), dus negen traveeën, samen 28 m.
+Goot 6,3 m en vensters uit GN8177 (rechtervleugel, zelfde opzet). Terugligging 3 m uit F67796.
+"""
+betrouwbaarheid = "B"
+
+[[bouwdeel]]
+naam = "rechtervleugel"
+omschrijving = "Lage vleugel van één bouwlaag met kap, zeven traveeën, in het midden een ingang onder een topgeveltje."
+x_links_m = 13.7
+x_rechts_m = 35.1
+travee_x_links_m = 15.15
+y_voorgevel_m = 3.0
+diepte_m = 10.0
+hoogte_vloer_m = 0.7
+hoogte_goot_m = 6.3
+hoogte_nok_m = 9.7
+dakhelling_graden = 58
+traveeen = 7
+topgevel_travee = 4
+topgevel_deur = true
+topgevel_breedte_m = 2.8
+topgevel_hoogte_m = 9.9
+topgevel_pinakel_m = 11.2
+raam_breedte_m = 1.45
+raam_dorpel_m = 1.75
+raam_geboorte_m = 4.45
+raam_boog_m = 0.55
+dakkapel_traveeen = [1.0, 2.5, 5.5, 7.0]
+zonneschermen_traveeen = [5, 6]
+bronnen = ["GN8177", "GN8178", "GN44447", "GN285", "F93148"]
+methode = """
+Zeven traveeën van 2,85 m: op GN8178 drie vensters, de ingang met topgeveltje, drie vensters.
+De lengte (20 m) is bijgesteld op de overlay met GN8177: het topgeveltje en de hoek van het paviljoen vallen dan samen. Goot 6,3 m, venstertop 5,0 m uit GN8177.
+"""
+betrouwbaarheid = "A"
+opmerking = "Vorm A (GN8178 toont de gevel scherp van dichtbij). Maten B."
+
+[[bouwdeel]]
+naam = "linkerpaviljoen"
+omschrijving = "Hoekpaviljoen van twee bouwlagen onder een hoog schilddak, ronde toren met spits op de rechtervoorhoek."
+x_links_m = -53.3
+x_rechts_m = -42.3
+y_voorgevel_m = 0.3
+diepte_m = 13.5
+hoogte_vloer_m = 0.7
+hoogte_goot_m = 10.2
+hoogte_nok_m = 15.2
+dakhelling_graden = 55
+traveeen_voor = 3
+traveeen_zij = 3
+raam_breedte_m = 1.4
+raam_dorpel_m = 1.75
+raam_geboorte_m = 4.1
+raam2_dorpel_m = 6.2
+raam2_geboorte_m = 8.5
+topgevel_breedte_m = 3.4
+topgevel_hoogte_m = 13.6
+schoorstenen = [[-50.4, 8.0, 12.6, 16.6], [-45.0, 9.0, 12.6, 16.6]]
+toren = { x_m = -42.5, y_m = 0.5, straal_m = 1.3, hoogte_kraag_m = 10.4, hoogte_goot_m = 12.6, hoogte_spits_m = 17.8, hoogte_top_m = 19.8 }
+bronnen = ["F33007", "F33104", "F91745", "F33189", "F67796", "F33035"]
+methode = "Verhoudingen uit F33007 en F33104 ten opzichte van de middenbouw; plattegrond uit luchtfoto F67796. Geen foto recht van voren."
+betrouwbaarheid = "B"
+
+[[bouwdeel]]
+naam = "rechterpaviljoen"
+omschrijving = "Hoekpaviljoen van twee bouwlagen onder een hoog schilddak, met torentje en topgevel."
+x_links_m = 35.1
+x_rechts_m = 45.6
+y_voorgevel_m = 0.3
+diepte_m = 13.5
+hoogte_vloer_m = 0.7
+hoogte_goot_m = 10.2
+hoogte_nok_m = 15.2
+dakhelling_graden = 55
+traveeen_voor = 3
+traveeen_zij = 3
+raam_breedte_m = 1.4
+raam_dorpel_m = 1.75
+raam_geboorte_m = 4.1
+raam2_dorpel_m = 6.2
+raam2_geboorte_m = 8.5
+topgevel_breedte_m = 3.4
+topgevel_hoogte_m = 13.6
+schoorstenen = [[37.9, 8.0, 12.6, 16.6], [42.9, 9.0, 12.6, 16.6]]
+toren = { x_m = 35.3, y_m = 0.5, straal_m = 1.1, hoogte_kraag_m = 10.4, hoogte_goot_m = 12.6, hoogte_spits_m = 17.2, hoogte_top_m = 19.0 }
+bronnen = ["F93148", "GN8177", "F33104", "F67796", "F58063"]
+methode = "Alleen schuin en van ver gezien (F93148, rand van GN8177). Opgezet als spiegelbeeld van het linkerpaviljoen."
+betrouwbaarheid = "C"
+
+[[bouwdeel]]
+naam = "linkereindbouw"
+omschrijving = "Laag tussenlid en een eindgebouw met trapgevel naar het plein."
+tussen_x_links_m = -62.4
+tussen_x_rechts_m = -53.3
+tussen_y_voorgevel_m = 3.5
+tussen_diepte_m = 9.0
+tussen_hoogte_goot_m = 4.8
+tussen_hoogte_nok_m = 8.0
+x_links_m = -72.4
+x_rechts_m = -62.4
+y_voorgevel_m = 1.0
+diepte_m = 12.5
+hoogte_goot_m = 6.0
+hoogte_top_m = 12.0
+bronnen = ["F67796", "F91745"]
+methode = "Alleen op de luchtfoto's te zien. Maten geschat naar verhouding tot het paviljoen."
+betrouwbaarheid = "C"
+
+[[bouwdeel]]
+naam = "rechtereindbouw"
+omschrijving = "Laag tussenlid en een eindgebouw; sober volume."
+tussen_x_links_m = 45.6
+tussen_x_rechts_m = 53.0
+tussen_y_voorgevel_m = 3.5
+tussen_diepte_m = 9.0
+tussen_hoogte_goot_m = 4.8
+tussen_hoogte_nok_m = 8.0
+x_links_m = 53.0
+x_rechts_m = 63.0
+y_voorgevel_m = 1.0
+diepte_m = 12.5
+hoogte_goot_m = 6.0
+hoogte_top_m = 12.0
+bronnen = ["F67796", "F58063"]
+methode = "Alleen op de luchtfoto's te zien. Opgezet als spiegelbeeld van de linkereindbouw."
+betrouwbaarheid = "C"
+
+[[bouwdeel]]
+naam = "perronzijde"
+omschrijving = "Achtergevels en de twee perronkappen. Geen bruikbare foto van deze kant gekozen: sober volume in dezelfde stijl."
+kappen_y_m = [[16.5, 34.0], [36.0, 53.5]]
+kap_x_links_m = -110.0
+kap_x_rechts_m = 100.0
+kap_hoogte_voet_m = 5.5
+kap_hoogte_kruin_m = 9.0
+kap_spantafstand_m = 9.0
+bronnen = ["F67796", "F58063"]
+methode = "Ligging en lengte van de kappen geschat uit de luchtfoto's. De bewaarde kap is niet gemeten (zie open vraag)."
+betrouwbaarheid = "C"
+
+# ---------------------------------------------------------------------------
+# Omgeving (geen bouwdeel van het station)
+# ---------------------------------------------------------------------------
+
+[omgeving]
+bronnen = ["GN8177", "GN8178", "F33007", "F67796", "GN285", "GN5835"]
+methode = "Ligging geschat uit luchtfoto F67796 en de pleinfoto's. Stoffering naar de foto's van ca. 1935-1939."
+betrouwbaarheid = "C"
+plein_x_links_m = -160.0
+plein_x_rechts_m = 160.0
+plein_y_voor_m = -160.0
+plein_y_achter_m = 16.0
+stoepen = [[-72.4, -14.4, -1.6, 3.6], [15.2, 63.0, -1.6, 3.6]]
+eiland = { x_m = -5.0, y_m = -24.0, halve_breedte_m = 21.0, halve_diepte_m = 8.5 }
+tramhuisje = { x_m = -20.0, y_m = -24.0, breedte_m = 6.5, diepte_m = 6.5, hoogte_goot_m = 3.0, hoogte_top_m = 6.2 }
+lantaarns = [[-3.0, -19.5]]
+rijdraad_hoogte_m = 5.6
+mastafstand_m = 28.0
+trams = []
+bomen = []
+
+[[omgeving.sporen]]
+begin_m = [-150.0, -40.0]
+richting_graden = 0.0
+stukken = [["recht", 300.0]]
+
+[[omgeving.sporen]]
+begin_m = [-150.0, -43.3]
+richting_graden = 0.0
+stukken = [["recht", 110.0], ["boog", 34.0, -75.0], ["recht", 80.0]]
+
+[licht]
+omschrijving = "Ochtend na regen, gebroken bewolking, lage zon van links voor (de voorgevel kijkt naar het oostzuidoosten)."
+zon_azimut_graden = -38.0
+zon_hoogte_graden = 24.0
+zon_sterkte = 2.2
+zon_zachtheid_graden = 9.0
+bewolking = 0.55
+wolken_helderheid = 1.6
+lucht_sterkte = 0.22
+belichting = 0.0
+
+# ---------------------------------------------------------------------------
+# Kleuren: alle bronnen zijn zwart-wit, elke kleur is een interpretatie.
+# rgb = lineair RGB zoals Blender het gebruikt.
+# ---------------------------------------------------------------------------
+
+[kleuren.baksteen_donker]
+rgb = [0.30, 0.085, 0.05]
+reden = "Rode verblendsteen, zoals aan het Hoofdpostkantoor in Amsterdam (Peters, 1895-1899) en zijn andere rijksgebouwen. Op de foto's donker tegen de lichte banden."
+betrouwbaarheid = "C"
+
+[kleuren.baksteen_licht]
+rgb = [0.40, 0.13, 0.075]
+reden = "Kleurverloop binnen dezelfde steen."
+betrouwbaarheid = "C"
+
+[kleuren.natuursteen]
+rgb = [0.60, 0.54, 0.43]
+reden = "Lichte zandsteen of kalksteen voor banden, blokken en beeldhouwwerk; gebruikelijk bij Peters. Na veertig jaar stoomtreinen vervuild met roet."
+betrouwbaarheid = "C"
+
+[kleuren.hardsteen]
+rgb = [0.20, 0.21, 0.22]
+reden = "Blauwgrijze hardsteen voor plint en treden; op GN8177 donkerder dan de banden."
+betrouwbaarheid = "C"
+
+[kleuren.kozijn]
+rgb = [0.045, 0.035, 0.025]
+reden = "Op de foto's zijn kozijnen en roeden donker. Donkerbruin gekozen; groen is ook mogelijk."
+betrouwbaarheid = "C"
+
+[kleuren.deur]
+rgb = [0.07, 0.04, 0.022]
+reden = "Donker eiken, naar de donkere deuren op GN8177 en GN11218."
+betrouwbaarheid = "C"
+
+[kleuren.luifelhout]
+rgb = [0.06, 0.07, 0.05]
+reden = "Donker geschilderd hout en ijzer van de luifel; donkergroen was de gangbare spoorwegkleur."
+betrouwbaarheid = "C"
+
+[kleuren.gietijzer]
+rgb = [0.025, 0.04, 0.03]
+reden = "Zwartgroen voor nokkammen, kolommen en windvaan."
+betrouwbaarheid = "C"
+
+[kleuren.doek]
+rgb = [0.62, 0.56, 0.42]
+reden = "Ongebleekt linnen voor de zonneschermen, licht op alle foto's."
+betrouwbaarheid = "C"
+
+[kleuren.zink]
+rgb = [0.30, 0.32, 0.33]
+reden = "Verweerd zink voor goten en het platte deel van de kappen."
+betrouwbaarheid = "C"
+
+# Het dak: leien, blauwzwart. Op de foto's van ca. 1935 (GN8177, GN8178) zit het
+# vol lichtere lappen: herstellingen met andere leien. Die zijn nagebootst.
+
+# ---------------------------------------------------------------------------
+# Standpunten: camera's die samenvallen met een referentiefoto.
+# Gevonden met hulp/zoek_camera.py uit de ijkpunten [pixel_x, pixel_y, naam].
+# ---------------------------------------------------------------------------
+
+[[standpunt]]
+naam = "GN8177"
+foto = "GN8177"
+beeld_px = [3972, 2688]
+positie_m = [-18.36, -69.14, 1.65]
+kijk_graden = [72.71, 5.96, 0.0]   # richting (90 = recht op de gevel), helling, rol
+brandpunt_mm = 46.07               # bij een beeldbreedte van 36 mm
+ijkpunten = [
+  [1815, 355, "top.leeuw"], [1812, 600, "top.punt"], [735, 1140, "midden.goot_links"],
+  [2640, 630, "toren.spits"], [2646, 1012, "toren.goot"], [2640, 420, "toren.top"],
+  [2090, 1000, "risaliet.lijst_rechts"], [1807, 1130, "klok.midden"],
+  [885, 1250, "raam1.top"], [1095, 1260, "raam2.top"], [1305, 1270, "raam3.top"],
+  [1590, 1195, "raam4.top"], [2015, 1215, "raam6.top"], [2348, 1330, "raam8.top"], [2518, 1335, "raam9.top"],
+  [1807, 2003, "stoep.voet_midden"], [745, 1660, "luifel.rand_links"], [3277, 1286, "rv.pinakel"],
+]
+
+[[standpunt]]
+naam = "F33007"
+foto = "F33007"
+beeld_px = [1881, 1315]
+positie_m = [28.0, -32.0, 1.6]
+kijk_graden = [125.0, 8.0, 0.0]
+brandpunt_mm = 26.0
+ijkpunten = [
+  [1046, 202, "top.leeuw"], [1046, 303, "top.punt"], [1475, 200, "toren.spits"], [1472, 103, "toren.top"],
+  [1478, 388, "toren.goot"], [764, 545, "midden.goot_links"], [268, 394, "lp.spits"], [268, 535, "lp.torengoot"],
+  [521, 576, "lv.pinakel"], [1058, 515, "klok.midden"], [752, 735, "luifel.rand_links"],
+]
+
+[[standpunt]]
+naam = "GN44447"
+foto = "GN44447"
+beeld_px = [5376, 3913]
+positie_m = [3.0, -70.0, 1.5]
+kijk_graden = [90.0, 8.0, 0.0]
+brandpunt_mm = 40.0
+ijkpunten = [
+  [3041, 228, "top.leeuw"], [3041, 504, "top.punt"], [4106, 470, "toren.spits"], [4099, 202, "toren.top"],
+  [4126, 934, "toren.goot"], [1798, 1294, "midden.goot_links"], [638, 1236, "lv.pinakel"], [4996, 1216, "rv.pinakel"],
+  [3048, 1193, "klok.midden"],
+]
+
+[[standpunt]]
+naam = "eindrender"
+beeld_px = [1920, 1080]
+positie_m = [-16.0, -50.0, 1.6]
+kijk_graden = [72.0, 7.0, 0.0]
+brandpunt_mm = 30.0
+
+# ---------------------------------------------------------------------------
+# Open vragen
+# ---------------------------------------------------------------------------
 
 [[open_vraag]]
 vraag = "Wat was de plattegrond (breedte en diepte) van het gebouw?"
 waarom_belangrijk = "De plattegrond legt de hoofdmaten vast."
+stand = "Breedten geschat uit de foto's (zie de bouwdelen). De diepten zijn alleen uit luchtfoto's geschat en blijven C."
 
 [[open_vraag]]
 vraag = "Bestaan er bouwtekeningen of opmetingen van het gebouw van Peters?"
 waarom_belangrijk = "Vermoeden, niet nagegaan: in het onderzoek van SteenhuisMeurs (2012), bij het Spoorwegmuseum of bij Het Utrechts Archief."
+stand = "Niet gevonden. Het onderzoek van SteenhuisMeurs (2012) wordt online genoemd als bron over de bouwperioden, maar is hier niet geraadpleegd."
 
 [[open_vraag]]
 vraag = "Hoe lang en hoe hoog is de bewaarde perronoverkapping?"
 waarom_belangrijk = "Die staat er nog en is te meten. Het is de beste maatstok voor de rest."
+stand = "Niet gevonden in openbare bronnen. Eén meting ter plaatse (spantafstand en kolomhoogte) zou alle maten van B naar A kunnen brengen."
 
 [[open_vraag]]
 vraag = "Is het gebouw tussen 1894 en 1939 verbouwd?"
 waarom_belangrijk = "Anders mogen foto's van vóór 1930 niet als bron dienen (besluit B3)."
+stand = "Zie het logboek: de foto's laten verschillen zien in luifel, tramhuisje en plein, niet in het metselwerk van de gevel."
 
 [[open_vraag]]
 vraag = "Welke kleur hadden de baksteen, de natuursteen en het dak?"
 waarom_belangrijk = "Alle bronnen zijn zwart-wit. Elke kleur is een interpretatie."
+stand = "Keuzes en redenen staan onder [kleuren]. Alle C."
