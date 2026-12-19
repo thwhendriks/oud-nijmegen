@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station Nijmegen (1894), reconstructie</title>
+<!-- De kijker is model-viewer van Google (open bron, Apache 2.0), vaste versie. -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root { --inkt: #1d1b18; --papier: #ece7dc; --lijn: #b9b1a0; --a: #3f8f43; --b: #d9a520; --c: #c2402f; --o: #8a8a86; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--papier); color: var(--inkt); font: 16px/1.45 Georgia, "Iowan Old Style", "Times New Roman", serif; display: flex; flex-direction: column; }
+  header { padding: 14px 20px 10px; border-bottom: 1px solid var(--lijn); display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
+  h1 { font-size: 1.25rem; margin: 0; font-weight: 600; letter-spacing: .01em; }
+  header p { margin: 0; font-size: .9rem; color: #5a554b; }
+  main { position: relative; flex: 1; min-height: 0; }
+  model-viewer { width: 100%; height: 100%; background: linear-gradient(#a9b0b5 0%, #c9cccb 60%, #b3b3ae 100%); --progress-bar-color: var(--inkt); }
+  .paneel { position: absolute; left: 16px; bottom: 16px; background: rgba(236, 231, 220, .94); border: 1px solid var(--lijn); padding: 12px 14px; max-width: 320px; font-size: .86rem; }
+  button { font: inherit; font-size: .95rem; padding: 8px 14px; border: 1px solid var(--inkt); background: var(--inkt); color: var(--papier); cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--papier); color: var(--inkt); }
+  button:disabled { opacity: .5; cursor: progress; }
+  button:focus-visible { outline: 3px solid var(--b); outline-offset: 2px; }
+  ul { list-style: none; margin: 10px 0 0; padding: 0; }
+  li { display: flex; gap: 8px; align-items: baseline; margin-top: 4px; }
+  .vlak { flex: none; width: 12px; height: 12px; display: inline-block; transform: translateY(1px); }
+  #legenda[hidden] { display: none; }
+  .hulp { margin: 10px 0 0; color: #5a554b; }
+  @media (max-width: 560px) { .paneel { left: 8px; right: 8px; bottom: 8px; max-width: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Station Nijmegen, 1894</h1>
+  <p>Stationsgebouw van C.H. Peters, verwoest in 1944. Reconstructie uit archieffoto's, toestand rond 1935.</p>
+</header>
+<main>
+  <model-viewer id="kijker" src="station_web.glb" alt="Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894, gezien vanaf het Stationsplein"
+    camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" tone-mapping="neutral"
+    camera-target="-4m 7m -4m" camera-orbit="-24deg 82deg 118m" field-of-view="32deg"
+    min-camera-orbit="auto 15deg 25m" max-camera-orbit="auto 89deg 260m" min-field-of-view="12deg" max-field-of-view="45deg">
+  </model-viewer>
+  <div class="paneel">
+    <button id="knop" type="button" aria-pressed="false" disabled>Toon betrouwbaarheid</button>
+    <ul id="legenda" hidden>
+      <li><span class="vlak" style="background:var(--a)"></span><span><b>A</b> uit meerdere foto's: middenbouw, risaliet, traptoren, rechtervleugel</span></li>
+      <li><span class="vlak" style="background:var(--b)"></span><span><b>B</b> deels afgeleid: luifel, linkervleugel, linkerpaviljoen</span></li>
+      <li><span class="vlak" style="background:var(--c)"></span><span><b>C</b> afgeleid uit kaart, stijl en buurdelen: rechterpaviljoen, eindbouwen, perronzijde</span></li>
+      <li><span class="vlak" style="background:var(--o)"></span><span>Plein en stoffering: omgeving, geen bouwdeel</span></li>
+    </ul>
+    <p class="hulp">Slepen draait het model, scrollen of knijpen zoomt. Alle kleuren zijn een interpretatie: de bronnen zijn zwart-wit.</p>
+  </div>
+</main>
+<script type="module">
+  const kijker = document.getElementById('kijker');
+  const knop = document.getElementById('knop');
+  const legenda = document.getElementById('legenda');
+  // Kleur per klasse; de klasse is het laatste deel van de materiaalnaam (web_<bouwdeel>_<klasse>).
+  const KLEUR = { A: [63, 143, 67], B: [217, 165, 32], C: [194, 64, 47], omgeving: [138, 138, 134] };
+  const gewoon = new Map();   // materiaal -> gebakken textuur
+  const getint = new Map();   // materiaal -> dezelfde textuur als licht-en-schaduw in de klassekleur
+  let aan = false;
+
+  const klasseVan = (m) => m.name.split('_').pop();
+
+  function laadBeeld(url) {
+    return new Promise((ok, fout) => { const b = new Image(); b.onload = () => ok(b); b.onerror = fout; b.src = url; });
+  }
+
+  // Maakt van de gebakken textuur een versie in de klassekleur: de helderheid (licht en schaduw) blijft.
+  async function tint(m) {
+    const tex = gewoon.get(m);
+    const [r, g, b] = KLEUR[klasseVan(m)] || KLEUR.omgeving;
+    const n = 1024;
+    const beeld = await laadBeeld(await tex.source.createThumbnail(n, n));
+    const doek = document.createElement('canvas');
+    doek.width = doek.height = n;
+    const c = doek.getContext('2d', { willReadFrequently: true });
+    c.drawImage(beeld, 0, 0, n, n);
+    const d = c.getImageData(0, 0, n, n);
+    const p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const licht = 0.45 + 1.7 * (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) / 255;
+      p[i] = Math.min(255, r * licht); p[i + 1] = Math.min(255, g * licht); p[i + 2] = Math.min(255, b * licht);
+    }
+    c.putImageData(d, 0, 0);
+    return kijker.createTexture(doek.toDataURL('image/jpeg', 0.88));
+  }
+
+  async function zet(nieuw) {
+    knop.disabled = true;
+    const mats = kijker.model.materials.filter((m) => gewoon.has(m));
+    if (nieuw) {
+      knop.textContent = 'Kleuren worden gemaakt...';
+      // Eerst alle getinte texturen maken, dan in één keer wisselen.
+      await Promise.all(mats.map(async (m) => {
+        if (getint.has(m)) return;
+        try { getint.set(m, await tint(m)); } catch (e) { getint.set(m, null); }
+      }));
+    }
+    for (const m of mats) {
+      const pbr = m.pbrMetallicRoughness;
+      if (nieuw && getint.get(m)) {
+        pbr.baseColorTexture.setTexture(getint.get(m));
+      } else if (nieuw) {
+        // Lukt het tinten niet, dan een effen vlak in de klassekleur.
+        const k = (KLEUR[klasseVan(m)] || KLEUR.omgeving).map((v) => Math.pow(v / 255, 2.2));
+        pbr.baseColorTexture.setTexture(null);
+        pbr.setBaseColorFactor([...k, 1]);
+      } else {
+        pbr.setBaseColorFactor([1, 1, 1, 1]);
+        pbr.baseColorTexture.setTexture(gewoon.get(m));
+      }
+    }
+    aan = nieuw;
+    knop.setAttribute('aria-pressed', String(aan));
+    knop.textContent = aan ? 'Toon gewoon beeld' : 'Toon betrouwbaarheid';
+    legenda.hidden = !aan;
+    knop.disabled = false;
+  }
+
+  kijker.addEventListener('load', () => {
+    for (const m of kijker.model.materials) {
+      const t = m.pbrMetallicRoughness.baseColorTexture && m.pbrMetallicRoughness.baseColorTexture.texture;
+      if (t) gewoon.set(m, t);
+    }
+    knop.disabled = false;
+  });
+  knop.addEventListener('click', () => zet(!aan));
+</script>
+</body>
+</html>

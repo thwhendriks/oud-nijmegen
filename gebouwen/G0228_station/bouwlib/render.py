@@ -42,6 +42,26 @@ def maak_objecten(B, betrouwbaarheid, klei=False):
 
 
 def kleur_betrouwbaarheid(objs):
+    """Vervangt de materialen door de kleur van de betrouwbaarheid. Geeft terug wat nodig is om te herstellen."""
+    oud = {}
+    for naam, ob in objs.items():
+        idx = [0] * len(ob.data.polygons)
+        ob.data.polygons.foreach_get("material_index", idx)
+        oud[naam] = (list(ob.data.materials), idx)
+    _kleur(objs)
+    return oud
+
+
+def herstel_materialen(objs, oud):
+    for naam, ob in objs.items():
+        mats, idx = oud[naam]
+        ob.data.materials.clear()
+        for m in mats:
+            ob.data.materials.append(m)
+        ob.data.polygons.foreach_set("material_index", idx)
+
+
+def _kleur(objs):
     for ob in objs.values():
         m = bpy.data.materials["betr_" + ob["betrouwbaarheid"]]
         ob.data.materials.clear()
@@ -251,3 +271,25 @@ def render(scene, pad):
     dt = time.time() - t
     print(f"RENDER {os.path.basename(pad)}: {dt:.1f} s")
     return dt
+
+
+def nabewerk(pad, vignet=0.25, korrel=0.012, zaad=1):
+    """Lichte fotografische nabewerking van een opgeslagen render: vignettering en filmkorrel.
+    Alleen op de eindrender; de vergelijkingsrenders blijven onbewerkt."""
+    import numpy as np
+    im = bpy.data.images.load(pad)
+    w, h = im.size
+    a = np.empty(w * h * 4, dtype=np.float32)
+    im.pixels.foreach_get(a)
+    a = a.reshape(h, w, 4)
+    yy, xx = np.mgrid[0:h, 0:w]
+    r2 = ((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (w / 2)) ** 2
+    a[..., :3] *= (1.0 - vignet * np.clip(r2, 0, 1.3) ** 1.5)[..., None]
+    rng = np.random.default_rng(zaad)
+    ruis = rng.normal(0.0, korrel, (h, w)).astype(np.float32)
+    a[..., :3] = np.clip(a[..., :3] + ruis[..., None] * (0.5 + a[..., :3]), 0, 1)
+    im.pixels.foreach_set(a.ravel())
+    im.filepath_raw = pad
+    im.file_format = "PNG"
+    im.save()
+    bpy.data.images.remove(im)

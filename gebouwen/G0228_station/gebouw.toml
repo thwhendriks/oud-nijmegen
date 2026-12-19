@@ -338,7 +338,7 @@ betrouwbaarheid = "C"
 
 [omgeving]
 bronnen = ["GN8177", "GN8178", "F33007", "F67796", "GN285", "GN5835"]
-methode = "Ligging geschat uit luchtfoto F67796 en de pleinfoto's. Stoffering naar de foto's van ca. 1935-1939."
+methode = "Lichtmast, bovenleidingmast, tramhuisje, kiosk en de voorrand van het eiland zijn op GN8177 van pixel naar plein teruggerekend met hulp/grondpunt.py (camera van standpunt GN8177). De overige masten, de tramsporen en de bomen aan de rand zijn geschat uit luchtfoto F67796 en dienen alleen als stoffering."
 betrouwbaarheid = "C"
 plein_x_links_m = -160.0
 plein_x_rechts_m = 160.0
@@ -367,7 +367,7 @@ richting_graden = 0.0
 stukken = [["recht", 120.0], ["boog", 34.0, -75.0], ["recht", 80.0]]
 
 [licht]
-omschrijving = "Ochtend na regen, gebroken bewolking, lage zon van links voor (de voorgevel kijkt naar het oostzuidoosten)."
+omschrijving = "Ochtend na regen: de bui trekt weg achter het gebouw, lage zon van links voor geeft strijklicht over de gevel (de voorgevel kijkt naar het oostzuidoosten). Vrije keuze, geen bron."
 zon_azimut_graden = -55.0
 zon_hoogte_graden = 19.0
 zon_sterkte = 8.0
@@ -375,8 +375,22 @@ zon_zachtheid_graden = 3.0
 bewolking = 0.72
 wolken_helderheid = 1.7
 lucht_sterkte = 0.16
-belichting = 0.4
+belichting = 0.55
 wolken_buik = 0.62
+
+[web]
+omschrijving = "Het webmodel: per bouwdeel één gebakken textuur met materiaal, licht en schaduw."
+bak_samples = 48
+bak_belichting = 1.5
+textuur_groot_px = 2048
+textuur_klein_px = 1024
+grote_textuur_vanaf_m2 = 600.0
+plein_grens_m = [-86.0, 74.0, -62.0, 40.0]
+
+[nabewerking]
+omschrijving = "Alleen op de eindrender: lichte vignettering en filmkorrel, zoals een foto uit de jaren dertig. De vergelijkingsrenders blijven onbewerkt."
+vignet = 0.25
+korrel = 0.009
 
 # ---------------------------------------------------------------------------
 # Kleuren: alle bronnen zijn zwart-wit, elke kleur is een interpretatie.
@@ -384,17 +398,17 @@ wolken_buik = 0.62
 # ---------------------------------------------------------------------------
 
 [kleuren.baksteen_donker]
-rgb = [0.21, 0.062, 0.04]
+rgb = [0.17, 0.047, 0.03]
 reden = "Rode verblendsteen, zoals aan het Hoofdpostkantoor in Amsterdam (Peters, 1895-1899) en zijn andere rijksgebouwen. Op de foto's donker tegen de lichte banden."
 betrouwbaarheid = "C"
 
 [kleuren.baksteen_licht]
-rgb = [0.29, 0.092, 0.058]
+rgb = [0.24, 0.07, 0.044]
 reden = "Kleurverloop binnen dezelfde steen."
 betrouwbaarheid = "C"
 
 [kleuren.natuursteen]
-rgb = [0.50, 0.45, 0.36]
+rgb = [0.45, 0.40, 0.31]
 reden = "Lichte zandsteen of kalksteen voor banden, blokken en beeldhouwwerk; gebruikelijk bij Peters. Na veertig jaar stoomtreinen vervuild met roet."
 betrouwbaarheid = "C"
 
@@ -475,11 +489,12 @@ ijkpunten = [
 
 [[standpunt]]
 naam = "GN44447"
+opmerking = "Bijna recht van voren: afstand en brandpunt zijn dan niet los van elkaar te bepalen. Het brandpunt is daarom vastgezet op 40 mm (aanname); alleen plaats en richting zijn gezocht."
 foto = "GN44447"
 beeld_px = [5376, 3913]
-positie_m = [3.0, -70.0, 1.5]
-kijk_graden = [90.0, 8.0, 0.0]
-brandpunt_mm = 40.0
+positie_m = [-7.24, -70.85, 1.50]
+kijk_graden = [87.20, 0.87, 0.00]
+brandpunt_mm = 40.00
 ijkpunten = [
   [3041, 228, "top.leeuw"], [3041, 504, "top.punt"], [4106, 470, "toren.spits"], [4099, 202, "toren.top"],
   [4126, 934, "toren.goot"], [1798, 1294, "midden.goot_links"], [638, 1236, "lv.pinakel"], [4996, 1216, "rv.pinakel"],

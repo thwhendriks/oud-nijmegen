@@ -45,6 +45,7 @@ def opties():
     p.add_argument("--blend", default=None)
     p.add_argument("--breedte", type=int, default=None)
     p.add_argument("--samples", type=int, default=None)
+    p.add_argument("--baksamples", type=int, default=None)
     a = p.parse_args(argv)
     a.alles = not argv
     return a
@@ -98,21 +99,25 @@ def main():
         bestand = "eindrender.png" if naam == "eindrender" else f"vergelijking_{naam}.png"
         if not (a.betrouwbaarheid and not a.alles):
             tijden[bestand] = render.render(scene, os.path.join(a.uit, bestand))
+            if naam == "eindrender" and not a.klei:
+                nb = g.get("nabewerking", {})
+                render.nabewerk(os.path.join(a.uit, bestand), nb.get("vignet", 0.25), nb.get("korrel", 0.012))
 
     if a.glb or a.alles:
         from bouwlib import uitvoer
         uitvoer.schrijf_glb(objs, os.path.join(a.uit, "station.glb"))
-    if a.web or a.alles:
-        from bouwlib import uitvoer
-        uitvoer.bak_en_schrijf_web(scene, objs, g, os.path.join(a.uit, "station_web.glb"))
     if a.blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
     if a.betrouwbaarheid or a.alles:
-        # als laatste: de materialen worden hierbij vervangen
-        render.kleur_betrouwbaarheid(objs)
+        oud = render.kleur_betrouwbaarheid(objs)
         sp = sps[g.get("betrouwbaarheidskaart", {}).get("standpunt", "eindrender")]
         render.camera(scene, sp, breed)
         tijden["betrouwbaarheid.png"] = render.render(scene, os.path.join(a.uit, "betrouwbaarheid.png"))
+        render.herstel_materialen(objs, oud)
+    if a.web or a.alles:
+        # als laatste: het bakken duurt het langst
+        from bouwlib import uitvoer
+        uitvoer.bak_en_schrijf_web(scene, objs, g, os.path.join(a.uit, "station_web.glb"), samples=a.baksamples)
     print(f"KLAAR: bouwtijd {bouwtijd:.1f} s, rendertijden {', '.join(f'{k} {v:.0f} s' for k, v in tijden.items())}, totaal {time.time() - t0:.0f} s")
 
 

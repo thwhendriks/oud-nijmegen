@@ -68,6 +68,9 @@ def _vuil(k, vec, s, sterkte=0.5, strepen=True):
     f = k.math("ADD", k.ramp(streep, 0.42, 0.78), k.math("MULTIPLY", k.ramp(vlek, 0.4, 0.75), 0.6))
     voet = k.ramp(s.outputs[2], 2.2, 0.0)
     f = k.math("ADD", f, k.math("MULTIPLY", voet, 0.7))
+    # roet blijft zitten in hoeken en onder lijsten en dorpels, waar de regen niet komt
+    ao = k.n("ShaderNodeAmbientOcclusion", {"samples": 6}, {"Distance": 0.7}).outputs["AO"]
+    f = k.math("ADD", f, k.math("MULTIPLY", k.ramp(ao, 0.95, 0.45), 1.3))
     return k.math("MULTIPLY", f, sterkte, klem=True)
 
 
@@ -78,10 +81,14 @@ def baksteen(naam="baksteen", k1=(0.30, 0.085, 0.05, 1), k2=(0.40, 0.13, 0.075, 
                                                     "Mortar Size": 0.006, "Mortar Smooth": 0.3, "Bias": 0.0, "Brick Width": 0.22, "Row Height": 0.0625})
     korrel = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 60.0, "Detail": 3.0}).outputs[0]
     kleur = k.mix(k.math("MULTIPLY", k.ramp(korrel, 0.3, 0.8), 0.25), t.outputs[0], (0.12, 0.05, 0.035, 1))
+    # grote tintverschillen: partijen steen en oude herstellingen
+    partij = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 0.18, "Detail": 3.0, "Roughness": 0.6}).outputs[0]
+    kleur = k.mix(k.math("MULTIPLY", k.ramp(partij, 0.35, 0.75), 0.35), kleur, (0.09, 0.03, 0.022, 1))
     v = _vuil(k, vec, s, roet)
     kleur = k.mix(v, kleur, (0.035, 0.03, 0.028, 1))
     k.nt.links.new(kleur, b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = 0.82
+    m.diffuse_color = tuple((a + c) * 0.42 for a, c in zip(k1[:3], k2[:3])) + (1,)
     bump = k.n("ShaderNodeBump", ins={"Strength": 0.35, "Distance": 0.01, "Height": k.math("SUBTRACT", 1.0, t.outputs[1])})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
     return m
@@ -96,6 +103,7 @@ def natuursteen(naam="natuursteen", kleur=(0.60, 0.54, 0.43, 1), roet=0.75, ruw=
     c = k.mix(v, c, (0.07, 0.065, 0.06, 1))
     k.nt.links.new(c, b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = ruw
+    m.diffuse_color = tuple(x * 0.8 for x in kleur[:3]) + (1,)
     bump = k.n("ShaderNodeBump", ins={"Strength": 0.15, "Distance": 0.01, "Height": fijn})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
     return m
@@ -116,6 +124,7 @@ def lei(naam="lei", donker=(0.032, 0.036, 0.043, 1), licht=(0.055, 0.06, 0.068, 
     c = k.mix(v, c, (0.03, 0.035, 0.03, 1))
     k.nt.links.new(c, b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = 0.5
+    m.diffuse_color = tuple((a + c) * 0.6 for a, c in zip(donker[:3], licht[:3])) + (1,)
     bump = k.n("ShaderNodeBump", ins={"Strength": 0.4, "Distance": 0.008, "Height": k.math("SUBTRACT", 1.0, t.outputs[1])})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
     return m
@@ -136,6 +145,7 @@ def glas(naam="glas", lood=False):
         b.inputs["Base Color"].default_value = (0.02, 0.025, 0.028, 1)
         b.inputs["Roughness"].default_value = 0.06
     b.inputs["Specular IOR Level"].default_value = 0.9
+    m.diffuse_color = (0.03, 0.04, 0.045, 1)
     return m
 
 
@@ -148,6 +158,7 @@ def effen(naam, kleur, ruw=0.6, metaal=0.0, vuil=0.0, gloed=0.0):
     else:
         b.inputs["Base Color"].default_value = kleur
     b.inputs["Roughness"].default_value = ruw
+    m.diffuse_color = tuple(kleur[:3]) + (1,)
     b.inputs["Metallic"].default_value = metaal
     if gloed > 0:
         b.inputs["Emission Color"].default_value = kleur
@@ -172,9 +183,10 @@ def bestrating(naam, breed, hoog, k1, k2, voeg, nat=1.0, bolling=0.6):
     ruw = k.math("SUBTRACT", 0.55 - 0.2 * nat, k.math("MULTIPLY", vocht, 0.15 * nat))
     ruw = k.math("ADD", k.math("MULTIPLY", ruw, k.math("SUBTRACT", 1.0, plas)), k.math("MULTIPLY", plas, 0.015))
     k.nt.links.new(ruw, b.inputs["Roughness"])
+    m.diffuse_color = tuple((a + c) * 0.4 for a, c in zip(k1[:3], k2[:3])) + (1,)
     steen = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 14.0, "Detail": 2.0}).outputs[0]
     h = k.math("ADD", k.math("MULTIPLY", k.math("SUBTRACT", 1.0, t.outputs[1]), 1.0), k.math("MULTIPLY", steen, 0.35))
-    bump = k.n("ShaderNodeBump", ins={"Strength": k.math("MULTIPLY", k.math("SUBTRACT", 1.0, plas), bolling), "Distance": 0.02, "Height": h})
+    bump = k.n("ShaderNodeBump", ins={"Strength": k.math("MULTIPLY", k.math("SUBTRACT", 1.0, plas), bolling), "Distance": 0.035, "Height": h})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
     return m
 
@@ -187,6 +199,7 @@ def dakpan(naam="dakpan"):
     v = _vuil(k, vec, s, 0.4)
     k.nt.links.new(k.mix(v, t.outputs[0], (0.03, 0.03, 0.025, 1)), b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = 0.5
+    m.diffuse_color = (0.085, 0.045, 0.035, 1)
     bump = k.n("ShaderNodeBump", ins={"Strength": 0.6, "Distance": 0.03, "Height": k.math("SUBTRACT", 1.0, t.outputs[1])})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
     return m
@@ -223,7 +236,7 @@ def maak_alle(kleuren=None):
     effen("roet", (0.01, 0.01, 0.01, 1), 0.9)
     effen("kapdak", (0.05, 0.05, 0.05, 1), 0.55, vuil=0.3)
     # omgeving
-    bestrating("kassei", 0.22, 0.14, (0.10, 0.095, 0.085, 1), (0.16, 0.15, 0.135, 1), (0.03, 0.028, 0.025, 1))
+    bestrating("kassei", 0.19, 0.125, (0.10, 0.095, 0.085, 1), (0.16, 0.15, 0.135, 1), (0.03, 0.028, 0.025, 1))
     bestrating("trottoir", 0.3, 0.3, (0.2, 0.195, 0.18, 1), (0.24, 0.23, 0.21, 1), (0.05, 0.05, 0.045, 1), nat=0.8, bolling=0.25)
     effen("trottoirband", (0.25, 0.25, 0.24, 1), 0.35)
     effen("rail", (0.25, 0.24, 0.23, 1), 0.2, 0.9)
