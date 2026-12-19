@@ -40,5 +40,8 @@ in `onderdelen/` in de map van het gebouw. Het script plaatst het. Noem in
 
 ## Een nieuw gebouw beginnen
 
+Maak eerst een issue met het label `gebouw`. Daarin staan het nummer uit de inventaris,
+de map, de branch en de punten waaraan het werk moet voldoen.
+
 Kopieer `_sjabloon/gebouw.toml` naar een nieuwe map met het nummer uit
 `inventaris/gebouwen.csv`.

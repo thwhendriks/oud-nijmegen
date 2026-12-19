@@ -55,6 +55,11 @@ De test: kan een AI-model van nu, op een Mac mini M1, een betrouwbare en realist
 weergave maken van het verwoeste station? Zie `gebouwen/G0228_station/OPDRACHT.md`.
 De eerste issues voor bijdragers wachten op de uitkomst.
 
+**B12. Taken staan als issues op GitHub, niet in bestanden.** (19-12-2026)
+`AGENTS.md` bevat alleen vaste instructies. Een taak is een issue dat verwijst naar de
+map van het gebouw. De uitgebreide opdracht staat daar in `OPDRACHT.md`.
+Reden: een bestand met "de huidige taak" veroudert zodra de taak klaar is.
+
 ## Voorstel
 
 **V1. Start met gebied 1: Grote Markt, Korte Burchtstraat, St. Stevenskerkhof.**

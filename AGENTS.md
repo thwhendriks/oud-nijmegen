@@ -8,32 +8,40 @@ Een open project om de binnenstad van Nijmegen van vóór 1944 in 3D zichtbaar t
 Peiljaar: 1935-1939. De voertaal is Nederlands: schrijf documentatie, commits en
 toelichting in het Nederlands.
 
-## De huidige taak
+## Taken
 
-Bouw het station van 1894. De volledige opdracht staat in:
+Taken staan als issues op GitHub, niet in dit bestand. De gebruiker noemt een
+issue-nummer, of vraagt je een open issue te kiezen.
 
-    gebouwen/G0228_station/OPDRACHT.md
+- Een issue lezen: `gh issue view <nummer>`
+- Open issues bekijken: `gh issue list`
+- Werkt `gh` niet, vraag de gebruiker dan om de tekst van het issue.
 
-Lees die opdracht en voer hem uit. Werk in de map `gebouwen/G0228_station/`.
-`PROMPT.md` in de hoofdmap is een opdracht voor een later stadium; die voer je nu niet uit.
+Een issue voor een gebouw verwijst naar de map van dat gebouw. De volledige opdracht
+staat daar in `OPDRACHT.md`. Lees die en voer hem uit.
+
+`PROMPT.md` in de hoofdmap is een opdracht voor een later stadium. Voer die alleen uit
+als een issue daarom vraagt.
 
 ## Controleer eerst
 
 1. **Blender.** Draai `scripts/blender.sh --version`. Geeft dat een fout, vraag de
    gebruiker dan om Blender te installeren of het pad te geven.
-2. **Referentiefoto's.** Kijk of `gebouwen/G0228_station/referenties/` foto's bevat.
+2. **Referentiefoto's.** Kijk of de map `referenties/` van het gebouw foto's bevat.
    Is de map leeg of afwezig, vraag de gebruiker dan om de foto's.
-3. **Branch.** Werk op de branch `gebouw/G0228-station`. Maak hem aan als hij niet bestaat.
+3. **Branch.** Werk op de branch die in het issue staat. Maak hem aan als hij niet bestaat.
 
 ## Zo werk je
 
-- **Bouwen en renderen:** `scripts/blender.sh --background --python gebouwen/G0228_station/bouw.py`
+- **Bouwen en renderen:** `scripts/blender.sh --background --python gebouwen/<map>/bouw.py`
 - **Kijk naar je eigen renders.** Open na elke render het PNG-bestand en leg het naast
   de referentiefoto. Verbeter op basis van wat je ziet.
 - **Commit na elke ronde.** Eén ronde is: bouwen, renderen, vergelijken, bijwerken.
-  Schrijf in de commit wat er is veranderd aan het gebouw.
+  Schrijf in de commit wat er is veranderd aan het gebouw, en noem het issue-nummer.
 - **Push naar je eigen branch**, niet naar `main`. De gebruiker voegt samen.
-- **Werk het logboek bij** in `gebouwen/G0228_station/LOGBOEK.md`, met je modelnaam.
+- **Werk het logboek bij** in `LOGBOEK.md` van het gebouw, met je modelnaam.
+- **Meld voortgang in het issue** als je een ronde afrondt: `gh issue comment <nummer>`.
+  Vink een punt onder "Klaar als" pas af als de gebruiker het heeft gezien.
 
 ## Vaste regels
 
@@ -47,6 +55,7 @@ Lees die opdracht en voer hem uit. Werk in de map `gebouwen/G0228_station/`.
 - **Houd `voorbeeld/` klein.** Renders als PNG, modellen als GLB, samen hoogstens 40 MB.
 - **Blijf binnen de map van het gebouw.** Wijzig `inventaris/`, `data/` en de
   documenten in de hoofdmap alleen als de gebruiker daarom vraagt.
+- **Zet geen taken in dit bestand.** Een nieuwe taak is een nieuw issue.
 
 ## Het format van een gebouw
 
