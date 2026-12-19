@@ -108,8 +108,10 @@ klopt dat niet met 1939.
 
 ## G. Meewerken
 
-**21. De repository staat nog niet op GitHub.** De formulieren, de automatische
-controle en de labels zijn voorbereid maar niet getest. Zie GITHUB-INSTELLEN.md.
+**21. De repository staat op GitHub, maar is nog privé en niet ingericht.**
+Sinds 19-12-2026 staat alles op GitHub. De automatische controle werkt. Niet getest
+zijn de formulieren. Nog niet ingesteld zijn de labels, Discussions en de bescherming
+van `main`. Zie GITHUB-INSTELLEN.md.
 
 **22. Er is één beheerder en nog geen tweede controleur.** Statusstap 6 kan nu
 niemand uitvoeren.
