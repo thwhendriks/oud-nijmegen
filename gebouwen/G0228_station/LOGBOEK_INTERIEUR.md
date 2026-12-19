@@ -42,3 +42,27 @@ vloer en belichting. De witte vlakken zijn nu te fel en de kopwand is te leeg.
 
 Bouwen 0,3 + 0,21 s. Cycles Metal op M1, 960 × 540 bij 32 samples met
 ruisonderdrukking. F65731 15,0 s, F65730 23,7 s en F33162 17,8 s.
+
+## 19 december 2026 · ronde 3 · GPT-6 (Codex)
+
+16.08–16.11 CET, buitenkant nog op 3f22396. Bestaande openingen nu ook
+gebruikt voor de neggen, glasroeden, dorpels, binnenzijde van de deuren en
+de verdeling van de galerij. Geen nieuwe afhankelijkheid van #1. De wanden
+kregen banden, een tegelplint en blinde bogen. Vloeren, hout en steen zijn
+procedureel, daglicht uit de ramen is benaderd met lichtvlakken en matglas.
+
+De kolommen staan nu vóór de loketkap zoals op F65730 en F65731. Op F33162
+is de voorste voet zichtbaar, het buffet zit rechts achter de zuil. De
+wachtkamer en het vrije halbeeld nog iets ruimer gekaderd voor het plafond.
+Op F65730 valt de windvang links buiten beeld, in het brede kader is hij
+nog zichtbaar. De bouwfoto F65731 heeft geen deuren achterin, de versie
+met deuren volgt ZN36252. De precieze middenas van deze deuren is onzeker.
+
+Controle op de hoeken van alle vlakken tegen de plattegrond, het schilddak
+en de ronde traptoren toegevoegd. De laatste booglijst en het gewelf raakten
+de toren. Lijst verkleind en gewelf uitgespaard op de sprong van de wand.
+Daarna 63.337 vlakken binnen de begrenzing. Volgende stap de proef met een
+gewijzigde diepte, doorsnede, ingang, kaart en export.
+
+Bouw 0,3 + 0,32 s, met controle 0,3 + 0,52 s. Werkrenders op Metal
+F65731 29,4 s, F65730 18,5 s, hal 14,6 s en F33162 21,9 s.

@@ -4,7 +4,7 @@ import tomllib
 from pathlib import Path
 import bpy
 from mathutils import Vector
-from . import geo, materialen, render, interieur_bogen, interieur_inrichting
+from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen
 
 
 class Plan:
@@ -15,7 +15,7 @@ class Plan:
         m = self.m = delen["middenbouw"]
         r = self.r = delen["middenrisaliet"]
         w = self.w = delen["linkervleugel"]
-        t = delen["traptoren"]
+        self.t = t = delen["traptoren"]
         self.d = d = self.data["hal"]["wand_m"]
         vrij = self.data["hal"]["plafond_vrij_m"]
         self.l, self.h = m["x_links_m"] + d, m["x_rechts_m"] - d
@@ -44,9 +44,12 @@ class Plan:
             yield dict(naam=naam, positie_m=(self.h-dx, self.diep*fy, self.z+oog),
                        kijk_graden=(hoek, 0, 0), brandpunt_mm=lens,
                        verschuiving=(sx, sy), beeld_px=(16, 9))
+        yield dict(naam="eindrender", positie_m=(self.h-1.42, self.diep*.274, self.z+1.68),
+                   kijk_graden=(160, 0, 0), brandpunt_mm=13.9,
+                   verschuiving=(.045, .153), beeld_px=(16, 9))
         yield dict(naam="F33162", positie_m=(self.wl+.5, self.wv+.35, self.wz+1.6),
-                   kijk_graden=(37, 0, 0), brandpunt_mm=15,
-                   verschuiving=(0, .068), beeld_px=(16, 9))
+                   kijk_graden=(35, 0, 0), brandpunt_mm=14.5,
+                   verschuiving=(0, .076), beeld_px=(16, 9))
 
 
 def wand(B, schil, deel, st, lengte, vloer, top, dikte):
@@ -98,8 +101,9 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte):
 
 def dozen(B, schil, p):
     def kamer(naam, omtrek, delen, z, top):
+        B.kies("tegels")
+        B.vlak("tegel" if naam == "hal" else "planken", [(x, y, z+.001) for x, y in omtrek])
         B.kies(naam)
-        B.vlak("tegel", [(x, y, z+.001) for x, y in omtrek])
         if naam == "wachtkamer":
             B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])
         else:
@@ -108,7 +112,10 @@ def dozen(B, schil, p):
             dx, dy = b[0]-a[0], b[1]-a[1]
             st = geo.Stelsel((*b, 0), (-dy, dx, 0))
             if deel:
-                wand(B, schil, deel, st, (dx*dx+dy*dy)**.5, z, top, p.d)
+                lengte = (dx*dx+dy*dy)**.5
+                gaten = wand(B, schil, deel, st, lengte, z, top, p.d)
+                interieur_inrichting.wandwerk(B, p, st, lengte, gaten, naam)
+                B.kies(naam)
             else:
                 B.vlak("kalk", [(*b, z), (*a, z), (*a, top), (*b, top)])
 
@@ -134,27 +141,22 @@ def bouw(scene, g, schil, buiten, opties, breed):
     t = time.time()
     p = Plan(g)
     B = geo.Bouwer()
-    materialen.effen("kalk", (.71, .66, .55, 1))
-    materialen.effen("tegel", (.33, .3, .26, 1))
-    materialen.effen("matglas", (.87, .92, 1, 1), gloed=3)
-    for naam, rgb in p.data["kleur"].items():
-        if isinstance(rgb, list):
-            materialen.effen(naam, (*rgb, 1), .29 if naam in ("ruit", "lijst", "eiken") else .55,
-                             .75 if naam in ("brons", "messing") else 0)
-    materialen.effen("opaal", (1, .77, .44, 1), gloed=4)
+    interieur_materialen.maak(p)
+    scene.view_settings.exposure = -.65
     dozen(B, schil, p)
     interieur_bogen.gewelf(B, p)
     interieur_bogen.arcaden(B, p)
     interieur_inrichting.loketten(B, p)
     interieur_inrichting.windvang(B, p)
     interieur_inrichting.wachtkamer(B, p)
+    controleer(B, p)
     binnen = render.maak_objecten(B, {k: p.data[k]["betrouwbaarheid"] for k in B.delen},
                                   klei=opties.klei)
     licht((0, p.diep/2, p.top+.35), (0, 0, -1), 900, 6)
-    for x in (p.a, p.b):
-        licht((x, p.d+1, p.top-2), (-.25, 1, -.62), 950, 4)
-        licht((x, p.achter-1, p.top-2), (0, -1, -.56), 560, 3)
-    licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1), (0, 1, -1), 800, 4)
+    for x in (p.a+1.6, p.b+1.6):
+        licht((x, p.d+.65, p.top-2), (-.25, 1, -.62), 740, 3.2)
+        licht((x, p.achter-1, p.top-2), (0, -1, -.56), 435, 3)
+    licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1), (0, 1, -1), 470, 3)
     print({k:len(v) for k,v in B.delen.items()})
     print(f"INTERIEUR {time.time()-t:.2f} s, hal y={p.v:.3f}..{p.achter:.3f}, vloer {p.z:.3f}")
     # Alleen voor de opnamen. De losse speklagen onder het dwarsdak
@@ -173,8 +175,37 @@ def bouw(scene, g, schil, buiten, opties, breed):
         if opties.render and naam not in opties.render.split(","):
             continue
         render.camera(scene, sp, breed)
-        render.render(scene, str(Path(opties.uit) / f"interieur_vergelijking_{naam}.png"))
+        bestand = "vergelijking_"+naam if naam.startswith("F") else naam
+        render.render(scene, str(Path(opties.uit) / f"interieur_{bestand}.png"))
     buiten["middenrisaliet"].hide_render = False
     bpy.data.objects.remove(kopie, do_unlink=True)
     if opties.blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(opties.blend).resolve()))
+
+
+def controleer(B, p):
+    """Toets ook de verspringende voorgevel, schuine dakschilden en toren."""
+    from math import tan, radians
+    m, w = p.m, p.w
+    t = p.t
+    helling = tan(radians(m["dakhelling_graden"]))
+    kop = tan(radians(m["dakhelling_zij_graden"]))
+    for naam, vlakken in B.delen.items():
+        for mat, punten in vlakken:
+            for x, y, z in punten:
+                if x < m["x_links_m"]:
+                    binnen = (w["x_links_m"] < x < w["x_rechts_m"]
+                              and w["y_voorgevel_m"] < y < w["y_voorgevel_m"]+w["diepte_m"]
+                              and 0 < z < w["hoogte_goot_m"])
+                else:
+                    voor = -p.r["voorsprong_m"] if p.a < x < p.b else 0
+                    dak = min(m["hoogte_nok_m"], m["hoogte_goot_m"]+
+                              min(min(y, p.diep-y)*helling,
+                                  min(x-m["x_links_m"], m["x_rechts_m"]-x)*kop))
+                    binnen = (m["x_links_m"] < x < m["x_rechts_m"] and voor < y < p.diep
+                              and 0 < z < max(dak, m["hoogte_goot_m"])
+                              and (x-t["x_m"])**2+(y-t["y_m"])**2 > t["straal_m"]**2)
+                if not binnen:
+                    raise ValueError(f"Buiten de schil: {naam} {mat} {x:.3f}, {y:.3f}, {z:.3f}")
+    print(f"Pasproef: {sum(len(v) for v in B.delen.values())} vlakken binnen de schil. "
+          f"Achterste zuilen y={p.na:.3f}, loketfront y={p.na-p.data['loketten']['terug_m']:.3f}")

@@ -103,3 +103,9 @@ messing = [0.55, 0.31, 0.092]
 papier = [0.83, 0.72, 0.52]
 marmer = [0.71, 0.65, 0.53]
 kap = [0.245, 0.128, 0.066]
+
+[tegels]
+bron = "F65730, F65731 en F33161"
+methode = "Vierkante tegels van circa 0,7 schachtdiameter, afwisselend warmgrijs en ivoor. Ruitmotief in de lambrisering, geïnterpreteerd als donkergroene en okerkleurige tegels. Vloer wachtkamer als planken naar F33162."
+betrouwbaarheid = "B"
+per_diameter = 0.70

@@ -1,5 +1,5 @@
 """Steenwerk. Profielen in verhouding tot de schacht, vrije invulling C."""
-from math import sin, cos, pi, sqrt, tan, radians
+from math import sin, cos, pi, sqrt
 from .geo import Stelsel
 
 
@@ -166,4 +166,9 @@ def gewelf(B, p):
                                 q, t = (punt(s, u), punt(s, w)) if vast else (punt(u, s), punt(w, s))
                                 B.vlak("kalk", [q, t, (*t[:2], p.top), (*q[:2], p.top)])
     # Vrijhouden van de traptoren en de wandverspringing.
-    B.knip(0, (p.toren, p.d, 0), (1, -1, 0))
+    rechts = type(B)().kies("hoek")
+    rechts.v.extend(B.v)
+    rechts.knip(0, (p.toren, 0, 0), (-1, 0, 0))
+    rechts.knip(0, (0, p.hoek, 0), (0, -1, 0))
+    B.knip(0, (p.toren, 0, 0), (1, 0, 0))
+    B.v.extend(rechts.v)
