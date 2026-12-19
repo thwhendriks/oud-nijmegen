@@ -52,48 +52,101 @@ def boog(p0, hoek0, straal, graden, n=16):
     return pts
 
 
-def mast(B, x, y, h=9.0):
-    B.paal("mast", x, y, 0, h, 0.11, 6, r1=0.06)
-    B.paal("mast", x, y, 0, 1.6, 0.16, 6)
-    B.ring("mast", x, y, 0.07, h, 0.0, h + 0.25, 6)
+def mast(B, x, y, h=8.8):
+    """Vakwerkmast van de bovenleiding (GN8177, links op het eiland): vier hoekstijlen met kruisen."""
+    b0, b1 = 0.28, 0.12
+    n = 9
+    for k in range(n):
+        z0, z1 = h * k / n, h * (k + 1) / n
+        s0, s1 = b0 + (b1 - b0) * k / n, b0 + (b1 - b0) * (k + 1) / n
+        h0 = [(x - s0, y - s0, z0), (x + s0, y - s0, z0), (x + s0, y + s0, z0), (x - s0, y + s0, z0)]
+        h1 = [(x - s1, y - s1, z1), (x + s1, y - s1, z1), (x + s1, y + s1, z1), (x - s1, y + s1, z1)]
+        for i in range(4):
+            B.staaf("mast", h0[i], h1[i], 0.025, 3)
+            B.staaf("mast", h0[i], h1[(i + 1) % 4], 0.014, 3)
+            B.staaf("mast", h1[i], h1[(i + 1) % 4], 0.014, 3)
+    B.doos("mast", x - 0.35, y - 0.35, 0, x + 0.35, y + 0.35, 0.25)
 
 
-def lantaarn(B, x, y, h=10.5, armen=3):
-    """Hoge witte lichtmast met armen en bollen, zoals op GN8177 midden op het eiland."""
-    B.paal("gietijzer", x, y, 0, 2.3, 0.3, 10, r1=0.22)
-    B.paal("paal_wit", x, y, 2.3, h, 0.1, 8, r1=0.07)
+def lantaarn(B, x, y, h=13.2, h_lamp=10.9, armen=3):
+    """Hoge lichte lichtmast met drie gebogen armen en bollen, zoals op GN8177 op het eiland."""
+    B.paal("gietijzer", x, y, 0, 2.2, 0.32, 10, r1=0.24)
+    B.paal("gietijzer", x, y, 2.2, 2.6, 0.24, 10, r1=0.13)
+    B.paal("paal_wit", x, y, 2.6, h, 0.13, 8, r1=0.07)
+    B.ring("gietijzer", x, y, 0.16, h, 0.16, h + 0.2, 8)
+    B.ring("gietijzer", x, y, 0.16, h + 0.2, 0.0, h + 0.38, 8)
     for k in range(armen):
-        a = 2 * math.pi * k / armen + 0.4
-        ex, ey = x + 1.1 * math.cos(a), y + 1.1 * math.sin(a)
-        B.staaf("paal_wit", (x, y, h - 1.6), (ex, ey, h - 0.7), 0.03)
-        B.staaf("paal_wit", (x, y, h - 0.4), (ex, ey, h - 0.7), 0.02)
-        B.ring("lamp", ex, ey, 0.0, h - 1.25, 0.2, h - 1.0, 8)
-        B.ring("lamp", ex, ey, 0.2, h - 1.0, 0.12, h - 0.75, 8)
-    B.ring("paal_wit", x, y, 0.12, h, 0.0, h + 0.3, 6)
+        a = 2 * math.pi * k / armen + 0.25
+        c, s = math.cos(a), math.sin(a)
+        # gebogen arm: vanaf de mast omhoog en naar buiten, de lamp hangt aan het eind
+        pts = [(0.0, h_lamp - 1.6), (0.5, h_lamp - 0.6), (0.8, h_lamp + 0.55), (1.1, h_lamp + 0.75), (1.35, h_lamp + 0.55)]
+        for (r0, z0), (r1, z1) in zip(pts[:-1], pts[1:]):
+            B.staaf("gietijzer", (x + r0 * c, y + r0 * s, z0), (x + r1 * c, y + r1 * s, z1), 0.028)
+        B.staaf("gietijzer", (x, y, h_lamp + 1.5), (x + 0.8 * c, y + 0.8 * s, h_lamp + 0.55), 0.018)
+        ex, ey = x + 1.35 * c, y + 1.35 * s
+        B.staaf("gietijzer", (ex, ey, h_lamp + 0.55), (ex, ey, h_lamp + 0.25), 0.02)
+        B.ring("gietijzer", ex, ey, 0.05, h_lamp + 0.25, 0.2, h_lamp + 0.12, 8)
+        B.ring("lamp", ex, ey, 0.2, h_lamp + 0.12, 0.17, h_lamp - 0.12, 8)
+        B.ring("lamp", ex, ey, 0.17, h_lamp - 0.12, 0.0, h_lamp - 0.3, 8)
 
 
-def tramhuisje(B, cx, cy, b=7.0, d=7.0, zgoot=3.0, ztop=6.2, overstek=1.4):
-    """Wachthuisje op het eiland: houten wanden met glas, groot overstekend tentdak, klokje op de voorkant."""
+def tramhuisje(B, cx, cy, b=7.0, d=9.0, zgoot=3.2, ztop=6.0, overstek=1.5):
+    """Wachthuisje van de tram op het eiland: houten wanden met glas onder een groot overstekend schilddak."""
     x0, x1, y0, y1 = cx - b / 2, cx + b / 2, cy - d / 2, cy + d / 2
     for (o, n, lengte) in (((x0, y0, 0), (0, -1, 0), b), ((x1, y0, 0), (1, 0, 0), d), ((x1, y1, 0), (0, 1, 0), b), ((x0, y1, 0), (-1, 0, 0), d)):
         st = Stelsel(o, n)
-        nvak = 4
-        ops = [dict(u=(k + 0.5) * lengte / nvak, b=lengte / nvak - 0.3, z0=1.0, z1=zgoot - 0.35, glas="glas", delen=2, sier=False, kozijn="houtwerk_licht", diepte=0.08) for k in range(nvak)]
-        gevel(B, st, "houtwerk", 0, lengte, 0, zgoot, ops, [], diepte=0.08)
+        nvak = max(3, round(lengte / 1.5))
+        ops = [dict(u=(k + 0.5) * lengte / nvak, b=lengte / nvak - 0.22, z0=1.05, z1=zgoot - 0.75, glas="glas", delen=2, sier=False, kozijn="houtwerk", diepte=0.08,
+                    kalf=[zgoot - 1.35]) for k in range(nvak)]
+        gevel(B, st, "houtwerk", 0, lengte, 0, zgoot - 0.3, ops, [], diepte=0.08)
     o = overstek
-    top = (cx, cy, ztop)
-    c = [(x0 - o, y0 - o, zgoot - 0.25), (x1 + o, y0 - o, zgoot - 0.25), (x1 + o, y1 + o, zgoot - 0.25), (x0 - o, y1 + o, zgoot - 0.25)]
+    zr = zgoot - 0.3
+    nok = min(b, d) / 2
+    if d >= b:
+        na, nb = (cx, y0 + nok, ztop), (cx, y1 - nok, ztop)
+    else:
+        na, nb = (x0 + nok, cy, ztop), (x1 - nok, cy, ztop)
+    c = [(x0 - o, y0 - o, zr), (x1 + o, y0 - o, zr), (x1 + o, y1 + o, zr), (x0 - o, y1 + o, zr)]
+    if d >= b:
+        B.vlak("dakpan", [c[0], c[1], na])
+        B.vlak("dakpan", [c[1], c[2], nb, na])
+        B.vlak("dakpan", [c[2], c[3], nb])
+        B.vlak("dakpan", [c[3], c[0], na, nb])
+    else:
+        B.vlak("dakpan", [c[0], c[1], nb, na])
+        B.vlak("dakpan", [c[1], c[2], nb])
+        B.vlak("dakpan", [c[2], c[3], na, nb])
+        B.vlak("dakpan", [c[3], c[0], na])
+    B.vlak("houtwerk_licht", [(p[0], p[1], zr - 0.02) for p in c[::-1]])
     for i in range(4):
-        B.vlak("dakpan", [c[i], c[(i + 1) % 4], top])
-    B.vlak("houtwerk_licht", c[::-1])
-    B.paal("lood", cx, cy, ztop - 0.2, ztop + 0.9, 0.08, 6)
-    for (x, y) in ((x0 - o + 0.2, y0 - o + 0.2), (x1 + o - 0.2, y0 - o + 0.2), (x1 + o - 0.2, y1 + o - 0.2), (x0 - o + 0.2, y1 + o - 0.2)):
-        B.paal("houtwerk", x, y, 0, zgoot - 0.25, 0.07, 6)
-    # klok in een boogkapel op de dakvoet
-    st = Stelsel((cx, y0 - o * 0.55, 0), (0, -1, 0))
-    B.sdoos(st, "houtwerk", -0.6, 0.6, zgoot - 0.1, zgoot + 1.2, -1.2, 0, rug=True)
-    seg = 16
-    B.vlak("wijzerplaat_wit", [st.p(0.4 * math.cos(2 * math.pi * k / seg), zgoot + 0.6 + 0.4 * math.sin(2 * math.pi * k / seg), 0.02) for k in range(seg)])
+        p, q = c[i], c[(i + 1) % 4]
+        B.vlak("houtwerk", [(p[0], p[1], zr - 0.2), (q[0], q[1], zr - 0.2), (q[0], q[1], zr + 0.03), (p[0], p[1], zr + 0.03)])
+    for p_ in (na, nb):
+        B.paal("lood", p_[0], p_[1], ztop - 0.1, ztop + 0.7, 0.06, 6)
+    for (x, y) in ((x0 - o + 0.15, y0 - o + 0.15), (x1 + o - 0.15, y0 - o + 0.15), (x1 + o - 0.15, y1 + o - 0.15), (x0 - o + 0.15, y1 + o - 0.15),
+                   (x1 + o - 0.15, cy), (x0 - o + 0.15, cy)):
+        B.paal("houtwerk", x, y, 0, zr - 0.1, 0.07, 6)
+
+
+def kiosk(B, cx, cy, b=2.0, h=3.1):
+    """Kleine kiosk met klok in een gebogen bekroning, naast het tramhuisje (GN8177, F93148)."""
+    s = b / 2
+    for (o, n) in (((cx - s, cy - s, 0), (0, -1, 0)), ((cx + s, cy - s, 0), (1, 0, 0)), ((cx + s, cy + s, 0), (0, 1, 0)), ((cx - s, cy + s, 0), (-1, 0, 0))):
+        st = Stelsel(o, n)
+        ops = [dict(u=b / 2, b=b - 0.5, z0=1.0, z1=h - 0.6, glas="glas", delen=2, sier=False, kozijn="houtwerk", diepte=0.06, kalf=[h - 1.1])]
+        gevel(B, st, "houtwerk", 0, b, 0, h, ops, [], diepte=0.06)
+    B.doos("houtwerk", cx - s - 0.15, cy - s - 0.15, h, cx + s + 0.15, cy + s + 0.15, h + 0.12)
+    # gebogen bekroning met klok, naar de straat gekeerd
+    st = Stelsel((cx, cy - s - 0.05, 0), (0, -1, 0))
+    seg = 12
+    boogp = [st.p(0.75 * math.cos(math.pi * k / seg), h + 0.12 + 0.85 * math.sin(math.pi * k / seg), 0.0) for k in range(seg + 1)]
+    B.vlak("houtwerk", boogp)
+    B.vlak("houtwerk", [p + Vector((0, 0.5, 0)) for p in boogp[::-1]])
+    for i in range(seg):
+        B.vlak("zink", [boogp[i], boogp[i + 1], boogp[i + 1] + Vector((0, 0.5, 0)), boogp[i] + Vector((0, 0.5, 0))][::-1])
+    B.vlak("wijzerplaat_wit", [st.p(0.3 * math.cos(2 * math.pi * k / 16), h + 0.5 + 0.3 * math.sin(2 * math.pi * k / 16), 0.02) for k in range(16)])
+    B.vlak("gietijzer", [st.p(-0.012, h + 0.5, 0.03), st.p(0.012, h + 0.5, 0.03), st.p(0.012, h + 0.74, 0.03), st.p(-0.012, h + 0.74, 0.03)])
+    B.vlak("gietijzer", [st.p(0, h + 0.488, 0.03), st.p(0.17, h + 0.56, 0.03), st.p(0.17, h + 0.584, 0.03), st.p(0, h + 0.512, 0.03)])
 
 
 def boom(B, x, y, h=9.0, r=2.6):
@@ -146,9 +199,11 @@ def bouw_omgeving(B, G):
         return
     B.kies("stoffering")
     th = o["tramhuisje"]
-    tramhuisje(B, th["x_m"], th["y_m"], th["breedte_m"], th["diepte_m"], th["hoogte_goot_m"], th["hoogte_top_m"])
-    for (x, y) in o["lantaarns"]:
-        lantaarn(B, x, y)
+    tramhuisje(B, th["x_m"], th["y_m"], th["breedte_m"], th["diepte_m"], th["hoogte_goot_m"], th["hoogte_top_m"], th.get("overstek_m", 1.5))
+    if "kiosk" in o:
+        kiosk(B, o["kiosk"]["x_m"], o["kiosk"]["y_m"], o["kiosk"]["breedte_m"], o["kiosk"]["hoogte_m"])
+    for l in o["lantaarns"]:
+        lantaarn(B, *l)
     sporen = []
     for sp in o["sporen"]:
         lijn = [tuple(sp["begin_m"])]
@@ -163,23 +218,25 @@ def bouw_omgeving(B, G):
                 hoek += stuk[2]
         spoor(B, lijn)
         sporen.append(lijn)
-    # bovenleiding: masten naast het eerste spoor, rijdraad erboven
+    # bovenleiding: rijdraad boven elk spoor, masten met spandraden naar het dichtstbijzijnde punt van de draad
     hd = o["rijdraad_hoogte_m"]
+    draadpunten = []
     for lijn in sporen:
-        afstand = 0.0
-        vorige = None
         for i in range(len(lijn) - 1):
             p, q = Vector((*lijn[i], hd)), Vector((*lijn[i + 1], hd))
             B.staaf("draad", p, q, 0.012, 3)
-            afstand += (q - p).length
-            if vorige is None or afstand > o["mastafstand_m"]:
-                r = (q - p).normalized()
-                dw = Vector((-r.y, r.x, 0))
-                m1 = p + dw * 4.5
-                mast(B, m1.x, m1.y)
-                B.staaf("draad", (m1.x, m1.y, hd + 1.4), p - dw * 1.5 + Z * 0.35, 0.01, 3)
-                afstand = 0.0
-                vorige = p
+            n = max(1, int((q - p).length / 4))
+            draadpunten += [p + (q - p) * k / n for k in range(n + 1)]
+    for (x, y, h) in o.get("masten", []):
+        mast(B, x, y, h)
+        top = Vector((x, y, h - 0.4))
+        doel = min(draadpunten, key=lambda d: (d.x - x) ** 2 + (d.y - y) ** 2)
+        B.staaf("draad", top, doel + Z * 0.3, 0.008, 3)
+    # spandraden naar de lichtmast, zoals op GN8177
+    for l in o["lantaarns"]:
+        top = Vector((l[0], l[1], l[3] - 2.0))
+        for doel in sorted(draadpunten, key=lambda d: (d.x - l[0]) ** 2 + (d.y - l[1]) ** 2)[:1]:
+            B.staaf("draad", top, doel + Z * 0.3, 0.008, 3)
     for (x, y, hoek) in o.get("trams", []):
         tram(B, x, y, hoek)
     for (x, y) in o.get("bomen", []):

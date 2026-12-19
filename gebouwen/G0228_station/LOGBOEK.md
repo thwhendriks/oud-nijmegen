@@ -7,6 +7,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 |---|---|---|---|---|
 | 2026-12-19 | Tim Hendriks met Claude | Map, gegevensbestand en opdracht klaargezet | Referentiefoto's kiezen | n.v.t. |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 1: 42 foto's bekeken en beschreven, maatstok bepaald, gebouw in negen bouwdelen opgedeeld, grijs volume gebouwd en over GN8177 gelegd | Ronde 2: gevels (vensters, speklagen, topgevels, torens) | bouwen 0,1 s; render 960 px 4 s (eerste keer 60 s door het laden van Cycles) |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 2: gevels op detailniveau 2, eerste materialen en plein; tweede standpunt F33007 geijkt; risaliet, torens en rechterpaviljoen bijgesteld | Ronde 3: materialen, licht en eindrender | bouwen 0,3 s; werkrender 960 px 6-7 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -40,3 +41,37 @@ is er al. Ze zijn gebruikt voor verhoudingen, niet voor de stoffering van het pl
 
 **Werktijd:** ongeveer 50 minuten. **Rekentijd:** bouwen 0,1 s, werkrender 4 s.
 
+
+## Ronde 2: gevels, plein en tweede standpunt (Claude Fable 5.2, 19-12-2026)
+
+**Gedaan**
+- Het model bouwt nu op detailniveau 2: vensters met dagkanten, glas, kozijnen en roeden,
+  speklagen, hoekblokken, tandlijsten, trapgevels, pinakels, dakkapellen, nokkammen, luifel op
+  gietijzeren kolommen met klok, traptoren met spits. 83.500 driehoeken.
+- Eerste procedurele materialen (baksteen, natuursteen, leien met herstellappen, glas in lood,
+  natte kasseien met plassen). Geen archieffoto als textuur.
+- Plein naar GN8177: met het nieuwe `hulp/grondpunt.py` zijn de voet en de top van de lichtmast,
+  de vakwerkmast van de bovenleiding, de dakrand van het tramhuisje en de kiosk teruggerekend
+  van fotopixels naar meters op het plein. De reclamezuil en de vlaggenmast op GN8177 horen
+  bij een tijdelijke actie en zijn niet nagebouwd.
+- Tweede standpunt: F33007 (van rechts gezien) is geijkt op 18 punten. Dat leverde drie
+  correcties op die één foto niet kon geven:
+  - de toren van het linkerpaviljoen is 2,8 m hoger (spits op 20,6 m);
+  - het middenrisaliet springt 1,2 m naar voren in plaats van 0,6 m. De twee foto's kijken
+    van weerszijden; hun afwijkingen wezen in tegengestelde richting. De maat blijft onzeker:
+    tussen 1,2 en 1,8 m passen beide foto's bijna even goed;
+  - klok, halvensters en top van het risaliet liggen 0,2 tot 0,3 m lager.
+- Rechterpaviljoen: op F93148 staat geen ronde hoektoren maar een vierkante torenuitbouw met
+  spits voor de gevel, en een gestreepte schoorsteen op de gevel. Zo gebouwd; blijft C.
+
+**Afwijking na ronde 2** (ijkpunten, camera gezocht met vaste ooghoogte en zonder rol)
+- GN8177: 18 punten, gemiddeld 19 px van 3972 (ongeveer 0,27 m), grootste 0,55 m (pinakel rechtervleugel).
+- F33007: 18 punten, gemiddeld 13,5 px van 1881 (ongeveer 0,5 m), grootste 0,77 m (top van de topgevel).
+- Daklijn, torens en vensterassen vallen op beide overlays samen. De overlays zelf bevatten
+  de foto en staan daarom alleen in `referenties/_werk/` (niet in git).
+
+**Betrouwbaarheid:** ongewijzigd. A: middenbouw, middenrisaliet, traptoren, rechtervleugel.
+B: luifel, linkervleugel, linkerpaviljoen. C: rechterpaviljoen, eindbouwen, perronzijde.
+
+**Werktijd:** ongeveer 45 minuten. **Rekentijd:** bouwen 0,3 s; werkrender 960 px 6 tot 7 s;
+proefrender 1600 px 11 tot 18 s.

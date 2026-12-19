@@ -135,40 +135,76 @@ def wereld(scene, licht):
     nt.links.new(dy.outputs[0], cmb.inputs[1])
     cmb.inputs[2].default_value = licht.get("wolken_zaad", 3.0)
     noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 0.9
-    noise.inputs["Detail"].default_value = 7.0
-    noise.inputs["Roughness"].default_value = 0.6
+    noise.inputs["Scale"].default_value = licht.get("wolken_schaal", 0.55)
+    noise.inputs["Detail"].default_value = 9.0
+    noise.inputs["Roughness"].default_value = 0.58
+    try:
+        noise.inputs["Distortion"].default_value = 0.15
+    except Exception:
+        pass
     nt.links.new(cmb.outputs[0], noise.inputs["Vector"])
+    # dekking: 0 = open lucht, 1 = wolk. De dikke kernen zijn donkerder dan de randen.
+    lo = 0.63 - 0.3 * licht["bewolking"]
     rng = nt.nodes.new("ShaderNodeMapRange")
-    rng.inputs[1].default_value = 0.5 - 0.3 * licht["bewolking"]
-    rng.inputs[2].default_value = 0.78 - 0.3 * licht["bewolking"]
+    rng.inputs[1].default_value = lo
+    rng.inputs[2].default_value = lo + licht.get("wolken_rand", 0.12)
     nt.links.new(noise.outputs[0], rng.inputs[0])
-    # wolkenkleur: lichtgrijs met donkere buiken
     rng2 = nt.nodes.new("ShaderNodeMapRange")
-    rng2.inputs[1].default_value = 0.45
-    rng2.inputs[2].default_value = 1.0
+    rng2.inputs[1].default_value = lo + 0.08
+    rng2.inputs[2].default_value = lo + 0.5
     rng2.inputs[3].default_value = 1.0
-    rng2.inputs[4].default_value = 0.35
-    nt.links.new(noise.outputs[0], rng2.inputs[0])
+    rng2.inputs[4].default_value = licht.get("wolken_buik", 0.5)
+    # tweede, fijnere ruis breekt het vlakke grijs van de dikke wolken
+    noise2 = nt.nodes.new("ShaderNodeTexNoise")
+    noise2.inputs["Scale"].default_value = licht.get("wolken_schaal", 0.55) * 2.3
+    noise2.inputs["Detail"].default_value = 8.0
+    cmb2 = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(dx.outputs[0], cmb2.inputs[0])
+    nt.links.new(dy.outputs[0], cmb2.inputs[1])
+    cmb2.inputs[2].default_value = licht.get("wolken_zaad", 3.0) + 11.0
+    nt.links.new(cmb2.outputs[0], noise2.inputs["Vector"])
+    som = nt.nodes.new("ShaderNodeMath")
+    som.operation = "MULTIPLY_ADD"
+    nt.links.new(noise2.outputs[0], som.inputs[0])
+    som.inputs[1].default_value = 0.45
+    nt.links.new(noise.outputs[0], som.inputs[2])
+    sub = nt.nodes.new("ShaderNodeMath")
+    sub.operation = "SUBTRACT"
+    nt.links.new(som.outputs[0], sub.inputs[0])
+    sub.inputs[1].default_value = 0.225
+    nt.links.new(sub.outputs[0], rng2.inputs[0])
     wolk = nt.nodes.new("ShaderNodeMix")
     wolk.data_type = "RGBA"
     wolk.blend_type = "MULTIPLY"
     wolk.inputs[0].default_value = 1.0
     k = licht["wolken_helderheid"]
-    wolk.inputs[6].default_value = (k, k, k * 1.03, 1)
+    wolk.inputs[6].default_value = (k, k * 0.99, k * 0.97, 1)
     nt.links.new(rng2.outputs[0], wolk.inputs[7])
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
     nt.links.new(rng.outputs[0], mix.inputs[0])
     nt.links.new(sky.outputs[0], mix.inputs[6])
     nt.links.new(wolk.outputs[2], mix.inputs[7])
-    nt.links.new(mix.outputs[2], bg.inputs[0])
+    # nevel aan de horizon: de lucht loopt naar beneden uit in lichtgrijs
+    nevel = nt.nodes.new("ShaderNodeMapRange")
+    nevel.inputs[1].default_value = 0.0
+    nevel.inputs[2].default_value = 0.22
+    nevel.inputs[3].default_value = licht.get("nevel", 0.8)
+    nevel.inputs[4].default_value = 0.0
+    nt.links.new(sep.outputs[2], nevel.inputs[0])
+    mix2 = nt.nodes.new("ShaderNodeMix")
+    mix2.data_type = "RGBA"
+    nt.links.new(nevel.outputs[0], mix2.inputs[0])
+    nt.links.new(mix.outputs[2], mix2.inputs[6])
+    kn = k * 0.8
+    mix2.inputs[7].default_value = (kn, kn * 1.01, kn * 1.03, 1)
+    nt.links.new(mix2.outputs[2], bg.inputs[0])
     bg.inputs[1].default_value = licht["lucht_sterkte"]
     # de zon zelf als lamp, groot en zacht door de sluierbewolking
     zon = bpy.data.lights.new("zon", "SUN")
     zon.energy = licht["zon_sterkte"]
     zon.angle = math.radians(licht["zon_zachtheid_graden"])
-    zon.color = (1.0, 0.93, 0.82)
+    zon.color = tuple(licht.get("zon_kleur", (1.0, 0.9, 0.76)))
     ob = bpy.data.objects.new("zon", zon)
     scene.collection.objects.link(ob)
     naar_zon = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))

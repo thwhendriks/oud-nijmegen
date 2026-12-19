@@ -80,7 +80,7 @@ raam_geboorte_m = 9.15
 raam_boog_m = 0.65
 deur_breedte_m = 1.45
 deur_hoogte_m = 2.65
-stoep_diepte_m = 1.8
+stoep_diepte_m = 2.4
 treden = 5
 dakkapellen_x_m = [-9.4, 8.75]
 schoorstenen = [[12.3, 3.6, 12.6, 15.6], [-12.7, 12.4, 12.6, 15.6]]   # x, y, onderkant, bovenkant
@@ -101,25 +101,25 @@ naam = "middenrisaliet"
 omschrijving = "Vooruitspringend middendeel met drie hoge halvensters, klok en topgevel met leeuw."
 x_links_m = -4.75
 x_rechts_m = 4.75
-voorsprong_m = 0.6
+voorsprong_m = 1.2
 hoogte_lijst_m = 14.3
-hoogte_top_m = 19.7
+hoogte_top_m = 19.5
 top_breedte_m = 1.2
-hoogte_bekroning_m = 21.3
+hoogte_bekroning_m = 21.1
 hoogte_leeuw_m = 23.15
 raamassen_m = [-3.16, 0.0, 3.16]
 raam_breedte_m = 2.0
 raam_dorpel_m = 6.6
-raam_geboorte_m = 10.3
+raam_geboorte_m = 10.0
 raam_boog_m = 0.9
 raam_midden_lager_m = 0.45
 deur_breedte_m = 1.5
-klok_hoogte_m = 12.2
+klok_hoogte_m = 11.9
 klok_straal_m = 1.0
 gevelraam_breedte_m = 0.72
 gevelraam_stap_m = 0.9
-gevelraam_dorpel_m = 14.7
-gevelraam_top_m = 17.6
+gevelraam_dorpel_m = 15.2
+gevelraam_top_m = 18.0
 schouderpinakel_x_m = 2.7
 dak_diepte_m = 16.0
 bronnen = ["GN8177", "GN8178", "F45955", "F33027", "GN44447", "GN285"]
@@ -127,6 +127,7 @@ methode = """
 Alle hoogten uit GN8177 met de maatstok: lijst 14,3 m, top van de gevel 19,7 m, kop van de leeuw 23,15 m,
 hart van de klok 12,2 m, middellijn klok 2,05 m. Het dwarsdak achter de topgevel is zichtbaar op GN285 en F93501;
 de lengte ervan is aangenomen over de hele diepte, aan de perronzijde afgewolfd.
+Ronde 2: voorsprong van 0,6 naar 1,2 m en klok, halvensters en top 0,2 tot 0,3 m lager, omdat de ijkpunten van het risaliet op GN8177 (van links) en F33007 (van rechts) in tegengestelde richting afweken.
 """
 betrouwbaarheid = "A"
 opmerking = "Beeldhouwwerk (leeuw, hoekfiguren, wapen) sterk vereenvoudigd."
@@ -152,7 +153,7 @@ omschrijving = "Afdak over de volle breedte van de middenbouw, het middendeel ve
 hoogte_muur_m = 6.4
 hoogte_rand_m = 4.15
 uitsteek_m = 4.3
-uitsteek_midden_m = 5.6
+uitsteek_midden_m = 5.0
 midden_x_links_m = -7.3
 midden_x_rechts_m = 7.3
 kolommen_zij = 3
@@ -247,14 +248,14 @@ raam2_geboorte_m = 8.5
 topgevel_breedte_m = 3.4
 topgevel_hoogte_m = 13.6
 schoorstenen = [[-50.4, 8.0, 12.6, 16.6], [-45.0, 9.0, 12.6, 16.6]]
-toren = { x_m = -42.5, y_m = 0.5, straal_m = 1.3, hoogte_kraag_m = 10.4, hoogte_goot_m = 12.6, hoogte_spits_m = 17.8, hoogte_top_m = 19.8 }
+toren = { x_m = -42.5, y_m = 0.5, straal_m = 1.3, hoogte_kraag_m = 11.0, hoogte_goot_m = 13.5, hoogte_spits_m = 20.6, hoogte_top_m = 22.8 }
 bronnen = ["F33007", "F33104", "F91745", "F33189", "F67796", "F33035"]
-methode = "Verhoudingen uit F33007 en F33104 ten opzichte van de middenbouw; plattegrond uit luchtfoto F67796. Geen foto recht van voren."
+methode = "Verhoudingen uit F33007 en F33104 ten opzichte van de middenbouw; plattegrond uit luchtfoto F67796. Geen foto recht van voren. Ronde 2: de toren is verhoogd (spits van 17,8 naar 20,6 m) nadat F33007 was geijkt; de spits lag daar 2,8 m te laag."
 betrouwbaarheid = "B"
 
 [[bouwdeel]]
 naam = "rechterpaviljoen"
-omschrijving = "Hoekpaviljoen van twee bouwlagen onder een hoog schilddak, met torentje en topgevel."
+omschrijving = "Hoekpaviljoen van twee bouwlagen onder een hoog schilddak. Voor de gevel een vierkante torenuitbouw met spits; links daarvan een gestreepte schoorsteen op de gevel."
 x_links_m = 35.1
 x_rechts_m = 45.6
 y_voorgevel_m = 0.3
@@ -270,12 +271,14 @@ raam_dorpel_m = 1.75
 raam_geboorte_m = 4.1
 raam2_dorpel_m = 6.2
 raam2_geboorte_m = 8.5
+topgevel_voor = false
 topgevel_breedte_m = 3.4
 topgevel_hoogte_m = 13.6
 schoorstenen = [[37.9, 8.0, 12.6, 16.6], [42.9, 9.0, 12.6, 16.6]]
-toren = { x_m = 35.3, y_m = 0.5, straal_m = 1.1, hoogte_kraag_m = 10.4, hoogte_goot_m = 12.6, hoogte_spits_m = 17.2, hoogte_top_m = 19.0 }
-bronnen = ["F93148", "GN8177", "F33104", "F67796", "F58063"]
-methode = "Alleen schuin en van ver gezien (F93148, rand van GN8177). Opgezet als spiegelbeeld van het linkerpaviljoen."
+gevelschoorstenen = [[36.0, 9.6, 13.6]]
+toren = { vorm = "vierkant", x_m = 42.7, breedte_m = 3.6, voorsprong_m = 0.5, hoogte_goot_m = 14.4, hoogte_spits_m = 19.6, hoogte_top_m = 21.2 }
+bronnen = ["F93148", "GN8177", "GN8178", "F33104", "F67796", "F58063"]
+methode = "Alleen schuin en van ver gezien. De torenuitbouw, de spits en de schoorsteen op de gevel komen van F93148: plaats en hoogte gemeten in verhouding tot de rechtervleugel en de traptoren op die foto (ongeveer 24 pixels per meter). De rest is opgezet als spiegelbeeld van het linkerpaviljoen."
 betrouwbaarheid = "C"
 
 [[bouwdeel]]
@@ -342,34 +345,38 @@ plein_x_rechts_m = 160.0
 plein_y_voor_m = -160.0
 plein_y_achter_m = 16.0
 stoepen = [[-72.4, -14.4, -1.6, 3.6], [15.2, 63.0, -1.6, 3.6]]
-eiland = { x_m = -5.0, y_m = -24.0, halve_breedte_m = 21.0, halve_diepte_m = 8.5 }
-tramhuisje = { x_m = -20.0, y_m = -24.0, breedte_m = 6.5, diepte_m = 6.5, hoogte_goot_m = 3.0, hoogte_top_m = 6.2 }
-lantaarns = [[-3.0, -19.5]]
+eiland = { x_m = -4.0, y_m = -28.5, halve_breedte_m = 25.0, halve_diepte_m = 13.0 }
+# Tramhuisje: de rechterdakrand en de hoekstijl zijn op GN8177 teruggerekend naar het plein (hulp/grondpunt.py).
+tramhuisje = { x_m = -21.6, y_m = -30.0, breedte_m = 4.6, diepte_m = 6.6, overstek_m = 2.7, hoogte_goot_m = 3.2, hoogte_top_m = 6.0 }
+kiosk = { x_m = -18.7, y_m = -25.2, breedte_m = 2.0, hoogte_m = 3.1 }
+# Lichtmast en bovenleidingmast: voet en top op GN8177 teruggerekend (hulp/grondpunt.py).
+lantaarns = [[-10.25, -29.3, 12.7, 10.6]]
+masten = [[-14.65, -19.5, 8.8], [-52.0, -56.0, 8.8], [62.0, -57.0, 8.8], [-95.0, -56.0, 8.8]]
 rijdraad_hoogte_m = 5.6
-mastafstand_m = 28.0
 trams = []
-bomen = []
+bomen = [[82, 14], [90, 6], [99, 16], [108, 8], [118, 15], [130, 9], [76, 30], [-88, 12], [-97, 4], [-106, 14], [-116, 7], [-128, 13], [-140, 6]]
 
 [[omgeving.sporen]]
-begin_m = [-150.0, -40.0]
+begin_m = [-150.0, -47.0]
 richting_graden = 0.0
 stukken = [["recht", 300.0]]
 
 [[omgeving.sporen]]
-begin_m = [-150.0, -43.3]
+begin_m = [-150.0, -50.3]
 richting_graden = 0.0
-stukken = [["recht", 110.0], ["boog", 34.0, -75.0], ["recht", 80.0]]
+stukken = [["recht", 120.0], ["boog", 34.0, -75.0], ["recht", 80.0]]
 
 [licht]
 omschrijving = "Ochtend na regen, gebroken bewolking, lage zon van links voor (de voorgevel kijkt naar het oostzuidoosten)."
-zon_azimut_graden = -38.0
-zon_hoogte_graden = 24.0
-zon_sterkte = 2.2
-zon_zachtheid_graden = 9.0
-bewolking = 0.55
-wolken_helderheid = 1.6
-lucht_sterkte = 0.22
-belichting = 0.0
+zon_azimut_graden = -55.0
+zon_hoogte_graden = 19.0
+zon_sterkte = 8.0
+zon_zachtheid_graden = 3.0
+bewolking = 0.72
+wolken_helderheid = 1.7
+lucht_sterkte = 0.16
+belichting = 0.4
+wolken_buik = 0.62
 
 # ---------------------------------------------------------------------------
 # Kleuren: alle bronnen zijn zwart-wit, elke kleur is een interpretatie.
@@ -377,17 +384,17 @@ belichting = 0.0
 # ---------------------------------------------------------------------------
 
 [kleuren.baksteen_donker]
-rgb = [0.30, 0.085, 0.05]
+rgb = [0.21, 0.062, 0.04]
 reden = "Rode verblendsteen, zoals aan het Hoofdpostkantoor in Amsterdam (Peters, 1895-1899) en zijn andere rijksgebouwen. Op de foto's donker tegen de lichte banden."
 betrouwbaarheid = "C"
 
 [kleuren.baksteen_licht]
-rgb = [0.40, 0.13, 0.075]
+rgb = [0.29, 0.092, 0.058]
 reden = "Kleurverloop binnen dezelfde steen."
 betrouwbaarheid = "C"
 
 [kleuren.natuursteen]
-rgb = [0.60, 0.54, 0.43]
+rgb = [0.50, 0.45, 0.36]
 reden = "Lichte zandsteen of kalksteen voor banden, blokken en beeldhouwwerk; gebruikelijk bij Peters. Na veertig jaar stoomtreinen vervuild met roet."
 betrouwbaarheid = "C"
 
@@ -438,9 +445,9 @@ betrouwbaarheid = "C"
 naam = "GN8177"
 foto = "GN8177"
 beeld_px = [3972, 2688]
-positie_m = [-18.36, -69.14, 1.65]
-kijk_graden = [72.71, 5.96, 0.0]   # richting (90 = recht op de gevel), helling, rol
-brandpunt_mm = 46.07               # bij een beeldbreedte van 36 mm
+positie_m = [-16.74, -68.14, 1.65]
+kijk_graden = [73.71, 6.06, 0.00]   # richting (90 = recht op de gevel), helling, rol
+brandpunt_mm = 45.08               # bij een beeldbreedte van 36 mm
 ijkpunten = [
   [1815, 355, "top.leeuw"], [1812, 600, "top.punt"], [735, 1140, "midden.goot_links"],
   [2640, 630, "toren.spits"], [2646, 1012, "toren.goot"], [2640, 420, "toren.top"],
@@ -454,13 +461,16 @@ ijkpunten = [
 naam = "F33007"
 foto = "F33007"
 beeld_px = [1881, 1315]
-positie_m = [28.0, -32.0, 1.6]
-kijk_graden = [125.0, 8.0, 0.0]
-brandpunt_mm = 26.0
+positie_m = [34.69, -63.56, 1.60]
+kijk_graden = [122.42, 4.20, 0.00]
+brandpunt_mm = 40.31
 ijkpunten = [
-  [1046, 202, "top.leeuw"], [1046, 303, "top.punt"], [1475, 200, "toren.spits"], [1472, 103, "toren.top"],
-  [1478, 388, "toren.goot"], [764, 545, "midden.goot_links"], [268, 394, "lp.spits"], [268, 535, "lp.torengoot"],
-  [521, 576, "lv.pinakel"], [1058, 515, "klok.midden"], [752, 735, "luifel.rand_links"],
+  [1046, 202, "top.leeuw"], [1046, 300, "top.punt"], [1471, 200, "toren.spits"], [1471, 105, "toren.top"],
+  [1476, 385, "toren.goot"], [1478, 490, "toren.kraag"], [765, 560, "midden.goot_links"],
+  [1056, 520, "klok.midden"], [981, 550, "raam4.top"], [1136, 537, "raam6.top"], [1251, 560, "raam7.top"],
+  [1326, 555, "raam8.top"], [1406, 548, "raam9.top"], [1019, 700, "luifel.klok"], 
+  [268, 390, "lp.spits"], [270, 542, "lp.torengoot"], [520, 578, "lv.pinakel"],
+  [1866, 465, "rv.pinakel"],
 ]
 
 [[standpunt]]
@@ -479,9 +489,10 @@ ijkpunten = [
 [[standpunt]]
 naam = "eindrender"
 beeld_px = [1920, 1080]
-positie_m = [-16.0, -50.0, 1.6]
-kijk_graden = [72.0, 7.0, 0.0]
-brandpunt_mm = 30.0
+positie_m = [-18.0, -74.0, 1.6]
+kijk_graden = [70.0, 0.0, 0.0]
+verschuiving = [0.0, 0.07]
+brandpunt_mm = 35.0
 
 # ---------------------------------------------------------------------------
 # Open vragen

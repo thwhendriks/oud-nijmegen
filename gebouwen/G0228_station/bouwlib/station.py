@@ -25,7 +25,7 @@ def schoorsteen(B, x, y, z0, z1, b=0.75, d=0.6):
         B.doos("roet", x - b / 4, y - d / 4, z1 + 0.15, x + b / 4, y + d / 4, z1 + 0.45)
 
 
-def topgevel(B, st, uc, breedte, z_voet, z_top, raam=None, banden=(), mat="baksteen", top_breedte=0.5, trappen=True, extra=()):
+def topgevel(B, st, uc, breedte, z_voet, z_top, raam=None, banden=(), mat="baksteen", top_breedte=0.5, trappen=True, extra=(), trap_h=0.55):
     """Topgevel boven de gootlijst met trapsgewijze dekstenen. Geeft niets terug."""
     u0, u1 = uc - breedte / 2, uc + breedte / 2
     i0 = B.merk()
@@ -40,7 +40,7 @@ def topgevel(B, st, uc, breedte, z_voet, z_top, raam=None, banden=(), mat="bakst
     B.knip(i0, st.p(u1, z_voet), st.u * dz + Z * dx)
     B.knip(i0, st.p(u0, z_voet), st.u * (-dz) + Z * dx)
     if B.detail >= 1 and trappen:
-        n = max(3, int(dz / 0.55))
+        n = max(3, int(dz / trap_h))
         for k in range(n):
             f0, f1 = k / n, (k + 1) / n
             for s in (-1, 1):
@@ -99,7 +99,7 @@ def middenbouw(B, D):
     nokkam(B, (rr, -0.3 + ins, znok), (xr + 0.3 - insz, -0.3 + ins, znok))
     if B.detail >= 1:
         t_ = math.tan(math.radians(m["dakhelling_graden"]))
-        zk = zg + 1.6
+        zk = zg + 1.0
         yk = -0.3 + (zk - zg) / t_
         for xk in m["dakkapellen_x_m"]:
             dakkapel(B, xk, yk, zk, VOOR)
@@ -153,7 +153,7 @@ def middenbouw(B, D):
     extra = [dict(u=s * stap, b=gb, z0=z0g, z1=z1g - 0.45, boog=0.15, glas="glas", delen=1, blok=False) for s in (-1, 1)]
     midden = dict(u=0, b=gb + 0.1, z0=z0g, z1=z1g - 0.2, boog=0.2, glas="glas", delen=1, blok=False)
     band_t = speklagen(zr + 0.25, zt - 0.3)
-    topgevel(B, sr, 0, rr - rl, zr, zt, midden, band_t, top_breedte=r["top_breedte_m"], extra=extra)
+    topgevel(B, sr, 0, rr - rl, zr, zt, midden, band_t, top_breedte=r["top_breedte_m"], extra=extra, trap_h=0.42)
     if B.detail >= 1:
         # bekroning met leeuw
         tb = r["top_breedte_m"] / 2
@@ -362,7 +362,7 @@ def paviljoen(B, p, naam, torenkant):
         else:
             kroonlijst(B, st, u0, u1, zg)
 
-    zijde(Stelsel((0, yv, 0), VOOR), x0, x1, p["traveeen_voor"])
+    zijde(Stelsel((0, yv, 0), VOOR), x0, x1, p["traveeen_voor"], met_top=p.get("topgevel_voor", True))
     if torenkant > 0:
         zijde(Stelsel((x0, yv + dp, 0), LINKS), 0, dp, p["traveeen_zij"])            # vrije zijde links
         zijde(Stelsel((x1, yv, 0), RECHTS), 0, dp, p["traveeen_zij"], met_top=False)  # kant van de vleugel
@@ -378,8 +378,43 @@ def paviljoen(B, p, naam, torenkant):
         zk = zg + 1.3
         for xk in (x0 + (x1 - x0) * 0.2, x0 + (x1 - x0) * 0.8):
             dakkapel(B, xk, yv - 0.3 + (zk - zg) / t_, zk, VOOR, b=0.7, h=0.8)
+        for (x, z0, z1) in p.get("gevelschoorstenen", []):
+            schoorsteen(B, x, yv + 0.25, z0, z1, b=0.95, d=0.7)
     t = p["toren"]
-    toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_m"] + 0.18)
+    if t.get("vorm") == "vierkant":
+        torenuitbouw(B, t, yv, vl)
+    else:
+        toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_m"] + 0.18)
+
+
+def torenuitbouw(B, t, yv, vl):
+    """Vierkante torenuitbouw met spits voor de gevel van het rechterpaviljoen (F93148)."""
+    xc, b, uit = t["x_m"], t["breedte_m"], t["voorsprong_m"]
+    zg, zs, zt = t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"]
+    x0, x1 = xc - b / 2, xc + b / 2
+    y0, y1 = yv - uit, yv - uit + b
+    banden = [PLINT] + speklagen(1.3, zg - 0.9, stap=0.5)
+    ops = [dict(u=xc, b=1.2, z0=vl + 1.05, z1=vl + 3.4, boog=0.4, glas="glas", delen=2),
+           dict(u=xc, b=1.2, z0=6.2, z1=8.5, boog=0.4, glas="glas", delen=2),
+           dict(u=xc, b=0.8, z0=zg - 3.1, z1=zg - 1.6, boog=0.3, glas="glas", delen=1)]
+    gevel(B, Stelsel((0, y0, 0), VOOR), "baksteen", x0, x1, 0, zg, ops, banden)
+    kroonlijst(B, Stelsel((0, y0, 0), VOOR), x0, x1, zg)
+    for st in (Stelsel((x0, y1, 0), LINKS), Stelsel((x1, y0, 0), RECHTS), ):
+        gevel(B, st, "baksteen", 0, b, 0, zg, [], banden)
+        kroonlijst(B, st, 0, b, zg)
+    gevel(B, Stelsel((x1, y1, 0), ACHTER), "baksteen", 0, b, zg - 5.0, zg, [], [])
+    hoekblokken(B, Stelsel((0, y0, 0), VOOR), x0, x0 + 0.45, 1.0, zg - 0.9, d=0.06)
+    hoekblokken(B, Stelsel((0, y0, 0), VOOR), x1 - 0.45, x1, 1.0, zg - 0.9, d=0.06)
+    o = 0.3
+    top = (xc, (y0 + y1) / 2, zs)
+    c = [(x0 - o, y0 - o, zg), (x1 + o, y0 - o, zg), (x1 + o, y1 + o, zg), (x0 - o, y1 + o, zg)]
+    for i in range(4):
+        B.vlak("lei", [c[i], c[(i + 1) % 4], top])
+    if B.detail >= 2:
+        B.paal("gietijzer", top[0], top[1], zs - 0.3, zt, 0.035, 5)
+        B.ring("lood", top[0], top[1], 0.0, zs - 0.05, 0.16, zs + 0.25, 6)
+        B.ring("lood", top[0], top[1], 0.16, zs + 0.25, 0.0, zs + 0.6, 6)
+        dakkapel(B, xc, y0 - o + (zs - zg) * 0.2 * (b / 2 + o) / (zs - zg), zg + (zs - zg) * 0.2, VOOR, b=0.5, h=0.6, diep=0.6)
 
 
 # ------------------------------------------------------------- eindbouwen

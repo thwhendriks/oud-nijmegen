@@ -51,8 +51,9 @@ def punten(D):
             P[f"{code}.raam{k + 1}"] = (bx0 + (k + 0.5) * tb, w["y_voorgevel_m"], w["raam_geboorte_m"] + w["raam_boog_m"])
     for code, p in (("lp", lp), ("rp", rp)):
         tt = p["toren"]
-        P[f"{code}.spits"] = (tt["x_m"], tt["y_m"], tt["hoogte_spits_m"])
-        P[f"{code}.torengoot"] = (tt["x_m"], tt["y_m"], tt["hoogte_goot_m"])
+        ty = tt["y_m"] if "y_m" in tt else p["y_voorgevel_m"] - tt["voorsprong_m"] + tt["breedte_m"] / 2
+        P[f"{code}.spits"] = (tt["x_m"], ty, tt["hoogte_spits_m"])
+        P[f"{code}.torengoot"] = (tt["x_m"], ty, tt["hoogte_goot_m"])
         P[f"{code}.goot_links"] = (p["x_links_m"], p["y_voorgevel_m"], p["hoogte_goot_m"])
         P[f"{code}.goot_rechts"] = (p["x_rechts_m"], p["y_voorgevel_m"], p["hoogte_goot_m"])
         P[f"{code}.voet_links"] = (p["x_links_m"], p["y_voorgevel_m"], 0)

@@ -101,21 +101,21 @@ def natuursteen(naam="natuursteen", kleur=(0.60, 0.54, 0.43, 1), roet=0.75, ruw=
     return m
 
 
-def lei(naam="lei", donker=(0.05, 0.057, 0.068, 1), licht=(0.085, 0.093, 0.105, 1), lap=(0.2, 0.21, 0.215, 1), lappen=0.5):
+def lei(naam="lei", donker=(0.032, 0.036, 0.043, 1), licht=(0.055, 0.06, 0.068, 1), lap=(0.15, 0.158, 0.16, 1), lappen=0.5):
     """Leien dak; lichte lappen zijn herstellingen zoals op de foto's van rond 1935."""
     m, k, b = _basis(naam)
     vec, s = _gevelcoord(k)
     t = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": vec, "Color1": donker, "Color2": licht, "Mortar": (0.015, 0.016, 0.02, 1), "Scale": 1.0,
                                                     "Mortar Size": 0.006, "Mortar Smooth": 0.2, "Bias": 0.0, "Brick Width": 0.26, "Row Height": 0.16})
-    grof = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 0.5, "Detail": 2.0, "Roughness": 0.5}).outputs[0]
+    grof = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 2.2, "Detail": 3.0, "Roughness": 0.6}).outputs[0]
     blok = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": vec, "Color1": (0, 0, 0, 1), "Color2": (1, 1, 1, 1), "Mortar": (0, 0, 0, 1), "Scale": 1.0,
-                                                       "Mortar Size": 0.0, "Bias": 0.3, "Brick Width": 0.78, "Row Height": 0.48}).outputs[0]
-    f = k.math("MULTIPLY", k.ramp(grof, 0.5, 0.56), k.n("ShaderNodeRGBToBW", ins={0: blok}).outputs[0])
+                                                       "Mortar Size": 0.0, "Bias": 0.3, "Brick Width": 0.52, "Row Height": 0.32}).outputs[0]
+    f = k.math("MULTIPLY", k.ramp(grof, 0.52, 0.57), k.n("ShaderNodeRGBToBW", ins={0: blok}).outputs[0])
     c = k.mix(k.math("MULTIPLY", f, lappen), t.outputs[0], lap)
     v = _vuil(k, vec, s, 0.25)
     c = k.mix(v, c, (0.03, 0.035, 0.03, 1))
     k.nt.links.new(c, b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = 0.38
+    b.inputs["Roughness"].default_value = 0.5
     bump = k.n("ShaderNodeBump", ins={"Strength": 0.4, "Distance": 0.008, "Height": k.math("SUBTRACT", 1.0, t.outputs[1])})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
     return m
@@ -163,7 +163,7 @@ def bestrating(naam, breed, hoog, k1, k2, voeg, nat=1.0, bolling=0.6):
                                                     "Mortar Size": 0.012, "Mortar Smooth": 0.6, "Bias": 0.0, "Brick Width": breed, "Row Height": hoog})
     grof = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 0.09, "Detail": 3.0, "Roughness": 0.55}).outputs[0]
     fijn = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 1.3, "Detail": 3.0}).outputs[0]
-    plas = k.ramp(k.math("ADD", grof, k.math("MULTIPLY", fijn, 0.12)), 0.56, 0.63)
+    plas = k.ramp(k.math("ADD", grof, k.math("MULTIPLY", fijn, 0.12)), 0.595, 0.65)
     plas = k.math("MULTIPLY", plas, nat)
     vocht = k.ramp(k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 0.3, "Detail": 4.0}).outputs[0], 0.3, 0.7)
     kleur = k.mix(k.math("MULTIPLY", vocht, 0.35 * nat), t.outputs[0], (0.02, 0.02, 0.02, 1))
@@ -182,7 +182,7 @@ def bestrating(naam, breed, hoog, k1, k2, voeg, nat=1.0, bolling=0.6):
 def dakpan(naam="dakpan"):
     m, k, b = _basis(naam)
     vec, s = _gevelcoord(k)
-    t = k.n("ShaderNodeTexBrick", {"offset": 0.0}, {"Vector": vec, "Color1": (0.16, 0.06, 0.04, 1), "Color2": (0.2, 0.08, 0.05, 1), "Mortar": (0.04, 0.02, 0.015, 1), "Scale": 1.0,
+    t = k.n("ShaderNodeTexBrick", {"offset": 0.0}, {"Vector": vec, "Color1": (0.075, 0.04, 0.032, 1), "Color2": (0.1, 0.05, 0.038, 1), "Mortar": (0.04, 0.02, 0.015, 1), "Scale": 1.0,
                                                     "Mortar Size": 0.02, "Mortar Smooth": 0.8, "Bias": 0.0, "Brick Width": 0.22, "Row Height": 0.3})
     v = _vuil(k, vec, s, 0.4)
     k.nt.links.new(k.mix(v, t.outputs[0], (0.03, 0.03, 0.025, 1)), b.inputs["Base Color"])
@@ -206,7 +206,7 @@ def maak_alle(kleuren=None):
     baksteen("baksteen", c("baksteen_donker", (0.30, 0.085, 0.05)), c("baksteen_licht", (0.40, 0.13, 0.075)))
     natuursteen("natuursteen", c("natuursteen", (0.60, 0.54, 0.43)))
     natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5)
-    lei("lei", lappen=0.55)
+    lei("lei", lappen=0.4)
     lei("luifeldak", lappen=0.15)
     glas("glas")
     glas("glas_lood", lood=True)
@@ -231,13 +231,13 @@ def maak_alle(kleuren=None):
     effen("mast", (0.05, 0.06, 0.055, 1), 0.5, 0.3)
     effen("paal_wit", (0.7, 0.7, 0.66, 1), 0.4, vuil=0.2)
     effen("lamp", (0.9, 0.88, 0.8, 1), 0.2, gloed=0.6)
-    effen("houtwerk", (0.09, 0.12, 0.08, 1), 0.5, vuil=0.2)
+    effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)
     effen("houtwerk_licht", (0.55, 0.52, 0.42, 1), 0.5, vuil=0.2)
     effen("perron", (0.16, 0.16, 0.15, 1), 0.5)
     effen("tram_creme", (0.72, 0.66, 0.48, 1), 0.3, vuil=0.15)
     effen("tram_dak", (0.25, 0.25, 0.24, 1), 0.5)
     effen("tram_onder", (0.03, 0.03, 0.03, 1), 0.6)
-    effen("blad", (0.03, 0.07, 0.02, 1), 0.7)
+    effen("blad", (0.012, 0.02, 0.01, 1), 0.8)
     effen("stam", (0.05, 0.04, 0.03, 1), 0.8)
     dakpan("dakpan")
     for k_, v in BETROUWBAARHEID.items():
