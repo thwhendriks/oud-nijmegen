@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ece7dc">
+<meta name="description" content="Het stationsgebouw van Nijmegen uit 1894, verwoest in 1944, nagebouwd in 3D uit archieffoto's.">
+<title>Station Nijmegen (1894), reconstructie</title>
+<!-- De kijker is model-viewer van Google (open bron, Apache 2.0), vaste versie. -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root { --inkt: #1d1b18; --papier: #ece7dc; --lijn: #b9b1a0; --grijs: #5a554b; --a: #3f8f43; --b: #d9a520; --c: #c2402f; --o: #8a8a86; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--papier); color: var(--inkt); font: 17px/1.5 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  header { padding: max(14px, env(safe-area-inset-top)) 18px 10px; }
+  h1 { font-size: 1.45rem; line-height: 1.15; margin: 0 0 4px; font-weight: 600; }
+  header p { margin: 0; font-size: .95rem; color: var(--grijs); }
+  h2 { font-size: 1.2rem; margin: 0 0 6px; font-weight: 600; }
+  p { margin: 0 0 12px; }
+  a { color: inherit; }
+  button { font: inherit; font-size: 1rem; min-height: 44px; padding: 8px 14px; border: 1px solid var(--inkt); background: var(--inkt); color: var(--papier); cursor: pointer; border-radius: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button[aria-pressed="true"] { background: var(--papier); color: var(--inkt); }
+  button:disabled { opacity: .5; cursor: progress; }
+  button:focus-visible { outline: 3px solid var(--b); outline-offset: 2px; }
+
+  .keuze { display: flex; gap: 0; padding: 0 18px 10px; }
+  .keuze button { flex: 1; background: var(--papier); color: var(--inkt); }
+  .keuze button + button { border-left: 0; }
+  .keuze button[aria-pressed="true"] { background: var(--inkt); color: var(--papier); }
+
+  .toneel { position: relative; height: 68vh; height: 68svh; min-height: 380px; max-height: 900px; border-top: 1px solid var(--lijn); border-bottom: 1px solid var(--lijn); }
+  model-viewer { width: 100%; height: 100%; background: linear-gradient(#a9b0b5 0%, #c9cccb 60%, #b3b3ae 100%); --progress-bar-color: var(--inkt); }
+  .toneel.binnen model-viewer { background: #2a2622; }
+  .paneel { position: absolute; left: 12px; bottom: 12px; right: 12px; max-width: 340px; pointer-events: none; }
+  .paneel > * { pointer-events: auto; }
+  #legenda { list-style: none; margin: 8px 0 0; padding: 10px 12px; background: rgba(236, 231, 220, .95); border: 1px solid var(--lijn); font-size: .85rem; line-height: 1.35; }
+  #legenda li { display: flex; gap: 8px; align-items: baseline; }
+  #legenda li + li { margin-top: 4px; }
+  .vlak { flex: none; width: 12px; height: 12px; display: inline-block; transform: translateY(1px); }
+  [hidden] { display: none !important; }
+  .hulp { padding: 8px 18px 0; font-size: .88rem; color: var(--grijs); }
+
+  main section { padding: 26px 18px 0; max-width: 1100px; margin: 0 auto; }
+  figure { margin: 0 0 12px; }
+  figure img { display: block; width: 100%; height: auto; background: #d9d3c6; }
+  figcaption { font-size: .85rem; color: var(--grijs); padding-top: 5px; }
+  .breed { margin-left: -18px; margin-right: -18px; }
+  .breed figcaption { padding-left: 18px; padding-right: 18px; }
+  .strook { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; margin: 0 -18px 4px; padding: 0 18px 10px; }
+  .strook figure { flex: 0 0 84%; max-width: 560px; scroll-snap-align: center; margin: 0; }
+  .cijfers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 18px; margin: 4px 0 14px; padding: 0; list-style: none; }
+  .cijfers b { display: block; font-size: 1.35rem; font-weight: 600; line-height: 1.1; }
+  .cijfers span { font-size: .85rem; color: var(--grijs); }
+  footer { padding: 26px 18px max(26px, env(safe-area-inset-bottom)); font-size: .85rem; color: var(--grijs); max-width: 1100px; margin: 0 auto; }
+  @media (min-width: 760px) {
+    header, .hulp { max-width: 1100px; margin-left: auto; margin-right: auto; }
+    .keuze { max-width: 1100px; margin: 0 auto; }
+    .keuze button { flex: 0 0 200px; }
+    .breed { margin-left: 0; margin-right: 0; }
+    .breed figcaption { padding-left: 0; }
+    .strook figure { flex-basis: 46%; }
+    .cijfers { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Station Nijmegen, 1894</h1>
+  <p>Het stationsgebouw van C.H. Peters, verwoest in 1944. Nagebouwd uit archieffoto's, toestand rond 1935.</p>
+</header>
+
+<div class="keuze" role="group" aria-label="Wat wil je zien">
+  <button id="kiesBuiten" type="button" aria-pressed="true">Buiten</button>
+  <button id="kiesBinnen" type="button" aria-pressed="false">De hal van binnen</button>
+</div>
+
+<div class="toneel" id="toneel">
+  <model-viewer id="kijker" src="station_web.glb" alt="Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894, gezien vanaf het Stationsplein"
+    camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" tone-mapping="neutral"
+    environment-image="lucht.jpg"
+    camera-target="-4m 7m -4m" camera-orbit="-24deg 82deg 118m" field-of-view="32deg"
+    min-camera-orbit="auto 15deg 25m" max-camera-orbit="auto 86deg 190m" min-field-of-view="12deg" max-field-of-view="45deg">
+  </model-viewer>
+  <div class="paneel">
+    <button id="knop" type="button" aria-pressed="false" disabled>Toon betrouwbaarheid</button>
+    <ul id="legenda" hidden>
+      <li><span class="vlak" style="background:var(--a)"></span><span><b>A</b> uit meerdere foto's: middenbouw, risaliet, traptoren, rechtervleugel</span></li>
+      <li><span class="vlak" style="background:var(--b)"></span><span><b>B</b> deels afgeleid: luifel, linkervleugel, linkerpaviljoen</span></li>
+      <li><span class="vlak" style="background:var(--c)"></span><span><b>C</b> afgeleid uit kaart, stijl en buurdelen: rechterpaviljoen, eindbouwen, perronzijde</span></li>
+      <li><span class="vlak" style="background:var(--o)"></span><span>Plein en stoffering: omgeving</span></li>
+    </ul>
+  </div>
+</div>
+<p class="hulp" id="hulp">Veeg opzij om te draaien, knijp om te zoomen. De ruiten en de plassen spiegelen.</p>
+
+<main>
+  <section>
+    <h2>De hal van binnen</h2>
+    <p>Van de hal bestaan zes foto's uit 1892 tot 1895: het gewelf op zuilen, de loketten, de wachtkamer. Daaruit is het interieur opgebouwd, binnen de muren van het model van buiten.</p>
+    <figure class="breed"><img src="interieur_eindrender.jpg" width="1920" height="1080" alt="De stationshal van binnen: zuilen met kapitelen, een gewelf met bakstenen ribben, links en rechts houten loketten" loading="lazy">
+      <figcaption>De hal, gezien vanaf de ingang. Rechts de loketten.</figcaption></figure>
+    <div class="strook">
+      <figure><img src="interieur_kapiteel.jpg" width="1920" height="1080" alt="Kapiteel van een zuil met een leeuwenkop" loading="lazy"><figcaption>Kapiteel met leeuwenkop. De koppen zijn een interpretatie.</figcaption></figure>
+      <figure><img src="interieur_hanglamp.jpg" width="1920" height="1080" alt="Hanglamp met een bol van opaalglas onder het gewelf" loading="lazy"><figcaption>Hanglamp onder het gewelf.</figcaption></figure>
+      <figure><img src="interieur_venster.jpg" width="1920" height="1080" alt="Hoog venster met glas in lood, van binnen gezien" loading="lazy"><figcaption>Een van de hoge halvensters, glas in lood.</figcaption></figure>
+      <figure><img src="interieur_ingang.jpg" width="1920" height="1080" alt="Blik door de voordeur de hal in" loading="lazy"><figcaption>Door de voordeur naar binnen.</figcaption></figure>
+      <figure><img src="interieur_doorsnede.jpg" width="1920" height="1080" alt="Doorsnede van de hal van het plein naar het perron, met maten" loading="lazy"><figcaption>Doorsnede van plein naar perron.</figcaption></figure>
+      <figure><img src="interieur_vergelijking_F65731.jpg" width="1920" height="1080" alt="De hal vanaf het standpunt van archieffoto F65731" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F65731 (1892).</figcaption></figure>
+      <figure><img src="interieur_vergelijking_F65730.jpg" width="1920" height="1080" alt="De loketten vanaf het standpunt van archieffoto F65730" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F65730 (1895).</figcaption></figure>
+      <figure><img src="interieur_vergelijking_F33162.jpg" width="1920" height="1080" alt="De wachtkamer vanaf het standpunt van archieffoto F33162" loading="lazy"><figcaption>De wachtkamer, standpunt van F33162. De plaats van de wachtkamer is een aanname.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Vanaf het Stationsplein</h2>
+    <p>Een ochtend na regen, rond 1935.</p>
+    <figure class="breed"><img src="eindrender.jpg" width="1920" height="1080" alt="Het stationsgebouw vanaf het natte Stationsplein, met topgevel, traptoren en luifel" loading="lazy">
+      <figcaption>Gezien op ooghoogte vanaf het plein.</figcaption></figure>
+    <div class="strook">
+      <figure><img src="vergelijking_GN8177.jpg" width="1920" height="1300" alt="Het model vanaf het standpunt van archieffoto GN8177" loading="lazy"><figcaption>Zelfde standpunt als archieffoto GN8177. Hierop is de schaal bepaald.</figcaption></figure>
+      <figure><img src="vergelijking_F33007.jpg" width="1920" height="1342" alt="Het model vanaf het standpunt van archieffoto F33007" loading="lazy"><figcaption>Zelfde standpunt als F33007, van rechts gezien.</figcaption></figure>
+      <figure><img src="vergelijking_GN44447.jpg" width="1920" height="1398" alt="Het model vanaf het standpunt van archieffoto GN44447" loading="lazy"><figcaption>Zelfde standpunt als GN44447, recht van voren.</figcaption></figure>
+      <figure><img src="betrouwbaarheid.jpg" width="1920" height="1080" alt="Het model in drie kleuren: groen zeker, geel deels afgeleid, rood afgeleid" loading="lazy"><figcaption>Groen: uit meerdere foto's. Geel: deels afgeleid. Rood: afgeleid uit kaart en stijl.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Hoe zeker is dit?</h2>
+    <ul class="cijfers">
+      <li><b>42</b><span>archieffoto's bekeken</span></li>
+      <li><b>0,82 m</b><span>grootste afwijking op drie foto's</span></li>
+      <li><b>0</b><span>bouwtekeningen gevonden</span></li>
+      <li><b>50 jaar</b><span>stond het er, van 1894 tot 1944</span></li>
+    </ul>
+    <p>Er is geen bouwtekening en geen harde maat gevonden. De schaal komt uit één scherpe foto, waarop mensen op het plein staan. Elke maat is daardoor een schatting. Alle kleuren zijn een interpretatie: de bronnen zijn zwart-wit.</p>
+    <p>De archieffoto's zelf staan hier niet. Ze zijn van het Regionaal Archief Nijmegen en de rechten verschillen per foto.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Onderdeel van Oud-Nijmegen, een open project om de binnenstad van vóór 1944 in 3D zichtbaar te maken. Alles is uit tekst gebouwd: de maten met hun bron en de opbouw staan in de <a href="https://github.com/thwhendriks/oud-nijmegen">repository</a>.</p>
+</footer>
+
+<script type="module">
+  const kijker = document.getElementById('kijker');
+  const toneel = document.getElementById('toneel');
+  const knop = document.getElementById('knop');
+  const legenda = document.getElementById('legenda');
+  const hulp = document.getElementById('hulp');
+  const kiesBuiten = document.getElementById('kiesBuiten');
+  const kiesBinnen = document.getElementById('kiesBinnen');
+
+  // Kleur per klasse; de klasse is het laatste deel van de materiaalnaam (web_<bouwdeel>_<klasse>).
+  const KLEUR = { A: [63, 143, 67], B: [217, 165, 32], C: [194, 64, 47], omgeving: [138, 138, 134] };
+  const gewoon = new Map();   // materiaal -> gebakken textuur
+  const getint = new Map();   // materiaal -> dezelfde textuur als licht-en-schaduw in de klassekleur
+  const tintPerBeeld = new Map();
+  const ruitkleur = new Map(); // ruitmateriaal -> eigen spiegelkleur
+  let aan = false;
+
+  // Twee modellen in dezelfde kijker; er is er steeds maar één geladen.
+  const STAND = {
+    buiten: { src: 'station_web.glb', omgeving: 'lucht.jpg', belichting: '1',
+      doel: '-4m 7m -4m', baan: '-24deg 82deg 118m', hoek: '32deg',
+      min: 'auto 15deg 25m', max: 'auto 86deg 190m', minHoek: '12deg', maxHoek: '45deg',
+      hulp: 'Veeg opzij om te draaien, knijp om te zoomen. De ruiten en de plassen spiegelen.' },
+    binnen: { src: 'interieur_web.glb', omgeving: 'neutral', belichting: '1.15',
+      doel: '-0.3m 3.4m -8m', baan: '0deg 84deg 3.6m', hoek: '64deg',
+      min: 'auto 30deg 1m', max: 'auto 118deg 5.5m', minHoek: '30deg', maxHoek: '74deg',
+      hulp: 'Je staat midden in de hal. Veeg opzij om rond te kijken. Dit model heeft geen ingebakken licht; de beelden hieronder laten het licht zien.' },
+  };
+  let stand = 'buiten';
+  // Op een staand scherm staat het gebouw dichterbij en is de kijkhoek wijder.
+  if (window.matchMedia('(max-width: 600px)').matches) {
+    Object.assign(STAND.buiten, { baan: '-24deg 80deg 96m', hoek: '42deg', maxHoek: '52deg' });
+    kijker.setAttribute('camera-orbit', STAND.buiten.baan);
+    kijker.setAttribute('field-of-view', STAND.buiten.hoek);
+    kijker.setAttribute('max-field-of-view', STAND.buiten.maxHoek);
+  }
+
+  function kies(nieuw) {
+    if (nieuw === stand) return;
+    stand = nieuw;
+    const s = STAND[stand];
+    knop.disabled = true;
+    knop.hidden = stand !== 'buiten';
+    legenda.hidden = true;
+    aan = false;
+    knop.setAttribute('aria-pressed', 'false');
+    knop.textContent = 'Toon betrouwbaarheid';
+    gewoon.clear(); getint.clear(); tintPerBeeld.clear(); ruitkleur.clear();
+    toneel.classList.toggle('binnen', stand === 'binnen');
+    kijker.setAttribute('environment-image', s.omgeving);
+    kijker.setAttribute('exposure', s.belichting);
+    kijker.setAttribute('min-camera-orbit', s.min);
+    kijker.setAttribute('max-camera-orbit', s.max);
+    kijker.setAttribute('min-field-of-view', s.minHoek);
+    kijker.setAttribute('max-field-of-view', s.maxHoek);
+    kijker.setAttribute('camera-target', s.doel);
+    kijker.setAttribute('camera-orbit', s.baan);
+    kijker.setAttribute('field-of-view', s.hoek);
+    kijker.setAttribute('src', s.src);
+    kiesBuiten.setAttribute('aria-pressed', String(stand === 'buiten'));
+    kiesBinnen.setAttribute('aria-pressed', String(stand === 'binnen'));
+    hulp.textContent = s.hulp;
+  }
+  kiesBuiten.addEventListener('click', () => kies('buiten'));
+  kiesBinnen.addEventListener('click', () => kies('binnen'));
+
+  const klasseVan = (m) => m.name.split('_').pop();
+  // Het natte plein (webnat_*) draagt zijn gebakken beeld als eigen licht; de rest als basiskleur.
+  const vak = (m) => m.name.startsWith('webnat_') ? m.emissiveTexture : m.pbrMetallicRoughness.baseColorTexture;
+
+  function laadBeeld(url) {
+    return new Promise((ok, fout) => { const b = new Image(); b.onload = () => ok(b); b.onerror = fout; b.src = url; });
+  }
+
+  // Maakt van de gebakken textuur een versie in de klassekleur: de helderheid (licht en schaduw) blijft.
+  async function maakTint(tex, klasse) {
+    const [r, g, b] = KLEUR[klasse] || KLEUR.omgeving;
+    const n = 1024;
+    const beeld = await laadBeeld(await tex.source.createThumbnail(n, n));
+    const doek = document.createElement('canvas');
+    doek.width = doek.height = n;
+    const c = doek.getContext('2d', { willReadFrequently: true });
+    c.drawImage(beeld, 0, 0, n, n);
+    const d = c.getImageData(0, 0, n, n);
+    const p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const licht = 0.45 + 1.7 * (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) / 255;
+      p[i] = Math.min(255, r * licht); p[i + 1] = Math.min(255, g * licht); p[i + 2] = Math.min(255, b * licht);
+    }
+    c.putImageData(d, 0, 0);
+    return kijker.createTexture(doek.toDataURL('image/jpeg', 0.88));
+  }
+
+  // Muur en ruiten van één bouwdeel delen dezelfde textuur: die wordt maar één keer getint.
+  function tint(m) {
+    const tex = gewoon.get(m);
+    const sleutel = (tex.source && tex.source.name ? tex.source.name : m.name) + '|' + klasseVan(m);
+    if (!tintPerBeeld.has(sleutel)) tintPerBeeld.set(sleutel, maakTint(tex, klasseVan(m)));
+    return tintPerBeeld.get(sleutel);
+  }
+
+  async function zet(nieuw) {
+    knop.disabled = true;
+    const mats = kijker.model.materials.filter((m) => gewoon.has(m));
+    if (nieuw) {
+      knop.textContent = 'Kleuren worden gemaakt...';
+      // Eerst alle getinte texturen maken, dan in één keer wisselen.
+      await Promise.all(mats.map(async (m) => {
+        if (getint.has(m)) return;
+        try { getint.set(m, await tint(m)); } catch (e) { getint.set(m, null); }
+      }));
+    }
+    for (const m of mats) {
+      if (nieuw && getint.get(m)) vak(m).setTexture(getint.get(m));
+      else if (!nieuw) vak(m).setTexture(gewoon.get(m));
+    }
+    // De ruiten hebben geen textuur: zij krijgen de klassekleur als spiegelkleur.
+    for (const [m, eigen] of ruitkleur) {
+      const k = (KLEUR[klasseVan(m)] || KLEUR.omgeving).map((v) => 0.6 * Math.pow(v / 255, 2.2));
+      m.pbrMetallicRoughness.setBaseColorFactor(nieuw ? [...k, 1] : eigen);
+    }
+    aan = nieuw;
+    knop.setAttribute('aria-pressed', String(aan));
+    knop.textContent = aan ? 'Toon gewoon beeld' : 'Toon betrouwbaarheid';
+    legenda.hidden = !aan;
+    knop.disabled = false;
+  }
+
+  kijker.addEventListener('load', () => {
+    if (stand !== 'buiten') return;
+    for (const m of kijker.model.materials) {
+      const v = vak(m);
+      if (v && v.texture) gewoon.set(m, v.texture);
+      else if (m.name.startsWith('webglas_')) ruitkleur.set(m, [...m.pbrMetallicRoughness.baseColorFactor]);
+    }
+    knop.disabled = false;
+  });
+  knop.addEventListener('click', () => zet(!aan));
+</script>
+</body>
+</html>
