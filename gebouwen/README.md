@@ -28,7 +28,7 @@ Het formaat is leesbaar en staat commentaar toe.
 
 ## Bouwen
 
-    blender --background --python gebouwen/G0228_station/bouw.py
+    scripts/blender.sh --background --python gebouwen/G0228_station/bouw.py
 
 Dit maakt de renders en het GLB-bestand in `voorbeeld/`.
 

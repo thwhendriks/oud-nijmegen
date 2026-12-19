@@ -18,7 +18,7 @@ De bekende gegevens staan in `gebouw.toml`. De maten bepaal jij.
 
 Mac mini M1 (2020).
 
-- Draai Blender zonder scherm: `blender --background --python bouw.py`
+- Draai Blender zonder scherm: `scripts/blender.sh --background --python gebouwen/G0228_station/bouw.py`
 - Render met Cycles op de grafische chip (Metal).
 - Werkrender: 960 x 540, 32 samples, met ruisonderdrukking.
 - Eindrender: 1920 x 1080, 128 samples, met ruisonderdrukking.

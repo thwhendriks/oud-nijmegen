@@ -43,6 +43,7 @@ architectuur in de stad.
 | `CONTRIBUTING.md` | Hoe je meewerkt, ook zonder technische kennis |
 | `CODE_OF_CONDUCT.md` | Omgangsregels |
 | `LICENSE.md` | Licenties |
+| `AGENTS.md` | Instructies voor AI-agents (Claude Code, Codex) |
 | `PROMPT.md` | De opdracht voor het modelleren in Blender |
 | `gebouwen/` | Eén map per gebouw: gegevens, bouwscript, bronnen en renders |
 | `inventaris/` | De werklijst: gebieden, straten en gebouwen met status; route van tramlijn 1 |

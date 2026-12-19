@@ -132,7 +132,9 @@ gok op basis van woorden in de titel.
 **26. Van het station zijn geen maten bekend.** Er is geen plattegrond, bouwtekening
 of opmeting gevonden. Elke maat in de eerste ronde wordt een afleiding uit foto's.
 
-**27. De renderinstellingen voor de Mac mini M1 zijn niet getest.**
+**27. De renderinstellingen voor de Mac mini M1 zijn niet getest.** Dat geldt ook
+voor `scripts/blender.sh` en voor de instructies in `AGENTS.md`: er heeft nog geen
+agent mee gewerkt.
 
 **28. Het lot van het station past niet in de vaste waarden.** Het gebouw is in
 februari 1944 beschadigd en in oktober 1944 uitgebrand. De kolom staat daarom op
