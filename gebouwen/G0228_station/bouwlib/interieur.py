@@ -4,7 +4,7 @@ import tomllib
 from pathlib import Path
 import bpy
 from mathutils import Vector
-from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen
+from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen, interieur_uitvoer
 
 
 class Plan:
@@ -15,6 +15,7 @@ class Plan:
         m = self.m = delen["middenbouw"]
         r = self.r = delen["middenrisaliet"]
         w = self.w = delen["linkervleugel"]
+        self.luifel = delen["luifel"]
         self.t = t = delen["traptoren"]
         self.d = d = self.data["hal"]["wand_m"]
         vrij = self.data["hal"]["plafond_vrij_m"]
@@ -50,6 +51,18 @@ class Plan:
         yield dict(naam="F33162", positie_m=(self.wl+.5, self.wv+.35, self.wz+1.6),
                    kijk_graden=(35, 0, 0), brandpunt_mm=14.5,
                    verschuiving=(0, .076), beeld_px=(16, 9))
+
+
+        yield dict(naam="ingang", positie_m=(self.r["raamassen_m"][1],
+                                            -self.m["stoep_diepte_m"]+.33, self.z+1.57),
+                   kijk_graden=(90, 0, 0), brandpunt_mm=20,
+                   verschuiving=(0, .045), beeld_px=(16, 9))
+        yield dict(naam="doorsnede", positie_m=(self.h+30, self.diep*.32, self.r["hoogte_leeuw_m"]*.48),
+                   kijk_graden=(180, 0, 0), brandpunt_mm=40, schaal=self.r["hoogte_leeuw_m"]*2.08,
+                   beeld_px=(16, 9))
+        yield dict(naam="betrouwbaarheid", positie_m=((self.wl+self.h)/2+9, self.diep/2-32, 37),
+                   kijk_graden=(105.7, -45, 0), brandpunt_mm=40, schaal=(self.h-self.wl)*1.32,
+                   beeld_px=(16, 9))
 
 
 def wand(B, schil, deel, st, lengte, vloer, top, dikte):
@@ -157,28 +170,9 @@ def bouw(scene, g, schil, buiten, opties, breed):
         licht((x, p.d+.65, p.top-2), (-.25, 1, -.62), 740, 3.2)
         licht((x, p.achter-1, p.top-2), (0, -1, -.56), 435, 3)
     licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1), (0, 1, -1), 470, 3)
-    print({k:len(v) for k,v in B.delen.items()})
+    licht((-2, -p.m["stoep_diepte_m"]-1, p.z+2.7), (.75, 1, -.4), 340, 3)
     print(f"INTERIEUR {time.time()-t:.2f} s, hal y={p.v:.3f}..{p.achter:.3f}, vloer {p.z:.3f}")
-    # Alleen voor de opnamen. De losse speklagen onder het dwarsdak
-    # (zie #2) vallen in de hal. Het oorspronkelijke object blijft intact.
-    selectie = geo.Bouwer()
-    selectie.kies("opname")
-    for mat, punten in schil.delen["middenrisaliet"]:
-        if (mat in ("natuursteen", "hardsteen") and min(q.y for q in punten) >= 0
-                and max(q.z for q in punten) < p.m["hoogte_goot_m"]):
-            continue
-        selectie.vlak(mat, punten)
-    kopie = render.maak_objecten(selectie, {}, klei=opties.klei)["opname"]
-    buiten["middenrisaliet"].hide_render = True
-    for sp in p.standpunten():
-        naam = sp["naam"]
-        if opties.render and naam not in opties.render.split(","):
-            continue
-        render.camera(scene, sp, breed)
-        bestand = "vergelijking_"+naam if naam.startswith("F") else naam
-        render.render(scene, str(Path(opties.uit) / f"interieur_{bestand}.png"))
-    buiten["middenrisaliet"].hide_render = False
-    bpy.data.objects.remove(kopie, do_unlink=True)
+    interieur_uitvoer.beelden(scene, p, B, schil, binnen, buiten, opties, breed)
     if opties.blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(opties.blend).resolve()))
 

@@ -1,0 +1,268 @@
+"""Alleen tijdelijke renderselecties. Geen wijziging aan meshes van de schil."""
+from contextlib import contextmanager
+from pathlib import Path
+import bpy
+from . import geo, render, uitvoer
+
+
+def losse_band(p, mat, punten):
+    return (mat in ("natuursteen", "hardsteen") and min(q.y for q in punten) >= 0
+            and max(q.z for q in punten) < p.m["hoogte_goot_m"])
+
+
+@contextmanager
+def opname(p, B, schil, binnen, buiten, naam, klei):
+    selectie = geo.Bouwer()
+    verborgen = []
+    kaart = naam == "betrouwbaarheid"
+    entree = naam == "ingang"
+
+    if naam == "doorsnede":
+        verborgen.extend([*buiten.values(), *binnen.values()])
+        # Snijd ook de belichting open, zodat de dikte van de neggen afleesbaar is.
+        selectie.kies("snede")
+        for deel in ("middenbouw", "middenrisaliet", "luifel", "perronzijde"):
+            for mat, punten in schil.delen[deel]:
+                if deel == "middenrisaliet" and losse_band(p, mat, punten):
+                    continue
+                if deel == "perronzijde" and min(q.y for q in punten) > p.diep+.31:
+                    continue
+                selectie.vlak(mat, punten)
+        for vlakken in B.delen.values():
+            selectie.v.extend(vlakken)
+        selectie.knip(0, (.23, 0, 0), (1, 0, 0))
+        selectie.knip(0, (p.l-.5, 0, 0), (-1, 0, 0))
+        selectie.doos("voet", p.l, -p.m["stoep_diepte_m"], -.03, .23, p.diep, p.z-.003)
+    elif kaart:
+        verborgen.extend([*buiten.values(), *binnen.values()])
+        # Opengewerkte maquette. Laat de achterste gewelfstrook staan.
+        for deel, vlakken in B.delen.items():
+            selectie.kies(deel)
+            kleur = "betr_"+p.data[deel]["betrouwbaarheid"]
+            for _, punten in vlakken:
+                if deel in ("hal", "betimmering") and min(q.y for q in punten) < p.d+.4:
+                    continue
+                if deel in ("wachtkamer", "buffet"):
+                    if min(q.y for q in punten) < p.wv+.24 or min(q.z for q in punten) > p.wtop-.48:
+                        continue
+                selectie.vlak(kleur, punten)
+            if deel == "gewelf":
+                selectie.knip(0, (0, p.na, 0), (0, -1, 0))
+            if deel in ("hal", "betimmering"):
+                selectie.knip(0, (0, 0, p.kapiteel), (0, 0, 1))
+    else:
+        def deuropening(punten):
+            return all(abs(q.x-p.r["raamassen_m"][1]) <= p.r["deur_breedte_m"]/2+.002
+                       and q.z < p.z+p.m["deur_hoogte_m"]+.5 and q.y < 0 for q in punten)
+
+        verborgen.append(buiten["middenrisaliet"])
+        selectie.kies("opname")
+        for mat, punten in schil.delen["middenrisaliet"]:
+            # Losse speklagen onder het dwarsdak, gemeld in #2.
+            if losse_band(p, mat, punten):
+                continue
+            if entree and deuropening(punten):
+                if mat in ("glas", "deur") or (mat == "kozijn" and all(abs(q.x) < .1 for q in punten)):
+                    continue
+            selectie.vlak(mat, punten)
+        if entree:
+            verborgen.append(binnen["betimmering"])
+            for mat, punten in B.delen["betimmering"]:
+                if not deuropening(punten):
+                    selectie.vlak(mat, punten)
+            verborgen.append(binnen["hal"])
+            for mat, punten in B.delen["hal"]:
+                if mat != "matglas" or not deuropening(punten):
+                    selectie.vlak(mat, punten)
+
+    tijdelijk = render.maak_objecten(selectie, {}, klei=klei and not kaart)
+    try:
+        for obj in verborgen:
+            obj.hide_render = True
+        yield
+    finally:
+        for obj in verborgen:
+            obj.hide_render = False
+        for obj in tijdelijk.values():
+            me = obj.data
+            bpy.data.objects.remove(obj, do_unlink=True)
+            bpy.data.meshes.remove(me)
+
+
+def exporteer(binnen, pad):
+    kopieën = []
+    for naam, obj in binnen.items():
+        k = uitvoer._kopie(obj, "interieur_"+naam)
+        uitvoer._las(k.data)
+        for i, mat in enumerate(list(k.data.materials)):
+            k.data.materials[i] = uitvoer._effen_materiaal(mat)
+        kopieën.append(k)
+    uitvoer._exporteer(kopieën, str(pad), draco=True)
+    for k in kopieën:
+        me = k.data
+        bpy.data.objects.remove(k, do_unlink=True)
+        bpy.data.meshes.remove(me)
+    print(f"GLB interieur {pad.stat().st_size/1e6:.2f} MB")
+
+
+def beelden(scene, p, B, schil, binnen, buiten, opties, breed):
+    pad = Path(opties.uit)
+    if opties.glb or opties.render is None:
+        exporteer(binnen, pad / "interieur.glb")
+    standpunten = {s["naam"]: s for s in p.standpunten()}
+    namen = list(standpunten) if opties.render is None else opties.render.split(",")
+    if opties.betrouwbaarheid:
+        namen = ["betrouwbaarheid"]
+    for naam in namen:
+        if naam == "geen":
+            continue
+        sp = standpunten[naam]
+        camera = render.camera(scene, sp, breed)
+        if "schaal" in sp:
+            camera.data.type = "ORTHO"
+            camera.data.ortho_scale = sp["schaal"]
+
+        with opname(p, B, schil, binnen, buiten, naam, opties.klei), legenda(scene, camera, naam, p):
+            bestand = "vergelijking_"+naam if naam.startswith("F") else naam
+            doel = pad / f"interieur_{bestand}.png"
+            render.render(scene, str(doel))
+            if opties.kwaliteit == "eind":
+                palet(doel)
+
+
+def palet(pad):
+    """Geïndexeerde PNG voor het budget van 10 MB. Kies het palet per opname.
+
+    Verdeel het RGB-histogram bij de gewogen mediaan op de as met de grootste
+    variantie. Wijs elke kleur daarna aan de dichtstbijzijnde paletkleur toe.
+    """
+    import struct
+    import zlib
+    import numpy as np
+
+    im = bpy.data.images.load(str(pad))
+    im.colorspace_settings.name = "Non-Color"
+    w, h = im.size
+    pixels = np.empty(w*h*4, np.float32)
+    im.pixels.foreach_get(pixels)
+    bpy.data.images.remove(im)
+    rgb = np.rint(pixels.reshape(h, w, 4)[::-1, :, :3]*255).astype(np.int32)
+    codes, index, aantallen = np.unique(rgb @ [65536, 256, 1], return_inverse=True, return_counts=True)
+    kleuren = ((codes[:, None] >> [16, 8, 0]) & 255).astype(np.float32)
+    gewicht = aantallen**.8
+
+    def vak(ids):
+        g = gewicht[ids]
+        centrum = np.average(kleuren[ids], axis=0, weights=g)
+        fout = ((kleuren[ids]-centrum)**2*g[:, None]).sum(axis=0)
+        return fout.sum(), fout.argmax(), centrum, ids
+
+    vakken = [vak(np.arange(len(codes)))]
+    while len(vakken) < min(256, len(codes)):
+        i = max(range(len(vakken)), key=lambda k: vakken[k][0])
+        _, asnr, _, ids = vakken.pop(i)
+        ids = ids[np.argsort(kleuren[ids, asnr])]
+        som = np.cumsum(gewicht[ids])
+        knip = min(len(ids)-1, som.searchsorted(som[-1]/2)+1)
+        vakken.extend((vak(ids[:knip]), vak(ids[knip:])))
+    tabel = np.rint([v[2] for v in vakken]).astype(np.float32)
+    tabel = tabel[np.argsort(tabel.sum(axis=1))]
+    mapping = np.empty(len(codes), np.uint8)
+    for i in range(0, len(codes), 4096):
+        blok = kleuren[i:i+4096]
+        afstand = ((blok[:, None, :]-tabel)**2).sum(axis=2)
+        mapping[i:i+len(blok)] = afstand.argmin(axis=1)
+    rijen = np.zeros((h, w+1), np.uint8)
+    rijen[:, 1:] = mapping[index.reshape(h, w)]
+
+    def chunk(soort, inhoud):
+        return (struct.pack(">I", len(inhoud))+soort+inhoud+
+                struct.pack(">I", zlib.crc32(soort+inhoud)))
+
+    data = (b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 3, 0, 0, 0))+
+            chunk(b"PLTE", tabel.astype(np.uint8).tobytes())+
+            chunk(b"IDAT", zlib.compress(rijen.tobytes(), 9))+chunk(b"IEND", b""))
+    if len(data) < pad.stat().st_size:
+        pad.write_bytes(data)
+
+
+@contextmanager
+def legenda(scene, camera, naam, p):
+    """Opschriften in het vlak van de orthografische camera, maten in beeldbreedten."""
+    from . import materialen
+    if naam not in ("doorsnede", "betrouwbaarheid"):
+        yield
+        return
+    schaal = camera.data.ortho_scale
+    obs = []
+    oud = scene.world
+    omgeving = bpy.data.worlds.new("Blad")
+    omgeving.use_nodes = True
+    lucht = next(n for n in omgeving.node_tree.nodes if n.type == "BACKGROUND")
+    lucht.inputs[0].default_value = (.92, .91, .86, 1)
+    lucht.inputs[1].default_value = 1.65
+    zon = bpy.data.lights["zon"]
+    sterkte = zon.energy
+    zon.energy = 1.8
+    if naam == "doorsnede":
+        lamp = bpy.data.lights.new("Snijvlak", "AREA")
+        lamp.energy, lamp.size = 2800, 15
+        invul = bpy.data.objects.new("Invullicht", lamp)
+        scene.collection.objects.link(invul)
+        invul.location = (10, p.diep/2, p.top)
+        invul.rotation_euler[1] = 1.570796
+    scene.world = omgeving
+    kleur = {"inkt": (.028, .038, .046, 1), "grijs": (.084, .092, .098, 1),
+             **materialen.BETROUWBAARHEID}
+
+    def letter(x, y, regel, maat=.012, tint="inkt"):
+        mat = "schrift_"+tint
+        if mat not in bpy.data.materials:
+            materialen.effen(mat, kleur[tint], gloed=.42)
+        tekst = bpy.data.curves.new("Toelichting", "FONT")
+        tekst.body = regel
+        tekst.size = schaal*maat
+        tekst.materials.append(bpy.data.materials[mat])
+        obj = bpy.data.objects.new("Bijschrift", tekst)
+        scene.collection.objects.link(obj)
+        obj.parent = camera
+        obj.location = (x*schaal, y*schaal, -1)
+        obj.visible_shadow = False
+        obj.visible_diffuse = False
+        obs.append(obj)
+
+    letter(-.47, .24, "NIJMEGEN    /    G0228                                      1894", .011, "grijs")
+    if naam == "doorsnede":
+        letter(-.47, .199, "Doorsnede stationshal", .026)
+        letter(-.47, .172, "Van Stationsplein naar perron", .014, "grijs")
+        letter(-.47, .042, "Middenrisaliet", .018)
+        letter(-.47, .019, f'Raamdorpel   +{p.r["raam_dorpel_m"]:.2f} m'.replace(".", ","))
+        letter(-.47, -.004, f'Luifelrand       +{p.luifel["hoogte_rand_m"]:.2f} m'.replace(".", ","))
+        letter(-.47, -.23, "Stationsplein     0,00 m", .014)
+        letter(.28, .042, "Hal en loketten", .018)
+        letter(.28, .019, f'Zuilen tot kapiteel    {p.kapiteel-p.z:.2f} m'.replace(".", ","))
+        letter(.28, -.004, f'Balie boven vloer     {p.data["loketten"]["blad_m"]:.2f} m'.replace(".", ","))
+        letter(.28, -.23, f'Vloerpeil   +{p.z:.2f} m'.replace(".", ","), .014)
+    else:
+        letter(-.47, .199, "Betrouwbaarheid", .026)
+        letter(-.47, -.235, "A", .024, "A")
+        letter(-.445, -.233, "Vorm op meerdere foto's", .015)
+        letter(-.192, -.235, "B", .024, "B")
+        letter(-.168, -.233, "Deels afgeleid", .015)
+        letter(.024, -.235, "C", .024, "C")
+        letter(.049, -.233, "Verondersteld", .015)
+        letter(.266, -.228, "Kleuren en plaatsing onzeker", .012, "grijs")
+        letter(.266, -.246, "Bronfoto's uit 1892–1895", .012, "grijs")
+    try:
+        yield
+    finally:
+        zon.energy = sterkte
+        if naam == "doorsnede":
+            bpy.data.objects.remove(invul, do_unlink=True)
+            bpy.data.lights.remove(lamp)
+        scene.world = oud
+        for obj in obs:
+            curve = obj.data
+            bpy.data.objects.remove(obj, do_unlink=True)
+            bpy.data.curves.remove(curve)
+        bpy.data.worlds.remove(omgeving)

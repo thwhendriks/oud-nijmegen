@@ -66,3 +66,43 @@ gewijzigde diepte, doorsnede, ingang, kaart en export.
 
 Bouw 0,3 + 0,32 s, met controle 0,3 + 0,52 s. Werkrenders op Metal
 F65731 29,4 s, F65730 18,5 s, hal 14,6 s en F33162 21,9 s.
+
+## 19 december 2026 · ronde 4 · GPT-6 (Codex)
+
+16.12–16.17 CET, schil 3f22396. Dezelfde gaten en drempelhoogten als in
+ronde 1. De render door de middelste deur toonde aanvankelijk drie lagen
+roeden. De middelste glasdeuren van de windvang staan nu open. Omdat de
+buitendeur nog dicht is, toont alleen het ingangsbeeld een uitsnede door
+deurblad, middenstijl en glas, op de bestaande as en binnen de bestaande
+negge. De camera staat buiten op de stoep. In de doorsnede wordt de hele
+scène tijdelijk gesneden langs de middelste ingang. De kaart opent beide
+kamers en gebruikt rechtstreeks de vormklassen in interieur.toml.
+
+Na een donker eerste blad is het invullicht van de doorsnede aangepast en
+de achtergrond van beide bladen lichter gemaakt. Het GLB bevat alleen
+interieurobjecten met effen materiaalkleuren, klasse per object en
+Draco-compressie. De PNG's in eindkwaliteit krijgen een eigen palet om
+binnen de limiet te blijven. Geen archiefbeelden in de uitvoer.
+
+**Proef met de schil** in de eigen werkmap, alleen diepte_m van middenbouw
+tijdelijk van 16,00 naar 16,50 m, opnieuw gebouwd, daarna de oorspronkelijke
+bytes teruggezet en git diff gecontroleerd. De getallen zijn afgelezen
+uit de twee Blender-runs, alle coördinaten in meters.
+
+| Onderdeel | Oorspronkelijk | Proef | Hersteld |
+|---|---:|---:|---:|
+| Achterwand binnenzijde Y | 15,570 | 16,070 | 15,570 |
+| Achterste zuilenrij Y | 11,600 | 11,962 | 11,600 |
+| Loketfront Y | 10,820 | 11,182 | 10,820 |
+| Vloer Z | 0,700 | 0,700 | 0,700 |
+
+De wand volgt de volle wijziging, zuilen en loketten de traveeverhouding.
+Controle van de hoekpunten geslaagd in beide standen. Zonder de optie is
+bouw.py met --render geen vergeleken met de code uit origin/gebouw/G0228-station.
+Beide 13 objecten, 41.248 vlakken en 83.508 driehoeken. De SHA-256 over
+objectnamen, hoekpunten, vlakindices en materiaalnamen is in beide gevallen
+`5c667751b96c9a72497c13e1730a9ae866876fc4b1e7c8be7a588e5ead87be67`.
+
+Bouw 0,3 + 0,54 s, diepteproef zonder render 0,4 + 1,47 s. Metal-proeven
+ingang 21,2 en 13,3 s, doorsnede 14,5 / 6,3 / 8,7 s en kaart 7,7 / 6,6 /
+7,1 s. Volgende ronde de definitieve uitvoer en controle op omvang.

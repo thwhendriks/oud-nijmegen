@@ -27,7 +27,7 @@ methode = "Perspectiefpassing op zuilvoeten en kapitelen, rechte verticalen. x v
 betrouwbaarheid = "C"
 # afstand wand, fractie, oog, richting in graden, brandpunt in mm, verschuiving x en y
 F65731 = [0.85, 0.382, 2.90, 173, 13.8, 0.022, 0.114]
-F65730 = [0.93, 0.087, 2.10, 157, 28.5, 0.145, 0.055]
+F65730 = [0.93, 0.087, 2.10, 157, 27.1, 0.134, 0.071]
 
 # Klassen per Blender-object betreffen de herkenbare vorm. Plaats, profielmaten
 # en detaillering zijn schattingen C tenzij anders vermeld. Alle bronnen vóór 1930.

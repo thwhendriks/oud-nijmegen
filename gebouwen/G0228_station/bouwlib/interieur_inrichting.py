@@ -47,7 +47,12 @@ def windvang(B, p):
                         (Stelsel((-b, y, 0), (-1, 0, 0)), 0, y-p.d, 1)]:
         stap = (r-l)/n
         for i in range(n):
-            glasdeur(B, st, l+stap*(i+.5), stap, p.z, h, True)
+            if n == 5 and i == n//2:
+                for s in (-1, 1):
+                    blad = Stelsel((s*stap/2, y, 0), (-s, 0, 0))
+                    glasdeur(B, blad, -s*stap/4, stap/2, p.z, h, True)
+            else:
+                glasdeur(B, st, l+stap*(i+.5), stap, p.z, h, True)
         kroon(B, st, l, r, p.z+h)
     B.doos("eiken", -b, p.v, p.z+h, b, y, p.z+h+.15)
 
