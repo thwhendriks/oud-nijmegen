@@ -14,7 +14,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 6: spiegelende ruiten en plassen in het webmodel | Beoordeling door de gebruiker | webmodel bakken 760 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 7: afstemming met het interieur (issue 2): speklagen, hoofddak, roosvenster als opening, bovenlichten, schakelaar voor doorzichtig glas | Beoordeling door de gebruiker | hele bouw 1370 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 8: interieur (issue 2) samengevoegd met de buitenkant, demopagina voor de telefoon, gepubliceerd via GitHub Pages | Hal optrekken tot het roosvenster; eindbeelden van het interieur opnieuw | pasproef en bouw 5 s; lichte webversie interieur 20 s |
-| 2026-12-19 | Claude Fable 5.2 | Ronde 9: hal opgetrokken tot de wijzerplaat (F33161), interieur voor de kijker gebakken met materiaal en licht | Overige beelden van de hal vernieuwen; beoordeling door de gebruiker | interieur bakken 683 s; drie eindbeelden 8 minuten |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 9: hal opgetrokken tot de wijzerplaat (F33161), interieur voor de kijker gebakken met materiaal en licht | Beoordeling door de gebruiker | interieur bakken 683 s; twaalf eindbeelden ongeveer 30 minuten |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -347,8 +347,8 @@ buitenkant zijn teruggebracht tot een palet van 240 kleuren (van 12 naar 3 MB), 
 die het interieur daarvoor al had. De eindrender van buiten is ongemoeid.
 
 **Wat nog niet goed is (eerlijk)**
-- Alleen drie beelden van de hal zijn opnieuw gerenderd (eindbeeld, wijzerplaat, standpunt
-  F33161). De overige beelden zijn van vóór het optrekken van de hal.
+- Alle twaalf beelden van de hal zijn opnieuw gerenderd met de opgetrokken hal (ongeveer
+  2,5 minuut per beeld). In de doorsnede staat nog "Hart roosvenster"; dat is de wijzerplaat.
 - De kap van de loketten is van boven donker: hij staat onder de galerij, in de schaduw.
 - Het interieur in de kijker spiegelt niet; het is mat gebakken.
 - Niet getest op een echte telefoon.
