@@ -10,6 +10,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 2: gevels op detailniveau 2, eerste materialen en plein; tweede standpunt F33007 geijkt; risaliet, torens en rechterpaviljoen bijgesteld | Ronde 3: materialen, licht en eindrender | bouwen 0,3 s; werkrender 960 px 6-7 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 3: materialen met verwering, licht na regen, eindrender, derde standpunt GN44447 | Ronde 4: uitvoer en webmodel | eindrender 1920 px, 128 samples: 50 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 4: `station.glb`, betrouwbaarheidskaart, webmodel met ingebakken licht, `index.html` getest in de browser | Beoordeling door de gebruiker; open vragen in `gebouw.toml` | hele bouw 993 s, waarvan bakken 719 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 5: topgevel van het risaliet opnieuw opgemeten en gedetailleerd (nissen, boogfriezen, roosvenster, bekroning) | Spiegelende ruiten en plassen in het webmodel | hele bouw 1079 s; webmodel opnieuw gebakken 1144 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -149,3 +150,33 @@ van 2048 pixels). **Werktijd:** ongeveer 40 minuten.
 
 **Volgende stap:** beoordeling door de gebruiker. Wat het model het meest zou helpen is één
 harde maat (zie de open vragen): een meting aan de bewaarde perronkap of een bouwtekening.
+
+## Ronde 5: de topgevel (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: de topgevel gedetailleerder, met nissen en boogfries.
+
+**Gedaan**
+- De topgevel is opnieuw opgemeten op GN8178 (scherp, schuin van links) en F33027 (van dichtbij).
+  Hij bleek anders dan in ronde 2 was gebouwd: het is geen trapgevel. De zijden lopen recht en
+  schuin op, met halverwege één schouder waarop een pinakel staat.
+- Nieuw in het model (`bouwlib/topgevel.py`, maten in `gebouw.toml` bij `middenrisaliet`):
+  - per flank vijf klimmende nissen met zuiltjes ertussen, op een waterlijst op 12,45 m;
+  - een boogfries op de flanken boven de halvensters en een tweede in het midden onder de balkonlijst;
+  - een balkonlijst met balusters, daarboven drie vensters met stenen stijlen (14,6 tot 17,6 m);
+  - bovenin een rij van vijf kleine nissen;
+  - deklijsten langs de schuine zijden, schouders met kruisbloem, een zittend dier op elke hoek;
+  - de bekroning: een blok met medaillon (19,5 tot 20,7 m), twee kruisbloemen, het voetstuk en de leeuw.
+- Het ronde venster is een roosvenster met spaken, geen klok. Dat is zo gebouwd; de klok hangt
+  alleen op de luifel. De sleutels in `gebouw.toml` heten nog `klok_*`.
+- Het webmodel controleert nu fijner welke vlakken van buiten zichtbaar zijn (een raster van
+  meetpunten per vlak); een stuk muur boven het roosvenster viel eerst weg.
+
+**Afwijking:** ongewijzigd op de ijkpunten (GN8177 0,55 m, F33007 0,77 m, GN44447 0,82 m).
+
+**Wat nog niet goed is:** de leeuw en de hoekbeelden zijn blokken die alleen het silhouet geven.
+De breedten van nissen en vensters zijn op 5 cm afgerond. Het beeldhouwwerk in de zwikken en het
+maaswerk in de vensterbogen ontbreken.
+
+**Cijfers:** 88.375 driehoeken; `station.glb` 83.540 driehoeken, 4,3 MB; `station_web.glb`
+47.720 driehoeken, 13 texturen, 8,2 MB. **Rekentijd:** hele bouw 1079 s (eindrender 56 s); het
+webmodel daarna nog eens gebakken in 1144 s. **Werktijd:** ongeveer 40 minuten.

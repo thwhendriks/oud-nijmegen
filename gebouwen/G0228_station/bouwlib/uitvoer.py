@@ -148,9 +148,16 @@ def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
             # meer meetpunten op grote vlakken: een dakvlak kan half onder een ander dak liggen
             hoeken = [v.co for v in f.verts]
             punten = [mid] + [mid + (h - mid) * 0.9 for h in hoeken]
-            if f.calc_area() > 1.0:
-                punten += [mid + (h - mid) * 0.5 for h in hoeken]
-                punten += [mid + ((hoeken[i] + hoeken[(i + 1) % len(hoeken)]) / 2 - mid) * 0.9 for i in range(len(hoeken))]
+            if f.calc_area() > 0.5:
+                # raster over het hele vlak, ongeveer elke 0,2 m een punt (waaier van driehoeken vanuit het midden)
+                for i in range(len(hoeken)):
+                    a, b = hoeken[i], hoeken[(i + 1) % len(hoeken)]
+                    n_ = max(2, min(24, int(max((a - mid).length, (b - mid).length, (a - b).length) / 0.2) + 1))
+                    for p_ in range(1, n_ + 1):
+                        for q_ in range(0, p_ + 1):
+                            wa = (p_ - q_) / n_ * 0.97
+                            wb = q_ / n_ * 0.97
+                            punten.append(mid + (a - mid) * wa + (b - mid) * wb)
             vrij = False
             for c in punten:
                 c = c + n * 0.015

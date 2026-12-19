@@ -4,6 +4,7 @@ Elke functie bouwt één bouwdeel. De hoofdmaten komen uit gebouw.toml; wat hier
 als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 """
 import math
+from .topgevel import risalietgevel
 from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, schilddak, zadeldak_y,
                   nokkam, pinakel, dakkapel, toren)
 
@@ -121,56 +122,8 @@ def middenbouw(B, D):
     B.kies("middenrisaliet")
     sr = Stelsel((0, -rv, 0), VOOR)
     band_r = [PLINT] + speklagen(1.35, zl - 0.3) + speklagen(r["raam_dorpel_m"] + 0.1, zr - 0.95)
-    ops = []
-    for a in r["raamassen_m"]:
-        ops.append(dict(u=a, b=r["deur_breedte_m"], z0=vl, z1=vl + m["deur_hoogte_m"], boog=0.3, soort="deur", glas="glas", delen=2, deur_h=m["deur_hoogte_m"] - 0.55))
-        zgeb = r["raam_geboorte_m"] - (r.get("raam_midden_lager_m", 0) if abs(a) < 0.01 else 0)
-        ops.append(dict(u=a, b=r["raam_breedte_m"], z0=r["raam_dorpel_m"], z1=zgeb, boog=r["raam_boog_m"], glas="glas_lood", delen=2,
-                        kalf=[zgeb, r["raam_dorpel_m"] + 1.35, r["raam_dorpel_m"] + 2.6]))
-    gevel(B, sr, "baksteen", rl, rr, 0, zr, ops, band_r)
-    kroonlijst(B, sr, rl, rr, zr, hoogte=0.9)
-    hoekblokken(B, sr, rl, rl + 0.7, 1.0, zr - 0.9, d=0.12)
-    hoekblokken(B, sr, rr - 0.7, rr, 1.0, zr - 0.9, d=0.12)
-    # klok
-    zk, rk = r["klok_hoogte_m"], r["klok_straal_m"]
-    if B.detail >= 1:
-        seg = 24
-        buiten = [sr.p((rk + 0.25) * math.cos(2 * math.pi * k / seg), zk + (rk + 0.25) * math.sin(2 * math.pi * k / seg), 0.08) for k in range(seg)]
-        binnen = [sr.p(rk * math.cos(2 * math.pi * k / seg), zk + rk * math.sin(2 * math.pi * k / seg), 0.05) for k in range(seg)]
-        B.vlak("natuursteen", buiten)
-        B.vlak("wijzerplaat", [p + sr.n * 0.05 for p in binnen])
-        if B.detail >= 2:
-            for k in range(12):
-                a = 2 * math.pi * k / 12
-                B.vlak("gietijzer", [sr.p(rk * 0.72 * math.cos(a) - 0.04, zk + rk * 0.72 * math.sin(a) - 0.04, 0.11), sr.p(rk * 0.72 * math.cos(a) + 0.04, zk + rk * 0.72 * math.sin(a) - 0.04, 0.11),
-                                     sr.p(rk * 0.9 * math.cos(a) + 0.04, zk + rk * 0.9 * math.sin(a) + 0.04, 0.11), sr.p(rk * 0.9 * math.cos(a) - 0.04, zk + rk * 0.9 * math.sin(a) + 0.04, 0.11)])
-            B.vlak("gietijzer", [sr.p(-0.03, zk, 0.115), sr.p(0.03, zk, 0.115), sr.p(0.33, zk + rk * 0.6, 0.115), sr.p(0.27, zk + rk * 0.6, 0.115)])
-            B.vlak("gietijzer", [sr.p(-0.03, zk, 0.115), sr.p(0.0, zk - 0.04, 0.115), sr.p(-rk * 0.75, zk + 0.2, 0.115), sr.p(-rk * 0.75, zk + 0.26, 0.115)])
-    # topgevel
-    gb = r["gevelraam_breedte_m"]
-    stap = r["gevelraam_stap_m"]
-    z0g, z1g = r["gevelraam_dorpel_m"], r["gevelraam_top_m"]
-    extra = [dict(u=s * stap, b=gb, z0=z0g, z1=z1g - 0.45, boog=0.15, glas="glas", delen=1, blok=False) for s in (-1, 1)]
-    midden = dict(u=0, b=gb + 0.1, z0=z0g, z1=z1g - 0.2, boog=0.2, glas="glas", delen=1, blok=False)
-    band_t = speklagen(zr + 0.25, zt - 0.3)
-    topgevel(B, sr, 0, rr - rl, zr, zt, midden, band_t, top_breedte=r["top_breedte_m"], extra=extra, trap_h=0.42)
-    if B.detail >= 1:
-        # bekroning met leeuw
-        tb = r["top_breedte_m"] / 2
-        zb = r["hoogte_bekroning_m"]
-        zleeuw = r["hoogte_leeuw_m"]
-        B.sdoos(sr, "natuursteen", -tb, tb, zt, zb, -0.5, 0.1, rug=True)
-        B.sdoos(sr, "natuursteen", -tb - 0.12, tb + 0.12, zb, zb + 0.15, -0.6, 0.2, rug=True)
-        for s in (-1, 1):
-            pinakel(B, s * (tb + 0.22), -rv - 0.05, zt - 0.6, 0.28, 2.0)
-            pinakel(B, s * r["schouderpinakel_x_m"], -rv - 0.05, zr + (zt - zr) * (1 - r["schouderpinakel_x_m"] / (rr - 0.3)) - 0.2, 0.32, 1.7)
-            pinakel(B, s * (rr - 0.35), -rv - 0.05, zr, 0.55, 2.1)
-        # zittende leeuw met schild, sterk vereenvoudigd
-        y = -rv - 0.05
-        B.doos("natuursteen", -0.22, y - 0.3, zb + 0.15, 0.22, y + 0.3, zb + 0.15 + (zleeuw - zb) * 0.55)
-        B.doos("natuursteen", -0.17, y - 0.34, zb + (zleeuw - zb) * 0.5, 0.17, y + 0.05, zleeuw - 0.25)
-        B.doos("natuursteen", -0.14, y - 0.3, zleeuw - 0.3, 0.14, y - 0.02, zleeuw)
-        B.doos("natuursteen", -0.2, y - 0.42, zb + 0.2, 0.2, y - 0.3, zb + 0.75)
+    band_voor = [PLINT] + speklagen(1.35, zl - 0.3) + speklagen(r["raam_dorpel_m"] + 0.1, r["waterlijst_m"] - 0.3)
+    risalietgevel(B, sr, r, vl, m["deur_hoogte_m"], band_voor, zl)
     # zijwanden van het risaliet
     ydiep = r["dak_diepte_m"]
     for kant, xk in ((LINKS, rl), (RECHTS, rr)):

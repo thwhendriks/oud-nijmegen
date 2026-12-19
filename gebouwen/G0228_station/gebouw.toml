@@ -98,14 +98,16 @@ opmerking = "Vorm A (zes foto's). Maten B. Diepte C."
 
 [[bouwdeel]]
 naam = "middenrisaliet"
-omschrijving = "Vooruitspringend middendeel met drie hoge halvensters, klok en topgevel met leeuw."
+omschrijving = "Vooruitspringend middendeel met drie hoge halvensters, een roosvenster en een topgevel met klimmende nissen, boogfriezen en een bekroning met leeuw."
 x_links_m = -4.75
 x_rechts_m = 4.75
 voorsprong_m = 1.2
-hoogte_lijst_m = 14.3
+hoogte_lijst_m = 14.15
 hoogte_top_m = 19.5
-top_breedte_m = 1.2
-hoogte_bekroning_m = 21.1
+top_breedte_m = 1.7
+hoogte_blok_m = 20.7
+kruisbloem_top_m = 21.7
+hoogte_bekroning_m = 21.8
 hoogte_leeuw_m = 23.15
 raamassen_m = [-3.16, 0.0, 3.16]
 raam_breedte_m = 2.0
@@ -114,13 +116,31 @@ raam_geboorte_m = 10.0
 raam_boog_m = 0.9
 raam_midden_lager_m = 0.45
 deur_breedte_m = 1.5
+# Het ronde venster is een roosvenster met spaken, geen klok (GN8178, F33161). De sleutels heten nog klok_*.
 klok_hoogte_m = 11.9
 klok_straal_m = 1.0
-gevelraam_breedte_m = 0.72
-gevelraam_stap_m = 0.9
-gevelraam_dorpel_m = 15.2
-gevelraam_top_m = 18.0
-schouderpinakel_x_m = 2.7
+# Topgevel, gemeten op GN8178 (101 pixels per meter in de uitsnede, leeuw op 23,15 m als anker) en F33027.
+fries_onder_top_m = 11.9
+waterlijst_m = 12.45
+middenvak_x_m = 1.75
+fries_boven_top_m = 13.95
+balkonlijst_m = 14.05
+gevelraam_x_m = 1.1
+gevelraam_breedte_m = 0.7
+gevelraam_midden_breedte_m = 0.9
+gevelraam_dorpel_m = 14.6
+gevelraam_geboorte_m = 17.25
+nis_breedte_m = 0.38
+nis_voet_m = 12.75
+nissen = [[4.45, 13.2], [3.95, 13.95], [3.4, 14.85], [2.85, 15.8], [2.3, 16.65]]
+topnis_breedte_m = 0.26
+topnis_voet_m = 18.05
+topnissen = [[0.0, 19.1], [0.4, 19.1], [0.8, 18.65]]
+schouder_x_m = 3.1
+schouder_onder_m = 16.5
+schouder_boven_m = 17.25
+schouder_binnen_x_m = 2.6
+schouderpinakel_top_m = 18.75
 dak_diepte_m = 16.0
 bronnen = ["GN8177", "GN8178", "F45955", "F33027", "GN44447", "GN285"]
 methode = """
@@ -128,6 +148,11 @@ Alle hoogten uit GN8177 met de maatstok: lijst 14,3 m, top van de gevel 19,7 m, 
 hart van de klok 12,2 m, middellijn klok 2,05 m. Het dwarsdak achter de topgevel is zichtbaar op GN285 en F93501;
 de lengte ervan is aangenomen over de hele diepte, aan de perronzijde afgewolfd.
 Ronde 2: voorsprong van 0,6 naar 1,2 m en klok, halvensters en top 0,2 tot 0,3 m lager, omdat de ijkpunten van het risaliet op GN8177 (van links) en F33007 (van rechts) in tegengestelde richting afweken.
+Ronde 5: de topgevel is opnieuw opgemeten op GN8178 (scherp, schuin van links) en F33027 (van dichtbij, 1930).
+Hij is geen trapgevel: de zijden lopen recht en schuin op, met halverwege één schouder met pinakel. Per flank
+vijf klimmende nissen op een waterlijst (12,45 m), in het midden een boogfries onder een balkonlijst (14,05 m)
+en drie vensters (14,6 tot 17,6 m), bovenin vijf kleine nissen, daarboven een blok met medaillon (19,5 tot 20,7 m),
+twee kruisbloemen en het voetstuk van de leeuw (21,8 m). De breedten van nissen en vensters zijn op 5 cm afgerond.
 """
 betrouwbaarheid = "A"
 opmerking = "Beeldhouwwerk (leeuw, hoekfiguren, wapen) sterk vereenvoudigd."
@@ -459,9 +484,9 @@ betrouwbaarheid = "C"
 naam = "GN8177"
 foto = "GN8177"
 beeld_px = [3972, 2688]
-positie_m = [-16.74, -68.14, 1.65]
+positie_m = [-16.73, -68.09, 1.65]
 kijk_graden = [73.71, 6.06, 0.00]   # richting (90 = recht op de gevel), helling, rol
-brandpunt_mm = 45.08               # bij een beeldbreedte van 36 mm
+brandpunt_mm = 45.05               # bij een beeldbreedte van 36 mm
 ijkpunten = [
   [1815, 355, "top.leeuw"], [1812, 600, "top.punt"], [735, 1140, "midden.goot_links"],
   [2640, 630, "toren.spits"], [2646, 1012, "toren.goot"], [2640, 420, "toren.top"],
