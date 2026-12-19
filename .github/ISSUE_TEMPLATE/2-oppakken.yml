@@ -1,0 +1,27 @@
+name: Ik pak een straat of gebouw op
+description: Meld welk onderdeel je gaat uitwerken, zodat niemand dubbel werk doet.
+labels: ["opgepakt"]
+body:
+  - type: input
+    id: id
+    attributes:
+      label: Nummer en naam uit de inventaris
+      placeholder: "Bijvoorbeeld S012 Molenstraat, of G0045 Hoofdwacht"
+    validations:
+      required: true
+  - type: dropdown
+    id: werk
+    attributes:
+      label: Wat ga je doen?
+      options:
+        - Het lot na 1939 uitzoeken
+        - Panden en huisnummers toevoegen
+        - Referentiefoto's en kaarten verzamelen
+        - Modelleren in Blender
+        - Het werk van iemand anders controleren
+    validations:
+      required: true
+  - type: textarea
+    id: toelichting
+    attributes:
+      label: Toelichting (niet verplicht)

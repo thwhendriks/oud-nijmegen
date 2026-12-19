@@ -1,0 +1,33 @@
+name: Ik weet iets, of er klopt iets niet
+description: Deel kennis over een straat of gebouw, of meld een fout. Je hoeft geen bestanden te bewerken.
+labels: ["kennis"]
+body:
+  - type: markdown
+    attributes:
+      value: Dank je. Vul in wat je weet. Lege velden zijn geen probleem.
+  - type: input
+    id: waar
+    attributes:
+      label: Over welke straat of welk gebouw gaat het?
+      placeholder: "Bijvoorbeeld: Broerstraat, hoek Burchtstraat (winkel Bahlmann)"
+    validations:
+      required: true
+  - type: textarea
+    id: wat
+    attributes:
+      label: Wat weet je, of wat klopt er niet?
+      description: "Bijvoorbeeld: wanneer het is verwoest of gesloopt, hoe de gevel eruitzag, een verkeerde naam in de lijst."
+    validations:
+      required: true
+  - type: textarea
+    id: bron
+    attributes:
+      label: Hoe weet je dit?
+      description: "Een documentnummer van het archief, een boek, een kaart, een familiefoto, of eigen herinnering. Eigen herinnering is ook een bron: zeg het er dan bij."
+    validations:
+      required: true
+  - type: input
+    id: id
+    attributes:
+      label: Nummer uit de inventaris (als je het weet)
+      placeholder: "Bijvoorbeeld S012 of G0045"

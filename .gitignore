@@ -1,0 +1,5 @@
+# Brondata van het archief: te groot voor git (425 MB). Zie data/bron/LEESMIJ.md
+data/bron/*.rdf
+data/bron/*.jsonl
+.DS_Store
+*.blend1

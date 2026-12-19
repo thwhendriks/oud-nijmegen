@@ -1,0 +1,23 @@
+lijn,volgorde,straat_of_halte,gebied,bron
+1,1,St. Annastraat (richting St. Anna),buiten projectgebied,gemeentetramnijmegen.nl
+1,2,Keizer Karelplein,6 Singels en Keizer Karelplein,gemeentetramnijmegen.nl
+1,3,Van Schaeck Mathonsingel,6 Singels en Keizer Karelplein,gemeentetramnijmegen.nl
+1,4,Stationsplein,5 Station,gemeentetramnijmegen.nl
+1,5,Spoorstraat,5 Station,gemeentetramnijmegen.nl
+1,6,Kronenburgersingel,6 Singels en Keizer Karelplein,gemeentetramnijmegen.nl
+1,7,Korenbeurs,4 Hezelstraten en Kronenburg,gemeentetramnijmegen.nl
+1,8,Lange Hezelstraat,4 Hezelstraten en Kronenburg,gemeentetramnijmegen.nl
+1,9,Stikke Hezelstraat,1 Stadshart,gemeentetramnijmegen.nl
+1,10,Grote Markt,1 Stadshart,afgeleid: ligt tussen Stikke Hezelstraat en Korte Burchtstraat
+1,11,Korte Burchtstraat,1 Stadshart,gemeentetramnijmegen.nl
+1,12,Lange Burchtstraat,1 Stadshart,gemeentetramnijmegen.nl
+1,13,Kelfkensbos,3 Valkhof en Kelfkensbos,gemeentetramnijmegen.nl
+1,14,St. Jorisstraat,3 Valkhof en Kelfkensbos,gemeentetramnijmegen.nl
+1,15,Hunnerpark,3 Valkhof en Kelfkensbos,gemeentetramnijmegen.nl
+1,16,Mr. Franckenstraat,3 Valkhof en Kelfkensbos,gemeentetramnijmegen.nl
+1,17,Berg en Dalseweg - halte Mariaplein,7 Berg en Dalseweg,nl.wikipedia.org Tramlijn Nijmegen - Berg en Dal
+1,18,Berg en Dalseweg - halte Canisiuscollege,7 Berg en Dalseweg,nl.wikipedia.org Tramlijn Nijmegen - Berg en Dal
+1,19,Berg en Dalseweg - halte Huygensweg,7 Berg en Dalseweg,nl.wikipedia.org Tramlijn Nijmegen - Berg en Dal
+1,20,Hengstdal (eindpunt),buiten projectgebied,nl.wikipedia.org Tramlijn Nijmegen - Berg en Dal
+2,1,Hunnerpark - Ubbergen - Beek - Berg en Dal,latere uitbreiding,noviomagus.nl
+3,1,Korenbeurs - Hees,latere uitbreiding,gemeentetramnijmegen.nl

@@ -1,0 +1,228 @@
+id,gebied,straat,gebouw,records_voor_1944,records_1930_1943,oudste_jaar,jongste_jaar,herkomst_naam,lot_na_1939,betrouwbaarheid_ABC,status,opgepakt_door,in_brondata
+G0001,1 Stadshart,Augustijnenstraat,St. Augustinuskerk,44,17,1885,1945,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0002,1 Stadshart,Augustijnenstraat,Sint Augustinuskerk,5,5,1932,1938,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0003,1 Stadshart,Bloemerstraat,St. Augustinuskerk,16,4,1890,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0004,1 Stadshart,Bloemerstraat,Hotel Café Restaurant,9,2,1910,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0005,1 Stadshart,Bloemerstraat,Café De Kroon,4,0,1921,1934,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0006,1 Stadshart,Bloemerstraat,Restaurant 't Rondeel,3,0,1890,1910,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0007,1 Stadshart,Broerstraat,St. Dominicuskerk,31,14,1890,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0008,1 Stadshart,Broerstraat,Boekhandel Kloosterman,6,1,1905,1933,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0009,1 Stadshart,Broerstraat,Sint Dominicuskerk,4,3,1900,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0010,1 Stadshart,Broerstraat,Broerstraatkerk,4,4,1930,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0011,1 Stadshart,Broerstraat,Molenpoort,3,3,1942,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0012,1 Stadshart,Burchtstraat,Stadhuis,18,7,1875,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0013,1 Stadshart,Burchtstraat,Sint Stevenskerk,4,3,1880,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0014,1 Stadshart,Burchtstraat,Hotel Café Restaurant,3,1,1900,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0015,1 Stadshart,Grote Markt,Kerkboog,169,50,1870,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0016,1 Stadshart,Grote Markt,St. Stevenstoren,71,17,1870,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0017,1 Stadshart,Grote Markt,St. Stevenskerk,65,23,1850,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0018,1 Stadshart,Grote Markt,Vroom & Dreesmann,35,23,1900,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0019,1 Stadshart,Grote Markt,Hoofdwacht,24,8,1890,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0020,1 Stadshart,Grote Markt,Waag,20,15,1890,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0021,1 Stadshart,Grote Markt,Stevenskerk,20,8,1885,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0022,1 Stadshart,Grote Markt,Boterwaag,18,3,1898,1933,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0023,1 Stadshart,Grote Markt,Sint Stevenskerk,11,1,1875,1932,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0024,1 Stadshart,Grote Markt,Vroom en Dreesmann,10,7,1910,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0025,1 Stadshart,Grote Markt,Magazijn de Zon,7,1,1905,1938,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0026,1 Stadshart,Grote Markt,Sint Stevenstoren,7,4,1912,1937,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0027,1 Stadshart,Grote Markt,Hotel Café Restaurant,7,5,1920,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0028,1 Stadshart,Grote Markt,Stevenstoren,6,1,1890,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0029,1 Stadshart,Grote Markt,St. Dominicuskerk,5,3,1898,1938,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0030,1 Stadshart,Grote Markt,St. Augustinuskerk,4,2,1912,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0031,1 Stadshart,Grote Markt,Stevenspoort,4,2,1922,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0032,1 Stadshart,Grote Markt,Lourdeskerk,3,0,1926,1926,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0033,1 Stadshart,Grote Markt,Hotel Cafe Restaurant,3,2,1910,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0034,1 Stadshart,Houtstraat,Boekhandel Kloosterman,3,0,1887,1890,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0035,1 Stadshart,Houtstraat,Café Poelen,3,0,1887,1890,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0036,1 Stadshart,Koningstraat,Arsenaal,3,3,1940,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0037,1 Stadshart,Korte Burchtstraat,Stadhuis,205,65,1850,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0038,1 Stadshart,Korte Burchtstraat,Gedeputeerdenpoort,17,11,1890,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0039,1 Stadshart,Korte Burchtstraat,St. Stevenskerk,12,3,1850,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0040,1 Stadshart,Korte Burchtstraat,Hezelpoort,8,8,1935,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0041,1 Stadshart,Korte Burchtstraat,St. Stevenstoren,7,1,1850,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0042,1 Stadshart,Korte Burchtstraat,Boekhandel Ten Hoet,5,1,1885,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0043,1 Stadshart,Korte Burchtstraat,Molenpoort,5,4,1895,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0044,1 Stadshart,Korte Burchtstraat,Kerkboog,5,1,1850,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0045,1 Stadshart,Korte Burchtstraat,Commanderie van St. Jan,4,4,1930,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0046,1 Stadshart,Korte Burchtstraat,Hotel Café Restaurant,4,3,1925,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0047,1 Stadshart,Korte Burchtstraat,Hotel Cafe Restaurant,3,1,1900,1931,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0048,1 Stadshart,Korte Burchtstraat,Restaurant Meurs,3,0,1910,1920,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0049,1 Stadshart,Korte Molenstraat,St. Dominicuskerk,11,2,1890,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0050,1 Stadshart,Korte Molenstraat,Wiemelpoort,5,0,1850,1890,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0051,1 Stadshart,Korte Molenstraat,Windmolenpoort,5,0,1850,1890,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0052,1 Stadshart,Lange Burchtstraat,Stadsschouwburg,11,3,1851,1934,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0053,1 Stadshart,Lange Burchtstraat,Hotel Boggia,6,6,1930,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0054,1 Stadshart,Lange Burchtstraat,Hotel Café Restaurant,6,1,1910,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0055,1 Stadshart,Lange Burchtstraat,Burchtpoort,6,0,1886,1915,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0056,1 Stadshart,Lange Burchtstraat,Café Restaurant Suisse,5,0,1895,1914,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0057,1 Stadshart,Lange Burchtstraat,Hotel Metropole,5,4,1922,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0058,1 Stadshart,Lange Burchtstraat,Bioscoop van H. Kersten,4,0,1916,1916,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0059,1 Stadshart,Lange Burchtstraat,Stadhuis,3,2,1875,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0060,1 Stadshart,Lange Burchtstraat,St. Stevenstoren,3,1,1860,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0061,1 Stadshart,Lange Nieuwstraat,Stadhuis,9,7,1889,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0062,1 Stadshart,Lange Nieuwstraat,Dominicusklooster,4,4,1930,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0063,1 Stadshart,Mariënburg,Mariënburgkapel,46,15,1880,1945,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0064,1 Stadshart,Mariënburg,Arsenaal,9,4,1880,1934,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0065,1 Stadshart,Mariënburg,Hotel Café Restaurant,4,1,1912,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0066,1 Stadshart,Molenstraat,Canisiuskerk,92,80,1898,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0067,1 Stadshart,Molenstraat,St. Ignatiuskerk,46,5,1880,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0068,1 Stadshart,Molenstraat,Molenpoort,18,0,1859,1921,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0069,1 Stadshart,Molenstraat,St. Dominicuskerk,18,2,1898,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0070,1 Stadshart,Molenstraat,Molenstraatkerk,13,8,1898,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0071,1 Stadshart,Molenstraat,Canisiuskapel,11,11,1934,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0072,1 Stadshart,Molenstraat,Sint Ignatiuskerk,10,1,1900,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0073,1 Stadshart,Molenstraat,Hotel Café Restaurant,10,5,1900,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0074,1 Stadshart,Molenstraat,Regulierenkerk,6,0,1867,1890,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0075,1 Stadshart,Molenstraat,Wiemelpoort,6,0,1850,1902,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0076,1 Stadshart,Molenstraat,Windmolenpoort,6,0,1850,1902,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0077,1 Stadshart,Molenstraat,Ignatiuskerk,5,0,1900,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0078,1 Stadshart,Molenstraat,St. Canisiuskapel,5,5,1934,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0079,1 Stadshart,Molenstraat,Broerstraatkerk,5,1,1898,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0080,1 Stadshart,Molenstraat,Molenstraatskerk,4,4,1932,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0081,1 Stadshart,Molenstraat,Dominicuskerk,4,1,1900,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0082,1 Stadshart,Molenstraat,Sint Stevenskerk,4,2,1923,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0083,1 Stadshart,Smetiusstraat,Hotel Restaurant Nassau,4,0,1922,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0084,1 Stadshart,Smetiusstraat,St. Augustinuskerk,3,0,1885,1900,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0085,1 Stadshart,St. Stevenskerkhof,St. Stevenskerk,263,154,1850,1945,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0086,1 Stadshart,St. Stevenskerkhof,Kerkboog,59,32,1880,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0087,1 Stadshart,St. Stevenskerkhof,Latijnse School,59,33,1890,1945,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0088,1 Stadshart,St. Stevenskerkhof,St. Stevenstoren,13,10,1887,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0089,1 Stadshart,St. Stevenskerkhof,Sint Stevenskerk,12,8,1900,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0090,1 Stadshart,St. Stevenskerkhof,St. Augustinuskerk,11,6,1892,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0091,1 Stadshart,St. Stevenskerkhof,Hoofdwacht,6,3,1920,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0092,1 Stadshart,St. Stevenskerkhof,Grafkapel,3,0,1860,1890,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0093,1 Stadshart,Stikke Hezelstraat,St. Stevenstoren,4,3,1913,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0094,1 Stadshart,Stikke Hezelstraat,St. Stevenskerk,4,3,1927,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0095,1 Stadshart,Ziekerstraat,Ziekerpoort,12,2,1875,1932,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0096,2 Benedenstad,Achter Valburg,St. Franciscuskerk,3,3,1930,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0097,2 Benedenstad,Bottelstraat,Boddelpoort,3,0,1900,1900,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0098,2 Benedenstad,Bottelstraat,Bottelpoort,3,0,1900,1900,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0099,2 Benedenstad,Franseplaats,Waalsekerk,16,16,1936,1941,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0100,2 Benedenstad,Franseplaats,Commanderie van St. Jan,7,5,1860,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0101,2 Benedenstad,Franseplaats,Museum de Commanderie,3,3,1935,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0102,2 Benedenstad,Grotestraat,Hotel Café Restaurant,7,0,1898,1932,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0103,2 Benedenstad,Grotestraat,Hotel Cafe Restaurant,5,2,1890,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0104,2 Benedenstad,Grotestraat,Café De Oude,4,4,1930,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0105,2 Benedenstad,Grotestraat,Hoofdwacht,4,4,1936,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0106,2 Benedenstad,Lage Markt,St. Anthonispoort,4,4,1941,1941,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0107,2 Benedenstad,Nonnenstraat,Commanderie van St. Jan,11,8,1925,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0108,2 Benedenstad,Oude Haven,Boddelpoort,10,0,1850,1900,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0109,2 Benedenstad,Oude Haven,Bottelpoort,10,0,1850,1900,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0110,2 Benedenstad,Oude Haven,St. Hubertustoren,6,0,1850,1900,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0111,2 Benedenstad,Priemstraat,St. Stevenskerk,5,3,1898,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0112,2 Benedenstad,Priemstraat,Hotel Ariëns,3,0,1890,1900,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0113,2 Benedenstad,Ridderstraat,Hotel Boggia,4,4,1930,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0114,2 Benedenstad,Ridderstraat,Hotel Restaurant,3,0,1898,1910,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0115,2 Benedenstad,Steenstraat,Besiendershuis,43,40,1893,1945,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0116,2 Benedenstad,Steenstraat,Brouwershuis,15,13,1920,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0117,2 Benedenstad,Steenstraat,Lossertpoort,5,3,1890,1941,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0118,2 Benedenstad,Vleeshouwerstraat,St. Nicolaaskapel,5,0,1920,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0119,2 Benedenstad,Vleeshouwerstraat,Besiendershuis,5,5,1930,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0120,2 Benedenstad,Waalkade,St. Stevenskerk,19,6,1860,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0121,2 Benedenstad,Waalkade,St. Augustinuskerk,13,5,1890,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0122,2 Benedenstad,Waalkade,Veerpoort,12,0,1853,1870,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0123,2 Benedenstad,Waalkade,St. Dominicuskerk,11,4,1890,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0124,2 Benedenstad,Waalkade,Belvédère,7,2,1850,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0125,2 Benedenstad,Waalkade,Stevenstoren,7,0,1870,1905,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0126,2 Benedenstad,Waalkade,Tramremise,6,1,1908,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0127,2 Benedenstad,Waalkade,Augustinuskerk,4,1,1890,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0128,2 Benedenstad,Waalkade,Kraanpoort,4,0,1865,1880,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0129,2 Benedenstad,Waalkade,Besiendershuis,3,1,1900,1941,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0130,2 Benedenstad,Waalkade,St. Anthonispoort,3,0,1893,1905,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0131,2 Benedenstad,Waalkade,Meipoort,3,1,1860,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0132,3 Valkhof en Kelfkensbos,Hunnerpark,Belvédère,11,4,1883,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0133,3 Valkhof en Kelfkensbos,Kelfkensbos,Belvédère,34,17,1850,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0134,3 Valkhof en Kelfkensbos,Kelfkensbos,Stadsschouwburg,9,8,1924,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0135,3 Valkhof en Kelfkensbos,Valkhof,St. Nicolaaskapel,107,26,1850,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0136,3 Valkhof en Kelfkensbos,Valkhof,St. Maartenskapel,101,27,1858,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0137,3 Valkhof en Kelfkensbos,Valkhof,Sint Nicolaaskapel,74,19,1871,1941,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0138,3 Valkhof en Kelfkensbos,Valkhof,Paltskapel,24,8,1892,1941,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0139,3 Valkhof en Kelfkensbos,Valkhof,Valkhofkapel,23,8,1898,1941,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0140,3 Valkhof en Kelfkensbos,Valkhof,Sint Maartenskapel,21,6,1890,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0141,3 Valkhof en Kelfkensbos,Valkhof,Sociëteit Burgerlust,14,1,1865,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0142,3 Valkhof en Kelfkensbos,Valkhof,Belvédère,9,5,1857,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0143,3 Valkhof en Kelfkensbos,Valkhof,Hotel Café Restaurant,5,0,1905,1923,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0144,3 Valkhof en Kelfkensbos,Valkhof,St. Geertrudiskapel,4,4,1943,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0145,3 Valkhof en Kelfkensbos,Valkhof,Valkhofkazerne,3,0,1865,1890,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0146,3 Valkhof en Kelfkensbos,Valkhofplein,Sociëteit Burgerlust,12,0,1880,1922,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0147,3 Valkhof en Kelfkensbos,Valkhofplein,Valkhofkazerne,3,0,1884,1910,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0148,3 Valkhof en Kelfkensbos,Valkhofplein,Hotel Valkhof,3,3,1935,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0149,3 Valkhof en Kelfkensbos,Valkhofplein,Hotel Café Restaurant,3,1,1911,1937,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0150,3 Valkhof en Kelfkensbos,Valkhofplein,Hotel Pension Batouwe,3,0,1898,1906,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0151,3 Valkhof en Kelfkensbos,Voerweg,Belvédère,62,11,1858,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0152,3 Valkhof en Kelfkensbos,Voerweg,Valkhofkapel,34,0,1904,1904,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0153,3 Valkhof en Kelfkensbos,Voerweg,St. Nicolaaskapel,34,0,1904,1904,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0154,4 Hezelstraten en Kronenburg,Doddendaal,St. Franciscuskerk,9,5,1900,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0155,4 Hezelstraten en Kronenburg,Doddendaal,Carmelklooster,8,8,1930,1938,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0156,4 Hezelstraten en Kronenburg,Doddendaal,Carmelietenklooster,6,6,1930,1938,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0157,4 Hezelstraten en Kronenburg,Doddendaal,Paterskerk,3,1,1915,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0158,4 Hezelstraten en Kronenburg,Ganzenheuvel,Drogisterij Dirk Katje,9,4,1900,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0159,4 Hezelstraten en Kronenburg,Kronenburgerpark,Kruittoren,182,17,1850,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0160,4 Hezelstraten en Kronenburg,Kronenburgerpark,Kronenburgertoren,81,5,1850,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0161,4 Hezelstraten en Kronenburg,Kronenburgerpark,St. Franciscuskerk,10,0,1890,1920,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0162,4 Hezelstraten en Kronenburg,Kronenburgerpark,St. Stevenskerk,5,0,1890,1910,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0163,4 Hezelstraten en Kronenburg,Kronenburgerpark,Hezelpoort,3,0,1850,1876,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0164,4 Hezelstraten en Kronenburg,Lange Hezelstraat,Hezelpoort,66,9,1870,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0165,4 Hezelstraten en Kronenburg,Lange Hezelstraat,Korenbeurs,7,5,1895,1933,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0166,4 Hezelstraten en Kronenburg,Lange Hezelstraat,Kronenburgertoren,6,0,1875,1875,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0167,4 Hezelstraten en Kronenburg,Lange Hezelstraat,Kruittoren,6,0,1875,1875,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0168,4 Hezelstraten en Kronenburg,Lange Hezelstraat,St. Stevenstoren,6,0,1874,1910,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0169,4 Hezelstraten en Kronenburg,Lange Hezelstraat,St. Augustinuskerk,3,0,1900,1923,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0170,4 Hezelstraten en Kronenburg,Nieuwe Markt,Korenbeurs,7,5,1925,1933,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0171,4 Hezelstraten en Kronenburg,Oude Stadsgracht,Stadsschouwburg,18,14,1850,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0172,4 Hezelstraten en Kronenburg,Oude Stadsgracht,Burchtpoort,5,5,1933,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0173,4 Hezelstraten en Kronenburg,Oude Stadsgracht,Restaurant Wed. J.H,4,0,1910,1920,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0174,4 Hezelstraten en Kronenburg,Oude Stadsgracht,Hotel Café Restaurant,3,3,1933,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0175,4 Hezelstraten en Kronenburg,Parkweg,Kruittoren,4,2,1900,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0176,4 Hezelstraten en Kronenburg,Parkweg,Kronenburgertoren,3,1,1904,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0177,5 Station,Spoorstraat,Hotel Bellevue,13,2,1890,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0178,5 Station,Spoorstraat,Marie-Adolffontein,6,5,1925,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0179,5 Station,Spoorstraat,Hotel Restaurant Bellevue,5,0,1905,1915,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0180,5 Station,Spoorstraat,Hotel Café Restaurant,5,4,1920,1937,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0181,5 Station,Spoorstraat,Oranje Hotel,4,0,1920,1925,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0182,5 Station,Spoorstraat,Hotel Keizer Karel,3,0,1920,1925,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0183,5 Station,Spoorstraat,Adolffontein,3,2,1926,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0184,5 Station,Spoorstraat,Hotel Café,3,2,1898,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0185,5 Station,Stationsplein,Oranje Hotel,16,2,1905,1938,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0186,5 Station,Stationsplein,Hotel Keizer Karel,12,0,1920,1925,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0187,5 Station,Stationsplein,Oranje-Hotel,11,6,1898,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0188,5 Station,Stationsplein,Hotel Victoria,3,2,1925,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0189,5 Station,Stationsplein,St. Jozefkerk,3,1,1913,1938,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0190,5 Station,Stationsplein,Gedachteniskerk,3,1,1913,1938,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0191,6 Singels en Keizer Karelplein,Bisschop Hamerstraat,St. Ignatiuskerk,4,1,1902,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0192,6 Singels en Keizer Karelplein,Bisschop Hamerstraat,Molenstraatkerk,4,1,1902,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0193,6 Singels en Keizer Karelplein,Bisschop Hamerstraat,Canisiuskerk,4,1,1902,1936,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0194,6 Singels en Keizer Karelplein,Keizer Karelplein,De Vereeniging,80,39,1895,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0195,6 Singels en Keizer Karelplein,Keizer Karelplein,Concertgebouw,69,47,1898,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0196,6 Singels en Keizer Karelplein,Keizer Karelplein,St. Jozefkerk,43,21,1898,1943,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0197,6 Singels en Keizer Karelplein,Keizer Karelplein,Hotel Keizer Karel,17,3,1890,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0198,6 Singels en Keizer Karelplein,Keizer Karelplein,Café Restaurant,10,10,1929,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0199,6 Singels en Keizer Karelplein,Keizer Karelplein,Gedachteniskerk,10,3,1898,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0200,6 Singels en Keizer Karelplein,Keizer Karelplein,Restaurant Germania,8,5,1920,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0201,6 Singels en Keizer Karelplein,Keizer Karelplein,Sociëteit De Vereeniging,7,0,1898,1914,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0202,6 Singels en Keizer Karelplein,Keizer Karelplein,St. Josephkerk,6,2,1898,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0203,6 Singels en Keizer Karelplein,Keizer Karelplein,St. Ignatiuskerk,6,0,1900,1929,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0204,6 Singels en Keizer Karelplein,Keizer Karelplein,Molenstraatkerk,6,0,1900,1929,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0205,6 Singels en Keizer Karelplein,Keizer Karelplein,Hotel Pension Restaurant,6,1,1898,1934,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0206,6 Singels en Keizer Karelplein,Keizer Karelplein,Canisius College,5,0,1922,1922,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0207,6 Singels en Keizer Karelplein,Keizer Karelplein,Sint Jozefkerk,5,4,1900,1944,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0208,6 Singels en Keizer Karelplein,Keizer Karelplein,Canisiuskerk,5,0,1924,1929,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0209,6 Singels en Keizer Karelplein,Keizer Karelplein,Stadsschouwburg,3,1,1915,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0210,6 Singels en Keizer Karelplein,Keizer Karelplein,St. Augustinuskerk,3,2,1900,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0211,6 Singels en Keizer Karelplein,Nassausingel,Marie-Adolffontein,27,22,1924,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0212,6 Singels en Keizer Karelplein,Nassausingel,Adolffontein,8,5,1925,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0213,6 Singels en Keizer Karelplein,Oranjesingel,Concertgebouw,35,19,1898,1941,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0214,6 Singels en Keizer Karelplein,Oranjesingel,De Vereeniging,33,19,1898,1941,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0215,6 Singels en Keizer Karelplein,Van Schaeck Mathonsingel,Hotel Victoria,16,16,1930,1938,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0216,6 Singels en Keizer Karelplein,Van Schaeck Mathonsingel,Hotel Keizer Karel,3,0,1920,1925,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0217,6 Singels en Keizer Karelplein,Van Schaeck Mathonsingel,Oranje Hotel,3,0,1920,1925,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0218,7 Berg en Dalseweg,Berg en Dalseweg,Canisius College,257,133,1900,1945,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0219,7 Berg en Dalseweg,Berg en Dalseweg,Geboortekerk,15,7,1894,1945,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0220,7 Berg en Dalseweg,Berg en Dalseweg,Hotel Pays Bas,8,2,1890,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0221,7 Berg en Dalseweg,Berg en Dalseweg,Museum Kamstraat,6,6,1930,1942,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0222,7 Berg en Dalseweg,Berg en Dalseweg,Café Jacobs,6,1,1899,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0223,7 Berg en Dalseweg,Berg en Dalseweg,St. Stephanuskerk,5,1,1922,1939,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0224,7 Berg en Dalseweg,Berg en Dalseweg,Café Rust,4,1,1915,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0225,7 Berg en Dalseweg,Berg en Dalseweg,Café De Keizerskroon,4,1,1915,1935,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0226,7 Berg en Dalseweg,Berg en Dalseweg,Sint Stephanuskerk,3,3,1939,1940,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja
+G0227,7 Berg en Dalseweg,Berg en Dalseweg,Café Hengstdal,3,1,1911,1930,kandidaat - naam controleren,te onderzoeken,,geïnventariseerd,,ja

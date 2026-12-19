@@ -1,0 +1,108 @@
+id,gebied,straat,aan_tramlijn_1,voor_1900,1900_1919,1920_1929,1930_1939,1940_1943,totaal_voor_1944,dekking_1930_1943,lot_na_1939,status,opgepakt_door,in_brondata
+S001,1 Stadshart,Grote Markt,ja,126,232,103,239,44,744,goed,te onderzoeken,geïnventariseerd,,ja
+S002,1 Stadshart,Korte Burchtstraat,ja,112,91,46,169,19,437,goed,te onderzoeken,geïnventariseerd,,ja
+S003,1 Stadshart,Molenstraat,nee,55,111,78,144,30,418,goed,te onderzoeken,geïnventariseerd,,ja
+S004,1 Stadshart,St. Stevenskerkhof,nee,53,57,62,195,28,395,goed,te onderzoeken,geïnventariseerd,,ja
+S005,1 Stadshart,Lange Burchtstraat,ja,36,104,39,92,18,289,goed,te onderzoeken,geïnventariseerd,,ja
+S006,1 Stadshart,Mariënburg,nee,20,20,37,56,10,143,redelijk,te onderzoeken,geïnventariseerd,,ja
+S007,1 Stadshart,Broerstraat,nee,11,50,9,30,9,109,redelijk,te onderzoeken,geïnventariseerd,,ja
+S008,1 Stadshart,Burchtstraat,nee,10,19,18,32,11,90,redelijk,te onderzoeken,geïnventariseerd,,ja
+S009,1 Stadshart,Houtstraat,nee,16,34,7,16,1,74,dun,te onderzoeken,geïnventariseerd,,ja
+S010,1 Stadshart,Bloemerstraat,nee,12,34,14,10,1,71,dun,te onderzoeken,geïnventariseerd,,ja
+S011,1 Stadshart,Lange Nieuwstraat,nee,2,9,10,30,12,63,redelijk,te onderzoeken,geïnventariseerd,,ja
+S012,1 Stadshart,Ziekerstraat,nee,4,2,21,26,6,59,redelijk,te onderzoeken,geïnventariseerd,,ja
+S013,1 Stadshart,Stikke Hezelstraat,ja,2,13,4,32,6,57,redelijk,te onderzoeken,geïnventariseerd,,ja
+S014,1 Stadshart,Augustijnenstraat,nee,15,14,4,22,2,57,dun,te onderzoeken,geïnventariseerd,,ja
+S015,1 Stadshart,Smetiusstraat,nee,6,12,8,11,0,37,dun,te onderzoeken,geïnventariseerd,,ja
+S016,1 Stadshart,Korte Molenstraat,nee,9,14,9,4,1,37,dun,te onderzoeken,geïnventariseerd,,ja
+S017,1 Stadshart,Snijderstraat,nee,1,0,10,12,2,25,dun,te onderzoeken,geïnventariseerd,,ja
+S018,1 Stadshart,Hessenberg,nee,0,1,6,11,5,23,dun,te onderzoeken,geïnventariseerd,,ja
+S019,1 Stadshart,Strikstraat,nee,0,0,9,14,0,23,dun,te onderzoeken,geïnventariseerd,,ja
+S020,1 Stadshart,Platenmakersstraat,nee,0,1,5,15,0,21,dun,te onderzoeken,geïnventariseerd,,ja
+S021,1 Stadshart,Tweede Walstraat,nee,2,6,3,2,6,19,dun,te onderzoeken,geïnventariseerd,,ja
+S022,1 Stadshart,Pauwelstraat,nee,4,0,2,10,0,16,dun,te onderzoeken,geïnventariseerd,,ja
+S023,1 Stadshart,Lange Koningstraat,nee,0,0,0,12,0,12,dun,te onderzoeken,geïnventariseerd,,ja
+S024,1 Stadshart,Kerkegasje,nee,0,0,1,6,1,8,dun,te onderzoeken,geïnventariseerd,,ja
+S025,1 Stadshart,Kerkboog,nee,0,2,1,2,0,5,dun,te onderzoeken,geïnventariseerd,,ja
+S026,1 Stadshart,Oude Varkensmarkt,nee,0,2,0,2,0,4,dun,te onderzoeken,geïnventariseerd,,ja
+S027,1 Stadshart,Korte Nieuwstraat,nee,0,1,0,1,2,4,dun,te onderzoeken,geïnventariseerd,,ja
+S028,1 Stadshart,Koningstraat,nee,0,0,0,1,3,4,dun,te onderzoeken,geïnventariseerd,,ja
+S029,1 Stadshart,Eerste Walstraat,nee,0,0,0,4,0,4,dun,te onderzoeken,geïnventariseerd,,ja
+S030,1 Stadshart,Nieuwstraat,nee,0,0,0,0,1,1,dun,te onderzoeken,geïnventariseerd,,ja
+S031,1 Stadshart,Kloosterstraat,nee,0,0,1,0,0,1,dun,te onderzoeken,geïnventariseerd,,ja
+S032,2 Benedenstad,Waalkade,nee,112,203,166,183,100,764,goed,te onderzoeken,geïnventariseerd,,ja
+S033,2 Benedenstad,Muchterstraat,nee,12,20,41,126,2,201,goed,te onderzoeken,geïnventariseerd,,ja
+S034,2 Benedenstad,Steenstraat,nee,5,3,22,119,19,168,goed,te onderzoeken,geïnventariseerd,,ja
+S035,2 Benedenstad,Vleeshouwerstraat,nee,0,10,20,104,4,138,goed,te onderzoeken,geïnventariseerd,,ja
+S036,2 Benedenstad,Grotestraat,nee,8,22,16,71,9,126,redelijk,te onderzoeken,geïnventariseerd,,ja
+S037,2 Benedenstad,Ottengas,nee,2,0,7,28,4,41,redelijk,te onderzoeken,geïnventariseerd,,ja
+S038,2 Benedenstad,Nonnenstraat,nee,0,2,5,29,4,40,redelijk,te onderzoeken,geïnventariseerd,,ja
+S039,2 Benedenstad,Franseplaats,nee,1,1,3,23,9,37,redelijk,te onderzoeken,geïnventariseerd,,ja
+S040,2 Benedenstad,Oude Haven,nee,16,6,2,4,0,28,dun,te onderzoeken,geïnventariseerd,,ja
+S041,2 Benedenstad,Keumegas,nee,0,12,4,12,0,28,dun,te onderzoeken,geïnventariseerd,,ja
+S042,2 Benedenstad,Korenmarkt,nee,3,7,4,12,2,28,dun,te onderzoeken,geïnventariseerd,,ja
+S043,2 Benedenstad,Lange Brouwerstraat,nee,9,1,3,15,0,28,dun,te onderzoeken,geïnventariseerd,,ja
+S044,2 Benedenstad,Ridderstraat,nee,2,6,0,15,3,26,dun,te onderzoeken,geïnventariseerd,,ja
+S045,2 Benedenstad,St. Anthoniusplaats,nee,0,1,1,21,0,23,dun,te onderzoeken,geïnventariseerd,,ja
+S046,2 Benedenstad,Lage Markt,nee,0,5,6,6,4,21,dun,te onderzoeken,geïnventariseerd,,ja
+S047,2 Benedenstad,Priemstraat,nee,2,6,0,6,1,15,dun,te onderzoeken,geïnventariseerd,,ja
+S048,2 Benedenstad,Begijnenstraat,nee,9,2,2,2,0,15,dun,te onderzoeken,geïnventariseerd,,ja
+S049,2 Benedenstad,Bottelstraat,nee,2,8,0,1,1,12,dun,te onderzoeken,geïnventariseerd,,ja
+S050,2 Benedenstad,Zwanengas,nee,2,9,0,0,0,11,dun,te onderzoeken,geïnventariseerd,,ja
+S051,2 Benedenstad,Achter de Vismarkt,nee,2,0,2,6,0,10,dun,te onderzoeken,geïnventariseerd,,ja
+S052,2 Benedenstad,Pepergas,nee,0,0,0,9,0,9,dun,te onderzoeken,geïnventariseerd,,ja
+S053,2 Benedenstad,Achter Valburg,nee,4,2,0,3,0,9,dun,te onderzoeken,geïnventariseerd,,ja
+S054,2 Benedenstad,Nonnenplaats,nee,0,2,3,3,1,9,dun,te onderzoeken,geïnventariseerd,,ja
+S055,2 Benedenstad,Vinkegas,nee,0,0,0,8,1,9,dun,te onderzoeken,geïnventariseerd,,ja
+S056,2 Benedenstad,Karrengas,nee,1,1,0,6,0,8,dun,te onderzoeken,geïnventariseerd,,ja
+S057,2 Benedenstad,Vlaamsegas,nee,0,5,0,2,0,7,dun,te onderzoeken,geïnventariseerd,,ja
+S058,2 Benedenstad,Rozengas,nee,0,0,0,4,1,5,dun,te onderzoeken,geïnventariseerd,,ja
+S059,2 Benedenstad,Kannenmarkt,nee,1,0,2,2,0,5,dun,te onderzoeken,geïnventariseerd,,ja
+S060,2 Benedenstad,Duivengas,nee,0,2,1,2,0,5,dun,te onderzoeken,geïnventariseerd,,ja
+S061,2 Benedenstad,Papengas,nee,1,2,0,0,0,3,dun,te onderzoeken,geïnventariseerd,,ja
+S062,2 Benedenstad,Wintersoord,nee,0,0,0,2,0,2,dun,te onderzoeken,geïnventariseerd,,ja
+S063,2 Benedenstad,Maasstraat,nee,0,0,1,0,0,1,dun,te onderzoeken,geïnventariseerd,,ja
+S064,2 Benedenstad,Jodenberg,nee,0,0,0,1,0,1,dun,te onderzoeken,geïnventariseerd,,ja
+S065,3 Valkhof en Kelfkensbos,Valkhof,nee,70,206,43,102,38,459,goed,te onderzoeken,geïnventariseerd,,ja
+S066,3 Valkhof en Kelfkensbos,Kelfkensbos,ja,59,72,28,102,14,275,goed,te onderzoeken,geïnventariseerd,,ja
+S067,3 Valkhof en Kelfkensbos,Voerweg,nee,60,90,5,40,7,202,redelijk,te onderzoeken,geïnventariseerd,,ja
+S068,3 Valkhof en Kelfkensbos,Lindenberg,nee,27,31,9,31,8,106,redelijk,te onderzoeken,geïnventariseerd,,ja
+S069,3 Valkhof en Kelfkensbos,St. Jorisstraat,ja,8,28,23,20,3,82,dun,te onderzoeken,geïnventariseerd,,ja
+S070,3 Valkhof en Kelfkensbos,Hertogstraat,nee,4,7,14,41,16,82,redelijk,te onderzoeken,geïnventariseerd,,ja
+S071,3 Valkhof en Kelfkensbos,Hunnerpark,ja,21,11,11,33,3,79,redelijk,te onderzoeken,geïnventariseerd,,ja
+S072,3 Valkhof en Kelfkensbos,Valkhofplein,nee,12,29,12,10,4,67,dun,te onderzoeken,geïnventariseerd,,ja
+S073,3 Valkhof en Kelfkensbos,Hertogplein,nee,6,16,11,12,5,50,dun,te onderzoeken,geïnventariseerd,,ja
+S074,3 Valkhof en Kelfkensbos,Keizer Lodewijkplein,nee,0,0,1,23,3,27,redelijk,te onderzoeken,geïnventariseerd,,ja
+S075,3 Valkhof en Kelfkensbos,Gerard Noodtstraat,nee,0,5,3,13,3,24,dun,te onderzoeken,geïnventariseerd,,ja
+S076,3 Valkhof en Kelfkensbos,Mr. Franckenstraat,ja,1,9,3,4,1,18,dun,te onderzoeken,geïnventariseerd,,ja
+S077,3 Valkhof en Kelfkensbos,Hoogstraat,nee,0,1,0,5,0,6,dun,te onderzoeken,geïnventariseerd,,ja
+S078,4 Hezelstraten en Kronenburg,Kronenburgerpark,nee,92,159,42,21,5,319,redelijk,te onderzoeken,geïnventariseerd,,ja
+S079,4 Hezelstraten en Kronenburg,Lange Hezelstraat,ja,38,41,22,62,3,166,redelijk,te onderzoeken,geïnventariseerd,,ja
+S080,4 Hezelstraten en Kronenburg,Oude Stadsgracht,nee,3,11,20,46,1,81,redelijk,te onderzoeken,geïnventariseerd,,ja
+S081,4 Hezelstraten en Kronenburg,Nieuwe Marktstraat,nee,1,12,50,8,2,73,dun,te onderzoeken,geïnventariseerd,,ja
+S082,4 Hezelstraten en Kronenburg,Doddendaal,nee,6,12,7,40,3,68,redelijk,te onderzoeken,geïnventariseerd,,ja
+S083,4 Hezelstraten en Kronenburg,Ganzenheuvel,nee,6,4,4,23,0,37,dun,te onderzoeken,geïnventariseerd,,ja
+S084,4 Hezelstraten en Kronenburg,Nieuwe Markt,nee,6,3,8,14,0,31,dun,te onderzoeken,geïnventariseerd,,ja
+S085,4 Hezelstraten en Kronenburg,Parkweg,nee,14,3,4,3,0,24,dun,te onderzoeken,geïnventariseerd,,ja
+S086,4 Hezelstraten en Kronenburg,Regulierstraat,nee,4,0,3,8,0,15,dun,te onderzoeken,geïnventariseerd,,ja
+S087,4 Hezelstraten en Kronenburg,Stockumstraat,nee,0,0,2,9,0,11,dun,te onderzoeken,geïnventariseerd,,ja
+S088,4 Hezelstraten en Kronenburg,Pijkestraat,nee,4,0,0,0,0,4,dun,te onderzoeken,geïnventariseerd,,ja
+S089,4 Hezelstraten en Kronenburg,Hezelstraat,nee,1,1,0,1,0,3,dun,te onderzoeken,geïnventariseerd,,ja
+S090,5 Station,Stationsplein,ja,42,73,43,112,9,279,goed,te onderzoeken,geïnventariseerd,,ja
+S091,5 Station,Spoorstraat,ja,4,30,16,21,1,72,dun,te onderzoeken,geïnventariseerd,,ja
+S092,5 Station,Stieltjesstraat,nee,0,1,8,0,2,11,dun,te onderzoeken,geïnventariseerd,,ja
+S093,6 Singels en Keizer Karelplein,Keizer Karelplein,ja,19,123,116,187,17,462,goed,te onderzoeken,geïnventariseerd,,ja
+S094,6 Singels en Keizer Karelplein,Oranjesingel,nee,2,37,14,50,19,122,redelijk,te onderzoeken,geïnventariseerd,,ja
+S095,6 Singels en Keizer Karelplein,Nassausingel,nee,9,31,16,34,4,94,redelijk,te onderzoeken,geïnventariseerd,,ja
+S096,6 Singels en Keizer Karelplein,Van Schaeck Mathonsingel,ja,2,4,14,62,2,84,redelijk,te onderzoeken,geïnventariseerd,,ja
+S097,6 Singels en Keizer Karelplein,Bisschop Hamerstraat,nee,1,28,22,23,2,76,redelijk,te onderzoeken,geïnventariseerd,,ja
+S098,6 Singels en Keizer Karelplein,Kronenburgersingel,ja,10,38,7,6,3,64,dun,te onderzoeken,geïnventariseerd,,ja
+S099,6 Singels en Keizer Karelplein,Van Welderenstraat,nee,1,19,7,9,4,40,dun,te onderzoeken,geïnventariseerd,,ja
+S100,6 Singels en Keizer Karelplein,Stationsweg,nee,2,23,3,0,0,28,dun,te onderzoeken,geïnventariseerd,,ja
+S101,6 Singels en Keizer Karelplein,In de Betouwstraat,nee,0,14,2,4,6,26,dun,te onderzoeken,geïnventariseerd,,ja
+S102,6 Singels en Keizer Karelplein,Bijleveldsingel,nee,0,2,2,18,1,23,dun,te onderzoeken,geïnventariseerd,,ja
+S103,6 Singels en Keizer Karelplein,St. Canisiussingel,nee,1,7,4,9,0,21,dun,te onderzoeken,geïnventariseerd,,ja
+S104,6 Singels en Keizer Karelplein,Wilhelminasingel,nee,2,3,2,11,2,20,dun,te onderzoeken,geïnventariseerd,,ja
+S105,6 Singels en Keizer Karelplein,Van Broeckhuysenstraat,nee,0,5,4,1,0,10,dun,te onderzoeken,geïnventariseerd,,ja
+S106,7 Berg en Dalseweg,Berg en Dalseweg,ja,12,113,88,165,23,401,goed,te onderzoeken,geïnventariseerd,,ja
+S107,7 Berg en Dalseweg,Mariaplein,nee,0,3,2,6,0,11,dun,te onderzoeken,geïnventariseerd,,ja

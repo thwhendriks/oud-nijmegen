@@ -1,0 +1,24 @@
+name: Ik ken een bron die nog ontbreekt
+description: Een archief, boek, kaart, film of verzameling die niet in BRONNEN.md staat.
+labels: ["bron"]
+body:
+  - type: input
+    id: naam
+    attributes:
+      label: Welke bron?
+    validations:
+      required: true
+  - type: textarea
+    id: inhoud
+    attributes:
+      label: Wat staat erin, en over welke periode?
+    validations:
+      required: true
+  - type: input
+    id: waar
+    attributes:
+      label: Waar is de bron te vinden? (link of plaats)
+  - type: input
+    id: rechten
+    attributes:
+      label: Weet je iets over de rechten of licentie?
