@@ -4,7 +4,7 @@
 F65731 = "1892, hal in afbouw. Langs de gevel naar links (−X), windvang links, loket rechts. Vier zuilvoeten en kapitelen geven schaal en perspectief."
 F65730 = "1895, hal vanaf de pleinzijde schuin naar de loketten (−X, +Y). Mannen bij de balie, tegelrijen en zuilen."
 F65733 = "1892, hoog in de hal schuin langs de gewelven naar de vensterwand, zijde onzeker. Tweelichten en breedte van de scheibogen."
-F33161 = "1892, vanuit de hal naar het plein (−Y), middeningang links. Drie assen onder de klok, deurbladen en zuilvoet."
+F33161 = "1892, vanuit de hal naar het plein (−Y), middeningang links. Drie assen onder het roosvenster, deurbladen en zuilvoet."
 F33162 = "1892, wachtkamer diagonaal naar drie glasdeuren, buffet rechts. Schaal uit deurbladen en bank. Oriëntatie onbekend, hier naar de perronzijde."
 ZN36252 = "Archiefjaar 1892, langs de loketten naar −X. Reizigster, schrijfblad, hekken en deuren achterin. Wand wijkt af van F65731, datering onzeker."
 
@@ -109,3 +109,36 @@ bron = "F65730, F65731 en F33161"
 methode = "Vierkante tegels van circa 0,7 schachtdiameter, afwisselend warmgrijs en ivoor. Ruitmotief in de lambrisering, geïnterpreteerd als donkergroene en okerkleurige tegels. Vloer wachtkamer als planken naar F33162."
 betrouwbaarheid = "B"
 per_diameter = 0.70
+
+# Onderstaande toelichting verantwoordt de maatkeuzes in interieur*.py.
+# Technische speling, onderverdeling van bogen en camerastandpunten zijn geen
+# historische maten. Profielen en ornamenten zijn schematisch.
+[afleiding]
+bron = "F65730, F65731, F65733, F33161, F33162, ZN36252 en de pasproef tegen de gebouwde gevel"
+betrouwbaarheid = "C"
+methode = """
+De 12 cm onder de goot is een gekozen marge binnen het gevelprofiel.
+De voet en het kapiteel van de hal zijn elk ongeveer een schachtdiameter
+hoog op F65731. Op F65733 zijn de lichte banden ongeveer half zo hoog als
+de donkere vakken. De bovenbogen worden verdeeld over de ruimte tussen
+kolom en wand. De ribben zijn circa een derde schachtdiameter breed. Bij
+de middenboog is tussen dekplaat en gewelfkruin ruwweg een halve overspanning
+boven de boog beschikbaar. De geschatte welving is daarom verdeeld in 2,45 m
+extra hoogte en 1,50 m afloop in de hoeken, begrensd door de kap.
+Het loketfront loopt op F65731 ruim een schachtdiameter vóór de kolomassen.
+De eindwanden blijven ongeveer een diameter binnen die assen om de sokkels
+vrij te laten. De ronding wordt geschat op dezelfde schaal. Op F65730 zijn
+de bordjes circa driekwart baliehoogte, het hek bijna even hoog als het blad,
+de tussenruimte tussen de hekjes een loketbreedte.
+De windvang vult op F65731 ongeveer de helft van het eerste zijvak. Op F33161
+is de dichte onderzijde ongeveer een kwart van de hoogte. Het aantal glasvakken
+is geschat uit de zichtbare delen. Hanghoogte van de bollen naar ZN36252
+(ongeveer halverwege kapiteel en boogkruin, ophanging vereenvoudigd).
+Op F33162 delen de twee liggers de breedte ongeveer in drieën. De rijen zijn
+in de diepte geschat uit de volgorde van de kolommen, doorsnede circa een vijfde
+deurbladbreedte, bankhoogte iets minder dan de helft van de buffetbladhoogte.
+De binnenpui is circa een deurblad vóór de perronwand geplaatst. De kleine
+openingen boven het buffet zijn weergegeven als donkere nissen. De planken,
+roeden, paneelverdeling, beslag, kapitelen en lijstdikten zijn op het oog
+verdeeld binnen deze maten. Er zijn geen opmetingen van de detaillering.
+"""

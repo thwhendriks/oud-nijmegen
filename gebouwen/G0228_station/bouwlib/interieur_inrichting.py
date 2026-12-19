@@ -225,7 +225,12 @@ def wandwerk(B, p, st, lengte, gaten, naam):
             for i in range(1, 10):
                 x = l+(r-l)*i/10
                 B.staaf("brons", st.p(x, voet, d+.012), st.p(x, aanzet, d+.012), .005)
+        begin = B.merk()
         boog(B, st, hart, aanzet, (r-l)/2, top-aanzet, .135, .065, n=12)
+        if naam == "hal" and abs(st.n.x) > .99:
+            # De vleugeldaken eindigen ín deze muur. Beperk de achterzijde
+            # van het sierprofiel tot het pleistervlak, buiten de negge.
+            B.knip(begin, st.o, -st.n)
 
     if naam == "wachtkamer":
         return

@@ -106,3 +106,63 @@ objectnamen, hoekpunten, vlakindices en materiaalnamen is in beide gevallen
 Bouw 0,3 + 0,54 s, diepteproef zonder render 0,4 + 1,47 s. Metal-proeven
 ingang 21,2 en 13,3 s, doorsnede 14,5 / 6,3 / 8,7 s en kaart 7,7 / 6,6 /
 7,1 s. Volgende ronde de definitieve uitvoer en controle op omvang.
+
+## 19 december 2026 · ronde 5 · GPT-6 (Codex)
+
+Gestart om 16.17 CET na fetch en merge van de buitenkant (3f22396).
+Volledige opdracht vanuit de hoofdmap met
+`scripts/blender.sh --background --python gebouwen/G0228_station/bouw.py -- --interieur`.
+Voor een snelle controle kan daar bijvoorbeeld
+`--kwaliteit werk --render F65731 --uit gebouwen/G0228_station/referenties/_werk/int`
+achter. De namen zijn F65731, F65730, F33162, eindrender, ingang, doorsnede
+en betrouwbaarheid. Alleen het model schrijven kan met `--render geen --glb`.
+
+**Inpassing.** Zelfde 18 openingen aan de voorkant, 4 aan de koppen en 18
+aan het perron in de hal, 4 voor en 4 achter in de wachtkamer. Naast de
+toets op de buitengrens ook de meshes tegen elkaar getest met BVHTree.
+Twee onzichtbare achterzijden van sierlijsten in de kopwanden raakten de
+dakoverstekken van de vleugels binnen de muur. Die profielen zijn bij het
+pleistervlak afgekapt en het GLB opnieuw opgebouwd. Geen contact meer met
+de vleugeldaken. Alle 63.245 vlakken vallen binnen de buitengrens. Dit is
+geen bewering dat alle onderdelen vrij van elkaar staan. De neggen sluiten
+op glas aan, de drempels op de stoep en het gewelf ontmoet de binnenliggende
+wangen van het dwarsdak. De losse stroken uit #1 blijven aanwezig in de
+ongewijzigde schil, buiten de selectie voor de foto's.
+
+**Vergelijking.** Opnamen met rechte verticalen. Het kader is breder dan de
+archiefafdrukken. Als controle op het perspectief de nabije zuilassen op
+elkaar gelegd door horizontale verschuiving en uniforme schaal, daarna de
+twee verre assen vergeleken. Hier x in pixels op de verkleinde foto van
+1100 px breed. De verre as achter de kap is geschat op de bovenbouw.
+
+| Foto | Nabije assen | Verre assen foto | Verre assen model | Grootste verschil |
+|---|---|---|---|---|
+| F65731 | 354 en 781 | 406 en 620 | 416 en 612 | circa 10 px |
+| F65730 | 365 en 970 | 160 en 526 | 160 en 526 | binnen de afleesprecisie |
+
+Deze punten zijn ook gebruikt voor de camerapassing. Ze toetsen de
+onderlinge verhoudingen, geen onafhankelijke historische maat. F65731 toont
+de bouwfase. Weggelaten zijn de ladders en planken, toegevoegd de lampen,
+hekken en dienstdeuren van de andere opnamen. Het halbeeld volgt links de
+windvang, rechts de loketten en daarboven de galerij en ribben. De hoge
+zijramen en lagere bovenlichten volgen de schil. De ronde klok op F33161
+is binnen niet gereconstrueerd. De huidige schil heeft op die hoogte het
+dwarsdak en het klokvlak buiten. Ook een doorgang door de dichte scheidsmuur
+naar de wachtkamer is niet bewezen. De plaats van de wachtkamer, de
+kleuren en voortzetting van de toestand van 1892–1895 in 1935–1939 blijven
+onzeker. De kaart classificeert de vorm, niet het behoud tot het peiljaar.
+
+**Modelcontrole.** GLB teruggelezen in een lege Blender-scène. Alleen de
+11 interieurmeshes, 123.858 driehoeken, alle coördinaten eindig. Per object
+komt de klasse overeen met de gelijknamige tabel in interieur.toml.
+
+**Tijd** tot 16.40 CET, circa 23 minuten inclusief rekenen. Bouwen 0,3 +
+0,54 s. Cycles op Metal, 1920 × 1080 met maximaal 128 samples en
+ruisonderdrukking. F65731 313,7 s, F65730 303,5 s, hal 303,5 s, F33162
+167,4 s, ingang 183,0 s, snede 46,9 s en kaart 35,4 s. Alle beelden
+bekeken. De verkorting van de onzichtbare sierlijsten in de muur is na
+de start van de renders aangebracht en verwerkt in het exportmodel.
+
+Tijdens de berekening verscheen fb0e437 van #1. De eerdere aanduiding
+klok in dit verslag vervalt ten gunste van roosvenster. Volgende ronde
+de aansluiting controleren op de nieuwe gevel en de snede vernieuwen.
