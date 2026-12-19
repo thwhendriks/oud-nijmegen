@@ -23,3 +23,22 @@ Bouw 0,3 s + 0,01 s. Eerste proeven 960 × 540, 32 samples, 31, 32 en 21 s
 Herhaling F65731 met Metal 28 s. De vloer komt nu in beeld. Voor de
 overlap met het bovenvlak van de stoep krijgt het tegelvlak 1 mm speling.
 Volgende ronde de zuilen, bogen, gewelven en inrichting.
+
+## 19 december 2026 · ronde 2 · GPT-6 (Codex)
+
+16.03–16.08 CET. Na fetch en merge nog op dezelfde schil. Zelfde aansluitingen
+als in ronde 1. Hoofdassen van de hal op de flanken van het risaliet, windvang
+onder de middelste drie ramen en loketten aan de perronzijde. Twee balken op
+vier zuilen en drie dubbele deuren in de wachtkamer. Geen nieuw verzoek aan #1.
+
+De middelpunten van de vier zuilen op F65731 (1100 px breed) liggen op
+ongeveer 355, 780, 406 en 620 px. Uit een perspectiefpassing volgen de
+camera's in interieur.toml, met ruimer kader voor breedbeeld. In de eerste
+ingerichte versie klopt de volgorde, maar de kap op F65730 en F65731 sneed
+door de achterste zuil. De loketten zijn ingekort tot tussen de twee zuilen
+en de hoeken afgerond. F33162 liet te weinig vloer en te veel deuren zien,
+daarom verder naar rechts gekaderd en uitgezoomd. Nog te doen aan de wanden,
+vloer en belichting. De witte vlakken zijn nu te fel en de kopwand is te leeg.
+
+Bouwen 0,3 + 0,21 s. Cycles Metal op M1, 960 × 540 bij 32 samples met
+ruisonderdrukking. F65731 15,0 s, F65730 23,7 s en F33162 17,8 s.

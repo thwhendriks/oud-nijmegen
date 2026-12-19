@@ -4,7 +4,7 @@ import tomllib
 from pathlib import Path
 import bpy
 from mathutils import Vector
-from . import geo, materialen, render
+from . import geo, materialen, render, interieur_bogen, interieur_inrichting
 
 
 class Plan:
@@ -26,6 +26,11 @@ class Plan:
         self.diep = m["diepte_m"]
         self.achter = self.diep - d
         self.z, self.top = m["hoogte_vloer_m"], m["hoogte_goot_m"] - vrij
+        zuil = self.data["zuilen"]
+        self.voor = self.diep*zuil["fractie"]
+        self.na = self.diep-self.voor
+        self.kapiteel = self.z+(self.na-self.voor)*zuil["hoogte_per_overspanning"]
+        self.straal = (self.na-self.voor)*zuil["diameter_per_overspanning"]/2
         stap = (w["x_rechts_m"] - w["x_links_m"]) / w["traveeen"]
         self.wl = w["x_links_m"] + (self.data["wachtkamer"]["eerste_travee"] - 1) * stap + d
         self.wr = w["x_rechts_m"] - d
@@ -40,8 +45,8 @@ class Plan:
                        kijk_graden=(hoek, 0, 0), brandpunt_mm=lens,
                        verschuiving=(sx, sy), beeld_px=(16, 9))
         yield dict(naam="F33162", positie_m=(self.wl+.5, self.wv+.35, self.wz+1.6),
-                   kijk_graden=(48, 0, 0), brandpunt_mm=19,
-                   verschuiving=(0, .10), beeld_px=(16, 9))
+                   kijk_graden=(37, 0, 0), brandpunt_mm=15,
+                   verschuiving=(0, .068), beeld_px=(16, 9))
 
 
 def wand(B, schil, deel, st, lengte, vloer, top, dikte):
@@ -95,7 +100,10 @@ def dozen(B, schil, p):
     def kamer(naam, omtrek, delen, z, top):
         B.kies(naam)
         B.vlak("tegel", [(x, y, z+.001) for x, y in omtrek])
-        B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])
+        if naam == "wachtkamer":
+            B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])
+        else:
+            B.doos("kalk", p.a+p.d, p.v, top-.04, p.b-p.d, p.d, top)
         for a, b, deel in zip(omtrek, omtrek[1:]+omtrek[:1], delen):
             dx, dy = b[0]-a[0], b[1]-a[1]
             st = geo.Stelsel((*b, 0), (-dy, dx, 0))
@@ -129,11 +137,25 @@ def bouw(scene, g, schil, buiten, opties, breed):
     materialen.effen("kalk", (.71, .66, .55, 1))
     materialen.effen("tegel", (.33, .3, .26, 1))
     materialen.effen("matglas", (.87, .92, 1, 1), gloed=3)
+    for naam, rgb in p.data["kleur"].items():
+        if isinstance(rgb, list):
+            materialen.effen(naam, (*rgb, 1), .29 if naam in ("ruit", "lijst", "eiken") else .55,
+                             .75 if naam in ("brons", "messing") else 0)
+    materialen.effen("opaal", (1, .77, .44, 1), gloed=4)
     dozen(B, schil, p)
+    interieur_bogen.gewelf(B, p)
+    interieur_bogen.arcaden(B, p)
+    interieur_inrichting.loketten(B, p)
+    interieur_inrichting.windvang(B, p)
+    interieur_inrichting.wachtkamer(B, p)
     binnen = render.maak_objecten(B, {k: p.data[k]["betrouwbaarheid"] for k in B.delen},
                                   klei=opties.klei)
-    licht((0, p.diep/2, p.top-1), (0, 0, -1), 2300, 8)
+    licht((0, p.diep/2, p.top+.35), (0, 0, -1), 900, 6)
+    for x in (p.a, p.b):
+        licht((x, p.d+1, p.top-2), (-.25, 1, -.62), 950, 4)
+        licht((x, p.achter-1, p.top-2), (0, -1, -.56), 560, 3)
     licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1), (0, 1, -1), 800, 4)
+    print({k:len(v) for k,v in B.delen.items()})
     print(f"INTERIEUR {time.time()-t:.2f} s, hal y={p.v:.3f}..{p.achter:.3f}, vloer {p.z:.3f}")
     # Alleen voor de opnamen. De losse speklagen onder het dwarsdak
     # (zie #2) vallen in de hal. Het oorspronkelijke object blijft intact.

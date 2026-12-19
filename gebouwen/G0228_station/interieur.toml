@@ -27,4 +27,79 @@ methode = "Perspectiefpassing op zuilvoeten en kapitelen, rechte verticalen. x v
 betrouwbaarheid = "C"
 # afstand wand, fractie, oog, richting in graden, brandpunt in mm, verschuiving x en y
 F65731 = [0.85, 0.382, 2.90, 173, 13.8, 0.022, 0.114]
-F65730 = [0.93, 0.087, 2.10, 157, 25, 0.108, 0.070]
+F65730 = [0.93, 0.087, 2.10, 157, 28.5, 0.145, 0.055]
+
+# Klassen per Blender-object betreffen de herkenbare vorm. Plaats, profielmaten
+# en detaillering zijn schattingen C tenzij anders vermeld. Alle bronnen vóór 1930.
+[zuilen]
+bron = "F65731, F65730 en ZN36252, vier corresponderende kapitelen"
+methode = "Twee dwarsrijen op de flanken van het risaliet. Foto F65731 bij 1100 px breed: binnenste kolommen 425 px uiteen, zijvak circa 230 px. Verdeling 27,5/45/27,5 procent. Voet tot dekplaat circa 345 px, schachtdiameter circa 40 px."
+betrouwbaarheid = "A"
+fractie = 0.275
+hoogte_per_overspanning = 0.785
+diameter_per_overspanning = 0.091
+
+[bogen]
+bron = "F65731 en ZN36252"
+methode = "Middenboog bijna een halve cirkel, zijbogen iets vlakker. Boven de grote boog drie kleine open vakken. Doorsnede en sluitstenen geschat uit de schacht."
+betrouwbaarheid = "A"
+
+[gewelf]
+bron = "F65733, F65731 en gebouw.toml dakhellingen"
+methode = "Kruisribben met witte onderbrekingen en afhangende sluitknoppen. Negen velden tussen de kolomassen. Welving ingepast onder de kap. Hoogte boven de bogen en indeling buiten beeld onzeker."
+betrouwbaarheid = "B"
+rijzing_m = 2.45
+inzet_m = 1.50
+
+[loketten]
+bron = "F65730, F65731 en ZN36252, vóór 1930"
+methode = "Langs de perronwand, front vóór de achterste zuilenrij. Mannen bij blad als schaal. Bij 1100 px breed is het blad circa 110 px boven de vloer, kroonlijst 290 px en kruin 380 px. Acht vakken geschat uit de bordjes en hekjes. Rondlopende hoeken en gebogen kap."
+betrouwbaarheid = "A"
+blad_m = 1.08
+lijst_m = 2.95
+kap_m = 0.98
+vakken = 8
+terug_m = 0.78
+binnen_as_m = 0.62
+hoekstraal_m = 0.58
+
+[windvang]
+bron = "F33161 en F65731, vóór 1930"
+methode = "Onder de middelste drie assen. Glasdeuren, dichte borstwering en vlakke getande kroon op circa 1,25 maal de deurhoogte. Diepte geschat ten opzichte van het voorste zijvak."
+betrouwbaarheid = "B"
+aandeel = 0.53
+
+[betimmering]
+bron = "F33161, F65731, ZN36252 en F65730"
+methode = "Getegelde plint ongeveer halve deurhoogte, banden en rondboogjes per travee, glasroeden en balustrade. Deuren en borden van de latere toestand op de kopwand. Banken uit F65730 en F33162."
+betrouwbaarheid = "C"
+
+[buffet]
+bron = "F33162, vóór 1930"
+methode = "Drie dubbele deuren aan het eind, twee balken op twee rijen kolommen en buffet rechts. Blad zoals bij de loketten. Liggerhoogte uit ruimte boven de deuren. Inpassing achter een binnenpui, positie en kleuren C."
+betrouwbaarheid = "B"
+
+[lampen]
+bron = "F65730, F33161 en ZN36252"
+methode = "Bol met meridianen hangt aan de boog. Diameter bij benadering gelijk aan de zuilschacht."
+betrouwbaarheid = "B"
+
+[kleur]
+bron = "Tonen van F65730 en F33162, kleurinterpretatie C"
+methode = "Licht kalkpleister, grijsbeige hardsteen en roomwit schilderwerk. Warme bruine beits naar de donkere kozijnen in gebouw.toml. Roestbruin voor de baksteenribben, gepatineerd metaal, melkglas en okerkleurig papier. Lineair RGB."
+betrouwbaarheid = "C"
+steen = [0.42, 0.35, 0.27]
+snijwerk = [0.56, 0.47, 0.35]
+voet = [0.24, 0.21, 0.18]
+voeg = [0.21, 0.17, 0.13]
+rib = [0.19, 0.055, 0.032]
+room = [0.66, 0.56, 0.40]
+brons = [0.052, 0.04, 0.021]
+eiken = [0.105, 0.037, 0.012]
+lijst = [0.16, 0.066, 0.023]
+ruit = [0.043, 0.055, 0.059]
+inkt = [0.009, 0.007, 0.005]
+messing = [0.55, 0.31, 0.092]
+papier = [0.83, 0.72, 0.52]
+marmer = [0.71, 0.65, 0.53]
+kap = [0.245, 0.128, 0.066]
