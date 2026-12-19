@@ -13,6 +13,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 5: topgevel van het risaliet opnieuw opgemeten en gedetailleerd (nissen, boogfriezen, roosvenster, bekroning) | Spiegelende ruiten en plassen in het webmodel | hele bouw 1079 s; webmodel opnieuw gebakken 1144 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 6: spiegelende ruiten en plassen in het webmodel | Beoordeling door de gebruiker | webmodel bakken 760 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 7: afstemming met het interieur (issue 2): speklagen, hoofddak, roosvenster als opening, bovenlichten, schakelaar voor doorzichtig glas | Beoordeling door de gebruiker | hele bouw 1370 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 8: interieur (issue 2) samengevoegd met de buitenkant, demopagina voor de telefoon, gepubliceerd via GitHub Pages | Hal optrekken tot het roosvenster; eindbeelden van het interieur opnieuw | pasproef en bouw 5 s; lichte webversie interieur 20 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -265,3 +266,39 @@ Het interieur wordt door een andere agent gebouwd in issue 2, op de branch
 driehoeken op het scherm, 8,8 MB; `voorbeeld/` samen 28,7 MB (grens voor de buitenkant: 30 MB).
 In de browser 60 beelden per seconde, langste beeld 19 ms. **Rekentijd:** hele bouw 1370 s,
 waarvan bakken 1080 s. **Werktijd:** ongeveer 30 minuten.
+
+## Ronde 8: samenvoegen met het interieur en een demo (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker, omdat de agent van het interieur door zijn tegoed heen was.
+
+**Gedaan**
+- `gebouw/G0228-station-interieur` (882c868) is samengevoegd in `gebouw/G0228-station`. Dat ging
+  zonder conflicten. Het interieur heeft een eigen logboek: `LOGBOEK_INTERIEUR.md`.
+- In de werkmap van de interieur-agent stond nog niet vastgelegd werk van zijn laatste ronde:
+  negen regels code, een nieuw `interieur.glb` en nieuwe eindbeelden (hal, kapiteel, hanglamp,
+  venster en de drie fotovergelijkingen). Dat is overgenomen. Zijn werkmap is niet gewijzigd.
+- Samengevoegd brak de bouw op de pascontrole van het interieur: het nieuwe roosvenster steekt
+  boven het plafond van de hal uit. `interieur.wand` slaat een opening nu over als hij boven het
+  plafond uitkomt. De pasproef slaagt weer: 249.687 vlakken binnen de schil, negen openingen in
+  het risaliet (drie deuren, drie halvensters, drie bovenlichten).
+- `interieur_web.glb`: lichte versie van het interieur voor de kijker (`hulp/licht_interieur.py`).
+  Het volledige model tekent 1.535.683 driehoeken, vooral door twintig leeuwenkoppen van elk
+  36.615. De webversie heeft er 184.981 en is 0,8 MB.
+- `index.html` is een demopagina voor de telefoon: één kijker met een schakelaar tussen buiten
+  en de hal van binnen (er is steeds maar één model geladen), daaronder de beelden.
+- Gepubliceerd via GitHub Pages vanaf de branch `gh-pages`. `hulp/publiceer.sh` maakt de inhoud
+  van die branch uit `voorbeeld/`: alleen de twee webmodellen, de omgeving en de beelden als JPEG.
+  De repository is daarvoor publiek gemaakt, na controle: geen archieffoto ooit in git, geen
+  sleutels of wachtwoorden, en alle commits dragen het noreply-adres van GitHub.
+
+**Wat nog niet klopt (eerlijk)**
+- Het roosvenster is van binnen niet te zien: de hal is daar nog niet hoog genoeg. Het dak
+  erachter is vrij; de middelste travee moet tot in het dwarsdak worden opgetrokken.
+- De eindbeelden van het interieur zijn gerenderd vóór de laatste wijziging aan de schil. De
+  bovenlichten boven de deuren staan er dus nog niet op.
+- Het interieur in de kijker heeft geen ingebakken licht (effen kleuren). De spiegelingen en
+  het gebakken licht van de buitenkant heeft het niet.
+- De demo is getest in de ingebouwde browser op de Mac mini in telefoonformaat, niet op een
+  echte telefoon.
+
+**Werktijd:** ongeveer 45 minuten.

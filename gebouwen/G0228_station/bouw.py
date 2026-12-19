@@ -6,6 +6,7 @@ Gebruik:
 
 Zonder opties: alles (vergelijkingen, betrouwbaarheid, eindrender, GLB, webmodel).
 Opties na "--":
+    --interieur            bouw ook het interieur en maak de interieurbeelden
     --render NAAM[,NAAM]   alleen deze standpunten ("geen" = niets renderen)
     --kwaliteit werk|eind  960 px / 32 samples of 1920 px / 128 samples
     --detail 0|1|2         0 = alleen volumes, 1 = gevelindeling, 2 = alles
@@ -34,6 +35,7 @@ def lees_gebouw():
 def opties():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     p = argparse.ArgumentParser()
+    p.add_argument("--interieur", action="store_true")
     p.add_argument("--render", default=None)
     p.add_argument("--kwaliteit", default="eind", choices=["werk", "eind"])
     p.add_argument("--detail", type=int, default=2)
@@ -86,6 +88,10 @@ def main():
     render.wereld(scene, g["licht"])
     os.makedirs(a.uit, exist_ok=True)
     sps = {s["naam"]: s for s in g.get("standpunt", [])}
+
+    if a.interieur:
+        from bouwlib import interieur
+        return interieur.bouw(scene, g, B, objs, a, breed)
 
     if a.alles:
         namen = list(sps)
