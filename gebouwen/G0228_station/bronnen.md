@@ -1,6 +1,6 @@
 # Kandidaat-referenties station (t/m 1943)
 
-Automatisch gekozen uit het archiefbestand op titel. Niemand heeft de foto's bekeken.
+Automatisch gekozen uit het archiefbestand, op titel.
 Zet een x in de kolom Gekozen bij de foto's die je gebruikt. Doel: ongeveer tien, uit verschillende hoeken.
 
 Let bij het kiezen op: scherpte, een recht standpunt, mensen of voertuigen voor de schaal, en een datering dicht bij 1935-1939.

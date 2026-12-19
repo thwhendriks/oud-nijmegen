@@ -1,5 +1,5 @@
 # Station Nijmegen, het gebouw van 1894. Verwoest in 1944.
-# Regel: vul geen maat in zonder bron. Alle maten ontbreken nog.
+# Regel: vul geen maat in zonder bron.
 
 id = "G0228"
 naam = "Station Nijmegen (stationsgebouw van C.H. Peters)"
@@ -27,12 +27,11 @@ referentiepunt = "nog te kiezen"
 bron = ""
 betrouwbaarheid = "C"
 
-# Nog geen bouwdelen. De indeling in bouwdelen is de eerste stap van de opdracht.
-# Vul per bouwdeel de maten, de bronnen en de methode in.
+# De bouwdelen komen hier. Vul per bouwdeel de maten, de bronnen en de methode in.
 
 [[open_vraag]]
 vraag = "Wat was de plattegrond (breedte en diepte) van het gebouw?"
-waarom_belangrijk = "Zonder plattegrond is elke maat een schatting uit perspectief."
+waarom_belangrijk = "De plattegrond legt de hoofdmaten vast."
 
 [[open_vraag]]
 vraag = "Bestaan er bouwtekeningen of opmetingen van het gebouw van Peters?"
