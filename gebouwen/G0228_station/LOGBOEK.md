@@ -15,6 +15,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 7: afstemming met het interieur (issue 2): speklagen, hoofddak, roosvenster als opening, bovenlichten, schakelaar voor doorzichtig glas | Beoordeling door de gebruiker | hele bouw 1370 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 8: interieur (issue 2) samengevoegd met de buitenkant, demopagina voor de telefoon, gepubliceerd via GitHub Pages | Hal optrekken tot het roosvenster; eindbeelden van het interieur opnieuw | pasproef en bouw 5 s; lichte webversie interieur 20 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 9: hal opgetrokken tot de wijzerplaat (F33161), interieur voor de kijker gebakken met materiaal en licht | Beoordeling door de gebruiker | interieur bakken 683 s; twaalf eindbeelden ongeveer 30 minuten |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 10: demopagina in de vormtaal van de doorsnede; gebaren, telefoongevoel en animaties nagelopen | Testen op een echte telefoon | geen rekentijd |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -354,3 +355,49 @@ die het interieur daarvoor al had. De eindrender van buiten is ongemoeid.
 - Niet getest op een echte telefoon.
 
 **Rekentijd:** interieur bakken 683 s; proef op halve resolutie 90 s. **Werktijd:** ongeveer 80 minuten.
+
+## Ronde 10: de demopagina (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: de ervaring van de pagina verbeteren met de vormtaal van de
+doorsnede (`interieur_doorsnede.png`) als uitgangspunt, en gebaren en animaties nalopen.
+Alleen `voorbeeld/index.html` is gewijzigd.
+
+**Vormtaal, naar de doorsnede**
+- Lichtgrijs blad, dunne schreefloze letters (Gill Sans waar het toestel die heeft), een
+  opschrift in kleine kapitalen (NIJMEGEN / G0228 ... 1894) en haarlijnen met een naam links
+  en een maat rechts. Koppen en cijfers gebruiken dat patroon; er is een blad "Hoogten" bij
+  gekomen met de peilmaten uit `gebouw.toml`.
+
+**Gebaren**
+- Gevonden fout: op een telefoon kon je in de hal niet omhoog kijken. Verticaal vegen scrolt
+  de pagina, en dat moet zo blijven, anders zit je vast in de kijker. Opgelost met vaste
+  standpunten boven in de kijker (buiten: plein, topgevel, van boven, perron; binnen:
+  loketten, wijzerplaat, ingang, gewelf) en een volledig-schermstand waarin alle bewegingen
+  van de kijker zijn.
+- In de hal volgt de wand nu de vinger. De kijker draait standaard om een punt, zodat de wand
+  tegen de vinger in bewoog en drie keer te snel. Het draaigevoel is omgekeerd en volgt de
+  kijkhoek (gevoel = min de kijkhoek gedeeld door 360), ook na in- of uitzoomen.
+- Verschuiven met twee vingers staat uit: het model blijft op zijn plaats.
+- De beeldstroken gebruiken het eigen scrollen van de browser met vaste rustpunten, en een
+  teller (3 / 10). Geen zelfgebouwd sleepgedrag.
+
+**Telefoongevoel**
+- Geen grijze tikflits, directe drukreactie op elke knop, raakvlakken van minstens 44 pixels,
+  knoptekst is niet te selecteren, hover alleen waar een muis is, randen houden rekening met
+  de inkeping en de thuisbalk, hoogten in `svh` en `dvh`, de hulptekst houdt ruimte vrij
+  zodat de pagina niet verspringt bij het wisselen.
+
+**Animaties: elk met een reden, anders niet**
+- Drukreactie op knoppen (120 ms). Het vlak onder Buiten / De hal schuift mee (220 ms).
+- De legenda groeit uit haar knop en sluit sneller dan ze opent (200 en 130 ms).
+- Wisselen van model: het oude vervaagt, het nieuwe komt op als het geladen is.
+- Een gekozen standpunt: de camera glijdt erheen; een nieuwe sleepbeweging neemt het over.
+- Bij het scrollen wordt per blad één keer de haarlijn getrokken en komt de regel erbij.
+- Alleen `transform`, `opacity` en `clip-path`; overgangen in plaats van keyframes; niets
+  op toetsenbordacties. Bij "minder beweging" blijft alleen vervagen over.
+
+**Niet geverifieerd**
+- Op een echte telefoon is niets getest. Tikflits, plakkende hover, inkeping en het gevoel
+  van de gebaren zijn daar pas te beoordelen.
+- De ingebouwde browser vertraagt animaties als het paneel op de achtergrond staat; duur en
+  verloop van de overgangen zijn uit de code beoordeeld, niet op gevoel.
