@@ -37,8 +37,9 @@
 <main>
   <model-viewer id="kijker" src="station_web.glb" alt="Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894, gezien vanaf het Stationsplein"
     camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0" exposure="1" tone-mapping="neutral"
+    environment-image="lucht.jpg"
     camera-target="-4m 7m -4m" camera-orbit="-24deg 82deg 118m" field-of-view="32deg"
-    min-camera-orbit="auto 15deg 25m" max-camera-orbit="auto 89deg 260m" min-field-of-view="12deg" max-field-of-view="45deg">
+    min-camera-orbit="auto 15deg 25m" max-camera-orbit="auto 86deg 190m" min-field-of-view="12deg" max-field-of-view="45deg">
   </model-viewer>
   <div class="paneel">
     <button id="knop" type="button" aria-pressed="false" disabled>Toon betrouwbaarheid</button>
@@ -48,7 +49,7 @@
       <li><span class="vlak" style="background:var(--c)"></span><span><b>C</b> afgeleid uit kaart, stijl en buurdelen: rechterpaviljoen, eindbouwen, perronzijde</span></li>
       <li><span class="vlak" style="background:var(--o)"></span><span>Plein en stoffering: omgeving, geen bouwdeel</span></li>
     </ul>
-    <p class="hulp">Slepen draait het model, scrollen of knijpen zoomt. Alle kleuren zijn een interpretatie: de bronnen zijn zwart-wit.</p>
+    <p class="hulp">Slepen draait het model, scrollen of knijpen zoomt. De ruiten en de plassen spiegelen. Alle kleuren zijn een interpretatie: de bronnen zijn zwart-wit.</p>
   </div>
 </main>
 <script type="module">
@@ -59,18 +60,21 @@
   const KLEUR = { A: [63, 143, 67], B: [217, 165, 32], C: [194, 64, 47], omgeving: [138, 138, 134] };
   const gewoon = new Map();   // materiaal -> gebakken textuur
   const getint = new Map();   // materiaal -> dezelfde textuur als licht-en-schaduw in de klassekleur
+  const tintPerBeeld = new Map();
+  const ruitkleur = new Map(); // ruitmateriaal -> eigen spiegelkleur
   let aan = false;
 
   const klasseVan = (m) => m.name.split('_').pop();
+  // Het natte plein (webnat_*) draagt zijn gebakken beeld als eigen licht; de rest als basiskleur.
+  const vak = (m) => m.name.startsWith('webnat_') ? m.emissiveTexture : m.pbrMetallicRoughness.baseColorTexture;
 
   function laadBeeld(url) {
     return new Promise((ok, fout) => { const b = new Image(); b.onload = () => ok(b); b.onerror = fout; b.src = url; });
   }
 
   // Maakt van de gebakken textuur een versie in de klassekleur: de helderheid (licht en schaduw) blijft.
-  async function tint(m) {
-    const tex = gewoon.get(m);
-    const [r, g, b] = KLEUR[klasseVan(m)] || KLEUR.omgeving;
+  async function maakTint(tex, klasse) {
+    const [r, g, b] = KLEUR[klasse] || KLEUR.omgeving;
     const n = 1024;
     const beeld = await laadBeeld(await tex.source.createThumbnail(n, n));
     const doek = document.createElement('canvas');
@@ -87,6 +91,14 @@
     return kijker.createTexture(doek.toDataURL('image/jpeg', 0.88));
   }
 
+  // Muur en ruiten van één bouwdeel delen dezelfde textuur: die wordt maar één keer getint.
+  function tint(m) {
+    const tex = gewoon.get(m);
+    const sleutel = (tex.source && tex.source.name ? tex.source.name : m.name) + '|' + klasseVan(m);
+    if (!tintPerBeeld.has(sleutel)) tintPerBeeld.set(sleutel, maakTint(tex, klasseVan(m)));
+    return tintPerBeeld.get(sleutel);
+  }
+
   async function zet(nieuw) {
     knop.disabled = true;
     const mats = kijker.model.materials.filter((m) => gewoon.has(m));
@@ -99,18 +111,13 @@
       }));
     }
     for (const m of mats) {
-      const pbr = m.pbrMetallicRoughness;
-      if (nieuw && getint.get(m)) {
-        pbr.baseColorTexture.setTexture(getint.get(m));
-      } else if (nieuw) {
-        // Lukt het tinten niet, dan een effen vlak in de klassekleur.
-        const k = (KLEUR[klasseVan(m)] || KLEUR.omgeving).map((v) => Math.pow(v / 255, 2.2));
-        pbr.baseColorTexture.setTexture(null);
-        pbr.setBaseColorFactor([...k, 1]);
-      } else {
-        pbr.setBaseColorFactor([1, 1, 1, 1]);
-        pbr.baseColorTexture.setTexture(gewoon.get(m));
-      }
+      if (nieuw && getint.get(m)) vak(m).setTexture(getint.get(m));
+      else if (!nieuw) vak(m).setTexture(gewoon.get(m));
+    }
+    // De ruiten hebben geen textuur: zij krijgen de klassekleur als spiegelkleur.
+    for (const [m, eigen] of ruitkleur) {
+      const k = (KLEUR[klasseVan(m)] || KLEUR.omgeving).map((v) => 0.6 * Math.pow(v / 255, 2.2));
+      m.pbrMetallicRoughness.setBaseColorFactor(nieuw ? [...k, 1] : eigen);
     }
     aan = nieuw;
     knop.setAttribute('aria-pressed', String(aan));
@@ -121,8 +128,9 @@
 
   kijker.addEventListener('load', () => {
     for (const m of kijker.model.materials) {
-      const t = m.pbrMetallicRoughness.baseColorTexture && m.pbrMetallicRoughness.baseColorTexture.texture;
-      if (t) gewoon.set(m, t);
+      const v = vak(m);
+      if (v && v.texture) gewoon.set(m, v.texture);
+      else if (m.name.startsWith('webglas_')) ruitkleur.set(m, [...m.pbrMetallicRoughness.baseColorFactor]);
     }
     knop.disabled = false;
   });

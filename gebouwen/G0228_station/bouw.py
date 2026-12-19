@@ -48,6 +48,7 @@ def opties():
     p.add_argument("--breedte", type=int, default=None)
     p.add_argument("--samples", type=int, default=None)
     p.add_argument("--baksamples", type=int, default=None)
+    p.add_argument("--bakschaal", type=float, default=1.0)
     a = p.parse_args(argv)
     a.alles = not argv
     return a
@@ -123,7 +124,7 @@ def main():
     if a.web or a.alles:
         # als laatste: het bakken duurt het langst
         from bouwlib import uitvoer
-        uitvoer.bak_en_schrijf_web(scene, objs, g, os.path.join(a.uit, "station_web.glb"), samples=a.baksamples)
+        uitvoer.bak_en_schrijf_web(scene, objs, g, os.path.join(a.uit, "station_web.glb"), samples=a.baksamples, schaal=a.bakschaal)
     print(f"KLAAR: bouwtijd {bouwtijd:.1f} s, rendertijden {', '.join(f'{k} {v:.0f} s' for k, v in tijden.items())}, totaal {time.time() - t0:.0f} s")
 
 
