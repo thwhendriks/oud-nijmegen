@@ -1,0 +1,30 @@
+# Station Nijmegen, peiljaar 1935–1939. Zie bronnen.md voor de archieflinks.
+# Richtingen zijn modelassen. De zes opnamen dateren van vóór 1930.
+[foto]
+F65731 = "1892, hal in afbouw. Langs de gevel naar links (−X), windvang links, loket rechts. Vier zuilvoeten en kapitelen geven schaal en perspectief."
+F65730 = "1895, hal vanaf de pleinzijde schuin naar de loketten (−X, +Y). Mannen bij de balie, tegelrijen en zuilen."
+F65733 = "1892, hoog in de hal schuin langs de gewelven naar de vensterwand, zijde onzeker. Tweelichten en breedte van de scheibogen."
+F33161 = "1892, vanuit de hal naar het plein (−Y), middeningang links. Drie assen onder de klok, deurbladen en zuilvoet."
+F33162 = "1892, wachtkamer diagonaal naar drie glasdeuren, buffet rechts. Schaal uit deurbladen en bank. Oriëntatie onbekend, hier naar de perronzijde."
+ZN36252 = "Archiefjaar 1892, langs de loketten naar −X. Reizigster, schrijfblad, hekken en deuren achterin. Wand wijkt af van F65731, datering onzeker."
+
+[hal]
+bron = "gebouw.toml middenbouw, middenrisaliet en traptoren, F33161 en F65731 (vóór 1930)"
+methode = "Alle negen assen met deuren en bovenramen aan het plein. Vloer op de drempel, binnenblad iets achter de kozijnen. Achterwand op de perronramen. Dikte geschat op ruim een kwart deurbreedte."
+betrouwbaarheid = "C"
+wand_m = 0.43
+plafond_vrij_m = 0.12
+
+[wachtkamer]
+bron = "F33162 (vóór 1930), gebouw.toml linkervleugel en F33035"
+methode = "Drie deuren over de kamerbreedte. Neem de drie traveeën met zonnescherm als aanknopingspunt voor het buffet, plus de hoektravee tot de hal. Zelfde vloer en wandopbouw. Geen plattegrond."
+betrouwbaarheid = "C"
+eerste_travee = 6
+
+[camera]
+bron = "F65731 en F65730, posities in de middenbouw"
+methode = "Perspectiefpassing op zuilvoeten en kapitelen, rechte verticalen. x vanaf rechter binnenwand, y als fractie van de diepte, oog vanaf de vloer. Verschuiving in beeldbreedten. F33162 bij benadering."
+betrouwbaarheid = "C"
+# afstand wand, fractie, oog, richting in graden, brandpunt in mm, verschuiving x en y
+F65731 = [0.85, 0.382, 2.90, 173, 13.8, 0.022, 0.114]
+F65730 = [0.93, 0.087, 2.10, 157, 25, 0.108, 0.070]
