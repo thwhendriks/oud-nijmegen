@@ -14,6 +14,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 6: spiegelende ruiten en plassen in het webmodel | Beoordeling door de gebruiker | webmodel bakken 760 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 7: afstemming met het interieur (issue 2): speklagen, hoofddak, roosvenster als opening, bovenlichten, schakelaar voor doorzichtig glas | Beoordeling door de gebruiker | hele bouw 1370 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 8: interieur (issue 2) samengevoegd met de buitenkant, demopagina voor de telefoon, gepubliceerd via GitHub Pages | Hal optrekken tot het roosvenster; eindbeelden van het interieur opnieuw | pasproef en bouw 5 s; lichte webversie interieur 20 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 9: hal opgetrokken tot de wijzerplaat (F33161), interieur voor de kijker gebakken met materiaal en licht | Overige beelden van de hal vernieuwen; beoordeling door de gebruiker | interieur bakken 683 s; drie eindbeelden 8 minuten |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -302,3 +303,54 @@ Op verzoek van de gebruiker, omdat de agent van het interieur door zijn tegoed h
   echte telefoon.
 
 **Werktijd:** ongeveer 45 minuten.
+
+## Ronde 9: de hal met wijzerplaat en een gebakken interieur (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: de hal miste in de kijker texturen en licht, en het ronde venster
+was van binnen niet te zien. De code van het interieur is van de andere agent (issue 2); deze
+ronde bouwt daarop voort. Zie ook `LOGBOEK_INTERIEUR.md`.
+
+**Bevinding uit F33161.** Het ronde venster is van binnen een doorschijnende wijzerplaat met
+Romeinse cijfers en een ster in het midden, direct boven het middelste halvenster, onder een
+hoog gewelf. In ronde 5 schreef ik "een roosvenster, geen klok": dat was te stellig en is in
+`gebouw.toml` rechtgezet. Dezelfde foto laat de bovenlichten boven de windvang zien.
+
+**De hal**
+- De middelste strook van de hal ligt onder het dwarsdak van het risaliet. Het gewelf blijft
+  daar nu over de hele diepte hoog, en de nis van het risaliet loopt op tot 13,65 m.
+- De wijzerplaat heeft een binnenopening met een natuurstenen rand, twee ijzeren ringen, de
+  uren als streepjes en een ster. De cijfers zelf zijn niet uitgeschreven.
+- De bakstenen bovenwand van het risaliet staat op de scheibogen van de hal en was van binnen
+  onbepleisterd zichtbaar. Hij is aan beide kanten gepleisterd tot aan het gewelf.
+- De galerij ligt weer onder de hoge vensters; de bovenlichten boven de deuren liggen eronder.
+- De pascontrole rekent in de middelste strook met het dwarsdak. Pasproef: 252.016 vlakken
+  binnen de schil.
+
+**Het interieur in de kijker** (`interieur_web.glb`, `uitvoer.bak_interieur_web`)
+- Materiaal, licht en schaduw zijn per gaas in één textuur gebakken, zoals bij de buitenkant.
+- Van 1.465.827 naar 193.484 driehoeken op het scherm. De leeuwenkoppen en voluten (samen ruim
+  een miljoen) zijn sterk ingeklapt; bij het strakke werk zijn eerst vlakke stukken samengevoegd
+  en is daarna per gaas licht ingeklapt. De loketten zijn niet ingeklapt: de borden vielen
+  anders weg. Eerdere poging met één factor voor alles gaf rafelige bogen en houtwerk.
+- De wachtkamer en het buffet doen in de kijker niet mee: vanuit de hal zijn ze niet te zien.
+- Bakken belicht de kant waar de normaal naar wijst. Vlakken die met hun rug naar de hal staan
+  (schildmuren, de kap van de loketten) worden eerst gekeerd, anders worden ze zwart.
+
+| Grens van het prototype | Interieur in de kijker |
+|---|---|
+| Hoogstens 200.000 driehoeken | 193.484 op het scherm |
+| Texturen hoogstens 2048 x 2048 | 11 texturen, 2048 of 1024 |
+| Hoogstens 15 MB | 7,3 MB |
+
+**Ruimte in `voorbeeld/`.** De drie vergelijkingsbeelden en de betrouwbaarheidskaart van de
+buitenkant zijn teruggebracht tot een palet van 240 kleuren (van 12 naar 3 MB), met de functie
+die het interieur daarvoor al had. De eindrender van buiten is ongemoeid.
+
+**Wat nog niet goed is (eerlijk)**
+- Alleen drie beelden van de hal zijn opnieuw gerenderd (eindbeeld, wijzerplaat, standpunt
+  F33161). De overige beelden zijn van vóór het optrekken van de hal.
+- De kap van de loketten is van boven donker: hij staat onder de galerij, in de schaduw.
+- Het interieur in de kijker spiegelt niet; het is mat gebakken.
+- Niet getest op een echte telefoon.
+
+**Rekentijd:** interieur bakken 683 s; proef op halve resolutie 90 s. **Werktijd:** ongeveer 80 minuten.

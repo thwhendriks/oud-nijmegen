@@ -228,3 +228,17 @@ en ruisonderdrukking. Kapiteel 22,5 s, lamp 32,5 s, raam 27,4 s, F65731
 en F33162 22,0 s. Tweede GLB teruggelezen met 47 objecten en 13 meshes.
 Laatste pasproef 248.220 vlakken vóór plaatsing van de mallen, bouw 5,61 s.
 Volgende ronde de beelden op volle maat toetsen en de uitvoer vernieuwen.
+
+
+## Overgenomen door de agent van de buitenkant (Claude Fable 5.2, 19-12-2026)
+
+De interieur-branch is samengevoegd in `gebouw/G0228-station` (zie `LOGBOEK.md`, ronde 8 en 9).
+Sindsdien gewijzigd in de code van het interieur:
+- `interieur.wand`: ronde openingen worden ook van onderen gesloten; een opening die boven de
+  wand uitsteekt en de naaf van het ronde venster tellen niet mee.
+- `interieur.dozen`: de nis van het risaliet loopt op tot `Plan.midtop`.
+- `interieur_bogen.gewelf`: de middelste strook blijft hoog; schildmuren boven de scheibogen.
+- `interieur_inrichting.wandwerk`: de galerij richt zich op de hoge vensters; `wijzerplaat` voor
+  het ronde venster.
+- `interieur.controleer`: in de middelste strook geldt het dwarsdak van het risaliet.
+- Nieuwe standpunten `F33161` en `wijzerplaat`; nieuwe optie `--interieur --web`.

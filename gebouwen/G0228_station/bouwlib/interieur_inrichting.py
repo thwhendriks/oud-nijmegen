@@ -207,6 +207,41 @@ def wachtkamer(B, p):
         paneel(B, st, u, .49, z+3.06, 1.14, .04, "inkt")
 
 
+def wijzerplaat(B, st, u, z, r, d):
+    """Doorschijnende wijzerplaat in het ronde venster (F33161): natuurstenen rand in de wand,
+    twee ijzeren ringen met de uren ertussen en een ster in het midden. De cijfers zijn streepjes."""
+    from math import cos, sin, pi
+
+    def ring(mat, r0, r1, diep, n=48):
+        for k in range(n):
+            a, b = 2*pi*k/n, 2*pi*(k+1)/n
+            B.vlak(mat, [st.p(u+r0*cos(a), z+r0*sin(a), diep), st.p(u+r1*cos(a), z+r1*sin(a), diep),
+                         st.p(u+r1*cos(b), z+r1*sin(b), diep), st.p(u+r0*cos(b), z+r0*sin(b), diep)])
+
+    ring("steen", r, r+.2, .012)
+    ring("snijwerk", r+.2, r+.27, .03)
+    g = d+.02
+    ring("ijzer", r*.94, r, g)
+    ring("ijzer", r*.66, r*.69, g)
+    ring("ijzer", r*.2, r*.23, g)
+    uren = [3, 1, 2, 3, 4, 1, 2, 3, 4, 2, 1, 2]     # aantal streepjes per uur, als XII, I, II, ...
+    for h, n in enumerate(uren):
+        a = pi/2-2*pi*h/12
+        for k in range(n):
+            t = (k-(n-1)/2)*.055
+            c, s_ = cos(a+t), sin(a+t)
+            b = .011
+            B.vlak("ijzer", [st.p(u+r*.72*c+b*s_, z+r*.72*s_-b*c, g), st.p(u+r*.91*c+b*s_, z+r*.91*s_-b*c, g),
+                             st.p(u+r*.91*c-b*s_, z+r*.91*s_+b*c, g), st.p(u+r*.72*c-b*s_, z+r*.72*s_+b*c, g)])
+    for k in range(16):
+        a = 2*pi*k/16
+        lang = r*(.62 if k % 2 == 0 else .42)
+        c, s_ = cos(a), sin(a)
+        b = .028
+        B.vlak("ijzer", [st.p(u+r*.2*c+b*s_, z+r*.2*s_-b*c, g), st.p(u+lang*c, z+lang*s_, g),
+                         st.p(u+r*.2*c-b*s_, z+r*.2*s_+b*c, g)])
+
+
 def wandwerk(B, p, st, lengte, gaten, naam):
     """Alle stijlen, boogjes en wandstroken afzetten op de werkelijke neggen."""
     from .interieur_bogen import boog, gestreept
@@ -221,6 +256,10 @@ def wandwerk(B, p, st, lengte, gaten, naam):
         deur = abs(voet-z) < .02
         if voet < z+2:
             laag.append((l, r, voet, top))
+        if len(rand) > 20:
+            # ronde opening: de doorschijnende wijzerplaat van F33161
+            wijzerplaat(B, st, hart, (voet+top)/2, (r-l)/2, d)
+            continue
         if deur:
             glasdeur(B, st, hart, r-l, voet, aanzet-voet, True)
         else:
@@ -263,8 +302,9 @@ def wandwerk(B, p, st, lengte, gaten, naam):
                             z+1.74+.08*k, .079, .081)
         bank(B, st, .35, z, stap*1.6)
     else:
+        # De galerij ligt onder de hoge vensters. De bovenlichten boven de deuren (F33161) liggen eronder.
         boven = min((min(z for x, z in rand) for l, r, rand, d in gaten
-                     if min(z for x, z in rand) > z+2), default=p.top)
+                     if min(z for x, z in rand) > z+4.5), default=p.top)
         lijst = boven-.14
         B.sdoos(st, "steen", 0, lengte, lijst-.16, lijst, -.01, .345, rug=True)
         B.sdoos(st, "snijwerk", 0, lengte, lijst-.04, lijst+.05, .32, .385)
@@ -272,7 +312,7 @@ def wandwerk(B, p, st, lengte, gaten, naam):
         for i in range(int(lengte/.094)):
             x = i*.094
             B.sdoos(st, "snijwerk", x, x+.053, lijst-.117, lijst-.038, .341, .367)
-        ramen = sorted((l+r)/2 for l, r, rand, d in gaten if min(q[1] for q in rand) > z+2)
+        ramen = sorted((l+r)/2 for l, r, rand, d in gaten if min(q[1] for q in rand) > z+4.5 and len(rand) <= 20)
         for i, u in enumerate(ramen):
             links = 0 if i == 0 else (u+ramen[i-1])/2
             rechts = lengte if i == len(ramen)-1 else (u+ramen[i+1])/2
