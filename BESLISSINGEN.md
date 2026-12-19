@@ -43,6 +43,18 @@ Een automatische controle op GitHub bewaakt de vaste waarden.
 Via een formulier (geen technische kennis), via de browser, of met git.
 Zie `CONTRIBUTING.md`.
 
+**B10. De bron van een gebouw is tekst, niet een Blender-bestand.** (19-12-2026)
+Elk gebouw is een map met `gebouw.toml` (maten, bronnen, betrouwbaarheid) en `bouw.py`
+(Blender-script). Het model wordt daaruit gebouwd. Reden: git kan tekst vergelijken en
+samenvoegen, iedereen kan een maat aanpassen, en een AI-agent kan ermee werken.
+Nadeel: wie alles met de hand modelleert, moet zijn werk als losse onderdelen aanleveren.
+Zie `gebouwen/README.md`. Dit besluit is nog niet in de praktijk getest.
+
+**B11. Eerst een test met één gebouw, dan pas bijdragers werven.** (19-12-2026)
+De test: kan een AI-model van nu, op een Mac mini M1, een betrouwbare en realistische
+weergave maken van het verwoeste station? Zie `gebouwen/G0228_station/OPDRACHT.md`.
+De eerste issues voor bijdragers wachten op de uitkomst.
+
 ## Voorstel
 
 **V1. Start met gebied 1: Grote Markt, Korte Burchtstraat, St. Stevenskerkhof.**
@@ -52,6 +64,11 @@ Reden: 694 records uit 1930-1943, en drie ankerpunten die nog bestaan
 **V2. Zeven gebieden.** Zie README.md. De indeling is voorlopig.
 
 **V3. Rijksdriehoekscoördinaten en schaal in meters.**
+
+**V4. Een bestaand gebouw als ijkmeting.**
+Bouw na het station ook de Waag of de Kerkboog met dezelfde werkwijze. Die staan er
+nog, dus de afwijking is te meten. Dat zegt hoe ver het model van het station te
+vertrouwen is.
 
 ## Open
 

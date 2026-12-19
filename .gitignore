@@ -3,3 +3,8 @@ data/bron/*.rdf
 data/bron/*.jsonl
 .DS_Store
 *.blend1
+
+# Referentiefoto's uit het archief: rechten verschillen per foto, niet in git
+gebouwen/*/referenties/
+# Blender-bestanden worden uit de code gebouwd
+*.blend

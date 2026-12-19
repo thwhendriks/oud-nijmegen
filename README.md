@@ -14,6 +14,7 @@ Reference period 1935-1939. Documentation is in Dutch.*
 - een inventaris van 7 gebieden, 107 straten en 227 kandidaat-gebouwen
 - lijsten met ruim 9.000 archiefrecords als referentie
 - een opdracht (brief) voor het modelleren in Blender
+- een eerste test in voorbereiding: het station van 1894 (`gebouwen/G0228_station/`)
 
 Lees eerst [BEPERKINGEN.md](BEPERKINGEN.md). Daar staat wat ontbreekt en wat onzeker is.
 
@@ -43,6 +44,7 @@ architectuur in de stad.
 | `CODE_OF_CONDUCT.md` | Omgangsregels |
 | `LICENSE.md` | Licenties |
 | `PROMPT.md` | De opdracht voor het modelleren in Blender |
+| `gebouwen/` | Eén map per gebouw: gegevens, bouwscript, bronnen en renders |
 | `inventaris/` | De werklijst: gebieden, straten en gebouwen met status; route van tramlijn 1 |
 | `data/afgeleid/` | Lijsten met archiefrecords per gebied (links naar het archief) |
 | `data/bron/` | Plek voor het bronbestand van het archief (niet in git) |

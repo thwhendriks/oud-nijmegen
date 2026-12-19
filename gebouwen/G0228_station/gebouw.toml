@@ -1,0 +1,51 @@
+# Station Nijmegen, het gebouw van 1894. Verwoest in 1944.
+# Regel: vul geen maat in zonder bron. Alle maten ontbreken nog.
+
+id = "G0228"
+naam = "Station Nijmegen (stationsgebouw van C.H. Peters)"
+peiljaar = "1935-1939"
+gebied = "5 Station"
+straat = "Stationsplein"
+lot_na_1939 = "te onderzoeken"   # zie toelichting: past in geen van de vaste waarden
+toelichting_lot = """
+Zwaar beschadigd bij het bombardement van 22 februari 1944. Het resterende deel
+brandde uit bij een Duits bombardement op 3 oktober 1944. Na de oorlog gesloopt.
+Bewaard: de perronoverkapping en een deel van de muur aan de perronzijde.
+Bron: nl.wikipedia.org, Station Nijmegen (geraadpleegd 19-12-2026). Niet gecontroleerd
+in een primaire bron.
+"""
+
+[gegevens]
+architect = "C.H. Peters"
+bouwjaar = "1892-1894"
+stijl = "neorenaissance"
+bron = "Toelichting beschermd stadsgezicht (RCE); nl.wikipedia.org"
+betrouwbaarheid = "B"
+
+[ligging]
+referentiepunt = "nog te kiezen"
+bron = ""
+betrouwbaarheid = "C"
+
+# Nog geen bouwdelen. De indeling in bouwdelen is de eerste stap van de opdracht.
+# Vul per bouwdeel de maten, de bronnen en de methode in.
+
+[[open_vraag]]
+vraag = "Wat was de plattegrond (breedte en diepte) van het gebouw?"
+waarom_belangrijk = "Zonder plattegrond is elke maat een schatting uit perspectief."
+
+[[open_vraag]]
+vraag = "Bestaan er bouwtekeningen of opmetingen van het gebouw van Peters?"
+waarom_belangrijk = "Vermoeden, niet nagegaan: in het onderzoek van SteenhuisMeurs (2012), bij het Spoorwegmuseum of bij Het Utrechts Archief."
+
+[[open_vraag]]
+vraag = "Hoe lang en hoe hoog is de bewaarde perronoverkapping?"
+waarom_belangrijk = "Die staat er nog en is te meten. Het is de beste maatstok voor de rest."
+
+[[open_vraag]]
+vraag = "Is het gebouw tussen 1894 en 1939 verbouwd?"
+waarom_belangrijk = "Anders mogen foto's van vóór 1930 niet als bron dienen (besluit B3)."
+
+[[open_vraag]]
+vraag = "Welke kleur hadden de baksteen, de natuursteen en het dak?"
+waarom_belangrijk = "Alle bronnen zijn zwart-wit. Elke kleur is een interpretatie."

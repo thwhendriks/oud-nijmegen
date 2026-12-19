@@ -1,0 +1,35 @@
+# Sjabloon voor één gebouw. Kopieer dit bestand en vul het in.
+# Regel: vul geen maat in zonder bron. Weet je het niet, laat het veld weg
+# en zet de vraag onder [[open_vraag]].
+
+id = "G0000"                 # nummer uit inventaris/gebouwen.csv
+naam = ""
+peiljaar = "1935-1939"
+gebied = ""
+straat = ""
+lot_na_1939 = "te onderzoeken"
+toelichting_lot = ""
+
+[ligging]
+# Rijksdriehoekscoördinaten van het referentiepunt, in meters.
+# rd_x = 0.0
+# rd_y = 0.0
+referentiepunt = ""          # bijvoorbeeld: "linkerhoek voorgevel op maaiveld"
+bron = ""
+betrouwbaarheid = "C"        # A, B of C
+
+[[bouwdeel]]
+naam = ""                    # bijvoorbeeld: "middenbouw", "toren", "linkervleugel"
+omschrijving = ""
+# breedte_m = 0.0
+# diepte_m = 0.0
+# hoogte_goot_m = 0.0
+# hoogte_nok_m = 0.0
+materiaal = ""
+bronnen = []                 # documentnummers, bijvoorbeeld ["GN44447", "F35227"]
+methode = ""                 # hoe de maat is bepaald
+betrouwbaarheid = "C"
+
+[[open_vraag]]
+vraag = ""
+waarom_belangrijk = ""

@@ -106,6 +106,25 @@ zelf dat de kleuren niet historisch juist zijn.
 geeft het maaiveld van nu. Waar straten na de oorlog zijn opgehoogd of afgegraven,
 klopt dat niet met 1939.
 
+## H. De eerste test
+
+**24. Het format voor gebouwen is niet getest.** `gebouw.toml` en `bouw.py` zijn
+bedacht, niet gebruikt. `bouw.py` is een leeg begin dat alleen het gegevensbestand leest.
+Er is nog niets in Blender gedraaid.
+
+**25. De lijst met kandidaat-foto's van het station is op titel gekozen.** Niemand
+heeft de foto's bekeken. De indeling in voorgevel, perronzijde en interieur is een
+gok op basis van woorden in de titel.
+
+**26. Van het station zijn geen maten bekend.** Er is geen plattegrond, bouwtekening
+of opmeting gevonden. Elke maat in de eerste ronde wordt een afleiding uit foto's.
+
+**27. De renderinstellingen voor de Mac mini M1 zijn niet getest.**
+
+**28. Het lot van het station past niet in de vaste waarden.** Het gebouw is in
+februari 1944 beschadigd en in oktober 1944 uitgebrand. De kolom staat daarom op
+"te onderzoeken"; de toelichting staat in `gebouw.toml`.
+
 ## G. Meewerken
 
 **21. De repository staat op GitHub, maar is nog privé en niet ingericht.**
