@@ -166,3 +166,29 @@ de start van de renders aangebracht en verwerkt in het exportmodel.
 Tijdens de berekening verscheen fb0e437 van #1. De eerdere aanduiding
 klok in dit verslag vervalt ten gunste van roosvenster. Volgende ronde
 de aansluiting controleren op de nieuwe gevel en de snede vernieuwen.
+
+## 19 december 2026 · ronde 6 · GPT-6 (Codex)
+
+16.41–16.43 CET. Buitenkant fb0e437 binnengehaald op de interieurbranch.
+Nieuwe topgevel gelezen en opnieuw gebouwd. Op F33161 is boven de drie
+halvensters een roosvenster zichtbaar. De buitenkant plaatst het vóór het
+metselwerk. Er is daar geen dagopening en het schilddak loopt achter de
+roos door. In #2 gevraagd deze aansluiting in #1 op te lossen. De snede
+geeft het hart van de roos aan. Vanuit de hal is de roos nog afgeschermd.
+De overige 48 openingen zijn ongewijzigd. De nieuwe doorsnede volgt de
+gewijzigde bekroning. De snijvlakken van de muur zijn gevuld tot aan de
+afgelezen glascontouren en de hoogten zijn als maatlijnen opgenomen.
+
+Zonder --interieur weer gelijke SHA-256 aan de nieuwe buitenbranch voor
+namen, hoekpunten, vlakindices en materiaaltoewijzing
+`1d82b80c63229d54be6e7b497f5d03faaac36928036ce9f2d6360679ef783a90`.
+Beide 43.565 vlakken, 88.375 driehoeken. De diepteproef van ronde 4 is
+herhaald en levert dezelfde verplaatsingen op. Na herstel geen verschil in
+gebouw.toml. Het opnieuw geëxporteerde interieur.glb is byte voor byte
+gelijk aan ronde 5. Alle zeven PNG's gecontroleerd op 1920 × 1080 en
+geldige controlesommen. De acht bestanden samen zijn 5.508.488 bytes.
+De hele voorbeeldmap is 33.317.233 bytes.
+
+Bouw 0,3 + 0,57 s. Snede 44,9 s op Metal. Volgende stap is beoordeling
+van de aansluiting en de onzekere plaats van de wachtkamer. In het issue
+is niets afgevinkt.

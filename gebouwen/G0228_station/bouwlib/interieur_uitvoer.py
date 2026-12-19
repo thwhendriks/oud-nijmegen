@@ -33,6 +33,15 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
         selectie.knip(0, (.23, 0, 0), (1, 0, 0))
         selectie.knip(0, (p.l-.5, 0, 0), (-1, 0, 0))
         selectie.doos("voet", p.l, -p.m["stoep_diepte_m"], -.03, .23, p.diep, p.z-.003)
+        # Vul de gezaagde wand tussen de twee bladen alleen in deze snede.
+        # De begrenzingen komen uit het glas dat de snijlijn kruist.
+        openingen = sorted((min(q.z for q in punten), max(q.z for q in punten))
+                           for mat, punten in B.delen["hal"]
+                           if mat == "matglas" and max(q.y for q in punten) < 0
+                           and min(q.x for q in punten) < .23 < max(q.x for q in punten))
+        for i, (_, onder) in enumerate(openingen):
+            boven = openingen[i+1][0] if i+1 < len(openingen) else p.top
+            selectie.doos("steen", .23, -p.r["voorsprong_m"], onder, .234, p.v, boven)
     elif kaart:
         verborgen.extend([*buiten.values(), *binnen.values()])
         # Opengewerkte maquette. Laat de achterste gewelfstrook staan.
@@ -231,14 +240,40 @@ def legenda(scene, camera, naam, p):
         obj.visible_diffuse = False
         obs.append(obj)
 
+    def peil(z, y, opschrift):
+        # De projectie van de snede is (Y, Z). Maatlijn tot op de gevel.
+        v = (z-camera.location.z)/schaal
+        eind = (y-camera.location.y)/schaal
+        letter(-.47, v+.007, opschrift.replace(".", ","), .013)
+        lijn = bpy.data.curves.new("Peil", "CURVE")
+        lijn.dimensions = "3D"
+        lijn.bevel_depth = .00053*schaal
+        lijn.bevel_resolution = 0
+        segment = lijn.splines.new("POLY")
+        segment.points.add(1)
+        for punt, x in zip(segment.points, (-.47, eind)):
+            punt.co = (schaal*x, schaal*v, 0, 1)
+        lijn.materials.append(bpy.data.materials["schrift_grijs"])
+        obj = bpy.data.objects.new("Maatlijn", lijn)
+        scene.collection.objects.link(obj)
+        obj.parent = camera
+        obj.location.z = -1
+        obj.visible_shadow = False
+        obj.visible_diffuse = False
+        obs.append(obj)
+
     letter(-.47, .24, "NIJMEGEN    /    G0228                                      1894", .011, "grijs")
     if naam == "doorsnede":
         letter(-.47, .199, "Doorsnede stationshal", .026)
         letter(-.47, .172, "Van Stationsplein naar perron", .014, "grijs")
-        letter(-.47, .042, "Middenrisaliet", .018)
-        letter(-.47, .019, f'Raamdorpel   +{p.r["raam_dorpel_m"]:.2f} m'.replace(".", ","))
-        letter(-.47, -.004, f'Luifelrand       +{p.luifel["hoogte_rand_m"]:.2f} m'.replace(".", ","))
-        letter(-.47, -.23, "Stationsplein     0,00 m", .014)
+        letter(-.47, .077, "Middenrisaliet", .018)
+        roos, dorpel = p.r["klok_hoogte_m"], p.r["raam_dorpel_m"]
+        luifel = p.luifel["hoogte_rand_m"]
+        peil(roos, -p.r["voorsprong_m"], f"Hart roosvenster    +{roos:.2f} m")
+        peil(dorpel, p.v, f"Raamdorpel    +{dorpel:.2f} m")
+        peil(luifel, -p.r["voorsprong_m"]-p.luifel["uitsteek_midden_m"],
+             f"Luifelrand    +{luifel:.2f} m")
+        peil(0, -p.m["stoep_diepte_m"], "Stationsplein    0,00 m")
         letter(.28, .042, "Hal en loketten", .018)
         letter(.28, .019, f'Zuilen tot kapiteel    {p.kapiteel-p.z:.2f} m'.replace(".", ","))
         letter(.28, -.004, f'Balie boven vloer     {p.data["loketten"]["blad_m"]:.2f} m'.replace(".", ","))
