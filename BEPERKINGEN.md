@@ -106,6 +106,19 @@ zelf dat de kleuren niet historisch juist zijn.
 geeft het maaiveld van nu. Waar straten na de oorlog zijn opgehoogd of afgegraven,
 klopt dat niet met 1939.
 
+## G. Meewerken
+
+**21. De repository staat op GitHub, maar is nog privé en niet ingericht.**
+Sinds 19-12-2026 staat alles op GitHub. De automatische controle werkt. Niet getest
+zijn de formulieren. Nog niet ingesteld zijn de labels, Discussions en de bescherming
+van `main`. Zie GITHUB-INSTELLEN.md.
+
+**22. Er is één beheerder en nog geen tweede controleur.** Statusstap 6 kan nu
+niemand uitvoeren.
+
+**23. De drempel voor niet-technische bijdragers is niet getest.** Niemand buiten
+de maker heeft het formulier of de uitleg geprobeerd.
+
 ## H. De eerste test
 
 **24. Het format voor gebouwen is niet getest.** `gebouw.toml` en `bouw.py` zijn
@@ -124,16 +137,3 @@ of opmeting gevonden. Elke maat in de eerste ronde wordt een afleiding uit foto'
 **28. Het lot van het station past niet in de vaste waarden.** Het gebouw is in
 februari 1944 beschadigd en in oktober 1944 uitgebrand. De kolom staat daarom op
 "te onderzoeken"; de toelichting staat in `gebouw.toml`.
-
-## G. Meewerken
-
-**21. De repository staat op GitHub, maar is nog privé en niet ingericht.**
-Sinds 19-12-2026 staat alles op GitHub. De automatische controle werkt. Niet getest
-zijn de formulieren. Nog niet ingesteld zijn de labels, Discussions en de bescherming
-van `main`. Zie GITHUB-INSTELLEN.md.
-
-**22. Er is één beheerder en nog geen tweede controleur.** Statusstap 6 kan nu
-niemand uitvoeren.
-
-**23. De drempel voor niet-technische bijdragers is niet getest.** Niemand buiten
-de maker heeft het formulier of de uitleg geprobeerd.
