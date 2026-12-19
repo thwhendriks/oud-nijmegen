@@ -404,13 +404,20 @@ belichting = 0.55
 wolken_buik = 0.62
 
 [web]
-omschrijving = "Het webmodel: per bouwdeel één gebakken textuur met materiaal, licht en schaduw."
+omschrijving = "Het webmodel: per bouwdeel één gebakken textuur met materiaal, licht en schaduw. Ruiten en nat plein spiegelen in de kijker."
 bak_samples = 48
 bak_belichting = 1.5
 textuur_groot_px = 2048
 textuur_klein_px = 1024
 grote_textuur_vanaf_m2 = 600.0
 plein_grens_m = [-86.0, 74.0, -62.0, 40.0]
+# Spiegelingen in de kijker: ruiten spiegelen de omgeving (lucht.jpg), de plassen laten het
+# gespiegelde gebouw zien. Vrije keuzes voor het beeld, geen bron.
+spiegeling = true
+glas_spiegeling = [0.30, 0.34, 0.38]
+glas_ruwheid = 0.06
+plas_ruwheid = 0.2
+plas_doorzicht = 0.6
 
 [nabewerking]
 omschrijving = "Alleen op de eindrender: lichte vignettering en filmkorrel, zoals een foto uit de jaren dertig. De vergelijkingsrenders blijven onbewerkt."

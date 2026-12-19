@@ -11,6 +11,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 3: materialen met verwering, licht na regen, eindrender, derde standpunt GN44447 | Ronde 4: uitvoer en webmodel | eindrender 1920 px, 128 samples: 50 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 4: `station.glb`, betrouwbaarheidskaart, webmodel met ingebakken licht, `index.html` getest in de browser | Beoordeling door de gebruiker; open vragen in `gebouw.toml` | hele bouw 993 s, waarvan bakken 719 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 5: topgevel van het risaliet opnieuw opgemeten en gedetailleerd (nissen, boogfriezen, roosvenster, bekroning) | Spiegelende ruiten en plassen in het webmodel | hele bouw 1079 s; webmodel opnieuw gebakken 1144 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 6: spiegelende ruiten en plassen in het webmodel | Beoordeling door de gebruiker | webmodel bakken 760 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -180,3 +181,49 @@ maaswerk in de vensterbogen ontbreken.
 **Cijfers:** 88.375 driehoeken; `station.glb` 83.540 driehoeken, 4,3 MB; `station_web.glb`
 47.720 driehoeken, 13 texturen, 8,2 MB. **Rekentijd:** hele bouw 1079 s (eindrender 56 s); het
 webmodel daarna nog eens gebakken in 1144 s. **Werktijd:** ongeveer 40 minuten.
+
+## Ronde 6: spiegelingen in het webmodel (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: ruiten die echt spiegelen en weerspiegelingen in het water op de
+straat, binnen de grenzen van het webprototype.
+
+**Gedaan**
+- **Ruiten.** De glasvlakken zijn uit de gebakken textuur gehaald en hebben een eigen spiegelend
+  materiaal (`webglas_*`). De kijker spiegelt er een rondom-opname van lucht en plein in
+  (`lucht.jpg`, 2048 x 1024, 0,3 MB, gerenderd uit dezelfde scène zonder het gebouw). De spiegeling
+  verschuift mee als het model draait.
+- **Plassen.** Het plein (`webnat_*`) draagt zijn gebakken licht als eigen licht en krijgt daar in
+  de kijker een natte glans overheen. Een masker (1024 pixels, uit de gebakken ruwheid) zegt waar
+  de plassen liggen: daar is het plein voor 60 procent doorzichtig. Onder het plein staat het
+  gebouw nog eens, omgekeerd: dat is het spiegelbeeld dat door de plassen te zien is. Het is
+  hetzelfde gaas (geen extra bestandsgrootte), alleen twee keer getekend.
+- Rond het plein ligt een effen grondvlak, zodat het spiegelbeeld alleen door de plassen te zien
+  is. Om dezelfde reden is de camera begrensd op 86 graden en 190 m.
+- De verhoogde delen van het plein (eiland, stoepen) zijn dekkend gehouden: doorzichtig materiaal
+  schrijft geen diepte en zou het eiland overtekenen. De plassen daar spiegelen alleen de lucht.
+- De knop voor de betrouwbaarheid werkt ook op de nieuwe materialen; het spiegelbeeld kleurt mee.
+
+**Binnen de grenzen van het webprototype**
+| Grens | Waarde |
+|---|---|
+| Hoogstens 200.000 driehoeken | 47.720 in het bestand, 95.284 op het scherm (met het spiegelbeeld) |
+| Texturen hoogstens 2048 x 2048 | 13 gebakken texturen (2048 of 1024), één masker van 1024, omgeving 2048 x 1024 |
+| Hoogstens 15 MB | `station_web.glb` 8,7 MB plus `lucht.jpg` 0,3 MB |
+| Compressie | Draco voor de geometrie, JPEG voor de texturen, PNG voor het masker |
+
+**Getest in de browser** (ingebouwde browser van de Claude-app, Chromium, Mac mini M1, Metal)
+- Een volle draai in 5 s: 60 beelden per seconde bij 1183 x 1174 pixels op dubbele dichtheid;
+  het langste beeld duurde 18 ms. Het spiegelbeeld kost dus geen merkbare snelheid.
+- De knop wisselt in 1,1 s (eerste keer; daarna direct).
+- Eén waarschuwing in de console: de kijker zoekt in `lucht.jpg` naar HDR-gegevens en gebruikt
+  daarna het gewone beeld. Dat is onschuldig.
+
+**Wat het niet is (eerlijk)**
+- De ruiten spiegelen de opname van lucht en plein, niet de lichtmast, het tramhuisje of elkaar.
+- Het spiegelbeeld in de plassen is even sterk onder elke hoek; echt water spiegelt sterker
+  naarmate je er vlakker over kijkt.
+- Het glas-in-loodpatroon van de halvensters is uit het webmodel verdwenen; de roeden zijn er nog.
+- De eindrender (Cycles) had al echte spiegelingen en is niet veranderd.
+
+**Rekentijd:** webmodel bakken 760 s; een proef op halve resolutie met 2 samples 100 s
+(`--bakschaal 0.5 --baksamples 2`). **Werktijd:** ongeveer 35 minuten.
