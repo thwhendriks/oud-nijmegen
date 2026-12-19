@@ -85,9 +85,30 @@ leggen en gebruik elk verschil om het model te verbeteren.
 2. `betrouwbaarheid.png`: dezelfde render, waarin elk bouwdeel een kleur heeft:
    groen voor A, geel voor B, rood voor C.
 3. `eindrender.png`: het beste beeld, op ooghoogte vanaf het Stationsplein.
-4. `station.glb`: het model.
+4. `station.glb`: het volledige model.
+5. `station_web.glb` en `index.html`: het model om in de browser te bekijken.
+   Zie hieronder.
 
 Zet de referentiefoto zelf niet in `voorbeeld/`. Noem alleen het documentnummer.
+
+## Het model voor de browser
+
+Iedereen moet het station in 3D kunnen bekijken en ronddraaien, op een telefoon
+of een oude laptop, zonder iets te installeren.
+
+- Maak `station_web.glb`: een lichte versie van het model in glTF-formaat.
+- Bak de materialen naar afbeeldingen. Procedurele materialen uit Blender komen
+  niet mee in glTF. Bak ook het licht en de schaduw mee, zodat het model er in de
+  browser goed uitziet zonder zware berekeningen.
+- Houd het klein: hoogstens 200.000 driehoeken, afbeeldingen van hoogstens
+  2048 x 2048, en een bestand van hoogstens 15 MB. Gebruik compressie.
+- Maak `index.html`: één pagina die het model toont met een vrij te draaien camera.
+  Gebruik een bestaande open viewer, bijvoorbeeld de webcomponent model-viewer
+  of three.js. De pagina werkt als statisch bestand, zonder server-software.
+- Zet een knop op de pagina die wisselt tussen het gewone beeld en de
+  betrouwbaarheidskleuren (groen A, geel B, rood C).
+- Test de pagina in een browser op deze machine en noteer in `LOGBOEK.md` hoe
+  vloeiend het draait.
 
 ## Wanneer is het klaar
 
@@ -95,6 +116,7 @@ Zet de referentiefoto zelf niet in `voorbeeld/`. Noem alleen het documentnummer.
    vallen samen. Noteer de grootste afwijking, geschat in meters.
 2. **Eerlijke kaart.** `betrouwbaarheid.png` bestaat en klopt met `gebouw.toml`.
 3. **Eindbeeld.** `eindrender.png` is een beeld dat je naast de archieffoto's kunt hangen.
+4. **Browser.** `index.html` toont het model, en je kunt het vloeiend ronddraaien.
 
 ## Wat je per ronde opschrijft in `LOGBOEK.md`
 

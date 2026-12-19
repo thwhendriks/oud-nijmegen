@@ -11,7 +11,7 @@ gebouwen/G0228_station/
 ├── OPDRACHT.md    de opdracht voor wie het gebouw bouwt (mens of AI-agent)
 ├── LOGBOEK.md     wat er per ronde is gedaan, en wat niet lukte
 ├── referenties/   de foto's zelf, alleen op je eigen computer (niet in git)
-└── voorbeeld/     renders (PNG) en het model (GLB)
+└── voorbeeld/     renders (PNG), het model (GLB) en een pagina om het in de browser te bekijken
 ```
 
 ## Waarom tekst als bron
