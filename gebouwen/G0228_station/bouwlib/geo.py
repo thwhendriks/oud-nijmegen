@@ -186,6 +186,8 @@ def gevel(B, st, mat, u0, u1, z0, z1, openingen=(), banden=(), diepte=0.28, stee
     if simpel:
         return
     for zb_, hb, db, mb in banden:
+        if zb_ < z0 - 1e-6 or zb_ + hb > z1 + 1e-6:
+            continue        # een band hoort alleen bij het vlak waar hij in ligt
         iv = [(u0, u1)]
         for a, b_, g0, g1 in gaten:
             if g1 <= zb_ or g0 >= zb_ + hb:
@@ -205,10 +207,30 @@ def gevel(B, st, mat, u0, u1, z0, z1, openingen=(), banden=(), diepte=0.28, stee
                 B.sdoos(st, mb, p, q, zb_, zb_ + hb, 0, db)
 
 
+def _ronde_opening(B, st, mat, o, d, seg=32):
+    """Ronde dagopening: de vier hoeken van het vierkant rond de cirkel worden gevuld, glas achterin."""
+    uc, r = o["u"], o["b"] / 2
+    zc = (o["z0"] + o["z1"]) / 2
+    pts = [(uc + r * math.cos(2 * math.pi * k / seg), zc + r * math.sin(2 * math.pi * k / seg)) for k in range(seg + 1)]
+    per = seg // 4
+    for q, (su, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        hoek = st.p(uc + su * r, zc + sz * r)
+        for k in range(q * per, (q + 1) * per):
+            B.vlak(mat, [st.p(*pts[k]), hoek, st.p(*pts[k + 1])])
+    dag = o.get("dagkant", mat)
+    for k in range(seg):
+        p, q_ = pts[k], pts[k + 1]
+        B.vlak(dag, [st.p(*p), st.p(*q_), st.p(*q_, -d), st.p(*p, -d)])
+    B.vlak(o.get("glas", "glas"), [st.p(u, z, -d) for u, z in pts[:-1]])
+
+
 def _opening(B, st, mat, o, diepte, steen, n):
     uc, b, za, zb = o["u"], o["b"], o["z0"], o["z1"]
     h = o.get("boog", 0)
     d = o.get("diepte", diepte)
+    if o.get("rond"):
+        _ronde_opening(B, st, mat, o, d)
+        return
     uL, uR = uc - b / 2, uc + b / 2
     top = zb + h
     bp, cirkel = boogpunten(uc, b, zb, h, n)

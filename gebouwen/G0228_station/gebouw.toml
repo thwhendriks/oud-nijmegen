@@ -116,6 +116,10 @@ raam_geboorte_m = 10.0
 raam_boog_m = 0.9
 raam_midden_lager_m = 0.45
 deur_breedte_m = 1.5
+# Boven elke deur een glas-in-loodvenster in drie lichten (GN11218, onder de luifel; de bovenkant valt buiten de foto).
+bovenlicht_breedte_m = 1.5
+bovenlicht_dorpel_m = 3.9
+bovenlicht_top_m = 5.7
 # Het ronde venster is een roosvenster met spaken, geen klok (GN8178, F33161). De sleutels heten nog klok_*.
 klok_hoogte_m = 11.9
 klok_straal_m = 1.0
@@ -402,6 +406,10 @@ wolken_helderheid = 1.7
 lucht_sterkte = 0.16
 belichting = 0.55
 wolken_buik = 0.62
+
+[schil]
+omschrijving = "Schakelaars voor de buitenschil. Doorzichtig glas is bedoeld voor het interieur (issue 2); de buitenkant rekent met donker spiegelend glas, omdat de schil van binnen leeg is."
+glas_doorzichtig = false
 
 [web]
 omschrijving = "Het webmodel: per bouwdeel één gebakken textuur met materiaal, licht en schaduw. Ruiten en nat plein spiegelen in de kijker."

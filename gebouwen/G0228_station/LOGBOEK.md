@@ -12,6 +12,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 4: `station.glb`, betrouwbaarheidskaart, webmodel met ingebakken licht, `index.html` getest in de browser | Beoordeling door de gebruiker; open vragen in `gebouw.toml` | hele bouw 993 s, waarvan bakken 719 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 5: topgevel van het risaliet opnieuw opgemeten en gedetailleerd (nissen, boogfriezen, roosvenster, bekroning) | Spiegelende ruiten en plassen in het webmodel | hele bouw 1079 s; webmodel opnieuw gebakken 1144 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 6: spiegelende ruiten en plassen in het webmodel | Beoordeling door de gebruiker | webmodel bakken 760 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 7: afstemming met het interieur (issue 2): speklagen, hoofddak, roosvenster als opening, bovenlichten, schakelaar voor doorzichtig glas | Beoordeling door de gebruiker | hele bouw 1370 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -227,3 +228,40 @@ straat, binnen de grenzen van het webprototype.
 
 **Rekentijd:** webmodel bakken 760 s; een proef op halve resolutie met 2 samples 100 s
 (`--bakschaal 0.5 --baksamples 2`). **Werktijd:** ongeveer 35 minuten.
+
+## Ronde 7: afstemming met het interieur (Claude Fable 5.2, 19-12-2026)
+
+Het interieur wordt door een andere agent gebouwd in issue 2, op de branch
+`gebouw/G0228-station-interieur`. In issue 2 stonden drie vragen aan de buitenkant. Die zijn verwerkt.
+
+**Gedaan**
+- **Speklagen door de hal.** De bovenwanden van het risaliet (boven de goot van de middenbouw)
+  kregen de banden van de hele gevel mee, ook de banden die onder die wand lagen. `geo.gevel`
+  tekent een band nu alleen als hij binnen het vlak valt.
+- **Hoofddak achter het roosvenster.** Het schilddak van de middenbouw liep als één vlak door het
+  dwarsdak van het risaliet. Het deel dat binnen het dwarsdak valt is weggeknipt
+  (`station.knip_buiten`). Van buiten is er niets veranderd: gecontroleerd van boven, voor en achter.
+- **Roosvenster.** Het is nu een echte ronde dagopening in de gevel (28 cm diep) met het
+  maaswerk vlak voor het glas. `geo.gevel` kent daarvoor een opening met `rond = true`.
+- **Bovenlichten.** GN11218 (onder de luifel) laat boven elke deur een glas-in-loodvenster in
+  drie lichten zien. Toegevoegd boven de drie deuren van het risaliet (3,9 tot 5,7 m). De
+  bovenkant valt buiten de foto en is geschat; de breedte is die van de deur. Een ronde
+  wijzerplaat boven de deur is aan de buitenkant niet te zien.
+- **Doorzichtig glas.** Nieuwe schakelaar `[schil] glas_doorzichtig` in `gebouw.toml`, standaard
+  uit. De buitenkant rekent met donker spiegelend glas, omdat de schil van binnen leeg is; het
+  interieur kan de schakelaar aanzetten voor daglicht en een doorkijk.
+- De deuren zijn dicht gebleven.
+
+**Voor het interieur gewijzigd sinds commit 3f22396** (ook gemeld in issue 2)
+- `middenrisaliet`: `hoogte_lijst_m` 14,3 naar 14,15; `top_breedte_m` 1,2 naar 1,7;
+  `hoogte_bekroning_m` 21,1 naar 21,8; de velden `gevelraam_stap_m`, `gevelraam_top_m` en
+  `schouderpinakel_x_m` zijn vervallen; `gevelraam_dorpel_m` is nu 14,6 en er is
+  `gevelraam_geboorte_m`. Nieuwe openingen: het roosvenster en drie bovenlichten.
+- Geen bouwdeel is hernoemd; breedte, diepte, vloer, goot en nok van de bouwdelen zijn gelijk.
+
+**Afwijking:** ongewijzigd (GN8177 0,55 m, F33007 0,77 m, GN44447 0,82 m).
+
+**Cijfers:** 88.709 driehoeken; `station.glb` 83.950 driehoeken; `station_web.glb` 95.716
+driehoeken op het scherm, 8,8 MB; `voorbeeld/` samen 28,7 MB (grens voor de buitenkant: 30 MB).
+In de browser 60 beelden per seconde, langste beeld 19 ms. **Rekentijd:** hele bouw 1370 s,
+waarvan bakken 1080 s. **Werktijd:** ongeveer 30 minuten.
