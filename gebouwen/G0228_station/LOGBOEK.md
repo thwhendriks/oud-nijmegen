@@ -18,6 +18,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 10: demopagina in de vormtaal van de doorsnede; gebaren, telefoongevoel en animaties nagelopen | Testen op een echte telefoon | geen rekentijd |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 11 (fase 1): schil opnieuw opgezet naar de bestektekeningen van 1892; model was 13 procent te klein | Fase 2: gevels, eindgevels, bijgebouwen, perronkap, materialen, alle beelden opnieuw | bouwen 0,3 s; drie kleirenders 42 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 12 (fase 2): camera's bijgesteld, bijgebouwen en perronkap, materialen opnieuw, alle beelden en het webmodel opnieuw | Gevels verder in detail; eindgevels; omgeving opnieuw inmeten | hele bouw 1233 s, waarvan bakken 902 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 13: dakkapellen op de zijschilden en hoekgebouwen, indeling noordelijke eindgevel; alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1212 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -551,3 +552,20 @@ perronzijde, douanegebouw, bestelgoederengebouw. C: ketelhuis.
 
 **Rekentijd:** hele bouw 1233 s (vergelijkingen 80 s per stuk, eindrender 65 s, bakken 902 s).
 **Werktijd:** ongeveer 2 uur.
+
+## Ronde 13: dakkapellen en noordelijke eindgevel (Claude Fable 5.2, 20-12-2026)
+
+Kleine ronde op de gevels, daarna alles opnieuw gebouwd.
+- Middenbouw: twee dakkapellen met puntdak op elk zijschild, op 4,2 en 12,3 m van de voorgevel
+  (doorsnede GH, 959-3209). De topgeveltjes die de tekening daar toont zijn vereenvoudigd tot een puntdak.
+- Hoekgebouwen: twee kleine dakkapellen op elk lang dakschild (zuidelijke eindgevel 959-3207 en
+  luchtfoto 809779; de plaats is bij benadering).
+- Noordelijke eindgevel: twee deuren met bovenlicht en één venster op de begane grond, en geen
+  bovenvenster naast de toren (959-3207). De zuidelijke eindgevel houdt drie vensters per laag.
+- Nieuw `hulp/verklein_beelden.py`: brengt de vergelijkingsrenders en de betrouwbaarheidskaart
+  terug tot een palet, zodat `voorbeeld/` onder de 40 MB blijft. Draaien na elke volledige bouw.
+
+Webmodel: 182.688 driehoeken op het scherm, 14 texturen, 11,1 MB. `voorbeeld/` 37,2 MB.
+De afwijking op de overlays is niet veranderd (0,77 / 0,79 / 1,02 m). Wat nog niet klopt staat
+bij ronde 12 en geldt nog, behalve de dakkapellen en de noordelijke eindgevel.
+**Rekentijd:** 1212 s. **Werktijd:** ongeveer 20 minuten.

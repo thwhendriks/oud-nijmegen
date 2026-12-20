@@ -131,6 +131,12 @@ def middenbouw(B, D):
             dakkapel(B, xk, yk, zk, VOOR)
         for (x, y, z0, z1) in m["schoorstenen"]:
             schoorsteen(B, x, y, z0, z1)
+        # dakkapellen met puntdak op de zijschilden (doorsnede GH)
+        tz = math.tan(math.radians(m["dakhelling_zij_graden"]))
+        zkz = zg + 1.3
+        for yk_ in m.get("zijdakkapellen_y_m", []):
+            dakkapel(B, xl - 0.3 + (zkz - zg) / tz, yk_, zkz, LINKS, b=1.7, h=1.7, diep=2.2)
+            dakkapel(B, xr + 0.3 - (zkz - zg) / tz, yk_, zkz, RECHTS, b=1.7, h=1.7, diep=2.2)
         for x in (xl - 0.3 + insz, xr + 0.3 - insz):
             pinakel(B, x, -0.3 + ins, znok, 0.18, 1.1, "gietijzer", bol=False)
 
@@ -342,11 +348,17 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
     zt, gb = p["topgevel_hoogte_m"], p["topgevel_breedte_m"]
     b = p["raam_breedte_m"]
 
-    def ramen(assen):
+    def ramen(assen, beneden=None, boven=None):
         ops = []
-        for uc in assen:
-            ops.append(dict(u=uc, b=b, z0=p["raam_dorpel_m"], z1=p["raam_geboorte_m"], boog=0.45, glas="glas", delen=2, kalf=[p["raam_geboorte_m"] - 1.3]))
-            ops.append(dict(u=uc, b=b, z0=p["raam2_dorpel_m"], z1=p["raam2_geboorte_m"], boog=0.35, glas="glas", delen=2, kalf=[p["raam2_geboorte_m"] - 1.1]))
+        for i, uc in enumerate(assen):
+            soort = beneden[i] if beneden else "raam"
+            if soort == "deur":
+                ops.append(dict(u=uc, b=1.5, z0=vl, z1=vl + 2.6, boog=0.3, soort="deur", glas="glas", delen=2, deur_h=2.6))
+                ops.append(dict(u=uc, b=1.5, z0=vl + 3.3, z1=p["raam_geboorte_m"], boog=0.45, glas="glas", delen=3, blok=False))
+            else:
+                ops.append(dict(u=uc, b=b, z0=p["raam_dorpel_m"], z1=p["raam_geboorte_m"], boog=0.45, glas="glas", delen=2, kalf=[p["raam_geboorte_m"] - 1.3]))
+            if boven is None or boven[i]:
+                ops.append(dict(u=uc, b=b, z0=p["raam2_dorpel_m"], z1=p["raam2_geboorte_m"], boog=0.35, glas="glas", delen=2, kalf=[p["raam2_geboorte_m"] - 1.1]))
         return ops
 
     (ins, insz), znok = (0, 0), zn
@@ -383,6 +395,7 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
     dakkapelgevel(sa, -av[1])
     # vrije eindgevel
     zd = p["assen_zij_diepte_m"]
+    eb, ev = p.get("eind_begane_grond"), p.get("eind_verdieping")
     if vrij < 0:
         se, assen_u = Stelsel((x0, yv + dp, 0), LINKS), [dp - d for d in zd]
         si = Stelsel((x1, yv, 0), RECHTS)
@@ -391,8 +404,15 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
         se, assen_u = Stelsel((x1, yv, 0), RECHTS), list(zd)
         si = Stelsel((x0, yv + dp, 0), LINKS)
         strook = (dp - (y_vleugel - yv), dp)
-    gevel(B, se, "baksteen", 0, dp, 0, zg, ramen(assen_u), banden)
+    gevel(B, se, "baksteen", 0, dp, 0, zg, ramen(assen_u, eb, ev), banden)
     kroonlijst(B, se, 0, dp, zg)
+    # kleine dakkapellen op de lange dakschilden (zuidelijke eindgevel 959-3207, luchtfoto 809779)
+    if B.detail >= 1:
+        th = math.tan(math.radians(hz))
+        zk1 = zg + 1.6
+        for d in p.get("dakkapellen_zij_diepte_m", []):
+            dakkapel(B, x0 - 0.3 + (zk1 - zg) / th, yv + d, zk1, LINKS, b=0.8, h=0.9, diep=1.4)
+            dakkapel(B, x1 + 0.3 - (zk1 - zg) / th, yv + d, zk1, RECHTS, b=0.8, h=0.9, diep=1.4)
     # zijde naar de vleugel: het stuk dat voor de vleugel uitspringt over de volle hoogte, de rest boven het vleugeldak
     gevel(B, si, "baksteen", strook[0], strook[1], 0, zg, [], banden)
     gevel(B, si, "baksteen", 0, dp, z_vleugel, zg, [], [])

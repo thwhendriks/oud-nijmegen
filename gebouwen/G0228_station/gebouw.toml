@@ -111,6 +111,8 @@ zijstoep_diepte_m = 1.6
 zijstoepen_x_m = [[-15.0, -8.6], [8.3, 12.2]]
 treden = 5
 dakkapellen_x_m = [-10.2, 10.1]
+# Dakkapellen op de zijschilden, afstand vanaf de voorgevel (doorsnede GH, 959-3209).
+zijdakkapellen_y_m = [4.2, 12.3]
 schoorstenen = [[-14.9, 7.0, 13.5, 17.9]]
 materiaal = "rode baksteen met speklagen en blokken van lichte natuursteen, hardstenen plint, leien dak"
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178"]
@@ -309,6 +311,7 @@ hoogte_nok_m = 18.3
 dakhelling_graden = 65
 assen_voor_m = [-56.03, -52.74, -49.45]
 assen_zij_diepte_m = [3.2, 7.7, 12.3]
+dakkapellen_zij_diepte_m = [5.0, 10.0]
 traveeen_voor = 3
 traveeen_zij = 3
 raam_breedte_m = 1.6
@@ -345,6 +348,10 @@ hoogte_nok_m = 18.3
 dakhelling_graden = 65
 assen_voor_m = [46.16, 49.45, 52.74]
 assen_zij_diepte_m = [1.9, 8.2, 12.5]
+# Noordelijke eindgevel (959-3207): twee deuren en een venster; boven de eerste deur staat de toren ernaast, daar geen bovenvenster.
+eind_begane_grond = ["deur", "deur", "raam"]
+eind_verdieping = [false, true, true]
+dakkapellen_zij_diepte_m = [5.0, 10.0]
 traveeen_voor = 3
 traveeen_zij = 3
 raam_breedte_m = 1.6
