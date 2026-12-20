@@ -167,6 +167,10 @@ def bouw(scene, g, schil, buiten, opties, breed):
     B = geo.Bouwer()
     interieur_materialen.maak(p)
     scene.view_settings.exposure = -.65
+    if opties.kwaliteit == "eind":
+        # Minstens 16 monsters om het fijne smeedwerk bij adaptief renderen te behouden.
+        scene.cycles.adaptive_min_samples = 16
+        scene.cycles.adaptive_threshold = .042
     dozen(B, schil, p)
     interieur_bogen.gewelf(B, p)
     interieur_bogen.arcaden(B, p)

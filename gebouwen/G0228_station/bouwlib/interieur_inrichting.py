@@ -129,8 +129,8 @@ def loketten(B, p):
         for s in (-1, 1):
             pad = [(x, yy, zz+.056), (x+.073*s, yy, zz+.064)]
             for j in range(19):
-                a, w = j*.3927, .069-.0029*j
-                pad.append((x+s*(.088+w*sin(a)), yy, zz+.137-w*cos(a)))
+                hoek, w = j*.3927, .069-.0029*j
+                pad.append((x+s*(.088+w*sin(hoek)), yy, zz+.137-w*cos(hoek)))
             buis(B, "brons", pad, .014, 6)
             buis(B, "brons", [(x, yy, zz+.177), (x+s*.058, yy, zz+.218),
                               (x+s*.087, yy, zz+.256)], [.014, .03, .003], 7)

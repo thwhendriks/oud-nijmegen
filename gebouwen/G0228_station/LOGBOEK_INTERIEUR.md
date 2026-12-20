@@ -1,5 +1,15 @@
 # Interieur station G0228 · issue 2
 
+## Overdracht 19–20 december 2026 · GPT-6 (Codex)
+
+Vóór overname van 115b0c7 de negen lokale coderegels vergeleken met
+525f4a0. De gecorrigeerde loketkam (eigen hoekvariabele), adaptieve
+bemonstering en paletkeuze waren daar al overgenomen. Lokaal vastgelegd
+vóór samenvoegen. De tien oudere renders van 19 december (17.25–17.46,
+samen 1.284 s op Metal) en de GLB zijn lokaal apart gezet. De opgetrokken
+hal, wijzerplaat, webuitvoer en opnieuw gerenderde voorbeelden van de
+buitenbranch zijn de gekozen uitgangstoestand voor het bestekonderzoek.
+
 ## 19 december 2026 · ronde 1 · GPT-6 (Codex)
 
 Van 15.58 tot circa 16.03 (CET). Buitenkant 3f22396 opgehaald. Zes foto's

@@ -165,10 +165,10 @@ def beelden(scene, p, B, schil, binnen, buiten, opties, breed):
             doel = pad / f"interieur_{bestand}.png"
             render.render(scene, str(doel))
             if opties.kwaliteit == "eind":
-                palet(doel)
+                palet(doel, 144 if naam in ("betrouwbaarheid", "doorsnede") else 192)
 
 
-def palet(pad):
+def palet(pad, aantal):
     """Geïndexeerde PNG voor het budget van 10 MB. Kies het palet per opname.
 
     Verdeel het RGB-histogram bij de gewogen mediaan op de as met de grootste
@@ -196,7 +196,7 @@ def palet(pad):
         return fout.sum(), fout.argmax(), centrum, ids
 
     vakken = [vak(np.arange(len(codes)))]
-    while len(vakken) < min(256, len(codes)):
+    while len(vakken) < min(aantal, len(codes)):
         i = max(range(len(vakken)), key=lambda k: vakken[k][0])
         _, asnr, _, ids = vakken.pop(i)
         ids = ids[np.argsort(kleuren[ids, asnr])]
