@@ -167,7 +167,7 @@
 <div class="toneel" id="toneel" data-stand="buiten">
   <model-viewer id="kijker" src="station_web.glb" alt="Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894"
     camera-controls disable-pan touch-action="pan-y" interaction-prompt="auto" interaction-prompt-threshold="2600"
-    shadow-intensity="0" exposure="1" tone-mapping="neutral" environment-image="lucht.jpg"
+    shadow-intensity="0" exposure="1" tone-mapping="neutral" environment-image="lucht.jpg" skybox-image="hemel.jpg"
     camera-target="-2m 9m -6m" camera-orbit="-24deg 82deg 140m" field-of-view="32deg"
     min-camera-orbit="auto 15deg 28m" max-camera-orbit="auto 86deg 240m" min-field-of-view="12deg" max-field-of-view="45deg">
   </model-viewer>
@@ -246,6 +246,7 @@
       <div class="rij" data-toon style="--wacht:130ms"><dt>Het stond er</dt><dd>1894–1944</dd></div>
     </dl>
     <p data-toon>De maten komen van de bestektekeningen van 1892, bewaard in Het Utrechts Archief. Ze tonen het ontwerp; of alles zo is gebouwd en in 1935 nog zo was, is getoetst aan foto's en een luchtfoto uit de jaren dertig. De tekeningen hebben geen maatcijfers: elke maat is op de scan gemeten en kan 0,2 tot 0,3 m afwijken. Alle kleuren en alle verwering zijn een interpretatie: de bronnen zijn zwart-wit.</p>
+    <p data-toon>Het licht is een keuze: een ochtend na regen, de lage zon op de voorgevel, de bui die achter het gebouw wegtrekt. Het is berekend door lichtstralen te volgen van zon en hemel, met wat de muren en het natte plein terugkaatsen, en daarna in het model vastgelegd. Kleuren zijn een interpretatie: alle bronnen zijn zwart-wit.</p>
     <p data-toon>De hal van binnen is nog het model van vóór de tekeningen; het wordt apart bijgewerkt. De archieffoto's en tekeningen zelf staan hier niet. Ze zijn van het Regionaal Archief Nijmegen en de rechten verschillen per foto.</p>
   </section>
 </main>
@@ -273,7 +274,7 @@
   // en moet de draairichting dus omgekeerd zijn.
   const STAND = {
     buiten: {
-      src: 'station_web.glb', alt: 'Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894', omgeving: 'lucht.jpg', gevoel: '1',
+      src: 'station_web.glb', alt: 'Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894', omgeving: 'lucht.jpg', hemel: 'hemel.jpg', gevoel: '1',
       min: 'auto 15deg 28m', max: 'auto 86deg 240m', minHoek: '12deg', maxHoek: smal ? '52deg' : '45deg',
       punten: [
         { naam: 'Plein', doel: '-2m 9m -6m', baan: smal ? '-24deg 80deg 112m' : '-24deg 82deg 140m', hoek: smal ? '42deg' : '32deg' },
@@ -362,6 +363,7 @@
     gewoon.clear(); getint.clear(); tintPerBeeld.clear(); ruitkleur.clear();
     kijker.setAttribute('alt', s.alt);
     kijker.setAttribute('environment-image', s.omgeving);
+    if (s.hemel) kijker.setAttribute('skybox-image', s.hemel); else kijker.removeAttribute('skybox-image');
     kijker.setAttribute('orbit-sensitivity', s.gevoel);
     kijker.setAttribute('min-camera-orbit', s.min);
     kijker.setAttribute('max-camera-orbit', s.max);
@@ -381,9 +383,28 @@
     if (stand === 'binnen') kijker.orbitSensitivity = -kijker.getFieldOfView() / 360;
   }
 
+  // Het licht is gebakken voor één belichting: die van het zonnige plein. Aan de perronkant sta je
+  // in de schaduw van het gebouw, en daar past het oog zich aan. De kijker doet hetzelfde: hoe verder
+  // de camera naar de schaduwkant draait, hoe ruimer de belichting. Van boven gezien verandert er niets.
+  // Het volgt de camera zelf, zonder eigen animatie: tijdens het slepen hoort niets na te ijlen.
+  const SCHADUW = 0.6;
+  let belicht = 1;
+  function pasOogAan() {
+    let doel = 1;
+    if (stand === 'buiten') {
+      const o = kijker.getCameraOrbit();
+      const kant = Math.min(1, Math.max(0, (0.2 - Math.cos(o.theta)) / 0.8));
+      const laag = Math.min(1, Math.max(0, (o.phi - 0.87) / 0.44));
+      const zacht = (t) => t * t * (3 - 2 * t);
+      doel = 1 + SCHADUW * zacht(kant) * zacht(laag);
+    }
+    if (Math.abs(doel - belicht) > 0.004) { belicht = doel; kijker.exposure = doel; }
+  }
+
   // Zodra de bezoeker zelf draait, hoort er geen standpunt meer gekozen te zijn.
   kijker.addEventListener('camera-change', (e) => {
     volgVinger();
+    pasOogAan();
     if (e.detail && e.detail.source === 'user-interaction') {
       for (const x of punten.children) x.setAttribute('aria-pressed', 'false');
     }

@@ -8,7 +8,7 @@ HIER="$(cd "$(dirname "$0")/.." && pwd)"
 DOEL="$1"
 [ -n "$DOEL" ] || { echo "Geef een doelmap op."; exit 1; }
 mkdir -p "$DOEL"
-cp "$HIER/voorbeeld/station_web.glb" "$HIER/voorbeeld/interieur_web.glb" "$HIER/voorbeeld/lucht.jpg" "$DOEL/"
+cp "$HIER/voorbeeld/station_web.glb" "$HIER/voorbeeld/interieur_web.glb" "$HIER/voorbeeld/lucht.jpg" "$HIER/voorbeeld/hemel.jpg" "$DOEL/"
 for png in "$HIER"/voorbeeld/*.png; do
   naam="$(basename "$png" .png)"
   sips -s format jpeg -s formatOptions 82 -Z 1920 "$png" --out "$DOEL/$naam.jpg" >/dev/null

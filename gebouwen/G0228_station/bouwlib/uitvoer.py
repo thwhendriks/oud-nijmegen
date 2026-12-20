@@ -184,11 +184,44 @@ def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
     return weg_totaal
 
 
-def _uv(ob, hoek=66.0, marge=0.004):
+def _uv(ob, hoek=66.0, marge=0.004, gewicht=None):
+    """Legt het bouwdeel uit in de textuur. gewicht: per materiaal een factor op de lengtemaat van zijn
+    vlakken in de textuur. Grote effen vlakken (perron, perronkap, zinken plat dak) krijgen zo minder
+    pixels per meter, en de gevels, waar licht en schaduw fijn getekend zijn, meer."""
     _kies(ob)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(hoek), island_margin=marge, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    me = ob.data
+    namen = [m.name for m in me.materials]
+    if not gewicht or not any(n in gewicht for n in namen):
+        return
+    from bpy_extras import mesh_utils
+    n = len(me.loops)
+    uv = np.empty(n * 2, dtype=np.float32)
+    me.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(n, 2)
+    for eiland in mesh_utils.mesh_linked_uv_islands(me):
+        opp = som = 0.0
+        lussen = []
+        for pi in eiland:
+            pol = me.polygons[pi]
+            opp += pol.area
+            som += pol.area * gewicht.get(namen[pol.material_index], 1.0)
+            lussen.extend(pol.loop_indices)
+        w = som / opp if opp > 0 else 1.0
+        if abs(w - 1.0) > 1e-3:
+            c = uv[lussen].mean(axis=0)
+            uv[lussen] = c + (uv[lussen] - c) * w
+    me.uv_layers.active.data.foreach_set("uv", uv.ravel())
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    try:
+        bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=marge, shape_method="AABB")
+    except TypeError:
+        bpy.ops.uv.pack_islands(margin=marge)
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -201,6 +234,42 @@ def _toon(a, belichting):
     uit = np.ones(a.shape, dtype=np.float32)
     uit[..., :3] = s
     return uit
+
+
+def _voor_kijker(s):
+    """De kijker (model-viewer, toonomzetting 'neutral') trekt van elke kleur een klein bedrag af
+    (hoogstens 0,04 lineair) voordat hij tekent. Hier tellen we datzelfde bedrag er vooraf bij op,
+    zodat het beeld in de kijker gelijk is aan het gebakken beeld. s = sRGB-waarden 0..1."""
+    lin = np.where(s <= 0.04045, s / 12.92, np.power((s + 0.055) / 1.055, 2.4))
+    m = lin.min(axis=-1, keepdims=True)
+    x = np.where(m >= 0.04, m + 0.04, np.sqrt(np.clip(m, 0, None) / 6.25))
+    lin = np.clip(lin + (x - m), 0, 1)
+    return np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055).astype(np.float32)
+
+
+def _toon_weergave(scene, im, pad_tijdelijk, stops, voor_kijker=True):
+    """Van lineaire baklichtwaarden naar sRGB met dezelfde kleurweergave als de renders (AgX met de
+    look en belichting van de scène): Blender bewaart het bakbeeld zoals het een render bewaart.
+    Geeft een rij van px x px x 4 met sRGB-waarden terug."""
+    px = im.size[0]
+    vs, r = scene.view_settings, scene.render
+    oud = (vs.exposure, r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.color_depth)
+    vs.exposure = stops
+    r.image_settings.file_format = "PNG"
+    r.image_settings.color_mode = "RGB"
+    r.image_settings.color_depth = "8"
+    im.save_render(pad_tijdelijk, scene=scene)
+    vs.exposure, r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.color_depth = oud
+    tmp = bpy.data.images.load(pad_tijdelijk)
+    a = np.empty(px * px * 4, dtype=np.float32)
+    tmp.pixels.foreach_get(a)
+    bpy.data.images.remove(tmp)
+    os.remove(pad_tijdelijk)
+    a = a.reshape(px, px, 4)
+    if voor_kijker:
+        a[..., :3] = _voor_kijker(a[..., :3])
+    a[..., 3] = 1.0
+    return a
 
 
 def _bewerk_glb(pad, functie):
@@ -269,6 +338,9 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     t0 = time.time()
     samples = samples or web.get("bak_samples", 48)
     belichting = web.get("bak_belichting", 1.5)
+    # "agx": dezelfde kleurweergave als de renders; anders de oude eenvoudige kromme
+    agx = web.get("bak_toon", "reinhard") == "agx"
+    stops = g.get("licht", {}).get("belichting", 0.0) + web.get("bak_belichting_stops", 0.0)
     groot, klein = int(web.get("textuur_groot_px", 2048) * schaal), int(web.get("textuur_klein_px", 1024) * schaal)
     grens_opp = web.get("grote_textuur_vanaf_m2", 600.0)
     spiegel = web.get("spiegeling", True)
@@ -300,6 +372,9 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     # omgeving voor de spiegelingen: lucht en plein, zonder het gebouw
     if spiegel:
         _omgevingsbeeld(scene, [werk["plein"]], os.path.join(os.path.dirname(pad), "lucht.jpg"))
+    # de hemel zelf, zonder plein of gebouw: de achtergrond in de kijker, uit dezelfde wereld als het licht
+    if web.get("hemel_px", 0):
+        _omgevingsbeeld(scene, [], os.path.join(os.path.dirname(pad), "hemel.jpg"), breed=int(web["hemel_px"]))
 
     # in elk materiaal één textuurknoop die als bakdoel dient
     doelknopen = {}
@@ -319,9 +394,9 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         tb = time.time()
         opp = sum(p.area for p in k.data.polygons)
         px = groot if opp >= grens_opp else klein
-        _uv(k)
+        _uv(k, gewicht=None if naam in ("plein", "stoffering") else web.get("texeldichtheid"))
         im = bpy.data.images.new("bak_" + naam, px, px, alpha=False, float_buffer=True)
-        im.colorspace_settings.name = "Non-Color"
+        im.colorspace_settings.name = "Linear Rec.709" if agx else "Non-Color"
         for m in k.data.materials:
             doelknopen[m.name].image = im
         _kies(k)
@@ -329,9 +404,12 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         # het natte plein: de glans komt live in de kijker en wordt daarom niet meegebakken
         passen = {"EMIT", "DIRECT", "INDIRECT", "DIFFUSE"} if nat else {"EMIT", "DIRECT", "INDIRECT", "DIFFUSE", "GLOSSY", "TRANSMISSION"}
         bpy.ops.object.bake(type="COMBINED", pass_filter=passen, margin=6, use_clear=True)
-        a = np.empty(px * px * 4, dtype=np.float32)
-        im.pixels.foreach_get(a)
-        a = _toon(a.reshape(px, px, 4), belichting)
+        if agx:
+            a = _toon_weergave(scene, im, os.path.join(map_uit, f"_{naam}.png"), stops)
+        else:
+            a = np.empty(px * px * 4, dtype=np.float32)
+            im.pixels.foreach_get(a)
+            a = _toon(a.reshape(px, px, 4), belichting)
         uit = bpy.data.images.new("web_" + naam, px, px, alpha=False)
         uit.pixels.foreach_set(a.ravel())
         uit.filepath_raw = os.path.join(map_uit, f"{naam}.jpg")

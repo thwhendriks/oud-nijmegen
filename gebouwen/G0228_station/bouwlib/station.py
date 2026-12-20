@@ -503,7 +503,8 @@ def perronzijde(B, D, stramien):
         for i in range(n):
             mat = "kapglas" if kap.get("glas") and n // 2 - 2 <= i < n // 2 + 2 else "kapdak"
             B.vlak(mat, [(x0, pts[i][0], pts[i][1]), (x1, pts[i][0], pts[i][1]), (x1, pts[i + 1][0], pts[i + 1][1]), (x0, pts[i + 1][0], pts[i + 1][1])])
-            B.vlak("kapdak", [(x1, pts[i][0], pts[i][1] - 0.06), (x0, pts[i][0], pts[i][1] - 0.06), (x0, pts[i + 1][0], pts[i + 1][1] - 0.06), (x1, pts[i + 1][0], pts[i + 1][1] - 0.06)])
+            if mat == "kapdak":     # onder het glas geen beschot: daar valt het daglicht door
+                B.vlak("kapdak", [(x1, pts[i][0], pts[i][1] - 0.06), (x0, pts[i][0], pts[i][1] - 0.06), (x0, pts[i + 1][0], pts[i + 1][1] - 0.06), (x1, pts[i + 1][0], pts[i + 1][1] - 0.06)])
         if B.detail >= 1:
             stap = kap["spantafstand_m"]
             ns = max(1, round((x1 - x0) / stap))

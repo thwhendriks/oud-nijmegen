@@ -337,6 +337,36 @@ def effen(naam, kleur, ruw=0.6, metaal=0.0, vuil=0.0, gloed=0.0):
     return m
 
 
+def lichtdoorlatend(naam, kleur, helder=0.45, ruw=0.5):
+    """Oud ruw glas in een kap: laat daglicht door zonder dat je er scherp doorheen kijkt.
+    Een deel gaat recht door (helder), de rest wordt verstrooid of kaatst terug. Geen brekend glas:
+    Cycles rekent het licht door brekend glas op een mat vlak niet mee zonder caustics."""
+    m = bpy.data.materials.new(naam)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    uit = nt.nodes.new("ShaderNodeOutputMaterial")
+    door = nt.nodes.new("ShaderNodeBsdfTransparent")
+    door.inputs["Color"].default_value = (0.9, 0.93, 0.92, 1)
+    mat = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    mat.inputs["Color"].default_value = kleur
+    vlak = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    vlak.inputs["Color"].default_value = tuple(x * 0.5 for x in kleur[:3]) + (1,)
+    vlak.inputs["Roughness"].default_value = ruw
+    m1 = nt.nodes.new("ShaderNodeMixShader")
+    m1.inputs[0].default_value = 0.3            # 30% van het niet-heldere deel kaatst terug
+    nt.links.new(mat.outputs[0], m1.inputs[1])
+    nt.links.new(vlak.outputs[0], m1.inputs[2])
+    m2 = nt.nodes.new("ShaderNodeMixShader")
+    m2.inputs[0].default_value = helder
+    nt.links.new(m1.outputs[0], m2.inputs[1])
+    nt.links.new(door.outputs[0], m2.inputs[2])
+    nt.links.new(m2.outputs[0], uit.inputs[0])
+    m.diffuse_color = tuple(kleur[:3]) + (1,)
+    return m
+
+
 def bestrating(naam, breed, hoog, k1, k2, voeg, nat=1.0, bolling=0.6):
     """Kasseien of tegels, nat na regen: plassen spiegelen, de rest glimt mat."""
     m, k, b = _basis(naam)
@@ -408,7 +438,7 @@ def maak_alle(kleuren=None, schil=None):
     effen("wijzerplaat_wit", (0.8, 0.78, 0.7, 1), 0.3, gloed=0.4)
     effen("roet", (0.01, 0.01, 0.01, 1), 0.9)
     effen("kapdak", (0.05, 0.05, 0.05, 1), 0.55, vuil=0.3)
-    effen("kapglas", (0.09, 0.11, 0.11, 1), 0.25, vuil=0.4)
+    lichtdoorlatend("kapglas", c("kapglas", (0.62, 0.68, 0.66)))
     # omgeving
     bestrating("kassei", 0.19, 0.125, (0.10, 0.095, 0.085, 1), (0.16, 0.15, 0.135, 1), (0.03, 0.028, 0.025, 1))
     bestrating("trottoir", 0.3, 0.3, (0.2, 0.195, 0.18, 1), (0.24, 0.23, 0.21, 1), (0.05, 0.05, 0.045, 1), nat=0.8, bolling=0.25)

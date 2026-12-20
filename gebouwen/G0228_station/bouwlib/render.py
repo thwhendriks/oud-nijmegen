@@ -90,9 +90,11 @@ def cycles(scene, breed, hoog, samples):
         c.denoiser = "OPENIMAGEDENOISE"
     except Exception:
         pass
-    c.max_bounces = 6
+    # genoeg weerkaatsingen voor het licht dat van het plein onder de luifel en de perronkap terugkomt
+    c.max_bounces = 12
     c.glossy_bounces = 4
-    c.diffuse_bounces = 3
+    c.diffuse_bounces = 8
+    c.sample_clamp_indirect = 10.0
     c.caustics_reflective = False
     c.caustics_refractive = False
     r = scene.render
@@ -126,11 +128,20 @@ def wereld(scene, licht):
             continue
     az = math.radians(licht["zon_azimut_graden"])
     el = math.radians(licht["zon_hoogte_graden"])
-    for k, v in (("sun_elevation", el), ("sun_rotation", az), ("sun_disc", False), ("air_density", 1.0), ("aerosol_density", 2.5), ("dust_density", 2.5), ("ozone_density", 1.0)):
+    naar_zon = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
+    # De zon komt uit het hemelmodel zelf: sterkte en kleur volgen dan uit de weg van het licht door de
+    # dampkring bij deze zonshoogte, en zon en lucht passen bij elkaar. Zonder die schakelaar een losse lamp.
+    uit_hemel = licht.get("zon_uit_hemel", False)
+    # Het hemelmodel van Blender legt de zon bij draaiing 0 op +Y; de azimut hier telt vanaf het plein (-Y).
+    for k, v in (("sun_elevation", el), ("sun_rotation", math.pi - az), ("sun_disc", uit_hemel), ("air_density", 1.0),
+                 ("aerosol_density", licht.get("lucht_aerosol", 2.5)), ("dust_density", licht.get("lucht_stof", 2.5)), ("ozone_density", 1.0)):
         try:
             setattr(sky, k, v)
         except Exception:
             pass
+    if uit_hemel:
+        sky.sun_size = math.radians(licht["zon_zachtheid_graden"])
+        sky.sun_intensity = licht.get("zon_doorlating", 1.0)
     co = nt.nodes.new("ShaderNodeTexCoord")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(co.outputs["Generated"], sep.inputs[0])
@@ -199,10 +210,42 @@ def wereld(scene, licht):
     wolk.inputs[0].default_value = 1.0
     k = licht["wolken_helderheid"]
     wolk.inputs[6].default_value = (k, k * 0.99, k * 0.97, 1)
+    # wolken aan de kant van de zon zijn lichter dan de bui die aan de andere kant wegtrekt
+    richting = nt.nodes.new("ShaderNodeVectorMath")
+    richting.operation = "DOT_PRODUCT"
+    nt.links.new(co.outputs["Generated"], richting.inputs[0])
+    richting.inputs[1].default_value = naar_zon
+    if licht.get("wolken_zonzijde", 0.0):
+        zz = nt.nodes.new("ShaderNodeMapRange")
+        zz.inputs[1].default_value = -0.3
+        zz.inputs[2].default_value = 1.0
+        zz.inputs[3].default_value = 1.0
+        zz.inputs[4].default_value = 1.0 + licht["wolken_zonzijde"]
+        nt.links.new(richting.outputs["Value"], zz.inputs[0])
+        schaal = nt.nodes.new("ShaderNodeVectorMath")
+        schaal.operation = "SCALE"
+        schaal.inputs[0].default_value = (k, k * 0.99, k * 0.97)
+        nt.links.new(zz.outputs[0], schaal.inputs["Scale"])
+        nt.links.new(schaal.outputs[0], wolk.inputs[6])
     nt.links.new(rng2.outputs[0], wolk.inputs[7])
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
-    nt.links.new(rng.outputs[0], mix.inputs[0])
+    dekking = rng.outputs[0]
+    if uit_hemel:
+        # een opening in het wolkendek rond de zon, anders dekt een wolk de schijf af
+        binnen, buiten = licht.get("wolken_gat_graden", (7.0, 20.0))
+        gat = nt.nodes.new("ShaderNodeMapRange")
+        gat.inputs[1].default_value = math.cos(math.radians(buiten))
+        gat.inputs[2].default_value = math.cos(math.radians(binnen))
+        gat.inputs[3].default_value = 1.0
+        gat.inputs[4].default_value = 0.0
+        nt.links.new(richting.outputs["Value"], gat.inputs[0])
+        maal = nt.nodes.new("ShaderNodeMath")
+        maal.operation = "MULTIPLY"
+        nt.links.new(rng.outputs[0], maal.inputs[0])
+        nt.links.new(gat.outputs[0], maal.inputs[1])
+        dekking = maal.outputs[0]
+    nt.links.new(dekking, mix.inputs[0])
     nt.links.new(sky.outputs[0], mix.inputs[6])
     nt.links.new(wolk.outputs[2], mix.inputs[7])
     # nevel aan de horizon: de lucht loopt naar beneden uit in lichtgrijs
@@ -220,15 +263,15 @@ def wereld(scene, licht):
     mix2.inputs[7].default_value = (kn, kn * 1.01, kn * 1.03, 1)
     nt.links.new(mix2.outputs[2], bg.inputs[0])
     bg.inputs[1].default_value = licht["lucht_sterkte"]
-    # de zon zelf als lamp, groot en zacht door de sluierbewolking
-    zon = bpy.data.lights.new("zon", "SUN")
-    zon.energy = licht["zon_sterkte"]
-    zon.angle = math.radians(licht["zon_zachtheid_graden"])
-    zon.color = tuple(licht.get("zon_kleur", (1.0, 0.9, 0.76)))
-    ob = bpy.data.objects.new("zon", zon)
-    scene.collection.objects.link(ob)
-    naar_zon = Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
-    ob.rotation_euler = (-naar_zon).to_track_quat("-Z", "Y").to_euler()
+    if not uit_hemel:
+        # de zon als losse lamp, groot en zacht door de sluierbewolking
+        zon = bpy.data.lights.new("zon", "SUN")
+        zon.energy = licht["zon_sterkte"]
+        zon.angle = math.radians(licht["zon_zachtheid_graden"])
+        zon.color = tuple(licht.get("zon_kleur", (1.0, 0.9, 0.76)))
+        ob = bpy.data.objects.new("zon", zon)
+        scene.collection.objects.link(ob)
+        ob.rotation_euler = (-naar_zon).to_track_quat("-Z", "Y").to_euler()
     scene.view_settings.exposure = licht.get("belichting", 0.0)
 
 

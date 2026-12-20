@@ -21,6 +21,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-20 | Claude Fable 5.2 | Ronde 13: dakkapellen op de zijschilden en hoekgebouwen, indeling noordelijke eindgevel; alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1212 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 14: laatste bijstelling van de camera's; alle drie de overlays onder 0,82 m | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1220 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 15: beide eindgevels naar blad 959-3207 (blinde nissen, dakkapellen); alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 15 | hele bouw 1219 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 16: licht opnieuw: zon uit het hemelmodel, hemel goed om, kleurweergave van het bakken gelijk aan de renders, hemel in de kijker, glas in de perronkap | Zie "wat nog niet klopt" bij ronde 16 | hele bouw 1997 s, waarvan bakken 1570 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -634,3 +635,81 @@ nog het oude model, niet getest op een echte telefoon.
 Webmodel na deze ronde: 182.458 driehoeken op het scherm, 14 texturen, 11,1 MB. `voorbeeld/` 37,2 MB.
 De overlays zijn niet veranderd (0,79 / 0,78 / 0,73 m): op de eindgevels ligt geen ijkpunt.
 **Rekentijd:** 1219 s. **Werktijd:** ongeveer 40 minuten.
+
+## Ronde 16: het licht (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: een ronde met realistisch licht, met echte ray tracing, daarna ingebakken zodat het
+model snel blijft.
+
+**Wat er al was.** Het webmodel werd al gebakken met de padvolger van Blender (Cycles): per bouwdeel
+één textuur met materiaal, zonlicht, hemellicht en weerkaatst licht. Dat het er vlak uitzag, lag
+niet aan de methode maar aan vijf dingen eromheen. Die zijn in deze ronde aangepakt.
+
+| Wat | Was | Nu |
+|---|---|---|
+| Plaats van de zon in de hemel | De heldere kant van de hemel lag achter het gebouw, gespiegeld ten opzichte van de zonlamp: het hemelmodel van Blender telt de draaiing vanaf +Y, ons bestand vanaf het plein (-Y) | Hemel en zon aan dezelfde kant |
+| De zon zelf | Losse lamp, sterkte 8 en kleur met de hand gekozen | De zonneschijf van het hemelmodel (meervoudige verstrooiing): sterkte en kleur volgen uit de weg door de dampkring bij 19 graden zonshoogte |
+| Lucht | Veel nevel (aerosol en stof 2,5): zacht, plat licht | Schone lucht na regen (1,0), een dunne sluier laat 80% van de zon door, schijf 1,2 graden: scherpe slagschaduwen |
+| Wolken | Overal even donker | Aan de zonkant 80% lichter; de bui hangt donker achter het gebouw; een opening rond de zon |
+| Weerkaatsingen | Hoogstens 3 diffuse | 8 diffuse, 12 in totaal: licht van het plein komt onder de luifel |
+| Kleurweergave van het bakken | Eigen eenvoudige kromme (Reinhard), anders dan de renders | Dezelfde als de renders (AgX, zelfde belichting): Blender bewaart het bakbeeld zoals een render |
+| Bakken | 48 samples | 128 samples, met ruisonderdrukking |
+| Kap van het hoofdperron | Glasstrook van dicht donker materiaal met een dicht beschot eronder: geen daglicht, het perron was bijna zwart | Glas dat daglicht doorlaat (45% recht, de rest verstrooid), geen beschot onder het glas |
+| Pixels van de textuur | Gelijk verdeeld naar oppervlak: aan de perronzijde ging 89% naar perron en kap | Per materiaal een gewicht (`[web].texeldichtheid`): gevels krijgen meer |
+| Achtergrond in de kijker | Egaal grijs verloop | De hemel van `[licht]` als rondom-beeld (`hemel.jpg`, 4096 px) |
+
+Gemeten aan de wereld zelf (rondom-render, `lucht_sterkte` 0,16):
+
+| | Oud | Nu |
+|---|---|---|
+| Zon, loodrecht (rood / groen / blauw) | 8,0 / 7,2 / 6,1 (lamp) | 17,6 / 13,6 / 8,5 (zonneschijf, na 80% doorlating) |
+| Zon op een liggend vlak | 2,3 | 4,3 |
+| Hemel op een liggend vlak | 1,3 | 1,6 |
+| Verhouding zon tot hemel | 1,8 op 1 | 2,7 op 1 |
+
+De zon is dus ruim twee keer zo sterk en duidelijk warmer dan de oude lamp, en de hemel iets
+lichter doordat de heldere kant nu aan de goede kant ligt. De belichting is 1,3 stops lager gezet
+(van +0,8 naar -0,5).
+
+**De kijker.** Twee kleine dingen horen bij het licht:
+- De kijker trekt bij het tekenen van elke kleur een klein bedrag af (toonomzetting "neutral", hoogstens
+  0,04). Dat bedrag tellen we er bij het bakken vooraf bij op, zodat het beeld gelijk is aan de bak.
+- Het licht is gebakken voor één belichting, die van het zonnige plein. Draait de camera naar de
+  perronkant (schaduw), dan maakt de kijker de belichting ruimer, tot 1,6 keer, zoals het oog doet.
+  Van boven gezien verandert er niets. Dat is een keuze voor de leesbaarheid, geen eigenschap van het licht.
+
+**Gemeten na de bouw**
+
+| Grens van het webprototype | Waarde |
+|---|---|
+| Hoogstens 200.000 driehoeken | 182.458 op het scherm (met het spiegelbeeld) |
+| Texturen hoogstens 2048 x 2048 | 14 gebakken texturen; de hemel is een rondom-beeld van 4096 x 2048 |
+| Hoogstens 15 MB | 12,3 MB plus 0,2 MB hemel en 0,3 MB omgeving |
+
+De hemel is breder dan 2048 px: op 2048 was hij in beeld te wazig. Het is één beeld van 0,2 MB;
+wil je strikt binnen de grens blijven, zet dan `[web].hemel_px` op 2048.
+In de ingebouwde browser (Mac mini M1): 60 beelden per seconde bij 1183 x 833 en in telefoonformaat
+(375 x 550, dubbele dichtheid), langste beeld 19 ms. De belichting loopt bij ronddraaien van 1,0 naar
+1,6 en terug; de hal schakelt terug naar 1,0 zonder hemel. `voorbeeld/` is 38,4 MB.
+De overlays zijn niet veranderd (0,79 / 0,78 / 0,73 m): alleen het licht is anders.
+
+**Wat nog niet klopt (eerlijk)**
+- Het licht blijft een vrije keuze (`[licht]`: ochtend na regen, zon 55 graden links van de gevel,
+  19 graden hoog). Geen bron zegt hoe het er op een bepaalde dag uitzag.
+- De wolken zijn een ruispatroon op een bol, geen wolken met volume. Ze krijgen geen licht van de zon
+  en werpen geen schaduw op het plein.
+- De perronkant ligt in de schaduw en blijft donker; de kleur van de baksteen is daar dof. Zo is het
+  in het echt op dat uur ook, maar het is minder fraai dan de pleinkant.
+- De doorlating en kleur van het kapglas zijn gekozen, niet gemeten. Het glas is in de kijker van
+  onderen even donker als van boven: één textuur voor beide kanten.
+- Spiegelingen in ruiten en plassen komen in de kijker uit één rondom-beeld, niet uit ray tracing.
+- De scherpte van de schaduwen is begrensd door de textuur: 2048 px per bouwdeel. Op het plein is
+  een pixel ongeveer 10 cm.
+- De hal van binnen (`interieur_web.glb`) is niet opnieuw gebakken; die is van de interieuragent.
+  De nieuwe `[licht]` en het grotere aantal weerkaatsingen werken wel door als het interieur opnieuw
+  wordt gebouwd.
+- Niet getest op een echte telefoon.
+
+**Rekentijd:** hele bouw 1997 s (vergelijkingen ongeveer 100 s per stuk, eindrender 84 s, bakken
+1570 s; was 890 s op 48 samples). **Werktijd:** ongeveer 2,5 uur, waarvan tien minuten verloren
+aan twee onnodige herstarts van de bouw.

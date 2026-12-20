@@ -481,15 +481,28 @@ richting_graden = 0.0
 stukken = [["recht", 136.8], ["boog", 38.76, -75.0], ["recht", 91.2]]
 
 [licht]
-omschrijving = "Ochtend na regen: de bui trekt weg achter het gebouw, lage zon van links voor geeft strijklicht over de gevel (de voorgevel kijkt naar het oostzuidoosten). Vrije keuze, geen bron."
+omschrijving = "Ochtend na regen: de bui trekt weg achter het gebouw, de lage zon breekt van links voor door en geeft strijklicht over de gevel (de voorgevel kijkt naar het oostzuidoosten). Vrije keuze, geen bron."
 zon_azimut_graden = -55.0
 zon_hoogte_graden = 19.0
+# De zon komt uit het hemelmodel van Blender (meervoudige verstrooiing): sterkte en kleur volgen uit de
+# weg van het licht door de dampkring bij deze zonshoogte, zodat zon en lucht bij elkaar passen.
+# Schone lucht na de regen (aerosol en stof 1,0); een dunne sluier laat 80% van de zon door.
+zon_uit_hemel = true
+zon_doorlating = 0.8
+zon_zachtheid_graden = 1.2
+lucht_aerosol = 1.0
+lucht_stof = 1.0
+wolken_gat_graden = [7.0, 20.0]
+# Alleen gebruikt zonder zon_uit_hemel: de zon als losse lamp.
 zon_sterkte = 8.0
-zon_zachtheid_graden = 3.0
-bewolking = 0.72
-wolken_helderheid = 1.7
+bewolking = 0.66
+wolken_helderheid = 2.4
+# Wolken aan de kant van de zon zijn lichter (hier 80%) dan de bui die achter het gebouw wegtrekt.
+wolken_zonzijde = 0.8
+# Onder de horizon en vlak erboven gaat de lucht helemaal op in nevel.
+nevel = 1.0
 lucht_sterkte = 0.16
-belichting = 0.8
+belichting = -0.5
 wolken_buik = 0.62
 
 [schil]
@@ -498,7 +511,13 @@ glas_doorzichtig = false
 
 [web]
 omschrijving = "Het webmodel: per bouwdeel één gebakken textuur met materiaal, licht en schaduw. Ruiten en nat plein spiegelen in de kijker."
-bak_samples = 48
+bak_samples = 128
+# Kleurweergave van het gebakken licht: "agx" = dezelfde als de renders (AgX, de belichting van [licht]).
+bak_toon = "agx"
+bak_belichting_stops = 0.0
+# Pixels per meter in de gebakken textuur, per materiaal ten opzichte van de rest. Grote effen vlakken
+# krijgen minder, zodat de gevels scherper worden: bij de perronzijde namen perron en kap 89% van de textuur in.
+texeldichtheid = { perron = 0.3, kapdak = 0.3, kapglas = 0.5, zink = 0.5, lood = 0.5, luifeldak = 0.7 }
 bak_belichting = 1.5
 textuur_groot_px = 2048
 textuur_klein_px = 1024
@@ -507,6 +526,8 @@ plein_grens_m = [-98.0, 84.4, -70.7, 45.6]
 # Spiegelingen in de kijker: ruiten spiegelen de omgeving (lucht.jpg), de plassen laten het
 # gespiegelde gebouw zien. Vrije keuzes voor het beeld, geen bron.
 spiegeling = true
+# De achtergrond in de kijker: de hemel van [licht] als rondom-beeld (hemel.jpg), zodat lucht en licht bij elkaar horen.
+hemel_px = 4096
 glas_spiegeling = [0.30, 0.34, 0.38]
 glas_ruwheid = 0.06
 plas_ruwheid = 0.2
@@ -588,6 +609,11 @@ betrouwbaarheid = "C"
 [kleuren.kaal_hout]
 rgb = [0.17, 0.12, 0.075]
 reden = "Hout waar de verf is weggesleten: bij drempels en op handhoogte van de deuren. De luifel was volgens de kranten van 1894 van Amerikaans grenen."
+betrouwbaarheid = "C"
+
+[kleuren.kapglas]
+rgb = [0.62, 0.68, 0.66]
+reden = "Ruw glas in de strook van de perronkap, licht groenig en vuil. Het laat daglicht door (45% recht, de rest verstrooid of teruggekaatst): zonder dat is het perron onder de kap bijna zwart. De strook zelf staat op HUA 959-3221; kleur en doorlating zijn een keuze."
 betrouwbaarheid = "C"
 
 [kleuren.zink]
