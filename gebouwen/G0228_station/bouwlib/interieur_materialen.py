@@ -1,43 +1,18 @@
 """Procedurele afwerking. Kleurkeuzes zijn interpretaties van toonwaarden."""
 from . import materialen as m
-
-
-def patroon(naam, maat, licht, donker, wand=False, hout=False):
-    mat, k, bs = m._basis(naam)
-    mat.diffuse_color = tuple((x+y)/2 for x, y in zip(licht, donker))
-    vec, _ = m._gevelcoord(k, plat=not wand)
-    if wand:
-        vec = k.n("ShaderNodeVectorRotate", {"rotation_type": "Z_AXIS"},
-                  {"Vector": vec, "Angle": .785398}).outputs[0]
-    breed = maat*8 if hout else maat
-    t = k.n("ShaderNodeTexBrick", {"offset": .5 if hout else 0},
-            {"Vector": vec, "Color1": licht, "Color2": donker,
-             "Mortar": (.07, .054, .038, 1), "Scale": 1.0,
-             "Mortar Size": .0028, "Mortar Smooth": .5,
-             "Brick Width": breed, "Row Height": maat})
-    c = t.outputs[0]
-    if not hout:
-        f = k.n("ShaderNodeTexChecker", ins={"Vector": vec, "Scale": 1/maat,
-                "Color1": licht, "Color2": donker}).outputs[0]
-        c = k.mix(t.outputs[1], k.mix(.83, c, f), (.088, .067, .055, 1))
-    vlek = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 1.8, "Detail": 6}).outputs[0]
-    nerf = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 46, "Detail": 3}).outputs[0]
-    c = k.mix(k.math("MULTIPLY", k.ramp(vlek, .28, .71), .31), c, (.14, .10, .073, 1))
-    k.nt.links.new(c, bs.inputs["Base Color"])
-    k.nt.links.new(k.math("ADD", .185, k.math("MULTIPLY", vlek, .34)), bs.inputs["Roughness"])
-    reliëf = k.math("SUBTRACT", k.math("MULTIPLY", nerf, .22), t.outputs[1])
-    bump = k.n("ShaderNodeBump", ins={"Height": reliëf, "Distance": .006, "Strength": .48})
-    k.nt.links.new(bump.outputs[0], bs.inputs["Normal"])
+from . import interieur_afwerking as afwerking
 
 
 def maak(p):
-    patroon("tegel", p.data["tegels"]["plaat_m"],
-            (.49, .415, .30, 1), (.265, .227, .184, 1))
-    patroon("ruitjes", .136, (.55, .395, .205, 1), (.039, .099, .089, 1), wand=True)
-    patroon("planken", .153, (.30, .143, .063, 1), (.115, .052, .023, 1), hout=True)
+    afwerking.raster(p, False)
+    afwerking.raster(p, True)
+    mat, k, bs = m._basis("planken")
+    mat.diffuse_color = (.21, .111, .049, 1)
+    afwerking.eiken(k, bs, k.n("ShaderNodeNewGeometry").outputs["Position"], mat.diffuse_color[:3], p)
     verband("matglas")
     verband("rib")
     melkglas()
+    m.effen("uurglas", (.934, .913, .812, 1), .28, gloed=2.1)
     mat, k, bs = m._basis("portaalglas")
     mat.diffuse_color = (.15, .189, .205, 1)
     bs.inputs["Base Color"].default_value = (.86, .945, .934, 1)
@@ -47,7 +22,7 @@ def maak(p):
     m.effen("ijzer", (.042, .049, .055, 1), .32, .78)
     m.effen("beslag", (.43, .252, .091, 1), .245, .87)
     m.effen("staal", (.235, .214, .18, 1), .194, .92)
-    for naam, rgb in dict(p.data["kleur"], kalk=[.62, .55, .432]).items():
+    for naam, rgb in p.data["kleur"].items():
         if not isinstance(rgb, list) or naam == "rib":
             continue
         hout = naam in ("lijst", "eiken", "kap")
@@ -59,23 +34,9 @@ def maak(p):
         mat.diffuse_color = (*rgb, 1)
         vec = k.n("ShaderNodeNewGeometry").outputs["Position"]
         if hout:
-            vec = k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY"},
-                      {0: vec, 1: (24, 24, 1.7)}).outputs[0]
-        groot = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 1.7 if naam != "kalk" else .85, "Detail": 6}).outputs[0]
-        klein = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 8 if hout else 49,
-                                               "Detail": 3}).outputs[0]
-        donker = tuple(x*(.29 if hout else (.728 if naam == "kalk" else .58)) for x in rgb)+(1,)
-        kleur = k.mix(k.ramp(groot, .22, .78), (*rgb, 1), donker)
-        if naam in ("steen", "snijwerk", "voet", "kalk"):
-            korrel = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 224, "Detail": 2}).outputs[0]
-            spat = k.math("ADD", k.math("MULTIPLY", k.ramp(klein, .31, .75), .19),
-                          k.math("MULTIPLY", k.ramp(korrel, .47, .71), .31))
-            kleur = k.mix(spat, kleur, tuple(.275*x for x in rgb)+(1,))
-            klein = k.math("ADD", klein, k.math("MULTIPLY", korrel, .49))
-        k.nt.links.new(kleur, bs.inputs["Base Color"])
-        bs.inputs["Roughness"].default_value = .27 if hout else .68
-        bump = k.n("ShaderNodeBump", ins={"Height": klein, "Strength": .23, "Distance": .004})
-        k.nt.links.new(bump.outputs[0], bs.inputs["Normal"])
+            afwerking.eiken(k, bs, vec, rgb, p)
+        else:
+            afwerking.steen(k, bs, vec, rgb, p, naam)
 
 
 def tegelbeeld(naam):
@@ -104,7 +65,8 @@ def tegelbeeld(naam):
         factor = np.clip((.049-lijn)*68, 0, 1)
         tint = rng.uniform(.495, .96, (4, 4))[y.astype(int), x.astype(int)]
         tint = np.where(dx+dy < .5, .99, tint)
-        kleur = tint[:, :, None]*[.85, .895, .91]
+        teint = rng.uniform(-.047, .047, (4, 4))[y.astype(int), x.astype(int)]
+        kleur = tint[:, :, None]*[.85, .895, .91]+teint[:, :, None]*[1, .37, -.71]
         rand = [.009, .012, .015]
     pixels = np.ones((h, w, 4), dtype=np.float32)
     pixels[:, :, :3] = kleur+(rand-kleur)*factor[:, :, None]
@@ -121,7 +83,7 @@ def verband(naam):
     glas = naam == "matglas"
     mat.diffuse_color = (.8, .83, .87, 1) if glas else (.2, .08, .054, 1)
     vec = k.n("ShaderNodeNewGeometry").outputs["Position"]
-    kleur = k.n("ShaderNodeTexImage", {"image": tegelbeeld(naam)}).outputs[0]
+    kleur = k.n("ShaderNodeTexImage", {"image": tegelbeeld(naam)}, {0: k.n("ShaderNodeUVMap", {"uv_map": "Verband"}).outputs[0]}).outputs[0]
     fijn = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 83, "Detail": 5}).outputs[0]
     grof = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 2.4, "Detail": 5}).outputs[0]
     if glas:
@@ -132,7 +94,8 @@ def verband(naam):
         k.nt.links.new(licht, bs.inputs["Emission Strength"])
         bs.inputs["Roughness"].default_value = .185
         bs.inputs["Coat Weight"].default_value = .45
-        relief = k.math("ADD", grof, k.math("MULTIPLY", fijn, .043))
+        golf = afwerking.ruis(k, afwerking.rek(k, vec, (1, 1, .48)), 9, 3)
+        relief = k.math("ADD", golf, k.math("MULTIPLY", fijn, .043))
     else:
         kleur = k.mix(k.math("MULTIPLY", grof, .43), kleur, (.039, .017, .011, 1))
         relief = k.math("SUBTRACT", k.math("MULTIPLY", fijn, .142), kleur)

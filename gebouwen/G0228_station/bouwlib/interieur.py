@@ -4,7 +4,7 @@ import tomllib
 from pathlib import Path
 import bpy
 from mathutils import Vector
-from . import interieur_detail
+from . import interieur_detail, interieur_gewelf
 from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen, interieur_uitvoer
 
 
@@ -20,7 +20,8 @@ class Plan:
         self.t = t = delen["traptoren"]
         self.d = d = self.data["hal"]["wand_m"]
         vrij = self.data["hal"]["plafond_vrij_m"]
-        self.l, self.h = m["x_links_m"] + d, m["x_rechts_m"] - d
+        self.kop = self.data["hal"]["kopwand_m"]
+        self.l, self.h = m["x_links_m"]+self.kop, m["x_rechts_m"]-self.kop
         self.toren = t["x_m"] - t["straal_m"] - vrij
         self.hoek = t["y_m"] + t["straal_m"] + d
         self.a, self.b = r["x_links_m"], r["x_rechts_m"]
@@ -36,6 +37,9 @@ class Plan:
         self.voor = d+zuil["eerste_rij_m"]
         self.na = self.voor+zuil["hart_y_m"]
         self.hart = (self.voor+self.na)/2
+        gaanderij = self.data["gaanderij"]
+        self.rijen = [d+gaanderij["voor_m"], self.voor, self.hart, self.na,
+                      self.achter-gaanderij["achter_m"]]
         self.kapiteel = self.z+self.data["peilen"]["kapiteel_m"]
         self.straal = zuil["diameter_m"]/2
         self.front = self.achter-self.data["loketten"]["diepte_m"]
@@ -60,11 +64,13 @@ class Plan:
                    verschuiving=(0, .09), beeld_px=(16, 9))
 
 
-        # F33161: vanuit het rechter zijveld schuin naar de voorwand, wijzerplaat links van de zuil
-        yield dict(naam="F33161", positie_m=(self.b+1.9, self.diep*.58, self.z+1.6),
-                   kijk_graden=(-117, 0, 0), brandpunt_mm=16, verschuiving=(0, .26), beeld_px=(16, 9))
-        yield dict(naam="wijzerplaat", positie_m=(.9, self.diep*.66, self.z+1.7),
-                   kijk_graden=(-93, 27, 0), brandpunt_mm=17, beeld_px=(16, 9))
+        # F33161: vanuit het zuidelijke zijveld schuin naar de voorwand, wijzerplaat links van de zuil
+        yield dict(naam="F33161", positie_m=(self.assen[0]-1.98, self.hart+1.36, self.z+1.6),
+                   kijk_graden=(-73, 0, 0), brandpunt_mm=12.65, verschuiving=(0, .185), beeld_px=(16, 9))
+        yield dict(naam="F65733", positie_m=(self.h-1.42, self.d+1.23, self.kapiteel+1.45),
+                   kijk_graden=(146, 23, 0), brandpunt_mm=20, beeld_px=(16, 9))
+        yield dict(naam="wijzerplaat", positie_m=(.18, self.hart+.285, self.z+2.55),
+                   kijk_graden=(-91, 46, 0), brandpunt_mm=26, beeld_px=(16, 9))
         yield dict(naam="kapiteel", positie_m=(self.assen[1]-1.6, self.voor+1.95, self.kapiteel-.845),
                    kijk_graden=(-57, 6, 0), brandpunt_mm=31, beeld_px=(16, 9),
                    scherptediepte_m=2.05, diafragma=5.6)
@@ -140,7 +146,8 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte):
                 drie = [st.p(u, voet) for u, z in (p, q) if z > voet+.0001]+[st.p(*q), st.p(*p)]
                 if len(drie) > 2:
                     B.vlak("kalk", drie)
-        B.vlak("matglas", [st.p(*p, d+.005) for p in rand])
+        glas = "uurglas" if len(rand) > 20 else "matglas"
+        B.vlak(glas, [st.p(*p, d+.005) for p in rand])
     print(f"{deel}: {len(gaten)} openingen bij {tuple(round(v, 2) for v in st.o)}")
     return gaten
 
@@ -152,8 +159,6 @@ def dozen(B, schil, p):
         B.kies(naam)
         if naam == "wachtkamer":
             B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])
-        else:
-            B.doos("kalk", p.a+p.d, p.v, p.midtop-.04, p.b-p.d, p.d, p.midtop)
         for k, (a, b, deel) in enumerate(zip(omtrek, omtrek[1:]+omtrek[:1], delen)):
             dx, dy = b[0]-a[0], b[1]-a[1]
             st = geo.Stelsel((*b, 0), (-dy, dx, 0))
@@ -168,8 +173,8 @@ def dozen(B, schil, p):
                 B.vlak("kalk", [(*b, z), (*a, z), (*a, hoog), (*b, hoog)])
 
     m, r, a = "middenbouw", "middenrisaliet", "perronzijde"
-    kamer("hal", [(p.l, p.d), (p.a+p.d, p.d), (p.a+p.d, p.v),
-                  (p.b-p.d, p.v), (p.b-p.d, p.d), (p.toren, p.d),
+    kamer("hal", [(p.l, p.d), (p.a+p.kop, p.d), (p.a+p.kop, p.v),
+                  (p.b-p.kop, p.v), (p.b-p.kop, p.d), (p.toren, p.d),
                   (p.toren, p.hoek), (p.h, p.hoek), (p.h, p.achter), (p.l, p.achter)],
           [m, None, r, None, m, None, None, m, a, m], p.z, p.top)
     kamer("wachtkamer", [(p.wl, p.wv), (p.wr, p.wv), (p.wr, p.wa), (p.wl, p.wa)],
@@ -196,7 +201,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
         scene.cycles.adaptive_min_samples = 16
         scene.cycles.adaptive_threshold = .042
     dozen(B, schil, p)
-    interieur_bogen.gewelf(B, p)
+    interieur_gewelf.gewelf(B, p)
     interieur_bogen.arcaden(B, p)
     interieur_inrichting.loketten(B, p)
     interieur_inrichting.windvang(B, p)

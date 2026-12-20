@@ -291,3 +291,43 @@ F65730 toont de teruglopende balie. Aan de zuidhoek nu drie ramen aan het
 plein, drie aan de kop en drie aan het perron in de oude schil. Wijzigingen
 voor de nieuwe schil gemeld in #1. Bouw 4,19 s, werkrenders F65730 14,2 s
 en F33161 14,5 s op Metal. Volgende ronde de vakken, balustrade en materialen.
+
+## 20 december 2026 · ronde 9 · GPT-6 (Codex) · gaanderij, gewelf en materialen
+
+10.12–10.22 CET, na fetch en merge nog op buitenkant 115b0c7. Fase 1.
+HUA 959-3211 links geeft de rand van de gaanderij en de tussenkolommen,
+rechts de ribassen. Het plan om de as gespiegeld. Het model heeft 24
+kruisgewelven en twee extra boven het tochtportaal. Twaalf lobben om
+de sluitknop. De uiteinden van de ribben en hun ondersteuning moeten
+na vrijgave van de schil nog op de definitieve muurdammen worden getoetst.
+
+**Proefbeelden op de vorige schil.** F65733 laat in het gewelf kleine
+knoppen en grotere rozetten zien, nu onderscheidbaar. De ribben zijn nog
+regelmatiger van kleur dan op de opname. Aan de hand van F65731 het
+kader verruimd om de zuilvoeten te zien. Op F33161 staat de wijzerplaat
+links van de nabije zuil. Daarvoor naar de zuidzijde verplaatst. De foto
+laat van binnen de achterkant van de Romeinse cijfers zien (IIII bij vier),
+twaalf medaillons, een ster en driedelige bovenlichten met hoger midden.
+De eerste versie had een rib voor de klok, de volgende de camera in het
+plaatsbureau. Beide gecorrigeerd. De laatste twee werkrenders tonen de
+klok vrij. Bij de koppen 42 cm wand aangehouden en bij de lange gevels
+64 cm. Nu weer tien openingen aan de hoofdingang, inclusief de klok.
+De oude drie deuren per zijvak blijven afwijken van 3210 en F33161.
+De verplaatste wachtkamer sluit aan op het zuidelijke paviljoen en de
+perronzijde. Geen nieuwe vraag aan de buitenkant.
+
+**Materialen.** De krant en het plan leveren de materiaalsoorten en
+de verdeling van de platen. De vierpas, vervangingen, slijtage en tinten
+zijn invulling C. Variatie per tegel en per marmerplaat, een glazuurnet,
+dofgelopen routes en glansverschil bij de loketten. Lichtere slijtplekken
+in de vernis, contactvuil en gereedschapssporen in Morley-steen, vakgewijze
+kalk en roet boven de lampen. Lichte kleurschommeling en golf in het glas.
+
+Eerste bouw gestopt op de breedte van het oude dwarsdak. Ribben daarop
+begrensd. Bouw daarna circa 6 s, laatste toets op 389.977 vlakken. Cycles
+op Metal, werkkwaliteit. Achtereenvolgens 19,3 / 18,1 / 17,6 s voor
+F65731, F33161 en kapiteel, 17,4 / 17,0 / 17,3 s voor F65733, F65731
+en F33161. Daarna 17,9 / 12,6 / 17,5 s voor F33161, wijzerplaat en hal.
+Nog twee proeven van F33161 en wijzerplaat 17,1 / 16,8 en 16,6 / 18,3 s.
+Volgende stap is de overdracht naar de webuitvoer voorbereiden en de
+vastlegging van de schil in #2 afwachten.

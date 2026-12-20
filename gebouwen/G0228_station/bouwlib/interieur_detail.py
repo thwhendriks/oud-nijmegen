@@ -204,6 +204,8 @@ def metsel(B, pad, r, materialen, n):
         t = (ps[min(i+1, len(ps)-1)]-ps[max(i-1, 0)]).normalized()
         b = t.cross(a)
         rand = [p+r*(a*cos(j*2*pi/n)+b*sin(j*2*pi/n)) for j in range(n)]
+        if i == 0:
+            B.vlak("steen", rand[::-1])
         if i:
             eind = lengte+(p-ps[i-1]).length
             for j in range(n):
@@ -214,10 +216,19 @@ def metsel(B, pad, r, materialen, n):
                 B.v.append((materialen[i-1], vlak))
             lengte = eind
         vorig = rand
+    B.vlak("steen", rand)
 
 
 def bekleed(me, vlakken):
     """Lokale meters per band of per raam. Koppel vóór het lassen van hoekpunten."""
+    hout = ("lijst", "kap", "eiken")
+    if any(mat in hout for mat, pts in vlakken):
+        slijtrand = me.attributes.new("Slijtrand", 'FLOAT_VECTOR', 'CORNER')
+        for f, (mat, pts) in zip(me.polygons, vlakken):
+            if mat in hout and len(pts) == 4:
+                w, h = (pts[1]-pts[0]).length/2, (pts[3]-pts[0]).length/2
+                for i, (a, b) in zip(f.loop_indices, [(-w,-h),(w,-h),(w,h),(-w,h)]):
+                    slijtrand.data[i].vector = (a/w if w else 0, b/h if h else 0, 0)
     if not any(mat in ("matglas", "rib") for mat, pts in vlakken):
         return
     laag = me.uv_layers.new(name="Verband", do_init=False)

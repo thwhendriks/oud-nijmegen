@@ -15,7 +15,7 @@ def windvang(B, p):
     zij = g["asafstand_m"]/2
     y = p.v+g["zijschot_m"]
     neus = y+g["uitbouw_m"]
-    breed = min(p.b-p.d-midden, midden-p.a-p.d)
+    breed = min(p.b-p.kop-midden, midden-p.a-p.kop)
     rand = [(-breed, y), (-zij, y), (-b, neus), (b, neus), (zij, y), (breed, y)]
 
     def vak(a, q, doorgang=False, openstaand=False):

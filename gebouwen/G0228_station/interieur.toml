@@ -32,7 +32,7 @@ bron = "F65731 en F65730, posities in de middenbouw"
 methode = "Perspectiefpassing op zuilvoeten en kapitelen, rechte verticalen. x vanaf rechter binnenwand, y als fractie van de diepte, oog vanaf de vloer. Verschuiving in beeldbreedten. F33162 bij benadering."
 betrouwbaarheid = "C"
 # afstand wand, fractie, oog, richting in graden, brandpunt in mm, verschuiving x en y
-F65731 = [0.85, 0.382, 2.90, 173, 13.8, 0.022, 0.114]
+F65731 = [0.85, 0.382, 2.90, 173, 12.65, 0.022, 0.089]
 F65730 = [0.93, 0.087, 2.10, 157, 23.8, 0.117, 0.080]
 
 # Klassen per Blender-object betreffen de herkenbare vorm. Plaats, profielmaten
@@ -135,9 +135,11 @@ betrouwbaarheid = "B"
 
 [kleur]
 bron = "Tonen van F65730 en F33162, kleurinterpretatie C"
-methode = "Licht kalkpleister, grijsbeige hardsteen en roomwit schilderwerk. Warme bruine beits naar de donkere kozijnen in gebouw.toml. Roestbruin voor de baksteenribben, gepatineerd metaal, melkglas en okerkleurig papier. Lineair RGB."
+methode = "Licht kalkpleister, grijsbeige hardsteen en roomwit schilderwerk. Warme bruine beits naar de donkere kozijnen in gebouw.toml. Roestbruin voor de baksteenribben, gepatineerd metaal, melkglas en okerkleurig papier. Morley-steen warm grijsbeige. Wit marmer ivoor, blauwe steen koel grijsblauw. Makkumer vierpas in gedempt groen, oker en roomwit, enkele blekere vervanging. Bruine vernis met honingkleurige slijtranden. Gewelf lichter dan wand met grijsbruin vuil. Glas licht grijsgroen met warmer en koeler gekleurde ruitjes. Kleuren, verwering en motieven zijn invulling C. Lineair RGB."
 betrouwbaarheid = "C"
-steen = [0.42, 0.35, 0.27]
+gewelfkalk = [0.68, 0.617, 0.514]
+kalk = [0.615, 0.552, 0.455]
+steen = [0.476, 0.409, 0.323]
 snijwerk = [0.56, 0.47, 0.35]
 voet = [0.24, 0.21, 0.18]
 voeg = [0.21, 0.17, 0.13]
@@ -203,6 +205,9 @@ baksteenlagen per donkere band op de ingezette zuiltjes, F65733 lichtere
 lint- en stootvoegen op de gewelfribben. Geschat laagritme 67 mm met
 stenen van gemiddeld 184 mm, aangepast aan de omtrek. F33162 toont
 uitbuikende gekrulde bladranden op witgeschilderde kolommen.
+F33161 toont drie lichtjes in de bovenlichten, het middelste hoger.
+Het opalen uurwerk is vanaf de hal gespiegeld met twaalf medaillons en
+de schrijfwijze IIII. De zes brede en zes smalle punten volgen de foto.
 Kleur van lood, blauwgrijs ijzer en glimmend geelkoper en het verschil
 tussen koel invallend licht en warm opaalglas zijn vrije interpretaties.
 """

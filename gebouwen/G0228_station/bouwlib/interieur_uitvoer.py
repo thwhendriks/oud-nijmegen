@@ -39,7 +39,7 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
         # De begrenzingen komen uit het glas dat de snijlijn kruist.
         openingen = sorted((min(q.z for q in punten), max(q.z for q in punten))
                            for mat, punten in B.delen["hal"]
-                           if mat == "matglas" and max(q.y for q in punten) < 0
+                           if mat in ("matglas", "uurglas") and max(q.y for q in punten) < 0
                            and min(q.x for q in punten) < .23 < max(q.x for q in punten))
         for i, (_, onder) in enumerate(openingen):
             boven = openingen[i+1][0] if i+1 < len(openingen) else p.top
