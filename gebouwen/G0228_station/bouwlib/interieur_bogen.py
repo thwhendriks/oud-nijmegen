@@ -99,7 +99,7 @@ def gestreept(B, x, y, z, top, r):
 def arcaden(B, p):
     z, r = p.kapiteel, p.straal
     ys = [p.d+.19, p.voor, p.na, p.achter-.19]
-    for x in (p.a, p.b):
+    for x in p.assen:
         st = Stelsel((x, 0, 0), (1, 0, 0))
         for j, y in enumerate(ys):
             B.kies("zuilen")
@@ -125,7 +125,7 @@ def arcaden(B, p):
                         gestreept(B, x, u, lijst-.56, plafond-.3, .21)
                     zuil(B, x, yy, lijst, plafond-stap*.53-lijst, .13)
         B.kies("lampen")
-        lamp(B, x, p.diep/2, z+((p.na-p.voor)/2-.23), r)
+        lamp(B, x, p.hart, z+((p.na-p.voor)/2-.23), r)
 
 
 def lamp(B, x, y, z, r):

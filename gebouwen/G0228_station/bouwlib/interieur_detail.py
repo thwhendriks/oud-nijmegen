@@ -171,14 +171,14 @@ def beeldhouwwerk(binnen, p, klei):
         for f in me.polygons:
             f.use_smooth = True
         afdrukken = []
-        for x in (p.a, p.b):
+        for x in p.assen:
             for y in (p.voor, p.na):
                 for i in range(4):
                     hoek = i*pi/2 + (pi/4 if naam == "masker" else 0)
                     afdrukken.append((x, y, p.kapiteel, hoek, p.straal))
             if naam == "masker":
                 for s in (-1, 1):
-                    afdrukken.append((x-s*.154, p.diep/2, p.kapiteel+(p.na-p.voor)/2+.57,
+                    afdrukken.append((x-s*.154, p.hart, p.kapiteel+(p.na-p.voor)/2+.57,
                                       s*pi/2, p.straal*.82))
         for i, (x, y, z, a, r) in enumerate(afdrukken):
             k = ob if not i else ob.copy()

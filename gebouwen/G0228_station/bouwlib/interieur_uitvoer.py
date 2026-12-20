@@ -298,7 +298,7 @@ def legenda(scene, camera, naam, p):
         letter(-.47, .077, "Middenrisaliet", .018)
         roos, dorpel = p.r["klok_hoogte_m"], p.r["raam_dorpel_m"]
         luifel = p.luifel["hoogte_rand_m"]
-        peil(roos, -p.r["voorsprong_m"], f"Hart roosvenster    +{roos:.2f} m")
+        peil(roos, -p.r["voorsprong_m"], f"Hart wijzerplaat    +{roos:.2f} m")
         peil(dorpel, p.v, f"Raamdorpel    +{dorpel:.2f} m")
         peil(luifel, -p.r["voorsprong_m"]-p.luifel["uitsteek_midden_m"],
              f"Luifelrand    +{luifel:.2f} m")

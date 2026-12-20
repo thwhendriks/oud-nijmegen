@@ -15,7 +15,7 @@ class Plan:
         delen = {d["naam"]: d for d in g["bouwdeel"]}
         m = self.m = delen["middenbouw"]
         r = self.r = delen["middenrisaliet"]
-        w = self.w = delen["linkervleugel"]
+        w = self.w = delen["linkerpaviljoen"]
         self.luifel = delen["luifel"]
         self.t = t = delen["traptoren"]
         self.d = d = self.data["hal"]["wand_m"]
@@ -31,16 +31,20 @@ class Plan:
         # De middelste strook ligt onder het dwarsdak van het risaliet en loopt hoger op (F33161).
         self.midtop = self.top + self.data["gewelf"]["rijzing_m"] + .12
         zuil = self.data["zuilen"]
-        self.voor = self.diep*zuil["fractie"]
-        self.na = self.diep-self.voor
-        self.kapiteel = self.z+(self.na-self.voor)*zuil["hoogte_per_overspanning"]
-        self.straal = (self.na-self.voor)*zuil["diameter_per_overspanning"]/2
-        stap = (w["x_rechts_m"] - w["x_links_m"]) / w["traveeen"]
-        self.wl = w["x_links_m"] + (self.data["wachtkamer"]["eerste_travee"] - 1) * stap + d
-        self.wr = w["x_rechts_m"] - d
-        self.wv = w["y_voorgevel_m"] + d
-        self.wa = w["y_voorgevel_m"] + w["diepte_m"] - d
-        self.wz, self.wtop = w["hoogte_vloer_m"], w["hoogte_goot_m"] - vrij
+        midden = (self.a+self.b)/2
+        self.assen = (midden-zuil["hart_x_m"]/2, midden+zuil["hart_x_m"]/2)
+        self.voor = d+zuil["eerste_rij_m"]
+        self.na = self.voor+zuil["hart_y_m"]
+        self.hart = (self.voor+self.na)/2
+        self.kapiteel = self.z+self.data["peilen"]["kapiteel_m"]
+        self.straal = zuil["diameter_m"]/2
+        self.front = self.achter-self.data["loketten"]["diepte_m"]
+        self.wl = w["x_links_m"]+self.data["hal"]["kopwand_m"]
+        self.wr = min(w["x_rechts_m"]-d, self.wl+self.data["wachtkamer"]["breedte_m"])
+        self.wv = w["y_voorgevel_m"]+d
+        self.wa = w["y_voorgevel_m"]+w["diepte_m"]-d
+        self.wz = w["hoogte_vloer_m"]
+        self.wtop = self.wz+self.data["peilen"]["verdieping_gh_m"]-.34
 
     def standpunten(self):
         for naam in ("F65731", "F65730"):
@@ -61,11 +65,11 @@ class Plan:
                    kijk_graden=(-117, 0, 0), brandpunt_mm=16, verschuiving=(0, .26), beeld_px=(16, 9))
         yield dict(naam="wijzerplaat", positie_m=(.9, self.diep*.66, self.z+1.7),
                    kijk_graden=(-93, 27, 0), brandpunt_mm=17, beeld_px=(16, 9))
-        yield dict(naam="kapiteel", positie_m=(self.b-1.6, self.voor+1.95, self.kapiteel-.845),
+        yield dict(naam="kapiteel", positie_m=(self.assen[1]-1.6, self.voor+1.95, self.kapiteel-.845),
                    kijk_graden=(-57, 6, 0), brandpunt_mm=31, beeld_px=(16, 9),
                    scherptediepte_m=2.05, diafragma=5.6)
         lamp = self.kapiteel+(self.na-self.voor)/2-.23-8.55*self.straal
-        yield dict(naam="hanglamp", positie_m=(self.b-1.6, self.diep/2+3.1, lamp+.25),
+        yield dict(naam="hanglamp", positie_m=(self.assen[1]-1.6, self.hart+3.1, lamp+.25),
                    kijk_graden=(-68, 3.5, 0), brandpunt_mm=30, beeld_px=(16, 9),
                    scherptediepte_m=3.46, diafragma=6.3)
         yield dict(naam="venster", positie_m=(self.r["raamassen_m"][1]+1.5, self.v+4.18,
@@ -169,7 +173,7 @@ def dozen(B, schil, p):
                   (p.toren, p.hoek), (p.h, p.hoek), (p.h, p.achter), (p.l, p.achter)],
           [m, None, r, None, m, None, None, m, a, m], p.z, p.top)
     kamer("wachtkamer", [(p.wl, p.wv), (p.wr, p.wv), (p.wr, p.wa), (p.wl, p.wa)],
-          ["linkervleugel", None, a, None], p.wz, p.wtop)
+          ["linkerpaviljoen", None, a, "linkerpaviljoen"], p.wz, p.wtop)
 
 
 def licht(positie, richting, vermogen, maat, kleur=(1, .937, .83)):
@@ -207,11 +211,11 @@ def bouw(scene, g, schil, buiten, opties, breed):
     interieur_detail.beeldhouwwerk(binnen, p, opties.klei)
     koel = (.775, .876, 1)
     licht((0, p.diep/2, p.top+.35), (0, 0, -1), 435, 7, koel)
-    for x in (p.a, p.b):
+    for x in p.assen:
         licht((x+2.36, p.d+.75, p.top-2.58), (-.46, 1, -.61), 685, 3.8)
         licht((x-1.5, p.achter-.62, p.top-2.29), (.23, -1, -.4), 510, 4.1, koel)
         h = p.kapiteel+(p.na-p.voor)/2-.23-9.83*p.straal
-        licht((x, p.diep/2, h), (0, 0, -1), 47, .54, (1, .624, .309))
+        licht((x, p.hart, h), (0, 0, -1), 47, .54, (1, .624, .309))
     licht((0, p.voor+.68, p.kapiteel-.48), (.15, 1, -.41), 403, 5, (.975, .897, .79))
     licht((p.h-1, p.diep/2, p.kapiteel+1), (-1, -.21, -.47), 385, 4, koel)
     for x in p.r["raamassen_m"]:
@@ -269,4 +273,4 @@ def controleer(B, p):
                 if not binnen:
                     raise ValueError(f"Buiten de schil: {naam} {mat} {x:.3f}, {y:.3f}, {z:.3f}")
     print(f"Pasproef: {sum(len(v) for v in B.delen.values())} vlakken binnen de schil. "
-          f"Achterste zuilen y={p.na:.3f}, loketfront y={p.na-p.data['loketten']['terug_m']:.3f}")
+          f"Achterste zuilen y={p.na:.3f}, loketfront y={p.front:.3f}")

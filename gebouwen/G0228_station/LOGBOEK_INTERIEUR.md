@@ -252,3 +252,42 @@ Sindsdien gewijzigd in de code van het interieur:
   het ronde venster.
 - `interieur.controleer`: in de middelste strook geldt het dwarsdak van het risaliet.
 - Nieuwe standpunten `F33161` en `wijzerplaat`; nieuwe optie `--interieur --web`.
+
+## 20 december 2026 · ronde 8 · GPT-6 (Codex) · bestek en meubilair
+
+10.04–10.11 CET. Na fetch de eigen coderegels vastgelegd en de buitenbranch
+115b0c7 samengevoegd. Geen conflict. Op het logboek na exact dezelfde
+toestand als ronde 10 van de buitenkant. Het verslag van de overdracht
+staat bovenaan. De nieuwe schil is nog niet vrijgegeven.
+
+**Nagelezen op de scans van rijksbestek 1034 uit 1892.** De coördinaten in
+interieur.toml zijn pixels vanaf de linkerbovenhoek van het volledige
+blad. HUA 959-3210 geeft 29,66 × 14,24 m, 3203 ongeveer 29,47 × 14,29 m.
+De afleesfout, scheefstand en papierkrimp maken de laatste decimalen
+onzeker. De krantenmaat 30 × 15 m is afgerond. Het hoogteverschil tussen
+vloer en balklaag op 3208 PR en 3209 GH is respectievelijk 5,83 en 6,11 m.
+Dit zijn geen doorsneden door de vestibule. Voor de hoogte in de hal
+daarom ook 3205, de krantenmaat van 15 m en de fotoproporties gebruikt.
+
+| Onderdeel | Oud | Bestek en fototoets |
+|---|---|---|
+| Zuilen | 9,50 × 7,20 m op de gevelassen | 10,25 × 5,76 m, Ø 0,55 m, vier vrij en vier tegen de wand |
+| Plaatsbureau | Acht loketten in één lijn | Vijf in het vlak en twee schuin in de bocht, blad 0,41 m diep |
+| Tochtportaal | Rechthoekige kast | Drie portalen met zijschotten en een geknikt middenfront |
+| Gaanderij | Lijst van 0,35 m | 0,81 m aan plein, 1,24 m aan perron, kolommen op de rand |
+| Gewelf | Negen grote vakken | 3211 gespiegeld om x 3954, zes bij vier plus twee boven de toegang |
+| Wachtkamer | Travee 6–9 van de vleugel | HUA 959-3203, zuidhoek, vier zuilen naast het buffet |
+
+F65730 en ZN36252 tonen langere, doorlopende wachtrijhekken dan de
+losse beugels op 3210. Daarom de bladmaat en loketverdeling van het
+bestek aangehouden en de hekken naar de foto's verlengd. Na de proef
+een schrijfblad bij de hoek en bredere stijlen bij de deuren toegevoegd.
+HUA 152535 bevestigt de blindbogen en ribben. De stutten en de noodloketten
+van 152540 zijn van na de oorlog en zijn weggelaten.
+
+Voorlopig getest op de oude openingen van middenbouw en perronzijde.
+De oude ondiepe nis mist in de proef van F33161 twee hoge lichten.
+F65730 toont de teruglopende balie. Aan de zuidhoek nu drie ramen aan het
+plein, drie aan de kop en drie aan het perron in de oude schil. Wijzigingen
+voor de nieuwe schil gemeld in #1. Bouw 4,19 s, werkrenders F65730 14,2 s
+en F33161 14,5 s op Metal. Volgende ronde de vakken, balustrade en materialen.

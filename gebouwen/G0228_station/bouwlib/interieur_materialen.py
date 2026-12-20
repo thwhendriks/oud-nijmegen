@@ -31,13 +31,19 @@ def patroon(naam, maat, licht, donker, wand=False, hout=False):
 
 
 def maak(p):
-    patroon("tegel", p.data["tegels"]["per_diameter"]*2*p.straal,
+    patroon("tegel", p.data["tegels"]["plaat_m"],
             (.49, .415, .30, 1), (.265, .227, .184, 1))
     patroon("ruitjes", .136, (.55, .395, .205, 1), (.039, .099, .089, 1), wand=True)
     patroon("planken", .153, (.30, .143, .063, 1), (.115, .052, .023, 1), hout=True)
     verband("matglas")
     verband("rib")
     melkglas()
+    mat, k, bs = m._basis("portaalglas")
+    mat.diffuse_color = (.15, .189, .205, 1)
+    bs.inputs["Base Color"].default_value = (.86, .945, .934, 1)
+    bs.inputs["Transmission Weight"].default_value = .95
+    bs.inputs["Roughness"].default_value = .088
+    bs.inputs["IOR"].default_value = 1.46
     m.effen("ijzer", (.042, .049, .055, 1), .32, .78)
     m.effen("beslag", (.43, .252, .091, 1), .245, .87)
     m.effen("staal", (.235, .214, .18, 1), .194, .92)
