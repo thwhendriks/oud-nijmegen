@@ -167,7 +167,7 @@
 <div class="toneel" id="toneel" data-stand="buiten">
   <model-viewer id="kijker" src="station_web.glb" alt="Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894"
     camera-controls disable-pan touch-action="pan-y" interaction-prompt="auto" interaction-prompt-threshold="2600"
-    shadow-intensity="0" exposure="1" tone-mapping="neutral" environment-image="lucht.jpg" skybox-image="hemel.jpg"
+    shadow-intensity="0" exposure="1" tone-mapping="neutral" environment-image="lucht.jpg"
     camera-target="-2m 9m -6m" camera-orbit="-24deg 82deg 140m" field-of-view="32deg"
     min-camera-orbit="auto 15deg 28m" max-camera-orbit="auto 86deg 240m" min-field-of-view="12deg" max-field-of-view="45deg">
   </model-viewer>
@@ -268,13 +268,19 @@
   const kiesBinnen = document.getElementById('kiesBinnen');
   const rustig = window.matchMedia('(prefers-reduced-motion: reduce)');
   const smal = window.matchMedia('(max-width: 600px)').matches;
+  // Een telefoon heeft weinig geheugen voor texturen. Daar een hemel van 2048 px in plaats van 4096,
+  // en nooit twee modellen tegelijk in het geheugen (zie kies).
+  const zuinig = smal || window.matchMedia('(pointer: coarse)').matches;
+  customElements.whenDefined('model-viewer').then(() => {
+    try { customElements.get('model-viewer').modelCacheSize = 0; } catch (e) { /* oudere kijker: geen instelling */ }
+  });
 
   // Twee modellen in dezelfde kijker; er is er steeds maar één geladen.
   // gevoel: buiten volgt het gebouw de vinger. Binnen sta je erin: daar volgt de wand de vinger,
   // en moet de draairichting dus omgekeerd zijn.
   const STAND = {
     buiten: {
-      src: 'station_web.glb', alt: 'Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894', omgeving: 'lucht.jpg', hemel: 'hemel.jpg', gevoel: '1',
+      src: 'station_web.glb', alt: 'Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894', omgeving: 'lucht.jpg', hemel: zuinig ? 'hemel_klein.jpg' : 'hemel.jpg', gevoel: '1',
       min: 'auto 15deg 28m', max: 'auto 86deg 240m', minHoek: '12deg', maxHoek: smal ? '52deg' : '45deg',
       punten: [
         { naam: 'Plein', doel: '-2m 9m -6m', baan: smal ? '-24deg 80deg 112m' : '-24deg 82deg 140m', hoek: smal ? '42deg' : '32deg' },
@@ -289,7 +295,7 @@
       hulp: ['Veeg opzij om te draaien, knijp om te zoomen.', 'Sleep om te draaien, scrol om te zoomen.', 'Door de ruiten van de hal kijk je naar binnen. De plassen spiegelen.'],
     },
     binnen: {
-      src: 'interieur_web.glb', alt: 'Driedimensionaal model van de stationshal van binnen', omgeving: 'neutral', hemel: 'uitzicht.jpg', gevoel: '-0.18',
+      src: 'interieur_web.glb', alt: 'Driedimensionaal model van de stationshal van binnen', omgeving: 'neutral', hemel: zuinig ? 'uitzicht_klein.jpg' : 'uitzicht.jpg', gevoel: '-0.18',
       min: 'auto 20deg 0.5m', max: 'auto 160deg 2.6m', minHoek: '25deg', maxHoek: '78deg',
       punten: [
         { naam: 'Loketten', doel: '0m 2.6m -4.6m', baan: '0deg 82deg 2.4m', hoek: '66deg' },
@@ -363,14 +369,21 @@
     gewoon.clear(); getint.clear(); tintPerBeeld.clear(); ruitkleur.clear();
     kijker.setAttribute('alt', s.alt);
     kijker.setAttribute('environment-image', s.omgeving);
-    if (s.hemel) kijker.setAttribute('skybox-image', s.hemel); else kijker.removeAttribute('skybox-image');
     kijker.setAttribute('orbit-sensitivity', s.gevoel);
     kijker.setAttribute('min-camera-orbit', s.min);
     kijker.setAttribute('max-camera-orbit', s.max);
     kijker.setAttribute('min-field-of-view', s.minHoek);
     kijker.setAttribute('max-field-of-view', s.maxHoek);
     richt(s.punten[0], false);
-    kijker.setAttribute('src', s.src);
+    // Eerst het oude model en zijn hemel loslaten, dan pas het nieuwe laden. Samen passen ze niet in het
+    // geheugen van een telefoon: Safari sluit de pagina dan af. De kijker is op dit moment toch vervaagd.
+    kijker.removeAttribute('skybox-image');
+    kijker.removeAttribute('src');
+    setTimeout(() => {
+      if (stand !== nieuw) return;
+      if (s.hemel) kijker.setAttribute('skybox-image', s.hemel);
+      kijker.setAttribute('src', s.src);
+    }, 220);
     vulStand();
   }
   kiesBuiten.addEventListener('click', () => kies('buiten'));
@@ -513,6 +526,7 @@
   // ---- begin
   richt(STAND.buiten.punten[0], false);
   kijker.setAttribute('max-field-of-view', STAND.buiten.maxHoek);
+  kijker.setAttribute('skybox-image', STAND.buiten.hemel);
   vulStand();
 
   // ---- beeldstroken: de teller zegt welk beeld voor staat
