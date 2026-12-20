@@ -34,11 +34,45 @@ def maak_objecten(B, betrouwbaarheid, klei=False):
             me.materials.append(bpy.data.materials[mnaam])
         me.polygons.foreach_set("material_index", idx)
         me.update()
+        ruit_uv(me)
         ob = bpy.data.objects.new(naam, me)
         ob["betrouwbaarheid"] = betrouwbaarheid.get(naam, "omgeving")
         bpy.context.scene.collection.objects.link(ob)
         objs[naam] = ob
     return objs
+
+
+def ruit_uv(me):
+    """Legt op de ruiten een eigen UV-laag 'Ruit' voor het patroon van het glas.
+
+    Glas-in-lood krijgt per opening dezelfde verdeling als de binnenwand van de hal
+    (interieur_detail.bekleed): vijf tegels van het patroon over de breedte, één tegel per 0,9 m hoogte.
+    Zo valt het lood buiten precies samen met het lood binnen. De ronde wijzerplaat (meer dan twintig
+    hoekpunten) en blank glas krijgen meters, voor de golving van oud getrokken glas."""
+    namen = [m.name for m in me.materials]
+    if not any(n in ("glas", "glas_lood") for n in namen):
+        return
+    if "UVMap" not in me.uv_layers:
+        me.uv_layers.new(name="UVMap")          # eerst de laag voor het bakken: die blijft de eerste
+    if "Ruit" not in me.uv_layers:
+        me.uv_layers.new(name="Ruit", do_init=False)
+    me.uv_layers["UVMap"].active = True
+    me.uv_layers["UVMap"].active_render = True
+    laag = me.uv_layers["Ruit"].data
+    for p in me.polygons:
+        n = namen[p.material_index]
+        if n not in ("glas", "glas_lood"):
+            continue
+        pts = [me.vertices[i].co for i in p.vertices]
+        us = [q.x + q.y for q in pts]
+        u0, z0 = min(us), min(q.z for q in pts)
+        b = max(us) - u0
+        if n == "glas_lood" and len(pts) <= 20 and b > 1e-6:
+            uv = [((a - u0) * 5 / b, (q.z - z0) / 0.9) for a, q in zip(us, pts)]
+        else:
+            uv = [(a / 1.2, q.z / 1.2) for a, q in zip(us, pts)]
+        for li, t in zip(p.loop_indices, uv):
+            laag[li].uv = t
 
 
 def kleur_betrouwbaarheid(objs):

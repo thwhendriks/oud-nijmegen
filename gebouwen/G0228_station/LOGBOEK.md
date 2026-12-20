@@ -23,6 +23,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-20 | Claude Fable 5.2 | Ronde 15: beide eindgevels naar blad 959-3207 (blinde nissen, dakkapellen); alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 15 | hele bouw 1219 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 16: licht opnieuw: zon uit het hemelmodel, hemel goed om, kleurweergave van het bakken gelijk aan de renders, hemel in de kijker, glas in de perronkap | Zie "wat nog niet klopt" bij ronde 16 | hele bouw 1997 s, waarvan bakken 1570 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 17: echt doorzichtige ruiten: de hal gebakken met daglicht door het glas, doorkijk van buiten naar binnen en van binnen naar buiten | Zie "wat nog niet klopt" bij ronde 17 | hal 667 s, buiten 1989 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 18: het glas-in-lood van de hal ook op de buitenruiten; spiegeling als echt glas | Zie "wat nog niet klopt" bij ronde 18 | hal 670 s, buiten 1997 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -801,3 +802,116 @@ hem zelf aan.
 
 **Rekentijd:** hal bakken 667 s, buitenkant 1989 s (waarvan bakken 1562 s), dertien losse beelden
 van de hal 2150 s. **Werktijd:** ongeveer 3,5 uur.
+
+## Ronde 18: glas-in-lood buiten en spiegeling als echt glas (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: het glas-in-lood van binnen ook buiten gebruiken, en de spiegeling in de ruiten
+realistischer maken.
+
+**Glas-in-lood buiten**
+- De binnenwanden van de hal hebben zeskantig glas-in-lood (patroon `Patroon_matglas` van de
+  interieuragent, vijf tegels over de breedte van een opening, één tegel per 0,9 m hoogte). Dat
+  patroon ligt nu met dezelfde verdeling op de buitenruiten van de hal. De binnenwand neemt zijn
+  openingen over van de schil, dus het lood buiten valt samen met het lood binnen.
+- Daarvoor is al het glas van de hal in de schil `glas_lood` geworden: ook de bovenlichten van de
+  deuren, de twee vensters op de begane grond en de perrondeuren van de hal. Dat was blank glas.
+  De ronde wijzerplaat blijft blank (binnen is dat "uurglas"). Geen maat of opening is gewijzigd.
+- Op de ruiten ligt een tweede UV-laag (`Ruit`, in `render.ruit_uv`); de laag voor het bakken blijft
+  de eerste.
+- In de renders (Cycles) heeft `glas_lood` nu hetzelfde zeskantige patroon in plaats van vierkante
+  ruitjes van 16 cm.
+
+**Spiegeling.** De ruiten waren een spiegel van 30 tot 38%, van elke kant even sterk. Dat is geen glas.
+- Nu is het glas: recht van voren kaatst een ruit ongeveer 8% (twee glasvlakken van elk 4%), onder
+  een schuine hoek loopt dat op naar bijna alles. Dat rekent de kijker zelf uit voor een niet-metaal.
+- Achter dicht glas is het donker, zoals bij een onverlichte kamer overdag.
+- Elk ruitje van het glas-in-lood is een fractie anders gekanteld (ongeveer anderhalve graad) en een enkel
+  ruitje is dof: de spiegeling breekt per ruitje. Blank glas golft licht, zoals getrokken glas.
+- De omgeving waarin de ruiten spiegelen is nu een rondom-beeld met volle lichtsterkte (`lucht.hdr`,
+  1024 x 512) in plaats van een gewone foto: de lucht bij de zon is echt feller dan de bui erachter.
+  De zonneschijf zelf is afgekapt op 300, anders overstraalt hij alles.
+- Bij de ruiten met doorkijk dimt de dekking (40%) ook de spiegeling; die is daar evenveel versterkt.
+
+**Wat je ervan ziet.** De ruiten zijn donkerder dan eerst. Van boven en recht van voren spiegelen ze
+weinig, want daar kaatst glas weinig en ligt er in de spiegelrichting vooral plein. Langs de gevel
+kijkend zie je de lucht erin. Van dichtbij zie je het lood en erachter de hal.
+
+**Wat nog niet klopt (eerlijk)**
+- De zon zelf zie je in deze kijker nooit in een ruit spiegelen: daarvoor zou de camera lager dan
+  de ruit moeten staan, en hij blijft altijd op of boven zijn richtpunt.
+- De spiegeling komt uit één rondom-beeld vanaf één punt (12 m voor de gevel, 8 m hoog). Een ruit
+  ver daarvandaan spiegelt dus niet precies wat er tegenover hem staat. Ray tracing van
+  spiegelingen per beeld kan de kijker niet.
+- Bij doorkijk komt de spiegeling onder een schuine hoek niet verder dan 40% (de dekking); echt glas
+  gaat daar naar bijna 100%.
+- Of de hal buiten glas-in-lood had en op welke ruiten, zegt geen bron die ik heb gezien. Dit volgt
+  de keuze van de interieuragent. De foto's van de voorgevel heb ik er niet opnieuw op nagekeken.
+- De losse beelden van de hal zijn niet opnieuw gerenderd; op `interieur_ingang.png` heeft het
+  bovenlicht van de deur nog blank glas.
+- De eindrender is in `voorbeeld/` teruggebracht tot een palet van 255 kleuren (3,3 naar 1,0 MB), om
+  ruimte te maken voor `lucht.hdr`.
+- Niet getest op een echte telefoon.
+
+**De hal laadde niet op de telefoon (fout van mij, hersteld tijdens deze ronde).** Tim meldde dat de
+binnenkant op de website niet meer laadde: Safari gaf "er heeft zich herhaaldelijk een probleem
+voorgedaan". Dat is een pagina die om geheugen wordt afgesloten. Twee oorzaken, allebei van mij:
+- In ronde 16 en 17 heb ik hemelbeelden van 4096 px toegevoegd, boven de grens van 2048 voor
+  texturen. Ik had dat gemeld, maar de grens bestaat juist voor de telefoon.
+- Bij het wisselen van buiten naar binnen hield de kijker het oude model vast tot het nieuwe geladen
+  was, en bewaarde hij daarna beide.
+
+Wat er nu gebeurt (in `voorbeeld/index.html` en `hulp/publiceer.sh`, direct op de live pagina gezet):
+- Op een telefoon (smal scherm of aanraakbediening) een hemel van 2048 px.
+- Bij het wisselen wordt eerst het oude model losgelaten en dan pas het nieuwe geladen; de kijker
+  bewaart geen eerdere modellen meer.
+- Valt de pagina toch weg tijdens het laden, dan neemt ze de volgende keer lichte modellen met
+  texturen van 1024 px (een kwart van het geheugen). `hulp/maak_klein.py` maakt die bij het
+  publiceren; ze staan niet in `voorbeeld/`.
+
+Gecontroleerd in de browser in telefoonformaat: wisselen heen en terug zonder fouten, en na een
+nagebootste vastloper laadt de pagina de lichte modellen. Niet gecontroleerd op een echte telefoon;
+dat kan alleen Tim. Een meting in telefoonformaat op de Mac zegt niets over het geheugen van een iPhone.
+
+**Rondlopen in de hal** (vraag van Tim, tijdens deze ronde; alleen `voorbeeld/index.html`)
+- Een tik op de vloer en je loopt erheen. Eén vinger slepen blijft rondkijken. Een tik is pas een tik
+  als de vinger minder dan 10 px beweegt en binnen 0,6 s weer omhoog gaat; anders is het kijken.
+  Geen sleepgebaar om te lopen: verticaal slepen is op de pagina scrollen.
+- Zodra de vinger de vloer raakt ligt daar een ring, nog voor het loslaten. Hij ligt plat op de vloer
+  (verder weg kleiner en platter) en vervaagt als je er bent.
+- De beweging is een veer zonder doorschieten, 0,8 s voor een stap tot 1,6 s voor de hele hal. Tik je
+  onderweg ergens anders, dan buigt hij om vanaf waar je bent, met de snelheid die je had.
+- De camera draait nu op een halve meter om het punt waar je staat (was 2,4 m): rondkijken in plaats
+  van om een punt heen lopen. De knoppen bovenin lopen naar vaste plekken; dat is ook de weg voor
+  toetsenbord en schermlezer.
+- Je blijft 0,9 m van de wanden. Op een wand, het loket of een bank tikken doet niets.
+- Wie "minder beweging" heeft aangezet, krijgt een korte overvloeiing in plaats van de rit.
+- De eerste keer ligt er een ring met "Tik op de vloer om te lopen" op de vloer.
+
+Gebruikte skills van Emil: gestures (tik tegen slepen, volgen van de vinger), apple-design (reactie
+bij het neerzetten, veer zonder doorschieten, vertrekken vanaf de huidige plek), interrupt-ui (omkeren
+halverwege), mobile-native (raakvlakken, geheugen) en animate (mag dit bewegen, minder beweging).
+
+Getest in de browser in telefoonformaat, met echte muisklikken als tik:
+
+| Waar | Onderbroken door | Wat er gebeurde | Oordeel |
+|---|---|---|---|
+| Lopen naar links | Tik rechts na 0,4 s | Boog om zonder sprong; grootste stap 0,31 m per 50 ms, daarna naar het nieuwe doel | goed |
+| Stilstaan | Horizontaal slepen van 140 px | Draaide, liep niet, geen ring | goed |
+| Stilstaan | Tik op het loket | Niets | goed |
+| Wisselen naar buiten tijdens lopen | | Niet getest | open |
+
+Wat nog niet klopt: je loopt door de lage afzethekken voor het loket heen (alleen wanden houden je
+tegen); het uitzicht door de ruiten is gemaakt vanaf het midden en verschuift niet mee; met twee
+vingers of een echt sleepgebaar op een telefoon is het niet getest, en "minder beweging" ook niet.
+
+**Gemeten na de bouw van ronde 18**
+
+| | Buiten | De hal | Grens |
+|---|---|---|---|
+| Driehoeken op het scherm | 196.578 | 193.711 | 200.000 |
+| Omvang | 12,7 MB + 1,4 MB omgeving en hemel | 6,6 MB + 0,4 MB uitzicht | 15 MB |
+| Lichte versie voor telefoons (bij publiceren) | 6,1 MB | 4,5 MB | |
+| Beelden per seconde (browser, Mac mini M1) | 60 | 60 (in ronde 17 gemeten) | |
+
+`voorbeeld/` is 38,1 MB. **Rekentijd:** hal 670 s, buitenkant 1997 s (waarvan bakken 1563 s).
+**Werktijd:** ongeveer 3 uur, met het herstel voor de telefoon en het rondlopen erbij.

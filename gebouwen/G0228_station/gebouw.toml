@@ -537,7 +537,14 @@ plas_doorzicht = 0.6
 # gemaakt vanuit het midden van de hal. Buiten: de ruiten van de hal zijn half doorzichtig en erachter
 # staat de hal zelf, sterk vereenvoudigd (voorbeeld/_bak/hal_schim.glb, niet in git: bak eerst het interieur).
 ramen_doorzichtig = true
-ruit_dekking_buiten = 0.3
+ruit_dekking_buiten = 0.4
+# Spiegeling in de ruiten: echt glas in plaats van een spiegel. Recht van voren kaatst een ruit weinig
+# (twee glasvlakken, samen ongeveer 8%: twee keer de 4% van één vlak), onder een schuine hoek veel.
+# De omgeving waarin de ruiten spiegelen is een rondom-beeld met volle lichtsterkte (lucht.hdr), afgekapt op
+# de hoogste waarde: de zonneschijf zelf zou anders alles overstralen. Vrije keuzes, geen bron.
+glas_weerkaatsing = 2.0
+omgeving_px = 1024
+omgeving_hoogste_waarde = 300.0
 ruit_dekking_binnen = 0.14
 bak_belichting_interieur_stops = 4.3
 schim_driehoeken = 14500

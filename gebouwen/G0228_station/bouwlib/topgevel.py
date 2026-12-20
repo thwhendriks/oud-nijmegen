@@ -159,7 +159,7 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, zluifel):
 
     ops = []
     for a in r["raamassen_m"]:
-        ops.append(dict(u=a, b=r["deur_breedte_m"], z0=vloer, z1=vloer + deur_h, boog=0.3, soort="deur", glas="glas", delen=2, deur_h=deur_h - 0.55))
+        ops.append(dict(u=a, b=r["deur_breedte_m"], z0=vloer, z1=vloer + deur_h, boog=0.3, soort="deur", glas="glas_lood", delen=2, deur_h=deur_h - 0.55))
         zgeb = r["raam_geboorte_m"] - (r.get("raam_midden_lager_m", 0) if abs(a) < 0.01 else 0)
         ops.append(dict(u=a, b=r["raam_breedte_m"], z0=r["raam_dorpel_m"], z1=zgeb, boog=r["raam_boog_m"], glas="glas_lood", delen=2,
                         kalf=[zgeb, r["raam_dorpel_m"] + 1.35, r["raam_dorpel_m"] + 2.6]))

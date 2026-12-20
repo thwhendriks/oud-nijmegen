@@ -93,9 +93,9 @@ def middenbouw(B, D):
             if (a < 0) != (kant < 0):
                 continue
             if soort == "deur":
-                o.append(dict(u=a, b=m["deur_breedte_m"], z0=vl, z1=m["bovenlicht_top_m"], soort="deur", glas="glas", delen=2, deur_h=m["deur_hoogte_m"], kalf=[zdeur + 0.12]))
+                o.append(dict(u=a, b=m["deur_breedte_m"], z0=vl, z1=m["bovenlicht_top_m"], soort="deur", glas="glas_lood", delen=2, deur_h=m["deur_hoogte_m"], kalf=[zdeur + 0.12]))
             else:
-                o.append(dict(u=a, b=m["bg_raam_breedte_m"], z0=m["bg_raam_dorpel_m"], z1=m["bovenlicht_top_m"], glas="glas", delen=2, kalf=[zdeur + 0.12]))
+                o.append(dict(u=a, b=m["bg_raam_breedte_m"], z0=m["bg_raam_dorpel_m"], z1=m["bovenlicht_top_m"], glas="glas_lood", delen=2, kalf=[zdeur + 0.12]))
         return o
 
     gevel(B, st, "baksteen", xl, rl, 0, zg, ops_zij(m["raamassen_links_m"], -1), banden)
@@ -443,7 +443,9 @@ def perronzijde(B, D, stramien):
     s0, stap = stramien["as_eerste_m"], stramien["as_stap_m"]
     assen = list(p["assen_midden_m"]) + [-(s0 + k * stap) for k in range(p["assen_links_aantal"])] + [s0 + k * stap for k in range(p["assen_rechts_aantal"])]
     zd = hp + p["deur_hoogte_m"]
-    arcade = [dict(u=-x, b=p["opening_breedte_m"], z0=hp, z1=p["opening_geboorte_m"], boog=p["opening_boog_m"], soort="deur", glas="glas", delen=2,
+    # de openingen van de hal hebben glas-in-lood, net als binnen; de rest blank glas
+    arcade = [dict(u=-x, b=p["opening_breedte_m"], z0=hp, z1=p["opening_geboorte_m"], boog=p["opening_boog_m"], soort="deur",
+                   glas="glas_lood" if m["x_links_m"] < x < m["x_rechts_m"] else "glas", delen=2,
                    deur_h=p["deur_hoogte_m"], kalf=[zd + 0.1]) for x in assen]
     xa, xb = D["linkerpaviljoen"]["x_links_m"], D["rechterpaviljoen"]["x_rechts_m"]
     plint = [(0.0, hp + 0.9, 0.06, "hardsteen")]

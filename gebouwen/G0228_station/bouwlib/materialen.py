@@ -230,8 +230,16 @@ def glas(naam="glas", lood=False, doorzichtig=False):
     m, k, b = _basis(naam)
     vec, s = _gevelcoord(k)
     breed, hoog = 0.16, 0.16
+    is_lood = None
     if lood:
-        r = _per_steen(k, vec, breed, hoog, offset=0.0)
+        # het zeskantige glas-in-lood van de hal (interieur_materialen.tegelbeeld), op de UV-laag 'Ruit'
+        beeld = bpy.data.images.get("Patroon_matglas")
+        if beeld is None:
+            from . import interieur_materialen
+            beeld = interieur_materialen.tegelbeeld("matglas")
+        patroon = k.n("ShaderNodeTexImage", {"image": beeld}, {0: k.n("ShaderNodeUVMap", {"uv_map": "Ruit"}).outputs[0]})
+        r = k.n("ShaderNodeRGBToBW", ins={0: patroon.outputs[0]}).outputs[0]      # per ruitje een andere tint
+        is_lood = k.math("LESS_THAN", r, 0.06)
     else:
         # blank glas: de roeden zijn geometrie en vallen niet samen met een raster, dus hier loopt het
         # verschil tussen de ruiten vloeiend (elke meter een ander stuk van de golving)
@@ -246,10 +254,8 @@ def glas(naam="glas", lood=False, doorzichtig=False):
     onder = k.ramp(k.math("FRACT", k.math("DIVIDE", s.outputs[2], hoog)), 0.25, 0.0)   # vuil onderin elke ruit
     aanslag = k.math("ADD", k.math("MULTIPLY", dof, 0.5), k.math("MULTIPLY", vuil, k.math("ADD", 0.25, k.math("MULTIPLY", onder, 0.5))), klem=True)
     if lood:
-        t = k.n("ShaderNodeTexBrick", {"offset": 0.0}, {"Vector": vec, "Color1": (0.035, 0.045, 0.045, 1), "Color2": (0.05, 0.06, 0.055, 1), "Mortar": (0.03, 0.03, 0.03, 1),
-                                                        "Scale": 1.0, "Mortar Size": 0.012, "Mortar Smooth": 0.0, "Bias": 0.0, "Brick Width": 0.16, "Row Height": 0.16})
-        basis = t.outputs[0]
-        ruw = k.math("ADD", k.math("MULTIPLY", t.outputs[1], 0.5), 0.08)
+        basis = k.mix(is_lood, (0.04, 0.05, 0.05, 1), (0.03, 0.03, 0.03, 1))
+        ruw = k.math("ADD", k.math("MULTIPLY", is_lood, 0.5), 0.08)
     else:
         basis = (0.02, 0.025, 0.028, 1)
         ruw = 0.04

@@ -189,11 +189,15 @@ def _uv(ob, hoek=66.0, marge=0.004, gewicht=None):
     vlakken in de textuur. Grote effen vlakken (perron, perronkap, zinken plat dak) krijgen zo minder
     pixels per meter, en de gevels, waar licht en schaduw fijn getekend zijn, meer."""
     _kies(ob)
+    me = ob.data
+    if "UVMap" not in me.uv_layers:
+        me.uv_layers.new(name="UVMap")
+    me.uv_layers["UVMap"].active = True          # de laag 'Ruit' met het glaspatroon blijft ongemoeid
+    me.uv_layers["UVMap"].active_render = True
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(hoek), island_margin=marge, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
     bpy.ops.object.mode_set(mode="OBJECT")
-    me = ob.data
     namen = [m.name for m in me.materials]
     if not gewicht or not any(n in gewicht for n in namen):
         return
@@ -420,11 +424,15 @@ def _bewerk_glb(pad, functie):
     return j
 
 
-def _omgevingsbeeld(scene, zichtbaar, pad, standpunt=(0.0, -12.0, 8.0), breed=2048, schaduw=False, stops=None):
+def _omgevingsbeeld(scene, zichtbaar, pad, standpunt=(0.0, -12.0, 8.0), breed=2048, schaduw=False, stops=None, hdr=None):
     """Rondom-opname (equirectangulair) van lucht en plein, voor de spiegelingen in de kijker.
     Het midden van het beeld kijkt naar +X, rechts daarvan ligt -Y: zo leest three.js het.
     schaduw: wat niet in 'zichtbaar' staat verdwijnt alleen voor de camera en houdt zijn schaduw.
-    stops: eigen belichting voor dit beeld."""
+    stops: eigen belichting voor dit beeld.
+    hdr: (stops, hoogste waarde). Het beeld wordt dan met zijn volle lichtsterkte bewaard (Radiance .hdr),
+    zodat de zon in een ruit ook echt fel spiegelt. De waarden worden geschaald naar de belichting van
+    het gebakken licht en afgekapt op de hoogste waarde: de zonneschijf zelf is tienduizenden keren
+    feller dan de lucht en zou anders alles overstralen."""
     cam = bpy.data.cameras.new("rondom")
     cam.type = "PANO"
     try:
@@ -450,11 +458,35 @@ def _omgevingsbeeld(scene, zichtbaar, pad, standpunt=(0.0, -12.0, 8.0), breed=20
     oud = (scene.camera, r.resolution_x, r.resolution_y, r.filepath, r.image_settings.file_format, scene.cycles.samples)
     scene.camera = ob
     r.resolution_x, r.resolution_y = breed, breed // 2
-    r.filepath = pad
-    r.image_settings.file_format = "JPEG"
-    r.image_settings.quality = 88
+    diepte = r.image_settings.color_depth
+    if hdr:
+        r.filepath = pad + ".exr"
+        r.image_settings.file_format = "OPEN_EXR"
+        r.image_settings.color_depth = "32"
+    else:
+        r.filepath = pad
+        r.image_settings.file_format = "JPEG"
+        r.image_settings.quality = 88
     scene.cycles.samples = 24
     bpy.ops.render.render(write_still=True)
+    if hdr:
+        ruw = bpy.data.images.load(pad + ".exr")
+        w_, h_ = ruw.size
+        a = np.empty(w_ * h_ * 4, dtype=np.float32)
+        ruw.pixels.foreach_get(a)
+        a = a.reshape(h_, w_, 4)
+        a[..., :3] = np.clip(np.nan_to_num(a[..., :3]) * (2.0 ** hdr[0]), 0.0, hdr[1])
+        a[..., 3] = 1.0
+        vol = bpy.data.images.new("omgeving_hdr", w_, h_, alpha=False, float_buffer=True)
+        vol.pixels.foreach_set(a.ravel())
+        vol.filepath_raw = pad
+        vol.file_format = "HDR"
+        vol.save()
+        bpy.data.images.remove(vol)
+        bpy.data.images.remove(ruw)
+        os.remove(pad + ".exr")
+    r.image_settings.file_format = oud[4]
+    r.image_settings.color_depth = diepte
     scene.camera, r.resolution_x, r.resolution_y, r.filepath, r.image_settings.file_format, scene.cycles.samples = oud
     scene.view_settings.exposure = oude_stops
     for o in verborgen:
@@ -464,6 +496,117 @@ def _omgevingsbeeld(scene, zichtbaar, pad, standpunt=(0.0, -12.0, 8.0), breed=20
             o.hide_render = False
     bpy.data.objects.remove(ob)
     bpy.data.cameras.remove(cam)
+
+
+def _ruitbeelden(map_uit, dekking):
+    """De texturen voor het glas in de kijker, uit het patroon van de hal (Patroon_matglas):
+    kleur met dekking (lood dicht, ruitjes doorzichtig), ruwheid (lood mat, glas glad, een enkel ruitje dof),
+    en een normaalbeeld waarin elk ruitje een fractie anders gekanteld is: zo breekt de spiegeling per
+    ruitje, zoals bij echt glas-in-lood. Voor blank glas een normaalbeeld met de golving van getrokken glas."""
+    rng = np.random.default_rng(1894)
+    bron = bpy.data.images.get("Patroon_matglas")
+    if bron is None:
+        from . import interieur_materialen
+        bron = interieur_materialen.tegelbeeld("matglas")
+    w0, h0 = bron.size
+    pa = np.empty(w0 * h0 * 4, dtype=np.float32)
+    bron.pixels.foreach_get(pa)
+    pa = np.kron(pa.reshape(h0, w0, 4), np.ones((2, 2, 1), dtype=np.float32))      # twee keer zo fijn
+    h, w = pa.shape[:2]
+    grijs = pa[..., :3].mean(axis=2)
+    lood = np.clip((0.45 - grijs) / 0.25, 0, 1)
+    # elk ruitje een nummer: aaneengesloten glas, de tegel loopt rond
+    nummer = np.zeros((h, w), dtype=np.int32)
+    glas = lood < 0.5
+    aantal = 0
+    for y0 in range(h):
+        for x0 in range(w):
+            if glas[y0, x0] and not nummer[y0, x0]:
+                aantal += 1
+                nummer[y0, x0] = aantal
+                stapel = [(y0, x0)]
+                while stapel:
+                    y, x = stapel.pop()
+                    for yy, xx in (((y + 1) % h, x), ((y - 1) % h, x), (y, (x + 1) % w), (y, (x - 1) % w)):
+                        if glas[yy, xx] and not nummer[yy, xx]:
+                            nummer[yy, xx] = aantal
+                            stapel.append((yy, xx))
+    kantel = np.vstack([[0.0, 0.0], rng.normal(0.0, 0.022, (aantal, 2))])            # per richting ongeveer 1,3 graad
+    ruw_r = np.concatenate([[0.6], np.where(rng.random(aantal) < 0.07, 0.32, rng.uniform(0.035, 0.09, aantal))])
+    nx, ny = kantel[nummer, 0] * (1 - lood), kantel[nummer, 1] * (1 - lood)
+    nz = np.sqrt(np.clip(1 - nx * nx - ny * ny, 0, 1))
+
+    def bewaar(naam, a, kleurruimte="sRGB", alfa=False):
+        im = bpy.data.images.new(naam, a.shape[1], a.shape[0], alpha=alfa)
+        im.colorspace_settings.name = kleurruimte
+        if alfa:
+            im.alpha_mode = "STRAIGHT"
+        im.pixels.foreach_set(np.ascontiguousarray(a, dtype=np.float32).ravel())
+        im.filepath_raw = os.path.join(map_uit, naam + ".png")
+        im.file_format = "PNG"
+        im.save()
+        return im
+
+    kleur = np.ones((h, w, 4), dtype=np.float32)
+    kleur[..., :3] = np.array([0.10, 0.115, 0.13]) * (1 - lood[..., None]) + np.array([0.11, 0.115, 0.12]) * lood[..., None]
+    kleur[..., 3] = dekking + (1 - dekking) * lood
+    mr = np.ones((h, w, 4), dtype=np.float32)
+    mr[..., 1] = ruw_r[nummer] * (1 - lood) + 0.6 * lood
+    mr[..., 2] = 0.0
+    normaal = np.ones((h, w, 4), dtype=np.float32)
+    normaal[..., 0], normaal[..., 1], normaal[..., 2] = 0.5 + 0.5 * nx, 0.5 + 0.5 * ny, 0.5 + 0.5 * nz
+    # golving van blank glas: een som van golven die precies in de tegel passen
+    n = 256
+    yy, xx = np.mgrid[0:n, 0:n] / n
+    hoogte = np.zeros((n, n))
+    for _ in range(14):
+        kx, ky = rng.integers(-4, 5), rng.integers(1, 5)
+        hoogte += rng.uniform(0.3, 1.0) / (abs(kx) + ky) * np.sin(2 * np.pi * (kx * xx + ky * yy) + rng.uniform(0, 6.28))
+    gx = (np.roll(hoogte, -1, axis=1) - np.roll(hoogte, 1, axis=1)) * n / 2
+    gy = (np.roll(hoogte, -1, axis=0) - np.roll(hoogte, 1, axis=0)) * n / 2
+    sterkte = 0.018 / max(1e-6, float(np.sqrt(gx * gx + gy * gy).mean()))           # gemiddeld ongeveer 1 graad
+    gx, gy = -gx * sterkte, -gy * sterkte
+    golf = np.ones((n, n, 4), dtype=np.float32)
+    golf[..., 0], golf[..., 1], golf[..., 2] = 0.5 + 0.5 * gx, 0.5 + 0.5 * gy, 0.5 + 0.5 * np.sqrt(np.clip(1 - gx * gx - gy * gy, 0, 1))
+    return dict(kleur=bewaar("ruit_lood_kleur", kleur, alfa=True), mr=bewaar("ruit_lood_ruwheid", mr, "Non-Color"),
+                normaal=bewaar("ruit_lood_normaal", normaal, "Non-Color"), golf=bewaar("ruit_golf_normaal", golf, "Non-Color"))
+
+
+def _glasmateriaal(naam, beelden, lood, doorkijk, dekking):
+    """Glas voor de kijker: geen spiegel maar glas. Recht van voren kaatst het weinig, onder een schuine
+    hoek veel (dat regelt de kijker zelf voor een niet-metaal). Achter dicht glas is het donker."""
+    m, nt, b = _principled(naam)
+    b.inputs["Metallic"].default_value = 0.0
+    b.inputs["Roughness"].default_value = 0.05
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    uv.uv_map = "Ruit"
+
+    def beeld(im, kleurruimte=None):
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = im
+        nt.links.new(uv.outputs[0], t.inputs["Vector"])
+        return t
+
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.uv_map = "Ruit"
+    nt.links.new(beeld(beelden["normaal" if lood else "golf"]).outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs[0], b.inputs["Normal"])
+    if lood:
+        kl = beeld(beelden["kleur"])
+        nt.links.new(kl.outputs["Color"], b.inputs["Base Color"])
+        if doorkijk:
+            nt.links.new(kl.outputs["Alpha"], b.inputs["Alpha"])
+        los = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(beeld(beelden["mr"]).outputs["Color"], los.inputs[0])
+        nt.links.new(los.outputs[1], b.inputs["Roughness"])
+        nt.links.new(los.outputs[2], b.inputs["Metallic"])
+    else:
+        b.inputs["Base Color"].default_value = (0.012, 0.014, 0.017, 1)
+        if doorkijk:
+            b.inputs["Alpha"].default_value = dekking
+    if doorkijk:
+        _doorschijnend(m)
+    return m
 
 
 def _onverlicht(naam, beeld):
@@ -538,9 +681,12 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
 
     # welke vlakken zijn ruiten: die krijgen straks een spiegelend materiaal
     ruiten = {}
+    glasnamen = {}       # per bouwdeel: vlaknummer -> "glas" of "glas_lood"
+    beelden_glas = None
     for naam, k in werk.items():
         namen = [m.name for m in k.data.materials]
         ruiten[naam] = [p.index for p in k.data.polygons if namen[p.material_index] in ("glas", "glas_lood")]
+        glasnamen[naam] = {i: namen[k.data.polygons[i].material_index] for i in ruiten[naam]}
     # Doorkijk: de ruiten van de hal zijn echt doorzichtig en erachter staat de hal zelf, sterk vereenvoudigd
     # (hal_schim.glb, gemaakt bij het bakken van het interieur). Zonder dat bestand blijven ze spiegelen.
     schim_pad = os.path.join(map_uit, "hal_schim.glb")
@@ -555,10 +701,12 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         print(f"WEB: doorkijk op de hal door {sum(len(v) for v in open_ruiten.values())} ruiten", flush=True)
     elif web.get("ramen_doorzichtig"):
         print("WEB: geen hal_schim.glb gevonden; bak eerst het interieur (--interieur --web). De ruiten van de hal spiegelen.", flush=True)
+    open_set = {n_: set(v) for n_, v in open_ruiten.items()}
 
     # omgeving voor de spiegelingen: lucht en plein, zonder het gebouw
     if spiegel:
-        _omgevingsbeeld(scene, [werk["plein"]], os.path.join(os.path.dirname(pad), "lucht.jpg"))
+        _omgevingsbeeld(scene, [werk["plein"]], os.path.join(os.path.dirname(pad), "lucht.hdr"), breed=int(web.get("omgeving_px", 1024)),
+                        hdr=(g.get("licht", {}).get("belichting", 0.0), web.get("omgeving_hoogste_waarde", 300.0)))
     # de hemel zelf, zonder plein of gebouw: de achtergrond in de kijker, uit dezelfde wereld als het licht
     if web.get("hemel_px", 0):
         _omgevingsbeeld(scene, [], os.path.join(os.path.dirname(pad), "hemel.jpg"), breed=int(web["hemel_px"]))
@@ -582,12 +730,30 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         opp = sum(p.area for p in k.data.polygons)
         px = groot if opp >= grens_opp else klein
         _uv(k, gewicht=None if naam in ("plein", "stoffering") else web.get("texeldichtheid"))
+        nat = spiegel and naam == "plein"
+        # Proeven aan het glas of de kijker: met BAK_HERGEBRUIK=1 worden de gebakken beelden van de vorige
+        # keer opnieuw gebruikt (zelfde gaas geeft dezelfde uitleg in de textuur). Niet voor een eindbouw.
+        oud_beeld = os.path.join(map_uit, f"{naam}.jpg")
+        if os.environ.get("BAK_HERGEBRUIK") and os.path.exists(oud_beeld) and (not nat or os.path.exists(os.path.join(map_uit, "plein_masker.png"))):
+            uit = bpy.data.images.load(oud_beeld)
+            if uit.size[0] == px:
+                resultaten[naam] = uit
+                if nat:
+                    masker = bpy.data.images.load(os.path.join(map_uit, "plein_masker.png"))
+                    masker.colorspace_settings.name = "Non-Color"
+                    masker.alpha_mode = "STRAIGHT"
+                    a = np.empty(px * px * 4, dtype=np.float32)
+                    uit.pixels.foreach_get(a)
+                    helder = a.reshape(-1, 4)[:, :3]
+                    grondkleur = [float(v) for v in helder[helder.mean(axis=1) > 0.3].mean(axis=0)]
+                print(f"BAK {naam}: hergebruikt", flush=True)
+                continue
+            bpy.data.images.remove(uit)
         im = bpy.data.images.new("bak_" + naam, px, px, alpha=False, float_buffer=True)
         im.colorspace_settings.name = "Linear Rec.709" if agx else "Non-Color"
         for m in k.data.materials:
             doelknopen[m.name].image = im
         _kies(k)
-        nat = spiegel and naam == "plein"
         # het natte plein: de glans komt live in de kijker en wordt daarom niet meegebakken
         passen = {"EMIT", "DIRECT", "INDIRECT", "DIFFUSE"} if nat else {"EMIT", "DIRECT", "INDIRECT", "DIFFUSE", "GLOSSY", "TRANSMISSION"}
         bpy.ops.object.bake(type="COMBINED", pass_filter=passen, margin=6, use_clear=True)
@@ -697,25 +863,22 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
                 if max(vz[i] for i in p.vertices) > 0.01:
                     idx[p.index] = 1
         if spiegel and ruiten[naam]:
-            # ruiten: donker spiegelend glas; de kijker spiegelt er de lucht en het plein in (lucht.jpg)
-            gm, gnt, gb = _principled(f"webglas_{naam}_{klasse}")
-            gb.inputs["Base Color"].default_value = (*web.get("glas_spiegeling", [0.30, 0.34, 0.38]), 1)
-            gb.inputs["Metallic"].default_value = 1.0
-            gb.inputs["Roughness"].default_value = web.get("glas_ruwheid", 0.06)
-            k.data.materials.append(gm)
+            # Ruiten: echt glas in plaats van een spiegel. Vier soorten: blank of glas-in-lood, dicht of met
+            # doorkijk op de hal. Glas-in-lood is het patroon van de binnenwanden van de hal.
+            if beelden_glas is None:
+                beelden_glas = _ruitbeelden(map_uit, web.get("ruit_dekking_buiten", 0.4))
+            namen_k = glasnamen[naam]
+            pol = k.data.polygons
+            soorten = {}
             for i in ruiten[naam]:
-                idx[i] = 1
-            if open_ruiten.get(naam):
-                # ruiten van de hal: half doorzichtig, ze spiegelen nog wel
-                om, ont, obs_ = _principled(f"webglas_open_{naam}_{klasse}")
-                obs_.inputs["Base Color"].default_value = (*web.get("glas_spiegeling", [0.30, 0.34, 0.38]), 1)
-                obs_.inputs["Metallic"].default_value = 1.0
-                obs_.inputs["Roughness"].default_value = web.get("glas_ruwheid", 0.06)
-                obs_.inputs["Alpha"].default_value = web.get("ruit_dekking_buiten", 0.42)
-                _doorschijnend(om)
-                k.data.materials.append(om)
-                for i in open_ruiten[naam]:
-                    idx[i] = len(k.data.materials) - 1
+                lood = namen_k[i] == "glas_lood" and len(pol[i].vertices) <= 20
+                door = i in open_set.get(naam, ())
+                sleutel = ("lood_" if lood else "") + ("open_" if door else "")
+                if sleutel not in soorten:
+                    gm = _glasmateriaal(f"webglas_{sleutel}{naam}_{klasse}", beelden_glas, lood, door, web.get("ruit_dekking_buiten", 0.4))
+                    k.data.materials.append(gm)
+                    soorten[sleutel] = len(k.data.materials) - 1
+                idx[i] = soorten[sleutel]
         k.data.polygons.foreach_set("material_index", idx)
         k.name = naam + "_web"
 
@@ -760,12 +923,22 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     if spiegel:
         def pas_aan(j):
             for mat in j["materials"]:
-                if mat["name"].startswith("webglas_open_"):
+                if mat["name"].startswith("webglas_"):
+                    # Twee glasvlakken (voor- en achterkant van de ruit) kaatsen samen ongeveer 8% recht van voren.
+                    # Bij doorkijk dimt de dekking ook de spiegeling; die wordt daarom evenveel versterkt.
                     pbr = mat.setdefault("pbrMetallicRoughness", {})
-                    kleur = list(pbr.get("baseColorFactor", [*web.get("glas_spiegeling", [0.30, 0.34, 0.38]), 1]))
-                    kleur[3] = web.get("ruit_dekking_buiten", 0.42)
-                    pbr["baseColorFactor"] = kleur
-                    mat["alphaMode"] = "BLEND"
+                    door = "open_" in mat["name"]
+                    dek = web.get("ruit_dekking_buiten", 0.4)
+                    sterkte = web.get("glas_weerkaatsing", 2.0) / (dek if door else 1.0)
+                    mat.setdefault("extensions", {})["KHR_materials_specular"] = {"specularFactor": 1.0, "specularColorFactor": [sterkte] * 3}
+                    if door:
+                        mat["alphaMode"] = "BLEND"
+                        if "baseColorTexture" not in pbr:
+                            kleur = list(pbr.get("baseColorFactor", [0.012, 0.014, 0.017, 1]))
+                            kleur[3] = dek
+                            pbr["baseColorFactor"] = kleur
+                    else:
+                        mat.pop("alphaMode", None)
                 if not mat["name"].startswith("webnat_"):
                     continue
                 pbr = mat.setdefault("pbrMetallicRoughness", {})
@@ -784,6 +957,8 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
                 else:
                     pbr["metallicFactor"] = 0.0
             j["extensionsUsed"] = [e for e in j.get("extensionsUsed", []) if e != "KHR_materials_emissive_strength"] or j.get("extensionsUsed", [])
+            if "KHR_materials_specular" not in j["extensionsUsed"]:
+                j["extensionsUsed"].append("KHR_materials_specular")
         _bewerk_glb(pad, pas_aan)
 
     drie = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in uitvoer)
