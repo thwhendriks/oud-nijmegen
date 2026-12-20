@@ -53,6 +53,20 @@ def topgevel(B, st, uc, breedte, z_voet, z_top, raam=None, banden=(), mat="bakst
         B.sdoos(st, mat, u0, u1, z_voet, z_voet + 0.01, -0.3, 0)
 
 
+def knip_buiten(B, i0, vlakken):
+    """Houdt van de vlakken vanaf i0 alleen wat buiten een convex volume ligt.
+    vlakken: [(punt, normaal naar buiten), ...]; het volume is alles wat binnen al die vlakken ligt."""
+    from mathutils import Vector
+    bron = B.v[i0:]
+    del B.v[i0:]
+    for k, (p, n) in enumerate(vlakken):
+        j0 = B.merk()
+        B.v.extend((m, list(q)) for m, q in bron)
+        B.knip(j0, p, -Vector(n))
+        for (p2, n2) in vlakken[:k]:
+            B.knip(j0, p2, n2)
+
+
 # ------------------------------------------------------------ middenbouw
 
 def middenbouw(B, D):
@@ -94,8 +108,15 @@ def middenbouw(B, D):
     gevel(B, sr_, "baksteen", 0, dp, 0, zg, ops_z, banden)
     kroonlijst(B, sr_, 0, dp, zg)
 
-    # hoofddak
+    # hoofddak; wat binnen het dwarsdak van het risaliet valt wordt weggeknipt, zodat de hal eronder vrij blijft
+    i_dak = B.merk()
     (ins, insz), znok = schilddak(B, "lei", xl - 0.3, xr + 0.3, -0.3, dp + 0.3, zg, m["dakhelling_graden"], zn, helling_zij=m["dakhelling_zij_graden"])
+    a_dw, h_dw = 0 - (rl - 0.2), (zt - 0.35) - zr
+    ya_dw = r["dak_diepte_m"]
+    yn_dw = max(2.0, ya_dw - 5.0)
+    knip_buiten(B, i_dak, [((rl, 0, 0), (-1, 0, 0)), ((rr, 0, 0), (1, 0, 0)),
+                           ((rl - 0.2, 0, zr), (-h_dw, 0, a_dw)), ((rr + 0.2, 0, zr), (h_dw, 0, a_dw)),
+                           ((0, yn_dw, zt - 0.35), (0, h_dw, ya_dw - yn_dw))])
     nokkam(B, (xl - 0.3 + insz, -0.3 + ins, znok), (rl, -0.3 + ins, znok))
     nokkam(B, (rr, -0.3 + ins, znok), (xr + 0.3 - insz, -0.3 + ins, znok))
     if B.detail >= 1:

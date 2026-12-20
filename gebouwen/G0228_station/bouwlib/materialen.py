@@ -130,7 +130,7 @@ def lei(naam="lei", donker=(0.032, 0.036, 0.043, 1), licht=(0.055, 0.06, 0.068, 
     return m
 
 
-def glas(naam="glas", lood=False):
+def glas(naam="glas", lood=False, doorzichtig=False):
     m, k, b = _basis(naam)
     vec, s = _gevelcoord(k)
     golf = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 2.5 if not lood else 9.0, "Detail": 1.0}).outputs[0]
@@ -146,6 +146,16 @@ def glas(naam="glas", lood=False):
         b.inputs["Roughness"].default_value = 0.06
     b.inputs["Specular IOR Level"].default_value = 0.9
     m.diffuse_color = (0.03, 0.04, 0.045, 1)
+    if doorzichtig:
+        # voor het interieur: glas waar licht en blik doorheen gaan (schakelaar [schil] in gebouw.toml)
+        for l in list(b.inputs["Base Color"].links):
+            k.nt.links.remove(l)
+        b.inputs["Base Color"].default_value = (0.85, 0.9, 0.88, 1) if not lood else (0.75, 0.8, 0.7, 1)
+        b.inputs["Transmission Weight"].default_value = 1.0
+        b.inputs["Specular IOR Level"].default_value = 0.5
+        for l in list(b.inputs["Roughness"].links):
+            k.nt.links.remove(l)
+        b.inputs["Roughness"].default_value = 0.02 if not lood else 0.18
     return m
 
 
@@ -208,7 +218,7 @@ def dakpan(naam="dakpan"):
 BETROUWBAARHEID = {"A": (0.10, 0.50, 0.12, 1), "B": (0.85, 0.65, 0.05, 1), "C": (0.70, 0.07, 0.05, 1), "omgeving": (0.35, 0.35, 0.35, 1)}
 
 
-def maak_alle(kleuren=None):
+def maak_alle(kleuren=None, schil=None):
     """Maakt alle materialen. kleuren: tabel [kleuren] uit gebouw.toml (lineair RGB)."""
     kl = kleuren or {}
 
@@ -221,8 +231,9 @@ def maak_alle(kleuren=None):
     natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5)
     lei("lei", lappen=0.4)
     lei("luifeldak", lappen=0.15)
-    glas("glas")
-    glas("glas_lood", lood=True)
+    dz = bool((schil or {}).get("glas_doorzichtig", False))
+    glas("glas", doorzichtig=dz)
+    glas("glas_lood", lood=True, doorzichtig=dz)
     effen("zink", c("zink", (0.30, 0.32, 0.33)), 0.45, 0.5, vuil=0.3)
     effen("lood", (0.13, 0.14, 0.15, 1), 0.5, 0.3, vuil=0.2)
     effen("gietijzer", c("gietijzer", (0.025, 0.04, 0.03)), 0.42, 0.2)

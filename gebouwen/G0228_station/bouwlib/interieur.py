@@ -28,6 +28,8 @@ class Plan:
         self.diep = m["diepte_m"]
         self.achter = self.diep - d
         self.z, self.top = m["hoogte_vloer_m"], m["hoogte_goot_m"] - vrij
+        # De middelste strook ligt onder het dwarsdak van het risaliet en loopt hoger op (F33161).
+        self.midtop = self.top + self.data["gewelf"]["rijzing_m"] + .12
         zuil = self.data["zuilen"]
         self.voor = self.diep*zuil["fractie"]
         self.na = self.diep-self.voor
@@ -54,6 +56,11 @@ class Plan:
                    verschuiving=(0, .09), beeld_px=(16, 9))
 
 
+        # F33161: vanuit het rechter zijveld schuin naar de voorwand, wijzerplaat links van de zuil
+        yield dict(naam="F33161", positie_m=(self.b+1.9, self.diep*.58, self.z+1.6),
+                   kijk_graden=(-117, 0, 0), brandpunt_mm=16, verschuiving=(0, .26), beeld_px=(16, 9))
+        yield dict(naam="wijzerplaat", positie_m=(.9, self.diep*.66, self.z+1.7),
+                   kijk_graden=(-93, 27, 0), brandpunt_mm=17, beeld_px=(16, 9))
         yield dict(naam="kapiteel", positie_m=(self.b-1.6, self.voor+1.95, self.kapiteel-.845),
                    kijk_graden=(-57, 6, 0), brandpunt_mm=31, beeld_px=(16, 9),
                    scherptediepte_m=2.05, diafragma=5.6)
@@ -93,6 +100,11 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte):
         links, rechts = min(u for u, z in rand), max(u for u, z in rand)
         if links < 0 or rechts > lengte or min(z for u, z in rand) >= top:
             continue
+        if rechts-links < .3:
+            continue        # de naaf van het ronde venster is geen opening
+        if max(z for u, z in rand) > top:
+            # Een opening die boven de wand uitsteekt krijgt geen binnenopening.
+            continue
         gaten.append((links, rechts, rand, ds[0]))
 
     def vlak(u, v, laag, hoog):
@@ -109,6 +121,7 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte):
         vlak(u, v, z, top)
     for l, r, rand, d in gaten:
         kruin = max(z for u, z in rand)
+        voet = min(z for u, z in rand)
         for p, q in zip(rand, rand[1:]+rand[:1]):
             B.vlak("kalk", [st.p(*p), st.p(*q), st.p(*q, d), st.p(*p, d)])
             if p[0] > q[0]:
@@ -116,6 +129,11 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte):
                 for u, z in (p, q):
                     if z < kruin-.0001:
                         drie.append(st.p(u, kruin))
+                if len(drie) > 2:
+                    B.vlak("kalk", drie)
+            elif p[0] < q[0]:
+                # onderrand van een ronde opening: vul de hoeken tot de voet
+                drie = [st.p(u, voet) for u, z in (p, q) if z > voet+.0001]+[st.p(*q), st.p(*p)]
                 if len(drie) > 2:
                     B.vlak("kalk", drie)
         B.vlak("matglas", [st.p(*p, d+.005) for p in rand])
@@ -131,17 +149,19 @@ def dozen(B, schil, p):
         if naam == "wachtkamer":
             B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])
         else:
-            B.doos("kalk", p.a+p.d, p.v, top-.04, p.b-p.d, p.d, top)
-        for a, b, deel in zip(omtrek, omtrek[1:]+omtrek[:1], delen):
+            B.doos("kalk", p.a+p.d, p.v, p.midtop-.04, p.b-p.d, p.d, p.midtop)
+        for k, (a, b, deel) in enumerate(zip(omtrek, omtrek[1:]+omtrek[:1], delen)):
             dx, dy = b[0]-a[0], b[1]-a[1]
             st = geo.Stelsel((*b, 0), (-dy, dx, 0))
+            # de nis van het risaliet (wangen en voorwand) loopt op tot onder het hoge middengewelf
+            hoog = p.midtop if naam == "hal" and k in (1, 2, 3) else top
             if deel:
                 lengte = (dx*dx+dy*dy)**.5
-                gaten = wand(B, schil, deel, st, lengte, z, top, p.d)
+                gaten = wand(B, schil, deel, st, lengte, z, hoog, p.d)
                 interieur_inrichting.wandwerk(B, p, st, lengte, gaten, naam)
                 B.kies(naam)
             else:
-                B.vlak("kalk", [(*b, z), (*a, z), (*a, top), (*b, top)])
+                B.vlak("kalk", [(*b, z), (*a, z), (*a, hoog), (*b, hoog)])
 
     m, r, a = "middenbouw", "middenrisaliet", "perronzijde"
     kamer("hal", [(p.l, p.d), (p.a+p.d, p.d), (p.a+p.d, p.v),
@@ -196,11 +216,18 @@ def bouw(scene, g, schil, buiten, opties, breed):
     licht((p.h-1, p.diep/2, p.kapiteel+1), (-1, -.21, -.47), 385, 4, koel)
     for x in p.r["raamassen_m"]:
         licht((x, p.v+.64, p.r["raam_dorpel_m"]+1.35), (.38, 1, -.67), 145, 2.45)
+    licht((0, p.v+.5, p.r["klok_hoogte_m"]), (.1, 1, -.55), 70, 1.7)   # licht door de wijzerplaat
     licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1.6), (0, 1, -.36), 348, 3, koel)
     licht((p.wl+1.04, p.wv+1.23, p.wz+2.55), (1, .84, -.04), 250, 3)
     licht(((p.wl+p.wr)/2, p.wa-.49, p.wz+2.8), (0, -1, -.22), 310, 5, koel)
     licht((-2, -p.m["stoep_diepte_m"]-1, p.z+2.7), (.75, 1, -.4), 340, 3)
     print(f"INTERIEUR {time.time()-t:.2f} s, hal y={p.v:.3f}..{p.achter:.3f}, vloer {p.z:.3f}")
+    if getattr(opties, "web", False):
+        # het interieur voor de kijker: materiaal en licht gebakken (zie uitvoer.bak_interieur_web)
+        from . import uitvoer
+        uitvoer.bak_interieur_web(scene, binnen, g, str(Path(opties.uit) / "interieur_web.glb"),
+                                  samples=opties.baksamples, schaal=opties.bakschaal)
+        return
     interieur_uitvoer.beelden(scene, p, B, schil, binnen, buiten, opties, breed)
     if opties.blend:
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(opties.blend).resolve()))
@@ -225,6 +252,17 @@ def controleer(B, p):
                     dak = min(m["hoogte_nok_m"], m["hoogte_goot_m"]+
                               min(min(y, p.diep-y)*helling,
                                   min(x-m["x_links_m"], m["x_rechts_m"]-x)*kop))
+                    if p.a-.01 <= x <= p.b+.01:
+                        # onder het dwarsdak van het risaliet: zijschilden en het wolfeind aan de perronzijde
+                        r = p.r
+                        zr, nok = r["hoogte_lijst_m"], r["hoogte_top_m"]-.35
+                        half = (p.b-p.a)/2+.2
+                        dwars = zr+(half-abs(x-(p.a+p.b)/2))*(nok-zr)/half
+                        ya = r["dak_diepte_m"]
+                        yn = max(2.0, ya-5.0)
+                        if y > yn:
+                            dwars = min(dwars, zr+(ya-y)*(nok-zr)/(ya-yn))
+                        dak = max(dak, dwars)
                     binnen = (m["x_links_m"] < x < m["x_rechts_m"] and voor < y < p.diep
                               and 0 < z < max(dak, m["hoogte_goot_m"])
                               and (x-t["x_m"])**2+(y-t["y_m"])**2 > t["straal_m"]**2)

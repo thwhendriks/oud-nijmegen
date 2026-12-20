@@ -65,26 +65,33 @@ def schijf(B, st, mat, uc, zc, r, d, seg=24):
     B.vlak(mat, [st.p(uc + r * math.cos(2 * math.pi * k / seg), zc + r * math.sin(2 * math.pi * k / seg), d) for k in range(seg)])
 
 
-def roosvenster(B, st, uc, zc, r):
-    """Rond venster met spaken (radvenster) in een natuurstenen ring."""
+def ringvlak(B, st, mat, uc, zc, r0, r1, d, seg=32):
+    for k in range(seg):
+        a0, a1 = 2 * math.pi * k / seg, 2 * math.pi * (k + 1) / seg
+        B.vlak(mat, [st.p(uc + r0 * math.cos(a0), zc + r0 * math.sin(a0), d), st.p(uc + r1 * math.cos(a0), zc + r1 * math.sin(a0), d),
+                     st.p(uc + r1 * math.cos(a1), zc + r1 * math.sin(a1), d), st.p(uc + r0 * math.cos(a1), zc + r0 * math.sin(a1), d)])
+
+
+def roosvenster(B, st, uc, zc, r, diep=0.28):
+    """Rond venster met spaken (radvenster). De dagopening zelf zit in de gevel (opening met rond=True);
+    hier komen de bakstenen rollaag, de natuurstenen rand en het maaswerk vlak voor het glas."""
     if B.detail < 1:
         return
-    # bakstenen rollaag met een smalle natuurstenen rand, zoals op GN8178
-    schijf(B, st, "natuursteen", uc, zc, r + 0.3, 0.05)
-    schijf(B, st, "baksteen", uc, zc, r + 0.24, 0.07)
-    schijf(B, st, "natuursteen", uc, zc, r + 0.07, 0.085)
-    schijf(B, st, "glas_lood", uc, zc, r, 0.09)
+    ringvlak(B, st, "natuursteen", uc, zc, r, r + 0.3, 0.05)
+    ringvlak(B, st, "baksteen", uc, zc, r, r + 0.24, 0.07)
+    ringvlak(B, st, "natuursteen", uc, zc, r, r + 0.07, 0.085)
     if B.detail < 2:
         return
-    schijf(B, st, "natuursteen", uc, zc, 0.24, 0.12, 12)
-    schijf(B, st, "glas_lood", uc, zc, 0.12, 0.125, 12)
+    d0 = -diep + 0.05
+    schijf(B, st, "natuursteen", uc, zc, 0.24, d0 + 0.02, 12)
+    schijf(B, st, "glas_lood", uc, zc, 0.12, d0 + 0.025, 12)
     for k in range(12):
         a = 2 * math.pi * k / 12
         c, s = math.cos(a), math.sin(a)
         b = 0.028
         pts = [(uc + 0.24 * c + b * s, zc + 0.24 * s - b * c), (uc + r * c + b * s, zc + r * s - b * c),
                (uc + r * c - b * s, zc + r * s + b * c), (uc + 0.24 * c - b * s, zc + 0.24 * s + b * c)]
-        B.vlak("natuursteen", [st.p(u, z, 0.11) for u, z in pts])
+        B.vlak("natuursteen", [st.p(u, z, d0 + 0.01) for u, z in pts])
     # kleine rondbogen tussen de spaken, tegen de ring
     for k in range(12):
         a0, a1 = 2 * math.pi * k / 12, 2 * math.pi * (k + 1) / 12
@@ -93,7 +100,7 @@ def roosvenster(B, st, uc, zc, r):
                (uc + (r - 0.1) * math.cos(a1 - 0.08), zc + (r - 0.1) * math.sin(a1 - 0.08)),
                (uc + (r - 0.17) * math.cos(am), zc + (r - 0.17) * math.sin(am)),
                (uc + (r - 0.1) * math.cos(a0 + 0.08), zc + (r - 0.1) * math.sin(a0 + 0.08))]
-        B.vlak("natuursteen", [st.p(u, z, 0.105) for u, z in pts])
+        B.vlak("natuursteen", [st.p(u, z, d0) for u, z in pts])
 
 
 def hoekbeeld(B, st, uc, z0, kant):
@@ -156,6 +163,13 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, zluifel):
         zgeb = r["raam_geboorte_m"] - (r.get("raam_midden_lager_m", 0) if abs(a) < 0.01 else 0)
         ops.append(dict(u=a, b=r["raam_breedte_m"], z0=r["raam_dorpel_m"], z1=zgeb, boog=r["raam_boog_m"], glas="glas_lood", delen=2,
                         kalf=[zgeb, r["raam_dorpel_m"] + 1.35, r["raam_dorpel_m"] + 2.6]))
+    # glas-in-loodvensters boven de deuren (GN11218)
+    if "bovenlicht_dorpel_m" in r:
+        for a in r["raamassen_m"]:
+            ops.append(dict(u=a, b=r["bovenlicht_breedte_m"], z0=r["bovenlicht_dorpel_m"], z1=r["bovenlicht_top_m"], glas="glas_lood", delen=3, blok=False))
+    # het roosvenster als ronde dagopening
+    rk = r["klok_straal_m"]
+    ops.append(dict(u=(W0 + W1) / 2, b=2 * rk, z0=r["klok_hoogte_m"] - rk, z1=r["klok_hoogte_m"] + rk, rond=True, glas="glas_lood", diepte=0.28))
     # drie vensters in de topgevel
     gd, gg = r["gevelraam_dorpel_m"], r["gevelraam_geboorte_m"]
     gx, gb, gbm = r["gevelraam_x_m"], r["gevelraam_breedte_m"], r["gevelraam_midden_breedte_m"]

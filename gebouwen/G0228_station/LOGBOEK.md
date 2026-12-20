@@ -12,6 +12,10 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 4: `station.glb`, betrouwbaarheidskaart, webmodel met ingebakken licht, `index.html` getest in de browser | Beoordeling door de gebruiker; open vragen in `gebouw.toml` | hele bouw 993 s, waarvan bakken 719 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 5: topgevel van het risaliet opnieuw opgemeten en gedetailleerd (nissen, boogfriezen, roosvenster, bekroning) | Spiegelende ruiten en plassen in het webmodel | hele bouw 1079 s; webmodel opnieuw gebakken 1144 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 6: spiegelende ruiten en plassen in het webmodel | Beoordeling door de gebruiker | webmodel bakken 760 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 7: afstemming met het interieur (issue 2): speklagen, hoofddak, roosvenster als opening, bovenlichten, schakelaar voor doorzichtig glas | Beoordeling door de gebruiker | hele bouw 1370 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 8: interieur (issue 2) samengevoegd met de buitenkant, demopagina voor de telefoon, gepubliceerd via GitHub Pages | Hal optrekken tot het roosvenster; eindbeelden van het interieur opnieuw | pasproef en bouw 5 s; lichte webversie interieur 20 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 9: hal opgetrokken tot de wijzerplaat (F33161), interieur voor de kijker gebakken met materiaal en licht | Beoordeling door de gebruiker | interieur bakken 683 s; twaalf eindbeelden ongeveer 30 minuten |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 10: demopagina in de vormtaal van de doorsnede; gebaren, telefoongevoel en animaties nagelopen | Testen op een echte telefoon | geen rekentijd |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -227,3 +231,173 @@ straat, binnen de grenzen van het webprototype.
 
 **Rekentijd:** webmodel bakken 760 s; een proef op halve resolutie met 2 samples 100 s
 (`--bakschaal 0.5 --baksamples 2`). **Werktijd:** ongeveer 35 minuten.
+
+## Ronde 7: afstemming met het interieur (Claude Fable 5.2, 19-12-2026)
+
+Het interieur wordt door een andere agent gebouwd in issue 2, op de branch
+`gebouw/G0228-station-interieur`. In issue 2 stonden drie vragen aan de buitenkant. Die zijn verwerkt.
+
+**Gedaan**
+- **Speklagen door de hal.** De bovenwanden van het risaliet (boven de goot van de middenbouw)
+  kregen de banden van de hele gevel mee, ook de banden die onder die wand lagen. `geo.gevel`
+  tekent een band nu alleen als hij binnen het vlak valt.
+- **Hoofddak achter het roosvenster.** Het schilddak van de middenbouw liep als één vlak door het
+  dwarsdak van het risaliet. Het deel dat binnen het dwarsdak valt is weggeknipt
+  (`station.knip_buiten`). Van buiten is er niets veranderd: gecontroleerd van boven, voor en achter.
+- **Roosvenster.** Het is nu een echte ronde dagopening in de gevel (28 cm diep) met het
+  maaswerk vlak voor het glas. `geo.gevel` kent daarvoor een opening met `rond = true`.
+- **Bovenlichten.** GN11218 (onder de luifel) laat boven elke deur een glas-in-loodvenster in
+  drie lichten zien. Toegevoegd boven de drie deuren van het risaliet (3,9 tot 5,7 m). De
+  bovenkant valt buiten de foto en is geschat; de breedte is die van de deur. Een ronde
+  wijzerplaat boven de deur is aan de buitenkant niet te zien.
+- **Doorzichtig glas.** Nieuwe schakelaar `[schil] glas_doorzichtig` in `gebouw.toml`, standaard
+  uit. De buitenkant rekent met donker spiegelend glas, omdat de schil van binnen leeg is; het
+  interieur kan de schakelaar aanzetten voor daglicht en een doorkijk.
+- De deuren zijn dicht gebleven.
+
+**Voor het interieur gewijzigd sinds commit 3f22396** (ook gemeld in issue 2)
+- `middenrisaliet`: `hoogte_lijst_m` 14,3 naar 14,15; `top_breedte_m` 1,2 naar 1,7;
+  `hoogte_bekroning_m` 21,1 naar 21,8; de velden `gevelraam_stap_m`, `gevelraam_top_m` en
+  `schouderpinakel_x_m` zijn vervallen; `gevelraam_dorpel_m` is nu 14,6 en er is
+  `gevelraam_geboorte_m`. Nieuwe openingen: het roosvenster en drie bovenlichten.
+- Geen bouwdeel is hernoemd; breedte, diepte, vloer, goot en nok van de bouwdelen zijn gelijk.
+
+**Afwijking:** ongewijzigd (GN8177 0,55 m, F33007 0,77 m, GN44447 0,82 m).
+
+**Cijfers:** 88.709 driehoeken; `station.glb` 83.950 driehoeken; `station_web.glb` 95.716
+driehoeken op het scherm, 8,8 MB; `voorbeeld/` samen 28,7 MB (grens voor de buitenkant: 30 MB).
+In de browser 60 beelden per seconde, langste beeld 19 ms. **Rekentijd:** hele bouw 1370 s,
+waarvan bakken 1080 s. **Werktijd:** ongeveer 30 minuten.
+
+## Ronde 8: samenvoegen met het interieur en een demo (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker, omdat de agent van het interieur door zijn tegoed heen was.
+
+**Gedaan**
+- `gebouw/G0228-station-interieur` (882c868) is samengevoegd in `gebouw/G0228-station`. Dat ging
+  zonder conflicten. Het interieur heeft een eigen logboek: `LOGBOEK_INTERIEUR.md`.
+- In de werkmap van de interieur-agent stond nog niet vastgelegd werk van zijn laatste ronde:
+  negen regels code, een nieuw `interieur.glb` en nieuwe eindbeelden (hal, kapiteel, hanglamp,
+  venster en de drie fotovergelijkingen). Dat is overgenomen. Zijn werkmap is niet gewijzigd.
+- Samengevoegd brak de bouw op de pascontrole van het interieur: het nieuwe roosvenster steekt
+  boven het plafond van de hal uit. `interieur.wand` slaat een opening nu over als hij boven het
+  plafond uitkomt. De pasproef slaagt weer: 249.687 vlakken binnen de schil, negen openingen in
+  het risaliet (drie deuren, drie halvensters, drie bovenlichten).
+- `interieur_web.glb`: lichte versie van het interieur voor de kijker (`hulp/licht_interieur.py`).
+  Het volledige model tekent 1.535.683 driehoeken, vooral door twintig leeuwenkoppen van elk
+  36.615. De webversie heeft er 184.981 en is 0,8 MB.
+- `index.html` is een demopagina voor de telefoon: één kijker met een schakelaar tussen buiten
+  en de hal van binnen (er is steeds maar één model geladen), daaronder de beelden.
+- Gepubliceerd via GitHub Pages vanaf de branch `gh-pages`. `hulp/publiceer.sh` maakt de inhoud
+  van die branch uit `voorbeeld/`: alleen de twee webmodellen, de omgeving en de beelden als JPEG.
+  De repository is daarvoor publiek gemaakt, na controle: geen archieffoto ooit in git, geen
+  sleutels of wachtwoorden, en alle commits dragen het noreply-adres van GitHub.
+
+**Wat nog niet klopt (eerlijk)**
+- Het roosvenster is van binnen niet te zien: de hal is daar nog niet hoog genoeg. Het dak
+  erachter is vrij; de middelste travee moet tot in het dwarsdak worden opgetrokken.
+- De eindbeelden van het interieur zijn gerenderd vóór de laatste wijziging aan de schil. De
+  bovenlichten boven de deuren staan er dus nog niet op.
+- Het interieur in de kijker heeft geen ingebakken licht (effen kleuren). De spiegelingen en
+  het gebakken licht van de buitenkant heeft het niet.
+- De demo is getest in de ingebouwde browser op de Mac mini in telefoonformaat, niet op een
+  echte telefoon.
+
+**Werktijd:** ongeveer 45 minuten.
+
+## Ronde 9: de hal met wijzerplaat en een gebakken interieur (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: de hal miste in de kijker texturen en licht, en het ronde venster
+was van binnen niet te zien. De code van het interieur is van de andere agent (issue 2); deze
+ronde bouwt daarop voort. Zie ook `LOGBOEK_INTERIEUR.md`.
+
+**Bevinding uit F33161.** Het ronde venster is van binnen een doorschijnende wijzerplaat met
+Romeinse cijfers en een ster in het midden, direct boven het middelste halvenster, onder een
+hoog gewelf. In ronde 5 schreef ik "een roosvenster, geen klok": dat was te stellig en is in
+`gebouw.toml` rechtgezet. Dezelfde foto laat de bovenlichten boven de windvang zien.
+
+**De hal**
+- De middelste strook van de hal ligt onder het dwarsdak van het risaliet. Het gewelf blijft
+  daar nu over de hele diepte hoog, en de nis van het risaliet loopt op tot 13,65 m.
+- De wijzerplaat heeft een binnenopening met een natuurstenen rand, twee ijzeren ringen, de
+  uren als streepjes en een ster. De cijfers zelf zijn niet uitgeschreven.
+- De bakstenen bovenwand van het risaliet staat op de scheibogen van de hal en was van binnen
+  onbepleisterd zichtbaar. Hij is aan beide kanten gepleisterd tot aan het gewelf.
+- De galerij ligt weer onder de hoge vensters; de bovenlichten boven de deuren liggen eronder.
+- De pascontrole rekent in de middelste strook met het dwarsdak. Pasproef: 252.016 vlakken
+  binnen de schil.
+
+**Het interieur in de kijker** (`interieur_web.glb`, `uitvoer.bak_interieur_web`)
+- Materiaal, licht en schaduw zijn per gaas in één textuur gebakken, zoals bij de buitenkant.
+- Van 1.465.827 naar 193.484 driehoeken op het scherm. De leeuwenkoppen en voluten (samen ruim
+  een miljoen) zijn sterk ingeklapt; bij het strakke werk zijn eerst vlakke stukken samengevoegd
+  en is daarna per gaas licht ingeklapt. De loketten zijn niet ingeklapt: de borden vielen
+  anders weg. Eerdere poging met één factor voor alles gaf rafelige bogen en houtwerk.
+- De wachtkamer en het buffet doen in de kijker niet mee: vanuit de hal zijn ze niet te zien.
+- Bakken belicht de kant waar de normaal naar wijst. Vlakken die met hun rug naar de hal staan
+  (schildmuren, de kap van de loketten) worden eerst gekeerd, anders worden ze zwart.
+
+| Grens van het prototype | Interieur in de kijker |
+|---|---|
+| Hoogstens 200.000 driehoeken | 193.484 op het scherm |
+| Texturen hoogstens 2048 x 2048 | 11 texturen, 2048 of 1024 |
+| Hoogstens 15 MB | 7,3 MB |
+
+**Ruimte in `voorbeeld/`.** De drie vergelijkingsbeelden en de betrouwbaarheidskaart van de
+buitenkant zijn teruggebracht tot een palet van 240 kleuren (van 12 naar 3 MB), met de functie
+die het interieur daarvoor al had. De eindrender van buiten is ongemoeid.
+
+**Wat nog niet goed is (eerlijk)**
+- Alle twaalf beelden van de hal zijn opnieuw gerenderd met de opgetrokken hal (ongeveer
+  2,5 minuut per beeld). In de doorsnede staat nog "Hart roosvenster"; dat is de wijzerplaat.
+- De kap van de loketten is van boven donker: hij staat onder de galerij, in de schaduw.
+- Het interieur in de kijker spiegelt niet; het is mat gebakken.
+- Niet getest op een echte telefoon.
+
+**Rekentijd:** interieur bakken 683 s; proef op halve resolutie 90 s. **Werktijd:** ongeveer 80 minuten.
+
+## Ronde 10: de demopagina (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: de ervaring van de pagina verbeteren met de vormtaal van de
+doorsnede (`interieur_doorsnede.png`) als uitgangspunt, en gebaren en animaties nalopen.
+Alleen `voorbeeld/index.html` is gewijzigd.
+
+**Vormtaal, naar de doorsnede**
+- Lichtgrijs blad, dunne schreefloze letters (Gill Sans waar het toestel die heeft), een
+  opschrift in kleine kapitalen (NIJMEGEN / G0228 ... 1894) en haarlijnen met een naam links
+  en een maat rechts. Koppen en cijfers gebruiken dat patroon; er is een blad "Hoogten" bij
+  gekomen met de peilmaten uit `gebouw.toml`.
+
+**Gebaren**
+- Gevonden fout: op een telefoon kon je in de hal niet omhoog kijken. Verticaal vegen scrolt
+  de pagina, en dat moet zo blijven, anders zit je vast in de kijker. Opgelost met vaste
+  standpunten boven in de kijker (buiten: plein, topgevel, van boven, perron; binnen:
+  loketten, wijzerplaat, ingang, gewelf) en een volledig-schermstand waarin alle bewegingen
+  van de kijker zijn.
+- In de hal volgt de wand nu de vinger. De kijker draait standaard om een punt, zodat de wand
+  tegen de vinger in bewoog en drie keer te snel. Het draaigevoel is omgekeerd en volgt de
+  kijkhoek (gevoel = min de kijkhoek gedeeld door 360), ook na in- of uitzoomen.
+- Verschuiven met twee vingers staat uit: het model blijft op zijn plaats.
+- De beeldstroken gebruiken het eigen scrollen van de browser met vaste rustpunten, en een
+  teller (3 / 10). Geen zelfgebouwd sleepgedrag.
+
+**Telefoongevoel**
+- Geen grijze tikflits, directe drukreactie op elke knop, raakvlakken van minstens 44 pixels,
+  knoptekst is niet te selecteren, hover alleen waar een muis is, randen houden rekening met
+  de inkeping en de thuisbalk, hoogten in `svh` en `dvh`, de hulptekst houdt ruimte vrij
+  zodat de pagina niet verspringt bij het wisselen.
+
+**Animaties: elk met een reden, anders niet**
+- Drukreactie op knoppen (120 ms). Het vlak onder Buiten / De hal schuift mee (220 ms).
+- De legenda groeit uit haar knop en sluit sneller dan ze opent (200 en 130 ms).
+- Wisselen van model: het oude vervaagt, het nieuwe komt op als het geladen is.
+- Een gekozen standpunt: de camera glijdt erheen; een nieuwe sleepbeweging neemt het over.
+- Bij het scrollen wordt per blad één keer de haarlijn getrokken en komt de regel erbij.
+- Alleen `transform`, `opacity` en `clip-path`; overgangen in plaats van keyframes; niets
+  op toetsenbordacties. Bij "minder beweging" blijft alleen vervagen over.
+
+**Niet geverifieerd**
+- Op een echte telefoon is niets getest. Tikflits, plakkende hover, inkeping en het gevoel
+  van de gebaren zijn daar pas te beoordelen.
+- De ingebouwde browser vertraagt animaties als het paneel op de achtergrond staat; duur en
+  verloop van de overgangen zijn uit de code beoordeeld, niet op gevoel.

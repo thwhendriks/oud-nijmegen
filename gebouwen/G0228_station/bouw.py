@@ -70,7 +70,7 @@ def main():
     a = opties()
     t0 = time.time()
     scene = render.leeg_scene()
-    materialen.maak_alle(g.get("kleuren"))
+    materialen.maak_alle(g.get("kleuren"), g.get("schil"))
     B = geo.Bouwer(detail=a.detail)
     station.bouw_station(B, g)
     omgeving.bouw_omgeving(B, g)

@@ -511,3 +511,242 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         ob.hide_render = False
     scene.cycles.samples = oude_samples
     print(f"WEB {os.path.basename(pad)}: {drie} driehoeken op het scherm, {len(resultaten)} texturen, {os.path.getsize(pad) / 1e6:.1f} MB, baktijd {time.time() - t0:.0f} s")
+
+
+def _keer_naar_de_ruimte(scene, obs):
+    """Bakken belicht de kant waar de normaal naar wijst. Een vlak dat met zijn rug naar de ruimte staat
+    (bijvoorbeeld een schildmuur boven het gewelf) zou zwart worden. Per vlak wordt daarom gekeken aan
+    welke kant de meeste ruimte ligt (gemiddelde vrije afstand over twaalf stralen per kant). Ligt er
+    achter het vlak duidelijk meer ruimte dan ervoor, dan wordt het gekeerd."""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    verts, polys = [], []
+    for ob in scene.objects:
+        if ob.type != "MESH" or ob.hide_render:
+            continue
+        basis = len(verts)
+        mw = ob.matrix_world
+        verts.extend(mw @ v.co for v in ob.data.vertices)
+        polys.extend([basis + i for i in p.vertices] for p in ob.data.polygons)
+    boom = BVHTree.FromPolygons(verts, polys)
+    # bundel van richtingen op een halve bol rond +Z
+    bundel = [Vector((0, 0, 1))]
+    for ring, (el, aantal) in enumerate(((55, 5), (20, 6))):
+        for i in range(aantal):
+            a_ = 2 * math.pi * (i + 0.5 * ring) / aantal
+            e = math.radians(el)
+            bundel.append(Vector((math.cos(a_) * math.cos(e), math.sin(a_) * math.cos(e), math.sin(e))))
+
+    def ruimte(c, n, ver=20.0):
+        """Gemiddelde vrije afstand aan deze kant, over twaalf stralen, hoogstens 'ver' meter."""
+        rot_ = Vector((0, 0, 1)).rotation_difference(n)
+        som = 0.0
+        for d in bundel:
+            afstand = boom.ray_cast(c + n * 0.02, rot_ @ d, ver)[3]
+            som += ver if afstand is None else afstand
+        return som / len(bundel)
+
+    totaal = 0
+    for ob in obs:
+        mw = ob.matrix_world
+        rot = mw.to_3x3().inverted_safe().transposed()
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        keer = []
+        for f in bm.faces:
+            n = (rot @ f.normal).normalized()
+            if n.length < 0.5:
+                continue
+            c = mw @ f.calc_center_median()
+            voor = ruimte(c, n)
+            if voor > 7.0:
+                continue                    # de normaal kijkt al de hal in
+            if ruimte(c, -n) > max(1.0, voor * 1.5):
+                keer.append(f)
+        for f in keer:
+            f.normal_flip()
+        totaal += len(keer)
+        bm.to_mesh(ob.data)
+        bm.free()
+        ob.data.update()
+    return totaal
+
+
+def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0):
+    """Het interieur voor de kijker: per gaas één textuur met materiaal, licht en schaduw gebakken.
+
+    Het volledige interieur is te zwaar voor een telefoon (ruim 1,5 miljoen driehoeken op het
+    scherm, vooral door de leeuwenkoppen die twintig keer terugkomen). De zware gazen worden
+    eerst vereenvoudigd tot het totaal onder het doel ligt; daarna wordt er gebakken. Een gaas dat
+    vaker voorkomt (leeuwenkop, voluut) wordt één keer gebakken; alle afdrukken delen die textuur.
+    """
+    web = g.get("web", {})
+    t0 = time.time()
+    samples = samples or web.get("bak_samples_interieur", 96)
+    belichting = web.get("bak_belichting_interieur", 0.85)
+    doel = web.get("driehoeken_interieur", 185000)
+    groot, klein = int(web.get("textuur_groot_px", 2048) * schaal), int(web.get("textuur_klein_px", 1024) * schaal)
+    grens_opp = web.get("grote_textuur_interieur_vanaf_m2", 250.0)
+    oud = (scene.cycles.samples, scene.cycles.sample_clamp_indirect)
+    scene.cycles.samples = samples
+    scene.cycles.sample_clamp_indirect = 4.0      # geen losse felle spikkels van lampen in glanzend hout
+    map_uit = os.path.join(os.path.dirname(pad), "_bak")
+    os.makedirs(map_uit, exist_ok=True)
+
+    def drie(me):
+        return sum(len(p.vertices) - 2 for p in me.polygons)
+
+    # de wachtkamer is vanuit de hal niet te zien en doet in de kijker niet mee
+    weglaten = set(web.get("interieur_niet_in_kijker", ["wachtkamer", "buffet"]))
+    groepen = {}
+    for naam, ob in binnen.items():
+        if naam.split(".")[0] in weglaten:
+            continue
+        groepen.setdefault(ob.data.name, (ob.data, []))[1].append((naam, ob))
+    telling = {n: (drie(me), len(lijst)) for n, (me, lijst) in groepen.items()}
+    totaal = sum(t * k for t, k in telling.values())
+    mal_doel = web.get("driehoeken_per_afdruk", {"masker": 1500, "voluut": 700})
+
+    def vereenvoudig(k, n):
+        """Beeldhouwwerk (organisch, vaak herhaald) wordt sterk ingeklapt. Strak werk (hout, bogen, zuilen)
+        houdt zijn vorm: daar worden alleen vlakke stukken samengevoegd en daarna zo nodig licht ingeklapt."""
+        _kies(k)
+        basis = n.split(".")[0]
+        t0_ = drie(k.data)
+        if basis in mal_doel:
+            m = k.modifiers.new("licht", "DECIMATE")
+            m.ratio = min(1.0, mal_doel[basis] / max(1, t0_))
+            bpy.ops.object.modifier_apply(modifier=m.name)
+        elif t0_ > 4000:
+            m = k.modifiers.new("vlak", "DECIMATE")
+            m.decimate_type = "DISSOLVE"
+            m.angle_limit = math.radians(web.get("vlak_hoek_graden", 1.0))
+            m.delimit = {"MATERIAL"}
+            bpy.ops.object.modifier_apply(modifier=m.name)
+            m = k.modifiers.new("drie", "TRIANGULATE")
+            bpy.ops.object.modifier_apply(modifier=m.name)
+        return t0_, drie(k.data)
+
+    # werkkopieën: per gaas één eigen (zo nodig vereenvoudigd) gaas, gedeeld door alle afdrukken
+    werk = []         # (gaasnaam, [kopieën])
+    for n, (me, lijst) in groepen.items():
+        eigen = me.copy()
+        _las(eigen, 0.00005)      # eerst lassen: losse vlakken vallen bij het vereenvoudigen uit elkaar
+        kopieen = []
+        for naam, ob in lijst:
+            k = bpy.data.objects.new("web_" + naam, eigen)
+            for sleutel in ob.keys():
+                k[sleutel] = ob[sleutel]
+            k.matrix_world = ob.matrix_world
+            scene.collection.objects.link(k)
+            ob.hide_render = True
+            kopieen.append(k)
+            if len(kopieen) == 1:
+                voor, na_ = vereenvoudig(k, n)
+                eigen = k.data
+                print(f"  gaas {n}: {voor} -> {na_} driehoeken x {len(lijst)}", flush=True)
+        werk.append((n, kopieen))
+    na = sum(drie(k[0].data) * len(k) for _, k in werk)
+    # strak werk licht inklappen, per gaas zo ver als het zonder zichtbare schade kan (in de kijker bekeken)
+    inklap = web.get("inklap_interieur", {"betimmering": 0.3, "bogen": 0.45, "zuilen": 0.3, "lampen": 0.3, "loketten": 0.5, "gewelf": 0.6})
+    for n, k in werk:
+        f = inklap.get(n.split(".")[0])
+        if f and len(k) == 1 and drie(k[0].data) > 4000:
+            t = drie(k[0].data)
+            _kies(k[0])
+            m = k[0].modifiers.new("licht", "DECIMATE")
+            m.ratio = f
+            bpy.ops.object.modifier_apply(modifier=m.name)
+            print(f"  licht ingeklapt {n}: {t} -> {drie(k[0].data)} (factor {f:.2f})", flush=True)
+    na = sum(drie(k[0].data) * len(k) for _, k in werk)
+    print(f"WEB interieur: {totaal} -> {na} driehoeken op het scherm, {len(werk)} gazen", flush=True)
+
+    gekeerd = _keer_naar_de_ruimte(scene, [k[0] for _, k in werk])
+    print(f"WEB interieur: {gekeerd} vlakken naar de ruimte gekeerd", flush=True)
+
+    doelknopen = {}
+    for m in bpy.data.materials:
+        if m.use_nodes and m.node_tree:
+            kn = m.node_tree.nodes.new("ShaderNodeTexImage")
+            kn.name = "BAKDOEL"
+            for o in m.node_tree.nodes:
+                o.select = False
+            kn.select = True
+            m.node_tree.nodes.active = kn
+            doelknopen[m.name] = kn
+
+    resultaten = {}
+    alleen = os.environ.get("BAK_ALLEEN")        # voor een proef: bak alleen dit gaas
+    if alleen:
+        werk = [(n, k) for n, k in werk if n.split(".")[0] in alleen.split(",")]
+    for n, kopieen in werk:
+        tb = time.time()
+        k = kopieen[0]
+        s = k.matrix_world.to_scale()
+        opp = sum(p.area for p in k.data.polygons) * s.x * s.z
+        px = groot if (opp >= grens_opp and len(kopieen) == 1) else klein
+        _uv(k)
+        im = bpy.data.images.new("bak_" + n, px, px, alpha=False, float_buffer=True)
+        im.colorspace_settings.name = "Non-Color"
+        for m in k.data.materials:
+            doelknopen[m.name].image = im
+        _kies(k)
+        bpy.ops.object.bake(type="COMBINED", pass_filter={"EMIT", "DIRECT", "INDIRECT", "DIFFUSE", "GLOSSY", "TRANSMISSION"}, margin=6, use_clear=True)
+        a = np.empty(px * px * 4, dtype=np.float32)
+        im.pixels.foreach_get(a)
+        a = a.reshape(px, px, 4)
+        kapot = int((~np.isfinite(a[..., :3])).any(axis=2).sum())
+        if kapot:
+            print(f"  let op: {kapot} texels zonder geldige waarde in {n}", flush=True)
+            a = np.nan_to_num(a, nan=0.0, posinf=4.0, neginf=0.0)
+        a = _toon(a, belichting)
+        uit = bpy.data.images.new("webint_" + n.split(".")[0], px, px, alpha=False)
+        uit.pixels.foreach_set(a.ravel())
+        uit.filepath_raw = os.path.join(map_uit, f"interieur_{n.split('.')[0]}.jpg")
+        uit.file_format = "JPEG"
+        scene.render.image_settings.quality = 85
+        uit.save()
+        bpy.data.images.remove(im)
+        resultaten[n] = uit
+        print(f"BAK interieur {n}: {opp:.0f} m2, {px} px, {len(kopieen)} keer, {time.time() - tb:.0f} s", flush=True)
+
+    alle = []
+    for n, kopieen in werk:
+        klasse = kopieen[0].get("betrouwbaarheid", "omgeving")
+        m = bpy.data.materials.new(f"web_{n.split('.')[0]}_{klasse}")
+        m.use_nodes = True
+        nt = m.node_tree
+        for kn in list(nt.nodes):
+            nt.nodes.remove(kn)
+        uitk = nt.nodes.new("ShaderNodeOutputMaterial")
+        em = nt.nodes.new("ShaderNodeEmission")
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        tex.image = resultaten[n]
+        nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+        pad_ = nt.nodes.new("ShaderNodeLightPath")
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        door = nt.nodes.new("ShaderNodeBsdfTransparent")
+        nt.links.new(pad_.outputs["Is Camera Ray"], mix.inputs[0])
+        nt.links.new(door.outputs[0], mix.inputs[1])
+        nt.links.new(em.outputs[0], mix.inputs[2])
+        nt.links.new(mix.outputs[0], uitk.inputs[0])
+        me = kopieen[0].data
+        me.materials.clear()
+        me.materials.append(m)
+        me.polygons.foreach_set("material_index", [0] * len(me.polygons))
+        for i, k in enumerate(kopieen):
+            k.name = f"interieur_{n.split('.')[0]}" + (f"_{i + 1}" if len(kopieen) > 1 else "")
+        alle.extend(kopieen)
+    _exporteer(alle, pad, draco=True, jpeg=True, pas_toe=False)
+
+    gazen = {k.data for k in alle}
+    for k in alle:
+        bpy.data.objects.remove(k)
+    for me in gazen:
+        bpy.data.meshes.remove(me)
+    for m_naam, kn in doelknopen.items():
+        bpy.data.materials[m_naam].node_tree.nodes.remove(kn)
+    for ob in binnen.values():
+        ob.hide_render = False
+    scene.cycles.samples, scene.cycles.sample_clamp_indirect = oud
+    print(f"WEB {os.path.basename(pad)}: {na} driehoeken op het scherm, {len(resultaten)} texturen, {os.path.getsize(pad) / 1e6:.1f} MB, baktijd {time.time() - t0:.0f} s")

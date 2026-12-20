@@ -189,16 +189,24 @@ def gewelf(B, p):
     g = p.data["gewelf"]
     xs = [p.l, p.a, p.b, p.h]
     ys = [p.d, p.voor, p.na, p.achter]
+    punten_veld = {}
     for i, (l, h) in enumerate(zip(xs, xs[1:])):
         for j, (v, a) in enumerate(zip(ys, ys[1:])):
-            def punt(u, w):
+            begin_veld = B.merk()
+
+            def punt(u, w, i=i, l=l, h=h, v=v, a=a):
                 x = (l+h+u*(h-l))/2
                 y = (v+a+w*(a-v))/2
                 # Houd ruimte voor kap, dakvensters en schoorstenen.
                 afstand = min(x-p.l, p.h-x, y-p.d, p.achter-y)
                 extra = min(g["rijzing_m"], max(0, afstand-.9)*.95)
+                if i == 1:
+                    # De middelste strook ligt onder het dwarsdak van het risaliet: daar blijft het
+                    # gewelf over de hele diepte hoog, zodat de wijzerplaat in de voorwand vrij komt (F33161).
+                    extra = g["rijzing_m"]
                 f = sqrt(max(0, 1-min(abs(u), abs(w))**2))
                 return (x, y, p.top-.05+extra-g["inzet_m"]*(1-f))
+            punten_veld[(i, j)] = punt
 
             n = 12
             ts = [sin(pi*k/(2*n)) for k in range(n+1)]
@@ -215,6 +223,10 @@ def gewelf(B, p):
                                 B.vlak("kalk", [punt(sx*u, sy*w) for u, w in deel][::-sx*sy])
                     metsel(B, [punt(sx*t, sy*t) for t in ts], .105,
                            ["steen" if k%4 == 2 else "rib" for k in range(n)], 16)
+            if i == 1:
+                # de ribben van de hoge strook blijven binnen de zijwanden van het risaliet
+                B.knip(begin_veld, (p.a, 0, 0), (-1, 0, 0))
+                B.knip(begin_veld, (p.b, 0, 0), (1, 0, 0))
             x, y, z = punt(0, 0)
             draai(B, x, y, z, [(-.52, .03, "steen"), (-.4, .18, "steen"),
                                (-.26, .13, "steen"), (-.12, .32, "steen"), (0, .35, "steen")])
@@ -227,7 +239,25 @@ def gewelf(B, p):
                             if aan:
                                 u, w = k/n, (k+1)/n
                                 q, t = (punt(s, u), punt(s, w)) if vast else (punt(u, s), punt(w, s))
+                                if i == 1 and j == 0 and not vast and p.a+p.d < (q[0]+t[0])/2 < p.b-p.d:
+                                    continue        # hier opent het gewelf naar de hoge nis van het risaliet
                                 B.vlak("kalk", [q, t, (*t[:2], p.top), (*q[:2], p.top)])
+    # Schildmuren boven de scheibogen. De bakstenen bovenwand van het risaliet staat op deze
+    # bogen (schil, vanaf de goot van de middenbouw). Binnen is hij gepleisterd: aan de kant van
+    # de hoge middenstrook tot het middengewelf, aan de kant van de zijvelden tot het zijgewelf.
+    n = 12
+    goot = p.m["hoogte_goot_m"]-.02
+    for j in range(3):
+        for i, rand in ((0, 1), (2, -1)):
+            zij, mid = punten_veld[(i, j)], punten_veld[(1, j)]
+            for k in range(-n, n):
+                w0, w1 = k/n, (k+1)/n
+                for veld, kant in ((mid(-rand, w0), mid(-rand, w1)), rand), ((zij(rand, w0), zij(rand, w1)), -rand):
+                    q0, q1 = veld
+                    if max(q0[2], q1[2]) > goot+.002:
+                        x = q0[0]+kant*.02
+                        vier = [(x, q0[1], goot), (x, q1[1], goot), (x, q1[1], max(goot, q1[2])), (x, q0[1], max(goot, q0[2]))]
+                        B.vlak("kalk", vier[::kant])
     # Vrijhouden van de traptoren en de wandverspringing.
     rechts = type(B)().kies("hoek")
     rechts.v.extend(B.v)
