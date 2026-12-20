@@ -20,6 +20,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-20 | Claude Fable 5.2 | Ronde 12 (fase 2): camera's bijgesteld, bijgebouwen en perronkap, materialen opnieuw, alle beelden en het webmodel opnieuw | Gevels verder in detail; eindgevels; omgeving opnieuw inmeten | hele bouw 1233 s, waarvan bakken 902 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 13: dakkapellen op de zijschilden en hoekgebouwen, indeling noordelijke eindgevel; alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1212 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 14: laatste bijstelling van de camera's; alle drie de overlays onder 0,82 m | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1220 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 15: beide eindgevels naar blad 959-3207 (blinde nissen, dakkapellen); alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 15 | hele bouw 1219 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -598,3 +599,38 @@ van de tekening. Daarna is alles opnieuw gebouwd.
 Webmodel na deze ronde: 182.752 driehoeken op het scherm, 14 texturen, 11,1 MB. `voorbeeld/` 37,2 MB.
 Op de vergelijking met GN44447 staat het tramhuisje nog voor de linkervleugel; de omgeving is niet
 opnieuw ingemeten (zie ronde 12). **Rekentijd:** 1220 s. **Werktijd:** ongeveer 30 minuten.
+
+## Ronde 15: de eindgevels naar de tekening (Claude Fable 5.2, 20-12-2026)
+
+De opdracht vraagt dat de eindgevels de tekeningen volgen. Na ronde 13 gold dat alleen voor de
+begane grond van de noordelijke. Beide gevels zijn nu naast blad 959-3207 gelegd (80,8 px/m) en
+van voren gerenderd.
+
+| | Tekening | Model vóór deze ronde | Nu |
+|---|---|---|---|
+| Zuid, begane grond | drie vensters | drie vensters | drie vensters |
+| Zuid, verdieping | blinde nis, venster, blinde nis | drie vensters | blinde nis, venster, blinde nis |
+| Zuid, dak | grote dakkapel in het midden, twee kleine hoog | twee middelgrote | zoals de tekening |
+| Noord, begane grond | deur, toren, dubbele deur, venster | zoals de tekening | ongewijzigd |
+| Noord, verdieping | niets, venster, blinde nis | niets, venster, venster | zoals de tekening |
+| Noord, dak | één grote dakkapel | twee middelgrote | één grote |
+
+De assen van de vensters zijn niet verschoven: op de gevel lees ik 2,95 / 7,5 / 12,05 m van de
+voorgevel, het model houdt de 3,2 / 7,7 / 12,3 m van de plattegrond (verschil binnen de afleesfout
+van dit blad, en de plattegrond gaat voor).
+
+**Wat op de eindgevels nog niet klopt**
+- Noord: de toren is over de volle hoogte rond. Op de tekening staat hij tot de band op een
+  rechthoekige onderbouw met twee steunberen, en heeft hij smalle vensters. Het bovenvenster in het
+  midden is op de tekening tweelaags met drie lichten; in het model een gewoon venster.
+- Zuid en noord: de lisenen met muurankers tussen de assen, de kelderlichten en de regenpijpen ontbreken.
+- De dakkapellen op het schild naar de vleugel zijn gespiegeld van de eindgevel; daar is geen tekening van.
+- Zuid: de grote schoorsteen staat op de plaats van de tekening (11,4 m van de voorgevel, tekening 11,5 m), maar is in het model 19,5 m hoog tegen 18,4 m op de tekening. De tweede schoorsteen bij de nok (op 3,7 m) ontbreekt.
+
+Verder geldt de lijst van ronde 12 nog: omgeving niet opnieuw ingemeten, bijgebouwen met een
+regelmatige rij vensters, ketelhuis geschat, perronkap zonder vakwerkspanten, hal op de demopagina
+nog het oude model, niet getest op een echte telefoon.
+
+Webmodel na deze ronde: 182.458 driehoeken op het scherm, 14 texturen, 11,1 MB. `voorbeeld/` 37,2 MB.
+De overlays zijn niet veranderd (0,79 / 0,78 / 0,73 m): op de eindgevels ligt geen ijkpunt.
+**Rekentijd:** 1219 s. **Werktijd:** ongeveer 40 minuten.

@@ -357,7 +357,10 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
                 ops.append(dict(u=uc, b=1.5, z0=vl + 3.3, z1=p["raam_geboorte_m"], boog=0.45, glas="glas", delen=3, blok=False))
             else:
                 ops.append(dict(u=uc, b=b, z0=p["raam_dorpel_m"], z1=p["raam_geboorte_m"], boog=0.45, glas="glas", delen=2, kalf=[p["raam_geboorte_m"] - 1.3]))
-            if boven is None or boven[i]:
+            bv = boven[i] if boven else True
+            if bv == "blind":       # blinde nis met dezelfde omlijsting als een venster
+                ops.append(dict(u=uc, b=b, z0=p["raam2_dorpel_m"], z1=p["raam2_geboorte_m"], boog=0.35, soort="blind"))
+            elif bv:
                 ops.append(dict(u=uc, b=b, z0=p["raam2_dorpel_m"], z1=p["raam2_geboorte_m"], boog=0.35, glas="glas", delen=2, kalf=[p["raam2_geboorte_m"] - 1.1]))
         return ops
 
@@ -406,13 +409,18 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
         strook = (dp - (y_vleugel - yv), dp)
     gevel(B, se, "baksteen", 0, dp, 0, zg, ramen(assen_u, eb, ev), banden)
     kroonlijst(B, se, 0, dp, zg)
-    # kleine dakkapellen op de lange dakschilden (zuidelijke eindgevel 959-3207, luchtfoto 809779)
+    # dakkapellen op de lange dakschilden (eindgevels 959-3207): een grote laag in het midden en,
+    # alleen aan de zuidkant getekend, twee kleine hoog op het dak. Het schild naar de vleugel is gespiegeld.
     if B.detail >= 1:
         th = math.tan(math.radians(hz))
-        zk1 = zg + 1.6
+
+        def kapel(d, zk, b_, h_, diep_):
+            dakkapel(B, x0 - 0.3 + (zk - zg) / th, yv + d, zk, LINKS, b=b_, h=h_, diep=diep_)
+            dakkapel(B, x1 + 0.3 - (zk - zg) / th, yv + d, zk, RECHTS, b=b_, h=h_, diep=diep_)
+        if "dakkapel_zij_groot_diepte_m" in p:
+            kapel(p["dakkapel_zij_groot_diepte_m"], zg + 0.9, 0.9, 1.1, 1.6)
         for d in p.get("dakkapellen_zij_diepte_m", []):
-            dakkapel(B, x0 - 0.3 + (zk1 - zg) / th, yv + d, zk1, LINKS, b=0.8, h=0.9, diep=1.4)
-            dakkapel(B, x1 + 0.3 - (zk1 - zg) / th, yv + d, zk1, RECHTS, b=0.8, h=0.9, diep=1.4)
+            kapel(d, zg + 3.5, 0.55, 0.7, 1.0)
     # zijde naar de vleugel: het stuk dat voor de vleugel uitspringt over de volle hoogte, de rest boven het vleugeldak
     gevel(B, si, "baksteen", strook[0], strook[1], 0, zg, [], banden)
     gevel(B, si, "baksteen", 0, dp, z_vleugel, zg, [], [])

@@ -311,7 +311,12 @@ hoogte_nok_m = 18.3
 dakhelling_graden = 65
 assen_voor_m = [-56.03, -52.74, -49.45]
 assen_zij_diepte_m = [3.2, 7.7, 12.3]
-dakkapellen_zij_diepte_m = [5.0, 10.0]
+# Zuidelijke eindgevel (959-3207, 80,8 px/m): beneden drie vensters; boven alleen het middelste venster,
+# de twee buitenste zijn blinde nissen. Op het dak een grote dakkapel in het midden en twee kleine hoog.
+eind_begane_grond = ["raam", "raam", "raam"]
+eind_verdieping = ["blind", true, "blind"]
+dakkapel_zij_groot_diepte_m = 7.5
+dakkapellen_zij_diepte_m = [5.4, 10.0]
 traveeen_voor = 3
 traveeen_zij = 3
 raam_breedte_m = 1.6
@@ -348,10 +353,12 @@ hoogte_nok_m = 18.3
 dakhelling_graden = 65
 assen_voor_m = [46.16, 49.45, 52.74]
 assen_zij_diepte_m = [1.9, 8.2, 12.5]
-# Noordelijke eindgevel (959-3207): twee deuren en een venster; boven de eerste deur staat de toren ernaast, daar geen bovenvenster.
+# Noordelijke eindgevel (959-3207, 80,8 px/m): twee deuren en een venster; boven de eerste deur staat de toren
+# ernaast, daar geen bovenvenster. Boven het venster aan de perronkant een blinde nis. Eén grote dakkapel.
 eind_begane_grond = ["deur", "deur", "raam"]
-eind_verdieping = [false, true, true]
-dakkapellen_zij_diepte_m = [5.0, 10.0]
+eind_verdieping = [false, true, "blind"]
+dakkapel_zij_groot_diepte_m = 8.2
+dakkapellen_zij_diepte_m = []
 traveeen_voor = 3
 traveeen_zij = 3
 raam_breedte_m = 1.6
