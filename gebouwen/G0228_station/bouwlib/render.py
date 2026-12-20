@@ -263,15 +263,16 @@ def wereld(scene, licht):
     mix2.inputs[7].default_value = (kn, kn * 1.01, kn * 1.03, 1)
     nt.links.new(mix2.outputs[2], bg.inputs[0])
     bg.inputs[1].default_value = licht["lucht_sterkte"]
-    if not uit_hemel:
-        # de zon als losse lamp, groot en zacht door de sluierbewolking
-        zon = bpy.data.lights.new("zon", "SUN")
-        zon.energy = licht["zon_sterkte"]
-        zon.angle = math.radians(licht["zon_zachtheid_graden"])
-        zon.color = tuple(licht.get("zon_kleur", (1.0, 0.9, 0.76)))
-        ob = bpy.data.objects.new("zon", zon)
-        scene.collection.objects.link(ob)
-        ob.rotation_euler = (-naar_zon).to_track_quat("-Z", "Y").to_euler()
+    # De zon als losse lamp, groot en zacht door de sluierbewolking. Komt de zon uit het hemelmodel, dan
+    # staat de lamp er wel maar geeft hij geen licht: de bladen van het interieur (doorsnede,
+    # betrouwbaarheid) vervangen de hemel door een effen vel en zetten deze lamp dan zelf aan.
+    zon = bpy.data.lights.new("zon", "SUN")
+    zon.energy = 0.0 if uit_hemel else licht["zon_sterkte"]
+    zon.angle = math.radians(licht["zon_zachtheid_graden"])
+    zon.color = tuple(licht.get("zon_kleur", (1.0, 0.9, 0.76)))
+    ob = bpy.data.objects.new("zon", zon)
+    scene.collection.objects.link(ob)
+    ob.rotation_euler = (-naar_zon).to_track_quat("-Z", "Y").to_euler()
     scene.view_settings.exposure = licht.get("belichting", 0.0)
 
 

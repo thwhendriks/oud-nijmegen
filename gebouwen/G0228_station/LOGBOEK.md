@@ -772,9 +772,9 @@ Zonder dat bestand werkt de tweede regel ook; de ruiten van de hal spiegelen dan
 | Texturen | 14 gebakken, plus 8 kleine van de hal | 12 gebakken, plus het glaspatroon | 2048 px |
 | Omvang | 12,6 MB + 0,5 MB hemel en omgeving | 6,6 MB + 0,4 MB uitzicht | 15 MB |
 | Beelden per seconde (browser, Mac mini M1) | 60 | 60 | |
-| Idem in telefoonformaat | geladen en bekeken, niet gemeten | geladen en bekeken, niet gemeten | |
+| Idem in telefoonformaat (375 x 550, dubbele dichtheid) | 60 | 60 | |
 
-`voorbeeld/` is 38,5 MB. De standpunten in de hal zijn verlegd naar de vrije vloer voor het loket
+`voorbeeld/` is 39,4 MB (grens 40), met de nieuwe losse beelden van de hal. De standpunten in de hal zijn verlegd naar de vrije vloer voor het loket
 (het oude punt lag in het nieuwe loket).
 
 **Wat nog niet klopt (eerlijk)**
@@ -788,6 +788,16 @@ Zonder dat bestand werkt de tweede regel ook; de ruiten van de hal spiegelen dan
 - De interieuragent had in de binnenwanden mat en lichtgevend glas gekozen. Dat is nu doorzichtig
   glas-in-lood. Of het glas van de hal helder of mat was, zegt geen bron die ik heb gezien.
 - Alleen de hal is van binnen gemaakt. Wachtkamer en buffet doen in de kijker niet mee.
-- De losse beelden van de hal (`interieur_*.png`) zijn met de hulplampen van de interieuragent
-  gemaakt, niet met het daglicht van het webmodel.
+- De losse beelden van de hal (`interieur_*.png`) zijn opnieuw gerenderd uit de samengevoegde code,
+  zodat ze bij de aangepaste hal passen. Ze zijn met de hulplampen van de interieuragent verlicht,
+  niet met het daglicht van het webmodel: het model en de beelden verschillen dus in licht.
+  `interieur_vergelijking_F65733.png` is gemaakt maar staat niet in `voorbeeld/` (omvang).
 - Niet getest op een echte telefoon.
+
+**Een fout van mij, hersteld.** Sinds ronde 16 komt de zon uit het hemelmodel en bestond de lamp
+"zon" niet meer. De doorsnede en de betrouwbaarheidskaart van het interieur zetten juist die lamp
+aan en liepen daarop vast. De lamp staat er nu weer, zonder licht te geven; die twee bladen zetten
+hem zelf aan.
+
+**Rekentijd:** hal bakken 667 s, buitenkant 1989 s (waarvan bakken 1562 s), dertien losse beelden
+van de hal 2150 s. **Werktijd:** ongeveer 3,5 uur.
