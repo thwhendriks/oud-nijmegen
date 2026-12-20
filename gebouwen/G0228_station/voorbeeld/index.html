@@ -9,7 +9,16 @@
 <title>Station Nijmegen (1894), reconstructie</title>
 <!-- De kijker is model-viewer van Google (open bron, Apache 2.0), vaste versie. -->
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-<script>document.documentElement.classList.add('js');</script>
+<script>
+  document.documentElement.classList.add('js');
+  // Een focusrand is er voor wie met het toetsenbord loopt. Na een tik of een klik hoort er geen rand te
+  // blijven staan, ook niet als de pagina zelf de aandacht verplaatst (een groot beeld openen of sluiten).
+  // Browsers beslissen dat elk anders; daarom houden we zelf bij waarmee er het laatst is bediend.
+  addEventListener('pointerdown', () => { document.documentElement.dataset.aanwijzer = ''; }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ' || e.key.startsWith('Arrow')) delete document.documentElement.dataset.aanwijzer; }, true);
+  // Safari op iOS geeft alleen knoppen en koppelingen een ingedrukte staat, tenzij de pagina op aanraking luistert.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+</script>
 <style>
   /* De vormtaal komt van de doorsnede (interieur_doorsnede.png): lichtgrijs blad, dunne
      schreefloze letters, kleine kapitalen, en haarlijnen met een naam links en een maat rechts. */
@@ -50,7 +59,8 @@
   .knop:active { transform: scale(.97); }
   .knop[aria-pressed="true"] { background: var(--inkt); color: var(--blad); }
   .knop:disabled { opacity: .55; cursor: progress; }
-  button:focus-visible { outline: 2px solid var(--inkt); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--inkt); outline-offset: 3px; }
+  html[data-aanwijzer] :focus, html[data-aanwijzer] :focus-visible { outline: none; }
 
   /* ---- keuze buiten of binnen: een schuivend vlak onder de twee namen */
   .keuze { position: relative; display: flex; margin: 0 var(--rand-r) 12px var(--rand); border: 1px solid var(--inkt); }
@@ -91,9 +101,19 @@
   @keyframes wenk { from { opacity: .5; } to { opacity: 1; } }
   .punt[aria-pressed="true"] { border-color: var(--inkt); }
 
-  .groot { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--inkt); background: rgba(214, 213, 208, .94); transition: transform 120ms var(--ease-out), background-color 150ms ease; }
-  .groot:active { transform: scale(.94); }
-  .groot svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+  /* Knoppen met alleen een teken (volledig scherm, sluiten, bladeren) zijn van nu: rond, donker glas dat de
+     achtergrond laat doorschemeren, geen rand. De knoppen met tekst houden de letter en de rechte vorm van het blad. */
+  .rond { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #f3f2ee;
+    background: rgba(24, 28, 31, .52); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 1px 3px rgba(0, 0, 0, .18);
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, opacity 150ms ease; }
+  .rond:active { transform: scale(.92); background-color: rgba(24, 28, 31, .74); }
+  .rond svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .rond:focus-visible { outline-color: #f3f2ee; outline-offset: 2px; }
+  @media (prefers-reduced-transparency: reduce) {
+    .rond { background: #181c1f; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  .groot { position: absolute; top: 10px; right: 10px; }
   .groot .dicht, .toneel.vol .groot .open { display: none; }
   .toneel.vol .groot .dicht { display: block; }
 
@@ -120,7 +140,8 @@
   @media (hover: hover) and (pointer: fine) {
     .hulp .vinger { display: none; }
     .hulp .muis { display: inline; }
-    .knop:not([aria-pressed="true"]):hover, .groot:hover { background: var(--blad-licht); }
+    .knop:not([aria-pressed="true"]):hover { background: var(--blad-licht); }
+    .groot:hover { background-color: rgba(24, 28, 31, .7); }
     .punt:hover { border-color: var(--lijn); }
     .keuze button:not([aria-pressed="true"]):hover { background: rgba(44, 51, 56, .07); }
   }
@@ -133,9 +154,12 @@
   /* ---- een beeld in het groot. Het beeld groeit vanaf zijn plek op de pagina en keert daar terug.
      Opzij vegen is gewoon schuiven van de browser (volgt de vinger, houdt zijn vaart, klikt vast per beeld);
      omlaag slepen sluit. */
-  .js figure img { cursor: zoom-in; transition: transform 140ms var(--ease-out); }
-  .js figure img:active { transform: scale(.985); }
-  .js figure img:focus-visible { outline: 2px solid var(--inkt); outline-offset: 3px; }
+  /* Een beeld is een knop: het geeft onder de vinger iets mee en wordt een tint donkerder. Indrukken gaat snel
+     maar begint 60 ms na de aanraking, zodat een veeg door de strook niet elk beeld laat flitsen; loslaten
+     gaat rustig terug. Lang indrukken opent geen menu van de telefoon en sleept het beeld niet mee. */
+  .js figure img { cursor: zoom-in; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none;
+    transition: transform 280ms var(--ease-out), filter 280ms ease; }
+  .js figure img:active { transform: scale(.982); filter: brightness(.92); transition-duration: 110ms; transition-delay: 60ms; }
   .kijk { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: #e3e2de; overflow: hidden; }
   .kijk::backdrop { background: none; }
   .kijk-doek, .kijk-sluier { position: absolute; inset: 0; background: #14171a; }
@@ -147,14 +171,14 @@
   .kijk-baan::-webkit-scrollbar { display: none; }
   .kijk-vak { flex: 0 0 100%; height: 100%; box-sizing: border-box; display: grid; place-items: center; scroll-snap-align: center; scroll-snap-stop: always;
     padding: calc(60px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) calc(72px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px); }
+  .kijk:focus, .kijk-baan:focus { outline: none; }
   .kijk-vak img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; background: #23272a; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
   .kijk-voet { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; display: flex; gap: 16px; justify-content: space-between; align-items: baseline;
     padding: 12px calc(16px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); font-size: .84rem; line-height: 1.35; pointer-events: none; }
   .kijk-voet span:last-child { flex: none; font-size: .7rem; letter-spacing: .16em; }
-  .kijk-knop { position: absolute; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid rgba(227, 226, 222, .5); background: rgba(20, 23, 26, .6); color: inherit; transition: transform 120ms var(--ease-out), background-color 150ms ease, opacity 150ms ease; }
-  .kijk-knop:active { transform: scale(.97); }
+  .kijk-knop { position: absolute; background-color: rgba(60, 66, 70, .55); }
+  .kijk-knop:active { background-color: rgba(84, 90, 94, .7); }
   .kijk-knop:disabled { opacity: .3; }
-  .kijk-knop svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
   .kijk-dicht { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); }
   .kijk-vorige, .kijk-volgende { top: 50%; margin-top: -22px; display: none; }
   .kijk-vorige { left: 12px; }
@@ -164,7 +188,7 @@
   .kijk[data-open] .kijk-voet { transition: opacity 200ms ease 120ms; }
   @media (hover: hover) and (pointer: fine) {
     .kijk-vorige, .kijk-volgende { display: grid; }      /* met een muis; op een telefoon veeg je */
-    .kijk-knop:hover { background: rgba(20, 23, 26, .9); }
+    .kijk-knop:hover { background-color: rgba(84, 90, 94, .7); }
   }
   .breed { margin-left: calc(-1 * var(--rand)); margin-right: calc(-1 * var(--rand-r)); }
   .breed figcaption { padding-left: var(--rand); padding-right: var(--rand-r); }
@@ -182,12 +206,13 @@
   .js .maat[data-toon].in::after, .js .rij[data-toon].in::after { clip-path: inset(0 0 0 0); }
 
   @media (prefers-reduced-motion: reduce) {
-    .js figure img, .kijk-knop { transition-property: background-color, opacity; }
-    .js figure img:active, .kijk-knop:active { transform: none; }
+    .js figure img { transition-property: filter; }
+    .rond { transition-property: background-color, opacity; }
+    .js figure img:active, .rond:active { transform: none; }
     .js [data-toon] { transform: none; transition: opacity 240ms ease; }
     .js .maat[data-toon]::after, .js .rij[data-toon]::after { clip-path: none; transition: none; }
-    .keuze::before, .knop, .punt, .groot, .keuze button { transition-property: background-color, color, border-color; }
-    .knop:active, .punt:active, .groot:active, .keuze button:active { transform: none; }
+    .keuze::before, .knop, .punt, .keuze button { transition-property: background-color, color, border-color; }
+    .knop:active, .punt:active, .keuze button:active { transform: none; }
     .legenda, .legenda[data-open] { transform: none; }
     ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   }
@@ -226,7 +251,7 @@
   </model-viewer>
   <p class="laden" aria-hidden="true">Model laden</p>
   <div class="punten" id="punten" role="group" aria-label="Standpunt"></div>
-  <button class="groot" id="groot" type="button" aria-pressed="false" aria-label="Volledig scherm">
+  <button class="groot rond" id="groot" type="button" aria-pressed="false" aria-label="Volledig scherm">
     <svg class="open" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2h5M16 7V2h-5M2 11v5h5M16 11v5h-5"/></svg>
     <svg class="dicht" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg>
   </button>
@@ -306,11 +331,11 @@
 
 <dialog class="kijk" id="kijk" aria-label="Beeld in het groot">
   <div class="kijk-doek" id="kijkDoek"></div>
-  <div class="kijk-baan" id="kijkBaan"></div>
+  <div class="kijk-baan" id="kijkBaan" tabindex="-1"></div>
   <p class="kijk-voet"><span id="kijkTekst"></span><span id="kijkTeller" aria-hidden="true"></span></p>
-  <button class="kijk-knop kijk-dicht" id="kijkDicht" type="button" aria-label="Sluiten"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
-  <button class="kijk-knop kijk-vorige" id="kijkVorige" type="button" aria-label="Vorig beeld"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6"/></svg></button>
-  <button class="kijk-knop kijk-volgende" id="kijkVolgende" type="button" aria-label="Volgend beeld"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3l6 6-6 6"/></svg></button>
+  <button class="kijk-knop rond kijk-dicht" id="kijkDicht" type="button" autofocus aria-label="Sluiten"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+  <button class="kijk-knop rond kijk-vorige" id="kijkVorige" type="button" aria-label="Vorig beeld"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6"/></svg></button>
+  <button class="kijk-knop rond kijk-volgende" id="kijkVolgende" type="button" aria-label="Volgend beeld"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3l6 6-6 6"/></svg></button>
 </dialog>
 
 <footer>
@@ -788,6 +813,8 @@
   const kijkTeller = document.getElementById('kijkTeller');
   const kijkVorige = document.getElementById('kijkVorige');
   const kijkVolgende = document.getElementById('kijkVolgende');
+  const themakleur = document.querySelector('meta[name="theme-color"]');
+  const themaLicht = themakleur.content;
   let reeks = [], voor = 0, sleep = null;
   const grootBeeld = (i) => kijkBaan.children[i] && kijkBaan.children[i].firstElementChild;
 
@@ -823,6 +850,7 @@
       return vak;
     }));
     document.documentElement.classList.add('vast');
+    themakleur.content = '#14171a';        // de balk van de telefoon wordt donker met het venster mee
     kijk.showModal();
     kijkBaan.scrollLeft = i * kijkBaan.clientWidth;
     zetBeeld(i);
@@ -854,6 +882,7 @@
     sleep = null;
     kijk.removeAttribute('data-open');
     kijk.close();                                           // de pagina is meteen weer van jou; alleen het beeld vliegt nog terug
+    themakleur.content = themaLicht;
     document.documentElement.classList.remove('vast');
     kijkDoek.style.opacity = kijkDoek.style.transition = '';
     kijkBaan.replaceChildren();

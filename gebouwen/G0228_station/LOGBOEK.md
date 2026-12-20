@@ -950,3 +950,24 @@ veilige randen) en animate.
 Wat niet getest is: het vegen zelf met een vinger (de proefbrowser stuurt muisklikken; ik heb met de
 pijltoetsen en met schuiven uit een script gecontroleerd dat de teller, het laden en het vastklikken
 kloppen), inzoomen met twee vingers (zit er niet in), en een echte telefoon.
+
+## Demopagina: focus en indrukken op de telefoon, ronde tekenknoppen (Claude Fable 5.2, 20-12-2026)
+
+Melding van Tim: gekke focus-states op mobiel. Nagelopen met de skill mobile-native; alleen
+`voorbeeld/index.html`.
+
+| Wat er mis was | Waarom | Wat er nu staat |
+|---|---|---|
+| Een rand om een beeld of knop na een tik | De pagina verplaatst zelf de aandacht bij het openen en sluiten van een groot beeld; browsers tekenen daar dan een focusrand omheen, elk op hun eigen manier | De pagina houdt bij of er het laatst met aanwijzer of toetsenbord is bediend. De rand verschijnt alleen bij het toetsenbord |
+| Beelden gaven op iOS niets mee onder de vinger | Safari geeft alleen knoppen en koppelingen een ingedrukte staat, tenzij de pagina op aanraking luistert | Een lege luisteraar op aanraking; elk beeld krimpt 1,8% en wordt een tint donkerder. Indrukken begint 60 ms na de aanraking, zodat vegen door de strook niet flitst |
+| Lang indrukken op een beeld opende het menu van de telefoon | De beelden zijn hier knoppen | Geen menu, geen meeslepen, geen dubbeltik-zoom op het beeld |
+| De balk van de telefoon bleef licht boven het donkere venster | Eén themakleur | De themakleur wordt donker zolang een beeld groot open staat |
+
+De knoppen met alleen een teken (volledig scherm, sluiten, bladeren) zijn rond en van donker glas
+zonder rand. De knoppen met tekst en alle letters houden de vorm van het blad (Gill Sans, kleine
+kapitalen, rechte hoeken). Hover stond al achter de juiste voorwaarde en de tikflits was al uit.
+
+Gecontroleerd in de browser in telefoonformaat: na openen en sluiten met een tik staat er geen rand
+(ook niet op het element dat de aandacht krijgt), en na Tab verschijnt hij wel. Alleen op een echte
+telefoon te zien en dus niet gecontroleerd: de ingedrukte staat onder de vinger, het uitblijven van
+het menu bij lang indrukken, en de kleur van de balk.
