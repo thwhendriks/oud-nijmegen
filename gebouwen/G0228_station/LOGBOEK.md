@@ -16,6 +16,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 8: interieur (issue 2) samengevoegd met de buitenkant, demopagina voor de telefoon, gepubliceerd via GitHub Pages | Hal optrekken tot het roosvenster; eindbeelden van het interieur opnieuw | pasproef en bouw 5 s; lichte webversie interieur 20 s |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 9: hal opgetrokken tot de wijzerplaat (F33161), interieur voor de kijker gebakken met materiaal en licht | Beoordeling door de gebruiker | interieur bakken 683 s; twaalf eindbeelden ongeveer 30 minuten |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 10: demopagina in de vormtaal van de doorsnede; gebaren, telefoongevoel en animaties nagelopen | Testen op een echte telefoon | geen rekentijd |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 11 (fase 1): schil opnieuw opgezet naar de bestektekeningen van 1892; model was 13 procent te klein | Fase 2: gevels, eindgevels, bijgebouwen, perronkap, materialen, alle beelden opnieuw | bouwen 0,3 s; drie kleirenders 42 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -401,3 +402,75 @@ Alleen `voorbeeld/index.html` is gewijzigd.
   van de gebaren zijn daar pas te beoordelen.
 - De ingebouwde browser vertraagt animaties als het paneel op de achtergrond staat; duur en
   verloop van de overgangen zijn uit de code beoordeeld, niet op gevoel.
+
+## Ronde 11: de schil naar de bestektekeningen (Claude Fable 5.2, 20-12-2026)
+
+Er zijn bouwtekeningen gevonden: de bestektekeningen van 1892 (rijksbestek 1034), gescand door Het
+Utrechts Archief (toegang 959, inv. 3201-3224). Ze staan in `referenties/tekeningen/` (niet in git).
+Deze ronde is fase 1 van de herbouw: alleen de schil. Gevels, bijgebouwen, perronkap, materialen
+en alle beelden volgen in fase 2.
+
+**Gemeten** met het nieuwe `hulp/meet_tekening.py` (uitsnede met meterraster; plaats van lijnen):
+plattegrond 959-3203, voorgevel 3205, perrongevel 3206, eindgevels 3207, kapplan 3204, doorsnede GH 3209.
+De maatlat op de bladen is nagemeten: 59 pixels per meter bij 1:100. Blad 3207 is dichterbij
+gefotografeerd (80,8 pixels per meter); `tekeningen.json` geeft daar ten onrechte 59.
+
+**Wat de tekeningen veranderen**
+| Onderdeel | Was (uit foto's) | Nu (tekening) |
+|---|---|---|
+| Schaal van het geheel | ooghoogte 1,65 m op GN8177 | ongeveer 13 procent groter; 112,9 m lang (kranten 1894: 113 m) |
+| Middenbouw, breedte en diepte | 28,0 bij 16,0 m | 30,6 bij 15,5 m |
+| Goot en dakknik middenbouw | 11,2 en 16,1 m | 12,9 en 18,5 m |
+| Risaliet, breedte en uitsprong | 9,5 en 1,2 m | 11,2 en 3,0 m |
+| Leeuw op de topgevel | 23,15 m | 26,1 m |
+| Dwarsdak van het risaliet | afgewolfd, tot halverwege | nok 22,3 m, loopt door tot een tweede topgevel aan het perron |
+| Vloer boven het trottoir | 0,70 m | 0,75 m; het perron ligt op 0,70 m |
+| Vleugels, voorgevel en diepte | 3,0 m terug, 10 m diep | 1,45 m terug, 14,05 m diep |
+| Vleugeldak | goot 6,3, nok 9,7 | goot 7,25 (perron 7,85), knik 10,3, top 11,3 m |
+| Rechtervleugel | 7 assen | 8 assen; ingang post op de vierde |
+| Hoekgebouwen | goot 10,2, nok 15,2 | goot 12,0, nok 17,7 (haaks op de gevel), dakkapelgevel 19,0 m |
+| Toren rechter hoekgebouw | vierkante uitbouw aan de voorkant | ronde traptoren halverwege de noordelijke eindgevel |
+| Eindbouwen | twee geschatte volumes | vervallen; het zijn losse bijgebouwen (fase 2) |
+| Perronzijde | geschat | rij deuren op het stramien, bovenvensters, topgevel |
+
+De assen van vensters en deuren liggen op een stramien: x = plus of min (16,55 + 3,29 k) m, gelijk aan
+voor- en perronzijde.
+
+**De twee punten die om controle vroegen**
+- *Nokhoogte.* De 16,1 m in het model was de knik van het dak op de oude schaal. Op de schaal van
+  de tekening is dat 18,4 m; de tekening geeft 18,5 m. Geen verschil in ontwerp, alleen in schaal.
+- *Uitsprong van de ingangspartij.* Drie bladen geven onafhankelijk ongeveer 3 m (plattegrond 3,05;
+  doorsnede 2,6 tot 3,0; kapplan 2,7). De 1,2 m kwam uit een zwakke proef op twee schuine foto's.
+  Met 3,0 m vallen de ijkpunten op het risaliet (klok, vensters, top) binnen 0,05 tot 0,36 m.
+  De KLM-luchtfoto 809779 (1930-1940) laat het risaliet ver uitspringen, met een eigen dwarsdak.
+
+**Getoetst aan de foto's** (camera opnieuw gezocht, ooghoogte vast op 1,7 m)
+| Foto | Punten | Gemiddeld | Grootste afwijking | Was |
+|---|---|---|---|---|
+| GN8177 | 15 | 14,8 px van 3972 | 0,57 m | 0,55 m |
+| F33007 | 18 | 10,9 px van 1881 | 0,83 m (klok op de luifel) | 0,77 m |
+| GN44447 | 9 | 50,6 px van 5376 | 1,33 m | 0,82 m |
+
+Dit is zonder bijstellen, rechtstreeks uit de tekening. Het doel (kleiner dan 0,82 m) is dus nog
+niet gehaald. Wat opvalt: de top van de windvaan van de traptoren zit op beide foto's 0,8 m lager
+dan op de tekening (29,8 m), en de klok op de luifel zit op een andere plaats dan ik hem heb gezet.
+Drie ijkpunten zijn vervallen omdat ze bij de nieuwe vorm niet meer eenduidig zijn (lijst van het
+risaliet, voet van de stoep, rand van de luifel). GN44447 is bijna frontaal; daar is het brandpunt
+een aanname en moeten de punten opnieuw worden aangewezen.
+
+**Wat nog niet klopt (eerlijk)**
+- De camera van GN8177 kwam veel dichterbij uit dan voorheen (41 m met 24 mm in plaats van 77 m
+  met 45 mm). Beide passen op de middenbouw; ijkpunten op de hoekgebouwen moeten dit beslissen.
+- De verticale luchtfoto van 1936 is te onscherp om er de uitsprong of de dakvormen op te toetsen;
+  de KLM-foto's zijn daarvoor gebruikt, op het oog.
+- De omgeving (plein, tramhuisje, masten) is alleen met 1,14 vermenigvuldigd en nog niet opnieuw
+  ingemeten. De bijgebouwen ontbreken. De perronkap is nog een eenvoudig boogdak.
+- Alle beelden, `station.glb` en het webmodel in `voorbeeld/` zijn nog van vóór deze ronde, en de
+  demopagina ook. De gezamenlijke bouw met `--interieur` breekt tot het interieur de nieuwe maten volgt.
+- De eindgevels geven de goot van de hoekgebouwen 0,4 m lager dan de voorgevel; de voorgevel is aangehouden.
+
+**Betrouwbaarheid:** A voor middenbouw, risaliet, traptoren, beide vleugels en beide hoekgebouwen
+(tekening, bevestigd door de KLM-luchtfoto en de pleinfoto's); B voor de luifel en de perronzijde
+(alleen tekening).
+
+**Cijfers:** 93.712 driehoeken op detail 2. **Werktijd:** ongeveer 2,5 uur, vooral meten.

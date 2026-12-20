@@ -404,33 +404,33 @@ betrouwbaarheid = "B"
 
 [omgeving]
 bronnen = ["GN8177", "GN8178", "F33007", "F67796", "GN285", "GN5835"]
-methode = "Lichtmast, bovenleidingmast, tramhuisje, kiosk en de voorrand van het eiland zijn op GN8177 van pixel naar plein teruggerekend met hulp/grondpunt.py (camera van standpunt GN8177). De overige masten, de tramsporen en de bomen aan de rand zijn geschat uit luchtfoto F67796 en dienen alleen als stoffering."
+methode = "Ronde 11: alle maten hieronder zijn met 1,14 vermenigvuldigd, omdat ze waren ingemeten met de oude, te kleine schaal; opnieuw inmeten volgt. Lichtmast, bovenleidingmast, tramhuisje, kiosk en de voorrand van het eiland zijn op GN8177 van pixel naar plein teruggerekend met hulp/grondpunt.py (camera van standpunt GN8177). De overige masten, de tramsporen en de bomen aan de rand zijn geschat uit luchtfoto F67796 en dienen alleen als stoffering."
 betrouwbaarheid = "C"
-plein_x_links_m = -160.0
-plein_x_rechts_m = 160.0
-plein_y_voor_m = -160.0
-plein_y_achter_m = 16.0
-stoepen = [[-72.4, -14.4, -1.6, 3.6], [15.2, 63.0, -1.6, 3.6]]
-eiland = { x_m = -4.0, y_m = -28.5, halve_breedte_m = 25.0, halve_diepte_m = 13.0 }
+plein_x_links_m = -182.4
+plein_x_rechts_m = 182.4
+plein_y_voor_m = -182.4
+plein_y_achter_m = 15.5
+stoepen = [[-60.0, -15.3, -2.9, 1.5], [15.3, 57.0, -2.9, 1.5]]
+eiland = { x_m = -4.56, y_m = -32.49, halve_breedte_m = 28.5, halve_diepte_m = 14.82 }
 # Tramhuisje: de rechterdakrand en de hoekstijl zijn op GN8177 teruggerekend naar het plein (hulp/grondpunt.py).
-tramhuisje = { x_m = -21.6, y_m = -30.0, breedte_m = 4.6, diepte_m = 6.6, overstek_m = 2.7, hoogte_goot_m = 3.2, hoogte_top_m = 6.0 }
-kiosk = { x_m = -18.7, y_m = -25.2, breedte_m = 2.0, hoogte_m = 3.1 }
+tramhuisje = { x_m = -24.62, y_m = -34.2, breedte_m = 5.24, diepte_m = 7.52, overstek_m = 3.08, hoogte_goot_m = 3.65, hoogte_top_m = 6.84 }
+kiosk = { x_m = -21.32, y_m = -28.73, breedte_m = 2.28, hoogte_m = 3.53 }
 # Lichtmast en bovenleidingmast: voet en top op GN8177 teruggerekend (hulp/grondpunt.py).
-lantaarns = [[-10.25, -29.3, 12.7, 10.6]]
-masten = [[-14.65, -19.5, 8.8], [-52.0, -56.0, 8.8], [62.0, -57.0, 8.8], [-95.0, -56.0, 8.8]]
-rijdraad_hoogte_m = 5.6
+lantaarns = [[-11.68, -33.4, 14.48, 12.08]]
+masten = [[-16.7, -22.23, 10.03], [-59.28, -63.84, 10.03], [70.68, -64.98, 10.03], [-108.3, -63.84, 10.03]]
+rijdraad_hoogte_m = 6.38
 trams = []
-bomen = [[82, 14], [90, 6], [99, 16], [108, 8], [118, 15], [130, 9], [76, 30], [-88, 12], [-97, 4], [-106, 14], [-116, 7], [-128, 13], [-140, 6]]
+bomen = [[93.48, 15.96], [102.6, 6.84], [112.86, 18.24], [123.12, 9.12], [134.52, 17.1], [148.2, 10.26], [86.64, 34.2], [-100.32, 13.68], [-110.58, 4.56], [-120.84, 15.96], [-132.24, 7.98], [-145.92, 14.82], [-159.6, 6.84]]
 
 [[omgeving.sporen]]
-begin_m = [-150.0, -47.0]
+begin_m = [-171.0, -53.58]
 richting_graden = 0.0
-stukken = [["recht", 300.0]]
+stukken = [["recht", 342.0]]
 
 [[omgeving.sporen]]
-begin_m = [-150.0, -50.3]
+begin_m = [-171.0, -57.34]
 richting_graden = 0.0
-stukken = [["recht", 120.0], ["boog", 34.0, -75.0], ["recht", 80.0]]
+stukken = [["recht", 136.8], ["boog", 38.76, -75.0], ["recht", 91.2]]
 
 [licht]
 omschrijving = "Ochtend na regen: de bui trekt weg achter het gebouw, lage zon van links voor geeft strijklicht over de gevel (de voorgevel kijkt naar het oostzuidoosten). Vrije keuze, geen bron."
@@ -455,7 +455,7 @@ bak_belichting = 1.5
 textuur_groot_px = 2048
 textuur_klein_px = 1024
 grote_textuur_vanaf_m2 = 600.0
-plein_grens_m = [-86.0, 74.0, -62.0, 40.0]
+plein_grens_m = [-98.0, 84.4, -70.7, 45.6]
 # Spiegelingen in de kijker: ruiten spiegelen de omgeving (lucht.jpg), de plassen laten het
 # gespiegelde gebouw zien. Vrije keuzes voor het beeld, geen bron.
 spiegeling = true
@@ -544,25 +544,25 @@ betrouwbaarheid = "C"
 naam = "GN8177"
 foto = "GN8177"
 beeld_px = [3972, 2688]
-positie_m = [-16.73, -68.09, 1.65]
-kijk_graden = [73.71, 6.06, 0.00]   # richting (90 = recht op de gevel), helling, rol
-brandpunt_mm = 45.05               # bij een beeldbreedte van 36 mm
+positie_m = [-7.20, -40.76, 1.70]
+kijk_graden = [75.11, 12.28, 0.00]   # richting (90 = recht op de gevel), helling, rol
+brandpunt_mm = 24.06               # bij een beeldbreedte van 36 mm
 ijkpunten = [
   [1815, 355, "top.leeuw"], [1812, 600, "top.punt"], [735, 1140, "midden.goot_links"],
   [2640, 630, "toren.spits"], [2646, 1012, "toren.goot"], [2640, 420, "toren.top"],
-  [2090, 1000, "risaliet.lijst_rechts"], [1807, 1130, "klok.midden"],
+  [1807, 1130, "klok.midden"],
   [885, 1250, "raam1.top"], [1095, 1260, "raam2.top"], [1305, 1270, "raam3.top"],
   [1590, 1195, "raam4.top"], [2015, 1215, "raam6.top"], [2348, 1330, "raam8.top"], [2518, 1335, "raam9.top"],
-  [1807, 2003, "stoep.voet_midden"], [745, 1660, "luifel.rand_links"], [3277, 1286, "rv.pinakel"],
+  [3277, 1286, "rv.pinakel"],
 ]
 
 [[standpunt]]
 naam = "F33007"
 foto = "F33007"
 beeld_px = [1881, 1315]
-positie_m = [34.69, -63.56, 1.60]
-kijk_graden = [122.42, 4.20, 0.00]
-brandpunt_mm = 40.31
+positie_m = [23.79, -70.67, 1.70]
+kijk_graden = [113.02, 4.77, 0.00]
+brandpunt_mm = 34.27
 ijkpunten = [
   [1046, 202, "top.leeuw"], [1046, 300, "top.punt"], [1471, 200, "toren.spits"], [1471, 105, "toren.top"],
   [1476, 385, "toren.goot"], [1478, 490, "toren.kraag"], [765, 560, "midden.goot_links"],
@@ -577,8 +577,8 @@ naam = "GN44447"
 opmerking = "Bijna recht van voren: afstand en brandpunt zijn dan niet los van elkaar te bepalen. Het brandpunt is daarom vastgezet op 40 mm (aanname); alleen plaats en richting zijn gezocht."
 foto = "GN44447"
 beeld_px = [5376, 3913]
-positie_m = [-7.24, -70.85, 1.50]
-kijk_graden = [87.20, 0.87, 0.00]
+positie_m = [-18.11, -76.99, 1.70]
+kijk_graden = [79.56, 1.72, 0.00]
 brandpunt_mm = 40.00
 ijkpunten = [
   [3041, 228, "top.leeuw"], [3041, 504, "top.punt"], [4106, 470, "toren.spits"], [4099, 202, "toren.top"],
@@ -589,7 +589,7 @@ ijkpunten = [
 [[standpunt]]
 naam = "eindrender"
 beeld_px = [1920, 1080]
-positie_m = [-18.0, -74.0, 1.6]
+positie_m = [-20.52, -84.36, 1.82]
 kijk_graden = [70.0, 0.0, 0.0]
 verschuiving = [0.0, 0.07]
 brandpunt_mm = 35.0
