@@ -15,6 +15,7 @@ Opties na "--":
     --uit MAP              schrijf renders naar deze map in plaats van voorbeeld/
     --glb                  schrijf station.glb
     --web                  bak en schrijf station_web.glb
+    --fotos [NAAM,NAAM]    render de fotoreeks ([[foto]] in gebouw.toml): echte lens, scherptediepte
     --blend PAD            bewaar de scène als .blend (niet in git)
 """
 import argparse
@@ -49,6 +50,7 @@ def opties():
     p.add_argument("--samples", type=int, default=None)
     p.add_argument("--baksamples", type=int, default=None)
     p.add_argument("--bakschaal", type=float, default=1.0)
+    p.add_argument("--fotos", nargs="?", const="alle", default=None)
     a = p.parse_args(argv)
     a.alles = not argv
     return a
@@ -89,7 +91,7 @@ def main():
     os.makedirs(a.uit, exist_ok=True)
     sps = {s["naam"]: s for s in g.get("standpunt", [])}
 
-    if a.interieur:
+    if a.interieur or a.fotos:
         from bouwlib import interieur
         return interieur.bouw(scene, g, B, objs, a, breed)
 

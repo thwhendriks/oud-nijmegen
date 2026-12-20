@@ -543,7 +543,7 @@ ruit_dekking_buiten = 0.4
 # De omgeving waarin de ruiten spiegelen is een rondom-beeld met volle lichtsterkte (lucht.hdr), afgekapt op
 # de hoogste waarde: de zonneschijf zelf zou anders alles overstralen. Vrije keuzes, geen bron.
 glas_weerkaatsing = 2.0
-omgeving_px = 1024
+omgeving_px = 768
 omgeving_hoogste_waarde = 300.0
 ruit_dekking_binnen = 0.14
 bak_belichting_interieur_stops = 4.3
@@ -563,6 +563,121 @@ grote_textuur_interieur_vanaf_m2 = 200.0
 interieur_niet_in_kijker = ["wachtkamer", "buffet"]
 driehoeken_per_afdruk = { masker = 1300, voluut = 650 }
 inklap_interieur = { betimmering = 0.26, bogen = 0.4, zuilen = 0.3, lampen = 0.3, gewelf = 0.6 }
+
+# ---------------------------------------------------------------------------
+# De fotoreeks: opnamen zoals een fotograaf ze zou maken (bouwlib/fotos.py, bouw.py -- --fotos).
+# Standpunt, richtpunt, lens en diafragma zijn vrije keuzes voor het beeld, geen bron.
+# Een lange lens met een open diafragma dichtbij geeft een kleine scherptediepte; een groothoek
+# met een klein diafragma houdt alles scherp. binnen = true: daglicht door de ruiten, geen hulplampen.
+[fotoreeks]
+breedte_px = 1920
+samples = 192
+ruisdrempel = 0.02
+belichting_binnen = 5.0
+korrel = 0.006
+# Twee opnamen zijn geprobeerd en weggelaten: omhoog langs de traptoren (vooral lucht) en het perron
+# onder de kap (de kap en het perron zijn daar te kaal voor).
+
+[[foto]]
+naam = "plas"
+bijschrift = "Laag vanaf de natte keien, met een ultragroothoek: alles scherp, de lijnen lopen naar boven toe."
+positie_m = [-6.0, -16.5, 0.2]
+doel_m = [-1.0, 0.0, 8.5]
+brandpunt_mm = 14
+diafragma = 8.0
+
+[[foto]]
+naam = "mast"
+bijschrift = "De vakwerkmast van de tram, het station onscherp erachter."
+positie_m = [-18.8, -25.1, 1.6]
+doel_m = [0.0, -3.0, 10.0]
+brandpunt_mm = 85
+diafragma = 2.0
+scherp_m = 3.6
+
+[[foto]]
+naam = "luifel"
+bijschrift = "Onder de luifel: de schaduw van de kolommen op de trappen."
+positie_m = [-10.5, -8.6, 1.6]
+doel_m = [-2.0, -4.2, 3.3]
+brandpunt_mm = 35
+diafragma = 2.0
+scherp_m = 4.0
+
+[[foto]]
+naam = "topgevel"
+bijschrift = "De topgevel met de wijzerplaat, met een lange lens vanaf het plein."
+positie_m = [-30.5, -88.0, 1.7]
+doel_m = [0.5, -3.0, 16.8]
+brandpunt_mm = 200
+diafragma = 5.6
+
+[[foto]]
+naam = "hal"
+binnen = true
+bijschrift = "De hal in ochtendlicht, schuin vanaf de ingang."
+positie_m = [11.5, 2.2, 2.35]
+doel_m = [-4.0, 9.0, 5.2]
+brandpunt_mm = 20
+diafragma = 5.6
+
+[[foto]]
+naam = "kapiteel"
+binnen = true
+bijschrift = "Kapiteel met leeuwenkop; de vensters lossen op in lichtvlekken."
+positie_m = [2.2, 8.4, 5.6]
+doel_m = [5.125, 4.67, 6.0]
+brandpunt_mm = 85
+diafragma = 1.8
+
+[[foto]]
+naam = "loket"
+binnen = true
+bijschrift = "Langs de loketten."
+positie_m = [-9.5, 8.0, 2.1]
+doel_m = [4.0, 9.3, 2.3]
+brandpunt_mm = 50
+diafragma = 2.0
+scherp_m = 3.2
+
+[[foto]]
+naam = "hanglamp"
+binnen = true
+bijschrift = "Een hanglamp onder het gewelf."
+positie_m = [-3.0, 3.0, 4.2]
+doel_m = [5.125, 7.55, 6.4]
+brandpunt_mm = 135
+diafragma = 2.8
+belichting = 4.2
+
+[[foto]]
+naam = "vloer"
+binnen = true
+bijschrift = "Zonlicht op de tegelvloer."
+positie_m = [-10.5, 2.6, 1.2]
+doel_m = [-2.0, 6.0, 0.8]
+brandpunt_mm = 35
+diafragma = 2.0
+scherp_m = 2.2
+
+[[foto]]
+naam = "voorwand"
+binnen = true
+bijschrift = "Omhoog naar de voorwand met de wijzerplaat."
+positie_m = [0.2, 8.6, 2.4]
+doel_m = [0.0, 0.64, 11.0]
+brandpunt_mm = 35
+diafragma = 4.0
+belichting = 4.4
+
+[[foto]]
+naam = "glas"
+binnen = true
+bijschrift = "Glas-in-lood van dichtbij; daarachter het plein."
+positie_m = [-4.6, 3.4, 2.7]
+doel_m = [-7.2, 0.64, 3.3]
+brandpunt_mm = 85
+diafragma = 2.0
 
 [nabewerking]
 omschrijving = "Alleen op de eindrender: lichte vignettering en filmkorrel, zoals een foto uit de jaren dertig. De vergelijkingsrenders blijven onbewerkt."

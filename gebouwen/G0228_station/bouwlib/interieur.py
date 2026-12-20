@@ -258,7 +258,8 @@ def bouw(scene, g, schil, buiten, opties, breed):
             ornamenten.vlak("snijwerk", [ob.matrix_world @ Vector(v) for v in ob.bound_box])
     controleer(ornamenten, p)
     # Echte ramen in de kijker: de hal krijgt haar licht van zon en hemel door het glas, niet van hulplampen.
-    echt = bool(getattr(opties, "web", False) and g.get("web", {}).get("ramen_doorzichtig"))
+    fotoreeks = getattr(opties, "fotos", None)
+    echt = bool(fotoreeks or (getattr(opties, "web", False) and g.get("web", {}).get("ramen_doorzichtig")))
     if not echt:
         koel = (.775, .876, 1)
         licht((0, p.diep/2, p.top+.35), (0, 0, -1), 435, 7, koel)
@@ -280,6 +281,15 @@ def bouw(scene, g, schil, buiten, opties, breed):
         licht(((p.wl+p.wr)/2, p.wa-.49, p.wz+2.8), (0, -1, -.22), 310, 5, koel)
         licht((-2, -p.m["stoep_diepte_m"]-1, p.z+2.7), (.75, 1, -.4), 340, 3)
     print(f"INTERIEUR {time.time()-t:.2f} s, hal y={p.v:.3f}..{p.achter:.3f}, vloer {p.z:.3f}")
+    if fotoreeks:
+        # de fotoreeks (bouwlib/fotos.py): buiten met donker glas, daarna binnen met daglicht door de ruiten
+        from . import fotos, uitvoer
+
+        def voor_binnen():
+            interieur_uitvoer.proefdruk(binnen)
+            uitvoer.maak_ramen_doorlatend()
+        fotos.maak(scene, g, opties, voor_binnen)
+        return
     if getattr(opties, "web", False):
         # het interieur voor de kijker: materiaal en licht gebakken (zie uitvoer.bak_interieur_web)
         from . import uitvoer

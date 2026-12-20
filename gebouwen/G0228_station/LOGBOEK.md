@@ -24,6 +24,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-20 | Claude Fable 5.2 | Ronde 16: licht opnieuw: zon uit het hemelmodel, hemel goed om, kleurweergave van het bakken gelijk aan de renders, hemel in de kijker, glas in de perronkap | Zie "wat nog niet klopt" bij ronde 16 | hele bouw 1997 s, waarvan bakken 1570 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 17: echt doorzichtige ruiten: de hal gebakken met daglicht door het glas, doorkijk van buiten naar binnen en van binnen naar buiten | Zie "wat nog niet klopt" bij ronde 17 | hal 667 s, buiten 1989 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 18: het glas-in-lood van de hal ook op de buitenruiten; spiegeling als echt glas | Zie "wat nog niet klopt" bij ronde 18 | hal 670 s, buiten 1997 s |
+| 2026-12-20 | Claude Fable 5.2 | Fotoreeks: elf opnamen met een echte lens en scherptediepte, binnen met daglicht door de ruiten | Zie de fotoreeks onderaan | dertien proefopnamen 2143 s, twee opnieuw 432 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -971,3 +972,53 @@ Gecontroleerd in de browser in telefoonformaat: na openen en sluiten met een tik
 (ook niet op het element dat de aandacht krijgt), en na Tab verschijnt hij wel. Alleen op een echte
 telefoon te zien en dus niet gecontroleerd: de ingedrukte staat onder de vinger, het uitblijven van
 het menu bij lang indrukken, en de kleur van de balk.
+
+## Fotoreeks: opnamen zoals een fotograaf ze maakt (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: mooiere foto's, als een fotograaf met een camera, vanaf sommige hoeken met bokeh, en
+afwisselend.
+
+**Hoe.** Nieuw: `bouwlib/fotos.py`, aan te roepen met `bouw.py -- --fotos`. Elke foto staat als `[[foto]]`
+in `gebouw.toml`: standpunt, richtpunt, brandpuntsafstand, diafragma en zo nodig een eigen scherpstelafstand
+en belichting. De padvolger rekent de scherptediepte uit zoals een lens het doet; er wordt niets
+achteraf vervaagd. Eerst de buitenopnamen met het donkere glas van de renders, daarna wordt het glas
+doorlatend en krijgt de hal haar licht van zon en hemel door de ruiten (zoals in het webmodel), zonder
+de hulplampen. Na het renderen lichte vignettering en fijne korrel.
+
+| Foto | Lens | Diafragma | Wat het doet |
+|---|---|---|---|
+| plas | 14 mm | f/8 | laag vanaf de natte keien, alles scherp, lijnen die naar boven lopen |
+| mast | 85 mm | f/2 | vakwerkmast scherp op 3,6 m, gevel en klok onscherp |
+| luifel | 35 mm | f/2 | een kolom scherp, de deuren lossen op |
+| topgevel | 200 mm | f/5,6 | lange lens: de lantaarn van het plein voor de topgevel |
+| hal | 20 mm | f/5,6 | het overzicht in ochtendlicht |
+| kapiteel | 85 mm | f/1,8 | leeuwenkop scherp, de hal lost op |
+| loket | 50 mm | f/2 | lessenaar scherp, afzethekken onscherp |
+| hanglamp | 135 mm | f/2,8 | de lamp tegen een onscherpe gaanderij |
+| vloer | 35 mm | f/2 | laag over de tegels, een zonnevlek als lichtschijf |
+| voorwand | 35 mm | f/4 | omhoog naar vensters, wijzerplaat en gewelf |
+| glas | 85 mm | f/2 | glas-in-lood van dichtbij, het plein erachter |
+
+**Wat er op de pagina veranderde.** De elf foto's staan vooraan in de twee beeldbladen; de vergelijkingen
+met de archieffoto's, de doorsnede en de betrouwbaarheidskaart staan erachter. Uit `voorbeeld/` zijn
+zes beelden van het interieur weggehaald die de pagina niet meer gebruikt (eindrender, wijzerplaat,
+kapiteel, hanglamp, venster, ingang). Ze zijn opnieuw te maken met `bouw.py -- --interieur`.
+
+**Omvang.** PNG is geen goede vorm voor foto's. Om onder de 40 MB te blijven staan de foto's in
+`voorbeeld/` op 1600 px breed met een palet van 255 kleuren (0,45 tot 0,68 MB per stuk), en is het
+omgevingsbeeld `lucht.hdr` teruggebracht van 1024 naar 768 px. `voorbeeld/` is 39,5 MB. Er is geen
+ruimte meer over: een beeld erbij betekent een beeld eraf.
+
+**Wat niet goed is (eerlijk)**
+- Twee opnamen zijn geprobeerd en weggelaten: omhoog langs de traptoren (vooral lucht) en het perron
+  onder de kap (kap en perron zijn daar te kaal voor). De perronkant heeft dus geen foto.
+- Op de wanden van de hal zitten in het overzicht nog vlekken van de ruisonderdrukking: het licht komt
+  alleen door de ruiten en dat is voor de padvolger moeilijk. Met 512 monsters is het minder, niet weg.
+- De scherptediepte laat ook zien waar het model grof is: de vakwerkmast bestaat uit platte strippen,
+  de keien bij de plas zijn een patroon op een vlak.
+- Het palet geeft in egale luchten lichte banden; de korrel maskeert dat grotendeels.
+- Standpunt, lens en licht zijn vrije keuzes van nu. Geen foto doet een archieffoto na; daarvoor
+  zijn de vergelijkingen.
+
+**Rekentijd:** dertien opnamen op 1920 px 2143 s (70 tot 255 s per stuk), de plas en de hal opnieuw
+432 s. **Werktijd:** ongeveer 2 uur.
