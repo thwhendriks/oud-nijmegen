@@ -165,7 +165,7 @@
 </div>
 
 <div class="toneel" id="toneel" data-stand="buiten">
-  <model-viewer id="kijker" src="station_web.glb" alt="Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894"
+  <model-viewer id="kijker" alt="Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894"
     camera-controls disable-pan touch-action="pan-y" interaction-prompt="auto" interaction-prompt-threshold="2600"
     shadow-intensity="0" exposure="1" tone-mapping="neutral" environment-image="lucht.jpg"
     camera-target="-2m 9m -6m" camera-orbit="-24deg 82deg 140m" field-of-view="32deg"
@@ -274,6 +274,24 @@
   customElements.whenDefined('model-viewer').then(() => {
     try { customElements.get('model-viewer').modelCacheSize = 0; } catch (e) { /* oudere kijker: geen instelling */ }
   });
+  // Viel de pagina de vorige keer weg terwijl een model laadde, dan vroeg het te veel geheugen: Safari sluit
+  // zo'n pagina af en laadt haar opnieuw. Deze keer nemen we dan de lichte modellen (texturen van 1024 px
+  // in plaats van 2048, een kwart van het geheugen). Dat blijft zo op dit toestel.
+  let licht = false;
+  try {
+    const vorige = JSON.parse(localStorage.getItem('station-laden') || 'null');
+    licht = localStorage.getItem('station-licht') === '1' || !!(vorige && Date.now() - vorige.t < 600000);
+    if (licht) localStorage.setItem('station-licht', '1');
+  } catch (e) { /* geen opslag: dan altijd het gewone model */ }
+  const bezig = (aan) => {
+    try {
+      if (aan) localStorage.setItem('station-laden', JSON.stringify({ t: Date.now() }));
+      else localStorage.removeItem('station-laden');
+    } catch (e) { /* geen opslag */ }
+  };
+  // Wie zelf wegklikt tijdens het laden is geen vastloper.
+  window.addEventListener('pagehide', () => bezig(false));
+  const bron = (s) => licht ? s.src.replace('.glb', '_klein.glb') : s.src;
 
   // Twee modellen in dezelfde kijker; er is er steeds maar één geladen.
   // gevoel: buiten volgt het gebouw de vinger. Binnen sta je erin: daar volgt de wand de vinger,
@@ -382,7 +400,8 @@
     setTimeout(() => {
       if (stand !== nieuw) return;
       if (s.hemel) kijker.setAttribute('skybox-image', s.hemel);
-      kijker.setAttribute('src', s.src);
+      bezig(true);
+      kijker.setAttribute('src', bron(s));
     }, 220);
     vulStand();
   }
@@ -510,7 +529,15 @@
     knop.disabled = false;
   }
 
+  // Verliest de kijker zijn tekenvlak (te weinig geheugen), dan opnieuw met de lichte modellen.
+  kijker.addEventListener('error', (e) => {
+    if (licht || !e.detail || e.detail.type !== 'webglcontextlost') return;
+    try { localStorage.setItem('station-licht', '1'); } catch (err) { return; }
+    location.reload();
+  });
+
   kijker.addEventListener('load', () => {
+    bezig(false);
     for (const m of kijker.model.materials) {
       const v = vak(m);
       if (v && v.texture) gewoon.set(m, v.texture);
@@ -527,6 +554,8 @@
   richt(STAND.buiten.punten[0], false);
   kijker.setAttribute('max-field-of-view', STAND.buiten.maxHoek);
   kijker.setAttribute('skybox-image', STAND.buiten.hemel);
+  bezig(true);
+  kijker.setAttribute('src', bron(STAND.buiten));
   vulStand();
 
   // ---- beeldstroken: de teller zegt welk beeld voor staat
