@@ -75,50 +75,54 @@ def middenbouw(B, D):
     vl, zg, zn = m["hoogte_vloer_m"], m["hoogte_goot_m"], m["hoogte_nok_m"]
     rl, rr, rv = r["x_links_m"], r["x_rechts_m"], r["voorsprong_m"]
     zr, zt = r["hoogte_lijst_m"], r["hoogte_top_m"]
+    znr = r.get("hoogte_dwarsnok_m", zt - 0.35)
     zl = D["luifel"]["hoogte_muur_m"]
+    ach = r.get("achter", {})
 
     B.kies("middenbouw")
     st = Stelsel((0, 0, 0), VOOR)
     banden = [PLINT] + speklagen(1.35, zl - 0.3) + speklagen(m["raam_dorpel_m"] - 0.16, zg - 0.95)
+    zdeur = vl + m["deur_hoogte_m"]
 
-    def ops_zij(assen):
+    def ops_zij(assen, kant):
         o = []
-        for i, a in enumerate(assen):
-            o.append(dict(u=a, b=m["deur_breedte_m"], z0=vl, z1=vl + m["deur_hoogte_m"], boog=0.28, soort="deur", glas="glas", delen=2, deur_h=m["deur_hoogte_m"] - 0.55))
+        for a in assen:
             o.append(dict(u=a, b=m["raam_breedte_m"], z0=m["raam_dorpel_m"], z1=m["raam_geboorte_m"], boog=m["raam_boog_m"], glas="glas_lood", delen=2,
                           kalf=[m["raam_geboorte_m"], (m["raam_dorpel_m"] + m["raam_geboorte_m"]) / 2]))
+        for (a, soort) in m["begane_grond_voor"]:
+            if (a < 0) != (kant < 0):
+                continue
+            if soort == "deur":
+                o.append(dict(u=a, b=m["deur_breedte_m"], z0=vl, z1=m["bovenlicht_top_m"], soort="deur", glas="glas", delen=2, deur_h=m["deur_hoogte_m"], kalf=[zdeur + 0.12]))
+            else:
+                o.append(dict(u=a, b=m["bg_raam_breedte_m"], z0=m["bg_raam_dorpel_m"], z1=m["bovenlicht_top_m"], glas="glas", delen=2, kalf=[zdeur + 0.12]))
         return o
 
-    gevel(B, st, "baksteen", xl, rl, 0, zg, ops_zij(m["raamassen_links_m"]), banden)
-    gevel(B, st, "baksteen", rr, xr, 0, zg, ops_zij(m["raamassen_rechts_m"]), banden)
+    gevel(B, st, "baksteen", xl, rl, 0, zg, ops_zij(m["raamassen_links_m"], -1), banden)
+    gevel(B, st, "baksteen", rr, xr, 0, zg, ops_zij(m["raamassen_rechts_m"], 1), banden)
     kroonlijst(B, st, xl, rl, zg)
     kroonlijst(B, st, rr, xr, zg)
     hoekblokken(B, st, xl, xl + 0.75, 1.0, zg - 0.85, d=0.1)
-    if B.detail >= 1:
-        pinakel(B, xl + 0.4, 0.3, zg, 0.6, 2.0)
 
-    # zijgevels boven de vleugels
-    zv = D["linkervleugel"]["hoogte_goot_m"]
-    yv = D["linkervleugel"]["y_voorgevel_m"]
-    ops_z = [dict(u=u, b=1.3, z0=m["raam_dorpel_m"], z1=m["raam_geboorte_m"] - 0.3, boog=0.45, glas="glas", delen=2) for u in (dp * 0.32, dp * 0.68)]
+    # zijgevels: beneden de scheidingsmuur met de vleugel, erboven de vrije kopgevel
     sl = Stelsel((xl, dp, 0), LINKS)   # u = -y, van achter naar voren
-    gevel(B, sl, "baksteen", 0, dp, 0, zg, ops_z, banden)
+    gevel(B, sl, "baksteen", 0, dp, 0, zg, [], banden)
     kroonlijst(B, sl, 0, dp, zg)
     sr_ = Stelsel((xr, 0, 0), RECHTS)
-    gevel(B, sr_, "baksteen", 0, dp, 0, zg, ops_z, banden)
+    gevel(B, sr_, "baksteen", 0, dp, 0, zg, [], banden)
     kroonlijst(B, sr_, 0, dp, zg)
 
-    # hoofddak; wat binnen het dwarsdak van het risaliet valt wordt weggeknipt, zodat de hal eronder vrij blijft
+    # hoofddak: steil, met een plat erboven. Wat onder het dwarsdak van het risaliet valt wordt weggeknipt.
     i_dak = B.merk()
     (ins, insz), znok = schilddak(B, "lei", xl - 0.3, xr + 0.3, -0.3, dp + 0.3, zg, m["dakhelling_graden"], zn, helling_zij=m["dakhelling_zij_graden"])
-    a_dw, h_dw = 0 - (rl - 0.2), (zt - 0.35) - zr
-    ya_dw = r["dak_diepte_m"]
-    yn_dw = max(2.0, ya_dw - 5.0)
+    hw = (rr - rl) / 2 + 0.2            # halve breedte van het dwarsdak bij de goot
+    h_dw = znr - zr
+    xm = (rl + rr) / 2
     knip_buiten(B, i_dak, [((rl, 0, 0), (-1, 0, 0)), ((rr, 0, 0), (1, 0, 0)),
-                           ((rl - 0.2, 0, zr), (-h_dw, 0, a_dw)), ((rr + 0.2, 0, zr), (h_dw, 0, a_dw)),
-                           ((0, yn_dw, zt - 0.35), (0, h_dw, ya_dw - yn_dw))])
-    nokkam(B, (xl - 0.3 + insz, -0.3 + ins, znok), (rl, -0.3 + ins, znok))
-    nokkam(B, (rr, -0.3 + ins, znok), (xr + 0.3 - insz, -0.3 + ins, znok))
+                           ((rl - 0.2, 0, zr), (-h_dw, 0, hw)), ((rr + 0.2, 0, zr), (h_dw, 0, hw))])
+    xv = hw * (1 - (znok - zr) / h_dw)   # waar het dwarsdak door het plat van het hoofddak steekt
+    nokkam(B, (xl - 0.3 + insz, -0.3 + ins, znok), (xm - xv, -0.3 + ins, znok))
+    nokkam(B, (xm + xv, -0.3 + ins, znok), (xr + 0.3 - insz, -0.3 + ins, znok))
     if B.detail >= 1:
         t_ = math.tan(math.radians(m["dakhelling_graden"]))
         zk = zg + 1.0
@@ -130,14 +134,19 @@ def middenbouw(B, D):
         for x in (xl - 0.3 + insz, xr + 0.3 - insz):
             pinakel(B, x, -0.3 + ins, znok, 0.18, 1.1, "gietijzer", bol=False)
 
-    # stoep met treden
+    # bordessen: één voor het risaliet en één voor elke zij-ingang
     if B.detail >= 1:
-        xs1 = t["x_m"] - t["straal_m"]
-        yt = -m["stoep_diepte_m"]
-        B.doos("hardsteen", xl, 0, 0, xs1, yt, vl)
         n = m["treden"]
-        for k in range(1, n):
-            B.doos("hardsteen", xl, yt - 0.32 * (k - 1), 0, xs1, yt - 0.32 * k, vl - (vl / n) * k)
+
+        def bordes(x0, x1, y_muur, diep):
+            yt = y_muur - diep
+            B.doos("hardsteen", x0, y_muur, 0, x1, yt, vl)
+            for k in range(1, n):
+                B.doos("hardsteen", x0 - 0.32 * k, y_muur, 0, x1 + 0.32 * k, yt - 0.32 * k, vl - (vl / n) * k)
+
+        bordes(rl - 0.3, rr + 0.3, -rv, m["stoep_diepte_m"] - rv)
+        for (x0, x1) in m.get("zijstoepen_x_m", []):
+            bordes(x0, x1, 0, m.get("zijstoep_diepte_m", 1.6))
 
     # ---- risaliet met topgevel
     B.kies("middenrisaliet")
@@ -145,29 +154,22 @@ def middenbouw(B, D):
     band_r = [PLINT] + speklagen(1.35, zl - 0.3) + speklagen(r["raam_dorpel_m"] + 0.1, zr - 0.95)
     band_voor = [PLINT] + speklagen(1.35, zl - 0.3) + speklagen(r["raam_dorpel_m"] + 0.1, r["waterlijst_m"] - 0.3)
     risalietgevel(B, sr, r, vl, m["deur_hoogte_m"], band_voor, zl)
-    # zijwanden van het risaliet
-    ydiep = r["dak_diepte_m"]
-    for kant, xk in ((LINKS, rl), (RECHTS, rr)):
-        if kant == LINKS:
-            s2 = Stelsel((xk, 0, 0), LINKS)   # u = -y
-            gevel(B, s2, "baksteen", 0, rv, 0, zr, [], band_r)
-            gevel(B, s2, "baksteen", -ydiep, 0, zg, zr, [], band_r)
-            kroonlijst(B, s2, -ydiep, rv, zr, hoogte=0.9)
-        else:
-            s2 = Stelsel((xk, -rv, 0), RECHTS)  # u = +y vanaf de voorkant
-            gevel(B, s2, "baksteen", 0, rv, 0, zr, [], band_r)
-            gevel(B, s2, "baksteen", rv, rv + ydiep, zg, zr, [], band_r)
-            kroonlijst(B, s2, 0, rv + ydiep, zr, hoogte=0.9)
-    # dwarsdak achter de topgevel, aan de perronzijde afgewolfd
-    znr = zt - 0.35
-    ya = ydiep
-    yn = max(2.0, ya - 5.0)
-    B.vlak("lei", [(rl - 0.2, ya, zr), (rl - 0.2, -rv, zr), (0, -rv, znr), (0, yn, znr)])
-    B.vlak("lei", [(rr + 0.2, -rv, zr), (rr + 0.2, ya, zr), (0, yn, znr), (0, -rv, znr)])
-    B.vlak("lei", [(rr + 0.2, ya, zr), (rl - 0.2, ya, zr), (0, yn, znr)])
-    nokkam(B, (0, -rv + 0.4, znr), (0, yn, znr))
-    if B.detail >= 1:
-        schoorsteen(B, rr - 1.2, yn + 1.0, zr + 1.0, znr + 0.8)
+    # zijwanden van het uitspringende deel, elk met een hoog venster
+    zj = r.get("zijraam")
+    ops = [dict(u=rv / 2, b=zj["breedte_m"], z0=zj["dorpel_m"], z1=zj["geboorte_m"], boog=zj["boog_m"], glas="glas_lood", delen=1)] if zj else []
+    for s2 in (Stelsel((rl, 0, 0), LINKS), Stelsel((rr, -rv, 0), RECHTS)):
+        gevel(B, s2, "baksteen", 0, rv, 0, zr, ops, band_r)
+        kroonlijst(B, s2, 0, rv, zr, hoogte=0.9)
+    # dwarsdak van de topgevel aan het plein tot die aan het perron. Wat binnen het hoofddak valt wordt weggeknipt.
+    i_dw = B.merk()
+    ya = dp + ach.get("voorsprong_m", 0.0)
+    B.vlak("baksteen", [(rl, ya, zg), (rl, 0, zg), (rl, 0, zr), (rl, ya, zr)])
+    B.vlak("baksteen", [(rr, 0, zg), (rr, ya, zg), (rr, ya, zr), (rr, 0, zr)])
+    B.vlak("lei", [(rl - 0.2, ya, zr), (rl - 0.2, -rv, zr), (xm, -rv, znr), (xm, ya, znr)])
+    B.vlak("lei", [(rr + 0.2, -rv, zr), (rr + 0.2, ya, zr), (xm, ya, znr), (xm, -rv, znr)])
+    t_ = math.tan(math.radians(m["dakhelling_graden"]))
+    knip_buiten(B, i_dw, [((0, -0.3, zg), (0, -t_, 1)), ((0, dp + 0.3, zg), (0, t_, 1)), ((0, 0, znok), (0, 0, 1))])
+    nokkam(B, (xm, -rv + 0.4, znr), (xm, ya - 0.4, znr))
 
     # ---- traptoren
     B.kies("traptoren")
@@ -179,25 +181,42 @@ def luifel(B, D):
     xl = m["x_links_m"]
     xr = D["traptoren"]["x_m"] - D["traptoren"]["straal_m"]
     zw, zr_, p, pm = l["hoogte_muur_m"], l["hoogte_rand_m"], l["uitsteek_m"], l["uitsteek_midden_m"]
+    pz = l.get("uitsteek_zij_midden_m", pm)
     ml, mr = l["midden_x_links_m"], l["midden_x_rechts_m"]
     rv = r["voorsprong_m"]
     B.kies("luifel")
 
-    def afdak(x0, x1, yw, uit, zmuur):
-        yf = yw - uit
-        B.vlak("luifeldak", [(x0, yf, zr_), (x1, yf, zr_), (x1, yw, zmuur), (x0, yw, zmuur)])
-        B.vlak("luifelhout", [(x0, yf, zr_ - 0.05), (x0, yw, zmuur - 0.05), (x1, yw, zmuur - 0.05), (x1, yf, zr_ - 0.05)])
-        for x in (x0, x1):
-            B.vlak("luifelhout", [(x, yf, zr_), (x, yw, zmuur), (x, yw, zr_)])
-        # schulprand
-        B.doos("luifelrand", x0, yf - 0.03, zr_ - 0.3, x1, yf, zr_ + 0.04)
-        for x in (x0, x1):
-            B.doos("luifelrand", x - 0.015, yf, zr_ - 0.3, x + 0.015, yw, zr_ + 0.02)
+    def rand(p0, p1):
+        (x0, y0), (x1, y1) = p0, p1
+        B.vlak("luifelrand", [(x0, y0, zr_ - 0.3), (x1, y1, zr_ - 0.3), (x1, y1, zr_ + 0.04), (x0, y0, zr_ + 0.04)])
+        B.vlak("luifelrand", [(x1, y1, zr_ - 0.3), (x0, y0, zr_ - 0.3), (x0, y0, zr_ + 0.04), (x1, y1, zr_ + 0.04)])
+
+    def afdak(x0, x1, uit, open_links, open_rechts):
+        yf = -uit
+        B.vlak("luifeldak", [(x0, yf, zr_), (x1, yf, zr_), (x1, 0, zw), (x0, 0, zw)])
+        B.vlak("luifelhout", [(x0, yf, zr_ - 0.05), (x0, 0, zw - 0.05), (x1, 0, zw - 0.05), (x1, yf, zr_ - 0.05)])
+        if open_links:
+            B.vlak("luifelhout", [(x0, yf, zr_), (x0, 0, zw), (x0, 0, zr_)])
+            rand((x0, 0), (x0, yf))
+        if open_rechts:
+            B.vlak("luifelhout", [(x1, 0, zr_), (x1, 0, zw), (x1, yf, zr_)])
+            rand((x1, yf), (x1, 0))
+        rand((x0, yf), (x1, yf))
         return yf
 
-    yf_l = afdak(xl, ml, 0, p, zw)
-    afdak(mr, xr, 0, p, zw)
-    yf_m = afdak(ml, mr, -rv, pm, zw + 0.25)
+    # zijstukken tegen de voorgevel, tot aan de zijwand van het risaliet
+    yf_z = afdak(xl, ml, p, True, False)
+    afdak(mr, xr, p, False, True)
+    # middenstuk om het risaliet: voorschild met twee zijschilden
+    yw, yf_m = -rv, -rv - pm
+    a, b = ml - pz, mr + pz
+    B.vlak("luifeldak", [(a, yf_m, zr_), (b, yf_m, zr_), (mr, yw, zw), (ml, yw, zw)])
+    B.vlak("luifeldak", [(a, yf_z, zr_), (a, yf_m, zr_), (ml, yw, zw)])
+    B.vlak("luifeldak", [(b, yf_m, zr_), (b, yf_z, zr_), (mr, yw, zw)])
+    B.vlak("luifelhout", [(a, yf_m, zr_ - 0.05), (ml, yw, zw - 0.05), (mr, yw, zw - 0.05), (b, yf_m, zr_ - 0.05)])
+    rand((a, yf_m), (b, yf_m))
+    rand((a, yf_z), (a, yf_m))
+    rand((b, yf_m), (b, yf_z))
     if B.detail >= 1:
         # gietijzeren kolommen met schoren
         def kolommen(x0, x1, yf, n):
@@ -209,12 +228,12 @@ def luifel(B, D):
                     for dx in (-0.7, 0.7):
                         B.staaf("gietijzer", (x, yf + 0.25, zr_ - 0.9), (x + dx, yf + 0.25, zr_ - 0.12), 0.03)
                     B.staaf("gietijzer", (x, yf + 0.25, zr_ - 1.0), (x, yf + 1.3, zr_ + 0.3), 0.03)
-        kolommen(xl, ml, yf_l, l["kolommen_zij"])
-        kolommen(mr, xr, yf_l, l["kolommen_zij"])
-        kolommen(ml, mr, yf_m, l["kolommen_midden"])
-        # klok op het middendeel
+        kolommen(xl, a - 0.6, yf_z, l["kolommen_zij"])
+        kolommen(b + 0.6, xr, yf_z, l["kolommen_zij"])
+        kolommen(a, b, yf_m, l["kolommen_midden"])
+        # klok op het middenstuk
         zk, rk = l["klok_hoogte_m"], l["klok_straal_m"]
-        hell = (zw + 0.25 - zr_) / pm
+        hell = (zw - zr_) / pm
         yk = yf_m + (zk - rk - 0.1 - zr_) / hell
         seg = 20
         st = Stelsel((0, yk, 0), VOOR)
@@ -227,238 +246,219 @@ def luifel(B, D):
 
 # --------------------------------------------------------------- vleugels
 
-def mansarde_x(B, x0, x1, y0, y1, z0, helling, ztop):
-    i = (ztop - z0) / math.tan(math.radians(helling))
-    B.vlak("lei", [(x0, y0, z0), (x1, y0, z0), (x1, y0 + i, ztop), (x0, y0 + i, ztop)])
-    B.vlak("lei", [(x1, y1, z0), (x0, y1, z0), (x0, y1 - i, ztop), (x1, y1 - i, ztop)])
+def mansarde_x(B, x0, x1, y0, y1, z0, helling, zknik, ztop, z0_achter=None):
+    """Mansardedak met de nok in de X-richting: steil tot de knik, daarboven flauw (zink)."""
+    za = z0 if z0_achter is None else z0_achter
+    t = math.tan(math.radians(helling))
+    i, ia = (zknik - z0) / t, (zknik - za) / t
+    B.vlak("lei", [(x0, y0, z0), (x1, y0, z0), (x1, y0 + i, zknik), (x0, y0 + i, zknik)])
+    B.vlak("lei", [(x1, y1, za), (x0, y1, za), (x0, y1 - ia, zknik), (x1, y1 - ia, zknik)])
     ym = (y0 + y1) / 2
-    B.vlak("zink", [(x0, y0 + i, ztop), (x1, y0 + i, ztop), (x1, ym, ztop + 0.35), (x0, ym, ztop + 0.35)])
-    B.vlak("zink", [(x1, y1 - i, ztop), (x0, y1 - i, ztop), (x0, ym, ztop + 0.35), (x1, ym, ztop + 0.35)])
+    B.vlak("zink", [(x0, y0 + i, zknik), (x1, y0 + i, zknik), (x1, ym, ztop), (x0, ym, ztop)])
+    B.vlak("zink", [(x1, y1 - ia, zknik), (x0, y1 - ia, zknik), (x0, ym, ztop), (x1, ym, ztop)])
     return i
 
 
 def vleugel(B, w, naam):
     x0, x1, yv, dp = w["x_links_m"], w["x_rechts_m"], w["y_voorgevel_m"], w["diepte_m"]
     vl, zg, zn = w["hoogte_vloer_m"], w["hoogte_goot_m"], w["hoogte_nok_m"]
-    n, gi = w["traveeen"], w["topgevel_travee"] - 1
-    bx0 = w.get("travee_x_links_m", x0)   # de traveeën beginnen soms pas naast een toren
-    tb = (w.get("travee_x_rechts_m", x1) - bx0) / n
+    zknik = w.get("hoogte_knik_m", zn)
+    assen, soort = w["assen_m"], w["as_soort"]
+    gi = next(k for k, s in enumerate(soort) if s.startswith("topgevel"))
+    gc, gb = assen[gi], w["topgevel_breedte_m"]
     B.kies(naam)
     st = Stelsel((0, yv, 0), VOOR)
     banden = [PLINT] + speklagen(1.3, zg - 0.9, stap=0.5)
-    gc = bx0 + (gi + 0.5) * tb
-    gb = w["topgevel_breedte_m"]
+    zr1, zr2 = w["raam_dorpel_m"], w["raam_geboorte_m"]
+
+    def raam(uc):
+        return dict(u=uc, b=w["raam_breedte_m"], z0=zr1, z1=zr2, boog=w["raam_boog_m"], glas="glas", delen=2, kalf=[zr2, zr2 - 1.2])
+
     ops = []
-    for k in range(n):
-        if k == gi:
-            continue
-        uc = bx0 + (k + 0.5) * tb
-        ops.append(dict(u=uc, b=w["raam_breedte_m"], z0=w["raam_dorpel_m"], z1=w["raam_geboorte_m"], boog=w["raam_boog_m"], glas="glas", delen=2, kalf=[w["raam_geboorte_m"], w["raam_geboorte_m"] - 0.75]))
+    for a, s in zip(assen, soort):
+        if s == "raam":
+            ops.append(raam(a))
+        elif s == "deur":
+            ops.append(dict(u=a, b=w["deur_breedte_m"], z0=vl, z1=zr2, boog=w["raam_boog_m"], soort="deur", glas="glas", delen=2,
+                            deur_h=w["deur_hoogte_m"], kalf=[vl + w["deur_hoogte_m"] + 0.1]))
     gevel(B, st, "baksteen", x0, gc - gb / 2, 0, zg, ops, banden)
     gevel(B, st, "baksteen", gc + gb / 2, x1, 0, zg, ops, banden)
     kroonlijst(B, st, x0, gc - gb / 2, zg)
     kroonlijst(B, st, gc + gb / 2, x1, zg)
-    # travee met topgevel, iets naar voren
+    # as met topgevel, iets naar voren
     sg = Stelsel((0, yv - 0.22, 0), VOOR)
     zt = w["topgevel_hoogte_m"]
-    if w.get("topgevel_deur"):
-        onder = [dict(u=gc, b=1.25, z0=vl, z1=vl + 2.3, boog=0.3, soort="deur", glas="glas", delen=2, deur_h=2.3),
-                 dict(u=gc, b=1.5, z0=vl + 3.0, z1=vl + 4.0, boog=0.45, soort="blind", vulling="natuursteen", blok=False)]
+    if soort[gi] == "topgevel_deur":
+        onder = [dict(u=gc, b=1.5, z0=vl, z1=vl + 2.55, boog=0.3, soort="deur", glas="glas", delen=2, deur_h=2.55),
+                 dict(u=gc, b=1.7, z0=vl + 3.45, z1=vl + 4.4, boog=0.45, glas="glas", delen=3, blok=False)]
     else:
-        onder = [dict(u=gc, b=w["raam_breedte_m"], z0=w["raam_dorpel_m"], z1=w["raam_geboorte_m"], boog=w["raam_boog_m"], glas="glas", delen=2, kalf=[w["raam_geboorte_m"]])]
+        onder = [raam(gc)]
     gevel(B, sg, "baksteen", gc - gb / 2, gc + gb / 2, 0, zg + 0.3, onder, banden + speklagen(zg - 0.6, zg + 0.2, stap=0.4))
     for s in (-1, 1):
         B.sdoos(sg, "baksteen", gc + s * gb / 2 - 0.01, gc + s * gb / 2 + 0.01, 0, zg + 0.3, -0.22, 0, rug=True)
-    raam = dict(u=gc, b=0.6, z0=zg + 0.75, z1=zg + 2.05, boog=0.12, glas="glas", delen=1, blok=False)
-    topgevel(B, sg, gc, gb, zg + 0.3, zt, raam, speklagen(zg + 0.45, zt - 0.2, stap=0.4), top_breedte=0.45)
+    raam_top = dict(u=gc, b=0.7, z0=zg + 0.9, z1=zg + 2.5, boog=0.15, glas="glas", delen=1, blok=False)
+    topgevel(B, sg, gc, gb, zg + 0.3, zt, raam_top, speklagen(zg + 0.45, zt - 0.2, stap=0.4), top_breedte=0.45)
     if B.detail >= 1:
         pinakel(B, gc, yv - 0.3, zt, 0.4, w["topgevel_pinakel_m"] - zt)
-        if w.get("topgevel_deur"):
+        if soort[gi] == "topgevel_deur":
             for k in range(4):
-                B.doos("hardsteen", gc - 1.1, yv - 0.22 - 0.3 * (k + 1), 0, gc + 1.1, yv - 0.22 - 0.3 * k, vl - vl / 4 * k)
+                B.doos("hardsteen", gc - 1.2, yv - 0.22 - 0.3 * (k + 1), 0, gc + 1.2, yv - 0.22 - 0.3 * k, vl - vl / 4 * k)
     # dak
-    ins = mansarde_x(B, x0 - 0.4, x1 + 0.4, yv - 0.3, yv + dp + 0.3, zg, w["dakhelling_graden"], zn)
-    B.vlak("lei", [(gc - gb / 2, yv - 0.22, zg + 0.3), (gc, yv - 0.22, zt - 0.15), (gc, yv + ins, zt - 0.15), (gc - gb / 2, yv + ins * 0.6, zg + 0.3)])
-    B.vlak("lei", [(gc, yv - 0.22, zt - 0.15), (gc + gb / 2, yv - 0.22, zg + 0.3), (gc + gb / 2, yv + ins * 0.6, zg + 0.3), (gc, yv + ins, zt - 0.15)])
-    nokkam(B, (x0, yv - 0.3 + ins, zn), (x1, yv - 0.3 + ins, zn), h=0.35)
+    ya = yv + dp
+    ins = mansarde_x(B, x0 - 0.05, x1 + 0.05, yv - 0.3, ya + 0.1, zg, w["dakhelling_graden"], zknik, zn, z0_achter=w.get("hoogte_goot_achter_m"))
+    # dakje achter het topgeveltje: twee driehoeken van de gevelrand naar het punt waar de nok het dak raakt
+    t_ = math.tan(math.radians(w["dakhelling_graden"]))
+    zk_ = min(zt - 0.15, zknik)
+    yk_ = yv - 0.3 + (zk_ - zg) / t_
+    B.vlak("lei", [(gc - gb / 2, yv - 0.22, zg + 0.3), (gc, yv - 0.22, zt - 0.15), (gc, yk_ + (zt - 0.15 - zk_) * 2.0, zt - 0.15 if zt - 0.15 <= zknik else zknik + 0.3)])
+    B.vlak("lei", [(gc, yv - 0.22, zt - 0.15), (gc + gb / 2, yv - 0.22, zg + 0.3), (gc, yk_ + (zt - 0.15 - zk_) * 2.0, zt - 0.15 if zt - 0.15 <= zknik else zknik + 0.3)])
+    nokkam(B, (x0, yv - 0.3 + ins, zknik), (x1, yv - 0.3 + ins, zknik), h=0.35)
     if B.detail >= 1:
-        t_ = math.tan(math.radians(w["dakhelling_graden"]))
         zk = zg + 0.75
         yk = yv - 0.3 + (zk - zg) / t_
-        for k in w["dakkapel_traveeen"]:
-            dakkapel(B, bx0 + (k - 0.5) * tb, yk, zk, VOOR, b=0.8, h=0.85)
+        for x in w.get("dakkapellen_x_m", []):
+            dakkapel(B, x, yk, zk, VOOR, b=0.8, h=0.95)
         for x in w.get("schoorstenen_x_m", []):
             schoorsteen(B, x, yv + dp * 0.5, zn - 0.3, zn + 1.6)
     if B.detail >= 2:
-        for k in w.get("zonneschermen_traveeen", []):
-            uc = bx0 + (k - 0.5) * tb
+        for k in w.get("zonneschermen_assen", []):
+            uc = assen[k - 1]
             b = w["raam_breedte_m"]
-            zs = w["raam_geboorte_m"] + w["raam_boog_m"] * 0.4
+            zs = zr2 + w["raam_boog_m"] * 0.4
             B.vlak("doek", [st.p(uc - b / 2, zs - 1.0, 0.9), st.p(uc + b / 2, zs - 1.0, 0.9), st.p(uc + b / 2, zs, 0.02), st.p(uc - b / 2, zs, 0.02)])
             for s in (-1, 1):
                 B.vlak("doek", [st.p(uc + s * b / 2, zs - 1.0, 0.9), st.p(uc + s * b / 2, zs, 0.02), st.p(uc + s * b / 2, zs - 1.0, 0.02)])
             B.vlak("doek", [st.p(uc - b / 2, zs - 1.22, 0.9), st.p(uc + b / 2, zs - 1.22, 0.9), st.p(uc + b / 2, zs - 1.0, 0.9), st.p(uc - b / 2, zs - 1.0, 0.9)])
 
 
-# ------------------------------------------------------------ paviljoens
+# ------------------------------------------------------------ hoekgebouwen
 
-def paviljoen(B, p, naam, torenkant):
-    """torenkant: +1 = toren op de rechtervoorhoek, -1 = op de linkervoorhoek."""
+def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
+    """Hoekgebouw van twee bouwlagen. vrij: -1 = de vrije eindgevel ligt links (zuid), +1 = rechts (noord)."""
     x0, x1, yv, dp = p["x_links_m"], p["x_rechts_m"], p["y_voorgevel_m"], p["diepte_m"]
-    vl, zg, zn = p["hoogte_vloer_m"], p["hoogte_goot_m"], p["hoogte_nok_m"]
+    vl, zg, zn, zb = p["hoogte_vloer_m"], p["hoogte_goot_m"], p["hoogte_nok_m"], p["hoogte_band_m"]
     B.kies(naam)
-    banden = [PLINT] + speklagen(1.3, zg - 0.9, stap=0.5)
-    zt = p["topgevel_hoogte_m"]
-    gb = p["topgevel_breedte_m"]
+    banden = [PLINT] + speklagen(1.3, zb - 0.4, stap=0.5) + [(zb, 0.16, 0.06, "natuursteen")] + speklagen(zb + 0.6, zg - 0.9, stap=0.5)
+    zt, gb = p["topgevel_hoogte_m"], p["topgevel_breedte_m"]
+    b = p["raam_breedte_m"]
 
-    def zijde(st, u0, u1, n, met_top=True):
-        tb = (u1 - u0) / n
+    def ramen(assen):
         ops = []
-        for k in range(n):
-            uc = u0 + (k + 0.5) * tb
-            ops.append(dict(u=uc, b=p["raam_breedte_m"], z0=p["raam_dorpel_m"], z1=p["raam_geboorte_m"], boog=0.5, glas="glas", delen=2, kalf=[p["raam_geboorte_m"]]))
-            ops.append(dict(u=uc, b=p["raam_breedte_m"], z0=p["raam2_dorpel_m"], z1=p["raam2_geboorte_m"], boog=0.4, glas="glas", delen=2, kalf=[p["raam2_geboorte_m"]]))
-        gevel(B, st, "baksteen", u0, u1, 0, zg, ops, banden)
-        uc = (u0 + u1) / 2
-        if met_top:
-            kroonlijst(B, st, u0, uc - gb / 2, zg)
-            kroonlijst(B, st, uc + gb / 2, u1, zg)
-            raam = dict(u=uc, b=0.9, z0=zg + 0.5, z1=zg + 1.9, boog=0.2, glas="glas", delen=2, blok=False)
-            topgevel(B, st, uc, gb, zg - 0.05, zt, raam, speklagen(zg + 0.1, zt - 0.2, stap=0.45), top_breedte=0.5)
-            if B.detail >= 1:
-                o = st.p(uc, 0, -0.15)
-                pinakel(B, o.x, o.y, zt, 0.4, 1.3)
-            # dakje achter de topgevel
-            a, b_, c = st.p(uc - gb / 2, zg, -0.05), st.p(uc + gb / 2, zg, -0.05), st.p(uc, zt - 0.15, -0.05)
-            a2, b2, c2 = st.p(uc - gb / 2, zg, -2.0), st.p(uc + gb / 2, zg, -2.0), st.p(uc, zt - 0.15, -3.6)
-            B.vlak("lei", [a, c, c2, a2])
-            B.vlak("lei", [c, b_, b2, c2])
-        else:
-            kroonlijst(B, st, u0, u1, zg)
+        for uc in assen:
+            ops.append(dict(u=uc, b=b, z0=p["raam_dorpel_m"], z1=p["raam_geboorte_m"], boog=0.45, glas="glas", delen=2, kalf=[p["raam_geboorte_m"] - 1.3]))
+            ops.append(dict(u=uc, b=b, z0=p["raam2_dorpel_m"], z1=p["raam2_geboorte_m"], boog=0.35, glas="glas", delen=2, kalf=[p["raam2_geboorte_m"] - 1.1]))
+        return ops
 
-    zijde(Stelsel((0, yv, 0), VOOR), x0, x1, p["traveeen_voor"], met_top=p.get("topgevel_voor", True))
-    if torenkant > 0:
-        zijde(Stelsel((x0, yv + dp, 0), LINKS), 0, dp, p["traveeen_zij"])            # vrije zijde links
-        zijde(Stelsel((x1, yv, 0), RECHTS), 0, dp, p["traveeen_zij"], met_top=False)  # kant van de vleugel
+    (ins, insz), znok = (0, 0), zn
+
+    def dakkapelgevel(st, uc):
+        """Dakkapel met topgevel in het gevelvlak; het dakje loopt terug naar de nok."""
+        raam = dict(u=uc, b=1.0, z0=zg + 1.3, z1=zg + 3.7, boog=0.3, glas="glas", delen=2, blok=False)
+        topgevel(B, st, uc, gb, zg - 0.05, zt, raam, speklagen(zg + 0.1, zt - 0.2, stap=0.45), top_breedte=0.5)
+        if B.detail >= 1:
+            o = st.p(uc, 0, -0.15)
+            pinakel(B, o.x, o.y, zt, 0.4, p["topgevel_pinakel_m"] - zt)
+        a, b_, c = st.p(uc - gb / 2, zg, -0.05), st.p(uc + gb / 2, zg, -0.05), st.p(uc, zt - 0.15, -0.05)
+        c2 = st.p(uc, zn, -(ins + 0.3))
+        B.vlak("lei", [a, c, c2])
+        B.vlak("lei", [c, b_, c2])
+
+    # dak: schilddak met de nok haaks op de voorgevel
+    hz = math.degrees(math.atan((zn - zg) / ((x1 - x0) / 2 + 0.3 - 0.15)))
+    (ins, insz), znok = schilddak(B, "lei", x0 - 0.3, x1 + 0.3, yv - 0.3, yv + dp + 0.3, zg, p["dakhelling_graden"], zn, helling_zij=hz)
+    xm = (x0 + x1) / 2
+    nokkam(B, (xm, yv - 0.3 + ins, znok), (xm, yv + dp + 0.3 - ins, znok))
+
+    # voorgevel
+    sv = Stelsel((0, yv, 0), VOOR)
+    av = p["assen_voor_m"]
+    gevel(B, sv, "baksteen", x0, x1, 0, zg, ramen(av), banden)
+    kroonlijst(B, sv, x0, av[1] - gb / 2, zg)
+    kroonlijst(B, sv, av[1] + gb / 2, x1, zg)
+    dakkapelgevel(sv, av[1])
+    hoekblokken(B, sv, x0, x0 + 0.6, 1.0, zg - 0.85, d=0.08)
+    hoekblokken(B, sv, x1 - 0.6, x1, 1.0, zg - 0.85, d=0.08)
+    # dakkapel met topgevel aan het perron
+    sa = Stelsel((0, yv + dp, 0), ACHTER)   # u = -x
+    dakkapelgevel(sa, -av[1])
+    # vrije eindgevel
+    zd = p["assen_zij_diepte_m"]
+    if vrij < 0:
+        se, assen_u = Stelsel((x0, yv + dp, 0), LINKS), [dp - d for d in zd]
+        si = Stelsel((x1, yv, 0), RECHTS)
+        strook = (0, y_vleugel - yv)
     else:
-        zijde(Stelsel((x1, yv, 0), RECHTS), 0, dp, p["traveeen_zij"])
-        zijde(Stelsel((x0, yv + dp, 0), LINKS), 0, dp, p["traveeen_zij"], met_top=False)
-    (ins, insz), znok = schilddak(B, "lei", x0 - 0.3, x1 + 0.3, yv - 0.3, yv + dp + 0.3, zg, p["dakhelling_graden"], zn)
-    nokkam(B, (x0 - 0.3 + insz, yv - 0.3 + ins, znok), (x1 + 0.3 - insz, yv - 0.3 + ins, znok))
+        se, assen_u = Stelsel((x1, yv, 0), RECHTS), list(zd)
+        si = Stelsel((x0, yv + dp, 0), LINKS)
+        strook = (dp - (y_vleugel - yv), dp)
+    gevel(B, se, "baksteen", 0, dp, 0, zg, ramen(assen_u), banden)
+    kroonlijst(B, se, 0, dp, zg)
+    # zijde naar de vleugel: het stuk dat voor de vleugel uitspringt over de volle hoogte, de rest boven het vleugeldak
+    gevel(B, si, "baksteen", strook[0], strook[1], 0, zg, [], banden)
+    gevel(B, si, "baksteen", 0, dp, z_vleugel, zg, [], [])
+    kroonlijst(B, si, 0, dp, zg)
     if B.detail >= 1:
         for (x, y, z0, z1) in p["schoorstenen"]:
             schoorsteen(B, x, y, z0, z1)
-        t_ = math.tan(math.radians(p["dakhelling_graden"]))
-        zk = zg + 1.3
-        for xk in (x0 + (x1 - x0) * 0.2, x0 + (x1 - x0) * 0.8):
-            dakkapel(B, xk, yv - 0.3 + (zk - zg) / t_, zk, VOOR, b=0.7, h=0.8)
-        for (x, z0, z1) in p.get("gevelschoorstenen", []):
-            schoorsteen(B, x, yv + 0.25, z0, z1, b=0.95, d=0.7)
     t = p["toren"]
-    if t.get("vorm") == "vierkant":
-        torenuitbouw(B, t, yv, vl)
-    else:
-        toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_m"] + 0.18)
-
-
-def torenuitbouw(B, t, yv, vl):
-    """Vierkante torenuitbouw met spits voor de gevel van het rechterpaviljoen (F93148)."""
-    xc, b, uit = t["x_m"], t["breedte_m"], t["voorsprong_m"]
-    zg, zs, zt = t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"]
-    x0, x1 = xc - b / 2, xc + b / 2
-    y0, y1 = yv - uit, yv - uit + b
-    banden = [PLINT] + speklagen(1.3, zg - 0.9, stap=0.5)
-    ops = [dict(u=xc, b=1.2, z0=vl + 1.05, z1=vl + 3.4, boog=0.4, glas="glas", delen=2),
-           dict(u=xc, b=1.2, z0=6.2, z1=8.5, boog=0.4, glas="glas", delen=2),
-           dict(u=xc, b=0.8, z0=zg - 3.1, z1=zg - 1.6, boog=0.3, glas="glas", delen=1)]
-    gevel(B, Stelsel((0, y0, 0), VOOR), "baksteen", x0, x1, 0, zg, ops, banden)
-    kroonlijst(B, Stelsel((0, y0, 0), VOOR), x0, x1, zg)
-    for st in (Stelsel((x0, y1, 0), LINKS), Stelsel((x1, y0, 0), RECHTS), ):
-        gevel(B, st, "baksteen", 0, b, 0, zg, [], banden)
-        kroonlijst(B, st, 0, b, zg)
-    gevel(B, Stelsel((x1, y1, 0), ACHTER), "baksteen", 0, b, zg - 5.0, zg, [], [])
-    hoekblokken(B, Stelsel((0, y0, 0), VOOR), x0, x0 + 0.45, 1.0, zg - 0.9, d=0.06)
-    hoekblokken(B, Stelsel((0, y0, 0), VOOR), x1 - 0.45, x1, 1.0, zg - 0.9, d=0.06)
-    o = 0.3
-    top = (xc, (y0 + y1) / 2, zs)
-    c = [(x0 - o, y0 - o, zg), (x1 + o, y0 - o, zg), (x1 + o, y1 + o, zg), (x0 - o, y1 + o, zg)]
-    for i in range(4):
-        B.vlak("lei", [c[i], c[(i + 1) % 4], top])
-    if B.detail >= 2:
-        B.paal("gietijzer", top[0], top[1], zs - 0.3, zt, 0.035, 5)
-        B.ring("lood", top[0], top[1], 0.0, zs - 0.05, 0.16, zs + 0.25, 6)
-        B.ring("lood", top[0], top[1], 0.16, zs + 0.25, 0.0, zs + 0.6, 6)
-        dakkapel(B, xc, y0 - o + (zs - zg) * 0.2 * (b / 2 + o) / (zs - zg), zg + (zs - zg) * 0.2, VOOR, b=0.5, h=0.6, diep=0.6)
-
-
-# ------------------------------------------------------------- eindbouwen
-
-def eindbouw(B, e, naam, kant):
-    """kant: -1 = links van het geheel, +1 = rechts. Sober volume (betrouwbaarheid C)."""
-    B.kies(naam)
-    banden = [PLINT] + speklagen(1.3, e["hoogte_goot_m"] - 0.6, stap=0.5)
-    # tussenlid
-    tx0, tx1, ty, td = e["tussen_x_links_m"], e["tussen_x_rechts_m"], e["tussen_y_voorgevel_m"], e["tussen_diepte_m"]
-    tz, tn = e["tussen_hoogte_goot_m"], e["tussen_hoogte_nok_m"]
-    st = Stelsel((0, ty, 0), VOOR)
-    n = max(1, round((tx1 - tx0) / 3.0))
-    ops = [dict(u=tx0 + (k + 0.5) * (tx1 - tx0) / n, b=1.3, z0=1.7, z1=3.6, boog=0.4, glas="glas", delen=2) for k in range(n)]
-    gevel(B, st, "baksteen", tx0, tx1, 0, tz, ops, [PLINT] + speklagen(1.3, tz - 0.6, stap=0.5))
-    kroonlijst(B, st, tx0, tx1, tz, hoogte=0.6, tanden=False)
-    ym = ty + td / 2
-    B.vlak("lei", [(tx0, ty - 0.2, tz), (tx1, ty - 0.2, tz), (tx1, ym, tn), (tx0, ym, tn)])
-    B.vlak("lei", [(tx1, ty + td, tz), (tx0, ty + td, tz), (tx0, ym, tn), (tx1, ym, tn)])
-    # eindblok met trapgevel naar het plein
-    x0, x1, yv, dp = e["x_links_m"], e["x_rechts_m"], e["y_voorgevel_m"], e["diepte_m"]
-    zg, zt = e["hoogte_goot_m"], e["hoogte_top_m"]
-    sv = Stelsel((0, yv, 0), VOOR)
-    xm = (x0 + x1) / 2
-    n = 3
-    ops = [dict(u=x0 + (k + 0.5) * (x1 - x0) / n, b=1.3, z0=1.7, z1=4.0, boog=0.45, glas="glas", delen=2) for k in range(n)]
-    gevel(B, sv, "baksteen", x0, x1, 0, zg, ops, banden)
-    raam = dict(u=xm, b=1.1, z0=zg + 0.8, z1=zg + 2.5, boog=0.3, glas="glas", delen=2, blok=False)
-    topgevel(B, sv, xm, x1 - x0, zg, zt, raam, speklagen(zg + 0.2, zt - 0.3, stap=0.5), top_breedte=0.6)
-    if B.detail >= 1:
-        pinakel(B, xm, yv - 0.1, zt, 0.45, 1.4)
-    zadeldak_y(B, "lei", x0 - 0.1, x1 + 0.1, yv + 0.05, yv + dp, zg, zt - 0.2)
-    # vrije zijgevel
-    if kant < 0:
-        sz = Stelsel((x0, yv + dp, 0), LINKS)
-    else:
-        sz = Stelsel((x1, yv, 0), RECHTS)
-    ops = [dict(u=(k + 0.5) * dp / 4, b=1.2, z0=1.7, z1=4.0, boog=0.4, glas="glas", delen=2) for k in range(4)]
-    gevel(B, sz, "baksteen", 0, dp, 0, zg, ops, banden)
-    kroonlijst(B, sz, 0, dp, zg, hoogte=0.6, tanden=False)
-    # dichte zijde naar het tussenlid
-    if kant < 0:
-        s2 = Stelsel((x1, yv, 0), RECHTS)
-    else:
-        s2 = Stelsel((x0, yv + dp, 0), LINKS)
-    gevel(B, s2, "baksteen", 0, dp, 0, zg, [], banden)
+    toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_m"] + 0.18)
 
 
 # ------------------------------------------------------------ perronzijde
 
-def perronzijde(B, D):
-    """Achtergevels en perronkap. Van deze kant is geen bruikbare foto gekozen: sober, C."""
-    p = D["perronzijde"]
+def perronzijde(B, D, stramien):
+    """Perrongevel naar HUA 959-3206 en de overkapping van het hoofdperron."""
+    p, m, r = D["perronzijde"], D["middenbouw"], D["middenrisaliet"]
+    ya, hp, zw = p["y_gevel_m"], p["perron_hoogte_m"], p["wand_hoogte_m"]
     B.kies("perronzijde")
-    for naam in ("linkereindbouw", "linkerpaviljoen", "linkervleugel", "middenbouw", "rechtervleugel", "rechterpaviljoen", "rechtereindbouw"):
-        d = D[naam]
-        x0, x1 = d["x_links_m"], d["x_rechts_m"]
-        ya = d.get("y_voorgevel_m", 0) + d["diepte_m"]
-        zg = d["hoogte_goot_m"]
-        st = Stelsel((0, ya, 0), ACHTER)   # u = -x
-        n = max(1, round((x1 - x0) / 3.2))
-        ops = [dict(u=-(x0 + (k + 0.5) * (x1 - x0) / n), b=1.4, z0=1.7, z1=4.2, boog=0.45, glas="glas", delen=2, sier=False) for k in range(n)]
-        if zg > 8:
-            ops += [dict(u=o["u"], b=1.4, z0=6.6, z1=8.8, boog=0.45, glas="glas", delen=2, sier=False) for o in ops]
-        gevel(B, st, "baksteen", -x1, -x0, 0, zg, ops, [PLINT])
-        kroonlijst(B, st, -x1, -x0, zg, hoogte=0.6, tanden=False)
-    # achterwand van het risaliet boven het dak
-    r, m = D["middenrisaliet"], D["middenbouw"]
-    st = Stelsel((0, r["dak_diepte_m"], 0), ACHTER)
-    gevel(B, st, "baksteen", -r["x_rechts_m"], -r["x_links_m"], m["hoogte_goot_m"], r["hoogte_lijst_m"], [], [])
+    st = Stelsel((0, ya, 0), ACHTER)   # u = -x
+    s0, stap = stramien["as_eerste_m"], stramien["as_stap_m"]
+    assen = list(p["assen_midden_m"]) + [-(s0 + k * stap) for k in range(p["assen_links_aantal"])] + [s0 + k * stap for k in range(p["assen_rechts_aantal"])]
+    zd = hp + p["deur_hoogte_m"]
+    arcade = [dict(u=-x, b=p["opening_breedte_m"], z0=hp, z1=p["opening_geboorte_m"], boog=p["opening_boog_m"], soort="deur", glas="glas", delen=2,
+                   deur_h=p["deur_hoogte_m"], kalf=[zd + 0.1]) for x in assen]
+    xa, xb = D["linkerpaviljoen"]["x_links_m"], D["rechterpaviljoen"]["x_rechts_m"]
+    plint = [(0.0, hp + 0.9, 0.06, "hardsteen")]
+    gevel(B, st, "baksteen", -xb, -xa, 0, zw, arcade, plint + speklagen(hp + 1.3, zw - 0.9, stap=0.5))
+    for wn in ("linkervleugel", "rechtervleugel"):
+        w = D[wn]
+        kroonlijst(B, st, -w["x_rechts_m"], -w["x_links_m"], zw, hoogte=0.7)
+    # middenbouw boven de perronkap
+    zg = m["hoogte_goot_m"]
+    ach = r["achter"]
+    mb, rb = p["midden_boven"], p["risaliet_boven"]
+    ops = [dict(u=-a, b=mb["breedte_m"], z0=mb["dorpel_m"], z1=mb["geboorte_m"], boog=mb["boog_m"], glas="glas_lood", delen=2, kalf=[mb["geboorte_m"]]) for a in mb["assen_m"]]
+    band = speklagen(zw + 0.5, zg - 0.95)
+    gevel(B, st, "baksteen", -m["x_rechts_m"], -ach["x_rechts_m"], zw, zg, ops, band)
+    gevel(B, st, "baksteen", -ach["x_links_m"], -m["x_links_m"], zw, zg, ops, band)
+    kroonlijst(B, st, -m["x_rechts_m"], -ach["x_rechts_m"], zg)
+    kroonlijst(B, st, -ach["x_links_m"], -m["x_links_m"], zg)
+    # risaliet aan het perron met topgevel
+    B.kies("middenrisaliet")
+    sg = Stelsel((0, ya + ach["voorsprong_m"], 0), ACHTER)
+    zl, zt = ach["hoogte_lijst_m"], ach["hoogte_top_m"]
+    opr = [dict(u=-a, b=rb["breedte_m"], z0=rb["dorpel_m"], z1=rb["geboorte_m"], boog=rb["boog_m"], glas="glas_lood", delen=2, kalf=[rb["geboorte_m"]]) for a in rb["assen_m"]]
+    opr.append(dict(u=0, b=rb["midden_breedte_m"], z0=rb["midden_dorpel_m"], z1=rb["midden_geboorte_m"], boog=rb["boog_m"], glas="glas_lood", delen=2, kalf=[rb["midden_geboorte_m"]]))
+    u0, u1 = -ach["x_rechts_m"], -ach["x_links_m"]
+    gevel(B, sg, "baksteen", u0, u1, zw, zl, opr, speklagen(zw + 0.5, zl - 0.3))
+    for s in (u0, u1):
+        B.sdoos(sg, "baksteen", s - 0.01, s + 0.01, zw, zl, -ach["voorsprong_m"], 0, rug=True)
+    zd1, zd2 = ach["raam_dorpel_m"], ach["raam_geboorte_m"]
+    zij = [dict(u=s * 1.5, b=0.8, z0=zd1, z1=zd2 - 1.2, boog=0.3, glas="glas", delen=1, blok=False) for s in (-1, 1)]
+    topgevel(B, sg, 0, u1 - u0, zl, zt, dict(u=0, b=1.0, z0=zd1, z1=zd2, boog=0.35, glas="glas", delen=2, blok=False),
+             speklagen(zl + 0.4, zt - 0.3), top_breedte=0.8, extra=zij, trap_h=0.9)
+    if B.detail >= 1:
+        o = sg.p(0, 0, -0.2)
+        pinakel(B, o.x, o.y, zt, 0.5, ach["hoogte_pinakel_m"] - zt)
+    # hoekgebouwen boven de perronkap
+    B.kies("perronzijde")
+    pb = p["paviljoen_boven"]
+    for pn in ("linkerpaviljoen", "rechterpaviljoen"):
+        pv = D[pn]
+        x0, x1, zgp = pv["x_links_m"], pv["x_rechts_m"], pv["hoogte_goot_m"]
+        ops = [dict(u=-x, b=pb["breedte_m"], z0=pb["dorpel_m"], z1=pb["geboorte_m"], boog=pb["boog_m"], glas="glas", delen=2) for x in assen if x0 + 1 < x < x1 - 1]
+        gevel(B, st, "baksteen", -x1, -x0, zw, zgp, ops, speklagen(zw + 0.5, zgp - 0.9, stap=0.5))
+        kroonlijst(B, st, -x1, -x0, zgp)
     # perronkappen: flauwe boogdaken evenwijdig aan het gebouw
     for (y0, y1) in p["kappen_y_m"]:
         x0, x1 = p["kap_x_links_m"], p["kap_x_rechts_m"]
@@ -472,25 +472,23 @@ def perronzijde(B, D):
         pts = [(ym - R * math.sin(a - 2 * a * i / n), zk - R + R * math.cos(a - 2 * a * i / n)) for i in range(n + 1)]
         for i in range(n):
             B.vlak("kapdak", [(x0, pts[i][0], pts[i][1]), (x1, pts[i][0], pts[i][1]), (x1, pts[i + 1][0], pts[i + 1][1]), (x0, pts[i + 1][0], pts[i + 1][1])])
-        for x in (x0, x1):
-            B.vlak("kapdak", [(x, yy, zz) for yy, zz in pts])
         if B.detail >= 1:
             xx = x0 + 6
             while xx < x1:
-                for yy in (y0, y1):
-                    B.paal("gietijzer", xx, yy, 0, zv, 0.1, 6)
+                B.paal("gietijzer", xx, y1, hp, zv, 0.1, 6)
                 xx += p["kap_spantafstand_m"]
+    # het perron zelf
+    B.doos("hardsteen", p["kap_x_links_m"], ya, 0, p["kap_x_rechts_m"], p["kappen_y_m"][0][1] + 1.5, hp)
 
 
 def bouw_station(B, G):
     D = {d["naam"]: d for d in G["bouwdeel"]}
     middenbouw(B, D)
     luifel(B, D)
-    vleugel(B, D["linkervleugel"], "linkervleugel")
-    vleugel(B, D["rechtervleugel"], "rechtervleugel")
-    paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", +1)
-    paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", -1)
-    eindbouw(B, D["linkereindbouw"], "linkereindbouw", -1)
-    eindbouw(B, D["rechtereindbouw"], "rechtereindbouw", +1)
-    perronzijde(B, D)
+    for wn in ("linkervleugel", "rechtervleugel"):
+        vleugel(B, D[wn], wn)
+    lv, rv = D["linkervleugel"], D["rechtervleugel"]
+    paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"])
+    paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"])
+    perronzijde(B, D, G["stramien"])
     return D

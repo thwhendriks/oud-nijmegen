@@ -20,17 +20,19 @@ def punten(D):
         "midden.goot_links": (m["x_links_m"], 0, m["hoogte_goot_m"]),
         "midden.goot_rechts": (m["x_rechts_m"], 0, m["hoogte_goot_m"]),
         "midden.voet_links": (m["x_links_m"], 0, 0),
-        "midden.nok_links": (m["x_links_m"] + 4.7, 4.7, m["hoogte_nok_m"]),
-        "midden.nok_rechts": (m["x_rechts_m"] - 4.7, 4.7, m["hoogte_nok_m"]),
+        "midden.nok_links": (m["x_links_m"] + 2.0, 2.95, m["hoogte_nok_m"]),
+        "midden.nok_rechts": (m["x_rechts_m"] - 2.0, 2.95, m["hoogte_nok_m"]),
         "toren.spits": (t["x_m"], t["y_m"], t["hoogte_spits_m"]),
         "toren.top": (t["x_m"], t["y_m"], t["hoogte_top_m"]),
         "toren.goot": (t["x_m"], t["y_m"], t["hoogte_goot_m"]),
         "toren.kraag": (t["x_m"], t["y_m"], t["hoogte_kraag_m"]),
         "toren.voet": (t["x_m"], t["y_m"] - t["straal_m"], 0),
         "luifel.rand_links": (m["x_links_m"], -l["uitsteek_m"], l["hoogte_rand_m"]),
+        "luifel.hoek_links": (l["midden_x_links_m"] - l["uitsteek_zij_midden_m"], -rv - l["uitsteek_midden_m"], l["hoogte_rand_m"]),
+        "luifel.hoek_rechts": (l["midden_x_rechts_m"] + l["uitsteek_zij_midden_m"], -rv - l["uitsteek_midden_m"], l["hoogte_rand_m"]),
         "luifel.rand_rechts": (t["x_m"] - t["straal_m"], -l["uitsteek_m"], l["hoogte_rand_m"]),
         "luifel.muur_links": (m["x_links_m"], 0, l["hoogte_muur_m"]),
-        "luifel.klok": (0, -rv - l["uitsteek_midden_m"] * 0.55, l["klok_hoogte_m"]),
+        "luifel.klok": (0, -rv - l["uitsteek_midden_m"] * 0.45, l["klok_hoogte_m"]),
         "stoep.voet_midden": (0, -m["stoep_diepte_m"] - 0.32 * (m["treden"] - 1), 0),
     }
     for i, a in enumerate(m["raamassen_links_m"] + r["raamassen_m"] + m["raamassen_rechts_m"]):
@@ -38,20 +40,19 @@ def punten(D):
         top = (r["raam_geboorte_m"] + r["raam_boog_m"]) if a in r["raamassen_m"] else (m["raam_geboorte_m"] + m["raam_boog_m"])
         P[f"raam{i + 1}.top"] = (a, vooruit, top)
     for code, w in (("lv", lv), ("rv", rv_)):
-        bx0 = w.get("travee_x_links_m", w["x_links_m"])
-        tb = (w.get("travee_x_rechts_m", w["x_rechts_m"]) - bx0) / w["traveeen"]
-        gc = bx0 + (w["topgevel_travee"] - 0.5) * tb
+        assen = w["assen_m"]
+        gc = assen[next(k for k, srt in enumerate(w["as_soort"]) if srt.startswith("topgevel"))]
         P[f"{code}.top"] = (gc, w["y_voorgevel_m"] - 0.22, w["topgevel_hoogte_m"])
         P[f"{code}.pinakel"] = (gc, w["y_voorgevel_m"] - 0.3, w["topgevel_pinakel_m"])
         P[f"{code}.goot_links"] = (w["x_links_m"], w["y_voorgevel_m"], w["hoogte_goot_m"])
         P[f"{code}.goot_rechts"] = (w["x_rechts_m"], w["y_voorgevel_m"], w["hoogte_goot_m"])
         P[f"{code}.goot_top"] = (gc, w["y_voorgevel_m"], w["hoogte_goot_m"])
         P[f"{code}.voet_top"] = (gc, w["y_voorgevel_m"], 0)
-        for k in range(w["traveeen"]):
-            P[f"{code}.raam{k + 1}"] = (bx0 + (k + 0.5) * tb, w["y_voorgevel_m"], w["raam_geboorte_m"] + w["raam_boog_m"])
+        for k, a in enumerate(assen):
+            P[f"{code}.raam{k + 1}"] = (a, w["y_voorgevel_m"], w["raam_geboorte_m"] + w["raam_boog_m"])
     for code, p in (("lp", lp), ("rp", rp)):
         tt = p["toren"]
-        ty = tt["y_m"] if "y_m" in tt else p["y_voorgevel_m"] - tt["voorsprong_m"] + tt["breedte_m"] / 2
+        ty = tt["y_m"]
         P[f"{code}.spits"] = (tt["x_m"], ty, tt["hoogte_spits_m"])
         P[f"{code}.torengoot"] = (tt["x_m"], ty, tt["hoogte_goot_m"])
         P[f"{code}.goot_links"] = (p["x_links_m"], p["y_voorgevel_m"], p["hoogte_goot_m"])
