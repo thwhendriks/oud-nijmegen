@@ -247,7 +247,7 @@
     </dl>
     <p data-toon>De maten komen van de bestektekeningen van 1892, bewaard in Het Utrechts Archief. Ze tonen het ontwerp; of alles zo is gebouwd en in 1935 nog zo was, is getoetst aan foto's en een luchtfoto uit de jaren dertig. De tekeningen hebben geen maatcijfers: elke maat is op de scan gemeten en kan 0,2 tot 0,3 m afwijken. Alle kleuren en alle verwering zijn een interpretatie: de bronnen zijn zwart-wit.</p>
     <p data-toon>Het licht is een keuze: een ochtend na regen, de lage zon op de voorgevel, de bui die achter het gebouw wegtrekt. Het is berekend door lichtstralen te volgen van zon en hemel, met wat de muren en het natte plein terugkaatsen, en daarna in het model vastgelegd. Kleuren zijn een interpretatie: alle bronnen zijn zwart-wit.</p>
-    <p data-toon>De hal van binnen is nog het model van vóór de tekeningen; het wordt apart bijgewerkt. De archieffoto's en tekeningen zelf staan hier niet. Ze zijn van het Regionaal Archief Nijmegen en de rechten verschillen per foto.</p>
+    <p data-toon>De hal is ingepast in de maten van de tekeningen. In het model valt het daglicht echt door de ruiten: van buiten kijk je de hal in (sterk vereenvoudigd), van binnen zie je het plein en het perron als een rondom-beeld. Alleen de hal is van binnen gemaakt; achter de andere ruiten is niets, die spiegelen. De archieffoto's en tekeningen zelf staan hier niet. Ze zijn van het Regionaal Archief Nijmegen en de rechten verschillen per foto.</p>
   </section>
 </main>
 
@@ -286,21 +286,21 @@
                 ['b', 'B', 'alleen de tekening: luifel, perronzijde, douane- en bestelgoederengebouw'],
                 ['c', 'C', 'geschat: ketelhuis met schoorsteen'],
                 ['o', '', 'plein en stoffering: omgeving']],
-      hulp: ['Veeg opzij om te draaien, knijp om te zoomen.', 'Sleep om te draaien, scrol om te zoomen.', 'De ruiten en de plassen spiegelen.'],
+      hulp: ['Veeg opzij om te draaien, knijp om te zoomen.', 'Sleep om te draaien, scrol om te zoomen.', 'Door de ruiten van de hal kijk je naar binnen. De plassen spiegelen.'],
     },
     binnen: {
-      src: 'interieur_web.glb', alt: 'Driedimensionaal model van de stationshal van binnen', omgeving: 'neutral', gevoel: '-0.18',
+      src: 'interieur_web.glb', alt: 'Driedimensionaal model van de stationshal van binnen', omgeving: 'neutral', hemel: 'uitzicht.jpg', gevoel: '-0.18',
       min: 'auto 20deg 0.5m', max: 'auto 160deg 2.6m', minHoek: '25deg', maxHoek: '78deg',
       punten: [
-        { naam: 'Loketten', doel: '-0.3m 3.6m -7.6m', baan: '0deg 82deg 2.4m', hoek: '66deg' },
-        { naam: 'Wijzerplaat', doel: '-0.3m 3.6m -7.6m', baan: '180deg 122deg 2.5m', hoek: '70deg' },
-        { naam: 'Ingang', doel: '-0.3m 3.6m -7.6m', baan: '180deg 86deg 2.4m', hoek: '66deg' },
-        { naam: 'Gewelf', doel: '-0.3m 3.6m -7.6m', baan: '90deg 152deg 2m', hoek: '74deg' },
+        { naam: 'Loketten', doel: '0m 2.6m -4.6m', baan: '0deg 82deg 2.4m', hoek: '66deg' },
+        { naam: 'Wijzerplaat', doel: '0m 2.6m -4.6m', baan: '180deg 122deg 2.5m', hoek: '70deg' },
+        { naam: 'Ingang', doel: '0m 2.6m -4.6m', baan: '180deg 86deg 2.4m', hoek: '66deg' },
+        { naam: 'Gewelf', doel: '0m 2.6m -4.6m', baan: '90deg 152deg 2m', hoek: '74deg' },
       ],
       legenda: [['a', 'A', "op meerdere foto's: zuilen, bogen, loketten"],
                 ['b', 'B', 'deels afgeleid: gewelf, lampen, vloer, windvang'],
                 ['c', 'C', 'verondersteld: wanden, betimmering, leeuwenkoppen']],
-      hulp: ['Je staat in de hal. Veeg om rond te kijken.', 'Je staat in de hal. Sleep om rond te kijken.', 'Omhoog kijken kan in volledig scherm.'],
+      hulp: ['Je staat in de hal. Veeg om rond te kijken.', 'Je staat in de hal. Sleep om rond te kijken.', 'Het daglicht valt door de ruiten. Omhoog kijken kan in volledig scherm.'],
     },
   };
   let stand = 'buiten';
