@@ -200,7 +200,7 @@ y_m = 0.05
 straal_m = 1.15
 straal_boven_m = 1.35
 hoogte_kraag_m = 14.1
-hoogte_goot_m = 17.3
+hoogte_goot_m = 17.6   # tekening 17,3 m; op alle drie de foto's ligt de dakvoet 0,3 tot 1,0 m hoger dan dat
 hoogte_spits_m = 25.1
 hoogte_top_m = 29.0   # tekening 29,8 m; op GN8177 en F33007 zit de top van de windvaan 0,7 tot 0,8 m lager
 bronnen = ["HUA 959-3205", "HUA 959-3203", "GN8177", "F33007"]
@@ -600,9 +600,9 @@ betrouwbaarheid = "C"
 naam = "GN8177"
 foto = "GN8177"
 beeld_px = [3972, 2688]
-positie_m = [-9.60, -45.72, 1.70]
-kijk_graden = [73.74, 10.83, 0.00]   # richting (90 = recht op de gevel), helling, rol
-brandpunt_mm = 26.96               # bij een beeldbreedte van 36 mm
+positie_m = [-9.62, -45.67, 1.70]
+kijk_graden = [73.70, 10.86, 0.00]   # richting (90 = recht op de gevel), helling, rol
+brandpunt_mm = 26.95               # bij een beeldbreedte van 36 mm
 ijkpunten = [
   [1815, 355, "top.leeuw"], [1812, 600, "top.punt"], [735, 1140, "midden.goot_links"],
   [2640, 630, "toren.spits"], [2646, 1012, "toren.goot"], [2640, 420, "toren.top"],
@@ -616,9 +616,9 @@ ijkpunten = [
 naam = "F33007"
 foto = "F33007"
 beeld_px = [1881, 1315]
-positie_m = [25.23, -71.89, 1.70]
+positie_m = [25.31, -72.10, 1.70]
 kijk_graden = [113.67, 4.65, 0.00]
-brandpunt_mm = 35.19
+brandpunt_mm = 35.29
 ijkpunten = [
   [1046, 202, "top.leeuw"], [1046, 300, "top.punt"], [1471, 200, "toren.spits"], [1471, 105, "toren.top"],
   [1476, 385, "toren.goot"], [1478, 490, "toren.kraag"], [765, 560, "midden.goot_links"],
@@ -630,15 +630,15 @@ ijkpunten = [
 
 [[standpunt]]
 naam = "GN44447"
-opmerking = "Bijna recht van voren: afstand en brandpunt zijn dan niet los van elkaar te bepalen. Het brandpunt is daarom vastgezet op 40 mm (aanname); alleen plaats en richting zijn gezocht."
+opmerking = "Bijna recht van voren: afstand en brandpunt zijn dan niet los van elkaar te bepalen. Het brandpunt is daarom vastgezet op 40 mm (aanname); alleen plaats en richting zijn gezocht. De pinakel van het topgeveltje op de rechtervleugel (pixel 4996, 1216) is als ijkpunt vervallen: op deze oudere foto zit hij 1,0 m hoger dan in het model en past hij bij de 14,3 m van de tekening; op GN8177 en F33007 (jaren dertig) is hij 13,7 m. Het model volgt het peiljaar."
 foto = "GN44447"
 beeld_px = [5376, 3913]
-positie_m = [-17.23, -77.32, 1.70]
-kijk_graden = [80.21, 1.60, 0.00]
+positie_m = [-19.14, -76.49, 1.70]
+kijk_graden = [78.74, 1.75, 0.00]
 brandpunt_mm = 40.00
 ijkpunten = [
   [3041, 228, "top.leeuw"], [3041, 504, "top.punt"], [4106, 470, "toren.spits"], [4099, 202, "toren.top"],
-  [4126, 934, "toren.goot"], [1798, 1294, "midden.goot_links"], [638, 1236, "lv.pinakel"], [4996, 1216, "rv.pinakel"],
+  [4126, 934, "toren.goot"], [1798, 1294, "midden.goot_links"], [638, 1236, "lv.pinakel"],
   [3048, 1193, "klok.midden"],
 ]
 

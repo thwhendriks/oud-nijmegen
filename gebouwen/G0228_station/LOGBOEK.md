@@ -19,6 +19,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-20 | Claude Fable 5.2 | Ronde 11 (fase 1): schil opnieuw opgezet naar de bestektekeningen van 1892; model was 13 procent te klein | Fase 2: gevels, eindgevels, bijgebouwen, perronkap, materialen, alle beelden opnieuw | bouwen 0,3 s; drie kleirenders 42 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 12 (fase 2): camera's bijgesteld, bijgebouwen en perronkap, materialen opnieuw, alle beelden en het webmodel opnieuw | Gevels verder in detail; eindgevels; omgeving opnieuw inmeten | hele bouw 1233 s, waarvan bakken 902 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 13: dakkapellen op de zijschilden en hoekgebouwen, indeling noordelijke eindgevel; alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1212 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 14: laatste bijstelling van de camera's; alle drie de overlays onder 0,82 m | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1220 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -569,3 +570,31 @@ Webmodel: 182.688 driehoeken op het scherm, 14 texturen, 11,1 MB. `voorbeeld/` 3
 De afwijking op de overlays is niet veranderd (0,77 / 0,79 / 1,02 m). Wat nog niet klopt staat
 bij ronde 12 en geldt nog, behalve de dakkapellen en de noordelijke eindgevel.
 **Rekentijd:** 1212 s. **Werktijd:** ongeveer 20 minuten.
+
+## Ronde 14: de overlays (Claude Fable 5.2, 20-12-2026)
+
+Het doel uit de opdracht was een grootste afwijking kleiner dan 0,82 m op alle drie de overlays.
+Na ronde 12 haalde GN44447 dat niet (1,02 m). Twee oorzaken, allebei in het model of de tijd, niet
+in de camera:
+- **Dakvoet van de traptoren.** Op alle drie de foto's ligt die hoger dan de 17,3 m die ik van de
+  tekening las (0,3 m op GN8177, 0,55 m op F33007, 1,0 m op GN44447). Hij staat nu op 17,6 m. Dat
+  is binnen de afleesfout van de tekening (0,2 tot 0,3 m).
+- **Pinakel van het topgeveltje op de rechtervleugel.** Op de oudere foto GN44447 zit hij 1,0 m
+  hoger dan op de foto's van de jaren dertig, en past hij bij de 14,3 m van de tekening. Op GN8177
+  en F33007 is hij 13,7 m. Het model volgt het peiljaar; op GN44447 is het punt als ijkpunt vervallen.
+  Of de pinakel is ingekort of vervangen, is niet bekend.
+
+| Foto | Punten | Gemiddeld | Grootste afwijking | Ronde 10 |
+|---|---|---|---|---|
+| GN8177 | 16 | 13,2 px van 3972 | 0,79 m | 0,55 m |
+| F33007 | 18 | 8,0 px van 1881 | 0,78 m | 0,77 m |
+| GN44447 | 8 | 35,8 px van 5376 | 0,73 m | 0,82 m |
+
+De grootste afwijking over de drie is nu 0,79 m (was 0,82 m). Het gemiddelde is op alle drie beter
+dan in ronde 10. Vier maten zijn in totaal van de tekening naar de foto's bijgesteld (nok
+hoekgebouwen, pinakel rechtervleugel, windvaan en dakvoet traptoren); alle andere komen rechtstreeks
+van de tekening. Daarna is alles opnieuw gebouwd.
+
+Webmodel na deze ronde: 182.752 driehoeken op het scherm, 14 texturen, 11,1 MB. `voorbeeld/` 37,2 MB.
+Op de vergelijking met GN44447 staat het tramhuisje nog voor de linkervleugel; de omgeving is niet
+opnieuw ingemeten (zie ronde 12). **Rekentijd:** 1220 s. **Werktijd:** ongeveer 30 minuten.
