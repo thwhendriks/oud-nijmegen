@@ -31,15 +31,14 @@ class Plan:
         vrij = self.data["hal"]["plafond_vrij_m"]
         self.kop = self.data["hal"]["kopwand_m"]
         self.l, self.h = m["x_links_m"]+self.kop, m["x_rechts_m"]-self.kop
-        self.toren = t["x_m"] - t["straal_m"] - vrij
-        self.hoek = t["y_m"] + t["straal_m"] + d
+        self.perron = delen["perronzijde"]
         self.a, self.b = r["x_links_m"], r["x_rechts_m"]
         self.v = d - r["voorsprong_m"]
         self.diep = m["diepte_m"]
         self.achter = self.diep - d
         self.z, self.top = m["hoogte_vloer_m"], m["hoogte_goot_m"] - vrij
         # De middelste strook ligt onder het dwarsdak van het risaliet en loopt hoger op (F33161).
-        self.midtop = self.top + self.data["gewelf"]["rijzing_m"] + .12
+        self.midtop = self.z + self.data["peilen"]["gewelf_m"]
         zuil = self.data["zuilen"]
         midden = (self.a+self.b)/2
         self.assen = (midden-zuil["hart_x_m"]/2, midden+zuil["hart_x_m"]/2)
@@ -53,9 +52,9 @@ class Plan:
         self.straal = zuil["diameter_m"]/2
         self.front = self.achter-self.data["loketten"]["diepte_m"]
         self.wl = w["x_links_m"]+self.data["hal"]["kopwand_m"]
-        self.wr = min(w["x_rechts_m"]-d, self.wl+self.data["wachtkamer"]["breedte_m"])
-        self.wv = w["y_voorgevel_m"]+d
-        self.wa = w["y_voorgevel_m"]+w["diepte_m"]-d
+        self.wr = min(w["x_rechts_m"]-self.kop, self.wl+self.data["wachtkamer"]["breedte_m"])
+        self.wv = w["y_voorgevel_m"]+self.kop
+        self.wa = w["y_voorgevel_m"]+w["diepte_m"]-self.kop
         self.wz = w["hoogte_vloer_m"]
         self.wtop = self.wz+self.data["peilen"]["verdieping_gh_m"]-.34
 
@@ -65,20 +64,20 @@ class Plan:
             yield dict(naam=naam, positie_m=(self.h-dx, self.diep*fy, self.z+oog),
                        kijk_graden=(hoek, 0, 0), brandpunt_mm=lens,
                        verschuiving=(sx, sy), beeld_px=(16, 9))
-        yield dict(naam="eindrender", positie_m=(self.h-1.42, self.diep*.274, self.z+1.68),
-                   kijk_graden=(160, 0, 0), brandpunt_mm=13.9,
+        yield dict(naam="eindrender", positie_m=(self.h-1.6, self.diep*.265, self.z+1.68),
+                   kijk_graden=(160, 0, 0), brandpunt_mm=16.5,
                    verschuiving=(.045, .153), beeld_px=(16, 9))
         yield dict(naam="F33162", positie_m=(self.wl+.5, self.wv+.35, self.wz+1.6),
                    kijk_graden=(35, 0, 0), brandpunt_mm=13.27,
                    verschuiving=(0, .09), beeld_px=(16, 9))
 
         # F33161: vanuit het zuidelijke zijveld schuin naar de voorwand, wijzerplaat links van de zuil
-        yield dict(naam="F33161", positie_m=(self.assen[0]-1.98, self.hart+1.36, self.z+1.6),
-                   kijk_graden=(-73, 0, 0), brandpunt_mm=12.65, verschuiving=(0, .185), beeld_px=(16, 9))
-        yield dict(naam="F65733", positie_m=(self.h-1.42, self.d+1.23, self.kapiteel+1.45),
-                   kijk_graden=(146, 23, 0), brandpunt_mm=20, beeld_px=(16, 9))
+        yield dict(naam="F33161", positie_m=(self.assen[0]-.83, self.hart+1.39, self.z+1.72),
+                   kijk_graden=(-79, 0, 0), brandpunt_mm=13.72, verschuiving=(0, .151), beeld_px=(16, 9))
+        yield dict(naam="F65733", positie_m=(self.l+1.33, self.d+1.64, self.kapiteel+1.45),
+                   kijk_graden=(34, 20, 0), brandpunt_mm=22.5, beeld_px=(16, 9))
         yield dict(naam="wijzerplaat", positie_m=(.18, self.hart+.285, self.z+2.55),
-                   kijk_graden=(-91, 46, 0), brandpunt_mm=26, beeld_px=(16, 9))
+                   kijk_graden=(-91, 42, 0), brandpunt_mm=26, beeld_px=(16, 9))
         yield dict(naam="kapiteel", positie_m=(self.assen[1]-1.6, self.voor+1.95, self.kapiteel-.845),
                    kijk_graden=(-57, 6, 0), brandpunt_mm=31, beeld_px=(16, 9),
                    scherptediepte_m=2.05, diafragma=5.6)
@@ -101,14 +100,26 @@ class Plan:
                    beeld_px=(16, 9))
 
 
-def wand(B, schil, deel, st, lengte, vloer, top, dikte):
+def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None):
     """Binnenvlak met echte gaten. Projecteer de glaspolygonen op het binnenblad.
 
     u loopt naar rechts gezien vanuit de kamer, d positief de kamer in.
     Ook de diepte van de bestaande negge komt zo uit de gebouwde gevel.
     """
     gaten = []
-    for mat, punten in schil.delen[deel]:
+    vlakken = schil.delen[deel]
+    grenzen = {0, lengte}
+    if achter:
+        # Boven de middelste drie perrondeuren ligt het glas in een eigen topgevel.
+        vlakken = vlakken + schil.delen["middenrisaliet"]
+        dikte += achter.r["achter"]["voorsprong_m"]
+        a, b = [x-st.o.x for x in achter.assen]
+        grenzen.update((a, b))
+
+    def dek(u):
+        return achter.midtop if achter and a < u < b else top
+
+    for mat, punten in vlakken:
         if not mat.startswith("glas"):
             continue
         ds = [(p-st.o).dot(st.n) for p in punten]
@@ -120,28 +131,38 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte):
             continue
         if rechts-links < .3:
             continue        # de naaf van het ronde venster is geen opening
-        if max(z for u, z in rand) > top:
+        if max(z for u, z in rand) > dek((links+rechts)/2):
             # Een opening die boven de wand uitsteekt krijgt geen binnenopening.
             continue
-        gaten.append((links, rechts, rand, ds[0]))
+        # Sluit de negge tegen het binnenste glasblad. Houd het uitstekende
+        # perronrisaliet vrij van de aanzet van de perronkap (959-3221).
+        d = ds[0]+.003
+        if achter:
+            kap = min(y for y, _ in achter.perron["kappen_y_m"])
+            d = max(d, st.o.y-kap+.025)
+        gaten.append((links, rechts, rand, d))
 
     def vlak(u, v, laag, hoog):
         if hoog-laag > .0001:
             B.vlak("kalk", [st.p(u, laag), st.p(v, laag), st.p(v, hoog), st.p(u, hoog)])
 
-    grenzen = sorted({0, lengte} | {u for gat in gaten for u in gat[:2]})
+    grenzen = sorted(grenzen | {u for gat in gaten for u in gat[:2]})
     for u, v in zip(grenzen, grenzen[1:]):
         z = vloer
         for l, r, rand, _ in sorted(gaten, key=lambda g: min(p[1] for p in g[2])):
             if l <= (u+v)/2 <= r:
                 vlak(u, v, z, min(p[1] for p in rand))
                 z = max(p[1] for p in rand)
-        vlak(u, v, z, top)
+        vlak(u, v, z, dek((u+v)/2))
     for l, r, rand, d in gaten:
         kruin = max(z for u, z in rand)
         voet = min(z for u, z in rand)
         for p, q in zip(rand, rand[1:]+rand[:1]):
-            B.vlak("kalk", [st.p(*p), st.p(*q), st.p(*q, d), st.p(*p, d)])
+            if p[1] == q[1] == voet and voet <= vloer+.001:
+                # De hardstenen dorpel vangt het peilverschil met het perron op.
+                B.vlak("voet", [st.p(p[0], vloer), st.p(q[0], vloer), st.p(*q, d), st.p(*p, d)])
+            else:
+                B.vlak("kalk", [st.p(*p), st.p(*q), st.p(*q, d), st.p(*p, d)])
             if p[0] > q[0]:
                 drie = [st.p(*q), st.p(*p)]
                 for u, z in (p, q):
@@ -155,7 +176,7 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte):
                 if len(drie) > 2:
                     B.vlak("kalk", drie)
         glas = "uurglas" if len(rand) > 20 else "matglas"
-        B.vlak(glas, [st.p(*p, d+.005) for p in rand])
+        B.vlak(glas, [st.p(*p, d) for p in rand])
     print(f"{deel}: {len(gaten)} openingen bij {tuple(round(v, 2) for v in st.o)}")
     return gaten
 
@@ -174,7 +195,9 @@ def dozen(B, schil, p):
             hoog = p.midtop if naam == "hal" and k in (1, 2, 3) else top
             if deel:
                 lengte = (dx*dx+dy*dy)**.5
-                gaten = wand(B, schil, deel, st, lengte, z, hoog, p.d)
+                dikte = p.kop if dx == 0 or naam == "wachtkamer" else p.d
+                achter = p if naam == "hal" and deel == "perronzijde" else None
+                gaten = wand(B, schil, deel, st, lengte, z, hoog, dikte, achter)
                 interieur_inrichting.wandwerk(B, p, st, lengte, gaten, naam)
                 B.kies(naam)
             else:
@@ -182,9 +205,9 @@ def dozen(B, schil, p):
 
     m, r, a = "middenbouw", "middenrisaliet", "perronzijde"
     kamer("hal", [(p.l, p.d), (p.a+p.kop, p.d), (p.a+p.kop, p.v),
-                  (p.b-p.kop, p.v), (p.b-p.kop, p.d), (p.toren, p.d),
-                  (p.toren, p.hoek), (p.h, p.hoek), (p.h, p.achter), (p.l, p.achter)],
-          [m, None, r, None, m, None, None, m, a, m], p.z, p.top)
+                  (p.b-p.kop, p.v), (p.b-p.kop, p.d), (p.h, p.d),
+                  (p.h, p.achter), (p.l, p.achter)],
+          [m, r, r, r, m, m, a, m], p.z, p.top)
     kamer("wachtkamer", [(p.wl, p.wv), (p.wr, p.wv), (p.wr, p.wa), (p.wl, p.wa)],
           ["linkerpaviljoen", None, a, "linkerpaviljoen"], p.wz, p.wtop)
 
@@ -214,6 +237,12 @@ def bouw(scene, g, schil, buiten, opties, breed):
     interieur_inrichting.loketten(B, p)
     interieur_inrichting.windvang(B, p)
     interieur_inrichting.wachtkamer(B, p)
+    if opties.web:
+        # Bij het inklappen van de duizenden glasroeden verdwenen de dunne,
+        # lange tegelstroken in de muur. Geef het glazuur een eigen atlas.
+        vlakken = B.delen["betimmering"]
+        B.delen["lambrisering"] = [v for v in vlakken if v[0] == "ruitjes"]
+        B.delen["betimmering"] = [v for v in vlakken if v[0] != "ruitjes"]
     controleer(B, p)
     binnen = render.maak_objecten(B, {k: p.data[k]["betrouwbaarheid"] for k in B.delen},
                                   klei=opties.klei)
@@ -222,8 +251,17 @@ def bouw(scene, g, schil, buiten, opties, breed):
         if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten"):
             interieur_detail.polijst(ob.data)
     interieur_detail.beeldhouwwerk(binnen, p, opties.klei)
+    bpy.context.view_layer.update()
+    ornamenten = geo.Bouwer().kies("reliëf")
+    for naam, ob in binnen.items():
+        if naam not in B.delen:
+            ornamenten.vlak("snijwerk", [ob.matrix_world @ Vector(v) for v in ob.bound_box])
+    controleer(ornamenten, p)
     koel = (.775, .876, 1)
     licht((0, p.diep/2, p.top+.35), (0, 0, -1), 435, 7, koel)
+    # Weerkaatst raamlicht op de onderste vlakken van de kalkgewelven.
+    for x in (p.l, p.h):
+        licht((x*.74, p.hart, p.kapiteel+1.1), (-x*.04, 0, 1), 181, 5, (1, .906, .789))
     for x in p.assen:
         licht((x+2.36, p.d+.75, p.top-2.58), (-.46, 1, -.61), 685, 3.8)
         licht((x-1.5, p.achter-.62, p.top-2.29), (.23, -1, -.4), 510, 4.1, koel)
@@ -273,17 +311,16 @@ def controleer(B, p):
                               min(min(y, p.diep-y)*helling,
                                   min(x-m["x_links_m"], m["x_rechts_m"]-x)*kop))
                     if p.a-.01 <= x <= p.b+.01:
-                        # onder het dwarsdak van het risaliet: zijschilden en het wolfeind aan de perronzijde
+                        # onder het dwarsdak van het risaliet: doorlopend tot de topgevel aan het perron
                         r = p.r
-                        zr, nok = r["hoogte_lijst_m"], r["hoogte_top_m"]-.35
+                        zr, nok = r["hoogte_lijst_m"], r["hoogte_dwarsnok_m"]
                         half = (p.b-p.a)/2+.2
                         dwars = zr+(half-abs(x-(p.a+p.b)/2))*(nok-zr)/half
-                        ya = r["dak_diepte_m"]
-                        yn = max(2.0, ya-5.0)
-                        if y > yn:
-                            dwars = min(dwars, zr+(ya-y)*(nok-zr)/(ya-yn))
                         dak = max(dak, dwars)
-                    binnen = (m["x_links_m"] < x < m["x_rechts_m"] and voor < y < p.diep
+                    achter = p.r["achter"]
+                    uit = achter["voorsprong_m"] if (achter["x_links_m"] < x < achter["x_rechts_m"]
+                          and z >= p.perron["wand_hoogte_m"]) else 0
+                    binnen = (m["x_links_m"] < x < m["x_rechts_m"] and voor < y < p.diep+uit
                               and 0 < z < max(dak, m["hoogte_goot_m"])
                               and (x-t["x_m"])**2+(y-t["y_m"])**2 > t["straal_m"]**2)
                 if not binnen:

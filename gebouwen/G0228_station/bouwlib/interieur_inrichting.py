@@ -146,7 +146,7 @@ def wandwerk(B, p, st, lengte, gaten, naam):
         voet = min(z for x, z in rand)
         top = max(z for x, z in rand)
         aanzet = max(z for x, z in rand if x == l)
-        deur = abs(voet-z) < .02
+        deur = voet <= z+.001
         if voet < z+2:
             laag.append((l, r, voet, top))
         if len(rand) > 20:
@@ -154,7 +154,12 @@ def wandwerk(B, p, st, lengte, gaten, naam):
             wijzerplaat(B, st, hart, (voet+top)/2, (r-l)/2, d)
             continue
         if deur:
-            glasdeur(B, st, hart, r-l, voet, aanzet-voet, True)
+            perron = st.n.y < -.9
+            h = p.perron["deur_hoogte_m"] if perron else p.m["deur_hoogte_m"]
+            deurhoogte = min(aanzet-voet, h)
+            glasdeur(B, st, hart, r-l, z, deurhoogte+voet-z, True)
+            if aanzet > voet+deurhoogte+.15:
+                tweelicht(B, st, l, r, voet+deurhoogte, aanzet, top, d)
         else:
             B.sdoos(st, "steen", l-.1, r+.1, voet-.124, voet, d+.01, .11, rug=True)
             # Bij de kopgevels eindigt het vleugeldak in de negge.
@@ -162,15 +167,23 @@ def wandwerk(B, p, st, lengte, gaten, naam):
             zij = naam == "hal" and abs(st.n.x) > .99
             bovenlicht = naam == "hal" and z+2 < voet < z+4.5
             tweelicht(B, st, l, r, voet, aanzet, top, max(d, -.031) if zij else d,
-                      aantal=3 if bovenlicht else 2)
+                      aantal=3 if bovenlicht else 1 if zij else 2)
         begin = B.merk()
-        boog(B, st, hart, aanzet, (r-l)/2, top-aanzet, .135, .065, n=12)
+        if top-aanzet > .01:
+            boog(B, st, hart, aanzet, (r-l)/2, top-aanzet, .135, .065, n=12)
+        else:
+            B.sdoos(st, "steen", l-.08, r+.08, top, top+.115, -.01, .088)
         if naam == "hal" and abs(st.n.x) > .99:
             # De vleugeldaken eindigen ín deze muur. Beperk de achterzijde
             # van het sierprofiel tot het pleistervlak, buiten de negge.
             B.knip(begin, st.o, -st.n)
 
     if naam == "wachtkamer":
+        return
+    if not laag and gaten:
+        # Enkel hoog zijraam in de wang van het tochtportaal.
+        for mat, a, b in (("voet", 0, .18), ("ruitjes", .18, 1.25), ("steen", 1.25, 1.34)):
+            B.sdoos(st, mat, 0, lengte, z+a, z+b, -.01, .05)
         return
     if not laag:
         # Blinde arcade aan de kopwand. Dienstdeuren naar ZN36252.
@@ -196,6 +209,14 @@ def wandwerk(B, p, st, lengte, gaten, naam):
                     B.sdoos(st, "voet", u-.39, u+.38, z+1.73+.08*k,
                             z+1.74+.08*k, .079, .081)
         bank(B, st, .35, z, stap*1.6)
+        # De blinde bogen op de kopwand lopen door boven de lijst (F65730).
+        for i in range(n):
+            u = (i+.5)*stap
+            boog(B, st, u, p.top-1.67, stap*.441, 1.09, .187, .123, p.top-.23, 16)
+            if i:
+                zuil(B, *st.p(i*stap, z+5.77, .135)[:2], z+5.77, p.top-1.67-z-5.77, .132)
+            hek(B, st, u, stap/2, z+5.77, .136, p.data["gaanderij"]["hek_m"])
+        B.sdoos(st, "steen", 0, lengte, z+5.61, z+5.78, -.03, .29, True)
     else:
         # De galerij ligt onder de hoge vensters. De bovenlichten boven de deuren (F33161) liggen eronder.
         boven = min((min(z for x, z in rand) for l, r, rand, d in gaten
@@ -211,10 +232,11 @@ def wandwerk(B, p, st, lengte, gaten, naam):
             B.sdoos(st, "snijwerk", x, x+.053, lijst-.117, lijst-.038, diepte-.004, diepte+.022)
         ramen = sorted((l+r)/2 for l, r, rand, d in gaten if min(q[1] for q in rand) > z+4.5 and len(rand) <= 20)
         midden = any(len(rand) > 20 for _, _, rand, _ in gaten)
-        dek = (p.midtop if midden else p.top)-.138
-        geboorte = dek-(1.62 if midden else 1.28)
         randst = Stelsel(st.p(0, 0, diepte-.157), st.n)
         for i, u in enumerate(ramen):
+            hoog = midden or (st.n.y < 0 and p.assen[0] < st.p(u, 0).x < p.assen[1])
+            dek = (p.midtop if hoog else p.top)-.138
+            geboorte = dek-(1.62 if hoog else 1.28)
             links = 0 if i == 0 else (u+ramen[i-1])/2
             rechts = lengte if i == len(ramen)-1 else (u+ramen[i+1])/2
             hek(B, st, u, min(u-links, rechts-u), lijst, diepte-.071, galerij["hek_m"])
@@ -226,15 +248,18 @@ def wandwerk(B, p, st, lengte, gaten, naam):
                     q = randst.p(x, lijst)
                     zuil(B, q.x, q.y, lijst, geboorte-lijst, galerij["stijl_m"]/2)
                     B.sdoos(randst, "steen", x-.155, x+.155, geboorte, dek, -.144, .144, True)
+        B.sdoos(st, "steen", 0, lengte, lijst-.32, lijst-.2, -.01, .213, True)
         assen = sorted((l+r)/2 for l, r, voet, _ in laag)
         for i, u in enumerate(assen):
             b = min(u-.23, lengte-u-.23, (assen[1]-assen[0])/2)
-            boog(B, st, u, lijst-1.42, b*.93, .997, .26, .138, n=16)
+            boog(B, st, u, lijst-1.42, b*.93, .997, .26, .138, lijst-.19, n=16)
             posities = [(u+assen[i-1])/2] if i else [u-b]
             if i == len(assen)-1:
                 posities.append(u+b)
             for x in posities:
                 B.sdoos(st, "steen", x-.14, x+.14, z, lijst-1.14, 0, .12)
+                B.sdoos(st, "kalk", x-.176, x+.176, lijst-1.39, lijst-.19, -.01, .119)
+                B.sdoos(st, "steen", x-.158, x+.158, lijst-1.39, lijst-1.12, 0, .183)
                 B.sdoos(st, "snijwerk", x-.21, x+.21, lijst-1.59, lijst-1.37, 0, .2)
     for a, b, mat, uit in [(0, .18, "voet", .085), (.18, 1.25, "ruitjes", .042),
                            (1.25, 1.34, "steen", .075), (2.68, 2.81, "steen", .023),

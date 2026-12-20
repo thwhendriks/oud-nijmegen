@@ -89,11 +89,17 @@ def raster(p, wand):
         ader = ruis(k, rek(k, lokaal, (1.63, .73, 1)), 4.7, 7)
         draad = k.ramp(afstand(k, ader, .52), .032, .002)
         marmer = k.mix(f("MULTIPLY", draad, .37), (.71, .673, .578, 1), (.201, .211, .217, 1))
-        blauw = k.mix(k.ramp(ader, .24, .69), (.113, .132, .145, 1), (.247, .265, .259, 1))
+        blauw = k.mix(k.ramp(ader, .24, .69), (.161, .179, .19, 1), (.285, .303, .301, 1))
         c = k.mix(tand, marmer, blauw)
         for aslijn in p.assen:
             d = afstand(k, x, aslijn)
             c = k.mix(k.ramp(afstand(k, d, maat), .023, .017), c, blauw)
+        # Lichte kantstrook met dunne blauwe bies aan de rechte binnenwanden.
+        kant = f("MINIMUM", f("MINIMUM", afstand(k, x, p.l), afstand(k, x, p.h)),
+                 f("MINIMUM", afstand(k, y, p.achter), afstand(k, y, p.v)))
+        breedte = p.data["tegels"]["bies_m"]
+        c = k.mix(k.ramp(kant, breedte+.003, breedte), c, marmer)
+        c = k.mix(k.ramp(afstand(k, kant, breedte), .022, .018), c, blauw)
         spoor = f("MULTIPLY", pad(k, x, y, p), f("ADD", .45, ruis(k, v, 1.61)))
         c = k.mix(f("MULTIPLY", spoor, .218), c, (.705, .655, .544, 1))
         h = f("ADD", f("MULTIPLY", ader, .13), f("MULTIPLY", korrel, .084))

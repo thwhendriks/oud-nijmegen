@@ -346,3 +346,64 @@ GLB teruggelezen en vergeleken met F65730. Kapitelen blijven herkenbaar,
 de lamp en de kap staan te ver links, de tegelplint is in de kijker erg
 vaag. Inmiddels is 52db861 vrijgegeven in #2. Volgende ronde de hal
 inpassen en het beeld opnieuw controleren op de nieuwe openingen.
+
+## 20 december 2026 · ronde 11 · GPT-6 (Codex) · hal op de vastgelegde schil
+
+10.29–10.38 CET. Na ‘Schil vast’ in #2 fetch en merge van 52db861.
+Geen conflicten. De nieuwe achtergevel loopt door tot de top van het
+dwarsdak. De uitsparing in de vloer voor de vroegere torenpositie en de
+selectie die losse gevelbanden verborg zijn vervallen. Niets aan de
+buitenbouw veranderd.
+
+**Pasproef en tekening.** De volle schil geeft binnenwerks 29,76 bij
+14,22 m, ten opzichte van 29,66 bij 14,24 m op 959-3210. De kroon van
+het middelste gewelf ligt 15 m boven de vloer van +0,75. De vloer volgt
+de drempels aan het plein. Naar het perron vangt een natuurstenen dorpel
+het verschil van 5 cm op. Links en rechts zes openingen, in het portaal
+tien plus twee zijvensters. Perron negen deuren, zes zijlichten en drie
+hoge middenvensters in de uitstekende topgevel. Het binnenblad volgt het
+glas, inclusief de ronding onder de klok. De wachtkamer in het zuidelijke
+hoekgebouw is nu 9,63 bij 14,06 m, met drie openingen per buitenwand.
+
+Eerste geometrische toets op kruisende driehoeken (BVH) liet de neggen
+het buitenglas raken. Bij twee hoge ramen kruiste de perronkap ook het
+binnenblad. Aansluiting van de buitenkant gemeld in #1 bij 959-3206 en
+959-3221. Binnenblad 3 mm vrijgehouden van buitenglas, aan het perron
+minstens 25 mm vóór de kap. Daarna nul contacten met de buitenbouw.
+462.220 vlakken en 36 begrenzingen van de reliëfs binnen de schil.
+Zuidelijke gevel in het geheugen op −15,80 in plaats van −15,30 m
+gezet. De binnenwand ging van −14,88 naar −15,38 m. Na terugzetten weer
+29,76 m lang. Zonder --interieur beide builds 46.612 buitenvlakken met
+gelijke SHA-256 over hoekpunten, vlakken en materiaalnamen (52a9bcf5…).
+
+**Vergelijkingen op werkkwaliteit.** De beeldverhouding is breder dan die
+van het archief. De foto's geven de uitvoering, het bestek het ontwerp.
+
+- F65731 langs de grote scheiboog. De eerste opname toonde veel te veel
+  vloer en zijwand. Lager en dichter bij de zuilen gaan staan, brandpunt
+  van 12,65 naar 15,9 mm. Windvang links, loket rechts en drie bogen
+  passen nu binnen de twee buitenste steunen. De foto toont afbouw,
+  met losse kabels en een ladder. Hier hangen de latere lampen van F65730.
+- F65730 schuin op het bureau. Zuil eerst vrijwel voor het linker loket.
+  Kader opgeschoven tot alle zeven loketten leesbaar zijn. Tweede rij
+  blinde bogen en hek op de kopwand toegevoegd. De kap heeft meer glans
+  dan op de opname, het hout is lichter en de achterwand blijft onzeker.
+- F33161 richting plein. Vanuit het eerste punt viel de klok achter het
+  kapiteel. Nu links ervan. De 3,35 m hoge tochtpui dekte de drie
+  bovenlichten af. Kroon naar circa 2,78 m, de helft van de kapiteelhoogte
+  op de foto. De bovenlichten zijn weer zichtbaar. In de rechthoekige
+  sparingen van de schil zijn de kopjes minder hoog dan op de foto.
+  De stuclagen en de lichtval zijn rustiger dan de zonvlekken op het origineel.
+- F65733 hoog bij de gaanderij. Vanaf de andere kop nu tweelichten links,
+  scheiboog en bundels rechts. Meer strijklicht en kraagstenen onder de
+  ribben. De foto toont een nabije zuil rechts die in dit bredere kader
+  buiten beeld valt. De roodbruine ribben zijn een kleurkeuze C.
+- F33162 als controle van de verplaatsing. Vier kolommen en drie
+  perrondeuren. Het buffet is een vereenvoudiging.
+
+Bouw 7,37 / 7,39 / 7,53 s. Metal, drie proefreeksen van vijf, zeven en
+acht beelden, respectievelijk 74,7 / 113,7 / 123,1 s. De tegelplint
+verdween bij het vereenvoudigen in het webmodel. Met een eigen atlas
+(30 s proef) blijft de vierpas leesbaar. Tot slot de aanzetten onder de
+gaanderij aangevuld en de vloer in de opengewerkte wachtkamer behouden.
+Volgende ronde eindbeelden en webmodel opnieuw opbouwen en toetsen.

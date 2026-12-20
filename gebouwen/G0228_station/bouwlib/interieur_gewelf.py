@@ -96,8 +96,6 @@ def gewelf(B, p):
                 B.vlak("gewelfkalk", [(x, ys[0], p.top), (u, ys[0], p.top),
                                       (u, ys[0], kruin), (x, ys[0], kruin)])
             rozet(B, xm, ys[0], kruin-val, g["grote_sluitsteen_m"])
-            B.vlak("gewelfkalk", [(a, p.achter, p.top-.175), (b, p.achter, p.top-.175),
-                                  (b, p.achter, p.midtop), (a, p.achter, p.midtop)])
             B.vlak("gewelfkalk", [(a, ys[-1], p.midtop), (a, p.achter, p.midtop),
                                   (b, p.achter, p.midtop), (b, ys[-1], p.midtop)])
         # Dicht de smalle boogvelden tussen de kruisribben en het dek.
@@ -113,6 +111,15 @@ def gewelf(B, p):
                         rand.append(((l+h+(h-l)*cos(t))/2, y, kruin-val*(1-sin(t))))
                     q, r = rand
                     B.vlak("gewelfkalk", [q, r, (*r[:2], boven), (*q[:2], boven)])
+    # Een kraagsteen vangt de bundels op bij de muur en de scheibogen.
+    # De tussenliggende ribben boven de vrije ruimte dragen een hangknop.
+    for x in (p.l, a, b, p.h):
+        for y in ys:
+            r = g["kleine_sluitsteen_m"]/2
+            z = lage_kruin-val
+            draai(B, x, y, z, [(h*r, w*r, "snijwerk") for h, w in
+                  [(-1.32, .06), (-1.24, .45), (-.93, .47), (-.55, .91),
+                   (-.28, 1.16), (-.25, 1.29), (.02, 1.29), (.14, 1.18)]], 24)
     for x, zuil in zip((a, b), p.assen):
         # Het verschil tussen de as van de boog en de binnenzijde van de
         # schildmuur wordt overbrugd door de deksteen op het boogfries.
@@ -128,10 +135,3 @@ def gewelf(B, p):
                     return (x, (y0+y1+(y1-y0)*cos(t))/2, hoge_kruin-val*(1-sin(t)))
                 q, r = rand(j), rand(j+1)
                 B.vlak("gewelfkalk", [q, r, (*r[:2], p.top-.12), (*q[:2], p.top-.12)])
-    # Vrijhouden van de traptoren en de wandverspringing.
-    rechts = type(B)().kies("hoek")
-    rechts.v.extend(B.v)
-    rechts.knip(0, (p.toren, 0, 0), (-1, 0, 0))
-    rechts.knip(0, (0, p.hoek, 0), (0, -1, 0))
-    B.knip(0, (p.toren, 0, 0), (1, 0, 0))
-    B.v.extend(rechts.v)

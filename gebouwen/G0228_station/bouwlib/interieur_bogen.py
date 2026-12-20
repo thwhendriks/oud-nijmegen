@@ -110,8 +110,6 @@ def arcaden(B, p):
             B.kies("bogen")
             # Hart van de pijler in lichte natuursteen, drie gekoppelde ribben.
             top = p.midtop-p.data["gewelf"]["inzet_m"]-.12
-            if not p.a+.5 < x < p.b-.5:
-                top = min(top, p.top-.07)
             B.doos("steen", x-.27, y-.27, z, x+.27, y+.27, top)
             for s in (-1, 1):
                 gestreept(B, x+s*.305, y, z, top if x*s < 0 else p.top-1.42, .122)
