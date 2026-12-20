@@ -17,6 +17,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-19 | Claude Fable 5.2 | Ronde 9: hal opgetrokken tot de wijzerplaat (F33161), interieur voor de kijker gebakken met materiaal en licht | Beoordeling door de gebruiker | interieur bakken 683 s; twaalf eindbeelden ongeveer 30 minuten |
 | 2026-12-19 | Claude Fable 5.2 | Ronde 10: demopagina in de vormtaal van de doorsnede; gebaren, telefoongevoel en animaties nagelopen | Testen op een echte telefoon | geen rekentijd |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 11 (fase 1): schil opnieuw opgezet naar de bestektekeningen van 1892; model was 13 procent te klein | Fase 2: gevels, eindgevels, bijgebouwen, perronkap, materialen, alle beelden opnieuw | bouwen 0,3 s; drie kleirenders 42 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 12 (fase 2): camera's bijgesteld, bijgebouwen en perronkap, materialen opnieuw, alle beelden en het webmodel opnieuw | Gevels verder in detail; eindgevels; omgeving opnieuw inmeten | hele bouw 1233 s, waarvan bakken 902 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -474,3 +475,79 @@ een aanname en moeten de punten opnieuw worden aangewezen.
 (alleen tekening).
 
 **Cijfers:** 93.712 driehoeken op detail 2. **Werktijd:** ongeveer 2,5 uur, vooral meten.
+
+## Ronde 12: fase 2, bijgebouwen, materialen en alle beelden opnieuw (Claude Fable 5.2, 20-12-2026)
+
+**Camera's bijgesteld**
+- Op GN8177 is een ijkpunt op het noordelijke hoekgebouw toegevoegd: het achterste eind van de nok.
+  Eerst las ik dat punt als het voorste eind; dan paste geen enkele camera. Vanaf het plein gezien
+  ligt het achterste eind links van het voorste. Daarmee is ook de camera beslist: 47 m van de
+  gevel, 27 mm (was in ronde 10: 77 m en 45 mm op de oude schaal).
+- Bijgesteld naar de foto's: de nok van de hoekgebouwen van 17,7 naar 18,3 m (zo staat hij ook op de
+  eindgevels 959-3207), de pinakel van het topgeveltje op de rechtervleugel van 14,3 naar 13,7 m, en
+  de top van de windvaan van de traptoren van 29,8 naar 29,0 m (foto gaat voor tekening).
+- De klok op de luifel staat op de dakrand; het ijkpunt stond halverwege het dakvlak.
+
+| Foto | Punten | Gemiddeld | Grootste afwijking | Ronde 10 |
+|---|---|---|---|---|
+| GN8177 | 16 | 13,6 px van 3972 | 0,77 m (nok noordelijk hoekgebouw) | 0,55 m |
+| F33007 | 18 | 8,5 px van 1881 | 0,79 m (spits zuidelijke toren) | 0,77 m |
+| GN44447 | 9 | 46 px van 5376 | 1,02 m (pinakel rechtervleugel) | 0,82 m |
+
+Twee van de drie zitten onder de 0,82 m, GN44447 niet. Die foto is ouder en bijna frontaal; de negen
+punten zijn grof aangewezen en het brandpunt is een aanname. Het gemiddelde is op GN8177 en F33007
+beter dan het ooit was, zonder dat een maat van de tekening naar de foto is gebogen (op de drie
+hierboven na). Het doel "kleiner dan 0,82 m op alle drie" is dus niet gehaald.
+
+**Bijgebouwen en perronkap**
+- `douanegebouw` (zuid) en `bestelgoederengebouw` (noord) als volume met de juiste omtrek, dakvorm en
+  trapgevels: omtrek uit de situatie 959-3201, hoogten uit 959-3214 en 959-3213. Ze liggen 14 tot
+  16 m terug, langs het perron. De gevels zijn een regelmatige rij vensters, niet de getekende indeling.
+- `ketelhuis` met fabrieksschoorsteen: omtrek uit de situatie, hoogten geschat (C). Blad 959-3215 is niet gemeten.
+- Overkapping hoofdperron: tussen de twee bijgebouwen, 113 m, tegen de perrongevel; aanzet, top en
+  overspanning naar de maatcijfers van 959-3221. Het is een boogdak met spanten en een glasstrook;
+  de vakwerkspanten en kolommen van de detailbladen zijn niet nagebouwd. De kap van het
+  middenperron is alleen een massa (C).
+
+**Materialen, opnieuw** (alles procedureel, geen foto of tekening als textuur)
+- Baksteen: elke steen een eigen tint en glans, hard gebakken donkere stenen en een enkele bleke,
+  bakplekken, lagen die een fractie golven, voegen die niet overal even breed en diep zijn, een
+  enkele afgebroken hoek, en lappen die met een lichtere steen en voeg zijn hersteld.
+- Natuursteen en hardsteen: aders, putjes, roet onder lijsten, lichte banen waar regen afspoelt,
+  groene aanslag op vlakken naar het noorden en bij de plint.
+- Leien: elke lei ligt iets anders, een paar vervangen (lichter) en een enkele ontbrekende, de
+  herstellappen van de foto's, mos op de noordkant.
+- Glas: glas in lood per ruitje een andere spiegeling en een enkele doffe ruit; blank glas golft.
+  Stopverfranden zijn niet gemaakt.
+- Hout en ijzer: verflagen, slijtage tot op het hout bij drempels en op handhoogte, roest bij
+  gietijzer waar water blijft staan. Zink met patina, witte uitslag en felsnaden.
+- Nieuwe kleurkeuzes staan onder `[kleuren]` (herstelsteen, aanslag, kaal hout), alle C.
+
+**Opnieuw gemaakt:** de drie vergelijkingen, de eindrender (nieuw standpunt, 58 m voor de gevel),
+de betrouwbaarheidskaart, `station.glb` (nu met Draco, 0,7 MB) en `station_web.glb`.
+
+| Grens van het webprototype | Waarde |
+|---|---|
+| Hoogstens 200.000 driehoeken | 182.388 op het scherm (met het spiegelbeeld) |
+| Texturen hoogstens 2048 x 2048 | 14 gebakken texturen |
+| Hoogstens 15 MB | 11,1 MB plus 0,3 MB omgeving |
+
+In de browser (ingebouwde browser, Mac mini M1): 60 beelden per seconde bij 1183 x 833 en in
+telefoonformaat (375 x 550 op dubbele dichtheid), langste beeld 19 ms. `voorbeeld/` is 37,2 MB.
+
+**Wat nog niet klopt (eerlijk)**
+- De gevels zijn in deze ronde niet verder gedetailleerd. Ontbreken nog: de dakkapellen met
+  topgevel op de zijschilden van de middenbouw, de dakkapellen op de hoekgebouwen, de werkelijke
+  indeling van de eindgevels (deuren, de verspringing bij de noordelijke toren) en van de bijgebouwen.
+- De omgeving is niet opnieuw ingemeten: plein, tramhuisje, masten en lantaarn staan op de oude
+  plaats maal 1,14. De eindrender is daardoor niet te vergelijken met een foto op het niveau van het plein.
+- De herstelde plekken, de aanslag en de slijtage zijn verzonnen op een aannemelijke plaats; geen
+  foto is scherp genoeg om ze aan te wijzen.
+- De hal van binnen in `voorbeeld/` en op de demopagina is nog het model van vóór de tekeningen.
+- Niet getest op een echte telefoon.
+
+**Betrouwbaarheid:** A: middenbouw, risaliet, traptoren, vleugels, hoekgebouwen. B: luifel,
+perronzijde, douanegebouw, bestelgoederengebouw. C: ketelhuis.
+
+**Rekentijd:** hele bouw 1233 s (vergelijkingen 80 s per stuk, eindrender 65 s, bakken 902 s).
+**Werktijd:** ongeveer 2 uur.

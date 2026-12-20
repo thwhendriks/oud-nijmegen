@@ -5,7 +5,7 @@ als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 """
 import math
 from .topgevel import risalietgevel
-from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, schilddak, zadeldak_y,
+from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, schilddak, zadeldak_y, zadeldak_x,
                   nokkam, pinakel, dakkapel, toren)
 
 VOOR = (0, -1, 0)
@@ -459,11 +459,13 @@ def perronzijde(B, D, stramien):
         ops = [dict(u=-x, b=pb["breedte_m"], z0=pb["dorpel_m"], z1=pb["geboorte_m"], boog=pb["boog_m"], glas="glas", delen=2) for x in assen if x0 + 1 < x < x1 - 1]
         gevel(B, st, "baksteen", -x1, -x0, zw, zgp, ops, speklagen(zw + 0.5, zgp - 0.9, stap=0.5))
         kroonlijst(B, st, -x1, -x0, zgp)
-    # perronkappen: flauwe boogdaken evenwijdig aan het gebouw
-    for (y0, y1) in p["kappen_y_m"]:
-        x0, x1 = p["kap_x_links_m"], p["kap_x_rechts_m"]
-        zv, zk = p["kap_hoogte_voet_m"], p["kap_hoogte_kruin_m"]
-        n = 10
+    # overkapping van het hoofdperron (HUA 959-3221): boogspanten van de gevel naar een rij kolommen
+    # aan de perronrand, dak deels glas. Daarachter de kap van het middenperron, als massa.
+    for kap in p["kappen"]:
+        y0, y1 = kap["y_m"]
+        x0, x1 = kap["x_m"]
+        zv, zk = kap["hoogte_voet_m"], kap["hoogte_kruin_m"]
+        n = 12
         b = y1 - y0
         h = zk - zv
         R = (b * b / 4 + h * h) / (2 * h)
@@ -471,14 +473,71 @@ def perronzijde(B, D, stramien):
         ym = (y0 + y1) / 2
         pts = [(ym - R * math.sin(a - 2 * a * i / n), zk - R + R * math.cos(a - 2 * a * i / n)) for i in range(n + 1)]
         for i in range(n):
-            B.vlak("kapdak", [(x0, pts[i][0], pts[i][1]), (x1, pts[i][0], pts[i][1]), (x1, pts[i + 1][0], pts[i + 1][1]), (x0, pts[i + 1][0], pts[i + 1][1])])
+            mat = "kapglas" if kap.get("glas") and n // 2 - 2 <= i < n // 2 + 2 else "kapdak"
+            B.vlak(mat, [(x0, pts[i][0], pts[i][1]), (x1, pts[i][0], pts[i][1]), (x1, pts[i + 1][0], pts[i + 1][1]), (x0, pts[i + 1][0], pts[i + 1][1])])
+            B.vlak("kapdak", [(x1, pts[i][0], pts[i][1] - 0.06), (x0, pts[i][0], pts[i][1] - 0.06), (x0, pts[i + 1][0], pts[i + 1][1] - 0.06), (x1, pts[i + 1][0], pts[i + 1][1] - 0.06)])
         if B.detail >= 1:
-            xx = x0 + 6
-            while xx < x1:
-                B.paal("gietijzer", xx, y1, hp, zv, 0.1, 6)
-                xx += p["kap_spantafstand_m"]
-    # het perron zelf
-    B.doos("hardsteen", p["kap_x_links_m"], ya, 0, p["kap_x_rechts_m"], p["kappen_y_m"][0][1] + 1.5, hp)
+            stap = kap["spantafstand_m"]
+            ns = max(1, round((x1 - x0) / stap))
+            for j in range(ns + 1):
+                xx = x0 + (x1 - x0) * j / ns
+                for yk in ([y1] if kap.get("tegen_gevel") else [y0, y1]):
+                    B.paal("gietijzer", xx, yk - (0.3 if yk == y1 else -0.3), hp, zv, 0.11, 8)
+                if B.detail >= 2:
+                    for i in range(n):
+                        B.staaf("gietijzer", (xx, pts[i][0], pts[i][1] - 0.12), (xx, pts[i + 1][0], pts[i + 1][1] - 0.12), 0.05)
+        # het perron eronder
+        B.doos("perron", x0 - 2.0, y0, 0, x1 + 2.0, y1 + 1.5, hp)
+
+
+# ------------------------------------------------------------ bijgebouwen
+
+def volume(B, v):
+    """Eenvoudig bakstenen volume met zadeldak, voor de bijgebouwen: wanden met een rij vensters,
+    op de kopse kanten een trapgevel. Omtrek en hoogten komen uit gebouw.toml."""
+    x0, x1, y0, y1 = v["x0"], v["x1"], v["y0"], v["y1"]
+    zg, zn = v["goot"], v["nok"]
+    langs_x = v.get("nok_richting", "x") == "x"
+    banden = [PLINT] + speklagen(1.3, zg - 0.7, stap=0.5)
+    open_zijden = v.get("ramen", "VRAL")
+    zr0, zr1 = 1.4, min(4.4, zg - 1.7)
+    zijden = {"V": (Stelsel((x0, y0, 0), VOOR), x1 - x0), "R": (Stelsel((x1, y0, 0), RECHTS), y1 - y0),
+              "A": (Stelsel((x1, y1, 0), ACHTER), x1 - x0), "L": (Stelsel((x0, y1, 0), LINKS), y1 - y0)}
+    for code, (st, lengte) in zijden.items():
+        kop = (code in "RL") if langs_x else (code in "VA")
+        n = max(1, round(lengte / 3.4))
+        ops = []
+        if code in open_zijden:
+            ops = [dict(u=(k + 0.5) * lengte / n, b=1.5, z0=zr0, z1=zr1, boog=0.45, glas="glas", delen=2, kalf=[zr1 - 0.9]) for k in range(n)]
+        gevel(B, st, "baksteen", 0, lengte, 0, zg, ops, banden)
+        if kop:
+            raam = dict(u=lengte / 2, b=1.1, z0=zg + 0.8, z1=zg + (zn - zg) * 0.5, boog=0.3, glas="glas", delen=2, blok=False)
+            topgevel(B, st, lengte / 2, lengte, zg, zn + 0.5, raam if code in open_zijden else None,
+                     speklagen(zg + 0.3, zn, stap=0.5), top_breedte=0.8, trappen=v.get("trapgevels", False), trap_h=0.7)
+            if B.detail >= 1 and v.get("trapgevels"):
+                o = st.p(lengte / 2, 0, -0.15)
+                pinakel(B, o.x, o.y, zn + 0.5, 0.45, 1.3)
+        else:
+            kroonlijst(B, st, 0, lengte, zg, hoogte=0.6)
+    if langs_x:
+        zadeldak_x(B, "lei", x0 + 0.05, x1 - 0.05, y0 - 0.25, y1 + 0.25, zg, zn)
+        nokkam(B, (x0 + 0.3, (y0 + y1) / 2, zn), (x1 - 0.3, (y0 + y1) / 2, zn), h=0.3)
+    else:
+        zadeldak_y(B, "lei", x0 - 0.25, x1 + 0.25, y0 + 0.05, y1 - 0.05, zg, zn)
+        nokkam(B, ((x0 + x1) / 2, y0 + 0.3, zn), ((x0 + x1) / 2, y1 - 0.3, zn), h=0.3)
+
+
+def bijgebouw(B, d):
+    B.kies(d["naam"])
+    for v in d["volumes"]:
+        volume(B, v)
+    sch = d.get("fabrieksschoorsteen")
+    if sch:
+        x, y, h, r0, r1 = sch["x_m"], sch["y_m"], sch["hoogte_m"], sch["straal_voet_m"], sch["straal_top_m"]
+        B.doos("baksteen", x - r0 - 0.3, y - r0 - 0.3, 0, x + r0 + 0.3, y + r0 + 0.3, 3.0)
+        B.ring("baksteen", x, y, r0, 3.0, r1, h, 12)
+        B.ring("natuursteen", x, y, r1 + 0.12, h - 0.5, r1 + 0.12, h, 12)
+        B.schijf("roet", x, y, r1 - 0.15, h - 0.05, 12)
 
 
 def bouw_station(B, G):
@@ -491,4 +550,7 @@ def bouw_station(B, G):
     paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"])
     paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"])
     perronzijde(B, D, G["stramien"])
+    for d in G["bouwdeel"]:
+        if "volumes" in d:
+            bijgebouw(B, d)
     return D

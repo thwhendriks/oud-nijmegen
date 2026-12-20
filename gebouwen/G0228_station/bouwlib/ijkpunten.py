@@ -5,6 +5,9 @@ volgt uit de bouwdelen, zodat een gewijzigde maat vanzelf doorwerkt.
 """
 
 
+import math
+
+
 def punten(D):
     m, r, t, l = D["middenbouw"], D["middenrisaliet"], D["traptoren"], D["luifel"]
     lv, rv_, lp, rp = D["linkervleugel"], D["rechtervleugel"], D["linkerpaviljoen"], D["rechterpaviljoen"]
@@ -32,7 +35,7 @@ def punten(D):
         "luifel.hoek_rechts": (l["midden_x_rechts_m"] + l["uitsteek_zij_midden_m"], -rv - l["uitsteek_midden_m"], l["hoogte_rand_m"]),
         "luifel.rand_rechts": (t["x_m"] - t["straal_m"], -l["uitsteek_m"], l["hoogte_rand_m"]),
         "luifel.muur_links": (m["x_links_m"], 0, l["hoogte_muur_m"]),
-        "luifel.klok": (0, -rv - l["uitsteek_midden_m"] * 0.45, l["klok_hoogte_m"]),
+        "luifel.klok": (0, -rv - l["uitsteek_midden_m"], l["klok_hoogte_m"]),
         "stoep.voet_midden": (0, -m["stoep_diepte_m"] - 0.32 * (m["treden"] - 1), 0),
     }
     for i, a in enumerate(m["raamassen_links_m"] + r["raamassen_m"] + m["raamassen_rechts_m"]):
@@ -59,5 +62,9 @@ def punten(D):
         P[f"{code}.goot_rechts"] = (p["x_rechts_m"], p["y_voorgevel_m"], p["hoogte_goot_m"])
         P[f"{code}.voet_links"] = (p["x_links_m"], p["y_voorgevel_m"], 0)
         P[f"{code}.voet_rechts"] = (p["x_rechts_m"], p["y_voorgevel_m"], 0)
-        P[f"{code}.top"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"], p["topgevel_hoogte_m"])
+        P[f"{code}.top"] = (p["assen_voor_m"][1], p["y_voorgevel_m"], p["topgevel_hoogte_m"])
+        # voorste eind van de nok (met piron): de nok loopt haaks op de voorgevel
+        ins = (p["hoogte_nok_m"] - p["hoogte_goot_m"]) / math.tan(math.radians(p["dakhelling_graden"]))
+        P[f"{code}.nok_voor"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"] - 0.3 + ins, p["hoogte_nok_m"])
+        P[f"{code}.nok_achter"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"] + p["diepte_m"] + 0.3 - ins, p["hoogte_nok_m"])
     return P

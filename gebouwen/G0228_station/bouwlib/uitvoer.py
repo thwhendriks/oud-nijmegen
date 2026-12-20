@@ -97,7 +97,7 @@ def schrijf_glb(objs, pad):
         for i, m in enumerate(list(k.data.materials)):
             k.data.materials[i] = _effen_materiaal(m)
         kopieen.append(k)
-    _exporteer(kopieen, pad, draco=False)
+    _exporteer(kopieen, pad, draco=True)
     drie = sum(sum(len(p.vertices) - 2 for p in k.data.polygons) for k in kopieen)
     for k in kopieen:
         me = k.data
