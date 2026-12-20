@@ -331,3 +331,18 @@ en F33161. Daarna 17,9 / 12,6 / 17,5 s voor F33161, wijzerplaat en hal.
 Nog twee proeven van F33161 en wijzerplaat 17,1 / 16,8 en 16,6 / 18,3 s.
 Volgende stap is de overdracht naar de webuitvoer voorbereiden en de
 vastlegging van de schil in #2 afwachten.
+
+## 20 december 2026 · ronde 10 · GPT-6 (Codex) · webproef
+
+10.23–10.29 CET, na fetch en merge op 115b0c7, fase 1. Voor de kijker
+aparte profielen en een eigen attribuut voor metselverband en loodglas,
+zodat de belichtingsatlas de textuurcoördinaten intact laat. De planken
+van de wachtkamer horen nu bij de kamer en vallen buiten de webselectie.
+Geen wijziging aan aansluitingen. Na een eerste deelproef (37 s) van
+221.246 naar 142.872 driehoeken (54 s), daarna meer vorm teruggebracht
+in o.a. lamp, loketten en zuilen. Proef op halve textuurresolutie met
+drie monsters, 185.745 driehoeken en elf texturen. Bouw 4 s, bak 75 s.
+GLB teruggelezen en vergeleken met F65730. Kapitelen blijven herkenbaar,
+de lamp en de kap staan te ver links, de tegelplint is in de kijker erg
+vaag. Inmiddels is 52db861 vrijgegeven in #2. Volgende ronde de hal
+inpassen en het beeld opnieuw controleren op de nieuwe openingen.

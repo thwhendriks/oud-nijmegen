@@ -211,3 +211,7 @@ de schrijfwijze IIII. De zes brede en zes smalle punten volgen de foto.
 Kleur van lood, blauwgrijs ijzer en glimmend geelkoper en het verschil
 tussen koel invallend licht en warm opaalglas zijn vrije interpretaties.
 """
+
+# Technische vereenvoudiging van alleen de webkopieën op een telefoon.
+[web]
+inklap = { betimmering = 0.24, bogen = 0.41, zuilen = 0.48, lampen = 0.44, gewelf = 0.43, loketten = 0.91, windvang = 0.94 }

@@ -8,6 +8,15 @@ from . import interieur_detail, interieur_gewelf
 from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen, interieur_uitvoer
 
 
+class KijkerBouwer(geo.Bouwer):
+    """Eenvoudiger profielen bij de bron, vóór de reductie voor de telefoon."""
+    def __init__(self):
+        super().__init__(detail=1)
+
+    def staaf(self, mat, p, q, r, seg=4):
+        super().staaf(mat, p, q, r, min(seg, 4 if r < .04 else 7))
+
+
 class Plan:
     def __init__(self, g):
         with Path(__file__).resolve().parents[1].joinpath("interieur.toml").open("rb") as f:
@@ -62,7 +71,6 @@ class Plan:
         yield dict(naam="F33162", positie_m=(self.wl+.5, self.wv+.35, self.wz+1.6),
                    kijk_graden=(35, 0, 0), brandpunt_mm=13.27,
                    verschuiving=(0, .09), beeld_px=(16, 9))
-
 
         # F33161: vanuit het zuidelijke zijveld schuin naar de voorwand, wijzerplaat links van de zuil
         yield dict(naam="F33161", positie_m=(self.assen[0]-1.98, self.hart+1.36, self.z+1.6),
@@ -154,7 +162,7 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte):
 
 def dozen(B, schil, p):
     def kamer(naam, omtrek, delen, z, top):
-        B.kies("tegels")
+        B.kies("tegels" if naam == "hal" else naam)
         B.vlak("tegel" if naam == "hal" else "planken", [(x, y, z+.001) for x, y in omtrek])
         B.kies(naam)
         if naam == "wachtkamer":
@@ -193,7 +201,7 @@ def licht(positie, richting, vermogen, maat, kleur=(1, .937, .83)):
 def bouw(scene, g, schil, buiten, opties, breed):
     t = time.time()
     p = Plan(g)
-    B = geo.Bouwer()
+    B = KijkerBouwer() if opties.web else geo.Bouwer()
     interieur_materialen.maak(p)
     scene.view_settings.exposure = -.65
     if opties.kwaliteit == "eind":
@@ -234,7 +242,10 @@ def bouw(scene, g, schil, buiten, opties, breed):
     if getattr(opties, "web", False):
         # het interieur voor de kijker: materiaal en licht gebakken (zie uitvoer.bak_interieur_web)
         from . import uitvoer
-        uitvoer.bak_interieur_web(scene, binnen, g, str(Path(opties.uit) / "interieur_web.glb"),
+        interieur_uitvoer.proefdruk(binnen)
+        web = dict(g["web"])
+        web["inklap_interieur"] = p.data["web"]["inklap"]
+        uitvoer.bak_interieur_web(scene, binnen, dict(g, web=web), str(Path(opties.uit) / "interieur_web.glb"),
                                   samples=opties.baksamples, schaal=opties.bakschaal)
         return
     interieur_uitvoer.beelden(scene, p, B, schil, binnen, buiten, opties, breed)

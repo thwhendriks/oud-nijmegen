@@ -20,7 +20,9 @@ def vloeiend(reeks, n=4):
 def buis(B, mat, pad, r, n=8, breedte=1):
     """Doorlopend profiel met eventueel variabele straal en afgeplatte doorsnede."""
     ps = [Vector(q) for q in pad]
-    if isinstance(r, list) and len(pad) <= 10:
+    if B.detail == 1:
+        n = min(n, 5)
+    elif isinstance(r, list) and len(pad) <= 10:
         ps, r = vloeiend(ps), vloeiend(r)
     vorig = None
     for i, p in enumerate(ps):
@@ -194,6 +196,8 @@ class Steenlaag(list):
 
 def metsel(B, pad, r, materialen, n):
     """Rol het verband rond een rechte of gebogen pijler, met hele stenen rondom."""
+    if B.detail == 1:
+        n = min(n, 12)
     ps = [Vector(q) for q in pad]
     a = (ps[-1]-ps[0]).cross(geo.Z).normalized()
     if not a.length:

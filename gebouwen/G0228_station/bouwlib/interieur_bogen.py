@@ -5,6 +5,8 @@ from .interieur_detail import buis, metsel
 
 
 def draai(B, x, y, z, profiel, n=16):
+    if B.detail == 1:
+        n = min(n, 32 if max(w for _, w, _ in profiel) > .3 else 16)
     for (h, r, mat), (h1, r1, _) in zip(profiel, profiel[1:]):
         B.ring(mat, x, y, r, z+h, r1, z+h1, n)
 
@@ -60,6 +62,9 @@ def zuil(B, x, y, z, h, r, wacht=False, hoofd=False):
 
 def boog(B, st, u, z, r, h, breed, diep, top=None, n=40):
     """Elliptische archivolt, sluitstenen en eventueel het vlak tot de lijst."""
+    if B.detail == 1:
+        n = min(n, 24 if r > 2 else 12)
+
     def punt(a, t, d):
         return st.p(u+(r+t)*cos(a), z+(h+t)*sin(a), d)
 

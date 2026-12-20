@@ -32,7 +32,7 @@ def veld(B, x0, x1, y0, y1, kruin, val, g):
         f = sqrt(max(0, 1-min(abs(u), abs(v))**2))
         return x+dx*u, y+dy*v, kruin-val*(1-f)
 
-    n = 12
+    n = 8 if B.detail == 1 else 12
     ts = [sin(i*pi/(2*n)) for i in range(n+1)]
     # Elke helft van een ton bestaat uit stroken evenwijdig aan haar as.
     for s in (-1, 1):

@@ -113,6 +113,31 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
             bpy.data.meshes.remove(me)
 
 
+def proefdruk(binnen):
+    """Bewaar het metsel- en loodverband apart van de UV-atlas voor het baklicht."""
+    import numpy as np
+    for ob in binnen.values():
+        me = ob.data
+        uv = me.uv_layers.get("Verband")
+        if uv is None:
+            continue
+        coords = np.zeros((len(me.loops), 3), dtype=np.float32)
+        vlak = np.empty(len(me.loops)*2, dtype=np.float32)
+        uv.data.foreach_get("uv", vlak)
+        coords[:, :2] = vlak.reshape(-1, 2)
+        me.uv_layers.remove(uv)
+        attribuut = me.attributes.new("Patroon", 'FLOAT_VECTOR', 'CORNER')
+        attribuut.data.foreach_set("vector", coords.ravel())
+    for naam in ("matglas", "rib"):
+        nt = bpy.data.materials[naam].node_tree
+        voor = next(n for n in nt.nodes if n.type == "UVMAP")
+        na = nt.nodes.new("ShaderNodeAttribute")
+        na.attribute_name = "Patroon"
+        for link in list(voor.outputs[0].links):
+            nt.links.new(na.outputs["Vector"], link.to_socket)
+        nt.nodes.remove(voor)
+
+
 def exporteer(binnen, pad):
     kopieën = []
     mallen = {}
