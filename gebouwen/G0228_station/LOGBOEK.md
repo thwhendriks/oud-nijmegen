@@ -915,3 +915,38 @@ vingers of een echt sleepgebaar op een telefoon is het niet getest, en "minder b
 
 `voorbeeld/` is 38,1 MB. **Rekentijd:** hal 670 s, buitenkant 1997 s (waarvan bakken 1563 s).
 **Werktijd:** ongeveer 3 uur, met het herstel voor de telefoon en het rondlopen erbij.
+
+## Demopagina: beelden in het groot (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: een soepele manier om de beelden op de site groot te bekijken en naar het vorige en
+volgende te vegen. Alleen `voorbeeld/index.html`; geen bibliotheek erbij.
+
+- **Openen.** Tik op een beeld en het groeit vanaf zijn eigen plek tot het scherm vult (340 ms). Sluiten
+  brengt het terug naar de plek van het beeld dat je dan voor hebt; de strook erachter schuift mee.
+- **Vegen.** Opzij vegen is het schuiven van de browser zelf, met vastklikken per beeld. Dat volgt de
+  vinger, houdt zijn vaart en is op elk moment te stoppen; een eigen nagebouwde veeg doet dat slechter.
+- **Sluiten met een gebaar.** Omlaag slepen: het beeld volgt de vinger en de achtergrond wordt lichter.
+  Verder dan 110 px of een snelle haal sluit, anders veert het terug. Omhoog geeft het mee met weerstand.
+- **Toetsenbord en muis.** Pijltjes en Escape werken, zonder beweging. Met een muis staan er pijlknoppen;
+  op een telefoon niet. Een echt dialoogvenster: de aandacht blijft erin en keert terug naar het beeld.
+- **Geheugen.** Alleen het beeld dat voor staat en zijn buren zijn geladen.
+- **Minder beweging.** Dan geen groeien en terugvliegen, alleen verschijnen en verdwijnen.
+
+Gebruikte skills van Emil: gestures (richting kiezen na 10 px, de vinger volgen, afstand of vaart
+bij het loslaten, weerstand aan de rand), apple-design (groeien vanaf de bron, dezelfde weg terug),
+interrupt-ui (onderstaande proeven), mobile-native (schuiven van de browser, raakvlakken van 44 px,
+veilige randen) en animate.
+
+| Waar | Onderbroken door | Wat er gebeurde | Oordeel |
+|---|---|---|---|
+| Openen | Sluiten na 110 ms | Het beeld vloog terug vanaf waar het was (361 px breed, niet 375), zonder sprong | goed |
+| Terugvliegen | Een ander beeld openen | Het nieuwe opende meteen, het oude vloog door en ruimde zichzelf op | goed |
+| Slepen, 60 px traag | Loslaten | Veerde terug, bleef open | goed |
+| Slepen, 200 px traag | Loslaten | Sloot; de pagina was direct weer te bedienen | goed |
+| Slepen omhoog, 150 px | Loslaten | Gaf 52 px mee en veerde terug | goed |
+| Open | Escape | Sloot in één keer, aandacht terug op het kleine beeld | goed |
+| Slepen tijdens het openen | | Niet getest; het beeld verspringt dan waarschijnlijk | open |
+
+Wat niet getest is: het vegen zelf met een vinger (de proefbrowser stuurt muisklikken; ik heb met de
+pijltoetsen en met schuiven uit een script gecontroleerd dat de teller, het laden en het vastklikken
+kloppen), inzoomen met twee vingers (zit er niet in), en een echte telefoon.
