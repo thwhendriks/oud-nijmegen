@@ -272,6 +272,136 @@ def _toon_weergave(scene, im, pad_tijdelijk, stops, voor_kijker=True):
     return a
 
 
+GLAS_BINNEN = ("uurglas", "matglas")      # de ruiten in de binnenwanden van de hal
+HAL_DELEN = ("middenbouw", "middenrisaliet", "perronzijde")
+
+
+def maak_ramen_doorlatend():
+    """Glas waar daglicht en blik echt doorheen gaan, voor het bakken van de hal en de doorkijk.
+
+    Geen brekend glas: Cycles rekent licht dat door brekend glas op een mat vlak valt niet mee zonder
+    caustics, en dan blijft de hal donker. Een dunne ruit breekt de blik ook nauwelijks. Daarom gaat het
+    licht recht door (doorzichtig, met de tint van het glas) en spiegelt een klein deel. Het glas-in-lood
+    van de binnenwanden houdt zijn loodlijnen: die zijn dicht en werpen schaduw."""
+    def ruit(nt, kleur):
+        door = nt.nodes.new("ShaderNodeBsdfTransparent")
+        if isinstance(kleur, tuple):
+            door.inputs["Color"].default_value = kleur
+        else:
+            nt.links.new(kleur, door.inputs["Color"])
+        glans = nt.nodes.new("ShaderNodeBsdfGlossy")
+        glans.inputs["Roughness"].default_value = 0.06
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        mix.inputs[0].default_value = 0.07
+        nt.links.new(door.outputs[0], mix.inputs[1])
+        nt.links.new(glans.outputs[0], mix.inputs[2])
+        return mix.outputs[0]
+
+    for naam, kleur in (("glas", (0.90, 0.93, 0.92, 1)), ("glas_lood", (0.78, 0.82, 0.76, 1)), ("uurglas", (0.90, 0.92, 0.88, 1)), ("matglas", None)):
+        m = bpy.data.materials.get(naam)
+        if m is None:
+            continue
+        nt = m.node_tree
+        for n in list(nt.nodes):
+            nt.nodes.remove(n)
+        uit = nt.nodes.new("ShaderNodeOutputMaterial")
+        beeld = bpy.data.images.get("Patroon_matglas")
+        if kleur is None and beeld is not None:
+            # zeskantig glas-in-lood: de donkere lijnen van het patroon zijn lood, de rest is getint glas
+            co = nt.nodes.new("ShaderNodeAttribute")
+            co.attribute_name = "Patroon"
+            tex = nt.nodes.new("ShaderNodeTexImage")
+            tex.image = beeld
+            nt.links.new(co.outputs["Vector"], tex.inputs["Vector"])
+            grijs = nt.nodes.new("ShaderNodeRGBToBW")
+            nt.links.new(tex.outputs["Color"], grijs.inputs[0])
+            is_lood = nt.nodes.new("ShaderNodeMath")
+            is_lood.operation = "LESS_THAN"
+            is_lood.inputs[1].default_value = 0.06
+            nt.links.new(grijs.outputs[0], is_lood.inputs[0])
+            lood = nt.nodes.new("ShaderNodeBsdfDiffuse")
+            lood.inputs["Color"].default_value = (0.02, 0.022, 0.025, 1)
+            mix = nt.nodes.new("ShaderNodeMixShader")
+            nt.links.new(is_lood.outputs[0], mix.inputs[0])
+            nt.links.new(ruit(nt, tex.outputs["Color"]), mix.inputs[1])
+            nt.links.new(lood.outputs[0], mix.inputs[2])
+            nt.links.new(mix.outputs[0], uit.inputs[0])
+        else:
+            nt.links.new(ruit(nt, kleur or (0.88, 0.91, 0.9, 1)), uit.inputs[0])
+
+
+def _splits(ob, index, naam):
+    """Haalt de vlakken met dit materiaal uit het gaas en geeft ze terug als eigen object."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    weg = [f for f in bm.faces if f.material_index == index]
+    if not weg:
+        bm.free()
+        return None
+    deel = bmesh.new()
+    deel.from_mesh(ob.data)
+    bmesh.ops.delete(deel, geom=[f for f in deel.faces if f.material_index != index], context="FACES")
+    me = bpy.data.meshes.new(naam)
+    deel.to_mesh(me)
+    deel.free()
+    for m in ob.data.materials:
+        me.materials.append(m)
+    bmesh.ops.delete(bm, geom=weg, context="FACES")
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+    nieuw = bpy.data.objects.new(naam, me)
+    for k in ob.keys():
+        nieuw[k] = ob[k]
+    nieuw.matrix_world = ob.matrix_world.copy()
+    bpy.context.scene.collection.objects.link(nieuw)
+    return nieuw
+
+
+def _halgrens(g):
+    """De ruimte van de hal in het model: (x0, x1, y0, y1, z1). Ruiten daarbinnen kijken op de hal uit."""
+    delen = {d["naam"]: d for d in g["bouwdeel"]}
+    m, r = delen["middenbouw"], delen["middenrisaliet"]
+    return (m["x_links_m"] - 0.3, m["x_rechts_m"] + 0.3, -r["voorsprong_m"] - 0.4, m["diepte_m"] + r["achter"]["voorsprong_m"] + 0.4, m["hoogte_goot_m"])
+
+
+def _alleen_grote_delen(me, min_opp):
+    """Verwijdert losse stukken met minder oppervlak dan min_opp (m2): snijwerk, roeden, beslag.
+    Voor de hal achter de ruiten van het buitenmodel, waar alleen de grote vormen te zien zijn."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    gezien = set()
+    weg = []
+    for start in bm.faces:
+        if start.index in gezien:
+            continue
+        stapel, deel, opp = [start], [], 0.0
+        gezien.add(start.index)
+        while stapel:
+            f = stapel.pop()
+            deel.append(f)
+            opp += f.calc_area()
+            for e in f.edges:
+                for g_ in e.link_faces:
+                    if g_.index not in gezien:
+                        gezien.add(g_.index)
+                        stapel.append(g_)
+        if opp < min_opp:
+            weg.extend(deel)
+    if weg:
+        bmesh.ops.delete(bm, geom=weg, context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    me.update()
+
+
+def _kleiner(a, keer):
+    """Verkleint een beeld (rij x kolom x 4) door blokken van keer x keer te middelen."""
+    h, w = a.shape[0] // keer, a.shape[1] // keer
+    return a[:h * keer, :w * keer].reshape(h, keer, w, keer, 4).mean(axis=(1, 3))
+
+
 def _bewerk_glb(pad, functie):
     """Leest het JSON-deel van een GLB, laat functie(json) het aanpassen en schrijft het terug."""
     import json
@@ -290,9 +420,11 @@ def _bewerk_glb(pad, functie):
     return j
 
 
-def _omgevingsbeeld(scene, zichtbaar, pad, standpunt=(0.0, -12.0, 8.0), breed=2048):
+def _omgevingsbeeld(scene, zichtbaar, pad, standpunt=(0.0, -12.0, 8.0), breed=2048, schaduw=False, stops=None):
     """Rondom-opname (equirectangulair) van lucht en plein, voor de spiegelingen in de kijker.
-    Het midden van het beeld kijkt naar +X, rechts daarvan ligt -Y: zo leest three.js het."""
+    Het midden van het beeld kijkt naar +X, rechts daarvan ligt -Y: zo leest three.js het.
+    schaduw: wat niet in 'zichtbaar' staat verdwijnt alleen voor de camera en houdt zijn schaduw.
+    stops: eigen belichting voor dit beeld."""
     cam = bpy.data.cameras.new("rondom")
     cam.type = "PANO"
     try:
@@ -305,10 +437,16 @@ def _omgevingsbeeld(scene, zichtbaar, pad, standpunt=(0.0, -12.0, 8.0), breed=20
     ob.rotation_euler = (math.radians(90), 0, math.radians(-90))
     verborgen = []
     for o in scene.objects:
-        if o.type == "MESH" and o not in zichtbaar and not o.hide_render:
-            o.hide_render = True
+        if o.type == "MESH" and o not in zichtbaar and not o.hide_render and (not schaduw or o.visible_camera):
+            if schaduw:
+                o.visible_camera = False
+            else:
+                o.hide_render = True
             verborgen.append(o)
     r = scene.render
+    oude_stops = scene.view_settings.exposure
+    if stops is not None:
+        scene.view_settings.exposure = stops
     oud = (scene.camera, r.resolution_x, r.resolution_y, r.filepath, r.image_settings.file_format, scene.cycles.samples)
     scene.camera = ob
     r.resolution_x, r.resolution_y = breed, breed // 2
@@ -318,10 +456,45 @@ def _omgevingsbeeld(scene, zichtbaar, pad, standpunt=(0.0, -12.0, 8.0), breed=20
     scene.cycles.samples = 24
     bpy.ops.render.render(write_still=True)
     scene.camera, r.resolution_x, r.resolution_y, r.filepath, r.image_settings.file_format, scene.cycles.samples = oud
+    scene.view_settings.exposure = oude_stops
     for o in verborgen:
-        o.hide_render = False
+        if schaduw:
+            o.visible_camera = True
+        else:
+            o.hide_render = False
     bpy.data.objects.remove(ob)
     bpy.data.cameras.remove(cam)
+
+
+def _onverlicht(naam, beeld):
+    """Materiaal dat alleen zijn textuur toont. Dit patroon (lichtpad, doorzichtig, emissie) herkent de
+    glTF-uitvoer als onverlicht materiaal."""
+    m = bpy.data.materials.new(naam)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    uit = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = beeld
+    nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+    pad_ = nt.nodes.new("ShaderNodeLightPath")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    door = nt.nodes.new("ShaderNodeBsdfTransparent")
+    nt.links.new(pad_.outputs["Is Camera Ray"], mix.inputs[0])
+    nt.links.new(door.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], uit.inputs[0])
+    return m
+
+
+def _doorschijnend(m):
+    for attr, waarde in (("blend_method", "BLEND"), ("surface_render_method", "BLENDED")):
+        try:
+            setattr(m, attr, waarde)
+        except Exception:
+            pass
 
 
 def _principled(naam):
@@ -368,6 +541,20 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     for naam, k in werk.items():
         namen = [m.name for m in k.data.materials]
         ruiten[naam] = [p.index for p in k.data.polygons if namen[p.material_index] in ("glas", "glas_lood")]
+    # Doorkijk: de ruiten van de hal zijn echt doorzichtig en erachter staat de hal zelf, sterk vereenvoudigd
+    # (hal_schim.glb, gemaakt bij het bakken van het interieur). Zonder dat bestand blijven ze spiegelen.
+    schim_pad = os.path.join(map_uit, "hal_schim.glb")
+    doorkijk = spiegel and bool(web.get("ramen_doorzichtig")) and os.path.exists(schim_pad)
+    open_ruiten = {}
+    if doorkijk:
+        hx0, hx1, hy0, hy1, hz1 = _halgrens(g)
+        for naam in HAL_DELEN:
+            if naam in werk:
+                pol = werk[naam].data.polygons
+                open_ruiten[naam] = [i for i in ruiten[naam] if hx0 < pol[i].center.x < hx1 and hy0 < pol[i].center.y < hy1 and pol[i].center.z < hz1]
+        print(f"WEB: doorkijk op de hal door {sum(len(v) for v in open_ruiten.values())} ruiten", flush=True)
+    elif web.get("ramen_doorzichtig"):
+        print("WEB: geen hal_schim.glb gevonden; bak eerst het interieur (--interieur --web). De ruiten van de hal spiegelen.", flush=True)
 
     # omgeving voor de spiegelingen: lucht en plein, zonder het gebouw
     if spiegel:
@@ -518,6 +705,17 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
             k.data.materials.append(gm)
             for i in ruiten[naam]:
                 idx[i] = 1
+            if open_ruiten.get(naam):
+                # ruiten van de hal: half doorzichtig, ze spiegelen nog wel
+                om, ont, obs_ = _principled(f"webglas_open_{naam}_{klasse}")
+                obs_.inputs["Base Color"].default_value = (*web.get("glas_spiegeling", [0.30, 0.34, 0.38]), 1)
+                obs_.inputs["Metallic"].default_value = 1.0
+                obs_.inputs["Roughness"].default_value = web.get("glas_ruwheid", 0.06)
+                obs_.inputs["Alpha"].default_value = web.get("ruit_dekking_buiten", 0.42)
+                _doorschijnend(om)
+                k.data.materials.append(om)
+                for i in open_ruiten[naam]:
+                    idx[i] = len(k.data.materials) - 1
         k.data.polygons.foreach_set("material_index", idx)
         k.name = naam + "_web"
 
@@ -550,11 +748,24 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         gb.inputs["Roughness"].default_value = 0.3
         me.materials.append(gm)
         uitvoer.append(grond)
+    schim = []
+    if doorkijk:
+        voor = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=schim_pad)
+        schim = [o for o in bpy.data.objects if o not in voor]
+        uitvoer.extend(o for o in schim if o.type == "MESH")
+        print(f"WEB: hal achter de ruiten, {sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in schim if o.type == 'MESH')} driehoeken", flush=True)
     _exporteer(uitvoer, pad, draco=True, jpeg=True, pas_toe=False)
 
     if spiegel:
         def pas_aan(j):
             for mat in j["materials"]:
+                if mat["name"].startswith("webglas_open_"):
+                    pbr = mat.setdefault("pbrMetallicRoughness", {})
+                    kleur = list(pbr.get("baseColorFactor", [*web.get("glas_spiegeling", [0.30, 0.34, 0.38]), 1]))
+                    kleur[3] = web.get("ruit_dekking_buiten", 0.42)
+                    pbr["baseColorFactor"] = kleur
+                    mat["alphaMode"] = "BLEND"
                 if not mat["name"].startswith("webnat_"):
                     continue
                 pbr = mat.setdefault("pbrMetallicRoughness", {})
@@ -579,6 +790,8 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     for o in uitvoer:
         if o.name.endswith("_spiegel") or o.name == "grond_web":
             bpy.data.objects.remove(o)
+    for o in schim:
+        bpy.data.objects.remove(o)
     for k in werk.values():
         me = k.data
         bpy.data.objects.remove(k)
@@ -650,7 +863,7 @@ def _keer_naar_de_ruimte(scene, obs):
     return totaal
 
 
-def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0):
+def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0, buiten=None):
     """Het interieur voor de kijker: per gaas één textuur met materiaal, licht en schaduw gebakken.
 
     Het volledige interieur is te zwaar voor een telefoon (ruim 1,5 miljoen driehoeken op het
@@ -662,6 +875,11 @@ def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0):
     t0 = time.time()
     samples = samples or web.get("bak_samples_interieur", 96)
     belichting = web.get("bak_belichting_interieur", 0.85)
+    # Echte ramen: de hal krijgt haar licht van zon en hemel door het glas (zie maak_ramen_doorlatend),
+    # de kleurweergave is die van de renders (AgX) met een eigen belichting voor binnen.
+    echt = bool(web.get("ramen_doorzichtig"))
+    stops = web.get("bak_belichting_interieur_stops", 3.0)
+    stops_buiten = g.get("licht", {}).get("belichting", 0.0) + web.get("bak_belichting_stops", 0.0)
     doel = web.get("driehoeken_interieur", 185000)
     groot, klein = int(web.get("textuur_groot_px", 2048) * schaal), int(web.get("textuur_klein_px", 1024) * schaal)
     grens_opp = web.get("grote_textuur_interieur_vanaf_m2", 250.0)
@@ -742,6 +960,20 @@ def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0):
     gekeerd = _keer_naar_de_ruimte(scene, [k[0] for _, k in werk])
     print(f"WEB interieur: {gekeerd} vlakken naar de ruimte gekeerd", flush=True)
 
+    # de ruiten worden eigen objecten: ze worden niet gebakken en krijgen in de kijker doorzichtig glas
+    losse_ruiten = []
+    if echt:
+        for n, kopieen in werk:
+            if len(kopieen) != 1:
+                continue
+            for soort in GLAS_BINNEN:
+                namen = [m.name for m in kopieen[0].data.materials]
+                if soort in namen:
+                    ro = _splits(kopieen[0], namen.index(soort), f"interieur_ruit_{soort}")
+                    if ro is not None:
+                        losse_ruiten.append((soort, ro))
+        print(f"WEB interieur: {sum(len(ro.data.polygons) for _, ro in losse_ruiten)} ruiten losgemaakt", flush=True)
+
     doelknopen = {}
     for m in bpy.data.materials:
         if m.use_nodes and m.node_tree:
@@ -754,6 +986,7 @@ def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0):
             doelknopen[m.name] = kn
 
     resultaten = {}
+    donker = {}          # hetzelfde bakbeeld met de belichting van buiten, klein: voor de hal achter de ruiten
     alleen = os.environ.get("BAK_ALLEEN")        # voor een proef: bak alleen dit gaas
     if alleen:
         werk = [(n, k) for n, k in werk if n.split(".")[0] in alleen.split(",")]
@@ -765,7 +998,7 @@ def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0):
         px = groot if (opp >= grens_opp and len(kopieen) == 1) else klein
         _uv(k)
         im = bpy.data.images.new("bak_" + n, px, px, alpha=False, float_buffer=True)
-        im.colorspace_settings.name = "Non-Color"
+        im.colorspace_settings.name = "Linear Rec.709" if echt else "Non-Color"
         for m in k.data.materials:
             doelknopen[m.name].image = im
         _kies(k)
@@ -777,7 +1010,23 @@ def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0):
         if kapot:
             print(f"  let op: {kapot} texels zonder geldige waarde in {n}", flush=True)
             a = np.nan_to_num(a, nan=0.0, posinf=4.0, neginf=0.0)
-        a = _toon(a, belichting)
+            if echt:
+                im.pixels.foreach_set(a.ravel())
+                im.update()
+        if echt:
+            a = _toon_weergave(scene, im, os.path.join(map_uit, f"_int_{n.split('.')[0]}.png"), stops)
+            if web.get("schim_driehoeken", 0) and len(kopieen) == 1:
+                keer = 4 if px >= 1024 else 2
+                d = _kleiner(_toon_weergave(scene, im, os.path.join(map_uit, f"_schim_{n.split('.')[0]}.png"), stops_buiten + web.get("schim_stops", 1.5)), keer)
+                di = bpy.data.images.new("webschim_" + n.split(".")[0], px // keer, px // keer, alpha=False)
+                di.pixels.foreach_set(np.ascontiguousarray(d, dtype=np.float32).ravel())
+                di.filepath_raw = os.path.join(map_uit, f"schim_{n.split('.')[0]}.jpg")
+                di.file_format = "JPEG"
+                scene.render.image_settings.quality = 85
+                di.save()
+                donker[n] = di
+        else:
+            a = _toon(a, belichting)
         uit = bpy.data.images.new("webint_" + n.split(".")[0], px, px, alpha=False)
         uit.pixels.foreach_set(a.ravel())
         uit.filepath_raw = os.path.join(map_uit, f"interieur_{n.split('.')[0]}.jpg")
@@ -815,7 +1064,167 @@ def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0):
         for i, k in enumerate(kopieen):
             k.name = f"interieur_{n.split('.')[0]}" + (f"_{i + 1}" if len(kopieen) > 1 else "")
         alle.extend(kopieen)
+
+    # doorzichtig glas voor de kijker
+    for soort, ro in losse_ruiten:
+        klasse = ro.get("betrouwbaarheid", "omgeving")
+        m, nt, b = _principled(f"webruit_{soort}_{klasse}")
+        b.inputs["Metallic"].default_value = 0.0
+        b.inputs["Roughness"].default_value = 0.08
+        dekking = web.get("ruit_dekking_binnen", 0.14)
+        patroon = bpy.data.images.get("Patroon_matglas")
+        me = ro.data
+        if soort == "matglas" and patroon is not None and "Patroon" in me.attributes:
+            # zeskantig glas-in-lood: het lood dekt, de ruitjes zijn doorzichtig met hun eigen tint
+            w, h = patroon.size
+            pa = np.empty(w * h * 4, dtype=np.float32)
+            patroon.pixels.foreach_get(pa)
+            pa = pa.reshape(h, w, 4)
+            grijs = pa[..., :3].mean(axis=2)
+            pa[..., 3] = dekking + (1.0 - dekking) * np.clip((0.45 - grijs) / 0.25, 0, 1)
+            beeld = bpy.data.images.new("Ruit_matglas", w, h, alpha=True)
+            beeld.alpha_mode = "STRAIGHT"
+            beeld.pixels.foreach_set(pa.ravel())
+            beeld.filepath_raw = os.path.join(map_uit, "ruit_matglas.png")
+            beeld.file_format = "PNG"
+            beeld.save()
+            co = np.empty(len(me.loops) * 3, dtype=np.float32)
+            me.attributes["Patroon"].data.foreach_get("vector", co)
+            while me.uv_layers:
+                me.uv_layers.remove(me.uv_layers[0])
+            laag = me.uv_layers.new(name="UVMap")
+            laag.data.foreach_set("uv", np.ascontiguousarray(co.reshape(-1, 3)[:, :2]).ravel())
+            tex = nt.nodes.new("ShaderNodeTexImage")
+            tex.image = beeld
+            nt.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+            nt.links.new(tex.outputs["Alpha"], b.inputs["Alpha"])
+        else:
+            b.inputs["Base Color"].default_value = (0.80, 0.86, 0.84, 1)
+            b.inputs["Alpha"].default_value = dekking
+        _doorschijnend(m)
+        me.materials.clear()
+        me.materials.append(m)
+        me.polygons.foreach_set("material_index", [0] * len(me.polygons))
+        alle.append(ro)
     _exporteer(alle, pad, draco=True, jpeg=True, pas_toe=False)
+    if losse_ruiten:
+        def glas_aan(j):
+            for mat in j["materials"]:
+                if mat["name"].startswith("webruit_"):
+                    mat["alphaMode"] = "BLEND"
+                    mat["doubleSided"] = True
+                    pbr = mat.setdefault("pbrMetallicRoughness", {})
+                    if "baseColorTexture" not in pbr:
+                        pbr["baseColorFactor"] = [0.80, 0.86, 0.84, web.get("ruit_dekking_binnen", 0.14)]
+        _bewerk_glb(pad, glas_aan)
+
+    # het uitzicht: een rondom-beeld van buiten vanuit het midden van de hal, voor achter de ruiten
+    if echt and buiten and web.get("uitzicht_px", 0):
+        zicht = [buiten[n_] for n_ in web.get("uitzicht_delen", ["plein", "stoffering", "luifel", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]) if n_ in buiten]
+        tijdelijk = []
+        gevel = buiten.get("perronzijde")
+        if gevel is not None:
+            # perron en kap horen bij hetzelfde bouwdeel als de perrongevel. Voor dit beeld wordt het gesplitst:
+            # kap en perron blijven te zien, de gevel verdwijnt voor de camera maar houdt zijn schaduw.
+            behoud = {"perron", "kapdak", "kapglas", "gietijzer"}
+            for deel, houd in (("uitzicht_kap", True), ("uitzicht_gevel", False)):
+                ko = _kopie(gevel, deel)
+                ko.matrix_world = gevel.matrix_world.copy()
+                namen = [m_.name for m_ in ko.data.materials]
+                bm = bmesh.new()
+                bm.from_mesh(ko.data)
+                bmesh.ops.delete(bm, geom=[f for f in bm.faces if (namen[f.material_index] in behoud) != houd], context="FACES")
+                bm.to_mesh(ko.data)
+                bm.free()
+                tijdelijk.append(ko)
+            zicht.append(tijdelijk[0])
+            gevel.hide_render = True
+        _omgevingsbeeld(scene, zicht, os.path.join(os.path.dirname(pad), "uitzicht.jpg"), standpunt=tuple(web.get("uitzicht_standpunt_m", [0.0, 7.6, 3.6])),
+                        breed=int(web["uitzicht_px"] * min(1.0, schaal * 2)), schaduw=True, stops=stops + web.get("uitzicht_stops", -1.5))
+        if gevel is not None:
+            gevel.hide_render = False
+        for ko in tijdelijk:
+            me_ = ko.data
+            bpy.data.objects.remove(ko)
+            bpy.data.meshes.remove(me_)
+        print("WEB interieur: uitzicht.jpg gemaakt", flush=True)
+
+    # de hal voor achter de ruiten van het buitenmodel: dezelfde gazen, sterk ingeklapt, met het donkere bakbeeld
+    budget = web.get("schim_driehoeken", 0)
+    if echt and budget and donker:
+        delen = set(web.get("schim_delen", ["hal", "tegels", "gewelf", "bogen", "zuilen", "loketten", "betimmering", "lambrisering", "windvang"]))
+        kandidaten = [(n, k[0]) for n, k in werk if n in donker and n.split(".")[0] in delen]
+        schim = []
+        vast_ = set(web.get("schim_vast", ["hal", "tegels", "lambrisering"]))     # wanden met de raamopeningen: niet inklappen
+        omhulsel_ = set(web.get("schim_omhulsel", ["loketten"]))
+        for n, k in kandidaten:
+            so = _kopie(k, "schim_" + n.split(".")[0])
+            so.matrix_world = k.matrix_world.copy()
+            if n.split(".")[0] not in vast_:
+                _las(so.data, 0.002)
+                _alleen_grote_delen(so.data, web.get("schim_min_deel_m2", 1.0))
+                if len(so.data.polygons):
+                    # vlakke stukken samenvoegen (binnen een eiland van de textuur), dan pas inklappen
+                    _kies(so)
+                    mod = so.modifiers.new("vlak", "DECIMATE")
+                    mod.decimate_type = "DISSOLVE"
+                    mod.angle_limit = math.radians(web.get("schim_vlak_hoek_graden", 12.0))
+                    mod.delimit = {"UV"}
+                    bpy.ops.object.modifier_apply(modifier=mod.name)
+                    mod = so.modifiers.new("drie", "TRIANGULATE")
+                    bpy.ops.object.modifier_apply(modifier=mod.name)
+            beeld_ = donker[n]
+            if n.split(".")[0] in omhulsel_ and len(so.data.polygons):
+                # Een bouwsel van honderden losse stukken hout klapt niet in. Achter de ruiten volstaat zijn
+                # omhulsel in de gemiddelde kleur van het gebakken beeld.
+                bm = bmesh.new()
+                bm.from_mesh(so.data)
+                uit_ = bmesh.ops.convex_hull(bm, input=bm.verts)
+                bmesh.ops.delete(bm, geom=[v for v in bm.verts if v not in set(g_ for g_ in uit_["geom"] if isinstance(g_, bmesh.types.BMVert))], context="VERTS")
+                bmesh.ops.triangulate(bm, faces=bm.faces)
+                bm.to_mesh(so.data)
+                bm.free()
+                so.data.update()
+                w_, h_ = beeld_.size
+                pa = np.empty(w_ * h_ * 4, dtype=np.float32)
+                beeld_.pixels.foreach_get(pa)
+                pa = pa.reshape(-1, 4)[:, :3]
+                kleur_ = pa[pa.sum(axis=1) > 0.02].mean(axis=0) if (pa.sum(axis=1) > 0.02).any() else np.array([0.1, 0.1, 0.1])
+                beeld_ = bpy.data.images.new("webschim_effen_" + n.split(".")[0], 4, 4, alpha=False)
+                beeld_.pixels.foreach_set(np.tile(np.array([*kleur_, 1.0], dtype=np.float32), 16))
+                beeld_.filepath_raw = os.path.join(map_uit, f"schim_effen_{n.split('.')[0]}.jpg")
+                beeld_.file_format = "JPEG"
+                beeld_.save()
+                if not so.data.uv_layers:
+                    so.data.uv_layers.new(name="UVMap")
+            sm = _onverlicht(f"web_schim{n.split('.')[0]}_{k.get('betrouwbaarheid', 'omgeving')}", beeld_)
+            so.data.materials.clear()
+            so.data.materials.append(sm)
+            so.data.polygons.foreach_set("material_index", [0] * len(so.data.polygons))
+            schim.append(so)
+        schim = [so for so in schim if len(so.data.polygons)]
+        # inklappen tot het budget: de grote gazen dragen bij naar hun omvang, in hoogstens vier rondes
+        f = 1.0
+        for ronde in range(4):
+            totaal_s = sum(drie(so.data) for so in schim)
+            if totaal_s <= budget:
+                break
+            groot_ = [so for so in schim if drie(so.data) > 600 and so.name.replace("schim_", "") not in vast_ | omhulsel_]
+            f = max(0.03, (budget - (totaal_s - sum(drie(so.data) for so in groot_))) / max(1, sum(drie(so.data) for so in groot_)) * 0.97)
+            for so in groot_:
+                _kies(so)
+                mod = so.modifiers.new("schim", "DECIMATE")
+                mod.ratio = f
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+        for so in schim:
+            print(f"  hal achter de ruiten, {so.name}: {drie(so.data)} driehoeken", flush=True)
+        schim_pad = os.path.join(map_uit, "hal_schim.glb")
+        _exporteer(schim, schim_pad, draco=True, jpeg=True, pas_toe=False)
+        print(f"WEB hal_schim.glb: {sum(drie(o.data) for o in schim)} driehoeken (inklapfactor {f:.3f}), {len(schim)} texturen, {os.path.getsize(schim_pad) / 1e6:.1f} MB", flush=True)
+        for so in schim:
+            me_ = so.data
+            bpy.data.objects.remove(so)
+            bpy.data.meshes.remove(me_)
 
     gazen = {k.data for k in alle}
     for k in alle:

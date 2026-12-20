@@ -532,9 +532,25 @@ glas_spiegeling = [0.30, 0.34, 0.38]
 glas_ruwheid = 0.06
 plas_ruwheid = 0.2
 plas_doorzicht = 0.6
+# Echt doorzichtige ruiten in de kijker. Binnen: de hal krijgt haar licht van zon en hemel door het glas
+# (geen hulplampen), de ruiten zijn doorzichtig en erachter ligt een rondom-beeld van buiten (uitzicht.jpg),
+# gemaakt vanuit het midden van de hal. Buiten: de ruiten van de hal zijn half doorzichtig en erachter
+# staat de hal zelf, sterk vereenvoudigd (voorbeeld/_bak/hal_schim.glb, niet in git: bak eerst het interieur).
+ramen_doorzichtig = true
+ruit_dekking_buiten = 0.3
+ruit_dekking_binnen = 0.14
+bak_belichting_interieur_stops = 4.3
+schim_driehoeken = 14500
+# De hal achter de ruiten is 1,5 stop ruimer belicht dan buiten, anders is door het glas bijna niets te zien.
+schim_stops = 1.5
+schim_delen = ["hal", "tegels", "gewelf", "bogen", "zuilen", "loketten", "lambrisering", "windvang"]
+uitzicht_px = 4096
+uitzicht_standpunt_m = [0.0, 4.6, 2.6]
+uitzicht_stops = -3.3
+uitzicht_delen = ["plein", "stoffering", "luifel", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
 # Het interieur in de kijker (interieur_web.glb): materiaal en licht gebakken, net als buiten.
 # Het volledige interieur tekent ruim 1,5 miljoen driehoeken; de grens van het prototype is 200.000.
-bak_samples_interieur = 64
+bak_samples_interieur = 128
 bak_belichting_interieur = 0.95
 grote_textuur_interieur_vanaf_m2 = 200.0
 interieur_niet_in_kijker = ["wachtkamer", "buffet"]

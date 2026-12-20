@@ -22,6 +22,7 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | 2026-12-20 | Claude Fable 5.2 | Ronde 14: laatste bijstelling van de camera's; alle drie de overlays onder 0,82 m | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1220 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 15: beide eindgevels naar blad 959-3207 (blinde nissen, dakkapellen); alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 15 | hele bouw 1219 s |
 | 2026-12-20 | Claude Fable 5.2 | Ronde 16: licht opnieuw: zon uit het hemelmodel, hemel goed om, kleurweergave van het bakken gelijk aan de renders, hemel in de kijker, glas in de perronkap | Zie "wat nog niet klopt" bij ronde 16 | hele bouw 1997 s, waarvan bakken 1570 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 17: echt doorzichtige ruiten: de hal gebakken met daglicht door het glas, doorkijk van buiten naar binnen en van binnen naar buiten | Zie "wat nog niet klopt" bij ronde 17 | hal 667 s, buiten 1989 s |
 
 ## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
 
@@ -713,3 +714,80 @@ De overlays zijn niet veranderd (0,79 / 0,78 / 0,73 m): alleen het licht is ande
 **Rekentijd:** hele bouw 1997 s (vergelijkingen ongeveer 100 s per stuk, eindrender 84 s, bakken
 1570 s; was 890 s op 48 samples). **Werktijd:** ongeveer 2,5 uur, waarvan tien minuten verloren
 aan twee onnodige herstarts van de bouw.
+
+## Ronde 17: echt doorzichtige ruiten, binnen en buiten (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: de hal ook opnieuw bakken met het nieuwe licht, en de ruiten in de binnen- en de
+buitenversie echt doorzichtig maken. Daarvoor mocht ik de bestanden van het interieur aanraken.
+
+**Wat er was.** De hal op de interieurbranch werd verlicht met ruim dertig met de hand geplaatste
+lampen ("Daglicht") en raamvlakken die zelf licht gaven. De ruiten van de schil waren donker en
+spiegelend. Er ging dus geen licht door glas, en geen blik.
+
+**Eerst samengevoegd.** De laatste stand van `gebouw/G0228-station-interieur` (19dd6ea: de hal ingepast
+op de schil van 1892) is in deze branch gevoegd. Twee dingen moesten erbij:
+- `interieur.py` las nog `perronzijde.kappen_y_m`; dat veld is in ronde 12 vervangen door `kappen`.
+- In de werkmap van het interieur stond een niet-vastgelegde hulp voor de bakrichting (`tegenvlak`,
+  63 regels, van 11:25 vanochtend). Die heb ik overgenomen, omdat hij precies voor de webbak is
+  geschreven; de tabel `[maatverantwoording]` uit dezelfde werkmap niet.
+
+**Het licht in de hal** (alleen voor het webmodel, schakelaar `[web].ramen_doorzichtig`):
+- De hulplampen blijven uit. Het glas van de schil en van de binnenwanden laat licht recht door
+  (met de tint van het glas) en spiegelt een klein deel. Het glas-in-lood van de binnenwanden houdt
+  zijn loodlijnen: die zijn dicht en werpen schaduw. De hal krijgt haar licht dus van dezelfde zon
+  en hemel als de buitenkant.
+- Geen brekend glas: Cycles rekent licht door brekend glas op een mat vlak niet mee zonder caustics,
+  en dan blijft de hal donker. Een dunne ruit breekt de blik ook nauwelijks.
+- Belichting van de bak binnen: 4,3 stops (buiten -0,5). Binnen is het bijna vijf stops donkerder
+  dan op het plein; zo is het in het echt ook.
+
+**De doorkijk in de kijker.** Er blijven twee modellen, één per stand; samen zouden ze 390.000
+driehoeken zijn, bijna het dubbele van de grens.
+- *Van binnen naar buiten.* De 42 ruiten van de hal zijn losgemaakt van de wand en doorzichtig
+  (dekking 14%, het lood dekt). Erachter ligt `uitzicht.jpg`: een rondom-beeld van buiten, met de
+  padvolger gemaakt vanuit het midden van de hal op ooghoogte. Het gebouw zelf is daarin weggelaten
+  voor de camera, maar houdt zijn schaduw. Je ziet luifel, plein, tramhuisje, perron en kap.
+- *Van buiten naar binnen.* De 41 ruiten van de hal (middenbouw, risaliet, perrongevel, onder de
+  goot) zijn half doorzichtig (dekking 30%) en spiegelen nog. Erachter staat de hal zelf, sterk
+  vereenvoudigd: `voorbeeld/_bak/hal_schim.glb`, 14.120 driehoeken, met hetzelfde bakbeeld op een
+  kwart van de resolutie en 1,5 stop ruimer belicht dan buiten. Wanden met raamopeningen zijn heel
+  gelaten, gewelf, bogen en zuilen ingeklapt, het loket is zijn omhulsel in één kleur, betimmering
+  en los klein werk zijn weggelaten.
+- De andere ruiten (vleugels, hoekgebouwen, bijgebouwen, dakkapellen) blijven spiegelen: daarachter
+  is niets gemaakt.
+
+**Volgorde van bouwen.** `hal_schim.glb` staat niet in git. Wie het buitenmodel met doorkijk wil
+bouwen, bakt eerst de hal:
+
+    scripts/blender.sh --background --python gebouwen/G0228_station/bouw.py -- --interieur --web
+    scripts/blender.sh --background --python gebouwen/G0228_station/bouw.py
+
+Zonder dat bestand werkt de tweede regel ook; de ruiten van de hal spiegelen dan en het logboek zegt dat.
+
+**Gemeten**
+
+| | Buiten | De hal | Grens |
+|---|---|---|---|
+| Driehoeken op het scherm | 196.578 | 193.711 | 200.000 |
+| Texturen | 14 gebakken, plus 8 kleine van de hal | 12 gebakken, plus het glaspatroon | 2048 px |
+| Omvang | 12,6 MB + 0,5 MB hemel en omgeving | 6,6 MB + 0,4 MB uitzicht | 15 MB |
+| Beelden per seconde (browser, Mac mini M1) | 60 | 60 | |
+| Idem in telefoonformaat | geladen en bekeken, niet gemeten | geladen en bekeken, niet gemeten | |
+
+`voorbeeld/` is 38,5 MB. De standpunten in de hal zijn verlegd naar de vrije vloer voor het loket
+(het oude punt lag in het nieuwe loket).
+
+**Wat nog niet klopt (eerlijk)**
+- Het uitzicht van binnen is één beeld vanaf één punt. Loop je in de hal een paar meter opzij, dan
+  verschuift de luifel niet mee zoals hij in het echt zou doen. Het beeld is 4096 px breed (boven de
+  grens van 2048 voor texturen) en door de ruimere belichting bleek.
+- De hal achter de ruiten is een schim: geen betimmering, geen lampen, het loket een effen blok.
+  Van dichtbij door een ruit gezien is dat te zien.
+- De ruiten van de schil hebben in de kijker geen glas-in-lood; de binnenruiten wel. Van buiten zie je
+  dus blank glas waar van binnen lood zit.
+- De interieuragent had in de binnenwanden mat en lichtgevend glas gekozen. Dat is nu doorzichtig
+  glas-in-lood. Of het glas van de hal helder of mat was, zegt geen bron die ik heb gezien.
+- Alleen de hal is van binnen gemaakt. Wachtkamer en buffet doen in de kijker niet mee.
+- De losse beelden van de hal (`interieur_*.png`) zijn met de hulplampen van de interieuragent
+  gemaakt, niet met het daglicht van het webmodel.
+- Niet getest op een echte telefoon.

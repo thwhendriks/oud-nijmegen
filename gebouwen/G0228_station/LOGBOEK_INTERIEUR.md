@@ -407,3 +407,20 @@ verdween bij het vereenvoudigen in het webmodel. Met een eigen atlas
 (30 s proef) blijft de vierpas leesbaar. Tot slot de aanzetten onder de
 gaanderij aangevuld en de vloer in de opengewerkte wachtkamer behouden.
 Volgende ronde eindbeelden en webmodel opnieuw opbouwen en toetsen.
+
+## 20 december 2026 · door de agent van de buitenkant (Claude Fable 5.2) · daglicht en doorzichtige ruiten in het webmodel
+
+Op verzoek van Tim (issue 1, ronde 17 in `LOGBOEK.md`). Wat er aan de bestanden van het interieur is gedaan:
+- `interieur.py`: leest `perronzijde.kappen` in plaats van het vervallen `kappen_y_m`. Met
+  `[web].ramen_doorzichtig` in `gebouw.toml` blijven bij `--web` de hulplampen uit en wordt het glas
+  lichtdoorlatend gemaakt (`uitvoer.maak_ramen_doorlatend`). Zonder `--web` is alles zoals het was.
+- `interieur.py` en `interieur_uitvoer.py`: de hulp `tegenvlak` uit de niet-vastgelegde werkmap van
+  vanochtend (11:25) is overgenomen, ongewijzigd. De tabel `[maatverantwoording]` uit die werkmap niet.
+- `uitvoer.bak_interieur_web`: met echte ramen dezelfde kleurweergave als de renders (AgX, 4,3 stops),
+  de ruiten als losse doorzichtige objecten, het uitzicht als rondom-beeld en de vereenvoudigde hal
+  voor achter de ruiten van het buitenmodel.
+- De standpunten van de hal op de demopagina liggen nu op (0; 4,6; 2,6) m, voor het loket.
+
+De keuze voor mat en lichtgevend glas in de binnenwanden is daarmee in het webmodel vervangen door
+doorzichtig glas-in-lood. De eindbeelden en vergelijkingen gebruiken nog het oude glas en de hulplampen.
+

@@ -138,7 +138,7 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None):
         # perronrisaliet vrij van de aanzet van de perronkap (959-3221).
         d = ds[0]+.003
         if achter:
-            kap = min(y for y, _ in achter.perron["kappen_y_m"])
+            kap = min(k["y_m"][0] for k in achter.perron["kappen"])
             d = max(d, st.o.y-kap+.025)
         gaten.append((links, rechts, rand, d))
 
@@ -257,34 +257,41 @@ def bouw(scene, g, schil, buiten, opties, breed):
         if naam not in B.delen:
             ornamenten.vlak("snijwerk", [ob.matrix_world @ Vector(v) for v in ob.bound_box])
     controleer(ornamenten, p)
-    koel = (.775, .876, 1)
-    licht((0, p.diep/2, p.top+.35), (0, 0, -1), 435, 7, koel)
-    # Weerkaatst raamlicht op de onderste vlakken van de kalkgewelven.
-    for x in (p.l, p.h):
-        licht((x*.74, p.hart, p.kapiteel+1.1), (-x*.04, 0, 1), 181, 5, (1, .906, .789))
-    for x in p.assen:
-        licht((x+2.36, p.d+.75, p.top-2.58), (-.46, 1, -.61), 685, 3.8)
-        licht((x-1.5, p.achter-.62, p.top-2.29), (.23, -1, -.4), 510, 4.1, koel)
-        h = p.kapiteel+(p.na-p.voor)/2-.23-9.83*p.straal
-        licht((x, p.hart, h), (0, 0, -1), 47, .54, (1, .624, .309))
-    licht((0, p.voor+.68, p.kapiteel-.48), (.15, 1, -.41), 403, 5, (.975, .897, .79))
-    licht((p.h-1, p.diep/2, p.kapiteel+1), (-1, -.21, -.47), 385, 4, koel)
-    for x in p.r["raamassen_m"]:
-        licht((x, p.v+.64, p.r["raam_dorpel_m"]+1.35), (.38, 1, -.67), 145, 2.45)
-    licht((0, p.v+.5, p.r["klok_hoogte_m"]), (.1, 1, -.55), 70, 1.7)   # licht door de wijzerplaat
-    licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1.6), (0, 1, -.36), 348, 3, koel)
-    licht((p.wl+1.04, p.wv+1.23, p.wz+2.55), (1, .84, -.04), 250, 3)
-    licht(((p.wl+p.wr)/2, p.wa-.49, p.wz+2.8), (0, -1, -.22), 310, 5, koel)
-    licht((-2, -p.m["stoep_diepte_m"]-1, p.z+2.7), (.75, 1, -.4), 340, 3)
+    # Echte ramen in de kijker: de hal krijgt haar licht van zon en hemel door het glas, niet van hulplampen.
+    echt = bool(getattr(opties, "web", False) and g.get("web", {}).get("ramen_doorzichtig"))
+    if not echt:
+        koel = (.775, .876, 1)
+        licht((0, p.diep/2, p.top+.35), (0, 0, -1), 435, 7, koel)
+        # Weerkaatst raamlicht op de onderste vlakken van de kalkgewelven.
+        for x in (p.l, p.h):
+            licht((x*.74, p.hart, p.kapiteel+1.1), (-x*.04, 0, 1), 181, 5, (1, .906, .789))
+        for x in p.assen:
+            licht((x+2.36, p.d+.75, p.top-2.58), (-.46, 1, -.61), 685, 3.8)
+            licht((x-1.5, p.achter-.62, p.top-2.29), (.23, -1, -.4), 510, 4.1, koel)
+            h = p.kapiteel+(p.na-p.voor)/2-.23-9.83*p.straal
+            licht((x, p.hart, h), (0, 0, -1), 47, .54, (1, .624, .309))
+        licht((0, p.voor+.68, p.kapiteel-.48), (.15, 1, -.41), 403, 5, (.975, .897, .79))
+        licht((p.h-1, p.diep/2, p.kapiteel+1), (-1, -.21, -.47), 385, 4, koel)
+        for x in p.r["raamassen_m"]:
+            licht((x, p.v+.64, p.r["raam_dorpel_m"]+1.35), (.38, 1, -.67), 145, 2.45)
+        licht((0, p.v+.5, p.r["klok_hoogte_m"]), (.1, 1, -.55), 70, 1.7)   # licht door de wijzerplaat
+        licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1.6), (0, 1, -.36), 348, 3, koel)
+        licht((p.wl+1.04, p.wv+1.23, p.wz+2.55), (1, .84, -.04), 250, 3)
+        licht(((p.wl+p.wr)/2, p.wa-.49, p.wz+2.8), (0, -1, -.22), 310, 5, koel)
+        licht((-2, -p.m["stoep_diepte_m"]-1, p.z+2.7), (.75, 1, -.4), 340, 3)
     print(f"INTERIEUR {time.time()-t:.2f} s, hal y={p.v:.3f}..{p.achter:.3f}, vloer {p.z:.3f}")
     if getattr(opties, "web", False):
         # het interieur voor de kijker: materiaal en licht gebakken (zie uitvoer.bak_interieur_web)
         from . import uitvoer
         interieur_uitvoer.proefdruk(binnen)
+        if echt:
+            uitvoer.maak_ramen_doorlatend()
         web = dict(g["web"])
         web["inklap_interieur"] = p.data["web"]["inklap"]
-        uitvoer.bak_interieur_web(scene, binnen, dict(g, web=web), str(Path(opties.uit) / "interieur_web.glb"),
-                                  samples=opties.baksamples, schaal=opties.bakschaal)
+        pad = str(Path(opties.uit) / "interieur_web.glb")
+        with interieur_uitvoer.tegenvlak(B, p):
+            uitvoer.bak_interieur_web(scene, binnen, dict(g, web=web), pad,
+                                      samples=opties.baksamples, schaal=opties.bakschaal, buiten=buiten)
         return
     interieur_uitvoer.beelden(scene, p, B, schil, binnen, buiten, opties, breed)
     if opties.blend:

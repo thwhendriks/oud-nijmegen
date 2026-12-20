@@ -103,6 +103,49 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
             bpy.data.meshes.remove(me)
 
 
+@contextmanager
+def tegenvlak(B, p):
+    """Geef dunne schotten een rug voor de richtingsproef van de webbakker.
+
+    De vrije ruimte tussen de spanten of ín de kiosk is soms groter dan
+    die voor het vlak, bijvoorbeeld vlak achter een zuil. De ruimtetoets
+    keert zo'n vlak dan naar de spouw. Alleen tijdens die toets krijgt
+    het een binnenste blad. Cycles en de GLB zien dat hulpblad niet.
+    """
+    from mathutils import Vector
+    blad = geo.Bouwer().kies("rug_interieur")
+    for mat, punten in B.delen["hal"]:
+        if mat != "kalk":
+            continue
+        # Alleen het pleistervlak, niet de haakse dagkanten.
+        x, y = punten[0].xy
+        if all(abs(q.y-y) < 1e-5 for q in punten):
+            if min(abs(y-v) for v in (p.v, p.d, p.achter)) > 1e-5:
+                continue
+            stap = Vector((0, .045 if y > p.hart else -.045, 0))
+        elif all(abs(q.x-x) < 1e-5 for q in punten):
+            if min(abs(x-u) for u in (p.l, p.h, p.a+p.kop, p.b-p.kop)) > 1e-5:
+                continue
+            stap = Vector((.045 if x > sum(p.assen)/2 else -.045, 0, 0))
+        else:
+            continue
+        blad.vlak(mat, [q+stap for q in punten])
+    # De kap is halfelliptisch. Leg het tegenvlak enkele cm binnen de kap.
+    for mat, punten in B.delen["loketten"]:
+        if mat == "kap" and len(punten) == 4:
+            n = (punten[1]-punten[0]).cross(punten[3]-punten[0]).normalized()
+            blad.vlak(mat, [q-n*.065 for q in punten])
+    ob = render.maak_objecten(blad, {})["rug_interieur"]
+    for soort in ("camera", "diffuse", "glossy", "transmission", "volume_scatter", "shadow"):
+        setattr(ob, "visible_"+soort, False)
+    try:
+        yield
+    finally:
+        me = ob.data
+        bpy.data.objects.remove(ob, do_unlink=True)
+        bpy.data.meshes.remove(me)
+
+
 def proefdruk(binnen):
     """Bewaar het metsel- en loodverband apart van de UV-atlas voor het baklicht."""
     import numpy as np
