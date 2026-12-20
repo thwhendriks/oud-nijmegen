@@ -5,39 +5,63 @@ F65731 = "1892, hal in afbouw. Langs de gevel naar links (−X), windvang links,
 F65730 = "1895, hal vanaf de pleinzijde schuin naar de loketten (−X, +Y). Mannen bij de balie, tegelrijen en zuilen."
 F65733 = "1892, hoog in de hal schuin langs de gewelven naar de vensterwand, zijde onzeker. Tweelichten en breedte van de scheibogen."
 F33161 = "1892, vanuit de hal naar het plein (−Y), middeningang links. Drie assen onder het roosvenster, deurbladen en zuilvoet."
-F33162 = "1892, wachtkamer diagonaal naar drie glasdeuren, buffet rechts. Schaal uit deurbladen en bank. Oriëntatie onbekend, hier naar de perronzijde."
+F33162 = "1892, wachtkamer diagonaal naar drie glasdeuren, buffet rechts. Schaal uit deurbladen en bank. Oriëntatie onbekend, naar de perronzijde in het zuidelijke hoekgebouw."
 ZN36252 = "Archiefjaar 1892, langs de loketten naar −X. Reizigster, schrijfblad, hekken en deuren achterin. Wand wijkt af van F65731, datering onzeker."
 
 [hal]
-bron = "gebouw.toml middenbouw, middenrisaliet en traptoren, F33161 en F65731 (vóór 1930)"
-methode = "Alle negen assen met deuren en bovenramen aan het plein. Vloer op de drempel, binnenblad iets achter de kozijnen. Achterwand op de perronramen. Dikte geschat op ruim een kwart deurbreedte."
-betrouwbaarheid = "C"
-wand_m = 0.43
+bron = "HUA 959-3210, HUA 959-3203, rijksbestek 1034 (1892)"
+methode = "Afgeleid uit de schaal. 3210 op 118 px/m, binnenbladen x 2215–5715, y 2115–3795. 3203 op 59 px/m, x 3118–4857 en y 2955–3798. Afgeronde krantenmaat 30 × 15 m betreft meer dan alleen het vrije vlak. Wand aan de kop 50 px, aan de lange gevel circa 75 px. Werkelijke randen en vloer komen uit de schil."
+betrouwbaarheid = "A"
+lengte_m = 29.66
+diepte_m = 14.24
+kopwand_m = 0.42
+wand_m = 0.64
 plafond_vrij_m = 0.12
 
 [wachtkamer]
-bron = "F33162 (vóór 1930), gebouw.toml linkervleugel en F33035"
-methode = "Drie deuren over de kamerbreedte. Neem de drie traveeën met zonnescherm als aanknopingspunt voor het buffet, plus de hoektravee tot de hal. Zelfde vloer en wandopbouw. Geen plattegrond."
-betrouwbaarheid = "C"
-eerste_travee = 6
+bron = "HUA 959-3203, Wachtk 3e Kl, en F33162"
+methode = "Afgeleid uit de schaal, 59 px/m. Zuidelijk hoekgebouw naast buffet. Binnenwerk x 598–1166, y 2945–3771. Vier zuilassen x 793/982 en y 3176/3541. Positie in het gebouw zeker, plaatsing van het buffet rechts naast de kamer minder zeker."
+betrouwbaarheid = "A"
+breedte_m = 9.63
+diepte_m = 14.0
+assen_x_m = 3.2
+assen_y_m = 6.19
 
 [camera]
 bron = "F65731 en F65730, posities in de middenbouw"
 methode = "Perspectiefpassing op zuilvoeten en kapitelen, rechte verticalen. x vanaf rechter binnenwand, y als fractie van de diepte, oog vanaf de vloer. Verschuiving in beeldbreedten. F33162 bij benadering."
 betrouwbaarheid = "C"
 # afstand wand, fractie, oog, richting in graden, brandpunt in mm, verschuiving x en y
-F65731 = [0.85, 0.382, 2.90, 173, 13.8, 0.022, 0.114]
-F65730 = [0.93, 0.087, 2.10, 157, 23.8, 0.117, 0.080]
+F65731 = [1.75, 0.431, 2.35, 174, 15.9, -0.014, 0.119]
+F65730 = [1.91, 0.094, 1.82, 156, 26.65, 0.085, 0.078]
 
 # Klassen per Blender-object betreffen de herkenbare vorm. Plaats, profielmaten
 # en detaillering zijn schattingen C tenzij anders vermeld. Alle bronnen vóór 1930.
 [zuilen]
-bron = "F65731, F65730 en ZN36252, vier corresponderende kapitelen"
-methode = "Twee dwarsrijen op de flanken van het risaliet. Foto F65731 bij 1100 px breed: binnenste kolommen 425 px uiteen, zijvak circa 230 px. Verdeling 27,5/45/27,5 procent. Voet tot dekplaat circa 345 px, schachtdiameter circa 40 px."
+bron = "HUA 959-3210 en HUA 959-3203, F65730 en F65731"
+methode = "Afgeleid uit de schaal. 3210 hart x 3362/4572 en y 3320/2640, 3203 x 3687/4285 en y 3563/3223. Op 3210 schacht circa 65 px, achthoek 96 px. Twee muurrespondsen op y 3690 en 2250. Vanaf de binnenkant van de pleinwand in de richting van het perron."
 betrouwbaarheid = "A"
-fractie = 0.275
-hoogte_per_overspanning = 0.785
-diameter_per_overspanning = 0.091
+hart_x_m = 10.25
+hart_y_m = 5.76
+eerste_rij_m = 4.03
+diameter_m = 0.55
+voet_m = 0.81
+responds_voor_m = 0.89
+responds_achter_m = 1.14
+
+[peilen]
+bron = "HUA 959-3208 PR, HUA 959-3209 GH, HUA 959-3205 en F33161, F65731. Kranten 1894 via bevindingen.md"
+methode = "Afgeleid uit de schaal. 3208 vloer y 3102 tot balklaag 2758 bij 59 px/m. 3209 y 4856–4135 bij 118 px/m. Dit zijn zijruimten. 3205 vloer bij y 3968, bovendorpel deur y 3785, onderkant hoog glas y 3566, kruin y 3286, hart rond venster y 3212. Gaanderij onder de dorpel, kapiteel afgeleid uit de verhouding tot die gaanderij op F33161. Gewelfkruin volgens de krant. Geen haldoorsnede met maatcijfers."
+betrouwbaarheid = "B"
+verdieping_pr_m = 5.83
+verdieping_gh_m = 6.11
+deur_m = 3.10
+onder_hoog_glas_m = 6.81
+kruin_hoog_glas_m = 11.56
+hart_wijzerplaat_m = 12.81
+gaanderij_m = 6.52
+kapiteel_m = 5.52
+gewelf_m = 15.0
 
 [bogen]
 bron = "F65731 en ZN36252"
@@ -45,29 +69,58 @@ methode = "Middenboog bijna een halve cirkel, zijbogen iets vlakker. Boven de gr
 betrouwbaarheid = "A"
 
 [gewelf]
-bron = "F65733, F65731 en gebouw.toml dakhellingen"
-methode = "Kruisribben met witte onderbrekingen en afhangende sluitknoppen. Negen velden tussen de kolomassen. Welving ingepast onder de kap. Hoogte boven de bogen en indeling buiten beeld onzeker."
-betrouwbaarheid = "B"
-rijzing_m = 2.45
+bron = "HUA 959-3211, rechterhelft gewelfplan, F65733 en HUA beeldbank 152535"
+methode = "Afgeleid uit de schaal. Spiegel om x 3954, lijnen x 4550, 5138 en 5702. Langsassen y 2068, 2438, 2780, 3120 en 3488. Middenbeuk tot y 3810. Per kwartveld een diagonale rib van circa 21 px, gordel circa 30 px. Sluitringen circa 46 en 76 px. Hoogteprofiel van de gewelfkappen is een interpretatie."
+betrouwbaarheid = "A"
+kolommen = 6
+rijen = 4
+ingang_vakken = 2
+rijen_px = [3488, 3120, 2780, 2438, 2068]
+rib_m = 0.18
+gordel_m = 0.25
+kleine_sluitsteen_m = 0.39
+grote_sluitsteen_m = 0.64
 inzet_m = 1.50
 
+[gaanderij]
+bron = "HUA 959-3211, linkerhelft gaanderijplan, F33161 en F65730"
+methode = "Afgeleid uit de schaal. Rand aan plein y 3500 tot binnenwand 3595. Perron y 1916–2062. Op de rand een zuiltje van 40 px per dam. F33161 toont tien tussenruimten per gesmeed hek en krullen. Hekhoogte circa 0,29 travee."
+betrouwbaarheid = "B"
+voor_m = 0.81
+achter_m = 1.24
+stijl_m = 0.34
+hek_m = 0.91
+
 [loketten]
-bron = "F65730, F65731 en ZN36252, vóór 1930"
-methode = "Langs de perronwand, front vóór de achterste zuilenrij. Mannen bij blad als schaal. Bij 1100 px breed is het blad circa 110 px boven de vloer, kroonlijst 290 px en kruin 380 px. Acht vakken geschat uit de bordjes en hekjes. Rondlopende hoeken en gebogen kap."
+bron = "HUA 959-3210, HUA 959-3203, F65730, F65731, ZN36252, kranten 1894"
+methode = "Afgeleid uit de schaal. Vlak achter glas y 2115 tot loketfront y 2772, blad tot y 2821. Ronding vanaf x 3530 en 4394, hoekstraal circa 133 px. Vijf rechte loketten h.o.h. 172 px, twee loketten onder 45 graden. Korte leuningen 99 px en losse beugels 70 px. Hoogten naar personen en deur op F65730. Schrijfblad ongeveer halve loketbreedte naar ZN36252, gespiegeld als invulling C. Eiken betimmering volgens kranten."
 betrouwbaarheid = "A"
+diepte_m = 5.57
+overstek_m = 0.41
+recht_m = 7.32
+hoekstraal_m = 1.13
+stap_m = 1.46
+hek_m = 0.84
+beugel_m = 0.59
 blad_m = 1.08
 lijst_m = 2.95
 kap_m = 0.98
-vakken = 8
-terug_m = 0.78
-binnen_as_m = 0.62
-hoekstraal_m = 0.58
+vakken = 7
 
 [windvang]
-bron = "F33161 en F65731, vóór 1930"
-methode = "Onder de middelste drie assen. Glasdeuren, dichte borstwering en vlakke getande kroon op circa 1,25 maal de deurhoogte. Diepte geschat ten opzichte van het voorste zijvak."
-betrouwbaarheid = "B"
-aandeel = 0.53
+bron = "HUA 959-3210, HUA 959-3203 en F33161, F65731"
+methode = "Afgeleid uit de schaal. Deurtjes aan de halzijde x 3565, 3965, 4365 op y 3835 en 3745. Zijschotten x 3765 en 4165 tot buitendeuren y 4135. Middenlicht recht over circa 226 px, dan 90 px schuin terug. Op F33161 ligt de kroon onder de drie bovenlichten, ongeveer halverwege de hoogte van de kapiteelring, circa 2,78 m boven de vloer. Vlakke kroon en dichte borstwering naar de foto's."
+betrouwbaarheid = "A"
+asafstand_m = 3.39
+middenfront_m = 1.92
+uitbouw_m = 0.76
+zijschot_m = 2.54
+hoogte_m = 2.78
+
+[lambrisering]
+bron = "F33161 en F65730, kranten van 1894"
+methode = "Voor de kijker los van de betimmering. Hoogte tot circa de helft van de deuropening. Makkumer glazuur, patroon en kleuren geïnterpreteerd."
+betrouwbaarheid = "C"
 
 [betimmering]
 bron = "F33161, F65731, ZN36252 en F65730"
@@ -86,9 +139,11 @@ betrouwbaarheid = "B"
 
 [kleur]
 bron = "Tonen van F65730 en F33162, kleurinterpretatie C"
-methode = "Licht kalkpleister, grijsbeige hardsteen en roomwit schilderwerk. Warme bruine beits naar de donkere kozijnen in gebouw.toml. Roestbruin voor de baksteenribben, gepatineerd metaal, melkglas en okerkleurig papier. Lineair RGB."
+methode = "Licht kalkpleister, grijsbeige hardsteen en roomwit schilderwerk. Warme bruine beits naar de donkere kozijnen in gebouw.toml. Roestbruin voor de baksteenribben, gepatineerd metaal, melkglas en okerkleurig papier. Morley-steen warm grijsbeige. Wit marmer ivoor, blauwe steen koel grijsblauw. Makkumer vierpas in gedempt groen, oker en roomwit, enkele blekere vervanging. Bruine vernis met honingkleurige slijtranden. Gewelf lichter dan wand met grijsbruin vuil. Glas licht grijsgroen met warmer en koeler gekleurde ruitjes. Kleuren, verwering en motieven zijn invulling C. Lineair RGB."
 betrouwbaarheid = "C"
-steen = [0.42, 0.35, 0.27]
+gewelfkalk = [0.68, 0.617, 0.514]
+kalk = [0.615, 0.552, 0.455]
+steen = [0.476, 0.409, 0.323]
 snijwerk = [0.56, 0.47, 0.35]
 voet = [0.24, 0.21, 0.18]
 voeg = [0.21, 0.17, 0.13]
@@ -105,42 +160,25 @@ marmer = [0.71, 0.65, 0.53]
 kap = [0.245, 0.128, 0.066]
 
 [tegels]
-bron = "F65730, F65731 en F33161"
-methode = "Vierkante tegels van circa 0,7 schachtdiameter, afwisselend warmgrijs en ivoor. Ruitmotief in de lambrisering, geïnterpreteerd als donkergroene en okerkleurige tegels. Vloer wachtkamer als planken naar F33162."
+bron = "HUA 959-3210, F65730, F65731, F33161 en beschrijving 1894"
+methode = "Afgeleid uit de schaal. Tien vakken in de vrije strook naast het plaatsbureau circa 500–540 px, een smalle kantstrook van circa 27 px. Op de foto vierkante platen. Wit marmer, blauwe steen en Makkumer tegels uit de kranten. Maat van het ruitmotief geschat uit de deur op F33161."
 betrouwbaarheid = "B"
-per_diameter = 0.70
+plaat_m = 0.44
+bies_m = 0.23
+ruit_m = 0.135
 
-# Onderstaande toelichting verantwoordt de maatkeuzes in interieur*.py.
-# Technische speling, onderverdeling van bogen en camerastandpunten zijn geen
-# historische maten. Profielen en ornamenten zijn schematisch.
 [afleiding]
 bron = "F65730, F65731, F65733, F33161, F33162, ZN36252 en de pasproef tegen de gebouwde gevel"
 betrouwbaarheid = "C"
 methode = """
-De 12 cm onder de goot is een gekozen marge binnen het gevelprofiel.
-De voet en het kapiteel van de hal zijn elk ongeveer een schachtdiameter
-hoog op F65731. Op F65733 zijn de lichte banden ongeveer half zo hoog als
-de donkere vakken. De bovenbogen worden verdeeld over de ruimte tussen
-kolom en wand. De ribben zijn circa een derde schachtdiameter breed. Bij
-de middenboog is tussen dekplaat en gewelfkruin ruwweg een halve overspanning
-boven de boog beschikbaar. De geschatte welving is daarom verdeeld in 2,45 m
-extra hoogte en 1,50 m afloop in de hoeken, begrensd door de kap.
-Het loketfront loopt op F65731 ruim een schachtdiameter vóór de kolomassen.
-De eindwanden blijven ongeveer een diameter binnen die assen om de sokkels
-vrij te laten. De ronding wordt geschat op dezelfde schaal. Op F65730 zijn
-de bordjes circa driekwart baliehoogte, het hek bijna even hoog als het blad,
-de tussenruimte tussen de hekjes een loketbreedte.
-De windvang vult op F65731 ongeveer de helft van het eerste zijvak. Op F33161
-is de dichte onderzijde ongeveer een kwart van de hoogte. Het aantal glasvakken
-is geschat uit de zichtbare delen. Hanghoogte van de bollen naar ZN36252
-(ongeveer halverwege kapiteel en boogkruin, ophanging vereenvoudigd).
-Op F33162 delen de twee liggers de breedte ongeveer in drieën. De rijen zijn
-in de diepte geschat uit de volgorde van de kolommen, doorsnede circa een vijfde
-deurbladbreedte, bankhoogte iets minder dan de helft van de buffetbladhoogte.
-De binnenpui is circa een deurblad vóór de perronwand geplaatst. De kleine
-openingen boven het buffet zijn weergegeven als donkere nissen. De planken,
-roeden, paneelverdeling, beslag, kapitelen en lijstdikten zijn op het oog
-verdeeld binnen deze maten. Er zijn geen opmetingen van de detaillering.
+De 12 cm onder de goot is speling. Hoogte van de zijgewelven en de
+vorm van de gewelfdoorsnede zijn geschat uit F65733. Voor profileringen
+zijn de doorsneden van zuilen, ribben en sluitringen als eenheid gebruikt.
+De gebogen kap met palmetten en glasverdeling volgt F65730 en ZN36252.
+De hoogte van het loketblad is uit de reizigers geschat, die van de
+portaaldeuren uit de voordeur en F33161. De lambrisering beslaat ongeveer
+de onderste helft van een deur. De lamp hangt met de onderkant nabij de
+kapiteelhoogte. De betimmering van de wachtkamer volgt F33162.
 """
 
 [masker]
@@ -171,6 +209,13 @@ baksteenlagen per donkere band op de ingezette zuiltjes, F65733 lichtere
 lint- en stootvoegen op de gewelfribben. Geschat laagritme 67 mm met
 stenen van gemiddeld 184 mm, aangepast aan de omtrek. F33162 toont
 uitbuikende gekrulde bladranden op witgeschilderde kolommen.
+F33161 toont drie lichtjes in de bovenlichten, het middelste hoger.
+Het opalen uurwerk is vanaf de hal gespiegeld met twaalf medaillons en
+de schrijfwijze IIII. De zes brede en zes smalle punten volgen de foto.
 Kleur van lood, blauwgrijs ijzer en glimmend geelkoper en het verschil
 tussen koel invallend licht en warm opaalglas zijn vrije interpretaties.
 """
+
+# Technische vereenvoudiging van alleen de webkopieën op een telefoon.
+[web]
+inklap = { betimmering = 0.23, bogen = 0.41, zuilen = 0.48, lampen = 0.44, gewelf = 0.43, loketten = 0.78, windvang = 0.94 }

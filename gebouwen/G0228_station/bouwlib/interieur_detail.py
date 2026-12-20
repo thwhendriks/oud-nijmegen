@@ -20,7 +20,9 @@ def vloeiend(reeks, n=4):
 def buis(B, mat, pad, r, n=8, breedte=1):
     """Doorlopend profiel met eventueel variabele straal en afgeplatte doorsnede."""
     ps = [Vector(q) for q in pad]
-    if isinstance(r, list) and len(pad) <= 10:
+    if B.detail == 1:
+        n = min(n, 5)
+    elif isinstance(r, list) and len(pad) <= 10:
         ps, r = vloeiend(ps), vloeiend(r)
     vorig = None
     for i, p in enumerate(ps):
@@ -171,14 +173,14 @@ def beeldhouwwerk(binnen, p, klei):
         for f in me.polygons:
             f.use_smooth = True
         afdrukken = []
-        for x in (p.a, p.b):
+        for x in p.assen:
             for y in (p.voor, p.na):
                 for i in range(4):
                     hoek = i*pi/2 + (pi/4 if naam == "masker" else 0)
                     afdrukken.append((x, y, p.kapiteel, hoek, p.straal))
             if naam == "masker":
                 for s in (-1, 1):
-                    afdrukken.append((x-s*.154, p.diep/2, p.kapiteel+(p.na-p.voor)/2+.57,
+                    afdrukken.append((x-s*.154, p.hart, p.kapiteel+(p.na-p.voor)/2+.57,
                                       s*pi/2, p.straal*.82))
         for i, (x, y, z, a, r) in enumerate(afdrukken):
             k = ob if not i else ob.copy()
@@ -194,6 +196,8 @@ class Steenlaag(list):
 
 def metsel(B, pad, r, materialen, n):
     """Rol het verband rond een rechte of gebogen pijler, met hele stenen rondom."""
+    if B.detail == 1:
+        n = min(n, 12)
     ps = [Vector(q) for q in pad]
     a = (ps[-1]-ps[0]).cross(geo.Z).normalized()
     if not a.length:
@@ -204,6 +208,8 @@ def metsel(B, pad, r, materialen, n):
         t = (ps[min(i+1, len(ps)-1)]-ps[max(i-1, 0)]).normalized()
         b = t.cross(a)
         rand = [p+r*(a*cos(j*2*pi/n)+b*sin(j*2*pi/n)) for j in range(n)]
+        if i == 0:
+            B.vlak("steen", rand[::-1])
         if i:
             eind = lengte+(p-ps[i-1]).length
             for j in range(n):
@@ -214,10 +220,19 @@ def metsel(B, pad, r, materialen, n):
                 B.v.append((materialen[i-1], vlak))
             lengte = eind
         vorig = rand
+    B.vlak("steen", rand)
 
 
 def bekleed(me, vlakken):
     """Lokale meters per band of per raam. Koppel vóór het lassen van hoekpunten."""
+    hout = ("lijst", "kap", "eiken")
+    if any(mat in hout for mat, pts in vlakken):
+        slijtrand = me.attributes.new("Slijtrand", 'FLOAT_VECTOR', 'CORNER')
+        for f, (mat, pts) in zip(me.polygons, vlakken):
+            if mat in hout and len(pts) == 4:
+                w, h = (pts[1]-pts[0]).length/2, (pts[3]-pts[0]).length/2
+                for i, (a, b) in zip(f.loop_indices, [(-w,-h),(w,-h),(w,h),(-w,h)]):
+                    slijtrand.data[i].vector = (a/w if w else 0, b/h if h else 0, 0)
     if not any(mat in ("matglas", "rib") for mat, pts in vlakken):
         return
     laag = me.uv_layers.new(name="Verband", do_init=False)

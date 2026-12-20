@@ -1,5 +1,15 @@
 # Interieur station G0228 · issue 2
 
+## Overdracht 19–20 december 2026 · GPT-6 (Codex)
+
+Vóór overname van 115b0c7 de negen lokale coderegels vergeleken met
+525f4a0. De gecorrigeerde loketkam (eigen hoekvariabele), adaptieve
+bemonstering en paletkeuze waren daar al overgenomen. Lokaal vastgelegd
+vóór samenvoegen. De tien oudere renders van 19 december (17.25–17.46,
+samen 1.284 s op Metal) en de GLB zijn lokaal apart gezet. De opgetrokken
+hal, wijzerplaat, webuitvoer en opnieuw gerenderde voorbeelden van de
+buitenbranch zijn de gekozen uitgangstoestand voor het bestekonderzoek.
+
 ## 19 december 2026 · ronde 1 · GPT-6 (Codex)
 
 Van 15.58 tot circa 16.03 (CET). Buitenkant 3f22396 opgehaald. Zes foto's
@@ -242,3 +252,158 @@ Sindsdien gewijzigd in de code van het interieur:
   het ronde venster.
 - `interieur.controleer`: in de middelste strook geldt het dwarsdak van het risaliet.
 - Nieuwe standpunten `F33161` en `wijzerplaat`; nieuwe optie `--interieur --web`.
+
+## 20 december 2026 · ronde 8 · GPT-6 (Codex) · bestek en meubilair
+
+10.04–10.11 CET. Na fetch de eigen coderegels vastgelegd en de buitenbranch
+115b0c7 samengevoegd. Geen conflict. Op het logboek na exact dezelfde
+toestand als ronde 10 van de buitenkant. Het verslag van de overdracht
+staat bovenaan. De nieuwe schil is nog niet vrijgegeven.
+
+**Nagelezen op de scans van rijksbestek 1034 uit 1892.** De coördinaten in
+interieur.toml zijn pixels vanaf de linkerbovenhoek van het volledige
+blad. HUA 959-3210 geeft 29,66 × 14,24 m, 3203 ongeveer 29,47 × 14,29 m.
+De afleesfout, scheefstand en papierkrimp maken de laatste decimalen
+onzeker. De krantenmaat 30 × 15 m is afgerond. Het hoogteverschil tussen
+vloer en balklaag op 3208 PR en 3209 GH is respectievelijk 5,83 en 6,11 m.
+Dit zijn geen doorsneden door de vestibule. Voor de hoogte in de hal
+daarom ook 3205, de krantenmaat van 15 m en de fotoproporties gebruikt.
+
+| Onderdeel | Oud | Bestek en fototoets |
+|---|---|---|
+| Zuilen | 9,50 × 7,20 m op de gevelassen | 10,25 × 5,76 m, Ø 0,55 m, vier vrij en vier tegen de wand |
+| Plaatsbureau | Acht loketten in één lijn | Vijf in het vlak en twee schuin in de bocht, blad 0,41 m diep |
+| Tochtportaal | Rechthoekige kast | Drie portalen met zijschotten en een geknikt middenfront |
+| Gaanderij | Lijst van 0,35 m | 0,81 m aan plein, 1,24 m aan perron, kolommen op de rand |
+| Gewelf | Negen grote vakken | 3211 gespiegeld om x 3954, zes bij vier plus twee boven de toegang |
+| Wachtkamer | Travee 6–9 van de vleugel | HUA 959-3203, zuidhoek, vier zuilen naast het buffet |
+
+F65730 en ZN36252 tonen langere, doorlopende wachtrijhekken dan de
+losse beugels op 3210. Daarom de bladmaat en loketverdeling van het
+bestek aangehouden en de hekken naar de foto's verlengd. Na de proef
+een schrijfblad bij de hoek en bredere stijlen bij de deuren toegevoegd.
+HUA 152535 bevestigt de blindbogen en ribben. De stutten en de noodloketten
+van 152540 zijn van na de oorlog en zijn weggelaten.
+
+Voorlopig getest op de oude openingen van middenbouw en perronzijde.
+De oude ondiepe nis mist in de proef van F33161 twee hoge lichten.
+F65730 toont de teruglopende balie. Aan de zuidhoek nu drie ramen aan het
+plein, drie aan de kop en drie aan het perron in de oude schil. Wijzigingen
+voor de nieuwe schil gemeld in #1. Bouw 4,19 s, werkrenders F65730 14,2 s
+en F33161 14,5 s op Metal. Volgende ronde de vakken, balustrade en materialen.
+
+## 20 december 2026 · ronde 9 · GPT-6 (Codex) · gaanderij, gewelf en materialen
+
+10.12–10.22 CET, na fetch en merge nog op buitenkant 115b0c7. Fase 1.
+HUA 959-3211 links geeft de rand van de gaanderij en de tussenkolommen,
+rechts de ribassen. Het plan om de as gespiegeld. Het model heeft 24
+kruisgewelven en twee extra boven het tochtportaal. Twaalf lobben om
+de sluitknop. De uiteinden van de ribben en hun ondersteuning moeten
+na vrijgave van de schil nog op de definitieve muurdammen worden getoetst.
+
+**Proefbeelden op de vorige schil.** F65733 laat in het gewelf kleine
+knoppen en grotere rozetten zien, nu onderscheidbaar. De ribben zijn nog
+regelmatiger van kleur dan op de opname. Aan de hand van F65731 het
+kader verruimd om de zuilvoeten te zien. Op F33161 staat de wijzerplaat
+links van de nabije zuil. Daarvoor naar de zuidzijde verplaatst. De foto
+laat van binnen de achterkant van de Romeinse cijfers zien (IIII bij vier),
+twaalf medaillons, een ster en driedelige bovenlichten met hoger midden.
+De eerste versie had een rib voor de klok, de volgende de camera in het
+plaatsbureau. Beide gecorrigeerd. De laatste twee werkrenders tonen de
+klok vrij. Bij de koppen 42 cm wand aangehouden en bij de lange gevels
+64 cm. Nu weer tien openingen aan de hoofdingang, inclusief de klok.
+De oude drie deuren per zijvak blijven afwijken van 3210 en F33161.
+De verplaatste wachtkamer sluit aan op het zuidelijke paviljoen en de
+perronzijde. Geen nieuwe vraag aan de buitenkant.
+
+**Materialen.** De krant en het plan leveren de materiaalsoorten en
+de verdeling van de platen. De vierpas, vervangingen, slijtage en tinten
+zijn invulling C. Variatie per tegel en per marmerplaat, een glazuurnet,
+dofgelopen routes en glansverschil bij de loketten. Lichtere slijtplekken
+in de vernis, contactvuil en gereedschapssporen in Morley-steen, vakgewijze
+kalk en roet boven de lampen. Lichte kleurschommeling en golf in het glas.
+
+Eerste bouw gestopt op de breedte van het oude dwarsdak. Ribben daarop
+begrensd. Bouw daarna circa 6 s, laatste toets op 389.977 vlakken. Cycles
+op Metal, werkkwaliteit. Achtereenvolgens 19,3 / 18,1 / 17,6 s voor
+F65731, F33161 en kapiteel, 17,4 / 17,0 / 17,3 s voor F65733, F65731
+en F33161. Daarna 17,9 / 12,6 / 17,5 s voor F33161, wijzerplaat en hal.
+Nog twee proeven van F33161 en wijzerplaat 17,1 / 16,8 en 16,6 / 18,3 s.
+Volgende stap is de overdracht naar de webuitvoer voorbereiden en de
+vastlegging van de schil in #2 afwachten.
+
+## 20 december 2026 · ronde 10 · GPT-6 (Codex) · webproef
+
+10.23–10.29 CET, na fetch en merge op 115b0c7, fase 1. Voor de kijker
+aparte profielen en een eigen attribuut voor metselverband en loodglas,
+zodat de belichtingsatlas de textuurcoördinaten intact laat. De planken
+van de wachtkamer horen nu bij de kamer en vallen buiten de webselectie.
+Geen wijziging aan aansluitingen. Na een eerste deelproef (37 s) van
+221.246 naar 142.872 driehoeken (54 s), daarna meer vorm teruggebracht
+in o.a. lamp, loketten en zuilen. Proef op halve textuurresolutie met
+drie monsters, 185.745 driehoeken en elf texturen. Bouw 4 s, bak 75 s.
+GLB teruggelezen en vergeleken met F65730. Kapitelen blijven herkenbaar,
+de lamp en de kap staan te ver links, de tegelplint is in de kijker erg
+vaag. Inmiddels is 52db861 vrijgegeven in #2. Volgende ronde de hal
+inpassen en het beeld opnieuw controleren op de nieuwe openingen.
+
+## 20 december 2026 · ronde 11 · GPT-6 (Codex) · hal op de vastgelegde schil
+
+10.29–10.38 CET. Na ‘Schil vast’ in #2 fetch en merge van 52db861.
+Geen conflicten. De nieuwe achtergevel loopt door tot de top van het
+dwarsdak. De uitsparing in de vloer voor de vroegere torenpositie en de
+selectie die losse gevelbanden verborg zijn vervallen. Niets aan de
+buitenbouw veranderd.
+
+**Pasproef en tekening.** De volle schil geeft binnenwerks 29,76 bij
+14,22 m, ten opzichte van 29,66 bij 14,24 m op 959-3210. De kroon van
+het middelste gewelf ligt 15 m boven de vloer van +0,75. De vloer volgt
+de drempels aan het plein. Naar het perron vangt een natuurstenen dorpel
+het verschil van 5 cm op. Links en rechts zes openingen, in het portaal
+tien plus twee zijvensters. Perron negen deuren, zes zijlichten en drie
+hoge middenvensters in de uitstekende topgevel. Het binnenblad volgt het
+glas, inclusief de ronding onder de klok. De wachtkamer in het zuidelijke
+hoekgebouw is nu 9,63 bij 14,06 m, met drie openingen per buitenwand.
+
+Eerste geometrische toets op kruisende driehoeken (BVH) liet de neggen
+het buitenglas raken. Bij twee hoge ramen kruiste de perronkap ook het
+binnenblad. Aansluiting van de buitenkant gemeld in #1 bij 959-3206 en
+959-3221. Binnenblad 3 mm vrijgehouden van buitenglas, aan het perron
+minstens 25 mm vóór de kap. Daarna nul contacten met de buitenbouw.
+462.220 vlakken en 36 begrenzingen van de reliëfs binnen de schil.
+Zuidelijke gevel in het geheugen op −15,80 in plaats van −15,30 m
+gezet. De binnenwand ging van −14,88 naar −15,38 m. Na terugzetten weer
+29,76 m lang. Zonder --interieur beide builds 46.612 buitenvlakken met
+gelijke SHA-256 over hoekpunten, vlakken en materiaalnamen (52a9bcf5…).
+
+**Vergelijkingen op werkkwaliteit.** De beeldverhouding is breder dan die
+van het archief. De foto's geven de uitvoering, het bestek het ontwerp.
+
+- F65731 langs de grote scheiboog. De eerste opname toonde veel te veel
+  vloer en zijwand. Lager en dichter bij de zuilen gaan staan, brandpunt
+  van 12,65 naar 15,9 mm. Windvang links, loket rechts en drie bogen
+  passen nu binnen de twee buitenste steunen. De foto toont afbouw,
+  met losse kabels en een ladder. Hier hangen de latere lampen van F65730.
+- F65730 schuin op het bureau. Zuil eerst vrijwel voor het linker loket.
+  Kader opgeschoven tot alle zeven loketten leesbaar zijn. Tweede rij
+  blinde bogen en hek op de kopwand toegevoegd. De kap heeft meer glans
+  dan op de opname, het hout is lichter en de achterwand blijft onzeker.
+- F33161 richting plein. Vanuit het eerste punt viel de klok achter het
+  kapiteel. Nu links ervan. De 3,35 m hoge tochtpui dekte de drie
+  bovenlichten af. Kroon naar circa 2,78 m, de helft van de kapiteelhoogte
+  op de foto. De bovenlichten zijn weer zichtbaar. In de rechthoekige
+  sparingen van de schil zijn de kopjes minder hoog dan op de foto.
+  De stuclagen en de lichtval zijn rustiger dan de zonvlekken op het origineel.
+- F65733 hoog bij de gaanderij. Vanaf de andere kop nu tweelichten links,
+  scheiboog en bundels rechts. Meer strijklicht en kraagstenen onder de
+  ribben. De foto toont een nabije zuil rechts die in dit bredere kader
+  buiten beeld valt. De roodbruine ribben zijn een kleurkeuze C.
+- F33162 als controle van de verplaatsing. Vier kolommen en drie
+  perrondeuren. Het buffet is een vereenvoudiging.
+
+Bouw 7,37 / 7,39 / 7,53 s. Metal, drie proefreeksen van vijf, zeven en
+acht beelden, respectievelijk 74,7 / 113,7 / 123,1 s. De tegelplint
+verdween bij het vereenvoudigen in het webmodel. Met een eigen atlas
+(30 s proef) blijft de vierpas leesbaar. Tot slot de aanzetten onder de
+gaanderij aangevuld en de vloer in de opengewerkte wachtkamer behouden.
+Volgende ronde eindbeelden en webmodel opnieuw opbouwen en toetsen.

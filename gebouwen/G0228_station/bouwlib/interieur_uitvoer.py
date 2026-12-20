@@ -5,11 +5,6 @@ import bpy
 from . import geo, render, uitvoer, interieur_detail
 
 
-def losse_band(p, mat, punten):
-    return (mat in ("natuursteen", "hardsteen") and min(q.y for q in punten) >= 0
-            and max(q.z for q in punten) < p.m["hoogte_goot_m"])
-
-
 @contextmanager
 def opname(p, B, schil, binnen, buiten, naam, klei):
     selectie = geo.Bouwer()
@@ -25,8 +20,6 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
         selectie.kies("snede")
         for deel in ("middenbouw", "middenrisaliet", "luifel", "perronzijde"):
             for mat, punten in schil.delen[deel]:
-                if deel == "middenrisaliet" and losse_band(p, mat, punten):
-                    continue
                 if deel == "perronzijde" and min(q.y for q in punten) > p.diep+.31:
                     continue
                 selectie.vlak(mat, punten)
@@ -39,10 +32,10 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
         # De begrenzingen komen uit het glas dat de snijlijn kruist.
         openingen = sorted((min(q.z for q in punten), max(q.z for q in punten))
                            for mat, punten in B.delen["hal"]
-                           if mat == "matglas" and max(q.y for q in punten) < 0
+                           if mat in ("matglas", "uurglas") and max(q.y for q in punten) < 0
                            and min(q.x for q in punten) < .23 < max(q.x for q in punten))
         for i, (_, onder) in enumerate(openingen):
-            boven = openingen[i+1][0] if i+1 < len(openingen) else p.top
+            boven = openingen[i+1][0] if i+1 < len(openingen) else p.midtop
             selectie.doos("steen", .23, -p.r["voorsprong_m"], onder, .234, p.v, boven)
     elif kaart:
         verborgen.extend([*buiten.values(), *binnen.values()])
@@ -50,10 +43,10 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
         for deel, vlakken in B.delen.items():
             selectie.kies(deel)
             kleur = "betr_"+p.data[deel]["betrouwbaarheid"]
-            for _, punten in vlakken:
+            for mat, punten in vlakken:
                 if deel in ("hal", "betimmering") and min(q.y for q in punten) < p.d+.4:
                     continue
-                if deel in ("wachtkamer", "buffet"):
+                if deel in ("wachtkamer", "buffet") and mat != "planken":
                     if min(q.y for q in punten) < p.wv+.24 or min(q.z for q in punten) > p.wtop-.48:
                         continue
                 selectie.vlak(kleur, punten)
@@ -69,9 +62,6 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
         verborgen.append(buiten["middenrisaliet"])
         selectie.kies("opname")
         for mat, punten in schil.delen["middenrisaliet"]:
-            # Losse speklagen onder het dwarsdak, gemeld in #2.
-            if losse_band(p, mat, punten):
-                continue
             if entree and deuropening(punten):
                 if mat in ("glas", "deur") or (mat == "kozijn" and all(abs(q.x) < .1 for q in punten)):
                     continue
@@ -111,6 +101,31 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
             me = obj.data
             bpy.data.objects.remove(obj, do_unlink=True)
             bpy.data.meshes.remove(me)
+
+
+def proefdruk(binnen):
+    """Bewaar het metsel- en loodverband apart van de UV-atlas voor het baklicht."""
+    import numpy as np
+    for ob in binnen.values():
+        me = ob.data
+        uv = me.uv_layers.get("Verband")
+        if uv is None:
+            continue
+        coords = np.zeros((len(me.loops), 3), dtype=np.float32)
+        vlak = np.empty(len(me.loops)*2, dtype=np.float32)
+        uv.data.foreach_get("uv", vlak)
+        coords[:, :2] = vlak.reshape(-1, 2)
+        me.uv_layers.remove(uv)
+        attribuut = me.attributes.new("Patroon", 'FLOAT_VECTOR', 'CORNER')
+        attribuut.data.foreach_set("vector", coords.ravel())
+    for naam in ("matglas", "rib"):
+        nt = bpy.data.materials[naam].node_tree
+        voor = next(n for n in nt.nodes if n.type == "UVMAP")
+        na = nt.nodes.new("ShaderNodeAttribute")
+        na.attribute_name = "Patroon"
+        for link in list(voor.outputs[0].links):
+            nt.links.new(na.outputs["Vector"], link.to_socket)
+        nt.nodes.remove(voor)
 
 
 def exporteer(binnen, pad):
@@ -298,7 +313,7 @@ def legenda(scene, camera, naam, p):
         letter(-.47, .077, "Middenrisaliet", .018)
         roos, dorpel = p.r["klok_hoogte_m"], p.r["raam_dorpel_m"]
         luifel = p.luifel["hoogte_rand_m"]
-        peil(roos, -p.r["voorsprong_m"], f"Hart roosvenster    +{roos:.2f} m")
+        peil(roos, -p.r["voorsprong_m"], f"Hart wijzerplaat    +{roos:.2f} m")
         peil(dorpel, p.v, f"Raamdorpel    +{dorpel:.2f} m")
         peil(luifel, -p.r["voorsprong_m"]-p.luifel["uitsteek_midden_m"],
              f"Luifelrand    +{luifel:.2f} m")
@@ -315,8 +330,8 @@ def legenda(scene, camera, naam, p):
         letter(-.168, -.233, "Deels afgeleid", .015)
         letter(.024, -.235, "C", .024, "C")
         letter(.049, -.233, "Verondersteld", .015)
-        letter(.266, -.228, "Kleuren en plaatsing onzeker", .012, "grijs")
-        letter(.266, -.246, "Bronfoto's uit 1892–1895", .012, "grijs")
+        letter(.266, -.228, "Kleuren geïnterpreteerd", .012, "grijs")
+        letter(.266, -.246, "Bestek 1892 en archieffoto’s", .012, "grijs")
     try:
         yield
     finally:
