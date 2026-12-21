@@ -1109,6 +1109,15 @@ de GLB en de lichtere uitvoering voor de browser.
   schaduwrand onder elke rij. Donkerder en matter (ruwheid 0,62-0,84). Ook op de spitsjes van de dakkapelletjes.
   Vanaf het standpunt van GN8177 is de spits nu donker en egaal, zoals op de foto. `lei` op de andere daken
   is ongewijzigd.
+- Na opmerking van Tim ("nog iets te perfect") gekeken hoe anderen dit doen: dakgeneratoren voor Blender (Roof
+  Builder, [Gn] Procedural Roof Generator), Substance (Tile Sampler, Tile Generator) en anti-herhalingstechnieken
+  (stochastische tegels, grote variatie in toon en ruwheid). De gemene deler: een eigen nummer per tegel, daaruit
+  willekeurige breedte, verschuiving, kanteling, dikte, toon en ruwheid; onregelmatige, afgebroken randen bij een
+  deel van de tegels; vuil en schaduw die de hoogte volgen; grote zachte vlekken. Echte natuurleien hebben
+  bovendien een gespleten oppervlak, wisselende dikte en gemengde breedtes. `lei_spits` bouwt nu een eigen
+  rooster in plaats van het bakstenenpatroon, met per lei een eigen nummer (white noise op rij en kolom). Daarmee:
+  gemengde breedte, rafelige onderrand, af en toe een afgebroken hoek, eigen dikte, kanteling, toon en glans,
+  gespleten oppervlak en een flauwe golving van het vlak. Geen extra geometrie, dus het webmodel blijft gelijk.
 - De ingezwenkte voet is slanker dan de oude kegel. Daardoor kwamen bij de zuid- en noordtoren de bovenste
   spleetramen van de schacht door de spits heen (ze liepen tot 0,5 m boven de dakvoet). Die lopen nu tot onder
   de gootlijst; wat eronder zichtbaar was, blijft gelijk.

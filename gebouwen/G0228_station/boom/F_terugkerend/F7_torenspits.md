@@ -89,10 +89,17 @@ staat in `gebouw.toml`.
   punt van de lelie of de windvaan staat op `hoogte_top_m`; de afstanden in de bekroning schalen mee.
 - Dakkapelletjes op de hoogte van GN8177 (onderkant 1,5 m boven de dakvoet), op verzoek van Tim (#56); de
   tekening geeft 2,46 m. Vorm en maten van de tekening.
-- Materiaal `lei_spits` (`bouwlib/materialen.py`, op verzoek van Tim, #56): kleine leien van 0,20 bij
-  0,11 m in verspringende rijen, per dakvlak gelegd (horizontaal langs het vlak, verticaal de hoogte), zodat de
-  rijen rondom doorlopen. Donker en mat zoals op GN8177, met een enkele lichtere vervangen lei. Leimaat en
-  kleur C. Het gewone `lei` op de andere daken blijft ongewijzigd.
+- Materiaal `lei_spits` (`bouwlib/materialen.py`, op verzoek van Tim, #56): oude natuurleien in rijen van
+  0,11 m, per dakvlak gelegd (horizontaal langs het vlak, verticaal de hoogte), zodat de rijen rondom
+  doorlopen. Elke lei heeft een eigen nummer, en daaruit volgt de variatie, zoals in tegel- en dakgeneratoren
+  gebruikelijk:
+  - gemengde breedte (0,6-1,4 maal 0,20 m) en verspringende voegen;
+  - per lei een eigen dikte, kanteling, toon en glans;
+  - een onderrand die niet precies op de lijn ligt en rafelt, en bij ongeveer een op de acht leien een
+    afgebroken hoek;
+  - een gespleten, golvend oppervlak, grote zachte vlekken in toon en ruwheid, en een flauwe golving van het
+    hele vlak.
+  Leimaat en kleur zijn C. Het gewone `lei` op de andere daken blijft ongewijzigd.
 - Voet = straal van de muur in het model plus het overstek van de tekening. Bij de traptoren steekt de
   gootlijst van de schacht nu 0,12 m uit in plaats van 0,22 m, zodat hij onder de voet blijft.
 - Driehoeken per spits met bekroning en dakkapelletjes: traptoren 1.754, zuidtoren 2.006, noordtoren 2.016
