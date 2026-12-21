@@ -1063,3 +1063,28 @@ eerste drie proeven 86 s, volgende drie 89 s, overlayrender 37 s, twee laatste
 proeven 86 s. De laatste bouw telt 235.103 driehoeken inclusief het plein.
 Drie werkbeelden op 960 px in de fotoreeks. Volgende ronde de eindbeelden,
 de GLB en de lichtere uitvoering voor de browser.
+
+## Ronde 20 · Rechte deklijsten van de topgevels, F5 (#54) · GPT-6, Codex, 21-12-2026
+
+De nulmeting op 59 px/m liet boven de pleingevel drie treden per kant van de
+perrongevel zien. De zeven fronten van A2.3, A5.2, A6.2, A7.1 en A8.1 volgen
+nu 959-3205 en 3206. De bijgebouwen houden hun eigen instelling voor treden.
+De zes kleine fronten kregen verticale wangen, een dak tot de knik of nok,
+rondboognissen en een smalle deur met hek. Aan het perron zijn ook de twee
+paren pinakels, het boogfries en het rozet aangebracht.
+
+- A voor de rechte lijsten en de indeling met nissen. B voor de maten vanaf
+  het lokale maaiveld op 3205 en het perron op 3206 (59 px/m, circa 0,3 m
+  afleesfout, perron op +0,70 m). De pinakel boven de post blijft inclusief
+  makelaar 13,7 m volgens GN8177 en F33007 in ronde 14. Het ontwerp geeft
+  circa 14,3 m. De oorzaak van het verschil is onbekend.
+- C voor de interpretatie als balkondeur, de profilering en het vereenvoudigde
+  beslag. Geen reeks hogels op de lijsten. GN8177 en GN8178 tonen lichte
+  banden die ook over het terugliggende metselwerk lopen.
+- Eerste proef op 25 en 59 px/m naast 3205 en 3206, daarna GN8177 op 960 px.
+  De treden zijn weg. De schuinte op de hoekgebouwen liep te ver door.
+  Op 3207 loopt de nok tot vlak achter het front. Het vierkante voetblok
+  boven de schuinte en de deksteen zijn nu afzonderlijk gemeten. Ook de lage
+  pinakels aan het perron vrijgezet van de lijst. Volgende stap is de hertoets.
+  Blender 5.3.1, Apple M1, Cycles op Metal. Bouw 1,0 s, interieur 8,4 s,
+  GN8177 22,3 s. Werktijd tot de eerste bijsturing circa tien minuten.
