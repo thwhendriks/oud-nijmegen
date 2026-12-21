@@ -23,6 +23,7 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 | F65733 | 1892 | hoog langs de gewelven naar de vensterwand | vorm van de kappen, ribben |
 | F65731 | 1892 | ribben van donkere baksteen met lichte blokken; geen zichtbare lengterib | ribben, kleur |
 | HUA-beeldbank 152535 | 1945-1947 | gewelven verwoest; aanzetten en bogen nog zichtbaar | aanzetten |
+| F65729 | 1895 | gewelven boven de kopwand en de gaanderij, met hangende ornamenten | ribben, ornament, gewelfjes (W26, W27) |
 
 ## Wat we weten
 
@@ -39,7 +40,10 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 
 ## Waarnemingen
 
--
+| Nr | Wat | Foto en plek | Waarom |
+|---|---|---|---|
+| W26 | Waar de ribben van donkere baksteen samenkomen, achterin bovenin, hangen uitgehakte knoppen met loofwerk naar beneden. | F65729, x 590-790, y 110-330 en x 760-920, y 440-640 | ornament dat het model mist |
+| W27 | De traveeën van de gaanderij hebben eigen kleine ribgewelven, achter de zuiltjes op de rand. Ook de beschilderde nissen van de kopwand hebben een klein ribgewelf (W33). | F65729, x 600-950, y 80-560 | vorm van de gewelven boven gaanderij en nissen |
 
 ## Het model nu
 

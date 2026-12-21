@@ -55,13 +55,14 @@ Let bij het kiezen op: scherpte, een recht standpunt, mensen of voertuigen voor 
 | x | 1935 | prentbriefkaart | F33189 | Het Station van de Nederlandse Spoorwegen. | [archief](https://hdl.handle.net/21.12122/224280) |
 | x | 1935 | prentbriefkaart | F97122 | Het station van de Nederlandse Spoorwegen; Op de voorgrond het tram wachtlokaal van de M.B.S. (Maas-Buurtspoorweg). | [archief](https://hdl.handle.net/21.12122/2529230065) |
 
-## Interieur (8 gevonden, 8 getoond)
+## Interieur (8 gevonden, 8 getoond; F65729 later met de hand toegevoegd)
 
 | Gekozen | Jaar | Type | Nummer | Titel | Link |
 |---|---|---|---|---|---|
 | x | 1932-1944 | foto | F93152 | Het in neorenaissance stijl op het einde van de 19e eeuw opgetrokken station van C.H. Peters. Rechts voor het station zien we de wachtkamer  | [archief](https://hdl.handle.net/21.12122/2496153336) |
 | | 1935 | uitgeknipte foto | F93771 | Op12 augustus ontving het Comité Nijmegen Wereld Jamboree 500 buitenlandse verkenners en padvinders waaronder Engelsen, Finnen Noren, Armeni | [archief](https://hdl.handle.net/21.12122/2528863173) |
 | x | 1895 | foto | F65730 | De hal met de kaartverkoop in het NS-Station, ontworpen door architect C.H. Peters | [archief](https://hdl.handle.net/21.12122/210581) |
+| x | 1895 | foto | F65729 | De vestibule in het NS-Station, ontworpen door architect C.H. Peters | [archief](https://hdl.handle.net/21.12122/265983) |
 | x | 1892 | foto | F65733 | Het NS-Station, het gewelf in de hal van het Station, gebouwd door architect C.H. Peters | [archief](https://hdl.handle.net/21.12122/201168) |
 | x | 1892 | foto | F33161 | De stationshal in het Station, gebouwd door architect C.H. Peters. Links de entree. | [archief](https://hdl.handle.net/21.12122/201178) |
 | x | 1892 | foto | F33162 | De wachtkamer in het Station, gebouwd door architect C.H. Peters | [archief](https://hdl.handle.net/21.12122/201186) |
@@ -146,6 +147,7 @@ Bruikbaarheid: ++ hoofdbron, + aanvullend, o alleen omgeving of sfeer, - niet ge
 | F65730 | Interieur 1895 | Hal met loketten | Scherp | Twee mannen | - binnen |
 | F65731 | Interieur 1892 | Hal in aanbouw | Scherp | - | - binnen |
 | F65733 | Interieur 1892 | Gewelf van de hal | Scherp | - | - binnen |
+| F65729 | Interieur 1895, naar het noorden | Kopwand met schilderingen en wapen, gaanderij, hoog raam, tochtportaal, wachtrijhekken, mededelingenbord | Zeer scherp | Hekken, deuren | ++ hoofdbron voor de hal (W15-W36) |
 | ZN36252 | Interieur 1892 | Loketten | Scherp | Vrouw | - binnen |
 
 De zes interieurfoto's (1892-1895) zijn niet gebruikt voor maten: het model heeft geen interieur.
