@@ -99,7 +99,20 @@ staat in `gebouw.toml`.
     afgebroken hoek;
   - een gespleten, golvend oppervlak, grote zachte vlekken in toon en ruwheid, en een flauwe golving van het
     hele vlak.
-  Leimaat en kleur zijn C. Het gewone `lei` op de andere daken blijft ongewijzigd.
+  Leimaat en kleur zijn C. Op verzoek van Tim liggen dezelfde leien nu ook op de andere daken (`lei`,
+  `luifeldak`): rijen langs de helling in plaats van de hoogte, en op het grote dak herstellappen uit hele
+  leien (WA5, GN8177). Het dak is 1,45 keer zo licht als de spits: op GN8177 is dak tegen muur 0,86, met de
+  kleur van de spits 0,68, nu 0,75-0,81 (C; de foto is zwart-wit en laat rode baksteen mogelijk donkerder zien). De luifel houdt de 23 rijen van GN11219.
+- Echte leien in de renderscène (`bouwlib/leien.py`, op verzoek van Tim, #56): elke lei is een plaatje van
+  3-4,5 mm dik, 2,7 rijen lang (dubbele dekking), met de onderrand 1,5 cm boven het dakvlak, zodat elke rij
+  een eigen schaduwrand heeft en de leien langs de omtrek in silhouet staan. Gemaakt met instanties
+  (Geometry Nodes): zestien leivormen met rafelige onderrand en soms een afgebroken hoek, per lei een eigen
+  breedte, dikte, kanteling en draaiing; kleur, glans en herstellappen per lei in de shader (`lei3d`).
+  Leien die op een graat of rand worden afgesneden zijn eigen geometrie; op graten en nokken graatleien.
+  Rond: per rij een heel aantal leien, naar boven smaller (0,08-0,20 m). Op vlakken onder 2 m2
+  (dakkapellen, spitsjes) leien van 0,13 bij 0,07 m. Ze gaan niet in de GLB en niet in het webmodel: daar
+  blijven de procedurele leien van de dakvlakken, die ook in de voegen te zien zijn. Ca. 160.000 instanties
+  en 37.000 eigen leien; bouwen 3 s.
 - Elke spits heeft een eigen materiaal (`lei_spits_traptoren`, `_zuidtoren`, `_noordtoren`, gemaakt in
   `spits.py`) met de as en het profiel erin. De vlakken van de spits delen geen hoekpunten, dus Blender kan
   ze niet glad arceren; de shader rekent daarom zelf een gladde normaal uit het profiel. Bij zuid en noord

@@ -65,6 +65,13 @@ def spits(B, soort, cx, cy, r_muur, z_goot, z_spits, dak="lei_spits"):
         B.ring(dak, cx, cy, r(h0) * f, z_goot + h0, r(h1) * f, z_goot + h1, seg, a0, a1)
     if p["achtkant"] and B.detail >= 1:
         _graten(B, dak, cx, cy, z_goot, r, f, hs)
+    if B.detail >= 2:
+        # aanmelden voor de echte leien in de renderscène (bouwlib/leien.py)
+        deel = next((k for k, v in B.delen.items() if v is B.v), None)
+        if not hasattr(B, "leispitsen"):
+            B.leispitsen = []
+        B.leispitsen.append(dict(deel=deel, soort=soort, cx=cx, cy=cy, z0=z_goot, h_eind=h_eind, r=r,
+                                 achtkant=p["achtkant"]))
     if B.detail >= 1:
         # zinken lijst aan de voet, met een onderkant tot tegen de muur
         rl = (r_voet + 0.01) * f

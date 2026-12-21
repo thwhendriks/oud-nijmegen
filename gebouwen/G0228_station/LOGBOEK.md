@@ -1129,6 +1129,35 @@ de GLB en de lichtere uitvoering voor de browser.
   spleetramen van de schacht door de spits heen (ze liepen tot 0,5 m boven de dakvoet). Die lopen nu tot onder
   de gootlijst; wat eronder zichtbaar was, blijft gelijk.
 
-**Rekentijd:** bouwen 1 s; aanzichten enkele seconden; werkrender GN8177 960 px 12 s; 2400 px 66 s.
-**Driehoeken per spits:** 1.754 / 2.006 / 2.016 (budget 4.000).
+- Op verzoek van Tim dezelfde leien op de rest van het dak, met dezelfde imperfecties. `lei` en `luifeldak`
+  komen nu uit `leispits`; het oude materiaal met het bakstenenpatroon is weg. Rijen langs de helling (de
+  hoogte gedeeld door de sinus van de helling), zodat een lei op een dak van 60 graden niet uitrekt; de
+  luifel houdt zijn 23 rijen. De herstellappen van GN8177 en GN8178 (WA5) blijven, maar zijn nu wolken
+  van hele, lichtere leien in plaats van vage vlekken. Met de kleur van de spits werd het dak te donker
+  (dak/muur 0,68 tegen 0,86 op GN8177); de leien van het dak zijn daarom lichter, na de echte leien en
+  de mattere glans 1,45 keer (dak/muur nu 0,75-0,81). Op de foto is het dak nog vlekkeriger dan in het model. De tekening
+  geeft geen leimaat: de arcering op 3205 loopt van 4 px bij de nok naar 13 px bij de goot, schaduwarcering
+  en geen rijen. Daarom dezelfde maat als de spits (C).
+- Na opmerking van Tim ("lage kwaliteit, niet scherp, alsof het 2D-texturen zijn") echte leien als
+  geometrie, alleen in de renderscène (`bouwlib/leien.py`). Op zijn verzoek op een manier die goed presteert:
+  instanties met Geometry Nodes, zoals bij verstrooiing in film en games. Zestien leivormen staan één keer in
+  het geheugen; per lei alleen een instantie met eigen breedte, dikte, kanteling en draaiing, en drie
+  willekeurige getallen voor de shader (`lei3d`). Alleen afgesneden leien langs graten en randen en de
+  graatleien zijn eigen geometrie. Dubbele dekking: een lei is 2,7 rijen lang en rust op de rij eronder; de
+  onderrand ligt hoog genoeg om niet door de rij erboven te steken (controle `_stapel`). Niet in de GLB en
+  niet gebakken: het webmodel houdt de procedurele leien.
+- Daarna, na opmerking van Tim ("te reflectief en bolvormig, op de torens te druk"): minder glans (spiegeling
+  0,18, ruwheid 0,68-0,94), vlakker (kanteling ca. 3 graden in plaats van 4,5, dunnere leien, kleinere
+  draaiing), lagere en smallere graatleien, op de torens de helft minder verschil in toon en glans tussen de
+  leien, en op ronde spitsen naar boven smallere leien (0,08-0,20 m). Kleine vlakken (dakkapellen,
+  spitsjes) krijgen leien van 0,13 bij 0,07 m.
+- Het "bolvormige" kwam vooral door een fout: meshes die uit Python worden gemaakt zijn in Blender 5 glad
+  gearceerd, zodat de normaal van het bovenvlak van elke lei werd gemiddeld met de dunne zijkanten (een
+  kussen). Nu vlak gearceerd. Daarnaast had 60% van de leivormen een afgebroken hoek, wat als visschubben
+  las; nu twee van de zestien vormen en bij afgesneden leien een op de acht, zoals in `leispits`.
+- Close-ups rekenden eerst op de processor (3,5 min): het hulpscript zette Metal niet aan. Op de GPU ca. 1 min.
+
+**Rekentijd:** bouwen 1 s, met echte leien 3-4 s; aanzichten enkele seconden; werkrender GN8177 960 px 12 s;
+2400 px 66 s.
+**Driehoeken per spits:** 1.754 / 2.006 / 2.016 (budget 4.000); de echte leien tellen niet mee (niet in de GLB).
 **Bijsturing dakkapelletjes:** projectie en een render van GN8177 op 2400 px, 68 s.
