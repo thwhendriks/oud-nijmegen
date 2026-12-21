@@ -119,6 +119,9 @@ status. Zolang dat bord er niet is, staat de volgorde in `gebouwen/<map>/VOLGORD
   | Done | goedgekeurd en samengevoegd | de beoordelaar, of GitHub bij het sluiten van het issue |
 
   Zo ziet de beoordelaar in één weergave wat er op hem wacht.
+- **Reviewopmerkingen gaan naar de agent die het werk deed**, met zijn context. Een Claude-agent in de
+  Claude-app koppelt zijn pull request aan zijn sessie en zet Auto-fix aan; de app maakt hem wakker bij
+  elke opmerking. Voor andere agents volgt een regeling. Zie `AGENTS.md`, "Reviewopmerkingen".
 - Gaat een taak bij nader inzien over meer dan één onderdeel, splits hem dan in de boom voordat je begint.
 
 ## Waarnemingen
