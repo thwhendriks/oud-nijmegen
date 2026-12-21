@@ -1063,3 +1063,22 @@ eerste drie proeven 86 s, volgende drie 89 s, overlayrender 37 s, twee laatste
 proeven 86 s. De laatste bouw telt 235.103 driehoeken inclusief het plein.
 Drie werkbeelden op 960 px in de fotoreeks. Volgende ronde de eindbeelden,
 de GLB en de lichtere uitvoering voor de browser.
+
+## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
+
+### Splitsing van de omgeving
+
+De zeven onderdelen hebben nu elk een bestand in `bouwlib/omgeving/`.
+`bouw_omgeving` houdt de bouwvolgorde aan. E3 en E6 hebben een lege
+bouwfunctie voor het latere werk aan het noordeiland en de straten.
+
+Voor en na de splitsing zijn de punten, vlakindeling en materiaaltoewijzing
+van alle 14 objecten identiek (235.103 driehoeken). Het verschilbeeld van
+de snede op z = 0,90 m met `scripts/aanzichten.py` is volledig zwart
+(5605 × 1770 px, 29,5 px/m). Bij GN8177 op 960 × 650 px verschillen
+1.362 pixels met hoogstens 2 op 255 per kleurkanaal tussen de twee
+Cycles-renders. De oude ovaal en de onderbreking voor de bordessen zijn
+nog zichtbaar. Volgende stap is de vloer opnieuw uitzetten op 959-3201.
+
+Werktijd circa 4 minuten. Blender 5.3.1, bouwen 1,0 en 0,9 s, Cycles op
+Metal 37 en 21 s, beide sneden samen circa 4 s.
