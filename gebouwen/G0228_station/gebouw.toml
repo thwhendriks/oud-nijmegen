@@ -179,7 +179,7 @@ schouderpinakel_top_m = 20.9
 dak_diepte_m = 15.5
 # Topgevel aan het perron (959-3206): smaller en soberder, met drie vensters en een pinakel.
 achter = { x_links_m = -5.5, x_rechts_m = 5.5, voorsprong_m = 0.3, hoogte_lijst_m = 14.0, hoogte_top_m = 23.0, hoogte_pinakel_m = 25.9, raam_dorpel_m = 15.3, raam_geboorte_m = 19.3 }
-bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8178", "F33027", "F33161"]
+bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178", "GN11218", "F33027", "F33161"]
 methode = """
 Afgeleid uit de schaal. Breedte 11,2 m en uitsprong 3,0 m uit de plattegrond (959-3203: voorvlak van de
 penanten 3,05 m voor de voorgevel), doorsnede GH (959-3209: 2,6 tot 3,0 m) en het kapplan (959-3204: 2,7 m).
@@ -188,6 +188,11 @@ verschil op). De luchtfoto 809779 laat het risaliet duidelijk ver uitspringen, m
 Alle hoogten van de topgevel uit de voorgevel (959-3205), gemeten bij 59 pixels per meter: lijst 15,1 m,
 schouders met pinakel op 18,0 tot 19,1 m, top van het metselwerk 22,2 m, bekroning tot 24,9 m, leeuw tot 26,1 m.
 De nok van het dwarsdak (22,3 m) uit doorsnede GH.
+Vulling van de bestaande dagopeningen naar 959-3205 (uitsnede vanaf 3640,3105).
+Twee flauwe boogjes binnen één rollaag, acht boogjes in elk fries, twaalf cirkels in het
+radvenster. Vier ruiten en vier panelen per deurblad, het afgeschuinde kalf en de verdeling
+van de bovenlichten naar GN11218. Windroeden en speklagen naar GN8177. Verhoudingen B,
+profilering, beslag en precieze vorm van de cijfers C.
 """
 betrouwbaarheid = "A"
 opmerking = "Beeldhouwwerk (leeuw, hoekfiguren) sterk vereenvoudigd."
@@ -209,7 +214,7 @@ betrouwbaarheid = "A"
 
 [[bouwdeel]]
 naam = "luifel"
-omschrijving = "Houten luifel op ijzeren kolommen over de volle breedte van de middenbouw, met leien gedekt, in het midden om het risaliet heen. Klok op de rand."
+omschrijving = "Leigedekte kap van Amerikaans grenen, aan de gevel op consoles. Schilddak boven de ingang met een eigen klok en geschulpte daklijst."
 hoogte_muur_m = 6.75
 hoogte_rand_m = 5.05
 uitsteek_m = 3.8
@@ -217,12 +222,35 @@ uitsteek_midden_m = 3.8
 uitsteek_zij_midden_m = 2.8
 midden_x_links_m = -5.6
 midden_x_rechts_m = 5.6
-kolommen_zij = 3
-kolommen_midden = 4
-klok_hoogte_m = 5.95
-klok_straal_m = 0.85
-bronnen = ["HUA 959-3205", "HUA 959-3209", "HUAbeeldbank-809779", "GN8177"]
-methode = "Afgeleid uit de schaal: aanzet tegen de muur 6,75 m en dakrand 5,05 m uit de voorgevel; de uitsteek (3,8 m voor het risaliet) uit doorsnede GH. Volgens de kranten van 1894 van Amerikaans grenen, met leien gedekt. Het aantal kolommen is geteld op de voorgevel, hun plaats is bij benadering."
+klok_hoogte_m = 5.90
+klok_straal_m = 0.435
+klok_uren = 1
+klok_minuten = 0
+leirijen = 23
+rand_stap_m = 0.11
+rand_hoogte_m = 0.265
+consoles_midden_m = [-5.0, -1.65, 1.65, 5.0]
+consoles_links_m = [-14.8, -11.55, -8.42, -5.95]
+consoles_rechts_m = [5.95, 8.42, 11.55, 14.8]
+console_voet_m = 3.64
+console_breedte_m = 0.21
+spoorafstand_m = 0.46
+bronnen = ["HUA 959-3205", "HUA 959-3209", "HUA 959-3210", "HUAbeeldbank-809779", "GN11218", "GN11219", "GN8177", "GN8178", "F33007", "F45955"]
+methode = """
+Afgeleid uit de schaal. 959-3205, 59 px/m, in de uitsnede vanaf (2930,2950) maaiveld y 1060,
+aanzet y 654, onderrand y 776, hart uurwerk y 700. De dakrand op 5,05 betreft de goot.
+959-3209 GH, 118 px/m, vanaf (4530,3890) muur x 150, goot x 528, buitenhoek x 905,
+dakrand y 420–461. Uitsprong en schildbreedte gecontroleerd met de plattegrond en de luchtfoto.
+De steunen zitten aan de penanten. Assen uit 3205 x 254/447/636/821 en 847/1041/1240/1433
+om de as x 1138, op de dammen van de schil gelegd. Brede voet van de hangstijl ca. 25 px op GH,
+onderzijde y 615, straat y 1040. Plaatsing van sporen geschat op de zichtbare balkkoppen (C).
+Leidekking geschat op 23 rijen naar het detail rechts van het uurwerk op GN11219 (C).
+Witte wijzerplaat op GN8177 ca. 62 px bij 74 px/m op het vlak van de klok, op F33007
+ca. 24 px bij 26,3 px/m. Gekozen diameter 0,87 m, hart op 5,90 m naar de twee foto's
+(ontwerp ca. 6,10 m). De circa 1,70 m van het eerdere model hoort bij de buitenkast. GN11219 geeft de verhouding van kast, blad en versieringen,
+en 8 à 9 tandsteken per wijzerplaatbreedte. De rand is circa 2,4 steken hoog. Uurstand vrij
+naar GN8177. Amerikaans grenen met leien naar de kranten van 1894. Profielen en kleuren C.
+"""
 betrouwbaarheid = "B"
 
 [[bouwdeel]]
@@ -517,7 +545,7 @@ bak_toon = "agx"
 bak_belichting_stops = 0.0
 # Pixels per meter in de gebakken textuur, per materiaal ten opzichte van de rest. Grote effen vlakken
 # krijgen minder, zodat de gevels scherper worden: bij de perronzijde namen perron en kap 89% van de textuur in.
-texeldichtheid = { perron = 0.3, kapdak = 0.3, kapglas = 0.5, zink = 0.5, lood = 0.5, luifeldak = 0.7 }
+texeldichtheid = { perron = 0.3, kapdak = 0.3, kapglas = 0.5, zink = 0.5, lood = 0.5, luifeldak = 0.7, wijzerplaat_wit = 5.0, wijzerplaat = 4.0, uurkoper = 3.0 }
 bak_belichting = 1.5
 textuur_groot_px = 2048
 textuur_klein_px = 1024
@@ -597,12 +625,28 @@ scherp_m = 3.6
 
 [[foto]]
 naam = "luifel"
-bijschrift = "Onder de luifel: de schaduw van de kolommen op de trappen."
-positie_m = [-10.5, -8.6, 1.6]
-doel_m = [-2.0, -4.2, 3.3]
+bijschrift = "De pleinzijde van de vestibule met de luifel en het uurwerk."
+positie_m = [-3.6, -31.0, 2.0]
+doel_m = [0.0, -4.5, 7.31]
 brandpunt_mm = 35
-diafragma = 2.0
-scherp_m = 4.0
+diafragma = 9.0
+
+[[foto]]
+naam = "stationsklok"
+bijschrift = "Het uurwerk in de leien kap met Romeinse uren en een tweede cijferkrans."
+positie_m = [-2.4, -15.5, 3.8]
+doel_m = [0.0, -6.68, 5.86]
+brandpunt_mm = 78
+diafragma = 8.0
+
+[[foto]]
+naam = "console"
+belichting = 1.55
+bijschrift = "De muursteunen boven het bordes, gezien langs de deuren."
+positie_m = [-6.65, -7.3, 1.86]
+doel_m = [-2.06, -3.32, 4.12]
+brandpunt_mm = 24
+diafragma = 6.3
 
 [[foto]]
 naam = "topgevel"
@@ -724,6 +768,16 @@ rgb = [0.06, 0.07, 0.05]
 reden = "Donker geschilderd hout en ijzer van de luifel; donkergroen was de gangbare spoorwegkleur."
 betrouwbaarheid = "C"
 
+[kleuren.luifelrand]
+rgb = [0.78, 0.713, 0.562]
+reden = "GN11219 toont bijna witte windveren boven een donkere onderlijst. Gebroken wit voor de gezaagde rand."
+betrouwbaarheid = "C"
+
+[kleuren.uurkoper]
+rgb = [0.31, 0.175, 0.061]
+reden = "De lichte rozetten en biezen op GN11219 zijn als dof geelkoper opgevat. De tweede cijferkrans is ossenbloedrood, de emailplaat ivoorwit. Geen kleurbron."
+betrouwbaarheid = "C"
+
 [kleuren.gietijzer]
 rgb = [0.025, 0.04, 0.03]
 reden = "Zwartgroen voor nokkammen, kolommen en windvaan."
@@ -777,7 +831,7 @@ brandpunt_mm = 26.95               # bij een beeldbreedte van 36 mm
 ijkpunten = [
   [1815, 355, "top.leeuw"], [1812, 600, "top.punt"], [735, 1140, "midden.goot_links"],
   [2640, 630, "toren.spits"], [2646, 1012, "toren.goot"], [2640, 420, "toren.top"],
-  [1807, 1130, "klok.midden"],
+  [1807, 1130, "klok.midden"], [1876, 1597, "luifel.klok"],
   [885, 1250, "raam1.top"], [1095, 1260, "raam2.top"], [1305, 1270, "raam3.top"],
   [1590, 1195, "raam4.top"], [2015, 1215, "raam6.top"], [2348, 1330, "raam8.top"], [2518, 1335, "raam9.top"],
   [3277, 1286, "rv.pinakel"], [3582, 1212, "rp.nok_achter"],

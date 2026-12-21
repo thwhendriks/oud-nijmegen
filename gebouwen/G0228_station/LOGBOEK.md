@@ -1022,3 +1022,44 @@ ruimte meer over: een beeld erbij betekent een beeld eraf.
 
 **Rekentijd:** dertien opnamen op 1920 px 2143 s (70 tot 255 s per stuk), de plas en de hal opnieuw
 432 s. **Werktijd:** ongeveer 2 uur.
+
+## Ronde 19 · Ingang aan het Stationsplein (GPT-6, Codex, 21-12-2026)
+
+Op verzoek van Tim nu de buitenzijde van de vestibule, op de interieurbranch na
+synchronisatie met 838219f. De andere werkmap blijft ongemoeid. Onderzoek en
+model voor de gewone toestand omstreeks 1935. Zie de bronnentabel in bronnen.md.
+
+- HUA 959-3205 en 3209 GH laten de opbouw van de luifel zien. Op 3210 ontbreekt
+  de rij palen voor de deuren. GN11218 bevestigt het vrije bordes, toont de gedraaide
+  hangstijlen, meloenvormige knoppen en het schuine kalf. De kap heeft nu vijf
+  aaneengesloten dakvlakken, sporen, schoren, lood, een gezaagde lijst en hangstijlen.
+- GN11219 geeft de gezaagde punten, donkere schulpen, negen rozetten, Romeinse
+  cijfers (IIII), binnenring voor de uren 13–24 en de ruitvormige sierband van het
+  uurwerk. Het bestek tekent een groter wit vlak en een andere wijzerstand.
+  Gevolgd zijn het latere blad en de stand omstreeks één uur op GN8177 en GN8178.
+  Een eerste proef met een losliggende ruitkrans gaf scherpe driehoekige schaduwen.
+  De band ligt nu op een geprofileerde rand. De leien verspringen per rij per schild.
+- Twaalf medaillons en een ster in het hoge ronde venster naar 3205 en F33161.
+  Op GN8177 zijn daar geen grote wijzers af te lezen. Het glas blijft vrij. De
+  ijzeren tweelichten, gemetselde rollagen, profiellijsten, bovenlichten en paneeldeuren
+  volgen 3205 en GN11218. Na de eerste proef de roeden vlak tegen het glas gezet.
+  Alle deuren staan dicht voor de vaste opname. De tijdelijke borden, vlaggen en
+  ereversiering op de foto's zijn weggelaten.
+- Overlay GN8177 met hulp/overlay.py, werkmateriaal uitsluitend in referenties.
+  Op 1920 px ligt het hart van het ronde venster binnen circa 2 px. Drempel in de
+  middenas circa 15 px lager (ongeveer 0,45 m). Het peil van de schil en de hal
+  blijft 0,75 m. Eerste diameter van de luifelklok 0,94 m. Na projectie van de
+  witte cirkel in GN8177 en F33007 bijgesteld naar 0,87 m en het hart naar 5,90 m.
+  Bij de vaste camera's resteert circa 0,20 m op GN8177 (14 à 15 px op 3972)
+  en 0,14 m op F33007 (4 px op 1881). GN44447 is onscherp, het hart wijkt daar
+  ongeveer 1 m af bij de bestaande camera met aangenomen brandpunt.
+- A voor de hoofdvorm van de middenbouw, B voor de luifel, C voor kleur, glans,
+  houtsnijwerk, de afgedekte voet van de klok en het exacte beslag. De proef op
+  doorsnijdingen met BVH-bomen geeft nul contacten van interieur met buitenkant.
+  De tien openingen in het voorvlak blijven behouden.
+
+Werktijd circa 23 minuten. Blender 5.3.1, Cycles op Metal. Oude toestand 38 s,
+eerste drie proeven 86 s, volgende drie 89 s, overlayrender 37 s, twee laatste
+proeven 86 s. De laatste bouw telt 235.103 driehoeken inclusief het plein.
+Drie werkbeelden op 960 px in de fotoreeks. Volgende ronde de eindbeelden,
+de GLB en de lichtere uitvoering voor de browser.

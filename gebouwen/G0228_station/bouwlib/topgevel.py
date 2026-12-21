@@ -11,6 +11,8 @@ is profilering (dikte van lijsten, breedte van zuiltjes) zonder eigen bron.
 """
 import math
 
+from .uurwerk import gevelklok
+from .pleinramen import portaal, tweelicht
 from .geo import Z, gevel, speklagen, hoekblokken, pinakel
 
 
@@ -28,7 +30,7 @@ def knip_omtrek(B, i0, st, stukken):
             B.knip(j0, st.p(ua, za), st.u * (zb - za) + Z * (ua - ub))
 
 
-def boogfries(B, st, u0, u1, z_top, stap=0.36, d=0.07, mat="natuursteen", seg=6):
+def boogfries(B, st, u0, u1, z_top, stap=0.36, d=0.145, mat="baksteen", seg=8):
     """Rij kleine rondbogen op kraagsteentjes, met de bovenkant op z_top."""
     if B.detail < 2:
         return
@@ -63,44 +65,6 @@ def afdek(B, st, p0, p1, dikte=0.16, d0=-0.32, d1=0.09, mat="natuursteen"):
 
 def schijf(B, st, mat, uc, zc, r, d, seg=24):
     B.vlak(mat, [st.p(uc + r * math.cos(2 * math.pi * k / seg), zc + r * math.sin(2 * math.pi * k / seg), d) for k in range(seg)])
-
-
-def ringvlak(B, st, mat, uc, zc, r0, r1, d, seg=32):
-    for k in range(seg):
-        a0, a1 = 2 * math.pi * k / seg, 2 * math.pi * (k + 1) / seg
-        B.vlak(mat, [st.p(uc + r0 * math.cos(a0), zc + r0 * math.sin(a0), d), st.p(uc + r1 * math.cos(a0), zc + r1 * math.sin(a0), d),
-                     st.p(uc + r1 * math.cos(a1), zc + r1 * math.sin(a1), d), st.p(uc + r0 * math.cos(a1), zc + r0 * math.sin(a1), d)])
-
-
-def roosvenster(B, st, uc, zc, r, diep=0.28):
-    """Rond venster met spaken (radvenster). De dagopening zelf zit in de gevel (opening met rond=True);
-    hier komen de bakstenen rollaag, de natuurstenen rand en het maaswerk vlak voor het glas."""
-    if B.detail < 1:
-        return
-    ringvlak(B, st, "natuursteen", uc, zc, r, r + 0.3, 0.05)
-    ringvlak(B, st, "baksteen", uc, zc, r, r + 0.24, 0.07)
-    ringvlak(B, st, "natuursteen", uc, zc, r, r + 0.07, 0.085)
-    if B.detail < 2:
-        return
-    d0 = -diep + 0.05
-    schijf(B, st, "natuursteen", uc, zc, 0.24, d0 + 0.02, 12)
-    schijf(B, st, "glas_lood", uc, zc, 0.12, d0 + 0.025, 12)
-    for k in range(12):
-        a = 2 * math.pi * k / 12
-        c, s = math.cos(a), math.sin(a)
-        b = 0.028
-        pts = [(uc + 0.24 * c + b * s, zc + 0.24 * s - b * c), (uc + r * c + b * s, zc + r * s - b * c),
-               (uc + r * c - b * s, zc + r * s + b * c), (uc + 0.24 * c - b * s, zc + 0.24 * s + b * c)]
-        B.vlak("natuursteen", [st.p(u, z, d0 + 0.01) for u, z in pts])
-    # kleine rondbogen tussen de spaken, tegen de ring
-    for k in range(12):
-        a0, a1 = 2 * math.pi * k / 12, 2 * math.pi * (k + 1) / 12
-        am = (a0 + a1) / 2
-        pts = [(uc + r * math.cos(a0), zc + r * math.sin(a0)), (uc + r * math.cos(a1), zc + r * math.sin(a1)),
-               (uc + (r - 0.1) * math.cos(a1 - 0.08), zc + (r - 0.1) * math.sin(a1 - 0.08)),
-               (uc + (r - 0.17) * math.cos(am), zc + (r - 0.17) * math.sin(am)),
-               (uc + (r - 0.1) * math.cos(a0 + 0.08), zc + (r - 0.1) * math.sin(a0 + 0.08))]
-        B.vlak("natuursteen", [st.p(u, z, d0) for u, z in pts])
 
 
 def hoekbeeld(B, st, uc, z0, kant):
@@ -159,10 +123,13 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, zluifel):
 
     ops = []
     for a in r["raamassen_m"]:
-        ops.append(dict(u=a, b=r["deur_breedte_m"], z0=vloer, z1=vloer + deur_h, boog=0.3, soort="deur", glas="glas_lood", delen=2, deur_h=deur_h - 0.55))
+        ops.append(dict(u=a, b=r["deur_breedte_m"], z0=vloer, z1=vloer + deur_h, boog=0.3, glas="glas_lood", delen=2, kalf=[], sier=False))
         zgeb = r["raam_geboorte_m"] - (r.get("raam_midden_lager_m", 0) if abs(a) < 0.01 else 0)
         ops.append(dict(u=a, b=r["raam_breedte_m"], z0=r["raam_dorpel_m"], z1=zgeb, boog=r["raam_boog_m"], glas="glas_lood", delen=2,
-                        kalf=[zgeb, r["raam_dorpel_m"] + 1.35, r["raam_dorpel_m"] + 2.6]))
+                        kalf=[], sier=False, kozijn="gietijzer"))
+    for deur, raam in zip(ops[::2], ops[1::2]):
+        portaal(B, st, deur, deur_h)
+        tweelicht(B, st, raam)
     # glas-in-loodvensters boven de deuren (GN11218)
     if "bovenlicht_dorpel_m" in r:
         for a in r["raamassen_m"]:
@@ -198,16 +165,26 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, zluifel):
         [(c - xs, zs0), (c + xs, zs0), (c + xs, zs1), (c - xs, zs1)],
         [(c - xd, zs1), (c + xd, zs1), (c + tb, zt), (c - tb, zt)],
     ])
-    hoekblokken(B, st, W0, W0 + 0.5, 1.0, zr - 0.1, d=0.1)
-    hoekblokken(B, st, W1 - 0.5, W1, 1.0, zr - 0.1, d=0.1)
+    if B.detail >= 1:
+        for x in (W0+.24, c-xm, c+xm, W1-.24):
+            b = .208 if abs(x-c) < xm+.1 else .24
+            B.sdoos(st, "baksteen", x-b, x+b, 1, zw, 0, .107)
+            for z, h, _, mat in band_onder:
+                if z >= 1:
+                    B.sdoos(st, mat, x-b, x+b, z, z+h, .097, .127)
+            if fijn:
+                B.sdoos(st, "hardsteen", x-b-.025, x+b+.025, 0, 1.09, .058, .143)
+                B.sdoos(st, "natuursteen", x-b-.04, x+b+.04, 1.09, 1.17, .058, .154)
+                for s in (-1, 1):
+                    B.sdoos(st, "baksteen", x+s*b-.044, x+s*b+.044, zluifel, zw-.19, .095, .137)
 
-    roosvenster(B, st, c, r["klok_hoogte_m"], r["klok_straal_m"])
+    gevelklok(B, st, c, r["klok_hoogte_m"], r["klok_straal_m"])
     if B.detail == 0:
         return
 
     # flanken: boogfries boven de halvensters en de waterlijst waarop de nissen staan
     for (ua, ub, la, lb) in ((W0 + 0.72, c - xm, W0, c - xm), (c + xm, W1 - 0.72, c + xm, W1)):
-        boogfries(B, st, ua, ub, r["fries_onder_top_m"])
+        boogfries(B, st, ua, ub, r["fries_onder_top_m"], stap=(ub-ua)/8)
         B.sdoos(st, "natuursteen", la, lb, zw, zw + 0.15, 0, 0.13)
         B.sdoos(st, "natuursteen", la, lb, zw - 0.1, zw, 0, 0.07)
     # zuiltjes tussen de nissen

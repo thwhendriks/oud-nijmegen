@@ -150,3 +150,16 @@ Bruikbaarheid: ++ hoofdbron, + aanvullend, o alleen omgeving of sfeer, - niet ge
 
 De zes interieurfoto's (1892-1895) zijn niet gebruikt voor maten: het model heeft geen interieur.
 Ze bevestigen wel de indeling van de voorgevel: drie hoge vensters en een rond venster in het risaliet.
+
+## Luifel en uurwerk aan het plein
+
+| Bron | Waarneming voor de reconstructie |
+|---|---|
+| HUA 959-3205, bestek 1034, voorgevel, 1:100 | De luifel volgt de sprong in de gevel. Onder de gebogen kast zit een apart uurwerk. Hoger in de gevel zit het radvenster. Twee bogen per halraam en een gedeelde rollaag. |
+| HUA 959-3209, doorsnede GH, 1:50 | Gootprofiel, schoor, trekregel, hangstijl met knop en de schuine windveer. |
+| HUA 959-3210, begane grond, 1:50 | Penanten en drie deuren. Geen rij vrijstaande kolommen op het bordes. |
+| HUA beeldbank 809779 | De leien vlakken knikken om de ingang heen. |
+| GN8177 en GN8178 | De witte cirkel van de stationsklok is beduidend kleiner dan in het ontwerp. Afzonderlijke boogjes in de ramen, bindroeden, deuren en witte dakrand. |
+| GN11219 | De scherpste foto van de twee cijferkransen, de ruitjes, negen ronde versieringen op de huif en de getande onderkant van de lijst. Takken en een vlag dekken een deel van de voet af. |
+| GN11218 | Van dichtbij zijn de gedraaide muursteunen, geribde onderkant, afgeschuinde deurhoeken, open deurbladen en het glas in lood te zien. De tijdelijke borden en de groep op de trap horen bij de gebeurtenis. |
+| F33007 en F45955 | Controle van de breedte en de kap van de klok vanaf rechts en van de gevel als geheel van voren. |

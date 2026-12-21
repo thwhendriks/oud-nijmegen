@@ -4,6 +4,8 @@ Elke functie bouwt één bouwdeel. De hoofdmaten komen uit gebouw.toml; wat hier
 als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 """
 import math
+from .pleinluifel import luifel
+from .pleinramen import tweelicht
 from .topgevel import risalietgevel
 from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, schilddak, zadeldak_y, zadeldak_x,
                   nokkam, pinakel, dakkapel, toren)
@@ -88,7 +90,8 @@ def middenbouw(B, D):
         o = []
         for a in assen:
             o.append(dict(u=a, b=m["raam_breedte_m"], z0=m["raam_dorpel_m"], z1=m["raam_geboorte_m"], boog=m["raam_boog_m"], glas="glas_lood", delen=2,
-                          kalf=[m["raam_geboorte_m"], (m["raam_dorpel_m"] + m["raam_geboorte_m"]) / 2]))
+                          kalf=[], sier=False, kozijn="gietijzer"))
+            tweelicht(B, st, o[-1])
         for (a, soort) in m["begane_grond_voor"]:
             if (a < 0) != (kant < 0):
                 continue
@@ -158,7 +161,8 @@ def middenbouw(B, D):
     B.kies("middenrisaliet")
     sr = Stelsel((0, -rv, 0), VOOR)
     band_r = [PLINT] + speklagen(1.35, zl - 0.3) + speklagen(r["raam_dorpel_m"] + 0.1, zr - 0.95)
-    band_voor = [PLINT] + speklagen(1.35, zl - 0.3) + speklagen(r["raam_dorpel_m"] + 0.1, r["waterlijst_m"] - 0.3)
+    band_voor = [PLINT] + speklagen(1.35, zl - 0.3, stap=.85, h=.114) + speklagen(
+        r["raam_dorpel_m"] + 0.1, r["waterlijst_m"] - 0.3, stap=.85, h=.114)
     risalietgevel(B, sr, r, vl, m["deur_hoogte_m"], band_voor, zl)
     # zijwanden van het uitspringende deel, elk met een hoog venster
     zj = r.get("zijraam")
@@ -181,76 +185,6 @@ def middenbouw(B, D):
     B.kies("traptoren")
     toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_boven_m"])
 
-
-def luifel(B, D):
-    l, m, r = D["luifel"], D["middenbouw"], D["middenrisaliet"]
-    xl = m["x_links_m"]
-    xr = D["traptoren"]["x_m"] - D["traptoren"]["straal_m"]
-    zw, zr_, p, pm = l["hoogte_muur_m"], l["hoogte_rand_m"], l["uitsteek_m"], l["uitsteek_midden_m"]
-    pz = l.get("uitsteek_zij_midden_m", pm)
-    ml, mr = l["midden_x_links_m"], l["midden_x_rechts_m"]
-    rv = r["voorsprong_m"]
-    B.kies("luifel")
-
-    def rand(p0, p1):
-        (x0, y0), (x1, y1) = p0, p1
-        B.vlak("luifelrand", [(x0, y0, zr_ - 0.3), (x1, y1, zr_ - 0.3), (x1, y1, zr_ + 0.04), (x0, y0, zr_ + 0.04)])
-        B.vlak("luifelrand", [(x1, y1, zr_ - 0.3), (x0, y0, zr_ - 0.3), (x0, y0, zr_ + 0.04), (x1, y1, zr_ + 0.04)])
-
-    def afdak(x0, x1, uit, open_links, open_rechts):
-        yf = -uit
-        B.vlak("luifeldak", [(x0, yf, zr_), (x1, yf, zr_), (x1, 0, zw), (x0, 0, zw)])
-        B.vlak("luifelhout", [(x0, yf, zr_ - 0.05), (x0, 0, zw - 0.05), (x1, 0, zw - 0.05), (x1, yf, zr_ - 0.05)])
-        if open_links:
-            B.vlak("luifelhout", [(x0, yf, zr_), (x0, 0, zw), (x0, 0, zr_)])
-            rand((x0, 0), (x0, yf))
-        if open_rechts:
-            B.vlak("luifelhout", [(x1, 0, zr_), (x1, 0, zw), (x1, yf, zr_)])
-            rand((x1, yf), (x1, 0))
-        rand((x0, yf), (x1, yf))
-        return yf
-
-    # zijstukken tegen de voorgevel, tot aan de zijwand van het risaliet
-    yf_z = afdak(xl, ml, p, True, False)
-    afdak(mr, xr, p, False, True)
-    # middenstuk om het risaliet: voorschild met twee zijschilden
-    yw, yf_m = -rv, -rv - pm
-    a, b = ml - pz, mr + pz
-    B.vlak("luifeldak", [(a, yf_m, zr_), (b, yf_m, zr_), (mr, yw, zw), (ml, yw, zw)])
-    B.vlak("luifeldak", [(a, yf_z, zr_), (a, yf_m, zr_), (ml, yw, zw)])
-    B.vlak("luifeldak", [(b, yf_m, zr_), (b, yf_z, zr_), (mr, yw, zw)])
-    B.vlak("luifelhout", [(a, yf_m, zr_ - 0.05), (ml, yw, zw - 0.05), (mr, yw, zw - 0.05), (b, yf_m, zr_ - 0.05)])
-    rand((a, yf_m), (b, yf_m))
-    rand((a, yf_z), (a, yf_m))
-    rand((b, yf_m), (b, yf_z))
-    if B.detail >= 1:
-        # gietijzeren kolommen met schoren
-        def kolommen(x0, x1, yf, n):
-            for k in range(n):
-                x = x0 + 0.25 + (x1 - x0 - 0.5) * k / max(1, n - 1)
-                B.paal("gietijzer", x, yf + 0.25, 0, zr_ - 0.1, 0.075, 8)
-                B.paal("gietijzer", x, yf + 0.25, 0, 0.5, 0.13, 8)
-                if B.detail >= 2:
-                    for dx in (-0.7, 0.7):
-                        B.staaf("gietijzer", (x, yf + 0.25, zr_ - 0.9), (x + dx, yf + 0.25, zr_ - 0.12), 0.03)
-                    B.staaf("gietijzer", (x, yf + 0.25, zr_ - 1.0), (x, yf + 1.3, zr_ + 0.3), 0.03)
-        kolommen(xl, a - 0.6, yf_z, l["kolommen_zij"])
-        kolommen(b + 0.6, xr, yf_z, l["kolommen_zij"])
-        kolommen(a, b, yf_m, l["kolommen_midden"])
-        # klok op het middenstuk
-        zk, rk = l["klok_hoogte_m"], l["klok_straal_m"]
-        hell = (zw - zr_) / pm
-        yk = yf_m + (zk - rk - 0.1 - zr_) / hell
-        seg = 20
-        st = Stelsel((0, yk, 0), VOOR)
-        B.sdoos(st, "luifelhout", -rk - 0.18, rk + 0.18, zk - rk - 0.25, zk + rk + 0.18, -0.9, 0, rug=True)
-        B.vlak("gietijzer", [st.p((rk + 0.12) * math.cos(2 * math.pi * k / seg), zk + (rk + 0.12) * math.sin(2 * math.pi * k / seg), 0.03) for k in range(seg)])
-        B.vlak("wijzerplaat_wit", [st.p(rk * math.cos(2 * math.pi * k / seg), zk + rk * math.sin(2 * math.pi * k / seg), 0.05) for k in range(seg)])
-        B.vlak("gietijzer", [st.p(-0.02, zk, 0.06), st.p(0.02, zk, 0.06), st.p(0.02, zk + rk * 0.8, 0.06), st.p(-0.02, zk + rk * 0.8, 0.06)])
-        B.vlak("gietijzer", [st.p(0, zk - 0.02, 0.06), st.p(rk * 0.55, zk + 0.2, 0.06), st.p(rk * 0.55, zk + 0.25, 0.06), st.p(0, zk + 0.03, 0.06)])
-
-
-# --------------------------------------------------------------- vleugels
 
 def mansarde_x(B, x0, x1, y0, y1, z0, helling, zknik, ztop, z0_achter=None):
     """Mansardedak met de nok in de X-richting: steil tot de knik, daarboven flauw (zink)."""

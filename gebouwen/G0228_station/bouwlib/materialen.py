@@ -192,11 +192,22 @@ def natuursteen(naam="natuursteen", kleur=(0.60, 0.54, 0.43, 1), roet=0.75, ruw=
     return m
 
 
-def lei(naam="lei", donker=(0.032, 0.036, 0.043, 1), licht=(0.055, 0.06, 0.068, 1), lap=(0.15, 0.158, 0.16, 1), lappen=0.5, mos=(0.05, 0.07, 0.035, 1)):
+def lei(naam="lei", donker=(0.032, 0.036, 0.043, 1), licht=(0.055, 0.06, 0.068, 1), lap=(0.15, 0.158, 0.16, 1), lappen=0.5, mos=(0.05, 0.07, 0.035, 1), luifel=None):
     """Leien dak: ongelijke dekking, een paar vervangen of verschoven leien, lichtere herstellappen
     (zoals op de foto's van rond 1935) en wat mos op de noordkant."""
     m, k, b = _basis(naam)
     vec, s = _gevelcoord(k)
+    if luifel:
+        # Horizontale rijen op elk schild, zonder het verloop van de dakhelling in de breedte.
+        normaal = k.n("ShaderNodeNewGeometry").outputs["Normal"]
+        nx = k.n("ShaderNodeSeparateXYZ", ins={0: normaal}).outputs[0]
+        zij = k.math("GREATER_THAN", k.math("ABSOLUTE", nx), .25)
+        u = k.math("ADD", s.outputs[0], k.math("MULTIPLY", zij,
+                   k.math("SUBTRACT", s.outputs[1], s.outputs[0])))
+        stap = (luifel["hoogte_muur_m"]-luifel["hoogte_rand_m"])/luifel["leirijen"]
+        hoogte = k.math("SUBTRACT", s.outputs[2], luifel["hoogte_rand_m"]+.013)
+        v = k.math("MULTIPLY", hoogte, .16/stap)
+        vec = k.n("ShaderNodeCombineXYZ", ins={0: u, 1: v}).outputs[0]
     uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
     golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 0.5, 2.0), 0.5), 0.02)
     v2 = k.n("ShaderNodeCombineXYZ", ins={0: uv.outputs[0], 1: k.math("ADD", uv.outputs[1], golf), 2: 0.0}).outputs[0]
@@ -415,7 +426,7 @@ def dakpan(naam="dakpan"):
 BETROUWBAARHEID = {"A": (0.10, 0.50, 0.12, 1), "B": (0.85, 0.65, 0.05, 1), "C": (0.70, 0.07, 0.05, 1), "omgeving": (0.35, 0.35, 0.35, 1)}
 
 
-def maak_alle(kleuren=None, schil=None):
+def maak_alle(kleuren=None, schil=None, luifel=None):
     """Maakt alle materialen. kleuren: tabel [kleuren] uit gebouw.toml (lineair RGB)."""
     kl = kleuren or {}
 
@@ -428,7 +439,7 @@ def maak_alle(kleuren=None, schil=None):
     natuursteen("natuursteen", c("natuursteen", (0.60, 0.54, 0.43)), alg=c("aanslag", (0.07, 0.10, 0.045)))
     natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5, alg=c("aanslag", (0.07, 0.10, 0.045)))
     lei("lei", lappen=0.4)
-    lei("luifeldak", lappen=0.15)
+    lei("luifeldak", (.019, .025, .033, 1), (.072, .077, .081, 1), lappen=0.12, luifel=luifel)
     dz = bool((schil or {}).get("glas_doorzichtig", False))
     glas("glas", doorzichtig=dz)
     glas("glas_lood", lood=True, doorzichtig=dz)
@@ -438,8 +449,10 @@ def maak_alle(kleuren=None, schil=None):
     verf("kozijn", c("kozijn", (0.045, 0.035, 0.025)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.25)
     verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
     verf("luifelhout", c("luifelhout", (0.06, 0.07, 0.05)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.15, ruw=0.5)
-    verf("luifelrand", c("luifelhout", (0.06, 0.07, 0.05)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)
+    verf("luifelrand", c("luifelrand", (0.78, 0.713, 0.562)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)
     effen("doek", c("doek", (0.62, 0.56, 0.42)), 0.9, vuil=0.25)
+    effen("uurkoper", c("uurkoper", (0.31, 0.175, 0.061)), .32, .68, vuil=.24)
+    effen("cijferlak", (.275, .036, .015, 1), .32)
     effen("wijzerplaat", (0.02, 0.025, 0.04, 1), 0.3)
     effen("wijzerplaat_wit", (0.8, 0.78, 0.7, 1), 0.3, gloed=0.4)
     effen("roet", (0.01, 0.01, 0.01, 1), 0.9)

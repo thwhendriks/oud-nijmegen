@@ -72,7 +72,7 @@ def main():
     a = opties()
     t0 = time.time()
     scene = render.leeg_scene()
-    materialen.maak_alle(g.get("kleuren"), g.get("schil"))
+    materialen.maak_alle(g.get("kleuren"), g.get("schil"), next(d for d in delen if d["naam"] == "luifel"))
     B = geo.Bouwer(detail=a.detail)
     station.bouw_station(B, g)
     omgeving.bouw_omgeving(B, g)
@@ -126,6 +126,15 @@ def main():
     if a.web or a.alles:
         # als laatste: het bakken duurt het langst
         from bouwlib import uitvoer
+        # Klein beslag aan de luifel en de pui alleen in de opnamen en het volledige model.
+        # Bouw deze drie groepen opnieuw, ook als in dezelfde aanroep een gewone GLB is gemaakt.
+        licht = geo.Bouwer(detail=a.detail)
+        licht.web = True
+        station.bouw_station(licht, g)
+        licht.delen = {k: licht.delen[k] for k in ("luifel", "middenbouw", "middenrisaliet")}
+        for naam in licht.delen:
+            objs[naam].hide_render = True
+        objs.update(render.maak_objecten(licht, betr, klei=a.klei))
         uitvoer.bak_en_schrijf_web(scene, objs, g, os.path.join(a.uit, "station_web.glb"), samples=a.baksamples, schaal=a.bakschaal)
     print(f"KLAAR: bouwtijd {bouwtijd:.1f} s, rendertijden {', '.join(f'{k} {v:.0f} s' for k, v in tijden.items())}, totaal {time.time() - t0:.0f} s")
 
