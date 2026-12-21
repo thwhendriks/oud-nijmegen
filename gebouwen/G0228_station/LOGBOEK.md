@@ -1179,3 +1179,27 @@ voor GN8177 23 s, zuidkant 32 s, standpunt 809779 26 s en overzicht
 28 s. Sneden circa 2 s per stuk, bakken 10 s. Voor de controle van de
 vloer is de stoffering in de schuine aanzichten verborgen. Volgende stap
 is beoordeling van de dubbele bocht en de doorlopende bestrating in #93.
+
+### #68 · Rijbaan bij de trappen en los halte-eiland (Codex, GPT-6, 21-12-2026)
+
+Op KLM 809779 en RAN F58063 lopen twee randen langs de ingang. GN8179
+toont het donkere wegdek ertussen. Bij de eerdere lezing van GN8177 had
+ik de diepte van het plein onderschat. De onderkant van de linkertrap
+stak bovendien door de oude knik in de band. Nu volgt de stoep de drie
+onderste treden en loopt de rijbaan tussen stoep en halte door. Het
+wegdek houdt één materiaal. De dubbele bocht bij het paviljoen blijft.
+
+Het wachthuis en klokhuis staan op de afgeronde kop langs het schuine
+tramspoor. De foto van 1936 bevestigt de stand van het dak. De maat van
+de wanden is ontleend aan de kaart van 1946 en vereenvoudigd (C).
+De rails en draden volgen bij de halte de schuine lijnen op 809779.
+De verder gelegen sporen uit ronde 11 zijn behouden. Het hele net en
+de exacte wissels vallen onder E4.
+
+Eerste bouw 0,9 s, GN8177 13 s, snede 1 s, entree 21 s en standpunt
+809779 18 s met Blender 5.3.1 op Metal. De snede en de projectie op
+809779 tonen de open doorgang. Na de toets het wachthuis met klokhuis
+0,15 m naar het zuiden en 0,30 m naar de rails geschoven om de achterste
+steunpaal van de band te halen. Op detail 0, 1 en 2 is 6,62 m rijbaan vrij.
+De vaste gevelcamera van GN8177 geeft de halte nu te groot weer. Volgende
+stap is een afzonderlijke ijking voor de voorgrond en toets van het webmodel.

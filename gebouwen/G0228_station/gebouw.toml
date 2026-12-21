@@ -479,19 +479,24 @@ betrouwbaarheid = "C"
 # ---------------------------------------------------------------------------
 
 [omgeving]
-bronnen = ["GN8177", "GN8178", "F33007", "F67796", "GN285", "GN5835"]
-methode = "Ronde 11: alle maten hieronder zijn met 1,14 vermenigvuldigd, omdat ze waren ingemeten met de oude, te kleine schaal; opnieuw inmeten volgt. Lichtmast, bovenleidingmast, tramhuisje, kiosk en de voorrand van het eiland zijn op GN8177 van pixel naar plein teruggerekend met hulp/grondpunt.py (camera van standpunt GN8177). De overige masten, de tramsporen en de bomen aan de rand zijn geschat uit luchtfoto F67796 en dienen alleen als stoffering."
+bronnen = ["GN8177", "GN8178", "F33007", "F67796", "GN285", "GN5835", "HUA beeldbank 809779", "F58063", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
+methode = """
+E1. Plaats van de halte, lichtmast en mast aan de overkant uit 809779,
+teruggerekend op tegelhoogte. Dakrichting langs de rails. Dakzijde circa
+10,3 m uit de gootlijn op 809779 en de luchtfoto van 1936. Wandmaat uit
+de kaart van 1946, hier vereenvoudigd tot een vierkant. Klokhuis tegen
+de spoorzijde volgens GN8177. Hoogten, breedte klokhuis, oude
+masten, bomen en terreingrenzen uit ronde 11 (oude fotomaten × 1,14).
+"""
 betrouwbaarheid = "C"
 plein_x_links_m = -182.4
 plein_x_rechts_m = 182.4
 plein_y_voor_m = -182.4
 plein_y_achter_m = 15.5
-# Tramhuisje: de rechterdakrand en de hoekstijl zijn op GN8177 teruggerekend naar het plein (hulp/grondpunt.py).
-tramhuisje = { x_m = -24.62, y_m = -34.2, breedte_m = 5.24, diepte_m = 7.52, overstek_m = 3.08, hoogte_goot_m = 3.65, hoogte_top_m = 6.84 }
-kiosk = { x_m = -21.32, y_m = -28.73, breedte_m = 2.28, hoogte_m = 3.53 }
-# Lichtmast en bovenleidingmast: voet en top op GN8177 teruggerekend (hulp/grondpunt.py).
-lantaarns = [[-11.68, -33.4, 14.48, 12.08]]
-masten = [[-16.7, -22.23, 10.03], [-59.28, -63.84, 10.03], [70.68, -64.98, 10.03], [-108.3, -63.84, 10.03]]
+tramhuisje = { x_m = -22.85, y_m = -21.0, richting_graden = -33.6, breedte_m = 6.7, diepte_m = 6.7, overstek_m = 1.8, hoogte_goot_m = 3.65, hoogte_top_m = 6.84 }
+kiosk = { x_m = -25.33, y_m = -24.74, richting_graden = -33.6, breedte_m = 2.28, hoogte_m = 3.53 }
+lantaarns = [[-11.4, -27.0, 14.48, 12.08]]
+masten = [[-16.7, -22.23, 10.03], [-26.5, -36.4, 10.03], [-59.28, -63.84, 10.03], [70.68, -64.98, 10.03], [-108.3, -63.84, 10.03]]
 rijdraad_hoogte_m = 6.38
 trams = []
 bomen = [[93.48, 15.96], [102.6, 6.84], [112.86, 18.24], [123.12, 9.12], [134.52, 17.1], [148.2, 10.26], [86.64, 34.2], [-100.32, 13.68], [-110.58, 4.56], [-120.84, 15.96], [-132.24, 7.98], [-145.92, 14.82], [-159.6, 6.84]]
@@ -509,35 +514,38 @@ De dwarsband naast het zuidpaviljoen ligt op de twee luchtfoto's dichter
 bij de zijgevel. Buitenrand X −61,6 m uit de geprojecteerde band op 809779,
 tegenover −63,85 m op het ontwerp. Boogstralen en rechte zijden langs
 de gevels volgens het blad. Zie dossier E1 voor de fotometing (C).
-De laatste en eerste punten van zuid en noord begrenzen de aansluiting van het voorplein (C).
+Bij de ingang volgt de band de diepten van 959-3201. De zijdelingse
+knikken zijn om de onderste treden van het model gelegd, met circa
+een meter stoep ervoor zoals op F58063. Plaats en afrondingen hier C.
 """
 betrouwbaarheid = "B"
 bandbreedte_m = 0.22
 zuid_m = [
   [-93.8, 6.3, 1.8], [-61.6, 6.3, 1.6], [-61.6, -2.8, 2.7],
-  [-14.8, -2.8, 0], [-14.8, -3.9, 0.8], [-13.0, -3.9, 0],
+  [-17.6, -2.8, 0.4], [-17.6, -3.9, 0.6],
 ]
-bordessen_m = [[-8.1, -3.9, 0], [-8.1, -6.98, 2.1], [7.9, -6.98, 2.1], [7.9, -3.9, 0]]
+bordessen_m = [
+  [-8.6, -3.9, 0.45], [-8.6, -6.98, 1.8], [8.6, -6.98, 1.8], [8.6, -3.9, 0.45],
+]
 noord_m = [
-  [11.0, -3.9, 0], [14.6, -3.9, 0.8], [14.6, -2.8, 0],
-  [60.25, -2.8, 4.3],
+  [14.8, -3.9, 0.6], [14.8, -2.8, 0.4], [60.25, -2.8, 4.3],
 ]
 
 [omgeving.plein_voorplein]
-bronnen = ["GN8177", "GN8178", "GN285", "F67796", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
+bronnen = ["HUA beeldbank 809779", "F58063", "GN8179", "GN8177", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
 methode = """
-Voet van de band op GN8177 via hulp/grondpunt.py op z=0. Van (75,2169) via
-(2025,2210) naar (2775,2229), vervolgens vrijwel evenwijdig aan de gevel.
-Hoogte uit circa 15 px bij het beeldmidden en dezelfde camera. Dezelfde opstap
-langs de vleugels. De donkere voorkant van de band volgt GN8177 (kleur geschat). Breedte en rondingen geschat op de luchtfoto met lokale
-correctie (+10,+3) m na 7 m naar het plein, zie dossier E1. De aansluiting
-op het trottoir en de afrondingsstralen zijn interpretaties.
+Afzonderlijk eiland. De twee schuine luchtfoto's tonen een rijbaan tussen
+de trappen en de halte. Bandpunten van 809779 geprojecteerd op z = 0,09 m
+met de camera uit dossier E1. Lange kanten afgerond op de afgelezen
+coördinaten, schuine kant evenwijdig aan het spoor. Stralen geschat.
+Hoogte en donkere voet van de band benaderd op GN8177.
 """
 betrouwbaarheid = "C"
 hoogte_m = 0.09
+# Tegen de klok in. De laatste twee hoeken begrenzen het rechte stuk aan de noordkant.
 hoeken_m = [
-  [-13.0, -6.5, 1.8], [-25.0, -6.5, 3.5], [-25.0, -16.85, 5.0],
-  [-0.3, -30.7, 2.0], [11.0, -30.7, 4.0],
+  [-31.0, -13.6, 5.7], [-31.0, -23.0, 4.8], [-7.0, -39.0, 3.8],
+  [5.9, -39.0, 6.0], [5.9, -13.6, 5.8],
 ]
 
 [omgeving.plein_rijbaan]
@@ -552,6 +560,25 @@ voor de hele rijbaan, zonder afzonderlijk kleurvlak. Zie dossier E1.
 betrouwbaarheid = "C"
 materiaal = "kassei"
 
+# Schuine halte langs het eiland. Hartlijnen tussen de rails op 809779.
+# De boog aan de zuidkant verdwijnt deels achter bomen.
+[[omgeving.sporen]]
+bronnen = ["HUA beeldbank 809779", "F58063", "SS-schaaltekening 1919"]
+methode = "Hoek en ligging uit de rechte rails langs het eiland op 809779. Bogen en uiteinden geschat, zie E1."
+betrouwbaarheid = "C"
+begin_m = [-90.0, 4.81]
+richting_graden = 0.0
+stukken = [["recht", 9.0], ["boog", 18.0, -33.6], ["recht", 90.0], ["boog", 38.0, -28.4], ["recht", 86.0]]
+
+[[omgeving.sporen]]
+bronnen = ["HUA beeldbank 809779", "F58063", "GN8177"]
+methode = "Tweede spoor naast het eerste op circa 3 m hartafstand. Splitsing en bogen benaderd op 809779."
+betrouwbaarheid = "C"
+begin_m = [-56.0, -8.19]
+richting_graden = -33.6
+stukken = [["boog", 17.0, -24.0], ["boog", 17.0, 24.0], ["recht", 58.5], ["boog", 35.0, -28.4], ["recht", 86.0]]
+
+# De twee verder gelegen sporen uit ronde 11.
 [[omgeving.sporen]]
 begin_m = [-171.0, -53.58]
 richting_graden = 0.0

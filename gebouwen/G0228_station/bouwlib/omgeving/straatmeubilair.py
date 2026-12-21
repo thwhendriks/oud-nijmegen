@@ -2,6 +2,7 @@
 import math
 from mathutils import Vector
 from ..geo import Stelsel, gevel
+from .tramhuisje import plaats_bij_spoor
 
 
 def lantaarn(B, x, y, h=13.2, h_lamp=10.9, armen=3):
@@ -49,6 +50,9 @@ def kiosk(B, cx, cy, b=2.0, h=3.1):
 
 def bouw_straatmeubilair(B, o):
     if "kiosk" in o:
-        kiosk(B, o["kiosk"]["x_m"], o["kiosk"]["y_m"], o["kiosk"]["breedte_m"], o["kiosk"]["hoogte_m"])
+        k = o["kiosk"]
+        begin = B.merk()
+        kiosk(B, 0, 0, k["breedte_m"], k["hoogte_m"])
+        plaats_bij_spoor(B, begin, k)
     for l in o["lantaarns"]:
         lantaarn(B, *l)
