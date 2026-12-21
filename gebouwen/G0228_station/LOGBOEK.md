@@ -1076,8 +1076,9 @@ de GLB en de lichtere uitvoering voor de browser.
   inzwenking (restfout 1-3 cm; maten in het dossier F7). Traptoren achtkant, zuid- en noordtoren rond. De
   noordtoren is op 3207 en 3205 gemeten; die verschillen in de inzwenking (verval 0,34 en 0,53 m), het model
   neemt het gemiddelde.
-- Dakkapelletjes alleen nog op de traptoren, met de onderkant 2,46 m boven de dakvoet (3205 en 3206 gelijk),
-  elk met een spitsje en makelaar. Zuid en noord hebben er op de tekening geen.
+- Dakkapelletjes alleen nog op de traptoren, elk met een spitsje en makelaar; zuid en noord hebben er op de
+  tekening geen. Eerst op de hoogte van de tekening (onderkant 2,46 m boven de dakvoet, 3205 en 3206 gelijk),
+  daarna op verzoek van Tim op die van GN8177 (1,5 m), zie hieronder.
 - Na opmerking van Tim ("vooral de bovenkanten kloppen nog niet") de bekroning naar de tekening: krullen,
   luikjes, bol, makelaar met krans en lelie, windvaan met tegenarm op de traptoren. De leien houden op in de bol.
 - Gootlijst van de traptoren 0,12 m in plaats van 0,22 m, zodat hij onder de voet blijft.
@@ -1086,9 +1087,14 @@ de GLB en de lichtere uitvoering voor de browser.
 - Hoogten (dakvoet, punt, top) blijven uit `gebouw.toml`. Daardoor is de bekroning van de traptoren 0,82 keer
   zo hoog als getekend (top 29,0 m naar de foto's, logboek ronde 12); GN8177 bevestigt dat. Bij de noordtoren
   ligt de dakvoet 1,2 m hoger dan op 3207 (open vraag A8.2), dus is de spits daar korter dan getekend.
-- Op GN8177 staan de dakkapelletjes ca. 0,6 m lager dan op de tekening. Niet bijgestuurd: niets wijst op een
-  latere verandering. Open vraag in het dossier.
-- Het issue noemde de dakkapelletjes "ca. 1,7 m" te laag; gemeten is 0,85 m.
+- Dakkapelletjes, bijgestuurd naar GN8177 op verzoek van Tim. Op de tekening (3205 en 3206) staat de onderkant
+  2,46 m boven de dakvoet. Op GN8177 staat hij op ca. 1,5 m; dat is teruggerekend door modelpunten met de
+  geijkte camera op de foto te projecteren. Het venster en de gootlijsten van drie kapellen gaven 1,39-1,52 m.
+  Lijf en spitsje zijn op de foto even groot als getekend. In de overlay vallen venster en makelaars nu op de foto.
+  Mijn eerste schatting (0,6 m lager) hield geen rekening met het perspectief: de kapellen steken naar de
+  camera toe uit en lijken daardoor hoger.
+- Het issue noemde de dakkapelletjes "ca. 1,7 m" te laag; de tekening geeft 0,85 m hoger dan het oude model,
+  de foto 0,15 m lager.
 - Voet = muur in het model plus het getekende overstek; omdat de schachten in het model breder zijn dan
   getekend, is de voet 0,1-0,25 m breder.
 
@@ -1098,3 +1104,4 @@ de GLB en de lichtere uitvoering voor de browser.
 
 **Rekentijd:** bouwen 1 s; aanzichten enkele seconden; werkrender GN8177 960 px 12 s; 2400 px 66 s.
 **Driehoeken per spits:** 1.754 / 2.006 / 2.016 (budget 4.000).
+**Bijsturing dakkapelletjes:** projectie en een render van GN8177 op 2400 px, 68 s.

@@ -181,9 +181,12 @@ def _krul(B, mat, cx, cy, a, r0, z):
 
 
 # Dakkapelletje op de spits van de traptoren, gemeten op 959-3205 (x 4940-5080, y 2700-2830) en
-# 959-3206 (x 2920-3060, y 2930-3060); beide bladen geven de onderkant 2,46 m boven de spitsvoet.
+# 959-3206 (x 2920-3060, y 2930-3060). De maten komen van de tekening; de hoogte van de foto GN8177
+# (x 2570-2790, y 780-1000), op verzoek van Tim (#56). De bladen geven de onderkant 2,46 m boven de
+# spitsvoet; op de foto, met de geijkte camera teruggerekend, staat hij op ca. 1,5 m (venster en
+# gootlijsten geven 1,39-1,52 m). Het lijf en het spitsje zijn op de foto even groot als getekend.
 KAPEL = dict(
-    hoogte=2.46,        # onderkant van het venster boven de dakvoet
+    hoogte=1.50,        # onderkant van het lijf boven de dakvoet (GN8177; tekening 2,46)
     breedte=0.48, wand=0.63,            # lijf (wangen en voorkant)
     venster=(0.37, 0.51),               # breedte, hoogte
     kap=(0.54, 0.47, 0.60),             # spitsje: breedte, diepte, hoogte; het hart ligt op de voorkant

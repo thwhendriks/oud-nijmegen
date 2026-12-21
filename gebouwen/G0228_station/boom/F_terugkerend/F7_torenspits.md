@@ -66,7 +66,8 @@ staat in `gebouw.toml`.
 | Lelie / punt boven de bol | 4,32 / 4,87 m | 2,46 / 3,14 m | 2,54 / 2,97 m | idem | B |
 | Windvaan boven de bol | 2,72 m (hart); 0,70 × 0,81 m, rechts van het plein gezien | geen | geen | 3205, 3206 | B |
 | Tegenarm met pijlpunt | 2,42 m boven de bol; 1,08 m lang, met krullen | | | 3205 | B |
-| Dakkapelletjes | vier, op de hoofdvlakken; onderkant venster 2,46 m boven de dakvoet; lijf 0,48 × 0,63 m, venster 0,37 × 0,51 m; spitsje 0,54 × 0,47 × 0,60 m met het hart op de voorkant; makelaar 0,75 m met bol | geen | geen | 3205 (x 4940-5080, y 2700-2830), 3206 (x 2920-3060, y 2930-3060) | B |
+| Dakkapelletjes | vier, op de hoofdvlakken; onderkant 2,46 m boven de dakvoet; lijf 0,48 × 0,63 m, venster 0,37 × 0,51 m; spitsje 0,54 × 0,47 × 0,60 m met het hart op de voorkant; makelaar 0,75 m met bol | geen | geen | 3205 (x 4940-5080, y 2700-2830), 3206 (x 2920-3060, y 2930-3060) | B |
+| Dakkapelletjes op de foto | onderkant van het lijf ca. 1,5 m boven de dakvoet (venster en gootlijsten 1,39-1,52 m, teruggerekend met de geijkte camera); lijf en spitsje even groot als getekend | | | GN8177 (x 2570-2790, y 780-1000) | B |
 | Dakvoet traptoren op 3205 | 17,4 m (maaiveld y 3996 bij de toren) | | | 3205 | B |
 | Dakvoet noordtoren | | | 16,0 m (3207), 16,8 m (3205) | 3207, 3205 | B, tegenstrijdig |
 
@@ -75,7 +76,7 @@ staat in `gebouw.toml`.
 | Nr | Wat | Plek | Waarom | Peiljaar |
 |---|---|---|---|---|
 | WA3 | De spits van de traptoren buigt onderaan sterk naar buiten; er staan dakkapelletjes met spitsjes op | GN8177, x 2450-2950, y 400-1800 | het hoogste silhouet aan het plein | 1930 gelijk aan 1892 |
-| (#56) | Op GN8177 staan de dakkapelletjes ca. 0,6 m lager dan op 3205 en 3206 (onderkant venster ca. 1,9 m boven de dakvoet), en is de bekroning van bol tot top ca. 4,0 m in plaats van 4,87 m | GN8177, x 2520-2880, y 380-1100 | hoogte van de dakkapelletjes en de bekroning | 1930 |
+| (#56) | Op GN8177 staan de dakkapelletjes ca. 1 m lager dan op 3205 en 3206 (onderkant ca. 1,5 m boven de dakvoet), en is de bekroning van bol tot top ca. 4,0 m in plaats van 4,87 m | GN8177, x 2520-2880, y 380-1100 | hoogte van de dakkapelletjes en de bekroning | 1930 |
 
 ## Het model nu
 
@@ -86,13 +87,15 @@ staat in `gebouw.toml`.
 - Sleutels in `gebouw.toml` (ongewijzigd): `[traptoren]` `hoogte_goot_m`, `hoogte_spits_m`, `hoogte_top_m`;
   `[linkerpaviljoen].toren` en `[rechterpaviljoen].toren`. De rechte lijn sluit op `hoogte_spits_m`, de
   punt van de lelie of de windvaan staat op `hoogte_top_m`; de afstanden in de bekroning schalen mee.
+- Dakkapelletjes op de hoogte van GN8177 (onderkant 1,5 m boven de dakvoet), op verzoek van Tim (#56); de
+  tekening geeft 2,46 m. Vorm en maten van de tekening.
 - Voet = straal van de muur in het model plus het overstek van de tekening. Bij de traptoren steekt de
   gootlijst van de schacht nu 0,12 m uit in plaats van 0,22 m, zodat hij onder de voet blijft.
 - Driehoeken per spits met bekroning en dakkapelletjes: traptoren 1.754, zuidtoren 2.006, noordtoren 2.016
   (budget 4.000).
 - Klopt: vorm van de spits op alle drie de torens binnen enkele centimeters (aanzichten op schaal naast
-  3205, 3206, 3207); achtkant bij de traptoren; dakkapelletjes op de hoogte van 3205 en 3206; bekroning
-  als op de tekening; bol, krans en windvaan van de traptoren vallen op GN8177.
+  3205, 3206, 3207); achtkant bij de traptoren; bekroning als op de tekening; bol, krans, windvaan en
+  dakkapelletjes van de traptoren vallen op GN8177.
 - Wijkt af:
   - de voet is in het model 0,1-0,25 m breder dan getekend, omdat de schachten in het model breder zijn
     (A4, A7.2, A8.2);
@@ -100,6 +103,7 @@ staat in `gebouw.toml`.
     komt; de rechte lijn sluit op 25,1 m in plaats van 25,7 m;
   - noordtoren: de dakvoet ligt op 17,2 m (tekening 16,0-16,8 m), dus de spits is 6,4 m hoog in plaats van
     7,6 m en de bekroning 1,3 keer zo hoog als getekend;
+  - de dakkapelletjes staan ca. 1 m lager dan op 3205 en 3206 (bijsturing naar GN8177, zie boven);
   - de ornamenten (krans, lelie, krullen) zijn vereenvoudigd; het ornament in de vaan ontbreekt.
 
 ## Interpretatie
@@ -119,9 +123,9 @@ staat in `gebouw.toml`.
 
 ## Open vragen
 
-- Dakkapelletjes: tekening (onderkant venster 2,46 m boven de dakvoet, 3205 en 3206) of foto (ca. 1,9 m,
-  GN8177)? Het model volgt de tekening. Het issue noemde "ca. 1,7 m hoger" dan het oude model; dat past bij
-  geen van beide (tekening: 0,85 m hoger).
+- Waarom staan de dakkapelletjes op GN8177 ca. 1 m lager dan getekend: anders uitgevoerd, of later
+  veranderd? Beslist (Tim, #56): het model volgt de foto. Een foto van vóór 1930 of een tekening van een
+  latere verbouwing zou het kunnen verklaren.
 - Hoogte van de bekroning van de traptoren: tekening (top ca. 30,4 m op 3205, leeswijzer 29,8 m) of foto's
   (29,0 m, logboek ronde 12)? GN8177 bevestigt de lagere bekroning.
 - Dakvoet van de noordtoren: 16,0 m (3207), 16,8 m (3205) of 17,2 m (model)? Zie A8.2.
