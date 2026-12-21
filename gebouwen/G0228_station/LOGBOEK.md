@@ -1217,3 +1217,174 @@ naast de vier klimmende bogen zien.
   Controlebeeld op 1920 px en 32 samples in 84,4 s op Metal. De hogere
   resolutie maakt de pinakels beter meetbaar. Totale werktijd circa
   negentien minuten. Beoordeling door de gebruiker staat open.
+
+## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
+
+### Splitsing van de omgeving
+
+De zeven onderdelen hebben nu elk een bestand in `bouwlib/omgeving/`.
+`bouw_omgeving` houdt de bouwvolgorde aan. E3 en E6 hebben een lege
+bouwfunctie voor het latere werk aan het noordeiland en de straten.
+
+Voor en na de splitsing zijn de punten, vlakindeling en materiaaltoewijzing
+van alle 14 objecten identiek (235.103 driehoeken). Het verschilbeeld van
+de snede op z = 0,90 m met `scripts/aanzichten.py` is volledig zwart
+(5605 × 1770 px, 29,5 px/m). Bij GN8177 op 960 × 650 px verschillen
+1.362 pixels met hoogstens 2 op 255 per kleurkanaal tussen de twee
+Cycles-renders. De oude ovaal en de onderbreking voor de bordessen zijn
+nog zichtbaar. Volgende stap is de vloer opnieuw uitzetten op 959-3201.
+
+Werktijd circa 4 minuten. Blender 5.3.1, bouwen 1,0 en 0,9 s, Cycles op
+Metal 37 en 21 s, beide sneden samen circa 4 s.
+
+### Eerste inpassing en bijsturing
+
+Op 959-3201 de scan 0,93° rechtgezet en de buitenlijn op 29,5 px/m
+gevolgd. De gebogen banden lopen door tot de bijgebouwen (B). De dubbele
+lijn is ongeveer 22 cm breed. De strook voor het douanegebouw en de
+zuidvleugel kreeg klinkers, de rest van de rijbaan keien. De opschriften
+op het blad zijn duidelijk (A), de begrenzing en kleur in het peiljaar
+zijn geschat (C). De bestrating is procedureel.
+
+In plaats van de ovaal nu een voorplein dat aan de drie bordessen aansluit.
+WE1 op GN8177 geeft de doorslag voor de doorlopende tegels in het midden.
+Op F67796 en KLM 809779 lijkt er wel een donkere strook langs de hele gevel
+te lopen. De rijbanen blijven langs de vleugels open (WE2). De oude band
+rond de bordessen ligt als vlakke strook in de tegels (C).
+
+De band op GN8177 knikt. Bij 26 metingen langs de voet week de proef
+gemiddeld 1,4 px af en maximaal 3,8 px op 3972 px breedte. Na vergelijking
+de schuine zijde bijgesteld en de opstaande kant donkerder gemaakt.
+De bocht bij het douanegebouw lag in de overlay te ver naar rechts en is
+0,25 m naar het zuiden verlegd. De peilen in AP zijn niet overgenomen.
+Straatpeil is z = 0 en de opstap van 9 cm volgt uit de foto (C).
+
+Blender 5.3.1, eerste inpassing 1,3 s bouwen, GN8177 op 960 px 17 s met
+Cycles op Metal, snede circa 2 s. Volgende stap is de bijstelling toetsen
+met de luchtfoto, GN8177 en een proef van de webuitvoer.
+
+### Toets na de bijstelling
+
+- Snede op z = 0,90 m naast HUA 959-3201, met de modelband op de tekening.
+  De bochten liggen nu op de dubbele lijnen bij beide koppen. De tijdelijke
+  instellingen, meetpunten en de lokale correctie staan in het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md).
+- Voor de luchtfoto van 1936 na de 7 m uit E lokaal (+10, +3) m gebruikt.
+  De twee vermoedelijke objecten op het plein en het tramhuisje geven geen
+  eenduidige verschuiving (C). Het RD-punt is ongewijzigd. De noordhoek
+  past, de lichte driehoek bij de tram blijft onzeker.
+- Op GN8177 volgt de voet van de band bij de tweede inpassing de foto
+  gemiddeld tot op 0,9 px en maximaal 2,3 px. F33007 bevestigt de keien,
+  maar de bussen ontnemen het zicht op de aansluiting bij de ingang.
+  Het tramhuisje en de lichtmast staan nog buiten het nieuwe voorplein.
+  Hun plaats hoort bij E4 en E5.
+- Alleen het gaas van `plein` is veranderd ten opzichte van vóór de taak.
+  Op detail 0, 1 en 2 blijft de route van gevel naar voorplein op één hoogte.
+  De pasproef met interieur slaagt. Webproef van alleen het plein met de
+  bestaande uitsnede en gebakken materialen op 1024 px. De GLB bevat 968
+  driehoeken voor het plein en 8 voor de grond eromheen. De beelden,
+  vergelijkingen en proefbestanden zijn lokaal gebleven.
+
+Werktijd voor inpassing en toets samen circa 14 minuten. Bouwen 1,1 s,
+interieur aanvullend 8,2 s. GN8177 en F33007 op 1920 px, 48 samples, elk
+69 s op Metal. Snede 3 s, overzicht zonder stoffering 16 s, webproef 8 s.
+Volgende stap is beoordeling van de aansluiting bij de ingang en de
+schuine rand bij de tram.
+
+### #68 · Bestrating na de review (Codex, GPT-6, 21-12-2026)
+
+De klinkerstrook liep in de eerste versie van #93 los van de voorpleinband
+af en was veel te rood. Het hele blad 959-3201 toont twee dwarslijnen bij
+het toenmalige plantsoen. De inventaris noemt een nieuw bestek in 1900.
+Op KLM 809779, RAN F58063 en GN8179 zijn de plattegrond en het tramtracé
+inmiddels veranderd. Een proef met twee klinkervakken rond het diagonale
+spoor volgde die rails, maar gaf een verschil in kleur en materiaal weer
+waarvoor de foto's geen bewijs leveren. Na de review die indeling geschrapt.
+
+De rijbaan is één vlak tot aan de band. De keien uit GN8177 en F33007
+zijn langs de gevel een benadering (C). De oude knippunten in de stoep
+zijn vervallen. Het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md)
+geeft de bronnen. Op de geprojecteerde foto valt de dwarsstoep bij de
+zuidgevel te ver van het gebouw. In de volgende ronde die bocht inmeten.
+
+Blender 5.3.1 met Metal. Eerste proef 0,9 s bouwen, GN8177 28 s en
+zuidkant 54 s. Doorlopend wegdek 0,9 s bouwen, GN8177 34 s, zuidkant
+32 s, overzicht 24 s. Sneden circa 2 s per stuk. Proef-GLB 950 driehoeken
+voor het plein. Op alle drie detailniveaus is de rijbaan doorlopend.
+
+### #68 · Dubbele bocht bij het zuidpaviljoen (Codex, GPT-6, 21-12-2026)
+
+Op de aangewezen uitsnede van KLM 809779 loopt de band tussen twee auto's
+vlak langs de zijgevel. RAN F58063 bevestigt de bocht van de andere kant.
+Daarom de dwarsband 2,25 m naar het paviljoen verlegd, van X −63,85 op
+959-3201 naar X −61,6 (C). De boogstralen en rechte stukken evenwijdig
+aan de voorgevel zijn behouden. Op 15 punten langs de bocht daalde de
+gemiddelde afwijking in de beeldrij van 13,4 naar 0,5 px. De camera en
+de meetpunten staan in het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md).
+
+De snede laat de bedoelde afwijking van de tekening zien. De band op
+GN8177 blijft op gemiddeld 0,9 px en maximaal 2,3 px van de foto. Alleen
+het gaas van het plein is veranderd. De hoogte en het materiaal aan
+beide kanten van de bocht kloppen op detail 0, 1 en 2. De pasproef met
+interieur slaagt. Webproef met gebakken materialen op 1024 px, 950
+driehoeken voor het plein en 8 voor de omringende grond.
+
+Blender 5.3.1, bouw 1,0 s, interieur aanvullend 7,8 s. Cycles op Metal
+voor GN8177 23 s, zuidkant 32 s, standpunt 809779 26 s en overzicht
+28 s. Sneden circa 2 s per stuk, bakken 10 s. Voor de controle van de
+vloer is de stoffering in de schuine aanzichten verborgen. Volgende stap
+is beoordeling van de dubbele bocht en de doorlopende bestrating in #93.
+
+### #68 · Rijbaan bij de trappen en los halte-eiland (Codex, GPT-6, 21-12-2026)
+
+Op KLM 809779 en RAN F58063 lopen twee randen langs de ingang. GN8179
+toont het donkere wegdek ertussen. Bij de eerdere lezing van GN8177 had
+ik de diepte van het plein onderschat. De onderkant van de linkertrap
+stak bovendien door de oude knik in de band. Nu volgt de stoep de drie
+onderste treden en loopt de rijbaan tussen stoep en halte door. Het
+wegdek houdt één materiaal. De dubbele bocht bij het paviljoen blijft.
+
+Het wachthuis en klokhuis staan op de afgeronde kop langs het schuine
+tramspoor. De foto van 1936 bevestigt de stand van het dak. De maat van
+de wanden is ontleend aan de kaart van 1946 en vereenvoudigd (C).
+De rails en draden volgen bij de halte de schuine lijnen op 809779.
+De verder gelegen sporen uit ronde 11 zijn behouden. Het hele net en
+de exacte wissels vallen onder E4.
+
+Eerste bouw 0,9 s, GN8177 13 s, snede 1 s, entree 21 s en standpunt
+809779 18 s met Blender 5.3.1 op Metal. De snede en de projectie op
+809779 tonen de open doorgang. Na de toets het wachthuis met klokhuis
+0,15 m naar het zuiden en 0,30 m naar de rails geschoven om de achterste
+steunpaal van de band te halen. Op detail 0, 1 en 2 is 6,62 m rijbaan vrij.
+De vaste gevelcamera van GN8177 geeft de halte nu te groot weer. Volgende
+stap is een afzonderlijke ijking voor de voorgrond en toets van het webmodel.
+
+### #68 · Noordbocht en hoek tegenover de tramhalte (Codex, GPT-6, 21-12-2026)
+
+De blauwe lijn op 809779 liep bij het noordpaviljoen buiten de zichtbare
+bocht. De zijband ligt nu op X +58,6 in plaats van +60,25. Gemeten vanaf
+de gevel is dat circa 3,8 m (C). De gemiddelde afstand op negen punten
+van de bocht daalde van 5,9 naar 0,9 px bij dezelfde overzichtscamera.
+De kleine lichte hoek bij de bus ligt nu op dezelfde hoogte als het grote
+eiland. De mast staat erop en beide tramsporen liggen vrij tussen de twee
+banden. De punt achter de bus en de hoogte van de opstap blijven onzeker.
+
+De camera van GN8177 voor de gevel is behouden. Die geeft de band op de
+voorgrond 404 px te laag weer. De proef met een afzonderlijk standpunt
+voor het plein past de band op gemiddeld 1,8 px, maar de gevel minder goed.
+De vorm komt daarom uit de luchtfoto's. De ijkpunten en de lokale correctie
+op de foto van 1936 staan in het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md).
+
+Op detail 0, 1 en 2 is de doorgang tussen de trappen en het eiland op
+een raster van 10 cm getest. De treden en steunpalen staan vrij van de band.
+De kortste gemeten afstand van een rail tot de band bij de halte is 0,89 m.
+De eerste verdeling van de rijbaan rond de kleine hoek gaf één omgekeerde
+driehoek. Na verlegging van de aansluiting naar de dichtstbijzijnde boog
+zijn er ook na de webuitsnede geen omgekeerde of lege driehoeken meer.
+
+Blender 5.3.1 met Metal. Eerste controle na verplaatsing wachthuis 0,9 s
+bouwen en 14 tot 21 s per beeld. Na de noordbocht 0,9 s bouwen, snede
+1 s, GN8177 12 s, proef met voorgrond 13 s, entree 20 s, tegenaanzicht
+23 s en twee beelden vanuit KLM 18 en 31 s. Interieur 7,4 s met geslaagde
+pasproef. Webproef van het plein op 1024 px in 11 s, 1607 driehoeken voor
+het plein en 8 voor de omringende grond. Volgende stap is beoordeling van
+beide hoeken en de rijbaan in #93.
