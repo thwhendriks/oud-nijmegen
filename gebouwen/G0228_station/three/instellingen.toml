@@ -1,0 +1,92 @@
+# Instellingen voor de uitvoer naar de three.js-kijker (bouw.py -- --three).
+# Dit bestand gaat over hoe het model in de browser komt, niet over het gebouw zelf:
+# maten en bronnen blijven in gebouw.toml en interieur.toml.
+
+[licht]
+# Lichtkaart: pixels per meter. Het zonlicht komt live in de kijker; in de lichtkaart staat alleen
+# hemellicht en weerkaatst licht (ook van de zon), en dat verloopt zacht.
+lm_px_per_m_buiten = 7.0
+lm_px_per_m_binnen = 14.0
+lm_px_per_m_vloer_buiten = 1.2     # perron en perronkap: groot en effen
+lm_px_per_m_plein = 5.0            # bestrating van het plein: fijn genoeg voor de plassen
+lm_max_px = 2048
+lm_min_px = 64
+# Een vlak komt in de lichtkaart als het groot en breed genoeg is; kleinere vlakken (snijwerk,
+# smeedwerk, roeden) krijgen het licht per hoekpunt, wat bij duizenden kleine vlakken scherper is.
+lm_min_opp_m2 = 0.02
+lm_min_breedte_m = 0.05
+samples_indirect = 112
+samples_direct = 48
+# Binnen komt bijna al het licht via weerkaatsingen: meer monsters, en daarna de denoiser van Blender
+# (OpenImageDenoise) over de ruwe lichtkaart. Licht per hoekpunt wordt met de buren gemiddeld.
+samples_indirect_binnen = 256
+samples_direct_binnen = 96
+ontruis = true
+effen_hoekpunten = 2
+samples_kleur = 4
+# Ruis in de gebakken lichtkaart dempen (in texels)
+vervaag_licht = 0.8
+vervaag_kleur = 2.5
+
+[tegel]
+# Detailtexturen: elk materiaal wordt op een vlak gebakken en naadloos gemaakt.
+# Maat in meters (breedte, hoogte); het patroon herhaalt zich over die maat precies.
+px = 1024
+samples = 8
+standaard_m = [1.5, 1.5]
+
+[tegel.maat_m]
+baksteen = [1.76, 1.0]
+lei = [2.08, 1.92]
+luifeldak = [2.08, 1.92]
+dakpan = [1.76, 1.8]
+kassei = [1.52, 1.5]
+trottoir = [1.8, 1.8]
+zink = [1.95, 2.0]
+natuursteen = [1.6, 1.6]
+hardsteen = [1.6, 1.6]
+ruitjes = [0.763675, 0.763675]   # 4 x 0,135 x wortel 2: het ruitmotief draait 45 graden
+gietijzer = [1.0, 1.0]
+kozijn = [1.0, 1.0]
+deur = [1.0, 1.0]
+luifelhout = [1.0, 1.0]
+luifelrand = [1.0, 1.0]
+
+[tegel.coord]
+# Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters) of "patroon" (het verband).
+rib = "patroon"
+
+[uniek]
+# Materialen met een eigen indeling die niet herhaalt: de tegelvloer van de hal met biezen en loopsporen.
+# Die worden op het vlak zelf gebakken, in pixels per meter.
+tegel = 160.0
+# De leien van de pleinluifel liggen in rijen op vaste hoogte boven de dakrand (materialen.lei, luifel=...):
+# een herhalende tegel zou de rijen laten verspringen. Op het dak zelf gebakken.
+luifeldak = 120.0
+
+[glas]
+materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas"]
+
+[inklap_vol]
+# Het beeldhouwwerk van de hal komt twintig (leeuwenkop) en zestien keer (voluut) terug, elk 36.616 en
+# 18.846 driehoeken: meer dan een scherm laat zien. Vooraf vereenvoudigd, ook in de volle versie.
+masker = 0.25
+voluut = 0.35
+
+[weglaten]
+# Ruimtes die vanuit de hal en van buiten niet te zien zijn.
+binnen = ["wachtkamer", "buffet"]
+
+[licht_versie]
+# De lichte versie voor telefoons: snijwerk en smeedwerk vereenvoudigd, texturen kleiner.
+inklap_vc = 0.35
+inklap_vc_groot = 0.2
+tegel_px = 512
+lm_deel = 2
+
+[omgeving]
+# Rondom-beelden: de lucht als achtergrond, en per ruimte een beeld voor de spiegelingen.
+hemel_px = 4096
+spiegel_px = 512
+spiegel_buiten_m = [0.0, -30.0, 1.7]
+spiegel_binnen_m = [0.0, 7.6, 3.0]
