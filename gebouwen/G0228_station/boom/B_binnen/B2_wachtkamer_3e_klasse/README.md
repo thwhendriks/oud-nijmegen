@@ -54,9 +54,13 @@ Wat F33162 laat zien (plek in pixels van de scan, 2787 x 2069):
 - een tegelfries met een herhaald motief boven een houten lambrisering (y ca. 1430-1700);
 - een vloer van planken, een bank rechts vooraan.
 
-**Peiljaar:** er is geen foto van na 1892. De toestand in 1935-1939 is een aanname (C).
+**Peiljaar:** er is geen latere foto. F33162 is volgens de RAN van 1892, maar waarschijnlijk van ca. 1894-1895.
+Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6). De toestand in 1935-1939 is een aanname (C).
 
 ## Wat we weten
+
+**Kranten** (Rotterdamsch Nieuwsblad 2-5-1894, zie 0.2.8): de wachtkamer 3e klasse ligt in het zuidelijk hoekgebouw; de buffetten
+scheiden haar van de restauratie; een gang aan de perronzijde verbindt beide.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|

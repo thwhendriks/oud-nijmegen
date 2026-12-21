@@ -24,9 +24,12 @@ Omrekening op 959-3209: hoogte boven het trottoir = (4923 − Y) / 118; y = 15,3
 
 ## Foto's
 
-Geen gevonden.
+Geen gevonden. Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6).
 
 ## Wat we weten
+
+**Kranten** (Rotterdamsch Nieuwsblad 2-5-1894, zie 0.2.8): de wachtkamer 1e en 2e klasse ligt in de linkervleugel, naast de restauratie.
+De vleugel is 13,50 m breed.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|

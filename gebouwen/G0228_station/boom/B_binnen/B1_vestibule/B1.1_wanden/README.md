@@ -69,4 +69,9 @@ Werkuitsneden (lokaal, niet in git): `t10_achter_links.jpg`, `t10_achter_rechts.
 
 ## Open vragen
 
+- Het Algemeen Handelsblad van 8-8-1894 schrijft, direct na de loketten in de hal: "het beneden gedeelte
+  der wanden is met geschilderde tegels bekleed", met een gekroonde W, het zinnebeeld van de stoomdienst en
+  een oranjeappel; de tegels kwamen uit Makkum (zie 0.2.8). Waar dat tegelwerk zat en hoe hoog het liep, is
+  onbekend: na te gaan op 152534 en F65730 en in de bestektekst.
+
 - Exacte diepte van de pijlers aan de pleinzijde: na te meten op 959-3210.

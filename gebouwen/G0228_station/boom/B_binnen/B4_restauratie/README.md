@@ -25,9 +25,15 @@ I-K loopt door deze zaal.
 
 ## Foto's
 
-Geen gevonden.
+Geen gevonden. Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6).
 
 ## Wat we weten
+
+**Kranten** (zie 0.2.8): de restauratie ligt in de linkervleugel naast de wachtkamer 1e en 2e klasse en "geeft
+toegang naar Damessalon en toiletten"; de buffetten scheiden haar van de wachtkamer 3e klasse (Rotterdamsch Nieuwsblad 2-5-1894). De
+vleugel is 13,50 m breed. In april 1938 verkocht de restauratie 's morgens meer dan 1800 koppen koffie (De
+Maasbode 11-4-1938). Foto's van binnen zijn er pas uit 1949 en 1952 (HUA 163818, 153708): na de verbouwing,
+hooguit ter vergelijking.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
