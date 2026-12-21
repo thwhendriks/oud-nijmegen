@@ -109,7 +109,9 @@ function texturen() {
     // telefoon: alles de helft, hoogstens 1024 voor de vloer en 2048 voor de rest
     const vloer = f.startsWith('uniek_');
     ktx2(pad, join(vol, naam), { lineair, maat: vloer && w > 2048 ? 2048 : 0 });
-    ktx2(pad, join(licht, naam), { lineair, maat: Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2)) });
+    // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
+    // veelvoud van vier zijn, en dat wil de blokcompressie niet
+    ktx2(pad, join(licht, naam), { lineair, maat: w <= 256 ? 0 : Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2)) });
     console.log(`textuur ${f}: ${w} px, ${(statSync(join(vol, naam)).size / 1e6).toFixed(2)} / ${(statSync(join(licht, naam)).size / 1e6).toFixed(2)} MB`);
   }
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.hdr') && f.startsWith('spiegel'))) cpSync(join(UIT, f), join(SITE, 'data', f));

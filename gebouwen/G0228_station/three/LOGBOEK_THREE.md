@@ -139,6 +139,21 @@ de tweede laadt beide en tekent ze samen.
 Bouwen: 75 minuten in Blender (piek 5,2 GB geheugen), inpakken 2 minuten. `three/uit/` is 110 MB,
 `three/site/` 67 MB (beide standen samen; een bezoeker haalt één stand).
 
+### Gepubliceerd
+
+gh-pages, alleen de map `three/` (commits 7a5e391, 5179fb5, 46ba1c3; daarbuiten niets gewijzigd, geen
+force push). Beide adressen gecontroleerd: de eerste versie laadt en toont het station zoals voorheen;
+de tweede laadt zonder fouten in de console, in de volle stand (1211 × 908) en in de telefoonmaat
+(375 × 812, lichte stand vanzelf). Koud geladen over het net in de volle stand: 32,6 MB in 3,5 s, eerste
+beeld na 1,3 s (snelle vaste verbinding; op 4G reken op tien keer zo lang).
+
+GitHub Pages gaf tijdens het testen twee keer een 503 op een textuur. De kijker probeert nu vier keer
+opnieuw, en een textuur die toch niet komt is niet meer fataal (de gemiddelde kleur blijft staan).
+
+Gevraagd in #1 of de publicatiestap van de demopagina `three/` laat staan; nog geen antwoord.
+`hulp/publiceer.sh` vult een lege map; wordt gh-pages daarmee in zijn geheel vervangen, dan verdwijnt
+`three/` en moet `three/gereedschap/publiceer.sh` opnieuw draaien.
+
 ### Wat beter is
 
 - **Detail van dichtbij.** Baksteen, voegen, leien, natuursteen en hout hebben een eigen textuur met
