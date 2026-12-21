@@ -21,11 +21,17 @@ samples_direct = 48
 # (OpenImageDenoise) over de ruwe lichtkaart. Licht per hoekpunt wordt met de buren gemiddeld.
 samples_indirect_binnen = 192
 samples_direct_binnen = 64
+# De lichtkaarten van de hal (muren, gewelf, vloer): nog meer monsters. Vergeleken met een bak van 1024
+# monsters is de grove verdeling (wolken van een meter) bij 192 al echt licht (correlatie 0,999); op
+# ~0,4 m bleef ongeveer 15% ruis over die de denoiser niet wegneemt. Bij 512 is dat ongeveer 9%.
+samples_indirect_binnen_lm = 512
+samples_direct_binnen_lm = 128
 ontruis = true
 effen_hoekpunten = 2
 samples_kleur = 4
 # Ruis in de gebakken lichtkaart dempen (in texels)
 vervaag_licht = 0.8
+vervaag_licht_binnen = 1.5
 vervaag_kleur = 2.5
 
 [tegel]

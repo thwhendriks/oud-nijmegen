@@ -22,7 +22,7 @@ import tomllib
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from . import three_scene
 
@@ -34,7 +34,8 @@ def _log(*a):
 
 
 def lees_instellingen(hier):
-    with open(os.path.join(hier, "three", "instellingen.toml"), "rb") as f:
+    # THREE_INSTELLINGEN=<pad>: een ander instellingenbestand, voor proeven (bijvoorbeeld meer monsters)
+    with open(os.environ.get("THREE_INSTELLINGEN") or os.path.join(hier, "three", "instellingen.toml"), "rb") as f:
         return tomllib.load(f)
 
 
@@ -69,7 +70,7 @@ def _vervaag_masker(a, m, sigma):
 _ONTRUIS = {}
 
 
-def _ontruis(a, m, tijdelijk):
+def _ontruis(a, m, tijdelijk, normaal=None):
     """Ruis uit een gebakken lichtkaart halen met de denoiser van Blender (OpenImageDenoise, via de
     compositor van een lege scène). Eerst de lege texels opvullen, zodat de randen van de eilanden niet
     naar zwart trekken. a: (h, w, 3) lineair; m: masker van de bedekte texels."""
@@ -85,19 +86,33 @@ def _ontruis(a, m, tijdelijk):
         ng = bpy.data.node_groups.new("three_ontruis", "CompositorNodeTree")
         sc.compositing_node_group = ng
         n_in = ng.nodes.new("CompositorNodeImage")
+        n_nor = ng.nodes.new("CompositorNodeImage")
         n_dn = ng.nodes.new("CompositorNodeDenoise")
         n_dn.inputs["HDR"].default_value = True
         n_uit = ng.nodes.new("NodeGroupOutput")
         ng.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
         ng.links.new(n_in.outputs["Image"], n_dn.inputs["Image"])
         ng.links.new(n_dn.outputs["Image"], n_uit.inputs[0])
-        _ONTRUIS.update(scene=sc, knoop=n_in)
+        _ONTRUIS.update(scene=sc, knoop=n_in, normaal=n_nor, ontruis=n_dn, boom=ng)
     sc = _ONTRUIS["scene"]
     im = bpy.data.images.new("three_ontruis_in", w, h, float_buffer=True, alpha=True)
     im.colorspace_settings.name = "Linear Rec.709"
     v = np.concatenate([a, np.ones((h, w, 1), dtype=np.float32)], axis=2)
     im.pixels.foreach_set(np.ascontiguousarray(v, dtype=np.float32).ravel())
     _ONTRUIS["knoop"].image = im
+    # De normaal als hulpkanaal: dan houdt de denoiser knikken scherp en mengt hij eilanden van de
+    # atlas die naast elkaar liggen maar anders gericht zijn niet door elkaar.
+    ng, n_dn, n_nor = _ONTRUIS["boom"], _ONTRUIS["ontruis"], _ONTRUIS["normaal"]
+    for l in list(n_dn.inputs["Normal"].links):
+        ng.links.remove(l)
+    im_n = None
+    if normaal is not None:
+        nn = _vul_op(normaal, m)
+        im_n = bpy.data.images.new("three_ontruis_normaal", w, h, float_buffer=True, alpha=True)
+        im_n.colorspace_settings.name = "Non-Color"
+        im_n.pixels.foreach_set(np.ascontiguousarray(np.concatenate([nn, np.ones((h, w, 1), dtype=np.float32)], axis=2), dtype=np.float32).ravel())
+        n_nor.image = im_n
+        ng.links.new(n_nor.outputs["Image"], n_dn.inputs["Normal"])
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = w, h, 100
     pad = os.path.join(tijdelijk, "ontruis.exr")
     sc.render.filepath = pad
@@ -108,6 +123,9 @@ def _ontruis(a, m, tijdelijk):
     uit.pixels.foreach_get(b)
     bpy.data.images.remove(uit)
     bpy.data.images.remove(im)
+    if im_n is not None:
+        n_nor.image = None
+        bpy.data.images.remove(im_n)
     os.remove(pad)
     return np.maximum(b.reshape(h, w, 4)[..., :3], 0.0)
 
@@ -366,10 +384,91 @@ def verdeel(buiten, binnen, cfg, g):
             pass
         me.update()
         groepen[naam] = {"naam": naam, "zone": zone, "mat": mat, "soort": soort, "ob": ob}
+    wijzers_los(groepen, g)
     for gr in sorted(groepen.values(), key=lambda x: x["naam"]):
         me = gr["ob"].data
         _log(f"groep {gr['naam']}: {sum(len(p.vertices) - 2 for p in me.polygons)} driehoeken, {sum(p.area for p in me.polygons):.0f} m2")
     return groepen
+
+
+# De klok op de pleinluifel (uurwerk.luifelklok, uurwerk.wijzers): de wijzers liggen als vlakke platen voor
+# de wijzerplaat, op vaste diepten in het stelsel van de klok (diepte naar het plein toe, vanaf het hart):
+# de witte schijf op 0,087 m, de uurwijzer op 0,123 m, de minuutwijzer op 0,140 m, het koperen hart
+# van elke wijzer 1 mm daarvoor. Die maten komen uit uurwerk.py; verandert dat, pas ze hier aan.
+KLOK_WIT, KLOK_WIJZER, KLOK_STAP, KLOK_KOPER = 0.087, 0.123, 0.017, 0.001
+
+
+def wijzers_los(groepen, g):
+    """Haalt de twee wijzers van de luifelklok uit hun groepen en maakt er elk een eigen object van, met
+    de oorsprong in het hart van de klok, zodat de kijker ze kan laten draaien."""
+    l = next((d for d in g.get("bouwdeel", []) if d["naam"] == "luifel"), None)
+    if not l or "klok_straal_m" not in l:
+        return
+    r, cz = l["klok_straal_m"], l["klok_hoogte_m"]
+
+    def vlakken(gr):
+        bm = bmesh.new()
+        bm.from_mesh(gr["ob"].data)
+        bm.faces.ensure_lookup_table()
+        return bm
+
+    # het hart en het vlak van de klok uit de witte schijf (naar het plein gericht, op klokhoogte)
+    xs, ys = [], []
+    for gr in [x for x in groepen.values() if x["zone"] == "buiten" and x["mat"] == "wijzerplaat_wit"]:
+        bm = vlakken(gr)
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if abs(f.normal.y) > 0.9 and abs(c.z - cz) < r * 1.05 and abs(c.x) < 3.0:
+                for v in f.verts:
+                    xs.append(v.co.x)
+                    ys.append(v.co.y)
+        bm.free()
+    if not xs:
+        _log("klok: geen witte schijf gevonden; de wijzers blijven vast")
+        return
+    cx = (min(xs) + max(xs)) / 2
+    y0 = float(np.median(ys)) + KLOK_WIT         # het hart van het stelsel van de klok
+    nieuw = {}
+    for gr in [x for x in list(groepen.values()) if x["zone"] == "buiten" and x["mat"] in ("wijzerplaat", "uurkoper")]:
+        bm = vlakken(gr)
+        rollen = {}
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if abs(f.normal.y) < 0.9 or math.hypot(c.x - cx, c.z - cz) > r * 0.95:
+                continue
+            diepte = y0 - c.y
+            for k, rol in enumerate(("uur", "minuut")):
+                h = KLOK_WIJZER + k * KLOK_STAP + (KLOK_KOPER if gr["mat"] == "uurkoper" else 0.0)
+                if abs(diepte - h) < 0.0025:
+                    rollen.setdefault(rol, set()).add(f.index)
+        for rol, idx in rollen.items():
+            b2 = bm.copy()
+            b2.faces.ensure_lookup_table()
+            bmesh.ops.delete(b2, geom=[f for f in b2.faces if f.index not in idx], context="FACES")
+            naam = f"buiten_{gr['mat']}_wijzer_{rol}"
+            m2 = bpy.data.meshes.new(naam)
+            b2.to_mesh(m2)
+            b2.free()
+            for m in gr["ob"].data.materials:
+                m2.materials.append(m)
+            draaipunt = Vector((cx, y0 - KLOK_WIJZER, cz))
+            m2.transform(Matrix.Translation(-draaipunt))
+            o2 = bpy.data.objects.new(naam, m2)
+            o2.location = draaipunt
+            bpy.context.scene.collection.objects.link(o2)
+            stand = l["klok_uren"] + l["klok_minuten"] / 60 if rol == "uur" else l["klok_minuten"] / 5
+            nieuw[naam] = {"naam": naam, "zone": "buiten", "mat": gr["mat"], "soort": "vc", "ob": o2,
+                           "wijzer": {"rol": rol, "stand_uur": stand, "draaipunt": _naar_three(tuple(draaipunt)),
+                                      "as": _naar_three((0.0, -1.0, 0.0))}}
+        # uit de oude groep halen
+        alle = set().union(*rollen.values()) if rollen else set()
+        if alle:
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.index in alle], context="FACES")
+            bm.to_mesh(gr["ob"].data)
+            gr["ob"].data.update()
+        bm.free()
+    groepen.update(nieuw)
+    _log(f"klok: hart x {cx:.3f} m, z {cz:.2f} m; wijzers los: {sorted(nieuw)}")
 
 
 # ---------------------------------------------------------------- UV's
@@ -457,14 +556,52 @@ def lm_uv(gr, px_per_m, lo, hi):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=marge, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
-    bpy.ops.uv.select_all(action="SELECT")
-    try:
-        bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=marge, shape_method="CONCAVE")
-    except TypeError:
-        bpy.ops.uv.pack_islands(margin=marge)
+
+    def pak(marge):
+        bpy.ops.uv.select_all(action="SELECT")
+        try:
+            bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=marge, shape_method="CONCAVE")
+        except TypeError:
+            bpy.ops.uv.pack_islands(margin=marge)
+
+    pak(marge)
+    # Veel kleine eilanden (lijsten, profielen) hebben elk een marge van 3 texels nodig; dan krimpen ze en
+    # blijft het grootste deel van de kaart leeg (natuursteen buiten: 2%). Dan de kaart groter en de marge
+    # naar verhouding kleiner, tot ongeveer een zesde gevuld is.
+    for _ in range(3):
+        bpy.ops.object.mode_set(mode="OBJECT")
+        dekking = _uv_dekking(ob.data)
+        if dekking >= 0.16 or px >= hi:
+            break
+        px = min(hi, px * 2)
+        marge = min(0.02, 3.0 / px)
+        bpy.ops.object.mode_set(mode="EDIT")
+        pak(marge)
     bpy.ops.object.mode_set(mode="OBJECT")
     gr["lm_px"] = px
+    gr["uv_dekking"] = _uv_dekking(ob.data)
     return px
+
+
+def _uv_dekking(me):
+    """Welk deel van de UV-ruimte de eilanden beslaan. (De laag opnieuw opzoeken: na de bewerkmodus is
+    een eerder opgehaalde verwijzing niet meer geldig.)"""
+    laag = me.uv_layers["LM"]
+    uv = np.empty(len(me.loops) * 2, dtype=np.float32)
+    laag.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    start = np.empty(len(me.polygons), dtype=np.int64)
+    tal = np.empty(len(me.polygons), dtype=np.int64)
+    me.polygons.foreach_get("loop_start", start)
+    me.polygons.foreach_get("loop_total", tal)
+    opp = 0.0
+    for k in np.unique(tal):
+        sel = start[tal == k]
+        idx = sel[:, None] + np.arange(k)[None, :]
+        p = uv[idx]                                   # (n, k, 2)
+        x, y = p[..., 0], p[..., 1]
+        opp += float(np.abs(np.sum(x * np.roll(y, -1, axis=1) - np.roll(x, -1, axis=1) * y, axis=1)).sum() / 2)
+    return opp
 
 
 # ---------------------------------------------------------------- bakken
@@ -488,7 +625,7 @@ class Bakker:
         n.select = True
         mat.node_tree.nodes.active = n
 
-    def beeld(self, ob, soort, passen, px, uv, samples, marge=4, alfa=False, normaal=False):
+    def beeld(self, ob, soort, passen, px, uv, samples, marge=4, alfa=False, normaal=False, ruimte="TANGENT"):
         im = bpy.data.images.new("three_bak", px, px, alpha=alfa, float_buffer=True)
         im.colorspace_settings.name = "Non-Color" if normaal else "Linear Rec.709"
         if alfa:
@@ -501,7 +638,7 @@ class Bakker:
         if passen:
             kw["pass_filter"] = set(passen)
         if normaal:
-            kw["normal_space"] = "TANGENT"
+            kw["normal_space"] = ruimte
         bpy.ops.object.bake(**kw)
         a = np.empty(px * px * 4, dtype=np.float32)
         im.pixels.foreach_get(a)
@@ -574,6 +711,86 @@ def _naadloos(a, n_u, n_v):
     rij0 = wu * p00 + (1 - wu) * p10
     rij1 = wu * p01 + (1 - wu) * p11
     return wv * rij0 + (1 - wv) * rij1
+
+
+TEGEL_VERSIE = 1      # ophogen als bak_tegel of _naadloos anders gaat werken: dan is de hele cache oud
+_UI = {"rna_type", "location", "location_absolute", "width", "width_hidden", "height", "dimensions", "select",
+       "show_options", "show_preview", "show_texture", "hide", "label", "color", "use_custom_color", "parent",
+       "internal_links", "inputs", "outputs", "is_active_output", "warning_propagation", "color_tag", "bl_static_type"}
+
+
+def _vingerafdruk(mat, extra):
+    """Hash van alles wat de tegel bepaalt: de knopen van het materiaal (met hun instellingen, invoerwaarden,
+    kleurverlopen, groepen en verbindingen) en de bakinstellingen. Gelijk = de tegel komt uit de cache."""
+    import hashlib
+    h = hashlib.sha256(repr((TEGEL_VERSIE, mat.name, extra)).encode())
+
+    def waarde(v):
+        if hasattr(v, "__len__") and not isinstance(v, str):
+            try:
+                return tuple(round(float(x), 6) if isinstance(x, float) else x for x in v)
+            except TypeError:
+                return str(v)
+        return round(v, 6) if isinstance(v, float) else v
+
+    def boom(nt, gezien):
+        if nt is None or nt.name in gezien:
+            return
+        gezien.add(nt.name)
+        h.update(nt.name.encode())
+        for n in sorted(nt.nodes, key=lambda n: n.name):
+            h.update(repr((n.bl_idname, n.name)).encode())
+            for pr in n.bl_rna.properties:
+                if pr.identifier in _UI or pr.identifier.startswith("bl_"):
+                    continue
+                v = getattr(n, pr.identifier, None)
+                if pr.type == "POINTER":
+                    if isinstance(v, bpy.types.ID):
+                        h.update(repr((pr.identifier, v.name)).encode())
+                    continue
+                if pr.type == "COLLECTION":
+                    continue
+                h.update(repr((pr.identifier, waarde(v))).encode())
+            for so in n.inputs:
+                if hasattr(so, "default_value") and not so.is_linked:
+                    h.update(repr((so.identifier, waarde(so.default_value))).encode())
+            cr = getattr(n, "color_ramp", None)
+            if cr is not None:
+                h.update(repr((cr.interpolation, cr.color_mode, [(round(e.position, 6), waarde(e.color)) for e in cr.elements])).encode())
+            mp = getattr(n, "mapping", None)
+            if mp is not None and hasattr(mp, "curves"):
+                h.update(repr([[(waarde(pt.location), pt.handle_type) for pt in c.points] for c in mp.curves]).encode())
+            if getattr(n, "node_tree", None) is not None:
+                boom(n.node_tree, gezien)
+        for l in nt.links:
+            h.update(repr((l.from_node.name, l.from_socket.identifier, l.to_node.name, l.to_socket.identifier, l.is_muted)).encode())
+
+    boom(mat.node_tree, set())
+    return h.hexdigest()[:20]
+
+
+def tegel_uit_cache(mat, sleutel, cache, map_uit):
+    """Kopieert een eerder gebakken tegel uit de cache; geeft de gegevens of None."""
+    import shutil
+    m = os.path.join(cache, f"{mat.name}_{sleutel}")
+    meta = os.path.join(m, "tegel.json")
+    if os.environ.get("THREE_TEGELS_OPNIEUW") or not os.path.exists(meta):
+        return None
+    with open(meta) as f:
+        d = json.load(f)
+    for k in ("kleur", "nr"):
+        shutil.copyfile(os.path.join(m, d[k]), os.path.join(map_uit, d[k]))
+    return d
+
+
+def tegel_in_cache(mat, sleutel, cache, map_uit, d):
+    import shutil
+    m = os.path.join(cache, f"{mat.name}_{sleutel}")
+    os.makedirs(m, exist_ok=True)
+    for k in ("kleur", "nr"):
+        shutil.copyfile(os.path.join(map_uit, d[k]), os.path.join(m, d[k]))
+    with open(os.path.join(m, "tegel.json"), "w") as f:
+        json.dump(d, f, indent=1)
 
 
 def bak_tegel(scene, bakker, mat, maat, coord, px, samples, plat, map_uit):
@@ -785,6 +1002,16 @@ def maak(g, a, hier):
     tex = os.path.join(uit, "tex")
     os.makedirs(tex, exist_ok=True)
     tijdelijk = tempfile.mkdtemp(prefix="three_")
+    tegelcache = os.path.join(hier, "three", "cache", "tegels")
+    os.makedirs(tegelcache, exist_ok=True)
+    stap_t = [time.time()]
+    ontruis_s = [0.0]
+
+    def stap(naam):
+        # tijd per stap in het log, om te zien waar de bouwtijd blijft
+        nu = time.time()
+        _log(f"STAP {naam}: {nu - stap_t[0]:.0f} s")
+        stap_t[0] = nu
     alleen = set(filter(None, os.environ.get("THREE_ALLEEN", "").split(",")))
 
     from . import render
@@ -826,6 +1053,7 @@ def maak(g, a, hier):
                 lm_uv(gr, dicht, lc["lm_min_px"], lc["lm_max_px"])
 
     bakker = Bakker(scene)
+    stap("scène, verdelen en UV's")
     # 1. detailtexturen per materiaal
     materialen = {}
     tc = cfg["tegel"]
@@ -844,9 +1072,18 @@ def maak(g, a, hier):
             tb = time.time()
             maat = tc["maat_m"].get(gr["mat"], tc["standaard_m"])
             plat = gr["mat"] in ("kassei", "trottoir", "zink", "tegel", "perron")
-            e["tegel"] = bak_tegel(scene, bakker, mat, maat, coords.get(gr["mat"], "gevel"), tc["px"], tc["samples"], plat, tex)
+            coord = coords.get(gr["mat"], "gevel")
+            # Tegels veranderen zelden: bewaard in three/cache/tegels (niet in git), met als sleutel een hash
+            # van de knopen van het materiaal en de bakinstellingen. THREE_TEGELS_OPNIEUW=1 bakt alles opnieuw.
+            sleutel = _vingerafdruk(mat, (list(maat), coord, tc["px"], tc["samples"], plat))
+            e["tegel"] = tegel_uit_cache(mat, sleutel, tegelcache, tex)
+            bron = "cache"
+            if e["tegel"] is None:
+                e["tegel"] = bak_tegel(scene, bakker, mat, maat, coord, tc["px"], tc["samples"], plat, tex)
+                tegel_in_cache(mat, sleutel, tegelcache, tex, e["tegel"])
+                bron = "gebakken"
             e["kleur"] = e["tegel"]["gemiddeld"]
-            _log(f"tegel {gr['mat']}: {time.time() - tb:.0f} s, gemiddeld {[round(x, 3) for x in e['kleur']]}")
+            _log(f"tegel {gr['mat']} ({bron}): {time.time() - tb:.1f} s, gemiddeld {[round(x, 3) for x in e['kleur']]}")
         materialen[gr["mat"]] = e
     for gr in actief:
         if gr["mat"] in uniek and gr["soort"] == "lm":
@@ -854,12 +1091,14 @@ def maak(g, a, hier):
             materialen[gr["mat"]]["kleur"] = materialen[gr["mat"]]["tegel"]["gemiddeld"]
             _log(f"uniek {gr['naam']}: {materialen[gr['mat']]['tegel']['px']} px")
 
+    stap("tegels")
     # 2. licht: fase A met de zonnelamp (weerkaatst licht en kleur), fase B zonder (hemel direct)
     lamp = bpy.data.objects["zon"]
     tussen = {}
     def monsters(gr, soort):
         # binnen komt bijna al het licht via een of meer weerkaatsingen: meer monsters
-        return lc.get(f"samples_{soort}_{gr['zone']}", lc[f"samples_{soort}"])
+        # eerst per zone en soort (binnen_lm), dan per zone, dan algemeen
+        return lc.get(f"samples_{soort}_{gr['zone']}_{gr['soort']}", lc.get(f"samples_{soort}_{gr['zone']}", lc[f"samples_{soort}"]))
 
     for fase in ("A", "B"):
         lamp.hide_render = fase == "B"
@@ -876,6 +1115,8 @@ def maak(g, a, hier):
                     t["ind"] = bakker.beeld(ob, "DIFFUSE", ("INDIRECT",), px, "LM", monsters(gr, "indirect"), marge=2)[..., :3]
                     if gr["mat"] in ("kassei", "trottoir", "perron"):
                         t["ruw"] = bakker.beeld(ob, "ROUGHNESS", None, px, "LM", 1, marge=2)[..., 0]
+                    if lc.get("ontruis", True):
+                        t["normaal"] = bakker.beeld(ob, "NORMAL", None, px, "LM", 1, marge=2, normaal=True, ruimte="OBJECT")[..., :3] * 2 - 1
                 else:
                     t["dir"] = bakker.beeld(ob, "DIFFUSE", ("DIRECT",), px, "LM", monsters(gr, "direct"), marge=2)[..., :3]
             else:
@@ -887,6 +1128,7 @@ def maak(g, a, hier):
             _log(f"bak {fase} {gr['naam']}: {time.time() - tb:.0f} s")
     lamp.hide_render = False
 
+    stap("licht bakken")
     # 3. lichtkaarten en hoekpuntkleuren samenstellen
     eenheid = zon["eenheid"]
     for gr in actief:
@@ -901,8 +1143,10 @@ def maak(g, a, hier):
             masker = t["kleur"][..., 3] > 0.5
             licht = (t["ind"] + t["dir"]) / eenheid       # in de eenheid van de zon in de kijker
             if lc.get("ontruis", True) and masker.any():
-                licht = _ontruis(licht, masker, tijdelijk)
-            licht, _ = _vervaag_masker(licht, masker, lc["vervaag_licht"])
+                to = time.time()
+                licht = _ontruis(licht, masker, tijdelijk, t.get("normaal"))
+                ontruis_s[0] += time.time() - to
+            licht, _ = _vervaag_masker(licht, masker, lc.get(f"vervaag_licht_{gr['zone']}", lc["vervaag_licht"]))
             verh = t["kleur"][..., :3] / gem
             if gr["mat"] in uniek:
                 verh = np.ones_like(verh)                 # de kleur staat al in de eigen textuur
@@ -923,7 +1167,7 @@ def maak(g, a, hier):
                 _bewaar(os.path.join(tex, bestand), enc)
             gr["lm"] = {"bestand": bestand, "px": gr["lm_px"], "schaal": schaal}
             dekking = float(masker.mean())
-            _log(f"lichtkaart {gr['naam']}: {gr['lm_px']} px, {dekking:.0%} gebruikt, schaal {schaal:.3f}")
+            _log(f"lichtkaart {gr['naam']}: {gr['lm_px']} px, {dekking:.0%} gebruikt (eilanden {gr.get('uv_dekking', 0):.0%} van de UV), schaal {schaal:.3f}")
         else:
             licht = (t["ind"] + t["dir"]) / eenheid
             licht = _effen_hoekpunten(gr["ob"].data, licht, lc.get("effen_hoekpunten", 0))
@@ -939,6 +1183,8 @@ def maak(g, a, hier):
             gr["vc"] = {"schaal": schaal}
     bakker.opruimen()
 
+    _log(f"ontruisen samen: {ontruis_s[0]:.0f} s")
+    stap("lichtkaarten samenstellen (ontruisen, vervagen, opvullen, PNG)")
     # 4. rondom-beelden: lucht (achtergrond), spiegeling buiten, spiegeling binnen
     oc = cfg["omgeving"]
     lucht_obs = []
@@ -955,6 +1201,7 @@ def maak(g, a, hier):
     # het zeskantige glas-in-lood (gemaakt in interieur_materialen.tegelbeeld, geen foto)
     patroon_png(tex)
 
+    stap("rondom-beelden")
     # 5. export
     for gr in actief:
         _voor_export(gr)
@@ -981,6 +1228,7 @@ def maak(g, a, hier):
             _exporteer(obs, os.path.join(uit, f"{zone}_licht.glb"), kleuren=True)
             _log(f"{zone}_licht.glb: {os.path.getsize(os.path.join(uit, zone + '_licht.glb')) / 1e6:.1f} MB, {sum(sum(len(p_.vertices) - 2 for p_ in o.data.polygons) for o in obs)} driehoeken")
 
+    stap("export en lichte versie")
     # 6. scene.json
     hal = {"x": [p.l, p.h], "y": [p.v, p.achter], "z": [p.z, p.midtop]}
     standpunten = {s["naam"]: s for s in g.get("standpunt", [])}
@@ -994,7 +1242,7 @@ def maak(g, a, hier):
         "hal_three": {"min": _naar_three((p.l, p.achter, p.z - 0.5)), "max": _naar_three((p.h, p.v - 3.2, p.midtop))},
         "halmidden": _naar_three(halmidden),
         "materialen": materialen,
-        "groepen": {gr["naam"]: {k: v for k, v in gr.items() if k in ("zone", "mat", "soort", "lm", "vc", "lm_ruw")} for gr in actief},
+        "groepen": {gr["naam"]: {k: v for k, v in gr.items() if k in ("zone", "mat", "soort", "lm", "vc", "lm_ruw", "wijzer")} for gr in actief},
         "standpunten_blender": {k: {kk: vv for kk, vv in v.items() if isinstance(vv, (int, float, list, str))} for k, v in standpunten.items()},
         "omgeving": {"hemel": "hemel.png", "hemel_schaal": hemel_schaal, "spiegel_buiten": "spiegel_buiten.hdr", "spiegel_binnen": "spiegel_binnen.hdr", "spiegel_plein": "spiegel_plein.hdr",
                      "spiegel_buiten_m": _naar_three(oc["spiegel_buiten_m"]), "spiegel_binnen_m": _naar_three(halmidden)},

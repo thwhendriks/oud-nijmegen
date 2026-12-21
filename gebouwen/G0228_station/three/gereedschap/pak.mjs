@@ -75,17 +75,20 @@ async function modellen() {
   }
 }
 
-function ktx2(bron, doel, { lineair = false, maat = 0 } = {}) {
+function ktx2(bron, doel, { lineair = false, maat = 0, uastc = lineair } = {}) {
   // Reliëf en ruwheid (_nr): UASTC, want de kanalen zijn onafhankelijk en ETC1S mengt ze.
-  // Kleur, lichtkaarten en lucht: ETC1S, vier tot zes keer kleiner, en voor die beelden goed genoeg.
+  // De lichtkaarten van de hal ook: de zachte verlopen op het gewelf krijgen in ETC1S blokjes van 4 x 4
+  // (gemeten: gemiddeld 3,7 tegen 2,8 stappen fout), voor ongeveer 1,5 MB extra.
+  // Kleur, lichtkaarten buiten en lucht: ETC1S, vier tot zes keer kleiner, en voor die beelden goed genoeg.
   let inv = bron;
   if (maat) {
     inv = doel.replace(/\.ktx2$/, '.tmp.png');
     execFileSync('sips', ['-Z', String(maat), bron, '--out', inv], { stdio: 'ignore' });
   }
-  const args = lineair
-    ? [inv, '-uastc', '-quality', '75', '-effort', '3', '-mipmap', '-ktx2', '-linear', '-output_file', doel]
+  const args = uastc
+    ? [inv, '-uastc', '-quality', '75', '-effort', '3', '-mipmap', '-ktx2', '-output_file', doel]
     : [inv, '-quality', '200', '-mipmap', '-ktx2', '-output_file', doel];
+  if (lineair) args.push('-linear');
   execFileSync('basisu', args, { stdio: 'ignore' });
   if (maat) rmSync(inv);
 }
@@ -108,10 +111,11 @@ function texturen() {
     // de tegelvloer van de hal (eigen textuur, 4096 gebakken) op 2048: 80 px per meter is genoeg;
     // telefoon: alles de helft, hoogstens 1024 voor de vloer en 2048 voor de rest
     const vloer = f.startsWith('uniek_');
-    ktx2(pad, join(vol, naam), { lineair, maat: vloer && w > 2048 ? 2048 : 0 });
+    const uastc = lineair || f.startsWith('lm_binnen_');
+    ktx2(pad, join(vol, naam), { lineair, uastc, maat: vloer && w > 2048 ? 2048 : 0 });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
     // veelvoud van vier zijn, en dat wil de blokcompressie niet
-    ktx2(pad, join(licht, naam), { lineair, maat: w <= 256 ? 0 : Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2)) });
+    ktx2(pad, join(licht, naam), { lineair, uastc, maat: w <= 256 ? 0 : Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2)) });
     console.log(`textuur ${f}: ${w} px, ${(statSync(join(vol, naam)).size / 1e6).toFixed(2)} / ${(statSync(join(licht, naam)).size / 1e6).toFixed(2)} MB`);
   }
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.hdr') && f.startsWith('spiegel'))) cpSync(join(UIT, f), join(SITE, 'data', f));
