@@ -1,6 +1,6 @@
 # F7 Ingezwenkte torenspits
 
-*G0228 Station › Terugkerende elementen › Ingezwenkte torenspits* · issue: nog aan te maken ·
+*G0228 Station › Terugkerende elementen › Ingezwenkte torenspits* · issue: #56 ·
 [terug naar de terugkerende elementen](README.md)
 
 ## Wat het is
@@ -14,7 +14,7 @@ spitsjes.
 |---|---|---|
 | Traptoren | [A4.3](../A_buitenkant/A4_traptoren/A4.3_spits.md) | achtkant (graatlijnen op 3205; achtkante schacht op 3203) |
 | Zuidtoren | [A7.2](../A_buitenkant/A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md) | rond (geen graatlijnen op 3205; cirkel op 3204) |
-| Noordtoren | [A8.2](../A_buitenkant/A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) | onzeker: één graatlijn op 3207, cirkel op 3204 |
+| Noordtoren | [A8.2](../A_buitenkant/A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) | rond: cirkel op 3204; de "graatlijn" op 3207 is een ladder (zie Interpretatie) |
 
 ## Tekeningen
 
@@ -25,6 +25,8 @@ spitsjes.
 | HUA 959-3205 | 1:100 | spits van de noordtoren | x 7150-7400, y 2390-3010 |
 | HUA 959-3207 | 1:100 (80-81 px/m) | spits van de noordtoren, recht van opzij | x 2300-2650, y 2700-3520 |
 | HUA 959-3206 | 1:100 (59 px/m) | spits van de traptoren aan het perron | x 2800-3100, y 2400-3450 |
+| HUA 959-3205 | 1:100 | bekroning traptoren / zuidtoren | x 4910-5110, y 2170-2610 / x 1273-1413, y 2400-2740 |
+| HUA 959-3207 | 1:100 (80,8 px/m) | bekroning noordtoren | x 2398-2558, y 2660-3100 |
 
 Werkuitsneden (lokaal, niet in git): `vg_traptoren.jpg`, `vg_links_paviljoen.jpg`, `vg_rechts_paviljoen.jpg`,
 `eg_noord_boven.jpg`.
@@ -39,36 +41,77 @@ Werkuitsneden (lokaal, niet in git): `vg_traptoren.jpg`, `vg_links_paviljoen.jpg
 
 ## Wat we weten
 
-| Gegeven | Waarde | Bron | Betrouwbaarheid |
-|---|---|---|---|
-| Vorm | onderste deel ingezwenkt over ca. 1,5-2 m hoogte; daarboven recht | 3205, 3207 | A |
-| Overstek van de voet over de muur | ca. 0,25-0,3 m rondom | 3205 | B |
-| Zuidtoren: breedte boven het ingezwenkte deel / bij de voet | ca. 2,4 m / ca. 3,6-3,7 m | 3205 | B |
-| Dakvoet traptoren / zuidtoren / noordtoren | 17,3 / 16,0 / 15,9-16,8 m | zie de torendossiers | B |
-| Bekroning | ijzer: bol, krans of rozet, makelaar; traptoren met windvaan | 3205, GN8177 | A |
+Gemeten per pixelrij op de tekening (buitenste donkere pixels), daarna gefit als rechte lijn plus een
+inzwenking die naar boven exponentieel afneemt: `breedte(h) = lijn - helling·h + 2·inzwenking·e^(-h/verval)`,
+h boven de dakvoet. De restfout staat erbij. Hoogten ten opzichte van de dakvoet, want de dakvoet zelf
+staat in `gebouw.toml`.
+
+| Gegeven | Traptoren | Zuidtoren | Noordtoren | Bron | Betrouwbaarheid |
+|---|---|---|---|---|---|
+| Vorm | onderaan ingezwenkt, daarboven recht | idem | idem | 3205, 3206, 3207 | A |
+| Plattegrond | achtkant, vlakken naar de windstreken | rond | rond | 3205 (graatlijnen), 3204 | A / B |
+| Breedte voet, met de lijst | 2,89 m | 3,71 m | 3,56 m (3207), 3,66-3,72 m (3205) | 3205, 3207 | B |
+| Breedte muur eronder | 2,57 m | 3,10 m | 3,13 m (3207), 3,22 m (3205) | 3205, 3207 | B |
+| Overstek voet over de muur | 0,155 m | 0,30 m | 0,22 m | idem | B |
+| Rechte lijn: breedte bij de voet / helling (m breedte per m) | 2,14 m / 0,258 | 2,69 m / 0,315 | 2,67 m / 0,352 (3207); 2,78 m / 0,356 (3205) | idem | B |
+| Rechte lijn sluit op | 8,28 m | 8,53 m | 7,58 m (3207); 7,81 m (3205) | idem | B |
+| Inzwenking per kant / verval | 0,38 m / 0,55 m | 0,51 m / 0,66 m | 0,37 / 0,34 m (3207); 0,47 / 0,53 m (3205); model: gemiddelde 0,42 / 0,44 m | idem | B |
+| Restfout van de fit | 0,9 cm | 2,1 cm | 1,1 cm (3207); 3,3 cm (3205) | | |
+| Zinken lijst aan de voet | 0,1-0,17 m hoog | idem | idem | 3205, 3207 | B |
+| Krullen (S-vormig, ijzer) | 1,68 m onder de bol | 1,88 m | 1,89 m | 3205, 3207 | B |
+| Luikje tussen de krullen | niet getekend | naar het plein | naar het plein (3205) en naar het noorden (3207) | 3205, 3207 | B |
+| Bol (breedte × hoogte) | 0,64 × 0,36 m | 0,53 × 0,32 m | 0,66 × 0,29 m | idem | B |
+| Bol onder de punt van de rechte lijn | 0,10 m | 0,65 m | 0,45 m | idem | B |
+| Krans (opengewerkte bol, rozet) boven de bol | 1,16 m; 0,74 × 0,80 m | 1,10 m; 0,74 × 0,59 m | 1,16 m; 0,70 × 0,54 m | idem | B |
+| Lelie / punt boven de bol | 4,32 / 4,87 m | 2,46 / 3,14 m | 2,54 / 2,97 m | idem | B |
+| Windvaan boven de bol | 2,72 m (hart); 0,70 × 0,81 m, rechts van het plein gezien | geen | geen | 3205, 3206 | B |
+| Tegenarm met pijlpunt | 2,42 m boven de bol; 1,08 m lang, met krullen | | | 3205 | B |
+| Dakkapelletjes | vier, op de hoofdvlakken; onderkant venster 2,46 m boven de dakvoet; lijf 0,48 × 0,63 m, venster 0,37 × 0,51 m; spitsje 0,54 × 0,47 × 0,60 m met het hart op de voorkant; makelaar 0,75 m met bol | geen | geen | 3205 (x 4940-5080, y 2700-2830), 3206 (x 2920-3060, y 2930-3060) | B |
+| Dakvoet traptoren op 3205 | 17,4 m (maaiveld y 3996 bij de toren) | | | 3205 | B |
+| Dakvoet noordtoren | | | 16,0 m (3207), 16,8 m (3205) | 3207, 3205 | B, tegenstrijdig |
 
 ## Waarnemingen
 
 | Nr | Wat | Plek | Waarom | Peiljaar |
 |---|---|---|---|---|
 | WA3 | De spits van de traptoren buigt onderaan sterk naar buiten; er staan dakkapelletjes met spitsjes op | GN8177, x 2450-2950, y 400-1800 | het hoogste silhouet aan het plein | 1930 gelijk aan 1892 |
+| (#56) | Op GN8177 staan de dakkapelletjes ca. 0,6 m lager dan op 3205 en 3206 (onderkant venster ca. 1,9 m boven de dakvoet), en is de bekroning van bol tot top ca. 4,0 m in plaats van 4,87 m | GN8177, x 2520-2880, y 380-1100 | hoogte van de dakkapelletjes en de bekroning | 1930 |
 
 ## Het model nu
 
-- Code: `toren()` in `bouwlib/geo.py` r. 444. De spits is één rechte kegel:
-  `B.ring(dak, cx, cy, rb + 0.25, z_goot, 0.0, z_spits, seg)` (r. 451), met 16 segmenten. Bovenop een
-  gietijzeren paal met twee loden kegeltjes en een plat vaantje (r. 482-486). Vier dakkapelletjes op 22
-  procent van de spitshoogte (r. 487-492; het commentaar zegt "twee").
-- Sleutels: `[traptoren]` (`hoogte_goot_m`, `hoogte_spits_m`, `hoogte_top_m`), `[linkerpaviljoen].toren`,
-  `[rechterpaviljoen].toren` in `gebouw.toml`.
-- Klopt: hoogten van dakvoet en top binnen ongeveer 1 m (zie de torendossiers); overstek 0,25 m.
-- Wijkt af: rechte kegel zonder inzwenking; rond (16-hoek) ook waar de tekening een achtkant toont; bekroning
-  als vlaggetje in plaats van bol, krans en windvaan.
+- Code: `bouwlib/torens/spits.py` (#56). `spits()` bouwt de spits met het profiel uit de tabel `PROFIEL`,
+  `bekroning()` de krullen, luikjes, bol, makelaar, krans, lelie en windvaan uit `BEKRONING`, en
+  `dakkapelletjes()` de vier dakkapelletjes uit `KAPEL`. De torens zelf staan in `traptoren.py`,
+  `zuidtoren.py` en `noordtoren.py`; `toren()` in `bouwlib/geo.py` kiest de toren aan de hand van het bouwdeel.
+- Sleutels in `gebouw.toml` (ongewijzigd): `[traptoren]` `hoogte_goot_m`, `hoogte_spits_m`, `hoogte_top_m`;
+  `[linkerpaviljoen].toren` en `[rechterpaviljoen].toren`. De rechte lijn sluit op `hoogte_spits_m`, de
+  punt van de lelie of de windvaan staat op `hoogte_top_m`; de afstanden in de bekroning schalen mee.
+- Voet = straal van de muur in het model plus het overstek van de tekening. Bij de traptoren steekt de
+  gootlijst van de schacht nu 0,12 m uit in plaats van 0,22 m, zodat hij onder de voet blijft.
+- Driehoeken per spits met bekroning en dakkapelletjes: traptoren 1.754, zuidtoren 2.006, noordtoren 2.016
+  (budget 4.000).
+- Klopt: vorm van de spits op alle drie de torens binnen enkele centimeters (aanzichten op schaal naast
+  3205, 3206, 3207); achtkant bij de traptoren; dakkapelletjes op de hoogte van 3205 en 3206; bekroning
+  als op de tekening; bol, krans en windvaan van de traptoren vallen op GN8177.
+- Wijkt af:
+  - de voet is in het model 0,1-0,25 m breder dan getekend, omdat de schachten in het model breder zijn
+    (A4, A7.2, A8.2);
+  - traptoren: de bekroning is 0,82 keer zo hoog als getekend, omdat `hoogte_top_m` (29,0 m) uit de foto's
+    komt; de rechte lijn sluit op 25,1 m in plaats van 25,7 m;
+  - noordtoren: de dakvoet ligt op 17,2 m (tekening 16,0-16,8 m), dus de spits is 6,4 m hoog in plaats van
+    7,6 m en de bekroning 1,3 keer zo hoog als getekend;
+  - de ornamenten (krans, lelie, krullen) zijn vereenvoudigd; het ornament in de vaan ontbreekt.
 
 ## Interpretatie
 
 - De inzwenking is op alle drie de torens getekend; dat ze op F33007 bij de zuidtoren minder lijkt, ligt
   waarschijnlijk aan de hoek en de scherpte van de foto. (C)
+- De ene lijn over de noordspits op 3207 is een dubbele lijn die boven de krullen overgaat in sporten: een
+  ladder of klimijzers, geen graat. Samen met de cirkel op 3204 is de noordspits daarom rond. (C)
+- De rechte lijn van de spits loopt op de tekeningen door tot in de bol; de leien houden daar op. (B)
+- De opengewerkte krans is gemaakt als twee staande ringen kruiselings met knopjes; de lelie als een punt
+  met vier krullende bladen; de vaan als een effen plaat. (C)
+- De vaan staat zoals getekend: rechts, gezien van het plein. In werkelijkheid draait hij met de wind. (C)
 
 ## Onderdelen
 
@@ -76,5 +119,14 @@ Werkuitsneden (lokaal, niet in git): `vg_traptoren.jpg`, `vg_links_paviljoen.jpg
 
 ## Open vragen
 
-- Achtkant of rond, per toren: zie beslispunt 0.1.2 en de torendossiers.
-- Kleur en materiaal van de bekroning (verguld?): zie 0.3.
+- Dakkapelletjes: tekening (onderkant venster 2,46 m boven de dakvoet, 3205 en 3206) of foto (ca. 1,9 m,
+  GN8177)? Het model volgt de tekening. Het issue noemde "ca. 1,7 m hoger" dan het oude model; dat past bij
+  geen van beide (tekening: 0,85 m hoger).
+- Hoogte van de bekroning van de traptoren: tekening (top ca. 30,4 m op 3205, leeswijzer 29,8 m) of foto's
+  (29,0 m, logboek ronde 12)? GN8177 bevestigt de lagere bekroning.
+- Dakvoet van de noordtoren: 16,0 m (3207), 16,8 m (3205) of 17,2 m (model)? Zie A8.2.
+- De maten in `PROFIEL`, `BEKRONING` en `KAPEL` staan nu in `bouwlib/torens/spits.py`, met de bron erbij.
+  Horen ze in `gebouw.toml`?
+- Achtkant of rond, per toren: zie beslispunt 0.1.2 en de torendossiers. Dit model: traptoren achtkant,
+  zuid en noord rond.
+- Kleur en materiaal van de bekroning (verguld?): zie 0.3. Nu donker gietijzer.

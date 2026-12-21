@@ -1063,3 +1063,38 @@ eerste drie proeven 86 s, volgende drie 89 s, overlayrender 37 s, twee laatste
 proeven 86 s. De laatste bouw telt 235.103 driehoeken inclusief het plein.
 Drie werkbeelden op 960 px in de fotoreeks. Volgende ronde de eindbeelden,
 de GLB en de lichtere uitvoering voor de browser.
+
+## F7 Ingezwenkte torenspits, #56 (Claude Opus 5.5, 21-12-2026)
+
+**Gedaan**
+- `toren()` opgesplitst in `bouwlib/torens/`: `traptoren.py`, `zuidtoren.py` en `noordtoren.py` met elk de
+  huidige schacht, `spits.py` met spits, bekroning en dakkapelletjes. `toren()` in `geo.py` kiest de toren
+  aan de hand van het gekozen bouwdeel, zodat `station.py` gelijk blijft. Toets: de vlakken per bouwdeel zijn
+  gelijk op detail 0, 1 en 2 (hash), de aanzichten pixel voor pixel, de render van GN8177 op 45 van 624.000
+  pixels één grijswaarde na (ruis van Cycles).
+- Spits naar 959-3205, 3206 en 3207, per pixelrij gemeten en gefit als rechte lijn plus exponentiële
+  inzwenking (restfout 1-3 cm; maten in het dossier F7). Traptoren achtkant, zuid- en noordtoren rond. De
+  noordtoren is op 3207 en 3205 gemeten; die verschillen in de inzwenking (verval 0,34 en 0,53 m), het model
+  neemt het gemiddelde.
+- Dakkapelletjes alleen nog op de traptoren, met de onderkant 2,46 m boven de dakvoet (3205 en 3206 gelijk),
+  elk met een spitsje en makelaar. Zuid en noord hebben er op de tekening geen.
+- Na opmerking van Tim ("vooral de bovenkanten kloppen nog niet") de bekroning naar de tekening: krullen,
+  luikjes, bol, makelaar met krans en lelie, windvaan met tegenarm op de traptoren. De leien houden op in de bol.
+- Gootlijst van de traptoren 0,12 m in plaats van 0,22 m, zodat hij onder de voet blijft.
+
+**Bijsturing en aannames**
+- Hoogten (dakvoet, punt, top) blijven uit `gebouw.toml`. Daardoor is de bekroning van de traptoren 0,82 keer
+  zo hoog als getekend (top 29,0 m naar de foto's, logboek ronde 12); GN8177 bevestigt dat. Bij de noordtoren
+  ligt de dakvoet 1,2 m hoger dan op 3207 (open vraag A8.2), dus is de spits daar korter dan getekend.
+- Op GN8177 staan de dakkapelletjes ca. 0,6 m lager dan op de tekening. Niet bijgestuurd: niets wijst op een
+  latere verandering. Open vraag in het dossier.
+- Het issue noemde de dakkapelletjes "ca. 1,7 m" te laag; gemeten is 0,85 m.
+- Voet = muur in het model plus het getekende overstek; omdat de schachten in het model breder zijn dan
+  getekend, is de voet 0,1-0,25 m breder.
+
+**Toets**
+- Aanzichten op schaal (59 en 80,8 px/m) naast 3205 (traptoren, zuid, noord), 3206 (traptoren) en 3207
+  (noord), uitgelijnd op de dakvoet. Render GN8177 op 2400 px naast de foto.
+
+**Rekentijd:** bouwen 1 s; aanzichten enkele seconden; werkrender GN8177 960 px 12 s; 2400 px 66 s.
+**Driehoeken per spits:** 1.754 / 2.006 / 2.016 (budget 4.000).
