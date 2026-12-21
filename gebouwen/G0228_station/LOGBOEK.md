@@ -1203,3 +1203,34 @@ Eerste bouw 0,9 s, GN8177 13 s, snede 1 s, entree 21 s en standpunt
 steunpaal van de band te halen. Op detail 0, 1 en 2 is 6,62 m rijbaan vrij.
 De vaste gevelcamera van GN8177 geeft de halte nu te groot weer. Volgende
 stap is een afzonderlijke ijking voor de voorgrond en toets van het webmodel.
+
+### #68 · Noordbocht en hoek tegenover de tramhalte (Codex, GPT-6, 21-12-2026)
+
+De blauwe lijn op 809779 liep bij het noordpaviljoen buiten de zichtbare
+bocht. De zijband ligt nu op X +58,6 in plaats van +60,25. Gemeten vanaf
+de gevel is dat circa 3,8 m (C). De gemiddelde afstand op negen punten
+van de bocht daalde van 5,9 naar 0,9 px bij dezelfde overzichtscamera.
+De kleine lichte hoek bij de bus ligt nu op dezelfde hoogte als het grote
+eiland. De mast staat erop en beide tramsporen liggen vrij tussen de twee
+banden. De punt achter de bus en de hoogte van de opstap blijven onzeker.
+
+De camera van GN8177 voor de gevel is behouden. Die geeft de band op de
+voorgrond 404 px te laag weer. De proef met een afzonderlijk standpunt
+voor het plein past de band op gemiddeld 1,8 px, maar de gevel minder goed.
+De vorm komt daarom uit de luchtfoto's. De ijkpunten en de lokale correctie
+op de foto van 1936 staan in het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md).
+
+Op detail 0, 1 en 2 is de doorgang tussen de trappen en het eiland op
+een raster van 10 cm getest. De treden en steunpalen staan vrij van de band.
+De kortste gemeten afstand van een rail tot de band bij de halte is 0,89 m.
+De eerste verdeling van de rijbaan rond de kleine hoek gaf één omgekeerde
+driehoek. Na verlegging van de aansluiting naar de dichtstbijzijnde boog
+zijn er ook na de webuitsnede geen omgekeerde of lege driehoeken meer.
+
+Blender 5.3.1 met Metal. Eerste controle na verplaatsing wachthuis 0,9 s
+bouwen en 14 tot 21 s per beeld. Na de noordbocht 0,9 s bouwen, snede
+1 s, GN8177 12 s, proef met voorgrond 13 s, entree 20 s, tegenaanzicht
+23 s en twee beelden vanuit KLM 18 en 31 s. Interieur 7,4 s met geslaagde
+pasproef. Webproef van het plein op 1024 px in 11 s, 1607 driehoeken voor
+het plein en 8 voor de omringende grond. Volgende stap is beoordeling van
+beide hoeken en de rijbaan in #93.

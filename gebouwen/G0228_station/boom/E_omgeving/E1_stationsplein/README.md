@@ -27,12 +27,16 @@ GN8177, GN8178, GN285, GN8179 (ca. 1930), F33007, F58063 (1930), F67796 (1935), 
 
 ## Wat we weten
 
-Zie de onderdelen. Samengevat: in 1892 een trottoir langs de gevel en daarvoor klinkers en keien; in de
-jaren dertig een geplaveid voorplein voor de middenbouw tot Y ≈ −28 à −35, met rijbanen langs de vleugels.
+Voor het station lagen in de jaren dertig **twee afzonderlijke stoepranden**.
+De ene liep rond de drie trappen, de andere rond het wachthuis en de lichtmast.
+Daartussen liep de rijbaan door. Aan de overkant van de tramsporen lag nog
+een kleine afgeronde hoek bij de bushalte. Het ontwerp uit 1892 toont een
+eerdere indeling van dit deel van het plein.
 
 ## Waarnemingen
 
-WE1 en WE2: zie [E1.1](E1.1_voorplein.md).
+WE1 en WE2 in [E1.1](E1.1_voorplein.md) beschrijven de eerste lezing van
+GN8177. De schuine luchtfoto's wijzigen die lezing voor de ingang.
 
 ## Het model nu
 
@@ -44,25 +48,71 @@ De buitenlijn van de stoep is tegelijk de grens van de rijbaan.
 | Onderdeel | Inpassing | Bron en betrouwbaarheid |
 |---|---|---|
 | Trottoir | Buitenrand op Y −2,8 langs de vleugels, −3,9 voor de middenbouw en −6,98 rond de bordessen. Band 0,22 m breed. | 959-3201, buitenste lijn en raakpunten na correctie voor 0,93° (B) |
-| Bochten | Zuid via X −61,6 naar Y +6,3 voor het douanegebouw. Noord om de kop naar X +60,25 richting bestelgoederengebouw. | 959-3201 (B), dwarsband zuid op 809779 en F58063 en aansluiting op het perron (C) |
-| Voorplein | Tegels tussen X −25 en +11 met afgeronde hoeken. Tussen X −13 en +11 lopen stoep en voorplein op dezelfde hoogte door. | GN8177, GN8178, GN285 en luchtfoto 1936. Vorm en tegels B, aansluitingen en maatvoering C |
+| Bochten | Zuid via X −61,6 naar Y +6,3 voor het douanegebouw. Noord op X +58,6 langs het hoekgebouw. | 959-3201 (B), plaats van beide dwarsbanden volgens 809779 en aansluiting op het perron (C) |
+| Voorplein | Afgerond eiland van X −31 tot +5,9 en Y −13,6 tot −39. Afzonderlijke hoek bij de bus aan de overkant van de rails. | 809779, F58063, GN8179, GN8177 en luchtfoto 1936. Vorm en tegels B, maatvoering en kleine hoek C |
 | Rijbanen | Eén doorlopend wegdek tot aan de trottoirband, ook voor de douane. | Keien bij de tram op GN8177 en F33007 (B). Hetzelfde materiaal langs de vleugels is een aanname (C). |
 
-De beschrijvingen van het oude model in de drie deeldossiers betreffen de toestand vóór #68.
-Het tramhuisje, de masten en de tramsporen hebben nog hun oude plaats. Zie E4 en E5.
+De deeldossiers beschrijven de toestand vóór #68. De plaatsing van het
+wachthuis, het klokhuis, de lichtmast en de schuine sporen is hier meegenomen
+om hun aansluiting op de banden te toetsen. Details van halte en tramnet
+blijven bij [E4](../E4_tram/README.md) en [E5](../E5_straatmeubilair/README.md).
 
 ## Interpretatie
 
-### Band aan de pleinkant
+### De rijbaan bij de ingang
 
-Op GN8177 is de overgang van de band naar de straat scherp te volgen. Met
-`hulp/grondpunt.py` op z = 0 geeft pixel (75, 2169) het punt (−16,22, −21,95),
-(2025, 2210) geeft (−4,33, −28,40) en (2775, 2229) geeft (−0,68, −30,58).
-Vanaf daar loopt de rand vrijwel evenwijdig aan de gevel op Y ≈ −30,7.
-Daarom is de voorrand schuin tot aan de knik en ligt hij bij het midden van de
-foto rond Y −28. De zichtbare hoogte van circa 15 px daar komt met dezelfde
-camera neer op ongeveer 9 cm. Het model houdt de rijbaan vlak op z = 0.
-Het verloop van de peilen en de afwatering op het blad zijn niet gereconstrueerd.
+Op [KLM 809779](https://hetutrechtsarchief.nl/beeldmateriaal/detail/4516b676-c9a6-5491-8e44-c0384e6b5881)
+staan auto's langs de vleugels en voor de linkertrap. Ook tegenover de
+hoofdtrap is tussen de twee banden wegdek zichtbaar. De foto van de andere
+kant, [RAN F58063](https://hdl.handle.net/21.12122/4004), toont de afronding
+van het eiland en de voet van de trappen. Op [GN8179](https://hdl.handle.net/21.12122/17744)
+is de strook achter het huisje te volgen. Op straatniveau in
+[GN8177](https://hdl.handle.net/21.12122/17740) vallen de randen in het
+beeld vrijwel samen. De plaats van de auto's maakt een doorgang aannemelijk.
+De foto's geven geen rijrichting of verkeersregels.
+
+De laagste treden reiken in het model tot Y −2,88 aan weerszijden en
+−5,58 in het midden. De band ligt op −3,90 en −6,98. Vóór de treden
+blijft dus 1,02 en 1,40 m stoep inclusief band. De gemodelleerde linkertrap
+reikt tot X −16,28 en stak door de knik op X −14,8. De knik ligt nu
+op −17,6. De zijdelingse aansluiting op de bredere modeltrappen wijkt
+daarom af van 959-3201 (C). De rijbaan tussen de banden is op het smalste
+punt **6,62 m** breed in het model. Historisch is circa 7 m aannemelijk.
+
+### De twee delen van de halte
+
+Met de hieronder beschreven zuidelijke camera zijn punten op 809779
+teruggerekend op z = 0,09 m. De pixels tellen vanaf de linkerbovenhoek
+van het volledige beeld van 3771 × 2754. De afgeronde uitkomsten in meters
+geven de basis voor de rechte stukken en cirkelbogen.
+
+| Punt | Pixel | X, Y in m |
+|---|---|---|
+| Band bij de ingang | 2558, 1525 | −6,1 / −13,6 |
+| Zijrand noord | 2850, 1560 | +5,9 / −31,0 |
+| Voorzijde | 2874, 1630 | −0,5 / −39,5 |
+| Schuine zijde bij de tram | 2622, 1669 | −17,9 / −32,4 |
+| Kop bij het wachthuis | 2359, 1659 | −30,8 / −19,7 |
+| Overkant bij de mast | 2492,5, 1730 | −30,7 / −33,1 |
+| Overkant bij de bus | 2618,5, 1734 | −24,6 / −39,0 |
+
+De lichte hoek bij de bus volgt dezelfde buitenlijnen op X circa −31 en
+Y circa −39 als de grote halte. De mastvoet op (−26,5, −36,4) valt
+binnen die hoek. Het spoor doorsnijdt het lichte vlak. Bij de bus verdwijnt
+een deel van de rand uit zicht. De punt, een afronding van 5,2 m aan de
+buitenzijde en dezelfde opstap van 9 cm als bij het wachthuis zijn aannames.
+De verwoestingskaart van 1946 geeft hier geen trottoirbanden.
+
+De schuine rails langs het huisje gaan op 809779 van ongeveer (−61,4,
+−3,8) via (−34, −21,8) naar (−9,5, −38,5). Dat geeft een richting van
+circa −34° in de modelassen. De twee sporen liggen circa 3 m hart op
+hart. De SS-kaart van 1919 toont al een diagonaal spoor bij het station.
+Het model gebruikt de bestaande spoorwijdte van 1,067 m. De splitsing bij
+de bomen, de bogen en de uiteinden buiten de halte zijn benaderingen (C).
+De twee verdere sporen uit ronde 11 zijn behouden. Het wachthuis volgt de
+rails. De dakzijde van circa 10,3 m volgt de twee luchtfoto's. De wanden
+vereenvoudigen de kruisvorm van circa 6,7 m uit [E4.2](../E4_tram/E4.2_tramhuisje.md)
+tot een vierkant.
 
 ### Lokale correctie op de luchtfoto van 1936 (C)
 
@@ -70,34 +120,16 @@ De uitsnede van 600 × 600 m telt 2433 × 2433 pixels. De lengteas blijft op 14�
 Neem ten opzichte van RD (187109, 428403) de verplaatsing naar het oosten en noorden
 als E en N in meters. De uitgangspositie uit [E](../README.md) is dan
 `X₀ = E sin(14°) + N cos(14°)` en `Y₀ = −E cos(14°) + N sin(14°) + 7`.
-Drie lokale punten geven een schatting van de resterende verschuiving.
 
-| Vermoedelijk punt | Pixel 1936 | (X₀, Y₀) in m | Controle in modelassen | Verschil in m |
-|---|---|---|---|---|
-| Hart dak tramhuisje | 1302, 1371 | −27,3 / −12,3 | −18 / −12 op de [kaart van 1946](../E4_tram/E4.2_tramhuisje.md) | +9,3 / +0,3 |
-| Lichtmast | 1343, 1334 | −16,0 / −19,9 | −6,1 / −15,7 via GN8177 (1471, 2083) | +9,9 / +4,2 |
-| Telefooncel | 1354, 1294 | −5,7 / −20,1 | +6,2 / −14,7 via GN8177 (2565, 2061) | +11,9 / +5,4 |
-
-Voor de laatste twee punten is de straal op tegelhoogte z = 0,09 m gesneden.
-De twee vlekken op de luchtfoto zijn onscherp. Het afgeronde gemiddelde geeft
-**X = X₀ + 10 en Y = Y₀ + 3**. Deze lokale schatting vervangt voor E1 de voorlopige
-(+10, −5) uit E. Dezelfde luchtfotopunten liggen daardoor 8 m dichter bij de gevel
-dan de reeks −35 tot −43 m uit E1.1. Het RD-punt in `[ligging]` blijft ongewijzigd
-in afwachting van [#6](https://github.com/thwhendriks/oud-nijmegen/issues/6).
-
-De afgeronde noordhoek en de voorste lichte rand vallen zo ongeveer samen.
-Zuidelijk is er op de luchtfoto meer licht plaveisel dan binnen de schuine band.
-Ook F67796 toont daar een lichte driehoek bij de bus en de rails. De precieze
-overgang naar de rijbaan is onzeker. Voor de **opstaande** rand volgt het
-model GN8177, waar boven- en onderkant afzonderlijk zichtbaar zijn.
-
-### Aansluiting bij de ingang
-
-GN8177 (WE1) laat tegels zien tussen de bordessen en de band. Op F67796 en KLM 809779
-lijkt een donkere strook langs de hele gevel door te lopen. De auto's onderbouwen de
-rijbanen langs de vleugels (WE2). Voor het midden is gekozen voor doorlopend tegelwerk
-met de band van 1892 als vlakke strook in de bestrating. Of de oude band toen nog
-zichtbaar was, is onbekend. De grijstinten van tegels, band en keien zijn schattingen bij zwart-witfoto's.
+De voet van de lichtmast op 809779 komt uit op (−11,4, −27,0).
+Uitlijning van pixel (1343, 1334) op deze voet geeft lokaal
+**X = X₀ + 4,6 en Y = Y₀ − 7,1**. Dit vervangt de eerdere verschuiving
+(+10, +3) op basis van de gevelcamera van GN8177. Het hart van het dak
+op (1302, 1371) komt daarmee op (−22,7, −19,4), circa 1,6 m van het
+modelhart. De vermoedelijke telefooncel op (1354, 1294) komt op (−1,1,
+−27,2), circa 0,6 m van het punt op 809779. De onscherpte en het verschil
+tussen dak en grond beperken de nauwkeurigheid. Het RD-punt in `[ligging]`
+blijft ongewijzigd in afwachting van [#6](https://github.com/thwhendriks/oud-nijmegen/issues/6).
 
 ### Dubbele bocht bij het zuidpaviljoen
 
@@ -137,6 +169,36 @@ en de plaats van de gevels beperken de nauwkeurigheid in meters (C).
 Op F58063 is de buitenbocht vanuit de andere richting te zien. De binnenbocht
 gaat daar deels schuil achter een auto en de gevel.
 
+### Noordhoek bij het bestelgoederengebouw
+
+De zuidelijke camera geeft aan de andere kant van het station een verschuiving
+van circa 1,8 m in X. Daarom is de afstand tot de band plaatselijk gemeten
+vanaf de zichtbare gevelhoek op 809779. De kopgevel en de rechte band komen
+op X circa +53,1 en +56,7 uit. Met een halve bandbreedte erbij en de
+onzekerheid van de hoek is dat circa 3,8 m. De zijgevel van het model ligt
+op +54,8. De buitenrand ligt nu op **+58,6** in plaats van +60,25. Een
+cirkel door de bocht geeft een straal van circa 3,9 m, afgerond op 4 m.
+
+Voor het overzicht is één camera op beide koppen gepast met de zuidelijke
+ijking en de plaatselijke correctie aan de noordkant. Uitsnede vanaf
+(1650, 1090). De lijn achter het noordpaviljoen is op de vergelijking
+afgebroken waar de gevel hem aan het zicht onttrekt.
+
+```toml
+naam = "KLM_plein"
+positie_m = [-261.70539, -269.59091, 182.42499]
+kijk_graden = [52.69082, -23.00952, -1.23175]
+brandpunt_mm = 127.58099
+beeld_px = [1560, 770]
+verschuiving = [0.3498266, -0.20353475]
+```
+
+In de uitsnede vanaf (2790, 1100) op dubbele grootte zijn de punten
+(422, 319), (445, 310), (458, 305), (464, 297), (465, 288), (462, 281),
+(454, 273), (439, 263) en (406, 248) afgelezen. De gemiddelde afstand
+tot de geprojecteerde buitenrand daalt van 5,9 naar 0,9 px op het originele
+beeld. Dit is een controle van de inpassing op dezelfde opname.
+
 ### Bestrating tussen pakketpost en voorplein
 
 Op het [situatieblad HUA 959-3201](https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969608)
@@ -171,9 +233,8 @@ door tot de band. Of er langs de gevel nog klinkers lagen, blijft open.
 Het bovenaanzicht is met `scripts/aanzichten.py` gemaakt. Gebruik voor dezelfde
 uitsnede een tijdelijk aanzichtenbestand met onderstaande instellingen. De snede
 loopt onder de luifel door. Het middelpunt van het beeld is (−9, −15) en het
-noorden ligt rechts. De band bij de bordessen ligt gelijk met het tegelwerk.
-Voor de vergelijking is daarom ook de buitenlijn van de band uit het gaas op
-het rechtgezette blad getekend.
+noorden ligt rechts. De opstaande band volgt de drie trappen.
+De buitenlijn uit het gaas is ook op het rechtgezette blad getekend.
 
 ```toml
 [[aanzicht]]
@@ -186,13 +247,25 @@ verberg = ["stoffering"]
 knip = 0.001
 ```
 
-Op GN8177 is de onderrand op 26 plaatsen bepaald, van kolom 75 tot en met
-3825 in stappen van 150 px. Per kolom is over 90 px breedte het gemiddelde
-grijsverloop genomen. De overgang van de donkere band naar de lichtere straat
-is vergeleken met de geprojecteerde onderrand. Het absolute verschil in de
-beeldrij is gemiddeld 0,9 px en maximaal 2,3 px op 3972 × 2688 px. Dit meet de
-aansluiting op de gebruikte foto. De onzekerheid van de camera, de datering
-en de plaats van de band in meters blijft bestaan.
+Voor GN8177 is de gevelcamera van het project behouden. Deze past de gevel
+goed, maar projecteert de nieuwe eilandrand gemiddeld 404 px te laag.
+Terugrekening met die camera leverde eerder Y circa −28 op. Een paar pixels
+fout in het grondpunt kunnen al meters verschil geven. Voor een afzonderlijke
+proef zijn de 17 gevelpunten, lichtmast, vermoedelijke telefooncel en 26
+punten van de band samen gebruikt. De onderrand is bepaald van kolom 75 tot
+3825 in stappen van 150 px, per kolom over 90 px breedte. Deze proef geeft
+gemiddeld 1,8 px en maximaal 6,3 px afwijking in de beeldrij van de band
+op 3972 × 2688 px. De gevel past dan minder goed en het klokhuisje valt
+buiten beeld. De proef onderbouwt geen exacte afstand. De luchtfoto's zijn
+leidend voor de plattegrond.
+
+```toml
+naam = "GN8177_plein"
+positie_m = [-17.89134, -57.32881, 1.53967]
+kijk_graden = [69.17364, 8.68612, 0.37007]
+brandpunt_mm = 34.82615
+beeld_px = [3972, 2688]
+```
 
 ## Onderdelen
 
@@ -204,5 +277,5 @@ en de plaats van de band in meters blijft bestaan.
 
 ## Open vragen
 
-- Hoe liep de rijbaan voor de middenbouw in 1935–1939 en waar eindigde het lichte plaveisel bij de tram?
+- Hoe hoog was de rand van de kleine haltehoek en waar eindigde de punt achter de bus?
 - Is er een latere bestratingstekening die de klinkerstrook en de inpassing van de bordessen bevestigt?

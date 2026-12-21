@@ -513,7 +513,9 @@ de afgelezen raakpunten. Bandbreedte uit de dubbele lijn (6 à 7 px).
 De dwarsband naast het zuidpaviljoen ligt op de twee luchtfoto's dichter
 bij de zijgevel. Buitenrand X −61,6 m uit de geprojecteerde band op 809779,
 tegenover −63,85 m op het ontwerp. Boogstralen en rechte zijden langs
-de gevels volgens het blad. Zie dossier E1 voor de fotometing (C).
+de zuidgevels volgens het blad. Noord op 809779 vanaf de noordelijke gevelhoek
+gemeten. De band loopt daar op circa 3,8 m van de zijgevel en de cirkelboog
+heeft een straal van circa 4 m. Zie dossier E1 voor beide fotometingen (C).
 Bij de ingang volgt de band de diepten van 959-3201. De zijdelingse
 knikken zijn om de onderste treden van het model gelegd, met circa
 een meter stoep ervoor zoals op F58063. Plaats en afrondingen hier C.
@@ -528,7 +530,7 @@ bordessen_m = [
   [-8.6, -3.9, 0.45], [-8.6, -6.98, 1.8], [8.6, -6.98, 1.8], [8.6, -3.9, 0.45],
 ]
 noord_m = [
-  [14.8, -3.9, 0.6], [14.8, -2.8, 0.4], [60.25, -2.8, 4.3],
+  [14.8, -3.9, 0.6], [14.8, -2.8, 0.4], [58.6, -2.8, 4.0],
 ]
 
 [omgeving.plein_voorplein]
@@ -538,14 +540,21 @@ Afzonderlijk eiland. De twee schuine luchtfoto's tonen een rijbaan tussen
 de trappen en de halte. Bandpunten van 809779 geprojecteerd op z = 0,09 m
 met de camera uit dossier E1. Lange kanten afgerond op de afgelezen
 coördinaten, schuine kant evenwijdig aan het spoor. Stralen geschat.
-Hoogte en donkere voet van de band benaderd op GN8177.
+De lichte hoek tegenover het wachthuis volgt de afronding bij de bus op
+809779 en de buitenrand van de lichte plek op de luchtfoto van 1936.
+De twee korte punten en de bandhoogte bij het spoor zijn schattingen.
+Hoogte en donkere voet van de band van het grote eiland benaderd op GN8177.
 """
 betrouwbaarheid = "C"
 hoogte_m = 0.09
-# Tegen de klok in. De laatste twee hoeken begrenzen het rechte stuk aan de noordkant.
+# Tegen de klok in. De naad valt midden op de rechte zijde tussen de laatste twee hoeken.
 hoeken_m = [
   [-31.0, -13.6, 5.7], [-31.0, -23.0, 4.8], [-7.0, -39.0, 3.8],
   [5.9, -39.0, 6.0], [5.9, -13.6, 5.8],
+]
+# Zuidhoek aan de overkant van de sporen, bij de mast en de bus.
+overkant_m = [
+  [-31.0, -30.4, 0.5], [-31.0, -39.0, 5.2], [-18.0, -39.0, 0.5],
 ]
 
 [omgeving.plein_rijbaan]

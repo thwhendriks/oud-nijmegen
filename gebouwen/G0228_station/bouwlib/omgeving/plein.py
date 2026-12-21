@@ -55,6 +55,32 @@ def _band(B, buiten, breedte, h):
     return binnen
 
 
+def _eiland(B, hoeken, breedte, h):
+    """Sluit de band op een recht stuk en geef de omtrek vanaf het meest zuidelijke punt."""
+    a, b = hoeken[-2:]
+    naad = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0)
+    buiten = _lijn([naad, hoeken[-1], *hoeken[:-1], naad])
+    binnen = _band(B, buiten, breedte, h)
+    _dek(B, "trottoir", binnen[:-1], h)
+    i = min(range(len(buiten) - 1), key=lambda k: buiten[k].x)
+    return buiten[i:-1] + buiten[:i + 1]
+
+
+def _rijbaan(B, materiaal, stoep, halte, hoek, x0, x1, y0, y1):
+    """Drie aansluitende vlakken rond de twee delen van de halte, zonder gaten of overlap."""
+    # De omtrekken lopen tegen de klok in vanaf het kleinste X.
+    # Splits bij de uiterste punten zodat de tramstrook de beide schuine banden volgt.
+    noord = max(range(len(halte)), key=lambda k: halte[k].x)
+    punt = max(range(len(hoek)), key=lambda k: hoek[k].x)
+    # Verbind de punt met de dichtstbijzijnde boog aan de overkant van het spoor.
+    voor = min(range(noord), key=lambda k: (halte[k] - hoek[punt]).length_squared)
+    links, rechts = (x0, halte[0].y), (x1, halte[noord].y)
+    zuid = (x0, hoek[0].y)
+    _dek(B, materiaal, [links, *reversed(halte[noord:]), rechts, (x1, y1), *reversed(stoep), (x0, y1)], 0)
+    _dek(B, materiaal, [zuid, *reversed(hoek[punt:]), *reversed(halte[:voor + 1]), links], 0)
+    _dek(B, materiaal, [(x0, y0), (x1, y0), rechts, *reversed(halte[voor:noord + 1]), *reversed(hoek[:punt + 1]), zuid], 0)
+
+
 def bouw_plein(B, G):
     B.kies("plein")
     o = G["omgeving"]
@@ -67,27 +93,13 @@ def bouw_plein(B, G):
     zuid, noord = stoep["zuid_m"], stoep["noord_m"]
     buiten = _lijn([(zuid[0][0], y1, 0), *zuid, *stoep["bordessen_m"], *noord, (noord[-1][0], y1, 0)])
 
-    # Begin en eindig op het rechte stuk tussen de laatste twee hoeken.
-    # Zo sluiten ook de verstekken van de eilandband op elkaar aan.
-    hoeken = plein["hoeken_m"]
-    a, b = hoeken[-2:]
-    naad = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0)
-    eiland = _lijn([naad, hoeken[-1], *hoeken[:-1], naad])
-
-    # Een Blender-vlak kan geen gat bevatten. Deel het wegdek bij de
-    # uiterste punten van het eiland. Beide helften delen de bandcontour.
-    i = min(range(len(eiland)), key=lambda k: eiland[k].x)
-    snede_links, snede_rechts = (x0, eiland[i].y), (x1, eiland[0].y)
-    wegdek = o["plein_rijbaan"]["materiaal"]
-    _dek(B, wegdek, [snede_links, *reversed(eiland[:i + 1]), snede_rechts, (x1, y1), *reversed(buiten), (x0, y1)], 0)
-    _dek(B, wegdek, [(x0, y0), (x1, y0), snede_rechts, *reversed(eiland[i:]), snede_links], 0)
-    _dek(B, "perron", [(x0, y1), (x1, y1), (x1, y1 + 60), (x0, y1 + 60)], 0)
-
     if "bandvoet" not in bpy.data.materials:
         effen("bandvoet", (0.105, 0.10, 0.09, 1), ruw=0.6, vuil=0.55)
     binnen = _band(B, buiten, breedte, h)
-    tegelrand = _band(B, eiland, breedte, h)
-    _dek(B, "trottoir", tegelrand[:-1], h)
+    halte = _eiland(B, plein["hoeken_m"], breedte, h)
+    hoek = _eiland(B, plein["overkant_m"], breedte, h)
+    _rijbaan(B, o["plein_rijbaan"]["materiaal"], buiten, halte, hoek, x0, x1, y0, y1)
+    _dek(B, "perron", [(x0, y1), (x1, y1), (x1, y1 + 60), (x0, y1 + 60)], 0)
 
     delen = {d["naam"]: d for d in G["bouwdeel"]}
     links = delen["linkerpaviljoen"]["x_links_m"]
