@@ -6,7 +6,7 @@ import math
 from .spits import spits, bekroning, dakkapelletjes
 
 
-def traptoren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, seg=16, mat="baksteen", steen="natuursteen", dak="lei",
+def traptoren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, seg=16, mat="baksteen", steen="natuursteen", dak="lei_spits",
               r_boven=None, band_stap=0.56, a0=0.0, a1=2 * math.pi):
     rb = r_boven or r + 0.2
     schacht(B, cx, cy, r, rb, z_kraag, z_goot, seg, mat, steen, band_stap, a0, a1)
@@ -47,6 +47,10 @@ def schacht(B, cx, cy, r, rb, z_kraag, z_goot, seg, mat, steen, band_stap, a0, a
             B.vlak(steen, [(*pts0[0], z_kraag - 1.0), (*pts0[1], z_kraag - 1.0), (*pts0[1], z_kraag - 0.5), (*pts0[0], z_kraag - 0.5)])
         # spleetramen
         for (zv, hv) in ((z_kraag * 0.38, 1.1), (z_kraag * 0.68, 1.1), (z_kraag + (z_goot - z_kraag) * 0.35, 1.0)):
+            # niet boven de gootlijst: daar staat de ingezwenkte voet van de spits, die het raam niet bedekt
+            hv = min(hv, z_goot - 0.25 - zv)
+            if hv < 0.05:
+                continue
             for ang in (-math.pi / 2 - 0.5, -math.pi / 2 + 0.6):
                 rr = (rb if zv > z_kraag else r) + 0.03
                 w = 0.14 / rr

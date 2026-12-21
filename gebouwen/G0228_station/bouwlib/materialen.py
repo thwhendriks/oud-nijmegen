@@ -236,6 +236,54 @@ def lei(naam="lei", donker=(0.032, 0.036, 0.043, 1), licht=(0.055, 0.06, 0.068, 
     return m
 
 
+def leispits(naam="lei_spits", donker=(0.022, 0.025, 0.031, 1), licht=(0.032, 0.036, 0.043, 1), lap=(0.06, 0.064, 0.072, 1),
+             mos=(0.04, 0.055, 0.03, 1), breed=0.20, rij=0.11):
+    """Leien torenspits (F7): kleine rechthoekige leien in verspringende rijen, per dakvlak gelegd.
+
+    Op GN8177 is de spits donker en mat, met een fijne, rustige structuur en hier en daar een lichtere
+    vervangen lei. De leien liggen per vlak: u loopt horizontaal langs het vlak (uit de eigen normaal),
+    v is de hoogte, zodat de rijen rondom doorlopen en een lei op een schuin vlak niet uitrekt.
+    Maat van de lei (C): 0,20 m breed, 0,11 m zichtbaar per rij; de arcering op 959-3205 komt op
+    ongeveer dezelfde rijhoogte. Kleur (C): blauwgrijs, de foto's zijn zwart-wit."""
+    m, k, b = _basis(naam)
+    geo = k.n("ShaderNodeNewGeometry")
+    s = k.n("ShaderNodeSeparateXYZ", ins={0: geo.outputs["Position"]})
+    n = k.n("ShaderNodeSeparateXYZ", ins={0: geo.outputs["True Normal"]})
+    raak = k.n("ShaderNodeCombineXYZ", ins={0: k.math("MULTIPLY", n.outputs[1], -1.0), 1: n.outputs[0], 2: 0.0}).outputs[0]
+    raak = k.n("ShaderNodeVectorMath", {"operation": "NORMALIZE"}, {0: raak}).outputs[0]
+    u = k.n("ShaderNodeVectorMath", {"operation": "DOT_PRODUCT"}, {0: geo.outputs["Position"], 1: raak}).outputs["Value"]
+    vec = k.n("ShaderNodeCombineXYZ", ins={0: u, 1: s.outputs[2], 2: 0.0}).outputs[0]
+    # rijen niet volmaakt recht
+    golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 1.3, 2.0), 0.5), 0.012)
+    v = k.math("ADD", s.outputs[2], golf)
+    v2 = k.n("ShaderNodeCombineXYZ", ins={0: u, 1: v, 2: 0.0}).outputs[0]
+    t = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": v2, "Color1": donker, "Color2": licht, "Mortar": (0.006, 0.006, 0.008, 1),
+                                                    "Scale": 1.0, "Mortar Size": 0.003, "Mortar Smooth": 0.5, "Bias": 0.0,
+                                                    "Brick Width": breed, "Row Height": rij})
+    r = _per_steen(k, v2, breed, rij)
+    c = t.outputs[0]
+    # plek in de rij: 0 onderaan, 1 bovenaan; de onderrand van de rij erboven werpt een smalle schaduw
+    plek = k.math("FRACT", k.math("DIVIDE", v, rij))
+    c = k.mix(k.math("MULTIPLY", k.ramp(plek, 0.84, 1.0), 0.55), c, (0.004, 0.004, 0.005, 1))
+    # vlekkerig verweerd, een enkele vervangen lei (lichter) of ontbrekende (gat)
+    vlek = k.ramp(_ruis(k, vec, 0.9, 4.0, 0.6), 0.35, 0.7)
+    c = k.mix(k.math("MULTIPLY", vlek, 0.3), c, (0.030, 0.033, 0.036, 1))
+    c = k.mix(k.math("MULTIPLY", k.ramp(r, 0.972, 0.99), 0.85), c, lap)
+    c = k.mix(k.math("MULTIPLY", k.ramp(r, 0.006, 0.002), 0.9), c, (0.004, 0.004, 0.005, 1))
+    c = k.mix(_vuil(k, vec, s, 0.18), c, (0.018, 0.02, 0.018, 1))
+    c = k.mix(k.math("MULTIPLY", _alg(k, vec, s, 1.2), 0.35), c, mos)
+    k.nt.links.new(c, b.inputs["Base Color"])
+    k.nt.links.new(k.math("ADD", 0.62, k.math("ADD", k.math("MULTIPLY", r, 0.12), k.math("MULTIPLY", vlek, 0.1))), b.inputs["Roughness"])
+    b.inputs["Specular IOR Level"].default_value = 0.35
+    m.diffuse_color = tuple((a + c_) * 0.5 for a, c_ in zip(donker[:3], licht[:3])) + (1,)
+    # elke lei ligt schuin op de rij eronder: dik aan de onderrand, met een trede naar de volgende rij
+    h = k.math("ADD", k.math("MULTIPLY", k.math("SUBTRACT", 1.0, plek), 0.7), k.math("MULTIPLY", r, 0.3))
+    h = k.math("SUBTRACT", h, k.math("MULTIPLY", t.outputs[1], 0.25))
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.35, "Distance": 0.004, "Height": h})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
 def glas(naam="glas", lood=False, doorzichtig=False):
     """Oud getrokken glas: het golft licht, elke ruit spiegelt iets anders, een enkele ruit is dof of vuil."""
     m, k, b = _basis(naam)
@@ -440,6 +488,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5, alg=c("aanslag", (0.07, 0.10, 0.045)))
     lei("lei", lappen=0.4)
     lei("luifeldak", (.019, .025, .033, 1), (.072, .077, .081, 1), lappen=0.12, luifel=luifel)
+    leispits("lei_spits")
     dz = bool((schil or {}).get("glas_doorzichtig", False))
     glas("glas", doorzichtig=dz)
     glas("glas_lood", lood=True, doorzichtig=dz)

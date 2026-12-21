@@ -41,7 +41,7 @@ def profiel(soort, r_voet, H):
     return lambda h: max(0.0, r_lijn * (1 - h / H) + a * math.exp(-h / lam) - a * math.exp(-H / lam) * h / H)
 
 
-def spits(B, soort, cx, cy, r_muur, z_goot, z_spits, dak="lei"):
+def spits(B, soort, cx, cy, r_muur, z_goot, z_spits, dak="lei_spits"):
     """Ingezwenkte spits op een toren met straal r_muur onder de dakvoet; de rechte lijn sluit op z_spits.
 
     De leien houden op in het hart van de bol (zie BEKRONING), net onder z_spits. Geeft de profielfunctie
@@ -223,8 +223,8 @@ def _kapel(B, st, z):
     for i in range(4):
         j = (i + 1) % 4
         a, b, c, d = voet[i], voet[j], knik[j], knik[i]
-        B.vlak("lei", [st.p(a[0], zw, a[1]), st.p(b[0], zw, b[1]), st.p(c[0], zk, c[1]), st.p(d[0], zk, d[1])])
-        B.vlak("lei", [st.p(d[0], zk, d[1]), st.p(c[0], zk, c[1]), top])
+        B.vlak("lei_spits", [st.p(a[0], zw, a[1]), st.p(b[0], zw, b[1]), st.p(c[0], zk, c[1]), st.p(d[0], zk, d[1])])
+        B.vlak("lei_spits", [st.p(d[0], zk, d[1]), st.p(c[0], zk, c[1]), top])
     if B.detail >= 2:
         B.staaf("gietijzer", top, top + Z * k["makelaar"], 0.02)
         bol = top + Z * (k["makelaar"] - 0.05)

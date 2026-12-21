@@ -1102,6 +1102,17 @@ de GLB en de lichtere uitvoering voor de browser.
 - Aanzichten op schaal (59 en 80,8 px/m) naast 3205 (traptoren, zuid, noord), 3206 (traptoren) en 3207
   (noord), uitgelijnd op de dakvoet. Render GN8177 op 2400 px naast de foto.
 
+- Leitextuur van de spitsen, op verzoek van Tim. Het materiaal `lei` legt de leien met u = x + y; op vlakken
+  die schuin op die richting staan, wordt een lei oneindig breed. Op de spitsen gaf dat brede horizontale
+  banden, en de herstellappen werden grote lichte vlekken. Nieuw materiaal `lei_spits` in `materialen.py`:
+  leien van 0,20 bij 0,11 m, per dakvlak gelegd (uit de eigen normaal), rijen rondom doorlopend, met een
+  schaduwrand onder elke rij. Donkerder en matter (ruwheid 0,62-0,84). Ook op de spitsjes van de dakkapelletjes.
+  Vanaf het standpunt van GN8177 is de spits nu donker en egaal, zoals op de foto. `lei` op de andere daken
+  is ongewijzigd.
+- De ingezwenkte voet is slanker dan de oude kegel. Daardoor kwamen bij de zuid- en noordtoren de bovenste
+  spleetramen van de schacht door de spits heen (ze liepen tot 0,5 m boven de dakvoet). Die lopen nu tot onder
+  de gootlijst; wat eronder zichtbaar was, blijft gelijk.
+
 **Rekentijd:** bouwen 1 s; aanzichten enkele seconden; werkrender GN8177 960 px 12 s; 2400 px 66 s.
 **Driehoeken per spits:** 1.754 / 2.006 / 2.016 (budget 4.000).
 **Bijsturing dakkapelletjes:** projectie en een render van GN8177 op 2400 px, 68 s.
