@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6d5d0">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Het stationsgebouw van Nijmegen uit 1894, verwoest in 1944, nagebouwd in 3D uit archieffoto's.">
+<title>Station Nijmegen (1894), reconstructie</title>
+<!-- De kijker is model-viewer van Google (open bron, Apache 2.0), vaste versie. -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script>
+  document.documentElement.classList.add('js');
+  // Een focusrand is er voor wie met het toetsenbord loopt. Na een tik of een klik hoort er geen rand te
+  // blijven staan, ook niet als de pagina zelf de aandacht verplaatst (een groot beeld openen of sluiten).
+  // Browsers beslissen dat elk anders; daarom houden we zelf bij waarmee er het laatst is bediend.
+  addEventListener('pointerdown', () => { document.documentElement.dataset.aanwijzer = ''; }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ' || e.key.startsWith('Arrow')) delete document.documentElement.dataset.aanwijzer; }, true);
+  // Safari op iOS geeft alleen knoppen en koppelingen een ingedrukte staat, tenzij de pagina op aanraking luistert.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+</script>
+<style>
+  /* De vormtaal komt van de doorsnede (interieur_doorsnede.png): lichtgrijs blad, dunne
+     schreefloze letters, kleine kapitalen, en haarlijnen met een naam links en een maat rechts. */
+  :root {
+    --blad: #d6d5d0; --blad-licht: #e3e2de; --inkt: #2c3338; --grijs: #5b6166; --lijn: #868b8e;
+    --a: #3f8f43; --b: #c99512; --c: #b93b2b; --o: #83837f;
+    --schrift: "Gill Sans", "Gill Sans Nova", "Gill Sans MT", "Segoe UI", Candara, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-blad: cubic-bezier(0.32, 0.72, 0, 1);
+    --rand: max(18px, env(safe-area-inset-left, 0px));
+    --rand-r: max(18px, env(safe-area-inset-right, 0px));
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--blad); color: var(--inkt); font: 400 17px/1.5 var(--schrift); font-variant-numeric: tabular-nums; }
+  p { margin: 0 0 12px; }
+  a { color: inherit; text-underline-offset: 3px; }
+
+  /* ---- kop, zoals het opschrift van de doorsnede */
+  .kop { padding: max(16px, env(safe-area-inset-top, 0px)) var(--rand-r) 12px var(--rand); }
+  .meta { display: flex; gap: 1.1em; margin: 0 0 8px; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--grijs); }
+  .meta .jaar { margin-left: auto; }
+  h1 { margin: 0 0 2px; font-size: 2rem; line-height: 1.1; font-weight: 300; letter-spacing: .005em; }
+  .onder { margin: 0; color: var(--grijs); }
+
+  /* ---- maatlijn: naam links, maat rechts, haarlijn eronder */
+  .maat { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0 0 14px; padding-bottom: 7px; font-size: 1.3rem; line-height: 1.2; font-weight: 300; }
+  .maat .waarde { flex: none; font-size: .82rem; color: var(--grijs); letter-spacing: .04em; }
+  .maat::after, .rij::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--lijn); }
+  .maten { margin: 0 0 16px; }
+  .rij { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 0 6px; }
+  .rij dt { font-size: .95rem; }
+  .rij dd { margin: 0; flex: none; }
+
+  /* ---- knoppen */
+  button { font: inherit; color: inherit; margin: 0; border-radius: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .knop { min-height: 44px; padding: 0 16px; border: 1px solid var(--inkt); background: rgba(214, 213, 208, .94); color: var(--inkt); font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; transition: transform 120ms var(--ease-out), background-color 150ms ease, color 150ms ease; }
+  .knop:active { transform: scale(.97); }
+  .knop[aria-pressed="true"] { background: var(--inkt); color: var(--blad); }
+  .knop:disabled { opacity: .55; cursor: progress; }
+  :focus-visible { outline: 2px solid var(--inkt); outline-offset: 3px; }
+  html[data-aanwijzer] :focus, html[data-aanwijzer] :focus-visible { outline: none; }
+
+  /* ---- keuze buiten of binnen: een schuivend vlak onder de twee namen */
+  .keuze { position: relative; display: flex; margin: 0 var(--rand-r) 12px var(--rand); border: 1px solid var(--inkt); }
+  .keuze::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 50%; background: var(--inkt); transition: transform 220ms var(--ease-out); }
+  .keuze[data-stand="binnen"]::before { transform: translateX(100%); }
+  .keuze button { position: relative; flex: 1; min-height: 44px; padding: 0 10px; border: 0; background: none; font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; transition: color 150ms ease, transform 120ms var(--ease-out); }
+  .keuze button:active { transform: scale(.97); }
+  .keuze button[aria-pressed="true"] { color: var(--blad); }
+
+  /* ---- het toneel met de kijker */
+  .toneel { position: relative; height: 68vh; height: 68svh; min-height: 380px; max-height: 900px; border-top: 1px solid var(--lijn); border-bottom: 1px solid var(--lijn); background: linear-gradient(#a9b0b5 0%, #c9cccb 60%, #b3b3ae 100%); view-transition-name: toneel; overflow: hidden; }
+  .toneel[data-stand="binnen"] { background: #24211e; }
+  model-viewer { display: block; width: 100%; height: 100%; background: transparent; --progress-bar-color: var(--inkt); --progress-bar-height: 2px; opacity: 0; transition: opacity 160ms ease; }
+  .toneel[data-stand="binnen"] model-viewer { --progress-bar-color: var(--blad); }
+  model-viewer.klaar { opacity: 1; transition-duration: 320ms; }
+  .laden { position: absolute; inset: 0; display: grid; place-items: center; font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--inkt); pointer-events: none; transition: opacity 160ms ease; }
+  .toneel[data-stand="binnen"] .laden { color: var(--blad); }
+  .toneel.klaar .laden { opacity: 0; }
+
+  .punten { position: absolute; left: 0; right: 56px; top: 0; display: flex; gap: 6px; padding: 10px 0 10px 10px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .punten::-webkit-scrollbar { display: none; }
+  .punt { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid transparent; background: rgba(214, 213, 208, .9); font-size: .7rem; letter-spacing: .13em; text-transform: uppercase; transition: transform 120ms var(--ease-out), border-color 150ms ease; }
+  .punt::before { content: ""; position: absolute; inset: -4px 0; }   /* raakvlak van 44 px zonder de rij hoger te maken */
+  .punt { position: relative; }
+  .punt:active { transform: scale(.97); }
+  /* Lopen in de hal. De ring ligt op de vloer waar je heen loopt: hij verschijnt zodra de vinger de vloer raakt
+     (geen overgang: de pagina heeft je gehoord) en vervaagt als je er bent. Maat en platheid volgen de afstand. */
+  .doel { width: 44px; height: 44px; border: 2px solid rgba(255, 255, 255, .95); border-radius: 50%; box-shadow: 0 0 0 1px rgba(44, 51, 56, .6), inset 0 0 0 1px rgba(44, 51, 56, .4); pointer-events: none; opacity: 0; transition: opacity 220ms ease; }
+  .doel[data-toestand="raak"] { opacity: .95; transition-duration: 0ms; }
+  .doel[data-toestand="lopen"] { opacity: .7; transition-duration: 0ms; }
+  .wenk { display: grid; justify-items: center; gap: 7px; min-width: 44px; min-height: 44px; padding: 8px 10px; border: 0; background: none; color: #fff; font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); transition: transform 120ms var(--ease-out), opacity 200ms ease; }
+  .wenk::before { content: ""; width: 46px; height: 18px; border: 2px solid rgba(255, 255, 255, .95); border-radius: 50%; box-shadow: 0 0 0 1px rgba(44, 51, 56, .6); }
+  .wenk:active { transform: scale(.97); }
+  .wenk[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wenk::before { animation: wenk 1.8s ease-in-out infinite alternate; }
+  }
+  @keyframes wenk { from { opacity: .5; } to { opacity: 1; } }
+  .punt[aria-pressed="true"] { border-color: var(--inkt); }
+
+  /* Knoppen met alleen een teken (volledig scherm, sluiten, bladeren) zijn van nu: rond, donker glas dat de
+     achtergrond laat doorschemeren, geen rand. De knoppen met tekst houden de letter en de rechte vorm van het blad. */
+  .rond { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #f3f2ee;
+    background: rgba(24, 28, 31, .52); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 1px 3px rgba(0, 0, 0, .18);
+    transition: transform 140ms var(--ease-out), background-color 150ms ease, opacity 150ms ease; }
+  .rond:active { transform: scale(.92); background-color: rgba(24, 28, 31, .74); }
+  .rond svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .rond:focus-visible { outline-color: #f3f2ee; outline-offset: 2px; }
+  @media (prefers-reduced-transparency: reduce) {
+    .rond { background: #181c1f; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  .groot { position: absolute; top: 10px; right: 10px; }
+  .groot .dicht, .toneel.vol .groot .open { display: none; }
+  .toneel.vol .groot .dicht { display: block; }
+
+  .paneel { position: absolute; left: 10px; bottom: 10px; right: 10px; max-width: 350px; pointer-events: none; }
+  .paneel > * { pointer-events: auto; }
+  /* De legenda groeit uit de knop: oorsprong linksonder, dichtgaan sneller dan opengaan. */
+  .legenda { list-style: none; margin: 0 0 8px; padding: 10px 12px 11px; background: rgba(214, 213, 208, .96); border: 1px solid var(--lijn); font-size: .84rem; line-height: 1.35; transform-origin: 0 100%; opacity: 0; transform: translateY(6px) scale(.98); visibility: hidden; transition: opacity 130ms ease, transform 130ms var(--ease-out), visibility 0s 130ms; }
+  .legenda[data-open] { opacity: 1; transform: none; visibility: visible; transition: opacity 200ms ease, transform 200ms var(--ease-out), visibility 0s; }
+  .legenda li { display: flex; gap: 8px; align-items: baseline; }
+  .legenda li + li { margin-top: 4px; }
+  .vlak { flex: none; width: 11px; height: 11px; transform: translateY(1px); }
+
+  /* volledig scherm: alle bewegingen zijn dan van de kijker */
+  .toneel.vol { position: fixed; inset: 0; z-index: 10; height: 100vh; height: 100dvh; max-height: none; border: 0; }
+  .toneel.vol .punten { padding-top: max(10px, env(safe-area-inset-top, 0px)); padding-left: max(10px, env(safe-area-inset-left, 0px)); }
+  .toneel.vol .groot { top: max(10px, env(safe-area-inset-top, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); }
+  .toneel.vol .paneel { left: max(10px, env(safe-area-inset-left, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+  html.vast, html.vast body { overflow: hidden; }
+  ::view-transition-group(toneel) { animation-duration: 340ms; animation-timing-function: var(--ease-blad); }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+
+  .hulp { min-height: 3.2em; margin: 0; padding: 9px var(--rand-r) 0 var(--rand); font-size: .86rem; color: var(--grijs); }
+  .hulp .muis { display: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .hulp .vinger { display: none; }
+    .hulp .muis { display: inline; }
+    .knop:not([aria-pressed="true"]):hover { background: var(--blad-licht); }
+    .groot:hover { background-color: rgba(24, 28, 31, .7); }
+    .punt:hover { border-color: var(--lijn); }
+    .keuze button:not([aria-pressed="true"]):hover { background: rgba(44, 51, 56, .07); }
+  }
+
+  /* ---- de bladen eronder */
+  main section { padding: 34px var(--rand-r) 0 var(--rand); max-width: 1100px; margin: 0 auto; }
+  figure { margin: 0 0 12px; }
+  figure img { display: block; width: 100%; height: auto; background: #c6c5c0; }
+  figcaption { font-size: .84rem; color: var(--grijs); padding-top: 6px; }
+  /* ---- een beeld in het groot. Het beeld groeit vanaf zijn plek op de pagina en keert daar terug.
+     Opzij vegen is gewoon schuiven van de browser (volgt de vinger, houdt zijn vaart, klikt vast per beeld);
+     omlaag slepen sluit. */
+  /* Een beeld is een knop: het geeft onder de vinger iets mee en wordt een tint donkerder. Indrukken gaat snel
+     maar begint 60 ms na de aanraking, zodat een veeg door de strook niet elk beeld laat flitsen; loslaten
+     gaat rustig terug. Lang indrukken opent geen menu van de telefoon en sleept het beeld niet mee. */
+  .js figure img { cursor: zoom-in; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none;
+    transition: transform 280ms var(--ease-out), filter 280ms ease; }
+  .js figure img:active { transform: scale(.982); filter: brightness(.92); transition-duration: 110ms; transition-delay: 60ms; }
+  .kijk { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: #e3e2de; overflow: hidden; }
+  .kijk::backdrop { background: none; }
+  .kijk-doek, .kijk-sluier { position: absolute; inset: 0; background: #14171a; }
+  .kijk-doek { opacity: 0; transition: opacity 220ms ease; }
+  .kijk[data-open] .kijk-doek { opacity: 1; }
+  .kijk-sluier { position: fixed; z-index: 40; pointer-events: none; }
+  .kijk-schim { position: fixed; z-index: 41; margin: 0; pointer-events: none; transform-origin: 0 0; }
+  .kijk-baan { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-x; }
+  .kijk-baan::-webkit-scrollbar { display: none; }
+  .kijk-vak { flex: 0 0 100%; height: 100%; box-sizing: border-box; display: grid; place-items: center; scroll-snap-align: center; scroll-snap-stop: always;
+    padding: calc(60px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) calc(72px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px); }
+  .kijk:focus, .kijk-baan:focus { outline: none; }
+  .kijk-vak img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; background: #23272a; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+  .kijk-voet { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; display: flex; gap: 16px; justify-content: space-between; align-items: baseline;
+    padding: 12px calc(16px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); font-size: .84rem; line-height: 1.35; pointer-events: none; }
+  .kijk-voet span:last-child { flex: none; font-size: .7rem; letter-spacing: .16em; }
+  .kijk-knop { position: absolute; background-color: rgba(60, 66, 70, .55); }
+  .kijk-knop:active { background-color: rgba(84, 90, 94, .7); }
+  .kijk-knop:disabled { opacity: .3; }
+  .kijk-dicht { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); }
+  .kijk-vorige, .kijk-volgende { top: 50%; margin-top: -22px; display: none; }
+  .kijk-vorige { left: 12px; }
+  .kijk-volgende { right: 12px; }
+  .kijk-voet, .kijk-knop { opacity: 0; }
+  .kijk[data-open] .kijk-voet, .kijk[data-open] .kijk-knop:not(:disabled) { opacity: 1; }
+  .kijk[data-open] .kijk-voet { transition: opacity 200ms ease 120ms; }
+  @media (hover: hover) and (pointer: fine) {
+    .kijk-vorige, .kijk-volgende { display: grid; }      /* met een muis; op een telefoon veeg je */
+    .kijk-knop:hover { background-color: rgba(84, 90, 94, .7); }
+  }
+  .breed { margin-left: calc(-1 * var(--rand)); margin-right: calc(-1 * var(--rand-r)); }
+  .breed figcaption { padding-left: var(--rand); padding-right: var(--rand-r); }
+  .strook { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 calc(-1 * var(--rand-r)) 0 calc(-1 * var(--rand)); padding: 0 var(--rand-r) 4px var(--rand); scroll-padding: 0 var(--rand); }
+  .strook::-webkit-scrollbar { display: none; }
+  .strook figure { flex: 0 0 84%; max-width: 560px; scroll-snap-align: start; margin: 0; }
+  .teller { margin: 4px 0 0; font-size: .7rem; letter-spacing: .16em; color: var(--grijs); text-align: right; }
+  footer { padding: 34px var(--rand-r) max(30px, env(safe-area-inset-bottom, 0px)) var(--rand); font-size: .84rem; color: var(--grijs); max-width: 1100px; margin: 0 auto; }
+
+  /* ---- verschijnen bij het scrollen: de haarlijn wordt getrokken, de regel komt erbij.
+     Eén keer per blad; zonder script staat alles er gewoon. */
+  .js [data-toon] { opacity: 0; transform: translateY(8px); transition: opacity 480ms ease var(--wacht, 0ms), transform 480ms var(--ease-out) var(--wacht, 0ms); }
+  .js [data-toon].in { opacity: 1; transform: none; }
+  .js .maat[data-toon]::after, .js .rij[data-toon]::after { clip-path: inset(0 100% 0 0); transition: clip-path 720ms var(--ease-out) var(--wacht, 0ms); }
+  .js .maat[data-toon].in::after, .js .rij[data-toon].in::after { clip-path: inset(0 0 0 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js figure img { transition-property: filter; }
+    .rond { transition-property: background-color, opacity; }
+    .js figure img:active, .rond:active { transform: none; }
+    .js [data-toon] { transform: none; transition: opacity 240ms ease; }
+    .js .maat[data-toon]::after, .js .rij[data-toon]::after { clip-path: none; transition: none; }
+    .keuze::before, .knop, .punt, .keuze button { transition-property: background-color, color, border-color; }
+    .knop:active, .punt:active, .keuze button:active { transform: none; }
+    .legenda, .legenda[data-open] { transform: none; }
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+
+  @media (min-width: 760px) {
+    .kop, .hulp { max-width: 1100px; margin-left: auto; margin-right: auto; }
+    h1 { font-size: 2.7rem; }
+    .keuze { max-width: 420px; margin-left: max(var(--rand), calc(50% - 550px + var(--rand))); }
+    .breed { margin-left: 0; margin-right: 0; }
+    .breed figcaption { padding-left: 0; padding-right: 0; }
+    .strook figure { flex-basis: 46%; }
+    .tweedelig { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+  }
+</style>
+</head>
+<body>
+<header class="kop">
+  <p class="meta"><span>Nijmegen</span><span>/</span><span>G0228</span><span class="jaar">1894</span></p>
+  <h1>Stationsgebouw</h1>
+  <p class="onder">C.H. Peters. Verwoest in 1944, nagebouwd naar de bestektekeningen van 1892 en archieffoto's.</p>
+</header>
+
+<div class="keuze" id="keuze" role="group" aria-label="Wat wil je zien" data-stand="buiten">
+  <button id="kiesBuiten" type="button" aria-pressed="true">Buiten</button>
+  <button id="kiesBinnen" type="button" aria-pressed="false">De hal</button>
+</div>
+
+<div class="toneel" id="toneel" data-stand="buiten">
+  <model-viewer id="kijker" alt="Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894"
+    camera-controls disable-pan touch-action="pan-y" interaction-prompt="auto" interaction-prompt-threshold="2600"
+    shadow-intensity="0" exposure="1" tone-mapping="neutral" environment-image="lucht.hdr"
+    camera-target="-2m 9m -6m" camera-orbit="-24deg 82deg 140m" field-of-view="32deg"
+    min-camera-orbit="auto 15deg 28m" max-camera-orbit="auto 86deg 240m" min-field-of-view="12deg" max-field-of-view="45deg">
+    <div class="doel" id="doel" slot="hotspot-doel" data-position="0m 0.76m -6m" data-normal="0m 1m 0m" aria-hidden="true"></div>
+    <button class="wenk" id="wenk" slot="hotspot-wenk" data-position="0m 0.76m -7.8m" data-normal="0m 1m 0m" type="button" hidden>Tik op de vloer om te lopen</button>
+  </model-viewer>
+  <p class="laden" aria-hidden="true">Model laden</p>
+  <div class="punten" id="punten" role="group" aria-label="Standpunt"></div>
+  <button class="groot rond" id="groot" type="button" aria-pressed="false" aria-label="Volledig scherm">
+    <svg class="open" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7V2h5M16 7V2h-5M2 11v5h5M16 11v5h-5"/></svg>
+    <svg class="dicht" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg>
+  </button>
+  <div class="paneel">
+    <ul class="legenda" id="legenda" aria-hidden="true"></ul>
+    <button class="knop" id="knop" type="button" aria-pressed="false" aria-controls="legenda" disabled>Betrouwbaarheid</button>
+  </div>
+</div>
+<p class="hulp" id="hulp"></p>
+
+<main>
+  <section>
+    <h2 class="maat" data-toon><span>Hoogten</span><span class="waarde">boven het plein</span></h2>
+    <div class="tweedelig">
+      <dl class="maten">
+        <div class="rij" data-toon style="--wacht:40ms"><dt>Kop van de leeuw</dt><dd>+26,10 m</dd></div>
+        <div class="rij" data-toon style="--wacht:75ms"><dt>Top van de topgevel</dt><dd>+22,20 m</dd></div>
+        <div class="rij" data-toon style="--wacht:105ms"><dt>Hart van de wijzerplaat</dt><dd>+13,25 m</dd></div>
+        <div class="rij" data-toon style="--wacht:130ms"><dt>Goot van de middenbouw</dt><dd>+12,90 m</dd></div>
+      </dl>
+      <dl class="maten">
+        <div class="rij" data-toon style="--wacht:150ms"><dt>Dorpel van de halvensters</dt><dd>+7,25 m</dd></div>
+        <div class="rij" data-toon style="--wacht:168ms"><dt>Rand van de luifel</dt><dd>+5,05 m</dd></div>
+        <div class="rij" data-toon style="--wacht:184ms"><dt>Vloer van de hal</dt><dd>+0,75 m</dd></div>
+        <div class="rij" data-toon style="--wacht:198ms"><dt>Stationsplein</dt><dd>0,00 m</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="maat" data-toon><span>De hal van binnen</span><span class="waarde">foto's 1892–1895</span></h2>
+    <p data-toon>Van de hal bestaan zes foto's: het gewelf op zuilen, de loketten, de wachtkamer. Daaruit is het interieur opgebouwd, binnen de muren van het model van buiten.</p>
+    <figure class="breed" data-toon><img src="foto_hal.png" width="1920" height="1080" alt="De stationshal in ochtendlicht: zuilen met kapitelen, het gewelf met bakstenen ribben en rechts het houten loket" loading="lazy">
+      <figcaption>De hal in ochtendlicht, schuin vanaf de ingang. Het licht komt door de ruiten.</figcaption></figure>
+    <div class="strook" data-teller="tellerHal">
+      <figure><img src="foto_kapiteel.png" width="1920" height="1080" alt="Kapiteel van een zuil met een leeuwenkop, scherp tegen een onscherpe hal" loading="lazy"><figcaption>Kapiteel met leeuwenkop, lange lens. De koppen zijn een interpretatie.</figcaption></figure>
+      <figure><img src="foto_loket.png" width="1920" height="1080" alt="Langs de loketten: een lessenaar scherp op de voorgrond, de afzethekken onscherp" loading="lazy"><figcaption>Langs de loketten.</figcaption></figure>
+      <figure><img src="foto_hanglamp.png" width="1920" height="1080" alt="Hanglamp met een bol van opaalglas, de gaanderij onscherp erachter" loading="lazy"><figcaption>Een hanglamp onder het gewelf.</figcaption></figure>
+      <figure><img src="foto_vloer.png" width="1920" height="1080" alt="De tegelvloer van dichtbij met zonlicht, een zuilvoet en het loket onscherp" loading="lazy"><figcaption>Zonlicht op de tegelvloer.</figcaption></figure>
+      <figure><img src="foto_voorwand.png" width="1920" height="1080" alt="Omhoog gezien naar de voorwand: drie hoge vensters, de ronde wijzerplaat en het gewelf" loading="lazy"><figcaption>Omhoog naar de voorwand met de wijzerplaat.</figcaption></figure>
+      <figure><img src="foto_glas.png" width="1920" height="1080" alt="Glas-in-lood van dichtbij, met het plein onscherp erachter" loading="lazy"><figcaption>Glas-in-lood van dichtbij.</figcaption></figure>
+      <figure><img src="interieur_vergelijking_F33161.png" width="1920" height="1080" alt="De hal vanaf het standpunt van archieffoto F33161" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F33161 (1892).</figcaption></figure>
+      <figure><img src="interieur_vergelijking_F65731.png" width="1920" height="1080" alt="De hal vanaf het standpunt van archieffoto F65731" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F65731 (1892).</figcaption></figure>
+      <figure><img src="interieur_vergelijking_F65730.png" width="1920" height="1080" alt="De loketten vanaf het standpunt van archieffoto F65730" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F65730 (1895).</figcaption></figure>
+      <figure><img src="interieur_vergelijking_F33162.png" width="1920" height="1080" alt="De wachtkamer vanaf het standpunt van archieffoto F33162" loading="lazy"><figcaption>De wachtkamer, standpunt van F33162. De plaats van de wachtkamer is een aanname.</figcaption></figure>
+      <figure><img src="interieur_doorsnede.png" width="1920" height="1080" alt="Doorsnede van de hal van het plein naar het perron, met maten" loading="lazy"><figcaption>Doorsnede van plein naar perron.</figcaption></figure>
+    </div>
+    <p class="teller" id="tellerHal" aria-hidden="true">1 / 11</p>
+  </section>
+
+  <section>
+    <h2 class="maat" data-toon><span>Vanaf het Stationsplein</span><span class="waarde">rond 1935</span></h2>
+    <p data-toon>Een ochtend na regen.</p>
+    <figure class="breed" data-toon><img src="eindrender.png" width="1920" height="1080" alt="Het stationsgebouw vanaf het natte Stationsplein, met topgevel, traptoren en luifel" loading="lazy">
+      <figcaption>Gezien op ooghoogte vanaf het plein.</figcaption></figure>
+    <div class="strook" data-teller="tellerPlein">
+      <figure><img src="foto_mast.png" width="1920" height="1080" alt="De vakwerkmast van de tram scherp op de voorgrond, de gevel met de klok onscherp erachter" loading="lazy"><figcaption>De vakwerkmast van de tram, het station erachter.</figcaption></figure>
+      <figure><img src="foto_luifel.png" width="1600" height="900" alt="De drie deuren met bovenlichten, de luifelklok en het ronde venster hoger in de gevel" loading="lazy"><figcaption>De ingang onder de leien luifel.</figcaption></figure>
+      <figure><img src="foto_stationsklok.png" width="1600" height="900" alt="De stationsklok met Romeinse uren, een tweede cijferkrans en negen rozetten" loading="lazy"><figcaption>Het uurwerk boven de middelste deur.</figcaption></figure>
+      <figure><img src="foto_console.png" width="1600" height="900" alt="Hangstijlen met geribde knoppen tussen de paneeldeuren" loading="lazy"><figcaption>Onder de luifel, langs de muursteunen.</figcaption></figure>
+      <figure><img src="foto_topgevel.png" width="1920" height="1080" alt="De topgevel met de wijzerplaat, met de lantaarn van het plein ervoor" loading="lazy"><figcaption>De topgevel met een lange lens; de lantaarn van het plein ervoor.</figcaption></figure>
+      <figure><img src="foto_plas.png" width="1920" height="1080" alt="Het station laag vanaf de natte keien gezien" loading="lazy"><figcaption>Laag vanaf de natte keien, met een ultragroothoek.</figcaption></figure>
+      <figure><img src="vergelijking_GN8177.png" width="1920" height="1300" alt="Het model vanaf het standpunt van archieffoto GN8177" loading="lazy"><figcaption>Zelfde standpunt als archieffoto GN8177.</figcaption></figure>
+      <figure><img src="vergelijking_F33007.png" width="1920" height="1342" alt="Het model vanaf het standpunt van archieffoto F33007" loading="lazy"><figcaption>Zelfde standpunt als F33007, van rechts gezien.</figcaption></figure>
+      <figure><img src="vergelijking_GN44447.png" width="1920" height="1398" alt="Het model vanaf het standpunt van archieffoto GN44447" loading="lazy"><figcaption>Zelfde standpunt als GN44447, recht van voren.</figcaption></figure>
+      <figure><img src="betrouwbaarheid.png" width="1920" height="1080" alt="Het model in drie kleuren: groen zeker, geel deels afgeleid, rood afgeleid" loading="lazy"><figcaption>Groen: uit meerdere foto's. Geel: deels afgeleid. Rood: afgeleid uit kaart en stijl.</figcaption></figure>
+    </div>
+    <p class="teller" id="tellerPlein" aria-hidden="true">1 / 10</p>
+  </section>
+
+  <section>
+    <h2 class="maat" data-toon><span>Hoe zeker is dit</span><span class="waarde">eerlijk gezegd</span></h2>
+    <dl class="maten">
+      <div class="rij" data-toon style="--wacht:40ms"><dt>Archieffoto's bekeken</dt><dd>42</dd></div>
+      <div class="rij" data-toon style="--wacht:75ms"><dt>Bladen bestektekening uit 1892</dt><dd>24</dd></div>
+      <div class="rij" data-toon style="--wacht:105ms"><dt>Grootste afwijking op drie foto's</dt><dd>0,79 m</dd></div>
+      <div class="rij" data-toon style="--wacht:130ms"><dt>Het stond er</dt><dd>1894–1944</dd></div>
+    </dl>
+    <p data-toon>De maten komen van de bestektekeningen van 1892, bewaard in Het Utrechts Archief. Ze tonen het ontwerp; of alles zo is gebouwd en in 1935 nog zo was, is getoetst aan foto's en een luchtfoto uit de jaren dertig. De tekeningen hebben geen maatcijfers: elke maat is op de scan gemeten en kan 0,2 tot 0,3 m afwijken. Alle kleuren en alle verwering zijn een interpretatie: de bronnen zijn zwart-wit.</p>
+    <p data-toon>Het licht is een keuze: een ochtend na regen, de lage zon op de voorgevel, de bui die achter het gebouw wegtrekt. Het is berekend door lichtstralen te volgen van zon en hemel, met wat de muren en het natte plein terugkaatsen, en daarna in het model vastgelegd. Kleuren zijn een interpretatie: alle bronnen zijn zwart-wit.</p>
+    <p data-toon>De hal is ingepast in de maten van de tekeningen. In het model valt het daglicht echt door de ruiten: van buiten kijk je de hal in (sterk vereenvoudigd), van binnen zie je het plein en het perron als een rondom-beeld. Alleen de hal is van binnen gemaakt; achter de andere ruiten is niets, die spiegelen. De archieffoto's en tekeningen zelf staan hier niet. Ze zijn van het Regionaal Archief Nijmegen en de rechten verschillen per foto.</p>
+  </section>
+</main>
+
+<dialog class="kijk" id="kijk" aria-label="Beeld in het groot">
+  <div class="kijk-doek" id="kijkDoek"></div>
+  <div class="kijk-baan" id="kijkBaan" tabindex="-1"></div>
+  <p class="kijk-voet"><span id="kijkTekst"></span><span id="kijkTeller" aria-hidden="true"></span></p>
+  <button class="kijk-knop rond kijk-dicht" id="kijkDicht" type="button" autofocus aria-label="Sluiten"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+  <button class="kijk-knop rond kijk-vorige" id="kijkVorige" type="button" aria-label="Vorig beeld"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6"/></svg></button>
+  <button class="kijk-knop rond kijk-volgende" id="kijkVolgende" type="button" aria-label="Volgend beeld"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3l6 6-6 6"/></svg></button>
+</dialog>
+
+<footer>
+  <p>Onderdeel van Oud-Nijmegen, een open project om de binnenstad van vóór 1944 in 3D zichtbaar te maken. Alles is uit tekst gebouwd: de maten met hun bron en de opbouw staan in de <a href="https://github.com/thwhendriks/oud-nijmegen">repository</a>.</p>
+</footer>
+
+<script type="module">
+  const kijker = document.getElementById('kijker');
+  const toneel = document.getElementById('toneel');
+  const keuze = document.getElementById('keuze');
+  const knop = document.getElementById('knop');
+  const legenda = document.getElementById('legenda');
+  const hulp = document.getElementById('hulp');
+  const punten = document.getElementById('punten');
+  const groot = document.getElementById('groot');
+  const kiesBuiten = document.getElementById('kiesBuiten');
+  const kiesBinnen = document.getElementById('kiesBinnen');
+  const rustig = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const smal = window.matchMedia('(max-width: 600px)').matches;
+  // Een telefoon heeft weinig geheugen voor texturen. Daar een hemel van 2048 px in plaats van 4096,
+  // en nooit twee modellen tegelijk in het geheugen (zie kies).
+  const zuinig = smal || window.matchMedia('(pointer: coarse)').matches;
+  customElements.whenDefined('model-viewer').then(() => {
+    try { customElements.get('model-viewer').modelCacheSize = 0; } catch (e) { /* oudere kijker: geen instelling */ }
+  });
+  // Viel de pagina de vorige keer weg terwijl een model laadde, dan vroeg het te veel geheugen: Safari sluit
+  // zo'n pagina af en laadt haar opnieuw. Deze keer nemen we dan de lichte modellen (texturen van 1024 px
+  // in plaats van 2048, een kwart van het geheugen). Dat blijft zo op dit toestel.
+  let licht = false;
+  try {
+    const vorige = JSON.parse(localStorage.getItem('station-laden') || 'null');
+    licht = localStorage.getItem('station-licht') === '1' || !!(vorige && Date.now() - vorige.t < 600000);
+    if (licht) localStorage.setItem('station-licht', '1');
+  } catch (e) { /* geen opslag: dan altijd het gewone model */ }
+  const bezig = (aan) => {
+    try {
+      if (aan) localStorage.setItem('station-laden', JSON.stringify({ t: Date.now() }));
+      else localStorage.removeItem('station-laden');
+    } catch (e) { /* geen opslag */ }
+  };
+  // Wie zelf wegklikt tijdens het laden is geen vastloper.
+  window.addEventListener('pagehide', () => bezig(false));
+  const bron = (s) => licht ? s.src.replace('.glb', '_klein.glb') : s.src;
+
+  // Twee modellen in dezelfde kijker; er is er steeds maar één geladen.
+  // gevoel: buiten volgt het gebouw de vinger. Binnen sta je erin: daar volgt de wand de vinger,
+  // en moet de draairichting dus omgekeerd zijn.
+  const STAND = {
+    buiten: {
+      src: 'station_web.glb', alt: 'Driedimensionaal model van het stationsgebouw van Nijmegen uit 1894', omgeving: 'lucht.hdr', hemel: zuinig ? 'hemel_klein.jpg' : 'hemel.jpg', gevoel: '1',
+      min: 'auto 15deg 28m', max: 'auto 86deg 240m', minHoek: '12deg', maxHoek: smal ? '52deg' : '45deg',
+      punten: [
+        { naam: 'Plein', doel: '-2m 9m -6m', baan: smal ? '-24deg 80deg 112m' : '-24deg 82deg 140m', hoek: smal ? '42deg' : '32deg' },
+        { naam: 'Topgevel', doel: '0m 17m 3m', baan: '-14deg 84deg 46m', hoek: smal ? '42deg' : '30deg' },
+        { naam: 'Van boven', doel: '-2m 9m -10m', baan: '-32deg 38deg 190m', hoek: smal ? '42deg' : '32deg' },
+        { naam: 'Perron', doel: '-2m 9m -14m', baan: '152deg 66deg 170m', hoek: smal ? '42deg' : '32deg' },
+      ],
+      legenda: [['a', 'A', "tekening van 1892, bevestigd door foto's: middenbouw, risaliet, traptoren, vleugels, hoekgebouwen"],
+                ['b', 'B', 'deels afgeleid uit tekeningen en foto’s van de luifel, perronzijde, douane- en bestelgoederengebouw'],
+                ['c', 'C', 'geschat: ketelhuis met schoorsteen'],
+                ['o', '', 'plein en stoffering: omgeving']],
+      hulp: ['Veeg opzij om te draaien, knijp om te zoomen.', 'Sleep om te draaien, scrol om te zoomen.', 'Door het glas-in-lood van de hal kijk je naar binnen. Ruiten en plassen spiegelen.'],
+    },
+    binnen: {
+      src: 'interieur_web.glb', alt: 'Driedimensionaal model van de stationshal van binnen', omgeving: 'neutral', hemel: zuinig ? 'uitzicht_klein.jpg' : 'uitzicht.jpg', gevoel: '-0.18',
+      // De camera draait op een halve meter om het punt waar je staat: rondkijken, geen omlopen.
+      min: 'auto 20deg 0.5m', max: 'auto 160deg 0.5m', minHoek: '25deg', maxHoek: '78deg',
+      // Vloerpeil en ooghoogte (1,65 m boven de vloer) in meters, en de vrije ruimte van de hal:
+      // x van -14,88 tot 14,88, van de voorwand (z -0,64) tot de perronwand (z -14,86), met de nis
+      // van het risaliet (|x| < 5,18) tot z 2,36. Uit de maten van de hal in interieur.toml en gebouw.toml.
+      vloer: 0.75, oog: 2.4, ruimte: { x: 14.88, zVoor: -0.64, zAchter: -14.86, nisX: 5.18, nisZ: 2.36 },
+      punten: [
+        { naam: 'Loketten', doel: '0m 2.4m -5m', baan: '0deg 82deg 0.5m', hoek: '66deg' },
+        { naam: 'Wijzerplaat', doel: '0m 2.4m -6.5m', baan: '180deg 116deg 0.5m', hoek: '70deg' },
+        { naam: 'Ingang', doel: '0m 2.4m -5m', baan: '180deg 86deg 0.5m', hoek: '66deg' },
+        { naam: 'Gewelf', doel: '0m 2.4m -5m', baan: '90deg 152deg 0.5m', hoek: '74deg' },
+      ],
+      legenda: [['a', 'A', "op meerdere foto's: zuilen, bogen, loketten"],
+                ['b', 'B', 'deels afgeleid: gewelf, lampen, vloer, windvang'],
+                ['c', 'C', 'verondersteld: wanden, betimmering, leeuwenkoppen']],
+      hulp: ['Tik op de vloer om erheen te lopen, veeg om rond te kijken.', 'Klik op de vloer om erheen te lopen, sleep om rond te kijken.', 'Omhoog kijken kan in volledig scherm.'],
+    },
+  };
+  let stand = 'buiten';
+
+  // Kleur per klasse; de klasse is het laatste deel van de materiaalnaam (web_<onderdeel>_<klasse>).
+  const KLEUR = { A: [63, 143, 67], B: [201, 149, 18], C: [185, 59, 43], omgeving: [131, 131, 127] };
+  const gewoon = new Map();     // materiaal -> gebakken textuur
+  const getint = new Map();     // materiaal -> dezelfde textuur als licht-en-schaduw in de klassekleur
+  const tintPerBeeld = new Map();
+  const ruitkleur = new Map();  // ruitmateriaal -> eigen spiegelkleur
+  let aan = false;
+
+  function richt(p, direct) {
+    kijker.setAttribute('camera-target', p.doel);
+    kijker.setAttribute('camera-orbit', p.baan);
+    kijker.setAttribute('field-of-view', p.hoek);
+    if (direct) kijker.jumpCameraToGoal();
+  }
+
+  function vulStand() {
+    const s = STAND[stand];
+    punten.replaceChildren(...s.punten.map((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'punt'; b.textContent = p.naam;
+      b.setAttribute('aria-pressed', String(i === 0));
+      // De camera glijdt naar het standpunt; een nieuwe sleepbeweging neemt het direct over.
+      b.addEventListener('click', () => {
+        for (const x of punten.children) x.setAttribute('aria-pressed', String(x === b));
+        if (stand === 'binnen') {
+          // in de hal loop je naar de plek en draai je naar het uitzicht
+          const [x, , z] = p.doel.split(' ').map(parseFloat);
+          kijker.setAttribute('camera-orbit', p.baan);
+          kijker.setAttribute('field-of-view', p.hoek);
+          loopNaar({ x, z });
+        } else richt(p, rustig.matches);
+      });
+      return b;
+    }));
+    legenda.replaceChildren(...s.legenda.map(([k, letter, tekst]) => {
+      const li = document.createElement('li');
+      const v = document.createElement('span'); v.className = 'vlak'; v.style.background = `var(--${k})`;
+      const t = document.createElement('span');
+      if (letter) { const b = document.createElement('b'); b.textContent = letter + ' '; t.append(b); }
+      t.append(tekst);
+      li.append(v, t);
+      return li;
+    }));
+    hulp.innerHTML = `<span class="vinger">${s.hulp[0]}</span><span class="muis">${s.hulp[1]}</span> ${s.hulp[2]}`;
+  }
+
+  // ---- lopen in de hal
+  // Eén vinger slepen is rondkijken en volgt de vinger. Een tik op de vloer is lopen: de camera glijdt
+  // erheen als een veer zonder doorschieten. Tik je onderweg ergens anders, dan buigt de beweging om
+  // vanaf waar je bent, met de snelheid die je had. Rondkijken kan tijdens het lopen gewoon door.
+  const doel = document.getElementById('doel');
+  const wenk = document.getElementById('wenk');
+  const loop = { p: [0, 0, 0], v: [0, 0, 0], naar: [0, 0, 0], w: 6, bezig: false, vorig: 0, plek: null };
+
+  function binnenDeHal(x, z) {
+    const r = STAND.binnen.ruimte, m = 0.9;            // 0,9 m van de wand: de camera zelf staat een halve meter verder
+    x = Math.min(r.x - m, Math.max(-r.x + m, x));
+    const voor = Math.abs(x) < r.nisX - m ? r.nisZ - m : r.zVoor - m;
+    return { x, z: Math.min(voor, Math.max(r.zAchter + m, z)) };
+  }
+
+  // Het punt op de vloer onder de vinger, of niets als daar geen vloer is (een wand, het loket, een bank).
+  function vloerpunt(cx, cy) {
+    const raak = kijker.positionAndNormalFromPoint(cx, cy);
+    if (!raak || raak.normal.y < 0.8 || Math.abs(raak.position.y - STAND.binnen.vloer) > 0.2) return null;
+    return binnenDeHal(raak.position.x, raak.position.z);
+  }
+
+  // De ring ligt plat op de vloer: verder weg is hij kleiner en platter.
+  function maatDoel() {
+    if (!loop.plek) return;
+    const o = kijker.getCameraOrbit(), t = kijker.getCameraTarget();
+    const cx = t.x + o.radius * Math.sin(o.phi) * Math.sin(o.theta);
+    const cy = t.y + o.radius * Math.cos(o.phi);
+    const cz = t.z + o.radius * Math.sin(o.phi) * Math.cos(o.theta);
+    const hoog = Math.max(0.3, cy - STAND.binnen.vloer);
+    const ver = Math.hypot(loop.plek.x - cx, loop.plek.z - cz, hoog);
+    const px = 0.7 / ver * kijker.clientHeight / (2 * Math.tan(kijker.getFieldOfView() * Math.PI / 360));
+    const maat = Math.min(3, Math.max(0.3, px / 44));
+    doel.style.transform = `scale(${maat.toFixed(3)}, ${(maat * Math.max(0.14, hoog / ver)).toFixed(3)})`;
+  }
+
+  function toonDoel(plek, toestand) {
+    loop.plek = plek;
+    kijker.updateHotspot({ name: 'hotspot-doel', position: `${plek.x}m ${STAND.binnen.vloer + 0.01}m ${plek.z}m`, normal: '0m 1m 0m' });
+    maatDoel();
+    doel.dataset.toestand = toestand;
+  }
+  function verbergDoel() { doel.dataset.toestand = ''; }
+
+  function wenkWeg() {
+    if (wenk.hidden) return;
+    wenk.hidden = true;
+    try { sessionStorage.setItem('station-gelopen', '1'); } catch (e) { /* geen opslag */ }
+  }
+
+  function stopLopen() { loop.bezig = false; verbergDoel(); }
+
+  function loopNaar(plek) {
+    const s = STAND.binnen;
+    plek = binnenDeHal(plek.x, plek.z);
+    wenkWeg();
+    if (rustig.matches) {
+      // Minder beweging: geen rit door de hal maar een korte overvloeiing naar de nieuwe plek.
+      stopLopen();
+      kijker.style.opacity = '0.2';
+      setTimeout(() => {
+        kijker.cameraTarget = `${plek.x}m ${s.oog}m ${plek.z}m`;
+        kijker.jumpCameraToGoal();
+        kijker.style.opacity = '';
+      }, 140);
+      return;
+    }
+    if (!loop.bezig) {
+      const t = kijker.getCameraTarget();            // vertrek vanaf waar je nu werkelijk staat
+      loop.p = [t.x, t.y, t.z];
+      loop.v = [0, 0, 0];
+    }
+    loop.naar = [plek.x, s.oog, plek.z];
+    const afstand = Math.hypot(loop.naar[0] - loop.p[0], loop.naar[2] - loop.p[2]);
+    // respons van de veer: 0,8 s voor een stap, tot 1,6 s voor de hele hal
+    loop.w = 2 * Math.PI / Math.min(1.6, 0.8 + 0.06 * afstand);
+    toonDoel(plek, 'lopen');
+    if (!loop.bezig) {
+      loop.bezig = true;
+      loop.vorig = performance.now();
+      requestAnimationFrame(stap);
+    }
+  }
+
+  function stap(nu) {
+    if (!loop.bezig) return;
+    const dt = Math.min(0.034, Math.max(0, (nu - loop.vorig) / 1000));
+    loop.vorig = nu;
+    let rust = true;
+    for (let i = 0; i < 3; i++) {
+      // kritisch gedempte veer: geen doorschieten; een nieuw doel neemt plaats en snelheid over
+      loop.v[i] += (-loop.w * loop.w * (loop.p[i] - loop.naar[i]) - 2 * loop.w * loop.v[i]) * dt;
+      loop.p[i] += loop.v[i] * dt;
+      if (Math.abs(loop.p[i] - loop.naar[i]) > 0.004 || Math.abs(loop.v[i]) > 0.01) rust = false;
+    }
+    kijker.cameraTarget = `${loop.p[0]}m ${loop.p[1]}m ${loop.p[2]}m`;
+    maatDoel();
+    if (rust) { stopLopen(); return; }
+    requestAnimationFrame(stap);
+  }
+
+  // Een tik: neer en weer op binnen 10 px en 0,6 s, met één vinger. Alles daarbuiten is rondkijken of zoomen.
+  let druk = null;
+  kijker.addEventListener('pointerdown', (e) => {
+    druk = null;
+    if (stand !== 'binnen' || !e.isPrimary || e.button > 0 || e.target === wenk) { if (!e.isPrimary && !loop.bezig) verbergDoel(); return; }
+    const plek = vloerpunt(e.clientX, e.clientY);
+    druk = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, plek };
+    if (plek && !loop.bezig) toonDoel(plek, 'raak');       // de pagina heeft je gehoord, nog voor je loslaat
+  });
+  kijker.addEventListener('pointermove', (e) => {
+    if (!druk || e.pointerId !== druk.id || Math.hypot(e.clientX - druk.x, e.clientY - druk.y) <= 10) return;
+    druk = null;                                            // het werd slepen: rondkijken
+    if (!loop.bezig) verbergDoel();
+  });
+  kijker.addEventListener('pointerup', (e) => {
+    if (!druk || e.pointerId !== druk.id) return;
+    const d = druk;
+    druk = null;
+    if (d.plek && performance.now() - d.t < 600) loopNaar(d.plek);
+    else if (!loop.bezig) verbergDoel();
+  });
+  kijker.addEventListener('pointercancel', () => { druk = null; if (!loop.bezig) verbergDoel(); });
+  wenk.addEventListener('click', () => loopNaar({ x: 0, z: -7.8 }));
+
+  function kies(nieuw) {
+    if (nieuw === stand) return;
+    stand = nieuw;
+    stopLopen();
+    wenk.hidden = true;
+    const s = STAND[stand];
+    // Het oude model vervaagt, het nieuwe komt op als het geladen is: geen sprong, geen leeg vlak.
+    kijker.classList.remove('klaar');
+    toneel.classList.remove('klaar');
+    toneel.dataset.stand = keuze.dataset.stand = stand;
+    kiesBuiten.setAttribute('aria-pressed', String(stand === 'buiten'));
+    kiesBinnen.setAttribute('aria-pressed', String(stand === 'binnen'));
+    zetLegenda(false);
+    aan = false;
+    knop.disabled = true;
+    knop.setAttribute('aria-pressed', 'false');
+    knop.textContent = 'Betrouwbaarheid';
+    gewoon.clear(); getint.clear(); tintPerBeeld.clear(); ruitkleur.clear();
+    kijker.setAttribute('alt', s.alt);
+    kijker.setAttribute('environment-image', s.omgeving);
+    kijker.setAttribute('orbit-sensitivity', s.gevoel);
+    // In de hal legt de wenk op de vloer uit wat je kunt doen; het handje van de kijker zou ervoor hangen.
+    kijker.setAttribute('interaction-prompt', stand === 'binnen' ? 'none' : 'auto');
+    kijker.setAttribute('min-camera-orbit', s.min);
+    kijker.setAttribute('max-camera-orbit', s.max);
+    kijker.setAttribute('min-field-of-view', s.minHoek);
+    kijker.setAttribute('max-field-of-view', s.maxHoek);
+    richt(s.punten[0], false);
+    // Eerst het oude model en zijn hemel loslaten, dan pas het nieuwe laden. Samen passen ze niet in het
+    // geheugen van een telefoon: Safari sluit de pagina dan af. De kijker is op dit moment toch vervaagd.
+    kijker.removeAttribute('skybox-image');
+    kijker.removeAttribute('src');
+    setTimeout(() => {
+      if (stand !== nieuw) return;
+      if (s.hemel) kijker.setAttribute('skybox-image', s.hemel);
+      bezig(true);
+      kijker.setAttribute('src', bron(s));
+    }, 220);
+    vulStand();
+  }
+  kiesBuiten.addEventListener('click', () => kies('buiten'));
+  kiesBinnen.addEventListener('click', () => kies('binnen'));
+
+  // In de hal moet de wand precies met de vinger meegaan. De kijker draait bij gevoel 1 een hele
+  // slag per schermhoogte; de kijkhoek beslaat maar een deel daarvan. Het gevoel volgt daarom de
+  // kijkhoek, ook na in- of uitzoomen.
+  function volgVinger() {
+    if (stand === 'binnen') kijker.orbitSensitivity = -kijker.getFieldOfView() / 360;
+  }
+
+  // Het licht is gebakken voor één belichting: die van het zonnige plein. Aan de perronkant sta je
+  // in de schaduw van het gebouw, en daar past het oog zich aan. De kijker doet hetzelfde: hoe verder
+  // de camera naar de schaduwkant draait, hoe ruimer de belichting. Van boven gezien verandert er niets.
+  // Het volgt de camera zelf, zonder eigen animatie: tijdens het slepen hoort niets na te ijlen.
+  const SCHADUW = 0.6;
+  let belicht = 1;
+  function pasOogAan() {
+    let doel = 1;
+    if (stand === 'buiten') {
+      const o = kijker.getCameraOrbit();
+      const kant = Math.min(1, Math.max(0, (0.2 - Math.cos(o.theta)) / 0.8));
+      const laag = Math.min(1, Math.max(0, (o.phi - 0.87) / 0.44));
+      const zacht = (t) => t * t * (3 - 2 * t);
+      doel = 1 + SCHADUW * zacht(kant) * zacht(laag);
+    }
+    if (Math.abs(doel - belicht) > 0.004) { belicht = doel; kijker.exposure = doel; }
+  }
+
+  // Zodra de bezoeker zelf draait, hoort er geen standpunt meer gekozen te zijn.
+  kijker.addEventListener('camera-change', (e) => {
+    volgVinger();
+    pasOogAan();
+    if (doel.dataset.toestand) maatDoel();
+    if (e.detail && e.detail.source === 'user-interaction') {
+      for (const x of punten.children) x.setAttribute('aria-pressed', 'false');
+    }
+  });
+
+  // ---- volledig scherm: daar zijn alle bewegingen van de kijker (ook omhoog en omlaag kijken)
+  function zetVol(vol) {
+    const wissel = () => {
+      toneel.classList.toggle('vol', vol);
+      document.documentElement.classList.toggle('vast', vol);
+      kijker.setAttribute('touch-action', vol ? 'none' : 'pan-y');
+      groot.setAttribute('aria-pressed', String(vol));
+      groot.setAttribute('aria-label', vol ? 'Volledig scherm sluiten' : 'Volledig scherm');
+    };
+    if (document.startViewTransition && !rustig.matches) document.startViewTransition(wissel);
+    else wissel();
+  }
+  groot.addEventListener('click', () => zetVol(!toneel.classList.contains('vol')));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toneel.classList.contains('vol')) { toneel.classList.remove('vol'); document.documentElement.classList.remove('vast'); kijker.setAttribute('touch-action', 'pan-y'); groot.setAttribute('aria-pressed', 'false'); groot.setAttribute('aria-label', 'Volledig scherm'); }
+  });
+
+  // ---- betrouwbaarheid
+  const klasseVan = (m) => m.name.split('_').pop();
+  // Het natte plein (webnat_*) draagt zijn gebakken beeld als eigen licht; de rest als basiskleur.
+  const vak = (m) => m.name.startsWith('webnat_') ? m.emissiveTexture : m.pbrMetallicRoughness.baseColorTexture;
+
+  function zetLegenda(open) {
+    legenda.toggleAttribute('data-open', open);
+    legenda.setAttribute('aria-hidden', String(!open));
+  }
+
+  function laadBeeld(url) {
+    return new Promise((ok, fout) => { const b = new Image(); b.onload = () => ok(b); b.onerror = fout; b.src = url; });
+  }
+
+  // Maakt van de gebakken textuur een versie in de klassekleur: de helderheid (licht en schaduw) blijft.
+  async function maakTint(tex, klasse) {
+    const [r, g, b] = KLEUR[klasse] || KLEUR.omgeving;
+    const n = 1024;
+    const beeld = await laadBeeld(await tex.source.createThumbnail(n, n));
+    const doek = document.createElement('canvas');
+    doek.width = doek.height = n;
+    const c = doek.getContext('2d', { willReadFrequently: true });
+    c.drawImage(beeld, 0, 0, n, n);
+    const d = c.getImageData(0, 0, n, n);
+    const p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const licht = 0.45 + 1.7 * (0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2]) / 255;
+      p[i] = Math.min(255, r * licht); p[i + 1] = Math.min(255, g * licht); p[i + 2] = Math.min(255, b * licht);
+    }
+    c.putImageData(d, 0, 0);
+    return kijker.createTexture(doek.toDataURL('image/jpeg', 0.88));
+  }
+
+  // Muur en ruiten van één bouwdeel delen dezelfde textuur: die wordt maar één keer getint.
+  function tint(m) {
+    const tex = gewoon.get(m);
+    const sleutel = (tex.source && tex.source.name ? tex.source.name : m.name) + '|' + klasseVan(m);
+    if (!tintPerBeeld.has(sleutel)) tintPerBeeld.set(sleutel, maakTint(tex, klasseVan(m)));
+    return tintPerBeeld.get(sleutel);
+  }
+
+  async function zet(nieuw) {
+    const bij = stand;
+    knop.disabled = true;
+    const mats = kijker.model.materials.filter((m) => gewoon.has(m));
+    if (nieuw) {
+      knop.textContent = 'Kleuren maken';
+      // Eerst alle getinte texturen maken, dan in één keer wisselen.
+      await Promise.all(mats.map(async (m) => {
+        if (getint.has(m)) return;
+        try { getint.set(m, await tint(m)); } catch (e) { getint.set(m, null); }
+      }));
+      if (bij !== stand) return;        // intussen is het andere model gekozen
+    }
+    for (const m of mats) {
+      if (nieuw && getint.get(m)) vak(m).setTexture(getint.get(m));
+      else if (!nieuw) vak(m).setTexture(gewoon.get(m));
+    }
+    // De ruiten krijgen de klassekleur als eigen kleur; hun dekking blijft.
+    for (const [m, eigen] of ruitkleur) {
+      const k = (KLEUR[klasseVan(m)] || KLEUR.omgeving).map((v) => 0.6 * Math.pow(v / 255, 2.2));
+      const heeftPatroon = !!(m.pbrMetallicRoughness.baseColorTexture && m.pbrMetallicRoughness.baseColorTexture.texture);
+      m.pbrMetallicRoughness.setBaseColorFactor(nieuw ? (heeftPatroon ? k.map((v) => Math.min(1, v * 8)) : k).concat(eigen[3]) : eigen);
+    }
+    aan = nieuw;
+    knop.setAttribute('aria-pressed', String(aan));
+    knop.textContent = 'Betrouwbaarheid';
+    zetLegenda(aan);
+    knop.disabled = false;
+  }
+
+  // Verliest de kijker zijn tekenvlak (te weinig geheugen), dan opnieuw met de lichte modellen.
+  kijker.addEventListener('error', (e) => {
+    if (licht || !e.detail || e.detail.type !== 'webglcontextlost') return;
+    try { localStorage.setItem('station-licht', '1'); } catch (err) { return; }
+    location.reload();
+  });
+
+  kijker.addEventListener('load', () => {
+    bezig(false);
+    for (const m of kijker.model.materials) {
+      const v = vak(m);
+      // Glas (ook glas-in-lood, dat een patroon als textuur heeft) houdt zijn eigen textuur en dekking;
+      // bij de betrouwbaarheid verandert alleen de kleur.
+      if (m.name.startsWith('webglas_') || m.name.startsWith('webruit_')) ruitkleur.set(m, [...m.pbrMetallicRoughness.baseColorFactor]);
+      else if (v && v.texture) gewoon.set(m, v.texture);
+    }
+    kijker.jumpCameraToGoal();
+    kijker.classList.add('klaar');
+    toneel.classList.add('klaar');
+    knop.disabled = false;
+    let gelopen = false;
+    try { gelopen = sessionStorage.getItem('station-gelopen') === '1'; } catch (e) { /* geen opslag */ }
+    wenk.hidden = stand !== 'binnen' || gelopen;
+  });
+  knop.addEventListener('click', () => zet(!aan));
+
+  // ---- begin
+  richt(STAND.buiten.punten[0], false);
+  kijker.setAttribute('max-field-of-view', STAND.buiten.maxHoek);
+  kijker.setAttribute('skybox-image', STAND.buiten.hemel);
+  bezig(true);
+  kijker.setAttribute('src', bron(STAND.buiten));
+  vulStand();
+
+  // ---- beeldstroken: de teller zegt welk beeld voor staat
+  for (const strook of document.querySelectorAll('.strook')) {
+    const teller = document.getElementById(strook.dataset.teller);
+    const beelden = [...strook.children];
+    const io = new IntersectionObserver((regels) => {
+      for (const r of regels) if (r.isIntersecting) teller.textContent = `${beelden.indexOf(r.target) + 1} / ${beelden.length}`;
+    }, { root: strook, threshold: 0.6 });
+    beelden.forEach((b) => io.observe(b));
+  }
+
+  // ---- een beeld in het groot
+  // Tik op een beeld en het groeit vanaf zijn plek tot het scherm vult; sluiten brengt het terug naar zijn plek
+  // (naar het beeld dat je dan voor hebt). Opzij vegen is schuiven van de browser zelf: dat volgt de vinger,
+  // houdt zijn vaart en is op elk moment te stoppen. Omlaag slepen sluit, en volgt de vinger ook.
+  const kijk = document.getElementById('kijk');
+  const kijkBaan = document.getElementById('kijkBaan');
+  const kijkDoek = document.getElementById('kijkDoek');
+  const kijkTekst = document.getElementById('kijkTekst');
+  const kijkTeller = document.getElementById('kijkTeller');
+  const kijkVorige = document.getElementById('kijkVorige');
+  const kijkVolgende = document.getElementById('kijkVolgende');
+  const themakleur = document.querySelector('meta[name="theme-color"]');
+  const themaLicht = themakleur.content;
+  let reeks = [], voor = 0, sleep = null;
+  const grootBeeld = (i) => kijkBaan.children[i] && kijkBaan.children[i].firstElementChild;
+
+  // Alleen het beeld dat voor staat en zijn buren zijn geladen: een telefoon heeft weinig geheugen.
+  function zetBeeld(i) {
+    voor = i;
+    kijkTeller.textContent = `${i + 1} / ${reeks.length}`;
+    kijkTekst.textContent = reeks[i].tekst;
+    kijkVorige.disabled = i === 0;
+    kijkVolgende.disabled = i === reeks.length - 1;
+    [...kijkBaan.children].forEach((vak, k) => {
+      const beeld = vak.firstElementChild;
+      if (Math.abs(k - i) <= 1) { if (!beeld.getAttribute('src')) beeld.src = beeld.dataset.src; }
+      else if (Math.abs(k - i) > 2) beeld.removeAttribute('src');
+    });
+  }
+
+  function openKijk(beelden, i) {
+    reeks = beelden.map((klein) => {
+      const bijschrift = klein.closest('figure').querySelector('figcaption');
+      return { klein, src: klein.currentSrc || klein.src, alt: klein.alt, tekst: bijschrift ? bijschrift.textContent.trim() : klein.alt };
+    });
+    kijkBaan.replaceChildren(...reeks.map((b) => {
+      const vak = document.createElement('div');
+      vak.className = 'kijk-vak';
+      const groot = document.createElement('img');
+      groot.alt = b.alt;
+      groot.dataset.src = b.src;
+      groot.width = b.klein.getAttribute('width') || 1920;      // de verhouding is bekend voor het beeld geladen is
+      groot.height = b.klein.getAttribute('height') || 1080;
+      groot.draggable = false;
+      vak.append(groot);
+      return vak;
+    }));
+    document.documentElement.classList.add('vast');
+    themakleur.content = '#14171a';        // de balk van de telefoon wordt donker met het venster mee
+    kijk.showModal();
+    kijkBaan.scrollLeft = i * kijkBaan.clientWidth;
+    zetBeeld(i);
+    const groot = grootBeeld(i), klein = reeks[i].klein;
+    if (!rustig.matches) {
+      // groeien vanaf het kleine beeld: begin op zijn plek en maat, en laat dan los
+      const a = klein.getBoundingClientRect(), b = groot.getBoundingClientRect();
+      groot.style.transformOrigin = '0 0';
+      groot.style.transition = 'none';
+      groot.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})`;
+      klein.style.visibility = 'hidden';
+      groot.getBoundingClientRect();
+      groot.style.transition = 'transform 340ms var(--ease-blad)';
+      groot.style.transform = '';
+      const klaar = () => { klein.style.visibility = ''; if (!sleep) { groot.style.transition = ''; groot.style.transformOrigin = ''; } };
+      groot.addEventListener('transitionend', klaar, { once: true });
+      setTimeout(klaar, 420);
+    }
+    requestAnimationFrame(() => kijk.setAttribute('data-open', ''));
+  }
+
+  // metBeweging = false: sluiten met het toetsenbord gaat in één keer.
+  function sluitKijk(metBeweging) {
+    if (!kijk.open) return;
+    const b = reeks[voor], groot = grootBeeld(voor);
+    const van = groot.getBoundingClientRect();              // waar het beeld nu werkelijk staat, ook midden in een beweging
+    const dekking = getComputedStyle(kijkDoek).opacity;
+    const schim = groot.cloneNode();
+    sleep = null;
+    kijk.removeAttribute('data-open');
+    kijk.close();                                           // de pagina is meteen weer van jou; alleen het beeld vliegt nog terug
+    themakleur.content = themaLicht;
+    document.documentElement.classList.remove('vast');
+    kijkDoek.style.opacity = kijkDoek.style.transition = '';
+    kijkBaan.replaceChildren();
+    // de strook erachter schuift naar het beeld dat voor stond, zodat het beeld op zijn eigen plek landt
+    const strook = b.klein.closest('.strook');
+    if (strook) { const fig = b.klein.closest('figure'); strook.scrollLeft += fig.getBoundingClientRect().left - strook.getBoundingClientRect().left - parseFloat(getComputedStyle(strook).paddingLeft || 0); }
+    const naar = b.klein.getBoundingClientRect();
+    const inBeeld = naar.bottom > 0 && naar.top < innerHeight;
+    if (!metBeweging || rustig.matches || !van.width) { b.klein.focus({ preventScroll: true }); return; }
+    const sluier = document.createElement('div');
+    sluier.className = 'kijk-sluier';
+    sluier.style.opacity = dekking;
+    schim.className = 'kijk-schim';
+    schim.removeAttribute('style');
+    Object.assign(schim.style, { left: van.left + 'px', top: van.top + 'px', width: van.width + 'px', height: van.height + 'px' });
+    document.body.append(sluier, schim);
+    b.klein.style.visibility = 'hidden';
+    schim.getBoundingClientRect();
+    schim.style.transition = 'transform 260ms var(--ease-out), opacity 200ms ease';
+    sluier.style.transition = 'opacity 220ms ease';
+    // staat het kleine beeld buiten het scherm, dan vervaagt het grote ter plekke
+    if (inBeeld) schim.style.transform = `translate(${naar.left - van.left}px, ${naar.top - van.top}px) scale(${naar.width / van.width})`;
+    else schim.style.opacity = '0';
+    sluier.style.opacity = '0';
+    let weg = false;
+    // de aandacht terug naar het kleine beeld zodra het er weer staat (een verborgen beeld kan die niet krijgen)
+    const klaar = () => {
+      if (weg) return;
+      weg = true;
+      schim.remove(); sluier.remove();
+      b.klein.style.visibility = '';
+      if (!kijk.open && (document.activeElement === document.body || !document.activeElement)) b.klein.focus({ preventScroll: true });
+    };
+    schim.addEventListener('transitionend', klaar, { once: true });
+    setTimeout(klaar, 400);
+  }
+
+  function naarBeeld(i, vloeiend) {
+    if (i < 0 || i >= reeks.length) return;
+    kijkBaan.scrollTo({ left: i * kijkBaan.clientWidth, behavior: vloeiend && !rustig.matches ? 'smooth' : 'auto' });
+  }
+
+  let kijkWacht = false;
+  kijkBaan.addEventListener('scroll', () => {
+    if (kijkWacht) return;
+    kijkWacht = true;
+    requestAnimationFrame(() => {
+      kijkWacht = false;
+      const i = Math.round(kijkBaan.scrollLeft / Math.max(1, kijkBaan.clientWidth));
+      if (kijk.open && i !== voor && reeks[i]) zetBeeld(i);
+    });
+  }, { passive: true });
+  window.addEventListener('resize', () => { if (kijk.open) kijkBaan.scrollLeft = voor * kijkBaan.clientWidth; });
+
+  // Omlaag slepen om te sluiten. De eerste 10 px beslissen de richting: opzij is voor de browser (schuiven),
+  // omlaag is voor ons. Het beeld volgt de vinger, de achtergrond wordt lichter naarmate je verder trekt;
+  // omhoog geeft het mee en veert terug. Loslaten: ver genoeg of snel genoeg sluit, anders terug.
+  kijkBaan.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button > 0) { sleep = null; return; }
+    sleep = { id: e.pointerId, x: e.clientX, y: e.clientY, richting: null, d: 0, spoor: [], opBeeld: e.target.tagName === 'IMG' };
+  });
+  kijkBaan.addEventListener('pointermove', (e) => {
+    if (!sleep || e.pointerId !== sleep.id) return;
+    if (!sleep.richting) {
+      const dx = e.clientX - sleep.x, dy = e.clientY - sleep.y;
+      if (Math.hypot(dx, dy) < 10) return;
+      sleep.richting = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+      if (sleep.richting !== 'y') return;
+      try { kijkBaan.setPointerCapture(e.pointerId); } catch (err) { /* de aanwijzer is al weg */ }
+      sleep.y = e.clientY;                                  // vanaf hier meten: geen sprong van 10 px
+      sleep.beeld = grootBeeld(voor);
+      sleep.beeld.style.transition = 'none';
+      sleep.beeld.style.transformOrigin = '';
+      kijkDoek.style.transition = 'none';
+    }
+    if (sleep.richting !== 'y') return;
+    let d = e.clientY - sleep.y;
+    if (d < 0) d = -(-d * 220 * 0.55) / (220 + 0.55 * -d);  // omhoog: steeds meer weerstand
+    sleep.d = d;
+    sleep.spoor.push([e.timeStamp, e.clientY]);
+    if (sleep.spoor.length > 5) sleep.spoor.shift();
+    sleep.beeld.style.transform = `translateY(${d}px) scale(${1 - Math.min(Math.abs(d) / 1600, 0.1)})`;
+    kijkDoek.style.opacity = String(1 - Math.min(Math.max(d, 0) / 420, 0.8));
+  });
+  const laatLos = (e, afgebroken) => {
+    if (!sleep || e.pointerId !== sleep.id) return;
+    const s = sleep;
+    sleep = null;
+    if (s.richting !== 'y') {
+      if (!s.richting && !afgebroken && !s.opBeeld) sluitKijk(true);     // een tik naast het beeld sluit
+      return;
+    }
+    const eerste = s.spoor[0], laatste = s.spoor[s.spoor.length - 1];
+    const vaart = eerste && laatste && laatste[0] > eerste[0] ? (laatste[1] - eerste[1]) / (laatste[0] - eerste[0]) : 0;   // px per ms
+    if (!afgebroken && (s.d > 110 || (s.d > 20 && vaart > 0.5))) { sluitKijk(true); return; }
+    s.beeld.style.transition = 'transform 260ms var(--ease-out)';
+    s.beeld.style.transform = '';
+    kijkDoek.style.transition = 'opacity 200ms ease';
+    kijkDoek.style.opacity = '';
+  };
+  kijkBaan.addEventListener('pointerup', (e) => laatLos(e, false));
+  kijkBaan.addEventListener('pointercancel', (e) => laatLos(e, true));
+
+  document.getElementById('kijkDicht').addEventListener('click', () => sluitKijk(true));
+  kijkVorige.addEventListener('click', () => naarBeeld(voor - 1, true));
+  kijkVolgende.addEventListener('click', () => naarBeeld(voor + 1, true));
+  // Toetsenbord: zonder beweging, in één keer.
+  kijk.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); naarBeeld(voor - 1, false); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); naarBeeld(voor + 1, false); }
+  });
+  kijk.addEventListener('cancel', (e) => { e.preventDefault(); sluitKijk(false); });
+
+  // Elk blad is één reeks: het brede beeld bovenaan en de strook eronder.
+  for (const blad of document.querySelectorAll('main section')) {
+    const beelden = [...blad.querySelectorAll('figure img')];
+    beelden.forEach((klein, i) => {
+      klein.tabIndex = 0;
+      klein.setAttribute('role', 'button');
+      klein.setAttribute('aria-label', 'Vergroot: ' + klein.alt);
+      klein.addEventListener('click', () => openKijk(beelden, i));
+      klein.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openKijk(beelden, i); } });
+    });
+  }
+
+  // ---- verschijnen bij het scrollen, één keer
+  const toon = new IntersectionObserver((regels) => {
+    for (const r of regels) if (r.isIntersecting) { r.target.classList.add('in'); toon.unobserve(r.target); }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  document.querySelectorAll('[data-toon]').forEach((el) => toon.observe(el));
+</script>
+</body>
+</html>

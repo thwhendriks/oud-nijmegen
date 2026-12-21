@@ -1,0 +1,481 @@
+"""Procedurele materialen. Geen archieffoto als textuur: alles komt uit knooppunten.
+
+De kleuren zijn interpretaties (alle bronnen zijn zwart-wit); de keuzes en redenen
+staan in gebouw.toml onder [kleuren].
+"""
+import bpy
+
+
+class K:
+    """Kleine hulp om knooppunten te maken en te verbinden."""
+
+    def __init__(self, nt):
+        self.nt = nt
+
+    def n(self, soort, props=None, ins=None):
+        node = self.nt.nodes.new(soort)
+        for k, v in (props or {}).items():
+            setattr(node, k, v)
+        for k, v in (ins or {}).items():
+            sock = node.inputs[k]
+            if isinstance(v, bpy.types.NodeSocket):
+                self.nt.links.new(v, sock)
+            else:
+                sock.default_value = v
+        return node
+
+    def math(self, op, a, b=None, klem=False):
+        ins = {0: a}
+        if b is not None:
+            ins[1] = b
+        return self.n("ShaderNodeMath", {"operation": op, "use_clamp": klem}, ins).outputs[0]
+
+    def mix(self, fac, a, b, soort="MIX"):
+        n = self.n("ShaderNodeMix", {"data_type": "RGBA", "blend_type": soort}, {0: fac, 6: a, 7: b})
+        return n.outputs[2]
+
+    def ramp(self, fac, p0, p1):
+        return self.n("ShaderNodeMapRange", {"clamp": True}, {0: fac, 1: p0, 2: p1, 3: 0.0, 4: 1.0}).outputs[0]
+
+
+def _basis(naam):
+    m = bpy.data.materials.new(naam)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    uit = nt.nodes.new("ShaderNodeOutputMaterial")
+    b = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(b.outputs[0], uit.inputs[0])
+    return m, K(nt), b
+
+
+def _gevelcoord(k, plat=False):
+    """(u, v): u = x + y langs de gevel, v = z. Voor de grond: (x, y)."""
+    pos = k.n("ShaderNodeNewGeometry").outputs["Position"]
+    s = k.n("ShaderNodeSeparateXYZ", ins={0: pos})
+    if plat:
+        return k.n("ShaderNodeCombineXYZ", ins={0: s.outputs[0], 1: s.outputs[1], 2: 0.0}).outputs[0], s
+    u = k.math("ADD", s.outputs[0], s.outputs[1])
+    return k.n("ShaderNodeCombineXYZ", ins={0: u, 1: s.outputs[2], 2: 0.0}).outputs[0], s
+
+
+def _vuil(k, vec, s, sterkte=0.5, strepen=True):
+    """Factor 0..1 voor roet en regenstrepen: verticale strepen plus vlekken, meer bij de grond."""
+    schaal = k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY"}, {0: vec, 1: (3.0, 0.22, 1.0)}).outputs[0]
+    streep = k.n("ShaderNodeTexNoise", ins={"Vector": schaal, "Scale": 1.0, "Detail": 5.0, "Roughness": 0.6}).outputs[0]
+    vlek = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 0.35, "Detail": 4.0, "Roughness": 0.55}).outputs[0]
+    f = k.math("ADD", k.ramp(streep, 0.42, 0.78), k.math("MULTIPLY", k.ramp(vlek, 0.4, 0.75), 0.6))
+    voet = k.ramp(s.outputs[2], 2.2, 0.0)
+    f = k.math("ADD", f, k.math("MULTIPLY", voet, 0.7))
+    # roet blijft zitten in hoeken en onder lijsten en dorpels, waar de regen niet komt
+    ao = k.n("ShaderNodeAmbientOcclusion", {"samples": 6}, {"Distance": 0.7}).outputs["AO"]
+    f = k.math("ADD", f, k.math("MULTIPLY", k.ramp(ao, 0.95, 0.45), 1.3))
+    return k.math("MULTIPLY", f, sterkte, klem=True)
+
+
+# Het noorden in modelassen: de lengteas van het gebouw (+X) wijst naar 14 graden, het plein ligt bij -Y.
+NOORD = (0.97, 0.24, 0.0)
+
+
+def _ruis(k, vec, schaal, detail=3.0, ruw=0.55, vervorming=0.0):
+    return k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": schaal, "Detail": detail, "Roughness": ruw, "Distortion": vervorming}).outputs[0]
+
+
+def _per_steen(k, vec, breed, hoog, offset=0.5):
+    """Een willekeurig getal 0..1 per steen, lei of ruit: dezelfde indeling als het patroon zelf."""
+    t = k.n("ShaderNodeTexBrick", {"offset": offset}, {"Vector": vec, "Color1": (0, 0, 0, 1), "Color2": (1, 1, 1, 1), "Mortar": (0.5, 0.5, 0.5, 1),
+                                                       "Scale": 1.0, "Mortar Size": 0.0, "Bias": 0.0, "Brick Width": breed, "Row Height": hoog})
+    return k.n("ShaderNodeRGBToBW", ins={0: t.outputs[0]}).outputs[0]
+
+
+def _alg(k, vec, s, sterkte=1.0):
+    """Groene aanslag: op vlakken die naar het noorden kijken en onderaan bij de plint, in vlekken."""
+    geo = k.n("ShaderNodeNewGeometry")
+    dot = k.n("ShaderNodeVectorMath", {"operation": "DOT_PRODUCT"}, {0: geo.outputs["Normal"], 1: NOORD}).outputs["Value"]
+    noord = k.ramp(dot, 0.1, 0.8)
+    voet = k.ramp(s.outputs[2], 1.5, 0.05)
+    vlek = k.ramp(_ruis(k, vec, 0.7, 5.0, 0.65), 0.38, 0.72)
+    f = k.math("ADD", k.math("MULTIPLY", noord, 0.55), k.math("MULTIPLY", voet, 0.5))
+    return k.math("MULTIPLY", k.math("MULTIPLY", f, vlek), sterkte, klem=True)
+
+
+def _uitloging(k, vec):
+    """Lichte, verticale banen waar regenwater het roet heeft afgespoeld en kalk heeft achtergelaten."""
+    schaal = k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY"}, {0: vec, 1: (1.7, 0.12, 1.0)}).outputs[0]
+    return k.ramp(_ruis(k, schaal, 1.0, 4.0, 0.6), 0.62, 0.8)
+
+
+def baksteen(naam="baksteen", k1=(0.30, 0.085, 0.05, 1), k2=(0.40, 0.13, 0.075, 1), voeg=(0.22, 0.2, 0.17, 1), roet=0.55,
+             herstel=(0.42, 0.15, 0.085, 1), alg=(0.07, 0.10, 0.045, 1)):
+    """Handvormsteen: elke steen een eigen tint en glans, bakplekken, golvende lagen, ongelijke voegen,
+    een enkele beschadigde hoek en plekken die met een andere steen zijn hersteld."""
+    m, k, b = _basis(naam)
+    vec, s = _gevelcoord(k)
+    # de lagen golven een fractie
+    uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
+    golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 0.4, 2.0), 0.5), 0.014)
+    v2 = k.n("ShaderNodeCombineXYZ", ins={0: uv.outputs[0], 1: k.math("ADD", uv.outputs[1], golf), 2: 0.0}).outputs[0]
+    # de voeg is niet overal even breed
+    voegmaat = k.math("ADD", 0.0042, k.math("MULTIPLY", _ruis(k, vec, 2.6, 2.0), 0.0045))
+    t = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": v2, "Color1": k1, "Color2": k2, "Mortar": voeg, "Scale": 1.0,
+                                                    "Mortar Size": voegmaat, "Mortar Smooth": 0.35, "Bias": 0.0, "Brick Width": 0.22, "Row Height": 0.0625})
+    r = _per_steen(k, v2, 0.22, 0.0625)
+    kleur = t.outputs[0]
+    # donkere, hard gebakken stenen en een enkele bleke steen
+    hard = k.ramp(r, 0.86, 0.96)
+    kleur = k.mix(k.math("MULTIPLY", hard, 0.75), kleur, (0.075, 0.032, 0.036, 1))
+    kleur = k.mix(k.math("MULTIPLY", k.ramp(r, 0.09, 0.02), 0.55), kleur, (0.50, 0.21, 0.10, 1))
+    # bakplekken en korrel binnen de steen
+    plek = _ruis(k, v2, 15.0, 2.0)
+    kleur = k.mix(k.math("MULTIPLY", k.ramp(plek, 0.56, 0.8), 0.3), kleur, (0.10, 0.045, 0.04, 1))
+    korrel = _ruis(k, v2, 70.0, 3.0)
+    kleur = k.mix(k.math("MULTIPLY", k.ramp(korrel, 0.3, 0.8), 0.22), kleur, (0.12, 0.05, 0.035, 1))
+    # partijen steen: grote, vage tintverschillen
+    partij = _ruis(k, vec, 0.18, 3.0, 0.6)
+    kleur = k.mix(k.math("MULTIPLY", k.ramp(partij, 0.35, 0.75), 0.32), kleur, (0.09, 0.03, 0.022, 1))
+    # herstelde plekken: een lap van een paar meter in een iets andere, schonere steen
+    lap = k.ramp(_ruis(k, vec, 0.11, 1.0, 0.4, 0.6), 0.665, 0.685)
+    kleur = k.mix(k.math("MULTIPLY", lap, 0.6), kleur, k.mix(r, herstel, tuple(x * 0.8 for x in herstel[:3]) + (1,)))
+    # beschadigde hoeken: schaars, een lichtere breuk
+    cel = k.n("ShaderNodeTexVoronoi", {"feature": "F1"}, {"Vector": v2, "Scale": 9.0}).outputs["Distance"]
+    schaars = k.ramp(_ruis(k, v2, 1.7, 1.0), 0.66, 0.7)
+    breuk = k.math("MULTIPLY", k.ramp(cel, 0.11, 0.05), schaars)
+    kleur = k.mix(k.math("MULTIPLY", breuk, 0.7), kleur, (0.33, 0.14, 0.085, 1))
+    # de voeg terugzetten: grijs met vlekken, lichter in de herstelde plekken
+    voegkleur = k.mix(_ruis(k, vec, 5.0, 2.0), voeg, tuple(x * 0.6 for x in voeg[:3]) + (1,))
+    voegkleur = k.mix(k.math("MULTIPLY", lap, 0.5), voegkleur, (0.42, 0.40, 0.36, 1))
+    kleur = k.mix(t.outputs[1], kleur, voegkleur)
+    # vuil waar de regen niet komt, schoon waar het afspoelt, groen aan de noordkant en bij de plint
+    v = _vuil(k, vec, s, roet)
+    schoon = k.math("MULTIPLY", _uitloging(k, vec), 0.55)
+    v = k.math("MULTIPLY", v, k.math("SUBTRACT", 1.0, schoon))
+    kleur = k.mix(v, kleur, (0.035, 0.03, 0.028, 1))
+    kleur = k.mix(k.math("MULTIPLY", _alg(k, vec, s), 0.5), kleur, alg)
+    k.nt.links.new(kleur, b.inputs["Base Color"])
+    ruw = k.math("SUBTRACT", k.math("ADD", 0.7, k.math("MULTIPLY", r, 0.22)), k.math("MULTIPLY", hard, 0.3))
+    k.nt.links.new(ruw, b.inputs["Roughness"])
+    m.diffuse_color = tuple((a + c) * 0.42 for a, c in zip(k1[:3], k2[:3])) + (1,)
+    # reliëf: de voeg ligt terug, niet overal even diep; stenen steken ongelijk uit
+    diep = k.math("ADD", 0.55, k.math("MULTIPLY", _ruis(k, vec, 3.5, 2.0), 0.9))
+    h = k.math("MULTIPLY", k.math("SUBTRACT", 1.0, t.outputs[1]), diep)
+    h = k.math("ADD", h, k.math("MULTIPLY", r, 0.25))
+    h = k.math("ADD", h, k.math("MULTIPLY", korrel, 0.08))
+    h = k.math("SUBTRACT", h, k.math("MULTIPLY", breuk, 0.8))
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.4, "Distance": 0.012, "Height": h})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def natuursteen(naam="natuursteen", kleur=(0.60, 0.54, 0.43, 1), roet=0.75, ruw=0.7, alg=(0.075, 0.105, 0.045, 1)):
+    """Natuursteen: verweerd, met afwateringsstrepen, roet onder lijsten en groene aanslag."""
+    m, k, b = _basis(naam)
+    vec, s = _gevelcoord(k)
+    fijn = _ruis(k, vec, 9.0, 5.0, 0.6)
+    c = k.mix(k.ramp(fijn, 0.3, 0.8), kleur, tuple(x * 0.72 for x in kleur[:3]) + (1,))
+    # aders en verkleuring in de steen
+    ader = _ruis(k, vec, 1.6, 4.0, 0.7, 1.2)
+    c = k.mix(k.math("MULTIPLY", k.ramp(ader, 0.5, 0.75), 0.25), c, tuple(x * 0.55 for x in kleur[:3]) + (1,))
+    v = _vuil(k, vec, s, roet)
+    schoon = k.math("MULTIPLY", _uitloging(k, vec), 0.7)
+    v = k.math("MULTIPLY", v, k.math("SUBTRACT", 1.0, schoon))
+    c = k.mix(v, c, (0.07, 0.065, 0.06, 1))
+    c = k.mix(k.math("MULTIPLY", schoon, 0.25), c, tuple(min(1.0, x * 1.25) for x in kleur[:3]) + (1,))
+    c = k.mix(k.math("MULTIPLY", _alg(k, vec, s), 0.65), c, alg)
+    k.nt.links.new(c, b.inputs["Base Color"])
+    k.nt.links.new(k.math("ADD", ruw - 0.08, k.math("MULTIPLY", fijn, 0.2)), b.inputs["Roughness"])
+    m.diffuse_color = tuple(x * 0.8 for x in kleur[:3]) + (1,)
+    put = k.ramp(_ruis(k, vec, 40.0, 2.0), 0.62, 0.75)      # putjes van verwering
+    h = k.math("SUBTRACT", fijn, k.math("MULTIPLY", put, 0.6))
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.22, "Distance": 0.01, "Height": h})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def lei(naam="lei", donker=(0.032, 0.036, 0.043, 1), licht=(0.055, 0.06, 0.068, 1), lap=(0.15, 0.158, 0.16, 1), lappen=0.5, mos=(0.05, 0.07, 0.035, 1), luifel=None):
+    """Leien dak: ongelijke dekking, een paar vervangen of verschoven leien, lichtere herstellappen
+    (zoals op de foto's van rond 1935) en wat mos op de noordkant."""
+    m, k, b = _basis(naam)
+    vec, s = _gevelcoord(k)
+    if luifel:
+        # Horizontale rijen op elk schild, zonder het verloop van de dakhelling in de breedte.
+        normaal = k.n("ShaderNodeNewGeometry").outputs["Normal"]
+        nx = k.n("ShaderNodeSeparateXYZ", ins={0: normaal}).outputs[0]
+        zij = k.math("GREATER_THAN", k.math("ABSOLUTE", nx), .25)
+        u = k.math("ADD", s.outputs[0], k.math("MULTIPLY", zij,
+                   k.math("SUBTRACT", s.outputs[1], s.outputs[0])))
+        stap = (luifel["hoogte_muur_m"]-luifel["hoogte_rand_m"])/luifel["leirijen"]
+        hoogte = k.math("SUBTRACT", s.outputs[2], luifel["hoogte_rand_m"]+.013)
+        v = k.math("MULTIPLY", hoogte, .16/stap)
+        vec = k.n("ShaderNodeCombineXYZ", ins={0: u, 1: v}).outputs[0]
+    uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
+    golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 0.5, 2.0), 0.5), 0.02)
+    v2 = k.n("ShaderNodeCombineXYZ", ins={0: uv.outputs[0], 1: k.math("ADD", uv.outputs[1], golf), 2: 0.0}).outputs[0]
+    t = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": v2, "Color1": donker, "Color2": licht, "Mortar": (0.015, 0.016, 0.02, 1), "Scale": 1.0,
+                                                    "Mortar Size": 0.006, "Mortar Smooth": 0.2, "Bias": 0.0, "Brick Width": 0.26, "Row Height": 0.16})
+    r = _per_steen(k, v2, 0.26, 0.16)
+    c = t.outputs[0]
+    # losse vervangen leien (lichter, blauwer) en een enkele ontbrekende (donker gat)
+    c = k.mix(k.math("MULTIPLY", k.ramp(r, 0.955, 0.985), 0.8), c, lap)
+    c = k.mix(k.math("MULTIPLY", k.ramp(r, 0.012, 0.004), 0.9), c, (0.008, 0.008, 0.01, 1))
+    grof = _ruis(k, vec, 2.2, 3.0, 0.6)
+    blok = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": vec, "Color1": (0, 0, 0, 1), "Color2": (1, 1, 1, 1), "Mortar": (0, 0, 0, 1), "Scale": 1.0,
+                                                       "Mortar Size": 0.0, "Bias": 0.3, "Brick Width": 0.52, "Row Height": 0.32}).outputs[0]
+    f = k.math("MULTIPLY", k.ramp(grof, 0.52, 0.57), k.n("ShaderNodeRGBToBW", ins={0: blok}).outputs[0])
+    c = k.mix(k.math("MULTIPLY", f, lappen), c, lap)
+    v = _vuil(k, vec, s, 0.25)
+    c = k.mix(v, c, (0.03, 0.035, 0.03, 1))
+    c = k.mix(k.math("MULTIPLY", _alg(k, vec, s, 1.4), 0.5), c, mos)
+    k.nt.links.new(c, b.inputs["Base Color"])
+    k.nt.links.new(k.math("ADD", 0.38, k.math("MULTIPLY", r, 0.3)), b.inputs["Roughness"])
+    m.diffuse_color = tuple((a + c_) * 0.6 for a, c_ in zip(donker[:3], licht[:3])) + (1,)
+    # elke lei ligt een fractie anders: ongelijke dekking
+    h = k.math("ADD", k.math("MULTIPLY", k.math("SUBTRACT", 1.0, t.outputs[1]), 0.8), k.math("MULTIPLY", r, 0.9))
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.45, "Distance": 0.008, "Height": h})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def glas(naam="glas", lood=False, doorzichtig=False):
+    """Oud getrokken glas: het golft licht, elke ruit spiegelt iets anders, een enkele ruit is dof of vuil."""
+    m, k, b = _basis(naam)
+    vec, s = _gevelcoord(k)
+    breed, hoog = 0.16, 0.16
+    is_lood = None
+    if lood:
+        # het zeskantige glas-in-lood van de hal (interieur_materialen.tegelbeeld), op de UV-laag 'Ruit'
+        beeld = bpy.data.images.get("Patroon_matglas")
+        if beeld is None:
+            from . import interieur_materialen
+            beeld = interieur_materialen.tegelbeeld("matglas")
+        patroon = k.n("ShaderNodeTexImage", {"image": beeld}, {0: k.n("ShaderNodeUVMap", {"uv_map": "Ruit"}).outputs[0]})
+        r = k.n("ShaderNodeRGBToBW", ins={0: patroon.outputs[0]}).outputs[0]      # per ruitje een andere tint
+        is_lood = k.math("LESS_THAN", r, 0.06)
+    else:
+        # blank glas: de roeden zijn geometrie en vallen niet samen met een raster, dus hier loopt het
+        # verschil tussen de ruiten vloeiend (elke meter een ander stuk van de golving)
+        r = _ruis(k, vec, 0.9, 1.0)
+    # per ruit een ander stuk van de golving: verschuif het ruisveld met het getal van de ruit
+    schuif = k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: vec, 1: k.n("ShaderNodeCombineXYZ", ins={0: k.math("MULTIPLY", r, 37.0), 1: k.math("MULTIPLY", r, 91.0), 2: 0.0}).outputs[0]}).outputs[0]
+    golf = _ruis(k, schuif, 2.2 if not lood else 7.0, 1.0, 0.5, 0.8)
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.09 if not lood else 0.16, "Distance": 0.03, "Height": k.math("ADD", golf, k.math("MULTIPLY", r, 0.35))})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    dof = k.ramp(r, 0.86, 0.95)                               # een enkele doffe ruit
+    vuil = k.math("MULTIPLY", k.ramp(_ruis(k, vec, 1.1, 3.0), 0.45, 0.8), 0.5)
+    onder = k.ramp(k.math("FRACT", k.math("DIVIDE", s.outputs[2], hoog)), 0.25, 0.0)   # vuil onderin elke ruit
+    aanslag = k.math("ADD", k.math("MULTIPLY", dof, 0.5), k.math("MULTIPLY", vuil, k.math("ADD", 0.25, k.math("MULTIPLY", onder, 0.5))), klem=True)
+    if lood:
+        basis = k.mix(is_lood, (0.04, 0.05, 0.05, 1), (0.03, 0.03, 0.03, 1))
+        ruw = k.math("ADD", k.math("MULTIPLY", is_lood, 0.5), 0.08)
+    else:
+        basis = (0.02, 0.025, 0.028, 1)
+        ruw = 0.04
+    kleur = k.mix(aanslag, basis, (0.10, 0.10, 0.09, 1))
+    k.nt.links.new(kleur, b.inputs["Base Color"])
+    k.nt.links.new(k.math("ADD", ruw, k.math("MULTIPLY", aanslag, 0.35)), b.inputs["Roughness"])
+    b.inputs["Specular IOR Level"].default_value = 0.9
+    m.diffuse_color = (0.03, 0.04, 0.045, 1)
+    if doorzichtig:
+        # voor het interieur: glas waar licht en blik doorheen gaan (schakelaar [schil] in gebouw.toml)
+        for l in list(b.inputs["Base Color"].links):
+            k.nt.links.remove(l)
+        b.inputs["Base Color"].default_value = (0.85, 0.9, 0.88, 1) if not lood else (0.75, 0.8, 0.7, 1)
+        b.inputs["Transmission Weight"].default_value = 1.0
+        b.inputs["Specular IOR Level"].default_value = 0.5
+        for l in list(b.inputs["Roughness"].links):
+            k.nt.links.remove(l)
+        b.inputs["Roughness"].default_value = 0.02 if not lood else 0.18
+    return m
+
+
+def verf(naam, kleur, ondergrond=(0.16, 0.10, 0.06, 1), slijtage=0.35, ruw=0.45, roest=0.0, metaal=0.0):
+    """Geschilderd hout of ijzer: lagen verf met kleurverschil, slijtage tot op de ondergrond op handhoogte
+    en bij de drempel, en roest bij ijzer waar water blijft staan."""
+    m, k, b = _basis(naam)
+    vec, s = _gevelcoord(k)
+    laag = _ruis(k, vec, 3.0, 4.0, 0.6)
+    c = k.mix(k.math("MULTIPLY", k.ramp(laag, 0.3, 0.8), 0.35), kleur, tuple(x * 0.6 for x in kleur[:3]) + (1,))
+    # slijtage: onderaan (drempel, schoenen) en rond handhoogte, in vlekken
+    hoogte = k.math("ADD", k.ramp(s.outputs[2], 1.1, 0.7), k.math("MULTIPLY", k.math("MULTIPLY", k.ramp(s.outputs[2], 1.5, 1.8), k.ramp(s.outputs[2], 2.3, 2.0)), 0.6), klem=True)
+    kaal = k.math("MULTIPLY", k.ramp(_ruis(k, vec, 9.0, 4.0, 0.7), 0.5, 0.72), k.math("MULTIPLY", hoogte, slijtage))
+    c = k.mix(kaal, c, ondergrond)
+    v = _vuil(k, vec, s, 0.25)
+    c = k.mix(v, c, tuple(x * 0.3 for x in kleur[:3]) + (1,))
+    if roest > 0:
+        ao = k.n("ShaderNodeAmbientOcclusion", {"samples": 4}, {"Distance": 0.25}).outputs["AO"]
+        vlek = k.ramp(_ruis(k, vec, 6.0, 4.0, 0.7), 0.5, 0.75)
+        f = k.math("MULTIPLY", k.math("ADD", k.math("MULTIPLY", k.ramp(ao, 0.97, 0.6), 0.9), k.math("MULTIPLY", vlek, 0.35)), roest, klem=True)
+        c = k.mix(f, c, (0.16, 0.065, 0.025, 1))
+        k.nt.links.new(k.math("ADD", ruw, k.math("MULTIPLY", f, 0.4)), b.inputs["Roughness"])
+    else:
+        k.nt.links.new(k.math("ADD", ruw, k.math("MULTIPLY", kaal, 0.35)), b.inputs["Roughness"])
+    k.nt.links.new(c, b.inputs["Base Color"])
+    b.inputs["Metallic"].default_value = metaal
+    m.diffuse_color = tuple(kleur[:3]) + (1,)
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.12, "Distance": 0.004, "Height": k.math("SUBTRACT", laag, k.math("MULTIPLY", kaal, 0.8))})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def zink(naam="zink", kleur=(0.30, 0.32, 0.33, 1)):
+    """Zink: mat grijs patina met witte uitslag en donkere banen waar het water loopt."""
+    m, k, b = _basis(naam)
+    vec, s = _gevelcoord(k, plat=True)
+    vlek = _ruis(k, vec, 0.9, 5.0, 0.65)
+    c = k.mix(k.ramp(vlek, 0.35, 0.7), kleur, tuple(x * 0.6 for x in kleur[:3]) + (1,))
+    wit = k.ramp(_ruis(k, vec, 3.5, 3.0), 0.6, 0.78)
+    c = k.mix(k.math("MULTIPLY", wit, 0.35), c, (0.55, 0.57, 0.56, 1))
+    naad = k.n("ShaderNodeTexBrick", {"offset": 0.0}, {"Vector": vec, "Color1": (1, 1, 1, 1), "Color2": (1, 1, 1, 1), "Mortar": (0, 0, 0, 1), "Scale": 1.0,
+                                                       "Mortar Size": 0.012, "Mortar Smooth": 0.3, "Bias": 0.0, "Brick Width": 0.65, "Row Height": 30.0})
+    c = k.mix(k.math("MULTIPLY", naad.outputs[1], 0.5), c, (0.08, 0.085, 0.09, 1))
+    k.nt.links.new(c, b.inputs["Base Color"])
+    k.nt.links.new(k.math("ADD", 0.35, k.math("MULTIPLY", vlek, 0.3)), b.inputs["Roughness"])
+    b.inputs["Metallic"].default_value = 0.45
+    m.diffuse_color = tuple(kleur[:3]) + (1,)
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.5, "Distance": 0.02, "Height": naad.outputs[1]})   # felsnaden
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def effen(naam, kleur, ruw=0.6, metaal=0.0, vuil=0.0, gloed=0.0):
+    m, k, b = _basis(naam)
+    if vuil > 0:
+        vec, s = _gevelcoord(k)
+        v = _vuil(k, vec, s, vuil)
+        k.nt.links.new(k.mix(v, kleur, tuple(x * 0.25 for x in kleur[:3]) + (1,)), b.inputs["Base Color"])
+    else:
+        b.inputs["Base Color"].default_value = kleur
+    b.inputs["Roughness"].default_value = ruw
+    m.diffuse_color = tuple(kleur[:3]) + (1,)
+    b.inputs["Metallic"].default_value = metaal
+    if gloed > 0:
+        b.inputs["Emission Color"].default_value = kleur
+        b.inputs["Emission Strength"].default_value = gloed
+    return m
+
+
+def lichtdoorlatend(naam, kleur, helder=0.45, ruw=0.5):
+    """Oud ruw glas in een kap: laat daglicht door zonder dat je er scherp doorheen kijkt.
+    Een deel gaat recht door (helder), de rest wordt verstrooid of kaatst terug. Geen brekend glas:
+    Cycles rekent het licht door brekend glas op een mat vlak niet mee zonder caustics."""
+    m = bpy.data.materials.new(naam)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    uit = nt.nodes.new("ShaderNodeOutputMaterial")
+    door = nt.nodes.new("ShaderNodeBsdfTransparent")
+    door.inputs["Color"].default_value = (0.9, 0.93, 0.92, 1)
+    mat = nt.nodes.new("ShaderNodeBsdfTranslucent")
+    mat.inputs["Color"].default_value = kleur
+    vlak = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    vlak.inputs["Color"].default_value = tuple(x * 0.5 for x in kleur[:3]) + (1,)
+    vlak.inputs["Roughness"].default_value = ruw
+    m1 = nt.nodes.new("ShaderNodeMixShader")
+    m1.inputs[0].default_value = 0.3            # 30% van het niet-heldere deel kaatst terug
+    nt.links.new(mat.outputs[0], m1.inputs[1])
+    nt.links.new(vlak.outputs[0], m1.inputs[2])
+    m2 = nt.nodes.new("ShaderNodeMixShader")
+    m2.inputs[0].default_value = helder
+    nt.links.new(m1.outputs[0], m2.inputs[1])
+    nt.links.new(door.outputs[0], m2.inputs[2])
+    nt.links.new(m2.outputs[0], uit.inputs[0])
+    m.diffuse_color = tuple(kleur[:3]) + (1,)
+    return m
+
+
+def bestrating(naam, breed, hoog, k1, k2, voeg, nat=1.0, bolling=0.6):
+    """Kasseien of tegels, nat na regen: plassen spiegelen, de rest glimt mat."""
+    m, k, b = _basis(naam)
+    vec, s = _gevelcoord(k, plat=True)
+    t = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": vec, "Color1": k1, "Color2": k2, "Mortar": voeg, "Scale": 1.0,
+                                                    "Mortar Size": 0.012, "Mortar Smooth": 0.6, "Bias": 0.0, "Brick Width": breed, "Row Height": hoog})
+    grof = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 0.09, "Detail": 3.0, "Roughness": 0.55}).outputs[0]
+    fijn = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 1.3, "Detail": 3.0}).outputs[0]
+    plas = k.ramp(k.math("ADD", grof, k.math("MULTIPLY", fijn, 0.12)), 0.615, 0.665)
+    plas = k.math("MULTIPLY", plas, nat)
+    vocht = k.ramp(k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 0.3, "Detail": 4.0}).outputs[0], 0.3, 0.7)
+    kleur = k.mix(k.math("MULTIPLY", vocht, 0.35 * nat), t.outputs[0], (0.02, 0.02, 0.02, 1))
+    kleur = k.mix(plas, kleur, (0.015, 0.016, 0.017, 1))
+    k.nt.links.new(kleur, b.inputs["Base Color"])
+    ruw = k.math("SUBTRACT", 0.55 - 0.2 * nat, k.math("MULTIPLY", vocht, 0.15 * nat))
+    ruw = k.math("ADD", k.math("MULTIPLY", ruw, k.math("SUBTRACT", 1.0, plas)), k.math("MULTIPLY", plas, 0.015))
+    k.nt.links.new(ruw, b.inputs["Roughness"])
+    m.diffuse_color = tuple((a + c) * 0.4 for a, c in zip(k1[:3], k2[:3])) + (1,)
+    steen = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 14.0, "Detail": 2.0}).outputs[0]
+    h = k.math("ADD", k.math("MULTIPLY", k.math("SUBTRACT", 1.0, t.outputs[1]), 1.0), k.math("MULTIPLY", steen, 0.35))
+    bump = k.n("ShaderNodeBump", ins={"Strength": k.math("MULTIPLY", k.math("SUBTRACT", 1.0, plas), bolling), "Distance": 0.035, "Height": h})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def dakpan(naam="dakpan"):
+    m, k, b = _basis(naam)
+    vec, s = _gevelcoord(k)
+    t = k.n("ShaderNodeTexBrick", {"offset": 0.0}, {"Vector": vec, "Color1": (0.075, 0.04, 0.032, 1), "Color2": (0.1, 0.05, 0.038, 1), "Mortar": (0.04, 0.02, 0.015, 1), "Scale": 1.0,
+                                                    "Mortar Size": 0.02, "Mortar Smooth": 0.8, "Bias": 0.0, "Brick Width": 0.22, "Row Height": 0.3})
+    v = _vuil(k, vec, s, 0.4)
+    k.nt.links.new(k.mix(v, t.outputs[0], (0.03, 0.03, 0.025, 1)), b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.5
+    m.diffuse_color = (0.085, 0.045, 0.035, 1)
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.6, "Distance": 0.03, "Height": k.math("SUBTRACT", 1.0, t.outputs[1])})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+BETROUWBAARHEID = {"A": (0.10, 0.50, 0.12, 1), "B": (0.85, 0.65, 0.05, 1), "C": (0.70, 0.07, 0.05, 1), "omgeving": (0.35, 0.35, 0.35, 1)}
+
+
+def maak_alle(kleuren=None, schil=None, luifel=None):
+    """Maakt alle materialen. kleuren: tabel [kleuren] uit gebouw.toml (lineair RGB)."""
+    kl = kleuren or {}
+
+    def c(naam, standaard):
+        v = kl.get(naam, {}).get("rgb", standaard)
+        return tuple(v[:3]) + (1,)
+
+    baksteen("baksteen", c("baksteen_donker", (0.30, 0.085, 0.05)), c("baksteen_licht", (0.40, 0.13, 0.075)),
+             herstel=c("baksteen_herstel", (0.42, 0.15, 0.085)), alg=c("aanslag", (0.07, 0.10, 0.045)))
+    natuursteen("natuursteen", c("natuursteen", (0.60, 0.54, 0.43)), alg=c("aanslag", (0.07, 0.10, 0.045)))
+    natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5, alg=c("aanslag", (0.07, 0.10, 0.045)))
+    lei("lei", lappen=0.4)
+    lei("luifeldak", (.019, .025, .033, 1), (.072, .077, .081, 1), lappen=0.12, luifel=luifel)
+    dz = bool((schil or {}).get("glas_doorzichtig", False))
+    glas("glas", doorzichtig=dz)
+    glas("glas_lood", lood=True, doorzichtig=dz)
+    zink("zink", c("zink", (0.30, 0.32, 0.33)))
+    effen("lood", (0.13, 0.14, 0.15, 1), 0.5, 0.3, vuil=0.2)
+    verf("gietijzer", c("gietijzer", (0.025, 0.04, 0.03)), ondergrond=(0.05, 0.04, 0.035, 1), slijtage=0.3, ruw=0.4, roest=0.55, metaal=0.2)
+    verf("kozijn", c("kozijn", (0.045, 0.035, 0.025)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.25)
+    verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
+    verf("luifelhout", c("luifelhout", (0.06, 0.07, 0.05)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.15, ruw=0.5)
+    verf("luifelrand", c("luifelrand", (0.78, 0.713, 0.562)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)
+    effen("doek", c("doek", (0.62, 0.56, 0.42)), 0.9, vuil=0.25)
+    effen("uurkoper", c("uurkoper", (0.31, 0.175, 0.061)), .32, .68, vuil=.24)
+    effen("cijferlak", (.275, .036, .015, 1), .32)
+    effen("wijzerplaat", (0.02, 0.025, 0.04, 1), 0.3)
+    effen("wijzerplaat_wit", (0.8, 0.78, 0.7, 1), 0.3, gloed=0.4)
+    effen("roet", (0.01, 0.01, 0.01, 1), 0.9)
+    effen("kapdak", (0.05, 0.05, 0.05, 1), 0.55, vuil=0.3)
+    lichtdoorlatend("kapglas", c("kapglas", (0.62, 0.68, 0.66)))
+    # omgeving
+    bestrating("kassei", 0.19, 0.125, (0.10, 0.095, 0.085, 1), (0.16, 0.15, 0.135, 1), (0.03, 0.028, 0.025, 1))
+    bestrating("trottoir", 0.3, 0.3, (0.2, 0.195, 0.18, 1), (0.24, 0.23, 0.21, 1), (0.05, 0.05, 0.045, 1), nat=0.8, bolling=0.25)
+    effen("trottoirband", (0.25, 0.25, 0.24, 1), 0.35)
+    effen("rail", (0.25, 0.24, 0.23, 1), 0.2, 0.9)
+    effen("draad", (0.02, 0.02, 0.02, 1), 0.5, 0.5)
+    effen("mast", (0.05, 0.06, 0.055, 1), 0.5, 0.3)
+    effen("paal_wit", (0.7, 0.7, 0.66, 1), 0.4, vuil=0.2)
+    effen("lamp", (0.9, 0.88, 0.8, 1), 0.2, gloed=0.6)
+    effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)
+    effen("houtwerk_licht", (0.55, 0.52, 0.42, 1), 0.5, vuil=0.2)
+    effen("perron", (0.16, 0.16, 0.15, 1), 0.5)
+    effen("tram_creme", (0.72, 0.66, 0.48, 1), 0.3, vuil=0.15)
+    effen("tram_dak", (0.25, 0.25, 0.24, 1), 0.5)
+    effen("tram_onder", (0.03, 0.03, 0.03, 1), 0.6)
+    effen("blad", (0.012, 0.02, 0.01, 1), 0.8)
+    effen("stam", (0.05, 0.04, 0.03, 1), 0.8)
+    dakpan("dakpan")
+    for k_, v in BETROUWBAARHEID.items():
+        effen("betr_" + k_, v, 0.7)
+    effen("klei", (0.55, 0.55, 0.55, 1), 0.8)

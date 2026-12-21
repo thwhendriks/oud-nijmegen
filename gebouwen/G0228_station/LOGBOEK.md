@@ -6,3 +6,1060 @@ wat er is gedaan, wat de volgende stap is, en hoe lang het bouwen en renderen du
 | Datum | Wie | Wat | Volgende stap | Rekentijd |
 |---|---|---|---|---|
 | 2026-12-19 | Tim Hendriks met Claude | Map, gegevensbestand en opdracht klaargezet | Referentiefoto's kiezen | n.v.t. |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 1: 42 foto's bekeken en beschreven, maatstok bepaald, gebouw in negen bouwdelen opgedeeld, grijs volume gebouwd en over GN8177 gelegd | Ronde 2: gevels (vensters, speklagen, topgevels, torens) | bouwen 0,1 s; render 960 px 4 s (eerste keer 60 s door het laden van Cycles) |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 2: gevels op detailniveau 2, eerste materialen en plein; tweede standpunt F33007 geijkt; risaliet, torens en rechterpaviljoen bijgesteld | Ronde 3: materialen, licht en eindrender | bouwen 0,3 s; werkrender 960 px 6-7 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 3: materialen met verwering, licht na regen, eindrender, derde standpunt GN44447 | Ronde 4: uitvoer en webmodel | eindrender 1920 px, 128 samples: 50 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 4: `station.glb`, betrouwbaarheidskaart, webmodel met ingebakken licht, `index.html` getest in de browser | Beoordeling door de gebruiker; open vragen in `gebouw.toml` | hele bouw 993 s, waarvan bakken 719 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 5: topgevel van het risaliet opnieuw opgemeten en gedetailleerd (nissen, boogfriezen, roosvenster, bekroning) | Spiegelende ruiten en plassen in het webmodel | hele bouw 1079 s; webmodel opnieuw gebakken 1144 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 6: spiegelende ruiten en plassen in het webmodel | Beoordeling door de gebruiker | webmodel bakken 760 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 7: afstemming met het interieur (issue 2): speklagen, hoofddak, roosvenster als opening, bovenlichten, schakelaar voor doorzichtig glas | Beoordeling door de gebruiker | hele bouw 1370 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 8: interieur (issue 2) samengevoegd met de buitenkant, demopagina voor de telefoon, gepubliceerd via GitHub Pages | Hal optrekken tot het roosvenster; eindbeelden van het interieur opnieuw | pasproef en bouw 5 s; lichte webversie interieur 20 s |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 9: hal opgetrokken tot de wijzerplaat (F33161), interieur voor de kijker gebakken met materiaal en licht | Beoordeling door de gebruiker | interieur bakken 683 s; twaalf eindbeelden ongeveer 30 minuten |
+| 2026-12-19 | Claude Fable 5.2 | Ronde 10: demopagina in de vormtaal van de doorsnede; gebaren, telefoongevoel en animaties nagelopen | Testen op een echte telefoon | geen rekentijd |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 11 (fase 1): schil opnieuw opgezet naar de bestektekeningen van 1892; model was 13 procent te klein | Fase 2: gevels, eindgevels, bijgebouwen, perronkap, materialen, alle beelden opnieuw | bouwen 0,3 s; drie kleirenders 42 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 12 (fase 2): camera's bijgesteld, bijgebouwen en perronkap, materialen opnieuw, alle beelden en het webmodel opnieuw | Gevels verder in detail; eindgevels; omgeving opnieuw inmeten | hele bouw 1233 s, waarvan bakken 902 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 13: dakkapellen op de zijschilden en hoekgebouwen, indeling noordelijke eindgevel; alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1212 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 14: laatste bijstelling van de camera's; alle drie de overlays onder 0,82 m | Zie "wat nog niet klopt" bij ronde 12 | hele bouw 1220 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 15: beide eindgevels naar blad 959-3207 (blinde nissen, dakkapellen); alles opnieuw gebouwd | Zie "wat nog niet klopt" bij ronde 15 | hele bouw 1219 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 16: licht opnieuw: zon uit het hemelmodel, hemel goed om, kleurweergave van het bakken gelijk aan de renders, hemel in de kijker, glas in de perronkap | Zie "wat nog niet klopt" bij ronde 16 | hele bouw 1997 s, waarvan bakken 1570 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 17: echt doorzichtige ruiten: de hal gebakken met daglicht door het glas, doorkijk van buiten naar binnen en van binnen naar buiten | Zie "wat nog niet klopt" bij ronde 17 | hal 667 s, buiten 1989 s |
+| 2026-12-20 | Claude Fable 5.2 | Ronde 18: het glas-in-lood van de hal ook op de buitenruiten; spiegeling als echt glas | Zie "wat nog niet klopt" bij ronde 18 | hal 670 s, buiten 1997 s |
+| 2026-12-20 | Claude Fable 5.2 | Fotoreeks: elf opnamen met een echte lens en scherptediepte, binnen met daglicht door de ruiten | Zie de fotoreeks onderaan | dertien proefopnamen 2143 s, twee opnieuw 432 s |
+
+## Ronde 1: onderzoek en volume (Claude Fable 5.2, 19-12-2026)
+
+**Gedaan**
+- Alle 42 foto's bekeken; per foto staat in `bronnen.md` wat erop staat en hoe bruikbaar hij is.
+  Zeven foto's dragen het model: GN8177, GN8178, GN44447, F33007, F45955, F67796 en F93148.
+- Geen harde maat gevonden. Bouwtekeningen en de maten van de bewaarde perronkap staan niet
+  in openbare bronnen (gezocht op het web, 19-12-2026). De schaal komt daarom uit foto GN8177:
+  de camera stond op ooghoogte (hoofden op de horizon), en de afstand van horizon tot maaiveld
+  geeft 72,5 pixels per meter bij de gevel. Zie `[maatstok]` in `gebouw.toml`.
+- Het gebouw is niet symmetrisch: de linkervleugel heeft negen traveeën van 3,1 m, de
+  rechtervleugel zeven van 2,85 m. Dat volgt uit GN44447, GN285 en GN8178.
+- Camera's worden gezocht met `hulp/zoek_camera.py` uit benoemde ijkpunten. De plaats van het
+  midden van de gevel is getoetst met twee schuine foto's uit tegengestelde richting.
+- Grijs volume (`--detail 0 --klei`) over GN8177 gelegd met `hulp/overlay.py`. Daklijn, topgevel,
+  toren, vleugel en de hoek van het rechterpaviljoen vallen samen. Twee dingen bijgesteld op de
+  overlay: de kopse dakvlakken van de middenbouw zijn steiler (63 graden) en de nok ligt op
+  16,1 m; de rechtervleugel is 20 m lang, niet 17,5 m.
+
+**Afwijking na ronde 1:** 18 ijkpunten op GN8177, gemiddeld 0,35 m, grootste 0,7 m
+(pinakel van de rechtervleugel).
+
+**Betrouwbaarheid**
+- A: middenbouw, middenrisaliet, traptoren, rechtervleugel (vorm uit meerdere scherpe foto's; maten B).
+- B: luifel, linkervleugel, linkerpaviljoen.
+- C: rechterpaviljoen, beide eindbouwen, de hele perronzijde met de perronkappen.
+
+**Open vraag over foto's van vóór 1930:** GN44447 en F45954 zijn ouder dan het peiljaar (geen
+eiland, paardentram). Het metselwerk van de gevel is op die foto's gelijk aan GN8177; de luifel
+is er al. Ze zijn gebruikt voor verhoudingen, niet voor de stoffering van het plein.
+
+**Werktijd:** ongeveer 50 minuten. **Rekentijd:** bouwen 0,1 s, werkrender 4 s.
+
+
+## Ronde 2: gevels, plein en tweede standpunt (Claude Fable 5.2, 19-12-2026)
+
+**Gedaan**
+- Het model bouwt nu op detailniveau 2: vensters met dagkanten, glas, kozijnen en roeden,
+  speklagen, hoekblokken, tandlijsten, trapgevels, pinakels, dakkapellen, nokkammen, luifel op
+  gietijzeren kolommen met klok, traptoren met spits. 83.500 driehoeken.
+- Eerste procedurele materialen (baksteen, natuursteen, leien met herstellappen, glas in lood,
+  natte kasseien met plassen). Geen archieffoto als textuur.
+- Plein naar GN8177: met het nieuwe `hulp/grondpunt.py` zijn de voet en de top van de lichtmast,
+  de vakwerkmast van de bovenleiding, de dakrand van het tramhuisje en de kiosk teruggerekend
+  van fotopixels naar meters op het plein. De reclamezuil en de vlaggenmast op GN8177 horen
+  bij een tijdelijke actie en zijn niet nagebouwd.
+- Tweede standpunt: F33007 (van rechts gezien) is geijkt op 18 punten. Dat leverde drie
+  correcties op die één foto niet kon geven:
+  - de toren van het linkerpaviljoen is 2,8 m hoger (spits op 20,6 m);
+  - het middenrisaliet springt 1,2 m naar voren in plaats van 0,6 m. De twee foto's kijken
+    van weerszijden; hun afwijkingen wezen in tegengestelde richting. De maat blijft onzeker:
+    tussen 1,2 en 1,8 m passen beide foto's bijna even goed;
+  - klok, halvensters en top van het risaliet liggen 0,2 tot 0,3 m lager.
+- Rechterpaviljoen: op F93148 staat geen ronde hoektoren maar een vierkante torenuitbouw met
+  spits voor de gevel, en een gestreepte schoorsteen op de gevel. Zo gebouwd; blijft C.
+
+**Afwijking na ronde 2** (ijkpunten, camera gezocht met vaste ooghoogte en zonder rol)
+- GN8177: 18 punten, gemiddeld 19 px van 3972 (ongeveer 0,27 m), grootste 0,55 m (pinakel rechtervleugel).
+- F33007: 18 punten, gemiddeld 13,5 px van 1881 (ongeveer 0,5 m), grootste 0,77 m (top van de topgevel).
+- Daklijn, torens en vensterassen vallen op beide overlays samen. De overlays zelf bevatten
+  de foto en staan daarom alleen in `referenties/_werk/` (niet in git).
+
+**Betrouwbaarheid:** ongewijzigd. A: middenbouw, middenrisaliet, traptoren, rechtervleugel.
+B: luifel, linkervleugel, linkerpaviljoen. C: rechterpaviljoen, eindbouwen, perronzijde.
+
+**Werktijd:** ongeveer 45 minuten. **Rekentijd:** bouwen 0,3 s; werkrender 960 px 6 tot 7 s;
+proefrender 1600 px 11 tot 18 s.
+
+## Ronde 3: materialen, licht en eindrender (Claude Fable 5.2, 19-12-2026)
+
+**Gedaan**
+- Materialen, allemaal procedureel (geen archieffoto als textuur): baksteen met tintverschillen
+  per partij, natuursteen, leien met lichtere herstellappen zoals op GN8177, glas in lood,
+  zink, gietijzer, natte kasseien met plassen.
+- Verwering: roetstrepen van boven naar beneden, donkerder bij de voet, en roet in hoeken en
+  onder lijsten en dorpels (waar de regen niet komt).
+- Licht: ochtend na regen. De bui trekt weg achter het gebouw; een lage zon van links voor
+  geeft strijklicht over de gevel. Dat is een vrije keuze en staat onder `[licht]`.
+- Eindrender vanaf het plein op ooghoogte (1,6 m), 35 mm, met rechte verticalen. Alleen de
+  eindrender krijgt lichte vignettering en filmkorrel (`[nabewerking]`).
+- Derde standpunt: GN44447, bijna recht van voren. Bij zo'n foto zijn afstand en brandpunt
+  niet los van elkaar te bepalen; het brandpunt is vastgezet op 40 mm (aanname).
+- Alle kleuren zijn een interpretatie (de bronnen zijn zwart-wit); keuzes en redenen staan
+  onder `[kleuren]`, allemaal C.
+
+**Afwijking na ronde 3** (ijkpunten, grootste afwijking per foto)
+| Foto | Standpunt | Punten | Gemiddeld | Grootste |
+|---|---|---|---|---|
+| GN8177 | links van het midden | 18 | 19 px van 3972 (0,27 m) | 0,55 m (pinakel rechtervleugel) |
+| F33007 | rechts, kijkend naar links | 18 | 13,5 px van 1881 (0,5 m) | 0,77 m (top van de topgevel) |
+| GN44447 | recht van voren, brandpunt aangenomen | 9 | 44 px van 5376 (0,55 m) | 0,82 m (pinakel rechtervleugel) |
+
+De grootste afwijking over drie standpunten is dus **0,82 m**. Daklijn, torens en vensterassen
+vallen op alle drie de overlays samen.
+
+**Wat nog niet goed is (eerlijk)**
+- De topgevel van het risaliet is vereenvoudigd: op de foto's heeft hij kleine nissen langs de
+  schuine zijden, een boogfries en beeldhouwwerk. Het model heeft trappen en een leeuw als blokken.
+- Geen mensen, voertuigen of trams. De kasseien zijn te regelmatig. Het tramhuisje is een
+  eenvoudig volume.
+- De voorsprong van het risaliet (1,2 m) en alle diepten blijven onzeker.
+
+**Betrouwbaarheid:** ongewijzigd (A: middenbouw, middenrisaliet, traptoren, rechtervleugel;
+B: luifel, linkervleugel, linkerpaviljoen; C: rechterpaviljoen, eindbouwen, perronzijde).
+
+**Werktijd:** ongeveer 35 minuten. **Rekentijd:** werkrender 6 tot 14 s; eindrender 50 tot 100 s.
+
+## Ronde 4: uitvoer en webmodel (Claude Fable 5.2, 19-12-2026)
+
+**Gedaan**
+- `bouw.py` zonder opties bouwt nu alles in `voorbeeld/`: drie vergelijkingsrenders, de
+  eindrender, `betrouwbaarheid.png`, `station.glb` en `station_web.glb`.
+- `station.glb`: het volledige model, 78.849 driehoeken, één object per bouwdeel met de
+  betrouwbaarheid als eigenschap, effen kleur per materiaal. 4,1 MB.
+- `betrouwbaarheid.png`: zelfde standpunt als de eindrender; groen A, geel B, rood C, grijs
+  de omgeving. De kleur komt per bouwdeel uit `gebouw.toml`.
+- `station_web.glb`: 43.687 driehoeken, 13 texturen (hoogstens 2048 x 2048), 8,0 MB,
+  Draco-compressie, JPEG. Materiaal, licht en schaduw zijn per bouwdeel gebakken (48 samples).
+  Vlakken die van buiten nooit te zien zijn (de rugzijde van muren, alles binnen de schil)
+  worden eerst verwijderd; dat scheelt 16.718 vlakken en de helft van de textuurruimte.
+- `index.html`: de kijker is model-viewer 4.0.0 van Google (open bron), geladen van het web.
+  De knop wisselt tussen gewoon beeld en betrouwbaarheidskleuren; licht en schaduw blijven
+  daarbij zichtbaar, de kleur wordt in de browser over de gebakken textuur gelegd.
+- Er zijn geen handgemaakte onderdelen: alles komt uit `bouw.py`. De map `onderdelen/` blijft leeg.
+
+**Getest in de browser** (ingebouwde browser van de Claude-app, Chromium, Mac mini M1, Metal)
+- Het model laadt zonder foutmeldingen. Een volle draai in 5 s gaf 60 beelden per seconde bij
+  850 x 725 pixels; het langste beeld duurde 19 ms. Bij 1183 x 1114 pixels op dubbele dichtheid
+  (met een proefversie van hetzelfde model) 57 beelden per seconde.
+- De knop voor de betrouwbaarheid werkt; het wisselen duurt minder dan een seconde.
+- Let op: de pagina werkt alleen via een webserver, niet door het bestand te openen
+  (bijvoorbeeld `python3 -m http.server` in `voorbeeld/`), en heeft internet nodig voor de kijker.
+
+**Rekentijd van de hele bouw:** 993 s (16,5 minuut). Bouwen 0,3 s; vergelijkingsrenders 63, 68
+en 67 s; eindrender 50 s; betrouwbaarheidskaart 25 s; bakken 719 s (ongeveer 70 s per textuur
+van 2048 pixels). **Werktijd:** ongeveer 40 minuten.
+
+**Volgende stap:** beoordeling door de gebruiker. Wat het model het meest zou helpen is één
+harde maat (zie de open vragen): een meting aan de bewaarde perronkap of een bouwtekening.
+
+## Ronde 5: de topgevel (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: de topgevel gedetailleerder, met nissen en boogfries.
+
+**Gedaan**
+- De topgevel is opnieuw opgemeten op GN8178 (scherp, schuin van links) en F33027 (van dichtbij).
+  Hij bleek anders dan in ronde 2 was gebouwd: het is geen trapgevel. De zijden lopen recht en
+  schuin op, met halverwege één schouder waarop een pinakel staat.
+- Nieuw in het model (`bouwlib/topgevel.py`, maten in `gebouw.toml` bij `middenrisaliet`):
+  - per flank vijf klimmende nissen met zuiltjes ertussen, op een waterlijst op 12,45 m;
+  - een boogfries op de flanken boven de halvensters en een tweede in het midden onder de balkonlijst;
+  - een balkonlijst met balusters, daarboven drie vensters met stenen stijlen (14,6 tot 17,6 m);
+  - bovenin een rij van vijf kleine nissen;
+  - deklijsten langs de schuine zijden, schouders met kruisbloem, een zittend dier op elke hoek;
+  - de bekroning: een blok met medaillon (19,5 tot 20,7 m), twee kruisbloemen, het voetstuk en de leeuw.
+- Het ronde venster is een roosvenster met spaken, geen klok. Dat is zo gebouwd; de klok hangt
+  alleen op de luifel. De sleutels in `gebouw.toml` heten nog `klok_*`.
+- Het webmodel controleert nu fijner welke vlakken van buiten zichtbaar zijn (een raster van
+  meetpunten per vlak); een stuk muur boven het roosvenster viel eerst weg.
+
+**Afwijking:** ongewijzigd op de ijkpunten (GN8177 0,55 m, F33007 0,77 m, GN44447 0,82 m).
+
+**Wat nog niet goed is:** de leeuw en de hoekbeelden zijn blokken die alleen het silhouet geven.
+De breedten van nissen en vensters zijn op 5 cm afgerond. Het beeldhouwwerk in de zwikken en het
+maaswerk in de vensterbogen ontbreken.
+
+**Cijfers:** 88.375 driehoeken; `station.glb` 83.540 driehoeken, 4,3 MB; `station_web.glb`
+47.720 driehoeken, 13 texturen, 8,2 MB. **Rekentijd:** hele bouw 1079 s (eindrender 56 s); het
+webmodel daarna nog eens gebakken in 1144 s. **Werktijd:** ongeveer 40 minuten.
+
+## Ronde 6: spiegelingen in het webmodel (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: ruiten die echt spiegelen en weerspiegelingen in het water op de
+straat, binnen de grenzen van het webprototype.
+
+**Gedaan**
+- **Ruiten.** De glasvlakken zijn uit de gebakken textuur gehaald en hebben een eigen spiegelend
+  materiaal (`webglas_*`). De kijker spiegelt er een rondom-opname van lucht en plein in
+  (`lucht.jpg`, 2048 x 1024, 0,3 MB, gerenderd uit dezelfde scène zonder het gebouw). De spiegeling
+  verschuift mee als het model draait.
+- **Plassen.** Het plein (`webnat_*`) draagt zijn gebakken licht als eigen licht en krijgt daar in
+  de kijker een natte glans overheen. Een masker (1024 pixels, uit de gebakken ruwheid) zegt waar
+  de plassen liggen: daar is het plein voor 60 procent doorzichtig. Onder het plein staat het
+  gebouw nog eens, omgekeerd: dat is het spiegelbeeld dat door de plassen te zien is. Het is
+  hetzelfde gaas (geen extra bestandsgrootte), alleen twee keer getekend.
+- Rond het plein ligt een effen grondvlak, zodat het spiegelbeeld alleen door de plassen te zien
+  is. Om dezelfde reden is de camera begrensd op 86 graden en 190 m.
+- De verhoogde delen van het plein (eiland, stoepen) zijn dekkend gehouden: doorzichtig materiaal
+  schrijft geen diepte en zou het eiland overtekenen. De plassen daar spiegelen alleen de lucht.
+- De knop voor de betrouwbaarheid werkt ook op de nieuwe materialen; het spiegelbeeld kleurt mee.
+
+**Binnen de grenzen van het webprototype**
+| Grens | Waarde |
+|---|---|
+| Hoogstens 200.000 driehoeken | 47.720 in het bestand, 95.284 op het scherm (met het spiegelbeeld) |
+| Texturen hoogstens 2048 x 2048 | 13 gebakken texturen (2048 of 1024), één masker van 1024, omgeving 2048 x 1024 |
+| Hoogstens 15 MB | `station_web.glb` 8,7 MB plus `lucht.jpg` 0,3 MB |
+| Compressie | Draco voor de geometrie, JPEG voor de texturen, PNG voor het masker |
+
+**Getest in de browser** (ingebouwde browser van de Claude-app, Chromium, Mac mini M1, Metal)
+- Een volle draai in 5 s: 60 beelden per seconde bij 1183 x 1174 pixels op dubbele dichtheid;
+  het langste beeld duurde 18 ms. Het spiegelbeeld kost dus geen merkbare snelheid.
+- De knop wisselt in 1,1 s (eerste keer; daarna direct).
+- Eén waarschuwing in de console: de kijker zoekt in `lucht.jpg` naar HDR-gegevens en gebruikt
+  daarna het gewone beeld. Dat is onschuldig.
+
+**Wat het niet is (eerlijk)**
+- De ruiten spiegelen de opname van lucht en plein, niet de lichtmast, het tramhuisje of elkaar.
+- Het spiegelbeeld in de plassen is even sterk onder elke hoek; echt water spiegelt sterker
+  naarmate je er vlakker over kijkt.
+- Het glas-in-loodpatroon van de halvensters is uit het webmodel verdwenen; de roeden zijn er nog.
+- De eindrender (Cycles) had al echte spiegelingen en is niet veranderd.
+
+**Rekentijd:** webmodel bakken 760 s; een proef op halve resolutie met 2 samples 100 s
+(`--bakschaal 0.5 --baksamples 2`). **Werktijd:** ongeveer 35 minuten.
+
+## Ronde 7: afstemming met het interieur (Claude Fable 5.2, 19-12-2026)
+
+Het interieur wordt door een andere agent gebouwd in issue 2, op de branch
+`gebouw/G0228-station-interieur`. In issue 2 stonden drie vragen aan de buitenkant. Die zijn verwerkt.
+
+**Gedaan**
+- **Speklagen door de hal.** De bovenwanden van het risaliet (boven de goot van de middenbouw)
+  kregen de banden van de hele gevel mee, ook de banden die onder die wand lagen. `geo.gevel`
+  tekent een band nu alleen als hij binnen het vlak valt.
+- **Hoofddak achter het roosvenster.** Het schilddak van de middenbouw liep als één vlak door het
+  dwarsdak van het risaliet. Het deel dat binnen het dwarsdak valt is weggeknipt
+  (`station.knip_buiten`). Van buiten is er niets veranderd: gecontroleerd van boven, voor en achter.
+- **Roosvenster.** Het is nu een echte ronde dagopening in de gevel (28 cm diep) met het
+  maaswerk vlak voor het glas. `geo.gevel` kent daarvoor een opening met `rond = true`.
+- **Bovenlichten.** GN11218 (onder de luifel) laat boven elke deur een glas-in-loodvenster in
+  drie lichten zien. Toegevoegd boven de drie deuren van het risaliet (3,9 tot 5,7 m). De
+  bovenkant valt buiten de foto en is geschat; de breedte is die van de deur. Een ronde
+  wijzerplaat boven de deur is aan de buitenkant niet te zien.
+- **Doorzichtig glas.** Nieuwe schakelaar `[schil] glas_doorzichtig` in `gebouw.toml`, standaard
+  uit. De buitenkant rekent met donker spiegelend glas, omdat de schil van binnen leeg is; het
+  interieur kan de schakelaar aanzetten voor daglicht en een doorkijk.
+- De deuren zijn dicht gebleven.
+
+**Voor het interieur gewijzigd sinds commit 3f22396** (ook gemeld in issue 2)
+- `middenrisaliet`: `hoogte_lijst_m` 14,3 naar 14,15; `top_breedte_m` 1,2 naar 1,7;
+  `hoogte_bekroning_m` 21,1 naar 21,8; de velden `gevelraam_stap_m`, `gevelraam_top_m` en
+  `schouderpinakel_x_m` zijn vervallen; `gevelraam_dorpel_m` is nu 14,6 en er is
+  `gevelraam_geboorte_m`. Nieuwe openingen: het roosvenster en drie bovenlichten.
+- Geen bouwdeel is hernoemd; breedte, diepte, vloer, goot en nok van de bouwdelen zijn gelijk.
+
+**Afwijking:** ongewijzigd (GN8177 0,55 m, F33007 0,77 m, GN44447 0,82 m).
+
+**Cijfers:** 88.709 driehoeken; `station.glb` 83.950 driehoeken; `station_web.glb` 95.716
+driehoeken op het scherm, 8,8 MB; `voorbeeld/` samen 28,7 MB (grens voor de buitenkant: 30 MB).
+In de browser 60 beelden per seconde, langste beeld 19 ms. **Rekentijd:** hele bouw 1370 s,
+waarvan bakken 1080 s. **Werktijd:** ongeveer 30 minuten.
+
+## Ronde 8: samenvoegen met het interieur en een demo (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker, omdat de agent van het interieur door zijn tegoed heen was.
+
+**Gedaan**
+- `gebouw/G0228-station-interieur` (882c868) is samengevoegd in `gebouw/G0228-station`. Dat ging
+  zonder conflicten. Het interieur heeft een eigen logboek: `LOGBOEK_INTERIEUR.md`.
+- In de werkmap van de interieur-agent stond nog niet vastgelegd werk van zijn laatste ronde:
+  negen regels code, een nieuw `interieur.glb` en nieuwe eindbeelden (hal, kapiteel, hanglamp,
+  venster en de drie fotovergelijkingen). Dat is overgenomen. Zijn werkmap is niet gewijzigd.
+- Samengevoegd brak de bouw op de pascontrole van het interieur: het nieuwe roosvenster steekt
+  boven het plafond van de hal uit. `interieur.wand` slaat een opening nu over als hij boven het
+  plafond uitkomt. De pasproef slaagt weer: 249.687 vlakken binnen de schil, negen openingen in
+  het risaliet (drie deuren, drie halvensters, drie bovenlichten).
+- `interieur_web.glb`: lichte versie van het interieur voor de kijker (`hulp/licht_interieur.py`).
+  Het volledige model tekent 1.535.683 driehoeken, vooral door twintig leeuwenkoppen van elk
+  36.615. De webversie heeft er 184.981 en is 0,8 MB.
+- `index.html` is een demopagina voor de telefoon: één kijker met een schakelaar tussen buiten
+  en de hal van binnen (er is steeds maar één model geladen), daaronder de beelden.
+- Gepubliceerd via GitHub Pages vanaf de branch `gh-pages`. `hulp/publiceer.sh` maakt de inhoud
+  van die branch uit `voorbeeld/`: alleen de twee webmodellen, de omgeving en de beelden als JPEG.
+  De repository is daarvoor publiek gemaakt, na controle: geen archieffoto ooit in git, geen
+  sleutels of wachtwoorden, en alle commits dragen het noreply-adres van GitHub.
+
+**Wat nog niet klopt (eerlijk)**
+- Het roosvenster is van binnen niet te zien: de hal is daar nog niet hoog genoeg. Het dak
+  erachter is vrij; de middelste travee moet tot in het dwarsdak worden opgetrokken.
+- De eindbeelden van het interieur zijn gerenderd vóór de laatste wijziging aan de schil. De
+  bovenlichten boven de deuren staan er dus nog niet op.
+- Het interieur in de kijker heeft geen ingebakken licht (effen kleuren). De spiegelingen en
+  het gebakken licht van de buitenkant heeft het niet.
+- De demo is getest in de ingebouwde browser op de Mac mini in telefoonformaat, niet op een
+  echte telefoon.
+
+**Werktijd:** ongeveer 45 minuten.
+
+## Ronde 9: de hal met wijzerplaat en een gebakken interieur (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: de hal miste in de kijker texturen en licht, en het ronde venster
+was van binnen niet te zien. De code van het interieur is van de andere agent (issue 2); deze
+ronde bouwt daarop voort. Zie ook `LOGBOEK_INTERIEUR.md`.
+
+**Bevinding uit F33161.** Het ronde venster is van binnen een doorschijnende wijzerplaat met
+Romeinse cijfers en een ster in het midden, direct boven het middelste halvenster, onder een
+hoog gewelf. In ronde 5 schreef ik "een roosvenster, geen klok": dat was te stellig en is in
+`gebouw.toml` rechtgezet. Dezelfde foto laat de bovenlichten boven de windvang zien.
+
+**De hal**
+- De middelste strook van de hal ligt onder het dwarsdak van het risaliet. Het gewelf blijft
+  daar nu over de hele diepte hoog, en de nis van het risaliet loopt op tot 13,65 m.
+- De wijzerplaat heeft een binnenopening met een natuurstenen rand, twee ijzeren ringen, de
+  uren als streepjes en een ster. De cijfers zelf zijn niet uitgeschreven.
+- De bakstenen bovenwand van het risaliet staat op de scheibogen van de hal en was van binnen
+  onbepleisterd zichtbaar. Hij is aan beide kanten gepleisterd tot aan het gewelf.
+- De galerij ligt weer onder de hoge vensters; de bovenlichten boven de deuren liggen eronder.
+- De pascontrole rekent in de middelste strook met het dwarsdak. Pasproef: 252.016 vlakken
+  binnen de schil.
+
+**Het interieur in de kijker** (`interieur_web.glb`, `uitvoer.bak_interieur_web`)
+- Materiaal, licht en schaduw zijn per gaas in één textuur gebakken, zoals bij de buitenkant.
+- Van 1.465.827 naar 193.484 driehoeken op het scherm. De leeuwenkoppen en voluten (samen ruim
+  een miljoen) zijn sterk ingeklapt; bij het strakke werk zijn eerst vlakke stukken samengevoegd
+  en is daarna per gaas licht ingeklapt. De loketten zijn niet ingeklapt: de borden vielen
+  anders weg. Eerdere poging met één factor voor alles gaf rafelige bogen en houtwerk.
+- De wachtkamer en het buffet doen in de kijker niet mee: vanuit de hal zijn ze niet te zien.
+- Bakken belicht de kant waar de normaal naar wijst. Vlakken die met hun rug naar de hal staan
+  (schildmuren, de kap van de loketten) worden eerst gekeerd, anders worden ze zwart.
+
+| Grens van het prototype | Interieur in de kijker |
+|---|---|
+| Hoogstens 200.000 driehoeken | 193.484 op het scherm |
+| Texturen hoogstens 2048 x 2048 | 11 texturen, 2048 of 1024 |
+| Hoogstens 15 MB | 7,3 MB |
+
+**Ruimte in `voorbeeld/`.** De drie vergelijkingsbeelden en de betrouwbaarheidskaart van de
+buitenkant zijn teruggebracht tot een palet van 240 kleuren (van 12 naar 3 MB), met de functie
+die het interieur daarvoor al had. De eindrender van buiten is ongemoeid.
+
+**Wat nog niet goed is (eerlijk)**
+- Alle twaalf beelden van de hal zijn opnieuw gerenderd met de opgetrokken hal (ongeveer
+  2,5 minuut per beeld). In de doorsnede staat nog "Hart roosvenster"; dat is de wijzerplaat.
+- De kap van de loketten is van boven donker: hij staat onder de galerij, in de schaduw.
+- Het interieur in de kijker spiegelt niet; het is mat gebakken.
+- Niet getest op een echte telefoon.
+
+**Rekentijd:** interieur bakken 683 s; proef op halve resolutie 90 s. **Werktijd:** ongeveer 80 minuten.
+
+## Ronde 10: de demopagina (Claude Fable 5.2, 19-12-2026)
+
+Op verzoek van de gebruiker: de ervaring van de pagina verbeteren met de vormtaal van de
+doorsnede (`interieur_doorsnede.png`) als uitgangspunt, en gebaren en animaties nalopen.
+Alleen `voorbeeld/index.html` is gewijzigd.
+
+**Vormtaal, naar de doorsnede**
+- Lichtgrijs blad, dunne schreefloze letters (Gill Sans waar het toestel die heeft), een
+  opschrift in kleine kapitalen (NIJMEGEN / G0228 ... 1894) en haarlijnen met een naam links
+  en een maat rechts. Koppen en cijfers gebruiken dat patroon; er is een blad "Hoogten" bij
+  gekomen met de peilmaten uit `gebouw.toml`.
+
+**Gebaren**
+- Gevonden fout: op een telefoon kon je in de hal niet omhoog kijken. Verticaal vegen scrolt
+  de pagina, en dat moet zo blijven, anders zit je vast in de kijker. Opgelost met vaste
+  standpunten boven in de kijker (buiten: plein, topgevel, van boven, perron; binnen:
+  loketten, wijzerplaat, ingang, gewelf) en een volledig-schermstand waarin alle bewegingen
+  van de kijker zijn.
+- In de hal volgt de wand nu de vinger. De kijker draait standaard om een punt, zodat de wand
+  tegen de vinger in bewoog en drie keer te snel. Het draaigevoel is omgekeerd en volgt de
+  kijkhoek (gevoel = min de kijkhoek gedeeld door 360), ook na in- of uitzoomen.
+- Verschuiven met twee vingers staat uit: het model blijft op zijn plaats.
+- De beeldstroken gebruiken het eigen scrollen van de browser met vaste rustpunten, en een
+  teller (3 / 10). Geen zelfgebouwd sleepgedrag.
+
+**Telefoongevoel**
+- Geen grijze tikflits, directe drukreactie op elke knop, raakvlakken van minstens 44 pixels,
+  knoptekst is niet te selecteren, hover alleen waar een muis is, randen houden rekening met
+  de inkeping en de thuisbalk, hoogten in `svh` en `dvh`, de hulptekst houdt ruimte vrij
+  zodat de pagina niet verspringt bij het wisselen.
+
+**Animaties: elk met een reden, anders niet**
+- Drukreactie op knoppen (120 ms). Het vlak onder Buiten / De hal schuift mee (220 ms).
+- De legenda groeit uit haar knop en sluit sneller dan ze opent (200 en 130 ms).
+- Wisselen van model: het oude vervaagt, het nieuwe komt op als het geladen is.
+- Een gekozen standpunt: de camera glijdt erheen; een nieuwe sleepbeweging neemt het over.
+- Bij het scrollen wordt per blad één keer de haarlijn getrokken en komt de regel erbij.
+- Alleen `transform`, `opacity` en `clip-path`; overgangen in plaats van keyframes; niets
+  op toetsenbordacties. Bij "minder beweging" blijft alleen vervagen over.
+
+**Niet geverifieerd**
+- Op een echte telefoon is niets getest. Tikflits, plakkende hover, inkeping en het gevoel
+  van de gebaren zijn daar pas te beoordelen.
+- De ingebouwde browser vertraagt animaties als het paneel op de achtergrond staat; duur en
+  verloop van de overgangen zijn uit de code beoordeeld, niet op gevoel.
+
+## Ronde 11: de schil naar de bestektekeningen (Claude Fable 5.2, 20-12-2026)
+
+Er zijn bouwtekeningen gevonden: de bestektekeningen van 1892 (rijksbestek 1034), gescand door Het
+Utrechts Archief (toegang 959, inv. 3201-3224). Ze staan in `referenties/tekeningen/` (niet in git).
+Deze ronde is fase 1 van de herbouw: alleen de schil. Gevels, bijgebouwen, perronkap, materialen
+en alle beelden volgen in fase 2.
+
+**Gemeten** met het nieuwe `hulp/meet_tekening.py` (uitsnede met meterraster; plaats van lijnen):
+plattegrond 959-3203, voorgevel 3205, perrongevel 3206, eindgevels 3207, kapplan 3204, doorsnede GH 3209.
+De maatlat op de bladen is nagemeten: 59 pixels per meter bij 1:100. Blad 3207 is dichterbij
+gefotografeerd (80,8 pixels per meter); `tekeningen.json` geeft daar ten onrechte 59.
+
+**Wat de tekeningen veranderen**
+| Onderdeel | Was (uit foto's) | Nu (tekening) |
+|---|---|---|
+| Schaal van het geheel | ooghoogte 1,65 m op GN8177 | ongeveer 13 procent groter; 112,9 m lang (kranten 1894: 113 m) |
+| Middenbouw, breedte en diepte | 28,0 bij 16,0 m | 30,6 bij 15,5 m |
+| Goot en dakknik middenbouw | 11,2 en 16,1 m | 12,9 en 18,5 m |
+| Risaliet, breedte en uitsprong | 9,5 en 1,2 m | 11,2 en 3,0 m |
+| Leeuw op de topgevel | 23,15 m | 26,1 m |
+| Dwarsdak van het risaliet | afgewolfd, tot halverwege | nok 22,3 m, loopt door tot een tweede topgevel aan het perron |
+| Vloer boven het trottoir | 0,70 m | 0,75 m; het perron ligt op 0,70 m |
+| Vleugels, voorgevel en diepte | 3,0 m terug, 10 m diep | 1,45 m terug, 14,05 m diep |
+| Vleugeldak | goot 6,3, nok 9,7 | goot 7,25 (perron 7,85), knik 10,3, top 11,3 m |
+| Rechtervleugel | 7 assen | 8 assen; ingang post op de vierde |
+| Hoekgebouwen | goot 10,2, nok 15,2 | goot 12,0, nok 17,7 (haaks op de gevel), dakkapelgevel 19,0 m |
+| Toren rechter hoekgebouw | vierkante uitbouw aan de voorkant | ronde traptoren halverwege de noordelijke eindgevel |
+| Eindbouwen | twee geschatte volumes | vervallen; het zijn losse bijgebouwen (fase 2) |
+| Perronzijde | geschat | rij deuren op het stramien, bovenvensters, topgevel |
+
+De assen van vensters en deuren liggen op een stramien: x = plus of min (16,55 + 3,29 k) m, gelijk aan
+voor- en perronzijde.
+
+**De twee punten die om controle vroegen**
+- *Nokhoogte.* De 16,1 m in het model was de knik van het dak op de oude schaal. Op de schaal van
+  de tekening is dat 18,4 m; de tekening geeft 18,5 m. Geen verschil in ontwerp, alleen in schaal.
+- *Uitsprong van de ingangspartij.* Drie bladen geven onafhankelijk ongeveer 3 m (plattegrond 3,05;
+  doorsnede 2,6 tot 3,0; kapplan 2,7). De 1,2 m kwam uit een zwakke proef op twee schuine foto's.
+  Met 3,0 m vallen de ijkpunten op het risaliet (klok, vensters, top) binnen 0,05 tot 0,36 m.
+  De KLM-luchtfoto 809779 (1930-1940) laat het risaliet ver uitspringen, met een eigen dwarsdak.
+
+**Getoetst aan de foto's** (camera opnieuw gezocht, ooghoogte vast op 1,7 m)
+| Foto | Punten | Gemiddeld | Grootste afwijking | Was |
+|---|---|---|---|---|
+| GN8177 | 15 | 14,8 px van 3972 | 0,57 m | 0,55 m |
+| F33007 | 18 | 10,9 px van 1881 | 0,83 m (klok op de luifel) | 0,77 m |
+| GN44447 | 9 | 50,6 px van 5376 | 1,33 m | 0,82 m |
+
+Dit is zonder bijstellen, rechtstreeks uit de tekening. Het doel (kleiner dan 0,82 m) is dus nog
+niet gehaald. Wat opvalt: de top van de windvaan van de traptoren zit op beide foto's 0,8 m lager
+dan op de tekening (29,8 m), en de klok op de luifel zit op een andere plaats dan ik hem heb gezet.
+Drie ijkpunten zijn vervallen omdat ze bij de nieuwe vorm niet meer eenduidig zijn (lijst van het
+risaliet, voet van de stoep, rand van de luifel). GN44447 is bijna frontaal; daar is het brandpunt
+een aanname en moeten de punten opnieuw worden aangewezen.
+
+**Wat nog niet klopt (eerlijk)**
+- De camera van GN8177 kwam veel dichterbij uit dan voorheen (41 m met 24 mm in plaats van 77 m
+  met 45 mm). Beide passen op de middenbouw; ijkpunten op de hoekgebouwen moeten dit beslissen.
+- De verticale luchtfoto van 1936 is te onscherp om er de uitsprong of de dakvormen op te toetsen;
+  de KLM-foto's zijn daarvoor gebruikt, op het oog.
+- De omgeving (plein, tramhuisje, masten) is alleen met 1,14 vermenigvuldigd en nog niet opnieuw
+  ingemeten. De bijgebouwen ontbreken. De perronkap is nog een eenvoudig boogdak.
+- Alle beelden, `station.glb` en het webmodel in `voorbeeld/` zijn nog van vóór deze ronde, en de
+  demopagina ook. De gezamenlijke bouw met `--interieur` breekt tot het interieur de nieuwe maten volgt.
+- De eindgevels geven de goot van de hoekgebouwen 0,4 m lager dan de voorgevel; de voorgevel is aangehouden.
+
+**Betrouwbaarheid:** A voor middenbouw, risaliet, traptoren, beide vleugels en beide hoekgebouwen
+(tekening, bevestigd door de KLM-luchtfoto en de pleinfoto's); B voor de luifel en de perronzijde
+(alleen tekening).
+
+**Cijfers:** 93.712 driehoeken op detail 2. **Werktijd:** ongeveer 2,5 uur, vooral meten.
+
+## Ronde 12: fase 2, bijgebouwen, materialen en alle beelden opnieuw (Claude Fable 5.2, 20-12-2026)
+
+**Camera's bijgesteld**
+- Op GN8177 is een ijkpunt op het noordelijke hoekgebouw toegevoegd: het achterste eind van de nok.
+  Eerst las ik dat punt als het voorste eind; dan paste geen enkele camera. Vanaf het plein gezien
+  ligt het achterste eind links van het voorste. Daarmee is ook de camera beslist: 47 m van de
+  gevel, 27 mm (was in ronde 10: 77 m en 45 mm op de oude schaal).
+- Bijgesteld naar de foto's: de nok van de hoekgebouwen van 17,7 naar 18,3 m (zo staat hij ook op de
+  eindgevels 959-3207), de pinakel van het topgeveltje op de rechtervleugel van 14,3 naar 13,7 m, en
+  de top van de windvaan van de traptoren van 29,8 naar 29,0 m (foto gaat voor tekening).
+- De klok op de luifel staat op de dakrand; het ijkpunt stond halverwege het dakvlak.
+
+| Foto | Punten | Gemiddeld | Grootste afwijking | Ronde 10 |
+|---|---|---|---|---|
+| GN8177 | 16 | 13,6 px van 3972 | 0,77 m (nok noordelijk hoekgebouw) | 0,55 m |
+| F33007 | 18 | 8,5 px van 1881 | 0,79 m (spits zuidelijke toren) | 0,77 m |
+| GN44447 | 9 | 46 px van 5376 | 1,02 m (pinakel rechtervleugel) | 0,82 m |
+
+Twee van de drie zitten onder de 0,82 m, GN44447 niet. Die foto is ouder en bijna frontaal; de negen
+punten zijn grof aangewezen en het brandpunt is een aanname. Het gemiddelde is op GN8177 en F33007
+beter dan het ooit was, zonder dat een maat van de tekening naar de foto is gebogen (op de drie
+hierboven na). Het doel "kleiner dan 0,82 m op alle drie" is dus niet gehaald.
+
+**Bijgebouwen en perronkap**
+- `douanegebouw` (zuid) en `bestelgoederengebouw` (noord) als volume met de juiste omtrek, dakvorm en
+  trapgevels: omtrek uit de situatie 959-3201, hoogten uit 959-3214 en 959-3213. Ze liggen 14 tot
+  16 m terug, langs het perron. De gevels zijn een regelmatige rij vensters, niet de getekende indeling.
+- `ketelhuis` met fabrieksschoorsteen: omtrek uit de situatie, hoogten geschat (C). Blad 959-3215 is niet gemeten.
+- Overkapping hoofdperron: tussen de twee bijgebouwen, 113 m, tegen de perrongevel; aanzet, top en
+  overspanning naar de maatcijfers van 959-3221. Het is een boogdak met spanten en een glasstrook;
+  de vakwerkspanten en kolommen van de detailbladen zijn niet nagebouwd. De kap van het
+  middenperron is alleen een massa (C).
+
+**Materialen, opnieuw** (alles procedureel, geen foto of tekening als textuur)
+- Baksteen: elke steen een eigen tint en glans, hard gebakken donkere stenen en een enkele bleke,
+  bakplekken, lagen die een fractie golven, voegen die niet overal even breed en diep zijn, een
+  enkele afgebroken hoek, en lappen die met een lichtere steen en voeg zijn hersteld.
+- Natuursteen en hardsteen: aders, putjes, roet onder lijsten, lichte banen waar regen afspoelt,
+  groene aanslag op vlakken naar het noorden en bij de plint.
+- Leien: elke lei ligt iets anders, een paar vervangen (lichter) en een enkele ontbrekende, de
+  herstellappen van de foto's, mos op de noordkant.
+- Glas: glas in lood per ruitje een andere spiegeling en een enkele doffe ruit; blank glas golft.
+  Stopverfranden zijn niet gemaakt.
+- Hout en ijzer: verflagen, slijtage tot op het hout bij drempels en op handhoogte, roest bij
+  gietijzer waar water blijft staan. Zink met patina, witte uitslag en felsnaden.
+- Nieuwe kleurkeuzes staan onder `[kleuren]` (herstelsteen, aanslag, kaal hout), alle C.
+
+**Opnieuw gemaakt:** de drie vergelijkingen, de eindrender (nieuw standpunt, 58 m voor de gevel),
+de betrouwbaarheidskaart, `station.glb` (nu met Draco, 0,7 MB) en `station_web.glb`.
+
+| Grens van het webprototype | Waarde |
+|---|---|
+| Hoogstens 200.000 driehoeken | 182.388 op het scherm (met het spiegelbeeld) |
+| Texturen hoogstens 2048 x 2048 | 14 gebakken texturen |
+| Hoogstens 15 MB | 11,1 MB plus 0,3 MB omgeving |
+
+In de browser (ingebouwde browser, Mac mini M1): 60 beelden per seconde bij 1183 x 833 en in
+telefoonformaat (375 x 550 op dubbele dichtheid), langste beeld 19 ms. `voorbeeld/` is 37,2 MB.
+
+**Wat nog niet klopt (eerlijk)**
+- De gevels zijn in deze ronde niet verder gedetailleerd. Ontbreken nog: de dakkapellen met
+  topgevel op de zijschilden van de middenbouw, de dakkapellen op de hoekgebouwen, de werkelijke
+  indeling van de eindgevels (deuren, de verspringing bij de noordelijke toren) en van de bijgebouwen.
+- De omgeving is niet opnieuw ingemeten: plein, tramhuisje, masten en lantaarn staan op de oude
+  plaats maal 1,14. De eindrender is daardoor niet te vergelijken met een foto op het niveau van het plein.
+- De herstelde plekken, de aanslag en de slijtage zijn verzonnen op een aannemelijke plaats; geen
+  foto is scherp genoeg om ze aan te wijzen.
+- De hal van binnen in `voorbeeld/` en op de demopagina is nog het model van vóór de tekeningen.
+- Niet getest op een echte telefoon.
+
+**Betrouwbaarheid:** A: middenbouw, risaliet, traptoren, vleugels, hoekgebouwen. B: luifel,
+perronzijde, douanegebouw, bestelgoederengebouw. C: ketelhuis.
+
+**Rekentijd:** hele bouw 1233 s (vergelijkingen 80 s per stuk, eindrender 65 s, bakken 902 s).
+**Werktijd:** ongeveer 2 uur.
+
+## Ronde 13: dakkapellen en noordelijke eindgevel (Claude Fable 5.2, 20-12-2026)
+
+Kleine ronde op de gevels, daarna alles opnieuw gebouwd.
+- Middenbouw: twee dakkapellen met puntdak op elk zijschild, op 4,2 en 12,3 m van de voorgevel
+  (doorsnede GH, 959-3209). De topgeveltjes die de tekening daar toont zijn vereenvoudigd tot een puntdak.
+- Hoekgebouwen: twee kleine dakkapellen op elk lang dakschild (zuidelijke eindgevel 959-3207 en
+  luchtfoto 809779; de plaats is bij benadering).
+- Noordelijke eindgevel: twee deuren met bovenlicht en één venster op de begane grond, en geen
+  bovenvenster naast de toren (959-3207). De zuidelijke eindgevel houdt drie vensters per laag.
+- Nieuw `hulp/verklein_beelden.py`: brengt de vergelijkingsrenders en de betrouwbaarheidskaart
+  terug tot een palet, zodat `voorbeeld/` onder de 40 MB blijft. Draaien na elke volledige bouw.
+
+Webmodel: 182.688 driehoeken op het scherm, 14 texturen, 11,1 MB. `voorbeeld/` 37,2 MB.
+De afwijking op de overlays is niet veranderd (0,77 / 0,79 / 1,02 m). Wat nog niet klopt staat
+bij ronde 12 en geldt nog, behalve de dakkapellen en de noordelijke eindgevel.
+**Rekentijd:** 1212 s. **Werktijd:** ongeveer 20 minuten.
+
+## Ronde 14: de overlays (Claude Fable 5.2, 20-12-2026)
+
+Het doel uit de opdracht was een grootste afwijking kleiner dan 0,82 m op alle drie de overlays.
+Na ronde 12 haalde GN44447 dat niet (1,02 m). Twee oorzaken, allebei in het model of de tijd, niet
+in de camera:
+- **Dakvoet van de traptoren.** Op alle drie de foto's ligt die hoger dan de 17,3 m die ik van de
+  tekening las (0,3 m op GN8177, 0,55 m op F33007, 1,0 m op GN44447). Hij staat nu op 17,6 m. Dat
+  is binnen de afleesfout van de tekening (0,2 tot 0,3 m).
+- **Pinakel van het topgeveltje op de rechtervleugel.** Op de oudere foto GN44447 zit hij 1,0 m
+  hoger dan op de foto's van de jaren dertig, en past hij bij de 14,3 m van de tekening. Op GN8177
+  en F33007 is hij 13,7 m. Het model volgt het peiljaar; op GN44447 is het punt als ijkpunt vervallen.
+  Of de pinakel is ingekort of vervangen, is niet bekend.
+
+| Foto | Punten | Gemiddeld | Grootste afwijking | Ronde 10 |
+|---|---|---|---|---|
+| GN8177 | 16 | 13,2 px van 3972 | 0,79 m | 0,55 m |
+| F33007 | 18 | 8,0 px van 1881 | 0,78 m | 0,77 m |
+| GN44447 | 8 | 35,8 px van 5376 | 0,73 m | 0,82 m |
+
+De grootste afwijking over de drie is nu 0,79 m (was 0,82 m). Het gemiddelde is op alle drie beter
+dan in ronde 10. Vier maten zijn in totaal van de tekening naar de foto's bijgesteld (nok
+hoekgebouwen, pinakel rechtervleugel, windvaan en dakvoet traptoren); alle andere komen rechtstreeks
+van de tekening. Daarna is alles opnieuw gebouwd.
+
+Webmodel na deze ronde: 182.752 driehoeken op het scherm, 14 texturen, 11,1 MB. `voorbeeld/` 37,2 MB.
+Op de vergelijking met GN44447 staat het tramhuisje nog voor de linkervleugel; de omgeving is niet
+opnieuw ingemeten (zie ronde 12). **Rekentijd:** 1220 s. **Werktijd:** ongeveer 30 minuten.
+
+## Ronde 15: de eindgevels naar de tekening (Claude Fable 5.2, 20-12-2026)
+
+De opdracht vraagt dat de eindgevels de tekeningen volgen. Na ronde 13 gold dat alleen voor de
+begane grond van de noordelijke. Beide gevels zijn nu naast blad 959-3207 gelegd (80,8 px/m) en
+van voren gerenderd.
+
+| | Tekening | Model vóór deze ronde | Nu |
+|---|---|---|---|
+| Zuid, begane grond | drie vensters | drie vensters | drie vensters |
+| Zuid, verdieping | blinde nis, venster, blinde nis | drie vensters | blinde nis, venster, blinde nis |
+| Zuid, dak | grote dakkapel in het midden, twee kleine hoog | twee middelgrote | zoals de tekening |
+| Noord, begane grond | deur, toren, dubbele deur, venster | zoals de tekening | ongewijzigd |
+| Noord, verdieping | niets, venster, blinde nis | niets, venster, venster | zoals de tekening |
+| Noord, dak | één grote dakkapel | twee middelgrote | één grote |
+
+De assen van de vensters zijn niet verschoven: op de gevel lees ik 2,95 / 7,5 / 12,05 m van de
+voorgevel, het model houdt de 3,2 / 7,7 / 12,3 m van de plattegrond (verschil binnen de afleesfout
+van dit blad, en de plattegrond gaat voor).
+
+**Wat op de eindgevels nog niet klopt**
+- Noord: de toren is over de volle hoogte rond. Op de tekening staat hij tot de band op een
+  rechthoekige onderbouw met twee steunberen, en heeft hij smalle vensters. Het bovenvenster in het
+  midden is op de tekening tweelaags met drie lichten; in het model een gewoon venster.
+- Zuid en noord: de lisenen met muurankers tussen de assen, de kelderlichten en de regenpijpen ontbreken.
+- De dakkapellen op het schild naar de vleugel zijn gespiegeld van de eindgevel; daar is geen tekening van.
+- Zuid: de grote schoorsteen staat op de plaats van de tekening (11,4 m van de voorgevel, tekening 11,5 m), maar is in het model 19,5 m hoog tegen 18,4 m op de tekening. De tweede schoorsteen bij de nok (op 3,7 m) ontbreekt.
+
+Verder geldt de lijst van ronde 12 nog: omgeving niet opnieuw ingemeten, bijgebouwen met een
+regelmatige rij vensters, ketelhuis geschat, perronkap zonder vakwerkspanten, hal op de demopagina
+nog het oude model, niet getest op een echte telefoon.
+
+Webmodel na deze ronde: 182.458 driehoeken op het scherm, 14 texturen, 11,1 MB. `voorbeeld/` 37,2 MB.
+De overlays zijn niet veranderd (0,79 / 0,78 / 0,73 m): op de eindgevels ligt geen ijkpunt.
+**Rekentijd:** 1219 s. **Werktijd:** ongeveer 40 minuten.
+
+## Ronde 16: het licht (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: een ronde met realistisch licht, met echte ray tracing, daarna ingebakken zodat het
+model snel blijft.
+
+**Wat er al was.** Het webmodel werd al gebakken met de padvolger van Blender (Cycles): per bouwdeel
+één textuur met materiaal, zonlicht, hemellicht en weerkaatst licht. Dat het er vlak uitzag, lag
+niet aan de methode maar aan vijf dingen eromheen. Die zijn in deze ronde aangepakt.
+
+| Wat | Was | Nu |
+|---|---|---|
+| Plaats van de zon in de hemel | De heldere kant van de hemel lag achter het gebouw, gespiegeld ten opzichte van de zonlamp: het hemelmodel van Blender telt de draaiing vanaf +Y, ons bestand vanaf het plein (-Y) | Hemel en zon aan dezelfde kant |
+| De zon zelf | Losse lamp, sterkte 8 en kleur met de hand gekozen | De zonneschijf van het hemelmodel (meervoudige verstrooiing): sterkte en kleur volgen uit de weg door de dampkring bij 19 graden zonshoogte |
+| Lucht | Veel nevel (aerosol en stof 2,5): zacht, plat licht | Schone lucht na regen (1,0), een dunne sluier laat 80% van de zon door, schijf 1,2 graden: scherpe slagschaduwen |
+| Wolken | Overal even donker | Aan de zonkant 80% lichter; de bui hangt donker achter het gebouw; een opening rond de zon |
+| Weerkaatsingen | Hoogstens 3 diffuse | 8 diffuse, 12 in totaal: licht van het plein komt onder de luifel |
+| Kleurweergave van het bakken | Eigen eenvoudige kromme (Reinhard), anders dan de renders | Dezelfde als de renders (AgX, zelfde belichting): Blender bewaart het bakbeeld zoals een render |
+| Bakken | 48 samples | 128 samples, met ruisonderdrukking |
+| Kap van het hoofdperron | Glasstrook van dicht donker materiaal met een dicht beschot eronder: geen daglicht, het perron was bijna zwart | Glas dat daglicht doorlaat (45% recht, de rest verstrooid), geen beschot onder het glas |
+| Pixels van de textuur | Gelijk verdeeld naar oppervlak: aan de perronzijde ging 89% naar perron en kap | Per materiaal een gewicht (`[web].texeldichtheid`): gevels krijgen meer |
+| Achtergrond in de kijker | Egaal grijs verloop | De hemel van `[licht]` als rondom-beeld (`hemel.jpg`, 4096 px) |
+
+Gemeten aan de wereld zelf (rondom-render, `lucht_sterkte` 0,16):
+
+| | Oud | Nu |
+|---|---|---|
+| Zon, loodrecht (rood / groen / blauw) | 8,0 / 7,2 / 6,1 (lamp) | 17,6 / 13,6 / 8,5 (zonneschijf, na 80% doorlating) |
+| Zon op een liggend vlak | 2,3 | 4,3 |
+| Hemel op een liggend vlak | 1,3 | 1,6 |
+| Verhouding zon tot hemel | 1,8 op 1 | 2,7 op 1 |
+
+De zon is dus ruim twee keer zo sterk en duidelijk warmer dan de oude lamp, en de hemel iets
+lichter doordat de heldere kant nu aan de goede kant ligt. De belichting is 1,3 stops lager gezet
+(van +0,8 naar -0,5).
+
+**De kijker.** Twee kleine dingen horen bij het licht:
+- De kijker trekt bij het tekenen van elke kleur een klein bedrag af (toonomzetting "neutral", hoogstens
+  0,04). Dat bedrag tellen we er bij het bakken vooraf bij op, zodat het beeld gelijk is aan de bak.
+- Het licht is gebakken voor één belichting, die van het zonnige plein. Draait de camera naar de
+  perronkant (schaduw), dan maakt de kijker de belichting ruimer, tot 1,6 keer, zoals het oog doet.
+  Van boven gezien verandert er niets. Dat is een keuze voor de leesbaarheid, geen eigenschap van het licht.
+
+**Gemeten na de bouw**
+
+| Grens van het webprototype | Waarde |
+|---|---|
+| Hoogstens 200.000 driehoeken | 182.458 op het scherm (met het spiegelbeeld) |
+| Texturen hoogstens 2048 x 2048 | 14 gebakken texturen; de hemel is een rondom-beeld van 4096 x 2048 |
+| Hoogstens 15 MB | 12,3 MB plus 0,2 MB hemel en 0,3 MB omgeving |
+
+De hemel is breder dan 2048 px: op 2048 was hij in beeld te wazig. Het is één beeld van 0,2 MB;
+wil je strikt binnen de grens blijven, zet dan `[web].hemel_px` op 2048.
+In de ingebouwde browser (Mac mini M1): 60 beelden per seconde bij 1183 x 833 en in telefoonformaat
+(375 x 550, dubbele dichtheid), langste beeld 19 ms. De belichting loopt bij ronddraaien van 1,0 naar
+1,6 en terug; de hal schakelt terug naar 1,0 zonder hemel. `voorbeeld/` is 38,4 MB.
+De overlays zijn niet veranderd (0,79 / 0,78 / 0,73 m): alleen het licht is anders.
+
+**Wat nog niet klopt (eerlijk)**
+- Het licht blijft een vrije keuze (`[licht]`: ochtend na regen, zon 55 graden links van de gevel,
+  19 graden hoog). Geen bron zegt hoe het er op een bepaalde dag uitzag.
+- De wolken zijn een ruispatroon op een bol, geen wolken met volume. Ze krijgen geen licht van de zon
+  en werpen geen schaduw op het plein.
+- De perronkant ligt in de schaduw en blijft donker; de kleur van de baksteen is daar dof. Zo is het
+  in het echt op dat uur ook, maar het is minder fraai dan de pleinkant.
+- De doorlating en kleur van het kapglas zijn gekozen, niet gemeten. Het glas is in de kijker van
+  onderen even donker als van boven: één textuur voor beide kanten.
+- Spiegelingen in ruiten en plassen komen in de kijker uit één rondom-beeld, niet uit ray tracing.
+- De scherpte van de schaduwen is begrensd door de textuur: 2048 px per bouwdeel. Op het plein is
+  een pixel ongeveer 10 cm.
+- De hal van binnen (`interieur_web.glb`) is niet opnieuw gebakken; die is van de interieuragent.
+  De nieuwe `[licht]` en het grotere aantal weerkaatsingen werken wel door als het interieur opnieuw
+  wordt gebouwd.
+- Niet getest op een echte telefoon.
+
+**Rekentijd:** hele bouw 1997 s (vergelijkingen ongeveer 100 s per stuk, eindrender 84 s, bakken
+1570 s; was 890 s op 48 samples). **Werktijd:** ongeveer 2,5 uur, waarvan tien minuten verloren
+aan twee onnodige herstarts van de bouw.
+
+## Ronde 17: echt doorzichtige ruiten, binnen en buiten (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: de hal ook opnieuw bakken met het nieuwe licht, en de ruiten in de binnen- en de
+buitenversie echt doorzichtig maken. Daarvoor mocht ik de bestanden van het interieur aanraken.
+
+**Wat er was.** De hal op de interieurbranch werd verlicht met ruim dertig met de hand geplaatste
+lampen ("Daglicht") en raamvlakken die zelf licht gaven. De ruiten van de schil waren donker en
+spiegelend. Er ging dus geen licht door glas, en geen blik.
+
+**Eerst samengevoegd.** De laatste stand van `gebouw/G0228-station-interieur` (19dd6ea: de hal ingepast
+op de schil van 1892) is in deze branch gevoegd. Twee dingen moesten erbij:
+- `interieur.py` las nog `perronzijde.kappen_y_m`; dat veld is in ronde 12 vervangen door `kappen`.
+- In de werkmap van het interieur stond een niet-vastgelegde hulp voor de bakrichting (`tegenvlak`,
+  63 regels, van 11:25 vanochtend). Die heb ik overgenomen, omdat hij precies voor de webbak is
+  geschreven; de tabel `[maatverantwoording]` uit dezelfde werkmap niet.
+
+**Het licht in de hal** (alleen voor het webmodel, schakelaar `[web].ramen_doorzichtig`):
+- De hulplampen blijven uit. Het glas van de schil en van de binnenwanden laat licht recht door
+  (met de tint van het glas) en spiegelt een klein deel. Het glas-in-lood van de binnenwanden houdt
+  zijn loodlijnen: die zijn dicht en werpen schaduw. De hal krijgt haar licht dus van dezelfde zon
+  en hemel als de buitenkant.
+- Geen brekend glas: Cycles rekent licht door brekend glas op een mat vlak niet mee zonder caustics,
+  en dan blijft de hal donker. Een dunne ruit breekt de blik ook nauwelijks.
+- Belichting van de bak binnen: 4,3 stops (buiten -0,5). Binnen is het bijna vijf stops donkerder
+  dan op het plein; zo is het in het echt ook.
+
+**De doorkijk in de kijker.** Er blijven twee modellen, één per stand; samen zouden ze 390.000
+driehoeken zijn, bijna het dubbele van de grens.
+- *Van binnen naar buiten.* De 42 ruiten van de hal zijn losgemaakt van de wand en doorzichtig
+  (dekking 14%, het lood dekt). Erachter ligt `uitzicht.jpg`: een rondom-beeld van buiten, met de
+  padvolger gemaakt vanuit het midden van de hal op ooghoogte. Het gebouw zelf is daarin weggelaten
+  voor de camera, maar houdt zijn schaduw. Je ziet luifel, plein, tramhuisje, perron en kap.
+- *Van buiten naar binnen.* De 41 ruiten van de hal (middenbouw, risaliet, perrongevel, onder de
+  goot) zijn half doorzichtig (dekking 30%) en spiegelen nog. Erachter staat de hal zelf, sterk
+  vereenvoudigd: `voorbeeld/_bak/hal_schim.glb`, 14.120 driehoeken, met hetzelfde bakbeeld op een
+  kwart van de resolutie en 1,5 stop ruimer belicht dan buiten. Wanden met raamopeningen zijn heel
+  gelaten, gewelf, bogen en zuilen ingeklapt, het loket is zijn omhulsel in één kleur, betimmering
+  en los klein werk zijn weggelaten.
+- De andere ruiten (vleugels, hoekgebouwen, bijgebouwen, dakkapellen) blijven spiegelen: daarachter
+  is niets gemaakt.
+
+**Volgorde van bouwen.** `hal_schim.glb` staat niet in git. Wie het buitenmodel met doorkijk wil
+bouwen, bakt eerst de hal:
+
+    scripts/blender.sh --background --python gebouwen/G0228_station/bouw.py -- --interieur --web
+    scripts/blender.sh --background --python gebouwen/G0228_station/bouw.py
+
+Zonder dat bestand werkt de tweede regel ook; de ruiten van de hal spiegelen dan en het logboek zegt dat.
+
+**Gemeten**
+
+| | Buiten | De hal | Grens |
+|---|---|---|---|
+| Driehoeken op het scherm | 196.578 | 193.711 | 200.000 |
+| Texturen | 14 gebakken, plus 8 kleine van de hal | 12 gebakken, plus het glaspatroon | 2048 px |
+| Omvang | 12,6 MB + 0,5 MB hemel en omgeving | 6,6 MB + 0,4 MB uitzicht | 15 MB |
+| Beelden per seconde (browser, Mac mini M1) | 60 | 60 | |
+| Idem in telefoonformaat (375 x 550, dubbele dichtheid) | 60 | 60 | |
+
+`voorbeeld/` is 39,4 MB (grens 40), met de nieuwe losse beelden van de hal. De standpunten in de hal zijn verlegd naar de vrije vloer voor het loket
+(het oude punt lag in het nieuwe loket).
+
+**Wat nog niet klopt (eerlijk)**
+- Het uitzicht van binnen is één beeld vanaf één punt. Loop je in de hal een paar meter opzij, dan
+  verschuift de luifel niet mee zoals hij in het echt zou doen. Het beeld is 4096 px breed (boven de
+  grens van 2048 voor texturen) en door de ruimere belichting bleek.
+- De hal achter de ruiten is een schim: geen betimmering, geen lampen, het loket een effen blok.
+  Van dichtbij door een ruit gezien is dat te zien.
+- De ruiten van de schil hebben in de kijker geen glas-in-lood; de binnenruiten wel. Van buiten zie je
+  dus blank glas waar van binnen lood zit.
+- De interieuragent had in de binnenwanden mat en lichtgevend glas gekozen. Dat is nu doorzichtig
+  glas-in-lood. Of het glas van de hal helder of mat was, zegt geen bron die ik heb gezien.
+- Alleen de hal is van binnen gemaakt. Wachtkamer en buffet doen in de kijker niet mee.
+- De losse beelden van de hal (`interieur_*.png`) zijn opnieuw gerenderd uit de samengevoegde code,
+  zodat ze bij de aangepaste hal passen. Ze zijn met de hulplampen van de interieuragent verlicht,
+  niet met het daglicht van het webmodel: het model en de beelden verschillen dus in licht.
+  `interieur_vergelijking_F65733.png` is gemaakt maar staat niet in `voorbeeld/` (omvang).
+- Niet getest op een echte telefoon.
+
+**Een fout van mij, hersteld.** Sinds ronde 16 komt de zon uit het hemelmodel en bestond de lamp
+"zon" niet meer. De doorsnede en de betrouwbaarheidskaart van het interieur zetten juist die lamp
+aan en liepen daarop vast. De lamp staat er nu weer, zonder licht te geven; die twee bladen zetten
+hem zelf aan.
+
+**Rekentijd:** hal bakken 667 s, buitenkant 1989 s (waarvan bakken 1562 s), dertien losse beelden
+van de hal 2150 s. **Werktijd:** ongeveer 3,5 uur.
+
+## Ronde 18: glas-in-lood buiten en spiegeling als echt glas (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: het glas-in-lood van binnen ook buiten gebruiken, en de spiegeling in de ruiten
+realistischer maken.
+
+**Glas-in-lood buiten**
+- De binnenwanden van de hal hebben zeskantig glas-in-lood (patroon `Patroon_matglas` van de
+  interieuragent, vijf tegels over de breedte van een opening, één tegel per 0,9 m hoogte). Dat
+  patroon ligt nu met dezelfde verdeling op de buitenruiten van de hal. De binnenwand neemt zijn
+  openingen over van de schil, dus het lood buiten valt samen met het lood binnen.
+- Daarvoor is al het glas van de hal in de schil `glas_lood` geworden: ook de bovenlichten van de
+  deuren, de twee vensters op de begane grond en de perrondeuren van de hal. Dat was blank glas.
+  De ronde wijzerplaat blijft blank (binnen is dat "uurglas"). Geen maat of opening is gewijzigd.
+- Op de ruiten ligt een tweede UV-laag (`Ruit`, in `render.ruit_uv`); de laag voor het bakken blijft
+  de eerste.
+- In de renders (Cycles) heeft `glas_lood` nu hetzelfde zeskantige patroon in plaats van vierkante
+  ruitjes van 16 cm.
+
+**Spiegeling.** De ruiten waren een spiegel van 30 tot 38%, van elke kant even sterk. Dat is geen glas.
+- Nu is het glas: recht van voren kaatst een ruit ongeveer 8% (twee glasvlakken van elk 4%), onder
+  een schuine hoek loopt dat op naar bijna alles. Dat rekent de kijker zelf uit voor een niet-metaal.
+- Achter dicht glas is het donker, zoals bij een onverlichte kamer overdag.
+- Elk ruitje van het glas-in-lood is een fractie anders gekanteld (ongeveer anderhalve graad) en een enkel
+  ruitje is dof: de spiegeling breekt per ruitje. Blank glas golft licht, zoals getrokken glas.
+- De omgeving waarin de ruiten spiegelen is nu een rondom-beeld met volle lichtsterkte (`lucht.hdr`,
+  1024 x 512) in plaats van een gewone foto: de lucht bij de zon is echt feller dan de bui erachter.
+  De zonneschijf zelf is afgekapt op 300, anders overstraalt hij alles.
+- Bij de ruiten met doorkijk dimt de dekking (40%) ook de spiegeling; die is daar evenveel versterkt.
+
+**Wat je ervan ziet.** De ruiten zijn donkerder dan eerst. Van boven en recht van voren spiegelen ze
+weinig, want daar kaatst glas weinig en ligt er in de spiegelrichting vooral plein. Langs de gevel
+kijkend zie je de lucht erin. Van dichtbij zie je het lood en erachter de hal.
+
+**Wat nog niet klopt (eerlijk)**
+- De zon zelf zie je in deze kijker nooit in een ruit spiegelen: daarvoor zou de camera lager dan
+  de ruit moeten staan, en hij blijft altijd op of boven zijn richtpunt.
+- De spiegeling komt uit één rondom-beeld vanaf één punt (12 m voor de gevel, 8 m hoog). Een ruit
+  ver daarvandaan spiegelt dus niet precies wat er tegenover hem staat. Ray tracing van
+  spiegelingen per beeld kan de kijker niet.
+- Bij doorkijk komt de spiegeling onder een schuine hoek niet verder dan 40% (de dekking); echt glas
+  gaat daar naar bijna 100%.
+- Of de hal buiten glas-in-lood had en op welke ruiten, zegt geen bron die ik heb gezien. Dit volgt
+  de keuze van de interieuragent. De foto's van de voorgevel heb ik er niet opnieuw op nagekeken.
+- De losse beelden van de hal zijn niet opnieuw gerenderd; op `interieur_ingang.png` heeft het
+  bovenlicht van de deur nog blank glas.
+- De eindrender is in `voorbeeld/` teruggebracht tot een palet van 255 kleuren (3,3 naar 1,0 MB), om
+  ruimte te maken voor `lucht.hdr`.
+- Niet getest op een echte telefoon.
+
+**De hal laadde niet op de telefoon (fout van mij, hersteld tijdens deze ronde).** Tim meldde dat de
+binnenkant op de website niet meer laadde: Safari gaf "er heeft zich herhaaldelijk een probleem
+voorgedaan". Dat is een pagina die om geheugen wordt afgesloten. Twee oorzaken, allebei van mij:
+- In ronde 16 en 17 heb ik hemelbeelden van 4096 px toegevoegd, boven de grens van 2048 voor
+  texturen. Ik had dat gemeld, maar de grens bestaat juist voor de telefoon.
+- Bij het wisselen van buiten naar binnen hield de kijker het oude model vast tot het nieuwe geladen
+  was, en bewaarde hij daarna beide.
+
+Wat er nu gebeurt (in `voorbeeld/index.html` en `hulp/publiceer.sh`, direct op de live pagina gezet):
+- Op een telefoon (smal scherm of aanraakbediening) een hemel van 2048 px.
+- Bij het wisselen wordt eerst het oude model losgelaten en dan pas het nieuwe geladen; de kijker
+  bewaart geen eerdere modellen meer.
+- Valt de pagina toch weg tijdens het laden, dan neemt ze de volgende keer lichte modellen met
+  texturen van 1024 px (een kwart van het geheugen). `hulp/maak_klein.py` maakt die bij het
+  publiceren; ze staan niet in `voorbeeld/`.
+
+Gecontroleerd in de browser in telefoonformaat: wisselen heen en terug zonder fouten, en na een
+nagebootste vastloper laadt de pagina de lichte modellen. Niet gecontroleerd op een echte telefoon;
+dat kan alleen Tim. Een meting in telefoonformaat op de Mac zegt niets over het geheugen van een iPhone.
+
+**Rondlopen in de hal** (vraag van Tim, tijdens deze ronde; alleen `voorbeeld/index.html`)
+- Een tik op de vloer en je loopt erheen. Eén vinger slepen blijft rondkijken. Een tik is pas een tik
+  als de vinger minder dan 10 px beweegt en binnen 0,6 s weer omhoog gaat; anders is het kijken.
+  Geen sleepgebaar om te lopen: verticaal slepen is op de pagina scrollen.
+- Zodra de vinger de vloer raakt ligt daar een ring, nog voor het loslaten. Hij ligt plat op de vloer
+  (verder weg kleiner en platter) en vervaagt als je er bent.
+- De beweging is een veer zonder doorschieten, 0,8 s voor een stap tot 1,6 s voor de hele hal. Tik je
+  onderweg ergens anders, dan buigt hij om vanaf waar je bent, met de snelheid die je had.
+- De camera draait nu op een halve meter om het punt waar je staat (was 2,4 m): rondkijken in plaats
+  van om een punt heen lopen. De knoppen bovenin lopen naar vaste plekken; dat is ook de weg voor
+  toetsenbord en schermlezer.
+- Je blijft 0,9 m van de wanden. Op een wand, het loket of een bank tikken doet niets.
+- Wie "minder beweging" heeft aangezet, krijgt een korte overvloeiing in plaats van de rit.
+- De eerste keer ligt er een ring met "Tik op de vloer om te lopen" op de vloer.
+
+Gebruikte skills van Emil: gestures (tik tegen slepen, volgen van de vinger), apple-design (reactie
+bij het neerzetten, veer zonder doorschieten, vertrekken vanaf de huidige plek), interrupt-ui (omkeren
+halverwege), mobile-native (raakvlakken, geheugen) en animate (mag dit bewegen, minder beweging).
+
+Getest in de browser in telefoonformaat, met echte muisklikken als tik:
+
+| Waar | Onderbroken door | Wat er gebeurde | Oordeel |
+|---|---|---|---|
+| Lopen naar links | Tik rechts na 0,4 s | Boog om zonder sprong; grootste stap 0,31 m per 50 ms, daarna naar het nieuwe doel | goed |
+| Stilstaan | Horizontaal slepen van 140 px | Draaide, liep niet, geen ring | goed |
+| Stilstaan | Tik op het loket | Niets | goed |
+| Wisselen naar buiten tijdens lopen | | Niet getest | open |
+
+Wat nog niet klopt: je loopt door de lage afzethekken voor het loket heen (alleen wanden houden je
+tegen); het uitzicht door de ruiten is gemaakt vanaf het midden en verschuift niet mee; met twee
+vingers of een echt sleepgebaar op een telefoon is het niet getest, en "minder beweging" ook niet.
+
+**Gemeten na de bouw van ronde 18**
+
+| | Buiten | De hal | Grens |
+|---|---|---|---|
+| Driehoeken op het scherm | 196.578 | 193.711 | 200.000 |
+| Omvang | 12,7 MB + 1,4 MB omgeving en hemel | 6,6 MB + 0,4 MB uitzicht | 15 MB |
+| Lichte versie voor telefoons (bij publiceren) | 6,1 MB | 4,5 MB | |
+| Beelden per seconde (browser, Mac mini M1) | 60 | 60 (in ronde 17 gemeten) | |
+
+`voorbeeld/` is 38,1 MB. **Rekentijd:** hal 670 s, buitenkant 1997 s (waarvan bakken 1563 s).
+**Werktijd:** ongeveer 3 uur, met het herstel voor de telefoon en het rondlopen erbij.
+
+## Demopagina: beelden in het groot (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: een soepele manier om de beelden op de site groot te bekijken en naar het vorige en
+volgende te vegen. Alleen `voorbeeld/index.html`; geen bibliotheek erbij.
+
+- **Openen.** Tik op een beeld en het groeit vanaf zijn eigen plek tot het scherm vult (340 ms). Sluiten
+  brengt het terug naar de plek van het beeld dat je dan voor hebt; de strook erachter schuift mee.
+- **Vegen.** Opzij vegen is het schuiven van de browser zelf, met vastklikken per beeld. Dat volgt de
+  vinger, houdt zijn vaart en is op elk moment te stoppen; een eigen nagebouwde veeg doet dat slechter.
+- **Sluiten met een gebaar.** Omlaag slepen: het beeld volgt de vinger en de achtergrond wordt lichter.
+  Verder dan 110 px of een snelle haal sluit, anders veert het terug. Omhoog geeft het mee met weerstand.
+- **Toetsenbord en muis.** Pijltjes en Escape werken, zonder beweging. Met een muis staan er pijlknoppen;
+  op een telefoon niet. Een echt dialoogvenster: de aandacht blijft erin en keert terug naar het beeld.
+- **Geheugen.** Alleen het beeld dat voor staat en zijn buren zijn geladen.
+- **Minder beweging.** Dan geen groeien en terugvliegen, alleen verschijnen en verdwijnen.
+
+Gebruikte skills van Emil: gestures (richting kiezen na 10 px, de vinger volgen, afstand of vaart
+bij het loslaten, weerstand aan de rand), apple-design (groeien vanaf de bron, dezelfde weg terug),
+interrupt-ui (onderstaande proeven), mobile-native (schuiven van de browser, raakvlakken van 44 px,
+veilige randen) en animate.
+
+| Waar | Onderbroken door | Wat er gebeurde | Oordeel |
+|---|---|---|---|
+| Openen | Sluiten na 110 ms | Het beeld vloog terug vanaf waar het was (361 px breed, niet 375), zonder sprong | goed |
+| Terugvliegen | Een ander beeld openen | Het nieuwe opende meteen, het oude vloog door en ruimde zichzelf op | goed |
+| Slepen, 60 px traag | Loslaten | Veerde terug, bleef open | goed |
+| Slepen, 200 px traag | Loslaten | Sloot; de pagina was direct weer te bedienen | goed |
+| Slepen omhoog, 150 px | Loslaten | Gaf 52 px mee en veerde terug | goed |
+| Open | Escape | Sloot in één keer, aandacht terug op het kleine beeld | goed |
+| Slepen tijdens het openen | | Niet getest; het beeld verspringt dan waarschijnlijk | open |
+
+Wat niet getest is: het vegen zelf met een vinger (de proefbrowser stuurt muisklikken; ik heb met de
+pijltoetsen en met schuiven uit een script gecontroleerd dat de teller, het laden en het vastklikken
+kloppen), inzoomen met twee vingers (zit er niet in), en een echte telefoon.
+
+## Demopagina: focus en indrukken op de telefoon, ronde tekenknoppen (Claude Fable 5.2, 20-12-2026)
+
+Melding van Tim: gekke focus-states op mobiel. Nagelopen met de skill mobile-native; alleen
+`voorbeeld/index.html`.
+
+| Wat er mis was | Waarom | Wat er nu staat |
+|---|---|---|
+| Een rand om een beeld of knop na een tik | De pagina verplaatst zelf de aandacht bij het openen en sluiten van een groot beeld; browsers tekenen daar dan een focusrand omheen, elk op hun eigen manier | De pagina houdt bij of er het laatst met aanwijzer of toetsenbord is bediend. De rand verschijnt alleen bij het toetsenbord |
+| Beelden gaven op iOS niets mee onder de vinger | Safari geeft alleen knoppen en koppelingen een ingedrukte staat, tenzij de pagina op aanraking luistert | Een lege luisteraar op aanraking; elk beeld krimpt 1,8% en wordt een tint donkerder. Indrukken begint 60 ms na de aanraking, zodat vegen door de strook niet flitst |
+| Lang indrukken op een beeld opende het menu van de telefoon | De beelden zijn hier knoppen | Geen menu, geen meeslepen, geen dubbeltik-zoom op het beeld |
+| De balk van de telefoon bleef licht boven het donkere venster | Eén themakleur | De themakleur wordt donker zolang een beeld groot open staat |
+
+De knoppen met alleen een teken (volledig scherm, sluiten, bladeren) zijn rond en van donker glas
+zonder rand. De knoppen met tekst en alle letters houden de vorm van het blad (Gill Sans, kleine
+kapitalen, rechte hoeken). Hover stond al achter de juiste voorwaarde en de tikflits was al uit.
+
+Gecontroleerd in de browser in telefoonformaat: na openen en sluiten met een tik staat er geen rand
+(ook niet op het element dat de aandacht krijgt), en na Tab verschijnt hij wel. Alleen op een echte
+telefoon te zien en dus niet gecontroleerd: de ingedrukte staat onder de vinger, het uitblijven van
+het menu bij lang indrukken, en de kleur van de balk.
+
+## Fotoreeks: opnamen zoals een fotograaf ze maakt (Claude Fable 5.2, 20-12-2026)
+
+Vraag van Tim: mooiere foto's, als een fotograaf met een camera, vanaf sommige hoeken met bokeh, en
+afwisselend.
+
+**Hoe.** Nieuw: `bouwlib/fotos.py`, aan te roepen met `bouw.py -- --fotos`. Elke foto staat als `[[foto]]`
+in `gebouw.toml`: standpunt, richtpunt, brandpuntsafstand, diafragma en zo nodig een eigen scherpstelafstand
+en belichting. De padvolger rekent de scherptediepte uit zoals een lens het doet; er wordt niets
+achteraf vervaagd. Eerst de buitenopnamen met het donkere glas van de renders, daarna wordt het glas
+doorlatend en krijgt de hal haar licht van zon en hemel door de ruiten (zoals in het webmodel), zonder
+de hulplampen. Na het renderen lichte vignettering en fijne korrel.
+
+| Foto | Lens | Diafragma | Wat het doet |
+|---|---|---|---|
+| plas | 14 mm | f/8 | laag vanaf de natte keien, alles scherp, lijnen die naar boven lopen |
+| mast | 85 mm | f/2 | vakwerkmast scherp op 3,6 m, gevel en klok onscherp |
+| luifel | 35 mm | f/2 | een kolom scherp, de deuren lossen op |
+| topgevel | 200 mm | f/5,6 | lange lens: de lantaarn van het plein voor de topgevel |
+| hal | 20 mm | f/5,6 | het overzicht in ochtendlicht |
+| kapiteel | 85 mm | f/1,8 | leeuwenkop scherp, de hal lost op |
+| loket | 50 mm | f/2 | lessenaar scherp, afzethekken onscherp |
+| hanglamp | 135 mm | f/2,8 | de lamp tegen een onscherpe gaanderij |
+| vloer | 35 mm | f/2 | laag over de tegels, een zonnevlek als lichtschijf |
+| voorwand | 35 mm | f/4 | omhoog naar vensters, wijzerplaat en gewelf |
+| glas | 85 mm | f/2 | glas-in-lood van dichtbij, het plein erachter |
+
+**Wat er op de pagina veranderde.** De elf foto's staan vooraan in de twee beeldbladen; de vergelijkingen
+met de archieffoto's, de doorsnede en de betrouwbaarheidskaart staan erachter. Uit `voorbeeld/` zijn
+zes beelden van het interieur weggehaald die de pagina niet meer gebruikt (eindrender, wijzerplaat,
+kapiteel, hanglamp, venster, ingang). Ze zijn opnieuw te maken met `bouw.py -- --interieur`.
+
+**Omvang.** PNG is geen goede vorm voor foto's. Om onder de 40 MB te blijven staan de foto's in
+`voorbeeld/` op 1600 px breed met een palet van 255 kleuren (0,45 tot 0,68 MB per stuk), en is het
+omgevingsbeeld `lucht.hdr` teruggebracht van 1024 naar 768 px. `voorbeeld/` is 39,5 MB. Er is geen
+ruimte meer over: een beeld erbij betekent een beeld eraf.
+
+**Wat niet goed is (eerlijk)**
+- Twee opnamen zijn geprobeerd en weggelaten: omhoog langs de traptoren (vooral lucht) en het perron
+  onder de kap (kap en perron zijn daar te kaal voor). De perronkant heeft dus geen foto.
+- Op de wanden van de hal zitten in het overzicht nog vlekken van de ruisonderdrukking: het licht komt
+  alleen door de ruiten en dat is voor de padvolger moeilijk. Met 512 monsters is het minder, niet weg.
+- De scherptediepte laat ook zien waar het model grof is: de vakwerkmast bestaat uit platte strippen,
+  de keien bij de plas zijn een patroon op een vlak.
+- Het palet geeft in egale luchten lichte banden; de korrel maskeert dat grotendeels.
+- Standpunt, lens en licht zijn vrije keuzes van nu. Geen foto doet een archieffoto na; daarvoor
+  zijn de vergelijkingen.
+
+**Rekentijd:** dertien opnamen op 1920 px 2143 s (70 tot 255 s per stuk), de plas en de hal opnieuw
+432 s. **Werktijd:** ongeveer 2 uur.
+
+## Ronde 19 · Ingang aan het Stationsplein (GPT-6, Codex, 21-12-2026)
+
+Op verzoek van Tim nu de buitenzijde van de vestibule, op de interieurbranch na
+synchronisatie met 838219f. De andere werkmap blijft ongemoeid. Onderzoek en
+model voor de gewone toestand omstreeks 1935. Zie de bronnentabel in bronnen.md.
+
+- HUA 959-3205 en 3209 GH laten de opbouw van de luifel zien. Op 3210 ontbreekt
+  de rij palen voor de deuren. GN11218 bevestigt het vrije bordes, toont de gedraaide
+  hangstijlen, meloenvormige knoppen en het schuine kalf. De kap heeft nu vijf
+  aaneengesloten dakvlakken, sporen, schoren, lood, een gezaagde lijst en hangstijlen.
+- GN11219 geeft de gezaagde punten, donkere schulpen, negen rozetten, Romeinse
+  cijfers (IIII), binnenring voor de uren 13–24 en de ruitvormige sierband van het
+  uurwerk. Het bestek tekent een groter wit vlak en een andere wijzerstand.
+  Gevolgd zijn het latere blad en de stand omstreeks één uur op GN8177 en GN8178.
+  Een eerste proef met een losliggende ruitkrans gaf scherpe driehoekige schaduwen.
+  De band ligt nu op een geprofileerde rand. De leien verspringen per rij per schild.
+- Twaalf medaillons en een ster in het hoge ronde venster naar 3205 en F33161.
+  Op GN8177 zijn daar geen grote wijzers af te lezen. Het glas blijft vrij. De
+  ijzeren tweelichten, gemetselde rollagen, profiellijsten, bovenlichten en paneeldeuren
+  volgen 3205 en GN11218. Na de eerste proef de roeden vlak tegen het glas gezet.
+  Alle deuren staan dicht voor de vaste opname. De tijdelijke borden, vlaggen en
+  ereversiering op de foto's zijn weggelaten.
+- Overlay GN8177 met hulp/overlay.py, werkmateriaal uitsluitend in referenties.
+  Op 1920 px ligt het hart van het ronde venster binnen circa 2 px. Drempel in de
+  middenas circa 15 px lager (ongeveer 0,45 m). Het peil van de schil en de hal
+  blijft 0,75 m. Eerste diameter van de luifelklok 0,94 m. Na projectie van de
+  witte cirkel in GN8177 en F33007 bijgesteld naar 0,87 m en het hart naar 5,90 m.
+  Bij de vaste camera's resteert circa 0,20 m op GN8177 (14 à 15 px op 3972)
+  en 0,14 m op F33007 (4 px op 1881). GN44447 is onscherp, het hart wijkt daar
+  ongeveer 1 m af bij de bestaande camera met aangenomen brandpunt.
+- A voor de hoofdvorm van de middenbouw, B voor de luifel, C voor kleur, glans,
+  houtsnijwerk, de afgedekte voet van de klok en het exacte beslag. De proef op
+  doorsnijdingen met BVH-bomen geeft nul contacten van interieur met buitenkant.
+  De tien openingen in het voorvlak blijven behouden.
+
+Werktijd circa 23 minuten. Blender 5.3.1, Cycles op Metal. Oude toestand 38 s,
+eerste drie proeven 86 s, volgende drie 89 s, overlayrender 37 s, twee laatste
+proeven 86 s. De laatste bouw telt 235.103 driehoeken inclusief het plein.
+Drie werkbeelden op 960 px in de fotoreeks. Volgende ronde de eindbeelden,
+de GLB en de lichtere uitvoering voor de browser.
