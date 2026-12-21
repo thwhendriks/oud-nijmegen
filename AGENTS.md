@@ -105,7 +105,9 @@ als een issue daarom vraagt.
 De gebruiker beoordeelt je pull request op GitHub en zet er opmerkingen bij. Die horen bij jou, de
 agent die het werk deed: jij kent de context.
 
-**Claude in de Claude-app (Code).** Koppel je pull request direct na het openen aan je eigen sessie.
+**Claude in de Claude-app (Code).** Start de sessie in de map van de repository of in een werkmap
+(worktree) ervan: vanuit een andere map kan de app de pull request niet aan je sessie koppelen. Koppel je
+pull request direct na het openen aan je eigen sessie.
 Dan maakt de app je wakker bij een reviewopmerking, een mislukte controle of een conflict. De
 gebruiker wil dit voor elke pull request van een Claude-agent.
 
