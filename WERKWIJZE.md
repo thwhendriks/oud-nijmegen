@@ -111,7 +111,7 @@ status. Zolang dat bord er niet is, staat de volgorde in `gebouwen/<map>/VOLGORD
   |---|---|---|
   | Todo | nog niet begonnen, of teruggegeven | het bord (nieuw issue), of de bouwer die stopt |
   | In Progress | iemand werkt eraan | de bouwer, bij het oppakken |
-  | Review nodig | het werk is af, de pull request staat open | de bouwer, bij het opleveren |
+  | Review nodig | het werk is af, de pull request (met `Closes #<nummer>`) staat open | de bouwer, bij het opleveren |
   | Done | goedgekeurd en samengevoegd | de beoordelaar, of GitHub bij het sluiten van het issue |
 
   Zo ziet de beoordelaar in één weergave wat er op hem wacht.

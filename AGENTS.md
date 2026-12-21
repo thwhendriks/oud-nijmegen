@@ -63,6 +63,10 @@ als een issue daarom vraagt.
 - **Commit na elke ronde.** Eén ronde is: bouwen, renderen, vergelijken, bijwerken.
   Schrijf in de commit wat er is veranderd aan het gebouw, en noem het issue-nummer.
 - **Push naar je eigen branch**, niet naar `main`. De gebruiker voegt samen.
+- **Open een pull request zodra het werk af is**: `gh pr create --base main`, met `Closes #<nummer>`
+  in de beschrijving, wat er veranderde, en wat de gebruiker moet bekijken (de toetsbeelden en de
+  aannames). Een gepushte branch zonder pull request ziet de gebruiker niet. Sluit het issue niet zelf:
+  het sluit vanzelf als de gebruiker de pull request samenvoegt.
 - **Werk het logboek bij** in `LOGBOEK.md` van het gebouw, met je modelnaam.
 - **Meld voortgang in het issue** als je een ronde afrondt: `gh issue comment <nummer>`.
   Vink een punt onder "Klaar als" pas af als de gebruiker het heeft gezien.
@@ -71,7 +75,7 @@ als een issue daarom vraagt.
   | Wanneer | Status | Opdracht |
   |---|---|---|
   | je begint aan het issue | In Progress | `python3 scripts/issue_status.py <nummer> bezig` |
-  | het werk is af en je pull request staat open | Review nodig | `python3 scripts/issue_status.py <nummer> review` |
+  | het werk is af en je pull request staat open (zie hierboven) | Review nodig | `python3 scripts/issue_status.py <nummer> review` |
   | je stopt voordat het af is | Todo | `python3 scripts/issue_status.py <nummer> todo`, en schrijf in het issue waar je bent |
 
   Zet nooit zelf **Done**: dat doet de gebruiker, of GitHub als het issue wordt gesloten.
