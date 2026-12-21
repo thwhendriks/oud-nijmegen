@@ -27,13 +27,15 @@ bron = "Toelichting beschermd stadsgezicht (RCE); nl.wikipedia.org"
 betrouwbaarheid = "B"
 
 [ligging]
-referentiepunt = "midden van de voorgevel van de middenbouw, op het maaiveld van het Stationsplein"
-rd_x_m = 187109
-rd_y_m = 428403
+referentiepunt = "midden van de voorgevel van de middenbouw, op het maaiveld van het Stationsplein (de oorsprong van het model)"
+rd_x_m = 187116.4
+rd_y_m = 428401.1
+rd_midden_gebouw_x_m = 187109
+rd_midden_gebouw_y_m = 428403
 lengteas_graden = 14
 bron = "Gemeente Nijmegen, verticale luchtfoto 1936 (WMS extern_Historie_raster), zie referenties/tekeningen/LEESWIJZER.md"
-methode = "midden van het hoofdgebouw afgelezen op de gegeorefereerde luchtfoto (0,25 m per pixel, maar onscherp); de voorgevel kijkt naar het oostzuidoosten"
-betrouwbaarheid = "B"
+methode = "Afgelezen op de gegeorefereerde luchtfoto (0,25 m per pixel, maar onscherp) is het midden van het hoofdgebouw: rd_midden_gebouw. Het midden van de voorgevel ligt een halve diepte van de middenbouw (15,3 / 2 = 7,65 m) daarvandaan naar het plein, in de richting van 104 graden (de voorgevel kijkt naar het oostzuidoosten): berekend 187116,4 / 428401,1. Tot 21-12-2026 stond hier het midden van het gebouw als voorgevelpunt. Bij het ankeren van de luchtfoto voor de omgeving bleef een verschil van ca. 10 m over (zie boom/E_omgeving): na te meten."
+betrouwbaarheid = "C"
 
 # ---------------------------------------------------------------------------
 # De maatstok
@@ -53,7 +55,8 @@ betrouwbaarheid = "B"
 #      het papier is niet gecorrigeerd.
 #   4. De tekeningen tonen het ontwerp van 1892. De KLM-luchtfoto's van 1930-1940
 #      (HUA beeldbank 161887 en 809779) laten dezelfde opzet zien: hoekgebouwen, torens,
-#      dwarsdak, luifel, bijgebouwen. Waar een foto uit de jaren dertig afwijkt, gaat de foto voor.
+#      dwarsdak, luifel, bijgebouwen. De tekening is de basis; een foto stuurt alleen bij waar het
+#      gebouw aantoonbaar later veranderde (zie WERKWIJZE.md), en dat staat dan in het logboek.
 # De oude maatstok (ooghoogte op foto GN8177, 1,65 m) gaf een model dat ongeveer 13 procent
 # te klein was: de camera stond hoger dan aangenomen.
 
@@ -177,8 +180,6 @@ schouder_boven_m = 19.1
 schouder_binnen_x_m = 2.5
 schouderpinakel_top_m = 20.9
 dak_diepte_m = 15.5
-# Topgevel aan het perron (959-3206): smaller en soberder, met drie vensters en een pinakel.
-achter = { x_links_m = -5.5, x_rechts_m = 5.5, voorsprong_m = 0.3, hoogte_lijst_m = 14.0, hoogte_top_m = 23.0, hoogte_pinakel_m = 25.9, raam_dorpel_m = 15.3, raam_geboorte_m = 19.3 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178", "GN11218", "F33027", "F33161"]
 methode = """
 Afgeleid uit de schaal. Breedte 11,2 m en uitsprong 3,0 m uit de plattegrond (959-3203: voorvlak van de
@@ -196,6 +197,31 @@ profilering, beslag en precieze vorm van de cijfers C.
 """
 betrouwbaarheid = "A"
 opmerking = "Beeldhouwwerk (leeuw, hoekfiguren) sterk vereenvoudigd."
+
+# F5 · A2.3. HUA 959-3206, 59 px/m, perron op y 4175 en +0,70 m.
+# B voor de afgelezen maten, A voor de rechte lijsten. Uitsprong uit 959-3203 (B).
+# Nissen per flank als [afstand uit de as, breedte, kruin], van binnen naar buiten.
+[bouwdeel.achter]
+x_links_m = -5.5
+x_rechts_m = 5.5
+voorsprong_m = 0.3
+hoogte_lijst_m = 14.3
+hoogte_top_m = 22.6
+hoogte_pinakel_m = 25.9
+raam_breedte_m = 1.0
+raam_dorpel_m = 16.3
+raam_geboorte_m = 19.9
+nis_voet_m = 14.0
+zijnis = [1.08, 0.76, 19.5]
+nissen = [[2.15, 0.60, 18.4], [2.85, 0.55, 17.3], [3.48, 0.48, 16.3], [4.03, 0.42, 15.3], [4.53, 0.36, 14.8]]
+schouder_x_m = 3.05
+schouder_binnen_x_m = 2.45
+schouder_onder_m = 18.3
+schouder_boven_m = 19.1
+schouderpinakel_top_m = 20.9
+hoekpinakel_binnen_x_m = 4.85
+hoekpinakel_voet_m = 14.9
+hoekpinakel_top_m = 16.5
 
 [[bouwdeel]]
 naam = "traptoren"
@@ -272,9 +298,14 @@ traveeen = 9
 assen_m = [-42.87, -39.58, -36.29, -33.0, -29.71, -26.42, -23.13, -19.84, -16.55]
 as_soort = ["raam", "raam", "raam", "raam", "topgevel", "raam", "raam", "raam", "deur"]
 topgevel_travee = 5
-topgevel_breedte_m = 3.0
-topgevel_hoogte_m = 12.1
-topgevel_pinakel_m = 13.4
+# F5 · A5.2. HUA 959-3205, 59 px/m vanaf y 4018 (B). Nissen per kant
+# als [afstand uit de as, breedte, kruin], inclusief de buitenste lage boog.
+topgevel_breedte_m = 3.2
+topgevel_aanzet_m = 9.2
+topgevel_hoogte_m = 11.3
+topgevel_pinakel_m = 13.8
+topgevel_opening = { breedte_m = 0.5, dorpel_m = 7.0, boven_m = 9.6 }
+topgevel_nissen = [[0.56, 0.38, 9.25], [1.04, 0.35, 8.5]]
 raam_breedte_m = 1.7
 raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
@@ -312,9 +343,16 @@ assen_m = [19.84, 23.13, 26.42, 29.71, 33.0, 36.29, 39.58, 42.87]
 as_soort = ["raam", "raam", "raam", "topgevel_deur", "raam", "raam", "raam", "raam"]
 topgevel_travee = 4
 topgevel_deur = true
-topgevel_breedte_m = 3.2
-topgevel_hoogte_m = 12.4
+# F5 · A6.2. HUA 959-3205, 59 px/m vanaf y 3985 (B). Nissen als in A5.2.
+# Pinakel 14,3 m op het ontwerp. Voor het peiljaar de fotometing op GN8177
+# en F33007 uit ronde 14 (B), met inbegrip van de makelaar.
+topgevel_breedte_m = 3.3
+topgevel_aanzet_m = 9.3
+topgevel_schouder_m = [8.5, 9.0]
+topgevel_hoogte_m = 11.5
 topgevel_pinakel_m = 13.7
+topgevel_opening = { breedte_m = 0.7, dorpel_m = 7.4, boven_m = 9.8 }
+topgevel_nissen = [[0.65, 0.4, 9.6], [1.15, 0.36, 8.8]]
 raam_breedte_m = 1.7
 raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
@@ -352,9 +390,18 @@ raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
 raam2_dorpel_m = 6.95
 raam2_geboorte_m = 9.9
-topgevel_breedte_m = 3.4
-topgevel_hoogte_m = 19.0
-topgevel_pinakel_m = 21.0
+# F5 · A7.1. HUA 959-3205, 59 px/m vanaf y 4010 (B). Nissen naast
+# de middenopening als [afstand uit de as, breedte, kruin] (B).
+# Gelijke maten voor en achter naar 3206 en 3207 (B). De schuine lijst
+# eindigt onder het vierkante blok waarvan de deksteen op topgevel_hoogte_m ligt.
+# Deze meting vervangt de eerdere schatting van 19,0 m in de methode hieronder.
+topgevel_breedte_m = 3.6
+topgevel_aanzet_m = 16.6
+topgevel_voet_torentje_m = 18.5
+topgevel_hoogte_m = 19.4
+topgevel_pinakel_m = 21.4
+topgevel_opening = { breedte_m = 0.9, dorpel_m = 12.9, boven_m = 16.8 }
+topgevel_nissen = [[0.95, 0.65, 16.15]]
 schoorstenen = [[-57.0, 12.0, 14.0, 19.5]]
 toren = { x_m = -46.1, y_m = 2.6, straal_m = 1.5, hoogte_kraag_m = 15.2, hoogte_goot_m = 16.0, hoogte_spits_m = 24.5, hoogte_top_m = 26.8 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3208", "HUAbeeldbank-809779", "F33007"]
@@ -394,9 +441,17 @@ raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
 raam2_dorpel_m = 6.95
 raam2_geboorte_m = 9.9
-topgevel_breedte_m = 3.4
-topgevel_hoogte_m = 19.0
-topgevel_pinakel_m = 21.0
+# F5 · A8.1. HUA 959-3205, 59 px/m vanaf y 3990 (B). Nissen naast
+# de middenopening als [afstand uit de as, breedte, kruin] (B).
+# Gelijke maten voor en achter naar 3206 en 3207 (B). De schuine lijst
+# eindigt onder het vierkante blok waarvan de deksteen op topgevel_hoogte_m ligt.
+topgevel_breedte_m = 3.6
+topgevel_aanzet_m = 16.7
+topgevel_voet_torentje_m = 18.7
+topgevel_hoogte_m = 19.2
+topgevel_pinakel_m = 21.6
+topgevel_opening = { breedte_m = 0.9, dorpel_m = 12.9, boven_m = 16.8 }
+topgevel_nissen = [[0.95, 0.65, 16.15]]
 schoorstenen = [[52.5, 9.5, 15.0, 19.8]]
 toren = { x_m = 54.3, y_m = 5.5, straal_m = 1.55, hoogte_kraag_m = 16.3, hoogte_goot_m = 17.2, hoogte_spits_m = 23.6, hoogte_top_m = 27.0 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3204", "HUAbeeldbank-809779"]
@@ -479,25 +534,115 @@ betrouwbaarheid = "C"
 # ---------------------------------------------------------------------------
 
 [omgeving]
-bronnen = ["GN8177", "GN8178", "F33007", "F67796", "GN285", "GN5835"]
-methode = "Ronde 11: alle maten hieronder zijn met 1,14 vermenigvuldigd, omdat ze waren ingemeten met de oude, te kleine schaal; opnieuw inmeten volgt. Lichtmast, bovenleidingmast, tramhuisje, kiosk en de voorrand van het eiland zijn op GN8177 van pixel naar plein teruggerekend met hulp/grondpunt.py (camera van standpunt GN8177). De overige masten, de tramsporen en de bomen aan de rand zijn geschat uit luchtfoto F67796 en dienen alleen als stoffering."
+bronnen = ["GN8177", "GN8178", "F33007", "F67796", "GN285", "GN5835", "HUA beeldbank 809779", "F58063", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
+methode = """
+E1. Plaats van de halte, lichtmast en mast aan de overkant uit 809779,
+teruggerekend op tegelhoogte. Dakrichting langs de rails. Dakzijde circa
+10,3 m uit de gootlijn op 809779 en de luchtfoto van 1936. Wandmaat uit
+de kaart van 1946, hier vereenvoudigd tot een vierkant. Klokhuis tegen
+de spoorzijde volgens GN8177. Hoogten, breedte klokhuis, oude
+masten, bomen en terreingrenzen uit ronde 11 (oude fotomaten × 1,14).
+"""
 betrouwbaarheid = "C"
 plein_x_links_m = -182.4
 plein_x_rechts_m = 182.4
 plein_y_voor_m = -182.4
 plein_y_achter_m = 15.5
-stoepen = [[-60.0, -15.3, -2.9, 1.5], [15.3, 57.0, -2.9, 1.5]]
-eiland = { x_m = -4.56, y_m = -32.49, halve_breedte_m = 28.5, halve_diepte_m = 14.82 }
-# Tramhuisje: de rechterdakrand en de hoekstijl zijn op GN8177 teruggerekend naar het plein (hulp/grondpunt.py).
-tramhuisje = { x_m = -24.62, y_m = -34.2, breedte_m = 5.24, diepte_m = 7.52, overstek_m = 3.08, hoogte_goot_m = 3.65, hoogte_top_m = 6.84 }
-kiosk = { x_m = -21.32, y_m = -28.73, breedte_m = 2.28, hoogte_m = 3.53 }
-# Lichtmast en bovenleidingmast: voet en top op GN8177 teruggerekend (hulp/grondpunt.py).
-lantaarns = [[-11.68, -33.4, 14.48, 12.08]]
-masten = [[-16.7, -22.23, 10.03], [-59.28, -63.84, 10.03], [70.68, -64.98, 10.03], [-108.3, -63.84, 10.03]]
+tramhuisje = { x_m = -22.85, y_m = -21.0, richting_graden = -33.6, breedte_m = 6.7, diepte_m = 6.7, overstek_m = 1.8, hoogte_goot_m = 3.65, hoogte_top_m = 6.84 }
+kiosk = { x_m = -25.33, y_m = -24.74, richting_graden = -33.6, breedte_m = 2.28, hoogte_m = 3.53 }
+lantaarns = [[-11.4, -27.0, 14.48, 12.08]]
+masten = [[-16.7, -22.23, 10.03], [-26.5, -36.4, 10.03], [-59.28, -63.84, 10.03], [70.68, -64.98, 10.03], [-108.3, -63.84, 10.03]]
 rijdraad_hoogte_m = 6.38
 trams = []
 bomen = [[93.48, 15.96], [102.6, 6.84], [112.86, 18.24], [123.12, 9.12], [134.52, 17.1], [148.2, 10.26], [86.64, 34.2], [-100.32, 13.68], [-110.58, 4.56], [-120.84, 15.96], [-132.24, 7.98], [-145.92, 14.82], [-159.6, 6.84]]
 
+# E1 vervangt de stoepen en het eiland uit ronde 11. De schaalfactor hierboven geldt daar niet voor.
+# Open lijnen van zuid naar noord. Per hoek [X, Y, afrondingsstraal] in m.
+# De lijn volgt de straatzijde van de band. De tegelrand ligt een bandbreedte naar binnen.
+[omgeving.stoepen]
+bronnen = ["HUA 959-3201", "HUA beeldbank 809779", "F58063"]
+methode = """
+Buitenlijn afgelezen bij 29,5 px/m, na rotatiecorrectie van 0,93° volgens dossier E.
+Zuid en noord om de koppen naar de bijgebouwen. De bogen zijn cirkels tussen
+de afgelezen raakpunten. Bandbreedte uit de dubbele lijn (6 à 7 px).
+De dwarsband naast het zuidpaviljoen ligt op de twee luchtfoto's dichter
+bij de zijgevel. Buitenrand X −61,6 m uit de geprojecteerde band op 809779,
+tegenover −63,85 m op het ontwerp. Boogstralen en rechte zijden langs
+de zuidgevels volgens het blad. Noord op 809779 vanaf de noordelijke gevelhoek
+gemeten. De band loopt daar op circa 3,8 m van de zijgevel en de cirkelboog
+heeft een straal van circa 4 m. Zie dossier E1 voor beide fotometingen (C).
+Bij de ingang volgt de band de diepten van 959-3201. De zijdelingse
+knikken zijn om de onderste treden van het model gelegd, met circa
+een meter stoep ervoor zoals op F58063. Plaats en afrondingen hier C.
+"""
+betrouwbaarheid = "B"
+bandbreedte_m = 0.22
+zuid_m = [
+  [-93.8, 6.3, 1.8], [-61.6, 6.3, 1.6], [-61.6, -2.8, 2.7],
+  [-17.6, -2.8, 0.4], [-17.6, -3.9, 0.6],
+]
+bordessen_m = [
+  [-8.6, -3.9, 0.45], [-8.6, -6.98, 1.8], [8.6, -6.98, 1.8], [8.6, -3.9, 0.45],
+]
+noord_m = [
+  [14.8, -3.9, 0.6], [14.8, -2.8, 0.4], [58.6, -2.8, 4.0],
+]
+
+[omgeving.plein_voorplein]
+bronnen = ["HUA beeldbank 809779", "F58063", "GN8179", "GN8177", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
+methode = """
+Afzonderlijk eiland. De twee schuine luchtfoto's tonen een rijbaan tussen
+de trappen en de halte. Bandpunten van 809779 geprojecteerd op z = 0,09 m
+met de camera uit dossier E1. Lange kanten afgerond op de afgelezen
+coördinaten, schuine kant evenwijdig aan het spoor. Stralen geschat.
+De lichte hoek tegenover het wachthuis volgt de afronding bij de bus op
+809779 en de buitenrand van de lichte plek op de luchtfoto van 1936.
+De twee korte punten en de bandhoogte bij het spoor zijn schattingen.
+Hoogte en donkere voet van de band van het grote eiland benaderd op GN8177.
+"""
+betrouwbaarheid = "C"
+hoogte_m = 0.09
+# Tegen de klok in. De naad valt midden op de rechte zijde tussen de laatste twee hoeken.
+hoeken_m = [
+  [-31.0, -13.6, 5.7], [-31.0, -23.0, 4.8], [-7.0, -39.0, 3.8],
+  [5.9, -39.0, 6.0], [5.9, -13.6, 5.8],
+]
+# Zuidhoek aan de overkant van de sporen, bij de mast en de bus.
+overkant_m = [
+  [-31.0, -30.4, 0.5], [-31.0, -39.0, 5.2], [-18.0, -39.0, 0.5],
+]
+
+[omgeving.plein_rijbaan]
+bronnen = ["HUA 959-3201", "HUA beeldbank 809779", "F67796", "F58063", "GN8179", "GN8177", "F33007"]
+methode = """
+959-3201 onderscheidt klinkers en keien in 1892. De foto's uit de jaren dertig
+tonen een gewijzigd plantsoen en een schuin tramspoor. De materiaalgrens en
+de kleur van de zuidelijke rijbaan zijn daarop niet vast te stellen. Gebruik
+de keien die bij de rails op GN8177 en F33007 zichtbaar zijn als benadering
+voor de hele rijbaan, zonder afzonderlijk kleurvlak. Zie dossier E1.
+"""
+betrouwbaarheid = "C"
+materiaal = "kassei"
+
+# Schuine halte langs het eiland. Hartlijnen tussen de rails op 809779.
+# De boog aan de zuidkant verdwijnt deels achter bomen.
+[[omgeving.sporen]]
+bronnen = ["HUA beeldbank 809779", "F58063", "SS-schaaltekening 1919"]
+methode = "Hoek en ligging uit de rechte rails langs het eiland op 809779. Bogen en uiteinden geschat, zie E1."
+betrouwbaarheid = "C"
+begin_m = [-90.0, 4.81]
+richting_graden = 0.0
+stukken = [["recht", 9.0], ["boog", 18.0, -33.6], ["recht", 90.0], ["boog", 38.0, -28.4], ["recht", 86.0]]
+
+[[omgeving.sporen]]
+bronnen = ["HUA beeldbank 809779", "F58063", "GN8177"]
+methode = "Tweede spoor naast het eerste op circa 3 m hartafstand. Splitsing en bogen benaderd op 809779."
+betrouwbaarheid = "C"
+begin_m = [-56.0, -8.19]
+richting_graden = -33.6
+stukken = [["boog", 17.0, -24.0], ["boog", 17.0, 24.0], ["recht", 58.5], ["boog", 35.0, -28.4], ["recht", 86.0]]
+
+# De twee verder gelegen sporen uit ronde 11.
 [[omgeving.sporen]]
 begin_m = [-171.0, -53.58]
 richting_graden = 0.0

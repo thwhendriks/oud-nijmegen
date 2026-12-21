@@ -1063,3 +1063,328 @@ eerste drie proeven 86 s, volgende drie 89 s, overlayrender 37 s, twee laatste
 proeven 86 s. De laatste bouw telt 235.103 driehoeken inclusief het plein.
 Drie werkbeelden op 960 px in de fotoreeks. Volgende ronde de eindbeelden,
 de GLB en de lichtere uitvoering voor de browser.
+
+## F7 Ingezwenkte torenspits, #56 (Claude Opus 5.5, 21-12-2026)
+
+**Gedaan**
+- `toren()` opgesplitst in `bouwlib/torens/`: `traptoren.py`, `zuidtoren.py` en `noordtoren.py` met elk de
+  huidige schacht, `spits.py` met spits, bekroning en dakkapelletjes. `toren()` in `geo.py` kiest de toren
+  aan de hand van het gekozen bouwdeel, zodat `station.py` gelijk blijft. Toets: de vlakken per bouwdeel zijn
+  gelijk op detail 0, 1 en 2 (hash), de aanzichten pixel voor pixel, de render van GN8177 op 45 van 624.000
+  pixels één grijswaarde na (ruis van Cycles).
+- Spits naar 959-3205, 3206 en 3207, per pixelrij gemeten en gefit als rechte lijn plus exponentiële
+  inzwenking (restfout 1-3 cm; maten in het dossier F7). Traptoren achtkant, zuid- en noordtoren rond. De
+  noordtoren is op 3207 en 3205 gemeten; die verschillen in de inzwenking (verval 0,34 en 0,53 m), het model
+  neemt het gemiddelde.
+- Dakkapelletjes alleen nog op de traptoren, elk met een spitsje en makelaar; zuid en noord hebben er op de
+  tekening geen. Eerst op de hoogte van de tekening (onderkant 2,46 m boven de dakvoet, 3205 en 3206 gelijk),
+  daarna op verzoek van Tim op die van GN8177 (1,5 m), zie hieronder.
+- Na opmerking van Tim ("vooral de bovenkanten kloppen nog niet") de bekroning naar de tekening: krullen,
+  luikjes, bol, makelaar met krans en lelie, windvaan met tegenarm op de traptoren. De leien houden op in de bol.
+- Gootlijst van de traptoren 0,12 m in plaats van 0,22 m, zodat hij onder de voet blijft.
+
+**Bijsturing en aannames**
+- Hoogten (dakvoet, punt, top) blijven uit `gebouw.toml`. Daardoor is de bekroning van de traptoren 0,82 keer
+  zo hoog als getekend (top 29,0 m naar de foto's, logboek ronde 12); GN8177 bevestigt dat. Bij de noordtoren
+  ligt de dakvoet 1,2 m hoger dan op 3207 (open vraag A8.2), dus is de spits daar korter dan getekend.
+- Dakkapelletjes, bijgestuurd naar GN8177 op verzoek van Tim. Op de tekening (3205 en 3206) staat de onderkant
+  2,46 m boven de dakvoet. Op GN8177 staat hij op ca. 1,5 m; dat is teruggerekend door modelpunten met de
+  geijkte camera op de foto te projecteren. Het venster en de gootlijsten van drie kapellen gaven 1,39-1,52 m.
+  Lijf en spitsje zijn op de foto even groot als getekend. In de overlay vallen venster en makelaars nu op de foto.
+  Mijn eerste schatting (0,6 m lager) hield geen rekening met het perspectief: de kapellen steken naar de
+  camera toe uit en lijken daardoor hoger.
+- Het issue noemde de dakkapelletjes "ca. 1,7 m" te laag; de tekening geeft 0,85 m hoger dan het oude model,
+  de foto 0,15 m lager.
+- Voet = muur in het model plus het getekende overstek; omdat de schachten in het model breder zijn dan
+  getekend, is de voet 0,1-0,25 m breder.
+
+**Toets**
+- Aanzichten op schaal (59 en 80,8 px/m) naast 3205 (traptoren, zuid, noord), 3206 (traptoren) en 3207
+  (noord), uitgelijnd op de dakvoet. Render GN8177 op 2400 px naast de foto.
+
+- Leitextuur van de spitsen, op verzoek van Tim. Het materiaal `lei` legt de leien met u = x + y; op vlakken
+  die schuin op die richting staan, wordt een lei oneindig breed. Op de spitsen gaf dat brede horizontale
+  banden, en de herstellappen werden grote lichte vlekken. Nieuw materiaal `lei_spits` in `materialen.py`:
+  leien van 0,20 bij 0,11 m, per dakvlak gelegd (uit de eigen normaal), rijen rondom doorlopend, met een
+  schaduwrand onder elke rij. Donkerder en matter (ruwheid 0,62-0,84). Ook op de spitsjes van de dakkapelletjes.
+  Vanaf het standpunt van GN8177 is de spits nu donker en egaal, zoals op de foto. `lei` op de andere daken
+  is ongewijzigd.
+- Na opmerking van Tim ("nog iets te perfect") gekeken hoe anderen dit doen: dakgeneratoren voor Blender (Roof
+  Builder, [Gn] Procedural Roof Generator), Substance (Tile Sampler, Tile Generator) en anti-herhalingstechnieken
+  (stochastische tegels, grote variatie in toon en ruwheid). De gemene deler: een eigen nummer per tegel, daaruit
+  willekeurige breedte, verschuiving, kanteling, dikte, toon en ruwheid; onregelmatige, afgebroken randen bij een
+  deel van de tegels; vuil en schaduw die de hoogte volgen; grote zachte vlekken. Echte natuurleien hebben
+  bovendien een gespleten oppervlak, wisselende dikte en gemengde breedtes. `lei_spits` bouwt nu een eigen
+  rooster in plaats van het bakstenenpatroon, met per lei een eigen nummer (white noise op rij en kolom). Daarmee:
+  gemengde breedte, rafelige onderrand, af en toe een afgebroken hoek, eigen dikte, kanteling, toon en glans,
+  gespleten oppervlak en een flauwe golving van het vlak. Geen extra geometrie, dus het webmodel blijft gelijk.
+- Na opmerking van Tim (de strakke verticale polygoonlijnen geven een te gerenderd gevoel): de vlakken van een
+  spits delen geen hoekpunten (`render.maak_objecten`), dus gladde arcering in Blender helpt niet. Elke spits
+  krijgt daarom een eigen leimateriaal met de as en een tabel van het profiel (Float Curve: straal en helling
+  naar de hoogte), en de shader rekent de gladde normaal zelf uit. Bij zuid en noord glad rondom; de leien liggen
+  rond de as met per rij een heel aantal (naar boven minder), de naad van het patroon aan een kant die je niet
+  ziet. Bij de traptoren alleen glad in de hoogte; op de graten een smalle rug van graatleien. Een eerste proef
+  met loden graatstroken was te licht en te breed, als witte biezen. Driehoeken traptoren 2.138 (graten +384).
+- De ingezwenkte voet is slanker dan de oude kegel. Daardoor kwamen bij de zuid- en noordtoren de bovenste
+  spleetramen van de schacht door de spits heen (ze liepen tot 0,5 m boven de dakvoet). Die lopen nu tot onder
+  de gootlijst; wat eronder zichtbaar was, blijft gelijk.
+
+- Op verzoek van Tim dezelfde leien op de rest van het dak, met dezelfde imperfecties. `lei` en `luifeldak`
+  komen nu uit `leispits`; het oude materiaal met het bakstenenpatroon is weg. Rijen langs de helling (de
+  hoogte gedeeld door de sinus van de helling), zodat een lei op een dak van 60 graden niet uitrekt; de
+  luifel houdt zijn 23 rijen. De herstellappen van GN8177 en GN8178 (WA5) blijven, maar zijn nu wolken
+  van hele, lichtere leien in plaats van vage vlekken. Met de kleur van de spits werd het dak te donker
+  (dak/muur 0,68 tegen 0,86 op GN8177); de leien van het dak zijn daarom lichter, na de echte leien en
+  de mattere glans 1,45 keer (dak/muur nu 0,75-0,81). Op de foto is het dak nog vlekkeriger dan in het model. De tekening
+  geeft geen leimaat: de arcering op 3205 loopt van 4 px bij de nok naar 13 px bij de goot, schaduwarcering
+  en geen rijen. Daarom dezelfde maat als de spits (C).
+- Na opmerking van Tim ("lage kwaliteit, niet scherp, alsof het 2D-texturen zijn") echte leien als
+  geometrie, alleen in de renderscène (`bouwlib/leien.py`). Op zijn verzoek op een manier die goed presteert:
+  instanties met Geometry Nodes, zoals bij verstrooiing in film en games. Zestien leivormen staan één keer in
+  het geheugen; per lei alleen een instantie met eigen breedte, dikte, kanteling en draaiing, en drie
+  willekeurige getallen voor de shader (`lei3d`). Alleen afgesneden leien langs graten en randen en de
+  graatleien zijn eigen geometrie. Dubbele dekking: een lei is 2,7 rijen lang en rust op de rij eronder; de
+  onderrand ligt hoog genoeg om niet door de rij erboven te steken (controle `_stapel`). Niet in de GLB en
+  niet gebakken: het webmodel houdt de procedurele leien.
+- Daarna, na opmerking van Tim ("te reflectief en bolvormig, op de torens te druk"): minder glans (spiegeling
+  0,18, ruwheid 0,68-0,94), vlakker (kanteling ca. 3 graden in plaats van 4,5, dunnere leien, kleinere
+  draaiing), lagere en smallere graatleien, op de torens de helft minder verschil in toon en glans tussen de
+  leien, en op ronde spitsen naar boven smallere leien (0,08-0,20 m). Kleine vlakken (dakkapellen,
+  spitsjes) krijgen leien van 0,13 bij 0,07 m.
+- Het "bolvormige" kwam vooral door een fout: meshes die uit Python worden gemaakt zijn in Blender 5 glad
+  gearceerd, zodat de normaal van het bovenvlak van elke lei werd gemiddeld met de dunne zijkanten (een
+  kussen). Nu vlak gearceerd. Daarnaast had 60% van de leivormen een afgebroken hoek, wat als visschubben
+  las; nu twee van de zestien vormen en bij afgesneden leien een op de acht, zoals in `leispits`.
+- Close-ups rekenden eerst op de processor (3,5 min): het hulpscript zette Metal niet aan. Op de GPU ca. 1 min.
+
+**Rekentijd:** bouwen 1 s, met echte leien 3-4 s; aanzichten enkele seconden; werkrender GN8177 960 px 12 s;
+2400 px 66 s.
+**Driehoeken per spits:** 1.754 / 2.006 / 2.016 (budget 4.000); de echte leien tellen niet mee (niet in de GLB).
+**Bijsturing dakkapelletjes:** projectie en een render van GN8177 op 2400 px, 68 s.
+
+## Ronde 20 · Rechte deklijsten van de topgevels, F5 (#54) · GPT-6, Codex, 21-12-2026
+
+De nulmeting op 59 px/m liet boven de pleingevel drie treden per kant van de
+perrongevel zien. De zeven fronten van A2.3, A5.2, A6.2, A7.1 en A8.1 volgen
+nu 959-3205 en 3206. De bijgebouwen houden hun eigen instelling voor treden.
+De zes kleine fronten kregen verticale wangen, een dak tot de knik of nok,
+rondboognissen en een smalle deur met hek. Aan het perron zijn ook de twee
+paren pinakels, het boogfries en de rozet aangebracht.
+
+- A voor de rechte lijsten en de indeling met nissen. B voor de maten vanaf
+  het lokale maaiveld op 3205 en het perron op 3206 (59 px/m, circa 0,3 m
+  afleesfout, perron op +0,70 m). De pinakel boven de post blijft inclusief
+  makelaar 13,7 m volgens GN8177 en F33007 in ronde 14. Het ontwerp geeft
+  circa 14,3 m. De oorzaak van het verschil is onbekend.
+- C voor de interpretatie als balkondeur, de profilering en het vereenvoudigde
+  beslag. Geen reeks hogels op de lijsten. GN8177 en GN8178 tonen lichte
+  banden die ook over het terugliggende metselwerk lopen.
+- Eerste proef op 25 en 59 px/m naast 3205 en 3206, daarna GN8177 op 960 px.
+  De treden zijn weg. De schuinte op de hoekgebouwen liep te ver door.
+  Op 3207 loopt de nok tot vlak achter het front. Het vierkante voetblok
+  boven de schuinte en de deksteen zijn nu afzonderlijk gemeten. Ook de lage
+  pinakels aan het perron vrijgezet van de lijst.
+  Blender 5.3.1, Apple M1, Cycles op Metal. Bouw 1,0 s, interieur 8,4 s,
+  GN8177 22,3 s. Werktijd tot de eerste bijsturing circa tien minuten.
+
+### Hertoets
+
+De onderste deklijst op 3206 begint direct aan de binnenkant van de
+hoekpinakel. De tweede proef liet zien dat de lijst nog achter de pinakel
+doorliep. De aanzet ligt nu 4,85 m uit de as, op 14,9 m. Achter die lijst
+is de aansluiting op het bredere dwarsdak met leien ingevuld (C).
+De losse uitsnede van de perrongevel laat ook het kleine buitenste boogje
+naast de vier klimmende bogen zien.
+
+- Op 25 px/m zijn de schuine lijnen aan beide kanten van het hoofdgebouw
+  recht. In het volledige achteraanzicht blijft de top van de pleingevel
+  boven de perrongevel zichtbaar. De aparte uitsnede op 59 px/m toont alleen
+  het achterste front. Vergelijkingen met 3205, 3206, GN8177 en de nulmeting
+  staan lokaal in `referenties/_werk/f5-54/`.
+- GN8177, vaste camera op 1920 px. De makelaar van de post staat circa
+  9 px links en 2 px boven het ijkpunt (circa 0,38 m in het beeldvlak).
+  Het achterste torentje van het noordelijke hoekgebouw staat circa
+  39 px links en 15 px onder de vermoedelijke top op de foto, samen circa
+  2,2 m in het beeldvlak. De oorzaak is onzeker. De as en het gevelvlak
+  zijn gehandhaafd op grond van het kapplan 3204 en de eindgevels 3207.
+- Webgeometrie op detail 2, vóór het bakken, geteld als hoekpunten per
+  vlak min twee. Links 2.391 en rechts 2.448 driehoeken, bij de hoekgebouwen
+  hoogstens 2.533 per front, midden aan het perron 4.933. De telling van
+  de kleine fronten omvat ook de aangrenzende dakvlakken. Grens per front
+  8.000. Op detail 0, 1 en 2 zijn de geometrie van de pleingevel A2.2
+  en die van de drie bijgebouwen vergeleken met 3492f10 en gelijk gebleven.
+- Laatste bouw 1,0 s, interieur 8,5 s, acht aanzichten in circa 4 s.
+  Controlebeeld op 1920 px en 32 samples in 84,4 s op Metal. De hogere
+  resolutie maakt de pinakels beter meetbaar. Totale werktijd circa
+  negentien minuten. Beoordeling door de gebruiker staat open.
+
+## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
+
+### Splitsing van de omgeving
+
+De zeven onderdelen hebben nu elk een bestand in `bouwlib/omgeving/`.
+`bouw_omgeving` houdt de bouwvolgorde aan. E3 en E6 hebben een lege
+bouwfunctie voor het latere werk aan het noordeiland en de straten.
+
+Voor en na de splitsing zijn de punten, vlakindeling en materiaaltoewijzing
+van alle 14 objecten identiek (235.103 driehoeken). Het verschilbeeld van
+de snede op z = 0,90 m met `scripts/aanzichten.py` is volledig zwart
+(5605 × 1770 px, 29,5 px/m). Bij GN8177 op 960 × 650 px verschillen
+1.362 pixels met hoogstens 2 op 255 per kleurkanaal tussen de twee
+Cycles-renders. De oude ovaal en de onderbreking voor de bordessen zijn
+nog zichtbaar. Volgende stap is de vloer opnieuw uitzetten op 959-3201.
+
+Werktijd circa 4 minuten. Blender 5.3.1, bouwen 1,0 en 0,9 s, Cycles op
+Metal 37 en 21 s, beide sneden samen circa 4 s.
+
+### Eerste inpassing en bijsturing
+
+Op 959-3201 de scan 0,93° rechtgezet en de buitenlijn op 29,5 px/m
+gevolgd. De gebogen banden lopen door tot de bijgebouwen (B). De dubbele
+lijn is ongeveer 22 cm breed. De strook voor het douanegebouw en de
+zuidvleugel kreeg klinkers, de rest van de rijbaan keien. De opschriften
+op het blad zijn duidelijk (A), de begrenzing en kleur in het peiljaar
+zijn geschat (C). De bestrating is procedureel.
+
+In plaats van de ovaal nu een voorplein dat aan de drie bordessen aansluit.
+WE1 op GN8177 geeft de doorslag voor de doorlopende tegels in het midden.
+Op F67796 en KLM 809779 lijkt er wel een donkere strook langs de hele gevel
+te lopen. De rijbanen blijven langs de vleugels open (WE2). De oude band
+rond de bordessen ligt als vlakke strook in de tegels (C).
+
+De band op GN8177 knikt. Bij 26 metingen langs de voet week de proef
+gemiddeld 1,4 px af en maximaal 3,8 px op 3972 px breedte. Na vergelijking
+de schuine zijde bijgesteld en de opstaande kant donkerder gemaakt.
+De bocht bij het douanegebouw lag in de overlay te ver naar rechts en is
+0,25 m naar het zuiden verlegd. De peilen in AP zijn niet overgenomen.
+Straatpeil is z = 0 en de opstap van 9 cm volgt uit de foto (C).
+
+Blender 5.3.1, eerste inpassing 1,3 s bouwen, GN8177 op 960 px 17 s met
+Cycles op Metal, snede circa 2 s. Volgende stap is de bijstelling toetsen
+met de luchtfoto, GN8177 en een proef van de webuitvoer.
+
+### Toets na de bijstelling
+
+- Snede op z = 0,90 m naast HUA 959-3201, met de modelband op de tekening.
+  De bochten liggen nu op de dubbele lijnen bij beide koppen. De tijdelijke
+  instellingen, meetpunten en de lokale correctie staan in het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md).
+- Voor de luchtfoto van 1936 na de 7 m uit E lokaal (+10, +3) m gebruikt.
+  De twee vermoedelijke objecten op het plein en het tramhuisje geven geen
+  eenduidige verschuiving (C). Het RD-punt is ongewijzigd. De noordhoek
+  past, de lichte driehoek bij de tram blijft onzeker.
+- Op GN8177 volgt de voet van de band bij de tweede inpassing de foto
+  gemiddeld tot op 0,9 px en maximaal 2,3 px. F33007 bevestigt de keien,
+  maar de bussen ontnemen het zicht op de aansluiting bij de ingang.
+  Het tramhuisje en de lichtmast staan nog buiten het nieuwe voorplein.
+  Hun plaats hoort bij E4 en E5.
+- Alleen het gaas van `plein` is veranderd ten opzichte van vóór de taak.
+  Op detail 0, 1 en 2 blijft de route van gevel naar voorplein op één hoogte.
+  De pasproef met interieur slaagt. Webproef van alleen het plein met de
+  bestaande uitsnede en gebakken materialen op 1024 px. De GLB bevat 968
+  driehoeken voor het plein en 8 voor de grond eromheen. De beelden,
+  vergelijkingen en proefbestanden zijn lokaal gebleven.
+
+Werktijd voor inpassing en toets samen circa 14 minuten. Bouwen 1,1 s,
+interieur aanvullend 8,2 s. GN8177 en F33007 op 1920 px, 48 samples, elk
+69 s op Metal. Snede 3 s, overzicht zonder stoffering 16 s, webproef 8 s.
+Volgende stap is beoordeling van de aansluiting bij de ingang en de
+schuine rand bij de tram.
+
+### #68 · Bestrating na de review (Codex, GPT-6, 21-12-2026)
+
+De klinkerstrook liep in de eerste versie van #93 los van de voorpleinband
+af en was veel te rood. Het hele blad 959-3201 toont twee dwarslijnen bij
+het toenmalige plantsoen. De inventaris noemt een nieuw bestek in 1900.
+Op KLM 809779, RAN F58063 en GN8179 zijn de plattegrond en het tramtracé
+inmiddels veranderd. Een proef met twee klinkervakken rond het diagonale
+spoor volgde die rails, maar gaf een verschil in kleur en materiaal weer
+waarvoor de foto's geen bewijs leveren. Na de review die indeling geschrapt.
+
+De rijbaan is één vlak tot aan de band. De keien uit GN8177 en F33007
+zijn langs de gevel een benadering (C). De oude knippunten in de stoep
+zijn vervallen. Het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md)
+geeft de bronnen. Op de geprojecteerde foto valt de dwarsstoep bij de
+zuidgevel te ver van het gebouw. In de volgende ronde die bocht inmeten.
+
+Blender 5.3.1 met Metal. Eerste proef 0,9 s bouwen, GN8177 28 s en
+zuidkant 54 s. Doorlopend wegdek 0,9 s bouwen, GN8177 34 s, zuidkant
+32 s, overzicht 24 s. Sneden circa 2 s per stuk. Proef-GLB 950 driehoeken
+voor het plein. Op alle drie detailniveaus is de rijbaan doorlopend.
+
+### #68 · Dubbele bocht bij het zuidpaviljoen (Codex, GPT-6, 21-12-2026)
+
+Op de aangewezen uitsnede van KLM 809779 loopt de band tussen twee auto's
+vlak langs de zijgevel. RAN F58063 bevestigt de bocht van de andere kant.
+Daarom de dwarsband 2,25 m naar het paviljoen verlegd, van X −63,85 op
+959-3201 naar X −61,6 (C). De boogstralen en rechte stukken evenwijdig
+aan de voorgevel zijn behouden. Op 15 punten langs de bocht daalde de
+gemiddelde afwijking in de beeldrij van 13,4 naar 0,5 px. De camera en
+de meetpunten staan in het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md).
+
+De snede laat de bedoelde afwijking van de tekening zien. De band op
+GN8177 blijft op gemiddeld 0,9 px en maximaal 2,3 px van de foto. Alleen
+het gaas van het plein is veranderd. De hoogte en het materiaal aan
+beide kanten van de bocht kloppen op detail 0, 1 en 2. De pasproef met
+interieur slaagt. Webproef met gebakken materialen op 1024 px, 950
+driehoeken voor het plein en 8 voor de omringende grond.
+
+Blender 5.3.1, bouw 1,0 s, interieur aanvullend 7,8 s. Cycles op Metal
+voor GN8177 23 s, zuidkant 32 s, standpunt 809779 26 s en overzicht
+28 s. Sneden circa 2 s per stuk, bakken 10 s. Voor de controle van de
+vloer is de stoffering in de schuine aanzichten verborgen. Volgende stap
+is beoordeling van de dubbele bocht en de doorlopende bestrating in #93.
+
+### #68 · Rijbaan bij de trappen en los halte-eiland (Codex, GPT-6, 21-12-2026)
+
+Op KLM 809779 en RAN F58063 lopen twee randen langs de ingang. GN8179
+toont het donkere wegdek ertussen. Bij de eerdere lezing van GN8177 had
+ik de diepte van het plein onderschat. De onderkant van de linkertrap
+stak bovendien door de oude knik in de band. Nu volgt de stoep de drie
+onderste treden en loopt de rijbaan tussen stoep en halte door. Het
+wegdek houdt één materiaal. De dubbele bocht bij het paviljoen blijft.
+
+Het wachthuis en klokhuis staan op de afgeronde kop langs het schuine
+tramspoor. De foto van 1936 bevestigt de stand van het dak. De maat van
+de wanden is ontleend aan de kaart van 1946 en vereenvoudigd (C).
+De rails en draden volgen bij de halte de schuine lijnen op 809779.
+De verder gelegen sporen uit ronde 11 zijn behouden. Het hele net en
+de exacte wissels vallen onder E4.
+
+Eerste bouw 0,9 s, GN8177 13 s, snede 1 s, entree 21 s en standpunt
+809779 18 s met Blender 5.3.1 op Metal. De snede en de projectie op
+809779 tonen de open doorgang. Na de toets het wachthuis met klokhuis
+0,15 m naar het zuiden en 0,30 m naar de rails geschoven om de achterste
+steunpaal van de band te halen. Op detail 0, 1 en 2 is 6,62 m rijbaan vrij.
+De vaste gevelcamera van GN8177 geeft de halte nu te groot weer. Volgende
+stap is een afzonderlijke ijking voor de voorgrond en toets van het webmodel.
+
+### #68 · Noordbocht en hoek tegenover de tramhalte (Codex, GPT-6, 21-12-2026)
+
+De blauwe lijn op 809779 liep bij het noordpaviljoen buiten de zichtbare
+bocht. De zijband ligt nu op X +58,6 in plaats van +60,25. Gemeten vanaf
+de gevel is dat circa 3,8 m (C). De gemiddelde afstand op negen punten
+van de bocht daalde van 5,9 naar 0,9 px bij dezelfde overzichtscamera.
+De kleine lichte hoek bij de bus ligt nu op dezelfde hoogte als het grote
+eiland. De mast staat erop en beide tramsporen liggen vrij tussen de twee
+banden. De punt achter de bus en de hoogte van de opstap blijven onzeker.
+
+De camera van GN8177 voor de gevel is behouden. Die geeft de band op de
+voorgrond 404 px te laag weer. De proef met een afzonderlijk standpunt
+voor het plein past de band op gemiddeld 1,8 px, maar de gevel minder goed.
+De vorm komt daarom uit de luchtfoto's. De ijkpunten en de lokale correctie
+op de foto van 1936 staan in het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md).
+
+Op detail 0, 1 en 2 is de doorgang tussen de trappen en het eiland op
+een raster van 10 cm getest. De treden en steunpalen staan vrij van de band.
+De kortste gemeten afstand van een rail tot de band bij de halte is 0,89 m.
+De eerste verdeling van de rijbaan rond de kleine hoek gaf één omgekeerde
+driehoek. Na verlegging van de aansluiting naar de dichtstbijzijnde boog
+zijn er ook na de webuitsnede geen omgekeerde of lege driehoeken meer.
+
+Blender 5.3.1 met Metal. Eerste controle na verplaatsing wachthuis 0,9 s
+bouwen en 14 tot 21 s per beeld. Na de noordbocht 0,9 s bouwen, snede
+1 s, GN8177 12 s, proef met voorgrond 13 s, entree 20 s, tegenaanzicht
+23 s en twee beelden vanuit KLM 18 en 31 s. Interieur 7,4 s met geslaagde
+pasproef. Webproef van het plein op 1024 px in 11 s, 1607 driehoeken voor
+het plein en 8 voor de omringende grond. Volgende stap is beoordeling van
+beide hoeken en de rijbaan in #93.
