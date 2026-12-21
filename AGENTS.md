@@ -20,6 +20,23 @@ issue-nummer, of vraagt je een open issue te kiezen.
 Een issue voor een gebouw verwijst naar de map van dat gebouw. De volledige opdracht
 staat daar in `OPDRACHT.md`. Lees die en voer hem uit.
 
+Een **taak** (titel begint met de gebouwcode, bijvoorbeeld `G0228 · B1.7.6`) is één
+afgebakend onderdeel uit de boom van een gebouw. Alles wat je nodig hebt staat in het
+issue zelf; het dossier waar het naar verwijst geeft meer achtergrond. Werk alleen in de
+bestanden die het issue noemt. Is een taak "geblokkeerd door" een ander issue, begin dan
+pas als dat gesloten is.
+
+## Werkwijze
+
+Werk volgens `WERKWIJZE.md`. Kort:
+- **De tekening is de basis.** Maten, vorm, gevelindeling en constructie komen uit de
+  bouwtekeningen. Een foto controleert en stuurt alleen bij waar het gebouw aantoonbaar
+  later veranderde; leg dat vast in het logboek.
+- **Lees vóór je begint** het dossier van je onderdeel in `gebouwen/<map>/boom/`, met de
+  waarnemingen.
+- **Toets je werk** met `scripts/aanzichten.py` tegen de tekening, en met een render tegen
+  de foto.
+
 `PROMPT.md` in de hoofdmap is een opdracht voor een later stadium. Voer die alleen uit
 als een issue daarom vraagt.
 
@@ -27,15 +44,18 @@ als een issue daarom vraagt.
 
 1. **Blender.** Draai `scripts/blender.sh --version`. Geeft dat een fout, vraag de
    gebruiker dan om Blender te installeren of het pad te geven.
-2. **Referentiefoto's.** Kijk of de map `referenties/` van het gebouw foto's bevat.
-   Is de map leeg of afwezig, vraag de gebruiker dan om de foto's.
+2. **Tekeningen en foto's.** Kijk of de map `referenties/` van het gebouw tekeningen en
+   foto's bevat, met een leeswijzer. Is de map leeg of afwezig: het issue of het dossier
+   noemt per tekening en foto de link naar het archief, waar je ze kunt downloaden.
 3. **Branch.** Werk op de branch die in het issue staat. Maak hem aan als hij niet bestaat.
 
 ## Zo werk je
 
 - **Bouwen en renderen:** `scripts/blender.sh --background --python gebouwen/<map>/bouw.py`
-- **Kijk naar je eigen renders.** Open na elke render het PNG-bestand en leg het naast
-  de referentiefoto. Verbeter op basis van wat je ziet.
+- **Toets eerst tegen de tekening, dan tegen de foto.** Maak na elke ronde aanzichten op
+  schaal met `scripts/aanzichten.py` en leg ze naast de uitsnede van het blad. Leg daarna
+  je render naast de referentiefoto vanaf hetzelfde standpunt. Verbeter op basis van wat
+  je ziet.
 - **Commit na elke ronde.** Eén ronde is: bouwen, renderen, vergelijken, bijwerken.
   Schrijf in de commit wat er is veranderd aan het gebouw, en noem het issue-nummer.
 - **Push naar je eigen branch**, niet naar `main`. De gebruiker voegt samen.

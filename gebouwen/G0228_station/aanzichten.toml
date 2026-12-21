@@ -1,0 +1,105 @@
+# Aanzichten van het stationsmodel op schaal, voor scripts/aanzichten.py.
+# Modelcoördinaten: voorgevel op y≈0, kijkt naar -y (plein); perron aan +y; x negatief = links = zuid.
+# Een tekening op 1:100 heeft ca. 59 px/m, op 1:50 ca. 118 px/m (zie tekeningen.json, en meet de maatlat na).
+
+[[aanzicht]]
+naam = "voorgevel_hoofdgebouw"
+camera = [-1, -300, 15]
+kijkt = "+y"
+maat_m = [118, 30]
+px_per_m = 25
+verberg = ["plein", "stoffering", "perronzijde", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
+toelichting = "vanaf het plein; vergelijk HUA 959-3205"
+
+[[aanzicht]]
+naam = "voorgevel_met_bijgebouwen"
+camera = [7.5, -300, 15]
+kijkt = "+y"
+maat_m = [206, 32]
+px_per_m = 12
+verberg = ["plein", "stoffering", "perronzijde"]
+toelichting = "vanaf het plein, met douane-, bestelgoederen- en ketelgebouw"
+
+[[aanzicht]]
+naam = "perrongevel"
+camera = [-1, 16.6, 15]
+kijkt = "-y"
+maat_m = [118, 30]
+px_per_m = 25
+verberg = ["plein", "stoffering"]
+knip = 0.001
+toelichting = "vanaf het perron, alles achter y = 16,6 weggeknipt; vergelijk HUA 959-3206"
+
+[[aanzicht]]
+naam = "eindgevel_zuid"
+camera = [-300, 5, 15]
+kijkt = "+x"
+maat_m = [32, 36]
+px_per_m = 25
+verberg = ["plein", "stoffering", "perronzijde", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
+toelichting = "linker (zuidelijke) eindgevel van buiten, plein rechts; vergelijk HUA 959-3207"
+
+[[aanzicht]]
+naam = "eindgevel_noord"
+camera = [300, 5, 15]
+kijkt = "-x"
+maat_m = [32, 36]
+px_per_m = 25
+verberg = ["plein", "stoffering", "perronzijde", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
+toelichting = "rechter (noordelijke) eindgevel van buiten, plein links; vergelijk HUA 959-3207"
+
+[[aanzicht]]
+naam = "dakaanzicht"
+camera = [-1, 5, 300]
+kijkt = "-z"
+maat_m = [118, 30]
+px_per_m = 25
+verberg = ["plein", "stoffering", "perronzijde", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
+toelichting = "van boven, perron boven, plein onder; vergelijk kapplan HUA 959-3204"
+
+[[aanzicht]]
+naam = "plattegrond_snede_2m"
+camera = [-1, 5, 2.0]
+kijkt = "-z"
+maat_m = [118, 30]
+px_per_m = 25
+verberg = ["plein", "stoffering", "perronzijde", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
+knip = 0.001
+toelichting = "horizontale snede op 2,0 m (vloer hal 0,75 m); vergelijk HUA 959-3203 en 959-3210"
+
+[[aanzicht]]
+naam = "situatie"
+camera = [0, -54.5, 300]
+kijkt = "-z"
+maat_m = [370, 261]
+px_per_m = 6
+toelichting = "hele omgeving van boven; vergelijk HUA 959-3201 (let op: 0,93 graden gedraaid)"
+
+[[aanzicht]]
+naam = "doorsnede_hal"
+camera = [0, 11, 13.5]
+kijkt = "+x"
+maat_m = [38, 30]
+px_per_m = 30
+verberg = ["stoffering"]
+knip = 0.001
+toelichting = "dwarsdoorsnede door het midden van de hal, kijkend naar het noorden, plein rechts"
+
+[[aanzicht]]
+naam = "doorsnede_vleugel_GH"
+camera = [-22.8, 24, 10]
+kijkt = "-x"
+maat_m = [64, 22]
+px_per_m = 25
+verberg = ["stoffering", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
+knip = 0.001
+toelichting = "dwarsdoorsnede door de linkervleugel met luifel en perronkap; vergelijk HUA 959-3209 (GH)"
+
+[[aanzicht]]
+naam = "perronkap_kopse_kant"
+camera = [300, 28, 10]
+kijkt = "-x"
+maat_m = [60, 20]
+px_per_m = 25
+verberg = ["stoffering"]
+toelichting = "noordkant langs de perrons, plein links; vergelijk HUA 959-3221"

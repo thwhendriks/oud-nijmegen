@@ -1,0 +1,86 @@
+name: Taakkaart (voor bouwers)
+description: Eén afgebakend onderdeel uit de boom van een gebouw. De kennis staat in het dossier; hier staat het werk. Zie WERKWIJZE.md.
+title: "Taak: "
+labels: ["taak"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Werk volgens WERKWIJZE.md: de tekening is de basis, de foto controleert en stuurt bij.
+        Lees eerst het dossier van het onderdeel. Werk alleen in de bestanden die hieronder staan.
+  - type: input
+    id: plek
+    attributes:
+      label: Plek in de boom
+      description: Het pad en de code uit boom/README.md van het gebouw.
+      placeholder: "G0228 Station › Binnen › Vestibule › Plaatskaartenbureau › Legblad van marmer (B1.7.6)"
+    validations:
+      required: true
+  - type: input
+    id: dossier
+    attributes:
+      label: Dossier
+      description: Het bestand of de map met alles wat we over dit onderdeel weten (tekeningen, foto's, maten, waarnemingen).
+      placeholder: "gebouwen/G0228_station/boom/B_binnen/B1_vestibule/B1.7_plaatskaartenbureau/B1.7.6_legblad.md"
+    validations:
+      required: true
+  - type: dropdown
+    id: fase
+    attributes:
+      label: Fase
+      options:
+        - 2. Hoofdvorm
+        - 3. Onderdeel uit de tekeningen
+        - 5. Detail uit foto's
+        - 6. Materiaal en kleur
+        - 7. Uitvoer
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Visuele impact
+      options:
+        - Hoog
+        - Middel
+        - Laag
+  - type: textarea
+    id: doel
+    attributes:
+      label: Wat moet er gebeuren?
+      description: Kort en concreet. Wat klopt er nu niet, en wat moet het worden?
+    validations:
+      required: true
+  - type: input
+    id: afhankelijk
+    attributes:
+      label: Afhankelijk van
+      description: Taken die eerst klaar moeten zijn (codes en issuenummers).
+  - type: textarea
+    id: bestanden
+    attributes:
+      label: Bestanden die deze taak bezit
+      description: Alleen hierin werk je. Een nieuw bestand mag, als het hier staat. Het dossier mag je altijd bijwerken.
+    validations:
+      required: true
+  - type: input
+    id: budget
+    attributes:
+      label: Budget voor de webversie
+      placeholder: "Bijvoorbeeld hoogstens 2.000 driehoeken; detail in de textuur, herhaalde delen als instantie"
+  - type: textarea
+    id: klaar
+    attributes:
+      label: Klaar als
+      description: Wat moet er concreet kloppen? Met maten en uitsneden waar het kan.
+    validations:
+      required: true
+  - type: checkboxes
+    id: toets
+    attributes:
+      label: Toets bij oplevering
+      options:
+        - label: Aanzicht van het model op schaal naast de uitsnede van de tekening (scripts/aanzichten.py)
+        - label: Render naast de foto, vanaf hetzelfde standpunt
+        - label: Dossier en logboek bijgewerkt, met bijsturingen en interpretaties
+        - label: Alleen de bestanden van deze taak gewijzigd
