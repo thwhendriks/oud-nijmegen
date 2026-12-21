@@ -44,7 +44,7 @@ De buitenlijn van de stoep is tegelijk de grens van de rijbaan.
 | Onderdeel | Inpassing | Bron en betrouwbaarheid |
 |---|---|---|
 | Trottoir | Buitenrand op Y −2,8 langs de vleugels, −3,9 voor de middenbouw en −6,98 rond de bordessen. Band 0,22 m breed. | 959-3201, buitenste lijn en raakpunten na correctie voor 0,93° (B) |
-| Bochten | Zuid via X −63,85 naar Y +6,3 voor het douanegebouw. Noord om de kop naar X +60,25 richting bestelgoederengebouw. | 959-3201 (B), doortrekken tot de perronrand (C) |
+| Bochten | Zuid via X −61,6 naar Y +6,3 voor het douanegebouw. Noord om de kop naar X +60,25 richting bestelgoederengebouw. | 959-3201 (B), dwarsband zuid op 809779 en F58063 en aansluiting op het perron (C) |
 | Voorplein | Tegels tussen X −25 en +11 met afgeronde hoeken. Tussen X −13 en +11 lopen stoep en voorplein op dezelfde hoogte door. | GN8177, GN8178, GN285 en luchtfoto 1936. Vorm en tegels B, aansluitingen en maatvoering C |
 | Rijbanen | Eén doorlopend wegdek tot aan de trottoirband, ook voor de douane. | Keien bij de tram op GN8177 en F33007 (B). Hetzelfde materiaal langs de vleugels is een aanname (C). |
 
@@ -98,6 +98,44 @@ lijkt een donkere strook langs de hele gevel door te lopen. De auto's onderbouwe
 rijbanen langs de vleugels (WE2). Voor het midden is gekozen voor doorlopend tegelwerk
 met de band van 1892 als vlakke strook in de bestrating. Of de oude band toen nog
 zichtbaar was, is onbekend. De grijstinten van tegels, band en keien zijn schattingen bij zwart-witfoto's.
+
+### Dubbele bocht bij het zuidpaviljoen
+
+Vanaf de pakketpost loopt de stoep voor de terugliggende aanbouw langs.
+Tussen de twee geparkeerde auto's op KLM 809779 draait de band eerst naar het
+plein, dan de hoek om langs het paviljoen. De zijgevel op X −58,1 en de
+dwarsband liggen op de foto dichter bij elkaar dan op het ontwerp. Het
+model houdt hier **3,5 m** aan, inclusief band, in plaats van 5,75 m.
+De straatzijde van de dwarsband komt daarmee op X −61,6. De boogstralen
+1,6 en 2,7 m en de lange rechten op Y +6,3 en −2,8 blijven die van 959-3201.
+
+Voor de meting is een camera gepast op de gevelhoeken van de pakketpost,
+de aanbouw, het paviljoen en de middenbouw op 809779. De twee lange rechte
+stukken van de band geven een lokale correctie van −0,42 m op de Y van
+de camera. Deze correctie staat los van de luchtfoto van 1936. De uitsnede
+op de originele foto van 3771 × 2754 px begint op (1284, 1320). De volgende
+waarden kunnen rechtstreeks naar `bouwlib.render.camera` voor de controle.
+
+```toml
+naam = "KLM"
+positie_m = [-288.653, -303.383, 204.773]
+kijk_graden = [52.57717, -25.51179, -1.18731]
+brandpunt_mm = 175.7083
+beeld_px = [1280, 520]
+verschuiving = [0.030078125, -0.15859375]
+```
+
+Per kolom is het midden van de lichte band afgelezen en vergeleken met
+de geprojecteerde hartlijn op z = 0,09 m. In de uitsnede horen bij kolommen
+460 tot en met 600 in stappen van 10 px de beeldrijen
+`350, 347, 343, 342, 343, 347, 352, 358, 364, 369, 374, 377, 378, 376, 375`.
+De punten tussen de bogen zijn naar het grondvlak van de stoep teruggerekend.
+De straatzijde ligt een halve bandbreedte verder naar het zuiden.
+De gemiddelde absolute afwijking over de 15 kolommen daalt van 13,4 naar
+0,5 px. Dat is de aansluiting op de gebruikte foto. De geschatte camera
+en de plaats van de gevels beperken de nauwkeurigheid in meters (C).
+Op F58063 is de buitenbocht vanuit de andere richting te zien. De binnenbocht
+gaat daar deels schuil achter een auto en de gevel.
 
 ### Bestrating tussen pakketpost en voorplein
 

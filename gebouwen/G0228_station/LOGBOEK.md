@@ -1156,3 +1156,26 @@ Blender 5.3.1 met Metal. Eerste proef 0,9 s bouwen, GN8177 28 s en
 zuidkant 54 s. Doorlopend wegdek 0,9 s bouwen, GN8177 34 s, zuidkant
 32 s, overzicht 24 s. Sneden circa 2 s per stuk. Proef-GLB 950 driehoeken
 voor het plein. Op alle drie detailniveaus is de rijbaan doorlopend.
+
+### #68 · Dubbele bocht bij het zuidpaviljoen (Codex, GPT-6, 21-12-2026)
+
+Op de aangewezen uitsnede van KLM 809779 loopt de band tussen twee auto's
+vlak langs de zijgevel. RAN F58063 bevestigt de bocht van de andere kant.
+Daarom de dwarsband 2,25 m naar het paviljoen verlegd, van X −63,85 op
+959-3201 naar X −61,6 (C). De boogstralen en rechte stukken evenwijdig
+aan de voorgevel zijn behouden. Op 15 punten langs de bocht daalde de
+gemiddelde afwijking in de beeldrij van 13,4 naar 0,5 px. De camera en
+de meetpunten staan in het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md).
+
+De snede laat de bedoelde afwijking van de tekening zien. De band op
+GN8177 blijft op gemiddeld 0,9 px en maximaal 2,3 px van de foto. Alleen
+het gaas van het plein is veranderd. De hoogte en het materiaal aan
+beide kanten van de bocht kloppen op detail 0, 1 en 2. De pasproef met
+interieur slaagt. Webproef met gebakken materialen op 1024 px, 950
+driehoeken voor het plein en 8 voor de omringende grond.
+
+Blender 5.3.1, bouw 1,0 s, interieur aanvullend 7,8 s. Cycles op Metal
+voor GN8177 23 s, zuidkant 32 s, standpunt 809779 26 s en overzicht
+28 s. Sneden circa 2 s per stuk, bakken 10 s. Voor de controle van de
+vloer is de stoffering in de schuine aanzichten verborgen. Volgende stap
+is beoordeling van de dubbele bocht en de doorlopende bestrating in #93.

@@ -500,17 +500,21 @@ bomen = [[93.48, 15.96], [102.6, 6.84], [112.86, 18.24], [123.12, 9.12], [134.52
 # Open lijnen van zuid naar noord. Per hoek [X, Y, afrondingsstraal] in m.
 # De lijn volgt de straatzijde van de band. De tegelrand ligt een bandbreedte naar binnen.
 [omgeving.stoepen]
-bronnen = ["HUA 959-3201"]
+bronnen = ["HUA 959-3201", "HUA beeldbank 809779", "F58063"]
 methode = """
 Buitenlijn afgelezen bij 29,5 px/m, na rotatiecorrectie van 0,93° volgens dossier E.
 Zuid en noord om de koppen naar de bijgebouwen. De bogen zijn cirkels tussen
 de afgelezen raakpunten. Bandbreedte uit de dubbele lijn (6 à 7 px).
+De dwarsband naast het zuidpaviljoen ligt op de twee luchtfoto's dichter
+bij de zijgevel. Buitenrand X −61,6 m uit de geprojecteerde band op 809779,
+tegenover −63,85 m op het ontwerp. Boogstralen en rechte zijden langs
+de gevels volgens het blad. Zie dossier E1 voor de fotometing (C).
 De laatste en eerste punten van zuid en noord begrenzen de aansluiting van het voorplein (C).
 """
 betrouwbaarheid = "B"
 bandbreedte_m = 0.22
 zuid_m = [
-  [-93.8, 6.3, 1.8], [-63.85, 6.3, 1.6], [-63.85, -2.8, 2.7],
+  [-93.8, 6.3, 1.8], [-61.6, 6.3, 1.6], [-61.6, -2.8, 2.7],
   [-14.8, -2.8, 0], [-14.8, -3.9, 0.8], [-13.0, -3.9, 0],
 ]
 bordessen_m = [[-8.1, -3.9, 0], [-8.1, -6.98, 2.1], [7.9, -6.98, 2.1], [7.9, -3.9, 0]]
