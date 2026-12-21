@@ -1,0 +1,2587 @@
+{
+ "gebouwd": "2026-12-21 12:00",
+ "zon": {
+  "richting": [
+   -0.7745234966278076,
+   0.32556816935539246,
+   0.5423271656036377
+  ],
+  "kleur": [
+   1.0,
+   0.7723227739334106,
+   0.4816785454750061
+  ],
+  "sterkte": 17.402965545654297
+ },
+ "belichting": -0.5,
+ "belichting_binnen": 4.8,
+ "hal": {
+  "x": [
+   -14.88,
+   14.88
+  ],
+  "y": [
+   -2.36,
+   14.86
+  ],
+  "z": [
+   0.75,
+   15.75
+  ]
+ },
+ "hal_three": {
+  "min": [
+   -14.88,
+   0.25,
+   -14.86
+  ],
+  "max": [
+   14.88,
+   15.75,
+   5.5600000000000005
+  ]
+ },
+ "halmidden": [
+  0.0,
+  3.35,
+  -7.55
+ ],
+ "materialen": {
+  "baksteen": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.14079853892326355,
+    0.06535375118255615,
+    0.049750566482543945
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_baksteen_kleur.png",
+    "nr": "tegel_baksteen_nr.png",
+    "gemiddeld": [
+     0.14079853892326355,
+     0.06535375118255615,
+     0.049750566482543945
+    ],
+    "ruw_gemiddeld": 0.7777082920074463,
+    "maat_m": [
+     1.76,
+     1.0
+    ],
+    "coord": "gevel"
+   }
+  },
+  "hardsteen": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.15284761786460876,
+    0.15918783843517303,
+    0.16550053656101227
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_hardsteen_kleur.png",
+    "nr": "tegel_hardsteen_nr.png",
+    "gemiddeld": [
+     0.15284761786460876,
+     0.15918783843517303,
+     0.16550053656101227
+    ],
+    "ruw_gemiddeld": 0.5199898481369019,
+    "maat_m": [
+     1.6,
+     1.6
+    ],
+    "coord": "gevel"
+   }
+  },
+  "gietijzer": {
+   "metaal": 0.20000000298023224,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.01886042207479477,
+    0.027399851009249687,
+    0.020238041877746582
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_gietijzer_kleur.png",
+    "nr": "tegel_gietijzer_nr.png",
+    "gemiddeld": [
+     0.01886042207479477,
+     0.027399851009249687,
+     0.020238041877746582
+    ],
+    "ruw_gemiddeld": 0.4074757397174835,
+    "maat_m": [
+     1.0,
+     1.0
+    ],
+    "coord": "gevel"
+   }
+  },
+  "natuursteen": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.28921377658843994,
+    0.2579140365123749,
+    0.2026568353176117
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_natuursteen_kleur.png",
+    "nr": "tegel_natuursteen_nr.png",
+    "gemiddeld": [
+     0.28921377658843994,
+     0.2579140365123749,
+     0.2026568353176117
+    ],
+    "ruw_gemiddeld": 0.7199898958206177,
+    "maat_m": [
+     1.6,
+     1.6
+    ],
+    "coord": "gevel"
+   }
+  },
+  "glas_lood": {
+   "metaal": 0.0,
+   "ruw": 0.6,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.029999999329447746,
+    0.03999999910593033,
+    0.04500000178813934
+   ],
+   "effen": true
+  },
+  "kozijn": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.037976741790771484,
+    0.029507489874958992,
+    0.02107333205640316
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_kozijn_kleur.png",
+    "nr": "tegel_kozijn_nr.png",
+    "gemiddeld": [
+     0.037976741790771484,
+     0.029507489874958992,
+     0.02107333205640316
+    ],
+    "ruw_gemiddeld": 0.44999992847442627,
+    "maat_m": [
+     1.0,
+     1.0
+    ],
+    "coord": "gevel"
+   }
+  },
+  "deur": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.058959510177373886,
+    0.03375871106982231,
+    0.018561365082859993
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_deur_kleur.png",
+    "nr": "tegel_deur_nr.png",
+    "gemiddeld": [
+     0.058959510177373886,
+     0.03375871106982231,
+     0.018561365082859993
+    ],
+    "ruw_gemiddeld": 0.3800000548362732,
+    "maat_m": [
+     1.0,
+     1.0
+    ],
+    "coord": "gevel"
+   }
+  },
+  "zink": {
+   "metaal": 0.44999998807907104,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.13063140213489532,
+    0.13932472467422485,
+    0.14366662502288818
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_zink_kleur.png",
+    "nr": "tegel_zink_nr.png",
+    "gemiddeld": [
+     0.13063140213489532,
+     0.13932472467422485,
+     0.14366662502288818
+    ],
+    "ruw_gemiddeld": 0.5003048777580261,
+    "maat_m": [
+     1.95,
+     2.0
+    ],
+    "coord": "gevel"
+   }
+  },
+  "lei": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.048048339784145355,
+    0.05240797996520996,
+    0.057691000401973724
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_lei_kleur.png",
+    "nr": "tegel_lei_nr.png",
+    "gemiddeld": [
+     0.048048339784145355,
+     0.05240797996520996,
+     0.057691000401973724
+    ],
+    "ruw_gemiddeld": 0.5198609828948975,
+    "maat_m": [
+     2.08,
+     1.92
+    ],
+    "coord": "gevel"
+   }
+  },
+  "lood": {
+   "metaal": 0.30000001192092896,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.0823497623205185,
+    0.08832872658967972,
+    0.0946967676281929
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_lood_kleur.png",
+    "nr": "tegel_lood_nr.png",
+    "gemiddeld": [
+     0.0823497623205185,
+     0.08832872658967972,
+     0.0946967676281929
+    ],
+    "ruw_gemiddeld": 0.5,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "glas": {
+   "metaal": 0.0,
+   "ruw": 0.6,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.029999999329447746,
+    0.03999999910593033,
+    0.04500000178813934
+   ],
+   "effen": true
+  },
+  "roet": {
+   "metaal": 0.0,
+   "ruw": 0.8999999761581421,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "effen": true
+  },
+  "uurkoper": {
+   "metaal": 0.6800000071525574,
+   "ruw": 0.3199999928474426,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.08810064196586609,
+    0.0499572791159153,
+    0.017381710931658745
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_uurkoper_kleur.png",
+    "nr": "tegel_uurkoper_nr.png",
+    "gemiddeld": [
+     0.08810064196586609,
+     0.0499572791159153,
+     0.017381710931658745
+    ],
+    "ruw_gemiddeld": 0.3199999928474426,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "wijzerplaat": {
+   "metaal": 0.0,
+   "ruw": 0.30000001192092896,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.019999999552965164,
+    0.02500000037252903,
+    0.03999999910593033
+   ],
+   "effen": true
+  },
+  "luifelhout": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.05057845637202263,
+    0.0590810552239418,
+    0.04218675568699837
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_luifelhout_kleur.png",
+    "nr": "tegel_luifelhout_nr.png",
+    "gemiddeld": [
+     0.05057845637202263,
+     0.0590810552239418,
+     0.04218675568699837
+    ],
+    "ruw_gemiddeld": 0.5,
+    "maat_m": [
+     1.0,
+     1.0
+    ],
+    "coord": "gevel"
+   }
+  },
+  "luifeldak": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.027792606502771378,
+    0.031082268804311752,
+    0.03345854952931404
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "uniek_buiten_luifeldak_lm_kleur.png",
+    "nr": "uniek_buiten_luifeldak_lm_nr.png",
+    "px": 2048,
+    "gemiddeld": [
+     0.027792606502771378,
+     0.031082268804311752,
+     0.03345854952931404
+    ],
+    "ruw_gemiddeld": 0.34168922901153564,
+    "coord": "lm"
+   }
+  },
+  "houtwerk": {
+   "metaal": 0.0,
+   "ruw": 0.44999998807907104,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.031577207148075104,
+    0.04983129724860191,
+    0.036017872393131256
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_houtwerk_kleur.png",
+    "nr": "tegel_houtwerk_nr.png",
+    "gemiddeld": [
+     0.031577207148075104,
+     0.04983129724860191,
+     0.036017872393131256
+    ],
+    "ruw_gemiddeld": 0.44999992847442627,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "luifelrand": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.6598759293556213,
+    0.6028649806976318,
+    0.4744690954685211
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_luifelrand_kleur.png",
+    "nr": "tegel_luifelrand_nr.png",
+    "gemiddeld": [
+     0.6598759293556213,
+     0.6028649806976318,
+     0.4744690954685211
+    ],
+    "ruw_gemiddeld": 0.5,
+    "maat_m": [
+     1.0,
+     1.0
+    ],
+    "coord": "gevel"
+   }
+  },
+  "houtwerk_licht": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.4980388879776001,
+    0.47006621956825256,
+    0.3787870407104492
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_houtwerk_licht_kleur.png",
+    "nr": "tegel_houtwerk_licht_nr.png",
+    "gemiddeld": [
+     0.4980388879776001,
+     0.47006621956825256,
+     0.3787870407104492
+    ],
+    "ruw_gemiddeld": 0.5,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "wijzerplaat_wit": {
+   "metaal": 0.0,
+   "ruw": 0.30000001192092896,
+   "gloed": [
+    0.32000000953674324,
+    0.3119999932050703,
+    0.2799999994039535
+   ],
+   "kleur": [
+    0.800000011920929,
+    0.7799999713897705,
+    0.699999988079071
+   ],
+   "effen": true
+  },
+  "cijferlak": {
+   "metaal": 0.0,
+   "ruw": 0.3199999928474426,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.2750000059604645,
+    0.035999998450279236,
+    0.014999999664723873
+   ],
+   "effen": true
+  },
+  "doek": {
+   "metaal": 0.0,
+   "ruw": 0.8999999761581421,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.5628637075424194,
+    0.5075502991676331,
+    0.38045090436935425
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_doek_kleur.png",
+    "nr": "tegel_doek_nr.png",
+    "gemiddeld": [
+     0.5628637075424194,
+     0.5075502991676331,
+     0.38045090436935425
+    ],
+    "ruw_gemiddeld": 0.8999998569488525,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "kapdak": {
+   "metaal": 0.0,
+   "ruw": 0.550000011920929,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.043773457407951355,
+    0.043773457407951355,
+    0.043773457407951355
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_kapdak_kleur.png",
+    "nr": "tegel_kapdak_nr.png",
+    "gemiddeld": [
+     0.043773457407951355,
+     0.043773457407951355,
+     0.043773457407951355
+    ],
+    "ruw_gemiddeld": 0.5500000715255737,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "kapglas": {
+   "metaal": 0.0,
+   "ruw": 0.6,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.6200000047683716,
+    0.6800000071525574,
+    0.6600000262260437
+   ],
+   "effen": true
+  },
+  "perron": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.1599999964237213,
+    0.1599999964237213,
+    0.15000000596046448
+   ],
+   "effen": true
+  },
+  "trottoir": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.15938478708267212,
+    0.15407201647758484,
+    0.1418626606464386
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_trottoir_kleur.png",
+    "nr": "tegel_trottoir_nr.png",
+    "gemiddeld": [
+     0.15938478708267212,
+     0.15407201647758484,
+     0.1418626606464386
+    ],
+    "ruw_gemiddeld": 0.30826234817504883,
+    "maat_m": [
+     1.8,
+     1.8
+    ],
+    "coord": "gevel"
+   }
+  },
+  "trottoirband": {
+   "metaal": 0.0,
+   "ruw": 0.3499999940395355,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.25,
+    0.25,
+    0.23999999463558197
+   ],
+   "effen": true
+  },
+  "kassei": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.08437882363796234,
+    0.0796985924243927,
+    0.0721125677227974
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_kassei_kleur.png",
+    "nr": "tegel_kassei_nr.png",
+    "gemiddeld": [
+     0.08437882363796234,
+     0.0796985924243927,
+     0.0721125677227974
+    ],
+    "ruw_gemiddeld": 0.24794352054595947,
+    "maat_m": [
+     1.52,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "dakpan": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.06841400265693665,
+    0.037278272211551666,
+    0.029147900640964508
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_dakpan_kleur.png",
+    "nr": "tegel_dakpan_nr.png",
+    "gemiddeld": [
+     0.06841400265693665,
+     0.037278272211551666,
+     0.029147900640964508
+    ],
+    "ruw_gemiddeld": 0.5,
+    "maat_m": [
+     1.76,
+     1.8
+    ],
+    "coord": "gevel"
+   }
+  },
+  "paal_wit": {
+   "metaal": 0.0,
+   "ruw": 0.4000000059604645,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.6306627988815308,
+    0.6306627988815308,
+    0.596248984336853
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_paal_wit_kleur.png",
+    "nr": "tegel_paal_wit_nr.png",
+    "gemiddeld": [
+     0.6306627988815308,
+     0.6306627988815308,
+     0.596248984336853
+    ],
+    "ruw_gemiddeld": 0.40000009536743164,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "lamp": {
+   "metaal": 0.0,
+   "ruw": 0.20000000298023224,
+   "gloed": [
+    0.5400000071525568,
+    0.5280000181198119,
+    0.480000026226044
+   ],
+   "kleur": [
+    0.8999999761581421,
+    0.8799999952316284,
+    0.800000011920929
+   ],
+   "effen": true
+  },
+  "draad": {
+   "metaal": 0.5,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.019999999552965164,
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "effen": true
+  },
+  "rail": {
+   "metaal": 0.8999999761581421,
+   "ruw": 0.20000000298023224,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.25,
+    0.23999999463558197,
+    0.23000000417232513
+   ],
+   "effen": true
+  },
+  "mast": {
+   "metaal": 0.30000001192092896,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.05000000074505806,
+    0.05999999865889549,
+    0.054999999701976776
+   ],
+   "effen": true
+  },
+  "blad": {
+   "metaal": 0.0,
+   "ruw": 0.800000011920929,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.012000000104308128,
+    0.019999999552965164,
+    0.009999999776482582
+   ],
+   "effen": true
+  },
+  "tegel": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.3254895806312561,
+    0.32257819175720215,
+    0.30800724029541016
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "uniek_binnen_tegel_lm_kleur.png",
+    "nr": "uniek_binnen_tegel_lm_nr.png",
+    "px": 4096,
+    "gemiddeld": [
+     0.3254895806312561,
+     0.32257819175720215,
+     0.30800724029541016
+    ],
+    "ruw_gemiddeld": 0.2852850556373596,
+    "coord": "lm"
+   }
+  },
+  "kalk": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.5148383378982544,
+    0.4622606933116913,
+    0.3808131814002991
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_kalk_kleur.png",
+    "nr": "tegel_kalk_nr.png",
+    "gemiddeld": [
+     0.5148383378982544,
+     0.4622606933116913,
+     0.3808131814002991
+    ],
+    "ruw_gemiddeld": 0.5699908137321472,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "matglas": {
+   "metaal": 0.0,
+   "ruw": 0.6,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.800000011920929,
+    0.8299999833106995,
+    0.8700000047683716
+   ],
+   "effen": true
+  },
+  "voet": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.1917671412229538,
+    0.16781792044639587,
+    0.14381161332130432
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_voet_kleur.png",
+    "nr": "tegel_voet_nr.png",
+    "gemiddeld": [
+     0.1917671412229538,
+     0.16781792044639587,
+     0.14381161332130432
+    ],
+    "ruw_gemiddeld": 0.612140417098999,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "uurglas": {
+   "metaal": 0.0,
+   "ruw": 0.6,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.9340000152587891,
+    0.9129999876022339,
+    0.8119999766349792
+   ],
+   "effen": true
+  },
+  "steen": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.38034361600875854,
+    0.3268077075481415,
+    0.2580764591693878
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_steen_kleur.png",
+    "nr": "tegel_steen_nr.png",
+    "gemiddeld": [
+     0.38034361600875854,
+     0.3268077075481415,
+     0.2580764591693878
+    ],
+    "ruw_gemiddeld": 0.612140417098999,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "snijwerk": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.447478324174881,
+    0.37555381655693054,
+    0.2797190248966217
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_snijwerk_kleur.png",
+    "nr": "tegel_snijwerk_nr.png",
+    "gemiddeld": [
+     0.447478324174881,
+     0.37555381655693054,
+     0.2797190248966217
+    ],
+    "ruw_gemiddeld": 0.612140417098999,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "ijzer": {
+   "metaal": 0.7799999713897705,
+   "ruw": 0.3199999928474426,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.041999999433755875,
+    0.04899999871850014,
+    0.054999999701976776
+   ],
+   "effen": true
+  },
+  "staal": {
+   "metaal": 0.9200000166893005,
+   "ruw": 0.1940000057220459,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.23499999940395355,
+    0.21400000154972076,
+    0.18000000715255737
+   ],
+   "effen": true
+  },
+  "eiken": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.07866830378770828,
+    0.02780747227370739,
+    0.00906859990209341
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_eiken_kleur.png",
+    "nr": "tegel_eiken_nr.png",
+    "gemiddeld": [
+     0.07866830378770828,
+     0.02780747227370739,
+     0.00906859990209341
+    ],
+    "ruw_gemiddeld": 0.24404171109199524,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "lijst": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.1181599572300911,
+    0.048630241304636,
+    0.01696694828569889
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_lijst_kleur.png",
+    "nr": "tegel_lijst_nr.png",
+    "gemiddeld": [
+     0.1181599572300911,
+     0.048630241304636,
+     0.01696694828569889
+    ],
+    "ruw_gemiddeld": 0.24404171109199524,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "messing": {
+   "metaal": 0.7200000286102295,
+   "ruw": 0.36000001430511475,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.550000011920929,
+    0.3100000023841858,
+    0.09200000017881393
+   ],
+   "effen": true
+  },
+  "ruitjes": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.2843609154224396,
+    0.243329718708992,
+    0.1527152955532074
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_ruitjes_kleur.png",
+    "nr": "tegel_ruitjes_nr.png",
+    "gemiddeld": [
+     0.2843609154224396,
+     0.243329718708992,
+     0.1527152955532074
+    ],
+    "ruw_gemiddeld": 0.25191083550453186,
+    "maat_m": [
+     0.763675,
+     0.763675
+    ],
+    "coord": "gevel"
+   }
+  },
+  "papier": {
+   "metaal": 0.0,
+   "ruw": 0.36000001430511475,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.8299999833106995,
+    0.7200000286102295,
+    0.5199999809265137
+   ],
+   "effen": true
+  },
+  "gewelfkalk": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.4956686496734619,
+    0.44969746470451355,
+    0.37473219633102417
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_gewelfkalk_kleur.png",
+    "nr": "tegel_gewelfkalk_nr.png",
+    "gemiddeld": [
+     0.4956686496734619,
+     0.44969746470451355,
+     0.37473219633102417
+    ],
+    "ruw_gemiddeld": 0.5699908137321472,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "rib": {
+   "metaal": 0.0,
+   "ruw": 0.8199999928474426,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.17416496574878693,
+    0.08690457046031952,
+    0.06053047254681587
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_rib_kleur.png",
+    "nr": "tegel_rib_nr.png",
+    "gemiddeld": [
+     0.17416496574878693,
+     0.08690457046031952,
+     0.06053047254681587
+    ],
+    "ruw_gemiddeld": 0.8199999332427979,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "patroon"
+   }
+  },
+  "voeg": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.16781792044639587,
+    0.1358523964881897,
+    0.10387716442346573
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_voeg_kleur.png",
+    "nr": "tegel_voeg_nr.png",
+    "gemiddeld": [
+     0.16781792044639587,
+     0.1358523964881897,
+     0.10387716442346573
+    ],
+    "ruw_gemiddeld": 0.612140417098999,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "brons": {
+   "metaal": 0.7200000286102295,
+   "ruw": 0.36000001430511475,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.052000001072883606,
+    0.03999999910593033,
+    0.020999999716877937
+   ],
+   "effen": true
+  },
+  "beslag": {
+   "metaal": 0.8700000047683716,
+   "ruw": 0.24500000476837158,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.4300000071525574,
+    0.25200000405311584,
+    0.09099999815225601
+   ],
+   "effen": true
+  },
+  "opaal": {
+   "metaal": 0.0,
+   "ruw": 0.2199999988079071,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.9700000286102295,
+    0.8240000009536743,
+    0.6449999809265137
+   ],
+   "effen": true
+  },
+  "ruit": {
+   "metaal": 0.0,
+   "ruw": 0.14000000059604645,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.0430000014603138,
+    0.054999999701976776,
+    0.05900000035762787
+   ],
+   "effen": true
+  },
+  "inkt": {
+   "metaal": 0.0,
+   "ruw": 0.36000001430511475,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.008999999612569809,
+    0.007000000216066837,
+    0.004999999888241291
+   ],
+   "effen": true
+  },
+  "marmer": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.5673410892486572,
+    0.5193225145339966,
+    0.4235013723373413
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_marmer_kleur.png",
+    "nr": "tegel_marmer_nr.png",
+    "gemiddeld": [
+     0.5673410892486572,
+     0.5193225145339966,
+     0.4235013723373413
+    ],
+    "ruw_gemiddeld": 0.612140417098999,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "kap": {
+   "metaal": 0.0,
+   "ruw": 0.5,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.17916545271873474,
+    0.09313269704580307,
+    0.04783476144075394
+   ],
+   "effen": false,
+   "tegel": {
+    "kleur": "tegel_kap_kleur.png",
+    "nr": "tegel_kap_nr.png",
+    "gemiddeld": [
+     0.17916545271873474,
+     0.09313269704580307,
+     0.04783476144075394
+    ],
+    "ruw_gemiddeld": 0.24404171109199524,
+    "maat_m": [
+     1.5,
+     1.5
+    ],
+    "coord": "gevel"
+   }
+  },
+  "portaalglas": {
+   "metaal": 0.0,
+   "ruw": 0.08799999952316284,
+   "gloed": [
+    0,
+    0,
+    0
+   ],
+   "kleur": [
+    0.8600000143051147,
+    0.9449999928474426,
+    0.9340000152587891
+   ],
+   "effen": true
+  }
+ },
+ "groepen": {
+  "buiten_baksteen_vc": {
+   "zone": "buiten",
+   "mat": "baksteen",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.5967199802398682
+   }
+  },
+  "buiten_hardsteen_vc": {
+   "zone": "buiten",
+   "mat": "hardsteen",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.82072114944458
+   }
+  },
+  "buiten_gietijzer_vc": {
+   "zone": "buiten",
+   "mat": "gietijzer",
+   "soort": "vc",
+   "vc": {
+    "schaal": 4.45611572265625
+   }
+  },
+  "buiten_baksteen_lm": {
+   "zone": "buiten",
+   "mat": "baksteen",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_baksteen_lm.png",
+    "px": 1024,
+    "schaal": 1.7300083637237549
+   }
+  },
+  "buiten_gietijzer_lm": {
+   "zone": "buiten",
+   "mat": "gietijzer",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_gietijzer_lm.png",
+    "px": 256,
+    "schaal": 4.306257247924805
+   }
+  },
+  "buiten_natuursteen_lm": {
+   "zone": "buiten",
+   "mat": "natuursteen",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_natuursteen_lm.png",
+    "px": 512,
+    "schaal": 2.1143798828125
+   }
+  },
+  "buiten_natuursteen_vc": {
+   "zone": "buiten",
+   "mat": "natuursteen",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.3190336227416992
+   }
+  },
+  "buiten_hardsteen_lm": {
+   "zone": "buiten",
+   "mat": "hardsteen",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_hardsteen_lm.png",
+    "px": 256,
+    "schaal": 1.2950061559677124
+   }
+  },
+  "buiten_glas_lood_glas": {
+   "zone": "buiten",
+   "mat": "glas_lood",
+   "soort": "glas"
+  },
+  "buiten_kozijn_lm": {
+   "zone": "buiten",
+   "mat": "kozijn",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_kozijn_lm.png",
+    "px": 128,
+    "schaal": 0.9460389018058777
+   }
+  },
+  "buiten_kozijn_vc": {
+   "zone": "buiten",
+   "mat": "kozijn",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.30036282539367676
+   }
+  },
+  "buiten_deur_lm": {
+   "zone": "buiten",
+   "mat": "deur",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_deur_lm.png",
+    "px": 128,
+    "schaal": 1.2941412925720215
+   }
+  },
+  "buiten_deur_vc": {
+   "zone": "buiten",
+   "mat": "deur",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.5937298536300659
+   }
+  },
+  "buiten_zink_lm": {
+   "zone": "buiten",
+   "mat": "zink",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_zink_lm.png",
+    "px": 256,
+    "schaal": 2.1358301639556885
+   }
+  },
+  "buiten_lei_lm": {
+   "zone": "buiten",
+   "mat": "lei",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_lei_lm.png",
+    "px": 512,
+    "schaal": 2.3240699768066406
+   }
+  },
+  "buiten_lood_lm": {
+   "zone": "buiten",
+   "mat": "lood",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_lood_lm.png",
+    "px": 128,
+    "schaal": 1.4529427289962769
+   }
+  },
+  "buiten_glas_glas": {
+   "zone": "buiten",
+   "mat": "glas",
+   "soort": "glas"
+  },
+  "buiten_roet_lm": {
+   "zone": "buiten",
+   "mat": "roet",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_roet_lm.png",
+    "px": 64,
+    "schaal": 2.1752490997314453
+   }
+  },
+  "buiten_uurkoper_vc": {
+   "zone": "buiten",
+   "mat": "uurkoper",
+   "soort": "vc",
+   "vc": {
+    "schaal": 2.0580968856811523
+   }
+  },
+  "buiten_uurkoper_lm": {
+   "zone": "buiten",
+   "mat": "uurkoper",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_uurkoper_lm.png",
+    "px": 64,
+    "schaal": 0.9902421832084656
+   }
+  },
+  "buiten_wijzerplaat_vc": {
+   "zone": "buiten",
+   "mat": "wijzerplaat",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.630347490310669
+   }
+  },
+  "buiten_luifelhout_lm": {
+   "zone": "buiten",
+   "mat": "luifelhout",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_luifelhout_lm.png",
+    "px": 256,
+    "schaal": 0.6563390493392944
+   }
+  },
+  "buiten_luifeldak_lm": {
+   "zone": "buiten",
+   "mat": "luifeldak",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_luifeldak_lm.png",
+    "px": 1024,
+    "schaal": 2.025035858154297
+   }
+  },
+  "buiten_houtwerk_lm": {
+   "zone": "buiten",
+   "mat": "houtwerk",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_houtwerk_lm.png",
+    "px": 128,
+    "schaal": 1.3110564947128296
+   }
+  },
+  "buiten_luifeldak_vc": {
+   "zone": "buiten",
+   "mat": "luifeldak",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.7835195064544678
+   }
+  },
+  "buiten_luifelhout_vc": {
+   "zone": "buiten",
+   "mat": "luifelhout",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.4976972341537476
+   }
+  },
+  "buiten_luifelrand_lm": {
+   "zone": "buiten",
+   "mat": "luifelrand",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_luifelrand_lm.png",
+    "px": 64,
+    "schaal": 1.4136550426483154
+   }
+  },
+  "buiten_luifelrand_vc": {
+   "zone": "buiten",
+   "mat": "luifelrand",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.3419556617736816
+   }
+  },
+  "buiten_lood_vc": {
+   "zone": "buiten",
+   "mat": "lood",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.7933462858200073
+   }
+  },
+  "buiten_zink_vc": {
+   "zone": "buiten",
+   "mat": "zink",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.9027076959609985
+   }
+  },
+  "buiten_houtwerk_licht_vc": {
+   "zone": "buiten",
+   "mat": "houtwerk_licht",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.9012119770050049
+   }
+  },
+  "buiten_wijzerplaat_wit_lm": {
+   "zone": "buiten",
+   "mat": "wijzerplaat_wit",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_wijzerplaat_wit_lm.png",
+    "px": 64,
+    "schaal": 1.5501571893692017
+   }
+  },
+  "buiten_cijferlak_vc": {
+   "zone": "buiten",
+   "mat": "cijferlak",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.611065149307251
+   }
+  },
+  "buiten_doek_lm": {
+   "zone": "buiten",
+   "mat": "doek",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_doek_lm.png",
+    "px": 64,
+    "schaal": 2.064537525177002
+   }
+  },
+  "buiten_kapdak_lm": {
+   "zone": "buiten",
+   "mat": "kapdak",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_kapdak_lm.png",
+    "px": 128,
+    "schaal": 2.262314558029175
+   }
+  },
+  "buiten_kapglas_glas": {
+   "zone": "buiten",
+   "mat": "kapglas",
+   "soort": "glas"
+  },
+  "buiten_perron_lm": {
+   "zone": "buiten",
+   "mat": "perron",
+   "soort": "lm",
+   "lm_ruw": true,
+   "lm": {
+    "bestand": "lm_buiten_perron_lm.png",
+    "px": 256,
+    "schaal": 1.6795308589935303
+   }
+  },
+  "buiten_trottoir_lm": {
+   "zone": "buiten",
+   "mat": "trottoir",
+   "soort": "lm",
+   "lm_ruw": true,
+   "lm": {
+    "bestand": "lm_buiten_trottoir_lm.png",
+    "px": 256,
+    "schaal": 2.3993947505950928
+   }
+  },
+  "buiten_trottoirband_lm": {
+   "zone": "buiten",
+   "mat": "trottoirband",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_trottoirband_lm.png",
+    "px": 64,
+    "schaal": 1.7328940629959106
+   }
+  },
+  "buiten_kassei_lm": {
+   "zone": "buiten",
+   "mat": "kassei",
+   "soort": "lm",
+   "lm_ruw": true,
+   "lm": {
+    "bestand": "lm_buiten_kassei_lm.png",
+    "px": 1024,
+    "schaal": 2.3624041080474854
+   }
+  },
+  "buiten_houtwerk_vc": {
+   "zone": "buiten",
+   "mat": "houtwerk",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.05837498605251312
+   }
+  },
+  "buiten_dakpan_lm": {
+   "zone": "buiten",
+   "mat": "dakpan",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_dakpan_lm.png",
+    "px": 128,
+    "schaal": 2.2485194206237793
+   }
+  },
+  "buiten_houtwerk_licht_lm": {
+   "zone": "buiten",
+   "mat": "houtwerk_licht",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_houtwerk_licht_lm.png",
+    "px": 128,
+    "schaal": 0.8989384770393372
+   }
+  },
+  "buiten_paal_wit_lm": {
+   "zone": "buiten",
+   "mat": "paal_wit",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_paal_wit_lm.png",
+    "px": 64,
+    "schaal": 1.7959964275360107
+   }
+  },
+  "buiten_lamp_lm": {
+   "zone": "buiten",
+   "mat": "lamp",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_lamp_lm.png",
+    "px": 64,
+    "schaal": 4.258134365081787
+   }
+  },
+  "buiten_lamp_vc": {
+   "zone": "buiten",
+   "mat": "lamp",
+   "soort": "vc",
+   "vc": {
+    "schaal": 4.140285015106201
+   }
+  },
+  "buiten_draad_vc": {
+   "zone": "buiten",
+   "mat": "draad",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.7557048797607422
+   }
+  },
+  "buiten_rail_lm": {
+   "zone": "buiten",
+   "mat": "rail",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_rail_lm.png",
+    "px": 64,
+    "schaal": 0.21729403734207153
+   }
+  },
+  "buiten_roet_vc": {
+   "zone": "buiten",
+   "mat": "roet",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.9619901180267334
+   }
+  },
+  "buiten_mast_vc": {
+   "zone": "buiten",
+   "mat": "mast",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.8541840314865112
+   }
+  },
+  "buiten_mast_lm": {
+   "zone": "buiten",
+   "mat": "mast",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_mast_lm.png",
+    "px": 64,
+    "schaal": 1.2904812097549438
+   }
+  },
+  "buiten_blad_vc": {
+   "zone": "buiten",
+   "mat": "blad",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.6132214069366455
+   }
+  },
+  "buiten_blad_lm": {
+   "zone": "buiten",
+   "mat": "blad",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_buiten_blad_lm.png",
+    "px": 64,
+    "schaal": 1.5857415199279785
+   }
+  },
+  "binnen_tegel_lm": {
+   "zone": "binnen",
+   "mat": "tegel",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_tegel_lm.png",
+    "px": 1024,
+    "schaal": 0.05679064989089966
+   }
+  },
+  "binnen_kalk_lm": {
+   "zone": "binnen",
+   "mat": "kalk",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_kalk_lm.png",
+    "px": 512,
+    "schaal": 0.15195748209953308
+   }
+  },
+  "binnen_kalk_vc": {
+   "zone": "binnen",
+   "mat": "kalk",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.21882879734039307
+   }
+  },
+  "binnen_matglas_glas": {
+   "zone": "binnen",
+   "mat": "matglas",
+   "soort": "glas"
+  },
+  "binnen_voet_lm": {
+   "zone": "binnen",
+   "mat": "voet",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_voet_lm.png",
+    "px": 128,
+    "schaal": 0.1332431435585022
+   }
+  },
+  "binnen_uurglas_glas": {
+   "zone": "binnen",
+   "mat": "uurglas",
+   "soort": "glas"
+  },
+  "binnen_steen_lm": {
+   "zone": "binnen",
+   "mat": "steen",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_steen_lm.png",
+    "px": 512,
+    "schaal": 0.0794801414012909
+   }
+  },
+  "binnen_snijwerk_lm": {
+   "zone": "binnen",
+   "mat": "snijwerk",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_snijwerk_lm.png",
+    "px": 512,
+    "schaal": 0.26227718591690063
+   }
+  },
+  "binnen_steen_vc": {
+   "zone": "binnen",
+   "mat": "steen",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.12815041840076447
+   }
+  },
+  "binnen_ijzer_vc": {
+   "zone": "binnen",
+   "mat": "ijzer",
+   "soort": "vc",
+   "vc": {
+    "schaal": 1.3669112920761108
+   }
+  },
+  "binnen_staal_vc": {
+   "zone": "binnen",
+   "mat": "staal",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.022580206394195557
+   }
+  },
+  "binnen_snijwerk_vc": {
+   "zone": "binnen",
+   "mat": "snijwerk",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.09811892360448837
+   }
+  },
+  "binnen_eiken_lm": {
+   "zone": "binnen",
+   "mat": "eiken",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_eiken_lm.png",
+    "px": 512,
+    "schaal": 0.10196098685264587
+   }
+  },
+  "binnen_lijst_lm": {
+   "zone": "binnen",
+   "mat": "lijst",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_lijst_lm.png",
+    "px": 256,
+    "schaal": 0.1539720892906189
+   }
+  },
+  "binnen_lijst_vc": {
+   "zone": "binnen",
+   "mat": "lijst",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.06374029815196991
+   }
+  },
+  "binnen_eiken_vc": {
+   "zone": "binnen",
+   "mat": "eiken",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.06521736085414886
+   }
+  },
+  "binnen_messing_vc": {
+   "zone": "binnen",
+   "mat": "messing",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.013231051154434681
+   }
+  },
+  "binnen_voet_vc": {
+   "zone": "binnen",
+   "mat": "voet",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.09965795278549194
+   }
+  },
+  "binnen_ruitjes_lm": {
+   "zone": "binnen",
+   "mat": "ruitjes",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_ruitjes_lm.png",
+    "px": 128,
+    "schaal": 0.05643606558442116
+   }
+  },
+  "binnen_papier_lm": {
+   "zone": "binnen",
+   "mat": "papier",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_papier_lm.png",
+    "px": 128,
+    "schaal": 0.4010065495967865
+   }
+  },
+  "binnen_gewelfkalk_lm": {
+   "zone": "binnen",
+   "mat": "gewelfkalk",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_gewelfkalk_lm.png",
+    "px": 512,
+    "schaal": 0.046608660370111465
+   }
+  },
+  "binnen_rib_vc": {
+   "zone": "binnen",
+   "mat": "rib",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.12854360044002533
+   }
+  },
+  "binnen_gewelfkalk_vc": {
+   "zone": "binnen",
+   "mat": "gewelfkalk",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.011232475750148296
+   }
+  },
+  "binnen_rib_lm": {
+   "zone": "binnen",
+   "mat": "rib",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_rib_lm.png",
+    "px": 128,
+    "schaal": 0.07821007817983627
+   }
+  },
+  "binnen_voeg_vc": {
+   "zone": "binnen",
+   "mat": "voeg",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.05395734682679176
+   }
+  },
+  "binnen_brons_vc": {
+   "zone": "binnen",
+   "mat": "brons",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.011003294959664345
+   }
+  },
+  "binnen_beslag_vc": {
+   "zone": "binnen",
+   "mat": "beslag",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.30638056993484497
+   }
+  },
+  "binnen_opaal_vc": {
+   "zone": "binnen",
+   "mat": "opaal",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.05234314501285553
+   }
+  },
+  "binnen_ruit_glas": {
+   "zone": "binnen",
+   "mat": "ruit",
+   "soort": "glas"
+  },
+  "binnen_inkt_lm": {
+   "zone": "binnen",
+   "mat": "inkt",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_inkt_lm.png",
+    "px": 64,
+    "schaal": 0.014685475267469883
+   }
+  },
+  "binnen_inkt_vc": {
+   "zone": "binnen",
+   "mat": "inkt",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.07127420604228973
+   }
+  },
+  "binnen_messing_lm": {
+   "zone": "binnen",
+   "mat": "messing",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_messing_lm.png",
+    "px": 64,
+    "schaal": 0.005929578561335802
+   }
+  },
+  "binnen_beslag_lm": {
+   "zone": "binnen",
+   "mat": "beslag",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_beslag_lm.png",
+    "px": 64,
+    "schaal": 0.0021311913151293993
+   }
+  },
+  "binnen_papier_vc": {
+   "zone": "binnen",
+   "mat": "papier",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.00936695747077465
+   }
+  },
+  "binnen_marmer_vc": {
+   "zone": "binnen",
+   "mat": "marmer",
+   "soort": "vc",
+   "vc": {
+    "schaal": 0.02889883704483509
+   }
+  },
+  "binnen_marmer_lm": {
+   "zone": "binnen",
+   "mat": "marmer",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_marmer_lm.png",
+    "px": 64,
+    "schaal": 0.01992291398346424
+   }
+  },
+  "binnen_kap_lm": {
+   "zone": "binnen",
+   "mat": "kap",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_kap_lm.png",
+    "px": 128,
+    "schaal": 0.06316660344600677
+   }
+  },
+  "binnen_brons_lm": {
+   "zone": "binnen",
+   "mat": "brons",
+   "soort": "lm",
+   "lm": {
+    "bestand": "lm_binnen_brons_lm.png",
+    "px": 64,
+    "schaal": 0.003709365613758564
+   }
+  },
+  "binnen_portaalglas_glas": {
+   "zone": "binnen",
+   "mat": "portaalglas",
+   "soort": "glas"
+  }
+ },
+ "standpunten_blender": {
+  "GN8177": {
+   "naam": "GN8177",
+   "foto": "GN8177",
+   "beeld_px": [
+    3972,
+    2688
+   ],
+   "positie_m": [
+    -9.62,
+    -45.67,
+    1.7
+   ],
+   "kijk_graden": [
+    73.7,
+    10.86,
+    0.0
+   ],
+   "brandpunt_mm": 26.95,
+   "ijkpunten": [
+    [
+     1815,
+     355,
+     "top.leeuw"
+    ],
+    [
+     1812,
+     600,
+     "top.punt"
+    ],
+    [
+     735,
+     1140,
+     "midden.goot_links"
+    ],
+    [
+     2640,
+     630,
+     "toren.spits"
+    ],
+    [
+     2646,
+     1012,
+     "toren.goot"
+    ],
+    [
+     2640,
+     420,
+     "toren.top"
+    ],
+    [
+     1807,
+     1130,
+     "klok.midden"
+    ],
+    [
+     1876,
+     1597,
+     "luifel.klok"
+    ],
+    [
+     885,
+     1250,
+     "raam1.top"
+    ],
+    [
+     1095,
+     1260,
+     "raam2.top"
+    ],
+    [
+     1305,
+     1270,
+     "raam3.top"
+    ],
+    [
+     1590,
+     1195,
+     "raam4.top"
+    ],
+    [
+     2015,
+     1215,
+     "raam6.top"
+    ],
+    [
+     2348,
+     1330,
+     "raam8.top"
+    ],
+    [
+     2518,
+     1335,
+     "raam9.top"
+    ],
+    [
+     3277,
+     1286,
+     "rv.pinakel"
+    ],
+    [
+     3582,
+     1212,
+     "rp.nok_achter"
+    ]
+   ]
+  },
+  "F33007": {
+   "naam": "F33007",
+   "foto": "F33007",
+   "beeld_px": [
+    1881,
+    1315
+   ],
+   "positie_m": [
+    25.31,
+    -72.1,
+    1.7
+   ],
+   "kijk_graden": [
+    113.67,
+    4.65,
+    0.0
+   ],
+   "brandpunt_mm": 35.29,
+   "ijkpunten": [
+    [
+     1046,
+     202,
+     "top.leeuw"
+    ],
+    [
+     1046,
+     300,
+     "top.punt"
+    ],
+    [
+     1471,
+     200,
+     "toren.spits"
+    ],
+    [
+     1471,
+     105,
+     "toren.top"
+    ],
+    [
+     1476,
+     385,
+     "toren.goot"
+    ],
+    [
+     1478,
+     490,
+     "toren.kraag"
+    ],
+    [
+     765,
+     560,
+     "midden.goot_links"
+    ],
+    [
+     1056,
+     520,
+     "klok.midden"
+    ],
+    [
+     981,
+     550,
+     "raam4.top"
+    ],
+    [
+     1136,
+     537,
+     "raam6.top"
+    ],
+    [
+     1251,
+     560,
+     "raam7.top"
+    ],
+    [
+     1326,
+     555,
+     "raam8.top"
+    ],
+    [
+     1406,
+     548,
+     "raam9.top"
+    ],
+    [
+     1019,
+     700,
+     "luifel.klok"
+    ],
+    [
+     268,
+     390,
+     "lp.spits"
+    ],
+    [
+     270,
+     542,
+     "lp.torengoot"
+    ],
+    [
+     520,
+     578,
+     "lv.pinakel"
+    ],
+    [
+     1866,
+     465,
+     "rv.pinakel"
+    ]
+   ]
+  },
+  "GN44447": {
+   "naam": "GN44447",
+   "opmerking": "Bijna recht van voren: afstand en brandpunt zijn dan niet los van elkaar te bepalen. Het brandpunt is daarom vastgezet op 40 mm (aanname); alleen plaats en richting zijn gezocht. De pinakel van het topgeveltje op de rechtervleugel (pixel 4996, 1216) is als ijkpunt vervallen: op deze oudere foto zit hij 1,0 m hoger dan in het model en past hij bij de 14,3 m van de tekening; op GN8177 en F33007 (jaren dertig) is hij 13,7 m. Het model volgt het peiljaar.",
+   "foto": "GN44447",
+   "beeld_px": [
+    5376,
+    3913
+   ],
+   "positie_m": [
+    -19.14,
+    -76.49,
+    1.7
+   ],
+   "kijk_graden": [
+    78.74,
+    1.75,
+    0.0
+   ],
+   "brandpunt_mm": 40.0,
+   "ijkpunten": [
+    [
+     3041,
+     228,
+     "top.leeuw"
+    ],
+    [
+     3041,
+     504,
+     "top.punt"
+    ],
+    [
+     4106,
+     470,
+     "toren.spits"
+    ],
+    [
+     4099,
+     202,
+     "toren.top"
+    ],
+    [
+     4126,
+     934,
+     "toren.goot"
+    ],
+    [
+     1798,
+     1294,
+     "midden.goot_links"
+    ],
+    [
+     638,
+     1236,
+     "lv.pinakel"
+    ],
+    [
+     3048,
+     1193,
+     "klok.midden"
+    ]
+   ]
+  },
+  "eindrender": {
+   "naam": "eindrender",
+   "beeld_px": [
+    1920,
+    1080
+   ],
+   "positie_m": [
+    -15.0,
+    -58.0,
+    1.7
+   ],
+   "kijk_graden": [
+    73.0,
+    0.0,
+    0.0
+   ],
+   "verschuiving": [
+    0.0,
+    0.13
+   ],
+   "brandpunt_mm": 30.0
+  }
+ },
+ "omgeving": {
+  "hemel": "hemel.png",
+  "hemel_schaal": 4.25,
+  "spiegel_buiten": "spiegel_buiten.hdr",
+  "spiegel_binnen": "spiegel_binnen.hdr",
+  "spiegel_plein": "spiegel_plein.hdr",
+  "spiegel_buiten_m": [
+   0.0,
+   1.7,
+   30.0
+  ],
+  "spiegel_binnen_m": [
+   0.0,
+   3.35,
+   -7.55
+  ]
+ }
+}
