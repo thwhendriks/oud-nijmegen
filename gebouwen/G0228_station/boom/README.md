@@ -45,42 +45,51 @@ het dossier van het onderdeel.
   - 0.3.1 Bestektekst lezen en per materiaal vastleggen [6 · H · na 0.2.2]
   - 0.3.2 Atlas van C.H. Peters: bewaarde gebouwen met kleurfoto's, per materiaal [6 · H]
 
-## A Hoofdgebouw, buitenkant
+## [A Hoofdgebouw, buitenkant](A_buitenkant/)
 
-- **A1 Middenbouw**
-  - A1.1 Dwarsdak: 2 x 4 dakkapellen [3 · M-H · 3204, 3209]
-  - A1.2 Zijschilden: stenen dakkapellen met puntfront [3 · M · 3209]
-- **A2 Middenrisaliet (ingangspartij)**
-  - A2.1 Diepte: bovenwerk en topgevel 0,7-0,8 m terug, penanten tot 3,2 m met versnijdingen [3 · M-H · 3209, 3203, 3205]
-  - A2.2 Topgevel aan het plein
-    - A2.2.1 Bekroning: zittende leeuw (de tekening heeft een schild met kroon; de foto toont de latere toestand) [5 · H · GN8177]
-    - A2.2.2 Dierfiguren op de schouders [5 · M · 3205, GN8177]
-  - A2.3 Topgevel aan het perron: recht in plaats van getrapt [3 · H · 3206, 3209] → F5
-  - A2.4 Rond venster met wijzerplaat (gedaan in ronde 19)
-  - A2.5 Tochtportaal, deuren en bordessen (gedaan in ronde 19; zie 0.1.3)
-- **A3 Luifel** (gedaan in ronde 19)
-- **A4 Traptoren**: klokverdieping met lancetten, boogjesrand, ingezwenkte spits, ijzeren bekroning [3 · H · 3205, 3203, 3204; na 0.1.2] → F7
-- **A5 Linkervleugel**
-  - A5.1 Vensters → F1
-  - A5.2 Vleugelrisaliet met topgevel: recht in plaats van getrapt [3 · H · 3205] → F5
-  - A5.3 Dak: knik 10,6, nok 11,55, perrongoot 7,5 m; dakkapellen aan de perronzijde [3 · L-M · 3209, 3208, 3204]
-- **A6 Rechtervleugel**
-  - A6.1 Vensters → F1
-  - A6.2 Vleugelrisaliet met topgevel: recht [3 · H · 3205] → F5
-  - A6.3 Dak: als A5.3 [3 · L-M · 3209, 3208, 3204]
-  - A6.4 Postingang: reliëf of wapen in een rondboognis (de tekening heeft een drielicht) [5 · L-M · 3205, GN8177]
-  - A6.5 Brievenbus [5 · L · 3205]
-- **A7 Zuidelijk hoekgebouw (linkerpaviljoen)**
-  - A7.1 Dakhuis met topgevel: recht [3 · H · 3205, 3207] → F5
-  - A7.2 Zuidtoren: ingangstravee onderin, schuine afzaten, boogjesfries [3 · M-H · 3205] → F7
-  - A7.3 Maaswerkvenster op de verdieping [3 · M · 3205]
-  - A7.4 Keldertrap met hek aan de zuidgevel [3 · L · 3205]
-- **A8 Noordelijk hoekgebouw (rechterpaviljoen) en eindbouw**
-  - A8.1 Dakhuis met topgevel: recht [3 · H · 3205, 3207] → F5
-  - A8.2 Noordtoren: rechthoekige onderbouw tot ca. 12 m, daarboven rond 3,0 m [3 · M · 3207, 3203, 3208] → F7
-  - A8.3 Schoorsteen op de nok [3 · L · 3204, 3208]
-- **A9 Perrongevel**
-  - A9.1 Benedenzone: dubbele deuren met bovenlicht in drie lichten, console om de drie assen, muurankers [3 · M · 3206]
+- **[A1 Middenbouw](A_buitenkant/A1_middenbouw/)**
+  - [A1.1 Dwarsdak met dakkapellen](A_buitenkant/A1_middenbouw/A1.1_dwarsdak_dakkapellen.md)
+  - [A1.2 Zijschilden: stenen dakkapellen met puntfront](A_buitenkant/A1_middenbouw/A1.2_zijschilden_dakkapellen.md)
+  - [A1.3 Zijvakken van de voorgevel: halvensters en benedenzone](A_buitenkant/A1_middenbouw/A1.3_zijvakken_voorgevel.md)
+- **[A2 Middenrisaliet (de ingangspartij)](A_buitenkant/A2_middenrisaliet/)**
+  - [A2.1 Diepte en penanten](A_buitenkant/A2_middenrisaliet/A2.1_diepte_en_penanten.md)
+  - [A2.2 Topgevel aan het plein](A_buitenkant/A2_middenrisaliet/A2.2_topgevel_plein/)
+    - [A2.2.1 Bekroning](A_buitenkant/A2_middenrisaliet/A2.2_topgevel_plein/A2.2.1_bekroning.md)
+    - [A2.2.2 Dierfiguren op de schouders](A_buitenkant/A2_middenrisaliet/A2.2_topgevel_plein/A2.2.2_dierfiguren.md)
+  - [A2.3 Topgevel aan het perron](A_buitenkant/A2_middenrisaliet/A2.3_topgevel_perron.md)
+  - [A2.4 Rond venster met wijzerplaat](A_buitenkant/A2_middenrisaliet/A2.4_rond_venster.md)
+  - [A2.5 Tochtportaal, deuren en bordessen](A_buitenkant/A2_middenrisaliet/A2.5_tochtportaal_en_bordessen.md)
+- **[A3 Luifel](A_buitenkant/A3_luifel/)**
+- **[A4 Traptoren](A_buitenkant/A4_traptoren/)**
+  - [A4.1 Schacht met trapvensters](A_buitenkant/A4_traptoren/A4.1_schacht.md)
+  - [A4.2 Klokverdieping met boogjesrand](A_buitenkant/A4_traptoren/A4.2_klokverdieping.md)
+  - [A4.3 Spits](A_buitenkant/A4_traptoren/A4.3_spits.md)
+  - [A4.4 Bekroning en windvaan](A_buitenkant/A4_traptoren/A4.4_bekroning.md)
+- **[A5 Linkervleugel](A_buitenkant/A5_linkervleugel/)**
+  - [A5.1 Vensters en deur](A_buitenkant/A5_linkervleugel/A5.1_vensters.md)
+  - [A5.2 Vleugelrisaliet met topgeveltje](A_buitenkant/A5_linkervleugel/A5.2_vleugelrisaliet.md)
+  - [A5.3 Dak van de linkervleugel](A_buitenkant/A5_linkervleugel/A5.3_dak.md)
+- **[A6 Rechtervleugel](A_buitenkant/A6_rechtervleugel/)**
+  - [A6.1 Vensters](A_buitenkant/A6_rechtervleugel/A6.1_vensters.md)
+  - [A6.2 Vleugelrisaliet met topgeveltje](A_buitenkant/A6_rechtervleugel/A6.2_vleugelrisaliet.md)
+  - [A6.3 Dak van de rechtervleugel](A_buitenkant/A6_rechtervleugel/A6.3_dak.md)
+  - [A6.4 Postingang](A_buitenkant/A6_rechtervleugel/A6.4_postingang.md)
+  - [A6.5 Brievenbus](A_buitenkant/A6_rechtervleugel/A6.5_brievenbus.md)
+- **[A7 Zuidelijk hoekgebouw (het linkerpaviljoen)](A_buitenkant/A7_zuidelijk_hoekgebouw/)**
+  - [A7.1 Dakhuis met topgevel](A_buitenkant/A7_zuidelijk_hoekgebouw/A7.1_dakhuis.md)
+  - [A7.2 Zuidtoren](A_buitenkant/A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md)
+  - [A7.3 Maaswerkvenster op de verdieping](A_buitenkant/A7_zuidelijk_hoekgebouw/A7.3_maaswerkvenster.md)
+  - [A7.4 Keldertrap met hek](A_buitenkant/A7_zuidelijk_hoekgebouw/A7.4_keldertrap.md)
+  - [A7.5 Zuidelijke eindgevel](A_buitenkant/A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md)
+  - [A7.6 Dak van het zuidelijke hoekgebouw](A_buitenkant/A7_zuidelijk_hoekgebouw/A7.6_dak.md)
+- **[A8 Noordelijk hoekgebouw (het rechterpaviljoen)](A_buitenkant/A8_noordelijk_hoekgebouw/)**
+  - [A8.1 Dakhuis met topgevel](A_buitenkant/A8_noordelijk_hoekgebouw/A8.1_dakhuis.md)
+  - [A8.2 Noordtoren](A_buitenkant/A8_noordelijk_hoekgebouw/A8.2_noordtoren.md)
+  - [A8.3 Schoorsteen op de nok](A_buitenkant/A8_noordelijk_hoekgebouw/A8.3_schoorsteen.md)
+  - [A8.4 Noordelijke eindgevel](A_buitenkant/A8_noordelijk_hoekgebouw/A8.4_eindgevel_noord.md)
+  - [A8.5 Dak van het noordelijke hoekgebouw](A_buitenkant/A8_noordelijk_hoekgebouw/A8.5_dak.md)
+- **[A9 Perrongevel](A_buitenkant/A9_perrongevel/)**
+  - [A9.1 Benedenzone van de perrongevel](A_buitenkant/A9_perrongevel/A9.1_benedenzone.md)
 
 ## [B Hoofdgebouw, binnen](B_binnen/)
 
@@ -199,14 +208,13 @@ Ruimten volgens 959-3203, van zuid naar noord, daarna de verdieping (namen nog n
   - [E5.3 Telefooncel, vlaggenmast en gedenkteken](E_omgeving/E5_straatmeubilair/E5.3_telefooncel_vlaggenmast_gedenkteken.md)
 - **[E6 Straten en rooilijnen](E_omgeving/E6_straten_en_rooilijnen/)**
 
-## F Terugkerende elementen
+## [F Terugkerende elementen](F_terugkerend/)
 
-Eén keer maken, overal gebruiken. De bouwdelen verwijzen hierheen (→).
-
-- **F1 Venster vleugel en paviljoen**: segmentboog met druiplijst en kruiskozijn [3 · H-M · 3205, 3207] · in A5, A6, A7, A8
-- **F2 Dakkapel** met spitsdakje en makelaar [3 · M · 3205] · in A1, A5-A8
-- **F3 Nokkam** van ijzer met makelaars [3 · M · 3205]
-- **F4 Boogjesfries** onder de goot, in plaats van de tandlijst [3 · M · 3205]
-- **F5 Topgevel**: rechte deklijst, pinakels, nissen [3 · H · 3205, 3206, 3209] · in A2.3, A5.2, A6.2, A7.1, A8.1
-- **F6 Sierankers** op twee hoogten tussen de assen [5 · L-M · 3205, GN8177]
-- **F7 Ingezwenkte torenspits** [3 · H · 3205, 3207] · in A4, A7.2, A8.2
+- [F1 Venster van vleugel en hoekgebouw](F_terugkerend/F1_venster_vleugel_paviljoen.md)
+- [F2 Dakkapel met spitsdakje](F_terugkerend/F2_dakkapel.md)
+- [F3 Nokkam met makelaars](F_terugkerend/F3_nokkam.md)
+- [F4 Boogjesfries onder de goot](F_terugkerend/F4_boogjesfries.md)
+- [F5 Topgevel met rechte deklijst](F_terugkerend/F5_topgevel.md)
+- [F6 Sierankers](F_terugkerend/F6_sierankers.md)
+- [F7 Ingezwenkte torenspits](F_terugkerend/F7_torenspits.md)
+- [F8 Speklagen, boogstenen en hoekblokken](F_terugkerend/F8_speklagen.md)
