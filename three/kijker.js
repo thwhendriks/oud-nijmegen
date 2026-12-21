@@ -54,12 +54,20 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 let opgehaald = 0;
 const t0 = performance.now();
 const oudFetch = window.fetch;
-async function haal(url) {
-  const r = await oudFetch(url);
-  if (!r.ok) throw new Error(`${url}: ${r.status}`);
-  const b = await r.arrayBuffer();
-  opgehaald += b.byteLength;
-  return b;
+async function haal(url, pogingen = 4) {
+  // GitHub Pages geeft soms even een 503 (bijvoorbeeld tijdens het bijwerken): dan opnieuw proberen
+  for (let i = 1; ; i++) {
+    try {
+      const r = await oudFetch(url);
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      const b = await r.arrayBuffer();
+      opgehaald += b.byteLength;
+      return b;
+    } catch (e) {
+      if (i >= pogingen) throw e;
+      await new Promise((ok) => setTimeout(ok, 600 * i * i));
+    }
+  }
 }
 
 // ---------------------------------------------------------------- gedeelde uniforms
@@ -300,7 +308,8 @@ async function ladeZone(zone) {
       mesh.receiveShadow = true;
     }
     if (info.lm) {
-      lms.push(ladeKtx2(info.lm.bestand).then((t) => {
+      lms.push(ladeKtx2(info.lm.bestand).catch((e) => { console.warn('lichtkaart niet geladen:', info.lm.bestand, e.message); return null; }).then((t) => {
+        if (!t) { mat.lightMapIntensity = 0; return; }
         t.channel = 1;
         t.colorSpace = THREE.SRGBColorSpace;
         // het plein zie je onder een schuine hoek: zonder anisotrope filtering vervagen de plassen
@@ -327,7 +336,8 @@ async function ladeTegels(meshes) {
   const nodig = new Set(meshes.map((m) => m.userData.info?.mat).filter((m) => manifest.materialen[m]?.tegel));
   teLaden += nodig.size;
   await Promise.all([...nodig].map(async (matNaam) => {
-    const t = await tegel(matNaam);
+    let t;
+    try { t = await tegel(matNaam); } catch (e) { console.warn('textuur niet geladen, gemiddelde kleur blijft:', matNaam, e.message); geladen++; return; }
     geladen++;
     voortgang('Baksteen, steen en hout');
     for (const mesh of meshes) {
