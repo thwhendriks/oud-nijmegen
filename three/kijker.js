@@ -306,6 +306,9 @@ async function ladeZone(zone) {
     if (info.soort !== 'glas') {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
+      // Beide zijden in de schaduwkaart: daken en gewelven zijn enkele vlakken, en three.js tekent anders
+      // alleen de achterkant. Dan valt de zon door het dak en geeft lichte lijntjes langs ribben en bogen.
+      mat.shadowSide = THREE.DoubleSide;
     }
     if (info.lm) {
       lms.push(ladeKtx2(info.lm.bestand).catch((e) => { console.warn('lichtkaart niet geladen:', info.lm.bestand, e.message); return null; }).then((t) => {
@@ -320,6 +323,7 @@ async function ladeZone(zone) {
       }));
     }
     materialenPerGroep[naam] = mat;
+    if (info.wijzer) wijzers.push({ mesh, ...info.wijzer, rust: mesh.quaternion.clone() });
     if (info.soort === 'lm') loopbaar.push(mesh);
   }
   teLaden += lms.length;
@@ -486,6 +490,50 @@ function vlieg(punten, doelKijk, fov, duur) {
   };
   vaart = { yaw: 0, pitch: 0 };
   vraagBeeld();
+}
+
+// ---------------------------------------------------------------- de klok op de luifel
+// De wijzers lopen op de tijd in Nijmegen. De minuutwijzer verspringt elke minuut, zoals een stationsklok;
+// de uurwijzer schuift mee. In het model staan ze op de stand van de foto (manifest: stand_uur).
+const wijzers = [];
+const klokTijd = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+let klokMinuut = -1;
+let klokSprong = null;      // { van, naar, t }: de minuutwijzer verspringt in een fractie van een seconde
+function tijdNu() {
+  const d = Object.fromEntries(klokTijd.formatToParts(new Date()).map((p) => [p.type, p.value]));
+  return { uur: Number(d.hour) % 12, minuut: Number(d.minute) };
+}
+function zetWijzers(minutenTotaal) {
+  // minutenTotaal: minuten sinds 12 uur (0..720), mag een breuk zijn tijdens de sprong
+  for (const w of wijzers) {
+    const stand = w.rol === 'uur' ? minutenTotaal / 60 : (minutenTotaal % 60) / 5;     // in uren op de wijzerplaat
+    const hoek = -(stand - w.stand_uur) * Math.PI / 6;                                   // met de klok mee, gezien van voren
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3().fromArray(w.as).normalize(), hoek);
+    w.mesh.quaternion.copy(q).multiply(w.rust);
+    w.mesh.updateMatrix();
+  }
+}
+let klokGekeken = 0;
+function stapKlok(dt) {
+  if (!wijzers.length) return false;
+  if (!klokSprong && klokMinuut >= 0 && performance.now() - klokGekeken < 500) return false;   // twee keer per seconde kijken is genoeg
+  klokGekeken = performance.now();
+  const { uur, minuut } = tijdNu();
+  const nu = uur * 60 + minuut;
+  if (klokMinuut < 0) { klokMinuut = nu; zetWijzers(nu); renderer.shadowMap.needsUpdate = true; return true; }
+  if (nu !== klokMinuut && !klokSprong) {
+    let van = klokMinuut;
+    if (nu < van) van -= 720;              // over twaalf uur heen
+    klokSprong = { van, naar: nu, t: 0 };
+    klokMinuut = nu;
+  }
+  if (!klokSprong) return false;
+  klokSprong.t = Math.min(1, klokSprong.t + dt / 0.35);
+  // een korte sprong met een klein naveren, zoals een slaafklok die door een stroomstoot verspringt
+  const t = klokSprong.t, k = 1 - Math.pow(1 - t, 3) + Math.sin(t * Math.PI) * 0.08 * (1 - t);
+  zetWijzers(klokSprong.van + (klokSprong.naar - klokSprong.van) * k);
+  if (t >= 1) { zetWijzers(klokSprong.naar); klokSprong = null; renderer.shadowMap.needsUpdate = true; }
+  return true;
 }
 
 function stapVlucht(dt) {
@@ -758,7 +806,7 @@ function lus(nu) {
   const dt = Math.min(0.1, (nu - vorige) / 1000);
   vorige = nu;
   if (!manifest || !zichtbaar) return;
-  let bezig = stapVlucht(dt) | stapToetsen(dt);
+  let bezig = stapVlucht(dt) | stapToetsen(dt) | stapKlok(dt);
   if (!sleep && (Math.abs(vaart.yaw) > 1e-4 || Math.abs(vaart.pitch) > 1e-4)) {
     stand.yaw += vaart.yaw * dt * 60;
     stand.pitch = THREE.MathUtils.clamp(stand.pitch + vaart.pitch * dt * 60, -1.45, 1.45);
@@ -873,7 +921,7 @@ async function start() {
   localStorage.removeItem('station3-vastgelopen');
   setTimeout(() => { if (!$('wenk').hidden) $('wenk').hidden = true; }, 9000);
   window.__station = {
-    scene, renderer, camera, stand, manifest, standpunten, U, meet, vraagBeeld, vloer,
+    scene, renderer, camera, stand, manifest, standpunten, U, meet, vraagBeeld, vloer, wijzers, zetWijzers,
     gaNaar: (n) => gaNaar(standpunten.find((s) => s.naam === n), true),
     // Om te vergelijken met de eerste versie: een standpunt zoals model-viewer het schrijft
     // (doel in meters, baan = horizontale hoek, hoek vanaf boven, afstand; beeldhoek verticaal).

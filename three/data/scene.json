@@ -1,5 +1,5 @@
 {
- "gebouwd": "2026-12-21 12:00",
+ "gebouwd": "2026-12-21 13:49",
  "zon": {
   "richting": [
    -0.7745234966278076,
@@ -9,9 +9,9 @@
   "kleur": [
    1.0,
    0.7723227739334106,
-   0.4816785454750061
+   0.4816786050796509
   ],
-  "sterkte": 17.402965545654297
+  "sterkte": 17.40296745300293
  },
  "belichting": -0.5,
  "belichting_binnen": 4.8,
@@ -1458,7 +1458,7 @@
    "mat": "baksteen",
    "soort": "vc",
    "vc": {
-    "schaal": 1.5967199802398682
+    "schaal": 1.596716046333313
    }
   },
   "buiten_hardsteen_vc": {
@@ -1466,7 +1466,7 @@
    "mat": "hardsteen",
    "soort": "vc",
    "vc": {
-    "schaal": 1.82072114944458
+    "schaal": 1.8207205533981323
    }
   },
   "buiten_gietijzer_vc": {
@@ -1474,7 +1474,7 @@
    "mat": "gietijzer",
    "soort": "vc",
    "vc": {
-    "schaal": 4.45611572265625
+    "schaal": 4.456112384796143
    }
   },
   "buiten_baksteen_lm": {
@@ -1484,7 +1484,7 @@
    "lm": {
     "bestand": "lm_buiten_baksteen_lm.png",
     "px": 1024,
-    "schaal": 1.7300083637237549
+    "schaal": 1.7297836542129517
    }
   },
   "buiten_gietijzer_lm": {
@@ -1493,8 +1493,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_gietijzer_lm.png",
-    "px": 256,
-    "schaal": 4.306257247924805
+    "px": 1024,
+    "schaal": 5.586759567260742
    }
   },
   "buiten_natuursteen_lm": {
@@ -1503,8 +1503,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_natuursteen_lm.png",
-    "px": 512,
-    "schaal": 2.1143798828125
+    "px": 2048,
+    "schaal": 1.9751157760620117
    }
   },
   "buiten_natuursteen_vc": {
@@ -1512,7 +1512,7 @@
    "mat": "natuursteen",
    "soort": "vc",
    "vc": {
-    "schaal": 1.3190336227416992
+    "schaal": 1.3190339803695679
    }
   },
   "buiten_hardsteen_lm": {
@@ -1521,8 +1521,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_hardsteen_lm.png",
-    "px": 256,
-    "schaal": 1.2950061559677124
+    "px": 512,
+    "schaal": 1.3894684314727783
    }
   },
   "buiten_glas_lood_glas": {
@@ -1536,8 +1536,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_kozijn_lm.png",
-    "px": 128,
-    "schaal": 0.9460389018058777
+    "px": 1024,
+    "schaal": 1.1314719915390015
    }
   },
   "buiten_kozijn_vc": {
@@ -1554,8 +1554,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_deur_lm.png",
-    "px": 128,
-    "schaal": 1.2941412925720215
+    "px": 256,
+    "schaal": 1.418321132659912
    }
   },
   "buiten_deur_vc": {
@@ -1563,7 +1563,7 @@
    "mat": "deur",
    "soort": "vc",
    "vc": {
-    "schaal": 0.5937298536300659
+    "schaal": 0.5937299728393555
    }
   },
   "buiten_zink_lm": {
@@ -1583,7 +1583,7 @@
    "lm": {
     "bestand": "lm_buiten_lei_lm.png",
     "px": 512,
-    "schaal": 2.3240699768066406
+    "schaal": 2.3240549564361572
    }
   },
   "buiten_lood_lm": {
@@ -1592,8 +1592,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_lood_lm.png",
-    "px": 128,
-    "schaal": 1.4529427289962769
+    "px": 256,
+    "schaal": 1.5611499547958374
    }
   },
   "buiten_glas_glas": {
@@ -1616,7 +1616,7 @@
    "mat": "uurkoper",
    "soort": "vc",
    "vc": {
-    "schaal": 2.0580968856811523
+    "schaal": 2.0580971240997314
    }
   },
   "buiten_uurkoper_lm": {
@@ -1626,7 +1626,7 @@
    "lm": {
     "bestand": "lm_buiten_uurkoper_lm.png",
     "px": 64,
-    "schaal": 0.9902421832084656
+    "schaal": 0.9899594187736511
    }
   },
   "buiten_wijzerplaat_vc": {
@@ -1634,7 +1634,7 @@
    "mat": "wijzerplaat",
    "soort": "vc",
    "vc": {
-    "schaal": 1.630347490310669
+    "schaal": 1.6303473711013794
    }
   },
   "buiten_luifelhout_lm": {
@@ -1643,8 +1643,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_luifelhout_lm.png",
-    "px": 256,
-    "schaal": 0.6563390493392944
+    "px": 512,
+    "schaal": 0.5741653442382812
    }
   },
   "buiten_luifeldak_lm": {
@@ -1654,7 +1654,7 @@
    "lm": {
     "bestand": "lm_buiten_luifeldak_lm.png",
     "px": 1024,
-    "schaal": 2.025035858154297
+    "schaal": 2.025050163269043
    }
   },
   "buiten_houtwerk_lm": {
@@ -1663,8 +1663,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_houtwerk_lm.png",
-    "px": 128,
-    "schaal": 1.3110564947128296
+    "px": 512,
+    "schaal": 1.739209532737732
    }
   },
   "buiten_luifeldak_vc": {
@@ -1672,7 +1672,7 @@
    "mat": "luifeldak",
    "soort": "vc",
    "vc": {
-    "schaal": 0.7835195064544678
+    "schaal": 0.7835196256637573
    }
   },
   "buiten_luifelhout_vc": {
@@ -1680,7 +1680,7 @@
    "mat": "luifelhout",
    "soort": "vc",
    "vc": {
-    "schaal": 1.4976972341537476
+    "schaal": 1.4976974725723267
    }
   },
   "buiten_luifelrand_lm": {
@@ -1689,8 +1689,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_luifelrand_lm.png",
-    "px": 64,
-    "schaal": 1.4136550426483154
+    "px": 512,
+    "schaal": 1.58364999294281
    }
   },
   "buiten_luifelrand_vc": {
@@ -1698,7 +1698,7 @@
    "mat": "luifelrand",
    "soort": "vc",
    "vc": {
-    "schaal": 1.3419556617736816
+    "schaal": 1.3419559001922607
    }
   },
   "buiten_lood_vc": {
@@ -1706,7 +1706,7 @@
    "mat": "lood",
    "soort": "vc",
    "vc": {
-    "schaal": 1.7933462858200073
+    "schaal": 1.793346643447876
    }
   },
   "buiten_zink_vc": {
@@ -1714,7 +1714,7 @@
    "mat": "zink",
    "soort": "vc",
    "vc": {
-    "schaal": 1.9027076959609985
+    "schaal": 1.9027079343795776
    }
   },
   "buiten_houtwerk_licht_vc": {
@@ -1722,7 +1722,7 @@
    "mat": "houtwerk_licht",
    "soort": "vc",
    "vc": {
-    "schaal": 1.9012119770050049
+    "schaal": 1.901212453842163
    }
   },
   "buiten_wijzerplaat_wit_lm": {
@@ -1732,7 +1732,7 @@
    "lm": {
     "bestand": "lm_buiten_wijzerplaat_wit_lm.png",
     "px": 64,
-    "schaal": 1.5501571893692017
+    "schaal": 1.5501573085784912
    }
   },
   "buiten_cijferlak_vc": {
@@ -1740,7 +1740,7 @@
    "mat": "cijferlak",
    "soort": "vc",
    "vc": {
-    "schaal": 1.611065149307251
+    "schaal": 1.61106538772583
    }
   },
   "buiten_doek_lm": {
@@ -1750,7 +1750,7 @@
    "lm": {
     "bestand": "lm_buiten_doek_lm.png",
     "px": 64,
-    "schaal": 2.064537525177002
+    "schaal": 2.0633363723754883
    }
   },
   "buiten_kapdak_lm": {
@@ -1759,8 +1759,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_kapdak_lm.png",
-    "px": 128,
-    "schaal": 2.262314558029175
+    "px": 1024,
+    "schaal": 2.274919033050537
    }
   },
   "buiten_kapglas_glas": {
@@ -1776,7 +1776,7 @@
    "lm": {
     "bestand": "lm_buiten_perron_lm.png",
     "px": 256,
-    "schaal": 1.6795308589935303
+    "schaal": 1.678911566734314
    }
   },
   "buiten_trottoir_lm": {
@@ -1787,7 +1787,7 @@
    "lm": {
     "bestand": "lm_buiten_trottoir_lm.png",
     "px": 256,
-    "schaal": 2.3993947505950928
+    "schaal": 2.399395227432251
    }
   },
   "buiten_trottoirband_lm": {
@@ -1796,8 +1796,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_trottoirband_lm.png",
-    "px": 64,
-    "schaal": 1.7328940629959106
+    "px": 512,
+    "schaal": 1.702033281326294
    }
   },
   "buiten_kassei_lm": {
@@ -1808,7 +1808,7 @@
    "lm": {
     "bestand": "lm_buiten_kassei_lm.png",
     "px": 1024,
-    "schaal": 2.3624041080474854
+    "schaal": 2.3625197410583496
    }
   },
   "buiten_houtwerk_vc": {
@@ -1816,7 +1816,7 @@
    "mat": "houtwerk",
    "soort": "vc",
    "vc": {
-    "schaal": 0.05837498605251312
+    "schaal": 0.05837498977780342
    }
   },
   "buiten_dakpan_lm": {
@@ -1826,7 +1826,7 @@
    "lm": {
     "bestand": "lm_buiten_dakpan_lm.png",
     "px": 128,
-    "schaal": 2.2485194206237793
+    "schaal": 2.2486705780029297
    }
   },
   "buiten_houtwerk_licht_lm": {
@@ -1836,7 +1836,7 @@
    "lm": {
     "bestand": "lm_buiten_houtwerk_licht_lm.png",
     "px": 128,
-    "schaal": 0.8989384770393372
+    "schaal": 0.8989385366439819
    }
   },
   "buiten_paal_wit_lm": {
@@ -1845,8 +1845,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_paal_wit_lm.png",
-    "px": 64,
-    "schaal": 1.7959964275360107
+    "px": 512,
+    "schaal": 1.8345239162445068
    }
   },
   "buiten_lamp_lm": {
@@ -1856,7 +1856,7 @@
    "lm": {
     "bestand": "lm_buiten_lamp_lm.png",
     "px": 64,
-    "schaal": 4.258134365081787
+    "schaal": 4.258134841918945
    }
   },
   "buiten_lamp_vc": {
@@ -1864,7 +1864,7 @@
    "mat": "lamp",
    "soort": "vc",
    "vc": {
-    "schaal": 4.140285015106201
+    "schaal": 4.140285491943359
    }
   },
   "buiten_draad_vc": {
@@ -1872,7 +1872,7 @@
    "mat": "draad",
    "soort": "vc",
    "vc": {
-    "schaal": 0.7557048797607422
+    "schaal": 0.755704939365387
    }
   },
   "buiten_rail_lm": {
@@ -1881,8 +1881,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_buiten_rail_lm.png",
-    "px": 64,
-    "schaal": 0.21729403734207153
+    "px": 512,
+    "schaal": 0.2151084989309311
    }
   },
   "buiten_roet_vc": {
@@ -1890,7 +1890,7 @@
    "mat": "roet",
    "soort": "vc",
    "vc": {
-    "schaal": 1.9619901180267334
+    "schaal": 1.9619903564453125
    }
   },
   "buiten_mast_vc": {
@@ -1898,7 +1898,7 @@
    "mat": "mast",
    "soort": "vc",
    "vc": {
-    "schaal": 0.8541840314865112
+    "schaal": 0.8541841506958008
    }
   },
   "buiten_mast_lm": {
@@ -1916,7 +1916,7 @@
    "mat": "blad",
    "soort": "vc",
    "vc": {
-    "schaal": 1.6132214069366455
+    "schaal": 1.6132217645645142
    }
   },
   "buiten_blad_lm": {
@@ -1926,7 +1926,7 @@
    "lm": {
     "bestand": "lm_buiten_blad_lm.png",
     "px": 64,
-    "schaal": 1.5857415199279785
+    "schaal": 1.5848073959350586
    }
   },
   "binnen_tegel_lm": {
@@ -1936,7 +1936,7 @@
    "lm": {
     "bestand": "lm_binnen_tegel_lm.png",
     "px": 1024,
-    "schaal": 0.05679064989089966
+    "schaal": 0.056669704616069794
    }
   },
   "binnen_kalk_lm": {
@@ -1946,7 +1946,7 @@
    "lm": {
     "bestand": "lm_binnen_kalk_lm.png",
     "px": 512,
-    "schaal": 0.15195748209953308
+    "schaal": 0.15019607543945312
    }
   },
   "binnen_kalk_vc": {
@@ -1954,7 +1954,7 @@
    "mat": "kalk",
    "soort": "vc",
    "vc": {
-    "schaal": 0.21882879734039307
+    "schaal": 0.21882884204387665
    }
   },
   "binnen_matglas_glas": {
@@ -1968,8 +1968,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_binnen_voet_lm.png",
-    "px": 128,
-    "schaal": 0.1332431435585022
+    "px": 256,
+    "schaal": 0.12786883115768433
    }
   },
   "binnen_uurglas_glas": {
@@ -1983,8 +1983,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_binnen_steen_lm.png",
-    "px": 512,
-    "schaal": 0.0794801414012909
+    "px": 1024,
+    "schaal": 0.1323334276676178
    }
   },
   "binnen_snijwerk_lm": {
@@ -1993,8 +1993,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_binnen_snijwerk_lm.png",
-    "px": 512,
-    "schaal": 0.26227718591690063
+    "px": 1024,
+    "schaal": 0.3052186965942383
    }
   },
   "binnen_steen_vc": {
@@ -2002,7 +2002,7 @@
    "mat": "steen",
    "soort": "vc",
    "vc": {
-    "schaal": 0.12815041840076447
+    "schaal": 0.12815044820308685
    }
   },
   "binnen_ijzer_vc": {
@@ -2010,7 +2010,7 @@
    "mat": "ijzer",
    "soort": "vc",
    "vc": {
-    "schaal": 1.3669112920761108
+    "schaal": 1.3669114112854004
    }
   },
   "binnen_staal_vc": {
@@ -2018,7 +2018,7 @@
    "mat": "staal",
    "soort": "vc",
    "vc": {
-    "schaal": 0.022580206394195557
+    "schaal": 0.022580208256840706
    }
   },
   "binnen_snijwerk_vc": {
@@ -2026,7 +2026,7 @@
    "mat": "snijwerk",
    "soort": "vc",
    "vc": {
-    "schaal": 0.09811892360448837
+    "schaal": 0.09811894595623016
    }
   },
   "binnen_eiken_lm": {
@@ -2035,8 +2035,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_binnen_eiken_lm.png",
-    "px": 512,
-    "schaal": 0.10196098685264587
+    "px": 1024,
+    "schaal": 0.09097763895988464
    }
   },
   "binnen_lijst_lm": {
@@ -2045,8 +2045,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_binnen_lijst_lm.png",
-    "px": 256,
-    "schaal": 0.1539720892906189
+    "px": 1024,
+    "schaal": 0.17669641971588135
    }
   },
   "binnen_lijst_vc": {
@@ -2054,7 +2054,7 @@
    "mat": "lijst",
    "soort": "vc",
    "vc": {
-    "schaal": 0.06374029815196991
+    "schaal": 0.0637403056025505
    }
   },
   "binnen_eiken_vc": {
@@ -2062,7 +2062,7 @@
    "mat": "eiken",
    "soort": "vc",
    "vc": {
-    "schaal": 0.06521736085414886
+    "schaal": 0.06521736830472946
    }
   },
   "binnen_messing_vc": {
@@ -2070,7 +2070,7 @@
    "mat": "messing",
    "soort": "vc",
    "vc": {
-    "schaal": 0.013231051154434681
+    "schaal": 0.01323105301707983
    }
   },
   "binnen_voet_vc": {
@@ -2078,7 +2078,7 @@
    "mat": "voet",
    "soort": "vc",
    "vc": {
-    "schaal": 0.09965795278549194
+    "schaal": 0.09965796768665314
    }
   },
   "binnen_ruitjes_lm": {
@@ -2087,8 +2087,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_binnen_ruitjes_lm.png",
-    "px": 128,
-    "schaal": 0.05643606558442116
+    "px": 256,
+    "schaal": 0.06868084520101547
    }
   },
   "binnen_papier_lm": {
@@ -2098,7 +2098,7 @@
    "lm": {
     "bestand": "lm_binnen_papier_lm.png",
     "px": 128,
-    "schaal": 0.4010065495967865
+    "schaal": 0.33367985486984253
    }
   },
   "binnen_gewelfkalk_lm": {
@@ -2108,7 +2108,7 @@
    "lm": {
     "bestand": "lm_binnen_gewelfkalk_lm.png",
     "px": 512,
-    "schaal": 0.046608660370111465
+    "schaal": 0.04339119791984558
    }
   },
   "binnen_rib_vc": {
@@ -2116,7 +2116,7 @@
    "mat": "rib",
    "soort": "vc",
    "vc": {
-    "schaal": 0.12854360044002533
+    "schaal": 0.12854363024234772
    }
   },
   "binnen_gewelfkalk_vc": {
@@ -2124,7 +2124,7 @@
    "mat": "gewelfkalk",
    "soort": "vc",
    "vc": {
-    "schaal": 0.011232475750148296
+    "schaal": 0.011232476681470871
    }
   },
   "binnen_rib_lm": {
@@ -2133,8 +2133,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_binnen_rib_lm.png",
-    "px": 128,
-    "schaal": 0.07821007817983627
+    "px": 512,
+    "schaal": 0.06553799659013748
    }
   },
   "binnen_voeg_vc": {
@@ -2142,7 +2142,7 @@
    "mat": "voeg",
    "soort": "vc",
    "vc": {
-    "schaal": 0.05395734682679176
+    "schaal": 0.05395735800266266
    }
   },
   "binnen_brons_vc": {
@@ -2150,7 +2150,7 @@
    "mat": "brons",
    "soort": "vc",
    "vc": {
-    "schaal": 0.011003294959664345
+    "schaal": 0.011003296822309494
    }
   },
   "binnen_beslag_vc": {
@@ -2158,7 +2158,7 @@
    "mat": "beslag",
    "soort": "vc",
    "vc": {
-    "schaal": 0.30638056993484497
+    "schaal": 0.30638062953948975
    }
   },
   "binnen_opaal_vc": {
@@ -2166,7 +2166,7 @@
    "mat": "opaal",
    "soort": "vc",
    "vc": {
-    "schaal": 0.05234314501285553
+    "schaal": 0.05234314873814583
    }
   },
   "binnen_ruit_glas": {
@@ -2181,7 +2181,7 @@
    "lm": {
     "bestand": "lm_binnen_inkt_lm.png",
     "px": 64,
-    "schaal": 0.014685475267469883
+    "schaal": 0.012220798060297966
    }
   },
   "binnen_inkt_vc": {
@@ -2189,7 +2189,7 @@
    "mat": "inkt",
    "soort": "vc",
    "vc": {
-    "schaal": 0.07127420604228973
+    "schaal": 0.07127422094345093
    }
   },
   "binnen_messing_lm": {
@@ -2199,7 +2199,7 @@
    "lm": {
     "bestand": "lm_binnen_messing_lm.png",
     "px": 64,
-    "schaal": 0.005929578561335802
+    "schaal": 0.006014790385961533
    }
   },
   "binnen_beslag_lm": {
@@ -2209,7 +2209,7 @@
    "lm": {
     "bestand": "lm_binnen_beslag_lm.png",
     "px": 64,
-    "schaal": 0.0021311913151293993
+    "schaal": 0.0014716957230120897
    }
   },
   "binnen_papier_vc": {
@@ -2217,7 +2217,7 @@
    "mat": "papier",
    "soort": "vc",
    "vc": {
-    "schaal": 0.00936695747077465
+    "schaal": 0.0093669593334198
    }
   },
   "binnen_marmer_vc": {
@@ -2225,7 +2225,7 @@
    "mat": "marmer",
    "soort": "vc",
    "vc": {
-    "schaal": 0.02889883704483509
+    "schaal": 0.02889884077012539
    }
   },
   "binnen_marmer_lm": {
@@ -2234,8 +2234,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_binnen_marmer_lm.png",
-    "px": 64,
-    "schaal": 0.01992291398346424
+    "px": 512,
+    "schaal": 0.019569186493754387
    }
   },
   "binnen_kap_lm": {
@@ -2245,7 +2245,7 @@
    "lm": {
     "bestand": "lm_binnen_kap_lm.png",
     "px": 128,
-    "schaal": 0.06316660344600677
+    "schaal": 0.05705879628658295
    }
   },
   "binnen_brons_lm": {
@@ -2254,8 +2254,8 @@
    "soort": "lm",
    "lm": {
     "bestand": "lm_binnen_brons_lm.png",
-    "px": 64,
-    "schaal": 0.003709365613758564
+    "px": 512,
+    "schaal": 0.008191351778805256
    }
   },
   "binnen_portaalglas_glas": {
