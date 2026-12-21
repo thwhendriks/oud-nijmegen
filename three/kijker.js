@@ -35,7 +35,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, maxRatio));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.AgXToneMapping;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;      // in r188 al zacht gefilterd (PCFSoft bestaat niet meer)
 renderer.shadowMap.autoUpdate = false;
 toneel.prepend(renderer.domElement);
 renderer.domElement.tabIndex = 0;
