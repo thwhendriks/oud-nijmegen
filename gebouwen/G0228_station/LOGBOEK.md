@@ -1135,3 +1135,24 @@ interieur aanvullend 8,2 s. GN8177 en F33007 op 1920 px, 48 samples, elk
 69 s op Metal. Snede 3 s, overzicht zonder stoffering 16 s, webproef 8 s.
 Volgende stap is beoordeling van de aansluiting bij de ingang en de
 schuine rand bij de tram.
+
+### #68 · Bestrating na de review (Codex, GPT-6, 21-12-2026)
+
+De klinkerstrook liep in de eerste versie van #93 los van de voorpleinband
+af en was veel te rood. Het hele blad 959-3201 toont twee dwarslijnen bij
+het toenmalige plantsoen. De inventaris noemt een nieuw bestek in 1900.
+Op KLM 809779, RAN F58063 en GN8179 zijn de plattegrond en het tramtracé
+inmiddels veranderd. Een proef met twee klinkervakken rond het diagonale
+spoor volgde die rails, maar gaf een verschil in kleur en materiaal weer
+waarvoor de foto's geen bewijs leveren. Na de review die indeling geschrapt.
+
+De rijbaan is één vlak tot aan de band. De keien uit GN8177 en F33007
+zijn langs de gevel een benadering (C). De oude knippunten in de stoep
+zijn vervallen. Het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md)
+geeft de bronnen. Op de geprojecteerde foto valt de dwarsstoep bij de
+zuidgevel te ver van het gebouw. In de volgende ronde die bocht inmeten.
+
+Blender 5.3.1 met Metal. Eerste proef 0,9 s bouwen, GN8177 28 s en
+zuidkant 54 s. Doorlopend wegdek 0,9 s bouwen, GN8177 34 s, zuidkant
+32 s, overzicht 24 s. Sneden circa 2 s per stuk. Proef-GLB 950 driehoeken
+voor het plein. Op alle drie detailniveaus is de rijbaan doorlopend.

@@ -509,11 +509,10 @@ De laatste en eerste punten van zuid en noord begrenzen de aansluiting van het v
 """
 betrouwbaarheid = "B"
 bandbreedte_m = 0.22
-douane_m = [
-  [-93.8, 8.5, 0], [-93.8, 6.3, 1.8], [-63.85, 6.3, 1.6],
-  [-63.85, -2.8, 2.7], [-26.0, -2.8, 0],
+zuid_m = [
+  [-93.8, 6.3, 1.8], [-63.85, 6.3, 1.6], [-63.85, -2.8, 2.7],
+  [-14.8, -2.8, 0], [-14.8, -3.9, 0.8], [-13.0, -3.9, 0],
 ]
-zuid_m = [[-14.8, -2.8, 0], [-14.8, -3.9, 0.8], [-13.0, -3.9, 0]]
 bordessen_m = [[-8.1, -3.9, 0], [-8.1, -6.98, 2.1], [7.9, -6.98, 2.1], [7.9, -3.9, 0]]
 noord_m = [
   [11.0, -3.9, 0], [14.6, -3.9, 0.8], [14.6, -2.8, 0],
@@ -537,19 +536,17 @@ hoeken_m = [
   [-0.3, -30.7, 2.0], [11.0, -30.7, 4.0],
 ]
 
-[omgeving.plein_klinkers]
-bronnen = ["HUA 959-3201", "F67796", "GN8177", "F33007"]
+[omgeving.plein_rijbaan]
+bronnen = ["HUA 959-3201", "HUA beeldbank 809779", "F67796", "F58063", "GN8179", "GN8177", "F33007"]
 methode = """
-Klinkerbestrating op 959-3201 tussen stoep en zuidplantsoen en voor het douanegebouw.
-Afgelezen tot de straatrand links op de tekening en de plantsoenstrook,
-met dezelfde schaal en rotatie als de stoep. De overgang naar keien bij de
-zuidpunt van het voorplein en het behoud in de jaren dertig zijn onzeker.
-Roodbruin halfsteensverband en steenmaat zijn een aanname voor gebakken straatklinkers.
+959-3201 onderscheidt klinkers en keien in 1892. De foto's uit de jaren dertig
+tonen een gewijzigd plantsoen en een schuin tramspoor. De materiaalgrens en
+de kleur van de zuidelijke rijbaan zijn daarop niet vast te stellen. Gebruik
+de keien die bij de rails op GN8177 en F33007 zichtbaar zijn als benadering
+voor de hele rijbaan, zonder afzonderlijk kleurvlak. Zie dossier E1.
 """
 betrouwbaarheid = "C"
-x_links_m = -97.5
-y_voor_m = -10.0
-steen_m = [0.20, 0.10]
+materiaal = "kassei"
 
 [[omgeving.sporen]]
 begin_m = [-171.0, -53.58]

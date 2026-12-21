@@ -22,7 +22,7 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 
 ## Foto's
 
-GN8177, GN8178, GN285 (ca. 1930), F33007 (1930), F67796 (1935), KLM 809779 en 161887 (1930-1940). Zie
+GN8177, GN8178, GN285, GN8179 (ca. 1930), F33007, F58063 (1930), F67796 (1935), KLM 809779 en 161887 (1930-1940). Zie
 [E](../README.md) en de onderdelen.
 
 ## Wat we weten
@@ -37,7 +37,7 @@ WE1 en WE2: zie [E1.1](E1.1_voorplein.md).
 ## Het model nu
 
 `bouwlib/omgeving/plein.py` maakt de vloer als één bouwdeel `plein`. De lijnen staan in
-`gebouw.toml` onder `omgeving.stoepen`, `omgeving.plein_voorplein` en `omgeving.plein_klinkers`.
+`gebouw.toml` onder `omgeving.stoepen`, `omgeving.plein_voorplein` en `omgeving.plein_rijbaan`.
 Elke hoek bevat de twee coördinaten van het snijpunt van de rechten en de afrondingsstraal.
 De buitenlijn van de stoep is tegelijk de grens van de rijbaan.
 
@@ -46,7 +46,7 @@ De buitenlijn van de stoep is tegelijk de grens van de rijbaan.
 | Trottoir | Buitenrand op Y −2,8 langs de vleugels, −3,9 voor de middenbouw en −6,98 rond de bordessen. Band 0,22 m breed. | 959-3201, buitenste lijn en raakpunten na correctie voor 0,93° (B) |
 | Bochten | Zuid via X −63,85 naar Y +6,3 voor het douanegebouw. Noord om de kop naar X +60,25 richting bestelgoederengebouw. | 959-3201 (B), doortrekken tot de perronrand (C) |
 | Voorplein | Tegels tussen X −25 en +11 met afgeronde hoeken. Tussen X −13 en +11 lopen stoep en voorplein op dezelfde hoogte door. | GN8177, GN8178, GN285 en luchtfoto 1936. Vorm en tegels B, aansluitingen en maatvoering C |
-| Rijbanen | Klinkers tussen de zuidelijke stoep en Y −10, doorlopend tot voor het douanegebouw. Keien aan de noordkant en voor de tram. | Opschriften 959-3201 (A), keien op GN8177 en F33007 (B), behoud en grens van klinkers in de jaren dertig (C) |
+| Rijbanen | Eén doorlopend wegdek tot aan de trottoirband, ook voor de douane. | Keien bij de tram op GN8177 en F33007 (B). Hetzelfde materiaal langs de vleugels is een aanname (C). |
 
 De beschrijvingen van het oude model in de drie deeldossiers betreffen de toestand vóór #68.
 Het tramhuisje, de masten en de tramsporen hebben nog hun oude plaats. Zie E4 en E5.
@@ -97,8 +97,36 @@ GN8177 (WE1) laat tegels zien tussen de bordessen en de band. Op F67796 en KLM 8
 lijkt een donkere strook langs de hele gevel door te lopen. De auto's onderbouwen de
 rijbanen langs de vleugels (WE2). Voor het midden is gekozen voor doorlopend tegelwerk
 met de band van 1892 als vlakke strook in de bestrating. Of de oude band toen nog
-zichtbaar was, is onbekend. Het roodbruin van de klinkers en de grijstinten van
-tegels, band en keien zijn schattingen bij zwart-witfoto's.
+zichtbaar was, is onbekend. De grijstinten van tegels, band en keien zijn schattingen bij zwart-witfoto's.
+
+### Bestrating tussen pakketpost en voorplein
+
+Op het [situatieblad HUA 959-3201](https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv2&milang=nl&micode=959&minr=969608)
+staan twee opschriften *Klinkerbestrating*. De dunne dwarslijnen bij de uiteinden
+van de trottoirring rond het zuidplantsoen liggen op ongeveer X −90 en −20.
+De rechte straatzijde van die ring ligt op Y ≈ −11. Dit begrenst het vak op het
+ontwerp van **1892**. De eerdere modelgrenzen X −97,5 en −26 en Y −10 hadden
+onvoldoende grondslag.
+
+De [inventaris van het Nationaal Archief, 2.16.12, nr. 816](https://www.nationaalarchief.nl/onderzoeken/archief/2.16.12/download/pdf#page=62)
+vermeldt in 1900 een bestek voor herbestrating en riolering op het Nijmeegse
+voorplein. Uit de vermelding volgt niet wat is uitgevoerd of welke stenen zijn
+hergebruikt. De [spoortekeningen uit 1934 en 1936](https://maas-buurtspoorweg.nl/bouwtekeningen.html)
+betreffen de Van Diemerbroeckstraat en geven geen materiaalgrens voor de gevel.
+
+Op [RAN F58063](https://hdl.handle.net/21.12122/4004) van de noordoostkant
+en [KLM 809779](https://hetutrechtsarchief.nl/beeldmateriaal/detail/4516b676-c9a6-5491-8e44-c0384e6b5881)
+van de kant van de douane ligt een kleiner plantsoen met een schuine zijde. Rails
+lopen dwars door het vroegere vak naar de pakketpost. [RAN F67796](https://hdl.handle.net/21.12122/297358)
+toont dezelfde opname als 809779 en telt dus maar één keer mee.
+Ook [RAN GN8179](https://hdl.handle.net/21.12122/17744) laat bij de
+plantsoenhoek een verschil in grijstint zien. Op geen van deze opnamen is
+daar een wisseling van steenformaat of verband te onderscheiden.
+
+De luchtfoto's onderbouwen daarom geen apart kleurvlak of een precieze naad
+in 1935–1939. Het model trekt de keien uit de voorgrond van
+[GN8177](https://hdl.handle.net/21.12122/17740) en [F33007](https://hdl.handle.net/21.12122/265947)
+door tot de band. Of er langs de gevel nog klinkers lagen, blijft open.
 
 ## Toets van de inpassing
 

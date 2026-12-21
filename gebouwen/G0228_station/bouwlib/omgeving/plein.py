@@ -4,7 +4,7 @@ import math
 import bpy
 from mathutils import Matrix, Vector
 
-from ..materialen import bestrating, effen
+from ..materialen import effen
 
 
 def _links(v):
@@ -59,36 +59,29 @@ def _band(B, buiten, breedte, h, opstap=True):
 def bouw_plein(B, G):
     B.kies("plein")
     o = G["omgeving"]
-    stoep, plein, klinkers = o["stoepen"], o["plein_voorplein"], o["plein_klinkers"]
+    stoep, plein = o["stoepen"], o["plein_voorplein"]
     h, b = plein["hoogte_m"], stoep["bandbreedte_m"]
     x0, x1 = o["plein_x_links_m"], o["plein_x_rechts_m"]
     y0, y1 = o["plein_y_voor_m"], o["plein_y_achter_m"]
 
     # De buitenlijn is gedeeld door rijbaan en stoep. Bij de bordessen
     # splitst hij in de vlakke band uit 1892 en de latere voorrand.
-    douane = _lijn(stoep["douane_m"])
-    zuid = _lijn([stoep["douane_m"][-1], *stoep["zuid_m"]])
+    zuid = _lijn([(stoep["zuid_m"][0][0], y1, 0), *stoep["zuid_m"]])
     noord = _lijn([*stoep["noord_m"], (stoep["noord_m"][-1][0], y1, 0)])
     bordessen = _lijn([stoep["zuid_m"][-1], *stoep["bordessen_m"], stoep["noord_m"][0]])
     voor = _lijn([stoep["zuid_m"][-1], *plein["hoeken_m"], stoep["noord_m"][0]])
-    kop = Vector((douane[0].x, y1))
 
-    # Twee aansluitende rijbaanvlakken op straatpeil, zonder keien onder
-    # de tegels of losse stenen in het webmodel.
-    if "bandvoet" not in bpy.data.materials:
-        effen("bandvoet", (0.105, 0.10, 0.09, 1), ruw=0.6, vuil=0.55)
-    if "klinker" not in bpy.data.materials:
-        bestrating("klinker", *klinkers["steen_m"], (0.16, 0.076, 0.046, 1),
-                   (0.25, 0.115, 0.065, 1), (0.04, 0.03, 0.024, 1), bolling=0.35)
-    straatrand, grens = klinkers["x_links_m"], klinkers["y_voor_m"]
-    rijbaan = [(straatrand, douane[0].y), (straatrand, grens), (douane[-1].x, grens)]
-    _dek(B, "klinker", rijbaan + douane[::-1], 0)
-    buiten = [kop, douane[0], *rijbaan, *zuid[:-1], *voor[:-1], *noord]
-    _dek(B, "kassei", [(x0, y0), (x1, y0), (x1, y1), *reversed(buiten), (x0, y1)], 0)
+    # De foto's uit de jaren dertig geven geen zekere grens tussen de
+    # klinkers en keien van 1892. Volg de band met één doorlopend wegdek.
+    buiten = zuid[:-1] + voor[:-1] + noord
+    wegdek = o["plein_rijbaan"]["materiaal"]
+    _dek(B, wegdek, [(x0, y0), (x1, y0), (x1, y1), *reversed(buiten), (x0, y1)], 0)
     _dek(B, "perron", [(x0, y1), (x1, y1), (x1, y1 + 60), (x0, y1 + 60)], 0)
 
     # De twee tegelvelden delen de lijn rond de bordessen op dezelfde hoogte.
-    zuidrand = _band(B, [kop, *douane, *zuid[1:]], b, h)
+    if "bandvoet" not in bpy.data.materials:
+        effen("bandvoet", (0.105, 0.10, 0.09, 1), ruw=0.6, vuil=0.55)
+    zuidrand = _band(B, zuid, b, h)
     midden = _band(B, bordessen, b, h, opstap=False)
     noordrand = _band(B, noord, b, h)
     voorrand = _band(B, voor, b, h)
@@ -102,5 +95,5 @@ def bouw_plein(B, G):
     _dek(B, "trottoir", zuidrand + midden[1:-1] + noordrand + achter, h)
     _dek(B, "kassei", achter[::-1], 0)
     # Sluit de twee kopse kanten bij de overgang naar het perron.
-    _opstand(B, achter[-1], kop, h)
+    _opstand(B, achter[-1], zuid[0], h)
     _opstand(B, noord[-1], achter[0], h)
