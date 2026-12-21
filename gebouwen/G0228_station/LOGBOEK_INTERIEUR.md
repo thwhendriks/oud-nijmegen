@@ -424,3 +424,22 @@ Op verzoek van Tim (issue 1, ronde 17 in `LOGBOEK.md`). Wat er aan de bestanden 
 De keuze voor mat en lichtgevend glas in de binnenwanden is daarmee in het webmodel vervangen door
 doorzichtig glas-in-lood. De eindbeelden en vergelijkingen gebruiken nog het oude glas en de hulplampen.
 
+
+## 20–21 december 2026 · ronde 12 · GPT-6 (Codex) · overdracht
+
+Op 52db861 gebouw en hal samen gedraaid. 462.354 vlakken en 36
+reliëfbegrenzingen binnen, geen snijdende vlakken met de schil. Bouw
+8,86 s, dertien eindbeelden 10.38–11.14 CET. In Blender de GLB opnieuw
+ingelezen, 47 objecten met juiste klasse. Op de webproef bij F65730
+bleken verkeerd gerichte vlakken de voorzijde van de loketkap en drie
+wandstroken zwart te maken. Na toevoeging van een tijdelijk tegenvlak
+klopten de richtingen en de proefrender (53 s). In de maatverantwoording
+staan nu ook de schattingen los van de betrouwbaarheid van de hoofdvorm.
+
+Op 21 december 09.30 CET bij de wissel naar de luifel de actuele
+buitenbranch gecontroleerd. De buitenagent had de correctie van de
+vlakrichtingen en de inpassing al overgenomen, het daglicht vernieuwd
+en de selectie voor de website opnieuw gemaakt. De nieuwere
+daglichtversie en fotoselectie uit 838219f behouden. De eerdere
+varianten staan uitsluitend lokaal onder referenties/_werk/int.
+De maatverantwoording alsnog toegevoegd.

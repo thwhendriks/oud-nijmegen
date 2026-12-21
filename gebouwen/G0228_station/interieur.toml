@@ -167,6 +167,22 @@ plaat_m = 0.44
 bies_m = 0.23
 ruit_m = 0.135
 
+# De bron, methode en klasse in de tabellen hierboven gelden voor alle
+# meetwaarden in zo'n tabel. Hieronder staan de uitzonderingen per maat.
+# Ze veranderen de klasse van de herkenbare hoofdvorm in de legenda niet.
+[maatverantwoording]
+"hal.plafond_vrij_m" = { bron = "HUA 959-3205", methode = "Technische vrije ruimte onder de goot, geschat", betrouwbaarheid = "C" }
+"peilen.gewelf_m" = { bron = "Kranten van 1894 via bevindingen.md", methode = "Afgeronde halhoogte als kruin van de middenbeuk", betrouwbaarheid = "B" }
+"peilen.kapiteel_m" = { bron = "HUA 959-3205, F33161 en F65731", methode = "Verhouding tot de onderkant van de hoge ramen, bij benadering", betrouwbaarheid = "C" }
+"peilen.gaanderij_m" = { bron = "HUA 959-3205, F33161", methode = "Afgeleid uit de schaal en de hoogte van de negge, per gevel aan het werkelijke glas gekoppeld", betrouwbaarheid = "B" }
+"gaanderij.hek_m" = { bron = "F33161", methode = "Deel van een travee, zie gaanderij", betrouwbaarheid = "C" }
+"gewelf.inzet_m" = { bron = "HUA 959-3211, F65733", methode = "De halve diepte van een gewoon vak als pijlhoogte, geschat", betrouwbaarheid = "C" }
+"loketten.blad_m" = { bron = "F65730 en ZN36252", methode = "Verhouding tot de reizigers", betrouwbaarheid = "C" }
+"loketten.lijst_m" = { bron = "F65730 en F65731", methode = "Positie boven de loketten ten opzichte van de deuren", betrouwbaarheid = "C" }
+"loketten.kap_m" = { bron = "F65730 en F65731", methode = "Ronding van de kap, ongeveer een derde van de hoogte tot de lijst", betrouwbaarheid = "C" }
+"windvang.hoogte_m" = { bron = "F33161 en F65731", methode = "Halve hoogte van de zuil, getoetst aan het zicht op de bovenlichten", betrouwbaarheid = "C" }
+"tegels.ruit_m" = { bron = "F33161", methode = "Hoogte van de betegelde strook gedeeld door het aantal rijen, schatting", betrouwbaarheid = "C" }
+
 [afleiding]
 bron = "F65730, F65731, F65733, F33161, F33162, ZN36252 en de pasproef tegen de gebouwde gevel"
 betrouwbaarheid = "C"
