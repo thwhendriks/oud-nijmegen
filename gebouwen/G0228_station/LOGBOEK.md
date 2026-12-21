@@ -1388,3 +1388,28 @@ bouwen en 14 tot 21 s per beeld. Na de noordbocht 0,9 s bouwen, snede
 pasproef. Webproef van het plein op 1024 px in 11 s, 1607 driehoeken voor
 het plein en 8 voor de omringende grond. Volgende stap is beoordeling van
 beide hoeken en de rijbaan in #93.
+
+### #70 · Noordeiland met gebouw (Claude Code, 22-12-2026)
+
+Het eiland voor de noordvleugel gebouwd, met het lage paviljoen, het
+hokje en de beplanting. De tekening van 1892 (HUA 959-3201) toont hier
+nog een klein driehoekig plantsoen zonder gebouw. De maten komen daarom
+van KLM 809779 en F58063, met dezelfde vereffening als bij #69. De band
+en het gras vallen op de luchtfoto van 1936 op de zichtbare randen.
+
+F67796 blijkt dezelfde opname als 809779, iets kleiner afgedrukt. Het is
+dus geen tweede controle, maar 809779 is er wel mee gedateerd: 1935.
+GN285 is niet gebruikt voor de plaats en diende als controle. Daarop
+bleek de kopgevel 0,25 m te breed en stonden de vensters te hoog; dat is
+bijgesteld. Van F33007 zijn alleen verhoudingen gebruikt, want die camera
+klopt voor de gevel van het station en niet voor de voorgrond.
+
+De functie blijft onbekend. Het wachtlokaal van de M.B.S. is het niet:
+F97122 toont dat in het zuidplantsoen. Kleuren, de noordgevel, de kant
+van het station en het hokje zijn interpretatie (C).
+
+3.554 driehoeken op detail 2, budget 8.000. Webproef met kleine texturen:
+222.781 driehoeken op het scherm, tegen 219.871 zonder deze taak. Samen
+gebouwd met de branch van #69 geeft geen botsing. Blender 5.3.1 op Metal:
+bouw 4,9 s, beelden 28 tot 91 s, bakken 97 s. Volgende stap is
+beoordeling van het paviljoen en het eiland.

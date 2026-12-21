@@ -588,6 +588,73 @@ noord_m = [
   [14.8, -3.9, 0.6], [14.8, -2.8, 0.4], [58.6, -2.8, 4.0],
 ]
 
+[omgeving.noordeiland]
+bronnen = ["HUA beeldbank 809779", "F58063", "F67796", "GN285", "F33007", "Gemeente Nijmegen luchtfoto 1936", "HUA 959-3201", "Gelders Archief 0039-12798-0002"]
+methode = """
+E3. Bandrand, gazons en voetpunten op 809779, rechtgezet op straatpeil met de
+gezamenlijke vereffening van 809779, F58063 en de luchtfoto van 1936 (zie het
+dossier). Hoeken, goot en nok van het paviljoen uit de snijding van zichtlijnen
+op 809779 en F58063. In 1892 lag hier een driehoekig plantsoen zonder gebouw;
+het eiland is later naar het noorden en oosten vergroot. Stralen geschat.
+"""
+betrouwbaarheid = "B"
+# Tegen de klok in: [X, Y, afrondingsstraal].
+band_m = [[22.9, -33.9, 6.0], [31.4, -42.5, 8.0], [57.6, -24.3, 10.5], [57.6, -9.75, 7.5], [22.9, -9.75, 2.0]]
+gras_boven_stoep_m = 0.04
+gazons_m = [
+  [[25.0, -34.6, 0.6], [29.6, -39.4, 5.5], [34.6, -37.8, 1.5], [38.0, -34.0, 1.5], [37.6, -30.3, 0.3], [32.0, -30.3, 0.0], [32.0, -34.6, 0.0]],
+  [[42.2, -27.7, 0.8], [42.2, -31.8, 1.5], [55.4, -23.0, 6.0], [55.4, -12.4, 3.5], [44.3, -12.4, 1.0], [44.3, -18.2, 1.0], [47.2, -19.2, 1.0], [47.2, -27.8, 1.6], [44.6, -28.2, 1.2]],
+]
+boom_m = [39.2, -14.5, 5.9, 3.0]                           # X, Y, hoogte, kroonstraal
+kegels_m = [                                               # X, Y, hoogte, straal; de eerste is de grote bij de kopgevel
+  [34.3, -35.5, 4.0, 1.7],
+  [44.9, -14.9, 2.4, 0.75], [45.8, -14.0, 2.5, 0.75], [46.8, -14.1, 2.6, 0.75], [47.7, -14.6, 2.6, 0.75], [48.5, -15.3, 2.6, 0.75], [49.2, -16.2, 2.5, 0.75],
+  [49.4, -17.3, 2.5, 0.75], [49.1, -18.4, 2.4, 0.7], [48.6, -19.5, 2.4, 0.7], [48.1, -20.6, 2.3, 0.7], [47.8, -21.8, 2.2, 0.65],
+  [46.0, -15.6, 2.0, 0.7], [47.3, -16.0, 2.0, 0.7], [48.0, -17.2, 2.0, 0.7], [47.6, -18.4, 1.9, 0.65],
+  [45.2, -25.1, 1.9, 0.75], [46.1, -26.0, 1.7, 0.75], [44.8, -26.6, 1.4, 0.7], [45.9, -24.2, 1.8, 0.7],
+]
+
+[omgeving.noordeiland.paviljoen]
+bronnen = ["HUA beeldbank 809779", "F58063", "GN285", "F33007", "F67796"]
+methode = """
+Plattegrond en vensters uit 809779, teruggerekend op de gevelvlakken. Goot 2,2
+tot 2,6 m en nok 3,7 tot 4,5 m volgens de twee KLM-foto's; het midden is
+aangehouden. Indeling en vensterhoogten van de kopgevel uit GN285, met een
+eigen proefcamera, en F33007. Van F33007 zijn
+alleen de verhoudingen gebruikt: die camera klopt voor de gevel van het
+station, niet voor de voorgrond. Van de noordgevel toont F58063 alleen een
+donkere strook onder het dak; de kant van het station is niet te zien. Kleuren zijn een keuze, de foto's zijn zwart-wit.
+"""
+betrouwbaarheid = "C"
+vleugel_m = [26.35, 31.85, -34.0, -13.7]                    # X0, X1, Y0, Y1 van de wanden
+goot_m = 2.6
+nok_m = 4.2
+overstek_m = 0.3
+schild_m = 2.95                                            # van kopgevel tot begin van de nok
+pijp_hoogte_m = 1.2
+achterbouw_m = [31.85, 38.4, -29.5, -17.5]
+achterbouw_dak_m = 3.1
+achterbouw_boei_m = 0.45
+achterbouw_overstek_m = [0.5, 1.0]                          # opzij en aan de pleinkant
+plint_m = 0.4
+# Vensters: [begin, eind, soort] langs de gevel, van links naar rechts voor wie ervoor staat.
+# "hoog" = één wit vlak, "etalage" = laag wit vlak met een rij ruitjes erboven.
+venster_onder_m = 0.52
+venster_boven_m = 2.1
+etalage_boven_m = 1.42
+ruitjes_onder_m = 1.62
+vensters_voor = [[0.55, 2.75, "hoog"], [3.2, 5.35, "etalage"], [5.8, 7.95, "hoog"], [12.3, 14.5, "hoog"], [14.9, 17.05, "etalage"], [17.5, 19.7, "hoog"]]
+vensters_kop = [[0.35, 1.15, "hoog"], [1.6, 3.9, "etalage"], [4.35, 5.15, "hoog"]]
+vensters_achterbouw = [[0.4, 1.2, "hoog"], [1.75, 4.0, "etalage"], [4.5, 5.35, "hoog"]]
+# Portiek met naambord: Y van de twee penanten, sprong en plat dak.
+portiek_y_m = [[-22.55, -21.6], [-25.25, -24.3]]
+portiek_sprong_m = 0.85
+portiek_dak_m = [25.6, 27.95, -25.65, -21.85, 3.4]         # X0, X1, Y0, Y1, bovenkant
+bord_hoogte_m = 0.55
+hokje_m = [42.2, 45.2, -22.3, -20.1]                       # X0, X1, Y0, Y1 van de wanden
+hokje_hoogte_m = 2.4
+hokje_overstek_m = 0.35
+
 [omgeving.plein_voorplein]
 bronnen = ["HUA beeldbank 809779", "F58063", "GN8179", "GN8177", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
 methode = """
