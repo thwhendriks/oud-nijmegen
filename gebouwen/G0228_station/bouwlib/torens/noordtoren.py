@@ -4,17 +4,16 @@ Dossier: boom/A_buitenkant/A8_noordelijk_hoekgebouw/A8.2_noordtoren.md. Sleutels
 in gebouw.toml. De schacht is nog die van de traptoren; A8.2 maakt hem naar de tekening.
 """
 import math
-from .spits import spits, bekroning, dakkapelletjes
+from .spits import spits, bekroning
 
 
 def noordtoren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, seg=16, mat="baksteen", steen="natuursteen", dak="lei",
                r_boven=None, band_stap=0.56, a0=0.0, a1=2 * math.pi):
     rb = r_boven or r + 0.2
     schacht(B, cx, cy, r, rb, z_kraag, z_goot, seg, mat, steen, band_stap, a0, a1)
-    spits(B, cx, cy, rb + 0.25, z_goot, z_spits, seg, dak)
+    profiel = spits(B, "noordtoren", cx, cy, rb, z_goot, z_spits, dak)
     if B.detail >= 2:
-        bekroning(B, cx, cy, z_spits, z_top)
-        dakkapelletjes(B, cx, cy, rb + 0.25, z_goot, z_spits)
+        bekroning(B, "noordtoren", cx, cy, profiel, z_goot, z_spits, z_top)
 
 
 def schacht(B, cx, cy, r, rb, z_kraag, z_goot, seg, mat, steen, band_stap, a0, a1):

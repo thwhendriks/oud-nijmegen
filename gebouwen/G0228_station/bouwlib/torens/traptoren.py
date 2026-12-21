@@ -10,10 +10,10 @@ def traptoren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, seg=16, mat="bakste
               r_boven=None, band_stap=0.56, a0=0.0, a1=2 * math.pi):
     rb = r_boven or r + 0.2
     schacht(B, cx, cy, r, rb, z_kraag, z_goot, seg, mat, steen, band_stap, a0, a1)
-    spits(B, cx, cy, rb + 0.25, z_goot, z_spits, seg, dak)
+    profiel = spits(B, "traptoren", cx, cy, rb, z_goot, z_spits, dak)
     if B.detail >= 2:
-        bekroning(B, cx, cy, z_spits, z_top)
-        dakkapelletjes(B, cx, cy, rb + 0.25, z_goot, z_spits)
+        bekroning(B, "traptoren", cx, cy, profiel, z_goot, z_spits, z_top)
+        dakkapelletjes(B, cx, cy, profiel, z_goot)
 
 
 def schacht(B, cx, cy, r, rb, z_kraag, z_goot, seg, mat, steen, band_stap, a0, a1):
@@ -21,7 +21,8 @@ def schacht(B, cx, cy, r, rb, z_kraag, z_goot, seg, mat, steen, band_stap, a0, a
     B.ring(mat, cx, cy, r, 0, r, z_kraag - 0.5, seg, a0, a1)
     B.ring(steen, cx, cy, r, z_kraag - 0.5, rb, z_kraag, seg, a0, a1)
     B.ring(mat, cx, cy, rb, z_kraag, rb, z_goot, seg)
-    B.ring(steen, cx, cy, rb, z_goot - 0.25, rb + 0.22, z_goot, seg)
+    # gootlijst: blijft onder de voet van de spits, die op 959-3205 maar 0,155 m oversteekt
+    B.ring(steen, cx, cy, rb, z_goot - 0.25, rb + 0.12, z_goot, seg)
     if B.detail >= 1:
         z = 1.2
         while z < z_kraag - 0.7:
