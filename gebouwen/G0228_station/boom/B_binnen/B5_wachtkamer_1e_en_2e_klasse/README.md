@@ -1,0 +1,75 @@
+# B5 Wachtkamer 1e en 2e klasse
+
+*G0228 Station › Binnen › Wachtkamer 1e en 2e klasse* · issue: nog aan te maken · [terug naar Binnen](../README.md)
+
+## Wat het is
+
+De wachtkamer voor reizigers eerste en tweede klasse, in de linkervleugel tussen de restauratie (B4) en
+het damessalon (B6). Op 959-3203 "Wachtk. 1e en IIe Kl.", op 959-3201 "Wachtkamer 1ste en 2e Kl.". Een
+zaal van ongeveer 9,4 x 13,4 m zonder zuilen. Het is de enige ruimte buiten de hal waar een getekende
+doorsnede doorheen gaat: GH (959-3209, 1:50).
+
+## Tekeningen
+
+| Blad | Schaal | Wat | Uitsnede (volle resolutie) |
+|---|---|---|---|
+| HUA 959-3203 | 1:100 (59 px/m) | binnenwerk, deuren naar B4 en B6, vensters, gestippelde lijnen, doorsnedelijn G-H op x 2645 | x 2120-2760, y 2900-3800 |
+| HUA 959-3201 | 1:200 | "Wachtkamer 1ste en 2e Kl." | x 2870-3160, y 2590-3080 |
+| HUA 959-3209 | 1:50 (118 px/m) | doorsnede GH op x −22,7, kijkend naar het noorden (perron links): vloer, lambrisering, twee deuren in de noordwand, wandpijlers met consoles, plafond, zolder en kap | x 2400-5550, y 3450-5050 |
+
+Werkuitsneden (lokaal, niet in git): `3203_c2_x2150_y2750.jpg`, `3209_c3_x2450_y3450.jpg`,
+`3209_c4_x3950_y3450.jpg`, `3209_perronkap_aansluiting_x2150_y3750.jpg`.
+
+Omrekening op 959-3209: hoogte boven het trottoir = (4923 − Y) / 118; y = 15,3 − (X − 2880) / 118.
+
+## Foto's
+
+Geen gevonden.
+
+## Wat we weten
+
+| Gegeven | Waarde | Bron | Betrouwbaarheid |
+|---|---|---|---|
+| Binnenwerk | x −30,9 tot −21,5; y 1,5 tot 14,9; ca. 9,4 x 13,4 m | 959-3203 (x 2160-2715, y 2945-3735) | A |
+| Maat volgens de krant | 13,50 x 10 m | Algemeen Handelsblad 8-8-1894 | B |
+| Deur naar B4 | ca. y 7,2 tot 9,4 | 959-3203 | B |
+| Deuren in de noordwand | twee: naar het damessalon (y 8,9 tot 10,4) en naar het portaaltje van de toiletten (y 6,4 tot 7,9); opening ca. 1,45 m, deurblad ca. 2,1 m, met een spitse kap tot ca. 2,9 m boven de vloer | 959-3209 (x 3460-3630 en 3750-3925, y 4510-4850); 959-3203 | A |
+| Perronzijde | drie openingen tussen wandpijlers | 959-3203 | A |
+| Pleinzijde | drie vensters | 959-3203, 959-3205 | A |
+| Vloer | 0,62 m boven het trottoir aan het plein en 0,2 m boven het perron, zoals getekend op GH | 959-3209 (Y 4850 tegen 4923 en 4877) | B (zie 0.1.4) |
+| Plafond | onderkant balklaag ca. 5,65 m boven de vloer; bovenkant zolderbalklaag 6,11 m | 959-3209; `interieur.toml` [peilen] verdieping_gh | A |
+| Kroonlijst | ca. 5,3 tot 5,7 m boven de vloer | 959-3209 | B |
+| Lambrisering | houten paneelwerk met vierkante vakken, ca. 1,06 m hoog | 959-3209 (Y 4725-4850) | A |
+| Wandpijlers met gesneden console | onder de balklaag, console op ca. 3,1 tot 5,2 m boven de vloer; op y ca. 11,9 en 5,5 | 959-3209 (x 3280-3330 en 4040-4090, y 4240-4480) | A |
+| Gestippelde lijnen | evenwijdig aan de gevel op y ca. 13,2 en 5,2, vermoedelijk onderslagen | 959-3203 | C |
+| Toegang | bij de opening alleen over het perron | Arnhemsche Courant 29-3-1894 | B |
+
+## Waarnemingen
+
+Nog geen.
+
+## Het model nu
+
+Geen interieur. De zaal valt binnen de schil van de linkervleugel. De vloerhoogte van het model (0,75 m,
+`gebouw.toml` [linkervleugel]) ligt 0,13 m hoger dan GH aangeeft.
+
+## Interpretatie
+
+- Dat de consoles op GH de onderslagen dragen die op 959-3203 gestippeld zijn, is een aanname: de
+  posities komen maar voor één van de twee overeen (5,5 tegen 5,2; de andere 11,9 tegen 13,2) (C).
+
+## Onderdelen
+
+| Code | Onderdeel | Dossier | Status |
+|---|---|---|---|
+| B5.1 | Deuren met spitse kap | - | geen model |
+| B5.2 | Lambrisering | - | geen model |
+| B5.3 | Wandpijlers met consoles, kroonlijst en plafond | - | geen model |
+| B5.4 | Vensters (zie F1) en deuren naar het perron | - | geen model |
+| B5.5 | Inrichting | - | bronnen nodig |
+
+## Open vragen
+
+- Hoe was de zaal ingericht en afgewerkt (banken, kachel, verlichting, kleur)? Zoeken: foto's in het
+  Regionaal Archief Nijmegen en het Spoorwegmuseum; bestektekst (0.2).
+- Waar lagen de onderslagen precies?

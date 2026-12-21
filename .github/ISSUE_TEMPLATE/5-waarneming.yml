@@ -1,0 +1,52 @@
+name: Ik zie iets op een foto of tekening
+description: Beschrijf wat je ziet, waar, en waarom het ertoe doet. Technische kennis is niet nodig.
+title: "Waarneming: "
+labels: ["waarneming"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Dank je. Een waarneming helpt bepalen wat er aan een gebouw moet gebeuren.
+        Een agent of bijdrager zet hem in de lijst met waarnemingen van het gebouw en maakt er zo nodig een taak van.
+  - type: input
+    id: gebouw
+    attributes:
+      label: Welk gebouw?
+      placeholder: "Bijvoorbeeld G0228 Station"
+    validations:
+      required: true
+  - type: input
+    id: bron
+    attributes:
+      label: Welke foto of tekening?
+      description: Het archiefnummer, of een link naar het archief.
+      placeholder: "Bijvoorbeeld F65730, of HUA 959-3210"
+    validations:
+      required: true
+  - type: textarea
+    id: waar
+    attributes:
+      label: Waar in het beeld?
+      description: "In woorden is goed: rechtsonder, boven het loket, de tweede zuil van links. Pixelcoördinaten mogen ook."
+    validations:
+      required: true
+  - type: textarea
+    id: wat
+    attributes:
+      label: Wat zie je?
+      description: Beschrijf het zo precies mogelijk. Wat denk je dat het is, waar is het van gemaakt, hoe werkt het?
+    validations:
+      required: true
+  - type: textarea
+    id: waarom
+    attributes:
+      label: Waarom doet het ertoe?
+      description: "Bijvoorbeeld: het valt meteen op, het maakt de ruimte echt, het ontbreekt in het model, het klopt niet."
+  - type: dropdown
+    id: zeker
+    attributes:
+      label: Hoe zeker ben je?
+      options:
+        - Duidelijk te zien
+        - Waarschijnlijk, maar niet helemaal scherp
+        - Een vermoeden
