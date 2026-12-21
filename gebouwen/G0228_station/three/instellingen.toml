@@ -19,8 +19,8 @@ samples_indirect = 112
 samples_direct = 48
 # Binnen komt bijna al het licht via weerkaatsingen: meer monsters, en daarna de denoiser van Blender
 # (OpenImageDenoise) over de ruwe lichtkaart. Licht per hoekpunt wordt met de buren gemiddeld.
-samples_indirect_binnen = 256
-samples_direct_binnen = 96
+samples_indirect_binnen = 192
+samples_direct_binnen = 64
 ontruis = true
 effen_hoekpunten = 2
 samples_kleur = 4

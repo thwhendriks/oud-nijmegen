@@ -48,6 +48,9 @@ function kopieerWeb() {
   cpSync(join(T, 'LICENSE'), join(L, 'LICENSE'));
   const versie = JSON.parse(readFileSync(join(T, 'package.json'), 'utf8')).version;
   writeFileSync(join(L, 'VERSIE'), versie + '\n');
+  // een nieuwe versie van de kijker moet niet uit de cache van de browser komen
+  const pagina = join(SITE, 'index.html');
+  writeFileSync(pagina, readFileSync(pagina, 'utf8').replace('src="./kijker.js"', `src="./kijker.js?v=${Date.now().toString(36)}"`));
 }
 
 async function modellen() {

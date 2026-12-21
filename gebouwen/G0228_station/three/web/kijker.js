@@ -90,23 +90,22 @@ function patch(mat, { vc = false, nat = false, zone = 'buiten', glas = false, sp
         uniform float uSpecRef;
         ${vc ? 'varying vec3 vLicht;' : ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        {
-          int bi = int(clamp(vBetr + 0.5, 0.0, 3.0));
-          vec3 bk = bi == 0 ? uBetrKleur[0] : bi == 1 ? uBetrKleur[1] : bi == 2 ? uBetrKleur[2] : uBetrKleur[3];
-          diffuseColor.rgb = mix(diffuseColor.rgb, bk * 0.55, uBetr);
-        }`)
+        // plassen: in de lichtkaart staat in alfa de ruwheid van de bestrating (laag = water). Nat is
+        // de steen donkerder, het water vlak en spiegelend.
+        float plas = 0.0;
+        ${nat ? `#ifdef USE_LIGHTMAP
+          plas = (1.0 - smoothstep(0.2, 0.6, texture2D(lightMap, vLightMapUv).a * 1.5)) * (1.0 - uBetr);
+          diffuseColor.rgb *= mix(1.0, 0.35, plas);
+        #endif` : ''}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         #ifdef USE_NORMALMAP
           roughnessFactor *= mix(texture2D(normalMap, vNormalMapUv).b * 1.6, 1.0, uBetr);
         #endif
-        ${nat ? `#ifdef USE_LIGHTMAP
-          float natheid = texture2D(lightMap, vLightMapUv).a * 1.5;
-          roughnessFactor = min(roughnessFactor, mix(0.04, roughnessFactor, smoothstep(0.25, 0.75, natheid)));
-        #endif` : ''}
-        roughnessFactor = clamp(roughnessFactor, 0.03, 1.0);`)
+        roughnessFactor = mix(roughnessFactor, 0.02, plas);
+        roughnessFactor = clamp(roughnessFactor, 0.02, 1.0);`)
       .replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
           vec2 nxy = texture2D(normalMap, vNormalMapUv).xy * 2.0 - 1.0;
-          vec3 mapN = vec3(nxy * normalScale * (1.0 - uBetr), sqrt(saturate(1.0 - dot(nxy, nxy))));
+          vec3 mapN = vec3(nxy * normalScale * (1.0 - uBetr) * (1.0 - plas), sqrt(saturate(1.0 - dot(nxy, nxy))));
           normal = normalize(tbn * mapN);
         #endif`)
       .replace('#include <lights_fragment_maps>', `
@@ -121,12 +120,18 @@ function patch(mat, { vc = false, nat = false, zone = 'buiten', glas = false, sp
         #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
           // glans uit het rondom-beeld, gedempt waar weinig hemel komt (hoeken, onder lijsten, binnen)
           float afscherming = clamp(dot(gebakken, vec3(0.2126, 0.7152, 0.0722)) / uSpecRef, 0.0, 1.0);
+          afscherming = max(afscherming, plas);      // in een plas is het water licht, niet de natte steen
           radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * afscherming;
         #endif`);
-    if (zone === 'binnen') {
-      // de zon komt binnen door getint glas (glas-in-lood laat ongeveer 80% door)
-      f = f.replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>`);
-    }
+    // Betrouwbaarheid: de klasse als vlakke kleur, alleen zacht gearceerd naar de kijkhoek, en los van de
+    // belichting (binnen staat die ruim vier stops hoger), zodat de kleuren binnen en buiten gelijk zijn.
+    f = f.replace('#include <opaque_fragment>', `{
+        int bj = int(clamp(vBetr + 0.5, 0.0, 3.0));
+        vec3 bc = bj == 0 ? uBetrKleur[0] : bj == 1 ? uBetrKleur[1] : bj == 2 ? uBetrKleur[2] : uBetrKleur[3];
+        float arcering = 0.45 + 0.55 * abs(dot(normal, normalize(vViewPosition)));
+        outgoingLight = mix(outgoingLight, bc * arcering * 0.9 / toneMappingExposure, uBetr);
+      }
+      #include <opaque_fragment>`);
     sh.fragmentShader = f;
   };
   mat.customProgramCacheKey = () => `st-${vc}-${nat}-${glas}`;
@@ -241,7 +246,9 @@ function tegel(matNaam) {
 
 function maakMateriaal(naam, info, zone) {
   const m = manifest.materialen[info.mat] || { kleur: [0.5, 0.5, 0.5], ruw: 0.6, metaal: 0 };
-  const env = zone === 'binnen' ? omgeving.binnen : omgeving.buiten;
+  // de bestrating spiegelt in de plassen het plein met het station; de rest buiten alleen lucht en plein
+  const plas = zone === 'buiten' && ['kassei', 'trottoir'].includes(info.mat) && omgeving.plein;
+  const env = zone === 'binnen' ? omgeving.binnen : plas ? omgeving.plein : omgeving.buiten;
   if (info.soort === 'glas') {
     const lood = ['glas_lood', 'matglas'].includes(info.mat);
     const kap = info.mat === 'kapglas';
@@ -296,6 +303,8 @@ async function ladeZone(zone) {
       lms.push(ladeKtx2(info.lm.bestand).then((t) => {
         t.channel = 1;
         t.colorSpace = THREE.SRGBColorSpace;
+        // het plein zie je onder een schuine hoek: zonder anisotrope filtering vervagen de plassen
+        t.anisotropy = Math.min(info.lm_ruw ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
         mat.lightMap = t;
         mat.lightMapIntensity = info.lm.schaal;
         mat.needsUpdate = true;
@@ -819,14 +828,15 @@ async function start() {
   gaNaar(standpunten[0], true);
   zetCamera();
   // omgeving: lucht als achtergrond, rondom-beelden voor de spiegelingen
-  teLaden = 4;
-  const [hemel, sb, sbi, patroon] = await Promise.all([
+  teLaden = 5;
+  const [hemel, sb, sbi, spl, patroon] = await Promise.all([
     ladeKtx2('hemel.png'),
     ladeHdr(manifest.omgeving.spiegel_buiten),
     ladeHdr(manifest.omgeving.spiegel_binnen),
+    manifest.omgeving.spiegel_plein ? ladeHdr(manifest.omgeving.spiegel_plein) : null,
     ladeKtx2('patroon_matglas.png').catch(() => null),
   ]);
-  geladen += 4;
+  geladen += 5;
   hemel.colorSpace = THREE.SRGBColorSpace;
   hemel.wrapS = THREE.RepeatWrapping;
   koepel.material.uniforms.uHemel.value = hemel;
@@ -834,6 +844,7 @@ async function start() {
   scene.add(koepel);
   omgeving.buiten = pmrem.fromEquirectangular(sb).texture;
   omgeving.binnen = pmrem.fromEquirectangular(sbi).texture;
+  if (spl) { omgeving.plein = pmrem.fromEquirectangular(spl).texture; spl.dispose(); }
   sb.dispose(); sbi.dispose();
   if (patroon) { patroon.wrapS = patroon.wrapT = THREE.RepeatWrapping; patroon.colorSpace = THREE.SRGBColorSpace; omgeving.patroon = patroon; }
   voortgang('Gevels en licht');

@@ -792,6 +792,9 @@ def maak(g, a, hier):
     render.cycles(scene, 640, 360, 16)
     render.wereld(scene, g["licht"])
     scene.cycles.use_denoising = False
+    # Bij het bakken elke texel even veel monsters: met adaptief bemonsteren stoppen de donkere texels
+    # van de hal (bijna alleen weerkaatst licht) te vroeg, en dat geeft vlekken.
+    scene.cycles.use_adaptive_sampling = False
     scene.cycles.sample_clamp_indirect = 6.0
     zon = zon_als_lamp(scene, g["licht"])
 
@@ -943,6 +946,9 @@ def maak(g, a, hier):
     hemel_schaal = hemel_png(os.path.join(uit, "hemel.hdr"), tex)
     plein = [gr["ob"] for gr in actief if gr["zone"] == "buiten" and gr["mat"] in ("kassei", "trottoir", "trottoirband", "rail")]
     rondom(scene, tuple(oc["spiegel_buiten_m"]), os.path.join(uit, "spiegel_buiten.hdr"), oc["spiegel_px"], zichtbaar=plein + lucht_obs, samples=64)
+    # de plassen op het plein: alles zichtbaar, vlak boven de grond (zoals het beeld in een plas)
+    plein_m = (oc["spiegel_buiten_m"][0], oc["spiegel_buiten_m"][1], 0.3)
+    rondom(scene, plein_m, os.path.join(uit, "spiegel_plein.hdr"), oc["spiegel_px"], zichtbaar=None, samples=64)
     halmidden = ((p.a + p.b) / 2, p.hart, p.z + 2.6)
     rondom(scene, halmidden, os.path.join(uit, "spiegel_binnen.hdr"), oc["spiegel_px"], zichtbaar=None, samples=256)
 
@@ -990,7 +996,7 @@ def maak(g, a, hier):
         "materialen": materialen,
         "groepen": {gr["naam"]: {k: v for k, v in gr.items() if k in ("zone", "mat", "soort", "lm", "vc", "lm_ruw")} for gr in actief},
         "standpunten_blender": {k: {kk: vv for kk, vv in v.items() if isinstance(vv, (int, float, list, str))} for k, v in standpunten.items()},
-        "omgeving": {"hemel": "hemel.png", "hemel_schaal": hemel_schaal, "spiegel_buiten": "spiegel_buiten.hdr", "spiegel_binnen": "spiegel_binnen.hdr",
+        "omgeving": {"hemel": "hemel.png", "hemel_schaal": hemel_schaal, "spiegel_buiten": "spiegel_buiten.hdr", "spiegel_binnen": "spiegel_binnen.hdr", "spiegel_plein": "spiegel_plein.hdr",
                      "spiegel_buiten_m": _naar_three(oc["spiegel_buiten_m"]), "spiegel_binnen_m": _naar_three(halmidden)},
     }
     with open(os.path.join(uit, "scene.json"), "w") as f:
