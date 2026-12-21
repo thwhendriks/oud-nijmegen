@@ -61,4 +61,5 @@ De vier vrijstaande zuilen van de vestibule, met twee muurresponds per zuillijn.
 
 ## Open vragen
 
-- Waaruit bestond Morley-steen precies, en welke kleur had die? Zie 0.3.
+- Waaruit bestond Morley-steen precies, en welke kleur had die? Zie 0.3. Het Rotterdamsch Nieuwsblad van
+  2-5-1894 noemt de vier vrijstaande zuilen "grijsgeel" (zie 0.2.8).

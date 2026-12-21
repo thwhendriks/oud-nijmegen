@@ -33,9 +33,26 @@ Hoogten komen uit de voorgevel, de kranten en de foto's (`interieur.toml` [peile
 | F65730 | 1895 | naar het plaatskaartenbureau, met lampen en affiches | de meeste waarnemingen |
 | HUA-beeldbank 152535 | 1945-1947 | de uitgebrande hal, met stutten | **wat er tot 1944 nog was**: schilderingen, ophanging van de lampen, banden in de wanden, leeuwenkoppen op de sluitstenen |
 | HUA-beeldbank 152540 | 1945-1946 | **niet de oude hal**: een noodhal met houten wanden en tijdelijke loketten ("PLAATSKAARTEN") | alleen voor de stijl van borden en affiches rond 1946 |
+| [HUA-beeldbank 152534](https://hetutrechtsarchief.nl/beeld/5630D2707D73599AA0A68BB497E4184B) | 1913 of eerder | de hal in gebruik, naar de kopwand met de gaanderij: links het plaatskaartenbureau met gebogen kap, de wachtrijhekken, hanglampen, een vloer in vakken | **de enige foto tussen 1895 en 1944**: toets voor B1.6, B1.7 en B1.9; standpunt vergelijken met F65730 |
+| F65729 | 1895 | de hal in staand formaat (volgens de zoekagent: bogen, gaanderij, groot raam, houten glaswand, rijhekken, diagonale tegelvloer; nog niet zelf bekeken) | vloer, glaswand |
+| HUA-beeldbank [172173](https://hetutrechtsarchief.nl/beeldmateriaal/detail/c3b4d66b-4e28-ccd1-e053-8f04000a39c3), [172199](https://hetutrechtsarchief.nl/beeldmateriaal/detail/ff433b1f-5688-59fa-e053-8f04000a0542) | 1940, 1941 | het inlichtingenbureau dat in 1940 in de hal kwam: balie, ramen met gordijnen, bollampen, tegelwand | **na het peiljaar**: het bureau komt niet in het model, wel wat eromheen staat |
 
-Er is geen foto van de hal van tussen 1895 en 1944 gevonden. Voor alles wat 152535 niet laat zien, is
-de toestand in het peiljaar een aanname. Bronnen zoeken: zie 0.2.
+Tussen 1895 en 1944 is één foto van de hal gevonden (152534) en twee van het inlichtingenbureau van 1940.
+Voor wat die niet laten zien, is de toestand in het peiljaar een aanname. De zoektocht: zie 0.2.6.
+
+## Wat we weten
+
+Uit de kranten van 1894 (zie 0.2.8; betrouwbaarheid B, de tekening gaat voor):
+
+- **Maten:** vestibule 18 m breed (Algemeen Handelsblad en Rotterdamsch Nieuwsblad). Hetzelfde Rotterdamsch
+  Nieuwsblad noemt elders "30 M. lang, 15 M. breed en 15 M. hoog". De tekeningen beslissen.
+- **Zuilen:** "harde Morley-steen" met kapitelen en gebeeldhouwde sluitsteen (AH); "grijsgeel" (RN). Zie B1.5.
+- **Ramen:** hoog en "in lood gevat" (RN).
+- **Plaatsbureau:** aan de perronzijde, "met 7 loketten aan de vestibule" (RN); eikenhouten betimmering met
+  gebeeldhouwde kroonlijst (AH). Zie B1.7.
+- **Wanden:** "het beneden gedeelte der wanden" met geschilderde tegels: een gekroonde W, het zinnebeeld van
+  de stoomdienst en een oranjeappel (AH, direct na de loketten in de hal). Tegels uit Makkum, profiel- en
+  glazuursteen uit Tegelen, beeldhouwwerk van Bourgonjon. Zie B1.1.
 
 ## Onderdelen
 
@@ -85,5 +102,7 @@ Elke waarneming staat in het dossier van het onderdeel waar ze bij hoort:
 ## Open vragen
 
 - Kleur van baksteen, banden en ribben: zie 0.3.
-- Bestaan er foto's van de hal tussen 1895 en 1944? Zoeken in de beeldbank van het Regionaal Archief
-  Nijmegen en Het Utrechts Archief.
+- Meer foto's van de hal uit 1895-1944: alleen nog in de studiezalen (zie 0.2.6). Klopt de datering van
+  152534, en is het standpunt dat van F65730?
+- Waar zaten de tegels met de gekroonde W, en hoe hoog liep het tegelwerk? Alleen te zien op een foto
+  of in de bestektekst (0.2.3).

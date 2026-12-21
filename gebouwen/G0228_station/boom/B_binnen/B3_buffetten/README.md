@@ -32,9 +32,11 @@ Geen doorsnede: de lijn I-K (959-3203, y 3328) loopt hier dwars doorheen, maar d
 |---|---|---|---|
 | F33162 | 1892 | door de nis in de noordwand van B2 de westelijke buffetkast: glasdeuren en planken, een lage boog erboven | de enige blik in deze ruimte |
 
-Er is geen andere foto gevonden.
+Er is geen andere foto gevonden. Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6).
 
 ## Wat we weten
+
+**Kranten** (Rotterdamsch Nieuwsblad 2-5-1894 en Algemeen Handelsblad 8-8-1894, zie 0.2.8): de buffetten scheiden de restauratie van de wachtkamer 3e klasse.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
