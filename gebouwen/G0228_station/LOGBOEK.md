@@ -1388,3 +1388,37 @@ bouwen en 14 tot 21 s per beeld. Na de noordbocht 0,9 s bouwen, snede
 pasproef. Webproef van het plein op 1024 px in 11 s, 1607 driehoeken voor
 het plein en 8 voor de omringende grond. Volgende stap is beoordeling van
 beide hoeken en de rijbaan in #93.
+
+### #69 · Plantsoenen rond het Stationsplein (Claude Code, 22-12-2026)
+
+De drie plantsoenen en de bomen gebouwd. De tekening van 1892 (HUA
+959-3201) geeft hier een oudere toestand: het zuidplantsoen is later
+verkleind voor het tramspoor en het middenplantsoen ligt in de jaren
+dertig ruim 22 m verder van het station. De maten komen daarom van KLM
+809779, F58063 en de luchtfoto van 1936.
+
+Een camera die alleen op het gebouw was gepast, zat verderop op het plein
+3 tot 11 m mis. De twee KLM-foto's en de luchtfoto zijn daarom samen
+vereffend, met 17 punten op het gebouw en 14 op de grond. Daarna vallen
+de drie bronnen op de grond binnen 0,7 m samen. De luchtfoto draait
+daarbij 2,4° ten opzichte van de inleg uit E1. Camera's en controle staan
+in het [dossier E2](boom/E_omgeving/E2_plantsoenen/README.md). GN5834 is niet gebruikt voor de
+plaats en past achteraf op circa een halve meter.
+
+Bijgestuurd na de vergelijkingen: het pad in het zuidplantsoen en de
+oprit van het Oranje Hotel verlegd, de vijver kleiner gemaakt, de hoge
+bomen achter in de hoteltuin van 13 naar 16 m gebracht en het groen
+donkerder gemaakt. In het ovale perk ontbraken de planten door een
+fout in de vorm; dat is hersteld.
+
+De dertien bomen uit ronde 11 zijn vervallen: links ligt het
+goederenemplacement en rechts deels het postgebouw. Er staan nu 28 bomen
+op gemeten plekken. Hagen zijn er niet: op geen van de foto's is er een
+te zien. Kleuren, soorten en de vijver zijn interpretatie (C).
+
+Plantsoenen: 27.194 driehoeken op detail 2, budget 30.000. Webproef met
+kleine texturen: 235.739 driehoeken op het scherm. Zonder deze taak zijn
+dat er 219.871, dus de grens van 200.000 was al overschreden. De oude
+tramsporen lopen nog door de heesters van het hotel; #71 legt ze op hun
+plek. Blender 5.3.1 op Metal: bouw 4,9 s, beelden 32 tot 59 s, bakken
+144 s. Volgende stap is beoordeling van de drie plantsoenen.
