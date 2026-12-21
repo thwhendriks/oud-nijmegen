@@ -180,8 +180,6 @@ schouder_boven_m = 19.1
 schouder_binnen_x_m = 2.5
 schouderpinakel_top_m = 20.9
 dak_diepte_m = 15.5
-# Topgevel aan het perron (959-3206): smaller en soberder, met drie vensters en een pinakel.
-achter = { x_links_m = -5.5, x_rechts_m = 5.5, voorsprong_m = 0.3, hoogte_lijst_m = 14.0, hoogte_top_m = 23.0, hoogte_pinakel_m = 25.9, raam_dorpel_m = 15.3, raam_geboorte_m = 19.3 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178", "GN11218", "F33027", "F33161"]
 methode = """
 Afgeleid uit de schaal. Breedte 11,2 m en uitsprong 3,0 m uit de plattegrond (959-3203: voorvlak van de
@@ -199,6 +197,31 @@ profilering, beslag en precieze vorm van de cijfers C.
 """
 betrouwbaarheid = "A"
 opmerking = "Beeldhouwwerk (leeuw, hoekfiguren) sterk vereenvoudigd."
+
+# F5 · A2.3. HUA 959-3206, 59 px/m, perron op y 4175 en +0,70 m.
+# B voor de afgelezen maten, A voor de rechte lijsten. Uitsprong uit 959-3203 (B).
+# Nissen per flank als [afstand uit de as, breedte, kruin], van binnen naar buiten.
+[bouwdeel.achter]
+x_links_m = -5.5
+x_rechts_m = 5.5
+voorsprong_m = 0.3
+hoogte_lijst_m = 14.3
+hoogte_top_m = 22.6
+hoogte_pinakel_m = 25.9
+raam_breedte_m = 1.0
+raam_dorpel_m = 16.3
+raam_geboorte_m = 19.9
+nis_voet_m = 14.0
+zijnis = [1.08, 0.76, 19.5]
+nissen = [[2.15, 0.60, 18.4], [2.85, 0.55, 17.3], [3.48, 0.48, 16.3], [4.03, 0.42, 15.3], [4.53, 0.36, 14.8]]
+schouder_x_m = 3.05
+schouder_binnen_x_m = 2.45
+schouder_onder_m = 18.3
+schouder_boven_m = 19.1
+schouderpinakel_top_m = 20.9
+hoekpinakel_binnen_x_m = 4.85
+hoekpinakel_voet_m = 14.9
+hoekpinakel_top_m = 16.5
 
 [[bouwdeel]]
 naam = "traptoren"
@@ -275,9 +298,14 @@ traveeen = 9
 assen_m = [-42.87, -39.58, -36.29, -33.0, -29.71, -26.42, -23.13, -19.84, -16.55]
 as_soort = ["raam", "raam", "raam", "raam", "topgevel", "raam", "raam", "raam", "deur"]
 topgevel_travee = 5
-topgevel_breedte_m = 3.0
-topgevel_hoogte_m = 12.1
-topgevel_pinakel_m = 13.4
+# F5 · A5.2. HUA 959-3205, 59 px/m vanaf y 4018 (B). Nissen per kant
+# als [afstand uit de as, breedte, kruin], inclusief de buitenste lage boog.
+topgevel_breedte_m = 3.2
+topgevel_aanzet_m = 9.2
+topgevel_hoogte_m = 11.3
+topgevel_pinakel_m = 13.8
+topgevel_opening = { breedte_m = 0.5, dorpel_m = 7.0, boven_m = 9.6 }
+topgevel_nissen = [[0.56, 0.38, 9.25], [1.04, 0.35, 8.5]]
 raam_breedte_m = 1.7
 raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
@@ -315,9 +343,16 @@ assen_m = [19.84, 23.13, 26.42, 29.71, 33.0, 36.29, 39.58, 42.87]
 as_soort = ["raam", "raam", "raam", "topgevel_deur", "raam", "raam", "raam", "raam"]
 topgevel_travee = 4
 topgevel_deur = true
-topgevel_breedte_m = 3.2
-topgevel_hoogte_m = 12.4
+# F5 · A6.2. HUA 959-3205, 59 px/m vanaf y 3985 (B). Nissen als in A5.2.
+# Pinakel 14,3 m op het ontwerp. Voor het peiljaar de fotometing op GN8177
+# en F33007 uit ronde 14 (B), met inbegrip van de makelaar.
+topgevel_breedte_m = 3.3
+topgevel_aanzet_m = 9.3
+topgevel_schouder_m = [8.5, 9.0]
+topgevel_hoogte_m = 11.5
 topgevel_pinakel_m = 13.7
+topgevel_opening = { breedte_m = 0.7, dorpel_m = 7.4, boven_m = 9.8 }
+topgevel_nissen = [[0.65, 0.4, 9.6], [1.15, 0.36, 8.8]]
 raam_breedte_m = 1.7
 raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
@@ -355,9 +390,18 @@ raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
 raam2_dorpel_m = 6.95
 raam2_geboorte_m = 9.9
-topgevel_breedte_m = 3.4
-topgevel_hoogte_m = 19.0
-topgevel_pinakel_m = 21.0
+# F5 · A7.1. HUA 959-3205, 59 px/m vanaf y 4010 (B). Nissen naast
+# de middenopening als [afstand uit de as, breedte, kruin] (B).
+# Gelijke maten voor en achter naar 3206 en 3207 (B). De schuine lijst
+# eindigt onder het vierkante blok waarvan de deksteen op topgevel_hoogte_m ligt.
+# Deze meting vervangt de eerdere schatting van 19,0 m in de methode hieronder.
+topgevel_breedte_m = 3.6
+topgevel_aanzet_m = 16.6
+topgevel_voet_torentje_m = 18.5
+topgevel_hoogte_m = 19.4
+topgevel_pinakel_m = 21.4
+topgevel_opening = { breedte_m = 0.9, dorpel_m = 12.9, boven_m = 16.8 }
+topgevel_nissen = [[0.95, 0.65, 16.15]]
 schoorstenen = [[-57.0, 12.0, 14.0, 19.5]]
 toren = { x_m = -46.1, y_m = 2.6, straal_m = 1.5, hoogte_kraag_m = 15.2, hoogte_goot_m = 16.0, hoogte_spits_m = 24.5, hoogte_top_m = 26.8 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3208", "HUAbeeldbank-809779", "F33007"]
@@ -397,9 +441,17 @@ raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
 raam2_dorpel_m = 6.95
 raam2_geboorte_m = 9.9
-topgevel_breedte_m = 3.4
-topgevel_hoogte_m = 19.0
-topgevel_pinakel_m = 21.0
+# F5 · A8.1. HUA 959-3205, 59 px/m vanaf y 3990 (B). Nissen naast
+# de middenopening als [afstand uit de as, breedte, kruin] (B).
+# Gelijke maten voor en achter naar 3206 en 3207 (B). De schuine lijst
+# eindigt onder het vierkante blok waarvan de deksteen op topgevel_hoogte_m ligt.
+topgevel_breedte_m = 3.6
+topgevel_aanzet_m = 16.7
+topgevel_voet_torentje_m = 18.7
+topgevel_hoogte_m = 19.2
+topgevel_pinakel_m = 21.6
+topgevel_opening = { breedte_m = 0.9, dorpel_m = 12.9, boven_m = 16.8 }
+topgevel_nissen = [[0.95, 0.65, 16.15]]
 schoorstenen = [[52.5, 9.5, 15.0, 19.8]]
 toren = { x_m = 54.3, y_m = 5.5, straal_m = 1.55, hoogte_kraag_m = 16.3, hoogte_goot_m = 17.2, hoogte_spits_m = 23.6, hoogte_top_m = 27.0 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3204", "HUAbeeldbank-809779"]

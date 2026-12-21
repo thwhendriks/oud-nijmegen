@@ -1,6 +1,6 @@
 # F5 Topgevel met rechte deklijst
 
-*G0228 Station › Terugkerende elementen › Topgevel met rechte deklijst* · issue: nog aan te maken ·
+*G0228 Station › Terugkerende elementen › Topgevel met rechte deklijst* · [issue #54](https://github.com/thwhendriks/oud-nijmegen/issues/54) ·
 [terug naar de terugkerende elementen](README.md)
 
 ## Wat het is
@@ -31,6 +31,8 @@ heen omhoog loopt en daarboven de puntgevel draagt.
 | HUA 959-3205 | 1:100 | dakhuis zuidelijk hoekgebouw | x 840-1070, y 2740-3290 |
 | HUA 959-3205 | 1:100 | dakhuis noordelijk hoekgebouw | x 6870-7090, y 2690-3250 |
 | HUA 959-3206 | 1:100 (59 px/m) | topgevel middenrisaliet aan het perron | x 3610-4260, y 2690-3380 |
+| HUA 959-3206 | 1:100 | noordelijk en zuidelijk dakhuis aan het perron | x 650–1300 en 6700–7250, y 2650–3700 |
+| HUA 959-3207 | 1:100 (80,8 px/m) | nok tussen de beide dakhuizen, gezien van opzij | x 1950–3400 en 4150–5650, y 2950–3900 |
 | HUA 959-3209 (doorsnede GH) | 1:50 (118 px/m) | stenen dakkapellen met puntfront op het zijschild | x 3000-4400, y 2600-3300 |
 
 Werkuitsneden (lokaal, niet in git): `vg_topgevel_detail.jpg`, `vg_linkervleugel.jpg`,
@@ -53,10 +55,13 @@ Werkuitsneden (lokaal, niet in git): `vg_topgevel_detail.jpg`, `vg_linkervleugel
 | Vleugelrisaliet links: breedte | ca. 3,2 m | 3205 | B |
 | Vleugelrisaliet links: verticale zijkanten tot | ca. 9,2 m | 3205 | B |
 | Vleugelrisaliet links: nok van het front, top pinakel | ca. 11,3 m, ca. 13,8 m | 3205 | B |
-| Vleugelrisaliet rechts: zijkanten, nok, top pinakel | ca. 9,3 m, ca. 11,5 m, ca. 14,1-14,3 m | 3205; logboek ronde 14 (14,3) | B |
-| Dakhuis hoekgebouw: breedte | ca. 3,6 m | 3205 | B |
-| Dakhuis hoekgebouw: zijkanten, nok, top lantaarn | ca. 16,6 m, ca. 19,2 m, ca. 21,3 m | 3205 | B |
-| Middenrisaliet: zie A2.2 en A2.3 | | | |
+| Vleugelrisaliet rechts, breedte en aanzet | 3,3 en 9,3 m | 3205 | B |
+| Vleugelrisaliet rechts, punt en top pinakel | 11,5 en 13,7 m in het model, pinakel circa 14,3 m in het ontwerp | 3205, GN8177, F33007, logboek ronde 14 | B |
+| Dakhuis zuid, breedte en aanzet | 3,6 en 16,6 m | 3205, 3206 | B |
+| Dakhuis noord, breedte en aanzet | 3,6 en 16,7 m | 3205, 3206 | B |
+| Voet van het torentje, deksteen op het vierkante blok, top met makelaar | zuid 18,5 / 19,4 / 21,4 m, noord 18,7 / 19,2 / 21,6 m | 3205, 3207 | B |
+| Middenrisaliet aan het perron, hoekpinakels en schouderpinakels | 16,5 en 20,9 m | 3206 | B |
+| Middenrisaliet aan het perron, punt en top torentje | 22,6 en 25,9 m | 3206, perron op +0,70 m | B |
 
 ## Waarnemingen
 
@@ -67,41 +72,49 @@ Werkuitsneden (lokaal, niet in git): `vg_topgevel_detail.jpg`, `vg_linkervleugel
 
 ## Het model nu
 
-- Code: `topgevel()` in `bouwlib/station.py` r. 31. **De standaard is `trappen=True`** (r. 31). Bij
-  `B.detail >= 1 and trappen` (r. 45) worden langs beide schuine zijden treden van natuursteen gelegd
-  (r. 46-53), zodat elke topgevel een trapgevel wordt.
-- Aanroepen:
-  - r. 240, `vleugel()`: de vleugelrisalieten, zonder `trappen` → getrapt;
-  - r. 306, `paviljoen()` binnenfunctie `dakkapelgevel()`, gebruikt in r. 327 (voor) en r. 332
-    (perron): de dakhuizen van de hoekgebouwen → getrapt;
-  - r. 412-413, `perronzijde()`: de topgevel van het middenrisaliet aan het perron, met `trap_h=0.9`
-    → getrapt;
-  - r. 480-481, `volume()`: de bijgebouwen, met `trappen=v.get("trapgevels", False)`. Die mogen getrapt
-    zijn (D1, D2); dat staat los van dit element.
-- De topgevel van het middenrisaliet aan het plein wordt niet door `topgevel()` gemaakt, maar door
-  `risalietgevel()` in `bouwlib/topgevel.py` r. 113, met rechte deklijsten (`afdek()`, r. 53 en 221-222).
-  Die klopt.
-- Gevolg in het vooraanzicht: de getrapte perrongevel steekt boven de deklijst van de pleingevel uit. Te
-  zien als je `v_midden.png` naast `v_topgevel_alleen_voor.png` legt (alleen wat vóór y = 4 ligt) (lokaal,
-  niet in git).
-- Wijkt verder af:
-  - de dakhuizen van de hoekgebouwen zijn één hoge getrapte driehoek vanaf de goot (12,0 tot 19,0 m). De
-    tekening heeft verticale zijkanten tot ca. 16,6 m en pas daarboven de punt;
-  - de vleugelrisalieten idem: punt vanaf 7,55 m tegen verticale zijkanten tot ca. 9,2 m;
-  - één venster in het vlak in plaats van een balkondeur tussen blinde nissen.
-- Sleutels in `gebouw.toml`: per vleugel `topgevel_breedte_m`, `topgevel_hoogte_m`, `topgevel_pinakel_m`; per
-  hoekgebouw idem; middenrisaliet `achter` (perron).
+In [station.py](../../bouwlib/station.py) heeft `topgevel()` sinds #54 standaard
+`trappen=False`. De lijsten volgen met `afdek()` dezelfde rechte lijn als het metselwerk.
+De pleingevel A2.2 blijft het werk van `risalietgevel()`. Bij D1 en D2 kiest
+`volume()` de trapvorm nog steeds per kopgevel via `trapgevels`.
+
+- **A5.2 en A6.2.** De gevel loopt verticaal door de goot. Links en rechts van de
+  middenopening staan telkens twee blinde nissen. Op GN8178 (x 3190–3650,
+  y 1010–1580) lopen de lichte banden door in het terugliggende metselwerk.
+- **A7.1 en A8.1.** Hetzelfde dakhuis aan plein en perron, met één brede nis per
+  kant en een boogfries onder de dorpel. Op 3207 sluit de nok aan tegen het
+  vierkante voetblok. Op 3205 eindigt de schuine lijst aan de onderkant van dat
+  blok. Daarom staan voor deze gevels in [gebouw.toml](../../gebouw.toml) zowel
+  `topgevel_voet_torentje_m` als `topgevel_hoogte_m` (deksteen).
+- **A2.3.** De onderlijst begint aan de binnenkant van de hoekpinakel. De tweede
+  schuinte loopt van de schouder naar het torentje. Per kant is er een hoge nis
+  naast de deur. Op 3206 zijn daarnaast vier klimmende bogen én een klein laag
+  boogje tegen de hoek te onderscheiden. Links op het blad liggen hun assen
+  bij x ≈ 3809, 3768, 3732, 3700 en 3670. De lijst `achter.nissen` bevat ze alle vijf.
 
 ## Interpretatie
 
-- De treden kwamen in het model vermoedelijk uit een vroege lezing van foto's (zoals F33189), waarop
-  pinakels en hogels als treden lezen. (C)
+- De bladindeling wijst op een deur met bovenlicht, gehengen en een hek. Of de
+  onderste invulling ook in de jaren dertig openging, is onzeker. De uitwerking
+  als balkondeur en de details van het ijzerwerk zijn C.
+- De schacht, het kapje en de makelaar zijn herkenbaar op de tekeningen.
+  De precieze profielen, de rozetten, het hek en de aansluiting met leien achter
+  de onderste perronlijsten zijn benaderingen (C).
+- De lagere postpinakel volgt de twee fotometingen van ronde 14. Er is geen
+  bewijs voor een specifieke verbouwing. WA12 geeft onvoldoende grond voor
+  treden of een reeks hogels op de lijsten.
 
 ## Onderdelen
 
--
+De zeven fronten zijn getoetst aan 3205 en 3206 op 25 px/m, de details op
+59 px/m. In de volledige projectie vanaf het perron is ook de bekroning aan
+het plein zichtbaar. Voor A2.3 apart volstaat de strook y = 15,07–16,60 m.
+De postpinakel valt op GN8177 vrijwel samen met het ijkpunt. Het achterste
+torentje van het noordelijke hoekgebouw staat in de projectie verder naar
+links dan op de foto. Zie [ronde 20](../../LOGBOEK.md) voor de afwijking en het webbudget.
+De stenen dakkapellen A1.2 vallen buiten #54.
 
 ## Open vragen
 
+- Waardoor wijkt de projectie van het noordelijke dakhuis aan het perron af van GN8177?
 - Waren er hogels (kruisbloemen) langs de deklijsten? Op 1:100 is daar niets van te zien.
 - Is het middenvenster van de dakhuizen een balkondeur met hek of een venster met borstweringshek?
