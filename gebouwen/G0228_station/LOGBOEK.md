@@ -1071,7 +1071,7 @@ perrongevel zien. De zeven fronten van A2.3, A5.2, A6.2, A7.1 en A8.1 volgen
 nu 959-3205 en 3206. De bijgebouwen houden hun eigen instelling voor treden.
 De zes kleine fronten kregen verticale wangen, een dak tot de knik of nok,
 rondboognissen en een smalle deur met hek. Aan het perron zijn ook de twee
-paren pinakels, het boogfries en het rozet aangebracht.
+paren pinakels, het boogfries en de rozet aangebracht.
 
 - A voor de rechte lijsten en de indeling met nissen. B voor de maten vanaf
   het lokale maaiveld op 3205 en het perron op 3206 (59 px/m, circa 0,3 m
@@ -1085,6 +1085,37 @@ paren pinakels, het boogfries en het rozet aangebracht.
   De treden zijn weg. De schuinte op de hoekgebouwen liep te ver door.
   Op 3207 loopt de nok tot vlak achter het front. Het vierkante voetblok
   boven de schuinte en de deksteen zijn nu afzonderlijk gemeten. Ook de lage
-  pinakels aan het perron vrijgezet van de lijst. Volgende stap is de hertoets.
+  pinakels aan het perron vrijgezet van de lijst.
   Blender 5.3.1, Apple M1, Cycles op Metal. Bouw 1,0 s, interieur 8,4 s,
   GN8177 22,3 s. Werktijd tot de eerste bijsturing circa tien minuten.
+
+### Hertoets
+
+De onderste deklijst op 3206 begint direct aan de binnenkant van de
+hoekpinakel. De tweede proef liet zien dat de lijst nog achter de pinakel
+doorliep. De aanzet ligt nu 4,85 m uit de as, op 14,9 m. Achter die lijst
+is de aansluiting op het bredere dwarsdak met leien ingevuld (C).
+De losse uitsnede van de perrongevel laat ook het kleine buitenste boogje
+naast de vier klimmende bogen zien.
+
+- Op 25 px/m zijn de schuine lijnen aan beide kanten van het hoofdgebouw
+  recht. In het volledige achteraanzicht blijft de top van de pleingevel
+  boven de perrongevel zichtbaar. De aparte uitsnede op 59 px/m toont alleen
+  het achterste front. Vergelijkingen met 3205, 3206, GN8177 en de nulmeting
+  staan lokaal in `referenties/_werk/f5-54/`.
+- GN8177, vaste camera op 1920 px. De makelaar van de post staat circa
+  9 px links en 2 px boven het ijkpunt (circa 0,38 m in het beeldvlak).
+  Het achterste torentje van het noordelijke hoekgebouw staat circa
+  39 px links en 15 px onder de vermoedelijke top op de foto, samen circa
+  2,2 m in het beeldvlak. De oorzaak is onzeker. De as en het gevelvlak
+  zijn gehandhaafd op grond van het kapplan 3204 en de eindgevels 3207.
+- Webgeometrie op detail 2, vóór het bakken, geteld als hoekpunten per
+  vlak min twee. Links 2.391 en rechts 2.448 driehoeken, bij de hoekgebouwen
+  hoogstens 2.533 per front, midden aan het perron 4.933. De telling van
+  de kleine fronten omvat ook de aangrenzende dakvlakken. Grens per front
+  8.000. Op detail 0, 1 en 2 zijn de geometrie van de pleingevel A2.2
+  en die van de drie bijgebouwen vergeleken met 3492f10 en gelijk gebleven.
+- Laatste bouw 1,0 s, interieur 8,5 s, acht aanzichten in circa 4 s.
+  Controlebeeld op 1920 px en 32 samples in 84,4 s op Metal. De hogere
+  resolutie maakt de pinakels beter meetbaar. Totale werktijd circa
+  negentien minuten. Beoordeling door de gebruiker staat open.

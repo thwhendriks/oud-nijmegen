@@ -42,14 +42,14 @@ def topgevel(B, st, uc, breedte, z_voet, z_top, raam=None, banden=(), mat="bakst
     dz, dx = z_top - za, half - hb
     if schouder:
         # Op 3206 draagt één gemetselde schouder per flank een tweede pinakel.
-        xs, zs, xb, zb = schouder
+        xh, xs, zs, xb, zb = schouder
         knip_omtrek(B, i0, st, [
             [(u0, z_voet), (u1, z_voet), (u1, za), (u0, za)],
-            [(u0, za), (u1, za), (uc + xs, zs), (uc - xs, zs)],
+            [(uc - xh, za), (uc + xh, za), (uc + xs, zs), (uc - xs, zs)],
             [(uc - xs, zs), (uc + xs, zs), (uc + xs, zb), (uc - xs, zb)],
             [(uc - xb, zb), (uc + xb, zb), (uc + hb, z_top), (uc - hb, z_top)],
         ])
-        lijsten = [(half, za, xs, zs), (xb, zb, hb, z_top)]
+        lijsten = [(xh, za, xs, zs), (xb, zb, hb, z_top)]
     else:
         B.knip(i0, st.p(u1, za), st.u * dz + Z * dx)
         B.knip(i0, st.p(u0, za), st.u * (-dz) + Z * dx)
@@ -91,6 +91,14 @@ def _balkondeur(B, st, uc, b, z0, z1):
         for k in range(n + 1):
             u = uc - w + 2 * w * k / n
             B.paal("gietijzer", *st.p(u, 0, 0.105).xy, z0, z0 + 0.93, 0.023 if k in (0, n) else 0.014, 4)
+    if B.detail >= 2:
+        # Verticale delen en twee gesmede gehengen onder het bovenlicht.
+        n = round(b / 0.115)
+        for k in range(1, n):
+            u = uc - b / 2 + b * k / n
+            B.sdoos(st, "kozijn", u - 0.009, u + 0.009, z0 + 0.06, kalf - 0.03, -0.18, -0.162)
+        for z in (z0 + 0.43, kalf - 0.35):
+            B.sdoos(st, "gietijzer", uc - b / 2 + 0.04, uc + b / 2 - 0.04, z, z + 0.043, -0.162, -0.14)
     return dict(u=uc, b=b, z0=z0, z1=z1, boog=b * 0.26, soort="deur", deur_h=kalf - z0,
                 glas="glas", delen=2 if b > 0.8 else 1, kalf=[kalf, z1], blok=False,
                 kozijnbreedte=0.05, ring=0.14, diepte=0.22)
@@ -191,6 +199,10 @@ def _dakhuis(B, st, uc, deel, z0, dak_begin, dak_diepte, dak_nok):
         u = uc + s * (half - 0.09)
         B.sdoos(st, "natuursteen", u - 0.17, u + 0.17, za - 0.46, za, -0.23, 0.08, rug=True)
         B.sdoos(st, "natuursteen", u - 0.22, u + 0.22, za, za + 0.11, -0.28, 0.14, rug=True)
+        if "topgevel_schouder_m" in deel:
+            onder, boven = deel["topgevel_schouder_m"]
+            o = st.p(u, 0, 0.15)
+            pinakel(B, o.x, o.y, onder, 0.16, boven - onder, bol=False)
         _sieranker(B, st, u - s * 0.19, za - 0.36, 0.18)
     if hoek:
         boogfries(B, st, uc - 1.4, uc + 1.4, zd - 0.25, stap=0.4)
@@ -528,16 +540,25 @@ def perronzijde(B, D, stramien):
     # 959-3206: het fries boven de hal ligt tussen de voeten van de klimmende nissen.
     z0 = ach["nis_voet_m"] - 0.15
     gevel(B, sg, "baksteen", u0, u1, zw, z0, opr, speklagen(zw + 0.5, z0 - 0.3))
+    xh, zh = ach["hoekpinakel_binnen_x_m"], ach["hoekpinakel_voet_m"]
     for u in (u0, u1):
-        B.sdoos(sg, "baksteen", u - 0.01, u + 0.01, zw, r["hoogte_lijst_m"], -ach["voorsprong_m"], 0, rug=True)
+        B.sdoos(sg, "baksteen", u - 0.01, u + 0.01, zw, zh, -ach["voorsprong_m"], 0, rug=True)
     zd = ach["raam_dorpel_m"]
     deur = _balkondeur(B, sg, 0, ach["raam_breedte_m"], zd, ach["raam_geboorte_m"])
     nissen = _nissen(0, ach["nis_voet_m"], ach["nissen"])
     nissen += _nissen(0, zd, [ach["zijnis"]])
     xs, xb = ach["schouder_x_m"], ach["schouder_binnen_x_m"]
     zs, zb = ach["schouder_onder_m"], ach["schouder_boven_m"]
-    topgevel(B, sg, 0, u1 - u0, z0, zt, deur, speklagen(zl + 0.55, zt, stap=0.85),
-             top_breedte=0.85, extra=nissen, aanzet=r["hoogte_lijst_m"], schouder=(xs, zs, xb, zb))
+    topgevel(B, sg, 0, u1 - u0, z0, zt, deur, speklagen(zl + 0.48, zt, stap=0.85),
+             top_breedte=0.85, extra=nissen, aanzet=zh, schouder=(xh, xs, zs, xb, zb))
+    # De onderste lijst begint binnen de hoekpinakel. Sluit de ruimte achter
+    # de lijst tot aan het bredere dwarsdak uit middenbouw() met leien.
+    half = (r["x_rechts_m"] - r["x_links_m"]) / 2 + 0.2
+    helling = (r["hoogte_dwarsnok_m"] - r["hoogte_lijst_m"]) / half
+    for s in (-1, 1):
+        rug = [sg.p(s * x, z, -0.24) for x, z in (
+            (xs, zh), (half, zh), (half, r["hoogte_lijst_m"]), (xs, r["hoogte_dwarsnok_m"] - xs * helling))]
+        B.vlak("lei", rug if s > 0 else rug[::-1])
     if B.detail >= 1:
         _torentje(B, sg, 0, zt, ach["hoogte_pinakel_m"], 0.85)
         _sieranker(B, sg, 0, zt - 0.9, 0.44)
@@ -547,14 +568,14 @@ def perronzijde(B, D, stramien):
         for s in (-1, 1):
             B.sdoos(sg, "natuursteen", s * 1.6, s * 5.0, z0 - 0.02, z0 + 0.13, 0, 0.14)
             # Een brede voet aan de goot en een tweede, smallere boven op de schouder.
-            for x, voet, top, d in ((u1 - 0.24, ach["hoekpinakel_voet_m"], ach["hoekpinakel_top_m"], 0.28),
-                                    ((xs + xb) / 2, zb, ach["schouderpinakel_top_m"], -0.1)):
+            for x, voet, top in (((u1 + xh) / 2, zh, ach["hoekpinakel_top_m"]),
+                                 ((xs + xb) / 2, zb, ach["schouderpinakel_top_m"])):
                 u = s * x
-                B.sdoos(sg, "natuursteen", u - 0.36, u + 0.36, voet - 0.82, voet, -0.3, d + 0.2, rug=True)
-                B.sdoos(sg, "natuursteen", u - 0.41, u + 0.41, voet, voet + 0.13, -0.35, d + 0.26, rug=True)
-                kruisbloem(B, sg, u, voet + 0.13, top - voet - 0.13, d_mid=d, b=0.31)
-            console = Stelsel(sg.p(0, 0, 0.44), ACHTER)
-            _sieranker(B, console, s * (u1 - 0.36), ach["hoekpinakel_voet_m"] - 0.56, 0.22)
+                B.sdoos(sg, "natuursteen", u - 0.36, u + 0.36, voet - 0.82, voet, -0.3, 0.1, rug=True)
+                B.sdoos(sg, "natuursteen", u - 0.41, u + 0.41, voet, voet + 0.13, -0.35, 0.16, rug=True)
+                kruisbloem(B, sg, u, voet + 0.13, top - voet - 0.13, b=0.31)
+            console = Stelsel(sg.p(0, 0, 0.1), ACHTER)
+            _sieranker(B, console, s * (u1 - 0.36), zh - 0.56, 0.22)
     # hoekgebouwen boven de perronkap
     B.kies("perronzijde")
     pb = p["paviljoen_boven"]

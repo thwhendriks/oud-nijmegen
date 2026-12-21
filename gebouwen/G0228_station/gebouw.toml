@@ -216,6 +216,7 @@ schouder_binnen_x_m = 2.45
 schouder_onder_m = 18.3
 schouder_boven_m = 19.1
 schouderpinakel_top_m = 20.9
+hoekpinakel_binnen_x_m = 4.85
 hoekpinakel_voet_m = 14.9
 hoekpinakel_top_m = 16.5
 
@@ -344,6 +345,7 @@ topgevel_deur = true
 # en F33007 uit ronde 14 (B), met inbegrip van de makelaar.
 topgevel_breedte_m = 3.3
 topgevel_aanzet_m = 9.3
+topgevel_schouder_m = [8.5, 9.0]
 topgevel_hoogte_m = 11.5
 topgevel_pinakel_m = 13.7
 topgevel_opening = { breedte_m = 0.7, dorpel_m = 7.4, boven_m = 9.8 }
@@ -385,10 +387,11 @@ raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
 raam2_dorpel_m = 6.95
 raam2_geboorte_m = 9.9
-# F5 · A7.1. HUA 959-3205, 59 px/m vanaf y 4010 (B). Opening en nissen
-# in de middenas en ernaast als [afstand uit de as, breedte, kruin] (B).
+# F5 · A7.1. HUA 959-3205, 59 px/m vanaf y 4010 (B). Nissen naast
+# de middenopening als [afstand uit de as, breedte, kruin] (B).
 # Gelijke maten voor en achter naar 3206 en 3207 (B). De schuine lijst
 # eindigt onder het vierkante blok waarvan de deksteen op topgevel_hoogte_m ligt.
+# Deze meting vervangt de eerdere schatting van 19,0 m in de methode hieronder.
 topgevel_breedte_m = 3.6
 topgevel_aanzet_m = 16.6
 topgevel_voet_torentje_m = 18.5
@@ -435,8 +438,8 @@ raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
 raam2_dorpel_m = 6.95
 raam2_geboorte_m = 9.9
-# F5 · A8.1. HUA 959-3205, 59 px/m vanaf y 3990 (B). Opening en nissen
-# in de middenas en ernaast als [afstand uit de as, breedte, kruin] (B).
+# F5 · A8.1. HUA 959-3205, 59 px/m vanaf y 3990 (B). Nissen naast
+# de middenopening als [afstand uit de as, breedte, kruin] (B).
 # Gelijke maten voor en achter naar 3206 en 3207 (B). De schuine lijst
 # eindigt onder het vierkante blok waarvan de deksteen op topgevel_hoogte_m ligt.
 topgevel_breedte_m = 3.6
