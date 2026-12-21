@@ -62,11 +62,28 @@ als een issue daarom vraagt.
   je ziet.
 - **Commit na elke ronde.** Eén ronde is: bouwen, renderen, vergelijken, bijwerken.
   Schrijf in de commit wat er is veranderd aan het gebouw, en noem het issue-nummer.
-- **Push naar je eigen branch**, niet naar `main`. De gebruiker voegt samen.
+- **Push naar je eigen branch**, niet naar `main`. De gebruiker voegt samen. (De beelden voor de
+  review zet `scripts/review_beelden.py` op de branch `review-beelden`; push daar niet zelf naartoe.)
 - **Open een pull request zodra het werk af is**: `gh pr create --base main`, met `Closes #<nummer>`
-  in de beschrijving, wat er veranderde, en wat de gebruiker moet bekijken (de toetsbeelden en de
-  aannames). Een gepushte branch zonder pull request ziet de gebruiker niet. Sluit het issue niet zelf:
+  in de beschrijving, wat er veranderde, de beelden (zie hieronder) en wat de gebruiker moet
+  bekijken (de aannames en de afwijkingen). Een gepushte branch zonder pull request ziet de gebruiker niet. Sluit het issue niet zelf:
   het sluit vanzelf als de gebruiker de pull request samenvoegt.
+- **Laat in de pull request zien wat je hebt gedaan**, met beelden. De gebruiker beoordeelt vaak op
+  zijn telefoon en wil zonder je code te lezen kunnen zien of het klopt. Zet er drie tot acht in:
+
+  | Beeld | Wat erop staat |
+  |---|---|
+  | Voor en na | hetzelfde standpunt, links het model van `main`, rechts het jouwe |
+  | Tekening | per blad dat je gebruikte: het aanzicht op schaal (`scripts/aanzichten.py`) naast of boven de uitsnede van de tekening |
+  | Foto | als er een foto is: je render naast de foto, vanaf hetzelfde standpunt |
+  | Detail | wat je veranderde, van dichtbij, zodat de vorm en de verhoudingen te zien zijn |
+
+  Maak van elke vergelijking één beeld (naast of boven elkaar, op dezelfde schaal), dan is hij op een
+  telefoon te lezen. Zet de beelden online met
+  `python3 scripts/review_beelden.py <issuenummer> "<beeld>::<bijschrift>" ...` en plak de Markdown
+  die het afdrukt onder het kopje `## Beelden` in de beschrijving. Het bijschrift zegt wat de
+  beoordelaar ziet, de bron (archief en nummer, bijvoorbeeld HUA 959-3205 of RAN GN8177) en waar
+  het model afwijkt.
 - **Werk het logboek bij** in `LOGBOEK.md` van het gebouw, met je modelnaam.
 - **Meld voortgang in het issue** als je een ronde afrondt: `gh issue comment <nummer>`.
   Vink een punt onder "Klaar als" pas af als de gebruiker het heeft gezien.
@@ -89,8 +106,10 @@ als een issue daarom vraagt.
   betrouwbaarheid) en `bouw.py` (opbouw in Blender). Het model wordt daaruit gebouwd.
 - **Geen maat zonder bron.** Elke maat in `gebouw.toml` heeft een bron, een methode
   en een betrouwbaarheid A, B of C.
-- **Archieffoto's komen nooit in git.** De map `referenties/` staat in `.gitignore`.
-  Zet ook geen archieffoto in `voorbeeld/` en gebruik er geen als textuur.
+- **Archiefbeelden komen nooit in de code.** Niet op `main`, niet op je taakbranch en niet in
+  `voorbeeld/`; de map `referenties/` staat in `.gitignore`. Gebruik er ook geen als textuur.
+  De enige uitzondering is de branch `review-beelden`: daar mag een tekening of foto staan als
+  vergelijking naast het model, via `scripts/review_beelden.py` en met de bron in het bijschrift.
 - **Blender-bestanden komen niet in git.** `*.blend` staat in `.gitignore`.
 - **Houd `voorbeeld/` klein.** Renders als PNG, modellen als GLB, samen hoogstens 40 MB.
 - **Blijf binnen de map van het gebouw.** Wijzig `inventaris/`, `data/` en de

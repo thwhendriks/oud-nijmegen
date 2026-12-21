@@ -27,8 +27,12 @@ boom van taken waar bijdragers met hun eigen AI-modellen aan kunnen werken.
 4. **Interpretatie is zichtbaar.** Wat niet uit een bron komt, krijgt betrouwbaarheid C en staat op de
    taakkaart en in het logboek.
 5. **Elke taak eindigt met een toets.** Het model naast de tekening op dezelfde schaal
-   (`scripts/aanzichten.py`), en een render naast de foto vanaf hetzelfde standpunt.
-6. **Archiefmateriaal komt nooit in git.** Verwijs met het archiefnummer en de uitsnede.
+   (`scripts/aanzichten.py`), en een render naast de foto vanaf hetzelfde standpunt. Die
+   vergelijkingen staan als beelden in de pull request (`scripts/review_beelden.py`), zodat de
+   beoordelaar zonder de code te lezen ziet of het klopt.
+6. **Archiefmateriaal komt nooit in de code.** Verwijs met het archiefnummer en de uitsnede. Alleen de
+   branch `review-beelden` mag vergelijkingen met een tekening of foto bevatten, met de bron erbij;
+   die branch wordt nooit samengevoegd en kan in één keer leeg als een rechthebbende bezwaar maakt.
 
 ## Rollen
 
