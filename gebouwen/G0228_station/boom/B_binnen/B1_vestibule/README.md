@@ -72,6 +72,19 @@ Elke waarneming staat in het dossier van het onderdeel waar ze bij hoort:
 | W12 | wanden en bogen in twee tinten | B1.12 |
 | W13 | voet en schacht van de zuil | B1.5.1 |
 | W14 | de vloer breekt rond de zuilvoet | B1.6 |
+| W15, W16 | hanglantaarn boven de middendeuren; bollamp met hoge cilinder (F65729) | B1.9 |
+| W17 | wachtrijhekken van dichtbij (F65729) | B1.7.7 |
+| W18, W19 | vrijstaand mededelingenbord; affiches op de kopwand (F65729) | B1.10 |
+| W20, W21 | gekanteelde kroon van het tochtportaal; de lambrisering loopt erachter door (F65729) | B1.8 |
+| W22, W23 | gaanderij boven de deuren diep, voor het hoge raam ondiep (F65729) | B1.3 |
+| W24, W25, W29, W30, W34 | verdiepte panelen onder de bogen, kraagstenen, geschilderd wapen, glas in de ramen, nis (F65729) | B1.1 |
+| W26, W27 | hangende ornamenten waar de ribben samenkomen; gewelfjes boven gaanderij en nissen (F65729) | B1.4 |
+| W28 | grote bogen licht, kleine bogen in twee tinten (F65729) | B1.12 |
+| W31 | trossen onder de halsring van de kapitelen (F65729) | B1.5.2 |
+| W32 | benedenzone van de noordwand: blinde bogen, deuren, lambrisering (F65729) | B1.2 |
+| W33 | bovenzone van de noordwand: nissen met een gewelfje, geschilderde balustrade en draperie (F65729) | B1.2.1 |
+| W35 | het eind van het legblad (F65729) | B1.7.6 |
+| W36 | richting en contrast van het vloerpatroon (F65729, 152534) | B1.6 |
 
 ## Het model nu
 

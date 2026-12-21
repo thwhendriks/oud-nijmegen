@@ -26,6 +26,7 @@ Werkuitsneden (lokaal, niet in git): `t11_gaanderij_achter_links.jpg`, `t11_gaan
 | F65730 | 1895 | balustrade aan de perronzijde | balustrade, hoogte |
 | F65731 | 1892 | bovenarcade met een middenzuiltje boven de zijbogen; lijstwerk boven de grote boog ca. 0,8-1 m hoger | loopbrug, hoogtesprong |
 | HUA-beeldbank 152535 | 1945-1947 | balustrades nog aanwezig | toestand tot 1944 |
+| F65729 | 1895 | boven de deuren een diepe loopgang met hek en nis; voor het hoge raam een smal balkon | diepten, hek, rand (W22, W23) |
 
 ## Wat we weten
 
@@ -41,7 +42,10 @@ Werkuitsneden (lokaal, niet in git): `t11_gaanderij_achter_links.jpg`, `t11_gaan
 
 ## Waarnemingen
 
--
+| Nr | Wat | Foto en plek | Waarom |
+|---|---|---|---|
+| W22 | Boven de deuren links van de entree (gezien vanuit de hal) een volwaardige loopgang: een hek met getordeerde stijlen en een bovenregel, een geprofileerde rand, en achterin een rondboognis met een zuiltje op een blok aan de rand. | F65729, x 1000-1700, y 700-1350; nis en zuiltje x 1170-1250, y 730-940 | het zuiltje (ca. 0,34 m, 959-3211) is een maatstok voor de diepte |
+| W23 | Voor het hoge raam in het risaliet is het nauwelijks een balkon: het hek staat bijna tegen het glas, eindigt in een krul en rust op een rand met een uitgehakte console. | F65729, x 2060-2448, y 940-1250 | de diepte verschilt per plek |
 
 ## Het model nu
 
@@ -61,3 +65,7 @@ Werkuitsneden (lokaal, niet in git): `t11_gaanderij_achter_links.jpg`, `t11_gaan
 ## Open vragen
 
 - Hoe groot is de hoogtesprong van de loopbrug boven de grote boog (F65731)?
+- Geldt de diepte van 0,81 m aan het plein ook voor het stuk voor het hoge raam? Op F65729 is dat veel
+  ondieper (W23). Na te meten op 959-3211.
+- Wat staat er op F65729 op de gaanderij aan de voet van een zuiltje (x 1150-1350, y 800-1000): een lamp
+  of een gebeeldhouwd dier?

@@ -23,6 +23,7 @@ Werkuitsneden (lokaal, niet in git): `t10_windvang.jpg`, `t11_portaal_boven.jpg`
 |---|---|---|---|
 | F33161 | 1892 | het portaal van binnen; de kroon onder de drie bovenlichten | hoogte, kroon |
 | F65731 | 1892 | het portaal links | vorm |
+| F65729 | 1895 | het portaal schuin van binnen | kroon, glas, lambrisering (W20, W21) |
 
 ## Wat we weten
 
@@ -38,7 +39,10 @@ Werkuitsneden (lokaal, niet in git): `t10_windvang.jpg`, `t11_portaal_boven.jpg`
 
 ## Waarnemingen
 
--
+| Nr | Wat | Foto en plek | Waarom |
+|---|---|---|---|
+| W20 | De bovenkant is gekanteeld, met een gesneden fries eronder. Glas in twee rijen, met gedraaide spijlen als roeden; daaronder dichte panelen; aan de voorkant deuren met groot glas. | F65729, x 1700-2448, y 1600-2550 | het model heeft een vlakke kroon |
+| W21 | De tegellambrisering van de wand loopt door achter het portaal. | F65729, x 1700-1760, y 2080-2300, en door het glas | het portaal staat los voor de wand |
 
 ## Het model nu
 
@@ -55,4 +59,5 @@ Werkuitsneden (lokaal, niet in git): `t10_windvang.jpg`, `t11_portaal_boven.jpg`
 
 ## Open vragen
 
--
+- Vlakke kroon (F33161, 1892, en het model) of gekanteeld (F65729, 1895)? Was de kroon in 1892 nog niet
+  af?
