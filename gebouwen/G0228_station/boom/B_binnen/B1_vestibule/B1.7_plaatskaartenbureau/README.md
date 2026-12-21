@@ -29,10 +29,11 @@ Werkuitsneden van het onderzoek van 21-12-2026 (lokaal, niet in git): `label_pla
 | F65730 | 1895 | de hele kast schuin van voren: kap, kuif, loketten, legblad, hekken, mededelingen | hoofdbron voor detail |
 | F65731 | 1892 | kast in aanbouw | constructie, zonder affiches |
 | ZN36252 | 1892 (onzeker) | de loketten van dichtbij, schuin schrijfblad aan het hoekloket | loketopeningen, schrijfblad |
+| [HUA-beeldbank 152534](https://hetutrechtsarchief.nl/beeld/5630D2707D73599AA0A68BB497E4184B) | 1913 of eerder | de kast links in beeld, met de gebogen kap en de wachtrijhekken ervoor | toets voor kap en hekken; bewijs dat de kast er in 1913 nog stond |
 
-**Peiljaar:** er is geen foto van het plaatskaartenbureau van na 1895 gevonden. HUA-beeldbank 152540
-(1945-1946) toont een noodhal met tijdelijke loketten, niet deze kast. Dat het bureau in 1935-1939 nog zo
-was, is een aanname (C).
+**Peiljaar:** 152534 toont de kast in 1913 of eerder nog met de gebogen kap en de wachtrijhekken.
+HUA-beeldbank 152540 (1945-1946) toont een noodhal met tijdelijke loketten, niet deze kast. Dat het
+bureau in 1935-1939 nog zo was, blijft een aanname (C).
 
 ## Wat we weten
 
@@ -49,6 +50,8 @@ Uit `interieur.toml` [loketten] en [maatverantwoording], en het onderzoek van 21
 | Kap | 0,98 m hoog | ronding op F65730 en F65731 | C |
 | Wachtrijhekken | 0,84 m, losse beugels 0,59 m | 959-3210 | A |
 | Hout | eiken | kranten 1894 | A |
+| Aantal loketten | 7, aan de vestibule (5 in het rechte front, 2 onder 45 graden) | Rotterdamsch Nieuwsblad 2-5-1894; klopt met 959-3210 | A |
+| Kroonlijst | gebeeldhouwd | Algemeen Handelsblad 8-8-1894 (zie 0.2.8) | B |
 
 ## Waarnemingen
 

@@ -5,7 +5,7 @@
 ## Wat het is
 
 De korte wanden aan de zuid- en noordkant van de vestibule. Ze zijn geleed in vier vakken, met boven, op
-de hoogte van de gaanderij, geschilderde landschappen (B1.2.1).
+de hoogte van de gaanderij, geschilderde landschappen en stadsgezichten (B1.2.1).
 
 ## Tekeningen
 
@@ -27,6 +27,8 @@ Werkuitsneden (lokaal, niet in git): `t10_kopwand_links.jpg`, `t10_kopwand_recht
 | F65731 | 1892 | dezelfde wand, bovenzone nog kaal, geen galerij | toestand bij de bouw |
 | ZN36252 | 1892 (onzeker) | twee deuren in een kopwand | past bij de noordwand als de afdruk gespiegeld is |
 | HUA-beeldbank 152535 | 1945-1947 | bogen en schilderingen nog zichtbaar | bevestigt de toestand tot 1944 |
+| F65729 | 1895 | waarschijnlijk de noordwand, schuin (links het plaatskaartenbureau, rechts het tochtportaal): blinde bogen, twee deuren, mededelingenbord, schilderingen | geleding beneden en boven (W32, W33) |
+| HUA-beeldbank 152534 | 1913 of eerder | dezelfde noordwand, recht van voren: schilderingen, een rij affiches, opschriften boven de deuren | toestand dichter bij het peiljaar |
 
 ## Wat we weten
 
@@ -39,7 +41,11 @@ Werkuitsneden (lokaal, niet in git): `t10_kopwand_links.jpg`, `t10_kopwand_recht
 
 ## Waarnemingen
 
-- W10 (schilderingen): zie [B1.2.1](B1.2.1_schilderingen.md).
+| Nr | Wat | Foto en plek | Waarom |
+|---|---|---|---|
+| W32 | Benedenzone van de noordwand: drie blinde bogen met een getande rug; daartussen gestreepte zuiltjes op uitgehakte consoles; donkere banden op twee hoogten. Onder twee bogen een donkere deur met een geprofileerde stenen omlijsting en een rondboog; daarnaast de tegellambrisering, tot ongeveer halverwege de deur. Tussen de deuren staat het mededelingenbord (W18, B1.10). | F65729, x 0-1050, y 1450-2300 | geleding en deuren van de kopwand; het model heeft zes gelijke bogen |
+
+- W10 en W33 (schilderingen): zie [B1.2.1](B1.2.1_schilderingen.md).
 
 ## Het model nu
 
@@ -52,6 +58,8 @@ Werkuitsneden (lokaal, niet in git): `t10_kopwand_links.jpg`, `t10_kopwand_recht
 
 - De deuren op ZN36252 horen vermoedelijk bij de noordwand, als de afdruk gespiegeld is (C; het opschrift
   op de foto is onleesbaar).
+- De balustrade in de bovenzone is geschilderd (W33, B). Met 959-3211, dat langs de kopwanden alleen een
+  richel van ca. 0,2 m toont, betekent dat: geen echt hek langs de kopwanden.
 
 ## Onderdelen
 
@@ -61,5 +69,6 @@ Werkuitsneden (lokaal, niet in git): `t10_kopwand_links.jpg`, `t10_kopwand_recht
 
 ## Open vragen
 
-- Is ZN36252 gespiegeld afgedrukt?
+- Is ZN36252 gespiegeld afgedrukt? Onder welke vakken zitten de twee deuren op F65729 en 152534? Toets
+  aan de twee openingen aan de pleinzijde op 959-3210.
 - Waar komen de twee deuren in de zuidwand van het model vandaan?

@@ -84,3 +84,6 @@ body:
         - label: Render naast de foto, vanaf hetzelfde standpunt
         - label: Dossier en logboek bijgewerkt, met bijsturingen en interpretaties
         - label: Alleen de bestanden van deze taak gewijzigd
+        - label: "Beelden in de pull request: voor en na, tekening, foto, detail (python3 scripts/review_beelden.py)"
+        - label: "Status op het bord op Review nodig gezet (python3 scripts/issue_status.py <nummer> review)"
+        - label: "Claude in de app: pull request aan de eigen sessie gekoppeld, Auto-fix aan"

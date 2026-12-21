@@ -1064,6 +1064,104 @@ proeven 86 s. De laatste bouw telt 235.103 driehoeken inclusief het plein.
 Drie werkbeelden op 960 px in de fotoreeks. Volgende ronde de eindbeelden,
 de GLB en de lichtere uitvoering voor de browser.
 
+## F7 Ingezwenkte torenspits, #56 (Claude Opus 5.5, 21-12-2026)
+
+**Gedaan**
+- `toren()` opgesplitst in `bouwlib/torens/`: `traptoren.py`, `zuidtoren.py` en `noordtoren.py` met elk de
+  huidige schacht, `spits.py` met spits, bekroning en dakkapelletjes. `toren()` in `geo.py` kiest de toren
+  aan de hand van het gekozen bouwdeel, zodat `station.py` gelijk blijft. Toets: de vlakken per bouwdeel zijn
+  gelijk op detail 0, 1 en 2 (hash), de aanzichten pixel voor pixel, de render van GN8177 op 45 van 624.000
+  pixels één grijswaarde na (ruis van Cycles).
+- Spits naar 959-3205, 3206 en 3207, per pixelrij gemeten en gefit als rechte lijn plus exponentiële
+  inzwenking (restfout 1-3 cm; maten in het dossier F7). Traptoren achtkant, zuid- en noordtoren rond. De
+  noordtoren is op 3207 en 3205 gemeten; die verschillen in de inzwenking (verval 0,34 en 0,53 m), het model
+  neemt het gemiddelde.
+- Dakkapelletjes alleen nog op de traptoren, elk met een spitsje en makelaar; zuid en noord hebben er op de
+  tekening geen. Eerst op de hoogte van de tekening (onderkant 2,46 m boven de dakvoet, 3205 en 3206 gelijk),
+  daarna op verzoek van Tim op die van GN8177 (1,5 m), zie hieronder.
+- Na opmerking van Tim ("vooral de bovenkanten kloppen nog niet") de bekroning naar de tekening: krullen,
+  luikjes, bol, makelaar met krans en lelie, windvaan met tegenarm op de traptoren. De leien houden op in de bol.
+- Gootlijst van de traptoren 0,12 m in plaats van 0,22 m, zodat hij onder de voet blijft.
+
+**Bijsturing en aannames**
+- Hoogten (dakvoet, punt, top) blijven uit `gebouw.toml`. Daardoor is de bekroning van de traptoren 0,82 keer
+  zo hoog als getekend (top 29,0 m naar de foto's, logboek ronde 12); GN8177 bevestigt dat. Bij de noordtoren
+  ligt de dakvoet 1,2 m hoger dan op 3207 (open vraag A8.2), dus is de spits daar korter dan getekend.
+- Dakkapelletjes, bijgestuurd naar GN8177 op verzoek van Tim. Op de tekening (3205 en 3206) staat de onderkant
+  2,46 m boven de dakvoet. Op GN8177 staat hij op ca. 1,5 m; dat is teruggerekend door modelpunten met de
+  geijkte camera op de foto te projecteren. Het venster en de gootlijsten van drie kapellen gaven 1,39-1,52 m.
+  Lijf en spitsje zijn op de foto even groot als getekend. In de overlay vallen venster en makelaars nu op de foto.
+  Mijn eerste schatting (0,6 m lager) hield geen rekening met het perspectief: de kapellen steken naar de
+  camera toe uit en lijken daardoor hoger.
+- Het issue noemde de dakkapelletjes "ca. 1,7 m" te laag; de tekening geeft 0,85 m hoger dan het oude model,
+  de foto 0,15 m lager.
+- Voet = muur in het model plus het getekende overstek; omdat de schachten in het model breder zijn dan
+  getekend, is de voet 0,1-0,25 m breder.
+
+**Toets**
+- Aanzichten op schaal (59 en 80,8 px/m) naast 3205 (traptoren, zuid, noord), 3206 (traptoren) en 3207
+  (noord), uitgelijnd op de dakvoet. Render GN8177 op 2400 px naast de foto.
+
+- Leitextuur van de spitsen, op verzoek van Tim. Het materiaal `lei` legt de leien met u = x + y; op vlakken
+  die schuin op die richting staan, wordt een lei oneindig breed. Op de spitsen gaf dat brede horizontale
+  banden, en de herstellappen werden grote lichte vlekken. Nieuw materiaal `lei_spits` in `materialen.py`:
+  leien van 0,20 bij 0,11 m, per dakvlak gelegd (uit de eigen normaal), rijen rondom doorlopend, met een
+  schaduwrand onder elke rij. Donkerder en matter (ruwheid 0,62-0,84). Ook op de spitsjes van de dakkapelletjes.
+  Vanaf het standpunt van GN8177 is de spits nu donker en egaal, zoals op de foto. `lei` op de andere daken
+  is ongewijzigd.
+- Na opmerking van Tim ("nog iets te perfect") gekeken hoe anderen dit doen: dakgeneratoren voor Blender (Roof
+  Builder, [Gn] Procedural Roof Generator), Substance (Tile Sampler, Tile Generator) en anti-herhalingstechnieken
+  (stochastische tegels, grote variatie in toon en ruwheid). De gemene deler: een eigen nummer per tegel, daaruit
+  willekeurige breedte, verschuiving, kanteling, dikte, toon en ruwheid; onregelmatige, afgebroken randen bij een
+  deel van de tegels; vuil en schaduw die de hoogte volgen; grote zachte vlekken. Echte natuurleien hebben
+  bovendien een gespleten oppervlak, wisselende dikte en gemengde breedtes. `lei_spits` bouwt nu een eigen
+  rooster in plaats van het bakstenenpatroon, met per lei een eigen nummer (white noise op rij en kolom). Daarmee:
+  gemengde breedte, rafelige onderrand, af en toe een afgebroken hoek, eigen dikte, kanteling, toon en glans,
+  gespleten oppervlak en een flauwe golving van het vlak. Geen extra geometrie, dus het webmodel blijft gelijk.
+- Na opmerking van Tim (de strakke verticale polygoonlijnen geven een te gerenderd gevoel): de vlakken van een
+  spits delen geen hoekpunten (`render.maak_objecten`), dus gladde arcering in Blender helpt niet. Elke spits
+  krijgt daarom een eigen leimateriaal met de as en een tabel van het profiel (Float Curve: straal en helling
+  naar de hoogte), en de shader rekent de gladde normaal zelf uit. Bij zuid en noord glad rondom; de leien liggen
+  rond de as met per rij een heel aantal (naar boven minder), de naad van het patroon aan een kant die je niet
+  ziet. Bij de traptoren alleen glad in de hoogte; op de graten een smalle rug van graatleien. Een eerste proef
+  met loden graatstroken was te licht en te breed, als witte biezen. Driehoeken traptoren 2.138 (graten +384).
+- De ingezwenkte voet is slanker dan de oude kegel. Daardoor kwamen bij de zuid- en noordtoren de bovenste
+  spleetramen van de schacht door de spits heen (ze liepen tot 0,5 m boven de dakvoet). Die lopen nu tot onder
+  de gootlijst; wat eronder zichtbaar was, blijft gelijk.
+
+- Op verzoek van Tim dezelfde leien op de rest van het dak, met dezelfde imperfecties. `lei` en `luifeldak`
+  komen nu uit `leispits`; het oude materiaal met het bakstenenpatroon is weg. Rijen langs de helling (de
+  hoogte gedeeld door de sinus van de helling), zodat een lei op een dak van 60 graden niet uitrekt; de
+  luifel houdt zijn 23 rijen. De herstellappen van GN8177 en GN8178 (WA5) blijven, maar zijn nu wolken
+  van hele, lichtere leien in plaats van vage vlekken. Met de kleur van de spits werd het dak te donker
+  (dak/muur 0,68 tegen 0,86 op GN8177); de leien van het dak zijn daarom lichter, na de echte leien en
+  de mattere glans 1,45 keer (dak/muur nu 0,75-0,81). Op de foto is het dak nog vlekkeriger dan in het model. De tekening
+  geeft geen leimaat: de arcering op 3205 loopt van 4 px bij de nok naar 13 px bij de goot, schaduwarcering
+  en geen rijen. Daarom dezelfde maat als de spits (C).
+- Na opmerking van Tim ("lage kwaliteit, niet scherp, alsof het 2D-texturen zijn") echte leien als
+  geometrie, alleen in de renderscène (`bouwlib/leien.py`). Op zijn verzoek op een manier die goed presteert:
+  instanties met Geometry Nodes, zoals bij verstrooiing in film en games. Zestien leivormen staan één keer in
+  het geheugen; per lei alleen een instantie met eigen breedte, dikte, kanteling en draaiing, en drie
+  willekeurige getallen voor de shader (`lei3d`). Alleen afgesneden leien langs graten en randen en de
+  graatleien zijn eigen geometrie. Dubbele dekking: een lei is 2,7 rijen lang en rust op de rij eronder; de
+  onderrand ligt hoog genoeg om niet door de rij erboven te steken (controle `_stapel`). Niet in de GLB en
+  niet gebakken: het webmodel houdt de procedurele leien.
+- Daarna, na opmerking van Tim ("te reflectief en bolvormig, op de torens te druk"): minder glans (spiegeling
+  0,18, ruwheid 0,68-0,94), vlakker (kanteling ca. 3 graden in plaats van 4,5, dunnere leien, kleinere
+  draaiing), lagere en smallere graatleien, op de torens de helft minder verschil in toon en glans tussen de
+  leien, en op ronde spitsen naar boven smallere leien (0,08-0,20 m). Kleine vlakken (dakkapellen,
+  spitsjes) krijgen leien van 0,13 bij 0,07 m.
+- Het "bolvormige" kwam vooral door een fout: meshes die uit Python worden gemaakt zijn in Blender 5 glad
+  gearceerd, zodat de normaal van het bovenvlak van elke lei werd gemiddeld met de dunne zijkanten (een
+  kussen). Nu vlak gearceerd. Daarnaast had 60% van de leivormen een afgebroken hoek, wat als visschubben
+  las; nu twee van de zestien vormen en bij afgesneden leien een op de acht, zoals in `leispits`.
+- Close-ups rekenden eerst op de processor (3,5 min): het hulpscript zette Metal niet aan. Op de GPU ca. 1 min.
+
+**Rekentijd:** bouwen 1 s, met echte leien 3-4 s; aanzichten enkele seconden; werkrender GN8177 960 px 12 s;
+2400 px 66 s.
+**Driehoeken per spits:** 1.754 / 2.006 / 2.016 (budget 4.000); de echte leien tellen niet mee (niet in de GLB).
+**Bijsturing dakkapelletjes:** projectie en een render van GN8177 op 2400 px, 68 s.
+
 ## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
 
 ### Splitsing van de omgeving

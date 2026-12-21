@@ -26,6 +26,7 @@ De losse inrichting van de hal: een bagageweegschaal, banken, en verwarmingskast
 | Weegschaal | ronde wijzerplaat op een standaard, rechts naast het plaatskaartenbureau | F65730 | B |
 | Bank of tafel | hout, met kruisschoren | F65730 | B |
 | Verwarmingskasten | onder de ramen | 959-3210, F33161 | C |
+| Kaartjesautomaat | in de hal in september 1939 | Provinciale Geldersche en Nijmeegsche Courant 20-9-1939 | A |
 
 ## Waarnemingen
 
