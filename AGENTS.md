@@ -26,6 +26,10 @@ issue zelf; het dossier waar het naar verwijst geeft meer achtergrond. Werk alle
 bestanden die het issue noemt. Is een taak "geblokkeerd door" een ander issue, begin dan
 pas als dat gesloten is.
 
+Kies je zelf een taak, neem dan een met de status **Todo** op het projectbord van het gebouw.
+**In Progress** betekent dat iemand eraan werkt; **Review nodig** dat het werk wacht op de
+gebruiker.
+
 ## Werkwijze
 
 Werk volgens `WERKWIJZE.md`. Kort:
@@ -62,6 +66,18 @@ als een issue daarom vraagt.
 - **Werk het logboek bij** in `LOGBOEK.md` van het gebouw, met je modelnaam.
 - **Meld voortgang in het issue** als je een ronde afrondt: `gh issue comment <nummer>`.
   Vink een punt onder "Klaar als" pas af als de gebruiker het heeft gezien.
+- **Houd de status op het projectbord bij**, zodat de gebruiker ziet wat er gereviewd moet worden:
+
+  | Wanneer | Status | Opdracht |
+  |---|---|---|
+  | je begint aan het issue | In Progress | `python3 scripts/issue_status.py <nummer> bezig` |
+  | het werk is af en je pull request staat open | Review nodig | `python3 scripts/issue_status.py <nummer> review` |
+  | je stopt voordat het af is | Todo | `python3 scripts/issue_status.py <nummer> todo`, en schrijf in het issue waar je bent |
+
+  Zet nooit zelf **Done**: dat doet de gebruiker, of GitHub als het issue wordt gesloten.
+  Noem in je laatste opmerking in het issue de pull request en wat de gebruiker moet bekijken.
+  Lukt het script niet (je hebt geen toegang tot het bord), zet de status dan als opmerking in
+  het issue, bijvoorbeeld `Status: Review nodig`.
 
 ## Vaste regels
 

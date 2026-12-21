@@ -105,6 +105,16 @@ boom. Ze staan op het projectbord van het gebouw (GitHub Projects), met een weer
 status. Zolang dat bord er niet is, staat de volgorde in `gebouwen/<map>/VOLGORDE.md`.
 
 - Een bouwer meldt in het issue dat hij de taak oppakt, en werkt op een eigen branch.
+- **Status op het bord.** Een bouwer houdt de status van zijn issue bij met `scripts/issue_status.py`:
+
+  | Status | Betekenis | Wie zet hem |
+  |---|---|---|
+  | Todo | nog niet begonnen, of teruggegeven | het bord (nieuw issue), of de bouwer die stopt |
+  | In Progress | iemand werkt eraan | de bouwer, bij het oppakken |
+  | Review nodig | het werk is af, de pull request staat open | de bouwer, bij het opleveren |
+  | Done | goedgekeurd en samengevoegd | de beoordelaar, of GitHub bij het sluiten van het issue |
+
+  Zo ziet de beoordelaar in één weergave wat er op hem wacht.
 - Gaat een taak bij nader inzien over meer dan één onderdeel, splits hem dan in de boom voordat je begint.
 
 ## Waarnemingen

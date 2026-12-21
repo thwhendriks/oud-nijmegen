@@ -84,3 +84,4 @@ body:
         - label: Render naast de foto, vanaf hetzelfde standpunt
         - label: Dossier en logboek bijgewerkt, met bijsturingen en interpretaties
         - label: Alleen de bestanden van deze taak gewijzigd
+        - label: "Status op het bord op Review nodig gezet (python3 scripts/issue_status.py <nummer> review)"
