@@ -1118,6 +1118,13 @@ de GLB en de lichtere uitvoering voor de browser.
   rooster in plaats van het bakstenenpatroon, met per lei een eigen nummer (white noise op rij en kolom). Daarmee:
   gemengde breedte, rafelige onderrand, af en toe een afgebroken hoek, eigen dikte, kanteling, toon en glans,
   gespleten oppervlak en een flauwe golving van het vlak. Geen extra geometrie, dus het webmodel blijft gelijk.
+- Na opmerking van Tim (de strakke verticale polygoonlijnen geven een te gerenderd gevoel): de vlakken van een
+  spits delen geen hoekpunten (`render.maak_objecten`), dus gladde arcering in Blender helpt niet. Elke spits
+  krijgt daarom een eigen leimateriaal met de as en een tabel van het profiel (Float Curve: straal en helling
+  naar de hoogte), en de shader rekent de gladde normaal zelf uit. Bij zuid en noord glad rondom; de leien liggen
+  rond de as met per rij een heel aantal (naar boven minder), de naad van het patroon aan een kant die je niet
+  ziet. Bij de traptoren alleen glad in de hoogte; op de graten een smalle rug van graatleien. Een eerste proef
+  met loden graatstroken was te licht en te breed, als witte biezen. Driehoeken traptoren 2.138 (graten +384).
 - De ingezwenkte voet is slanker dan de oude kegel. Daardoor kwamen bij de zuid- en noordtoren de bovenste
   spleetramen van de schacht door de spits heen (ze liepen tot 0,5 m boven de dakvoet). Die lopen nu tot onder
   de gootlijst; wat eronder zichtbaar was, blijft gelijk.

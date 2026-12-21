@@ -18,14 +18,15 @@ from ..geo import Stelsel, Z
 #   overstek    hoeveel de voet buiten de muur eronder steekt (m)
 #   inzwenking  hoeveel de voet per kant buiten de rechte lijn van de spits steekt (m)
 #   verval      hoogte waarover de inzwenking met een factor e afneemt (m)
+#   naad        richting (rad, 0 = +x) waar het leipatroon rond een ronde spits sluit: een kant die je niet ziet
 PROFIEL = {
     # 959-3205 x 4920-5110, y 2580-2990; voet 2,89 m, klokverdieping 2,57 m; graatlijnen: achtkant
     "traptoren": dict(achtkant=True, overstek=0.155, inzwenking=0.38, verval=0.55),
     # 959-3205 x 1200-1500, y 2600-3070; voet 3,71 m, schacht 3,10 m; rond
-    "zuidtoren": dict(achtkant=False, overstek=0.30, inzwenking=0.51, verval=0.66),
+    "zuidtoren": dict(achtkant=False, overstek=0.30, inzwenking=0.51, verval=0.66, naad=math.pi / 2),
     # gemiddelde van 959-3207 x 2310-2640, y 3100-3520 (80,8 px/m; inzwenking 0,37, verval 0,34) en
     # 959-3205 x 7150-7400, y 2600-3010 (0,47 en 0,53); voet met de lijst 3,56-3,66 m, schacht 3,13-3,22 m; rond
-    "noordtoren": dict(achtkant=False, overstek=0.22, inzwenking=0.42, verval=0.44),
+    "noordtoren": dict(achtkant=False, overstek=0.22, inzwenking=0.42, verval=0.44, naad=math.pi),
 }
 ROND = 32      # segmenten van een ronde spits
 LIJST = 0.10   # hoogte van de zinken lijst aan de voet (959-3205, 3207: 0,1 à 0,17 m)
@@ -58,14 +59,60 @@ def spits(B, soort, cx, cy, r_muur, z_goot, z_spits, dak="lei_spits"):
     a1 = a0 + 2 * math.pi
     h_eind = H - BEKRONING[soort]["bol"]
     hs = sorted({min(h_eind, k * p["verval"]) for k in RINGEN} | {h_eind})
+    if dak == "lei_spits":
+        dak = _leien(soort, cx, cy, z_goot, H, r, r_voet)
     for h0, h1 in zip(hs, hs[1:]):
         B.ring(dak, cx, cy, r(h0) * f, z_goot + h0, r(h1) * f, z_goot + h1, seg, a0, a1)
+    if p["achtkant"] and B.detail >= 1:
+        _graten(B, dak, cx, cy, z_goot, r, f, hs)
     if B.detail >= 1:
         # zinken lijst aan de voet, met een onderkant tot tegen de muur
         rl = (r_voet + 0.01) * f
         B.ring("zink", cx, cy, rl, z_goot - LIJST, rl, z_goot, seg, a0, a1)
         B.ring("zink", cx, cy, r_muur - 0.05, z_goot - LIJST, rl, z_goot - LIJST, seg, a0, a1)
     return r
+
+
+def _leien(soort, cx, cy, z_goot, H, r, r_voet):
+    """Het leimateriaal van deze spits, met de as en het profiel erin (zie materialen.leispits)."""
+    import bpy
+    from .. import materialen
+    naam = f"lei_spits_{soort}"
+    if naam not in bpy.data.materials:
+        p = PROFIEL[soort]
+        hs = [H * i / 48 for i in range(49)]
+
+        def nz(h):
+            a, b = max(0.0, h - 0.01), min(H, h + 0.01)
+            d = (r(b) - r(a)) / (b - a)
+            return -d / math.sqrt(1 + d * d)
+        materialen.leispits(naam, spits=dict(
+            **{"as": (cx, cy)}, naad=p.get("naad", math.pi), z0=z_goot, H=H, R0=r_voet, achtkant=p["achtkant"],
+            straal=[(h / H, min(1.0, r(h) / r_voet)) for h in hs], nz=[(h / H, max(0.0, nz(h))) for h in hs]))
+    return naam
+
+
+def _graten(B, mat, cx, cy, z_goot, r, f, hs, w=0.04, e=0.015):
+    """Graatleien op de acht graten van de achtkante spits (C: op 959-3205 alleen als lijn getekend; op GN8177
+    vallen ze nauwelijks op). Een flauw dakje van leien over elke graat: 0,04 m naar weerszijden, 0,015 m opgezet,
+    zodat de graat geen kale, strakke knik is."""
+    for g in range(8):
+        a = math.pi / 8 + g * math.pi / 4
+        ca, sa = math.cos(a), math.sin(a)
+        l = (math.cos(a - math.pi / 4) - ca, math.sin(a - math.pi / 4) - sa)
+        rr = (math.cos(a + math.pi / 4) - ca, math.sin(a + math.pi / 4) - sa)
+        nl, nr = math.hypot(*l), math.hypot(*rr)
+        l, rr = (l[0] / nl, l[1] / nl), (rr[0] / nr, rr[1] / nr)
+
+        def punten(h):
+            R = r(h) * f
+            hx, hy, z = cx + R * ca, cy + R * sa, z_goot + h
+            ww = min(w, R * 0.3)
+            return ((hx + l[0] * ww, hy + l[1] * ww, z), (hx + ca * e, hy + sa * e, z), (hx + rr[0] * ww, hy + rr[1] * ww, z))
+        for h0, h1 in zip(hs, hs[1:]):
+            (l0, c0, r0), (l1, c1, r1) = punten(h0), punten(h1)
+            B.vlak(mat, [l0, c0, c1, l1])
+            B.vlak(mat, [c0, r0, r1, c1])
 
 
 # Bekroning, gemeten op 959-3205 (traptoren x 4910-5110, y 2170-2610; zuidtoren x 1273-1413,

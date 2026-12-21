@@ -3,6 +3,8 @@
 De kleuren zijn interpretaties (alle bronnen zijn zwart-wit); de keuzes en redenen
 staan in gebouw.toml onder [kleuren].
 """
+import math
+
 import bpy
 
 
@@ -237,8 +239,15 @@ def lei(naam="lei", donker=(0.032, 0.036, 0.043, 1), licht=(0.055, 0.06, 0.068, 
 
 
 def leispits(naam="lei_spits", donker=(0.021, 0.024, 0.030, 1), licht=(0.031, 0.035, 0.042, 1), lap=(0.06, 0.064, 0.072, 1),
-             mos=(0.04, 0.055, 0.03, 1), breed=0.20, rij=0.11):
+             mos=(0.04, 0.055, 0.03, 1), breed=0.20, rij=0.11, spits=None):
     """Leien torenspits (F7): oude natuurleien in rijen, elke lei net anders.
+
+    Zonder `spits` liggen de leien per vlak (de spitsjes van de dakkapelletjes). Met `spits` (een dict uit
+    bouwlib/torens/spits.py: as, naad, dakvoet z0, hoogte H, straal- en normaalprofiel, achtkant) kent het
+    materiaal de toren: de vlakken van een spits delen geen hoekpunten, dus Blender kan ze niet glad arceren,
+    en daarom rekent de shader zelf een gladde normaal uit het profiel. Bij een ronde spits ook rondom (de
+    facetranden verdwijnen) en liggen de leien rond de as, met per rij een heel aantal leien dat naar boven
+    afneemt, zoals bij een kegeldak; bij de achtkante alleen in de hoogte, de graten blijven scherp.
 
     Op GN8177 is de spits donker en mat, met een fijne, onrustige structuur en hier en daar een lichtere
     vervangen lei. De leien liggen per vlak: u loopt horizontaal langs het vlak (uit de eigen normaal), v is
@@ -261,6 +270,17 @@ def leispits(naam="lei_spits", donker=(0.021, 0.024, 0.030, 1), licht=(0.031, 0.
     raak = k.n("ShaderNodeVectorMath", {"operation": "NORMALIZE"}, {0: raak}).outputs[0]
     u = k.n("ShaderNodeVectorMath", {"operation": "DOT_PRODUCT"}, {0: geo.outputs["Position"], 1: raak}).outputs["Value"]
     xyz = lambda a, b_, c=0.0: k.n("ShaderNodeCombineXYZ", ins={0: a, 1: b_, 2: c}).outputs[0]
+    rond = spits is not None and not spits["achtkant"]
+    if rond:
+        # hoek rond de as, met de naad (±pi) aan de kant die je niet ziet
+        cx, cy = spits["as"]
+        dx, dy = M("SUBTRACT", s.outputs[0], cx), M("SUBTRACT", s.outputs[1], cy)
+        fi = spits["naad"] - math.pi
+        dxr = M("ADD", M("MULTIPLY", dx, math.cos(fi)), M("MULTIPLY", dy, math.sin(fi)))
+        dyr = M("SUBTRACT", M("MULTIPLY", dy, math.cos(fi)), M("MULTIPLY", dx, math.sin(fi)))
+        hoek = M("ARCTAN2", dyr, dxr)
+        rho = M("SQRT", M("ADD", M("MULTIPLY", dx, dx), M("MULTIPLY", dy, dy)))
+        u = M("MULTIPLY", hoek, rho)
     vec = xyz(u, s.outputs[2])
 
     def hash3(a, b_, c):
@@ -273,25 +293,37 @@ def leispits(naam="lei_spits", donker=(0.021, 0.024, 0.030, 1), licht=(0.031, 0.
     y = M("SUBTRACT", vr, i)                       # 0 aan de onderrand van de rij, 1 bovenaan
     # per rij een willekeurige verspringing, per voeg een willekeurige plek: leien van gemengde breedte
     off = M("ADD", M("MULTIPLY", i, 0.5), M("MULTIPLY", M("SUBTRACT", hash3(i, 0.0, 7.0).outputs["Value"], 0.5), 0.4))
-    x = M("ADD", M("DIVIDE", u, breed), off)
+    if rond:
+        # per rij een heel aantal leien rondom, naar de straal halverwege de rij: geen naad in het patroon
+        t_rij = k.ramp(M("MULTIPLY", M("ADD", i, 0.5), rij), spits["z0"], spits["z0"] + spits["H"])
+        r_rij = M("MULTIPLY", _kromme(k, t_rij, spits["straal"]), spits["R0"])
+        N = M("MAXIMUM", 3.0, M("ROUND", M("DIVIDE", M("MULTIPLY", r_rij, 2 * math.pi), breed)))
+        x = M("ADD", M("MULTIPLY", M("ADD", M("DIVIDE", hoek, 2 * math.pi), 0.5), N), off)
+        lb = M("DIVIDE", M("MULTIPLY", rho, 2 * math.pi), N)        # breedte van een lei hier (m)
+        nr = lambda jj: M("SUBTRACT", jj, M("MULTIPLY", N, M("FLOOR", M("DIVIDE", jj, N))))
+    else:
+        x = M("ADD", M("DIVIDE", u, breed), off)
+        lb = breed
+        nr = lambda jj: jj
     j0 = M("FLOOR", x)
     f = M("SUBTRACT", x, j0)
 
     def voeg(jj):
         """Plek van de linkervoeg van lei jj, in leibreedten ten opzichte van jj (± 0,2)."""
-        return M("MULTIPLY", M("SUBTRACT", hash3(i, jj, 1.0).outputs["Value"], 0.5), 0.4)
+        return M("MULTIPLY", M("SUBTRACT", hash3(i, nr(jj), 1.0).outputs["Value"], 0.5), 0.4)
     d1 = voeg(M("ADD", j0, 1.0))
     j = M("ADD", M("SUBTRACT", j0, M("LESS_THAN", f, voeg(j0))), M("GREATER_THAN", f, M("ADD", 1.0, d1)))
     L = M("ADD", j, voeg(j))
     R = M("ADD", M("ADD", j, 1.0), voeg(M("ADD", j, 1.0)))
-    dl = M("MULTIPLY", M("SUBTRACT", x, L), breed)          # afstand tot de linkervoeg (m)
-    dr = M("MULTIPLY", M("SUBTRACT", R, x), breed)          # tot de rechtervoeg
+    dl = M("MULTIPLY", M("SUBTRACT", x, L), lb)             # afstand tot de linkervoeg (m)
+    dr = M("MULTIPLY", M("SUBTRACT", R, x), lb)             # tot de rechtervoeg
     sl = M("DIVIDE", M("SUBTRACT", x, L), M("SUBTRACT", R, L))   # 0..1 over de lei
     zb = M("MULTIPLY", y, rij)                               # hoogte boven de onderrand (m)
-    kl = k.n("ShaderNodeSeparateColor", ins={0: hash3(i, j, 2.0).outputs["Color"]})
+    jn = nr(j)
+    kl = k.n("ShaderNodeSeparateColor", ins={0: hash3(i, jn, 2.0).outputs["Color"]})
     r_toon, r_dik, r_rand = kl.outputs[0], kl.outputs[1], kl.outputs[2]
-    r_hoek = hash3(i, j, 3.0).outputs["Value"]
-    r_los = hash3(i, j, 4.0).outputs["Value"]
+    r_hoek = hash3(i, jn, 3.0).outputs["Value"]
+    r_los = hash3(i, jn, 4.0).outputs["Value"]
 
     # onderrand: per lei iets hoger of lager, en rafelig; afgebroken hoeken bij ongeveer een op de acht
     rafel = M("MULTIPLY", M("SUBTRACT", _ruis(k, xyz(u, M("MULTIPLY", i, 3.1)), 22.0, 3.0, 0.6), 0.5), 0.010)
@@ -334,10 +366,33 @@ def leispits(naam="lei_spits", donker=(0.021, 0.024, 0.030, 1), licht=(0.031, 0.
     h = M("ADD", h, M("MULTIPLY", splijt, 0.18))
     h = M("MULTIPLY", h, M("SUBTRACT", 1.0, onder))        # de voegjes alleen in de kleur: geen glimrand
     bump = k.n("ShaderNodeBump", ins={"Strength": 0.55, "Distance": 0.005, "Height": h})
+    if spits:
+        # gladde normaal: helling uit het profiel, richting rond de as (rond) of van het vlak (achtkant)
+        nz = _kromme(k, k.ramp(s.outputs[2], spits["z0"], spits["z0"] + spits["H"]), spits["nz"])
+        if rond:
+            hx, hy = M("DIVIDE", dx, rho), M("DIVIDE", dy, rho)
+        else:
+            hn = k.n("ShaderNodeVectorMath", {"operation": "NORMALIZE"}, {0: xyz(n.outputs[0], n.outputs[1])}).outputs[0]
+            hs_ = k.n("ShaderNodeSeparateXYZ", ins={0: hn})
+            hx, hy = hs_.outputs[0], hs_.outputs[1]
+        hz = M("SQRT", M("SUBTRACT", 1.0, M("MULTIPLY", nz, nz)))
+        k.nt.links.new(xyz(M("MULTIPLY", hx, hz), M("MULTIPLY", hy, hz), nz), bump.inputs["Normal"])
     # en het hele vlak niet volmaakt vlak: flauwe golving over een halve meter
     bolling = k.n("ShaderNodeBump", ins={"Strength": 0.25, "Distance": 0.02, "Height": _ruis(k, vec, 1.8, 2.0), "Normal": bump.outputs[0]})
     k.nt.links.new(bolling.outputs[0], b.inputs["Normal"])
     return m
+
+
+def _kromme(k, waarde, punten):
+    """Float Curve door de punten (x, y), beide 0..1: een tabel van het profiel in de shader."""
+    node = k.n("ShaderNodeFloatCurve", ins={"Factor": 1.0, "Value": waarde})
+    c = node.mapping.curves[0]
+    c.points[0].location = punten[0]
+    c.points[1].location = punten[-1]
+    for p in punten[1:-1]:
+        c.points.new(*p)
+    node.mapping.update()
+    return node.outputs[0]
 
 
 def glas(naam="glas", lood=False, doorzichtig=False):

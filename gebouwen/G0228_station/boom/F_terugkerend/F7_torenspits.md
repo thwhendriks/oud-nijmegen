@@ -100,6 +100,14 @@ staat in `gebouw.toml`.
   - een gespleten, golvend oppervlak, grote zachte vlekken in toon en ruwheid, en een flauwe golving van het
     hele vlak.
   Leimaat en kleur zijn C. Het gewone `lei` op de andere daken blijft ongewijzigd.
+- Elke spits heeft een eigen materiaal (`lei_spits_traptoren`, `_zuidtoren`, `_noordtoren`, gemaakt in
+  `spits.py`) met de as en het profiel erin. De vlakken van de spits delen geen hoekpunten, dus Blender kan
+  ze niet glad arceren; de shader rekent daarom zelf een gladde normaal uit het profiel. Bij zuid en noord
+  is die glad rondom, zodat de facetranden niet meer zichtbaar zijn, en liggen de leien rond de as, met per
+  rij een heel aantal leien dat naar boven afneemt, zoals op een kegeldak. Bij de traptoren is de normaal
+  alleen in de hoogte glad: de achtkant en de graten blijven.
+- Graatleien op de acht graten van de traptoren: een smalle, lage rug van leien, zodat de graat geen kale
+  knik is (C).
 - Voet = straal van de muur in het model plus het overstek van de tekening. Bij de traptoren steekt de
   gootlijst van de schacht nu 0,12 m uit in plaats van 0,22 m, zodat hij onder de voet blijft.
 - Driehoeken per spits met bekroning en dakkapelletjes: traptoren 1.754, zuidtoren 2.006, noordtoren 2.016
