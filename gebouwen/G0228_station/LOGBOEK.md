@@ -1108,3 +1108,30 @@ Straatpeil is z = 0 en de opstap van 9 cm volgt uit de foto (C).
 Blender 5.3.1, eerste inpassing 1,3 s bouwen, GN8177 op 960 px 17 s met
 Cycles op Metal, snede circa 2 s. Volgende stap is de bijstelling toetsen
 met de luchtfoto, GN8177 en een proef van de webuitvoer.
+
+### Toets na de bijstelling
+
+- Snede op z = 0,90 m naast HUA 959-3201, met de modelband op de tekening.
+  De bochten liggen nu op de dubbele lijnen bij beide koppen. De tijdelijke
+  instellingen, meetpunten en de lokale correctie staan in het [dossier E1](boom/E_omgeving/E1_stationsplein/README.md).
+- Voor de luchtfoto van 1936 na de 7 m uit E lokaal (+10, +3) m gebruikt.
+  De twee vermoedelijke objecten op het plein en het tramhuisje geven geen
+  eenduidige verschuiving (C). Het RD-punt is ongewijzigd. De noordhoek
+  past, de lichte driehoek bij de tram blijft onzeker.
+- Op GN8177 volgt de voet van de band bij de tweede inpassing de foto
+  gemiddeld tot op 0,9 px en maximaal 2,3 px. F33007 bevestigt de keien,
+  maar de bussen ontnemen het zicht op de aansluiting bij de ingang.
+  Het tramhuisje en de lichtmast staan nog buiten het nieuwe voorplein.
+  Hun plaats hoort bij E4 en E5.
+- Alleen het gaas van `plein` is veranderd ten opzichte van vóór de taak.
+  Op detail 0, 1 en 2 blijft de route van gevel naar voorplein op één hoogte.
+  De pasproef met interieur slaagt. Webproef van alleen het plein met de
+  bestaande uitsnede en gebakken materialen op 1024 px. De GLB bevat 968
+  driehoeken voor het plein en 8 voor de grond eromheen. De beelden,
+  vergelijkingen en proefbestanden zijn lokaal gebleven.
+
+Werktijd voor inpassing en toets samen circa 14 minuten. Bouwen 1,1 s,
+interieur aanvullend 8,2 s. GN8177 en F33007 op 1920 px, 48 samples, elk
+69 s op Metal. Snede 3 s, overzicht zonder stoffering 16 s, webproef 8 s.
+Volgende stap is beoordeling van de aansluiting bij de ingang en de
+schuine rand bij de tram.

@@ -1,6 +1,6 @@
 # E1 Stationsplein (voorplein, trottoir, rijbanen)
 
-*G0228 Station › Omgeving › Stationsplein* · issue: nog aan te maken · [terug naar de omgeving](../README.md)
+*G0228 Station › Omgeving › Stationsplein* · [issue #68](https://github.com/thwhendriks/oud-nijmegen/issues/68) · [terug naar de omgeving](../README.md)
 
 ## Wat het is
 
@@ -36,24 +36,107 @@ WE1 en WE2: zie [E1.1](E1.1_voorplein.md).
 
 ## Het model nu
 
-- `bouw_omgeving()` in `bouwlib/omgeving.py`: één vlak `kassei` over het hele plein; `stoepen` langs de
-  vleugels via `eiland()` (0,13 m hoog, materiaal `trottoir`, rand `trottoirband`); een ovaal eiland
-  (`_veelhoek_eiland`, superellips met macht 2,6) op x −4,56 ± 28,5, y −32,49 ± 14,82.
-- Het ovale eiland is de benadering van het voorplein uit GN8177, ingemeten met de oude schaal en daarna met
-  1,14 vermenigvuldigd. Tussen stoep en eiland ligt in het model een strook keien van ca. 15 m.
+`bouwlib/omgeving/plein.py` maakt de vloer als één bouwdeel `plein`. De lijnen staan in
+`gebouw.toml` onder `omgeving.stoepen`, `omgeving.plein_voorplein` en `omgeving.plein_klinkers`.
+Elke hoek bevat de twee coördinaten van het snijpunt van de rechten en de afrondingsstraal.
+De buitenlijn van de stoep is tegelijk de grens van de rijbaan.
+
+| Onderdeel | Inpassing | Bron en betrouwbaarheid |
+|---|---|---|
+| Trottoir | Buitenrand op Y −2,8 langs de vleugels, −3,9 voor de middenbouw en −6,98 rond de bordessen. Band 0,22 m breed. | 959-3201, buitenste lijn en raakpunten na correctie voor 0,93° (B) |
+| Bochten | Zuid via X −63,85 naar Y +6,3 voor het douanegebouw. Noord om de kop naar X +60,25 richting bestelgoederengebouw. | 959-3201 (B), doortrekken tot de perronrand (C) |
+| Voorplein | Tegels tussen X −25 en +11 met afgeronde hoeken. Tussen X −13 en +11 lopen stoep en voorplein op dezelfde hoogte door. | GN8177, GN8178, GN285 en luchtfoto 1936. Vorm en tegels B, aansluitingen en maatvoering C |
+| Rijbanen | Klinkers tussen de zuidelijke stoep en Y −10, doorlopend tot voor het douanegebouw. Keien aan de noordkant en voor de tram. | Opschriften 959-3201 (A), keien op GN8177 en F33007 (B), behoud en grens van klinkers in de jaren dertig (C) |
+
+De beschrijvingen van het oude model in de drie deeldossiers betreffen de toestand vóór #68.
+Het tramhuisje, de masten en de tramsporen hebben nog hun oude plaats. Zie E4 en E5.
 
 ## Interpretatie
 
--
+### Band aan de pleinkant
+
+Op GN8177 is de overgang van de band naar de straat scherp te volgen. Met
+`hulp/grondpunt.py` op z = 0 geeft pixel (75, 2169) het punt (−16,22, −21,95),
+(2025, 2210) geeft (−4,33, −28,40) en (2775, 2229) geeft (−0,68, −30,58).
+Vanaf daar loopt de rand vrijwel evenwijdig aan de gevel op Y ≈ −30,7.
+Daarom is de voorrand schuin tot aan de knik en ligt hij bij het midden van de
+foto rond Y −28. De zichtbare hoogte van circa 15 px daar komt met dezelfde
+camera neer op ongeveer 9 cm. Het model houdt de rijbaan vlak op z = 0.
+Het verloop van de peilen en de afwatering op het blad zijn niet gereconstrueerd.
+
+### Lokale correctie op de luchtfoto van 1936 (C)
+
+De uitsnede van 600 × 600 m telt 2433 × 2433 pixels. De lengteas blijft op 14°.
+Neem ten opzichte van RD (187109, 428403) de verplaatsing naar het oosten en noorden
+als E en N in meters. De uitgangspositie uit [E](../README.md) is dan
+`X₀ = E sin(14°) + N cos(14°)` en `Y₀ = −E cos(14°) + N sin(14°) + 7`.
+Drie lokale punten geven een schatting van de resterende verschuiving.
+
+| Vermoedelijk punt | Pixel 1936 | (X₀, Y₀) in m | Controle in modelassen | Verschil in m |
+|---|---|---|---|---|
+| Hart dak tramhuisje | 1302, 1371 | −27,3 / −12,3 | −18 / −12 op de [kaart van 1946](../E4_tram/E4.2_tramhuisje.md) | +9,3 / +0,3 |
+| Lichtmast | 1343, 1334 | −16,0 / −19,9 | −6,1 / −15,7 via GN8177 (1471, 2083) | +9,9 / +4,2 |
+| Telefooncel | 1354, 1294 | −5,7 / −20,1 | +6,2 / −14,7 via GN8177 (2565, 2061) | +11,9 / +5,4 |
+
+Voor de laatste twee punten is de straal op tegelhoogte z = 0,09 m gesneden.
+De twee vlekken op de luchtfoto zijn onscherp. Het afgeronde gemiddelde geeft
+**X = X₀ + 10 en Y = Y₀ + 3**. Deze lokale schatting vervangt voor E1 de voorlopige
+(+10, −5) uit E. Dezelfde luchtfotopunten liggen daardoor 8 m dichter bij de gevel
+dan de reeks −35 tot −43 m uit E1.1. Het RD-punt in `[ligging]` blijft ongewijzigd
+in afwachting van [#6](https://github.com/thwhendriks/oud-nijmegen/issues/6).
+
+De afgeronde noordhoek en de voorste lichte rand vallen zo ongeveer samen.
+Zuidelijk is er op de luchtfoto meer licht plaveisel dan binnen de schuine band.
+Ook F67796 toont daar een lichte driehoek bij de bus en de rails. De precieze
+overgang naar de rijbaan is onzeker. Voor de **opstaande** rand volgt het
+model GN8177, waar boven- en onderkant afzonderlijk zichtbaar zijn.
+
+### Aansluiting bij de ingang
+
+GN8177 (WE1) laat tegels zien tussen de bordessen en de band. Op F67796 en KLM 809779
+lijkt een donkere strook langs de hele gevel door te lopen. De auto's onderbouwen de
+rijbanen langs de vleugels (WE2). Voor het midden is gekozen voor doorlopend tegelwerk
+met de band van 1892 als vlakke strook in de bestrating. Of de oude band toen nog
+zichtbaar was, is onbekend. Het roodbruin van de klinkers en de grijstinten van
+tegels, band en keien zijn schattingen bij zwart-witfoto's.
+
+## Toets van de inpassing
+
+Het bovenaanzicht is met `scripts/aanzichten.py` gemaakt. Gebruik voor dezelfde
+uitsnede een tijdelijk aanzichtenbestand met onderstaande instellingen. De snede
+loopt onder de luifel door. Het middelpunt van het beeld is (−9, −15) en het
+noorden ligt rechts. De band bij de bordessen ligt gelijk met het tegelwerk.
+Voor de vergelijking is daarom ook de buitenlijn van de band uit het gaas op
+het rechtgezette blad getekend.
+
+```toml
+[[aanzicht]]
+naam = "plein"
+camera = [-9, -15, 0.9]
+kijkt = "-z"
+maat_m = [190, 60]
+px_per_m = 29.5
+verberg = ["stoffering"]
+knip = 0.001
+```
+
+Op GN8177 is de onderrand op 26 plaatsen bepaald, van kolom 75 tot en met
+3825 in stappen van 150 px. Per kolom is over 90 px breedte het gemiddelde
+grijsverloop genomen. De overgang van de donkere band naar de lichtere straat
+is vergeleken met de geprojecteerde onderrand. Het absolute verschil in de
+beeldrij is gemiddeld 0,9 px en maximaal 2,3 px op 3972 × 2688 px. Dit meet de
+aansluiting op de gebruikte foto. De onzekerheid van de camera, de datering
+en de plaats van de band in meters blijft bestaan.
 
 ## Onderdelen
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| E1.1 | Voorplein (jaren dertig) | [dossier](E1.1_voorplein.md) | wijkt sterk af |
-| E1.2 | Trottoir en banden langs de gevel | [dossier](E1.2_trottoir_langs_de_gevel.md) | deels |
-| E1.3 | Rijbanen en bestrating | [dossier](E1.3_rijbanen_en_bestrating.md) | wijkt af |
+| E1.1 | Voorplein (jaren dertig) | [dossier](E1.1_voorplein.md) | ter beoordeling |
+| E1.2 | Trottoir en banden langs de gevel | [dossier](E1.2_trottoir_langs_de_gevel.md) | ter beoordeling |
+| E1.3 | Rijbanen en bestrating | [dossier](E1.3_rijbanen_en_bestrating.md) | ter beoordeling |
 
 ## Open vragen
 
-- Zie de onderdelen.
+- Hoe liep de rijbaan voor de middenbouw in 1935–1939 en waar eindigde het lichte plaveisel bij de tram?
+- Is er een latere bestratingstekening die de klinkerstrook en de inpassing van de bordessen bevestigt?
