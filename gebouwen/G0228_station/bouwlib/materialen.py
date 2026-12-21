@@ -3,6 +3,8 @@
 De kleuren zijn interpretaties (alle bronnen zijn zwart-wit); de keuzes en redenen
 staan in gebouw.toml onder [kleuren].
 """
+import math
+
 import bpy
 
 
@@ -192,48 +194,257 @@ def natuursteen(naam="natuursteen", kleur=(0.60, 0.54, 0.43, 1), roet=0.75, ruw=
     return m
 
 
-def lei(naam="lei", donker=(0.032, 0.036, 0.043, 1), licht=(0.055, 0.06, 0.068, 1), lap=(0.15, 0.158, 0.16, 1), lappen=0.5, mos=(0.05, 0.07, 0.035, 1), luifel=None):
-    """Leien dak: ongelijke dekking, een paar vervangen of verschoven leien, lichtere herstellappen
-    (zoals op de foto's van rond 1935) en wat mos op de noordkant."""
+LEI_DONKER, LEI_LICHT = (0.021, 0.024, 0.030, 1), (0.031, 0.035, 0.042, 1)
+
+
+def leispits(naam="lei_spits", donker=LEI_DONKER, licht=LEI_LICHT, lap=(0.06, 0.064, 0.072, 1),
+             mos=(0.04, 0.055, 0.03, 1), breed=0.20, rij=0.11, spits=None, lappen=0.0, rijen=None):
+    """Leien dak: oude natuurleien in rijen, elke lei net anders. Gemaakt voor de torenspitsen (F7), nu
+    op alle leien daken (`lei`, `luifeldak`).
+
+    Zonder `spits` liggen de leien per vlak (de spitsjes van de dakkapelletjes). Met `spits` (een dict uit
+    bouwlib/torens/spits.py: as, naad, dakvoet z0, hoogte H, straal- en normaalprofiel, achtkant) kent het
+    materiaal de toren: de vlakken van een spits delen geen hoekpunten, dus Blender kan ze niet glad arceren,
+    en daarom rekent de shader zelf een gladde normaal uit het profiel. Bij een ronde spits ook rondom (de
+    facetranden verdwijnen) en liggen de leien rond de as, met per rij een heel aantal leien dat naar boven
+    afneemt, zoals bij een kegeldak; bij de achtkante alleen in de hoogte, de graten blijven scherp.
+
+    Op GN8177 is de spits donker en mat, met een fijne, onrustige structuur en hier en daar een lichtere
+    vervangen lei. De leien liggen per vlak: u loopt horizontaal langs het vlak (uit de eigen normaal), v is
+    de afstand langs de helling (de hoogte gedeeld door de sinus van de helling), zodat de rijen rondom op
+    gelijke hoogte doorlopen en een lei op een flauw vlak niet uitrekt. Met `rijen` (dict z0, stap) valt
+    elke rij op een vaste hoogte: zo houdt de luifel de 23 rijen die op GN11219 zijn geteld.
+
+    `lappen` (0..1): herstellappen, zoals op GN8177 en GN8178 (WA5, gebouw.toml): wolken van lichtere,
+    nieuwere leien tussen de oude, elke lap opgebouwd uit hele leien. De donkere en lichte kleur mogen
+    anders zijn dan die van de spits; de afgeleide tinten (splijtvlakken, vlekken) schuiven dan mee.
+
+    Opbouw zoals in tegel- en dakgeneratoren gebruikelijk (een eigen nummer per lei, daaruit alle variatie):
+    - rijen van 0,11 m, licht golvend; leien van wisselende breedte (0,6-1,4 maal 0,20 m), de voegen
+      verspringen willekeurig (leien van gemengde breedte);
+    - per lei een eigen dikte, kanteling en toon, een onderrand die niet precies op de lijn ligt en rafelt,
+      en bij ongeveer een op de acht leien een afgebroken hoek; daar is de lei eronder te zien, in de schaduw;
+    - een gespleten, golvend oppervlak (de splijtvlakken van de lei);
+    - grote, zachte vlekken in toon en ruwheid, regenstrepen en wat aanslag op het noorden.
+    Maat en kleur zijn C: de arcering op 959-3205 komt op ongeveer dezelfde rijhoogte; de foto's zijn zwart-wit."""
     m, k, b = _basis(naam)
-    vec, s = _gevelcoord(k)
-    if luifel:
-        # Horizontale rijen op elk schild, zonder het verloop van de dakhelling in de breedte.
-        normaal = k.n("ShaderNodeNewGeometry").outputs["Normal"]
-        nx = k.n("ShaderNodeSeparateXYZ", ins={0: normaal}).outputs[0]
-        zij = k.math("GREATER_THAN", k.math("ABSOLUTE", nx), .25)
-        u = k.math("ADD", s.outputs[0], k.math("MULTIPLY", zij,
-                   k.math("SUBTRACT", s.outputs[1], s.outputs[0])))
-        stap = (luifel["hoogte_muur_m"]-luifel["hoogte_rand_m"])/luifel["leirijen"]
-        hoogte = k.math("SUBTRACT", s.outputs[2], luifel["hoogte_rand_m"]+.013)
-        v = k.math("MULTIPLY", hoogte, .16/stap)
-        vec = k.n("ShaderNodeCombineXYZ", ins={0: u, 1: v}).outputs[0]
-    uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
-    golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 0.5, 2.0), 0.5), 0.02)
-    v2 = k.n("ShaderNodeCombineXYZ", ins={0: uv.outputs[0], 1: k.math("ADD", uv.outputs[1], golf), 2: 0.0}).outputs[0]
-    t = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": v2, "Color1": donker, "Color2": licht, "Mortar": (0.015, 0.016, 0.02, 1), "Scale": 1.0,
-                                                    "Mortar Size": 0.006, "Mortar Smooth": 0.2, "Bias": 0.0, "Brick Width": 0.26, "Row Height": 0.16})
-    r = _per_steen(k, v2, 0.26, 0.16)
-    c = t.outputs[0]
-    # losse vervangen leien (lichter, blauwer) en een enkele ontbrekende (donker gat)
-    c = k.mix(k.math("MULTIPLY", k.ramp(r, 0.955, 0.985), 0.8), c, lap)
-    c = k.mix(k.math("MULTIPLY", k.ramp(r, 0.012, 0.004), 0.9), c, (0.008, 0.008, 0.01, 1))
-    grof = _ruis(k, vec, 2.2, 3.0, 0.6)
-    blok = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": vec, "Color1": (0, 0, 0, 1), "Color2": (1, 1, 1, 1), "Mortar": (0, 0, 0, 1), "Scale": 1.0,
-                                                       "Mortar Size": 0.0, "Bias": 0.3, "Brick Width": 0.52, "Row Height": 0.32}).outputs[0]
-    f = k.math("MULTIPLY", k.ramp(grof, 0.52, 0.57), k.n("ShaderNodeRGBToBW", ins={0: blok}).outputs[0])
-    c = k.mix(k.math("MULTIPLY", f, lappen), c, lap)
-    v = _vuil(k, vec, s, 0.25)
-    c = k.mix(v, c, (0.03, 0.035, 0.03, 1))
-    c = k.mix(k.math("MULTIPLY", _alg(k, vec, s, 1.4), 0.5), c, mos)
+    M = k.math
+    geo = k.n("ShaderNodeNewGeometry")
+    s = k.n("ShaderNodeSeparateXYZ", ins={0: geo.outputs["Position"]})
+    n = k.n("ShaderNodeSeparateXYZ", ins={0: geo.outputs["True Normal"]})
+    raak = k.n("ShaderNodeCombineXYZ", ins={0: M("MULTIPLY", n.outputs[1], -1.0), 1: n.outputs[0], 2: 0.0}).outputs[0]
+    raak = k.n("ShaderNodeVectorMath", {"operation": "NORMALIZE"}, {0: raak}).outputs[0]
+    u = k.n("ShaderNodeVectorMath", {"operation": "DOT_PRODUCT"}, {0: geo.outputs["Position"], 1: raak}).outputs["Value"]
+    xyz = lambda a, b_, c=0.0: k.n("ShaderNodeCombineXYZ", ins={0: a, 1: b_, 2: c}).outputs[0]
+    rond = spits is not None and not spits["achtkant"]
+    if rond:
+        # hoek rond de as, met de naad (±pi) aan de kant die je niet ziet
+        cx, cy = spits["as"]
+        dx, dy = M("SUBTRACT", s.outputs[0], cx), M("SUBTRACT", s.outputs[1], cy)
+        fi = spits["naad"] - math.pi
+        dxr = M("ADD", M("MULTIPLY", dx, math.cos(fi)), M("MULTIPLY", dy, math.sin(fi)))
+        dyr = M("SUBTRACT", M("MULTIPLY", dy, math.cos(fi)), M("MULTIPLY", dx, math.sin(fi)))
+        hoek = M("ARCTAN2", dyr, dxr)
+        rho = M("SQRT", M("ADD", M("MULTIPLY", dx, dx), M("MULTIPLY", dy, dy)))
+        u = M("MULTIPLY", hoek, rho)
+    if spits:
+        zv = s.outputs[2]
+    elif rijen:
+        zv = M("MULTIPLY", M("SUBTRACT", s.outputs[2], rijen["z0"]), rij / rijen["stap"])
+    else:
+        sin = M("SQRT", M("ADD", M("MULTIPLY", n.outputs[0], n.outputs[0]), M("MULTIPLY", n.outputs[1], n.outputs[1])))
+        zv = M("DIVIDE", s.outputs[2], M("MAXIMUM", sin, 0.25))
+    vec = xyz(u, zv)
+    helder = (sum(donker[:3]) + sum(licht[:3])) / (sum(LEI_DONKER[:3]) + sum(LEI_LICHT[:3]))
+
+    def tint(*c):
+        return tuple(x * helder for x in c) + (1,)
+
+    def hash3(a, b_, c):
+        return k.n("ShaderNodeTexWhiteNoise", {"noise_dimensions": "3D"}, {"Vector": xyz(a, b_, c)})
+
+    # rijen, niet volmaakt recht
+    v = M("ADD", zv, M("MULTIPLY", M("SUBTRACT", _ruis(k, vec, 1.3, 2.0), 0.5), 0.014))
+    vr = M("DIVIDE", v, rij)
+    i = M("FLOOR", vr)
+    y = M("SUBTRACT", vr, i)                       # 0 aan de onderrand van de rij, 1 bovenaan
+    # per rij een willekeurige verspringing, per voeg een willekeurige plek: leien van gemengde breedte
+    off = M("ADD", M("MULTIPLY", i, 0.5), M("MULTIPLY", M("SUBTRACT", hash3(i, 0.0, 7.0).outputs["Value"], 0.5), 0.4))
+    if rond:
+        # per rij een heel aantal leien rondom, naar de straal halverwege de rij: geen naad in het patroon
+        t_rij = k.ramp(M("MULTIPLY", M("ADD", i, 0.5), rij), spits["z0"], spits["z0"] + spits["H"])
+        r_rij = M("MULTIPLY", _kromme(k, t_rij, spits["straal"]), spits["R0"])
+        N = M("MAXIMUM", 3.0, M("ROUND", M("DIVIDE", M("MULTIPLY", r_rij, 2 * math.pi), breed)))
+        x = M("ADD", M("MULTIPLY", M("ADD", M("DIVIDE", hoek, 2 * math.pi), 0.5), N), off)
+        lb = M("DIVIDE", M("MULTIPLY", rho, 2 * math.pi), N)        # breedte van een lei hier (m)
+        nr = lambda jj: M("SUBTRACT", jj, M("MULTIPLY", N, M("FLOOR", M("DIVIDE", jj, N))))
+    else:
+        x = M("ADD", M("DIVIDE", u, breed), off)
+        lb = breed
+        nr = lambda jj: jj
+    j0 = M("FLOOR", x)
+    f = M("SUBTRACT", x, j0)
+
+    def voeg(jj):
+        """Plek van de linkervoeg van lei jj, in leibreedten ten opzichte van jj (± 0,2)."""
+        return M("MULTIPLY", M("SUBTRACT", hash3(i, nr(jj), 1.0).outputs["Value"], 0.5), 0.4)
+    d1 = voeg(M("ADD", j0, 1.0))
+    j = M("ADD", M("SUBTRACT", j0, M("LESS_THAN", f, voeg(j0))), M("GREATER_THAN", f, M("ADD", 1.0, d1)))
+    L = M("ADD", j, voeg(j))
+    R = M("ADD", M("ADD", j, 1.0), voeg(M("ADD", j, 1.0)))
+    dl = M("MULTIPLY", M("SUBTRACT", x, L), lb)             # afstand tot de linkervoeg (m)
+    dr = M("MULTIPLY", M("SUBTRACT", R, x), lb)             # tot de rechtervoeg
+    sl = M("DIVIDE", M("SUBTRACT", x, L), M("SUBTRACT", R, L))   # 0..1 over de lei
+    zb = M("MULTIPLY", y, rij)                               # hoogte boven de onderrand (m)
+    jn = nr(j)
+    kl = k.n("ShaderNodeSeparateColor", ins={0: hash3(i, jn, 2.0).outputs["Color"]})
+    r_toon, r_dik, r_rand = kl.outputs[0], kl.outputs[1], kl.outputs[2]
+    r_hoek = hash3(i, jn, 3.0).outputs["Value"]
+    r_los = hash3(i, jn, 4.0).outputs["Value"]
+
+    # onderrand: per lei iets hoger of lager, en rafelig; afgebroken hoeken bij ongeveer een op de acht
+    rafel = M("MULTIPLY", M("SUBTRACT", _ruis(k, xyz(u, M("MULTIPLY", i, 3.1)), 22.0, 3.0, 0.6), 0.5), 0.010)
+    rand = M("MAXIMUM", 0.0, M("ADD", M("MULTIPLY", M("SUBTRACT", r_rand, 0.35), 0.014), rafel))
+    hoek_l = M("MULTIPLY", k.ramp(r_hoek, 0.93, 1.0), 0.03)
+    hoek_r = M("MULTIPLY", k.ramp(M("FRACT", M("MULTIPLY", r_hoek, 13.7)), 0.94, 1.0), 0.03)
+    onder = M("MAXIMUM", M("LESS_THAN", zb, rand),
+              M("MAXIMUM", M("LESS_THAN", M("ADD", dl, zb), hoek_l), M("LESS_THAN", M("ADD", dr, zb), hoek_r)))
+    voegje = M("LESS_THAN", M("MINIMUM", dl, dr), M("ADD", 0.001, M("MULTIPLY", r_rand, 0.0015)))
+    gat = M("MAXIMUM", onder, voegje)                         # 1 = hier zie je de lei eronder, in de schaduw
+
+    # gespleten oppervlak: golvend, langs de lei uitgerekt
+    splijt = _ruis(k, xyz(M("MULTIPLY", u, 2.5), M("MULTIPLY", v, 9.0), M("MULTIPLY", r_dik, 10.0)), 3.0, 4.0, 0.62)
+    # groot: zachte vlekken in toon en ruwheid
+    groot = k.ramp(_ruis(k, vec, 0.35, 3.0, 0.55), 0.3, 0.75)
+
+    # kleur per lei, met een enkele vervangen (lichter, blauwer) of verkleurde lei
+    c = k.mix(k.math("POWER", r_toon, 1.3), donker, licht)
+    c = k.mix(M("MULTIPLY", k.ramp(r_dik, 0.82, 1.0), 0.5), c, tint(0.034, 0.030, 0.037))   # paarsig
+    c = k.mix(M("MULTIPLY", k.ramp(r_los, 0.975, 0.992), 0.85), c, lap)
+    nieuw = None
+    if lappen > 0:
+        # herstellappen: de kans dat een lei vervangen is volgt een wolk over het dak, gemeten in het midden
+        # van de lei, zodat een lap uit hele leien bestaat; daarbuiten hier en daar een losse nieuwe lei
+        midden = xyz(M("MULTIPLY", M("SUBTRACT", M("MULTIPLY", M("ADD", L, R), 0.5), off), lb),
+                     M("MULTIPLY", M("ADD", i, 0.5), rij), 0.0)
+        wolk = k.ramp(_ruis(k, midden, 0.55, 3.0, 0.6), 0.48, 0.68)
+        kans = M("ADD", 0.07, M("MULTIPLY", wolk, 0.6))
+        r_lap = hash3(i, jn, 5.0).outputs["Value"]
+        nieuw = M("MULTIPLY", M("LESS_THAN", r_lap, kans), lappen)
+        r_ntoon = M("FRACT", M("MULTIPLY", r_lap, 17.3))
+        nkleur = k.mix(r_ntoon, tuple(x * 0.65 for x in lap[:3]) + (1,), tuple(x * 1.35 for x in lap[:3]) + (1,))
+        c = k.mix(nieuw, c, nkleur)
+    c = k.mix(M("MULTIPLY", k.ramp(splijt, 0.5, 0.78), 0.3), c, tint(0.042, 0.046, 0.053))
+    c = k.mix(M("MULTIPLY", k.ramp(splijt, 0.45, 0.22), 0.35), c, tint(0.012, 0.013, 0.016))
+    c = k.mix(M("MULTIPLY", groot, 0.35), c, tint(0.030, 0.032, 0.034))
+    # schaduw onder de onderrand van de rij erboven, en in de gaten
+    c = k.mix(M("MULTIPLY", k.ramp(y, 0.80, 1.0), 0.5), c, tint(0.004, 0.004, 0.005))
+    c = k.mix(M("MULTIPLY", onder, 0.6), c, tint(0.007, 0.008, 0.010))
+    c = k.mix(M("MULTIPLY", voegje, 0.25), c, tint(0.006, 0.007, 0.008))
+    c = k.mix(_vuil(k, vec, s, 0.2), c, tint(0.017, 0.019, 0.017))
+    c = k.mix(M("MULTIPLY", _alg(k, vec, s, 1.2), 0.35), c, mos)
     k.nt.links.new(c, b.inputs["Base Color"])
-    k.nt.links.new(k.math("ADD", 0.38, k.math("MULTIPLY", r, 0.3)), b.inputs["Roughness"])
-    m.diffuse_color = tuple((a + c_) * 0.6 for a, c_ in zip(donker[:3], licht[:3])) + (1,)
-    # elke lei ligt een fractie anders: ongelijke dekking
-    h = k.math("ADD", k.math("MULTIPLY", k.math("SUBTRACT", 1.0, t.outputs[1]), 0.8), k.math("MULTIPLY", r, 0.9))
-    bump = k.n("ShaderNodeBump", ins={"Strength": 0.45, "Distance": 0.008, "Height": h})
+    ruw = M("ADD", 0.48, M("ADD", M("MULTIPLY", r_dik, 0.3), M("MULTIPLY", groot, 0.12)))
+    if nieuw is not None:
+        ruw = M("SUBTRACT", ruw, M("MULTIPLY", nieuw, 0.1))       # nieuwe lei: gladder, nog niet verweerd
+    k.nt.links.new(M("ADD", ruw, M("MULTIPLY", gat, 0.2)), b.inputs["Roughness"])
+    b.inputs["Specular IOR Level"].default_value = 0.35
+    m.diffuse_color = tuple((a + c_) * 0.5 for a, c_ in zip(donker[:3], licht[:3])) + (1,)
+
+    # hoogte: dikte per lei, de onderrand steekt uit, elke lei iets gekanteld, gespleten oppervlak
+    h = M("ADD", M("MULTIPLY", r_dik, 0.35), M("MULTIPLY", M("SUBTRACT", 1.0, y), 0.6))
+    h = M("ADD", h, M("MULTIPLY", M("SUBTRACT", sl, 0.5), M("MULTIPLY", M("SUBTRACT", r_toon, 0.5), 0.7)))
+    h = M("ADD", h, M("MULTIPLY", M("SUBTRACT", y, 0.5), M("MULTIPLY", M("SUBTRACT", r_rand, 0.5), 0.6)))
+    h = M("ADD", h, M("MULTIPLY", splijt, 0.18))
+    h = M("MULTIPLY", h, M("SUBTRACT", 1.0, onder))        # de voegjes alleen in de kleur: geen glimrand
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.55, "Distance": 0.005, "Height": h})
+    if spits:
+        # gladde normaal: helling uit het profiel, richting rond de as (rond) of van het vlak (achtkant)
+        nz = _kromme(k, k.ramp(s.outputs[2], spits["z0"], spits["z0"] + spits["H"]), spits["nz"])
+        if rond:
+            hx, hy = M("DIVIDE", dx, rho), M("DIVIDE", dy, rho)
+        else:
+            hn = k.n("ShaderNodeVectorMath", {"operation": "NORMALIZE"}, {0: xyz(n.outputs[0], n.outputs[1])}).outputs[0]
+            hs_ = k.n("ShaderNodeSeparateXYZ", ins={0: hn})
+            hx, hy = hs_.outputs[0], hs_.outputs[1]
+        hz = M("SQRT", M("SUBTRACT", 1.0, M("MULTIPLY", nz, nz)))
+        k.nt.links.new(xyz(M("MULTIPLY", hx, hz), M("MULTIPLY", hy, hz), nz), bump.inputs["Normal"])
+    # en het hele vlak niet volmaakt vlak: flauwe golving over een halve meter
+    bolling = k.n("ShaderNodeBump", ins={"Strength": 0.25, "Distance": 0.02, "Height": _ruis(k, vec, 1.8, 2.0), "Normal": bump.outputs[0]})
+    k.nt.links.new(bolling.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def lei3d(naam, donker=LEI_DONKER, licht=LEI_LICHT, lap=(0.06, 0.064, 0.072, 1), mos=(0.04, 0.055, 0.03, 1), lappen=0.0,
+          variatie=1.0):
+    """De echte leien (bouwlib/leien.py): elke lei is geometrie, dus vorm, kanteling, rand en schaduw zijn echt.
+    Dit materiaal geeft alleen kleur, glans en het gespleten oppervlak, per lei uit drie willekeurige getallen
+    (lei_r) en het midden (lei_m) op de instantie of het vlak; zelfde kleuren en lappen als leispits.
+    Mat (weinig glans, ruw), zoals verweerde lei; variatie (0..1) tempert het verschil tussen de leien."""
+    m, k, b = _basis(naam)
+    M = k.math
+    xyz = lambda a, b_, c=0.0: k.n("ShaderNodeCombineXYZ", ins={0: a, 1: b_, 2: c}).outputs[0]
+
+    def attr(nm):
+        # instanties lezen het attribuut van de instantie, afgesneden leien dat van hun eigen vlak
+        a = k.n("ShaderNodeAttribute", {"attribute_type": "INSTANCER", "attribute_name": nm}).outputs["Vector"]
+        g = k.n("ShaderNodeAttribute", {"attribute_type": "GEOMETRY", "attribute_name": nm}).outputs["Vector"]
+        return k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: a, 1: g}).outputs[0]
+    rr = k.n("ShaderNodeSeparateXYZ", ins={0: attr("lei_r")})
+    r_toon, r_dik, r_los = rr.outputs[0], rr.outputs[1], rr.outputs[2]
+    uv = k.n("ShaderNodeSeparateXYZ", ins={0: k.n("ShaderNodeUVMap", {"uv_map": "Lei"}).outputs[0]})
+    u, v = uv.outputs[0], uv.outputs[1]
+    vec, s = _gevelcoord(k)
+    helder = (sum(donker[:3]) + sum(licht[:3])) / (sum(LEI_DONKER[:3]) + sum(LEI_LICHT[:3]))
+
+    def tint(*c):
+        return tuple(x * helder for x in c) + (1,)
+
+    # gespleten oppervlak, per lei een ander stuk van de ruis en langs de lei uitgerekt
+    splijt = _ruis(k, xyz(M("ADD", M("MULTIPLY", u, 2.5), M("MULTIPLY", r_toon, 10.0)), M("MULTIPLY", v, 9.0),
+                          M("MULTIPLY", r_dik, 10.0)), 3.0, 4.0, 0.62)
+    groot = k.ramp(_ruis(k, vec, 0.35, 3.0, 0.55), 0.3, 0.75)
+    c = k.mix(M("ADD", M("MULTIPLY", M("POWER", r_toon, 1.3), variatie), 0.5 * (1 - variatie)), donker, licht)
+    c = k.mix(M("MULTIPLY", k.ramp(r_dik, 0.82, 1.0), 0.5 * variatie), c, tint(0.034, 0.030, 0.037))   # paarsig
+    c = k.mix(M("MULTIPLY", k.ramp(r_los, 0.975, 0.992), 0.85 * variatie), c, lap)
+    nieuw = None
+    if lappen > 0:
+        # herstellappen: wolken van nieuwere, lichtere leien (WA5), gemeten in het midden van de lei
+        wolk = k.ramp(_ruis(k, attr("lei_m"), 0.55, 3.0, 0.6), 0.48, 0.68)
+        kans = M("ADD", 0.05, M("MULTIPLY", wolk, 0.5))
+        nieuw = M("MULTIPLY", M("LESS_THAN", M("FRACT", M("MULTIPLY", r_los, 7.31)), kans), lappen)
+        nkleur = k.mix(M("FRACT", M("MULTIPLY", r_los, 17.3)), tuple(x * 0.75 for x in lap[:3]) + (1,),
+                       tuple(x * 1.1 for x in lap[:3]) + (1,))
+        c = k.mix(nieuw, c, nkleur)
+    c = k.mix(M("MULTIPLY", k.ramp(splijt, 0.5, 0.78), 0.3 * variatie), c, tint(0.042, 0.046, 0.053))
+    c = k.mix(M("MULTIPLY", k.ramp(splijt, 0.45, 0.22), 0.35 * variatie), c, tint(0.012, 0.013, 0.016))
+    c = k.mix(M("MULTIPLY", groot, 0.35), c, tint(0.030, 0.032, 0.034))
+    c = k.mix(_vuil(k, vec, s, 0.2), c, tint(0.017, 0.019, 0.017))
+    c = k.mix(M("MULTIPLY", _alg(k, vec, s, 1.2), 0.35), c, mos)
+    k.nt.links.new(c, b.inputs["Base Color"])
+    ruw = M("ADD", 0.68, M("ADD", M("MULTIPLY", r_dik, 0.16 * variatie), M("MULTIPLY", groot, 0.1)))
+    if nieuw is not None:
+        ruw = M("SUBTRACT", ruw, M("MULTIPLY", nieuw, 0.06))
+    k.nt.links.new(ruw, b.inputs["Roughness"])
+    b.inputs["Specular IOR Level"].default_value = 0.18
+    m.diffuse_color = tuple((a + c_) * 0.5 for a, c_ in zip(donker[:3], licht[:3])) + (1,)
+    fijn = _ruis(k, xyz(M("MULTIPLY", u, 40.0), M("MULTIPLY", v, 40.0), M("MULTIPLY", r_toon, 5.0)), 1.0, 3.0, 0.6)
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.15, "Distance": 0.001,
+                                      "Height": M("ADD", splijt, M("MULTIPLY", fijn, 0.15))})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
     return m
+
+
+def _kromme(k, waarde, punten):
+    """Float Curve door de punten (x, y), beide 0..1: een tabel van het profiel in de shader."""
+    node = k.n("ShaderNodeFloatCurve", ins={"Factor": 1.0, "Value": waarde})
+    c = node.mapping.curves[0]
+    c.points[0].location = punten[0]
+    c.points[1].location = punten[-1]
+    for p in punten[1:-1]:
+        c.points.new(*p)
+    node.mapping.update()
+    return node.outputs[0]
 
 
 def glas(naam="glas", lood=False, doorzichtig=False):
@@ -438,8 +649,19 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
              herstel=c("baksteen_herstel", (0.42, 0.15, 0.085)), alg=c("aanslag", (0.07, 0.10, 0.045)))
     natuursteen("natuursteen", c("natuursteen", (0.60, 0.54, 0.43)), alg=c("aanslag", (0.07, 0.10, 0.045)))
     natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5, alg=c("aanslag", (0.07, 0.10, 0.045)))
-    lei("lei", lappen=0.4)
-    lei("luifeldak", (.019, .025, .033, 1), (.072, .077, .081, 1), lappen=0.12, luifel=luifel)
+    # het grote dak: dezelfde leien als de spitsen, maar op GN8177 lichter ten opzichte van de muur (dak/muur
+    # 0,86 tegen 0,68 met de kleur van de spits) en vol lichtere herstellappen (WA5)
+    leispits("lei", donker=tuple(x * 1.45 for x in LEI_DONKER[:3]) + (1,), licht=tuple(x * 1.45 for x in LEI_LICHT[:3]) + (1,),
+             lap=(0.085, 0.09, 0.098, 1), lappen=1.0)
+    leispits("luifeldak", lappen=0.4, breed=0.24, rij=0.18,
+             rijen=dict(z0=luifel["hoogte_rand_m"] + 0.013,
+                        stap=(luifel["hoogte_muur_m"] - luifel["hoogte_rand_m"]) / luifel["leirijen"]) if luifel else None)
+    leispits("lei_spits")
+    # de echte leien in de renderscène (bouwlib/leien.py), in dezelfde kleuren als de vlakken eronder
+    lei3d("lei3d", donker=tuple(x * 1.45 for x in LEI_DONKER[:3]) + (1,), licht=tuple(x * 1.45 for x in LEI_LICHT[:3]) + (1,),
+          lap=(0.072, 0.076, 0.085, 1), lappen=1.0)
+    lei3d("lei3d_luifel", lappen=0.4)
+    lei3d("lei3d_spits", variatie=0.45)
     dz = bool((schil or {}).get("glas_doorzichtig", False))
     glas("glas", doorzichtig=dz)
     glas("glas_lood", lood=True, doorzichtig=dz)

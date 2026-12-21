@@ -23,9 +23,11 @@ y 2900), `3205_vleugel_links_eind_x2650_y3380.jpg`.
 
 ## Foto's
 
-Geen gevonden.
+Geen gevonden. Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6).
 
 ## Wat we weten
+
+**Kranten** (Rotterdamsch Nieuwsblad 2-5-1894, zie 0.2.8): de restauratie "geeft toegang naar Damessalon en toiletten".
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|

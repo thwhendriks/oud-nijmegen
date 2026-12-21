@@ -27,13 +27,15 @@ bron = "Toelichting beschermd stadsgezicht (RCE); nl.wikipedia.org"
 betrouwbaarheid = "B"
 
 [ligging]
-referentiepunt = "midden van de voorgevel van de middenbouw, op het maaiveld van het Stationsplein"
-rd_x_m = 187109
-rd_y_m = 428403
+referentiepunt = "midden van de voorgevel van de middenbouw, op het maaiveld van het Stationsplein (de oorsprong van het model)"
+rd_x_m = 187116.4
+rd_y_m = 428401.1
+rd_midden_gebouw_x_m = 187109
+rd_midden_gebouw_y_m = 428403
 lengteas_graden = 14
 bron = "Gemeente Nijmegen, verticale luchtfoto 1936 (WMS extern_Historie_raster), zie referenties/tekeningen/LEESWIJZER.md"
-methode = "midden van het hoofdgebouw afgelezen op de gegeorefereerde luchtfoto (0,25 m per pixel, maar onscherp); de voorgevel kijkt naar het oostzuidoosten"
-betrouwbaarheid = "B"
+methode = "Afgelezen op de gegeorefereerde luchtfoto (0,25 m per pixel, maar onscherp) is het midden van het hoofdgebouw: rd_midden_gebouw. Het midden van de voorgevel ligt een halve diepte van de middenbouw (15,3 / 2 = 7,65 m) daarvandaan naar het plein, in de richting van 104 graden (de voorgevel kijkt naar het oostzuidoosten): berekend 187116,4 / 428401,1. Tot 21-12-2026 stond hier het midden van het gebouw als voorgevelpunt. Bij het ankeren van de luchtfoto voor de omgeving bleef een verschil van ca. 10 m over (zie boom/E_omgeving): na te meten."
+betrouwbaarheid = "C"
 
 # ---------------------------------------------------------------------------
 # De maatstok
@@ -53,7 +55,8 @@ betrouwbaarheid = "B"
 #      het papier is niet gecorrigeerd.
 #   4. De tekeningen tonen het ontwerp van 1892. De KLM-luchtfoto's van 1930-1940
 #      (HUA beeldbank 161887 en 809779) laten dezelfde opzet zien: hoekgebouwen, torens,
-#      dwarsdak, luifel, bijgebouwen. Waar een foto uit de jaren dertig afwijkt, gaat de foto voor.
+#      dwarsdak, luifel, bijgebouwen. De tekening is de basis; een foto stuurt alleen bij waar het
+#      gebouw aantoonbaar later veranderde (zie WERKWIJZE.md), en dat staat dan in het logboek.
 # De oude maatstok (ooghoogte op foto GN8177, 1,65 m) gaf een model dat ongeveer 13 procent
 # te klein was: de camera stond hoger dan aangenomen.
 

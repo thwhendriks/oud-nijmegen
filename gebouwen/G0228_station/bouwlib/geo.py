@@ -441,52 +441,13 @@ def dakkapel(B, x, y, z, n, b=0.85, h=1.0, diep=1.6, mat="lei", wang="lood"):
         B.staaf("gietijzer", top, top + Z * 0.5, 0.02)
 
 
-def toren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, seg=16, mat="baksteen", steen="natuursteen", dak="lei", r_boven=None, band_stap=0.56, a0=0.0, a1=2 * math.pi):
-    """Ronde traptoren met uitkragende bovenbouw en spits."""
-    rb = r_boven or r + 0.2
-    B.ring(mat, cx, cy, r, 0, r, z_kraag - 0.5, seg, a0, a1)
-    B.ring(steen, cx, cy, r, z_kraag - 0.5, rb, z_kraag, seg, a0, a1)
-    B.ring(mat, cx, cy, rb, z_kraag, rb, z_goot, seg)
-    B.ring(steen, cx, cy, rb, z_goot - 0.25, rb + 0.22, z_goot, seg)
-    B.ring(dak, cx, cy, rb + 0.25, z_goot, 0.0, z_spits, seg)
-    if B.detail >= 1:
-        z = 1.2
-        while z < z_kraag - 0.7:
-            B.ring(steen, cx, cy, r + 0.025, z, r + 0.025, z + 0.14, seg, a0, a1)
-            z += band_stap
-        z = z_kraag + 0.25
-        while z < z_goot - 0.4:
-            B.ring(steen, cx, cy, rb + 0.025, z, rb + 0.025, z + 0.14, seg)
-            z += band_stap
-    if B.detail >= 2:
-        # tandlijst onder de uitkraging
-        n = seg * 2
-        for k in range(n):
-            if k % 2:
-                continue
-            b0 = 2 * math.pi * k / n
-            b1 = 2 * math.pi * (k + 1) / n
-            if not (a0 - 1e-6 <= b0 <= a1 + 1e-6):
-                continue
-            rr = r + 0.1
-            pts0 = [(cx + rr * math.cos(b0), cy + rr * math.sin(b0)), (cx + rr * math.cos(b1), cy + rr * math.sin(b1))]
-            B.vlak(steen, [(*pts0[0], z_kraag - 1.0), (*pts0[1], z_kraag - 1.0), (*pts0[1], z_kraag - 0.5), (*pts0[0], z_kraag - 0.5)])
-        # spleetramen
-        for (zv, hv) in ((z_kraag * 0.38, 1.1), (z_kraag * 0.68, 1.1), (z_kraag + (z_goot - z_kraag) * 0.35, 1.0)):
-            for ang in (-math.pi / 2 - 0.5, -math.pi / 2 + 0.6):
-                rr = (rb if zv > z_kraag else r) + 0.03
-                w = 0.14 / rr
-                B.vlak("glas", [(cx + rr * math.cos(ang - w), cy + rr * math.sin(ang - w), zv), (cx + rr * math.cos(ang + w), cy + rr * math.sin(ang + w), zv),
-                                (cx + rr * math.cos(ang + w), cy + rr * math.sin(ang + w), zv + hv), (cx + rr * math.cos(ang - w), cy + rr * math.sin(ang - w), zv + hv)])
-        # pinakel met windvaan
-        B.paal("gietijzer", cx, cy, z_spits - 0.3, z_top, 0.035, 5)
-        B.ring("lood", cx, cy, 0.16, z_spits + 0.25, 0.0, z_spits + 0.6, 6)
-        B.ring("lood", cx, cy, 0.0, z_spits - 0.05, 0.16, z_spits + 0.25, 6)
-        zt = z_top - 0.45
-        B.vlak("gietijzer", [(cx, cy, zt), (cx + 0.45, cy, zt + 0.02), (cx + 0.45, cy, zt + 0.28), (cx, cy, zt + 0.3)])
-        # twee kleine dakkapellen op de spits
-        hs = z_spits - z_goot
-        for ang in (-math.pi / 2, math.pi / 2, 0, math.pi):
-            zz = z_goot + hs * 0.22
-            rr = (rb + 0.25) * (1 - 0.22)
-            dakkapel(B, cx + rr * math.cos(ang), cy + rr * math.sin(ang), zz, (math.cos(ang), math.sin(ang), 0), b=0.4, h=0.5, diep=0.5)
+def toren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, **kw):
+    """Een van de drie torens. De opbouw staat in bouwlib/torens/: één bestand per toren, de spits in spits.py.
+
+    Welke toren het is, volgt uit het gekozen bouwdeel (B.kies): traptoren, linkerpaviljoen (zuidtoren) of
+    rechterpaviljoen (noordtoren). Zo blijft de aanroep in station.py gelijk."""
+    from .torens import PER_BOUWDEEL
+    naam = next((k for k, v in B.delen.items() if v is B.v), None)
+    if naam not in PER_BOUWDEEL:
+        raise ValueError(f"toren(): geen toren bij bouwdeel {naam!r}; kies eerst een van {sorted(PER_BOUWDEEL)}")
+    PER_BOUWDEEL[naam](B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, **kw)

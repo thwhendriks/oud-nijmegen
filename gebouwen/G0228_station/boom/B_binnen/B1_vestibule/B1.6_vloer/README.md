@@ -25,6 +25,8 @@ Werkuitsneden (lokaal, niet in git): `t10_middenbeuk_vloer.jpg`, `t10_achter_lin
 | F65730 | 1895 | dambord met laag contrast; rond de zuilvoet breekt het patroon (W14) | patroon, contrast |
 | F65731 | 1892 | vloer bij de bouw | patroon |
 | HUA-beeldbank 152535 | 1945-1947 | vloer met lichte platen | toestand tot 1944 |
+| F65729 | 1895 | dambord met laag contrast, schuin van boven; achtkantige getrapte zuilvoet | contrast (W36) |
+| HUA-beeldbank 152534 | 1913 of eerder | dambord van lichte en donkere platen, in de lengte van de hal gezien | richting van het patroon (W36) |
 
 ## Wat we weten
 
@@ -41,9 +43,10 @@ Werkuitsneden (lokaal, niet in git): `t10_middenbeuk_vloer.jpg`, `t10_achter_lin
 
 ## Waarnemingen
 
-| Nr | Wat | Plek op F65730 | Waarom |
+| Nr | Wat | Foto en plek | Waarom |
 |---|---|---|---|
-| W14 | Rond de zuilvoet breekt het vloerpatroon: door het midden van de zuil loopt een andere strook | x 845-1360, y 2355-2563 | klopt met 959-3210: de band van 0,92 m langs elke zuilas |
+| W14 | Rond de zuilvoet breekt het vloerpatroon: door het midden van de zuil loopt een andere strook | F65730, x 845-1360, y 2355-2563 | klopt met 959-3210: de band van 0,92 m langs elke zuilas |
+| W36 | Een dambord van lichte en iets donkere platen, met laag contrast. Op F65729 lijkt het diagonaal door het schuine standpunt; op 152534 lopen de voegen evenwijdig aan de as van de hal. | F65729, x 1000-2448, y 2200-2844; 152534, onderste derde | richting en contrast van het patroon; toets aan 959-3210 |
 
 ## Het model nu
 

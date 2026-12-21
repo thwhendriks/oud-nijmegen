@@ -58,7 +58,8 @@ dubbele gebouwnamen samenvoegen, een status bijwerken.
 - **Noem je bron.** Een bewering zonder bron wordt niet overgenomen.
   Een eigen herinnering is ook een bron: zeg het er dan bij.
 - **Weet je het niet zeker? Schrijf dat op.** Gebruik betrouwbaarheid C.
-- **Voeg geen archieffoto's toe.** Zet een link of een documentnummer.
+- **Voeg geen archieffoto's toe.** Zet een link of een documentnummer. Alleen een vergelijkingsbeeld
+  voor een review mag een uitsnede bevatten, via `scripts/review_beelden.py` (zie `AGENTS.md`).
 - **Houd je aan het peiljaar 1935-1939.**
 - **Los je een beperking op? Werk BEPERKINGEN.md bij** in dezelfde wijziging.
 - **Eén persoon per regel.** Staat er een naam in `opgepakt_door`, overleg dan eerst.

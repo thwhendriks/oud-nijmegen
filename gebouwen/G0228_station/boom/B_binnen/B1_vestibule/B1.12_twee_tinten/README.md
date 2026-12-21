@@ -22,6 +22,7 @@ bepaalt het karakter van de ruimte.
 | F65730 | 1895 | het hele beeld (W12) | samenhang |
 | F65733 | 1892 | gewelfribben met lichtere lint- en stootvoegen | ribben |
 | HUA-beeldbank 152535 | 1945-1947 | banden en blokken nog zichtbaar | **bestonden tot 1944** |
+| F65729 | 1895 | bogen, pijlers en nissen van dichtbij | verschil tussen grote en kleine bogen (W28) |
 
 ## Wat we weten
 
@@ -40,6 +41,7 @@ bepaalt het karakter van de ruimte.
 | Nr | Wat | Bron | Waarom |
 |---|---|---|---|
 | W12 | Wanden met horizontale donkere banden, bogen met afwisselend lichte en donkere blokken, pijlers met donkere lagen | F65730, F33161, F65731 | bepaalt het karakter van de hal; nu vlak en licht in het model |
+| W28 | De grote bogen tussen zuilen en wanden zijn van lichte steen met een getande rug, zonder donkere blokken. De kleine bogen (de nissen met schilderingen, de wapennis, de gaanderij) hebben afwisselend lichte en donkere blokken. Boven de kapitelen: een kern van donkere baksteen met lichte blokken om de circa zes lagen. | F65729 | verfijnt W12: niet elke boog heeft donkere blokken; toets aan F33161 |
 
 ## Het model nu
 

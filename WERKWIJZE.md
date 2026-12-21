@@ -27,8 +27,12 @@ boom van taken waar bijdragers met hun eigen AI-modellen aan kunnen werken.
 4. **Interpretatie is zichtbaar.** Wat niet uit een bron komt, krijgt betrouwbaarheid C en staat op de
    taakkaart en in het logboek.
 5. **Elke taak eindigt met een toets.** Het model naast de tekening op dezelfde schaal
-   (`scripts/aanzichten.py`), en een render naast de foto vanaf hetzelfde standpunt.
-6. **Archiefmateriaal komt nooit in git.** Verwijs met het archiefnummer en de uitsnede.
+   (`scripts/aanzichten.py`), en een render naast de foto vanaf hetzelfde standpunt. Die
+   vergelijkingen staan als beelden in de pull request (`scripts/review_beelden.py`), zodat de
+   beoordelaar zonder de code te lezen ziet of het klopt.
+6. **Archiefmateriaal komt nooit in de code.** Verwijs met het archiefnummer en de uitsnede. Alleen de
+   branch `review-beelden` mag vergelijkingen met een tekening of foto bevatten, met de bron erbij;
+   die branch wordt nooit samengevoegd en kan in één keer leeg als een rechthebbende bezwaar maakt.
 
 ## Rollen
 
@@ -105,6 +109,19 @@ boom. Ze staan op het projectbord van het gebouw (GitHub Projects), met een weer
 status. Zolang dat bord er niet is, staat de volgorde in `gebouwen/<map>/VOLGORDE.md`.
 
 - Een bouwer meldt in het issue dat hij de taak oppakt, en werkt op een eigen branch.
+- **Status op het bord.** Een bouwer houdt de status van zijn issue bij met `scripts/issue_status.py`:
+
+  | Status | Betekenis | Wie zet hem |
+  |---|---|---|
+  | Todo | nog niet begonnen, of teruggegeven | het bord (nieuw issue), of de bouwer die stopt |
+  | In Progress | iemand werkt eraan | de bouwer, bij het oppakken |
+  | Review nodig | het werk is af, de pull request (met `Closes #<nummer>`) staat open | de bouwer, bij het opleveren |
+  | Done | goedgekeurd en samengevoegd | de beoordelaar, of GitHub bij het sluiten van het issue |
+
+  Zo ziet de beoordelaar in één weergave wat er op hem wacht.
+- **Reviewopmerkingen gaan naar de agent die het werk deed**, met zijn context. Een Claude-agent in de
+  Claude-app koppelt zijn pull request aan zijn sessie en zet Auto-fix aan; de app maakt hem wakker bij
+  elke opmerking. Voor andere agents volgt een regeling. Zie `AGENTS.md`, "Reviewopmerkingen".
 - Gaat een taak bij nader inzien over meer dan één onderdeel, splits hem dan in de boom voordat je begint.
 
 ## Waarnemingen

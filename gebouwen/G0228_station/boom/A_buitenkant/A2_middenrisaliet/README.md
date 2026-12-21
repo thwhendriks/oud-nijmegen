@@ -29,6 +29,7 @@ onderzoeker van de plattegrond `z_tochtportaal.jpg`, `3205_risaliet_x3560_y2450.
 | GN11218, GN11219 | 1935 | ingang en luifelklok van dichtbij | details (ronde 19) |
 | F33027 | 1930 | topgevel van onderaf, met feestversiering | topgevel |
 | F45955 | 1930 | middenbouw frontaal | controle |
+| F65729 | 1895 | het hoge raam van binnen: twee lichten met kleine rechthoekige ruitjes; ervoor een smal balkon | glasverdeling (W30 in B1.1, W23 in B1.3) |
 
 ## Wat we weten
 

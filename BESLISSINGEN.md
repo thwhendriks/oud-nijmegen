@@ -21,6 +21,11 @@ Dat moet per pand worden aangetoond.
 
 **B4. Geen archieffoto's als textuur, geen afbeeldingen in de repository.** (19-12-2026)
 Reden: de rechten verschillen per record.
+Herzien op 21-12-2026: één uitzondering. De branch `review-beelden` mag vergelijkingen van het model met
+een tekening of foto uit het archief bevatten, met de bron in het bijschrift, zodat een pull request
+zonder de code te lezen te beoordelen is, ook op een telefoon. Die branch wordt nooit samengevoegd en kan
+in één keer leeg als een rechthebbende bezwaar maakt. In de code (`main` en de taakbranches) blijft B4
+gelden. Zie `scripts/review_beelden.py`.
 
 **B5. Deze repository is de bron van waarheid, in CSV en Markdown.** (19-12-2026)
 Reden: leesbaar op GitHub, bewerkbaar zonder speciale software, wijzigingen zijn te volgen.
