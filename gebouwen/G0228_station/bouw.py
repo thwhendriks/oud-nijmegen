@@ -78,6 +78,11 @@ def main():
     omgeving.bouw_omgeving(B, g)
     betr = {d["naam"]: d["betrouwbaarheid"] for d in delen}
     objs = render.maak_objecten(B, betr, klei=a.klei)
+    # echte leien, alleen in de renderscène: niet in de GLB, niet gebakken (bouwlib/leien.py)
+    leien_obs = []
+    if not a.klei and a.detail >= 2:
+        from bouwlib import leien
+        leien_obs = leien.maak(B, next(d for d in delen if d["naam"] == "luifel"))
     nvlak = sum(len(o.data.polygons) for o in objs.values())
     ndrie = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs.values())
     bouwtijd = time.time() - t0
@@ -118,11 +123,15 @@ def main():
     if a.blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(a.blend))
     if a.betrouwbaarheid or a.alles:
+        if leien_obs:
+            leien.verberg(leien_obs)
         oud = render.kleur_betrouwbaarheid(objs)
         sp = sps[g.get("betrouwbaarheidskaart", {}).get("standpunt", "eindrender")]
         render.camera(scene, sp, breed)
         tijden["betrouwbaarheid.png"] = render.render(scene, os.path.join(a.uit, "betrouwbaarheid.png"))
         render.herstel_materialen(objs, oud)
+        if leien_obs:
+            leien.verberg(leien_obs, False)
     if a.web or a.alles:
         # als laatste: het bakken duurt het langst
         from bouwlib import uitvoer
@@ -135,6 +144,8 @@ def main():
         for naam in licht.delen:
             objs[naam].hide_render = True
         objs.update(render.maak_objecten(licht, betr, klei=a.klei))
+        if leien_obs:
+            leien.verberg(leien_obs)
         uitvoer.bak_en_schrijf_web(scene, objs, g, os.path.join(a.uit, "station_web.glb"), samples=a.baksamples, schaal=a.bakschaal)
     print(f"KLAAR: bouwtijd {bouwtijd:.1f} s, rendertijden {', '.join(f'{k} {v:.0f} s' for k, v in tijden.items())}, totaal {time.time() - t0:.0f} s")
 
