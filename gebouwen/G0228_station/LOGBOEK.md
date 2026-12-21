@@ -1082,3 +1082,29 @@ nog zichtbaar. Volgende stap is de vloer opnieuw uitzetten op 959-3201.
 
 Werktijd circa 4 minuten. Blender 5.3.1, bouwen 1,0 en 0,9 s, Cycles op
 Metal 37 en 21 s, beide sneden samen circa 4 s.
+
+### Eerste inpassing en bijsturing
+
+Op 959-3201 de scan 0,93° rechtgezet en de buitenlijn op 29,5 px/m
+gevolgd. De gebogen banden lopen door tot de bijgebouwen (B). De dubbele
+lijn is ongeveer 22 cm breed. De strook voor het douanegebouw en de
+zuidvleugel kreeg klinkers, de rest van de rijbaan keien. De opschriften
+op het blad zijn duidelijk (A), de begrenzing en kleur in het peiljaar
+zijn geschat (C). De bestrating is procedureel.
+
+In plaats van de ovaal nu een voorplein dat aan de drie bordessen aansluit.
+WE1 op GN8177 geeft de doorslag voor de doorlopende tegels in het midden.
+Op F67796 en KLM 809779 lijkt er wel een donkere strook langs de hele gevel
+te lopen. De rijbanen blijven langs de vleugels open (WE2). De oude band
+rond de bordessen ligt als vlakke strook in de tegels (C).
+
+De band op GN8177 knikt. Bij 26 metingen langs de voet week de proef
+gemiddeld 1,4 px af en maximaal 3,8 px op 3972 px breedte. Na vergelijking
+de schuine zijde bijgesteld en de opstaande kant donkerder gemaakt.
+De bocht bij het douanegebouw lag in de overlay te ver naar rechts en is
+0,25 m naar het zuiden verlegd. De peilen in AP zijn niet overgenomen.
+Straatpeil is z = 0 en de opstap van 9 cm volgt uit de foto (C).
+
+Blender 5.3.1, eerste inpassing 1,3 s bouwen, GN8177 op 960 px 17 s met
+Cycles op Metal, snede circa 2 s. Volgende stap is de bijstelling toetsen
+met de luchtfoto, GN8177 en een proef van de webuitvoer.

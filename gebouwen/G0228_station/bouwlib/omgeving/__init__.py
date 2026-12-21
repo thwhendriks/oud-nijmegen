@@ -10,7 +10,7 @@ from .straten import bouw_straten
 
 def bouw_omgeving(B, G):
     o = G["omgeving"]
-    bouw_plein(B, o)
+    bouw_plein(B, G)
     bouw_straten(B, o)
     bouw_noordeiland(B, o)
     if B.detail == 0:
