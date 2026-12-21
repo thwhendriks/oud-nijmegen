@@ -323,7 +323,7 @@ async function ladeZone(zone) {
       }));
     }
     materialenPerGroep[naam] = mat;
-    if (info.wijzer) wijzers.push({ mesh, ...info.wijzer, rust: mesh.quaternion.clone() });
+    if (info.wijzer) wijzers.push({ mesh, ...info.wijzer, basis: mesh.matrix.clone() });
     if (info.soort === 'lm') loopbaar.push(mesh);
   }
   teLaden += lms.length;
@@ -505,12 +505,18 @@ function tijdNu() {
 }
 function zetWijzers(minutenTotaal) {
   // minutenTotaal: minuten sinds 12 uur (0..720), mag een breuk zijn tijdens de sprong
+  // Draaien om het hart van de klok (draaipunt uit scene.json). Niet om de oorsprong van het object: bij het
+  // inpakken krijgt die een verschuiving en schaal van de kwantisering.
+  const p = new THREE.Vector3(), naar = new THREE.Matrix4(), terug = new THREE.Matrix4(), draai = new THREE.Matrix4();
   for (const w of wijzers) {
     const stand = w.rol === 'uur' ? minutenTotaal / 60 : (minutenTotaal % 60) / 5;     // in uren op de wijzerplaat
     const hoek = -(stand - w.stand_uur) * Math.PI / 6;                                   // met de klok mee, gezien van voren
-    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3().fromArray(w.as).normalize(), hoek);
-    w.mesh.quaternion.copy(q).multiply(w.rust);
-    w.mesh.updateMatrix();
+    p.fromArray(w.draaipunt);
+    draai.makeRotationAxis(new THREE.Vector3().fromArray(w.as).normalize(), hoek);
+    naar.makeTranslation(p.x, p.y, p.z);
+    terug.makeTranslation(-p.x, -p.y, -p.z);
+    w.mesh.matrix.copy(naar).multiply(draai).multiply(terug).multiply(w.basis);
+    w.mesh.matrixWorldNeedsUpdate = true;
   }
 }
 let klokGekeken = 0;

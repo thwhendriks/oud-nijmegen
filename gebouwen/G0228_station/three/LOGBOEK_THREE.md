@@ -191,3 +191,77 @@ Gevraagd in #1 of de publicatiestap van de demopagina `three/` laat staan; nog g
   Daardoor wijken de beelden van het plein ook in de opbouw af.
 - Glas-in-lood buiten spiegelt alleen lucht en plein, niet het station zelf.
 
+
+## Ronde 2 — 2026-12-21, Claude Opus 5.5
+
+Aanleiding: Tim zag in de hal wolken en lichte lijntjes langs ribben en bogen. Een andere sessie las de
+code mee en gaf vijf mogelijke oorzaken en twee voorstellen om de bouw te versnellen. Alles hieronder is
+gemeten, niet aangenomen.
+
+### Wat het was
+
+- **Lichte lijntjes langs ribben en bogen**: live zonlicht. Met de zon uit verdwenen ze. three.js tekent
+  standaard alleen de achterkant van een vlak in de schaduwkaart, en daken en gewelven zijn enkele vlakken:
+  de zon viel door het dak en scheerde langs de zijkanten van de ribben. Nu `shadowSide = DoubleSide`;
+  buiten geen schaduwacne gezien (topgevel, onder de luifel).
+- **Wolken**: niet de kleurverhouding van de lichtkaart (de grove variatie daarvan is 2–6%), maar het licht
+  zelf (28–64%). Vergeleken met een referentiebak van 1024 monsters (muren en gewelf) is de grove verdeling
+  bij 192 monsters al echt licht: correlatie 0,999 tot 1,0 op schaal van een meter. Dat is zonlicht dat via de
+  vloer terugkaatst. Op ongeveer 0,4 m bleef wel ongeveer 15% ruis over, en die haalt de denoiser niet weg.
+  Nu: 512 monsters voor de lichtkaarten van de hal (licht per hoekpunt blijft op 192 en wordt met de buren
+  gemiddeld), OIDN met een normaalkanaal (gebakken in objectruimte; geen albedo, want de kaart bevat licht),
+  1,5 texel vervaging binnen. RTLightmap van OIDN is niet gebruikt: dat kan alleen met de losse
+  `oidnDenoise`, en daarvoor moet iets geïnstalleerd worden.
+- **ETC1S op de hal**: na contrastrekken blokjes van 4 × 4 op het gewelf (gemiddeld 3,7 tegen 2,8 stappen
+  fout voor UASTC). De lichtkaarten van de hal gaan nu als UASTC.
+- **Slecht gepakte lichtkaarten buiten**: lijsten en profielen hebben elk een marge van 3 texels; de eilanden
+  krompen en de kaart bleef leeg. Nu wordt na het pakken de bedekking gemeten en wordt de kaart groter (met
+  een kleinere marge) zolang minder dan een zesde gevuld is: natuursteen van 2% naar 23% (2048 px),
+  gietijzer van 1% naar 30% (1024 px).
+
+### Bouwtijd
+
+Elke stap logt nu zijn tijd (`STAP …`). De bouw van ronde 2 (71 minuten):
+
+| stap | tijd |
+|---|---|
+| scène, verdelen en UV's | 354 s (het herpakken kost hier tijd) |
+| tegels | 564 s, 5 uit de cache |
+| licht bakken | 3182 s (de hal op 512 monsters: 1828 s voor fase A binnen) |
+| ontruisen | 70 s |
+| lichtkaarten samenstellen | 105 s |
+| rondom-beelden | 50 s |
+| export en lichte versie | 10 s |
+
+Tegelcache: `three/cache/tegels/` (niet in git). Sleutel: een hash van alle knopen van het materiaal (met
+instellingen, invoerwaarden, kleurverlopen, groepen en verbindingen) en de bakinstellingen (maat, coord,
+px, samples). `THREE_TEGELS_OPNIEUW=1` bakt alles opnieuw; `TEGEL_VERSIE` in `three_uitvoer.py` ophogen
+maakt de hele cache oud. Een aparte scène om tegels in te bakken levert weinig op (klaarzetten per bakstap
+≤ 1 s) en is niet gedaan.
+
+Voor proeven: `THREE_INSTELLINGEN=<ander toml-bestand>` (bijvoorbeeld meer monsters) en
+`THREE_DEBUG=<map>` (bewaart per groep de ruwe bakken als `.npz`).
+
+### Gevolg voor de download
+
+Volle stand ≈ 37 MB (was 32): de grotere lichtkaarten buiten en UASTC in de hal. Live gemeten: 37,1 MB in
+3,6 s, eerste beeld na 1,3 s. Lichte stand ≈ 15 MB.
+
+### De klok loopt
+
+Op verzoek van Tim: de klok op de pleinluifel geeft de tijd in Nijmegen aan (`Europe/Amsterdam`, ook
+voor bezoekers in een andere tijdzone). De minuutwijzer verspringt elke minuut in een derde seconde, met een
+klein naveren, zoals een slaafklok op een station; de uurwijzer schuift mee. In de bron (`gebouw.toml`,
+`klok_uren = 1`, `klok_minuten = 0`) staan de wijzers op één uur; dat blijft de stand in Blender en in de
+renders.
+
+Hoe: `uurwerk.py` blijft ongewijzigd. `three_uitvoer.wijzers_los` haalt de wijzers na het verdelen uit hun
+groepen op hun diepte voor de wijzerplaat (uurwijzer 0,123 m, minuutwijzer 0,140 m, het koperen hart 1 mm
+daarvoor; de maten uit `uurwerk.wijzers`) en maakt er vier objecten van, met het hart van de klok als
+draaipunt (x 0,000 m, z 5,90 m, gevonden uit de witte schijf). `scene.json` geeft per wijzer rol,
+draaipunt, as en de stand in het model. De kijker draait om dat draaipunt, niet om de oorsprong van het
+object: bij het inpakken krijgt die een verschuiving en schaal van de kwantisering. Getest: 15:04 stond goed,
+en bij 15:05 → 15:06 draaide de minuutwijzer precies 6° met de klok mee. Beeld: `vergelijking/tweede_klok.jpg`.
+
+Bouwtijd met alle tegels uit de cache: 67 minuten (tegels 172 s, alleen nog de twee eigen texturen van de
+tegelvloer en het luifeldak; licht bakken 3294 s).
