@@ -1,0 +1,21 @@
+name: Ik zag een mooi 3D-voorbeeld
+description: Deel een three.js- of ander 3D-project waar dit project van kan leren. Een link is genoeg.
+title: "Inspiratie: "
+labels: ["inspiratie"]
+body:
+  - type: markdown
+    attributes:
+      value: Dank je. Een agent leest het voorbeeld en zet wat we ervan kunnen leren in de map `inspiratie/`.
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: De website, de repository, of allebei.
+      placeholder: "Bijvoorbeeld https://github.com/..."
+    validations:
+      required: true
+  - type: textarea
+    id: opviel
+    attributes:
+      label: Wat viel je op?
+      description: "Bijvoorbeeld: het licht binnen, hoe snel het laadt, hoe het op een telefoon werkt. Leeg laten mag ook."

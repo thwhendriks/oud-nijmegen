@@ -62,6 +62,13 @@ als een issue daarom vraagt.
 Zie `gebouwen/README.md` en het voorbeeld in `gebouwen/_sjabloon/gebouw.toml`.
 Blender leest TOML met `tomllib`; installeer daarvoor niets.
 
+## Inspiratie
+
+In `inspiratie/` staan fiches over three.js- en andere 3D-projecten waar dit project van kan
+leren. Lees het overzicht in `inspiratie/README.md` voordat je een techniek kiest voor licht,
+materiaal, laden of bediening in de browser. Deelt de gebruiker een link naar zo'n voorbeeld,
+of staat er een issue met "Inspiratie:" in de titel, volg dan de werkwijze in dat bestand.
+
 ## Handige feiten
 
 - De machine is een Mac mini M1 (2020). Render met Cycles op Metal.

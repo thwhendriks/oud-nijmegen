@@ -50,6 +50,7 @@ architectuur in de stad.
 | `data/afgeleid/` | Lijsten met archiefrecords per gebied (links naar het archief) |
 | `data/bron/` | Plek voor het bronbestand van het archief (niet in git) |
 | `onderzoek/` | Verslagen van onderzoek, met cijfers |
+| `inspiratie/` | Fiches over three.js- en andere 3D-projecten om van te leren |
 | `scripts/` | Scripts die de inventaris uit de brondata bouwen |
 
 ## De 7 gebieden
