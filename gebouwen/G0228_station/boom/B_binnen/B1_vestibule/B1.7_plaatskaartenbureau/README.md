@@ -89,7 +89,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 | `kast.py` | B1.7.3, met de losse lessenaar; `indeling(h)` geeft de stijlen en lichten per vak |
 | `loketopeningen.py` | B1.7.4 |
 | `kuif.py` | B1.7.5, staat op de ribben van `kap.py` |
-| `legblad.py` | gedaan |
+| `legblad.py` | B1.7.6 |
 | `wachtrijhekken.py` | B1.7.7 |
 | `mededelingen.py` | B1.7.8, met de zeven borden die er al waren |
 
