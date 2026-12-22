@@ -633,6 +633,24 @@ en papieren vielen al goed. Bij de kap en de kuif bleek verbetering mogelijk.
 - **Eindtoets van het geheel:** de plattegrond ligt op 959-3210 (front, blad, loketten, schotten, hekken) en de randen
   liggen op F65730, met het bureau 8 cm naar achteren. De lessenaar staat alleen op ZN36252, niet op F65730 en F65729.
 
+## 22 december 2026 · Claude (Claude Code) · B1.8 tochtportaal (issue 118)
+
+- **Hoogte:** 3,44 m in plaats van 2,78 m. Gemeten op F65729, F33161 en F65731 en gemiddeld.
+- **Indeling:** stijlen en vakken uit 959-3210. Naast elke dubbele deur een vast vak, met twee lichten per vak en per
+  deurblad, en drie in de schuine kant. Glas met een roede, een regel met lijst, bovenlichten en dichte panelen.
+- **Kroon:** tandlijst, fries en kantelen (F65731, F65729). In 1892 stond hij er al.
+- **Dak:** planken evenwijdig aan de gevel (959-3211).
+- **Middendeuren dicht**, zoals op F33161. Ze stonden open voor een ingangsbeeld. De messing grepen zijn weg: op geen foto te
+  zien.
+- **Eerst fout:** het portaal leek 0,14 m te moeten opschuiven naar de zuilen, want zo staat het op 959-3210. F33161 en F65731
+  passen beter op de oude plek. Het is blijven staan.
+- **Nog niet goed:** op F65729 staan de lichten 19 tot 60 px verder naar rechts dan in het model. De oorzaak is niet gevonden.
+- **Glas:** het portaalglas is in Blender iets mat, op de foto's is het helder. Het heldere loketglas staat niet in de glaslijst
+  van de kijker (`three/instellingen.toml`) en zou daar dicht worden. Dat valt buiten dit issue.
+- **Gevonden, niet opgelost:** de bovenlichten in de voorwand zitten in het model ongeveer 1 m te laag (bovenkant 3,9 m tegen
+  4,7 en 5,0 m op F33161). Het hogere portaal verbergt ze nu. Dat hoort bij de buitengevel; er is nog geen issue voor.
+- 12.120 driehoeken (was 6.406). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7 foto's leidend (issue 15)
 
 De gebruiker heeft beslist: waar de foto's en de tekening elkaar tegenspreken, volgt het plaatskaartenbureau de foto's.
@@ -666,21 +684,3 @@ Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
   en daar staat niets. Hij blijft dus weg.
 - **Hoekloketten:** beide zijn op een foto dicht te zien, rechts op F65730 en links op ZN36252.
 - De twee deuren in de zuidwand van het model komen van dezelfde vergissing. Dat hoort bij B1.2 en is daar gemeld.
-
-## 22 december 2026 · Claude (Claude Code) · B1.8 tochtportaal (issue 118)
-
-- **Hoogte:** 3,44 m in plaats van 2,78 m. Gemeten op F65729, F33161 en F65731 en gemiddeld.
-- **Indeling:** stijlen en vakken uit 959-3210. Naast elke dubbele deur een vast vak, met twee lichten per vak en per
-  deurblad, en drie in de schuine kant. Glas met een roede, een regel met lijst, bovenlichten en dichte panelen.
-- **Kroon:** tandlijst, fries en kantelen (F65731, F65729). In 1892 stond hij er al.
-- **Dak:** planken evenwijdig aan de gevel (959-3211).
-- **Middendeuren dicht**, zoals op F33161. Ze stonden open voor een ingangsbeeld. De messing grepen zijn weg: op geen foto te
-  zien.
-- **Eerst fout:** het portaal leek 0,14 m te moeten opschuiven naar de zuilen, want zo staat het op 959-3210. F33161 en F65731
-  passen beter op de oude plek. Het is blijven staan.
-- **Nog niet goed:** op F65729 staan de lichten 19 tot 60 px verder naar rechts dan in het model. De oorzaak is niet gevonden.
-- **Glas:** het portaalglas is in Blender iets mat, op de foto's is het helder. Het heldere loketglas staat niet in de glaslijst
-  van de kijker (`three/instellingen.toml`) en zou daar dicht worden. Dat valt buiten dit issue.
-- **Gevonden, niet opgelost:** de bovenlichten in de voorwand zitten in het model ongeveer 1 m te laag (bovenkant 3,9 m tegen
-  4,7 en 5,0 m op F33161). Het hogere portaal verbergt ze nu. Dat hoort bij de buitengevel; er is nog geen issue voor.
-- 12.120 driehoeken (was 6.406). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
