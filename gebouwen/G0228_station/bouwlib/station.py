@@ -4,7 +4,7 @@ Elke functie bouwt één bouwdeel. De hoofdmaten komen uit gebouw.toml; wat hier
 als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 """
 import math
-from . import penanten
+from . import middenbouw_dak, penanten
 from .pleinluifel import luifel
 from .pleinramen import tweelicht
 from .topgevel import afdek, boogfries, knip_omtrek, kruisbloem, risalietgevel, schijf
@@ -272,35 +272,11 @@ def middenbouw(B, D):
     gevel(B, sr_, "baksteen", 0, dp, 0, zg, [], banden)
     kroonlijst(B, sr_, 0, dp, zg)
 
-    # hoofddak: steil, met een plat erboven. Wat onder het dwarsdak van het risaliet valt wordt weggeknipt.
-    i_dak = B.merk()
-    (ins, insz), znok = schilddak(B, "lei", xl - 0.3, xr + 0.3, -0.3, dp + 0.3, zg, m["dakhelling_graden"], zn, helling_zij=m["dakhelling_zij_graden"])
-    # Het dwarsdak heeft zijn eigen goot en een knik bij de dakvoet (doorsnede GH).
+    # het dak: twee kappen met een zakgoot ertussen (959-3204, doorsnede GH), zie middenbouw_dak.py
+    dak = middenbouw_dak.Dak(m, r)
+    middenbouw_dak.hoofddak(B, dak)
     zw_, hw = r["dwarsdak_goot_m"], r["dwarsdak_half_m"]
-    xk_, zk_ = r["dwarsdak_knik_m"]
     xm = (rl + rr) / 2
-    knip_buiten(B, i_dak, [((rl, 0, 0), (-1, 0, 0)), ((rr, 0, 0), (1, 0, 0))] + [
-        ((xm + s * x, 0, z), (s * dz, 0, dx)) for s in (-1, 1)
-        for x, z, dx, dz in ((hw, zw_, hw - xk_, zk_ - zw_), (xk_, zk_, xk_, znr - zk_))])
-    xv = xk_ * (1 - (znok - zk_) / (znr - zk_))   # waar het dwarsdak door het plat van het hoofddak steekt
-    nokkam(B, (xl - 0.3 + insz, -0.3 + ins, znok), (xm - xv, -0.3 + ins, znok))
-    nokkam(B, (xm + xv, -0.3 + ins, znok), (xr + 0.3 - insz, -0.3 + ins, znok))
-    if B.detail >= 1:
-        t_ = math.tan(math.radians(m["dakhelling_graden"]))
-        zk = zg + 1.0
-        yk = -0.3 + (zk - zg) / t_
-        for xk in m["dakkapellen_x_m"]:
-            dakkapel(B, xk, yk, zk, VOOR)
-        for (x, y, z0, z1) in m["schoorstenen"]:
-            schoorsteen(B, x, y, z0, z1)
-        # dakkapellen met puntdak op de zijschilden (doorsnede GH)
-        tz = math.tan(math.radians(m["dakhelling_zij_graden"]))
-        zkz = zg + 1.3
-        for yk_ in m.get("zijdakkapellen_y_m", []):
-            dakkapel(B, xl - 0.3 + (zkz - zg) / tz, yk_, zkz, LINKS, b=1.7, h=1.7, diep=2.2)
-            dakkapel(B, xr + 0.3 - (zkz - zg) / tz, yk_, zkz, RECHTS, b=1.7, h=1.7, diep=2.2)
-        for x in (xl - 0.3 + insz, xr + 0.3 - insz):
-            pinakel(B, x, -0.3 + ins, znok, 0.18, 1.1, "gietijzer", bol=False)
 
     # bordessen: één voor het risaliet en één voor elke zij-ingang
     if B.detail >= 1:
@@ -339,18 +315,9 @@ def middenbouw(B, D):
         boogfries(B, s2, *uu(0.42, rv - 0.6), zw_ - 0.7, stap=0.36, d=0.05)
         penanten.arm(B, s2, *uu(rv - za["diepte_m"][1], rv - za["diepte_m"][0]), za["uitsteek_m"], za["versnijding_m"],
                      r["kraag_m"][0], lagen, r["penant_plint"])
-    # dwarsdak van de topgevel aan het plein tot die aan het perron. Wat binnen het hoofddak valt wordt weggeknipt.
-    i_dw = B.merk()
+    # dwarsdak van de topgevel aan het plein tot die aan het perron, tot aan de kappen
     ya = dp + ach.get("voorsprong_m", 0.0)
-    yv = -rv + r["topgevel_dik_m"]
-    B.vlak("baksteen", [(rl, ya, zg), (rl, ug, zg), (rl, ug, zw_), (rl, ya, zw_)])
-    B.vlak("baksteen", [(rr, ug, zg), (rr, ya, zg), (rr, ya, zw_), (rr, ug, zw_)])
-    for (x0, z0), (x1, z1) in (((hw, zw_), (xk_, zk_)), ((xk_, zk_), (0, znr))):
-        B.vlak("lei", [(xm - x0, ya, z0), (xm - x0, yv, z0), (xm - x1, yv, z1), (xm - x1, ya, z1)])
-        B.vlak("lei", [(xm + x0, yv, z0), (xm + x0, ya, z0), (xm + x1, ya, z1), (xm + x1, yv, z1)])
-    t_ = math.tan(math.radians(m["dakhelling_graden"]))
-    knip_buiten(B, i_dw, [((0, -0.3, zg), (0, -t_, 1)), ((0, dp + 0.3, zg), (0, t_, 1)), ((0, 0, znok), (0, 0, 1))])
-    nokkam(B, (xm, -rv + 0.4, znr), (xm, ya - 0.4, znr))
+    middenbouw_dak.dwarskap(B, dak, -rv + r["topgevel_dik_m"], ya, ug, -rv + 0.4, ya - 0.4)
 
     # ---- traptoren
     B.kies("traptoren")

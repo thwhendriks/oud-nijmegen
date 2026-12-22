@@ -7,11 +7,14 @@ volgt uit de bouwdelen, zodat een gewijzigde maat vanzelf doorwerkt.
 
 import math
 
+from .middenbouw_dak import Dak
+
 
 def punten(D):
     m, r, t, l = D["middenbouw"], D["middenrisaliet"], D["traptoren"], D["luifel"]
     lv, rv_, lp, rp = D["linkervleugel"], D["rechtervleugel"], D["linkerpaviljoen"], D["rechterpaviljoen"]
     rv = r["voorsprong_m"]
+    dak = Dak(m, r)
     P = {
         "top.leeuw": (0, -rv, r["hoogte_leeuw_m"]),
         "top.punt": (0, -rv, r["hoogte_top_m"]),
@@ -23,8 +26,8 @@ def punten(D):
         "midden.goot_links": (m["x_links_m"], 0, m["hoogte_goot_m"]),
         "midden.goot_rechts": (m["x_rechts_m"], 0, m["hoogte_goot_m"]),
         "midden.voet_links": (m["x_links_m"], 0, 0),
-        "midden.nok_links": (m["x_links_m"] + 2.0, 2.95, m["hoogte_nok_m"]),
-        "midden.nok_rechts": (m["x_rechts_m"] - 2.0, 2.95, m["hoogte_nok_m"]),
+        "midden.nok_links": (-dak.xnok, dak.nok[0], dak.g + dak.n),
+        "midden.nok_rechts": (dak.xnok, dak.nok[0], dak.g + dak.n),
         "toren.spits": (t["x_m"], t["y_m"], t["hoogte_spits_m"]),
         "toren.top": (t["x_m"], t["y_m"], t["hoogte_top_m"]),
         "toren.goot": (t["x_m"], t["y_m"], t["hoogte_goot_m"]),

@@ -1,13 +1,13 @@
 """Interieur G0228. De schil blijft apart, ook bij het exporteren."""
 import time
 import tomllib
-from math import radians, tan
 from pathlib import Path
 import bpy
 from mathutils import Vector
 from . import interieur_detail, interieur_gewelf
 from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen, interieur_uitvoer
 from . import plaatskaartenbureau
+from .middenbouw_dak import Dak
 
 
 class KijkerBouwer(geo.Bouwer):
@@ -316,12 +316,13 @@ def bouw(scene, g, schil, buiten, opties, breed):
 def dakvlakken(p):
     """De dakvlakken om de middenstrook: (functie, begin, eind) in |x| en in y, als hellingen per zijde.
 
-    dwars(|x|) is het dwarsdak van het risaliet met de knik bij de dakvoet, hoofd(y) het hoofddak."""
-    r, m = p.r, p.m
+    dwars(|x|) is het dwarsdak van het risaliet met de knik bij de dakvoet. hoofd geeft per zijde (1 plein, -1 perron)
+    het steile vlak van de kap boven de holle dakvoet, als (hoogte op het gevelvlak, helling)."""
+    r = p.r
     zg, half, (xk, zk), nok = r["dwarsdak_goot_m"], r["dwarsdak_half_m"], r["dwarsdak_knik_m"], r["hoogte_dwarsnok_m"]
     steil, flauw = (nok-zk)/xk, (zk-zg)/(half-xk)
-    helling = tan(radians(m["dakhelling_graden"]))
-    return dict(steil=(nok, steil), flauw=(zg+half*flauw, flauw), hoofd=(m["hoogte_goot_m"], helling),
+    voor, achter = Dak(p.m, r).steil()
+    return dict(steil=(nok, steil), flauw=(zg+half*flauw, flauw), hoofd={1: voor, -1: achter},
                 dwars=lambda x: max(nok-abs(x)*steil, zg+(half-abs(x))*flauw), knik=xk)
 
 
@@ -332,9 +333,10 @@ def onder_dak(B, p, marge=.12):
     onder de dakvoet van het dwarsdak (959-3209, goot op 13,95 m), lager dan de kruin van het gewelf."""
     d = dakvlakken(p)
     midden, half = (p.a+p.b)/2, p.diep/2
-    (z1, h1), (z2, h2), (zm, hm) = d["steil"], d["flauw"], d["hoofd"]
+    (z1, h1), (z2, h2) = d["steil"], d["flauw"]
     for zijde in (-1, 1):
         for y0, dy, eind in ((0, 1, p.v), (p.diep, -1, p.achter)):
+            zm, hm = d["hoofd"][dy]
             # Normaal naar buiten van het stuk boven het dak: naar beneden, dus de dakvlakken omgekeerd.
             boven = [((midden, 0, z1-marge), (-zijde*h1, 0, -1)), ((midden, 0, z2-marge), (-zijde*h2, 0, -1)),
                      ((0, y0, zm-marge), (0, dy*hm, -1)), ((midden, 0, 0), (-zijde, 0, 0)), ((0, half, 0), (0, dy, 0))]
@@ -395,8 +397,7 @@ def controleer(B, p):
     dwarsdak = dakvlakken(p)["dwars"]
     m, w = p.m, p.w
     t = p.t
-    helling = tan(radians(m["dakhelling_graden"]))
-    kop = tan(radians(m["dakhelling_zij_graden"]))
+    hoofddak = Dak(m, p.r)
     for naam, vlakken in B.delen.items():
         for mat, punten in vlakken:
             for x, y, z in punten:
@@ -406,9 +407,7 @@ def controleer(B, p):
                               and 0 < z < w["hoogte_goot_m"])
                 else:
                     voor = -p.r["voorsprong_m"] if p.a < x < p.b else 0
-                    dak = min(m["hoogte_nok_m"], m["hoogte_goot_m"]+
-                              min(min(y, p.diep-y)*helling,
-                                  min(x-m["x_links_m"], m["x_rechts_m"]-x)*kop))
+                    dak = hoofddak.hoogte(x, y)
                     if p.a-.01 <= x <= p.b+.01:
                         # onder het dwarsdak van het risaliet: doorlopend tot de topgevel aan het perron
                         dak = max(dak, dwarsdak(x-(p.a+p.b)/2))
