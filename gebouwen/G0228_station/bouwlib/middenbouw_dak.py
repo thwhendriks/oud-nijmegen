@@ -382,11 +382,43 @@ def nokwerk(B, dak, yv, ya):
 
 # ---------------------------------------------------------------- dakkapellen
 
+def _dakkapel_licht(B, st, z0, zv, b, rb, rh, spits, f, da, terug):
+    """Dezelfde dakkapel met alleen de vlakken die op afstand te zien zijn."""
+    for s in (-1, 1):
+        w = [st.p(s * b, z0, terug(z0)), st.p(s * b, z0, 0), st.p(s * b, zv, 0), st.p(s * b, zv, terug(zv))]
+        B.vlak("lood", w[::-1] if s < 0 else w)
+    zr = z0 + 0.11 + (zv - z0 - 0.2 - rh) / 2
+    g0, g1 = -rb / 2, rb / 2
+    for q in ((-b, g0, z0, zv), (g1, b, z0, zv), (g0, g1, z0, zr), (g0, g1, zr + rh, zv)):
+        B.vlak(HOUT, [st.p(q[0], q[2], 0), st.p(q[1], q[2], 0), st.p(q[1], q[3], 0), st.p(q[0], q[3], 0)])
+    B.vlak("glas", [st.p(g0, zr, -0.01), st.p(g1, zr, -0.01), st.p(g1, zr + rh, -0.01), st.p(g0, zr + rh, -0.01)])
+    c = b + 0.05
+    B.vlak(HOUT, [st.p(-c, z0 - 0.02, 0.06), st.p(c, z0 - 0.02, 0.06), st.p(c, z0 + 0.09, 0.06), st.p(-c, z0 + 0.09, 0.06)])
+    B.vlak(HOUT, [st.p(-c, z0 + 0.09, 0.06), st.p(c, z0 + 0.09, 0.06), st.p(c, z0 + 0.09, 0), st.p(-c, z0 + 0.09, 0)])
+    lagen = []
+    for h, w in (spits[0], spits[2], spits[-1]):
+        z, w = zv + h * f, w * f
+        boog = [st.p(-w * math.cos(a), z, da + w * math.sin(a)) for a in (0, math.pi / 3, 2 * math.pi / 3, math.pi)]
+        lagen.append([st.p(-w, z, terug(z))] + boog + [st.p(w, z, terug(z))])
+    rand = [q - Z * 0.08 for q in lagen[0]]
+    for mat, onder, boven in (("lood", rand, lagen[0]), ("lei", lagen[0], lagen[1]), ("lei", lagen[1], lagen[2])):
+        for i in range(5):
+            B.vlak(mat, [onder[i], onder[i + 1], boven[i + 1], boven[i]])
+    B.vlak("lood", rand[::-1])
+    B.vlak("zink", lagen[-1])
+    m, zt = st.p(0, 0, da), lagen[-1][0].z
+    B.ring(IJZER, m.x, m.y, w, zt, 0.04 * f, zt + 1.28 * f, 3)
+    B.ring(IJZER, m.x, m.y, 0.04 * f, zt + 1.28 * f, 0, zt + 1.52 * f, 3)
+    B.vlak(IJZER, [st.p(a * f, zt + h * f, da) for a, h in ((0, 0.62), (0.22, 0.86), (0, 0.78), (-0.22, 0.86))])
+
+
 def dakkapelletje(B, o, n, helling, maat, spits):
     """F2. Smalle houten dakkapel met een ingezwenkt leien spits, een makelaar met krullen en een vlakke nok.
 
     o: midden van de onderkant van het voorvlak, op het dakvlak. n: kijkrichting. helling: tangens van het schild.
-    maat: hoog (tot de dakvoet), lijf en dakje (breedten), raam [breedte, hoogte], ruitjes.
+    maat: hoog (tot de dakvoet), lijf en dakje (breedten), raam [breedte, hoogte], ruitjes, as (hoe ver het spits
+    achter het voorvlak staat), voor (hoe ver de dakkapel onderaan uit het dak steekt; daaronder een borstwering van
+    leien). Met licht = true krijgt het webmodel een uitvoering van 70 driehoeken.
     spits: het holle profiel uit doorsnede GH als [hoogte, halve breedte], voor een dakje van 1,05 m breed.
     """
     if B.detail < 1:
@@ -399,12 +431,26 @@ def dakkapelletje(B, o, n, helling, maat, spits):
     zv = z0 + hv
     fijn_ = fijn(B)
 
+    voor = maat.get("voor_m", 0.0)
+    n = Vector(n)
+    st = Stelsel((o[0] + n.x * voor, o[1] + n.y * voor, 0), n)
+
     def terug(z):
-        return -(z - z0) / helling
+        return -voor - (z - z0) / helling
+
+    if voor:
+        zo = z0 - voor * helling
+        B.vlak("lei", [st.p(-b, zo, 0), st.p(b, zo, 0), st.p(b, z0, 0), st.p(-b, z0, 0)])
+        for s in (-1, 1):
+            w = [st.p(s * b, zo, 0), st.p(s * b, z0, 0), st.p(s * b, z0, -voor)]
+            B.vlak("lei", w[::-1] if s < 0 else w)
+    da = -maat["as_m"]
+    if maat.get("licht") and not fijn_:
+        return _dakkapel_licht(B, st, z0, zv, b, rb, rh, spits, f, da, terug)
 
     # wangen
     for s in (-1, 1):
-        w = [st.p(s * (b - 0.012), z, d) for z, d in ((z0, -0.02), (zv, -0.02), (zv, terug(zv)))]
+        w = [st.p(s * (b - 0.012), z, d) for z, d in ((z0, terug(z0) - 0.02), (z0, -0.02), (zv, -0.02), (zv, terug(zv)))]
         B.vlak("lood", w if s < 0 else w[::-1])
     # voorvlak: licht geverfde stijlen en dorpel, daartussen een donker raam (GN8177, HUA 809779)
     k = 0.085
@@ -425,7 +471,6 @@ def dakkapelletje(B, o, n, helling, maat, spits):
         B.sdoos(st, "kozijn", g0, g1, zr + rh / 2 - 0.013, zr + rh / 2 + 0.013, -0.07, -0.045)
 
     # het spits: van voren rond (GN8177), van opzij twee holle vlakken tot in het schild
-    da = -b
     rijen = spits if fijn_ else spits[::2] + ([spits[-1]] if len(spits) % 2 == 0 else [])
     seg = 6 if fijn_ else 4
     lagen = []
