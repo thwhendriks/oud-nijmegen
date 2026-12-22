@@ -551,8 +551,30 @@ plein_y_achter_m = 15.5
 tramhuisje = { x_m = -22.85, y_m = -21.0, richting_graden = -33.6, breedte_m = 6.7, diepte_m = 6.7, overstek_m = 1.8, hoogte_goot_m = 3.65, hoogte_top_m = 6.84 }
 kiosk = { x_m = -25.33, y_m = -24.74, richting_graden = -33.6, breedte_m = 2.28, hoogte_m = 3.53 }
 lantaarns = [[-11.4, -27.0, 14.48, 12.08]]
-masten = [[-16.7, -22.23, 10.03], [-26.5, -36.4, 10.03], [-59.28, -63.84, 10.03], [70.68, -64.98, 10.03], [-108.3, -63.84, 10.03]]
-rijdraad_hoogte_m = 6.38
+# Bovenleiding (E4.1). Per mast: naam, X, Y, hoogte, soort. Voetpunt en hoogte uit 809779 en F58063.
+# Op het plein verschillen de twee foto's 0,6 tot 2,3 m per mast; het model gebruikt het midden (B).
+# In de Spoorstraat geldt F58063, omdat de luchtfoto van 1936 daarmee samenvalt (C). Zie dossier E4.1.
+masten = [
+  ["tramhuisje", -14.55, -18.76, 9.0, "vakwerk"],       # GN8177; de buis bovenin valt op de luchtfoto's weg
+  ["paviljoen", 24.6, -32.9, 7.9, "vakwerk"],           # pleinkant van het paviljoen
+  ["tuin oranje hotel", -1.7, -66.1, 7.2, "vakwerk"],
+  ["poort oranje hotel", 18.3, -71.6, 8.7, "vakwerk"],  # GN5834
+  ["blok zuidoost", -57.4, -68.2, 8.2, "vakwerk"],      # GN5833 rechts
+  ["zuidplantsoen", -44.2, -33.6, 8.4, "vakwerk"],
+  ["overkant halte", -26.1, -36.4, 7.1, "buis"],
+  ["zuidplantsoen spoor", -47.4, -22.6, 8.2, "buis"],
+  ["kopspoor", -74.8, 8.2, 7.6, "buis"],
+  ["spoorstraat west 1", 26.2, -81.2, 7.2, "buis"],
+  ["spoorstraat oost 1", 46.7, -82.0, 7.2, "buis"],
+  ["spoorstraat west 2", 33.1, -91.5, 7.2, "buis"],
+  ["spoorstraat oost 2", 51.7, -91.8, 7.2, "buis"],
+]
+# Spandraden tussen twee masten. Tramhuisje-tuin past op GN8177 (B), de andere paren zijn C. Een mast die hier niet staat, hangt aan de dichtstbijzijnde rijdraad.
+spandraden = [
+  ["tramhuisje", "paviljoen"], ["tramhuisje", "tuin oranje hotel"], ["paviljoen", "poort oranje hotel"],
+  ["spoorstraat west 1", "spoorstraat oost 1"], ["spoorstraat west 2", "spoorstraat oost 2"],
+]
+rijdraad_hoogte_m = 5.9  # GN8177 met de pleincamera uit E1: 5,83 tot 6,09 m op 18 punten (B)
 trams = []
 # Bomen langs de straten: [X, Y, hoogte, kroonstraal, soort]. Zie [omgeving.plantsoenen] voor de meting en dossier E2 voor de vervallen bomen uit ronde 11.
 bomen = [
@@ -851,34 +873,54 @@ voor de hele rijbaan, zonder afzonderlijk kleurvlak. Zie dossier E1.
 betrouwbaarheid = "C"
 materiaal = "kassei"
 
-# Schuine halte langs het eiland. Hartlijnen tussen de rails op 809779.
-# De boog aan de zuidkant verdwijnt deels achter bomen.
+# E4.1 Sporen naar de toestand van 1935. De rails zijn op de luchtfoto's gevolgd en daarna benaderd met
+# rechte stukken en bogen. Dossier E4.1 geeft de rest per spoor en de vergelijking met 1919.
 [[omgeving.sporen]]
-bronnen = ["HUA beeldbank 809779", "F58063", "SS-schaaltekening 1919"]
-methode = "Hoek en ligging uit de rechte rails langs het eiland op 809779. Bogen en uiteinden geschat, zie E1."
-betrouwbaarheid = "C"
-begin_m = [-90.0, 4.81]
-richting_graden = 0.0
-stukken = [["recht", 9.0], ["boog", 18.0, -33.6], ["recht", 90.0], ["boog", 38.0, -28.4], ["recht", 86.0]]
+naam = "Stadstram, binnenste spoor"
+bronnen = ["HUA beeldbank 809779", "F58063", "GN5834", "Gemeente Nijmegen luchtfoto 1936"]
+methode = """
+Rails om de 0,25 m gevolgd op 809779 en F58063, teruggerekend op z = 0 en gepast
+met rechte stukken en bogen: rest 0,08 m, hoogstens 0,26 m. Op het plein ligt de lijn midden
+tussen de twee foto's, die daar hoogstens 1,3 m verschillen. In de Spoorstraat en op de singel
+volgt hij F58063: de luchtfoto van 1936 valt daar samen met F58063, niet met de beeldrand van
+809779. Gemeten van Y = -150 tot (42; -100), daarbuiten recht doorgetrokken (C).
+"""
+betrouwbaarheid = "B"
+begin_m = [-36.17, -171.0]
+richting_graden = 95.19
+stukken = [["recht", 38.09], ["boog", 346.03, 3.85], ["boog", 214.19, -5.23], ["boog", 34.3, -127.07], ["boog", 64.25, -22.41], ["recht", 113.7]]
 
 [[omgeving.sporen]]
-bronnen = ["HUA beeldbank 809779", "F58063", "GN8177"]
-methode = "Tweede spoor naast het eerste op circa 3 m hartafstand. Splitsing en bogen benaderd op 809779."
-betrouwbaarheid = "C"
-begin_m = [-56.0, -8.19]
-richting_graden = -33.6
-stukken = [["boog", 17.0, -24.0], ["boog", 17.0, 24.0], ["recht", 58.5], ["boog", 35.0, -28.4], ["recht", 86.0]]
-
-# De twee verder gelegen sporen uit ronde 11.
-[[omgeving.sporen]]
-begin_m = [-171.0, -53.58]
-richting_graden = 0.0
-stukken = [["recht", 342.0]]
+naam = "Stadstram, buitenste spoor"
+bronnen = ["HUA beeldbank 809779", "F58063", "GN5834", "Gemeente Nijmegen luchtfoto 1936"]
+methode = "Als het binnenste spoor: rest 0,08 m, hoogstens 0,22 m. Hartafstand 2,6 tot 3,0 m. Voorbij Y = -150 en (44; -99) doorgetrokken (C)."
+betrouwbaarheid = "B"
+begin_m = [-38.65, -171.0]
+richting_graden = 95.19
+stukken = [["boog", 826.1, 1.44], ["recht", 56.18], ["boog", 42.1, -24.49], ["boog", 37.05, -111.26], ["boog", 83.98, -16.66], ["recht", 113.26]]
 
 [[omgeving.sporen]]
-begin_m = [-171.0, -57.34]
-richting_graden = 0.0
-stukken = [["recht", 136.8], ["boog", 38.76, -75.0], ["recht", 91.2]]
+naam = "Schuin spoor langs het tramhuisje"
+bronnen = ["HUA beeldbank 809779", "F58063", "F33007", "SS-schaaltekening 1919"]
+methode = """
+Zelfde meting: rest 0,12 m, hoogstens 0,30 m. Begint als kopspoor bij de stoep voor de
+linkervleugel en komt in de Spoorstraat samen met het buitenste stadsspoor. De laatste 10 m
+van de aansluiting is een vloeiende boog tussen de gemeten punten. De rijdraad erboven staat op
+GN8177. In 1919 heet dit spoor vermoedelijk "Gemeente tram".
+"""
+betrouwbaarheid = "B"
+begin_m = [-75.93, 5.62]
+richting_graden = -33.82
+stukken = [["recht", 99.88], ["boog", 57.21, -28.97], ["boog", 70.0, 7.13]]
+
+[[omgeving.sporen]]
+naam = "Omloopspoor bij de halte"
+bronnen = ["HUA beeldbank 809779"]
+methode = "Alleen op 809779 gevolgd: rest 0,02 m tot de aflezing. Ligt tot 2,7 m zuidelijk van het schuine spoor. De bus en zijn schaduw bedekken 10 m; daar vloeiend doorgetrokken."
+betrouwbaarheid = "B"
+begin_m = [-57.93, -6.39]
+richting_graden = -33.85
+stukken = [["boog", 40.37, -11.53], ["boog", 95.43, 11.71], ["recht", 16.63], ["boog", 86.12, 11.29], ["boog", 48.41, -11.13]]
 
 [licht]
 omschrijving = "Ochtend na regen: de bui trekt weg achter het gebouw, de lage zon breekt van links voor door en geeft strijklicht over de gevel (de voorgevel kijkt naar het oostzuidoosten). Vrije keuze, geen bron."

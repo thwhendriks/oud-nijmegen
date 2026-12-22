@@ -1389,6 +1389,45 @@ pasproef. Webproef van het plein op 1024 px in 11 s, 1607 driehoeken voor
 het plein en 8 voor de omringende grond. Volgende stap is beoordeling van
 beide hoeken en de rijbaan in #93.
 
+### #71 · Tramsporen en bovenleiding (Claude Code, 22-12-2026)
+
+De tramsporen liggen nu zoals in 1935. De vier oude sporen zijn vervangen: twee
+rechte sporen uit ronde 11 die op geen foto uit 1935 of 1936 staan, en twee
+geschatte sporen langs de halte. Nieuw zijn het dubbelspoor van de stadstram, dat
+van de singel om de kop van het plein de Spoorstraat in draait, en het schuine
+spoor met omloopspoor langs het tramhuisje.
+
+De rails zijn om de 0,25 m gevolgd op 809779 en F58063 en daarna benaderd met
+rechte stukken en bogen. De rest is 0,02 tot 0,12 m, hoogstens 0,30 m. De
+spoorwijdte van 1,067 m past het best van alle maten tussen 0,95 en 1,435 m.
+De twee foto's verschillen onderling meer: tot 1,3 m op het plein, 2,2 m in de
+Spoorstraat en 1,5 m op de singel. Op het plein ligt het model ertussenin. In de
+Spoorstraat besliste de luchtfoto van 1936, die daar met F58063 samenvalt.
+
+Bijsturingen onderweg:
+- Eerst stond er geen rijdraad boven het schuine spoor, omdat ik het voor een
+  spoor van de Maas-Buurtspoorweg hield. De tekening van 1919 noemt het
+  vermoedelijk "Gemeente tram", en op GN8177 hangen de twee draden er zichtbaar
+  boven. Met de pleincamera uit E1 komen ze op 5,9 m uit. Dat was 6,38 m.
+- De masten waren 10,03 m hoog. Gemeten is 7,1 tot 9,0 m. Van de vijf oude
+  plaatsen klopte er één, die aan de overkant van de halte.
+- De vakwerkmast had kruisen; de foto's tonen één zigzag per zijde, een dichte
+  voet en een buis bovenin. De palen in de Spoorstraat zijn gladde buizen.
+- De groef lag aan de buitenkant van de rail en ligt nu aan de binnenkant.
+
+De keerlus van 1919 bestond in 1935 niet meer. F33007 uit 1930 toont nog een
+ander sporenplan met kruisingen; het plein is dus tussen 1930 en 1935 veranderd.
+Het model volgt 1935.
+
+Aannames (C): de doorgetrokken stukken voorbij de foto's, de meeste spandraden,
+de palen in de Spoorstraat en de breedte van railkop en groef. De wissels hebben
+geen tongen of puntstuk. De twee halte-eilandjes langs het dubbelspoor ontbreken
+nog; dat is bestrating en hoort bij E1 of E6.
+
+Blender 5.3.1 met Metal. Bouwen 4,8 s, renders 30 tot 80 s per beeld. 5.852
+driehoeken op detail 0, 1 en 2 (was 4.792, budget 15.000). Webproef geslaagd:
+220.639 driehoeken in totaal, tegen 219.871 op `main`.
+
 ### #69 · Plantsoenen rond het Stationsplein (Claude Code, 22-12-2026)
 
 De drie plantsoenen en de bomen gebouwd. De tekening van 1892 (HUA
