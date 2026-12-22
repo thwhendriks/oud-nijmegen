@@ -513,11 +513,16 @@ travee_x_rechts_m = 44.515
 y_voorgevel_m = 1.45
 diepte_m = 14.05
 hoogte_vloer_m = 0.75
-hoogte_goot_m = 7.25
-hoogte_goot_achter_m = 7.85
-hoogte_knik_m = 10.3
-hoogte_nok_m = 11.3
-dakhelling_graden = 58
+# A6.3 · Dak. Zelfde kap als de linkervleugel (doorsnede GH, HUA 959-3209); zie daar voor de toelichting. A.
+hoogte_goot_m = 7.72               # bovenrand van de goot
+hoogte_goot_achter_m = 7.5
+hoogte_knik_m = 10.87
+hoogte_nok_m = 11.76
+dakvoet_m = [1.88, 7.54]
+knik_y_m = [3.49, 13.43]
+nok_y_m = 8.46
+dakvoet_achter_m = [[15.28, 7.95], [15.48, 7.69]]
+roeven_x_m = [31.6, 0.915]
 traveeen = 8
 assen_m = [19.84, 23.13, 26.42, 29.71, 33.0, 36.29, 39.58, 42.87]
 as_soort = ["raam", "raam", "raam", "topgevel_deur", "raam", "raam", "raam", "raam"]
@@ -538,8 +543,9 @@ raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
 raam_boog_m = 0.5
 knikkam_m = [0.4, 0.3, 0.26]
-dakkapel = { onder_m = 8.0, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06, voor_m = 0.15 }
-dakkapellen_x_m = [21.2, 26.1, 32.9, 37.7, 42.5]
+dakkapel = { onder_m = 8.6, onder_perron_m = 8.27, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06, voor_m = 0.15 }
+dakkapellen_x_m = [21.45, 26.4, 33.2, 38.05, 42.8]
+dakkapellen_perron_x_m = [23.2, 36.4]
 zonneschermen_assen = [5, 6]
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUAbeeldbank-809779", "GN8177", "GN8178"]
 methode = "Afgeleid uit de schaal, als de linkervleugel. Acht assen tussen de traptoren en het hoekgebouw; het model had er tot ronde 10 zeven. De ingang met topgeveltje op 29,7 m komt overeen met de postvestibule op de plattegrond."
