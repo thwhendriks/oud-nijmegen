@@ -1781,3 +1781,50 @@ Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 - De pinakels op GN8177 missen hun kruisbloem; het model volgt 959-3205. Leeuw en dieren zijn nog blokken (#41, #42).
 - De zijvakken van de middenbouw hebben op 959-3210 ook een getrapte dagkant. In het model is dat nog een gewone negge.
 - De segmentboog boven de bovenlichten is op hoogte geschat (C), want op 959-3205 hangt de luifel ervoor.
+
+### #40 · Dakkapellen en dak van de middenbouw (Claude Code, 22-12-2026)
+
+De opdracht was dakkapellen toevoegen. Bij het uitmeten bleek het dak eronder een andere vorm te hebben, dus dat is eerst
+rechtgezet. Alles staat in het nieuwe `bouwlib/middenbouw_dak.py`.
+
+**Het dak is geen schilddak met een plat.** 959-3204, 3205, 3206 en doorsnede GH tekenen twee steile kappen achter elkaar, met
+noklijnen op 3,68 en 11,9 m achter de voorgevel. Ertussen ligt een zinken zakgoot die aan beide koppen open is. De KLM-luchtfoto
+HUA 809779 en F33189 tonen hetzelfde.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Goot | 12,9 m | 13,2 m | 3205; GN8177 en 809779 |
+| Nok van de kappen | 18,5 m (plat) | 18,61 m | 3205, 3206 |
+| Nok van het dwarsdak | 22,3 m | 22,8 m, met panelenrand 23,07 m | GH; 809779 |
+| Dakkapellen op het dwarsdak | geen | acht: per vlak drie kleine en één grote | GH |
+| Dakkapellen op voor- en achterschild | twee, voor | twee voor en twee achter | 3205, 3206, 3204 |
+| Stenen dakkapellen op de zijschilden | piramidedakje | vier fronten met puntgevel, sierankers en zadeldakje | GH |
+
+**Ook gevonden**
+- De "schoorsteen" links op 959-3205 en GN8177 is een stenen dakkapel van opzij. De losse schoorsteen is uit het model gehaald.
+- De spitse dakkapel "tussen" de stenen dakkapellen staat op het dwarsdak, achter de zakgoot.
+- De "rozet" en "consoles" op het stenen front zijn sierankers, zoals op de topgevels.
+- Doorsnede GH ligt ongeveer 0,5 graad scheef op de scan. Zonder correctie kwam de dwarsnok op 22,3 m uit.
+- De dakkapellen op het dwarsdak staan op 959-3204 tot 0,8 m anders dan op GH. De luchtfoto geeft GH gelijk.
+
+**Tekening of foto.** GN8177 en de luchtfoto geven, los van elkaar en samen opgelost, een hoger dak dan de tekening: nok 18,92 m in
+plaats van 18,61 m, stenen fronten 0,42 m hoger en dakkapellen op het voorschild 0,3 tot 0,45 m hoger. De goot klopt wel. Het model
+volgt de tekening. De maten van de foto staan in `gebouw.toml` onder `dak_gebouwd` en gaan aan met `dak_zoals_gebouwd = true`.
+
+**Nieuw standpunt.** `HUA809779` is de camera van de KLM-luchtfoto, opgelost op vijftien punten. Daarmee zijn alle daken te toetsen.
+
+**Gevolgen buiten de bestanden van het issue**
+- `interieur.py`: rekent met de vorm van het nieuwe dak. Het gewelf wordt aan voor- en achterkant iets lager afgesneden (#13).
+- `ijkpunten.py`: de hoeken van de nok komen uit hetzelfde dak.
+
+**Toets.** Modellijnen over 959-3204, 3205, 3206 en GH, en over GN8177 en HUA 809779. Pasproef van het interieur geslaagd. De
+zestien dakkapellen tellen 11.228 driehoeken (budget 15.000). Station 265.837 driehoeken (na #39: 249.579). Webversie
+177.027 (was 167.907). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De goot heeft op 3205 en GH zeshoekige schubben en een boogjesfries (F4).
+- Het dakje tussen de middenbouw en de traptoren ontbreekt nog (#57). De traptoren staat op de luchtfoto ongeveer 0,35 m verder
+  naar links dan in het model.
+- Op 959-3206 heeft de topgevel aan het perron pinakels met krullen, een boog boven het middenvenster en een bekroning. Het model
+  heeft die niet.
+- De kop van de stenen dakkapellen is op GN8177 bol. Het model volgt de vlakke dekplaat van GH.
