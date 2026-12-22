@@ -1731,3 +1731,48 @@ hoogte van de verlaagde band, de helling en het begin van de daling aan de tuink
 tegels. Getest op detail 0, 1 en 2; alle taken van E samen 297.910 driehoeken, het webmodel 249.211.
 
 Gezien, niet verwerkt: op beide foto's staat in de bocht naar de Spoorstraat een lage paal met een bord. Die hoort bij #73.
+
+### #39 · Diepte en penanten van het middenrisaliet (Claude Code, 22-12-2026)
+
+Het risaliet stond als één vlak op 3,0 m voor de middenbouw. Nu ligt het gevelvlak op 2,8 m en steken er vier penanten met
+versnijdingen voor uit, tot 3,25 m. De ingangen liggen terug achter een getrapte dagkant, en de topgevel is een eigen,
+bredere schijf op kraagstenen.
+
+**De 2,3 m uit het onderzoek klopt niet.** Die maat is genomen vanaf de voorkant van de penanten van de middenbouw, niet vanaf
+de muur. Nagemeten op vijf bladen:
+
+| Blad | Gevelvlak | Penanten |
+|---|---|---|
+| 959-3210 (1:50) | 2,77-2,86 m | 3,25 m |
+| 959-3211 (1:50) | 2,80-2,82 m | |
+| 959-3209 GH (1:50, 2 procent gekrompen) | 2,72 m | 3,16 m |
+| 959-3203 (1:100) | 2,55 m | 3,2 m |
+| 959-3204 (1:200, met overstek) | 2,95 m | |
+
+**Ook gevonden en verwerkt**
+- Het venster in de zijwand was een vergissing: 959-3211 tekent daar dichte muur met een nis van 0,12 m.
+- Het dwarsdak heeft een eigen goot op 13,95 m en een knik in de dakvoet (GH). In het model lag de goot op 15,1 m.
+- De schuine zijde van de topgevel loopt onder 62 graden (3205; GN8177 geeft 61), vanaf een vlakke voet. Dat was 49 graden.
+- Hoge vensters, friezen, roosvenster en speklagen lagen 0,1 tot 0,4 m te laag. Ze volgen nu 959-3205.
+- Het roosvenster en het middelste hoge venster liggen samen in één boognis (3205, GN8177, F33027, F33161).
+- De middenbouw (A1.3) kreeg zijn eigen penanten met versnijding, en speklagen op de gemeten hoogten.
+
+**Camera's.** GN8177 is opnieuw geijkt met zeventien hoeken van de penanten. Die liggen nu op 0,05 tot 0,15 m van de foto. F33007
+is met dezelfde nieuwe maten opnieuw opgelost: gemiddeld 8,5 px op een foto van 1881 px breed.
+
+**Gevolgen buiten de bestanden van het issue**
+- `pleinluifel.py`: de consoles staan nu tegen de voorkant van de penanten, zoals op 959-3205 en GH.
+- `interieur.py`: het hoge gewelf stak door de lagere dakvoet, waardoor de pasproef faalde. Wat boven het dak uitkomt is
+  afgesneden en met een schuin vlak gesloten. F33161 toont dat het echte gewelf aan de zijkant ook laag is. De vorm van het
+  gewelf zelf is niet aangepast; dat hoort bij #13.
+- `ijkpunten.py`: de penanten zijn als ijkpunt toegevoegd.
+
+**Toets.** Vooraanzicht over 959-3205, zijaanzicht over GH, plattegrondsnede op 2 m over 959-3210 en de modellijnen over GN8177.
+Pasproef van het interieur geslaagd. Station 249.579 driehoeken (was 248.035, dus 1.544 meer). Webversie 167.907 (was 168.131).
+Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Nok, goot en dakkapellen van de middenbouw liggen op GN8177 iets hoger dan in het model. Dat hoort bij #40.
+- De pinakels op GN8177 missen hun kruisbloem; het model volgt 959-3205. Leeuw en dieren zijn nog blokken (#41, #42).
+- De zijvakken van de middenbouw hebben op 959-3210 ook een getrapte dagkant. In het model is dat nog een gewone negge.
+- De segmentboog boven de bovenlichten is op hoogte geschat (C), want op 959-3205 hangt de luifel ervoor.
