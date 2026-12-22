@@ -34,6 +34,14 @@ vervaag_licht = 0.8
 vervaag_licht_binnen = 1.5
 vervaag_kleur = 2.5
 
+[cache]
+# Het gebakken licht wordt per zone (hal, buitenkant) bewaard in three/cache/licht (niet in git) en hergebruikt
+# zolang vorm, materialen, licht en monsters van die zone gelijk blijven. THREE_LICHT_OPNIEUW=1 bakt alles opnieuw.
+licht_versies = 2        # zoveel versies per zone blijven bewaard
+# De hal wordt ook opnieuw gebakken als er buiten iets verandert binnen deze afstand voor of achter de hal
+# (ramen, deuren, onder de luifel).
+hal_rand_m = 2.0
+
 [tegel]
 # Detailtexturen: elk materiaal wordt op een vlak gebakken en naadloos gemaakt.
 # Maat in meters (breedte, hoogte); het patroon herhaalt zich over die maat precies.

@@ -108,6 +108,8 @@ het inpakken zijn nodig: Node 20+ en `basisu` (Homebrew: `brew install basis_uni
 groepen te proberen: `THREE_ALLEEN=buiten_baksteen_lm,binnen_gewelfkalk_lm` met `--uit <andere map>`
 (zo'n proef schrijft een onvolledige `scene.json`; niet in `three/uit/` doen).
 `--alleen-web` en `--alleen-modellen` bij `pak.mjs` slaan de trage texturen over.
+Na een nieuwe bouw altijd alles inpakken: met `--alleen-modellen` staan de nieuwe UV's bij de oude lichtkaarten.
+Sinds ronde 4 wordt het gebakken licht bewaard; zie daar wat er wanneer opnieuw bakt.
 
 Lokaal bekijken: `python3 -m http.server -b 127.0.0.1 8765 -d gebouwen/G0228_station/three/site`.
 
@@ -329,3 +331,73 @@ gh-pages 8a4ae4b, alleen de map `three/` (152 bestanden; geen force push). Live 
 https://thwhendriks.github.io/oud-nijmegen/three/: het plein van vandaag met tramhuisje, bovenleiding,
 nieuwe topgevel en spitsen; alle 23 beelden laden; geen fouten in de console. De demopagina in de wortel
 is niet aangeraakt en laadt nog.
+
+## Ronde 4 — 2026-12-22, Claude Code
+
+Sneller bouwen, met hetzelfde beeld. Alleen `bouwlib/three_uitvoer.py` en `three/instellingen.toml` zijn
+veranderd; aan het gebouw en de kijker niets.
+
+### Wat er veranderde
+
+- **UV's inpakken.** `pack_islands` met `AABB` (elk eiland als rechthoek) in plaats van `CONCAVE`. De eerste stap
+  gaat van 359 naar 24–37 s. De kaarten raken ongeveer even vol. Alleen de kaart van
+  `lei_spits_traptoren` werd groter: 64 naar 256 px.
+- **Licht bewaren per zone.** `three/cache/licht/` (niet in git), voor de hal en de buitenkant apart, hoogstens
+  twee versies per zone. De tegelvloer en het luifeldak (`uniek`) staan nu ook in de tegelcache.
+- **Samen bakken.** Alle groepen van één zone en soort gaan in één bakopdracht (`bak_licht`).
+
+### Wanneer bakt wat opnieuw
+
+De sleutel is een hash van de vorm, de UV's, de materialen (met hun beelden), de hemel, de lampen en de
+monsters van de zone. Bij de hal tellen ook de wachtkamer en het buffet mee (die gaan niet naar de kijker, maar
+kaatsen wel licht terug) en alles van buiten binnen `hal_rand_m` (2 m) voor of achter de hal.
+
+| getest | buitenkant | hal |
+|---|---|---|
+| niets gewijzigd | bewaard | bewaard |
+| traptoren 1 m hoger | opnieuw | bewaard |
+| goot van het rechterpaviljoen hoger | opnieuw | bewaard |
+| luifelrand 20 cm hoger | opnieuw | opnieuw |
+| zuilen van de hal 5 cm dikker | bewaard | opnieuw |
+| wachtkamer 17 cm breder | bewaard | opnieuw |
+
+De buitenkant let niet op de hal: licht dat van binnen door de ramen naar buiten kaatst, telt niet mee in de
+sleutel. Hoeveel dat scheelt is niet gemeten.
+
+- `THREE_ALLEEN_SLEUTELS=1`: stopt na een halve minuut en meldt per zone of het licht bewaard is.
+- `THREE_LICHT_OPNIEUW=1`: bakt al het licht opnieuw.
+- `LICHT_VERSIE` in `three_uitvoer.py` ophogen als `bak_licht` of het meten van de zon (`zon_als_lamp`) verandert.
+- Blender geeft ook na een Python-fout exitcode 0. Met `--python-exit-code 1` vóór `--python` niet.
+
+### Bouwtijd
+
+| stap | ronde 3 | alles opnieuw | alles bewaard |
+|---|---|---|---|
+| scène, verdelen en UV's | 359 s | 31 s | 24 s |
+| tegels | 180 s | 274 s | 0 s |
+| licht bakken | 3614 s | 4129 s (hal 2538, buiten 1590) | 0 s |
+| lichtkaarten samenstellen | 140 s | 166 s | 166 s |
+| rondom-beelden | 49 s | 84 s | 84 s |
+| export en lichte versie | 9 s | 10 s | 10 s |
+| samen | 4350 s | 4694 s | 284 s |
+
+De kolom *alles opnieuw* is gemeten terwijl twee andere sessies op dezelfde GPU renderden; ook stappen die niet
+veranderden duurden 1,2 tot 1,7 keer zo lang. Hij komt uit twee runs: de eerste stopte na het bakken op een
+fout (de kleurlaag voor het licht per hoekpunt ontbrak), de tweede ging verder met het bewaarde licht.
+Uit deze tijden volgt voor alleen de buitenkant opnieuw ongeveer 31 minuten, voor alleen de hal 47.
+
+**Samen bakken** scheelt vaste kosten: met 4 monsters 18 tegen 74 s (hal per hoekpunt), 38 tegen 105 s (hal,
+lichtkaarten) en 133 tegen 310 s (buiten, lichtkaarten). Met meer monsters valt dat weg in de drukte op de GPU:
+814 tegen 829 s en 497 tegen 514 s. Op een stille machine is het niet gemeten.
+
+### Is het beeld gelijk?
+
+- **Samen tegen los**, zelfde UV's en zelfde zaad: de lichtkaarten verschillen 0,02% (afronding), op twee
+  groepen na (0,26% en 0,65%).
+- **Tegen ronde 3**, licht per groep gewogen naar oppervlak: hal −0,01%, buiten −0,02% gemiddeld.
+- **Licht per hoekpunt** krijgt andere ruis: 6 tot 12% per vak van 1 m bij de grotere groepen. Twee keer los
+  bakken met een ander zaad verschilt evenveel, dus het is ruis en geen fout.
+- **In de kijker**, acht standpunten oud tegen nieuw (1024 × 551): gemiddeld verschil 0,04–0,38 van 255 buiten en
+  1,2–1,9 in de hal, zelfde helderheid. Geen fouten in de console.
+
+Niet op een telefoon getest. Niet gepubliceerd: de kijker op gh-pages is nog die van ronde 3.

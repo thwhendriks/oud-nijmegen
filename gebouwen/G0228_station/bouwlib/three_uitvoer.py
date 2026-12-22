@@ -12,9 +12,11 @@ Aanpak (zie three/LOGBOEK_THREE.md):
 Uitvoer in <uit>/: buiten.glb, binnen.glb (en *_licht.glb), texturen als PNG, rondom-beelden en
 scene.json met alles wat de kijker nodig heeft. three/gereedschap/pak.mjs maakt er de site van.
 """
+import hashlib
 import json
 import math
 import os
+import shutil
 import tempfile
 import time
 import tomllib
@@ -558,9 +560,11 @@ def lm_uv(gr, px_per_m, lo, hi):
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=marge, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
 
     def pak(marge):
+        # AABB: elk eiland als rechthoek. CONCAVE zoekt de precieze vorm en deed daar bij kleine kaarten tot een
+        # minuut per groep over (messing, 28 driehoeken: 61 s), zonder de kaart merkbaar voller te krijgen.
         bpy.ops.uv.select_all(action="SELECT")
         try:
-            bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=marge, shape_method="CONCAVE")
+            bpy.ops.uv.pack_islands(rotate=True, rotate_method="AXIS_ALIGNED", scale=True, margin_method="FRACTION", margin=marge, shape_method="AABB")
         except TypeError:
             bpy.ops.uv.pack_islands(margin=marge)
 
@@ -645,10 +649,16 @@ class Bakker:
         bpy.data.images.remove(im)
         return np.nan_to_num(a.reshape(px, px, 4), nan=0.0, posinf=0.0, neginf=0.0)
 
-    def hoekpunten(self, ob, soort, passen, samples):
-        me = ob.data
+    @staticmethod
+    def laag(me):
+        """De kleurlaag voor licht per hoekpunt, gemaakt als hij er nog niet is, en de actieve."""
         at = me.color_attributes.get("THREE_VC") or me.color_attributes.new("THREE_VC", "FLOAT_COLOR", "POINT")
         me.color_attributes.active_color = at
+        return at
+
+    def hoekpunten(self, ob, soort, passen, samples):
+        me = ob.data
+        at = self.laag(me)
         try:
             me.attributes.active_color = at
         except Exception:
@@ -663,12 +673,248 @@ class Bakker:
         at.data.foreach_get("color", a)
         return np.nan_to_num(a.reshape(-1, 4), nan=0.0)
 
+    def beelden(self, ob, delen, soort, passen, samples, marge=2, alfa=False, normaal=False):
+        """Als beeld(), maar voor alle groepen van een samengevoegd object in één opdracht: elk materiaal
+        heeft zijn eigen kaart. delen: [(naam, materiaal, px)]. Geeft {naam: (px, px, 4)}."""
+        ims = {}
+        for naam, mat, px in delen:
+            im = bpy.data.images.new("three_bak_" + naam, px, px, alpha=alfa, float_buffer=True)
+            im.colorspace_settings.name = "Non-Color" if normaal else "Linear Rec.709"
+            if alfa:
+                im.pixels.foreach_set(np.zeros(px * px * 4, dtype=np.float32))
+            self.doel(mat, im)
+            ims[naam] = im
+        _kies(ob)
+        self.scene.cycles.samples = samples
+        kw = dict(type=soort, margin=marge, use_clear=not alfa, uv_layer="LM", target="IMAGE_TEXTURES")
+        if passen:
+            kw["pass_filter"] = set(passen)
+        if normaal:
+            kw["normal_space"] = "OBJECT"
+        bpy.ops.object.bake(**kw)
+        uit = {}
+        for naam, mat, px in delen:
+            a = np.empty(px * px * 4, dtype=np.float32)
+            ims[naam].pixels.foreach_get(a)
+            bpy.data.images.remove(ims[naam])
+            uit[naam] = np.nan_to_num(a.reshape(px, px, 4), nan=0.0, posinf=0.0, neginf=0.0)
+        return uit
+
     def opruimen(self):
         for naam, n in self.knopen.items():
             m = bpy.data.materials.get(naam)
             if m:
                 m.node_tree.nodes.remove(n)
         self.knopen = {}
+
+
+# ---------------------------------------------------------------- het licht: samen bakken en bewaren
+
+def _samenvoegen(groepen):
+    """Eén object met een kopie van alle groepen, om in één opdracht te bakken: Blender zet de scène dan één
+    keer klaar in plaats van bij elke groep (ongeveer een seconde per opdracht). Alle materialen rekenen
+    met de plek in de wereld en met benoemde lagen, dus het beeld blijft gelijk. De losse groepen gaan
+    zolang uit beeld. Geeft het object en per hoekpunt de groep en het nummer daarin."""
+    me0 = bpy.data.meshes.new("three_samen")
+    ob = bpy.data.objects.new("three_samen", me0)          # leeg, in de oorsprong: hierin komt alles samen
+    bpy.context.scene.collection.objects.link(ob)
+    kopie = []
+    for i, gr in enumerate(groepen):
+        me = gr["ob"].data.copy()
+        n = len(me.vertices)
+        me.attributes.new("_groep", "INT", "POINT").data.foreach_set("value", np.full(n, i, dtype=np.int32))
+        me.attributes.new("_nummer", "INT", "POINT").data.foreach_set("value", np.arange(n, dtype=np.int32))
+        o = bpy.data.objects.new("three_deel", me)
+        o.matrix_world = gr["ob"].matrix_world.copy()
+        bpy.context.scene.collection.objects.link(o)
+        kopie.append(o)
+        gr["ob"].hide_render = True
+    bpy.context.view_layer.update()
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    for o in kopie + [ob]:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    gazen = [o.data for o in kopie]
+    bpy.ops.object.join()
+    for me in gazen:
+        if me.users == 0:
+            bpy.data.meshes.remove(me)
+    me = ob.data
+    if "LM" in me.uv_layers:
+        me.uv_layers.active = me.uv_layers["LM"]        # bakken wil een actieve UV-laag
+    lees = []
+    for naam in ("_groep", "_nummer"):
+        a = np.empty(len(me.vertices), dtype=np.int32)
+        me.attributes[naam].data.foreach_get("value", a)
+        lees.append(a)
+    return ob, lees[0], lees[1]
+
+
+def bak_licht(scene, bakker, groepen, lc, monsters, lamp):
+    """Bakt kleur en licht van groepen uit één zone en van één soort (lm of vc), elk deel in één opdracht.
+    Fase A met de zonnelamp: het weerkaatste licht en de kleur. Fase B zonder: het directe hemellicht.
+    Geeft per groep de ruwe bakken; bij lm alleen de bedekte texels (de rest wordt later opgevuld)."""
+    eerste = groepen[0]
+    lm = eerste["soort"] == "lm"
+    ob, groep, nummer = _samenvoegen(groepen)
+    uit = {gr["naam"]: {} for gr in groepen}
+    nat = {gr["naam"] for gr in groepen if gr["mat"] in NAT}
+    tijden = []
+
+    def bak(sleutel, soort, passen, samples, **kw):
+        tb = time.time()
+        if lm:
+            delen = [(gr["naam"], bpy.data.materials[gr["mat"]], gr["lm_px"]) for gr in groepen]
+            for naam, a in bakker.beelden(ob, delen, soort, passen, samples, **kw).items():
+                if sleutel == "kleur":
+                    uit[naam]["masker"] = a[..., 3] > 0.5
+                if sleutel == "ruw" and naam not in nat:
+                    continue
+                if sleutel == "normaal":
+                    a = a * 2 - 1
+                uit[naam][sleutel] = a[uit[naam]["masker"]][:, :3].astype(np.float16)
+        else:
+            a = bakker.hoekpunten(ob, soort, passen, samples)[:, :3].astype(np.float16)
+            for i, gr in enumerate(groepen):
+                sel = groep == i
+                deel = np.empty((len(gr["ob"].data.vertices), 3), dtype=np.float16)
+                deel[nummer[sel]] = a[sel]
+                uit[gr["naam"]][sleutel] = deel
+        tijden.append(f"{sleutel} {time.time() - tb:.0f} s")
+
+    try:
+        lamp.hide_render = False
+        bak("kleur", "DIFFUSE", ("COLOR",), lc["samples_kleur"], **({"marge": 0, "alfa": True} if lm else {}))
+        bak("ind", "DIFFUSE", ("INDIRECT",), monsters(eerste, "indirect"))
+        if lm:
+            if nat:
+                bak("ruw", "ROUGHNESS", None, 1)
+            bak("normaal", "NORMAL", None, 1, normaal=True)
+        lamp.hide_render = True
+        bak("dir", "DIFFUSE", ("DIRECT",), monsters(eerste, "direct"))
+    finally:
+        lamp.hide_render = False
+        me = ob.data
+        bpy.data.objects.remove(ob)
+        bpy.data.meshes.remove(me)
+        for gr in groepen:
+            gr["ob"].hide_render = False
+    _log(f"bak {eerste['zone']} {eerste['soort']} ({len(groepen)} groepen samen): {', '.join(tijden)}")
+    return uit
+
+
+def uitpakken(t):
+    """De bedekte texels terug in de kaart: {naam: (h, w, 3)} en het masker."""
+    m = t["masker"]
+    uit = {"masker": m}
+    for k, a in t.items():
+        if k != "masker":
+            b = np.zeros(m.shape + (3,), dtype=np.float32)
+            b[m] = a
+            uit[k] = b
+    return uit
+
+
+NAT = ("kassei", "trottoir", "perron")      # bestrating met plassen: de ruwheid gaat mee in de lichtkaart
+LICHT_VERSIE = 1      # ophogen als bak_licht anders gaat werken: dan is het bewaarde licht oud
+
+
+def licht_sleutel(zone, groepen, lc, monsters, g, doos=None):
+    """Hash van alles wat het gebakken licht van een zone bepaalt: de vorm, de UV's en de materialen van de
+    zone, de zon en de hemel, en de monsters. Van de andere zone telt alleen mee wat (deels) in doos ligt:
+    ((x0, y0, z0), (x1, y1, z1)). Voor de hal is dat de strook vlak voor en achter de ramen en deuren.
+    Bij de hal horen ook de ruimtes die niet naar de kijker gaan maar wel licht terugkaatsen (wachtkamer, buffet)."""
+    h = hashlib.sha256(repr((LICHT_VERSIE, zone, json.dumps(g["licht"], sort_keys=True))).encode())
+    c = bpy.context.scene.cycles
+    h.update(repr((c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces,
+                   round(c.sample_clamp_indirect, 3), c.caustics_reflective, c.caustics_refractive, lc["samples_kleur"])).encode())
+    h.update(_vingerafdruk(bpy.context.scene.world, ()).encode())
+    eigen = {gr["ob"].name for gr in groepen.values()}
+    mats = set()
+    for ob in sorted(bpy.context.scene.objects, key=lambda o: o.name):
+        if ob.hide_render or ob.name in eigen:
+            continue
+        plek = [round(x, 6) for r in ob.matrix_world for x in r]
+        if ob.type == "LIGHT":
+            # de sterkte van de zon wordt elke bouw gemeten (zon_als_lamp) en volgt uit de hemel en g["licht"]
+            sterkte = None if ob.name == "zon" else (round(ob.data.energy, 4), [round(x, 4) for x in ob.data.color])
+            h.update(repr((ob.name, ob.data.type, sterkte, round(getattr(ob.data, "angle", 0.0), 6), plek)).encode())
+        elif ob.type == "MESH" and zone == "binnen":
+            mats.update(m.name for m in ob.data.materials if m)
+            h.update(repr((ob.name, plek)).encode())
+            h.update(_gaas_hash(ob.data).encode())
+    for gr in sorted(groepen.values(), key=lambda x: x["naam"]):
+        me = gr["ob"].data
+        if gr["zone"] == zone:
+            mats.add(gr["mat"])
+            aantal = None if gr["soort"] == "glas" else (monsters(gr, "indirect"), monsters(gr, "direct"))
+            h.update(repr((gr["naam"], gr.get("lm_px"), aantal, [round(x, 6) for r in gr["ob"].matrix_world for x in r])).encode())
+            h.update(_gaas_hash(me).encode())
+        elif doos is not None and len(me.polygons):
+            stuk = _vlakken_in_doos(me, gr["ob"].matrix_world, doos)
+            if len(stuk):
+                mats.add(gr["mat"])
+                h.update(gr["mat"].encode())
+                h.update(stuk.tobytes())
+    for m in sorted(mats):
+        if m in bpy.data.materials:
+            h.update(_materiaal_hash(bpy.data.materials[m]).encode())
+    return h.hexdigest()[:20]
+
+
+def _vlakken_in_doos(me, wereld, doos):
+    """De driehoeken (hoekpunten in millimeters) die de doos raken, op volgorde van plek. Met de omhullende
+    alleen zou een schuin gespannen tramdraad op het plein ook meetellen; daarom daarna de scheidende assen."""
+    me.calc_loop_triangles()
+    n = len(me.loop_triangles)
+    if not n:
+        return np.empty((0, 9), dtype=np.int64)
+    pos = np.empty(len(me.vertices) * 3, dtype=np.float32)
+    me.vertices.foreach_get("co", pos)
+    w = np.array(wereld, dtype=np.float64)
+    pos = pos.reshape(-1, 3) @ w[:3, :3].T + w[:3, 3]
+    vi = np.empty(n * 3, dtype=np.int32)
+    me.loop_triangles.foreach_get("vertices", vi)
+    d = pos[vi].reshape(-1, 3, 3)
+    lo, hi = np.array(doos[0], dtype=np.float64), np.array(doos[1], dtype=np.float64)
+    d = d[(d.max(axis=1) >= lo).all(axis=1) & (d.min(axis=1) <= hi).all(axis=1)]
+    q, half = d - (lo + hi) / 2, (hi - lo) / 2
+    zijden = np.roll(q, -1, axis=1) - q
+    assen = [np.cross(zijden[:, 0], zijden[:, 1])] + [np.cross(zijden[:, i], np.eye(3)[k]) for i in range(3) for k in range(3)]
+    raak = np.ones(len(q), dtype=bool)
+    for as_ in assen:
+        s = np.einsum("ijk,ik->ij", q, as_)
+        r = np.abs(as_) @ half
+        raak &= (s.max(axis=1) >= -r - 1e-9) & (s.min(axis=1) <= r + 1e-9)
+    a = np.round(d[raak].reshape(-1, 9) * 1000).astype(np.int64)
+    return a[np.lexsort(a.T)]
+
+
+def licht_uit_cache(cache, zone, sleutel, namen):
+    m = os.path.join(cache, f"{zone}_{sleutel}")
+    if os.environ.get("THREE_LICHT_OPNIEUW") or not os.path.exists(os.path.join(m, "klaar.json")):
+        return None
+    uit = {}
+    for naam in namen:
+        with np.load(os.path.join(m, naam + ".npz")) as d:
+            uit[naam] = {k: d[k] for k in d.files}
+    os.utime(m)                 # laatst gebruikt: dan blijft hij bij het opruimen staan
+    return uit
+
+
+def licht_in_cache(cache, zone, sleutel, licht, bewaar):
+    """Schrijft het licht van een zone weg en houdt per zone alleen de laatste paar versies."""
+    m = os.path.join(cache, f"{zone}_{sleutel}")
+    shutil.rmtree(m, ignore_errors=True)
+    os.makedirs(m)
+    for naam, t in licht.items():
+        np.savez(os.path.join(m, naam + ".npz"), **t)
+    with open(os.path.join(m, "klaar.json"), "w") as f:      # als laatste: zonder dit bestand telt de map niet
+        json.dump({"zone": zone, "sleutel": sleutel, "gebakken": time.strftime("%Y-%m-%d %H:%M"), "groepen": sorted(licht)}, f, indent=1)
+    mappen = sorted((d for d in os.listdir(cache) if d.startswith(zone + "_")), key=lambda d: os.path.getmtime(os.path.join(cache, d)))
+    for d in mappen[:-bewaar]:
+        shutil.rmtree(os.path.join(cache, d))
 
 
 def _principled(mat):
@@ -722,7 +968,6 @@ _UI = {"rna_type", "location", "location_absolute", "width", "width_hidden", "he
 def _vingerafdruk(mat, extra):
     """Hash van alles wat de tegel bepaalt: de knopen van het materiaal (met hun instellingen, invoerwaarden,
     kleurverlopen, groepen en verbindingen) en de bakinstellingen. Gelijk = de tegel komt uit de cache."""
-    import hashlib
     h = hashlib.sha256(repr((TEGEL_VERSIE, mat.name, extra)).encode())
 
     def waarde(v):
@@ -739,6 +984,8 @@ def _vingerafdruk(mat, extra):
         gezien.add(nt.name)
         h.update(nt.name.encode())
         for n in sorted(nt.nodes, key=lambda n: n.name):
+            if n.name.startswith("THREE_DOEL"):
+                continue            # het bakdoel van Bakker, geen deel van het materiaal
             h.update(repr((n.bl_idname, n.name)).encode())
             for pr in n.bl_rna.properties:
                 if pr.identifier in _UI or pr.identifier.startswith("bl_"):
@@ -769,9 +1016,63 @@ def _vingerafdruk(mat, extra):
     return h.hexdigest()[:20]
 
 
+def _beelden_van(mat):
+    """De beelden in het materiaal (gemaakt in de bouw, zoals het lood en de tegels), ook binnen groepen."""
+    uit, gezien = {}, set()
+
+    def loop(nt):
+        if nt is None or nt.name in gezien:
+            return
+        gezien.add(nt.name)
+        for n in nt.nodes:
+            if n.name.startswith("THREE_DOEL"):
+                continue
+            im = getattr(n, "image", None)
+            if im is not None:
+                uit[im.name] = im
+            loop(getattr(n, "node_tree", None))
+    loop(mat.node_tree)
+    return [uit[k] for k in sorted(uit)]
+
+
+def _materiaal_hash(mat, extra=()):
+    """_vingerafdruk plus de inhoud van de beelden in het materiaal."""
+    h = hashlib.sha256(_vingerafdruk(mat, extra).encode())
+    for im in _beelden_van(mat):
+        a = np.empty(len(im.pixels), dtype=np.float32)
+        im.pixels.foreach_get(a)
+        h.update(repr((im.name, tuple(im.size), im.colorspace_settings.name)).encode())
+        h.update(a.tobytes())
+    return h.hexdigest()
+
+
+# Lagen die niets aan het gebakken licht veranderen: selectie, betrouwbaarheid, de detail-UV en eerder licht.
+_GEEN_LICHT = ("_betr", "Detail", "THREE_VC")
+_VELD = {"FLOAT": ("value", 1, np.float32), "INT": ("value", 1, np.int32), "BOOLEAN": ("value", 1, np.bool_),
+         "FLOAT_VECTOR": ("vector", 3, np.float32), "FLOAT2": ("vector", 2, np.float32), "INT32_2D": ("value", 2, np.int32),
+         "FLOAT_COLOR": ("color", 4, np.float32), "BYTE_COLOR": ("color", 4, np.float32)}
+
+
+def _gaas_hash(me):
+    """Hash van alles in het gaas dat het bakken bepaalt: punten, vlakken, scherpe randen, UV's, patronen."""
+    h = hashlib.sha256()
+    start = np.empty(len(me.polygons), dtype=np.int32)
+    me.polygons.foreach_get("loop_start", start)
+    h.update(start.tobytes())
+    for at in sorted(me.attributes, key=lambda x: x.name):
+        if at.name in _GEEN_LICHT or at.name.startswith((".select", ".uv_select", ".hide")):
+            continue
+        h.update(repr((at.name, at.domain, at.data_type, len(at.data))).encode())
+        if at.data_type in _VELD and len(at.data):
+            veld, k, soort = _VELD[at.data_type]
+            a = np.empty(len(at.data) * k, dtype=soort)
+            at.data.foreach_get(veld, a)
+            h.update(a.tobytes())
+    return h.hexdigest()
+
+
 def tegel_uit_cache(mat, sleutel, cache, map_uit):
     """Kopieert een eerder gebakken tegel uit de cache; geeft de gegevens of None."""
-    import shutil
     m = os.path.join(cache, f"{mat.name}_{sleutel}")
     meta = os.path.join(m, "tegel.json")
     if os.environ.get("THREE_TEGELS_OPNIEUW") or not os.path.exists(meta):
@@ -784,7 +1085,6 @@ def tegel_uit_cache(mat, sleutel, cache, map_uit):
 
 
 def tegel_in_cache(mat, sleutel, cache, map_uit, d):
-    import shutil
     m = os.path.join(cache, f"{mat.name}_{sleutel}")
     os.makedirs(m, exist_ok=True)
     for k in ("kleur", "nr"):
@@ -1052,8 +1352,28 @@ def maak(g, a, hier):
             else:
                 lm_uv(gr, dicht, lc["lm_min_px"], lc["lm_max_px"])
 
+    def monsters(gr, soort):
+        # binnen komt bijna al het licht via een of meer weerkaatsingen: meer monsters
+        # eerst per zone en soort (binnen_lm), dan per zone, dan algemeen
+        return lc.get(f"samples_{soort}_{gr['zone']}_{gr['soort']}", lc.get(f"samples_{soort}_{gr['zone']}", lc[f"samples_{soort}"]))
+
+    # De sleutel van het bewaarde licht, per zone. Het licht in de hal hangt nauwelijks af van wat er ver weg
+    # op het plein staat; alleen wat vlak voor de voor- en achterwand ligt telt mee (zie LOGBOEK_THREE.md, ronde 4).
+    cc = cfg["cache"]
+    lichtcache = os.path.join(hier, "three", "cache", "licht")
+    os.makedirs(lichtcache, exist_ok=True)
+    rand = cc["hal_rand_m"]
+    haldoos = ((p.l, p.v - rand, p.z - 0.5), (p.h, p.achter + rand, p.midtop))
+    sleutels = {} if alleen else {
+        "buiten": licht_sleutel("buiten", groepen, lc, monsters, g),
+        "binnen": licht_sleutel("binnen", groepen, lc, monsters, g, haldoos)}
+    for zone, s in sleutels.items():
+        _log(f"licht {zone}: sleutel {s}, {'bewaard' if os.path.exists(os.path.join(lichtcache, zone + '_' + s, 'klaar.json')) else 'nog niet bewaard'}")
+
     bakker = Bakker(scene)
     stap("scène, verdelen en UV's")
+    if os.environ.get("THREE_ALLEEN_SLEUTELS"):
+        return              # alleen kijken wat er opnieuw gebakken zou worden
     # 1. detailtexturen per materiaal
     materialen = {}
     tc = cfg["tegel"]
@@ -1094,46 +1414,38 @@ def maak(g, a, hier):
         materialen[gr["mat"]] = e
     for gr in actief:
         if gr["mat"] in uniek and gr["soort"] == "lm":
-            materialen[gr["mat"]]["tegel"] = bak_uniek(scene, bakker, gr, uniek[gr["mat"]], tex, tc["samples"])
-            materialen[gr["mat"]]["kleur"] = materialen[gr["mat"]]["tegel"]["gemiddeld"]
-            _log(f"uniek {gr['naam']}: {materialen[gr['mat']]['tegel']['px']} px")
+            # op het vlak zelf gebakken: de sleutel is het materiaal en de vorm van het vlak
+            tb = time.time()
+            mat = bpy.data.materials[gr["mat"]]
+            sleutel = _materiaal_hash(mat, (gr["naam"], uniek[gr["mat"]], tc["samples"], _gaas_hash(gr["ob"].data)))[:20]
+            tegel = tegel_uit_cache(mat, sleutel, tegelcache, tex)
+            bron = "cache"
+            if tegel is None:
+                tegel = bak_uniek(scene, bakker, gr, uniek[gr["mat"]], tex, tc["samples"])
+                tegel_in_cache(mat, sleutel, tegelcache, tex, tegel)
+                bron = "gebakken"
+            materialen[gr["mat"]]["tegel"] = tegel
+            materialen[gr["mat"]]["kleur"] = tegel["gemiddeld"]
+            _log(f"uniek {gr['naam']} ({bron}): {tegel['px']} px, {time.time() - tb:.1f} s")
 
     stap("tegels")
-    # 2. licht: fase A met de zonnelamp (weerkaatst licht en kleur), fase B zonder (hemel direct)
+    # 2. licht: per zone uit de cache, of per soort in één keer bakken (bak_licht)
     lamp = bpy.data.objects["zon"]
     tussen = {}
-    def monsters(gr, soort):
-        # binnen komt bijna al het licht via een of meer weerkaatsingen: meer monsters
-        # eerst per zone en soort (binnen_lm), dan per zone, dan algemeen
-        return lc.get(f"samples_{soort}_{gr['zone']}_{gr['soort']}", lc.get(f"samples_{soort}_{gr['zone']}", lc[f"samples_{soort}"]))
-
-    for fase in ("A", "B"):
-        lamp.hide_render = fase == "B"
-        for gr in actief:
-            if gr["soort"] == "glas":
-                continue
-            tb = time.time()
-            ob = gr["ob"]
-            t = tussen.setdefault(gr["naam"], {})
-            if gr["soort"] == "lm":
-                px = gr["lm_px"]
-                if fase == "A":
-                    t["kleur"] = bakker.beeld(ob, "DIFFUSE", ("COLOR",), px, "LM", lc["samples_kleur"], marge=0, alfa=True)
-                    t["ind"] = bakker.beeld(ob, "DIFFUSE", ("INDIRECT",), px, "LM", monsters(gr, "indirect"), marge=2)[..., :3]
-                    if gr["mat"] in ("kassei", "trottoir", "perron"):
-                        t["ruw"] = bakker.beeld(ob, "ROUGHNESS", None, px, "LM", 1, marge=2)[..., 0]
-                    if lc.get("ontruis", True):
-                        t["normaal"] = bakker.beeld(ob, "NORMAL", None, px, "LM", 1, marge=2, normaal=True, ruimte="OBJECT")[..., :3] * 2 - 1
-                else:
-                    t["dir"] = bakker.beeld(ob, "DIFFUSE", ("DIRECT",), px, "LM", monsters(gr, "direct"), marge=2)[..., :3]
-            else:
-                if fase == "A":
-                    t["kleur"] = bakker.hoekpunten(ob, "DIFFUSE", ("COLOR",), lc["samples_kleur"])[:, :3]
-                    t["ind"] = bakker.hoekpunten(ob, "DIFFUSE", ("INDIRECT",), monsters(gr, "indirect"))[:, :3]
-                else:
-                    t["dir"] = bakker.hoekpunten(ob, "DIFFUSE", ("DIRECT",), monsters(gr, "direct"))[:, :3]
-            _log(f"bak {fase} {gr['naam']}: {time.time() - tb:.0f} s")
-    lamp.hide_render = False
+    for zone in ("binnen", "buiten"):
+        delen = [gr for gr in actief if gr["zone"] == zone and gr["soort"] != "glas"]
+        licht = licht_uit_cache(lichtcache, zone, sleutels[zone], [gr["naam"] for gr in delen]) if zone in sleutels else None
+        if licht is not None:
+            _log(f"licht {zone}: uit de cache ({len(licht)} groepen)")
+        else:
+            licht = {}
+            for soort in ("lm", "vc"):
+                stel = [gr for gr in delen if gr["soort"] == soort]
+                if stel:
+                    licht.update(bak_licht(scene, bakker, stel, lc, monsters, lamp))
+            if zone in sleutels:
+                licht_in_cache(lichtcache, zone, sleutels[zone], licht, cc["licht_versies"])
+        tussen.update(licht)
 
     stap("licht bakken")
     # 3. lichtkaarten en hoekpuntkleuren samenstellen
@@ -1142,19 +1454,20 @@ def maak(g, a, hier):
         if gr["soort"] == "glas":
             continue
         t = tussen.pop(gr["naam"])
+        t = uitpakken(t) if gr["soort"] == "lm" else {k: a_.astype(np.float32) for k, a_ in t.items()}
         if os.environ.get("THREE_DEBUG"):
             np.savez_compressed(os.path.join(os.environ["THREE_DEBUG"], gr["naam"] + ".npz"), **t)
         gem = np.array(materialen[gr["mat"]].get("kleur", [0.5, 0.5, 0.5]), dtype=np.float32)
         gem = np.maximum(gem, 0.005)
         if gr["soort"] == "lm":
-            masker = t["kleur"][..., 3] > 0.5
+            masker = t["masker"]
             licht = (t["ind"] + t["dir"]) / eenheid       # in de eenheid van de zon in de kijker
             if lc.get("ontruis", True) and masker.any():
                 to = time.time()
                 licht = _ontruis(licht, masker, tijdelijk, t.get("normaal"))
                 ontruis_s[0] += time.time() - to
             licht, _ = _vervaag_masker(licht, masker, lc.get(f"vervaag_licht_{gr['zone']}", lc["vervaag_licht"]))
-            verh = t["kleur"][..., :3] / gem
+            verh = t["kleur"] / gem
             if gr["mat"] in uniek:
                 verh = np.ones_like(verh)                 # de kleur staat al in de eigen textuur
             verh, _ = _vervaag_masker(verh, masker, lc["vervaag_kleur"])
@@ -1166,7 +1479,7 @@ def maak(g, a, hier):
             enc = _naar_srgb(lm / schaal)
             bestand = f"lm_{gr['naam']}.png"
             if "ruw" in t:
-                ruw = _vul_op(t["ruw"][..., None], masker)[..., 0]
+                ruw = _vul_op(t["ruw"][..., :1], masker)[..., 0]
                 rg = np.clip(ruw / max(float(np.median(ruw[masker])), 1e-3), 0, 1.5) / 1.5
                 _bewaar(os.path.join(tex, bestand), np.concatenate([enc, rg[..., None]], axis=2))
                 gr["lm_ruw"] = True
@@ -1183,7 +1496,7 @@ def maak(g, a, hier):
             schaal = float(np.percentile(vc, 99.7)) if len(vc) else 1.0
             schaal = max(schaal, 1e-4)
             me = gr["ob"].data
-            at = me.color_attributes["THREE_VC"]
+            at = bakker.laag(me)        # gebakken op het samengevoegde object, of uit de cache
             v = np.concatenate([np.clip(vc / schaal, 0, 1), np.ones((len(vc), 1), dtype=np.float32)], axis=1)
             at.data.foreach_set("color", np.ascontiguousarray(v, dtype=np.float32).ravel())
             me.color_attributes.active_color = at
