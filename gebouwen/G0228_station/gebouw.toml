@@ -528,6 +528,7 @@ assen_m = [19.84, 23.13, 26.42, 29.71, 33.0, 36.29, 39.58, 42.87]
 as_soort = ["raam", "raam", "raam", "topgevel_deur", "raam", "raam", "raam", "raam"]
 topgevel_travee = 4
 topgevel_deur = true
+risaliet_voorsprong_m = 0.40       # A6.4 · F65726 (van rechts) en GN8177 (van links) samen: 0,42 m, op 0,05 m. HUA 959-3203 tekent 0,265 m in twee stappen. B.
 # F5 · A6.2. HUA 959-3205, 59 px/m vanaf y 3985 (B). Nissen als in A5.2.
 # Pinakel 14,3 m op het ontwerp. Voor het peiljaar de fotometing op GN8177
 # en F33007 uit ronde 14 (B), met inbegrip van de makelaar.

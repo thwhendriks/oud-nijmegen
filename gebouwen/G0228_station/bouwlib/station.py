@@ -11,6 +11,7 @@ from .pleinluifel import luifel
 from .pleinramen import tweelicht
 from .middenbouw_dak import dakkapelletje
 from .topgevel import afdek, boogfries, knip_omtrek, kruisbloem, risalietgevel, schijf
+from .postingang import brievenbus, ingang
 from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, schilddak, zadeldak_y, zadeldak_x,
                   nokkam, pinakel, dakkapel, toren)
 
@@ -198,7 +199,8 @@ def _dakhuis(B, st, uc, deel, z0, dak_begin, dak_diepte, dak_nok):
             if z + h < nis["z1"]:
                 B.sdoos(st, mat, nis["u"] - w, nis["u"] + w, z, z + h, -0.15, -0.14)
     _sieranker(B, st, uc, zt - 0.34, 0.29)
-    B.sdoos(st, "natuursteen", uc - half, uc + half, zd - 0.18, zd - 0.05, 0, 0.10)
+    if not deel.get("topgevel_deur"):       # boven de postingang ligt de lijst lager: bouwlib/postingang.py
+        B.sdoos(st, "natuursteen", uc - half, uc + half, zd - 0.18, zd - 0.05, 0, 0.10)
     for s in (-1, 1):
         u = uc + s * (half - 0.09)
         B.sdoos(st, "natuursteen", u - 0.17, u + 0.17, za - 0.46, za, -0.23, 0.08, rug=True)
@@ -439,19 +441,16 @@ def vleugel(B, w, naam, spits):
     kroonlijst(B, st, x0, gc - gb / 2, zg)
     kroonlijst(B, st, gc + gb / 2, x1, zg)
     # as met topgevel, iets naar voren
-    sg = Stelsel((0, yv - 0.22, 0), VOOR)
+    vooruit = w.get("risaliet_voorsprong_m", 0.22)
+    sg = Stelsel((0, yv - vooruit, 0), VOOR)
     voet = w["topgevel_opening"]["dorpel_m"] - 0.2
     if soort[gi] == "topgevel_deur":
-        onder = [dict(u=gc, b=1.5, z0=vl, z1=vl + 2.55, boog=0.3, soort="deur", glas="glas", delen=2, deur_h=2.55),
-                 dict(u=gc, b=1.7, z0=vl + 3.45, z1=vl + 4.4, boog=0.45, glas="glas", delen=3, blok=False)]
+        ingang(B, sg, gc, gb, voet, vooruit)
+        brievenbus(B, st, (assen[gi + 2] + assen[gi + 3]) / 2)
     else:
-        onder = [raam(gc)]
-    gevel(B, sg, "baksteen", gc - gb / 2, gc + gb / 2, 0, voet, onder, banden)
-    for s in (-1, 1):
-        B.sdoos(sg, "baksteen", gc + s * gb / 2 - 0.01, gc + s * gb / 2 + 0.01, 0, voet, -0.22, 0, rug=True)
-    if B.detail >= 1 and soort[gi] == "topgevel_deur":
-        for k in range(4):
-            B.doos("hardsteen", gc - 1.2, yv - 0.22 - 0.3 * (k + 1), 0, gc + 1.2, yv - 0.22 - 0.3 * k, vl - vl / 4 * k)
+        gevel(B, sg, "baksteen", gc - gb / 2, gc + gb / 2, 0, voet, [raam(gc)], banden)
+        for s in (-1, 1):
+            B.sdoos(sg, "baksteen", gc + s * gb / 2 - 0.01, gc + s * gb / 2 + 0.01, 0, voet, -0.22, 0, rug=True)
     # Het dakhuis breekt door de goot en onderbreekt de kam op de knik.
     lijn = dakprofiel(w)
     (y0, z0), (yk, zk) = lijn[:2]
@@ -461,7 +460,7 @@ def vleugel(B, w, naam, spits):
             B.vlak("zink", [(b, yv, z0), (a, yv, z0), (a, yv, zg), (b, yv, zg)])
     i_dak = B.merk()
     gebroken_kap(B, x0 - 0.05, x1 + 0.05, lijn, w.get("roeven_x_m"))
-    _dakhuis(B, sg, gc, w, voet, i_dak, yk - (yv - 0.22), zk)
+    _dakhuis(B, sg, gc, w, voet, i_dak, yk - (yv - vooruit), zk)
     knikkam(B, yk, zk, ((x0, gc - 0.35), (gc + 0.35, x1)), *w["knikkam_m"])
     helling = (zk - z0) / (yk - y0)
     if B.detail >= 1:
