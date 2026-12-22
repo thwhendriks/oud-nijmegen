@@ -1388,3 +1388,27 @@ bouwen en 14 tot 21 s per beeld. Na de noordbocht 0,9 s bouwen, snede
 pasproef. Webproef van het plein op 1024 px in 11 s, 1607 driehoeken voor
 het plein en 8 voor de omringende grond. Volgende stap is beoordeling van
 beide hoeken en de rijbaan in #93.
+
+### #73 · Straatmeubilair opnieuw ingemeten (Claude Code, 22-12-2026)
+
+De kiosk op het voorplein is vervallen: dat was het portaal van het tramhuisje (#72).
+De lichtmast staat nu op (−10,1; −26,8) en is 13,0 m hoog, was 14,48 m.
+
+Nieuw zijn drie lichtmasten met drie armen (rond eiland, zuidplantsoen, noordeiland),
+vijf lantaarns met één arm (Oranje Hotel en singel), de telefooncel, het wachtlokaal
+van de M.B.S. in het zuidplantsoen en de houten paal ernaast. Vlaggenmast, reclamezuil
+en gedenkteken blijven weg.
+
+De plaatsen komen uit 809779 en F58063. Die verschillen op het plein tot 1,3 m en bij het
+ronde eiland 2,3 m; het midden is gebruikt. Op de luchtfoto van 1936, die niet is
+meegemeten, liggen mast, cel en eilandmast binnen 0,6 m.
+
+Op GN8177 ligt de voet van de lichtmast op 12 px en die van de telefooncel op 4 tot 5 px.
+Mast en cel zijn meegenomen in de passing van die camera. Hoogten vallen er 5% te groot
+uit en zijn geschaald naar 809779. De masttop zit in de render dus 0,7 m te laag.
+
+Aangenomen (C): de kleuren, de verborgen wanden van het wachtlokaal, het toestel in de
+cel, de lampvorm op twee masten en het tweede paar lantaarns langs de singel. Ruiten en
+opschrift van de telefooncel zijn weggelaten.
+
+Het straatmeubilair telt 4.232 driehoeken.
