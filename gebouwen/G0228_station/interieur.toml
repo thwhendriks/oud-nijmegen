@@ -161,7 +161,7 @@ afschuining_m = 0.016
 kolonnet_d_m = 0.034
 schacht_m = 0.020
 # zuiltje: afstand vanaf de bovenkant (voet: vanaf de onderkant) en wat de straal daar groter is dan de schacht
-kolonnet_kop_m = [[0.055, -0.012], [0.112, 0], [0.165, 0.001], [0.198, 0.008], [0.227, 0.016], [0.252, 0.0155], [0.268, 0.0035], [0.279, 0.0035], [0.301, 0.015], [0.320, 0]]
+kolonnet_kop_m = [[0.112, 0], [0.165, 0.001], [0.198, 0.008], [0.227, 0.016], [0.252, 0.0155], [0.268, 0.0035], [0.279, 0.0035], [0.301, 0.015], [0.320, 0]]
 # kop uit de plank gesneden: afstand onder de plank en hoeveel breder dan de schacht
 kop_m = [[0, 0.015], [0.008, 0.010], [0.024, 0.0105], [0.041, 0.0115], [0.062, 0.008], [0.085, 0.003], [0.112, 0]]
 kolonnet_kort_m = [[0, 0.018], [0.020, 0.014], [0.032, 0]]

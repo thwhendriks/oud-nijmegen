@@ -658,7 +658,7 @@ De gebruiker wees op het bovenlicht van de schuine kant (F65731) en vroeg om nau
 - **Koppen:** elk licht heeft een geschulpte kop: schouder, boogje, schouder. De schulp zit in een plank voor het rechte glas.
   Dat verklaart waarom F65731 hem toont en F65729 en F33161 niet. In de vorige ronde was dit een open vraag.
 - **Zuiltjes:** omtrek per beeldrij gemeten tegen het heldere glas van F65729. De kop loopt zonder naad door in de plank, zoals
-  de gebruiker opmerkte; daaronder is het zuiltje rond gedraaid.
+  de gebruiker opmerkte, en gaat vloeiend over van plat naar de ronde hals.
 - **Eerst fout, in de kroon:** onderkant op 3,00 m (is 2,91), kantelen 8,5 cm dik (ca. 2 cm), opening 4 cm (5,6 cm) en 2,5
   tandje per kanteel (twee). Opnieuw afgelezen uit de schuine kant en het zijfront, recht uit de foto gevouwen.
 - **Glas:** helder getrokken glas in plaats van mat glas. Bijna vlak, want op F65731 weerspiegelt een rechte lijn recht. In
@@ -668,7 +668,7 @@ De gebruiker wees op het bovenlicht van de schuine kant (F65731) en vroeg om nau
 - **Gezocht:** geen scherpere foto van het portaal gevonden. Het plaatskaartenbureau op F65730 heeft hetzelfde timmerwerk
   scherper in beeld. De zoektocht staat in het dossier.
 - **Nog niet goed:** de zijwaartse verschuiving op F65729 blijft (19 tot 60 px).
-- 32.964 driehoeken (was 12.120). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+- 32.508 driehoeken (was 12.120). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 ## 22 december 2026 · Claude (Claude Code) · B1.7 foto's leidend (issue 15)
 

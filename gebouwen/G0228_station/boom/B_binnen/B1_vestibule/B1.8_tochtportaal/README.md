@@ -69,10 +69,11 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
 - Code: `bouwlib/interieur_bureau.py` (`windvang`). Maten in `interieur.toml` [windvang], per maat verantwoord.
 - Vaste vakken en dubbele deuren met dichte panelen, glas met een roede, een dorpel en bovenlichten. Kroon met tandlijst,
   fries en kantelen, en een plankendak.
-- Voor het rechte glas zit een geschulpte plank. De kop van elk zuiltje is uit die plank gesneden; daaronder is het gedraaid.
+- Voor het rechte glas zit een geschulpte plank. De kop van elk zuiltje begint plat in die plank en gaat
+  vloeiend over in de ronde hals.
 - Het glas is helder getrokken glas, bijna vlak (`getrokken_glas` in `bouwlib/interieur_materialen.py`). In Blender valt er
   daglicht in het portaal (`bouwlib/interieur.py`), anders blijft het achter de ruiten donker.
-- 32.964 driehoeken (6.406 op `main`, 12.120 in de eerste versie). Ongeveer de helft zit in de zuiltjes.
+- 32.508 driehoeken (6.406 op `main`, 12.120 in de eerste versie). Ongeveer de helft zit in de zuiltjes.
 
 ## Interpretatie
 
@@ -88,7 +89,8 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
   geschulpte rand van de plank. Op F65729 en F33161 is er tegenlicht en zie je alleen de rechte ruit erachter. Op F65729 is de
   bovenkant van het glas recht tot op 0,1 px.
 - **Plank en zuiltje uit één stuk:** op F65731 loopt de lichte rand van het boogje zonder naad door in de hals van het zuiltje.
-  Of het hout echt één stuk is, of heel netjes aansluit, is op de foto niet te zien. De buik van het zuiltje is rond: hij vangt
+  Bij het hoekloket van het plaatskaartenbureau op dezelfde foto (x 2010-2180, y 1965-2145) is dat scherper te zien: ook daar
+  geen naad tussen stijl en boogje. Of het hout echt één stuk is, of heel netjes aansluit, is op de foto niet te zien. De buik van het zuiltje is rond: hij vangt
   één klein glimlichtje (F65729, F65730).
 - **Middenfront:** de vorm van de koppen is daar overgenomen van de schuine kant.
 - **Geschat (C):** de randen van de dichte panelen (op F65729 vaag te zien), de dakhoogte achter de kroon, de dikte van

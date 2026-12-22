@@ -92,21 +92,25 @@ def windvang(B, p):
             rand += [(2*m-q, h) for q, h in reversed(links)]
         rand.append((t1, laag))
         r, schacht = g["contour_m"], g["schacht_m"]
-        lang = g["kop_m"][-1][0]
-        # De voorkant van de kop wijkt naar onderen terug tot hij in de ronde hals verdwijnt.
-        kop = [(laag-m, schacht+u, d1-.016*(m/lang)**2) for m, u in g["kop_m"]]
+        # Doorsneden van de kop: boven plat in het vlak van de plank, onderaan de ronde hals van het zuiltje.
+        lang, hart, kop = g["kop_m"][-1][0], g["kolonnet_d_m"], []
+        for m, u in g["kop_m"]:
+            w, rond = schacht+u, (1-cos(pi*m/lang))/2
+            plat = [(-w, .028), (-w, d1-r), (r-w, d1), (w-r, d1), (w, d1-r), (w, .028)]
+            cirkel = [(w*sin(h), hart+w*cos(h)) for h in (-1.6+.64*k for k in range(6))]
+            kop.append((laag-m, [(q+(c-q)*rond, d+(e-d)*rond) for (q, d), (c, e) in zip(plat, cirkel)]))
         for t in assen:
-            w = kop[0][1]
+            w = kop[0][1][-1][0]
             links = [q for q in rand if q[0] < t-w-1e-4]
             rechts = [q for q in rand if q[0] > t+w+1e-4]
             rand = links+[(t-w, laag), (t+w, laag)]+rechts
-            v = [(laag+r, w, d1)]+[(h, b-r, d) for h, b, d in kop]
-            for (h0, b0, q0), (h1, b1, q1) in zip(v, v[1:]):
-                B.vlak("lijst", [lijn.p(i, t+b1, h1, q1), lijn.p(i, t-b1, h1, q1), lijn.p(i, t-b0, h0, q0), lijn.p(i, t+b0, h0, q0)])
-            for (h0, b0, q0), (h1, b1, q1) in zip(kop, kop[1:]):
-                for (a0, a1, a), (c0, c1, c) in (((.028, .028, 0), (q0-r, q1-r, 0)), ((q0-r, q1-r, 0), (q0, q1, r))):
-                    B.vlak("lijst", [lijn.p(i, t-b1+c, h1, c1), lijn.p(i, t-b1+a, h1, a1), lijn.p(i, t-b0+a, h0, a0), lijn.p(i, t-b0+c, h0, c0)])
-                    B.vlak("lijst", [lijn.p(i, t+b1-a, h1, a1), lijn.p(i, t+b1-c, h1, c1), lijn.p(i, t+b0-c, h0, c0), lijn.p(i, t+b0-a, h0, a0)])
+            B.vlak("lijst", [lijn.p(i, t+w-r, laag, d1), lijn.p(i, t-w+r, laag, d1), lijn.p(i, t-w, laag+r, d1), lijn.p(i, t+w, laag+r, d1)])
+            for z in (-1, 1):                   # hoekje waar de twee schuine randjes elkaar raken
+                B.vlak("lijst", [lijn.p(i, t+z*w, laag, d1-r), lijn.p(i, t+z*w, laag+r, d1), lijn.p(i, t+z*(w-r), laag, d1)][::-z])
+            for (h0, boven), (h1, onder_) in zip(kop, kop[1:]):
+                for k in range(5):
+                    (a0, da), (b0, db), (a1, dc), (b1, dd) = boven[k], boven[k+1], onder_[k], onder_[k+1]
+                    B.vlak("lijst", [lijn.p(i, t+b1, h1, dd), lijn.p(i, t+a1, h1, dc), lijn.p(i, t+a0, h0, da), lijn.p(i, t+b0, h0, db)])
         # Van achter naar voren: onderkant, een schuin randje dat de contour volgt, en het vlak zelf.
         for (q0, h0), (q1, h1) in zip(rand, rand[1:]):
             if any(abs((q0+q1)/2-t) < 1e-6 for t in assen):
