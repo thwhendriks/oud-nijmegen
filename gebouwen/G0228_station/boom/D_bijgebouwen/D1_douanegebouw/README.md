@@ -39,6 +39,7 @@ Werkuitsneden (lokaal, niet in git): `3214_voorgevel_x2100_y2700.jpg`, `3214_per
 | HUA-beeldbank 809779 | 1935 | het hele gebouw schuin van boven, scherp | belangrijkste controle: camera gepast op het dak, render eroverheen gelegd |
 | F93152 | 1932-1944 | links: dak met kam, kroon van de noordkop, aanbouw, ingang van het Hoofdportaal | controle van kam, kroon en fries |
 | F67796 | 1935 | dezelfde opname als 809779, kleiner | omgeving zuidkant |
+| [RAN GN166](https://hdl.handle.net/21.12122/324751) | 25-2-1944 | de noordkop van voren, scherp | gevel rechtgezet en model eroverheen gelegd; het vierde veld heeft een deur |
 
 Geen foto van dichtbij gevonden. De voorgevel ligt in de jaren dertig deels achter het zuidplantsoen
 ([E2.1](../../E_omgeving/E2_plantsoenen/E2.1_zuidplantsoen.md)).

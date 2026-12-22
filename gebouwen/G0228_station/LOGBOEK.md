@@ -1251,6 +1251,11 @@ Ook het fries is één uitgewerkt boogje dat zich herhaalt. Op 11x vergroting bl
 | Kam en makelaars op de aanbouw | getekend | weggelaten | 809779, F93152 |
 | Dakkapellen aan het perron | drie | twee | kapplan 959-3204, 809779 |
 | Dak van de strook, hoek aan het perron | onduidelijk | tweede dakvlak met schuine zinken kilgoot | 809779 |
+| Noordkop, vierde veld | venster met drie lichten | dubbele deur onder een boog | GN166 (1944) |
+
+**Toets met een foto van dichtbij.** RAN GN166 (25-2-1944) kwam boven bij het werk aan de perronkap (#28) en toont de noordkop van voren. De
+gevel is op de foto rechtgezet met veertien punten uit het bestek; die passen op 0,034 m. De nissen, vensters, bogen, banden en de kroon van het
+model vallen daarna op de foto, op het vierde veld na. Dat is aangepast. Wanneer het venster daar een deur werd, is onbekend.
 
 **Verbeterd ten opzichte van het dossier.** De noordkop is geen glasgevel: in de segmentboog zitten zeventien gemetselde nissen, waarvan drie met
 glas. De boogopening in de kop van de strook is een blinde nis. Bij de naad in het blad ontbreekt geen strook.
@@ -1258,7 +1263,7 @@ glas. De boogopening in de kop van de strook is een blinde nis. Bij de naad in h
 **Dubbele vlakken.** Waar lisenen en plinten van twee gevels op een hoek samenkomen, lagen vlakken op elkaar. In de render werden dat
 zwarte vlekken. `ontdubbel.py` ruimt ze op (11,4 m² teruggebracht tot 0,2 m², alleen nog in klein ijzerwerk).
 
-**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 25.887, detail 2: 82.189, webmodel: 38.676 (budget
+**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 25.903, detail 2: 82.566, webmodel: 38.872 (budget
 40.000). GN8177 verandert niet, het gebouw valt daar buiten beeld.
 
 **Open.** Perrongevel op Y 28,64 (doorsnede EE) of 28,9 (situatie); de luchtfoto beslist het niet. Goten en pinakelkappen zijn op de foto's

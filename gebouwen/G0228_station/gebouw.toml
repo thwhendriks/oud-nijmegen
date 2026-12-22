@@ -498,7 +498,7 @@ betrouwbaarheid = "B"
 [[bouwdeel]]
 naam = "douanegebouw"
 omschrijving = "Douanegebouw aan de zuidkant, los van het hoofdgebouw en terugliggend langs het perron: visitatiezaal met hoofdportaal, een vleugel voor de pakketpost met trapgevel naar het plein, een lage aanbouw met schilddak en aan de zuidkant een lage strook met kamers."
-bronnen = ["HUA 959-3214", "HUA 959-3217", "HUA 959-3221", "HUA 959-3201", "HUA 959-3204", "HUAbeeldbank-809779"]
+bronnen = ["HUA 959-3214", "HUA 959-3217", "HUA 959-3221", "HUA 959-3201", "HUA 959-3204", "HUAbeeldbank-809779", "GN166"]
 methode = """
 Gemeten op 959-3214 (blad 20, 1:100, 59,06 pixels per meter), gevel voor gevel op de scan in volle resolutie.
 Ankers: de noordgevel ligt op X -58,00 (959-3217: 112,56 m tussen de twee bijgebouwen); de lisenen van de perrongevel
@@ -613,7 +613,7 @@ regels_m = [0.70, 1.28, 1.41, 1.69, 2.96, 3.11]
 [bouwdeel.noordkop]                # eindgevel onder de hoge kap van het hoofdperron
 hart_m = 22.175
 velden_m = [-4.40, -1.465, 1.475, 4.40]     # hart van de vier velden, vanaf het hart van de gevel
-soorten = ["dubbel", "dubbel", "open", "venster"]
+soorten = ["dubbel", "dubbel", "open", "dubbel"]   # het bestek tekent in het vierde veld een venster met drie lichten; op GN166 (25-2-1944) zit daar een deur met boog
 veld_m = [2.51, 6.05, 0.48, 0.27]  # breedte, geboorte, boog, ring
 veld_oor_m = [0.20, 5.88, 0.20]    # aanzetsteen onder de ring: breedte, onderkant, hoogte boven de geboorte
 hoekpenant_m = [5.87, 0.10]        # binnenkant vanaf het hart; zo ver ligt de gevel ertussen terug (plattegrond)
