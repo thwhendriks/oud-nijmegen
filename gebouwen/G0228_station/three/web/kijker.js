@@ -1,0 +1,950 @@
+// Kijker voor het station van Nijmegen (G0228): buitenkant en hal als één ruimte, in three.js.
+// Gebouwd uit de uitvoer van bouw.py -- --three (zie three/LOGBOEK_THREE.md).
+//
+// Licht: de zon live met schaduw (DirectionalLight), hemellicht en weerkaatst licht uit Blender
+// (lichtkaart of licht per hoekpunt), glans uit een rondom-beeld per ruimte.
+// Materiaal: herhalende detailtexturen (kleur, reliëf en ruwheid), gebakken uit de procedurele materialen.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const $ = (id) => document.getElementById(id);
+const toneel = $('toneel');
+const zoek = new URLSearchParams(location.search);
+
+// ---------------------------------------------------------------- stand: vol of licht
+const aanraak = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1;
+const klein = Math.min(screen.width, screen.height) < 900;
+const weinig = (navigator.deviceMemory || 8) <= 4;
+let licht = (aanraak && klein) || weinig;
+if (localStorage.getItem('station3-vastgelopen')) licht = true;   // de vorige keer liep de pagina vast
+if (zoek.has('licht')) licht = true;
+if (zoek.has('vol')) licht = false;
+const STAND = licht ? 'licht' : 'vol';
+$('stand').textContent = licht ? 'lichte stand' : 'volle stand';
+$('versie').textContent = THREE.REVISION;
+const TEX = licht ? 'data/tex_licht/' : 'data/tex/';
+const MODEL = (zone) => `data/${zone}${licht ? '_licht' : ''}.glb`;
+
+// ---------------------------------------------------------------- renderer
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
+const maxRatio = licht ? 1.5 : 2;
+renderer.setPixelRatio(Math.min(devicePixelRatio, maxRatio));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.AgXToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;      // in r188 al zacht gefilterd (PCFSoft bestaat niet meer)
+renderer.shadowMap.autoUpdate = false;
+toneel.prepend(renderer.domElement);
+renderer.domElement.tabIndex = 0;
+renderer.domElement.setAttribute('aria-label', 'Driedimensionaal beeld van het station. Pijltjes of WASD om te lopen.');
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 3000);
+camera.rotation.order = 'YXZ';
+
+const ktx2 = new KTX2Loader().setTranscoderPath('./lib/three/examples/jsm/libs/basis/').detectSupport(renderer);
+const gltfLader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const hdrLader = new HDRLoader();
+const pmrem = new THREE.PMREMGenerator(renderer);
+
+// meten wat de pagina ophaalt
+let opgehaald = 0;
+const t0 = performance.now();
+const oudFetch = window.fetch;
+async function haal(url, pogingen = 4) {
+  // GitHub Pages geeft soms even een 503 (bijvoorbeeld tijdens het bijwerken): dan opnieuw proberen
+  for (let i = 1; ; i++) {
+    try {
+      const r = await oudFetch(url);
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      const b = await r.arrayBuffer();
+      opgehaald += b.byteLength;
+      return b;
+    } catch (e) {
+      if (i >= pogingen) throw e;
+      await new Promise((ok) => setTimeout(ok, 600 * i * i));
+    }
+  }
+}
+
+// ---------------------------------------------------------------- gedeelde uniforms
+const U = {
+  uBetr: { value: 0 },
+  uBetrKleur: { value: ['#3f8f43', '#c99512', '#b93b2b', '#83837f'].map((c) => new THREE.Color(c)) },
+  uZonBinnen: { value: 0.8 },
+};
+
+function patch(mat, { vc = false, nat = false, zone = 'buiten', glas = false, specRef = 1 } = {}) {
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U, { uVcSchaal: { value: mat.userData.vcSchaal || 1 }, uSpecRef: { value: specRef } });
+    mat.userData.shader = sh;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute float _betr;
+        varying float vBetr;
+        ${vc ? 'attribute vec4 color; varying vec3 vLicht;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vBetr = _betr;
+        ${vc ? 'vLicht = color.rgb;' : ''}`);
+    let f = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying float vBetr;
+        uniform float uBetr;
+        uniform vec3 uBetrKleur[4];
+        uniform float uVcSchaal;
+        uniform float uSpecRef;
+        ${vc ? 'varying vec3 vLicht;' : ''}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        // plassen: in de lichtkaart staat in alfa de ruwheid van de bestrating (laag = water). Nat is
+        // de steen donkerder, het water vlak en spiegelend.
+        float plas = 0.0;
+        ${nat ? `#ifdef USE_LIGHTMAP
+          plas = (1.0 - smoothstep(0.2, 0.6, texture2D(lightMap, vLightMapUv).a * 1.5)) * (1.0 - uBetr);
+          diffuseColor.rgb *= mix(1.0, 0.35, plas);
+        #endif` : ''}`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
+        #ifdef USE_NORMALMAP
+          roughnessFactor *= mix(texture2D(normalMap, vNormalMapUv).b * 1.6, 1.0, uBetr);
+        #endif
+        roughnessFactor = mix(roughnessFactor, 0.02, plas);
+        roughnessFactor = clamp(roughnessFactor, 0.02, 1.0);`)
+      .replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
+          vec2 nxy = texture2D(normalMap, vNormalMapUv).xy * 2.0 - 1.0;
+          vec3 mapN = vec3(nxy * normalScale * (1.0 - uBetr) * (1.0 - plas), sqrt(saturate(1.0 - dot(nxy, nxy))));
+          normal = normalize(tbn * mapN);
+        #endif`)
+      .replace('#include <lights_fragment_maps>', `
+        vec3 gebakken = vec3(0.0);
+        #ifdef USE_LIGHTMAP
+          gebakken = texture2D(lightMap, vLightMapUv).rgb * lightMapIntensity;
+        #endif
+        ${vc ? 'gebakken = vLicht * uVcSchaal;' : ''}
+        #if defined( RE_IndirectDiffuse )
+          irradiance += gebakken;
+        #endif
+        #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
+          // glans uit het rondom-beeld, gedempt waar weinig hemel komt (hoeken, onder lijsten, binnen)
+          float afscherming = clamp(dot(gebakken, vec3(0.2126, 0.7152, 0.0722)) / uSpecRef, 0.0, 1.0);
+          afscherming = max(afscherming, plas);      // in een plas is het water licht, niet de natte steen
+          radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * afscherming;
+        #endif`);
+    // Betrouwbaarheid: de klasse als vlakke kleur, alleen zacht gearceerd naar de kijkhoek, en los van de
+    // belichting (binnen staat die ruim vier stops hoger), zodat de kleuren binnen en buiten gelijk zijn.
+    f = f.replace('#include <opaque_fragment>', `{
+        int bj = int(clamp(vBetr + 0.5, 0.0, 3.0));
+        vec3 bc = bj == 0 ? uBetrKleur[0] : bj == 1 ? uBetrKleur[1] : bj == 2 ? uBetrKleur[2] : uBetrKleur[3];
+        float arcering = 0.45 + 0.55 * abs(dot(normal, normalize(vViewPosition)));
+        outgoingLight = mix(outgoingLight, bc * arcering * 0.9 / toneMappingExposure, uBetr);
+      }
+      #include <opaque_fragment>`);
+    sh.fragmentShader = f;
+  };
+  mat.customProgramCacheKey = () => `st-${vc}-${nat}-${glas}`;
+}
+
+function glasPatch(mat, { lood = false }) {
+  // Glas: recht van voren bijna doorzichtig, onder een schuine hoek spiegelend. De spiegeling wordt niet met
+  // de doorzichtigheid gedempt (voorvermenigvuldigde alfa).
+  mat.transparent = true;
+  mat.premultipliedAlpha = true;
+  mat.blending = THREE.CustomBlending;
+  mat.blendSrc = THREE.OneFactor;
+  mat.blendDst = THREE.OneMinusSrcAlphaFactor;
+  mat.depthWrite = false;
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <map_fragment>', `#ifdef USE_MAP
+          vec4 pat = texture2D(map, vMapUv);
+          float lood = 1.0 - smoothstep(0.08, 0.2, dot(pat.rgb, vec3(0.333)));
+          diffuseColor.rgb *= mix(pat.rgb * 1.1, vec3(0.06), lood);
+          diffuseColor.a = mix(diffuseColor.a, 1.0, lood);
+        #endif`)
+      .replace('#include <opaque_fragment>', `
+        float fr = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 5.0);
+        float a = diffuseColor.a + (1.0 - diffuseColor.a) * fr * 0.0;
+        gl_FragColor = vec4(totalDiffuse * a + totalSpecular, a);`);
+  };
+  mat.customProgramCacheKey = () => `glas-${lood}`;
+}
+
+// ---------------------------------------------------------------- de lucht
+// De rondom-beelden komen uit een panoramacamera in Blender die naar +Y kijkt (in three: -Z); three.js
+// verwacht het midden van zo'n beeld in +X. Een kwartslag om de verticale as zet dat recht.
+const DRAAI = new THREE.Euler(0, Math.PI / 2, 0);
+// De lucht als koepel met een eigen shader: werkt ook met een gecomprimeerde textuur (KTX2).
+const koepel = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), new THREE.ShaderMaterial({
+  uniforms: { uHemel: { value: null }, uSchaal: { value: 1 } },
+  vertexShader: `varying vec3 vRichting;
+    void main() {
+      vRichting = position;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      gl_Position.z = gl_Position.w;
+    }`,
+  fragmentShader: `uniform sampler2D uHemel; uniform float uSchaal; varying vec3 vRichting;
+    void main() {
+      vec3 d = normalize(vRichting);
+      vec3 b = vec3(-d.z, d.y, d.x);
+      vec2 uv = vec2(atan(b.z, b.x) * 0.15915494 + 0.5, 0.5 - asin(clamp(b.y, -1.0, 1.0)) * 0.31830989);
+      gl_FragColor = vec4(texture2DLodEXT(uHemel, uv, 0.0).rgb * uSchaal, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  side: THREE.BackSide, depthWrite: false, toneMapped: true,
+}));
+koepel.renderOrder = -1;
+koepel.frustumCulled = false;
+koepel.onBeforeRender = (r, s, cam) => { koepel.position.copy(cam.position); koepel.updateMatrixWorld(); };
+
+// ---------------------------------------------------------------- laden
+let manifest;
+const omgeving = {};
+const zones = { buiten: new THREE.Group(), binnen: new THREE.Group() };
+scene.add(zones.buiten, zones.binnen);
+const loopbaar = [];         // meshes met lichtkaart: voor tikken en botsen
+const materialenPerGroep = {};
+let geladen = 0, teLaden = 1;
+
+function voortgang(tekst) {
+  $('ladentekst').textContent = tekst;
+  $('ladenbalk').style.width = `${Math.round((geladen / Math.max(1, teLaden)) * 100)}%`;
+  $('bezig').textContent = tekst;
+}
+
+async function ladeKtx2(bestand) {
+  const buf = await haal(TEX + bestand.replace(/\.png$/, '.ktx2'));
+  return new Promise((ok, mis) => ktx2.parse(buf, ok, mis));
+}
+
+async function ladeHdr(bestand) {
+  const buf = await haal('data/' + bestand);
+  const t = hdrLader.parse(buf);
+  const tex = new THREE.DataTexture(t.data, t.width, t.height, THREE.RGBAFormat, t.type);
+  tex.colorSpace = THREE.LinearSRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.flipY = true;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+const tegelCache = {};
+function tegel(matNaam) {
+  const m = manifest.materialen[matNaam];
+  if (!m || !m.tegel) return null;
+  // materialen met dezelfde tegel (de torenspitsen delen die van lei_spits) laden hem één keer
+  const sleutel = [m.tegel.kleur, m.tegel.nr, m.tegel.coord, m.tegel.maat_m].join('|');
+  if (!tegelCache[sleutel]) {
+    tegelCache[sleutel] = Promise.all([ladeKtx2(m.tegel.kleur), ladeKtx2(m.tegel.nr)]).then(([k, nr]) => {
+      for (const t of [k, nr]) {
+        t.wrapS = t.wrapT = m.tegel.coord === 'lm' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+        t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        if (m.tegel.maat_m) t.repeat.set(1 / m.tegel.maat_m[0], 1 / m.tegel.maat_m[1]);
+        if (m.tegel.coord === 'lm') t.channel = 1;
+      }
+      k.colorSpace = THREE.SRGBColorSpace;
+      nr.colorSpace = THREE.NoColorSpace;
+      return { k, nr };
+    });
+  }
+  return tegelCache[sleutel];
+}
+
+function maakMateriaal(naam, info, zone) {
+  const m = manifest.materialen[info.mat] || { kleur: [0.5, 0.5, 0.5], ruw: 0.6, metaal: 0 };
+  // de bestrating spiegelt in de plassen het plein met het station; de rest buiten alleen lucht en plein
+  const plas = zone === 'buiten' && ['kassei', 'trottoir'].includes(info.mat) && omgeving.plein;
+  const env = zone === 'binnen' ? omgeving.binnen : plas ? omgeving.plein : omgeving.buiten;
+  if (info.soort === 'glas') {
+    const lood = ['glas_lood', 'matglas'].includes(info.mat);
+    const kap = info.mat === 'kapglas';
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(0.8, 0.84, 0.82), roughness: kap ? 0.35 : 0.05, metalness: 0, envMap: env, envMapRotation: DRAAI, opacity: kap ? 0.55 : 0.1, side: THREE.DoubleSide,
+    });
+    if (info.mat === 'uurglas') { mat.emissive = new THREE.Color(0.93, 0.91, 0.81); mat.emissiveIntensity = 2.1; mat.opacity = 0.9; }
+    glasPatch(mat, { lood });
+    if (lood && omgeving.patroon) { mat.map = omgeving.patroon; }
+    return mat;
+  }
+  const kleur = new THREE.Color().fromArray(m.kleur);
+  const mat = new THREE.MeshStandardMaterial({
+    color: m.tegel ? new THREE.Color(1, 1, 1) : kleur, roughness: m.ruw ?? 0.6, metalness: m.metaal ?? 0, envMap: env, envMapRotation: DRAAI,
+  });
+  if (m.tegel) mat.color.copy(kleur);      // tot de textuur er is: de gemiddelde kleur
+  if (m.gloed && (m.gloed[0] + m.gloed[1] + m.gloed[2]) > 0) {
+    mat.emissive = new THREE.Color().fromArray(m.gloed);
+    mat.emissiveIntensity = 1;
+  }
+  mat.userData.vcSchaal = info.vc ? info.vc.schaal : 1;
+  // spiegelingen dempen naar het gebakken licht: buiten bij hemellicht van een open vlak, binnen veel lager
+  const specRef = zone === 'binnen' ? 0.06 : 0.5;
+  patch(mat, { vc: info.soort === 'vc', nat: !!info.lm_ruw, zone, specRef });
+  return mat;
+}
+
+async function ladeZone(zone) {
+  const gltf = await new Promise(async (ok, mis) => {
+    try { gltfLader.parse(await haal(MODEL(zone)), './', ok, mis); } catch (e) { mis(e); }
+  });
+  geladen++;
+  const meshes = [];
+  gltf.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  // lichtkaarten eerst: dan staat het gebouw er al in zijn licht, nog zonder fijne textuur
+  const lms = [];
+  for (const mesh of meshes) {
+    const naam = mesh.name.replace(/_\d+$/, '').replace(/\.\d+$/, '');
+    const info = manifest.groepen[naam] || manifest.groepen[mesh.parent?.name] || manifest.groepen[mesh.geometry.name];
+    if (!info) { console.warn('geen groep voor', mesh.name); continue; }
+    const mat = maakMateriaal(naam, info, zone);
+    mesh.material = mat;
+    mesh.userData.groep = naam;
+    mesh.userData.info = info;
+    mesh.matrixAutoUpdate = false;
+    mesh.updateMatrix();
+    if (info.soort !== 'glas') {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      // Beide zijden in de schaduwkaart: daken en gewelven zijn enkele vlakken, en three.js tekent anders
+      // alleen de achterkant. Dan valt de zon door het dak en geeft lichte lijntjes langs ribben en bogen.
+      mat.shadowSide = THREE.DoubleSide;
+    }
+    if (info.lm) {
+      lms.push(ladeKtx2(info.lm.bestand).catch((e) => { console.warn('lichtkaart niet geladen:', info.lm.bestand, e.message); return null; }).then((t) => {
+        if (!t) { mat.lightMapIntensity = 0; return; }
+        t.channel = 1;
+        t.colorSpace = THREE.SRGBColorSpace;
+        // het plein zie je onder een schuine hoek: zonder anisotrope filtering vervagen de plassen
+        t.anisotropy = Math.min(info.lm_ruw ? 16 : 4, renderer.capabilities.getMaxAnisotropy());
+        mat.lightMap = t;
+        mat.lightMapIntensity = info.lm.schaal;
+        mat.needsUpdate = true;
+      }));
+    }
+    materialenPerGroep[naam] = mat;
+    if (info.wijzer) wijzers.push({ mesh, ...info.wijzer, basis: mesh.matrix.clone() });
+    if (info.soort === 'lm') loopbaar.push(mesh);
+  }
+  teLaden += lms.length;
+  for (const p of lms) p.then(() => { geladen++; voortgang(zone === 'buiten' ? 'Gevels en licht' : 'De hal'); });
+  await Promise.all(lms);
+  zones[zone].add(gltf.scene);
+  gltf.scene.updateMatrixWorld(true);
+  bouwVloer(meshes.filter((m) => m.userData.info?.soort === 'lm'));
+  vraagBeeld();
+  return meshes;
+}
+
+async function ladeTegels(meshes) {
+  const nodig = new Set(meshes.map((m) => m.userData.info?.mat).filter((m) => manifest.materialen[m]?.tegel));
+  teLaden += nodig.size;
+  await Promise.all([...nodig].map(async (matNaam) => {
+    let t;
+    try { t = await tegel(matNaam); } catch (e) { console.warn('textuur niet geladen, gemiddelde kleur blijft:', matNaam, e.message); geladen++; return; }
+    geladen++;
+    voortgang('Baksteen, steen en hout');
+    for (const mesh of meshes) {
+      if (mesh.userData.info?.mat !== matNaam) continue;
+      const mat = mesh.material;
+      mat.map = t.k;
+      mat.normalMap = t.nr;
+      mat.normalScale.set(1, -1);
+      mat.color.set(1, 1, 1);
+      mat.needsUpdate = true;
+    }
+    vraagBeeld();
+  }));
+}
+
+// ---------------------------------------------------------------- zon en schaduw
+const zon = new THREE.DirectionalLight(0xffffff, 1);
+zon.castShadow = true;
+zon.shadow.mapSize.set(licht ? 2048 : 4096, licht ? 2048 : 4096);
+zon.shadow.bias = -0.0004;
+zon.shadow.normalBias = 0.04;
+scene.add(zon, zon.target);
+let schaduwMidden = new THREE.Vector3(1e9, 0, 0);
+let schaduwMaat = 0;
+
+function pasSchaduwAan(force = false) {
+  // De schaduw volgt de kijker: binnen een vak van 44 m (scherp), buiten 150 m. Alleen opnieuw
+  // tekenen als de kijker ver genoeg is verplaatst of het vak van maat verandert.
+  const binnen = isBinnen(camera.position);
+  const maat = binnen ? 44 : 150;
+  const vooruit = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).setY(0).normalize();
+  const midden = camera.position.clone().addScaledVector(vooruit, binnen ? 6 : maat * 0.3);
+  midden.y = binnen ? manifest.hal_three.min[1] + 6 : 6;
+  if (!force && maat === schaduwMaat && midden.distanceTo(schaduwMidden) < maat * 0.18) return;
+  schaduwMidden.copy(midden);
+  schaduwMaat = maat;
+  const r = new THREE.Vector3().fromArray(manifest.zon.richting).normalize();
+  zon.position.copy(midden).addScaledVector(r, 300);
+  zon.target.position.copy(midden);
+  zon.target.updateMatrixWorld();
+  const c = zon.shadow.camera;
+  c.left = -maat / 2; c.right = maat / 2; c.top = maat / 2; c.bottom = -maat / 2;
+  c.near = 200; c.far = 420;
+  c.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- binnen of buiten
+function isBinnen(p) {
+  const h = manifest.hal_three;
+  return p.x > h.min[0] && p.x < h.max[0] && p.y > h.min[1] && p.y < h.max[1] && p.z > Math.min(h.min[2], h.max[2]) && p.z < Math.max(h.min[2], h.max[2]);
+}
+// hoe ver je binnen bent (0 buiten, 1 midden in de hal), voor de belichting: het oog went in een paar tellen
+function binnenheid(p) {
+  const h = manifest.hal_three;
+  const zmin = Math.min(h.min[2], h.max[2]), zmax = Math.max(h.min[2], h.max[2]);
+  if (!(p.x > h.min[0] && p.x < h.max[0] && p.y < h.max[1])) return 0;
+  // door de voordeur: de overgang loopt over de laatste meters voor de hal
+  const d = Math.min(p.z - zmin, zmax - p.z);
+  return THREE.MathUtils.smoothstep(d, -1.5, 3.0);
+}
+
+// ---------------------------------------------------------------- de vloer: waar je kunt staan
+// Alle vlakken die omhoog kijken, in een raster van 2 m: de hoogte onder een punt is snel te vinden.
+const vloer = { cel: 2, vakken: new Map() };
+function bouwVloer(meshes) {
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  for (const mesh of meshes) {
+    const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
+    const tel = idx ? idx.count : pos.count;
+    for (let i = 0; i < tel; i += 3) {
+      const ia = idx ? idx.getX(i) : i, ib = idx ? idx.getX(i + 1) : i + 1, ic = idx ? idx.getX(i + 2) : i + 2;
+      a.fromBufferAttribute(pos, ia).applyMatrix4(mesh.matrixWorld);
+      b.fromBufferAttribute(pos, ib).applyMatrix4(mesh.matrixWorld);
+      c.fromBufferAttribute(pos, ic).applyMatrix4(mesh.matrixWorld);
+      n.subVectors(b, a).cross(c.clone().sub(a));
+      const opp = n.length();
+      if (opp < 1e-6 || n.y / opp < 0.75) continue;
+      const tri = [a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z];
+      const x0 = Math.floor(Math.min(a.x, b.x, c.x) / vloer.cel), x1 = Math.floor(Math.max(a.x, b.x, c.x) / vloer.cel);
+      const z0 = Math.floor(Math.min(a.z, b.z, c.z) / vloer.cel), z1 = Math.floor(Math.max(a.z, b.z, c.z) / vloer.cel);
+      if ((x1 - x0 + 1) * (z1 - z0 + 1) > 40000) continue;
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const k = x * 100003 + z;
+        if (!vloer.vakken.has(k)) vloer.vakken.set(k, []);
+        vloer.vakken.get(k).push(tri);
+      }
+    }
+  }
+}
+function hoogteOnder(x, z, tot) {
+  const k = Math.floor(x / vloer.cel) * 100003 + Math.floor(z / vloer.cel);
+  const lijst = vloer.vakken.get(k);
+  let beste = -Infinity;
+  if (!lijst) return beste;
+  for (const t of lijst) {
+    // barycentrisch in het xz-vlak
+    const [ax, ay, az, bx, by, bz, cx, cy, cz] = t;
+    const d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+    if (Math.abs(d) < 1e-9) continue;
+    const l1 = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d;
+    const l2 = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d;
+    const l3 = 1 - l1 - l2;
+    if (l1 < -1e-4 || l2 < -1e-4 || l3 < -1e-4) continue;
+    const y = l1 * ay + l2 * by + l3 * cy;
+    if (y <= tot && y > beste) beste = y;
+  }
+  return beste;
+}
+
+// ---------------------------------------------------------------- de camera: kijken en lopen
+const OOG = 1.62;
+const stand = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, fov: 55 };
+let vlucht = null;           // lopende beweging
+let vaart = { yaw: 0, pitch: 0 };
+
+function zetCamera() {
+  camera.position.copy(stand.pos);
+  camera.rotation.set(stand.pitch, stand.yaw, 0);
+  if (camera.fov !== stand.fov) { camera.fov = stand.fov; camera.updateProjectionMatrix(); }
+}
+
+function kijkNaar(van, naar) {
+  const d = new THREE.Vector3().subVectors(naar, van);
+  return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) };
+}
+
+const b2t = (v) => new THREE.Vector3(v[0], v[2], -v[1]);
+function kortsteHoek(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d; }
+const zacht = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+// Een beweging is een reeks punten (bij binnen naar buiten door de voordeur), met kijkrichting en brandpunt.
+function vlieg(punten, doelKijk, fov, duur) {
+  const start = { pos: stand.pos.clone(), yaw: stand.yaw, pitch: stand.pitch, fov: stand.fov };
+  const pad = [start.pos, ...punten];
+  let lengte = 0;
+  const stukken = [];
+  for (let i = 1; i < pad.length; i++) { const l = pad[i].distanceTo(pad[i - 1]); stukken.push(l); lengte += l; }
+  vlucht = {
+    start, pad, stukken, lengte, t: 0,
+    duur: duur ?? THREE.MathUtils.clamp(lengte / 6 + 0.6, 0.8, 4.5),
+    yaw: doelKijk ? kortsteHoek(start.yaw, doelKijk.yaw) : start.yaw,
+    pitch: doelKijk ? doelKijk.pitch : start.pitch,
+    fov: fov ?? start.fov,
+    lopen: !doelKijk,
+  };
+  vaart = { yaw: 0, pitch: 0 };
+  vraagBeeld();
+}
+
+// ---------------------------------------------------------------- de klok op de luifel
+// De wijzers lopen op de tijd in Nijmegen. De minuutwijzer verspringt elke minuut, zoals een stationsklok;
+// de uurwijzer schuift mee. In het model staan ze op de stand van de foto (manifest: stand_uur).
+const wijzers = [];
+const klokTijd = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+let klokMinuut = -1;
+let klokSprong = null;      // { van, naar, t }: de minuutwijzer verspringt in een fractie van een seconde
+function tijdNu() {
+  const d = Object.fromEntries(klokTijd.formatToParts(new Date()).map((p) => [p.type, p.value]));
+  return { uur: Number(d.hour) % 12, minuut: Number(d.minute) };
+}
+function zetWijzers(minutenTotaal) {
+  // minutenTotaal: minuten sinds 12 uur (0..720), mag een breuk zijn tijdens de sprong
+  // Draaien om het hart van de klok (draaipunt uit scene.json). Niet om de oorsprong van het object: bij het
+  // inpakken krijgt die een verschuiving en schaal van de kwantisering.
+  const p = new THREE.Vector3(), naar = new THREE.Matrix4(), terug = new THREE.Matrix4(), draai = new THREE.Matrix4();
+  for (const w of wijzers) {
+    const stand = w.rol === 'uur' ? minutenTotaal / 60 : (minutenTotaal % 60) / 5;     // in uren op de wijzerplaat
+    const hoek = -(stand - w.stand_uur) * Math.PI / 6;                                   // met de klok mee, gezien van voren
+    p.fromArray(w.draaipunt);
+    draai.makeRotationAxis(new THREE.Vector3().fromArray(w.as).normalize(), hoek);
+    naar.makeTranslation(p.x, p.y, p.z);
+    terug.makeTranslation(-p.x, -p.y, -p.z);
+    w.mesh.matrix.copy(naar).multiply(draai).multiply(terug).multiply(w.basis);
+    w.mesh.matrixWorldNeedsUpdate = true;
+  }
+}
+let klokGekeken = 0;
+function stapKlok(dt) {
+  if (!wijzers.length) return false;
+  if (!klokSprong && klokMinuut >= 0 && performance.now() - klokGekeken < 500) return false;   // twee keer per seconde kijken is genoeg
+  klokGekeken = performance.now();
+  const { uur, minuut } = tijdNu();
+  const nu = uur * 60 + minuut;
+  if (klokMinuut < 0) { klokMinuut = nu; zetWijzers(nu); renderer.shadowMap.needsUpdate = true; return true; }
+  if (nu !== klokMinuut && !klokSprong) {
+    let van = klokMinuut;
+    if (nu < van) van -= 720;              // over twaalf uur heen
+    klokSprong = { van, naar: nu, t: 0 };
+    klokMinuut = nu;
+  }
+  if (!klokSprong) return false;
+  klokSprong.t = Math.min(1, klokSprong.t + dt / 0.35);
+  // een korte sprong met een klein naveren, zoals een slaafklok die door een stroomstoot verspringt
+  const t = klokSprong.t, k = 1 - Math.pow(1 - t, 3) + Math.sin(t * Math.PI) * 0.08 * (1 - t);
+  zetWijzers(klokSprong.van + (klokSprong.naar - klokSprong.van) * k);
+  if (t >= 1) { zetWijzers(klokSprong.naar); klokSprong = null; renderer.shadowMap.needsUpdate = true; }
+  return true;
+}
+
+function stapVlucht(dt) {
+  if (!vlucht) return false;
+  const v = vlucht;
+  v.t = Math.min(1, v.t + dt / v.duur);
+  const s = zacht(v.t);
+  let afstand = s * v.lengte;
+  let i = 0;
+  while (i < v.stukken.length - 1 && afstand > v.stukken[i]) { afstand -= v.stukken[i]; i++; }
+  const a = v.pad[i], b = v.pad[i + 1];
+  stand.pos.lerpVectors(a, b, v.stukken[i] > 0 ? Math.min(1, afstand / v.stukken[i]) : 1);
+  if (v.lopen) {
+    // lopen: de ogen volgen de vloer (treden, stoep, de vloer van de hal ligt hoger)
+    const h = hoogteOnder(stand.pos.x, stand.pos.z, stand.pos.y - 0.6);
+    if (h > -1e8) stand.pos.y = THREE.MathUtils.lerp(stand.pos.y, h + OOG, 0.35);
+  } else {
+    stand.yaw = THREE.MathUtils.lerp(v.start.yaw, v.yaw, s);
+    stand.pitch = THREE.MathUtils.lerp(v.start.pitch, v.pitch, s);
+    stand.fov = THREE.MathUtils.lerp(v.start.fov, v.fov, s);
+  }
+  if (v.t >= 1) {
+    vlucht = null;
+    $('doel').removeAttribute('data-aan');
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------- standpunten
+let standpunten = [];
+function maakStandpunten() {
+  const h = manifest.hal;
+  const zv = h.z[0];
+  standpunten = [
+    { naam: 'Plein', pos: [-15.0, -58.0, 1.7], doel: [0, 0, 8.5], fov: 50 },
+    { naam: 'Onder de luifel', pos: [-10.5, -8.6, 1.6], doel: [-2.0, -4.2, 3.3], fov: 62 },
+    { naam: 'Topgevel', pos: [-30.5, -88.0, 1.7], doel: [0.5, -3.0, 16.8], fov: 16 },
+    { naam: 'De hal', pos: [11.5, 2.2, zv + 1.6], doel: [-4.0, 9.0, 5.2], fov: 62, binnen: true },
+    { naam: 'Loketten', pos: [-9.5, 8.0, zv + 1.35], doel: [4.0, 9.3, 2.3], fov: 50, binnen: true },
+    { naam: 'Voorwand', pos: [0.2, 8.6, zv + 1.65], doel: [0.0, 0.64, 11.0], fov: 64, binnen: true },
+    { naam: 'Perron', pos: [24.0, 26.0, 2.4], doel: [0, 10, 9], fov: 58 },
+    { naam: 'Van boven', pos: [-75.0, -105.0, 48.0], doel: [0, 4, 4], fov: 40 },
+  ];
+  const rij = $('punten');
+  for (const sp of standpunten) {
+    const k = document.createElement('button');
+    k.type = 'button';
+    k.className = 'punt';
+    k.textContent = sp.naam;
+    if (sp.binnen) { const i = document.createElement('i'); i.className = 'binnen'; i.title = 'binnen'; k.append(i); }
+    k.addEventListener('click', () => gaNaar(sp));
+    sp.knop = k;
+    rij.append(k);
+  }
+}
+
+function deurRoute(van, naar) {
+  // Van buiten naar binnen (of terug) loopt de beweging door de middelste deur, niet door de muur.
+  const h = manifest.hal;
+  const buiten = b2t([0, -12, 1.7]), drempel = b2t([0, h.y[0] - 3.4, h.z[0] + 1.62]), binnenkant = b2t([0, h.y[0] + 2.0, h.z[0] + 1.62]);
+  const a = isBinnen(van), b = isBinnen(naar);
+  if (a === b) return [naar];
+  return a ? [binnenkant, drempel, buiten, naar] : [buiten, drempel, binnenkant, naar];
+}
+
+function gaNaar(sp, direct = false) {
+  for (const s of standpunten) s.knop.setAttribute('aria-pressed', String(s === sp));
+  const pos = b2t(sp.pos), doel = b2t(sp.doel);
+  const kijk = kijkNaar(pos, doel);
+  if (direct) {
+    stand.pos.copy(pos); stand.yaw = kijk.yaw; stand.pitch = kijk.pitch; stand.fov = sp.fov;
+    vraagBeeld();
+    return;
+  }
+  vlieg(deurRoute(stand.pos, pos), kijk, sp.fov);
+}
+
+// ---------------------------------------------------------------- bediening
+const el = renderer.domElement;
+const vingers = new Map();
+let sleep = null;
+let knijp = null;
+const ray = new THREE.Raycaster();
+
+function nietLangerGekozen() { for (const s of standpunten) s.knop.setAttribute('aria-pressed', 'false'); }
+
+el.addEventListener('pointerdown', (e) => {
+  el.setPointerCapture?.(e.pointerId);
+  vingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (vingers.size === 1) {
+    sleep = { x: e.clientX, y: e.clientY, t: performance.now(), bewogen: false, lx: e.clientX, ly: e.clientY, lt: performance.now() };
+    vaart = { yaw: 0, pitch: 0 };
+  } else if (vingers.size === 2) {
+    const [p, q] = [...vingers.values()];
+    knijp = { d: Math.hypot(p.x - q.x, p.y - q.y), fov: stand.fov };
+    sleep = null;
+  }
+});
+el.addEventListener('pointermove', (e) => {
+  if (!vingers.has(e.pointerId)) return;
+  vingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (knijp && vingers.size === 2) {
+    const [p, q] = [...vingers.values()];
+    const d = Math.hypot(p.x - q.x, p.y - q.y);
+    stand.fov = THREE.MathUtils.clamp(knijp.fov * knijp.d / Math.max(20, d), 14, 80);
+    vraagBeeld();
+    return;
+  }
+  if (!sleep) return;
+  const dx = e.clientX - sleep.lx, dy = e.clientY - sleep.ly;
+  if (!sleep.bewogen && Math.hypot(e.clientX - sleep.x, e.clientY - sleep.y) > 6) { sleep.bewogen = true; nietLangerGekozen(); }
+  if (!sleep.bewogen) return;
+  // Het beeld volgt de vinger: een veeg over de breedte draait ongeveer het beeldveld.
+  const perPx = THREE.MathUtils.degToRad(stand.fov) / el.clientHeight;
+  const magOmhoog = toneel.classList.contains('vol') || e.pointerType === 'mouse';
+  stand.yaw += dx * perPx;
+  if (magOmhoog) stand.pitch = THREE.MathUtils.clamp(stand.pitch + dy * perPx, -1.45, 1.45);
+  const nu = performance.now(), dt = Math.max(8, nu - sleep.lt);
+  vaart = { yaw: dx * perPx / dt * 16, pitch: magOmhoog ? dy * perPx / dt * 16 : 0 };
+  sleep.lx = e.clientX; sleep.ly = e.clientY; sleep.lt = nu;
+  if (vlucht && !vlucht.lopen) vlucht = null;
+  vraagBeeld();
+});
+function los(e) {
+  if (!vingers.has(e.pointerId)) return;
+  vingers.delete(e.pointerId);
+  if (vingers.size < 2) knijp = null;
+  if (sleep && !sleep.bewogen && e.type === 'pointerup' && performance.now() - sleep.t < 600) tik(e);
+  if (sleep && performance.now() - sleep.lt > 60) vaart = { yaw: 0, pitch: 0 };
+  if (vingers.size === 0) sleep = null;
+}
+el.addEventListener('pointerup', los);
+el.addEventListener('pointercancel', los);
+el.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  stand.fov = THREE.MathUtils.clamp(stand.fov * Math.exp(e.deltaY * 0.0012), 14, 80);
+  vraagBeeld();
+}, { passive: false });
+
+const ingedrukt = new Set();
+el.addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd'].includes(e.key)) { ingedrukt.add(e.key); e.preventDefault(); vraagBeeld(); }
+});
+el.addEventListener('keyup', (e) => ingedrukt.delete(e.key));
+el.addEventListener('blur', () => ingedrukt.clear());
+
+function stapToetsen(dt) {
+  if (!ingedrukt.size) return false;
+  const v = (ingedrukt.has('ArrowUp') || ingedrukt.has('w') ? 1 : 0) - (ingedrukt.has('ArrowDown') || ingedrukt.has('s') ? 1 : 0);
+  const dr = (ingedrukt.has('ArrowLeft') || ingedrukt.has('a') ? 1 : 0) - (ingedrukt.has('ArrowRight') || ingedrukt.has('d') ? 1 : 0);
+  stand.yaw += dr * dt * 1.4;
+  if (v) {
+    const richting = new THREE.Vector3(-Math.sin(stand.yaw), 0, -Math.cos(stand.yaw));
+    const volgende = stand.pos.clone().addScaledVector(richting, v * dt * 3.2);
+    if (!geblokkeerd(stand.pos, volgende)) {
+      const h = hoogteOnder(volgende.x, volgende.z, stand.pos.y - 0.6);
+      if (h > -1e8) { volgende.y = THREE.MathUtils.lerp(stand.pos.y, h + OOG, 0.3); stand.pos.copy(volgende); }
+    }
+  }
+  nietLangerGekozen();
+  return true;
+}
+
+const doorloop = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
+function geblokkeerd(van, naar) {
+  // Botsen tegen muren en zuilen, op kniehoogte. Deuren, glas en dunne lijsten laten je door.
+  const knie = new THREE.Vector3(van.x, van.y - OOG + 0.55, van.z);
+  const r = new THREE.Vector3().subVectors(naar, van).setY(0);
+  const l = r.length();
+  if (l < 1e-3) return false;
+  ray.set(knie, r.normalize());
+  ray.far = l + 0.35;
+  const raak = ray.intersectObjects(loopbaar, false).find((h) => !doorloop.has(h.object.userData.info.mat));
+  return !!raak;
+}
+
+function tik(e) {
+  const r = el.getBoundingClientRect();
+  const p = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(p, camera);
+  ray.far = 400;
+  const raak = ray.intersectObjects(loopbaar, false).find((h) => !['glas', 'glas_lood', 'matglas'].includes(h.object.userData.info.mat));
+  if (!raak) return;
+  const n = raak.face.normal.clone().transformDirection(raak.object.matrixWorld);
+  let doel = raak.point.clone();
+  if (n.y < 0.7) {
+    // een muur of zuil aangetikt: loop tot vlak ervoor
+    const terug = new THREE.Vector3(n.x, 0, n.z).normalize();
+    doel.addScaledVector(terug, 1.4);
+    const h = hoogteOnder(doel.x, doel.z, raak.point.y + 0.2);
+    if (h < -1e8) return;
+    doel.y = h;
+  }
+  // niet verder dan 60 m per tik, en niet door een muur
+  const oog = doel.clone(); oog.y += OOG;
+  const richting = new THREE.Vector3().subVectors(oog, stand.pos).setY(0);
+  if (richting.length() > 60) oog.copy(stand.pos).addScaledVector(richting.normalize(), 60);
+  const knie = new THREE.Vector3(stand.pos.x, stand.pos.y - OOG + 0.55, stand.pos.z);
+  ray.set(knie, new THREE.Vector3().subVectors(oog, stand.pos).setY(0).normalize());
+  ray.far = new THREE.Vector3().subVectors(oog, stand.pos).setY(0).length();
+  const muur = ray.intersectObjects(loopbaar, false).find((h) => !doorloop.has(h.object.userData.info.mat));
+  if (muur) {
+    const terug = muur.distance - 0.6;
+    if (terug < 0.3) { toonDoel(raak.point, true); return; }
+    oog.copy(stand.pos).addScaledVector(new THREE.Vector3().subVectors(oog, stand.pos).setY(0).normalize(), terug);
+  }
+  toonDoel(new THREE.Vector3(oog.x, oog.y - OOG, oog.z));
+  vlieg([oog]);
+  nietLangerGekozen();
+  wenkWeg();
+}
+
+const doelEl = $('doel');
+let doelPunt = null;
+function toonDoel(p, kort = false) {
+  doelPunt = p.clone();
+  doelEl.setAttribute('data-aan', '');
+  if (kort) setTimeout(() => doelEl.removeAttribute('data-aan'), 250);
+  vraagBeeld();
+}
+function plaatsDoel() {
+  if (!doelPunt) return;
+  const v = doelPunt.clone().project(camera);
+  const zicht = v.z < 1;
+  doelEl.style.transform = `translate(${(v.x * 0.5 + 0.5) * el.clientWidth}px, ${(-v.y * 0.5 + 0.5) * el.clientHeight}px) scaleY(.45)`;
+  if (!zicht) doelEl.removeAttribute('data-aan');
+}
+function wenkWeg() { $('wenk').hidden = true; }
+
+// volledig scherm (als vlak over de pagina: werkt ook op de iPhone)
+$('groot').addEventListener('click', () => {
+  const vol = toneel.classList.toggle('vol');
+  document.documentElement.classList.toggle('vast', vol);
+  $('groot').setAttribute('aria-label', vol ? 'Volledig scherm sluiten' : 'Volledig scherm');
+  maatAan();
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && toneel.classList.contains('vol')) $('groot').click(); });
+
+// betrouwbaarheid
+let betrDoel = 0;
+$('betr').addEventListener('click', () => {
+  betrDoel = betrDoel ? 0 : 1;
+  $('betr').setAttribute('aria-pressed', String(!!betrDoel));
+  const l = $('legenda');
+  if (betrDoel) l.setAttribute('data-open', ''); else l.removeAttribute('data-open');
+  l.setAttribute('aria-hidden', String(!betrDoel));
+  vraagBeeld();
+});
+
+// ---------------------------------------------------------------- tekenen
+let beeldNodig = true;
+function vraagBeeld() { beeldNodig = true; }
+function maatAan() {
+  const w = el.parentElement.clientWidth, h = el.parentElement.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  vraagBeeld();
+}
+new ResizeObserver(maatAan).observe(toneel);
+
+let belichting = 0;      // in stops, boven op de belichting van de renders
+const meet = { beelden: 0, tijd: 0, fps: 0, laatst: performance.now(), drie: 0, teken: 0 };
+let vorige = performance.now();
+let zichtbaar = true;
+new IntersectionObserver(([i]) => { zichtbaar = i.isIntersecting; if (zichtbaar) vraagBeeld(); }).observe(toneel);
+
+function lus(nu) {
+  requestAnimationFrame(lus);
+  const dt = Math.min(0.1, (nu - vorige) / 1000);
+  vorige = nu;
+  if (!manifest || !zichtbaar) return;
+  let bezig = stapVlucht(dt) | stapToetsen(dt) | stapKlok(dt);
+  if (!sleep && (Math.abs(vaart.yaw) > 1e-4 || Math.abs(vaart.pitch) > 1e-4)) {
+    stand.yaw += vaart.yaw * dt * 60;
+    stand.pitch = THREE.MathUtils.clamp(stand.pitch + vaart.pitch * dt * 60, -1.45, 1.45);
+    const demp = Math.pow(0.0025, dt);
+    vaart.yaw *= demp; vaart.pitch *= demp;
+    bezig = true;
+  }
+  // belichting: binnen is het ruim drie stops donkerder; het oog went in ongeveer een seconde
+  const doelB = binnenheid(stand.pos) * (manifest.belichting_binnen ?? 4.8);
+  if (Math.abs(doelB - belichting) > 0.005) { belichting += (doelB - belichting) * (1 - Math.exp(-dt * 2.2)); bezig = true; }
+  renderer.toneMappingExposure = Math.pow(2, manifest.belichting + belichting);
+  // betrouwbaarheid in- en uitfaden
+  if (Math.abs(U.uBetr.value - betrDoel) > 1e-3) { U.uBetr.value += (betrDoel - U.uBetr.value) * (1 - Math.exp(-dt * 10)); bezig = true; }
+  else U.uBetr.value = betrDoel;
+  if (!bezig && !beeldNodig) { meet.laatst = nu; return; }
+  beeldNodig = false;
+  zetCamera();
+  pasSchaduwAan();
+  plaatsDoel();
+  renderer.render(scene, camera);
+  // meten
+  meet.beelden++;
+  meet.drie = renderer.info.render.triangles;
+  meet.teken = renderer.info.render.calls;
+  if (nu - meet.tijd > 1000) {
+    const actief = (nu - meet.tijd);
+    meet.fps = Math.round(meet.beelden * 1000 / actief);
+    meet.beelden = 0; meet.tijd = nu;
+    toonMeting();
+  }
+}
+
+function toonMeting() {
+  $('m-drie').textContent = meet.drie.toLocaleString('nl-NL');
+  $('m-teken').textContent = meet.teken.toLocaleString('nl-NL');
+  $('m-fps').textContent = meet.fps ? `${meet.fps} (tijdens beweging)` : '—';
+  $('m-mb').textContent = `${(opgehaald / 1e6).toFixed(1)} MB`;
+  const m = renderer.info.memory;
+  const js = performance.memory ? `, JS ${Math.round(performance.memory.usedJSHeapSize / 1e6)} MB` : '';
+  $('m-geheugen').textContent = `${m.textures} texturen, ${Math.round(schatGpu() / 1e6)} MB op de videokaart${js}`;
+}
+
+function schatGpu() {
+  // texturen (gecomprimeerd 1 byte per pixel, met mipmaps) en geometrie
+  let n = 0;
+  const gezien = new Set();
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const a of Object.values(o.geometry.attributes)) if (!gezien.has(a)) { gezien.add(a); n += a.array.byteLength; }
+    if (o.geometry.index && !gezien.has(o.geometry.index)) { gezien.add(o.geometry.index); n += o.geometry.index.array.byteLength; }
+    for (const k of ['map', 'normalMap', 'lightMap']) {
+      const t = o.material[k];
+      if (t && !gezien.has(t)) { gezien.add(t); const i = t.image || (t.mipmaps && t.mipmaps[0]); if (i?.width) n += i.width * i.height * (t.isCompressedTexture ? 1 : 4) * 1.33; }
+    }
+  });
+  return n;
+}
+
+// ---------------------------------------------------------------- vastlopen opvangen
+el.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  localStorage.setItem('station3-vastgelopen', '1');
+  $('ladentekst').textContent = 'De videokaart gaf het op. Opnieuw in de lichte stand…';
+  toneel.classList.remove('klaar');
+  setTimeout(() => location.reload(), 1200);
+});
+
+// ---------------------------------------------------------------- start
+async function start() {
+  requestAnimationFrame(lus);
+  voortgang('Laden');
+  manifest = JSON.parse(new TextDecoder().decode(await haal('data/scene.json')));
+  const z = manifest.zon;
+  zon.color.setRGB(z.kleur[0], z.kleur[1], z.kleur[2]);
+  zon.intensity = z.sterkte;
+  maakStandpunten();
+  gaNaar(standpunten[0], true);
+  zetCamera();
+  // omgeving: lucht als achtergrond, rondom-beelden voor de spiegelingen
+  teLaden = 5;
+  const [hemel, sb, sbi, spl, patroon] = await Promise.all([
+    ladeKtx2('hemel.png'),
+    ladeHdr(manifest.omgeving.spiegel_buiten),
+    ladeHdr(manifest.omgeving.spiegel_binnen),
+    manifest.omgeving.spiegel_plein ? ladeHdr(manifest.omgeving.spiegel_plein) : null,
+    ladeKtx2('patroon_matglas.png').catch(() => null),
+  ]);
+  geladen += 5;
+  hemel.colorSpace = THREE.SRGBColorSpace;
+  hemel.wrapS = THREE.RepeatWrapping;
+  koepel.material.uniforms.uHemel.value = hemel;
+  koepel.material.uniforms.uSchaal.value = manifest.omgeving.hemel_schaal;
+  scene.add(koepel);
+  omgeving.buiten = pmrem.fromEquirectangular(sb).texture;
+  omgeving.binnen = pmrem.fromEquirectangular(sbi).texture;
+  if (spl) { omgeving.plein = pmrem.fromEquirectangular(spl).texture; spl.dispose(); }
+  sb.dispose(); sbi.dispose();
+  if (patroon) { patroon.wrapS = patroon.wrapT = THREE.RepeatWrapping; patroon.colorSpace = THREE.SRGBColorSpace; omgeving.patroon = patroon; }
+  voortgang('Gevels en licht');
+  const buiten = await ladeZone('buiten');
+  pasSchaduwAan(true);
+  toneel.classList.add('klaar');
+  $('bezig').setAttribute('data-aan', '');
+  await ladeTegels(buiten);
+  voortgang('De hal');
+  const binnen = await ladeZone('binnen');
+  renderer.shadowMap.needsUpdate = true;
+  await ladeTegels(binnen);
+  $('bezig').removeAttribute('data-aan');
+  $('m-tijd').textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s (eerste beeld na ${(eersteBeeld / 1000).toFixed(1)} s)`;
+  toonMeting();
+  localStorage.removeItem('station3-vastgelopen');
+  setTimeout(() => { if (!$('wenk').hidden) $('wenk').hidden = true; }, 9000);
+  window.__station = {
+    scene, renderer, camera, stand, manifest, standpunten, U, meet, vraagBeeld, vloer, wijzers, zetWijzers,
+    gaNaar: (n) => gaNaar(standpunten.find((s) => s.naam === n), true),
+    // Om te vergelijken met de eerste versie: een standpunt zoals model-viewer het schrijft
+    // (doel in meters, baan = horizontale hoek, hoek vanaf boven, afstand; beeldhoek verticaal).
+    zetBaan(doel, theta, phi, r, fov) {
+      const t = new THREE.Vector3(...doel), th = THREE.MathUtils.degToRad(theta), ph = THREE.MathUtils.degToRad(phi);
+      const p = t.clone().add(new THREE.Vector3(r * Math.sin(ph) * Math.sin(th), r * Math.cos(ph), r * Math.sin(ph) * Math.cos(th)));
+      const k = kijkNaar(p, t);
+      stand.pos.copy(p); stand.yaw = k.yaw; stand.pitch = k.pitch; stand.fov = fov; vlucht = null;
+      vraagBeeld();
+    },
+  };
+}
+let eersteBeeld = 0;
+new MutationObserver(() => { if (toneel.classList.contains('klaar') && !eersteBeeld) eersteBeeld = performance.now() - t0; }).observe(toneel, { attributes: true });
+start().catch((e) => {
+  console.error(e);
+  $('ladentekst').textContent = 'Laden mislukt: ' + e.message;
+});
