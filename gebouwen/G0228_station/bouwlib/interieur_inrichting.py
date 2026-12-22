@@ -406,6 +406,10 @@ def wandpijlers(B, p, st, lengte, gaten, m, lijst, rand):
             u0, u1 = sorted((u0, u1))
             dragers.append((u, .45, u, .255))
             # De korte muur naar de muurzuil: pleister en tegels, alleen het eind is van steen.
+            # Aan het plein loopt de muur naar de middenbeuk door als zijmuur van het risaliet, zonder
+            # stenen eind (F65729). Die hoort bij B1.5; dit deel blijft er 1,5 cm achter.
+            if st.n.y > 0:
+                u0, u1 = sorted((plaats(s*(a+.03)), plaats(s*b)))
             eind = diep-.17
             B.sdoos(st, "kalk", u0, u1, z, impost, -.15, eind)
             B.sdoos(st, "steen", u0-.012, u1+.012, z, z+m["boog_m"][0], eind, diep)
@@ -431,7 +435,12 @@ def wandpijlers(B, p, st, lengte, gaten, m, lijst, rand):
             B.sdoos(st, "kalk", u-schot, u+schot, top-.01, impost, 0, achterkant)
             B.sdoos(st, "steen", u-schot-.035, u+schot+.035, impost-.1, impost, 0, achterkant)
         else:
-            B.sdoos(st, "steen", u-half-.035, u+half+.035, impost-.1, impost, 0, achterkant)
+            a, b = u-half-.035, u+half+.035
+            if st.n.y > 0:
+                # Aan het plein ligt de kant van de middenbeuk achter de zijmuur van het risaliet.
+                binnen = p.assen[1]-m["muurzuil_m"][0]-.026
+                a, b = (u-binnen, b) if abs(st.p(b, 0).x) > abs(st.p(a, 0).x) else (a, u+binnen)
+            B.sdoos(st, "steen", a, b, impost-.1, impost, 0, achterkant)
     dragers.sort()
     for (u, a, k, e), (v, b, h, f) in zip(dragers, dragers[1:]):
         voorboog(B, st, u+a, v-b, (k, h), (u+e, v-f), z, voor, boven, m)

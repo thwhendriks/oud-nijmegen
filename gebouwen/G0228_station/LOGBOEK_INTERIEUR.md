@@ -697,4 +697,7 @@ pijlers met consoles, voorbogen onder de gaanderij, tegels en banden. Maten met 
 - **Aannames (C):** de knop van de console aan het perron, de diepte van de voorboog (0,30 m) en de stam boven de gaanderij.
 - **Nog te zien, hoort elders:** de gaanderij ligt 1,1 m te hoog (B1.3), de steen is te licht (B1.12), de kopwanden staan
   bij het plein 0,18 m naast de tekening (B1.2) en de zuilen en bogen zijn te hoog (B1.5).
+- **Later bijgesteld:** aan het plein had de korte muur bij de muurzuil ook aan de kant van de middenbeuk een stenen eind.
+  F65729 laat daar een doorlopende muur zien (de zijmuur van het risaliet). Dat deel ligt nu 1,5 cm achter die muur, die bij
+  B1.5 (issue 117) wordt gemaakt.
 - 19.978 driehoeken voor beide wanden (budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.
