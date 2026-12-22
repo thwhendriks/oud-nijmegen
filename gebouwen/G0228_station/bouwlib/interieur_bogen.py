@@ -119,7 +119,7 @@ def hoofdzuil(B, p, x, y):
     top = p.data["peilen"]["kapiteel_m"]
     draai(B, x, y, z, [(h, b, "snijwerk") for h, b in
           [(hals-.03, boven), (hals-.026, boven+.024), (hals, boven+.037), (hals+.022, boven+.026),
-           (hals+.028, boven+.004), (hals+.2, boven+.012), (top-.25, .29), (top-.1, .30)]], 32)
+           (hals+.028, boven+.004), (top-.1, boven)]], 32)
     dekplaat(B, x, y, z+top, g)
 
 
