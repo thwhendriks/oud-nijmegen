@@ -1965,3 +1965,40 @@ Station 302.791 driehoeken (na #43: 301.467). Webversie 187.787 (was 187.495). D
 - Op GN8177 staan de twee rechter dakkapellen 0,3 en 0,45 m verder naar rechts dan in het model.
 - Op GN8177 is boven de kam een ronde koker met een kapje te zien. Die staat niet op dit dak en is nog niet thuisgebracht.
 
+### #44 · Postingang en brievenbus (Claude Code, 22-12-2026)
+
+De ingang op as 4 van de rechtervleugel is nieuw gebouwd (`bouwlib/postingang.py`), met de brievenbus op de pijler tussen
+as 6 en 7. De tekening (959-3205, 959-3203) is de basis; de uitgevoerde maten zijn gemeten op F65726 en GN8177.
+
+**De camera van GN8177 was rechts in beeld fout.** Een eerste versie lag met zijn randen op de foto, maar het geheel leek er niet
+op. Het standpunt in `gebouw.toml` past rechts in beeld niet: verticale lijnen hellen in de render 6 graden, op de foto 2 tot 3.
+Eén camera voor de hele foto past nergens beter dan 4 tot 7 pixels. Daarom zijn F65726 en GN8177 elk apart geijkt op vensters,
+speklagen en regenpijpen van deze vleugel (rest 0,02 m, grootste afwijking 0,06 en 0,09 m). Wat op beide foto's staat, is gemeten
+door de twee te kruisen.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Voorsprong van het risaliet | 0,22 m | 0,40 m | F65726 x GN8177; 3203 tekent 0,265 m |
+| Speklagen | om de 0,5 m | vijf: 1,96 / 2,80 / 3,63 / 4,56 / 5,50 m | 3205, F65726, GN8177 |
+| Lijst onder het dakhuis | 7,22 m | 6,73 m, met lichte blokken erop | 3205, F65726, GN8177 |
+| Boven de deur | venster met glas | blind drielicht onder een grote boog, met een schild | F65726, GN8177 |
+| Treden | vier, even breed | vier, naar onder toe breder | F65726 x GN8177 |
+| Regenpijpen, sierankers | geen | twee en twee | 3205, F65726, GN8177 |
+| Brievenbus, kastjes, borden | geen | aanwezig | 3205, F65726, GN8177 |
+
+**Waar de foto voor de tekening gaat.** 3205 tekent de grote boog flauwer en 0,14 m hoger, de onderste treden breder en de
+brievenbus met een bredere voet en een langere gleuf. F65726 toont het gebouw vlak na de oplevering: zo is het uitgevoerd.
+
+**Veranderd na de oplevering.** Het schild ontbreekt op F65726 (1893-1894) en GN14963B, en hangt er op GN2935 (ca. 1910), GN44447,
+GN8177 en GN8178 (ca. 1930). De voorstelling is op geen foto te lezen. Het model toont een verweerd vlak zonder figuur.
+
+**Toets.** Modellijnen over 3205, 3203, F65726 en GN8177; tekening, foto's en model op dezelfde schaal naast elkaar. Pasproef van
+het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 313.460 driehoeken (na #87: 302.791). Webversie 190.075 (was
+187.787): 2.288 erbij, budget 4.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De vensters (#49), speklagen (#60), het fries (#53) en de sierankers (#55) in de rest van de vleugel wijken zichtbaar af van
+  tekening en foto's. De plint van de vleugel is op GN8177 metselwerk met een lichte band; het model heeft hardsteen.
+- De goot van deze vleugel ligt op 3205 op ca. 7,35-7,49 m, op doorsnede GH op 7,72 m. Het model volgt GH (#43, #87).
+- Het standpunt GN8177 in `gebouw.toml` is niet aangepast: dat hoort bij geen van deze taken. Metingen rechts in beeld van
+  eerdere rondes steunen erop en moeten opnieuw bekeken worden.

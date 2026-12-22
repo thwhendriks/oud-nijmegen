@@ -1,7 +1,7 @@
 """A6.4 Postingang en A6.5 brievenbus in de rechtervleugel.
 
 Naar 959-3205 (voorgevel, 59 px/m) en 959-3203 (plattegrond, 59 px/m). Hoogten gelden vanaf het trottoir zoals 3205
-het ter plaatse tekent: het blad ligt daar 0,4 m lager dan in het midden van de gevel. De uitgevoerde maten zijn gemeten op
+het bij de ingang tekent (het blad ligt iets gedraaid). De uitgevoerde maten zijn gemeten op
 F65726 (1893-1894) en GN8177 (ca. 1930), elk met een eigen camera die op de vensters, speklagen en regenpijpen van deze
 vleugel is geijkt (rest 0,02 m). Waar beide foto's hetzelfde geven en de tekening iets anders, volgt het model de foto's.
 Alle u-maten zijn halve breedten uit de as van de ingang, d is de diepte ten opzichte van het voorvlak (- = naar binnen).
