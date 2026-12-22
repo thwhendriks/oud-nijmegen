@@ -11,7 +11,7 @@
 //     model, en wat de kijker nodig heeft om te kiezen in <model>.niveaus.bin
 //   - texturen: KTX2 met mipmaps (ETC1S voor kleur en licht, UASTC voor reliëf): blijven op de videokaart gecomprimeerd
 //     in twee maten: tex/ (vol) en tex_licht/ (half, voor telefoons). De lichtkaart van de zon (lm_*_zon) is
-//     weerkaatst licht zonder scherpe randen: die gaat in beide maten nog eens half zo groot
+//     weerkaatst licht zonder scherpe randen: die gaat voor telefoons nog eens half zo groot (textuurgeheugen)
 //   - three.js 0.188.0 uit node_modules, alleen de bestanden die de kijker gebruikt
 //   - de beelden onder de kijker (three/uit/beelden, van gereedschap/beelden.sh) als JPEG in site/beelden
 import { execFileSync } from 'node:child_process';
@@ -65,7 +65,7 @@ async function modellen() {
   const { EXTMeshoptCompression } = await import('@gltf-transform/extensions');
   const { maakNiveaus, bijFout, klaar } = await import('./niveaus.mjs');
   await klaar;
-  const detail = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')).detail || {};
+  const manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), detail = manifest.detail || {};
   const draco3d = (await import('draco3dgltf')).default;
   const { MeshoptEncoder } = await import('meshoptimizer');
   await MeshoptEncoder.ready;
@@ -77,6 +77,7 @@ async function modellen() {
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.glb'))) {
     const doc = await io.read(join(UIT, f));
     for (const e of doc.getRoot().listExtensionsUsed()) if (e.extensionName === 'KHR_draco_mesh_compression') e.dispose();
+    slank(doc, manifest);
     // Zoals meshopt() van gltf-transform, met de blokken ertussen: na het kwantiseren (dan passen ze op de
     // hoekpunten zoals de kijker ze krijgt) en zonder daarna nog te herschikken.
     await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }),
@@ -86,6 +87,21 @@ async function modellen() {
     await io.write(join(SITE, 'data', f), doc);
     const a = statSync(join(UIT, f)).size, b = statSync(join(SITE, 'data', f)).size;
     console.log(`model ${f}: ${(a / 1e6).toFixed(2)} -> ${(b / 1e6).toFixed(2)} MB`);
+  }
+}
+
+// Weg wat de kijker niet gebruikt en niemand ziet: textuurcoördinaten van materialen zonder textuur, en van de
+// andere alles wat fijner is dan een halve millimeter (de coördinaten staan in meters; een texel is 1,5 mm).
+function slank(doc, manifest) {
+  for (const node of doc.getRoot().listNodes()) {
+    const info = manifest.groepen[node.getName()];
+    if (!info || !node.getMesh() || info.soort === 'glas') continue;
+    for (const p of node.getMesh().listPrimitives()) {
+      const uv = p.getAttribute('TEXCOORD_0');
+      if (!uv) continue;
+      if (info.soort === 'vc' && !manifest.materialen[info.mat]?.tegel) p.setAttribute('TEXCOORD_0', null);
+      else if (uv.getArray() instanceof Float32Array) uv.setArray(uv.getArray().map((x) => Math.round(x * 2048) / 2048));
+    }
   }
 }
 
@@ -178,12 +194,12 @@ function texturen() {
     const pad = join(bron, f), naam = f.replace(/\.png$/, '.ktx2');
     const lineair = f.endsWith('_nr.png');
     const w = breedte(pad);
-    // de tegelvloer van de hal (eigen textuur, 4096 gebakken) op 2048: 80 px per meter is genoeg;
-    // telefoon: alles de helft, hoogstens 1024 voor de vloer en 2048 voor de rest
+    // telefoon: alles de helft, hoogstens 1024 voor de tegelvloer van de hal (eigen textuur, 4096 gebakken:
+    // 160 px per meter) en 2048 voor de rest
     const vloer = f.startsWith('uniek_');
     const uastc = lineair || f.startsWith('lm_binnen_');
     const zon = /^lm_.*_zon\.png$/.test(f) && w > 256 ? 2 : 1;
-    ktx2(pad, join(vol, naam), { lineair, uastc, maat: vloer && w > 2048 ? 2048 : zon > 1 ? w / zon : 0 });
+    ktx2(pad, join(vol, naam), { lineair, uastc });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
     // veelvoud van vier zijn, en dat wil de blokcompressie niet
     ktx2(pad, join(licht, naam), { lineair, uastc, maat: w <= 256 ? 0 : Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2 / zon)) });

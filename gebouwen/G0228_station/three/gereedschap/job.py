@@ -31,6 +31,7 @@ import fcntl
 import glob
 import hashlib
 import json
+import math
 import os
 import plistlib
 import re
@@ -347,8 +348,8 @@ def controleer(site, grens):
     }
     namen = {"licht_texels_m": "miljoen texels textuur", "licht_textuur_px": "px voor een textuur",
              "licht_driehoeken_m": "miljoen driehoeken", "licht_download_mb": "MB download"}
-    for k, v in m.items():
-        if v > grens[k]:
+    for k, v in m.items():                      # zonder grens in instellingen.toml: alleen melden
+        if v > grens.get(k, math.inf):
             fouten.append(f"te zwaar voor de telefoon: {v:.4g} {namen[k]}, de grens is {grens[k]:g}")
     return fouten, m
 

@@ -128,4 +128,5 @@ spiegel_binnen_m = [0.0, 7.6, 3.0]
 licht_texels_m = 52.0        # miljoen texels, met mipmaps; op de telefoon ongeveer 1 byte per texel
 licht_textuur_px = 2048      # langste zijde van een textuur
 licht_driehoeken_m = 0.65
-licht_download_mb = 26.0     # modellen, texturen en spiegelbeelden samen
+# De download heeft geen grens: een groter bestand mag als het beeld er beter van wordt (keuze van Tim, 22-12-2026).
+# De job meldt de grootte wel. Wat de telefoon laat vastlopen is het geheugen, niet de download.
