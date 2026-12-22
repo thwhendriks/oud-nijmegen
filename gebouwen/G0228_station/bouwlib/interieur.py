@@ -101,11 +101,13 @@ class Plan:
                    beeld_px=(16, 9))
 
 
-def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None):
+def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None, nissen=None):
     """Binnenvlak met echte gaten. Projecteer de glaspolygonen op het binnenblad.
 
     u loopt naar rechts gezien vanuit de kamer, d positief de kamer in.
     Ook de diepte van de bestaande negge komt zo uit de gebouwde gevel.
+    Met nissen (de lange wanden van de vestibule) krijgt elke opening de plaats en
+    de schuine dagkanten van 959-3210; de negge loopt van daar naar het buitenglas.
     """
     gaten = []
     vlakken = schil.delen[deel]
@@ -142,6 +144,8 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None):
             kap = min(k["y_m"][0] for k in achter.perron["kappen"])
             d = max(d, st.o.y-kap+.025)
         gaten.append((links, rechts, rand, d))
+    if nissen:
+        return interieur_inrichting.nissen(B, st, lengte, vloer, dek, gaten, nissen, grenzen)
 
     def vlak(u, v, laag, hoog):
         if hoog-laag > .0001:
@@ -198,8 +202,15 @@ def dozen(B, schil, p):
                 lengte = (dx*dx+dy*dy)**.5
                 dikte = p.kop if dx == 0 or naam == "wachtkamer" else p.d
                 achter = p if naam == "hal" and deel == "perronzijde" else None
-                gaten = wand(B, schil, deel, st, lengte, z, hoog, dikte, achter)
-                interieur_inrichting.wandwerk(B, p, st, lengte, gaten, naam)
+                nissen = None
+                if naam == "hal" and dy == 0 and deel != r:
+                    # De lange wanden: het wandvlak van 959-3210, met wandpijlers en nissen.
+                    nissen = p.data["wandpijlers"]
+                    nissen = {**nissen, **nissen["perron" if achter else "plein"]}
+                    st = geo.Stelsel(st.p(0, 0, nissen["vlak_m"]), st.n)
+                    dikte += nissen["vlak_m"]
+                gaten = wand(B, schil, deel, st, lengte, z, hoog, dikte, achter, nissen)
+                interieur_inrichting.wandwerk(B, p, st, lengte, gaten, naam, nissen)
                 B.kies(naam)
             else:
                 B.vlak("kalk", [(*b, z), (*a, z), (*a, hoog), (*b, hoog)])

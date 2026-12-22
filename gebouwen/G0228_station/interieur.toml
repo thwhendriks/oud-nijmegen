@@ -68,6 +68,63 @@ gaanderij_m = 6.52
 kapiteel_m = 5.52
 gewelf_m = 15.0
 
+# De twee lange wanden. Maten in de breedte (x) zijn modelassen, hoogten zijn boven de vloer.
+# "plein" en "perron" hebben eigen peilen: de consoles aan het perron zitten 0,5 m hoger.
+[wandpijlers]
+bron = "HUA 959-3210 (snede) en 959-3211 (gaanderijplan), F65729, F65730, F65731, GN11218 en HUA 959-3205"
+methode = "Afgeleid uit de schaal, 118 px/m. Blad 3210 op de vier zuilassen gelegd, restfout 0,5 px. Breedten zijn het gemiddelde van de zuidelijke en de noordelijke helft, die op het blad tot 0,05 m verschillen. Hoogten en consoles uit de foto's, rechtgetrokken met de camera's van #116. Per maat zie [wandpijlers.verantwoording]"
+betrouwbaarheid = "A"
+tegel_m = 1.42
+plint_m = 0.25
+lijst_m = 0.06
+plint_uit_m = 0.045
+stamplint_m = [0.33, 0.47]
+stamplint_uit_m = 0.09
+stijl_m = 0.14
+gaanderijstam_m = [0.44, 0.10]
+schot_m = 0.26
+voorboog_diep_m = 0.30
+boogband_m = 0.32
+boogblok_m = 0.43
+
+[wandpijlers.plein]
+vlak_m = 0.105
+negge_m = 0.095
+glas_m = 0.26
+deur_glas_m = 0.145
+hoog_glas_m = 0.25
+# hart, breedte tussen de punten, soort, lichten naast elkaar in het raam of het bovenlicht
+laag = [[-13.32, 1.50, "deur", 2], [-10.22, 1.68, "deur", 3], [-7.135, 1.49, "raam", 2], [7.135, 1.49, "raam", 2], [10.22, 1.68, "deur", 3], [13.32, 1.50, "raam", 2]]
+hoog = [[-13.37, 1.60], [-10.25, 1.80], [-7.13, 1.60], [7.13, 1.60], [10.25, 1.80], [13.37, 1.60]]
+raam_m = [1.0, 2.95, 3.20, 4.80, 4.98]
+deur_m = [2.75, 3.15, 4.75, 4.95]
+# hart, breedte, diepte vóór het wandvlak
+stammen = [[-11.83, 0.42, 0.235], [-8.63, 0.42, 0.235], [8.63, 0.42, 0.235], [11.83, 0.42, 0.235]]
+muurzuil_m = [5.03, 5.39, 0.51]
+banden_m = [[2.20, 2.38], [3.03, 3.20], [3.78, 3.97], [4.50, 4.68]]
+hoge_banden_m = [[7.45, 7.63], [8.50, 8.68], [9.55, 9.73], [10.60, 10.78]]
+# hart en straal van de voluut, bovenkant dekplaat, onderkant en bovenkant hangknop
+console_m = [3.98, 0.26, 4.90, 3.20, 3.62]
+# geboorte en kruin van de voorboog, bovenkant van de lijst onder het tongewelfje
+boog_m = [4.95, 5.66, 5.35]
+
+[wandpijlers.perron]
+vlak_m = -0.05
+negge_m = 0.12
+glas_m = 0.26
+deur_glas_m = 0.26
+hoog_glas_m = 0.30
+laag = [[-13.30, 1.69, "deur", 2], [-10.20, 1.88, "deur", 2], [-7.10, 1.70, "deur", 2], [-3.29, 1.64, "raam", 2], [0.0, 1.84, "deur", 2], [3.29, 1.64, "raam", 2], [7.10, 1.70, "deur", 2], [10.20, 1.88, "deur", 2], [13.30, 1.69, "deur", 2]]
+hoog = [[-13.37, 1.60], [-10.25, 1.80], [-7.13, 1.60], [-3.32, 1.86], [0.0, 1.86], [3.32, 1.86], [7.13, 1.60], [10.25, 1.80], [13.37, 1.60]]
+raam_m = [1.0, 2.95, 3.20, 4.85, 5.55]
+deur_m = [2.65, 2.95, 4.85, 5.55]
+stammen = [[-11.805, 0.40, 0.34], [-8.605, 0.42, 0.34], [-1.705, 0.42, 0.34], [1.705, 0.42, 0.34], [8.605, 0.42, 0.34], [11.805, 0.40, 0.34]]
+muurzuil_m = [4.86, 5.40, 0.84]
+banden_m = [[2.45, 2.64], [3.21, 3.40], [3.97, 4.16], [4.67, 4.87]]
+hoge_banden_m = [[7.12, 7.30], [7.92, 8.10], [8.77, 8.95], [9.62, 9.80], [10.62, 10.80]]
+console_m = [4.50, 0.20, 4.80, 3.75, 4.17]
+boog_m = [5.10, 5.88, 5.50]
+
 [bogen]
 bron = "F65731 en ZN36252"
 methode = "Middenboog bijna een halve cirkel, zijbogen iets vlakker. Boven de grote boog drie kleine open vakken. Doorsnede en sluitstenen geschat uit de schacht."
