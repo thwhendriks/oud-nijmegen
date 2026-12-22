@@ -196,6 +196,8 @@ def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, ste
             for i, j in zip(hs, hs[1:]):
                 vlak(mat, [p(i, kr, k*uit), p(i, hoog, k*uit), p(j, hoog, k*uit), p(j, kr, k*uit)])
                 vlak(mat, [p(i, hoog, k*uit), p(i, hoog, k*(d-.01)), p(j, hoog, k*(d-.01)), p(j, hoog, k*uit)])
+                if s == "blok":         # de onderkant, zichtbaar boven de kraal
+                    vlak(mat, [p(i, kr, k*(d-.01)), p(i, kr, k*uit), p(j, kr, k*uit), p(j, kr, k*(d-.01))])
             vlak(mat, [p(a, kr, k*(d-.01)), p(a, hoog, k*(d-.01)), p(a, hoog, k*uit), p(a, kr, k*uit)])
             vlak(mat, [p(b, kr, k*uit), p(b, hoog, k*uit), p(b, hoog, k*(d-.01)), p(b, kr, k*(d-.01))])
         for i, j in zip(randen, randen[1:]):
@@ -241,18 +243,28 @@ def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, ste
     lengte = pi*r+2*voet
     n = 2*round((lengte/.72-1)/2)+1              # oneven: het middelste vak ligt onder de kruin
 
-    def op(s, t, e):
-        """Punt op afstand s langs de dagkant, t naar binnen in de steen, e dwars."""
+    knopen = [0]+[voet+r*a for a in randen]+[lengte]
+
+    def exact(s, t, e):
         if s <= voet:
             return st.p(u1+t, z+s, e)
         if s >= lengte-voet:
             return st.p(u0-t, z+lengte-s, e)
         return p((s-voet)/r, t, e)
 
+    def op(s, t, e):
+        """Punt op afstand s langs de dagkant, t naar binnen in de steen, e dwars.
+
+        Tussen twee knopen op de rechte lijn, zodat alles sluit op de kraal (anders blijven er kieren).
+        """
+        for a, b in zip(knopen, knopen[1:]):
+            if s <= b+1e-6:
+                w = min(1, max(0, (s-a)/(b-a))) if b-a > 1e-6 else 0
+                return Vector(exact(a, t, e)).lerp(Vector(exact(b, t, e)), w)
+
     def strook(s0, s1, t0, t1, e0, e1):
-        m = max(1, round((s1-s0)/(r*fijn*1.5)))
-        for i in range(m):
-            a, b = s0+(s1-s0)*i/m, s0+(s1-s0)*(i+1)/m
+        grens = [s0]+[q for q in knopen if s0+1e-4 < q < s1-1e-4]+[s1]
+        for a, b in zip(grens, grens[1:]):
             B.vlak("snijwerk", [op(a, t0, e0), op(a, t1, e1), op(b, t1, e1), op(b, t0, e0)])
 
     e = d-rand
@@ -398,7 +410,11 @@ def muurstukken(B, p, x, zuilen, naar_midden):
     g, b = p.data["zuilen"], p.data["bogen"]
     binnen, buiten = g["muurstuk_achter_m"]
     x0, x1 = sorted((x+naar_midden*binnen, x-naar_midden*buiten))
-    B.doos("kalk", x0, zuilen[-1], p.z, x1, p.achter+.025, p.z+g["muurstuk_hoog_m"])
+    # Onder de dekplaat houdt de muur vóór de zuil op, met een smalle nek ertussen (959-3210).
+    nek, eind = g["muurstuk_nek_m"]
+    B.doos("kalk", x0, p.achter-eind, p.z, x1, p.achter+.025, p.kapiteel-.1)
+    B.doos("steen", x-nek, zuilen[-1], p.z, x+nek, p.achter-eind+.01, p.kapiteel-.1)
+    B.doos("kalk", x0, zuilen[-1], p.kapiteel-.1, x1, p.achter+.025, p.z+g["muurstuk_hoog_m"])
     binnen, buiten = g["muurstuk_voor_m"]
     x0, x1 = sorted((x+naar_midden*binnen, x-naar_midden*buiten))
     B.doos("kalk", x0, p.d-.01, p.z, x1, zuilen[0], p.top-.15)
@@ -453,7 +469,8 @@ def bovenarcade(B, p, st, x, lijsten):
                 B.sdoos(st, "steen", l+j*stap-.127, l+j*stap+.127,
                         geboorte-.01, p.top-.11, -.192, .192, True)
                 zuil(B, x, l+j*stap, lijst_, geboorte-lijst_, .119)
-                B.sdoos(st, "steen", l+j*stap-.16, l+j*stap+.16, geboorte-.035, geboorte+.01, -.2, .2, True)
+                # Aanzetsteen op het kapiteel, voor de twee boogstenen die elkaar hier raken (F65729).
+                B.sdoos(st, "steen", l+j*stap-.16, l+j*stap+.16, geboorte-.035, geboorte+.30, -.212, .212, True)
 
 
 def lamp(B, x, y, z, r):

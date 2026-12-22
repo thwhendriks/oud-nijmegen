@@ -63,6 +63,7 @@ responds_achter_m = 1.14
 muurstuk_voor_m = [0.08, 0.26]
 muurstuk_achter_m = [0.28, 0.25]
 muurstuk_hoog_m = 6.2
+muurstuk_nek_m = [0.17, 0.78]
 wang_tegel_m = [0.25, 1.42, 0.06]
 wang_banden_m = [[3.03, 3.20], [4.48, 4.66]]
 
@@ -76,6 +77,7 @@ wang_banden_m = [[3.03, 3.20], [4.48, 4.66]]
 "responds_voor_m, responds_achter_m" = { bron = "HUA 959-3210", methode = "Hart muurzuil y 3690 en 2251 (gemiddelde van noord en zuid). De foto's geven 1,39 en 13,81 m in het model tegen 1,53 en 13,72 op de tekening. De tekening gaat voor", betrouwbaarheid = "A" }
 "muurstuk_voor_m, muurstuk_achter_m" = { bron = "HUA 959-3210", methode = "Muur tussen muurzuil en buitenmuur, van de zuilas naar de middenbeuk en naar de zijbeuk. Gemiddelde van noord en zuid", betrouwbaarheid = "A" }
 "wang_tegel_m, wang_banden_m" = { bron = "F65729", methode = "Zijmuur van het risaliet, rechtgetrokken op het muurvlak: plint, bovenkant tegels en lijstje als op de lange wanden, en twee banden. De banden van de pleinwand op 2,2 en 3,8 m lopen hier niet door", betrouwbaarheid = "B" }
+"muurstuk_nek_m" = { bron = "HUA 959-3210", methode = "Halve breedte van de nek tussen muur en muurzuil, en de lengte van de muur vanaf de perronwand, 300 px/m", betrouwbaarheid = "A" }
 "muurstuk_hoog_m" = { bron = "HUA 959-3211", methode = "Alleen aan het perron: daar is de gaanderij op het gaanderijplan vrij, dus het muurstuk eindigt onder de vloer (6,3 m). Aan het plein is de muur ook op dat plan gearceerd en loopt hij door", betrouwbaarheid = "C" }
 
 [peilen]
