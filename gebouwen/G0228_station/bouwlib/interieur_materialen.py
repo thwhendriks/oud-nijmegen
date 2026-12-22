@@ -19,6 +19,8 @@ def maak(p):
     bs.inputs["Transmission Weight"].default_value = .95
     bs.inputs["Roughness"].default_value = .088
     bs.inputs["IOR"].default_value = 1.46
+    glas_loket()
+    m.effen("loketluik", (.27, .255, .215, 1), .55)
     m.effen("ijzer", (.042, .049, .055, 1), .32, .78)
     m.effen("beslag", (.43, .252, .091, 1), .245, .87)
     m.effen("staal", (.235, .214, .18, 1), .194, .92)
@@ -104,6 +106,32 @@ def verband(naam):
     bump = k.n("ShaderNodeBump", ins={"Height": relief, "Distance": .004 if glas else .017,
                                       "Strength": .39 if glas else .69})
     k.nt.links.new(bump.outputs[0], bs.inputs["Normal"])
+
+
+def glas_loket():
+    """Oud getrokken glas: helder, met lange golven die het beeld erachter vervormen (F65730).
+
+    Alleen de blik breekt. Voor schaduw en strooilicht is de ruit doorzichtig, anders blijft het kantoor donker.
+    """
+    mat, k, bs = m._basis("glas_loket")
+    mat.diffuse_color = (.15, .189, .195, 1)
+    bs.inputs["Base Color"].default_value = (.90, .93, .89, 1)
+    bs.inputs["Transmission Weight"].default_value = 1
+    bs.inputs["Roughness"].default_value = .012
+    bs.inputs["IOR"].default_value = 1.46
+    vec = k.n("ShaderNodeNewGeometry").outputs["Position"]
+    # Sterkte per ruit verschillend: de ene golft duidelijk, de andere is bijna vlak.
+    sterk = k.ramp(afwerking.ruis(k, vec, 1.7, 0), .38, .62)
+    golf = afwerking.ruis(k, afwerking.rek(k, vec, (1, 1, .3)), 6.5, 0)
+    hoogte = k.math("MULTIPLY", golf, k.math("ADD", .25, k.math("MULTIPLY", sterk, .75)))
+    bump = k.n("ShaderNodeBump", ins={"Height": hoogte, "Distance": .0036, "Strength": 1})
+    k.nt.links.new(bump.outputs[0], bs.inputs["Normal"])
+    pad = k.n("ShaderNodeLightPath")
+    door = k.n("ShaderNodeBsdfTransparent", ins={0: (.86, .89, .85, 1)})
+    keuze = k.n("ShaderNodeMixShader", ins={0: k.math("MAXIMUM", pad.outputs["Is Shadow Ray"], pad.outputs["Is Diffuse Ray"]),
+                                            1: bs.outputs[0], 2: door.outputs[0]})
+    uit = next(n for n in k.nt.nodes if n.type == "OUTPUT_MATERIAL")
+    k.nt.links.new(keuze.outputs[0], uit.inputs["Surface"])
 
 
 def melkglas():

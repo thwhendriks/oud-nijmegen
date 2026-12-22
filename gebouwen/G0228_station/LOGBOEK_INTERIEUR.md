@@ -518,3 +518,20 @@ ZN36252.
 - **Andere bestanden:** `loketopeningen.py` (glas en een voorlopige toog tussen de nieuwe stijlen; B1.7.4 maakt
   het loket), `interieur_detail.py`, `interieur_materialen.py` en `interieur.toml`.
 - 14.611 driehoeken in de kijker, was 14.044 (budget 15.000).
+
+## 22 december 2026 · Claude (Claude Code) · B1.7.4 glaswerk en loketopeningen (issue 19)
+
+Elk loket heeft nu een houten kozijn met een boog, een marmeren bakje op het blad en een half rond blad aan de
+binnenkant, op de plek van de zeven tekens op 959-3210. Het glas is doorzichtig en vervormt.
+
+- **Tekens op 959-3210:** het halfronde deel is een blad binnen, het rechthoekige deel het bakje voor het publiek.
+- **Glas:** nieuw materiaal `glas_loket`, met golven in het materiaal. Het vorige glas was een donker vlak.
+- **Geen kleine ruitjes:** wat op F65730 op ruitjes lijkt, is het glas-in-lood van de perronramen, gezien door het
+  loketglas. In de lege kozijnen van F65731 zitten geen roeden.
+- **Hoekloket dicht:** op beide foto's zit achter de rechter hoekopening een licht vlak. Links gespiegeld als
+  aanname.
+- **Eerst fout:** de golven waren te sterk en te kort, en door het glas waren open achterkanten van de kast te
+  zien. De stijlen en de borstwering hebben nu een achterkant.
+- **Andere bestanden:** `kast.py` (achterkanten, en hetzelfde glas in zijschot en dwarsschot) en `kap.py` (de
+  donkere strook achter de plankennaden breder, omdat er licht door viel).
+- 2.009 driehoeken in de kijker (budget 6.000).

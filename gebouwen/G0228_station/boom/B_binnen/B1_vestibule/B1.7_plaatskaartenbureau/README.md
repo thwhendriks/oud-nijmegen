@@ -101,7 +101,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 | B1.7.1 | Hoofdvorm | [dossier](B1.7.1_hoofdvorm.md) | gedaan |
 | B1.7.2 | Kap | [dossier](B1.7.2_kap.md) | gedaan |
 | B1.7.3 | Kast en betimmering | [dossier](B1.7.3_kast.md) | gedaan |
-| B1.7.4 | Glaswerk en loketopeningen | [dossier](B1.7.4_loketopeningen.md) | deels gedaan |
+| B1.7.4 | Glaswerk en loketopeningen | [dossier](B1.7.4_loketopeningen.md) | gedaan |
 | B1.7.5 | Kuif | [dossier](B1.7.5_kuif.md) | gedaan als brons; materiaal onzeker |
 | B1.7.6 | Legblad van marmer | [dossier](B1.7.6_legblad.md) | deels gedaan |
 | B1.7.7 | Wachtrijhekken | [dossier](B1.7.7_wachtrijhekken.md) | deels gedaan |

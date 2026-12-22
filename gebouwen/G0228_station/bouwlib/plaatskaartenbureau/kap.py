@@ -125,7 +125,7 @@ def schil(B, k, delen):
             strook(B, "kap", reeks, lambda d: [k.boog(a+naad), k.boog(b-(naad if b < radians(90) else 0))])
         # De naad: een donkere strook net achter de planken.
         for a in grenzen[1:-1]:
-            strook(B, "inkt", reeks, lambda d: [k.boog(a-2*naad, -.007), k.boog(a+2*naad, -.007)])
+            strook(B, "inkt", reeks, lambda d: [k.boog(a-5*naad, -.007), k.boog(a+5*naad, -.007)])
 
 
 def rib(B, k, d, top):
