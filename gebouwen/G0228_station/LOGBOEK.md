@@ -1814,3 +1814,274 @@ Alleen onderzoek, het model is niet veranderd. Uitkomst in [E4.3](boom/E_omgevin
 1936 tot het wachtlokaal zijn doorgetrokken, terwijl RAN de foto's met dat spoor in 1935 dateert.
 
 **Niet gevonden.** Een dienstregeling uit 1935-1939 en een oorspronkelijk stuk (raadsverslag, krant) over de sloop in 1898.
+
+### #39 · Diepte en penanten van het middenrisaliet (Claude Code, 22-12-2026)
+
+Het risaliet stond als één vlak op 3,0 m voor de middenbouw. Nu ligt het gevelvlak op 2,8 m en steken er vier penanten met
+versnijdingen voor uit, tot 3,25 m. De ingangen liggen terug achter een getrapte dagkant, en de topgevel is een eigen,
+bredere schijf op kraagstenen.
+
+**De 2,3 m uit het onderzoek klopt niet.** Die maat is genomen vanaf de voorkant van de penanten van de middenbouw, niet vanaf
+de muur. Nagemeten op vijf bladen:
+
+| Blad | Gevelvlak | Penanten |
+|---|---|---|
+| 959-3210 (1:50) | 2,77-2,86 m | 3,25 m |
+| 959-3211 (1:50) | 2,80-2,82 m | |
+| 959-3209 GH (1:50, 2 procent gekrompen) | 2,72 m | 3,16 m |
+| 959-3203 (1:100) | 2,55 m | 3,0 m |
+| 959-3204 (1:200, met overstek) | 2,95 m | |
+
+**959-3203 wijkt af.** Dat blad tekent gevelvlak, penanten en bordes ongeveer 0,3 m ondieper dan het model. De treden zijn er
+wel even diep (0,36 m), dus het is geen krimp van het blad. Het model volgt de drie bladen op 1:50, die onderling 0,1 m
+verschillen. De snede op 2 m ligt dus op 959-3210 en niet op 959-3203, anders dan het issue vraagt.
+
+**Ook gevonden en verwerkt**
+- Het venster in de zijwand was een vergissing: 959-3211 tekent daar dichte muur met een nis van 0,12 m.
+- Het dwarsdak heeft een eigen goot op 13,95 m en een knik in de dakvoet (GH). In het model lag de goot op 15,1 m.
+- De schuine zijde van de topgevel loopt onder 62 graden (3205; GN8177 geeft 61), vanaf een vlakke voet. Dat was 49 graden.
+- Hoge vensters, friezen, roosvenster en speklagen lagen 0,1 tot 0,4 m te laag. Ze volgen nu 959-3205.
+- Het roosvenster en het middelste hoge venster liggen samen in één boognis (3205, GN8177, F33027, F33161).
+- De zijbordessen lagen 0,6 m te dicht bij het risaliet. Vloer en treden volgen nu 959-3210 (rechts) en 959-3205 (links).
+- De middenbouw (A1.3) kreeg zijn eigen penanten met versnijding, en speklagen op de gemeten hoogten.
+
+**Camera's.** GN8177 is opnieuw geijkt met zeventien hoeken van de penanten. Die liggen nu op 0,05 tot 0,15 m van de foto. F33007
+is met dezelfde nieuwe maten opnieuw opgelost: gemiddeld 8,5 px op een foto van 1881 px breed.
+
+**Gevolgen buiten de bestanden van het issue**
+- `pleinluifel.py`: de consoles staan nu tegen de voorkant van de penanten, zoals op 959-3205 en GH.
+- `interieur.py`: het hoge gewelf stak door de lagere dakvoet, waardoor de pasproef faalde. Wat boven het dak uitkomt is
+  afgesneden en met een schuin vlak gesloten. F33161 toont dat het echte gewelf aan de zijkant ook laag is. De vorm van het
+  gewelf zelf is niet aangepast; dat hoort bij #13.
+- `ijkpunten.py`: de penanten zijn als ijkpunt toegevoegd.
+
+**Toets.** Vooraanzicht over 959-3205, zijaanzicht over GH, plattegrondsnede op 2 m over 959-3210 en 959-3203, en de modellijnen over GN8177.
+Pasproef van het interieur geslaagd. Station 249.579 driehoeken (was 248.035, dus 1.544 meer). Webversie 167.907 (was 168.131).
+Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Nok, goot en dakkapellen van de middenbouw liggen op GN8177 iets hoger dan in het model. Dat hoort bij #40.
+- De pinakels op GN8177 missen hun kruisbloem; het model volgt 959-3205. Leeuw en dieren zijn nog blokken (#41, #42).
+- De zijvakken van de middenbouw hebben op 959-3210 ook een getrapte dagkant. In het model is dat nog een gewone negge.
+- De segmentboog boven de bovenlichten is op hoogte geschat (C), want op 959-3205 hangt de luifel ervoor.
+
+### #40 · Dakkapellen en dak van de middenbouw (Claude Code, 22-12-2026)
+
+De opdracht was dakkapellen toevoegen. Bij het uitmeten bleek het dak eronder een andere vorm te hebben, dus dat is eerst
+rechtgezet. Alles staat in het nieuwe `bouwlib/middenbouw_dak.py`.
+
+**Het dak is geen schilddak met een plat.** 959-3204, 3205, 3206 en doorsnede GH tekenen twee steile kappen achter elkaar, met
+noklijnen op 3,68 en 11,9 m achter de voorgevel. Ertussen ligt een zinken zakgoot die aan beide koppen open is. De KLM-luchtfoto
+HUA 809779 en F33189 tonen hetzelfde.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Goot | 12,9 m | 13,2 m | 3205; GN8177 en 809779 |
+| Nok van de kappen | 18,5 m (plat) | 18,61 m | 3205, 3206 |
+| Nok van het dwarsdak | 22,3 m | 22,8 m, met panelenrand 23,07 m | GH; 809779 |
+| Dakkapellen op het dwarsdak | geen | acht: per vlak drie kleine en één grote | GH |
+| Dakkapellen op voor- en achterschild | twee, voor | twee voor en twee achter | 3205, 3206, 3204 |
+| Stenen dakkapellen op de zijschilden | piramidedakje | vier fronten met puntgevel, sierankers en zadeldakje | GH |
+
+**Ook gevonden**
+- De "schoorsteen" links op 959-3205 en GN8177 is een stenen dakkapel van opzij. De losse schoorsteen is uit het model gehaald.
+- De spitse dakkapel "tussen" de stenen dakkapellen staat op het dwarsdak, achter de zakgoot.
+- De "rozet" en "consoles" op het stenen front zijn sierankers, zoals op de topgevels.
+- Doorsnede GH ligt ongeveer 0,5 graad scheef op de scan. Zonder correctie kwam de dwarsnok op 22,3 m uit.
+- De dakkapellen op het dwarsdak staan op 959-3204 tot 0,8 m anders dan op GH. De luchtfoto geeft GH gelijk.
+
+**Tekening of foto.** GN8177 en de luchtfoto geven, los van elkaar en samen opgelost, een hoger dak dan de tekening: nok 18,92 m in
+plaats van 18,61 m, stenen fronten 0,42 m hoger en dakkapellen op het voorschild 0,3 tot 0,45 m hoger. De goot klopt wel. Het model
+volgt de tekening. De maten van de foto staan in `gebouw.toml` onder `dak_gebouwd` en gaan aan met `dak_zoals_gebouwd = true`.
+
+**Nieuw standpunt.** `HUA809779` is de camera van de KLM-luchtfoto, opgelost op vijftien punten. Daarmee zijn alle daken te toetsen.
+
+**Gevolgen buiten de bestanden van het issue**
+- `interieur.py`: rekent met de vorm van het nieuwe dak. Het gewelf wordt aan voor- en achterkant iets lager afgesneden (#13).
+- `ijkpunten.py`: de hoeken van de nok komen uit hetzelfde dak.
+
+**Toets.** Modellijnen over 959-3204, 3205, 3206 en GH, en over GN8177 en HUA 809779. Pasproef van het interieur geslaagd. De
+zestien dakkapellen tellen 11.228 driehoeken (budget 15.000). Station 265.837 driehoeken (na #39: 249.579). Webversie
+177.027 (was 167.907). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De goot heeft op 3205 en GH zeshoekige schubben en een boogjesfries (F4).
+- Het dakje tussen de middenbouw en de traptoren ontbreekt nog (#57). De traptoren staat op de luchtfoto ongeveer 0,35 m verder
+  naar links dan in het model.
+- Op 959-3206 heeft de topgevel aan het perron pinakels met krullen, een boog boven het middenvenster en een bekroning. Het model
+  heeft die niet.
+- De kop van de stenen dakkapellen is op GN8177 bol. Het model volgt de vlakke dekplaat van GH.
+
+### #41 · De leeuw en de bekroning van de topgevel (Claude Code, 22-12-2026)
+
+**De tekening heeft al een leeuw.** Issue en dossier gingen uit van een schild met een kroon op 959-3205. Op volle resolutie is het
+een zittende leeuw die een schild vasthoudt. Doorsnede GH (959-3209) tekent hem van opzij op 1:50. Daarmee zijn er twee haakse
+aanzichten en is het beeld op te meten.
+
+**Hoe het beeld is gemaakt.** `bouwlib/beelden/klei.py` boetseert uit tekst: bollen, strengen en platen vloeien samen tot één
+glad net (OpenVDB, zit in Blender). De vorm van de leeuw staat als maten in `bouwlib/beelden/leeuw.py`. #42 kan dit hergebruiken.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Leeuw | tien blokken, 24,8 tot 26,3 m | beeld van 25,0 tot 26,36 m | GH, 3205, GN8178 |
+| Voetstuk | vierkant blokje | achtkante schacht met ring en uitzwenkende voet | GH, 3205 |
+| Blok | vlak, met rond medaillon | hoekstenen met een graat opzij en een gesmeed sieranker | 3205, GH |
+| Pinakels op blok en schouders | kruisbloemen | vier voluten, met spitse of ronde knop | GH, 3205, GN8178 |
+| Rand van de topgevel | vlakke natuurstenen band | ronde lijst met ezelsrug, baksteen met natuurstenen stukken | 3205, GH |
+| Bliksemafleider | geen | staaf achter de leeuw | GN8177, GN8178 |
+
+**Waar de foto voorgaat.** De knop van de pinakels is op zes foto's spits en 0,2 m lager dan getekend. Leeuw, ring en voluten zijn
+slanker dan op 959-3205: het schild is 0,67 m breed in plaats van 0,82 m. Op alle foto's zijn leeuw, voetstuk,
+dekplaat en de pinakels op het blok bijna zwart.
+
+**Vals alarm.** Op GN8177 staan de schouders 0,2 m verder naar buiten dan in het model. GN8178 en F45955, opgelost op de vensters en
+nissen van de gevel, geven de getekende maat (pinakel 2,87 m uit de as). Het is dus een plaatselijke fout van de camera van GN8177.
+Er is niets verschoven.
+
+**Gevolgen buiten de bestanden van het issue**
+- `gebouw.toml`: de hoogten van de bekroning, en nieuw `bliksemafleider_top_m`, `randstenen_onder_m` en `randstenen_boven_m`.
+- `materialen.py`: `steen_zwart`, een effen kleur. In het webmodel kost dat geen extra steentextuur.
+
+**Toets.** Modellijnen over 959-3205, GH en GN8177, en een render naast GN8177. Pasproef van het interieur geslaagd. Detailniveau 0,
+1 en 2 bouwen. De leeuw telt 7.000 driehoeken (budget 8.000), in het webmodel 3.000. Station 280.329 driehoeken (na #40: 265.837).
+Webversie 182.403 (was 177.027). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- 959-3205 zet ring en voet van de leeuw 0,1 tot 0,2 m lager dan GH. Het model volgt GH, omdat GN8178 dat bevestigt. De top is gelijk.
+- De hoekstenen van het blok zijn op de foto donkerder dan in het model.
+- Het hele topje staat op GN8177 ongeveer 0,1 m lager dan het model. Dat is dezelfde camerafout; onderling klopt het.
+- De dieren op de schouders zijn nog blokken (#42) en de sierankers naast de vensters ontbreken (F6).
+
+### #42 · Fabeldieren op de schouders en de breedte van de topgevel (Claude Code, 22-12-2026)
+
+**Geen griffioen te bewijzen.** De eerste versie was een griffioen met snavel. Na een vraag van de eigenaar zijn extra bronnen
+gezocht. Twee foto's van vlak na de bouw, RAN F65727 en F65726, tonen de dieren van dichtbij: vier poten, geribde vleugels, twee
+oren, een stompe kop met open bek en een schild. Een snavel is er niet. Geen bron noemt het dier bij naam. Het beeld is opnieuw
+geboetseerd en heet nu fabeldier.
+
+**De topgevel is breder gebouwd dan getekend.** F65727 is als standpunt opgelost op 20 hoeken van de penanten (gemiddeld 1,8 px).
+Punten die links en rechts voorkomen geven daarna ook hun diepte. De hoek van de gevel ligt 5,70 m uit de as in plaats van 5,56 m,
+de schouderpinakels 3,09 m in plaats van 2,87 m. Nissen, banden, fries en waterlijst zijn mee verplaatst.
+
+**Correctie op #41.** Daar stond dat de afwijking van de schouders op GN8177 een camerafout was. Dat is onjuist: GN8177 had gelijk.
+Met de nieuwe maten vallen hoek, schouders en pinakels ook op GN8177 samen.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Dieren | blokken | beeld van 1,17 m op een voetplaat, donkere steen | F65727, F65726, 3205; kleur GN8177 |
+| Hoek van de topgevel | 5,56 m | 5,70 m | F65727 |
+| Lijst onder de dieren, bovenkant | 15,15 m | 15,42 m | 959-3205; onderkant 15,33 m op F65727 |
+| Schouderpinakels, hart en top | 2,87 en 20,92 m | 3,09 en 21,08 m | F65727 |
+
+**Gewijzigd buiten de bestanden van het issue.** `gebouw.toml` (maten hierboven, `flankfries_x_m`, `waterlijst_x_m`, standpunt
+F65727) en `bouwlib/beelden/bekroning.py` (schouder schuift mee).
+
+**Toets.** Modellijnen over F65727 (links en rechts) en 959-3205, renders naast F65727 en GN8177. Pasproef van het interieur
+geslaagd. Detailniveau 0, 1 en 2 bouwen. Elk dier telt 5.000 driehoeken (budget 5.000), in het webmodel 1.800. Station 290.245
+driehoeken (na #41: 280.329). Webversie 185.919 (was 182.403). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Tenen, ogen, neus en krullen zijn ingevuld: op de foto zijn ze kleiner dan een paar pixels.
+- Op F65727 staat de leeuw van #41 ongeveer 0,15 m hoger en naar links. Dat valt binnen de onzekerheid van deze camera op 26 m
+  hoogte. Er is niets verschoven.
+- Op F65727 zijn sierankers, zuiltjes tussen de nissen, vlechtwerk in de boogvelden en tralies in het middelste venster te zien.
+  Die ontbreken nog.
+
+### #43 · Dak van de linkervleugel (Claude Code, 22-12-2026)
+
+Het dak volgt nu doorsnede GH (959-3209). De steile vlakken zijn van leien, het flauwe deel erboven van zink met roeven.
+
+**De schaal van GH.** Het issue noemt knik 10,5-10,7 m en nok 11,5-11,6 m. Dat is gelezen met 118 px/m. Op deze scan is de schaal
+115,7 px/m: dan klopt de diepte van de vleugel met de plattegrond en de goot van de middenbouw met 959-3205. Knik en nok komen
+dan 0,2 tot 0,3 m hoger uit. Doorsnede PR (959-3208), GN8177 en de luchtfoto HUA 809779 bevestigen dat.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Goot aan het plein | 7,25 m | 7,72 m | GH; 809779 |
+| Goot aan het perron | 7,85 m | 7,5 m | GH |
+| Knik | 10,3 m | 10,87 m | GH; 3208 geeft 10,97 m |
+| Nok | 11,3 m | 11,76 m | GH; 3208 geeft 11,89 m |
+| Bovenste dakvlakken | leien | zink met roeven, ca. 0,92 m hart op hart | 809779 |
+| Kam | zaagtanden | zinken band met gietijzeren kam, alleen aan het plein | GN8177, GN8178, 3205, 3206 |
+| Dakkapellen | zes piramidedakjes | zes aan het plein en twee aan het perron, met ingezwenkt spits | GH, 3204, 3205, 3206 |
+| Pijpen op het dak | geen | twee | GN8177 met 809779 |
+
+**Waar de foto voorgaat.** GH tekent de dakkapellen aan het plein 0,25 m lager dan 959-3205 en iets verder naar achteren. GN8177 en
+de luchtfoto, samen opgelost, geven 959-3205 en het kapplan 959-3204 gelijk: het voorvlak staat op de voet van het dak, met een
+borstwering van leien tot de goot. Ook de wangen zijn van leien. Het ijzeren spitsje is boven de bovenste krullen een dunne pen; GH tekent hem dik.
+
+**Correctie op #40.** De twee dakkapellen op het voor- en achterschild van de middenbouw stonden 0,4 m te laag en 0,24 m te ver
+naar voren. De hoogte was gelezen op 959-3205. GH is op grotere schaal getekend en geeft een dorpel op 14,05 m, net als GN8177
+(14,07 m). Ze volgen nu GH. Het dunnere spitsje geldt voor alle dakkapellen van dit type.
+
+**Gewijzigd buiten de bestanden van het issue.** `bouwlib/middenbouw_dak.py`: `dakkapelletje()` kent nu de plaats van het spits, een
+borstwering, leien wangen en een lichte uitvoering voor het webmodel. De rechtervleugel gebruikt dezelfde code en krijgt al de kam en de dakkapellen,
+maar houdt tot #87 zijn oude maten.
+
+**Toets.** Modellijnen over GH, 3204, 3205, 3206, GN8177 en 809779. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2
+bouwen. Station 301.467 driehoeken (na #42: 290.245). Webversie 187.495 (was 185.919). Linkervleugel en perrongevel tellen samen
+987 driehoeken meer in het webmodel (budget 1.000). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De perronkap raakt de gevel in het model op 8,5 m; GH tekent ca. 7,7 m. Dat hoort bij de perrongevel (#47) en beslispunt 0.1.4.
+- De goot heeft op 3205 en GH een boogjesfries en schubben (F4).
+- Het motief van de kam is op de foto maar een paar pixels groot en dus deels ingevuld.
+
+### #87 · Dak van de rechtervleugel (Claude Code, 22-12-2026)
+
+De rechtervleugel heeft dezelfde kap als de linkervleugel en krijgt dezelfde maten en code (#43).
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Goot plein, goot perron, knik, nok | 7,25 / 7,85 / 10,3 / 11,3 m | 7,72 / 7,5 / 10,87 / 11,76 m | GH en 3208, zie #43 |
+| Dakkapellen aan het plein | x 21,2 / 26,1 / 32,9 / 37,7 / 42,5 m | x 21,45 / 26,4 / 33,2 / 38,05 / 42,8 m | 3205 |
+| Dakkapellen aan het perron | geen | x 23,2 en 36,4 m | 3204, 3206 |
+
+**Tekening en foto.** 959-3205 tekent de dakkapellen op deze vleugel 0,3 tot 0,5 m hoger dan op de linker. GN8177 en de luchtfoto
+geven op beide vleugels dezelfde hoogte. Het model volgt daar de foto's.
+
+**Toets.** Modellijnen over 3204, 3205, 3206, GN8177 en 809779. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen.
+Station 302.791 driehoeken (na #43: 301.467). Webversie 187.787 (was 187.495). De rechtervleugel telt in het webmodel
+859 driehoeken meer dan voor #43 (budget 1.000). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Op GN8177 staan de twee rechter dakkapellen 0,3 en 0,45 m verder naar rechts dan in het model.
+- Op GN8177 is boven de kam een ronde koker met een kapje te zien. Die staat niet op dit dak en is nog niet thuisgebracht.
+
+### #44 · Postingang en brievenbus (Claude Code, 22-12-2026)
+
+De ingang op as 4 van de rechtervleugel is nieuw gebouwd (`bouwlib/postingang.py`), met de brievenbus op de pijler tussen
+as 6 en 7. De tekening (959-3205, 959-3203) is de basis; de uitgevoerde maten zijn gemeten op F65726 en GN8177.
+
+**De camera van GN8177 was rechts in beeld fout.** Een eerste versie lag met zijn randen op de foto, maar het geheel leek er niet
+op. Het standpunt in `gebouw.toml` past rechts in beeld niet: verticale lijnen hellen in de render 6 graden, op de foto 2 tot 3.
+Eén camera voor de hele foto past nergens beter dan 4 tot 7 pixels. Daarom zijn F65726 en GN8177 elk apart geijkt op vensters,
+speklagen en regenpijpen van deze vleugel (rest 0,02 m, grootste afwijking 0,06 en 0,09 m). Wat op beide foto's staat, is gemeten
+door de twee te kruisen.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Voorsprong van het risaliet | 0,22 m | 0,40 m | F65726 x GN8177; 3203 tekent 0,265 m |
+| Speklagen | om de 0,5 m | vijf: 1,96 / 2,80 / 3,63 / 4,56 / 5,50 m | 3205, F65726, GN8177 |
+| Lijst onder het dakhuis | 7,22 m | 6,73 m, met lichte blokken erop | 3205, F65726, GN8177 |
+| Boven de deur | venster met glas | blind drielicht onder een grote boog, met een schild | F65726, GN8177 |
+| Treden | vier, even breed | vier, naar onder toe breder | F65726 x GN8177 |
+| Regenpijpen, sierankers | geen | twee en twee | 3205, F65726, GN8177 |
+| Brievenbus, kastjes, borden | geen | aanwezig | 3205, F65726, GN8177 |
+
+**Waar de foto voor de tekening gaat.** 3205 tekent de grote boog flauwer en 0,14 m hoger, de onderste treden breder en de
+brievenbus met een bredere voet en een langere gleuf. F65726 toont het gebouw vlak na de oplevering: zo is het uitgevoerd.
+
+**Veranderd na de oplevering.** Het schild ontbreekt op F65726 (1893-1894) en GN14963B, en hangt er op GN2935 (ca. 1910), GN44447,
+GN8177 en GN8178 (ca. 1930). De voorstelling is op geen foto te lezen. Het model toont een verweerd vlak zonder figuur.
+
+**Toets.** Modellijnen over 3205, 3203, F65726 en GN8177; tekening, foto's en model op dezelfde schaal naast elkaar. Pasproef van
+het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 313.460 driehoeken (na #87: 302.791). Webversie 190.075 (was
+187.787): 2.288 erbij, budget 4.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De vensters (#49), speklagen (#60), het fries (#53) en de sierankers (#55) in de rest van de vleugel wijken zichtbaar af van
+  tekening en foto's. De plint van de vleugel is op GN8177 metselwerk met een lichte band; het model heeft hardsteen.
+- De goot van deze vleugel ligt op 3205 op ca. 7,35-7,49 m, op doorsnede GH op 7,72 m. Het model volgt GH (#43, #87).
+- Het standpunt GN8177 in `gebouw.toml` is niet aangepast: dat hoort bij geen van deze taken. Metingen rechts in beeld van
+  eerdere rondes steunen erop en moeten opnieuw bekeken worden.

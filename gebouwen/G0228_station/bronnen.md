@@ -115,6 +115,8 @@ Bruikbaarheid: ++ hoofdbron, + aanvullend, o alleen omgeving of sfeer, - niet ge
 | F33027 | Plein, dichtbij, laag | Topgevel en traptoren van onderaf; feestversiering 1930 | Redelijk | Mensen | + topgevel, pinakels, leeuw |
 | F93148 | Plein, links van het midden, kijkend naar rechts | Rechterhelft middenbouw, rechtervleugel, rechterpaviljoen met torentje en schoorstenen, fabrieksschoorsteen | Redelijk | Tram, fietsers | ++ enige goede bron rechterpaviljoen |
 | F93501 | Vanuit het Oranjehotel, hoog | Middenbouw en beide vleugels, tramhuisje, tweede kiosk rechts | Matig (raster) | Mensen als stippen | + daken en dwarskap achter de topgevel |
+| [F65727](https://hdl.handle.net/21.12122/224287) | Plein, rechts van het midden, ca. 45 m | Topgevel, risaliet, dakkapellen en traptoren vlak na de bouw (archief: 1892; het gebouw is af, dus 1893-1894) | Zeer scherp | Penanten | ++ hoofdbron topgevel en dierfiguren (#42) |
+| [F65726](https://hdl.handle.net/21.12122/266063) | Van rechts, stadskant | Middenbouw schuin, linker dierfiguur als silhouet, postingang; zelfde reeks als F65727 | Scherp | - | + dierfiguren, rechtervleugel |
 | GN285 | Als F93501, scherper en breder | Zelfde beeld, met hoek linkerpaviljoen | Redelijk (raster) | Mensen, auto's | ++ daken, traveeën van beide vleugels |
 | F93154 | Singel, door de bomen | Middenbouw, linkerpaviljoen, rechts een hoek | Matig | Tram | + silhouet |
 | F33104 | Plein, ver, links | Linkerpaviljoen met toren, linkervleugel, middenbouw, rechtervleugel, rechterpaviljoen: het hele front | Redelijk | Tram, motorfiets | ++ totaalsilhouet |

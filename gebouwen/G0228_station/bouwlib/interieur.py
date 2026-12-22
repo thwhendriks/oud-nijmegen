@@ -7,6 +7,7 @@ from mathutils import Vector
 from . import interieur_detail, interieur_gewelf
 from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen, interieur_uitvoer
 from . import plaatskaartenbureau
+from .middenbouw_dak import Dak
 
 
 class KijkerBouwer(geo.Bouwer):
@@ -256,6 +257,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
         vlakken = B.delen["betimmering"]
         B.delen["lambrisering"] = [v for v in vlakken if v[0] == "ruitjes"]
         B.delen["betimmering"] = [v for v in vlakken if v[0] != "ruitjes"]
+    onder_dak(B, p)
     controleer(B, p)
     binnen = render.maak_objecten(B, {k: p.data[k]["betrouwbaarheid"] for k in B.delen},
                                   klei=opties.klei)
@@ -328,13 +330,91 @@ def bouw(scene, g, schil, buiten, opties, breed):
         bpy.ops.wm.save_as_mainfile(filepath=str(Path(opties.blend).resolve()))
 
 
+def dakvlakken(p):
+    """De dakvlakken om de middenstrook: (functie, begin, eind) in |x| en in y, als hellingen per zijde.
+
+    dwars(|x|) is het dwarsdak van het risaliet met de knik bij de dakvoet. hoofd geeft per zijde (1 plein, -1 perron)
+    het steile vlak van de kap boven de holle dakvoet, als (hoogte op het gevelvlak, helling)."""
+    r = p.r
+    zg, half, (xk, zk), nok = r["dwarsdak_goot_m"], r["dwarsdak_half_m"], r["dwarsdak_knik_m"], r["hoogte_dwarsnok_m"]
+    steil, flauw = (nok-zk)/xk, (zk-zg)/(half-xk)
+    voor, achter = Dak(p.m, r).steil()
+    return dict(steil=(nok, steil), flauw=(zg+half*flauw, flauw), hoofd={1: voor, -1: achter},
+                dwars=lambda x: max(nok-abs(x)*steil, zg+(half-abs(x))*flauw), knik=xk)
+
+
+def onder_dak(B, p, marge=.12):
+    """Snijd het hoge gewelf af waar het door de kap zou steken, en sluit het met een schuin vlak onder het dak.
+
+    Bij de voorgevel en bij het perron begint het hoofddak nog laag. Daar ligt de zijkant van de middenstrook
+    onder de dakvoet van het dwarsdak (959-3209, goot op 13,95 m), lager dan de kruin van het gewelf."""
+    d = dakvlakken(p)
+    midden, half = (p.a+p.b)/2, p.diep/2
+    (z1, h1), (z2, h2) = d["steil"], d["flauw"]
+    for zijde in (-1, 1):
+        for y0, dy, eind in ((0, 1, p.v), (p.diep, -1, p.achter)):
+            zm, hm = d["hoofd"][dy]
+            # Normaal naar buiten van het stuk boven het dak: naar beneden, dus de dakvlakken omgekeerd.
+            boven = [((midden, 0, z1-marge), (-zijde*h1, 0, -1)), ((midden, 0, z2-marge), (-zijde*h2, 0, -1)),
+                     ((0, y0, zm-marge), (0, dy*hm, -1)), ((midden, 0, 0), (-zijde, 0, 0)), ((0, half, 0), (0, dy, 0))]
+            geknipt = 0
+            for naam, vlakken in B.delen.items():
+                uit = []
+                for v in vlakken:
+                    if max(q.z for q in v[1]) > d["dwars"](half)-marge and raakt(v, boven):
+                        uit += buiten_volume(v, boven)
+                        geknipt += 1
+                    else:
+                        uit.append(v)
+                vlakken[:] = uit
+            if not geknipt:
+                continue
+            B.kies("gewelf")
+            # De nis van het risaliet is smaller dan de middenstrook, die tot de scheibogen loopt.
+            top, xs = p.midtop, (0, d["knik"], p.b-p.kop-midden, p.assen[1]-midden+.02)
+            def z(x, y):
+                return d["dwars"](x)-marge, zm+(y-y0)*dy*hm-marge
+            diep = y0+dy*(top+marge-zm)/hm
+            for a, b in zip(xs, xs[1:]):
+                rand = p.d if dy > 0 and a == xs[2] else eind
+                i0 = B.merk()
+                B.vlak("gewelfkalk", [(midden+zijde*x, y, z(x, y)[0]) for x, y in ((a, rand), (b, rand), (b, diep), (a, diep))][::zijde*dy])
+                B.knip(i0, (0, y0, zm-marge), (0, dy*hm, -1))
+                B.knip(i0, (0, 0, top), (0, 0, 1))
+            # het stuk langs het hoofddak, zover dat boven het dwarsdak ligt
+            i0 = B.merk()
+            B.vlak("gewelfkalk", [(midden+zijde*x, y, z(x, y)[1]) for x, y in ((0, y0), (xs[-1], y0), (xs[-1], diep), (0, diep))][::zijde*dy])
+            for punt, normaal in boven[:2]:
+                B.knip(i0, punt, normaal)
+
+
+def raakt(vlak, volume):
+    """Ligt een deel van het vlak binnen het convexe volume?"""
+    b = geo.Bouwer().kies("proef")
+    b.v.append((vlak[0], list(vlak[1])))
+    for punt, normaal in volume:
+        b.knip(0, punt, normaal)
+    return any(max((q-r).length for q in pts for r in pts) > .0005 for _, pts in b.v)
+
+
+def buiten_volume(vlak, volume):
+    """De stukken van het vlak die buiten het convexe volume liggen."""
+    b = geo.Bouwer().kies("proef")
+    for k, (punt, normaal) in enumerate(volume):
+        j0 = b.merk()
+        b.v.append((vlak[0], list(vlak[1])))
+        b.knip(j0, punt, -Vector(normaal))
+        for punt2, normaal2 in volume[:k]:
+            b.knip(j0, punt2, normaal2)
+    return b.v
+
+
 def controleer(B, p):
     """Toets ook de verspringende voorgevel, schuine dakschilden en toren."""
-    from math import tan, radians
+    dwarsdak = dakvlakken(p)["dwars"]
     m, w = p.m, p.w
     t = p.t
-    helling = tan(radians(m["dakhelling_graden"]))
-    kop = tan(radians(m["dakhelling_zij_graden"]))
+    hoofddak = Dak(m, p.r)
     for naam, vlakken in B.delen.items():
         for mat, punten in vlakken:
             for x, y, z in punten:
@@ -344,16 +424,10 @@ def controleer(B, p):
                               and 0 < z < w["hoogte_goot_m"])
                 else:
                     voor = -p.r["voorsprong_m"] if p.a < x < p.b else 0
-                    dak = min(m["hoogte_nok_m"], m["hoogte_goot_m"]+
-                              min(min(y, p.diep-y)*helling,
-                                  min(x-m["x_links_m"], m["x_rechts_m"]-x)*kop))
+                    dak = hoofddak.hoogte(x, y)
                     if p.a-.01 <= x <= p.b+.01:
                         # onder het dwarsdak van het risaliet: doorlopend tot de topgevel aan het perron
-                        r = p.r
-                        zr, nok = r["hoogte_lijst_m"], r["hoogte_dwarsnok_m"]
-                        half = (p.b-p.a)/2+.2
-                        dwars = zr+(half-abs(x-(p.a+p.b)/2))*(nok-zr)/half
-                        dak = max(dak, dwars)
+                        dak = max(dak, dwarsdak(x-(p.a+p.b)/2))
                     achter = p.r["achter"]
                     uit = achter["voorsprong_m"] if (achter["x_links_m"] < x < achter["x_rechts_m"]
                           and z >= p.perron["wand_hoogte_m"]) else 0
