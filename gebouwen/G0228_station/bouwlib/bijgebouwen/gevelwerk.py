@@ -198,35 +198,51 @@ def _klem(a, b, u0, u1):
     return tuple((a[0] + (b[0] - a[0]) * t_, a[1] + (b[1] - a[1]) * t_) for t_ in (t0, t1))
 
 
-def fries(B, st, u0, u1, z, n, d, seg=6):
-    """Boogjesfries tussen twee lisenen: n boogjes met kraagsteentjes, bovenkant op z."""
+FRIES = (0.25, 0.165, 0.105, 0.045, 0.05)              # aanzet onder de bovenkant, pijl, kraagsteen, halve penant, ring
+
+
+def fries(B, st, u0, u1, z, n, d):
+    """Fries van n gelijke spitsboogjes op kraagsteentjes tussen twee lisenen, bovenkant op z (959-3214, 11x vergroot).
+
+    Eén boogje is het patroon; het wordt n keer herhaald."""
     if B.detail < 2:
         if B.detail == 1:
             B.sdoos(st, BAK, u0, u1, z - 0.13, z, 0, d)
         return
+    onder, pijl, kraag, half, ring = FRIES
     w = (u1 - u0) / n
-    r = w / 2 - 0.045
-    zs = z - 0.075 - r
-    if not fijn(B):
-        seg = 4
+    r = w / 2 - half
+    zs = z - onder
+    R = (pijl * pijl + r * r) / (2 * r)                # straal van de twee bogen die in de punt samenkomen
+    seg = 4 if fijn(B) else 2
+    top = math.acos((R - r) / R)
+
+    def boog(e):
+        """De linkerhelft van een boogje, van de aanzet naar de punt; e = zoveel erbuiten."""
+        return [(R - r - (R + e) * math.cos(top * i / seg), (R + e) * math.sin(top * i / seg)) for i in range(seg + 1)]
+
+    helft, buiten = boog(0), boog(ring)
+    helft[-1] = (0.0, pijl)
+    buiten[-1] = (0.0, math.sqrt((R + ring) ** 2 - (R - r) ** 2))
+    bg = [(u, zs + v) for u, v in helft] + [(-u, zs + v) for u, v in helft[-2::-1]]
+    bb = [(max(min(u, 0), -w / 2), min(z - 0.004, zs + v)) for u, v in buiten]
+    bb += [(-u, v) for u, v in bb[-2::-1]]
     for k in range(n):
         uc = u0 + (k + 0.5) * w
-        bg = [(uc - r * math.cos(math.pi * i / seg), zs + r * math.sin(math.pi * i / seg)) for i in range(seg + 1)]
-        for p, q in zip(bg, bg[1:]):
-            B.vlak(BAK, [st.p(*p, d), st.p(*q, d), st.p(q[0], z, d), st.p(p[0], z, d)])
-            B.vlak(BAK, [st.p(*p, d), st.p(*p, 0), st.p(*q, 0), st.p(*q, d)])
+        for (a, y), (c, x) in zip(bg, bg[1:]):
+            B.vlak(BAK, [st.p(uc + a, y, d), st.p(uc + c, x, d), st.p(uc + c, z, d), st.p(uc + a, z, d)])
+            B.vlak(BAK, [st.p(uc + a, y, d), st.p(uc + a, y, 0), st.p(uc + c, x, 0), st.p(uc + c, x, d)])
         if fijn(B):                                    # een lijstje om elk boogje
-            bb = [(uc + (a - uc) * (r + 0.045) / r, min(z - 0.004, zs + (y - zs) * (r + 0.045) / r)) for a, y in bg]
             for p, q, s, t in zip(bg, bg[1:], bb[1:], bb):
-                B.vlak(BAK, [st.p(*p, d + 0.014), st.p(*q, d + 0.014), st.p(*s, d + 0.014), st.p(*t, d + 0.014)])
+                B.vlak(BAK, [st.p(uc + u, y, d + 0.014) for u, y in (p, q, s, t)])
     for k in range(n + 1):
         uc = u0 + k * w
-        a, b = max(u0, uc - 0.045), min(u1, uc + 0.045)
+        a, b = max(u0, uc - half), min(u1, uc + half)
         plaat(B, st, BAK, a, b, zs, z, d)
         if fijn(B):
-            B.sdoos(st, STEEN, a, b, zs - 0.13, zs, 0, d * 0.95)
+            B.sdoos(st, STEEN, a, b, zs - kraag, zs, 0, d * 0.95)
             continue
-        e, y = d * 0.95, zs - 0.13                     # webmodel: een wigvormig kraagsteentje, de helft van de driehoeken
+        e, y = d * 0.95, zs - kraag                    # webmodel: een wigvormig kraagsteentje, de helft van de driehoeken
         B.vlak(STEEN, [st.p(a, y, 0), st.p(b, y, 0), st.p(b, zs, e), st.p(a, zs, e)])
         B.vlak(STEEN, [st.p(a, y, 0), st.p(a, zs, e), st.p(a, zs, 0)])
         B.vlak(STEEN, [st.p(b, zs, e), st.p(b, y, 0), st.p(b, zs, 0)])
