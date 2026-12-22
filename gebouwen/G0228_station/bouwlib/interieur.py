@@ -6,6 +6,7 @@ import bpy
 from mathutils import Vector
 from . import interieur_detail, interieur_gewelf
 from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen, interieur_uitvoer
+from . import plaatskaartenbureau
 
 
 class KijkerBouwer(geo.Bouwer):
@@ -251,6 +252,8 @@ def bouw(scene, g, schil, buiten, opties, breed):
         if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten"):
             interieur_detail.polijst(ob.data)
     interieur_detail.beeldhouwwerk(binnen, p, opties.klei)
+    if not opties.web:
+        plaatskaartenbureau.snijwerk(binnen, p, opties.klei)
     bpy.context.view_layer.update()
     ornamenten = geo.Bouwer().kies("reliëf")
     for naam, ob in binnen.items():

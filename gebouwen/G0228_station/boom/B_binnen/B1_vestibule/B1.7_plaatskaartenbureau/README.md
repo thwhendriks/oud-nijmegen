@@ -74,8 +74,8 @@ aangevuld door Claude.
 - Code: de map `bouwlib/plaatskaartenbureau/`, met één bestand per onderdeel (zie onder). `loketten()` in
   `bouwlib/interieur_bureau.py` roept die aan. Hulpfuncties `paneel`, `glasdeur` en `kroon` staan in
   `bouwlib/interieur_inrichting.py`. Maten in `interieur.toml` [loketten].
-- Bestaat: loketten, legblad, wachtrijhekken met beugels, schrijfblad aan het hoekloket, een kam van
-  bronzen palmetten boven de loketten (`interieur.toml` [detail]).
+- Bestaat: loketten, legblad, wachtrijhekken met beugels, een lessenaar bij het hoekloket en een gesneden kuif op
+  de kap.
 - Ontbreekt: de ovalen en stangen uit de lokettenzone van 959-3210.
 
 **Voor parallel werk:** elk onderdeel heeft een eigen bestand met een functie `bouw(B, h)`. `h` is de
@@ -102,7 +102,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 | B1.7.2 | Kap | [dossier](B1.7.2_kap.md) | gedaan |
 | B1.7.3 | Kast en betimmering | [dossier](B1.7.3_kast.md) | gedaan |
 | B1.7.4 | Glaswerk en loketopeningen | [dossier](B1.7.4_loketopeningen.md) | gedaan |
-| B1.7.5 | Kuif | [dossier](B1.7.5_kuif.md) | gedaan als brons; materiaal onzeker |
+| B1.7.5 | Kuif | [dossier](B1.7.5_kuif.md) | gedaan, van hout |
 | B1.7.6 | Legblad van marmer | [dossier](B1.7.6_legblad.md) | deels gedaan |
 | B1.7.7 | Wachtrijhekken | [dossier](B1.7.7_wachtrijhekken.md) | deels gedaan |
 | B1.7.8 | Mededelingen en affiches | [dossier](B1.7.8_mededelingen.md) | open |
