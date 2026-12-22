@@ -127,4 +127,5 @@ Op drie plekken wijkt F65730 af van de tekening. Het model volgt de tekening.
 
 Verder:
 
+- Moet de lessenaar bij het rechter hoekloket blijven? Alleen ZN36252 toont hem (zie B1.7.3).
 - Bestaan er foto's van het plaatskaartenbureau van na 1895?
