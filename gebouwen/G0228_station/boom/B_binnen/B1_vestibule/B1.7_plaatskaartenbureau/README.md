@@ -123,9 +123,9 @@ geheel tegen 959-3210 en F65730.
   959-3211.
 - **De lessenaar** is weggehaald. Alleen ZN36252 (1892, onzeker) toont hem, bij het linker hoekloket. Op F65730 (1895) is de
   helft van die plek te zien, naast de zuil: daar staat niets.
-- **ZN36252 is gespiegeld afgedrukt.** Teruggespiegeld is het bordje "INGANG" boven de loketten te lezen, en de schildering
-  achterin is dezelfde als op de noordwand van F65729. De foto toont dus het linker hoekloket en de noordwand. Het bureau
-  is symmetrisch, dus de maten blijven gelden.
+- **ZN36252 is gespiegeld afgedrukt.** Teruggespiegeld is de schildering achterin dezelfde als op de noordwand van F65729.
+  Ook de twee deuren kloppen dan: die heeft alleen de noordwand (959-3210, F65729). De foto toont dus het linker hoekloket.
+  Het bureau is symmetrisch, dus de maten blijven gelden. Het bordje bij de loketten is te onscherp om te lezen.
 
 ## Toets: ligt het model op de foto's?
 

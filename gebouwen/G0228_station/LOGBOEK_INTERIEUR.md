@@ -637,8 +637,9 @@ Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
 
 ## 22 december 2026 · Claude (Claude Code) · B1.7 ZN36252 is gespiegeld (issue 15)
 
-- **Gevonden:** het archief toont ZN36252 in spiegelbeeld. Teruggespiegeld is het bordje "INGANG" boven de loketten te lezen,
-  en de schildering achterin is dezelfde als op de noordwand van F65729.
+- **Gevonden:** het archief toont ZN36252 in spiegelbeeld. Teruggespiegeld is de schildering achterin dezelfde als op de
+  noordwand van F65729. Ook de twee deuren horen bij de noordwand (959-3210, F65729); de zuidwand heeft er geen.
+- **Eerst fout:** de vorige commit noemt een leesbaar bordje "INGANG" als bewijs. Dat bordje is te onscherp om te lezen.
 - **Gevolg:** de foto toont het linker hoekloket en de noordwand, niet het rechter hoekloket en de zuidwand. De camera in
   `interieur.toml` is omgezet. Het bureau is symmetrisch, dus de maten en de restfouten blijven gelijk.
 - **Lessenaar:** stond links, niet rechts zoals eerder in het model. Op F65730 is de helft van die plek te zien, naast de zuil,
