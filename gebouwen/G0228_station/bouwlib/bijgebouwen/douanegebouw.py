@@ -459,12 +459,21 @@ def zuidtop(B, d):
     d0, d1 = x - r["x_m"][1], x - r["x_m"][0]
     k0, k1 = r["kap_m"]
     b = r["half_m"]
-    gw.pinakel(B, st, -b, b, r["voet_m"], k0, k1, d0, d1)
-    if B.detail >= 1:
-        for za, zb in r["banden_m"]:
-            B.sdoos(st, STEEN, -b - 0.012, b + 0.012, za, zb, d0 - 0.012, d1 + 0.012, rug=True)
-        z = q["trapgevel"]["zij_m"][3]
-        gw.gestapeld(B, st, STEEN, -b, b, d0, d1, [(0.0, z - 0.02), (0.05, z + 0.05), (0.05, z + 0.11), (0.0, z + 0.2)])
+    if B.detail < 1:
+        gw.pinakel(B, st, -b, b, r["voet_m"], k0, k1, d0, d1)
+        return
+    # onder vierkant, boven het blok met de driehoekige aanzetten achtkant
+    afk, (b0, b1, hoog) = r["afschuining_m"], r["blok_m"]
+    gw.gestapeld(B, st, BAK, -b, b, d0, d1, [(0, r["voet_m"]), (0, b0)])
+    gw.afschuiningsblok(B, st, STEEN, -b, b, d0, d1, afk, b0, b1, hoog)
+    s0, s1 = r["band_boven_m"]
+    for mat, za, zb in ((BAK, b1, s0), (STEEN, s0, s1), (BAK, s1, k0)):
+        gw.achtkant(B, st, mat, -b, b, d0, d1, afk, [(0, za), (0, zb)], deksel=False)
+    h = k1 - k0
+    gw.achtkant(B, st, STEEN, -b, b, d0, d1, afk, [(0.0, k0), (0.05, k0 + h * 0.05), (0.05, k0 + h * 0.18), (0.022, k0 + h * 0.34), (-0.004, k0 + h * 0.6), (-0.004, k0 + h * 0.8), (0.03, k0 + h * 0.86), (0.03, k1)]
+                if gw.fijn(B) else [(0.045, k0), (0.045, k0 + h * 0.18), (0.0, k0 + h * 0.7), (0.03, k1)])
+    for za, zb in r["banden_m"]:
+        B.sdoos(st, STEEN, -b - 0.012, b + 0.012, za, zb, d0 - 0.012, d1 + 0.012, rug=True)
 
 
 def _raamnis(v, u, b, z0, kruin, h, r, oren):
@@ -536,16 +545,17 @@ def _perronhoek(B, d, st, s, h, banden):
     top = om[0][1]
     # de omtrek in twee bolle stukken: het schuine deel en alles eronder
     stuk = [[(u0, 0), (u1, 0), (u1, om[-1][1]), (u0, om[-1][1])], [(u0, om[-1][1]), (om[2][0], om[2][1]), om[1], (u0, top)]]
-    v = Vlak(B, vl, u0, u1, 0, top, banden + [[5.27, 5.47]], stuk)
+    v = Vlak(B, vl, u0, u1, 0, top, banden, stuk)
     n = v.verdiep(gat(-yh, b, 0, z, hb, uit), banden)
     gw.kruisvenster(n, -s["vensters_m"][-1], s["venster"])
     v.maak()
     if B.detail < 1:
         return
     gw.boogring(B, vl, -yh, b, z, hb, ring, blokken=((0, 0.06), (0.2, 0.28), (0.44, 0.6), (0.72, 0.8), (0.94, 1.0)), oor=(0.2, 3.62, 4.05))
-    gw.deklijst(B, vl, om[2], om[1], 0.13, -0.3, 0.07)
-    B.sdoos(vl, STEEN, u0, om[1][0], top - 0.13, top, -0.3, 0.07, rug=True)
-    B.sdoos(vl, STEEN, om[2][0], u1, om[2][1] - 0.13, om[2][1], -0.3, 0.07, rug=True)
+    recht, schuin = h["deklijst_m"]
+    gw.deklijst(B, vl, om[2], om[1], schuin, -0.3, 0.07)
+    B.sdoos(vl, STEEN, u0, om[1][0], top - recht, top, -0.3, 0.07, rug=True)
+    B.sdoos(vl, STEEN, om[2][0], u1, om[2][1] - recht, om[2][1], -0.3, 0.07, rug=True)
     B.vlak(BAK, [vl.p(u1, 4.6, -0.3), vl.p(u0, 4.6, -0.3), vl.p(u0, top, -0.3), vl.p(*om[1], -0.3), vl.p(*om[2], -0.3), vl.p(u1, om[2][1], -0.3)])
     a, c, k, t = h["paal_m"]
     gw.pinakel(B, vl, -c, -a, d["goot_laag_m"] - 0.3, k, t, -0.3, 0)

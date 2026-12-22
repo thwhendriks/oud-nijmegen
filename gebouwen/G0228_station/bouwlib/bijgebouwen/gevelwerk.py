@@ -605,6 +605,36 @@ def gestapeld(B, st, mat, u0, u1, d0, d1, rijen):
     B.vlak(mat, r(*rijen[-1]))
 
 
+def achtkant(B, st, mat, u0, u1, d0, d1, afk, rijen, deksel=True):
+    """Zuil met afgeschuinde hoeken. afk = (langs de gevel, in de diepte); rijen als bij gestapeld."""
+    au, ad = afk
+
+    def r(e, z):
+        a, b, c, d = u0 - e, u1 + e, d0 - e, d1 + e
+        f = 0.41 * e
+        p, q = au + f, ad + f
+        return [st.p(x, z, y) for x, y in ((a + p, d), (b - p, d), (b, d - q), (b, c + q), (b - p, c), (a + p, c), (a, c + q), (a, d - q))]
+    for (e0, z0), (e1, z1) in zip(rijen, rijen[1:]):
+        a, b = r(e0, z0), r(e1, z1)
+        for i in range(8):
+            j = (i + 1) % 8
+            B.vlak(mat, [a[i], a[j], b[j], b[i]])
+    if deksel:
+        B.vlak(mat, r(*rijen[-1]))
+
+
+def afschuiningsblok(B, st, mat, u0, u1, d0, d1, afk, z0, z1, hoog):
+    """Natuurstenen blok waarin een vierkante zuil overgaat in een achtkant: op elke hoek een kleine piramide."""
+    au, ad = afk
+    m = z1 - hoog
+    gestapeld(B, st, mat, u0, u1, d0, d1, [(0, z0), (0, m)])
+    achtkant(B, st, mat, u0, u1, d0, d1, afk, [(0, m), (0, z1)], deksel=False)
+    for u, d, su, sd in ((u0, d1, 1, -1), (u1, d1, -1, -1), (u1, d0, -1, 1), (u0, d0, 1, 1)):
+        a, h, c, top = st.p(u, m, d + sd * ad), st.p(u, m, d), st.p(u + su * au, m, d), st.p(u + su * au / 2, z1, d + sd * ad / 2)
+        for w in ((a, h, top), (h, c, top)):
+            B.vlak(mat, w if su * sd < 0 else w[::-1])
+
+
 def pinakel(B, st, u0, u1, z0, kap, top, d0, d1):
     """Gemetseld torentje met een natuurstenen kap: zware onderrand, ingezwenkte hals, dekplaat."""
     gestapeld(B, st, BAK, u0, u1, d0, d1, [(0, z0), (0, kap)])
@@ -683,6 +713,9 @@ def trapgevel(B, st, u, t, nissen, d, banden=()):
                 krulsteen(B, st1, u + s * c, zc, t["deklijst_m"] * 1.55, t["deklijst_m"] * 1.8, -dik - 0.03, 0.075, s)
         a, c = sorted((u + s * t["zij_m"][0], u + s * t["zij_m"][1]))
         pinakel(B, st1, a, c, keep, t["zij_m"][2], t["zij_m"][3], -dik, 0)
+    if B.detail >= 1 and "band_blok_m" in t:           # de band onder de pinakels loopt om het hele topblok
+        w = t["zij_m"][1]
+        B.sdoos(st1, STEEN, u - w, u + w, *t["band_blok_m"], -dik - 0.006, 0.006, rug=True)
     # de zijvlakken van de trappen
     vorige = v0
     for (bui, _, zs, _, _), (_, _, _, zc) in zip(tr, sch):

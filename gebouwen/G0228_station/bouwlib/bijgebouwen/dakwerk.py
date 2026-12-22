@@ -145,17 +145,19 @@ def spitskapel(B, o, n, tg, m):
     B.vlak("glas", [st.p(-g, r0, -0.05), st.p(g, r0, -0.05), st.p(g, r1, -0.05), st.p(-g, r1, -0.05)])
     B.vlak("roet", [st.p(-g, r0, -0.12), st.p(g, r0, -0.12), st.p(g, r1, -0.12), st.p(-g, r1, -0.12)])
     B.sdoos(st, verf, -b - 0.04, b + 0.04, z0 - 0.09, z0 + 0.04, -0.1, 0.06)
-    B.sdoos(st, verf, -b - 0.04, b + 0.04, z1 - 0.12, z1, terug(z1), 0.04)
+    B.sdoos(st, verf, -b - 0.04, b + 0.04, z1 - 0.07, z1, terug(z1), m["voor_m"] - 0.12)   # de lijst onder het uitstekende spits
+    B.sdoos(st, verf, -b - 0.04, b + 0.04, z1 - 0.14, z1 - 0.07, terug(z1), m["voor_m"] - 0.22)
     if fijn(B):
         for a, c, za, zb in ((-g - 0.05, -g, r0 - 0.05, r1 + 0.05), (g, g + 0.05, r0 - 0.05, r1 + 0.05), (-g, g, r0 - 0.05, r0), (-g, g, r1, r1 + 0.05)):
             B.sdoos(st, HOUT, a, c, za, zb, -0.05, 0.02)
     # het spits: vooraan een halve achtkant met een hol profiel, erachter een nok die in het dakvlak loopt
     rij = m["spits_m"] if fijn(B) else m["spits_m"][::2] + ([m["spits_m"][-1]] if len(m["spits_m"]) % 2 == 0 else [])
-    dm = -b                                            # het hart van het spits ligt een halve breedte achter het voorvlak
+    dm = 0.0                                           # het hart van het spits staat boven het voorvlak (doorsnede A-B)
+    vk = m["voor_m"] / m["spits_m"][0][1]              # de voet steekt naar voren iets verder uit dan opzij
 
     def omtrek(h, r):
         q = r * 0.414
-        return [st.p(-r, h, terug(h) if h < rij[-1][0] else dm), st.p(-r, h, dm + q), st.p(-q, h, dm + r), st.p(q, h, dm + r), st.p(r, h, dm + q), st.p(r, h, terug(h) if h < rij[-1][0] else dm)]
+        return [st.p(-r, h, terug(h) if h < rij[-1][0] else dm), st.p(-r, h, dm + q * 0.8), st.p(-q, h, dm + r * vk), st.p(q, h, dm + r * vk), st.p(r, h, dm + q * 0.8), st.p(r, h, terug(h) if h < rij[-1][0] else dm)]
 
     # tot de helft van het spits loopt het dak naar achteren door; daarboven staat het los
     zn = m["nok_m"]
@@ -176,17 +178,17 @@ def spitskapel(B, o, n, tg, m):
     # ijzeren top met twee paar krullen
     t0, t1 = rij[-1][0], m["top_m"]
     c = st.p(0, 0, dm)
-    B.staaf(IJZER, (c.x, c.y, t0 - 0.05), (c.x, c.y, t1 - 0.03), 0.022, 5)
+    B.ring(LOOD, c.x, c.y, 0.06, t0 - 0.05, 0.025, t1 - 0.12, 6 if fijn(B) else 4)
     if B.detail < 2:
         return
     for r0, z0_, r1, z1_ in ((0.02, t1 - 0.17, 0.062, t1 - 0.11), (0.062, t1 - 0.11, 0.0, t1), (0.06, t0 - 0.02, 0.13, t0 + 0.02), (0.13, t0 + 0.02, 0.05, t0 + 0.07)):
         B.ring(IJZER, c.x, c.y, r0, z0_, r1, z1_, 6)
-    vs = Stelsel(c, n)
     k = 7 if fijn(B) else 4
-    for f, r in ((0.08, 0.105), (0.44, 0.078)):
-        z = t0 + (t1 - t0) * f
-        for s in (-1, 1):
-            lint(B, vs, IJZER, spiraal(0, z, s, 1, r, k, 1.45), 0.024, 0)
+    for vs in (Stelsel(c, n), Stelsel(c, (-n[1], n[0], 0)))[:2 if fijn(B) else 1]:   # krullen naar vier kanten, in het webmodel naar twee
+        for f, r in ((0.08, 0.105), (0.44, 0.078)):
+            z = t0 + (t1 - t0) * f
+            for s in (-1, 1):
+                lint(B, vs, IJZER, spiraal(0, z, s, 1, r, k, 1.45), 0.024, 0)
 
 
 def schoorsteen(B, x, y, s):
