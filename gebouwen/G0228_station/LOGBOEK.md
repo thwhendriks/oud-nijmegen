@@ -1586,3 +1586,29 @@ het eiland met eenvoudige vormen. 3.611
 driehoeken op detail 2, budget 8.000. Een webproef met alle zes branches van
 de omgeving samen telt 245.692 driehoeken op het scherm. Volgende stap is
 beoordeling van de beplanting.
+
+### #72 · Tramhuisje opnieuw ingemeten (Claude Code, 22-12-2026)
+
+Het tramhuisje is opnieuw gemeten op 809779 en F58063 samen. Het midden ligt op
+(−22,35; −20,91), schuin op de gevel en evenwijdig aan het schuine spoor. De vier
+dakhoeken en de schoorsteenvoet vallen gemiddeld 1,9 px van hun plek, ongeveer
+0,15 m (B).
+
+Het huisje heeft vier gelijke zijden met een portaal, boogkap en klok, schuine
+hoekwanden, vier hoekpalen en een schoorsteen met kroon en windvaan. Er is geen
+bouwtekening. De vorm komt uit de foto's, de kaart van 1946 bevestigt de kruisvorm.
+
+De kiosk uit E5 blijkt het portaal aan de spoorkant te zijn. Hij staat nog in het
+model, vóór dat portaal, en vervalt in #73.
+
+De camera van GN8177 voor de gevel past niet op de voorgrond. Een nieuwe camera
+voor gevel en voorgrond samen zet de voet van de hoekpaal op 1 px en die van het
+portaal op 12 en 13 px. Zonder het huisje in de passing is dat 53 tot 113 px
+zijwaarts. GN8177 bevestigt de plaats dus onafhankelijk tot ongeveer 1 m.
+
+Aangenomen (C): de kleuren, de klok aan de westzijde, de banken en de hoogte van
+de stoep. De kroon staat op een foto uit 1941 en is voor 1935-1939 aangenomen,
+omdat de luchtfoto's dezelfde hoogte geven.
+
+Het huisje telt 1.314 driehoeken, was 1.322. Het webmodel telt 221.095, inclusief
+de oude kiosk; `main` telt 219.871.
