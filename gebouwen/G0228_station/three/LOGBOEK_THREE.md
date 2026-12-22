@@ -408,3 +408,48 @@ lichtkaarten) en 133 tegen 310 s (buiten, lichtkaarten). Met meer monsters valt 
 gh-pages 71d8686, alleen de map `three/` (111 bestanden; geen force push). Live gecontroleerd op
 https://thwhendriks.github.io/oud-nijmegen/three/, in desktop- en telefoonmaat: de bouw van 22-12 10:14, alle 23
 beelden laden, geen mislukte verzoeken en geen fouten in de console.
+
+## Ronde 5 — 2026-12-22, Claude Code
+
+Vraag: na een merge op `main` vanzelf een nieuwe versie bouwen en online zetten, als alle controles slagen.
+
+### De job
+
+`gereedschap/job.py` draait op de Mac mini, elk kwartier gestart door launchd, in een eigen kloon
+(`~/Developer/oud-nijmegen-render`). Hij bouwt alleen wat op `main` staat en luistert niet naar pull requests.
+Er draait dus geen code op de Mac die de eigenaar niet zelf heeft samengevoegd; dat was de reden om geen
+GitHub-runner te gebruiken.
+
+| wat veranderde er sinds de versie online | wat doet de job |
+|---|---|
+| documentatie, `boom/`, `voorbeeld/`, `hulp/`, andere gebouwen | niets |
+| alleen `three/web/` | pagina opnieuw, model en texturen zoals ze online staan |
+| al het andere in de map van het gebouw | model bouwen; wat gelijk bleef komt uit de lichtcache (ronde 4) |
+
+- **Wachten:** tot er 20 minuten niets is samengevoegd (zo gaan meer merges in één bouw) en tot er geen andere
+  Blender op de achtergrond rekent.
+- **Vooraf:** kan hij ondertekenen en pushen, is er schijfruimte? Ondertekenen lukt alleen als de SSH-sleutel
+  geladen is; na een herstart van de Mac kan dat anders zijn.
+- **Controleren:** staan alle bestanden er die `scene.json` noemt, blijft de lichte versie onder de grenzen in
+  `instellingen.toml` (`[controle]`), en laadt de kijker in een browser zonder fouten, in de lichte en de volle
+  stand (`gereedschap/proefrit.mjs`)?
+- **Publiceren** met `publiceer.sh`, en daarna kijken of GitHub Pages de nieuwe versie geeft.
+- **Uitkomst:** een vinkje of kruisje bij de commit op `main`, met zes beelden van voor en na als opmerking bij
+  die commit. Bij een fout blijft de oude versie staan en probeert de job dezelfde commit niet nog eens.
+
+Bediening: `job.py stand`, `pauze`, `verder`, `bouw`, `aan`, `uit`; zie de kop van het bestand.
+
+### Getest
+
+Met een nagemaakte GitHub (een kale repository) en een nagemaakte Blender die de uitvoer van ronde 4 neerzet; de
+rest was echt: inpakken, controleren, proefrit en publiceren. Wachten na een merge en op een bezette Blender, een
+kapotte bouw, een fout in de kijker, een te zware lichte versie en een ontbrekende textuur doen wat ze moeten doen:
+de oude versie blijft staan. Alleen de pagina kostte een minuut. Stoppen tijdens het bouwen stopt ook Blender.
+
+### Wat de job niet doet
+
+- De foto's onder de kijker opnieuw maken (`beelden.sh`, ruim anderhalf uur): die blijven zoals ze zijn en lopen
+  dus achter op het model.
+- De eerste versie van de demopagina bijwerken.
+- Testen op een echte telefoon. De grenzen in `[controle]` liggen een kwart boven de versie van ronde 4; het zijn
+  geen gemeten grenzen van een iPhone.
