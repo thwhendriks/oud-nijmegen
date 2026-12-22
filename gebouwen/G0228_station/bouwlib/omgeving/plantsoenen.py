@@ -1,7 +1,7 @@
 """E2. Plantsoenen, hekken en bomen rond het Stationsplein."""
 import math
 import random
-from functools import lru_cache
+from functools import lru_cache, wraps
 
 import bpy
 from mathutils import Vector
@@ -96,13 +96,30 @@ def _kegel(B, x, y, hoogte, straal, z=0.0):
     _plaats(B, "naaldgroen", _klont("kegel", 8, 5, 0.10, int(w * 10) % 3), x, y, z, straal, hoogte, w)
 
 
-def _populier(B, x, y, hoogte, z=0.0):
+def _aangemeld(tekenen):
+    """Meldt de boom aan voor de renderscène (bomen.py) en tekent de lichte boom in een eigen bouwdeel.
+    In het webmodel horen de lichte bomen bij de stoffering, zodat ze geen eigen textuur kosten."""
+    @wraps(tekenen)
+    def boomplek(B, soort, x, y, h, r, z=0.0):
+        B.boomplekken = getattr(B, "boomplekken", [])
+        B.boomplekken.append((soort, x, y, z, h, r))
+        terug = B.v
+        if not getattr(B, "web", False):
+            B.kies("bomen")
+        tekenen(B, soort, x, y, h, r, z)
+        B.v = terug
+    return boomplek
+
+
+@_aangemeld
+def _populier(B, soort, x, y, hoogte, straal, z):
     w = _draai(x, y)
     B.paal("stam", x, y, z, z + 0.9, 0.17, 6)
-    _plaats(B, "loof", _klont("zuil", 10, 9, 0.13, int(w * 10) % 3), x, y, z + 0.4, 0.115 * hoogte + 0.2, hoogte - 0.4, w)
+    _plaats(B, "loof", _klont("zuil", 10, 9, 0.13, int(w * 10) % 3), x, y, z + 0.4, straal, hoogte - 0.4, w)
 
 
-def boom(B, x, y, h=9.0, r=2.6, z=0.0):
+@_aangemeld
+def boom(B, soort, x, y, h, r, z):
     """Loofboom. Een jonge straatboom heeft één kroon, een grote boom een kroon uit vier delen."""
     w = _draai(x, y)
     onder = h * (0.32 if r < 2.2 else 0.24)
@@ -230,10 +247,10 @@ def _laag_hekje(B, lijn, z, hoogte):
 # ------------------------------------------------------- de drie plantsoenen
 
 def _beplant(B, d, z):
-    for x, y, h, r in d.get("bomen_m", []):
-        boom(B, x, y, h, r, z)
+    for x, y, h, r, soort in d.get("bomen_m", []):
+        boom(B, soort, x, y, h, r, z)
     for x, y, h in d.get("populieren_m", []):
-        _populier(B, x, y, h, z)
+        _populier(B, "populier", x, y, h, 0.115 * h + 0.2, z)
     for x, y, h, r in d.get("kegels_m", []):
         _kegel(B, x, y, h, r, z)
     for x, y, r, h in d.get("heesters_m", []):
@@ -284,7 +301,7 @@ def _midden(B, d, band, stoep, gras):
         for s in d["kegel_s_m"]:
             _kegel(B, *p(s, kant * (g - 0.9))[:2], 2.3, 0.75, gras)
         for s in d["bomen_links_s_m" if kant < 0 else "bomen_rechts_s_m"]:
-            boom(B, *p(s, kant * (u0 + u1) / 2)[:2], d["boom_hoogte_m"], d["boom_straal_m"], gras)
+            boom(B, d["boom_soort"], *p(s, kant * (u0 + u1) / 2)[:2], d["boom_hoogte_m"], d["boom_straal_m"], gras)
 
     s, r = d["bloemperk_m"]
     _bloemperk(B, *p(s, 0)[:2], r, r, 0.0, gras)
@@ -341,5 +358,8 @@ def bouw_plantsoenen(B, o):
     _zuid(B, d["zuid"], band, stoep, gras)
     _midden(B, d["midden"], band, stoep, gras)
     _oranje_hotel(B, d["oranje_hotel"], stoep, gras)
-    for x, y, h, r in o.get("bomen", []):
-        boom(B, x, y, h, r)
+    for x, y, h, r, soort in o.get("bomen", []):
+        boom(B, soort, x, y, h, r)
+        dx, dy, hp = o["boomsoorten"][soort].get("steunpaal_m", (0, 0, 0))
+        if hp:
+            B.staaf("stam", (x + dx, y + dy, stoep), (x + 0.7 * dx, y + 0.7 * dy, stoep + hp), 0.045)

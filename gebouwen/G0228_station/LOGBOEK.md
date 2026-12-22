@@ -1426,3 +1426,34 @@ plek. Blender 5.3.1 op Metal: bouw 4,9 s, beelden 32 tot 59 s, bakken
 Nagekomen bij #74: de drie bomen op de oostelijke stoep van de Spoorstraat zijn 1,5 tot 2,0 m verplaatst, van de rijbaan af.
 De eerste plek kwam uit de schaduw op de luchtfoto van 1936. Op F58063 zijn de stamvoeten zelf te zien en
 die liggen achter de band die #74 daar heeft ingemeten.
+
+### #69 · Boomsoorten, boommodellen en plaatsing (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker zijn de soorten nagegaan en staan er
+boommodellen van derden in de renderscène. Geen bron noemt de soorten. Uit
+de foto's: Italiaanse populier in het zuidplantsoen (vrij zeker), iep of
+linde langs de singel, plataan of esdoorn in de Spoorstraat, plataan in de
+bosstrook, linde en één robinia in de hoteltuin. Alles C, zie de tabel in
+het [dossier E2](boom/E_omgeving/E2_plantsoenen/README.md).
+
+De modellen zijn van vinish.dev (CC BY 4.0). Hun bladkaarten waren van
+dichtbij als platen te zien. Ze zijn vervangen door losse bladeren op ware
+grootte. 28 vormen voor 56 bomen, elk met een eigen stand, maat en tint. De
+GLB en het webmodel houden de lichte bomen, omdat het webmodel al boven
+de grens van 200.000 driehoeken zit.
+
+De gebruiker zag een boom op de tramlijn. Er waren twee oorzaken. Deze
+branch heeft nog de geschatte sporen van vóór #71. Daarnaast stonden bomen
+echt verkeerd. Alle voeten zijn daarom opnieuw op vier foto's gelegd: de
+westrij van de singel stond circa 3 m mis, de bosstrook had twee rijen in
+plaats van één, de Spoorstraat west stond 0,3 tot 2,3 m te ver van het
+spoor en de robinia stond op het gazon. De bomen in de Spoorstraat zijn
+hoger geworden: 5,8 tot 8,0 m. Tegen de rails van #71 is de kleinste
+afstand nu 2,1 m.
+
+Bij de controle bleek ook de stoepband van #74 in de bocht naar de
+Spoorstraat te krap; die is op die branch bijgesteld.
+
+Bouw 9 s, waarvan bomen 4 s: 3,5 miljoen driehoeken. Webproef met kleine
+texturen: 234.833 driehoeken op het scherm. Heesters en kegels zijn nog
+eenvoudige vormen.

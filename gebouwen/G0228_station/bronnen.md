@@ -165,3 +165,9 @@ Ze bevestigen wel de indeling van de voorgevel: drie hoge vensters en een rond v
 | GN11219 | De scherpste foto van de twee cijferkransen, de ruitjes, negen ronde versieringen op de huif en de getande onderkant van de lijst. Takken en een vlag dekken een deel van de voet af. |
 | GN11218 | Van dichtbij zijn de gedraaide muursteunen, geribde onderkant, afgeschuinde deurhoeken, open deurbladen en het glas in lood te zien. De tijdelijke borden en de groep op de trap horen bij de gebeurtenis. |
 | F33007 en F45955 | Controle van de breedte en de kap van de klok vanaf rechts en van de gevel als geheel van voren. |
+
+## Modellen van derden
+
+| Bron | Wat | Licentie |
+|---|---|---|
+| [vinish.dev, Broadleaf Trees](https://vinish.dev/free-3d-models/broadleaf-trees) | vijf boommodellen in `modellen/bomen/`, alleen in de renderscène | CC BY 4.0, zie [LICENTIE.md](modellen/bomen/LICENTIE.md) |

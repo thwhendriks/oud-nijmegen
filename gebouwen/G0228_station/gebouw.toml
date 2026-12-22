@@ -554,16 +554,23 @@ lantaarns = [[-11.4, -27.0, 14.48, 12.08]]
 masten = [[-16.7, -22.23, 10.03], [-26.5, -36.4, 10.03], [-59.28, -63.84, 10.03], [70.68, -64.98, 10.03], [-108.3, -63.84, 10.03]]
 rijdraad_hoogte_m = 6.38
 trams = []
-# Bomen langs de straten: [X, Y, hoogte, kroonstraal]. Zie [omgeving.plantsoenen] voor de meting en dossier E2 voor de vervallen bomen uit ronde 11.
+# Bomen langs de straten: [X, Y, hoogte, kroonstraal, soort]. Zie [omgeving.plantsoenen] voor de meting en dossier E2 voor de vervallen bomen uit ronde 11.
 bomen = [
-  # Bosstrook tussen Stationsplein en Spoorstraat
-  [48.0, -72.0, 13.0, 4.5], [47.4, -63.0, 14.0, 4.8], [49.6, -54.0, 15.0, 5.0], [54.0, -45.5, 14.0, 4.8], [61.0, -38.0, 14.0, 4.8], [68.0, -30.5, 13.0, 4.5], [75.0, -24.5, 12.0, 4.2],
-  [82.5, -19.5, 12.0, 4.2], [90.5, -13.5, 11.0, 4.0], [98.0, -8.0, 11.0, 4.0], [57.5, -69.0, 14.0, 4.8], [57.5, -58.5, 15.0, 5.0], [63.0, -48.0, 13.0, 4.8],
-  # Spoorstraat, beide stoepen
-  [19.3, -74.6, 4.8, 1.3], [26.9, -85.1, 4.8, 1.3], [34.5, -95.7, 4.8, 1.3], [42.1, -106.3, 4.8, 1.3], [49.7, -116.9, 4.8, 1.3],
-  [47.9, -84.2, 4.8, 1.3], [54.4, -95.6, 4.8, 1.3], [61.7, -106.1, 4.8, 1.3],
+  # Bosstrook: één rij langs de stoep. Toppen getrianguleerd uit F58063 en 809779, voet uit de stammen op beide foto's (circa 2 m)
+  [43.5, -70.5, 12.5, 4.5, "bosstrook"], [43.0, -64.6, 12.5, 4.0, "bosstrook"], [44.3, -58.5, 14.5, 4.1, "bosstrook"], [45.8, -53.6, 14.0, 4.0, "bosstrook"],
+  [48.8, -48.6, 15.5, 4.6, "bosstrook"], [53.2, -43.0, 15.5, 4.4, "bosstrook"], [57.8, -37.8, 15.5, 4.2, "bosstrook"], [62.0, -32.3, 15.5, 4.2, "bosstrook"],
+  [66.4, -27.0, 15.5, 4.2, "bosstrook"], [71.8, -24.2, 14.0, 4.2, "bosstrook"],
+  # Losse boom naast het bestelgoederengebouw, op dezelfde manier bepaald
+  [100.5, 2.3, 7.5, 3.8, "bosstrook"],
+  # Spoorstraat, westelijke stoep: voet uit F58063, op één lijn met de masten van E4.1 zoals op GN5834. Hoogte per boom
+  # uit 809779, F58063 en GN5834, kroonstraal uit GN5834. De vierde en vijfde boom staan op dezelfde lijn en onderlinge afstand (C)
+  [21.6, -74.4, 5.8, 1.55, "spoorstraat"], [28.7, -84.7, 7.5, 1.5, "spoorstraat"], [35.8, -95.6, 8.0, 1.5, "spoorstraat"], [42.9, -106.2, 7.0, 1.3, "spoorstraat"],
+  [50.0, -116.8, 7.0, 1.3, "spoorstraat"],
+  # Spoorstraat, oostelijke stoep: hoogte uit F58063, geen steunpalen te zien
+  [47.9, -84.2, 6.7, 1.6, "spoorstraat_oost"], [54.4, -95.6, 6.1, 1.6, "spoorstraat_oost"], [61.7, -106.1, 6.4, 1.6, "spoorstraat_oost"],
   # Zuidoostkant, tegenover het zuidplantsoen
-  [-87.7, -63.5, 4.8, 1.3], [-79.0, -63.6, 4.8, 1.3], [-66.8, -63.5, 4.8, 1.3], [-94.8, -70.4, 4.8, 1.3], [-97.6, -80.4, 4.8, 1.3], [-99.8, -90.4, 4.8, 1.3], [-102.0, -100.4, 4.8, 1.3],
+  [-86.9, -63.6, 4.8, 1.3, "singel"], [-77.9, -63.7, 4.8, 1.3, "singel"], [-66.4, -63.6, 4.8, 1.3, "singel"], [-94.7, -70.9, 4.8, 1.3, "singel"],
+  [-97.0, -80.6, 4.8, 1.3, "singel"], [-99.3, -90.5, 4.8, 1.3, "singel"], [-101.6, -100.3, 4.8, 1.3, "singel"],
 ]
 
 # E1 vervangt de stoepen en het eiland uit ronde 11. De schaalfactor hierboven geldt daar niet voor.
@@ -622,6 +629,30 @@ overkant_m = [
   [-31.0, -30.4, 0.5], [-31.0, -39.0, 5.2], [-18.0, -39.0, 0.5],
 ]
 
+# Welke boom waar stond. Geen bron noemt de soorten; ze zijn afgeleid uit kroon, stam en blad op de foto's.
+# stam/blad = model in modellen/bomen/ (CC BY 4.0, zie LICENTIE.md daar). De overige getallen sturen de vorm:
+# stam_m = doorsnee op borsthoogte, kroonaanzet = deel van de hoogte zonder takken, spits = smaller naar boven, open = deel van de kroon zonder blad,
+# blad_m = lengte van een blad, blad_per_twijg en twijg_m = een twijg met blad, varianten = aantal verschillende vormen.
+[omgeving.boomsoorten]
+bronnen = ["F93154", "GN1183-A", "GN5834", "GN5835", "F91508", "F58063", "HUA beeldbank 809779"]
+methode = """
+Per groep vergeleken: verloop van de stam, stand van de takken, maat en stand van
+het blad, en op GN5835 de kale kroon in de winter. Zie dossier E2, Boomsoorten.
+Kroonaanzet van singel en Spoorstraat gemeten op F93154 en GN5834. Stamdikte: jonge
+bomen op GN5834, hoteltuin op GN5835, de andere geschat. Steunpaal op GN5834: 1,9 m
+hoog op 0,3 m van de stam. blad_m is de gewone bladmaat van de soort. bladindex (m2 blad
+per m2 kroon), openheid, vertakking en kleur zijn keuzes, bijgesteld op GN5834 en 809779.
+De modellen zijn van vinish.dev (CC BY 4.0), zie modellen/bomen/LICENTIE.md.
+"""
+betrouwbaarheid = "C"
+populier = { naam = "Italiaanse populier", zekerheid = "vrij zeker", stam = "lombardy-poplar", blad = "lombardy-poplar", varianten = 5, stam_m = 0.24, kroonaanzet = 0.04, blad_m = 0.065, bladindex = 13.0, blad_per_twijg = 9, twijg_m = 0.30, bladhoek = 50, steel = 0.5, open = 0.04, kromming = 0.015, opgaand = 0.9, helderheid = 0.42 }
+singel = { naam = "iep", zekerheid = "waarschijnlijk, linde kan ook", stam = "lime-tree", blad = "elm-tree", varianten = 6, stam_m = 0.12, kroonaanzet = 0.36, spits = 1.0, blad_m = 0.080, bladindex = 3.4, blad_per_twijg = 9, twijg_m = 0.28, open = 0.28, kromming = 0.02, opgaand = 0.5, helderheid = 0.5 }
+spoorstraat = { naam = "plataan of esdoorn", zekerheid = "mogelijk", stam = "lime-tree", blad = "plane-tree", varianten = 5, stam_m = 0.13, kroonaanzet = 0.44, spits = 1.0, blad_m = 0.16, bladindex = 3.0, blad_per_twijg = 6, twijg_m = 0.34, bladhoek = 65, steel = 0.4, hangend = 0.25, open = 0.26, opgaand = 0.4, helderheid = 0.5, steunpaal_m = [-0.27, 0.0, 1.9] }
+spoorstraat_oost = { naam = "plataan of esdoorn", zekerheid = "mogelijk", stam = "lime-tree", blad = "plane-tree", varianten = 3, stam_m = 0.13, kroonaanzet = 0.36, spits = 0.8, blad_m = 0.16, bladindex = 3.0, blad_per_twijg = 6, twijg_m = 0.34, bladhoek = 65, steel = 0.4, hangend = 0.25, open = 0.24, opgaand = 0.4, helderheid = 0.5 }
+bosstrook = { naam = "plataan", zekerheid = "mogelijk, esdoorn of kastanje kan ook", stam = "plane-tree", blad = "plane-tree", varianten = 4, stam_m = 0.38, kroonaanzet = 0.26, spits = 0.2, blad_m = 0.18, bladindex = 5.0, blad_per_twijg = 7, twijg_m = 0.45, bladhoek = 65, steel = 0.4, hangend = 0.25, open = 0.12, helderheid = 0.4 }
+hoteltuin = { naam = "linde", zekerheid = "waarschijnlijk, iep kan ook", stam = "lime-tree", blad = "lime-tree", varianten = 4, stam_m = 0.42, kroonaanzet = 0.22, spits = 0.1, blad_m = 0.095, bladindex = 6.0, blad_per_twijg = 9, twijg_m = 0.34, steel = 0.4, hangend = 0.25, open = 0.06, helderheid = 0.38 }
+robinia = { naam = "robinia", zekerheid = "waarschijnlijk", stam = "lime-tree", blad = "ash-tree", varianten = 1, stam_m = 0.40, kroonaanzet = 0.30, blad_m = 0.060, bladindex = 2.6, blad_per_twijg = 11, twijg_m = 0.26, bladhoek = 75, paren = true, hangend = 0.05, open = 0.34, kromming = 0.09, scheef_graden = 5.0, helderheid = 0.34 }
+
 # E2. Plantsoenen in het peiljaar. Hoeken als [X, Y, afrondingsstraal] in m, tegen de klok in.
 [omgeving.plantsoenen]
 bronnen = ["HUA beeldbank 809779", "F58063", "Gemeente Nijmegen luchtfoto 1936", "HUA 959-3201", "Gelders Archief 0039-12798-0002"]
@@ -656,8 +687,8 @@ gazons_m = [
 pad_m = [[-79.4, -32.6], [-73.8, -30.0], [-69.8, -26.0], [-65.6, -20.0], [-62.2, -15.6], [-61.8, -14.0], [-56.4, -17.6], [-58.2, -19.4], [-62.4, -23.0], [-66.4, -28.0], [-73.4, -33.6], [-78.0, -35.4]]
 vijver_m = [[-56.6, -23.6, 1.8], [-60.3, -24.6, 2.0], [-60.0, -29.8, 1.6], [-61.2, -33.8, 1.2], [-57.2, -34.4, 1.2], [-56.0, -30.8, 1.0], [-52.9, -29.4, 1.8], [-52.8, -24.6, 2.2]]
 pluim_m = [-56.2, -27.4, 1.0, 1.5]                         # X, Y, straal, hoogte
-populieren_m = [[-77.3, -16.3, 9.8], [-76.6, -14.0, 9.4], [-75.4, -18.2, 12.4], [-74.3, -16.4, 9.5], [-75.2, -12.4, 8.8]]
-bomen_m = [[-72.2, -19.0, 4.8, 1.7]]                       # X, Y, hoogte, kroonstraal
+populieren_m = [[-77.3, -16.3, 9.8], [-76.6, -14.0, 9.4], [-75.4, -18.2, 12.4], [-74.3, -16.4, 9.5], [-75.2, -13.3, 8.8]]
+bomen_m = [[-72.2, -19.0, 4.8, 1.7, "singel"]]             # X, Y, hoogte, kroonstraal, soort
 kegels_m = [[-65.5, -15.7, 2.5, 1.0], [-72.6, -41.6, 2.6, 0.7]]
 heesters_m = [                                             # X, Y, straal, hoogte
   [-78.0, -30.4, 1.3, 1.6], [-58.9, -19.3, 0.8, 1.0],
@@ -678,6 +709,7 @@ Kop en eerste vak op 809779, het vervolg op de luchtfoto van 1936. De as wijkt
 Y -64 m en was het circa 26 m breed; in de jaren dertig ligt de kop ruim 22 m
 verder van het station. Indeling van de perken, kegels en het ronde perk in
 het tweede vak uit GN5834 en GN5833. Boomhoogte 6,5 m uit de beeldhoogte op 809779.
+Bomen: voeten en boomspiegels op 809779, tussenafstand 9,9 m, de verste op de luchtfoto van 1936.
 """
 betrouwbaarheid = "B"
 hart_m = [-30.6, -96.35]
@@ -688,10 +720,11 @@ kop_band_m = 10.0
 stroken_u_m = [10.05, 11.3]                                # tussen pad en band
 vakken_s_m = [[0.0, 30.8], [35.3, 51.4], [55.8, 85.0]]
 stroken_s_m = [[2.7, 30.4], [35.4, 51.2], [55.9, 85.0]]
-bomen_links_s_m = [11.4, 21.1, 31.2, 41.0, 50.9, 60.7, 70.6, 80.4]
+bomen_links_s_m = [8.4, 18.3, 28.3, 38.2, 48.1, 58.0, 67.9, 77.8]
 bomen_rechts_s_m = [8.0, 17.9, 27.8, 37.7, 47.6, 57.5, 67.4, 77.3]
 boom_hoogte_m = 6.5
 boom_straal_m = 1.35
+boom_soort = "singel"
 kegel_s_m = [1.2, 15.8, 29.6, 57.0, 71.0]
 perken_s_m = [[2.4, 12.6], [18.0, 28.0], [58.6, 68.6], [73.4, 83.4]]
 perk_breedte_m = 1.3
@@ -706,7 +739,8 @@ methode = """
 Hek, pad en ovaal gazon op 809779 en F58063, die hier tot op 0,5 m gelijk zijn.
 Uiterlijk van hek, poort en rozenslingers uit GN5835 en GN5834. Hoogte van het
 hek en de poort geschat naar de voetgangers op die foto's. Het hotel zelf en de
-letters op de poort zijn weggelaten.
+letters op de poort zijn weggelaten. Hekbomen: voet op 809779 en F58063. Hoge bomen: GN5834
+en 809779 samen, op circa 2 m; drie voeten gaan schuil achter stoelen en struiken (C).
 """
 betrouwbaarheid = "B"
 perceel_m = [[-11.06, -66.5], [-3.6, -118.0], [33.0, -118.0], [31.6, -97.6], [17.2, -74.4], [13.6, -75.2], [8.8, -74.2], [5.9, -66.5]]
@@ -726,7 +760,14 @@ hek_hoogte_m = 0.95
 hek_spijl_m = 0.16
 poort_m = [[8.8, -74.2], [13.6, -75.2]]
 poort_hoogte_m = 2.3
-bomen_m = [[-8.7, -69.6, 5.0, 1.6], [-8.6, -76.2, 5.0, 1.6], [-5.2, -98.5, 11.0, 3.6], [-3.6, -105.5, 15.0, 4.4], [2.4, -107.0, 16.0, 4.6], [-2.2, -112.0, 16.5, 4.6], [4.0, -113.5, 16.0, 4.6]]
+bomen_m = [
+  # Jonge bomen langs het hek: voet uit 809779 en F58063
+  [-8.6, -68.7, 5.0, 1.6, "singel"], [-8.5, -75.4, 5.0, 1.6, "singel"], [-8.0, -85.4, 4.5, 1.3, "singel"],
+  # De hoge bomen: de stammen op GN5834 teruggerekend naar de grond, de kronen passend op GN5834 en 809779 samen.
+  # Voet van de tweede, derde en vierde linde gaat schuil achter stoelen en struiken (C)
+  [-4.9, -106.0, 12.3, 3.2, "robinia"],
+  [4.1, -108.5, 14.5, 4.8, "hoteltuin"], [2.6, -115.0, 15.5, 4.8, "hoteltuin"], [0.4, -107.3, 13.5, 4.6, "hoteltuin"], [-3.2, -117.5, 12.5, 4.6, "hoteltuin"],
+]
 heesters_m = [
   [-6.4, -86.5, 1.5, 2.0], [-6.2, -89.4, 1.6, 2.4], [-5.6, -92.4, 1.7, 2.2],
   [16.2, -76.8, 1.6, 2.0], [18.0, -79.4, 1.8, 2.3], [19.8, -82.1, 1.8, 2.1], [21.5, -84.8, 1.9, 2.4], [23.2, -87.5, 1.9, 2.2], [24.9, -90.2, 1.9, 2.4], [26.6, -92.9, 1.8, 2.1],
@@ -847,7 +888,7 @@ schim_delen = ["hal", "tegels", "gewelf", "bogen", "zuilen", "loketten", "lambri
 uitzicht_px = 4096
 uitzicht_standpunt_m = [0.0, 4.6, 2.6]
 uitzicht_stops = -3.3
-uitzicht_delen = ["plein", "stoffering", "luifel", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
+uitzicht_delen = ["plein", "stoffering", "bomen", "luifel", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
 # Het interieur in de kijker (interieur_web.glb): materiaal en licht gebakken, net als buiten.
 # Het volledige interieur tekent ruim 1,5 miljoen driehoeken; de grens van het prototype is 200.000.
 bak_samples_interieur = 128

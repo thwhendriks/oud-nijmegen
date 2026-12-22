@@ -81,13 +81,55 @@ Gebouwd in #69: `bouwlib/omgeving/plantsoenen.py`, maten in `gebouw.toml` onder 
 - **Oranje Hotel:** tuin met slingerpad, ovaal gazon en bloemperk, rozenslingers, spijlenhek, poort, heesters en
   bomen. Het hotel zelf hoort bij latere bebouwing.
 - **`[omgeving] bomen`:** de dertien bomen uit ronde 11 zijn vervallen. Links stonden ze op het
-  goederenemplacement en rechts deels op het postgebouw. Er staan nu 28 bomen op hun plek van 809779 en de luchtfoto
-  van 1936: 13 in de bosstrook noordoostelijk van het plein, 8 langs de Spoorstraat en 7 aan de zuidoostkant, voor de villa's.
-- **Driehoeken:** 27.194 op detail 2, 21.866 op detail 0 en 1 (budget 30.000). De spijlen van het hek zijn er
-  alleen op detail 2.
-- **Bomen als kopie, niet als instantie.** Het issue vraagt om instanties. De bouwer voegt elk bouwdeel samen tot één
-  mesh, dus echte instanties vragen een wijziging in `render.py`. Elke soort is nu één vorm die met een eigen
-  maat en draaiing wordt gekopieerd.
+  goederenemplacement en rechts deels op het postgebouw. Er staan nu 26 bomen op hun plek van 809779, F58063 en de
+  luchtfoto van 1936: 10 in de bosstrook noordoostelijk van het plein, 1 naast het bestelgoederengebouw, 8 langs de
+  Spoorstraat en 7 aan de zuidoostkant, voor de villa's.
+- **Boommodellen:** in de renderscène staan 56 bomen uit modellen van derden, zie [Boomsoorten](#boomsoorten). De GLB en
+  het webmodel houden de lichte bomen.
+- **Driehoeken:** 27.194 op detail 2, 21.866 op detail 0 en 1 bij de eerste bouw (budget 30.000). De spijlen van het hek
+  zijn er alleen op detail 2. De boommodellen tellen hier niet in mee: 3,5 miljoen driehoeken, alleen in de renderscène.
+  Webproef: 234.833 driehoeken op het scherm.
+- **Instanties.** De boommodellen zijn echte instanties: 28 vormen voor 56 bomen. De lichte bomen, heesters en kegels
+  zijn kopieën, omdat de bouwer elk bouwdeel samenvoegt tot één mesh.
+
+### Boomsoorten
+
+Geen bron noemt de soorten op en rond het plein. Ze zijn afgeleid uit de vorm op de foto's en zijn dus betrouwbaarheid C.
+
+| Groep | Aantal | Soort | Zekerheid | Waaraan te zien |
+|---|---|---|---|---|
+| Zuidplantsoen, hoek | 5 | Italiaanse populier | vrij zeker | smalle zuil vanaf de grond (809779, F93154) |
+| Singel, hotelhek, zuidoostkant, zuidplantsoen | 27 | iep | waarschijnlijk, linde kan ook | jonge, opgaande kroon met klein blad (GN5834, GN5835) |
+| Spoorstraat | 8 | plataan of esdoorn | mogelijk | groot blad in losse trossen, steunpalen (GN5834) |
+| Bosstrook | 11 | plataan | mogelijk, esdoorn of kastanje kan ook | brede kronen met grof blad (809779, F58063) |
+| Hoteltuin | 4 | linde | waarschijnlijk, iep kan ook | winterkroon op GN5835, dichte laaghangende kroon op GN5834 |
+| Hoteltuin, langs de singel | 1 | robinia | waarschijnlijk | knoestige stam, open kroon (GN5834, GN5835), samengesteld blad (F91508) |
+
+Tegen de iep pleit dat de iepziekte vanaf 1919 in Nederland heerste en er daarna minder iepen zijn geplant. Dat is een
+gevolgtrekking, geen bron over deze bomen.
+
+De modellen zijn van vinish.dev, CC BY 4.0, zie [LICENTIE.md](../../../modellen/bomen/LICENTIE.md). Hoogte, kroonstraal,
+kroonaanzet en stamdikte komen uit `gebouw.toml`. Per soort zijn er 1 tot 6 vormen, elk met een eigen kromming, kroon en
+bladverdeling. Elke boom heeft daarbij een eigen draaiing, stand, breedte en tint.
+
+### Plaatsing nagetrokken
+
+*22-12-2026.* Alle boomvoeten zijn opnieuw op 809779, F58063, GN5834 en de luchtfoto van 1936 gelegd, samen met de
+rails van [#71](https://github.com/thwhendriks/oud-nijmegen/issues/71) en de banden van
+[#74](https://github.com/thwhendriks/oud-nijmegen/issues/74).
+
+| Groep | Was | Is |
+|---|---|---|
+| Bosstrook | twee rijen van 13, deels op het voorplein | één rij van 10 langs de stoep, en één boom naast het bestelgoederengebouw |
+| Singel, westrij | circa 3 m te ver van het station | paarsgewijs tegenover de oostrij, tussenafstand 9,9 m |
+| Spoorstraat west | 0,3 tot 2,3 m te ver van het spoor | op één lijn met de masten, 0,8 tot 1,2 m achter de band |
+| Hotelhek | 0,8 tot 0,9 m te ver van het station, twee bomen | drie bomen, voet uit 809779 en F58063 |
+| Zuidoostkant | 0,4 tot 1,1 m ernaast | gemiddelde van de foto's, 1 m achter de band |
+| Robinia en linden | robinia op het gazon | robinia 7,5 m verder naar achteren, linden passend op GN5834 en 809779 |
+
+Tegen de gemeten rails van #71 staat geen boom op een spoor. De kleinste afstand is 2,1 m uit het hart van het
+buitenste spoor, in de Spoorstraat. Zolang #71 niet is samengevoegd, heeft deze branch nog de geschatte sporen van vóór
+#71. Die lopen vlak langs of onder enkele bomen door.
 
 ## Interpretatie
 
@@ -95,7 +137,8 @@ Allemaal betrouwbaarheid C:
 
 - De kleuren. Alle bronnen zijn zwart-wit.
 - De vijver, en de pluim erin.
-- Soort en vorm van bomen en heesters. Plaats en kroonmaat zijn gemeten, de rest is een eenvoudige vorm.
+- De boomsoorten, en de vorm van bomen en heesters. Plaats, hoogte en kroonmaat van de bomen zijn gemeten.
+- De voeten van drie hoge bomen in de hoteltuin en van de vierde en vijfde boom in de Spoorstraat. Ze zijn op de foto's niet te zien.
 - De hoogte van het hek (0,95 m), de poort (palen 2,3 m, top van de boog 3,25 m) en de rozen (1,1 m), geschat
   naar de voetgangers op GN5834 en GN5835.
 - De tuin achter het gazon van het Oranje Hotel (voorbij Y −96): op 809779 staan daar boomkronen voor.
