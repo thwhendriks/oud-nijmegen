@@ -1923,15 +1923,16 @@ dan 0,2 tot 0,3 m hoger uit. Doorsnede PR (959-3208), GN8177 en de luchtfoto HUA
 | Dakkapellen | zes piramidedakjes | zes aan het plein en twee aan het perron, met ingezwenkt spits | GH, 3204, 3205, 3206 |
 | Pijpen op het dak | geen | twee | GN8177 met 809779 |
 
-**Waar de foto voorgaat.** GH tekent de dakkapellen aan het plein 0,3 m lager dan 959-3205. GN8177 en de luchtfoto geven 3205
-gelijk. Het ijzeren spitsje is boven de bovenste krullen een dunne pen; GH tekent hem dik.
+**Waar de foto voorgaat.** GH tekent de dakkapellen aan het plein 0,25 m lager dan 959-3205 en iets verder naar achteren. GN8177 en
+de luchtfoto, samen opgelost, geven 959-3205 en het kapplan 959-3204 gelijk: het voorvlak staat op de voet van het dak, met een
+borstwering van leien tot de goot. Ook de wangen zijn van leien. Het ijzeren spitsje is boven de bovenste krullen een dunne pen; GH tekent hem dik.
 
 **Correctie op #40.** De twee dakkapellen op het voor- en achterschild van de middenbouw stonden 0,4 m te laag en 0,24 m te ver
 naar voren. De hoogte was gelezen op 959-3205. GH is op grotere schaal getekend en geeft een dorpel op 14,05 m, net als GN8177
 (14,07 m). Ze volgen nu GH. Het dunnere spitsje geldt voor alle dakkapellen van dit type.
 
 **Gewijzigd buiten de bestanden van het issue.** `bouwlib/middenbouw_dak.py`: `dakkapelletje()` kent nu de plaats van het spits, een
-borstwering en een lichte uitvoering voor het webmodel. De rechtervleugel gebruikt dezelfde code en krijgt al de kam en de dakkapellen,
+borstwering, leien wangen en een lichte uitvoering voor het webmodel. De rechtervleugel gebruikt dezelfde code en krijgt al de kam en de dakkapellen,
 maar houdt tot #87 zijn oude maten.
 
 **Toets.** Modellijnen over GH, 3204, 3205, 3206, GN8177 en 809779. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2

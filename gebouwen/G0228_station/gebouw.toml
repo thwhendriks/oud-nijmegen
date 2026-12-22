@@ -487,10 +487,10 @@ deur_hoogte_m = 2.65
 # 959-3204 en 959-3206, die 0,1 tot 0,25 m schelen. A.
 dakkapellen_x_m = [-42.8, -38.0, -32.9, -26.45, -21.45, -16.85]
 dakkapellen_perron_x_m = [-39.4, -23.05]
-# Vorm uit GH. De onderkant aan het plein: 959-3205 geeft 8,49 m, GN8177 8,65 m en HUA 809779 met GN8177 samen 8,5 m;
-# GH tekent daar 8,27 m. Aan het perron geven GH en 959-3206 allebei 8,27 m. Venster uit GN8177. Op GN8178 staat het
-# voorvlak op een borstwering van leien van ca. 0,3 m, dus 0,15 m voor het dak. A, de hoogte aan het plein en voor_m B.
-dakkapel = { onder_m = 8.6, onder_perron_m = 8.27, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06, voor_m = 0.15 }
+# Vorm uit GH, venster uit GN8177. Aan het plein staat het voorvlak op de voet van het dak, met een borstwering van
+# leien tot de goot (959-3204, GN8177, GN8178). GN8177 en HUA 809779 kruisen elkaar daar op z 8,5 m, gelijk aan 959-3205 (8,49 m);
+# GH tekent 8,27 m. Aan het perron geven GH en 959-3206 allebei 8,27 m, recht op het dakvlak. A, het voorvlak B.
+dakkapel = { onder_m = 8.5, onder_perron_m = 8.27, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06 }
 # Ontluchtingspijpen: x, y, onder, boven, straal en straal van het kapje. Gekruist uit GN8177 en HUA 809779. B.
 dakpijpen = [[-19.95, 7.45, 11.5, 13.1, 0.055], [-19.08, 7.5, 11.5, 12.4, 0.1, 0.16]]
 zonneschermen_assen = [6, 7, 8]
@@ -538,7 +538,7 @@ raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
 raam_boog_m = 0.5
 knikkam_m = [0.4, 0.3, 0.26]
-dakkapel = { onder_m = 8.0, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06, voor_m = 0.15 }
+dakkapel = { onder_m = 8.0, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06 }
 dakkapellen_x_m = [21.2, 26.1, 32.9, 37.7, 42.5]
 zonneschermen_assen = [5, 6]
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUAbeeldbank-809779", "GN8177", "GN8178"]
