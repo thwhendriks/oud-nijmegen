@@ -17,6 +17,7 @@ class Kap:
         self.y = h.y+g["kap_diep_m"]                # top van de boog langs het front
         self.x = g["kap_zij_m"]                     # en langs de zijkanten
         self.half = g["kap_hoek_m"]                 # hier begint de waaier om de hoek
+        self.sprong = self.y+.04                    # hier springt de kap naast de zuil naar buiten (F65730)
         self.eind = h.achter                        # achter de respond langs (F65731)
         self.voet = asin((h.z+g["kap_ribvoet_m"]-self.mz)/self.r)
         self.plank = g["kap_plank_m"]/self.r
@@ -31,6 +32,10 @@ class Kap:
     def hoek(self, s, graden):
         a = radians(graden)
         return Doorsnede(self, s*self.half, self.y, s*sin(a), -cos(a))
+
+    def rand(self, s, y):
+        """Het korte rechte stuk tussen de waaier en de sprong."""
+        return Doorsnede(self, s*self.half, y, s, 0)
 
     def zij(self, s, y):
         return Doorsnede(self, s*self.x, y, s, 0)
@@ -84,25 +89,25 @@ def zijribben(k):
 def kroonlijn(h):
     """Waar de kuif op staat: y langs het front, x langs de zijkanten, hoogte en het einde achteraan."""
     k = Kap(h)
-    return k.y+.045, k.x+.02, k.kroon, k.eind
+    return k.y+.070, k.x+.02, k.kroon, k.eind
 
 
 def bouw(B, h):
     k = Kap(h)
     n = 6 if B.detail == 1 else 15
-    delen = [[k.zij(-1, k.eind), k.zij(-1, k.y)],
-             [k.hoek(-1, 90-90*j/n) for j in range(n+1)],
+    delen = [[k.zij(-1, k.eind), k.zij(-1, k.sprong)],
+             [k.rand(-1, k.sprong)]+[k.hoek(-1, 90-90*j/n) for j in range(n+1)],
              [k.front(-k.half), k.front(k.half)],
-             [k.hoek(1, 90*j/n) for j in range(n+1)],
-             [k.zij(1, k.y), k.zij(1, k.eind)]]
+             [k.hoek(1, 90*j/n) for j in range(n+1)]+[k.rand(1, k.sprong)],
+             [k.zij(1, k.sprong), k.zij(1, k.eind)]]
     schil(B, k, delen)
     for d in ([k.front(x) for x in ribben(h)]
               + [k.zij(s, y) for s in (-1, 1) for y in zijribben(k)]):
         rib(B, k, d, radians(89.6))
     for s in (-1, 1):
-        for a in (30, 60, 89.5):
-            rib(B, k, k.hoek(s, a), radians(87.5))
-        rib(B, k, k.zij(s, k.y+.04), radians(89.6))
+        for d in (k.hoek(s, 30), k.hoek(s, 60), k.rand(s, k.sprong-.035)):
+            rib(B, k, d, radians(87.5))
+        rib(B, k, k.zij(s, k.sprong+.04), radians(89.6))
         einden(B, k, s)
     kroonplank(B, k)
     dek(B, k)
@@ -117,15 +122,15 @@ def hol(k, d):
         (d.lijst-(d.lijst-w0)*cos(radians(90-90*j/n)), z0-(z0-z1)*sin(radians(90-90*j/n))) for j in range(1, n+1)]
 
 
+def naden(k):
+    """De hoeken op de boog waar de planken aan elkaar sluiten, van de ribvoet tot de top."""
+    n = int((radians(88)-k.voet)/k.plank)+1
+    return [k.voet+k.plank*j for j in range(n)]+[radians(90)]
+
+
 def schil(B, k, delen):
     k.fijn = B.detail != 1
-    naad = .003/k.r
-    grenzen = []
-    t = k.voet
-    while t < radians(88):
-        grenzen.append(t)
-        t += k.plank
-    grenzen.append(radians(90))
+    naad, grenzen = .003/k.r, naden(k)
     w0, z0 = k.boog(k.voet)
     for reeks in delen:
         strook(B, "kap", reeks, lambda d: hol(k, d))
@@ -158,8 +163,8 @@ def rib(B, k, d, top):
 
 def einden(B, k, s):
     """Naast de zuil springt de kap naar buiten, van de waaier naar het zijschot."""
-    d, e = k.hoek(s, 90), k.zij(s, k.y)
-    ts = [k.voet+(radians(90)-k.voet)*j/8 for j in range(9)]
+    d, e = k.rand(s, k.sprong), k.zij(s, k.sprong)
+    ts = naden(k)
     for a, b in zip(ts, ts[1:]):
         vlak = [d.p(*k.boog(a)), e.p(*k.boog(a)), e.p(*k.boog(b)), d.p(*k.boog(b))]
         buig(B, "kap", vlak[::s])
@@ -171,10 +176,10 @@ def kroonplank(B, k):
     """Opstaande plank van 7 cm op de binnenrand, haaks op de hoeken (959-3211), met een bovenlijst voor de kuif."""
     x, y, laag = k.x-.023, k.y-.01, k.mz+k.r-.09
     for over, z0, z1 in ((0, laag, k.kroon-.02), (.014, k.kroon-.022, k.kroon), (.009, k.mz+k.r+.002, k.mz+k.r+.016)):
-        B.doos("eiken", -x-.072-over, y-over, z0, x+.072+over, y+.072+over, z1)
+        B.doos("eiken", -x-.072-over, y-over, z0, x+.072+over, y+.100+over, z1)
         for s in (-1, 1):
             a, b = sorted((s*(x-over), s*(x+.072+over)))
-            B.doos("eiken", a, y+.072+over, z0, b, k.eind, z1)
+            B.doos("eiken", a, y+.100+over, z0, b, k.eind, z1)
 
 
 def dek(B, k):

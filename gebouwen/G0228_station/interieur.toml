@@ -29,15 +29,15 @@ assen_y_m = 6.19
 
 [camera]
 bron = "F65729, F65730, F65731 en ZN36252; plattegrond HUA 959-3210"
-methode = "Kleinste kwadraten op volle resolutie. Vast: de zuilen, voetstukken en pilasters op de plattegrond en de vloer op 0,75 m. Gezocht: plaats, richting, rol, brandpunt en hoofdpunt. Restfout F65730 meestal onder 5 px van 3307, F65731 en F65729 onder 10 px, ZN36252 tot 19 px (weinig houvast). Toets: op F65730 komt de vloer bij de kast op 0,04 m nauwkeurig uit."
+methode = "Kleinste kwadraten op volle resolutie, samen met de maten van het plaatskaartenbureau, zie [maatverantwoording]. Vast: de zuilen, voetstukken en hekken op de plattegrond en de vloer op 0,75 m. Gezocht: plaats, richting, rol, brandpunt en hoofdpunt. Restfout F65730 1 tot 6 px van 3307, F65729 2 tot 3 px van 2448, ZN36252 2 tot 3 px van 1432. F65731 2 tot 6 px van 3252 bij het zijschot, tot 12 px bij de voorhoek van het blad."
 betrouwbaarheid = "B"
 # wand_m = afstand tot de rechter binnenwand, diepte_m = y in het model, oog_m boven de vloer,
 # rol en richting in graden, verschuiving in beeldbreedten. beeld_px is de verhouding van de foto:
 # zo ligt een render zonder bijsnijden op de foto. vrij_m: alles dichterbij valt weg (nis of deur).
-F65731 = { wand_m = -0.019, diepte_m = 5.907, oog_m = 1.860, richting = 175.39, lens_mm = 23.71, verschuiving = [0.0347, 0.2597], rol = 0.06, beeld_px = [3252, 2604], vrij_m = 1.1 }
-F65730 = { wand_m = 0.542, diepte_m = 1.834, oog_m = 1.663, richting = 157.62, lens_mm = 42.49, verschuiving = [0.0607, 0.1261], rol = -0.29, beeld_px = [3307, 2563], vrij_m = 0.3 }
-ZN36252 = { wand_m = 0.274, diepte_m = 5.750, oog_m = 1.838, richting = 177.55, lens_mm = 50.35, verschuiving = [0.2374, 0.2533], rol = 0.15, beeld_px = [1432, 2094], vrij_m = 0.8 }
-F65729 = { wand_m = 20.221, diepte_m = 8.437, oog_m = 1.678, richting = -24.01, lens_mm = 31.41, verschuiving = [0.0187, 0.2471], rol = 0.04, beeld_px = [2448, 2844], vrij_m = 0.3 }
+F65731 = { wand_m = -0.072, diepte_m = 5.886, oog_m = 1.995, richting = 173.87, lens_mm = 23.65, verschuiving = [0.0182, 0.2531], rol = -0.97, beeld_px = [3252, 2604], vrij_m = 1.1 }
+F65730 = { wand_m = 0.941, diepte_m = 1.947, oog_m = 1.599, richting = 156.57, lens_mm = 41.22, verschuiving = [0.0433, 0.1316], rol = -0.15, beeld_px = [3307, 2563], vrij_m = 0.3 }
+ZN36252 = { wand_m = 0.368, diepte_m = 5.784, oog_m = 1.509, richting = 179.76, lens_mm = 49.41, verschuiving = [0.2896, 0.2803], rol = 1.92, beeld_px = [1432, 2094], vrij_m = 0.8 }
+F65729 = { wand_m = 20.383, diepte_m = 8.542, oog_m = 1.621, richting = -23.06, lens_mm = 31.98, verschuiving = [0.0346, 0.2528], rol = 0.97, beeld_px = [2448, 2844], vrij_m = 0.3 }
 
 # Klassen per Blender-object betreffen de herkenbare vorm. Plaats, profielmaten
 # en detaillering zijn schattingen C tenzij anders vermeld. Alle bronnen vóór 1930.
@@ -97,13 +97,13 @@ hek_m = 0.91
 
 [loketten]
 bron = "HUA 959-3210, HUA 959-3203, F65730, F65731, ZN36252, kranten 1894"
-methode = "Afgeleid uit de schaal. Vlak achter glas y 2115 tot loketfront y 2772, blad tot y 2821. Ronding vanaf x 3530 en 4394. Hoekstraal 120 px, gemeten op de rechterhoek (de linker ligt op de vouw van de scan): het hart van het glas eindigt op x 4513, tegen een dwarsschot naast de zuil. Vijf rechte loketten h.o.h. 172 px, het hoekloket op 47 graden. Zijschotten op de zuilas, van de zuil tot de respond. Korte leuningen 99 px en losse beugels 70 px. Hoogten uit F65730 met de opgeloste camera, zie [maatverantwoording]. Schrijfblad ongeveer halve loketbreedte naar ZN36252, gespiegeld als invulling C. Eiken betimmering volgens kranten."
+methode = "Afgeleid uit de schaal. Vlak achter glas y 2115 tot loketfront y 2772 (5,57 m), blad tot y 2821. Waar de foto's van het blad afwijken volgt het model de foto's, zie [maatverantwoording]: dat geldt voor de diepte, het hoekloket, de pilasters en de zijkap. Ronding vanaf x 3530 en 4394. Hoekstraal 120 px, gemeten op de rechterhoek (de linker ligt op de vouw van de scan): het hart van het glas eindigt op x 4513, tegen een dwarsschot naast de zuil. Vijf rechte loketten h.o.h. 172 px, het hoekloket op 47 graden (de foto's geven 45). Zijschotten op de zuilas, van de zuil tot de respond. Korte leuningen 99 px en losse beugels 70 px. Hoogten uit F65730 met de opgeloste camera, zie [maatverantwoording]. Eiken betimmering volgens kranten."
 betrouwbaarheid = "A"
-diepte_m = 5.57
+diepte_m = 5.47
 overstek_m = 0.41
 recht_m = 7.32
 hoekstraal_m = 1.02
-hoekloket_graden = 47
+hoekloket_graden = 45
 stap_m = 1.46
 hek_m = 0.84
 beugel_m = 0.59
@@ -116,15 +116,15 @@ blad_dik_m = 0.045
 blad_bol_m = 0.018
 blad_hoek_m = 0.045
 blad_naad_m = 0.002
-lijst_m = 2.88
-kap_m = 0.89
+lijst_m = 2.895
+kap_m = 0.875
 kap_straal_m = 1.05
 kap_middelpunt_m = 2.72
-kap_diep_m = 1.02
-kap_hoek_m = 3.70
-kap_zij_m = 3.98
-kap_ribvoet_m = 3.05
-kap_kroon_m = 3.84
+kap_diep_m = 0.95
+kap_hoek_m = 3.65
+kap_zij_m = 4.11
+kap_ribvoet_m = 3.065
+kap_kroon_m = 3.855
 kap_lijst_m = 0.21
 kap_plank_m = 0.1314
 kap_zijrib_m = 10.85
@@ -204,21 +204,24 @@ ruit_m = 0.135
 "peilen.gaanderij_m" = { bron = "HUA 959-3205, F33161", methode = "Afgeleid uit de schaal en de hoogte van de negge, per gevel aan het werkelijke glas gekoppeld", betrouwbaarheid = "B" }
 "gaanderij.hek_m" = { bron = "F33161", methode = "Deel van een travee, zie gaanderij", betrouwbaarheid = "C" }
 "gewelf.inzet_m" = { bron = "HUA 959-3211, F65733", methode = "De halve diepte van een gewoon vak als pijlhoogte, geschat", betrouwbaarheid = "C" }
+"loketten.diepte_m" = { bron = "F65730, F65731, F65729, ZN36252", methode = "Kleinste kwadraten: camera's en maten van het bureau samen opgelost, met zuilen en hekken als vaste punten. De pui, het blad en de hekken staan 0,10 m dieper dan de 5,57 m op 959-3210. De foto's gaan voor, keuze van de eigenaar op 22-12-2026", betrouwbaarheid = "B" }
+"loketten.hoekloket_graden" = { bron = "F65730", methode = "Stijlen, ruiten en ribben van het rechter hoekloket, zelfde passing. 959-3210 geeft 47 graden", betrouwbaarheid = "B" }
 "loketten.blad_m" = { bron = "F65730", methode = "Bovenkant van het blad: beeldstraal door de opgeloste camera gesneden met de bladrand uit 959-3210, op twee punten 1,11 en 1,12 m", betrouwbaarheid = "B" }
 "loketten.blad_dik_m" = { bron = "F65730", methode = "Lichte rand voor het hoekloket: bovenkant 1,11 m en onderkant 1,065 m op de bladrand uit 959-3210, met de opgeloste camera", betrouwbaarheid = "B" }
 "loketten.blad_bol_m, blad_hoek_m" = { bron = "F65730, F65729", methode = "Bolle voorkant uit het verloop van licht naar donker over de rand. Ronde hoek aan het uiteinde naast de zuil, geschat op één bladdikte", betrouwbaarheid = "C" }
 "loketten.blad_naad_m" = { bron = "geen", methode = "Op geen foto is een naad te zien. Zeven platen met een naad op elke penant, achter het hek, een aanname", betrouwbaarheid = "C" }
 "loketten.hek_m, beugel_m" = { bron = "HUA 959-3210", methode = "Lengte van de getekende leuningen: 99 px vanaf de bladrand en 70 px, op 118 px/m", betrouwbaarheid = "A" }
-"loketten.beugel_hart_m, beugel_breedte_m" = { bron = "HUA 959-3210, F65730", methode = "Hart van de ovalen 171 px voor het loketfront, breedte 21 px. De stijlen op F65730 staan op dezelfde plek zodra de 8 cm diepteverschil van de pui eraf is", betrouwbaarheid = "A" }
+"loketten.beugel_hart_m, beugel_breedte_m" = { bron = "HUA 959-3210, F65730", methode = "Hart van de ovalen 171 px voor het loketfront, breedte 21 px. De voeten op F65730 staan op dezelfde plek ten opzichte van het bureau, restfout 3 px", betrouwbaarheid = "A" }
 "loketten.hek_hoogte_m, beugel_hoogte_m" = { bron = "F65730, F65729", methode = "Bovenkant van de houten leuning op F65730: vier hekken, 0,997 tot 1,013 m. De vaste leuning ligt op F65729 2 cm hoger dan de houten", betrouwbaarheid = "B" }
 "kleur.eiken_bureau" = { bron = "F65730, ZN36252", methode = "Helderheid van het hout ten opzichte van de zuilen op de foto, tint uit eiken met donkere vernis", betrouwbaarheid = "C" }
 "kleur.kap" = { bron = "F65730, ZN36252", methode = "Helderheid van de kap ten opzichte van de zuilen op de foto", betrouwbaarheid = "C" }
-"loketten.lijst_m" = { bron = "F65730", methode = "Bovenkant van de kroonlijst (de lichte lijn onder de kap): beeldstraal gesneden met de lijst op 0,25 m vóór het glas, 2,88 tot 2,89 m", betrouwbaarheid = "B" }
+"loketten.lijst_m" = { bron = "F65730", methode = "Bovenkant van de kroonlijst (de lichte lijn onder de kap): beeldstraal gesneden met de lijst op 0,25 m vóór het glas, na de gezamenlijke passing 2,895 m. Restfout front 5 px, hoek 2 px. Langs het zijschot ligt de lijst op de foto 2 tot 3 cm hoger, dat is niet verklaard", betrouwbaarheid = "B" }
 "loketten.kap_m" = { bron = "F65730", methode = "Van de kroonlijst tot de top van de boog, volgt uit de andere maten van de kap", betrouwbaarheid = "B" }
-"loketten.kap_straal_m, kap_middelpunt_m, kap_diep_m, kap_ribvoet_m" = { bron = "F65730, HUA 959-3211", methode = "Cirkelboog gepast op twintig punten van drie ribben, met de ribvlakken uit 959-3211 en de opgeloste camera: straal 1,05 m, restfout 3 mm. Diepte van het middelpunt 1,00 tot 1,03 m uit twee passingen. De plankennaden die daaruit volgen liggen binnen 3 cm van die op 959-3211", betrouwbaarheid = "B" }
-"loketten.kap_hoek_m" = { bron = "HUA 959-3211, F65730", methode = "Zes ribben op 959-3211 staan 0,493 m uit elkaar, zeven en een half vak is 3,70 m. Passing op de drie waaierribben van F65730 geeft een middelpunt op 3,704 m", betrouwbaarheid = "A" }
-"loketten.kap_zij_m, kap_zijrib_m, kap_zijrib_stap_m" = { bron = "HUA 959-3211, F65731", methode = "Gearceerde plank op x 3478 tot 3484 en ribben op y 2384 tot 2097, 118 px/m. Ribvoeten op F65731 binnen 6 cm", betrouwbaarheid = "A" }
-"loketten.kap_kroon_m" = { bron = "F65730, HUA 959-3211", methode = "Bovenkant van de voetplank onder de kuif op vier plekken, beeldstraal op het vlak van de plank uit 959-3211: 3,887 m, min de voetplank van 0,045 m. F65731 geeft 3,90 m", betrouwbaarheid = "B" }
+"loketten.kap_straal_m, kap_middelpunt_m, kap_diep_m, kap_ribvoet_m" = { bron = "F65730, HUA 959-3211", methode = "Cirkelboog gepast op twintig punten van drie ribben, met de ribvlakken uit 959-3211 en de opgeloste camera: straal 1,05 m, restfout 3 mm. Diepte van het middelpunt 0,95 m achter het loketfront en ribvoet op 3,065 m uit de gezamenlijke passing met de pui, restfout ribvoeten 2 px. 959-3211 geeft een diepte van ongeveer 1,02 m", betrouwbaarheid = "B" }
+"loketten.kap_hoek_m" = { bron = "HUA 959-3211, F65730", methode = "Zes ribben op 959-3211 staan 0,493 m uit elkaar, zeven en een half vak is 3,70 m. De foto geeft na de gezamenlijke passing 3,65 m, die waarde is aangehouden", betrouwbaarheid = "B" }
+"loketten.kap_zij_m" = { bron = "F65730", methode = "Plankennaden en ribben van de zijkap en de hoek van de kroonplank: 4,116 m, spreiding 0,009 m. 959-3211 tekent de plank op 3,98 m", betrouwbaarheid = "B" }
+"loketten.kap_zijrib_m, kap_zijrib_stap_m" = { bron = "HUA 959-3211, F65730, F65731", methode = "Ribben op y 2384 tot 2097, 118 px/m. De foto's wijken 3 cm naar voren en 4 tot 8 cm naar achteren af en spreken elkaar tegen, dus de maat van het blad blijft staan", betrouwbaarheid = "B" }
+"loketten.kap_kroon_m" = { bron = "F65730, HUA 959-3211", methode = "Bovenkant van de voetplank onder de kuif op vier plekken, beeldstraal op het vlak van de plank: 3,900 m, min de voetplank van 0,045 m. F65731 geeft 3,90 m", betrouwbaarheid = "B" }
 "loketten.kap_plank_m" = { bron = "F65730", methode = "Naden op de waaier: 0,127 tot 0,133 m per plank, dus tien op de boog van 1,314 m. De onderste vijf naden passen binnen 1,5 cm; hoger is de kap te vlak om te meten. 959-3211 tekent ongeveer 0,155 m", betrouwbaarheid = "B" }
 "loketten.kap_lijst_m, kap_dekplank_m" = { bron = "HUA 959-3211", methode = "Lijnen langs de voorrand en in het dek, 118 px/m", betrouwbaarheid = "A" }
 "loketten.kap_lichtkappen_m" = { bron = "HUA 959-3211", methode = "Links gemeten: drie en twee ruiten. De rechterhelft van het blad toont een andere verdieping en is gespiegeld als invulling C", betrouwbaarheid = "B" }

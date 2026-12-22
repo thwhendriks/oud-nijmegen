@@ -1,4 +1,4 @@
-"""B1.7.3 Kast en betimmering: penanten, stijlen, panelen, lijsten, zijschotten en de lessenaar.
+"""B1.7.3 Kast en betimmering: penanten, stijlen, panelen, lijsten en zijschotten.
 
 Plattegrond HUA 959-3210, hoogten en profielen F65730, F65731 en ZN36252. Alle hoogten zijn in meters
 boven de vloer, d is de afstand vóór het hart van de pui. Bron en betrouwbaarheid per maat staan in het
@@ -11,16 +11,17 @@ from ..geo import Stelsel
 HOUT = "eiken_bureau"
 
 # Plattegrond (959-3210), afstanden vanaf het hart van een penant of loket.
-PLAAT, PILASTER = .155, .055                # halve breedte van penant en pilaster
+PLAAT, PILASTER = .155, .040                # halve breedte van penant en pilaster
 STIJL, BREED = .218, .086                   # hart en breedte van de stijlen naast het loket
 EINDSTIJL = .155                            # stijl tegen het dwarsschot
-VOOR, ACHTER, NEUS = .045, -.010, .155      # voorkant en achterkant van de pui, voorkant van de pilaster
+VOOR, ACHTER, NEUS = .045, -.010, .130      # voorkant en achterkant van de pui, voorkant van de pilaster
 GLAS = -.035
 
 # Hoogten.
 PLINT, ONDERPANEEL, PLANK, PANEEL = .07, (.11, .275), (.375, .405), (.545, .885)
-REGEL, TUSSEN, KOP = 1.19, (1.53, 1.58), 2.535
-FRIES = 2.665
+REGEL, TUSSEN, KOP = 1.20, (1.545, 1.595), 2.555
+FRIES = 2.68
+KROON = FRIES+.219                          # bovenkant van de kroonlijst
 
 
 def bouw(B, h):
@@ -37,7 +38,6 @@ def bouw(B, h):
         zijschot(B, h, s, fijn)
         dwarsschot(B, h, s)
     muurstuk(B, h)
-    lessenaar(B, h, fijn)
 
 
 def indeling(h):
@@ -135,15 +135,15 @@ def paneel(B, st, us, laag, hoog, d, rand=.028, dik=.014, mat=HOUT):
 # ---------------------------------------------------------------- het front
 
 def stijlreeks(boven, fijn):
-    """Afschuiningen van een stijl boven het blad: blokken bij voet, tussenregel en op 2,20 m, met inkepingen."""
+    """Afschuiningen van een stijl boven het blad: blokken bij voet, tussenregel en op 2,22 m, met inkepingen."""
     if not fijn:
-        return [(1.10, 0, 0), (1.21, 0, 0), (1.25, .016, 0), (1.46, .016, 0), (1.49, 0, 0), (1.65, 0, 0),
-                (1.69, .016, 0), (2.12, .016, 0), (2.16, 0, 0), (2.25, 0, 0), (2.38, .024, .004), (2.51, 0, 0), (boven, 0, 0)]
-    return [(1.10, 0, 0), (1.20, 0, 0), (1.21, .004, .006), (1.225, .016, .001), (1.455, .016, .001), (1.47, .004, .006),
-            (1.48, 0, 0), (1.655, 0, 0), (1.665, .004, .006), (1.68, .016, .001), (2.125, .016, .001), (2.14, .004, .006),
-            (2.15, 0, 0), (2.195, 0, 0), (2.205, .002, .008), (2.215, .002, .008), (2.225, 0, 0), (2.25, .003, 0),
-            (2.30, .015, .003), (2.38, .024, .005), (2.45, .017, .003), (2.49, .004, 0), (2.505, .002, .008),
-            (2.515, .002, .008), (2.525, 0, 0), (boven, 0, 0)]
+        return [(1.10, 0, 0), (1.21, 0, 0), (1.25, .016, 0), (1.475, .016, 0), (1.505, 0, 0), (1.665, 0, 0),
+                (1.705, .016, 0), (2.135, .016, 0), (2.175, 0, 0), (2.265, 0, 0), (2.395, .024, .004), (2.525, 0, 0), (boven, 0, 0)]
+    return [(1.10, 0, 0), (1.20, 0, 0), (1.21, .004, .006), (1.225, .016, .001), (1.47, .016, .001), (1.485, .004, .006),
+            (1.495, 0, 0), (1.67, 0, 0), (1.68, .004, .006), (1.695, .016, .001), (2.14, .016, .001), (2.155, .004, .006),
+            (2.165, 0, 0), (2.21, 0, 0), (2.22, .002, .008), (2.23, .002, .008), (2.24, 0, 0), (2.265, .003, 0),
+            (2.315, .015, .003), (2.395, .024, .005), (2.465, .017, .003), (2.505, .004, 0), (2.52, .002, .008),
+            (2.53, .002, .008), (2.54, 0, 0), (boven, 0, 0)]
 
 
 def pui(B, h, a, b, stijlen, lichten, fijn):
@@ -240,23 +240,24 @@ def doorlopend(B, h, fijn):
     balk(B, "steen", st, us, z, z+PLINT, ACHTER, VOOR+.052)
 
 
-def lijstprofiel(z, terug=0):
+def lijstprofiel(z):
     """Doorsnede van fries, tandlijst en kroonlijst (d, z). De tandblokjes komen er los op."""
-    return [(d-terug, z+q) for d, q in (
+    return [(d, z+q) for d, q in (
         (VOOR, FRIES), (.150, FRIES), (.156, FRIES+.006), (.150, FRIES+.014), (.142, FRIES+.017), (.142, FRIES+.056),
-        (.150, FRIES+.060), (.156, FRIES+.070), (.166, FRIES+.074), (.166, 2.812), (.236, 2.814), (.240, 2.832),
-        (.252, 2.838), (.262, 2.846), (.260, 2.858), (.236, 2.866), (.222, 2.876), (.216, 2.884))]
+        (.150, FRIES+.060), (.156, FRIES+.070), (.166, FRIES+.074), (.166, FRIES+.147), (.236, FRIES+.149),
+        (.240, FRIES+.167), (.252, FRIES+.173), (.262, FRIES+.181), (.260, FRIES+.193), (.236, FRIES+.201),
+        (.222, FRIES+.211), (.216, KROON))]
 
 
-def tandblokjes(B, st, z, a, b, straal, terug, fijn):
+def tandblokjes(B, st, z, a, b, straal, fijn):
     """Blokjes van 5 cm breed, hart op hart 8,35 cm (gemeten op F65730)."""
     n = max(1, round((b-a)*straal/.0835))
-    w = (b-a)/n*.29
+    w, z = (b-a)/n*.29, z+FRIES
     for j in range(n):
         u = a+(b-a)*(j+.5)/n
-        B.sdoos(st, HOUT, u-w, u+w, z+2.776 if fijn else z+2.745, z+2.808, .166-terug, .214-terug)
+        B.sdoos(st, HOUT, u-w, u+w, z+.111 if fijn else z+.080, z+.143, .166, .214)
         if fijn:
-            B.sdoos(st, HOUT, u-w, u+w, z+2.743, z+2.776, .166-terug, .200-terug)
+            B.sdoos(st, HOUT, u-w, u+w, z+.078, z+.111, .166, .200)
 
 
 def kroonlijst(B, h, fijn):
@@ -265,17 +266,19 @@ def kroonlijst(B, h, fijn):
     reeks = lijstprofiel(z)
     profiel(B, HOUT, st, us, reeks, False, True)
     balk(B, HOUT, st, us, z+FRIES, h.lijst, ACHTER, .10)
-    tandblokjes(B, st, z, -q, q, 1, 0, fijn)
+    tandblokjes(B, st, z, -q, q, 1, fijn)
     for a, b in ((-h.eind, -q), (q, h.eind)):
-        tandblokjes(B, st, z, a, b, (h.st.r+.19)/h.st.r, 0, fijn)
+        tandblokjes(B, st, z, a, b, (h.st.r+.19)/h.st.r, fijn)
 
 
 # ---------------------------------------------------------------- de zijkanten
 
-# Lijnen langs het zijschot op 959-3210 (y): vier posten, en per vak de stijlen van het raam of de deur.
-POSTEN = ((10.79, 10.91), (11.61, 11.72), (12.44, 12.56), (13.25, 13.36))
-RAMEN = (((10.91, 11.00), (11.21, 11.27), (11.50, 11.61)), ((11.72, 11.82), (12.05, 12.12), (12.34, 12.44)),
-         ((12.56, 12.65), (12.85, 12.93), (13.17, 13.25)))
+# Lijnen langs het zijschot (y): vier posten uit 959-3210, door F65731 binnen 3 cm bevestigd, en per vak de stijlen
+# van het raam of de deur. Die zijn gemeten op F65730 en F65731: naast de zuilen smaller dan op het blad.
+POSTEN = ((10.79, 10.86), (11.61, 11.72), (12.44, 12.56), (13.25, 13.36))
+RAMEN = (((10.86, 10.935), (11.205, 11.255), (11.50, 11.61)), ((11.72, 11.80), (12.05, 12.10), (12.34, 12.44)),
+         ((12.56, 12.65), (12.89, 12.94), (13.225, 13.25)))
+BOVENLICHT = 2.607                          # rechte bovenkant van de ruit (F65730, F65731)
 
 
 def zijschot(B, h, s, fijn):
@@ -297,20 +300,22 @@ def zijschot(B, h, s, fijn):
     for vak, ramen in enumerate(RAMEN):
         l, r = ramen[0][0], ramen[-1][1]
         for a, b in ramen:
-            reeks = [(0, 0, 0), (1.13, 0, 0), (1.16, .012, .003), (1.76, .012, .003), (1.79, 0, 0), (1.90, 0, 0)]
+            c, i = (.012, .003) if b-a > .03 else (.006, 0)
+            reeks = [(0, 0, 0), (1.13, 0, 0), (1.16, c, i), (1.77, c, i), (1.80, 0, 0), (1.90, 0, 0)]
             stijl(B, zij, u((a+b)/2), b-a, achter, kader, [(z+q, c, i) for q, c, i in (reeks if fijn else reeks[::len(reeks)-1])])
-            reeks = [(1.99, 0, 0), (2.03, 0, 0), (2.06, .012, .003), (2.50, .012, .003), (2.53, 0, 0), (FRIES, 0, 0)]
+            reeks = [(1.99, 0, 0), (2.06, 0, 0), (2.09, c, i), (2.55, c, i), (2.58, 0, 0), (FRIES, 0, 0)]
             stijl(B, zij, u((a+b)/2), b-a, achter, kader, [(z+q, c, i) for q, c, i in (reeks if fijn else reeks[::len(reeks)-1])])
         for (_, a), (b, _) in zip(ramen, ramen[1:]):
             p, q = sorted((u(a), u(b)))
-            for z0, z1, neus in ((0, .18, 0), (.665, .79, 0), (.69, .745, .018), (1.04, 1.10, 0), (1.06, 1.085, .018), (1.99, 2.01, 0)):
+            for z0, z1, neus in ((0, .18, 0), (.665, .79, 0), (.69, .745, .018), (1.04, 1.10, 0), (1.06, 1.085, .018), (1.99, 2.05, 0),
+                                 (BOVENLICHT, FRIES, 0)):
                 B.sdoos(zij, HOUT, p, q, z+z0, z+z1, achter, kader-.004+neus)
             for z0, z1 in ((.18, .665), (.79, 1.04)):
                 paneel(B, zij, [p, q], z+z0, z+z1, -.050, .024, .012)
                 B.vlak(HOUT, [zij.p(q, z+z0, -.062), zij.p(p, z+z0, -.062), zij.p(p, z+z1, -.062), zij.p(q, z+z1, -.062)])
-            for z0, z1, top in ((1.10, 1.80, 1.90), (2.01, 2.55, FRIES)):
-                boogkop(B, zij, p, q, z+z1, z+top, .024, achter, kader-.004, fijn)
-                B.sdoos(zij, "glas_loket", p, q, z+z0, z+z1+.026, -.052, -.046, True)
+            boogkop(B, zij, p, q, z+1.82, z+1.90, .024, achter, kader-.004, fijn)
+            for z0, z1 in ((1.10, 1.846), (2.05, BOVENLICHT)):
+                B.sdoos(zij, "glas_loket", p, q, z+z0, z+z1, -.052, -.046, True)
         # Regel tussen raam en bovenlicht, geprofileerd en tussen de posten.
         profiel(B, HOUT, zij, sorted((u(l), u(r))), [
             (z_d, z+q) for z_d, q in ((-.02, 1.90), (.012, 1.915), (.020, 1.94), (.046, 1.955), (.046, 1.975), (-.01, 2.0), (achter, 2.0), (achter, 1.90))])
@@ -319,23 +324,23 @@ def zijschot(B, h, s, fijn):
     B.staaf("messing", zij.p(u(11.765), z+1.075, .032), zij.p(u(11.87), z+1.075, .032), .009, 8)
     # Stenen dorpel en plint, en dezelfde kroonlijst als aan het front.
     doos("steen", h.zuil+.2, h.zij[1]+.1, 0, .06, -.135, .095)
-    terug, eind = .03, sorted((u(h.zuil+.12), u(h.zij[1]+.125)))
-    profiel(B, HOUT, zij, eind, lijstprofiel(z, terug)+[(-.10, z+2.884), (-.10, z+FRIES)])
-    tandblokjes(B, zij, z, *sorted((u(h.zuil+.15), u(h.zij[1]+.12))), 1, terug, fijn)
+    eind = sorted((u(h.zuil+.12), u(h.zij[1]+.125)))
+    profiel(B, HOUT, zij, eind, lijstprofiel(z)+[(-.10, z+KROON), (-.10, z+FRIES)])
+    tandblokjes(B, zij, z, *sorted((u(h.zuil+.15), u(h.zij[1]+.12))), 1, fijn)
 
 
 def dwarsschot(B, h, s):
     """Smal schot haaks op de zuil, waar de ronding van het front tegen eindigt: stijl, licht, stijl (959-3210)."""
-    dwars, z = Stelsel((h.assen[(s+1)//2], 10.33, 0), (0, -1, 0)), h.z
+    dwars, z = Stelsel((h.assen[(s+1)//2], h.y+1.04, 0), (0, -1, 0)), h.z
 
     def doos(mat, a, b, z0, z1, d0, d1):
         B.sdoos(dwars, mat, *sorted((s*(a-h.assen[1]), s*(b-h.assen[1]))), z+z0, z+z1, d0, d1, True)
 
     for a, b in ((4.29, 4.49), (4.63, 4.87)):
-        doos(HOUT, a, b, 0, 2.884, -.18, 0)
-    doos(HOUT, 4.49, 4.63, 0, 1.19, -.13, -.05)
-    doos("glas_loket", 4.49, 4.63, 1.19, 2.54, -.093, -.087)
-    doos(HOUT, 4.49, 4.63, 2.54, 2.884, -.15, -.03)
+        doos(HOUT, a, b, 0, KROON, -.18, 0)
+    doos(HOUT, 4.49, 4.63, 0, REGEL, -.13, -.05)
+    doos("glas_loket", 4.49, 4.63, REGEL, KOP, -.093, -.087)
+    doos(HOUT, 4.49, 4.63, KOP, KROON, -.15, -.03)
 
 
 def muurstuk(B, h):
@@ -347,38 +352,3 @@ def muurstuk(B, h):
         muur = Stelsel((x-s*.035, h.zij[1]+h.straal, 0), (s, 0, 0))
         B.sdoos(muur, "kalk", *sorted((0, s*(h.achter+.025-h.zij[1]-h.straal))), h.z,
                 h.lijst+h.g["kap_m"]+.25, -.3, .3, True)
-
-
-# ---------------------------------------------------------------- los meubel
-
-def lessenaar(B, h, fijn):
-    """Losse schrijflessenaar bij het hoekloket. Plek en maten uit de vier poten op de vloer van ZN36252."""
-    z, u = h.z, h.hoek
-    lijn = Stelsel(h.st.p(u, 0, 1.30)-(h.st.p(u+.1, 0)-h.st.p(u-.1, 0)).normalized()*.12, h.st.p(u, 0, 1)-h.st.p(u, 0, 0))
-    b, t = .30, .215
-    voor, achter = z+1.045, z+1.165            # het blad loopt af naar de schrijver
-    poot = [(0, .009, .006), (.10, .009, .003), (.105, 0, 0), (.15, 0, 0), (.16, .009, .004), (.60, .009, .004), (.61, 0, 0), (.74, 0, 0)]
-    for x in (-b+.021, b-.021):
-        for d in (-t+.021, t-.021):
-            stijl(B, lijn, x, .042, d-.021, d+.021, [(z+q, c, i) for q, c, i in poot])
-            B.vlak(HOUT, [lijn.p(x+k, z+q, d-.021) for k, q in ((.017, 0), (-.017, 0), (-.021, .74), (.021, .74))])
-        B.sdoos(lijn, HOUT, x-.010, x+.010, z+.113, z+.140, -t+.04, t-.04, True)
-    # Bak met twee laden.
-    B.hex(HOUT, [lijn.p(-b, z+.73, -t), lijn.p(b, z+.73, -t), lijn.p(b, achter, -t), lijn.p(-b, achter, -t)],
-          [lijn.p(-b, z+.73, t), lijn.p(b, z+.73, t), lijn.p(b, voor, t), lijn.p(-b, voor, t)])
-    B.sdoos(lijn, HOUT, -b, b, z+.755, z+.785, t, t+.012)
-    for x in (-.14, .14):
-        paneel(B, lijn, [x-.125, x+.125], z+.80, z+1.0, t, .012, .008)
-        B.staaf("messing", lijn.p(x, z+.90, t+.006), lijn.p(x, z+.90, t+.026), .011, 8)
-    B.hex("marmer", *[[lijn.p(x, zz+k, d) for x, zz, d in ((-b-.035, voor-.012, t+.04), (b+.035, voor-.012, t+.04),
-                                                           (b+.035, achter, -t+.02), (-b-.035, achter, -t+.02))] for k in (0, .022)])
-    # Achterbord tussen twee stijltjes, met een flauwe boog en een sluitsteen erop.
-    B.sdoos(lijn, HOUT, -b+.03, b-.03, z+1.14, z+1.335, -t-.004, -t+.018, True)
-    B.sdoos(lijn, HOUT, -b+.02, b-.02, z+1.335, z+1.360, -t-.014, -t+.030, True)
-    for x in (-b+.015, b-.015):
-        B.sdoos(lijn, HOUT, x-.017, x+.017, z+1.14, z+1.42, -t-.012, -t+.024, True)
-        B.hex(HOUT, *[[lijn.p(x+i*q, y, -t+.006+j*q) for i, j in ((-1, 1), (1, 1), (1, -1), (-1, -1))] for q, y in ((.021, z+1.42), (.006, z+1.465))])
-    m = 14 if fijn else 8
-    boog = [((b-.045)*cos(pi*j/m), z+1.36+.105*sin(pi*j/m)) for j in range(m+1)]
-    B.hex(HOUT, [lijn.p(x, q, -t) for x, q in boog], [lijn.p(x, q, -t+.016) for x, q in boog])
-    B.sdoos(lijn, HOUT, -.022, .022, z+1.36, z+1.478, -t-.006, -t+.024, True)

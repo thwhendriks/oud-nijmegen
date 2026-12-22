@@ -42,14 +42,14 @@ Uit `interieur.toml` [loketten] en [maatverantwoording], en het onderzoek van 21
 
 | Maat | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Diepte van de kast | 5,57 m | 959-3210 | A |
+| Diepte van de kast | 5,47 m; 959-3210 tekent 5,57 m | vier foto's, samen opgelost | B |
 | Recht front | 7,32 m, vijf loketten h.o.h. 1,46 m | 959-3210 | A |
-| Hoekstraal van het glas | 1,02 m, hoekloket op 47 graden | 959-3210 (rechterhoek) | A |
+| Hoekstraal van het glas | 1,02 m; hoekloket op 45 graden (959-3210: 47) | 959-3210 (rechterhoek), F65730 | A |
 | Zijschotten | op de zuilas, van zuil tot respond, met een deur in het midden | 959-3210, F65731 | A |
 | Legblad: overstek voor het loketfront | 0,41 m | 959-3210 (front y 2772, blad tot y 2821) | A |
 | Legblad: bovenkant boven de vloer | 1,11 m | F65730 met opgeloste camera | B |
-| Bovenkant kroonlijst | 2,88 m | F65730 met opgeloste camera | B |
-| Kap | band met een cirkelboog van 1,05 m straal, top 3,77 m boven de vloer; daarbinnen een vlak dek | 959-3211, F65730 | B |
+| Bovenkant kroonlijst | 2,90 m | F65730 met opgeloste camera | B |
+| Kap | band met een cirkelboog van 1,05 m straal, top 3,77 m boven de vloer; daarbinnen een vlak dek. De zijkap ligt 0,13 m verder naar buiten dan op 959-3211 | 959-3211, F65730 | B |
 | Wachtrijhekken | 0,84 m, losse beugels 0,59 m | 959-3210 | A |
 | Hout | eiken | kranten 1894 | A |
 | Aantal loketten | 7, aan de vestibule (5 in het rechte front, 2 onder 45 graden) | Rotterdamsch Nieuwsblad 2-5-1894; klopt met 959-3210 | A |
@@ -74,8 +74,9 @@ aangevuld door Claude.
 - Code: de map `bouwlib/plaatskaartenbureau/`, met één bestand per onderdeel (zie onder). `loketten()` in
   `bouwlib/interieur_bureau.py` roept die aan. Hulpfuncties `paneel`, `glasdeur` en `kroon` staan in
   `bouwlib/interieur_inrichting.py`. Maten in `interieur.toml` [loketten].
-- Bestaat: loketten, legblad, zes vaste en vijf losse wachtrijhekken, vijf borden, een affiche en negen papieren, een lessenaar
-  bij het hoekloket en een gesneden kuif op de kap.
+- Bestaat: loketten, legblad, zes vaste en vijf losse wachtrijhekken, vijf borden, een affiche en negen papieren, en een
+  gesneden kuif op de kap.
+- Waar tekening en foto verschillen volgt het model de foto (keuze van Tim, 22-12-2026). Zie de toets hieronder.
 
 **Voor parallel werk:** elk onderdeel heeft een eigen bestand met een functie `bouw(B, h)`. `h` is de
 gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens en het hart van elk vak
@@ -85,7 +86,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 |---|---|
 | `hoofdvorm.py` | B1.7.1, de gedeelde maten |
 | `kap.py` | B1.7.2 |
-| `kast.py` | B1.7.3, met de losse lessenaar; `indeling(h)` geeft de stijlen en lichten per vak |
+| `kast.py` | B1.7.3; `indeling(h)` geeft de stijlen en lichten per vak |
 | `loketopeningen.py` | B1.7.4 |
 | `kuif.py` | B1.7.5, staat op de ribben van `kap.py` |
 | `legblad.py` | B1.7.6 |
@@ -117,15 +118,44 @@ geheel tegen 959-3210 en F65730.
 - **De D-vormige tekens op het front** zijn de loketopeningen van boven gezien: aan de halzijde een
   rechthoekig bakje op het blad (op F65730 wit), binnen een halfronde plank.
 
+- **Tekening of foto?** Tim koos op 22-12-2026 voor de foto's. Daarom staan pui, blad en hekken 0,10 m dieper dan op
+  959-3210, steken de pilasters 0,085 m uit in plaats van 0,11 m, en ligt de zijkap 0,13 m verder naar buiten dan op
+  959-3211.
+- **De lessenaar** bij het rechter hoekloket is weggehaald. Alleen ZN36252 (1892, onzeker) toont hem; op F65730 en
+  F65729, allebei van 1895, is die hoek leeg.
+
+## Toets: ligt het model op de foto's?
+
+Camera's en maten zijn samen opgelost, met de zuilen als vaste punten. Daarna zijn de randen van het model over de foto's
+gelegd. Afstand tussen model en foto (wortel van het gemiddelde kwadraat), in fotopixels. Op F65730 is 1 cm bij het bureau
+ongeveer 3 px.
+
+| Onderdeel | Foto | Was | Nu |
+|---|---|---|---|
+| Pilasters | F65730 | 14,9 | 1,2 |
+| Stijlen van de pui | F65730 | 7,2 | 1,7 |
+| Borden | F65730 | 11,5 | 1,5 |
+| Rand van het blad | F65730 | 5,4 | 3,6 |
+| Kroonlijst, front | F65730 | 7,7 | 4,7 |
+| Kroonlijst, zijkant | F65730 | 7,2 | 7,6 |
+| Voeten van de kapribben | F65730 | 4,9 | 1,6 |
+| Zijkap | F65730 | 11,0 | 5,0 |
+| Hoek van de kroonplank | F65730 | 16,4 | 5,8 |
+| Kuif | F65730 | 3,8 | 2,8 |
+| Voeten van de hekken | F65730 | 7,7 | 2,7 |
+| Leuningen van de hekken | F65729 | 4,8 | 2,8 |
+| Stijlen van de pui | F65731 | 12,5 | 4,1 |
+| Posten van het zijschot | F65731 | 5,8 | 3,3 |
+| Pilasters | ZN36252 | 1,4 | 2,1 |
+
+Dit ligt nog niet goed:
+
+- De kroonlijst langs het zijschot ligt op F65730 2 tot 3 cm hoger dan in het model.
+- Op F65731 wijken de voorhoek van het blad (8 px) en de kroonlijst langs het front (10 px) af, en één voetstuk 12 px
+  (ca. 4 cm). Het zijschot op dezelfde foto past wel. De oorzaak is onbekend: de kast was in 1892 in aanbouw, en ook de
+  lens of het papier kan het zijn.
+
 ## Open vragen
 
-Op drie plekken wijkt F65730 af van de tekening. Het model volgt de tekening.
-
-- Staan de pui en de hekken 8 tot 10 cm dieper dan op 959-3210 (zie B1.7.3 en B1.7.7)?
-- Steken de pilasters 0,07 m uit in plaats van 0,11 m (zie B1.7.3 en B1.7.8)?
-- Staat de zijkap ca. 0,17 m verder naar buiten dan op 959-3211 (zie B1.7.2)?
-
-Verder:
-
-- Moet de lessenaar bij het rechter hoekloket blijven? Alleen ZN36252 toont hem (zie B1.7.3).
+- Waarom ligt de kroonlijst langs het zijschot op F65730 hoger dan aan het front?
 - Bestaan er foto's van het plaatskaartenbureau van na 1895?

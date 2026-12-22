@@ -612,3 +612,25 @@ en papieren vielen al goed. Bij de kap en de kuif bleek verbetering mogelijk.
 - 3.132 driehoeken in de kap (was 3.072).
 - **Eindtoets van het geheel:** de plattegrond ligt op 959-3210 (front, blad, loketten, schotten, hekken) en de randen
   liggen op F65730, met het bureau 8 cm naar achteren. De lessenaar staat alleen op ZN36252, niet op F65730 en F65729.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7 foto's leidend (issue 15)
+
+De gebruiker heeft beslist: waar de foto's en de tekening elkaar tegenspreken, volgt het plaatskaartenbureau de foto's.
+Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
+
+- **Werkwijze:** de vier camera's en de maten van het bureau zijn samen opgelost, met de zuilen, voetstukken en hekken als
+  vaste punten. Daarna zijn de randen van het model over F65730, F65731, F65729 en ZN36252 gelegd, zonder te schuiven.
+- **Diepte:** pui, blad en hekken 0,10 m naar achteren (5,47 m diep in plaats van 5,57 m).
+- **Pilasters:** 0,08 m breed en 0,085 m voor de pui uit. De borden liggen nu binnen 1,5 fotopixel.
+- **Kap:** zijkap 0,13 m naar buiten (4,11 m uit de as), waaier op 3,65 m, middelpunt 0,95 m achter het front. Kroonplank
+  0,10 m dik, met de kuif op de achterste helft.
+- **Zijschot:** smallere post naast de zuil, bovenlichten met een rechte bovenkant op 2,61 m, ruiten opnieuw afgelezen.
+- **Hoogten:** tussenregel, glas en kroonlijst 1,5 tot 2 cm hoger. Hoekloket op 45 graden.
+- **Lessenaar weg:** alleen ZN36252 toont hem. Op F65730 en F65729, allebei van 1895, is die plek leeg.
+- **Eerst fout:** de lijst kwam 1 cm te hoog uit, en de respond bij de perronwand trok de camera van F65731 scheef. Die
+  respond staat in het model niet op zijn plek en is uit de passing gehaald (hoort bij B1.5).
+- **Resultaat:** pilasters 14,9 naar 1,2 px, stijlen 7,2 naar 1,7, borden 11,5 naar 1,5, zijkap 11,0 naar 5,0. De hele
+  tabel staat in de README van het bureau.
+- **Nog niet goed:** de kroonlijst langs het zijschot ligt op F65730 2 tot 3 cm hoger. Op F65731 wijkt de voorhoek van het
+  blad 8 px af en één voetstuk 12 px (ca. 4 cm). De oorzaak is onbekend.
+- 34.847 driehoeken in de kijker voor het hele bureau (was 35.400). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
