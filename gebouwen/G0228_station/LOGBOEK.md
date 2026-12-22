@@ -1269,10 +1269,16 @@ model vallen daarna op de foto, op het vierde veld na. Dat is aangepast. Wanneer
 **Verbeterd ten opzichte van het dossier.** De noordkop is geen glasgevel: in de segmentboog zitten zeventien gemetselde nissen, waarvan drie met
 glas. De boogopening in de kop van de strook is een blinde nis. Bij de naad in het blad ontbreekt geen strook.
 
+**Tweede meting van de noordkop (23-12-2026).** De vier velden lagen symmetrisch om het hart van de gevel. Een helderheidsprofiel van de
+staande lijnen laat zien dat ze op het blad 0,05 tot 0,08 m naar het perron staan: de hoekpenant aan het plein is 0,64 m breed, die aan het
+perron 0,49 m. De segmentboog en de nissen staan 0,045 m opzij; de trapgevel staat wel in het midden. Op GN166 staat het topvenster ook links
+van het hart van de nissen (0,05 m, op het blad 0,06 m). Het model volgt nu het blad. De pomp is opnieuw getekend op 12x vergroting: rugplaat met
+ronde bekroning, kraan, ronde bak en gedraaide voet. In de muurdikte van de open doorgang ontbrak de vloer; die ligt er nu.
+
 **Dubbele vlakken.** Waar lisenen en plinten van twee gevels op een hoek samenkomen, lagen vlakken op elkaar. In de render werden dat
 zwarte vlekken. `ontdubbel.py` ruimt ze op (11,4 m² teruggebracht tot 0,2 m², alleen nog in klein ijzerwerk).
 
-**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 26.049, detail 2: 83.838, webmodel: 39.018 (budget
+**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 26.053, detail 2: 84.442, webmodel: 39.022 (budget
 40.000). GN8177 verandert niet, het gebouw valt daar buiten beeld.
 
 **Open.** Perrongevel op Y 28,64 (doorsnede EE) of 28,9 (situatie); de luchtfoto beslist het niet. Goten en pinakelkappen zijn op de foto's
@@ -1307,11 +1313,18 @@ staat het kapiteel op een blok in de boog, zoals op het blad.
 | Regenpijp naast het risaliet | niet getekend | toegevoegd | 809779, 161887 |
 
 **Verbeterd ten opzichte van het dossier.** De zuidkop is geen glasgevel, maar een segmentboog met zeventien gemetselde nissen, waarvan drie
-met glas. RAN F45949 (1895) en F65728 (1894) tonen hem onder de kap; het dossier kende geen foto. Blad 959-3212 (fundering) is bekeken.
+met glas. RAN F45949 (1895) en F65728 (1894) tonen hem onder de kap; het dossier kende geen foto. Rechtgezet vallen vensters, bogen, nissen en
+deuren van het model erop, binnen 0,05 (F65728) en 0,1 m (F45949). F45949 toont ook de pomp, op de getekende plek en hoogte. Hij is, net als
+bij D1, opnieuw getekend op 12x vergroting. Blad 959-3212 (fundering) is bekeken.
 
-**Toets.** Volledige bouw zonder fouten. Detail 0: 873 driehoeken, detail 1: 27.242, detail 2: 80.363, webmodel: 39.823 (budget 40.000).
+**Materiaal.** `vloerhout` (ongeverfd, vergrijsd) is nieuw, voor het laadplankier en de vlonder: op 809779 zijn die even grijs als de straat (C).
 
-**Open.** De hoogte van het perron (beslispunt 0.1.4): het model houdt 0,70 aan, op de perrongevel is de perronlijn op ca. 0,45-0,50 getekend. Of
+**Toets.** Volledige bouw zonder fouten. Detail 0: 873 driehoeken, detail 1: 27.246, detail 2: 80.966, webmodel: 39.827 (budget 40.000).
+GN8177 verandert niet, het gebouw valt daar buiten beeld.
+
+**Open.** De hoogte van het perron (beslispunt 0.1.4): het model houdt 0,70 aan. Doorsnede EE geeft langs de bijgebouwen +1,15, dat is 0,60 in
+het model en 0,10 m lager dan bij het hoofdgebouw (+1,25); op de perrongevel is de perronlijn op ca. 0,45-0,50 getekend. De zuidwesthoek ligt op
+959-3213 op Y 15,62 (zuidgevel) of 15,69 (noordgevel), het model houdt 15,71 aan, gelijk met D1. Of
 de topgevel van de uitbouw in het peiljaar nog al zijn pinakels had, is op de luchtfoto's niet te zien. De tuinmuur aan de noordkant hoort bij
 het ketelgebouw (D3). De ruimten binnen en de fundering zijn niet gebouwd.
 

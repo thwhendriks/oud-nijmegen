@@ -192,6 +192,7 @@ def _doorgang(B, st, u, b, z0, z1, diep, d):
     """Het portaal achter een open doorgang: een lege, donkere ruimte met een vloer."""
     p = [(u - b / 2, z0), (u + b / 2, z0), (u + b / 2, z1), (u - b / 2, z1)]
     B.vlak(BAK, [st.p(a, z, d - diep) for a, z in p])
+    B.vlak(HARD, [st.p(u - b / 2, z0, 0), st.p(u + b / 2, z0, 0), st.p(u + b / 2, z0, d), st.p(u - b / 2, z0, d)])     # de vloer in de muurdikte
     for (a, z), (c, w), m in zip(p, p[1:] + p[:1], (HARD, BAK, "houtwerk_licht", BAK)):
         B.vlak(m, [st.p(a, z, d), st.p(c, w, d), st.p(c, w, d - diep), st.p(a, z, d - diep)][::1])
 
@@ -297,7 +298,8 @@ def kopgevel(B, d, q, st):
     v = Vlak(B, st, -half, half, 0, l1, banden)
     vb, vz, vh, vr = q["veld_m"]
     hp, terug = q["hoekpenant_m"]                      # tussen de hoekpenanten ligt de gevel een halve steen terug
-    m = v.verdiep(gat(0.0, 2 * hp, 0, l0, 0, terug), banden)
+    hu = q.get("hoekpenant_du_m", 0.0)                 # hart van het teruggelegde vlak naast het hart van de gevel
+    m = v.verdiep(gat(hu, 2 * hp, 0, l0, 0, terug), banden)
     mt = m.st
     vens = q["venster"]
     for u, soort in zip(q["velden_m"], q["soorten"]):
@@ -323,17 +325,18 @@ def kopgevel(B, d, q, st):
     if B.detail < 1:
         return
     w = k["breedte_m"] / 2 + 0.04
-    B.sdoos(st, STEEN, -w, w, l0 + 0.08, l1 - 0.03, 0, 0.12)
-    B.sdoos(st, STEEN, -w, w, l0, l0 + 0.08, 0, 0.07)
+    ku = k.get("du_m", 0.0)
+    B.sdoos(st, STEEN, ku - w, ku + w, l0 + 0.08, l1 - 0.03, 0, 0.12)
+    B.sdoos(st, STEEN, ku - w, ku + w, l0, l0 + 0.08, 0, 0.07)
     # voeten van de lisenen tussen de velden
-    e = [-hp] + [s for u in q["velden_m"] for s in (u - vb / 2, u + vb / 2)] + [hp]
+    e = [hu - hp] + [s for u in q["velden_m"] for s in (u - vb / 2, u + vb / 2)] + [hu + hp]
     f = d["voet_hoog_m"]
     for a, c in zip(e[::2], e[1::2]):
         gw.liseen(B, mt, a, c, f[1] + 0.02, 0.006, (), f)
     for s in (-1, 1):                                  # de hoekpenanten: een console met een krul draagt de voet van de segmentboog
-        a, c = sorted((s * hp, s * half))
+        a, c = sorted((hu + s * hp, s * half))
         gw.liseen(B, st, a, c, f[1] + 0.02, 0.006, (), f)
-        _krulconsole(B, st, s, hp, half, terug, q["krulconsole_m"], l0)
+        _krulconsole(B, st, s, hp + s * hu, half, terug, q["krulconsole_m"], l0)
     if B.detail >= 2:
         _pomp(B, mt, q["pomp"], d["perron_m"])
         c = q["stijlconsole_m"]                         # hierop staat de geklonken stijl van de hoge kap (C1.1)
@@ -372,21 +375,22 @@ def _kapveld(v, q, k):
     """Het veld onder de segmentboog van de hoge kap: een rij klimmende nissen, in het midden drie vensters."""
     B, st = v.B, v.st
     b, z, h, r = k["breedte_m"], k["geboorte_m"], k["boog_m"], k["ring_m"]
-    n = v.verdiep(gat(0.0, b, q["trapgevel"]["voet_m"], z, h, 0.06))
+    m = k.get("du_m", 0.0)                             # hart van de segmentboog naast het hart van de gevel
+    n = v.verdiep(gat(m, b, q["trapgevel"]["voet_m"], z, h, 0.06))
     vb, v0, v1 = k["venster_m"]
     for i, (c, nb, kr) in enumerate(k["nissen_m"]):
         for s in ((1,) if i == 0 else (-1, 1)):
-            gw.blindnis(s * c, nb, n.maat[2] + 0.03, kr, nb * 0.28, 0.085, 0.08, oren={s: 0.11 if i + 1 == len(k["nissen_m"]) else 0.075, -s: 0})(n) if i >= k["vensters"] else _vensternis(n, s * c, nb, n.maat[2] + 0.03, kr, nb * 0.28, (vb, v0, v1))
+            gw.blindnis(m + s * c, nb, n.maat[2] + 0.03, kr, nb * 0.28, 0.085, 0.08, oren={s: 0.11 if i + 1 == len(k["nissen_m"]) else 0.075, -s: 0})(n) if i >= k["vensters"] else _vensternis(n, m + s * c, nb, n.maat[2] + 0.03, kr, nb * 0.28, (vb, v0, v1))
 
     def na():
         # de boogring met natuurstenen blokken; op de stenen de koppen van de gordingen
         bl = ((0.0, 0.03), (0.085, 0.112), (0.157, 0.201), (0.279, 0.299), (0.376, 0.403), (0.486, 0.514), (0.597, 0.624), (0.701, 0.721), (0.799, 0.843), (0.888, 0.915), (0.97, 1.0))
-        gw.boogring(B, st, 0.0, b, z, h, r, blokken=bl)
+        gw.boogring(B, st, m, b, z, h, r, blokken=bl)
         R = (b * b / 4 + h * h) / (2 * h)
         for c in k["gordingkoppen_m"]:
             for s in (-1, 1):
                 w = math.asin(c / R)
-                _gordingkop(B, st, s * (R + r * 0.55) * math.sin(w), z + h - R + (R + r * 0.55) * math.cos(w), -s * w)
+                _gordingkop(B, st, m + s * (R + r * 0.55) * math.sin(w), z + h - R + (R + r * 0.55) * math.cos(w), -s * w)
         # speklagen, alleen op de penanten tussen de nissen
         rand = [(c - nb / 2, c + nb / 2, kr - nb * 0.28) for c, nb, kr in k["nissen_m"]]
         rand.append((rand[-1][1] + 0.12, 0, rand[-1][2]))
@@ -394,7 +398,7 @@ def _kapveld(v, q, k):
             for za, zb in k["banden_m"]:
                 if zb < top + 0.02:
                     for s in (-1, 1):
-                        plaat(B, n.st, STEEN, *sorted((s * a, s * e)), za, zb, 0.012)
+                        plaat(B, n.st, STEEN, *sorted((m + s * a, m + s * e)), za, zb, 0.012)
     v.na.append(na)
 
 
@@ -452,20 +456,46 @@ def _topvenster(v, r, u=0.0):
 
 
 def _pomp(B, st, r, vloer):
-    """Pomp of drinkfontein tegen de liseen: een rugplaat met boogje, een bak en een gedraaide voet."""
+    """Pomp of drinkfontein tegen de liseen: een rugplaat met een ronde bekroning, een bak en een gedraaide voet.
+
+    Op 959-3213 en 959-3214 hetzelfde element (12x vergroot nagetekend); RAN F45949 (1895) toont hem bij het bestelgoederengebouw."""
     u = r["du_m"]
     b, z0, z1 = r["rug_m"]
-    h = 0.17
-    B.sdoos(st, HARD, u - b / 2, u + b / 2, z0, z1 - h, 0, 0.12)
-    gw.boogring(B, st, u, b, z1 - h, h - 0.05, 0.06, 0.12, ((0, 1),), mat=HARD)
-    B.vlak(HARD, [st.p(a, z, 0.12) for a, z in gw.boogvorm(u, b, z1 - h, z1 - h, h - 0.05, 6)[2:]][::1])
-    plaat(B, st, "roet", u - b * 0.3, u + b * 0.3, z0 + 0.06, z1 - h - 0.05, 0.124)
-    B.staaf("uurkoper", st.p(u, z1 - h - 0.1, 0.12), st.p(u, z1 - h - 0.12, 0.26), 0.016, 6)
     bb, b0, b1 = r["bak_m"]
-    gw.gestapeld(B, st, HARD, u - bb / 2, u + bb / 2, 0.02, 0.42, [(-0.14, b0), (-0.03, b0 + 0.1), (0, b1 - 0.05), (0, b1)])
+    h = 0.175                                          # de bekroning
+    zb = z1 - h
+    fijn = gw.fijn(B)
+    B.sdoos(st, HARD, u - b / 2, u + b / 2, z0, zb, 0, 0.10)
+    gw.boogring(B, st, u, b, zb, h - 0.05, 0.05, 0.12, ((0, 1),), mat=HARD)
+    B.vlak(HARD, [st.p(a, z, 0.10) for a, z in gw.boogvorm(u, b, zb, zb, h - 0.05, 6)[2:]][::1])
+    k = z1 - 0.275                                     # hart van de kraan, in het ronde deel van het paneel
+    if not fijn:
+        plaat(B, st, IJZER, u - 0.13, u + 0.13, z0 + 0.04, k + 0.04, 0.104)
+        B.staaf("uurkoper", st.p(u, k, 0.10), st.p(u, k - 0.02, 0.24), 0.016, 6)
+        gw.gestapeld(B, st, HARD, u - bb / 2, u + bb / 2, 0.02, 0.42, [(-0.14, b0), (-0.03, b0 + 0.1), (0, b1 - 0.05), (0, b1)])
+        voet = [(0.15, 0), (0.15, .06), (0.07, .12), (0.1, .2), (0.07, .28), (0.12, b0 - vloer)]
+    else:
+        schouder = [(math.cos(w), math.sin(w)) for w in (math.pi / 2 * i / 3 for i in range(4))]
+        rand = [(0.13, z0 + 0.04)] + [(0.085 + 0.045 * c, k - 0.05 + 0.045 * s) for c, s in schouder]
+        rand += [(0.062 * c, k + 0.04 + 0.062 * s) for c, s in schouder]
+        rand += [(-a, z) for a, z in rand[-2::-1]]
+        B.vlak(IJZER, [st.p(u + a, z, 0.104) for a, z in rand])
+        B.staaf("uurkoper", st.p(u, k, 0.10), st.p(u, k, 0.20), 0.018, 8)
+        B.staaf("uurkoper", st.p(u, k, 0.20), st.p(u, k - 0.05, 0.225), 0.014, 8)
+        for s in (-1, 1):                              # de krullen naast de bekroning
+            e = u + s * (b / 2 + 0.03)
+            B.staaf(HARD, st.p(e, zb + 0.005, 0.02), st.p(e, zb + 0.005, 0.13), 0.034, 10)
+            B.vlak(HARD, [st.p(e + 0.034 * math.cos(w), zb + 0.005 + 0.034 * math.sin(w), 0.13) for w in (math.pi / 5 * i for i in range(10))])
+        m = bb / 2
+        c = st.p(u, 0, 0.22)
+        bak = [(0.09, b0), (m - 0.10, b0 + 0.03), (m - 0.035, b0 + 0.09), (m - 0.025, b1 - 0.115), (m - 0.05, b1 - 0.10), (m, b1 - 0.07), (m, b1),
+               (m - 0.04, b1), (m - 0.09, b1 - 0.09), (0.001, b1 - 0.11)]
+        for (ra, za), (rb, zb_) in zip(bak, bak[1:]):
+            B.ring(HARD, c.x, c.y, ra, za, rb, zb_, 20)
+        voet = [(0.155, 0), (0.155, .04), (0.115, .06), (0.135, .11), (0.10, .15), (0.13, .20), (0.12, .24), (0.078, .27), (0.078, b0 - vloer)]
     c = st.p(u, 0, 0.22)
-    for (ra, za), (rb, zb) in zip([(0.15, 0), (0.15, .06), (0.07, .12), (0.1, .2), (0.07, .28), (0.12, b0 - vloer)], [(0.15, .06), (0.07, .12), (0.1, .2), (0.07, .28), (0.12, b0 - vloer)]):
-        B.ring(HARD, c.x, c.y, ra, vloer + za, rb, vloer + zb, 8)
+    for (ra, za), (rb, z_) in zip(voet, voet[1:]):
+        B.ring(HARD, c.x, c.y, ra, vloer + za, rb, vloer + z_, 16 if fijn else 8)
 
 
 # ---------------------------------------------------------------- D1.4 zuidkop
