@@ -1944,3 +1944,24 @@ bouwen. Station 301.467 driehoeken (na #42: 290.245). Webversie 187.495 (was 185
 - De goot heeft op 3205 en GH een boogjesfries en schubben (F4).
 - Het motief van de kam is op de foto maar een paar pixels groot en dus deels ingevuld.
 
+### #87 · Dak van de rechtervleugel (Claude Code, 22-12-2026)
+
+De rechtervleugel heeft dezelfde kap als de linkervleugel en krijgt dezelfde maten en code (#43).
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Goot plein, goot perron, knik, nok | 7,25 / 7,85 / 10,3 / 11,3 m | 7,72 / 7,5 / 10,87 / 11,76 m | GH en 3208, zie #43 |
+| Dakkapellen aan het plein | x 21,2 / 26,1 / 32,9 / 37,7 / 42,5 m | x 21,45 / 26,4 / 33,2 / 38,05 / 42,8 m | 3205 |
+| Dakkapellen aan het perron | geen | x 23,2 en 36,4 m | 3204, 3206 |
+
+**Tekening en foto.** 959-3205 tekent de dakkapellen op deze vleugel 0,3 tot 0,5 m hoger dan op de linker. GN8177 en de luchtfoto
+geven op beide vleugels dezelfde hoogte. Het model volgt daar de foto's.
+
+**Toets.** Modellijnen over 3204, 3205, 3206, GN8177 en 809779. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen.
+Station 302.791 driehoeken (na #43: 301.467). Webversie 187.787 (was 187.495). De rechtervleugel telt in het webmodel
+859 driehoeken meer dan voor #43 (budget 1.000). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Op GN8177 staan de twee rechter dakkapellen 0,3 en 0,45 m verder naar rechts dan in het model.
+- Op GN8177 is boven de kam een ronde koker met een kapje te zien. Die staat niet op dit dak en is nog niet thuisgebracht.
+

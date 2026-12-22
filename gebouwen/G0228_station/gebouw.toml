@@ -543,6 +543,8 @@ raam_dorpel_m = 1.35
 raam_geboorte_m = 4.95
 raam_boog_m = 0.5
 knikkam_m = [0.4, 0.3, 0.26]
+# Dakkapellen aan het plein uit 959-3205; GN8177 met HUA 809779 geeft 21,5 / 26,3 / 33,1 / 38,2 / 43,0. 959-3205 tekent ze
+# 0,3 tot 0,5 m hoger dan op de linkervleugel, de foto's geven dezelfde 8,5 m. Aan het perron uit 959-3204 en 959-3206. A.
 dakkapel = { onder_m = 8.5, onder_perron_m = 8.27, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06 }
 dakkapellen_x_m = [21.45, 26.4, 33.2, 38.05, 42.8]
 dakkapellen_perron_x_m = [23.2, 36.4]

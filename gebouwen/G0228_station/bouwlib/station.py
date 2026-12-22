@@ -330,14 +330,8 @@ def middenbouw(B, D):
 def dakprofiel(w):
     """Het gebroken dak als lijn van punten (y, z), van de voet aan het plein tot de voet aan het perron."""
     zk = w["hoogte_knik_m"]
-    if "knik_y_m" in w:
-        kv, ka = w["knik_y_m"]
-        return [w["dakvoet_m"], (kv, zk), (w["nok_y_m"], w["hoogte_nok_m"]), (ka, zk), *w["dakvoet_achter_m"]]
-    # rechtervleugel: nog de oude maten, tot #87
-    y0, y1 = w["y_voorgevel_m"] - 0.3, w["y_voorgevel_m"] + w["diepte_m"] + 0.1
-    z0, z1 = w["hoogte_goot_m"], w["hoogte_goot_achter_m"]
-    t = math.tan(math.radians(w["dakhelling_graden"]))
-    return [(y0, z0), (y0 + (zk - z0) / t, zk), ((y0 + y1) / 2, w["hoogte_nok_m"]), (y1 - (zk - z1) / t, zk), (y1, z1)]
+    kv, ka = w["knik_y_m"]
+    return [w["dakvoet_m"], (kv, zk), (w["nok_y_m"], w["hoogte_nok_m"]), (ka, zk), *w["dakvoet_achter_m"]]
 
 
 def gebroken_kap(B, x0, x1, lijn, roef=None):
