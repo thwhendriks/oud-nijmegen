@@ -12,10 +12,11 @@ is profilering (dikte van lijsten, breedte van zuiltjes) zonder eigen bron.
 """
 import math
 
+from .beelden.bekroning import bekroning, ezelsrug, schouder
 from .uurwerk import gevelklok
 from .penanten import dagkant, fijn as is_fijn, kraag
 from .pleinramen import portaal, tweelicht
-from .geo import Z, boogpunten, gevel, pinakel
+from .geo import Z, boogpunten, gevel, pinakel as rechte_pinakel
 
 
 def knip_omtrek(B, i0, st, stukken):
@@ -85,31 +86,12 @@ def hoekbeeld(B, st, uc, z0, kant):
 def kruisbloem(B, st, uc, z0, h, d_mid=-0.1, b=0.2):
     """Pinakel met kruisbloem: schacht, spits en twee paar armen."""
     o = st.p(uc, 0, d_mid)
-    pinakel(B, o.x, o.y, z0, b, h * 0.82)
+    rechte_pinakel(B, o.x, o.y, z0, b, h * 0.82)
     if B.detail >= 2:
         for (zz, bb) in ((z0 + h * 0.72, 0.2), (z0 + h * 0.86, 0.13)):
             B.sdoos(st, "natuursteen", uc - bb, uc + bb, zz, zz + 0.07, d_mid - 0.04, d_mid + 0.04, rug=True)
             B.sdoos(st, "natuursteen", uc - 0.04, uc + 0.04, zz, zz + 0.07, d_mid - bb, d_mid + bb, rug=True)
         B.sdoos(st, "natuursteen", uc - 0.035, uc + 0.035, z0 + h * 0.8, z0 + h, d_mid - 0.035, d_mid + 0.035, rug=True)
-
-
-def leeuw(B, st, z0, z1):
-    """Zittende leeuw met schild, naar het plein gekeerd; blokken die samen het silhouet geven."""
-    m = "natuursteen"
-    h = z1 - z0
-    f = h / 1.35
-    def blok(u0, u1, a, b, d0, d1):
-        B.sdoos(st, m, u0 * f, u1 * f, z0 + a * f, z0 + b * f, d0 * f, d1 * f, rug=True)
-    blok(-0.3, 0.3, 0.0, 0.1, -0.5, 0.2)        # plint
-    blok(-0.22, 0.22, 0.1, 0.55, -0.48, -0.1)   # achterhand
-    blok(-0.18, 0.18, 0.4, 0.98, -0.3, 0.02)    # romp, schuin omhoog
-    blok(-0.2, 0.2, 0.78, 1.2, -0.24, 0.08)     # manen
-    blok(-0.14, 0.14, 0.98, 1.3, -0.1, 0.2)     # kop
-    blok(-0.09, 0.09, 1.02, 1.16, 0.2, 0.3)     # snuit
-    blok(-0.17, -0.07, 0.1, 0.62, 0.0, 0.1)     # voorpoten
-    blok(0.07, 0.17, 0.1, 0.62, 0.0, 0.1)
-    blok(-0.19, 0.19, 0.12, 0.62, 0.1, 0.16)    # schild
-    blok(-0.05, 0.05, 1.3, 1.35, -0.06, 0.1)    # kruin
 
 
 def risalietgevel(B, st, r, vloer, deur_h, band_onder):
@@ -272,32 +254,11 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder):
 
     # deklijsten langs de schuine zijden, schouders met pinakel, beelden op de hoeken
     for s in (-1, 1):
-        afdek(B, sb, (c + s * xa, zr), (c + s * xs, zs0), d0=-dik - vp - .04)
-        afdek(B, sb, (c + s * xd, zs1), (c + s * tb, zt), d0=-dik - vp - .04)
-        # het blok op de schouder springt buiten de schuine zijde uit
-        xb = r["schouderblok_x_m"]
-        ua, ub = sorted((c + s * xd, c + s * (xb + 0.06)))
-        B.sdoos(sb, "baksteen", *sorted((c + s * (xs - .3), c + s * xb)), zs0 + .1, zs1, -dik - vp, 0.02, rug=True)
-        for z in (zs0 + .1, zs0 + .5):
-            B.sdoos(sb, "natuursteen", *sorted((c + s * (xs - .14), c + s * (xb + .02))), z, z + .22, -dik - vp - .02, 0.05, rug=True)
-        B.sdoos(sb, "natuursteen", ua - 0.05, ub + 0.05, zs1 - .02, zs1 + 0.12, -dik - vp - .08, 0.14, rug=True)
-        kruisbloem(B, sb, c + s * r["schouderpinakel_x_m"], zs1 + 0.12, r["schouderpinakel_top_m"] - zs1 - 0.12, d_mid=-0.2, b=0.34)
+        ezelsrug(B, sb, c, s, (xa, zr), (xs, zs0), r["randstenen_onder_m"])
+        ezelsrug(B, sb, c, s, (xd, zs1), (tb, zt), r["randstenen_boven_m"])
+        schouder(B, sb, c, s, r)
         B.sdoos(sb, "natuursteen", *sorted((c + s * xa, c + s * (W + .05))), zr - 0.09, zr + .02, -dik - vp - .05, 0.08, rug=True)
         hoekbeeld(B, sb, c + s * (W - 0.55), zr + .02, s)
 
     st = sb
-    # bekroning: blok met medaillon, twee kruisbloemen, voetstuk en leeuw
-    zk, zv, zleeuw = r["hoogte_blok_m"], r["hoogte_bekroning_m"], r["hoogte_leeuw_m"]
-    bb = r["blok_breedte_m"] / 2
-    B.sdoos(st, "baksteen", c - bb, c + bb, zt, zk, -0.6, 0.1, rug=True)
-    for zz in (zt, zt + 0.42, zk - 0.36):
-        B.sdoos(st, "natuursteen", c - bb - 0.02, c + bb + 0.02, zz, zz + 0.14, -0.62, 0.12, rug=True)
-    B.sdoos(st, "natuursteen", c - bb - 0.12, c + bb + 0.12, zk - 0.02, zk + 0.15, -0.7, 0.22, rug=True)
-    schijf(B, st, "natuursteen", c, (zt + zk) / 2 - 0.02, 0.34, 0.13, 16)
-    schijf(B, st, "roet", c, (zt + zk) / 2 - 0.02, 0.2, 0.135, 16)
-    for s in (-1, 1):
-        kruisbloem(B, st, c + s * r["kruisbloem_x_m"], zk + 0.15, r["kruisbloem_top_m"] - zk - 0.15, d_mid=-0.2, b=0.22)
-    B.sdoos(st, "baksteen", c - 0.32, c + 0.32, zk + 0.15, zv - 0.12, -0.55, 0.05, rug=True)
-    B.sdoos(st, "natuursteen", c - 0.38, c + 0.38, zv - 0.12, zv, -0.6, 0.1, rug=True)
-    B.sdoos(st, "natuursteen", c - 0.34, c + 0.34, zk + 0.5, zk + 0.62, -0.57, 0.07, rug=True)
-    leeuw(B, st.__class__(st.p(c, 0, -0.1), st.n), zv, zleeuw)
+    bekroning(B, sb, r, c)

@@ -1828,3 +1828,43 @@ zestien dakkapellen tellen 11.228 driehoeken (budget 15.000). Station 265.837 dr
 - Op 959-3206 heeft de topgevel aan het perron pinakels met krullen, een boog boven het middenvenster en een bekroning. Het model
   heeft die niet.
 - De kop van de stenen dakkapellen is op GN8177 bol. Het model volgt de vlakke dekplaat van GH.
+
+### #41 · De leeuw en de bekroning van de topgevel (Claude Code, 22-12-2026)
+
+**De tekening heeft al een leeuw.** Issue en dossier gingen uit van een schild met een kroon op 959-3205. Op volle resolutie is het
+een zittende leeuw die een schild vasthoudt. Doorsnede GH (959-3209) tekent hem van opzij op 1:50. Daarmee zijn er twee haakse
+aanzichten en is het beeld op te meten.
+
+**Hoe het beeld is gemaakt.** `bouwlib/beelden/klei.py` boetseert uit tekst: bollen, strengen en platen vloeien samen tot één
+glad net (OpenVDB, zit in Blender). De vorm van de leeuw staat als maten in `bouwlib/beelden/leeuw.py`. #42 kan dit hergebruiken.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Leeuw | tien blokken, 24,8 tot 26,3 m | beeld van 25,0 tot 26,36 m | GH, 3205, GN8178 |
+| Voetstuk | vierkant blokje | achtkante schacht met ring en uitzwenkende voet | GH, 3205 |
+| Blok | vlak, met rond medaillon | hoekstenen met een graat opzij en een gesmeed sieranker | 3205, GH |
+| Pinakels op blok en schouders | kruisbloemen | vier voluten, met spitse of ronde knop | GH, 3205, GN8178 |
+| Rand van de topgevel | vlakke natuurstenen band | ronde lijst met ezelsrug, baksteen met natuurstenen stukken | 3205, GH |
+| Bliksemafleider | geen | staaf achter de leeuw | GN8177, GN8178 |
+
+**Waar de foto voorgaat.** De knop van de pinakels is op zes foto's spits en 0,2 m lager dan getekend. Leeuw, ring en voluten zijn
+slanker dan op 959-3205: het schild is 0,67 m breed in plaats van 0,82 m. Op alle foto's zijn leeuw, voetstuk,
+dekplaat en de pinakels op het blok bijna zwart.
+
+**Vals alarm.** Op GN8177 staan de schouders 0,2 m verder naar buiten dan in het model. GN8178 en F45955, opgelost op de vensters en
+nissen van de gevel, geven de getekende maat (pinakel 2,87 m uit de as). Het is dus een plaatselijke fout van de camera van GN8177.
+Er is niets verschoven.
+
+**Gevolgen buiten de bestanden van het issue**
+- `gebouw.toml`: de hoogten van de bekroning, en nieuw `bliksemafleider_top_m`, `randstenen_onder_m` en `randstenen_boven_m`.
+- `materialen.py`: `steen_zwart`, een effen kleur. In het webmodel kost dat geen extra steentextuur.
+
+**Toets.** Modellijnen over 959-3205, GH en GN8177, en een render naast GN8177. Pasproef van het interieur geslaagd. Detailniveau 0,
+1 en 2 bouwen. De leeuw telt 7.000 driehoeken (budget 8.000), in het webmodel 3.000. Station 280.329 driehoeken (na #40: 265.837).
+Webversie 182.403 (was 177.027). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- 959-3205 zet ring en voet van de leeuw 0,1 tot 0,2 m lager dan GH. Het model volgt GH, omdat GN8178 dat bevestigt. De top is gelijk.
+- De hoekstenen van het blok zijn op de foto donkerder dan in het model.
+- Het hele topje staat op GN8177 ongeveer 0,1 m lager dan het model. Dat is dezelfde camerafout; onderling klopt het.
+- De dieren op de schouders zijn nog blokken (#42) en de sierankers naast de vensters ontbreken (F6).

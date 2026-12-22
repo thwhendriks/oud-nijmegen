@@ -257,9 +257,13 @@ kruisbloem_x_m = 0.74
 schouderpinakel_x_m = 2.87
 schouderblok_x_m = 3.03
 hoogte_blok_m = 23.35
-kruisbloem_top_m = 24.95
-hoogte_bekroning_m = 24.8
-hoogte_leeuw_m = 26.3
+# A2.2.1 Bekroning. De voet (25,0) en top (26,36) van de leeuw uit doorsnede GH; GN8178 geeft 25,0 en 26,5. 959-3205 tekent
+# 24,8 en 26,35. De top van de pinakels uit GN8178: getekend is 24,97 met een bol, gebouwd 24,76 met een spitse knop. B.
+# De bliksemafleider staat alleen op de foto's (GN8177, GN8178). C.
+kruisbloem_top_m = 24.76
+hoogte_bekroning_m = 25.0
+hoogte_leeuw_m = 26.36
+bliksemafleider_top_m = 27.5
 # Dwarsdak (doorsnede GH): eigen goot op 13,95, lager dan de voet van de topgevel. De goot loopt 0,55 m
 # achter de voorgevel van de middenbouw door. A voor goot en nok. Een dakvoet die rechtdoor loopt zou boven
 # de topgevel uitsteken; de knik (x, z) volgt daaruit en uit de holle dakvoet van de middenbouw. C.
@@ -319,7 +323,10 @@ schouder_x_m = 2.82
 schouder_onder_m = 18.37
 schouder_boven_m = 19.25
 schouder_binnen_x_m = 2.3
-schouderpinakel_top_m = 21.1
+schouderpinakel_top_m = 20.92     # GN8178; getekend 21,1 (959-3205). B.
+# Natuurstenen stukken in de verder bakstenen rand: onder- en bovenkant van elk stuk (959-3205). B.
+randstenen_onder_m = [[15.1, 15.9], [16.2, 16.5], [17.26, 17.53]]
+randstenen_boven_m = [[19.2, 19.6], [20.3, 20.57], [21.27, 21.53], [22.05, 22.3]]
 dak_diepte_m = 15.5
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178", "GN11218", "F33027", "F33161"]
 methode = """
@@ -329,7 +336,7 @@ Breedte 10,76 m tussen de buitenkanten van de zijwanden (959-3210, 959-3211). To
 zonder penanten. Tot ronde 10 stond hier 1,2 m, afgeleid uit twee schuine foto's; die proef was te zwak (de camera ving het
 verschil op). De luchtfoto 809779 laat het risaliet duidelijk ver uitspringen, met een eigen dwarsdak.
 Alle hoogten van de topgevel uit de voorgevel (959-3205), gemeten bij 59 pixels per meter: lijst 15,1 m,
-schouders met pinakel op 18,0 tot 19,1 m, top van het metselwerk 22,2 m, bekroning tot 24,9 m, leeuw tot 26,1 m.
+schouders met pinakel op 18,0 tot 19,1 m, top van het metselwerk 22,2 m. De bekroning is in #41 opnieuw gemeten.
 De nok van het dwarsdak (22,3 m) uit doorsnede GH.
 Vulling van de bestaande dagopeningen naar 959-3205 (uitsnede vanaf 3640,3105).
 Twee flauwe boogjes binnen één rollaag, acht boogjes in elk fries, twaalf cirkels in het
@@ -338,7 +345,7 @@ van de bovenlichten naar GN11218. Windroeden en speklagen naar GN8177. Verhoudin
 profilering, beslag en precieze vorm van de cijfers C.
 """
 betrouwbaarheid = "A"
-opmerking = "Beeldhouwwerk (leeuw, hoekfiguren) sterk vereenvoudigd."
+opmerking = "De dierfiguren op de schouders zijn nog sterk vereenvoudigd (A2.2.2)."
 
 # F5 · A2.3. HUA 959-3206, 59 px/m, perron op y 4175 en +0,70 m.
 # B voor de afgelezen maten, A voor de rechte lijsten. Uitsprong uit 959-3203 (B).

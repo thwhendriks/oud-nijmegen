@@ -718,6 +718,8 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
              herstel=c("baksteen_herstel", (0.42, 0.15, 0.085)), alg=c("aanslag", (0.07, 0.10, 0.045)))
     natuursteen("natuursteen", c("natuursteen", (0.60, 0.54, 0.43)), alg=c("aanslag", (0.07, 0.10, 0.045)))
     natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5, alg=c("aanslag", (0.07, 0.10, 0.045)))
+    # beeldhouwwerk dat op alle foto's zwart verweerd is (leeuw en pinakels op de topgevel); effen, dus zonder textuur in het web
+    effen("steen_zwart", c("steen_zwart", (0.068, 0.064, 0.058)), 0.85)
     # het grote dak: dezelfde leien als de spitsen, maar op GN8177 lichter ten opzichte van de muur (dak/muur
     # 0,86 tegen 0,68 met de kleur van de spits) en vol lichtere herstellappen (WA5)
     leispits("lei", donker=tuple(x * 1.45 for x in LEI_DONKER[:3]) + (1,), licht=tuple(x * 1.45 for x in LEI_LICHT[:3]) + (1,),
