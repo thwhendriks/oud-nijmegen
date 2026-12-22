@@ -1746,8 +1746,12 @@ de muur. Nagemeten op vijf bladen:
 | 959-3210 (1:50) | 2,77-2,86 m | 3,25 m |
 | 959-3211 (1:50) | 2,80-2,82 m | |
 | 959-3209 GH (1:50, 2 procent gekrompen) | 2,72 m | 3,16 m |
-| 959-3203 (1:100) | 2,55 m | 3,2 m |
+| 959-3203 (1:100) | 2,55 m | 3,0 m |
 | 959-3204 (1:200, met overstek) | 2,95 m | |
+
+**959-3203 wijkt af.** Dat blad tekent gevelvlak, penanten en bordes ongeveer 0,3 m ondieper dan het model. De treden zijn er
+wel even diep (0,36 m), dus het is geen krimp van het blad. Het model volgt de drie bladen op 1:50, die onderling 0,1 m
+verschillen. De snede op 2 m ligt dus op 959-3210 en niet op 959-3203, anders dan het issue vraagt.
 
 **Ook gevonden en verwerkt**
 - Het venster in de zijwand was een vergissing: 959-3211 tekent daar dichte muur met een nis van 0,12 m.
@@ -1767,7 +1771,7 @@ is met dezelfde nieuwe maten opnieuw opgelost: gemiddeld 8,5 px op een foto van 
   gewelf zelf is niet aangepast; dat hoort bij #13.
 - `ijkpunten.py`: de penanten zijn als ijkpunt toegevoegd.
 
-**Toets.** Vooraanzicht over 959-3205, zijaanzicht over GH, plattegrondsnede op 2 m over 959-3210 en de modellijnen over GN8177.
+**Toets.** Vooraanzicht over 959-3205, zijaanzicht over GH, plattegrondsnede op 2 m over 959-3210 en 959-3203, en de modellijnen over GN8177.
 Pasproef van het interieur geslaagd. Station 249.579 driehoeken (was 248.035, dus 1.544 meer). Webversie 167.907 (was 168.131).
 Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
