@@ -136,7 +136,7 @@ vakken = 7
 
 [windvang]
 bron = "HUA 959-3210, HUA 959-3203, F65729, F33161 en F65731"
-methode = "Plattegrond uit 959-3210 (118 px/m). Deurtjes aan de halzijde x 3565, 3965, 4365 op y 3835 en 3745. Zijschotten x 3765 en 4165 tot de buitendeuren op y 4135. Middenlicht recht over circa 226 px, dan 90 px schuin terug. Hoogten: elk punt gemeten op het vlak van het portaal op F65729, F33161 en F65731, daarna het gemiddelde. F33161 leest 1 tot 4 procent lager, F65731 2 tot 3 procent hoger, F65729 valt samen met het gemiddelde."
+methode = "Plattegrond uit 959-3210 (118 px/m). Deurtjes aan de halzijde x 3565, 3965, 4365 op y 3835 en 3745. Zijschotten x 3765 en 4165 tot de buitendeuren op y 4135. Middenlicht recht over circa 226 px, dan 90 px schuin terug. Hoogten: elk punt gemeten op het vlak van het portaal op F65729, F33161 en F65731, daarna het gemiddelde. Boven 2 m leest F33161 3 tot 4 procent lager en F65731 2 tot 3 procent hoger. F65729 valt samen met het gemiddelde."
 betrouwbaarheid = "A"
 asafstand_m = 3.39
 middenfront_m = 1.92
