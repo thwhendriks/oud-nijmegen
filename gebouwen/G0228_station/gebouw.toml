@@ -107,16 +107,38 @@ deur_hoogte_m = 2.75
 bovenlicht_top_m = 4.65
 bg_raam_breedte_m = 1.9
 bg_raam_dorpel_m = 1.55
-# Bordessen: voor het risaliet 1,3 m diep, daarna vijf treden; voor elke zij-ingang een eigen bordes.
-# De bordessen zijn volgens de kranten pas in 1895 gemaakt; ze staan al op de plattegrond.
-stoep_diepte_m = 4.3
+# Bordessen (959-3210, 118 px/m): vloer tot y -4,37 tussen de plinten van de buitenste penanten, daarna
+# vier optreden van 0,1875 m met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A.
+# Voor elke zij-ingang een eigen bordes. De bordessen zijn volgens de kranten pas in 1895 gemaakt;
+# ze staan al op de plattegrond.
+stoep_diepte_m = 4.37
+stoep_x_m = 4.64
+aantrede_m = 0.36
 zijstoep_diepte_m = 1.6
 zijstoepen_x_m = [[-15.0, -8.6], [8.3, 12.2]]
-treden = 5
+treden = 4
 dakkapellen_x_m = [-10.2, 10.1]
 # Dakkapellen op de zijschilden, afstand vanaf de voorgevel (doorsnede GH, 959-3209).
 zijdakkapellen_y_m = [4.2, 12.3]
 schoorstenen = [[-14.9, 7.0, 13.5, 17.9]]
+# Speklagen: bovenkant boven het trottoir, gelezen op 959-3205 (59 px/m). GN8177 geeft met de geijkte
+# camera dezelfde hoogten binnen 0,15 m. A.
+speklagen_m = [2.32, 3.13, 4.02, 7.18, 8.15, 9.08, 10.0, 10.88, 12.09]
+speklaag_hoogte_m = 0.2
+# Penanten (A1.3): voorarm uit 959-3210 (0,33 m diep), versnijding uit 959-3205. Op de linkerhoek ook
+# een zijarm. Het blok naast het risaliet staat in de hoek van de twee gevels. B.
+penanten = [
+  { x = [-15.3, -14.66], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
+  { x = [-12.04, -11.6], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
+  { x = [-8.84, -8.42], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
+  { x = [-5.86, -5.38], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
+  { x = [5.38, 5.86], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
+  { x = [8.42, 8.84], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
+  { x = [11.47, 11.91], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
+  { x = [14.51, 14.99], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
+]
+zijarm_links = { y = [-0.01, 0.67], uitsteek_m = [0.35, 0.04], versnijding_m = [[10.0, 10.6]] }
+penant_plint = { uitsteek_m = 0.09, hoogte_m = 1.35, schouder_m = 1.52 }
 materiaal = "rode baksteen met speklagen en blokken van lichte natuursteen, hardstenen plint, leien dak"
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178"]
 methode = """
@@ -124,28 +146,64 @@ Afgeleid uit de schaal. Breedte en diepte uit de plattegrond (959-3203): buitenw
 Goot, nok, vensters en deuren uit de voorgevel (959-3205); de vensterassen met hulp/meet_tekening.py (lijnen).
 Het dak is steil (voor en achter ongeveer 60 graden, de kopse kanten 68 graden) met een plat erboven; de
 hoogte van de knik (18,5 m) komt uit de voorgevel, de vorm uit doorsnede GH (959-3209) en het kapplan (959-3204).
-De KLM-luchtfoto 809779 (1930-1940) en GN8177 bevestigen de opzet. De vloer ligt vijf treden boven het trottoir.
+De KLM-luchtfoto 809779 (1930-1940) en GN8177 bevestigen de opzet. De vloer ligt vier optreden boven het trottoir.
 """
 betrouwbaarheid = "A"
 
 [[bouwdeel]]
 naam = "middenrisaliet"
-omschrijving = "Ingangspartij: springt drie meter voor de middenbouw uit, met het tochtportaal, drie hoge halvensters, de wijzerplaat en de topgevel met leeuw. Erachter loopt een dwarsdak tot de topgevel aan het perron."
-x_links_m = -5.6
-x_rechts_m = 5.6
-voorsprong_m = 3.0
-hoogte_lijst_m = 15.1
+omschrijving = "Ingangspartij: springt 2,8 m voor de middenbouw uit tussen penanten met versnijdingen, met het tochtportaal, drie hoge halvensters, de wijzerplaat en de topgevel met leeuw. Erachter loopt een dwarsdak tot de topgevel aan het perron."
+# Buitenkant van de zijwanden en het gevelvlak tussen de penanten (959-3210, 959-3211).
+x_links_m = -5.38
+x_rechts_m = 5.38
+voorsprong_m = 2.8
+# A2.1 Penanten. x, uitsteek en plint uit 959-3210 en 959-3211 (118 px/m); de versnijdingen uit
+# 959-3205 en doorsnede GH. Elke maat geldt gespiegeld om de as. A voor onder, B voor boven.
+penanten = [
+  { x = [4.74, 5.37], uitsteek_m = [0.46, 0.30, 0.05], versnijding_m = [[9.12, 9.66], [10.90, 11.72]] },
+  { x = [1.50, 1.91], uitsteek_m = [0.46, 0.30, 0.05], versnijding_m = [[10.03, 10.59], [11.92, 12.60]] },
+]
+# De zijarm van de buitenste penant: y van het vlak af naar achteren.
+zijarm = { diepte_m = [0.03, 0.65], uitsteek_m = [0.44, 0.25, 0.04], versnijding_m = [[9.12, 9.66], [10.90, 11.72]] }
+penant_plint = { uitsteek_m = 0.09, hoogte_m = 1.35, schouder_m = 1.52 }
+# Getrapte dagkant van de drie ingangen (959-3210): halve breedte en diepte waarop de wang eindigt. B.
+# Bovenaan een segmentboog boven het bovenlicht (F33161, van binnen); hoogte op het oog. C.
+dagkant_m = [[1.25, 0.11], [1.12, 0.18], [1.01, 0.26], [0.93, 0.33], [0.86, 0.39]]
+dagkant_geboorte_m = 5.25
+dagkant_boog_m = 0.5
+# Speklagen: bovenkant, gelezen op 959-3205; GN8177 geeft 8,1/9,0/9,9/10,8 voor dezelfde lagen. A.
+speklagen_m = [2.34, 3.16, 4.04, 7.27, 8.20, 9.11, 10.02, 10.92, 11.92, 13.17]
+speklagen_top_m = [14.25, 15.36, 16.37, 17.37, 18.41, 20.42, 21.39]
+speklaag_hoogte_m = 0.2
+# De topgevel is breder dan de wand eronder en rust aan de zijkant op een kraagsteen (959-3205). Hij ligt
+# ca. 0,1 m voor het vlak tussen de penanten en is 0,5 m dik (GH). B.
+topgevel_x_m = 5.56
+topgevel_voor_m = 0.1
+topgevel_dik_m = 0.42
+kraag_m = [12.8, 13.15]
+hoogte_lijst_m = 15.15
 hoogte_top_m = 22.2
 top_breedte_m = 1.5
+blok_breedte_m = 1.82
+kruisbloem_x_m = 0.74
+schouderpinakel_x_m = 2.87
+schouderblok_x_m = 3.03
 hoogte_blok_m = 23.35
-kruisbloem_top_m = 24.7
-hoogte_bekroning_m = 24.9
-hoogte_leeuw_m = 26.1
+kruisbloem_top_m = 24.95
+hoogte_bekroning_m = 24.8
+hoogte_leeuw_m = 26.3
+# Dwarsdak (doorsnede GH): eigen goot op 13,95, lager dan de voet van de topgevel. De goot loopt 0,55 m
+# achter de voorgevel van de middenbouw door. A voor goot en nok. Een dakvoet die rechtdoor loopt zou boven
+# de topgevel uitsteken; de knik (x, z) volgt daaruit en uit de holle dakvoet van de middenbouw. C.
 hoogte_dwarsnok_m = 22.3
+dwarsdak_goot_m = 13.95
+dwarsdak_half_m = 5.7
+dwarsdak_knik_m = [4.6, 14.75]
+dwarsgoot_achter_m = 0.55
 raamassen_m = [-3.3, 0.0, 3.3]
 raam_breedte_m = 2.25
 raam_dorpel_m = 7.25
-raam_geboorte_m = 11.0
+raam_geboorte_m = 11.4
 raam_boog_m = 1.0
 raam_midden_lager_m = 0.1
 deur_breedte_m = 1.6
@@ -153,38 +211,46 @@ bovenlicht_breedte_m = 1.6
 bovenlicht_dorpel_m = 3.9
 bovenlicht_top_m = 4.65
 # Het ronde venster is de wijzerplaat van een elektrische klok (kranten 1894; F33161 van binnen).
-klok_hoogte_m = 13.25
+klok_hoogte_m = 13.55
+# Middelste venster en roosvenster in één hoge nis: 959-3205 (halve breedte 1,23, geboorte 14,29, kruin 14,83),
+# te zien op GN8177, F33027 en van binnen op F33161. De diepte is op het oog. C.
+roosnis = { breedte_m = 2.46, geboorte_m = 14.29, boog_m = 0.54, diepte_m = 0.2 }
 klok_straal_m = 0.95
-# Venster in elke zijwand van het risaliet (doorsnede GH).
-zijraam = { breedte_m = 1.3, dorpel_m = 8.3, geboorte_m = 11.4, boog_m = 0.6 }
+# Blinde nis in elke zijwand (doorsnede GH; 959-3211 tekent hier een dichte muur met een nis van 0,12 m).
+# hart_m is de afstand voor de voorgevel van de middenbouw. A.
+zijnis = { hart_m = 1.08, breedte_m = 1.21, dorpel_m = 7.07, geboorte_m = 11.75, boog_m = 0.45, diepte_m = 0.125 }
 # Topgevel, alles gemeten op 959-3205 bij 59 pixels per meter.
-fries_onder_top_m = 13.4
-waterlijst_m = 13.65
+fries_onder_top_m = 13.59
+waterlijst_m = 13.92
 middenvak_x_m = 1.65
-fries_boven_top_m = 15.45
-balkonlijst_m = 15.6
-gevelraam_x_m = 1.2
-gevelraam_breedte_m = 0.6
-gevelraam_midden_breedte_m = 0.75
-gevelraam_dorpel_m = 16.1
-gevelraam_geboorte_m = 18.7
-nis_breedte_m = 0.4
-nis_voet_m = 13.85
-nissen = [[4.55, 14.85], [4.0, 15.7], [3.45, 16.4], [2.9, 17.3], [2.25, 18.5]]
-topnis_breedte_m = 0.28
-topnis_voet_m = 20.2
-topnissen = [[0.0, 21.3], [0.45, 21.3], [0.9, 20.9]]
-schouder_x_m = 3.1
-schouder_onder_m = 18.0
-schouder_boven_m = 19.1
-schouder_binnen_x_m = 2.5
-schouderpinakel_top_m = 20.9
+fries_boven_top_m = 15.73
+balkonlijst_m = 15.92
+gevelraam_x_m = 1.15
+gevelraam_breedte_m = 0.72
+gevelraam_midden_breedte_m = 0.93
+gevelraam_dorpel_m = 16.3
+gevelraam_geboorte_m = 19.42
+nis_breedte_m = 0.48
+nis_voet_m = 14.25
+nissen = [[4.43, 14.95], [3.88, 15.55], [3.31, 16.55], [2.72, 17.55], [2.15, 18.6]]
+topnis_breedte_m = 0.3
+topnis_voet_m = 20.48
+topnissen = [[0.0, 21.67], [0.43, 21.67], [0.84, 21.1]]
+# De schuine zijden beginnen op 4,5 m uit de as, naast de dierfiguur, en lopen onder 62 graden op
+# (959-3205). GN8177 geeft 61 graden. Tot #39 begonnen ze op de hoek, onder 49 graden. A.
+voet_x_m = 4.5
+schouder_x_m = 2.82
+schouder_onder_m = 18.37
+schouder_boven_m = 19.25
+schouder_binnen_x_m = 2.3
+schouderpinakel_top_m = 21.1
 dak_diepte_m = 15.5
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178", "GN11218", "F33027", "F33161"]
 methode = """
-Afgeleid uit de schaal. Breedte 11,2 m en uitsprong 3,0 m uit de plattegrond (959-3203: voorvlak van de
-penanten 3,05 m voor de voorgevel), doorsnede GH (959-3209: 2,6 tot 3,0 m) en het kapplan (959-3204: 2,7 m).
-Tot ronde 10 stond hier 1,2 m, afgeleid uit twee schuine foto's; die proef was te zwak (de camera ving het
+Afgeleid uit de schaal. Uitsprong 2,8 m tot het vlak tussen de penanten: 2,77 tot 2,86 m op 959-3210,
+2,80 tot 2,82 m op 959-3211 en 2,72 m op doorsnede GH (959-3209). De voorkant van de penanten ligt op 3,25 m.
+Breedte 10,76 m tussen de buitenkanten van de zijwanden (959-3210, 959-3211). Tot #39 stond hier 3,0 m,
+zonder penanten. Tot ronde 10 stond hier 1,2 m, afgeleid uit twee schuine foto's; die proef was te zwak (de camera ving het
 verschil op). De luchtfoto 809779 laat het risaliet duidelijk ver uitspringen, met een eigen dwarsdak.
 Alle hoogten van de topgevel uit de voorgevel (959-3205), gemeten bij 59 pixels per meter: lijst 15,1 m,
 schouders met pinakel op 18,0 tot 19,1 m, top van het metselwerk 22,2 m, bekroning tot 24,9 m, leeuw tot 26,1 m.
@@ -244,10 +310,10 @@ omschrijving = "Leigedekte kap van Amerikaans grenen, aan de gevel op consoles. 
 hoogte_muur_m = 6.75
 hoogte_rand_m = 5.05
 uitsteek_m = 3.8
-uitsteek_midden_m = 3.8
-uitsteek_zij_midden_m = 2.8
-midden_x_links_m = -5.6
-midden_x_rechts_m = 5.6
+uitsteek_midden_m = 4.0
+uitsteek_zij_midden_m = 3.02
+midden_x_links_m = -5.38
+midden_x_rechts_m = 5.38
 klok_hoogte_m = 5.90
 klok_straal_m = 0.435
 klok_uren = 1
@@ -255,9 +321,9 @@ klok_minuten = 0
 leirijen = 23
 rand_stap_m = 0.11
 rand_hoogte_m = 0.265
-consoles_midden_m = [-5.0, -1.65, 1.65, 5.0]
-consoles_links_m = [-14.8, -11.55, -8.42, -5.95]
-consoles_rechts_m = [5.95, 8.42, 11.55, 14.8]
+consoles_midden_m = [-5.05, -1.7, 1.7, 5.05]
+consoles_links_m = [-14.98, -11.82, -8.63, -5.62]
+consoles_rechts_m = [5.62, 8.63, 11.69, 14.75]
 console_voet_m = 3.64
 console_breedte_m = 0.21
 spoorafstand_m = 0.46
@@ -1810,25 +1876,31 @@ betrouwbaarheid = "C"
 naam = "GN8177"
 foto = "GN8177"
 beeld_px = [3972, 2688]
-positie_m = [-9.62, -45.67, 1.70]
-kijk_graden = [73.70, 10.86, 0.00]   # richting (90 = recht op de gevel), helling, rol
-brandpunt_mm = 26.95               # bij een beeldbreedte van 36 mm
+positie_m = [-11.68, -48.16, 1.70]
+kijk_graden = [72.34, 10.34, -0.25]   # richting (90 = recht op de gevel), helling, rol
+brandpunt_mm = 28.66               # bij een beeldbreedte van 36 mm
 ijkpunten = [
-  [1815, 355, "top.leeuw"], [1812, 600, "top.punt"], [735, 1140, "midden.goot_links"],
-  [2640, 630, "toren.spits"], [2646, 1012, "toren.goot"], [2640, 420, "toren.top"],
-  [1807, 1130, "klok.midden"], [1876, 1597, "luifel.klok"],
-  [885, 1250, "raam1.top"], [1095, 1260, "raam2.top"], [1305, 1270, "raam3.top"],
+  [1815, 355, "top.leeuw"], [735, 1140, "midden.goot_links"], [1807, 1130, "klok.midden"],
+  [2640, 630, "toren.spits"], [2646, 1012, "toren.goot"], [2640, 420, "toren.top"], [1876, 1597, "luifel.klok"],
   [1590, 1195, "raam4.top"], [2015, 1215, "raam6.top"], [2348, 1330, "raam8.top"], [2518, 1335, "raam9.top"],
   [3277, 1286, "rv.pinakel"], [3582, 1212, "rp.nok_achter"],
+  # Druiplijst onder de versnijding van de penanten: scherpe hoeken, op 1 à 2 px te lezen.
+  [971, 1344, "penant2.l"], [999, 1344, "penant2.r"], [1193, 1354, "penant3.l"], [1223, 1354, "penant3.r"],
+  [2287, 1405, "penant6.r"], [2433, 1414, "penant7.l"], [2462, 1414, "penant7.r"],
+  [1503, 1398, "risaliet.penant1.links1a"], [1503, 1282, "risaliet.penant1.links2a"],
+  [1693, 1351, "risaliet.penant2.links1b"], [1723, 1351, "risaliet.penant2.links1a"],
+  [1693, 1232, "risaliet.penant2.links2b"], [1722, 1232, "risaliet.penant2.links2a"],
+  [1918, 1362, "risaliet.penant2.rechts1a"], [1943, 1362, "risaliet.penant2.rechts1b"],
+  [1918, 1245, "risaliet.penant2.rechts2a"], [1940, 1245, "risaliet.penant2.rechts2b"],
 ]
 
 [[standpunt]]
 naam = "F33007"
 foto = "F33007"
 beeld_px = [1881, 1315]
-positie_m = [25.31, -72.10, 1.70]
-kijk_graden = [113.67, 4.65, 0.00]
-brandpunt_mm = 35.29
+positie_m = [26.74, -73.31, 1.70]
+kijk_graden = [114.25, 4.64, 0.00]
+brandpunt_mm = 36.19
 ijkpunten = [
   [1046, 202, "top.leeuw"], [1046, 300, "top.punt"], [1471, 200, "toren.spits"], [1471, 105, "toren.top"],
   [1476, 385, "toren.goot"], [1478, 490, "toren.kraag"], [765, 560, "midden.goot_links"],

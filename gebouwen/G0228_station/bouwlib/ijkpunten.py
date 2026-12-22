@@ -15,8 +15,8 @@ def punten(D):
     P = {
         "top.leeuw": (0, -rv, r["hoogte_leeuw_m"]),
         "top.punt": (0, -rv, r["hoogte_top_m"]),
-        "risaliet.lijst_links": (r["x_links_m"], -rv, r["hoogte_lijst_m"]),
-        "risaliet.lijst_rechts": (r["x_rechts_m"], -rv, r["hoogte_lijst_m"]),
+        "risaliet.lijst_links": (-r["topgevel_x_m"], -rv, r["hoogte_lijst_m"]),
+        "risaliet.lijst_rechts": (r["topgevel_x_m"], -rv, r["hoogte_lijst_m"]),
         "risaliet.voet_links": (r["x_links_m"], -rv, 0),
         "risaliet.voet_rechts": (r["x_rechts_m"], -rv, 0),
         "klok.midden": (0, -rv, r["klok_hoogte_m"]),
@@ -36,8 +36,17 @@ def punten(D):
         "luifel.rand_rechts": (t["x_m"] - t["straal_m"], -l["uitsteek_m"], l["hoogte_rand_m"]),
         "luifel.muur_links": (m["x_links_m"], 0, l["hoogte_muur_m"]),
         "luifel.klok": (0, -rv - l["uitsteek_midden_m"], l["klok_hoogte_m"]),
-        "stoep.voet_midden": (0, -m["stoep_diepte_m"] - 0.32 * (m["treden"] - 1), 0),
+        "stoep.voet_midden": (0, -m["stoep_diepte_m"] - m["aantrede_m"] * (m["treden"] - 1), 0),
     }
+    # Druiplijst onder de versnijding van de penanten: scherpe hoeken, op de foto goed aan te wijzen.
+    for i, a in enumerate(m["penanten"]):
+        for k, x in zip("lr", a["x"]):
+            P[f"penant{i + 1}.{k}"] = (x, -a["uitsteek_m"][0], a["versnijding_m"][0][0])
+    for i, a in enumerate(r["penanten"]):
+        for j, (z0, _) in enumerate(a["versnijding_m"]):
+            for s, kant in ((-1, "links"), (1, "rechts")):
+                for k, x in zip("ab", a["x"]):
+                    P[f"risaliet.penant{i + 1}.{kant}{j + 1}{k}"] = (s * x, -rv - a["uitsteek_m"][j], z0)
     for i, a in enumerate(m["raamassen_links_m"] + r["raamassen_m"] + m["raamassen_rechts_m"]):
         vooruit = -rv if a in r["raamassen_m"] else 0
         top = (r["raam_geboorte_m"] + r["raam_boog_m"]) if a in r["raamassen_m"] else (m["raam_geboorte_m"] + m["raam_boog_m"])
