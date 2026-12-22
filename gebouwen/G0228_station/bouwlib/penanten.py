@@ -141,8 +141,10 @@ def _omtrek(x0, x1, y0, y1, r, r_achter=0.0, n=5):
     return pad
 
 
-def bordes(B, x0, x1, y_muur, y_voor, vloer, n, aantrede, y_treden=None, stralen=(.13, .17, .2, .2)):
-    """Bordes met n optreden en afgeronde hoeken. y_treden: hier sluiten de treden aan (de plint)."""
+def bordes(B, x0, x1, y_muur, y_voor, vloer, n, aantrede, y_treden=None, opzij=None, stralen=(.13, .17, .2, .2)):
+    """Bordes met n optreden en afgeronde hoeken. y_treden: hier sluiten de treden aan (de plint).
+    opzij: aantrede aan de zijkanten, als die anders is dan aan de voorkant."""
+    opzij = aantrede if opzij is None else opzij
     if y_treden is None:
         y_treden = y_muur
     rond = B.detail >= 2
@@ -150,7 +152,7 @@ def bordes(B, x0, x1, y_muur, y_voor, vloer, n, aantrede, y_treden=None, stralen
         a = aantrede * k
         z = vloer * (n - k) / n
         laatste = rond and k == n - 1 and y_treden != y_muur
-        pad = _omtrek(x0 - a, x1 + a, y_muur if k == 0 else y_treden, y_voor - a,
+        pad = _omtrek(x0 - opzij * k, x1 + opzij * k, y_muur if k == 0 else y_treden, y_voor - a,
                       stralen[min(k, len(stralen) - 1)] if rond else 0,
                       stralen[-1] if laatste else 0, 5 if fijn(B) else 2)
         B.vlak("hardsteen", [(x, y, z) for x, y in pad])

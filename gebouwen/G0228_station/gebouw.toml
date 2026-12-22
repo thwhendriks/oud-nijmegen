@@ -114,8 +114,12 @@ bg_raam_dorpel_m = 1.55
 stoep_diepte_m = 4.37
 stoep_x_m = 4.64
 aantrede_m = 0.36
-zijstoep_diepte_m = 1.6
-zijstoepen_x_m = [[-15.0, -8.6], [8.3, 12.2]]
+# Zijbordessen, vloer zonder de treden. Rechts en diepte uit 959-3210 (8,94-11,59; 1,52 vanaf de muur) en 959-3205
+# (8,91-11,47). Links de brede stoep met twee deuren van 959-3205; 959-3210 tekent daar een smalle (-11,52 tot -8,89),
+# zie beslispunt 0.1.3. De treden zijn opzij smaller dan aan de voorkant: 0,29 tegen 0,36 m. A.
+zijstoep_diepte_m = 1.52
+zijstoep_aantrede_opzij_m = 0.29
+zijstoepen_x_m = [[-14.65, -8.9], [8.93, 11.53]]
 treden = 4
 dakkapellen_x_m = [-10.2, 10.1]
 # Dakkapellen op de zijschilden, afstand vanaf de voorgevel (doorsnede GH, 959-3209).

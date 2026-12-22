@@ -310,7 +310,8 @@ def middenbouw(B, D):
         penanten.bordes(B, xm - m["stoep_x_m"], xm + m["stoep_x_m"], -rv + r["dagkant_m"][-1][1],
                         -m["stoep_diepte_m"], vl, n, aan, y_treden=-rv - p)
         for (x0, x1) in m.get("zijstoepen_x_m", []):
-            penanten.bordes(B, x0, x1, 0, -m.get("zijstoep_diepte_m", 1.6), vl, n, aan)
+            penanten.bordes(B, x0, x1, 0, -m["zijstoep_diepte_m"], vl, n, aan,
+                            opzij=m["zijstoep_aantrede_opzij_m"])
 
     # ---- risaliet met topgevel
     B.kies("middenrisaliet")

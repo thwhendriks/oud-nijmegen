@@ -1759,6 +1759,7 @@ verschillen. De snede op 2 m ligt dus op 959-3210 en niet op 959-3203, anders da
 - De schuine zijde van de topgevel loopt onder 62 graden (3205; GN8177 geeft 61), vanaf een vlakke voet. Dat was 49 graden.
 - Hoge vensters, friezen, roosvenster en speklagen lagen 0,1 tot 0,4 m te laag. Ze volgen nu 959-3205.
 - Het roosvenster en het middelste hoge venster liggen samen in één boognis (3205, GN8177, F33027, F33161).
+- De zijbordessen lagen 0,6 m te dicht bij het risaliet. Vloer en treden volgen nu 959-3210 (rechts) en 959-3205 (links).
 - De middenbouw (A1.3) kreeg zijn eigen penanten met versnijding, en speklagen op de gemeten hoogten.
 
 **Camera's.** GN8177 is opnieuw geijkt met zeventien hoeken van de penanten. Die liggen nu op 0,05 tot 0,15 m van de foto. F33007
