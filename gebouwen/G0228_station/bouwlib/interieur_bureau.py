@@ -70,7 +70,7 @@ def windvang(B, p):
         delen = [(h0, .028), (h0+.035, .021), (h1-.31, .021), (h1-.29, .032), (h1-.25, .017),
                  (h1-.17, .031), (h1-.05, .018), (h1, .033)]
         for (ha, ra), (hb, rb) in zip(delen, delen[1:]):
-            B.ring("lijst", x, yy, ra, vloer+ha, rb, vloer+hb, 3, a-pi/2, a+pi/2)
+            B.ring("lijst", x, yy, ra, vloer+ha, rb, vloer+hb, 4, a-pi/2, a+pi/2)
 
     def vak(lijn, i, t0, t1, n=2, hart=None, breedte=licht, sier=True):
         """Vak met n lichten: panelen, glas met een roede, regel met lijst en bovenlichten."""
@@ -126,7 +126,7 @@ def windvang(B, p):
     # Kroon: lijst, tandlijst, lijst, fries en kantelen met een schuin aflopende gleuf.
     front.profiel("lijst", [(.02, voet), (.100, voet), (.100, voet+.030), (.085, voet+.045), (.085, tand),
                             (.140, tand+.012), (.152, tand+.030), (.152, lijst-.022), (.128, lijst),
-                            (.128, fries), (.050, fries+.040), (.050, lijst+.02)])
+                            (.128, fries), (.050, fries+.075), (.050, lijst+.02)])
     for i, l in enumerate(front.l):
         n = max(1, round(l/steek))
         for k in range(n+1):
@@ -148,12 +148,19 @@ def windvang(B, p):
         vak(schot, 0, q1+half, q2-half, 1, sier=False)
         schot.blok("eiken", 0, q2+half, schot.l[0], 0, voet, -.045, .045)
 
-    # Dak achter de kantelen en een plafond binnenin.
+    # Plankendak achter de kantelen (959-3211) en een plafond binnenin.
     voor = [(x-midden, yy) for x, yy, _ in [front.p(0, 0, 0, .051)]+[front.p(i, front.l[i], 0, .051) for i in range(5)]]
     for (x0, y0), (x1, y1) in zip(voor, voor[1:]):
-        dak = [(midden+x0, p.v), (midden+x1, p.v), (midden+x1, y1), (midden+x0, y0)]
-        B.vlak("eiken", [(*q, vloer+lijst+.025) for q in dak])
-        B.vlak("eiken", [(*q, vloer+voet+.004) for q in reversed(dak)])
+        plafond = [(midden+x0, p.v), (midden+x1, p.v), (midden+x1, y1), (midden+x0, y0)]
+        B.vlak("eiken", [(*q, vloer+voet+.004) for q in reversed(plafond)])
+    (_, (x1, y1), (x2, y2)), naad = voor[:3], .004
+    for a, e in ((p.v, y1), (y1, y2)):
+        n = max(1, round((e-a)/g["dakplank_m"]))
+        for k in range(n):
+            q0, q1 = a+(e-a)*k/n+naad, a+(e-a)*(k+1)/n-naad
+            r0, r1 = (breed if q < y1 else -x1+(x1-x2)*(q-y1)/(y2-y1) for q in (q0, q1))
+            B.vlak("eiken", [(midden-r0, q0, vloer+lijst+.025), (midden+r0, q0, vloer+lijst+.025),
+                             (midden+r1, q1, vloer+lijst+.025), (midden-r1, q1, vloer+lijst+.025)])
 
 
 def loketten(B, p):

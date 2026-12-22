@@ -160,17 +160,19 @@ glas_m = [0.865, 2.07]
 roede_m = 1.18
 regellijst_m = [2.17, 2.25]
 bovenlicht_m = [2.33, 2.84]
-kroon_m = [3.0, 3.13, 3.20, 3.335]
+kroon_m = [3.0, 3.13, 3.20, 3.30]
 hoogte_m = 3.44
 # kantelen: afstand hart op hart, breedte van de gleuf, dikte van de kroon
 kanteel_m = [0.149, 0.04, 0.085]
 tand_m = 0.06
+dakplank_m = 0.155
 
 [windvang.verantwoording]
 stijlen = { velden = "stijl_m, zijstijlen_m, zijeinde_m, schotstijlen_m", bron = "HUA 959-3210", methode = "Gearceerde stijlen, 118 px/m. Zijfront x 2,53-2,65, 4,14-4,27 en 4,97-5,04 m uit de as. Op F33161 staat de stijl van 2,59 m op 2,62 m", betrouwbaarheid = "A" }
 lichten = { velden = "bladhart_m, licht_m, licht_schuin_m, roedestijl_m", bron = "HUA 959-3210, F33161 en F65729", methode = "959-3210 tekent twee lichten per blad en per vak, drie in de schuine kant. Breedte uit F33161, dat het portaal bijna recht van voren toont: lichten 0,24-0,26 m, stijltje 0,07-0,09 m", betrouwbaarheid = "B" }
 hoogten = { velden = "glas_m, roede_m, regellijst_m, bovenlicht_m, hoogte_m", bron = "F65729, F33161 en F65731", methode = "Bovenkant kantelen 3,44 / 3,31 / 3,54 m, bovenlicht 2,33-2,84 / 2,26-2,74 / 2,38-2,90 m, onderlicht 0,865-2,07 / 0,875-2,015 / 0,86-2,12 m, roede 1,18 / 1,185 / 1,20 m", betrouwbaarheid = "B" }
-kroon = { velden = "kroon_m, kanteel_m, tand_m", bron = "F65729 en F65731", methode = "Lichte lijnen van de lijst op 3,155 en 3,195 m. Kantelen op F65729 0,149 m hart op hart, gleuf 0,04 m. Op F65731 passen 2,5 tandjes op een kanteel. De kroon steekt op F65729 0,13 m voorbij het zijeinde. De dikte is geschat naar de gleuven op F65731", betrouwbaarheid = "B" }
+kroon = { velden = "kroon_m, kanteel_m, tand_m", bron = "F65729 en F65731", methode = "Lichte lijnen van de lijst op 3,155 en 3,195 m. Kantelen op F65729 0,149 m hart op hart, gleuf 0,04 m breed, doorkijk tot 3,37 m en van voren zichtbaar tot 3,30 m. Op F65731 passen 2,5 tandjes op een kanteel. De kroon steekt op F65729 0,13 m voorbij het zijeinde. De dikte is geschat naar de gleuven op F65731", betrouwbaarheid = "B" }
+dak = { velden = "dakplank_m", bron = "HUA 959-3211", methode = "Planken evenwijdig aan de gevel, 18 px per plank, 118 px/m. De hoogte van het dak achter de kroon is geschat", betrouwbaarheid = "B" }
 panelen = { velden = "paneel_m", bron = "F65729 en F65731", methode = "Dichte panelen onder elk licht, op F65729 vaag te zien tussen 0,33 en 0,65 m. De randen zijn geschat", betrouwbaarheid = "C" }
 
 [lambrisering]
