@@ -14,6 +14,7 @@ Aanpak (zie three/LOGBOEK_THREE.md):
 Uitvoer in <uit>/: buiten.glb, binnen.glb (en *_licht.glb), texturen als PNG, rondom-beelden en
 scene.json met alles wat de kijker nodig heeft. three/gereedschap/pak.mjs maakt er de site van.
 """
+import fnmatch
 import hashlib
 import json
 import math
@@ -519,12 +520,19 @@ PLAT = 0.7     # |nz| daarboven: vlak ligt (vloer, dakvlak plat): u = x, v = y
 
 def detail_uv(gr, coord):
     """UV-laag 'Detail' in meters, zoals de procedurele materialen hun patroon leggen: u = x + y, v = z
-    (gevels, ook schuine daken), of u = x, v = y (wat plat ligt). Voor 'patroon': het verband zelf."""
+    (gevels, ook schuine daken), of u = x, v = y (wat plat ligt). Voor 'patroon': het verband zelf; voor
+    'steen': de laag van de bestrating (omgeving/bestrating.py)."""
     me = gr["ob"].data
     n = len(me.loops)
     if n == 0:
         return
     laag = me.uv_layers.get("Detail") or me.uv_layers.new(name="Detail")
+    if coord == "steen" and "Steen" in me.uv_layers:
+        # de bestrating heeft haar eigen laag: meters langs de rij en van rij naar rij, per vak gedraaid
+        uv = np.empty(n * 2, dtype=np.float32)
+        me.uv_layers["Steen"].data.foreach_get("uv", uv)
+        me.uv_layers["Detail"].data.foreach_set("uv", uv)
+        return
     if coord == "patroon" and "Patroon" in me.attributes:
         co = np.empty(n * 3, dtype=np.float32)
         me.attributes["Patroon"].data.foreach_get("vector", co)
@@ -568,13 +576,18 @@ def glas_uv(gr):
 
 
 def vlak_uv(gr, px):
-    """Voor een vloer die plat ligt (de tegelvloer): de lichtkaart-UV recht van boven, de hele kaart gevuld."""
+    """Voor één plat vlak: de lichtkaart-UV recht van boven (de tegelvloer), of recht van voren als het vlak
+    staat (de papieren van het plaatskaartenbureau). De hele kaart is gevuld."""
     me = gr["ob"].data
     vi = np.empty(len(me.loops), dtype=np.int32)
     me.loops.foreach_get("vertex_index", vi)
     pos = np.empty(len(me.vertices) * 3, dtype=np.float32)
     me.vertices.foreach_get("co", pos)
     pos = pos.reshape(-1, 3)[vi]
+    normaal = sum((p.normal * p.area for p in me.polygons), Vector()).normalized()
+    if abs(normaal.z) < 0.5:
+        opzij = Vector((0, 0, 1)).cross(normaal).normalized()
+        pos = np.stack([pos @ np.array(opzij, dtype=np.float32), pos[:, 2]], axis=1)
     lo, hi = pos[:, :2].min(axis=0), pos[:, :2].max(axis=0)
     rand = 4.0 / px
     uv = rand + (pos[:, :2] - lo) / np.maximum(hi - lo, 1e-6) * (1 - 2 * rand)
@@ -990,13 +1003,13 @@ def eigenschappen(mat):
     return uit
 
 
-def _naadloos(a, n_u, n_v):
+def _naadloos(a, n_u, n_v, rand=0.3):
     """a: bakbeeld van 2 x 2 tegels (rij 0 = onder). Geeft één naadloze tegel: aan de randen loopt het
-    beeld over in de tegel ernaast, die hetzelfde patroon heeft maar andere ruis."""
+    beeld over in de tegel ernaast, die hetzelfde patroon heeft maar andere ruis. rand: over welk deel."""
     h, w = a.shape[:2]
     th, tw = h // 2, w // 2
 
-    def weging(n, rand=0.3):
+    def weging(n):
         t = (np.arange(n) + 0.5) / n
         x = np.clip(t / rand, 0, 1)
         return (x * x * (3 - 2 * x)).astype(np.float32)
@@ -1162,6 +1175,11 @@ def bak_tegel(scene, bakker, mat, maat, coord, px, samples, plat, map_uit):
     if coord == "patroon":
         at = me.attributes.new("Patroon", "FLOAT_VECTOR", "CORNER")
         at.data.foreach_set("vector", [0, 0, 0, 2 * W, 0, 0, 2 * W, 2 * H, 0, 0, 2 * H, 0])
+    if coord == "steen":
+        steen = me.uv_layers.new(name="Steen")
+        steen.data.foreach_set("uv", [0, 0, 2 * W, 0, 2 * W, 2 * H, 0, 2 * H])
+        me.uv_layers["UVMap"].active = True
+        me.uv_layers["UVMap"].active_render = True
     me.materials.append(mat)
     ob = bpy.data.objects.new("tegelvlak", me)
     scene.collection.objects.link(ob)
@@ -1171,9 +1189,11 @@ def bak_tegel(scene, bakker, mat, maat, coord, px, samples, plat, map_uit):
     nor = bakker.beeld(ob, "NORMAL", None, groot, "UVMap", samples, marge=0, normaal=True)[..., :3]
     bpy.data.objects.remove(ob)
     bpy.data.meshes.remove(me)
-    k = _naadloos(kleur, 2, 2)
-    r = _naadloos(ruw, 2, 2)
-    n = _naadloos(nor * 2 - 1, 2, 2)
+    # Geen twee keien zijn even lang: in een brede overgang zie je dan twee voegen door elkaar. Houd hem smal.
+    rand = 0.07 if coord == "steen" else 0.3
+    k = _naadloos(kleur, 2, 2, rand)
+    r = _naadloos(ruw, 2, 2, rand)
+    n = _naadloos(nor * 2 - 1, 2, 2, rand)
     n /= np.maximum(np.linalg.norm(n, axis=2, keepdims=True), 1e-6)
     gem = k.reshape(-1, 3).mean(axis=0)
     gem_r = float(r.mean())
@@ -1387,7 +1407,8 @@ def maak(g, a, hier):
     actief = [gr for gr in groepen.values() if not gr.get("weg")]
 
     # UV's
-    uniek = cfg.get("uniek", {})
+    # met jokerteken: elk papier van het plaatskaartenbureau heeft een eigen materiaal (mededeling_*)
+    uniek = {gr["mat"]: v for gr in actief for k, v in cfg.get("uniek", {}).items() if fnmatch.fnmatch(gr["mat"], k)}
     coords = cfg["tegel"].get("coord", {})
     for gr in actief:
         if gr["soort"] == "glas":
@@ -1400,7 +1421,8 @@ def maak(g, a, hier):
             if gr["zone"] == "buiten" and gr["mat"] in ("kassei", "trottoir"):
                 dicht = lc.get("lm_px_per_m_plein", dicht)      # fijn genoeg voor de plassen
             if gr["mat"] in uniek:
-                vlak_uv(gr, 1024)
+                opp = sum(p.area for p in gr["ob"].data.polygons)
+                vlak_uv(gr, 1024 if opp > 10 else lc["lm_min_px"])      # een vel papier heeft aan 64 px licht genoeg
             else:
                 lm_uv(gr, dicht, lc["lm_min_px"], lc["lm_max_px"])
 
@@ -1450,7 +1472,7 @@ def maak(g, a, hier):
             if gr["mat"].startswith("lei_spits_") and "lei_spits" in bpy.data.materials:
                 bakmat = bpy.data.materials["lei_spits"]
             maat = tc["maat_m"].get(bakmat.name, tc["standaard_m"])
-            plat = gr["mat"] in ("kassei", "trottoir", "zink", "tegel", "perron")
+            plat = gr["mat"] in ("kassei", "trottoir", "trottoirband", "zink", "tegel", "perron")
             coord = coords.get(gr["mat"], "gevel")
             # Tegels veranderen zelden: bewaard in three/cache/tegels (niet in git), met als sleutel een hash
             # van de knopen van het materiaal en de bakinstellingen. THREE_TEGELS_OPNIEUW=1 bakt alles opnieuw.

@@ -60,8 +60,12 @@ lei = [2.0, 1.98]
 lei_spits = [2.0, 1.98]
 luifeldak = [2.08, 1.92]
 dakpan = [1.76, 1.8]
-kassei = [1.52, 1.5]
+# Bestrating ([omgeving.bestrating.steen] in gebouw.toml): een heel aantal stenen en een even aantal rijen
+# (halfsteensverband), zodat het verband over de naad doorloopt. Een bandstuk is 1,45 m.
+kassei = [1.55, 1.6]
 trottoir = [1.8, 1.8]
+trottoirband = [2.9, 1.45]
+bandvoet = [2.9, 1.45]
 zink = [1.95, 2.0]
 natuursteen = [1.6, 1.6]
 hardsteen = [1.6, 1.6]
@@ -73,8 +77,13 @@ luifelhout = [1.0, 1.0]
 luifelrand = [1.0, 1.0]
 
 [tegel.coord]
-# Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters) of "patroon" (het verband).
+# Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters), "patroon" (het verband) of "steen" (de laag
+# van de bestrating, die per vak de rijrichting volgt).
 rib = "patroon"
+kassei = "steen"
+trottoir = "steen"
+trottoirband = "steen"
+bandvoet = "steen"
 
 [uniek]
 # Materialen met een eigen indeling die niet herhaalt: de tegelvloer van de hal met biezen en loopsporen.
@@ -83,9 +92,11 @@ tegel = 160.0
 # De leien van de pleinluifel liggen in rijen op vaste hoogte boven de dakrand (materialen.lei, luifel=...):
 # een herhalende tegel zou de rijen laten verspringen. Op het dak zelf gebakken.
 luifeldak = 120.0
+# De borden, affiches en papieren van het plaatskaartenbureau: de tekst hangt aan een vaste plek in de hal.
+"mededeling_*" = 2000.0
 
 [glas]
-materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas"]
+materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas", "glas_loket"]
 
 [detail]
 # Detailniveaus per blok (gereedschap/niveaus.mjs en web/niveaus.js), voor groepen met licht per hoekpunt.

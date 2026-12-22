@@ -14,7 +14,7 @@ def bouw(g, detail=2):
     """Geeft (scene, buiten, binnen, plan). buiten en binnen: naam -> object."""
     from . import geo, station, omgeving, materialen, render
     from . import interieur, interieur_gewelf, interieur_bogen, interieur_inrichting, interieur_materialen
-    from . import interieur_detail, interieur_uitvoer, uitvoer
+    from . import interieur_detail, interieur_uitvoer, uitvoer, plaatskaartenbureau
 
     t0 = time.time()
     scene = render.leeg_scene()
@@ -43,6 +43,7 @@ def bouw(g, detail=2):
         if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten"):
             interieur_detail.polijst(ob.data)
     interieur_detail.beeldhouwwerk(binnen, p, False)
+    plaatskaartenbureau.snijwerk(binnen, p, False)      # wachtrijhekken en kuif: losse stukken die zich herhalen
     bpy.context.view_layer.update()
     # het patroon van tegels en lood uit de UV-laag 'Verband' naar een eigen attribuut (zoals bij --web)
     interieur_uitvoer.proefdruk(binnen)
