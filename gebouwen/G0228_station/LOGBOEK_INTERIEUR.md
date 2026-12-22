@@ -579,3 +579,19 @@ penanten, met een krulleuning, en vijf losse op de loketassen, met een houten le
 - **Nieuwe maten:** `hek_hoogte_m`, `beugel_hoogte_m`, `beugel_breedte_m` en `beugel_hart_m` in `interieur.toml`.
 - **Andere bestanden:** `plaatskaartenbureau/__init__.py` (de hekken als instanties plaatsen).
 - 5.768 driehoeken in de kijker (budget 8.000).
+
+## 22 december 2026 · Claude (Claude Code) · B1.7.8 mededelingen (issue 23)
+
+De zeven gelijke borden met zwarte strepen zijn vervangen door de papieren van F65730: vijf borden aan de penanten, één
+affiche van twee vellen voor loket 4 en negen papieren achter het glas.
+
+- **Plek en maat:** gemeten op F65730, door elke hoek terug te rekenen naar het vlak van de pui of het glas. Er hangt
+  geen bord aan de zesde penant en geen bij de hoekloketten; het model had die wel.
+- **Teksten:** eigen werk in de spelling van vóór 1947, gemaakt met `texturen/mededelingen/maak.py`. Alleen de koppen
+  "Bericht aan het publiek" en "KINDEREN" staan zo op de foto. Alle inhoud is een aanname.
+- **Diepte:** de borden hangen op de foto 4 cm dieper dan in het model. Daar steekt ook de pilaster minder ver naar voren
+  dan op 959-3210 (0,07 in plaats van 0,11 m). Het model volgt het blad. Zie de open vraag in het verslag bij issue 15.
+- **Papieren achter het glas:** rechts afgesneden door de stijl ervoor, en dus breder dan ze op de foto lijken.
+- **Andere bestanden:** de README van het bureau (status en bestandenlijst).
+- 152 driehoeken in de kijker (was 1.092, budget 300) en 0,2 MB beeld (budget 1 MB). De kijker laadt die beelden niet:
+  de tekst wordt meegebakken.

@@ -74,8 +74,8 @@ aangevuld door Claude.
 - Code: de map `bouwlib/plaatskaartenbureau/`, met één bestand per onderdeel (zie onder). `loketten()` in
   `bouwlib/interieur_bureau.py` roept die aan. Hulpfuncties `paneel`, `glasdeur` en `kroon` staan in
   `bouwlib/interieur_inrichting.py`. Maten in `interieur.toml` [loketten].
-- Bestaat: loketten, legblad, zes vaste en vijf losse wachtrijhekken, een lessenaar bij het hoekloket en een
-  gesneden kuif op de kap.
+- Bestaat: loketten, legblad, zes vaste en vijf losse wachtrijhekken, vijf borden, een affiche en negen papieren, een lessenaar
+  bij het hoekloket en een gesneden kuif op de kap.
 
 **Voor parallel werk:** elk onderdeel heeft een eigen bestand met een functie `bouw(B, h)`. `h` is de
 gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens en het hart van elk vak
@@ -90,7 +90,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 | `kuif.py` | B1.7.5, staat op de ribben van `kap.py` |
 | `legblad.py` | B1.7.6 |
 | `wachtrijhekken.py` | B1.7.7 |
-| `mededelingen.py` | B1.7.8, met de zeven borden die er al waren |
+| `mededelingen.py` | B1.7.8; de teksten staan in `texturen/mededelingen/` |
 
 ## Onderdelen
 
@@ -104,7 +104,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 | B1.7.5 | Kuif | [dossier](B1.7.5_kuif.md) | gedaan, van hout |
 | B1.7.6 | Legblad van marmer | [dossier](B1.7.6_legblad.md) | gedaan |
 | B1.7.7 | Wachtrijhekken | [dossier](B1.7.7_wachtrijhekken.md) | gedaan |
-| B1.7.8 | Mededelingen en affiches | [dossier](B1.7.8_mededelingen.md) | open |
+| B1.7.8 | Mededelingen en affiches | [dossier](B1.7.8_mededelingen.md) | gedaan, teksten zijn een aanname |
 
 Volgorde: B1.7.0, dan B1.7.1 (de vaste maten), dan de rest tegelijk. Eén agent voegt samen en toetst het
 geheel tegen 959-3210 en F65730.
