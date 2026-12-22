@@ -49,6 +49,9 @@ class Vak:
 
     def __init__(self, k, m, lang, noord=False):
         self.k, self.m, self.lang = k, m, lang
+        # Het webmodel ziet een ruit als dichte wand en haalt weg wat erachter zit. Daar blijft het glas dus weg,
+        # met het kleine werk dat van het plein af niet te zien is.
+        self.licht = getattr(k.B, "web", False)
         self.d = k.gedraaid(0)                      # doorsnede: a = c, b = hoogte, c = u
         half = m["opening_m"]
         om = lambda u: 2 * m["knoop_boven_m"][-1] - u
@@ -69,7 +72,8 @@ class Vak:
         for o in self.openingen:
             self.raam(*o)
         self.vakwerk()
-        self.raat()
+        if not self.licht:
+            self.raat()
         self.dorpel()
 
     def lengte(self, omtrek, u0, u1, mat=None, rand=True):
@@ -89,11 +93,15 @@ class Vak:
         u0, u1 = m["koker_begin_m"], self.lang - m["koker_begin_m"]
         spoor, hal, dik = m["koker_lijf_m"]
         for kant, c in ((1, spoor), (-1, hal)):
-            self.k.vlak([(u0, self.z1, kant * c), (u1, self.z1, kant * c), (u1, z1, kant * c), (u0, z1, kant * c)][::-kant])
             w = c + dik
             self.k.vlak([(u0, self.z1, kant * w), (u1, self.z1, kant * w), (u1, z1, kant * w), (u0, z1, kant * w)][::kant])
+            if self.licht:
+                continue
+            self.k.vlak([(u0, self.z1, kant * c), (u1, self.z1, kant * c), (u1, z1, kant * c), (u0, z1, kant * c)][::-kant])
             for z, op in ((self.z1, 1), (z1, -1)):
                 self.lengte(hoek((kant * w, z), (kant * (w + been), z), (kant * w, z + op * been), d), u0, u1)
+        if self.licht:
+            return
         half = m["schot_m"]
         for u in half + [2 * half[-1] - v for v in half[-2::-1]]:
             if u < self.lang:
@@ -142,7 +150,8 @@ class Vak:
             self.lengte(hoek((c, z), (c + kort, z), (c, z + op * lang), dik), u0, u1)
         for u, op in ((u0, -1), (u1, 1)):
             self.staand_om(hoek((u, c), (u, c + kort), (u + op * lang, c), dik), z0, z1)
-        k.vlak([(u0, z0, m["glas_c_m"]), (u1, z0, m["glas_c_m"]), (u1, z1, m["glas_c_m"]), (u0, z1, m["glas_c_m"])], "kapglas")
+        if not self.licht:
+            k.vlak([(u0, z0, m["glas_c_m"]), (u1, z0, m["glas_c_m"]), (u1, z1, m["glas_c_m"]), (u0, z1, m["glas_c_m"])], "kapglas")
         # ruitroeden: aan de halkant op volle breedte, naar de spoorkant spits door de stopverf
         breed, diep = m["roede_m"]
         r = m["roede_c_m"]
@@ -180,6 +189,8 @@ class Vak:
                 e = dh / b * 2 * w
                 om = [(u0 + kant * w, ro), (u1 + kant * w, rb), (u1 + kant * (w - e), rb), (u0 + kant * (w - e), ro)]
                 k.plaat(om, -c - b, -c - dh, achter=True, voor=False, rand=lambda r, s: abs(r[1] - s[1]) > 1e-6)
+        if self.licht:
+            return
         half = m["knoopplaat_m"]
         dk = m["knoopplaat_dik_m"]
         for u, z in knopen:

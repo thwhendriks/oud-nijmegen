@@ -1810,3 +1810,6 @@ het noordelijke eindvak is afgeleid en klopt met 154648 (B), die van het zuideli
 of ruw was, is niet te zien (C).
 
 **Grootte.** 19.838 driehoeken; het budget was 20.000. Een gewoon vak is één vorm van 1.754 driehoeken, tien keer geplaatst.
+Het webmodel telt er 265.667, tegen 258.539 na #28 en 249.827 op `main`; de grens van 200.000 was al overschreden. Daar zitten geen
+ruiten in de lichtband. Het bakken ziet een ruit als dichte wand: in de eerste proef werd het glas dof en verdween de helft van
+de hoge kap erachter. De three.js-kijker heeft wel echt glas, maar is na deze ronde nog niet opnieuw geproefd.
