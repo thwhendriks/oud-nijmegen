@@ -1,6 +1,6 @@
 # D Bijgebouwen
 
-*G0228 Station › Bijgebouwen* · issue: nog aan te maken · [terug naar de boom](../README.md)
+*G0228 Station › Bijgebouwen* · issue: [#61](https://github.com/thwhendriks/oud-nijmegen/issues/61), code opsplitsen [#62](https://github.com/thwhendriks/oud-nijmegen/issues/62) · [terug naar de boom](../README.md)
 
 ## Wat het is
 
@@ -87,9 +87,11 @@ Y 28,64, met de lage kap op een wandconsole op +4,51; zie D1 en D2.
 
 ## Het model nu
 
-- Code: `bouwlib/station.py`, functies `volume(B, v)` (bakstenen volume met zadeldak, regelmatige rij
-  vensters, trapgevels op de koppen) en `bijgebouw(B, d)` (volumes plus fabrieksschoorsteen); aangeroepen
-  vanuit `bouw_station()` voor elk `[[bouwdeel]]` met `volumes`.
+- Code: map `bouwlib/bijgebouwen/`, per gebouw een bestand: `douanegebouw.py` (D1),
+  `bestelgoederengebouw.py` (D2), `ketelhuis.py` (D3.1) en `schoorsteen.py` (D3.2). `bouw_station()` in
+  `station.py` roept ze aan via de tabel `PER_BOUWDEEL` in `bijgebouwen/__init__.py`, op de naam van het
+  `[[bouwdeel]]`. `volume.py` bevat `volume(B, v)`: een bakstenen volume met zadeldak, een regelmatige rij
+  vensters en trapgevels op de koppen, voor wat nog niet naar de tekening is gemaakt.
 - Sleutels: `gebouw.toml`, `[[bouwdeel]]` met naam `douanegebouw`, `bestelgoederengebouw` en `ketelhuis`
   (`volumes` met x0, x1, y0, y1, goot, nok, nok_richting, trapgevels, ramen; bij het ketelhuis
   `fabrieksschoorsteen`).

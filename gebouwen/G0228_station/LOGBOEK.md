@@ -1218,6 +1218,67 @@ naast de vier klimmende bogen zien.
   resolutie maakt de pinakels beter meetbaar. Totale werktijd circa
   negentien minuten. Beoordeling door de gebruiker staat open.
 
+## D Bijgebouwen, #61 (Claude Code, vanaf 22-12-2026)
+
+### #62 · Code van de bijgebouwen opgesplitst (Claude Code, 22-12-2026)
+
+De bijgebouwen stonden als twee algemene functies in `bouwlib/station.py`. Ze staan nu in de map `bouwlib/bijgebouwen/`, elk in een
+eigen bestand: douanegebouw, bestelgoederengebouw, ketelhuis en schoorsteen. `volume.py` bevat het eenvoudige volume dat ze
+voorlopig alle drie gebruiken. Er is geen maat en geen vorm veranderd.
+
+**Toets.** Van elk bouwdeel is op detail 0, 1 en 2 een vingerafdruk van alle hoekpunten, vlakken en materialen gemaakt, voor en na:
+alle gelijk. De render vanaf GN8177 verschilt nergens meer dan 1 van de 255 grijswaarden (ruis van de renderer).
+
+### #63 · D1 Douanegebouw (Claude Code, 22-12-2026)
+
+Het douanegebouw bestond uit drie dozen met een standaardtrapgevel. Het is nu gevel voor gevel opgebouwd naar HUA 959-3214 (blad 20,
+1:100): visitatiezaal, pakketpost, aanbouw, zuidelijke strook en noordkop. Alle maten staan in `gebouw.toml`.
+
+**Werkwijze.** Per gevel zijn de zichtbare lijnen van het model over de scan gelegd (59,06 px/m) en bijgesteld tot ze op de getekende
+lijnen liggen. Dat is twaalf ronden gedaan, ook voor kleine onderdelen: aanzetstenen, krullen op de deklijsten, ankers, tralies, de kam, de
+pinakels, de fontein en de pomp. De afwijking is nu doorgaans hoogstens 0,05 m, ongeveer de tekenfout van het blad. Daarna is een
+camera gepast op de daken van HUA 809779 (1935, restfout ca. 2 px) en is de render over de luchtfoto gelegd.
+
+**Lengte.** Het blad is in de lengte 1,8% te kort. De lage kap (C1.4) steunt op vier plekken op deze gevel. Die staan volgens de maatcijfers op
+959-3216 10,00 m uit elkaar, op het blad 9,81 tot 9,87 m. De maten in `gebouw.toml` blijven die van het blad; `gevelwerk.rek()` zet ze om. De
+steunpunten en de noordgevel vallen daarna binnen 0,05 m. De zuidgevel komt op X −95,54; 3,70 + 5,655 m vanaf de kolom op −105 geeft −95,65.
+De hoogten kloppen wel met doorsnede EE.
+
+**Aansluiting op de lage kap.** De stenen wandconsoles en de tandlijst horen bij dit gebouw, de ijzeren liggers en de goot bij de kap (C1.4).
+Lijst en consoles volgen nu het profiel van doorsnede EE (959-3221). De bovenste lijnen op 959-3214 zijn de goot van de kap; die waren eerst als
+steen gebouwd.
+
+**Vorm.** De kam op de nok is een patroon van een hoge en een lage bloem dat zich elke 0,59 m herhaalt (idee van de gebruiker).
+Ook het fries is één uitgewerkt boogje dat zich herhaalt. Op 11x vergroting blijken die boogjes spits te zijn, niet rond.
+
+**Aangepast aan de foto van 1935, tegen het bestek van 1894 in:**
+
+| Wat | Bestek (959-3214) | Model | Bron |
+|---|---|---|---|
+| Schoorsteen van de aanbouw, hoogte | 13,80 m | 11,35 m, met lichte kap | 809779 |
+| Schoorsteen van de aanbouw, plaats | X −71,37 (voorgevel), −70,95 (plattegrond) | X −70,98 | 809779 |
+| Kam en makelaars op de aanbouw | getekend | weggelaten | 809779, F93152 |
+| Dakkapellen aan het perron | drie | twee | kapplan 959-3204, 809779 |
+| Dak van de strook, hoek aan het perron | onduidelijk | tweede dakvlak met schuine zinken kilgoot | 809779 |
+| Noordkop, vierde veld | venster met drie lichten | dubbele deur onder een boog | GN166 (1944) |
+
+**Toets met een foto van dichtbij.** RAN GN166 (25-2-1944) kwam boven bij het werk aan de perronkap (#28) en toont de noordkop van voren. De
+gevel is op de foto rechtgezet met veertien punten uit het bestek; die passen op 0,034 m. De nissen, vensters, bogen, banden en de kroon van het
+model vallen daarna op de foto, op het vierde veld na. Dat is aangepast. Wanneer het venster daar een deur werd, is onbekend.
+
+**Verbeterd ten opzichte van het dossier.** De noordkop is geen glasgevel: in de segmentboog zitten zeventien gemetselde nissen, waarvan drie met
+glas. De boogopening in de kop van de strook is een blinde nis. Bij de naad in het blad ontbreekt geen strook.
+
+**Dubbele vlakken.** Waar lisenen en plinten van twee gevels op een hoek samenkomen, lagen vlakken op elkaar. In de render werden dat
+zwarte vlekken. `ontdubbel.py` ruimt ze op (11,4 m² teruggebracht tot 0,2 m², alleen nog in klein ijzerwerk).
+
+**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 26.049, detail 2: 83.838, webmodel: 39.018 (budget
+40.000). GN8177 verandert niet, het gebouw valt daar buiten beeld.
+
+**Open.** Perrongevel op Y 28,64 (doorsnede EE) of 28,9 (situatie); de luchtfoto beslist het niet. Goten en pinakelkappen zijn op de foto's
+donkerder door verwering; het materiaal is gedeeld met het hoofdgebouw en niet aangepast. Een staander met schoor op de zuidgevel en twee
+losse lijntjes op het blad zijn niet gebouwd, omdat onbekend is wat ze voorstellen.
+
 ## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
 
 ### Splitsing van de omgeving
