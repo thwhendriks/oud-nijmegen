@@ -154,30 +154,40 @@ def liseen(B, st, u0, u1, z1, d, banden, plint, groef=None):
           [st.p(u0 - br, p0, d + uit), st.p(u1 + br, p0, d + uit), st.p(u1, p1, d + 0.004), st.p(u0, p1, d + 0.004)], rug=False)
 
 
-def plint(B, st, u0, u1, z0, z1, uit=0.05, gaten=(), rooster=()):
-    """Plint van de wand met een geprofileerde natuurstenen kap; gaten = (van, tot) van de deuren."""
+def plint(B, st, u0, u1, z0, z1, uit=0.05, gaten=(), rooster=(), half=()):
+    """Plint van de wand met een geprofileerde natuurstenen kap; gaten = (van, tot) van de deuren,
+    half = (van, tot) van vensters waar alleen de schuine bovenkant van de kap onderbroken is."""
     if B.detail < 1:
         return
-    stukken = [(u0, u1)]
-    for a, b in gaten:
-        stukken = [s for p, q in stukken for s in ((p, min(q, a)), (max(p, b), q)) if s[1] - s[0] > 0.02]
+
+    def knip(stukken, weg):
+        for a, b in weg:
+            stukken = [s for p, q in stukken for s in ((p, min(q, a)), (max(p, b), q)) if s[1] - s[0] > 0.02]
+        return stukken
+    stukken = knip([(u0, u1)], gaten)
     for a, b in stukken:
         B.sdoos(st, BAK, a, b, 0, z0, 0, uit)
         m = (z0 + z1) / 2
         B.sdoos(st, STEEN, a, b, z0, m, 0, uit + 0.02)
-        B.hex(STEEN, [st.p(a, m, 0), st.p(b, m, 0), st.p(b, z1, 0), st.p(a, z1, 0)],
-              [st.p(a, m, uit), st.p(b, m, uit), st.p(b, z1, 0.004), st.p(a, z1, 0.004)], rug=False)
+        for a, b in knip([(a, b)], half):
+            B.hex(STEEN, [st.p(a, m, 0), st.p(b, m, 0), st.p(b, z1, 0), st.p(a, z1, 0)],
+                  [st.p(a, m, uit), st.p(b, m, uit), st.p(b, z1, 0.004), st.p(a, z1, 0.004)], rug=False)
     if B.detail < 2:
         return
-    for u, b, za, zb in rooster:
-        kelderrooster(B, st, u, b, za, zb, uit)
+    for u, b, za, zb, *vorm in rooster:
+        kelderrooster(B, st, u, b, za, zb, uit, *vorm)
 
 
-def kelderrooster(B, st, u, b, z0, z1, d):
-    """Luchtrooster in de plint: gekruiste roeden onder een klein natuurstenen boogje."""
+def kelderrooster(B, st, u, b, z0, z1, d, pijl=0.05, ring=0.11, staven=0):
+    """Luchtrooster in de plint: gekruiste roeden (of een aantal staande staven) onder een klein natuurstenen boogje."""
     plaat(B, st, "roet", u - b / 2, u + b / 2, z0, z1, d + 0.004)
-    boogring(B, st, u, b, z1 - 0.05, 0.05, 0.11, d, ((0.0, 1.0),))
+    boogring(B, st, u, b, z1 - pijl, pijl, ring, d, ((0.0, 1.0),))
     if not fijn(B):
+        return
+    for i in range(staven):
+        x = u - b / 2 + b * (i + 0.5) / staven
+        B.staaf(IJZER, st.p(x, z0, d + 0.014), st.p(x, z1 - pijl * (2 * (x - u) / b) ** 2, d + 0.014), 0.009, 4)
+    if staven:
         return
     for k in range(-2, 3):
         for s in (-1, 1):
@@ -432,7 +442,8 @@ def _deurvlak(B, st, u, b, z0, z1, h, panelen, mat=DEUR):
 def deur(v, u, r, soort="dubbel", drempel=None):
     """Deur onder een segmentboog. r: breedte, blad (breedte), geboorte, boog, ring, oor, regels.
 
-    soort: dubbel (twee paneeldeuren), enkel, planken (opgeklampt, met schoren), open (doorgang) of blind."""
+    soort: dubbel (twee paneeldeuren), enkel, planken (opgeklampt, met schoren), laad (twee zware laaddeuren met
+    kruisende schoren), open (doorgang) of blind."""
     B, st = v.B, v.st
     b, z, h = r["breedte_m"], r["geboorte_m"], r["boog_m"]
     z0 = r["drempel_m"] if drempel is None else drempel
@@ -443,7 +454,7 @@ def deur(v, u, r, soort="dubbel", drempel=None):
         v.na.append(lambda: boogring(B, st, u, b, z, h, r["ring_m"], oor=r["oor_m"]))
         return
     n = v.verdiep(gat(u, b, z0, z, h, diep, dagkant=BAK))
-    hb = h * bl / b
+    hb = r.get("blad_boog_m", h * bl / b)
     zb = z + (h - hb) * 0.35 if soort != "enkel" else z
     n.opening(gat(u, bl, z0, zb, hb, 0.07, OPEN, HOUT if soort != "open" else BAK))
 
@@ -459,18 +470,21 @@ def deur(v, u, r, soort="dubbel", drempel=None):
         B.sdoos(st, HARD, u - bl / 2, u + bl / 2, z0 - 0.12, z0 + 0.03, -diep - 0.1, 0.02)
         if soort == "planken":
             _plankdeur(B, ds, u, bl, z0 + 0.03, zb, hb, r["regels_m"])
+        elif soort == "laad":
+            _laaddeur(B, ds, u, bl, z0 + 0.03, zb, hb, r)
         else:
-            _paneeldeur(B, ds, u, bl, z0 + 0.03, zb, hb, r["regels_m"], soort == "dubbel")
+            _paneeldeur(B, ds, u, bl, z0 + 0.03, zb, hb, r["regels_m"], soort == "dubbel", *([r["panelen"]] if "panelen" in r else []))
     v.na.append(na)
 
 
-def _paneeldeur(B, st, u, b, z0, z, h, r, dubbel):
-    """r = [paneel onder, idem boven, lichtpaneel onder, tussenroede, top buiten, top binnen]."""
+def _paneeldeur(B, st, u, b, z0, z, h, r, dubbel, kol=((0.19, 0.48), (0.56, 0.86))):
+    """r = [paneel onder, idem boven, lichtpaneel onder, tussenroede, top buiten, top binnen];
+    kol = de twee kolommen panelen per blad, vanaf het midden als deel van de bladbreedte."""
     p = []
     if dubbel:
         half = b / 2
         for s in (-1, 1):
-            for f0, f1, top in ((0.19, 0.48, r[5]), (0.56, 0.86, r[4])):
+            for (f0, f1), top in zip(kol, (r[5], r[4])):
                 a, c = sorted((u + s * half * f0, u + s * half * f1))
                 p += [(a, c, r[0], r[1]), (a, c, r[2], r[3] - 0.012), (a, c, r[3] + 0.012, top)]
     else:                                              # enkele deur: drie panelen naast elkaar, het middelste hoger
@@ -515,6 +529,67 @@ def _plankdeur(B, st, u, b, z0, z, h, r):
         nx, nz = (q1[1] - q0[1]) / L * 0.045, -(q1[0] - q0[0]) / L * 0.045
         vier = [(q0[0] - nx, q0[1] - nz), (q0[0] + nx, q0[1] + nz), (q1[0] + nx, q1[1] + nz), (q1[0] - nx, q1[1] - nz)]
         B.hex(DEUR, [st.p(x, y, -0.03) for x, y in vier], [st.p(x, y, 0.006) for x, y in vier], rug=False)
+
+
+def _knip_veelhoek(p, rand):
+    """Deel van de bolle veelhoek p dat binnen de bolle veelhoek rand ligt (beide tegen de klok in)."""
+    for (ax, ay), (bx, by) in zip(rand, rand[1:] + rand[:1]):
+        def kant(q):
+            return (bx - ax) * (q[1] - ay) - (by - ay) * (q[0] - ax)
+        uit = []
+        for q0, q1 in zip(p, p[1:] + p[:1]):
+            k0, k1 = kant(q0), kant(q1)
+            if k0 >= 0:
+                uit.append(q0)
+            if k0 * k1 < 0:
+                t = k0 / (k0 - k1)
+                uit.append((q0[0] + (q1[0] - q0[0]) * t, q0[1] + (q1[1] - q0[1]) * t))
+        p = uit
+        if len(p) < 3:
+            return []
+    return p
+
+
+def _laaddeur(B, st, u, b, z0, z, h, r):
+    """Twee zware deuren van de bestelgoederen: per blad twee kolommen van drie vakken met staande delen. Drie evenwijdige
+    schoren per blad lopen door alle vakken heen, van de buitenstijl omhoog naar het midden (959-3213, 8x vergroot).
+
+    r: kolommen [[van, tot], ...] vanaf het midden, rijen [[onder, boven], ...] (de bovenste met twee hoogten: buiten, binnen),
+    schoor [hoogte van de onderste op de binnenkant van de buitenste kolom, stijging per meter, onderlinge afstand, breedte]."""
+    kol, rij = r["kolommen_m"], r["rijen_m"]
+    vakken = []
+    for s in (-1, 1):
+        for i, (a, c) in enumerate(kol):
+            for q in rij:
+                top = q[1] if len(q) == 2 else q[1:]
+                lo, hi = (top, top) if len(q) == 2 else ((top[0] + (top[1] - top[0]) * (kol[-1][1] - x) / (kol[-1][1] - kol[0][0])) for x in (c, a))
+                vakken.append((s, a, c, max(q[0], z0 + 0.05), lo, hi))
+    _deurvlak(B, st, u, b, z0, z, h, [(*sorted((u + s * a, u + s * c)), y0, max(lo, hi)) for s, a, c, y0, lo, hi in vakken] if B.detail >= 2 else ())
+    B.sdoos(st, DEUR, u - 0.045, u + 0.045, z0, z + h * 0.96, 0, 0.035)
+    if B.detail < 2:
+        return
+    m0, helling, afstand, dik = r["schoor_m"]
+    for s, a, c, y0, lo, hi in vakken:
+        om = [(u + s * a, y0), (u + s * c, y0), (u + s * c, lo), (u + s * a, hi)]
+        om = om if s > 0 else om[::-1]
+        if hi - lo > 0.005:                            # de schuine bovenkant van het bovenste vak
+            w = [st.p(u + s * c, lo, 0.0), st.p(u + s * c, hi, 0.0), st.p(u + s * a, hi, 0.0)]
+            B.vlak(DEUR, w if s > 0 else w[::-1])
+        for k in range(-3, 6):
+            y = [m0 + k * afstand - helling * (x - kol[-1][1]) for x in (a, c)]
+            p = [(u + s * a, y[0] - dik), (u + s * c, y[1] - dik), (u + s * c, y[1] + dik), (u + s * a, y[0] + dik)]
+            p = _knip_veelhoek(p if s > 0 else p[::-1], om)
+            if not p:
+                continue
+            B.vlak(DEUR, [st.p(x, q, -0.004) for x, q in p])
+            if fijn(B):
+                for q0, q1 in zip(p, p[1:] + p[:1]):
+                    if abs(q0[0] - q1[0]) > 0.01 and abs(q0[1] - q1[1]) > 0.02:       # alleen de schuine kanten
+                        B.vlak(DEUR, [st.p(*q0, -0.004), st.p(*q0, -0.035), st.p(*q1, -0.035), st.p(*q1, -0.004)])
+        if fijn(B):
+            for i in (1, 2):
+                x = a + (c - a) * i / 3
+                B.sdoos(st, "roet", u + s * x - 0.006, u + s * x + 0.006, y0, lo + (hi - lo) * (c - x) / (c - a), -0.034, -0.031)
 
 
 # ---------------------------------------------------------------- ankers en krullen
@@ -605,6 +680,39 @@ def rozet(B, st, u, z, r, d):
         for s in (-1, 1):
             w = s * 0.6
             blad(B, st, u + t * r * 1.05 * math.cos(w), z + r * 1.05 * math.sin(w), w if t > 0 else math.pi - w, 0.14, e)
+
+
+def wielanker(B, st, u, z, r, d, arm=0.37):
+    """Muuranker als wiel in de top van het bestelgoederengebouw (959-3213, 12x vergroot): een staaf en een dwarsstang met in
+    elk kwart een krul, boven een speer met twee bolletjes, onder twee bladen en een lelie; arm = halve lengte van de dwarsstang."""
+    if B.detail < 2:
+        return
+    e, net = d + 0.035, fijn(B)
+    n = 24 if net else 10
+    for k in range(n):
+        a, b = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        B.vlak(IJZER, [st.p(u + q * math.cos(w), z + q * math.sin(w), e) for q, w in ((r - 0.028, b), (r - 0.028, a), (r, a), (r, b))])
+
+    def lijn(b, *q):
+        lint(B, st, IJZER, [(u + x, z + y) for x, y in q], b, e + .003)
+
+    def bol(x, y, s=0.028):
+        B.vlak(IJZER, [st.p(u + x + s * math.cos(math.pi * k / 4), z + y + s * math.sin(math.pi * k / 4), e + .005) for k in range(8)])
+    lijn(0.034, (0, -0.56), (0, 0.42))
+    lijn(0.034, (-max(arm - 0.07, r), 0), (max(arm - 0.07, r), 0))
+    B.vlak(IJZER, [st.p(u + x, z + y, e + .004) for x, y in ((0, 0.40), (0.045, 0.485), (0, 0.53), (-0.045, 0.485))])
+    for t in (-1, 1):
+        lijn(0.028, (0, 0.31), (t * 0.10, 0.35))
+        lijn(0.030, (0, -0.38), (t * 0.055, -0.36), (t * 0.09, -0.27))
+        lijn(0.034, (0, -0.52), (t * 0.075, -0.585))
+        if net:
+            bol(t * 0.105, 0.36)
+            bol(t * 0.075, -0.585)
+            for s in (-1, 1):                          # een krul in elk kwart
+                lint(B, st, IJZER, spiraal(u + t * 0.02, z + s * r * 0.45, t, s, r * 0.36, 7, 1.5), 0.02, e + .001)
+        if arm > r:
+            for s in (-1, 1):
+                lijn(0.028, (t * (arm - 0.09), 0), (t * (arm - 0.02), s * 0.03), (t * arm, s * 0.085), (t * (arm - 0.05), s * 0.115))
 
 
 # ---------------------------------------------------------------- trapgevel

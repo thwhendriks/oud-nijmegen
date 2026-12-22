@@ -818,14 +818,377 @@ ankers_m = [[1.44, 9.98], [3.07, 7.32], [1.19, 6.87]]
 
 [[bouwdeel]]
 naam = "bestelgoederengebouw"
-omschrijving = "Bestelgoederengebouw aan de noordkant, als het douanegebouw: een lange zaal langs het perron met trapgevels en een woonhuis met trapgevel naar het plein."
-volumes = [
-  { naam = "zaal", x0 = 55.1, x1 = 89.5, y0 = 14.0, y1 = 27.4, goot = 6.9, nok = 13.1, nok_richting = "x", trapgevels = true },
-  { naam = "woning", x0 = 80.8, x1 = 89.5, y0 = 6.0, y1 = 14.0, goot = 6.9, nok = 12.7, nok_richting = "y", trapgevels = true, ramen = "VRL" },
-]
-bronnen = ["HUA 959-3201", "HUA 959-3213", "HUA 959-3204", "HUAbeeldbank-809779"]
-methode = "Afgeleid uit de schaal, als het douanegebouw: omtrek uit de situatie, hoogten uit 959-3213 (goot 6,9 m, nok 13,1 m, lengte 34 m). Alleen de massa en de dakvorm."
+omschrijving = "Bestelgoederengebouw aan de noordkant, als spiegelbeeld van het douanegebouw: een lange zaal langs het perron met een trapgevel aan beide einden, een laadplankier onder een luifel aan het plein en een uitbouw van twee lagen met de woning van de machinist."
+bronnen = ["HUA 959-3213", "HUA 959-3212", "HUA 959-3217", "HUA 959-3221", "HUA 959-3201", "HUA 959-3204", "HUAbeeldbank-809779", "HUAbeeldbank-161887", "RAN F45949"]
+methode = """
+Gemeten op 959-3213 (blad 19, 1:100, 59,06 pixels per meter), gevel voor gevel op de scan in volle resolutie.
+Ankers: de zuidgevel ligt op X 54,557 (959-3217: 112,56 m tussen de twee bijgebouwen, en het einde van de hoge kap);
+de lisenen van de perrongevel op Y 28,64, als bij het douanegebouw; Z 0 is het trottoir voor het station.
+Maten met _u_m lopen langs de voorgevel vanaf de zuidgevel (X = 54,557 + u) of langs de perrongevel vanaf de noordgevel.
+De perrongevel heeft op het blad een eigen nulpunt: bepaald op de speklagen, de lijst en de goot, die op alle vier de gevels terugkomen.
+De plattegrond is ongeveer 4% te diep getekend: de diepten komen uit de eindgevels en de doorsnede.
+"""
 betrouwbaarheid = "B"
+
+# Hoogten die op alle gevels terugkomen: [onder, boven]
+banden_hoog_m = [[1.92, 2.12], [2.77, 2.96], [3.58, 3.79], [4.43, 4.63], [5.26, 5.46], [6.38, 6.56]]
+liseen_uit_m = 0.11
+voet_hoog_m = [1.18, 1.31, 0.08, 0.05]     # voet van de lisenen: onderkant en bovenkant kap, verbreding, uitsteek
+voet_laag_m = [0.98, 1.10, 0.07, 0.05]     # voorgevel vanaf het hoofdportaal, en de uitbouw
+plint_hoog_m = [0.91, 1.30]
+plint_laag_m = [0.73, 1.10]
+goot_hoog_m = 7.48
+fries_m = 6.92
+perron_m = 0.70
+maaiveld_m = -0.30                 # het terrein aan het plein is op de voorgevel tot 0,27 m lager getekend dan het trottoir: de gevels lopen tot hier door
+
+[bouwdeel.zaal]
+x_m = [54.557, 88.95]
+y_m = [15.71, 28.64]
+lisenen_u_m = [[0.0, 0.88], [3.26, 3.68], [6.04, 6.47], [8.92, 9.36], [10.34, 10.78], [14.63, 15.09], [16.02, 16.46], [17.40, 17.84], [21.67, 22.14], [23.13, 23.57], [25.86, 26.093]]
+fries_boogjes = [7, 7, 7, 3, 11, 3, 3, 11, 3, 7]
+kelderrooster_m = [1.10, -0.05, 0.32, 0.11, 0.22, 13]      # kelderlicht onder de twee kruisvensters: breedte, onder, kruin, pijl, boogring, staven
+koekoek_m = [1.63, 0.47]           # breedte en diepte, op de plattegrond
+keldervenster_u_m = [[15.50, 0.38, -0.20, 0.20, 0.05, 0.10, 4], [16.90, 0.38, -0.20, 0.20, 0.05, 0.10, 4]]   # onder het plankier
+lijst_m = [3.64, 3.78, 3.87, 4.17, 4.35, 4.42]
+lijst_begin_m = 0.30
+console_u_m = [4.27, 14.15, 24.00, 33.93]  # vanaf de noordgevel
+console_m = [0.24, 3.37, 4.17]
+
+[bouwdeel.zaal.dak]
+voet_m = [15.95, 7.45]
+nok_m = [22.175, 13.31]
+nokband_m = [13.05, 13.42]
+kam_m = [0.33, 0.28, 0.2955]
+kappen_plein_x_m = [59.44, 67.237, 74.327]
+kappen_perron_x_m = [82.95, 74.75, 68.10, 59.90]     # bevestigd door 809779 en 161887: de spitsen steken daar boven de nok uit
+schoorstenen_x_m = [63.80, 78.20]
+
+[bouwdeel.zaal.dakkapel]           # vormtype F2, als bij het douanegebouw
+dorpel_m = 8.86
+loodslab_m = 8.64                  # onderkant van het lood onder de dorpel
+dak_m = 9.93
+breed_m = 0.69
+dakje_m = 0.93
+raam_m = [0.35, 8.97, 9.60]
+voor_m = 0.52
+spits_m = [[9.93, 0.465], [10.10, 0.38], [10.30, 0.29], [10.52, 0.215], [10.74, 0.145], [10.95, 0.09], [11.20, 0.045]]
+nok_m = 10.95
+top_m = 12.20
+
+[bouwdeel.zaal.schoorsteen]        # op de nok; per deel: materiaal en rijen [hoogte, breedte, afschuining]
+diep_factor = 1.7                  # de voet is op beide langsgevels tot 0,6 m onder de nok zichtbaar: hij is dieper dan breed (C)
+delen = [
+    ["lood", [[12.40, 0.50, 0], [12.90, 0.50, 0]]],
+    ["baksteen", [[12.90, 0.48, 0], [13.15, 0.48, 0]]],
+    ["natuursteen", [[13.15, 0.48, 0], [13.22, 0.48, 0], [13.35, 0.47, 0.29]]],
+    ["baksteen", [[13.35, 0.47, 0.29], [14.55, 0.46, 0.29]]],
+    ["natuursteen", [[14.55, 0.50, 0.29], [14.57, 0.58, 0.29], [14.65, 0.58, 0.29], [14.80, 0.44, 0.29], [14.81, 0.52, 0.29], [14.90, 0.52, 0.29]]],
+]
+banden_m = [[12.93, 13.05], [13.80, 14.00]]
+
+[bouwdeel.zaal.kruisvenster]
+u_m = [7.69, 24.75]
+hout_m = [0.06, 0.045, 0.055]
+breedte_m = 1.93
+negge_m = 0.145
+bank_m = 0.95
+kozijn_m = [1.25, 3.70, 5.38]
+geboorte_m = 5.65
+boog_m = 0.48
+ring_m = 0.21
+oor_m = [0.20, 5.47, 5.78]
+
+[bouwdeel.zaal.vijflicht]          # twee keer, samen met de laaddeur eronder in één verdiept veld
+u_m = [12.69, 19.745]
+drempel_m = 0.47
+breedte_m = 2.62
+geboorte_m = 5.72
+boog_m = 0.45
+ring_m = 0.18
+oor_m = [0.18, 5.47, 5.82]
+dorpel_m = [3.97, 4.12, 2.46]
+lichten_m = [[-1.03, 0.33, 4.20, 5.55, 0.10], [-0.54, 0.36, 4.20, 5.81, 0.11], [-0.035, 0.37, 4.20, 5.92, 0.11], [0.46, 0.36, 4.20, 5.81, 0.11], [0.95, 0.33, 4.20, 5.55, 0.10]]
+[bouwdeel.zaal.laaddeur]           # aan het plein zit de boog achter de luifel: hoogte als aan het perron (C)
+du_m = -0.03                       # de deur staat iets links van het hart van het veld
+breedte_m = 2.35
+blad_m = 2.15
+geboorte_m = 2.91
+boog_m = 0.39
+ring_m = 0.20
+kolommen_m = [[0.14, 0.50], [0.63, 0.97]]
+rijen_m = [[0.72, 1.28], [1.42, 2.38], [2.50, 2.93, 3.12]]
+schoor_m = [0.80, 2.60, 1.20, 0.105]
+
+[bouwdeel.zaal.drielicht]          # boven aan de perrongevel
+vensters_m = [[2.43, 0.42, 0.16], [5.95, 0.46, 0.155], [9.26, 0.42, 0.16], [14.155, 0.55, 0.195], [20.76, 0.55, 0.195], [29.04, 0.445, 0.16], [32.265, 0.445, 0.165]]     # hart, licht, stijl; de brede staan boven de laaddeuren
+dorpel_m = 4.81
+geboorte_m = 6.13
+boog_m = 0.11
+ring_m = 0.15
+neut_m = [4.69, 4.88, 0]              # stenen naast de banken: onder, boven, uitsteek
+oor_m = [0.14, 6.04, 6.29]
+waterslag_m = [4.54, 4.69]
+twee = { vensters_m = [[25.765, 0.46, 0.155]], aantal = 2, oor_m = [0.165, 6.05, 6.30] }
+onder = { vensters_m = [[2.40, 0.46, 0.125], [5.925, 0.465, 0.145], [9.22, 0.44, 0.135]], dorpel_m = 1.355, geboorte_m = 3.05, boog_m = 0.10, neut_m = [1.105, 1.365, 0.065], oor_m = [0.12, 2.92, 3.14] }
+
+[bouwdeel.zaal.perronpui]
+lisenen_onder_u_m = [[0.0, 0.73], [4.05, 4.49], [7.36, 7.77], [10.58, 11.02], [17.18, 17.63], [23.76, 24.24], [27.21, 27.64], [30.38, 30.85], [33.59, 34.33]]
+lisenen_boven_u_m = [[0.0, 0.78], [4.09, 4.52], [7.37, 7.80], [10.61, 11.05], [12.37, 12.82], [15.50, 15.93], [17.20, 17.66], [18.99, 19.42], [22.11, 22.52], [23.77, 24.26], [27.23, 27.67], [30.40, 30.87], [33.62, 34.35]]
+fries_boogjes = [10, 8, 8, 4, 8, 4, 4, 8, 4, 9, 8, 8]
+laaddeur_u_m = [14.135, 20.76]
+laaddeur = { breedte_m = 2.45, blad_m = 2.14, geboorte_m = 2.95, boog_m = 0.46, blad_boog_m = 0.36, ring_m = 0.19, oor_m = [0.16, 2.75, 3.10], kolommen_m = [[0.15, 0.50], [0.61, 0.96]], rijen_m = [[0.80, 1.26], [1.37, 2.36], [2.46, 2.89, 3.17]] }
+hoekpenant = { u_m = [34.04, 34.35], uit_m = 0.12, kraag_m = [4.56, 4.66], top_m = 8.40, banden_m = [[5.16, 5.34], [5.70, 5.89], [6.19, 6.38], [6.77, 6.96]] }     # hoek bij de hoge kap; de banden zijn hier anders verdeeld dan op de wand
+doorgang = { u_m = 26.02, breedte_m = 1.48, blad_m = 1.20, geboorte_m = 3.11, boog_m = 0.32, ring_m = 0.17, oor_m = [0.16, 2.95, 3.21] }
+portaal_diep_m = 2.35
+
+[bouwdeel.hoofdportaal]            # voorgevel, de eerste twee velden
+u_m = [2.10, 4.85]
+drempel_m = 0.52
+stoep = { tot_u_m = 6.20, hoogte_m = [0.36, 0.28], diep_m = 1.50, helling_m = 3.0 }     # verhoogd trottoir (plattegrond: "Trottoir"); diepte tot de stippellijn, daarna een helling naar het plein (C)
+trede = { tot_u_m = 5.93, diep_m = 0.75, straal_m = 0.35, hoogte_m = 0.39 }             # hardstenen trede over de hele breedte, met een ronde hoek
+[bouwdeel.hoofdportaal.venster]
+breedte_m = 1.97
+geboorte_m = 5.70
+boog_m = 0.43
+ring_m = 0.20
+oor_m = [0.18, 5.47, 5.78]
+dorpel_m = [3.57, 3.77, 1.70]
+lichten_m = [[-0.60, 0.43, 3.87, 5.55, 0.10], [0.0, 0.43, 3.87, 5.81, 0.11], [0.60, 0.43, 3.87, 5.55, 0.10]]
+[bouwdeel.hoofdportaal.deur]
+breedte_m = 1.72
+blad_m = 1.52
+geboorte_m = 3.00
+boog_m = 0.27
+ring_m = 0.23
+regels_m = [0.76, 1.32, 1.46, 1.75, 2.90, 3.03]
+
+[bouwdeel.luifel]                  # over de laaddeuren aan het plein
+u_m = [9.07, 23.36]                # dakvlak; de goot steekt aan beide kanten uit
+goot_u_m = [8.72, 23.68]
+muur_m = 3.93
+voor_m = [13.05, 3.05]             # Y en hoogte van de voorrand
+gootbak_m = [12.75, 13.10, 2.83, 3.07]     # Y voor, Y achter, onder, boven
+regel_m = [2.67, 2.83]             # doorgaande regel onder de goot, met de koppen van de sporen
+sporen = [19, 9.75, 22.86]         # aantal, eerste en laatste
+consoles_u_m = [9.12, 11.19, 14.15, 16.20, 18.28, 21.24, 23.35]
+stijl_m = [1.80, 0.15]             # onderkant en breedte van de stijl tegen de muur
+schoor_m = [2.12, 14.55]           # hoogte aan de muur en Y bij de ligger
+[bouwdeel.plankier]
+u_m = [9.93, 22.40]
+diep_m = 0.80
+hoog_m = [0.22, 0.40, 0.47]        # onderkant en bovenkant van de balk, bovenkant van de planken
+stijlen_u_m = [10.17, 11.50, 12.97, 14.47, 16.20, 17.90, 19.37, 20.80, 22.27]
+trap_m = 0.50                      # lengte van de trapjes aan beide einden
+
+[bouwdeel.zuidkop]                 # eindgevel onder de hoge kap; u = hart - Y, links het perron
+hart_m = 22.175
+velden_m = [-4.43, -1.48, 1.45, 4.42]
+soorten = ["venster", "open", "dubbel", "dubbel"]
+veld_m = [2.51, 6.02, 0.48, 0.24]
+veld_oor_m = [0.20, 5.85, 0.20]
+hoekpenant_m = [5.90, 0.10]
+krulconsole_m = [0.215, 6.25, 6.76]
+stijlconsole_m = [-6.25, 0.42, 3.78, 4.14, 0.20]
+plint_bij_deur = true
+lijst_m = [6.80, 7.00]
+onderbank_m = [1.00, 1.15]
+portaal_diep_m = 2.35
+[bouwdeel.zuidkop.venster]
+breedte_m = 2.16
+geboorte_m = 5.68
+boog_m = 0.45
+ring_m = 0.19
+dorpel_m = [3.62, 3.80, 1.90]
+lichten_m = [[-0.66, 0.47, 3.90, 5.57, 0.10], [0.0, 0.47, 3.90, 5.84, 0.11], [0.66, 0.47, 3.90, 5.57, 0.10]]
+onderlicht_m = [1.42, 3.57]
+[bouwdeel.zuidkop.deur]
+breedte_m = 1.84
+blad_m = 1.72
+geboorte_m = 3.05
+boog_m = 0.32
+ring_m = 0.23
+panelen = [[0.19, 0.51], [0.54, 0.90]]     # per blad twee kolommen, als deel van de bladbreedte vanaf het midden
+regels_m = [0.86, 1.33, 1.50, 1.88, 2.97, 3.13]
+[bouwdeel.zuidkop.kapboog]
+breedte_m = 11.36
+geboorte_m = 7.22
+boog_m = 2.24
+ring_m = 0.60
+banden_m = [[7.49, 7.68], [8.07, 8.22]]
+gordingkoppen_m = [1.38, 3.90]
+nissen_m = [[0.0, 0.55, 9.15], [0.68, 0.51, 9.12], [1.33, 0.45, 9.03], [1.93, 0.43, 8.92], [2.50, 0.38, 8.78], [3.00, 0.32, 8.58], [3.48, 0.31, 8.37], [3.92, 0.29, 8.13], [4.30, 0.26, 7.85]]
+vensters = 2
+venster_m = [0.25, 7.40, 8.70]
+[bouwdeel.zuidkop.trapgevel]
+voet_m = 7.00
+dik_m = 0.36
+trappen_m = [[6.47, 5.83, 8.40, 9.18, 9.55], [3.74, 3.10, 10.90, 11.75, 12.12]]
+schuin_m = [[5.60, 8.52, 3.76, 10.17], [2.80, 11.03, 0.93, 12.70]]
+deklijst_m = 0.15
+blok_m = [0.91, 12.70, 13.77]
+zij_m = [0.38, 0.91, 13.77, 14.17]
+midden_m = [0.36, 15.02, 15.42]
+midden_rug_m = [0.17, 12.80]
+midden_band_m = [13.77, 14.16]
+banden_m = [[8.34, 8.54], [9.17, 9.37], [10.02, 10.21], [10.85, 11.05], [11.70, 11.88], [12.52, 12.71]]
+vensters_du = [-0.49, 0.49]
+venster_m = [0.36, 11.02, 11.94, 0.12, 0.15, 10.79, 0.44, 0.09]     # breedte, onder, kruin, ring, aanzetsteen; onderkant van de bank, breedte en dikte van de dorpel
+[bouwdeel.zuidkop.pomp]
+du_m = -2.95
+rug_m = [0.46, 1.30, 1.95]
+bak_m = [0.60, 1.00, 1.30]
+
+[bouwdeel.noordkop]                # vrije eindgevel; u = Y - hart, links het plein
+hart_m = 22.175
+lisenen_m = [[-6.465, -5.73], [-3.23, -2.80], [-0.19, 0.23], [2.73, 3.16], [5.73, 6.465]]
+velden_m = [-4.49, -1.56, 1.49, 4.44]
+fries_boogjes = 7
+drempel_m = 0.40
+lijst_m = [7.15, 7.35, 5.75]
+[bouwdeel.noordkop.venster]
+breedte_m = 1.95
+geboorte_m = 5.68
+boog_m = 0.45
+ring_m = 0.19
+oor_m = [0.20, 5.44, 5.78]
+dorpel_m = [3.57, 3.75, 1.76]
+lichten_m = [[-0.60, 0.45, 3.88, 5.55, 0.10], [0.0, 0.45, 3.88, 5.81, 0.11], [0.60, 0.45, 3.88, 5.55, 0.10]]
+[bouwdeel.noordkop.deur]
+breedte_m = 1.72
+blad_m = 1.54
+geboorte_m = 2.97
+boog_m = 0.25
+ring_m = 0.26
+regels_m = [0.65, 1.30, 1.45]
+[bouwdeel.noordkop.trapgevel]
+voet_m = 7.35
+dik_m = 0.35
+trappen_m = [[6.47, 5.83, 8.40, 9.18, 9.55], [3.74, 3.10, 10.90, 11.75, 12.12]]
+schuin_m = [[5.60, 8.52, 3.76, 10.17], [2.80, 11.03, 0.93, 12.70]]
+deklijst_m = 0.15
+blok_m = [0.91, 12.70, 13.77]
+zij_m = [0.38, 0.91, 13.77, 14.17]
+midden_m = [0.36, 15.02, 15.42]
+banden_m = [[8.34, 8.54], [9.17, 9.37], [10.02, 10.21], [10.85, 11.05], [11.70, 11.88], [12.52, 12.71]]
+nissen_m = [[0.88, 0.74, 11.95], [1.71, 0.67, 11.27], [2.47, 0.60, 10.45], [3.43, 0.52, 9.60], [4.10, 0.50, 9.02], [4.72, 0.46, 8.50], [5.27, 0.41, 8.13]]
+venster_nis = 1
+venster_m = [0.27, 8.60, 9.96]
+omlijsting_m = [0.40, 8.50, 10.10, 0.10]   # breedte, onder, boven, afgeschuinde hoek
+dorpel_m = [8.35, 8.43]                    # waterlijst onder het smalle venster
+bank_m = 0.19                              # hoogte van de bank onder in de nissen met een venster
+oor_m = [0.14, -0.04, 0.20]                # aanzetstenen: breedte, onder en boven vanaf de aanzet
+midden_nis_m = [0.80, 7.37, 12.40]
+midden_oor_m = 0.12
+midden_bank_m = [7.57, 8.33, 8.43]         # bovenkant van de bank onder in de nis; waterlijst onder het luik
+midden_raam_m = [0.68, 10.72, 11.65]
+midden_luik_m = [0.68, 8.75, 10.60]
+midden_ruiten = 2
+midden_gehengen_m = [9.13, 10.25]
+wielanker_m = [0.03, 13.30, 0.225]          # hart, hoogte, straal
+ankers_m = [[3.10, 10.17], [6.12, 7.12]]
+
+[bouwdeel.uitbouw]                 # woning van de machinist, op de begane grond het portaal, de bergplaatsen en de trap
+x_m = [80.65, 88.81]
+y_m = 8.73                         # voorkant van de lisenen op de hoeken
+risaliet_u_m = [28.73, 31.63]
+risaliet_y_m = 8.59
+banden_m = [[1.92, 2.12], [2.83, 3.02], [3.72, 3.93], [4.62, 4.82], [5.52, 5.73], [6.52, 6.69]]
+goot_m = 7.67
+fries_m = 7.06
+waterlijst_m = [3.72, 3.93]
+lisenen_u_m = [[26.093, 26.73], [28.53, 28.73], [28.73, 29.24], [31.05, 31.63], [31.63, 31.85], [33.62, 34.253]]
+lisenen_noord_y_m = [[8.73, 9.42], [12.13, 12.53], [15.37, 15.71]]
+lisenen_zuid_y_m = [[8.73, 9.35], [12.22, 12.62], [15.45, 15.71]]
+fries_boogjes = [5, 8]             # per veld aan het plein, aan de zijgevels
+spaarvelden = { u_m = [27.66, 32.76], breedte_m = 1.22, bank_m = [4.00, 4.22], geboorte_m = 6.08, boog_m = 0.19, ring_m = 0.18, oor_m = [0.13, 5.95, 6.22] }
+nisvenster = { u_m = 32.76, breedte_m = 1.22, bank_m = [0.92, 1.15], geboorte_m = 3.37, boog_m = 0.16, ring_m = 0.15, oor_m = [0.15, 3.05, 3.43], dorpel_m = [2.00, 2.22, 1.02], kozijn_m = [0.97, 2.25, 3.12], latei_m = [3.13, 3.25] }
+spleetvenster = { y_m = [12.87, 14.98], breedte_m = 0.45, bank_m = [1.10, 1.32], glas_m = [0.20, 1.40, 2.75], kozijn_m = 2.87, geboorte_m = 2.94, boog_m = 0.08, ring_m = 0.18 }
+[bouwdeel.uitbouw.venster]         # woonvertrekken: kruiskozijn onder een rechte strek met een flauwe toog
+u_m = 30.18
+noord_y_m = [10.79, 13.92]
+zuid_y_m = [10.82, 14.00]
+breedte_m = 1.23
+smal_m = 1.23                      # aan het plein
+negge_m = 0.09
+hout_m = [0.05, 0.04, 0.035]
+bank_m = [3.93, 4.30]
+kozijn_m = [4.33, 5.43, 6.20]
+toog_m = [6.35, 0.07]
+strek_m = [0.76, 6.25, 6.53]       # halve breedte, onder, boven
+[bouwdeel.uitbouw.voordeur]        # noordgevel
+y_m = [10.78, 13.88]
+drempel_m = [0.25, 0.28]
+breedte_m = 1.25
+blad_m = 1.00
+kolommen = [[0.08, 0.33], [0.395, 0.605], [0.67, 0.92]]     # panelen, als deel van de bladbreedte
+geboorte_m = 3.25
+boog_m = 0.22
+ring_m = 0.18
+oor_m = [0.20, 3.03, 3.40]
+hout_boog_m = [3.19, 0.15]
+kalf_m = [2.50, 2.62]
+bovenlicht_m = [2.65, 3.17, 3.27]
+regels_m = [[0.50, 0.97], [1.12, 2.02], [2.08, 2.37]]
+[bouwdeel.uitbouw.portaaldeur]     # zuidgevel
+y_m = 14.00
+drempel_m = 0.47
+breedte_m = 1.50
+blad_m = 1.32
+geboorte_m = 3.15
+boog_m = 0.24
+ring_m = 0.21
+oor_m = [0.16, 2.98, 3.32]
+regels_m = [0.60, 1.10, 1.20, 1.43, 3.05, 3.17]
+treden_m = [[1.16, 0.60, 0.06], [0.98, 0.40, 0.26], [0.80, 0.20, 0.47]]      # halve breedte, uitsteek, hoogte
+[bouwdeel.uitbouw.kruisvenster]    # zuidgevel, naast de portaaldeur
+y_m = 10.82
+hout_m = [0.05, 0.04, 0.045]
+breedte_m = 1.25
+negge_m = 0.09
+bank_m = 0.86
+kozijn_m = [1.15, 2.40, 3.09]
+geboorte_m = 3.27
+boog_m = 0.17
+ring_m = 0.21
+oor_m = [0.16, 3.10, 3.44]
+[bouwdeel.uitbouw.dak]
+voet_m = [80.907, 88.607, 8.95, 7.62]      # X van de twee zijvlakken, Y van het schild en hoogte
+nok_m = [84.757, 11.53, 13.05]             # X, Y van het nokeind, hoogte
+nokband_m = [12.85, 13.27]
+kam_m = [0.33, 0.28, 0.2955]
+makelaar_y_m = 11.77
+makelaar_m = { breed_m = 0.33, hals_m = 13.95, top_m = 14.70 }
+nokversiering = true
+[bouwdeel.uitbouw.topgevel]        # trapgevel op het risaliet; du = vanaf het hart
+hart_u_m = 30.21
+lijst_m = [7.25, 7.42]
+dik_m = 0.25
+romp_m = [1.45, 9.07]
+schouder_m = [1.57, 9.83, 9.99]
+schuin_m = [1.26, 9.95, 0.34, 11.50]
+deklijst_m = 0.13
+blok_m = [0.335, 12.05]
+zij_m = [0.17, 0.335, 12.07, 12.28]
+midden_m = [0.17, 12.63, 12.97]
+nissen_m = [[0.71, 0.50, 9.36]]
+midden_nis_m = [0.68, 7.45, 10.20]
+midden_raam_m = [0.50, 9.22, 9.82]
+midden_luik_m = [0.56, 7.78, 9.05]
+midden_ruiten = 2
+midden_gehengen_m = [8.05, 8.87]
+wielanker_m = [-0.02, 11.32, 0.215]
+ankers_m = [[1.215, 9.12]]
+banden_m = [[7.45, 7.63], [8.20, 8.40], [9.00, 9.18], [9.80, 9.98], [10.53, 10.73]]
+dakje_m = [1.30, 9.30, 11.50]              # halve breedte, goot, nok van het dak erachter
+[bouwdeel.uitbouw.schoorsteen]     # twee achtkante pijpen naast elkaar op één vierkante voet (doorsnede en noordgevel)
+y_m = [15.36, 16.10]
+breedte_m = 0.47                   # niet getekend op de voorgevel (C)
+lood_m = [11.60, 12.51]
+voet_m = [12.51, 12.92, 13.10]
+pijp_m = [0.36, 14.48]
+band_m = [13.70, 13.88]
+kroon_m = [14.48, 14.85]
 
 [[bouwdeel]]
 naam = "ketelhuis"
