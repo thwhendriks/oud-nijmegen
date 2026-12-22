@@ -16,4 +16,6 @@ def bouw(B, p):
 
 def snijwerk(binnen, p, klei=False):
     """Losse stukken die zich herhalen: één gaas per soort, de rest zijn instanties."""
-    kuif.snijwerk(binnen, hoofdvorm.Hoofdvorm(p), p.data["loketten"]["betrouwbaarheid"], klei)
+    h = hoofdvorm.Hoofdvorm(p)
+    for deel in (wachtrijhekken, kuif):
+        deel.snijwerk(binnen, h, h.g["betrouwbaarheid"], klei)

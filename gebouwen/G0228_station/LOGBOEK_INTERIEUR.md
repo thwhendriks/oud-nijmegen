@@ -562,3 +562,20 @@ ronde hoek bij de zuil.
 - **Marmer:** eigen materiaal `marmer_legblad`. Eerst te wit, waardoor de aders wegvielen; nu iets donkerder en grijzer.
 - **Andere bestanden:** in `loketopeningen.py` gebruiken de betaalbakjes hetzelfde marmer. Ze waren geler dan het blad.
 - **Web:** 404 driehoeken.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7.7 wachtrijhekken (issue 22)
+
+De stangen met messing knoppen zijn vervangen door de twee soorten smeedijzeren hekken van de foto's: zes vaste op de
+penanten, met een krulleuning, en vijf losse op de loketassen, met een houten leuning.
+
+- **Tekening:** de zes "stangen" en vijf "ovalen" op 959-3210 zijn de leuningen van die hekken. Hun contour valt op het
+  blad, op één paar na dat bij de vouw 5 cm afwijkt.
+- **Foto's:** camera van F65729 opnieuw bepaald, omdat de eerste alleen op verre punten was geijkt. Daarna de randen van
+  het model over F65729 en F65730 gelegd: voeten, stijlen, onderregels en leuningen vallen samen.
+- **Bijgestuurd door de foto:** de voetplaat is ca. 0,07 m vierkant. Het blad tekent hem schematisch als 0,125 x 0,085 m.
+- **Eerst fout:** de vulling liep tot de onderregel door. Op F65730 houdt ze halverwege op.
+- **Diepte:** net als de pui staan alle hekken op beide foto's 8 tot 10 cm dieper dan op het blad. Het model volgt het
+  blad. Zie de open vraag bij B1.7.3.
+- **Nieuwe maten:** `hek_hoogte_m`, `beugel_hoogte_m`, `beugel_breedte_m` en `beugel_hart_m` in `interieur.toml`.
+- **Andere bestanden:** `plaatskaartenbureau/__init__.py` (de hekken als instanties plaatsen).
+- 5.768 driehoeken in de kijker (budget 8.000).

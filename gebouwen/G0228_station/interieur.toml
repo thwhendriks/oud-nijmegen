@@ -107,6 +107,10 @@ hoekloket_graden = 47
 stap_m = 1.46
 hek_m = 0.84
 beugel_m = 0.59
+hek_hoogte_m = 1.02
+beugel_hoogte_m = 1.00
+beugel_breedte_m = 0.18
+beugel_hart_m = 1.45
 blad_m = 1.11
 blad_dik_m = 0.045
 blad_bol_m = 0.018
@@ -204,6 +208,9 @@ ruit_m = 0.135
 "loketten.blad_dik_m" = { bron = "F65730", methode = "Lichte rand voor het hoekloket: bovenkant 1,11 m en onderkant 1,065 m op de bladrand uit 959-3210, met de opgeloste camera", betrouwbaarheid = "B" }
 "loketten.blad_bol_m, blad_hoek_m" = { bron = "F65730, F65729", methode = "Bolle voorkant uit het verloop van licht naar donker over de rand. Ronde hoek aan het uiteinde naast de zuil, geschat op één bladdikte", betrouwbaarheid = "C" }
 "loketten.blad_naad_m" = { bron = "geen", methode = "Op geen foto is een naad te zien. Zeven platen met een naad op elke penant, achter het hek, een aanname", betrouwbaarheid = "C" }
+"loketten.hek_m, beugel_m" = { bron = "HUA 959-3210", methode = "Lengte van de getekende leuningen: 99 px vanaf de bladrand en 70 px, op 118 px/m", betrouwbaarheid = "A" }
+"loketten.beugel_hart_m, beugel_breedte_m" = { bron = "HUA 959-3210, F65730", methode = "Hart van de ovalen 171 px voor het loketfront, breedte 21 px. De stijlen op F65730 staan op dezelfde plek zodra de 8 cm diepteverschil van de pui eraf is", betrouwbaarheid = "A" }
+"loketten.hek_hoogte_m, beugel_hoogte_m" = { bron = "F65730, F65729", methode = "Bovenkant van de houten leuning op F65730: vier hekken, 0,997 tot 1,013 m. De vaste leuning ligt op F65729 2 cm hoger dan de houten", betrouwbaarheid = "B" }
 "kleur.eiken_bureau" = { bron = "F65730, ZN36252", methode = "Helderheid van het hout ten opzichte van de zuilen op de foto, tint uit eiken met donkere vernis", betrouwbaarheid = "C" }
 "kleur.kap" = { bron = "F65730, ZN36252", methode = "Helderheid van de kap ten opzichte van de zuilen op de foto", betrouwbaarheid = "C" }
 "loketten.lijst_m" = { bron = "F65730", methode = "Bovenkant van de kroonlijst (de lichte lijn onder de kap): beeldstraal gesneden met de lijst op 0,25 m vóór het glas, 2,88 tot 2,89 m", betrouwbaarheid = "B" }
