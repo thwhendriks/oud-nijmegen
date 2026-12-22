@@ -9,13 +9,63 @@ from PIL import Image, ImageDraw, ImageFont
 
 HIER, NS = Path(__file__).parent, "NEDERLANDSCHE SPOORWEGEN"
 FIJN = 2                                    # pixels per millimeter
-LETTER = {"boek": ("Baskerville.ttc", 0), "vet": ("Baskerville.ttc", 1), "kop": ("SuperClarendon.ttc", 5),
-          "smal": ("DIN Condensed Bold.ttf", 0)}
+LETTER = {"boek": ("Baskerville.ttc", 4), "fijn": ("Baskerville.ttc", 0), "vet": ("Baskerville.ttc", 1),
+          "kop": ("SuperClarendon.ttc", 5), "smal": ("DIN Condensed Bold.ttf", 0)}
 STATIONS = """Alkmaar Almelo Amersfoort Amsterdam Apeldoorn Arnhem Assen Bergen-op-Zoom Beugen Boxmeer Boxtel Breda Cuijk
 Delft Deventer Doetinchem Dordrecht Eindhoven Elst Enschede Geldermalsen Gennep Gouda 's-Gravenhage Groningen
 Haarlem Heerlen Helmond Hengelo 's-Hertogenbosch Hilversum Leeuwarden Leiden Maastricht Middelburg Oss
 Ravenstein Roermond Roosendaal Rotterdam Sittard Tiel Tilburg Utrecht Venlo Venray Vlissingen Wageningen Wijchen
 Winterswijk Zevenaar Zutphen Zwolle""".split()
+
+BORDEN = {
+    "bord_1": ("BERICHT AAN DE REIZIGERS", [
+        "1. De loketten worden geopend een half uur vóór het vertrek van den eersten trein en gesloten na het vertrek van den laatsten.",
+        "2. Men wordt verzocht zich tusschen de hekken in de rij op te stellen en op zijn beurt te wachten.",
+        "3. Het verschuldigde bedrag gelieve men zooveel mogelijk afgepast gereed te houden.",
+        "4. De reiziger noemt den naam van het station van bestemming, de klasse en de soort van de verlangde plaatskaart.",
+        "5. De plaatskaart moet vóór het betreden van het perron worden vertoond en bij het verlaten van het station worden afgegeven.",
+        "6. Wie zonder geldig plaatsbewijs in den trein wordt aangetroffen, betaalt den vollen prijs van de reis met een verhooging.",
+        "7. Groote geldstukken en bankbiljetten worden aangenomen voor zoover er wisselgeld voorhanden is.",
+        "8. Klachten kunnen worden ingeschreven in het boek, dat bij den stationschef ter inzage ligt."]),
+    "bord_2": ("SOORTEN VAN PLAATSKAARTEN", [
+        "ENKELE REIS. Geldig op den dag, die op de kaart gestempeld is.",
+        "RETOUR. Voor de heenreis en de terugreis langs denzelfden weg.",
+        "AVOND-RETOUR. Verkrijgbaar in den namiddag. De terugreis moet nog denzelfden avond worden aangevangen.",
+        "WEEKEND-RETOUR. Voor de heenreis op Zaterdag of Zondag en de terugreis uiterlijk op Maandag.",
+        "GEZELSCHAPSBILJET. Voor groepen, die gezamenlijk reizen. Aan te vragen ten minste één dag vooraf.",
+        "ABONNEMENT. Voor een vast traject of voor het geheele net. Bij de aanvraag levert men een portret in.",
+        "WERKMANSKAART. Op vertoon van een verklaring van den werkgever.",
+        "PERRONKAARTJE. Geeft toegang tot het perron, niet tot den trein.",
+        "HONDENKAART. Voor honden, die in de derde klasse worden medegenomen.",
+        "RIJWIELBEWIJS. Verkrijgbaar aan het bagagebureau."]),
+    "bord_3": ("DIENSTREGELING", [
+        "De vertrekstaten der treinen hangen in de vestibule, in de wachtkamers en op de perrons.",
+        "De tijden zijn aangegeven in uren van 0 tot 24. Treinen, die alleen op werkdagen loopen, zijn met een teeken aangeduid.",
+        "Van Nijmegen vertrekken treinen in de richting van:",
+        "ARNHEM, over Elst, met aansluiting naar Utrecht, Amsterdam, Zutphen, Deventer en Zwolle.",
+        "'s-HERTOGENBOSCH, over Wijchen, Ravenstein en Oss, met aansluiting naar Tilburg, Breda, Roosendaal en Vlissingen.",
+        "VENLO, over Cuijk en Boxmeer, met aansluiting naar Roermond, Sittard en Maastricht.",
+        "KLEEF, met aansluiting naar Krefeld en Keulen.",
+        "Op feestdagen rijden de treinen volgens de dienstregeling voor den Zondag, tenzij anders is bekend gemaakt.",
+        "Het spoorboekje is aan de loketten te koop. Mondelinge inlichtingen worden gaarne verstrekt."]),
+    "bord_4": ("WISSELGELD EN TERUGBETALING", [
+        "Men gelieve plaatskaart en wisselgeld aan het loket na te zien. Latere aanspraken kunnen niet worden erkend.",
+        "Een kaart, die bij vergissing is genomen, wordt aan het loket gewisseld zoolang de trein niet is vertrokken.",
+        "Voor een kaart, waarvan geen gebruik is gemaakt, kan men terugbetaling aanvragen. De kaart wordt daartoe vóór het vertrek van den trein afgestempeld.",
+        "De aanvraag geschiedt schriftelijk, met opgave van naam en woonplaats en onder bijvoeging van de kaart.",
+        "Voor verloren kaarten wordt geen vergoeding gegeven.",
+        "Bij verlies van een abonnement geeft men daarvan terstond kennis aan den stationschef.",
+        "Kaarten, waarop de stempel onleesbaar is of waarin wijzigingen zijn aangebracht, zijn ongeldig.",
+        "Vreemd geld wordt aan de loketten niet aangenomen."]),
+    "bord_5": ("KINDEREN", [
+        "Kinderen beneden vier jaar reizen vrij, mits zij geen afzonderlijke plaats innemen.",
+        "Kinderen van vier tot tien jaar hebben recht op een eigen zitplaats.",
+        "Bij twijfel over den leeftijd kan een bewijs worden gevraagd.",
+        "Twee kinderen, die ieder recht hebben op een kaart tegen halven prijs, kunnen samen op één heele kaart reizen.",
+        "Voor schoolreizen gelden bijzondere prijzen. De aanvraag wordt gedaan door het hoofd van de school.",
+        "Kinderwagens worden als bagage aangenomen aan het bagagebureau.",
+        "Kaarten tegen halven prijs zijn aan dit loket verkrijgbaar, onder meer naar:"]),
+}
 
 
 def letter(soort, maat):
@@ -69,7 +119,10 @@ class Blad:
 
     def kolommen(self, woorden, aantal, soort, maat):
         """Lijst in kolommen met een lijntje ertussen."""
-        f, rijen, w = letter(soort, maat), -(-len(woorden)//aantal), (self.b-2*self.m)/aantal
+        rijen, w = -(-len(woorden)//aantal), (self.b-2*self.m)/aantal
+        while max(breedte(letter(soort, maat), q) for q in woorden) > w-.6*maat:
+            maat -= .1
+        f = letter(soort, maat)
         for i, woord in enumerate(woorden):
             self.tekst(self.m+w*(i//rijen)+.3*maat, self.y+maat*1.26*(i % rijen), woord, f)
         onder = self.y+maat*1.26*rijen+2
@@ -83,15 +136,51 @@ class Blad:
         self.im.quantize(16).save(HIER / f"{naam}.png", optimize=True)
 
 
-def bord(naam, kop, regels, slot=()):
-    """Bord aan een penant: 0,46 bij 0,585 m."""
-    b = Blad(460, 585, 26)
-    b.regel(NS, "vet", 24, 12)
-    b.lijn(na=26)
-    b.regel(kop, "kop", 60, 26)
+def fijne_druk(b, regels, maat=12):
+    """Kleine tekst in twee even hoge kolommen met een lijntje ertussen."""
+    f, w, uit = letter("fijn", maat), (b.b-2*b.m-16)/2, []
     for tekst in regels:
-        b.alinea(tekst, "boek", 23, 14, True)
-    b.kolommen(slot, 2, "boek", 18) if slot else None
+        rij = ""
+        for woord in tekst.split():
+            if rij and breedte(f, rij+" "+woord) > w:
+                uit.append((rij, maat*1.3))
+                rij = ""
+            rij = (rij+" "+woord).strip()
+        uit.append((rij, maat*2))               # ruimte tussen twee alinea's
+    x, y, totaal, onder = b.m, b.y, sum(h for _, h in uit), 0
+    for r, h in uit:
+        if x == b.m and y-b.y >= totaal/2:
+            x, y = b.m+w+16, b.y
+        b.tekst(x, y, r, f)
+        y += h
+        onder = max(onder, y)
+    b.vlak(b.b/2, b.y, b.b/2+.5, onder)
+    b.y = onder
+
+
+def bord(naam, kop, regels):
+    """Bord aan een penant, 0,46 bij 0,585 m: op F65730 één kleine kopregel, daaronder bijna wit."""
+    b = Blad(460, 585, 26)
+    b.y = 46
+    b.regel(kop, "vet", 27, 16)
+    fijne_druk(b, regels)
+    b.bewaar(naam)
+
+
+def bord_kinderen(naam, kop, regels):
+    """Het vijfde bord: grote kop, twee korte regels, fijne druk en onderaan een kolom, zoals op F65730."""
+    b = Blad(460, 585, 22)
+    b.y = 40
+    b.regel(NS, "vet", 20, 14)
+    b.lijn(90, dik=1, na=16)
+    b.regel(kop, "kop", 66, 20)
+    b.regel("beneden vier jaar vrij", "vet", 22, 14)
+    b.regel("van vier tot tien jaar halve prijs", "vet", 18, 20)
+    fijne_druk(b, regels, 11)
+    b.y += 8
+    b.m = 130
+    b.kolommen(["Arnhem", "Boxmeer", "Cuijk", "Elst", "Gennep", "'s-Hertogenbosch", "Oss", "Ravenstein", "Venlo", "Wijchen"],
+               2, "boek", 13)
     b.bewaar(naam)
 
 
@@ -148,19 +237,13 @@ def bagage():
             "Handbagage mag in het rijtuig worden medegenomen, voor zoover zij de medereizigers niet hindert.",
             "Rijwielen worden vervoerd op vertoon van een afzonderlijk bewijs.",
             "Gevonden voorwerpen gelieve men af te geven bij den stationschef."), 1):
-        b.alinea(f"{nr}. {tekst}", "boek", 13, 3)
+        b.alinea(f"{nr}. {tekst}", "boek", 11.5, 2.5)
     b.bewaar("bagage")
 
 
 if __name__ == "__main__":
-    bord("bord_1", "BERICHT", ["Reizigers worden verzocht het verschuldigde bedrag zooveel mogelijk afgepast gereed te houden."])
-    bord("bord_2", "VERKRIJGBAAR", ["Enkele reizen", "Retours", "Avond-retours", "Weekend-retours", "Abonnementen", "Perronkaartjes"])
-    bord("bord_3", "DIENSTREGELING", ["De vertrekstaten der treinen hangen in de vestibule en op het perron."])
-    bord("bord_4", "WISSELGELD", ["Men gelieve plaatskaart en wisselgeld aan het loket na te zien.",
-                                  "Latere aanspraken kunnen niet worden erkend."])
-    bord("bord_5", "KINDEREN", ["beneden vier jaar reizen vrij, mits zij geen afzonderlijke plaats innemen.",
-                                "Van vier tot tien jaar halve prijs.", "Halve kaarten o.a. naar:"],
-         ["Arnhem", "Boxmeer", "Cuijk", "Elst", "Gennep", "'s-Hertogenbosch", "Oss", "Ravenstein", "Venlo", "Wijchen"])
+    for naam, (kop, regels) in BORDEN.items():
+        (bord_kinderen if kop == "KINDEREN" else bord)(naam, kop, regels)
     affiche()
     briefje("beurt", 295, 211, "OP UW BEURT WACHTEN", "Men wordt verzocht zich tusschen de hekken in de rij op te stellen.")
     briefje("abonnementen", 167, 248, "ABONNEMENTEN", "Aanvragen voor nieuwe abonnementen worden aan dit loket aangenomen.")
