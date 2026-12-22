@@ -619,6 +619,12 @@ def perronzijde(B, D, stramien):
         B.doos("perron", x0 - 2.0, y0, 0, x1 + 2.0, y1 + 1.5, hp)
 
 
+# ------------------------------------------------------------ bijgebouwen
+
+# Douanegebouw, bestelgoederengebouw, ketelhuis en schoorsteen staan elk in een eigen bestand in de map
+# bijgebouwen/. bouw_station() roept ze aan op de naam van het [[bouwdeel]] in gebouw.toml.
+
+
 def bouw_station(B, G):
     D = {d["naam"]: d for d in G["bouwdeel"]}
     middenbouw(B, D)
@@ -629,7 +635,6 @@ def bouw_station(B, G):
     paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"])
     paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"])
     perronzijde(B, D, G["stramien"])
-    # douanegebouw, bestelgoederengebouw en ketelhuis: map bijgebouwen/
     from .bijgebouwen import PER_BOUWDEEL
     for d in G["bouwdeel"]:
         if d["naam"] in PER_BOUWDEEL:
