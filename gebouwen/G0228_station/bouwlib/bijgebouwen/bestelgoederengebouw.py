@@ -19,7 +19,7 @@ from .douanegebouw import ACHTER, LINKS, RECHTS, VOOR
 from .gevelwerk import BAK, DEUR, HARD, HOUT, IJZER, LOOD, STEEN, VLAK_BIJ, ZINK, Vlak, gat, plaat
 from .ontdubbel import ontdubbel
 
-VERF, PLANK = "luifelrand", "houtwerk_licht"
+VERF, PLANK, VLOER = "luifelrand", "houtwerk_licht", "vloerhout"
 ANKER = 0.43            # het hart van de muurankers ligt overal zoveel onder de bovenkant van het fries
 
 
@@ -731,12 +731,12 @@ def _vlonder(B, st, a, b, L, hoog, stijlen):
     if gw.fijn(B):
         n = 5
         for i in range(n):                             # losse planken langs de gevel
-            B.sdoos(st, PLANK, a - 0.03, b + 0.03, z1, z2, L * i / n + 0.006 - (0.09 if i == 0 else 0), L * (i + 1) / n + (0.04 if i == n - 1 else -0.006), rug=True)
+            B.sdoos(st, VLOER, a - 0.03, b + 0.03, z1, z2, L * i / n + 0.006 - (0.09 if i == 0 else 0), L * (i + 1) / n + (0.04 if i == n - 1 else -0.006), rug=True)
     else:
-        B.sdoos(st, PLANK, a - 0.03, b + 0.03, z1, z2, -0.09, L + 0.04, rug=True)
-    B.sdoos(st, PLANK, a, b, z0, z1, L - 0.10, L, rug=True)
+        B.sdoos(st, VLOER, a - 0.03, b + 0.03, z1, z2, -0.09, L + 0.04, rug=True)
+    B.sdoos(st, VLOER, a, b, z0, z1, L - 0.10, L, rug=True)
     for x in stijlen:
-        B.sdoos(st, PLANK, x - 0.05, x + 0.05, 0, z0, L - 0.10, L, rug=True)
+        B.sdoos(st, VLOER, x - 0.05, x + 0.05, 0, z0, L - 0.10, L, rug=True)
 
 
 def plankier(B, d):
@@ -754,6 +754,6 @@ def plankier(B, d):
             p = p if s < 0 else p[::-1]
             v = [st.p(u, z, q + 0.03) for u, z in p]
             w = [st.p(u, z, q - 0.03) for u, z in p]
-            B.hex(PLANK, w, v)
+            B.hex(VLOER, w, v)
         for h, e in ((0.31, x + s * (t * 0.34 - 0.13)), (0.15, x + s * (t * 0.68 - 0.13))):
-            B.sdoos(st, PLANK, e - 0.12, e + 0.12, h - 0.04, h, 0.04, L - 0.04, rug=True)
+            B.sdoos(st, VLOER, e - 0.12, e + 0.12, h - 0.04, h, 0.04, L - 0.04, rug=True)
