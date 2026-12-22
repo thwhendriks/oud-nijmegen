@@ -36,7 +36,7 @@ for poging in 1 2 3; do
 
 Gebouwd uit $BRON (map gebouwen/G0228_station/three). Alleen de map three/ is gewijzigd.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+Co-Authored-By: Claude Code <noreply@anthropic.com>"
   if git -C "$WERK" push -q origin HEAD:gh-pages; then
     echo "Gepubliceerd: $(git -C "$WERK" rev-parse --short HEAD)"
     git -C "$REPO" worktree remove --force "$WERK"
