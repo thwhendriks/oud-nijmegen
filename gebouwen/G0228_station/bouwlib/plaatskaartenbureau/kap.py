@@ -14,7 +14,7 @@ def bouw(B, h):
     def kap(x, t, dh=0):
         dx = max(0, abs(x-st.x)-st.half)
         voor = h.y+st.r-sqrt(max(0, st.r**2-dx**2))
-        return (x, (a+voor)/2+(a-voor)*cos(t)/2, h.lijst+.128+h.g["kap_m"]*sin(t)+dh)
+        return (x, (a+voor)/2+(a-voor)*cos(t)/2, h.lijst+h.g["kap_m"]*sin(t)+dh)
 
     xs = ribben(h)
     for x0, x1 in zip(xs, xs[1:]):

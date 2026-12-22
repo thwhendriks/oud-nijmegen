@@ -15,7 +15,7 @@ Loket".
 
 | Blad | Schaal | Wat | Uitsnede (volle resolutie) |
 |---|---|---|---|
-| HUA 959-3210 | 1:50 (118 px/m) | plattegrond met opschrift "PLAATSK. BUREAU": vijf rechte loketten en twee onder 45 graden (zeven D-vormige tekens op het front), stijlen tussen het glas, glazen zijschotten met elk een deur, werkbank met afgeschuinde hoeken, achterwand raam-deur-raam met T-pijlers en ronde responds | x 3100-4800, y 1950-2950 |
+| HUA 959-3210 | 1:50 (118 px/m) | plattegrond met opschrift "PLAATSK. BUREAU": vijf rechte loketten en twee op de ronde hoeken (zeven D-vormige tekens op het front: de loketopeningen met hun doorgeefbak), stijlen tussen het glas, glazen zijschotten met elk een deur, werkbank met afgeschuinde hoeken, achterwand raam-deur-raam met T-pijlers en ronde responds | x 3100-4800, y 1950-2950 |
 | HUA 959-3210 | 1:50 | vóór de loketten een zone van ca. 1,44 m met zes stangen van ca. 0,76 m en vijf ovalen van ca. 0,2 x 0,6 m; daarachter een dwarsband van ca. 0,22 m | x 3450-4350, y 2550-3150 |
 | HUA 959-3211 | 1:50 | kap: een U-vormige band van ca. 0,7-1 m langs voor- en zijkanten met ribben en waaiers in de hoeken; het middendeel een vlak plankendak met twee lichtkappen | x 3150-4100, y 1800-3300 |
 
@@ -28,6 +28,7 @@ Werkuitsneden van het onderzoek van 21-12-2026 (lokaal, niet in git): `label_pla
 |---|---|---|---|
 | F65730 | 1895 | de hele kast schuin van voren: kap, kuif, loketten, legblad, hekken, mededelingen | hoofdbron voor detail |
 | F65731 | 1892 | kast in aanbouw | constructie, zonder affiches |
+| [F65729](https://hdl.handle.net/21.12122/265983) | 1895 | de hekken vóór de loketten van dichtbij, met de hoek van het blad | B1.7.7: vorm van de hekken; beantwoordt wat de ovalen op 959-3210 zijn |
 | ZN36252 | 1892 (onzeker) | de loketten van dichtbij, schuin schrijfblad aan het hoekloket | loketopeningen, schrijfblad |
 | [HUA-beeldbank 152534](https://hetutrechtsarchief.nl/beeld/5630D2707D73599AA0A68BB497E4184B) | 1913 of eerder | de kast links in beeld, met de gebogen kap en de wachtrijhekken ervoor | toets voor kap en hekken; bewijs dat de kast er in 1913 nog stond |
 
@@ -43,10 +44,11 @@ Uit `interieur.toml` [loketten] en [maatverantwoording], en het onderzoek van 21
 |---|---|---|---|
 | Diepte van de kast | 5,57 m | 959-3210 | A |
 | Recht front | 7,32 m, vijf loketten h.o.h. 1,46 m | 959-3210 | A |
-| Twee loketten onder 45 graden, hoekstraal | ca. 1,13 m | 959-3210 | A |
+| Hoekstraal van het glas | 1,02 m, hoekloket op 47 graden | 959-3210 (rechterhoek) | A |
+| Zijschotten | op de zuilas, van zuil tot respond, met een deur in het midden | 959-3210, F65731 | A |
 | Legblad: overstek voor het loketfront | 0,41 m | 959-3210 (front y 2772, blad tot y 2821) | A |
-| Legblad: hoogte boven de vloer | 1,08 m | verhouding tot de reizigers op F65730 en ZN36252 | C |
-| Bovenkant lijst | 2,95 m | F65730 en F65731 | C |
+| Legblad: bovenkant boven de vloer | 1,11 m | F65730 met opgeloste camera | B |
+| Bovenkant kroonlijst | 2,88 m | F65730 met opgeloste camera | B |
 | Kap | 0,98 m hoog | ronding op F65730 en F65731 | C |
 | Wachtrijhekken | 0,84 m, losse beugels 0,59 m | 959-3210 | A |
 | Hout | eiken | kranten 1894 | A |
@@ -98,7 +100,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | B1.7.0 | Code opsplitsen per onderdeel | - | gedaan |
-| B1.7.1 | Hoofdvorm | [dossier](B1.7.1_hoofdvorm.md) | grotendeels gedaan |
+| B1.7.1 | Hoofdvorm | [dossier](B1.7.1_hoofdvorm.md) | gedaan |
 | B1.7.2 | Kap | [dossier](B1.7.2_kap.md) | wijkt af |
 | B1.7.3 | Kast en betimmering | [dossier](B1.7.3_kast.md) | deels gedaan |
 | B1.7.4 | Glaswerk en loketopeningen | [dossier](B1.7.4_loketopeningen.md) | deels gedaan |
@@ -110,8 +112,15 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 Volgorde: B1.7.0, dan B1.7.1 (de vaste maten), dan de rest tegelijk. Eén agent voegt samen en toetst het
 geheel tegen 959-3210 en F65730.
 
+## Beantwoord
+
+- **De vijf ovalen vóór de loketten op 959-3210** zijn losse wachtrijhekken met een brede houten leuning
+  met ronde einden. F65729 toont ze van dichtbij. De zes "stangen" zijn de hekken die aan het bureau
+  vastzitten.
+- **De D-vormige tekens op het front** zijn de loketopeningen van boven gezien: aan de halzijde een
+  rechthoekig bakje op het blad (op F65730 wit), binnen een halfronde plank.
+
 ## Open vragen
 
-- Wat zijn de vijf ovalen vóór de loketten op 959-3210: roosters, spuwbakken, of iets anders?
-- Wat betekenen de D-vormige tekens op het front van 959-3210: de loketopeningen met hun bakje?
+
 - Bestaan er foto's van het plaatskaartenbureau van na 1895?

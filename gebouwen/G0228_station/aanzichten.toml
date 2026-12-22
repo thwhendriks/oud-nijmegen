@@ -68,6 +68,36 @@ knip = 0.001
 toelichting = "horizontale snede op 2,0 m (vloer hal 0,75 m); vergelijk HUA 959-3203 en 959-3210"
 
 [[aanzicht]]
+naam = "loketten_plattegrond"
+camera = [0, 11.6, 2.35]
+kijkt = "-z"
+maat_m = [14, 9]
+px_per_m = 118
+verberg = ["plein", "stoffering"]
+knip = 0.001
+toelichting = "plaatskaartenbureau, horizontale snede 1,6 m boven de vloer van de hal; zelfde schaal als HUA 959-3210"
+
+[[aanzicht]]
+naam = "loketten_boven"
+camera = [0, 11.6, 5.2]
+kijkt = "-z"
+maat_m = [14, 9]
+px_per_m = 118
+verberg = ["plein", "stoffering"]
+knip = 0.001
+toelichting = "plaatskaartenbureau van boven, met de kap; zelfde schaal als HUA 959-3211"
+
+[[aanzicht]]
+naam = "loketten_front"
+camera = [0, 5.6, 3]
+kijkt = "+y"
+maat_m = [13, 5.2]
+px_per_m = 118
+verberg = ["plein", "stoffering"]
+knip = 0.001
+toelichting = "loketfront recht van voren; er is geen aanzicht op de tekeningen, vergelijk F65730"
+
+[[aanzicht]]
 naam = "situatie"
 camera = [0, -54.5, 300]
 kijkt = "-z"

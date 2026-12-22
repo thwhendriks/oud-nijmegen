@@ -458,3 +458,22 @@ van het front staan in `hoofdvorm.py`. Er is geen maat veranderd.
 - **Afwijking van het issue:** `mededelingen.py` zou leeg blijven, maar er stonden al zeven
   aankondigingsborden in het model. Leeg maken zou het beeld veranderen. De borden staan nu in dat bestand,
   zodat B1.7.8 ze kan aanpassen.
+
+
+## 22 december 2026 · Claude (Claude Code) · B1.7.1 hoofdvorm getoetst (issue 15)
+
+959-3210 is op volle resolutie nagemeten en van vier foto's is de camera opgelost.
+
+- **Hoekstraal 1,13 → 1,02 m**, gemeten op de rechterhoek. Het hoekloket staat op 47 graden.
+- **Zijschotten 0,34 m naar buiten**, naar de zuilas: ze staan tussen de zuil en de respond. Nieuw is het
+  smalle dwarsschot naast de zuil waar de ronding tegen eindigt.
+- **Hoogten:** bovenkant blad 1,08 → 1,11 m, bovenkant kroonlijst 3,08 → 2,88 m (`lijst_m` was de onderkant
+  van de lijst, nu de bovenkant). Beide van C naar B.
+- **Camera's:** F65729, F65730, F65731 en ZN36252 staan in `interieur.toml` met de verhouding van de foto.
+  F65729 (publiek domein, RAN) is nieuw als bron.
+- **Toets:** de plattegrond ligt op 959-3210. Blad en kroonlijst liggen op F65730, F65731 en ZN36252 op de
+  foto; F65731 is voor de hoogten niet gebruikt en is dus een onafhankelijke controle.
+- **Buiten deze taak gezien:** de kapitelen, bogen en gaanderij staan op de foto's ongeveer een kapiteelhoogte
+  lager dan in het model (B1.2); de responds wijken 8 tot 13 cm af (B1.5). Zie het dossier.
+- **Stuk muur** tussen respond en perronwand (0,60 m dik, 959-3210 en F65731): staat voorlopig in `kast.py`,
+  tot B1.5 het maakt.
