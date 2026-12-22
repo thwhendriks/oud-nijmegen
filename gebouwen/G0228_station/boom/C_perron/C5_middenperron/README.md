@@ -1,6 +1,6 @@
 # C5 Middenperron (het eilandperron)
 
-*G0228 Station › Perron › Middenperron* · issue: nog aan te maken · [terug naar het perron](../README.md)
+*G0228 Station › Perron › Middenperron* · issue: [#35](https://github.com/thwhendriks/oud-nijmegen/issues/35) · [terug naar het perron](../README.md)
 
 ## Wat het is
 
@@ -36,11 +36,11 @@ Zie de onderdelen.
 
 ## Het model nu
 
-- `gebouw.toml` regel 431: `{ naam = "middenperron", x_m = [-150.0, 140.0], y_m = [40.0, 54.0],
-  hoogte_voet_m = 6.2, hoogte_kruin_m = 9.8, spantafstand_m = 9.0 }`, "alleen als massa", betrouwbaarheid C
-  (luchtfoto 809779).
-- `station.py` dezelfde lus als de hoofdkap; palen aan beide kanten (y 40,3 en 53,7); perron als doos y 40
-  tot 55,5, z 0 tot 0,70.
+- Ligging, lengte, breedte en hoofdvorm volgen sinds #30 de bladen: kolommen x −155 tot 185 en y 51,20 en 63,80, perron 15,94 m
+  breed op +1,00, boog met straal 9,11 m, lichtbanden en luifels op hun hoogte. Zie `[[bouwdeel.kappen]]` "middenperron".
+- Getoetst op luchtfoto 809779: tien punten liggen er 0,5 tot 5,6 px naast, hoogstens 0,6 m. Zonder ze in de
+  ijking te gebruiken was dat 5 tot 12 px.
+- Nog niet: vakwerkspanten, gordingen, roeden, goten, ornament, hellingen aan de koppen, gebouwtjes en toegangen (#35).
 
 ## Interpretatie
 
@@ -50,8 +50,8 @@ Zie de onderdelen.
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| C5.1 | Ligging en perron | [dossier](C5.1_ligging_en_perron.md) | wijkt af (9,5 m te dicht bij het gebouw) |
-| C5.2 | Overkapping | [dossier](C5.2_overkapping.md) | wijkt sterk af |
+| C5.1 | Ligging en perron | [dossier](C5.1_ligging_en_perron.md) | ligging klopt; hellingen ontbreken |
+| C5.2 | Overkapping | [dossier](C5.2_overkapping.md) | hoofdvorm klopt; constructie ontbreekt |
 | C5.3 | Gebouwtjes en toegangen | [dossier](C5.3_gebouwtjes.md) | ontbreekt |
 
 ## Open vragen

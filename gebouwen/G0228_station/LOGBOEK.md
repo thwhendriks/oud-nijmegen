@@ -2085,3 +2085,136 @@ het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 313.460 driehoeke
 - De goot van deze vleugel ligt op 3205 op ca. 7,35-7,49 m, op doorsnede GH op 7,72 m. Het model volgt GH (#43, #87).
 - Het standpunt GN8177 in `gebouw.toml` is niet aangepast: dat hoort bij geen van deze taken. Metingen rechts in beeld van
   eerdere rondes steunen erop en moeten opnieuw bekeken worden.
+
+### #28 · Hoge kap van het hoofdperron (Claude Code, 22-12-2026)
+
+De glazen boog op palen is vervangen door de geklonken kap van bestek 1034: elf vakwerkspanten met knie, kast en voet,
+trekstangen met spanslot, vier gordingen, koppelstrippen, de kokergording langs de gevel, golfplaat en goten. De kap stond
+1,25 m te hoog, omdat de hoogten op 959-3221 vanaf de spoorstaaf tellen en niet vanaf het perron. `perronzijde()` in
+`station.py` is gesplitst: alles aan de perronkant staat nu in `bouwlib/perron/`, met een bestand per onderdeel.
+
+| Gegeven | Was | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Spanten | om de 8,07 m | elf, om de 10,00 m | 959-3224-1 scan 13, 20, 24 | A |
+| Aanzet en top (z) | 8,50 en 11,18 | 7,25 en 9,93 | 959-3221 FF | A, peil C |
+| Halve overspanning | - | 6,30 m, straal 9,110 en 8,710 | scan 05 | A |
+| Dak | glas in de top | golfplaat, geen glas | FF, RAN F65728, F45949 | A |
+
+**Anders dan het issue vraagt.** Het issue noemt 22 spanten om de 5,00 m. Op volle resolutie staat er op drie bladen 10.00
+Meter, en op de foto's staat er tussen twee kolommen geen spant. Er zijn er dus elf. Ook de overspanning (6,39) was verkeerd
+gelezen: er staat 6,30 Meter. Beslispunt 0.1.7 is hiermee beantwoord; 0.1.4 (peil) is gevolgd zoals het in het issue staat.
+
+**Toets.** De lijnen van het model zijn over de detailbladen (1:5) gelegd: gemiddeld 1,0 tot 3,7 mm ernaast, hoogstens 9,4 mm,
+en de scans zijn zelf al een paar millimeter krom. Doorsnede FF (1:50) ligt op 25 px/m op het blad, op twee kleine dingen na:
+FF tekent de hangstang aan de gevel ca. 60 mm en de dakrand aan de spoorkant ca. 45 mm anders dan de detailbladen. Op drie
+foto's liggen de spanten, gordingen, stangen en voeten op hun plek: 154648 op 1,8 px, F65728 op 8,0 px en F45949 op 7,1 px
+(op de spanten hoogstens 0,10 m).
+
+**Fout die de foto's lieten zien.** Tussen de kokergording en het dak lag eerst een doorlopende balk, naar de streep op FF. Op
+F65728 en F45949 is die strook open, met losse stoelen, een hoekstaalregel en geklonken stijlen. En een tweede: de camera van
+F45949 was eerst alleen op de gevelkant geijkt. Alles leek te passen, maar aan de spoorkant zat er 0,3 m naast. Met de kolom
+erbij klopt het aan beide kanten.
+
+**Nieuwe bronnen.** RAN F65728 (1894), F45949 (1895), GN166 en D612 (februari 1944), F11312 (1960), HUA 154650 (1945), een foto van
+Van der Grinten (F78537, 1969) en een van Loeffen (1989). Wat erop te zien is van gevel, deuren, borden, hek en kolommen staat in
+`boom/0_algemeen/0.2.7_perronfotos.md`. De foto's van na het bombardement zijn niet voor maten gebruikt.
+
+**Afwijkingen en open punten.** Klinknagels zijn niet gebouwd. De golven van het dak zitten in het materiaal, niet in de vorm.
+Hoogte van de koppelstrippen en de golfdiepte zijn geschat (C). De kap eindigt op x 54,557, het bestelgoederengebouw begint in het model
+op 55,10 (#64). De kolommen zijn nog gladde palen (#31). Tot de lichtband (#29) en de lage kap (#30) er zijn, is de spoorkant open.
+
+**Grootte.** 59.548 driehoeken, met 88 plaatsingen van dertien vormen; het dak, de goten en de koker komen daar met ca. 800 bij.
+Het budget was 60.000. In het webmodel telt de hele kap 8.700: 258.539 driehoeken, `main` 249.827. De lichte versie van de
+three.js-kijker zit in een proef op 0,56 van de 0,65 miljoen driehoeken. Bouwen duurt 31 s.
+
+**Nagekomen: de camera van 154648 stond een vak te ver naar het zuiden.** Alle vakken van de hal zijn gelijk, dus de foto
+paste ook met de verkeerde spanten, op 1,3 px. De eindmuur aan de noordkant is het enige punt dat zegt welk vak het is. Blad
+959-3213 tekent hem met vier bogen, 2,91 m hart op hart. Met de camera 10 m verder naar het noorden ligt de muur op 1 px, bij
+de oude telling op 11 px en bij een vak verder op 16 px. Voor F65728 en F45949 klopte de telling. De vensters van de eindmuur zijn
+nu vaste ijkpunten (`kap.eindvenster_1` tot `_4`) voor alle drie de camera's. Aan het model is niets veranderd.
+
+### #29 · Lichtband tussen de hoge en de lage kap (Claude Code, 22-12-2026)
+
+Boven kolomrij 1 zat open lucht. Daar staat nu de langsligger van bestek 1034: aan de spoorkant vier glasramen per vak met
+ruitroeden, aan de halkant een vakwerk van vier V's, ertussen een honingraat van strippen en onderaan een waterdorpel die over
+de goot van de lage kap valt. De ligger loopt van het douanegebouw tot de eindmuur aan de noordkant.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Ruiten | 350 mm, van het middenperron | 440 mm, vijf per raam | 959-3224-1 scan 21; 154648 | A |
+| Hoogte | +5,165 tot +7,54/+7,77 | gelijk; de ramen van +5,2525 tot +7,4525 | scan 21, 24 | A |
+| Vakwerk | een W | vier V's, om en om strip en hoekstaal | scan 24 | A |
+| Onderkant | - | honingraat van strippen 50 x 10 | scan 24 E-E, RAN F65728 | A |
+
+**Toets.** De lijnen van het model vallen op scan 21 en 24 (1:5) binnen de kromming van het papier, gemiddeld 0,7 tot 1,9 mm.
+Alleen de honingraat ligt bij het midden van het vak tot 16 mm ernaast. In doorsnede FF op 959-3221 (1:50) vallen randen, glas en
+waterdorpel op de getekende lijnen. Op foto 154648 liggen 41 kruisingen van roeden, in twee vakken, op 1,4 px; ook de
+wisseling van lichte en donkere staven in het vakwerk klopt.
+
+**Wat het ruitwerk aan het licht bracht.** De roeden lagen eerst 3 tot 5 px naast de foto. De tekening klopte, de camera niet:
+die was alleen op de kolommen en op de gevelkant geijkt. Bij het narekenen bleek hij ook een heel vak verkeerd te staan. Dat is
+hersteld bij #28 (zie daar).
+
+**Nieuwe bron voor het einde van de lichtband.** Blad 959-3213, van het bestelgoederengebouw, tekent op twee plekken een stukje
+lichtband: van buiten met de stijl tegen de eindmuur, en van opzij in de eindgevel. Op dat blad staat ook dat de eindmuur tot
+voorbij kolomrij 1 loopt (Y 28,6 tot 28,7). In het model is hij te smal (27,4) en heeft hij de verkeerde gevel; dat is voor #64.
+
+**Afwijkingen en open punten.** Klinknagels, slobgaten en de hoekstalen op de tussenschotten zijn niet gebouwd. De indeling van
+het noordelijke eindvak is afgeleid en klopt met 154648 (B), die van het zuidelijke niet te controleren (C). Of het glas helder
+of ruw was, is niet te zien (C).
+
+**Grootte.** 19.838 driehoeken; het budget was 20.000. Een gewoon vak is één vorm van 1.754 driehoeken, tien keer geplaatst.
+Het webmodel telt er 265.667, tegen 258.539 na #28 en 249.827 op `main`; de grens van 200.000 was al overschreden. Daar zitten geen
+ruiten in de lichtband. Het bakken ziet een ruit als dichte wand: in de eerste proef werd het glas dof en verdween de helft van
+de hoge kap erachter. De three.js-kijker heeft wel echt glas, maar is na deze ronde nog niet opnieuw geproefd.
+
+### #30 · Lage kap met luifel (Claude Code, 22-12-2026)
+
+Naast de hal was het perron open. Daar staat nu de lage kap: een boog van golfplaat tussen twee goten, met een luifel boven het
+spoor, over de volle 350 m. Aan de landkant rust hij op vier verschillende dingen: een tweede rij kolommen (zuid), consoles in de
+twee bijgebouwen, de kast van kolomrij 1 (hal), en geklonken stijlen met een golfplaatwand ertussen (noord).
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Dak | gebogen spar, bedekking onbekend | golfplaat die zichzelf draagt, geen spanten | 959-3224-1 scan 08, 14 | A |
+| Uitkraging luifel | ca. 2,7 m, afgemeten | 275 + 1945 + 600 mm | scan 07 | A |
+| Grenzen DD, EE, FF, GG | open vraag | per kolom bekend, x −165 tot 185 | 3216-3218, 3213, scan 23 | A |
+| Wand noordkant | "houten" bekleding, plaats onzeker | golfplaat tussen de stijlen, met plint, band en falbala | scan 07, 14, 15 | A |
+| Tussenstangen | - | twee per vak, hart op ca. +5,19 | RAN F65728, F45949 | B |
+| Middenperron | y 40 tot 54, x −150 tot 140 (schatting) | y 51,20 en 63,80, x −155 tot 185 | 3216-3218, 3348-1 scan 04, 08 | A |
+
+**Toets.** Elf uitsneden van de detailbladen (1:5) liggen er gemiddeld 0,6 tot 1,6 mm naast, het wandvak (1:40) 9 mm. In de
+doorsneden DD, EE, FF en GG (1:50) vallen de lijnen op elkaar, op twee tekenafwijkingen na: in EE en GG is de top van de boog 5 tot
+10 cm hoger getekend dan het maatcijfer +6,65, en in FF is de luifel 8 tot 10 cm te kort. Het maatcijfer is aangehouden. Op F65728 en
+F45949 vallen trekstangen en tussenstangen op de foto. Op F65728 lagen ze eerst 3 tot 10 px te hoog. Dat was de
+camera: die was aan de spoorkant alleen op een kolom geijkt. Met de kast en twaalf randen van de stangen erbij is het hoogstens
+5 px (3 cm), en de hal past even goed als eerst.
+
+**Wat de foto's lieten zien en de tekening niet.** Op F65728 en F45949 lopen tussen de trekstangen nog twee geklonken staven per
+vak. Ze staan niet op 3221, en blad 7A ontbreekt in de scans. De hoogte is met de geijkte camera's teruggerekend (± 3 cm). De
+dichte rij bogen op F11312 (1960) is van het herstel na de oorlog en is niet gebouwd.
+
+**Luchtfoto 809779: het middenperron stond verkeerd.** De eigenaar zag dat de perronkappen op de luchtfoto niet uitlijnden. Dat
+klopte: de kap van het middenperron was nog een schatting en stond 11 m te dicht bij de hal en aan de noordkant 45 m te kort.
+Hij staat nu volgens de bladen, met de juiste boog, lichtbanden en luifels; de constructie volgt in #35. Ook de camera was niet
+goed: die was alleen op het hoofdgebouw geijkt. Nu doen het douanegebouw, de schoorsteen en beide kappen mee.
+
+| Op 809779 | Afwijking |
+|---|---|
+| Middenperron, tien punten | 0,5 tot 5,6 px, hoogstens 0,6 m (zonder ze in de ijking: 5 tot 12 px) |
+| Lage kap, drie hoeken en drie stijlen | 1 tot 5 px, hoogstens 0,4 m |
+| Lage kap, luifelhoek in het noorden | 11 px, ca. 1 m; het dak heeft daar de kleur van de ballast |
+| Hoofdgebouw en douanegebouw, twintig punten | gemiddeld 5,5 px, hoogstens 13,6 px (0,95 m) |
+
+Hoge punten van het hoofdgebouw (leeuw, spits, pinakel) liggen in het model 0,7 tot 0,9 m hoger dan op deze foto, lage punten te
+laag. Is de afdruk in de hoogte 5% anders geschaald dan in de breedte, dan verdwijnt dat bij de leeuw en de spits grotendeels, bij
+de pinakel niet. Of de hoogten zelf kloppen hoort bij deel A.
+
+**Afwijkingen en open punten.** Aanname (C): vorm van de stoelen onder de golfplaat, steek van het vakwerk in de gording, doorsnede van
+de tussenstangen, 0,11 m overstek aan de einden, de wand in het halve vak x 112,4 tot 115. Scan 14 noemt 24 beugels bij acht
+stijlen; er is er één per stijl getekend en gebouwd. Niet gebouwd: klinknagels, ankerstrippen, windverband in de luifel (alleen op
+het blad van het middenperron). De consoles op x 95 en 105 hangen vrij tot D3. De keermuur onder de stijlen komt in #36, de
+kolommen zijn nog gladde palen (#31).
+
+**Grootte.** De lage kap telt in het webmodel 35.074 driehoeken, met een budget van 40.000. Het nieuwe middenperron voegt er 10.834
+toe. Samen komt het webmodel op 311.575, tegen 265.667 na #29. De grens van 200.000 was op `main` (249.827) al overschreden. De proef met de three.js-kijker is na deze ronde nog niet gedaan.

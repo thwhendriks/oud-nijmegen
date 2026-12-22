@@ -1,0 +1,56 @@
+"""Legt de zichtbare randen van het model over een referentiefoto, vanuit een geijkt standpunt.
+
+Het script kijkt door de camera van een [[standpunt]] in gebouw.toml, bepaalt de randen die daar te zien zijn (wat
+achter iets anders zit, valt weg) en tekent die in rood over de foto. Zo is per onderdeel te zien of vorm, plaats en
+aantal kloppen. De camera zelf komt uit hulp/zoek_camera.py.
+
+Gebruik:
+    scripts/blender.sh --background MODEL.blend --python hulp/over_foto.py -- STANDPUNT FOTO UIT.jpg \\
+        [deel=x,y,b,h] [breed=1900] [alleen=perronzijde,plein] [zonder=perronzijde.dak]
+
+deel: uitsnede in pixels van de foto. alleen en zonder: begin van objectnamen.
+De uitvoer bevat de archieffoto en hoort dus niet op een taakbranch: schrijf naar een map buiten de repository.
+"""
+import os
+import sys
+import tomllib
+
+import bpy
+import numpy as np
+
+HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [HIER, os.path.join(HIER, "hulp")]
+from beeldwerk import lees, randen, schrijf  # noqa: E402
+from bouwlib import render  # noqa: E402
+
+ROOD = np.array((255, 60, 30), np.float32)
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    naam, foto, uit = argv[:3]
+    opt = dict(a.split("=", 1) for a in argv[3:])
+    with open(os.path.join(HIER, "gebouw.toml"), "rb") as f:
+        sp = dict(next(s for s in tomllib.load(f)["standpunt"] if s["naam"] == naam))
+    w, h = sp["beeld_px"]
+    x, y, b, hh = (int(v) for v in opt.get("deel", f"0,0,{w},{h}").split(","))
+    breed = int(opt.get("breed", 1900))
+    maat = (breed, round(breed * hh / b))
+    # de uitsnede is een kleinere sensor die is verschoven ten opzichte van het hoofdpunt
+    sx, sy = sp.get("verschuiving", (0.0, 0.0))
+    sp["brandpunt_mm"] = sp["brandpunt_mm"] * w / b
+    sp["verschuiving"] = ((x + b / 2 - w * (0.5 - sx)) / b, (h / 2 + w * sy - y - hh / 2) / b)
+    sp["beeld_px"] = maat
+    sc = bpy.context.scene
+    alleen, zonder = (tuple(v for v in opt.get(k, "").split(",") if v) for k in ("alleen", "zonder"))
+    for o in bpy.data.objects:
+        if (alleen and not o.name.startswith(alleen)) or (zonder and o.name.startswith(zonder)):
+            o.hide_render = True
+    render.camera(sc, sp, maat[0] * 2)
+    e = randen(sc, (maat[0] * 2, maat[1] * 2), uit + ".png")
+    e = np.maximum.reduce([e[i::2, j::2] for i in (0, 1) for j in (0, 1)])[:, :, None] * 0.95      # een lijn van een pixel
+    im = lees(foto, (x, y, b, hh), maat)
+    schrijf(im * (1 - e) + ROOD * e, uit)
+
+
+main()

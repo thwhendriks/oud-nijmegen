@@ -63,6 +63,8 @@ dakpan = [1.76, 1.8]
 # Bestrating ([omgeving.bestrating.steen] in gebouw.toml): een heel aantal stenen en een even aantal rijen
 # (halfsteensverband), zodat het verband over de naad doorloopt. Een bandstuk is 1,45 m.
 kassei = [1.55, 1.6]
+# Golfplaat van de perronkap: twee platen van 0,638 m naast elkaar, dus veertien hele golven (materialen.golfplaat).
+kapdak = [1.276, 1.5]
 trottoir = [1.8, 1.8]
 trottoirband = [2.9, 1.45]
 bandvoet = [2.9, 1.45]

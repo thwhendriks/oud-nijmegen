@@ -1,0 +1,358 @@
+# Paspunten op de detailbladen van de perronoverkapping, voor hulp/over_scan.py.
+# Elk punt heeft de maat die het blad zelf geeft en de plek op de scan (kolom, rij). Eerste maat in meters vanaf het
+# hart van de voet of het spant, tweede maat het peil van de tekening.
+
+[[blad]]                                # ondergedeelte kapspant, westzijde (kolomkant)
+naam = "voet_west"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan16.jpg"
+object = ["perronzijde.spant_07"]
+kijkt = "-x"
+nul = [28.42, -0.55]
+richting = -1
+krom = true
+punten = [
+  [0, 7.638, 2747.7, 1811.5], [0.685, 7.638, 3543.0, 1804.0], [-0.224, 7.778, 2478.9, 1637.9], [0.080, 7.778, 2834.5, 1633.2],
+  [0.110, 8.026, 2871.9, 1342.9], [-0.224, 7.540, 2486.4, 1917.0], [-0.224, 7.2225, 2489.2, 2305.2], [-0.224, 5.158, 2500.0, 4809.3],
+  [0, 5.094, 2760.0, 4894.0], [0.685, 7.518, 3543.0, 1949.6], [0.069, 5.285, 2838.7, 4661.3],
+]
+uitsnede = { heel = [2150, 450, 2100, 5000], oor = [2300, 1250, 1500, 1200], kast = [2200, 4500, 1200, 950] }
+
+[[blad]]                                # ondergedeelte kapspant, oostzijde (tegen de perrongevel)
+naam = "voet_oost"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan18.jpg"
+object = ["perronzijde.spant_07"]
+kijkt = "-x"
+nul = [15.82, -0.55]
+krom = true
+punten = [
+  [0, 7.638, 3954.0, 3201.4], [0.685, 7.638, 3154.8, 3201.4], [0.110, 7.783, 3830.5, 3024.8], [-0.210, 7.783, 4193.6, 3024.8],
+  [-0.200, 7.405, 4185.0, 3488.0], [0.330, 7.638, 3569.8, 3201.4], [0.280, 6.006, 3620.5, 5177.6], [-0.210, 6.006, 4192.5, 5177.6],
+  [0, 6.006, 3945.3, 5177.6], [0.805, 7.638, 3015.2, 3201.4],
+]
+uitsnede = { heel = [2300, 1800, 2500, 3500], oor = [2600, 2300, 1700, 1300] }
+
+[[blad]]                                # kapspant, van de voet tot voorbij knooppunt 5
+naam = "kapspant"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan05.jpg"
+object = ["perronzijde.spant_07"]
+kijkt = "-x"
+nul = [28.42, -0.55]
+richting = -1
+krom = true
+punten = [
+  [0, 7.638, 693, 4675], [0.685, 7.638, 1484, 4672], [2.345, 9.013, 3408, 3026], [4.875, 10.337, 6345, 1385],
+  [2.164, 9.456, 3205, 2473], [4.937, 9.855, 6414, 1981], [2.345, 7.638, 3407, 4677], [4.937, 7.638, 6418, 4656],
+  [0.110, 8.026, 823, 4203], [-0.224, 7.778, 437, 4503], [5.221, 10.184, 6730, 1580], [5.528, 10.216, 7095, 1522],
+  [5.836, 10.237, 7461, 1492], [6.145, 10.248, 7806, 1480],
+]
+uitsnede = { heel = [100, 1100, 7815, 4500], knoop3 = [2300, 2100, 2000, 1500], knoop5 = [5500, 1100, 2400, 1300], pen = [500, 3400, 1700, 1500] }
+
+[[blad]]                                # gording bij de knooppunten 3 en 9, normaal vak
+naam = "gording_3"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan13.jpg"
+object = ["perronzijde.gording_3_01"]
+los = true
+kijkt = "+y"
+nul = [0, 0]
+krom = true
+punten = [
+  [0.211, 0.159, 1175, 2161], [0.491, -0.159, 1496, 2548], [0.771, 0.159, 1820, 2161], [1.051, -0.159, 2138, 2548],
+  [2.451, 0.159, 3761, 2160], [2.657, 0.159, 4000, 2160], [2.937, -0.159, 4324, 2546], [3.217, 0.159, 4653, 2158],
+  [4.617, -0.159, 6272, 2546], [4.897, 0.159, 6608, 2156], [5.0, 0.159, 6729, 2156], [0, 0, 928, 2354],
+]
+uitsnede = { kwart = [850, 2050, 3050, 650], midden = [3700, 2050, 3100, 650] }
+
+[[blad]]                                # lichtband, voorgedeelte langsligger: aanzicht vanaf het spoor
+naam = "lichtband_spoor"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan21.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "-y"
+nul = [10.0, -0.55]
+richting = -1
+krom = true
+punten = [
+  [0.345, 7.4525, 1380.9, 1739.6], [2.545, 7.4525, 3935.4, 1749.1], [2.715, 7.4525, 4134.7, 1749.1], [4.915, 7.4525, 6684.0, 1749.1],
+  [0.345, 5.2525, 1359.1, 4405.0], [2.545, 5.2525, 3913.2, 4416.8], [2.715, 5.2525, 4112.0, 4416.8], [4.915, 5.2525, 6663.7, 4410.0],
+  [2.630, 7.540, 4033.7, 1639.0], [5.0, 7.540, 6784.2, 1638.5], [2.630, 5.165, 4006.0, 4526.0], [5.0, 5.165, 6766.5, 4522.9],
+]
+uitsnede = { heel = [850, 1200, 6150, 3650], hoek = [900, 1300, 1700, 1300], stijl = [3500, 3900, 1100, 850], boven = [3500, 1300, 1100, 850] }
+
+[[blad]]                                # lichtband, achtergedeelte langsligger: aanzicht vanuit de hal
+naam = "lichtband_hal"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan24.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "+y"
+nul = [0, -0.55]
+snede = [28.0, 28.32]
+krom = true
+punten = [
+  [5.0, 7.540, 1130.4, 1649.7], [5.0, 7.4875, 1130.4, 1711.3], [7.370, 7.540, 3877.0, 1640.6], [7.370, 7.4875, 3877.0, 1704.5],
+  [9.950, 7.4875, 6877.7, 1700.4], [6.185, 5.165, 2487.3, 4530.6], [6.185, 5.2175, 2487.3, 4466.7], [8.555, 5.165, 5240.2, 4536.0],
+  [8.555, 5.2175, 5240.2, 4470.4], [9.950, 5.2175, 6864.0, 4462.2], [9.950, 5.165, 6864.0, 4527.0],
+]
+uitsnede = { heel = [850, 1200, 6250, 3500], knoop_boven = [3300, 1400, 1200, 900], knoop_onder = [4600, 3900, 1300, 850], stijl = [6200, 1300, 900, 700] }
+
+[[blad]]                                # lichtband, doorsnede EE van scan 24: de honingraat tussen de onderranden
+naam = "lichtband_raat"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan24.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "-z"
+nul = [0, 28.42]
+snede = [4.0, 4.68]
+krom = true
+punten = [
+  [5.0, 0, 1104.6, 5088.1], [5.345, 0, 1509.3, 5089.7], [7.370, 0, 3861.0, 5095.9], [9.395, 0, 6213.0, 5095.9], [10.0, 0, 6923.0, 5091.0],
+  [5.799, 0.125, 2031.8, 4942.4], [5.799, -0.125, 2031.8, 5243.2], [9.433, 0.125, 6253.5, 4942.4], [9.433, -0.125, 6253.5, 5243.2],
+]
+uitsnede = { heel = [850, 4700, 6250, 800], midden = [950, 4850, 1600, 500], spant = [5500, 4850, 1600, 500] }
+
+[[blad]]                                # lichtband, doorsnede c-c van scan 21: koker en bovenrand
+naam = "lichtband_cc"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan21.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "+x"
+doorsnede = 3.5
+nul = [28.42, -0.55]
+punten = [
+  [0.125, 7.54, 5264.6, 2332.1], [-0.125, 7.54, 5554.5, 2332.1], [0.144, 7.77, 5245.1, 2052.0], [-0.134, 7.77, 5568.8, 2052.0], [0.215, 7.54, 5156.7, 2332.1],
+  [-0.205, 7.54, 5653.3, 2332.1], [0.21, 7.77, 5165.1, 2052.0], [-0.2, 7.77, 5652.0, 2052.0],
+]
+uitsnede = { heel = [5080, 2000, 650, 500] }
+
+[[blad]]                                # lichtband, doorsnede d-d van scan 21: onderrand en waterdorpel
+naam = "lichtband_dd"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan21.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "+x"
+doorsnede = 3.5
+nul = [28.42, -0.55]
+punten = [
+  [0.125, 5.165, 5244.5, 3986.1], [-0.118, 5.165, 5527.2, 3986.1], [0, 5.2425, 5390.7, 3892.5], [0, 5.1925, 5390.7, 3955.5], [0.215, 5.165, 5138.5, 3986.1],
+  [-0.205, 5.165, 5631.2, 3986.1], [0.265, 5.048, 5083.3, 4128.4], [0.259, 4.958, 5087.8, 4240.2],
+]
+uitsnede = { heel = [5030, 3860, 650, 420] }
+
+[[blad]]                                # hal en lichtband in doorsnede FF (1:50), gesneden tussen twee spanten
+naam = "doorsnede_FF"
+scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
+object = ["perronzijde."]
+kijkt = "-x"
+doorsnede = 3.6
+nul = [15.5, -0.55]
+punten = [                              # gevelvlak, top van de kap, hart van de bout in de kolom van rij 1 (12,92 m)
+  [0, 7.80, 3689.5, 2158], [0, 6.006, 3690.5, 2377], [6.62, 10.482, 4465, 1827], [12.92, 7.80, 5208.7, 2148], [12.92, 4.51, 5208.7, 2552],
+]
+uitsnede = { lichtband = [5090, 2120, 230, 440] }
+
+[[blad]]                                # zinken rand langs de einden van de lage kap en de luifel; maten vanaf hart kolomrij 2
+naam = "rand_eind"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan07.jpg"
+object = ["perronzijde"]
+kijkt = "-x"
+nul = [35.7, -0.55]
+krom = true
+snede = [-165.3, -165.18]
+punten = [
+  [-0.34, 5.244, 3858.6, 3819.3], [0, 5.244, 4255.0, 3807.9], [0, 4.624, 4257.9, 4567.1], [-3.44, 6.66, 263.6, 2116.4],
+  [-3.44, 6.505, 263.6, 2301.0], [2.806, 4.9046, 7504, 4202.5], [2.7594, 5.3703, 7448.5, 3647.5], [2.6256, 5.2011, 7291.5, 3849],
+]
+uitsnede = { heel = [150, 1950, 7650, 2800], knik = [3600, 3600, 1000, 1000], luifel = [6600, 3500, 1050, 800], boog = [200, 2000, 1500, 700] }
+
+[[blad]]                                # tussenstijl, bovendeel; maten vanaf het hart van de goot
+naam = "stijl_kop"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan14.jpg"
+object = ["perronzijde.stijl_01", "perronzijde.bekleding_01", "perronzijde.lage_gording_land_28"]
+kijkt = "-x"
+aanzicht = true
+doorsnede = 115.008
+nul = [28.82, -0.55]
+punten = [
+  [0, 4.8, 2925, 1661.5], [0.34, 4.73, 3321.4, 1748], [-0.115, 4.66, 2797.8, 1834.1], [0.597, 4.66, 3620.4, 1826.4],
+  [0.264, 4.02, 3229.4, 2616.6], [0.414, 4.02, 3404.9, 2615.4], [0.264, 4.15, 3229.4, 2455.4], [0.264, 3.89, 3227, 2776],
+]
+uitsnede = { heel = [2550, 1000, 1350, 1900], kop = [2600, 1500, 1150, 650] }
+
+[[blad]]                                # tussenstijl, onderdeel
+naam = "stijl_voet"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan15.jpg"
+object = ["perronzijde.stijl_01", "perronzijde.bekleding_01"]
+kijkt = "-x"
+aanzicht = true
+doorsnede = 115.008
+nul = [28.82, -0.55]
+punten = [
+  [0.264, 1.02, 3115, 4100], [-0.586, 1.02, 2133, 4101], [0.414, 1.02, 3287, 4100], [0.264, 1.345, 3115, 3708],
+  [0.264, 4.02, 3109, 485.5], [0.414, 4.02, 3280, 483],
+]
+uitsnede = { heel = [2050, 250, 1500, 4000], voet = [2050, 3400, 1500, 800] }
+
+[[blad]]                                # eindstijl, bovendeel
+naam = "eindstijl_kop"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan14.jpg"
+object = ["perronzijde.stijl_08"]
+kijkt = "-x"
+aanzicht = true
+doorsnede = 185.008
+nul = [28.82, -0.55]
+punten = [
+  [0, 4.8, 4458.1, 1647.3], [0.597, 4.66, 5150.8, 1813.5], [-0.115, 4.66, 4326.3, 1820], [0.264, 4.205, 4768.3, 2365],
+  [0.114, 4.205, 4597.4, 2367], [0.34, 4.73, 4854.6, 1739],
+]
+uitsnede = { heel = [4200, 1300, 1200, 1400] }
+
+[[blad]]                                # eindstijl, onderdeel
+naam = "eindstijl_voet"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan15.jpg"
+object = ["perronzijde.stijl_08"]
+kijkt = "-x"
+aanzicht = true
+doorsnede = 185.008
+nul = [28.82, -0.55]
+punten = [
+  [0.264, 1.02, 4656, 4101], [1.114, 1.02, 5646, 4097], [0.114, 1.02, 4481, 4102], [0.264, 1.345, 4656, 3701],
+  [0.264, 2.125, 4656, 2759], [1.114, 2.125, 5648, 2753], [0.264, 4.205, 4648.5, 237], [0.114, 4.205, 4474, 238.5],
+]
+uitsnede = { heel = [4350, 250, 1450, 4000], voet = [4350, 2500, 1450, 1700] }
+
+[[blad]]                                # halve gietijzeren kolom, bovendeel: aanzicht vanaf het perron, links half in doorsnede
+naam = "bekleding_boven"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan03.jpg"
+object = ["perronzijde.bekleding_01"]
+kijkt = "-y"
+nul = [115.0, -0.55]
+richting = -1
+punten = [
+  [0, 4.51, 3203.2, 2079.6], [0, 4.66, 3201.9, 1891.9], [0.274, 4.66, 3523.3, 1890], [0.136, 4.13, 3371, 2536],
+  [0, 2.075, 3220.4, 4999.3], [0.18, 2.075, 3433.2, 4996.7], [0, 2.105, 3220.4, 4961.4], [0, 2.045, 3220.4, 5033.4],
+]
+uitsnede = { heel = [2700, 1800, 1000, 3500], kapiteel = [2800, 1950, 850, 750], ring = [2850, 4750, 800, 450] }
+
+[[blad]]                                # halve gietijzeren kolom, onderdeel
+naam = "bekleding_onder"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan04.jpg"
+object = ["perronzijde.bekleding_01"]
+kijkt = "-y"
+nul = [115.0, -0.55]
+richting = -1
+punten = [
+  [0, 2.075, 3189.7, 3289], [0.18, 2.075, 3401.2, 3291], [0, 2.183, 3189.7, 3157.4], [0, 1.02, 3178.8, 4596.8],
+  [0.274, 1.02, 3500.2, 4598.7], [0, 1.29, 3183.3, 4265],
+]
+uitsnede = { heel = [2700, 3000, 1000, 1750], voet = [2850, 4150, 750, 550] }
+
+[[blad]]                                # getande lijst boven langs de wand, begin van een veld
+naam = "falbala"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan07.jpg"
+object = ["perronzijde.wand_01"]
+kijkt = "-y"
+nul = [125.0, -0.55]
+snede = [29.079, 29.4]
+richting = -1
+punten = [
+  [0.274, 4.738, 436.8, 4151.1], [0.545, 4.338, 753.9, 4637.6], [0.815, 4.338, 1060.5, 4637.6], [0.95, 4.488, 1215.9, 4452],
+  [0.41, 4.488, 593.6, 4458.4],
+]
+uitsnede = { heel = [380, 4110, 900, 580] }
+
+[[blad]]                                # wand op de keermuur, een veld (1:40): falbala, middenband en plint
+naam = "wand_vak"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan07.jpg"
+object = ["perronzijde.wand_01", "perronzijde.bekleding_01"]
+kijkt = "-y"
+nul = [125.0, -0.55]
+snede = [29.079, 29.4]
+richting = -1
+punten = [
+  [0.274, 2.218, 421, 5254], [9.726, 2.218, 1772, 5248], [10, 1.02, 1807, 5433], [10, 4.51, 1807, 4902],
+  [0.274, 1.02, 421, 5441],
+]
+uitsnede = { heel = [350, 4780, 1650, 700] }
+
+[[blad]]                                # voorgording van de luifel, van hart karbeel tot het midden
+naam = "luifelgording"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan22.jpg"
+object = ["perronzijde.luifel_01", "perronzijde.karbeel_01"]
+kijkt = "+y"
+nul = [0, 4.9524]
+krom = true
+los = true
+snede = [2.05, 2.3]
+punten = [
+  [0, 0.2985, 1020, 2436], [0, 0, 1020, 2800], [5.0, 0.2985, 6813.1, 2401.4], [5.0, 0, 6813.1, 2765.4],
+  [0.177, 0.2637, 1229, 2480], [4.781, 0.0348, 6566.3, 2724.3],
+]
+uitsnede = { heel = [850, 2330, 6300, 560], begin = [850, 2330, 1300, 560], midden = [5900, 2330, 1200, 560] }
+
+[[blad]]                                # lage kap boven het eiland (1:50)
+naam = "lage_kap_DD"
+scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
+object = ["perronzijde"]
+kijkt = "-x"
+aanzicht = true
+doorsnede = -117.5
+nul = [35.7, -0.55]
+snede = [-120.0, -114.9]
+punten = [
+  [0, 4.51, 2824, 2570], [-6.88, 4.51, 2020, 2570], [-3.44, 6.65, 2422, 2305],
+]
+uitsnede = { heel = [1620, 2230, 1600, 650] }
+
+[[blad]]                                # lage kap langs het bijgebouw (1:50)
+naam = "lage_kap_EE"
+scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
+object = ["perronzijde"]
+kijkt = "-x"
+aanzicht = true
+doorsnede = -77.5
+nul = [35.7, -0.55]
+snede = [-80.0, -74.9]
+punten = [
+  [0, 4.51, 2208, 3877.6], [-7.06, 4.51, 1379, 3882], [0, 0.66, 2206, 4346.6], [1.67, 0.895, 2400, 4318.6], [-7.06, 1.15, 1376, 4291.3],
+]
+uitsnede = { heel = [1300, 3550, 1300, 650] }
+
+[[blad]]                                # lage kap langs de hal (1:50)
+naam = "lage_kap_FF"
+scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
+object = ["perronzijde"]
+kijkt = "-x"
+aanzicht = true
+doorsnede = 2.5
+nul = [35.7, -0.55]
+snede = [0.0, 5.1]
+punten = [
+  [0, 4.51, 6066.5, 2550], [-7.28, 4.51, 5208.7, 2552], [-7.28, 7.8, 5208.7, 2148], [-3.44, 6.65, 5660, 2288],
+]
+uitsnede = { heel = [5100, 2200, 1350, 650] }
+
+[[blad]]                                # lage kap op de keermuur (1:50)
+naam = "lage_kap_GG"
+scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
+object = ["perronzijde"]
+kijkt = "-x"
+aanzicht = true
+doorsnede = 132.5
+nul = [35.7, -0.55]
+snede = [130.0, 135.4]
+punten = [
+  [0, 4.51, 3738.2, 3876.8], [-6.88, 4.51, 2932.4, 3877.6], [0, 0.66, 3736.7, 4341.9], [1.67, 0.895, 3932.7, 4311.6], [-6.616, 1.02, 2962, 4299],
+]
+uitsnede = { heel = [2800, 3550, 1300, 900] }
+
+[[blad]]                                # goot, gording en golfplaat boven de wand (gestippeld), doorsnede midden in een veld
+naam = "goot_land"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan14.jpg"
+object = ["perronzijde"]
+kijkt = "-x"
+doorsnede = 117.5
+nul = [28.82, -0.55]
+punten = [
+  [0, 4.8, 2925, 1661.5], [0.34, 4.73, 3321.4, 1748], [-0.115, 4.66, 2797.8, 1834.1], [0.597, 4.66, 3620.4, 1826.4],
+  [0.264, 4.02, 3229.4, 2616.6], [0.414, 4.02, 3404.9, 2615.4], [0.264, 4.15, 3229.4, 2455.4], [0.264, 3.89, 3227, 2776],
+]
+uitsnede = { heel = [2550, 700, 1350, 1300] }
