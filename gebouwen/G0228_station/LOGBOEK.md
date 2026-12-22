@@ -1813,3 +1813,54 @@ of ruw was, is niet te zien (C).
 Het webmodel telt er 265.667, tegen 258.539 na #28 en 249.827 op `main`; de grens van 200.000 was al overschreden. Daar zitten geen
 ruiten in de lichtband. Het bakken ziet een ruit als dichte wand: in de eerste proef werd het glas dof en verdween de helft van
 de hoge kap erachter. De three.js-kijker heeft wel echt glas, maar is na deze ronde nog niet opnieuw geproefd.
+
+### #30 · Lage kap met luifel (Claude Code, 22-12-2026)
+
+Naast de hal was het perron open. Daar staat nu de lage kap: een boog van golfplaat tussen twee goten, met een luifel boven het
+spoor, over de volle 350 m. Aan de landkant rust hij op vier verschillende dingen: een tweede rij kolommen (zuid), consoles in de
+twee bijgebouwen, de kast van kolomrij 1 (hal), en geklonken stijlen met een golfplaatwand ertussen (noord).
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Dak | gebogen spar, bedekking onbekend | golfplaat die zichzelf draagt, geen spanten | 959-3224-1 scan 08, 14 | A |
+| Uitkraging luifel | ca. 2,7 m, afgemeten | 275 + 1945 + 600 mm | scan 07 | A |
+| Grenzen DD, EE, FF, GG | open vraag | per kolom bekend, x −165 tot 185 | 3216-3218, 3213, scan 23 | A |
+| Wand noordkant | "houten" bekleding, plaats onzeker | golfplaat tussen de stijlen, met plint, band en falbala | scan 07, 14, 15 | A |
+| Tussenstangen | - | twee per vak, hart op ca. +5,19 | RAN F65728, F45949 | B |
+| Middenperron | y 40 tot 54, x −150 tot 140 (schatting) | y 51,20 en 63,80, x −155 tot 185 | 3216-3218, 3348-1 scan 04, 08 | A |
+
+**Toets.** Elf uitsneden van de detailbladen (1:5) liggen er gemiddeld 0,6 tot 1,6 mm naast, het wandvak (1:40) 9 mm. In de
+doorsneden DD, EE, FF en GG (1:50) vallen de lijnen op elkaar, op twee tekenafwijkingen na: in EE en GG is de top van de boog 5 tot
+10 cm hoger getekend dan het maatcijfer +6,65, en in FF is de luifel 8 tot 10 cm te kort. Het maatcijfer is aangehouden. Op F65728 en
+F45949 vallen trekstangen en tussenstangen op de foto. Op F65728 lagen ze eerst 3 tot 10 px te hoog. Dat was de
+camera: die was aan de spoorkant alleen op een kolom geijkt. Met de kast en twaalf randen van de stangen erbij is het hoogstens
+5 px (3 cm), en de hal past even goed als eerst.
+
+**Wat de foto's lieten zien en de tekening niet.** Op F65728 en F45949 lopen tussen de trekstangen nog twee geklonken staven per
+vak. Ze staan niet op 3221, en blad 7A ontbreekt in de scans. De hoogte is met de geijkte camera's teruggerekend (± 3 cm). De
+dichte rij bogen op F11312 (1960) is van het herstel na de oorlog en is niet gebouwd.
+
+**Luchtfoto 809779: het middenperron stond verkeerd.** De eigenaar zag dat de perronkappen op de luchtfoto niet uitlijnden. Dat
+klopte: de kap van het middenperron was nog een schatting en stond 11 m te dicht bij de hal en aan de noordkant 45 m te kort.
+Hij staat nu volgens de bladen, met de juiste boog, lichtbanden en luifels; de constructie volgt in #35. Ook de camera was niet
+goed: die was alleen op het hoofdgebouw geijkt. Nu doen het douanegebouw, de schoorsteen en beide kappen mee.
+
+| Op 809779 | Afwijking |
+|---|---|
+| Middenperron, tien punten | 0,5 tot 5,6 px, hoogstens 0,6 m (zonder ze in de ijking: 5 tot 12 px) |
+| Lage kap, drie hoeken en drie stijlen | 1 tot 5 px, hoogstens 0,4 m |
+| Lage kap, luifelhoek in het noorden | 11 px, ca. 1 m; het dak heeft daar de kleur van de ballast |
+| Hoofdgebouw en douanegebouw, twintig punten | gemiddeld 5,5 px, hoogstens 13,6 px (0,95 m) |
+
+Hoge punten van het hoofdgebouw (leeuw, spits, pinakel) liggen in het model 0,7 tot 0,9 m hoger dan op deze foto, lage punten te
+laag. Is de afdruk in de hoogte 5% anders geschaald dan in de breedte, dan verdwijnt dat bij de leeuw en de spits grotendeels, bij
+de pinakel niet. Of de hoogten zelf kloppen hoort bij deel A.
+
+**Afwijkingen en open punten.** Aanname (C): vorm van de stoelen onder de golfplaat, steek van het vakwerk in de gording, doorsnede van
+de tussenstangen, 0,11 m overstek aan de einden, de wand in het halve vak x 112,4 tot 115. Scan 14 noemt 24 beugels bij acht
+stijlen; er is er één per stijl getekend en gebouwd. Niet gebouwd: klinknagels, ankerstrippen, windverband in de luifel (alleen op
+het blad van het middenperron). De consoles op x 95 en 105 hangen vrij tot D3. De keermuur onder de stijlen komt in #36, de
+kolommen zijn nog gladde palen (#31).
+
+**Grootte.** In het webmodel 35.074 driehoeken, met een budget van 40.000: 300.741 tegen 265.667 na #29. De grens van 200.000 was op
+`main` (249.827) al overschreden. De proef met de three.js-kijker is na deze ronde nog niet gedaan.

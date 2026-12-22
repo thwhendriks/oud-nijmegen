@@ -930,7 +930,7 @@ naam = "middenperron"
 # Ligging en hoofdvorm van het middenperron, naar de bladen; spanten, kolommen en gebouwtjes volgen in C5 (#35).
 # Tot dit werk lag de kap 11 m te dicht bij de hal en eindigde hij aan de noordkant 45 m te vroeg (schatting uit 809779).
 # Kolommen: 35 om de 10,00 m, van 959-3216 (100,00 m, eerste op 12,25 m uit de perronkop) tot 959-3218 (150,00 m); de twee
-# rijen 12,60 m uit elkaar. Getoetst op 809779: de kasten, de kopgevel en de voeten vallen er binnen 5 px (0,4 m) op.
+# rijen 12,60 m uit elkaar. Getoetst op 809779: tien punten liggen er hoogstens 5,6 px (0,6 m) naast.
 x_m = [-155.0, 185.0]          # hart eerste en laatste kolom
 y_m = [51.20, 63.80]           # hart van de twee kolomrijen
 spantafstand_m = 10.0
@@ -2325,12 +2325,12 @@ ijkpunten = [
 [[standpunt]]
 naam = "F65728"
 foto = "F65728"
-opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen. De spoorkant ligt vast op het hart van de kolom op x -45, het verre eind op de vensters van de eindmuur."
+opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de kolom en de rand van de kast op x -45 (hoogstens 4 px ernaast) en twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px). De punten in de hal liggen er gemiddeld 7,5 px naast."
 beeld_px = [3204, 2268]
-positie_m = [-56.79, 27.76, 2.06]
-kijk_graden = [-16.63, 2.07, 0.46]
-brandpunt_mm = 42.87
-verschuiving = [0.0055, -0.0150]
+positie_m = [-56.798, 27.750, 2.111]
+kijk_graden = [-16.733, 2.968, 0.362]
+brandpunt_mm = 43.00
+verschuiving = [0.0025, -0.0355]
 ijkpunten = [
   [2297, 431, "kap.pen_-35"], [1771, 654, "kap.pen_-25"], [1476, 775, "kap.pen_-15"],
   [470, 300, "kap.penw_-35"], [455, 583, "kap.penw_-25"], [452, 735, "kap.penw_-15"],
@@ -2358,7 +2358,7 @@ ijkpunten = [
 [[standpunt]]
 naam = "HUA809779"
 foto = "HUAbeeldbank-809779"
-opmerking = "KLM-luchtfoto uit het zuidwesten van het plein, 1930-1940 (HUA 809779). Voor de ligging en de lengte van de perronkappen. Geijkt op 40 punten: de elf hieronder, negen van het douanegebouw (maten van blad 959-3214, #63), drie op de as van de schoorsteen van het ketelgebouw (959-3218), zeven van de lage kap en tien van het middenperron (959-3216 tot 3218). Gemiddeld 4,4 px, ca. 0,3 m; de perrons 2,5 px, de gebouwen 6 px. Zonder het middenperron in de ijking valt dat er ook op, binnen 5 tot 12 px. De afdruk lijkt in de hoogte iets anders geschaald dan in de breedte; dat is niet verrekend."
+opmerking = "KLM-luchtfoto uit het zuidwesten van het plein, 1930-1940 (HUA 809779). Voor de ligging en de lengte van de perronkappen. Geijkt op 40 punten: de elf hieronder, negen van het douanegebouw (maten van blad 959-3214, #63), drie op de as van de schoorsteen van het ketelgebouw (959-3218), zeven van de lage kap en tien van het middenperron (959-3216 tot 3218). Gemiddeld 4,4 px, ca. 0,35 m; de perrons 3,1 px, de gebouwen 5,5 px, hoogstens 13,6 px. Zonder het middenperron in de ijking valt dat er ook op, binnen 5 tot 12 px. De afdruk lijkt in de hoogte iets anders geschaald dan in de breedte; dat is niet verrekend."
 beeld_px = [3771, 2754]
 positie_m = [-298.1, -314.2, 221.3]
 kijk_graden = [51.11, -24.78, 0.16]
