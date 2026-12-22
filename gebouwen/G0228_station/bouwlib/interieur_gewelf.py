@@ -120,18 +120,20 @@ def gewelf(B, p):
             draai(B, x, y, z, [(h*r, w*r, "snijwerk") for h, w in
                   [(-1.32, .06), (-1.24, .45), (-.93, .47), (-.55, .91),
                    (-.28, 1.16), (-.25, 1.29), (.02, 1.29), (.14, 1.18)]], 24)
-    for x, zuil in zip((a, b), p.assen):
+    # De schildmuur kijkt aan beide kanten naar de middenbeuk: links naar +x, rechts naar -x.
+    for x, zuil, om in zip((a, b), p.assen, (1, -1)):
         # Het verschil tussen de as van de boog en de binnenzijde van de
         # schildmuur wordt overbrugd door de deksteen op het boogfries.
         B.doos("steen", min(x, zuil)-.145, ys[0], p.top-.27,
                max(x, zuil)+.145, ys[-1], p.top-.115)
         for y, muur in ((ys[0], p.d), (ys[-1], p.achter)):
+            kant = om if muur > y else -om
             B.vlak("gewelfkalk", [(x, y, p.top-.185), (x, muur, p.top-.185),
-                                  (x, muur, hoge_kruin), (x, y, hoge_kruin)])
+                                  (x, muur, hoge_kruin), (x, y, hoge_kruin)][::kant])
         for y0, y1 in zip(ys, ys[1:]):
             for j in range(24):
                 def rand(k):
                     t = pi*k/24
                     return (x, (y0+y1+(y1-y0)*cos(t))/2, hoge_kruin-val*(1-sin(t)))
                 q, r = rand(j), rand(j+1)
-                B.vlak("gewelfkalk", [q, r, (*r[:2], p.top-.12), (*q[:2], p.top-.12)])
+                B.vlak("gewelfkalk", [q, r, (*r[:2], p.top-.12), (*q[:2], p.top-.12)][::om])
