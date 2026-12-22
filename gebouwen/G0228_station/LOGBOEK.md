@@ -1731,3 +1731,25 @@ hoogte van de verlaagde band, de helling en het begin van de daling aan de tuink
 tegels. Getest op detail 0, 1 en 2; alle taken van E samen 297.910 driehoeken, het webmodel 249.211.
 
 Gezien, niet verwerkt: op beide foto's staat in de bocht naar de Spoorstraat een lage paal met een bord. Die hoort bij #73.
+
+### #124 en #125 · Bronnenonderzoek naar de tram (Claude Code, 22-12-2026)
+
+Alleen onderzoek, het model is niet veranderd. Uitkomst in [E4.3](boom/E_omgeving/E4_tram/E4.3_remise_stoomtram.md) en het nieuwe dossier
+[E4.4](boom/E_omgeving/E4_tram/E4.4_tramlijnen_en_halte.md).
+
+| Vraag | Antwoord | Betr. |
+|---|---|---|
+| Wanneer is de remise van de stoomtram gesloopt? | 1898, verplaatst naar de Van Diemerbroeckstraat | B |
+| Stond het bureau er in de jaren dertig nog? | nee, daar ligt de rijbaan; het sloopjaar is niet gevonden | B |
+| Welke lijnen reden er in 1935-1939? | stadstram lijn 1 (St. Anna - Hengstdal) en de M.B.S. | B |
+| Was het schuine spoor nog in dienst? | geen vaste lijn, wel in gebruik: in 1938 staat er een tram (F33104) | B |
+| Wat staat er op het bord van GN5835? | lijn 1, Keizer Karelplein, Groesbeekscheweg, St. Annastraat, Sportterreinen | A |
+| Welke palen stonden er bij de halte? | twee gelijke haltepalen en een laag wit zuiltje, teruggerekend uit GN5834 en GN5835 | B |
+
+**Nieuw gezien.** Langs het zuidplantsoen ligt op 809779 en F58063 een spoor van de M.B.S. dat niet in het model zit. De ligging staat in
+[E4.1](boom/E_omgeving/E4_tram/E4.1_sporen_en_bovenleiding.md).
+
+**Tegenspraak tussen bronnen.** De tramsite laat de remise in 1898 wijken voor het nieuwe station, maar dat was in 1894 al klaar. De M.B.S. zou in
+1936 tot het wachtlokaal zijn doorgetrokken, terwijl RAN de foto's met dat spoor in 1935 dateert.
+
+**Niet gevonden.** Een dienstregeling uit 1935-1939 en een oorspronkelijk stuk (raadsverslag, krant) over de sloop in 1898.

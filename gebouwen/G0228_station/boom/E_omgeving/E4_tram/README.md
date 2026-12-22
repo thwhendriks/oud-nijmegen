@@ -1,13 +1,14 @@
 # E4 Tram
 
-*G0228 Station › Omgeving › Tram* · issue: nog aan te maken · [terug naar de omgeving](../README.md)
+*G0228 Station › Omgeving › Tram* · issue: #86 · [terug naar de omgeving](../README.md)
 
 ## Wat het is
 
 Alles van de tram op en bij het plein: sporen en bovenleiding, het tramhuisje (wachthuis met klokhuisje) en,
 in de toestand van 1892, de remise en het bureau van de stoomtram. In 1892 was er een stoomtram (remise
 naast het station); in 1919 lopen er sporen van de "Nymeegsche Tram Mij" en een gemeentelijke tram met een
-keerlus; in de jaren dertig liggen er sporen in bogen over het plein, met een halte voor het voorplein.
+keerlus; in de jaren dertig liggen er sporen in bogen over het plein, met een halte voor het voorplein. In het peiljaar rijdt
+lijn 1 van de stadstram over het plein en begint bij het zuidplantsoen de tram van de Maas-Buurtspoorweg (M.B.S.).
 
 ## Tekeningen
 
@@ -21,7 +22,7 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 
 ## Foto's
 
-GN8177, GN8178, F33007, F45954, F67796, KLM 809779 en 161887, GN5833-5835, GN1169-A: zie de onderdelen.
+GN8177, GN8178, F33007, F33104, F45954, F67796, F97122, KLM 809779 en 161887, GN5833-5835, GN1169-A: zie de onderdelen.
 
 ## Wat we weten
 
@@ -45,10 +46,16 @@ WE5 en WE6: zie [E4.2](E4.2_tramhuisje.md) en [E4.1](E4.1_sporen_en_bovenleiding
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| E4.1 | Sporen en bovenleiding | [dossier](E4.1_sporen_en_bovenleiding.md) | wijkt af |
-| E4.2 | Tramhuisje (wachthuis met klokhuisje) | [dossier](E4.2_tramhuisje.md) | wijkt af (ligging) |
-| E4.3 | Remise en bureau van de stoomtram (1892) | [dossier](E4.3_remise_stoomtram.md) | toestand in het peiljaar onbekend |
+| E4.1 | Sporen en bovenleiding | [dossier](E4.1_sporen_en_bovenleiding.md) | gebouwd (#71); het spoor van de M.B.S. ontbreekt |
+| E4.2 | Tramhuisje (wachthuis met klokhuisje) | [dossier](E4.2_tramhuisje.md) | gebouwd (#72) |
+| E4.3 | Remise en bureau van de stoomtram (1892) | [dossier](E4.3_remise_stoomtram.md) | niet bouwen: in 1935-1939 weg |
+| E4.4 | Tramlijnen en halte in 1935-1939 | [dossier](E4.4_tramlijnen_en_halte.md) | uitgezocht; palen en borden nog niet gebouwd |
+
+## Beantwoorde vragen
+
+- *Welke tramlijnen reden in 1935-1939 over het plein, en waar lag de halte?* Lijn 1, met de halte op de twee eilandjes langs
+  het dubbelspoor. Zie [E4.4](E4.4_tramlijnen_en_halte.md).
 
 ## Open vragen
 
-- Welke tramlijnen reden in 1935-1939 over het plein, en waar lag de halte?
+- Zie de onderdelen.
