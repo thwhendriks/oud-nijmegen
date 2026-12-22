@@ -474,4 +474,6 @@ van het front staan in `hoofdvorm.py`. Er is geen maat veranderd.
 - **Toets:** de plattegrond ligt op 959-3210. Blad en kroonlijst liggen op F65730, F65731 en ZN36252 op de
   foto; F65731 is voor de hoogten niet gebruikt en is dus een onafhankelijke controle.
 - **Buiten deze taak gezien:** de kapitelen, bogen en gaanderij staan op de foto's ongeveer een kapiteelhoogte
-  lager dan in het model (B1.2); de responds en het stuk muur erachter wijken af (B1.5). Zie het dossier.
+  lager dan in het model (B1.2); de responds wijken 8 tot 13 cm af (B1.5). Zie het dossier.
+- **Stuk muur** tussen respond en perronwand (0,60 m dik, 959-3210 en F65731): staat voorlopig in `kast.py`,
+  tot B1.5 het maakt.

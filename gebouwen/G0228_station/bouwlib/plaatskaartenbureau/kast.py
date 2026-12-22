@@ -34,7 +34,19 @@ def bouw(B, h):
             glasdeur(B, zij, s*breed*(j+.5)/3, breed/3, z, lijst-z)
         kroon(B, zij, min(0, s*breed), max(0, s*breed), lijst)
     dwarsschot(B, h, lijst)
+    muurstuk(B, h)
     schrijfblad(B, h)
+
+
+def muurstuk(B, h):
+    """Muur tussen de respond en de perronwand (959-3210, F65731), tot boven de kap.
+
+    Hoort bij de bogen (B1.5). Staat hier zolang die het stuk niet maken: anders kijk je het bureau in.
+    """
+    for s, x in zip((-1, 1), h.assen):
+        muur = Stelsel((x-s*.035, h.zij[1]+h.straal, 0), (s, 0, 0))
+        B.sdoos(muur, "kalk", *sorted((0, s*(h.achter+.025-h.zij[1]-h.straal))), h.z,
+                h.lijst+h.g["kap_m"]+.25, -.3, .3, True)
 
 
 def dwarsschot(B, h, lijst):
