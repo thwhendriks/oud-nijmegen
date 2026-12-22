@@ -1388,3 +1388,31 @@ bouwen en 14 tot 21 s per beeld. Na de noordbocht 0,9 s bouwen, snede
 pasproef. Webproef van het plein op 1024 px in 11 s, 1607 driehoeken voor
 het plein en 8 voor de omringende grond. Volgende stap is beoordeling van
 beide hoeken en de rijbaan in #93.
+
+### #74 · Straten en rooilijnen rond het plein (Claude Code, 22-12-2026)
+
+De keien liepen door tot de rand van het model. Nu liggen er banden, trottoirs en rooilijnen langs de singel, de
+Spoorstraat, de voorstraat, Bottendaal en de westrand (E6.1 tot en met E6.4). Achter de rooilijn ligt kaal terrein,
+want de bebouwing hoort bij andere gebouwen. Ook de twee smalle halten tussen de tramsporen en het ronde
+eilandje bij de singel staan erin. Die ontbraken nog en lagen in geen enkel ander onderdeel.
+
+Het opschrift van de straat aan de westkant op 959-3201 is na uitvergroting te lezen: "Bottendaal".
+
+Bijgestuurd op de foto's ten opzichte van 959-3201 (1892):
+- De voorstraat is smaller: band Y −62,6 (was −64) en rooilijn Y −66,0 (was −67), gemeten op 1936 en 809779.
+- Bottendaal is bijna een meter breder en ligt circa 3 m westelijker. De luchtfoto van 1936 is gevolgd, omdat het issue de rooilijnen
+  daarop vraagt. Op 809779 ligt de oostkant 2 m oostelijker (C).
+- De noordrand is verlegd: het hek en het Bureau Stoomtram van 1892 lagen tot 20 m dichter bij het plein. Daar loopt in
+  1935 de rijbaan. Het model volgt de band langs de bosstrook op 809779.
+- Het trottoir langs de westrand eindigt 1,6 m noordelijker, vrij van het gebouw en het tramspoor.
+
+Aannames (C): het verloop voorbij Y −118, de westkant van Bottendaal achter de schaduw, de sprong in de band
+ten westen daarvan, de noordrand zonder zichtbare band, het trottoir aan de Van Oldenbarneveltstraat en de kleur
+van het terrein.
+
+Toets: de rooilijnen liggen meestal 0 tot 1 m van de rand op de luchtfoto van 1936, in het zuiden van Bottendaal 1,8 m.
+Geen omgekeerde of lege vlakken. 1.642 driehoeken (budget 5.000), op detail 0, 1 en 2 gelijk. Webproef op
+een achtste van de textuur geslaagd: 220.673 driehoeken (`main` 219.871).
+
+Op deze branch lopen de oude tramsporen uit ronde 11 nog onder de trottoirs door. In een proef waarin #69 tot en
+met #74 zijn samengevoegd liggen alle rails vrij van de banden en sluiten de plantsoenen aan.

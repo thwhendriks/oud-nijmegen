@@ -660,12 +660,12 @@ rooilijn_m = [
 ]
 
 [[omgeving.straten.blok]]
-naam = "Bouwblok tussen weststraat en singel"
+naam = "Bouwblok tussen Bottendaal en singel"
 code = "E6.1, E6.2, E6.4"
 methode = """
 Voorstraat: band Y -62,6 (1936: -62,5; 809779: -63,0), rooilijn Y -66,0 aan de haag (-65,9 en -66,2).
 In 1892 lagen ze op -64 en -67. Singel: band 21,7 m uit de as, tussen 1936 (22,3) en 809779 (21,3);
-rooilijn 27,0 m op 1936. Weststraat: band en haag op 1936. Op 809779 en 959-3201 liggen die 2 m oostelijker,
+rooilijn 27,0 m op 1936. Bottendaal (naam op 959-3201): band en haag op 1936. Op 809779 en 959-3201 liggen die 2 m oostelijker,
 dus daar is de plaats C.
 """
 betrouwbaarheid = "B"
@@ -673,12 +673,12 @@ band_m = [[-39.15, -182.4, 0], [-57.82, -62.6, 4.5], [-93.8, -62.6, 5.0], [-121.
 rooilijn_m = [[-44.51, -182.4, 0], [-62.66, -66.0, 0], [-90.4, -66.0, 0], [-117.5, -182.4, 0]]
 
 [[omgeving.straten.blok]]
-naam = "Bouwblok ten westen van de weststraat"
+naam = "Bouwblok ten westen van Bottendaal"
 code = "E6.4"
 methode = """
 Band langs de voorstraat Y -55,1 op 809779, zichtbaar tot X -118. Daar springt hij naar de lijn van
 het blok ernaast: de knik zelf ligt achter een huis (C). Rooilijn Y -65,6 en -62,4 op 1936.
-In de weststraat is op 1936 alleen de schaduw van de huizen te zien. De rooilijn ligt 2,8 m daarachter,
+In Bottendaal is op 1936 alleen de schaduw van de huizen te zien. De rooilijn ligt 2,8 m daarachter,
 zodat het trottoir even breed is als aan de overkant (C).
 """
 betrouwbaarheid = "C"
@@ -694,22 +694,23 @@ terrein_m = [[-182.4, -182.4, 0]]
 naam = "Westrand van het plein"
 code = "E6.4"
 methode = """
-Trottoir en grens (stippellijn) van 959-3201: X -98,8 en -101,3, noordelijk einde Y 4,0. De schaduwrand
-van de loods op 1936 ligt op X -101,3. Het zuidelijke einde ligt op Y -45,9 in plaats van -47,5: daar staat
+Trottoir en grens (stippellijn) van 959-3201: X -97,6 en -100,1, noordelijk einde Y 4,0. Op 809779 staat
+daar een hek op X -100,5. De loods erachter begint op 1936 bij X -101,3. Het zuidelijke einde ligt op Y -45,9 in plaats van -47,5: daar staat
 op 809779 het gebouw, en het tramspoor loopt er vlak langs. De rand van het terrein verder naar het westen
 volgt de afscheiding op 809779 (Y -46).
 """
 betrouwbaarheid = "B"
-band_m = [[-101.3, -45.9, 0], [-98.8, -45.9, 1.2], [-98.8, 4.0, 2.4], [-101.3, 4.0, 0]]
+band_m = [[-100.1, -45.9, 0], [-97.6, -45.9, 1.2], [-97.6, 4.0, 2.4], [-100.1, 4.0, 0]]
 rooilijn_m = []
-terrein_m = [[-182.4, -45.9, 0], [-101.3, -45.9, 0], [-101.3, 4.0, 0], [-182.4, 4.0, 0]]
+terrein_m = [[-182.4, -45.9, 0], [-100.1, -45.9, 0], [-100.1, 4.0, 0], [-182.4, 4.0, 0]]
 
 [[omgeving.straten.blok]]
 naam = "Noordrand met de bosstrook en de rand van het emplacement"
 code = "E6.3"
 methode = """
 De band langs de bosstrook is op 809779 punt voor punt afgelezen. Spoorstraat: band 9,4 m uit het buitenste
-tramspoor op F58063, rooilijn 14,6 m op 1936 (over 100 m gelijk op 0,3 m). Ten noorden van Y -42 is geen band
+tramspoor op F58063, rooilijn 14,6 m op 1936 (over 100 m gelijk op 0,3 m). In 1892 lag de rand van het
+emplacement op 959-3201 tot 20 m dichter bij het plein. Ten noorden van Y -42 is geen band
 te zien; daar volgt de lijn de rand van het groen, gemiddeld over 809779 en 1936. Hoek en zijde langs
 de Van Oldenbarneveltstraat: rand van het groen op 1936, breedte van het trottoir als in de Spoorstraat (C).
 """
@@ -737,7 +738,7 @@ daar 0,4 m noordelijker ligt dan op deze foto. De afstand tot het spoor klopt zo
 GN5834: 2,2 tot 2,5 m uit de buitenste rail, gemeten in verhouding tot de afstand tussen de sporen.
 """
 betrouwbaarheid = "B"
-hoeken_m = [[-18.1, -50.1, 0.3], [-10.5, -49.6, 0], [-2.3, -50.25, 0.3], [-2.6, -48.2, 0.4], [-17.8, -48.1, 0.4]]
+hoeken_m = [[-18.1, -50.1, 0.3], [-10.5, -49.45, 40.0], [-2.3, -50.25, 0.3], [-2.6, -48.2, 0.4], [-17.8, -48.1, 0.4]]
 
 [[omgeving.straten.eiland]]
 naam = "Halte aan de zuidkant van het tramspoor"
