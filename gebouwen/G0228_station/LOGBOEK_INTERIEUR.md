@@ -666,3 +666,38 @@ Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
   en daar staat niets. Hij blijft dus weg.
 - **Hoekloketten:** beide zijn op een foto dicht te zien, rechts op F65730 en links op ZN36252.
 - De twee deuren in de zuidwand van het model komen van dezelfde vergissing. Dat hoort bij B1.2 en is daar gemeld.
+
+## 22 december 2026 · Claude (Claude Code) · B1.1 lange wanden met nissen en wandpijlers (issue 9)
+
+De twee lange wanden van de hal zijn opnieuw opgebouwd uit 959-3210: schuine dagkanten, openingen op hun plek,
+pijlers met consoles, voorbogen onder de gaanderij, tegels en banden. Maten met bron per regel in `interieur.toml`
+[wandpijlers.verantwoording].
+
+- **Snede op 2,0 m** (z 2,75) over 959-3210, op de vier zuilassen gelegd: wandvlak, stammen, dagkanten, ramen en deuren
+  binnen 0,05 m. Achter het bureau staat raam-deur-raam.
+- **Correctie op het dossier:** de stam is 0,42 m breed en steekt 0,235 m (plein) en 0,34 m (perron) voor het wandvlak uit.
+  De eerdere 0,55 x 0,76 m was de stam met plint, gemeten vanaf de deur.
+- **Lichten:** 959-3206 tekent boven elke perrondeur drie lichten, niet twee. Elk licht heeft een eigen boogje en het
+  middelste van drie is hoger (959-3205, 959-3206, F33161).
+- **Bogen boven de perronopeningen:** eerst bijna een halve cirkel, nu een vlakke segmentboog (pijl 0,42 m op het wandvlak).
+  Binnen zijn ze op geen foto te zien; 959-3206 geeft dezelfde straal als het raam op F33161.
+- **Boogblokken:** eerst vier gebouwd, naar F65731. F33161 laat er vijf zien. Hersteld.
+- **Banden:** binnen en buiten op dezelfde lagen. De vier onder de gaanderij komen van F65729 en F65731 en liggen binnen
+  0,15 m op de gevels. De hoge banden komen van de gevels; F33161 en F65730 bevestigen de onderste.
+- **F33161 en F65729 spreken elkaar tegen:** op de pleinwand geeft F33161 hoogten die 4 tot 6 procent lager liggen, oplopend
+  met de hoogte. De voorgevel 959-3205 bevestigt F65729 (dorpel 0,99, deurkroon 3,16, banden). Hoogten dus van F65729 en
+  de gevel, vormen van F33161. De oorzaak van het verschil is niet gevonden.
+- **Camera voor F33161**, passend gemaakt op zuilen, muurzuil, raam en deur, voor wie de foto weer nodig heeft: positie
+  (-6,454; 11,767; 2,171), richting -79,237 graden, lens 32,085 mm, verschuiving (0,0004; 0,2641), rol 0,247 graden, beeld
+  2600 x 2820.
+- **Zuidkant van het plein:** twee deuren en een raam, zoals 959-3205 en GN11218 (1935); de plattegronden tekenen
+  raam-deur-raam. Beslispunt 0.1.3 staat nog open.
+- **Eerst fout, hersteld:** de consoles stonden met de voorkant verkeerd om, wat je alleen in de kijker ziet; een zwarte kier
+  langs het risaliet; een kier naast het kozijn waardoor je langs de boog naar buiten keek.
+- **Aannames (C):** de knop van de console aan het perron, de diepte van de voorboog (0,30 m) en de stam boven de gaanderij.
+- **Nog te zien, hoort elders:** de gaanderij ligt 1,1 m te hoog (B1.3), de steen is te licht (B1.12), de kopwanden staan
+  bij het plein 0,18 m naast de tekening (B1.2) en de zuilen en bogen zijn te hoog (B1.5).
+- **Later bijgesteld:** aan het plein had de korte muur bij de muurzuil ook aan de kant van de middenbeuk een stenen eind.
+  F65729 laat daar een doorlopende muur zien (de zijmuur van het risaliet). Dat deel ligt nu 1,5 cm achter die muur, die bij
+  B1.5 (issue 117) wordt gemaakt.
+- 19.978 driehoeken voor beide wanden (budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.
