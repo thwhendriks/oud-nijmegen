@@ -624,6 +624,137 @@ voor de hele rijbaan, zonder afzonderlijk kleurvlak. Zie dossier E1.
 betrouwbaarheid = "C"
 materiaal = "kassei"
 
+# E6. Straten rond het plein. De keien komen uit [omgeving.plein_rijbaan]; hier liggen de band, het
+# trottoir en de rooilijn. Per blok lopen alle lijnen met het blok links, per hoek [X, Y, afrondingsstraal]
+# in m. band_m is de straatzijde van de band, rooilijn_m de achterkant van het trottoir. terrein_m sluit
+# de omtrek waar geen trottoir ligt. Het terrein achter de rooilijn is kaal: de bebouwing is een ander gebouw.
+[omgeving.straten]
+bronnen = ["HUA 959-3201", "Gemeente Nijmegen luchtfoto 1936", "HUA beeldbank 809779", "F58063", "Gelders Archief 0039-12798-0002"]
+methode = """
+Het stratenplan van 959-3201 (1892) klopt in 1935 nog, maar de trottoirs en rooilijnen liggen op de
+foto's op veel plaatsen anders. De lijnen zijn daarom gemeten op de luchtfoto van 1936, rechtgezet
+op het model, met de mediaan van de helderheid dwars op elke straat (stap 0,5 m).
+Waar bomen of schaduw de band bedekken volgt de band 809779 of F58063. Bandbreedte, bandhoogte
+en tegels als bij het voorplein (E1). De kleur van het terrein is vrij gekozen (C).
+"""
+betrouwbaarheid = "C"
+terrein_kleur = [0.105, 0.088, 0.062]
+
+[[omgeving.straten.blok]]
+naam = "Bouwblok tussen singel en Spoorstraat (Oranje Hotel)"
+code = "E6.2, E6.3"
+methode = """
+Singel: op 1936 band 19,2 m en rooilijn 22,7 m ten oosten van de as van het middenplantsoen, evenwijdig
+daaraan over 90 m. Noordkant en hoeken uit 809779. Spoorstraat: band 4,1 m uit het buitenste tramspoor op
+F58063, rooilijn 9,2 m op 1936 (8,4 tot 9,3 m). Voorbij Y = -118 rechtdoor getrokken (C).
+De rooilijn bij het hotel volgt de rand van het perceel van E2.
+"""
+betrouwbaarheid = "B"
+band_m = [
+  [96.11, -182.4, 0], [24.76, -77.5, 0], [21.2, -73.9, 0], [17.6, -70.0, 0], [12.9, -66.8, 0], [9.4, -65.0, 0],
+  [5.9, -64.35, 0], [-16.16, -64.35, 4.5], [2.25, -182.4, 0],
+]
+rooilijn_m = [
+  [89.94, -182.4, 0], [31.86, -97.0, 0], [17.2, -74.4, 0], [13.6, -75.2, 0], [8.8, -74.2, 0], [5.9, -66.5, 0],
+  [-11.06, -66.5, 0], [-3.6, -118.0, 0], [5.79, -182.4, 0],
+]
+
+[[omgeving.straten.blok]]
+naam = "Bouwblok tussen weststraat en singel"
+code = "E6.1, E6.2, E6.4"
+methode = """
+Voorstraat: band Y -62,6 (1936: -62,5; 809779: -63,0), rooilijn Y -66,0 aan de haag (-65,9 en -66,2).
+In 1892 lagen ze op -64 en -67. Singel: band 21,7 m uit de as, tussen 1936 (22,3) en 809779 (21,3);
+rooilijn 27,0 m op 1936. Weststraat: band en haag op 1936. Op 809779 en 959-3201 liggen die 2 m oostelijker,
+dus daar is de plaats C.
+"""
+betrouwbaarheid = "B"
+band_m = [[-39.15, -182.4, 0], [-57.82, -62.6, 4.5], [-93.8, -62.6, 5.0], [-121.71, -182.4, 0]]
+rooilijn_m = [[-44.51, -182.4, 0], [-62.66, -66.0, 0], [-90.4, -66.0, 0], [-117.5, -182.4, 0]]
+
+[[omgeving.straten.blok]]
+naam = "Bouwblok ten westen van de weststraat"
+code = "E6.4"
+methode = """
+Band langs de voorstraat Y -55,1 op 809779, zichtbaar tot X -118. Daar springt hij naar de lijn van
+het blok ernaast: de knik zelf ligt achter een huis (C). Rooilijn Y -65,6 en -62,4 op 1936.
+In de weststraat is op 1936 alleen de schaduw van de huizen te zien. De rooilijn ligt 2,8 m daarachter,
+zodat het trottoir even breed is als aan de overkant (C).
+"""
+betrouwbaarheid = "C"
+band_m = [
+  [-131.78, -182.4, 0], [-103.67, -61.8, 4.0], [-118.0, -61.8, 1.5], [-118.0, -55.1, 1.5], [-182.4, -55.1, 0],
+]
+rooilijn_m = [
+  [-135.99, -182.4, 0], [-108.77, -65.6, 0], [-137.0, -65.6, 0], [-137.0, -62.4, 0], [-182.4, -62.4, 0],
+]
+terrein_m = [[-182.4, -182.4, 0]]
+
+[[omgeving.straten.blok]]
+naam = "Westrand van het plein"
+code = "E6.4"
+methode = """
+Trottoir en grens (stippellijn) van 959-3201: X -98,8 en -101,3, noordelijk einde Y 4,0. De schaduwrand
+van de loods op 1936 ligt op X -101,3. Het zuidelijke einde ligt op Y -45,9 in plaats van -47,5: daar staat
+op 809779 het gebouw, en het tramspoor loopt er vlak langs. De rand van het terrein verder naar het westen
+volgt de afscheiding op 809779 (Y -46).
+"""
+betrouwbaarheid = "B"
+band_m = [[-101.3, -45.9, 0], [-98.8, -45.9, 1.2], [-98.8, 4.0, 2.4], [-101.3, 4.0, 0]]
+rooilijn_m = []
+terrein_m = [[-182.4, -45.9, 0], [-101.3, -45.9, 0], [-101.3, 4.0, 0], [-182.4, 4.0, 0]]
+
+[[omgeving.straten.blok]]
+naam = "Noordrand met de bosstrook en de rand van het emplacement"
+code = "E6.3"
+methode = """
+De band langs de bosstrook is op 809779 punt voor punt afgelezen. Spoorstraat: band 9,4 m uit het buitenste
+tramspoor op F58063, rooilijn 14,6 m op 1936 (over 100 m gelijk op 0,3 m). Ten noorden van Y -42 is geen band
+te zien; daar volgt de lijn de rand van het groen, gemiddeld over 809779 en 1936. Hoek en zijde langs
+de Van Oldenbarneveltstraat: rand van het groen op 1936, breedte van het trottoir als in de Spoorstraat (C).
+"""
+betrouwbaarheid = "B"
+band_m = [
+  [50.4, -41.4, 0], [48.0, -45.6, 0], [46.2, -49.2, 0], [43.8, -55.0, 0], [42.2, -61.0, 0], [41.4, -67.0, 0],
+  [41.3, -73.0, 0], [42.3, -79.0, 0], [49.55, -90.0, 0], [108.92, -177.28, 27.0], [182.40, -110.33, 0],
+]
+rooilijn_m = [
+  [48.9, -46.5, 0], [47.6, -49.5, 0], [45.2, -55.5, 0], [43.7, -61.3, 0], [42.9, -67.0, 0], [43.2, -72.0, 0],
+  [44.5, -75.5, 0], [47.38, -77.5, 0], [109.87, -169.38, 21.8], [182.40, -103.30, 0],
+]
+terrein_m = [
+  [182.4, 15.5, 0], [97.0, 15.5, 0], [96.0, 4.5, 0], [91.0, -4.5, 0], [78.5, -12.5, 0], [67.5, -20.0, 0],
+  [60.5, -28.5, 0], [53.0, -37.0, 0], [50.4, -41.4, 0],
+]
+
+# Verhoogde eilandjes in de voorstraat, tegen de klok in.
+[[omgeving.straten.eiland]]
+naam = "Halte aan de noordkant van het tramspoor"
+bronnen = ["HUA beeldbank 809779", "GN5834"]
+methode = """
+De zuidelijke band is op 809779 afgelezen en 0,4 m naar het noorden gelegd, omdat het tramspoor in het model
+daar 0,4 m noordelijker ligt dan op deze foto. De afstand tot het spoor klopt zo. De noordkant staat op
+GN5834: 2,2 tot 2,5 m uit de buitenste rail, gemeten in verhouding tot de afstand tussen de sporen.
+"""
+betrouwbaarheid = "B"
+hoeken_m = [[-18.1, -50.1, 0.3], [-10.5, -49.6, 0], [-2.3, -50.25, 0.3], [-2.6, -48.2, 0.4], [-17.8, -48.1, 0.4]]
+
+[[omgeving.straten.eiland]]
+naam = "Halte aan de zuidkant van het tramspoor"
+bronnen = ["HUA beeldbank 809779", "GN5834"]
+methode = "Zuidelijke band en koppen op 809779. De kant van het spoor ligt 1,3 m uit het hart van het spoor, in verhouding gemeten op GN5834."
+betrouwbaarheid = "B"
+hoeken_m = [
+  [-17.4, -56.85, 0.3], [-6.0, -56.5, 0.3], [-6.6, -55.8, 0.3], [-9.0, -55.35, 0], [-14.6, -55.4, 0], [-17.2, -55.9, 0.3],
+]
+
+[[omgeving.straten.eiland]]
+naam = "Rond eilandje met de lichtmast"
+bronnen = ["HUA beeldbank 809779"]
+methode = "Cirkel op 809779: hart (-33,55; -77,15), straal 2,5 m."
+betrouwbaarheid = "B"
+hoeken_m = [[-36.05, -79.65, 2.45], [-31.05, -79.65, 2.45], [-31.05, -74.65, 2.45], [-36.05, -74.65, 2.45]]
+
 # Schuine halte langs het eiland. Hartlijnen tussen de rails op 809779.
 # De boog aan de zuidkant verdwijnt deels achter bomen.
 [[omgeving.sporen]]
