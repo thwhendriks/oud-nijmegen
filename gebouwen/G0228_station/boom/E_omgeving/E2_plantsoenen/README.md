@@ -136,6 +136,25 @@ straal en hoogte teruggerekend, met een koepel als aangenomen vorm. De hoogte va
 komt uit GN5835. De kegels langs de singel zijn 2,2 m hoog en 1,2 m breed (GN5834, controle op GN5833); ze waren 2,3 bij 1,5 m.
 De hoogte van de perkplanten (0,24 m, in het dwarsperk 0,50 m) is een schatting.
 
+### Gras
+
+In de renderscène bestaat het gras uit losse sprieten (`bouwlib/omgeving/gras.py`, maten onder `[omgeving.gras]`): kort
+gemaaid, circa 4,5 cm hoog, met een eigen lengte, stand en tint per spriet en enkele dorre ertussen. De GLB en het webmodel
+houden een vlak met een kleur.
+
+**Maaibanen.** Op GN5834 zijn in het eerste vak van het middenplantsoen lichte en donkere banen te zien. Rechtgezet
+op het gras zijn ze 0,50 m breed en lopen ze evenwijdig aan de as van het plantsoen. In het model liggen de sprieten per baan om en
+om de andere kant op, zoals na heen en terug maaien (afgeleid, C). De strepen ontstaan dus door het licht en niet door een
+andere kleur. Op 809779 is het patroon te zwak om het te bevestigen; GN5834 is de enige bron.
+
+| Vak op GN5834 | Licht : donker op de foto (scanwaarde) | In het model (beeldwaarde) |
+|---|---|---|
+| Kant van de Spoorstraat (u 1,0 tot 5,4 m) | 1,27 | 1,18 |
+| Kant van het hotel (u −4,5 tot 0 m) | 1,12 | 1,16 |
+
+In het tweede vak, de hoteltuin en het zuidplantsoen zijn geen banen te zien; daar ligt het gras alle kanten op. Hoogte,
+dichtheid en kleur van het gras zijn geschat (C).
+
 ### Plaatsing nagetrokken
 
 *22-12-2026.* Alle boomvoeten zijn opnieuw op 809779, F58063, GN5834 en de luchtfoto van 1936 gelegd, samen met de
@@ -163,6 +182,7 @@ buitenste spoor, in de Spoorstraat. Zolang #71 niet is samengevoegd, heeft deze 
 Allemaal betrouwbaarheid C:
 
 - De kleuren. Alle bronnen zijn zwart-wit.
+- De hoogte, dichtheid en kleur van het gras. De breedte en richting van de maaibanen zijn gemeten.
 - De vijver, en de pluim erin.
 - De boom- en struiksoorten, en de vorm van bomen en struiken. Plaats, hoogte en kroonmaat van de bomen zijn gemeten, die van
   de struiken teruggerekend uit hun omtrek op één foto.

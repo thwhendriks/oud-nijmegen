@@ -219,6 +219,7 @@ class Vorm:
 # Straal als deel van de grootste straal, van de voet (0) tot de top (1)
 OMTREKVORM = {
     "kegel": lambda t: np.minimum(1, 0.80 + t / 0.4) * (1 - t) ** 0.78,
+    "ei": lambda t: np.minimum(1, 0.82 + t / 0.7) * (1 - t) ** 0.50,
     "koepel": lambda t: (0.84 + 0.16 * np.minimum(1, t / 0.3)) * np.maximum(0, 1 - t ** 2.6) ** 0.55,
     "schotel": lambda t: (0.45 + 0.55 * np.minimum(1, t / 0.45)) * np.maximum(0, 1 - t ** 3) ** 0.8,
 }

@@ -1482,3 +1482,23 @@ die branch mee aangepast.
 De GLB en het webmodel houden de lichte beplanting. Bouw 9 s: 1,6 miljoen
 driehoeken voor 67 vormen, 900 planten in beeld. Webproef: 235.299
 driehoeken op het scherm.
+
+### #69 · Gras met losse sprieten en maaibanen (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker is het gras uitgewerkt. Het was een vlak met
+kleurvlekken en oogde als tapijt. In de renderscène staan nu losse sprieten,
+ook langs de graskant en tot aan de rand van de perken. De GLB en het webmodel
+houden het vlak.
+
+GN5834 toont maaibanen in het eerste vak van het middenplantsoen. Ze zijn op
+de foto gemeten: 0,50 m breed, evenwijdig aan de as. In het model liggen de
+sprieten per baan de andere kant op, waardoor de strepen vanzelf ontstaan. In het
+eerste ontwerp was het verschil tussen de banen te groot; dat is bijgesteld
+op de foto. Hoogte, dichtheid en kleur zijn geschat (C).
+
+De aarde in de perken heeft nu ook structuur. Voor het noordeiland (#70) zijn vier
+plantsoorten toegevoegd; het gras daar krijgt dezelfde sprieten.
+
+Bouw 13 s, waarvan gras 4 s: 40 stukken gras met samen 0,4 miljoen
+driehoeken, bijna 34.000 keer geplaatst op 2.573 m². De GLB en het webmodel zijn
+niet zwaarder geworden. Volgende stap is beoordeling van het gras.

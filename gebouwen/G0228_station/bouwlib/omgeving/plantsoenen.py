@@ -11,7 +11,7 @@ from .plein import _eiland, _lijn
 
 
 def _groen(naam, donker, licht, grof, fijn, relief):
-    """Gras of blad: vlekken in twee groentinten, met reliëf zodat de facetten van de vorm wegvallen."""
+    """Gras, blad of aarde: vlekken in twee groentinten, met reliëf zodat de facetten van de vorm wegvallen."""
     m, k, b = _basis(naam)
     plek = k.n("ShaderNodeNewGeometry").outputs["Position"]
     f = k.math("ADD", k.math("MULTIPLY", k.ramp(_ruis(k, plek, grof, 3.0), 0.3, 0.7), 0.45),
@@ -25,15 +25,15 @@ def _groen(naam, donker, licht, grof, fijn, relief):
 
 
 def _materialen():
-    """Kleuren zijn keuzes: alle bronnen zijn zwart-wit."""
-    if "gras" in bpy.data.materials:
+    """Kleuren zijn keuzes: alle bronnen zijn zwart-wit. Op het gras komen in de renderscène losse sprieten (gras.py)."""
+    if "loof" in bpy.data.materials:
         return
-    _groen("gras", (0.024, 0.042, 0.013, 1), (0.052, 0.075, 0.026, 1), 0.35, 11.0, 0.02)
+    _groen("gras", (0.017, 0.031, 0.009, 1), (0.056, 0.078, 0.025, 1), 0.33, 42.0, 0.008)
     _groen("loof", (0.007, 0.013, 0.005, 1), (0.046, 0.066, 0.022, 1), 0.9, 4.5, 0.35)
     _groen("heester", (0.006, 0.011, 0.005, 1), (0.034, 0.052, 0.020, 1), 1.2, 6.0, 0.22)
     _groen("naaldgroen", (0.005, 0.010, 0.006, 1), (0.020, 0.036, 0.018, 1), 1.5, 8.0, 0.12)
     effen("grind", (0.27, 0.24, 0.19, 1), 0.95)
-    effen("perkaarde", (0.040, 0.029, 0.021, 1), 0.95)
+    _groen("perkaarde", (0.020, 0.014, 0.010, 1), (0.062, 0.046, 0.033, 1), 1.1, 26.0, 0.03)
     effen("vijverwater", (0.008, 0.011, 0.010, 1), 0.08)
 
 

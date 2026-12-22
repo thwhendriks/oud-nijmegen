@@ -672,7 +672,36 @@ jeneverbes = { naam = "breed uitgroeiende jeneverbes", zekerheid = "mogelijk", v
 roos = { naam = "klimroos, voet", zekerheid = "waarschijnlijk", vorm = "koepel", stam = "berry-bush", blad = "tall-privet-hedge", varianten = 4, blad_m = 0.042, bladindex = 6.0, blad_per_twijg = 7, twijg_m = 0.20, opgaand = 0.9, open = 0.12, bobbel = 1.6, verzadiging = 0.62, helderheid = 0.55 }
 slinger = { naam = "klimroos, slinger", zekerheid = "waarschijnlijk", blad = "tall-privet-hedge", slinger_m = 0.085, twijgen_per_m = 170, blad_m = 0.036, blad_per_twijg = 5, twijg_m = 0.11, verzadiging = 0.62, helderheid = 0.55 }
 perkplant = { naam = "lage perkplanten", zekerheid = "soort onbekend", vorm = "koepel", stam = "berry-bush", blad = "tall-privet-hedge", varianten = 6, blad_m = 0.048, bladindex = 3.6, blad_per_twijg = 7, twijg_m = 0.14, opgaand = 0.7, open = 0.10, bobbel = 1.5, verzadiging = 0.66, helderheid = 0.62 }
+noordeiland = { naam = "loofboom of grote heester met een kroon tot bijna op de grond", zekerheid = "soort onbekend", vorm = "schotel", stam = "berry-bush", blad = "elm-tree", varianten = 1, blad_m = 0.070, bladindex = 11.0, blad_per_twijg = 9, twijg_m = 0.30, hangend = 0.25, open = 0.05, bobbel = 0.8, opgaand = 0.05, helderheid = 0.23, zak = 1.3 }
+conifeer_slank = { naam = "slanke, spitse conifeer", zekerheid = "conifeer vrij zeker; levensboom of schijncipres mogelijk", vorm = "kegel", stam = "juniper", blad = "juniper", varianten = 6, blad_m = 0.13, bladindex = 26.0, blad_per_twijg = 5, twijg_m = 0.11, bladhoek = 40.0, opgaand = 0.85, hangend = 0.0, open = 0.03, bobbel = 0.6, verzadiging = 0.80, helderheid = 0.62, zak = 1.6, tint = 0.468 }
+conifeer_breed = { naam = "brede, dichte conifeer", zekerheid = "conifeer vrij zeker; taxus of schijncipres mogelijk", vorm = "ei", stam = "juniper", blad = "yew-tree", varianten = 1, blad_m = 0.105, bladindex = 27.0, blad_per_twijg = 8, twijg_m = 0.20, bladhoek = 50.0, opgaand = 0.35, hangend = 0.10, open = 0.02, bobbel = 0.7, verzadiging = 0.78, helderheid = 0.62, zak = 1.5 }
 pluim = { naam = "pol met lange sprieten", zekerheid = "mogelijk", blad = "tall-privet-hedge", sprieten = 900, blad_m = 0.026, varianten = 1, verzadiging = 0.45, helderheid = 1.20 }
+
+# E2. Gras met losse sprieten, alleen in de renderscène (bouwlib/omgeving/gras.py).
+[omgeving.gras]
+bronnen = ["GN5834"]
+methode = """
+Maaibanen op GN5834, rechtgezet op het gras: 0,50 m breed, evenwijdig aan de as van het
+middenplantsoen (binnen 1,5°), in het eerste vak van s -2 tot 24 m. Lichte en donkere
+banen wisselen op elke halve meter. Op 809779 is dezelfde afstand hooguit zwak te
+zien (1,04 m per twee banen, zwakker dan de ruis); dat telt niet als tweede bron. In
+het tweede vak, de hoteltuin en het zuidplantsoen zijn geen banen te zien. Dat de
+sprieten om en om liggen is afgeleid: zo ontstaan maaibanen. Grashoogte, dichtheid, sprietbreedte en kleur zijn geschat:
+kort gemaaid gazon, foto's zwart-wit.
+"""
+betrouwbaarheid = "C"
+maaibaan_m = 0.5
+maaivak_s_m = [-2.0, 24.0]                                 # langs de as van het middenplantsoen
+maaivak_u_m = [-5.5, 5.5]                                  # dwars op de as, tussen de perken
+maai_helling_graden = 23.0                                 # bijgesteld op het verschil tussen de banen op GN5834
+hoogte_m = 0.045
+sprieten_per_m2 = 14000
+spriet_breedte_m = 0.0034
+dor = 0.07                                                 # deel dorre sprieten
+varianten = 4
+kleur_donker = [0.026, 0.053, 0.013]
+kleur_licht = [0.092, 0.132, 0.038]
+kleur_dor = [0.200, 0.165, 0.080]
 
 # E2. Plantsoenen in het peiljaar. Hoeken als [X, Y, afrondingsstraal] in m, tegen de klok in.
 [omgeving.plantsoenen]

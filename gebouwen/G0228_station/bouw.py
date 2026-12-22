@@ -83,12 +83,22 @@ def main():
     if not a.klei and a.detail >= 2:
         from bouwlib import leien
         leien_obs = leien.maak(B, next(d for d in delen if d["naam"] == "luifel"))
-    # bomen en struiken als model, ook alleen in de renderscène; de GLB en het webmodel houden de lichte beplanting (bouwlib/omgeving/bomen.py)
-    boom_obs = []
+    # bomen, struiken en gras als model, ook alleen in de renderscène; de GLB en het webmodel houden de lichte beplanting
+    # (bouwlib/omgeving/bomen.py en gras.py)
+    boom_obs, gras_obs = [], []
     if not a.klei and a.detail >= 2:
-        from bouwlib.omgeving import bomen
+        from bouwlib.omgeving import bomen, gras
         boom_obs = bomen.maak(B, g)
-        bomen.wissel(boom_obs, objs.get("beplanting"))
+        gras_obs = gras.maak([o for n, o in objs.items() if n != "beplanting"], g)
+
+    def groen(modellen):
+        """Wisselt tussen de modellen en de lichte beplanting."""
+        if boom_obs:
+            bomen.wissel(boom_obs, objs["beplanting"], modellen)
+        if gras_obs:
+            gras.wissel(gras_obs, modellen)
+
+    groen(True)
     nvlak = sum(len(o.data.polygons) for o in objs.values())
     ndrie = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs.values())
     bouwtijd = time.time() - t0
@@ -104,8 +114,8 @@ def main():
 
     if a.interieur or a.fotos:
         from bouwlib import interieur
-        if a.web and boom_obs:
-            bomen.wissel(boom_obs, objs["beplanting"], False)
+        if a.web:
+            groen(False)
         return interieur.bouw(scene, g, B, objs, a, breed)
 
     if a.alles:
@@ -133,8 +143,7 @@ def main():
     if a.betrouwbaarheid or a.alles:
         if leien_obs:
             leien.verberg(leien_obs)
-        if boom_obs:
-            bomen.wissel(boom_obs, objs["beplanting"], False)
+        groen(False)
         oud = render.kleur_betrouwbaarheid(objs)
         sp = sps[g.get("betrouwbaarheidskaart", {}).get("standpunt", "eindrender")]
         render.camera(scene, sp, breed)
@@ -142,8 +151,7 @@ def main():
         render.herstel_materialen(objs, oud)
         if leien_obs:
             leien.verberg(leien_obs, False)
-        if boom_obs:
-            bomen.wissel(boom_obs, objs["beplanting"])
+        groen(True)
     if a.web or a.alles:
         # als laatste: het bakken duurt het langst
         from bouwlib import uitvoer
@@ -158,7 +166,7 @@ def main():
         bomen_licht = objs.pop("beplanting", None)
         if bomen_licht:
             bomen_licht.hide_render = True
-        for o in boom_obs:
+        for o in boom_obs + gras_obs:
             o.hide_render = True
         for naam in licht.delen:
             objs[naam].hide_render = True
