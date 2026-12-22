@@ -43,20 +43,41 @@ F65729 = { wand_m = 20.383, diepte_m = 8.542, oog_m = 1.621, richting = -23.06, 
 # Klassen per Blender-object betreffen de herkenbare vorm. Plaats, profielmaten
 # en detaillering zijn schattingen C tenzij anders vermeld. Alle bronnen vóór 1930.
 [zuilen]
-bron = "HUA 959-3210 en HUA 959-3203, F65730 en F65731"
-methode = "Afgeleid uit de schaal. 3210 hart x 3362/4572 en y 3320/2640, 3203 x 3687/4285 en y 3563/3223. Op 3210 schacht circa 65 px, achthoek 96 px. Twee muurrespondsen op y 3690 en 2250. Vanaf de binnenkant van de pleinwand in de richting van het perron."
+bron = "HUA 959-3210 en HUA 959-3203; F65729, F65730 en F65731"
+methode = "Plattegrond: afgeleid uit de schaal. 3210 hart x 3362/4572 en y 3320/2640, 3203 x 3687/4285 en y 3563/3223. Hoogten: gemeten op drie foto's met de camera's uit [camera], per punt op zijn eigen diepte, daarna het gemiddelde. Zie [zuilen.verantwoording]."
 betrouwbaarheid = "A"
 hart_x_m = 10.25
 hart_y_m = 5.76
 eerste_rij_m = 4.03
 diameter_m = 0.55
-voet_m = 0.81
+schacht_boven_m = 0.50
+voet_m = 0.77
+voet_boven_m = 0.70
+voet_hoogten_m = [0.17, 0.205, 0.48, 0.585, 0.66, 0.72]
+naden_m = [1.35, 2.0, 2.65, 3.35]
+halsring_m = 4.0
+dekplaat_m = [0.75, 0.89, 0.17]
+uitbouw_m = [0.37, 0.25]
 responds_voor_m = 0.89
 responds_achter_m = 1.14
+muurstuk_voor_m = [0.08, 0.26]
+muurstuk_achter_m = [0.28, 0.25]
+muurstuk_hoog_m = 6.2
+
+[zuilen.verantwoording]
+"diameter_m, schacht_boven_m" = { bron = "HUA 959-3210; F65729, F65730, F65731", methode = "3210: 190 px bij 354 px/m (0,54 m). Foto's: 0,55 m op 0,9 m hoogte, 0,535 op 1,9 m, 0,52 op 3,0 m en 0,50 onder de halsring", betrouwbaarheid = "A" }
+"voet_m, voet_boven_m" = { bron = "HUA 959-3210; F65730", methode = "Achtkant op 3210 271 tot 272 px bij 354 px/m (0,77 m, vijf keer gemeten). F65730: 0,74 m, en 0,68 m voor de bovenste trede; die verhouding is overgenomen", betrouwbaarheid = "A" }
+"voet_hoogten_m" = { bron = "F65730 en F65729", methode = "Bovenkant plint en afschuining, bovenkant achtkant, bovenkant dikke ring, hart dunne ring, begin schacht. Gemiddelde van twee foto's, onderling verschil tot 0,03 m", betrouwbaarheid = "B" }
+"naden_m" = { bron = "F65730", methode = "Naden in de schacht, gemeten met de camera", betrouwbaarheid = "B" }
+"halsring_m" = { bron = "F65731, F65730, F65729", methode = "4,06, 3,94 en 4,02 m, op de voorkant van de ring", betrouwbaarheid = "B" }
+"dekplaat_m, uitbouw_m" = { bron = "F65731 en F65730", methode = "Dwars, langs en dik. Rechthoekige plaat met aan beide kanten een halfronde uitbouw onder het gestreepte zuiltje (hart uit de as, straal). Hoeken en uitbouw samen opgelost uit het scheve zicht op F65730 en het rechte zicht op F65731", betrouwbaarheid = "B" }
+"responds_voor_m, responds_achter_m" = { bron = "HUA 959-3210", methode = "Hart muurzuil y 3690 en 2251 (gemiddelde van noord en zuid). De foto's geven 1,39 en 13,81 m in het model tegen 1,53 en 13,72 op de tekening. De tekening gaat voor", betrouwbaarheid = "A" }
+"muurstuk_voor_m, muurstuk_achter_m" = { bron = "HUA 959-3210", methode = "Muur tussen muurzuil en buitenmuur, van de zuilas naar de middenbeuk en naar de zijbeuk. Gemiddelde van noord en zuid", betrouwbaarheid = "A" }
+"muurstuk_hoog_m" = { bron = "HUA 959-3211", methode = "Alleen aan het perron: daar is de gaanderij op het gaanderijplan vrij, dus het muurstuk eindigt onder de vloer (6,3 m). Aan het plein is de muur ook op dat plan gearceerd en loopt hij door", betrouwbaarheid = "C" }
 
 [peilen]
 bron = "HUA 959-3208 PR, HUA 959-3209 GH, HUA 959-3205 en F33161, F65731. Kranten 1894 via bevindingen.md"
-methode = "Afgeleid uit de schaal. 3208 vloer y 3102 tot balklaag 2758 bij 59 px/m. 3209 y 4856–4135 bij 118 px/m. Dit zijn zijruimten. 3205 vloer bij y 3968, bovendorpel deur y 3785, onderkant hoog glas y 3566, kruin y 3286, hart rond venster y 3212. Gaanderij onder de dorpel, kapiteel afgeleid uit de verhouding tot die gaanderij op F33161. Gewelfkruin volgens de krant. Geen haldoorsnede met maatcijfers."
+methode = "Afgeleid uit de schaal. 3208 vloer y 3102 tot balklaag 2758 bij 59 px/m. 3209 y 4856–4135 bij 118 px/m. Dit zijn zijruimten. 3205 vloer bij y 3968, bovendorpel deur y 3785, onderkant hoog glas y 3566, kruin y 3286, hart rond venster y 3212. Gaanderij onder de dorpel. kapiteel_m is de bovenkant van de dekplaat, gemeten op F65731, F65729 en F65730 (4,68, 4,62 en 4,54 m). Gewelfkruin volgens de krant. Geen haldoorsnede met maatcijfers."
 betrouwbaarheid = "B"
 verdieping_pr_m = 5.83
 verdieping_gh_m = 6.11
@@ -65,13 +86,41 @@ onder_hoog_glas_m = 6.81
 kruin_hoog_glas_m = 11.56
 hart_wijzerplaat_m = 12.81
 gaanderij_m = 6.52
-kapiteel_m = 5.52
+kapiteel_m = 4.62
 gewelf_m = 15.0
 
 [bogen]
-bron = "F65731 en ZN36252"
-methode = "Middenboog bijna een halve cirkel, zijbogen iets vlakker. Boven de grote boog drie kleine open vakken. Doorsnede en sluitstenen geschat uit de schacht."
-betrouwbaarheid = "A"
+bron = "F65729, F65730 en F65731; HUA 959-3211"
+methode = "Halve cirkels op een kort recht stuk, van de dekplaat tot de lijst. Hoogten zijn het gemiddelde van drie foto's, elk gemeten op het voorvlak van de muur. Zie [bogen.verantwoording]. Hoogten boven de vloer; waar twee waarden staan is de eerste de zijboog en de tweede de middenboog."
+betrouwbaarheid = "B"
+dikte_m = 0.58
+aanzet_m = 0.335
+kruin_m = [6.30, 7.33]
+ring_m = [0.405, 0.44]
+blok_m = [0.13, 0.115]
+blok_graden = [[6.6, 0, 31], [3.7, 19, 36, 53]]
+steen_m = 6.0
+lijst_m = [6.98, 8.02]
+sluitsteen_m = [7.30, 8.0]
+wang_m = 1.30
+zuiltje_hart_m = 0.38
+zuiltje_m = 0.21
+zuiltje_voet_m = [0.275, 4.94]
+laag_m = [0.335, 0.175]
+kapiteeltje_m = [[7.50, 8.0], [8.37, 8.83]]
+
+[bogen.verantwoording]
+"dikte_m" = { bron = "F65729 en F65731; HUA 959-3211", methode = "Breedte van de onderkant van de boog op de foto's 0,56 en 0,6 tot 0,7 m. De pijlers erboven zijn op 3211 0,53 m dik", betrouwbaarheid = "B" }
+"aanzet_m" = { bron = "F65729 en F65731", methode = "Afstand van de zuilas tot de dagkant van de boog: 0,325 en 0,34 m", betrouwbaarheid = "B" }
+"kruin_m" = { bron = "F65729, F65731, F65730", methode = "Zijboog 6,41, 6,24 en 6,24 m; middenboog 7,32, 7,44 en 7,22 m, op het voorvlak", betrouwbaarheid = "B" }
+"ring_m, blok_m, blok_graden" = { bron = "F65731, F65729 en F65730", methode = "Bogen langs hun straal uitgerold en daarop gemeten. Ring vanaf de dagkant, inclusief 0,10 m kraal: middenboog 0,47, 0,425 en 0,425 m, zijboog 0,41, 0,415 en 0,395 m. Blokken steken 0,10 tot 0,14 m verder uit. Graden: halve breedte van een blok en de plaatsen naast de kruin (onderling verschil tot 3 graden)", betrouwbaarheid = "B" }
+"steen_m" = { bron = "F65731 en F65729", methode = "Bovenkant van het massieve natuursteen boven de zuil, 6,03 en 5,99 m", betrouwbaarheid = "B" }
+"lijst_m" = { bron = "F65729, F65731, F65730", methode = "Onderkant lijst: zij 7,02, 7,04 en 6,86 m; midden 8,0, 8,12 en 7,93 m", betrouwbaarheid = "B" }
+"sluitsteen_m" = { bron = "F65729 en F65731", methode = "Van de kruin tot onder de lijst, 0,64 m breed, ca. 0,27 m voor de muur", betrouwbaarheid = "B" }
+"wang_m" = { bron = "F65729", methode = "De blinde boog op de zijmuur van het risaliet loopt van de muurzuil tot y -1,23 à -1,35. Kruin en lijst gelijk aan de zijbogen", betrouwbaarheid = "B" }
+"zuiltje_hart_m, zuiltje_m, zuiltje_voet_m" = { bron = "HUA 959-3211; F65729, F65730, F65731", methode = "3211: hart half zuiltje 46,5 px uit de as (0,39 m); F65730 0,38 m. Dikte 0,20 tot 0,22 m, voet 0,27 tot 0,285 m tot 4,85 à 5,01 m", betrouwbaarheid = "B" }
+"laag_m" = { bron = "F65729 en F65731", methode = "Baksteen (vijf lagen) en natuursteen om en om: vijf keer aan de zijbeuk, zeven keer aan de middenbeuk", betrouwbaarheid = "B" }
+"kapiteeltje_m" = { bron = "F65731 (zijbeuk); F65729 en F65730 (middenbeuk)", methode = "Onder- en bovenkant, eerst de kant van de zijbeuk, dan die van de middenbeuk. Het verschil van 0,85 m staat op alle foto's", betrouwbaarheid = "B" }
 
 [gewelf]
 bron = "HUA 959-3211, rechterhelft gewelfplan, F65733 en HUA beeldbank 152535"
