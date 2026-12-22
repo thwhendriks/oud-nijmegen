@@ -32,7 +32,8 @@ op het noorddeel langs de keermuur.
 
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
-| HUA-beeldbank 154648 | 1918-1923 | de hal onder de hoge kap, met lichtband en lage kap links | bevestigt de constructie (WC1-WC5, WC8, WC13) |
+| HUA-beeldbank 154648 | 1918-1923 | de hal onder de hoge kap, met lichtband en lage kap links | bevestigt de constructie; standpunt `HUA154648` (WC1-WC5, WC8, WC13) |
+| RAN F65728, F45949 | 1894, 1895 | de hal in de lengte, vlak na de bouw | standpunten in `gebouw.toml`; zie [0.2.7](../../0_algemeen/0.2.7_perronfotos.md) |
 | HUA-beeldbank 809779 | 1930-1940 | van boven: hoge kap achter het gebouw, lage kap langs het hele perron | lengte (WC11) |
 
 ## Wat we weten
@@ -59,16 +60,10 @@ De andere waarnemingen staan bij de onderdelen.
 
 ## Het model nu
 
-- `bouwlib/station.py`, `perronzijde()`, lus vanaf regel 426; `gebouw.toml` `kappen`, regel 430.
-- Eén segmentboog van y 15,5 tot 28,82 en x −57,9 tot 55,1 (113,0 m), aanzet z 8,5, top z 11,18. Een glasstrook
-  in de vier middelste van de twaalf segmenten; elders dakvlak met een tweede vlak 0,06 m eronder.
-- Palen van 0,22 m (achtkant) op y 28,52 van het perron tot de aanzet, om de 8,07 m (14 velden).
-- Bij detail 2 staven van 0,05 m langs de boog.
-- Wat klopt: de lengte van de hal (0,4 m verschil), de overspanning van de hoge boog, de plaats van rij 1
-  (0,1 m).
-- Wat afwijkt: de hoogte (1,25 m te hoog, zie C1.1), de spantafstand, de kolommen, het glas.
-- Wat ontbreekt: knie, trekstang, hangstangen, gordingen, beschot, lichtband, lage kap, kolomrij 2,
-  luifel, het deel buiten de hal, ornament en verlichting.
+- `bouwlib/perron/`, met een bestand per onderdeel; maten in `gebouw.toml`, `[[bouwdeel.kappen]]` "hoofdperron".
+- De hoge kap is gebouwd naar bestek 1034 (#28, zie [C1.1](C1.1_hoge_kap/)).
+- De kolommen van rij 1 zijn nog gladde palen op de goede plek (C1.5).
+- Lichtband, lage kap, kolomrij 2, luifel, ornament en verlichting ontbreken nog.
 
 ## Interpretatie
 
@@ -79,7 +74,7 @@ De andere waarnemingen staan bij de onderdelen.
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| C1.1 | Hoge kap | [dossier](C1.1_hoge_kap/) | wijkt sterk af |
+| C1.1 | Hoge kap | [dossier](C1.1_hoge_kap/) | gebouwd |
 | C1.2 | Consoles met leeuwenkop | [dossier](C1.2_consoles_leeuwenkop.md) | ontbreekt |
 | C1.3 | Lichtband (langsligger met glasramen) | [dossier](C1.3_lichtband.md) | ontbreekt |
 | C1.4 | Lage kap en luifel | [dossier](C1.4_lage_kap_en_luifel/) | ontbreekt |

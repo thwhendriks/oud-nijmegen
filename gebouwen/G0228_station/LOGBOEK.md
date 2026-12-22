@@ -1731,3 +1731,45 @@ hoogte van de verlaagde band, de helling en het begin van de daling aan de tuink
 tegels. Getest op detail 0, 1 en 2; alle taken van E samen 297.910 driehoeken, het webmodel 249.211.
 
 Gezien, niet verwerkt: op beide foto's staat in de bocht naar de Spoorstraat een lage paal met een bord. Die hoort bij #73.
+
+### #28 · Hoge kap van het hoofdperron (Claude Code, 22-12-2026)
+
+De glazen boog op palen is vervangen door de geklonken kap van bestek 1034: elf vakwerkspanten met knie, kast en voet,
+trekstangen met spanslot, vier gordingen, koppelstrippen, de kokergording langs de gevel, golfplaat en goten. De kap stond
+1,25 m te hoog, omdat de hoogten op 959-3221 vanaf de spoorstaaf tellen en niet vanaf het perron. `perronzijde()` in
+`station.py` is gesplitst: alles aan de perronkant staat nu in `bouwlib/perron/`, met een bestand per onderdeel.
+
+| Gegeven | Was | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Spanten | om de 8,07 m | elf, om de 10,00 m | 959-3224-1 scan 13, 20, 24 | A |
+| Aanzet en top (z) | 8,50 en 11,18 | 7,25 en 9,93 | 959-3221 FF | A, peil C |
+| Halve overspanning | - | 6,30 m, straal 9,110 en 8,710 | scan 05 | A |
+| Dak | glas in de top | golfplaat, geen glas | FF, RAN F65728, F45949 | A |
+
+**Anders dan het issue vraagt.** Het issue noemt 22 spanten om de 5,00 m. Op volle resolutie staat er op drie bladen 10.00
+Meter, en op de foto's staat er tussen twee kolommen geen spant. Er zijn er dus elf. Ook de overspanning (6,39) was verkeerd
+gelezen: er staat 6,30 Meter. Beslispunt 0.1.7 is hiermee beantwoord; 0.1.4 (peil) is gevolgd zoals het in het issue staat.
+
+**Toets.** De lijnen van het model zijn over de detailbladen (1:5) gelegd: gemiddeld 1,0 tot 3,7 mm ernaast, hoogstens 9,4 mm,
+en de scans zijn zelf al een paar millimeter krom. Doorsnede FF (1:50) ligt op 25 px/m op het blad, op twee kleine dingen na:
+FF tekent de hangstang aan de gevel ca. 60 mm en de dakrand aan de spoorkant ca. 45 mm anders dan de detailbladen. Op drie
+foto's liggen de spanten, gordingen, stangen en voeten op hun plek: 154648 op 1,3 px, F65728 op 8,7 px en F45949 op 7,7 px
+(hoogstens 0,10 m).
+
+**Fout die de foto's lieten zien.** Tussen de kokergording en het dak lag eerst een doorlopende balk, naar de streep op FF. Op
+F65728 en F45949 is die strook open, met losse stoelen, een hoekstaalregel en geklonken stijlen. En een tweede: de camera van
+F45949 was eerst alleen op de gevelkant geijkt. Alles leek te passen, maar aan de spoorkant zat er 0,3 m naast. Met de kolom
+erbij klopt het aan beide kanten.
+
+**Nieuwe bronnen.** RAN F65728 (1894), F45949 (1895), GN166 en D612 (februari 1944), F11312 (1960), HUA 154650 (1945), een foto van
+Van der Grinten (F78537, 1969) en een van Loeffen (1989). Wat erop te zien is van gevel, deuren, borden, hek en kolommen staat in
+`boom/0_algemeen/0.2.7_perronfotos.md`. De foto's van na het bombardement zijn niet voor maten gebruikt.
+
+**Afwijkingen en open punten.** Klinknagels zijn niet gebouwd. De golven van het dak zitten in het materiaal, niet in de vorm.
+Hoogte van de koppelstrippen en de golfdiepte zijn geschat (C). De kap eindigt op x 54,557, het bestelgoederengebouw begint in het model
+op 55,10 (#64). De kolommen zijn nog gladde palen (#31). Tot de lichtband (#29) en de lage kap (#30) er zijn, is de spoorkant open.
+
+**Grootte.** 59.548 driehoeken, met 88 plaatsingen van dertien vormen; het dak, de goten en de koker komen daar met ca. 800 bij.
+Het budget was 60.000. In het webmodel telt de hele kap 8.700: 258.539 driehoeken, `main` 249.827. De lichte versie van de
+three.js-kijker zit in een proef op 0,56 van de 0,65 miljoen driehoeken. Bouwen duurt 31 s.
+

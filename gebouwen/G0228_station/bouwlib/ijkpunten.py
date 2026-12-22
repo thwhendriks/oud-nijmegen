@@ -3,8 +3,6 @@
 Een ijkpunt in gebouw.toml is [pixel_x, pixel_y, "naam"]. De plaats in meters
 volgt uit de bouwdelen, zodat een gewijzigde maat vanzelf doorwerkt.
 """
-
-
 import math
 
 from .perron.spantvorm import Spantvorm
@@ -74,8 +72,14 @@ def punten(D):
 
 
 def _perronkap(p):
-    """Punten op de spanten van de hoge kap, per x: het oor bij de trekstang aan de gevelkant, het kapiteel in rij 1, de pen
-    van de trekstang aan beide kanten (penw: rij 1), de voet op de console aan de gevel (binnenkant) en het onderste eind van de hangstangen aan de gevelkant (knooppunt 3 en 5)."""
+    """Punten op de spanten van de hoge kap, per x van het spant.
+
+    oor         rand van het oor bij de trekstang, gevelkant
+    pen, penw   pen van de trekstang, gevelkant en rij 1
+    voet        binnenkant van de voet op de console, gevelkant
+    hang5, 3    onderste eind van de hangstangen bij knooppunt 5 en 3, gevelkant
+    kapiteel    hart van de kolom van rij 1, onder de kast
+    """
     kap = next((k for k in p["kappen"] if k["naam"] == "hoofdperron"), None)
     if not kap or "spant" not in kap:
         return {}
