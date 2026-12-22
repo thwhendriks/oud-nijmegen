@@ -595,28 +595,95 @@ def lichtdoorlatend(naam, kleur, helder=0.45, ruw=0.5):
     return m
 
 
-def bestrating(naam, breed, hoog, k1, k2, voeg, nat=1.0, bolling=0.6):
-    """Kasseien of tegels, nat na regen: plassen spiegelen, de rest glimt mat."""
+def steenwerk(naam, s, laag):
+    """Keien, tegels of bandstukken, steen voor steen, nat na regen.
+
+    De UV-laag geeft per vak meters langs de rij (u) en van rij naar rij (v); zie omgeving/bestrating.py. Elke steen
+    krijgt een eigen lengte, stand, hoogte, toon en voeg. s is een tabel [omgeving.bestrating.steen.*] uit gebouw.toml.
+    Zonder rij_m ligt er één rij, voor de banden."""
+    if naam in bpy.data.materials:              # het webmodel bouwt een deel opnieuw
+        return bpy.data.materials[naam]
     m, k, b = _basis(naam)
-    vec, s = _gevelcoord(k, plat=True)
-    t = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": vec, "Color1": k1, "Color2": k2, "Mortar": voeg, "Scale": 1.0,
-                                                    "Mortar Size": 0.012, "Mortar Smooth": 0.6, "Bias": 0.0, "Brick Width": breed, "Row Height": hoog})
-    grof = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 0.09, "Detail": 3.0, "Roughness": 0.55}).outputs[0]
-    fijn = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 1.3, "Detail": 3.0}).outputs[0]
-    plas = k.ramp(k.math("ADD", grof, k.math("MULTIPLY", fijn, 0.12)), 0.615, 0.665)
-    plas = k.math("MULTIPLY", plas, nat)
-    vocht = k.ramp(k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 0.3, "Detail": 4.0}).outputs[0], 0.3, 0.7)
-    kleur = k.mix(k.math("MULTIPLY", vocht, 0.35 * nat), t.outputs[0], (0.02, 0.02, 0.02, 1))
+    M = k.math
+    L, H, nat = s["lengte_m"], s.get("rij_m", 0.0), s["nat"]
+    ruis = lambda v, schaal, detail=2.0, w=None: k.n("ShaderNodeTexNoise", {"noise_dimensions": "4D" if w is not None else "3D"},
+                                                     {"Vector": v, "Scale": schaal, "Detail": detail, **({"W": w} if w is not None else {})}).outputs[0]
+    wit = lambda x, y, z=0.0: k.n("ShaderNodeSeparateColor", ins={0: k.n("ShaderNodeTexWhiteNoise", ins={
+        "Vector": k.n("ShaderNodeCombineXYZ", ins={0: x, 1: y, 2: z}).outputs[0]}).outputs["Color"]}).outputs
+    om = lambda x, maat: M("MULTIPLY", M("SUBTRACT", x, 0.5), 2 * maat)       # 0..1 naar -maat..maat
+    vec = k.n("ShaderNodeUVMap", {"uv_map": laag}).outputs[0]
+    uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec}).outputs
+    u, v = uv[0], uv[1]
+
+    # Geen steen is zuiver recht: de zijden lopen iets scheef.
+    if s.get("scheef_m"):
+        scheef = lambda w: om(ruis(vec, 5.0, 1.0, w), 1.6 * s["scheef_m"])
+        u, v = M("ADD", u, scheef(3.1)), M("ADD", v, scheef(8.7))
+    # De rijen golven licht en verschillen in breedte.
+    if H:
+        v = M("ADD", v, om(ruis(vec, 0.9, 1.0), s["golf_m"]))
+        alleen_v = k.n("ShaderNodeCombineXYZ", ins={1: v}).outputs[0]
+        v = M("ADD", v, om(ruis(alleen_v, 0.6 / H, 0.0), s["rij_spreiding"] * H))
+        rij = M("FLOOR", M("DIVIDE", v, H))
+        dv = M("SUBTRACT", v, M("MULTIPLY", M("ADD", rij, 0.5), H))           # afstand tot de hartlijn van de rij
+        half = M("MULTIPLY", M("FLOORED_MODULO", rij, 2.0), 0.5)
+        per_rij = wit(rij, 7.3)
+        u = M("ADD", u, M("MULTIPLY", M("ADD", half, om(per_rij[0], s["verband_spreiding"])), L))
+    else:
+        rij, dv = 0.0, None
+    # Stenen van ongelijke lengte: de voegen schuiven per rij anders.
+    langs = k.n("ShaderNodeCombineXYZ", ins={0: u, 1: M("MULTIPLY", rij, 31.7)}).outputs[0]
+    u = M("ADD", u, om(ruis(langs, 0.6 / L, 0.0), s["lengte_spreiding"] * L))
+    kol = M("FLOOR", M("DIVIDE", u, L))
+    du = M("SUBTRACT", u, M("MULTIPLY", M("ADD", kol, 0.5), L))
+    steen, steen2 = wit(kol, rij, 1.0), wit(kol, rij, 5.0)
+
+    # Afstand tot de rand van de steen, met ronde hoeken en een ruwe kant.
+    R, rand = s["hoek_m"], M("MULTIPLY", om(ruis(vec, 45.0, 3.0), 1.0), s["ruwe_kant_m"])
+    ver = lambda d, maat, voeg, r: M("SUBTRACT", M("ABSOLUTE", d), M("SUBTRACT", maat / 2 - R, M("MULTIPLY", voeg / 2, M("ADD", 0.6, M("MULTIPLY", r, 0.8)))))
+    qu = ver(du, L, s["kopvoeg_m"], steen2[0])
+    qv = ver(dv, H, s["voeg_m"], steen2[1]) if H else -1.0
+    buiten = M("SQRT", M("ADD", M("POWER", M("MAXIMUM", qu, 0.0), 2.0), M("POWER", M("MAXIMUM", qv, 0.0), 2.0)))
+    d = M("SUBTRACT", R, M("ADD", buiten, M("MINIMUM", M("MAXIMUM", qu, qv), 0.0)))
+    d = M("ADD", d, rand)
+    vlak = k.ramp(d, 0.0, s["scherp_m"])                                       # 1 op de steen, 0 in de voeg
+    bol = M("SUBTRACT", 1.0, M("POWER", M("SUBTRACT", 1.0, k.ramp(d, 0.0, s["bol_m"])), 2.0))
+
+    # Vocht en vuil liggen los van de stenen. Een plas vult eerst de voegen en dan pas de koppen.
+    pos = _gevelcoord(k, plat=True)[0]
+    grof = ruis(pos, 0.09, 3.0)
+    diep = M("ADD", M("ADD", grof, M("MULTIPLY", ruis(pos, 1.3, 3.0), 0.12)), M("MULTIPLY", bol, -0.03))
+    plas = M("MULTIPLY", k.ramp(diep, 0.665, 0.685), nat)
+    vocht = k.ramp(ruis(pos, 0.3, 4.0), 0.3, 0.7)
+    vlek = om(ruis(pos, 0.7, 4.0), s["vlekken"])
+
+    # Toon: per steen, met enkele donkere en lichte stenen, en een fijne korrel.
+    toon = M("ADD", 1.0, M("ADD", om(steen[0], s["toon_spreiding"]), vlek))
+    toon = M("MULTIPLY", toon, M("ADD", 1.0, om(ruis(vec, 220.0, 3.0), s["korrel"])))
+    toon = M("MULTIPLY", toon, M("SUBTRACT", 1.0, M("MULTIPLY", M("LESS_THAN", steen[1], s["donker_deel"]), 1 - s["donker_toon"])))
+    grond = k.mix(steen[2], (*s["kleur"], 1), (*s["kleur2"], 1))
+    schaal = k.n("ShaderNodeCombineColor", ins={0: toon, 1: toon, 2: toon}).outputs[0]
+    kleur = k.mix(1.0, grond, schaal, "MULTIPLY")
+    voeg = k.mix(k.ramp(ruis(pos, 1.7, 5.0), 0.35, 0.65), (*s["voeg_kleur"], 1), (*s["zand_kleur"], 1))
+    kleur = k.mix(vlak, voeg, kleur)
+    kleur = k.mix(M("MULTIPLY", vocht, 0.35 * nat), kleur, (0.02, 0.02, 0.02, 1))
     kleur = k.mix(plas, kleur, (0.015, 0.016, 0.017, 1))
     k.nt.links.new(kleur, b.inputs["Base Color"])
-    ruw = k.math("SUBTRACT", 0.55 - 0.2 * nat, k.math("MULTIPLY", vocht, 0.15 * nat))
-    ruw = k.math("ADD", k.math("MULTIPLY", ruw, k.math("SUBTRACT", 1.0, plas)), k.math("MULTIPLY", plas, 0.015))
+    ruw = M("SUBTRACT", 0.62 - 0.2 * nat, M("MULTIPLY", vocht, 0.15 * nat))
+    ruw = M("ADD", ruw, M("MULTIPLY", M("SUBTRACT", 1.0, vlak), 0.25))
+    ruw = M("ADD", M("MULTIPLY", ruw, M("SUBTRACT", 1.0, plas)), M("MULTIPLY", plas, 0.015))
     k.nt.links.new(ruw, b.inputs["Roughness"])
-    m.diffuse_color = tuple((a + c) * 0.4 for a, c in zip(k1[:3], k2[:3])) + (1,)
-    steen = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 14.0, "Detail": 2.0}).outputs[0]
-    h = k.math("ADD", k.math("MULTIPLY", k.math("SUBTRACT", 1.0, t.outputs[1]), 1.0), k.math("MULTIPLY", steen, 0.35))
-    bump = k.n("ShaderNodeBump", ins={"Strength": k.math("MULTIPLY", k.math("SUBTRACT", 1.0, plas), bolling), "Distance": 0.035, "Height": h})
+
+    # Hoogte in meters: bolle kop, eigen hoogte en een lichte kanteling per steen.
+    h = M("MULTIPLY", bol, s["relief_m"])
+    los = M("ADD", om(steen2[2], s["hoogte_spreiding_m"]), M("MULTIPLY", du, om(steen2[0], s["kanteling"])))
+    if H:
+        los = M("ADD", los, M("MULTIPLY", dv, om(steen2[1], s["kanteling"])))
+    h = M("ADD", h, M("MULTIPLY", los, bol))
+    h = M("ADD", h, om(ruis(vec, 70.0, 3.0), s["korrel_m"]))
+    bump = k.n("ShaderNodeBump", ins={"Strength": M("SUBTRACT", 1.0, plas), "Distance": 1.0, "Height": h})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    m.diffuse_color = tuple((a + c) * 0.45 for a, c in zip(s["kleur"], s["kleur2"])) + (1,)
     return m
 
 
@@ -681,9 +748,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("kapdak", (0.05, 0.05, 0.05, 1), 0.55, vuil=0.3)
     lichtdoorlatend("kapglas", c("kapglas", (0.62, 0.68, 0.66)))
     # omgeving
-    bestrating("kassei", 0.19, 0.125, (0.10, 0.095, 0.085, 1), (0.16, 0.15, 0.135, 1), (0.03, 0.028, 0.025, 1))
-    bestrating("trottoir", 0.3, 0.3, (0.2, 0.195, 0.18, 1), (0.24, 0.23, 0.21, 1), (0.05, 0.05, 0.045, 1), nat=0.8, bolling=0.25)
-    effen("trottoirband", (0.25, 0.25, 0.24, 1), 0.35)
+    # keien, tegels en banden: omgeving/bestrating.py, met de maten uit [omgeving.bestrating]
     effen("rail", (0.25, 0.24, 0.23, 1), 0.2, 0.9)
     effen("draad", (0.02, 0.02, 0.02, 1), 0.5, 0.5)
     effen("mast", (0.05, 0.06, 0.055, 1), 0.5, 0.3)

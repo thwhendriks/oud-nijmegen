@@ -1423,3 +1423,36 @@ krap: de voorste straatboom stond daardoor op de band. De lijn volgt nu F58063, 
 Nagekomen bij #69: de rooilijn bij de poort van het Oranje Hotel sprong eerst 3,7 m langs het plein en ging dan pas naar
 achteren. Hij volgde daarin een fout in het hek van #69. Op GN5834 en GN5835 loopt het hek vanaf de poortpaal recht naar
 achteren; de stoep loopt nu tot aan die lijn.
+
+### #74 · Bestrating steen voor steen (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker is uitgezocht welke bestrating er in 1935-1939 lag en hoe de stenen liepen. De keien waren een
+herhaald patroon op één vlak, overal in dezelfde richting, met grote steen en strakke voeg. Nu heeft elk deel van het plein
+zijn eigen steen, maat, verband en rijrichting, gemeten op de foto's.
+
+| Plek | Bestrating | Bron | Betr. |
+|---|---|---|---|
+| Rijbaan | bijna vierkante keien, 0,155 bij 0,16 m, halfsteensverband, voeg 15 tot 20 mm | GN5835, GN5834, GN8177, HUA 161891 | B |
+| Voor station, plantsoenen en hotel | rijen haaks op de gevel (89 tot 90 graden) | GN8177, GN5834, HUA 161891 | A |
+| Naar de Spoorstraat | rijen draaien als een waaier mee, 75 tot 53 graden | GN5835, GN5834 | B |
+| Tussen de rails | rijen haaks op het spoor, langs elke rail een rij in de lengte | GN5835, GN5834 | A |
+| Voorplein | tegels van 0,30 m, halfsteensverband | GN1169-A, GN8177, GN8178 | A |
+| Banden | stukken van gemiddeld 1,45 m | GN8177 | B |
+| Spoorstraat, Bottendaal | rijen haaks op de as | geen foto | C |
+
+**Klinkers voor de trappen.** In de review van #93 vroeg de gebruiker met meer bronnen uit te zoeken hoe de klinkerstrook
+liep. GN11218 en GN11219 tonen klinkers van de trap tot op de plek van het voorplein. In een eerste versie lag daarom een
+strook in de doorgang. Die is er weer uit: op HUA 161890 (1935-1939, nieuwe bron) is de doorgang even donker als de rijbaan
+ernaast (toon 0,54 tegen 0,52, voorplein 0,66) en is er geen grens. Het blad van 1892 en de foto's met klinkers tonen een oudere toestand.
+
+**Nieuwe bronnen.** HUA 161890 en 161891, twee prentbriefkaarten. 161891 geeft los van GN5835 een rijafstand van 0,154 tot
+0,158 m. Teksten of een bestratingsplan met een jaartal zijn niet gevonden.
+
+**Toets.** Zes foto's naast het model vanaf hetzelfde standpunt. Voor die vergelijking is het model droog gerenderd: de
+plassen horen bij het gekozen licht, op de foto's is het plein droog. Alle taken van E samengevoegd: 297.844 driehoeken
+(voor de bestrating 293.462).
+
+**Afwijkingen en open punten.** Kleur is niet gemeten, want alle foto's zijn zwart-wit (C). De stenen zijn een patroon op een
+vlak: aan een silhouet is geen kop te zien. De inrit bij de poort van het Oranje Hotel (GN5834) ontbreekt. De rijrichting
+tussen de rails klopt pas als de sporen van #71 zijn samengevoegd. Op HUA 161891 ligt links van de tramlus vermoedelijk nog
+een spoor, dat niet in het model zit.

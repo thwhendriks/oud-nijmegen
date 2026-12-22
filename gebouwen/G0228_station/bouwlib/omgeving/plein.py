@@ -1,10 +1,7 @@
 """E1. Voorplein, trottoirs en rijbanen van het Stationsplein."""
 import math
 
-import bpy
 from mathutils import Matrix, Vector
-
-from ..materialen import effen
 
 
 def _links(v):
@@ -37,8 +34,22 @@ def _dek(B, materiaal, lijn, z):
     B.vlak(materiaal, [(x, y, z) for x, y in lijn])
 
 
-def _opstand(B, p, q, h):
+def _opstand(B, p, q, h, weg=0.0):
     B.vlak("bandvoet", [(*p, 0), (*q, 0), (*q, h), (*p, h)])
+    eind = weg + math.dist(p, q)
+    _langs_band(B, [(weg, -h), (eind, -h), (eind, 0), (weg, 0)])
+
+
+def _langs_band(B, uv):
+    """Onthoud bij het laatste vlak de maat langs de band, voor de voegen tussen de bandstukken (bestrating.py)."""
+    pts = B.v[-1][1]
+    B.band_uv = getattr(B, "band_uv", {})
+    B.band_uv[bandsleutel(pts)] = uv
+
+
+def bandsleutel(pts):
+    m = sum(pts, Vector()) / len(pts)
+    return tuple(round(c, 2) for c in m)
 
 
 def _band(B, buiten, breedte, h):
@@ -49,9 +60,13 @@ def _band(B, buiten, breedte, h):
         # Versteksnede op de deellijn, ook in de binnenbochten.
         binnen.append(p + (a + b) * (breedte / (1 + a.dot(b))))
     binnen.append(buiten[-1] + breedte * normalen[-1])
+    weg = 0.0
     for i, (p, q) in enumerate(zip(buiten, buiten[1:])):
+        s = (q - p).length
         _dek(B, "trottoirband", [p, q, binnen[i + 1], binnen[i]], h)
-        _opstand(B, p, q, h)
+        _langs_band(B, [(weg, 0), (weg + s, 0), (weg + s, breedte), (weg, breedte)])
+        _opstand(B, p, q, h, weg)
+        weg += s
     return binnen
 
 
@@ -93,8 +108,6 @@ def bouw_plein(B, G):
     zuid, noord = stoep["zuid_m"], stoep["noord_m"]
     buiten = _lijn([(zuid[0][0], y1, 0), *zuid, *stoep["bordessen_m"], *noord, (noord[-1][0], y1, 0)])
 
-    if "bandvoet" not in bpy.data.materials:
-        effen("bandvoet", (0.105, 0.10, 0.09, 1), ruw=0.6, vuil=0.55)
     binnen = _band(B, buiten, breedte, h)
     halte = _eiland(B, plein["hoeken_m"], breedte, h)
     hoek = _eiland(B, plein["overkant_m"], breedte, h)

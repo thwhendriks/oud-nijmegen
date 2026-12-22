@@ -30,6 +30,7 @@ class Bouwer:
         self.delen = {}
         self.v = None
         self.detail = detail  # 0 = volume, 1 = gevel, 2 = alles
+        self.na_objecten = []  # wat er nog moet gebeuren als de objecten er zijn, zoals een UV-laag
 
     def kies(self, naam):
         self.v = self.delen.setdefault(naam, [])

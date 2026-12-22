@@ -613,16 +613,241 @@ overkant_m = [
 ]
 
 [omgeving.plein_rijbaan]
-bronnen = ["HUA 959-3201", "HUA beeldbank 809779", "F67796", "F58063", "GN8179", "GN8177", "F33007"]
+bronnen = ["HUA 959-3201", "GN5835", "GN5834", "GN8177", "F33007", "HUA beeldbank 161890"]
 methode = """
-959-3201 onderscheidt klinkers en keien in 1892. De foto's uit de jaren dertig
-tonen een gewijzigd plantsoen en een schuin tramspoor. De materiaalgrens en
-de kleur van de zuidelijke rijbaan zijn daarop niet vast te stellen. Gebruik
-de keien die bij de rails op GN8177 en F33007 zichtbaar zijn als benadering
-voor de hele rijbaan, zonder afzonderlijk kleurvlak. Zie dossier E1.
+Het hele vlak buiten de trottoirs is kei. 959-3201 (1892) tekent voor de linkervleugel nog klinkers. Op HUA beeldbank 161890
+(1935-1939) loopt de rijbaan voor de trappen zonder grens door langs het voorplein: toon 0,54 voor de trappen, 0,52 ernaast en
+0,56 op de rest van het plein, tegen 0,66 voor de tegels. Rijrichting en steenmaat staan in [omgeving.bestrating].
 """
-betrouwbaarheid = "C"
+betrouwbaarheid = "B"
 materiaal = "kassei"
+
+# E1.3. Bestrating. Steen voor steen: maten en verband per soort, rijrichting per vak.
+# hoek_graden is de richting van de rijen, linksom vanaf +X. Het eerste vak waar een punt in ligt, telt.
+[omgeving.bestrating]
+bronnen = ["HUA 959-3201", "GN5835", "GN5834", "GN8177", "GN8178", "GN17105", "GN5833", "HUA beeldbank 161890", "HUA beeldbank 161891"]
+methode = """
+Foto's rechtgezet op het grondvlak in modelassen; rijafstand en richting met een Fourier-analyse per vak.
+GN5835: schaal uit de spoorwijdte (1,067 m). GN5834: camera uit dossier E2. Zonder eigen vak lopen de rijen
+langs Y, haaks op het verkeer langs het station: GN5834 89 tot 90 graden, GN8177 89 tot 90, GN5835 ongeveer 90.
+HUA beeldbank 161891: voor het zuidplantsoen 89 tot 90 graden (drie vakken, X -56 tot -50, Y -61 tot -57).
+"""
+betrouwbaarheid = "B"
+hoek_graden = 90.0
+# Langs elke rail een rij keien in de lengte, binnen en buiten het spoor (GN5835).
+kantrij_m = 0.155
+# Tussen twee evenwijdige sporen lopen de rijen door, haaks op de rails (GN5834, GN5835).
+dubbelspoor = [["Stadstram, buitenste spoor", "Stadstram, binnenste spoor"]]
+
+# Gietijzeren deksels in de rijbaan. Per deksel: [X, Y, richting lange zijde, lengte, breedte]; rond: [X, Y, doorsnede].
+[omgeving.bestrating.putdeksel]
+bronnen = ["GN5835", "GN5834"]
+methode = """
+Rechtgezet op het grondvlak, schaal uit de spoorwijdte. Het grote deksel ligt haaks tussen de rails: 0,75 bij 0,30 m
+met naad, groeven om de 45 mm en een sleuf. Aan de buitenkant van elke rail ligt een klein geribd deksel van 0,20 m.
+GN5834: voor de poort van het Oranje Hotel een rond deksel van 0,73 m, 1,3 m uit de band, en verderop een smalle
+goot haaks tussen de rails van het binnenste spoor. Beide liggen in het model ten opzichte van band en spoor (B).
+"""
+betrouwbaarheid = "B"
+rond = [[9.5, -63.6, 0.73]]
+goot = [[12.8, -62.85, 52.7, 0.98, 0.11]]
+plaatsen = [[-0.60, -44.80, 57.0, 0.75, 0.30], [-0.16, -44.20, 57.0, 0.20, 0.20], [-0.98, -45.42, 57.0, 0.20, 0.20]]
+ribbe_om_m = 0.045
+ribbe_m = 0.006
+ribbe_graden = 98.0
+naad_m = 0.012
+sleuf_m = [0.20, 0.024]
+
+[omgeving.bestrating.steen.kassei]
+bronnen = ["GN5835", "GN5834", "GN8177", "GN17105", "HUA beeldbank 161891"]
+methode = """
+Bijna vierkante keien in rijen, halfsteensverband. Rijafstand per vak op GN5834 0,146 / 0,146 / 0,151 / 0,152 /
+0,152 m, op GN8177 0,148 m, op HUA beeldbank 161891 0,154 tot 0,158 m (drie vakken) en op GN5835 0,158 tot 0,178 m
+(zeven vakken, gemiddeld 0,167). Lengte langs de rij
+0,149 m (GN5834, uit de tweede piek van het halfsteensverband) en 0,155 m (GN5835). GN5835 telt het zwaarst: daar
+geeft het spoor in de voorgrond de schaal. Gekozen 0,155 langs de rij bij 0,16 m, met voeg. Voeg 15 tot 20 mm op
+GN5835. Vlakke koppen, ronde hoeken en scheve zijden naar het rechtgezette beeld van GN5835; reliëf en kleur geschat
+(C). Toon: op GN5834 en GN8177 is het trottoir 1,4 tot 1,5 maal zo licht als de keien.
+"""
+betrouwbaarheid = "B"
+lengte_m = 0.155
+rij_m = 0.16
+voeg_m = 0.016
+kopvoeg_m = 0.013
+hoek_m = 0.026
+ruwe_kant_m = 0.005
+scherp_m = 0.006
+bol_m = 0.024
+relief_m = 0.009
+golf_m = 0.016
+scheef_m = 0.016
+rij_spreiding = 0.07
+lengte_spreiding = 0.22
+verband_spreiding = 0.18
+hoogte_spreiding_m = 0.004
+kanteling = 0.035
+korrel_m = 0.0010
+korrel = 0.16
+toon_spreiding = 0.22
+donker_deel = 0.05
+donker_toon = 0.55
+vlekken = 0.10
+kleur = [0.165, 0.158, 0.146]
+kleur2 = [0.185, 0.172, 0.152]
+voeg_kleur = [0.022, 0.020, 0.017]
+zand_kleur = [0.050, 0.043, 0.034]
+nat = 1.0
+
+[omgeving.bestrating.steen.trottoir]
+bronnen = ["GN1169-A", "GN8177", "GN8178", "GN5835"]
+methode = """
+Vierkante tegels van 0,30 m in halfsteensverband. Op GN1169-A (1941), rechtgezet met de camera uit dossier E5,
+liggen de doorgaande voegen 0,30 m uit elkaar en lopen ze haaks op de gevel. Op GN8178 zijn dezelfde doorgaande
+voegen over het hele voorplein te volgen. Trottoirs langs de straten: zelfde tegel, voegen haaks op de band (C).
+"""
+betrouwbaarheid = "A"
+lengte_m = 0.30
+rij_m = 0.30
+voeg_m = 0.005
+kopvoeg_m = 0.004
+hoek_m = 0.004
+ruwe_kant_m = 0.002
+scherp_m = 0.003
+bol_m = 0.006
+relief_m = 0.0025
+golf_m = 0.006
+rij_spreiding = 0.0
+lengte_spreiding = 0.0
+verband_spreiding = 0.03
+hoogte_spreiding_m = 0.002
+kanteling = 0.006
+korrel_m = 0.0003
+korrel = 0.08
+toon_spreiding = 0.09
+donker_deel = 0.02
+donker_toon = 0.80
+vlekken = 0.10
+kleur = [0.215, 0.208, 0.192]
+kleur2 = [0.235, 0.226, 0.207]
+voeg_kleur = [0.045, 0.042, 0.036]
+zand_kleur = [0.110, 0.098, 0.080]
+nat = 0.8
+
+[omgeving.bestrating.steen.trottoirband]
+bronnen = ["GN8177", "GN8178", "HUA 959-3201"]
+methode = """
+Natuurstenen band in losse stukken. Vijf stukken op GN8177: 1,50 / 1,14 / 1,25 / 1,32 / 2,05 m, gemiddeld 1,45 m.
+Het blad van 1892 tekent stukken van ongeveer 2 m. Breedte en hoogte: zie [omgeving.stoepen]. Voeg en kleur geschat (C).
+"""
+betrouwbaarheid = "B"
+lengte_m = 1.45
+kopvoeg_m = 0.008
+hoek_m = 0.004
+ruwe_kant_m = 0.003
+scherp_m = 0.004
+bol_m = 0.012
+relief_m = 0.006
+lengte_spreiding = 0.18
+hoogte_spreiding_m = 0.002
+kanteling = 0.002
+korrel_m = 0.0008
+korrel = 0.16
+toon_spreiding = 0.16
+donker_deel = 0.10
+donker_toon = 0.75
+vlekken = 0.12
+kleur = [0.235, 0.232, 0.222]
+kleur2 = [0.265, 0.258, 0.242]
+voeg_kleur = [0.040, 0.038, 0.034]
+zand_kleur = [0.070, 0.064, 0.054]
+nat = 0.6
+
+[omgeving.bestrating.steen.bandvoet]
+bronnen = ["GN8177"]
+methode = "De straatkant van dezelfde bandstukken. Op GN8177 en GN17105 donker door vuil en vocht."
+betrouwbaarheid = "B"
+lengte_m = 1.45
+kopvoeg_m = 0.008
+hoek_m = 0.004
+ruwe_kant_m = 0.003
+scherp_m = 0.004
+bol_m = 0.012
+relief_m = 0.006
+lengte_spreiding = 0.18
+hoogte_spreiding_m = 0.002
+kanteling = 0.002
+korrel_m = 0.0008
+korrel = 0.20
+toon_spreiding = 0.16
+donker_deel = 0.10
+donker_toon = 0.75
+vlekken = 0.30
+kleur = [0.105, 0.100, 0.090]
+kleur2 = [0.125, 0.118, 0.105]
+voeg_kleur = [0.030, 0.028, 0.024]
+zand_kleur = [0.040, 0.036, 0.030]
+nat = 0.0
+
+[[omgeving.bestrating.vak]]
+naam = "Tussen het schuine spoor en de stadstram"
+bronnen = ["GN5835", "GN5834", "GN8177"]
+methode = """
+De rijen draaien als een waaier mee met het verkeer van het plein naar de Spoorstraat. Gemeten: 89 tot 90 graden voor
+X -15 tot -9 (GN8177), 71 tot 75 bij X -3, 60 bij X 0 tot 3 (GN5835) en 53 tot 55 voor X 0 tot 9 (GN5834). De rijlijn
+is recht, dan een boog van 24 m, dan weer recht; de rijen staan er haaks op. Straal en begin passen op die hoeken (B).
+"""
+betrouwbaarheid = "B"
+geldt_voor = ["kassei"]
+rijlijn = { begin_m = [-16.0, -47.0], richting_graden = 0.0, stukken = [["recht", 5.5], ["boog", 24.0, -34.5], ["recht", 40.0]] }
+omtrek_m = [[-14.0, -36.0], [-7.0, -40.6], [-2.0, -43.9], [6.0, -49.3], [10.0, -52.0], [14.0, -55.4], [18.0, -59.5], [22.0, -64.7], [22.0, -69.0], [14.0, -62.0], [6.0, -56.5], [-1.0, -53.8], [-7.0, -52.6], [-14.0, -52.9]]
+
+[[omgeving.bestrating.vak]]
+naam = "Strook langs het Oranje Hotel, bocht naar de Spoorstraat"
+bronnen = ["GN5834", "GN5835"]
+methode = """
+Voor de tuin van het hotel lopen de rijen langs Y (89 graden op GN5834, X -5 tot 2). Voorbij X 5 buigt de band af en
+draaien de rijen mee; die bocht is afgeleid uit de band van E6 (C).
+"""
+betrouwbaarheid = "B"
+geldt_voor = ["kassei"]
+rijlijn = { begin_m = [-12.0, -62.0], richting_graden = 0.0, stukken = [["recht", 17.0], ["boog", 23.0, -55.8], ["recht", 20.0]] }
+omtrek_m = [[-12.0, -54.3], [-2.0, -55.1], [3.0, -56.8], [10.0, -60.7], [14.0, -63.8], [18.0, -67.3], [22.0, -71.7], [27.0, -78.3], [23.0, -76.0], [17.0, -70.5], [9.0, -67.0], [2.0, -66.0], [-12.0, -66.0]]
+
+[[omgeving.bestrating.vak]]
+naam = "Bocht naar de Spoorstraat, noordoostkant van het schuine spoor"
+bronnen = ["GN5835"]
+methode = "Rijen evenwijdig aan de gevel op GN5835, gemeten voor X 0 tot 6 en Y -42 tot -47. Voorbij X 6 doorgetrokken (C)."
+betrouwbaarheid = "B"
+geldt_voor = ["kassei"]
+hoek_graden = 0.0
+omtrek_m = [[-7.0, -40.6], [-7.0, -39.0], [5.9, -39.0], [24.0, -39.0], [45.0, -56.4], [24.2, -70.6], [22.0, -64.7], [18.0, -59.5], [14.0, -55.4], [10.0, -52.0], [6.0, -49.3], [-2.0, -43.9]]
+
+[[omgeving.bestrating.vak]]
+naam = "Spoorstraat"
+bronnen = ["GN5834", "GN5835"]
+methode = "Rijen haaks op de as van de straat (-55,8 graden uit de band van E6), zoals overal op het plein gemeten (C)."
+betrouwbaarheid = "C"
+geldt_voor = ["kassei", "trottoir"]
+hoek_graden = 34.2
+omtrek_m = [[9.0, -81.0], [45.0, -56.4], [135.0, -188.7], [20.0, -188.7]]
+
+[[omgeving.bestrating.vak]]
+naam = "Singel"
+bronnen = ["GN17105", "GN5833"]
+methode = "Op GN17105 en GN5833 lopen de rijen dwars op de singel. As -81,1 graden uit de band van E6."
+betrouwbaarheid = "B"
+geldt_voor = ["kassei", "trottoir"]
+hoek_graden = 8.9
+omtrek_m = [[-60.0, -66.5], [-13.0, -67.0], [-7.0, -75.0], [-3.0, -100.0], [12.0, -188.7], [-60.0, -188.7]]
+
+[[omgeving.bestrating.vak]]
+naam = "Bottendaal"
+bronnen = ["HUA 959-3201"]
+methode = "Geen foto toont het verband. Rijen haaks op de as (-103,1 graden uit de band van E6), zoals elders (C)."
+betrouwbaarheid = "C"
+geldt_voor = ["kassei", "trottoir"]
+hoek_graden = -13.1
+omtrek_m = [[-112.0, -64.6], [-76.0, -73.0], [-76.0, -188.7], [-150.0, -188.7]]
 
 # E6. Straten rond het plein. De keien komen uit [omgeving.plein_rijbaan]; hier liggen de band, het
 # trottoir en de rooilijn. Per blok lopen alle lijnen met het blok links, per hoek [X, Y, afrondingsstraal]

@@ -64,7 +64,7 @@ helderheid dwars op elke straat gemeten, om de 0,5 m, met de mediaan over de len
 ## Het model nu
 
 - `bouwlib/omgeving/straten.py` legt per bouwblok een band, een trottoir en de rooilijn, met de maten uit
-  `[omgeving.straten]`. De rijbaan zijn de keien van E1. Bandbreedte en -hoogte als bij het voorplein.
+  `[omgeving.straten]`. De rijbaan zijn de keien van E1; de richting van de rijen per straat staat in [E1.3](../E1_stationsplein/E1.3_rijbanen_en_bestrating.md). Bandbreedte en -hoogte als bij het voorplein.
 - Achter de rooilijn ligt kaal terrein in een neutrale kleur (C). De bebouwing hoort bij andere gebouwen in
   de inventaris.
 - In de bocht van het voorplein naar de Spoorstraat volgt de band F58063. Hij ligt daar op circa 0,9 m uit het hart van het
@@ -100,6 +100,7 @@ helderheid dwars op elke straat gemeten, om de 0,5 m, met de mediaan over de len
 
 ## Open vragen
 
+- Bij de poort van het Oranje Hotel is de band op GN5834 verlaagd of onderbroken (inrit). In het model loopt hij door.
 - Hoe liepen de rooilijnen in 1935-1939 precies? Het model volgt de luchtfoto van 1936. Een gemeentekaart 1:1000 of een
   kadastrale kaart uit de jaren dertig is nog niet gevonden.
 - In Bottendaal liggen band en haag op 809779 en 959-3201 ongeveer 2 m oostelijker dan op de luchtfoto van 1936.
