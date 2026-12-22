@@ -1422,3 +1422,7 @@ dat er 219.871, dus de grens van 200.000 was al overschreden. De oude
 tramsporen lopen nog door de heesters van het hotel; #71 legt ze op hun
 plek. Blender 5.3.1 op Metal: bouw 4,9 s, beelden 32 tot 59 s, bakken
 144 s. Volgende stap is beoordeling van de drie plantsoenen.
+
+Nagekomen bij #74: de drie bomen op de oostelijke stoep van de Spoorstraat zijn 1,5 tot 2,0 m verplaatst, van de rijbaan af.
+De eerste plek kwam uit de schaduw op de luchtfoto van 1936. Op F58063 zijn de stamvoeten zelf te zien en
+die liggen achter de band die #74 daar heeft ingemeten.
