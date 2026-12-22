@@ -1887,7 +1887,7 @@ Met de nieuwe maten vallen hoek, schouders en pinakels ook op GN8177 samen.
 |---|---|---|---|
 | Dieren | blokken | beeld van 1,17 m op een voetplaat, donkere steen | F65727, F65726, 3205; kleur GN8177 |
 | Hoek van de topgevel | 5,56 m | 5,70 m | F65727 |
-| Lijst onder de dieren | 15,15 m | 15,42 m | F65727 |
+| Lijst onder de dieren, bovenkant | 15,15 m | 15,42 m | 959-3205; onderkant 15,33 m op F65727 |
 | Schouderpinakels, hart en top | 2,87 en 20,92 m | 3,09 en 21,08 m | F65727 |
 
 **Gewijzigd buiten de bestanden van het issue.** `gebouw.toml` (maten hierboven, `flankfries_x_m`, `waterlijst_x_m`, standpunt

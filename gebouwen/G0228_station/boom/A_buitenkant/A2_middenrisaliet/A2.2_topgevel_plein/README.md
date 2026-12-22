@@ -49,7 +49,7 @@ bevestigt dat. Afstanden zijn uit de as van de gevel.
 
 | Gegeven | Getekend (3205) | Gebouwd (F65727) | Betrouwbaarheid |
 |---|---|---|---|
-| Hoek van de gevel | 5,56 m | 5,70 m | A |
+| Hoek van de gevel | 5,56 m | 5,70 m | B |
 | Hart pinakel op de schouder | 2,87 m | 3,09 m | B |
 | Schouder, buitenkant | 2,82 m | 3,00 m | B |
 | Assen van de vijf nissen | 4,43 / 3,88 / 3,31 / 2,72 / 2,15 m | 4,60 / 4,08 / 3,50 / 2,89 / 2,25 m | A |
