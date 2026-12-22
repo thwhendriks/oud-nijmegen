@@ -14,6 +14,8 @@ def _materialen():
         effen("mbs_stijl", (0.36, 0.34, 0.28, 1), 0.55, vuil=0.2)
         effen("bord_wit", (0.75, 0.74, 0.69, 1), 0.45, vuil=0.1)
         effen("bord_letter", (0.03, 0.03, 0.035, 1), 0.5)
+        effen("bord_vlak", (0.075, 0.073, 0.066, 1), 0.45, vuil=0.2)
+        effen("bord_strook", (0.21, 0.20, 0.175, 1), 0.45, vuil=0.2)
 
 
 def _arm(B, x, y, h, h_lamp, richting, klok):
@@ -79,6 +81,27 @@ def telefooncel(B, m):
     # toestel en aanwijzingen aan de binnenkant (C)
     B.doos("gietijzer", x + a - 0.22, y - 0.17, 1.15, x + a - 0.06, y + 0.17, 1.6)
     B.doos("bord_wit", x + a - 0.09, y - 0.2, 1.65, x + a - 0.06, y + 0.2, 1.95)
+
+
+def bordpaal(B, m, stoep):
+    """Lage paal met een bord in een lijst. Voet van gietijzer met kragen, naar GN5835. Hoogten boven het trottoir."""
+    x, y, h0, h1 = m["x_m"], m["y_m"], m["bord_onder_m"], m["bord_boven_m"]
+    B.paal("gietijzer", x, y, 0, stoep + 0.17, 0.09, 8)
+    profiel = [(0.09, 0.17), (0.073, 0.18), (0.073, 0.86), (0.086, 0.87), (0.086, 0.89), (0.073, 0.90), (0.073, 0.94), (0.106, 0.97),
+               (0.106, 0.99), (0.05, 1.04), (0.06, 1.07), (0.06, 1.17), (0.05, 1.19), (0.05, 1.25), (0.062, 1.26), (0.062, 1.28), (0.04, 1.29)]
+    for (r0, z0), (r1, z1) in zip(profiel[:-1], profiel[1:]):
+        B.ring("gietijzer", x, y, r0, stoep + z0, r1, stoep + z1, 8)
+    B.paal("gietijzer", x, y, stoep + 1.29, stoep + h0, 0.04, 8)
+    b, d, lijst = m["bord_breedte_m"] / 2, m["bord_dikte_m"] / 2, 0.035
+    for k in (0, 180):                # beide kanten gelijk; alleen de pleinkant is op de foto's te zien
+        hoek = math.radians(m["bord_richting_graden"] + k)
+        st = Stelsel((x, y, stoep), (math.cos(hoek), math.sin(hoek), 0))
+        if k == 0:
+            B.sdoos(st, "gietijzer", -b, b, h0, h1, -d, d, rug=True)
+        u, z0, z1 = b - lijst, h0 + lijst, h1 - lijst
+        zm = z0 + 0.45 * (z1 - z0)    # het bovenste deel is lichter; wat erop stond is niet te lezen
+        for mat, a, c in (("bord_vlak", z0, zm), ("bord_strook", zm, z1)):
+            B.vlak(mat, [st.p(-u, a, d + 0.003), st.p(u, a, d + 0.003), st.p(u, c, d + 0.003), st.p(-u, c, d + 0.003)])
 
 
 # Letters als lijnen op een raster van 1 bij 1, voor het bord op het dak.
@@ -189,6 +212,7 @@ def bouw_straatmeubilair(B, o):
         lantaarn(B, x, y, h, h_lamp, (richting,))
     telefooncel(B, m["telefooncel"])
     wachtlokaal(B, m["wachtlokaal_mbs"])
+    bordpaal(B, m["bordpaal"], o["plein_voorplein"]["hoogte_m"])
     for _, x, y, h in m["palen"]:
         B.paal("mast", x, y, 0, h, 0.11, 8, r1=0.08)
         B.schijf("mast", x, y, 0.08, h, 8)

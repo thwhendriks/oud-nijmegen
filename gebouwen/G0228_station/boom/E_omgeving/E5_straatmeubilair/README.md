@@ -25,6 +25,7 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 | F58063 | archief 1930, toont het sporenplan van 1935 | tweede meting van de masten en de lantaarns langs de singel |
 | GN8177 | ca. 1930 volgens het archief | vorm van de lichtmast en de telefooncel, voetpunten |
 | GN5833, GN5834 | - | vorm van de lantaarn met één arm |
+| GN5834, GN5835 | 1938, 1935 | paal met bord in de bocht naar de Spoorstraat |
 | F97122 | 1935 | indeling en borden van het wachtlokaal, lichtmast in het zuidplantsoen |
 | F93152 | 1932-1944 | oudere toestand van het wachtlokaal |
 | F91508 | archief 1936-1938 | oudere mast op het ronde eiland; past niet bij 1935, dus de datering klopt waarschijnlijk niet |
@@ -44,6 +45,7 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 | Telefooncel, 0,95 m in het vierkant | −0,4; −27,05 | 2,45 | B |
 | Wachtlokaal M.B.S., 4,0 bij 3,05 m | −77,95; −40,2 | nok 3,45, bord 4,5 | B |
 | Houten paal bij het wachtlokaal | −82,9; −42,8 | 6,2 | B |
+| Paal met bord bij de poort van het Oranje Hotel | 13,9; −67,7 | 2,9 boven het trottoir | B |
 
 - **Lichtmast.** Witte buis op een zeskantige voet van 1,7 m, een bol op de top en drie gebogen armen van 1,24 m met een
   schoor. De lampen hangen op 10,9 m. De armen staan bij alle vier de masten op 90, 210 en 330 graden.
@@ -60,6 +62,9 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 - GN5834 zet de lantaarn bij het hotel ongeveer 1 m westelijker dan de twee luchtfoto's.
 - De nieuwe camera voor GN8177 (gevel en voorgrond samen) geeft hoogten die ongeveer 5% te groot zijn. De hoogte van de
   mast is daarom geschaald naar de lampen op 809779. De top zit in die render 0,7 m lager dan op de foto.
+- **Paal met bord.** GN5834, GN5835 en 809779 geven voetpunten die tot 1,9 m verschillen; het gemiddelde is gebruikt. Op 809779 is de
+  schaduw te zien, met het bord aan het eind. Met de schaduw van de trammast ernaast (8,7 m) volgt daaruit 2,82 m, tegen 2,87 m op
+  de andere twee foto's. Op F58063 valt de plek achter een boom.
 - Een derde paar lantaarns langs de singel valt buiten het model (Y ongeveer −200).
 
 ## Het model nu
@@ -67,7 +72,7 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 - `gebouw.toml` `[omgeving] lantaarns`: alleen de lichtmast op het voorplein. Daar hangt [E4.1](../E4_tram/E4.1_sporen_en_bovenleiding.md)
   een spandraad aan.
 - `gebouw.toml` `[omgeving.straatmeubilair]`: alle andere objecten.
-- `bouwlib/omgeving/straatmeubilair.py`: `lantaarn()`, `telefooncel()`, `wachtlokaal()`. Samen 4.232 driehoeken op detail 1
+- `bouwlib/omgeving/straatmeubilair.py`: `lantaarn()`, `telefooncel()`, `wachtlokaal()`, `bordpaal()`. Samen 4.540 driehoeken op detail 1
   en 2, geen op detail 0.
 
 ## Bijsturingen
@@ -83,6 +88,7 @@ Meetwaarschuwing 959-3201: 0,93 graden gedraaid; coördinaten gecorrigeerd (form
 - De noord-, oost- en zuidwand van het wachtlokaal, die op de foto's deels schuilgaan.
 - Het toestel in de telefooncel. De ruiten en de tekst "telefoon" zijn weggelaten.
 - De vorm van de lampen op het ronde eiland en het noordeiland.
+- De dikte, de achterkant en de kleur van het bord bij het Oranje Hotel.
 
 ## Onderdelen
 
@@ -99,5 +105,5 @@ De drie onderdeeldossiers beschrijven nog de toestand van vóór #73. Ze vielen 
 - Beantwoord: de mast is 13,0 m hoog, het wachtlokaal van de M.B.S. staat in het zuidplantsoen, en de telefooncel stond er
   in 1935.
 - In welk jaar is GN8177 gemaakt?
-- Nog niet gebouwd: haltepalen en borden bij de tramhalte, het paaltje met een bord op de hoek bij het Oranje Hotel (GN5834)
-  en een mast op het westelijke trottoir van de singel, bij (−54,5; −89,1).
+- Wat stond er op het bord bij de poort van het Oranje Hotel? De tekst is op geen foto te lezen.
+- Nog niet gebouwd: haltepalen en borden bij de tramhalte en een mast op het westelijke trottoir van de singel, bij (−54,5; −89,1).

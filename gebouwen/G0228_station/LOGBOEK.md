@@ -1412,3 +1412,10 @@ cel, de lampvorm op twee masten en het tweede paar lantaarns langs de singel. Ru
 opschrift van de telefooncel zijn weggelaten.
 
 Het straatmeubilair telt 4.232 driehoeken.
+
+**Nagekomen op verzoek van de gebruiker: de paal met een bord in de bocht naar de Spoorstraat.** Bij #74 was hij eerst voor een
+lantaarn aangezien. Van dichtbij is het een lage paal op een gietijzeren voet met kragen, met een bord van 0,63 m in een lijst. Hij
+staat op (13,9; −67,7), het gemiddelde van GN5834, GN5835 en 809779, die tot 1,9 m verschillen. De hoogte is nagerekend met de
+schaduw op 809779. Een eerste versie met een kast van 0,15 m diep was te fors naast GN5835; nu is het bord 0,06 m dik (C). De tekst
+is niet te lezen en is weggelaten. Getest op detail 0, 1 en 2. Het straatmeubilair telt nu 4.540 driehoeken; alle taken van E samen
+298.218, het webmodel 249.827.

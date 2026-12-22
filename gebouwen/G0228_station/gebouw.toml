@@ -682,6 +682,25 @@ y_m = -27.05
 zijde_m = 0.95
 hoogte_m = 2.45
 
+# Paal met een bord in de bocht naar de Spoorstraat, bij de poort van het Oranje Hotel. Hoogten boven het trottoir.
+[omgeving.straatmeubilair.bordpaal]
+bronnen = ["GN5834", "GN5835", "HUA beeldbank 809779"]
+methode = """
+Voet op drie foto's teruggerekend: (14,2; -68,0) op GN5834, (13,7; -66,6) op GN5835 en (13,8; -68,5) op 809779. Het model gebruikt
+het gemiddelde. Bord: hoeken op GN5834 en GN5835 samen gepast (fout 4 px): 0,63 m breed, van 2,61 tot 2,87 m boven het trottoir,
+evenwijdig aan de band. Per foto is het 0,25 m (GN5835) tot 0,37 m (GN5834) hoog; het model heeft 0,30 m. Controle met de schaduw op
+809779, vergeleken met die van de trammast van 8,7 m ernaast: bovenkant 2,82 m, breedte 0,71 m, stand 3 graden anders. Vorm van de
+voet uit GN5835. De dikte van het bord, de achterkant en de kleuren zijn geschat (C). Waar het bord voor diende is niet te lezen.
+"""
+betrouwbaarheid = "B"
+x_m = 13.9
+y_m = -67.7
+bord_onder_m = 2.58
+bord_boven_m = 2.88
+bord_breedte_m = 0.63
+bord_dikte_m = 0.06
+bord_richting_graden = 57.0
+
 [omgeving.straatmeubilair.wachtlokaal_mbs]
 x_west_m = -79.95
 x_oost_m = -75.95
