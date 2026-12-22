@@ -7,6 +7,8 @@ volgt uit de bouwdelen, zodat een gewijzigde maat vanzelf doorwerkt.
 
 import math
 
+from .perron.spantvorm import Spantvorm
+
 
 def punten(D):
     m, r, t, l = D["middenbouw"], D["middenrisaliet"], D["traptoren"], D["luifel"]
@@ -72,14 +74,22 @@ def punten(D):
 
 
 def _perronkap(p):
-    """Punten op de spanten van de hoge kap, per x: het oor bij de trekstang aan de gevelkant en het kapiteel in rij 1."""
+    """Punten op de spanten van de hoge kap, per x: het oor bij de trekstang aan de gevelkant, het kapiteel in rij 1, de pen
+    van de trekstang aan beide kanten (penw: rij 1), de voet op de console aan de gevel (binnenkant) en het onderste eind van de hangstangen aan de gevelkant (knooppunt 3 en 5)."""
     kap = next((k for k in p["kappen"] if k["naam"] == "hoofdperron"), None)
     if not kap or "spant" not in kap:
         return {}
     sp, peil = kap["spant"], p["peil_z_m"]
     y = p["y_gevel_m"] + kap["as_oost_uit_gevel_m"]
     P = {}
+    vorm = Spantvorm(sp)
     for x in kap["spant_x_m"]:
         P[f"kap.oor_{x:.0f}"] = (x, y + sp["pen_m"][0] + sp["oor_straal_m"], peil + sp["pen_m"][1])
+        P[f"kap.pen_{x:.0f}"] = (x, y + sp["pen_m"][0], peil + sp["pen_m"][1])
+        P[f"kap.penw_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"] - sp["pen_m"][0], peil + sp["pen_m"][1])
+        P[f"kap.voet_{x:.0f}"] = (x, y + sp["oost"]["been_onder_m"][0], peil + sp["oost"]["been_onder_m"][1])
+        for knoop, a, lang in zip((5, 3), (vorm.a5, vorm.a3), sp["hangstang_lang_m"]):
+            s, z = vorm.pen_hang(a)
+            P[f"kap.hang{knoop}_{x:.0f}"] = (x, y + s, peil + z - lang)
         P[f"kap.kapiteel_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"], peil + sp["west"]["been_onder_m"][1])
     return P

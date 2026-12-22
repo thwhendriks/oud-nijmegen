@@ -24,7 +24,6 @@ Een blad in het TOML-bestand:
 De uitvoer bevat de archieftekening en hoort dus niet op een taakbranch: schrijf naar een map buiten de repository.
 """
 import os
-import subprocess
 import sys
 import tomllib
 
@@ -33,25 +32,12 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(HIER, "hulp"))
+from beeldwerk import lees, randen, schrijf  # noqa: E402
+
 SCANS = os.path.join(HIER, "referenties", "tekeningen")
 KIJK = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "-z": (0, 0, -1)}
 ROOD = np.array((255, 60, 30), np.float32)
-
-
-def lees(pad, crop, maat):
-    x, y, b, h = crop
-    r = subprocess.run(["ffmpeg", "-v", "error", "-i", pad, "-vf",
-                        f"crop={b}:{h}:{x}:{y},scale={maat[0]}:{maat[1]}:flags=lanczos", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-                       capture_output=True)
-    if r.returncode:
-        sys.exit(f"{pad}: {r.stderr.decode()[-300:]}")
-    return np.frombuffer(r.stdout, np.uint8).reshape(maat[1], maat[0], 3).astype(np.float32)
-
-
-def schrijf(im, pad):
-    h, b = im.shape[:2]
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{b}x{h}", "-i", "-",
-                    "-frames:v", "1", "-q:v", "2", pad], input=np.clip(im, 0, 255).astype(np.uint8).tobytes(), check=True)
 
 
 class Passing:
@@ -107,24 +93,11 @@ def modelbeeld(blad, hoeken, ppm, pad):
     m.translation = plek
     cam.matrix_world = m
     sc.camera = cam
-    sc.render.engine = "BLENDER_WORKBENCH"
-    sc.render.resolution_x, sc.render.resolution_y = round((u1 - u0) * ppm), round((v1 - v0) * ppm)
-    sc.render.resolution_percentage = 100
-    sc.view_settings.view_transform = "Standard"
-    s = sc.display.shading
-    s.light, s.color_type, s.single_color = "STUDIO", "SINGLE", (0.8, 0.8, 0.8)
-    s.show_object_outline, s.object_outline_color, s.show_shadows, s.show_cavity = True, (0, 0, 0), False, False
-    sc.display.render_aa = "8"
-    sc.render.image_settings.file_format = "PNG"
-    sc.render.filepath = pad
-    bpy.ops.render.render(write_still=True)
+    e = randen(sc, (round((u1 - u0) * ppm), round((v1 - v0) * ppm)), pad)
     bpy.data.objects.remove(cam)
     for o, (hid, mat) in oud.items():
         o.hide_render, o.matrix_world = hid, mat
-    b, h = sc.render.resolution_x, sc.render.resolution_y
-    im = lees(pad, (0, 0, b, h), (b, h)).mean(2)
-    os.remove(pad)
-    return np.clip((np.abs(np.diff(im, axis=1, prepend=im[:, :1])) + np.abs(np.diff(im, axis=0, prepend=im[:1]))) / 26, 0, 1)
+    return e
 
 
 def monster(a, x, y):

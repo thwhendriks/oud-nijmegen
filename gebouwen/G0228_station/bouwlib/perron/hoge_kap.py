@@ -130,11 +130,11 @@ def _voet_west(k, sp, v):
     d = sp.m["plaat_dik_m"] / 2 + 0.006
     # strippen naast de plaat: daar komt de langsligger van de lichtband (C1.3) tegenaan
     for s0, s1 in m["strippen_s_m"]:
-        k.doos(s0, s1, *m["strippen_z_m"], -d, d)
+        k.doos(s0, s1, *m["strippen_z_m"], -d, d, dicht=False)
     # kruisstijl van vier hoekstalen, steekt in de kolom
     b, dik = m["stijl_m"]
-    k.doos(-b / 2, b / 2, *m["stijl_z_m"], -dik / 2, dik / 2)
-    k.doos(-dik / 2, dik / 2, *m["stijl_z_m"], -b / 2, b / 2)
+    k.doos(-b / 2, b / 2, *m["stijl_z_m"], -dik / 2, dik / 2, dicht=False)
+    k.doos(-dik / 2, dik / 2, *m["stijl_z_m"], -b / 2, b / 2, dicht=False)
     s0, s1, breed = m["onderflens_m"]
     k.doos(s0, s1, z0, z0 + 0.010, -breed / 2, breed / 2)
     # tussenflens: hoekstalen met het lange been tegen de plaat, elk met een vulplaat eronder (doorsnede D-D)
@@ -156,7 +156,7 @@ def _voet_oost(B, k, sp, v, kap):
         for z in m["anker_z_m"]:
             for c in (-m["anker_uit_hart_m"], m["anker_uit_hart_m"]):
                 g = k.gedraaid(s - dik, z)
-                g.plaat(rondje((c, 0), r, 8), 0, dik + 0.004, rand=False, achter=False)
+                g.plaat(rondje((c, 0), r, 6), 0, dik + 0.004, rand=False, achter=False)
                 g.plaat(rondje((c, 0), 0.021, 4), dik + 0.004, dik + 0.028, achter=False)
     h, hd = m["hoekstaal_m"]
     d = sp.m["plaat_dik_m"] / 2 + hd
@@ -170,10 +170,21 @@ def _voet_oost(B, k, sp, v, kap):
     sk, zk = kk["s_m"], kk["z_m"][0]
     k.plaat([(sk - b / 2, zk), (sk - b / 2, zk - hc * 0.6), (sk - b / 2 + 0.05, zk - hc), (sk + b / 2 - 0.05, zk - hc), (sk + b / 2, zk - hc * 0.6), (sk + b / 2, zk)], -d, d)
     k.doos(sk - b / 2, sk + b / 2, zk - 0.010, zk, -0.085, 0.085)
+    # de koker is met hoekstalen aan de knieplaat geklonken; de hoeken zijn afgeschuind
+    (zk1, lh, dk), (u, r) = (kk["z_m"][1], kk["lijf_uit_hart_m"], kk["dekplaat_m"][1]), kk["aansluiting_m"]
+    za, zb, dp, hk = zk + dk, zk1 - dk, sp.m["plaat_dik_m"] / 2, kk["hoekstaal_m"][1]
+    for kant in (-1, 1):
+        p, q = sk + kant * (lh + dk), sk + kant * (lh + dk + u)
+        for c in (-1, 1):
+            k.plaat([(p, za), (q - kant * r, za), (q, za + r), (q, zb - r), (q - kant * r, zb), (p, zb)],
+                    *sorted((c * dp, c * (dp + hk))), rand=False)
+            k.doos(p, p + kant * hk, za, zb, *sorted((c * dp, c * (dp + u))), dicht=False)
     # muurpijler met lagen
     lagen = mp["lagen_z_m"]
     for i, (za, zb) in enumerate(zip(lagen, lagen[1:])):
-        k.doos(*mp["s_m"], za, zb, -mp["breed_m"] / 2, mp["breed_m"] / 2, "baksteen" if i % 2 else "natuursteen", dicht=False)
+        s0, s1, b2 = *mp["s_m"], mp["breed_m"] / 2
+        k.plaat([(s0, za), (s1, za), (s1, zb), (s0, zb)], -b2, b2, "baksteen" if i % 2 else "natuursteen",
+                rand=lambda p, q: p[0] == q[0] == s1)        # alleen de voorkant en de zijden: de rug zit tegen de gevel
 
 
 # ---------------------------------------------------------------- trekstang en hangstangen
@@ -191,11 +202,12 @@ def _trekstang(B, k, sp):
     hals = [(s + 0.045, z + 0.035), (s + vork, z + 0.030), (s + vork, z - 0.030), (s + 0.045, z - 0.035)]
     kop = [(s + r_oog * math.cos(a), z + r_oog * math.sin(a)) for a in [math.radians(g) for g in range(315, 44, -45)]]
     for kant in (-1, 1):
-        k.plaat(hals + kop, min(kant * c0, kant * (c0 + d_vork)), max(kant * c0, kant * (c0 + d_vork)))
+        # de kant tegen het oor en die tegen de vork zijn niet te zien: weglaten
+        k.plaat(hals + kop, *sorted((kant * c0, kant * (c0 + d_vork))), voor=kant > 0, achter=kant < 0)
     # moeren op de pen
     c1 = c0 + d_vork
     for kant in (-1, 1):
-        k.plaat(rondje((s, z), 0.040, 6), *sorted((kant * c1, kant * (c1 + 0.045))))
+        k.plaat(rondje((s, z), 0.040, 6), *sorted((kant * c1, kant * (c1 + 0.045))), voor=kant > 0, achter=kant < 0)
     # zeskant, stang, zeskant, schroefdraad
     vb, draad = m["spanslot_m"][0], m["spanslot_m"][1]
     midden = sp.half
@@ -206,7 +218,7 @@ def _trekstang(B, k, sp):
     k.stang((a0 - 0.02, z), (a1, z), hex_r, 6, True)
     k.stang((a1, z), (a2 - vb, z), m["trekstang_m"] / 2, n)
     k.stang((a2 - vb, z), (a2, z), hex_r, 6, True)
-    k.stang((a2, z), (a3, z), 0.0325, 8, True)
+    k.stang((a2, z), (a3, z), 0.0325, 8)              # de einden zitten in het zeskant en in het spanslot
 
 
 def _spanslot(k, sp):
@@ -270,9 +282,10 @@ def gordingen(B, lig, sp):
             zet(B, f"perronzijde.gording_{knoop}_{i + 1:02d}", f"hoge_kap_gording_{knoop}_vak", Matrix.Translation((x, 0, 0)) @ plek)
         zet(B, f"perronzijde.gording_{knoop}_noord", f"hoge_kap_gording_{knoop}_noord", Matrix.Translation((xs[-1], 0, 0)) @ plek)
         zet(B, f"perronzijde.gording_{knoop}_zuid", f"hoge_kap_gording_{knoop}_zuid", Matrix.Translation((xs[0], 0, 0)) @ plek)
-    # koppelstrippen tussen 3-5, 5-7 en 7-9, één vorm per stijl over de hele kap
+    # koppelstrippen tussen 3-5, 5-7 en 7-9, één vorm per stijl over de hele kap; de koker heeft zijn stijlen op dezelfde plek
     B.vorm("hoge_kap_koppel")
     _koppelstrippen(lig.kaders(B), sp, lig.kap["koppel"], g)
+    _koker_stijl(lig.kaders(B)["oost"], sp, lig.kap["koker"])
     n = 0
     for i, x in enumerate(xs):
         stijlen = (g["stijl_m"][0], g["stijl_m"][1], vak - g["stijl_m"][0]) if i < len(xs) - 1 else (*g["stijl_m"], g["noord_m"][0])
@@ -334,9 +347,10 @@ def _gording(B, k, g, flens, vorm, vak, kanten):
     ap = g["aansluitplaat_m"]
     einden = [(kant * plaat, kant)] + ([(eind, -1)] if vorm == "vak" else [])
     for a, r in einden:
-        k.doos(a, a + r * ap, onder + d, boven - d, -0.011, 0.011, dicht=False)
-        k.doos(a, a + r * 0.008, onder + d, boven - d, -0.076, 0.076, dicht=False)
-        k.doos(a, a + r * 0.065, onder + d, boven - d, -0.019, 0.019, dicht=False)
+        for lang, c in ((ap, 0.011), (0.008, 0.076), (0.065, 0.019)):
+            # zonder de kant tegen het spant en zonder de boven- en onderkant tegen de flenzen
+            k.plaat([(a, onder + d), (a + r * lang, onder + d), (a + r * lang, boven - d), (a, boven - d)], -c, c,
+                    rand=lambda p, q: p[0] == q[0] != a)
     if vorm != "vak":
         mb, md = g["muurplaat_m"]
         a = kant * eind
@@ -398,11 +412,14 @@ def dak(B, lig, sp):
         k.plaat(rondje(lijn[-1], go["kraal_m"], 6), x0, x1, "zink")
     if B.detail < 1:
         return
-    # kokergording aan de gevel met een houten klos onder het dak
-    k, kk_ = kk["oost"], kap["koker"]
-    s, (z0, z1), lh = kk_["s_m"], kk_["z_m"], kk_["lijf_uit_hart_m"]
-    b, d = kk_["dekplaat_m"]
-    h, hd = kk_["hoekstaal_m"]
+    _koker(kk["oost"], sp, kap["koker"], x0, x1)
+
+
+def _koker(k, sp, kk, x0, x1):
+    """Kokergording boven de voet aan de gevel, met de hoekstaalregel onder de golfplaat. Tussen die twee is de strook open."""
+    s, (z0, z1), lh = kk["s_m"], kk["z_m"], kk["lijf_uit_hart_m"]
+    b, d = kk["dekplaat_m"]
+    h, hd = kk["hoekstaal_m"]
     k.doos(s - b / 2, s + b / 2, z0, z0 + d, x0, x1)
     k.doos(s - b / 2, s + b / 2, z1 - d, z1, x0, x1)
     for kant in (-1, 1):
@@ -411,6 +428,32 @@ def dak(B, lig, sp):
             k.doos(s + kant * (lh + d), s + kant * (lh + d + h), za, zb, x0, x1)
         for za, zb in ((z0 + d + hd, z0 + d + h), (z1 - d - h, z1 - d - hd)):
             k.doos(s + kant * (lh + d), s + kant * (lh + d + hd), za, zb, x0, x1)
-    s0, s1 = kk_["klos_s_m"]
-    zd = lambda q: sp.c[1] + math.sqrt(sp.Ru ** 2 - (sp.half - q) ** 2)
-    k.plaat([(s0, z1), (s1, z1), (s1, zd(s1)), (s0, zd(s0))], x0, x1, "luifelhout")
+    wortel, t, n = _regel(sp, kk)
+    been, dik = kk["regel_m"]
+    uit = lambda u, v: (wortel[0] + t[0] * u + n[0] * v, wortel[1] + t[1] * u + n[1] * v)
+    k.plaat([wortel, uit(been, 0), uit(dik, dik), uit(0, been)], x0, x1)
+
+
+def _regel(sp, kk):
+    """Hoekstaal onder de golfplaat: de hoek tegen het dak, de richting langs het dak omhoog en die haaks naar binnen."""
+    s0 = kk["regel_s_m"]
+    a = math.asin((sp.half - s0) / sp.Ru)
+    return sp.op(a, sp.Ru), (math.cos(a), math.sin(a)), (math.sin(a), -math.cos(a))
+
+
+def _koker_stijl(k, sp, kk):
+    """Op een kwart, de helft en driekwart van elk vak: een geklonken stijl op het lijf en een stoel onder de regel (x = 0)."""
+    s, (z0, z1), lh = kk["s_m"], kk["z_m"], kk["lijf_uit_hart_m"]
+    d, (h, hd), breed = kk["dekplaat_m"][1], kk["hoekstaal_m"], kk["stijl_breed_m"]
+    for kant in (-1, 1):
+        k.doos(s + kant * (lh + d), s + kant * (lh + d + hd), z0 + d + h, z1 - d - h, -breed / 2, breed / 2, dicht=False)
+    (sa, sb), (onder, boven) = kk["stoel_s_m"], kk["stoel_breed_m"]
+    wortel, _, n = _regel(sp, kk)
+    been = kk["regel_m"][0]
+    top = sp.op(math.asin((sp.half - kk["stoel_top_s_m"]) / sp.Ru), sp.Ru)
+    om = [(sa, z1), (sb, z1), (wortel[0] + n[0] * been, wortel[1] + n[1] * been), wortel, top]
+    w = [(onder + (boven - onder) * (z - z1) / (wortel[1] - z1)) / 2 for _, z in om]      # naar boven toe smaller
+    k.vlak([(*p, c) for p, c in zip(om, w)])
+    k.vlak([(*p, -c) for p, c in zip(om, w)][::-1])
+    for i, j in ((1, 2), (4, 0)):                    # de voorkant en de schuine achterkant
+        k.vlak([(*om[i], -w[i]), (*om[j], -w[j]), (*om[j], w[j]), (*om[i], w[i])])

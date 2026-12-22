@@ -616,7 +616,16 @@ lijf_uit_hart_m = 0.055
 dekplaat_m = [0.260, 0.008]
 hoekstaal_m = [0.065, 0.008]
 console_m = [0.280, 0.085]     # op het spant, met drie bouten (scan 19)
-klos_s_m = [0.250, 0.410]      # houten klos tussen koker en dak (959-3221 FF)
+aansluiting_m = [0.075, 0.024] # hoekstaal 75 x 75 tegen het spant, met afgeschuinde hoeken (streeplijn op scan 18)
+# Tussen koker en dak is een open strook. FF tekent er een stoel met een schuine regel haaks op het dak. Op RAN F65728 (1894)
+# en F45949 (1895) loopt die regel door en staan de stoelen en de stijlen op een kwart, de helft en driekwart van het vak
+# (gemeten 2,4 m uit elkaar). Regel, stoel en stijl zijn op die foto's gemeten; betrouwbaarheid B.
+regel_s_m = 0.360              # hoek van het hoekstaal tegen de golfplaat: FF 0,34, foto's 0,37
+regel_m = [0.090, 0.009]
+stijl_breed_m = 0.180
+stoel_s_m = [0.205, 0.432]     # voet op de koker (FF)
+stoel_top_s_m = 0.290
+stoel_breed_m = [0.200, 0.120] # langs het perron, onder en boven
 
 # Dak: gebogen golfplaat met de golven langs de boog, van gording naar gording zonder eigen spanten. Dikte uit FF
 # (+10,482 min de buitenflens). Foto 154648, met de geijkte camera uitgevouwen op het dakvlak, toont donkere naden
@@ -2018,6 +2027,36 @@ brandpunt_mm = 57.35
 ijkpunten = [
   [1469.1, 44.1, "kap.oor_-5"], [1392.3, 232.3, "kap.oor_5"], [1350.0, 332.7, "kap.oor_15"], [1322.7, 393.6, "kap.oor_25"],
   [429.0, 501.5, "kap.kapiteel_5"], [607.5, 533.0, "kap.kapiteel_15"], [720.5, 557.5, "kap.kapiteel_25"], [797.5, 573.0, "kap.kapiteel_35"],
+]
+
+[[standpunt]]
+naam = "F65728"
+foto = "F65728"
+opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen."
+beeld_px = [3204, 2268]
+positie_m = [-56.87, 27.87, 2.10]
+kijk_graden = [-17.06, 1.24, 0.40]
+brandpunt_mm = 42.89
+ijkpunten = [
+  [2297, 431, "kap.pen_-35"], [1771, 654, "kap.pen_-25"], [1476, 775, "kap.pen_-15"],
+  [470, 300, "kap.penw_-35"], [455, 583, "kap.penw_-25"], [452, 735, "kap.penw_-15"],
+  [2372, 693, "kap.voet_-35"], [1823, 844, "kap.voet_-25"],
+  [2068, 413, "kap.hang3_-35"], [1663, 391, "kap.hang5_-35"], [1601, 644, "kap.hang3_-25"],
+]
+
+[[standpunt]]
+naam = "F45949"
+foto = "F45949"
+opmerking = "Hal onder de hoge kap in 1895, naar het noorden (RAN F45949, foto J.G. Kramer). De platencamera stond waterpas met de lens omhoog geschoven: helling en rol staan vast op 0. IJkpunten als bij F65728."
+beeld_px = [3084, 2448]
+positie_m = [5.58, 28.14, 2.05]
+kijk_graden = [-28.25, 0.0, 0.0]
+brandpunt_mm = 25.49
+verschuiving = [0.0282, 0.1521]
+ijkpunten = [
+  [2384, 900, "kap.pen_15"], [1557, 1206, "kap.pen_25"],
+  [2402, 1157, "kap.voet_15"], [1592, 1366, "kap.voet_25"], [1225, 1458, "kap.voet_35"],
+  [2186, 834, "kap.hang3_15"], [1830, 743, "kap.hang5_15"], [1414, 1182, "kap.hang3_25"],
 ]
 
 [[standpunt]]

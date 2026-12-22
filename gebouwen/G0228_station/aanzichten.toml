@@ -133,3 +133,13 @@ maat_m = [60, 20]
 px_per_m = 25
 verberg = ["stoffering"]
 toelichting = "noordkant langs de perrons, plein links; vergelijk HUA 959-3221"
+
+[[aanzicht]]
+naam = "doorsnede_perronkap_FF"
+camera = [-4.7, 27, 5]
+kijkt = "-x"
+maat_m = [26, 13]
+px_per_m = 25
+verberg = ["stoffering", "douanegebouw", "bestelgoederengebouw", "ketelhuis", "plein"]
+knip = 0.001
+toelichting = "doorsnede over het hoofdperron tussen twee spanten; vergelijk HUA 959-3221 (FF, 1:50)"
