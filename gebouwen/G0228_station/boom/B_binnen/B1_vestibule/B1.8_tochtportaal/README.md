@@ -25,7 +25,7 @@ Werkuitsneden (lokaal, niet in git): `t10_windvang.jpg`, `t11_portaal_boven.jpg`
 | F33161 | 1892 | het portaal bijna recht van voren, met alle lichten; een deurblad aan de zuidkant staat op een kier | indeling, breedte van de lichten, hoogten |
 | F65731 | 1892 | de schuine kant en het middenfront van dichtbij | kroon met kantelen en tandlijst, kolonnetten |
 | F65729 | 1895 | het portaal schuin van binnen | kroon, glas, lambrisering (W20, W21), omtrek van de zuiltjes tegen het heldere glas |
-| F65730 | zie B1.7 | het plaatskaartenbureau, met hetzelfde timmerwerk scherper in beeld | vorm van de geschulpte koppen en de zuiltjes |
+| F65730 | 1895 | het plaatskaartenbureau, met hetzelfde timmerwerk scherper in beeld | vorm van de geschulpte koppen en de zuiltjes |
 
 **Gezocht naar een scherpere foto van het portaal (22 december 2026), niet gevonden.** Bekeken: HUA 152534 (kijkt naar de
 kopwand), HUA 172173 (alleen het inlichtingenbureau, 1940), Wikimedia Commons (alleen interieurs van na de oorlog), Europeana
