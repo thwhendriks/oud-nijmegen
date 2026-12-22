@@ -86,7 +86,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 |---|---|
 | `hoofdvorm.py` | B1.7.1, de gedeelde maten |
 | `kap.py` | B1.7.2 |
-| `kast.py` | B1.7.3, met het schuine schrijfblad |
+| `kast.py` | B1.7.3, met de losse lessenaar; `indeling(h)` geeft de stijlen en lichten per vak |
 | `loketopeningen.py` | B1.7.4 |
 | `kuif.py` | B1.7.5, staat op de ribben van `kap.py` |
 | `legblad.py` | B1.7.6 |
@@ -100,7 +100,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 | B1.7.0 | Code opsplitsen per onderdeel | - | gedaan |
 | B1.7.1 | Hoofdvorm | [dossier](B1.7.1_hoofdvorm.md) | gedaan |
 | B1.7.2 | Kap | [dossier](B1.7.2_kap.md) | gedaan |
-| B1.7.3 | Kast en betimmering | [dossier](B1.7.3_kast.md) | deels gedaan |
+| B1.7.3 | Kast en betimmering | [dossier](B1.7.3_kast.md) | gedaan |
 | B1.7.4 | Glaswerk en loketopeningen | [dossier](B1.7.4_loketopeningen.md) | deels gedaan |
 | B1.7.5 | Kuif | [dossier](B1.7.5_kuif.md) | gedaan als brons; materiaal onzeker |
 | B1.7.6 | Legblad van marmer | [dossier](B1.7.6_legblad.md) | deels gedaan |

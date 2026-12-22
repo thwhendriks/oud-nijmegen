@@ -169,13 +169,14 @@ rib = [0.19, 0.055, 0.032]
 room = [0.66, 0.56, 0.40]
 brons = [0.052, 0.04, 0.021]
 eiken = [0.105, 0.037, 0.012]
+eiken_bureau = [0.090, 0.037, 0.015]
 lijst = [0.16, 0.066, 0.023]
 ruit = [0.043, 0.055, 0.059]
 inkt = [0.009, 0.007, 0.005]
 messing = [0.55, 0.31, 0.092]
 papier = [0.83, 0.72, 0.52]
 marmer = [0.71, 0.65, 0.53]
-kap = [0.245, 0.128, 0.066]
+kap = [0.118, 0.057, 0.028]
 
 [tegels]
 bron = "HUA 959-3210, F65730, F65731, F33161 en beschrijving 1894"
@@ -196,6 +197,8 @@ ruit_m = 0.135
 "gaanderij.hek_m" = { bron = "F33161", methode = "Deel van een travee, zie gaanderij", betrouwbaarheid = "C" }
 "gewelf.inzet_m" = { bron = "HUA 959-3211, F65733", methode = "De halve diepte van een gewoon vak als pijlhoogte, geschat", betrouwbaarheid = "C" }
 "loketten.blad_m" = { bron = "F65730", methode = "Bovenkant van het blad: beeldstraal door de opgeloste camera gesneden met de bladrand uit 959-3210, op twee punten 1,11 en 1,12 m", betrouwbaarheid = "B" }
+"kleur.eiken_bureau" = { bron = "F65730, ZN36252", methode = "Helderheid van het hout ten opzichte van de zuilen op de foto, tint uit eiken met donkere vernis", betrouwbaarheid = "C" }
+"kleur.kap" = { bron = "F65730, ZN36252", methode = "Helderheid van de kap ten opzichte van de zuilen op de foto", betrouwbaarheid = "C" }
 "loketten.lijst_m" = { bron = "F65730", methode = "Bovenkant van de kroonlijst (de lichte lijn onder de kap): beeldstraal gesneden met de lijst op 0,25 m vóór het glas, 2,88 tot 2,89 m", betrouwbaarheid = "B" }
 "loketten.kap_m" = { bron = "F65730", methode = "Van de kroonlijst tot de top van de boog, volgt uit de andere maten van de kap", betrouwbaarheid = "B" }
 "loketten.kap_straal_m, kap_middelpunt_m, kap_diep_m, kap_ribvoet_m" = { bron = "F65730, HUA 959-3211", methode = "Cirkelboog gepast op twintig punten van drie ribben, met de ribvlakken uit 959-3211 en de opgeloste camera: straal 1,05 m, restfout 3 mm. Diepte van het middelpunt 1,00 tot 1,03 m uit twee passingen. De plankennaden die daaruit volgen liggen binnen 3 cm van die op 959-3211", betrouwbaarheid = "B" }
