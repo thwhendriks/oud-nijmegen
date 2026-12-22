@@ -135,14 +135,43 @@ kap_lichtkappen_m = [[2.24, 3.36], [0.19, 0.98]]
 vakken = 7
 
 [windvang]
-bron = "HUA 959-3210, HUA 959-3203 en F33161, F65731"
-methode = "Afgeleid uit de schaal. Deurtjes aan de halzijde x 3565, 3965, 4365 op y 3835 en 3745. Zijschotten x 3765 en 4165 tot buitendeuren y 4135. Middenlicht recht over circa 226 px, dan 90 px schuin terug. Op F33161 ligt de kroon onder de drie bovenlichten, ongeveer halverwege de hoogte van de kapiteelring, circa 2,78 m boven de vloer. Vlakke kroon en dichte borstwering naar de foto's."
+bron = "HUA 959-3210, HUA 959-3203, F65729, F33161 en F65731"
+methode = "Plattegrond uit 959-3210 (118 px/m). Deurtjes aan de halzijde x 3565, 3965, 4365 op y 3835 en 3745. Zijschotten x 3765 en 4165 tot de buitendeuren op y 4135. Middenlicht recht over circa 226 px, dan 90 px schuin terug. Hoogten: elk punt gemeten op het vlak van het portaal op F65729, F33161 en F65731, daarna het gemiddelde. F33161 leest 1 tot 4 procent lager, F65731 2 tot 3 procent hoger, F65729 valt samen met het gemiddelde."
 betrouwbaarheid = "A"
 asafstand_m = 3.39
 middenfront_m = 1.92
 uitbouw_m = 0.76
 zijschot_m = 2.54
-hoogte_m = 2.78
+# stijlen: breedte en dikte; daarna het hart, gemeten vanaf de middenas
+stijl_m = [0.125, 0.18]
+zijstijlen_m = [2.59, 4.20]
+zijeinde_m = 5.0
+# hart van een deurblad vanaf de middenstijl: zijdeuren, middendeuren
+bladhart_m = [0.365, 0.41]
+# stijlen in het zijschot, gemeten vanaf het zijfront
+schotstijlen_m = [0.595, 1.585, 2.075]
+# breedte van een licht, van een licht in de schuine kant, en van de stijl ertussen
+licht_m = 0.24
+licht_schuin_m = 0.215
+roedestijl_m = 0.075
+# hoogten boven de vloer
+paneel_m = [0.17, 0.78]
+glas_m = [0.865, 2.07]
+roede_m = 1.18
+regellijst_m = [2.17, 2.25]
+bovenlicht_m = [2.33, 2.84]
+kroon_m = [3.0, 3.13, 3.20, 3.335]
+hoogte_m = 3.44
+# kantelen: afstand hart op hart, breedte van de gleuf, dikte van de kroon
+kanteel_m = [0.149, 0.04, 0.085]
+tand_m = 0.06
+
+[windvang.verantwoording]
+stijlen = { velden = "stijl_m, zijstijlen_m, zijeinde_m, schotstijlen_m", bron = "HUA 959-3210", methode = "Gearceerde stijlen, 118 px/m. Zijfront x 2,53-2,65, 4,14-4,27 en 4,97-5,04 m uit de as. Op F33161 staat de stijl van 2,59 m op 2,62 m", betrouwbaarheid = "A" }
+lichten = { velden = "bladhart_m, licht_m, licht_schuin_m, roedestijl_m", bron = "HUA 959-3210, F33161 en F65729", methode = "959-3210 tekent twee lichten per blad en per vak, drie in de schuine kant. Breedte uit F33161, dat het portaal bijna recht van voren toont: lichten 0,24-0,26 m, stijltje 0,07-0,09 m", betrouwbaarheid = "B" }
+hoogten = { velden = "glas_m, roede_m, regellijst_m, bovenlicht_m, hoogte_m", bron = "F65729, F33161 en F65731", methode = "Bovenkant kantelen 3,44 / 3,31 / 3,54 m, bovenlicht 2,33-2,84 / 2,26-2,74 / 2,38-2,90 m, onderlicht 0,865-2,07 / 0,875-2,015 / 0,86-2,12 m, roede 1,18 / 1,185 / 1,20 m", betrouwbaarheid = "B" }
+kroon = { velden = "kroon_m, kanteel_m, tand_m", bron = "F65729 en F65731", methode = "Lichte lijnen van de lijst op 3,155 en 3,195 m. Kantelen op F65729 0,149 m hart op hart, gleuf 0,04 m. Op F65731 passen 2,5 tandjes op een kanteel. De kroon steekt op F65729 0,13 m voorbij het zijeinde. De dikte is geschat naar de gleuven op F65731", betrouwbaarheid = "B" }
+panelen = { velden = "paneel_m", bron = "F65729 en F65731", methode = "Dichte panelen onder elk licht, op F65729 vaag te zien tussen 0,33 en 0,65 m. De randen zijn geschat", betrouwbaarheid = "C" }
 
 [lambrisering]
 bron = "F33161 en F65730, kranten van 1894"
@@ -226,7 +255,6 @@ ruit_m = 0.135
 "loketten.kap_plank_m" = { bron = "F65730", methode = "Naden op de waaier: 0,127 tot 0,133 m per plank, dus tien op de boog van 1,314 m. De onderste vijf naden passen binnen 1,5 cm; hoger is de kap te vlak om te meten. 959-3211 tekent ongeveer 0,155 m", betrouwbaarheid = "B" }
 "loketten.kap_lijst_m, kap_dekplank_m" = { bron = "HUA 959-3211", methode = "Lijnen langs de voorrand en in het dek, 118 px/m", betrouwbaarheid = "A" }
 "loketten.kap_lichtkappen_m" = { bron = "HUA 959-3211", methode = "Links gemeten: drie en twee ruiten. De rechterhelft van het blad toont een andere verdieping en is gespiegeld als invulling C", betrouwbaarheid = "B" }
-"windvang.hoogte_m" = { bron = "F33161 en F65731", methode = "Halve hoogte van de zuil, getoetst aan het zicht op de bovenlichten", betrouwbaarheid = "C" }
 "tegels.ruit_m" = { bron = "F33161", methode = "Hoogte van de betegelde strook gedeeld door het aantal rijen, schatting", betrouwbaarheid = "C" }
 
 [afleiding]
