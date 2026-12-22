@@ -454,8 +454,9 @@ kant op. In `gewelf()` krijgt die kant nu de omgekeerde volgorde van hoekpunten.
 - Gemeten vóór: x = −5,12 kijkt naar +x (goed), x = +5,12 ook naar +x (fout), elk 35,6 m². Er stond
   aan beide kanten ook een eindstuk van 2,4 m² naast het portaal; dat van −5,12 keek de verkeerde kant op.
   Na: beide stroken kijken in hun geheel (38,1 m²) naar de middenbeuk.
-- Toets met stralen: vanaf 63 punten in de hal raakte 1.739 keer een straal de achterkant van het gewelf,
-  nu geen enkele keer meer.
+- Toets met stralen: vanaf 63 punten in de hal (206.108 stralen) raakte 1.739 keer een straal de achterkant
+  van het gewelf, nu nog 5 keer. Die 5 komen uit de zijbeuk en raken een randje van 18 cm vlak boven de
+  gaanderij aan het perron.
 - Toets voor de kijker: alleen de lichtkaart van `gewelfkalk` opnieuw gebakken (`THREE_ALLEEN`). De
   strook links krijgt gemiddeld 0,51 en rechts 0,42, het hele gewelf 0,36: hij wordt dus niet zwart.
 - De render F65730 is gelijk gebleven (PSNR 72,6 dB). Vorm, maten en aantal driehoeken zijn gelijk.
