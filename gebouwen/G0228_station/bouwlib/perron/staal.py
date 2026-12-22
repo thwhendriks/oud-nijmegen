@@ -44,6 +44,31 @@ def rondje(m, r, n):
     return [(m[0] + r * math.cos(2 * math.pi * (k + 0.5) / n), m[1] + r * math.sin(2 * math.pi * (k + 0.5) / n)) for k in range(n)]
 
 
+def vereenvoudigd(lijn, maat):
+    """Dezelfde gebroken lijn zonder de punten die minder dan maat van de koorde liggen (Douglas-Peucker)."""
+    (x0, y0), (x1, y1) = lijn[0], lijn[-1]
+    d = math.hypot(x1 - x0, y1 - y0) or 1e-9
+    ver = [abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / d for x, y in lijn[1:-1]]
+    if not ver or max(ver) < maat:
+        return [lijn[0], lijn[-1]]
+    i = ver.index(max(ver)) + 1
+    return vereenvoudigd(lijn[:i + 1], maat)[:-1] + vereenvoudigd(lijn[i:], maat)
+
+
+def met_gat(omtrek, hart, r, n=8):
+    """Omtrek met een rond gat erin, via een snede van 0,2 mm vanaf het dichtstbijzijnde hoekpunt."""
+    i = min(range(len(omtrek)), key=lambda k: math.dist(omtrek[k], hart))
+    p = omtrek[i]
+    a0 = math.atan2(p[1] - hart[1], p[0] - hart[0])
+    om = -1 if oppervlak(omtrek) > 0 else 1          # het gat loopt tegen de omtrek in
+    e = 0.0001 / r
+    ring = [a0 + om * (e + (2 * math.pi - 2 * e) * k / n) for k in range(n + 1)]
+    q = omtrek[(i + 1) % len(omtrek)]
+    d = math.dist(p, q)
+    p2 = (p[0] + (q[0] - p[0]) / d * 0.0002, p[1] + (q[1] - p[1]) / d * 0.0002)
+    return omtrek[:i + 1] + [(hart[0] + r * math.cos(a), hart[1] + r * math.sin(a)) for a in ring] + [p2] + omtrek[i + 1:]
+
+
 def t_profiel(breed, dik, lijf, lijf_dik):
     """T van twee hoekstalen: (n, c) met n = 0 aan de buitenkant van de flens. De flens loopt naar de rand toe dun uit:
     dat scheelt een kwart van de driehoeken en is bij 6 mm dik niet te zien."""

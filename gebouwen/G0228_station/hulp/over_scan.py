@@ -21,6 +21,7 @@ Een blad in het TOML-bestand:
     punten = [[0, 7.638, 2747.7, 1811.5], ...]    # maat, maat, kolom en rij op de scan
     snede = [4.0, 4.68]                  # alleen wat tussen deze twee maten langs de kijkas ligt (mag weg)
     doorsnede = 3.4                      # in plaats van een aanzicht: de snijlijnen met het vlak op deze maat (mag weg)
+    aanzicht = true                      # bij een doorsnede: het aanzicht er ook bij (mag weg)
     uitsnede = { heel = [2150, 450, 2100, 5000] } # kolom, rij, breedte, hoogte op de scan
 
 De uitvoer bevat de archieftekening en hoort dus niet op een taakbranch: schrijf naar een map buiten de repository.
@@ -168,7 +169,10 @@ def main():
             u, v = teken * (u_nul + kant * p[:, 0]), v_nul + p[:, 1]
             hoek = (u.min() - 0.02, v.min() - 0.02, u.max() + 0.02, v.max() + 0.02)
             ppm = min(1.3 * sch * max(abs(pas.kx[0]), abs(pas.ky[1])), 5000 / max(hoek[2] - hoek[0], hoek[3] - hoek[1]))
-            r = snijlijnen(blad, hoek, ppm) if "doorsnede" in blad else modelbeeld(blad, hoek, ppm, os.path.join(uit, "_rand.png"))
+            lagen = [snijlijnen(blad, hoek, ppm)] if "doorsnede" in blad else []
+            if not lagen or blad.get("aanzicht"):
+                lagen.append(modelbeeld(blad, hoek, ppm, os.path.join(uit, "_rand.png")))
+            r = np.maximum.reduce(lagen)
             e = np.zeros(len(u))
             for du in (-0.35, 0.35):              # niet dunner dan een pixel van de uitsnede
                 for dv in (-0.35, 0.35):
