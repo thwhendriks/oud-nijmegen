@@ -54,11 +54,20 @@ class Doorsnede:
         return self.o+self.e*w+self.t*a+Vector((0, 0, z))
 
 
+class Buiging(list):
+    """Stuk van een gebogen vlak: slijt langs de lange kanten, niet op elke knik."""
+    slijt = ((0, -1), (0, -1), (0, 1), (0, 1))
+
+
+def buig(B, mat, pts):
+    B.v.append((mat, Buiging(Vector(q) for q in pts)))
+
+
 def strook(B, mat, reeks, profiel):
     """Vlakken tussen opeenvolgende doorsneden. profiel(d) geeft punten (w, z) van buiten naar binnen."""
     for d, e in zip(reeks, reeks[1:]):
         for (a, b), (q, r) in zip(zip(profiel(d), profiel(d)[1:]), zip(profiel(e), profiel(e)[1:])):
-            B.vlak(mat, [d.p(*a), e.p(*q), e.p(*r), d.p(*b)])
+            buig(B, mat, [d.p(*a), e.p(*q), e.p(*r), d.p(*b)])
 
 
 def ribben(h):
@@ -143,7 +152,7 @@ def rib(B, k, d, top):
             B.vlak("kap", rand)
         else:
             for i in range(len(vorm)-1):
-                B.vlak("kap", [vorig[i], vorig[i+1], rand[i+1], rand[i]])
+                buig(B, "kap", [vorig[i+1], rand[i+1], rand[i], vorig[i]])
         vorig = rand
 
 
@@ -153,9 +162,9 @@ def einden(B, k, s):
     ts = [k.voet+(radians(90)-k.voet)*j/8 for j in range(9)]
     for a, b in zip(ts, ts[1:]):
         vlak = [d.p(*k.boog(a)), e.p(*k.boog(a)), e.p(*k.boog(b)), d.p(*k.boog(b))]
-        B.vlak("kap", vlak[::s])
+        buig(B, "kap", vlak[::s])
     for (a, b), (q, r) in zip(zip(hol(k, d), hol(k, d)[1:]), zip(hol(k, e), hol(k, e)[1:])):
-        B.vlak("kap", [d.p(*a), e.p(*q), e.p(*r), d.p(*b)][::s])
+        buig(B, "kap", [d.p(*a), e.p(*q), e.p(*r), d.p(*b)][::s])
 
 
 def kroonplank(B, k):
