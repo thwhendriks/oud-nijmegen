@@ -6,7 +6,7 @@ F65730 = "1895, hal vanaf de pleinzijde schuin naar de loketten (−X, +Y). Mann
 F65733 = "1892, hoog in de hal schuin langs de gewelven naar de vensterwand, zijde onzeker. Tweelichten en breedte van de scheibogen."
 F33161 = "1892, vanuit de hal naar het plein (−Y), middeningang links. Drie assen onder het roosvenster, deurbladen en zuilvoet."
 F33162 = "1892, wachtkamer diagonaal naar drie glasdeuren, buffet rechts. Schaal uit deurbladen en bank. Oriëntatie onbekend, naar de perronzijde in het zuidelijke hoekgebouw."
-ZN36252 = "Archiefjaar 1892, langs de loketten naar −X. Reizigster, schrijfblad, hekken en deuren achterin. Wand wijkt af van F65731, datering onzeker."
+ZN36252 = "Archiefjaar 1892, langs de loketten naar +X, met de noordwand achterin. De afdruk van het archief is gespiegeld: pas teruggespiegeld is het bordje INGANG te lezen. Reizigster, lessenaar bij het linker hoekloket, hekken en deuren achterin. Datering onzeker."
 
 [hal]
 bron = "HUA 959-3210, HUA 959-3203, rijksbestek 1034 (1892)"
@@ -36,7 +36,8 @@ betrouwbaarheid = "B"
 # zo ligt een render zonder bijsnijden op de foto. vrij_m: alles dichterbij valt weg (nis of deur).
 F65731 = { wand_m = -0.072, diepte_m = 5.886, oog_m = 1.995, richting = 173.87, lens_mm = 23.65, verschuiving = [0.0182, 0.2531], rol = -0.97, beeld_px = [3252, 2604], vrij_m = 1.1 }
 F65730 = { wand_m = 0.941, diepte_m = 1.947, oog_m = 1.599, richting = 156.57, lens_mm = 41.22, verschuiving = [0.0433, 0.1316], rol = -0.15, beeld_px = [3307, 2563], vrij_m = 0.3 }
-ZN36252 = { wand_m = 0.368, diepte_m = 5.784, oog_m = 1.509, richting = 179.76, lens_mm = 49.41, verschuiving = [0.2896, 0.2803], rol = 1.92, beeld_px = [1432, 2094], vrij_m = 0.8 }
+# ZN36252 hoort bij de teruggespiegelde afdruk: spiegel de foto links-rechts voordat je hem naast de render legt.
+ZN36252 = { wand_m = 29.392, diepte_m = 5.784, oog_m = 1.509, richting = 0.24, lens_mm = 49.41, verschuiving = [-0.2896, 0.2803], rol = -1.92, beeld_px = [1432, 2094], vrij_m = 0.8 }
 F65729 = { wand_m = 20.383, diepte_m = 8.542, oog_m = 1.621, richting = -23.06, lens_mm = 31.98, verschuiving = [0.0346, 0.2528], rol = 0.97, beeld_px = [2448, 2844], vrij_m = 0.3 }
 
 # Klassen per Blender-object betreffen de herkenbare vorm. Plaats, profielmaten

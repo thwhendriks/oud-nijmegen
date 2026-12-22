@@ -29,7 +29,7 @@ Werkuitsneden van het onderzoek van 21-12-2026 (lokaal, niet in git): `label_pla
 | F65730 | 1895 | de hele kast schuin van voren: kap, kuif, loketten, legblad, hekken, mededelingen | hoofdbron voor detail |
 | F65731 | 1892 | kast in aanbouw | constructie, zonder affiches |
 | [F65729](https://hdl.handle.net/21.12122/265983) | 1895 | de hekken vóór de loketten van dichtbij, met de hoek van het blad | B1.7.7: vorm van de hekken; beantwoordt wat de ovalen op 959-3210 zijn |
-| ZN36252 | 1892 (onzeker) | de loketten van dichtbij, schuin schrijfblad aan het hoekloket | loketopeningen, schrijfblad |
+| ZN36252 (afdruk gespiegeld) | 1892 (onzeker) | de loketten van dichtbij, lessenaar bij het linker hoekloket | loketopeningen, schrijfblad |
 | [HUA-beeldbank 152534](https://hetutrechtsarchief.nl/beeld/5630D2707D73599AA0A68BB497E4184B) | 1913 of eerder | de kast links in beeld, met de gebogen kap en de wachtrijhekken ervoor | toets voor kap en hekken; bewijs dat de kast er in 1913 nog stond |
 
 **Peiljaar:** 152534 toont de kast in 1913 of eerder nog met de gebogen kap en de wachtrijhekken.
@@ -121,8 +121,11 @@ geheel tegen 959-3210 en F65730.
 - **Tekening of foto?** Tim koos op 22-12-2026 voor de foto's. Daarom staan pui, blad en hekken 0,10 m dieper dan op
   959-3210, steken de pilasters 0,085 m uit in plaats van 0,11 m, en ligt de zijkap 0,13 m verder naar buiten dan op
   959-3211.
-- **De lessenaar** bij het rechter hoekloket is weggehaald. Alleen ZN36252 (1892, onzeker) toont hem; op F65730 en
-  F65729, allebei van 1895, is die hoek leeg.
+- **De lessenaar** is weggehaald. Alleen ZN36252 (1892, onzeker) toont hem, bij het linker hoekloket. Op F65730 (1895) is de
+  helft van die plek te zien, naast de zuil: daar staat niets.
+- **ZN36252 is gespiegeld afgedrukt.** Teruggespiegeld is het bordje "INGANG" boven de loketten te lezen, en de schildering
+  achterin is dezelfde als op de noordwand van F65729. De foto toont dus het linker hoekloket en de noordwand. Het bureau
+  is symmetrisch, dus de maten blijven gelden.
 
 ## Toets: ligt het model op de foto's?
 

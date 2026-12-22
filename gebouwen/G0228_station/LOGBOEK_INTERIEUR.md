@@ -626,7 +626,7 @@ Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
   0,10 m dik, met de kuif op de achterste helft.
 - **Zijschot:** smallere post naast de zuil, bovenlichten met een rechte bovenkant op 2,61 m, ruiten opnieuw afgelezen.
 - **Hoogten:** tussenregel, glas en kroonlijst 1,5 tot 2 cm hoger. Hoekloket op 45 graden.
-- **Lessenaar weg:** alleen ZN36252 toont hem. Op F65730 en F65729, allebei van 1895, is die plek leeg.
+- **Lessenaar weg:** alleen ZN36252 toont hem. Zie de correctie hieronder.
 - **Eerst fout:** de lijst kwam 1 cm te hoog uit, en de respond bij de perronwand trok de camera van F65731 scheef. Die
   respond staat in het model niet op zijn plek en is uit de passing gehaald (hoort bij B1.5).
 - **Resultaat:** pilasters 14,9 naar 1,2 px, stijlen 7,2 naar 1,7, borden 11,5 naar 1,5, zijkap 11,0 naar 5,0. De hele
@@ -634,3 +634,14 @@ Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
 - **Nog niet goed:** de kroonlijst langs het zijschot ligt op F65730 2 tot 3 cm hoger. Op F65731 wijkt de voorhoek van het
   blad 8 px af en één voetstuk 12 px (ca. 4 cm). De oorzaak is onbekend.
 - 34.847 driehoeken in de kijker voor het hele bureau (was 35.400). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7 ZN36252 is gespiegeld (issue 15)
+
+- **Gevonden:** het archief toont ZN36252 in spiegelbeeld. Teruggespiegeld is het bordje "INGANG" boven de loketten te lezen,
+  en de schildering achterin is dezelfde als op de noordwand van F65729.
+- **Gevolg:** de foto toont het linker hoekloket en de noordwand, niet het rechter hoekloket en de zuidwand. De camera in
+  `interieur.toml` is omgezet. Het bureau is symmetrisch, dus de maten en de restfouten blijven gelijk.
+- **Lessenaar:** stond links, niet rechts zoals eerder in het model. Op F65730 is de helft van die plek te zien, naast de zuil,
+  en daar staat niets. Hij blijft dus weg.
+- **Hoekloketten:** beide zijn op een foto dicht te zien, rechts op F65730 en links op ZN36252.
+- De twee deuren in de zuidwand van het model komen van dezelfde vergissing. Dat hoort bij B1.2 en is daar gemeld.
