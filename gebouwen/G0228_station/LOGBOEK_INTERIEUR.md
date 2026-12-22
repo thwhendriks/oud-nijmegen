@@ -535,3 +535,18 @@ binnenkant, op de plek van de zeven tekens op 959-3210. Het glas is doorzichtig 
 - **Andere bestanden:** `kast.py` (achterkanten, en hetzelfde glas in zijschot en dwarsschot) en `kap.py` (de
   donkere strook achter de plankennaden breder, omdat er licht door viel).
 - 2.009 driehoeken in de kijker (budget 6.000).
+
+## 22 december 2026 · Claude (Claude Code) · B1.7.5 kuif op de kap (issue 20)
+
+De rij bronzen palmetten is vervangen door gesneden hout in drie vormen: een groot palmet op elke derde rib, twee
+kleine ertussen en een gevouwen stuk op de hoeken.
+
+- **Bron:** F65730 rechtgetrokken op het vlak van de plank. Zo waren ritme, breedte en hoogte direct te meten.
+  F65731 geeft het silhouet van een groot en een klein stuk.
+- **Materiaal:** hout. Op F65731 heeft de kuif de toon van de plank eronder en loopt hij er zonder naad in over.
+- **Eerst fout:** de krullen waren losse, ronde slierten. Nu een vol achterblad met bladeren en kartels.
+- **Zijkant:** loopt nu ook door, groot en klein om en om. De laatste drie stukken zijn een aanname.
+- **Instanties:** drie gazen van hoogstens 2.900 driehoeken, 32 keer geplaatst. In de kijker lichte kopieën in het
+  gaas van het bureau, samen 9.156 driehoeken (was 9.536), omdat instanties daar extra texturen kosten.
+- **Andere bestanden:** `plaatskaartenbureau/__init__.py` en `interieur.py` (een haakje voor instanties) en de
+  toelichting in `interieur.toml`.
