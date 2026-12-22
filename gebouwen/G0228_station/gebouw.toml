@@ -757,7 +757,7 @@ regel_r_m = [4.177, 4.247]
 # stoel tussen gording en langsregel, omtrek in (g, h)
 stoel_m = [[0.2606, 5.079], [0.2606, 5.098], [0.278, 5.120], [0.317, 5.128], [0.345, 5.146], [0.453, 5.260], [0.483, 5.231], [0.483, 5.202], [0.463, 5.168], [0.463, 5.114], [0.445, 5.079]]
 stoel_breed_m = 0.150          # aanname (C)
-stoel_op_m = [0.0, 2.5, 5.0, 7.5]          # bij elk steunpunt; op een kwart, de helft en driekwart zoals bij de hoge kap (C)
+stoel_op_m = [0.0, 3.333, 6.667]          # bij elk steunpunt en bij de tussenstangen, op een derde en twee derde (F65728 en F45949)
 
 [bouwdeel.kappen.lage_kap.goot]
 lijn_m = [[0.138, 4.990], [0.128, 4.827], [0.117, 4.803], [0.0875, 4.800]]    # halve doorsnede (scan 14), 175 mm vlak
@@ -772,6 +772,15 @@ g_m = 0.595                    # 5,69 m lang, van g 0,595 tot 0,595
 h_m = [4.66, 4.73]
 flens_m = [0.147, 0.007, 0.070, 0.022]     # 2 x hoekstaal 70 x 70 x 7
 strip_m = [0.100, 0.008, 0.020]            # strip 100 x 8 op zijn kant, 20 mm onder de hoekstalen uit
+
+# Tussenstangen: twee per veld, dwars onder de boog van stoel tot stoel. Ze staan niet op blad 3221 en blad 7A met de trekstang
+# ontbreekt in het archief. Op F65728 (1894) en F45949 (1895) zijn het rechte, geklonken staven tussen de trekstangen. Plaats
+# en hoogte zijn met de geijkte camera teruggerekend: op een derde en twee derde van het veld, hart op ca. +5,19 (B). De
+# doorsnede is niet te zien; genomen als die van de trekstang (C).
+[bouwdeel.kappen.lage_kap.tussenstang]
+op_m = [3.333, 6.667]
+h_m = [5.165, 5.235]           # onder- en bovenkant hoekstalen; de strip steekt 20 mm uit. Hart +5,19, na ijking op de trekstangen ernaast (± 3 cm)
+g_m = 0.400                    # tot in de stoel op de gording (C)
 
 # Karbeel op de kolommen van rij 2 (in DD ook aan de landkant). Hoofdmaten van de luifel: scan 07 (275 + 1945 mm) en het
 # schema op 959-3348-1 scan 08; dat blad is van het middenperron, met dezelfde maten.

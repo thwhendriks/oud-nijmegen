@@ -241,7 +241,13 @@ def steunpunten(B, m):
     B.vorm("lage_kap_karbeel")
     _karbeel(B, m)
     B.vorm("lage_kap_trekstang")
-    _trekstang(B, m)
+    _trekstang(B, m, t["trekstang"])
+    tussen = t["tussenstang"]
+    B.vorm("lage_kap_tussenstang")
+    _trekstang(B, m, tussen)
+    for i, x in enumerate(m.rij2[:-1]):
+        for j, op in enumerate(tussen["op_m"]):
+            zet(B, f"perronzijde.tussenstang_{i + 1:02d}{'ab'[j]}", "lage_kap_tussenstang", m.plek(x + op))
     for i, x in enumerate(m.rij2):
         zet(B, f"perronzijde.karbeel_{i + 1:02d}", "lage_kap_karbeel", m.plek(x))
         zet(B, f"perronzijde.lage_trekstang_{i + 1:02d}", "lage_kap_trekstang", m.plek(x))
@@ -350,12 +356,12 @@ def _boogschoor(B, m):
     D.strip(q, r, br, -0.016, 0.016)
 
 
-def _trekstang(B, m):
-    """Op rij 2; loopt tot de ligger aan de landkant, die overal op dezelfde plek eindigt."""
+def _trekstang(B, m, maat):
+    """T van twee hoekstalen met een strip ertussen, van de ene naar de andere gording. maat: de tabel met g_m en h_m."""
     s = m.t["trekstang"]
-    lang = m.y_rij2 - m.y_land - 2 * s["g_m"]
-    h0, h1 = s["h_m"]
-    g0, g1 = s["g_m"], s["g_m"] + lang
+    h0, h1 = maat["h_m"]
+    g0 = maat["g_m"]
+    g1 = m.y_rij2 - m.y_land - g0
     b, dik, lijf, w = s["flens_m"]
     m.G.veeg([(g0, h1), (g1, h1)], [(-n, c) for n, c in t_profiel(b, dik, lijf, w)])
     hoog, sd, uit = s["strip_m"]
