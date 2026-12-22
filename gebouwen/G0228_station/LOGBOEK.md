@@ -1218,6 +1218,17 @@ naast de vier klimmende bogen zien.
   resolutie maakt de pinakels beter meetbaar. Totale werktijd circa
   negentien minuten. Beoordeling door de gebruiker staat open.
 
+## D Bijgebouwen, #61 (Claude Code, vanaf 22-12-2026)
+
+### #62 · Code van de bijgebouwen opgesplitst (Claude Code, 22-12-2026)
+
+De bijgebouwen stonden als twee algemene functies in `bouwlib/station.py`. Ze staan nu in de map `bouwlib/bijgebouwen/`, elk in een
+eigen bestand: douanegebouw, bestelgoederengebouw, ketelhuis en schoorsteen. `volume.py` bevat het eenvoudige volume dat ze
+voorlopig alle drie gebruiken. Er is geen maat en geen vorm veranderd.
+
+**Toets.** Van elk bouwdeel is op detail 0, 1 en 2 een vingerafdruk van alle hoekpunten, vlakken en materialen gemaakt, voor en na:
+alle gelijk. De render vanaf GN8177 verschilt nergens meer dan 1 van de 255 grijswaarden (ruis van de renderer).
+
 ## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
 
 ### Splitsing van de omgeving
@@ -1731,12 +1742,3 @@ hoogte van de verlaagde band, de helling en het begin van de daling aan de tuink
 tegels. Getest op detail 0, 1 en 2; alle taken van E samen 297.910 driehoeken, het webmodel 249.211.
 
 Gezien, niet verwerkt: op beide foto's staat in de bocht naar de Spoorstraat een lage paal met een bord. Die hoort bij #73.
-
-### #62 · Code van de bijgebouwen opgesplitst (Claude Code, 22-12-2026)
-
-De bijgebouwen stonden als twee algemene functies in `bouwlib/station.py`. Ze staan nu in de map `bouwlib/bijgebouwen/`, elk in een
-eigen bestand: douanegebouw, bestelgoederengebouw, ketelhuis en schoorsteen. `volume.py` bevat het eenvoudige volume dat ze
-voorlopig alle drie gebruiken. Er is geen maat en geen vorm veranderd.
-
-**Toets.** Van elk bouwdeel is op detail 0, 1 en 2 een vingerafdruk van alle hoekpunten, vlakken en materialen gemaakt, voor en na:
-alle gelijk. De render vanaf GN8177 verschilt nergens meer dan 1 van de 255 grijswaarden (ruis van de renderer).
