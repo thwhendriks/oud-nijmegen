@@ -1,6 +1,6 @@
 # B1.7 Plaatskaartenbureau (het ticketloket)
 
-*G0228 Station › Binnen › Vestibule › Plaatskaartenbureau* · issue: nog aan te maken ·
+*G0228 Station › Binnen › Vestibule › Plaatskaartenbureau* · issue: #15 ·
 [terug naar de vestibule](../README.md)
 
 ## Wat het is
@@ -119,5 +119,12 @@ geheel tegen 959-3210 en F65730.
 
 ## Open vragen
 
+Op drie plekken wijkt F65730 af van de tekening. Het model volgt de tekening.
+
+- Staan de pui en de hekken 8 tot 10 cm dieper dan op 959-3210 (zie B1.7.3 en B1.7.7)?
+- Steken de pilasters 0,07 m uit in plaats van 0,11 m (zie B1.7.3 en B1.7.8)?
+- Staat de zijkap ca. 0,17 m verder naar buiten dan op 959-3211 (zie B1.7.2)?
+
+Verder:
 
 - Bestaan er foto's van het plaatskaartenbureau van na 1895?
