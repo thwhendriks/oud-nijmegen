@@ -240,22 +240,25 @@ dagkant_m = [[1.25, 0.11], [1.12, 0.18], [1.01, 0.26], [0.93, 0.33], [0.86, 0.39
 dagkant_geboorte_m = 5.25
 dagkant_boog_m = 0.5
 # Speklagen: bovenkant, gelezen op 959-3205; GN8177 geeft 8,1/9,0/9,9/10,8 voor dezelfde lagen. A.
-speklagen_m = [2.34, 3.16, 4.04, 7.27, 8.20, 9.11, 10.02, 10.92, 11.92, 13.17]
-speklagen_top_m = [14.25, 15.36, 16.37, 17.37, 18.41, 20.42, 21.39]
+# Boven 12 m naar F65727: gebouwd liggen de lagen daar 0,03 tot 0,16 m lager dan getekend (13,17 / 14,25 / 15,36 / 16,37 / 17,37 / 18,41). A.
+speklagen_m = [2.34, 3.16, 4.04, 7.27, 8.20, 9.11, 10.02, 10.92, 11.92, 13.01]
+speklagen_top_m = [14.13, 15.28, 16.31, 17.34, 18.38, 20.42, 21.39]
 speklaag_hoogte_m = 0.2
 # De topgevel is breder dan de wand eronder en rust aan de zijkant op een kraagsteen (959-3205). Hij ligt
 # ca. 0,1 m voor het vlak tussen de penanten en is 0,5 m dik (GH). B.
-topgevel_x_m = 5.56
+# Gebouwd is de topgevel breder dan getekend (959-3205: 5,56): op F65727 staat elke hoek op 5,70, links en rechts gelijk,
+# terwijl de penanten en de vensters ertussen wel op de getekende plaats staan. GN8177 bevestigt de bredere stand. A2.2.2. B.
+topgevel_x_m = 5.70
 topgevel_voor_m = 0.1
 topgevel_dik_m = 0.42
 kraag_m = [12.8, 13.15]
-hoogte_lijst_m = 15.15
+hoogte_lijst_m = 15.42       # bovenkant van de lijst onder de fabeldieren: 959-3205 links 15,42 en rechts 15,49 (blad iets gedraaid), GN8178 15,3. B.
 hoogte_top_m = 22.2
 top_breedte_m = 1.5
 blok_breedte_m = 1.82
 kruisbloem_x_m = 0.74
-schouderpinakel_x_m = 2.87
-schouderblok_x_m = 3.03
+schouderpinakel_x_m = 3.09    # F65727; getekend 2,87 (959-3205). B.
+schouderblok_x_m = 3.17       # F65727: hoek van de dekplaat op 3,27; getekend 3,03. B.
 hoogte_blok_m = 23.35
 # A2.2.1 Bekroning. De voet (25,0) en top (26,36) van de leeuw uit doorsnede GH; GN8178 geeft 25,0 en 26,5. 959-3205 tekent
 # 24,8 en 26,35. De top van de pinakels uit GN8178: getekend is 24,97 met een bol, gebouwd 24,76 met een spitse knop. B.
@@ -300,8 +303,11 @@ klok_straal_m = 0.95
 # hart_m is de afstand voor de voorgevel van de middenbouw. A.
 zijnis = { hart_m = 1.08, breedte_m = 1.21, dorpel_m = 7.07, geboorte_m = 11.75, boog_m = 0.45, diepte_m = 0.125 }
 # Topgevel, alles gemeten op 959-3205 bij 59 pixels per meter.
-fries_onder_top_m = 13.59
-waterlijst_m = 13.92
+# F65727, paren links en rechts (rest hoogstens 1,3 cm); getekend is het fries 13,59 en de waterlijst 13,92. A.
+fries_onder_top_m = 13.43
+flankfries_x_m = [1.95, 4.79]
+waterlijst_m = 13.88
+waterlijst_x_m = [1.77, 4.97]
 middenvak_x_m = 1.65
 fries_boven_top_m = 15.73
 balkonlijst_m = 15.92
@@ -312,30 +318,33 @@ gevelraam_dorpel_m = 16.3
 gevelraam_geboorte_m = 19.42
 nis_breedte_m = 0.48
 nis_voet_m = 14.25
-nissen = [[4.43, 14.95], [3.88, 15.55], [3.31, 16.55], [2.72, 17.55], [2.15, 18.6]]
+# De toppen naar 959-3205; F65727 geeft 15,02 / 15,51 / 16,54 / 17,65 / 18,68. De assen naar F65727: gebouwd staan de nissen
+# 0,10 tot 0,20 m verder uit de as dan getekend (4,43 / 3,88 / 3,31 / 2,72 / 2,15), met de rand mee. GN8177 bevestigt dat. A.
+nissen = [[4.60, 14.95], [4.08, 15.55], [3.50, 16.55], [2.89, 17.55], [2.25, 18.6]]
 topnis_breedte_m = 0.3
 topnis_voet_m = 20.48
 topnissen = [[0.0, 21.67], [0.43, 21.67], [0.84, 21.1]]
-# De schuine zijden beginnen op 4,5 m uit de as, naast de dierfiguur, en lopen onder 62 graden op
-# (959-3205). GN8177 geeft 61 graden. Tot #39 begonnen ze op de hoek, onder 49 graden. A.
-voet_x_m = 4.5
-schouder_x_m = 2.82
+# De schuine zijden beginnen naast de dierfiguur. 959-3205 tekent ze vanaf 4,36 m uit de as onder 62 graden, met de schouder
+# op 2,82 / 2,30 m. Gebouwd liggen ze 0,2 tot 0,4 m verder naar buiten, onder 59 graden: gemeten op F65727 aan negen
+# paren punten links en rechts (rest hoogstens 2 cm). Tot #39 begonnen ze op de hoek, onder 49 graden. B.
+voet_x_m = 4.76              # op de lijst van 15,42 m
+schouder_x_m = 3.00
 schouder_onder_m = 18.37
 schouder_boven_m = 19.25
-schouder_binnen_x_m = 2.3
-schouderpinakel_top_m = 20.92     # GN8178; getekend 21,1 (959-3205). B.
+schouder_binnen_x_m = 2.47
+schouderpinakel_top_m = 21.08     # 959-3205 (21,1) en F65727 (21,07). Tot #42 20,92 naar GN8178. A.
 # Natuurstenen stukken in de verder bakstenen rand: onder- en bovenkant van elk stuk (959-3205). B.
 randstenen_onder_m = [[15.1, 15.9], [16.2, 16.5], [17.26, 17.53]]
 randstenen_boven_m = [[19.2, 19.6], [20.3, 20.57], [21.27, 21.53], [22.05, 22.3]]
 dak_diepte_m = 15.5
-bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178", "GN11218", "F33027", "F33161"]
+bronnen = ["F65727", "F65726", "HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178", "GN11218", "F33027", "F33161"]
 methode = """
 Afgeleid uit de schaal. Uitsprong 2,8 m tot het vlak tussen de penanten: 2,77 tot 2,86 m op 959-3210,
 2,80 tot 2,82 m op 959-3211 en 2,72 m op doorsnede GH (959-3209). De voorkant van de penanten ligt op 3,25 m.
 Breedte 10,76 m tussen de buitenkanten van de zijwanden (959-3210, 959-3211). Tot #39 stond hier 3,0 m,
 zonder penanten. Tot ronde 10 stond hier 1,2 m, afgeleid uit twee schuine foto's; die proef was te zwak (de camera ving het
 verschil op). De luchtfoto 809779 laat het risaliet duidelijk ver uitspringen, met een eigen dwarsdak.
-Alle hoogten van de topgevel uit de voorgevel (959-3205), gemeten bij 59 pixels per meter: lijst 15,1 m,
+De topgevel uit de voorgevel (959-3205), gemeten bij 59 pixels per meter, en sinds #42 waar het gebouw afwijkt uit F65727: lijst 15,42 m,
 schouders met pinakel op 18,0 tot 19,1 m, top van het metselwerk 22,2 m. De bekroning is in #41 opnieuw gemeten.
 De nok van het dwarsdak (22,3 m) uit doorsnede GH.
 Vulling van de bestaande dagopeningen naar 959-3205 (uitsnede vanaf 3640,3105).
@@ -345,7 +354,7 @@ van de bovenlichten naar GN11218. Windroeden en speklagen naar GN8177. Verhoudin
 profilering, beslag en precieze vorm van de cijfers C.
 """
 betrouwbaarheid = "A"
-opmerking = "De dierfiguren op de schouders zijn nog sterk vereenvoudigd (A2.2.2)."
+opmerking = "De topgevel is breder uitgevoerd dan getekend; omtrek, nissen en flanken volgen F65727 (A2.2.2). De dieren op de schouders zijn gevleugelde fabeldieren; de naam van het dier staat in geen bron."
 
 # F5 · A2.3. HUA 959-3206, 59 px/m, perron op y 4175 en +0,70 m.
 # B voor de afgelezen maten, A voor de rechte lijsten. Uitsprong uit 959-3203 (B).
@@ -2006,6 +2015,16 @@ ijkpunten = [
   [4126, 934, "toren.goot"], [1798, 1294, "midden.goot_links"], [638, 1236, "lv.pinakel"],
   [3048, 1193, "klok.midden"],
 ]
+
+[[standpunt]]
+naam = "F65727"
+opmerking = "Het hoofdgebouw kort voor of na de oplevering, van dichtbij en zonder roet (RAN F65727; het archief dateert op 1892, maar het gebouw is af: 1893-1894). Scherpste bron voor de topgevel en het beeldhouwwerk; een steenlaag is te tellen. Technische camera met verschoven lens, vandaar de verschuiving. Opgelost op 20 hoeken van de penanten (gemiddeld 1,8 pixel, ongeveer 3 cm op de gevel) en zes symmetrische paren van de topgevel. Voor luifel, plein en kleur geldt deze foto niet: die zijn van voor het peiljaar."
+foto = "F65727"
+beeld_px = [2640, 3252]
+positie_m = [18.65, -45.99, 1.71]
+kijk_graden = [111.34, 5.45, -0.10]
+brandpunt_mm = 53.51
+verschuiving = [0.0477, 0.2397]
 
 [[standpunt]]
 naam = "HUA809779"

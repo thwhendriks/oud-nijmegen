@@ -12,7 +12,9 @@ is profilering (dikte van lijsten, breedte van zuiltjes) zonder eigen bron.
 """
 import math
 
-from .beelden.bekroning import bekroning, ezelsrug, schouder
+from .beelden.bekroning import D_HART, bekroning, ezelsrug, schouder
+from .beelden.fabeldier import fabeldier
+from .beelden.klei import zet
 from .uurwerk import gevelklok
 from .penanten import dagkant, fijn as is_fijn, kraag
 from .pleinramen import portaal, tweelicht
@@ -70,17 +72,16 @@ def schijf(B, st, mat, uc, zc, r, d, seg=24):
     B.vlak(mat, [st.p(uc + r * math.cos(2 * math.pi * k / seg), zc + r * math.sin(2 * math.pi * k / seg), d) for k in range(seg)])
 
 
-def hoekbeeld(B, st, uc, z0, kant):
-    """Zittend dier met schild op de hoek van de lijst (F33027, GN8178), als silhouet."""
-    if B.detail < 2:
+def hoekbeeld(B, st, c, s, W, xa, z0):
+    """Gevleugeld fabeldier met schild op zijn voetplaat, op de schouder aan kant s; het linker is het spiegelbeeld (A2.2.2)."""
+    if B.detail == 0:
         return
-    m = "natuursteen"
-    B.sdoos(st, m, uc - 0.32, uc + 0.32, z0, z0 + 0.16, -0.25, 0.42, rug=True)
-    B.sdoos(st, m, uc - 0.2, uc + 0.2, z0 + 0.16, z0 + 0.6, -0.2, 0.2, rug=True)        # romp
-    B.sdoos(st, m, uc - 0.15, uc + 0.15, z0 + 0.5, z0 + 0.95, -0.02, 0.26, rug=True)     # borst
-    B.sdoos(st, m, uc - 0.13, uc + 0.13, z0 + 0.9, z0 + 1.18, 0.05, 0.36, rug=True)      # kop
-    B.sdoos(st, m, uc - 0.17, uc + 0.17, z0 + 0.18, z0 + 0.66, 0.3, 0.36, rug=True)      # schild
-    B.sdoos(st, m, uc + kant * 0.05, uc + kant * 0.3, z0 + 0.5, z0 + 0.95, -0.2, -0.05, rug=True)  # vleugel of staart
+    a, b = sorted((c + s * (xa + 0.02), c + s * (W + 0.07)))      # de plaat houdt op bij de voet van de schuine rand (F65727)
+    B.sdoos(st, "hardsteen", a, b, z0 - 0.01, z0 + 0.08, 2 * D_HART + 0.02, 0.05, rug=True)
+    # In 1893 was de steen licht (F65727); op GN8177 (ca. 1930) is het dier donkerder dan de banden en de pinakels op de schouders.
+    doel = 5000 if is_fijn(B) else 1800 if B.detail >= 2 else 500
+    net = fabeldier(doel=doel) if B.detail >= 2 else fabeldier(stap=0.018, doel=doel, fijn=False)
+    zet(B, st.__class__(st.p(c + s * 5.0, z0 + 0.08, D_HART), st.n), "steen_zwart", net, spiegel=s < 0)
 
 
 def kruisbloem(B, st, uc, z0, h, d_mid=-0.1, b=0.2):
@@ -218,9 +219,8 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder):
 
     # flanken: boogfries boven de hoge vensters en de waterlijst waarop de nissen staan
     for s in (-1, 1):
-        px = r["penanten"][0]["x"][0]
-        ua, ub = sorted((c + s * xm, c + s * px))
-        la, lb = sorted((c + s * xm, c + s * px))
+        ua, ub = sorted(c + s * x for x in r["flankfries_x_m"])
+        la, lb = sorted(c + s * x for x in r["waterlijst_x_m"])
         boogfries(B, st, ua, ub, zf, stap=(ub - ua) / 8, d=vp)
         B.sdoos(sb, "natuursteen", la, lb, zw, zw + 0.15, 0, 0.13)
         B.sdoos(sb, "natuursteen", la, lb, zw - 0.08, zw, 0, 0.07)
@@ -257,8 +257,7 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder):
         ezelsrug(B, sb, c, s, (xa, zr), (xs, zs0), r["randstenen_onder_m"])
         ezelsrug(B, sb, c, s, (xd, zs1), (tb, zt), r["randstenen_boven_m"])
         schouder(B, sb, c, s, r)
-        B.sdoos(sb, "natuursteen", *sorted((c + s * xa, c + s * (W + .05))), zr - 0.09, zr + .02, -dik - vp - .05, 0.08, rug=True)
-        hoekbeeld(B, sb, c + s * (W - 0.55), zr + .02, s)
+        B.sdoos(sb, "steen_zwart", *sorted((c + s * xa, c + s * (W + .09))), zr - 0.08, zr, -dik - vp - .05, 0.07, rug=True)
+        hoekbeeld(B, sb, c, s, W, xa, zr)
 
-    st = sb
     bekroning(B, sb, r, c)

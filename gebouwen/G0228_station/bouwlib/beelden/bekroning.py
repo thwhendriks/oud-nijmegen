@@ -61,9 +61,9 @@ def ezelsrug(B, st, c, s, p0, p1, stenen=()):
 def schouder(B, st, c, s, r):
     """Blok op de schouder met hoekstenen, dekplaat en pinakel."""
     z0, z1, uv = r["schouder_onder_m"], r["schouder_boven_m"], r["schouderblok_x_m"]
-    for za, zb, ub in ((z0, z1 - 0.47, 2.70), (z1 - 0.47, z1 - 0.31, 2.60), (z1 - 0.31, z1, 2.70)):   # voegen uit 959-3205
+    for za, zb, ub in ((z0, z1 - 0.47, uv - 0.33), (z1 - 0.47, z1 - 0.31, uv - 0.43), (z1 - 0.31, z1, uv - 0.33)):   # voegen uit 959-3205
         hoekstuk(B, st, STEEN, c, s, ub, uv, za, zb)
-    a, b = sorted((c + s * (r["schouder_binnen_x_m"] - 0.05), c + s * (uv + 0.11)))
+    a, b = sorted((c + s * (r["schouder_binnen_x_m"] - 0.05), c + s * (uv + 0.10)))
     B.sdoos(st, STEEN, a, b, z1 - 0.02, z1 + 0.12, 2 * D_HART, 0.055, rug=True)
     pinakel(B, st, c + s * r["schouderpinakel_x_m"], z1 + 0.12, r["schouderpinakel_top_m"], schouder=True)
 
