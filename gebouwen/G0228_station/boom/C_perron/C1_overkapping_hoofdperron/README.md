@@ -76,7 +76,7 @@ De andere waarnemingen staan bij de onderdelen.
 |---|---|---|---|
 | C1.1 | Hoge kap | [dossier](C1.1_hoge_kap/) | gebouwd |
 | C1.2 | Consoles met leeuwenkop | [dossier](C1.2_consoles_leeuwenkop.md) | ontbreekt |
-| C1.3 | Lichtband (langsligger met glasramen) | [dossier](C1.3_lichtband.md) | ontbreekt |
+| C1.3 | Lichtband (langsligger met glasramen) | [dossier](C1.3_lichtband.md) | gebouwd |
 | C1.4 | Lage kap en luifel | [dossier](C1.4_lage_kap_en_luifel/) | ontbreekt |
 | C1.5 | Kolommen | [dossier](C1.5_kolommen.md) | wijkt af |
 | C1.6 | Ornament | [dossier](C1.6_ornament.md) | ontbreekt |

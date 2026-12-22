@@ -1779,3 +1779,34 @@ paste ook met de verkeerde spanten, op 1,3 px. De eindmuur aan de noordkant is h
 de oude telling op 11 px en bij een vak verder op 16 px. Voor F65728 en F45949 klopte de telling. De vensters van de eindmuur zijn
 nu vaste ijkpunten (`kap.eindvenster_1` tot `_4`) voor alle drie de camera's. Aan het model is niets veranderd.
 
+### #29 · Lichtband tussen de hoge en de lage kap (Claude Code, 22-12-2026)
+
+Boven kolomrij 1 zat open lucht. Daar staat nu de langsligger van bestek 1034: aan de spoorkant vier glasramen per vak met
+ruitroeden, aan de halkant een vakwerk van vier V's, ertussen een honingraat van strippen en onderaan een waterdorpel die over
+de goot van de lage kap valt. De ligger loopt van het douanegebouw tot de eindmuur aan de noordkant.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Ruiten | 350 mm, van het middenperron | 440 mm, vijf per raam | 959-3224-1 scan 21; 154648 | A |
+| Hoogte | +5,165 tot +7,54/+7,77 | gelijk; de ramen van +5,2525 tot +7,4525 | scan 21, 24 | A |
+| Vakwerk | een W | vier V's, om en om strip en hoekstaal | scan 24 | A |
+| Onderkant | - | honingraat van strippen 50 x 10 | scan 24 E-E, RAN F65728 | A |
+
+**Toets.** De lijnen van het model vallen op scan 21 en 24 (1:5) binnen de kromming van het papier, gemiddeld 0,7 tot 1,9 mm.
+Alleen de honingraat ligt bij het midden van het vak tot 16 mm ernaast. In doorsnede FF op 959-3221 (1:50) vallen randen, glas en
+waterdorpel op de getekende lijnen. Op foto 154648 liggen 41 kruisingen van roeden, in twee vakken, op 1,4 px; ook de
+wisseling van lichte en donkere staven in het vakwerk klopt.
+
+**Wat het ruitwerk aan het licht bracht.** De roeden lagen eerst 3 tot 5 px naast de foto. De tekening klopte, de camera niet:
+die was alleen op de kolommen en op de gevelkant geijkt. Bij het narekenen bleek hij ook een heel vak verkeerd te staan. Dat is
+hersteld bij #28 (zie daar).
+
+**Nieuwe bron voor het einde van de lichtband.** Blad 959-3213, van het bestelgoederengebouw, tekent op twee plekken een stukje
+lichtband: van buiten met de stijl tegen de eindmuur, en van opzij in de eindgevel. Op dat blad staat ook dat de eindmuur tot
+voorbij kolomrij 1 loopt (Y 28,6 tot 28,7). In het model is hij te smal (27,4) en heeft hij de verkeerde gevel; dat is voor #64.
+
+**Afwijkingen en open punten.** Klinknagels, slobgaten en de hoekstalen op de tussenschotten zijn niet gebouwd. De indeling van
+het noordelijke eindvak is afgeleid en klopt met 154648 (B), die van het zuidelijke niet te controleren (C). Of het glas helder
+of ruw was, is niet te zien (C).
+
+**Grootte.** 19.838 driehoeken; het budget was 20.000. Een gewoon vak is één vorm van 1.754 driehoeken, tien keer geplaatst.

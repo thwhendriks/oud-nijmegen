@@ -141,7 +141,7 @@ Ruimten volgens 959-3203, van zuid naar noord, daarna de verdieping (namen nog n
     - [C1.1.4 Gordingen](C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/C1.1.4_gordingen.md)
     - [C1.1.5 Beschot en dakbedekking](C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/C1.1.5_beschot_en_dakbedekking.md)
   - [C1.2 Consoles met leeuwenkop](C_perron/C1_overkapping_hoofdperron/C1.2_consoles_leeuwenkop.md) [3 · M]
-  - [C1.3 Lichtband (langsligger met glasramen)](C_perron/C1_overkapping_hoofdperron/C1.3_lichtband.md) [3 · H]
+  - [C1.3 Lichtband (langsligger met glasramen)](C_perron/C1_overkapping_hoofdperron/C1.3_lichtband.md): vier ramen per vak, ruiten van 440 mm [3 · H]
   - [C1.4 Lage kap en luifel](C_perron/C1_overkapping_hoofdperron/C1.4_lage_kap_en_luifel/) [3 · H]
     - [C1.4.1 Lage boogkap](C_perron/C1_overkapping_hoofdperron/C1.4_lage_kap_en_luifel/C1.4.1_lage_boogkap.md)
     - [C1.4.2 Luifel](C_perron/C1_overkapping_hoofdperron/C1.4_lage_kap_en_luifel/C1.4.2_luifel.md)
