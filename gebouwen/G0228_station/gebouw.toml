@@ -649,6 +649,60 @@ west_m = [[0.055, 7.970], [0.045, 7.830], [0.025, 7.804], [-0.270, 7.804], [-0.3
 oost_m = [[-0.316, 7.970], [-0.314, 7.804], [0.050, 7.804], [0.072, 7.825], [0.080, 7.945]]
 kraal_m = 0.013
 
+# Lichtband boven kolomrij 1, "Langsligger tusschen de spanten": 959-3224-1 scan 21 (spoorkant) en 24 (halkant), 1:5.
+# u = afstand langs het perron vanaf het hart van het spant, c = uit het hart van kolomrij 1 (spoorkant +), z = boven peil.
+# Het blad geeft een normaal vak van 10,00 m, gespiegeld om het midden.
+[bouwdeel.kappen.lichtband]
+z_m = [5.165, 7.54]            # onderkant onderrand, bovenkant bovenrand
+rand_uit_hart_m = 0.125        # rug van de hoekstalen van beide randen
+rand_spoor_m = [0.090, 0.009]  # hoekstaal 90 x 90 x 9
+rand_hal_m = [0.080, 0.009]    # hoekstaal 80 x 80 x 9
+koker_z_m = 7.77               # bovenkant van de twee lijven op de bovenrand
+koker_lijf_m = [0.144, 0.134, 0.006]     # binnenkant uit het hart aan de spoorkant en de halkant, dikte
+koker_hoekstaal_m = [0.060, 0.006]
+koker_begin_m = 0.030
+schot_m = [0.130, 0.8525, 1.445, 2.0375, 2.630, 3.2225, 3.815, 4.4075, 5.0]    # tussenschotten van 6 mm, om de 592,5 mm
+schot_dik_m = 0.006
+# glasraam: vier openingen van 2,20 x 2,20 m met ruitroeden onder 45 graden, vijf ruiten van 440 mm hoog en breed
+opening_m = [[0.345, 2.545], [2.715, 4.915]]
+opening_z_m = [5.2525, 7.4525]
+ruit_m = 0.440
+roede_m = [0.020, 0.040]       # breedte gemeten op scan 21 (19 tot 21 mm); diepte als 959-3348-1 scan 11 (ware grootte) (B)
+roede_c_m = 0.139              # binnenkant van de roede; het glas ligt 17,5 mm verder (959-3348-1 scan 11)
+glas_c_m = 0.1565
+raam_hoekstaal_m = [0.060, 0.040, 0.006] # hoekstaal 60 x 40 x 6 rond elke opening
+raam_strip_m = [0.065, 0.005]  # vulstrip achter het hoekstaal
+eindstijl_spoor_m = [0.0125, 0.345, 0.120, 0.139]    # platen 5 + 9 + 5: van u, tot u, van c, tot c (doorsnede a-a)
+middenstijl_m = [0.165, 0.120, 0.139]    # doorsnede b-b
+eindstijl_hal_m = [0.010, 0.260, 0.118, 0.142]       # platen 7 + 9 + 8 (doorsnede EE)
+kastbeen_m = [0.010, 0.080, 0.009]       # hoekstaal 80 x 80 x 9 waarmee de eindstijl tegen de kast zit
+# vakwerk aan de halkant: vier keer een V, met om en om een strip 70 x 7 (vanaf het spant) en een hoekstaal 70 x 70 x 9
+knoop_boven_m = [0.260, 2.630, 5.0]
+knoop_onder_m = [1.445, 3.815]
+nagel_m = 0.0525               # klinknagellijn uit de buitenkant van de rand
+staaf_m = [0.070, 0.007, 0.009]
+knoopplaat_dik_m = 0.007       # aan de binnenkant tegen de rand
+knoopplaat_m = [[0.165, 0], [0.114, 0.022], [0.100, 0.060], [0.107, 0.102], [0.045, 0.134], [0, 0.106]]    # halve omtrek, afgemeten
+# honingraat van strippen 50 x 10 tussen de twee onderranden: plaats van de klinknagels uit het midden van het vak
+raat_rand_m = [0.135, 0.555, 0.975, 1.395, 1.815, 2.235, 2.505, 2.925, 3.345, 3.765, 4.185, 4.605]
+raat_midden_m = [0, 0.345, 0.765, 1.185, 1.605, 2.025, 2.370, 2.715, 3.135, 3.555, 3.975, 4.395]
+raat_z_m = [5.1925, 5.2425]
+raat_dik_m = 0.010
+raat_plat_m = [0.054, 0.049]   # halve lengte van het rechte stuk bij een klinknagel: in het hart en aan de rand (afgemeten)
+# waterdorpel: omgezette plaat onder de onderrand, met een dun schort boven de goot (doorsnede d-d)
+dorpel_strip_m = [0.150, 0.215, 0.007]
+dorpel_m = [[0.150, 5.155], [0.224, 5.155], [0.251, 5.144], [0.262, 5.118], [0.262, 5.048]]    # hartlijn van de plaat van 6 mm
+dorpel_dik_m = 0.006
+schort_m = [0.2588, 5.118, 4.958, 0.0025]    # c, van z, tot z, dikte (160 x 2,5)
+# Eindvakken: er is geen detailblad van. Blad 959-3213 (1:100, perrongevel) laat zien hoe het noordelijke eindigt: een
+# stijl met bouten tegen de eindmuur en dan het ruitwerk, met de rand van het glas op ca. 0,40 m van de muur. Het vak is
+# 9,557 m lang: na drie openingen past precies een opening van vier ruiten (1,76 m), en dan blijft 0,342 m voor de stijl.
+# Op 154648 is dit vak te zien: het laatste raam is smaller en houdt op dezelfde plek op (B). In het zuidelijke vak van
+# 3,003 m past één opening (C).
+noord_opening_m = [7.455, 9.215]
+noord_knoop_m = 9.297
+betrouwbaarheid = "A"
+
 # Muurpijler onder elk spant: 446 mm breed, 110 mm voor de gevel, met lagen baksteen en natuursteen (scan 19, FF).
 [bouwdeel.kappen.muurpijler]
 breed_m = 0.446
@@ -2023,7 +2077,7 @@ ijkpunten = [
 [[standpunt]]
 naam = "HUA154648"
 foto = "HUAbeeldbank-154648"
-opmerking = "Hal onder de hoge kap, naar het noorden, 1918-1923. IJkpunten: het oor van de knie bij de trekstang (gevelkant) en de bovenkant van het kapiteel (rij 1) op vier spanten, en het meest westelijke venster van de eindmuur. De eindmuur legt vast in welk vak de camera staat: 1,36 m boven het perron."
+opmerking = "Hal onder de hoge kap, naar het noorden, 1918-1923. IJkpunten: het oor van de knie bij de trekstang (gevelkant) en de bovenkant van het kapiteel (rij 1) op vier spanten, kruisingen van de ruitroeden in twee vakken van de lichtband, en het meest westelijke venster van de eindmuur. De eindmuur legt vast in welk vak de camera staat: 1,36 m boven het perron."
 beeld_px = [1691, 1179]
 positie_m = [-17.42, 18.69, 2.05]
 kijk_graden = [7.82, 1.36, 0.31]
@@ -2031,6 +2085,8 @@ brandpunt_mm = 57.19
 ijkpunten = [
   [1469.1, 44.1, "kap.oor_5"], [1392.3, 232.3, "kap.oor_15"], [1350.0, 332.7, "kap.oor_25"], [1322.7, 393.6, "kap.oor_35"],
   [429.0, 501.5, "kap.kapiteel_15"], [607.5, 533.0, "kap.kapiteel_25"], [720.5, 557.5, "kap.kapiteel_35"], [797.5, 573.0, "kap.kapiteel_45"],
+  [54.6, 112.5, "kap.ruit_-5_4_9_1"], [9.6, 91.4, "kap.ruit_-5_4_5_1"], [53.3, 211.3, "kap.ruit_-5_4_9_5"],
+  [182.6, 171.8, "kap.ruit_5_1_9_1"], [145.9, 293.0, "kap.ruit_5_1_5_7"], [268.3, 211.0, "kap.ruit_5_2_9_1"], [205.8, 313.5, "kap.ruit_5_2_1_7"],
   [921.4, 546.1, "kap.eindvenster_1"],
 ]
 

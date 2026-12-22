@@ -61,3 +61,90 @@ punten = [
   [4.617, -0.159, 6272, 2546], [4.897, 0.159, 6608, 2156], [5.0, 0.159, 6729, 2156], [0, 0, 928, 2354],
 ]
 uitsnede = { kwart = [850, 2050, 3050, 650], midden = [3700, 2050, 3100, 650] }
+
+[[blad]]                                # lichtband, voorgedeelte langsligger: aanzicht vanaf het spoor
+naam = "lichtband_spoor"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan21.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "-y"
+nul = [10.0, -0.55]
+richting = -1
+krom = true
+punten = [
+  [0.345, 7.4525, 1380.9, 1739.6], [2.545, 7.4525, 3935.4, 1749.1], [2.715, 7.4525, 4134.7, 1749.1], [4.915, 7.4525, 6684.0, 1749.1],
+  [0.345, 5.2525, 1359.1, 4405.0], [2.545, 5.2525, 3913.2, 4416.8], [2.715, 5.2525, 4112.0, 4416.8], [4.915, 5.2525, 6663.7, 4410.0],
+  [2.630, 7.540, 4033.7, 1639.0], [5.0, 7.540, 6784.2, 1638.5], [2.630, 5.165, 4006.0, 4526.0], [5.0, 5.165, 6766.5, 4522.9],
+]
+uitsnede = { heel = [850, 1200, 6150, 3650], hoek = [900, 1300, 1700, 1300], stijl = [3500, 3900, 1100, 850], boven = [3500, 1300, 1100, 850] }
+
+[[blad]]                                # lichtband, achtergedeelte langsligger: aanzicht vanuit de hal
+naam = "lichtband_hal"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan24.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "+y"
+nul = [0, -0.55]
+snede = [28.0, 28.32]
+krom = true
+punten = [
+  [5.0, 7.540, 1130.4, 1649.7], [5.0, 7.4875, 1130.4, 1711.3], [7.370, 7.540, 3877.0, 1640.6], [7.370, 7.4875, 3877.0, 1704.5],
+  [9.950, 7.4875, 6877.7, 1700.4], [6.185, 5.165, 2487.3, 4530.6], [6.185, 5.2175, 2487.3, 4466.7], [8.555, 5.165, 5240.2, 4536.0],
+  [8.555, 5.2175, 5240.2, 4470.4], [9.950, 5.2175, 6864.0, 4462.2], [9.950, 5.165, 6864.0, 4527.0],
+]
+uitsnede = { heel = [850, 1200, 6250, 3500], knoop_boven = [3300, 1400, 1200, 900], knoop_onder = [4600, 3900, 1300, 850], stijl = [6200, 1300, 900, 700] }
+
+[[blad]]                                # lichtband, doorsnede EE van scan 24: de honingraat tussen de onderranden
+naam = "lichtband_raat"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan24.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "-z"
+nul = [0, 28.42]
+snede = [4.0, 4.68]
+krom = true
+punten = [
+  [5.0, 0, 1104.6, 5088.1], [5.345, 0, 1509.3, 5089.7], [7.370, 0, 3861.0, 5095.9], [9.395, 0, 6213.0, 5095.9], [10.0, 0, 6923.0, 5091.0],
+  [5.799, 0.125, 2031.8, 4942.4], [5.799, -0.125, 2031.8, 5243.2], [9.433, 0.125, 6253.5, 4942.4], [9.433, -0.125, 6253.5, 5243.2],
+]
+uitsnede = { heel = [850, 4700, 6250, 800], midden = [950, 4850, 1600, 500], spant = [5500, 4850, 1600, 500] }
+
+[[blad]]                                # lichtband, doorsnede c-c van scan 21: koker en bovenrand
+naam = "lichtband_cc"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan21.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "+x"
+doorsnede = 3.5
+nul = [28.42, -0.55]
+punten = [
+  [0.125, 7.54, 5264.6, 2332.1], [-0.125, 7.54, 5554.5, 2332.1], [0.144, 7.77, 5245.1, 2052.0], [-0.134, 7.77, 5568.8, 2052.0], [0.215, 7.54, 5156.7, 2332.1],
+  [-0.205, 7.54, 5653.3, 2332.1], [0.21, 7.77, 5165.1, 2052.0], [-0.2, 7.77, 5652.0, 2052.0],
+]
+uitsnede = { heel = [5080, 2000, 650, 500] }
+
+[[blad]]                                # lichtband, doorsnede d-d van scan 21: onderrand en waterdorpel
+naam = "lichtband_dd"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan21.jpg"
+object = ["perronzijde.lichtband_01"]
+los = true
+kijkt = "+x"
+doorsnede = 3.5
+nul = [28.42, -0.55]
+punten = [
+  [0.125, 5.165, 5244.5, 3986.1], [-0.118, 5.165, 5527.2, 3986.1], [0, 5.2425, 5390.7, 3892.5], [0, 5.1925, 5390.7, 3955.5], [0.215, 5.165, 5138.5, 3986.1],
+  [-0.205, 5.165, 5631.2, 3986.1], [0.265, 5.048, 5083.3, 4128.4], [0.259, 4.958, 5087.8, 4240.2],
+]
+uitsnede = { heel = [5030, 3860, 650, 420] }
+
+[[blad]]                                # hal en lichtband in doorsnede FF (1:50), gesneden tussen twee spanten
+naam = "doorsnede_FF"
+scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
+object = ["perronzijde."]
+kijkt = "-x"
+doorsnede = 3.6
+nul = [15.5, -0.55]
+punten = [                              # gevelvlak, top van de kap, hart van de bout in de kolom van rij 1 (12,92 m)
+  [0, 7.80, 3689.5, 2158], [0, 6.006, 3690.5, 2377], [6.62, 10.482, 4465, 1827], [12.92, 7.80, 5208.7, 2148], [12.92, 4.51, 5208.7, 2552],
+]
+uitsnede = { lichtband = [5090, 2120, 230, 440] }

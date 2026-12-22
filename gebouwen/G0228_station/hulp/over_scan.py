@@ -19,6 +19,8 @@ Een blad in het TOML-bestand:
     richting = 1                         # -1: de eerste maat loopt in het beeld naar links
     krom = true                          # papier dat bolt: een kwadratische term in de lengte
     punten = [[0, 7.638, 2747.7, 1811.5], ...]    # maat, maat, kolom en rij op de scan
+    snede = [4.0, 4.68]                  # alleen wat tussen deze twee maten langs de kijkas ligt (mag weg)
+    doorsnede = 3.4                      # in plaats van een aanzicht: de snijlijnen met het vlak op deze maat (mag weg)
     uitsnede = { heel = [2150, 450, 2100, 5000] } # kolom, rij, breedte, hoogte op de scan
 
 De uitvoer bevat de archieftekening en hoort dus niet op een taakbranch: schrijf naar een map buiten de repository.
@@ -89,6 +91,9 @@ def modelbeeld(blad, hoeken, ppm, pad):
     sc.collection.objects.link(cam)
     cam.data.type, cam.data.ortho_scale = "ORTHO", max(u1 - u0, v1 - v0)
     cam.data.clip_end = 1000
+    if "snede" in blad:
+        a, b = sorted(sum(f) * q for q in blad["snede"])
+        cam.data.clip_start, cam.data.clip_end = 200 + a, 200 + b
     m = Matrix((r, v, -f)).transposed().to_4x4()
     m.translation = plek
     cam.matrix_world = m
@@ -98,6 +103,32 @@ def modelbeeld(blad, hoeken, ppm, pad):
     for o, (hid, mat) in oud.items():
         o.hide_render, o.matrix_world = hid, mat
     return e
+
+
+def snijlijnen(blad, hoeken, ppm):
+    """Als modelbeeld, maar dan een echte doorsnede: de lijnen waar een vlak dwars op de kijkrichting de objecten snijdt."""
+    f = Vector(KIJK[blad["kijkt"]])
+    v = Vector((0, 1, 0)) if blad["kijkt"] == "-z" else Vector((0, 0, 1))
+    r, u0, v1 = f.cross(v), hoeken[0], hoeken[3]
+    beeld = np.zeros((round((hoeken[3] - hoeken[1]) * ppm), round((hoeken[2] - hoeken[0]) * ppm)), np.float32)
+    d0 = blad["doorsnede"] * sum(f)
+    for o in bpy.data.objects:
+        if o.type != "MESH" or not any(o.name.startswith(n) for n in blad["object"]):
+            continue
+        m = Matrix.Identity(4) if blad.get("los") else o.matrix_world
+        pts = [m @ q.co for q in o.data.vertices]
+        for vlak in o.data.polygons:
+            h = [pts[i] for i in vlak.vertices]
+            d = [q.dot(f) - d0 for q in h]
+            snij = [p + (q - p) * (a / (a - b)) for p, q, a, b in zip(h, h[1:] + h[:1], d, d[1:] + d[:1]) if (a < 0) != (b < 0)]
+            for p, q in zip(snij[::2], snij[1::2]):
+                n = max(2, int((q - p).length * ppm * 2))
+                lijn = [p + (q - p) * i / n for i in range(n + 1)]
+                x = np.array([(s.dot(r) - u0) * ppm for s in lijn]).round().astype(int)
+                y = np.array([(v1 - s.dot(v)) * ppm for s in lijn]).round().astype(int)
+                goed = (x >= 0) & (y >= 0) & (x < beeld.shape[1]) & (y < beeld.shape[0])
+                beeld[y[goed], x[goed]] = 1
+    return beeld
 
 
 def monster(a, x, y):
@@ -137,7 +168,7 @@ def main():
             u, v = teken * (u_nul + kant * p[:, 0]), v_nul + p[:, 1]
             hoek = (u.min() - 0.02, v.min() - 0.02, u.max() + 0.02, v.max() + 0.02)
             ppm = min(1.3 * sch * max(abs(pas.kx[0]), abs(pas.ky[1])), 5000 / max(hoek[2] - hoek[0], hoek[3] - hoek[1]))
-            r = modelbeeld(blad, hoek, ppm, os.path.join(uit, "_rand.png"))
+            r = snijlijnen(blad, hoek, ppm) if "doorsnede" in blad else modelbeeld(blad, hoek, ppm, os.path.join(uit, "_rand.png"))
             e = np.zeros(len(u))
             for du in (-0.35, 0.35):              # niet dunner dan een pixel van de uitsnede
                 for dv in (-0.35, 0.35):

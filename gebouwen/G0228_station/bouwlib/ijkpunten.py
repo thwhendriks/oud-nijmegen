@@ -80,6 +80,7 @@ def _perronkap(p):
     hang5, 3    onderste eind van de hangstangen bij knooppunt 5 en 3, gevelkant
     kapiteel    hart van de kolom van rij 1, onder de kast
     eindvenster middelste licht van boog 1 (spoorkant) tot 4 (gevelkant) in de eindmuur aan de noordkant
+    ruit        kruising van twee ruitroeden in de lichtband: ruit_<spant links>_<raam 1-4>_<kolom>_<rij van boven>, in halve ruiten
     """
     kap = next((k for k in p["kappen"] if k["naam"] == "hoofdperron"), None)
     if not kap or "spant" not in kap:
@@ -99,4 +100,14 @@ def _perronkap(p):
             s, z = vorm.pen_hang(a)
             P[f"kap.hang{knoop}_{x:.0f}"] = (x, y + s, peil + z - lang)
         P[f"kap.kapiteel_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"], peil + sp["west"]["been_onder_m"][1])
+    lb = kap.get("lichtband")
+    if lb:
+        half, h = lb["ruit_m"] / 2, 2 * lb["knoop_boven_m"][-1]
+        ramen = [o[0] for o in lb["opening_m"]] + [h - o[1] for o in lb["opening_m"][::-1]]
+        for x in kap["spant_x_m"][:-1]:
+            for r, u in enumerate(ramen):
+                for i in range(1, 10):
+                    for j in range(2 - i % 2, 10, 2):
+                        P[f"kap.ruit_{x:.0f}_{r + 1}_{i}_{j}"] = (x + u + i * half, y + 2 * sp["halve_overspanning_m"] + lb["glas_c_m"],
+                                                                 peil + lb["opening_z_m"][1] - j * half)
     return P
