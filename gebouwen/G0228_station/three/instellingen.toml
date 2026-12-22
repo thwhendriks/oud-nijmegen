@@ -107,3 +107,14 @@ hemel_px = 4096
 spiegel_px = 512
 spiegel_buiten_m = [0.0, -30.0, 1.7]
 spiegel_binnen_m = [0.0, 7.6, 3.0]
+
+[controle]
+# Grenzen die gereedschap/job.py bewaakt voordat hij een nieuwe versie online zet. Ze gelden voor de lichte
+# versie, die telefoons krijgen: te veel textuurgeheugen laat Safari de pagina afsluiten.
+# De versie van 22-12-2026 zit op 41,9 miljoen texels, 0,50 miljoen driehoeken en 21 MB; de grenzen liggen
+# daar ongeveer een kwart boven. Het zijn dus geen gemeten grenzen van een iPhone: gaat er een over, bekijk
+# dan eerst op een echte telefoon of het nog laadt en pas hem daarna aan.
+licht_texels_m = 52.0        # miljoen texels, met mipmaps; op de telefoon ongeveer 1 byte per texel
+licht_textuur_px = 2048      # langste zijde van een textuur
+licht_driehoeken_m = 0.65
+licht_download_mb = 26.0     # modellen, texturen en spiegelbeelden samen
