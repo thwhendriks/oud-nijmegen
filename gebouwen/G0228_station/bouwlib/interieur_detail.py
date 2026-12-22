@@ -103,40 +103,60 @@ def krul(B, hart, u, r, breed, dik=.016, slagen=1.35, begin=pi, om=-1, aanloop=(
 
 
 def leeuw(B, plaats):
-    """Brullende leeuwenkop met manen, in meters. Snuit naar +Y, z = 0 bovenkant dekplaat (F65731, F65730)."""
-    def streng(pad, dikte):
-        buis(B, "snijwerk", [plaats(q) for q in pad], dikte, 8)
+    """Dier onder een hoek van de dekplaat, in meters. Snuit naar +Y, z = 0 bovenkant dekplaat (F65731, F65730).
+
+    Een brede gladde nek rijst van de halsring op, buigt naar buiten en hangt als kop met open bek over.
+    Een losse onderkaak, krulhaar op het voorhoofd, een ringvormig oor en een geschulpte rand langs de nek.
+    """
+    def streng(pad, dikte, n=8):
+        buis(B, "snijwerk", [plaats(q) for q in pad], dikte, n)
 
     def bol(x, y, z, rx, ry, rz):
         n = 12
         huid(B, [[plaats((x+max(.001, cos(t))*rx*cos(j*2*pi/n), y+max(.001, cos(t))*ry*sin(j*2*pi/n), z+rz*sin(t)))
                   for j in range(n)] for t in [i*pi/8 for i in range(-4, 5)]])
 
-    # Nek en borst: een S van de halsring naar de hoek van de plaat, los van de kelk.
-    streng([(0, .285, -.62), (0, .33, -.56), (0, .365, -.48), (0, .375, -.40), (0, .36, -.31), (0, .345, -.22)],
-           [.04, .055, .07, .08, .085, .06])
-    bol(0, .42, -.295, .075, .08, .066)                  # schedel
+    def romp(lagen, n=16):
+        """Brede, platte vorm langs een lijn in het vlak x = 0. lagen: (y, z, halve breedte, halve dikte)."""
+        randen = []
+        for i, (y, z, w, d) in enumerate(lagen):
+            (y0, z0), (y1, z1) = lagen[max(i-1, 0)][:2], lagen[min(i+1, len(lagen)-1)][:2]
+            lang = ((y1-y0)**2+(z1-z0)**2)**.5
+            ny, nz = -(z1-z0)/lang, (y1-y0)/lang
+            rand = []
+            for q in [k*2*pi/n for k in range(n)]:
+                a, b = cos(q), sin(q)
+                a, b = (abs(a)**.75*(1 if a > 0 else -1), abs(b)**.75*(1 if b > 0 else -1))
+                rand.append(plaats((w*a, y+d*b*ny, z+d*b*nz)))
+            randen.append(rand)
+        huid(B, randen)
+
+    # Nek en kop in een doorgaande boog, de snuit hangt over de bek.
+    romp([(.268, -.63, .080, .025), (.292, -.575, .105, .042), (.312, -.505, .118, .054), (.325, -.435, .120, .060),
+          (.345, -.37, .116, .064), (.385, -.322, .106, .064), (.435, -.308, .094, .060), (.485, -.328, .080, .054),
+          (.522, -.372, .066, .046), (.538, -.42, .052, .034), (.535, -.45, .034, .018)])
+    romp([(.335, -.49, .066, .032), (.375, -.515, .062, .028), (.415, -.545, .054, .023), (.448, -.562, .044, .018),
+          (.470, -.552, .030, .011)])
+    bol(0, .557, -.405, .034, .022, .026)                # neus
     for k in (-1, 1):
-        bol(k*.026, .505, -.315, .034, .054, .032)       # snuit, twee helften
-        bol(k*.058, .445, -.35, .028, .042, .04)         # wang
-        bol(k*.076, .385, -.235, .022, .016, .032)       # oor
-        streng([(k*.012, .498, -.258), (k*.044, .488, -.243), (k*.075, .445, -.268)], [.014, .02, .011])  # wenkbrauw
-    bol(0, .553, -.302, .024, .019, .017)                # neus
-    streng([(0, .43, -.24), (0, .49, -.252), (0, .545, -.288)], [.024, .024, .014])
-    bol(0, .465, -.448, .04, .055, .019)                 # onderkaak, wijd open
-    bol(0, .505, -.437, .03, .018, .018)
-    for k in (-1, 1):
-        # Manen: zware lokken van het voorhoofd langs de wang naar de borst, met omgekrulde punten.
-        for pad, d in (
-                ([(.04, .42, -.215), (.085, .385, -.225), (.112, .35, -.285), (.108, .335, -.34), (.125, .35, -.36)], .027),
-                ([(.08, .39, -.31), (.108, .36, -.37), (.10, .345, -.43), (.118, .36, -.455)], .027),
-                ([(.066, .40, -.40), (.086, .375, -.46), (.076, .35, -.52), (.095, .36, -.545)], .026),
-                ([(.025, .43, -.47), (.03, .40, -.53), (.03, .36, -.575), (.045, .355, -.60)], .025)):
-            pad = [(k*x, y, z) for x, y, z in pad]
-            streng(pad, [d*.8]+[d]*(len(pad)-2)+[d*.45])
-        # Bladkrul boven de kop, onder de hoek van de plaat.
-        streng([(k*.03, .37, -.23), (k*.04, .43, -.20), (k*.055, .49, -.185), (k*.07, .505, -.21), (k*.05, .49, -.222)],
-               [.03, .03, .024, .018, .01])
+        # Mondhoek: van de bovenlip rond de bek naar de onderkaak.
+        streng([(k*.052, .515, -.43), (k*.070, .465, -.415), (k*.078, .415, -.43), (k*.074, .385, -.475), (k*.060, .395, -.525)],
+               [.014, .022, .024, .022, .015])
+        streng([(k*.012, .515, -.318), (k*.045, .505, -.293), (k*.082, .465, -.285), (k*.102, .42, -.31)], [.016, .024, .022, .012])
+        bol(k*.050, .517, -.338, .017, .013, .013)       # oog
+        # Oor: een ring achter het voorhoofd.
+        streng([(k*(.104+.012*sin(q)), .378+.040*cos(q), -.232+.040*sin(q)) for q in [i*2*pi/14 for i in range(15)]], .0175, 8)
+        # Geschulpte rand langs de nek en een krul onderaan.
+        for i in range(6):
+            q = i/5
+            bol(k*(.104+.016*sin(q*pi)), .292+.05*q, -.585+.235*q, .024, .026, .027)
+        streng([(k*.038, .345, -.60), (k*.062, .362, -.575), (k*.070, .372, -.535), (k*.050, .378, -.515), (k*.036, .374, -.54)],
+               [.018, .021, .020, .016, .010])
+    # Krulhaar op het voorhoofd, tegen de onderkant van de plaat.
+    for x, y, z in ((-.078, .455, -.235), (-.040, .495, -.225), (0, .512, -.222), (.040, .495, -.225), (.078, .455, -.235),
+                    (-.060, .425, -.205), (-.018, .455, -.195), (.022, .457, -.197), (.062, .425, -.205)):
+        streng([(x*.9, y-.045, z-.045), (x, y, z-.002), (x*1.08, y+.034, z-.012), (x*1.05, y+.036, z-.042), (x, y+.014, z-.04)],
+               [.026, .028, .022, .016, .009])
 
 
 def kapiteel(zacht, strak):

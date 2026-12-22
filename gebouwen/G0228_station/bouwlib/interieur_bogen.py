@@ -140,9 +140,10 @@ def dekplaat(B, x, y, z, g):
             uit.append((x+k*a, y+k*b, z+h))
         return uit
 
-    # Vlakke rand, groef en een ojief naar het kapiteel (F65731).
-    lagen = [(-dik, .10), (-dik+.02, .085), (-dik+.045, .045), (-dik+.07, .025), (-dik+.08, .02),
-             (-dik+.085, .008), (-dik+.092, 0), (-.004, 0), (0, .004)]
+    # Vlakke rand, diepe groef, rol en een holte naar het kapiteel (F65731, F65730).
+    lagen = [(-dik, .115), (-dik+.024, .11), (-dik+.040, .086), (-dik+.056, .050), (-dik+.070, .030), (-dik+.076, .024),
+             (-dik+.078, .012), (-dik+.090, .006), (-dik+.104, .010), (-dik+.108, .030), (-dik+.120, .030),
+             (-dik+.122, 0), (-.004, 0), (0, .004)]
     randen = [omtrek(*q) for q in lagen]
     for a, b in zip(randen, randen[1:]):
         for i in range(len(a)):
