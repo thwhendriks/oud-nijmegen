@@ -386,7 +386,7 @@ def _dakkapel_licht(B, st, z0, zv, b, rb, rh, spits, f, da, terug):
     """Dezelfde dakkapel met alleen de vlakken die op afstand te zien zijn."""
     for s in (-1, 1):
         w = [st.p(s * b, z0, terug(z0)), st.p(s * b, z0, 0), st.p(s * b, zv, 0), st.p(s * b, zv, terug(zv))]
-        B.vlak("lood", w[::-1] if s < 0 else w)
+        B.vlak("lei", w[::-1] if s < 0 else w)
     zr = z0 + 0.11 + (zv - z0 - 0.2 - rh) / 2
     g0, g1 = -rb / 2, rb / 2
     for q in ((-b, g0, z0, zv), (g1, b, z0, zv), (g0, g1, z0, zr), (g0, g1, zr + rh, zv)):
@@ -448,10 +448,10 @@ def dakkapelletje(B, o, n, helling, maat, spits):
     if maat.get("licht") and not fijn_:
         return _dakkapel_licht(B, st, z0, zv, b, rb, rh, spits, f, da, terug)
 
-    # wangen
+    # wangen van leien (GN8177, GN8178)
     for s in (-1, 1):
         w = [st.p(s * (b - 0.012), z, d) for z, d in ((z0, terug(z0) - 0.02), (z0, -0.02), (zv, -0.02), (zv, terug(zv)))]
-        B.vlak("lood", w if s < 0 else w[::-1])
+        B.vlak("lei", w if s < 0 else w[::-1])
     # voorvlak: licht geverfde stijlen en dorpel, daartussen een donker raam (GN8177, HUA 809779)
     k = 0.085
     zd = z0 + 0.09

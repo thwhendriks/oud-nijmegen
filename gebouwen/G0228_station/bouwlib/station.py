@@ -473,6 +473,8 @@ def vleugel(B, w, naam, spits):
     if B.detail >= 1:
         m = {"licht": True, **w["dakkapel"]}
         z = m["onder_m"]
+        # aan het plein staat het voorvlak op de voet van het dak, met een borstwering van leien (GN8178)
+        m["voor_m"] = (z - z0) / helling
         for x in w["dakkapellen_x_m"]:
             dakkapelletje(B, (x, y0 + (z - z0) / helling, z), VOOR, helling, m, spits)
         # aan het perron staat de dakkapel op GH recht op het dakvlak, zonder borstwering
