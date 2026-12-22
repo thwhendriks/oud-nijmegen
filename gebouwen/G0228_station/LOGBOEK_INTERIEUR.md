@@ -679,6 +679,8 @@ pijlers met consoles, voorbogen onder de gaanderij, tegels en banden. Maten met 
   De eerdere 0,55 x 0,76 m was de stam met plint, gemeten vanaf de deur.
 - **Lichten:** 959-3206 tekent boven elke perrondeur drie lichten, niet twee. Elk licht heeft een eigen boogje en het
   middelste van drie is hoger (959-3205, 959-3206, F33161).
+- **Bogen boven de perronopeningen:** eerst bijna een halve cirkel, nu een vlakke segmentboog (pijl 0,42 m op het wandvlak).
+  Binnen zijn ze op geen foto te zien; 959-3206 geeft dezelfde straal als het raam op F33161.
 - **Boogblokken:** eerst vier gebouwd, naar F65731. F33161 laat er vijf zien. Hersteld.
 - **Banden:** binnen en buiten op dezelfde lagen. De vier onder de gaanderij komen van F65729 en F65731 en liggen binnen
   0,15 m op de gevels. De hoge banden komen van de gevels; F33161 en F65730 bevestigen de onderste.
@@ -695,4 +697,4 @@ pijlers met consoles, voorbogen onder de gaanderij, tegels en banden. Maten met 
 - **Aannames (C):** de knop van de console aan het perron, de diepte van de voorboog (0,30 m) en de stam boven de gaanderij.
 - **Nog te zien, hoort elders:** de gaanderij ligt 1,1 m te hoog (B1.3), de steen is te licht (B1.12), de kopwanden staan
   bij het plein 0,18 m naast de tekening (B1.2) en de zuilen en bogen zijn te hoog (B1.5).
-- 19.968 driehoeken voor beide wanden (budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.
+- 19.978 driehoeken voor beide wanden (budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.

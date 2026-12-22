@@ -51,6 +51,7 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Lichten | ramen twee, deuren drie met het middelste hoger; elk met een eigen boogje | 959-3205, 959-3206, F33161 | A |
 | Dorpel, tussendorpel, deurkroon plein | 1,00; 3,03-3,22; 3,17 | 959-3205, F65729 | B |
 | Dorpel, tussendorpel, deurkroon perron | 1,10; 3,08-3,33; 3,31 | 959-3206 | B |
+| Boog boven de lage openingen, op het wandvlak | plein geboorte 4,92 en kruin 5,21; perron 5,07 en 5,49; straal ca. 1,35 m | F65729, F33161 (plein), 959-3206 (perron) | B |
 | Tegels en plint | 1,42 en 0,25 | F65729 | B |
 | Donkere banden plein, onder de gaanderij | 2,20-2,38; 3,03-3,20; 3,78-3,97; 4,50-4,68 | F65729, 959-3205 | A |
 | Donkere banden perron, onder de gaanderij | 2,27-2,47; 3,14-3,34; 3,95-4,15; 4,67-4,87 | F65731, 959-3206 | A |
@@ -82,7 +83,7 @@ in plaats van vanaf het wandvlak.
   (stijlen en boogjes), `pleindeur`, `console`, `voorboog`, `wandpijlers`, `langewand` (tegels, banden,
   boogblokken) en `wandwerk`. Aangeroepen uit `bouwlib/interieur.py` (`wand`, `dozen`).
 - Maten in `interieur.toml` [wandpijlers], met [wandpijlers.plein] en [wandpijlers.perron].
-- 19.968 driehoeken voor beide wanden samen (budget 20.000).
+- 19.978 driehoeken voor beide wanden samen (budget 20.000).
 - Snede op 2,0 m boven de vloer: pijlers, stammen, dagkanten en openingen liggen binnen 0,05 m op 959-3210.
 - Wijkt nog af, hoort bij een ander onderdeel: de gaanderij ligt 1,1 m te hoog (B1.3), waardoor er boven
   de voorbogen te veel wand zit; de steen is lichter dan op de foto's (B1.12); de kopwanden sluiten bij

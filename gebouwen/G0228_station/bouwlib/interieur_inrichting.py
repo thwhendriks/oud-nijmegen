@@ -290,7 +290,7 @@ def pleindeur(B, st, l, r, z, d, hoog, kroonlijst):
         # De buitenste bovenruit heeft een afgeschuinde hoek (F33161, 959-3205).
         u, x = hart+s*(vleugel-.12), z+hoog-.05
         B.vlak("eiken", [st.p(u, x, .05), st.p(u-s*.1, x, .05), st.p(u, x-.1, .05)][::s])
-        B.staaf("messing", st.p(hart+s*.07, z+.98, .1), st.p(hart+s*.07, z+1.22, .1), .016, 5)
+        B.staaf("messing", st.p(hart+s*.07, z+.98, .1), st.p(hart+s*.07, z+1.22, .1), .016, 4)
     B.sdoos(st, "eiken", l, r, z+hoog, z+kroonlijst-.14, 0, .08)
     B.sdoos(st, "lijst", l, r, z+kroonlijst-.15, z+kroonlijst-.06, 0, .13)
     B.sdoos(st, "eiken", l, r, z+kroonlijst-.06, z+kroonlijst, 0, .17)
