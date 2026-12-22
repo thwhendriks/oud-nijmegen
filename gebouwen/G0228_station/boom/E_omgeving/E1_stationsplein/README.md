@@ -50,7 +50,7 @@ De buitenlijn van de stoep is tegelijk de grens van de rijbaan.
 | Trottoir | Buitenrand op Y −2,8 langs de vleugels, −3,9 voor de middenbouw en −6,98 rond de bordessen. Band 0,22 m breed. | 959-3201, buitenste lijn en raakpunten na correctie voor 0,93° (B) |
 | Bochten | Zuid via X −61,6 naar Y +6,3 voor het douanegebouw. Noord op X +58,6 langs het hoekgebouw. | 959-3201 (B), plaats van beide dwarsbanden volgens 809779 en aansluiting op het perron (C) |
 | Voorplein | Afgerond eiland van X −31 tot +5,9 en Y −13,6 tot −39. Afzonderlijke hoek bij de bus aan de overkant van de rails. | 809779, F58063, GN8179, GN8177 en luchtfoto 1936. Vorm en tegels B, maatvoering en kleine hoek C |
-| Rijbanen | Eén doorlopend wegdek tot aan de trottoirband, ook voor de douane. | Keien bij de tram op GN8177 en F33007 (B). Hetzelfde materiaal langs de vleugels is een aanname (C). |
+| Rijbanen | Eén doorlopend wegdek tot aan de trottoirband, ook voor de douane. Keien, ook voor de trappen. | GN8177, GN5834, GN5835, HUA 161890, HUA 161891 (B). Langs de vleugels C. Zie [E1.3](E1.3_rijbanen_en_bestrating.md). |
 
 De deeldossiers beschrijven de toestand vóór #68. De plaatsing van het
 wachthuis, het klokhuis, de lichtmast en de schuine sporen is hier meegenomen
@@ -223,10 +223,13 @@ Ook [RAN GN8179](https://hdl.handle.net/21.12122/17744) laat bij de
 plantsoenhoek een verschil in grijstint zien. Op geen van deze opnamen is
 daar een wisseling van steenformaat of verband te onderscheiden.
 
-De luchtfoto's onderbouwen daarom geen apart kleurvlak of een precieze naad
-in 1935–1939. Het model trekt de keien uit de voorgrond van
-[GN8177](https://hdl.handle.net/21.12122/17740) en [F33007](https://hdl.handle.net/21.12122/265947)
-door tot de band. Of er langs de gevel nog klinkers lagen, blijft open.
+De luchtfoto's onderbouwen daarom geen klinkervak langs de vleugels in 1935–1939. Daar liggen in het model keien tot
+aan de band, zoals op de voorgrond van [GN8177](https://hdl.handle.net/21.12122/17740).
+
+Ook voor de trappen liggen keien. RAN GN11218 en GN11219 (archief 1935) tonen daar nog klinkers, maar op
+[HUA 161890](https://hetutrechtsarchief.nl/collectie/beeldmateriaal/catalogusnummer/161890) (1935-1939)
+loopt de rijbaan tussen de trappen en het voorplein zonder grens door, in de toon van de keien ernaast. De twee foto's
+met klinkers tonen dus een oudere toestand. [E1.3](E1.3_rijbanen_en_bestrating.md) geeft de metingen en de onzekerheden.
 
 ## Toets van de inpassing
 
@@ -278,4 +281,4 @@ beeld_px = [3972, 2688]
 ## Open vragen
 
 - Hoe hoog was de rand van de kleine haltehoek en waar eindigde de punt achter de bus?
-- Is er een latere bestratingstekening die de klinkerstrook en de inpassing van de bordessen bevestigt?
+- Is er een latere bestratingstekening die de keien voor de trappen en de inpassing van de bordessen bevestigt?

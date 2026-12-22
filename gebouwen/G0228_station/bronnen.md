@@ -153,6 +153,19 @@ Bruikbaarheid: ++ hoofdbron, + aanvullend, o alleen omgeving of sfeer, - niet ge
 De zes interieurfoto's (1892-1895) zijn niet gebruikt voor maten: het model heeft geen interieur.
 Ze bevestigen wel de indeling van de voorgevel: drie hoge vensters en een rond venster in het risaliet.
 
+## Bestrating van het plein
+
+Metingen en onzekerheden staan in dossier E1.3. Beide prentbriefkaarten van Het Utrechts Archief zijn gevonden via
+[Stationsweb](https://www.stationsweb.nl/nijmegen/).
+
+| Bron | Jaar | Waarneming voor de reconstructie |
+|---|---|---|
+| [HUA 161890](https://hetutrechtsarchief.nl/collectie/beeldmateriaal/catalogusnummer/161890), prentbriefkaart | 1935-1939 | Vanuit het Oranje Hotel. Het voorplein is licht, de rijbaan loopt voor de trappen door zonder strook klinkers. |
+| [HUA 161891](https://hetutrechtsarchief.nl/collectie/beeldmateriaal/catalogusnummer/161891), prentbriefkaart | 1930-1935 | Van ooghoogte, zuidwestkant. Rijen keien haaks op de gevel, rijafstand 0,154 tot 0,158 m. |
+| GN5835 en GN5834 | 1935, 1938 | Vorm, maat, voegen en richting van de keien, ook tussen de rails. Putdeksels. |
+| GN8177, GN8178 en GN1169-A | ca. 1930 of 1939, 1941 | Tegels van 0,30 m op het voorplein, banden in stukken. |
+| GN11218 en GN11219 | 1935 (archief) | Klinkers voor de trappen: een oudere toestand. |
+
 ## Luifel en uurwerk aan het plein
 
 | Bron | Waarneming voor de reconstructie |

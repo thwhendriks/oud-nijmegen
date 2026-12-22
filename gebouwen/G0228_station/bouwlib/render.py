@@ -39,6 +39,9 @@ def maak_objecten(B, betrouwbaarheid, klei=False):
         ob["betrouwbaarheid"] = betrouwbaarheid.get(naam, "omgeving")
         bpy.context.scene.collection.objects.link(ob)
         objs[naam] = ob
+    if not klei:
+        for doe in B.na_objecten:
+            doe(objs)
     return objs
 
 

@@ -1649,3 +1649,85 @@ is niet te lezen en is weggelaten. Getest op detail 0, 1 en 2. Het straatmeubila
 palen zien, op beide hoeken van de hoteltuin, waar geen gevel staat. Vergeleken met 128 foto's van elders in de stad vallen
 tramhalte, ANWB-wegwijzer en verkeersbord af op de vorm. Niet bewezen: de naam is nergens te lezen en een zelfde paal is elders niet
 gevonden. Alleen het dossier en de toelichting in `gebouw.toml` zijn aangepast, het model niet.
+
+### #74 · Straten en rooilijnen rond het plein (Claude Code, 22-12-2026)
+
+De keien liepen door tot de rand van het model. Nu liggen er banden, trottoirs en rooilijnen langs de singel, de
+Spoorstraat, de voorstraat, Bottendaal en de westrand (E6.1 tot en met E6.4). Achter de rooilijn ligt kaal terrein,
+want de bebouwing hoort bij andere gebouwen. Ook de twee smalle halten tussen de tramsporen en het ronde
+eilandje bij de singel staan erin. Die ontbraken nog en lagen in geen enkel ander onderdeel.
+
+Het opschrift van de straat aan de westkant op 959-3201 is na uitvergroting te lezen: "Bottendaal".
+
+Bijgestuurd op de foto's ten opzichte van 959-3201 (1892):
+- De voorstraat is smaller: band Y −62,6 (was −64) en rooilijn Y −66,0 (was −67), gemeten op 1936 en 809779.
+- Bottendaal is bijna een meter breder en ligt circa 3 m westelijker. De luchtfoto van 1936 is gevolgd, omdat het issue de rooilijnen
+  daarop vraagt. Op 809779 ligt de oostkant 2 m oostelijker (C).
+- De noordrand is verlegd: het hek en het Bureau Stoomtram van 1892 lagen tot 20 m dichter bij het plein. Daar loopt in
+  1935 de rijbaan. Het model volgt de band langs de bosstrook op 809779.
+- Het trottoir langs de westrand eindigt 1,6 m noordelijker, vrij van het gebouw en het tramspoor.
+
+Aannames (C): het verloop voorbij Y −118, de westkant van Bottendaal achter de schaduw, de sprong in de band
+ten westen daarvan, de noordrand zonder zichtbare band, het trottoir aan de Van Oldenbarneveltstraat en de kleur
+van het terrein.
+
+Toets: de rooilijnen liggen meestal 0 tot 1 m van de rand op de luchtfoto van 1936, in het zuiden van Bottendaal 1,8 m.
+Geen omgekeerde of lege vlakken. 1.642 driehoeken (budget 5.000), op detail 0, 1 en 2 gelijk. Webproef op
+een achtste van de textuur geslaagd: 220.673 driehoeken (`main` 219.871).
+
+Op deze branch lopen de oude tramsporen uit ronde 11 nog onder de trottoirs door. In een proef waarin #69 tot en
+met #74 zijn samengevoegd liggen alle rails vrij van de banden en sluiten de plantsoenen aan.
+
+Nagekomen bij #69: de band in de bocht van het voorplein naar de Spoorstraat is tot circa 1 m naar buiten gelegd. Hij was te
+krap: de voorste straatboom stond daardoor op de band. De lijn volgt nu F58063, net als de rails van #71 en de bomen van #69.
+
+Nagekomen bij #69: de rooilijn bij de poort van het Oranje Hotel sprong eerst 3,7 m langs het plein en ging dan pas naar
+achteren. Hij volgde daarin een fout in het hek van #69. Op GN5834 en GN5835 loopt het hek vanaf de poortpaal recht naar
+achteren; de stoep loopt nu tot aan die lijn.
+
+### #74 · Bestrating steen voor steen (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker is uitgezocht welke bestrating er in 1935-1939 lag en hoe de stenen liepen. De keien waren een
+herhaald patroon op één vlak, overal in dezelfde richting, met grote steen en strakke voeg. Nu heeft elk deel van het plein
+zijn eigen steen, maat, verband en rijrichting, gemeten op de foto's.
+
+| Plek | Bestrating | Bron | Betr. |
+|---|---|---|---|
+| Rijbaan | bijna vierkante keien, 0,155 bij 0,16 m, halfsteensverband, voeg 15 tot 20 mm | GN5835, GN5834, GN8177, HUA 161891 | B |
+| Voor station, plantsoenen en hotel | rijen haaks op de gevel (89 tot 90 graden) | GN8177, GN5834, HUA 161891 | A |
+| Naar de Spoorstraat | rijen draaien als een waaier mee, 75 tot 53 graden | GN5835, GN5834 | B |
+| Tussen de rails | rijen haaks op het spoor, langs elke rail een rij in de lengte | GN5835, GN5834 | A |
+| Voorplein | tegels van 0,30 m, halfsteensverband | GN1169-A, GN8177, GN8178 | A |
+| Banden | stukken van gemiddeld 1,45 m | GN8177 | B |
+| Spoorstraat, Bottendaal | rijen haaks op de as | geen foto | C |
+
+**Klinkers voor de trappen.** In de review van #93 vroeg de gebruiker met meer bronnen uit te zoeken hoe de klinkerstrook
+liep. GN11218 en GN11219 tonen klinkers van de trap tot op de plek van het voorplein. In een eerste versie lag daarom een
+strook in de doorgang. Die is er weer uit: op HUA 161890 (1935-1939, nieuwe bron) is de doorgang even donker als de rijbaan
+ernaast (toon 0,54 tegen 0,52, voorplein 0,66) en is er geen grens. Het blad van 1892 en de foto's met klinkers tonen een oudere toestand.
+
+**Nieuwe bronnen.** HUA 161890 en 161891, twee prentbriefkaarten. 161891 geeft los van GN5835 een rijafstand van 0,154 tot
+0,158 m. Teksten of een bestratingsplan met een jaartal zijn niet gevonden.
+
+**Toets.** Zes foto's naast het model vanaf hetzelfde standpunt. Voor die vergelijking is het model droog gerenderd: de
+plassen horen bij het gekozen licht, op de foto's is het plein droog. Alle taken van E samengevoegd: 297.844 driehoeken
+(voor de bestrating 293.462).
+
+**Afwijkingen en open punten.** Kleur is niet gemeten, want alle foto's zijn zwart-wit (C). De stenen zijn een patroon op een
+vlak: aan een silhouet is geen kop te zien. De inrit bij de poort van het Oranje Hotel (GN5834) ontbreekt. De rijrichting
+tussen de rails klopt pas als de sporen van #71 zijn samengevoegd. Op HUA 161891 ligt links van de tramlus vermoedelijk nog
+een spoor, dat niet in het model zit.
+
+**Bijgesteld op verzoek van de gebruiker: iets meer diepte, minder glans.** De ruwheid van natte keien gaat van 0,27-0,42 naar
+0,50-0,60. De voegen zijn donkerder, elke steen wordt naar de rand donkerder en de keien verschillen iets meer in hoogte en stand.
+Een dieper reliëf (12 mm) maakte de keien bol, anders dan op GN5835, en is teruggebracht naar 9,5 mm. Toets vanaf HUA 161890:
+tegels 1,25 maal zo licht als keien in het droge model, 1,20 op de foto. Aantal driehoeken en webmodel gelijk gebleven.
+
+**Nagekomen op verzoek van de gebruiker: de inrit van het Oranje Hotel.** GN5834 en GN5835 zijn teruggerekend naar het grondvlak.
+De band zakt van X 13,8 tot 11,9 naar 2 cm en komt aan de tuinkant tussen X 5,0 en 2,6 weer omhoog. Het trottoir loopt vanaf
+daar op naar de poort. Langs het hek blijft een strook van 0,45 m op hoogte. Een donkere lijn rechts in de inrit was in een eerste
+versie een opstaande rand. Hij eindigt op beide foto's los in de bestrating, dus nu is het een naad van 6 cm. Geschat (C): de
+hoogte van de verlaagde band, de helling en het begin van de daling aan de tuinkant. De steensoort is niet te lezen: er liggen
+tegels. Getest op detail 0, 1 en 2; alle taken van E samen 297.910 driehoeken, het webmodel 249.211.
+
+Gezien, niet verwerkt: op beide foto's staat in de bocht naar de Spoorstraat een lage paal met een bord. Die hoort bij #73.

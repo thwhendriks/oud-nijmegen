@@ -979,16 +979,402 @@ heesters_m = [
 ]
 
 [omgeving.plein_rijbaan]
-bronnen = ["HUA 959-3201", "HUA beeldbank 809779", "F67796", "F58063", "GN8179", "GN8177", "F33007"]
+bronnen = ["HUA 959-3201", "GN5835", "GN5834", "GN8177", "F33007", "HUA beeldbank 161890"]
 methode = """
-959-3201 onderscheidt klinkers en keien in 1892. De foto's uit de jaren dertig
-tonen een gewijzigd plantsoen en een schuin tramspoor. De materiaalgrens en
-de kleur van de zuidelijke rijbaan zijn daarop niet vast te stellen. Gebruik
-de keien die bij de rails op GN8177 en F33007 zichtbaar zijn als benadering
-voor de hele rijbaan, zonder afzonderlijk kleurvlak. Zie dossier E1.
+Het hele vlak buiten de trottoirs is kei. 959-3201 (1892) tekent voor de linkervleugel nog klinkers. Op HUA beeldbank 161890
+(1935-1939) loopt de rijbaan voor de trappen zonder grens door langs het voorplein: toon 0,54 voor de trappen, 0,52 ernaast en
+0,56 op de rest van het plein, tegen 0,66 voor de tegels. Rijrichting en steenmaat staan in [omgeving.bestrating].
+"""
+betrouwbaarheid = "B"
+materiaal = "kassei"
+
+# E1.3. Bestrating. Steen voor steen: maten en verband per soort, rijrichting per vak.
+# hoek_graden is de richting van de rijen, linksom vanaf +X. Het eerste vak waar een punt in ligt, telt.
+[omgeving.bestrating]
+bronnen = ["HUA 959-3201", "GN5835", "GN5834", "GN8177", "GN8178", "GN17105", "GN5833", "HUA beeldbank 161890", "HUA beeldbank 161891"]
+methode = """
+Foto's rechtgezet op het grondvlak in modelassen; rijafstand en richting met een Fourier-analyse per vak.
+GN5835: schaal uit de spoorwijdte (1,067 m). GN5834: camera uit dossier E2. Zonder eigen vak lopen de rijen
+langs Y, haaks op het verkeer langs het station: GN5834 89 tot 90 graden, GN8177 89 tot 90, GN5835 ongeveer 90.
+HUA beeldbank 161891: voor het zuidplantsoen 89 tot 90 graden (drie vakken, X -56 tot -50, Y -61 tot -57).
+"""
+betrouwbaarheid = "B"
+hoek_graden = 90.0
+# Langs elke rail een rij keien in de lengte, binnen en buiten het spoor (GN5835).
+kantrij_m = 0.155
+# Tussen twee evenwijdige sporen lopen de rijen door, haaks op de rails (GN5834, GN5835).
+dubbelspoor = [["Stadstram, buitenste spoor", "Stadstram, binnenste spoor"]]
+
+# Gietijzeren deksels in de rijbaan. Per deksel: [X, Y, richting lange zijde, lengte, breedte]; rond: [X, Y, doorsnede].
+[omgeving.bestrating.putdeksel]
+bronnen = ["GN5835", "GN5834"]
+methode = """
+Rechtgezet op het grondvlak, schaal uit de spoorwijdte. Het grote deksel ligt haaks tussen de rails: 0,75 bij 0,30 m
+met naad, groeven om de 45 mm en een sleuf. Aan de buitenkant van elke rail ligt een klein geribd deksel van 0,20 m.
+GN5834: voor de poort van het Oranje Hotel een rond deksel van 0,73 m, 1,3 m uit de band, en verderop een smalle
+goot haaks tussen de rails van het binnenste spoor. Beide liggen in het model ten opzichte van band en spoor (B).
+"""
+betrouwbaarheid = "B"
+rond = [[9.5, -63.6, 0.73]]
+goot = [[12.8, -62.85, 52.7, 0.98, 0.11]]
+plaatsen = [[-0.60, -44.80, 57.0, 0.75, 0.30], [-0.16, -44.20, 57.0, 0.20, 0.20], [-0.98, -45.42, 57.0, 0.20, 0.20]]
+ribbe_om_m = 0.045
+ribbe_m = 0.006
+ribbe_graden = 98.0
+naad_m = 0.012
+sleuf_m = [0.20, 0.024]
+
+[omgeving.bestrating.steen.kassei]
+bronnen = ["GN5835", "GN5834", "GN8177", "GN17105", "HUA beeldbank 161891"]
+methode = """
+Bijna vierkante keien in rijen, halfsteensverband. Rijafstand per vak op GN5834 0,146 / 0,146 / 0,151 / 0,152 /
+0,152 m, op GN8177 0,148 m, op HUA beeldbank 161891 0,154 tot 0,158 m (drie vakken) en op GN5835 0,158 tot 0,178 m
+(zeven vakken, gemiddeld 0,167). Lengte langs de rij
+0,149 m (GN5834, uit de tweede piek van het halfsteensverband) en 0,155 m (GN5835). GN5835 telt het zwaarst: daar
+geeft het spoor in de voorgrond de schaal. Gekozen 0,155 langs de rij bij 0,16 m, met voeg. Voeg 15 tot 20 mm op
+GN5835. Vlakke koppen, ronde hoeken en scheve zijden naar het rechtgezette beeld van GN5835. Reliëf, ruwheid (ruw), donkere
+randen (rand_donker) en kleur zijn geschat, op zicht naast GN5835 (C). Toon: op GN5834 en GN8177 is het trottoir 1,4 tot 1,5 maal zo licht als de keien.
+"""
+betrouwbaarheid = "B"
+lengte_m = 0.155
+rij_m = 0.16
+voeg_m = 0.016
+kopvoeg_m = 0.013
+hoek_m = 0.026
+ruwe_kant_m = 0.005
+scherp_m = 0.006
+bol_m = 0.024
+relief_m = 0.0095
+rand_donker = 0.65
+ruw = 0.74
+golf_m = 0.016
+scheef_m = 0.016
+rij_spreiding = 0.07
+lengte_spreiding = 0.22
+verband_spreiding = 0.18
+hoogte_spreiding_m = 0.006
+kanteling = 0.045
+korrel_m = 0.0010
+korrel = 0.16
+toon_spreiding = 0.22
+donker_deel = 0.05
+donker_toon = 0.55
+vlekken = 0.10
+kleur = [0.165, 0.158, 0.146]
+kleur2 = [0.185, 0.172, 0.152]
+voeg_kleur = [0.016, 0.015, 0.013]
+zand_kleur = [0.034, 0.029, 0.023]
+nat = 1.0
+
+[omgeving.bestrating.steen.trottoir]
+bronnen = ["GN1169-A", "GN8177", "GN8178", "GN5835"]
+methode = """
+Vierkante tegels van 0,30 m in halfsteensverband. Op GN1169-A (1941), rechtgezet met de camera uit dossier E5,
+liggen de doorgaande voegen 0,30 m uit elkaar en lopen ze haaks op de gevel. Op GN8178 zijn dezelfde doorgaande
+voegen over het hele voorplein te volgen. Trottoirs langs de straten: zelfde tegel, voegen haaks op de band (C).
+"""
+betrouwbaarheid = "A"
+lengte_m = 0.30
+rij_m = 0.30
+voeg_m = 0.005
+kopvoeg_m = 0.004
+hoek_m = 0.004
+ruwe_kant_m = 0.002
+scherp_m = 0.003
+bol_m = 0.006
+relief_m = 0.003
+rand_donker = 0.35
+ruw = 0.78
+golf_m = 0.006
+rij_spreiding = 0.0
+lengte_spreiding = 0.0
+verband_spreiding = 0.03
+hoogte_spreiding_m = 0.003
+kanteling = 0.008
+korrel_m = 0.0003
+korrel = 0.08
+toon_spreiding = 0.09
+donker_deel = 0.02
+donker_toon = 0.80
+vlekken = 0.10
+kleur = [0.215, 0.208, 0.192]
+kleur2 = [0.235, 0.226, 0.207]
+voeg_kleur = [0.045, 0.042, 0.036]
+zand_kleur = [0.090, 0.080, 0.066]
+nat = 0.8
+
+[omgeving.bestrating.steen.trottoirband]
+bronnen = ["GN8177", "GN8178", "HUA 959-3201"]
+methode = """
+Natuurstenen band in losse stukken. Vijf stukken op GN8177: 1,50 / 1,14 / 1,25 / 1,32 / 2,05 m, gemiddeld 1,45 m.
+Het blad van 1892 tekent stukken van ongeveer 2 m. Breedte en hoogte: zie [omgeving.stoepen]. Voeg en kleur geschat (C).
+"""
+betrouwbaarheid = "B"
+lengte_m = 1.45
+kopvoeg_m = 0.008
+hoek_m = 0.004
+ruwe_kant_m = 0.003
+scherp_m = 0.004
+bol_m = 0.012
+relief_m = 0.007
+rand_donker = 0.35
+ruw = 0.74
+lengte_spreiding = 0.18
+hoogte_spreiding_m = 0.002
+kanteling = 0.002
+korrel_m = 0.0008
+korrel = 0.16
+toon_spreiding = 0.16
+donker_deel = 0.10
+donker_toon = 0.75
+vlekken = 0.12
+kleur = [0.235, 0.232, 0.222]
+kleur2 = [0.265, 0.258, 0.242]
+voeg_kleur = [0.040, 0.038, 0.034]
+zand_kleur = [0.070, 0.064, 0.054]
+nat = 0.6
+
+[omgeving.bestrating.steen.bandvoet]
+bronnen = ["GN8177"]
+methode = "De straatkant van dezelfde bandstukken. Op GN8177 en GN17105 donker door vuil en vocht."
+betrouwbaarheid = "B"
+lengte_m = 1.45
+kopvoeg_m = 0.008
+hoek_m = 0.004
+ruwe_kant_m = 0.003
+scherp_m = 0.004
+bol_m = 0.012
+relief_m = 0.007
+rand_donker = 0.35
+ruw = 0.78
+lengte_spreiding = 0.18
+hoogte_spreiding_m = 0.002
+kanteling = 0.002
+korrel_m = 0.0008
+korrel = 0.20
+toon_spreiding = 0.16
+donker_deel = 0.10
+donker_toon = 0.75
+vlekken = 0.30
+kleur = [0.105, 0.100, 0.090]
+kleur2 = [0.125, 0.118, 0.105]
+voeg_kleur = [0.030, 0.028, 0.024]
+zand_kleur = [0.040, 0.036, 0.030]
+nat = 0.0
+
+[[omgeving.bestrating.vak]]
+naam = "Tussen het schuine spoor en de stadstram"
+bronnen = ["GN5835", "GN5834", "GN8177"]
+methode = """
+De rijen draaien als een waaier mee met het verkeer van het plein naar de Spoorstraat. Gemeten: 89 tot 90 graden voor
+X -15 tot -9 (GN8177), 71 tot 75 bij X -3, 60 bij X 0 tot 3 (GN5835) en 53 tot 55 voor X 0 tot 9 (GN5834). De rijlijn
+is recht, dan een boog van 24 m, dan weer recht; de rijen staan er haaks op. Straal en begin passen op die hoeken (B).
+"""
+betrouwbaarheid = "B"
+geldt_voor = ["kassei"]
+rijlijn = { begin_m = [-16.0, -47.0], richting_graden = 0.0, stukken = [["recht", 5.5], ["boog", 24.0, -34.5], ["recht", 40.0]] }
+omtrek_m = [[-14.0, -36.0], [-7.0, -40.6], [-2.0, -43.9], [6.0, -49.3], [10.0, -52.0], [14.0, -55.4], [18.0, -59.5], [22.0, -64.7], [22.0, -69.0], [14.0, -62.0], [6.0, -56.5], [-1.0, -53.8], [-7.0, -52.6], [-14.0, -52.9]]
+
+[[omgeving.bestrating.vak]]
+naam = "Strook langs het Oranje Hotel, bocht naar de Spoorstraat"
+bronnen = ["GN5834", "GN5835"]
+methode = """
+Voor de tuin van het hotel lopen de rijen langs Y (89 graden op GN5834, X -5 tot 2). Voorbij X 5 buigt de band af en
+draaien de rijen mee; die bocht is afgeleid uit de band van E6 (C).
+"""
+betrouwbaarheid = "B"
+geldt_voor = ["kassei"]
+rijlijn = { begin_m = [-12.0, -62.0], richting_graden = 0.0, stukken = [["recht", 17.0], ["boog", 23.0, -55.8], ["recht", 20.0]] }
+omtrek_m = [[-12.0, -54.3], [-2.0, -55.1], [3.0, -56.8], [10.0, -60.7], [14.0, -63.8], [18.0, -67.3], [22.0, -71.7], [27.0, -78.3], [23.0, -76.0], [17.0, -70.5], [9.0, -67.0], [2.0, -66.0], [-12.0, -66.0]]
+
+[[omgeving.bestrating.vak]]
+naam = "Bocht naar de Spoorstraat, noordoostkant van het schuine spoor"
+bronnen = ["GN5835"]
+methode = "Rijen evenwijdig aan de gevel op GN5835, gemeten voor X 0 tot 6 en Y -42 tot -47. Voorbij X 6 doorgetrokken (C)."
+betrouwbaarheid = "B"
+geldt_voor = ["kassei"]
+hoek_graden = 0.0
+omtrek_m = [[-7.0, -40.6], [-7.0, -39.0], [5.9, -39.0], [24.0, -39.0], [45.0, -56.4], [24.2, -70.6], [22.0, -64.7], [18.0, -59.5], [14.0, -55.4], [10.0, -52.0], [6.0, -49.3], [-2.0, -43.9]]
+
+[[omgeving.bestrating.vak]]
+naam = "Spoorstraat"
+bronnen = ["GN5834", "GN5835"]
+methode = "Rijen haaks op de as van de straat (-55,8 graden uit de band van E6), zoals overal op het plein gemeten (C)."
+betrouwbaarheid = "C"
+geldt_voor = ["kassei", "trottoir"]
+hoek_graden = 34.2
+omtrek_m = [[9.0, -81.0], [45.0, -56.4], [135.0, -188.7], [20.0, -188.7]]
+
+[[omgeving.bestrating.vak]]
+naam = "Singel"
+bronnen = ["GN17105", "GN5833"]
+methode = "Op GN17105 en GN5833 lopen de rijen dwars op de singel. As -81,1 graden uit de band van E6."
+betrouwbaarheid = "B"
+geldt_voor = ["kassei", "trottoir"]
+hoek_graden = 8.9
+omtrek_m = [[-60.0, -66.5], [-13.0, -67.0], [-7.0, -75.0], [-3.0, -100.0], [12.0, -188.7], [-60.0, -188.7]]
+
+[[omgeving.bestrating.vak]]
+naam = "Bottendaal"
+bronnen = ["HUA 959-3201"]
+methode = "Geen foto toont het verband. Rijen haaks op de as (-103,1 graden uit de band van E6), zoals elders (C)."
+betrouwbaarheid = "C"
+geldt_voor = ["kassei", "trottoir"]
+hoek_graden = -13.1
+omtrek_m = [[-112.0, -64.6], [-76.0, -73.0], [-76.0, -188.7], [-150.0, -188.7]]
+
+# E6. Straten rond het plein. De keien komen uit [omgeving.plein_rijbaan]; hier liggen de band, het
+# trottoir en de rooilijn. Per blok lopen alle lijnen met het blok links, per hoek [X, Y, afrondingsstraal]
+# in m. band_m is de straatzijde van de band, rooilijn_m de achterkant van het trottoir. terrein_m sluit
+# de omtrek waar geen trottoir ligt. Het terrein achter de rooilijn is kaal: de bebouwing is een ander gebouw.
+[omgeving.straten]
+bronnen = ["HUA 959-3201", "Gemeente Nijmegen luchtfoto 1936", "HUA beeldbank 809779", "F58063", "Gelders Archief 0039-12798-0002"]
+methode = """
+Het stratenplan van 959-3201 (1892) klopt in 1935 nog, maar de trottoirs en rooilijnen liggen op de
+foto's op veel plaatsen anders. De lijnen zijn daarom gemeten op de luchtfoto van 1936, rechtgezet
+op het model, met de mediaan van de helderheid dwars op elke straat (stap 0,5 m).
+Waar bomen of schaduw de band bedekken volgt de band 809779 of F58063. Bandbreedte, bandhoogte
+en tegels als bij het voorplein (E1). De kleur van het terrein is vrij gekozen (C).
 """
 betrouwbaarheid = "C"
-materiaal = "kassei"
+terrein_kleur = [0.105, 0.088, 0.062]
+
+[[omgeving.straten.blok]]
+naam = "Bouwblok tussen singel en Spoorstraat (Oranje Hotel)"
+code = "E6.2, E6.3"
+methode = """
+Singel: op 1936 band 19,2 m en rooilijn 22,7 m ten oosten van de as van het middenplantsoen, evenwijdig
+daaraan over 90 m. Noordkant en westelijke hoek uit 809779. Bocht naar de Spoorstraat op F58063,
+net als de rails van E4.1 en de bomen van E2. Spoorstraat: band 4,1 m uit het buitenste tramspoor op
+F58063, rooilijn 9,2 m op 1936 (8,4 tot 9,3 m). Voorbij Y = -118 rechtdoor getrokken (C).
+De rooilijn bij het hotel volgt de rand van het perceel van E2, met het hek van de poort recht naar achteren (GN5834).
+"""
+betrouwbaarheid = "B"
+band_m = [
+  [96.11, -182.4, 0], [24.76, -77.5, 0], [23.1, -74.6, 0], [21.4, -72.3, 0], [19.4, -70.4, 0], [17.1, -68.6, 0], [13.1, -66.5, 0], [9.4, -64.9, 0],
+  [5.9, -64.35, 0], [-16.16, -64.35, 4.5], [2.25, -182.4, 0],
+]
+rooilijn_m = [
+  [89.94, -182.4, 0], [30.9, -97.6, 0], [13.8, -73.9, 0], [9.1, -74.3, 0], [5.9, -66.5, 0],
+  [-11.06, -66.5, 0], [-3.6, -118.0, 0], [5.79, -182.4, 0],
+]
+
+# Verlaagde band en inrit voor de poort van het Oranje Hotel. band_x_m: de band daalt van volle hoogte naar laag_m en stijgt weer.
+[omgeving.straten.blok.inrit]
+bronnen = ["GN5834", "GN5835"]
+methode = """
+Beide foto's teruggerekend naar het grondvlak. Het donkere opstaande vlak van de band wordt smaller vanaf X 14,0 en is weg
+bij X 12,0 (GN5834) en 11,9 (GN5835). Aan de tuinkant verdwijnt het bij X 4,8 en 5,3; de lichte tegels eindigen daar ook
+(X 5,1 tot 5,3). Langs het hek ligt een strook met een rand, 0,55 m breed bij de hoek en 0,35 m bij de poort (GN5834).
+Rechts ligt een smalle donkere naad los in de bestrating: van (11,7; -67,3) naar (14,4; -71,1) op GN5834, van (11,9; -67,1)
+naar (15,7; -73,4) op GN5835, 0,055 tot 0,08 m breed. Mogelijk een gootje; wat het is, is niet te zien (C).
+Geschat (C): de hoogte van de verlaagde band en de strook, het begin van de daling aan de tuinkant (even lang als aan de andere
+kant) en de gelijkmatige helling tot de poort.
+"""
+betrouwbaarheid = "B"
+band_x_m = [13.8, 11.9, 5.0, 2.6]
+laag_m = 0.02
+strook_m = 0.45
+naad_m = [[11.8, -67.2], [14.4, -71.1]]
+naad_breedte_m = 0.06
+poort_m = [[9.1, -74.3], [13.8, -73.9]]
+
+[[omgeving.straten.blok]]
+naam = "Bouwblok tussen Bottendaal en singel"
+code = "E6.1, E6.2, E6.4"
+methode = """
+Voorstraat: band Y -62,6 (1936: -62,5; 809779: -63,0), rooilijn Y -66,0 aan de haag (-65,9 en -66,2).
+In 1892 lagen ze op -64 en -67. Singel: band 21,7 m uit de as, tussen 1936 (22,3) en 809779 (21,3);
+rooilijn 27,0 m op 1936. Bottendaal (naam op 959-3201): band en haag op 1936. Op 809779 en 959-3201 liggen die 2 m oostelijker,
+dus daar is de plaats C.
+"""
+betrouwbaarheid = "B"
+band_m = [[-39.15, -182.4, 0], [-57.82, -62.6, 4.5], [-93.8, -62.6, 5.0], [-121.71, -182.4, 0]]
+rooilijn_m = [[-44.51, -182.4, 0], [-62.66, -66.0, 0], [-90.4, -66.0, 0], [-117.5, -182.4, 0]]
+
+[[omgeving.straten.blok]]
+naam = "Bouwblok ten westen van Bottendaal"
+code = "E6.4"
+methode = """
+Band langs de voorstraat Y -55,1 op 809779, zichtbaar tot X -118. Daar springt hij naar de lijn van
+het blok ernaast: de knik zelf ligt achter een huis (C). Rooilijn Y -65,6 en -62,4 op 1936.
+In Bottendaal is op 1936 alleen de schaduw van de huizen te zien. De rooilijn ligt 2,8 m daarachter,
+zodat het trottoir even breed is als aan de overkant (C).
+"""
+betrouwbaarheid = "C"
+band_m = [
+  [-131.78, -182.4, 0], [-103.67, -61.8, 4.0], [-118.0, -61.8, 1.5], [-118.0, -55.1, 1.5], [-182.4, -55.1, 0],
+]
+rooilijn_m = [
+  [-135.99, -182.4, 0], [-108.77, -65.6, 0], [-137.0, -65.6, 0], [-137.0, -62.4, 0], [-182.4, -62.4, 0],
+]
+terrein_m = [[-182.4, -182.4, 0]]
+
+[[omgeving.straten.blok]]
+naam = "Westrand van het plein"
+code = "E6.4"
+methode = """
+Trottoir en grens (stippellijn) van 959-3201: X -97,6 en -100,1, noordelijk einde Y 4,0. Op 809779 staat
+daar een hek op X -100,5. De loods erachter begint op 1936 bij X -101,3. Het zuidelijke einde ligt op Y -45,9 in plaats van -47,5: daar staat
+op 809779 het gebouw, en het tramspoor loopt er vlak langs. De rand van het terrein verder naar het westen
+volgt de afscheiding op 809779 (Y -46).
+"""
+betrouwbaarheid = "B"
+band_m = [[-100.1, -45.9, 0], [-97.6, -45.9, 1.2], [-97.6, 4.0, 2.4], [-100.1, 4.0, 0]]
+rooilijn_m = []
+terrein_m = [[-182.4, -45.9, 0], [-100.1, -45.9, 0], [-100.1, 4.0, 0], [-182.4, 4.0, 0]]
+
+[[omgeving.straten.blok]]
+naam = "Noordrand met de bosstrook en de rand van het emplacement"
+code = "E6.3"
+methode = """
+De band langs de bosstrook is op 809779 punt voor punt afgelezen. Spoorstraat: band 9,4 m uit het buitenste
+tramspoor op F58063, rooilijn 14,6 m op 1936 (over 100 m gelijk op 0,3 m). In 1892 lag de rand van het
+emplacement op 959-3201 tot 20 m dichter bij het plein. Ten noorden van Y -42 is geen band
+te zien; daar volgt de lijn de rand van het groen, gemiddeld over 809779 en 1936. Hoek en zijde langs
+de Van Oldenbarneveltstraat: rand van het groen op 1936, breedte van het trottoir als in de Spoorstraat (C).
+"""
+betrouwbaarheid = "B"
+band_m = [
+  [50.4, -41.4, 0], [48.0, -45.6, 0], [46.2, -49.2, 0], [43.8, -55.0, 0], [42.2, -61.0, 0], [41.4, -67.0, 0],
+  [41.3, -73.0, 0], [42.3, -79.0, 0], [49.55, -90.0, 0], [108.92, -177.28, 27.0], [182.40, -110.33, 0],
+]
+rooilijn_m = [
+  [48.9, -46.5, 0], [47.6, -49.5, 0], [45.2, -55.5, 0], [43.7, -61.3, 0], [42.9, -67.0, 0], [43.2, -72.0, 0],
+  [44.5, -75.5, 0], [47.38, -77.5, 0], [109.87, -169.38, 21.8], [182.40, -103.30, 0],
+]
+terrein_m = [
+  [182.4, 15.5, 0], [97.0, 15.5, 0], [96.0, 4.5, 0], [91.0, -4.5, 0], [78.5, -12.5, 0], [67.5, -20.0, 0],
+  [60.5, -28.5, 0], [53.0, -37.0, 0], [50.4, -41.4, 0],
+]
+
+# Verhoogde eilandjes in de voorstraat, tegen de klok in.
+[[omgeving.straten.eiland]]
+naam = "Halte aan de noordkant van het tramspoor"
+bronnen = ["HUA beeldbank 809779", "GN5834"]
+methode = """
+De zuidelijke band is op 809779 afgelezen en 0,4 m naar het noorden gelegd, omdat het tramspoor in het model
+daar 0,4 m noordelijker ligt dan op deze foto. De afstand tot het spoor klopt zo. De noordkant staat op
+GN5834: 2,2 tot 2,5 m uit de buitenste rail, gemeten in verhouding tot de afstand tussen de sporen.
+"""
+betrouwbaarheid = "B"
+hoeken_m = [[-18.1, -50.1, 0.3], [-10.5, -49.45, 40.0], [-2.3, -50.25, 0.3], [-2.6, -48.2, 0.4], [-17.8, -48.1, 0.4]]
+
+[[omgeving.straten.eiland]]
+naam = "Halte aan de zuidkant van het tramspoor"
+bronnen = ["HUA beeldbank 809779", "GN5834"]
+methode = "Zuidelijke band en koppen op 809779. De kant van het spoor ligt 1,3 m uit het hart van het spoor, in verhouding gemeten op GN5834."
+betrouwbaarheid = "B"
+hoeken_m = [
+  [-17.4, -56.85, 0.3], [-6.0, -56.5, 0.3], [-6.6, -55.8, 0.3], [-9.0, -55.35, 0], [-14.6, -55.4, 0], [-17.2, -55.9, 0.3],
+]
+
+[[omgeving.straten.eiland]]
+naam = "Rond eilandje met de lichtmast"
+bronnen = ["HUA beeldbank 809779"]
+methode = "Cirkel op 809779: hart (-33,55; -77,15), straal 2,5 m."
+betrouwbaarheid = "B"
+hoeken_m = [[-36.05, -79.65, 2.45], [-31.05, -79.65, 2.45], [-31.05, -74.65, 2.45], [-36.05, -74.65, 2.45]]
 
 # E4.1 Sporen naar de toestand van 1935. De rails zijn op de luchtfoto's gevolgd en daarna benaderd met
 # rechte stukken en bogen. Dossier E4.1 geeft de rest per spoor en de vergelijking met 1919.

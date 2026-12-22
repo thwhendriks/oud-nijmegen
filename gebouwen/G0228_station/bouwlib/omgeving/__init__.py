@@ -6,9 +6,15 @@ from .tram import bouw_tram
 from .tramhuisje import bouw_tramhuisje
 from .straatmeubilair import bouw_straatmeubilair
 from .straten import bouw_straten
+from .bestrating import leg_bestrating
 
 
 def bouw_omgeving(B, G):
+    _bouw_delen(B, G)
+    leg_bestrating(B, G["omgeving"])       # als laatste: snijdt alle keien en tegels in vakken
+
+
+def _bouw_delen(B, G):
     o = G["omgeving"]
     bouw_plein(B, G)
     bouw_straten(B, o)

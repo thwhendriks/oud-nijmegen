@@ -1,10 +1,7 @@
 """E1. Voorplein, trottoirs en rijbanen van het Stationsplein."""
 import math
 
-import bpy
 from mathutils import Matrix, Vector
-
-from ..materialen import effen
 
 
 def _links(v):
@@ -34,24 +31,46 @@ def _lijn(hoeken):
 
 
 def _dek(B, materiaal, lijn, z):
-    B.vlak(materiaal, [(x, y, z) for x, y in lijn])
+    """Een vlak dek. Met een lijst hoogten, een per punt, loopt het af."""
+    hoogten = z if isinstance(z, list) else [z] * len(lijn)
+    B.vlak(materiaal, [(x, y, k) for (x, y), k in zip(lijn, hoogten)])
 
 
-def _opstand(B, p, q, h):
-    B.vlak("bandvoet", [(*p, 0), (*q, 0), (*q, h), (*p, h)])
+def _opstand(B, p, q, h, weg=0.0, h_eind=None):
+    k = h if h_eind is None else h_eind
+    B.vlak("bandvoet", [(*p, 0), (*q, 0), (*q, k), (*p, h)])
+    eind = weg + math.dist(p, q)
+    _langs_band(B, [(weg, -h), (eind, -k), (eind, 0), (weg, 0)])
+
+
+def _langs_band(B, uv):
+    """Onthoud bij het laatste vlak de maat langs de band, voor de voegen tussen de bandstukken (bestrating.py)."""
+    pts = B.v[-1][1]
+    B.band_uv = getattr(B, "band_uv", {})
+    B.band_uv[bandsleutel(pts)] = uv
+
+
+def bandsleutel(pts):
+    m = sum(pts, Vector()) / len(pts)
+    return tuple(round(c, 2) for c in m)
 
 
 def _band(B, buiten, breedte, h):
-    """Leg de band links van de buitenlijn en geef de rand van het tegelwerk terug."""
+    """Leg de band links van de buitenlijn en geef de rand van het tegelwerk terug. h is een hoogte, of een lijst per punt."""
+    z = h if isinstance(h, list) else [h] * len(buiten)
     normalen = [_links((b - a).normalized()) for a, b in zip(buiten, buiten[1:])]
     binnen = [buiten[0] + breedte * normalen[0]]
     for p, a, b in zip(buiten[1:], normalen, normalen[1:]):
         # Versteksnede op de deellijn, ook in de binnenbochten.
         binnen.append(p + (a + b) * (breedte / (1 + a.dot(b))))
     binnen.append(buiten[-1] + breedte * normalen[-1])
+    weg = 0.0
     for i, (p, q) in enumerate(zip(buiten, buiten[1:])):
-        _dek(B, "trottoirband", [p, q, binnen[i + 1], binnen[i]], h)
-        _opstand(B, p, q, h)
+        s = (q - p).length
+        _dek(B, "trottoirband", [p, q, binnen[i + 1], binnen[i]], [z[i], z[i + 1], z[i + 1], z[i]])
+        _langs_band(B, [(weg, 0), (weg + s, 0), (weg + s, breedte), (weg, breedte)])
+        _opstand(B, p, q, z[i], weg, z[i + 1])
+        weg += s
     return binnen
 
 
@@ -93,8 +112,6 @@ def bouw_plein(B, G):
     zuid, noord = stoep["zuid_m"], stoep["noord_m"]
     buiten = _lijn([(zuid[0][0], y1, 0), *zuid, *stoep["bordessen_m"], *noord, (noord[-1][0], y1, 0)])
 
-    if "bandvoet" not in bpy.data.materials:
-        effen("bandvoet", (0.105, 0.10, 0.09, 1), ruw=0.6, vuil=0.55)
     binnen = _band(B, buiten, breedte, h)
     halte = _eiland(B, plein["hoeken_m"], breedte, h)
     hoek = _eiland(B, plein["overkant_m"], breedte, h)
