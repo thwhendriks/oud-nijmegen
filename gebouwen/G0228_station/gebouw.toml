@@ -489,7 +489,7 @@ Afgeleid uit de schaal: de perrongevel (959-3206) is gemeten vanaf het perron, d
 (verschil tussen de goothoogten op voor- en perrongevel). De deuren staan op hetzelfde stramien als de voorgevel.
 De bovenvensters zitten hoger dan aan de voorkant, boven de aansluiting van de perronkap.
 De hoge kap van het hoofdperron staat in [[bouwdeel.kappen]] hieronder: maatcijfers van de blauwdrukken van bestek 1034.
-De kap van het middenperron is niet gemeten: ligging en lengte zijn een schatting uit luchtfoto 809779, betrouwbaarheid C.
+De kap van het middenperron staat op de plek en in de hoofdvorm van de bladen (959-3216 tot 3218, 3348-1); het detail volgt (#35).
 """
 betrouwbaarheid = "B"
 
@@ -927,11 +927,27 @@ luifel_krul_uv_m = [2.850, 0.218, 0.050]   # hart uit hart kolom, boven de hartl
 
 [[bouwdeel.kappen]]
 naam = "middenperron"
-x_m = [-150.0, 140.0]
-y_m = [40.0, 54.0]
-hoogte_voet_m = 6.2
-hoogte_kruin_m = 9.8
-spantafstand_m = 9.0
+# Ligging en hoofdvorm van het middenperron, naar de bladen; spanten, kolommen en gebouwtjes volgen in C5 (#35).
+# Tot dit werk lag de kap 11 m te dicht bij de hal en eindigde hij aan de noordkant 45 m te vroeg (schatting uit 809779).
+# Kolommen: 35 om de 10,00 m, van 959-3216 (100,00 m, eerste op 12,25 m uit de perronkop) tot 959-3218 (150,00 m); de twee
+# rijen 12,60 m uit elkaar. Getoetst op 809779: de kasten, de kopgevel en de voeten vallen er binnen 5 px (0,4 m) op.
+x_m = [-155.0, 185.0]          # hart eerste en laatste kolom
+y_m = [51.20, 63.80]           # hart van de twee kolomrijen
+spantafstand_m = 10.0
+perron_x_m = [-167.25, 185.75] # hoge deel; aan beide koppen volgt een helling (C5)
+perron_y_m = [49.53, 65.47]    # randen: 1,67 m buiten de kolommen, 15,94 m breed
+# Hoogten boven peil en afstanden uit het hart van de kolomrij (959-3348-1 scan 04 en 08, 1:5).
+perron_op_m = 1.00
+kast_m = [4.51, 0.172]         # onderkant kast op de kolom, halve breedte
+lichtband_m = [0.157, 4.987, 6.54]        # glas uit het hart (als C1.3), onderkant, bovenkant
+druiplijst_m = 0.220           # zover steekt de bovenrand van de lichtband naar buiten
+boog_voet_m = [0.110, 6.79]    # uit het hart naar binnen, hoogte van de buitenflens
+boog_straal_m = 9.110          # buitenflens
+bedekking_m = 0.032            # golfplaat, als bij de hoge kap
+luifel_m = [[0.477, 5.10], [2.667, 5.36]] # golfplaat: van de goot tot de rand, helling 1:10
+overstek_m = 0.20              # golfplaat voorbij de laatste kolom (C)
+bronnen = ["HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3348-1 scan 04, 08", "HUAbeeldbank-809779"]
+betrouwbaarheid = "A"
 
 [[bouwdeel]]
 naam = "douanegebouw"
@@ -2337,6 +2353,22 @@ ijkpunten = [
   [2402, 1157, "kap.voet_15"], [1592, 1366, "kap.voet_25"], [1225, 1458, "kap.voet_35"],
   [2186, 834, "kap.hang3_15"], [1830, 743, "kap.hang5_15"], [1414, 1182, "kap.hang3_25"],
   [328.7, 1553.7, "kap.eindvenster_1"], [655.1, 1564.9, "kap.eindvenster_3"], [802.9, 1570.1, "kap.eindvenster_4"],
+]
+
+[[standpunt]]
+naam = "HUA809779"
+foto = "HUAbeeldbank-809779"
+opmerking = "KLM-luchtfoto uit het zuidwesten van het plein, 1930-1940 (HUA 809779). Voor de ligging en de lengte van de perronkappen. Geijkt op 40 punten: de elf hieronder, negen van het douanegebouw (maten van blad 959-3214, #63), drie op de as van de schoorsteen van het ketelgebouw (959-3218), zeven van de lage kap en tien van het middenperron (959-3216 tot 3218). Gemiddeld 4,4 px, ca. 0,3 m; de perrons 2,5 px, de gebouwen 6 px. Zonder het middenperron in de ijking valt dat er ook op, binnen 5 tot 12 px. De afdruk lijkt in de hoogte iets anders geschaald dan in de breedte; dat is niet verrekend."
+beeld_px = [3771, 2754]
+positie_m = [-298.1, -314.2, 221.3]
+kijk_graden = [51.11, -24.78, 0.16]
+brandpunt_mm = 60.63
+verschuiving = [-0.0369, -0.0504]
+ijkpunten = [
+  [1980, 1322, "lp.spits"], [1982, 1422, "lp.torengoot"], [1869, 1525, "lp.goot_links"],
+  [2645, 1099, "toren.spits"], [2641, 1186, "toren.goot"], [2334, 1350, "midden.goot_links"],
+  [2460, 1452, "luifel.hoek_links"], [2629, 1383, "luifel.hoek_rechts"],
+  [2896, 1148, "rp.goot_links"], [2762, 1190, "rv.pinakel"], [2518, 1162, "top.leeuw"],
 ]
 
 [[standpunt]]
