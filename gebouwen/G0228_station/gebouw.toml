@@ -548,13 +548,51 @@ plein_x_links_m = -182.4
 plein_x_rechts_m = 182.4
 plein_y_voor_m = -182.4
 plein_y_achter_m = 15.5
-tramhuisje = { x_m = -22.85, y_m = -21.0, richting_graden = -33.6, breedte_m = 6.7, diepte_m = 6.7, overstek_m = 1.8, hoogte_goot_m = 3.65, hoogte_top_m = 6.84 }
 kiosk = { x_m = -25.33, y_m = -24.74, richting_graden = -33.6, breedte_m = 2.28, hoogte_m = 3.53 }
 lantaarns = [[-11.4, -27.0, 14.48, 12.08]]
 masten = [[-16.7, -22.23, 10.03], [-26.5, -36.4, 10.03], [-59.28, -63.84, 10.03], [70.68, -64.98, 10.03], [-108.3, -63.84, 10.03]]
 rijdraad_hoogte_m = 6.38
 trams = []
 bomen = [[93.48, 15.96], [102.6, 6.84], [112.86, 18.24], [123.12, 9.12], [134.52, 17.1], [148.2, 10.26], [86.64, 34.2], [-100.32, 13.68], [-110.58, 4.56], [-120.84, 15.96], [-132.24, 7.98], [-145.92, 14.82], [-159.6, 6.84]]
+
+# E4.2 Tramhuisje. Vier gelijke zijden om het midden; diepten zijn afstanden tot het midden.
+[omgeving.tramhuisje]
+bronnen = ["HUA beeldbank 809779", "F58063", "GN8177", "GN1169-A", "F45954", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
+methode = """
+Vierkant piramidedak gepast op de vier dakhoeken en de schoorsteenvoet in 809779 en
+F58063 samen (rest gemiddeld 1,9 px, circa 0,15 m). Portaal, wand, plint, palen en stoep uit
+de voetpunten op 809779. Hoogten en boogkap uit GN8177 met een nieuw gepaste
+camera, zie dossier E4.2. Schoorsteen, kroon en windvaan uit GN1169-A (1941); de
+top van de windvaan komt op de twee luchtfoto's ook op 10,2 m uit. Kruisvorm bevestigd
+door de kaart van 1946. Aan de westzijde zijn portaal en klok aangenomen (C).
+"""
+betrouwbaarheid = "B"
+x_m = -22.35
+y_m = -20.91
+richting_graden = -33.3
+dakzijde_m = 10.16
+hoogte_goot_m = 3.54
+hoogte_top_m = 7.19                       # denkbeeldige top, in de schoorsteen
+vloer_m = 0.14                            # 5 cm boven het voorplein (C)
+wand_diepte_m = 4.05
+wand_breedte_m = 4.4
+portaal_diepte_m = 4.65
+portaal_breedte_m = 2.4
+deur_breedte_m = 0.85
+paal_m = 4.0                              # hart van de hoekpalen, langs beide assen
+hoogte_plint_m = 1.2
+hoogte_tussenregel_m = 2.44
+hoogte_klok_m = 4.05
+klok_middellijn_m = 0.5
+boog_straal_m = 0.7
+boog_binnenstraal_m = 0.5
+schoorsteen_m = 0.52
+schoorsteen_top_m = 8.25
+kroon_top_m = 8.9
+windvaan_m = 9.55
+hoogte_spits_m = 10.2
+stoep_zijde_m = 11.0
+stoep_straal_m = 2.4
 
 # E1 vervangt de stoepen en het eiland uit ronde 11. De schaalfactor hierboven geldt daar niet voor.
 # Open lijnen van zuid naar noord. Per hoek [X, Y, afrondingsstraal] in m.

@@ -1,49 +1,231 @@
-"""E4.2. Wachthuisje op het voorplein."""
+"""E4.2. Tramhuisje op het voorplein: piramidedak, vier portalen met boogkap en klok, schoorsteen met windvaan.
+
+Het huisje staat om de oorsprong, met vier gelijke zijden. Per zijde loopt u van links naar
+rechts voor wie ervoor staat; d is de afstand tot het midden. plaats_bij_spoor() zet het op zijn plek.
+"""
 import math
+
 from mathutils import Matrix, Vector
 
-from ..geo import Stelsel, gevel
+from ..geo import Stelsel
+from ..materialen import _basis, effen
+
+HOUT = "tramhuis_hout"
+PAN = "tramhuis_dakpan"
+VOOR = 0.28   # de boogband steekt voor het portaal uit, bijna tot de goot
 
 
-def tramhuisje(B, cx, cy, b=7.0, d=9.0, zgoot=3.2, ztop=6.0, overstek=1.5):
-    """Wachthuisje van de tram op het eiland: houten wanden met glas onder een groot overstekend schilddak."""
-    x0, x1, y0, y1 = cx - b / 2, cx + b / 2, cy - d / 2, cy + d / 2
-    for (o, n, lengte) in (((x0, y0, 0), (0, -1, 0), b), ((x1, y0, 0), (1, 0, 0), d), ((x1, y1, 0), (0, 1, 0), b), ((x0, y1, 0), (-1, 0, 0), d)):
-        st = Stelsel(o, n)
-        nvak = max(3, round(lengte / 1.5))
-        ops = [dict(u=(k + 0.5) * lengte / nvak, b=lengte / nvak - 0.22, z0=1.05, z1=zgoot - 0.75, glas="glas", delen=2, sier=False, kozijn="houtwerk", diepte=0.08,
-                    kalf=[zgoot - 1.35]) for k in range(nvak)]
-        gevel(B, st, "houtwerk", 0, lengte, 0, zgoot - 0.3, ops, [], diepte=0.08)
-    o = overstek
-    zr = zgoot - 0.3
-    nok = min(b, d) / 2
-    if d >= b:
-        na, nb = (cx, y0 + nok, ztop), (cx, y1 - nok, ztop)
-    else:
-        na, nb = (x0 + nok, cy, ztop), (x1 - nok, cy, ztop)
-    c = [(x0 - o, y0 - o, zr), (x1 + o, y0 - o, zr), (x1 + o, y1 + o, zr), (x0 - o, y1 + o, zr)]
-    if b == d:
-        for i in range(4):
-            B.vlak("dakpan", [c[i], c[(i + 1) % 4], na])
-    elif d > b:
-        B.vlak("dakpan", [c[0], c[1], na])
-        B.vlak("dakpan", [c[1], c[2], nb, na])
-        B.vlak("dakpan", [c[2], c[3], nb])
-        B.vlak("dakpan", [c[3], c[0], na, nb])
-    else:
-        B.vlak("dakpan", [c[0], c[1], nb, na])
-        B.vlak("dakpan", [c[1], c[2], nb])
-        B.vlak("dakpan", [c[2], c[3], na, nb])
-        B.vlak("dakpan", [c[3], c[0], na])
-    B.vlak("houtwerk_licht", [(p[0], p[1], zr - 0.02) for p in c[::-1]])
-    for i in range(4):
-        p, q = c[i], c[(i + 1) % 4]
-        B.vlak("houtwerk", [(p[0], p[1], zr - 0.2), (q[0], q[1], zr - 0.2), (q[0], q[1], zr + 0.03), (p[0], p[1], zr + 0.03)])
-    for p_ in ((na,) if b == d else (na, nb)):
-        B.paal("lood", p_[0], p_[1], ztop - 0.1, ztop + 0.7, 0.06, 6)
-    for (x, y) in ((x0 - o + 0.15, y0 - o + 0.15), (x1 + o - 0.15, y0 - o + 0.15), (x1 + o - 0.15, y1 + o - 0.15), (x0 - o + 0.15, y1 + o - 0.15),
-                   (x1 + o - 0.15, cy), (x0 - o + 0.15, cy)):
-        B.paal("houtwerk", x, y, 0, zr - 0.1, 0.07, 6)
+def _dakpan(naam, breed=0.18, hoog=0.23):
+    """Geglazuurde pannen met het patroon evenwijdig aan de goot. Het gedeelde materiaal dakpan
+    rekent met x + y en geeft op dit gedraaide dak scheve pannen. Maat uit GN1169-A (C)."""
+    m, k, b = _basis(naam)
+    g = k.n("ShaderNodeNewGeometry")
+    langs = k.n("ShaderNodeVectorMath", {"operation": "CROSS_PRODUCT"}, {0: (0, 0, 1), 1: g.outputs["True Normal"]}).outputs[0]
+    langs = k.n("ShaderNodeVectorMath", {"operation": "NORMALIZE"}, {0: langs}).outputs[0]
+    u = k.n("ShaderNodeVectorMath", {"operation": "DOT_PRODUCT"}, {0: g.outputs["Position"], 1: langs}).outputs["Value"]
+    z = k.n("ShaderNodeSeparateXYZ", ins={0: g.outputs["Position"]}).outputs[2]
+    vec = k.n("ShaderNodeCombineXYZ", ins={0: u, 1: k.math("MULTIPLY", z, 1.71), 2: 0.0}).outputs[0]
+    t = k.n("ShaderNodeTexBrick", {"offset": 0.0}, {
+        "Vector": vec, "Color1": (0.06, 0.036, 0.03, 1), "Color2": (0.085, 0.047, 0.037, 1), "Mortar": (0.02, 0.013, 0.011, 1), "Scale": 1.0,
+        "Mortar Size": 0.012, "Mortar Smooth": 0.6, "Bias": 0.0, "Brick Width": breed, "Row Height": hoog})
+    k.nt.links.new(t.outputs[0], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.38
+    golf = k.math("SINE", k.math("MULTIPLY", u, 2 * math.pi / breed))
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.7, "Distance": 0.03, "Height": k.math("SUBTRACT", k.math("MULTIPLY", golf, 0.5), t.outputs[1])})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    m.diffuse_color = (0.075, 0.042, 0.034, 1)
+
+
+def _materialen():
+    """Groen houtwerk en bruine pannen. De helderheid volgt de foto's, de kleur is een keuze (C)."""
+    import bpy
+    if HOUT not in bpy.data.materials:
+        effen(HOUT, (0.05, 0.085, 0.05, 1), 0.45, vuil=0.2)
+        _dakpan(PAN)
+
+
+def _v(B, st, mat, u0, u1, z0, z1, d):
+    """Vlak evenwijdig aan de zijde, naar buiten gekeerd."""
+    B.vlak(mat, [st.p(u0, z0, d), st.p(u1, z0, d), st.p(u1, z1, d), st.p(u0, z1, d)])
+
+
+def _bank(B, st, mat, u0, u1, z, d0, d1, onder=False):
+    """Liggend vlak: bovenkant, of onderkant met onder=True."""
+    p = [st.p(u0, z, d1), st.p(u1, z, d1), st.p(u1, z, d0), st.p(u0, z, d0)]
+    B.vlak(mat, p[::-1] if onder else p)
+
+
+def _wang(B, st, mat, u, z0, z1, d0, d1, rechts):
+    """Vlak haaks op de zijde. rechts=True: naar +u gekeerd."""
+    p = [st.p(u, z0, d1), st.p(u, z0, d0), st.p(u, z1, d0), st.p(u, z1, d1)]
+    B.vlak(mat, p if rechts else p[::-1])
+
+
+def _kappen(m, seg):
+    """Doorsnede van de boogkap van links naar rechts: [(u, z buiten), (u, z binnen)]."""
+    zc, r, ri = m["hoogte_klok_m"], m["boog_straal_m"], m["boog_binnenstraal_m"]
+    hals = [((-u, z), (-u + 0.05, z - 0.13)) for u, z in ((1.22, 3.68), (1.06, 3.80), (0.86, 3.94))]
+    boog = []
+    for k in range(seg + 1):
+        a = math.pi * (1 - k / seg)
+        boog.append(((r * math.cos(a), zc + r * math.sin(a)), (ri * math.cos(a), zc + ri * math.sin(a))))
+    return hals + boog + [((-a[0], a[1]), (-b[0], b[1])) for a, b in hals[::-1]]
+
+
+def _portaal(B, st, m, zg, half, helling):
+    """Uitbouw met deur, twee zijlichten, bovenlichten en de boogkap met de klok."""
+    d, dw, b = m["portaal_diepte_m"], m["wand_diepte_m"], m["portaal_breedte_m"] / 2
+    vloer, plint, regel, top = m["vloer_m"], m["hoogte_plint_m"], m["hoogte_tussenregel_m"], zg - 0.32
+    deur, s = m["deur_breedte_m"] / 2, 0.12
+    for u0 in (-b, -deur - s, deur, b - s):
+        _v(B, st, HOUT, u0, u0 + s, vloer, top, d)
+        _wang(B, st, HOUT, u0, vloer, top, d - 0.1, d, False)
+        _wang(B, st, HOUT, u0 + s, vloer, top, d - 0.1, d, True)
+    for u0, u1 in ((-b + s, -deur - s), (deur + s, b - s)):
+        _v(B, st, "baksteen", u0, u1, vloer, plint, d - 0.02)
+        _bank(B, st, HOUT, u0, u1, plint, d - 0.1, d - 0.02)
+        _v(B, st, "glas", u0, u1, plint, regel, d - 0.08)
+    _v(B, st, HOUT, -deur, deur, vloer, regel, d - 0.1)
+    _v(B, st, "glas", -deur + 0.12, deur - 0.12, plint, regel - 0.18, d - 0.085)
+    _bank(B, st, "natuursteen", -b - 0.05, b + 0.05, vloer + 0.03, d - 0.1, d + 0.12)
+    _v(B, st, "natuursteen", -b - 0.05, b + 0.05, vloer - 0.1, vloer + 0.03, d + 0.12)
+    # bovenlichten met roeden
+    _v(B, st, "glas", -b + s, b - s, regel, top, d - 0.08)
+    _v(B, st, HOUT, -b, b, regel - 0.06, regel + 0.08, d + 0.03)
+    _bank(B, st, HOUT, -b, b, regel - 0.06, d - 0.1, d + 0.03, onder=True)
+    _bank(B, st, HOUT, -b, b, regel + 0.08, d - 0.1, d + 0.03)
+    for u in (-0.78, -0.21, 0.0, 0.21, 0.78):
+        _v(B, st, HOUT, u - 0.015, u + 0.015, regel, top, d - 0.06)
+    _v(B, st, HOUT, -b, b, regel + 0.4, regel + 0.43, d - 0.055)
+    for rechts in (False, True):
+        u = b if rechts else -b
+        _wang(B, st, "baksteen", u, vloer, plint, dw - 0.1, d - 0.1, rechts)
+        _wang(B, st, HOUT, u, plint, top, dw - 0.1, d - 0.1, rechts)
+        ug = u + (0.01 if rechts else -0.01)
+        _wang(B, st, "glas", ug, plint + 0.1, regel - 0.05, dw + 0.05, d - 0.18, rechts)
+    # boogkap: voorplaat, boogband en zinken dak tot in het dakvlak
+    prof = _kappen(m, 8)
+    voor = d + VOOR
+    B.vlak(HOUT, [st.p(-b, top, d), st.p(b, top, d)] + [st.p(q[0], q[1], d) for _, q in prof[::-1]])
+    for (a0, i0), (a1, i1) in zip(prof[:-1], prof[1:]):
+        B.vlak(HOUT, [st.p(*i0, voor), st.p(*i1, voor), st.p(*a1, voor), st.p(*a0, voor)])
+        B.vlak(HOUT, [st.p(*i1, voor), st.p(*i0, voor), st.p(*i0, d), st.p(*i1, d)])
+        g0, g1 = (half - (a[1] - zg) / helling for a in (a0, a1))
+        B.vlak("zink", [st.p(*a0, voor), st.p(*a1, voor), st.p(a1[0], a1[1], min(g1, voor)), st.p(a0[0], a0[1], min(g0, voor))])
+    zc, rk = m["hoogte_klok_m"], m["klok_middellijn_m"] / 2
+    for mat, r, dd, nh in (("gietijzer", rk + 0.05, 0.03, 8), ("wijzerplaat_wit", rk, 0.05, 12)):
+        B.vlak(mat, [st.p(r * math.cos(2 * math.pi * k / nh), zc + r * math.sin(2 * math.pi * k / nh), d + dd) for k in range(nh)])
+    for hoek, lengte in ((60, 0.13), (84, 0.2)):   # even na enen, zoals op GN8177
+        c, s_ = math.cos(math.radians(hoek)), math.sin(math.radians(hoek))
+        B.vlak("gietijzer", [st.p(x * c - y * s_, zc + x * s_ + y * c, d + 0.06) for x, y in ((0, -0.01), (lengte, -0.006), (lengte, 0.006), (0, 0.01))])
+
+
+def _wand(B, st, u0, u1, d, m, top, stijlen):
+    """Wand met stenen plint, tussenregel en ramen. stijlen: [u, breedte] op het vlak."""
+    vloer, plint, regel = m["vloer_m"], m["hoogte_plint_m"], m["hoogte_tussenregel_m"]
+    _v(B, st, "baksteen", u0, u1, vloer, plint, d)
+    _bank(B, st, HOUT, u0, u1, plint, d - 0.08, d)
+    _v(B, st, "glas", u0, u1, plint, top, d - 0.08)
+    _v(B, st, HOUT, u0, u1, regel - 0.06, regel + 0.08, d - 0.02)
+    for u, b in stijlen:
+        _v(B, st, HOUT, u - b / 2, u + b / 2, plint, top, d)
+
+
+def _schoorsteen(B, m, zdak):
+    """Gemetselde schoorsteen met deksteen, smeedijzeren kroon en windvaan (GN1169-A)."""
+    r = m["schoorsteen_m"] / 2
+    w = math.sqrt(2)
+
+    def blok(mat, r0, z0, r1, z1):
+        B.ring(mat, 0, 0, r0 * w, z0, r1 * w, z1, 4, math.pi / 4, math.pi * 9 / 4)
+
+    kap, kroon, vaan, spits = m["schoorsteen_top_m"], m["kroon_top_m"], m["windvaan_m"], m["hoogte_spits_m"]
+    blok("lood", r + 0.1, zdak - 0.1 * 0.72, r + 0.02, zdak + 0.18)
+    blok("baksteen", r, zdak, r, kap - 0.26)
+    blok("natuursteen", r + 0.05, kap - 0.72, r, kap - 0.64)
+    blok("natuursteen", r, kap - 0.26, r + 0.08, kap - 0.22)
+    blok("natuursteen", r + 0.08, kap - 0.22, r + 0.1, kap)
+    B.vlak("natuursteen", [(x * (r + 0.1), y * (r + 0.1), kap) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    for k in range(4):
+        st = Stelsel((0, 0, 0), (math.cos(k * math.pi / 2), math.sin(k * math.pi / 2), 0))
+        _v(B, st, "roet", -0.065, 0.065, kap - 0.5, kap - 0.37, r + 0.004)
+        a = math.pi / 4 + k * math.pi / 2
+        rib = [(rr, kap + f * (kroon - kap)) for rr, f in ((0.26, 0), (0.32, 0.38), (0.27, 0.62), (0.09, 0.84), (0.015, 1))]
+        for (r0, z0), (r1, z1) in zip(rib[:-1], rib[1:]):
+            B.staaf("gietijzer", (r0 * math.cos(a), r0 * math.sin(a), z0), (r1 * math.cos(a), r1 * math.sin(a), z1), 0.016, 3)
+    B.staaf("gietijzer", (0, 0, kap), (0, 0, spits), 0.018, 3)
+    B.staaf("gietijzer", (-0.1, 0, kroon + 0.27), (0.1, 0, kroon + 0.27), 0.025, 3)
+    for s in (1, -1):   # vaan van twee kanten zichtbaar
+        p = [(0.004 * s, y, vaan + z) for y, z in ((-0.26, 0), (-0.14, -0.05), (0.2, -0.05), (0.2, 0.06), (-0.14, 0.06))]
+        B.vlak("gietijzer", p if s > 0 else p[::-1])
+
+
+def tramhuisje(B, m):
+    _materialen()
+    half, zg, zt = m["dakzijde_m"] / 2, m["hoogte_goot_m"], m["hoogte_top_m"]
+    helling = (zt - zg) / half
+    dw, w, d, b = m["wand_diepte_m"], m["wand_breedte_m"] / 2, m["portaal_diepte_m"], m["portaal_breedte_m"] / 2
+    top, zo, vloer = zg - 0.32, zg - 0.22, m["vloer_m"]
+    sch = m["schoorsteen_m"] / 2
+    schuin = (dw + w) / math.sqrt(2)          # afstand van de schuine hoekwand tot het midden
+    lang = (dw - w) / math.sqrt(2)            # halve lengte daarvan
+    for k in range(4):
+        a = -math.pi / 2 + k * math.pi / 2
+        st = Stelsel((0, 0, 0), (math.cos(a), math.sin(a), 0))
+        hoek = Stelsel((0, 0, 0), (math.cos(a + math.pi / 4), math.sin(a + math.pi / 4), 0))
+        if B.detail == 0:
+            for u0, u1, dd in ((-w, -b, dw), (b, w, dw), (-b, b, d)):
+                _v(B, st, HOUT, u0, u1, 0, zo, dd)
+            _wang(B, st, HOUT, -b, 0, zo, dw, d, False)
+            _wang(B, st, HOUT, b, 0, zo, dw, d, True)
+            _v(B, hoek, HOUT, -lang, lang, 0, zo, schuin)
+            B.vlak(PAN, [st.p(-half, zg, half), st.p(half, zg, half), (0, 0, zt)])
+            _v(B, st, "zink", -half, half, zo, zg, half)
+            z1 = zg + 1.05
+            g = half - (z1 - zg) / helling
+            B.vlak(HOUT, [st.p(-0.7, zg, half), st.p(0.7, zg, half), st.p(0.45, z1, half), st.p(-0.45, z1, half)])
+            B.vlak("zink", [st.p(-0.45, z1, half), st.p(0.45, z1, half), st.p(0.45, z1, g), st.p(-0.45, z1, g)])
+            B.vlak("zink", [st.p(0.7, zg, half), st.p(0.45, z1, g), st.p(0.45, z1, half)])
+            B.vlak("zink", [st.p(-0.7, zg, half), st.p(-0.45, z1, half), st.p(-0.45, z1, g)])
+            _v(B, st, "baksteen", -sch, sch, zt - 0.3, m["schoorsteen_top_m"], sch)
+            continue
+        # dakvlak met een uitsparing die de snijlijn met de boogkap volgt
+        n, dn = 1.22, d - 0.02
+        kap = [(u, half - (z - zg) / helling) for u, z in ((n, 3.68), (1.06, 3.80))] + [(0.97, dn)]
+        zs = zt - sch * helling
+        B.vlak(PAN, [st.p(-half, zg, half), st.p(-n, zg, half)] + [st.p(-u, zg + (half - g) * helling, g) for u, g in kap]
+               + [st.p(u, zg + (half - g) * helling, g) for u, g in kap[::-1]] + [st.p(n, zg, half), st.p(half, zg, half),
+                          st.p(sch, zs, sch), st.p(-sch, zs, sch)])
+        B.staaf("zink", hoek.p(0, zg + 0.02, half * math.sqrt(2)), hoek.p(0, zs + 0.02, sch * math.sqrt(2)), 0.05, 3)
+        for rechts in (False, True):
+            u0, u1 = (n, half) if rechts else (-half, -n)
+            _v(B, st, "zink", u0, u1, zo, zg, half)
+            B.vlak(HOUT, [st.p(u, z, dd) for u, z, dd in ((u1 if not rechts else u0, zo, half), (u1 if not rechts else u0, zo, d - 0.1),
+                          (u1 if not rechts else u0, zg + (half - d + 0.1) * helling, d - 0.1), (u1 if not rechts else u0, zg, half))][::-1 if rechts else 1])
+            _bank(B, st, HOUT, b if rechts else -3.0, half if rechts else -b, zo, 3.0, half, onder=True)
+        _portaal(B, st, m, zg, half, helling)
+        for u0, u1, stijl in ((-w, -b, -w + 0.06), (b, w, w - 0.06)):
+            _wand(B, st, u0, u1, dw, m, zo, [(stijl, 0.12)])
+        _wand(B, hoek, -lang, lang, schuin, m, zo, [(-lang + 0.05, 0.1), (-lang / 3, 0.08), (lang / 3, 0.08), (lang - 0.05, 0.1)])
+        _bank(B, hoek, HOUT, -lang + 0.1, lang - 0.1, vloer + 0.45, schuin, schuin + 0.42)
+        _v(B, hoek, HOUT, -lang + 0.1, lang - 0.1, vloer + 0.38, vloer + 0.45, schuin + 0.42)
+        # vrijstaande paal onder de dakhoek
+        p = m["paal_m"] * math.sqrt(2)
+        x, y, _ = hoek.p(0, 0, p)
+        for z0, z1, r0, r1 in ((vloer, zo - 0.32, 0.1, 0.1), (zo - 0.32, zo, 0.1, 0.3)):
+            B.ring(HOUT, x, y, r0 * math.sqrt(2), z0, r1 * math.sqrt(2), z1, 4, a + math.pi / 4, a + math.pi * 9 / 4)
+    if B.detail == 0:
+        return
+    _schoorsteen(B, m, zt - sch * helling)
+    # lage stoep onder het dak
+    s, r = m["stoep_zijde_m"] / 2, m["stoep_straal_m"]
+    rand = []
+    for k in range(4):
+        cx, cy = [(s - r) * f for f in ((1, 1), (-1, 1), (-1, -1), (1, -1))[k]]
+        rand += [(cx + r * math.cos(math.radians(h)), cy + r * math.sin(math.radians(h))) for h in (90 * k, 90 * k + 45, 90 * k + 90)]
+    B.vlak("trottoir", [(x, y, vloer) for x, y in rand])
+    for (x0, y0), (x1, y1) in zip(rand, rand[1:] + rand[:1]):
+        B.vlak("trottoir", [(x0, y0, 0), (x1, y1, 0), (x1, y1, vloer), (x0, y0, vloer)])
 
 
 def plaats_bij_spoor(B, begin, gegevens):
@@ -58,5 +240,5 @@ def plaats_bij_spoor(B, begin, gegevens):
 def bouw_tramhuisje(B, o):
     th = o["tramhuisje"]
     begin = B.merk()
-    tramhuisje(B, 0, 0, th["breedte_m"], th["diepte_m"], th["hoogte_goot_m"], th["hoogte_top_m"], th.get("overstek_m", 1.5))
+    tramhuisje(B, th)
     plaats_bij_spoor(B, begin, th)
