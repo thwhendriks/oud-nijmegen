@@ -85,3 +85,5 @@ eerder de onderkant.
 - Waaruit bestond Morley-steen precies, en welke kleur had die? Zie 0.3. Het Rotterdamsch Nieuwsblad van
   2-5-1894 noemt de vier vrijstaande zuilen "grijsgeel" (zie 0.2.8).
 - De muurzuilen staan op de foto's op y 1,39 en 13,81 m, op de tekening op 1,53 en 13,72 m. Het model volgt de tekening.
+- De kapitelen verschilden onderling: op F65730 en F65731 hangt aan de console van de zuil bij het plaatskaartenbureau
+  (x 5,13; y 10,43) een bladmasker met een slinger, op de zuil aan de pleinkant een rij parels. Het model heeft overal parels.
