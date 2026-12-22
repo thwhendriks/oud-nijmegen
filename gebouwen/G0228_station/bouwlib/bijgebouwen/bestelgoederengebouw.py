@@ -41,6 +41,7 @@ def bestelgoederengebouw(B, d):
     for x in z["dak"]["schoorstenen_x_m"]:
         dk.schoorsteen(B, x, z["dak"]["nok_m"][0], z["schoorsteen"])
     uitbouw(B, d)
+    gw.rek(B, i0, d["lengte"])
     ontdubbel(B)
 
 
@@ -138,11 +139,12 @@ def perrongevel(B, d):
     st = Stelsel((0, z["y_m"][1] - uit, 0), ACHTER)    # u = -x
     x0, x1 = z["x_m"]
     goot, fr, alle, vloer = d["goot_hoog_m"], d["fries_m"], d["banden_hoog_m"], d["perron_m"]
-    lijst = z["lijst_m"]
+    pl = z["perronlijst"]["profiel_m"]
+    lijst = [next(h for x, h in pl if x > -0.01), pl[-1][1]]      # hier komt de lijst gelijk met de lisenen, en de bovenkant
 
     def U(u):                                          # op het blad gemeten vanaf de noordgevel
         return u - x1
-    onderband = [alle[0], alle[1], [alle[2][0], lijst[0] + 0.02]]      # de derde verdwijnt bovenaan achter de lijst
+    onderband = [alle[0], alle[1], [alle[2][0], pl[0][1] + 0.02]]      # de derde verdwijnt bovenaan achter de lijst
     v = Vlak(B, st, -x1, -x0, 0, goot, onderband + [alle[5]])
     ld = z["laaddeur"] | p["laaddeur"]
     gaten = []
@@ -161,10 +163,10 @@ def perrongevel(B, d):
     dg._doorgang(B, st, U(g["u_m"]), 2.4, vloer - 0.02, 3.6, p["portaal_diep_m"], -0.23)
     onder = [(U(a), U(b)) for a, b in p["lisenen_onder_u_m"]]
     boven = [(U(a), U(b)) for a, b in p["lisenen_boven_u_m"]]
-    for a, b in onder:
-        gw.liseen(B, st, a, b, lijst[0] + 0.02, uit, onderband, d["voet_hoog_m"])
+    for a, b in onder:                                 # op de zuidhoek loopt de liseen langs de lijst door
+        gw.liseen(B, st, a, b, lijst[1] if b > -x0 - 0.1 else lijst[0], uit, onderband, d["voet_hoog_m"])
     for a, b in boven:                                 # boven de lijst staan er vier meer
-        B.sdoos(st, BAK, a, b, lijst[3], fr, 0, uit)
+        B.sdoos(st, BAK, a, b, lijst[1], fr, 0, uit)
         B.sdoos(st, STEEN, a - 0.004, b + 0.004, *alle[5], 0, uit + VLAK_BIJ)          # alleen de bovenste band loopt door
     B.sdoos(st, BAK, -x1, -x0, fr, goot - 0.4, 0, uit)
     gat_ = [(u - b / 2, u + b / 2) for u, b in gaten]
@@ -198,11 +200,13 @@ def perrongevel(B, d):
         c = a + (b - a) * i / n
         B.sdoos(st, BAK, c + (0.008 if n > 1 else 0), c + (b - a) / n - (0.008 if n > 1 else 0), k0, k1, 0, uit + h["uit_m"] * 0.55)
     gw.goot(B, st, -x1 + 0.25, -x0 - 0.32, goot, uit)
-    gw.tandlijst(B, st, -x1, -x0, lijst, uit, z["lijst_begin_m"])
-    cb, c0, c1 = z["console_m"]
-    for u in z["console_u_m"]:                         # hier loopt de liseen door de tandlijst heen
-        B.sdoos(st, BAK, U(u) - 0.21, U(u) + 0.21, lijst[0] - 0.02, lijst[3], 0, uit + 0.105)
-        gw.console(B, st, U(u), cb, c0, c1, uit + 0.105, 0.20)
+    w = z["wandconsole"]
+    us = [-gw.op_blad(d["lengte"], x) for x in w["x_m"]]
+    gw.tandlijst(B, st, -x1, max(us) - w["kapiteel_breed_m"] / 2, z["perronlijst"], uit, z["lijst_begin_m"])
+    for u, x in zip(us, w["x_m"]):
+        gw.wandconsole(B, st, u, w, uit)
+        if x in w["blok_x_m"]:                         # boven een laaddeur zit geen liseen: het kapiteel staat op een blok in de boog
+            B.sdoos(st, STEEN, u - w["kapiteel_breed_m"] / 2, u + w["kapiteel_breed_m"] / 2, w["blok_m"], w["kapiteel_m"][0][1], 0, uit, rug=False)
 
 
 # ---------------------------------------------------------------- D2.5 noordkop
