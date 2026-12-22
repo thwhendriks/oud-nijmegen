@@ -1,0 +1,14 @@
+{
+  "name": "station-three-gereedschap",
+  "private": true,
+  "type": "module",
+  "description": "Bouwt de three.js-kijker van het station (G0228) uit de uitvoer van bouw.py -- --three",
+  "dependencies": {
+    "three": "0.188.0",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "draco3dgltf": "1.5.7",
+    "meshoptimizer": "0.25.0"
+  }
+}

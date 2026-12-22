@@ -17,6 +17,7 @@ Opties na "--":
     --web                  bak en schrijf station_web.glb
     --fotos [NAAM,NAAM]    render de fotoreeks ([[foto]] in gebouw.toml): echte lens, scherptediepte
     --blend PAD            bewaar de scène als .blend (niet in git)
+    --three                buitenkant en hal samen voor de three.js-kijker (three/uit/, zie three/LOGBOEK_THREE.md)
 """
 import argparse
 import os
@@ -51,6 +52,7 @@ def opties():
     p.add_argument("--baksamples", type=int, default=None)
     p.add_argument("--bakschaal", type=float, default=1.0)
     p.add_argument("--fotos", nargs="?", const="alle", default=None)
+    p.add_argument("--three", action="store_true")
     a = p.parse_args(argv)
     a.alles = not argv
     return a
@@ -70,6 +72,9 @@ def main():
     from bouwlib import geo, station, omgeving, materialen, render
 
     a = opties()
+    if a.three:
+        from bouwlib import three_uitvoer
+        return three_uitvoer.maak(g, a, HIER)
     t0 = time.time()
     scene = render.leeg_scene()
     materialen.maak_alle(g.get("kleuren"), g.get("schil"), next(d for d in delen if d["naam"] == "luifel"))
