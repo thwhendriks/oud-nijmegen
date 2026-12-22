@@ -51,8 +51,9 @@ aan de oostkant van het gebouw, dus oost is −Y.
 - **Dak:** F33007 laat dakpannen zien. Op beide nokeinden staat een witte pijp van ruim een meter.
 - **Niet het wachtlokaal van de M.B.S.** F97122 toont dat wachtlokaal in het zuidplantsoen, bij de kiosk van
   [E5](../E5_straatmeubilair/README.md). Waarneming WE3 in [E3.2](E3.2_gebouw.md) gaat dus niet over dit gebouw.
-- **Beplanting:** een grote ronde struik of boom achter het platte dak, een boog van zo'n vijftien spitse
-  coniferen achter het hokje en één grote kegel bij de kopgevel.
+- **Beplanting:** een grote, donkere boom of heester achter het platte dak met de kroon tot bijna op de grond, een lagere
+  struik ernaast, een boog van circa 28 slanke, spitse coniferen achter en naast het hokje en één brede conifeer bij de kopgevel.
+- **Grond onder de coniferen:** op 809779 net zo licht als de stoep. Het gras begint pas aan de buitenkant van de boog.
 
 ### Hoe er gemeten is
 
@@ -71,6 +72,32 @@ GN285 is achteraf gepast op elf punten van het paviljoen. De camera komt uit op 
 hoog, ter hoogte van het Oranje Hotel. De rest is 20,5 px op 4872 px breed, ofwel circa 0,25 m bij de kopgevel. Daarna zijn
 de breedte van de vleugel, de plint en de hoogte van de vensters bijgesteld.
 
+### Beplanting nagetrokken
+
+*22-12-2026.* Elke plant is opnieuw op 809779 gelegd, en de boom ook op F58063.
+
+| Plant | Was | Is | Hoe |
+|---|---|---|---|
+| Coniferen bij het hokje | 19, straal 0,65 tot 0,75 m, te ver naar achteren | 28, straal 0,43 tot 0,52 m, hoogte 1,4 tot 2,5 m | top en voet op 809779, breedte bijgesteld op het beeld |
+| Boom | (39,2; −14,5), 5,9 m hoog | (38,5; −14,2), 6,3 m hoog, kroon 6 m breed | midden en top op beide foto's samen, rest tot 1,5 px |
+| Struik naast de boom | ontbrak | (43,4; −14,4), 2,1 m hoog | omtrek op 809779 |
+| Brede conifeer | kegel, straal 1,7 m | bollere vorm, 3,5 m breed, 4,0 m hoog | omtrek op 809779, controle op GN285 |
+| Noordelijk gazon | tot onder de coniferen | binnenrand langs de coniferen, noordwesthoek ronder | grasrand op 809779 |
+
+Van de achterste dertien coniferen is alleen de top te zien. Hun hoogte (2,0 tot 2,5 m) is aangenomen naar de voorste rij en
+bepaalt mee waar ze staan.
+
+### Soorten
+
+Geen bron noemt de soorten (C).
+
+| Plant | Gelezen als | Zekerheid | Waaraan te zien |
+|---|---|---|---|
+| Boog bij het hokje | slanke conifeer, bijvoorbeeld levensboom of schijncipres | conifeer vrij zeker | smalle, spitse kegels tot aan de grond, donker (809779) |
+| Bij de kopgevel | brede, dichte conifeer, bijvoorbeeld taxus of schijncipres | conifeer vrij zeker | gesloten, bolle kegel (809779, GN285) |
+| Boom achter het dak | loofboom of grote heester | soort onbekend | donkere koepel tot bijna op de grond (809779, F58063) |
+| Struik ernaast | wintergroene heester | mogelijk | donker en dicht (809779) |
+
 ## Het model nu
 
 Gebouwd in #70: `bouwlib/omgeving/noordeiland.py`, maten in `gebouw.toml` onder `[omgeving.noordeiland]`.
@@ -80,8 +107,10 @@ Gebouwd in #70: `bouwlib/omgeving/noordeiland.py`, maten in `gebouw.toml` onder 
 - **Paviljoen:** vleugel met schilddak, witte goot en pijpen, portiek met penanten en bord, achterbouw met plat dak
   en brede witte daklijst, vensters met kozijnen en stijlen.
 - **Hokje:** dicht volume met overstekend wit dak en twee donkere openingen.
-- **Beplanting:** één boom, één grote en negentien kleine kegels.
-- **Driehoeken:** 3.554 op detail 1 en 2, 2.552 op detail 0 (budget 8.000). Op detail 0 vervallen de kozijnen en stijlen.
+- **Beplanting:** één boom, één struik, één brede en 28 slanke coniferen. De boog staat op een bed van lichte grond.
+- **Plantmodellen:** in de renderscène komen op deze plekken de modellen van E2 (#69), en op de gazons losse grassprieten.
+  Daarvoor moet #69 zijn samengevoegd. Zonder #69 staan er eenvoudige, hoekige vormen, net als altijd in de GLB en het webmodel.
+- **Driehoeken:** 3.611 op detail 1 en 2, 2.609 op detail 0 (budget 8.000). Op detail 0 vervallen de kozijnen en stijlen.
 - **Niet in deze taak:** de lichtmast en de spandraadmast op dit eiland horen bij #73 en #71.
 
 ## Interpretatie
@@ -97,6 +126,7 @@ Allemaal betrouwbaarheid C:
 - **Het hokje.** De voet zit op 809779 deels achter het platte dak. Plaats en hoogte (2,4 m) zijn geschat.
 - **De achterbouw** achter de zichtbare pui, en de lichte plek naast de struik (X 33 tot 36, Y −14 tot −17). Die is als
   bestrating gelezen; een laag plat dakje kan ook.
+- **De plantsoorten**, de hoogte van de achterste coniferen en de lichte grond eronder. Die is als zand of fijn grind gelezen.
 - **De ruitjes** boven de brede vensters: zes per venster, geteld op GN285.
 
 ## Onderdelen

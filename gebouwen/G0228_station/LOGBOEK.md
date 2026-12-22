@@ -1413,3 +1413,23 @@ van het station en het hokje zijn interpretatie (C).
 gebouwd met de branch van #69 geeft geen botsing. Blender 5.3.1 op Metal:
 bouw 4,9 s, beelden 28 tot 91 s, bakken 97 s. Volgende stap is
 beoordeling van het paviljoen en het eiland.
+
+### #70 · Beplanting van het noordeiland (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker is de beplanting nagegaan en op dezelfde manier
+vervangen als bij #69. Elke plant is teruggerekend uit 809779. De
+negentien kleine kegels stonden te ver naar achteren en waren te breed. Er
+staan nu 28 slanke coniferen in een boog, met een struik erbij die nog
+ontbrak. De boom is 0,7 m verschoven en 6,3 m hoog. De grote conifeer bij de
+kopgevel is boller. Het gras loopt niet meer onder de coniferen door: daar ligt
+op de foto lichte grond.
+
+Soorten staan in geen bron en zijn C, zie de tabel in het
+[dossier E3](boom/E_omgeving/E3_noordeiland/README.md). Van de achterste
+dertien coniferen is alleen de top te zien; hun hoogte is aangenomen.
+
+De plantmodellen en de grassprieten komen uit #69. Zonder die branch bouwt
+het eiland met eenvoudige vormen. 3.611
+driehoeken op detail 2, budget 8.000. Een webproef met alle zes branches van
+de omgeving samen telt 245.692 driehoeken op het scherm. Volgende stap is
+beoordeling van de beplanting.

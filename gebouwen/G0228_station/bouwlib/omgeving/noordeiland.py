@@ -11,7 +11,7 @@ from .plein import _eiland, _lijn
 
 
 def _groen(naam, donker, licht, grof, fijn, relief):
-    """Gras of blad in twee groentinten met reliëf, gelijk aan de plantsoenen van E2."""
+    """Gras, blad of grond in twee tinten met reliëf, gelijk aan de plantsoenen van E2."""
     if naam in bpy.data.materials:
         return
     m, k, b = _basis(naam)
@@ -28,7 +28,8 @@ def _groen(naam, donker, licht, grof, fijn, relief):
 
 def _materialen():
     """Kleuren zijn keuzes: alle bronnen zijn zwart-wit."""
-    _groen("noord_gras", (0.024, 0.042, 0.013, 1), (0.052, 0.075, 0.026, 1), 0.35, 11.0, 0.02)
+    _groen("noord_gras", (0.017, 0.031, 0.009, 1), (0.056, 0.078, 0.025, 1), 0.33, 42.0, 0.008)
+    _groen("noord_grond", (0.19, 0.165, 0.125, 1), (0.33, 0.295, 0.23, 1), 0.8, 30.0, 0.01)
     _groen("noord_loof", (0.007, 0.013, 0.005, 1), (0.046, 0.066, 0.022, 1), 0.9, 4.5, 0.35)
     _groen("noord_naald", (0.005, 0.010, 0.006, 1), (0.020, 0.036, 0.018, 1), 1.5, 8.0, 0.12)
     for naam, kleur, ruw in (("venster_wit", (0.60, 0.59, 0.53, 1), 0.35), ("dakleer", (0.085, 0.080, 0.072, 1), 0.9)):
@@ -53,6 +54,27 @@ def _klont(B, materiaal, x, y, z, straal, hoogte, vorm, seg, lagen, ruis):
             for vlak in (((a[k], a[j], b[j]), (a[k], b[j], b[k])) if i % 2 else ((a[k], a[j], b[k]), (a[j], b[j], b[k]))):
                 if (vlak[1] - vlak[0]).cross(vlak[2] - vlak[0]).length > 1e-6:
                     B.vlak(materiaal, vlak)
+
+
+def _plant(B, modellen, soort, tekenen, x, y, z, h, r):
+    """Tekent een lichte plant. Met de plantmodellen van E2 (bomen.py) komt in de renderscène op deze plek een model;
+    de lichte plant staat dan in het bouwdeel "beplanting", dat daar uit beeld gaat. In het webmodel hoort hij bij de stoffering."""
+    terug = B.v
+    if modellen:
+        B.plantplekken = getattr(B, "plantplekken", [])
+        B.plantplekken.append((soort, x, y, z, h, r))
+        B.kies("stoffering" if getattr(B, "web", False) else "beplanting")
+    tekenen(B, x, y, z, h, r)
+    B.v = terug
+
+
+def _conifeer(B, x, y, z, h, r):
+    groot = r > 1
+    _klont(B, "noord_naald", x, y, z, r, h, "kegel", 12 if groot else 6, 7 if groot else 3, 0.12)
+
+
+def _struik(B, x, y, z, h, r):
+    _klont(B, "noord_loof", x, y, z - 0.2 * h, r, 1.2 * h, "bol", 8, 4, 0.15)
 
 
 def _boom(B, x, y, z, h, r):
@@ -184,8 +206,14 @@ def bouw_noordeiland(B, o):
             B.vlak("noord_gras", [(*p, stoep), (*q, stoep), (*q, gras), (*p, gras)])
     _paviljoen(B, d["paviljoen"], stoep)
     _hokje(B, d["paviljoen"], stoep)
+    hoeken = d["grond_m"]
+    naad = (*((p + q) / 2 for p, q in zip(hoeken[0][:2], hoeken[-1][:2])), 0)
+    B.vlak("noord_grond", [(*p, stoep + 0.01) for p in _lijn([naad, *hoeken, naad])[:-1]])
+
     x, y, h, r = d["boom_m"]
-    _boom(B, x, y, stoep, h, r)
-    for x, y, h, r in d["kegels_m"]:
-        groot = r > 1
-        _klont(B, "noord_naald", x, y, gras, r, h, "kegel", 12 if groot else 7, 7 if groot else 4, 0.12)
+    B.vlak("noord_grond", [(x + d["boomspiegel_m"] * math.cos(a), y + d["boomspiegel_m"] * math.sin(a), stoep + 0.01) for a in (math.pi * k / 8 for k in range(16))])
+    modellen = "struiksoorten" in o
+    _plant(B, modellen, "noordeiland", _boom, x, y, stoep, h, r)
+    for soort, tekenen, plekken in (("wintergroen", _struik, [d["struik_m"]]), ("conifeer_breed", _conifeer, [d["conifeer_m"]]), ("conifeer_slank", _conifeer, d["coniferen_m"])):
+        for x, y, h, r in plekken:
+            _plant(B, modellen, soort, tekenen, x, y, gras if soort == "conifeer_breed" else stoep, h, r)
