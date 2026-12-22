@@ -893,6 +893,26 @@ rooilijn_m = [
   [-11.06, -66.5, 0], [-3.6, -118.0, 0], [5.79, -182.4, 0],
 ]
 
+# Verlaagde band en inrit voor de poort van het Oranje Hotel. band_x_m: de band daalt van volle hoogte naar laag_m en stijgt weer.
+[omgeving.straten.blok.inrit]
+bronnen = ["GN5834", "GN5835"]
+methode = """
+Beide foto's teruggerekend naar het grondvlak. Het donkere opstaande vlak van de band wordt smaller vanaf X 14,0 en is weg
+bij X 12,0 (GN5834) en 11,9 (GN5835). Aan de tuinkant verdwijnt het bij X 4,8 en 5,3; de lichte tegels eindigen daar ook
+(X 5,1 tot 5,3). Langs het hek ligt een strook met een rand, 0,55 m breed bij de hoek en 0,35 m bij de poort (GN5834).
+Rechts ligt een smalle donkere naad los in de bestrating: van (11,7; -67,3) naar (14,4; -71,1) op GN5834, van (11,9; -67,1)
+naar (15,7; -73,4) op GN5835, 0,055 tot 0,08 m breed. Mogelijk een gootje; wat het is, is niet te zien (C).
+Geschat (C): de hoogte van de verlaagde band en de strook, het begin van de daling aan de tuinkant (even lang als aan de andere
+kant) en de gelijkmatige helling tot de poort.
+"""
+betrouwbaarheid = "B"
+band_x_m = [13.8, 11.9, 5.0, 2.6]
+laag_m = 0.02
+strook_m = 0.45
+naad_m = [[11.8, -67.2], [14.4, -71.1]]
+naad_breedte_m = 0.06
+poort_m = [[9.1, -74.3], [13.8, -73.9]]
+
 [[omgeving.straten.blok]]
 naam = "Bouwblok tussen Bottendaal en singel"
 code = "E6.1, E6.2, E6.4"

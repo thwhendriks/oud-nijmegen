@@ -31,13 +31,16 @@ def _lijn(hoeken):
 
 
 def _dek(B, materiaal, lijn, z):
-    B.vlak(materiaal, [(x, y, z) for x, y in lijn])
+    """Een vlak dek. Met een lijst hoogten, een per punt, loopt het af."""
+    hoogten = z if isinstance(z, list) else [z] * len(lijn)
+    B.vlak(materiaal, [(x, y, k) for (x, y), k in zip(lijn, hoogten)])
 
 
-def _opstand(B, p, q, h, weg=0.0):
-    B.vlak("bandvoet", [(*p, 0), (*q, 0), (*q, h), (*p, h)])
+def _opstand(B, p, q, h, weg=0.0, h_eind=None):
+    k = h if h_eind is None else h_eind
+    B.vlak("bandvoet", [(*p, 0), (*q, 0), (*q, k), (*p, h)])
     eind = weg + math.dist(p, q)
-    _langs_band(B, [(weg, -h), (eind, -h), (eind, 0), (weg, 0)])
+    _langs_band(B, [(weg, -h), (eind, -k), (eind, 0), (weg, 0)])
 
 
 def _langs_band(B, uv):
@@ -53,7 +56,8 @@ def bandsleutel(pts):
 
 
 def _band(B, buiten, breedte, h):
-    """Leg de band links van de buitenlijn en geef de rand van het tegelwerk terug."""
+    """Leg de band links van de buitenlijn en geef de rand van het tegelwerk terug. h is een hoogte, of een lijst per punt."""
+    z = h if isinstance(h, list) else [h] * len(buiten)
     normalen = [_links((b - a).normalized()) for a, b in zip(buiten, buiten[1:])]
     binnen = [buiten[0] + breedte * normalen[0]]
     for p, a, b in zip(buiten[1:], normalen, normalen[1:]):
@@ -63,9 +67,9 @@ def _band(B, buiten, breedte, h):
     weg = 0.0
     for i, (p, q) in enumerate(zip(buiten, buiten[1:])):
         s = (q - p).length
-        _dek(B, "trottoirband", [p, q, binnen[i + 1], binnen[i]], h)
+        _dek(B, "trottoirband", [p, q, binnen[i + 1], binnen[i]], [z[i], z[i + 1], z[i + 1], z[i]])
         _langs_band(B, [(weg, 0), (weg + s, 0), (weg + s, breedte), (weg, breedte)])
-        _opstand(B, p, q, h, weg)
+        _opstand(B, p, q, z[i], weg, z[i + 1])
         weg += s
     return binnen
 

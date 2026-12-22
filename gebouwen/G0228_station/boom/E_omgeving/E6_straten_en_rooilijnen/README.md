@@ -69,7 +69,11 @@ helderheid dwars op elke straat gemeten, om de 0,5 m, met de mediaan over de len
   de inventaris.
 - In de bocht van het voorplein naar de Spoorstraat volgt de band F58063. Hij ligt daar op circa 0,9 m uit het hart van het
   binnenste spoor (B).
-- 1.652 driehoeken, op elk detailniveau gelijk (budget 5.000).
+- Voor de poort van het Oranje Hotel ligt een inrit, gemeten op GN5834 en GN5835. De band zakt van X 13,8 tot 11,9 en is
+  aan de tuinkant bij X 5,0 weer zichtbaar (B). Langs het hek ligt een strook van 0,45 m die hoger blijft. In de inrit ligt een
+  donkere naad van 3,9 bij 0,06 m; op beide foto's valt het begin binnen 0,25 m op dezelfde plek. De hoogte van de verlaagde
+  band (2 cm) en de helling zijn geschat (C).
+- 1.680 driehoeken, op het hoogste detailniveau 1.718 (budget 5.000).
 - Afwijking tussen de rooilijn en de rand op de luchtfoto van 1936, per stuk van circa 25 m: meestal 0 tot 1 m. In
   het zuiden van Bottendaal 1,8 m. Voorbij Y −125 ligt op de Spoorstraat (tot 3 m) de schaduw van de huizen
   over de lijn. De rand van het groen in het noorden (geen rooilijn) wijkt tot 3 m af, omdat 809779 en 1936 daar
@@ -100,7 +104,9 @@ helderheid dwars op elke straat gemeten, om de 0,5 m, met de mediaan over de len
 
 ## Open vragen
 
-- Bij de poort van het Oranje Hotel is de band op GN5834 verlaagd of onderbroken (inrit). In het model loopt hij door.
+- Waarmee was de inrit van het Oranje Hotel bestraat? Op GN5834 en GN5835 is hij donkerder dan de tegels voor de tuin en gladder
+  dan de keien. De stenen zijn niet te onderscheiden. In het model liggen er tegels (C).
+- Wat is de smalle donkere naad in die inrit? Mogelijk een gootje.
 - Hoe liepen de rooilijnen in 1935-1939 precies? Het model volgt de luchtfoto van 1936. Een gemeentekaart 1:1000 of een
   kadastrale kaart uit de jaren dertig is nog niet gevonden.
 - In Bottendaal liggen band en haag op 809779 en 959-3201 ongeveer 2 m oostelijker dan op de luchtfoto van 1936.

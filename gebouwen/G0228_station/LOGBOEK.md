@@ -1461,3 +1461,13 @@ een spoor, dat niet in het model zit.
 0,50-0,60. De voegen zijn donkerder, elke steen wordt naar de rand donkerder en de keien verschillen iets meer in hoogte en stand.
 Een dieper reliëf (12 mm) maakte de keien bol, anders dan op GN5835, en is teruggebracht naar 9,5 mm. Toets vanaf HUA 161890:
 tegels 1,25 maal zo licht als keien in het droge model, 1,20 op de foto. Aantal driehoeken en webmodel gelijk gebleven.
+
+**Nagekomen op verzoek van de gebruiker: de inrit van het Oranje Hotel.** GN5834 en GN5835 zijn teruggerekend naar het grondvlak.
+De band zakt van X 13,8 tot 11,9 naar 2 cm en komt aan de tuinkant tussen X 5,0 en 2,6 weer omhoog. Het trottoir loopt vanaf
+daar op naar de poort. Langs het hek blijft een strook van 0,45 m op hoogte. Een donkere lijn rechts in de inrit was in een eerste
+versie een opstaande rand. Hij eindigt op beide foto's los in de bestrating, dus nu is het een naad van 6 cm. Geschat (C): de
+hoogte van de verlaagde band, de helling en het begin van de daling aan de tuinkant. De steensoort is niet te lezen: er liggen
+tegels. Getest op detail 0, 1 en 2; alle taken van E samen 297.910 driehoeken, het webmodel 249.211.
+
+Gezien, niet verwerkt: op beide foto's staat in de bocht naar de Spoorstraat een lantaarn, op GN5834 bij X 14,0 en Y -67,7. Hij
+zit niet in het model en hoort bij #73.
