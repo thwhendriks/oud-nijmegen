@@ -1239,6 +1239,15 @@ lijnen liggen. Dat is twaalf ronden gedaan, ook voor kleine onderdelen: aanzetst
 pinakels, de fontein en de pomp. De afwijking is nu doorgaans hoogstens 0,05 m, ongeveer de tekenfout van het blad. Daarna is een
 camera gepast op de daken van HUA 809779 (1935, restfout ca. 2 px) en is de render over de luchtfoto gelegd.
 
+**Lengte.** Het blad is in de lengte 1,8% te kort. De lage kap (C1.4) steunt op vier plekken op deze gevel. Die staan volgens de maatcijfers op
+959-3216 10,00 m uit elkaar, op het blad 9,81 tot 9,87 m. De maten in `gebouw.toml` blijven die van het blad; `gevelwerk.rek()` zet ze om. De
+steunpunten en de noordgevel vallen daarna binnen 0,05 m. De zuidgevel komt op X −95,54; 3,70 + 5,655 m vanaf de kolom op −105 geeft −95,65.
+De hoogten kloppen wel met doorsnede EE.
+
+**Aansluiting op de lage kap.** De stenen wandconsoles en de tandlijst horen bij dit gebouw, de ijzeren liggers en de goot bij de kap (C1.4).
+Lijst en consoles volgen nu het profiel van doorsnede EE (959-3221). De bovenste lijnen op 959-3214 zijn de goot van de kap; die waren eerst als
+steen gebouwd.
+
 **Vorm.** De kam op de nok is een patroon van een hoge en een lage bloem dat zich elke 0,59 m herhaalt (idee van de gebruiker).
 Ook het fries is één uitgewerkt boogje dat zich herhaalt. Op 11x vergroting blijken die boogjes spits te zijn, niet rond.
 
@@ -1263,7 +1272,7 @@ glas. De boogopening in de kop van de strook is een blinde nis. Bij de naad in h
 **Dubbele vlakken.** Waar lisenen en plinten van twee gevels op een hoek samenkomen, lagen vlakken op elkaar. In de render werden dat
 zwarte vlekken. `ontdubbel.py` ruimt ze op (11,4 m² teruggebracht tot 0,2 m², alleen nog in klein ijzerwerk).
 
-**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 25.903, detail 2: 82.566, webmodel: 38.872 (budget
+**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 26.049, detail 2: 83.838, webmodel: 39.018 (budget
 40.000). GN8177 verandert niet, het gebouw valt daar buiten beeld.
 
 **Open.** Perrongevel op Y 28,64 (doorsnede EE) of 28,9 (situatie); de luchtfoto beslist het niet. Goten en pinakelkappen zijn op de foto's

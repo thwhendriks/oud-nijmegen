@@ -23,7 +23,7 @@ en een aanbouw met Bergplaats, Kommiezen en Controleur.
 | HUA 959-3201 (situatie) | 1:200 (29,5 px/m) | ligging en indeling | x 900-2900, y 2050-2950 |
 
 Let op: blad 959-3214 is uit twee stukken samengesteld. Er loopt een naad bij x ≈ 4065-4110 (door het
-Hoofdportaal in plattegrond, voorgevel en perrongevel). Er ontbreekt geen strook: het stramien van 3,27 m loopt over de naad door.
+Hoofdportaal in plattegrond, voorgevel en perrongevel). Er ontbreekt geen strook: het stramien loopt over de naad door.
 
 **Meetwaarschuwing 959-3201:** het blad is 0,93 graden gedraaid; de modelcoördinaten hieronder zijn
 gecorrigeerd volgens de formule in [D](../README.md).
@@ -48,8 +48,8 @@ Geen foto van dichtbij gevonden. De voorgevel ligt in de jaren dertig deels acht
 
 | Gegeven | Waarde | Bron | Betr. |
 |---|---|---|---|
-| Lengte | 36,90 m: zaal 33,27 m en strook 3,63 m | 959-3214; 959-3201 geeft 36,8 m | A |
-| Ligging | X −94,90..−58,00; Y 15,71..28,64; pakketpost tot Y 8,77 | 959-3217, 959-3214, 959-3221 EE | A/B |
+| Lengte | 37,56 m: zaal 33,87 m en strook 3,70 m. Blad 959-3214 geeft 36,90 m en is 1,8% te kort: de steunpunten van de lage kap staan daar 9,81-9,87 m uit elkaar en volgens de maatcijfers 10,00 m | 959-3214 en 959-3216; 959-3201 geeft 36,8 m | A |
+| Ligging | X −95,54..−57,98; Y 15,71..28,64; pakketpost tot Y 8,77 | 959-3216, 959-3217, 959-3214, 959-3221 EE | A/B |
 | Perrongevel | Y 28,64: de lage kap rust daar op een wandconsole 0,18 m uit de muur, op +4,51; het perron is daar 8,73 m breed | HUA 959-3221 doorsnede EE | A/B |
 | Oostwand | in lijn met de zuidgevel van het hoofdgebouw | 959-3201 | A |
 | Goot | zaal en pakketpost 7,47 m; strook en aanbouw 4,88 m | 959-3214 | A |
