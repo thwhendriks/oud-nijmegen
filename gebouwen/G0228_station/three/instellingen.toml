@@ -3,6 +3,9 @@
 # maten en bronnen blijven in gebouw.toml en interieur.toml.
 
 [licht]
+# Zones met lichtlagen: het hemellicht en het weerkaatste zonlicht apart gebakken, zodat de kijker van zonnig
+# naar bewolkt kan schuiven. Kost een tweede bak en een tweede lichtkaart per groep.
+lagen = ["binnen", "buiten"]
 # Lichtkaart: pixels per meter. Het zonlicht komt live in de kijker; in de lichtkaart staat alleen
 # hemellicht en weerkaatst licht (ook van de zon), en dat verloopt zacht.
 lm_px_per_m_buiten = 7.0
@@ -84,11 +87,19 @@ luifeldak = 120.0
 [glas]
 materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas"]
 
+[detail]
+# Detailniveaus per blok (gereedschap/niveaus.mjs en web/niveaus.js), voor groepen met licht per hoekpunt.
+min_driehoeken = 2000     # kleinere groepen gaan heel mee
+blok = 128                # driehoeken per blokje
+fijnste_fout_mm = 0.4     # het fijnste niveau mag zoveel van het model afwijken: haalt overbodige driehoeken weg
+fijnste_fout_licht_mm = 3.0
+fout_px = 1.0             # de kijker tekent zo grof dat de afwijking kleiner blijft dan dit, in pixels van het scherm
+fout_px_licht = 1.5
+
 [inklap_vol]
-# Het beeldhouwwerk van de hal komt twintig (leeuwenkop) en zestien keer (voluut) terug, elk 36.616 en
-# 18.846 driehoeken: meer dan een scherm laat zien. Vooraf vereenvoudigd, ook in de volle versie.
-masker = 0.25
-voluut = 0.35
+# Hier kan beeldhouwwerk vooraf vereenvoudigd worden (naam = deel van de driehoeken). Nu leeg: de leeuwenkoppen
+# (20 x 36.616 driehoeken) en voluten (16 x 18.846) gaan heel mee. pak.mjs maakt er detailniveaus van, en de
+# kijker tekent alleen zo fijn als het scherm laat zien ([detail]).
 
 [weglaten]
 # Ruimtes die vanuit de hal en van buiten niet te zien zijn.
@@ -97,7 +108,7 @@ binnen = ["wachtkamer", "buffet"]
 [licht_versie]
 # De lichte versie voor telefoons: snijwerk en smeedwerk vereenvoudigd, texturen kleiner.
 inklap_vc = 0.35
-inklap_vc_groot = 0.2
+inklap_vc_groot = 0.1     # van het hele snijwerk; samen met de blokken blijft de telefoon op ongeveer 0,5 miljoen
 tegel_px = 512
 lm_deel = 2
 

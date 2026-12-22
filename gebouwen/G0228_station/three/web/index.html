@@ -73,11 +73,17 @@
   .groot .dicht, .toneel.vol .groot .open { display: none; }
   .toneel.vol .groot .dicht { display: block; }
 
-  .paneel { position: absolute; left: 10px; bottom: 10px; right: 10px; max-width: 350px; pointer-events: none; }
+  .paneel { position: absolute; left: 10px; bottom: 10px; right: 10px; max-width: 470px; pointer-events: none; }
+  .paneel .legenda { max-width: 350px; }
   .paneel > * { pointer-events: auto; }
   .knop { min-height: 44px; padding: 0 16px; border: 1px solid var(--inkt); background: rgba(214, 213, 208, .94); color: var(--inkt); font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; transition: transform 120ms var(--ease-out), background-color 150ms ease, color 150ms ease; }
   .knop:active { transform: scale(.97); }
   .knop[aria-pressed="true"] { background: var(--inkt); color: var(--blad); }
+  .knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
+  .weer { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid var(--inkt); background: rgba(214, 213, 208, .94); font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; }
+  .weer input { appearance: none; -webkit-appearance: none; width: 96px; height: 42px; margin: 0; background: linear-gradient(var(--inkt), var(--inkt)) center / 100% 1px no-repeat; cursor: pointer; touch-action: none; }
+  .weer input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
+  .weer input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
   .legenda { list-style: none; margin: 0 0 8px; padding: 10px 12px 11px; background: rgba(214, 213, 208, .96); border: 1px solid var(--lijn); font-size: .84rem; line-height: 1.35; transform-origin: 0 100%; opacity: 0; transform: translateY(6px) scale(.98); visibility: hidden; transition: opacity 130ms ease, transform 130ms var(--ease-out), visibility 0s 130ms; }
   .legenda[data-open] { opacity: 1; transform: none; visibility: visible; transition: opacity 200ms ease, transform 200ms var(--ease-out), visibility 0s; }
   .legenda li { display: flex; gap: 8px; align-items: baseline; }
@@ -213,7 +219,10 @@
       <li><span class="vlak" style="background:var(--c)"></span><span><b>C</b> afgeleid uit kaart, stijl en buurdelen</span></li>
       <li><span class="vlak" style="background:var(--o)"></span><span>omgeving: plein, bestrating, bomen</span></li>
     </ul>
-    <button class="knop" id="betr" type="button" aria-pressed="false">Betrouwbaarheid</button>
+    <div class="knoppen">
+      <label class="weer"><span>Zonnig</span><input type="range" id="weer" min="0" max="100" step="1" value="0" aria-label="Weer, van zonnig naar bewolkt"><span>Bewolkt</span></label>
+      <button class="knop" id="betr" type="button" aria-pressed="false">Betrouwbaarheid</button>
+    </div>
   </div>
 </div>
 <p class="hulp"><span class="vinger">Veeg opzij om rond te kijken, tik op de grond om erheen te lopen. In volledig scherm kijk je ook omhoog en knijp je om in te zoomen.</span><span class="muis">Sleep om rond te kijken, klik op de grond om erheen te lopen, scrol om in te zoomen. Pijltjes of WASD lopen ook.</span></p>
@@ -263,9 +272,9 @@
 
   <section>
     <h2 class="maat">Wat je ziet <span class="waarde">tweede versie, three.js</span></h2>
-    <p>Hetzelfde model als de eerste versie, uit dezelfde bouwcode en maten. De zon staat waar ze op de renders staat en werpt echte schaduwen, ook door de ramen op de tegelvloer van de hal. Het licht dat de hemel geeft en dat van muren en bestrating terugkaatst, is vooraf in Blender uitgerekend. Baksteen, natuursteen, leien en hout hebben hun eigen fijne reliëf en glans, uit dezelfde procedurele materialen als de renders.</p>
+    <p>Hetzelfde model als de eerste versie, uit dezelfde bouwcode en maten. De zon staat waar ze op de renders staat en werpt echte schaduwen, ook door de ramen op de tegelvloer van de hal. Het licht dat de hemel geeft en het zonlicht dat van muren en bestrating terugkaatst, zijn vooraf in Blender uitgerekend, elk apart. Daardoor kan de schuif onder het beeld van een zonnige naar een bewolkte ochtend, ook in de hal. Bij bewolking kloppen de hoeveelheid en de kleur van het licht, volgens standaardformules voor daglicht; de verdeling over de lucht blijft die van de heldere ochtend. Baksteen, natuursteen, leien en hout hebben hun eigen fijne reliëf en glans, uit dezelfde procedurele materialen als de renders.</p>
     <p>De klok op de luifel loopt op de tijd in Nijmegen; de minuutwijzer verspringt elke minuut, zoals een stationsklok. In het model staan de wijzers op één uur.</p>
-    <p>De wachtkamer en het buffet zijn weggelaten: ze zijn van buiten en vanuit de hal niet te zien. Het snijwerk en de kapitelen van de hal zijn vereenvoudigd, op telefoons meer dan op een computer.</p>
+    <p>De wachtkamer en het buffet zijn weggelaten: ze zijn van buiten en vanuit de hal niet te zien. Het snijwerk en de kapitelen van de hal zitten er op een computer helemaal in. De kijker tekent ze in blokjes, dichtbij fijn en veraf grof, zodat het verschil op het scherm niet te zien is. Op telefoons zijn ze vooraf vereenvoudigd.</p>
     <p class="klein">Niets is mooier of rijker gemaakt dan de bronnen toelaten: de knop <i>Betrouwbaarheid</i> kleurt elk deel naar hoe zeker het is.</p>
   </section>
   <section>

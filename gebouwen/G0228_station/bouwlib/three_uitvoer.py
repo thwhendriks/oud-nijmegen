@@ -4,6 +4,8 @@ Aanpak (zie three/LOGBOEK_THREE.md):
 - De zon komt live in de kijker, met echte schaduwen. Gebakken wordt alleen wat de browser niet zelf
   kan uitrekenen: het licht van de hemel en al het weerkaatste licht (ook dat van de zon), per
   materiaal in een lichtkaart (grote vlakken) of per hoekpunt (snijwerk, smeedwerk, kleine vlakken).
+  Voor de zones in [licht] lagen staan het licht van de hemel en het weerkaatste zonlicht elk in een eigen
+  laag: de kijker mengt ze, van zonnig naar bewolkt.
 - Het materiaal zelf komt uit herhalende detailtexturen (kleur, reliëf, ruwheid), op een vlak gebakken
   uit dezelfde procedurele materialen als de renders, en naadloos gemaakt. Grote verschillen (roet,
   aanslag, herstelde plekken) zitten als verhouding in de lichtkaart.
@@ -267,8 +269,45 @@ def zon_als_lamp(scene, licht):
     lamp.energy = s
     lamp.color = tuple(float(x) for x in sterkte / max(s, 1e-6))
     lamp.angle = math.radians(licht.get("zon_zachtheid_graden", 1.0))
+    # het licht van de hemel op een open, liggend vlak: daarmee maakt de kijker een bewolkte lucht
+    lamp_ob.hide_render = True
+    hemel = _bak_vlak(scene, (0, 0, 1), samples=256)
+    lamp_ob.hide_render = False
     _log(f"zon als lamp: {s:.2f} W/m2, kleur {tuple(round(float(x), 3) for x in lamp.color)}, één eenheid = {een:.4f}")
-    return {"sterkte": s, "kleur": [float(x) for x in lamp.color], "naar_zon": list(naar_zon), "eenheid": een}
+    _log(f"hemel op een liggend vlak: {[round(float(x) / een, 3) for x in hemel]} (in de eenheid van de zon)")
+    return {"sterkte": s, "kleur": [float(x) for x in lamp.color], "naar_zon": list(naar_zon), "eenheid": een,
+            "hemel_vlak": [float(x) / een for x in hemel]}
+
+
+class AlleenZon:
+    """Zolang dit blok loopt is de zonnelamp de enige lichtbron: de hemel zwart en de gloed van materialen
+    (matglas, wijzerplaten, lampenkappen) uit. Voor de laag met het weerkaatste zonlicht."""
+
+    def __enter__(self):
+        _, self.bg = _wereld_sky()
+        self.sterkte = self.bg.inputs[1].default_value
+        self.bg.inputs[1].default_value = 0.0
+        self.oud = []
+        for mat in bpy.data.materials:
+            b = _principled(mat)
+            if b is None:
+                continue
+            inv = b.inputs["Emission Strength"]
+            bron = inv.links[0].from_socket if inv.is_linked else None
+            if bron is None and inv.default_value == 0:
+                continue
+            self.oud.append((mat, inv, bron, inv.default_value))
+            if bron is not None:
+                mat.node_tree.links.remove(inv.links[0])
+            inv.default_value = 0.0
+        return self
+
+    def __exit__(self, *fout):
+        self.bg.inputs[1].default_value = self.sterkte
+        for mat, inv, bron, waarde in self.oud:
+            inv.default_value = waarde
+            if bron is not None:
+                mat.node_tree.links.new(bron, inv)
 
 
 # ---------------------------------------------------------------- verdelen in groepen
@@ -754,6 +793,8 @@ def _samenvoegen(groepen):
 def bak_licht(scene, bakker, groepen, lc, monsters, lamp):
     """Bakt kleur en licht van groepen uit één zone en van één soort (lm of vc), elk deel in één opdracht.
     Fase A met de zonnelamp: het weerkaatste licht en de kleur. Fase B zonder: het directe hemellicht.
+    Met lichtlagen ([licht] lagen): "zon" is alleen het weerkaatste zonlicht, "hemel" al het licht zonder de
+    zon, direct en weerkaatst. Licht telt op, dus samen zijn ze gelijk aan fase A plus fase B.
     Geeft per groep de ruwe bakken; bij lm alleen de bedekte texels (de rest wordt later opgevuld)."""
     eerste = groepen[0]
     lm = eerste["soort"] == "lm"
@@ -784,15 +825,23 @@ def bak_licht(scene, bakker, groepen, lc, monsters, lamp):
         tijden.append(f"{sleutel} {time.time() - tb:.0f} s")
 
     try:
+        lagen = eerste["zone"] in lc.get("lagen", [])
         lamp.hide_render = False
         bak("kleur", "DIFFUSE", ("COLOR",), lc["samples_kleur"], **({"marge": 0, "alfa": True} if lm else {}))
-        bak("ind", "DIFFUSE", ("INDIRECT",), monsters(eerste, "indirect"))
+        if lagen:
+            with AlleenZon():
+                bak("zon", "DIFFUSE", ("INDIRECT",), monsters(eerste, "indirect"))
+        else:
+            bak("ind", "DIFFUSE", ("INDIRECT",), monsters(eerste, "indirect"))
         if lm:
             if nat:
                 bak("ruw", "ROUGHNESS", None, 1)
             bak("normaal", "NORMAL", None, 1, normaal=True)
         lamp.hide_render = True
-        bak("dir", "DIFFUSE", ("DIRECT",), monsters(eerste, "direct"))
+        if lagen:
+            bak("hemel", "DIFFUSE", ("DIRECT", "INDIRECT"), monsters(eerste, "indirect"))
+        else:
+            bak("dir", "DIFFUSE", ("DIRECT",), monsters(eerste, "direct"))
     finally:
         lamp.hide_render = False
         me = ob.data
@@ -830,6 +879,8 @@ def licht_sleutel(zone, groepen, lc, monsters, g, doos=None):
     h.update(repr((c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces, c.transparent_max_bounces,
                    round(c.sample_clamp_indirect, 3), c.caustics_reflective, c.caustics_refractive, lc["samples_kleur"])).encode())
     h.update(_vingerafdruk(bpy.context.scene.world, ()).encode())
+    if zone in lc.get("lagen", []):
+        h.update(b"lagen: hemel, zon")          # alleen dan: het licht van de andere zones blijft geldig
     eigen = {gr["ob"].name for gr in groepen.values()}
     mats = set()
     for ob in sorted(bpy.context.scene.objects, key=lambda o: o.name):
@@ -1047,7 +1098,7 @@ def _materiaal_hash(mat, extra=()):
 
 
 # Lagen die niets aan het gebakken licht veranderen: selectie, betrouwbaarheid, de detail-UV en eerder licht.
-_GEEN_LICHT = ("_betr", "Detail", "THREE_VC")
+_GEEN_LICHT = ("_betr", "Detail", "THREE_VC", "_zon")
 _VELD = {"FLOAT": ("value", 1, np.float32), "INT": ("value", 1, np.int32), "BOOLEAN": ("value", 1, np.bool_),
          "FLOAT_VECTOR": ("vector", 3, np.float32), "FLOAT2": ("vector", 2, np.float32), "INT32_2D": ("value", 2, np.int32),
          "FLOAT_COLOR": ("color", 4, np.float32), "BYTE_COLOR": ("color", 4, np.float32)}
@@ -1240,7 +1291,7 @@ def _exporteer(obs, pad, kleuren):
               export_image_format="NONE", export_draco_mesh_compression_enable=True,
               export_draco_mesh_compression_level=6, export_draco_position_quantization=16,
               export_draco_normal_quantization=10, export_draco_texcoord_quantization=14,
-              export_draco_color_quantization=10, export_draco_generic_quantization=8)
+              export_draco_color_quantization=10, export_draco_generic_quantization=10)
     if kleuren:
         kw["export_vertex_color"] = "ACTIVE"
     try:
@@ -1273,7 +1324,7 @@ def _voor_export(gr):
         me.uv_layers[0].name = "Detail"
     for naam in [a.name for a in me.attributes]:
         a = me.attributes[naam]
-        if naam.startswith(".") or naam in ("position", "sharp_face", "sharp_edge", "material_index", "_betr", "THREE_VC") or a.domain == "CORNER" and a.data_type == "FLOAT2":
+        if naam.startswith(".") or naam in ("position", "sharp_face", "sharp_edge", "material_index", "_betr", "THREE_VC", "_zon") or a.domain == "CORNER" and a.data_type == "FLOAT2":
             continue
         try:
             me.attributes.remove(a)
@@ -1306,6 +1357,7 @@ def maak(g, a, hier):
     os.makedirs(tegelcache, exist_ok=True)
     stap_t = [time.time()]
     ontruis_s = [0.0]
+    gem_licht = {}                # (zone, achtervoegsel van de laag) -> [(m2, gemiddelde helderheid)]
 
     def stap(naam):
         # tijd per stap in het log, om te zien waar de bouwtijd blijft
@@ -1459,48 +1511,63 @@ def maak(g, a, hier):
             np.savez_compressed(os.path.join(os.environ["THREE_DEBUG"], gr["naam"] + ".npz"), **t)
         gem = np.array(materialen[gr["mat"]].get("kleur", [0.5, 0.5, 0.5]), dtype=np.float32)
         gem = np.maximum(gem, 0.005)
+        # de lagen: achtervoegsel -> licht. Zonder lagen staat alles in de eerste.
+        lagen = {"": t["hemel"], "_zon": t["zon"]} if "hemel" in t else {"": t["ind"] + t["dir"]}
         if gr["soort"] == "lm":
             masker = t["masker"]
-            licht = (t["ind"] + t["dir"]) / eenheid       # in de eenheid van de zon in de kijker
-            if lc.get("ontruis", True) and masker.any():
-                to = time.time()
-                licht = _ontruis(licht, masker, tijdelijk, t.get("normaal"))
-                ontruis_s[0] += time.time() - to
-            licht, _ = _vervaag_masker(licht, masker, lc.get(f"vervaag_licht_{gr['zone']}", lc["vervaag_licht"]))
             verh = t["kleur"] / gem
             if gr["mat"] in uniek:
                 verh = np.ones_like(verh)                 # de kleur staat al in de eigen textuur
             verh, _ = _vervaag_masker(verh, masker, lc["vervaag_kleur"])
-            lm = licht * np.clip(verh, 0, 4)
-            lm = _vul_op(lm, masker)
-            schaal = float(np.percentile(lm[masker], 99.7)) if masker.any() else 1.0
-            schaal = max(schaal, 1e-4)
-            # opslag: sRGB van lm / schaal, en een tweede kanaal: de vochtigheid van de bestrating
-            enc = _naar_srgb(lm / schaal)
-            bestand = f"lm_{gr['naam']}.png"
-            if "ruw" in t:
-                ruw = _vul_op(t["ruw"][..., :1], masker)[..., 0]
-                rg = np.clip(ruw / max(float(np.median(ruw[masker])), 1e-3), 0, 1.5) / 1.5
-                _bewaar(os.path.join(tex, bestand), np.concatenate([enc, rg[..., None]], axis=2))
-                gr["lm_ruw"] = True
-            else:
-                _bewaar(os.path.join(tex, bestand), enc)
-            gr["lm"] = {"bestand": bestand, "px": gr["lm_px"], "schaal": schaal}
-            dekking = float(masker.mean())
-            _log(f"lichtkaart {gr['naam']}: {gr['lm_px']} px, {dekking:.0%} gebruikt (eilanden {gr.get('uv_dekking', 0):.0%} van de UV), schaal {schaal:.3f}")
+            for achter, licht in lagen.items():
+                licht = licht / eenheid                   # in de eenheid van de zon in de kijker
+                if lc.get("ontruis", True) and masker.any():
+                    to = time.time()
+                    licht = _ontruis(licht, masker, tijdelijk, t.get("normaal"))
+                    ontruis_s[0] += time.time() - to
+                licht, _ = _vervaag_masker(licht, masker, lc.get(f"vervaag_licht_{gr['zone']}", lc["vervaag_licht"]))
+                lm = licht * np.clip(verh, 0, 4)
+                lm = _vul_op(lm, masker)
+                schaal = float(np.percentile(lm[masker], 99.7)) if masker.any() else 1.0
+                schaal = max(schaal, 1e-4)
+                # opslag: sRGB van lm / schaal, en een tweede kanaal: de vochtigheid van de bestrating
+                enc = _naar_srgb(lm / schaal)
+                bestand = f"lm_{gr['naam']}{achter}.png"
+                if "ruw" in t and not achter:
+                    ruw = _vul_op(t["ruw"][..., :1], masker)[..., 0]
+                    rg = np.clip(ruw / max(float(np.median(ruw[masker])), 1e-3), 0, 1.5) / 1.5
+                    _bewaar(os.path.join(tex, bestand), np.concatenate([enc, rg[..., None]], axis=2))
+                    gr["lm_ruw"] = True
+                else:
+                    _bewaar(os.path.join(tex, bestand), enc)
+                if achter:
+                    gr["lm"]["zon"] = {"bestand": bestand, "schaal": schaal}
+                else:
+                    gr["lm"] = {"bestand": bestand, "px": gr["lm_px"], "schaal": schaal}
+                # gemiddelde helderheid van deze laag, voor de belichting in de kijker
+                gem_licht.setdefault((gr["zone"], achter), []).append(
+                    (sum(p_.area for p_ in gr["ob"].data.polygons), float((licht[masker] @ [0.2126, 0.7152, 0.0722]).mean()) if masker.any() else 0.0))
+                dekking = float(masker.mean())
+                _log(f"lichtkaart {gr['naam']}{achter}: {gr['lm_px']} px, {dekking:.0%} gebruikt (eilanden {gr.get('uv_dekking', 0):.0%} van de UV), schaal {schaal:.3f}")
         else:
-            licht = (t["ind"] + t["dir"]) / eenheid
-            licht = _effen_hoekpunten(gr["ob"].data, licht, lc.get("effen_hoekpunten", 0))
             verh = np.clip(t["kleur"] / gem, 0, 4)
-            vc = licht * verh
-            schaal = float(np.percentile(vc, 99.7)) if len(vc) else 1.0
-            schaal = max(schaal, 1e-4)
             me = gr["ob"].data
-            at = bakker.laag(me)        # gebakken op het samengevoegde object, of uit de cache
-            v = np.concatenate([np.clip(vc / schaal, 0, 1), np.ones((len(vc), 1), dtype=np.float32)], axis=1)
-            at.data.foreach_set("color", np.ascontiguousarray(v, dtype=np.float32).ravel())
-            me.color_attributes.active_color = at
-            gr["vc"] = {"schaal": schaal}
+            for achter, licht in lagen.items():
+                vc = _effen_hoekpunten(me, licht / eenheid, lc.get("effen_hoekpunten", 0)) * verh
+                schaal = float(np.percentile(vc, 99.7)) if len(vc) else 1.0
+                schaal = max(schaal, 1e-4)
+                v = np.clip(vc / schaal, 0, 1)
+                if achter:
+                    # Als wortel opgeslagen: dan houden de donkere waarden genoeg stappen over bij het inpakken.
+                    at = me.attributes.get("_zon") or me.attributes.new("_zon", "FLOAT_VECTOR", "POINT")
+                    at.data.foreach_set("vector", np.ascontiguousarray(np.sqrt(v), dtype=np.float32).ravel())
+                    gr["vc"]["zon"] = schaal
+                    continue
+                at = bakker.laag(me)        # gebakken op het samengevoegde object, of uit de cache
+                v = np.concatenate([v, np.ones((len(v), 1), dtype=np.float32)], axis=1)
+                at.data.foreach_set("color", np.ascontiguousarray(v, dtype=np.float32).ravel())
+                me.color_attributes.active_color = at
+                gr["vc"] = {"schaal": schaal}
     bakker.opruimen()
 
     _log(f"ontruisen samen: {ontruis_s[0]:.0f} s")
@@ -1555,6 +1622,11 @@ def maak(g, a, hier):
     manifest = {
         "gebouwd": time.strftime("%Y-%m-%d %H:%M"),
         "zon": {"richting": _naar_three(zon["naar_zon"]), "kleur": zon["kleur"], "sterkte": zon["sterkte"]},
+        "hemel_vlak": zon["hemel_vlak"],            # hemellicht op een open, liggend vlak
+        # gemiddelde helderheid per laag en zone (naar oppervlak): zoveel stops donkerder wordt het als de zon weg is
+        "licht_lagen": {z: {("zon" if a else "hemel"): sum(o * v for o, v in lijst) / max(sum(o for o, _ in lijst), 1e-6)
+                            for (zz, a), lijst in gem_licht.items() if zz == z} for z in lc.get("lagen", [])},
+        "detail": cfg.get("detail", {}),
         "belichting": g["licht"].get("belichting", 0.0),
         # binnen zoals de gebakken hal van de demopagina: [web] bak_belichting_interieur_stops, ten opzichte van buiten
         "belichting_binnen": g.get("web", {}).get("bak_belichting_interieur_stops", 4.3) - g["licht"].get("belichting", 0.0),

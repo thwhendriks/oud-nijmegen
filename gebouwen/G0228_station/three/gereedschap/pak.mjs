@@ -7,8 +7,11 @@
 // In:  three/uit/ (scene.json, *.glb met Draco, tex/*.png, spiegel_*.hdr)
 // Uit: three/site/ = de inhoud van de map three/ op de branch gh-pages.
 //   - modellen: Draco eruit, EXT_meshopt_compression erin (sneller uitpakken in de browser), gekwantiseerd
+//   - detailniveaus per blok (niveaus.mjs) voor grote groepen: alle niveaus in de lijst met driehoeken van het
+//     model, en wat de kijker nodig heeft om te kiezen in <model>.niveaus.bin
 //   - texturen: KTX2 met mipmaps (ETC1S voor kleur en licht, UASTC voor reliëf): blijven op de videokaart gecomprimeerd
-//     in twee maten: tex/ (vol) en tex_licht/ (half, voor telefoons)
+//     in twee maten: tex/ (vol) en tex_licht/ (half, voor telefoons). De lichtkaart van de zon (lm_*_zon) is
+//     weerkaatst licht zonder scherpe randen: die gaat in beide maten nog eens half zo groot
 //   - three.js 0.188.0 uit node_modules, alleen de bestanden die de kijker gebruikt
 //   - de beelden onder de kijker (three/uit/beelden, van gereedschap/beelden.sh) als JPEG in site/beelden
 import { execFileSync } from 'node:child_process';
@@ -58,7 +61,11 @@ function kopieerWeb() {
 async function modellen() {
   const { NodeIO } = await import('@gltf-transform/core');
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
-  const { dedup, prune, meshopt } = await import('@gltf-transform/functions');
+  const { dedup, prune, quantize, reorder } = await import('@gltf-transform/functions');
+  const { EXTMeshoptCompression } = await import('@gltf-transform/extensions');
+  const { maakNiveaus, bijFout, klaar } = await import('./niveaus.mjs');
+  await klaar;
+  const detail = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')).detail || {};
   const draco3d = (await import('draco3dgltf')).default;
   const { MeshoptEncoder } = await import('meshoptimizer');
   await MeshoptEncoder.ready;
@@ -70,11 +77,72 @@ async function modellen() {
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.glb'))) {
     const doc = await io.read(join(UIT, f));
     for (const e of doc.getRoot().listExtensionsUsed()) if (e.extensionName === 'KHR_draco_mesh_compression') e.dispose();
-    await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 16, quantizeTexcoord: 16, quantizeNormal: 10, quantizeColor: 10, quantizeGeneric: 12 }));
+    // Zoals meshopt() van gltf-transform, met de blokken ertussen: na het kwantiseren (dan passen ze op de
+    // hoekpunten zoals de kijker ze krijgt) en zonder daarna nog te herschikken.
+    await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }),
+      quantize({ pattern: /.*/, patternTargets: /.*/, quantizePosition: 16, quantizeTexcoord: 16, quantizeNormal: 10, quantizeColor: 10, quantizeGeneric: 12 }));
+    niveaus(doc, f, { maakNiveaus, bijFout, detail });
+    doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     await io.write(join(SITE, 'data', f), doc);
     const a = statSync(join(UIT, f)).size, b = statSync(join(SITE, 'data', f)).size;
     console.log(`model ${f}: ${(a / 1e6).toFixed(2)} -> ${(b / 1e6).toFixed(2)} MB`);
   }
+}
+
+// Detailniveaus voor de groepen met licht per hoekpunt. Vervangt de driehoeken van het model door die van alle
+// niveaus en schrijft <model>.niveaus.bin: een kop in JSON, dan per gaas de blokjes en groepen (web/niveaus.js).
+function niveaus(doc, bestand, { maakNiveaus, bijFout, detail }) {
+  const min = detail.min_driehoeken ?? 2000, blok = detail.blok ?? 128;
+  const fijnsteFout = (bestand.includes('_licht') ? detail.fijnste_fout_licht_mm ?? 3 : detail.fijnste_fout_mm ?? 0.4) / 1000;
+  const kop = [], delen = [];
+  let plaats = 0;
+  const voeg = (arr) => { const o = plaats; delen.push(Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength)); plaats += arr.byteLength; const rest = (4 - (plaats % 4)) % 4; if (rest) { delen.push(Buffer.alloc(rest)); plaats += rest; } return o; };
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh) continue;
+    const prims = mesh.listPrimitives();
+    if (prims.length !== 1 || /_wijzer_/.test(node.getName())) continue;      // de wijzers van de klok draaien
+    const [p] = prims;
+    const P = p.getAttribute('POSITION'), N = p.getAttribute('NORMAL'), C = p.getAttribute('COLOR_0'), I = p.getIndices();
+    if (!C || !N || !I || I.getCount() / 3 < min) continue;
+    const n = P.getCount(), W = node.getWorldMatrix(), pos = new Float32Array(n * 3), attr = new Float32Array(n * 6), v = [];
+    for (let i = 0; i < n; i++) {
+      P.getElement(i, v);
+      for (let k = 0; k < 3; k++) pos[i * 3 + k] = W[k] * v[0] + W[4 + k] * v[1] + W[8 + k] * v[2] + W[12 + k];
+      N.getElement(i, v);
+      for (let k = 0; k < 3; k++) attr[i * 6 + k] = v[k];
+      C.getElement(i, v);
+      for (let k = 0; k < 3; k++) attr[i * 6 + 3 + k] = v[k];
+    }
+    const r = maakNiveaus({ indices: new Uint32Array(I.getArray()), pos, attr, nAttr: 6, gewichten: [0.006, 0.006, 0.006, 0.02, 0.02, 0.02], blok, fijnsteFout });
+    // de hoekpunten in de volgorde waarin de blokjes ze gebruiken: dat pakt kleiner in, en overtollige vallen weg
+    const nieuw = new Int32Array(n).fill(-1), oud = [];
+    for (let i = 0; i < r.indices.length; i++) { const q = r.indices[i]; if (nieuw[q] < 0) { nieuw[q] = oud.length; oud.push(q); } r.indices[i] = nieuw[q]; }
+    for (const naam of p.listSemantics()) {
+      const a = p.getAttribute(naam), e = a.getElementSize(), van = a.getArray(), naar = new van.constructor(oud.length * e);
+      for (let i = 0; i < oud.length; i++) for (let k = 0; k < e; k++) naar[i * e + k] = van[oud[i] * e + k];
+      p.setAttribute(naam, a.clone().setArray(naar));
+      if (!a.listParents().some((x) => x.propertyType === 'Primitive')) a.dispose();
+    }
+    p.setIndices(I.clone().setArray(oud.length > 65535 ? r.indices : new Uint16Array(r.indices)));
+    if (!I.listParents().some((x) => x.propertyType === 'Primitive')) I.dispose();
+    p.setExtras({ ...p.getExtras(), fijnst: r.fijnst });
+    const B = r.blokjes.length, bol = new Float32Array(B * 4), kegel = new Int16Array(B * 4), tel = new Uint16Array(B), zelf = new Uint32Array(B), ouder = new Int32Array(B);
+    r.blokjes.forEach((b, i) => {
+      bol.set(b.bol, i * 4);
+      // de kegel iets ruimer dan berekend, zodat afronden nooit een zichtbaar blokje weglaat
+      for (let k = 0; k < 3; k++) kegel[i * 4 + k] = Math.round(b.kegel[k] * 32767);
+      kegel[i * 4 + 3] = Math.min(32767, Math.ceil((b.kegel[3] + 0.002) * 32767));
+      tel[i] = b.tel / 3; zelf[i] = b.zelf; ouder[i] = b.ouder;
+    });
+    kop.push({ naam: node.getName(), blokjes: B, groepen: r.groepen.length, fijnst: r.fijnst, bol: voeg(bol), kegel: voeg(kegel), tel: voeg(tel), zelf: voeg(zelf), ouder: voeg(ouder), groep: voeg(new Float32Array(r.groepen.flat())) });
+    console.log(`  ${node.getName()}: ${I.getCount() / 3 | 0} driehoeken, fijnst ${r.fijnst}, bij 3/10/30/100 mm ${[0.003, 0.01, 0.03, 0.1].map((x) => bijFout(r, x)).join('/')}, ${B} blokjes`);
+  }
+  let json = JSON.stringify(kop);
+  while ((Buffer.byteLength(json) + 4) % 4) json += ' ';
+  const lengte = Buffer.alloc(4);
+  lengte.writeUInt32LE(Buffer.byteLength(json));
+  writeFileSync(join(SITE, 'data', bestand.replace(/\.glb$/, '.niveaus.bin')), Buffer.concat([lengte, Buffer.from(json), ...delen]));
 }
 
 function ktx2(bron, doel, { lineair = false, maat = 0, uastc = lineair } = {}) {
@@ -114,10 +182,11 @@ function texturen() {
     // telefoon: alles de helft, hoogstens 1024 voor de vloer en 2048 voor de rest
     const vloer = f.startsWith('uniek_');
     const uastc = lineair || f.startsWith('lm_binnen_');
-    ktx2(pad, join(vol, naam), { lineair, uastc, maat: vloer && w > 2048 ? 2048 : 0 });
+    const zon = /^lm_.*_zon\.png$/.test(f) && w > 256 ? 2 : 1;
+    ktx2(pad, join(vol, naam), { lineair, uastc, maat: vloer && w > 2048 ? 2048 : zon > 1 ? w / zon : 0 });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
     // veelvoud van vier zijn, en dat wil de blokcompressie niet
-    ktx2(pad, join(licht, naam), { lineair, uastc, maat: w <= 256 ? 0 : Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2)) });
+    ktx2(pad, join(licht, naam), { lineair, uastc, maat: w <= 256 ? 0 : Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2 / zon)) });
     console.log(`textuur ${f}: ${w} px, ${(statSync(join(vol, naam)).size / 1e6).toFixed(2)} / ${(statSync(join(licht, naam)).size / 1e6).toFixed(2)} MB`);
   }
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.hdr') && f.startsWith('spiegel'))) cpSync(join(UIT, f), join(SITE, 'data', f));
