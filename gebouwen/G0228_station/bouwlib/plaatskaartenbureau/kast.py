@@ -12,7 +12,7 @@ HOUT = "eiken_bureau"
 
 # Plattegrond (959-3210), afstanden vanaf het hart van een penant of loket.
 PLAAT, PILASTER = .155, .055                # halve breedte van penant en pilaster
-STIJL, BREED = .205, .106                   # hart en breedte van de stijlen naast het loket
+STIJL, BREED = .218, .086                   # hart en breedte van de stijlen naast het loket
 EINDSTIJL = .155                            # stijl tegen het dwarsschot
 VOOR, ACHTER, NEUS = .045, -.010, .155      # voorkant en achterkant van de pui, voorkant van de pilaster
 GLAS = -.035

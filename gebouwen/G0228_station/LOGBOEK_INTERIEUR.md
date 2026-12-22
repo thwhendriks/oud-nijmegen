@@ -505,6 +505,8 @@ ZN36252.
   panelen, op een plint van natuursteen.
 - **Zijschotten:** vier posten, in elk vak glas boven panelen en een bovenlicht. De stijlen van het dwarsschot
   naast de zuil stonden ca. 8 cm verkeerd en liggen nu op de tekening.
+- **Stijlen naast het loket:** eerst 0,106 m breed, omdat ik op het blad de binnenkant van de dikke kozijnlijn
+  las. Twee foto's gaven een breder licht; opnieuw gemeten is de stijl 0,086 m.
 - **Lessenaar:** plek en maten uit de vier poten op ZN36252. Het is een houten meubel met laden, geen blad op
   bronzen poten. De gespiegelde tweede had geen bron en is weg.
 - **Eerst fout:** in de bocht kreeg elk vlakje zijn eigen slijtrand, waardoor een raster in het hout stond. Een
