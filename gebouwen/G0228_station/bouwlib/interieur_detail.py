@@ -202,82 +202,91 @@ def kapiteel(zacht, strak):
 def sluitsteen(zacht, strak):
     """Kussenvormige sluitsteen met een masker. x uit het muurvlak, y langs, z = 0 onder de lijst (F65731, F65729)."""
     randen = []
-    for z, half, uit, bol in ((-.70, .25, .0, .01), (-.685, .262, .028, .012), (-.63, .272, .05, .018), (-.57, .272, .07, .025),
-                              (-.45, .272, .10, .035), (-.30, .28, .135, .04), (-.17, .29, .165, .04), (-.115, .298, .18, .035),
-                              (-.105, .315, .22, .03), (-.075, .325, .245, .03), (-.04, .325, .25, .03), (-.012, .315, .235, .03),
-                              (0, .295, .205, .03)):
+    for z, half, uit, bol in ((-.70, .235, .0, .01), (-.685, .245, .028, .012), (-.63, .25, .05, .02), (-.57, .255, .075, .035),
+                              (-.45, .275, .105, .06), (-.30, .30, .14, .075), (-.17, .315, .165, .07), (-.115, .32, .175, .055),
+                              (-.105, .325, .215, .04), (-.075, .33, .245, .04), (-.04, .325, .25, .04), (-.012, .305, .235, .04),
+                              (0, .28, .205, .035)):
         rol = z > -.11
         b = .035
-        rand = [(-.06, -half), (uit+.012, -half), (uit+.022, -half+.01), (uit+.022, -half+b-.006),
-                (uit+(.02 if rol else 0), -half+b)]
-        rand += [(uit+(.02 if rol else 0)+bol*(1-(i/3)**2), (half-b)*i/3) for i in (-2, -1, 0, 1, 2)]
+        rand = [(-.06, -half), (uit-.02, -half), (uit+.022, -half+.012), (uit+.022, -half+b-.006),
+                (uit+(.02 if rol else -.004), -half+b)]
+        rand += [(uit+(.02 if rol else -.004)+bol*(1-(i/3)**2), (half-b)*i/3) for i in (-2, -1, 0, 1, 2)]
         rand += [(x, -y) for x, y in rand[4::-1]]
         randen.append([(x, y, z) for x, y in rand])
     huid(strak, randen)
     for k in (-1, 1):
-        krul(strak, (.225, k*.262, -.135), (0, k, 0), .036, .05, .012, 1.3, 0, 1, (), 12)
-        # Onderaan zwaait de rand naar buiten over de kraal.
-        krul(strak, (.075, k*.30, -.615), (0, k, 0), .034, .07, .013, 1.25, pi, 1,
-             [(.115, k*.262, -.50), (.095, k*.264, -.56)], 12)
+        # Bovenaan rolt de rand naar binnen, onderaan zwaait hij naar buiten over de kraal.
+        krul(strak, (.225, k*.272, -.14), (0, k, 0), .04, .05, .013, 1.3, 0, 1, (), 12)
+        krul(strak, (.08, k*.292, -.615), (0, k, 0), .04, .08, .014, 1.3, pi, 1,
+             [(.13, k*.262, -.47), (.105, k*.25, -.55)], 12)
         # Twee paar voluten naast het masker, de onderste het grootst.
-        krul(strak, (.205, k*.125, -.175), (.12, k, 0), .048, .045, .015, 1.35, pi, -1,
-             [(.185, k*.05, -.29), (.198, k*.066, -.225)], 12)
-        krul(strak, (.165, k*.178, -.40), (.12, k, 0), .068, .05, .017, 1.45, pi*.62, -1,
-             [(.185, k*.06, -.315), (.185, k*.105, -.318)], 12)
+        krul(strak, (.235, k*.135, -.18), (.12, k, 0), .056, .06, .018, 1.35, pi, -1,
+             [(.215, k*.055, -.31), (.228, k*.07, -.24)], 12)
+        krul(strak, (.195, k*.185, -.405), (.12, k, 0), .078, .07, .02, 1.45, pi*.62, -1,
+             [(.215, k*.065, -.315), (.215, k*.105, -.315)], 12)
 
     def streng(pad, dikte):
         buis(zacht, "snijwerk", pad, dikte, 8)
 
     # Masker: lang gezicht met zware wenkbrauwen en een open bek boven het blad.
-    knop(zacht, .165, 0, -.31, .062, .07, .095, 12)
-    streng([(.205, 0, -.225), (.235, 0, -.28), (.255, 0, -.345)], [.018, .021, .026])
-    knop(zacht, .175, 0, -.455, .05, .046, .022)
+    knop(zacht, .195, 0, -.32, .075, .08, .11, 12)
+    streng([(.245, 0, -.225), (.28, 0, -.285), (.30, 0, -.355)], [.022, .026, .032])
+    knop(zacht, .20, 0, -.475, .06, .055, .024)
     for k in (-1, 1):
-        streng([(.222, k*.006, -.243), (.225, k*.045, -.222), (.19, k*.085, -.25)], [.016, .021, .012])
-        knop(zacht, .20, k*.05, -.335, .03, .026, .032)
-        streng([(.25, k*.012, -.365), (.235, k*.045, -.385), (.205, k*.062, -.43)], [.015, .02, .012])
-        # Voorhoofdsblad.
-        streng([(.205, k*.018, -.215), (.232, k*.03, -.165), (.25, k*.055, -.125), (.245, k*.07, -.14)], [.02, .026, .02, .01])
+        streng([(.262, k*.006, -.243), (.265, k*.052, -.218), (.225, k*.10, -.25)], [.02, .026, .015])
+        knop(zacht, .24, k*.058, -.34, .036, .031, .038)
+        streng([(.29, k*.014, -.375), (.27, k*.052, -.40), (.235, k*.07, -.455)], [.018, .025, .014])
+        # Voorhoofdsblad, met een tweede blad tussen de krullen en de lijst.
+        streng([(.24, k*.02, -.215), (.268, k*.035, -.165), (.285, k*.065, -.12), (.278, k*.085, -.14)], [.025, .032, .025, .012])
+        streng([(.21, k*.17, -.27), (.21, k*.215, -.24), (.215, k*.245, -.20), (.21, k*.24, -.18)], [.02, .028, .022, .01])
+        streng([(.19, k*.21, -.30), (.185, k*.25, -.29), (.18, k*.265, -.32)], [.018, .024, .01])
+        for y, z, r in ((.20, -.225, .02), (.255, -.255, .018), (.262, -.37, .018), (.255, -.46, .018), (.11, -.27, .018)):
+            knop(zacht, .215+z*.09, k*y, z, r)
         # Acanthus onder de kin: per kant een grote nerf met lobben, tot over de kraal.
-        nerf = [(.165, k*.03, -.475), (.155, k*.085, -.53), (.135, k*.15, -.575), (.115, k*.215, -.59)]
-        streng(nerf, [.03, .034, .03, .014])
+        nerf = [(.20, k*.03, -.49), (.185, k*.085, -.54), (.155, k*.15, -.58), (.13, k*.21, -.585)]
+        streng(nerf, [.036, .042, .038, .018])
         for (x, y, z), dy, dz in ((nerf[1], .035, -.085), (nerf[1], .00, -.095), (nerf[2], .045, -.075), (nerf[2], .01, -.085),
-                                  (nerf[2], .06, .02), (nerf[1], .05, .025)):
-            streng([(x, y, z), (x-.008, y+k*dy*.6, z+dz*.6), (x-.018, y+k*dy, z+dz)], [.026, .024, .01])
-        streng([(.155, k*.012, -.49), (.142, k*.02, -.58), (.118, k*.03, -.672)], [.024, .026, .01])
-    streng([(.205, 0, -.215), (.24, 0, -.16), (.265, 0, -.112), (.268, 0, -.085)], [.022, .03, .028, .012])
+                                  (nerf[2], .055, .03), (nerf[1], .05, .035)):
+            streng([(x, y, z), (x-.01, y+k*dy*.6, z+dz*.6), (x-.025, y+k*dy, z+dz)], [.032, .03, .013])
+        streng([(.19, k*.014, -.51), (.17, k*.024, -.59), (.13, k*.034, -.675)], [.03, .032, .013])
+    streng([(.24, 0, -.215), (.278, 0, -.16), (.30, 0, -.108), (.30, 0, -.078)], [.028, .037, .034, .015])
 
 
 def kapiteeltje(zacht, strak):
     """Klein kapiteel van een gestreept zuiltje. x uit de muur (0 = hart zuiltje), y langs, z = 0 bovenkant.
 
-    In drieën: een bladkelk op het zuiltje en aan elke kant een krul onder de dunnere ribben (F65729, F65731).
+    Een smalle hals met blad om het zuiltje. Pas daarboven wordt het breed: in het midden een kelk en
+    aan elke kant een ronde kraagsteen met een krul, onder de zijpijlers van de bundel (F65731, F65729).
     """
-    mof(strak, [(0, 0, z, r, r) for z, r in ((-.47, .106), (-.462, .126), (-.438, .126), (-.43, .108), (-.33, .112), (-.22, .135),
-                                             (-.12, .172), (-.045, .195))], 16)
-    # Onderste krans tegen het zuiltje, bovenste krans onder de plaat, met omgebogen punten.
-    for i in range(5):
-        a = (i-2)*pi/4
-        c, t = cos(a), sin(a)
-        buis(zacht, "snijwerk", [(r*c, r*t, z) for r, z in ((.105, -.42), (.12, -.35), (.142, -.285), (.158, -.262), (.156, -.285))],
-             [.026, .034, .032, .022, .01], 8)
-    for i in range(4):
-        a = (i-1.5)*pi/4.4
-        c, t = cos(a), sin(a)
-        buis(zacht, "snijwerk", [(r*c, r*t, z) for r, z in ((.125, -.28), (.155, -.19), (.195, -.115), (.222, -.092), (.218, -.12))],
-             [.03, .04, .038, .026, .011], 8)
+    mof(strak, [(0, 0, z, r, r) for z, r in ((-.56, .106), (-.552, .124), (-.53, .124), (-.522, .108), (-.42, .112), (-.30, .128),
+                                             (-.18, .165), (-.055, .19))], 14)
 
     def blok(x0, x1, y0, y1, z0, z1):
         huid(strak, [[(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)] for z in (z0, z1)])
 
-    blok(-.12, .195, -.17, .17, -.045, 0)
+    blok(-.12, .19, -.16, .16, -.055, 0)
     for k in (-1, 1):
-        y0, y1 = sorted((k*.15, k*.365))
-        blok(-.12, .115, y0, y1, -.05, -.004)
-        mof(strak, [(-.02, k*.10, -.36, .05, .02), (-.02, k*.17, -.25, .075, .07), (-.02, k*.235, -.14, .09, .10),
-                    (-.02, k*.25, -.045, .095, .105)], 10)
-        krul(strak, (0, k*.275, -.125), (0, k, 0), .072, .19, .02, 1.35, -pi*.62, 1,
-             [(0, k*.12, -.36), (0, k*.16, -.275), (0, k*.205, -.215)])
+        # Kraagsteen: een liggende rol met een krul op de kop.
+        rol = [(k*(.235+.115*cos(a)), -.165+.115*sin(a)) for a in [pi+i*pi/7 for i in range(8)]]
+        rol += [(k*.35, -.05), (k*.12, -.05)]
+        randen = [[(x, y, z) for y, z in (rol if k > 0 else rol[::-1])] for x in (-.12, .10)]
+        huid(strak, randen)
+        blok(-.12, .115, *sorted((k*.13, k*.365)), -.055, -.006)
+        krul(strak, (.10, k*.245, -.158), (0, k, 0), .085, .035, .02, 1.45, -pi*.75, 1,
+             [(.09, k*.12, -.36), (.095, k*.15, -.275)], 11)
+    # Blad: een krans tegen de hals, en bladen tegen de kelk met omgebogen punt.
+    for i in range(5):
+        a = (i-2)*pi/4.2
+        c, t = cos(a), sin(a)
+        buis(zacht, "snijwerk", [(r*c, r*t, z) for r, z in ((.105, -.51), (.122, -.44), (.142, -.375), (.158, -.352), (.156, -.375))],
+             [.024, .032, .03, .021, .01], 8)
+    for i in range(3):
+        a = (i-1)*pi/3.6
+        c, t = cos(a), sin(a)
+        buis(zacht, "snijwerk", [(r*c, r*t, z) for r, z in ((.12, -.38), (.145, -.27), (.19, -.16), (.225, -.115), (.222, -.145))],
+             [.03, .042, .042, .028, .012], 8)
+    for k in (-1, 1):
+        knop(zacht, .165, k*.075, -.085, .026)
 
 
 def gebeeld(naam, vorm, korrel, driehoeken, betrouwbaarheid, klei):
@@ -341,7 +350,7 @@ def beeldhouwwerk(binnen, p, klei):
                 plaatsen["kapiteeltje"].append((x+s*g["zuiltje_hart_m"], y, top, hoek))
     # driehoeken = alleen het zachte snijwerk; het strakke werk komt erbij.
     for naam, vorm, korrel, driehoeken, bron in (("kapiteel", kapiteel, .006, 5000, "masker"),
-                                                 ("sluitsteen", sluitsteen, .0055, 2000, "masker"),
+                                                 ("sluitsteen", sluitsteen, .0055, 3000, "masker"),
                                                  ("kapiteeltje", kapiteeltje, .007, 600, "voluut")):
         ob = gebeeld(naam, vorm, korrel, driehoeken, p.data[bron]["betrouwbaarheid"], klei)
         for i, (x, y, z, a) in enumerate(plaatsen[naam]):
@@ -356,8 +365,13 @@ class Steenlaag(list):
     """Vlak met voegcoördinaten, ook na een ongeknipte kopie in een doorsnede."""
 
 
-def metsel(B, pad, r, materialen, n):
-    """Rol het verband rond een rechte of gebogen pijler, met hele stenen rondom."""
+def metsel(B, pad, r, materialen, n, begin=0, soort=None):
+    """Rol het verband rond een rechte of gebogen pijler, met hele stenen rondom.
+
+    begin = hoek van het eerste hoekpunt (pi/8 zet bij n=8 een plat vlak naar voren).
+    soort = "pijler": elk baksteenvak begint met een hele laag. "ring": ook zonder staande voegen,
+    want de dunne zuiltjes zijn van ronde stenen gestapeld (F65731, F65729).
+    """
     if B.detail == 1:
         n = min(n, 12)
     ps = [Vector(q) for q in pad]
@@ -369,15 +383,19 @@ def metsel(B, pad, r, materialen, n):
     for i, p in enumerate(ps):
         t = (ps[min(i+1, len(ps)-1)]-ps[max(i-1, 0)]).normalized()
         b = t.cross(a)
-        rand = [p+r*(a*cos(j*2*pi/n)+b*sin(j*2*pi/n)) for j in range(n)]
+        rand = [p+r*(a*cos(begin+j*2*pi/n)+b*sin(begin+j*2*pi/n)) for j in range(n)]
         if i == 0:
             B.vlak("steen", rand[::-1])
         if i:
+            if soort:
+                lengte = 0
             eind = lengte+(p-ps[i-1]).length
             for j in range(n):
                 k = (j+1)%n
                 vlak = Steenlaag([vorig[j], vorig[k], rand[k], rand[j]])
                 u, v = omtrek*j/n, omtrek*(j+1)/n
+                if soort == "ring":
+                    u, v = (.05, .075) if j % 2 else (.075, .05)
                 vlak.uv = [(u, lengte/.536), (v, lengte/.536), (v, eind/.536), (u, eind/.536)]
                 B.v.append((materialen[i-1], vlak))
             lengte = eind

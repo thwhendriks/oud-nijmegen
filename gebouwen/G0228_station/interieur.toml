@@ -63,6 +63,8 @@ responds_achter_m = 1.14
 muurstuk_voor_m = [0.08, 0.26]
 muurstuk_achter_m = [0.28, 0.25]
 muurstuk_hoog_m = 6.2
+wang_tegel_m = [0.25, 1.42, 0.06]
+wang_banden_m = [[3.03, 3.20], [4.48, 4.66]]
 
 [zuilen.verantwoording]
 "diameter_m, schacht_boven_m" = { bron = "HUA 959-3210; F65729, F65730, F65731", methode = "3210: 190 px bij 354 px/m (0,54 m). Foto's: 0,55 m op 0,9 m hoogte, 0,535 op 1,9 m, 0,52 op 3,0 m en 0,50 onder de halsring", betrouwbaarheid = "A" }
@@ -73,6 +75,7 @@ muurstuk_hoog_m = 6.2
 "dekplaat_m, uitbouw_m" = { bron = "F65731 en F65730", methode = "Dwars, langs en dik. Rechthoekige plaat met aan beide kanten een halfronde uitbouw onder het gestreepte zuiltje (hart uit de as, straal). Hoeken en uitbouw samen opgelost uit het scheve zicht op F65730 en het rechte zicht op F65731", betrouwbaarheid = "B" }
 "responds_voor_m, responds_achter_m" = { bron = "HUA 959-3210", methode = "Hart muurzuil y 3690 en 2251 (gemiddelde van noord en zuid). De foto's geven 1,39 en 13,81 m in het model tegen 1,53 en 13,72 op de tekening. De tekening gaat voor", betrouwbaarheid = "A" }
 "muurstuk_voor_m, muurstuk_achter_m" = { bron = "HUA 959-3210", methode = "Muur tussen muurzuil en buitenmuur, van de zuilas naar de middenbeuk en naar de zijbeuk. Gemiddelde van noord en zuid", betrouwbaarheid = "A" }
+"wang_tegel_m, wang_banden_m" = { bron = "F65729", methode = "Zijmuur van het risaliet, rechtgetrokken op het muurvlak: plint, bovenkant tegels en lijstje als op de lange wanden, en twee banden. De banden van de pleinwand op 2,2 en 3,8 m lopen hier niet door", betrouwbaarheid = "B" }
 "muurstuk_hoog_m" = { bron = "HUA 959-3211", methode = "Alleen aan het perron: daar is de gaanderij op het gaanderijplan vrij, dus het muurstuk eindigt onder de vloer (6,3 m). Aan het plein is de muur ook op dat plan gearceerd en loopt hij door", betrouwbaarheid = "C" }
 
 [peilen]
@@ -107,7 +110,11 @@ zuiltje_hart_m = 0.38
 zuiltje_m = 0.21
 zuiltje_voet_m = [0.275, 4.94]
 laag_m = [0.335, 0.175]
-kapiteeltje_m = [[7.50, 8.0], [8.37, 8.83]]
+kapiteeltje_m = [[7.46, 8.02], [8.30, 8.86]]
+bundel_m = [0.28, 0.21]
+bundel_hart_m = [0.39, 0.32]
+bundel_opzij_m = 0.245
+bundel_vak_m = [[0.33, 0.57, 0.22], [0.25, 0.67, 0.25]]
 
 [bogen.verantwoording]
 "dikte_m" = { bron = "F65729 en F65731; HUA 959-3211", methode = "Breedte van de onderkant van de boog op de foto's 0,56 en 0,6 tot 0,7 m. De pijlers erboven zijn op 3211 0,53 m dik", betrouwbaarheid = "B" }
@@ -120,6 +127,7 @@ kapiteeltje_m = [[7.50, 8.0], [8.37, 8.83]]
 "wang_m" = { bron = "F65729", methode = "De blinde boog op de zijmuur van het risaliet loopt van de muurzuil tot y -1,23 à -1,35. Kruin en lijst gelijk aan de zijbogen", betrouwbaarheid = "B" }
 "zuiltje_hart_m, zuiltje_m, zuiltje_voet_m" = { bron = "HUA 959-3211; F65729, F65730, F65731", methode = "3211: hart half zuiltje 46,5 px uit de as (0,39 m); F65730 0,38 m. Dikte 0,20 tot 0,22 m, voet 0,27 tot 0,285 m tot 4,85 à 5,01 m", betrouwbaarheid = "B" }
 "laag_m" = { bron = "F65729 en F65731", methode = "Baksteen (vijf lagen) en natuursteen om en om: vijf keer aan de zijbeuk, zeven keer aan de middenbeuk", betrouwbaarheid = "B" }
+"bundel_m, bundel_hart_m, bundel_opzij_m, bundel_vak_m" = { bron = "F65731, HUA 959-3211", methode = "Rechtgetrokken op het voorvlak: drie achtkante pijlers van samen 0,70 m. Per pijler het stenen blok, het vak baksteen en de laag steen, eerst de middelste, dan de zijpijlers. Hart uit de as naar 3211 (0,39 m), terugliggende zijpijlers geschat", betrouwbaarheid = "B" }
 "kapiteeltje_m" = { bron = "F65731 (zijbeuk); F65729 en F65730 (middenbeuk)", methode = "Onder- en bovenkant, eerst de kant van de zijbeuk, dan die van de middenbeuk. Het verschil van 0,85 m staat op alle foto's", betrouwbaarheid = "B" }
 
 [gewelf]

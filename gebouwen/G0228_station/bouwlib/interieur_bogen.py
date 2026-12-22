@@ -96,7 +96,7 @@ def hoofdzuil(B, p, x, y):
     r, boven, hals = g["diameter_m"]/2, g["schacht_boven_m"]/2, g["halsring_m"]
     plint, schuin, kant, dik, dun, begin = g["voet_hoogten_m"]
     achtkant(B, x, y, [(z, g["voet_m"]), (z+plint, g["voet_m"]), (z+schuin, g["voet_boven_m"]),
-                       (z+kant, g["voet_boven_m"])], "voet")
+                       (z+kant, g["voet_boven_m"])], "steen")
     # Basis: dikke ring, holte, dunne ring en de uitloop naar de schacht (F65730).
     m, w = (kant+dik)/2, (dik-kant)/2
     ring = [(m-w*cos(t), .378-w*.8*(1-sin(t))) for t in [i*pi/6 for i in range(7)]]
@@ -287,50 +287,59 @@ def lijst(B, st, u0, u1, z, d, kanten=(-1, 1)):
                          st.p(u1, z+.25, d-.03), st.p(u1, z+.25, .03-d)])
 
 
-def gestreept(B, x, y, z, top, r, laag=(.402, .233), ring=True):
-    """Zuiltje van banden baksteen en natuursteen. Zonder ring sluit de onderste laag direct aan."""
-    voet = z
-    if ring:
-        z = min(top, z+1.29*r)
-        draai(B, x, y, voet, [(h*r, w*r, "snijwerk") for h, w in
-              [(0, 1), (.113, 1.116), (.26, 1.116), (.36, 1.04), (.414, 1)]], 32)
-    punten, materialen = [(x, y, voet)], []
-    if z > voet:
+def gestreept(B, x, y, z, top, r, laag):
+    """Rond zuiltje van gestapelde banden baksteen en natuursteen, met baksteen onder en boven."""
+    n = max(1, round((top-z+laag[1])/sum(laag)))
+    schaal = (top-z)/(n*sum(laag)-laag[1])
+    punten, stof = [(x, y, z)], []
+    for i in range(2*n-1):
+        z += laag[i % 2]*schaal
         punten.append((x, y, z))
-        materialen.append("steen")
-    if not ring:
-        # Hele banden, met baksteen onder en boven.
-        n = max(1, round((top-z+laag[1])/sum(laag)))
-        schaal = (top-z)/(n*sum(laag)-laag[1])
-        laag = [q*schaal for q in laag]
-    i = 0
-    while z < top-.001:
-        z = min(z+laag[i % 2], top)
-        punten.append((x, y, z))
-        materialen.append("steen" if i % 2 else "rib")
-        i += 1
-    metsel(B, punten, r, materialen, 24)
+        stof.append("steen" if i % 2 else "rib")
+    metsel(B, punten, r, stof, 24, 0, "ring")
 
 
-def schalk(B, p, x, y, naar, onder, einde):
-    """Gestreept zuiltje voor de muur, van de dekplaat of de sluitsteen tot het kapiteeltje, en de bundel erboven."""
+def pijler(B, x, y, dek, einde, breed, vakken):
+    """Achtkante pijler van de bundel: een stenen blok, daarna lange vakken baksteen met een laag steen ertussen."""
+    blok_, vak, steen = vakken
+    r = breed/2/cos(pi/8)
+    # Het onderste blok loopt van vierkant naar achtkant.
+    n = 8
+    onder = [(x+breed/2*max(-1, min(1, 1.6*cos(a))), y+breed/2*max(-1, min(1, 1.6*sin(a))), dek)
+             for a in [pi/8+i*pi/4 for i in range(n)]]
+    boven = [(x+r*cos(a), y+r*sin(a), dek+blok_) for a in [pi/8+i*pi/4 for i in range(n)]]
+    midden = [(a[0], a[1], dek+blok_*.55) for a in onder]
+    for a, b in ((onder, midden), (midden, boven)):
+        for i in range(n):
+            B.vlak("steen", [a[i-1], a[i], b[i], b[i-1]])
+    z = dek+blok_
+    punten, stof = [(x, y, z)], []
+    while z < einde-.001:
+        z = min(einde, z+(steen if len(stof) % 2 else vak))
+        punten.append((x, y, z))
+        stof.append("steen" if len(stof) % 2 else "rib")
+    metsel(B, punten, r, stof, n, pi/8, "pijler")
+
+
+def bundel(B, p, x, y, s, dek, einde):
+    """Drie achtkante pijlers op het kapiteeltje: de middelste naar voren, twee smallere ernaast (F65731)."""
     g = p.data["bogen"]
-    zij = 1 if naar == "midden" else 0
-    nek, dek = (p.z+h for h in g["kapiteeltje_m"][zij])
-    r, (rv, _) = g["zuiltje_m"]/2, g["zuiltje_voet_m"]
-    rv /= 2
-    op_zuil = onder == p.kapiteel
-    voet = p.z+g["zuiltje_voet_m"][1] if op_zuil else onder+.17
+    (breed, smal), (uit, terug), opzij = g["bundel_m"], g["bundel_hart_m"], g["bundel_opzij_m"]
+    pijler(B, x+s*uit, y, dek, einde, breed, g["bundel_vak_m"][0])
+    for k in (-1, 1):
+        pijler(B, x+s*terug, y+k*opzij, dek, einde+.02, smal, g["bundel_vak_m"][1])
+
+
+def schalk(B, p, x, y, zij, onder):
+    """Gestreept zuiltje voor de muur, van de dekplaat of de sluitsteen tot het kapiteeltje."""
+    g = p.data["bogen"]
+    nek = p.z+g["kapiteeltje_m"][zij][0]
+    r, rv = g["zuiltje_m"]/2, g["zuiltje_voet_m"][0]/2
+    voet = p.z+g["zuiltje_voet_m"][1] if onder == p.kapiteel else onder+.17
     draai(B, x, y, 0, [(onder, rv, "steen"), (voet-.05, rv, "steen"), (voet-.045, rv+.012, "snijwerk"),
                        (voet-.02, rv+.016, "snijwerk"), (voet-.005, rv, "snijwerk"),
                        (voet+.03, r+.004, "snijwerk"), (voet+.05, r, "snijwerk")], 24)
-    gestreept(B, x, y, voet+.05, nek, r, g["laag_m"], ring=False)
-    # Boven het kapiteeltje een bundel van drie: het midden naar voren, twee dunnere ernaast.
-    as_ = min(p.assen, key=lambda a: abs(a-x))
-    s = 1 if x > as_ else -1
-    gestreept(B, as_+s*.36, y, dek, einde, .14)
-    for k in (-1, 1):
-        gestreept(B, as_+s*.27, y+k*.235, dek, einde+.02, .105)
+    gestreept(B, x, y, voet+.05, nek, r, g["laag_m"])
 
 
 def arcaden(B, p):
@@ -364,19 +373,17 @@ def arcaden(B, p):
         scheiboog(B, st, l, h-aanzet, l-aanzet, h, top_plaat, kruin, ring, blok, blokken,
                   lijsten[0], p.z+g["steen_m"], d, (naar_midden,))
         lijst(B, st, l-aanzet, h, lijsten[0], d, (naar_midden,))
-        draagsteen(B, st, l, aanzet, top_plaat, d, naar_midden)
+        hoekpijler(B, p, x, naar_midden)
         for y in zuilen+[p.hart]:
-            for naar, s in (("midden", naar_midden), ("zij", -naar_midden)):
-                onder = p.z+g["sluitsteen_m"][1] if y == p.hart else top_plaat
-                if y == p.hart and naar == "zij":
-                    # Hier draagt de sluitsteen de bundel zelf.
-                    dek = p.z+g["kapiteeltje_m"][0][1]
-                    gestreept(B, x+s*.36, y, dek, p.top-1.42, .14)
-                    for k in (-1, 1):
-                        gestreept(B, x+s*.27, y+k*.235, dek, p.top-1.4, .105)
-                    continue
-                einde = p.midtop-p.data["gewelf"]["inzet_m"]-.12 if naar == "midden" else p.top-1.42
-                schalk(B, p, x+s*g["zuiltje_hart_m"], y, naar, onder, einde)
+            for zij, s in ((1, naar_midden), (0, -naar_midden)):
+                dek = p.z+g["kapiteeltje_m"][zij][1]
+                bundel(B, p, x, y, s, dek, p.midtop-p.data["gewelf"]["inzet_m"]-.12 if zij else p.top-1.42)
+                if y == p.hart and not zij:
+                    continue            # hier draagt de sluitsteen de bundel zelf
+                if y in (zuilen[0], zuilen[-1]) and not zij:
+                    continue            # hier komen de bogen van de wanden samen (F65731)
+                schalk(B, p, x+s*g["zuiltje_hart_m"], y, zij,
+                       p.z+g["sluitsteen_m"][1] if y == p.hart else p.kapiteel)
         bovenarcade(B, p, st, x, lijsten)
         B.kies("lampen")
         lamp(B, x, p.hart, p.z+g["kruin_m"][1], p.straal)
@@ -385,20 +392,36 @@ def arcaden(B, p):
 def muurstukken(B, p, x, zuilen, naar_midden):
     """De muur tussen de muurzuil en de buitenmuur (959-3210).
 
-    Aan het plein loopt hij door tot het gewelf, aan het perron laat hij de gaanderij vrij (959-3211).
+    Aan het plein loopt hij door als zijmuur van het risaliet, met tegels en twee banden (F65729).
+    Aan het perron laat hij de gaanderij vrij (959-3211).
     """
-    g = p.data["zuilen"]
-    for (binnen, buiten), y0, y1, top in (
-            (g["muurstuk_voor_m"], p.d-.01, zuilen[0], p.top-.15),
-            (g["muurstuk_achter_m"], zuilen[-1], p.achter+.025, p.z+g["muurstuk_hoog_m"])):
-        a, b = sorted((x+naar_midden*binnen, x-naar_midden*buiten))
-        B.doos("kalk", a, y0, p.z, b, y1, top)
+    g, b = p.data["zuilen"], p.data["bogen"]
+    binnen, buiten = g["muurstuk_achter_m"]
+    x0, x1 = sorted((x+naar_midden*binnen, x-naar_midden*buiten))
+    B.doos("kalk", x0, zuilen[-1], p.z, x1, p.achter+.025, p.z+g["muurstuk_hoog_m"])
+    binnen, buiten = g["muurstuk_voor_m"]
+    x0, x1 = sorted((x+naar_midden*binnen, x-naar_midden*buiten))
+    B.doos("kalk", x0, p.d-.01, p.z, x1, zuilen[0], p.top-.15)
+    # Zijmuur van het risaliet: tot de lijst, in hetzelfde vlak als het muurstuk.
+    st = Stelsel((x+naar_midden*binnen, 0, 0), (naar_midden, 0, 0))
+    u0, u1 = sorted((st.u.y*-b["wang_m"], st.u.y*zuilen[0]))
+    plint, tegel, rand = g["wang_tegel_m"]
+    B.sdoos(st, "kalk", u0, u1, p.z, p.z+b["lijst_m"][0], -.2, 0)
+    for laag, hoog, stof, uit in [(0, plint, "voet", .03), (plint, tegel-rand, "ruitjes", .008), (tegel-rand, tegel, "voet", .04),
+                                  *[(*q, "steen", .006) for q in g["wang_banden_m"]]]:
+        B.sdoos(st, stof, u0, u1, p.z+laag, p.z+hoog, -.1, uit)
 
 
-def draagsteen(B, st, u, aanzet, z, d, k):
-    """Eenvoudige kraagsteen onder het andere eind van de blinde boog, met een pijler eronder."""
-    B.sdoos(st, "steen", u-aanzet, u+.03, z-.17, z, 0, k*(d+.05), True)
-    B.sdoos(st, "steen", u-aanzet, u-.02, z-.55, z-.17, 0, k*(d-.02), True)
+def hoekpijler(B, p, x, naar_midden):
+    """Pijler met een eenvoudig kapiteel onder het andere eind van de blinde boog (F65729)."""
+    b = p.data["bogen"]
+    st = Stelsel((x, 0, 0), (naar_midden, 0, 0))
+    hart, half = st.u.y*-(b["wang_m"]+b["aanzet_m"]/2-.02), b["aanzet_m"]/2
+    d, top = b["dikte_m"]/2, p.kapiteel
+    for z0, z1, uit in ((p.z, p.z+.33, .05), (p.z+.33, p.z+.47, .025), (p.z+.47, top-.55, 0), (top-.55, top-.51, .03),
+                        (top-.51, top-.40, .01), (top-.40, top-.28, .03), (top-.28, top-.15, .055), (top-.15, top-.09, .085),
+                        (top-.09, top, .11)):
+        B.sdoos(st, "steen", hart-half-uit, hart+half+uit, z0, z1, 0, d-.03+uit)
 
 
 def rozet_onder(B, x, y, z):
@@ -428,6 +451,7 @@ def bovenarcade(B, p, st, x, lijsten):
                 B.sdoos(st, "steen", l+j*stap-.127, l+j*stap+.127,
                         geboorte-.01, p.top-.11, -.192, .192, True)
                 zuil(B, x, l+j*stap, lijst_, geboorte-lijst_, .119)
+                B.sdoos(st, "steen", l+j*stap-.16, l+j*stap+.16, geboorte-.035, geboorte+.01, -.2, .2, True)
 
 
 def lamp(B, x, y, z, r):
