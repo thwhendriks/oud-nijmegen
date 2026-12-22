@@ -550,3 +550,15 @@ kleine ertussen en een gevouwen stuk op de hoeken.
   gaas van het bureau, samen 9.156 driehoeken (was 9.536), omdat instanties daar extra texturen kosten.
 - **Andere bestanden:** `plaatskaartenbureau/__init__.py` en `interieur.py` (een haakje voor instanties) en de
   toelichting in `interieur.toml`.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7.6 legblad van marmer (issue 21)
+
+Het blad was een hoekige band van 7,3 cm die binnen uit de pui stak. Nu is het 4,5 cm dik, met een bolle voorkant en een
+ronde hoek bij de zuil.
+
+- **Tekening:** de contour van het blad valt op 959-3210 op de getekende voorrand.
+- **Foto's:** dikte en uiteinde op F65730 gemeten. F65729 toont de rechterbocht schuin van boven en bevestigt de bolle rand.
+- **Platen:** zeven, met een naad op elke penant. Op geen foto is een naad te zien, dus dit is een aanname.
+- **Marmer:** eigen materiaal `marmer_legblad`. Eerst te wit, waardoor de aders wegvielen; nu iets donkerder en grijzer.
+- **Andere bestanden:** in `loketopeningen.py` gebruiken de betaalbakjes hetzelfde marmer. Ze waren geler dan het blad.
+- **Web:** 404 driehoeken.

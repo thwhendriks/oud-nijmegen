@@ -65,7 +65,7 @@ aangevuld door Claude.
 | W4 | De kap is gebogen en geribd; bovenop loopt over de hele lengte een rij snijwerk (kuif) | x 1420-3300, y 875-1450 | de blikvanger van de hal | B1.7.2, B1.7.5 |
 | W5 | Houtwerk van de kast: stijlen, panelen en lijsten aan alle kanten | x 1420-2825, y 1435-2220 | groot, donker vlak midden in beeld | B1.7.3 |
 | W6 | Loketopeningen met kleine ruitjes en doorgeefgaten; het glas is zichtbaar vervormd; achter één loket kijkt iemand naar buiten | x 1890-2825, y 1420-1860 | oud glas en openingen maken het loket geloofwaardig | B1.7.4 |
-| W7 | Een doorlopend licht legblad, waarschijnlijk marmer | x 1380-2825, y 1845-1890 | lichte lijn langs de hele kast | B1.7.6 |
+| W7 | Een doorlopend licht legblad, waarschijnlijk marmer | x 1380-2825, y 1845-1890 | lichte lijn langs de hele kast | gedaan |
 | W8 | Kleine papieren in de ramen, naast grotere aankondigingen | x 1420-2750, y 1570-1835 | gebruikssporen | B1.7.8 |
 | W9 | IJzeren wachtrijhekken (poortjes) voor de loketten | x 1210-2245, y 1835-2205 | voorgrond; ook op 959-3210 | B1.7.7 |
 
@@ -89,7 +89,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 | `kast.py` | B1.7.3, met de losse lessenaar; `indeling(h)` geeft de stijlen en lichten per vak |
 | `loketopeningen.py` | B1.7.4 |
 | `kuif.py` | B1.7.5, staat op de ribben van `kap.py` |
-| `legblad.py` | B1.7.6 |
+| `legblad.py` | gedaan |
 | `wachtrijhekken.py` | B1.7.7 |
 | `mededelingen.py` | B1.7.8, met de zeven borden die er al waren |
 

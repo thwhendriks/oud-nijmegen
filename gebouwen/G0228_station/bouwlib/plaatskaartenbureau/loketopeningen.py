@@ -69,7 +69,7 @@ def bakjes(B, h, lijn, fijn):
     laag, hoog, bodem = h.blad, h.blad+DREMPEL, h.blad+.005
 
     def vlak(*pts):
-        B.vlak("marmer", [lijn.p(*q) for q in pts])
+        B.vlak("marmer_legblad", [lijn.p(*q) for q in pts])
 
     def kom(d0, d1, om):
         """Uitholling die naar het eind schuin oploopt, zoals de donkere band op het blad aangeeft."""
