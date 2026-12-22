@@ -69,23 +69,35 @@ aangevuld door Claude.
 
 ## Het model nu
 
-- Code: `bouwlib/interieur_bureau.py`, functie `loketten()`; hulpfuncties `paneel`, `glasdeur` en `kroon`
-  in `bouwlib/interieur_inrichting.py`. Maten in `interieur.toml` [loketten].
+- Code: de map `bouwlib/plaatskaartenbureau/`, met één bestand per onderdeel (zie onder). `loketten()` in
+  `bouwlib/interieur_bureau.py` roept die aan. Hulpfuncties `paneel`, `glasdeur` en `kroon` staan in
+  `bouwlib/interieur_inrichting.py`. Maten in `interieur.toml` [loketten].
 - Bestaat: loketten, legblad, wachtrijhekken met beugels, schrijfblad aan het hoekloket, een kam van
   bronzen palmetten boven de loketten (`interieur.toml` [detail]).
 - Wijkt af: de kap is één tonvorm over de hele diepte; de tekening heeft een U-vormige band met een vlak
   dak en twee lichtkappen.
 - Ontbreekt: de ovalen en stangen uit de lokettenzone van 959-3210.
 
-**Voor parallel werk:** alles zit in één functie. Daarom eerst B1.7.0: de code opsplitsen in één bestand
-per onderdeel (bijvoorbeeld `bouwlib/plaatskaartenbureau/legblad.py`), met de gedeelde maten in
-`interieur.toml`.
+**Voor parallel werk:** elk onderdeel heeft een eigen bestand met een functie `bouw(B, h)`. `h` is de
+gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens en het hart van elk vak
+(`vakken()`), de hoogten en een doorlopend profiel langs het front (`band()`).
+
+| Bestand | Onderdeel |
+|---|---|
+| `hoofdvorm.py` | B1.7.1, de gedeelde maten |
+| `kap.py` | B1.7.2 |
+| `kast.py` | B1.7.3, met het schuine schrijfblad |
+| `loketopeningen.py` | B1.7.4 |
+| `kuif.py` | B1.7.5, staat op de ribben van `kap.py` |
+| `legblad.py` | B1.7.6 |
+| `wachtrijhekken.py` | B1.7.7 |
+| `mededelingen.py` | B1.7.8, met de zeven borden die er al waren |
 
 ## Onderdelen
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| B1.7.0 | Code opsplitsen per onderdeel | - | open, eerst |
+| B1.7.0 | Code opsplitsen per onderdeel | - | gedaan |
 | B1.7.1 | Hoofdvorm | [dossier](B1.7.1_hoofdvorm.md) | grotendeels gedaan |
 | B1.7.2 | Kap | [dossier](B1.7.2_kap.md) | wijkt af |
 | B1.7.3 | Kast en betimmering | [dossier](B1.7.3_kast.md) | deels gedaan |
