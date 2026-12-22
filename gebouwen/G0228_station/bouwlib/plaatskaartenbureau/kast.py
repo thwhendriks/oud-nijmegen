@@ -101,6 +101,8 @@ def stijl(B, st, u, breed, d0, d1, reeks, mat=HOUT):
             hoeken = [r[i], r[i+1], s[i+1], s[i]]
             houd = [j for j in range(4) if i not in (1, 3) or (j != 1 or p[1]) and (j != 3 or q[1])]
             strook(B, mat, [hoeken[j] for j in houd], [OP[j] for j in houd])
+        if B.detail != 1:                       # de rug zie je door het glas
+            strook(B, mat, [r[5], r[0], s[0], s[5]], OP)
 
 
 def boogkop(B, st, a, b, laag, hoog, pijl, d0, d1, fijn, mat=HOUT):
@@ -154,7 +156,7 @@ def pui(B, h, a, b, stijlen, lichten, fijn):
         boogkop(B, st, l, r, z+KOP, z+FRIES+.01, .026, ACHTER, VOOR-.007, fijn)
         # Tussenregel met een neus, onderregel met een schuine bovenkant.
         profiel(B, HOUT, st, us, [(VOOR-.004, z+TUSSEN[0]), (VOOR+.012, z+TUSSEN[0]+.012), (VOOR+.012, z+TUSSEN[1]-.012),
-                                     (VOOR-.02, z+TUSSEN[1]), (ACHTER, z+TUSSEN[1]), (ACHTER, z+TUSSEN[0])], False)
+                                     (VOOR-.02, z+TUSSEN[1]), (ACHTER, z+TUSSEN[1]), (ACHTER, z+TUSSEN[0])])
         if (l, r) == lichten[1]:
             continue                            # hier zit de loketopening (B1.7.4)
         profiel(B, HOUT, st, us, [(VOOR-.007, h.blad-.02), (VOOR-.007, z+REGEL-.022), (VOOR-.022, z+REGEL),
@@ -191,7 +193,7 @@ def borstwering(B, h, a, b, stijlen, lichten, fijn):
         balk(B, HOUT, st, us, z+.40, z+laag, ACHTER, VOOR-.006, False)
         reeks = [(z+laag, 0, 0), (z+laag+.03, 0, 0), (z+laag+.05, .011, .003), (z+hoog-.05, .011, .003), (z+hoog-.03, 0, 0), (z+hoog, 0, 0)]
         stijl(B, st, m, .052, ACHTER, VOOR-.002, reeks)
-        for p, q in ((l, m-.026), (m+.026, r)):
+        for p, q in ((l-.004, m-.022), (m+.022, r+.004)):
             paneel(B, st, stappen(h, p, q, fijn), z+laag, z+hoog, ACHTER+.012)
     # Onder de plank ligt het vlak 4 cm naar voren, met stijlen in het verlengde van die erboven.
     voor = VOOR+.04
@@ -231,6 +233,9 @@ def doorlopend(B, h, fijn):
     profiel(B, HOUT, st, us, [(ACHTER, laag), (.372, laag), (.383, laag+.008), (.383, hoog-.008), (.372, hoog), (ACHTER, hoog)])
     for a, b, _, _ in indeling(h):
         profiel(B, HOUT, st, stappen(h, a, b, fijn), [(VOOR, hoog), (VOOR+.034, hoog), (VOOR+.03, hoog+.016), (VOOR+.01, hoog+.045), (VOOR, hoog+.045)])
+    if fijn:                                    # achterkant van de borstwering, zichtbaar door het glas
+        B.v.extend((HOUT, vlak[::-1]) for vlak in [[st.p(u, z, ACHTER-.004), st.p(v, z, ACHTER-.004), st.p(v, h.blad, ACHTER-.004),
+                                                    st.p(u, h.blad, ACHTER-.004)] for u, v in zip(us, us[1:])])
     # Plint van natuursteen.
     balk(B, "steen", st, us, z, z+PLINT, ACHTER, VOOR+.052)
 
@@ -305,7 +310,7 @@ def zijschot(B, h, s, fijn):
                 B.vlak(HOUT, [zij.p(q, z+z0, -.062), zij.p(p, z+z0, -.062), zij.p(p, z+z1, -.062), zij.p(q, z+z1, -.062)])
             for z0, z1, top in ((1.10, 1.80, 1.90), (2.01, 2.55, FRIES)):
                 boogkop(B, zij, p, q, z+z1, z+top, .024, achter, kader-.004, fijn)
-                B.sdoos(zij, "ruit", p, q, z+z0, z+z1+.026, -.052, -.046, True)
+                B.sdoos(zij, "glas_loket", p, q, z+z0, z+z1+.026, -.052, -.046, True)
         # Regel tussen raam en bovenlicht, geprofileerd en tussen de posten.
         profiel(B, HOUT, zij, sorted((u(l), u(r))), [
             (z_d, z+q) for z_d, q in ((-.02, 1.90), (.012, 1.915), (.020, 1.94), (.046, 1.955), (.046, 1.975), (-.01, 2.0), (achter, 2.0), (achter, 1.90))])
@@ -329,7 +334,7 @@ def dwarsschot(B, h, s):
     for a, b in ((4.29, 4.49), (4.63, 4.87)):
         doos(HOUT, a, b, 0, 2.884, -.18, 0)
     doos(HOUT, 4.49, 4.63, 0, 1.19, -.13, -.05)
-    doos("ruit", 4.49, 4.63, 1.19, 2.54, -.093, -.087)
+    doos("glas_loket", 4.49, 4.63, 1.19, 2.54, -.093, -.087)
     doos(HOUT, 4.49, 4.63, 2.54, 2.884, -.15, -.03)
 
 
