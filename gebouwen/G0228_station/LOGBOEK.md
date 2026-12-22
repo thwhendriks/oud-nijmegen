@@ -1862,5 +1862,5 @@ stijlen; er is er één per stijl getekend en gebouwd. Niet gebouwd: klinknagels
 het blad van het middenperron). De consoles op x 95 en 105 hangen vrij tot D3. De keermuur onder de stijlen komt in #36, de
 kolommen zijn nog gladde palen (#31).
 
-**Grootte.** In het webmodel 35.074 driehoeken, met een budget van 40.000: 300.741 tegen 265.667 na #29. De grens van 200.000 was op
-`main` (249.827) al overschreden. De proef met de three.js-kijker is na deze ronde nog niet gedaan.
+**Grootte.** De lage kap telt in het webmodel 35.074 driehoeken, met een budget van 40.000. Het nieuwe middenperron voegt er 10.834
+toe. Samen komt het webmodel op 311.575, tegen 265.667 na #29. De grens van 200.000 was op `main` (249.827) al overschreden. De proef met de three.js-kijker is na deze ronde nog niet gedaan.
