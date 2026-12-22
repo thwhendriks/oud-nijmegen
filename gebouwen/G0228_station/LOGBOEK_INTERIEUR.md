@@ -443,3 +443,18 @@ en de selectie voor de website opnieuw gemaakt. De nieuwere
 daglichtversie en fotoselectie uit 838219f behouden. De eerdere
 varianten staan uitsluitend lokaal onder referenties/_werk/int.
 De maatverantwoording alsnog toegevoegd.
+
+
+## 22 december 2026 · Claude (Claude Code) · B1.7.0 code van het plaatskaartenbureau opgesplitst (issue 16)
+
+`loketten()` in `interieur_bureau.py` was één functie van 145 regels. Die is nu verdeeld over de map
+`bouwlib/plaatskaartenbureau/`, met één bestand per onderdeel van de boom. De gedeelde maten en de vorm
+van het front staan in `hoofdvorm.py`. Er is geen maat veranderd.
+
+- **Geometrie:** alle 133 objecten van het interieur vlak voor vlak vergeleken met `main`. Alle vlakken
+  zijn gelijk; `loketten` telt voor en na 27.115 vlakken. Ook de eenvoudiger webgeometrie is gelijk
+  (22.432 vlakken, zelfde controlegetal).
+- **Render F65730:** grootste kleurverschil 6 van 255, gemiddeld 0,004. Dat is ruis van Cycles.
+- **Afwijking van het issue:** `mededelingen.py` zou leeg blijven, maar er stonden al zeven
+  aankondigingsborden in het model. Leeg maken zou het beeld veranderen. De borden staan nu in dat bestand,
+  zodat B1.7.8 ze kan aanpassen.
