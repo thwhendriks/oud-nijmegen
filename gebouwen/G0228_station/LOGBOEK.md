@@ -1836,6 +1836,12 @@ F45949 vallen trekstangen en tussenstangen op de foto. Op F65728 lagen ze eerst 
 camera: die was aan de spoorkant alleen op een kolom geijkt. Met de kast en twaalf randen van de stangen erbij is het hoogstens
 5 px (3 cm), en de hal past even goed als eerst.
 
+**Boogschoor nagemeten.** Bij het tekenen van de kolommen (#31) bleek de schoor onderaan 30 mm boven zijn console te eindigen. Blad
+3348-1 scan 08 (middenperron, zelfde karbeel, 1:5) geeft de vorm volledig. De straal van 1,423 m hoort bij de klinknagellijn, niet
+bij de flens: die ligt 39 mm verder naar buiten, op 253 mm uit hart kolom. De plaat is 160 mm hoog en sluit tegen de kolom, de voet
+staat met een plaat van 120 mm op +3,23, en de korte schoorstaaf loopt van de hoek van het karbeel naar de boog. Alles ligt nu op de
+lijnen van het blad, op enkele millimeters na. Onderaan is het blad gescheurd: daar staat de tekening 12 mm uit elkaar.
+
 **Wat de foto's lieten zien en de tekening niet.** Op F65728 en F45949 lopen tussen de trekstangen nog twee geklonken staven per
 vak. Ze staan niet op 3221, en blad 7A ontbreekt in de scans. De hoogte is met de geijkte camera's teruggerekend (± 3 cm). De
 dichte rij bogen op F11312 (1960) is van het herstel na de oorlog en is niet gebouwd.
