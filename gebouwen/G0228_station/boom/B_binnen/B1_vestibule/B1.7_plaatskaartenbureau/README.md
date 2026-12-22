@@ -49,7 +49,7 @@ Uit `interieur.toml` [loketten] en [maatverantwoording], en het onderzoek van 21
 | Legblad: overstek voor het loketfront | 0,41 m | 959-3210 (front y 2772, blad tot y 2821) | A |
 | Legblad: bovenkant boven de vloer | 1,11 m | F65730 met opgeloste camera | B |
 | Bovenkant kroonlijst | 2,88 m | F65730 met opgeloste camera | B |
-| Kap | 0,98 m hoog | ronding op F65730 en F65731 | C |
+| Kap | band met een cirkelboog van 1,05 m straal, top 3,77 m boven de vloer; daarbinnen een vlak dek | 959-3211, F65730 | B |
 | Wachtrijhekken | 0,84 m, losse beugels 0,59 m | 959-3210 | A |
 | Hout | eiken | kranten 1894 | A |
 | Aantal loketten | 7, aan de vestibule (5 in het rechte front, 2 onder 45 graden) | Rotterdamsch Nieuwsblad 2-5-1894; klopt met 959-3210 | A |
@@ -76,8 +76,6 @@ aangevuld door Claude.
   `bouwlib/interieur_inrichting.py`. Maten in `interieur.toml` [loketten].
 - Bestaat: loketten, legblad, wachtrijhekken met beugels, schrijfblad aan het hoekloket, een kam van
   bronzen palmetten boven de loketten (`interieur.toml` [detail]).
-- Wijkt af: de kap is één tonvorm over de hele diepte; de tekening heeft een U-vormige band met een vlak
-  dak en twee lichtkappen.
 - Ontbreekt: de ovalen en stangen uit de lokettenzone van 959-3210.
 
 **Voor parallel werk:** elk onderdeel heeft een eigen bestand met een functie `bouw(B, h)`. `h` is de
@@ -101,7 +99,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 |---|---|---|---|
 | B1.7.0 | Code opsplitsen per onderdeel | - | gedaan |
 | B1.7.1 | Hoofdvorm | [dossier](B1.7.1_hoofdvorm.md) | gedaan |
-| B1.7.2 | Kap | [dossier](B1.7.2_kap.md) | wijkt af |
+| B1.7.2 | Kap | [dossier](B1.7.2_kap.md) | gedaan |
 | B1.7.3 | Kast en betimmering | [dossier](B1.7.3_kast.md) | deels gedaan |
 | B1.7.4 | Glaswerk en loketopeningen | [dossier](B1.7.4_loketopeningen.md) | deels gedaan |
 | B1.7.5 | Kuif | [dossier](B1.7.5_kuif.md) | gedaan als brons; materiaal onzeker |

@@ -2,11 +2,11 @@
 from math import cos, sin
 from ..interieur_bogen import draai
 from ..interieur_detail import buis
-from .kap import ribben
+from .kap import ribben, kroonlijn
 
 
 def bouw(B, h):
-    y, z = (h.achter+h.y)/2, h.lijst+h.g["kap_m"]
+    y, _, z, _ = kroonlijn(h)
     for x in ribben(h):
         draai(B, x, y, z, [(0, .071, "brons"), (.095, .029, "brons"),
                            (.186, .047, "brons"), (.238, .026, "brons"),
@@ -20,4 +20,3 @@ def bouw(B, h):
             buis(B, "brons", pad, .014, 6)
             buis(B, "brons", [(x, y, z+.177), (x+s*.058, y, z+.218),
                               (x+s*.087, y, z+.256)], [.014, .03, .003], 7)
-    B.staaf("brons", (h.links, y, z), (h.rechts, y, z), .052, 6)
