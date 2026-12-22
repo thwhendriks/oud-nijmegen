@@ -504,6 +504,11 @@ Gemeten op 959-3214 (blad 20, 1:100, 59,06 pixels per meter), gevel voor gevel o
 Ankers: de noordgevel ligt op X -58,00 (959-3217: 112,56 m tussen de twee bijgebouwen); de lisenen van de perrongevel
 op Y 28,64 (959-3221, doorsnede EE); Z 0 is het trottoir. Hoogten: de speklagen, de plint en de goot lopen op alle
 gevels gelijk en zijn het gemiddelde van de vier aanzichten (onderling binnen 0,06 m).
+In de lengte is het blad 1,8% te kort. De lage kap steunt om de drie traveeën op een console en die steunpunten staan op
+10,00 m (maatcijfers 959-3216 en 3218), op het blad op 9,81 tot 9,87 m; ook de afstand tot de keermuur (3,70 + 5,655 m op
+959-3216) vraagt een zuidgevel op X -95,65 in plaats van -94,90. Alle X-maten hieronder zijn die van het blad; [bouwdeel.lengte]
+zet ze om. De vijf steunpunten en de noordgevel vallen dan binnen 0,05 m, de zuidgevel binnen 0,10 m. De hoogten kloppen wel met
+doorsnede EE (speklagen en lijst binnen 0,03 m).
 De plattegrond op het blad is ongeveer 4% te diep getekend: de diepten komen uit de eindgevels en de doorsnede.
 Het perron is op de gevels 0,31 m boven het plein getekend, in doorsnede EE staat +1,15 P (Z 0,60) en in het model
 ligt het op 0,70. De deuren beginnen op het perron van het model; alleen hun onderste panelen zijn daardoor korter.
@@ -523,6 +528,11 @@ goot_laag_m = 4.88
 fries_m = 6.93                     # bovenkant boogjesfries
 perron_m = 0.70                    # onderkant van de deuren aan het perron: het perron in het model
 
+[bouwdeel.lengte]                  # van het blad naar de werkelijke lengte; de maten hieronder zijn die van het blad
+nul_blad_m = -58.00
+nul_m = -57.98
+factor = 1.018
+
 [bouwdeel.zaal]
 x_m = [-91.27, -58.00]
 y_m = [15.71, 28.64]               # voorkant van de lisenen
@@ -532,11 +542,21 @@ hoek_perron_m = 0.76               # hoekliseen aan de noordkant, op de perronge
 hoek_plein_m = 0.80
 lisenen_plein_x_m = [-81.27, -77.90, -74.73, -71.46, -68.19, -64.92, -61.72]   # voorgevel; -74.73 tot -64.92 volgens het stramien, achter de aanbouw
 fries_boogjes = 8
-lijst_m = [3.64, 3.78, 3.87, 4.15, 4.31, 4.42]   # lijst aan het perron: onder, tanden, tanden, band, band, boven
 lijst_begin_m = 0.37               # zo ver van de noordhoek houdt de lijst op
-consoles = [2, 5, 8]               # onder de liggers van de lage kap, geteld vanaf de noordkant
-console_m = [0.24, 3.29, 4.12]     # breedte, onder, boven (959-3221 EE: ligger +4,51 P)
 kelderrooster_m = [0.32, 0.17, 0.58]
+
+[bouwdeel.zaal.perronlijst]         # 959-3221 EE (118 px/m); [uitsteek voor de lisenen, hoogte]. De lijnen erboven op 959-3214 (z 4,2-4,45) zijn de goot van de lage kap
+profiel_m = [[-0.110, 3.589], [-0.057, 3.589], [-0.050, 3.617], [-0.085, 3.660], [-0.085, 3.702], [-0.064, 3.745], [-0.018, 3.780], [-0.004, 3.810], [-0.004, 3.907], [0.018, 3.907], [0.018, 4.055], [0.050, 4.055], [0.050, 4.084], [0.064, 4.126], [0.102, 4.150], [0.106, 4.264], [-0.110, 4.264]]
+tanden_m = [3.835, 3.907, 0.018, 0.135]     # onder, boven, uitsteek, hart op hart (959-3214)
+
+[bouwdeel.zaal.wandconsole]         # onder de liggers van de lage kap (C1.4): 959-3221 EE, breedten 959-3213
+x_m = [-65.0, -75.0, -85.0, -95.0]  # werkelijke plek: stramien van de kap (maatcijfers 959-3216)
+breed_m = 0.20
+profiel_m = [[0.0, 3.335], [0.040, 3.390], [0.067, 3.420], [0.085, 3.470], [0.088, 3.525], [0.127, 3.540], [0.127, 3.575], [0.138, 3.600], [0.124, 3.625], [0.135, 3.645], [0.173, 3.632], [0.194, 3.667], [0.270, 3.667], [0.330, 3.720], [0.355, 3.790], [0.340, 3.850], [0.310, 3.885], [0.350, 3.900], [0.371, 3.910], [0.371, 3.960]]
+krul_m = [0.251, 3.794, 0.072]      # hart (uitsteek, hoogte) en straal van de voluut
+kapiteel_breed_m = 0.42
+kapiteel_m = [[0.060, 3.589], [0.064, 3.617], [0.045, 3.650], [0.018, 3.660], [0.020, 3.685], [0.056, 3.690], [0.056, 3.845], [0.088, 3.850], [0.090, 3.910], [0.124, 3.955]]
+boven_m = 4.264                     # het blok waar de ligger (+4,51 tot +4,733 P) in steekt, tot de bovenkant van de lijst
 
 [bouwdeel.zaal.dak]
 voet_m = [15.95, 7.45]             # Y en Z waar de leien beginnen, in de goot

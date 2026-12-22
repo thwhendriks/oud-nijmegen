@@ -31,6 +31,7 @@ def _travee(d, k):
 
 def douanegebouw(B, d):
     B.kies(d["naam"])
+    i0 = B.merk()
     voorgevel(B, d)
     perrongevel(B, d)
     noordkop(B, d)
@@ -39,6 +40,7 @@ def douanegebouw(B, d):
     pakketpost(B, d)
     aanbouw(B, d)
     zaaldak(B, d)
+    gw.rek(B, i0, d["lengte"])
     ontdubbel(B)
 
 
@@ -234,13 +236,11 @@ def perrongevel(B, d):
     for a, c in lis[1:-1]:
         gw.sieranker(B, st, (a + c) / 2, fr - 0.48, uit)
     gw.goot(B, st, u0 + 0.32, u1 - 0.1, goot, uit)
-    gw.tandlijst(B, st, u0, -s["x_m"][0] - 0.75, z["lijst_m"], uit, z["lijst_begin_m"])
     c = d["noordkop"]["stijlconsole_m"]                 # de steen van de console aan de noordgevel loopt hier de hoek om
+    gw.tandlijst(B, st, u0, -s["x_m"][0] - 0.75, z["perronlijst"], uit, z["lijst_begin_m"])
     plaat(B, st, STEEN, u0, u0 + z["lijst_begin_m"], c[2], c[3], uit + 0.012)
-    cb, c0, c1 = z["console_m"]
-    for k in z["consoles"]:                            # hier loopt de liseen door de tandlijst heen
-        B.sdoos(st, BAK, -_as(d, k) - b, -_as(d, k) + b, z["lijst_m"][0] - 0.02, z["lijst_m"][3], 0, uit + 0.105)
-        gw.console(B, st, -_as(d, k), cb, c0, c1, uit + 0.105, 0.20)
+    for x in z["wandconsole"]["x_m"]:                  # de zuidelijkste staat op de hoekliseen van de strook
+        gw.wandconsole(B, st, -gw.op_blad(d["lengte"], x), z["wandconsole"], uit)
 
 
 def _stootblokken(B, st, u, b, vloer):
@@ -709,7 +709,7 @@ def _borstwering(B, d, s):
     u0, u1 = -_as(d, 10) + d["zaal"]["liseen_m"] / 2, -x0
     e = u1 - 0.75                                      # de hoekliseen aan de zuidkant
     alle = d["banden_hoog_m"]
-    lijst = d["zaal"]["lijst_m"]
+    lijst = [z for x, z in d["zaal"]["perronlijst"]["profiel_m"] if x > -0.01]      # hier komt de lijst gelijk met de lisenen
     onder = Vlak(B, st, u0, u1, 0, lijst[0], alle[:2])
     f = s["fontein"]
     fb, (f0, fz, f1), (r0, r1) = f["breedte_m"], f["hoogten_m"], f["stralen_m"]
@@ -731,8 +731,6 @@ def _borstwering(B, d, s):
     gw.liseen(B, st, e, u1, lijst[0], uit, d["banden_laag_m"][:3], d["voet_laag_m"])
     m = -f["x_m"]
     gw.plint(B, st, u0, e, *d["plint_hoog_m"], gaten=[(m - r1, m + r1)])
-    cb, c0, c1 = d["zaal"]["console_m"]
-    gw.console(B, st, e + 0.28, cb, c0, c1, uit)
     if B.detail >= 2:
         _fontein(B, st, m, fb, f0, fz, f1, r0, r1)
 

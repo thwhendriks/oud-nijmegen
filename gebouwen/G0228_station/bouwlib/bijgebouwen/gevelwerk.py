@@ -9,6 +9,8 @@ diepte van een sponning) die op 1:100 niet te meten is: interpretatie, betrouwba
 """
 import math
 
+from mathutils import Vector
+
 from ..geo import Stelsel, boogpunten, gevel
 from ..topgevel import knip_omtrek
 
@@ -25,6 +27,20 @@ DRIE = ((0.0, 0.05), (0.42, 0.58), (0.95, 1.0))
 def fijn(B):
     """Alle kleine onderdelen: wel in de renders, niet in het webmodel."""
     return B.detail >= 2 and not getattr(B, "web", False)
+
+
+def rek(B, i0, r):
+    """Zet alles vanaf i0 van de lengte op het blad om naar de werkelijke lengte: X = nul_m + factor * (X_blad - nul_blad_m).
+
+    De bladen met de gevels zijn in de lengte iets te kort: de steunpunten van de lage kap staan volgens de maatcijfers
+    10,00 m uit elkaar en liggen op het blad dichter bijeen. De maten in gebouw.toml blijven die van het blad."""
+    a, nul, f = r["nul_blad_m"], r["nul_m"], r["factor"]
+    B.v[i0:] = [(m, [Vector((nul + f * (q.x - a), q.y, q.z)) for q in p]) for m, p in B.v[i0:]]
+
+
+def op_blad(r, x):
+    """De plek op het blad van een werkelijke X."""
+    return r["nul_blad_m"] + (x - r["nul_m"]) / r["factor"]
 
 
 def verdiept(st, d):
@@ -273,36 +289,91 @@ def goot(B, st, u0, u1, z, d, hoog=0.32, uit=0.12, kop=(0, 0)):
 
 
 def tandlijst(B, st, u0, u1, r, d, begin=0.0):
-    """De doorlopende lijst aan het perron, waar de lage kap op rust (959-3214, 959-3221 EE).
+    """De doorlopende lijst aan het perron, onder de goot van de lage kap (profiel: 959-3221 EE).
 
-    r = [onder, tanden onder, tanden boven, band onder, band boven, bovenkant] van onder naar boven.
-    begin: zo ver van u0 houden de uitstekende lagen op, elke laag iets later dan die eronder."""
+    r: profiel_m [[uitsteek, hoogte], ...] van onder naar boven, gemeten vanaf de voorkant van de lisenen (d), en
+    tanden_m [onder, boven, uitsteek, hart op hart]. begin: zo ver van u0 begint de bovenste laag; de lagen eronder
+    beginnen telkens iets later (959-3214)."""
     if B.detail < 1:
         return
-    B.sdoos(st, BAK, u0, u1, r[0], r[1], 0, d)
-    kop, u0 = u0, u0 + begin
-    if begin:
-        B.sdoos(st, BAK, kop, u0, r[1], r[5], 0, d)
-    in_ = 0.15 if begin else 0.0
-    B.sdoos(st, STEEN, u0, u1, r[1], r[2], 0, d + 0.01)
-    m = (r[2] + r[3]) / 2
-    B.sdoos(st, STEEN, u0 + in_ * 0.6, u1, r[2], m, 0, d + 0.06)
-    B.sdoos(st, STEEN, u0 + in_ * 0.3, u1, m, r[3], 0, d + 0.10)
-    B.sdoos(st, STEEN, u0, u1, r[3], r[4], 0, d + 0.14)
-    B.hex(STEEN, [st.p(u0, r[4], 0), st.p(u1, r[4], 0), st.p(u1, r[5], 0), st.p(u0, r[5], 0)],
-          [st.p(u0, r[4], d + 0.14), st.p(u1, r[4], d + 0.14), st.p(u1, r[5], 0.01), st.p(u0, r[5], 0.01)], rug=False)
+    p = [(d + x, z) for x, z in r["profiel_m"]]
+    muur, voor = min(x for x, _ in p), max(x for x, _ in p)
+    if not fijn(B):                                    # in het webmodel alleen de grote sprongen
+        p = [q for q, w in zip(p, [(-9, 0)] + p) if q in (p[0], p[-1]) or abs(q[0] - w[0]) > 0.03 or q[1] - w[1] > 0.1]
+
+    def links(x):
+        return u0 + begin + (1.6 * (voor - x) if begin else 0)
+    for (xa, za), (xb, zb) in zip(p, p[1:]):
+        a, b = links(xa), links(xb)
+        B.vlak(STEEN, [st.p(a, za, xa), st.p(u1, za, xa), st.p(u1, zb, xb), st.p(b, zb, xb)])
+        if begin and zb > za:
+            B.vlak(STEEN, [st.p(a, za, xa), st.p(b, zb, xb), st.p(b, zb, muur), st.p(a, za, muur)])
+    B.vlak(STEEN, ([st.p(u1, z, x) for x, z in p] + [st.p(u1, p[-1][1], muur)])[::-1])
+    z0, z1, uit, hoh = r["tanden_m"]
+    if begin:                                          # het blok op de hoek, gelijk met de liseen
+        B.sdoos(st, BAK, u0, links(d), z0, p[-1][1], 0, d)
     if not fijn(B):
         return
-    u0 += in_
-    n = round((u1 - u0) / 0.135)
-    w = (u1 - u0) / n
+    a0, e = links(d + uit) + 0.02, d + uit
+    n = round((u1 - a0) / hoh)
+    w = (u1 - a0) / n
     for k in range(n):
-        a = u0 + (k + 0.25) * w
-        z0, z1, e = r[1] + 0.01, r[2], d + 0.05
+        a = a0 + (k + 0.25) * w
         plaat(B, st, STEEN, a, a + w / 2, z0, z1, e)
+        B.vlak(STEEN, [st.p(a, z0, d - 0.01), st.p(a + w / 2, z0, d - 0.01), st.p(a + w / 2, z0, e), st.p(a, z0, e)])
         for x, y in ((a, 1), (a + w / 2, -1)):
-            v = [st.p(x, z0, d), st.p(x, z0, e), st.p(x, z1, e), st.p(x, z1, d)]
+            v = [st.p(x, z0, d - 0.01), st.p(x, z0, e), st.p(x, z1, e), st.p(x, z1, d - 0.01)]
             B.vlak(STEEN, v if y > 0 else v[::-1])
+
+
+def _uitgetrokken(B, st, mat, u, b, p):
+    """Een profiel p [(uitsteek, hoogte), ...] van onder naar boven, uitgetrokken over de breedte b, met de zijkanten."""
+    a, e = u - b / 2, u + b / 2
+    for (d0, za), (d1, zb) in zip(p, p[1:]):
+        B.vlak(mat, [st.p(a, za, d0), st.p(e, za, d0), st.p(e, zb, d1), st.p(a, zb, d1)])
+    muur = p[0][0]
+    for x, om in ((a, True), (e, False)):
+        v = [st.p(x, z, dd) for dd, z in p] + [st.p(x, p[-1][1], muur)]
+        B.vlak(mat, v if om else v[::-1])
+
+
+def wandconsole(B, st, u, r, d):
+    """Wandconsole onder een ligger van de lage kap (959-3221 EE; voorkant 959-3213 en 959-3214).
+
+    De liseen loopt door de tandlijst heen en krijgt daar een kapiteel (kapiteel_m); daarop ligt het blok waar de
+    ijzeren ligger van de kap in steekt en ervoor hangt de console met de krul (profiel_m). De ligger zelf hoort bij
+    de kap (C1.4). Uitsteek vanaf de voorkant van de lisenen (d)."""
+    if B.detail < 1:
+        return
+    grof = 1 if fijn(B) else 2
+
+    def dunner(p):
+        return p if grof == 1 else p[:1] + p[2:-1:grof] + p[-1:]
+    kap = [(d, r["kapiteel_m"][0][1])] + [(d + x, z) for x, z in dunner(r["kapiteel_m"])] + [(d + r["kapiteel_m"][-1][0], r["boven_m"])]
+    _uitgetrokken(B, st, STEEN, u, r["kapiteel_breed_m"], kap)
+    con = [(d, r["profiel_m"][0][1])] + [(d + x, z) for x, z in dunner(r["profiel_m"])]
+    b = r["breed_m"]
+    _uitgetrokken(B, st, STEEN, u, b, con)
+    x0, z0, x1 = r["krul_m"][0], r["krul_m"][1], r["profiel_m"][-1][0]
+    B.vlak(STEEN, [st.p(u - b / 2, con[-1][1], d + r["kapiteel_m"][-1][0]), st.p(u + b / 2, con[-1][1], d + r["kapiteel_m"][-1][0]),
+                   st.p(u + b / 2, con[-1][1], d + x1), st.p(u - b / 2, con[-1][1], d + x1)][::-1])
+    if not fijn(B):
+        return
+    n = 26                                             # de krul: een band die in anderhalve slag naar het oog draait
+    for kant in (-1, 1):
+        x = u + kant * b / 2
+        lus = []
+        for k in range(n + 1):
+            f = k / n
+            ho, ra = math.pi * (0.5 + 3 * f), r["krul_m"][2] * (1 - 0.72 * f)
+            lus.append((ra * math.cos(ho), ra * math.sin(ho), 0.016 * (1 - 0.4 * f)))
+        for (ax, az, aw), (bx, bz, bw) in zip(lus, lus[1:]):
+            la, lb = math.hypot(ax, az), math.hypot(bx, bz)
+            q = [(ax, az), (bx, bz), (bx * (1 - bw / lb), bz * (1 - bw / lb)), (ax * (1 - aw / la), az * (1 - aw / la))]
+            v = [st.p(x + kant * 0.012, z0 + zz, d + x0 + xx) for xx, zz in q]
+            B.vlak(STEEN, v if kant > 0 else v[::-1])
+        oog = [st.p(x + kant * 0.016, z0 + 0.02 * math.sin(math.pi * k / 4), d + x0 + 0.02 * math.cos(math.pi * k / 4)) for k in range(8)]
+        B.vlak(STEEN, oog if kant > 0 else oog[::-1])
 
 
 def console(B, st, u, b, z0, z1, d, uit=0.28):
