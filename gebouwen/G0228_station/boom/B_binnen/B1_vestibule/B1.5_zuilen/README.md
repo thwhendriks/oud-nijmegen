@@ -5,7 +5,8 @@
 ## Wat het is
 
 De vier vrijstaande zuilen van de vestibule, met twee muurzuilen (responds) per zuillijn, en de bogen die erop staan. Volgens de kranten van
-1894 van Morley-steen. De kapitelen dragen leeuwenkoppen en voluten.
+1894 van Morley-steen. Elk kapiteel draagt twee dieren met open bek, onder de bogen, en
+twee consoles met voluten onder de gestreepte zuiltjes.
 
 ## Tekeningen
 
@@ -57,13 +58,17 @@ eerder de onderkant.
   Maten in `interieur.toml` [zuilen] en [bogen], per maat verantwoord.
 - Zuilharten en schachten liggen op 959-3210 binnen 0,02 m, muurzuilen en muurstukken ook.
 - Halsring, dekplaat, bogen en lijsten liggen binnen 0,11 m van elke meting op F65731, F65730 en F65729.
-- Het beeldhouwwerk zijn drie vormen als instantie: 8 kapitelen (8.772 driehoeken), 4 sluitstenen (5.162) en 18
+- Het beeldhouwwerk zijn drie vormen als instantie: 8 kapitelen (8.784 driehoeken), 4 sluitstenen (5.162) en 18
   kapiteeltjes (1.376). Samen 116.000 driehoeken, eerst ruim een miljoen.
 
 ## Interpretatie
 
-- **Leeuwen en sluitsteen:** de foto's tonen de hoofdvorm, niet de fijne lijnen. De koppen zijn geboetseerd naar F65730
-  en F65731 (B voor de plaats en de maat, C voor de trekken).
+- **Twee dieren per kapiteel, niet vier koppen op de hoeken:** nagerekend met de camera van F65731. Bij twee dieren langs de
+  bogen, met de snuit 0,41 m uit het zuilhart, vallen de snuiten van de zuil op y 10,43 op pixel 2203 en 2368. Gemeten zijn
+  2202 en 2367. Bij koppen op de hoeken zit het 27 tot 40 pixels mis. Op F65730 en F65729 staan de dieren ook in profiel
+  naast de console.
+- **Trekken van het dier en de sluitsteen:** de foto's tonen de hoofdvorm: brede nek met geschulpte rand, overhangende kop,
+  open bek, oorring en krulhaar (B). De voorkant van de kop staat op geen foto (C).
 - **Geen zuiltje aan de zijbeukkant van de muurzuilen:** op F65731 komen daar de bogen van de wanden samen.
 - **Blinde boog op de zijmuur van het risaliet:** staat op F65729, met een pijler onder het andere eind. Geen tekening.
 - **Terugliggende zijpijlers van de bundel:** geschat, 7 cm achter de middelste.

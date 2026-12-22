@@ -669,12 +669,15 @@ De kapitelen zaten 0,9 m te hoog. Zuilen, bogen, sluitstenen, gestreepte zuiltje
   baksteen, geen ronde staven met korte banden. De gestreepte zuiltjes hebben alleen liggende voegen. Het kapiteeltje wordt
   pas bovenin breed. Aan de zijbeukkant van de muurzuilen staat geen zuiltje. De blinde boog op de zijmuur van het risaliet
   staat op een pijler, met tegels en twee banden op de muur. De voet is van dezelfde steen als de schacht.
+- **Dieren op het kapiteel:** het issue en eerdere versies gingen uit van vier leeuwenkoppen op de hoeken. Op F65731 staan de
+  dieren ook bij de schuin geziene zuil in profiel. Nagerekend met de camera: twee dieren onder de bogen passen op 1 pixel,
+  vier op de hoeken zitten er 27 tot 40 naast. Omgebouwd naar twee, met een slanke kelk en een blok onder de plaat.
 - **Eerst fout, hersteld:** zwarte vlakken waar twee vlakken samenvielen (zijmuur, zuiltjes van de bovenarcade), kieren in de
   onderkant van de bogen en een open onderkant van de boogblokken.
 - **Zonder normal map:** het issue vraagt een kapiteel met normal map. Daarvoor zijn bestanden nodig buiten deze taak. Eén
   lichte vorm als instantie haalt het doel ook: 116.000 driehoeken voor al het beeldhouwwerk, was 1.034.000.
-- **Nog niet goed:** de leeuwen zijn ranker dan op F65730 en de holte onder de dekplaat is ondieper. De panelen onder de
-  bogen missen het verhoogde binnenveld.
+- **Nog niet goed:** de kapitelen liggen op F65731 en F65730 tot 0,08 m naast de foto, omdat de hoogte het gemiddelde van
+  drie foto's is. De panelen onder de bogen missen het verhoogde binnenveld. De voorkant van de dieren is een aanname.
 - **Schuift mee, hoort elders:** de lampen hangen nu aan de lagere kruin (B1.9), de gaanderij ligt nog 1,1 m te hoog
   (B1.3), de ribben beginnen nog op de oude hoogte (B1.4).
 - `three/instellingen.toml` en `driehoeken_per_afdruk` in `gebouw.toml` noemen nog `masker` en `voluut`; die heten nu
