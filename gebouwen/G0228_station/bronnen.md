@@ -171,3 +171,4 @@ Ze bevestigen wel de indeling van de voorgevel: drie hoge vensters en een rond v
 | Bron | Wat | Licentie |
 |---|---|---|
 | [vinish.dev, Broadleaf Trees](https://vinish.dev/free-3d-models/broadleaf-trees) | vijf boommodellen in `modellen/bomen/`, alleen in de renderscène | CC BY 4.0, zie [LICENTIE.md](modellen/bomen/LICENTIE.md) |
+| vinish.dev, [Conifers](https://vinish.dev/free-3d-models/conifers) en [Bushes](https://vinish.dev/free-3d-models/bushes) | vier struikmodellen in `modellen/struiken/`, alleen in de renderscène | CC BY 4.0, zie [LICENTIE.md](modellen/struiken/LICENTIE.md) |

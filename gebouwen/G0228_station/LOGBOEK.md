@@ -1457,3 +1457,28 @@ Spoorstraat te krap; die is op die branch bijgesteld.
 Bouw 9 s, waarvan bomen 4 s: 3,5 miljoen driehoeken. Webproef met kleine
 texturen: 234.833 driehoeken op het scherm. Heesters en kegels zijn nog
 eenvoudige vormen.
+
+### #69 · Struiken, kegels, rozen en perken (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker zijn ook de struiken en kegels nagegaan en
+vervangen door modellen, op dezelfde manier als de bomen. Geen bron noemt de
+soorten. Uit de foto's: kegelvormige coniferen langs de singel, taxus in de
+rij bij de poort (op GN5835 in de winter vol in blad), rododendron of
+laurierkers en bladverliezende heesters in het zuidplantsoen, klimrozen langs
+de paden van het hotel. Alles C, zie de tabel in het
+[dossier E2](boom/E_omgeving/E2_plantsoenen/README.md).
+
+De modellen zijn van vinish.dev (CC BY 4.0). Van elke struik is de omtrek op
+809779 teruggerekend naar plaats, straal en hoogte. De kegels langs de singel
+zijn slanker geworden: 1,2 m breed in plaats van 1,5. De perken hadden één
+ronde struik per meter en hebben nu lage, losse planten zoals op GN5834. Ook
+de perken in het tweede vak zijn nu beplant.
+
+Bij het plaatsen bleek het hek rechts van de poort fout. Het liep eerst 3,7 m
+langs het plein en dan pas naar achteren. Op GN5834 en GN5835 gaat het vanaf
+de poortpaal recht naar achteren. De rooilijn van #74 volgt dat hek en is op
+die branch mee aangepast.
+
+De GLB en het webmodel houden de lichte beplanting. Bouw 9 s: 1,6 miljoen
+driehoeken voor 67 vormen, 900 planten in beeld. Webproef: 235.299
+driehoeken op het scherm.

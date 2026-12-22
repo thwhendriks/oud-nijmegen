@@ -83,12 +83,12 @@ def main():
     if not a.klei and a.detail >= 2:
         from bouwlib import leien
         leien_obs = leien.maak(B, next(d for d in delen if d["naam"] == "luifel"))
-    # boommodellen, ook alleen in de renderscène; de GLB en het webmodel houden de lichte bomen (bouwlib/omgeving/bomen.py)
+    # bomen en struiken als model, ook alleen in de renderscène; de GLB en het webmodel houden de lichte beplanting (bouwlib/omgeving/bomen.py)
     boom_obs = []
     if not a.klei and a.detail >= 2:
         from bouwlib.omgeving import bomen
         boom_obs = bomen.maak(B, g)
-        bomen.wissel(boom_obs, objs.get("bomen"))
+        bomen.wissel(boom_obs, objs.get("beplanting"))
     nvlak = sum(len(o.data.polygons) for o in objs.values())
     ndrie = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs.values())
     bouwtijd = time.time() - t0
@@ -105,7 +105,7 @@ def main():
     if a.interieur or a.fotos:
         from bouwlib import interieur
         if a.web and boom_obs:
-            bomen.wissel(boom_obs, objs["bomen"], False)
+            bomen.wissel(boom_obs, objs["beplanting"], False)
         return interieur.bouw(scene, g, B, objs, a, breed)
 
     if a.alles:
@@ -134,7 +134,7 @@ def main():
         if leien_obs:
             leien.verberg(leien_obs)
         if boom_obs:
-            bomen.wissel(boom_obs, objs["bomen"], False)
+            bomen.wissel(boom_obs, objs["beplanting"], False)
         oud = render.kleur_betrouwbaarheid(objs)
         sp = sps[g.get("betrouwbaarheidskaart", {}).get("standpunt", "eindrender")]
         render.camera(scene, sp, breed)
@@ -143,19 +143,19 @@ def main():
         if leien_obs:
             leien.verberg(leien_obs, False)
         if boom_obs:
-            bomen.wissel(boom_obs, objs["bomen"])
+            bomen.wissel(boom_obs, objs["beplanting"])
     if a.web or a.alles:
         # als laatste: het bakken duurt het langst
         from bouwlib import uitvoer
         # Klein beslag aan de luifel en de pui alleen in de opnamen en het volledige model.
         # Bouw deze groepen opnieuw, ook als in dezelfde aanroep een gewone GLB is gemaakt.
-        # De lichte bomen gaan daarbij op in de stoffering.
+        # De lichte beplanting gaat daarbij op in de stoffering.
         licht = geo.Bouwer(detail=a.detail)
         licht.web = True
         station.bouw_station(licht, g)
         omgeving.bouw_omgeving(licht, g)
         licht.delen = {k: licht.delen[k] for k in ("luifel", "middenbouw", "middenrisaliet", "stoffering") if k in licht.delen}
-        bomen_licht = objs.pop("bomen", None)
+        bomen_licht = objs.pop("beplanting", None)
         if bomen_licht:
             bomen_licht.hide_render = True
         for o in boom_obs:

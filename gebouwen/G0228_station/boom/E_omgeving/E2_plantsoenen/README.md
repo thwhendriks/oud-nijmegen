@@ -84,12 +84,13 @@ Gebouwd in #69: `bouwlib/omgeving/plantsoenen.py`, maten in `gebouw.toml` onder 
   goederenemplacement en rechts deels op het postgebouw. Er staan nu 26 bomen op hun plek van 809779, F58063 en de
   luchtfoto van 1936: 10 in de bosstrook noordoostelijk van het plein, 1 naast het bestelgoederengebouw, 8 langs de
   Spoorstraat en 7 aan de zuidoostkant, voor de villa's.
-- **Boommodellen:** in de renderscène staan 56 bomen uit modellen van derden, zie [Boomsoorten](#boomsoorten). De GLB en
-  het webmodel houden de lichte bomen.
+- **Boom- en struikmodellen:** in de renderscène staan 56 bomen en 85 struiken, kegels en rozen uit modellen van derden,
+  zie [Boomsoorten](#boomsoorten) en [Struiksoorten](#struiksoorten). De perken zijn gevuld met 814 lage planten. De GLB
+  en het webmodel houden de lichte beplanting.
 - **Driehoeken:** 27.194 op detail 2, 21.866 op detail 0 en 1 bij de eerste bouw (budget 30.000). De spijlen van het hek
-  zijn er alleen op detail 2. De boommodellen tellen hier niet in mee: 3,5 miljoen driehoeken, alleen in de renderscène.
-  Webproef: 234.833 driehoeken op het scherm.
-- **Instanties.** De boommodellen zijn echte instanties: 28 vormen voor 56 bomen. De lichte bomen, heesters en kegels
+  zijn er alleen op detail 2. De modellen tellen hier niet in mee: 3,5 miljoen driehoeken voor de bomen en 1,6 miljoen voor
+  de struiken, alleen in de renderscène. Webproef: 235.299 driehoeken op het scherm.
+- **Instanties.** De modellen zijn echte instanties: 28 vormen voor 56 bomen en 67 vormen voor de struiken en planten. De lichte bomen, heesters en kegels
   zijn kopieën, omdat de bouwer elk bouwdeel samenvoegt tot één mesh.
 
 ### Boomsoorten
@@ -112,6 +113,29 @@ De modellen zijn van vinish.dev, CC BY 4.0, zie [LICENTIE.md](../../../modellen/
 kroonaanzet en stamdikte komen uit `gebouw.toml`. Per soort zijn er 1 tot 6 vormen, elk met een eigen kromming, kroon en
 bladverdeling. Elke boom heeft daarbij een eigen draaiing, stand, breedte en tint.
 
+### Struiksoorten
+
+Ook deze soorten noemt geen bron. Betrouwbaarheid C.
+
+| Groep | Aantal | Gelezen als | Zekerheid | Waaraan te zien |
+|---|---|---|---|---|
+| Kegels langs de singel en bij het wachtlokaal | 12 | kegelvormige conifeer, bijvoorbeeld een schijncipres | conifeer waarschijnlijk, soort onbekend | strakke kegel tot aan de grond, donker (GN5833, GN5834, 809779) |
+| Rij bij de poort, enkele losse struiken | 13 | taxus | waarschijnlijk | in de winter van 1935 vol in blad (GN5835), naaldachtige, overhangende twijgen (GN5834) |
+| Dichte, donkere bollen in het zuidplantsoen | 11 | rododendron of laurierkers | mogelijk | glad en gesloten, donkerder dan de buren (809779) |
+| Lichtere struiken ertussen, kuip | 13 | bladverliezende heester | waarschijnlijk, soort onbekend | lichter en losser blad (809779, GN5834) |
+| Breed en laag bij de vijver | 2 | breed uitgroeiende jeneverbes | mogelijk | laag, met stralende takken (809779) |
+| Langs de paden van het hotel | 33 voeten met slingers | klimroos | waarschijnlijk | bogen langs draden (GN5834, GN5835) |
+| Perken | 814 | lage perkplanten | soort onbekend | lage, losse planten op open grond (GN5834) |
+| Vijver | 1 | pol met lange sprieten | mogelijk | lichte, stralende pluim (809779) |
+
+De modellen zijn van vinish.dev, CC BY 4.0, zie [LICENTIE.md](../../../modellen/struiken/LICENTIE.md). Alleen de pluim is
+zelf getekend. Elke struik is op zijn eigen hoogte en straal gebracht, met een eigen omtrek, draaiing en tint.
+
+**Maten.** Van elke struik in het zuidplantsoen en de hoteltuin is de omtrek op 809779 overgetrokken. Daaruit zijn plaats,
+straal en hoogte teruggerekend, met een koepel als aangenomen vorm. De hoogte van de rij bij de poort (2,4 tot 3,1 m)
+komt uit GN5835. De kegels langs de singel zijn 2,2 m hoog en 1,2 m breed (GN5834, controle op GN5833); ze waren 2,3 bij 1,5 m.
+De hoogte van de perkplanten (0,24 m, in het dwarsperk 0,50 m) is een schatting.
+
 ### Plaatsing nagetrokken
 
 *22-12-2026.* Alle boomvoeten zijn opnieuw op 809779, F58063, GN5834 en de luchtfoto van 1936 gelegd, samen met de
@@ -126,6 +150,9 @@ rails van [#71](https://github.com/thwhendriks/oud-nijmegen/issues/71) en de ban
 | Hotelhek | 0,8 tot 0,9 m te ver van het station, twee bomen | drie bomen, voet uit 809779 en F58063 |
 | Zuidoostkant | 0,4 tot 1,1 m ernaast | gemiddelde van de foto's, 1 m achter de band |
 | Robinia en linden | robinia op het gazon | robinia 7,5 m verder naar achteren, linden passend op GN5834 en 809779 |
+| Struiken zuidplantsoen | 16 struiken en 2 kegels, op het oog geplaatst | 19 struiken en 2 kegels, elk uit de eigen omtrek; de kegel bij de populieren is een ronde struik |
+| Struiken hoteltuin | op het oog geplaatst | 19 struiken uit de omtrek op 809779 |
+| Hek rechts van de poort | eerst 3,7 m evenwijdig aan de voorgevel, dan naar achteren | vanaf de poortpaal recht naar achteren, zoals op GN5834 en GN5835 |
 
 Tegen de gemeten rails van #71 staat geen boom op een spoor. De kleinste afstand is 2,1 m uit het hart van het
 buitenste spoor, in de Spoorstraat. Zolang #71 niet is samengevoegd, heeft deze branch nog de geschatte sporen van vóór
@@ -137,7 +164,10 @@ Allemaal betrouwbaarheid C:
 
 - De kleuren. Alle bronnen zijn zwart-wit.
 - De vijver, en de pluim erin.
-- De boomsoorten, en de vorm van bomen en heesters. Plaats, hoogte en kroonmaat van de bomen zijn gemeten.
+- De boom- en struiksoorten, en de vorm van bomen en struiken. Plaats, hoogte en kroonmaat van de bomen zijn gemeten, die van
+  de struiken teruggerekend uit hun omtrek op één foto.
+- Het aantal en de hoogte van de perkplanten. De twee achterste taxussen in de rij bij de poort zijn doorgetrokken.
+- Onder het hek bij de poort ligt op GN5834 een laag muurtje van circa 0,35 m. Dat staat nog niet in het model.
 - De voeten van drie hoge bomen in de hoteltuin en van de vierde en vijfde boom in de Spoorstraat. Ze zijn op de foto's niet te zien.
 - De hoogte van het hek (0,95 m), de poort (palen 2,3 m, top van de boog 3,25 m) en de rozen (1,1 m), geschat
   naar de voetgangers op GN5834 en GN5835.

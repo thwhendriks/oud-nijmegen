@@ -1,11 +1,14 @@
-"""Bomen uit modellen van derden (modellen/bomen/, CC BY 4.0), alleen in de renderscène.
+"""Bomen en struiken uit modellen van derden (modellen/, CC BY 4.0), alleen in de renderscène.
 
 De stam en de takken komen uit het model. De bladkaarten van het model zijn vlakke platen met een tros blad
 erop, en dat is van dichtbij te zien. Ze wijzen hier alleen nog aan waar blad hangt: daar komen twijgen met
 losse bladeren op ware grootte, in de vorm en de kleur van een blad uit de textuur van het model.
 Per soort worden enkele vormen gemaakt, elk met een eigen kromming, kroonvorm en bladverdeling. Elke boom is
 een instantie van zo'n vorm, met een eigen draaiing, stand, breedte en tint. Hoogte en kroonstraal komen uit
-gebouw.toml. De GLB en het webmodel houden de lichte bomen uit plantsoenen.py.
+gebouw.toml. De GLB en het webmodel houden de lichte beplanting uit plantsoenen.py.
+
+Een struik volgt dezelfde weg, maar krijgt zijn omtrek uit een profiel (OMTREKVORM) in plaats van uit het model:
+een kegel, een koepel of een lage, brede schotel. Naaldhout krijgt twijgjes in plaats van losse naalden.
 """
 import math
 import os
@@ -17,9 +20,14 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-MAP = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "modellen", "bomen")
+MAP = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "modellen")
 
-# Eén vrijliggend blad per textuur, in beeldpunten van 512 × 512 vanaf linksboven: de voet, de top en de
+
+def _pad(naam):
+    return next((p for p in (os.path.join(MAP, m, naam + ".glb") for m in ("bomen", "struiken")) if os.path.exists(p)), None)
+
+
+# Eén vrijliggend blad per textuur, in beeldpunten vanaf linksboven: de voet, de top en de
 # omtrek aan beide zijden van de nerf, van voet naar top.
 OMTREK = {
     "elm-tree": ((382, 192), (435, 163.5), ((383, 174), (402, 159)), ((395, 201), (418, 195))),
@@ -28,7 +36,13 @@ OMTREK = {
     "ash-tree": ((284, 48), (292, 3), ((280, 38), (283, 17)), ((292, 39), (296, 17))),
     "plane-tree": ((262, 348), (304, 303), ((239, 321), (260, 324), (257, 292), (275, 320)),
                    ((291, 363), (287, 345), (318, 343), (288, 333))),
+    "berry-bush": ((147, 63), (105, 31), ((148, 52), (128, 31)), ((130, 67), (110, 52))),
+    "tall-privet-hedge": ((213, 42), (243, 38), ((221, 33), (235, 32)), ((222, 48), (236, 47))),
+    # Naaldhout: een heel twijgje in een rechthoek, uitgesneden met de doorzichtigheid van de textuur
+    "yew-tree": ((262, 240), (188, 92), ((292, 225), (218, 77)), ((232, 255), (158, 107))),
+    "juniper": ((205, 385), (205, 200), ((267, 385), (267, 200)), ((143, 385), (143, 200))),
 }
+NAALD = ("yew-tree", "juniper")
 # De insnijdingen van het plataanblad zijn in het model veel dieper dan bij een echt blad: ondieper gemaakt.
 INSNIJDING = {"plane-tree": 1.45}
 
@@ -36,13 +50,13 @@ INSNIJDING = {"plane-tree": 1.45}
 class Bron:
     """Eén GLB, gelezen als losse gegevens: het hout als driehoeken, het blad als kaarten."""
 
-    def __init__(self, naam):
+    def __init__(self, naam, boom=True):
         voor = {k: set(getattr(bpy.data, k)) for k in ("objects", "meshes", "materials")}
-        bpy.ops.import_scene.gltf(filepath=os.path.join(MAP, naam + ".glb"))
+        bpy.ops.import_scene.gltf(filepath=_pad(naam))
         nieuw = [o for o in bpy.data.objects if o not in voor["objects"]]
         for o in nieuw:
-            if o.type == "MESH":
-                deel = "blad" if o.name.startswith("Leaves") else "hout"
+            if o.type == "MESH" and not o.name.startswith("Berries"):
+                deel = "blad" if o.name.startswith(("Leaves", "Shoots")) else "hout"
                 setattr(self, deel, self._lees(o))
                 setattr(self, deel + "_beeld", self._beeld(o.data.materials[0]))
         for o in nieuw:
@@ -51,7 +65,8 @@ class Bron:
             for d in [d for d in getattr(bpy.data, soort) if d not in voor[soort]]:
                 getattr(bpy.data, soort).remove(d)
         self._kaarten()
-        self._harten()
+        if boom:
+            self._harten()
         self._los_blad(naam)
 
     @staticmethod
@@ -131,7 +146,9 @@ class Bron:
         """Omtrek van één blad: voet in de oorsprong, top op (1, 0), met de uv van dezelfde punten."""
         voet, top, een, ander = OMTREK[naam]
         px = np.array([voet, top, *een, *ander], float)
-        self.blad_uv = np.column_stack([px[:, 0], 512 - px[:, 1]]) / 512
+        self.naald = naam in NAALD
+        beeld = self.blad_beeld.size[0]
+        self.blad_uv = np.column_stack([px[:, 0], beeld - px[:, 1]]) / beeld
         as_ = px[1] - px[0]
         lengte = np.linalg.norm(as_)
         e = as_ / lengte
@@ -199,14 +216,56 @@ class Vorm:
         return np.column_stack([xy + self.as_(t), t * self.h])
 
 
+# Straal als deel van de grootste straal, van de voet (0) tot de top (1)
+OMTREKVORM = {
+    "kegel": lambda t: np.minimum(1, 0.80 + t / 0.4) * (1 - t) ** 0.78,
+    "koepel": lambda t: (0.84 + 0.16 * np.minimum(1, t / 0.3)) * np.maximum(0, 1 - t ** 2.6) ** 0.55,
+    "schotel": lambda t: (0.45 + 0.55 * np.minimum(1, t / 0.45)) * np.maximum(0, 1 - t ** 3) ** 0.8,
+}
+
+
+class StruikVorm:
+    """Brengt de struik van het model op maat: op elke hoogte wordt de straal van het model die van het profiel."""
+
+    def __init__(self, bron, s, hoogte, straal, r):
+        self.b, self.h, self.r, self.zak, self.profiel = bron, hoogte, straal, s["zak"], OMTREKVORM[s["vorm"]]
+        self.bult = [(k, r.uniform(0.5, 1.0) * a * s["bobbel"], r.uniform(0, 2 * math.pi), r.uniform(-3, 3))
+                     for k, a in ((1, 0.12), (2, 0.12), (3, 0.09), (5, 0.06))]
+        self.top = [(r.uniform(0.5, 1.0) * s["bobbel"] * 0.11, r.uniform(0, 2 * math.pi), f / straal) for f in (2.0, 3.1, 4.7)]
+        midden = np.concatenate([bron.voet, bron.voet + 0.5 * bron.lang, bron.voet + bron.lang])
+        t, straal_ = midden[:, 2] / bron.top, np.linalg.norm(midden[:, :2], axis=1)
+        self.laag = np.linspace(0, 1, 13)
+        self.breed = np.array([np.percentile(straal_[np.abs(t - a) < 0.10], 88) if (np.abs(t - a) < 0.10).any() else 0.0 for a in self.laag])
+        self.breed = np.maximum(self.breed, 0.18 * self.breed.max())
+
+    def as_(self, t):
+        return np.zeros((len(np.atleast_1d(t)), 2))
+
+    def hout(self):
+        return self(self.b.hout[0], 1.1 * self.r / self.breed.max())      # anders wordt de stamvoet te breed uitgerekt
+
+    def __call__(self, p, hoogstens=np.inf):
+        t = np.clip(p[:, 2] / self.b.top, 0, 1)
+        laag = t ** self.zak                              # trekt de onderste takken naar de grond
+        hoek = np.arctan2(p[:, 1], p[:, 0])
+        f = self.r * self.profiel(np.clip(laag, 0, 0.97)) / np.interp(t, self.laag, self.breed)
+        f = np.minimum(f, hoogstens)
+        f = f * (1 + sum(a * np.sin(k * hoek + w + d * t) for k, a, w, d in self.bult))
+        xy = p[:, :2] * f[:, None]
+        golf = sum(a * np.sin(q * (xy[:, 0] * math.cos(w) + xy[:, 1] * math.sin(w)) + 7 * w) for a, w, q in self.top)
+        return np.column_stack([xy, self.h * laag * (1 + golf)])
+
+
 def _vorm_mesh(naam, stam, blad, s, hoogte, straal, zaad):
     r, g = random.Random(zaad), np.random.default_rng(zaad)
-    v = Vorm(stam, s, hoogte, straal, r)
+    struik = "vorm" in s
+    v = (StruikVorm if struik else Vorm)(stam, s, hoogte, straal, r)
     _, hhoek, huv = stam.hout
     hout = v.hout()
 
     # Kaarten van het model, met samenhangende gaten in de kroon
-    golf = sum(np.sin(stam.voet @ (g.normal(0, 1, 3) * f) + g.uniform(0, 2 * math.pi)) for f in (0.7, 0.9, 1.2, 1.6, 2.2))
+    fijn = 9.0 / stam.top if struik else 1.0
+    golf = sum(np.sin(stam.voet @ (g.normal(0, 1, 3) * f * fijn) + g.uniform(0, 2 * math.pi)) for f in (0.7, 0.9, 1.2, 1.6, 2.2))
     houd = golf > np.quantile(golf, s["open"])
     voet, breed, lang = stam.voet[houd], stam.breed[houd], stam.lang[houd]
     p0 = v(voet)
@@ -235,7 +294,21 @@ def _vorm_mesh(naam, stam, blad, s, hoogte, straal, zaad):
     zij = _eenheid(np.cross(op, licht))
     vlak = np.cross(zij, op)
 
-    # Bladeren om en om langs de twijg, in een vlakke waaier; bij een samengesteld blad in paren
+    bco, vier, buv, w = _bladeren(blad, s, plek, op, zij, vlak, g)
+
+    # Zo hoog als gemeten: de hoogste twijg bepaalt de top
+    f = hoogte / np.percentile(bco[:, 2], 99.9)
+    for co in (hout, bco):
+        co[:, 2] = np.maximum(co[:, 2] * f, 0.01 if struik and co is bco else -0.05)
+    # Tint per twijg en per blad: buiten in het licht iets geler dan binnen in de kroon
+    diep = np.linalg.norm(plek[:, :2] - v.as_(plek[:, 2] / hoogte), axis=1) / max(straal, 1e-6)
+    tint = np.clip((0.5 + 0.35 * (diep - 0.6) + g.normal(0, 0.12, m))[w] + g.normal(0, 0.12, len(w)), 0, 1)
+    return _zet_mesh(naam, hout, hhoek, huv, bco, vier, buv, tint)
+
+
+def _bladeren(blad, s, plek, op, zij, vlak, g):
+    """Bladeren om en om langs elke twijg, in een vlakke waaier; bij een samengesteld blad in paren."""
+    m, per = len(plek), s["blad_per_twijg"]
     nr = np.tile(np.arange(per), m)
     w = np.repeat(np.arange(m), per)
     n = m * per
@@ -257,15 +330,14 @@ def _vorm_mesh(naam, stam, blad, s, hoogte, straal, zaad):
     bco = bco.reshape(-1, 3)
     z = blad.zijpunten
     helft = np.array([[0, 1, *range(1 + z, 1, -1)], [0, *range(2 + z, 2 + 2 * z), 1]])
-    vier = ((np.arange(n)[:, None, None] * len(vorm)) + len(hout) + helft).reshape(-1, z + 2)
-    buv = np.tile(blad.blad_uv[helft].reshape(-1, 2), (n, 1))
+    vier = ((np.arange(n)[:, None, None] * len(vorm)) + helft).reshape(-1, z + 2)
+    return bco, vier, np.tile(blad.blad_uv[helft].reshape(-1, 2), (n, 1)), w
 
-    # Boom zo hoog als gemeten: de hoogste twijg bepaalt de top
-    hoek = np.concatenate([hhoek.ravel(), vier.ravel()])
+
+def _zet_mesh(naam, hout, hhoek, huv, bco, vier, buv, tint):
+    """Eén mesh met het hout (materiaal 0, driehoeken) en het blad (materiaal 1, twee vlakken per blad)."""
+    hoek = np.concatenate([hhoek.ravel(), vier.ravel() + len(hout)])
     co = np.concatenate([hout, bco])
-    f = hoogte / np.percentile(bco[:, 2], 99.9)
-    co[:, 2] *= f
-    co[:, 2] = np.maximum(co[:, 2], -0.05)
     me = bpy.data.meshes.new(naam)
     me.vertices.add(len(co))
     me.vertices.foreach_set("co", co.astype(np.float32).ravel())
@@ -278,13 +350,52 @@ def _vorm_mesh(naam, stam, blad, s, hoogte, straal, zaad):
     me.polygons.foreach_set("use_smooth", np.concatenate([np.ones(nh), np.zeros(nb)]).astype(bool))
     laag = me.uv_layers.new(name="UVMap")
     laag.data.foreach_set("uv", np.concatenate([huv.reshape(-1, 2), buv]).astype(np.float32).ravel())
-    # Tint per twijg en per blad: buiten in het licht iets geler dan binnen in de kroon
-    diep = np.linalg.norm(plek[:, :2] - v.as_(plek[:, 2] / hoogte), axis=1) / max(straal, 1e-6)
-    tint = np.clip((0.5 + 0.35 * (diep - 0.6) + g.normal(0, 0.12, m))[w] + g.normal(0, 0.12, n), 0, 1)
     me.attributes.new("tint", "FLOAT", "FACE").data.foreach_set("value", np.concatenate([np.full(nh, 0.5), np.repeat(tint, 2)]).astype(np.float32))
     me.update(calc_edges=True)
     me.validate()
     return me
+
+
+def _slingers(blad, s, lijnen):
+    """Klimrozen langs draden, in één mesh: een dunne draad met takjes er rondom, dichter bij de voet."""
+    g = np.random.default_rng(711)
+    a, b = (np.array([l[i] for l in lijnen], float) for i in (0, 1))
+    lengte = np.linalg.norm(b - a, axis=1)
+    i = g.choice(len(a), round(s["twijgen_per_m"] * lengte.sum()), p=lengte / lengte.sum())
+    m, t = len(i), g.random(len(i)) ** 1.25
+    langs = _eenheid(b - a)[i]
+    straal = s["slinger_m"] * (1.25 - 0.6 * t) * (0.65 + 0.5 * np.sin(9.0 * t + 2.4 * i) ** 2)
+    op = _eenheid(g.normal(0, 1, (m, 3)) + 0.5 * langs + np.array([0, 0, 0.35]))
+    plek = a[i] + (b - a)[i] * t[:, None] + _eenheid(g.normal(0, 1, (m, 3))) * (straal * g.random(m))[:, None]
+    zij = _eenheid(np.cross(op, _eenheid(np.array([0, 0, 0.9]) + g.normal(0, 0.45, (m, 3)))))
+    bco, vier, buv, w = _bladeren(blad, s, plek, op, zij, np.cross(zij, op), g)
+    dwars = _eenheid(np.cross(b - a, [0.3, 0.2, 1.0]))
+    ander = _eenheid(np.cross(b - a, dwars))
+    ring = [0.006 * (math.cos(q) * dwars + math.sin(q) * ander) for q in (0, 2.1, 4.2)]
+    hout = np.stack([a + r for r in ring] + [b + r for r in ring], 1).reshape(-1, 3)
+    vlak = np.array([[k, (k + 1) % 3, 3 + (k + 1) % 3, k, 3 + (k + 1) % 3, 3 + k] for k in range(3)]).reshape(-1, 3)
+    hoek = (np.arange(len(a))[:, None, None] * 6 + vlak).reshape(-1, 3)
+    tint = np.clip(0.5 + g.normal(0, 0.16, len(w)), 0, 1)
+    return _zet_mesh("rozenslingers", hout, hoek, np.zeros((len(hoek), 3, 2)), bco, vier, buv, tint)
+
+
+def _pluim(blad, s, hoogte, straal, zaad):
+    """Pol met lange, overhangende sprieten. Hiervoor is geen model gebruikt: elke spriet is een smal, gebogen lint."""
+    g, n, stap = np.random.default_rng(zaad), s["sprieten"], 7
+    a, plat, t = g.uniform(0, 2 * math.pi, n), g.uniform(0.05, 1.0, n) ** 0.6, np.linspace(0, 1, stap)
+    uit = np.column_stack([np.cos(a), np.sin(a), 0 * a])
+    dwars = np.column_stack([-np.sin(a), np.cos(a), 0 * a])
+    ver, hoog = straal * plat * g.uniform(0.8, 1.05, n), hoogte * (1.05 - 0.45 * plat ** 2) * g.uniform(0.8, 1.0, n)
+    boog = np.stack([t ** 1.15, np.sin(0.62 * math.pi * t) / math.sin(0.5 * math.pi)], 1)      # de top hangt over
+    hart = (uit[:, None] * (0.10 * straal * g.random(n)[:, None, None] + ver[:, None, None] * boog[None, :, :1]) + dwars[:, None] * (g.normal(0, 0.05, n)[:, None] * t)[:, :, None]
+            + np.array([0, 0, 1.0]) * (hoog[:, None] * boog[:, 1])[:, :, None])
+    half = 0.5 * s["blad_m"] * (1 - t ** 3)[None, :, None] * dwars[:, None]
+    co = np.stack([hart - half, hart + half], 2).reshape(-1, 3)
+    k = (np.arange(n)[:, None] * stap + np.arange(stap - 1)).ravel() * 2
+    vier = np.stack([k, k + 1, k + 3, k + 2], 1)
+    uv = np.tile(blad.blad_uv[:2].mean(0), (vier.size, 1))
+    tint = np.repeat(g.uniform(0.2, 0.9, n), (stap - 1) // 2)
+    return _zet_mesh("pluim", np.zeros((0, 3)), np.zeros((0, 3), int), np.zeros((0, 3, 2)), co, vier, uv, tint)
 
 
 def _materiaal(naam):
@@ -323,7 +434,7 @@ def _tint(k, lijn, beeld, s, per_boom, per_twijg):
     return kleur.outputs["Color"]
 
 
-def _blad(naam, beeld, s):
+def _blad(naam, beeld, s, naald=False):
     m, k, lijn = _materiaal(naam)
     tex = k("ShaderNodeTexImage", image=beeld)
     kleur = _tint(k, lijn, tex, s, 1.0, 1.0)
@@ -340,6 +451,13 @@ def _blad(naam, beeld, s):
     meng.inputs[0].default_value = 0.34
     lijn(bsdf.outputs[0], meng.inputs[1])
     lijn(door.outputs[0], meng.inputs[2])
+    if naald:                                      # de ruimte tussen de naalden is doorzichtig
+        grens, open_ = k("ShaderNodeMath", operation="GREATER_THAN"), k("ShaderNodeMixShader")
+        lijn(tex.outputs["Alpha"], grens.inputs[0])
+        lijn(grens.outputs[0], open_.inputs[0])
+        lijn(k("ShaderNodeBsdfTransparent").outputs[0], open_.inputs[1])
+        lijn(meng.outputs[0], open_.inputs[2])
+        meng = open_
     lijn(meng.outputs[0], k("ShaderNodeOutputMaterial").inputs["Surface"])
     m.diffuse_color = (0.05, 0.09, 0.03, 1)
     return m
@@ -363,52 +481,83 @@ def _schors(naam, beeld, s):
 
 STANDAARD = {"kroonaanzet": 0.35, "spits": 0.0, "kromming": 0.03, "stam_m": 0.3, "wortel": 0.35, "open": 0.10, "opgaand": 0.25,
              "blad_m": 0.08, "bladindex": 3.0, "blad_per_twijg": 9, "twijg_m": 0.28, "bladhoek": 55.0, "steel": 0.12, "hangend": 0.15, "paren": False,
-             "varianten": 3, "tint": 0.5, "verzadiging": 0.68, "helderheid": 0.5, "schors_helderheid": 0.7}
+             "varianten": 3, "tint": 0.5, "verzadiging": 0.68, "helderheid": 0.5, "schors_helderheid": 0.7, "bobbel": 1.0, "zak": 1.0}
 
 
 def maak(B, G):
-    """Zet op elke boomplek een instantie. Geeft de nieuwe objecten terug, of niets als er een model ontbreekt."""
+    """Zet op elke plantplek een instantie. Geeft de nieuwe objecten terug, of niets als er een model ontbreekt."""
     t0 = time.time()
-    soorten, plekken = G["omgeving"]["boomsoorten"], getattr(B, "boomplekken", [])
-    nodig = {soorten[p[0]][w] for p in plekken for w in ("stam", "blad")}
-    mist = sorted(n for n in nodig if not os.path.exists(os.path.join(MAP, n + ".glb")))
+    bomen, struiken = G["omgeving"]["boomsoorten"], G["omgeving"]["struiksoorten"]
+    plekken, slingers = getattr(B, "plantplekken", []), getattr(B, "slingers", [])
+    gebruikt = {p[0] for p in plekken} | ({"slinger"} if slingers else set())
+    nodig = {}
+    for naam in gebruikt:
+        for w in ("stam", "blad"):
+            m = (bomen.get(naam) or struiken[naam]).get(w)
+            if m:
+                nodig[m] = nodig.get(m, False) or (naam in bomen and w == "stam")
+    mist = sorted(n for n in nodig if not _pad(n))
     if mist or not plekken:
-        print(f"BOMEN: {'model ontbreekt: ' + ', '.join(mist) if mist else 'geen plekken'}; de lichte bomen blijven staan", flush=True)
+        print(f"BOMEN: {'model ontbreekt: ' + ', '.join(mist) if mist else 'geen plekken'}; de lichte beplanting blijft staan", flush=True)
         return []
-    bron = {n: Bron(n) for n in sorted(nodig)}
-    col = bpy.data.collections.new("bomen")
+    bron = {n: Bron(n, nodig[n]) for n in sorted(nodig)}
+    col = bpy.data.collections.new("beplanting")
     bpy.context.scene.collection.children.link(col)
-    obs, uniek, getoond, vormen = [], 0, 0, {}
-    for naam in sorted({p[0] for p in plekken}):
-        s = {**STANDAARD, **soorten[naam]}
-        stam, blad = bron[s["stam"]], bron[s["blad"]]
-        mat = [_schors("schors_" + naam, stam.hout_beeld, s), _blad("blad_" + naam, blad.blad_beeld, s)]
-        groep = sorted((p for p in plekken if p[0] == naam), key=lambda p: (p[4], p[1], p[2]))
-        # Bomen van ongeveer dezelfde grootte delen hun vormen. Een vorm wordt gemaakt op de eerste maat die hem gebruikt.
-        r = random.Random("boom" + naam)
-        for i, (_, x, y, z, h, straal) in enumerate(groep):
-            sleutel = (naam, i % s["varianten"])
-            if sleutel not in vormen:
-                me = _vorm_mesh(f"boom_{naam}_{i}", stam, blad, s, h, straal, 1000 * (sorted(soorten).index(naam) + 1) + i)
+    bpy.context.scene.cycles.transparent_max_bounces = 32       # anders wordt dicht naaldhout zwart
+    obs, telling = [], {}
+    for soorten, wat in ((bomen, "boom"), (struiken, "struik")):
+        vormen, uniek, getoond, aantal = {}, 0, 0, 0
+        for naam in sorted(gebruikt & set(soorten)):
+            s = {**STANDAARD, **soorten[naam]}
+            stam, blad = bron.get(s.get("stam")), bron[s["blad"]]
+            mat = [_schors("schors_" + naam, stam.hout_beeld, s) if stam else bpy.data.materials["stam"], _blad("blad_" + naam, blad.blad_beeld, s, blad.naald)]
+            if naam == "slinger":
+                me = _slingers(blad, s, slingers)
                 for m in mat:
                     me.materials.append(m)
-                vormen[sleutel] = (me, h, straal)
-                uniek += sum(len(p.vertices) - 2 for p in me.polygons)
-            me, h0, s0 = vormen[sleutel]
-            getoond += sum(len(p.vertices) - 2 for p in me.polygons)
-            o = bpy.data.objects.new(f"boom_{naam}_{i:02d}", me)
-            hoogte, breed = h / h0 * r.uniform(0.94, 1.06), straal / s0 * r.uniform(0.92, 1.08)
-            scheef = math.radians(s.get("scheef_graden", 1.5)) * r.uniform(0.2, 1.0)
-            o.matrix_world = (Matrix.Translation((x, y, z)) @ Matrix.Rotation(r.uniform(0, 2 * math.pi), 4, "Z") @ Matrix.Rotation(scheef, 4, "X")
-                              @ Matrix.Rotation(r.uniform(0, 2 * math.pi), 4, "Z") @ Matrix.Diagonal((breed, breed * r.uniform(0.94, 1.06), hoogte, 1)))
-            col.objects.link(o)
-            obs.append(o)
-    print(f"BOMEN: {len(obs)} instanties van {len(vormen)} vormen, {uniek} driehoeken uniek, {getoond} in beeld, {time.time() - t0:.1f} s", flush=True)
+                o = bpy.data.objects.new("rozenslingers", me)
+                col.objects.link(o)
+                obs.append(o)
+                vormen[naam], n = me, _driehoeken(me)
+                uniek, getoond, aantal = uniek + n, getoond + n, aantal + 1
+                continue
+            groep = sorted((p for p in plekken if p[0] == naam), key=lambda p: (p[4], p[1], p[2]))
+            # Planten van ongeveer dezelfde grootte delen hun vormen. Een vorm wordt gemaakt op de eerste maat die hem gebruikt.
+            # Struiken lopen meer uiteen dan bomen: per maatklasse eigen vormen, anders verschilt de bladmaat zichtbaar.
+            r = random.Random("boom" + naam)
+            eerste = 1000 * (sorted(soorten).index(naam) + 1) + (100000 if wat == "struik" else 0)
+            for i, (_, x, y, z, h, straal) in enumerate(groep):
+                sleutel = (naam, i % s["varianten"], round(math.log(straal) / 0.35) if wat == "struik" else 0)
+                if sleutel not in vormen:
+                    if "sprieten" in s:
+                        me = _pluim(blad, s, h, straal, eerste + i)
+                    else:
+                        me = _vorm_mesh(f"{wat}_{naam}_{i}", stam, blad, s, h, straal, eerste + i)
+                    for m in mat:
+                        me.materials.append(m)
+                    vormen[sleutel] = (me, h, straal)
+                    uniek += _driehoeken(me)
+                me, h0, s0 = vormen[sleutel]
+                getoond += _driehoeken(me)
+                aantal += 1
+                o = bpy.data.objects.new(f"{wat}_{naam}_{i:02d}", me)
+                hoogte, breed = h / h0 * r.uniform(0.94, 1.06), straal / s0 * r.uniform(0.92, 1.08)
+                scheef = math.radians(s.get("scheef_graden", 1.5)) * r.uniform(0.2, 1.0)
+                o.matrix_world = (Matrix.Translation((x, y, z)) @ Matrix.Rotation(r.uniform(0, 2 * math.pi), 4, "Z") @ Matrix.Rotation(scheef, 4, "X")
+                                  @ Matrix.Rotation(r.uniform(0, 2 * math.pi), 4, "Z") @ Matrix.Diagonal((breed, breed * r.uniform(0.94, 1.06), hoogte, 1)))
+                col.objects.link(o)
+                obs.append(o)
+        telling[wat] = f"{aantal} {'bomen' if wat == 'boom' else 'struiken en planten'} van {len(vormen)} vormen, {uniek} driehoeken uniek, {getoond} in beeld"
+    print(f"BOMEN: {'; '.join(telling.values())}; {time.time() - t0:.1f} s", flush=True)
     return obs
 
 
+def _driehoeken(me):
+    return len(me.loops) - 2 * len(me.polygons)
+
+
 def wissel(modellen, lichte, ja=True):
-    """ja: de boommodellen in beeld en de lichte bomen verborgen; nee: andersom."""
+    """ja: de modellen in beeld en de lichte beplanting verborgen; nee: andersom."""
     for o in modellen:
         o.hide_render = o.hide_viewport = not ja
     if lichte is not None and modellen:

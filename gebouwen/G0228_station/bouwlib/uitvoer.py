@@ -1295,7 +1295,7 @@ def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0, buiten=No
 
     # het uitzicht: een rondom-beeld van buiten vanuit het midden van de hal, voor achter de ruiten
     if echt and buiten and web.get("uitzicht_px", 0):
-        zicht = [buiten[n_] for n_ in web.get("uitzicht_delen", ["plein", "stoffering", "bomen", "luifel", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]) if n_ in buiten]
+        zicht = [buiten[n_] for n_ in web.get("uitzicht_delen", ["plein", "stoffering", "beplanting", "luifel", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]) if n_ in buiten]
         tijdelijk = []
         gevel = buiten.get("perronzijde")
         if gevel is not None:

@@ -85,30 +85,47 @@ def _draai(x, y):
     return (x * 12.9898 + y * 78.233) % (2 * math.pi)
 
 
-def _heester(B, x, y, straal, hoogte, z=0.0, materiaal="heester"):
-    w = _draai(x, y)
-    seg, lagen = (9, 4) if straal > 0.75 else (6, 2)
-    _plaats(B, materiaal, _klont("struik", seg, lagen, 0.16, int(w * 10) % 4), x, y, z, straal, hoogte, w)
+def _meld(B, soort, x, y, h, r, z):
+    """Meldt een plant aan voor de renderscène: daar komt op deze plek een model (bomen.py)."""
+    B.plantplekken = getattr(B, "plantplekken", [])
+    B.plantplekken.append((soort, x, y, z, h, r))
 
 
-def _kegel(B, x, y, hoogte, straal, z=0.0):
-    w = _draai(x, y)
-    _plaats(B, "naaldgroen", _klont("kegel", 8, 5, 0.10, int(w * 10) % 3), x, y, z, straal, hoogte, w)
+def _licht(tekenen):
+    """Tekent de lichte beplanting in een eigen bouwdeel, zodat de renderscène die kan verbergen.
+    In het webmodel hoort ze bij de stoffering, zodat ze geen eigen textuur kost."""
+    @wraps(tekenen)
+    def in_eigen_deel(B, *maten, **opties):
+        terug = B.v
+        if not getattr(B, "web", False):
+            B.kies("beplanting")
+        tekenen(B, *maten, **opties)
+        B.v = terug
+    return in_eigen_deel
 
 
 def _aangemeld(tekenen):
-    """Meldt de boom aan voor de renderscène (bomen.py) en tekent de lichte boom in een eigen bouwdeel.
-    In het webmodel horen de lichte bomen bij de stoffering, zodat ze geen eigen textuur kosten."""
+    """Eén plant: aanmelden voor de renderscène en licht tekenen op dezelfde plek."""
     @wraps(tekenen)
-    def boomplek(B, soort, x, y, h, r, z=0.0):
-        B.boomplekken = getattr(B, "boomplekken", [])
-        B.boomplekken.append((soort, x, y, z, h, r))
-        terug = B.v
-        if not getattr(B, "web", False):
-            B.kies("bomen")
-        tekenen(B, soort, x, y, h, r, z)
-        B.v = terug
-    return boomplek
+    def plantplek(B, soort, x, y, h, r, z=0.0):
+        _meld(B, soort, x, y, h, r, z)
+        _licht(tekenen)(B, soort, x, y, h, r, z)
+    return plantplek
+
+
+def _klomp(B, soort, x, y, hoogte, straal, z):
+    w = _draai(x, y)
+    seg, lagen = (9, 4) if straal > 0.75 else (6, 2)
+    _plaats(B, "loof" if soort == "pluim" else "heester", _klont("struik", seg, lagen, 0.16, int(w * 10) % 4), x, y, z, straal, hoogte, w)
+
+
+_heester = _aangemeld(_klomp)
+
+
+@_aangemeld
+def _kegel(B, soort, x, y, hoogte, straal, z):
+    w = _draai(x, y)
+    _plaats(B, "naaldgroen", _klont("kegel", 8, 5, 0.10, int(w * 10) % 3), x, y, z, straal, hoogte, w)
 
 
 @_aangemeld
@@ -177,12 +194,29 @@ def _bloemperk(B, x, y, a, b, graden, z, steek=0.85):
     """Aarde met planten in rijen, zoals op GN5834."""
     _plak(B, "perkaarde", _ovaal(x, y, a, b, graden), z, z + 0.05)
     c, s = math.cos(math.radians(graden)), math.sin(math.radians(graden))
-    plant = _klont("struik", 5, 1, 0.0, 0)
     for i in range(-int(a / steek), int(a / steek) + 1):
         for j in range(-int(b / steek), int(b / steek) + 1):
             u, v = i * steek, (j + 0.5 * (i % 2)) * steek
             if (u / (a - 0.3)) ** 2 + (v / (b - 0.3)) ** 2 < 1:
-                _plaats(B, "heester", plant, x + u * c - v * s, y + u * s + v * c, z + 0.05, 0.24, 0.36, i + 2.0 * j)
+                _perkplant(B, "perkplant", x + u * c - v * s, y + u * s + v * c, 0.36, 0.24, z + 0.05)
+
+
+@_aangemeld
+def _perkplant(B, soort, x, y, hoogte, straal, z):
+    _plaats(B, "heester", _klont("struik", 5, 1, 0.0, 0), x, y, z, straal, hoogte, _draai(x, y))
+
+
+def _perkvulling(B, p, s0, s1, u0, u1, z, maat):
+    """Vult een perk in de renderscène met losse planten in versprongen rijen; maat is hoogte, straal en steek."""
+    hoogte, straal, steek = maat
+    ns, nu = max(1, round((s1 - s0) / steek)), max(1, round((u1 - u0) / steek))
+    for i in range(ns):
+        for j in range(nu):
+            x, y, _ = p(s0 + (i + 0.5) * (s1 - s0) / ns, u0 + (j + 0.32 + 0.36 * (i % 2)) * (u1 - u0) / nu)
+            w = _draai(x, y) / (2 * math.pi)
+            v, k = 7 * w % 1, 13 * w % 1
+            if k > 0.08:                                  # hier en daar ontbreekt een plant
+                _meld(B, "perkplant", x + 0.3 * steek * (w - 0.5), y + 0.3 * steek * (v - 0.5), hoogte * (0.75 + 0.4 * v), straal * (0.8 + 0.35 * k), z)
 
 
 # ---------------------------------------------------------------- hekken
@@ -213,13 +247,20 @@ def _spijlenhek(B, lijn, z, hoogte, spijl):
 def _rozen(B, lijn, z, steek, hoogte):
     """Klimrozen aan staken, met draden in driehoeken ertussen (GN5834, GN5835)."""
     voeten = _langs(lijn, steek)
+    B.slingers = getattr(B, "slingers", [])
     for p in voeten:
-        _heester(B, p.x, p.y, 0.30, 0.55, z)
+        _heester(B, "roos", p.x, p.y, 0.55, 0.30, z)
     for p, q in zip(voeten, voeten[1:]):
         m = (p + q) / 2
         B.paal("roet", m.x, m.y, z, z + hoogte, 0.014, 3)
         for v in (p, q):
-            B.staaf("heester", (*v, z + 0.30), (*m, z + hoogte), 0.045, 3)
+            B.slingers.append(((*v, z + 0.30), (*m, z + hoogte)))
+            _slinger(B, *B.slingers[-1])
+
+
+@_licht
+def _slinger(B, voet, top):
+    B.staaf("heester", voet, top, 0.045, 3)
 
 
 def _poort(B, links, rechts, z, hoogte):
@@ -252,9 +293,9 @@ def _beplant(B, d, z):
     for x, y, h in d.get("populieren_m", []):
         _populier(B, "populier", x, y, h, 0.115 * h + 0.2, z)
     for x, y, h, r in d.get("kegels_m", []):
-        _kegel(B, x, y, h, r, z)
-    for x, y, r, h in d.get("heesters_m", []):
-        _heester(B, x, y, r, h, z)
+        _kegel(B, "kegel", x, y, h, r, z)
+    for x, y, r, h, soort in d.get("heesters_m", []):
+        _heester(B, soort, x, y, h, r, z)
 
 
 def _zuid(B, d, band, stoep, gras):
@@ -264,7 +305,7 @@ def _zuid(B, d, band, stoep, gras):
     B.vlak("grind", [(x, y, stoep + 0.012) for x, y in d["pad_m"]])
     B.vlak("vijverwater", [(*p, gras + 0.01) for p in _omtrek(d["vijver_m"])])
     x, y, r, h = d["pluim_m"]
-    _heester(B, x, y, r, h, gras, "loof")
+    _heester(B, "pluim", x, y, h, r, gras)
     _beplant(B, d, gras)
     _laag_hekje(B, d["hekje_m"], stoep, d["hekje_hoogte_m"])
 
@@ -297,9 +338,10 @@ def _midden(B, d, band, stoep, gras):
         for s0, s1 in d["perken_s_m"]:
             _plak(B, "perkaarde", strook(s0, s1, a, c), gras, gras + 0.04)
             for s in range(math.ceil(s0), math.ceil(s1)):
-                _heester(B, *p(s + 0.2, (a + c) / 2)[:2], 0.55, 0.6, gras)
+                _licht(_klomp)(B, "perkplant", *p(s + 0.2, (a + c) / 2)[:2], d["perkplant_m"][0], 0.55, gras)
+            _perkvulling(B, p, s0, s1, a, c, gras + 0.03, d["perkplant_m"])
         for s in d["kegel_s_m"]:
-            _kegel(B, *p(s, kant * (g - 0.9))[:2], 2.3, 0.75, gras)
+            _kegel(B, "kegel", *p(s, kant * (g - 0.9))[:2], *d["kegel_maat_m"], gras)
         for s in d["bomen_links_s_m" if kant < 0 else "bomen_rechts_s_m"]:
             boom(B, d["boom_soort"], *p(s, kant * (u0 + u1) / 2)[:2], d["boom_hoogte_m"], d["boom_straal_m"], gras)
 
@@ -308,7 +350,8 @@ def _midden(B, d, band, stoep, gras):
     s0, s1 = d["eindperk_s_m"]
     _plak(B, "perkaarde", strook(s0, s1, -2.5, 2.5), gras, gras + 0.04)
     for u in (-1.8, -0.6, 0.6, 1.8):
-        _heester(B, *p((s0 + s1) / 2, u)[:2], 0.7, 0.45, gras)
+        _licht(_klomp)(B, "perkplant", *p((s0 + s1) / 2, u)[:2], d["randplant_m"][0], 0.7, gras)
+    _perkvulling(B, p, s0, s1, -2.5, 2.5, gras + 0.03, d["randplant_m"])
 
     # Tweede vak: vaas op een voet in een rond perk, met een perk langs de vier randen.
     s, r = d["rond_perk_m"]
@@ -316,14 +359,15 @@ def _midden(B, d, band, stoep, gras):
     _plak(B, "perkaarde", _ovaal(x, y, r, r, 0), gras, gras + 0.05)
     for i in range(8):
         a = 2 * math.pi * i / 8
-        _heester(B, x + 0.72 * r * math.cos(a), y + 0.72 * r * math.sin(a), 0.6, 0.6, gras)
+        _heester(B, "perkplant", x + 0.72 * r * math.cos(a), y + 0.72 * r * math.sin(a), 0.6, 0.6, gras)
     B.paal("natuursteen", x, y, gras, gras + 0.9, 0.34, 8, r1=0.26)
     B.paal("natuursteen", x, y, gras + 0.9, gras + 1.5, 0.22, 8, r1=0.62)
-    _heester(B, x, y, 0.6, 0.5, gras + 1.48)
+    _heester(B, "perkplant", x, y, 0.5, 0.6, gras + 1.48)
     s0, s1 = d["vakken_s_m"][1]
-    for rand in (strook(s0 + 0.5, s0 + 1.8, 2.0 - g, g - 2.0), strook(s1 - 1.8, s1 - 0.5, 2.0 - g, g - 2.0),
-                 strook(s0 + 2.4, s1 - 2.4, 0.4 - g, 1.7 - g), strook(s0 + 2.4, s1 - 2.4, g - 1.7, g - 0.4)):
-        _plak(B, "perkaarde", rand, gras, gras + 0.04)
+    for rand in ((s0 + 0.5, s0 + 1.8, 2.0 - g, g - 2.0), (s1 - 1.8, s1 - 0.5, 2.0 - g, g - 2.0),
+                 (s0 + 2.4, s1 - 2.4, 0.4 - g, 1.7 - g), (s0 + 2.4, s1 - 2.4, g - 1.7, g - 0.4)):
+        _plak(B, "perkaarde", strook(*rand), gras, gras + 0.04)
+        _perkvulling(B, p, *rand, gras + 0.03, d["perkplant_m"])
 
 
 def _oranje_hotel(B, d, stoep, gras):
@@ -338,12 +382,12 @@ def _oranje_hotel(B, d, stoep, gras):
         _plak(B, "perkaarde", _ovaal(x, y, a, b, graden, 12), z, z + 0.04)
         c, s = math.cos(math.radians(graden)), math.sin(math.radians(graden))
         for u in (-0.6 * a, 0.0, 0.6 * a):
-            _heester(B, x + u * c, y + u * s, 0.5, 0.35, z)
+            _heester(B, "perkplant", x + u * c, y + u * s, 0.35, 0.5, z)
     for lijn in (d["rozen_buiten_m"], d["rozen_binnen_m"]):
         _rozen(B, lijn, z, d["rozen_steek_m"], d["rozen_hoogte_m"])
     x, y = d["kuip_m"]
     B.paal("paal_wit", x, y, z, z + 0.7, 0.36, 8, r1=0.45)
-    _heester(B, x, y, 0.75, 1.0, z + 0.65)
+    _heester(B, "heester", x, y, 1.0, 0.75, z + 0.65)
     for lijn in d["hekken_m"]:
         _spijlenhek(B, lijn, stoep, d["hek_hoogte_m"], d["hek_spijl_m"])
     _poort(B, *d["poort_m"], stoep, d["poort_hoogte_m"])
