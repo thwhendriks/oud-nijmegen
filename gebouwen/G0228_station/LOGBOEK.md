@@ -1419,3 +1419,7 @@ met #74 zijn samengevoegd liggen alle rails vrij van de banden en sluiten de pla
 
 Nagekomen bij #69: de band in de bocht van het voorplein naar de Spoorstraat is tot circa 1 m naar buiten gelegd. Hij was te
 krap: de voorste straatboom stond daardoor op de band. De lijn volgt nu F58063, net als de rails van #71 en de bomen van #69.
+
+Nagekomen bij #69: de rooilijn bij de poort van het Oranje Hotel sprong eerst 3,7 m langs het plein en ging dan pas naar
+achteren. Hij volgde daarin een fout in het hek van #69. Op GN5834 en GN5835 loopt het hek vanaf de poortpaal recht naar
+achteren; de stoep loopt nu tot aan die lijn.
