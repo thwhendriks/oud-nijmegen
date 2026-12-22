@@ -666,8 +666,8 @@ Bijna vierkante keien in rijen, halfsteensverband. Rijafstand per vak op GN5834 
 (zeven vakken, gemiddeld 0,167). Lengte langs de rij
 0,149 m (GN5834, uit de tweede piek van het halfsteensverband) en 0,155 m (GN5835). GN5835 telt het zwaarst: daar
 geeft het spoor in de voorgrond de schaal. Gekozen 0,155 langs de rij bij 0,16 m, met voeg. Voeg 15 tot 20 mm op
-GN5835. Vlakke koppen, ronde hoeken en scheve zijden naar het rechtgezette beeld van GN5835; reliëf en kleur geschat
-(C). Toon: op GN5834 en GN8177 is het trottoir 1,4 tot 1,5 maal zo licht als de keien.
+GN5835. Vlakke koppen, ronde hoeken en scheve zijden naar het rechtgezette beeld van GN5835. Reliëf, ruwheid (ruw), donkere
+randen (rand_donker) en kleur zijn geschat, op zicht naast GN5835 (C). Toon: op GN5834 en GN8177 is het trottoir 1,4 tot 1,5 maal zo licht als de keien.
 """
 betrouwbaarheid = "B"
 lengte_m = 0.155
@@ -678,14 +678,16 @@ hoek_m = 0.026
 ruwe_kant_m = 0.005
 scherp_m = 0.006
 bol_m = 0.024
-relief_m = 0.009
+relief_m = 0.0095
+rand_donker = 0.65
+ruw = 0.74
 golf_m = 0.016
 scheef_m = 0.016
 rij_spreiding = 0.07
 lengte_spreiding = 0.22
 verband_spreiding = 0.18
-hoogte_spreiding_m = 0.004
-kanteling = 0.035
+hoogte_spreiding_m = 0.006
+kanteling = 0.045
 korrel_m = 0.0010
 korrel = 0.16
 toon_spreiding = 0.22
@@ -694,8 +696,8 @@ donker_toon = 0.55
 vlekken = 0.10
 kleur = [0.165, 0.158, 0.146]
 kleur2 = [0.185, 0.172, 0.152]
-voeg_kleur = [0.022, 0.020, 0.017]
-zand_kleur = [0.050, 0.043, 0.034]
+voeg_kleur = [0.016, 0.015, 0.013]
+zand_kleur = [0.034, 0.029, 0.023]
 nat = 1.0
 
 [omgeving.bestrating.steen.trottoir]
@@ -714,13 +716,15 @@ hoek_m = 0.004
 ruwe_kant_m = 0.002
 scherp_m = 0.003
 bol_m = 0.006
-relief_m = 0.0025
+relief_m = 0.003
+rand_donker = 0.35
+ruw = 0.78
 golf_m = 0.006
 rij_spreiding = 0.0
 lengte_spreiding = 0.0
 verband_spreiding = 0.03
-hoogte_spreiding_m = 0.002
-kanteling = 0.006
+hoogte_spreiding_m = 0.003
+kanteling = 0.008
 korrel_m = 0.0003
 korrel = 0.08
 toon_spreiding = 0.09
@@ -730,7 +734,7 @@ vlekken = 0.10
 kleur = [0.215, 0.208, 0.192]
 kleur2 = [0.235, 0.226, 0.207]
 voeg_kleur = [0.045, 0.042, 0.036]
-zand_kleur = [0.110, 0.098, 0.080]
+zand_kleur = [0.090, 0.080, 0.066]
 nat = 0.8
 
 [omgeving.bestrating.steen.trottoirband]
@@ -746,7 +750,9 @@ hoek_m = 0.004
 ruwe_kant_m = 0.003
 scherp_m = 0.004
 bol_m = 0.012
-relief_m = 0.006
+relief_m = 0.007
+rand_donker = 0.35
+ruw = 0.74
 lengte_spreiding = 0.18
 hoogte_spreiding_m = 0.002
 kanteling = 0.002
@@ -772,7 +778,9 @@ hoek_m = 0.004
 ruwe_kant_m = 0.003
 scherp_m = 0.004
 bol_m = 0.012
-relief_m = 0.006
+relief_m = 0.007
+rand_donker = 0.35
+ruw = 0.78
 lengte_spreiding = 0.18
 hoogte_spreiding_m = 0.002
 kanteling = 0.002

@@ -1456,3 +1456,8 @@ plassen horen bij het gekozen licht, op de foto's is het plein droog. Alle taken
 vlak: aan een silhouet is geen kop te zien. De inrit bij de poort van het Oranje Hotel (GN5834) ontbreekt. De rijrichting
 tussen de rails klopt pas als de sporen van #71 zijn samengevoegd. Op HUA 161891 ligt links van de tramlus vermoedelijk nog
 een spoor, dat niet in het model zit.
+
+**Bijgesteld op verzoek van de gebruiker: iets meer diepte, minder glans.** De ruwheid van natte keien gaat van 0,27-0,42 naar
+0,50-0,60. De voegen zijn donkerder, elke steen wordt naar de rand donkerder en de keien verschillen iets meer in hoogte en stand.
+Een dieper reliëf (12 mm) maakte de keien bol, anders dan op GN5835, en is teruggebracht naar 9,5 mm. Toets vanaf HUA 161890:
+tegels 1,25 maal zo licht als keien in het droge model, 1,20 op de foto. Aantal driehoeken en webmodel gelijk gebleven.

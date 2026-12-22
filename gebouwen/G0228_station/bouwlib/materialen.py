@@ -664,13 +664,15 @@ def steenwerk(naam, s, laag):
     grond = k.mix(steen[2], (*s["kleur"], 1), (*s["kleur2"], 1))
     schaal = k.n("ShaderNodeCombineColor", ins={0: toon, 1: toon, 2: toon}).outputs[0]
     kleur = k.mix(1.0, grond, schaal, "MULTIPLY")
+    # Het reliëf werpt zelf geen schaduw. Naar de voeg toe valt er minder licht op de steen.
+    kleur = k.mix(M("MULTIPLY", M("SUBTRACT", 1.0, bol), s["rand_donker"]), kleur, (*s["voeg_kleur"], 1))
     voeg = k.mix(k.ramp(ruis(pos, 1.7, 5.0), 0.35, 0.65), (*s["voeg_kleur"], 1), (*s["zand_kleur"], 1))
     kleur = k.mix(vlak, voeg, kleur)
     kleur = k.mix(M("MULTIPLY", vocht, 0.35 * nat), kleur, (0.02, 0.02, 0.02, 1))
     kleur = k.mix(plas, kleur, (0.015, 0.016, 0.017, 1))
     k.nt.links.new(kleur, b.inputs["Base Color"])
-    ruw = M("SUBTRACT", 0.62 - 0.2 * nat, M("MULTIPLY", vocht, 0.15 * nat))
-    ruw = M("ADD", ruw, M("MULTIPLY", M("SUBTRACT", 1.0, vlak), 0.25))
+    ruw = M("SUBTRACT", s["ruw"] - 0.14 * nat, M("MULTIPLY", vocht, 0.10 * nat))
+    ruw = M("ADD", ruw, M("MULTIPLY", M("SUBTRACT", 1.0, vlak), 0.95 - s["ruw"]))
     ruw = M("ADD", M("MULTIPLY", ruw, M("SUBTRACT", 1.0, plas)), M("MULTIPLY", plas, 0.015))
     k.nt.links.new(ruw, b.inputs["Roughness"])
 
