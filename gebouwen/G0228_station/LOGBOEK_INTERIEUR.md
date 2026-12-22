@@ -596,4 +596,4 @@ affiche van twee vellen voor loket 4 en negen papieren achter het glas.
 - **Papieren achter het glas:** rechts afgesneden door de stijl ervoor, en dus breder dan ze op de foto lijken.
 - **Andere bestanden:** de README van het bureau (status en bestandenlijst).
 - 152 driehoeken in de kijker (was 1.092, budget 300) en 0,25 MB beeld (budget 1 MB). De kijker laadt die beelden niet:
-  de tekst wordt meegebakken.
+  de papieren worden meegebakken. De tekst is daar niet leesbaar (bakproef), wel in de render.
