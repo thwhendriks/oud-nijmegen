@@ -406,7 +406,9 @@ def muurstukken(B, p, x, zuilen, naar_midden):
     st = Stelsel((x+naar_midden*binnen, 0, 0), (naar_midden, 0, 0))
     u0, u1 = sorted((st.u.y*-b["wang_m"], st.u.y*zuilen[0]))
     plint, tegel, rand = g["wang_tegel_m"]
-    B.sdoos(st, "kalk", u0, u1, p.z, p.z+b["lijst_m"][0], -.2, 0)
+    # Vanaf de voorgevel is het muurstuk zelf het vlak: twee vlakken op dezelfde plek worden zwart.
+    grens = st.u.y*(p.d-.01)
+    B.sdoos(st, "kalk", *sorted((st.u.y*-b["wang_m"], grens)), p.z, p.z+b["lijst_m"][0], -.2, 0)
     for laag, hoog, stof, uit in [(0, plint, "voet", .03), (plint, tegel-rand, "ruitjes", .008), (tegel-rand, tegel, "voet", .04),
                                   *[(*q, "steen", .006) for q in g["wang_banden_m"]]]:
         B.sdoos(st, stof, u0, u1, p.z+laag, p.z+hoog, -.1, uit)
