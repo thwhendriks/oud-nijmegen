@@ -67,7 +67,9 @@ helderheid dwars op elke straat gemeten, om de 0,5 m, met de mediaan over de len
   `[omgeving.straten]`. De rijbaan zijn de keien van E1. Bandbreedte en -hoogte als bij het voorplein.
 - Achter de rooilijn ligt kaal terrein in een neutrale kleur (C). De bebouwing hoort bij andere gebouwen in
   de inventaris.
-- 1.642 driehoeken, op elk detailniveau gelijk (budget 5.000).
+- In de bocht van het voorplein naar de Spoorstraat volgt de band F58063. Hij ligt daar op circa 0,9 m uit het hart van het
+  binnenste spoor (B).
+- 1.652 driehoeken, op elk detailniveau gelijk (budget 5.000).
 - Afwijking tussen de rooilijn en de rand op de luchtfoto van 1936, per stuk van circa 25 m: meestal 0 tot 1 m. In
   het zuiden van Bottendaal 1,8 m. Voorbij Y −125 ligt op de Spoorstraat (tot 3 m) de schaduw van de huizen
   over de lijn. De rand van het groen in het noorden (geen rooilijn) wijkt tot 3 m af, omdat 809779 en 1936 daar

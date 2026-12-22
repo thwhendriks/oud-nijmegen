@@ -645,13 +645,14 @@ naam = "Bouwblok tussen singel en Spoorstraat (Oranje Hotel)"
 code = "E6.2, E6.3"
 methode = """
 Singel: op 1936 band 19,2 m en rooilijn 22,7 m ten oosten van de as van het middenplantsoen, evenwijdig
-daaraan over 90 m. Noordkant en hoeken uit 809779. Spoorstraat: band 4,1 m uit het buitenste tramspoor op
+daaraan over 90 m. Noordkant en westelijke hoek uit 809779. Bocht naar de Spoorstraat op F58063,
+net als de rails van E4.1 en de bomen van E2. Spoorstraat: band 4,1 m uit het buitenste tramspoor op
 F58063, rooilijn 9,2 m op 1936 (8,4 tot 9,3 m). Voorbij Y = -118 rechtdoor getrokken (C).
 De rooilijn bij het hotel volgt de rand van het perceel van E2.
 """
 betrouwbaarheid = "B"
 band_m = [
-  [96.11, -182.4, 0], [24.76, -77.5, 0], [21.2, -73.9, 0], [17.6, -70.0, 0], [12.9, -66.8, 0], [9.4, -65.0, 0],
+  [96.11, -182.4, 0], [24.76, -77.5, 0], [23.1, -74.6, 0], [21.4, -72.3, 0], [19.4, -70.4, 0], [17.1, -68.6, 0], [13.1, -66.5, 0], [9.4, -64.9, 0],
   [5.9, -64.35, 0], [-16.16, -64.35, 4.5], [2.25, -182.4, 0],
 ]
 rooilijn_m = [

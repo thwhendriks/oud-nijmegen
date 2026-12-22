@@ -1416,3 +1416,6 @@ een achtste van de textuur geslaagd: 220.673 driehoeken (`main` 219.871).
 
 Op deze branch lopen de oude tramsporen uit ronde 11 nog onder de trottoirs door. In een proef waarin #69 tot en
 met #74 zijn samengevoegd liggen alle rails vrij van de banden en sluiten de plantsoenen aan.
+
+Nagekomen bij #69: de band in de bocht van het voorplein naar de Spoorstraat is tot circa 1 m naar buiten gelegd. Hij was te
+krap: de voorste straatboom stond daardoor op de band. De lijn volgt nu F58063, net als de rails van #71 en de bomen van #69.
