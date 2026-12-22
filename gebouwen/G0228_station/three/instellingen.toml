@@ -80,8 +80,9 @@ luifelrand = [1.0, 1.0]
 
 [tegel.coord]
 # Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters), "patroon" (het verband) of "steen" (de laag
-# van de bestrating, die per vak de rijrichting volgt).
+# van de bestrating, die per vak de rijrichting volgt) of "langs" (alleen x: de golfplaat van de perronkap).
 rib = "patroon"
+kapdak = "langs"
 kassei = "steen"
 trottoir = "steen"
 trottoirband = "steen"

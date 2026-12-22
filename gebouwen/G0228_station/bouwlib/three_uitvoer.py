@@ -521,7 +521,7 @@ PLAT = 0.7     # |nz| daarboven: vlak ligt (vloer, dakvlak plat): u = x, v = y
 def detail_uv(gr, coord):
     """UV-laag 'Detail' in meters, zoals de procedurele materialen hun patroon leggen: u = x + y, v = z
     (gevels, ook schuine daken), of u = x, v = y (wat plat ligt). Voor 'patroon': het verband zelf; voor
-    'steen': de laag van de bestrating (omgeving/bestrating.py)."""
+    'steen': de laag van de bestrating (omgeving/bestrating.py); voor 'langs': u = x, ook op een boog."""
     me = gr["ob"].data
     n = len(me.loops)
     if n == 0:
@@ -553,7 +553,8 @@ def detail_uv(gr, coord):
     nz = np.repeat(np.abs(pn[:, 2]), tot)
     plat = nz > PLAT
     uv = np.empty((n, 2), dtype=np.float32)
-    uv[:, 0] = np.where(plat, pos[:, 0], pos[:, 0] + pos[:, 1])
+    # 'langs': het patroon hangt alleen aan x, zoals de golven van de perronkap, hoe steil het vlak ook ligt
+    uv[:, 0] = pos[:, 0] if coord == "langs" else np.where(plat, pos[:, 0], pos[:, 0] + pos[:, 1])
     uv[:, 1] = np.where(plat, pos[:, 1], pos[:, 2])
     laag.data.foreach_set("uv", uv.ravel())
 

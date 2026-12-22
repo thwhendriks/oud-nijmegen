@@ -36,11 +36,12 @@ def bouw(g, detail=2):
     interieur_inrichting.loketten(Bi, p)
     interieur_inrichting.windvang(Bi, p)
     interieur_inrichting.wachtkamer(Bi, p)
+    interieur.onder_dak(Bi, p)                          # het gewelf onder de lagere dakvoet van de middenbouw
     interieur.controleer(Bi, p)
     binnen = render.maak_objecten(Bi, {k: p.data[k]["betrouwbaarheid"] for k in Bi.delen})
     for naam, ob in binnen.items():
         interieur_detail.bekleed(ob.data, Bi.delen[naam])
-        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten"):
+        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang"):
             interieur_detail.polijst(ob.data)
     interieur_detail.beeldhouwwerk(binnen, p, False)
     plaatskaartenbureau.snijwerk(binnen, p, False)      # wachtrijhekken en kuif: losse stukken die zich herhalen
