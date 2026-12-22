@@ -1070,17 +1070,24 @@ def maak(g, a, hier):
             continue
         if not e["effen"]:
             tb = time.time()
-            maat = tc["maat_m"].get(gr["mat"], tc["standaard_m"])
+            # De torenspitsen (F7) hebben elk een eigen leimateriaal, lei_spits_<toren>, dat de leien rond de
+            # as van die toren legt (materialen.leispits met spits=...). Op het bakvlak, ver van die as, worden
+            # de leien dan reusachtig. Bak voor de spitsen daarom het gewone lei_spits: dezelfde leien en
+            # kleuren, per vlak gelegd zoals op de spitsjes van de dakkapelletjes.
+            bakmat = mat
+            if gr["mat"].startswith("lei_spits_") and "lei_spits" in bpy.data.materials:
+                bakmat = bpy.data.materials["lei_spits"]
+            maat = tc["maat_m"].get(bakmat.name, tc["standaard_m"])
             plat = gr["mat"] in ("kassei", "trottoir", "zink", "tegel", "perron")
             coord = coords.get(gr["mat"], "gevel")
             # Tegels veranderen zelden: bewaard in three/cache/tegels (niet in git), met als sleutel een hash
             # van de knopen van het materiaal en de bakinstellingen. THREE_TEGELS_OPNIEUW=1 bakt alles opnieuw.
-            sleutel = _vingerafdruk(mat, (list(maat), coord, tc["px"], tc["samples"], plat))
-            e["tegel"] = tegel_uit_cache(mat, sleutel, tegelcache, tex)
+            sleutel = _vingerafdruk(bakmat, (list(maat), coord, tc["px"], tc["samples"], plat))
+            e["tegel"] = tegel_uit_cache(bakmat, sleutel, tegelcache, tex)
             bron = "cache"
             if e["tegel"] is None:
-                e["tegel"] = bak_tegel(scene, bakker, mat, maat, coord, tc["px"], tc["samples"], plat, tex)
-                tegel_in_cache(mat, sleutel, tegelcache, tex, e["tegel"])
+                e["tegel"] = bak_tegel(scene, bakker, bakmat, maat, coord, tc["px"], tc["samples"], plat, tex)
+                tegel_in_cache(bakmat, sleutel, tegelcache, tex, e["tegel"])
                 bron = "gebakken"
             e["kleur"] = e["tegel"]["gemiddeld"]
             _log(f"tegel {gr['mat']} ({bron}): {time.time() - tb:.1f} s, gemiddeld {[round(x, 3) for x in e['kleur']]}")

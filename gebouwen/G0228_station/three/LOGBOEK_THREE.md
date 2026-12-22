@@ -265,3 +265,60 @@ en bij 15:05 → 15:06 draaide de minuutwijzer precies 6° met de klok mee. Beel
 
 Bouwtijd met alle tegels uit de cache: 67 minuten (tegels 172 s, alleen nog de twee eigen texturen van de
 tegelvloer en het luifeldak; licht bakken 3294 s).
+
+## Ronde 3 — 2026-12-21, Claude Opus 5.5
+
+Aanleiding: Tim vroeg de kijker opnieuw te publiceren met alles wat vandaag op `main` kwam (de topgevels
+uit F5, de torenspitsen met leien uit F7, het Stationsplein uit E1), en onder de kijker dezelfde
+fotografie als op de demopagina, maar opnieuw gerenderd uit het model van vandaag.
+
+### main samengevoegd
+
+`origin/main` (3d4de8b) samengevoegd zonder conflicten (merge c00c3b4). `three_scene.py` bouwt het station,
+de omgeving en de torens via dezelfde functies als `bouw.py`; daar hoefde niets aan te veranderen.
+
+Wel aan de export:
+
+- **Torenspitsen.** Sinds F7 heeft elke toren een eigen leimateriaal (`lei_spits_traptoren`,
+  `lei_spits_zuidtoren`, `lei_spits_noordtoren`) dat de leien rond de as van die toren legt. Op het bakvlak
+  van de tegels (ver onder het model) kwamen er dan reusachtige leien uit. De drie torens bakken nu de tegel
+  van het gewone `lei_spits`; het patroon rond de as zit in Blender, niet in een herhalende tegel.
+- **Tegelmaat leien.** `materialen.leispits` legt nu rijen van 0,11 m en leien van 0,20 m. De tegels van
+  `lei` en `lei_spits` zijn 2,0 × 1,98 m: 18 rijen, zodat de rijen over de naad doorlopen.
+- **Kijker.** Materialen met dezelfde tegel laden hem één keer (de vier spitsen haalden hem eerst elk apart).
+
+### Fotografie onder de kijker
+
+Twee blokken, zoals op de demopagina: *De hal van binnen* en *Vanaf het Stationsplein*, elk een breed beeld
+en een strook met teller, en een lichtbak die uit het beeld groeit (vegen of pijltjes, omlaag slepen sluit).
+Bijschriften en alt-teksten komen van de demopagina. De code staat in `web/beelden.js` (overgenomen van
+`voorbeeld/index.html` op main).
+
+De beelden zijn opnieuw gerenderd met `three/gereedschap/beelden.sh` (schrijft PNG naar `three/uit/beelden/`,
+niet in git); `pak.mjs` maakt er JPEG van (kwaliteit 82, langste zijde 1920 px) in `site/beelden/`.
+De teller onder een strook noemt op een breed scherm het bereik dat in beeld staat (`1–2 / 10`); op de
+demopagina wint het laatste beeld, zodat daar bij het begin `2 / 10` staat.
+
+Gerenderd in de nacht van 21 op 22 december, 23:48–01:22 (`--kwaliteit eind`, 1920 px, 128 monsters):
+
+| beelden | tijd |
+|---|---|
+| 13 foto's (`--fotos`) | 61 min (hal 2–5 min per foto, buiten 5–7 min) |
+| hal vanaf vier archiefstandpunten en de doorsnede | 16 min |
+| eindrender en drie vergelijkingen met archieffoto's | 16 min |
+| betrouwbaarheidskaart | 1 min |
+
+Een uitsnede van `interieur_vergelijking_F33161` naast die op de demopagina: even scherp, zelfde ruis.
+De beelden zijn als JPEG samen 10 MB en worden pas geladen als ze in beeld komen.
+
+### Bouwtijd
+
+78 minuten (scène en UV's 359 s, tegels 180 s, licht bakken 3614 s, lichtkaarten 140 s, rondom-beelden
+49 s, export 9 s). Inpakken 2 minuten. Modellen: hal 22,5 MB (gelijk), buiten 6,9 MB (was 6,2: het plein
+en de spitsen).
+
+### Getest (lokaal, browserpaneel van de Claude-app)
+
+Plein, topgevel, hal en van boven; geen fouten in de console; alle 23 beelden laden; de lichtbak opent,
+bladert met de pijltjes en sluit met Escape; in telefoonmaat (375 × 812) de lichte stand, geen
+horizontale overloop.

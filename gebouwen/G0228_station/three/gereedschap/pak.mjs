@@ -10,6 +10,7 @@
 //   - texturen: KTX2 met mipmaps (ETC1S voor kleur en licht, UASTC voor reliëf): blijven op de videokaart gecomprimeerd
 //     in twee maten: tex/ (vol) en tex_licht/ (half, voor telefoons)
 //   - three.js 0.188.0 uit node_modules, alleen de bestanden die de kijker gebruikt
+//   - de beelden onder de kijker (three/uit/beelden, van gereedschap/beelden.sh) als JPEG in site/beelden
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -50,7 +51,8 @@ function kopieerWeb() {
   writeFileSync(join(L, 'VERSIE'), versie + '\n');
   // een nieuwe versie van de kijker moet niet uit de cache van de browser komen
   const pagina = join(SITE, 'index.html');
-  writeFileSync(pagina, readFileSync(pagina, 'utf8').replace('src="./kijker.js"', `src="./kijker.js?v=${Date.now().toString(36)}"`));
+  const v = Date.now().toString(36);
+  writeFileSync(pagina, readFileSync(pagina, 'utf8').replace('src="./kijker.js"', `src="./kijker.js?v=${v}"`).replace('src="./beelden.js"', `src="./beelden.js?v=${v}"`));
 }
 
 async function modellen() {
@@ -122,6 +124,21 @@ function texturen() {
   cpSync(join(UIT, 'scene.json'), join(SITE, 'data', 'scene.json'));
 }
 
+// De beelden onder de kijker (gereedschap/beelden.sh): PNG uit three/uit/beelden wordt JPEG in site/beelden,
+// zoals hulp/publiceer.sh dat voor de eerste versie doet (kwaliteit 82, hoogstens 1920 px breed).
+function beelden() {
+  const bron = join(UIT, 'beelden');
+  if (!existsSync(bron)) { console.log('geen three/uit/beelden: de pagina toont dan lege beelden (draai gereedschap/beelden.sh)'); return; }
+  const doel = join(SITE, 'beelden');
+  rmSync(doel, { recursive: true, force: true });
+  mkdirSync(doel, { recursive: true });
+  for (const f of readdirSync(bron).filter((f) => f.endsWith('.png'))) {
+    const naar = join(doel, f.replace(/\.png$/, '.jpg'));
+    execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '82', '-Z', '1920', join(bron, f), '--out', naar], { stdio: 'ignore' });
+    console.log(`beeld ${f}: ${(statSync(naar).size / 1e3).toFixed(0)} kB`);
+  }
+}
+
 function omvang(map) {
   let n = 0;
   for (const f of readdirSync(map)) {
@@ -132,6 +149,7 @@ function omvang(map) {
 }
 
 kopieerWeb();
+beelden();
 if (!alleenWeb) {
   if (!existsSync(join(UIT, 'scene.json'))) throw new Error('Geen three/uit/scene.json: draai eerst bouw.py -- --three');
   const alleenModellen = process.argv.includes('--alleen-modellen');

@@ -236,8 +236,10 @@ const tegelCache = {};
 function tegel(matNaam) {
   const m = manifest.materialen[matNaam];
   if (!m || !m.tegel) return null;
-  if (!tegelCache[matNaam]) {
-    tegelCache[matNaam] = Promise.all([ladeKtx2(m.tegel.kleur), ladeKtx2(m.tegel.nr)]).then(([k, nr]) => {
+  // materialen met dezelfde tegel (de torenspitsen delen die van lei_spits) laden hem één keer
+  const sleutel = [m.tegel.kleur, m.tegel.nr, m.tegel.coord, m.tegel.maat_m].join('|');
+  if (!tegelCache[sleutel]) {
+    tegelCache[sleutel] = Promise.all([ladeKtx2(m.tegel.kleur), ladeKtx2(m.tegel.nr)]).then(([k, nr]) => {
       for (const t of [k, nr]) {
         t.wrapS = t.wrapT = m.tegel.coord === 'lm' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
         t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -249,7 +251,7 @@ function tegel(matNaam) {
       return { k, nr };
     });
   }
-  return tegelCache[matNaam];
+  return tegelCache[sleutel];
 }
 
 function maakMateriaal(naam, info, zone) {
