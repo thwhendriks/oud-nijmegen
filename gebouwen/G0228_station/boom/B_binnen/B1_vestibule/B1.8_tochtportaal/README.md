@@ -72,7 +72,7 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
 - Voor het rechte glas zit een geschulpte plank. De kop van elk zuiltje is uit die plank gesneden; daaronder is het gedraaid.
 - Het glas is helder getrokken glas, bijna vlak (`getrokken_glas` in `bouwlib/interieur_materialen.py`). In Blender valt er
   daglicht in het portaal (`bouwlib/interieur.py`), anders blijft het achter de ruiten donker.
-- 32.964 driehoeken (6.406 op `main`, 12.120 in de eerste versie). De zuiltjes zijn daarvan het grootste deel.
+- 32.964 driehoeken (6.406 op `main`, 12.120 in de eerste versie). Ongeveer de helft zit in de zuiltjes.
 
 ## Interpretatie
 
