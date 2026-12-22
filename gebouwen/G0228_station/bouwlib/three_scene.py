@@ -1,0 +1,72 @@
+"""Buitenkant en interieur samen in één scène, voor de three.js-kijker (map three/).
+
+Dit volgt de opbouw van bouw.py en interieur.bouw tot het moment dat er objecten zijn, maar rendert
+niets en bakt niets. De bouwmodules zelf blijven ongewijzigd: alles wat hier anders moet, gebeurt na
+afloop op de objecten.
+"""
+import time
+
+import bpy
+from mathutils import Vector
+
+
+def bouw(g, detail=2):
+    """Geeft (scene, buiten, binnen, plan). buiten en binnen: naam -> object."""
+    from . import geo, station, omgeving, materialen, render
+    from . import interieur, interieur_gewelf, interieur_bogen, interieur_inrichting, interieur_materialen
+    from . import interieur_detail, interieur_uitvoer, uitvoer
+
+    t0 = time.time()
+    scene = render.leeg_scene()
+    luifel = next((d for d in g.get("bouwdeel", []) if d["naam"] == "luifel"), None)
+    materialen.maak_alle(g.get("kleuren"), g.get("schil"), luifel)
+    B = geo.Bouwer(detail=detail)
+    station.bouw_station(B, g)
+    omgeving.bouw_omgeving(B, g)
+    betr = {d["naam"]: d["betrouwbaarheid"] for d in g["bouwdeel"]}
+    buiten = render.maak_objecten(B, betr)
+
+    # het interieur, zoals interieur.bouw het opbouwt (volle detaillering, niet de kijkerbouwer)
+    p = interieur.Plan(g)
+    Bi = geo.Bouwer()
+    interieur_materialen.maak(p)
+    interieur.dozen(Bi, B, p)
+    interieur_gewelf.gewelf(Bi, p)
+    interieur_bogen.arcaden(Bi, p)
+    interieur_inrichting.loketten(Bi, p)
+    interieur_inrichting.windvang(Bi, p)
+    interieur_inrichting.wachtkamer(Bi, p)
+    interieur.controleer(Bi, p)
+    binnen = render.maak_objecten(Bi, {k: p.data[k]["betrouwbaarheid"] for k in Bi.delen})
+    for naam, ob in binnen.items():
+        interieur_detail.bekleed(ob.data, Bi.delen[naam])
+        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten"):
+            interieur_detail.polijst(ob.data)
+    interieur_detail.beeldhouwwerk(binnen, p, False)
+    bpy.context.view_layer.update()
+    # het patroon van tegels en lood uit de UV-laag 'Verband' naar een eigen attribuut (zoals bij --web)
+    interieur_uitvoer.proefdruk(binnen)
+    # de hal krijgt haar licht door echt glas
+    uitvoer.maak_ramen_doorlatend()
+    print(f"THREE: scène gebouwd in {time.time() - t0:.0f} s: {len(buiten)} delen buiten, {len(binnen)} binnen", flush=True)
+    return scene, buiten, binnen, p, B, Bi
+
+
+def driehoeken(me):
+    return sum(len(p.vertices) - 2 for p in me.polygons)
+
+
+def telling(objs):
+    """Per object en per materiaal: driehoeken en oppervlak (m2), rekening houdend met gedeelde gazen."""
+    rij = []
+    for naam, ob in objs.items():
+        me = ob.data
+        s = ob.matrix_world.to_scale()
+        per = {}
+        for p in me.polygons:
+            m = me.materials[p.material_index].name if me.materials else "-"
+            d = per.setdefault(m, [0, 0.0])
+            d[0] += len(p.vertices) - 2
+            d[1] += p.area * abs(s.x * s.y * s.z) ** (2 / 3)
+        rij.append((naam, me.name, ob.get("betrouwbaarheid"), per))
+    return rij
