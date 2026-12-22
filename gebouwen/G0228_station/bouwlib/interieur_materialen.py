@@ -1,4 +1,5 @@
 """Procedurele afwerking. Kleurkeuzes zijn interpretaties van toonwaarden."""
+from math import cos, radians, sin
 from . import materialen as m
 from . import interieur_afwerking as afwerking
 
@@ -20,6 +21,7 @@ def maak(p):
     bs.inputs["Roughness"].default_value = .088
     bs.inputs["IOR"].default_value = 1.46
     glas_loket()
+    marmer_legblad(p)
     m.effen("loketluik", (.27, .255, .215, 1), .55)
     m.effen("ijzer", (.042, .049, .055, 1), .32, .78)
     m.effen("beslag", (.43, .252, .091, 1), .245, .87)
@@ -132,6 +134,42 @@ def glas_loket():
                                             1: bs.outputs[0], 2: door.outputs[0]})
     uit = next(n for n in k.nt.nodes if n.type == "OUTPUT_MATERIAL")
     k.nt.links.new(keuze.outputs[0], uit.inputs["Surface"])
+
+
+def marmer_legblad(p):
+    """Gepolijst wit marmer met grijze wolken en aders, per plaat anders. Voor elk loket is de glans weggesleten.
+
+    Tekening van de steen en slijtage zijn een aanname (dossier B1.7.6), de lichte toon komt van F65730 en F65729.
+    """
+    g = p.data["loketten"]
+    mat, k, bs = m._basis("marmer_legblad")
+    mat.diffuse_color = (.66, .635, .57, 1)
+    f = k.math
+    vec = k.n("ShaderNodeNewGeometry").outputs["Position"]
+    x, y, z = k.n("ShaderNodeSeparateXYZ", ins={0: vec}).outputs
+    as_, half = sum(p.assen)/2, g["recht_m"]/2
+    plaat = f("FLOOR", f("DIVIDE", f("ADD", x, half-as_), g["recht_m"]/(g["vakken"]-2)))
+    v = k.n("ShaderNodeCombineXYZ", ins={0: f("ADD", x, f("MULTIPLY", plaat, 5.37)),
+                                          1: f("ADD", y, f("MULTIPLY", plaat, 2.91)), 2: z}).outputs[0]
+    v = afwerking.rek(k, v, (1, 1.7, 1.7))
+    ader, takje = afwerking.ruis(k, v, 1.9, 7), afwerking.ruis(k, v, 5.3, 6)
+    wolk = k.ramp(afwerking.ruis(k, v, 1.3, 5), .36, .70)
+    draad = f("MULTIPLY", k.ramp(afwerking.afstand(k, ader, .5), .021, .002), k.ramp(takje, .36, .60))
+    haar = k.ramp(afwerking.afstand(k, takje, .47), .010, .001)
+    c = k.mix(f("MULTIPLY", wolk, .60), (.69, .66, .59, 1), (.385, .385, .37, 1))
+    c = k.mix(f("MULTIPLY", draad, .74), c, (.135, .142, .145, 1))
+    c = k.mix(f("MULTIPLY", haar, .26), c, (.22, .215, .20, 1))
+    # Slijtage waar het geld wordt geschoven: vóór elk loket, tot aan de voorrand.
+    slijt, r = 0, g["hoekstraal_m"]
+    hoek, d = radians(g["hoekloket_graden"]), .27
+    plekken = [(as_+j*g["stap_m"], p.front-d) for j in range(-(g["vakken"]//2)+1, g["vakken"]//2)]
+    plekken += [(as_+s*(half+(r+d)*sin(hoek)), p.front+r-(r+d)*cos(hoek)) for s in (-1, 1)]
+    for px, py in plekken:
+        slijt = f("MAXIMUM", slijt, f("MULTIPLY", afwerking.nabij(k, x, px, .36), afwerking.nabij(k, y, py, .30)))
+    slijt = f("MULTIPLY", slijt, k.ramp(afwerking.ruis(k, vec, 7), .30, .62))
+    c = k.mix(f("MULTIPLY", slijt, .34), c, (.42, .37, .29, 1))
+    ruw = f("ADD", f("ADD", .13, f("MULTIPLY", slijt, .26)), f("MULTIPLY", afwerking.ruis(k, vec, 60, 2), .06))
+    afwerking.afwerken(k, bs, c, ruw, f("MULTIPLY", slijt, afwerking.ruis(k, vec, 24, 3)), .0006)
 
 
 def melkglas():

@@ -108,6 +108,10 @@ stap_m = 1.46
 hek_m = 0.84
 beugel_m = 0.59
 blad_m = 1.11
+blad_dik_m = 0.045
+blad_bol_m = 0.018
+blad_hoek_m = 0.045
+blad_naad_m = 0.002
 lijst_m = 2.88
 kap_m = 0.89
 kap_straal_m = 1.05
@@ -197,6 +201,9 @@ ruit_m = 0.135
 "gaanderij.hek_m" = { bron = "F33161", methode = "Deel van een travee, zie gaanderij", betrouwbaarheid = "C" }
 "gewelf.inzet_m" = { bron = "HUA 959-3211, F65733", methode = "De halve diepte van een gewoon vak als pijlhoogte, geschat", betrouwbaarheid = "C" }
 "loketten.blad_m" = { bron = "F65730", methode = "Bovenkant van het blad: beeldstraal door de opgeloste camera gesneden met de bladrand uit 959-3210, op twee punten 1,11 en 1,12 m", betrouwbaarheid = "B" }
+"loketten.blad_dik_m" = { bron = "F65730", methode = "Lichte rand voor het hoekloket: bovenkant 1,11 m en onderkant 1,065 m op de bladrand uit 959-3210, met de opgeloste camera", betrouwbaarheid = "B" }
+"loketten.blad_bol_m, blad_hoek_m" = { bron = "F65730, F65729", methode = "Bolle voorkant uit het verloop van licht naar donker over de rand. Ronde hoek aan het uiteinde naast de zuil, geschat op één bladdikte", betrouwbaarheid = "C" }
+"loketten.blad_naad_m" = { bron = "geen", methode = "Op geen foto is een naad te zien. Zeven platen met een naad op elke penant, achter het hek, een aanname", betrouwbaarheid = "C" }
 "kleur.eiken_bureau" = { bron = "F65730, ZN36252", methode = "Helderheid van het hout ten opzichte van de zuilen op de foto, tint uit eiken met donkere vernis", betrouwbaarheid = "C" }
 "kleur.kap" = { bron = "F65730, ZN36252", methode = "Helderheid van de kap ten opzichte van de zuilen op de foto", betrouwbaarheid = "C" }
 "loketten.lijst_m" = { bron = "F65730", methode = "Bovenkant van de kroonlijst (de lichte lijn onder de kap): beeldstraal gesneden met de lijst op 0,25 m vóór het glas, 2,88 tot 2,89 m", betrouwbaarheid = "B" }

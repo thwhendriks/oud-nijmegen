@@ -103,7 +103,7 @@ gedeelde hoofdvorm uit `hoofdvorm.py`: de vorm van het front (`Front`), de grens
 | B1.7.3 | Kast en betimmering | [dossier](B1.7.3_kast.md) | gedaan |
 | B1.7.4 | Glaswerk en loketopeningen | [dossier](B1.7.4_loketopeningen.md) | gedaan |
 | B1.7.5 | Kuif | [dossier](B1.7.5_kuif.md) | gedaan, van hout |
-| B1.7.6 | Legblad van marmer | [dossier](B1.7.6_legblad.md) | deels gedaan |
+| B1.7.6 | Legblad van marmer | [dossier](B1.7.6_legblad.md) | gedaan |
 | B1.7.7 | Wachtrijhekken | [dossier](B1.7.7_wachtrijhekken.md) | deels gedaan |
 | B1.7.8 | Mededelingen en affiches | [dossier](B1.7.8_mededelingen.md) | open |
 
