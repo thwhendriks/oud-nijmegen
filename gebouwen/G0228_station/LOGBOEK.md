@@ -1229,6 +1229,42 @@ voorlopig alle drie gebruiken. Er is geen maat en geen vorm veranderd.
 **Toets.** Van elk bouwdeel is op detail 0, 1 en 2 een vingerafdruk van alle hoekpunten, vlakken en materialen gemaakt, voor en na:
 alle gelijk. De render vanaf GN8177 verschilt nergens meer dan 1 van de 255 grijswaarden (ruis van de renderer).
 
+### #63 · D1 Douanegebouw (Claude Code, 22-12-2026)
+
+Het douanegebouw bestond uit drie dozen met een standaardtrapgevel. Het is nu gevel voor gevel opgebouwd naar HUA 959-3214 (blad 20,
+1:100): visitatiezaal, pakketpost, aanbouw, zuidelijke strook en noordkop. Alle maten staan in `gebouw.toml`.
+
+**Werkwijze.** Per gevel zijn de zichtbare lijnen van het model over de scan gelegd (59,06 px/m) en bijgesteld tot ze op de getekende
+lijnen liggen. Dat is twaalf ronden gedaan, ook voor kleine onderdelen: aanzetstenen, krullen op de deklijsten, ankers, tralies, de kam, de
+pinakels, de fontein en de pomp. De afwijking is nu doorgaans hoogstens 0,05 m, ongeveer de tekenfout van het blad. Daarna is een
+camera gepast op de daken van HUA 809779 (1935, restfout ca. 2 px) en is de render over de luchtfoto gelegd.
+
+**Vorm.** De kam op de nok is een patroon van een hoge en een lage bloem dat zich elke 0,59 m herhaalt (idee van de gebruiker).
+Ook het fries is één uitgewerkt boogje dat zich herhaalt. Op 11x vergroting blijken die boogjes spits te zijn, niet rond.
+
+**Aangepast aan de foto van 1935, tegen het bestek van 1894 in:**
+
+| Wat | Bestek (959-3214) | Model | Bron |
+|---|---|---|---|
+| Schoorsteen van de aanbouw, hoogte | 13,80 m | 11,35 m, met lichte kap | 809779 |
+| Schoorsteen van de aanbouw, plaats | X −71,37 (voorgevel), −70,95 (plattegrond) | X −70,98 | 809779 |
+| Kam en makelaars op de aanbouw | getekend | weggelaten | 809779, F93152 |
+| Dakkapellen aan het perron | drie | twee | kapplan 959-3204, 809779 |
+| Dak van de strook, hoek aan het perron | onduidelijk | tweede dakvlak met schuine zinken kilgoot | 809779 |
+
+**Verbeterd ten opzichte van het dossier.** De noordkop is geen glasgevel: in de segmentboog zitten zeventien gemetselde nissen, waarvan drie met
+glas. De boogopening in de kop van de strook is een blinde nis. Bij de naad in het blad ontbreekt geen strook.
+
+**Dubbele vlakken.** Waar lisenen en plinten van twee gevels op een hoek samenkomen, lagen vlakken op elkaar. In de render werden dat
+zwarte vlekken. `ontdubbel.py` ruimt ze op (11,4 m² teruggebracht tot 0,2 m², alleen nog in klein ijzerwerk).
+
+**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 25.887, detail 2: 82.189, webmodel: 38.676 (budget
+40.000). GN8177 verandert niet, het gebouw valt daar buiten beeld.
+
+**Open.** Perrongevel op Y 28,64 (doorsnede EE) of 28,9 (situatie); de luchtfoto beslist het niet. Goten en pinakelkappen zijn op de foto's
+donkerder door verwering; het materiaal is gedeeld met het hoofdgebouw en niet aangepast. Een staander met schoor op de zuidgevel en twee
+losse lijntjes op het blad zijn niet gebouwd, omdat onbekend is wat ze voorstellen.
+
 ## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
 
 ### Splitsing van de omgeving
