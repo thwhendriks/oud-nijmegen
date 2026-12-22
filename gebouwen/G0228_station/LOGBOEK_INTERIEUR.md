@@ -597,3 +597,52 @@ affiche van twee vellen voor loket 4 en negen papieren achter het glas.
 - **Andere bestanden:** de README van het bureau (status en bestandenlijst).
 - 152 driehoeken in de kijker (was 1.092, budget 300) en 0,25 MB beeld (budget 1 MB). De kijker laadt die beelden niet:
   de papieren worden meegebakken. De tekst is daar niet leesbaar (bakproef), wel in de render.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7 kap en kuif bijgesteld na overlays (issue 15)
+
+Op verzoek van de gebruiker zijn de randen van het hele bureau over F65730, F65731 en F65729 gelegd. Kast, loketten, hekken
+en papieren vielen al goed. Bij de kap en de kuif bleek verbetering mogelijk.
+
+- **Kapplanken:** 0,131 m breed in plaats van 0,155 m. Vijf naden op de waaier passen nu binnen 1,5 cm.
+- **Kroonplank:** 7 cm dik, zoals 959-3211 hem tekent. Hij was 5 cm. De bovenkant ligt op 3,84 m in plaats van 3,86 m.
+- **Kuif:** 2,5 cm naar achteren, op de achterste helft van de plank. In de overlay liggen de palmetten nu ca. 6 fotopixels
+  (2 à 3 cm) naast de foto; dat was ca. 12.
+- **Niet aangepast, want tegen de tekening in:** de zijkap staat op F65730 ca. 0,17 m verder naar buiten, de pilasters
+  steken er 0,07 in plaats van 0,11 m uit, en de pui en de hekken staan 8 tot 10 cm dieper. Alle drie als open vraag.
+- 3.132 driehoeken in de kap (was 3.072).
+- **Eindtoets van het geheel:** de plattegrond ligt op 959-3210 (front, blad, loketten, schotten, hekken) en de randen
+  liggen op F65730, met het bureau 8 cm naar achteren. De lessenaar staat alleen op ZN36252, niet op F65730 en F65729.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7 foto's leidend (issue 15)
+
+De gebruiker heeft beslist: waar de foto's en de tekening elkaar tegenspreken, volgt het plaatskaartenbureau de foto's.
+Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
+
+- **Werkwijze:** de vier camera's en de maten van het bureau zijn samen opgelost, met de zuilen, voetstukken en hekken als
+  vaste punten. Daarna zijn de randen van het model over F65730, F65731, F65729 en ZN36252 gelegd, zonder te schuiven.
+- **Diepte:** pui, blad en hekken 0,10 m naar achteren (5,47 m diep in plaats van 5,57 m).
+- **Pilasters:** 0,08 m breed en 0,085 m voor de pui uit. De borden liggen nu binnen 1,5 fotopixel.
+- **Kap:** zijkap 0,13 m naar buiten (4,11 m uit de as), waaier op 3,65 m, middelpunt 0,95 m achter het front. Kroonplank
+  0,10 m dik, met de kuif op de achterste helft.
+- **Zijschot:** smallere post naast de zuil, bovenlichten met een rechte bovenkant op 2,61 m, ruiten opnieuw afgelezen.
+- **Hoogten:** tussenregel, glas en kroonlijst 1,5 tot 2 cm hoger. Hoekloket op 45 graden.
+- **Lessenaar weg:** alleen ZN36252 toont hem. Zie de correctie hieronder.
+- **Eerst fout:** de lijst kwam 1 cm te hoog uit, en de respond bij de perronwand trok de camera van F65731 scheef. Die
+  respond staat in het model niet op zijn plek en is uit de passing gehaald (hoort bij B1.5).
+- **Resultaat:** pilasters 14,9 naar 1,2 px, stijlen 7,2 naar 1,7, borden 11,5 naar 1,5, zijkap 11,0 naar 5,0. De hele
+  tabel staat in de README van het bureau.
+- **Nog niet goed:** de kroonlijst langs het zijschot ligt op F65730 2 tot 3 cm hoger. Op F65731 wijkt de voorhoek van het
+  blad 8 px af en één voetstuk 12 px (ca. 4 cm). De oorzaak is onbekend.
+- 34.847 driehoeken in de kijker voor het hele bureau (was 35.400). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7 ZN36252 is gespiegeld (issue 15)
+
+- **Gevonden:** het archief toont ZN36252 in spiegelbeeld. Teruggespiegeld is de schildering achterin dezelfde als op de
+  noordwand van F65729. Ook de twee deuren horen bij de noordwand (959-3210, F65729); de zuidwand heeft er geen.
+- **Eerst fout:** de vorige commit noemt een leesbaar bordje "INGANG" als bewijs. Dat bordje is te onscherp om te lezen.
+- **Gevolg:** de foto toont het linker hoekloket en de noordwand, niet het rechter hoekloket en de zuidwand. De camera in
+  `interieur.toml` is omgezet. Het bureau is symmetrisch, dus de maten en de restfouten blijven gelijk.
+- **Lessenaar:** stond links, niet rechts zoals eerder in het model. Op F65730 is de helft van die plek te zien, naast de zuil,
+  en daar staat niets. Hij blijft dus weg.
+- **Hoekloketten:** beide zijn op een foto dicht te zien, rechts op F65730 en links op ZN36252.
+- De twee deuren in de zuidwand van het model komen van dezelfde vergissing. Dat hoort bij B1.2 en is daar gemeld.

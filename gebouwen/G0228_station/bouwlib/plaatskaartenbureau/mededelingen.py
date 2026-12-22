@@ -12,16 +12,16 @@ from .kast import GLAS, HOUT, LANGS, NEUS, VOOR, strook
 BEELD = Path(__file__).resolve().parents[2] / "texturen" / "mededelingen"
 BORD = .46                                  # breedte van het papier in een bord
 # Onder- en bovenkant van dat papier boven de vloer, per penant van links. Ze hingen niet precies gelijk.
-BORDEN = ((1.315, 1.890), (1.290, 1.910), (1.315, 1.890), (1.325, 1.915), (1.330, 1.920))
+BORDEN = ((1.335, 1.917), (1.308, 1.934), (1.330, 1.910), (1.337, 1.930), (1.340, 1.934))
 LIJST, KOP = .042, .065                     # breedte van de lijst opzij en onder, en boven
 # Affiche van twee vellen op de stijlen van loket 4: naam, van en tot langs het front, van en tot boven de vloer.
-AFFICHE = (("affiche_boven", -.280, .330, 1.707, 2.148), ("affiche_onder", -.300, .310, 1.340, 1.707))
+AFFICHE = (("affiche_boven", -0.280, 0.330, 1.725, 2.171), ("affiche_onder", -0.300, 0.310, 1.354, 1.725))
 # Papieren achter het glas, van links naar rechts.
-PAPIER = (("avond", -3.489, -3.309, 1.260, 1.505), ("beurt", -3.197, -2.902, 1.600, 1.811),
-          ("weekend", -2.015, -1.835, 1.262, 1.507), ("abonnementen", -1.656, -1.489, 1.570, 1.818),
-          ("honden", .895, 1.075, 1.307, 1.552), ("buitenland", 1.285, 1.450, 1.575, 1.830),
-          ("rijwielen", 2.420, 2.600, 1.270, 1.515), ("stations", 3.883, 4.088, 1.200, 1.498),
-          ("bagage", 4.849, 5.060, 1.197, 1.529))
+PAPIER = (("avond", -3.489, -3.309, 1.273, 1.521), ("beurt", -3.197, -2.902, 1.617, 1.830),
+          ("weekend", -2.015, -1.835, 1.275, 1.523), ("abonnementen", -1.656, -1.489, 1.586, 1.837),
+          ("honden", 0.895, 1.075, 1.321, 1.568), ("buitenland", 1.285, 1.450, 1.592, 1.849),
+          ("rijwielen", 2.420, 2.600, 1.283, 1.531), ("stations", 3.883, 4.088, 1.213, 1.514),
+          ("bagage", 4.849, 5.060, 1.210, 1.545))
 
 
 def bouw(B, h):

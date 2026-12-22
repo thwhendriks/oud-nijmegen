@@ -102,7 +102,7 @@ def bakjes(B, h, lijn, fijn):
 
 
 def luik(B, h, lijn, fijn):
-    """Gesloten luikje achter het kozijn. Op F65730 en ZN36252 is het rechter hoekloket dicht."""
+    """Gesloten luikje achter het kozijn. Op F65730 is het rechter hoekloket dicht, op ZN36252 het linker."""
     laag, geboorte, n = h.blad+DREMPEL, h.z+TOP-BOOG, 16 if fijn else 10
     d = KOZIJN+.004
     B.vlak("loketluik", [lijn.p(-BOOG, laag, d), lijn.p(BOOG, laag, d)]
