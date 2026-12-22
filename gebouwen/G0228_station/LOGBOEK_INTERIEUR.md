@@ -597,3 +597,15 @@ affiche van twee vellen voor loket 4 en negen papieren achter het glas.
 - **Andere bestanden:** de README van het bureau (status en bestandenlijst).
 - 152 driehoeken in de kijker (was 1.092, budget 300) en 0,25 MB beeld (budget 1 MB). De kijker laadt die beelden niet:
   de papieren worden meegebakken. De tekst is daar niet leesbaar (bakproef), wel in de render.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7 kap en kuif bijgesteld na overlays (issue 15)
+
+Op verzoek van de gebruiker zijn de randen van het hele bureau over F65730, F65731 en F65729 gelegd. Kast, loketten, hekken
+en papieren vielen al goed. Bij de kap en de kuif bleek verbetering mogelijk.
+
+- **Kapplanken:** 0,131 m breed in plaats van 0,155 m. Vijf naden op de waaier passen nu binnen 1 cm.
+- **Kroonplank:** 7 cm dik, zoals 959-3211 hem tekent. Hij was 5 cm. De bovenkant ligt op 3,84 m in plaats van 3,86 m.
+- **Kuif:** 2,5 cm naar achteren, op de achterste helft van de plank.
+- **Niet aangepast, want tegen de tekening in:** de zijkap staat op F65730 ca. 0,17 m verder naar buiten, de pilasters
+  steken er 0,07 in plaats van 0,11 m uit, en de pui en de hekken staan 8 tot 10 cm dieper. Alle drie als open vraag.
+- 3.132 driehoeken in de kap (was 3.072).

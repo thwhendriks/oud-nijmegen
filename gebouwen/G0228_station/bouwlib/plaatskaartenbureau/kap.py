@@ -84,7 +84,7 @@ def zijribben(k):
 def kroonlijn(h):
     """Waar de kuif op staat: y langs het front, x langs de zijkanten, hoogte en het einde achteraan."""
     k = Kap(h)
-    return k.y+.02, k.x+.025, k.kroon, k.eind
+    return k.y+.045, k.x+.02, k.kroon, k.eind
 
 
 def bouw(B, h):
@@ -168,13 +168,13 @@ def einden(B, k, s):
 
 
 def kroonplank(B, k):
-    """Opstaande plank op de binnenrand, haaks op de hoeken (959-3211), met een bovenlijst voor de kuif."""
-    x, y, laag = k.x, k.y, k.mz+k.r-.09
+    """Opstaande plank van 7 cm op de binnenrand, haaks op de hoeken (959-3211), met een bovenlijst voor de kuif."""
+    x, y, laag = k.x-.023, k.y-.01, k.mz+k.r-.09
     for over, z0, z1 in ((0, laag, k.kroon-.02), (.014, k.kroon-.022, k.kroon), (.009, k.mz+k.r+.002, k.mz+k.r+.016)):
-        B.doos("eiken", -x-.05-over, y-.005-over, z0, x+.05+over, y+.045+over, z1)
+        B.doos("eiken", -x-.072-over, y-over, z0, x+.072+over, y+.072+over, z1)
         for s in (-1, 1):
-            a, b = sorted((s*(x-over), s*(x+.05+over)))
-            B.doos("eiken", a, y+.045+over, z0, b, k.eind, z1)
+            a, b = sorted((s*(x-over), s*(x+.072+over)))
+            B.doos("eiken", a, y+.072+over, z0, b, k.eind, z1)
 
 
 def dek(B, k):
