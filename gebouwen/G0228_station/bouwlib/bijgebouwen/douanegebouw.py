@@ -78,7 +78,7 @@ def _driekoppel(v, u, r):
                 B.sdoos(st, STEEN, a, c, *neut[:2], 0, neut[2])
             else:
                 plaat(B, st, STEEN, a, c, *(neut[:2] if neut else (z0 - 0.12, z0 + 0.1)), 0.016)
-            plaat(B, st, STEEN, a, c, *(oor[1:] if oor and k in (0, m) else (z - 0.1, z + 0.12)), 0.016)
+            plaat(B, st, STEEN, a, c, *(oor[1:] if oor and k in (0, m) else (z - 0.1, z + 0.12)), 0.022 if oor else 0.016)
             if gw.fijn(B) and k not in (0, m):
                 B.staaf(STEEN, st.p(x, z0 + 0.1, 0.0), st.p(x, z - 0.1, 0.0), 0.04, 6)
     v.na.append(na)
@@ -162,7 +162,7 @@ def _portaal(v, u, vens, deur, drempel, banden, soort, tralie=None, plint=None):
     def na():
         gw.boogring(B, st, u, b, z, h, vens["ring_m"], oor=vens.get("oor_m"))
         gw.waterdorpel(B, n.st, u - db / 2, u + db / 2, d0, d1)
-        if plint and soort != "venster":
+        if plint and soort != "venster" and gw.fijn(B):
             c, e = u + deur.get("du_m", 0), deur["breedte_m"] / 2
             gw.plint(B, n.st, u - b / 2, u + b / 2, *plint, gaten=[(c - e, c + e)])
         for m, br, za, zb, hb in licht:

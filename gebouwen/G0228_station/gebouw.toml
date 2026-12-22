@@ -862,7 +862,7 @@ nokband_m = [13.05, 13.42]
 kam_m = [0.33, 0.28, 0.2955]
 kappen_plein_x_m = [59.44, 67.237, 74.327]
 kappen_perron_x_m = [82.95, 74.75, 68.10, 59.90]     # bevestigd door 809779 en 161887: de spitsen steken daar boven de nok uit
-schoorstenen_x_m = [63.80, 78.20]
+schoorstenen_x_m = []             # bestek 1894: [63.80, 78.20]; op 809779 en 161887 (1930-1940) zijn beide schoorstenen weg
 
 [bouwdeel.zaal.dakkapel]           # vormtype F2, als bij het douanegebouw
 dorpel_m = 8.86
@@ -938,7 +938,7 @@ lisenen_boven_u_m = [[0.0, 0.78], [4.09, 4.52], [7.37, 7.80], [10.61, 11.05], [1
 fries_boogjes = [10, 8, 8, 4, 8, 4, 4, 8, 4, 9, 8, 8]
 laaddeur_u_m = [14.135, 20.76]
 laaddeur = { breedte_m = 2.45, blad_m = 2.14, geboorte_m = 2.95, boog_m = 0.46, blad_boog_m = 0.36, ring_m = 0.19, oor_m = [0.16, 2.75, 3.10], kolommen_m = [[0.15, 0.50], [0.61, 0.96]], rijen_m = [[0.80, 1.26], [1.37, 2.36], [2.46, 2.89, 3.17]] }
-hoekpenant = { u_m = [34.04, 34.35], uit_m = 0.12, kraag_m = [4.56, 4.66], top_m = 8.40, banden_m = [[5.16, 5.34], [5.70, 5.89], [6.19, 6.38], [6.77, 6.96]] }     # hoek bij de hoge kap; de banden zijn hier anders verdeeld dan op de wand
+hoekpenant = { u_m = [34.04, 34.393], uit_m = 0.12, kraag_m = [4.56, 4.66], top_m = 8.40, banden_m = [[5.16, 5.34], [5.70, 5.89], [6.19, 6.38], [6.77, 6.96]] }     # hoek bij de hoge kap; de banden zijn hier anders verdeeld dan op de wand
 doorgang = { u_m = 26.02, breedte_m = 1.48, blad_m = 1.20, geboorte_m = 3.11, boog_m = 0.32, ring_m = 0.17, oor_m = [0.16, 2.95, 3.21] }
 portaal_diep_m = 2.35
 
@@ -964,16 +964,18 @@ ring_m = 0.23
 regels_m = [0.76, 1.32, 1.46, 1.75, 2.90, 3.03]
 
 [bouwdeel.luifel]                  # over de laaddeuren aan het plein
+# Bestek 1894: een schuin dak van 3,93 naar 3,05 m. Op 809779 en 161887 is het dak vrijwel vlak, op dezelfde plaats: de voorrand
+# ligt op 3,76 tot 4,25 m, gemiddeld 3,95 (snijpunt van de zichtlijn met Y 12,75). De luifel is dus vernieuwd; de consoles zijn opgerekt (C).
 u_m = [9.07, 23.36]                # dakvlak; de goot steekt aan beide kanten uit
 goot_u_m = [8.72, 23.68]
 muur_m = 3.93
-voor_m = [13.05, 3.05]             # Y en hoogte van de voorrand
-gootbak_m = [12.75, 13.10, 2.83, 3.07]     # Y voor, Y achter, onder, boven
-regel_m = [2.67, 2.83]             # doorgaande regel onder de goot, met de koppen van de sporen
+voor_m = [13.05, 3.92]             # Y en hoogte van de voorrand; bestek 3.05
+gootbak_m = [12.75, 13.10, 3.76, 3.94]     # Y voor, Y achter, onder, boven; bestek 2.83 en 3.07
+regel_m = [3.60, 3.76]             # bestek 2.67 en 2.83; doorgaande regel onder de goot, met de koppen van de sporen
 sporen = [19, 9.75, 22.86]         # aantal, eerste en laatste
 consoles_u_m = [9.12, 11.19, 14.15, 16.20, 18.28, 21.24, 23.35]
 stijl_m = [1.80, 0.15]             # onderkant en breedte van de stijl tegen de muur
-schoor_m = [2.12, 14.55]           # hoogte aan de muur en Y bij de ligger
+schoor_m = [2.12, 13.90]           # hoogte aan de muur en Y bij de ligger; bestek 14.55
 [bouwdeel.plankier]
 u_m = [9.93, 22.40]
 diep_m = 0.80
@@ -1102,8 +1104,15 @@ lisenen_noord_y_m = [[8.73, 9.42], [12.13, 12.53], [15.37, 15.71]]
 lisenen_zuid_y_m = [[8.73, 9.35], [12.22, 12.62], [15.45, 15.71]]
 fries_boogjes = [5, 8]             # per veld aan het plein, aan de zijgevels
 spaarvelden = { u_m = [27.66, 32.76], breedte_m = 1.22, bank_m = [4.00, 4.22], geboorte_m = 6.08, boog_m = 0.19, ring_m = 0.18, oor_m = [0.13, 5.95, 6.22] }
+bord_m = [9.58, 11.72, 3.43, 3.93]  # lichte plaat aan de zuidgevel tussen de twee vensters: Y van, tot, onder, boven (809779; opschrift niet leesbaar)
+regenpijp_u_m = 31.99              # rechts naast het risaliet (809779 en 161887)
 nisvenster = { u_m = 32.76, breedte_m = 1.22, bank_m = [0.92, 1.15], geboorte_m = 3.37, boog_m = 0.16, ring_m = 0.15, oor_m = [0.15, 3.05, 3.43], dorpel_m = [2.00, 2.22, 1.02], kozijn_m = [0.97, 2.25, 3.12], latei_m = [3.13, 3.25] }
 spleetvenster = { y_m = [12.87, 14.98], breedte_m = 0.45, bank_m = [1.10, 1.32], glas_m = [0.20, 1.40, 2.75], kozijn_m = 2.87, geboorte_m = 2.94, boog_m = 0.08, ring_m = 0.18 }
+[bouwdeel.uitbouw.vlonder]         # houten vloer voor de zuidgevel, in het verlengde van het laadplankier (809779; niet op het bestek)
+y_m = [9.00, 15.05]
+diep_m = 0.65
+hoog_m = [0.22, 0.40, 0.47]        # als het laadplankier
+stijlen_y_m = [9.15, 10.10, 11.05, 12.0, 12.95, 13.90, 14.90]
 [bouwdeel.uitbouw.venster]         # woonvertrekken: kruiskozijn onder een rechte strek met een flauwe toog
 u_m = 30.18
 noord_y_m = [10.79, 13.92]
@@ -1140,7 +1149,7 @@ boog_m = 0.24
 ring_m = 0.21
 oor_m = [0.16, 2.98, 3.32]
 regels_m = [0.60, 1.10, 1.20, 1.43, 3.05, 3.17]
-treden_m = [[1.16, 0.60, 0.06], [0.98, 0.40, 0.26], [0.80, 0.20, 0.47]]      # halve breedte, uitsteek, hoogte
+treden_m = []                      # bestek: [[1.16, 0.60, 0.06], [0.98, 0.40, 0.26], [0.80, 0.20, 0.47]] (halve breedte, uitsteek, hoogte); vervangen door de vlonder
 [bouwdeel.uitbouw.kruisvenster]    # zuidgevel, naast de portaaldeur
 y_m = 10.82
 hout_m = [0.05, 0.04, 0.045]
@@ -1157,9 +1166,10 @@ voet_m = [80.907, 88.607, 8.95, 7.62]      # X van de twee zijvlakken, Y van het
 nok_m = [84.757, 11.53, 13.05]             # X, Y van het nokeind, hoogte
 nokband_m = [12.85, 13.27]
 kam_m = [0.33, 0.28, 0.2955]
+dakraam_m = [14.50, 8.98, 0.95, 0.88]      # westelijk dakvlak: Y en hoogte van het hart, breedte en hoogte op het vlak (809779; niet op het bestek)
 makelaar_y_m = 11.77
 makelaar_m = { breed_m = 0.33, hals_m = 13.95, top_m = 14.70 }
-nokversiering = true
+nokversiering = false              # bestek: kam en makelaar; op 809779 en 161887 zijn ze weg
 [bouwdeel.uitbouw.topgevel]        # trapgevel op het risaliet; du = vanaf het hart
 hart_u_m = 30.21
 lijst_m = [7.25, 7.42]

@@ -334,6 +334,14 @@ def uitbouw(B, d):
         if t < 0:
             for half, e, h in r["portaaldeur"]["treden_m"]:
                 B.sdoos(zs, HARD, -q["y_m"] - half, -q["y_m"] + half, 0, h, 0, uit + e)
+            p = r["vlonder"]
+            _vlonder(B, Stelsel((x0, 0, 0), n), -p["y_m"][1], -p["y_m"][0], p["diep_m"], p["hoog_m"], [-y for y in p["stijlen_y_m"]])
+            ya, yb, za, zb = r["bord_m"]
+            B.sdoos(zs, VERF, -yb, -ya, za, zb, uit + 0.03, uit + 0.07)
+    if B.detail >= 1:                                  # regenpijp naast het risaliet
+        x, z1 = _x(d, r["regenpijp_u_m"]), goot - 0.42
+        B.staaf(ZINK, st.p(x, 0, uit + 0.07), st.p(x, z1, uit + 0.07), 0.05, 8 if gw.fijn(B) else 5)
+        B.staaf(ZINK, st.p(x, z1, uit + 0.07), st.p(x, goot - 0.15, uit + 0.2), 0.05, 8 if gw.fijn(B) else 5)
     _uitbouwdak(B, d, r)
 
 
@@ -574,6 +582,7 @@ def _uitbouwdak(B, d, r):
             q = Vector((0, -0.16, 0))
             e = Vector((0, 0.05, 0.05 * tz))
             dk.dakvlak(B, [p0 + q, p1 + q, p1 + e, p0 + e], LOOD)
+    _dakraam(B, (xa, zv), (xm, zn), *k["dakraam_m"])
     s = r["schoorsteen"]
     y0, y1 = s["y_m"]
     if k["nokversiering"]:
@@ -601,6 +610,25 @@ def _uitbouwdak(B, d, r):
         gw.achtkant(B, st, STEEN, -b, b, -c, -a, afk, [(0.0, k0), (0.07, k0 + h * 0.06), (0.07, k0 + h * 0.18), (0.01, k0 + h * 0.78), (0.03, k0 + h * 0.84), (0.03, k1)])
         if B.detail >= 2:
             gw.achtkant(B, st, "roet", -b * 0.6, b * 0.6, -c + pd * 0.2, -a - pd * 0.2, (afk[0] * 0.6, afk[1] * 0.6), [(0, k1), (0, k1 + 0.004)])
+
+
+def _dakraam(B, p, q, y, z, b, h):
+    """Dakraam met een lichte zinken rand op het dakvlak van p naar q = (x, z); y, z = het hart, b x h = de maat op het vlak."""
+    if B.detail < 1:
+        return
+    L = math.hypot(q[0] - p[0], q[1] - p[1])
+    op, uit = Vector(((q[0] - p[0]) / L, 0, (q[1] - p[1]) / L)), Vector((-(q[1] - p[1]) / L, 0, (q[0] - p[0]) / L))
+    c = Vector((p[0] + (z - p[1]) * (q[0] - p[0]) / (q[1] - p[1]), y, z))
+
+    def blok(mat, u0, u1, v0, v1, d0, d1):
+        r = [[c + Vector((0, -u, 0)) + op * v + uit * e for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))] for e in (d0, d1)]
+        B.hex(mat, *r, rug=False)
+    b, h, w = b / 2, h / 2, 0.09
+    for u0, u1, v0, v1 in ((-b, -b + w, -h, h), (b - w, b, -h, h), (-b + w, b - w, -h, -h + w), (-b + w, b - w, h - w, h)):
+        blok(ZINK, u0, u1, v0, v1, 0.0, 0.09)
+    blok("glas", -b + w, b - w, -h + w, h - w, 0.0, 0.05)
+    if B.detail >= 2:
+        blok(ZINK, -0.015, 0.015, -h + w, h - w, 0.05, 0.065)
 
 
 # ---------------------------------------------------------------- D2.3 luifel en laadplankier
@@ -685,6 +713,22 @@ def _schuin(B, st, mat, u0, u1, p, q, dik):
         B.vlak(mat, [st.p(u0, z0, c0), st.p(u0, z1, c1), st.p(u1, z1, c1), st.p(u1, z0, c0)][::-1])
 
 
+def _vlonder(B, st, a, b, L, hoog, stijlen):
+    """Een houten vloer van a tot b langs de gevel, L diep, op een balk met stijlen. hoog = onder- en bovenkant balk, bovenkant planken."""
+    if B.detail < 1:
+        return
+    z0, z1, z2 = hoog
+    if gw.fijn(B):
+        n = 5
+        for i in range(n):                             # losse planken langs de gevel
+            B.sdoos(st, PLANK, a - 0.03, b + 0.03, z1, z2, L * i / n + 0.006 - (0.09 if i == 0 else 0), L * (i + 1) / n + (0.04 if i == n - 1 else -0.006), rug=True)
+    else:
+        B.sdoos(st, PLANK, a - 0.03, b + 0.03, z1, z2, -0.09, L + 0.04, rug=True)
+    B.sdoos(st, PLANK, a, b, z0, z1, L - 0.10, L, rug=True)
+    for x in stijlen:
+        B.sdoos(st, PLANK, x - 0.05, x + 0.05, 0, z0, L - 0.10, L, rug=True)
+
+
 def plankier(B, d):
     """Houten laadplankier voor de twee laaddeuren, met een trapje aan beide einden."""
     if B.detail < 1:
@@ -693,16 +737,7 @@ def plankier(B, d):
     st = Stelsel((0, d["zaal"]["y_m"][0], 0), VOOR)
     a, b = (_x(d, u) for u in r["u_m"])
     L, (z0, z1, z2), t = r["diep_m"], r["hoog_m"], r["trap_m"]
-    if gw.fijn(B):
-        n = 5
-        for i in range(n):                             # losse planken langs de gevel
-            B.sdoos(st, PLANK, a - 0.03, b + 0.03, z1, z2, L * i / n + 0.006 - (0.09 if i == 0 else 0), L * (i + 1) / n + (0.04 if i == n - 1 else -0.006), rug=True)
-    else:
-        B.sdoos(st, PLANK, a - 0.03, b + 0.03, z1, z2, -0.09, L + 0.04, rug=True)
-    B.sdoos(st, PLANK, a, b, z0, z1, L - 0.10, L, rug=True)
-    for u in r["stijlen_u_m"]:
-        x = _x(d, u)
-        B.sdoos(st, PLANK, x - 0.05, x + 0.05, 0, z0, L - 0.10, L, rug=True)
+    _vlonder(B, st, a, b, L, r["hoog_m"], [_x(d, u) for u in r["stijlen_u_m"]])
     for s, x in ((-1, a), (1, b)):
         for q in (0.04, L - 0.04):                     # de bomen van het trapje
             p = [(x, z2), (x - s * 0.12, z0), (x + s * (t - 0.36), 0.001), (x + s * t, 0.001)]
