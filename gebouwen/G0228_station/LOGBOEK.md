@@ -1903,3 +1903,43 @@ driehoeken (na #41: 280.329). Webversie 185.919 (was 182.403). Het webmodel in `
   hoogte. Er is niets verschoven.
 - Op F65727 zijn sierankers, zuiltjes tussen de nissen, vlechtwerk in de boogvelden en tralies in het middelste venster te zien.
   Die ontbreken nog.
+
+### #43 · Dak van de linkervleugel (Claude Code, 22-12-2026)
+
+Het dak volgt nu doorsnede GH (959-3209). De steile vlakken zijn van leien, het flauwe deel erboven van zink met roeven.
+
+**De schaal van GH.** Het issue noemt knik 10,5-10,7 m en nok 11,5-11,6 m. Dat is gelezen met 118 px/m. Op deze scan is de schaal
+115,7 px/m: dan klopt de diepte van de vleugel met de plattegrond en de goot van de middenbouw met 959-3205. Knik en nok komen
+dan 0,2 tot 0,3 m hoger uit. Doorsnede PR (959-3208), GN8177 en de luchtfoto HUA 809779 bevestigen dat.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Goot aan het plein | 7,25 m | 7,72 m | GH; 809779 |
+| Goot aan het perron | 7,85 m | 7,5 m | GH |
+| Knik | 10,3 m | 10,87 m | GH; 3208 geeft 10,97 m |
+| Nok | 11,3 m | 11,76 m | GH; 3208 geeft 11,89 m |
+| Bovenste dakvlakken | leien | zink met roeven, ca. 0,92 m hart op hart | 809779 |
+| Kam | zaagtanden | zinken band met gietijzeren kam, alleen aan het plein | GN8177, GN8178, 3205, 3206 |
+| Dakkapellen | zes piramidedakjes | zes aan het plein en twee aan het perron, met ingezwenkt spits | GH, 3204, 3205, 3206 |
+| Pijpen op het dak | geen | twee | GN8177 met 809779 |
+
+**Waar de foto voorgaat.** GH tekent de dakkapellen aan het plein 0,3 m lager dan 959-3205. GN8177 en de luchtfoto geven 3205
+gelijk. Het ijzeren spitsje is boven de bovenste krullen een dunne pen; GH tekent hem dik.
+
+**Correctie op #40.** De twee dakkapellen op het voor- en achterschild van de middenbouw stonden 0,4 m te laag en 0,24 m te ver
+naar voren. De hoogte was gelezen op 959-3205. GH is op grotere schaal getekend en geeft een dorpel op 14,05 m, net als GN8177
+(14,07 m). Ze volgen nu GH. Het dunnere spitsje geldt voor alle dakkapellen van dit type.
+
+**Gewijzigd buiten de bestanden van het issue.** `bouwlib/middenbouw_dak.py`: `dakkapelletje()` kent nu de plaats van het spits, een
+borstwering en een lichte uitvoering voor het webmodel. De rechtervleugel gebruikt dezelfde code en krijgt al de kam en de dakkapellen,
+maar houdt tot #87 zijn oude maten.
+
+**Toets.** Modellijnen over GH, 3204, 3205, 3206, GN8177 en 809779. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2
+bouwen. Station 301.467 driehoeken (na #42: 290.245). Webversie 187.495 (was 185.919). Linkervleugel en perrongevel tellen samen
+987 driehoeken meer in het webmodel (budget 1.000). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De perronkap raakt de gevel in het model op 8,5 m; GH tekent ca. 7,7 m. Dat hoort bij de perrongevel (#47) en beslispunt 0.1.4.
+- De goot heeft op 3205 en GH een boogjesfries en schubben (F4).
+- Het motief van de kam is op de foto maar een paar pixels groot en dus deels ingevuld.
+

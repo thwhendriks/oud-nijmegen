@@ -407,8 +407,8 @@ def _dakkapel_licht(B, st, z0, zv, b, rb, rh, spits, f, da, terug):
     B.vlak("lood", rand[::-1])
     B.vlak("zink", lagen[-1])
     m, zt = st.p(0, 0, da), lagen[-1][0].z
-    B.ring(IJZER, m.x, m.y, w, zt, 0.04 * f, zt + 1.28 * f, 3)
-    B.ring(IJZER, m.x, m.y, 0.04 * f, zt + 1.28 * f, 0, zt + 1.52 * f, 3)
+    B.ring(IJZER, m.x, m.y, w, zt, 0.035 * f, zt + 1.0 * f, 3)
+    B.ring(IJZER, m.x, m.y, 0.035 * f, zt + 1.0 * f, 0, zt + 1.53 * f, 3)
     B.vlak(IJZER, [st.p(a * f, zt + h * f, da) for a, h in ((0, 0.62), (0.22, 0.86), (0, 0.78), (-0.22, 0.86))])
 
 
@@ -503,9 +503,10 @@ def dakkapelletje(B, o, n, helling, maat, spits):
     m = st.p(0, 0, da)
     ha, hb = 0.42 * f, 1.28 * f
     _draai(B, "lood", m.x, m.y, zt, [(w * 1.08, 0), (0.075 * f, ha)], 8 if fijn_ else 4, math.pi / 8 if fijn_ else math.pi / 4)
-    rij = [(0.075, 0.42), (0.045, 1.28), (0.095, 1.32), (0.095, 1.38), (0.03, 1.43), (0.05, 1.47), (0, 1.52)]
+    # GH tekent de schacht overal dik; op GN8177 is hij boven de bovenste krullen een dunne pen met een klein knopje
+    rij = [(0.075, 0.42), (0.05, 0.98), (0.022, 1.03), (0.02, 1.38), (0.045, 1.41), (0.045, 1.45), (0, 1.53)]
     if not fijn_:
-        rij = [(0.07, 0.42), (0.045, 1.26), (0.095, 1.35), (0, 1.52)]
+        rij = [(0.07, 0.42), (0.045, 1.0), (0.022, 1.03), (0, 1.53)]
     _draai(B, IJZER, m.x, m.y, zt, [(r * f, h * f) for r, h in rij], 6 if fijn_ else 4)
     if B.detail >= 2:
         for h, g in ((0.42, 0.3), (0.84, 0.26)):
