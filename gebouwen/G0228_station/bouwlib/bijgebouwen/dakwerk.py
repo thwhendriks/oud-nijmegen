@@ -6,7 +6,7 @@ import math
 from mathutils import Vector
 
 from ..geo import Stelsel, Z
-from .gevelwerk import BAK, HOUT, IJZER, LOOD, STEEN, fijn, gestapeld, lint, spiraal
+from .gevelwerk import BAK, HOUT, IJZER, LOOD, STEEN, ZINK, fijn, gestapeld, lint, spiraal
 
 LICHT = 0.03            # lood en zink liggen net boven de leien
 
@@ -174,11 +174,22 @@ def spitskapel(B, o, n, tg, m):
                 B.vlak("lei", v if s > 0 else v[::-1])
             B.vlak("lei", [st.p(a0, h0, dm - a0 * 0.8), st.p(-a0, h0, dm - a0 * 0.8), st.p(-a1, h1, dm - a1 * 0.8), st.p(a1, h1, dm - a1 * 0.8)])
     an = max(a for h, a in rij if h >= zn - 1e-6)
-    B.vlak(LOOD, [st.p(-an, zn, dm - 0.02), st.p(an, zn, dm - 0.02), st.p(an, zn, terug(zn)), st.p(-an, zn, terug(zn))])
-    # ijzeren top met twee paar krullen
+    # licht zink op de nok en in de kilgoten langs het hoofddak (809779: de drie lichte lijnen om elke dakkapel)
+    B.vlak(ZINK, [st.p(-an, zn, dm - 0.02), st.p(an, zn, dm - 0.02), st.p(an, zn, terug(zn)), st.p(-an, zn, terug(zn))])
+    kil = [(a, h) for h, a in rij if h <= zn + 1e-6]
+    for s in (-1, 1):
+        (a0, h0), h1 = kil[-1], zn - 0.12              # het zink slaat aan weerszijden over de nok
+        a1 = a0 + (kil[-2][0] - a0) * (h0 - h1) / (h0 - kil[-2][1])
+        e = 0.012
+        v = [st.p(s * (a1 + e), h1, dm + 0.02), st.p(s * (a1 + e), h1, terug(h1)), st.p(s * (a0 + e), h0, terug(h0)), st.p(s * (a0 + e), h0, dm + 0.02)]
+        B.vlak(ZINK, v if s > 0 else v[::-1])
+        for (a0, h0), (a1, h1) in zip(kil, kil[1:]):
+            dakvlak(B, [st.p(s * a0, h0 + LICHT, terug(h0)), st.p(s * (a0 + 0.13), h0 + LICHT, terug(h0)),
+                        st.p(s * (a1 + 0.13), h1 + LICHT, terug(h1)), st.p(s * a1, h1 + LICHT, terug(h1))], ZINK)
+    # ijzeren top met twee paar krullen, donker (809779)
     t0, t1 = rij[-1][0], m["top_m"]
     c = st.p(0, 0, dm)
-    B.ring(LOOD, c.x, c.y, 0.06, t0 - 0.05, 0.025, t1 - 0.12, 6 if fijn(B) else 4)
+    B.ring(IJZER, c.x, c.y, 0.06, t0 - 0.05, 0.025, t1 - 0.12, 6 if fijn(B) else 4)
     if B.detail < 2:
         return
     for r0, z0_, r1, z1_ in ((0.02, t1 - 0.17, 0.062, t1 - 0.11), (0.062, t1 - 0.11, 0.0, t1), (0.06, t0 - 0.02, 0.13, t0 + 0.02), (0.13, t0 + 0.02, 0.05, t0 + 0.07)):
@@ -192,25 +203,43 @@ def spitskapel(B, o, n, tg, m):
 
 
 def schoorsteen(B, x, y, s):
-    """Hoge schoorsteen op een nok: gemetselde voet met kap, een slanke schacht met een band en een kroon.
+    """Schoorsteen op een nok, gestapeld uit delen van baksteen en natuursteen.
 
-    s: rijen [[hoogte, breedte], ...] van onder naar boven per deel: voet, kap, schacht, band, hals, kroon; diep (verhouding)."""
+    s: plaats, diep_factor (diepte gedeeld door breedte), delen [[materiaal, [[hoogte, breedte, afschuining], ...]], ...] van
+    onder naar boven en banden [[onder, boven], ...]. Afschuining is het deel van de breedte dat op elke hoek wegvalt."""
     st = Stelsel((x, y, 0), (0, -1, 0))
     f = s["diep_factor"]
 
-    def deel(mat, rij):
-        b0 = rij[0][1] / 2
-        gestapeld(B, st, mat, -b0, b0, -b0 * f, b0 * f, [(b / 2 - b0, z) for z, b in rij])
-    deel(BAK, s["voet_m"])
+    def ring(z, b, a):
+        u, d, c = b / 2, b / 2 * f, b * a
+        if not c:
+            return [st.p(*q) for q in ((-u, z, d), (u, z, d), (u, z, -d), (-u, z, -d))]
+        return [st.p(*q) for q in ((-u + c, z, d), (u - c, z, d), (u, z, d - c), (u, z, c - d), (u - c, z, -d), (c - u, z, -d), (-u, z, c - d), (-u, z, d - c))]
+
+    def deel(mat, rijen):
+        for (z0, b0, a0), (z1, b1, a1) in zip(rijen, rijen[1:]):
+            p, q = ring(z0, b0, a0), ring(z1, b1, a1)
+            if len(p) == len(q):
+                n = len(p)
+                for i in range(n):
+                    B.vlak(mat, [p[i], p[(i + 1) % n], q[(i + 1) % n], q[i]])
+            else:                                      # van vierkant naar achtkant: op elke hoek een driehoek
+                for i in range(4):
+                    B.vlak(mat, [p[i], p[(i + 1) % 4], q[2 * i + 1], q[2 * i]])
+                    B.vlak(mat, [p[(i + 1) % 4], q[(2 * i + 2) % 8], q[2 * i + 1]])
+
     if B.detail < 1:
-        deel(BAK, [s["schacht_m"][0], s["hals_m"][-1]])
+        rijen = [r for _, d in s["delen"] for r in (d[0], d[-1])]
+        deel(BAK, [(z, b, 0) for z, b, _ in rijen])
+        B.vlak(BAK, ring(rijen[-1][0], rijen[-1][1], 0))
         return
-    deel(STEEN, s["kap_m"])
-    deel(BAK, s["schacht_m"])
-    deel(STEEN, s["band_m"])
-    deel(BAK, s["hals_m"])
-    deel(STEEN, s["kroon_m"])
+    for mat, rijen in s["delen"]:
+        deel(mat, rijen)
+        for z0, z1 in s["banden_m"]:
+            for (za, ba, a), (zb, bb, _) in zip(rijen, rijen[1:]):
+                if mat == BAK and za <= z0 and z1 <= zb:
+                    deel(STEEN, [(z, ba + (bb - ba) * (z - za) / (zb - za) + 0.012, a) for z in (z0, z1)])
+    z, b, a = s["delen"][-1][1][-1]
+    B.vlak(s["delen"][-1][0], ring(z, b, a))
     if B.detail >= 2:
-        z = s["kroon_m"][-1][0]
-        b = s["kroon_m"][-1][1] * 0.3
-        B.vlak("roet", [st.p(-b, z + 0.004, -b * f), st.p(b, z + 0.004, -b * f), st.p(b, z + 0.004, b * f), st.p(-b, z + 0.004, b * f)][::-1])
+        B.vlak("roet", ring(z + 0.004, b * 0.6, a))

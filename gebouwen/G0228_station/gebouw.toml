@@ -544,7 +544,7 @@ nok_m = [22.175, 13.31]
 nokband_m = [13.05, 13.42]
 kam_m = [0.33, 0.28, 0.2955]       # hoge bloem, lage bloem, afstand (geteld: 17,45 px over beide gevels)
 kappen_plein_x_m = [-82.92, -76.22, -73.00, -66.55]
-kappen_perron_x_m = [-66.49, -76.38, -82.92]
+kappen_perron_x_m = [-76.38, -82.92]   # twee: kapplan 959-3204 en luchtfoto 809779
 
 [bouwdeel.zaal.dakkapel]           # vormtype F2
 dorpel_m = 8.86
@@ -715,6 +715,9 @@ omtrek_m = [[28.64, 6.565], [28.15, 6.565], [25.59, 5.51], [25.35, 5.51]]   # bu
 deklijst_m = [0.17, 0.18]          # dikte recht en schuin
 paal_m = [24.88, 25.42, 5.95, 6.30]
 gordingkoppen_m = [[28.40, 4.33], [26.67, 4.60]]
+band_m = [4.25, 4.46]              # tussen het hoekblok en de boog
+veld_m = 2.49                      # onder de aanzetstenen van de boog is het veld breder; de steen zit in de band van 3.39 tot 3.60
+hoekblok_m = [3.60, 4.02, 4.58, 0.445, 0.285]   # twee stenen om de gordingkop: onder, voeg, boven; breedte zuidgevel en perrongevel
 [bouwdeel.strook.borstwering]      # perrongevel van de strook: zes blinde boogjes
 top_m = [6.34, 6.60]
 boogjes_m = [-91.50, -0.494, 6, 0.36, 4.54, 6.09]   # hart van het eerste, afstand, aantal, breedte, onder, kruin
@@ -742,15 +745,19 @@ kam_m = [0.33, 0.28, 0.2955]       # dezelfde kam als op de zaal
 kam_voet_m = 7.295
 makelaar_x_m = [-76.55, -66.25]
 makelaar_m = { breed_m = 0.40, hals_m = 7.98, top_m = 8.55 }
-[bouwdeel.aanbouw.schoorsteen]     # hoogte, breedte van onder naar boven
-plaats_m = [-71.38, 13.95]
+nokversiering = false              # kam en makelaars staan in het bestek (1894), maar zijn weg op 809779 (1935) en F93152
+[bouwdeel.aanbouw.schoorsteen]     # hoogten: voorgevel 959-3214; bovenkant volgens 809779 (1935)
+plaats_m = [-70.98, 13.95]          # rookkanaal op de plattegrond -70.95, luchtfoto 809779 -70.98; de voorgevel tekent -71.37
 diep_factor = 1.45
-voet_m = [[6.0, 0.51], [8.42, 0.51]]
-kap_m = [[8.42, 0.60], [8.50, 0.60], [8.85, 0.44]]
-schacht_m = [[8.85, 0.40], [10.90, 0.36]]
-band_m = [[10.90, 0.42], [10.98, 0.44], [11.25, 0.33]]
-hals_m = [[11.25, 0.31], [13.30, 0.27]]
-kroon_m = [[13.30, 0.42], [13.42, 0.44], [13.62, 0.33], [13.72, 0.42], [13.82, 0.42]]
+# per deel: materiaal en rijen [hoogte, breedte, afschuining]; afschuining 0 = vierkant, 0.29 = regelmatig achtkant.
+# Het bestek gaat boven 11.15 verder met een hals tot 13.30 en een kroon tot 13.80; die zijn op 809779 weg.
+delen = [
+    ["baksteen", [[6.00, 0.51, 0], [8.42, 0.51, 0]]],
+    ["natuursteen", [[8.42, 0.60, 0], [8.50, 0.60, 0], [8.58, 0.53, 0], [8.72, 0.53, 0], [8.87, 0.41, 0.29]]],
+    ["baksteen", [[8.87, 0.40, 0.29], [10.80, 0.38, 0.29]]],
+    ["natuursteen", [[10.80, 0.40, 0.29], [10.88, 0.44, 0.29], [10.90, 0.56, 0.29], [11.15, 0.42, 0.29], [11.35, 0.42, 0.29]]],
+]
+banden_m = [[7.08, 7.28], [7.72, 7.92], [9.40, 9.59], [10.08, 10.29]]
 
 [bouwdeel.pakketpost]
 x_m = [-91.27, -84.53]

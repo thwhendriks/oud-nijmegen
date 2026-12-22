@@ -14,6 +14,7 @@ from ..geo import Stelsel
 from . import dakwerk as dk
 from . import gevelwerk as gw
 from .gevelwerk import BAK, DEUR, HARD, HOUT, IJZER, LOOD, STEEN, ZINK, Vlak, gat, plaat
+from .ontdubbel import ontdubbel
 
 VOOR, ACHTER, LINKS, RECHTS = (0, -1, 0), (0, 1, 0), (-1, 0, 0), (1, 0, 0)
 
@@ -38,6 +39,7 @@ def douanegebouw(B, d):
     pakketpost(B, d)
     aanbouw(B, d)
     zaaldak(B, d)
+    ontdubbel(B)
 
 
 # ---------------------------------------------------------------- D1.1 visitatiezaal
@@ -204,7 +206,7 @@ def perrongevel(B, d):
     if B.detail < 1:
         return
     for i, (a, c) in enumerate(lis):
-        gw.liseen(B, st, a, c, fr, uit, banden, d["voet_hoog_m"])
+        gw.liseen(B, st, a, c, fr, uit, banden + ([alle[4]] if i == 10 else []), d["voet_hoog_m"])
     B.sdoos(st, BAK, u0, u1, fr, goot - 0.4, 0, uit)
     ws = z["drielicht"]["waterslag_m"]
     for k, (a, c) in enumerate(vl):
@@ -527,7 +529,22 @@ def strook(B, d):
         gw.goot(B, st, hoek + 0.44, -y0 - 0.15, goot, uit)
     # het lessenaarsdak tegen de muur van de zaal
     z0, z1 = s["dak_m"]
-    dk.dakvlak(B, [(x0 + 0.26, y0 + 0.3, z0), (x0 + 0.26, y1 - 0.3, z0), (x1, y1 - 0.3, z1), (x1, y0 + 0.3, z1)][::-1])
+    # de hoek aan het perron heeft een eigen dakvlak dat met de schuine deklijst mee klimt; een zinken kilgoot loopt van de
+    # penant in de zuidgevel schuin naar de hoek bij de zaal (809779)
+    xg, yh = x0 + 0.26, y1 - 0.3
+    (ya, za), (yb, zb) = h["omtrek_m"][1:3]
+    yk = yh - (z1 - z0) * (ya - yb) / (za - zb)
+    dk.dakvlak(B, [(xg, y0 + 0.3, z0), (x1, y0 + 0.3, z1), (x1, yh, z1), (xg, yk, z0)])
+    dk.dakvlak(B, [(xg, yk, z0), (x1, yh, z1), (xg, yh, z1)])
+    if B.detail >= 1:
+        e = Vector((x1 - xg, yh - yk, 0)).normalized()
+        n = Vector((-e.y, e.x, 0))
+        kil = [Vector((xg, yk, z0 + dk.LICHT)), Vector((x1, yh, z1 + dk.LICHT))]
+        tn = (z1 - z0) / (yh - yk) * n.y                # stijging dwars op de goot, in het hoekvlak
+        tw = (z1 - z0) / (x1 - xg) * -n.x               # en in het lessenaarsdak
+        for a, c, mat in ((0, 0.13, LOOD), (0.13, 0.20, ZINK)):
+            for k, t in ((n, tn), (-n, tw)):
+                dk.dakvlak(B, [p + k * r + Vector((0, 0, t * r + (0.02 if mat == ZINK else 0))) for p, r in ((kil[0], a), (kil[1], a), (kil[1], c), (kil[0], c))], mat)
     if B.detail >= 1:
         zt = Stelsel((x1, 0, 0), LINKS)
         B.sdoos(zt, LOOD, -y1 + 0.3, -y0 - 0.3, z1 - 0.04, z1 + 0.13, 0, 0.05)     # loodslab
@@ -545,13 +562,36 @@ def _perronhoek(B, d, st, s, h, banden):
     top = om[0][1]
     # de omtrek in twee bolle stukken: het schuine deel en alles eronder
     stuk = [[(u0, 0), (u1, 0), (u1, om[-1][1]), (u0, om[-1][1])], [(u0, om[-1][1]), (om[2][0], om[2][1]), om[1], (u0, top)]]
-    v = Vlak(B, vl, u0, u1, 0, top, banden, stuk)
-    n = v.verdiep(gat(-yh, b, 0, z, hb, uit), banden)
+    banden = banden[:3] + [h["band_m"], d["banden_hoog_m"][4]]     # de hoge band loopt van de perrongevel de hoek om
+    # het veld in de boog is onderaan breder dan de boog: ertussen zit een band met geprofileerde aanzetstenen
+    (za, zb), bv = banden[2], h["veld_m"]
+    i0 = B.merk()
+    for z0, z1, bb, zg, hh, om_ in ((0, za, bv, za, 0, None), (zb, top, b, z, hb, stuk)):
+        v = Vlak(B, vl, u0, u1, z0, z1, banden, om_)
+        v.opening(gat(-yh, bb, z0, zg, hh, uit))
+        v.maak()
+    B.v[i0:] = [f for f in B.v[i0:] if not any(all(abs(p.z - q) < 1e-4 for p in f[1]) for q in (za, zb))]
+    prof = [(bv, za), (bv - 0.03, za + 0.06), (b + 0.05, za + 0.10), (b, za + 0.14), (b, zb)]
+    for t, e in ((-1, u0), (1, u1)):
+        for (b0, y0), (b1, y1) in zip(prof, prof[1:]):
+            p, q = (-yh + t * b0 / 2, y0), (-yh + t * b1 / 2, y1)
+            w = [vl.p(e, y0, gw.VLAK_BIJ), vl.p(*p, gw.VLAK_BIJ), vl.p(*q, gw.VLAK_BIJ), vl.p(e, y1, gw.VLAK_BIJ)]
+            r = [vl.p(*p, gw.VLAK_BIJ), vl.p(*p, -uit), vl.p(*q, -uit), vl.p(*q, gw.VLAK_BIJ)]
+            B.vlak(STEEN, w if t < 0 else w[::-1])
+            B.vlak(STEEN, r if t < 0 else r[::-1])
+    n = Vlak(B, gw.verdiept(vl, uit), -yh - bv / 2, -yh + bv / 2, 0, z + hb, banden)
     gw.kruisvenster(n, -s["vensters_m"][-1], s["venster"])
-    v.maak()
+    n.maak()
     if B.detail < 1:
         return
-    gw.boogring(B, vl, -yh, b, z, hb, ring, blokken=((0, 0.06), (0.2, 0.28), (0.44, 0.6), (0.72, 0.8), (0.94, 1.0)), oor=(0.2, 3.62, 4.05))
+    gw.boogring(B, vl, -yh, b, z, hb, ring, blokken=((0, 0.06), (0.2, 0.28), (0.44, 0.6), (0.72, 0.8), (0.94, 1.0)))
+    plaat(B, vl, STEEN, -yh + b / 2, -yh + b / 2 + 0.2, 3.62, 4.05, 0.018)
+    z0, zv, z1, bz, bp = h["hoekblok_m"]               # om de gordingkop: het onderste blok loopt door tot de aanzet van de boog
+    vp = Stelsel((0, -u0, 0), ACHTER)
+    x0 = s["x_m"][0]
+    for za, zb, e in ((z0, zv - 0.006, -yh - b / 2), (zv + 0.006, z1, u0 + bz)):
+        plaat(B, vl, STEEN, u0 - 0.016, e, za, zb, 0.016)
+        plaat(B, vp, STEEN, -x0 - bp, -x0 + 0.016, za, zb, 0.016)
     recht, schuin = h["deklijst_m"]
     gw.deklijst(B, vl, om[2], om[1], schuin, -0.3, 0.07)
     B.sdoos(vl, STEEN, u0, om[1][0], top - recht, top, -0.3, 0.07, rug=True)
@@ -578,7 +618,8 @@ def _pleingevel_strook(B, d, s):
     a, c, zs, k, t = p["paal_m"]
     (xa, za), (xb, zb) = p["schuin_m"]
     banden = d["banden_laag_m"][:3] + [[4.25, 4.46], [5.27, 5.47]]
-    v = Vlak(B, st, x0, x1, 0, zb, banden, [[(x0, 0), (x1, 0), (x1, za), (x0, za)], [(xa, za), (x1, za), (xb, zb)]])
+    x2 = x1 + uit                                      # tot tegen de wand van de pakketpost
+    v = Vlak(B, st, x0, x2, 0, zb, banden, [[(x0, 0), (x2, 0), (x2, za), (x0, za)], [(xa, za), (x2, za), (x2, zb), (xb, zb)]])
     u, b, z0, z, h, ring = p["nis_m"]
     v.opening(gat(u, b, z0, z, h, 0.12, BAK))
     v.maak()
@@ -593,6 +634,7 @@ def _pleingevel_strook(B, d, s):
     gw.liseen(B, st, a, c, zs, uit, banden, d["voet_laag_m"], (s["groef_m"][0], s["groef_m"][1], zs))
     gw.plint(B, st, c, x1, *d["plint_laag_m"])
     gw.pinakel(B, st, a, c, zs, k, t, -0.3, uit)
+    B.sdoos(st, BAK, a, c, d["goot_laag_m"] - 0.4, zs, -0.3, 0, rug=True)     # de penant achter de liseen, boven de goot
     B.sdoos(st, STEEN, c, xa, za - 0.17, za, -0.3, 0.07, rug=True)
     gw.deklijst(B, st, (xa, za), (xb, zb), 0.15, -0.3, 0.07)
     B.vlak(BAK, [st.p(x1, 4.6, -0.3), st.p(x0, 4.6, -0.3), st.p(x0, za, -0.3), st.p(xa, za, -0.3), st.p(xb, zb, -0.3)])
@@ -700,7 +742,8 @@ def pakketpost(B, d):
         zs = Stelsel((x - teken * uit, 0, 0), n)
         lis = sorted((min(teken * e, teken * f), max(teken * e, teken * f)) for e, f in p["lisenen_zij_m"])
         u0, u1 = lis[0][0], lis[-1][1]
-        v = Vlak(B, zs, u0, u1, 0, goot, banden)
+        w0, w1 = (u0 - uit, u1) if teken < 0 else (u0, u1 + uit)     # de wand loopt door tot de wand van de zaal
+        v = Vlak(B, zs, w0, w1, 0, goot, banden)
         gaten = []
         if teken < 0:
             q = p["poort"]
@@ -853,10 +896,13 @@ def aanbouw(B, d):
     dk.dakvlak(B, [(x0, y0, goot - 0.12), (x1, y0, goot - 0.12), (x1, y1 + uit, goot - 0.12), (x0, y1 + uit, goot - 0.12)], ZINK)   # goot en zakgoot
     n0, n1 = k["nokband_m"]
     dk.nok(B, (na, ym, zn), (nb, ym, zn), n0, n1, (zn - zv) / (ym - ya))
-    m0, m1 = k["makelaar_x_m"]
     s = a["schoorsteen"]
     sx, sy = s["plaats_m"]
-    b = s["voet_m"][0][1] / 2 + 0.03
+    dk.schoorsteen(B, sx, sy, s)
+    if not k["nokversiering"]:
+        return
+    m0, m1 = k["makelaar_x_m"]
+    b = s["delen"][0][1][0][1] / 2 + 0.03
     zk = k["kam_voet_m"]                               # de kam staat hier op een smalle rand
     if B.detail >= 1:
         B.doos(LOOD, m0, ym - 0.02, n1, m1, ym + 0.02, zk)
@@ -864,4 +910,3 @@ def aanbouw(B, d):
     dk.kam(B, (sx + b, ym, zk), (m1 - 0.2, ym, zk), *k["kam_m"])
     for x in (m0, m1):
         dk.makelaar(B, x, ym, n0, k["makelaar_m"])
-    dk.schoorsteen(B, sx, sy, s)
