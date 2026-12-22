@@ -71,7 +71,7 @@ gewelf_m = 15.0
 # De twee lange wanden. Maten in de breedte (x) zijn modelassen, hoogten zijn boven de vloer.
 # "plein" en "perron" hebben eigen peilen: de consoles aan het perron zitten 0,5 m hoger.
 [wandpijlers]
-bron = "HUA 959-3210 (snede) en 959-3211 (gaanderijplan), F65729, F65730, F65731, GN11218 en HUA 959-3205"
+bron = "HUA 959-3210 (snede) en 959-3211 (gaanderijplan), gevels 959-3205 en 959-3206, F33161, F65729, F65730, F65731 en GN11218"
 methode = "Afgeleid uit de schaal, 118 px/m. Blad 3210 op de vier zuilassen gelegd, restfout 0,5 px. Breedten zijn het gemiddelde van de zuidelijke en de noordelijke helft, die op het blad tot 0,05 m verschillen. Hoogten en consoles uit de foto's, rechtgetrokken met de camera's van #116. Per maat zie [wandpijlers.verantwoording]"
 betrouwbaarheid = "A"
 tegel_m = 1.42
@@ -86,6 +86,10 @@ schot_m = 0.26
 voorboog_diep_m = 0.30
 boogband_m = 0.32
 boogblok_m = 0.43
+blok_m = 0.35
+# de hoge ramen, onder de kruin van het gevelraam: geboorte van de opening, geboorte en kruin per licht
+hoog_boog_m = 0.42
+hoog_kop_m = [0.58, 0.46]
 
 [wandpijlers.plein]
 vlak_m = 0.105
@@ -96,13 +100,15 @@ hoog_glas_m = 0.25
 # hart, breedte tussen de punten, soort, lichten naast elkaar in het raam of het bovenlicht
 laag = [[-13.32, 1.50, "deur", 2], [-10.22, 1.68, "deur", 3], [-7.135, 1.49, "raam", 2], [7.135, 1.49, "raam", 2], [10.22, 1.68, "deur", 3], [13.32, 1.50, "raam", 2]]
 hoog = [[-13.37, 1.60], [-10.25, 1.80], [-7.13, 1.60], [7.13, 1.60], [10.25, 1.80], [13.37, 1.60]]
-raam_m = [1.0, 2.95, 3.20, 4.80, 4.98]
-deur_m = [2.75, 3.15, 4.75, 4.95]
+raam_m = [1.0, 3.03, 3.22, 4.92, 5.115]
+deur_m = [2.75, 3.17, 4.92, 5.115]
+# geboorte en kruin van het boogje boven een zijlicht en boven het midden van drie lichten
+koppen_m = { "2" = [[4.86, 4.97], [4.86, 4.97]], "3" = [[4.73, 4.81], [4.90, 5.01]] }
 # hart, breedte, diepte vóór het wandvlak
 stammen = [[-11.83, 0.42, 0.235], [-8.63, 0.42, 0.235], [8.63, 0.42, 0.235], [11.83, 0.42, 0.235]]
 muurzuil_m = [5.03, 5.39, 0.51]
 banden_m = [[2.20, 2.38], [3.03, 3.20], [3.78, 3.97], [4.50, 4.68]]
-hoge_banden_m = [[7.45, 7.63], [8.50, 8.68], [9.55, 9.73], [10.60, 10.78]]
+hoge_banden_m = [[7.24, 7.43], [8.15, 8.35], [9.08, 9.29], [9.97, 10.16]]
 # hart en straal van de voluut, bovenkant dekplaat, onderkant en bovenkant hangknop
 console_m = [3.98, 0.26, 4.90, 3.20, 3.62]
 # geboorte en kruin van de voorboog, bovenkant van de lijst onder het tongewelfje
@@ -114,16 +120,34 @@ negge_m = 0.12
 glas_m = 0.26
 deur_glas_m = 0.26
 hoog_glas_m = 0.30
-laag = [[-13.30, 1.69, "deur", 2], [-10.20, 1.88, "deur", 2], [-7.10, 1.70, "deur", 2], [-3.29, 1.64, "raam", 2], [0.0, 1.84, "deur", 2], [3.29, 1.64, "raam", 2], [7.10, 1.70, "deur", 2], [10.20, 1.88, "deur", 2], [13.30, 1.69, "deur", 2]]
+laag = [[-13.30, 1.69, "deur", 3], [-10.20, 1.88, "deur", 3], [-7.10, 1.70, "deur", 3], [-3.29, 1.64, "raam", 2], [0.0, 1.84, "deur", 3], [3.29, 1.64, "raam", 2], [7.10, 1.70, "deur", 3], [10.20, 1.88, "deur", 3], [13.30, 1.69, "deur", 3]]
 hoog = [[-13.37, 1.60], [-10.25, 1.80], [-7.13, 1.60], [-3.32, 1.86], [0.0, 1.86], [3.32, 1.86], [7.13, 1.60], [10.25, 1.80], [13.37, 1.60]]
-raam_m = [1.0, 2.95, 3.20, 4.85, 5.55]
-deur_m = [2.65, 2.95, 4.85, 5.55]
+raam_m = [1.1, 3.08, 3.33, 4.85, 5.55]
+deur_m = [2.85, 3.31, 4.85, 5.55]
+koppen_m = { "2" = [[4.82, 5.10], [4.82, 5.10]], "3" = [[4.85, 5.09], [5.02, 5.24]] }
 stammen = [[-11.805, 0.40, 0.34], [-8.605, 0.42, 0.34], [-1.705, 0.42, 0.34], [1.705, 0.42, 0.34], [8.605, 0.42, 0.34], [11.805, 0.40, 0.34]]
 muurzuil_m = [4.86, 5.40, 0.84]
-banden_m = [[2.45, 2.64], [3.21, 3.40], [3.97, 4.16], [4.67, 4.87]]
-hoge_banden_m = [[7.12, 7.30], [7.92, 8.10], [8.77, 8.95], [9.62, 9.80], [10.62, 10.80]]
+banden_m = [[2.27, 2.47], [3.14, 3.34], [3.95, 4.15], [4.67, 4.87]]
+hoge_banden_m = [[7.12, 7.30], [8.07, 8.27], [8.93, 9.13], [9.78, 9.98], [10.62, 10.80]]
 console_m = [4.50, 0.20, 4.80, 3.75, 4.17]
 boog_m = [5.10, 5.88, 5.50]
+
+[wandpijlers.verantwoording]
+"plein.vlak_m, perron.vlak_m" = { bron = "HUA 959-3210", methode = "Wandvlak naast de pijlers, verschil met de wanddikte van [hal]: y 0,745 aan het plein en 14,91 aan het perron. F65729 legt de pleinwand 0,1 tot 0,2 m dieper; de tekening is aangehouden", betrouwbaarheid = "A" }
+"laag, stammen, muurzuil_m" = { bron = "HUA 959-3210", methode = "Afgelezen op beide helften en gemiddeld, 118 px/m. Lichten per opening uit 959-3205 (plein) en 959-3206 (perron), gecontroleerd op F33161 en F65729", betrouwbaarheid = "A" }
+"plein.laag[0]" = { bron = "GN11218 (1935) en HUA 959-3205", methode = "Uiterst zuidelijke opening is in het peiljaar een deur; 959-3210 en 959-3203 tekenen een raam. Zie beslispunt 0.1.3", betrouwbaarheid = "B" }
+"hoog" = { bron = "HUA 959-3211", methode = "Breedte tussen de punten van de dagkant op gaanderijhoogte, 118 px/m. Hoogten komen uit de gebouwde gevel", betrouwbaarheid = "A" }
+"negge_m, glas_m, deur_glas_m, hoog_glas_m" = { bron = "HUA 959-3210 en 959-3211", methode = "Diepte van de knik, het glas en het deurblad achter het wandvlak", betrouwbaarheid = "A" }
+"gaanderijstam_m" = { bron = "HUA 959-3211", methode = "Stam op gaanderijhoogte: 0,44 m breed, 0,1 m voor de wand. Dat hij tot de lijst onder het gewelf doorloopt is een aanname", betrouwbaarheid = "B" }
+"tegel_m, plint_m, lijst_m, stamplint_m" = { bron = "F65729", methode = "Rechtgetrokken op het wandvlak met de camera uit [camera]. F33161 geeft de hoogten aan het plein 4 tot 6 procent lager; de gevel 959-3205 bevestigt F65729. Plinten van de stam ook op 959-3210", betrouwbaarheid = "B" }
+"raam_m, deur_m, stijl_m" = { bron = "HUA 959-3205 en F65729 (plein), HUA 959-3206 en F65731 (perron)", methode = "Dorpel, tussendorpel en deurkroon op de gevelbladen, 59 px/m vanaf de vloer, vergeleken met de rechtgetrokken foto's: verschil tot 0,05 m. De bovenkant van de pleinramen zit op 3205 achter de luifel en komt uit F65729", betrouwbaarheid = "B" }
+"koppen_m, hoog_boog_m, hoog_kop_m" = { bron = "HUA 959-3205 en 959-3206, F33161", methode = "Elk licht heeft een eigen boogje en bij drie lichten is het middelste hoger. Vorm van F33161 en 3206; hoogten aan het plein uit F65729, aan het perron uit 3206, de hoge ramen uit 3205", betrouwbaarheid = "B" }
+"blok_m" = { bron = "F33161", methode = "Vijf donkere blokken in de lichte boog om de lage openingen: kruin, twee op de flanken en twee op de bovenste band", betrouwbaarheid = "B" }
+"plein.banden_m, perron.banden_m" = { bron = "F65729 en HUA 959-3205 (plein), F65731 en HUA 959-3206 (perron)", methode = "Binnen rechtgetrokken op het wandvlak. De banden op de gevels liggen op dezelfde lagen, verschil tot 0,15 m", betrouwbaarheid = "A" }
+"hoge_banden_m" = { bron = "HUA 959-3205 (plein), HUA 959-3206 (perron), F33161, F65729 en F65730", methode = "Van de gevels, omdat de banden daar op dezelfde lagen liggen als binnen. F33161 toont de onderste drie van het plein binnen, F65730 die van het perron. De bovenste band van beide wanden is binnen slecht te zien", betrouwbaarheid = "B" }
+"plein.console_m, plein.boog_m" = { bron = "F65729", methode = "Console x 8,63 rechtgetrokken op zijn zijvlak, voorboog op de rand van de gaanderij", betrouwbaarheid = "B" }
+"perron.console_m, perron.boog_m" = { bron = "F65731", methode = "Voluut, dekplaat, lijst en boog afgelezen; de hangknop is niet te zien en overgenomen van het plein", betrouwbaarheid = "B" }
+"schot_m, voorboog_diep_m, boogband_m, boogblok_m" = { bron = "F65729", methode = "Dikte van het muurtje boven de console en van de boogband, vijf uitstekende blokken per boog. Diepte van de voorboog geschat", betrouwbaarheid = "C" }
 
 [bogen]
 bron = "F65731 en ZN36252"

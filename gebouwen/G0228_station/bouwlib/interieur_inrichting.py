@@ -1,5 +1,5 @@
 """Windvang, plaatsbewijzen en wachtkamer. Sierprofielen zijn invulling C."""
-from math import cos, sin, pi
+from math import acos, cos, hypot, pi, sin
 from .geo import Stelsel
 from .interieur_bureau import windvang, loketten
 from .interieur_ramen import tweelicht, hek
@@ -100,7 +100,7 @@ def wachtkamer(B, p):
 def wijzerplaat(B, st, u, z, r, d):
     """Doorschijnende wijzerplaat in het ronde venster (F33161): natuurstenen rand in de wand,
     twee ijzeren ringen met de uren ertussen en een ster in het midden. Met twaalf medaillons."""
-    from math import cos, sin, pi
+    from math import acos, cos, hypot, pi, sin
 
     def ring(mat, r0, r1, diep, n=48):
         for k in range(n):
@@ -135,11 +135,17 @@ def wijzerplaat(B, st, u, z, r, d):
         B.vlak("ijzer", [punt(-w, .081), punt(0, .508), punt(w, .081)])
 
 
+def segment(l, r, aanzet, top, n=10):
+    """Cirkelboog van rechts naar links door de twee geboorten en de kruin."""
+    hart, half, hoog = (l+r)/2, (r-l)/2, top-aanzet
+    straal = (half*half+hoog*hoog)/2/hoog
+    a = acos((straal-hoog)/straal)
+    return [(hart+straal*sin(a-2*a*k/n), top-straal+straal*cos(a-2*a*k/n)) for k in range(n+1)]
+
+
 def omtrek(l, r, voet, aanzet, top, knik):
     """Opening met een boog in vijftien punten, linksom vanaf de rechtergeboorte."""
-    hart, half = (l+r)/2, (r-l)/2
-    boog = [(hart+half*cos(pi*k/10), aanzet+(top-aanzet)*sin(pi*k/10)) for k in range(11)]
-    return boog+[(l, knik), (l, voet), (r, voet), (r, knik)]
+    return segment(l, r, aanzet, top)+[(l, knik), (l, voet), (r, voet), (r, knik)]
 
 
 def nissen(B, st, lengte, vloer, dek, gaten, m, grenzen):
@@ -172,6 +178,8 @@ def nissen(B, st, lengte, vloer, dek, gaten, m, grenzen):
             voet = vloer+(m["raam_m"][0] if soort == "raam" else 0)
             aanzet, top = (vloer+h for h in m[soort+"_m"][-2:])
             onder, knik = vloer, tegel
+        else:
+            aanzet = top-m["hoog_boog_m"]
         diep = max(d+.02, -m[{"hoog": "hoog_glas_m", "deur": "deur_glas_m", "raam": "glas_m"}[soort]])
         ringen = [(omtrek(l-n, r+n, onder, aanzet, top+n, knik), 0),
                   (omtrek(l-n/2, r+n/2, onder, aanzet, top+n/2, knik), diep*.5),
@@ -214,30 +222,54 @@ def nissen(B, st, lengte, vloer, dek, gaten, m, grenzen):
     return [o[:6] for o in uit]
 
 
-def raamwerk(B, st, l, r, voet, aanzet, top, d, lichten, stijl, stap, dorpel=None):
-    """Stenen stijlen, windijzers en eventueel een tussendorpel (F65729)."""
-    hart, half = (l+r)/2, (r-l)/2
+def raamwerk(B, st, l, r, voet, boog, d, koppen, stijl, stap):
+    """Stenen stijlen met een boogje boven elk licht en windijzers (F33161, F65729, 959-3206).
+
+    boog = geboorte en kruin van de opening, of None onder een tussendorpel. koppen = per licht
+    de geboorte en de kruin van zijn eigen boogje.
+    """
+    rand, voor = .03, d+.1
+    breed = (r-l-2*rand-(len(koppen)-1)*stijl)/len(koppen)
+    vakken = [(l+rand+i*(breed+stijl), l+rand+i*(breed+stijl)+breed) for i in range(len(koppen))]
+    if boog:
+        hart, straal = (l+r)/2, ((r-l)**2/4+(boog[1]-boog[0])**2)/2/(boog[1]-boog[0])
 
     def kruin(u):
-        return aanzet+(top-aanzet)*max(0, 1-((u-hart)/half)**2)**.5
+        return boog[1]-straal+max(0, straal*straal-(u-hart)**2)**.5+.008
 
-    def streep(u, v, a, b, uit=.014):
-        B.vlak("ijzer", [st.p(u, a, d+uit), st.p(v, a, d+uit), st.p(v, b, d+uit), st.p(u, b, d+uit)])
+    def streep(u, v, a, b):
+        B.vlak("ijzer", [st.p(u, a, d+.014), st.p(v, a, d+.014), st.p(v, b, d+.014), st.p(u, b, d+.014)])
 
-    n = max(1, round((aanzet-voet)/stap))
-    for i in range(n+1):
-        z = voet+(aanzet-voet)*i/n
-        streep(l, r, z-.011, z+.011)
-    for i in range(lichten+1):
-        u = l+(r-l)*i/lichten
-        for s in (-1, 1):
-            if 0 < i < lichten or (s > 0) == (i == 0):
-                k = u+s*(stijl/2 if 0 < i < lichten else 0)
-                streep(min(k, k+s*.028), max(k, k+s*.028), voet, kruin(k+s*.028))
-        if 0 < i < lichten:
-            B.sdoos(st, "snijwerk", u-stijl/2, u+stijl/2, voet, kruin(u), d, d+.115)
-    if dorpel:
-        B.sdoos(st, "steen", l, r, *dorpel, d, d+.09)
+    for (a, b), (laag, top) in zip(vakken, koppen):
+        n = max(1, round((laag-voet)/stap))
+        for i in range(n+1):
+            streep(a, b, voet+(laag-voet)*i/n-.011, voet+(laag-voet)*i/n+.011)
+        streep(a, a+.028, voet, laag)
+        streep(b-.028, b, voet, laag)
+        if boog:
+            # Het veld boven het licht, met de dagkant van het boogje.
+            kop = segment(a, b, laag, top, 6)
+            for (u, x), (v, y) in zip(kop, kop[1:]):
+                B.vlak("snijwerk", [st.p(v, y, voor), st.p(u, x, voor), st.p(u, kruin(u), voor), st.p(v, kruin(v), voor)])
+                B.vlak("snijwerk", [st.p(v, y, d), st.p(u, x, d), st.p(u, x, voor), st.p(v, y, voor)])
+    grenzen = [l, *(u for vak in vakken for u in vak), r]
+    toppen = [k[0] for k in koppen]
+    for i, (a, b) in enumerate(zip(grenzen[::2], grenzen[1::2])):
+        top = min(toppen[max(0, i-1):i+1])
+        B.sdoos(st, "snijwerk", a, b, voet, top, d, voor)
+        if boog:
+            links, rechts = (toppen[max(0, i-1)], toppen[min(i, len(toppen)-1)])
+            B.vlak("snijwerk", [st.p(a, top, voor), st.p(b, top, voor), st.p(b, kruin(b), voor), st.p(a, kruin(a), voor)])
+            # Buitenkant van het raamwerk, anders kijk je langs de boog naar buiten.
+            if i == 0:
+                B.vlak("snijwerk", [st.p(a, top, d), st.p(a, top, voor), st.p(a, kruin(a), voor), st.p(a, kruin(a), d)])
+            if i == len(koppen):
+                B.vlak("snijwerk", [st.p(b, top, voor), st.p(b, top, d), st.p(b, kruin(b), d), st.p(b, kruin(b), voor)])
+            # Naast een hoger licht loopt de stijl door tot de geboorte van dat boogje.
+            if links > top:
+                B.vlak("snijwerk", [st.p(a, top, d), st.p(a, top, voor), st.p(a, links, voor), st.p(a, links, d)])
+            if rechts > top:
+                B.vlak("snijwerk", [st.p(b, top, voor), st.p(b, top, d), st.p(b, rechts, d), st.p(b, rechts, voor)])
 
 
 def pleindeur(B, st, l, r, z, d, hoog, kroonlijst):
@@ -255,6 +287,9 @@ def pleindeur(B, st, l, r, z, d, hoog, kroonlijst):
         for k in (.12+ruit/2, .19+ruit*1.5):
             u = hart+s*k
             B.sdoos(st, "lijst", u-ruit/2, u+ruit/2, z+.2, z+.78, .06, .078)
+        # De buitenste bovenruit heeft een afgeschuinde hoek (F33161, 959-3205).
+        u, x = hart+s*(vleugel-.12), z+hoog-.05
+        B.vlak("eiken", [st.p(u, x, .05), st.p(u-s*.1, x, .05), st.p(u, x-.1, .05)][::s])
         B.staaf("messing", st.p(hart+s*.07, z+.98, .1), st.p(hart+s*.07, z+1.22, .1), .016, 5)
     B.sdoos(st, "eiken", l, r, z+hoog, z+kroonlijst-.14, 0, .08)
     B.sdoos(st, "lijst", l, r, z+kroonlijst-.15, z+kroonlijst-.06, 0, .13)
@@ -275,7 +310,7 @@ def console(B, st, u, b, z, stam, eind, maten):
     B.vlak("steen", zij[1][::-1])
     for i in range(len(pad)):
         j = (i+1) % len(pad)
-        B.vlak("steen", [zij[0][i], zij[1][i], zij[1][j], zij[0][j]][::-1])
+        B.vlak("steen", [zij[0][i], zij[1][i], zij[1][j], zij[0][j]])
     for s in (-1, 1):
         # Twee treden in de zijkant geven de windingen van de voluut.
         for w, dik in ((.72, .014), (.3, .03)):
@@ -408,26 +443,56 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
     tegel, plint, uit = m["tegel_m"], m["plint_m"], m["plint_uit_m"]
 
     def boogblokken(l, r, aanzet, top, d):
-        # Vier donkere blokken in de lichte boog om de opening.
-        hart, half, hoog = (l+r)/2, (r-l)/2, top-aanzet
-        # De hoeken vallen samen met de punten van omtrek(), dan liggen de blokken strak op de dagkant.
-        for a in (0, 2, 7, 9):
-            pad = (a*pi/10, (a+1)*pi/10)
-            binnen = [st.p(hart+half*cos(t), aanzet+hoog*sin(t), .012) for t in pad]
-            kant = [st.p(hart+(half-n/2)*cos(t), aanzet+(hoog-n/2)*sin(t), d/2+.012) for t in pad]
-            buiten = [st.p(hart+(half+.22)*cos(t), aanzet+(hoog+.22)*sin(t), .012) for t in pad]
-            B.vlak("steen", [binnen[0], buiten[0], buiten[1], binnen[1]])
-            B.vlak("steen", [kant[0], binnen[0], binnen[1], kant[1]])
+        """Vijf donkere blokken in de lichte boog om de opening (F33161)."""
+        wand, binnen = segment(l-n, r+n, aanzet, top+n), segment(l-n/2, r+n/2, aanzet, top+n/2)
+        half, hoog = (r-l)/2+n, top+n-aanzet
+        midden = ((l+r)/2, top+n-(half*half+hoog*hoog)/2/hoog)
+
+        def op(ring, t):
+            # Op de veelhoek van omtrek(), dan ligt het blok strak op de dagkant.
+            i = min(9, int(t))
+            return tuple(p+(q-p)*(t-i) for p, q in zip(ring[i], ring[i+1]))
+
+        def uit(p, lang):
+            x, y = p[0]-midden[0], p[1]-midden[1]
+            k = lang/hypot(x, y)
+            return p[0]+x*k, p[1]+y*k
+
+        for a, b in ((1.55, 2.7), (4.35, 5.65), (7.3, 8.45)):
+            punten = [a, *range(int(a)+1, int(b)+1), b]
+            for t, v in zip(punten, punten[1:]):
+                p, q = op(wand, t), op(wand, v)
+                B.vlak("steen", [st.p(*w, .012) for w in (p, uit(p, m["blok_m"]), uit(q, m["blok_m"]), q)])
+                B.vlak("steen", [st.p(*op(binnen, t), d/2+.012), st.p(*p, .012), st.p(*q, .012), st.p(*op(binnen, v), d/2+.012)])
+        # De onderste twee staan op de band en sluiten schuin aan op de boog.
+        band = z+m["banden_m"][-1][1]
+        for i, s in ((0, 1), (10, -1)):
+            p = wand[i]
+            q = uit(p, m["blok_m"])
+            u = p[0]+s*.25
+            boven = p[1]+(q[1]-p[1])*.25/abs(q[0]-p[0])
+            hoek = [st.p(p[0], min(band, p[1]), .012), st.p(u, min(band, p[1]), .012), st.p(u, boven, .012), st.p(*p, .012)]
+            B.vlak("steen", hoek[::s])
+            if p[1]-band > .01:
+                k = binnen[i][0]
+                hoek = [st.p(k, band, d/2+.012), st.p(p[0], band, .012), st.p(*p, .012), st.p(k, p[1], d/2+.012)]
+                B.vlak("steen", hoek[::s])
 
     laag = sorted((o for o in gaten if o[4] != "hoog"), key=lambda o: o[0])
     hoog = sorted((o for o in gaten if o[4] == "hoog"), key=lambda o: o[0])
     for l, r, glas, d, soort, lichten in gaten:
         voet, aanzet, top = glas[12][1], glas[0][1], glas[5][1]
-        boogblokken(l-n, r+n, aanzet, top+n, d)
+        if soort == "hoog":
+            koppen = [[top-h for h in m["hoog_kop_m"]]]*2
+        else:
+            zij, midden = ([z+h for h in kop] for kop in m["koppen_m"][str(lichten)])
+            koppen = [zij, midden, zij] if lichten == 3 else [zij]*2
+            boogblokken(l, r, aanzet, top, d)
         if soort == "raam":
             onder, boven = (z+h for h in m["raam_m"][1:3])
-            raamwerk(B, st, l, r, voet, onder, onder, d, lichten, m["stijl_m"], .39)
-            raamwerk(B, st, l, r, boven, aanzet, top, d, lichten, m["stijl_m"], .39, (onder, boven))
+            raamwerk(B, st, l, r, voet, None, d, [(onder, onder)]*lichten, m["stijl_m"], .39)
+            raamwerk(B, st, l, r, boven, (aanzet, top), d, koppen, m["stijl_m"], .39)
+            B.sdoos(st, "steen", l, r, onder, boven, d, d+.115)
             # Borstwering met tegels in de nis, 0,12 m achter het wandvlak.
             a, b, w = l-n/2, r+n/2, -.12
             B.sdoos(st, "voet", a, b, z, z+plint, d, w+uit)
@@ -437,9 +502,9 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
         elif soort == "deur":
             hoogte, kroonlijst = m["deur_m"][:2]
             pleindeur(B, st, l, r, z, d, hoogte, kroonlijst)
-            raamwerk(B, st, l, r, z+kroonlijst, aanzet, top, d, lichten, m["stijl_m"], .39)
+            raamwerk(B, st, l, r, z+kroonlijst, (aanzet, top), d, koppen, m["stijl_m"], .39)
         else:
-            raamwerk(B, st, l, r, voet, aanzet, top, d, lichten, m["stijl_m"], .75)
+            raamwerk(B, st, l, r, voet, (aanzet, top), d, koppen, m["stijl_m"], .75)
             B.sdoos(st, "steen", l-n, r+n, voet-.1, voet, d, .03)
 
     def damvlak(rij, a, b, mat, d, dagkant=True):
