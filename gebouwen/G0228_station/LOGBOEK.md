@@ -1419,3 +1419,9 @@ staat op (13,9; −67,7), het gemiddelde van GN5834, GN5835 en 809779, die tot 1
 schaduw op 809779. Een eerste versie met een kast van 0,15 m diep was te fors naast GN5835; nu is het bord 0,06 m dik (C). De tekst
 is niet te lezen en is weggelaten. Getest op detail 0, 1 en 2. Het straatmeubilair telt nu 4.540 driehoeken; alle taken van E samen
 298.218, het webmodel 249.827.
+
+**Waarvoor diende dat bord? (22-12-2026, vraag van de gebruiker.)** Waarschijnlijk een straatnaambord. Nijmeegse naamborden waren in
+1939 donker met witte letters en een lichte rand (F17654, F5688, F18038), en dat patroon toont GN5834 ook. GN8180 laat twee gelijke
+palen zien, op beide hoeken van de hoteltuin, waar geen gevel staat. Vergeleken met 128 foto's van elders in de stad vallen
+tramhalte, ANWB-wegwijzer en verkeersbord af op de vorm. Niet bewezen: de naam is nergens te lezen en een zelfde paal is elders niet
+gevonden. Alleen het dossier en de toelichting in `gebouw.toml` zijn aangepast, het model niet.
