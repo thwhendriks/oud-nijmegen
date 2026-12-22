@@ -1,0 +1,410 @@
+# Logboek: de three.js-kijker van het station (G0228)
+
+Een tweede kijker naast de demopagina, om te vergelijken. Buitenkant en hal zijn één ruimte: je loopt
+van het plein onder de luifel door de middelste deur de hal in, en ziet door de ruiten naar buiten en
+naar binnen.
+
+- Pagina: https://thwhendriks.github.io/oud-nijmegen/three/
+- Eerste versie (model-viewer): https://thwhendriks.github.io/oud-nijmegen/
+- Branch: `claude/g0228-station-three-9f5f9f` (issues #1 en #2)
+
+## Ronde 1 — 2026-12-21, Claude Opus 5.5
+
+### Wat er staat
+
+| Map of bestand | Wat |
+|---|---|
+| `bouwlib/three_scene.py` | bouwt buitenkant en hal samen in één Blender-scène, met de bestaande modules |
+| `bouwlib/three_uitvoer.py` | verdeelt in groepen, bakt licht en texturen, schrijft GLB en `scene.json` |
+| `bouw.py` | alleen een optie `--three` erbij; de rest is ongewijzigd |
+| `three/instellingen.toml` | hoe het model naar de browser gaat (lichtkaartdichtheid, tegelmaten, lichte stand) |
+| `three/web/` | de pagina en de kijker (`kijker.js`) |
+| `three/gereedschap/pak.mjs` | comprimeert GLB en texturen naar `three/site/` |
+| `three/gereedschap/publiceer.sh` | zet `three/site/` in de submap `three/` van gh-pages, en niets anders |
+| `three/vergelijking/` | schermbeelden van dezelfde standpunten in beide kijkers |
+
+`gebouw.toml`, `interieur.toml` en de bouwmodules van buiten en binnen zijn niet aangeraakt. Alle maten
+komen uit de bestaande generator.
+
+### Techniek, en waarom
+
+**Licht in twee delen.** De demopagina bakt licht en materiaal samen in één textuur per bouwdeel van
+2048 px en tekent die onverlicht. Dat is goedkoop en ziet er van een afstand goed uit, maar van dichtbij
+wordt alles wazig (een baksteen is dan een paar pixels) en de schaduw kan niet anders dan hij gebakken is.
+Hier is het licht gesplitst:
+
+- **De zon is live**: een `DirectionalLight` met schaduwkaart (4096 px, in de lichte stand 2048). Het vak
+  van de schaduwkaart volgt de kijker: binnen 44 m (scherpe schaduwen van zuilen en roeden op de vloer),
+  buiten 150 m. De schaduwkaart wordt alleen opnieuw getekend als je ver genoeg bent verplaatst.
+- **Hemellicht en weerkaatst licht zijn gebakken** in Cycles: in een lichtkaart per groep (grote vlakken)
+  of per hoekpunt (snijwerk, smeedwerk, roeden: duizenden kleine vlakken waarvoor een lichtkaart te grof is).
+  In het gebakken licht zit ook het zonlicht dat via vloer en muren terugkaatst, maar niet het directe
+  zonlicht: dat komt live. Daarvoor is de zonneschijf uit de Nishita-hemel vervangen door een gelijkwaardige
+  zonnelamp (gemeten: 17,4 W/m², kleur (1,00 0,77 0,48)), zodat het directe deel apart te bakken is.
+- **Ontruisen.** In de hal komt bijna al het licht via een of meer weerkaatsingen; de eerste bak gaf
+  vlekken over gewelf en vloer. Drie maatregelen: elke texel even veel monsters (adaptief bemonsteren uit,
+  dat stopte de donkere texels te vroeg), binnen 192 monsters, en daarna OpenImageDenoise (de denoiser van
+  Blender, via de compositor van een lege scène) over de ruwe lichtkaart. Licht per hoekpunt wordt twee
+  keer met de buren gemiddeld.
+- **Glans** komt uit rondom-beelden, gerenderd in Cycles: op het plein alleen lucht en bestrating (voor
+  gevels en ruiten, die anders zichzelf spiegelen), vlak boven de grond met alles erin (voor de plassen),
+  en midden in de hal. Het gebakken hemellicht dempt de glans: in een hoek of onder een lijst spiegelt
+  het minder.
+- **Plassen**: de bak bewaart per texel de ruwheid van de bestrating (in alfa van de lichtkaart). Waar die
+  laag is, is de steen donkerder, het oppervlak vlak en spiegelend. De plassen liggen dus waar het
+  procedurele materiaal van de renders ze legt.
+- **Belichting**: AgX-tonemapping zoals in Blender, buiten −0,5 stop zoals de renders. Binnen 4,8 stop
+  hoger (`[web] bak_belichting_interieur_stops` uit `gebouw.toml`, zoals de gebakken hal van de
+  demopagina); de belichting went in ongeveer een seconde als je door de deur loopt.
+
+Waarom niet alles live (alleen three.js-lampen en omgevingslicht)? Dan ontbreekt het weerkaatste licht,
+en dat is in de hal bijna al het licht: de gewelven en de loketten krijgen geen directe zon. Waarom niet
+alles gebakken zoals de demopagina? Dan blijft het detail grof. De splitsing geeft zon en schaduw scherp en
+zacht licht waar het hoort, met een gebakken deel dat zonder materiaal is en dus grof mag zijn.
+
+**Materiaal als herhalende textuur.** Elk procedureel materiaal uit `materialen.py` en
+`interieur_materialen.py` wordt in Blender op een vlak gebakken (kleur, ruwheid, reliëf) en naadloos
+gemaakt. De maat van de tegel volgt het patroon uit de bron (baksteen 0,22 × 0,0625 m in halfsteens
+verband, lei 0,26 × 0,16 m enz.), zodat de voegen kloppen met de demopagina. Het reliëf zit als normal map
+in dezelfde textuur als de ruwheid. De tegelvloer van de hal heeft een eigen indeling met biezen en
+herhaalt niet: die is in zijn geheel gebakken (4096 px). Dat geldt ook voor de leien van de pleinluifel:
+die liggen in rijen op vaste hoogte boven de dakrand (cb6ec1e), en zijn op het dak zelf gebakken (2048 px).
+Het glas-in-lood krijgt het loodpatroon uit de bouw (`Patroon` / matglas).
+
+**Compressie en laden.** Geometrie met meshopt en gekwantiseerde posities, texturen als KTX2 met mipmaps
+(op de videokaart blijven ze gecomprimeerd): ETC1S voor kleur, lichtkaarten en lucht (vier tot zes keer
+kleiner), UASTC voor reliëf en ruwheid, waar ETC1S de kanalen door elkaar haalt. Volgorde: lucht en spiegelbeelden, dan het gebouw
+met zijn licht (eerste beeld), dan de texturen, dan de hal met texturen. De pagina tekent alleen als er
+iets beweegt.
+
+**Lichte stand voor telefoons.** Automatisch op een aanraakscherm met een klein scherm of bij weinig
+geheugen (`?licht` en `?vol` forceren). Halve texturen, schaduwkaart 2048, snijwerk en smeedwerk
+vereenvoudigd, pixelverhouding hoogstens 1,5. Gaat de videokaart toch onderuit (`webglcontextlost`), dan
+laadt de pagina opnieuw in de lichte stand en onthoudt dat.
+
+**Bediening.** Eén vinger kijkt rond (het beeld volgt de vinger), tik op de vloer om erheen te lopen (tik
+je op een muur, dan loop je tot ervoor), twee vingers knijpen om in te zoomen. Buiten het volledige scherm
+draait een veeg alleen opzij: een verticale veeg scrolt de pagina (`touch-action: pan-y`). Op de computer:
+slepen, scrollwiel, pijltjes of WASD. Standpunten vliegen; van buiten naar binnen loopt de beweging door de
+middelste deur.
+
+**Betrouwbaarheid.** Elke driehoek draagt de klasse (A, B, C, omgeving) als attribuut uit de bouw; de knop
+kleurt buiten en binnen in dezelfde kleuren als de demopagina, als vlakke kleur los van de belichting.
+
+**Weggelaten.** De wachtkamer en het buffet (niet te zien van buiten of uit de hal). Het beeldhouwwerk
+van de hal (leeuwenkoppen, voluten) is vooraf vereenvoudigd, in de lichte stand ook snijwerk en smeedwerk.
+three.js 0.188.0 staat als vaste versie in `gereedschap/package.json` en gaat mee naar de site
+(`lib/three`); de pagina haalt niets van een andere server.
+
+### Opnieuw bouwen
+
+```
+scripts/blender.sh --background --python gebouwen/G0228_station/bouw.py -- --three
+cd gebouwen/G0228_station/three/gereedschap && npm ci && node pak.mjs
+```
+
+De bouw schrijft naar `three/uit/` (niet in git), het inpakken naar `three/site/` (niet in git). Voor
+het inpakken zijn nodig: Node 20+ en `basisu` (Homebrew: `brew install basis_universal`). Om alleen enkele
+groepen te proberen: `THREE_ALLEEN=buiten_baksteen_lm,binnen_gewelfkalk_lm` met `--uit <andere map>`
+(zo'n proef schrijft een onvolledige `scene.json`; niet in `three/uit/` doen).
+`--alleen-web` en `--alleen-modellen` bij `pak.mjs` slaan de trage texturen over.
+Na een nieuwe bouw altijd alles inpakken: met `--alleen-modellen` staan de nieuwe UV's bij de oude lichtkaarten.
+Sinds ronde 4 wordt het gebakken licht bewaard; zie daar wat er wanneer opnieuw bakt.
+
+Lokaal bekijken: `python3 -m http.server -b 127.0.0.1 8765 -d gebouwen/G0228_station/three/site`.
+
+Publiceren: `gebouwen/G0228_station/three/gereedschap/publiceer.sh`. Dat haalt gh-pages op, vervangt
+alleen de map `three/`, weigert als er iets anders zou veranderen, en pusht zonder force (bij een
+botsing: opnieuw ophalen en opnieuw proberen).
+
+### Meetwaarden (21-12-2026, Mac mini M1, browserpaneel van de Claude-app)
+
+Gemeten op dezelfde machine; de eerste versie op https://thwhendriks.github.io/oud-nijmegen/, de tweede
+lokaal (127.0.0.1) met de bestanden die op gh-pages komen. Overdracht met gzip zoals GitHub Pages die geeft.
+
+| | eerste versie (model-viewer) | tweede versie, volle stand | tweede versie, lichte stand |
+|---|---|---|---|
+| Download buiten | 12,1 MB (station_web.glb) | 2,8 MB model + texturen | 2,2 MB model + texturen |
+| Download hal | 6,3 MB (interieur_web.glb, apart) | 11,7 MB model | 5,0 MB model |
+| Texturen | in de GLB's | 16,1 MB (KTX2) | 4,6 MB (KTX2) |
+| Lucht en spiegelbeelden | 0,7 + 0,2 MB | 1,0 MB | 1,0 MB |
+| Totaal buiten en hal | ≈ 18,4 MB (+ 6,3 MB bij de hal) | ≈ 32 MB | ≈ 14 MB |
+| Driehoeken in beeld | 197.000 buiten, 193.000 hal | 1,37 miljoen (hal altijd mee) | 0,49 miljoen |
+| Tekenopdrachten | 69 buiten, 48 hal | 85–99 | 88–91 |
+| Beelden per seconde (draaien) | 61 (vast op 60 Hz) | 36–41 (pixelverhouding 2) | niet zinvol gemeten (geen telefoon) |
+| Geheugen | JS 32 MB | GPU ≈ 194 MB (geschat), JS ≈ 185 MB | GPU ≈ 59 MB, JS ≈ 70 MB |
+| Eerste beeld | na laden van de hele GLB | na 0,6 s lokaal (lucht en gebouw met licht, nog zonder fijne textuur) | |
+
+De laadtijd over het net staat hieronder bij *Gepubliceerd*. De eerste versie toont buiten of de hal;
+de tweede laadt beide en tekent ze samen.
+
+Bouwen: 75 minuten in Blender (piek 5,2 GB geheugen), inpakken 2 minuten. `three/uit/` is 110 MB,
+`three/site/` 67 MB (beide standen samen; een bezoeker haalt één stand).
+
+### Gepubliceerd
+
+gh-pages, alleen de map `three/` (commits 7a5e391, 5179fb5, 46ba1c3; daarbuiten niets gewijzigd, geen
+force push). Beide adressen gecontroleerd: de eerste versie laadt en toont het station zoals voorheen;
+de tweede laadt zonder fouten in de console, in de volle stand (1211 × 908) en in de telefoonmaat
+(375 × 812, lichte stand vanzelf). Koud geladen over het net in de volle stand: 32,6 MB in 3,5 s, eerste
+beeld na 1,3 s (snelle vaste verbinding; op 4G reken op tien keer zo lang).
+
+GitHub Pages gaf tijdens het testen twee keer een 503 op een textuur. De kijker probeert nu vier keer
+opnieuw, en een textuur die toch niet komt is niet meer fataal (de gemiddelde kleur blijft staan).
+
+Gevraagd in #1 of de publicatiestap van de demopagina `three/` laat staan; nog geen antwoord.
+`hulp/publiceer.sh` vult een lege map; wordt gh-pages daarmee in zijn geheel vervangen, dan verdwijnt
+`three/` en moet `three/gereedschap/publiceer.sh` opnieuw draaien.
+
+### Wat beter is
+
+- **Detail van dichtbij.** Baksteen, voegen, leien, natuursteen en hout hebben een eigen textuur met
+  reliëf; de eerste versie heeft één textuur van 2048 px per bouwdeel. Zie `vergelijking/` (topgevel).
+- **Licht.** De zon werpt echte schaduwen die meebewegen als je loopt (luifelstijlen op de trappen,
+  de lantaarnpaal op het plein, zuilen en roeden op de tegelvloer). Het gebakken licht is zacht en
+  ontruisd.
+- **Eén ruimte.** Van het plein onder de luifel door de middelste deur de hal in; het oog went binnen.
+  Door de ruiten zie je de hal van buiten en het plein van binnen.
+- **Plassen** spiegelen met de kijkhoek mee in plaats van een vast gebakken spiegelbeeld.
+- **Betrouwbaarheid** binnen en buiten in dezelfde kleuren, onafhankelijk van de belichting.
+- De pleinluifel, stationsklok en ingang uit commit cb6ec1e (bestek 1034) zitten erin; de leien van
+  de luifel zijn op het dak zelf gebakken, zodat de rijen gelijk lopen met de dakrand.
+
+### Wat slechter is (eerlijk)
+
+- **Zwaarder.** Volle stand ≈ 32 MB tegen ≈ 18 MB, en 1,4 miljoen driehoeken tegen 0,2 miljoen; op de
+  M1 36–41 beelden per seconde in plaats van 60. Het snijwerk van de hal (641.000 driehoeken) is het
+  grootste deel; het wordt ook getekend als je buiten staat.
+- **Niet op een echte telefoon getest.** De lichte stand is alleen in de telefoonmaat van de browser
+  bekeken. Of Safari op een iPhone hem houdt, moet Tim beoordelen (zie *Demo op de telefoon*: de eerste
+  hal liep daar vast).
+- **Plassen** zijn minder spectaculair dan in de eerste versie: die heeft een gebakken spiegelbeeld van
+  het station (dat bij lopen niet klopt); hier spiegelt een rondom-beeld vanaf het plein, en de plassen
+  ogen vooral als donkere, natte plekken.
+- **Lichtlekken**: dunne lichte randen langs enkele gewelfribben en bogen in de hal (naden in de
+  lichtkaart).
+- **Slecht gepakte lichtkaarten**: enkele groepen buiten (natuursteen 2%, gietijzer 1%, kozijn 2% van
+  hun kaart gebruikt) hebben daardoor grof hemellicht. Het zonlicht is live en scherp, dus het valt
+  weinig op; volgende ronde: andere UV-pakking.
+- **Noordkant en perronzijde** zijn donker en blauwig (alleen hemellicht); de eerste versie is daar
+  lichter.
+- **De stoffering op het plein** (tramhuisje, kiosk, lichtmast) staat op de plek uit de huidige
+  `gebouw.toml`; in de gepubliceerde eerste versie staat die anders, waarschijnlijk een oudere bouw.
+  Daardoor wijken de beelden van het plein ook in de opbouw af.
+- Glas-in-lood buiten spiegelt alleen lucht en plein, niet het station zelf.
+
+
+## Ronde 2 — 2026-12-21, Claude Opus 5.5
+
+Aanleiding: Tim zag in de hal wolken en lichte lijntjes langs ribben en bogen. Een andere sessie las de
+code mee en gaf vijf mogelijke oorzaken en twee voorstellen om de bouw te versnellen. Alles hieronder is
+gemeten, niet aangenomen.
+
+### Wat het was
+
+- **Lichte lijntjes langs ribben en bogen**: live zonlicht. Met de zon uit verdwenen ze. three.js tekent
+  standaard alleen de achterkant van een vlak in de schaduwkaart, en daken en gewelven zijn enkele vlakken:
+  de zon viel door het dak en scheerde langs de zijkanten van de ribben. Nu `shadowSide = DoubleSide`;
+  buiten geen schaduwacne gezien (topgevel, onder de luifel).
+- **Wolken**: niet de kleurverhouding van de lichtkaart (de grove variatie daarvan is 2–6%), maar het licht
+  zelf (28–64%). Vergeleken met een referentiebak van 1024 monsters (muren en gewelf) is de grove verdeling
+  bij 192 monsters al echt licht: correlatie 0,999 tot 1,0 op schaal van een meter. Dat is zonlicht dat via de
+  vloer terugkaatst. Op ongeveer 0,4 m bleef wel ongeveer 15% ruis over, en die haalt de denoiser niet weg.
+  Nu: 512 monsters voor de lichtkaarten van de hal (licht per hoekpunt blijft op 192 en wordt met de buren
+  gemiddeld), OIDN met een normaalkanaal (gebakken in objectruimte; geen albedo, want de kaart bevat licht),
+  1,5 texel vervaging binnen. RTLightmap van OIDN is niet gebruikt: dat kan alleen met de losse
+  `oidnDenoise`, en daarvoor moet iets geïnstalleerd worden.
+- **ETC1S op de hal**: na contrastrekken blokjes van 4 × 4 op het gewelf (gemiddeld 3,7 tegen 2,8 stappen
+  fout voor UASTC). De lichtkaarten van de hal gaan nu als UASTC.
+- **Slecht gepakte lichtkaarten buiten**: lijsten en profielen hebben elk een marge van 3 texels; de eilanden
+  krompen en de kaart bleef leeg. Nu wordt na het pakken de bedekking gemeten en wordt de kaart groter (met
+  een kleinere marge) zolang minder dan een zesde gevuld is: natuursteen van 2% naar 23% (2048 px),
+  gietijzer van 1% naar 30% (1024 px).
+
+### Bouwtijd
+
+Elke stap logt nu zijn tijd (`STAP …`). De bouw van ronde 2 (71 minuten):
+
+| stap | tijd |
+|---|---|
+| scène, verdelen en UV's | 354 s (het herpakken kost hier tijd) |
+| tegels | 564 s, 5 uit de cache |
+| licht bakken | 3182 s (de hal op 512 monsters: 1828 s voor fase A binnen) |
+| ontruisen | 70 s |
+| lichtkaarten samenstellen | 105 s |
+| rondom-beelden | 50 s |
+| export en lichte versie | 10 s |
+
+Tegelcache: `three/cache/tegels/` (niet in git). Sleutel: een hash van alle knopen van het materiaal (met
+instellingen, invoerwaarden, kleurverlopen, groepen en verbindingen) en de bakinstellingen (maat, coord,
+px, samples). `THREE_TEGELS_OPNIEUW=1` bakt alles opnieuw; `TEGEL_VERSIE` in `three_uitvoer.py` ophogen
+maakt de hele cache oud. Een aparte scène om tegels in te bakken levert weinig op (klaarzetten per bakstap
+≤ 1 s) en is niet gedaan.
+
+Voor proeven: `THREE_INSTELLINGEN=<ander toml-bestand>` (bijvoorbeeld meer monsters) en
+`THREE_DEBUG=<map>` (bewaart per groep de ruwe bakken als `.npz`).
+
+### Gevolg voor de download
+
+Volle stand ≈ 37 MB (was 32): de grotere lichtkaarten buiten en UASTC in de hal. Live gemeten: 37,1 MB in
+3,6 s, eerste beeld na 1,3 s. Lichte stand ≈ 15 MB.
+
+### De klok loopt
+
+Op verzoek van Tim: de klok op de pleinluifel geeft de tijd in Nijmegen aan (`Europe/Amsterdam`, ook
+voor bezoekers in een andere tijdzone). De minuutwijzer verspringt elke minuut in een derde seconde, met een
+klein naveren, zoals een slaafklok op een station; de uurwijzer schuift mee. In de bron (`gebouw.toml`,
+`klok_uren = 1`, `klok_minuten = 0`) staan de wijzers op één uur; dat blijft de stand in Blender en in de
+renders.
+
+Hoe: `uurwerk.py` blijft ongewijzigd. `three_uitvoer.wijzers_los` haalt de wijzers na het verdelen uit hun
+groepen op hun diepte voor de wijzerplaat (uurwijzer 0,123 m, minuutwijzer 0,140 m, het koperen hart 1 mm
+daarvoor; de maten uit `uurwerk.wijzers`) en maakt er vier objecten van, met het hart van de klok als
+draaipunt (x 0,000 m, z 5,90 m, gevonden uit de witte schijf). `scene.json` geeft per wijzer rol,
+draaipunt, as en de stand in het model. De kijker draait om dat draaipunt, niet om de oorsprong van het
+object: bij het inpakken krijgt die een verschuiving en schaal van de kwantisering. Getest: 15:04 stond goed,
+en bij 15:05 → 15:06 draaide de minuutwijzer precies 6° met de klok mee. Beeld: `vergelijking/tweede_klok.jpg`.
+
+Bouwtijd met alle tegels uit de cache: 67 minuten (tegels 172 s, alleen nog de twee eigen texturen van de
+tegelvloer en het luifeldak; licht bakken 3294 s).
+
+## Ronde 3 — 2026-12-21, Claude Opus 5.5
+
+Aanleiding: Tim vroeg de kijker opnieuw te publiceren met alles wat vandaag op `main` kwam (de topgevels
+uit F5, de torenspitsen met leien uit F7, het Stationsplein uit E1), en onder de kijker dezelfde
+fotografie als op de demopagina, maar opnieuw gerenderd uit het model van vandaag.
+
+### main samengevoegd
+
+`origin/main` (3d4de8b) samengevoegd zonder conflicten (merge c00c3b4). `three_scene.py` bouwt het station,
+de omgeving en de torens via dezelfde functies als `bouw.py`; daar hoefde niets aan te veranderen.
+
+Wel aan de export:
+
+- **Torenspitsen.** Sinds F7 heeft elke toren een eigen leimateriaal (`lei_spits_traptoren`,
+  `lei_spits_zuidtoren`, `lei_spits_noordtoren`) dat de leien rond de as van die toren legt. Op het bakvlak
+  van de tegels (ver onder het model) kwamen er dan reusachtige leien uit. De drie torens bakken nu de tegel
+  van het gewone `lei_spits`; het patroon rond de as zit in Blender, niet in een herhalende tegel.
+- **Tegelmaat leien.** `materialen.leispits` legt nu rijen van 0,11 m en leien van 0,20 m. De tegels van
+  `lei` en `lei_spits` zijn 2,0 × 1,98 m: 18 rijen, zodat de rijen over de naad doorlopen.
+- **Kijker.** Materialen met dezelfde tegel laden hem één keer (de vier spitsen haalden hem eerst elk apart).
+
+### Fotografie onder de kijker
+
+Twee blokken, zoals op de demopagina: *De hal van binnen* en *Vanaf het Stationsplein*, elk een breed beeld
+en een strook met teller, en een lichtbak die uit het beeld groeit (vegen of pijltjes, omlaag slepen sluit).
+Bijschriften en alt-teksten komen van de demopagina. De code staat in `web/beelden.js` (overgenomen van
+`voorbeeld/index.html` op main).
+
+De beelden zijn opnieuw gerenderd met `three/gereedschap/beelden.sh` (schrijft PNG naar `three/uit/beelden/`,
+niet in git); `pak.mjs` maakt er JPEG van (kwaliteit 82, langste zijde 1920 px) in `site/beelden/`.
+De teller onder een strook noemt op een breed scherm het bereik dat in beeld staat (`1–2 / 10`); op de
+demopagina wint het laatste beeld, zodat daar bij het begin `2 / 10` staat.
+
+Gerenderd in de nacht van 21 op 22 december, 23:48–01:22 (`--kwaliteit eind`, 1920 px, 128 monsters):
+
+| beelden | tijd |
+|---|---|
+| 13 foto's (`--fotos`) | 61 min (hal 2–5 min per foto, buiten 5–7 min) |
+| hal vanaf vier archiefstandpunten en de doorsnede | 16 min |
+| eindrender en drie vergelijkingen met archieffoto's | 16 min |
+| betrouwbaarheidskaart | 1 min |
+
+Een uitsnede van `interieur_vergelijking_F33161` naast die op de demopagina: even scherp, zelfde ruis.
+De beelden zijn als JPEG samen 10 MB en worden pas geladen als ze in beeld komen.
+
+### Bouwtijd
+
+78 minuten (scène en UV's 359 s, tegels 180 s, licht bakken 3614 s, lichtkaarten 140 s, rondom-beelden
+49 s, export 9 s). Inpakken 2 minuten. Modellen: hal 22,5 MB (gelijk), buiten 6,9 MB (was 6,2: het plein
+en de spitsen).
+
+### Getest (lokaal, browserpaneel van de Claude-app)
+
+Plein, topgevel, hal en van boven; geen fouten in de console; alle 23 beelden laden; de lichtbak opent,
+bladert met de pijltjes en sluit met Escape; in telefoonmaat (375 × 812) de lichte stand, geen
+horizontale overloop.
+
+### Gepubliceerd
+
+gh-pages 8a4ae4b, alleen de map `three/` (152 bestanden; geen force push). Live gecontroleerd op
+https://thwhendriks.github.io/oud-nijmegen/three/: het plein van vandaag met tramhuisje, bovenleiding,
+nieuwe topgevel en spitsen; alle 23 beelden laden; geen fouten in de console. De demopagina in de wortel
+is niet aangeraakt en laadt nog.
+
+## Ronde 4 — 2026-12-22, Claude Code
+
+Sneller bouwen, met hetzelfde beeld. Alleen `bouwlib/three_uitvoer.py` en `three/instellingen.toml` zijn
+veranderd; aan het gebouw en de kijker niets.
+
+### Wat er veranderde
+
+- **UV's inpakken.** `pack_islands` met `AABB` (elk eiland als rechthoek) in plaats van `CONCAVE`. De eerste stap
+  gaat van 359 naar 24–37 s. De kaarten raken ongeveer even vol. Alleen de kaart van
+  `lei_spits_traptoren` werd groter: 64 naar 256 px.
+- **Licht bewaren per zone.** `three/cache/licht/` (niet in git), voor de hal en de buitenkant apart, hoogstens
+  twee versies per zone. De tegelvloer en het luifeldak (`uniek`) staan nu ook in de tegelcache.
+- **Samen bakken.** Alle groepen van één zone en soort gaan in één bakopdracht (`bak_licht`).
+
+### Wanneer bakt wat opnieuw
+
+De sleutel is een hash van de vorm, de UV's, de materialen (met hun beelden), de hemel, de lampen en de
+monsters van de zone. Bij de hal tellen ook de wachtkamer en het buffet mee (die gaan niet naar de kijker, maar
+kaatsen wel licht terug) en alles van buiten binnen `hal_rand_m` (2 m) voor of achter de hal.
+
+| getest | buitenkant | hal |
+|---|---|---|
+| niets gewijzigd | bewaard | bewaard |
+| traptoren 1 m hoger | opnieuw | bewaard |
+| goot van het rechterpaviljoen hoger | opnieuw | bewaard |
+| luifelrand 20 cm hoger | opnieuw | opnieuw |
+| zuilen van de hal 5 cm dikker | bewaard | opnieuw |
+| wachtkamer 17 cm breder | bewaard | opnieuw |
+
+De buitenkant let niet op de hal: licht dat van binnen door de ramen naar buiten kaatst, telt niet mee in de
+sleutel. Hoeveel dat scheelt is niet gemeten.
+
+- `THREE_ALLEEN_SLEUTELS=1`: stopt na een halve minuut en meldt per zone of het licht bewaard is.
+- `THREE_LICHT_OPNIEUW=1`: bakt al het licht opnieuw.
+- `LICHT_VERSIE` in `three_uitvoer.py` ophogen als `bak_licht` of het meten van de zon (`zon_als_lamp`) verandert.
+- Blender geeft ook na een Python-fout exitcode 0. Met `--python-exit-code 1` vóór `--python` niet.
+
+### Bouwtijd
+
+| stap | ronde 3 | alles opnieuw | alles bewaard |
+|---|---|---|---|
+| scène, verdelen en UV's | 359 s | 31 s | 24 s |
+| tegels | 180 s | 274 s | 0 s |
+| licht bakken | 3614 s | 4129 s (hal 2538, buiten 1590) | 0 s |
+| lichtkaarten samenstellen | 140 s | 166 s | 166 s |
+| rondom-beelden | 49 s | 84 s | 84 s |
+| export en lichte versie | 9 s | 10 s | 10 s |
+| samen | 4350 s | 4694 s | 284 s |
+
+De kolom *alles opnieuw* is gemeten terwijl twee andere sessies op dezelfde GPU renderden; ook stappen die niet
+veranderden duurden 1,2 tot 1,7 keer zo lang. Hij komt uit twee runs: de eerste stopte na het bakken op een
+fout (de kleurlaag voor het licht per hoekpunt ontbrak), de tweede ging verder met het bewaarde licht.
+Uit deze tijden volgt voor alleen de buitenkant opnieuw ongeveer 31 minuten, voor alleen de hal 47.
+
+**Samen bakken** scheelt vaste kosten: met 4 monsters 18 tegen 74 s (hal per hoekpunt), 38 tegen 105 s (hal,
+lichtkaarten) en 133 tegen 310 s (buiten, lichtkaarten). Met meer monsters valt dat weg in de drukte op de GPU:
+814 tegen 829 s en 497 tegen 514 s. Op een stille machine is het niet gemeten.
+
+### Is het beeld gelijk?
+
+- **Samen tegen los**, zelfde UV's en zelfde zaad: de lichtkaarten verschillen 0,02% (afronding), op twee
+  groepen na (0,26% en 0,65%).
+- **Tegen ronde 3**, licht per groep gewogen naar oppervlak: hal −0,01%, buiten −0,02% gemiddeld.
+- **Licht per hoekpunt** krijgt andere ruis: 6 tot 12% per vak van 1 m bij de grotere groepen. Twee keer los
+  bakken met een ander zaad verschilt evenveel, dus het is ruis en geen fout.
+- **In de kijker**, acht standpunten oud tegen nieuw (1024 × 551): gemiddeld verschil 0,04–0,38 van 255 buiten en
+  1,2–1,9 in de hal, zelfde helderheid. Geen fouten in de console.
+
+- **Telefoonmaat** (375 × 812, browserpaneel): alle standpunten tekenen, 29 MB aan texturen op de videokaart, de
+  grootste 1024 px. Niet op een echte telefoon getest.
+
+### Gepubliceerd
+
+gh-pages 71d8686, alleen de map `three/` (111 bestanden; geen force push). Live gecontroleerd op
+https://thwhendriks.github.io/oud-nijmegen/three/, in desktop- en telefoonmaat: de bouw van 22-12 10:14, alle 23
+beelden laden, geen mislukte verzoeken en geen fouten in de console.

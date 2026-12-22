@@ -551,10 +551,49 @@ plein_y_achter_m = 15.5
 tramhuisje = { x_m = -22.85, y_m = -21.0, richting_graden = -33.6, breedte_m = 6.7, diepte_m = 6.7, overstek_m = 1.8, hoogte_goot_m = 3.65, hoogte_top_m = 6.84 }
 kiosk = { x_m = -25.33, y_m = -24.74, richting_graden = -33.6, breedte_m = 2.28, hoogte_m = 3.53 }
 lantaarns = [[-11.4, -27.0, 14.48, 12.08]]
-masten = [[-16.7, -22.23, 10.03], [-26.5, -36.4, 10.03], [-59.28, -63.84, 10.03], [70.68, -64.98, 10.03], [-108.3, -63.84, 10.03]]
-rijdraad_hoogte_m = 6.38
+# Bovenleiding (E4.1). Per mast: naam, X, Y, hoogte, soort. Voetpunt en hoogte uit 809779 en F58063.
+# Op het plein verschillen de twee foto's 0,6 tot 2,3 m per mast; het model gebruikt het midden (B).
+# In de Spoorstraat geldt F58063, omdat de luchtfoto van 1936 daarmee samenvalt (C). Zie dossier E4.1.
+masten = [
+  ["tramhuisje", -14.55, -18.76, 9.0, "vakwerk"],       # GN8177; de buis bovenin valt op de luchtfoto's weg
+  ["paviljoen", 24.6, -32.9, 7.9, "vakwerk"],           # pleinkant van het paviljoen
+  ["tuin oranje hotel", -1.7, -66.1, 7.2, "vakwerk"],
+  ["poort oranje hotel", 18.3, -71.6, 8.7, "vakwerk"],  # GN5834
+  ["blok zuidoost", -57.4, -68.2, 8.2, "vakwerk"],      # GN5833 rechts
+  ["zuidplantsoen", -44.2, -33.6, 8.4, "vakwerk"],
+  ["overkant halte", -26.1, -36.4, 7.1, "buis"],
+  ["zuidplantsoen spoor", -47.4, -22.6, 8.2, "buis"],
+  ["kopspoor", -74.8, 8.2, 7.6, "buis"],
+  ["spoorstraat west 1", 26.2, -81.2, 7.2, "buis"],
+  ["spoorstraat oost 1", 46.7, -82.0, 7.2, "buis"],
+  ["spoorstraat west 2", 33.1, -91.5, 7.2, "buis"],
+  ["spoorstraat oost 2", 51.7, -91.8, 7.2, "buis"],
+]
+# Spandraden tussen twee masten. Tramhuisje-tuin past op GN8177 (B), de andere paren zijn C. Een mast die hier niet staat, hangt aan de dichtstbijzijnde rijdraad.
+spandraden = [
+  ["tramhuisje", "paviljoen"], ["tramhuisje", "tuin oranje hotel"], ["paviljoen", "poort oranje hotel"],
+  ["spoorstraat west 1", "spoorstraat oost 1"], ["spoorstraat west 2", "spoorstraat oost 2"],
+]
+rijdraad_hoogte_m = 5.9  # GN8177 met de pleincamera uit E1: 5,83 tot 6,09 m op 18 punten (B)
 trams = []
-bomen = [[93.48, 15.96], [102.6, 6.84], [112.86, 18.24], [123.12, 9.12], [134.52, 17.1], [148.2, 10.26], [86.64, 34.2], [-100.32, 13.68], [-110.58, 4.56], [-120.84, 15.96], [-132.24, 7.98], [-145.92, 14.82], [-159.6, 6.84]]
+# Bomen langs de straten: [X, Y, hoogte, kroonstraal, soort]. Zie [omgeving.plantsoenen] voor de meting en dossier E2 voor de vervallen bomen uit ronde 11.
+bomen = [
+  # Bosstrook: één rij langs de stoep. Toppen getrianguleerd uit F58063 en 809779, voet uit de stammen op beide foto's (circa 2 m)
+  [43.5, -70.5, 12.5, 4.5, "bosstrook"], [43.0, -64.6, 12.5, 4.0, "bosstrook"], [44.3, -58.5, 14.5, 4.1, "bosstrook"], [45.8, -53.6, 14.0, 4.0, "bosstrook"],
+  [48.8, -48.6, 15.5, 4.6, "bosstrook"], [53.2, -43.0, 15.5, 4.4, "bosstrook"], [57.8, -37.8, 15.5, 4.2, "bosstrook"], [62.0, -32.3, 15.5, 4.2, "bosstrook"],
+  [66.4, -27.0, 15.5, 4.2, "bosstrook"], [71.8, -24.2, 14.0, 4.2, "bosstrook"],
+  # Losse boom naast het bestelgoederengebouw, op dezelfde manier bepaald
+  [100.5, 2.3, 7.5, 3.8, "bosstrook"],
+  # Spoorstraat, westelijke stoep: voet uit F58063, op één lijn met de masten van E4.1 zoals op GN5834. Hoogte per boom
+  # uit 809779, F58063 en GN5834, kroonstraal uit GN5834. De vierde en vijfde boom staan op dezelfde lijn en onderlinge afstand (C)
+  [21.6, -74.4, 5.8, 1.55, "spoorstraat"], [28.7, -84.7, 7.5, 1.5, "spoorstraat"], [35.8, -95.6, 8.0, 1.5, "spoorstraat"], [42.9, -106.2, 7.0, 1.3, "spoorstraat"],
+  [50.0, -116.8, 7.0, 1.3, "spoorstraat"],
+  # Spoorstraat, oostelijke stoep: hoogte uit F58063, geen steunpalen te zien
+  [47.9, -84.2, 6.7, 1.6, "spoorstraat_oost"], [54.4, -95.6, 6.1, 1.6, "spoorstraat_oost"], [61.7, -106.1, 6.4, 1.6, "spoorstraat_oost"],
+  # Zuidoostkant, tegenover het zuidplantsoen
+  [-86.9, -63.6, 4.8, 1.3, "singel"], [-77.9, -63.7, 4.8, 1.3, "singel"], [-66.4, -63.6, 4.8, 1.3, "singel"], [-94.7, -70.9, 4.8, 1.3, "singel"],
+  [-97.0, -80.6, 4.8, 1.3, "singel"], [-99.3, -90.5, 4.8, 1.3, "singel"], [-101.6, -100.3, 4.8, 1.3, "singel"],
+]
 
 # E1 vervangt de stoepen en het eiland uit ronde 11. De schaalfactor hierboven geldt daar niet voor.
 # Open lijnen van zuid naar noord. Per hoek [X, Y, afrondingsstraal] in m.
@@ -692,6 +731,216 @@ overkant_m = [
   [-31.0, -30.4, 0.5], [-31.0, -39.0, 5.2], [-18.0, -39.0, 0.5],
 ]
 
+# Welke boom waar stond. Geen bron noemt de soorten; ze zijn afgeleid uit kroon, stam en blad op de foto's.
+# stam/blad = model in modellen/bomen/ (CC BY 4.0, zie LICENTIE.md daar). De overige getallen sturen de vorm:
+# stam_m = doorsnee op borsthoogte, kroonaanzet = deel van de hoogte zonder takken, spits = smaller naar boven, open = deel van de kroon zonder blad,
+# blad_m = lengte van een blad, blad_per_twijg en twijg_m = een twijg met blad, varianten = aantal verschillende vormen.
+[omgeving.boomsoorten]
+bronnen = ["F93154", "GN1183-A", "GN5834", "GN5835", "F91508", "F58063", "HUA beeldbank 809779"]
+methode = """
+Per groep vergeleken: verloop van de stam, stand van de takken, maat en stand van
+het blad, en op GN5835 de kale kroon in de winter. Zie dossier E2, Boomsoorten.
+Kroonaanzet van singel en Spoorstraat gemeten op F93154 en GN5834. Stamdikte: jonge
+bomen op GN5834, hoteltuin op GN5835, de andere geschat. Steunpaal op GN5834: 1,9 m
+hoog op 0,3 m van de stam. blad_m is de gewone bladmaat van de soort. bladindex (m2 blad
+per m2 kroon), openheid, vertakking en kleur zijn keuzes, bijgesteld op GN5834 en 809779.
+De modellen zijn van vinish.dev (CC BY 4.0), zie modellen/bomen/LICENTIE.md.
+"""
+betrouwbaarheid = "C"
+populier = { naam = "Italiaanse populier", zekerheid = "vrij zeker", stam = "lombardy-poplar", blad = "lombardy-poplar", varianten = 5, stam_m = 0.24, kroonaanzet = 0.04, blad_m = 0.065, bladindex = 13.0, blad_per_twijg = 9, twijg_m = 0.30, bladhoek = 50, steel = 0.5, open = 0.04, kromming = 0.015, opgaand = 0.9, helderheid = 0.42 }
+singel = { naam = "iep", zekerheid = "waarschijnlijk, linde kan ook", stam = "lime-tree", blad = "elm-tree", varianten = 6, stam_m = 0.12, kroonaanzet = 0.36, spits = 1.0, blad_m = 0.080, bladindex = 3.4, blad_per_twijg = 9, twijg_m = 0.28, open = 0.28, kromming = 0.02, opgaand = 0.5, helderheid = 0.5 }
+spoorstraat = { naam = "plataan of esdoorn", zekerheid = "mogelijk", stam = "lime-tree", blad = "plane-tree", varianten = 5, stam_m = 0.13, kroonaanzet = 0.44, spits = 1.0, blad_m = 0.16, bladindex = 3.0, blad_per_twijg = 6, twijg_m = 0.34, bladhoek = 65, steel = 0.4, hangend = 0.25, open = 0.26, opgaand = 0.4, helderheid = 0.5, steunpaal_m = [-0.27, 0.0, 1.9] }
+spoorstraat_oost = { naam = "plataan of esdoorn", zekerheid = "mogelijk", stam = "lime-tree", blad = "plane-tree", varianten = 3, stam_m = 0.13, kroonaanzet = 0.36, spits = 0.8, blad_m = 0.16, bladindex = 3.0, blad_per_twijg = 6, twijg_m = 0.34, bladhoek = 65, steel = 0.4, hangend = 0.25, open = 0.24, opgaand = 0.4, helderheid = 0.5 }
+bosstrook = { naam = "plataan", zekerheid = "mogelijk, esdoorn of kastanje kan ook", stam = "plane-tree", blad = "plane-tree", varianten = 4, stam_m = 0.38, kroonaanzet = 0.26, spits = 0.2, blad_m = 0.18, bladindex = 5.0, blad_per_twijg = 7, twijg_m = 0.45, bladhoek = 65, steel = 0.4, hangend = 0.25, open = 0.12, helderheid = 0.4 }
+hoteltuin = { naam = "linde", zekerheid = "waarschijnlijk, iep kan ook", stam = "lime-tree", blad = "lime-tree", varianten = 4, stam_m = 0.42, kroonaanzet = 0.22, spits = 0.1, blad_m = 0.095, bladindex = 6.0, blad_per_twijg = 9, twijg_m = 0.34, steel = 0.4, hangend = 0.25, open = 0.06, helderheid = 0.38 }
+robinia = { naam = "robinia", zekerheid = "waarschijnlijk", stam = "lime-tree", blad = "ash-tree", varianten = 1, stam_m = 0.40, kroonaanzet = 0.30, blad_m = 0.060, bladindex = 2.6, blad_per_twijg = 11, twijg_m = 0.26, bladhoek = 75, paren = true, hangend = 0.05, open = 0.34, kromming = 0.09, scheef_graden = 5.0, helderheid = 0.34 }
+
+# E2. Struiksoorten, op dezelfde manier afgeleid. Geen bron noemt een soort. Zie dossier E2, Struiksoorten.
+[omgeving.struiksoorten]
+bronnen = ["GN5833", "GN5834", "GN5835", "HUA beeldbank 809779", "F58063"]
+methode = """
+Naald of blad, groenblijvend of kaal (GN5835 is in de winter genomen), en de omtrek op
+GN5833, GN5834 en 809779. vorm is het profiel van de voet tot de top. Plaats, straal en
+hoogte staan per struik onder [omgeving.plantsoenen]. bladindex, bobbel, openheid en kleur
+zijn keuzes, bijgesteld op dezelfde foto's. De modellen zijn van vinish.dev (CC BY 4.0),
+zie modellen/struiken/LICENTIE.md. Voor de pluim in de vijver is geen model gebruikt.
+"""
+betrouwbaarheid = "C"
+kegel = { naam = "kegelvormige conifeer", zekerheid = "waarschijnlijk, soort onbekend", vorm = "kegel", stam = "juniper", blad = "juniper", varianten = 5, blad_m = 0.15, bladindex = 22.0, blad_per_twijg = 5, twijg_m = 0.14, bladhoek = 45.0, opgaand = 0.55, hangend = 0.0, open = 0.04, bobbel = 0.75, verzadiging = 0.80, helderheid = 0.60, zak = 1.6, tint = 0.465 }
+taxus = { naam = "taxus", zekerheid = "waarschijnlijk", vorm = "koepel", stam = "berry-bush", blad = "yew-tree", varianten = 2, blad_m = 0.105, bladindex = 11.0, blad_per_twijg = 8, twijg_m = 0.22, bladhoek = 50.0, opgaand = 0.35, hangend = 0.05, open = 0.06, bobbel = 1.3, verzadiging = 0.80, helderheid = 0.85, zak = 1.45 }
+wintergroen = { naam = "rododendron of laurierkers", zekerheid = "mogelijk", vorm = "koepel", stam = "berry-bush", blad = "berry-bush", varianten = 2, blad_m = 0.105, bladindex = 6.5, blad_per_twijg = 8, twijg_m = 0.16, bladhoek = 62.0, opgaand = 0.35, open = 0.05, bobbel = 1.0, verzadiging = 0.75, helderheid = 0.90, zak = 1.4 }
+heester = { naam = "bladverliezende heester", zekerheid = "waarschijnlijk, soort onbekend", vorm = "koepel", stam = "berry-bush", blad = "tall-privet-hedge", varianten = 2, blad_m = 0.060, bladindex = 6.0, blad_per_twijg = 9, twijg_m = 0.26, bladhoek = 50.0, opgaand = 0.45, open = 0.10, bobbel = 1.2, verzadiging = 0.62, helderheid = 0.60, zak = 1.3 }
+jeneverbes = { naam = "breed uitgroeiende jeneverbes", zekerheid = "mogelijk", vorm = "schotel", stam = "berry-bush", blad = "juniper", varianten = 2, blad_m = 0.15, bladindex = 7.0, blad_per_twijg = 6, twijg_m = 0.28, bladhoek = 40.0, opgaand = 0.15, hangend = 0.05, open = 0.12, bobbel = 1.6, verzadiging = 0.75, helderheid = 0.54, tint = 0.468 }
+roos = { naam = "klimroos, voet", zekerheid = "waarschijnlijk", vorm = "koepel", stam = "berry-bush", blad = "tall-privet-hedge", varianten = 4, blad_m = 0.042, bladindex = 6.0, blad_per_twijg = 7, twijg_m = 0.20, opgaand = 0.9, open = 0.12, bobbel = 1.6, verzadiging = 0.62, helderheid = 0.55 }
+slinger = { naam = "klimroos, slinger", zekerheid = "waarschijnlijk", blad = "tall-privet-hedge", slinger_m = 0.085, twijgen_per_m = 170, blad_m = 0.036, blad_per_twijg = 5, twijg_m = 0.11, verzadiging = 0.62, helderheid = 0.55 }
+perkplant = { naam = "lage perkplanten", zekerheid = "soort onbekend", vorm = "koepel", stam = "berry-bush", blad = "tall-privet-hedge", varianten = 6, blad_m = 0.048, bladindex = 3.6, blad_per_twijg = 7, twijg_m = 0.14, opgaand = 0.7, open = 0.10, bobbel = 1.5, verzadiging = 0.66, helderheid = 0.62 }
+noordeiland = { naam = "loofboom of grote heester met een kroon tot bijna op de grond", zekerheid = "soort onbekend", vorm = "schotel", stam = "berry-bush", blad = "elm-tree", varianten = 1, blad_m = 0.070, bladindex = 11.0, blad_per_twijg = 9, twijg_m = 0.30, hangend = 0.25, open = 0.05, bobbel = 0.8, opgaand = 0.05, helderheid = 0.23, zak = 1.3 }
+conifeer_slank = { naam = "slanke, spitse conifeer", zekerheid = "conifeer vrij zeker; levensboom of schijncipres mogelijk", vorm = "kegel", stam = "juniper", blad = "juniper", varianten = 6, blad_m = 0.13, bladindex = 26.0, blad_per_twijg = 5, twijg_m = 0.11, bladhoek = 40.0, opgaand = 0.85, hangend = 0.0, open = 0.03, bobbel = 0.6, verzadiging = 0.80, helderheid = 0.62, zak = 1.6, tint = 0.468 }
+conifeer_breed = { naam = "brede, dichte conifeer", zekerheid = "conifeer vrij zeker; taxus of schijncipres mogelijk", vorm = "ei", stam = "juniper", blad = "yew-tree", varianten = 1, blad_m = 0.105, bladindex = 27.0, blad_per_twijg = 8, twijg_m = 0.20, bladhoek = 50.0, opgaand = 0.35, hangend = 0.10, open = 0.02, bobbel = 0.7, verzadiging = 0.78, helderheid = 0.62, zak = 1.5 }
+pluim = { naam = "pol met lange sprieten", zekerheid = "mogelijk", blad = "tall-privet-hedge", sprieten = 900, blad_m = 0.026, varianten = 1, verzadiging = 0.45, helderheid = 1.20 }
+
+# E2. Gras met losse sprieten, alleen in de renderscène (bouwlib/omgeving/gras.py).
+[omgeving.gras]
+bronnen = ["GN5834"]
+methode = """
+Maaibanen op GN5834, rechtgezet op het gras: 0,50 m breed, evenwijdig aan de as van het
+middenplantsoen (binnen 1,5°), in het eerste vak van s -2 tot 24 m. Lichte en donkere
+banen wisselen op elke halve meter. Op 809779 is dezelfde afstand hooguit zwak te
+zien (1,04 m per twee banen, zwakker dan de ruis); dat telt niet als tweede bron. In
+het tweede vak, de hoteltuin en het zuidplantsoen zijn geen banen te zien. Dat de
+sprieten om en om liggen is afgeleid: zo ontstaan maaibanen. Grashoogte, dichtheid, sprietbreedte en kleur zijn geschat:
+kort gemaaid gazon, foto's zwart-wit.
+"""
+betrouwbaarheid = "C"
+maaibaan_m = 0.5
+maaivak_s_m = [-2.0, 24.0]                                 # langs de as van het middenplantsoen
+maaivak_u_m = [-5.5, 5.5]                                  # dwars op de as, tussen de perken
+maai_helling_graden = 23.0                                 # bijgesteld op het verschil tussen de banen op GN5834
+hoogte_m = 0.045
+sprieten_per_m2 = 14000
+spriet_breedte_m = 0.0034
+dor = 0.07                                                 # deel dorre sprieten
+varianten = 4
+kleur_donker = [0.026, 0.053, 0.013]
+kleur_licht = [0.092, 0.132, 0.038]
+kleur_dor = [0.200, 0.165, 0.080]
+
+# E2. Plantsoenen in het peiljaar. Hoeken als [X, Y, afrondingsstraal] in m, tegen de klok in.
+[omgeving.plantsoenen]
+bronnen = ["HUA beeldbank 809779", "F58063", "Gemeente Nijmegen luchtfoto 1936", "HUA 959-3201", "Gelders Archief 0039-12798-0002"]
+methode = """
+809779 en F58063 (dezelfde opname als HUA beeldbank 161887) samen vereffend
+met de luchtfoto van 1936 en rechtgezet op straatpeil. 17 punten van
+het gebouw en 14 punten op de grond, restfout 0,7 m of minder op de grond.
+De luchtfoto draait daarbij 2,4° ten opzichte van de lengteas van 14°.
+Zie dossier E2 voor de camera's, de ijkpunten en de vergelijking met 1892.
+Hoogten van gras, hek en heesters zijn schattingen, tenzij hieronder genoemd.
+"""
+betrouwbaarheid = "C"
+gras_boven_stoep_m = 0.04
+
+# E2.1. De schuine zijde loopt evenwijdig aan het tramspoor (-33,6°).
+[omgeving.plantsoenen.zuid]
+bronnen = ["HUA beeldbank 809779", "F58063", "Gemeente Nijmegen luchtfoto 1936", "HUA 959-3201"]
+methode = """
+Band en grasranden op 809779 en F58063, controle op de luchtfoto van 1936.
+Het blad van 1892 toont hier nog een rechthoek van circa 70 × 36 m; het
+plantsoen is later verkleind voor het tramspoor. Voetpunten en hoogten van de
+populieren uit de beeldhoogte op 809779: 8,8 tot 12,4 m. Het donkere, gladde
+vlak met scherpe rand is gelezen als vijver met een pluim in het midden.
+"""
+betrouwbaarheid = "B"
+band_m = [[-83.0, -10.1, 5.0], [-83.0, -45.6, 5.0], [-41.9, -45.6, 5.5], [-41.9, -25.0, 5.0], [-64.5, -10.1, 3.0]]
+gazons_m = [
+  [[-79.8, -12.9, 1.2], [-79.8, -33.6, 2.6], [-73.8, -31.0, 6.0], [-64.6, -19.4, 9.0], [-61.0, -14.9, 0.8], [-64.0, -12.9, 0.8]],
+  [[-58.0, -17.4, 2.6], [-63.6, -22.2, 8.0], [-67.4, -27.4, 6.0], [-73.4, -32.6, 1.2], [-73.4, -42.8, 0.8], [-44.1, -42.8, 3.5], [-44.1, -26.0, 4.0]],
+]
+# Het grind loopt iets door onder het hogere gras.
+pad_m = [[-79.4, -32.6], [-73.8, -30.0], [-69.8, -26.0], [-65.6, -20.0], [-62.2, -15.6], [-61.8, -14.0], [-56.4, -17.6], [-58.2, -19.4], [-62.4, -23.0], [-66.4, -28.0], [-73.4, -33.6], [-78.0, -35.4]]
+vijver_m = [[-56.6, -23.6, 1.8], [-60.3, -24.6, 2.0], [-60.0, -29.8, 1.6], [-61.2, -33.8, 1.2], [-57.2, -34.4, 1.2], [-56.0, -30.8, 1.0], [-52.9, -29.4, 1.8], [-52.8, -24.6, 2.2]]
+pluim_m = [-57.5, -27.7, 1.1, 1.5]                         # X, Y, straal, hoogte; teruggerekend uit 809779
+populieren_m = [[-77.3, -16.3, 9.8], [-76.6, -14.0, 9.4], [-75.4, -18.2, 12.4], [-74.3, -16.4, 9.5], [-75.2, -13.3, 8.8]]
+bomen_m = [[-72.2, -19.0, 4.8, 1.7, "singel"]]             # X, Y, hoogte, kroonstraal, soort
+kegels_m = [[-72.7, -42.0, 3.7, 0.75], [-72.8, -40.5, 2.6, 0.62]]   # X, Y, hoogte, straal; achter het wachtlokaal
+# X, Y, straal, hoogte, soort. Teruggerekend uit de omtrek van elke struik op 809779, met een koepel als vorm.
+heesters_m = [
+  [-77.6, -29.9, 1.2, 1.4, "wintergroen"], [-58.0, -19.6, 0.8, 1.3, "taxus"], [-65.2, -15.9, 0.9, 2.2, "taxus"],
+  # Groep tussen de vijver en het wachtlokaal
+  [-71.6, -33.9, 1.7, 3.6, "heester"], [-69.3, -36.0, 1.4, 2.9, "taxus"], [-63.8, -32.1, 1.35, 2.4, "heester"], [-64.2, -34.7, 1.45, 2.0, "wintergroen"],
+  [-63.2, -36.5, 1.65, 1.1, "jeneverbes"], [-68.9, -39.4, 1.3, 3.2, "taxus"], [-66.6, -40.6, 1.65, 2.3, "heester"], [-68.7, -41.4, 0.8, 1.3, "wintergroen"],
+  [-72.3, -37.0, 1.3, 2.3, "wintergroen"],
+  # Aan de andere kant van de vijver
+  [-56.0, -31.9, 1.0, 1.2, "wintergroen"], [-54.1, -32.5, 1.0, 1.3, "heester"], [-57.0, -35.5, 1.5, 0.8, "jeneverbes"],
+  # Noordoosthoek, binnen het witte hekje
+  [-45.8, -36.5, 0.8, 1.2, "wintergroen"], [-45.6, -38.5, 1.25, 1.4, "wintergroen"], [-48.7, -38.9, 1.2, 1.8, "wintergroen"], [-47.9, -40.7, 1.15, 1.4, "wintergroen"],
+]
+hekje_m = [[-56.0, -42.6], [-47.6, -42.6], [-45.2, -41.6], [-44.2, -39.4], [-44.2, -34.4]]
+hekje_hoogte_m = 0.5
+
+# E2.2. Maten in een eigen assenstelsel: s langs de as vanaf het hart van de ronde kop, u dwars (+ = naar het Oranje Hotel).
+[omgeving.plantsoenen.midden]
+bronnen = ["HUA beeldbank 809779", "Gemeente Nijmegen luchtfoto 1936", "GN5834", "GN5833", "F58063", "HUA 959-3201", "Gelders Archief 0039-12798-0002"]
+methode = """
+Kop en eerste vak op 809779, het vervolg op de luchtfoto van 1936. De as wijkt
+8,9° af van de loodlijn op de voorgevel. In 1892 begon het plantsoen bij
+Y -64 m en was het circa 26 m breed; in de jaren dertig ligt de kop ruim 22 m
+verder van het station. Indeling van de perken, kegels en het ronde perk in
+het tweede vak uit GN5834 en GN5833. Boomhoogte 6,5 m uit de beeldhoogte op 809779.
+Bomen: voeten en boomspiegels op 809779, tussenafstand 9,9 m, de verste op de luchtfoto van 1936.
+"""
+betrouwbaarheid = "B"
+hart_m = [-30.6, -96.35]
+as_graden = -81.14
+halve_breedte_gras_m = 8.05
+halve_breedte_band_m = 11.5
+kop_band_m = 10.0
+stroken_u_m = [10.05, 11.3]                                # tussen pad en band
+vakken_s_m = [[0.0, 30.8], [35.3, 51.4], [55.8, 85.0]]
+stroken_s_m = [[2.7, 30.4], [35.4, 51.2], [55.9, 85.0]]
+bomen_links_s_m = [8.4, 18.3, 28.3, 38.2, 48.1, 58.0, 67.9, 77.8]
+bomen_rechts_s_m = [8.0, 17.9, 27.8, 37.7, 47.6, 57.5, 67.4, 77.3]
+boom_hoogte_m = 6.5
+boom_straal_m = 1.35
+boom_soort = "singel"
+kegel_s_m = [1.2, 15.8, 29.6, 57.0, 71.0]
+kegel_maat_m = [2.2, 0.6]                                  # hoogte, straal: uit de beeldmaat op GN5834, controle op GN5833
+perken_s_m = [[2.4, 12.6], [18.0, 28.0], [58.6, 68.6], [73.4, 83.4]]
+perk_breedte_m = 1.3
+perkplant_m = [0.24, 0.17, 0.50]                           # hoogte, straal, steek; lage, losse planten op GN5834, geschat
+randplant_m = [0.50, 0.32, 0.50]                           # idem in het dwarsperk, daar dichter en hoger
+bloemperk_m = [-1.65, 2.45]                                # s van het ronde perk in de kop, straal
+eindperk_s_m = [28.0, 29.8]
+rond_perk_m = [43.35, 2.2]                                 # s en straal, tweede vak, met vaas
+
+# E2.3. Het perceel is op 959-3201 nog "Bebouwd terrein". Het hotel met tuin is jonger dan het blad.
+[omgeving.plantsoenen.oranje_hotel]
+bronnen = ["HUA beeldbank 809779", "F58063", "GN5834", "GN5835", "F91508", "F45954", "Gemeente Nijmegen luchtfoto 1936"]
+methode = """
+Hek, pad en ovaal gazon op 809779 en F58063, die hier tot op 0,5 m gelijk zijn.
+Uiterlijk van hek, poort en rozenslingers uit GN5835 en GN5834. Hoogte van het
+hek en de poort geschat naar de voetgangers op die foto's. Het hotel zelf en de
+letters op de poort zijn weggelaten. Hekbomen: voet op 809779 en F58063. Hoge bomen: GN5834
+en 809779 samen, op circa 2 m; drie voeten gaan schuil achter stoelen en struiken (C).
+"""
+betrouwbaarheid = "B"
+perceel_m = [[-11.06, -66.5], [-3.6, -118.0], [33.0, -118.0], [30.9, -97.6], [13.8, -73.9], [9.1, -74.3], [5.9, -66.5]]
+gazons_m = [
+  [[5.9, -66.5, 0.0], [-11.06, -66.5, 0.0], [-6.05, -103.6, 0.0], [-1.7, -103.6, 0.0], [-4.7, -92.6, 10.0], [-7.2, -81.5, 8.0], [-4.9, -69.9, 3.5], [2.4, -70.1, 3.6], [8.6, -76.3, 0.9], [8.9, -74.2, 0.0]],
+  [[-4.0, -82.0, 10.0], [-1.6, -101.5, 4.5], [13.4, -101.5, 5.0], [14.3, -91.5, 8.0], [10.6, -82.2, 16.0], [1.4, -71.9, 3.2], [-3.0, -73.4, 2.2]],
+]
+kuip_m = [7.0, -95.2]
+bloemperk_m = [3.85, -85.0, 4.6, 2.9, -68.0]               # hart, halve assen, richting
+kleine_perken_m = [[-6.2, -69.3, 2.0, 0.6, 50.0], [4.4, -68.6, 1.7, 0.6, -20.0]]
+rozen_buiten_m = [[-6.7, -83.6], [-6.5, -78.0], [-5.8, -74.2], [-4.2, -71.4], [-1.2, -70.2], [2.0, -71.4], [5.6, -74.4], [7.9, -75.8]]
+rozen_binnen_m = [[-2.2, -92.5], [-3.6, -85.0], [-3.5, -78.4], [-2.6, -74.4], [-0.5, -72.8], [2.6, -74.6], [7.0, -78.8], [10.8, -83.8], [13.0, -88.4], [14.0, -92.6]]
+rozen_steek_m = 2.35
+rozen_hoogte_m = 1.1
+hekken_m = [[[9.1, -74.3], [5.9, -66.5], [-11.06, -66.5], [-8.2, -86.2], [-5.9, -103.9]], [[13.8, -73.9], [30.9, -97.6]]]
+hek_hoogte_m = 0.95
+hek_spijl_m = 0.16
+poort_m = [[9.1, -74.3], [13.8, -73.9]]
+poort_hoogte_m = 2.3
+bomen_m = [
+  # Jonge bomen langs het hek: voet uit 809779 en F58063
+  [-8.6, -68.7, 5.0, 1.6, "singel"], [-8.5, -75.4, 5.0, 1.6, "singel"], [-8.0, -85.4, 4.5, 1.3, "singel"],
+  # De hoge bomen: de stammen op GN5834 teruggerekend naar de grond, de kronen passend op GN5834 en 809779 samen.
+  # Voet van de tweede, derde en vierde linde gaat schuil achter stoelen en struiken (C)
+  [-4.9, -106.0, 12.3, 3.2, "robinia"],
+  [4.1, -108.5, 14.5, 4.8, "hoteltuin"], [2.6, -115.0, 15.5, 4.8, "hoteltuin"], [0.4, -107.3, 13.5, 4.6, "hoteltuin"], [-3.2, -117.5, 12.5, 4.6, "hoteltuin"],
+]
+# X, Y, straal, hoogte, soort. Plaats en straal uit de omtrek op 809779
+heesters_m = [
+  # Strook langs de singel. Hoogte uit 809779, controle op GN5834
+  [-8.3, -87.6, 0.65, 1.7, "taxus"], [-7.3, -88.5, 0.9, 2.4, "taxus"], [-7.3, -90.5, 1.0, 2.9, "heester"], [-6.2, -91.6, 1.1, 3.7, "heester"],
+  [-6.7, -94.0, 1.15, 3.0, "heester"], [-5.0, -95.8, 1.5, 2.4, "wintergroen"], [-6.5, -97.6, 0.9, 1.3, "wintergroen"], [-4.8, -98.6, 1.1, 2.0, "heester"],
+  [-0.9, -96.3, 1.0, 1.8, "heester"],
+  # Rij links van de poort, langs de Spoorstraat. GN5835 (1935) geeft 2,6 tot 3,3 m voor de bovenkant van de rij; de smalle struiken ertussen zijn lager.
+  # Groenblijvend, want op GN5835 in de winter vol in blad. De laatste twee zijn doorgetrokken (C).
+  [15.9, -77.5, 1.3, 2.7, "taxus"], [17.0, -79.1, 1.4, 3.1, "taxus"], [18.1, -81.2, 1.05, 2.6, "heester"], [19.6, -83.2, 1.3, 3.0, "taxus"],
+  [20.6, -85.0, 0.8, 2.4, "heester"], [21.4, -86.1, 0.8, 2.6, "heester"], [22.4, -87.3, 1.3, 3.1, "taxus"], [23.6, -88.9, 1.3, 3.0, "taxus"],
+  [25.2, -91.0, 1.4, 3.0, "taxus"], [26.9, -93.4, 1.4, 2.9, "taxus"],
+]
+
 [omgeving.plein_rijbaan]
 bronnen = ["HUA 959-3201", "HUA beeldbank 809779", "F67796", "F58063", "GN8179", "GN8177", "F33007"]
 methode = """
@@ -704,34 +953,54 @@ voor de hele rijbaan, zonder afzonderlijk kleurvlak. Zie dossier E1.
 betrouwbaarheid = "C"
 materiaal = "kassei"
 
-# Schuine halte langs het eiland. Hartlijnen tussen de rails op 809779.
-# De boog aan de zuidkant verdwijnt deels achter bomen.
+# E4.1 Sporen naar de toestand van 1935. De rails zijn op de luchtfoto's gevolgd en daarna benaderd met
+# rechte stukken en bogen. Dossier E4.1 geeft de rest per spoor en de vergelijking met 1919.
 [[omgeving.sporen]]
-bronnen = ["HUA beeldbank 809779", "F58063", "SS-schaaltekening 1919"]
-methode = "Hoek en ligging uit de rechte rails langs het eiland op 809779. Bogen en uiteinden geschat, zie E1."
-betrouwbaarheid = "C"
-begin_m = [-90.0, 4.81]
-richting_graden = 0.0
-stukken = [["recht", 9.0], ["boog", 18.0, -33.6], ["recht", 90.0], ["boog", 38.0, -28.4], ["recht", 86.0]]
+naam = "Stadstram, binnenste spoor"
+bronnen = ["HUA beeldbank 809779", "F58063", "GN5834", "Gemeente Nijmegen luchtfoto 1936"]
+methode = """
+Rails om de 0,25 m gevolgd op 809779 en F58063, teruggerekend op z = 0 en gepast
+met rechte stukken en bogen: rest 0,08 m, hoogstens 0,26 m. Op het plein ligt de lijn midden
+tussen de twee foto's, die daar hoogstens 1,3 m verschillen. In de Spoorstraat en op de singel
+volgt hij F58063: de luchtfoto van 1936 valt daar samen met F58063, niet met de beeldrand van
+809779. Gemeten van Y = -150 tot (42; -100), daarbuiten recht doorgetrokken (C).
+"""
+betrouwbaarheid = "B"
+begin_m = [-36.17, -171.0]
+richting_graden = 95.19
+stukken = [["recht", 38.09], ["boog", 346.03, 3.85], ["boog", 214.19, -5.23], ["boog", 34.3, -127.07], ["boog", 64.25, -22.41], ["recht", 113.7]]
 
 [[omgeving.sporen]]
-bronnen = ["HUA beeldbank 809779", "F58063", "GN8177"]
-methode = "Tweede spoor naast het eerste op circa 3 m hartafstand. Splitsing en bogen benaderd op 809779."
-betrouwbaarheid = "C"
-begin_m = [-56.0, -8.19]
-richting_graden = -33.6
-stukken = [["boog", 17.0, -24.0], ["boog", 17.0, 24.0], ["recht", 58.5], ["boog", 35.0, -28.4], ["recht", 86.0]]
-
-# De twee verder gelegen sporen uit ronde 11.
-[[omgeving.sporen]]
-begin_m = [-171.0, -53.58]
-richting_graden = 0.0
-stukken = [["recht", 342.0]]
+naam = "Stadstram, buitenste spoor"
+bronnen = ["HUA beeldbank 809779", "F58063", "GN5834", "Gemeente Nijmegen luchtfoto 1936"]
+methode = "Als het binnenste spoor: rest 0,08 m, hoogstens 0,22 m. Hartafstand 2,6 tot 3,0 m. Voorbij Y = -150 en (44; -99) doorgetrokken (C)."
+betrouwbaarheid = "B"
+begin_m = [-38.65, -171.0]
+richting_graden = 95.19
+stukken = [["boog", 826.1, 1.44], ["recht", 56.18], ["boog", 42.1, -24.49], ["boog", 37.05, -111.26], ["boog", 83.98, -16.66], ["recht", 113.26]]
 
 [[omgeving.sporen]]
-begin_m = [-171.0, -57.34]
-richting_graden = 0.0
-stukken = [["recht", 136.8], ["boog", 38.76, -75.0], ["recht", 91.2]]
+naam = "Schuin spoor langs het tramhuisje"
+bronnen = ["HUA beeldbank 809779", "F58063", "F33007", "SS-schaaltekening 1919"]
+methode = """
+Zelfde meting: rest 0,12 m, hoogstens 0,30 m. Begint als kopspoor bij de stoep voor de
+linkervleugel en komt in de Spoorstraat samen met het buitenste stadsspoor. De laatste 10 m
+van de aansluiting is een vloeiende boog tussen de gemeten punten. De rijdraad erboven staat op
+GN8177. In 1919 heet dit spoor vermoedelijk "Gemeente tram".
+"""
+betrouwbaarheid = "B"
+begin_m = [-75.93, 5.62]
+richting_graden = -33.82
+stukken = [["recht", 99.88], ["boog", 57.21, -28.97], ["boog", 70.0, 7.13]]
+
+[[omgeving.sporen]]
+naam = "Omloopspoor bij de halte"
+bronnen = ["HUA beeldbank 809779"]
+methode = "Alleen op 809779 gevolgd: rest 0,02 m tot de aflezing. Ligt tot 2,7 m zuidelijk van het schuine spoor. De bus en zijn schaduw bedekken 10 m; daar vloeiend doorgetrokken."
+betrouwbaarheid = "B"
+begin_m = [-57.93, -6.39]
+richting_graden = -33.85
+stukken = [["boog", 40.37, -11.53], ["boog", 95.43, 11.71], ["recht", 16.63], ["boog", 86.12, 11.29], ["boog", 48.41, -11.13]]
 
 [licht]
 omschrijving = "Ochtend na regen: de bui trekt weg achter het gebouw, de lage zon breekt van links voor door en geeft strijklicht over de gevel (de voorgevel kijkt naar het oostzuidoosten). Vrije keuze, geen bron."
@@ -807,7 +1076,7 @@ schim_delen = ["hal", "tegels", "gewelf", "bogen", "zuilen", "loketten", "lambri
 uitzicht_px = 4096
 uitzicht_standpunt_m = [0.0, 4.6, 2.6]
 uitzicht_stops = -3.3
-uitzicht_delen = ["plein", "stoffering", "luifel", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
+uitzicht_delen = ["plein", "stoffering", "beplanting", "luifel", "douanegebouw", "bestelgoederengebouw", "ketelhuis"]
 # Het interieur in de kijker (interieur_web.glb): materiaal en licht gebakken, net als buiten.
 # Het volledige interieur tekent ruim 1,5 miljoen driehoeken; de grens van het prototype is 200.000.
 bak_samples_interieur = 128

@@ -1389,6 +1389,159 @@ pasproef. Webproef van het plein op 1024 px in 11 s, 1607 driehoeken voor
 het plein en 8 voor de omringende grond. Volgende stap is beoordeling van
 beide hoeken en de rijbaan in #93.
 
+### #71 · Tramsporen en bovenleiding (Claude Code, 22-12-2026)
+
+De tramsporen liggen nu zoals in 1935. De vier oude sporen zijn vervangen: twee
+rechte sporen uit ronde 11 die op geen foto uit 1935 of 1936 staan, en twee
+geschatte sporen langs de halte. Nieuw zijn het dubbelspoor van de stadstram, dat
+van de singel om de kop van het plein de Spoorstraat in draait, en het schuine
+spoor met omloopspoor langs het tramhuisje.
+
+De rails zijn om de 0,25 m gevolgd op 809779 en F58063 en daarna benaderd met
+rechte stukken en bogen. De rest is 0,02 tot 0,12 m, hoogstens 0,30 m. De
+spoorwijdte van 1,067 m past het best van alle maten tussen 0,95 en 1,435 m.
+De twee foto's verschillen onderling meer: tot 1,3 m op het plein, 2,2 m in de
+Spoorstraat en 1,5 m op de singel. Op het plein ligt het model ertussenin. In de
+Spoorstraat besliste de luchtfoto van 1936, die daar met F58063 samenvalt.
+
+Bijsturingen onderweg:
+- Eerst stond er geen rijdraad boven het schuine spoor, omdat ik het voor een
+  spoor van de Maas-Buurtspoorweg hield. De tekening van 1919 noemt het
+  vermoedelijk "Gemeente tram", en op GN8177 hangen de twee draden er zichtbaar
+  boven. Met de pleincamera uit E1 komen ze op 5,9 m uit. Dat was 6,38 m.
+- De masten waren 10,03 m hoog. Gemeten is 7,1 tot 9,0 m. Van de vijf oude
+  plaatsen klopte er één, die aan de overkant van de halte.
+- De vakwerkmast had kruisen; de foto's tonen één zigzag per zijde, een dichte
+  voet en een buis bovenin. De palen in de Spoorstraat zijn gladde buizen.
+- De groef lag aan de buitenkant van de rail en ligt nu aan de binnenkant.
+
+De keerlus van 1919 bestond in 1935 niet meer. F33007 uit 1930 toont nog een
+ander sporenplan met kruisingen; het plein is dus tussen 1930 en 1935 veranderd.
+Het model volgt 1935.
+
+Aannames (C): de doorgetrokken stukken voorbij de foto's, de meeste spandraden,
+de palen in de Spoorstraat en de breedte van railkop en groef. De wissels hebben
+geen tongen of puntstuk. De twee halte-eilandjes langs het dubbelspoor ontbreken
+nog; dat is bestrating en hoort bij E1 of E6.
+
+Blender 5.3.1 met Metal. Bouwen 4,8 s, renders 30 tot 80 s per beeld. 5.852
+driehoeken op detail 0, 1 en 2 (was 4.792, budget 15.000). Webproef geslaagd:
+220.639 driehoeken in totaal, tegen 219.871 op `main`.
+
+### #69 · Plantsoenen rond het Stationsplein (Claude Code, 22-12-2026)
+
+De drie plantsoenen en de bomen gebouwd. De tekening van 1892 (HUA
+959-3201) geeft hier een oudere toestand: het zuidplantsoen is later
+verkleind voor het tramspoor en het middenplantsoen ligt in de jaren
+dertig ruim 22 m verder van het station. De maten komen daarom van KLM
+809779, F58063 en de luchtfoto van 1936.
+
+Een camera die alleen op het gebouw was gepast, zat verderop op het plein
+3 tot 11 m mis. De twee KLM-foto's en de luchtfoto zijn daarom samen
+vereffend, met 17 punten op het gebouw en 14 op de grond. Daarna vallen
+de drie bronnen op de grond binnen 0,7 m samen. De luchtfoto draait
+daarbij 2,4° ten opzichte van de inleg uit E1. Camera's en controle staan
+in het [dossier E2](boom/E_omgeving/E2_plantsoenen/README.md). GN5834 is niet gebruikt voor de
+plaats en past achteraf op circa een halve meter.
+
+Bijgestuurd na de vergelijkingen: het pad in het zuidplantsoen en de
+oprit van het Oranje Hotel verlegd, de vijver kleiner gemaakt, de hoge
+bomen achter in de hoteltuin van 13 naar 16 m gebracht en het groen
+donkerder gemaakt. In het ovale perk ontbraken de planten door een
+fout in de vorm; dat is hersteld.
+
+De dertien bomen uit ronde 11 zijn vervallen: links ligt het
+goederenemplacement en rechts deels het postgebouw. Er staan nu 28 bomen
+op gemeten plekken. Hagen zijn er niet: op geen van de foto's is er een
+te zien. Kleuren, soorten en de vijver zijn interpretatie (C).
+
+Plantsoenen: 27.194 driehoeken op detail 2, budget 30.000. Webproef met
+kleine texturen: 235.739 driehoeken op het scherm. Zonder deze taak zijn
+dat er 219.871, dus de grens van 200.000 was al overschreden. De oude
+tramsporen lopen nog door de heesters van het hotel; #71 legt ze op hun
+plek. Blender 5.3.1 op Metal: bouw 4,9 s, beelden 32 tot 59 s, bakken
+144 s. Volgende stap is beoordeling van de drie plantsoenen.
+
+Nagekomen bij #74: de drie bomen op de oostelijke stoep van de Spoorstraat zijn 1,5 tot 2,0 m verplaatst, van de rijbaan af.
+De eerste plek kwam uit de schaduw op de luchtfoto van 1936. Op F58063 zijn de stamvoeten zelf te zien en
+die liggen achter de band die #74 daar heeft ingemeten.
+
+### #69 · Boomsoorten, boommodellen en plaatsing (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker zijn de soorten nagegaan en staan er
+boommodellen van derden in de renderscène. Geen bron noemt de soorten. Uit
+de foto's: Italiaanse populier in het zuidplantsoen (vrij zeker), iep of
+linde langs de singel, plataan of esdoorn in de Spoorstraat, plataan in de
+bosstrook, linde en één robinia in de hoteltuin. Alles C, zie de tabel in
+het [dossier E2](boom/E_omgeving/E2_plantsoenen/README.md).
+
+De modellen zijn van vinish.dev (CC BY 4.0). Hun bladkaarten waren van
+dichtbij als platen te zien. Ze zijn vervangen door losse bladeren op ware
+grootte. 28 vormen voor 56 bomen, elk met een eigen stand, maat en tint. De
+GLB en het webmodel houden de lichte bomen, omdat het webmodel al boven
+de grens van 200.000 driehoeken zit.
+
+De gebruiker zag een boom op de tramlijn. Er waren twee oorzaken. Deze
+branch heeft nog de geschatte sporen van vóór #71. Daarnaast stonden bomen
+echt verkeerd. Alle voeten zijn daarom opnieuw op vier foto's gelegd: de
+westrij van de singel stond circa 3 m mis, de bosstrook had twee rijen in
+plaats van één, de Spoorstraat west stond 0,3 tot 2,3 m te ver van het
+spoor en de robinia stond op het gazon. De bomen in de Spoorstraat zijn
+hoger geworden: 5,8 tot 8,0 m. Tegen de rails van #71 is de kleinste
+afstand nu 2,1 m.
+
+Bij de controle bleek ook de stoepband van #74 in de bocht naar de
+Spoorstraat te krap; die is op die branch bijgesteld.
+
+Bouw 9 s, waarvan bomen 4 s: 3,5 miljoen driehoeken. Webproef met kleine
+texturen: 234.833 driehoeken op het scherm. Heesters en kegels zijn nog
+eenvoudige vormen.
+
+### #69 · Struiken, kegels, rozen en perken (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker zijn ook de struiken en kegels nagegaan en
+vervangen door modellen, op dezelfde manier als de bomen. Geen bron noemt de
+soorten. Uit de foto's: kegelvormige coniferen langs de singel, taxus in de
+rij bij de poort (op GN5835 in de winter vol in blad), rododendron of
+laurierkers en bladverliezende heesters in het zuidplantsoen, klimrozen langs
+de paden van het hotel. Alles C, zie de tabel in het
+[dossier E2](boom/E_omgeving/E2_plantsoenen/README.md).
+
+De modellen zijn van vinish.dev (CC BY 4.0). Van elke struik is de omtrek op
+809779 teruggerekend naar plaats, straal en hoogte. De kegels langs de singel
+zijn slanker geworden: 1,2 m breed in plaats van 1,5. De perken hadden één
+ronde struik per meter en hebben nu lage, losse planten zoals op GN5834. Ook
+de perken in het tweede vak zijn nu beplant.
+
+Bij het plaatsen bleek het hek rechts van de poort fout. Het liep eerst 3,7 m
+langs het plein en dan pas naar achteren. Op GN5834 en GN5835 gaat het vanaf
+de poortpaal recht naar achteren. De rooilijn van #74 volgt dat hek en is op
+die branch mee aangepast.
+
+De GLB en het webmodel houden de lichte beplanting. Bouw 9 s: 1,6 miljoen
+driehoeken voor 67 vormen, 900 planten in beeld. Webproef: 235.299
+driehoeken op het scherm.
+
+### #69 · Gras met losse sprieten en maaibanen (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker is het gras uitgewerkt. Het was een vlak met
+kleurvlekken en oogde als tapijt. In de renderscène staan nu losse sprieten,
+ook langs de graskant en tot aan de rand van de perken. De GLB en het webmodel
+houden het vlak.
+
+GN5834 toont maaibanen in het eerste vak van het middenplantsoen. Ze zijn op
+de foto gemeten: 0,50 m breed, evenwijdig aan de as. In het model liggen de
+sprieten per baan de andere kant op, waardoor de strepen vanzelf ontstaan. In het
+eerste ontwerp was het verschil tussen de banen te groot; dat is bijgesteld
+op de foto. Hoogte, dichtheid en kleur zijn geschat (C).
+
+De aarde in de perken heeft nu ook structuur. Voor het noordeiland (#70) zijn vier
+plantsoorten toegevoegd; het gras daar krijgt dezelfde sprieten.
+
+Bouw 13 s, waarvan gras 4 s: 40 stukken gras met samen 0,4 miljoen
+driehoeken, bijna 34.000 keer geplaatst op 2.573 m². De GLB en het webmodel zijn
+niet zwaarder geworden. Volgende stap is beoordeling van het gras.
+
 ### #70 · Noordeiland met gebouw (Claude Code, 22-12-2026)
 
 Het eiland voor de noordvleugel gebouwd, met het lage paviljoen, het
