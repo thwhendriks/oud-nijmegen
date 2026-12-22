@@ -31,10 +31,21 @@ class Bouwer:
         self.v = None
         self.detail = detail  # 0 = volume, 1 = gevel, 2 = alles
         self.na_objecten = []  # wat er nog moet gebeuren als de objecten er zijn, zoals een UV-laag
+        self.vormen = {}       # vormen die vaker voorkomen, zoals een kapspant: één gaas, veel plaatsen
+        self.plaatsen = []     # (naam van het object, vorm, matrix); de naam begint met het bouwdeel en een punt
 
     def kies(self, naam):
         self.v = self.delen.setdefault(naam, [])
         return self
+
+    def vorm(self, naam):
+        """De vlakken hierna horen bij een vorm die met plaats() op zijn plek komt."""
+        self.v = self.vormen.setdefault(naam, [])
+        return self
+
+    def plaats(self, naam, vorm, matrix):
+        """Zet een vorm neer als eigen object met een gedeeld gaas, bijvoorbeeld perronzijde.spant_01."""
+        self.plaatsen.append((naam, vorm, matrix))
 
     def merk(self):
         return len(self.v)

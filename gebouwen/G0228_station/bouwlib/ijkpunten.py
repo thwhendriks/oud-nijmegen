@@ -67,4 +67,19 @@ def punten(D):
         ins = (p["hoogte_nok_m"] - p["hoogte_goot_m"]) / math.tan(math.radians(p["dakhelling_graden"]))
         P[f"{code}.nok_voor"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"] - 0.3 + ins, p["hoogte_nok_m"])
         P[f"{code}.nok_achter"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"] + p["diepte_m"] + 0.3 - ins, p["hoogte_nok_m"])
+    P.update(_perronkap(D["perronzijde"]))
+    return P
+
+
+def _perronkap(p):
+    """Punten op de spanten van de hoge kap, per x: het oor bij de trekstang aan de gevelkant en het kapiteel in rij 1."""
+    kap = next((k for k in p["kappen"] if k["naam"] == "hoofdperron"), None)
+    if not kap or "spant" not in kap:
+        return {}
+    sp, peil = kap["spant"], p["peil_z_m"]
+    y = p["y_gevel_m"] + kap["as_oost_uit_gevel_m"]
+    P = {}
+    for x in kap["spant_x_m"]:
+        P[f"kap.oor_{x:.0f}"] = (x, y + sp["pen_m"][0] + sp["oor_straal_m"], peil + sp["pen_m"][1])
+        P[f"kap.kapiteel_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"], peil + sp["west"]["been_onder_m"][1])
     return P
