@@ -109,38 +109,34 @@ def leeuw(B, plaats):
 
     def bol(x, y, z, rx, ry, rz):
         n = 12
-        for q in range(1):
-            randen = [[plaats((x+max(.001, cos(t))*rx*cos(j*2*pi/n), y+max(.001, cos(t))*ry*sin(j*2*pi/n), z+rz*sin(t)))
-                       for j in range(n)] for t in [i*pi/8 for i in range(-4, 5)]]
-            huid(B, randen)
+        huid(B, [[plaats((x+max(.001, cos(t))*rx*cos(j*2*pi/n), y+max(.001, cos(t))*ry*sin(j*2*pi/n), z+rz*sin(t)))
+                  for j in range(n)] for t in [i*pi/8 for i in range(-4, 5)]])
 
-    # Nek en borst: een S van de halsring naar de hoek van de plaat.
-    streng([(0, .275, -.62), (0, .305, -.55), (0, .34, -.47), (0, .365, -.39), (0, .37, -.30), (0, .36, -.22)],
-           [.045, .062, .08, .09, .085, .06])
-    bol(0, .415, -.30, .068, .075, .062)                 # schedel
+    # Nek en borst: een S van de halsring naar de hoek van de plaat, los van de kelk.
+    streng([(0, .285, -.62), (0, .33, -.56), (0, .365, -.48), (0, .375, -.40), (0, .36, -.31), (0, .345, -.22)],
+           [.04, .055, .07, .08, .085, .06])
+    bol(0, .42, -.295, .075, .08, .066)                  # schedel
     for k in (-1, 1):
-        bol(k*.024, .487, -.325, .03, .046, .027)        # snuit, twee helften
-        bol(k*.05, .445, -.345, .026, .04, .032)         # wang
-        bol(k*.068, .385, -.255, .02, .016, .026)        # oor
-        streng([(k*.012, .487, -.272), (k*.04, .478, -.262), (k*.066, .445, -.28)], [.012, .016, .009])  # wenkbrauw
-    bol(0, .525, -.312, .021, .017, .014)                # neus
-    streng([(0, .43, -.262), (0, .475, -.268), (0, .52, -.298)], [.022, .021, .012])
-    bol(0, .462, -.418, .034, .05, .017)                 # onderkaak
-    bol(0, .497, -.408, .026, .015, .014)
+        bol(k*.026, .505, -.315, .034, .054, .032)       # snuit, twee helften
+        bol(k*.058, .445, -.35, .028, .042, .04)         # wang
+        bol(k*.076, .385, -.235, .022, .016, .032)       # oor
+        streng([(k*.012, .498, -.258), (k*.044, .488, -.243), (k*.075, .445, -.268)], [.014, .02, .011])  # wenkbrauw
+    bol(0, .553, -.302, .024, .019, .017)                # neus
+    streng([(0, .43, -.24), (0, .49, -.252), (0, .545, -.288)], [.024, .024, .014])
+    bol(0, .465, -.448, .04, .055, .019)                 # onderkaak, wijd open
+    bol(0, .505, -.437, .03, .018, .018)
     for k in (-1, 1):
-        # Manen: lokken van het voorhoofd langs de wang naar de borst, met omgekrulde punten.
+        # Manen: zware lokken van het voorhoofd langs de wang naar de borst, met omgekrulde punten.
         for pad, d in (
-                ([(.03, .43, -.235), (.065, .405, -.235), (.092, .375, -.275), (.10, .355, -.325), (.108, .365, -.345)], .021),
-                ([(.07, .40, -.29), (.098, .375, -.34), (.10, .35, -.40), (.112, .355, -.43)], .023),
-                ([(.066, .415, -.35), (.085, .385, -.41), (.082, .35, -.47), (.096, .35, -.50)], .023),
-                ([(.045, .43, -.41), (.058, .39, -.47), (.055, .35, -.53), (.07, .345, -.555)], .022),
-                ([(.018, .445, -.435), (.022, .41, -.49), (.02, .365, -.55), (.03, .35, -.585)], .021)):
+                ([(.04, .42, -.215), (.085, .385, -.225), (.112, .35, -.285), (.108, .335, -.34), (.125, .35, -.36)], .027),
+                ([(.08, .39, -.31), (.108, .36, -.37), (.10, .345, -.43), (.118, .36, -.455)], .027),
+                ([(.066, .40, -.40), (.086, .375, -.46), (.076, .35, -.52), (.095, .36, -.545)], .026),
+                ([(.025, .43, -.47), (.03, .40, -.53), (.03, .36, -.575), (.045, .355, -.60)], .025)):
             pad = [(k*x, y, z) for x, y, z in pad]
             streng(pad, [d*.8]+[d]*(len(pad)-2)+[d*.45])
         # Bladkrul boven de kop, onder de hoek van de plaat.
-        streng([(k*.02, .36, -.24), (k*.03, .41, -.205), (k*.045, .465, -.185), (k*.06, .485, -.205), (k*.05, .47, -.22)],
-               [.03, .028, .022, .017, .01])
-    streng([(0, .36, -.23), (0, .43, -.20), (0, .50, -.182), (0, .52, -.20)], [.03, .03, .022, .01])
+        streng([(k*.03, .37, -.23), (k*.04, .43, -.20), (k*.055, .49, -.185), (k*.07, .505, -.21), (k*.05, .49, -.222)],
+               [.03, .03, .024, .018, .01])
 
 
 def kapiteel(zacht, strak):
@@ -162,30 +158,30 @@ def kapiteel(zacht, strak):
                     (s*.37, 0, -.15, .20, .20)], 20)
         # Console: loopt van de trommel taps toe naar de halsring en krult er als een tong overheen.
         randen = []
-        for z, uit, half, hol in ((-.225, .548, .172, .012), (-.262, .54, .165, .014), (-.31, .505, .15, .014),
-                                  (-.37, .452, .132, .012), (-.44, .395, .115, .008), (-.51, .352, .102, .002),
-                                  (-.575, .328, .095, -.004), (-.615, .322, .094, -.008), (-.655, .33, .095, -.008),
-                                  (-.69, .325, .096, -.008), (-.715, .30, .094, 0)):
-            b = min(.04, half*.32)
-            rand = [(.20, -half), (uit, -half), (uit+.012, -half+.008), (uit+.012, -half+b-.008), (uit-hol, -half+b),
-                    (uit-hol-.004, -half*.33), (uit-hol+.008, 0)]
+        for z, uit, half, b, hol in ((-.215, .556, .178, .058, .022), (-.255, .55, .172, .06, .026), (-.30, .522, .152, .06, .026),
+                                     (-.35, .478, .126, .056, .024), (-.40, .43, .104, .05, .018), (-.45, .388, .094, .044, .008),
+                                     (-.51, .355, .092, .036, -.004), (-.575, .335, .096, .03, -.010), (-.615, .33, .10, .03, -.012),
+                                     (-.655, .338, .10, .03, -.012), (-.69, .332, .098, .03, -.010), (-.715, .30, .095, .03, 0)):
+            m = half-b
+            rand = [(.20, -half), (uit-.012, -half), (uit+.010, -half+b*.28), (uit+.010, -half+b*.72), (uit-.006, -m),
+                    (uit-hol, -m*.92), (uit-hol-(.006 if hol < 0 else 0), -m*.45), (uit-hol+(.006 if hol < 0 else 0), 0)]
             rand += [(x, -y) for x, y in rand[-2::-1]]
             randen.append([(s*x, s*y, z) for x, y in rand])
         huid(strak, randen[::-1])
         for k in (-1, 1):
             # De randbanden krullen boven naar buiten, en onder de ring nog een keer klein.
-            krul(strak, (s*.50, k*.205, -.29), (-s*.55, k*.83, 0), .055, .055, .017, 1.4, pi, -1,
-                 [(s*.40, k*.115, -.43), (s*.455, k*.128, -.365), (s*.505, k*.14, -.32)])
+            krul(strak, (s*.515, k*.212, -.285), (-s*.55, k*.83, 0), .062, .062, .019, 1.45, pi, -1,
+                 [(s*.42, k*.088, -.42), (s*.47, k*.11, -.36), (s*.52, k*.138, -.315)])
             krul(strak, (s*.312, k*.122, -.685), (-s*.3, k, 0), .03, .045, .013, 1.2, pi, 1,
                  [(s*.327, k*.09, -.63)], 10)
-        for i in range(5):
-            z = -.262-.034*i
-            knop(strak, s*(.545-.030*i-.0035*i*i), 0, z, .012, .013-.0012*i, .012, 8)
+        for i, (x, z) in enumerate(((.532, -.245), (.522, -.28), (.50, -.312), (.473, -.342), (.444, -.37))):
+            knop(strak, s*x, 0, z, .014, .017-.002*i, .013, 8)
         # Korte tros onder de tong: drie lagen vruchten en een punt.
-        for z, r, m in ((-.745, .034, 3), (-.795, .036, 3), (-.84, .029, 2), (-.875, .024, 1), (-.90, .014, 1)):
+        for z, r, m in ((-.742, .030, 3), (-.80, .032, 3), (-.853, .027, 2), (-.893, .022, 1), (-.92, .012, 1)):
             for i in range(m):
-                y = (i-(m-1)/2)*r*1.45
-                knop(zacht, s*(.282-abs(y)*.25), y, z-abs(y)*.18, r*.95)
+                y = (i-(m-1)/2)*r*1.75
+                knop(zacht, s*(.285-abs(y)*.2), y, z-abs(y)*.12, r*.92)
+        buis(zacht, "snijwerk", [(s*.262, 0, -.70), (s*.262, 0, -.80), (s*.258, 0, -.90)], [.045, .036, .015], 8)
         # Onder de bogen een blad boven de ring en een lange rank eronder.
         for k in (-1, 0, 1):
             buis(zacht, "snijwerk", [(k*.025, s*.27, -.60), (k*.06, s*.30, -.50), (k*.10, s*.345, -.41),
@@ -223,29 +219,33 @@ def sluitsteen(zacht, strak):
         # Onderaan zwaait de rand naar buiten over de kraal.
         krul(strak, (.075, k*.30, -.615), (0, k, 0), .034, .07, .013, 1.25, pi, 1,
              [(.115, k*.262, -.50), (.095, k*.264, -.56)], 12)
-        # Ranken naast het masker.
-        krul(strak, (.20, k*.165, -.205), (.12, k, 0), .046, .04, .014, 1.35, -pi*.6, 1,
-             [(.185, k*.07, -.30), (.195, k*.11, -.265)], 12)
-        krul(strak, (.165, k*.175, -.385), (.12, k, 0), .056, .045, .015, 1.4, pi*.6, -1,
-             [(.17, k*.07, -.36), (.175, k*.115, -.335)], 12)
+        # Twee paar voluten naast het masker, de onderste het grootst.
+        krul(strak, (.205, k*.125, -.175), (.12, k, 0), .048, .045, .015, 1.35, pi, -1,
+             [(.185, k*.05, -.29), (.198, k*.066, -.225)], 12)
+        krul(strak, (.165, k*.178, -.40), (.12, k, 0), .068, .05, .017, 1.45, pi*.62, -1,
+             [(.185, k*.06, -.315), (.185, k*.105, -.318)], 12)
 
     def streng(pad, dikte):
         buis(zacht, "snijwerk", pad, dikte, 8)
 
-    # Masker: smal gezicht, zware wenkbrauwen, open mond onder een snor.
-    knop(zacht, .155, 0, -.30, .065, .075, .10, 12)
-    streng([(.205, 0, -.225), (.23, 0, -.27), (.245, 0, -.32)], [.016, .018, .022])
-    knop(zacht, .17, 0, -.425, .045, .042, .026)
+    # Masker: lang gezicht met zware wenkbrauwen en een open bek boven het blad.
+    knop(zacht, .165, 0, -.31, .062, .07, .095, 12)
+    streng([(.205, 0, -.225), (.235, 0, -.28), (.255, 0, -.345)], [.018, .021, .026])
+    knop(zacht, .175, 0, -.455, .05, .046, .022)
     for k in (-1, 1):
-        streng([(.215, k*.008, -.235), (.215, k*.04, -.222), (.185, k*.078, -.245)], [.014, .017, .01])
-        knop(zacht, .19, k*.045, -.315, .028, .024, .024)
-        streng([(.232, k*.01, -.345), (.222, k*.045, -.36), (.195, k*.085, -.35), (.19, k*.10, -.325)], [.012, .018, .015, .008])
-        # Bladwaaier onder de kin, over de kraal heen.
-        for y0, y1, z1, d in ((.02, .035, -.655, .03), (.045, .11, -.645, .032), (.06, .18, -.60, .03), (.07, .225, -.53, .026)):
-            streng([(.165, k*y0, -.44), (.15, k*(y0+(y1-y0)*.5), -.44+(z1+.44)*.5), (.118, k*y1, z1+.02), (.122, k*(y1+.01), z1)],
-                   [d*.8, d, d*.8, d*.4])
-        streng([(.19, k*.02, -.215), (.215, k*.045, -.165), (.235, k*.085, -.13), (.23, k*.105, -.145)], [.02, .026, .02, .01])
-    streng([(.20, 0, -.215), (.228, 0, -.165), (.255, 0, -.115), (.262, 0, -.085)], [.02, .03, .028, .012])
+        streng([(.222, k*.006, -.243), (.225, k*.045, -.222), (.19, k*.085, -.25)], [.016, .021, .012])
+        knop(zacht, .20, k*.05, -.335, .03, .026, .032)
+        streng([(.25, k*.012, -.365), (.235, k*.045, -.385), (.205, k*.062, -.43)], [.015, .02, .012])
+        # Voorhoofdsblad.
+        streng([(.205, k*.018, -.215), (.232, k*.03, -.165), (.25, k*.055, -.125), (.245, k*.07, -.14)], [.02, .026, .02, .01])
+        # Acanthus onder de kin: per kant een grote nerf met lobben, tot over de kraal.
+        nerf = [(.165, k*.03, -.475), (.155, k*.085, -.53), (.135, k*.15, -.575), (.115, k*.215, -.59)]
+        streng(nerf, [.03, .034, .03, .014])
+        for (x, y, z), dy, dz in ((nerf[1], .035, -.085), (nerf[1], .00, -.095), (nerf[2], .045, -.075), (nerf[2], .01, -.085),
+                                  (nerf[2], .06, .02), (nerf[1], .05, .025)):
+            streng([(x, y, z), (x-.008, y+k*dy*.6, z+dz*.6), (x-.018, y+k*dy, z+dz)], [.026, .024, .01])
+        streng([(.155, k*.012, -.49), (.142, k*.02, -.58), (.118, k*.03, -.672)], [.024, .026, .01])
+    streng([(.205, 0, -.215), (.24, 0, -.16), (.265, 0, -.112), (.268, 0, -.085)], [.022, .03, .028, .012])
 
 
 def kapiteeltje(zacht, strak):
@@ -253,13 +253,19 @@ def kapiteeltje(zacht, strak):
 
     In drieën: een bladkelk op het zuiltje en aan elke kant een krul onder de dunnere ribben (F65729, F65731).
     """
-    randen = []
-    n = 24
-    for z, r, blad in ((-.47, .106, 0), (-.462, .126, 0), (-.438, .126, 0), (-.43, .108, 0), (-.36, .112, .05), (-.27, .128, .10),
-                       (-.21, .148, .14), (-.195, .135, .06), (-.13, .165, .10), (-.065, .20, .12), (-.045, .20, .04)):
-        randen.append([(r*(1+blad*cos(6*i*2*pi/n))*cos(i*2*pi/n), r*(1+blad*cos(6*i*2*pi/n))*sin(i*2*pi/n), z)
-                       for i in range(n)])
-    huid(strak, randen)
+    mof(strak, [(0, 0, z, r, r) for z, r in ((-.47, .106), (-.462, .126), (-.438, .126), (-.43, .108), (-.33, .112), (-.22, .135),
+                                             (-.12, .172), (-.045, .195))], 16)
+    # Onderste krans tegen het zuiltje, bovenste krans onder de plaat, met omgebogen punten.
+    for i in range(5):
+        a = (i-2)*pi/4
+        c, t = cos(a), sin(a)
+        buis(zacht, "snijwerk", [(r*c, r*t, z) for r, z in ((.105, -.42), (.12, -.35), (.142, -.285), (.158, -.262), (.156, -.285))],
+             [.026, .034, .032, .022, .01], 8)
+    for i in range(4):
+        a = (i-1.5)*pi/4.4
+        c, t = cos(a), sin(a)
+        buis(zacht, "snijwerk", [(r*c, r*t, z) for r, z in ((.125, -.28), (.155, -.19), (.195, -.115), (.222, -.092), (.218, -.12))],
+             [.03, .04, .038, .026, .011], 8)
 
     def blok(x0, x1, y0, y1, z0, z1):
         huid(strak, [[(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)] for z in (z0, z1)])
@@ -334,9 +340,9 @@ def beeldhouwwerk(binnen, p, klei):
             for y in zuilen+([p.hart] if s == midden else []):
                 plaatsen["kapiteeltje"].append((x+s*g["zuiltje_hart_m"], y, top, hoek))
     # driehoeken = alleen het zachte snijwerk; het strakke werk komt erbij.
-    for naam, vorm, korrel, driehoeken, bron in (("kapiteel", kapiteel, .006, 4000, "masker"),
-                                                 ("sluitsteen", sluitsteen, .0055, 1500, "masker"),
-                                                 ("kapiteeltje", kapiteeltje, .008, 0, "voluut")):
+    for naam, vorm, korrel, driehoeken, bron in (("kapiteel", kapiteel, .006, 5000, "masker"),
+                                                 ("sluitsteen", sluitsteen, .0055, 2000, "masker"),
+                                                 ("kapiteeltje", kapiteeltje, .007, 600, "voluut")):
         ob = gebeeld(naam, vorm, korrel, driehoeken, p.data[bron]["betrouwbaarheid"], klei)
         for i, (x, y, z, a) in enumerate(plaatsen[naam]):
             k = ob if not i else ob.copy()
