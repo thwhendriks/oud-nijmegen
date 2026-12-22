@@ -7,7 +7,7 @@ import math
 from .pleinluifel import luifel
 from .pleinramen import tweelicht
 from .topgevel import afdek, boogfries, knip_omtrek, kruisbloem, risalietgevel, schijf
-from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, schilddak,
+from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, schilddak, zadeldak_y, zadeldak_x,
                   nokkam, pinakel, dakkapel, toren)
 
 VOOR = (0, -1, 0)
