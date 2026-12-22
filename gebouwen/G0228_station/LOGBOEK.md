@@ -1469,5 +1469,4 @@ versie een opstaande rand. Hij eindigt op beide foto's los in de bestrating, dus
 hoogte van de verlaagde band, de helling en het begin van de daling aan de tuinkant. De steensoort is niet te lezen: er liggen
 tegels. Getest op detail 0, 1 en 2; alle taken van E samen 297.910 driehoeken, het webmodel 249.211.
 
-Gezien, niet verwerkt: op beide foto's staat in de bocht naar de Spoorstraat een lantaarn, op GN5834 bij X 14,0 en Y -67,7. Hij
-zit niet in het model en hoort bij #73.
+Gezien, niet verwerkt: op beide foto's staat in de bocht naar de Spoorstraat een lage paal met een bord. Die hoort bij #73.
