@@ -1541,3 +1541,48 @@ plantsoorten toegevoegd; het gras daar krijgt dezelfde sprieten.
 Bouw 13 s, waarvan gras 4 s: 40 stukken gras met samen 0,4 miljoen
 driehoeken, bijna 34.000 keer geplaatst op 2.573 m². De GLB en het webmodel zijn
 niet zwaarder geworden. Volgende stap is beoordeling van het gras.
+
+### #70 · Noordeiland met gebouw (Claude Code, 22-12-2026)
+
+Het eiland voor de noordvleugel gebouwd, met het lage paviljoen, het
+hokje en de beplanting. De tekening van 1892 (HUA 959-3201) toont hier
+nog een klein driehoekig plantsoen zonder gebouw. De maten komen daarom
+van KLM 809779 en F58063, met dezelfde vereffening als bij #69. De band
+en het gras vallen op de luchtfoto van 1936 op de zichtbare randen.
+
+F67796 blijkt dezelfde opname als 809779, iets kleiner afgedrukt. Het is
+dus geen tweede controle, maar 809779 is er wel mee gedateerd: 1935.
+GN285 is niet gebruikt voor de plaats en diende als controle. Daarop
+bleek de kopgevel 0,25 m te breed en stonden de vensters te hoog; dat is
+bijgesteld. Van F33007 zijn alleen verhoudingen gebruikt, want die camera
+klopt voor de gevel van het station en niet voor de voorgrond.
+
+De functie blijft onbekend. Het wachtlokaal van de M.B.S. is het niet:
+F97122 toont dat in het zuidplantsoen. Kleuren, de noordgevel, de kant
+van het station en het hokje zijn interpretatie (C).
+
+3.554 driehoeken op detail 2, budget 8.000. Webproef met kleine texturen:
+222.781 driehoeken op het scherm, tegen 219.871 zonder deze taak. Samen
+gebouwd met de branch van #69 geeft geen botsing. Blender 5.3.1 op Metal:
+bouw 4,9 s, beelden 28 tot 91 s, bakken 97 s. Volgende stap is
+beoordeling van het paviljoen en het eiland.
+
+### #70 · Beplanting van het noordeiland (Claude Code, 22-12-2026)
+
+Op verzoek van de gebruiker is de beplanting nagegaan en op dezelfde manier
+vervangen als bij #69. Elke plant is teruggerekend uit 809779. De
+negentien kleine kegels stonden te ver naar achteren en waren te breed. Er
+staan nu 28 slanke coniferen in een boog, met een struik erbij die nog
+ontbrak. De boom is 0,7 m verschoven en 6,3 m hoog. De grote conifeer bij de
+kopgevel is boller. Het gras loopt niet meer onder de coniferen door: daar ligt
+op de foto lichte grond.
+
+Soorten staan in geen bron en zijn C, zie de tabel in het
+[dossier E3](boom/E_omgeving/E3_noordeiland/README.md). Van de achterste
+dertien coniferen is alleen de top te zien; hun hoogte is aangenomen.
+
+De plantmodellen en de grassprieten komen uit #69. Zonder die branch bouwt
+het eiland met eenvoudige vormen. 3.611
+driehoeken op detail 2, budget 8.000. Een webproef met alle zes branches van
+de omgeving samen telt 245.692 driehoeken op het scherm. Volgende stap is
+beoordeling van de beplanting.
