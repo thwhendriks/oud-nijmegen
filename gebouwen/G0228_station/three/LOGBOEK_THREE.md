@@ -400,4 +400,11 @@ lichtkaarten) en 133 tegen 310 s (buiten, lichtkaarten). Met meer monsters valt 
 - **In de kijker**, acht standpunten oud tegen nieuw (1024 × 551): gemiddeld verschil 0,04–0,38 van 255 buiten en
   1,2–1,9 in de hal, zelfde helderheid. Geen fouten in de console.
 
-Niet op een telefoon getest. Niet gepubliceerd: de kijker op gh-pages is nog die van ronde 3.
+- **Telefoonmaat** (375 × 812, browserpaneel): alle standpunten tekenen, 29 MB aan texturen op de videokaart, de
+  grootste 1024 px. Niet op een echte telefoon getest.
+
+### Gepubliceerd
+
+gh-pages 71d8686, alleen de map `three/` (111 bestanden; geen force push). Live gecontroleerd op
+https://thwhendriks.github.io/oud-nijmegen/three/, in desktop- en telefoonmaat: de bouw van 22-12 10:14, alle 23
+beelden laden, geen mislukte verzoeken en geen fouten in de console.
