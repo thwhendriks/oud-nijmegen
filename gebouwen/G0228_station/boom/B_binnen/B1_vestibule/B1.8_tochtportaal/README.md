@@ -24,7 +24,13 @@ Werkuitsneden (lokaal, niet in git): `t10_windvang.jpg`, `t11_portaal_boven.jpg`
 |---|---|---|---|
 | F33161 | 1892 | het portaal bijna recht van voren, met alle lichten; een deurblad aan de zuidkant staat op een kier | indeling, breedte van de lichten, hoogten |
 | F65731 | 1892 | de schuine kant en het middenfront van dichtbij | kroon met kantelen en tandlijst, kolonnetten |
-| F65729 | 1895 | het portaal schuin van binnen | kroon, glas, lambrisering (W20, W21) |
+| F65729 | 1895 | het portaal schuin van binnen | kroon, glas, lambrisering (W20, W21), omtrek van de zuiltjes tegen het heldere glas |
+| F65730 | zie B1.7 | het plaatskaartenbureau, met hetzelfde timmerwerk scherper in beeld | vorm van de geschulpte koppen en de zuiltjes |
+
+**Gezocht naar een scherpere foto van het portaal (22 december 2026), niet gevonden.** Bekeken: HUA 152534 (kijkt naar de
+kopwand), HUA 172173 (alleen het inlichtingenbureau, 1940), Wikimedia Commons (alleen interieurs van na de oorlog), Europeana
+(alleen nummers die we al hadden) en de tekeningen 959-3208 en 3209. Niet doorzocht: de RAN-beeldbank, die een mensencheck
+vraagt, en de losse pagina's van noviomagus.nl.
 
 ## Wat we weten
 
@@ -32,8 +38,8 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
 
 | Gegeven | F65729 | F33161 | F65731 | Aangehouden | Betrouwbaarheid |
 |---|---|---|---|---|---|
-| Bovenkant kantelen | 3,44 | 3,31 | 3,54 | 3,44 | B |
-| Bovenlichten | 2,33-2,84 | 2,26-2,74 | 2,38-2,90 | 2,33-2,84 | B |
+| Bovenkant kantelen | 3,443 | 3,31 | 3,54 | 3,443 | B |
+| Bovenlichten | 2,33-2,84 | 2,26-2,74 | 2,38-2,90 | 2,33-2,85 | B |
 | Glas onder de regel | 0,865-2,07 | 0,875-2,015 | 0,86-2,12 | 0,865-2,07 | B |
 | Roede | 1,18 | 1,185 | 1,20 | 1,18 | B |
 
@@ -44,8 +50,11 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
 | Uitbouw middelste deel | 0,76 m | 959-3210 | A |
 | Zijschot | 2,54 m | 959-3210 | A |
 | Stijlen van het zijfront | 2,59 / 4,20 / 5,0 m uit de middenas | 959-3210, F33161 (2,62) | A |
-| Lichten | twee per vak en per deurblad, drie in de schuine kant; 0,24 m breed | 959-3210, F33161 | B |
-| Kantelen | 0,149 m hart op hart, gleuf 0,04 m | F65729 | B |
+| Lichten | twee per vak en per deurblad, drie in de schuine kant; 0,245 m breed, in de schuine kant 0,22 m | 959-3210, F33161, F65729 | B |
+| Koppen van de lichten | schouder, boogje, schouder; boogje 0,09 m breed en 0,017 m hoog | F65731, F65730 | B |
+| Zuiltjes | hals, buik (+0,016 m op 0,23-0,25 m), ring op 0,30 m, schacht, voet van 0,055 m | F65729 | B |
+| Onderkant kroon | 2,91 m | F65729, F65731 | B |
+| Kantelen | 0,151 m hart op hart, opening 0,056 m, ca. 0,02 m dik; twee tandjes per kanteel | F65731 | B |
 | Dakplanken | 0,155 m | 959-3211 | B |
 
 ## Waarnemingen
@@ -58,9 +67,12 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
 ## Het model nu
 
 - Code: `bouwlib/interieur_bureau.py` (`windvang`). Maten in `interieur.toml` [windvang], per maat verantwoord.
-- Vaste vakken en dubbele deuren met dichte panelen, glas met een roede, een regel met lijst en bovenlichten. Gedraaide
-  kolonnetten tegen de stijlen. Kroon met tandlijst, fries en kantelen, en een plankendak.
-- 12.120 driehoeken (was 6.406).
+- Vaste vakken en dubbele deuren met dichte panelen, glas met een roede, een dorpel en bovenlichten. Kroon met tandlijst,
+  fries en kantelen, en een plankendak.
+- Voor het rechte glas zit een geschulpte plank. De kop van elk zuiltje is uit die plank gesneden; daaronder is het gedraaid.
+- Het glas is helder getrokken glas, bijna vlak (`getrokken_glas` in `bouwlib/interieur_materialen.py`). In Blender valt er
+  daglicht in het portaal (`bouwlib/interieur.py`), anders blijft het achter de ruiten donker.
+- 32.964 driehoeken (6.406 op `main`, 12.120 in de eerste versie). De zuiltjes zijn daarvan het grootste deel.
 
 ## Interpretatie
 
@@ -72,8 +84,15 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
   het verschil groter (38 tot 67 px). De afwijking loopt op naar de rand van de foto. De oorzaak is niet gevonden; het kan de
   camera zijn. Het model volgt 959-3210 en F33161.
 - **Deuren dicht:** op F33161 zijn de middendeuren dicht. In eerdere versies stonden ze open voor een ingangsbeeld.
-- **Geschat (C):** de randen van de dichte panelen (op F65729 vaag te zien), de dakhoogte achter de kroon en de dikte van
-  de kroon.
+- **Waarom het glas op de ene foto geschulpt lijkt en op de andere recht:** op F65731 valt het licht van voren en zie je de
+  geschulpte rand van de plank. Op F65729 en F33161 is er tegenlicht en zie je alleen de rechte ruit erachter. Op F65729 is de
+  bovenkant van het glas recht tot op 0,1 px.
+- **Plank en zuiltje uit één stuk:** op F65731 loopt de lichte rand van het boogje zonder naad door in de hals van het zuiltje.
+  Of het hout echt één stuk is, of heel netjes aansluit, is op de foto niet te zien. De buik van het zuiltje is rond: hij vangt
+  één klein glimlichtje (F65729, F65730).
+- **Middenfront:** de vorm van de koppen is daar overgenomen van de schuine kant.
+- **Geschat (C):** de randen van de dichte panelen (op F65729 vaag te zien), de dakhoogte achter de kroon, de dikte van
+  de friesplank en de breedte van het schuine randje langs de contour.
 
 ## Onderdelen
 
@@ -82,12 +101,15 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
 ## Open vragen
 
 - Stond het portaal er in 1935-1939 nog zo? Er is nog geen foto uit die jaren.
-- Op F65731 lijken de bovenlichten van de schuine kant een geschulpte boogvorm te hebben. Op F33161 en F65729 is het glas
-  daar recht. Het model volgt die twee.
+- Op F33161 zie je door de buitendeuren iets van het plein. Daar zat dus waarschijnlijk helder glas; het model heeft er
+  glas-in-lood. Dat hoort bij de buitengevel.
 - Op F33161 en F65729 lopen lichte strepen achter de bovenlichten. Is dat het plafond of een weerspiegeling?
 - **De voorwand boven het portaal klopt niet, en geen issue dekt dat.** Op F33161 zitten er in elke travee drie lichten met een
   boogje, met boogblokken erboven en consoles ertussen. De bovenkant ligt op die foto op 4,7 m (zijlichten) en 5,0 m (middelste)
   boven de vloer. In het model liggen ze op 3,15 tot 3,9 m, dus het portaal verbergt ze nu bijna helemaal. De maten staan bij de
   buitengevel (`gebouw.toml`, `bovenlicht_dorpel_m` en `bovenlicht_top_m` van het risaliet).
 
-Beantwoord: de kroon was in 1892 al gekanteeld (F65731 en F33161).
+Beantwoord:
+
+- De kroon was in 1892 al gekanteeld (F65731 en F33161).
+- De lichten hebben geschulpte koppen; de ruit erachter is recht (zie Interpretatie).
