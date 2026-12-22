@@ -1612,3 +1612,40 @@ omdat de luchtfoto's dezelfde hoogte geven.
 
 Het huisje telt 1.314 driehoeken, was 1.322. Het webmodel telt 221.095, inclusief
 de oude kiosk; `main` telt 219.871.
+
+### #73 · Straatmeubilair opnieuw ingemeten (Claude Code, 22-12-2026)
+
+De kiosk op het voorplein is vervallen: dat was het portaal van het tramhuisje (#72).
+De lichtmast staat nu op (−10,1; −26,8) en is 13,0 m hoog, was 14,48 m.
+
+Nieuw zijn drie lichtmasten met drie armen (rond eiland, zuidplantsoen, noordeiland),
+vijf lantaarns met één arm (Oranje Hotel en singel), de telefooncel, het wachtlokaal
+van de M.B.S. in het zuidplantsoen en de houten paal ernaast. Vlaggenmast, reclamezuil
+en gedenkteken blijven weg.
+
+De plaatsen komen uit 809779 en F58063. Die verschillen op het plein tot 1,3 m en bij het
+ronde eiland 2,3 m; het midden is gebruikt. Op de luchtfoto van 1936, die niet is
+meegemeten, liggen mast, cel en eilandmast binnen 0,6 m.
+
+Op GN8177 ligt de voet van de lichtmast op 12 px en die van de telefooncel op 4 tot 5 px.
+Mast en cel zijn meegenomen in de passing van die camera. Hoogten vallen er 5% te groot
+uit en zijn geschaald naar 809779. De masttop zit in de render dus 0,7 m te laag.
+
+Aangenomen (C): de kleuren, de verborgen wanden van het wachtlokaal, het toestel in de
+cel, de lampvorm op twee masten en het tweede paar lantaarns langs de singel. Ruiten en
+opschrift van de telefooncel zijn weggelaten.
+
+Het straatmeubilair telt 4.232 driehoeken.
+
+**Nagekomen op verzoek van de gebruiker: de paal met een bord in de bocht naar de Spoorstraat.** Bij #74 was hij eerst voor een
+lantaarn aangezien. Van dichtbij is het een lage paal op een gietijzeren voet met kragen, met een bord van 0,63 m in een lijst. Hij
+staat op (13,9; −67,7), het gemiddelde van GN5834, GN5835 en 809779, die tot 1,9 m verschillen. De hoogte is nagerekend met de
+schaduw op 809779. Een eerste versie met een kast van 0,15 m diep was te fors naast GN5835; nu is het bord 0,06 m dik (C). De tekst
+is niet te lezen en is weggelaten. Getest op detail 0, 1 en 2. Het straatmeubilair telt nu 4.540 driehoeken; alle taken van E samen
+298.218, het webmodel 249.827.
+
+**Waarvoor diende dat bord? (22-12-2026, vraag van de gebruiker.)** Waarschijnlijk een straatnaambord. Nijmeegse naamborden waren in
+1939 donker met witte letters en een lichte rand (F17654, F5688, F18038), en dat patroon toont GN5834 ook. GN8180 laat twee gelijke
+palen zien, op beide hoeken van de hoteltuin, waar geen gevel staat. Vergeleken met 128 foto's van elders in de stad vallen
+tramhalte, ANWB-wegwijzer en verkeersbord af op de vorm. Niet bewezen: de naam is nergens te lezen en een zelfde paal is elders niet
+gevonden. Alleen het dossier en de toelichting in `gebouw.toml` zijn aangepast, het model niet.
