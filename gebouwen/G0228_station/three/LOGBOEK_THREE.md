@@ -322,3 +322,10 @@ en de spitsen).
 Plein, topgevel, hal en van boven; geen fouten in de console; alle 23 beelden laden; de lichtbak opent,
 bladert met de pijltjes en sluit met Escape; in telefoonmaat (375 × 812) de lichte stand, geen
 horizontale overloop.
+
+### Gepubliceerd
+
+gh-pages 8a4ae4b, alleen de map `three/` (152 bestanden; geen force push). Live gecontroleerd op
+https://thwhendriks.github.io/oud-nijmegen/three/: het plein van vandaag met tramhuisje, bovenleiding,
+nieuwe topgevel en spitsen; alle 23 beelden laden; geen fouten in de console. De demopagina in de wortel
+is niet aangeraakt en laadt nog.
