@@ -27,6 +27,7 @@ Werkuitsneden (lokaal, niet in git): `vg_topgevel_detail.jpg`, `vg_midden.jpg`.
 | GN8177 (uitsnede x 1450-2250, y 300-1300) | ca. 1930 | de topgevel frontaal, scherp: deklijsten, pinakels, lantaarn, leeuw, figuur op de rechterschouder | controle; bekroning in het peiljaar |
 | F33027 | 1930 | van onderaf, met feestversiering | pinakels, leeuw |
 | F45955 | 1930 | frontaal | verhoudingen |
+| [RAN F65727](https://hdl.handle.net/21.12122/224287) | 1893-1894 (archief: 1892) | de topgevel van dichtbij, vlak na de bouw | **gebouwde breedte**, nissen, lijsten, dierfiguren |
 
 ## Wat we weten
 
@@ -39,9 +40,22 @@ Afgelezen op 3205 vanaf de grond op y 4005; afleesfout ongeveer 0,3 m. Ter verge
 | Vensters (drie lichten), onderkant en top | ca. 16,0 en 19,9 m | dorpel 16,1, geboorte 18,7 | 3205 | B |
 | Breedte van de venstergroep | ca. 3,2 m | | 3205 | B |
 | Kleine nissen in de top | ca. 20,3-21,6 m | voet 20,2 | 3205 | B |
-| Pinakels op de schouders, voet en top | 19,37 en 21,1 m | 19,37 en 20,92 m (GN8178) | 3205; GN8178 | B |
+| Pinakels op de schouders, voet en top | 19,37 en 21,1 m | 19,37 en 21,08 m | 3205; F65727 | A |
 | Blok, sieranker, pinakels en leeuw | 22,2 tot 26,4 m | gelijk, zie [A2.2.1](A2.2.1_bekroning.md) | 3205, 3209, GN8178 | B |
 | Rand langs de schuine zijden | ronde lijst met ezelsrug, 0,18 m breed en 0,57 m diep, baksteen met korte natuurstenen stukken | gelijk | 3205, 3209 | A |
+
+**De topgevel is breder gebouwd dan getekend.** Gemeten op F65727, met camera op 20 penanthoeken (gemiddeld 1,8 px). GN8177
+bevestigt dat. Afstanden zijn uit de as van de gevel.
+
+| Gegeven | Getekend (3205) | Gebouwd (F65727) | Betrouwbaarheid |
+|---|---|---|---|
+| Hoek van de gevel | 5,56 m | 5,70 m | A |
+| Hart pinakel op de schouder | 2,87 m | 3,09 m | B |
+| Schouder, buitenkant | 2,82 m | 3,00 m | B |
+| Assen van de vijf nissen | 4,43 / 3,88 / 3,31 / 2,72 / 2,15 m | 4,60 / 4,08 / 3,50 / 2,89 / 2,25 m | A |
+| Bovenkant fries op de flanken | 13,59 m | 13,43 m | A |
+| Waterlijst op de flanken | 13,92 m | 13,88 m | A |
+| Bovenkant banden boven 12 m | 13,17 / 14,25 / 15,36 / 16,37 / 17,37 / 18,41 m | 13,01 / 14,13 / 15,28 / 16,31 / 17,34 / 18,38 m | A |
 
 ## Waarnemingen
 
@@ -57,8 +71,9 @@ Afgelezen op 3205 vanaf de grond op y 4005; afleesfout ongeveer 0,3 m. Ter verge
   topgevel die niet met `topgevel()` en treden wordt gemaakt (zie F5).
 - Wijkt af: in het vooraanzicht steekt de getrapte topgevel aan het perron ([A2.3](../A2.3_topgevel_perron.md))
   boven deze deklijsten uit.
-- De dierfiguren op de schouders zijn nog blokken. Sierankers ([F6](../../../F_terugkerend/F6_sierankers.md))
-  naast de vensters ontbreken.
+- Nog niet gemodelleerd, wel te zien op F65727: sierankers op de flanken en naast de vensters
+  ([F6](../../../F_terugkerend/F6_sierankers.md)), zuiltjes met sokkel tussen de nissen, vlechtwerk in de boogvelden van de
+  nissen en vensters, en tralies in het middelste venster.
 
 ## Interpretatie
 
@@ -69,7 +84,7 @@ Afgelezen op 3205 vanaf de grond op y 4005; afleesfout ongeveer 0,3 m. Ter verge
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | A2.2.1 | Bekroning | [dossier](A2.2.1_bekroning.md) | gemodelleerd (#41) |
-| A2.2.2 | Dierfiguren op de schouders | [dossier](A2.2.2_dierfiguren.md) | als blokken |
+| A2.2.2 | Dierfiguren op de schouders | [dossier](A2.2.2_dierfiguren.md) | gemodelleerd (#42) |
 
 ## Open vragen
 

@@ -1868,3 +1868,38 @@ Webversie 182.403 (was 177.027). Het webmodel in `voorbeeld/` is niet opnieuw ge
 - De hoekstenen van het blok zijn op de foto donkerder dan in het model.
 - Het hele topje staat op GN8177 ongeveer 0,1 m lager dan het model. Dat is dezelfde camerafout; onderling klopt het.
 - De dieren op de schouders zijn nog blokken (#42) en de sierankers naast de vensters ontbreken (F6).
+
+### #42 · Fabeldieren op de schouders en de breedte van de topgevel (Claude Code, 22-12-2026)
+
+**Geen griffioen te bewijzen.** De eerste versie was een griffioen met snavel. Na een vraag van de eigenaar zijn extra bronnen
+gezocht. Twee foto's van vlak na de bouw, RAN F65727 en F65726, tonen de dieren van dichtbij: vier poten, geribde vleugels, twee
+oren, een stompe kop met open bek en een schild. Een snavel is er niet. Geen bron noemt het dier bij naam. Het beeld is opnieuw
+geboetseerd en heet nu fabeldier.
+
+**De topgevel is breder gebouwd dan getekend.** F65727 is als standpunt opgelost op 20 hoeken van de penanten (gemiddeld 1,8 px).
+Punten die links en rechts voorkomen geven daarna ook hun diepte. De hoek van de gevel ligt 5,70 m uit de as in plaats van 5,56 m,
+de schouderpinakels 3,09 m in plaats van 2,87 m. Nissen, banden, fries en waterlijst zijn mee verplaatst.
+
+**Correctie op #41.** Daar stond dat de afwijking van de schouders op GN8177 een camerafout was. Dat is onjuist: GN8177 had gelijk.
+Met de nieuwe maten vallen hoek, schouders en pinakels ook op GN8177 samen.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Dieren | blokken | beeld van 1,17 m op een voetplaat, donkere steen | F65727, F65726, 3205; kleur GN8177 |
+| Hoek van de topgevel | 5,56 m | 5,70 m | F65727 |
+| Lijst onder de dieren | 15,15 m | 15,42 m | F65727 |
+| Schouderpinakels, hart en top | 2,87 en 20,92 m | 3,09 en 21,08 m | F65727 |
+
+**Gewijzigd buiten de bestanden van het issue.** `gebouw.toml` (maten hierboven, `flankfries_x_m`, `waterlijst_x_m`, standpunt
+F65727) en `bouwlib/beelden/bekroning.py` (schouder schuift mee).
+
+**Toets.** Modellijnen over F65727 (links en rechts) en 959-3205, renders naast F65727 en GN8177. Pasproef van het interieur
+geslaagd. Detailniveau 0, 1 en 2 bouwen. Elk dier telt 5.000 driehoeken (budget 5.000), in het webmodel 1.800. Station 290.245
+driehoeken (na #41: 280.329). Webversie 185.919 (was 182.403). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Tenen, ogen, neus en krullen zijn ingevuld: op de foto zijn ze kleiner dan een paar pixels.
+- Op F65727 staat de leeuw van #41 ongeveer 0,15 m hoger en naar links. Dat valt binnen de onzekerheid van deze camera op 26 m
+  hoogte. Er is niets verschoven.
+- Op F65727 zijn sierankers, zuiltjes tussen de nissen, vlechtwerk in de boogvelden en tralies in het middelste venster te zien.
+  Die ontbreken nog.
