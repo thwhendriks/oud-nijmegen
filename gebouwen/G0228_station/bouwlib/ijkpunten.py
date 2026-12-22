@@ -79,6 +79,7 @@ def _perronkap(p):
     voet        binnenkant van de voet op de console, gevelkant
     hang5, 3    onderste eind van de hangstangen bij knooppunt 5 en 3, gevelkant
     kapiteel    hart van de kolom van rij 1, onder de kast
+    eindvenster middelste licht van boog 1 (spoorkant) tot 4 (gevelkant) in de eindmuur aan de noordkant
     """
     kap = next((k for k in p["kappen"] if k["naam"] == "hoofdperron"), None)
     if not kap or "spant" not in kap:
@@ -87,6 +88,8 @@ def _perronkap(p):
     y = p["y_gevel_m"] + kap["as_oost_uit_gevel_m"]
     P = {}
     vorm = Spantvorm(sp)
+    for i, yv in enumerate(kap.get("eindvenster_y_m", []), 1):
+        P[f"kap.eindvenster_{i}"] = (kap["x_m"][1], yv, peil + kap["eindvenster_midden_m"])
     for x in kap["spant_x_m"]:
         P[f"kap.oor_{x:.0f}"] = (x, y + sp["pen_m"][0] + sp["oor_straal_m"], peil + sp["pen_m"][1])
         P[f"kap.pen_{x:.0f}"] = (x, y + sp["pen_m"][0], peil + sp["pen_m"][1])

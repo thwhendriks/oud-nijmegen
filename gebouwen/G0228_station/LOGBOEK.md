@@ -1753,8 +1753,8 @@ gelezen: er staat 6,30 Meter. Beslispunt 0.1.7 is hiermee beantwoord; 0.1.4 (pei
 **Toets.** De lijnen van het model zijn over de detailbladen (1:5) gelegd: gemiddeld 1,0 tot 3,7 mm ernaast, hoogstens 9,4 mm,
 en de scans zijn zelf al een paar millimeter krom. Doorsnede FF (1:50) ligt op 25 px/m op het blad, op twee kleine dingen na:
 FF tekent de hangstang aan de gevel ca. 60 mm en de dakrand aan de spoorkant ca. 45 mm anders dan de detailbladen. Op drie
-foto's liggen de spanten, gordingen, stangen en voeten op hun plek: 154648 op 1,3 px, F65728 op 8,7 px en F45949 op 7,7 px
-(hoogstens 0,10 m).
+foto's liggen de spanten, gordingen, stangen en voeten op hun plek: 154648 op 1,8 px, F65728 op 8,0 px en F45949 op 7,1 px
+(op de spanten hoogstens 0,10 m).
 
 **Fout die de foto's lieten zien.** Tussen de kokergording en het dak lag eerst een doorlopende balk, naar de streep op FF. Op
 F65728 en F45949 is die strook open, met losse stoelen, een hoekstaalregel en geklonken stijlen. En een tweede: de camera van
@@ -1772,4 +1772,10 @@ op 55,10 (#64). De kolommen zijn nog gladde palen (#31). Tot de lichtband (#29) 
 **Grootte.** 59.548 driehoeken, met 88 plaatsingen van dertien vormen; het dak, de goten en de koker komen daar met ca. 800 bij.
 Het budget was 60.000. In het webmodel telt de hele kap 8.700: 258.539 driehoeken, `main` 249.827. De lichte versie van de
 three.js-kijker zit in een proef op 0,56 van de 0,65 miljoen driehoeken. Bouwen duurt 31 s.
+
+**Nagekomen: de camera van 154648 stond een vak te ver naar het zuiden.** Alle vakken van de hal zijn gelijk, dus de foto
+paste ook met de verkeerde spanten, op 1,3 px. De eindmuur aan de noordkant is het enige punt dat zegt welk vak het is. Blad
+959-3213 tekent hem met vier bogen, 2,91 m hart op hart. Met de camera 10 m verder naar het noorden ligt de muur op 1 px, bij
+de oude telling op 11 px en bij een vak verder op 16 px. Voor F65728 en F45949 klopte de telling. De vensters van de eindmuur zijn
+nu vaste ijkpunten (`kap.eindvenster_1` tot `_4`) voor alle drie de camera's. Aan het model is niets veranderd.
 

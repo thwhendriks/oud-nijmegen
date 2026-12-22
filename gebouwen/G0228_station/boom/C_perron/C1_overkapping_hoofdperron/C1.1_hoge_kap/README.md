@@ -29,9 +29,9 @@ hangstangen houdt de boog samen. Op de boog liggen vier vakwerkgordingen met gol
 
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
-| HUA-beeldbank 154648 | 1918-1923 | de hoge kap van onderen over de hele lengte | standpunt `HUA154648`; restfout 1,3 px (grootste 0,04 m) |
-| RAN F65728 | 1894 | de hal vanaf de zuidkant, kokergording van dichtbij | standpunt `F65728`; restfout 8,7 px (grootste 0,08 m) |
-| RAN F45949 | 1895 | de noordkant tot de kopgevel | standpunt `F45949`; restfout 7,7 px (grootste 0,10 m) |
+| HUA-beeldbank 154648 | 1918-1923 | de hoge kap van onderen over de hele lengte | standpunt `HUA154648`; restfout 1,8 px (grootste 0,06 m) |
+| RAN F65728 | 1894 | de hal vanaf de zuidkant, kokergording van dichtbij | standpunt `F65728`; restfout 8,0 px (op de spanten hoogstens 0,08 m, op de eindmuur 0,16 m) |
+| RAN F45949 | 1895 | de noordkant tot de kopgevel | standpunt `F45949`; restfout 7,1 px (grootste 0,10 m) |
 | RAN GN166 | 25-2-1944 | open kap na het bombardement: gordingen, strippen, spanslot | alleen welke onderdelen er zaten: het ijzer is verbogen |
 
 Zie ook het [waarnemingenblad](../../../0_algemeen/0.2.7_perronfotos.md).
@@ -55,7 +55,7 @@ Zie ook het [waarnemingenblad](../../../0_algemeen/0.2.7_perronfotos.md).
 
 **Over de afstand.** Het eerste onderzoek las "5,00 Meter" op een verkleinde scan en ging uit van 22 spanten,
 waarvan elf tussenspanten op de langsligger. Op volle resolutie staat er drie keer 10.00 (scan 13, 20 en 24). De foto's
-bevestigen het: met spanten om de 10,00 m past de camera van 154648 op 1,3 px, en er is geen spant tussen twee kolommen
+bevestigen het: met spanten om de 10,00 m past de camera van 154648 tot en met de eindmuur op 1,8 px. Tussen twee kolommen is geen spant
 te zien. Het kapplan (959-3204, ca. 9,9 m, afgemeten) toont dezelfde spanten.
 
 **De gevel.** De spanten staan om de 10,00 m, de pijlers van de perrongevel op 959-3217 om de 3,333 m. Het model heeft

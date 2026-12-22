@@ -505,6 +505,10 @@ y_m = [15.5, 28.82]
 # Het eerste staat op 3,003 m uit het zuidelijke bijgebouw (2,973 + 0,030, scan 13; 959-3217).
 spant_x_m = [-55.0, -45.0, -35.0, -25.0, -15.0, -5.0, 5.0, 15.0, 25.0, 35.0, 45.0]
 as_oost_uit_gevel_m = 0.32     # hart van de voet aan de gevel tot het gevelvlak (959-3221 FF: 13,32 - 12,60 - 0,40)
+# Vensters in de eindmuur aan de noordkant (zuidelijke eindgevel van het bestelgoederengebouw, 959-3213): hart van het
+# middelste licht in de vier bogen, en het midden tussen onderkant en top boven peil. Vaste ijkpunten voor foto's van de hal.
+eindvenster_y_m = [26.49, 23.59, 20.69, 17.76]
+eindvenster_midden_m = 5.50
 bedekking_m = 0.032            # van de buitenflens (+10,45) tot de top van de kap (+10,482, FF)
 bronnen = ["HUA 959-3221 FF", "HUA 959-3224-1 scan 05, 06, 13, 16-20, 23, 24", "HUA 959-3217", "HUAbeeldbank-154648"]
 betrouwbaarheid = "A"
@@ -2019,45 +2023,48 @@ ijkpunten = [
 [[standpunt]]
 naam = "HUA154648"
 foto = "HUAbeeldbank-154648"
-opmerking = "Hal onder de hoge kap, naar het noorden, 1918-1923. IJkpunten: het oor van de knie bij de trekstang (gevelkant) en de bovenkant van het kapiteel (rij 1) op vier spanten. De camera staat 1,36 m boven het perron."
+opmerking = "Hal onder de hoge kap, naar het noorden, 1918-1923. IJkpunten: het oor van de knie bij de trekstang (gevelkant) en de bovenkant van het kapiteel (rij 1) op vier spanten, en het meest westelijke venster van de eindmuur. De eindmuur legt vast in welk vak de camera staat: 1,36 m boven het perron."
 beeld_px = [1691, 1179]
-positie_m = [-27.57, 18.70, 2.06]
-kijk_graden = [7.81, 1.36, 0.14]
-brandpunt_mm = 57.35
+positie_m = [-17.42, 18.69, 2.05]
+kijk_graden = [7.82, 1.36, 0.31]
+brandpunt_mm = 57.19
 ijkpunten = [
-  [1469.1, 44.1, "kap.oor_-5"], [1392.3, 232.3, "kap.oor_5"], [1350.0, 332.7, "kap.oor_15"], [1322.7, 393.6, "kap.oor_25"],
-  [429.0, 501.5, "kap.kapiteel_5"], [607.5, 533.0, "kap.kapiteel_15"], [720.5, 557.5, "kap.kapiteel_25"], [797.5, 573.0, "kap.kapiteel_35"],
+  [1469.1, 44.1, "kap.oor_5"], [1392.3, 232.3, "kap.oor_15"], [1350.0, 332.7, "kap.oor_25"], [1322.7, 393.6, "kap.oor_35"],
+  [429.0, 501.5, "kap.kapiteel_15"], [607.5, 533.0, "kap.kapiteel_25"], [720.5, 557.5, "kap.kapiteel_35"], [797.5, 573.0, "kap.kapiteel_45"],
+  [921.4, 546.1, "kap.eindvenster_1"],
 ]
 
 [[standpunt]]
 naam = "F65728"
 foto = "F65728"
-opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen. De spoorkant is daarna vastgelegd op het hart van de kolom op x -45."
+opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen. De spoorkant ligt vast op het hart van de kolom op x -45, het verre eind op de vensters van de eindmuur."
 beeld_px = [3204, 2268]
-positie_m = [-56.61, 27.76, 2.16]
-kijk_graden = [-16.61, 1.02, 0.49]
-brandpunt_mm = 42.48
-verschuiving = [0.0087, 0.0028]
+positie_m = [-56.79, 27.76, 2.06]
+kijk_graden = [-16.63, 2.07, 0.46]
+brandpunt_mm = 42.87
+verschuiving = [0.0055, -0.0150]
 ijkpunten = [
   [2297, 431, "kap.pen_-35"], [1771, 654, "kap.pen_-25"], [1476, 775, "kap.pen_-15"],
   [470, 300, "kap.penw_-35"], [455, 583, "kap.penw_-25"], [452, 735, "kap.penw_-15"],
   [2372, 693, "kap.voet_-35"], [1823, 844, "kap.voet_-25"],
   [2068, 413, "kap.hang3_-35"], [1663, 391, "kap.hang5_-35"], [1601, 644, "kap.hang3_-25"],
+  [488.8, 1113.0, "kap.eindvenster_1"], [707.5, 1117.0, "kap.eindvenster_3"], [813.3, 1119.5, "kap.eindvenster_4"],
 ]
 
 [[standpunt]]
 naam = "F45949"
 foto = "F45949"
-opmerking = "Hal onder de hoge kap in 1895, naar het noorden (RAN F45949, foto J.G. Kramer). De platencamera stond waterpas met de lens omhoog geschoven: helling en rol staan vast op 0. IJkpunten als bij F65728. Zonder punten aan de spoorkant bleef daar 0,3 m speling over; het hart van de kolom op x 15 en de binnenrand van de voet erboven leggen die vast."
+opmerking = "Hal onder de hoge kap in 1895, naar het noorden (RAN F45949, foto J.G. Kramer). De platencamera stond waterpas, op een halve graad na, met de lens omhoog geschoven. IJkpunten als bij F65728, met het hart van de kolom op x 15 voor de spoorkant en de vensters van de eindmuur voor het verre eind."
 beeld_px = [3084, 2448]
-positie_m = [5.92, 27.85, 2.17]
-kijk_graden = [-29.27, 0.0, 0.0]
-brandpunt_mm = 25.09
-verschuiving = [0.0130, 0.1488]
+positie_m = [5.69, 28.04, 2.17]
+kijk_graden = [-31.30, -0.67, -0.62]
+brandpunt_mm = 25.76
+verschuiving = [-0.0128, 0.1589]
 ijkpunten = [
   [2384, 900, "kap.pen_15"], [1557, 1206, "kap.pen_25"],
   [2402, 1157, "kap.voet_15"], [1592, 1366, "kap.voet_25"], [1225, 1458, "kap.voet_35"],
   [2186, 834, "kap.hang3_15"], [1830, 743, "kap.hang5_15"], [1414, 1182, "kap.hang3_25"],
+  [328.7, 1553.7, "kap.eindvenster_1"], [655.1, 1564.9, "kap.eindvenster_3"], [802.9, 1570.1, "kap.eindvenster_4"],
 ]
 
 [[standpunt]]
