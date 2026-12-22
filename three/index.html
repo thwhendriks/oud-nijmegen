@@ -22,6 +22,7 @@
     --a: #3f8f43; --b: #c99512; --c: #b93b2b; --o: #83837f;
     --schrift: "Gill Sans", "Gill Sans Nova", "Gill Sans MT", "Segoe UI", Candara, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-blad: cubic-bezier(0.32, 0.72, 0, 1);
     --rand: max(18px, env(safe-area-inset-left, 0px));
     --rand-r: max(18px, env(safe-area-inset-right, 0px));
   }
@@ -104,7 +105,8 @@
     .punt:hover { border-color: var(--lijn); }
   }
 
-  main section { padding: 28px var(--rand-r) 0 var(--rand); max-width: 820px; }
+  main section { padding: 34px var(--rand-r) 0 var(--rand); max-width: 1100px; margin: 0 auto; }
+  main section > p { max-width: 820px; }
   .maat { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0 0 12px; padding-bottom: 7px; font-size: 1.3rem; line-height: 1.2; font-weight: 300; }
   .maat::after, .rij::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--lijn); }
   .maat .waarde { flex: none; font-size: .82rem; color: var(--grijs); letter-spacing: .04em; }
@@ -113,7 +115,77 @@
   .rij dt { font-size: .95rem; }
   .rij dd { margin: 0; flex: none; color: var(--grijs); }
   .klein { font-size: .86rem; color: var(--grijs); }
-  footer { padding: 30px var(--rand-r) max(30px, env(safe-area-inset-bottom, 0px)) var(--rand); font-size: .8rem; color: var(--grijs); }
+  footer { padding: 30px var(--rand-r) max(30px, env(safe-area-inset-bottom, 0px)) var(--rand); font-size: .8rem; color: var(--grijs); max-width: 1100px; margin: 0 auto; }
+
+  /* ---- de beelden: zoals in de eerste versie. Een breed beeld per blad, met een strook eronder.
+     Een beeld is een knop: het geeft onder de vinger iets mee en wordt een tint donkerder. Indrukken gaat snel
+     maar begint 60 ms na de aanraking, zodat een veeg door de strook niet elk beeld laat flitsen. */
+  figure { margin: 0 0 12px; }
+  figure img { display: block; width: 100%; height: auto; background: #c6c5c0; }
+  figcaption { font-size: .84rem; color: var(--grijs); padding-top: 6px; }
+  .js figure img { cursor: zoom-in; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none;
+    transition: transform 280ms var(--ease-out), filter 280ms ease; }
+  .js figure img:active { transform: scale(.982); filter: brightness(.92); transition-duration: 110ms; transition-delay: 60ms; }
+  .breed { margin-left: calc(-1 * var(--rand)); margin-right: calc(-1 * var(--rand-r)); }
+  .breed figcaption { padding-left: var(--rand); padding-right: var(--rand-r); }
+  .strook { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 calc(-1 * var(--rand-r)) 0 calc(-1 * var(--rand)); padding: 0 var(--rand-r) 4px var(--rand); scroll-padding: 0 var(--rand); }
+  .strook::-webkit-scrollbar { display: none; }
+  .strook figure { flex: 0 0 84%; max-width: 560px; scroll-snap-align: start; margin: 0; }
+  .teller { margin: 4px 0 0; font-size: .7rem; letter-spacing: .16em; color: var(--grijs); text-align: right; }
+
+  /* ---- een beeld in het groot. Het beeld groeit vanaf zijn plek op de pagina en keert daar terug.
+     Opzij vegen is gewoon schuiven van de browser; omlaag slepen sluit. */
+  .kijk { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: #e3e2de; overflow: hidden; }
+  .kijk::backdrop { background: none; }
+  .kijk-doek, .kijk-sluier { position: absolute; inset: 0; background: #14171a; }
+  .kijk-doek { opacity: 0; transition: opacity 220ms ease; }
+  .kijk[data-open] .kijk-doek { opacity: 1; }
+  .kijk-sluier { position: fixed; z-index: 40; pointer-events: none; }
+  .kijk-schim { position: fixed; z-index: 41; margin: 0; pointer-events: none; transform-origin: 0 0; }
+  .kijk-baan { position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-x; }
+  .kijk-baan::-webkit-scrollbar { display: none; }
+  .kijk-vak { flex: 0 0 100%; height: 100%; box-sizing: border-box; display: grid; place-items: center; scroll-snap-align: center; scroll-snap-stop: always;
+    padding: calc(60px + env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) calc(72px + env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px); }
+  .kijk:focus, .kijk-baan:focus { outline: none; }
+  .kijk-vak img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; background: #23272a; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+  .kijk-voet { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; display: flex; gap: 16px; justify-content: space-between; align-items: baseline;
+    padding: 12px calc(16px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); font-size: .84rem; line-height: 1.35; pointer-events: none; }
+  .kijk-voet span:last-child { flex: none; font-size: .7rem; letter-spacing: .16em; }
+  .kijk-knop { position: absolute; background-color: rgba(60, 66, 70, .55); }
+  .kijk-knop:active { background-color: rgba(84, 90, 94, .7); }
+  .kijk-knop:disabled { opacity: .3; }
+  .kijk-dicht { top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); }
+  .kijk-vorige, .kijk-volgende { top: 50%; margin-top: -22px; display: none; }
+  .kijk-vorige { left: 12px; }
+  .kijk-volgende { right: 12px; }
+  .kijk-voet, .kijk-knop { opacity: 0; }
+  .kijk[data-open] .kijk-voet, .kijk[data-open] .kijk-knop:not(:disabled) { opacity: 1; }
+  .kijk[data-open] .kijk-voet { transition: opacity 200ms ease 120ms; }
+  @media (hover: hover) and (pointer: fine) {
+    .kijk-vorige, .kijk-volgende { display: grid; }      /* met een muis; op een telefoon veeg je */
+    .kijk-knop:hover { background-color: rgba(84, 90, 94, .7); }
+  }
+
+  /* ---- verschijnen bij het scrollen: de haarlijn wordt getrokken, de regel komt erbij.
+     Eén keer per blad; zonder script staat alles er gewoon. */
+  .js [data-toon] { opacity: 0; transform: translateY(8px); transition: opacity 480ms ease var(--wacht, 0ms), transform 480ms var(--ease-out) var(--wacht, 0ms); }
+  .js [data-toon].in { opacity: 1; transform: none; }
+  .js .maat[data-toon]::after { clip-path: inset(0 100% 0 0); transition: clip-path 720ms var(--ease-out) var(--wacht, 0ms); }
+  .js .maat[data-toon].in::after { clip-path: inset(0 0 0 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js figure img { transition-property: filter; }
+    .js figure img:active { transform: none; }
+    .js [data-toon] { transform: none; transition: opacity 240ms ease; }
+    .js .maat[data-toon]::after { clip-path: none; transition: none; }
+  }
+
+  @media (min-width: 760px) {
+    .vorige, .kop, .hulp { max-width: 1100px; margin-left: auto; margin-right: auto; }
+    .breed { margin-left: 0; margin-right: 0; }
+    .breed figcaption { padding-left: 0; padding-right: 0; }
+    .strook figure { flex-basis: 46%; }
+  }
 </style>
 </head>
 <body>
@@ -148,6 +220,48 @@
 
 <main>
   <section>
+    <h2 class="maat" data-toon><span>De hal van binnen</span><span class="waarde">foto's 1892–1895</span></h2>
+    <p data-toon>Van de hal bestaan zes foto's: het gewelf op zuilen, de loketten, de wachtkamer. Daaruit is het interieur opgebouwd, binnen de muren van het model van buiten.</p>
+    <p class="klein" data-toon>Alle beelden hieronder zijn opnieuw gerenderd uit het model van 21 december 2026, met de nieuwe topgevels, de torenspitsen met leien en het Stationsplein.</p>
+    <figure class="breed" data-toon><img src="beelden/foto_hal.jpg" width="1920" height="1080" alt="De stationshal in ochtendlicht: zuilen met kapitelen, het gewelf met bakstenen ribben en rechts het houten loket" loading="lazy">
+      <figcaption>De hal in ochtendlicht, schuin vanaf de ingang. Het licht komt door de ruiten.</figcaption></figure>
+    <div class="strook" data-teller="tellerHal">
+      <figure><img src="beelden/foto_kapiteel.jpg" width="1920" height="1080" alt="Kapiteel van een zuil met een leeuwenkop, scherp tegen een onscherpe hal" loading="lazy"><figcaption>Kapiteel met leeuwenkop, lange lens. De koppen zijn een interpretatie.</figcaption></figure>
+      <figure><img src="beelden/foto_loket.jpg" width="1920" height="1080" alt="Langs de loketten: een lessenaar scherp op de voorgrond, de afzethekken onscherp" loading="lazy"><figcaption>Langs de loketten.</figcaption></figure>
+      <figure><img src="beelden/foto_hanglamp.jpg" width="1920" height="1080" alt="Hanglamp met een bol van opaalglas, de gaanderij onscherp erachter" loading="lazy"><figcaption>Een hanglamp onder het gewelf.</figcaption></figure>
+      <figure><img src="beelden/foto_vloer.jpg" width="1920" height="1080" alt="De tegelvloer van dichtbij met zonlicht, een zuilvoet en het loket onscherp" loading="lazy"><figcaption>Zonlicht op de tegelvloer.</figcaption></figure>
+      <figure><img src="beelden/foto_voorwand.jpg" width="1920" height="1080" alt="Omhoog gezien naar de voorwand: drie hoge vensters, de ronde wijzerplaat en het gewelf" loading="lazy"><figcaption>Omhoog naar de voorwand met de wijzerplaat.</figcaption></figure>
+      <figure><img src="beelden/foto_glas.jpg" width="1920" height="1080" alt="Glas-in-lood van dichtbij, met het plein onscherp erachter" loading="lazy"><figcaption>Glas-in-lood van dichtbij.</figcaption></figure>
+      <figure><img src="beelden/interieur_vergelijking_F33161.jpg" width="1920" height="1080" alt="De hal vanaf het standpunt van archieffoto F33161" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F33161 (1892).</figcaption></figure>
+      <figure><img src="beelden/interieur_vergelijking_F65731.jpg" width="1920" height="1080" alt="De hal vanaf het standpunt van archieffoto F65731" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F65731 (1892).</figcaption></figure>
+      <figure><img src="beelden/interieur_vergelijking_F65730.jpg" width="1920" height="1080" alt="De loketten vanaf het standpunt van archieffoto F65730" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F65730 (1895).</figcaption></figure>
+      <figure><img src="beelden/interieur_vergelijking_F33162.jpg" width="1920" height="1080" alt="De wachtkamer vanaf het standpunt van archieffoto F33162" loading="lazy"><figcaption>De wachtkamer, standpunt van F33162. De plaats van de wachtkamer is een aanname.</figcaption></figure>
+      <figure><img src="beelden/interieur_doorsnede.jpg" width="1920" height="1080" alt="Doorsnede van de hal van het plein naar het perron, met maten" loading="lazy"><figcaption>Doorsnede van plein naar perron.</figcaption></figure>
+    </div>
+    <p class="teller" id="tellerHal" aria-hidden="true"></p>
+  </section>
+
+  <section>
+    <h2 class="maat" data-toon><span>Vanaf het Stationsplein</span><span class="waarde">rond 1935</span></h2>
+    <p data-toon>Een ochtend na regen.</p>
+    <figure class="breed" data-toon><img src="beelden/eindrender.jpg" width="1920" height="1080" alt="Het stationsgebouw vanaf het natte Stationsplein, met topgevel, traptoren en luifel" loading="lazy">
+      <figcaption>Gezien op ooghoogte vanaf het plein.</figcaption></figure>
+    <div class="strook" data-teller="tellerPlein">
+      <figure><img src="beelden/foto_mast.jpg" width="1920" height="1080" alt="De vakwerkmast van de tram scherp op de voorgrond, de gevel met de klok onscherp erachter" loading="lazy"><figcaption>De vakwerkmast van de tram, het station erachter.</figcaption></figure>
+      <figure><img src="beelden/foto_luifel.jpg" width="1920" height="1080" alt="De drie deuren met bovenlichten, de luifelklok en het ronde venster hoger in de gevel" loading="lazy"><figcaption>De ingang onder de leien luifel.</figcaption></figure>
+      <figure><img src="beelden/foto_stationsklok.jpg" width="1920" height="1080" alt="De stationsklok met Romeinse uren, een tweede cijferkrans en negen rozetten" loading="lazy"><figcaption>Het uurwerk boven de middelste deur.</figcaption></figure>
+      <figure><img src="beelden/foto_console.jpg" width="1920" height="1080" alt="Hangstijlen met geribde knoppen tussen de paneeldeuren" loading="lazy"><figcaption>Onder de luifel, langs de muursteunen.</figcaption></figure>
+      <figure><img src="beelden/foto_topgevel.jpg" width="1920" height="1080" alt="De topgevel met de wijzerplaat, met de lantaarn van het plein ervoor" loading="lazy"><figcaption>De topgevel met een lange lens; de lantaarn van het plein ervoor.</figcaption></figure>
+      <figure><img src="beelden/foto_plas.jpg" width="1920" height="1080" alt="Het station laag vanaf de natte keien gezien" loading="lazy"><figcaption>Laag vanaf de natte keien, met een ultragroothoek.</figcaption></figure>
+      <figure><img src="beelden/vergelijking_GN8177.jpg" width="1920" height="1300" alt="Het model vanaf het standpunt van archieffoto GN8177" loading="lazy"><figcaption>Zelfde standpunt als archieffoto GN8177.</figcaption></figure>
+      <figure><img src="beelden/vergelijking_F33007.jpg" width="1920" height="1342" alt="Het model vanaf het standpunt van archieffoto F33007" loading="lazy"><figcaption>Zelfde standpunt als F33007, van rechts gezien.</figcaption></figure>
+      <figure><img src="beelden/vergelijking_GN44447.jpg" width="1920" height="1398" alt="Het model vanaf het standpunt van archieffoto GN44447" loading="lazy"><figcaption>Zelfde standpunt als GN44447, recht van voren.</figcaption></figure>
+      <figure><img src="beelden/betrouwbaarheid.jpg" width="1920" height="1080" alt="Het model in drie kleuren: groen zeker, geel deels afgeleid, rood afgeleid" loading="lazy"><figcaption>Groen: uit meerdere foto's. Geel: deels afgeleid. Rood: afgeleid uit kaart en stijl.</figcaption></figure>
+    </div>
+    <p class="teller" id="tellerPlein" aria-hidden="true"></p>
+  </section>
+
+  <section>
     <h2 class="maat">Wat je ziet <span class="waarde">tweede versie, three.js</span></h2>
     <p>Hetzelfde model als de eerste versie, uit dezelfde bouwcode en maten. De zon staat waar ze op de renders staat en werpt echte schaduwen, ook door de ramen op de tegelvloer van de hal. Het licht dat de hemel geeft en dat van muren en bestrating terugkaatst, is vooraf in Blender uitgerekend. Baksteen, natuursteen, leien en hout hebben hun eigen fijne reliëf en glans, uit dezelfde procedurele materialen als de renders.</p>
     <p>De klok op de luifel loopt op de tijd in Nijmegen; de minuutwijzer verspringt elke minuut, zoals een stationsklok. In het model staan de wijzers op één uur.</p>
@@ -167,7 +281,18 @@
     <p class="klein">De lichte stand (texturen half zo groot, snijwerk vereenvoudigd) wordt vanzelf gekozen op telefoons en tablets. Kiezen kan ook: <a href="?licht">licht</a> · <a href="?vol">vol</a>.</p>
   </section>
 </main>
+
+<dialog class="kijk" id="kijk" aria-label="Beeld in het groot">
+  <div class="kijk-doek" id="kijkDoek"></div>
+  <div class="kijk-baan" id="kijkBaan" tabindex="-1"></div>
+  <p class="kijk-voet"><span id="kijkTekst"></span><span id="kijkTeller" aria-hidden="true"></span></p>
+  <button class="kijk-knop rond kijk-dicht" id="kijkDicht" type="button" autofocus aria-label="Sluiten"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+  <button class="kijk-knop rond kijk-vorige" id="kijkVorige" type="button" aria-label="Vorig beeld"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3L5 9l6 6"/></svg></button>
+  <button class="kijk-knop rond kijk-volgende" id="kijkVolgende" type="button" aria-label="Volgend beeld"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3l6 6-6 6"/></svg></button>
+</dialog>
+
 <footer>Bron en werkwijze: <a href="https://github.com/thwhendriks/oud-nijmegen">github.com/thwhendriks/oud-nijmegen</a>, map gebouwen/G0228_station/three. three.js <span id="versie"></span>.</footer>
-<script type="module" src="./kijker.js?v=mxxclv9f"></script>
+<script type="module" src="./kijker.js?v=mxxyrnzz"></script>
+<script type="module" src="./beelden.js?v=mxxyrnzz"></script>
 </body>
 </html>
