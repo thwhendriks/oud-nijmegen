@@ -6,7 +6,7 @@ from .kap import ribben
 
 
 def bouw(B, h):
-    y, z = (h.achter+h.y)/2, h.lijst+.128+h.g["kap_m"]
+    y, z = (h.achter+h.y)/2, h.lijst+h.g["kap_m"]
     for x in ribben(h):
         draai(B, x, y, z, [(0, .071, "brons"), (.095, .029, "brons"),
                            (.186, .047, "brons"), (.238, .026, "brons"),

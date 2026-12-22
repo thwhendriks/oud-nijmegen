@@ -28,12 +28,16 @@ assen_x_m = 3.2
 assen_y_m = 6.19
 
 [camera]
-bron = "F65731 en F65730, posities in de middenbouw"
-methode = "Perspectiefpassing op zuilvoeten en kapitelen, rechte verticalen. x vanaf rechter binnenwand, y als fractie van de diepte, oog vanaf de vloer. Verschuiving in beeldbreedten. F33162 bij benadering."
-betrouwbaarheid = "C"
-# afstand wand, fractie, oog, richting in graden, brandpunt in mm, verschuiving x en y
-F65731 = [1.75, 0.431, 2.35, 174, 15.9, -0.014, 0.119]
-F65730 = [1.91, 0.094, 1.82, 156, 26.65, 0.085, 0.078]
+bron = "F65729, F65730, F65731 en ZN36252; plattegrond HUA 959-3210"
+methode = "Kleinste kwadraten op volle resolutie. Vast: de zuilen, voetstukken en pilasters op de plattegrond en de vloer op 0,75 m. Gezocht: plaats, richting, rol, brandpunt en hoofdpunt. Restfout F65730 meestal onder 5 px van 3307, F65731 en F65729 onder 10 px, ZN36252 tot 19 px (weinig houvast). Toets: op F65730 komt de vloer bij de kast op 0,04 m nauwkeurig uit."
+betrouwbaarheid = "B"
+# wand_m = afstand tot de rechter binnenwand, diepte_m = y in het model, oog_m boven de vloer,
+# rol en richting in graden, verschuiving in beeldbreedten. beeld_px is de verhouding van de foto:
+# zo ligt een render zonder bijsnijden op de foto. vrij_m: alles dichterbij valt weg (nis of deur).
+F65731 = { wand_m = -0.019, diepte_m = 5.907, oog_m = 1.860, richting = 175.39, lens_mm = 23.71, verschuiving = [0.0347, 0.2597], rol = 0.06, beeld_px = [3252, 2604], vrij_m = 1.1 }
+F65730 = { wand_m = 0.542, diepte_m = 1.834, oog_m = 1.663, richting = 157.62, lens_mm = 42.49, verschuiving = [0.0607, 0.1261], rol = -0.29, beeld_px = [3307, 2563], vrij_m = 0.3 }
+ZN36252 = { wand_m = 0.274, diepte_m = 5.750, oog_m = 1.838, richting = 177.55, lens_mm = 50.35, verschuiving = [0.2374, 0.2533], rol = 0.15, beeld_px = [1432, 2094], vrij_m = 0.8 }
+F65729 = { wand_m = 20.221, diepte_m = 8.437, oog_m = 1.678, richting = -24.01, lens_mm = 31.41, verschuiving = [0.0187, 0.2471], rol = 0.04, beeld_px = [2448, 2844], vrij_m = 0.3 }
 
 # Klassen per Blender-object betreffen de herkenbare vorm. Plaats, profielmaten
 # en detaillering zijn schattingen C tenzij anders vermeld. Alle bronnen vóór 1930.
@@ -93,17 +97,18 @@ hek_m = 0.91
 
 [loketten]
 bron = "HUA 959-3210, HUA 959-3203, F65730, F65731, ZN36252, kranten 1894"
-methode = "Afgeleid uit de schaal. Vlak achter glas y 2115 tot loketfront y 2772, blad tot y 2821. Ronding vanaf x 3530 en 4394, hoekstraal circa 133 px. Vijf rechte loketten h.o.h. 172 px, twee loketten onder 45 graden. Korte leuningen 99 px en losse beugels 70 px. Hoogten naar personen en deur op F65730. Schrijfblad ongeveer halve loketbreedte naar ZN36252, gespiegeld als invulling C. Eiken betimmering volgens kranten."
+methode = "Afgeleid uit de schaal. Vlak achter glas y 2115 tot loketfront y 2772, blad tot y 2821. Ronding vanaf x 3530 en 4394. Hoekstraal 120 px, gemeten op de rechterhoek (de linker ligt op de vouw van de scan): het hart van het glas eindigt op x 4513, tegen een dwarsschot naast de zuil. Vijf rechte loketten h.o.h. 172 px, het hoekloket op 47 graden. Zijschotten op de zuilas, van de zuil tot de respond. Korte leuningen 99 px en losse beugels 70 px. Hoogten uit F65730 met de opgeloste camera, zie [maatverantwoording]. Schrijfblad ongeveer halve loketbreedte naar ZN36252, gespiegeld als invulling C. Eiken betimmering volgens kranten."
 betrouwbaarheid = "A"
 diepte_m = 5.57
 overstek_m = 0.41
 recht_m = 7.32
-hoekstraal_m = 1.13
+hoekstraal_m = 1.02
+hoekloket_graden = 47
 stap_m = 1.46
 hek_m = 0.84
 beugel_m = 0.59
-blad_m = 1.08
-lijst_m = 2.95
+blad_m = 1.11
+lijst_m = 2.88
 kap_m = 0.98
 vakken = 7
 
@@ -177,8 +182,8 @@ ruit_m = 0.135
 "peilen.gaanderij_m" = { bron = "HUA 959-3205, F33161", methode = "Afgeleid uit de schaal en de hoogte van de negge, per gevel aan het werkelijke glas gekoppeld", betrouwbaarheid = "B" }
 "gaanderij.hek_m" = { bron = "F33161", methode = "Deel van een travee, zie gaanderij", betrouwbaarheid = "C" }
 "gewelf.inzet_m" = { bron = "HUA 959-3211, F65733", methode = "De halve diepte van een gewoon vak als pijlhoogte, geschat", betrouwbaarheid = "C" }
-"loketten.blad_m" = { bron = "F65730 en ZN36252", methode = "Verhouding tot de reizigers", betrouwbaarheid = "C" }
-"loketten.lijst_m" = { bron = "F65730 en F65731", methode = "Positie boven de loketten ten opzichte van de deuren", betrouwbaarheid = "C" }
+"loketten.blad_m" = { bron = "F65730", methode = "Bovenkant van het blad: beeldstraal door de opgeloste camera gesneden met de bladrand uit 959-3210, op twee punten 1,11 en 1,12 m", betrouwbaarheid = "B" }
+"loketten.lijst_m" = { bron = "F65730", methode = "Bovenkant van de kroonlijst (de lichte lijn onder de kap): beeldstraal gesneden met de lijst op 0,25 m vóór het glas, 2,88 tot 2,89 m", betrouwbaarheid = "B" }
 "loketten.kap_m" = { bron = "F65730 en F65731", methode = "Ronding van de kap, ongeveer een derde van de hoogte tot de lijst", betrouwbaarheid = "C" }
 "windvang.hoogte_m" = { bron = "F33161 en F65731", methode = "Halve hoogte van de zuil, getoetst aan het zicht op de bovenlichten", betrouwbaarheid = "C" }
 "tegels.ruit_m" = { bron = "F33161", methode = "Hoogte van de betegelde strook gedeeld door het aantal rijen, schatting", betrouwbaarheid = "C" }

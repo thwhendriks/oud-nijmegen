@@ -59,11 +59,11 @@ class Plan:
         self.wtop = self.wz+self.data["peilen"]["verdieping_gh_m"]-.34
 
     def standpunten(self):
-        for naam in ("F65731", "F65730"):
-            dx, fy, oog, hoek, lens, sx, sy = self.data["camera"][naam]
-            yield dict(naam=naam, positie_m=(self.h-dx, self.diep*fy, self.z+oog),
-                       kijk_graden=(hoek, 0, 0), brandpunt_mm=lens,
-                       verschuiving=(sx, sy), beeld_px=(16, 9))
+        for naam in ("F65731", "F65730", "ZN36252", "F65729"):
+            c = self.data["camera"][naam]
+            yield dict(naam=naam, positie_m=(self.h-c["wand_m"], c["diepte_m"], self.z+c["oog_m"]),
+                       kijk_graden=(c["richting"], 0, c["rol"]), brandpunt_mm=c["lens_mm"],
+                       verschuiving=c["verschuiving"], beeld_px=c["beeld_px"], vrij_m=c["vrij_m"])
         yield dict(naam="eindrender", positie_m=(self.h-1.6, self.diep*.265, self.z+1.68),
                    kijk_graden=(160, 0, 0), brandpunt_mm=16.5,
                    verschuiving=(.045, .153), beeld_px=(16, 9))

@@ -1,8 +1,10 @@
 """B1.7.1 Hoofdvorm: de plattegrond en de vaste maten waar alle onderdelen aan hangen.
 
-Bron: HUA 959-3210. De maten zelf staan in interieur.toml [loketten].
+Bron: HUA 959-3210, hoogten uit F65730. De maten zelf staan in interieur.toml [loketten].
+Het front buigt op de hoek een kwartslag en sluit aan op een dwarsschot naast de achterste vrije zuil.
+De zijschotten staan op de zuilas, tussen die zuil en de respond aan de perronwand.
 """
-from math import cos, sin, pi
+from math import cos, sin, pi, radians
 from mathutils import Vector
 
 
@@ -33,12 +35,17 @@ class Hoofdvorm:
         self.bocht = st.r*pi/2
         self.eind = st.half+self.bocht
         self.links, self.rechts = st.x-st.half-st.r, st.x+st.half+st.r
+        # Zijschot: van de rand van de zuil tot de rand van de respond, op de as van de zuilen.
+        self.assen, self.zuil, self.straal = p.assen, p.na, p.straal
+        self.zij = (p.na+p.straal, p.rijen[-1]-p.straal)
+        self.hoek = st.half+st.r*radians(g["hoekloket_graden"])
         self.grenzen = [-self.eind]+[st.half*(2*k/(n-2)-1) for k in range(n-1)]+[self.eind]
 
     def vakken(self):
         """Per loket de linker- en rechtergrens en het hart van de opening."""
         for k, (links, rechts) in enumerate(zip(self.grenzen, self.grenzen[1:])):
-            yield links, rechts, (links+rechts)/2 if k in (0, self.n-1) else (k-self.n//2)*self.stap
+            yield links, rechts, (-self.hoek if k == 0 else self.hoek if k == self.n-1
+                                  else (k-self.n//2)*self.stap)
 
     def band(self, B, mat, links, rechts, laag, hoog, d0, d1):
         """Doorlopend profiel langs het front. Ook de onderzijde en het overstek volgen de ronding."""

@@ -1,10 +1,13 @@
 """B1.7.3 Kast en betimmering: panelen, stijlen, lijsten, zijschotten en het schrijfblad."""
 from ..geo import Stelsel
 
+# De banden hieronder zijn getekend vanaf de onderkant van de kroonlijst.
+KROON = .128
+
 
 def bouw(B, h):
     from ..interieur_inrichting import paneel, glasdeur, kroon
-    st, z, blad, lijst = h.st, h.z, h.blad, h.lijst
+    st, z, blad, lijst = h.st, h.z, h.blad, h.lijst-KROON
     for links, rechts, u in h.vakken():
         for j in range(4):
             w = (rechts-links)/4
@@ -23,13 +26,28 @@ def bouw(B, h):
     for j in range(92):
         x = h.eind*((j+.5)/46-1)
         B.sdoos(st, "lijst", x-.039, x+.039, lijst-.094, lijst, .096, .138)
-    for s, x in [(-1, h.links), (1, h.rechts)]:
-        zij = Stelsel((x, h.y+st.r, 0), (s, 0, 0))
-        breed = h.achter-h.y-st.r
+    # Zijschotten op de zuilas: drie vakken, de deur in het middelste (959-3210, F65731).
+    for s, x in zip((-1, 1), h.assen):
+        zij = Stelsel((x, h.zij[0], 0), (s, 0, 0))
+        breed = h.zij[1]-h.zij[0]
         for j in range(3):
             glasdeur(B, zij, s*breed*(j+.5)/3, breed/3, z, lijst-z)
         kroon(B, zij, min(0, s*breed), max(0, s*breed), lijst)
+    dwarsschot(B, h, lijst)
     schrijfblad(B, h)
+
+
+def dwarsschot(B, h, lijst):
+    """Smal schot haaks op de zuil, waar de ronding van het front tegen eindigt: stijl, licht, stijl."""
+    for s, x in zip((-1, 1), h.assen):
+        dwars = Stelsel((x, h.zuil-.09, 0), (0, -1, 0))
+        rand = [s*(q-h.assen[1]) for q in (4.29, 4.41, 4.55, h.assen[1]-h.straal*.94)]
+        for a, b in ((0, 1), (2, 3)):
+            B.sdoos(dwars, "eiken", *sorted((rand[a], rand[b])), h.z, lijst, -.18, 0, True)
+        u0, u1 = sorted(rand[1:3])
+        B.sdoos(dwars, "eiken", u0, u1, h.z, h.blad, -.12, -.06, True)
+        B.sdoos(dwars, "ruit", u0, u1, h.blad, lijst, -.093, -.087, True)
+        B.sdoos(dwars, "eiken", u0, u1, lijst-.1, lijst, -.15, -.03, True)
 
 
 def schrijfblad(B, h):

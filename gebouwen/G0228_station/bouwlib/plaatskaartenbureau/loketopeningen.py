@@ -1,10 +1,11 @@
 """B1.7.4 Glaswerk en loketopeningen: de ruiten, en per loket een toog met open mond voor het doorgeven."""
 from math import cos, sin, pi
 from ..interieur_detail import buis
+from .kast import KROON
 
 
 def bouw(B, h):
-    st, blad, lijst = h.st, h.blad, h.lijst
+    st, blad, lijst = h.st, h.blad, h.lijst-KROON
     for links, rechts, u in h.vakken():
         # Zijruiten en bovenlichten.
         for x0, x1 in ((links, u-.335), (u+.335, rechts), (u-.335, u+.335)):

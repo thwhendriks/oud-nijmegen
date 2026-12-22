@@ -214,6 +214,7 @@ def beelden(scene, p, B, schil, binnen, buiten, opties, breed):
             continue
         sp = standpunten[naam]
         camera = render.camera(scene, sp, breed)
+        camera.data.clip_start = sp.get("vrij_m", .3)
         if "schaal" in sp:
             camera.data.type = "ORTHO"
             camera.data.ortho_scale = sp["schaal"]
