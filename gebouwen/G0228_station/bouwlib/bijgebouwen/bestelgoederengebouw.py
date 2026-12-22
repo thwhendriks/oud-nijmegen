@@ -187,6 +187,12 @@ def perrongevel(B, d):
     B.sdoos(st, BAK, a, b, k1, h["top_m"], 0, e)
     for za, zb in h["banden_m"]:
         B.sdoos(st, STEEN, a - 0.004, b + 0.004, za, zb, 0, e + VLAK_BIJ)
+    k = d["zuidkop"]                                   # dezelfde banden lopen om de hoek door op de zuidgevel
+    zs = Stelsel((d["zaal"]["x_m"][0], k["hart_m"], 0), LINKS)
+    q0, q1 = k["hart_m"] - d["zaal"]["y_m"][1] - h["uit_m"], -k["hoekpenant_m"][0]
+    plaat(B, zs, BAK, q0, q1, k1, k["lijst_m"][1], 0.006)
+    for za, zb in h["banden_m"]:
+        plaat(B, zs, STEEN, q0, q1, za, zb, 0.012)
     n = 5 if gw.fijn(B) else 1
     for i in range(n):                                 # de kraag: een rij uitgemetselde koppen
         c = a + (b - a) * i / n
