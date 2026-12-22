@@ -225,11 +225,14 @@ def metsel(B, pad, r, materialen, n):
 
 def bekleed(me, vlakken):
     """Lokale meters per band of per raam. Koppel vóór het lassen van hoekpunten."""
-    hout = ("lijst", "kap", "eiken")
+    hout = ("lijst", "kap", "eiken", "eiken_bureau")
     if any(mat in hout for mat, pts in vlakken):
         slijtrand = me.attributes.new("Slijtrand", 'FLOAT_VECTOR', 'CORNER')
         for f, (mat, pts) in zip(me.polygons, vlakken):
-            if mat in hout and len(pts) == 4:
+            if mat in hout and hasattr(pts, "slijt"):
+                for i, plek in zip(f.loop_indices, pts.slijt):
+                    slijtrand.data[i].vector = (*plek, 0)
+            elif mat in hout and len(pts) == 4:
                 w, h = (pts[1]-pts[0]).length/2, (pts[3]-pts[0]).length/2
                 for i, (a, b) in zip(f.loop_indices, [(-w,-h),(w,-h),(w,h),(-w,h)]):
                     slijtrand.data[i].vector = (a/w if w else 0, b/h if h else 0, 0)

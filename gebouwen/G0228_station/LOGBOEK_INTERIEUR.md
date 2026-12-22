@@ -494,3 +494,25 @@ lichtkappen.
   B1.7.5.
 - **Aannames:** vier lichtkappen (rechts gespiegeld), van glas, met een rand van 5 cm.
 - 3.072 driehoeken in de kijker, was 7.522.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7.3 kast en betimmering (issue 18)
+
+Het houtwerk is opnieuw opgebouwd: plattegrond uit 959-3210, hoogten en profielen uit F65730, F65731 en
+ZN36252.
+
+- **Front:** penanten met pilaster, stijlen met blokken en afschuiningen, getoogde bovenregels, een doorlopende
+  tussenregel en een kroonlijst met tandblokjes. Onder het blad opgelegde panelen, een bagageplank en liggende
+  panelen, op een plint van natuursteen.
+- **Zijschotten:** vier posten, in elk vak glas boven panelen en een bovenlicht. De stijlen van het dwarsschot
+  naast de zuil stonden ca. 8 cm verkeerd en liggen nu op de tekening.
+- **Lessenaar:** plek en maten uit de vier poten op ZN36252. Het is een houten meubel met laden, geen blad op
+  bronzen poten. De gespiegelde tweede had geen bron en is weg.
+- **Eerst fout:** in de bocht kreeg elk vlakje zijn eigen slijtrand, waardoor een raster in het hout stond. Een
+  strook geeft nu zelf op waar de rand zit (`Strook`, gelezen in `interieur_detail.bekleed`).
+- **Kleur:** nieuw materiaal `eiken_bureau`, en de kap donkerder. Op F65730 is de kap 0,15 tot 0,31 keer zo licht
+  als de zuil; de render gaf 0,46 tot 0,59 en geeft nu 0,23 tot 0,35.
+- **Open vraag:** op drie foto's staat de pui ca. 8 cm dieper dan op 959-3210. Het model volgt de tekening. Zie
+  het dossier.
+- **Andere bestanden:** `loketopeningen.py` (glas en een voorlopige toog tussen de nieuwe stijlen; B1.7.4 maakt
+  het loket), `interieur_detail.py`, `interieur_materialen.py` en `interieur.toml`.
+- 14.611 driehoeken in de kijker, was 14.044 (budget 15.000).

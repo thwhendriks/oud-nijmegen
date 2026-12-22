@@ -25,7 +25,7 @@ def maak(p):
     for naam, rgb in p.data["kleur"].items():
         if not isinstance(rgb, list) or naam == "rib":
             continue
-        hout = naam in ("lijst", "eiken", "kap")
+        hout = naam in ("lijst", "eiken", "kap", "eiken_bureau")
         if naam in ("brons", "messing", "ruit", "papier", "inkt"):
             m.effen(naam, (*rgb, 1), .14 if naam == "ruit" else .36,
                     .72 if naam in ("brons", "messing") else 0)
