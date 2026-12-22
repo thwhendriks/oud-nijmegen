@@ -109,7 +109,20 @@ hek_m = 0.84
 beugel_m = 0.59
 blad_m = 1.11
 lijst_m = 2.88
-kap_m = 0.98
+kap_m = 0.89
+kap_straal_m = 1.05
+kap_middelpunt_m = 2.72
+kap_diep_m = 1.02
+kap_hoek_m = 3.70
+kap_zij_m = 3.98
+kap_ribvoet_m = 3.05
+kap_kroon_m = 3.86
+kap_lijst_m = 0.21
+kap_plank_m = 0.155
+kap_zijrib_m = 10.85
+kap_zijrib_stap_m = 0.407
+kap_dekplank_m = 0.155
+kap_lichtkappen_m = [[2.24, 3.36], [0.19, 0.98]]
 vakken = 7
 
 [windvang]
@@ -184,7 +197,13 @@ ruit_m = 0.135
 "gewelf.inzet_m" = { bron = "HUA 959-3211, F65733", methode = "De halve diepte van een gewoon vak als pijlhoogte, geschat", betrouwbaarheid = "C" }
 "loketten.blad_m" = { bron = "F65730", methode = "Bovenkant van het blad: beeldstraal door de opgeloste camera gesneden met de bladrand uit 959-3210, op twee punten 1,11 en 1,12 m", betrouwbaarheid = "B" }
 "loketten.lijst_m" = { bron = "F65730", methode = "Bovenkant van de kroonlijst (de lichte lijn onder de kap): beeldstraal gesneden met de lijst op 0,25 m vóór het glas, 2,88 tot 2,89 m", betrouwbaarheid = "B" }
-"loketten.kap_m" = { bron = "F65730 en F65731", methode = "Ronding van de kap, ongeveer een derde van de hoogte tot de lijst", betrouwbaarheid = "C" }
+"loketten.kap_m" = { bron = "F65730", methode = "Van de kroonlijst tot de top van de boog, volgt uit de andere maten van de kap", betrouwbaarheid = "B" }
+"loketten.kap_straal_m, kap_middelpunt_m, kap_diep_m, kap_ribvoet_m" = { bron = "F65730, HUA 959-3211", methode = "Cirkelboog gepast op twintig punten van drie ribben, met de ribvlakken uit 959-3211 en de opgeloste camera: straal 1,05 m, restfout 3 mm. Diepte van het middelpunt 1,00 tot 1,03 m uit twee passingen. De plankennaden die daaruit volgen liggen binnen 3 cm van die op 959-3211", betrouwbaarheid = "B" }
+"loketten.kap_hoek_m" = { bron = "HUA 959-3211, F65730", methode = "Zes ribben op 959-3211 staan 0,493 m uit elkaar, zeven en een half vak is 3,70 m. Passing op de drie waaierribben van F65730 geeft een middelpunt op 3,704 m", betrouwbaarheid = "A" }
+"loketten.kap_zij_m, kap_zijrib_m, kap_zijrib_stap_m" = { bron = "HUA 959-3211, F65731", methode = "Gearceerde plank op x 3478 tot 3484 en ribben op y 2384 tot 2097, 118 px/m. Ribvoeten op F65731 binnen 6 cm", betrouwbaarheid = "A" }
+"loketten.kap_kroon_m" = { bron = "F65730", methode = "Bovenkant van de plank onder de kuif, beeldstraal op de lijn van 959-3211: 3,85 m; F65731 geeft 3,90 m", betrouwbaarheid = "B" }
+"loketten.kap_lijst_m, kap_dekplank_m, kap_plank_m" = { bron = "HUA 959-3211", methode = "Lijnen langs de voorrand en in het dek, 118 px/m", betrouwbaarheid = "A" }
+"loketten.kap_lichtkappen_m" = { bron = "HUA 959-3211", methode = "Links gemeten: drie en twee ruiten. De rechterhelft van het blad toont een andere verdieping en is gespiegeld als invulling C", betrouwbaarheid = "B" }
 "windvang.hoogte_m" = { bron = "F33161 en F65731", methode = "Halve hoogte van de zuil, getoetst aan het zicht op de bovenlichten", betrouwbaarheid = "C" }
 "tegels.ruit_m" = { bron = "F33161", methode = "Hoogte van de betegelde strook gedeeld door het aantal rijen, schatting", betrouwbaarheid = "C" }
 

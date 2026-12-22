@@ -477,3 +477,20 @@ van het front staan in `hoofdvorm.py`. Er is geen maat veranderd.
   lager dan in het model (B1.2); de responds wijken 8 tot 13 cm af (B1.5). Zie het dossier.
 - **Stuk muur** tussen respond en perronwand (0,60 m dik, 959-3210 en F65731): staat voorlopig in `kast.py`,
   tot B1.5 het maakt.
+
+## 22 december 2026 · Claude (Claude Code) · B1.7.2 kap als band met vlak dek (issue 17)
+
+De tonvorm over de hele diepte is vervangen door de band van 959-3211: planken op een cirkelboog, dubbele
+ribben, een waaier op de hoeken, een glad hol deel boven de kroonlijst en binnenin een vlak plankendek met
+lichtkappen.
+
+- **Doorsnede:** straal 1,05 m, gepast op drie ribben van F65730 (restfout 3 mm). `kap_m` 0,98 → 0,89 m, van C
+  naar B. De plankennaden die eruit volgen kloppen met 959-3211.
+- **Hoek:** eerst op 3,66 m gezet, gelijk aan het glas. De ribben stonden toen op F65730 tot 12 cm verkeerd.
+  Ribafstand op 959-3211 en waaier op de foto geven allebei 3,70 m.
+- **Achterkant:** eerst tot de respond, zoals op 959-3211. Op F65731 loopt de kap erachter door; nu tot de
+  perronwand.
+- **Kuif:** staat nu op de plank langs de binnenrand in plaats van midden op de ton. Vorm en ritme volgen in
+  B1.7.5.
+- **Aannames:** vier lichtkappen (rechts gespiegeld), van glas, met een rand van 5 cm.
+- 3.072 driehoeken in de kijker, was 7.522.
