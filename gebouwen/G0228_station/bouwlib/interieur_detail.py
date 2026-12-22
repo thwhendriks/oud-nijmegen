@@ -168,8 +168,8 @@ def kapiteel(zacht, strak):
 
     Twee dieren, elk onder een boog, en daartussen aan de twee kanten van de muur een console met voluten
     onder het gestreepte zuiltje. Trossen en ranken hangen over de halsring (F65730, F65731, F65729).
-    De plaats van de dieren is nagerekend: op F65731 vallen de snuiten van twee zuilen binnen 2 px bij een
-    richting langs de bogen, en tot 40 px ernaast bij vier koppen op de hoeken.
+    Op F65731 staat bij de schuin geziene zuil links van de console maar een kop, in profiel. Nagerekend met de
+    camera wijken twee dieren langs de bogen hooguit 6 px af (ca. 3 cm), vier koppen op de hoeken 15 px (ca. 7 cm).
     """
     # Slanke kelk van de halsring tot de plaat, met een blok onder de plaat (F65731).
     mof(strak, [(0, 0, -.62, .25, .25), (0, 0, -.50, .25, .25), (0, 0, -.36, .252, .252), (0, 0, -.15, .262, .262)], 24)

@@ -670,8 +670,9 @@ De kapitelen zaten 0,9 m te hoog. Zuilen, bogen, sluitstenen, gestreepte zuiltje
   pas bovenin breed. Aan de zijbeukkant van de muurzuilen staat geen zuiltje. De blinde boog op de zijmuur van het risaliet
   staat op een pijler, met tegels en twee banden op de muur. De voet is van dezelfde steen als de schacht.
 - **Dieren op het kapiteel:** het issue en eerdere versies gingen uit van vier leeuwenkoppen op de hoeken. Op F65731 staan de
-  dieren ook bij de schuin geziene zuil in profiel. Nagerekend met de camera: twee dieren onder de bogen passen op 1 pixel,
-  vier op de hoeken zitten er 27 tot 40 naast. Omgebouwd naar twee, met een slanke kelk en een blok onder de plaat.
+  dieren ook bij de schuin geziene zuil in profiel, met links van de console maar een kop. Nagerekend met de camera wijken
+  twee dieren onder de bogen hooguit 6 px af (ca. 3 cm), vier op de hoeken 15 px (ca. 7 cm). Omgebouwd naar twee, met een
+  slanke kelk en een blok onder de plaat. (De commit van deze stap noemt 2 en 40 px; dat was te stellig.)
 - **Eerst fout, hersteld:** zwarte vlakken waar twee vlakken samenvielen (zijmuur, zuiltjes van de bovenarcade), kieren in de
   onderkant van de bogen en een open onderkant van de boogblokken.
 - **Zonder normal map:** het issue vraagt een kapiteel met normal map. Daarvoor zijn bestanden nodig buiten deze taak. Eén

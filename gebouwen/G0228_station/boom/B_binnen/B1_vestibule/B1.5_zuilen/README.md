@@ -63,10 +63,10 @@ eerder de onderkant.
 
 ## Interpretatie
 
-- **Twee dieren per kapiteel, niet vier koppen op de hoeken:** nagerekend met de camera van F65731. Bij twee dieren langs de
-  bogen, met de snuit 0,41 m uit het zuilhart, vallen de snuiten van de zuil op y 10,43 op pixel 2203 en 2368. Gemeten zijn
-  2202 en 2367. Bij koppen op de hoeken zit het 27 tot 40 pixels mis. Op F65730 en F65729 staan de dieren ook in profiel
-  naast de console.
+- **Twee dieren per kapiteel, niet vier koppen op de hoeken (B):** op F65731 staat bij de schuin geziene zuil (y 10,43) links
+  van de console maar een kop, in profiel. Bij koppen op de hoeken zou daar een kop naar de camera toe staan. Nagerekend
+  over twee zuilen, elk met de best passende afstand: twee dieren langs de bogen wijken hooguit 6 px af (ca. 3 cm), vier op
+  de hoeken 15 px (ca. 7 cm). Op F65730 en F65729 staan de dieren ook in profiel naast de console.
 - **Trekken van het dier en de sluitsteen:** de foto's tonen de hoofdvorm: brede nek met geschulpte rand, overhangende kop,
   open bek, oorring en krulhaar (B). De voorkant van de kop staat op geen foto (C).
 - **Geen zuiltje aan de zijbeukkant van de muurzuilen:** op F65731 komen daar de bogen van de wanden samen.
@@ -78,7 +78,7 @@ eerder de onderkant.
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | B1.5.1 | Voet en schacht | [dossier](B1.5.1_voet_en_schacht.md) | gedaan (#117) |
-| B1.5.2 | Kapitelen: leeuwenkoppen en voluten | [dossier](B1.5.2_kapitelen.md) | gedaan (#117) |
+| B1.5.2 | Kapitelen: leeuwenkoppen en voluten | [dossier](B1.5.2_kapitelen.md) | gedaan (#117); de tekst daar noemt nog vier hoekmaskers |
 
 ## Open vragen
 
