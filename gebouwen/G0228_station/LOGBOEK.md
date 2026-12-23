@@ -2661,11 +2661,11 @@ met de hoogten en profielen van RAN F65728 (1894) en F45949 (1895). Het dossier 
 | Dorpels | geen | lichte steen onder elke deur | F45949, F65728 |
 | Regenpijpen | geen | vijf, met vergaarbak en kragen | 959-3206, F45949 |
 
-**De hoogten komen van de foto's, en het perron ligt in het model te hoog.** Ten opzichte van 959-3206 liggen de banden in het model 0,20 tot 0,23 m lager.
+**De hoogten komen van de foto's, en tussen gevel en perron mist 0,2 m.** Ten opzichte van 959-3206 liggen de banden in het model 0,20 tot 0,23 m lager.
 Op beide foto's, uit tegengestelde richting genomen, ligt het perron zelf ook lager: op 0,49 tot 0,51 m, of op 0,58 tot 0,61 m met de camera's uit #27. Het
 model heeft 0,70 m. Vanaf het perron gemeten klopt de tekening: de laagste band ligt op 1,59 m, op de foto's op 1,57 m, met elke camera. Alleen de kruin van
-de bogen en het fries zijn ca. 0,1 m lager gebouwd dan getekend (WA27). Doorsnede GH tekent het perron 0,39 m boven het plein, 959-3202 0,65 tot 0,70 m. Dat
-is beslispunt 0.1.4 en hier niet veranderd. Gevolg: de onderste 0,2 m van deuren en plint zit nu onder het perron. Ze lopen door tot 0,45 m; wie
+de bogen en het fries zijn ca. 0,1 m lager gebouwd dan getekend (WA27). Doorsnede GH tekent het perron 0,39 m boven het plein. Daar
+staan de maatcijfers van 959-3202 en 959-3221 tegenover (+1,25, dus 0,65 tot 0,70 m). Dat is beslispunt 0.1.4 en hier niet veranderd. Gevolg: de onderste 0,2 m van deuren en plint zit nu onder het perron. Ze lopen door tot 0,45 m; wie
 `perron_hoogte_m` verlaagt, hoeft aan deze gevel niets te doen.
 
 **959-3206 is ruim 1% te kort.** Het blad meet 3,29 m per vak. De maatcijfers van de kap (10,00 m tussen de spanten), 959-3217 en de lisenen op beide foto's
@@ -2690,7 +2690,7 @@ scherm, met de perronkap (#28) en F8 (#60) erbij. Dat is ruim boven de richtlijn
 `voorbeeld/` is niet opnieuw gebakken.
 
 **Wat nog niet klopt**
-- Het perron ligt te hoog (WA27, beslispunt 0.1.4). Deuren en plint missen daardoor onderaan 0,2 m.
+- Gevel en perron liggen 0,2 m te dicht bij elkaar (WA27, beslispunt 0.1.4). Deuren en plint missen daardoor onderaan 0,2 m.
 - De leeuwenconsoles onder de kapspanten ontbreken; die horen bij C1.2 (#27).
 - De borden, de leiding naar het bord AFGIFTE BAGAGE (WA30) en het paaltje op het perron (WA31) zijn niet gebouwd. Alle deuren zijn dicht.
 - De perronvloer is nog een effen vlak en onder de kap is het in de render veel donkerder dan op de foto's.
