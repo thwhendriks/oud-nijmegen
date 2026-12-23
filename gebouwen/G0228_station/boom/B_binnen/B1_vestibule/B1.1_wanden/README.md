@@ -50,7 +50,6 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Nis op gaanderijhoogte | plein 0,27 m diep, perron 0,30 m | 959-3211 | A |
 | Raam | stenen raamplaat met een schuine kant rond elk licht, voetje van 0,20 m boven de dorpel | F33161, F65729 | B |
 | Deur plein | kozijn 0,065 m achter het wandvlak, vleugels nog 0,03 m dieper; ruiten 0,234 m breed, helder, zonder lood | 959-3210; F65729, F33161 | A |
-| Stam op de gaanderij | 0,44 m breed, 0,10 m voor de wand | 959-3211 | B |
 | Opening tussen de pijlers | plein 1,49-1,68 m, perron 1,64-1,88 m | 959-3210 | A |
 | Assen van de openingen | plein 7,135, 10,22 en 13,32; perron 0, 3,29, 7,10, 10,20 en 13,30 | 959-3210 | A |
 | Achter het bureau | raam, deur, raam | 959-3210, 959-3206 | A |
@@ -60,11 +59,14 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Boog boven de lage openingen, op het wandvlak | plein geboorte 4,92 en kruin 5,21; perron 5,07 en 5,49; straal ca. 1,35 m | F65729, F33161 (plein), 959-3206 (perron) | B |
 | Tegels en plint | 1,42 en 0,25; lijst en plint lopen de hoek om, de nis in | F65729, F33161 | B |
 | Donkere banden plein, onder de gaanderij | 2,20-2,38; 3,03-3,20; 3,78-3,97; 4,50-4,68 | F65729, 959-3205 | A |
-| Donkere banden perron, onder de gaanderij | 2,27-2,47; 3,14-3,34; 3,95-4,15; 4,67-4,87 | F65731, 959-3206 | A |
-| Donkere banden boven de gaanderij | plein 7,24; 8,15; 9,08; 9,97; perron 7,12; 8,07; 8,93; 9,78; 10,62 (onderkant) | 959-3205, 959-3206, F33161, F65730 | B |
+| Donkere banden perron, onder de gaanderij | 2,18-2,37; 3,15-3,35; 3,87-4,06; 4,60-4,79 | F65731, 959-3206 | A |
+| Donkere banden boven de gaanderij | plein 7,10; 8,01; 8,94; 9,83; perron 7,00; 7,93; 8,82; 9,60; 10,65 (onderkant) | 959-3205, 959-3206, F33161, F65730 | B |
 | Console plein | 0,31 m breed; halve knop tegen de stam 3,19-3,64, voluut hart 3,95, dekplaat 4,90 | F65729 | B |
-| Console perron | 0,5 m hoger opgehangen: knop 3,75-4,17, voluut hart 4,50, dekplaat 4,80 | F65731 | B |
-| Voorboog | plein geboorte 4,95 en kruin 5,66; perron 5,10 en 5,88 | F65729, F65731 | B |
+| Console perron | 0,5 m hoger opgehangen: voluut hart 4,43, dekplaat 4,66; knop 3,68-4,10 (overgenomen) | F65731 | B |
+| Muurstuk bij de muurzuil, perron | pleister met drie banden, op 4,06-4,61 m een stenen blok | F65731 | B |
+| Lijst onder het gewelfje, perron | baksteen met schuine tanden: middenbeuk 5,25-5,42, zijbeuk 5,10-5,24 m | F65731 | B |
+| Voorboog plein | geboorte 4,91 en kruin 5,55 | F65729 | B |
+| Voorboog perron | vlak segment op rechte benen, geboorte 5,15 en kruin 5,68 | F65731 | B |
 | Boven de lage openingen | lichte boog met vijf donkere blokken | F33161, F65731 | B |
 | Onderkant gaanderij | ca. 6,52 m | 959-3205 en F33161 | B |
 
@@ -86,7 +88,7 @@ in plaats van vanaf het wandvlak.
 ## Het model nu
 
 - Code: `bouwlib/interieur_inrichting.py`: `nissen` (wandvlak, haakse sprong, neggen, glas), `raamwerk`
-  (stenen raamplaat met schuine kanten, voetjes en boogjes), `pleindeur`, `console`, `voorboog`, `wandpijlers`, `langewand` (tegels, banden,
+  (stenen raamplaat met schuine kanten, voetjes en boogjes), `pleindeur`, `console`, `voorboog` (plein), `vlakke_bogen` (perron), `muizentand`, `wandpijlers`, `langewand` (tegels, banden,
   boogblokken) en `wandwerk`. Aangeroepen uit `bouwlib/interieur.py` (`wand`, `dozen`).
 - Maten in `interieur.toml` [wandpijlers], met [wandpijlers.plein] en [wandpijlers.perron].
 - 19.968 driehoeken voor beide wanden samen (budget 20.000).
@@ -108,9 +110,9 @@ in plaats van vanaf het wandvlak.
   959-3205 en GN11218 (1935) tonen een deur, en de Arnhemsche Courant van 29-3-1894 meldt de wijziging. Het
   model volgt het peiljaar. Dit hangt aan beslispunt 0.1.3.
 - De hangknop aan het perron is op geen foto te zien en overgenomen van het plein (C). Ook de diepte van de
-  voorboog (0,30 m) is geschat (C).
-- Dat de stam boven de gaanderij doorloopt tot onder het gewelf, is een aanname (C); 959-3211 geeft alleen de
-  doorsnede op gaanderijhoogte.
+  voorboog aan het plein (0,30 m) is geschat (C).
+- **Perronwand opnieuw gemeten (issue 117).** De camera van F65731 stond eerst te hoog. Daardoor lagen de banden 0,08 tot
+  0,10 m te hoog, de console 0,14 m, en leek de voorboog op die van het plein.
 - De neggen lopen scheef naar het buitenglas, omdat de gebouwde gevel (A1.3) tot 0,3 m naast de plattegrond
   staat.
 

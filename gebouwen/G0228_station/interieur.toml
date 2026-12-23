@@ -124,10 +124,9 @@ raamkant_m = [0.05, 0.065]
 voetje_m = [0.06, 0.20]
 stijl_m = 0.14
 schot_m = 0.26
-voorboog_diep_m = 0.30
-boogband_m = 0.32
-boogblok_m = 0.43
 blok_m = 0.35
+# baksteenlijst met vakjes: uitsprong, steek, breedte van een vakje, onder- en bovenkant van het vakje als deel van de hoogte
+bloklijst_m = [0.035, 0.122, 0.070, 0.18, 0.70]
 # de hoge ramen, onder de kruin van het gevelraam: geboorte van de opening, geboorte en kruin per licht
 hoog_boog_m = 0.42
 hoog_kop_m = [0.58, 0.46]
@@ -160,10 +159,38 @@ stammen = [[-11.83, 0.42, 0.225], [-8.63, 0.42, 0.225], [8.63, 0.42, 0.225], [11
 muurzuil_m = [5.03, 5.39, 0.535]
 banden_m = [[2.20, 2.38], [3.03, 3.20], [3.78, 3.97], [4.50, 4.68]]
 hoge_banden_m = [[7.10, 7.29], [8.01, 8.21], [8.94, 9.15], [9.83, 10.02]]
-# hart en straal van de voluut, bovenkant dekplaat, onderkant en bovenkant hangknop
-console_m = [3.95, 0.22, 4.90, 3.19, 3.64]
-# geboorte en kruin van de voorboog, bovenkant van de lijst onder het tongewelfje
-boog_m = [4.91, 5.55, 5.35]
+
+# Voorbogen, in de zijbeuken en onder de middelste gaanderij: een vlak segment op rechte benen. Geboorte en kruin van de hoek;
+# voorvlak achter de rand van de gaanderij, diepte van de dagkant; onderkant been; dagkant uit het hart van de pijler; dagkant en
+# buitenkant uit het hart van de muurzuil (zijbeuk, middenbeuk); bovenkant van band en blokken boven de kruin, blokken in graden uit
+# de kruin; rol op de hoek: breed, diep, en de hoogte waar hij begint; bovenkant van de steen in het schot; lijst op het schot, met
+# vakjes, en op de muur bij de muurzuil, vlak
+[wandpijlers.plein.voorboog]
+boog_m = [5.05, 5.65]
+terug_m = 0.08
+diep_m = 0.295
+voet_m = 4.46
+been_m = 0.17
+muurzuil_m = [[0.65, 0.39], [0.65, 0.39]]
+band_m = 0.22
+blok_m = 0.325
+blokken = [-32, -16, 0, 16, 32]
+rol_m = [0.06, 0.08, 4.80]
+schotsteen_m = 4.64
+lijst_m = [5.18, 5.31]
+lijst_muur_m = [4.955, 5.10]
+
+# Console: dieptes vanaf het voorvlak van de voorboog. Hol met cannelures (boven, onder, terug); blokken en treden (onder, boven,
+# terug); voluut (hart, terug, straal); knop (hart terug, aantal ribben, hoogte en straal van boven naar onder)
+[wandpijlers.plein.console]
+breed_m = 0.31
+hol_m = [4.46, 4.28, 0.15]
+blokken_m = [[4.11, 4.26, 0.15], [4.03, 4.11, 0.196]]
+voluut_m = [3.92, 0.356, 0.215]
+treden_m = [[3.61, 3.71, 0.456], [3.55, 3.61, 0.556]]
+knop_m = 0.606
+knop_ribben = 12
+knop_profiel_m = [[3.57, 0.090], [3.545, 0.122], [3.51, 0.144], [3.47, 0.154], [3.43, 0.153], [3.39, 0.142], [3.35, 0.118], [3.32, 0.086], [3.29, 0.052], [3.25, 0.046], [3.215, 0.050], [3.185, 0.040], [3.16, 0.0]]
 
 [wandpijlers.perron]
 vlak_m = -0.05
@@ -187,27 +214,23 @@ muurzuil_m = [4.86, 5.40, 0.84]
 banden_m = [[2.18, 2.37], [3.15, 3.345], [3.87, 4.055], [4.60, 4.79]]
 hoge_banden_m = [[7.00, 7.16], [7.93, 8.11], [8.82, 8.99], [9.60, 9.80], [10.65, 10.81]]
 console_m = [4.43, 0.18, 4.655, 3.68, 4.10]
-# geboorte en kruin van de voorboog, bovenkant van de lijst onder het tongewelfje in de middenbeuk
-boog_m = [5.15, 5.68, 5.42]
 # stenen blok op de kop van het muurstuk achter de muurzuil: onder, boven, afstand tot de wand
 muurkop_m = [4.055, 4.61, 0.635]
 
-# vlakke voorboog op rechte benen: onderkant been, dagkant uit het hart van de pijler, dagkant en buitenkant uit het hart van de
-# muurzuil (zijbeuk, middenbeuk), band, blokken (graden uit de kruin), bol lijstje (breed, dik, begin), bovenkant van de steen in het
-# schot, lijst onder het gewelfje in de zijbeuk, dikte van die lijst en de muizentand (uitsprong, steek, hoogte)
 [wandpijlers.perron.voorboog]
+boog_m = [5.15, 5.71]
+terug_m = 0.05
+diep_m = 0.20
 voet_m = 4.655
 been_m = 0.16
 muurzuil_m = [[0.625, 0.365], [0.43, 0.27]]
-diep_m = 0.20
-band_m = 0.255
-blok_m = 0.36
+band_m = 0.225
+blok_m = 0.33
 blokken = [-28, -13.7, 0, 13.7, 28]
-lijstje_m = [0.10, 0.028, 5.0]
+rol_m = [0.06, 0.08, 5.0]
 schotsteen_m = 4.78
-lijst_zij_m = 5.23
-lijst_dik_m = 0.15
-tand_m = [0.035, 0.114, 0.08]
+lijst_m = [5.25, 5.42]
+lijst_muur_m = [5.105, 5.24]
 
 [wandpijlers.verantwoording]
 "plein.vlak_m, perron.vlak_m" = { bron = "HUA 959-3210", methode = "Wandvlak naast de pijlers, gerekend vanaf de hallijn van [hal]: y 0,72 aan het plein en 14,91 aan het perron. De lijn op het blad loopt aan het plein op 0,725 (0,715 tot 0,74, de lijndikte). F65729, met camera en wand samen opgelost, geeft 0,70 met een spreiding van 0,015", betrouwbaarheid = "A" }
@@ -222,11 +245,15 @@ tand_m = [0.035, 0.114, 0.08]
 "raam_m, deur_m, stijl_m" = { bron = "HUA 959-3205 en F65729 (plein), HUA 959-3206 en F65731 (perron)", methode = "Dorpel, tussendorpel en deurkroon op de gevelbladen, 59 px/m vanaf de vloer, vergeleken met de rechtgetrokken foto's: verschil tot 0,05 m. De bovenkant van de pleinramen zit op 3205 achter de luifel en komt uit F65729. De bogen aan het perron zijn binnen op geen foto te zien en komen van 3206; hun straal (1,35 m) is die van het raam op F33161", betrouwbaarheid = "B" }
 "koppen_m, hoog_boog_m, hoog_kop_m" = { bron = "HUA 959-3205 en 959-3206, F33161", methode = "Elk licht heeft een eigen boogje en bij drie lichten is het middelste hoger. Vorm van F33161 en 3206; hoogten aan het plein uit F65729, aan het perron uit 3206, de hoge ramen uit 3205", betrouwbaarheid = "B" }
 "blok_m" = { bron = "F33161", methode = "Vijf donkere blokken in de lichte boog om de lage openingen: kruin, twee op de flanken en twee op de bovenste band", betrouwbaarheid = "B" }
-"plein.banden_m, perron.banden_m" = { bron = "F65729 en HUA 959-3205 (plein), F65731 en HUA 959-3206 (perron)", methode = "Binnen rechtgetrokken op het wandvlak. De banden op de gevels liggen op dezelfde lagen, verschil tot 0,15 m", betrouwbaarheid = "A" }
+"plein.banden_m, perron.banden_m" = { bron = "F65729 en HUA 959-3205 (plein), F65731 en HUA 959-3206 (perron)", methode = "Binnen rechtgetrokken op het wandvlak. Aan het perron op de zijmuur bij de muurzuil (x 5,40) en op de wand zelf, met de camera van issue 117; dezelfde hoogte op 1 cm. De bovenste band loopt niet over die zijmuur. De banden op de gevels liggen op dezelfde lagen, verschil tot 0,15 m", betrouwbaarheid = "A" }
 "hoge_banden_m" = { bron = "HUA 959-3205 (plein), HUA 959-3206 (perron), F33161, F65729 en F65730", methode = "Op de foto's rechtgetrokken op het wandvlak, met de camera's van issue 117: F65729 en F33161 voor het plein, F65730 voor het perron (op drie stukken muur). De banden op de gevels 959-3205 en 959-3206 liggen op dezelfde lagen, met de krimp van de afdrukken erbij. De bovenste band van het plein is binnen niet te zien", betrouwbaarheid = "B" }
 "plein.console_m, console_breed_m, plein.boog_m" = { bron = "F65729", methode = "Console x 8,63 rechtgetrokken op zijn zijvlak, voorboog op de rand van de gaanderij. De voorkant van de dekplaat is 0,31 m breed, smaller dan de pijler. De knop is half en zit tegen de pijler", betrouwbaarheid = "B" }
-"perron.console_m, perron.boog_m" = { bron = "F65731", methode = "Voluut, dekplaat, lijst en boog afgelezen; de hangknop is niet te zien en overgenomen van het plein", betrouwbaarheid = "B" }
-"schot_m, voorboog_diep_m, boogband_m, boogblok_m" = { bron = "F65729", methode = "Dikte van het muurtje boven de console en van de boogband, vijf uitstekende blokken per boog. Diepte van de voorboog geschat", betrouwbaarheid = "C" }
+"perron.console_m, perron.boog_m" = { bron = "F65731", methode = "Rechtgetrokken op het voorvlak (y 13,56) en op de zijkant van de console (x 1,86), met de camera van issue 117: dekplaat 4,655, hart van de voluut 4,43 op y 13,75, geboorte 5,15, kruin 5,68, lijst 5,42. De hangknop is niet te zien en overgenomen van het plein", betrouwbaarheid = "B" }
+"perron.muurkop_m" = { bron = "F65731", methode = "Op de zijmuur bij de muurzuil (x 5,40): stenen blok van y 14,07 tot 14,275, van de derde band tot de dekplaat. Daaronder loopt het pleister met de banden door tot de kop", betrouwbaarheid = "B" }
+"perron.voorboog: voet_m, been_m, muurzuil_m, band_m, blok_m, blokken, lijstje_m" = { bron = "F65731", methode = "De bogen x 1,7 tot 4,9 en 5,4 tot 8,6, rechtgetrokken op y 13,56: een vlak segment (straal ca. 2,1 m) op rechte benen, dat met een knik begint. De benen staan 0,16 m uit het hart van de pijler, bij de muurzuil 0,43 m (middenbeuk) en 0,625 m (zijbeuk). Blokken 0,58 en 1,15 m uit het midden. De andere bogen gelijk genomen", betrouwbaarheid = "B" }
+"perron.voorboog: diep_m" = { bron = "F65731", methode = "Achterkant van de dagkant: 0,16 tot 0,20 m in de kruin en bij de zijbeuk, 0,25 m bij het been in de middenbeuk", betrouwbaarheid = "C" }
+"perron.voorboog: schotsteen_m, lijst_zij_m, lijst_dik_m, tand_m" = { bron = "F65731", methode = "Zijkant van het schot x 1,86 en zijmuur x 5,40. In de middenbeuk een lijst van 5,25 tot 5,42 met schuine tanden, steek 0,114 m. In de zijbeuk ligt hij op 5,10 tot 5,24; de tanden zijn daar niet te zien en overgenomen. Dat hij van baksteen is, volgt uit de toon: 0,3 tot 0,4 keer die van het pleister, tegen 0,75 bij de natuurstenen banden (C)", betrouwbaarheid = "B" }
+"schot_m, voorboog_diep_m, boogband_m, boogblok_m" = { bron = "F65729", methode = "Voor het plein. Dikte van het muurtje boven de console en van de boogband, vijf uitstekende blokken per boog. Diepte van de voorboog geschat", betrouwbaarheid = "C" }
 
 # De twee korte wanden. Maten langs de wand (y) zijn modelassen, hoogten zijn boven de vloer.
 # Beneden ligt het wandvlak dieper dan de lisenen. De bogen dragen de dikkere bovenwand, die gelijk ligt met de lisenen.
@@ -392,7 +419,8 @@ ingangsbundel_m = [8.60, 9.05, 10.95]
 # alleen nog gebruikt in interieur_bogen.py, voor de bovenkant van de bundels
 inzet_m = 1.50
 # standpunt van F65733, voor wie het beeld wil natrekken; interieur.py gebruikt nog een geschat standpunt
-camera_f65733 = { x_m = -13.888, y_m = 0.942, oog_m = 8.046, richting = 32.425, helling = -0.634, rol = -0.741, lens_mm = 23.89, verschuiving = [-0.0040, 0.2691], beeld_px = [3156, 2520] }
+# opnieuw gepast bij issue 117; de afdruk is in de hoogte 3 procent verder uitgerekt dan F65729 en F65730, net als F65731 (ook 1892)
+camera_f65733 = { x_m = -13.877, y_m = 1.105, oog_m = 7.866, richting = 31.725, helling = -0.634, rol = -0.385, lens_mm = 23.718, verschuiving = [-0.0047, 0.2727], beeld_px = [3156, 2520], hoogteschaal = 1.0335 }
 # F33161 opnieuw opgelost met de klok en de hoge vensters van 959-3205 als vaste punten; restfout 10 van 2600 pixels
 # Let op: die vaste punten zijn ca. 0,28 m te laag ingemeten (nul op y 3994 in plaats van 4010). Met de juiste nul komt het gewelf op
 # F33161 ca. 0,4 m hoger uit. De hoogten hieronder komen daarom vooral van F65729 en ZN36252, die elkaar bevestigen. Marge ca. 0,2 m, B.
@@ -467,18 +495,20 @@ muur_m = 0.27
 ring_m = [0.245, 0.08]
 # hek: hoogte, afstand van de eindstijl tot het hart van het zuiltje, stijlen hart op hart, dikte van stijl en regel
 hek_m = [0.77, 0.31, 0.229, 0.020, 0.034]
+# muurtje van een zuiltje naar de wand: dikte, achterkant van de muur op het zuiltje, begin en straal van de ronde hoek onder de
+# latei (vanaf het hart van het zuiltje); onder- en bovenkant van latei en baksteenlijst staan per gaanderij
+dwars = { dik_m = 0.245, muur_m = 0.135, hoek_m = [0.157, 0.15] }
 # doorgangen op het loopvlak: geboorte, kruin en bovenkant sluitsteen
 doorgang_m = [8.15, 8.265, 8.575]
 
 # Per gaanderij: voorkant van de rand; hart van de zuiltjes en hun plaats van buiten naar binnen; dekplaat, begin en eind van
 # het kwartboogje, hart van de boog en bovenkant van het natuursteen; van het hart van het zuiltje tot de boog; graden van de
 # blokken uit de kruin; achterkant van de muurpijler; doorgang van en tot;
-# breedte en uitstek van de ondiepe muurpijler op de lange wand achter een zuiltje (penant). dwars = muurtje van
-# het zuiltje naar die muurpijler: dikte en onderkant. pijler = de gemetselde pijler van de bundel naast de
+# breedte en uitstek van de ondiepe muurpijler op de lange wand achter een zuiltje (penant). pijler = de gemetselde pijler van de bundel naast de
 # zuilenmuur: console onder de zijpijler (onder, boven, bovenkant zijpijler) en lagen (blok, vak en steenlaag van de pijler,
 # dezelfde van de zijpijler, begin baksteen en eerste steenlaag).
 [gaanderij.plein]
-dwars_m = [0.245, 10.25]
+dwars = { latei_m = [10.25, 10.56], lijst_m = [10.75, 10.955] }
 penant_m = [0.44, 0.12]
 rand_m = 1.687
 hart_m = 1.497
@@ -491,7 +521,7 @@ doorgang_m = [0.74, 1.24]
 pijler = { console_m = [7.565, 8.08, 10.35], lagen_m = [[0.21, 0.705, 0.19], [0.19, 0.67, 0.19], [6.55, 7.00]] }
 
 [gaanderij.perron]
-dwars_m = [0.245, 10.25]
+dwars = { latei_m = [10.25, 10.56], lijst_m = [10.75, 10.955] }
 penant_m = [0.44, 0.145]
 rand_m = 13.51
 hart_m = 13.687
@@ -505,7 +535,7 @@ pijler = { console_m = [7.565, 8.08, 10.35], lagen_m = [[0.21, 0.705, 0.19], [0.
 
 # tussen de zuilenrijen, eerst de vakken aan de zijkant, dan het vak in het midden
 [gaanderij.midden]
-dwars_m = [0.245, 11.6]
+dwars = { latei_m = [11.49, 11.80], lijst_m = [11.99, 12.20] }
 penant_m = [0.44, 0.15]
 rand_m = -1.11
 hart_m = -1.33
@@ -514,19 +544,17 @@ boog_m = [[9.78, 10.04, 10.51, 10.98, 10.91], [9.78, 10.66, 11.13, 11.71, 11.45]
 schouder_m = [0.68, 0.53]
 blokken = [[0, 30, 60], [26, 53, 81]]
 muurpijler_m = -1.566
-# voorbogen onder de rand: geboorte, kruin, lijst; de console zoals bij [wandpijlers.plein]; stam boven het tochtportaal
-voorboog_m = [4.84, 5.60, 5.28]
-console_m = [3.63, 0.22, 4.58, 2.87, 3.32]
+# voorbogen en consoles onder de rand als bij [wandpijlers.plein]; stam boven het tochtportaal: breedte en uitsprong
 stam_m = [0.42, 0.225]
 
 [gaanderij.midden_perron]
-dwars_m = [0.245, 11.6]
+dwars = { latei_m = [11.49, 11.80], lijst_m = [11.99, 12.20] }
 penant_m = [0.40, 0.14]
 rand_m = 13.51
 hart_m = 13.687
 zuiltjes_m = [4.47, 1.68]
-boog_m = [[9.69, 9.76, 10.25, 10.73, 10.66], [9.69, 10.29, 10.76, 11.34, 11.08]]
-schouder_m = [0.72, 0.53]
+boog_m = [[9.91, 10.09, 10.55, 10.99, 10.97], [9.91, 10.09, 10.55, 11.15, 10.97]]
+schouder_m = [0.64, 0.43]
 blokken = [[0, 30, 60], [26, 53, 81]]
 muurpijler_m = 13.954
 zoldering_m = 13.05

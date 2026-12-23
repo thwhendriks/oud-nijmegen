@@ -10,6 +10,7 @@ from .geo import Stelsel
 from .interieur_bogen import draai
 from .interieur_detail import buis, gebeeld, huid, knop, mof
 from .interieur_gewelf import beuken, hoekbundel, kaplijn
+from .interieur_voorbogen import bloklijst, gewelfje, naar, schot, voluutconsole, voorboog
 
 
 def prisma(B, mat, omtrek, z0, z1, dicht=False):
@@ -223,7 +224,7 @@ def gaanderijen(B, p):
             for x in zij[1:-1]:
                 penant(B, Stelsel((0, wand_y, 0), (0, n, 0)), k*s*x, *m["penant_m"], top, vloer,
                        [(z+a, z+b) for a, b in wand[naam]["hoge_banden_m"]])
-                dwarsmuur(B, s*x, m["hart_m"], wand_y, m["dwars_m"], z, vloer)
+                dwarsmuur(B, s*x, m["hart_m"], wand_y, {**g["dwars"], **m["dwars"]}, wand["bloklijst_m"], z, dek, vloer)
             # Naast het laatste zuiltje loopt de middelste pijler van de bundel door tot op de rand (F65731, F65733).
             hoekbundel(B, p, s*(as_+muur-.01), s, rij, n, bundel-muur+.01, c["console_m"], p.top-1.42-z, c["lagen_m"])
             binnen, buiten = as_+bundel-.03, zij[0]+.18
@@ -254,8 +255,8 @@ def gaanderijen(B, p):
             penant(B, Stelsel((0, wand_y, 0), (0, n, 0)), x, *m["penant_m"], top,
                    einde if n < 0 else kaplijn(p, midden, rij, abs(x)-m["penant_m"][0]/2),
                    [(z+a, z+b) for a, b in wand["plein" if n > 0 else "perron"]["hoge_banden_m"]])
-            dwarsmuur(B, x, y, wand_y, m["dwars_m"], z,
-                      einde if n < 0 else kaplijn(p, midden, rij, abs(x)-m["dwars_m"][0]/2))
+            dwarsmuur(B, x, y, wand_y, {**g["dwars"], **m["dwars"]}, wand["bloklijst_m"], z, z+m["boog_m"][0][0],
+                      einde if n < 0 else kaplijn(p, midden, rij, abs(x)-g["dwars"]["dik_m"]/2))
         for s in (-1, 1):
             if n < 0:
                 c = m["pijler"]
@@ -280,42 +281,61 @@ def penant(B, st, u, breed, diep, onder, top, banden):
         B.vlak(stof, [st.p(r, a, diep), st.p(r, a, -.02), st.p(r, b, -.02), st.p(r, b, diep)])
 
 
-def dwarsmuur(B, x, y0, y1, maten, z, top):
-    """Muurtje van een zuiltje naar de buitenwand, hoog boven het loopvlak (rechterhelft van 959-3211)."""
-    dik, onder = maten[0]/2, z+maten[1]
-    if top-onder < .02:
-        return
-    y0, y1 = sorted((y0, y1))
-    B.vlak("kalk", [(x-dik, y0, onder), (x-dik, y0, top), (x-dik, y1, top), (x-dik, y1, onder)])
-    B.vlak("kalk", [(x+dik, y0, onder), (x+dik, y0, top), (x+dik, y1, top), (x+dik, y1, onder)][::-1])
-    B.vlak("kalk", [(x-dik, y0, onder), (x+dik, y0, onder), (x+dik, y1, onder), (x-dik, y1, onder)][::-1])
+def dwarsmuur(B, x, y0, y1, m, lijst, z, dek, top):
+    """Muurtje van een zuiltje naar de buitenwand: natuurstenen latei met een ronde hoek, pleister en een baksteenlijst (F65733).
+
+    y0 = hart van het zuiltje, y1 = de buitenwand.
+    """
+    half, onder, latei = m["dik_m"]/2, z+m["latei_m"][0], z+m["latei_m"][1]
+    s = 1 if y1 > y0 else -1
+    st = Stelsel((x, y0, 0), (0, s, 0))          # d loopt van het zuiltje naar de wand
+    lang = abs(y1-y0)
+    for laag, dak, stof in ((onder, latei, "steen"), (latei, top, "kalk")):
+        if dak-laag > .02:
+            B.sdoos(st, stof, -half, half, laag, dak, 0, lang, rug=True)
+    begin, straal = m["hoek_m"]
+    if top-onder > .02:
+        # De ronde hoek onder de latei; hij loopt langs het zuiltje door tot op het kapiteel.
+        n = 8 if B.detail > 1 else 4
+        boog = [(begin+straal*(1-cos(pi/2*i/n)), onder-straal*(1-sin(pi/2*i/n))) for i in range(n+1)]
+        lijn = [(begin, dek), *boog]
+        for (d, h), (e, k) in zip(lijn, lijn[1:]):
+            naar(B, "steen", [st.p(-half, h, d), st.p(half, h, d), st.p(half, k, e), st.p(-half, k, e)], st.n-Vector((0, 0, .5)))
+        for k in (-1, 1):
+            naar(B, "steen", [st.p(k*half, dek, 0), st.p(k*half, dek, begin), st.p(k*half, onder-straal, begin), st.p(k*half, onder-straal, 0)], st.u*k)
+            for (d, h), (e, l) in zip(boog, boog[1:]):
+                naar(B, "steen", [st.p(k*half, h, d), st.p(k*half, l, e), st.p(k*half, onder, d)], st.u*k)
+            naar(B, "steen", [st.p(k*half, onder-straal, 0), st.p(k*half, onder-straal, begin), st.p(k*half, onder, begin), st.p(k*half, onder, 0)], st.u*k)
+    laag, hoog = (z+h for h in m["lijst_m"])
+    if top > hoog:
+        for k in (-1, 1):
+            bloklijst(B, st, k*half, k, m["muur_m"], lang, laag, hoog, lijst)
 
 
 def voorbogen(B, p, g):
     """Drie bogen op consoles onder de middelste gaanderij aan het plein (F33161)."""
-    from .interieur_inrichting import console, voorboog
     w, m, z = p.data["wandpijlers"], g["midden"], p.z
-    w = {**w, **w["plein"], "boog_m": m["voorboog_m"]}
+    v, c, lijst = w["plein"]["voorboog"], w["plein"]["console"], w["bloklijst_m"]
     st = Stelsel((0, p.v, 0), (0, 1, 0))
-    voor, boven = m["rand_m"]-p.v-.05, z+g["rand_m"][1]
-    achter = voor-w["voorboog_diep_m"]
-    breed, diep = m["stam_m"]
-    aanzet, impost = z+m["voorboog_m"][0], z+m["voorboog_m"][2]
-    schot, dek = w["schot_m"]/2, z+m["console_m"][2]
+    voor, boven = m["rand_m"]-p.v-v["terug_m"], z+g["rand_m"][1]
+    achter, half = voor-v["diep_m"], w["schot_m"]/2
+    breed, stam = m["stam_m"]
+    pijlertop, voet, kruin = z+v["lijst_m"][1], z+v["voet_m"], z+v["boog_m"][1]
+    muurlaag, muurhoog = (z+h for h in v["lijst_muur_m"])
     binnen = m["zuiltjes_m"][1]
     for u in (-binnen, binnen):
         # Beneden staat het tochtportaal; de stam is er pas boven te zien.
         B.sdoos(st, "steen", u-.14, u+.14, z, z+2.9, 0, .12)
-        B.sdoos(st, "steen", u-breed/2, u+breed/2, z+2.9, impost, -.01, diep)
-        console(B, st, u, w["console_breed_m"], z, diep, voor, m["console_m"])
-        B.sdoos(st, "steen", u-.17, u+.17, dek-.01, aanzet, achter, voor)
-        B.sdoos(st, "kalk", u-schot, u+schot, dek-.01, impost, 0, achter)
-        B.sdoos(st, "steen", u-schot-.035, u+schot+.035, impost-.1, impost, 0, achter)
-    muur, eind = p.b-p.kop, p.assen[1]-g["vakken"]["muur_m"]/2
-    for l, r, k, h, a, b in ((-eind, -binnen-.17, -eind, -binnen, -muur, -binnen-schot+.01),
-                             (-binnen+.17, binnen-.17, -binnen, binnen, -binnen+schot-.01, binnen-schot+.01),
-                             (binnen+.17, eind, binnen, eind, binnen+schot-.01, muur)):
-        voorboog(B, st, l, r, (k, h), (a, b), z, voor, boven, w)
+        B.sdoos(st, "steen", u-breed/2, u+breed/2, z+2.9, pijlertop, -.01, stam)
+        voluutconsole(B, st, u, z, stam, voor, c)
+        schot(B, st, u, half, stam, achter, z, v, lijst)
+    muur, eind, been = p.b-p.kop, p.assen[1]-g["vakken"]["muur_m"]/2, v["been_m"]
+    for l, r, k, h, a, b, ha, hb in (
+            (-eind+.04, -binnen-been, -eind, -binnen, -muur, -binnen-half+.01, muurhoog, pijlertop),
+            (-binnen+been, binnen-been, -binnen, binnen, -binnen+half-.01, binnen-half+.01, pijlertop, pijlertop),
+            (binnen+been, eind-.04, binnen, eind, binnen+half-.01, muur, pijlertop, muurhoog)):
+        voorboog(B, st, l, r, (k, h), (voet, voet), z, voor, boven, v)
+        gewelfje(B, st, a, b, ha, hb, kruin+.05, achter)
     for s in (-1, 1):
         # De zijkant is er alleen waar de zijmuur van het risaliet open is: voor en achter de penant onder
         # de blinde boog. Op de penant zelf is die muur al het vlak (interieur_bogen).
@@ -392,10 +412,18 @@ def zuilenmuur(B, p, x, g, fijn):
     B.vlak("kalk", [zij.p(zij.u.y*(p.d-.01), h, d1) for h, d1 in ((vloer, -vlak), (vloer, diep), (hoog, diep), (hoog, -vlak))])
     l, r = g["perron"]["doorgang_m"]
     doorgang(B, st, l-.02, l, r, p.achter+.025, vloer, hoog, z, g["doorgang_m"], vlak, fijn, (-1, 1))
-    for i, (h0, h1) in enumerate(v["banden_m"]):
-        for a, b, s in ((p.d+.09, y1+.01, buiten), (nis, y1+.01, -buiten), *((l-.01, p.achter-wand_vlak(p), s) for s in (-1, 1))):
-            if i or a == nis:                  # de onderste band loopt langs de boog van de doorgang
-                B.vlak("steen", [st.p(a, z+h0, s*(vlak+.001)), st.p(b, z+h0, s*(vlak+.001)), st.p(b, z+h1, s*(vlak+.001)), st.p(a, z+h1, s*(vlak+.001))][::s])
+    # Banden op die muren. De onderste loopt langs de boog van de doorgang; de bovenste is aan de kant van de zijbeuk een
+    # baksteenlijst met vakjes en ligt aan het perron in de middenbeuk hoger (F65733, F65730).
+    langs, wand, plein = Stelsel((x, 0, 0), (0, 1, 0)), p.data["wandpijlers"], p.d+.09
+    laagste, *gewoon, bovenste = v["banden_m"]
+    einde = p.achter-wand_vlak(p)
+    for a, b, s, banden in ((plein, y1+.01, buiten, gewoon), (nis, y1+.01, -buiten, [laagste, *gewoon, bovenste]),
+                            (l-.01, einde, buiten, gewoon), (l-.01, einde, -buiten, [*gewoon, wand["perron"]["hoge_banden_m"][-1]])):
+        for h0, h1 in banden:
+            B.vlak("steen", [st.p(a, z+h0, s*(vlak+.001)), st.p(b, z+h0, s*(vlak+.001)), st.p(b, z+h1, s*(vlak+.001)), st.p(a, z+h1, s*(vlak+.001))][::s])
+        if s == buiten:
+            k = s*round(langs.u.x)
+            bloklijst(B, langs, k*vlak, k, a, b, *(z+h for h in g["plein" if a == plein else "perron"]["dwars"]["lijst_m"]), wand["bloklijst_m"])
 
 
 def wand_vlak(p):
