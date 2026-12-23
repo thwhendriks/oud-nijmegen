@@ -341,8 +341,8 @@ raam_boog_m = 1.0
 # breedte van het zuiltje; kruin en pijl van het glas; dikte van de rollaag en van de lichte rand om elk boogje; van het hart tot de stap
 # waar de lichte aanzetblokken eindigen; en de plaats vanaf waar er glas zit tussen de ring, de boogjes en de dagkant.
 # 959-3205: glas tot +/- 1,0, kruin 12,18-12,22 (de vensters ernaast 12,12), 1,31-1,35 m onder het hart van de klok. F65727: glas tot +/- 0,97,
-# 1,26-1,29 m onder het hart; boogje 0,16, rand 0,075, glas naast de ring vanaf 0,55. Van binnen op F33161. A; de pijl en de blokken B.
-raam_midden = { half_m = 1.15, stap_m = 0.085, stijl_m = 0.1, kruin_m = 12.22, boog_m = 0.18, rollaag_m = 0.155, rand_m = 0.08, aanzet_m = 12.32, glas_vanaf_m = 0.55, ring_m = 0.2 }
+# 1,26-1,29 m onder het hart; glas_m (achter het vlak van de nis) is op 959-3211 gelijk met de vensters ernaast; boogje 0,16, rand 0,075, glas naast de ring vanaf 0,55. Van binnen op F33161. A; de pijl en de blokken B.
+raam_midden = { half_m = 1.15, stap_m = 0.085, stijl_m = 0.1, glas_m = 0.215, kruin_m = 12.22, boog_m = 0.18, rollaag_m = 0.155, rand_m = 0.08, aanzet_m = 12.32, glas_vanaf_m = 0.55, ring_m = 0.15 }
 deur_breedte_m = 1.71        # tussen de posten, 959-3210. A. De lichten erboven staan bij de middenbouw onder onder_luifel.
 # Het ronde venster is de wijzerplaat van een elektrische klok (kranten 1894; F33161 van binnen).
 klok_hoogte_m = 13.55
@@ -351,7 +351,8 @@ klok_hoogte_m = 13.55
 # F8. De boog erboven: dikte, halve breedte van de sluitsteen en plaats van de twee blokken in de flanken op de binnenrand, en het aanzetblok
 # [buitenkant uit de as, onderkant]. 959-3205 en F65727. A.
 roosnis = { breedte_m = 2.46, geboorte_m = 14.29, boog_m = 0.54, diepte_m = 0.2, omlijsting = { ring_m = 0.2, blokken_m = [0.15, [0.62, 0.92]], aanzet_m = [1.42, 14.0] } }
-klok_straal_m = 0.95
+# Straal van het glas. 959-3205: 0,99 (breedte) tot 1,02 (hoogte), met de ring erbij 1,10 tot 1,14; F65727 en F33161 geven ook 1,0. A.
+klok_straal_m = 1.0
 # Blinde nis in elke zijwand (doorsnede GH; 959-3211 tekent hier een dichte muur met een nis van 0,12 m).
 # hart_m is de afstand voor de voorgevel van de middenbouw. A.
 zijnis = { hart_m = 1.08, breedte_m = 1.21, dorpel_m = 7.07, geboorte_m = 11.75, boog_m = 0.45, diepte_m = 0.125 }

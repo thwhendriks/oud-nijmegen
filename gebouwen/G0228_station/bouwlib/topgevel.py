@@ -97,7 +97,7 @@ def kruisbloem(B, st, uc, z0, h, d_mid=-0.1, b=0.2):
         B.sdoos(st, "natuursteen", uc - 0.035, uc + 0.035, z0 + h * 0.8, z0 + h, d_mid - 0.035, d_mid + 0.035, rug=True)
 
 
-def roosvlak(B, st, c, voet, zk, rk, ring, half, nis, lagen):
+def roosvlak(B, st, c, voet, zk, rk, ring, half, nis, lagen, diep):
     """Het vlak in de nis achter en om de ring van de klok. Onder de ring is het open, voor het middelste venster (pleinramen.tweelicht)."""
     vol = is_fijn(B)
     n, bh = 24 if vol else 8, nis["breedte_m"] / 2
@@ -118,8 +118,8 @@ def roosvlak(B, st, c, voet, zk, rk, ring, half, nis, lagen):
     seg = 32
     pts = [(rk * math.sin(2 * math.pi * k / seg), zk + rk * math.cos(2 * math.pi * k / seg)) for k in range(seg)]
     for (a, b), (e, f) in zip(pts, pts[1:] + pts[:1]):
-        B.vlak("natuursteen" if b + f < 2 * (zk - .37 * rk) else "baksteen", [sp.p(a, b, 0), sp.p(e, f, 0), sp.p(e, f, -.28), sp.p(a, b, -.28)])
-    B.vlak("glas_lood", [sp.p(u, z, -.28) for u, z in pts[::-1]])
+        B.vlak("natuursteen" if b + f < 2 * (zk - .37 * rk) else "baksteen", [sp.p(a, b, 0), sp.p(e, f, 0), sp.p(e, f, -diep), sp.p(a, b, -diep)])
+    B.vlak("glas_lood", [sp.p(u, z, -diep) for u, z in pts[::-1]])
 
 
 def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
@@ -156,7 +156,7 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
     for raam in naast:
         tweelicht(B, st, raam, band_onder[2:])
     rm = r["raam_midden"]
-    tweelicht(B, sn, dict(u=c, b=2 * rm["half_m"], z0=r["raam_dorpel_m"], z1=zk, boog=1, roos={**rm, "klok": [zk, rk]}), band_onder[2:])
+    tweelicht(B, sn, dict(u=c, b=2 * rm["half_m"], z0=r["raam_dorpel_m"], z1=zk, boog=1, roos={**rm, "klok": [zk, rk], "voet_m": r["raam_dorpel_m"]}), band_onder[2:])
     ops.append(dict(u=c, b=rn["breedte_m"], z0=r["raam_dorpel_m"], z1=rn["geboorte_m"], boog=rn["boog_m"], soort="blind", vulling="weg",
                     diepte=rn["diepte_m"], dorpel=True, omlijsting=rn["omlijsting"]))
     zf, zm = r["fries_onder_top_m"], r["fries_boven_top_m"]
@@ -165,7 +165,7 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
         gevel(B, st, "baksteen", u0, u1, 0, top, ops, band_onder)
     B.v[i0:] = [v for v in B.v[i0:] if v[0] != "weg"]
     if B.detail:
-        roosvlak(B, sn, c, r["raam_dorpel_m"], zk, rk, rk + rm["ring_m"], rm["half_m"], rn, band_onder[2:])
+        roosvlak(B, sn, c, r["raam_dorpel_m"], zk, rk, rk + rm["ring_m"], rm["half_m"], rn, band_onder[2:], rm["glas_m"])
     for a in r["raamassen_m"]:
         onderopening(B, st, a, "risaliet", 3, onder_luifel, stappen, zgd, pd, band_onder[1:], vloer, deur_h)
 
@@ -222,7 +222,7 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
         B.vlak("baksteen", [st.p(c + s * x, z, -dik) for x, z in ((W, zk1), (W, dak(W)), (W1, dak(W1)), (W1, zk1))][::s])
     B.vlak("baksteen", [st.p(c + x, z, -dik) for x, z in ((tb, dak(tb) - .1), (tb, zt), (-tb, zt), (-tb, dak(tb) - .1))])
 
-    gevelklok(B, sn, c, r["klok_hoogte_m"], r["klok_straal_m"])
+    gevelklok(B, sn, c, r["klok_hoogte_m"], r["klok_straal_m"], rm["ring_m"])
     if B.detail == 0:
         return
 
