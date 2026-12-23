@@ -1436,6 +1436,15 @@ hoog_m = 0.75
 rand_m = 0.20
 
 [bouwdeel.fabrieksschoorsteen]             # aanzicht 1:50 op 959-3215; alle breedten zijn halve breedten uit het hart, hoogten boven het pleinpeil
+toestand = "peiljaar"                      # "peiljaar" (foto's 1930-1944) of "1894" (precies de tekening)
+bronnen = ["HUA 959-3215", "HUAbeeldbank-809779", "F67796", "F93148"]
+methode = """
+Alle maten zijn van het aanzicht 1:50 op 959-3215 (118 px/m); maatcijfers: top 31,10 + P (Z 30,55) en de wand van de kroon 0,27 m.
+Boven en onder de siersband verschilt de doorsnede: achtkant tot en met de siersband, daarboven rond (HUA 809779 toont
+de kanten onder de rand en een gladde schacht erboven). De tabel [peiljaar] zet dit om naar de staat op de foto's; de
+maten daarin komen uit drie foto's met een berekende camera. Zet toestand op "1894" voor de vorm van de tekening.
+"""
+betrouwbaarheid = "B"
 hart_m = [107.85, 27.28]                   # X van de perrongevel en de plattegrond; Y: het lichaam ligt gelijk met de lisenen (Y 28,64), het onderste lijstje stopt ertegen
 [bouwdeel.fabrieksschoorsteen.sokkel]
 plint_half_m = 1.493
@@ -1474,9 +1483,17 @@ console_m = [[27.780, 0.812], [27.826, 0.812], [27.834, 0.768], [28.258, 0.816],
 druppel_m = [[27.678, 0.828, 0.048], [27.650, 0.822, 0.045], [27.620, 0.803, 0.021], [27.520, 0.766, 0.0]]
 [bouwdeel.fabrieksschoorsteen.bliksemafleider]                # aan de perronkant
 dik_m = 0.055
-lijn_m = [[31.39, 0.868], [30.89, 0.880], [30.31, 0.898], [30.07, 0.906], [29.66, 0.970], [29.25, 0.998], [28.43, 0.998], [27.20, 0.988], [25.98, 0.994], [24.34, 0.990], [22.71, 1.012], [21.07, 1.043], [19.03, 1.087], [17.80, 1.113], [17.42, 1.128], [17.20, 1.160], [16.98, 1.185], [16.16, 1.210], [15.35, 1.180], [14.53, 1.203], [12.89, 1.240], [11.26, 1.286], [10.44, 1.305], [10.10, 1.325], [9.62, 1.425], [9.25, 1.470], [8.79, 1.492], [7.97, 1.502], [6.31, 1.505], [4.76, 1.518]]     # hoogte, afstand uit het hart
+lijn_m = [[31.39, 0.868], [30.89, 0.880], [30.31, 0.898], [30.07, 0.906], [29.66, 0.970], [29.25, 0.998], [28.43, 0.998], [27.20, 0.988], [25.98, 0.994], [24.34, 0.990], [22.71, 1.012], [21.07, 1.043], [19.03, 1.087], [17.80, 1.113], [17.42, 1.128], [17.20, 1.160], [16.98, 1.185], [16.16, 1.207], [16.02, 1.181], [15.35, 1.180], [14.53, 1.203], [12.89, 1.240], [11.26, 1.286], [10.44, 1.305], [10.10, 1.325], [9.62, 1.450], [9.25, 1.485], [8.79, 1.492], [7.97, 1.502], [6.31, 1.505], [4.76, 1.518]]     # hoogte, afstand uit het hart
 mof_m = [31.003, 0.310]                   # bovenste mof, hart op hart
 beugels_m = [[30.585, 0.63], [28.965, 0.79], [27.42, 0.76], [25.32, 0.80], [23.42, 0.84], [21.23, 0.88], [19.43, 0.91], [17.50, 0.95], [15.65, 1.02], [13.79, 1.06], [11.94, 1.10], [10.12, 1.15], [8.55, 1.32], [6.64, 1.33], [5.07, 1.35]]     # hoogte, straal van het metselwerk
+[bouwdeel.fabrieksschoorsteen.peiljaar]    # wat op de foto's van 1930-1944 anders is dan op de tekening
+hoger_m = 1.40                             # B: 809779 +1,3 tot +1,5 m, F67796 (1935) +1,7 tot +1,9 m, F93148 +1,5 tot +2 m; 809779 weegt het zwaarst (kleinste restfout); ±0,3 m
+rand_m = [[16.88, 0.990], [16.98, 0.958]]  # B: geen siersband of bolpinakels meer: op alle drie de foto's steekt daar niets buiten de schacht uit; het achtkant eindigt in een smalle rand
+afleider_recht_m = [16.0, 17.7]            # C: hier liep de bliksemafleider om de siersband heen
+banden_m = [5.0, 6.0, 7.0, 8.0, 11.8, 13.1, 14.3, 15.5, 17.4, 20.2, 22.1, 24.4, 26.3]     # hart van de ijzeren banden; vanaf 15,5 op 809779 en F67796 (B), lager alleen op 809779 (C); de onderste zit achter gebladerte en is doorgetrokken
+band_m = [0.15, 0.02]                      # C: hoogte en dikte; op de foto's met schaduw en roest samen 0,2 tot 0,3 m
+slot_m = [0.05, 0.07]                      # C: gangbare vorm, twee lippen met een bout
+roet_vanaf_m = 28.0                        # B: vanaf hier is de schoorsteen op 809779 donker
 
 # ---------------------------------------------------------------------------
 # Omgeving (geen bouwdeel van het station)
@@ -2710,6 +2727,11 @@ betrouwbaarheid = "C"
 [kleuren.windveer]
 rgb = [0.26, 0.205, 0.135]
 reden = "Houten windveren, goten en dakruiter van het machine- en ketelgebouw. Op HUA 809779 en 161887 niet wit: in het vlak van de voorgevel grijswaarde 96 tot 138, tegen 93 voor de baksteen en 198 voor de natuursteen ernaast. De helderheid volgt daaruit; de tint (steenkleur) is een vrije keuze."
+betrouwbaarheid = "C"
+
+[kleuren.beroet]
+rgb = [0.050, 0.030, 0.024]
+reden = "Kroon van de fabrieksschoorsteen, zwart van het roet. Op HUA 809779 heeft hij de helft van de grijswaarde van de schacht (58 tegen 112), dus ongeveer een kwart van het licht. Effen: kost de webversie geen textuur."
 betrouwbaarheid = "C"
 
 [kleuren.uurkoper]

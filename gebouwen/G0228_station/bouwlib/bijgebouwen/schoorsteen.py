@@ -3,7 +3,11 @@
 Van onder naar boven: een vierkante sokkel in de perronmuur met een afgeschuinde kap en vier hoekpinakels, een
 achtkante schacht tot en met de siersband, daarboven een ronde schacht en een ronde kroon op consoles. Wat zich
 herhaalt (laag van een hoekpinakel, bolpinakel, console, puntsteen) is één element dat rond wordt gezet.
+
+`toestand` in gebouw.toml kiest de staat: "1894" is precies de tekening, "peiljaar" is de schoorsteen zoals hij in de
+jaren dertig op de foto's staat (hoger, zonder siersband, met ijzeren banden en een beroete kroon).
 """
+import copy
 import math
 
 from ..geo import Stelsel
@@ -12,23 +16,29 @@ from .douanegebouw import RECHTS
 from .gevelwerk import BAK, HARD, IJZER, STEEN, Vlak, boogring, gat
 
 ROET = "roet"
+BEROET = "beroet"
 
 
 def fabrieksschoorsteen(B, s):
     """Bouwt verder in het gekozen bouwdeel (ketelhuis)."""
     x, y = s["hart_m"]
+    p = s["peiljaar"] if s["toestand"] == "peiljaar" else None
+    if p:
+        s = _naar_peiljaar(s, p)
     _sokkel(B, x, y, s["sokkel"])
     _achtkant(B, x, y, s["schacht"], s["siersband"])
-    _rond(B, x, y, s["schacht"], s["kroon"])
+    _rond(B, x, y, s["schacht"], s["kroon"], p["roet_vanaf_m"] if p else None)
     if B.detail < 1:
         return
-    for k in range(8):
+    if p:
+        _spanbanden(B, x, y, s, p)
+    for k in range(0 if p else 8):
         _bolpinakel(B, x, y, math.pi / 8 + k * math.pi / 4, s["siersband"]["pinakel"])
     if B.detail < 2:
         return
     b = s["siersband"]
     r, z, breed, uit, n = b["puntstenen_m"]
-    for k in range(8):
+    for k in range(0 if p else 8):
         for i in range(n):                             # de eerste staat op de hoek van het achtkant
             t = r * math.tan(math.pi / 8) * (2 * i / n - 1)
             h = k * math.pi / 4 + (0 if i else -math.pi / 8)
@@ -36,11 +46,31 @@ def fabrieksschoorsteen(B, s):
     kr = s["kroon"]
     r, z, breed, uit, n = kr["puntstenen_m"]
     for k in range(n):
-        _puntsteen(B, x, y, 2 * math.pi * k / n, r - 0.002, 0, z, breed, uit)
+        _puntsteen(B, x, y, 2 * math.pi * k / n, r - 0.002, 0, z, breed, uit, kr.get("mat", BAK))
     n = kr["consoles"]
     for k in range(n):
         _console(B, x, y, 2 * math.pi * k / n, kr)
     _bliksemafleider(B, x, y, s["bliksemafleider"])
+
+
+def _naar_peiljaar(s, p):
+    """De maten van de tekening, omgezet naar de staat op de foto's van de jaren dertig."""
+    s = copy.deepcopy(s)
+    dz = p["hoger_m"]
+    s["schacht"]["rond_m"][-1][0] += dz                # de ronde schacht loopt verder door, met dezelfde maat bovenaan
+    kr = s["kroon"]
+    for deel in ("profiel_m", "console_m", "druppel_m"):
+        kr[deel] = [[z + dz, *rest] for z, *rest in kr[deel]]
+    kr["puntstenen_m"][1] += dz
+    kr["mat"] = BEROET
+    s["siersband"]["profiel_m"] = p["rand_m"]
+    b = s["bliksemafleider"]
+    van, tot = p["afleider_recht_m"]                   # zonder siersband hoeft de stang er niet omheen
+    grens = p["roet_vanaf_m"] - dz
+    b["lijn_m"] = [[z + dz if z > grens else z, a] for z, a in b["lijn_m"] if not van < z < tot]
+    b["beugels_m"] = [[z + dz if z > grens else z, a] for z, a in b["beugels_m"]]
+    b["mof_m"][0] += dz
+    return s
 
 
 def _punt(x, y, h, r, t, z):
@@ -77,11 +107,11 @@ def _sokkel(B, x, y, s):
         v = Vlak(B, st, -h, h, 0, k0)
         if n == RECHTS:
             o = s["opening"]
-            v.opening(gat(0, o["breedte_m"], o["drempel_m"][1], o["geboorte_m"], o["boog_m"], o["diep_m"], BAK))
+            v.opening(gat(0, o["breedte_m"], o["drempel_m"][1] - 0.02, o["geboorte_m"], o["boog_m"], o["diep_m"], BAK))
         v.maak()
         if n == RECHTS:
             boogring(B, st, 0, o["breedte_m"], o["geboorte_m"], o["boog_m"], o["ring_m"], 0, ())
-            B.sdoos(st, HARD, -o["breedte_m"] / 2, o["breedte_m"] / 2, *o["drempel_m"], -0.05, 0.015)
+            B.sdoos(st, HARD, -o["breedte_m"] / 2, o["breedte_m"] / 2, *o["drempel_m"], -o["diep_m"], 0.015)
     _draai(B, STEEN, x, y, [[k0, h], [k0, h + 0.006], [k1, h + 0.006], [k2, romp[0][1]]], 4)
     _draai(B, BAK, x, y, romp + s["kap_m"] + [[s["kap_m"][-1][0], 0.75]], 4)
     p = s["hoekpinakel"]
@@ -128,7 +158,7 @@ def _hoekpinakel(B, x, y, sx, sy, p):
 def _achtkant(B, x, y, s, b):
     o = s["achtkant_m"]
     if B.detail < 1:
-        _draai(B, BAK, x, y, o + [b["profiel_m"][3], b["profiel_m"][-1], [b["boog_m"][0], b["profiel_m"][-1][1]]], 8)
+        _draai(B, BAK, x, y, o + [b["profiel_m"][0], b["profiel_m"][-1], [b["boog_m"][0], b["profiel_m"][-1][1]]], 8)
         return
     _draai(B, BAK, x, y, o + b["profiel_m"], 8)
     # boven de siersband loopt het achtkant af op de ronde schacht: elk vlak eindigt in een boogje
@@ -191,22 +221,51 @@ def _bolpinakel(B, x, y, h, p):
                straal * math.cos(w) if i < lagen - 1 else 0.0, zbol + straal * math.sin(w), seg)
 
 
-def _puntsteen(B, x, y, h, r, t, z, b, uit):
+def _puntsteen(B, x, y, h, r, t, z, b, uit, mat=BAK):
     """Steen met een piramidevormige kop, hart op (r, t) in de richting h."""
     q = [_punt(x, y, h, r, t + u * b[0] / 2, z + w * b[1] / 2) for u, w in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     top = _punt(x, y, h, r + uit, t, z)
     for i in range(4):
-        B.vlak(BAK, [q[i], q[(i + 1) % 4], top])
+        B.vlak(mat, [q[i], q[(i + 1) % 4], top])
+
+
+def _spanbanden(B, x, y, s, p):
+    """IJzeren banden om de sokkel, het achtkant en de ronde schacht, elk met een slot aan de perronkant."""
+    hoog, dik = p["band_m"]
+    a, o = p["slot_m"]                                 # halve breedte en uitsteek
+    rand = p["rand_m"][-1][0]
+    for z in p["banden_m"]:
+        if z < s["sokkel"]["romp_m"][-1][0]:
+            rijen, seg = s["sokkel"]["romp_m"], 4
+        elif z < rand:
+            rijen, seg = s["schacht"]["achtkant_m"], 8
+        else:
+            rijen, seg = s["schacht"]["rond_m"][:2] if z < s["schacht"]["rond_m"][1][0] else s["schacht"]["rond_m"][1:], 40 if gw.fijn(B) else 20
+        z0, z1 = z - hoog / 2, z + hoog / 2
+        r0, r1 = _op(rijen, z0), _op(rijen, z1)
+        _draai(B, IJZER, x, y, [[z0, r0 - 0.01], [z0, r0 + dik], [z1, r1 + dik], [z1, r1 - 0.01]], seg)
+        if gw.fijn(B):
+            st = Stelsel((x, y + r0 + dik, 0), (0, 1, 0))
+            for e in (-1, 1):                          # twee omgezette lippen met een bout ertussen
+                B.sdoos(st, IJZER, e * (a - 0.016), e * a, z0 - 0.01, z1 + 0.01, -0.03, o)
+            B.sdoos(st, IJZER, -a - 0.03, a + 0.03, z - 0.012, z + 0.012, o / 2 - 0.012, o / 2 + 0.012)
 
 
 # ---------------------------------------------------------------- kroon
 
-def _rond(B, x, y, s, k):
+def _rond(B, x, y, s, k, roet_vanaf=None):
     seg = 40 if gw.fijn(B) else (20 if B.detail >= 1 else 12)
     p = k["profiel_m"]
-    _draai(B, BAK, x, y, s["rond_m"] + (p if B.detail >= 1 else [p[2], p[-1]]), seg)
+    mat = k.get("mat", BAK)
+    schacht, kop = s["rond_m"], p if B.detail >= 1 else [p[2], p[-1]]
+    if roet_vanaf:
+        grens = [roet_vanaf, _op(schacht[-2:], roet_vanaf)]
+        _draai(B, BAK, x, y, schacht[:-1] + [grens], seg)
+        _draai(B, mat, x, y, [grens, schacht[-1]] + kop, seg)
+    else:
+        _draai(B, mat, x, y, schacht + kop, seg)
     z, r, d = p[-1][0], p[-1][1], k["kanaal_m"]
-    B.ring(BAK, x, y, r, z, d, z, seg)
+    B.ring(mat, x, y, r, z, d, z, seg)
     B.ring(ROET, x, y, d, z, d, z - 1.2, seg)
     B.schijf(ROET, x, y, d, z - 1.2, seg)
 
@@ -214,22 +273,23 @@ def _rond(B, x, y, s, k):
 def _console(B, x, y, h, k):
     """Smalle gekrulde console van de kroon, met een druppel onder de lijst."""
     b = k["console_breed_m"] / 2
+    mat = k.get("mat", BAK)
     p = k["console_m"] if gw.fijn(B) else k["console_m"][::2] + k["console_m"][-1:]
     ri = k["profiel_m"][-1][1] + 0.05
     for (z0, r0), (z1, r1) in zip(p, p[1:]):
-        B.vlak(BAK, [_punt(x, y, h, r0, -b, z0), _punt(x, y, h, r0, b, z0), _punt(x, y, h, r1, b, z1), _punt(x, y, h, r1, -b, z1)])
+        B.vlak(mat, [_punt(x, y, h, r0, -b, z0), _punt(x, y, h, r0, b, z0), _punt(x, y, h, r1, b, z1), _punt(x, y, h, r1, -b, z1)])
         if z1 - z0 < 1e-6:
             continue
-        B.vlak(BAK, [_punt(x, y, h, r0, b, z0), _punt(x, y, h, ri, b, z0), _punt(x, y, h, ri, b, z1), _punt(x, y, h, r1, b, z1)])
-        B.vlak(BAK, [_punt(x, y, h, ri, -b, z0), _punt(x, y, h, r0, -b, z0), _punt(x, y, h, r1, -b, z1), _punt(x, y, h, ri, -b, z1)])
+        B.vlak(mat, [_punt(x, y, h, r0, b, z0), _punt(x, y, h, ri, b, z0), _punt(x, y, h, ri, b, z1), _punt(x, y, h, r1, b, z1)])
+        B.vlak(mat, [_punt(x, y, h, ri, -b, z0), _punt(x, y, h, r0, -b, z0), _punt(x, y, h, r1, -b, z1), _punt(x, y, h, ri, -b, z1)])
     d = k["druppel_m"]                                 # [hoogte, straal, halve breedte] van boven naar beneden
     if not gw.fijn(B):
         d = [d[0], d[-1]]
     for (z0, r0, b0), (z1, r1, b1) in zip(d[1:], d):
-        B.vlak(BAK, [_punt(x, y, h, r0, -b0, z0), _punt(x, y, h, r0, b0, z0), _punt(x, y, h, r1, b1, z1), _punt(x, y, h, r1, -b1, z1)][0 if b0 else 1:])
+        B.vlak(mat, [_punt(x, y, h, r0, -b0, z0), _punt(x, y, h, r0, b0, z0), _punt(x, y, h, r1, b1, z1), _punt(x, y, h, r1, -b1, z1)][0 if b0 else 1:])
         for e in (1, -1):
             q = [_punt(x, y, h, r0, e * b0, z0), _punt(x, y, h, ri, e * b0, z0), _punt(x, y, h, ri, e * b1, z1), _punt(x, y, h, r1, e * b1, z1)]
-            B.vlak(BAK, q[::e])
+            B.vlak(mat, q[::e])
 
 
 # ---------------------------------------------------------------- bliksemafleider

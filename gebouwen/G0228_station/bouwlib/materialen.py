@@ -748,6 +748,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("wijzerplaat", (0.02, 0.025, 0.04, 1), 0.3)
     effen("wijzerplaat_wit", (0.8, 0.78, 0.7, 1), 0.3, gloed=0.4)
     effen("roet", (0.01, 0.01, 0.01, 1), 0.9)
+    effen("beroet", c("beroet", (0.050, 0.030, 0.024)), 0.9)
     effen("kapdak", (0.05, 0.05, 0.05, 1), 0.55, vuil=0.3)
     lichtdoorlatend("kapglas", c("kapglas", (0.62, 0.68, 0.66)))
     # omgeving
