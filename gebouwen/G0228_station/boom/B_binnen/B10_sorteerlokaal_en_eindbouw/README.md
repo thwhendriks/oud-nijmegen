@@ -1,6 +1,6 @@
 # B10 Sorteerlokaal en eindbouw
 
-*G0228 Station › Binnen › Sorteerlokaal en eindbouw* · issue: nog aan te maken · [terug naar Binnen](../README.md)
+*G0228 Station › Binnen › Sorteerlokaal en eindbouw* · issue: [#76](https://github.com/thwhendriks/oud-nijmegen/issues/76) · [terug naar Binnen](../README.md)
 
 ## Wat het is
 
@@ -23,7 +23,7 @@ Werkuitsneden (lokaal, niet in git): `3203_c4_x5550_y2750.jpg`, `3208_NO_x2580_y
 
 ## Foto's
 
-Geen van binnen gevonden.
+Geen van binnen gevonden, ook niet bij de tweede zoektocht van 23-12-2026 (waar gezocht is: [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md)).
 
 ## Wat we weten
 
@@ -41,7 +41,13 @@ Geen van binnen gevonden.
 
 ## Waarnemingen
 
-Nog geen.
+Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md).
+
+| Code | Waarneming | Bron | Betrouwbaarheid |
+|---|---|---|---|
+| W1 | **dit hoekgebouw is later gebouwd dan de rest.** Op deze plek stond het oude station. Dat werd pas afgebroken toen het nieuwe gebouw in juli 1894 open was; de "noordelijke eindgebouwen" kwamen in 1895 gereed | jaarverslagen 1894 (scan 85) en 1895 (scan 17) | A |
+| W2 | in 1936 was er een plan om de expeditie en de bestelling van brieven en pakketten naar het station te verhuizen, in de bestelgoederenloods hiernaast (D2). Of het is uitgevoerd, is niet gevonden | PGNC 14-10-1936 | B voor het plan |
+| W3 | waterschade bij de brand van 5 juli 1934 in het gebouw ernaast (D2) | PGNC 6-7-1934 | B |
 
 ## Het model nu
 
@@ -52,7 +58,8 @@ Nog geen.
 
 ## Interpretatie
 
-Geen.
+- Dat het sorteerlokaal op 959-3203 lichter is getekend dan de rest, past bij W1: het was een tweede bouwfase, na de sloop
+  van het oude station (C).
 
 ## Onderdelen
 
@@ -64,6 +71,5 @@ Geen.
 
 ## Open vragen
 
-- Waarom is het sorteerlokaal op 959-3203 lichter getekend: andere inkt, potlood, of een later
-  toegevoegd deel?
-- Hoe zag het sorteerlokaal eruit? Bronnen nodig.
+- Hoe zag het sorteerlokaal eruit? Online niets gevonden (23-12-2026).
+- Is het plan van 1936 uitgevoerd, en bleef het sorteren dan hier?
