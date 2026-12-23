@@ -306,14 +306,81 @@ kap_lichtkappen_m = [[2.24, 3.36], [0.19, 0.98]]
 vakken = 7
 
 [windvang]
-bron = "HUA 959-3210, HUA 959-3203 en F33161, F65731"
-methode = "Afgeleid uit de schaal. Deurtjes aan de halzijde x 3565, 3965, 4365 op y 3835 en 3745. Zijschotten x 3765 en 4165 tot buitendeuren y 4135. Middenlicht recht over circa 226 px, dan 90 px schuin terug. Op F33161 ligt de kroon onder de drie bovenlichten, ongeveer halverwege de hoogte van de kapiteelring, circa 2,78 m boven de vloer. Vlakke kroon en dichte borstwering naar de foto's."
+bron = "HUA 959-3210, HUA 959-3203, F65729, F33161 en F65731"
+methode = "Plattegrond uit 959-3210 (118 px/m). Deurtjes aan de halzijde x 3565, 3965, 4365 op y 3835 en 3745. Zijschotten x 3765 en 4165 tot de buitendeuren op y 4135. Middenlicht recht over circa 226 px, dan 90 px schuin terug. Hoogten: elk punt gemeten op het vlak van het portaal op F65729, F33161 en F65731, daarna het gemiddelde. Boven 2 m leest F33161 3 tot 4 procent lager en F65731 2 tot 3 procent hoger. F65729 valt samen met het gemiddelde."
 betrouwbaarheid = "A"
 asafstand_m = 3.39
 middenfront_m = 1.92
 uitbouw_m = 0.76
 zijschot_m = 2.54
-hoogte_m = 2.78
+# stijlen: breedte en dikte; daarna het hart, gemeten vanaf de middenas
+stijl_m = [0.125, 0.18]
+# voorkant van die stijl, gemeten vanaf het glas naar de hal toe
+stijl_voor_m = 0.10
+zijstijlen_m = [2.59, 4.20]
+zijeinde_m = 5.0
+# hart van een deurblad vanaf de middenstijl: zijdeuren, middendeuren
+bladhart_m = [0.365, 0.41]
+# stijlen in het zijschot, gemeten vanaf het zijfront
+schotstijlen_m = [0.595, 1.585, 2.075]
+# breedte van een licht, van een licht in de schuine kant, en van de stijl ertussen
+licht_m = 0.245
+licht_schuin_m = 0.22
+roedestijl_m = 0.07
+# onder het glas: afschuining van de stijlen naast een paneel, en waar die begint en ophoudt (hoogten)
+afschuining_m = 0.012
+paneelstop_m = [0.24, 0.275, 0.655, 0.69]
+# hoekstijlen en deurstijlen: breedte van de afschuining, en waar die begint en ophoudt (hoogten)
+stijlrand_m = [0.018, 0.16, 0.19, 2.82, 2.85]
+# neus van de roede, voor de voorkant van de stijlen
+roedeneus_m = 0.012
+# uitsnede van de stijlen naast een licht, zoals bij het plaatskaartenbureau: [afstand, afschuining, inkeping], van onder naar boven.
+# Kop: onder de bovenkant van het glas. Roede: onder en boven de roede. Voet: boven de onderkant van het glas.
+uitsnede_kop_m = [[0.326, 0.016, 0.005], [0.314, 0.006, 0.002], [0.308, 0, 0], [0.300, 0, 0], [0.284, 0.010, 0.007], [0.270, 0.010, 0.007], [0.258, 0, 0], [0.232, 0.002, 0], [0.205, 0.009, 0.002], [0.175, 0.016, 0.005], [0.130, 0.018, 0.005], [0.090, 0.015, 0.005], [0.055, 0.005, 0.001], [0.043, 0, 0], [0.034, 0.004, 0.006], [0.025, 0.004, 0.006], [0.014, 0, 0]]
+uitsnede_roede_m = [[0.046, 0.016, 0.005], [0.034, 0.006, 0.006], [0.025, 0, 0]]
+uitsnede_voet_m = [[0.022, 0.002, 0], [0.036, 0.0105, 0.001], [0.055, 0.016, 0.005]]
+# achterkant en voorkant van de stijlen, voor het glas; hoogte van het boogje boven een licht
+uitsnede_d_m = [-0.036, 0.052]
+boogje_m = 0.022
+# hoogten boven de vloer
+paneel_m = [0.18, 0.78]
+glas_m = [0.865, 2.07]
+roede_m = [1.146, 1.198]
+# onderkant van de schaduwband, onderkant en bovenkant van de neus van de dorpel
+regellijst_m = [2.168, 2.215, 2.255]
+bovenlicht_m = [2.33, 2.85]
+# kroon van onder naar boven: afstand voor het glas en hoogte
+kroon_m = [[0.112, 2.913], [0.112, 2.931], [0.106, 2.936], [0.106, 2.958], [0.097, 2.962], [0.097, 2.976], [0.118, 2.980], [0.124, 2.990], [0.118, 3.000], [0.088, 3.006], [0.088, 3.090], [0.146, 3.090], [0.146, 3.099], [0.128, 3.101], [0.128, 3.120], [0.165, 3.130], [0.165, 3.152], [0.156, 3.170], [0.141, 3.172], [0.141, 3.182], [0.153, 3.186], [0.153, 3.198], [0.145, 3.206], [0.145, 3.280]]
+# tandjes: onderkant en bovenkant, en de voorkant voor het glas
+tand_m = [3.035, 3.090]
+tand_d_m = 0.12
+# trede onder elk tandje: onderkant en voorkant
+tandtrede_m = [3.010, 0.100]
+# fries: groef onder de koppen van de kantelen, voorste onderkant van de schuine gleuf; dikte van de plank
+fries_m = [3.345, 3.280]
+friesplank_m = 0.045
+dak_m = 3.225
+hoogte_m = 3.443
+# kantelen: afstand hart op hart, breedte van de opening, dikte
+kanteel_m = [0.151, 0.056, 0.018]
+dakplank_m = 0.155
+# balkjes onder het plafond, haaks op de gevel: hart op hart, breedte, hoogte
+balkje_m = [0.366, 0.104, 0.05]
+
+[windvang.verantwoording]
+stijlen = { velden = "stijl_m, stijl_voor_m, zijstijlen_m, zijeinde_m, schotstijlen_m", bron = "HUA 959-3210", methode = "Gearceerde stijlen, 118 px/m. Zijfront x 2,53-2,65, 4,14-4,27 en 4,97-5,04 m uit de as. Op F33161 staat de stijl van 2,59 m op 2,62 m. Dat hij 1 cm naar voren staat volgt uit F65729: daar dekt hij het zuiltje ernaast precies af", betrouwbaarheid = "A" }
+lichten = { velden = "bladhart_m, licht_m, licht_schuin_m, roedestijl_m", bron = "HUA 959-3210, F33161 en F65729", methode = "959-3210 tekent twee lichten per blad en per vak, drie in de schuine kant. Breedte uit F33161, dat het portaal bijna recht van voren toont: lichten 0,24-0,26 m, stijltje 0,07-0,09 m. Op F65729 is een licht 24 px breed, waar 0,24 m in het model 22 px gaf", betrouwbaarheid = "B" }
+hoogten = { velden = "glas_m, roede_m, bovenlicht_m, hoogte_m", bron = "F65729, F33161 en F65731", methode = "Bovenkant kantelen 3,443 / 3,31 / 3,54 m, bovenlicht 2,33-2,84 / 2,26-2,74 / 2,38-2,90 m, onderlicht 0,865-2,07 / 0,875-2,015 / 0,86-2,12 m, roede 1,18 / 1,185 / 1,20 m. Dikte van de roede uit F65729: 9,2 px tegen 6,3 px voor 0,036 m, bij dezelfde bovenkant", betrouwbaarheid = "B" }
+kroon = { velden = "kroon_m, tand_m, tand_d_m, fries_m, friesplank_m, kanteel_m, hoogte_m", bron = "F65731, F65729 en F33161", methode = "De schuine kant en het zijfront recht uit de foto gevouwen en de lijnen op hoogte afgelezen. F65731 leest hier 0,057 m te hoog; na aftrek vallen de lijnen binnen 0,01 m samen met F65729: onderkant 2,91, groeven 2,97 en 3,176, lijst 3,15, groef onder de koppen 3,348, bovenkant 3,443 m. Tandjes, gleufbodem 3,28 m en de maten van de kantelen uit F65731: 0,151 m hart op hart, opening 0,056 m, twee tandjes per kanteel. Op F65729 en F33161 kijk je door de openingen, dus de kantelen zijn dun. Uitstek uit het silhouet van het linkereinde op F65729. Dikte van de friesplank geschat", betrouwbaarheid = "B" }
+uitsnede = { velden = "uitsnede_kop_m, uitsnede_roede_m, uitsnede_voet_m, uitsnede_d_m", bron = "F65729 en F65731; vorm van het plaatskaartenbureau (F65730, F65731)", methode = "De vorm is die van de stijlen van het bureau: afschuining, blokken en inkepingen (stijlreeks in plaatskaartenbureau/kast.py). De hoogten en de diepte van de uitsnede zijn in het portaal gemeten: silhouet tegen het heldere glas van het eerste licht van het zijfront noord (F65729, rij 1841-1928 en 1975-2179, 172 px/m) en de breedte van de tweede stijl van de schuine kant (F65731, kolom 479, rij 1992-2084, 171 px/m): insnoering en schacht ca. 0,02 m per kant. De achterkant is recht, want op F65729 heeft elk licht een rechte kant. Uitsnede rond de roede en voorkant van de stijl geschat", betrouwbaarheid = "B" }
+dorpel = { velden = "regellijst_m", bron = "F65731 en F65729", methode = "Uit de rechtgevouwen schuine kant van F65731, na aftrek van 0,045 m: groef 2,255, onderkant neus 2,215 en onderkant schaduw 2,168 m. F65729 heeft lichte lijnen op 2,25 en 2,18 m.", betrouwbaarheid = "B" }
+boogjes = { velden = "boogje_m", bron = "F65731 en F65730", methode = "Vorm en breedte van het boogje zijn die van het plaatskaartenbureau (boogkop in plaatskaartenbureau/kast.py): 0,72 van het licht, met rechte schouders. Hoogte op de schuine kant van F65731 3 tot 4 px bij 171 px/m; bij het bureau 0,026 m. Op F65729 is de bovenkant van het glas recht tot op 0,1 px: het boogje zit in een regel voor het glas. Op het middenfront is de vorm overgenomen", betrouwbaarheid = "B" }
+dak = { velden = "dakplank_m, dak_m", bron = "HUA 959-3211", methode = "Planken evenwijdig aan de gevel, 18 px per plank, 118 px/m. De hoogte van het dak achter de kroon is geschat", betrouwbaarheid = "B" }
+balkjes = { velden = "balkje_m", bron = "F33161", methode = "Lichte strepen boven in zeven bovenlichten van de middentravee (beeld x 343-804, y 1834-1868), via de camera geprojecteerd op het vlak van het plafond (2,92 m boven de vloer). Ze lopen haaks op de gevel. De scherpe rechterranden liggen op -0,87, -0,53, -0,14, 0,25, 0,63, 0,95, 1,32 en 1,70 m uit de as: 0,366 m hart op hart, binnen 0,05 m. Met 0,104 m breedte ligt het patroon symmetrisch om de middenas; de gemeten breedte wisselt van 0,07 tot 0,18 m. De maat hangt af van de aangenomen plafondhoogte. Hoogte van de balkjes geschat", betrouwbaarheid = "C" }
+panelen = { velden = "paneel_m, paneelstop_m, afschuining_m", bron = "F65729 en F65731; vorm van het plaatskaartenbureau (F65731, F65730)", methode = "Beide foto's rechtgevouwen en per hoogte gemiddeld; F65729 eerst 45 tot 60 px zijwaarts verschoven, zodat de lichten op hun plek vallen. Onderkant paneel 0,17-0,19 m (F65729) en 0,20-0,23 m (F65731); het zijschot van het bureau heeft 0,18. Lichte afschuiningen langs de panelen op F65729 van ca. 0,27 tot 0,66 m, die boven en onder ophouden zoals bij de borstwering van het bureau. Opgelegd paneel en breedte van de afschuining overgenomen van het bureau (paneel en voetreeks in plaatskaartenbureau/kast.py); de schuine rand is ca. 0,01 m breed op het zijschot van het bureau op F65731", betrouwbaarheid = "C" }
+hoekstijlen = { velden = "stijlrand_m", bron = "F65731; onderkant van het zijschot van het plaatskaartenbureau", methode = "Rechtgevouwen hoekstijl tussen schuine kant en middenfront: afschuining ca. 0,02 m breed, houdt op 2,85 m op (gelezen 2,90 m, min de afwijking van 0,057 m bij de kroon). De posten van het zijschot van het bureau hebben 0,018 m. Onderaan staat het hek ervoor: hoogte overgenomen van het bureau", betrouwbaarheid = "B" }
+roedeneus = { velden = "roedeneus_m", bron = "F65731 en F65729; tussenregel van het plaatskaartenbureau", methode = "De roede is even hoog als de tussenregel van het bureau (0,052 en 0,050 m). Op F65731 heeft hij een lichte bovenkant en ligt hij voor de zijkanten van de stijlen langs, op F65729 een glimlijn langs de bovenrand. De maat van de neus is die van het bureau", betrouwbaarheid = "B" }
+tandtrede = { velden = "tandtrede_m", bron = "F65731; tandjes van het plaatskaartenbureau", methode = "Tandlijst van de schuine kant rechtgevouwen en per tandje over elkaar gelegd (hart op hart 0,075 m). Onder elk tandje ligt een tweede, zwakkere lichte plek die verder terug ligt. Het bureau heeft daar een trede. Diepte uit de zijwaartse verschuiving: ca. 0,09 m, met een speling van 0,01 m", betrouwbaarheid = "C" }
 
 [lambrisering]
 bron = "F33161 en F65730, kranten van 1894"
@@ -397,7 +464,6 @@ ruit_m = 0.135
 "loketten.kap_plank_m" = { bron = "F65730", methode = "Naden op de waaier: 0,127 tot 0,133 m per plank, dus tien op de boog van 1,314 m. De onderste vijf naden passen binnen 1,5 cm; hoger is de kap te vlak om te meten. 959-3211 tekent ongeveer 0,155 m", betrouwbaarheid = "B" }
 "loketten.kap_lijst_m, kap_dekplank_m" = { bron = "HUA 959-3211", methode = "Lijnen langs de voorrand en in het dek, 118 px/m", betrouwbaarheid = "A" }
 "loketten.kap_lichtkappen_m" = { bron = "HUA 959-3211", methode = "Links gemeten: drie en twee ruiten. De rechterhelft van het blad toont een andere verdieping en is gespiegeld als invulling C", betrouwbaarheid = "B" }
-"windvang.hoogte_m" = { bron = "F33161 en F65731", methode = "Halve hoogte van de zuil, getoetst aan het zicht op de bovenlichten", betrouwbaarheid = "C" }
 "tegels.ruit_m" = { bron = "F33161", methode = "Hoogte van de betegelde strook gedeeld door het aantal rijen, schatting", betrouwbaarheid = "C" }
 
 [afleiding]

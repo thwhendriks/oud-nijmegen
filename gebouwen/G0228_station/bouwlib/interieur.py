@@ -231,6 +231,7 @@ def licht(positie, richting, vermogen, maat, kleur=(1, .937, .83)):
     bpy.context.scene.collection.objects.link(ob)
     ob.location = positie
     ob.rotation_euler = Vector(richting).to_track_quat("-Z", "Y").to_euler()
+    return ob
 
 
 def bouw(scene, g, schil, buiten, opties, breed):
@@ -260,7 +261,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
                                   klei=opties.klei)
     for naam, ob in binnen.items():
         interieur_detail.bekleed(ob.data, B.delen[naam])
-        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten"):
+        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang"):
             interieur_detail.polijst(ob.data)
     interieur_detail.beeldhouwwerk(binnen, p, opties.klei)
     if not opties.web:
@@ -290,6 +291,11 @@ def bouw(scene, g, schil, buiten, opties, breed):
         for x in p.r["raamassen_m"]:
             licht((x, p.v+.64, p.r["raam_dorpel_m"]+1.35), (.38, 1, -.67), 145, 2.45)
         licht((0, p.v+.5, p.r["klok_hoogte_m"]), (.1, 1, -.55), 70, 1.7)   # licht door de wijzerplaat
+        # Daglicht door de buitendeuren in het tochtportaal: op F65729 en F33161 is het achter het glas lichter dan ervoor.
+        midden = sum(p.assen)/2
+        for x in (-3.4, 0, 3.4):
+            lamp = licht((midden+x, p.v+1.3, p.z+2.88), (0, 0, -1), 110, 1.4, koel)
+            lamp.visible_transmission = lamp.visible_glossy = False
         licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1.6), (0, 1, -.36), 348, 3, koel)
         licht((p.wl+1.04, p.wv+1.23, p.wz+2.55), (1, .84, -.04), 250, 3)
         licht(((p.wl+p.wr)/2, p.wa-.49, p.wz+2.8), (0, -1, -.22), 310, 5, koel)

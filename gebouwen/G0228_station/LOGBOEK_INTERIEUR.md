@@ -633,6 +633,47 @@ en papieren vielen al goed. Bij de kap en de kuif bleek verbetering mogelijk.
 - **Eindtoets van het geheel:** de plattegrond ligt op 959-3210 (front, blad, loketten, schotten, hekken) en de randen
   liggen op F65730, met het bureau 8 cm naar achteren. De lessenaar staat alleen op ZN36252, niet op F65730 en F65729.
 
+## 22 december 2026 · Claude (Claude Code) · B1.8 tochtportaal (issue 118)
+
+- **Hoogte:** 3,44 m in plaats van 2,78 m. Gemeten op F65729, F33161 en F65731 en gemiddeld.
+- **Indeling:** stijlen en vakken uit 959-3210. Naast elke dubbele deur een vast vak, met twee lichten per vak en per
+  deurblad, en drie in de schuine kant. Glas met een roede, een regel met lijst, bovenlichten en dichte panelen.
+- **Kroon:** tandlijst, fries en kantelen (F65731, F65729). In 1892 stond hij er al.
+- **Dak:** planken evenwijdig aan de gevel (959-3211).
+- **Middendeuren dicht**, zoals op F33161. Ze stonden open voor een ingangsbeeld. De messing grepen zijn weg: op geen foto te
+  zien.
+- **Eerst fout:** het portaal leek 0,14 m te moeten opschuiven naar de zuilen, want zo staat het op 959-3210. F33161 en F65731
+  passen beter op de oude plek. Het is blijven staan.
+- **Nog niet goed:** op F65729 staan de lichten 19 tot 60 px verder naar rechts dan in het model. De oorzaak is niet gevonden.
+- **Glas:** het portaalglas is in Blender iets mat, op de foto's is het helder. Het heldere loketglas staat niet in de glaslijst
+  van de kijker (`three/instellingen.toml`) en zou daar dicht worden. Dat valt buiten dit issue.
+- **Gevonden, niet opgelost:** de bovenlichten in de voorwand zitten in het model ongeveer 1 m te laag (bovenkant 3,9 m tegen
+  4,7 en 5,0 m op F33161). Het hogere portaal verbergt ze nu. Dat hoort bij de buitengevel; er is nog geen issue voor.
+- 12.120 driehoeken (was 6.406). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+## 22 december 2026 · Claude (Claude Code) · B1.8 tochtportaal, tweede ronde (issue 118)
+
+De gebruiker wees op het bovenlicht van de schuine kant (F65731) en vroeg om nauwkeuriger details en realistischer glas.
+
+- **Uitgesneden stijlen en boogjes:** dezelfde als bij het plaatskaartenbureau, met dezelfde bouwstenen en hetzelfde hout. De
+  gebruiker zag die overeenkomst. De hoogten zijn in het portaal gemeten (F65729 en F65731).
+- **Meer van het bureau:** ook de roede met een neus, de opgelegde panelen, de afschuining van de hoekstijlen en de trede onder de
+  tandjes. Elk onderdeel is eerst in het portaal teruggezocht. De stenen plint en de deurkruk van het bureau zijn er niet gevonden.
+- **Eerst fout:** in deze ronde stonden er eerst gedraaide zuiltjes onder een geschulpte plank. Het silhouet op F65729 klopte ook
+  daarmee, maar de voorkant is vlak. In de vorige ronde ontbraken de boogjes helemaal.
+- **Plafond:** balkjes haaks op de gevel, gemeten uit lichte strepen in de bovenlichten van F33161.
+- **Eerst fout, in de kroon:** onderkant op 3,00 m (is 2,91), kantelen 8,5 cm dik (ca. 2 cm), opening 4 cm (5,6 cm) en 2,5
+  tandje per kanteel (twee). Opnieuw afgelezen uit de schuine kant en het zijfront, recht uit de foto gevouwen.
+- **Glas:** helder getrokken glas in plaats van mat glas. Bijna vlak, want op F65731 weerspiegelt een rechte lijn recht. In
+  Blender valt nu daglicht in het portaal.
+- **Buiten de bestanden van het issue:** `bouwlib/interieur_materialen.py` (het glas) en `bouwlib/interieur.py` (daglicht, en
+  gladde rondingen voor het portaal). De lichtkappen van het plaatskaartenbureau gebruiken hetzelfde glas; die zijn nu ook helder.
+- **Gezocht:** geen scherpere foto van het portaal gevonden. Het plaatskaartenbureau op F65730 heeft hetzelfde timmerwerk
+  scherper in beeld. De zoektocht staat in het dossier.
+- **Nog niet goed:** op F65729 staan de lichten 8 tot 22 px (6 tot 10 cm) verder naar rechts dan in het model. De 19 tot 60 px uit
+  de vorige ronde kwam voor ruim de helft door de camera van die foto, die ongeveer 0,4 graden te scheef staat.
+- 29.048 driehoeken (was 12.120). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7 foto's leidend (issue 15)
 
 De gebruiker heeft beslist: waar de foto's en de tekening elkaar tegenspreken, volgt het plaatskaartenbureau de foto's.
