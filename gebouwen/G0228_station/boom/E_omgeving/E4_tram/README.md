@@ -46,7 +46,7 @@ WE5 en WE6: zie [E4.2](E4.2_tramhuisje.md) en [E4.1](E4.1_sporen_en_bovenleiding
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| E4.1 | Sporen en bovenleiding | [dossier](E4.1_sporen_en_bovenleiding.md) | gebouwd (#71); het spoor van de M.B.S. ontbreekt |
+| E4.1 | Sporen en bovenleiding | [dossier](E4.1_sporen_en_bovenleiding.md) | gebouwd (#71, #141) |
 | E4.2 | Tramhuisje (wachthuis met klokhuisje) | [dossier](E4.2_tramhuisje.md) | gebouwd (#72) |
 | E4.3 | Remise en bureau van de stoomtram (1892) | [dossier](E4.3_remise_stoomtram.md) | niet bouwen: in 1935-1939 weg |
 | E4.4 | Tramlijnen en halte in 1935-1939 | [dossier](E4.4_tramlijnen_en_halte.md) | uitgezocht; palen en borden nog niet gebouwd |
