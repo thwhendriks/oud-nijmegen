@@ -166,6 +166,10 @@ def windvang(B, p):
                                         (d1+.022, boven0-.012), (d1, boven0), (.030, boven0), (.030, neus0-.012)])
             profiel(B, HOUT, raam, us, [(d1+.014, onder[1]), (d1+.014, glas0-.014), (d1, glas0), (.025, glas0), (.025, onder[1])])
 
+    def aanslag(lijn, i, t):
+        """Lat in de naad van een dubbele deur: de naad blijft te zien, maar je kijkt er niet doorheen."""
+        lijn.blok(HOUT, i, t-.012, t+.012, 0, voet, -.026, .014)
+
     front = Lijn([(-breed, y), (-zij, y), (-b, neus), (b, neus), (zij, y), (breed, y)])
     half, dikte = (m/2 for m in g["stijl_m"])
     rug, voor = g["stijl_voor_m"]-2*dikte, g["stijl_voor_m"]
@@ -184,12 +188,14 @@ def windvang(B, p):
         zijvak(s1+half, deur-.004, deur-g["bladhart_m"][0])
         zijvak(deur+.004, s2-half, deur+g["bladhart_m"][0])
         zijvak(s2+half, einde-.03, (s2+einde)/2)
+        aanslag(front, i, om(deur))
     # Schuine kanten met drie lichten en het middenfront met een dubbele deur.
     for i in (1, 3):
         l = front.l[i]
         vak(front, i, half, l-half, 3, breedte=g["licht_schuin_m"])
     for s in (-1, 1):
         vak(front, 2, *sorted((b+s*.004, b+s*(b-half))), hart=b+s*g["bladhart_m"][1])
+    aanslag(front, 2, b)
 
     # Kroon: lijsten, hangende tandjes en een fries. Daarboven dunne kantelen; onder elke opening een schuin vlak.
     front.profiel(HOUT, [(.02, voet)]+kroon)
