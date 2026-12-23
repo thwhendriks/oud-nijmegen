@@ -2022,7 +2022,11 @@ is ook voor het noordelijke hoekgebouw bedoeld; dat houdt tot #88 zijn oude dak.
 **Nok 18,0 of 18,3 m?** Allebei: de leien eindigen op 18,0 m, de afdekking komt daar 0,25 m boven. Ronde 12 mat de bovenkant op GN8177.
 
 **Waar de foto voorgaat.** 3207 tekent een kam op de nok. Op F33189 (1935), F91745 en, op het noordelijke hoekgebouw, GN8177 is de
-nok glad, terwijl de kam op de vleugels daar wel te zien is. Het model volgt de foto's.
+nok glad, terwijl de kam op de vleugels daar wel te zien is. Het model volgt de foto's. De kam is er wel geweest: F65726 (1893-1894)
+toont hem over de hele nok. Hij is dus vóór 1935 weggehaald.
+
+**Groot dakraam, niet gebouwd.** F65726 toont aan de vleugelzijde ook een licht vlak van ca. 1,9 bij 2,1 m, waarschijnlijk een dakraam.
+Het staat op geen tekening. Op luchtfoto 161887 ligt dit dakvlak in de schaduw, dus voor het peiljaar is er geen bewijs.
 
 **Correctie op het issue.** De schoorsteen aan de zuidkant is 18,9 m hoog, niet 18,4-18,5 m. Op 3207 steekt hij 0,88 m boven de leien
 van de nok uit. De luchtfoto geeft ca. 19,2 m.
