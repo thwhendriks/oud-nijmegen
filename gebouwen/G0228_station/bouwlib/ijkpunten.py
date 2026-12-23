@@ -79,6 +79,9 @@ def _midden(p):
     voet_x_rij        hart van de kolom, waar de voet op de vloer staat
     plint_x_rij       hart van de kolom, bovenkant van het rechte deel van de voet
     ring_x_rij        hart van de kolom, bovenste ring onder het karbeel
+    dakvoet_kant_rij  uiteinde van de versierde rand langs de kopboog, bovenkant (kant: zuid of noord)
+    luifel_kant_rij   uiteinde van de rand langs de luifel, bovenkant
+    zuid_x_rij        voet van een kolom op het zuideinde van het hoofdperron
     gebouw.hoek_*     voet van de hoeklisene aan de kant van het station: noord of zuid
     gebouw.liseen_*   voet van een tussenlisene aan die kant, noordelijke rand; van zuid naar noord genummerd
     """
@@ -93,11 +96,20 @@ def _midden(p):
             x = x0 + i * stap
             for naam, h in (("voet", 0.93), ("plint", 1.117), ("ring", 3.362)):       # +0,93: vloer bij de kolommen (3348-1 scan 02)
                 P[f"{naam}_{x:.0f}_{rij}"] = (x, y, h)
+    for kant, x, uit in (("zuid", x0, -1), ("noord", x1, 1)):
+        for y, rij, naar in zip(kap["y_m"], "ow", (-1, 1)):
+            P[f"dakvoet_{kant}_{rij}"] = (x + uit * 0.10, y + naar * 0.535, 6.61)
+            P[f"luifel_{kant}_{rij}"] = (x + uit * 0.40, y + naar * 2.86, 5.25)
     for g in d["gebouw"]:
         y, h = g["y_m"][0], vloer[54.50]
         P[f"{g['naam']}.hoek_zuid"], P[f"{g['naam']}.hoek_noord"] = (g["x_m"][0], y, h), (g["x_m"][1], y, h)
         for i, x in enumerate(g["liseen_x_m"], 1):
             P[f"{g['naam']}.liseen_{i}"] = (x + d["liseen_m"] / 2, y, h)
+    # het losse zuideinde van het hoofdperron, met kolommen in twee rijen: e (kant van het gebouw) en s (spoor)
+    hoofd = next(k["lage_kap"] for k in p["kappen"] if "lage_kap" in k)
+    for y, rij in zip(hoofd["goot_y_m"], "es"):
+        for x in range(-165, -100, 10):
+            P[f"zuid_{x}_{rij}"] = (x, y, 0.945)
     return {f"midden.{n}": (x, y, p["peil_z_m"] + h) for n, (x, y, h) in P.items()}
 
 

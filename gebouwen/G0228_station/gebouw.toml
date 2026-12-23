@@ -4835,6 +4835,23 @@ ijkpunten = [
 ]
 
 [[standpunt]]
+naam = "RAN58081"
+foto = "RAN-13731262"
+opmerking = "Prentbriefkaart van de zuidkop van het middenperron (J.H. Schaefer, Amsterdam, nr. 232), opname van voor 1902: het tijdelijke douanegebouw onder de kap staat niet meer op 959-3350. Voor de rand langs de kopboog, de luifels, de kolommen en de rand van het perron. IJkpunten: de voeten van de kolommen van het middenperron en van het zuideinde van het hoofdperron, en de punten van de rand langs de boog en de luifels. De kaart is gedrukt en bijgewerkt: de kruin van de boog ligt er 5 px (0,11 m) hoger dan in het model. De platencamera stond waterpas: helling en rol vast op 0 (vast=helling,rol)."
+beeld_px = [1710, 1087]
+positie_m = [-204.69, 56.44, 1.08]
+kijk_graden = [-6.88, 0.0, 0.0]
+brandpunt_mm = 48.48
+verschuiving = [0.0366, -0.0266]
+ijkpunten = [
+  [161.3, 532.5, "midden.voet_-155_w"], [759.3, 529.0, "midden.voet_-155_o"], [220.0, 526.3, "midden.voet_-145_w"], [719.3, 525.8, "midden.voet_-145_o"],
+  [262.0, 520.0, "midden.voet_-135_w"], [690.5, 519.5, "midden.voet_-135_o"], [667.5, 516.0, "midden.voet_-125_o"], [650.8, 513.5, "midden.voet_-115_o"], [637.5, 512.0, "midden.voet_-105_o"],
+  [134.3, 260.3, "midden.dakvoet_zuid_w"], [782.5, 267.3, "midden.dakvoet_zuid_o"], [21.7, 320.1, "midden.luifel_zuid_w"], [887.0, 323.7, "midden.luifel_zuid_o"],
+  [1662.6, 537.6, "midden.zuid_-165_s"], [1442.8, 530.8, "midden.zuid_-155_s"], [1293.7, 525.8, "midden.zuid_-145_s"], [1185.5, 521.5, "midden.zuid_-135_s"],
+  [1538.0, 526.8, "midden.zuid_-145_e"], [1397.8, 522.1, "midden.zuid_-135_e"], [1207.8, 515.9, "midden.zuid_-115_e"], [1139.6, 514.3, "midden.zuid_-105_e"],
+]
+
+[[standpunt]]
 naam = "RAN2112764332"
 foto = "RAN-2112764332"
 opmerking = "Middenperron met het wachtverblijf 3e klasse, van onder de hoge kap, 11 mei 1989 (Ger Loeffen). Voor de gevels van de gebouwtjes en de kap van het middenperron. IJkpunten: de voeten en ringen van de kolommen in beide rijen, en de voeten van de hoeklisene en de tussenlisenen van het wachtverblijf. De kolom op x 5 aan de landkant doet niet mee: die staat op de foto 0,26 m zuidelijker, naast de rond 1960 verbouwde tunnel. Kleinbeeld met een groothoeklens; vandaar de vertekening."
