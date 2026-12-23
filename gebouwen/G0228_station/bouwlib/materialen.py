@@ -475,8 +475,9 @@ def glas(naam="glas", lood=False, doorzichtig=False):
         # blank glas: de roeden zijn geometrie en vallen niet samen met een raster, dus hier loopt het
         # verschil tussen de ruiten vloeiend (elke meter een ander stuk van de golving)
         r = _ruis(k, vec, 0.9, 1.0)
-    # per ruit een ander stuk van de golving: verschuif het ruisveld met het getal van de ruit
-    schuif = k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: vec, 1: k.n("ShaderNodeCombineXYZ", ins={0: k.math("MULTIPLY", r, 37.0), 1: k.math("MULTIPLY", r, 91.0), 2: 0.0}).outputs[0]}).outputs[0]
+    # per ruit een ander stuk van de golving: verschuif het ruisveld met het getal van de ruit. Niet bij blank glas: daar verandert
+    # dat getal vloeiend, en de verschuiving trekt de golving dan samen tot fijne ringen die je op de perrondeuren van dichtbij ziet.
+    schuif = vec if not lood else k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: vec, 1: k.n("ShaderNodeCombineXYZ", ins={0: k.math("MULTIPLY", r, 37.0), 1: k.math("MULTIPLY", r, 91.0), 2: 0.0}).outputs[0]}).outputs[0]
     golf = _ruis(k, schuif, 2.2 if not lood else 7.0, 1.0, 0.5, 0.8)
     bump = k.n("ShaderNodeBump", ins={"Strength": 0.09 if not lood else 0.16, "Distance": 0.03, "Height": k.math("ADD", golf, k.math("MULTIPLY", r, 0.35))})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])

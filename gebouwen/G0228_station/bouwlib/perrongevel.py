@@ -1,0 +1,895 @@
+"""De benedenzone van de perrongevel, onder de perronkap (A9.1).
+
+Een rij gelijke vakken tussen lisenen. In de vleugels en de hoekgebouwen in elk vak een dubbele deur met een bovenlicht in drie
+lichten, onder een segmentboog met siermetselwerk. In de hal deuren met drie getoogde lichten en twee vensters met twee lichten.
+Naar 959-3206 en 959-3210, met de hoogten en profielen van F65728 en F45949. Alle maten staan in gebouw.toml onder benedenzone.
+
+Het stelsel ligt in het muurvlak: u langs de gevel (u = -x), z omhoog, d naar het spoor. Een opening is om zijn hart gespiegeld:
+elke functie tekent de rechterkant (s = 1) en de linkerkant (s = -1) uit dezelfde punten.
+"""
+import math
+from types import SimpleNamespace
+
+from mathutils import Matrix
+
+from . import fries, sierankers
+from .geo import Stelsel, boogstenen, fijn, voor
+from .perron.staal import zet
+from .vensters import _knip
+
+MUUR, STEEN, DONKER, VOEG = "baksteen", "natuursteen", "profielsteen", "voegwerk"
+KOZIJN, RAAM, DEUR, IJZER = "kozijn_licht", "raamhout", "deur", "gietijzer"
+ACHTER = (0, 1, 0)
+ONDER = 0.45            # tot hier loopt het werk door onder de perronvloer
+
+
+# ------------------------------------------------------------ indeling
+
+def indeling(m, xa, xb):
+    """De lisenen als [van, tot] in x, en per vak het hart en de soort van de opening."""
+    h, vak, begin = m["liseen_m"] / 2, m["vak_m"], m["eerste_liseen_m"]
+    links, rechts = m["vakken"]
+    harten = [s * x for x in m["liseen_midden_m"] for s in (-1, 1)]
+    harten += [begin + k * vak for k in range(rechts + 1)] + [-begin - k * vak for k in range(links + 1)]
+    lisenen = [(xa, xa + m["eindpenant_m"][0]), *((x - h, x + h) for x in sorted(harten)), (xb - m["eindpenant_m"][1], xb)]
+    v, hal = m["vleugel"], m["hal"]
+    vakken = [(m["eindvak_m"][0], "vleugel", v["velden_links"][0])]
+    vakken += [(-begin - (k + 0.5) * vak, "vleugel", v["velden_links"][links - k]) for k in reversed(range(links))]
+    vakken += sorted({(s * q[0] + 0.0, "hal", tuple(q[1:])) for q in hal["openingen_m"] for s in (-1, 1)})
+    vakken += [(begin + (k + 0.5) * vak, "vleugel", v["velden_rechts"][k]) for k in range(rechts)]
+    vakken += [(m["eindvak_m"][1], "vleugel", v["velden_rechts"][-1])]
+    return lisenen, vakken
+
+
+def friesvakken(lisenen):
+    """De vakken van het fries tussen de lisenen, met de steek van 0,33 m van de foto's: [van, tot, aantal] in u."""
+    uit = []
+    for (_, a), (b, _) in zip(lisenen, lisenen[1:]):
+        if b - a > 1:
+            uit.append((-b, -a, 8 if b - a < 2.7 else 9))
+    return sorted(uit)
+
+
+# ------------------------------------------------------------ kleine bouwstenen
+
+class _Boog:
+    """Rechte stijlen met een segmentboog erop. Een binnenlijn op afstand q heeft stijlen op half - q en straal r - q."""
+
+    def __init__(self, half, r, zc, u=0.0):
+        self.half, self.r, self.zc, self.u = half, r, zc, u
+
+    @classmethod
+    def om(cls, half, kruin, voet, uit, dik):
+        """Uit de maten van de ring: kruin en voet van de buitenrand, uitsteek van de voet buiten de opening, dikte."""
+        w, pijl = half + uit, kruin - voet
+        r = (w * w + pijl * pijl) / (2 * pijl)
+        b = cls(half, r - dik, kruin - r)
+        b.eind, b.dik = math.asin(w / r), dik
+        return b
+
+    @classmethod
+    def licht(cls, half, zg, pijl, u=0.0):
+        r = (half * half + pijl * pijl) / (2 * pijl)
+        return cls(half, r, zg + pijl - r, u)
+
+    def hoek(self, q=0.0):
+        return math.asin((self.half - q) / (self.r - q))
+
+    def geboorte(self, q=0.0):
+        return self.zc + math.sqrt((self.r - q) ** 2 - (self.half - q) ** 2)
+
+    def z(self, u, q=0.0):
+        """Hoogte van de lijn op plaats u (vanaf het hart van deze boog)."""
+        u = min(abs(u), self.half - q)
+        return self.zc + math.sqrt((self.r - q) ** 2 - u * u)
+
+    def punt(self, a, q=0.0):
+        return (self.r - q) * math.sin(a), self.zc + (self.r - q) * math.cos(a)
+
+    def omtrek(self, q, z0, n=8):
+        """Bolle veelhoek van de hele opening, tegen de klok in."""
+        t = self.hoek(q)
+        rond = [self.punt(t - 2 * t * i / n, q) for i in range(n + 1)]
+        return [(self.u - self.half + q, z0), (self.u + self.half - q, z0), *((self.u + u, z) for u, z in rond)]
+
+
+def _plat(B, st, mat, punten, d):
+    B.vlak(mat, [st.p(u, z, d) for u, z in punten])
+
+
+def _rij(B, st, mat, A, C, s):
+    """Strook tussen twee profielen van voor naar achter. A ligt lager langs de rand dan C; s = 1 voor de rechterkant."""
+    for (a0, a1), (c0, c1) in zip(zip(A, A[1:]), zip(C, C[1:])):
+        q = [a1, a0, c0, c1]
+        q = [p for i, p in enumerate(q) if p != q[i - 1]]
+        if len(q) > 2:
+            B.vlak(mat, [st.p(*p) for p in (q if s > 0 else q[::-1])])
+
+
+def _lagen(banden, z0, z1, mat=MUUR):
+    """Verdeel een hoogte in metselwerk en banden van natuursteen: [(onder, boven, materiaal), ...]."""
+    uit, z = [], z0
+    for a, b in banden:
+        if b <= z0 or a >= z1:
+            continue
+        if a > z:
+            uit.append((z, a, mat))
+        uit.append((max(a, z), min(b, z1), STEEN))
+        z = b
+    if z < z1:
+        uit.append((z, z1, mat))
+    return uit
+
+
+def _veeg(B, st, boog, profiel, lagen, kleuren, n):
+    """Een profiel [(q, d), ...] langs beide stijlen en de boog. lagen: [(onder, boven, materiaal)] voor de stijlen, de laatste loopt door
+    tot de boog; kleuren: [(hoek, materiaal), ...], het materiaal vanaf die hoek naar beneden, gerekend vanaf de kruin."""
+    vaste = sorted({h for h, _ in kleuren if h > 0}, reverse=True)
+    hoeken = [None]
+    grens = [boog.hoek(), *vaste, 0.0]
+    for a, b in zip(grens, grens[1:]):
+        k = max(1, math.ceil((a - b) / boog.hoek() * n - 1e-6))
+        hoeken += [a + (b - a) * i / k for i in range(1, k + 1)]
+    for s in (-1, 1):
+        def stijl(z):
+            return [(boog.u + s * (boog.half - q), min(z, boog.geboorte(q)), d) for q, d in profiel]
+
+        def rond(h):
+            return [(boog.u + s * boog.punt(boog.hoek(q) if h is None else h, q)[0], boog.punt(boog.hoek(q) if h is None else h, q)[1], d)
+                    for q, d in profiel]
+
+        for i, (z0, z1, mat) in enumerate(lagen):
+            _rij(B, st, mat, stijl(z0), stijl(1e3 if i == len(lagen) - 1 else z1), s)
+        for h, k in zip(hoeken, hoeken[1:]):
+            mid = ((boog.hoek() if h is None else h) + k) / 2
+            mat = [m for a, m in kleuren if a <= mid][-1]
+            _rij(B, st, mat, rond(h), rond(k), s)
+
+
+def _tussen(B, st, mat, us, onder, boven, d):
+    """Vlak tussen twee lijnen onder(u) en boven(u), in stroken."""
+    for a, b in zip(us, us[1:]):
+        mid = (a + b) / 2
+        e = min(1e-6, (b - a) / 4)
+        p = [(a, onder(a + e, mid)), (b, onder(b - e, mid)), (b, boven(b - e, mid)), (a, boven(a + e, mid))]
+        if p[3][1] - p[0][1] < 1e-5 and p[2][1] - p[1][1] < 1e-5:
+            continue
+        p = [q for i, q in enumerate(p) if abs(q[0] - p[i - 1][0]) + abs(q[1] - p[i - 1][1]) > 1e-6]
+        _plat(B, st, mat, p, d)
+
+
+def _doos(B, st, mat, u0, u1, z0, z1, d0, d1, zij=True):
+    """Doos zonder achterkant; zonder zij alleen de voorkant."""
+    if zij:
+        B.sdoos(st, mat, u0, u1, z0, z1, d0, d1)
+    else:
+        _plat(B, st, mat, [(u0, z0), (u1, z0), (u1, z1), (u0, z1)], d1)
+
+
+def _schuin(B, st, mat, u0, u1, z0, d0, z1, d1):
+    """Hellend vlak over de breedte, van (z0, d0) aan de voorkant naar (z1, d1) erboven of erachter."""
+    B.vlak(mat, [st.p(u0, z0, d0), st.p(u1, z0, d0), st.p(u1, z1, d1), st.p(u0, z1, d1)])
+
+
+# ------------------------------------------------------------ muur, lisenen en plint
+
+def _muurvlak(B, st, a, b, z0, z1, banden, d=0.0):
+    for za, zb, mat in _lagen(banden, z0, z1) if B.detail else [(z0, z1, MUUR)]:
+        _plat(B, st, mat, [(a, za), (b, za), (b, zb), (a, zb)], d)
+
+
+def _liseen(B, st, a, b, z0, z1, d, banden, kanten=(-1, 1)):
+    """Voorkant en zijkanten, met de banden erin. kanten: welke zijkanten; aan het eind van de gevel is dat vlak er al."""
+    _muurvlak(B, st, a, b, z0, z1, banden, d)
+    for za, zb, mat in _lagen(banden, z0, z1) if B.detail else [(z0, z1, MUUR)]:
+        if -1 in kanten:
+            B.vlak(mat, [st.p(a, za, 0), st.p(a, za, d), st.p(a, zb, d), st.p(a, zb, 0)])
+        if 1 in kanten:
+            B.vlak(mat, [st.p(b, za, d), st.p(b, za, 0), st.p(b, zb, 0), st.p(b, zb, d)])
+
+
+def _plint(B, st, pad, profiel):
+    """De plint langs een pad van rechte hoeken in (u, d), met de wand links van de looprichting."""
+    n = [(-(q[1] - p[1]), q[0] - p[0]) for p, q in zip(pad, pad[1:])]
+    n = [(x / math.hypot(x, y), y / math.hypot(x, y)) for x, y in n]
+    norm = [n[0], *((a[0] + b[0], a[1] + b[1]) for a, b in zip(n, n[1:])), n[-1]]
+    if not fijn(B):
+        profiel = [profiel[0], profiel[1], profiel[-1]]
+
+    def punt(i, z, e):
+        return st.p(pad[i][0] + norm[i][0] * e, z, pad[i][1] + norm[i][1] * e)
+
+    for k, ((z1, e1), (z0, e0)) in enumerate(zip(profiel, [*profiel[1:], (ONDER, profiel[-1][1])])):
+        mat = STEEN if k < len(profiel) - 1 else MUUR
+        for i in range(len(pad) - 1):
+            B.vlak(mat, [punt(i, z0, e0), punt(i + 1, z0, e0), punt(i + 1, z1, e1), punt(i, z1, e1)])
+
+
+def _vak(B, st, a, b, z1, banden, uc=None, boog=None, z0=ONDER):
+    """De muur tussen twee lisenen, met een opening waarvan de rand boog is. z0: onderkant van de opening."""
+    if boog is None:
+        _muurvlak(B, st, a, b, ONDER, z1, banden)
+        return
+    if z0 > ONDER:
+        _muurvlak(B, st, uc - boog.half, uc + boog.half, ONDER, z0, banden)
+    _muurvlak(B, st, a, uc - boog.half, ONDER, z1, banden)
+    _muurvlak(B, st, uc + boog.half, b, ONDER, z1, banden)
+    t = boog.hoek()
+    n = 10 if fijn(B) else 3
+    us = [uc + boog.r * math.sin(t * i / n) for i in range(-n, n + 1)]
+    _tussen(B, st, MUUR, us, lambda u, _: boog.z(u - uc), lambda u, _: z1, 0.0)
+
+
+# ------------------------------------------------------------ boog, dagkant en aanzet
+
+def _kraal(vol, eind):
+    """Profiel van de dagkant: een ronde kraal op de hoek, een groef en dan recht naar achter (F65728, F45949)."""
+    if not vol:
+        return [(0.0, 0.0), (0.05, -0.03), (0.025, -0.085), (0.025, eind)]
+    c, d, r = 0.038, -0.042, 0.036
+    rond = [(c + r * math.sin(math.radians(h)), d + r * math.cos(math.radians(h))) for h in range(-80, 151, 23)]
+    return [(0.0, 0.0), (0.0, -0.026), *rond, (0.025, -0.084), (0.025, eind)]
+
+
+def _rand(B, st, boog, m, banden, z0, eind):
+    """De boogring met lichte blokken, de aanzetblokken, en de kraal eromheen."""
+    vol = fijn(B)
+    graden = [[math.radians(h) for h in q] for q in m["blokken_graden"]]
+    blokken = [(-graden[0][1], graden[0][1])] + [q for a, b in graden[1:] for q in ((-b, -a), (a, b))]
+    if B.detail:
+        boogstenen(B, st, 0.0, boog.zc, boog.r, boog.dik, (-boog.eind, boog.eind), blokken, web=0.02, steek=0.06)
+    kleuren = [(0.0, STEEN), (graden[0][1], DONKER), (graden[1][0], STEEN), (graden[1][1], DONKER), (boog.eind, STEEN)] if vol else [(0.0, MUUR)]
+    _veeg(B, st, boog, _kraal(vol, eind), _lagen(banden, z0, boog.geboorte()) if B.detail else [(z0, boog.geboorte(), MUUR)], kleuren,
+          10 if vol else 3)
+    if not B.detail:
+        return
+    buiten, za, zb = m["aanzet"]
+    uit = voor(B, 0.03, "blok")
+    (ui, zi), (uo, zo) = boog.punt(boog.eind), boog.punt(boog.eind, -boog.dik)
+    for s in (-1, 1):
+        q = [(s * u, z) for u, z in ((boog.half, za), (buiten, za), (buiten, zb), (uo, zb), (uo, zo), (ui, zi), (boog.half, boog.geboorte()))]
+        q = [p for i, p in enumerate(q) if math.dist(p, q[i - 1]) > 0.002][::s]
+        B.hex(STEEN, [st.p(*p) for p in q], [st.p(*p, uit) for p in q], rug=False)
+        if vol:         # stootsteen waar de kraal op de plint uitkomt
+            u0, u1 = sorted((s * (boog.half - 0.08), s * (boog.half + 0.002)))
+            if z0 <= 1.34:
+                B.sdoos(st, STEEN, u0, u1, 1.3, 1.44, -0.088, 0.006)
+                B.hex(STEEN, [st.p(u0, 1.44, -0.088), st.p(u1, 1.44, -0.088), st.p(u1, 1.44, 0.006), st.p(u0, 1.44, 0.006)][::-1],
+                      [st.p(u0 + 0.02, 1.49, -0.07), st.p(u1 - 0.02, 1.49, -0.07), st.p(u1 - 0.02, 1.49, -0.014), st.p(u0 + 0.02, 1.49, -0.014)][::-1], rug=False)
+
+
+# ------------------------------------------------------------ boogvelden van de vleugels
+
+def _veldstenen(soort, half, z0, z1):
+    """De stenen van het siermetselwerk als [(materiaal, veelhoek), ...] om het hart. Maten van F65728 en F45949, op 1500 px/m rechtgezet."""
+    uit = []
+
+    def zet_(mat, u, z, punten):
+        uit.append((mat, [(u + a, z + b) for a, b in punten]))
+
+    if soort == "vlecht":           # donkere stenen om en om schuin naar links en rechts, met lichte ertussen
+        steek, laag, lang, breed = 0.177, 0.0835, 0.066, 0.022
+        w = math.sqrt(0.5)
+        for j in range(int((z1 - z0) / laag) + 3):
+            s = 1 if j % 2 else -1
+            for i in range(-7, 8):
+                u, z = (i + (0.5 if j % 2 else 0.0)) * steek, z0 + 0.035 + (j - 0.0) * laag
+                for mat, du, a, b in ((DONKER, 0.0, lang, breed), (STEEN, steek / 2, lang * 0.42, breed)):
+                    p = [(-a, -b), (a, -b), (a, b), (-a, b)]
+                    zet_(mat, u + du, z, [((x - s * y) * w, (s * x + y) * w) for x, y in p])
+    elif soort in ("ster", "ruitster"):     # ring van vier donkere stenen om een licht vierkant op zijn punt
+        ster = soort == "ster"
+        su, sz, hz = (0.248, 0.13, 0.078) if ster else (0.22, 0.125, 0.06)
+        for j in range(int((z1 - z0) / sz) + 3):
+            for i in range(-6, 7):
+                u, z = (i + (0.5 if ster and j % 2 else 0.0)) * su, z0 + 0.075 + (j - 0.5 + 0.5 * ster) * sz
+                f, v, k = hz / 0.078, 0.003, 0.042
+                for a in (-1, 1):
+                    for b in (-1, 1):
+                        p = [(a * x, b * f * y) for x, y in ((v, k + v), (k + v, v), (0.078, v), (0.078, 0.045), (0.05, 0.078), (v, 0.078))]
+                        zet_(DONKER, u, z, p if a * b > 0 else p[::-1])
+                zet_(STEEN, u, z, [(k - 0.004, 0), (0, (k - 0.004) * f), (-k + 0.004, 0), (0, (0.004 - k) * f)])
+                if ster:            # de lichte steen tussen twee ringen
+                    zet_(STEEN, u + su / 2, z, [(-0.04, -0.045), (0.04, -0.045), (0.04, 0.0), (-0.04, 0.03)])
+    else:                           # blok: strekken om en om met een licht vierkant; schub: hetzelfde met halfronde stenen
+        su, sz = (0.2205, 0.0655) if soort == "blok" else (0.222, 0.066)
+        steen = [(-0.066, -0.025), (0.066, -0.025), (0.066, 0.025), (-0.066, 0.025)] if soort == "blok" else \
+                [(-0.07, -0.024), (0.07, -0.024), (0.06, 0.004), (0.034, 0.024), (-0.034, 0.024), (-0.06, 0.004)]
+        for j in range(int((z1 - z0) / sz) + 2):
+            for i in range(-6, 7):
+                u, z = (i + (0.5 if j % 2 else 0.0)) * su, z0 + 0.036 + j * sz
+                zet_(DONKER, u, z, steen)
+                zet_(STEEN, u + su / 2, z, [(-0.03, -0.025), (0.03, -0.025), (0.03, 0.025), (-0.03, 0.025)])
+    return uit
+
+
+def _boogveld(B, st, boog, z0, d, soort):
+    omtrek = boog.omtrek(0.02, z0, 20 if fijn(B) else 6)
+    _plat(B, st, "siersteen" if fijn(B) else MUUR, omtrek, d)
+    if fijn(B):
+        for mat, p in _veldstenen(soort, boog.half, z0, boog.zc + boog.r):
+            p = _knip(p, omtrek)
+            if p:
+                _plat(B, st, mat, p, d + 0.003)
+
+
+# ------------------------------------------------------------ deuren
+
+def _afgeschuind(B, st, mat, a, b, z0, z1, d, diep, kanten, af=0.014, stop=(0.035, 0.055)):
+    """Een stijl van een deur of raam tussen twee regels. kanten: aan welke zijden (-1, 1) een ruit grenst; daar is de rand afgeschuind,
+    met stops bij de regels (F65728). diep: achterkant van de zijkanten."""
+    if not fijn(B):
+        _plat(B, st, mat, [(a, z0), (b, z0), (b, z1), (a, z1)], d)
+        return
+    zs = [z0, z0 + stop[0], z0 + stop[1], z1 - stop[1], z1 - stop[0], z1]
+    in_ = [0.0, 0.0, af, af, 0.0, 0.0]
+    li, re = -1 in kanten, 1 in kanten
+    for i in range(5):
+        _plat(B, st, mat, [(a + in_[i] * li, zs[i]), (b - in_[i] * re, zs[i]), (b - in_[i + 1] * re, zs[i + 1]), (a + in_[i + 1] * li, zs[i + 1])], d)
+        for s, u in ((-1, a), (1, b)):
+            if s in kanten:         # een zijkant kijkt van de stijl af: de linkerkant van een stijl is de rechterkant van een ruit
+                A, C = ([(u - s * in_[k], zs[k], d), (u, zs[k], d - in_[k]), (u, zs[k], diep)] for k in (i, i + 1))
+                _rij(B, st, mat, A, C, -s)
+
+
+def _paneel(B, st, a, b, z0, z1, d):
+    """Verdiept paneel met een schuin oplopende rand."""
+    if not fijn(B):
+        _plat(B, st, DEUR, [(a, z0), (b, z0), (b, z1), (a, z1)], d - 0.02)
+        return
+    for s, u in ((-1, a), (1, b)):
+        _rij(B, st, DEUR, [(u, z0, d), (u, z0, d - 0.022)], [(u, z1, d), (u, z1, d - 0.022)], s)
+    B.vlak(DEUR, [st.p(a, z0, d), st.p(b, z0, d), st.p(b, z0, d - 0.022), st.p(a, z0, d - 0.022)])
+    B.vlak(DEUR, [st.p(a, z1, d - 0.022), st.p(b, z1, d - 0.022), st.p(b, z1, d), st.p(a, z1, d)])
+    _plat(B, st, DEUR, [(a, z0), (b, z0), (b, z1), (a, z1)], d - 0.022)
+    k0, k1 = 0.022, 0.05
+    achter, voor_ = ([st.p(p, q, e) for p, q in ((a + k, z0 + k), (b - k, z0 + k), (b - k, z1 - k), (a + k, z1 - k))]
+                     for k, e in ((k0, d - 0.021), (k1, d - 0.008)))
+    B.hex(DEUR, achter, voor_, rug=False)
+
+
+def _deur(B, st, stijlen, regels, d, top, hoek=None, ruithoek=None):
+    """Dubbele deur met per vleugel acht vakken: drie rijen van twee ruiten en onderin twee panelen.
+
+    stijlen: [van, tot] uit het hart; regels: [onder, boven]. hoek en ruithoek: [breedte, hoogte] van de schuine bovenhoek van de vleugel
+    en van zijn buitenste ruit (de deuren van de hal)."""
+    vol, diep = fijn(B), d - 0.045
+    ub = stijlen[-1][1]
+    for s in (-1, 1):
+        def sp(a, b):
+            return sorted((s * a, s * b))
+
+        for i, (z0, z1) in enumerate(regels):
+            if hoek and i == len(regels) - 1:
+                bij = ub - hoek[0] * (z0 - top + hoek[1]) / hoek[1] if z0 > top - hoek[1] else ub
+                p = [(stijlen[0][0], z0), (bij, z0), *([(ub, top - hoek[1])] if bij == ub else []), (ub - hoek[0], z1), (stijlen[0][0], z1)]
+                _plat(B, st, DEUR, [(s * u, z) for u, z in p][::s], d)
+            else:
+                _plat(B, st, DEUR, [(u, z) for u, z in zip((*sp(stijlen[0][0], ub), *sp(stijlen[0][0], ub)[::-1]), (z0, z0, z1, z1))], d)
+        for i, ((_, z0), (z1, _)) in enumerate(zip(regels, regels[1:])):
+            boven = bool(hoek) and i == len(regels) - 2
+            for k, (a, b) in enumerate(stijlen):
+                u0, u1 = sp(a, b)
+                kanten = {0: (s,), 1: (-1, 1), 2: (-s,)}[k]
+                if boven and k == 2:        # de buitenstijl loopt schuin weg naar de bovenregel
+                    p = [(a, z0), (b, z0), (b, top - hoek[1]), (ub - hoek[0] * (z1 - top + hoek[1]) / hoek[1], z1), (a, z1)] \
+                        if z1 > top - hoek[1] else [(a, z0), (b, z0), (b, z1), (a, z1)]
+                    _plat(B, st, DEUR, [(s * u, z) for u, z in p][::s], d)
+                    if vol:
+                        _rij(B, st, DEUR, [(s * a, z0, d), (s * a, z0, diep)], [(s * a, z1, d), (s * a, z1, diep)], s)
+                    rb, rh = ruithoek
+                    q = [(a, z1 - rh), (a, z1), (a - rb, z1)]
+                    _plat(B, st, DEUR, [(s * u, z) for u, z in q][::s], d)
+                    if vol:
+                        _rij(B, st, DEUR, [(s * a, z1 - rh, d), (s * a, z1 - rh, diep)], [(s * (a - rb), z1, d), (s * (a - rb), z1, diep)], s)
+                    continue
+                if i:
+                    _afgeschuind(B, st, DEUR, u0, u1, z0, z1, d, diep, kanten)
+                else:
+                    _plat(B, st, DEUR, [(u0, z0), (u1, z0), (u1, z1), (u0, z1)], d)
+            for (_, a), (b, _) in zip(stijlen, stijlen[1:]):
+                u0, u1 = sp(a, b)
+                if i == 0:
+                    _paneel(B, st, u0, u1, z0, z1, d)
+                elif vol:           # boven- en onderkant van de ruit
+                    B.vlak(DEUR, [st.p(u0, z0, d), st.p(u1, z0, d), st.p(u1, z0, diep), st.p(u0, z0, diep)])
+                    B.vlak(DEUR, [st.p(u0, z1, diep), st.p(u1, z1, diep), st.p(u1, z1, d), st.p(u0, z1, d)])
+        if vol:                     # hengsels
+            for z in (0.95, 2.05, 3.15):
+                u0, u1 = sp(ub - 0.012, ub + 0.012)
+                B.sdoos(st, IJZER, u0, u1, z - 0.06, z + 0.06, d, d + 0.012)
+    # de naald op de sluiting, en de kruk op de linkervleugel
+    a, z0 = stijlen[0][0], regels[0][0]
+    _doos(B, st, DEUR, -a - 0.002, a + 0.002, z0, top, d, d + (0.015 if vol else 0.035))
+    if vol:
+        q = [(-a, 0.015), (a, 0.015), (a - 0.012, 0.04), (-a + 0.012, 0.04)]
+        for (ua, da), (ub_, db) in ((q[0], q[3]), (q[3], q[2]), (q[2], q[1])):
+            B.vlak(DEUR, [st.p(ua, z0, d + da), st.p(ub_, z0, d + db), st.p(ub_, top - 0.01, d + db), st.p(ua, top - 0.01, d + da)])
+        u = -(a + 0.055)
+        B.sdoos(st, IJZER, u - 0.02, u + 0.02, 1.5, 1.7, d, d + 0.006)
+        B.staaf(IJZER, st.p(u, 1.6, d), st.p(u, 1.6, d + 0.055), 0.009, 6)
+        B.staaf(IJZER, st.p(u + 0.01, 1.6, d + 0.05), st.p(u - 0.11, 1.595, d + 0.05), 0.009, 6)
+
+
+# ------------------------------------------------------------ vleugels en hoekgebouwen
+
+def _middenstijl(B, st, uc, z0, z1, breed, smal, d, diep):
+    """Middenstijl van het bovenlicht: vierkante kop en voet, daartussen afgeschuinde hoeken (F65728)."""
+    h, k = breed / 2, smal / 2
+    if not fijn(B):
+        B.sdoos(st, KOZIJN, uc - h, uc + h, z0, z1, diep, d)
+        return
+    f = h - k
+    zs = [(z0, h), (z0 + 0.17, h), (z0 + 0.235, k), (z1 - 0.15, k), (z1 - 0.115, h), (z1, h)]
+    for (za, a), (zb, b) in zip(zs, zs[1:]):
+        _plat(B, st, KOZIJN, [(uc - a, za), (uc + a, za), (uc + b, zb), (uc - b, zb)], d)
+        for s in (-1, 1):
+            A, C = ([(uc + s * w, z, d), (uc + s * h, z, d - (h - w)), (uc + s * h, z, diep)] for z, w in ((za, a), (zb, b)))
+            _rij(B, st, KOZIJN, A, C, -s)
+
+
+def _vleugeldeur(B, st, m, banden, boog):
+    """Alles in de opening van een vleugelvak, op het boogveld en het glas na."""
+    vol = fijn(B)
+    d = m["kozijn_d_m"]
+    achter = d - 0.065
+    half = boog.half - 0.025
+    _rand(B, st, boog, m, banden, ONDER, d - 0.02)
+    (r0, r1), (k0, k1) = m["regels_m"]
+    licht, bij_deur, hart, breed, smal = m["stijlen_m"]
+    top = m["deur"]["top_m"]
+    za, zb = m["latei_m"]
+    if vol:                         # latei: een smalle lijst boven een terugliggende
+        B.sdoos(st, IJZER, -half, half, za + 0.03, zb, d - 0.01, d + 0.035)
+        B.sdoos(st, IJZER, -half, half, za, za + 0.03, d - 0.01, d + 0.015)
+    else:
+        _plat(B, st, IJZER, [(-half, za), (half, za), (half, zb), (-half, zb)], d - 0.005)
+    # kozijn: stijlen, bovenregel, onderregel en kalf
+    for s in (-1, 1):
+        for u, z0, z1 in ((licht, k1, r0), (bij_deur, ONDER, k0)):
+            a, b = sorted((s * u, s * half))
+            _plat(B, st, KOZIJN, [(a, z0), (b, z0), (b, z1), (a, z1)], d)
+            _rij(B, st, KOZIJN, [(s * u, z0, d), (s * u, z0, achter)], [(s * u, z1, d), (s * u, z1, achter)], s)
+    _doos(B, st, KOZIJN, -half, half, r0, r1, achter, d)
+    if vol:
+        _schuin(B, st, KOZIJN, -half, half, k0 + 0.075, d + 0.02, k1, d - 0.02)
+        _schuin(B, st, KOZIJN, -half, half, k1, d - 0.02, k1 + 0.001, achter)
+        B.sdoos(st, KOZIJN, -half, half, k0 + 0.02, k0 + 0.075, d - 0.01, d + 0.02)
+        _plat(B, st, KOZIJN, [(-half, k0), (half, k0), (half, k0 + 0.02), (-half, k0 + 0.02)], d + 0.006)
+        B.vlak(KOZIJN, [st.p(-half, k0, achter), st.p(half, k0, achter), st.p(half, k0, d + 0.006), st.p(-half, k0, d + 0.006)])
+    else:
+        B.sdoos(st, KOZIJN, -half, half, k0, k1, achter, d + 0.015)
+    for s in (-1, 1):
+        _middenstijl(B, st, s * hart, k1 - 0.02 if vol else k1, r0, breed, smal, d, achter)
+    # drie ramen in donker hout
+    da, dv = achter, d - 0.045
+    for a, b in ((-licht, -hart - breed / 2), (-hart + breed / 2, hart - breed / 2), (hart + breed / 2, licht)):
+        for u0, u1, z0, z1 in ((a, a + 0.045, k1, r0), (b - 0.045, b, k1, r0), (a + 0.045, b - 0.045, k1, k1 + 0.1), (a + 0.045, b - 0.045, r0 - 0.05, r0)):
+            _doos(B, st, RAAM, u0, u1, z0, z1, da, dv, zij=vol)
+    q = m["deur"]
+    _deur(B, st, q["stijlen_m"], q["regels_m"], d - 0.025, top)
+
+
+# ------------------------------------------------------------ hal
+
+def _lichten(m, jamb, deur):
+    """De getoogde lichten naast elkaar: [(hart, halve breedte, geboorte, pijl), ...] van links naar rechts."""
+    p = m["penant_m"]
+    (zm, pm), (zz, pz) = m["licht_midden_m"], m["licht_zij_m"]
+    if not deur:
+        w = (jamb - p / 2) / 2
+        return [(s * (p / 2 + w), w, zz, pz + 0.03) for s in (-1, 1)]
+    c = (jamb - p) / (1 + 2 * m["licht_verhouding"])
+    w = c * m["licht_verhouding"]
+    return [(-c - p - w, w, zz, pz), (0.0, c, zm, pm), (c + p + w, w, zz, pz)]
+
+
+def _lichtboog(B, st, licht, dik, d, rand):
+    """De boog van donkere stenen met een lichte sluitsteen om een licht, geknipt op een bolle rand."""
+    def stuk(mat, a0, a1, r0, r1, e):
+        n = max(1, math.ceil((a1 - a0) / 0.12))
+        for i in range(n):
+            h, k = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
+            p = [(licht.u + r * math.sin(a), licht.zc + r * math.cos(a)) for r, a in ((r0, h), (r1, h), (r1, k), (r0, k))][::-1]
+            p = _knip(p, rand)
+            if p:
+                _plat(B, st, mat, p, d + e)
+
+    t, r = licht.hoek(), licht.r
+    k0 = 0.058 / r
+    stuk(STEEN, -k0, k0, r, r + dik, 0.004)
+    for s in (-1, 1):
+        a, b = sorted((s * k0, s * t))
+        stuk(VOEG, a, b, r, r + dik, 0.002)
+        n = max(3, round((t - k0) * (r + dik / 2) / 0.055))
+        w, v = (b - a) / n, 0.004 / (r + dik / 2)
+        for i in range(n):
+            stuk(DONKER, a + i * w + v, a + (i + 1) * w - v, r + 0.004, r + dik - 0.004, 0.004)
+
+
+def _raam(B, st, licht, m, z0, glas_d):
+    """IJzeren raam met een lichte stopverfrand, bindroeden en, in het volle model, het lood (F45949)."""
+    vol = fijn(B)
+    d = m["raam_d_m"]
+    n = 12 if vol else 4
+    randen = ((0.025, 0.04, KOZIJN, 0.0), (0.04, 0.062, IJZER, 0.006)) if vol else ((0.025, 0.06, IJZER, 0.0),)
+    for q0, q1, mat, e in randen:
+        t0, t1 = licht.hoek(q0), licht.hoek(q1)
+        buiten = [(licht.half - q0, z0), *(licht.punt(t0 - 2 * t0 * i / n, q0) for i in range(n + 1)), (-licht.half + q0, z0)]
+        binnen = [(licht.half - q1, z0), *(licht.punt(t1 - 2 * t1 * i / n, q1) for i in range(n + 1)), (-licht.half + q1, z0)]
+        for (a, b), (e0, e1) in zip(zip(buiten, buiten[1:]), zip(binnen, binnen[1:])):
+            _plat(B, st, mat, [(licht.u + u, z) for u, z in (a, b, e1, e0)], d + e)
+    for (u0, za), (u1, zc) in zip(binnen, binnen[1:]):      # het raam heeft dikte: van de binnenrand terug tot het glas
+        B.vlak(IJZER, [st.p(licht.u + u0, za, d + e), st.p(licht.u + u1, zc, d + e), st.p(licht.u + u1, zc, glas_d), st.p(licht.u + u0, za, glas_d)])
+    w = licht.half - 0.05
+    _doos(B, st, KOZIJN if vol else IJZER, licht.u - w, licht.u + w, z0, z0 + 0.03, glas_d, d + 0.004, zij=vol)
+    if not vol:
+        return
+    begin, rij = m["roeden_m"]
+    top = licht.zc + licht.r - 0.06
+    rand = licht.omtrek(0.055, z0 + 0.02, 12)
+    aantal = max(2, round(2 * w / m["lood_m"]))
+    p = 2 * w / aantal
+    h, dun = 0.034, 0.004
+    j0 = math.floor((z0 - begin) / rij)
+    for j in range(j0, math.ceil((top - begin) / rij) + 1):
+        zb = begin + j * rij
+        if j % 2 == 0 and z0 + 0.1 < zb < top - 0.05:
+            u = licht.half - 0.05 if zb < licht.geboorte() else math.sqrt(max(0.0, (licht.r - 0.055) ** 2 - (zb - licht.zc) ** 2))
+            B.sdoos(st, IJZER, licht.u - u, licht.u + u, zb - 0.006, zb + 0.006, glas_d + 0.006, glas_d + 0.016)
+        for i in range(-aantal // 2 - 1, aantal // 2 + 2):
+            u = licht.u + i * p + (p / 2 if aantal % 2 else 0.0)
+            lijnen = [((u, zb + h), (u, zb + rij - h)), ((u, zb + h), (u + p, zb - h)), ((u, zb - h), (u + p, zb + h))]
+            for (ua, za), (ub, zc) in lijnen:
+                L = math.hypot(ub - ua, zc - za)
+                nu, nz = -(zc - za) / L * dun, (ub - ua) / L * dun
+                q = _knip([(ua - nu, za - nz), (ub - nu, zc - nz), (ub + nu, zc + nz), (ua + nu, za + nz)], rand)
+                if q:
+                    _plat(B, st, "lood", q, glas_d + 0.004)
+
+
+def _hal(B, st, m, banden, boog, half_deur):
+    """Alles in de opening van een vak van de hal, op het glas na."""
+    vol = fijn(B)
+    d, af, neg = m["vlak_d_m"], m["afschuining_m"], m["neg_m"]
+    draam, glas_d = m["raam_d_m"], m["raam_d_m"] - 0.07
+    jamb, naad, voor_ = boog.half - neg, boog.half - 0.025, boog.half - neg + af
+    la, lv, lb = m["latei_m"]
+    deur = half_deur > 0
+    v = m["venster"]
+    onder = ONDER if deur else v["borstwering_m"] - 0.05
+    _rand(B, st, boog, m, banden, ONDER if deur else 1.452, d)
+    lichten = [_Boog.licht(w + af, zg, pijl, u) for u, w, zg, pijl in _lichten(m, jamb, deur)]
+    zs = min(q.geboorte() for q in lichten)
+    steen = [q for q in banden if q[0] < 5] + [[banden[-1][0], zs]]
+
+    # het vlak in de boog: naast en boven de lichten
+    penanten = [(a.u + a.half, b.u - b.half) for a, b in zip(lichten, lichten[1:])]
+    kolommen = [(-naad, -voor_), *penanten, (voor_, naad)]
+    voet = 0.072 if vol else 0.0
+    if not deur:
+        lv, lb = v["tussendorpel_m"][1] - 0.03, v["tussendorpel_m"][1]
+        la = v["tussendorpel_m"][0]
+    for i, (a, b) in enumerate(kolommen):
+        rand = i in (0, len(kolommen) - 1)
+        for z0, z1, mat in _lagen(steen, lv + voet, zs):
+            _plat(B, st, mat, [(a, z0), (b, z0), (b, z1), (a, z1)], d)
+        if vol:                     # de voet van de penant is vierkant en loopt spits toe
+            p0, p1 = (a if i == 0 else a - af), (b if i == len(kolommen) - 1 else b + af)
+            _plat(B, st, STEEN, [(p0, lv), (p1, lv), (b, lv + voet), (a, lv + voet)], d)
+        if (deur and rand) or not deur:
+            for z0, z1, mat in _lagen(steen, onder, la):
+                _plat(B, st, mat, [(a, z0), (b, z0), (b, z1), (a, z1)], d)
+    n = 10 if vol else 3
+    t = boog.hoek(0.025)
+    us = {round((boog.r - 0.025) * math.sin(t * i / n), 6) for i in range(-n, n + 1)} | {-naad, naad}
+    for q in lichten:
+        tq = q.hoek()
+        us |= {round(q.u + q.r * math.sin(tq * i / (6 if vol else 2)), 6) for i in range(-6 if vol else -2, 7 if vol else 3)}
+    us = sorted(u for u in us if -naad - 1e-6 <= u <= naad + 1e-6)
+    us = [u for i, u in enumerate(us) if i == 0 or u - us[i - 1] > 1e-5]
+
+    def onderlijn(u, mid):
+        for q in lichten:
+            if abs(mid - q.u) < q.half:
+                return q.z(u - q.u)
+        return zs
+
+    _tussen(B, st, MUUR, us, onderlijn, lambda u, _: max(zs, boog.z(u, 0.025)), d)
+    if vol:
+        rand = boog.omtrek(0.03, zs - 0.2, 20)
+        for i, q in enumerate(lichten):
+            grens = rand
+            if deur and i != 1:     # aan de kant van het hoge middenlicht stopt de boog tegen de penant
+                g = penanten[0 if i == 0 else 1][0 if i == 0 else 1]
+                kant = [(-9, 0), (g, 0), (g, 9), (-9, 9)] if i == 0 else [(g, 0), (9, 0), (9, 9), (g, 9)]
+                grens = _knip(rand, kant)
+            if not deur:            # de twee boogjes van een venster raken elkaar boven de middenstijl
+                grens = _knip(rand, [(-9, 0), (0, 0), (0, 9), (-9, 9)] if i == 0 else [(0, 0), (9, 0), (9, 9), (0, 9)])
+            _lichtboog(B, st, q, m["lichtboog_m"], d, grens)
+        for a, b in penanten if deur else ():       # natuurstenen kop van de penant, tot de aanzet van het middenlicht
+            _plat(B, st, STEEN, [(a, zs), (b, zs), (b, lichten[1].geboorte() + 0.09), (a, lichten[1].geboorte() + 0.09)]
+                  if a > 0 else [(a, zs), (b, zs), (b, lichten[1].geboorte() + 0.09), (a, lichten[1].geboorte() + 0.09)], d + 0.006)
+
+    # dagkanten en ramen van de lichten
+    profiel = [(0.0, d), (af, d - af), (af, draam)] if vol else [(0.0, d), (af, draam)]
+    for q in lichten:
+        lagen = _lagen(steen, lv + voet, q.geboorte())
+        if lagen[-1][2] == MUUR and q.geboorte() > zs:
+            lagen[-1] = (*lagen[-1][:2], STEEN)
+        _veeg(B, st, q, profiel, lagen, [(0.0, MUUR)], 6 if vol else 2)
+        if vol:
+            for s in (-1, 1):
+                _rij(B, st, STEEN, [(q.u + s * (q.half - af), lv, d), (q.u + s * (q.half - af), lv, d - af), (q.u + s * (q.half - af), lv, draam)],
+                     [(q.u + s * q.half, lv + voet, d), (q.u + s * (q.half - af), lv + voet, d - af), (q.u + s * (q.half - af), lv + voet, draam)], s)
+        w = q.half - af
+        _schuin(B, st, STEEN, q.u - w, q.u + w, lv, d, lb, draam)
+        _raam(B, st, q, m, lb, glas_d)
+
+    # de latei, of de tussendorpel van een venster
+    if deur:
+        _plat(B, st, STEEN, [(-naad, la), (naad, la), (naad, lv), (-naad, lv)], d)
+        B.vlak(STEEN, [st.p(-jamb, la, draam - 0.03), st.p(jamb, la, draam - 0.03), st.p(jamb, la, d), st.p(-jamb, la, d)])
+        if B.detail:
+            uit, z0 = m["console_m"]
+            for s in (-1, 1):       # kwartronde console in de hoek onder de latei, met een rol
+                p = [(naad, z0), (naad, la), (naad - uit, la), (naad - uit, la - 0.045)]
+                if vol:
+                    c, r = (naad - uit, z0), uit - 0.045
+                    p += [(c[0] + r * math.sin(h), c[1] + 0.03 + (la - z0 - 0.09) * math.cos(h)) for h in (math.radians(g) for g in range(15, 91, 15))]
+                    rol = [(naad - uit + 0.022 + 0.024 * math.cos(math.radians(g)), la - 0.062 + 0.024 * math.sin(math.radians(g))) for g in range(0, 360, 45)]
+                    q = [(s * u, z) for u, z in rol][::s]
+                    B.hex(STEEN, [st.p(*x, draam) for x in q], [st.p(*x, d + 0.008) for x in q], rug=False)
+                else:
+                    p += [(naad - 0.055, z0)]
+                q = [(s * u, z) for u, z in p][::s]
+                B.hex(STEEN, [st.p(*x, draam) for x in q], [st.p(*x, d + 0.002) for x in q], rug=False)
+        _haldeur(B, st, m, banden, jamb, half_deur, naad, voor_, la)
+    else:
+        _venster_onder(B, st, m, steen, lichten, naad, jamb, la, lv, onder, glas_d)
+
+
+def _dagkant_recht(B, st, m, lagen, u, s, d1):
+    """Rechte dagkant met een afgeschuinde hoek; u is de voorrand, s de kant van de opening."""
+    d, af = m["vlak_d_m"], m["afschuining_m"]
+    for z0, z1, mat in lagen:
+        if fijn(B):
+            A, C = ([(u, z, d), (u - s * af, z, d - af), (u - s * af, z, d1)] for z in (z0, z1))
+        else:
+            A, C = ([(u, z, d), (u - s * af, z, d1)] for z in (z0, z1))
+        _rij(B, st, mat, A, C, s)
+
+
+def _haldeur(B, st, m, banden, jamb, half, naad, voor_, la):
+    """Deur en kozijn onder de latei: schuine bovenhoeken in kozijn, vleugel en buitenste ruit (F45949)."""
+    q, vol = m["deur"], fijn(B)
+    draam, d, top = m["raam_d_m"], q["d_m"], q["top_m"]
+    hb, hh = q["hoek_m"]
+    for s in (-1, 1):
+        _dagkant_recht(B, st, m, _lagen(banden, ONDER, la), s * voor_, s, draam - 0.03)
+        p = [[(half, ONDER), (jamb, ONDER), (jamb, top - hh), (half, top - hh)],
+             [(half, top - hh), (jamb, top - hh), (jamb, la), (half - hb, la), (half - hb, top)]]
+        for w in p:
+            _plat(B, st, KOZIJN, [(s * u, z) for u, z in w][::s], draam)
+        _rij(B, st, KOZIJN, [(s * half, ONDER, draam), (s * half, ONDER, d - 0.02)], [(s * half, top - hh, draam), (s * half, top - hh, d - 0.02)], s)
+        _rij(B, st, KOZIJN, [(s * half, top - hh, draam), (s * half, top - hh, d - 0.02)], [(s * (half - hb), top, draam), (s * (half - hb), top, d - 0.02)], s)
+    w = half - hb
+    _plat(B, st, KOZIJN, [(-w, top), (w, top), (w, la), (-w, la)], draam)
+    B.vlak(KOZIJN, [st.p(-w, top, d - 0.02), st.p(w, top, d - 0.02), st.p(w, top, draam), st.p(-w, top, draam)])
+    naald, binnen, midden, buiten = q["stijlen_m"]
+    ruit = (half - binnen - midden - buiten) / 2
+    stijlen = [(naald, binnen), (binnen + ruit, binnen + ruit + midden), (half - buiten, half)]
+    _deur(B, st, stijlen, q["regels_m"], d, top, q["hoek_m"], q["ruithoek_m"])
+
+
+def _venster_onder(B, st, m, steen, lichten, naad, jamb, la, lv, onder, glas_d):
+    """Onder de tussendorpel van een venster: twee rechte ramen, een borstwering met rond rooster en een getrapte dorpel."""
+    v, vol = m["venster"], fijn(B)
+    d, af, draam = m["vlak_d_m"], m["afschuining_m"], m["raam_d_m"]
+    zo, zb = v["onderdorpel_m"], v["borstwering_m"]
+    _plat(B, st, STEEN, [(-naad, la), (naad, la), (naad, lv), (-naad, lv)], d)
+    for q in lichten:
+        w = q.half - af
+        a, b = q.u - w, q.u + w
+        for s in (-1, 1):
+            _dagkant_recht(B, st, m, _lagen(steen, onder, la), q.u + s * q.half, s, draam)
+        B.vlak(STEEN, [st.p(a - af, la, draam), st.p(b + af, la, draam), st.p(b + af, la, d), st.p(a - af, la, d)])
+        for u0, u1, z0, z1 in ((a, a + 0.04, zo, la), (b - 0.04, b, zo, la), (a + 0.04, b - 0.04, la - 0.04, la), (a + 0.04, b - 0.04, zo, zo + 0.05)):
+            _doos(B, st, IJZER, u0, u1, z0, z1, glas_d, draam)
+        # borstwering: regelwerk met een paneel en een rond rooster
+        _plat(B, st, KOZIJN, [(a, zb), (b, zb), (b, zo), (a, zo)], draam + 0.012)
+        _schuin(B, st, KOZIJN, a, b, zo, draam + 0.012, zo, draam)
+        if B.detail:
+            for u0, u1, z0, z1 in ((a, a + 0.09, zb, zo), (b - 0.09, b, zb, zo), (a + 0.09, b - 0.09, zo - 0.07, zo), (a + 0.09, b - 0.09, zb, zb + 0.05)):
+                _doos(B, st, KOZIJN, u0, u1, z0, z1, draam + 0.012, draam + 0.032)
+            zr, r = v["rooster_m"]
+            n = 20 if vol else 8
+            rond = [(math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n)) for i in range(n)]
+            _plat(B, st, "roet", [(q.u + x * r * 0.8, zr + y * r * 0.8) for x, y in rond], draam + 0.016)
+            for (x0, y0), (x1, y1) in zip(rond, rond[1:] + rond[:1]):
+                for (r0, d0), (r1, d1) in (((r, 0.012), (r, 0.034)), ((r, 0.034), (r * 0.78, 0.034)), ((r * 0.78, 0.034), (r * 0.78, 0.016))):
+                    B.vlak(IJZER, [st.p(q.u + x0 * r0, zr + y0 * r0, draam + d0), st.p(q.u + x1 * r0, zr + y1 * r0, draam + d0),
+                                   st.p(q.u + x1 * r1, zr + y1 * r1, draam + d1), st.p(q.u + x0 * r1, zr + y0 * r1, draam + d1)])
+            for i in range(-3, 4) if vol else ():
+                u = i * r * 0.2
+                h = math.sqrt((r * 0.79) ** 2 - u * u)
+                B.sdoos(st, IJZER, q.u + u - 0.004, q.u + u + 0.004, zr - h, zr + h, draam + 0.016, draam + 0.026)
+    # de dorpel in treden, en de blokken ernaast
+    p = v["dorpel_m"]
+    w = naad + 0.025
+    for (z1, d1), (z0, d0) in zip(p, p[1:]):
+        _schuin(B, st, STEEN, -w, w, z0, d0, z1, d1)
+    breed, zt = v["blok_m"]
+    uit = voor(B, 0.03, "blok")
+    for s in (-1, 1) if B.detail else ():
+        q = [(s * u, z) for u, z in ((w, p[-1][0]), (w + breed, p[-1][0]), (w + breed, zt), (w, zt))][::s]
+        B.hex(STEEN, [st.p(*x) for x in q], [st.p(*x, uit) for x in q], rug=False)
+        a, b = sorted((s * (w - 0.08), s * w))
+        B.sdoos(st, STEEN, a, b, p[-1][0], zt, -0.09, uit)
+
+
+# ------------------------------------------------------------ van ver af
+
+def _van_ver(B, st, m, boog, soort, deur):
+    """Het laagste detailniveau: een vlakke opening met deur en bovenlicht in de goede maten."""
+    d = m["kozijn_d_m"] if soort == "vleugel" else m["raam_d_m"]
+    _veeg(B, st, boog, [(0.0, 0.0), (0.0, d)], [(ONDER, boog.geboorte(), MUUR)], [(0.0, MUUR)], 3)
+    h = boog.half
+    if soort == "vleugel":
+        lagen = [(ONDER, m["deur"]["top_m"], DEUR), (m["deur"]["top_m"], m["regels_m"][1][1], KOZIJN), (m["regels_m"][1][1], m["regels_m"][0][0], "glas"),
+                 (m["regels_m"][0][0], m["latei_m"][1], KOZIJN)]
+    elif deur:
+        lagen = [(ONDER, m["latei_m"][0], DEUR), (*m["latei_m"][:2], STEEN), (m["latei_m"][1], m["licht_zij_m"][0], "glas_lood")]
+    else:
+        v = m["venster"]
+        lagen = [(ONDER, v["borstwering_m"], MUUR), (v["borstwering_m"], v["onderdorpel_m"], KOZIJN), (v["onderdorpel_m"], v["tussendorpel_m"][0], "glas"),
+                 (*v["tussendorpel_m"], STEEN), (v["tussendorpel_m"][1], m["licht_zij_m"][0], "glas_lood")]
+    for z0, z1, mat in lagen:
+        _plat(B, st, mat, [(-h, z0), (h, z0), (h, z1), (-h, z1)], d)
+    _plat(B, st, MUUR, boog.omtrek(0.0, lagen[-1][1], 6), d)
+
+
+# ------------------------------------------------------------ alles bij elkaar
+
+def bouw(B, D, xa, xb):
+    """De benedenzone van xa tot xb, tot en met het fries. Geeft de hoogte waar de muur erboven begint."""
+    p = D["perronzijde"]
+    m, f, hp = p["benedenzone"], p["fries"], p["perron_hoogte_m"]
+    terug, banden = m["muur_terug_m"], m["speklagen_m"]
+    st0 = Stelsel((0, p["y_gevel_m"], 0), ACHTER)                   # voorkant van de lisenen
+    st = Stelsel((0, p["y_gevel_m"] - terug, 0), ACHTER)            # de muur
+    lisenen, vakken = indeling(m, xa, xb)
+    ztop, zfries = f["goot_m"][0], f["voet_m"]
+    midden = D["middenbouw"]
+
+    vl, hal = dict(m["vleugel"]), dict(m["hal"])
+    vl["aanzet"] = vl["aanzet_m"]
+    boog_vl = _Boog.om(vl["half_m"], *vl["boog_m"])
+    openingen = {}
+    for x, soort, wat in vakken:
+        openingen[x] = boog_vl if soort == "vleugel" else _Boog.om(wat[0], *hal["boog_m"])
+
+    # vormen die vaker voorkomen: één gaas, veel plaatsen
+    deel = B.v
+    B.vorm("perrondeur")
+    if B.detail:
+        _vleugeldeur(B, st, vl, banden, boog_vl)
+    else:
+        _van_ver(B, st, vl, boog_vl, "vleugel", True)
+    if fijn(B):
+        for veld in sorted({w for _, s, w in vakken if s == "vleugel"}):
+            B.vorm(f"perronveld_{veld}")
+            _boogveld(B, st, boog_vl, vl["latei_m"][1], vl["kozijn_d_m"] - 0.005, veld)
+    else:
+        B.vorm("perronveld")
+        if B.detail:
+            _boogveld(B, st, boog_vl, vl["latei_m"][1], vl["kozijn_d_m"] - 0.005, None)
+    for x, s, wat in vakken:
+        if s == "hal" and x >= 0:
+            boog = openingen[x]
+            B.vorm(f"perronhal_{x:.2f}")
+            if B.detail:
+                _hal(B, st, {**hal, "aanzet": [boog.half + hal["aanzet_uit_m"], *hal["aanzet_m"]]}, banden, boog, wat[1])
+            else:
+                _van_ver(B, st, hal, boog, "hal", wat[1] > 0)
+    B.kies("perronzijde")
+    assert B.v is deel
+
+    # het glas: één vlak per opening, achter kozijn en deur. Het interieur leest hieruit zijn openingen.
+    for i, (x, soort, wat) in enumerate(vakken):
+        plaats = Matrix.Translation((x, 0, 0))
+        if soort == "vleugel":
+            zet(B, f"perronzijde.deur_{i + 1:02d}", "perrondeur", plaats)
+            zet(B, f"perronzijde.veld_{i + 1:02d}", f"perronveld_{wat}" if fijn(B) else "perronveld", plaats)
+            h, dg = vl["deur"]["half_m"], vl["kozijn_d_m"] - 0.07
+            _plat(B, st, "glas", [(-x - h, hp), (-x + h, hp), (-x + h, vl["latei_m"][0]), (-x - h, vl["latei_m"][0])], dg)
+        else:
+            zet(B, f"perronzijde.hal_{i + 1:02d}", f"perronhal_{abs(x):.2f}", plaats)
+            b = openingen[x]
+            h, dg = b.half - hal["neg_m"], hal["raam_d_m"] - 0.07
+            ruit = _Boog.licht(h, 5.5, b.z(0, 0.05) - 5.5, -x)
+            _plat(B, st, "glas" if fijn(B) else "glas_lood", ruit.omtrek(0.0, hp if wat[1] else hal["venster"]["onderdorpel_m"], 8), dg)
+
+    # de muur tussen de lisenen; zonder fries iets hoger, zodat hij achter de muur erboven doorloopt
+    zmuur = ztop + (0.0 if B.detail else 0.2)
+    for (_, a), (b, _) in zip(lisenen, lisenen[1:]):
+        x = next((q for q in openingen if a < q < b), None)
+        venster = x is not None and any(q[0] == x and q[1] == "hal" and not q[2][1] for q in vakken)
+        _vak(B, st, -b, -a, zmuur, banden if B.detail else (), None if x is None else -x, openingen.get(x), 1.452 if venster else ONDER)
+    assert all(any(a < x < b for (_, a), (b, _) in zip(lisenen, lisenen[1:])) for x in openingen), "een opening valt op een liseen"
+    for a, b in lisenen if not B.detail else ():       # zonder lisenen loopt de muur door
+        _muurvlak(B, st, -b, -a, ONDER, zmuur, ())
+    if B.detail:
+        for a, b in lisenen:
+            # de hoekpenant ligt net vóór de omgezette banden van de eindgevel, die op andere hoogten uitkomen
+            eind = a == xa or b == xb
+            _liseen(B, st, -b, -a, ONDER, zfries, terug + 0.006 * eind, banden, [k for k, x in ((-1, b), (1, a)) if x not in (xa, xb)])
+        _plinten(B, st, m, lisenen, vakken, openingen, terug)
+        for x in m["regenpijp_x_m"]:
+            _regenpijp(B, st, -x, m["regenpijp"], hp)
+
+    # vloer tussen het perron en de deuren
+    for a, b in ((xa, midden["x_links_m"]), (midden["x_links_m"], midden["x_rechts_m"]), (midden["x_rechts_m"], xb)):
+        d0 = (hal["raam_d_m"] if a == midden["x_links_m"] else vl["kozijn_d_m"]) - 0.08
+        B.vlak("perron", [st.p(-b, hp, terug), st.p(-a, hp, terug), st.p(-a, hp, d0), st.p(-b, hp, d0)])
+
+    fries.goot(B, st0, -xb, -xa, f, friesvakken(lisenen), rug=False, band=True)
+    a = p["sierankers"]
+    sierankers.rij(B, st0, [-x for x in a["x_m"]], [a["midden_m"]], "perron")
+    return ztop
+
+
+def _regenpijp(B, st, u, m, z0):
+    """Ronde pijp met kragen en een vergaarbak die taps toeloopt (F45949, 959-3206)."""
+    r, d, h = m["dik_m"] / 2, m["hart_m"], m["breedte_m"] / 2
+    trechter, onder, boven = m["bak_m"]
+    x, y, _ = st.p(u, 0, d)
+    n = 12 if fijn(B) else 5
+    B.paal(IJZER, x, y, z0, trechter, r, n)
+    B.paal(IJZER, x, y, boven, m["boven_m"], r, n)
+    da, dv = 0.004, d + 0.1
+    ring = [(-h, da), (h, da), (h, dv), (-h, dv)]
+    klein = [(-r, d - r), (r, d - r), (r, d + r), (-r, d + r)]
+    for i in range(4):
+        (a0, a1), (b0, b1), (c0, c1), (e0, e1) = ring[i], ring[(i + 1) % 4], klein[i], klein[(i + 1) % 4]
+        if i:                       # de achterkant staat tegen de muur
+            B.vlak(IJZER, [st.p(u + b0, onder, b1), st.p(u + a0, onder, a1), st.p(u + c0, trechter, c1), st.p(u + e0, trechter, e1)][::-1])
+    B.sdoos(st, IJZER, u - h, u + h, onder, boven, da, dv)
+    if fijn(B):
+        for a, b in ((onder - 0.02, onder + 0.02), (boven - 0.05, boven)):
+            B.sdoos(st, IJZER, u - h - 0.015, u + h + 0.015, a, b, da, dv + 0.015)
+        for z in m["kragen_m"]:     # kraag met een oor aan weerszijden
+            B.paal(IJZER, x, y, z - 0.035, z + 0.035, r + 0.014, n)
+            B.schijf(IJZER, x, y, r + 0.014, z + 0.035, n)
+            B.sdoos(st, IJZER, u - r - 0.045, u + r + 0.045, z - 0.02, z + 0.02, d - 0.012, d + 0.012)
+
+
+def _plinten(B, st, m, lisenen, vakken, openingen, terug):
+    """De plint om de lisenen en de hoek om in elke deuropening; onder een venster loopt hij door."""
+    pad = [(-lisenen[-1][1], terug)]
+    deuren = {x for x, s, w in vakken if s == "vleugel" or w[1] > 0}
+    soort = {x: s for x, s, _ in vakken}
+    paden = []
+    for (a0, a1), volgende in zip(lisenen[::-1], [*lisenen[-2::-1], None]):
+        if pad[-1][0] != -a1 or len(pad) > 1:
+            pad += [(-a1, 0.0), (-a1, terug)]
+        pad.append((-a0, terug))
+        if volgende is None:
+            break
+        pad.append((-a0, 0.0))
+        x = next((q for q in deuren if volgende[1] < q < a0), None)
+        if x is not None:
+            h = openingen[x].half
+            diep = m["vleugel"]["kozijn_d_m"] - 0.01 if soort[x] == "vleugel" else m["hal"]["vlak_d_m"] - 0.02
+            pad += [(-x - h, 0.0), (-x - h, diep)]
+            paden.append(pad)
+            pad = [(-x + h, diep), (-x + h, 0.0)]
+            if soort[x] == "vleugel" and fijn(B):       # getrapte blokken onder aan de plint (F65728, 959-3206)
+                e = m["plint_m"][-1][1] + 0.006
+                for s in (-1, 1):
+                    for u0, u1, z0, z1 in ((h - e, h + 0.1, ONDER, 0.86), (h - e, h - e + 0.045, 0.86, 1.195)):
+                        q = sorted((-x + s * u0, -x + s * u1))
+                        B.sdoos(st, STEEN, *q, z0, z1, -0.05, e)
+    paden.append(pad)
+    for q in paden:
+        _plint(B, st, q, m["plint_m"])
