@@ -1051,6 +1051,88 @@ Kleur van lood, blauwgrijs ijzer en glimmend geelkoper en het verschil
 tussen koel invallend licht en warm opaalglas zijn vrije interpretaties.
 """
 
+# Papieren en borden in de vestibule (B1.10). Hoogten boven de vloer, y langs de kopwand. De inhoud is eigen werk (C).
+[borden]
+bron = "F65730 (zuidwand, 1895), F65729 (vrijstaand bord, 1895), ZN36252 en HUA beeldbank 152534 (noordwand, 1913 of eerder)"
+methode = "Rechtgetrokken op het wandvlak met de opgeloste camera's. Plaats en formaat zijn gemeten, de inhoud is bedacht. Zie [borden.verantwoording]"
+betrouwbaarheid = "B"
+# hoe ver papier voor zijn ondergrond ligt [kijker, render], en de uitsteek van de tegellijst waar het overheen hangt
+papier_los_m = [0.006, 0.003]
+tegellijst_m = 0.042
+# houten lijst: breedte en dikte
+lijst_m = [0.035, 0.022]
+# [beeld in texturen/borden, y van, y tot, onderkant, bovenkant, soort]
+# muur = op de pleister, tegel = over de tegellijst, lijst = in een houten lijst, bord = donker bord zonder tekst
+zuid = [
+    ["vertrek_1", 2.81, 3.60, 1.475, 2.46, "muur"],
+    ["vertrek_2", 3.60, 4.37, 1.475, 2.46, "muur"],
+    ["vel", 2.37, 2.99, 0.45, 1.44, "tegel"],
+    ["dagretours", 3.33, 4.36, 0.46, 1.46, "tegel"],
+    ["vertrek_breed", 4.97, 6.78, 1.475, 2.46, "muur"],
+    ["bericht", 6.785, 7.24, 1.475, 2.08, "muur"],
+    ["waalbrug", 5.02, 6.50, 0.49, 1.45, "tegel"],
+    ["velden", 6.55, 7.11, 0.42, 1.435, "lijst"],
+    ["vel", 7.86, 8.48, 2.00, 2.99, "muur"],
+    ["kaart", 7.86, 8.48, 1.475, 1.99, "muur"],
+    ["aansluiting", 8.49, 10.10, 1.475, 2.50, "muur"],
+    ["bergen", 7.94, 8.90, 0.77, 1.445, "tegel"],
+    ["strand", 9.47, 10.10, 0.43, 1.48, "tegel"],
+    ["aankomst", 10.75, 12.45, 1.475, 2.50, "muur"],
+    ["bergen_staand", 12.51, 13.06, 1.52, 2.43, "muur"],
+    ["schip", 11.36, 11.97, 0.60, 1.47, "tegel"],
+    ["", 11.99, 12.73, 0.50, 1.47, "bord"],
+    ["", 12.75, 13.41, 0.50, 1.47, "bord"],
+]
+noord = [
+    ["bergen", 2.90, 3.75, 3.81, 4.41, "muur"],
+    ["velden", 5.22, 5.80, 3.40, 4.40, "muur"],
+    ["heide_breed", 5.82, 6.60, 3.40, 4.40, "muur"],
+    ["strand", 6.63, 7.23, 3.40, 4.40, "muur"],
+    ["schip", 7.97, 8.66, 3.40, 4.40, "muur"],
+    ["waalbrug_staand", 8.73, 9.33, 3.40, 4.40, "muur"],
+    ["bergen_staand", 9.43, 10.05, 3.40, 4.40, "muur"],
+    ["heide", 10.78, 11.45, 3.40, 4.40, "muur"],
+]
+
+# letters op de onderste steenband, over de hele breedte van het vak
+[borden.opschrift]
+noord = [["opschrift_bagage", 4.945, 7.275, 3.02, 3.20], ["opschrift_post", 7.825, 10.155, 3.02, 3.20]]
+
+# vrijstaande borden: een raam met kantelen tussen twee palen. u loopt van de linker naar de rechter paal.
+[borden.vrijstaand]
+raam_dik_m = 0.04
+blok_m = [0.105, 1.90, 2.185]
+stijl_m = [0.09, 0.163]
+regels_m = [[1.96, 2.137], [0.80, 0.90], [0.174, 0.237]]
+profiel_m = [[2.08, 0.008]]
+kanteel_m = [0.067, 0.033, 2.178]
+# paal: [hoogte, straal, ook in de kijker]
+paal_m = [[0.08, 0.049, 1], [0.80, 0.049, 0], [0.86, 0.039, 0], [1.425, 0.038, 0], [1.43, 0.052, 0], [1.455, 0.052, 0], [1.46, 0.038, 0], [1.86, 0.038, 0], [1.90, 0.050, 1], [2.185, 0.045, 1], [2.22, 0.028, 0], [2.25, 0.028, 0], [2.265, 0.046, 1], [2.32, 0.046, 0], [2.335, 0.028, 0], [2.35, 0.028, 0], [2.365, 0.037, 1], [2.405, 0.034, 0], [2.43, 0.0, 1]]
+# voet: breedte, lengte dwars op het bord, dikte. Schoor: hoogte aan de paal, plaats op de voet, dikte
+voet_m = [0.10, 0.52, 0.08]
+schoor_m = [0.42, 0.20, 0.045]
+pennen_m = [0.205, 0.85, 1.99]
+papier = ["bord", 0.955, 1.955]
+
+# palen: links en rechts voor wie ervoor staat. briefjes: [beeld, u van, u tot, onderkant, bovenkant]
+[[borden.vrijstaand.bord]]
+naam = "noord"
+palen_m = [[13.18, 5.62], [13.05, 3.82]]
+briefjes = [["wijziging", 0.39, 1.60, 0.27, 0.80], ["strook", 0.165, 0.39, 0.31, 0.95], ["briefje", 0.75, 0.98, 0.59, 0.93], ["briefje", 0.985, 1.205, 0.59, 0.92], ["briefje", 1.21, 1.42, 0.54, 0.86], ["briefje", 1.43, 1.63, 0.66, 0.95]]
+
+[[borden.vrijstaand.bord]]
+naam = "zuid"
+palen_m = [[-14.06, 2.095], [-14.0, 3.895]]
+briefjes = [["briefje", 1.12, 1.34, 0.61, 0.95], ["briefje", 1.34, 1.56, 0.64, 0.95]]
+
+[borden.verantwoording]
+"zuid" = { bron = "F65730", methode = "Op het wandvlak van 0,05 m voor de schil rechtgetrokken, 320 px/m. Het blad op y 7,86 en de platen op de tegels hebben op de foto dezelfde rand. Achter de zuilen is niets te zien: de randen op y 2,37, 10,10 en 11,36 zijn daar aangenomen (C). De twee donkere vlakken rechts zijn als leeg bord gebouwd, want er is niets op te lezen (C)", betrouwbaarheid = "B" }
+"noord" = { bron = "ZN36252 en HUA beeldbank 152534", methode = "Camera opnieuw opgelost met 27 punten op drie dieptes, rest 2 px. De steenbanden liggen dan 3 tot 5 cm hoger dan in het model; de papieren zijn even ver verlaagd. De plaat in vak 1 loopt achter de zuil door: het einde op y 2,90 is aangenomen (C). Links van y 11,45 staat het bureau voor de wand", betrouwbaarheid = "B" }
+"opschrift" = { bron = "HUA beeldbank 152534", methode = "Letters vullen bijna de hele bandhoogte. Vak 2 leest BEWAARPLAATS REISGOED over 2,2 m. Vak 3 eindigt op TELEGRAAF, over 1,9 m met een leeg stuk rechts; POST EN is aangevuld (C). Op F65729 (1895) staan ze er nog niet", betrouwbaarheid = "B" }
+"vrijstaand" = { bron = "F65729, F65730, HUA beeldbank 152534", methode = "Palen vastgelegd op de voorkant van de voet op de vloer. Knop op 2,42 tot 2,43 op alle drie de foto's. Raam, regels en kantelen gemeten in het vlak van het bord op F65729. Lange voet en schoor staan op 152534. Van het zuidelijke bord is alleen de rechter paal te zien; de breedte is die van het noordelijke, de draaiing is op 10 graden na bekend", betrouwbaarheid = "B" }
+"plaats van de vrijstaande borden" = { bron = "F65729 en F65730 (1895)", methode = "Verplaatsbaar. Op 152534 (1913 of eerder) staat een zelfde bord dwars in de hal, van (-2,97; 4,9) tot (-4,7; 5,05), naast de zuil. Het model volgt F65730, zoals de opdracht vraagt", betrouwbaarheid = "C" }
+"inhoud" = { bron = "eigen werk, stijl naar HUA beeldbank 152540 (1945-1946)", methode = "Bedachte dienstregelingen, berichten en reclame. Getekend met texturen/borden/maak.py", betrouwbaarheid = "C" }
+
 # Technische vereenvoudiging van alleen de webkopieën op een telefoon.
 [web]
 inklap = { betimmering = 0.23, bogen = 0.41, zuilen = 0.48, lampen = 0.44, gewelf = 0.43, loketten = 0.78, windvang = 0.94, gaanderij = 0.65 }

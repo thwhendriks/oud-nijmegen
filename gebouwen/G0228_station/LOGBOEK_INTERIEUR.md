@@ -675,6 +675,28 @@ kleine ertussen en een gevouwen stuk op de hoeken.
 - **Andere bestanden:** `plaatskaartenbureau/__init__.py` en `interieur.py` (een haakje voor instanties) en de
   toelichting in `interieur.toml`.
 
+## 23 december 2026 · Claude (Claude Code) · B1.10 aanplakborden en affiches (issue 25)
+
+De kopwanden waren kaal. Nu hangen er dienstregelingen, berichten en affiches, en staan er twee vrijstaande borden.
+
+**Zuidwand.** F65730 rechtgetrokken op het wandvlak. De 18 papieren hebben de plaats en het formaat van de foto; drie randen
+vallen achter een zuil en zijn aangenomen.
+Boven de tegels plakken ze op de pleister, lager hangen ze over de tegellijst.
+
+**Vrijstaande borden.** Eerst de palen op hoogte en breedte geschat: dat gaf 0,3 m verschil in diepte. Daarna vastgelegd
+op de voorkant van de voet op de vloer. De knop komt dan op alle drie de foto's op 2,42 tot 2,43 m uit. De lange voet
+met schoren is alleen op HUA beeldbank 152534 te zien, waar het bord op zijn kant staat.
+
+**Noordwand.** De rij affiches en de opschriften komen van ZN36252 en 152534 (1913 of eerder). Met de oude camera van die
+foto kwam de rij 15 cm te laag uit. De nieuwe camera (zie B1.6) legt hem direct onder de tweede steenband.
+
+**Getoetst** met de randen van het model over F65730, F65729 en 152534. Het bord en de papieren liggen binnen enkele
+pixels. Bijgesteld na de eerste ronde: het zuidelijke bord 3,5 cm naar het perron, het papier van de
+dienstregelingen donkerder, en een bericht dat over een dienstregeling viel.
+
+**Aannames (C).** Alle teksten, tijden en tekeningen zijn bedacht. De vrijstaande borden staan waar ze in 1895 stonden;
+in 1913 stond er een dwars in de hal. De papieren van F65729 op de noordwand zijn weggelaten, want daar kwam deur 3.
+
 ## 23 december 2026 · Claude (Claude Code) · B1.9 verlichting (issue 24)
 
 - **Booglamp op de foto's.** De bol was 0,53 × 0,66 m en hing te hoog. Hij is nu rond, 0,405 m, met het hart op 5,29 m. F65729 en
