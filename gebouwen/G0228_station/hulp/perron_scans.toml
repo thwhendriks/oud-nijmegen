@@ -330,6 +330,19 @@ punten = [
 ]
 uitsnede = { heel = [5100, 2200, 1350, 650] }
 
+[[blad]]                                # kolom C met pijp en vergaarbak in doorsnede FF (1:50); de ribben zijn die van C'
+naam = "kolom_C_FF"
+scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
+object = ["perronzijde.kolom_rij1_C'23", "perronzijde.pijp_rij1_C'23", "perronzijde.neut_rij1_C'23", "perronzijde.kastligger_05", "perronzijde.lage_goot_land"]
+kijkt = "-x"
+aanzicht = true
+nul = [28.42, -0.55]
+snede = [-16.0, -14.0]
+punten = [
+  [0, 4.51, 5208.7, 2552], [0, 7.8, 5208.7, 2148], [3.84, 6.65, 5660, 2288], [7.28, 4.51, 6066.5, 2550],
+]
+uitsnede = { heel = [5120, 2480, 260, 520] }
+
 [[blad]]                                # lage kap op de keermuur (1:50)
 naam = "lage_kap_GG"
 scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"

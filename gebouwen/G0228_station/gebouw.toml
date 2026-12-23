@@ -979,7 +979,8 @@ pijp_c = [["wulst", 0.012, 0.075], ["recht", 0.047, 0.068], ["neer", 0.006, 0.07
 zink_c_m = [4.350, 0.164]
 zink_c = [["recht", 0.027, 0.164], ["recht", 0.0, 0.142], ["recht", 0.055, 0.142], ["recht", 0.0, 0.120], ["recht", 0.055, 0.120], ["recht", 0.0, 0.095], ["neer", 0.040, 0.050], ["recht", 0.033, 0.050], ["recht", 0.0, 0.060], ["wulst", 0.030, 0.072], ["recht", 0.050, 0.060], ["wulst", 0.030, 0.072], ["recht", 1.610, 0.060], ["recht", 0.0, 0.064], ["recht", 0.020, 0.064]]
 # pijp van de goot naar de vergaarbak: uit hart kolom langs het perron, naar het spoor, hoogte. Hij loopt voor de ligger langs
-# (3221 FF) en knikt vlak boven de vergaarbak (foto HUA 154648, kolom C27: goot 5,4 px links van de vergaarbak, model 5,5 px) (B)
+# (3221 FF) en knikt vlak boven de vergaarbak (foto HUA 154648, kolom C27: goot ca. 5,4 px links van de vergaarbak,
+# model 6,1 px aan de zuidkant van de kolom en maar 1,8 px aan de noordkant; 3221 FF tekent hem wel vóór de ligger) (B)
 goot_c_m = [[-0.150, 0.400, 4.797], [-0.150, 0.400, 4.475], [0.0, 0.335, 4.345], [0.0, 0.335, 4.300]]
 goot_c_straal_m = 0.042
 # trompetvormige beugel van de kolom naar de pijp (3221 FF, afgemeten, breedte een aanname C): uit hart, halve hoogte, halve breedte
@@ -2400,12 +2401,12 @@ ijkpunten = [
 [[standpunt]]
 naam = "F65728"
 foto = "F65728"
-opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de kolom en de rand van de kast op x -45 (hoogstens 4 px ernaast) en twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px). De punten in de hal liggen er gemiddeld 7,5 px naast."
+opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de rand van de kast op x -45, twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px) en, sinds #31, zeven punten en elf randen van de kolommen op x -45, -35 en -25 (gemiddeld 2,4 px, hoogstens 6,6). De punten in de hal liggen er gemiddeld 8,5 px naast."
 beeld_px = [3204, 2268]
-positie_m = [-56.798, 27.750, 2.111]
-kijk_graden = [-16.733, 2.968, 0.362]
-brandpunt_mm = 43.00
-verschuiving = [0.0025, -0.0355]
+positie_m = [-56.980, 27.757, 2.160]
+kijk_graden = [-16.691, 1.235, 0.380]
+brandpunt_mm = 43.23
+verschuiving = [0.0017, -0.0010]
 ijkpunten = [
   [2297, 431, "kap.pen_-35"], [1771, 654, "kap.pen_-25"], [1476, 775, "kap.pen_-15"],
   [470, 300, "kap.penw_-35"], [455, 583, "kap.penw_-25"], [452, 735, "kap.penw_-15"],

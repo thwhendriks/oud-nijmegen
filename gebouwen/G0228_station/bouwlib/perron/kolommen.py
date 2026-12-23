@@ -95,7 +95,7 @@ class Kolom:
         self.web = getattr(B, "web", False)
         self.n = 8 if self.web else 16
 
-    def draai(self, lijn, mat="gietijzer", hart=0.0, n=None, maat=0.008):
+    def draai(self, lijn, mat="gietijzer", hart=0.0, n=None, maat=0.016):
         """Draaiwerk om een as op y = hart: (r, h) van boven naar beneden."""
         if self.web:
             lijn = vereenvoudigd(lijn, maat)
