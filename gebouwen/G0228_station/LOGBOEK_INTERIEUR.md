@@ -474,6 +474,29 @@ verdween bij het vereenvoudigen in het webmodel. Met een eigen atlas
 gaanderij aangevuld en de vloer in de opengewerkte wachtkamer behouden.
 Volgende ronde eindbeelden en webmodel opnieuw opbouwen en toetsen.
 
+## 23 december 2026 · Claude (Claude Code) · B1.12 twee tinten (issue 26)
+
+De bogen, banden en zuilen hadden bijna dezelfde lichte kleur. Nu wisselen donker en licht elkaar af zoals op de foto's.
+
+**Gemeten.** Per materiaal de toon ten opzichte van de pleister ernaast, in hetzelfde vlak, op F65730 en F65729.
+
+| Onderdeel | F65730 | F65729 | Eerst | Nu |
+|---|---|---|---|---|
+| Banden en grote bogen | 0,38 tot 0,49 | 0,54 tot 0,65 | 0,64 tot 0,89 | 0,43 tot 0,49 |
+| Kapiteeltjes van de bundels | 0,40 | 0,46 tot 0,59 | 0,81 tot 0,86 | 0,46 tot 0,59 |
+| Baksteen, met voegen | 0,20 tot 0,29 | 0,40 | 0,15 | 0,13 |
+
+**Eerst fout.** In het issue schreef ik dat de baksteen bijna zwart moest worden. Dat klopt niet: hij lijkt zwart omdat platen
+uit die tijd rood niet zagen. Voor de vergelijking is het model daarom omgerekend naar zo'n plaat. De kolom "Eerst" is nog
+met gewone grijswaarden gemeten.
+
+**Veranderd.** Boogring en blokken zijn één donkere steen (W44). De schachten en voeten van de zuilen kregen een eigen,
+grijsgele kleur naar een krant uit 1894. De ringen in de gestreepte zuiltjes zijn licht. De voegen in de bogen zijn licht.
+
+**Nog open.** Het gewelf is op F65729 donkerder dan in het model. Of dat aan de kleur ligt of aan het licht, is niet te zien:
+de renders gebruiken hulplicht op het gewelf. De bogen van de zuilenrijen liggen op F65729 en F65730 0,10 tot 0,15 m lager dan
+in het model, op F65731 niet. Dat hoort bij B1.5.
+
 ## 20 december 2026 · door de agent van de buitenkant (Claude Fable 5.2) · daglicht en doorzichtige ruiten in het webmodel
 
 Op verzoek van Tim (issue 1, ronde 17 in `LOGBOEK.md`). Wat er aan de bestanden van het interieur is gedaan:

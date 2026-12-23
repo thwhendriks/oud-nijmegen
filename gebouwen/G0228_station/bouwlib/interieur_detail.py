@@ -386,6 +386,9 @@ def beeldhouwwerk(binnen, p, klei):
                                                  ("sluitsteen", sluitsteen, .0055, 3000, "masker"),
                                                  ("kapiteeltje", kapiteeltje, .007, 600, "voluut")):
         ob = gebeeld(naam, vorm, korrel, driehoeken, p.data[bron]["betrouwbaarheid"], klei)
+        if naam == "kapiteeltje" and not klei:      # op F65730 en F65729 zo donker als de bogen
+            for i in range(len(ob.data.materials)):
+                ob.data.materials[i] = bpy.data.materials["steen"]
         for i, (x, y, z, a) in enumerate(plaatsen[naam]):
             k = ob if not i else ob.copy()
             if i:

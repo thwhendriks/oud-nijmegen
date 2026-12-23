@@ -60,14 +60,14 @@ def hoofdzuil(B, p, x, y):
     r, boven, hals = g["diameter_m"]/2, g["schacht_boven_m"]/2, g["halsring_m"]
     plint, schuin, kant, dik, dun, begin = g["voet_hoogten_m"]
     achtkant(B, x, y, [(z, g["voet_m"]), (z+plint, g["voet_m"]), (z+schuin, g["voet_boven_m"]),
-                       (z+kant, g["voet_boven_m"])], "steen")
+                       (z+kant, g["voet_boven_m"])], "zuil")
     # Basis: dikke ring, holte, dunne ring en de uitloop naar de schacht (F65730).
     m, w = (kant+dik)/2, (dik-kant)/2
     ring = [(m-w*cos(t), .378-w*.8*(1-sin(t))) for t in [i*pi/6 for i in range(7)]]
     ring[0] = (kant, .30)
     profiel = ring+[(dik+.012, .31), (dik+.03, .289), (dun-.02, .286), (dun-.012, .296),
                     (dun, .301), (dun+.013, .296), (dun+.02, .283), (begin, r)]
-    draai(B, x, y, z, [(h, b, "steen") for h, b in profiel], 48)
+    draai(B, x, y, z, [(h, b, "zuil") for h, b in profiel], 48)
 
     def straal(h):
         # Op de foto's 0,55 m tot 1 m hoogte, 0,535 op 1,9 m, 0,52 op 3 m en 0,50 onder de halsring.
@@ -79,7 +79,7 @@ def hoofdzuil(B, p, x, y):
         w = straal(h)
         schacht += [(h-.005, w), (h-.002, w-.004), (h+.002, w-.004), (h+.005, w)]
     schacht.append((hals-.03, boven))
-    draai(B, x, y, z, [(h, b, "steen") for h, b in schacht], 48)
+    draai(B, x, y, z, [(h, b, "zuil") for h, b in schacht], 48)
     top = p.data["peilen"]["kapiteel_m"]
     draai(B, x, y, z, [(h, b, "snijwerk") for h, b in
           [(hals-.03, boven), (hals-.026, boven+.024), (hals, boven+.037), (hals+.022, boven+.026),
@@ -111,11 +111,11 @@ def dekplaat(B, x, y, z, g):
     randen = [omtrek(*q) for q in lagen]
     for a, b in zip(randen, randen[1:]):
         for i in range(len(a)):
-            B.vlak("snijwerk", [a[i-1], a[i], b[i], b[i-1]])
+            B.vlak("steen", [a[i-1], a[i], b[i], b[i-1]])
     for rand in (randen[0][::-1], randen[-1]):
         midden = (x, y, rand[0][2])
         for a, b in zip(rand, rand[1:]+rand[:1]):
-            B.vlak("snijwerk", [midden, a, b])
+            B.vlak("steen", [midden, a, b])
 
 
 def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, steen, d, kanten=(-1, 1), effen=False):
@@ -155,7 +155,7 @@ def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, ste
         # Boogstenen: glad iets voor het muurvlak, de blokken verder uit.
         for a, b, s in zip(grenzen, grenzen[1:], soort):
             hoog, uit = (ring+blok, d+.024) if s == "blok" else (ring, d+.008)
-            mat = "steen" if s == "blok" else "snijwerk"
+            mat = "steen"                   # ring en blokken zijn dezelfde donkere steen (F65730, F65729)
             a, b = a+naad/r, b-naad/r
             hs = boogpunten(a, b)
             for i, j in zip(hs, hs[1:]):
@@ -272,7 +272,7 @@ def gestreept(B, x, y, z, top, r, laag):
     for i in range(2*n-1):
         z += laag[i % 2]*schaal
         punten.append((x, y, z))
-        stof.append("steen" if i % 2 else "rib")
+        stof.append("snijwerk" if i % 2 else "rib")   # de ringen zijn bijna zo licht als de pleister
     metsel(B, punten, r, stof, 24, 0, "ring")
 
 

@@ -1,6 +1,6 @@
 # B1.12 Wanden en bogen in twee tinten
 
-*G0228 Station › Binnen › Vestibule › Twee tinten* · issue: nog aan te maken · [terug naar de vestibule](../README.md)
+*G0228 Station › Binnen › Vestibule › Twee tinten* · issue: [#26](https://github.com/thwhendriks/oud-nijmegen/issues/26) · [terug naar de vestibule](../README.md)
 
 ## Wat het is
 
@@ -30,11 +30,15 @@ bepaalt het karakter van de ruimte.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Donkere banden in de wanden | ca. 0,6-0,8 m hoog | F65731, F33161 | B |
+| Donkere banden in de wanden | ca. 0,2 m hoog; aan de pleinkant 0,8 m van band tot band | F65729, F65730 | B |
+| Donkere steen (banden, bogen, blokken, muurpijlers, kapiteeltjes) | 0,38 tot 0,49 van de pleister op F65730, 0,54 tot 0,65 op F65729; in het model 0,43 tot 0,49 | F65730, F65729 | B |
+| Lichte steen (schachten van de zuilen, ringen van de gestreepte zuiltjes) | schachten ca. 0,65 van de pleister, de ringen bijna even licht als de pleister | F65730, F65729 | B |
+| Kleur van de zuilen | "grijsgeel" | Rotterdamsch Nieuwsblad 2-5-1894 (zie 0.2.8) | B |
+| Baksteen van zuiltjes, bundels en ribben | 0,20 tot 0,29 van de pleister op F65730, met voegen mee | F65730 | B |
 | Bogen | getande rug, blokken afwisselend licht en donker | F33161, F65730 | B |
 | Pijlers boven de kapitelen | ca. zes lagen donkere baksteen per lichte steen | F65731 | B |
 | Baksteen | laag ca. 67 mm, steen ca. 184 mm | F65731, F65733 | C |
-| Kleuren | licht kalkpleister, grijsbeige hardsteen, roestbruine ribben | interpretatie | C |
+| Kleuren | licht kalkpleister, grijze steen, grijsgele zuilen, bruinrode baksteen | interpretatie; alleen "grijsgeel" heeft een bron | C |
 
 ## Waarnemingen
 
@@ -42,18 +46,22 @@ bepaalt het karakter van de ruimte.
 |---|---|---|---|
 | W12 | Wanden met horizontale donkere banden, bogen met afwisselend lichte en donkere blokken, pijlers met donkere lagen | F65730, F33161, F65731 | bepaalt het karakter van de hal; nu vlak en licht in het model |
 | W28 | De grote bogen tussen zuilen en wanden zijn van lichte steen met een getande rug, zonder donkere blokken. De kleine bogen (de nissen met schilderingen, de wapennis, de gaanderij) hebben afwisselend lichte en donkere blokken. Boven de kapitelen: een kern van donkere baksteen met lichte blokken om de circa zes lagen. | F65729 | verfijnt W12: niet elke boog heeft donkere blokken; toets aan F33161 |
+| W44 | De ring en de blokken van de grote bogen, en het massieve stuk boven de zuil, zijn één donkere steen met dunne lichte voegen. De steenringen in de gestreepte zuiltjes zijn juist bijna zo licht als de pleister. Er zijn dus twee soorten steen. | F65730, x 0-640, y 520-1360 | corrigeert W28: de grote bogen zijn niet licht. Op F65729 lijken ze lichter door strooilicht |
 
 ## Het model nu
 
-- Code: `bouwlib/interieur_materialen.py`, `bouwlib/interieur_bogen.py` (`gestreept`). Kleuren in
-  `interieur.toml` [kleur].
-- Gestreepte zuiltjes en roestrode ribben bestaan. De wanden en bogen zijn vlak crème met een paar dunne
-  lijsten; de banden en de blokken ontbreken.
-- Op de foto's lijkt de baksteen bijna zwart; in het model is hij roestrood en lichter.
+- Kleuren in `interieur.toml` [kleur]: `steen` is de donkere steen, `zuil` die van de schachten, `snijwerk` de lichte
+  steen van ringen, kapitelen en ramen, `rib` de baksteen. Het baksteenverband staat in
+  `bouwlib/interieur_materialen.py`.
+- Boogring en blokken hebben dezelfde steen. De kapiteeltjes van de bundels ook.
+- Geen extra geometrie.
 
 ## Interpretatie
 
 - Alle tinten (C). Zwart-witfoto's geven licht en donker, geen kleur.
+- Platen uit 1890-1895 zagen blauw licht en rood bijna zwart. Bij het vergelijken is het model daarom omgerekend met
+  65% blauw, 35% groen en geen rood. De baksteen kan in het echt dus lichter zijn geweest dan de foto toont.
+- F65729 heeft strooilicht: ook het bijna zwarte hout meet daar 0,25 van de pleister. F65730 is daarom leidend.
 
 ## Onderdelen
 

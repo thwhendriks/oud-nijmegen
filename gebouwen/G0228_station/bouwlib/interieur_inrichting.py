@@ -1622,7 +1622,7 @@ def kopzuiltje(B, st, u, z, m):
     draai(B, q.x, q.y, z, [(onder, dik, "steen"), (voet, dik, "steen"), *((h, s, "snijwerk") for h, s in (ring if B.detail > 1 else ring[1:4:2])),
                            (vakken[0], r, "snijwerk")], n)
     begin = B.merk()
-    metsel(B, [(q.x, q.y, z+h) for h in vakken], r, ["steen" if k % 2 else "rib" for k in range(len(vakken)-1)], n, 0, "ring")
+    metsel(B, [(q.x, q.y, z+h) for h in vakken], r, ["snijwerk" if k % 2 else "rib" for k in range(len(vakken)-1)], n, 0, "ring")
     # Het verband telt acht lagen op 0,536 m; hier zitten er meer in een vak.
     vlakken = iter(v for mat, v in B.v[begin:] if mat == "rib")
     for lagen in m["zuiltje_lagen"]:
