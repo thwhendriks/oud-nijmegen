@@ -1266,14 +1266,18 @@ wand_hoogte_m = 7.85
 assen_midden_m = [-13.2, -10.1, -6.9, -3.35, 0.0, 3.35, 6.9, 10.1, 13.2]
 assen_links_aantal = 13
 assen_rechts_aantal = 12
-# F4. Fries en goot over de volle lengte, ook langs de middenbouw en de hoekgebouwen. Hoogten uit GH; vakken [van, tot, aantal] uit
-# 959-3206, met de verschuiving van 0,11 m tegenover de plattegrond eruit; tussen -18 en 18 m het midden van links en rechts. De
-# verdeling van het profiel is afgeleid van F65728. De goot heeft hier geen leien en geen ronde rand. Tussen de vakken lopen lisenen
-# door tot de plint. B.
-fries = { voet_m = 6.8, diep_m = 0.12, dambord_m = [7.2, 7.3], hol_m = [7.31, 7.43], goot_m = [7.43, 7.5], uit_m = 0.115, nissen = [[-57.14, -54.61, 8], [-54.08, -51.24, 8], [-50.75, -48.14, 8], [-47.52, -44.66, 8], [-44.17, -41.34, 8], [-40.91, -38.06, 8], [-37.65, -34.77, 8], [-34.3, -31.44, 8], [-31.01, -28.16, 8], [-27.75, -24.91, 8], [-24.46, -21.51, 8], [-21.08, -18.39, 8], [-17.94, -15.03, 9], [-14.52, -12.02, 7], [-11.61, -8.76, 8], [-8.33, -5.78, 8], [-4.72, -1.86, 8], [-1.44, 1.44, 9], [1.86, 4.72, 8], [5.78, 8.33, 8], [8.76, 11.61, 8], [12.02, 14.52, 8], [15.03, 17.94, 8], [18.39, 21.2, 8], [21.65, 24.49, 8], [24.94, 27.78, 8], [28.21, 31.06, 8], [31.51, 34.31, 8], [34.78, 37.58, 8], [38.03, 40.82, 8], [41.29, 44.11, 8], [44.76, 47.35, 8], [47.87, 50.66, 8], [51.16, 53.76, 8]] }
+# F4. Fries en goot over de volle lengte, ook langs de middenbouw en de hoekgebouwen. Hoogten en aantal nissen van F65728 (1894) en
+# F45949 (1895), met de camera's van de perronkap rechtgezet op het gevelvlak; de twee foto's schelen 0,02 m. 959-3206 tekent het
+# fries 0,31 m hoger en acht nissen per travee in plaats van negen. De kap (959-3221) zit met haar gootligger op 7,23 m: hoger past
+# het fries er niet onder. Plaats van de vakken [van, tot, aantal] uit 959-3206, met de verschuiving van 0,11 m tegenover de
+# plattegrond eruit; tussen -18 en 18 m het midden van links en rechts. De foto's laten x -42 tot 45 zien; daarbuiten telt dezelfde
+# steek van 0,33 m, C. Boven het holle profiel ligt hier geen goot maar een laag strekken (F65728): de goot hangt aan de kap. Tussen de
+# vakken lopen lisenen door tot de plint. A.
+fries = { voet_m = 6.49, diep_m = 0.12, dambord_m = [6.89, 6.99], hol_m = [7.0, 7.12], goot_m = [7.12, 7.22], uit_m = 0.115, bekleding = "steen", nissen = [[-57.14, -54.61, 8], [-54.08, -51.24, 9], [-50.75, -48.14, 8], [-47.52, -44.66, 9], [-44.17, -41.34, 9], [-40.91, -38.06, 9], [-37.65, -34.77, 9], [-34.3, -31.44, 9], [-31.01, -28.16, 9], [-27.75, -24.91, 9], [-24.46, -21.51, 9], [-21.08, -18.39, 9], [-17.94, -15.03, 9], [-14.52, -12.02, 8], [-11.61, -8.76, 9], [-8.33, -5.78, 8], [-4.72, -1.86, 9], [-1.44, 1.44, 9], [1.86, 4.72, 9], [5.78, 8.33, 8], [8.76, 11.61, 9], [12.02, 14.52, 8], [15.03, 17.94, 9], [18.39, 21.2, 9], [21.65, 24.49, 9], [24.94, 27.78, 9], [28.21, 31.06, 9], [31.51, 34.31, 9], [34.78, 37.58, 9], [38.03, 40.82, 9], [41.29, 44.11, 9], [44.76, 47.35, 8], [47.87, 50.66, 9], [51.16, 53.76, 8]] }
 opening_breedte_m = 1.75
-opening_geboorte_m = 5.6
-opening_boog_m = 0.8
+# F4. Segmentboog, met de kruin 0,58 m onder het fries: F65728 en F45949. De vorm van deur en bovenlicht volgt bij A9.1. B.
+opening_geboorte_m = 5.5
+opening_boog_m = 0.42
 deur_hoogte_m = 3.4
 midden_boven = { assen_m = [-13.27, -10.2, -7.06, 7.06, 10.2, 13.27], breedte_m = 1.7, dorpel_m = 8.6, geboorte_m = 10.9, boog_m = 0.8 }
 risaliet_boven = { assen_m = [-3.32, 3.32], breedte_m = 2.0, dorpel_m = 8.4, geboorte_m = 11.3, boog_m = 0.9, midden_breedte_m = 1.9, midden_dorpel_m = 8.6, midden_geboorte_m = 12.3 }
@@ -1284,7 +1288,7 @@ kappen = [
   { naam = "hoofdperron", x_m = [-57.9, 55.1], y_m = [15.5, 28.82], hoogte_voet_m = 8.5, hoogte_kruin_m = 11.18, spantafstand_m = 8.07, tegen_gevel = true, glas = true },
   { naam = "middenperron", x_m = [-150.0, 140.0], y_m = [40.0, 54.0], hoogte_voet_m = 6.2, hoogte_kruin_m = 9.8, spantafstand_m = 9.0 },
 ]
-bronnen = ["HUA 959-3206", "HUA 959-3203", "HUA 959-3221", "HUAbeeldbank-809779"]
+bronnen = ["HUA 959-3206", "HUA 959-3203", "HUA 959-3221", "HUAbeeldbank-809779", "F65728", "F45949"]
 methode = """
 Afgeleid uit de schaal: de perrongevel (959-3206) is gemeten vanaf het perron, dat 0,7 m boven het trottoir ligt
 (verschil tussen de goothoogten op voor- en perrongevel). De deuren staan op hetzelfde stramien als de voorgevel.

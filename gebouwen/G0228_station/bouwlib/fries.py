@@ -258,10 +258,12 @@ def goot(B, st, u0, u1, m, vakken=(), eind=("recht", "recht"), rand=None, dz=0.0
         r0, rol = g1, [(g1, uit)]
     bodem = m["bodem_m"] + dz if "bodem_m" in m else None
     binnen = [(g1, uit - lip), (bodem, uit - lip), (bodem, rand)] if bodem is not None else [(g1, rand)]
-    kast = ("gootlei" if vol else "lei") if leien else "zink"
+    los = m.get("bekleding") == "steen"      # geen goot aan de muur, maar een laag strekken onder de goot van de perronkap
+    metaal = STEEN if los else "zink"
+    kast = ("gootlei" if vol else "lei") if leien else metaal
     L.baan(kast, [(zk, d2), (zk, uit), (r0, uit)])
-    L.baan("zink", rol + binnen)
+    L.baan(metaal, rol + binnen)
     if leien and vol:
         _leien(L, v, g0, r0, uit, kast)
     L.kop(STEEN, [(t, 0.0), (h0, 0.0), *hol, (zk, d2), (zk, 0.0)][::-1])
-    L.kop("zink", [(zk, 0.0), (zk, uit), *rol, (g1, 0.0)][::-1])
+    L.kop(metaal, [(zk, 0.0), (zk, uit), *rol, (g1, 0.0)][::-1])

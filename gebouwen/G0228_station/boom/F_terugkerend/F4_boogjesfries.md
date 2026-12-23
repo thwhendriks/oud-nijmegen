@@ -37,7 +37,8 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 |---|---|---|---|
 | GN8177 | ca. 1930 | doorlopende boogjesfries onder de goten van middenbouw en rechtervleugel | bevestigt het element in het peiljaar |
 | F65727 | 1893-1894 | het fries van de middenbouw van dichtbij: nissen, kraagjes, koppen, staande stenen en leien | vorm, diepte en aantallen |
-| F65728 | 1894 | het fries aan het perron, onder de kap | vorm aan het perron |
+| F65728 | 1894 | het fries aan het perron langs de zuidvleugel, onder de kap; scherp tot op de voeg | hoogten, aantal nissen en lagen aan het perron |
+| F45949 | 1895 | hetzelfde langs de noordvleugel en het eerste vak van de middenbouw | bevestigt F65728 op 0,02 m |
 | F65726 | 1894-1895 | rechtervleugel en noordelijk hoekgebouw | aantallen; zes nissen in plaats van zeven aan de voorkant van het hoekgebouw |
 | GN8178 | ca. 1930 | linkervleugel naast de middenbouw | aantal nissen, leien op de goot |
 
@@ -52,7 +53,8 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 | Middenbouw | nissen vanaf 12,09 m, bovenkant goot 13,20 m (3205: 13,26) | 3205, 3209, F65727 | A |
 | Zijkanten van het risaliet | nissen vanaf 13,20 m, bovenkant goot 14,27 m | 3209 | A |
 | Hoekgebouwen | nissen vanaf 11,05 m, bovenkant goot 12,10 m boven het eigen peil | 3205, 3207 | A |
-| Perron | nissen vanaf 6,80 m, bovenkant 7,50 m; 34 vakken van 7 tot 9 nissen, ook langs middenbouw en hoekgebouwen | 3206, 3209 | A, profiel B |
+| Perron | nissen vanaf 6,49 m, bovenkant 7,22 m; negen nissen per travee, acht in de smallere vakken; 34 vakken, ook langs middenbouw en hoekgebouwen. 3206 tekent 6,80 m en acht nissen | F65728, F45949; plaats van de vakken 3206 | A; buiten x -42 tot 45 C |
+| Perron, boven het holle profiel | een laag strekken, geen goot: die hangt aan de kap (onderkant 7,23 m) | F65728, 959-3221 | A |
 | Leien op de goot | zeshoekig, 0,155 m breed, twee rijen | 3209, F65727, GN8177, GN8178 | A |
 | Losse opening | spitse kop, 0,25 m breed, in beide zijkanten van het risaliet vlak boven de goot van de middenbouw | F65727 | B, functie C |
 
@@ -68,13 +70,16 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
   `station.py` voor middenbouw, risaliet, vleugels, hoekgebouwen en perrongevel.
 - Maten: `[boogjesfries]` in `gebouw.toml` heeft de vorm die overal gelijk is; elk bouwdeel heeft onder `fries` de eigen hoogten,
   uitsteken en aantallen nissen.
-- Webversie: nis met driehoekige kop, zonder kraagjes, voegen en losse leien; 36 driehoeken per strekkende meter.
+- Webversie: nis met driehoekige kop, zonder kraagjes, voegen en losse leien; 37 driehoeken per strekkende meter.
 - `kroonlijst()` in `geo.py` is alleen nog voor de bijgebouwen, `boogfries()` in `topgevel.py` voor de topgevels.
 
 ## Interpretatie
 
 - Alles is baksteen en profielsteen: op F65727 lopen de lagen en voegen door in nissen, dammen en holle lijst. (A)
 - De "druppels" op 3205 zijn de kraagjes onder de dammen met de schaduw eronder (F65727). (A)
+- Aan het perron zijn hoogte en aantal nissen anders gemaakt dan 3206 tekent. De twee foto's geven het fries 0,31 m lager, precies onder de
+  gootligger van de kap (3221). Tussen de lichte banden zitten op de foto tien lagen baksteen van samen 0,61 m; de schaal van de rechtgezette
+  foto klopt dus. (A)
 - De losse opening in de zijkant van het risaliet voert vermoedelijk het water uit de killen naar de goot van de middenbouw. (C)
 
 ## Onderdelen
@@ -84,4 +89,5 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 ## Open vragen
 
 - Aantal nissen in de zijgevels van de hoekgebouwen naar de vleugels: geen blad tekent ze, het aantal is afgeleid (C).
-- Is de goot aan het perron nog ergens zonder kap te zien? Het profiel daar is afgeleid van F65728, schuin van opzij (B).
+- De traveeën aan het perron zijn op de foto's en op 959-3217 3,33 m lang, in het model 3,29 m (959-3205 en 3206). Daardoor ligt het fries van
+  de zuidvleugel op F65728 in de lengte tot 0,5 m naast de foto. Dat hoort bij het stramien (A9.1, #47).

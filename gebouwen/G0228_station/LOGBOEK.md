@@ -2350,7 +2350,8 @@ aantallen staan bij elk bouwdeel onder `fries`.
 | Dossier: bovenkant goot vleugels | 7,25 m | 7,72 m, nissen vanaf 6,67 m (de goot stond in het model al goed) | 3205, 3209 |
 | Uitsteek van de goot | overal 0,30 m | middenbouw en hoekgebouwen 0,28 m, risaliet 0,31 m, vleugels 0,16 m, perron 0,12 m | 3205, 3206, 3209 |
 | Lisenen middenbouw bovenaan | 0,05 m uitstekend | 0,12 m, gelijk met de nissen | F65727 |
-| Perrongevel | tandlijst langs de vleugels | fries over de volle lengte in 34 vakken, met de lisenen ertussen | 3206, 3209 |
+| Perrongevel | tandlijst langs de vleugels | fries over de volle lengte in 34 vakken, nissen vanaf 6,49 m, met de lisenen ertussen | 3206, F65728, F45949 |
+| Bogen van de perrongevel | bijna halfrond, kruin 6,40 m | segmentboog, kruin 5,92 m: anders steken ze door het fries | F65728, F45949 |
 | Band onder het fries van de vleugels | geen | lichte band, bovenkant 6,66 m | 3205, F65726 |
 
 **Alles is baksteen.** De open vraag uit het dossier is beantwoord: op F65727 en F65728 lopen lagen en voegen door in nissen, dammen en holle
@@ -2359,11 +2360,15 @@ lijst. De "druppels" op 3205 zijn de kraagjes onder de dammen, met hun schaduw.
 **Bijgestuurd op de foto.**
 - Noordelijk hoekgebouw, voorgevel: zes nissen per vak (F65726); 3205 tekent er zeven.
 - Bovenkant goot van de middenbouw: 13,20 m (3209 en F65727); 3205 tekent 13,26 m.
+- Perrongevel: het fries zit 0,31 m lager dan op 3206 en heeft negen nissen per travee in plaats van acht. F65728 en F45949 zijn met de camera's
+  van de perronkap (#28 tot #36) rechtgezet op het gevelvlak. Ze geven dezelfde hoogten op 0,02 m, en de lagen baksteen op de foto bevestigen
+  de schaal. Op de hoogte van 3206 zou het fries 0,27 m in de goot van de kap steken (959-3221). Er is daar ook geen goot aan de muur: boven het
+  holle profiel ligt een laag strekken.
 - In beide zijkanten van het risaliet zit vlak boven de goot van de middenbouw een losse, smalle opening met spitse kop (F65727). GH tekent hem
   niet. Vermoedelijk loopt daar het water uit de killen door (C).
 
-**Aannames (C).** De nissen in de zijgevels van de hoekgebouwen aan de kant van de vleugels: geen blad tekent ze. Het profiel van de goot aan het
-perron komt van één foto, schuin van opzij (B).
+**Aannames (C).** De nissen in de zijgevels van de hoekgebouwen aan de kant van de vleugels: geen blad tekent ze. Aan het perron laten
+de foto's x -42 tot 45 zien; bij de hoekgebouwen is dezelfde steek aangehouden.
 
 **Perrongevel, alleen het fries.** De lisenen zijn doorgetrokken tot de plint, omdat het fries erop rust. Consoles, regenpijpen en de rest van
 de benedenzone horen bij A9.1 (#47).
@@ -2371,14 +2376,17 @@ de benedenzone horen bij A9.1 (#47).
 **Lichte bouw voor de webversie.** De perrongevel staat nu ook in `lichte_delen` in `bouw.py`. In de webversie heeft een nis een driehoekige
 kop en vallen kraagjes, voegen en losse leien weg.
 
-**Toets.** Modellijnen over 3205 (vleugels, middenbouw, hoekgebouwen), 3206 (hele perrongevel), 3207 (eindgevels) en 3209 (GH): nissen, koppen,
-holle lijst en goot liggen op de getekende lijnen, bij vleugels, eindgevels en perron op lijndikte. Bij de middenbouw liggen de nissen tot
-0,17 m naast 3205, omdat de penanten daar de plattegrond (3210) volgen; F65727 bevestigt die plaats. Over F65727, F65726, GN8177 en F33189
-gelegd vallen de nissen op hun plaats. Geen vlakken achterstevoren. Detail 0, 1 en 2 bouwen. Station 492.348 driehoeken (na #49: 347.533), vooral
-door de losse stenen en leien. Webversie 206.785 (was 200.605). Het fries zelf is in de webversie 36 driehoeken per meter; budget 40.
+**Toets.** Modellijnen over 3205 (vleugels, middenbouw, hoekgebouwen), 3206 (perrongevel: plaats van de vakken), 3207 (eindgevels) en 3209 (GH): nissen, koppen,
+holle lijst en goot liggen op de getekende lijnen, bij vleugels en eindgevels op lijndikte. Bij de middenbouw liggen de nissen tot
+0,17 m naast 3205, omdat de penanten daar de plattegrond (3210) volgen; F65727 bevestigt die plaats. Over F65727, F65726, GN8177, F33189
+en F45949 gelegd vallen de nissen op hun plaats. Geen vlakken achterstevoren. Detail 0, 1 en 2 bouwen. De torens uit #160 en #164 zitten in deze tak; het fries sluit erop
+aan. Station 516.428 driehoeken, waarvan ongeveer 150.000 voor het fries met zijn losse stenen en leien. Webversie 208.176. Het fries zelf is daar
+37 driehoeken per meter; budget 40. Ook getoetst in een proefbouw met alle 34 open pull requests samen (23-12-2026), onder de kap uit #163.
 Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Wat nog niet klopt**
-- De webversie zit 6.785 driehoeken boven de richtlijn van 200.000.
-- Het rechtereind van de goot van de middenbouw loopt op 3205 dood tegen de traptoren. Dat klopt pas met de toren uit #160.
+- De webversie zit 8.176 driehoeken boven de richtlijn van 200.000. De proefbouw met alle open pull requests komt op 421.725, waarvan 214.130 in
+  de perronzijde met de kappen, sporen en hekken.
+- De traveeën aan het perron zijn op de foto's en op 959-3217 3,33 m, in het model 3,29 m. In de zuidvleugel ligt het fries daardoor in de lengte
+  tot 0,5 m naast F65728 (A9.1, #47).
 - Sierankers op de lisenen (F6, #55).
