@@ -2483,7 +2483,7 @@ daarvan in het peiljaar, en de vorm van de glooiing. Een boom van de bosstrook s
 
 **Samengevoegd met `main`.** De bijgebouwen van deel D en het spoor van de M.B.S. (E4) staan nu naast de perronzijde. Het machinegebouw sluit
 aan op poort, muurtje en erf. Conflicten in `LOGBOEK.md` en `bouw.py`: beide kanten bewaard. Het douane- en het bestelgoederengebouw rekenden nog met
-een perron op 0,70 m; hun deuren en pompen staan nu ook op 0,60 m.
+een perron op 0,70 m; hun deuren, pompen en de drinkfontein staan nu ook op 0,60 m.
 
 **De hal eindigt tegen het bestelgoederengebouw (WC8, #27).** Met deel D erbij valt de eindmuur op HUA 154648 (1918-1923): bogen, drielichten, de drie
 smalle ramen in de top en de lamp. Twee verschillen in de muur zelf zijn gemeld bij #64: de deuren hebben hoge, smalle ruiten, en in de bogen onderin zijn

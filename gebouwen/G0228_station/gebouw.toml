@@ -3877,7 +3877,7 @@ boogjes_m = [-91.50, -0.494, 6, 0.36, 4.54, 6.09]   # hart van het eerste, afsta
 [bouwdeel.strook.fontein]
 x_m = -92.71
 breedte_m = 1.27
-hoogten_m = [0.70, 1.23, 2.00]     # voet, hart van de nis, bovenkant; 0,30 m hoger dan getekend, met het perron mee
+hoogten_m = [0.60, 1.13, 1.90]     # voet, hart van de nis, bovenkant; 0,20 m hoger dan getekend, met het perron mee
 stralen_m = [0.40, 0.57]
 [bouwdeel.strook.pleingevel]
 paal_m = [-94.90, -94.15, 5.38, 6.02, 6.36]

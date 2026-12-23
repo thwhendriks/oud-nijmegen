@@ -471,6 +471,22 @@ Zonder aanpassing niet. `three_scene.py` bouwde de volle perronzijde, met klinkn
 De getallen komen uit de scène vóór het bakken, voor `main` en voor deze branch op dezelfde manier berekend. Dat was voor het samenvoegen met
 de haltepalen en de M.B.S. van deel E.
 
+Daarna de samengevoegde stand van 23 december, zonder de nieuwe hal (#187), volledig uitgevoerd met weinig lichtmonsters en ingepakt:
+
+| Lichte versie | grens | online (22-12) | vóór | na |
+|---|---|---|---|---|
+| texels | 52 miljoen | 41,9 | 70,1 | **39,3** |
+| driehoeken | 0,65 miljoen | 0,50 | 0,66 (berekend) | **0,62** |
+| download | 26 MB | 21,1 | 26,1 | **27,9** |
+
+**De download zit nog boven de grens, dus de job weigert deze versie.** Dat zit vooral in `buiten_licht.glb`: 9,7 MB tegen 4,5 online, bij 0,30 miljoen
+driehoeken. De tegels wegen nog 4,9 MB. In de lichte versie zijn smalle natuurstenen banden en de eindmuur van de hal ook zichtbaar rommelig ingeklapt.
+Beide punten zijn voor de volgende ronde van de kijker. De kolom "vóór" is gemeten zonder deel E4 op `main`, de driehoeken zijn met E4 berekend.
+
+- **Tegels.** `lichte_tegelmaten` meet per tegel de kleinste maat zonder zichtbaar verlies. Een effen kleur houdt op 64 px alles over, baksteen niet.
+  103 van de 158 tegelbeelden zijn kleiner; samen 55,2 naar 20,1 miljoen texels.
+- **Driehoeken.** `inklap_licht` houdt snijwerk en smeedwerk samen onder `doel_driehoeken_m`. Hier was de factor 0,91.
+- **Onder de perronkappen** went het oog (`[[oog]]`). Anders was het daar bijna zwart.
 - **Lichte perronzijde.** `lichte_perronzijde` in `three_scene.py` gebruikt de bouw van het webmodel (`Bouwer.web`): dezelfde maten, minder detail.
 - **Lichtkaarten.** De perronzijde is ruim 280 m lang en vroeg per materiaal een kaart van 2048. Vlakken smaller dan 0,30 m krijgen hun licht
   nu per hoekpunt. De rest krijgt 2 px per meter binnen de gedeelde kaart. Zo houden de pleingevels hun scherpte. Bij lange stroken stopt het vergroten
