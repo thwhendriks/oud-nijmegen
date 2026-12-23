@@ -1959,6 +1959,46 @@ rgb = [0.025, 0.04, 0.03]
 reden = "Zwartgroen voor nokkammen, kolommen en windvaan."
 betrouwbaarheid = "C"
 
+[kleuren.wapen_grond]
+rgb = [0.65, 0.44, 0.22]
+reden = "Plaat van het wapenbord: crème, gemeten op een kleurenfoto van het bewaarde bord in Winkel. Op F40145 (18 juli 1930), F45951 en GN2935 is de plaat ook in Nijmegen licht; op F40341 (1933), F40452 (1934), GN8177 en GN8178 is het bord donker (overgeschilderd, vuil of in de schaduw: niet te zien). Keuze van de eigenaar van het project, 23-12-2026."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_rand]
+rgb = [0.17, 0.084, 0.041]
+reden = "Krullende lijst van het wapenbord: bruin, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_letter]
+rgb = [0.107, 0.023, 0.034]
+reden = "Tekst POST- EN TELEGRAAF-KANTOOR. op het wapenbord: paarsrood, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_leeuw]
+rgb = [0.37, 0.17, 0.025]
+reden = "De twee schildhouders: okergeel, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_blauw]
+rgb = [0.008, 0.028, 0.125]
+reden = "Schild en lint van het wapenbord: blauw, als het bord in Winkel en in het rijkswapen."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_goud]
+rgb = [0.34, 0.275, 0.14]
+reden = "Kroon, blokjes, kleine leeuw en spreuk: grijzig goud, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_rood]
+rgb = [0.22, 0.01, 0.017]
+reden = "Voering en stenen van de kroon: rood, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_wit]
+rgb = [0.7, 0.68, 0.62]
+reden = "Parels, nagels en tanden: wit, als het bord in Winkel."
+betrouwbaarheid = "C"
+
 [kleuren.doek]
 rgb = [0.62, 0.56, 0.42]
 reden = "Ongebleekt linnen voor de zonneschermen, licht op alle foto's."
