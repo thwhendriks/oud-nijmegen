@@ -129,8 +129,8 @@ def lieranker(B, st, u, z, m):
             s.paar(lijn, 0.002 + 0.001 * k, 2)
         for k in (-1, 1):
             s.knop(k * 0.080, 0.822, 0.050, 0.006, 10)
-            s.knop(k * 0.096, 0.690, 0.030, 0.005)
-            s.knop(k * 0.082, 0.520, 0.030, 0.005)
+            s.knop(k * 0.096, 0.690, 0.032, 0.0055)
+            s.knop(k * 0.080, 0.528, 0.036, 0.0085)
             s.knop(k * 0.150, 0.272, 0.028, 0.006)
         s.knop(0, 0.612, 0.044, 0.018)
     # de punt: een blad dat naar voren omkrult
