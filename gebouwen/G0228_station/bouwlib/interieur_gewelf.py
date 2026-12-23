@@ -1,139 +1,421 @@
-"""Kruisgewelven en ringvormige sluitstenen van blad 11 (HUA 959-3211)."""
-from math import sin, cos, pi, sqrt
-from .interieur_detail import metsel
-from .interieur_bogen import draai
+"""Netgewelf boven de vestibule, naar blad 11 (HUA 959-3211) en F65733.
+
+Elke beuk heeft één grote welving. De gordels springen van bundel naar bundel en dragen in hun kruin de grote
+rozetten. De diagonale ribben lopen van een bundel naar de rozet op de volgende gordel; waar twee diagonalen
+elkaar kruisen hangt een kleine knop. Langs de wanden sluiten halfronde muraalbogen elk vak af.
+Er loopt geen rib in de lengte door de rozetten. Hoogten in [gewelf] zijn meters boven de vloer.
+"""
+from math import cos, hypot, pi, sin, sqrt
+from mathutils import Vector
+from .interieur_detail import Steenlaag
+
+LAAG = .536                                 # hoogte van het voegbeeld: acht lagen baksteen
 
 
-def rozet(B, x, y, z, diameter):
-    """Gekerfde kelk met twaalf lobben en een afhangende knop, F65733."""
-    r = diameter/2
-    draai(B, x, y, z, [(h*r, w*r, "snijwerk") for h, w in [
-          (-1.47, .01), (-1.41, .26), (-1.28, .36), (-1.17, .29), (-1.12, .43),
-          (-1.03, .44), (-.98, .36), (-.63, .73), (-.47, .82), (-.46, 1),
-          (-.31, 1.02), (-.25, .97), (-.19, 1.06), (0, 1.06)]], 32)
-    for i in range(12):
-        t = i*pi/6
-        B.staaf("steen", (x+r*.34*cos(t), y+r*.34*sin(t), z-r*1.04),
-                (x+r*.80*cos(t), y+r*.80*sin(t), z-r*.47), r*.114, 7)
+def welving(vorm, r, om=0):
+    """Hoogte van de onderkant van een rib op afstand r van de kruin: (hart, halve breedte, stijging, macht).
+
+    om = zoveel meter eromheen: de kap ligt overal even ver achter de rib, ook waar die steil staat."""
+    hart, half, stijging, macht = vorm
+    return hart+(stijging+om)*max(0, 1-(abs(r)/(half+om))**macht)**(1/macht)
 
 
-def rib(B, punten, breedte):
-    # Gekoppelde vormstenen met een doorgaande strekvoeg in de lengterichting.
-    lagen = ["steen" if j%6 == 4 else "rib" for j in range(len(punten)-1)]
-    metsel(B, punten, breedte/2, lagen, 12)
+def trap(t):
+    t = min(1, max(0, t))
+    return t*t*(3-2*t)
 
 
-def veld(B, x0, x1, y0, y1, kruin, val, g):
-    """Doorsnede van twee tongewelven. De naden zijn tevens de ribassen."""
-    x, y = (x1+x0)/2, (y1+y0)/2
-    dx, dy = (x1-x0)/2, (y1-y0)/2
+class Beuk:
+    """Een beuk met zijn kruinlijn, twee wandlijnen en de rijen bundels."""
 
-    def punt(u, v):
-        f = sqrt(max(0, 1-min(abs(u), abs(v))**2))
-        return x+dx*u, y+dy*v, kruin-val*(1-f)
+    def __init__(self, p, naam, kruin, wanden, rijen):
+        g = p.data["gewelf"]
+        self.g, self.m, self.z = g, g[naam], p.z
+        self.kruin, self.rijen = kruin, rijen
+        self.wanden = wanden                # (muraalrib, wandvlak) per kant
+        self.half = self.m["overspanning_m"]
+        self.lengte = hypot(self.half, 2.88)
 
-    n = 8 if B.detail == 1 else 12
-    ts = [sin(i*pi/(2*n)) for i in range(n+1)]
-    # Elke helft van een ton bestaat uit stroken evenwijdig aan haar as.
-    for s in (-1, 1):
-        for t in (-1, 1):
-            rib(B, [punt(s*a, t*a) for a in ts], g["rib_m"])
-            for i, a in enumerate(ts[:-1]):
-                b = ts[i+1]
-                for wissel in (False, True):
-                    uv = [(a, a), (1, a), (1, b)]
-                    if i < n-1:
-                        uv.append((b, b))
-                    if wissel:
-                        uv = [(v, u) for u, v in reversed(uv)]
-                    B.vlak("gewelfkalk", [punt(s*u, t*v) for u, v in uv][::-s*t])
-    rozet(B, x, y, kruin, g["kleine_sluitsteen_m"])
-    for s, t in ((1, 0), (0, 1)):
-        rand = [punt(s+t*a, t+s*a) for a in [-a for a in ts[:0:-1]]+ts]
-        rib(B, rand, g["gordel_m"])
+    def maat(self, naam, y):
+        """Maat van de rib op rij y; de schildribben aan de einden hebben soms eigen maten."""
+        eind = "voor" if y == self.rijen[0] else "achter" if y == self.rijen[-1] else ""
+        return self.m.get(eind, {}).get(naam, self.m[naam])
+
+    def zak(self, dx, y):
+        """Naar de lange wanden toe loopt het gewelf af: zoveel lager op dx uit de kruinlijn."""
+        som = 0
+        for eind in (self.rijen[0], self.rijen[-1]):
+            som += (self.m["kap_m"]-self.maat("kap_m", eind))*trap(1-hypot(dx, y-eind)/self.g["afloop_m"])
+        return som
+
+    def rozet(self, y):
+        """Hoogte van de kap bij de rozet."""
+        return self.m["kap_m"]-self.zak(0, y)
+
+    def gordel(self, y, r, om=0):
+        """Onderkant van de gordel. De schildribben aan de einden hebben hun eigen vorm al."""
+        lager = 0 if y in (self.rijen[0], self.rijen[-1]) else self.zak(0, y)*trap(5*(1-r/self.half))
+        return welving(self.maat("gordel", y), r, om)-lager
+
+    def gordelkap(self, y, r):
+        steek = self.g["steek_m"][0]
+        top = self.rozet(y)-self.gordel(y, 0)
+        return self.gordel(y, r, steek)+(top-steek)*trap(1-r/self.half)
+
+    def diagonaal(self, q, van, naar, om=0):
+        """Onderkant van de diagonaal; q loopt van de bundel op rij van (0) naar de rozet op rij naar (1)."""
+        r, vorm = (1-q)*self.lengte, self.m["diagonaal"]
+        rozet = welving(vorm, 0, self.g["steek_m"][1])-self.m["kap_m"]
+        return welving(vorm, r, om)-rozet*trap(1-r/1.2)-self.zak((1-q)*self.half, van+(naar-van)*q)
+
+    def diagonaalkap(self, q, van, naar):
+        return self.diagonaal(q, van, naar, self.g["steek_m"][1])
+
+    def muraal(self, v, diep, om=0):
+        """Onderkant van de muraalboog op afstand v van de rij, in een vak van diep meter."""
+        geboorte, kruin = self.m["muraal_m"]
+        half = diep/2-self.g["bundel_opzij_m"]+om
+        t = min(1, abs(diep/2-v)/half)
+        return geboorte+(kruin-geboorte+om)*sqrt(1-t*t)
+
+    def opzij(self, q, diep):
+        """Plaats van de diagonaal dwars op de gordel. Hij begint naast de middelste pijler."""
+        a = self.g["naast_m"]
+        return a+(diep/2-a)*2*q if q <= .5 else diep*q
+
+
+def naar_onder(B, pts):
+    """Kapvlak met de zichtbare kant naar de hal."""
+    pts = [Vector(q) for q in pts]
+    pts = [q for q, r in zip(pts, pts[-1:]+pts[:-1]) if (q-r).length > 1e-4]
+    if len(pts) < 3:
+        return
+    n = sum(((b-a).cross(c-a) for a, b, c in zip(pts, pts[1:], pts[2:])), Vector())
+    B.vlak("gewelfkalk", pts if n.z < 0 else pts[::-1])
+
+
+def vak(B, b, y0, y1, zij):
+    """Kapvlakken in een half vak: twee velden langs de gordels, een veld aan de wand en een veld in de kruin."""
+    diep, z = y1-y0, b.z
+    wand, vlak = b.wanden[zij]
+    n = 6 if B.detail == 1 else 10
+    qs = [i/(2*n) for i in range(2*n+1)]
+
+    def x(q):
+        return wand+(b.kruin-wand)*q
+
+    def muraalkap(v):
+        return b.muraal(v, diep, b.g["steek_m"][1])
+
+    for rij, om, doel in ((y0, 1, y1), (y1, -1, y0)):
+        # Tussen de gordel en de diagonalen, met regels evenwijdig aan de as van de beuk.
+        def rand(q):
+            van, naar = (rij, doel) if q <= .5 else (doel, rij)
+            v = b.opzij(q, diep) if q <= .5 else diep*(1-q)
+            r = abs(b.kruin-x(q))*b.half/abs(b.kruin-wand)
+            return Vector((x(q), rij, z+b.gordelkap(rij, r))), Vector((x(q), rij+om*v, z+b.diagonaalkap(q, van, naar)))
+        for q, r in zip(qs, qs[1:]):
+            (a, c), (d, e) = rand(q), rand(r)
+            naar_onder(B, [a, c, (c+e)/2, (a+d)/2])
+            naar_onder(B, [(a+d)/2, (c+e)/2, e, d])
+        # Van de muraalboog naar de diagonaal, met een strook tot het wandvlak.
+        for q, r in zip(qs[:n], qs[1:n+1]):
+            pq, pr = b.opzij(q, diep), b.opzij(r, diep)
+            a, d = z+muraalkap(pq), z+muraalkap(pr)
+            naar_onder(B, [(vlak, rij+om*pq, a), (wand, rij+om*pq, a), (wand, rij+om*pr, d), (vlak, rij+om*pr, d)])
+            naar_onder(B, [(wand, rij+om*pq, a), (x(q), rij+om*pq, z+b.diagonaalkap(q, rij, doel)),
+                           (x(r), rij+om*pr, z+b.diagonaalkap(r, rij, doel)), (wand, rij+om*pr, d)])
+
+    def kruinveld(q, e):
+        """De ruit in de kruin, licht gebold tussen de rozetten. e loopt van de ene diagonaal naar de andere."""
+        v = diep*(1-q)+(2*q-1)*diep*e
+        h = b.diagonaalkap(q, y1, y0)*(1-e)+b.diagonaalkap(q, y0, y1)*e
+        return x(q), y0+v, z+h+b.g["bol_m"]*4*e*(1-e)*(2*q-1)**2
+
+    m = 4 if B.detail == 1 else 6
+    for q, r in zip(qs[n:], qs[n+1:]):
+        for i in range(m):
+            naar_onder(B, [kruinveld(q, i/m), kruinveld(q, (i+1)/m), kruinveld(r, (i+1)/m), kruinveld(r, i/m)])
+
+
+def lagen(lengte, begin, baksteen, steen, eind):
+    """Verdeel een rib in blokken: een natuurstenen aanzet, dan baksteen en natuursteen om en om."""
+    vrij = lengte-begin-eind
+    n = max(1, round((vrij+steen)/(baksteen+steen)))
+    schaal = vrij/(n*(baksteen+steen)-steen)
+    uit = [("steen", begin)] if begin else []
+    for i in range(n):
+        uit += [("rib", baksteen*schaal)]+([("steen", steen*schaal)] if i < n-1 else [])
+    return uit+([("steen", eind)] if eind else [])
+
+
+def rib(B, pad, dwars, profiel, blokken, diep, stukken, rug=(0, 0, 1)):
+    """Trek een profiel langs een kromme. Het profiel ligt met de onderkant op de kromme.
+
+    dwars = vaste horizontale richting over de rib, profiel = [(dwars, diepte)] van zij tot zij.
+    diep(t) = tot hoe ver de zijkant in de kap steekt, met t van 0 tot 1 langs de rib.
+    rug = de kant waar de kap of de wand ligt.
+    """
+    pad, dwars = [Vector(q) for q in pad], Vector(dwars).normalized()
+    langs = [0]
+    for a, b in zip(pad, pad[1:]):
+        langs.append(langs[-1]+(b-a).length)
+
+    def op(s):
+        for i, (a, b) in enumerate(zip(langs, langs[1:])):
+            if s <= b or i == len(langs)-2:
+                t = (s-a)/(b-a)
+                voor = pad[max(0, i-1)]
+                na = pad[min(len(pad)-1, i+2)]
+                r0, r1 = (pad[i+1]-voor).normalized(), (na-pad[i]).normalized()
+                return pad[i].lerp(pad[i+1], t), (r0*(1-t)+r1*t).normalized()
+
+    som = sum((op(langs[-1]*k/8)[1].cross(dwars) for k in range(9)), Vector())
+    teken = 1 if som.dot(Vector(rug)) > 0 else -1
+
+    def rand(s):
+        plek, richting = op(s)
+        buiten = teken*richting.cross(dwars).normalized()
+        d = diep(s/langs[-1])
+        return [plek+dwars*u+buiten*(d if v is None else v) for u, v in profiel]
+
+    s, vorige = 0, rand(0)
+    schaal = langs[-1]/sum(b[1] for b in blokken)
+    for mat, lengte in blokken:
+        lengte *= schaal
+        n = max(1, round(stukken*lengte/.5)) if mat == "rib" else 1
+        for i in range(n):
+            nu = rand(s+lengte*(i+1)/n)
+            v0, v1 = lengte*i/n/LAAG, lengte*(i+1)/n/LAAG
+            for j in range(len(profiel)-1):
+                pts = [vorige[j], vorige[j+1], nu[j+1], nu[j]]
+                # Elke staaf heeft alleen voegen dwars op de rib (F65733).
+                uv = [(.05, v0), (.075, v0), (.075, v1), (.05, v1)]
+                vlak = Steenlaag(pts[::teken])
+                vlak.uv = uv[::teken]
+                B.v.append((mat, vlak))
+            vorige = nu
+        s += lengte
+
+
+def kantig(breed):
+    """Enkele rib met schuine kanten."""
+    h, s = breed/2, breed*.24
+    return [(-h, None), (-h, s), (-h+s, 0), (h-s, 0), (h, s), (h, None)]
+
+
+def driestaaf(B, breed):
+    """Gordel van drie staven naast elkaar met een groef ertussen; de middelste ligt iets lager (F65733)."""
+    r = breed/6
+    n = 2 if B.detail == 1 else 3
+    uit = [(-breed/2, None)]
+    for k, zak in ((-1, .022), (0, 0), (1, .022)):
+        for i in range(n+1):
+            a = pi*i/n
+            uit.append((2*k*r-r*cos(a)*.93, zak+r*(1-sin(a))))
+    return uit+[(breed/2, None)]
+
+
+def ribben(B, b):
+    g, z = b.g, b.z
+    fijn = 2 if B.detail == 1 else 3
+    n = 24 if B.detail == 1 else 36
+    voor, naast = g["bundel_voor_m"], g["naast_m"]
+    staven, enkel = driestaaf(B, g["gordel_m"]), kantig(g["rib_m"])
+    bakstenen, stenen = g["gordel_laag_m"], g["rib_laag_m"]
+    s_gordel, s_rib = g["steek_m"]
+    for zij, om in ((0, 1), (1, -1)):
+        wand = b.wanden[zij][0]
+        breed = abs(b.kruin-wand)
+        for y in b.rijen:
+            aanzet = b.maat("aanzet_m", y)
+            pad = [(wand+om*voor, y, z+aanzet)]
+            for i in range(n+1):
+                r = (b.half-voor*b.half/breed)*cos(pi/2*i/n)
+                h = b.gordel(y, r)
+                if h > aanzet+.02:
+                    pad.append((b.kruin-om*r*breed/b.half, y, z+h))
+            top = b.rozet(y)-b.gordel(y, 0)
+            rib(B, pad, (0, 1, 0), staven, lagen(lengte(pad), .27, *bakstenen, g["gordelsteen_m"]),
+                lambda t: s_gordel+.05+(top-s_gordel)*trap(t), fijn)
+        for y0, y1 in zip(b.rijen, b.rijen[1:]):
+            diep = y1-y0
+            for rij, doel, naar in ((y0, y1, 1), (y1, y0, -1)):
+                begin = .1/breed
+                # Voorbij de knop loopt dezelfde rib door naar de rozet.
+                knop = b.m["knop_m"][1]
+                delen = [[], []]
+                for i in range(n+1):
+                    q = begin+(1-begin)*(1-cos(pi/2*i/n))
+                    q = min(q, 1)
+                    h = b.diagonaal(q, rij, doel)
+                    if h < knop:
+                        continue
+                    delen[q > .5].append((wand+om*breed*q, rij+naar*b.opzij(q, diep), z+h))
+                hart = (wand+om*breed/2, (y0+y1)/2, z+b.diagonaal(.5, rij, doel))
+                eerste = delen[0][0]
+                laag = [(eerste[0], eerste[1], z+knop)] if eerste[2] > z+knop+.02 else []
+                voor_knop, na_knop, bij_rozet = g["ribsteen_m"]
+                for pad, voet, eind in ((laag+delen[0]+[hart], .2, voor_knop), ([hart]+delen[1], na_knop, bij_rozet)):
+                    dx, dy = pad[-1][0]-pad[0][0], pad[-1][1]-pad[0][1]
+                    rib(B, pad, (-dy, dx, 0), enkel, lagen(lengte(pad), voet, *stenen, eind),
+                        lambda t: s_rib+.05, fijn)
+                aanzetknop(B, eerste[0], eerste[1], z, b.m["knop_m"])
+            # De muraalboog ligt tegen de wand en rust op de zijpijlers van de bundels.
+            half = diep/2-g["bundel_opzij_m"]
+            m = 12 if B.detail == 1 else 20
+            pad = [(wand, (y0+y1)/2-half*cos(pi*i/m), z+b.muraal(diep/2-half*cos(pi*i/m), diep)) for i in range(m+1)]
+            rib(B, pad, (1, 0, 0), enkel, lagen(lengte(pad), .12, *g["muraal_laag_m"], .12), lambda t: s_rib+.04, fijn)
+            knop_klein(B, b.kruin-om*breed/2, (y0+y1)/2, z+b.diagonaal(.5, y0, y1), g["kleine_sluitsteen_m"])
+    for y in b.rijen:
+        if y in (b.rijen[0], b.rijen[-1]):
+            # Op 959-3211 een halve rozet tegen de wand; op F33161 is die klein.
+            knop_klein(B, b.kruin, y, z+b.gordel(y, 0), g["kleine_sluitsteen_m"]*1.15)
+        else:
+            rozet(B, b.kruin, y, z+b.gordel(y, 0), g["grote_sluitsteen_m"])
+
+
+def lengte(pad):
+    return sum((Vector(b)-Vector(a)).length for a, b in zip(pad, pad[1:]))
+
+
+def kelk(B, x, y, z, profiel, n):
+    """Omwentelingsvorm met lobben: (hoogte, straal, aantal lobben, diepte van de insnijding)."""
+    randen = []
+    for h, r, lobben, diep in profiel:
+        randen.append([Vector((x+w*cos(a), y+w*sin(a), z+h)) for a, w in
+                       ((2*pi*i/n, r*(1-diep*(1-cos(lobben*2*pi*i/n))/2)) for i in range(n))])
+    for a, b in zip(randen, randen[1:]):
+        for i in range(n):
+            B.vlak("snijwerk", [a[i-1], a[i], b[i], b[i-1]])
+    B.vlak("snijwerk", randen[0][::-1])
+
+
+def blad(B, x, y, z, hoek, punten, breed):
+    """Omgekruld blad met een nerf: (afstand uit het hart, hoogte), breedte per punt."""
+    c, s = cos(hoek), sin(hoek)
+    rijen = []
+    for (r, h), w in zip(punten, breed):
+        rijen.append([Vector((x+r*c-k*w*s, y+r*s+k*w*c, z+h-(.018 if k else 0))) for k in (-1, 0, 1)])
+    for a, b in zip(rijen, rijen[1:]):
+        for i in (0, 1):
+            vlak = [a[i], a[i+1], b[i+1], b[i]]
+            B.vlak("snijwerk", vlak)
+            B.vlak("snijwerk", vlak[::-1])
+
+
+def rozet(B, x, y, z, breed):
+    """Grote hangende rozet in de kruin van een gordel: loofwerk, een geribde schelp en een bol (F65733)."""
+    s = breed/.62
+    n = 24 if B.detail == 1 else 36
+    kelk(B, x, y, z, [(h*s, r*s, k, d) for h, r, k, d in [
+        (-1.0, .035, 1, 0), (-.985, .075, 1, 0), (-.92, .103, 1, 0), (-.855, .085, 1, 0), (-.84, .055, 1, 0),
+        (-.825, .12, 12, .16), (-.77, .21, 12, .13), (-.68, .25, 12, .10), (-.60, .24, 12, .10), (-.52, .17, 12, .08),
+        (-.47, .135, 1, 0), (-.40, .17, 6, .20), (-.28, .235, 6, .26), (-.17, .27, 6, .20), (-.11, .27, 6, .10),
+        (-.04, .32, 12, .16), (.04, .36, 12, .14), (.13, .37, 12, .10), (.26, .34, 1, 0)]], n)
+    for i in range(6):
+        # Twee kransen blad tegen de kelk, met een kleine krul aan de punt.
+        for draai, punten, breedten in (
+                (.5, ((.13, -.45), (.215, -.34), (.27, -.22), (.315, -.17), (.31, -.21)), (.05, .10, .115, .07, .015)),
+                (0, ((.24, -.19), (.31, -.07), (.375, .02), (.42, .04), (.415, 0)), (.06, .11, .125, .075, .015))):
+            blad(B, x, y, z, (i+draai)*pi/3, [(q*s, h*s) for q, h in punten], [w*s for w in breedten])
+
+
+def knop_klein(B, x, y, z, breed):
+    """Kleine knop op de kruising van twee diagonalen, met loofwerk naar beneden (F65733, F65729)."""
+    s = breed/.39
+    n = 16 if B.detail == 1 else 24
+    kelk(B, x, y, z, [(h*s, r*s, k, d) for h, r, k, d in [
+        (-.57, .03, 1, 0), (-.555, .08, 4, .18), (-.505, .118, 4, .26), (-.435, .095, 4, .15),
+        (-.39, .13, 4, .25), (-.30, .185, 4, .28), (-.22, .165, 4, .14), (-.18, .14, 1, 0),
+        (-.15, .16, 8, .16), (-.02, .195, 8, .12), (.12, .195, 1, 0)]], n)
+    for i in range(4):
+        blad(B, x, y, z, i*pi/2, [(q*s, h*s) for q, h in ((.10, -.43), (.165, -.36), (.20, -.28), (.215, -.235), (.21, -.27))],
+             [w*s for w in (.035, .07, .075, .045, .01)])
+
+
+def aanzetknop(B, x, y, z, hoogte):
+    """Console tussen de middelste pijler en de zijpijler, waar de diagonaal begint (F65733)."""
+    onder, boven = hoogte
+    h = boven-onder
+    profiel = [(0, .02), (.04, .055), (.2, .088), (.42, .10), (.44, .112), (.58, .112), (.62, .098), (1, .085)]
+    randen = [[Vector((x+r*cos(i*pi/3), y+r*sin(i*pi/3), z+onder+t*h)) for i in range(6)] for t, r in profiel]
+    for a, b in zip(randen, randen[1:]):
+        for i in range(6):
+            B.vlak("steen", [a[i-1], a[i], b[i], b[i-1]])
+
+
+def wandbundel(B, p, x, y, om):
+    """Bundel van drie pijlers op een kapiteel tegen de kopwand, gelijk aan die op de zuilen (F65729)."""
+    g = p.data["gewelf"]
+    onder, dek, zijkop = g["kopbundel_m"]
+    smal, breed = g["kopbundel_breed_m"]
+    voor, z = g["bundel_voor_m"], p.z
+    vlak = x-om*g["muraalrib_m"][1]
+    for k, w, uit, top, vak in ((0, breed, voor, p.data["gewelf"]["zij"]["aanzet_m"]+.1, (.33, .57, .22)),
+                                (-1, smal, .055, zijkop, (.25, .67, .25)), (1, smal, .055, zijkop, (.25, .67, .25))):
+        hart, voorkant = y+k*g["bundel_opzij_m"], x+om*uit
+        blokken, h = [("steen", vak[0])], dek+vak[0]
+        while h < top-.01:
+            d = min(top-h, vak[2 if blokken[-1][0] == "rib" else 1])
+            blokken.append(("steen" if blokken[-1][0] == "rib" else "rib", d))
+            h += d
+        f, d = w*.29, abs(voorkant-vlak)
+        profiel = [(-w/2, None), (-w/2, f), (-w/2+f, 0), (w/2-f, 0), (w/2, f), (w/2, None)]
+        rib(B, [(voorkant, hart, z+dek), (voorkant, hart, z+top)], (0, 1, 0), profiel, blokken,
+            lambda t, d=d: d, 1, (-om, 0, 0))
+    # Kapiteel: dekplaat, voluten opzij en een kelk die op de wand toeloopt.
+    B.doos("snijwerk", vlak, y-.36, z+dek-.05, x+om*(voor+.05), y+.36, z+dek)
+    n = 8
+    vorige = None
+    for h, r in ((onder, .07), (onder+.05, .12), (onder+.09, .10), (onder+.22, .15), (dek-.16, .27), (dek-.05, .33)):
+        rand = [Vector((vlak+om*min(r*1.05, voor+.16)*sin(pi*i/n), y-r*cos(pi*i/n), z+h)) for i in range(n+1)]
+        if vorige:
+            for i in range(n):
+                B.vlak("snijwerk", [vorige[i], vorige[i+1], rand[i+1], rand[i]][::om])
+        vorige = rand
 
 
 def gewelf(B, p):
     B.kies("gewelf")
     g = p.data["gewelf"]
-    kant = g["gordel_m"]/2+.01
-    a, b = max(p.a+kant, p.assen[0]), min(p.b-kant, p.assen[1])
-    ys = p.rijen
-    hoge_kruin = p.midtop-.145
-    lage_kruin = p.top-.154
-    val = g["inzet_m"]
-    # De gaanderij heeft een eigen zoldering buiten de rij ribben.
-    for x0, x1 in ((p.l, a), (b, p.h)):
-        for y0, y1 in ((p.d, ys[0]), (ys[-1], p.achter)):
-            B.vlak("gewelfkalk", [(x0, y0, p.top), (x0, y1, p.top),
-                                  (x1, y1, p.top), (x1, y0, p.top)])
-    for i, (x0, x1) in enumerate(((p.l, a), (a, b), (b, p.h))):
-        midden = i == 1
-        kruin = hoge_kruin if midden else lage_kruin
-        xm = (x0+x1)/2
-        for j, (y0, y1) in enumerate(zip(ys, ys[1:])):
-            for l, h in ((x0, xm), (xm, x1)):
-                veld(B, l, h, y0, y1, kruin, val, g)
-            if j:
-                rozet(B, xm, y0, kruin-val, g["grote_sluitsteen_m"])
-        if midden:
-            # Twee extra vakken boven het portaal, tot de voorwand met wijzerplaat.
-            links, rechts = p.a+p.kop, p.b-p.kop
-            voor = p.v+p.data["gaanderij"]["voor_m"]
-            # Kies boven het uurwerk een vlakkere aanzet om het glas vrij te houden.
-            inval = min(val, max(.18, kruin-p.r["klok_hoogte_m"]-p.r["klok_straal_m"]-.21))
-            for l, h in ((links, xm), (xm, rechts)):
-                veld(B, l, h, voor, ys[0], kruin, inval, g)
-                B.vlak("gewelfkalk", [(l, p.v, kruin), (l, voor, kruin),
-                                      (h, voor, kruin), (h, p.v, kruin)])
-            for x, u in ((a, links), (b, rechts)):
-                B.vlak("gewelfkalk", [(u, p.d, p.top-.14), (u, ys[0], p.top-.14),
-                                      (u, ys[0], kruin), (u, p.d, kruin)])
-                B.vlak("gewelfkalk", [(u, p.d, p.top-.14), (x, p.d, p.top-.14),
-                                      (x, ys[0], p.top-.14), (u, ys[0], p.top-.14)])
-                B.vlak("gewelfkalk", [(u, p.d, p.top-.14), (x, p.d, p.top-.14),
-                                      (x, p.d, kruin), (u, p.d, kruin)])
-                B.vlak("gewelfkalk", [(x, ys[0], p.top), (u, ys[0], p.top),
-                                      (u, ys[0], kruin), (x, ys[0], kruin)])
-            rozet(B, xm, ys[0], kruin-val, g["grote_sluitsteen_m"])
-            B.vlak("gewelfkalk", [(a, ys[-1], p.midtop), (a, p.achter, p.midtop),
-                                  (b, p.achter, p.midtop), (b, ys[-1], p.midtop)])
-        # Dicht de smalle boogvelden tussen de kruisribben en het dek.
-        for l, h in ((x0, xm), (xm, x1)):
-            for y in (ys[0], ys[-1]):
-                if midden and y == ys[0]:
-                    continue
-                boven = p.midtop if midden else p.top
-                for j in range(24):
-                    rand = []
-                    for k in (j, j+1):
-                        t = pi*k/24
-                        rand.append(((l+h+(h-l)*cos(t))/2, y, kruin-val*(1-sin(t))))
-                    q, r = rand
-                    B.vlak("gewelfkalk", [q, r, (*r[:2], boven), (*q[:2], boven)])
-    # Een kraagsteen vangt de bundels op bij de muur en de scheibogen.
-    # De tussenliggende ribben boven de vrije ruimte dragen een hangknop.
-    for x in (p.l, a, b, p.h):
+    zuil, kop = g["muraalrib_m"]
+    ys, z = p.rijen, p.z
+    a, b = p.assen
+    arcade = .15                            # halve dikte van de muur boven de zuilen
+    midden = Beuk(p, "midden", (a+b)/2, ((a+zuil, a+arcade), (b-zuil, b-arcade)), [g["ingang_y_m"], *ys])
+    west = Beuk(p, "zij", (a+b)/2-g["kruin_x_m"], ((p.l+kop, p.l), (a-zuil, a-arcade)), ys)
+    oost = Beuk(p, "zij", (a+b)/2+g["kruin_x_m"], ((b+zuil, b+arcade), (p.h-kop, p.h)), ys)
+    for beuk in (west, midden, oost):
+        for y0, y1 in zip(beuk.rijen, beuk.rijen[1:]):
+            for zij in (0, 1):
+                vak(B, beuk, y0, y1, zij)
+        ribben(B, beuk)
+        eindveld(B, p, beuk)
+    for x, om in ((p.l+kop, 1), (p.h-kop, -1)):
         for y in ys:
-            r = g["kleine_sluitsteen_m"]/2
-            z = lage_kruin-val
-            draai(B, x, y, z, [(h*r, w*r, "snijwerk") for h, w in
-                  [(-1.32, .06), (-1.24, .45), (-.93, .47), (-.55, .91),
-                   (-.28, 1.16), (-.25, 1.29), (.02, 1.29), (.14, 1.18)]], 24)
-    # De schildmuur kijkt aan beide kanten naar de middenbeuk: links naar +x, rechts naar -x.
-    for x, zuil, om in zip((a, b), p.assen, (1, -1)):
-        # Het verschil tussen de as van de boog en de binnenzijde van de
-        # schildmuur wordt overbrugd door de deksteen op het boogfries.
-        B.doos("steen", min(x, zuil)-.145, ys[0], p.top-.27,
-               max(x, zuil)+.145, ys[-1], p.top-.115)
-        for y, muur in ((ys[0], p.d), (ys[-1], p.achter)):
-            kant = om if muur > y else -om
-            B.vlak("gewelfkalk", [(x, y, p.top-.185), (x, muur, p.top-.185),
-                                  (x, muur, hoge_kruin), (x, y, hoge_kruin)][::kant])
-        for y0, y1 in zip(ys, ys[1:]):
-            for j in range(24):
-                def rand(k):
-                    t = pi*k/24
-                    return (x, (y0+y1+(y1-y0)*cos(t))/2, hoge_kruin-val*(1-sin(t)))
-                q, r = rand(j), rand(j+1)
-                B.vlak("gewelfkalk", [q, r, (*r[:2], p.top-.12), (*q[:2], p.top-.12)][::om])
+            wandbundel(B, p, x, y, om)
+
+
+def eindveld(B, p, beuk):
+    """Sluit de beuk aan de lange wanden: een muurveld onder de kap en een vlakke zoldering boven de gaanderij."""
+    g = p.data["gewelf"]
+    n = 10 if B.detail == 1 else 20
+    x0, x1 = beuk.wanden[0][1], beuk.wanden[1][1]
+    z = p.top
+    for y, muur in ((beuk.rijen[0], p.d), (beuk.rijen[-1], p.achter)):
+        def kap(x):
+            half = abs(beuk.kruin-(beuk.wanden[0][0] if x < beuk.kruin else beuk.wanden[1][0]))
+            return p.z+beuk.gordelkap(y, min(beuk.half, abs(x-beuk.kruin)*beuk.half/half))
+        xs = [x0+(x1-x0)*i/(2*n) for i in range(2*n+1)]
+        if y == g["ingang_y_m"]:
+            # Boven de ingang loopt de kap door tot de voorwand met de wijzerplaat.
+            for q, r in zip(xs, xs[1:]):
+                naar_onder(B, [(q, y, kap(q)), (r, y, kap(r)), (r, p.v, kap(r)), (q, p.v, kap(q))])
+            continue
+        om = 1 if muur < y else -1          # de kant van het muurveld die naar de beuk kijkt
+        for q, r in zip(xs, xs[1:]):
+            hq, hr = kap(q), kap(r)
+            if max(hq, hr) > z:
+                B.vlak("gewelfkalk", [(q, y, z), (q, y, max(z, hq)), (r, y, max(z, hr)), (r, y, z)][::om])
+        naar_onder(B, [(x0, y, z), (x1, y, z), (x1, muur, z), (x0, muur, z)])

@@ -74,18 +74,71 @@ methode = "Middenboog bijna een halve cirkel, zijbogen iets vlakker. Boven de gr
 betrouwbaarheid = "A"
 
 [gewelf]
-bron = "HUA 959-3211, rechterhelft gewelfplan, F65733 en HUA beeldbank 152535"
-methode = "Afgeleid uit de schaal. Spiegel om x 3954, lijnen x 4550, 5138 en 5702. Langsassen y 2068, 2438, 2780, 3120 en 3488. Middenbeuk tot y 3810. Per kwartveld een diagonale rib van circa 21 px, gordel circa 30 px. Sluitringen circa 46 en 76 px. Hoogteprofiel van de gewelfkappen is een interpretatie."
+bron = "HUA 959-3211, rechterhelft gewelfplan; RAN F65733, F65729, F33161 en ZN36252; HUA beeldbank 152535"
+methode = "Plan: afgeleid uit de schaal, 118 px/m, spiegel om x 3954. Zuilas x 4551, muraalrib 4594 en 5691, rozetten 5142, kleine knoppen 4868 en 5421. Rijen y 2068, 2438, 2780, 3120 en 3488, middenbeuk tot 3805. Hoogten: op de foto's gemeten met een opgeloste camera, elke rib in zijn eigen vlak van het plan. Zie [gewelf.verantwoording]. Hoogten in meters boven de vloer."
 betrouwbaarheid = "A"
 kolommen = 6
 rijen = 4
-ingang_vakken = 2
+ingang_vakken = 1
 rijen_px = [3488, 3120, 2780, 2438, 2068]
-rib_m = 0.18
-gordel_m = 0.25
+ingang_y_m = -1.33
+kruin_x_m = 10.07
+# afstand van het hart van de muraalrib tot de zuilas, en tot de kopwand
+muraalrib_m = [0.37, 0.11]
+rib_m = 0.155
+gordel_m = 0.263
 kleine_sluitsteen_m = 0.39
-grote_sluitsteen_m = 0.64
+grote_sluitsteen_m = 0.62
+# zover steken gordel en rib onder de kap uit; bolling van de kap tussen twee rozetten
+steek_m = [0.14, 0.13]
+bol_m = 0.12
+# lengte van een blok baksteen en van de natuursteen ertussen
+gordel_laag_m = [0.47, 0.20]
+rib_laag_m = [0.60, 0.18]
+muraal_laag_m = [0.45, 0.17]
+# natuurstenen aanzet uit het hart van de rozet of knop: gordel bij de rozet; diagonaal voor de knop, na de knop en bij de rozet
+gordelsteen_m = 0.47
+ribsteen_m = [0.22, 0.14, 0.28]
+# aan de lange wanden hangt de rozet lager (kap_m van voor en achter); zover van die rozet begint het gewelf af te lopen
+afloop_m = 4.6
+# de bundel onder de ribben: voorkant middelste pijler tot de muraalrib, hart zijpijler, begin diagonaal
+bundel_voor_m = 0.16
+bundel_opzij_m = 0.245
+naast_m = 0.15
+# bundels aan de kopwanden: onderkant en bovenkant kapiteel, bovenkant zijpijlers; breedte zijpijler en middelste
+kopbundel_m = [7.46, 8.02, 10.95]
+kopbundel_breed_m = [0.21, 0.28]
+# alleen nog gebruikt in interieur_bogen.py, voor de bovenkant van de bundels
 inzet_m = 1.50
+# standpunt van F65733, voor wie het beeld wil natrekken; interieur.py gebruikt nog een geschat standpunt
+camera_f65733 = { x_m = -13.888, y_m = 0.942, oog_m = 8.046, richting = 32.425, helling = -0.634, rol = -0.741, lens_mm = 23.89, verschuiving = [-0.0040, 0.2691], beeld_px = [3156, 2520] }
+
+# Onderkant van gordel en diagonaal: [hart, halve breedte, stijging, macht], h = hart + stijging * (1 - (r / halve breedte)^macht)^(1/macht),
+# met r de afstand tot de kruin. Macht 2 is een ellips. muraal_m: geboorte en kruin. kap_m: kap bij de rozet.
+# aanzet_m: begin van de gordel op de bundel. knop_m: onder- en bovenkant van de console onder een diagonaal.
+[gewelf.zij]
+overspanning_m = 4.575
+gordel = [8.58, 4.60, 4.54, 2]
+diagonaal = [7.94, 5.46, 5.46, 2.3]
+muraal_m = [10.90, 12.02]
+kap_m = 13.40
+aanzet_m = 9.77
+knop_m = [9.50, 9.92]
+# de schildribben aan de lange wanden liggen iets lager
+voor = { gordel = [8.58, 4.60, 4.15, 2.2], kap_m = 13.00 }
+achter = { gordel = [8.58, 4.60, 4.15, 2.2], kap_m = 13.00 }
+
+[gewelf.midden]
+overspanning_m = 4.755
+gordel = [10.00, 4.76, 3.50, 2]
+diagonaal = [10.00, 5.57, 3.70, 2]
+muraal_m = [10.90, 12.10]
+kap_m = 13.72
+aanzet_m = 10.62
+knop_m = [10.33, 10.72]
+# de schildrib tegen de voorwand, boven de wijzerplaat, begint lager en heeft een kleine halve rozet
+voor = { gordel = [8.57, 4.76, 4.70, 2], kap_m = 13.45, aanzet_m = 9.70 }
+achter = { gordel = [10.00, 4.76, 3.21, 2], kap_m = 13.45 }
 
 [gaanderij]
 bron = "HUA 959-3211, linkerhelft gaanderijplan, F33161 en F65730"
