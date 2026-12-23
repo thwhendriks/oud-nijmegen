@@ -478,24 +478,38 @@ Volgende ronde eindbeelden en webmodel opnieuw opbouwen en toetsen.
 
 De bogen, banden en zuilen hadden bijna dezelfde lichte kleur. Nu wisselen donker en licht elkaar af zoals op de foto's.
 
-**Gemeten.** Per materiaal de toon ten opzichte van de pleister ernaast, in hetzelfde vlak, op F65730 en F65729.
+**Gemeten.** De toon per materiaal, gedeeld door die van de pleister ernaast in hetzelfde vlak. Mediaan over stroken van
+0,5 m hoogte: zuidwand op F65730, noordwand op F65729.
 
-| Onderdeel | F65730 | F65729 | Eerst | Nu |
-|---|---|---|---|---|
-| Banden en grote bogen | 0,38 tot 0,49 | 0,54 tot 0,65 | 0,64 tot 0,89 | 0,43 tot 0,49 |
-| Kapiteeltjes van de bundels | 0,40 | 0,46 tot 0,59 | 0,81 tot 0,86 | 0,46 tot 0,59 |
-| Baksteen, met voegen | 0,20 tot 0,29 | 0,40 | 0,15 | 0,13 |
+| Onderdeel | F65730: foto | zonder strooilicht | eerst | nu | F65729: foto | zonder strooilicht | eerst | nu |
+|---|---|---|---|---|---|---|---|---|
+| Donkere banden | 0,41 | 0,34 | 0,63 | 0,42 | 0,56 | 0,46 | 0,60 | 0,44 |
+| Blokken en massief stuk van de grote bogen | 0,45 | 0,39 | 0,67 | 0,47 | 0,68 | 0,60 | 0,68 | 0,48 |
+| Ring van de grote bogen | 0,49 | 0,43 | 0,83 | 0,53 | 0,76 | 0,70 | 0,83 | 0,55 |
+| Kapiteeltjes van de bundels | 0,40 | 0,33 | 0,75 | 0,61 | 0,53 | 0,41 | 0,77 | 0,52 |
+| Baksteen, met voegen | 0,25 | 0,17 | 0,08 | 0,16 | 0,41 | 0,27 | 0,08 | 0,15 |
 
-**Eerst fout.** In het issue schreef ik dat de baksteen bijna zwart moest worden. Dat klopt niet: hij lijkt zwart omdat platen
-uit die tijd rood niet zagen. Voor de vergelijking is het model daarom omgerekend naar zo'n plaat. De kolom "Eerst" is nog
-met gewone grijswaarden gemeten.
+- Platen uit die tijd zagen rood bijna niet. Het model is daarom omgerekend naar 65% blauw en 35% groen, zonder rood (aanname).
+- Beide foto's hebben strooilicht. Zwart ijzer meet er 0,14 en 0,26 van de pleister, in het model 0,04. De kolom "zonder
+  strooilicht" trekt er 0,10 en 0,19 af, de donkerste 5% van het ijzer.
+- De twee foto's spreken elkaar tegen over de grote bogen. Op F65729 pasten de oude, lichte blokken beter (foto 0,68, eerst
+  0,68, nu 0,48), op F65730 de nieuwe donkere. F65730 heeft het minste strooilicht en is daarom gevolgd (C).
 
-**Veranderd.** Boogring en blokken zijn één donkere steen (W44). De schachten en voeten van de zuilen kregen een eigen,
-grijsgele kleur naar een krant uit 1894. De ringen in de gestreepte zuiltjes zijn licht. De voegen in de bogen zijn licht.
+**Eerst fout.** In het issue schreef ik dat de baksteen bijna zwart moest worden. Dat klopt niet: hij was in het model al
+te donker (0,08) en is nu lichter en bruiner (0,16).
 
-**Nog open.** Het gewelf is op F65729 donkerder dan in het model. Of dat aan de kleur ligt of aan het licht, is niet te zien:
-de renders gebruiken hulplicht op het gewelf. De bogen van de zuilenrijen liggen op F65729 en F65730 0,10 tot 0,15 m lager dan
-in het model, op F65731 niet. Dat hoort bij B1.5.
+**Veranderd.** Ring en blokken van de grote bogen zijn één donkere steen (W44). De schachten en voeten van de zuilen kregen
+een eigen, grijsgele kleur naar een krant uit 1894. De ringen in de gestreepte zuiltjes zijn licht. De voegen van de grote
+bogen kregen een lichte kleur en liggen bijna gelijk met de steen.
+
+**Nog open.**
+
+- De kapiteeltjes zijn vanaf F65730 in het model nog te licht (0,61 tegen 0,40 op de foto).
+- De naad naast een blok is in het model een schaduwlijn, op de foto een lichte voeg.
+- Het gewelf is op beide foto's donkerder dan in het model. Of dat aan de kleur ligt of aan het licht, is niet te zien: de
+  renders gebruiken hulplicht op het gewelf.
+- De bogen van de zuilenrijen liggen op F65729 en F65730 0,10 tot 0,15 m lager dan in het model, op F65731 niet. Dat hoort
+  bij B1.5.
 
 ## 20 december 2026 · door de agent van de buitenkant (Claude Fable 5.2) · daglicht en doorzichtige ruiten in het webmodel
 

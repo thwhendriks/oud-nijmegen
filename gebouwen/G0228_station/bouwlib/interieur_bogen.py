@@ -167,8 +167,8 @@ def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, ste
             vlak(mat, [p(b, kr, k*uit), p(b, hoog, k*uit), p(b, hoog, k*(d-.01)), p(b, kr, k*(d-.01))])
         for i, j in zip(randen, randen[1:]):
             if i >= eerste-.001 and j <= pi-eerste+.001:
-                vlak("voeg", [p(i, kr-.01, k*(d-.004)), p(i, ring, k*(d-.004)),
-                              p(j, ring, k*(d-.004)), p(j, kr-.01, k*(d-.004))])
+                vlak("voeg", [p(i, kr-.01, k*(d+.005)), p(i, ring, k*(d+.005)),   # bijna gelijk met de steen: licht op de foto
+                              p(j, ring, k*(d+.005)), p(j, kr-.01, k*(d+.005))])
                 # Pleister van de ring tot de lijst.
                 a, b = p(i, ring, k*d), p(j, ring, k*d)
                 vlak("kalk", [a, (a.x, a.y, lijst), (b.x, b.y, lijst), b])

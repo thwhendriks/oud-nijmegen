@@ -17,7 +17,7 @@ bepaalt het karakter van de ruimte.
 
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
-| F65731 | 1892 | donkere banden van ca. 0,6-0,8 m in lichte wanden; zes baksteenlagen per donkere band op de ingezette zuiltjes | ritme van de banden |
+| F65731 | 1892 | donkere banden in lichte wanden; zes baksteenlagen per donkere band op de ingezette zuiltjes | ritme van de banden |
 | F33161 | 1892 | bogen met een getande rug van afwisselend donkere en lichte blokken | bogen |
 | F65730 | 1895 | het hele beeld (W12) | samenhang |
 | F65733 | 1892 | gewelfribben met lichtere lint- en stootvoegen | ribben |
@@ -31,11 +31,11 @@ bepaalt het karakter van de ruimte.
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
 | Donkere banden in de wanden | ca. 0,2 m hoog; aan de pleinkant 0,8 m van band tot band | F65729, F65730 | B |
-| Donkere steen (banden, bogen, blokken, muurpijlers, kapiteeltjes) | 0,38 tot 0,49 van de pleister op F65730, 0,54 tot 0,65 op F65729; in het model 0,43 tot 0,49 | F65730, F65729 | B |
-| Lichte steen (schachten van de zuilen, ringen van de gestreepte zuiltjes) | schachten ca. 0,65 van de pleister, de ringen bijna even licht als de pleister | F65730, F65729 | B |
+| Donkere steen (banden, bogen, blokken, muurpijlers, kapiteeltjes) | banden 0,41 van de pleister op F65730 en 0,56 op F65729 (model 0,42 en 0,44); boogblokken 0,45 en 0,68 (model 0,47 en 0,48) | F65730, F65729 | B |
+| Lichte steen (schachten van de zuilen, ringen van de gestreepte zuiltjes) | schachten ca. 0,65 van de pleister; de ringen op het oog bijna even licht als de pleister | F65730, F65729 | B |
 | Kleur van de zuilen | "grijsgeel" | Rotterdamsch Nieuwsblad 2-5-1894 (zie 0.2.8) | B |
-| Baksteen van zuiltjes, bundels en ribben | 0,20 tot 0,29 van de pleister op F65730, met voegen mee | F65730 | B |
-| Bogen | getande rug, blokken afwisselend licht en donker | F33161, F65730 | B |
+| Baksteen van zuiltjes, bundels en ribben, met voegen | 0,25 van de pleister op F65730 en 0,41 op F65729; zonder strooilicht 0,17 en 0,27 (model 0,16 en 0,15) | F65730, F65729 | B |
+| Bogen | getande rug; de grote bogen helemaal van donkere steen (W44), de kleine afwisselend licht en donker (W28) | F33161, F65729, F65730 | B |
 | Pijlers boven de kapitelen | ca. zes lagen donkere baksteen per lichte steen | F65731 | B |
 | Baksteen | laag ca. 67 mm, steen ca. 184 mm | F65731, F65733 | C |
 | Kleuren | licht kalkpleister, grijze steen, grijsgele zuilen, bruinrode baksteen | interpretatie; alleen "grijsgeel" heeft een bron | C |
@@ -61,7 +61,8 @@ bepaalt het karakter van de ruimte.
 - Alle tinten (C). Zwart-witfoto's geven licht en donker, geen kleur.
 - Platen uit 1890-1895 zagen blauw licht en rood bijna zwart. Bij het vergelijken is het model daarom omgerekend met
   65% blauw, 35% groen en geen rood. De baksteen kan in het echt dus lichter zijn geweest dan de foto toont.
-- F65729 heeft strooilicht: ook het bijna zwarte hout meet daar 0,25 van de pleister. F65730 is daarom leidend.
+- Beide foto's hebben strooilicht: zwart ijzer meet 0,14 van de pleister op F65730 en 0,26 op F65729, in het model 0,04.
+  F65730 is daarom leidend. De meting per onderdeel staat in het logboek van 23 december 2026.
 
 ## Onderdelen
 

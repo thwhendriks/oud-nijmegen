@@ -54,7 +54,7 @@ def tegelbeeld(naam):
         ruis = rng.normal(0, .057, (h, w))+ader
         voeg = np.minimum((.5-abs(x%1-.5))*184, (.5-abs(y%1-.5))*67)
         factor = np.clip((6-voeg+ruis*13)/2.5, 0, 1)
-        kleur = (tint+ruis)[:, :, None]*[.178, .079, .052]
+        kleur = (tint+ruis)[:, :, None]*[.22, .1, .066]
         rand = [.36, .322, .252]
     else:
         y *= 4
