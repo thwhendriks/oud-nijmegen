@@ -330,6 +330,19 @@ punten = [
 ]
 uitsnede = { heel = [5100, 2200, 1350, 650] }
 
+[[blad]]                                # kolom C met pijp en vergaarbak in doorsnede FF (1:50); de ribben zijn die van C'
+naam = "kolom_C_FF"
+scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
+object = ["perronzijde.kolom_rij1_C'23", "perronzijde.pijp_rij1_C'23", "perronzijde.neut_rij1_C'23", "perronzijde.kastligger_05"]
+kijkt = "-x"
+aanzicht = true
+nul = [28.42, -0.55]
+snede = [-16.0, -14.0]
+punten = [
+  [0, 4.51, 5208.7, 2552], [0, 7.8, 5208.7, 2148], [3.84, 6.65, 5660, 2288], [7.28, 4.51, 6066.5, 2550],
+]
+uitsnede = { heel = [5120, 2480, 260, 520] }
+
 [[blad]]                                # lage kap op de keermuur (1:50)
 naam = "lage_kap_GG"
 scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
@@ -360,7 +373,7 @@ uitsnede = { heel = [2550, 700, 1350, 1300] }
 [[blad]]                                # karbeel met boogschoor (middenperron, zelfde maten), 1:5
 naam = "boogschoor"
 scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan08.jpg"
-object = ["perronzijde.karbeel_01", "perronzijde.kolom_01"]
+object = ["perronzijde.karbeel_01", "perronzijde.kolom_rij2_A3"]
 los = true
 kijkt = "+x"
 nul = [0, 0]
@@ -371,3 +384,150 @@ punten = [
   [0.214, 3.26, 4003, 5362], [2.199, 4.9444, 1729.4, 3295.1], [2.2189, 4.7454, 1702.3, 3536.3], [2.4726, 4.9718, 1413, 3256.3],
 ]
 uitsnede = { heel = [1250, 3100, 3500, 2500], voet = [3400, 4500, 1300, 1050], top = [2700, 3500, 1700, 1000] }
+
+[[blad]]                                # kolom A, van het kapiteel tot de sierband (links opstand, rechts doorsnede)
+naam = "kolom_A_boven"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan09.jpg"
+object = ["perronzijde.kolom_rij2_A3"]
+los = true
+kijkt = "-y"
+nul = [0, 0]
+richting = -1
+krom = true
+punten = [
+  [0.270, 4.507, 3084, 2437.5], [-0.270, 4.507, 2456, 2442], [0.270, 4.472, 3084, 2480], [-0.270, 4.472, 2456, 2483],
+  [0.255, 4.460, 3071, 2495], [-0.255, 4.460, 2468.5, 2499], [0.235, 4.435, 3044, 2525.5], [-0.235, 4.435, 2495.5, 2528.5],
+  [0.200, 4.410, 3000.5, 2556], [-0.200, 4.410, 2536.5, 2558], [0.133, 4.200, 2921, 2814], [-0.133, 4.200, 2612, 2814],
+  [-0.118, 4.225, 2630, 2783], [0.118, 4.175, 2903, 2843], [0.1345, 3.3625, 2929, 3815], [-0.1345, 3.3625, 2613, 3817],
+  [0, 3.385, 2773, 3788], [0, 3.230, 2773, 3978], [0.1345, 3.2175, 2929.5, 3992.5], [-0.1345, 3.2175, 2611.5, 3995],
+  [0, 2.120, 2772, 5294], [0.124, 2.150, 2913, 5258], [-0.124, 2.150, 2628.5, 5258], [0.175, 2.035, 2971.5, 5398],
+  [-0.175, 2.035, 2562.5, 5396.5], [0, 2.058, 2772, 5368.5],
+]
+uitsnede = { heel = [2350, 2350, 900, 3150] }
+
+[[blad]]                                # hetzelfde kapiteel, met alleen paspunten ter plaatse
+naam = "kolom_A_kop"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan09.jpg"
+object = ["perronzijde.kolom_rij2_A3"]
+los = true
+kijkt = "-y"
+nul = [0, 0]
+richting = -1
+punten = [
+  [0.270, 4.507, 3084, 2437.5], [-0.270, 4.507, 2456, 2442], [0.270, 4.472, 3084, 2480], [-0.270, 4.472, 2456, 2483],
+  [0.255, 4.460, 3071, 2495], [-0.255, 4.460, 2468.5, 2499], [0.235, 4.435, 3044, 2525.5], [-0.235, 4.435, 2495.5, 2528.5],
+  [0.200, 4.410, 3000.5, 2556], [-0.200, 4.410, 2536.5, 2558], [0.133, 4.200, 2921, 2814], [-0.133, 4.200, 2612, 2814],
+  [-0.118, 4.225, 2630, 2783], [0.118, 4.175, 2903, 2843],
+]
+uitsnede = { kop = [2400, 2400, 760, 480] }
+
+[[blad]]                                # de twee ringen van kolom A met de console voor de boogschoor
+naam = "kolom_A_ring"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan09.jpg"
+object = ["perronzijde.kolom_rij2_A3"]
+los = true
+kijkt = "-y"
+nul = [0, 0]
+richting = -1
+punten = [
+  [0, 3.385, 2773, 3788], [0, 3.375, 2773, 3800], [0, 3.350, 2773, 3833], [0, 3.230, 2773, 3978], [0, 3.205, 2773, 4011.5], [0, 3.195, 2773, 4025],
+  [0.1345, 3.3625, 2929, 3815], [-0.1345, 3.3625, 2613, 3817], [0.1345, 3.2175, 2929.5, 3992.5], [-0.1345, 3.2175, 2611.5, 3995],
+  [0, 3.020, 2770, 4234],
+]
+uitsnede = { ring = [2500, 3720, 520, 540] }
+
+[[blad]]                                # kolom A, van de sierband tot onder de bestrating
+naam = "kolom_A_voet"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan10.jpg"
+object = ["perronzijde.kolom_rij2_A3"]
+los = true
+kijkt = "-y"
+nul = [0, 0]
+richting = -1
+krom = true
+punten = [
+  [0, 2.120, 2752, 2244], [-0.180, 2.000, 2538, 2389], [0.180, 2.000, 2958, 2389], [0, 1.944, 2751, 2458],
+  [-0.1525, 1.673, 2563, 2787], [0.1525, 1.673, 2924, 2787], [0, 1.185, 2751, 3366], [0, 1.133, 2751, 3432],
+  [-0.180, 1.153, 2538, 3408], [0.180, 1.153, 2960, 3408], [-0.185, 1.050, 2532, 3518], [0.185, 1.050, 2964, 3518],
+  [0, 0.980, 2751, 3620], [-0.205, 0.968, 2510, 3632], [0.205, 0.968, 2986, 3632],
+]
+uitsnede = { heel = [2450, 2150, 640, 1560], band = [2480, 2200, 540, 300], voet = [2480, 3320, 540, 360] }
+
+[[blad]]                                # kapiteel van kolom B: smaller langs het perron, want daar staan de pijpen
+naam = "kolom_B_boven"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan09.jpg"
+object = ["perronzijde.kolom_rij2_B7", "perronzijde.pijp_rij2_B7"]
+kijkt = "-y"
+nul = [-135.0, -0.55]
+richting = -1
+krom = true
+punten = [
+  [-0.240, 4.507, 3650, 2432], [0.240, 4.507, 4210, 2426.6], [-0.240, 4.472, 3650, 2474.7], [0.240, 4.472, 4210, 2471.3],
+  [-0.225, 4.460, 3665, 2490.5], [0.225, 4.460, 4200, 2486], [-0.235, 4.435, 3656, 2520], [0.235, 4.435, 4205, 2515],
+  [-0.200, 4.410, 3695, 2548.5], [0.200, 4.410, 4165.4, 2546], [-0.133, 4.200, 3775, 2804], [0.133, 4.200, 4081.6, 2803.5],
+  [0, 4.225, 3929.5, 2773], [0, 4.175, 3929.5, 2834],
+]
+uitsnede = { kop = [3500, 2380, 860, 520] }
+
+[[blad]]                                # kolom B met de twee afvoerpijpen
+naam = "kolom_B_voet"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan10.jpg"
+object = ["perronzijde.kolom_rij2_B7", "perronzijde.pijp_rij2_B7"]
+kijkt = "-y"
+nul = [-135.0, -0.55]
+richting = -1
+krom = true
+punten = [
+  [0, 2.120, 3908, 2237], [0, 2.040, 3908, 2333], [0, 1.944, 3907, 2452], [-0.340, 1.658, 3516, 2800], [-0.1525, 1.658, 3728, 2800],
+  [0.1525, 1.658, 4088, 2800], [0.340, 1.658, 4302, 2800], [0, 1.185, 3905, 3361], [0, 1.133, 3905, 3428],
+  [-0.3635, 1.148, 3488, 3411], [0.3635, 1.148, 4327, 3411], [-0.365, 1.050, 3486, 3520], [0.365, 1.050, 4332, 3520], [0.385, 0.968, 4354, 3628],
+]
+uitsnede = { heel = [3420, 2150, 1000, 1560], band = [3480, 2200, 860, 300], voet = [3440, 3320, 940, 360] }
+
+[[blad]]                                # kolom C': kapiteel en ringen, gezien langs het perron
+naam = "kolom_C_boven"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan11.jpg"
+object = ["perronzijde.kolom_rij1_C'23"]
+kijkt = "+x"
+nul = [28.42, -0.55]
+richting = -1
+krom = true
+punten = [
+  [-0.270, 4.510, 3530, 2049.5], [0.270, 4.510, 4156, 2046.5], [-0.270, 4.472, 3530.5, 2095.5], [0.270, 4.472, 4156, 2092],
+  [-0.255, 4.460, 3547.5, 2112], [0.255, 4.460, 4139, 2107.5], [-0.235, 4.435, 3573, 2139.5], [0.235, 4.435, 4114, 2136.5],
+  [-0.200, 4.410, 3610.5, 2172], [0.200, 4.410, 4077.5, 2169], [-0.133, 4.200, 3687.5, 2424], [0.133, 4.200, 4000, 2421.5],
+  [0, 4.225, 3842.5, 2395], [0, 4.175, 3843, 2455], [0, 3.480, 3843, 3289], [-0.1355, 3.4575, 3685, 3317.5], [0.1355, 3.4575, 4004, 3314.5],
+  [0, 3.435, 3843, 3343], [0, 3.335, 3843, 3465.5], [0, 3.290, 3843, 3516.5], [-0.1355, 3.3125, 3685, 3492], [0.1355, 3.3125, 4005.5, 3488],
+]
+uitsnede = { kop = [3480, 2000, 760, 500], ring = [3580, 3240, 520, 330] }
+
+[[blad]]                                # kolom C' met de afvoerpijp en de ribben voor het hek
+naam = "kolom_C_voet"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan12.jpg"
+object = ["perronzijde.kolom_rij1_C'23", "perronzijde.pijp_rij1_C'23"]
+kijkt = "+x"
+nul = [28.42, -0.55]
+richting = -1
+krom = true
+punten = [
+  [0, 2.410, 3862, 2442.8], [0, 2.348, 3862, 2518], [0, 2.260, 3863, 2626.4], [0, 2.234, 3863, 2655.2], [-0.180, 2.290, 3650.6, 2589.2],
+  [0.180, 2.290, 4068.3, 2589.2], [-0.398, 1.783, 3415.5, 3200.8], [-0.262, 1.783, 3568.1, 3200.8], [-0.1525, 1.787, 3693.9, 3195.6],
+  [0.1525, 1.787, 4044.6, 3195.6], [0.185, 1.633, 4079.6, 3381.3], [0, 1.475, 3873, 3572], [0, 1.423, 3874, 3638], [0, 1.270, 3876, 3820.6],
+  [0, 1.258, 3877, 3835], [0, 1.178, 3877.5, 3933], [0.220, 1.178, 4131.2, 3932], [-0.485, 1.178, 3315.5, 3946.4],
+]
+uitsnede = { heel = [3280, 2380, 940, 1620], band = [3360, 2400, 860, 440], voet = [3290, 3540, 900, 440] }
+
+[[blad]]                                # kolom E met de twee ribben
+naam = "kolom_E_voet"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan12.jpg"
+object = ["perronzijde.kolom_rij1_E21"]
+los = true
+kijkt = "+y"
+nul = [0, 0]
+krom = true
+punten = [
+  [0, 2.410, 5603.8, 2423.2], [0, 2.348, 5604, 2497.5], [0, 2.260, 5604.5, 2602.7], [0, 2.234, 5605, 2632.6], [-0.240, 2.235, 5322.3, 2643.9],
+  [0.240, 2.235, 5885.3, 2643.9], [-0.185, 1.980, 5391.4, 2937.8], [0.185, 1.980, 5819.3, 2937.8], [0, 1.475, 5612, 3553.4], [0, 1.423, 5612, 3618.4],
+  [-0.235, 1.385, 5339.8, 3670], [0.235, 1.385, 5884.3, 3670], [0, 1.270, 5613, 3798.9], [0, 1.178, 5614, 3914.4], [-0.220, 1.178, 5359.4, 3914.4], [0.220, 1.178, 5867.8, 3910],
+]
+uitsnede = { heel = [5260, 2380, 720, 1600], band = [5280, 2400, 660, 460], voet = [5280, 3520, 660, 440] }

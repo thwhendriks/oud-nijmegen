@@ -1150,6 +1150,75 @@ luifel_gat_v_m = 0.313         # hart van de gaten, 155 mm onder de bovenkant zo
 luifel_gat_u_m = 2.220         # een gat staat op de as van de voorgording
 luifel_krul_uv_m = [2.850, 0.218, 0.050]   # hart uit hart kolom, boven de hartlijn; onderkant 300 mm onder de bovenrand
 
+# Gietijzeren kolommen (C1.5): zeven typen op de blauwdrukken 959-3224-1 scan 09 tot en met 12 (1:5) en scan 23 (1:2,5 met het
+# schema, de gewichtenstaat en de merken). Alle maten zijn maatcijfers, tenzij er iets anders bij staat.
+# Een profiel is een rij leden van boven naar beneden: [soort, hoog, straal onderaan]. Soorten: recht (ook schuin, en met
+# hoogte 0 een sprong), wulst (halfrond; de straal is die van de buik), neer (kwartrond dat recht naar beneden begint) en
+# uit (kwartrond dat haaks naar buiten of naar binnen begint).
+[bouwdeel.kappen.kolom]
+# kapiteel: achthoekige plaat, daaronder een ronde lijst en een klok
+kapiteel_x_m = { A = 0.270, B = 0.240, C = 0.240, D = 0.270, E = 0.270 }    # halve breedte langs het perron; bij een pijp smaller
+kapiteel_y_m = 0.270
+kapiteel_vlak_m = 0.112        # halve breedte van de vlakke kant
+kapiteel_op_m = { A = 4.507, B = 4.507, C = 4.510, D = 4.510, E = 4.510 }
+kapiteel_schuin_m = [4.472, 4.460, 0.015]  # onderkant plaat, onderkant schuine rand, naar binnen
+kop_m = [4.460, 0.220]         # begin van het ronde deel: hoogte, straal
+kop = [["recht", 0.025, 0.235], ["recht", 0.025, 0.200]]
+holte_m = [[0.180, 4.3876, 0.030], [0.390, 4.250, 0.280]]    # twee bogen die elkaar raken: hart (r, h), straal
+hals = [["recht", 0.017, 0.110], ["neer", 0.008, 0.118], ["recht", 0.010, 0.118], ["wulst", 0.030, 0.133], ["recht", 0.010, 0.118], ["uit", 0.008, 0.110]]
+# schacht van A en B, 2,055 m: twee ringen ter hoogte van de voet van de boogschoor
+schacht_lang = [["recht", 0.774, 0.116], ["neer", 0.008, 0.122], ["recht", 0.010, 0.122], ["wulst", 0.025, 0.1345], ["recht", 0.0, 0.116], ["recht", 0.120, 0.116], ["recht", 0.0, 0.122], ["wulst", 0.025, 0.1345], ["recht", 0.010, 0.122], ["uit", 0.008, 0.116], ["recht", 1.059, 0.124], ["neer", 0.008, 0.132]]
+# schacht van C, D en E, 1,765 m: de ringen hebben hier aan beide kanten een bandje
+schacht_kort = [["recht", 0.679, 0.1155], ["neer", 0.008, 0.123], ["recht", 0.010, 0.123], ["wulst", 0.025, 0.1355], ["recht", 0.010, 0.123], ["uit", 0.008, 0.116], ["recht", 0.084, 0.1165], ["neer", 0.008, 0.123], ["recht", 0.010, 0.123], ["wulst", 0.025, 0.1355], ["recht", 0.010, 0.123], ["uit", 0.008, 0.117], ["recht", 0.864, 0.124], ["neer", 0.008, 0.132]]
+sierband = [["recht", 0.012, 0.132], ["uit", 0.030, 0.170], ["neer", 0.020, 0.150], ["neer", 0.018, 0.175], ["recht", 0.010, 0.175], ["recht", 0.0, 0.180], ["recht", 0.060, 0.180], ["recht", 0.0, 0.175], ["neer", 0.016, 0.159], ["recht", 0.010, 0.159]]
+onderschacht = [["uit", 0.0065, 0.1525], ["recht", 0.745, 0.1525], ["neer", 0.0075, 0.160], ["recht", 0.012, 0.160], ["wulst", 0.040, 0.180]]
+# voet van A en B: los onderstuk, 3 mm onder de kolom; loopt onder de bestrating door tot +0,66 (de voetplaat is niet gebouwd)
+voet_lang = [["recht", 0.003, 0.160], ["recht", 0.0, 0.165], ["neer", 0.015, 0.185], ["recht", 0.135, 0.185], ["recht", 0.012, 0.205], ["recht", 0.070, 0.205]]
+voet_kort = [["neer", 0.018, 0.185], ["recht", 0.135, 0.185]]
+voetplaat_m = [[1.270, 0.185, 0.120], [1.258, 0.205, 0.140], [1.178, 0.220, 0.155]]    # hoogte, straal om de kolom, straal om de pijp van C
+# bolkopbouten in de sierband: tien om de 36 graden, 90 mm onder zijn bovenkant minus 30; de bout waar een pijp zit vervalt
+bout_m = [0.120, 0.020, 0.011, 0.180]      # onder de bovenkant van de sierband, straal, hoog, straal van de band
+# console voor de voet van de boogschoor: onder de bovenkant, halve breedte, uit de schacht (doorsneden X-Y en Z-Z op scan 23)
+console_op_m = [3.230, 0.116]
+console_m = [[0.0, 0.075, 0.139], [0.0037, 0.0838, 0.1478], [0.0125, 0.0875, 0.1515], [0.0213, 0.0838, 0.1478], [0.025, 0.075, 0.139], [0.035, 0.075, 0.139], [0.0385, 0.0645, 0.122], [0.047, 0.0575, 0.110], [0.062, 0.070, 0.124], [0.077, 0.055, 0.108], [0.0745, 0.048, 0.1005], [0.0775, 0.041, 0.0935], [0.084, 0.0375, 0.091], [0.092, 0.040, 0.093], [0.097, 0.035, 0.088], [0.102, 0.037, 0.091], [0.107, 0.031, 0.082], [0.107, 0.025, 0.078], [0.118, 0.0238, 0.0587], [0.135, 0.020, 0.0423], [0.157, 0.0165, 0.0307], [0.185, 0.015, 0.026], [0.187, 0.0185, 0.030], [0.193, 0.0185, 0.030], [0.195, 0.014, 0.025], [0.202, 0.012, 0.021], [0.207, 0.007, 0.0125], [0.210, 0.001, 0.002]]
+# hekribben, 25 mm dik, op E en C': straal en hoogte
+rib_m = [[0.1925, 2.260], [0.1925, 2.250], [0.240, 2.250], [0.240, 2.218], [0.235, 2.207], [0.2175, 2.200], [0.2175, 2.190], [0.206, 2.185], [0.2025, 2.175], [0.2025, 2.105], [0.185, 2.105], [0.185, 1.405], [0.235, 1.405], [0.235, 1.365], [0.230, 1.350], [0.211, 1.330], [0.205, 1.310], [0.205, 1.258]]
+rib_dik_m = 0.025
+# afvoerpijp naast B: gietijzer tot de sierband, daarboven zink naar de goot
+pijp_b_m = [0.290, 2.120, 0.050]           # uit hart kolom, bovenkant, straal
+pijp_b = [["wulst", 0.012, 0.056], ["recht", 0.047, 0.050], ["neer", 0.006, 0.055], ["recht", 0.010, 0.055], ["wulst", 0.015, 0.0625], ["recht", 0.060, 0.055], ["wulst", 0.015, 0.0625], ["recht", 0.010, 0.055], ["uit", 0.005, 0.050], ["recht", 0.760, 0.050], ["neer", 0.005, 0.056], ["recht", 0.010, 0.056], ["wulst", 0.035, 0.0735], ["recht", 0.0, 0.063], ["recht", 0.015, 0.075], ["recht", 0.135, 0.075], ["recht", 0.012, 0.095], ["recht", 0.070, 0.095]]
+# zink: trechter onder de goot en twee ringen, op schaal afgemeten in 959-3221 FF (B); de mof staat op scan 09
+zink_b_m = [4.797, 0.080]
+zink_b = [["recht", 0.057, 0.080], ["recht", 0.130, 0.041], ["recht", 0.220, 0.041], ["wulst", 0.020, 0.050], ["recht", 0.080, 0.041], ["wulst", 0.020, 0.050], ["recht", 2.112, 0.041], ["recht", 0.0, 0.045], ["recht", 0.045, 0.045]]
+# afvoerpijp naast C, aan de kant van het spoor
+pijp_c_m = [0.330, 2.410, 0.068]
+pijp_c = [["wulst", 0.012, 0.075], ["recht", 0.047, 0.068], ["neer", 0.006, 0.073], ["recht", 0.010, 0.073], ["wulst", 0.015, 0.0805], ["recht", 0.060, 0.073], ["wulst", 0.015, 0.0805], ["recht", 0.010, 0.073], ["uit", 0.005, 0.068], ["recht", 0.757, 0.068], ["neer", 0.005, 0.074], ["recht", 0.010, 0.074], ["wulst", 0.035, 0.0915], ["neer", 0.018, 0.093], ["recht", 0.115, 0.093], ["uit", 0.020, 0.113]]
+# zink bij C: vergaarbak met trapjes en een hals met twee ringen (3221 FF, op schaal, B); pijp 120 mm (scan 11)
+zink_c_m = [4.350, 0.164]
+zink_c = [["recht", 0.027, 0.164], ["recht", 0.0, 0.142], ["recht", 0.055, 0.142], ["recht", 0.0, 0.120], ["recht", 0.055, 0.120], ["recht", 0.0, 0.095], ["neer", 0.040, 0.050], ["recht", 0.033, 0.050], ["recht", 0.0, 0.060], ["wulst", 0.030, 0.072], ["recht", 0.050, 0.060], ["wulst", 0.030, 0.072], ["recht", 1.610, 0.060], ["recht", 0.0, 0.064], ["recht", 0.020, 0.064]]
+# pijp van de goot naar de vergaarbak: uit hart kolom langs het perron, naar het spoor, hoogte. Hij loopt voor de ligger langs
+# (3221 FF) en knikt vlak boven de vergaarbak (foto HUA 154648, kolom C27: goot ca. 5,4 px links van de vergaarbak,
+# model 6,1 px aan de zuidkant van de kolom en maar 1,8 px aan de noordkant; 3221 FF tekent hem wel vóór de ligger) (B)
+goot_c_m = [[-0.150, 0.400, 4.797], [-0.150, 0.400, 4.475], [0.0, 0.335, 4.345], [0.0, 0.335, 4.300]]
+goot_c_straal_m = 0.042
+# trompetvormige beugel van de kolom naar de pijp (3221 FF, afgemeten, breedte een aanname C): uit hart, halve hoogte, halve breedte
+trompet_h_m = 4.080
+trompet_m = [[0.100, 0.092, 0.045], [0.124, 0.088, 0.045], [0.142, 0.048, 0.030], [0.178, 0.026, 0.018], [0.275, 0.014, 0.012]]
+# beugels in de sierband (doorsnede P-Q op scan 09, E-F op scan 11): lip 30 mm dik, daar omheen de klemband van 5 mm, een bout
+beugel_m = { B = [0.170, 0.240, 0.210, 0.183], C = [0.170, 0.262, 0.220, 0.184] }    # lip van, tot, hart bout, begin klemband
+beugel_maat_m = [0.030, 0.015, 0.005, 0.016, 0.014, 0.010]    # halve hoogte, halve dikte lip, band, straal en hoogte moer, schuine hoek
+# ronde hardstenen neut onder rij 1 (F65728, F45949 en 3221 FF): op schaal in de foto gemeten met de voet van 370 mm ernaast (B)
+neut_m = [[1.222, 0.300, 0.222], [1.180, 0.343, 0.265], [0.970, 0.343, 0.265]]    # hoogte, straal om de kolom, om de pijp
+# schema plaatsing der kolommen (scan 23): type en nummer, van zuid naar noord; rij 2 aan de spoorkant
+rij2 = ["A1", "A3", "A5", "B7", "A9", "A11", "A13", "B15", "A16", "A17", "A18", "B19", "A20", "A21", "A22", "B23", "A24", "A25", "A26", "B27", "A28", "A29", "A30", "B31", "A32", "A33", "A34", "B35", "A36", "A37", "A38", "B39", "A40", "A41", "A42", "B'43"]
+eiland = ["A2", "A4", "A6", "B8", "A10", "A12", "A14"]
+rij1 = ["C19", "D20", "E21", "E22", "C'23", "E24", "D25", "D26", "C27", "D28", "D29"]
+# merken in relief: letters 30 mm en cijfers 20 mm hoog, op de dwarsas (scan 23); aan welke kant staat er niet bij (C)
+merk_lang_m = [[0.1525, 1.233], [0.185, 1.030]]        # straal en onderkant op de kolom en op het onderstuk
+merk_kort_m = [[0.185, 1.320]]
+merk_hoog_m = [0.030, 0.020, 0.003]        # letter, cijfer, relief (relief is een aanname, C)
+betrouwbaarheid = "A"
+
 [[bouwdeel.kappen]]
 naam = "middenperron"
 # Ligging en hoofdvorm van het middenperron, naar de bladen; spanten, kolommen en gebouwtjes volgen in C5 (#35).
@@ -3408,12 +3477,12 @@ ijkpunten = [
 [[standpunt]]
 naam = "F65728"
 foto = "F65728"
-opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de kolom en de rand van de kast op x -45 (hoogstens 4 px ernaast) en twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px). De punten in de hal liggen er gemiddeld 7,5 px naast."
+opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de rand van de kast op x -45, twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px) en, sinds #31, zeven punten en elf randen van de kolommen op x -45, -35 en -25 (gemiddeld 2,4 px, hoogstens 6,6). De punten in de hal liggen er gemiddeld 8,5 px naast."
 beeld_px = [3204, 2268]
-positie_m = [-56.798, 27.750, 2.111]
-kijk_graden = [-16.733, 2.968, 0.362]
-brandpunt_mm = 43.00
-verschuiving = [0.0025, -0.0355]
+positie_m = [-56.980, 27.757, 2.160]
+kijk_graden = [-16.691, 1.235, 0.380]
+brandpunt_mm = 43.23
+verschuiving = [0.0017, -0.0010]
 ijkpunten = [
   [2297, 431, "kap.pen_-35"], [1771, 654, "kap.pen_-25"], [1476, 775, "kap.pen_-15"],
   [470, 300, "kap.penw_-35"], [455, 583, "kap.penw_-25"], [452, 735, "kap.penw_-15"],

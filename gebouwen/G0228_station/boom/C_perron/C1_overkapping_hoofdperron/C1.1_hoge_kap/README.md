@@ -30,7 +30,7 @@ hangstangen houdt de boog samen. Op de boog liggen vier vakwerkgordingen met gol
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
 | HUA-beeldbank 154648 | 1918-1923 | de hoge kap van onderen over de hele lengte | standpunt `HUA154648`; restfout 1,8 px (grootste 0,06 m) |
-| RAN F65728 | 1894 | de hal vanaf de zuidkant, kokergording van dichtbij | standpunt `F65728`; restfout gemiddeld 7,5 px; bij #30 opnieuw geijkt met de lage kap erbij |
+| RAN F65728 | 1894 | de hal vanaf de zuidkant, kokergording van dichtbij | standpunt `F65728`; restfout gemiddeld 8,5 px; bij #30 en #31 opnieuw geijkt met de lage kap en de kolommen erbij |
 | RAN F45949 | 1895 | de noordkant tot de kopgevel | standpunt `F45949`; restfout 7,1 px (grootste 0,10 m) |
 | RAN GN166 | 25-2-1944 | open kap na het bombardement: gordingen, strippen, spanslot | alleen welke onderdelen er zaten: het ijzer is verbogen |
 
