@@ -85,9 +85,9 @@ def tweelicht(B, st, o, lagen=()):
         zij = sorted(((x + s * (stijl + 2 * licht), basis), (x + s * buiten, basis)))
         for p, q in [*zip(boog, boog[1:]), zij]:
             B.vlak("baksteen", [st.p(*p, d), st.p(*q, d), st.p(q[0], max(q[1], boven(q[0], r)), d), st.p(p[0], max(p[1], boven(p[0], r)), d)])
+        for p, q in zip(boog, boog[1:]):            # de onderkant van het boogje
+            B.vlak("baksteen", [st.p(*p, glas), st.p(*q, glas), st.p(*q, d), st.p(*p, d)])
         if vol:
-            for p, q in zip(boog, boog[1:]):
-                B.vlak("baksteen", [st.p(*p, glas), st.p(*q, glas), st.p(*q, d), st.p(*p, d)])
             a = min(eind, math.asin(min(1, (licht + stap) / (ry + .15))))       # de boogjes raken elkaar boven het zuiltje
             boogstenen(B, st, m, cy, ry, .15, (-a, a), [(-.075 / ry, .075 / ry)], d=d)
     B.vlak("baksteen", [st.p(x - stijl, basis, d), st.p(x + stijl, basis, d), st.p(x + stijl, boven(x + stijl, r), d), st.p(x - stijl, boven(x - stijl, r), d)])

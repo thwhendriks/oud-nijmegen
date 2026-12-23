@@ -968,7 +968,7 @@ def perronzijde(B, D, stramien):
     gevel(B, sg, "baksteen", u0, u1, zw, z0, opr, band)
     xh, zh = ach["hoekpinakel_binnen_x_m"], ach["hoekpinakel_voet_m"]
     for u in (u0, u1):
-        B.sdoos(sg, "baksteen", u - 0.01, u + 0.01, zw, zh, -ach["voorsprong_m"], 0, rug=True)
+        B.sdoos(sg, "baksteen", u - 0.01, u + 0.01, zw, zh, -ach["voorsprong_m"], -0.002, rug=True)
     zd = ach["raam_dorpel_m"]
     deur = _balkondeur(B, sg, 0, ach["raam_breedte_m"], zd, ach["raam_geboorte_m"])
     nissen = _nissen(0, ach["nis_voet_m"], ach["nissen"])
@@ -1036,11 +1036,12 @@ def perronzijde(B, D, stramien):
         f, dz = pv["fries"], pv.get("peil_m", 0.0)
         zf = f["voet_m"] + dz
         uc, half = -pv["assen_voor_m"][1], pv["topgevel_breedte_m"] / 2
-        gevel(B, st, "baksteen", -x1, -x0, zw, zf, ops, penanten.banden(pb["speklagen_m"], p["speklaag_hoogte_m"]))
-        B.vlak("baksteen", [st.p(uc - half, zf), st.p(uc + half, zf), st.p(uc + half, zgp), st.p(uc - half, zgp)])
+        # onder het dakhuis loopt de muur door tot de goot; daarnaast houdt hij op onder het fries
+        for a, b, z in ((-x1, uc - half, zf), (uc - half, uc + half, zgp), (uc + half, -x0, zf)):
+            gevel(B, st, "baksteen", a, b, zw, z, ops, penanten.banden(pb["speklagen_m"], p["speklaag_hoogte_m"]))
         nissen = perronnissen(f["nissen_perron"])
         for a, b, e in ((-x1, uc - half, ("hoek", "recht")), (uc + half, -x0, ("recht", "hoek"))):
-            fries.goot(B, fries.naar_voren(st, f["diep_m"]), a, b, f, [q for q in nissen if a < q[0] < b], e, dz=dz, band=True)
+            fries.goot(B, fries.naar_voren(st, f["diep_m"]), a, b, f, [q for q in nissen if a < q[0] < b], e, dz=dz)
             lisenen(a, b, nissen, zf, f["diep_m"], penanten.banden(pb["speklagen_m"], p["speklaag_hoogte_m"]))
         a = pv["sierankers"]
         sierankers.rij(B, st, [-x for x in a["perron_x_m"]], [a["perron_midden_m"] + dz])     # in het vlak van het dakhuis

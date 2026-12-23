@@ -889,7 +889,8 @@ hoogte_goot_m = 12.0
 fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.17, rol_m = [12.02, 12.1], rol_uit_m = 0.28, bodem_m = 11.88, nissen_voor = [[-57.42, -54.97, 7], [-50.75, -48.33, 7]], nissen_eind = [11, 11, 11], nissen_perron = [[-57.1, -54.84, 7], [-50.44, -48.1, 7]], nissen_vleugel = [1.0, 13.9, 34] }
 # F6. Twee rijen ankers op de lisenen van de voorgevel: 959-3205 en F65726 (hoogte van het midden, zonder peil_m), A. eind: op welke
 # liseen van de eindgevel, en in welke rij (0 = onder, 1 = boven), uit 959-3207. perron: x en midden van de ankers boven de perronkap, uit 959-3206. B.
-sierankers = { midden_m = [6.0, 10.71], eind = [[1, 0], [1, 1], [2, 0], [2, 1]], perron_x_m = [-54.43, -51.04], perron_midden_m = 10.87 }
+# F8: perron_x_m staat symmetrisch om de as van het dakhuis, vrij van de lisenen ernaast. Op het blad: [-54.43, -51.04]; daar is het dakhuis 0,1 m breder en ligt het iets anders.
+sierankers = { midden_m = [6.0, 10.71], eind = [[1, 0], [1, 1], [2, 0], [2, 1]], perron_x_m = [-54.28, -51.2], perron_midden_m = 10.87 }
 hoogte_nok_m = 18.0
 dakhelling_graden = 60.7
 # A7.6. Bovenkant van de leien op de nok: 959-3207 (6,0 m boven de goot) en doorsnede PR op 959-3208 (17,9 m boven de grond). A.
@@ -1149,7 +1150,8 @@ hoogte_goot_m = 12.0
 fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.17, rol_m = [12.02, 12.1], rol_uit_m = 0.28, bodem_m = 11.88, nissen_voor = [[44.93, 47.35, 6], [51.59, 53.91, 6]], nissen_eind = [6, 9, 9], nissen_perron = [[44.8, 47.1, 7], [51.42, 53.73, 7]], nissen_vleugel = [1.0, 13.9, 34] }
 # F6. Twee rijen ankers op de lisenen van de voorgevel: 959-3205 en F65726 (hoogte van het midden, zonder peil_m), A. eind: op welke
 # liseen van de eindgevel, en in welke rij (0 = onder, 1 = boven), uit 959-3207. perron: x en midden van de ankers boven de perronkap, uit 959-3206. B.
-sierankers = { midden_m = [6.0, 10.71], eind = [[2, 1]], perron_x_m = [47.6, 50.85], perron_midden_m = 10.87 }
+# F8: perron_x_m staat symmetrisch om de as van het dakhuis, vrij van de lisenen ernaast. Op het blad: [47.6, 50.85]; daar is het dakhuis 0,1 m breder en ligt het iets anders.
+sierankers = { midden_m = [6.0, 10.71], eind = [[2, 1]], perron_x_m = [47.91, 50.99], perron_midden_m = 10.87 }
 hoogte_nok_m = 18.0
 dakhelling_graden = 60.7
 # A8.5. Zelfde dak als het zuidelijke hoekgebouw: 959-3207 (noordelijke eindgevel), 959-3208 (doorsnede PR) en 959-3205. A.
