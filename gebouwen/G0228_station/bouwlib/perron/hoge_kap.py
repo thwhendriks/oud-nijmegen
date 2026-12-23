@@ -9,9 +9,10 @@ from mathutils import Matrix
 
 from .ligging import Ligging
 from .spantvorm import Spantvorm, boog, omtrek_oost, omtrek_west, snij_lijn
-from .staal import Kader, rondje, strook, t_profiel, zet
+from .staal import Kader, rondje, strook, t_profiel, vereenvoudigd, zet
 
 STAP = 0.075        # grootste stap in de boog van een spant (rad): 6 mm pijl op R = 9,1 m
+STAP_WEB = 0.13     # idem in het webmodel: 19 mm pijl
 STAP_DAK = 0.03     # het dak is een glad vlak: 1 mm pijl
 
 
@@ -55,6 +56,15 @@ def spant(B, lig, sp):
 
 def _flenzen(k, sp, v):
     b, d, h, w = sp.m["flens_m"]
+    if getattr(k.B, "web", False):              # per flens een strip en de rug van de hoekstalen
+        zo = v.m["oor_hol_onder_z_m"]
+        k.band([sp.op(a, sp.Ru) for a in _hoeken(0, v.a_begin, STAP_WEB)], [(d, -b / 2), (d, b / 2)])
+        k.band([sp.op(a, sp.Ru) for a in _hoeken(0, sp.a_eind, STAP_WEB)], [(d, 0), (h, 0)])
+        k.band([sp.op(a, sp.Ri) for a in _hoeken(0, sp.a_raak, STAP_WEB)], [(0, -b / 2), (0, b / 2)])
+        k.band([sp.op(a, sp.Ri) for a in _hoeken(0, sp.a_raak, STAP_WEB)], [(-h, 0), (0, 0)])
+        k.band(vereenvoudigd([q for q in v.been[::-1] if q[1] > zo + 1e-6] + [(snij_lijn(v.been, zo), zo)] + [q for q in v.been[::-1] if q[1] < zo - 1e-6], 0.012),
+               [(0, -b / 2), (0, b / 2)])
+        return
     dik = 2 * d + sp.m["plaat_dik_m"]        # bij de knieplaat zit die plaat tussen de hoekstalen
     vak, voet = t_profiel(b, d, h, w), t_profiel(b, d, h, dik)
     k.veeg([sp.op(a, sp.Ru) for a in _hoeken(0, sp.a_eind)], vak)
@@ -98,7 +108,12 @@ def _vakwerk(B, k, sp):
                 p1, q1 = (p[0] + s * n[0], p[1] + s * n[1]), (q[0] + s * n[0], q[1] + s * n[1])
                 om.append((_op_cirkel(q1, p1, sp.c, eind[ra]), _op_cirkel(p1, q1, sp.c, eind[rb])))
             om = [om[0][0], om[0][1], om[1][1], om[1][0]]
+            if getattr(B, "web", False):
+                k.vel(om, kant * (c0 + dik), keer=kant < 0)
+                continue
             k.plaat(om, *sorted((kant * c0, kant * (c0 + dik))), rand=lambda u, w: {om.index(u), om.index(w)} in ({0, 1}, {2, 3}))
+    if getattr(B, "web", False):
+        return
     # de vulring op de kruising (rond 80 x 12 mm) zit tussen de twee staven en valt daar vrijwel achter weg: niet gebouwd
     w, dik = m["lasplaat_m"]
     for a in (sp.a5, sp.a3):
@@ -109,6 +124,10 @@ def _vakwerk(B, k, sp):
 def _knie(k, sp, v, omtrek):
     m = sp.m
     d = m["plaat_dik_m"] / 2
+    if getattr(k.B, "web", False):
+        k.vel(vereenvoudigd(omtrek, 0.02))
+        k.vel(vereenvoudigd(v.oor, 0.02))
+        return
 
     def vrij(p, q):
         """Een rand die niet onder een flens ligt."""
@@ -128,6 +147,10 @@ def _voet_west(k, sp, v):
     m = v.m
     z0 = m["been_onder_m"][1]
     d = sp.m["plaat_dik_m"] / 2 + 0.006
+    if getattr(k.B, "web", False):              # alleen de voet op de kolom
+        s0, s1, breed = m["onderflens_m"]
+        k.doos(s0, s1, z0, z0 + 0.010, -breed / 2, breed / 2, dicht=False)
+        return
     # strippen naast de plaat: daar komt de langsligger van de lichtband (C1.3) tegenaan
     (za, zb), (b0, b1) = m["strippen_z_m"], m["band_z_m"]
     for s0, s1 in m["strippen_s_m"]:
@@ -195,8 +218,10 @@ def _voet_oost(B, k, sp, v, kap):
 def _trekstang(B, k, sp):
     m = sp.m
     s, z = m["pen_m"]
-    fijn = B.detail >= 2 and not getattr(B, "web", False)
-    n = 8 if fijn else 6
+    if getattr(B, "web", False):
+        k.stang((s, z), (sp.half, z), m["trekstang_m"] / 2, 4)
+        return
+    n = 8 if B.detail >= 2 else 6
     vork, zeskant, sw = m["trekstang_kop_m"]
     r_oog, d_vork = m["vork_m"]
     hex_r = sw / math.sqrt(3)
@@ -230,6 +255,9 @@ def _spanslot(k, sp):
     z = sp.m["pen_m"][1]
     g = k.gedraaid(sp.half, z)
     w, h = bb / 2, hoog / 2
+    if getattr(k.B, "web", False):
+        k.doos(sp.half - lang / 2, sp.half + lang / 2, z - h, z + h, -w, w)
+        return
     acht = [(w, -sh / 2), (w, sh / 2), (w - 0.032, h), (0.032 - w, h), (-w, sh / 2), (-w, -sh / 2), (0.032 - w, -h), (w - 0.032, -h)]
     for kant in (-1, 1):
         g.plaat(acht, *sorted((kant * lang / 2, kant * (lang / 2 - bl))))
@@ -241,6 +269,9 @@ def _hangstang(B, k, sp, a, lang):
     pen = sp.pen_hang(a)
     half = m["hangplaat_m"] / 2 / sp.Ri
     d, r = 0.010, m["hangstang_m"] / 2
+    if getattr(B, "web", False):
+        k.stang(sp.op(a, sp.Ri), (pen[0], m["pen_m"][1]), r, 3)
+        return
     # hoekstaal 2 x 60 x 60 x 10 onder de binnenflens, met twee platen van 8 mm om de stang
     k.plaat([sp.op(a + half, sp.Ri), sp.op(a - half, sp.Ri), sp.op(a - half, sp.Ri - d), sp.op(a + half, sp.Ri - d)], -0.060, 0.060)
     onder = boog(pen, 0.036, math.radians(105), math.radians(255), 3)
@@ -308,9 +339,14 @@ def _gording(B, k, g, flens, vorm, vak, kanten):
     eind = {"vak": vak - plaat, "noord": g["noord_m"][2], "zuid": g["zuid_m"][1]}[vorm]
     onder, boven = -H / 2, H / 2
     lijn = lambda z: [(kant * plaat, z), (kant * eind, z)]
-    pr = t_profiel(b, d, h, w)
-    k.veeg(lijn(boven), [(-n * kant, c) for n, c in pr])
-    k.veeg(lijn(onder), [(n * kant, c) for n, c in pr])
+    web = getattr(B, "web", False)
+    if web:                                      # de flenzen als strip, met de normaal naar beneden
+        for z in (boven - d, onder):
+            k.band(lijn(z)[::kant], [(0, b / 2), (0, -b / 2)])
+    else:
+        pr = t_profiel(b, d, h, w)
+        k.veeg(lijn(boven), [(-n * kant, c) for n, c in pr])
+        k.veeg(lijn(onder), [(n * kant, c) for n, c in pr])
     # knopen: om en om boven en onder, met een stijl op een kwart, de helft en driekwart
     e, st = g["eerste_knoop_m"], g["knoop_m"]
     halve = [(e + i * st, i % 2 == 0) for i in range(9)]                          # 0,211 tot 2,451
@@ -327,12 +363,14 @@ def _gording(B, k, g, flens, vorm, vak, kanten):
             slot = [(ln + (kwart - e - 8 * st) + i * st, i % 2 == 0) for i in range(7)]
             groepen, stijlen = [(halve, True), (rest, False), (m, False), (slot, True)], [kwart, midden, ln]
     zn = H / 2 - g["nagel_m"]
-    web = getattr(B, "web", False)
     for knopen, zwaar in groepen:
         for i, ((a0, t0), (a1, t1)) in enumerate(zip(knopen, knopen[1:])):
             p, q = (kant * a0, zn if t0 else -zn), (kant * a1, zn if t1 else -zn)
             zij = 1 if i % 2 else -1
             br, dk = g["hoekstaal_m"] if zwaar else g["licht_m"]
+            if web:
+                k.strip(p, q, br, zij * w / 2, zij * w / 2, enkel=True)
+                continue
             if zwaar and i % 2:
                 k.hoekstaal(p, q, br, dk, zij * w / 2, zij)
             else:
@@ -345,13 +383,16 @@ def _gording(B, k, g, flens, vorm, vak, kanten):
                 k.plaat([(kant * (a - b1), z1), (kant * (a + b1), z1), (kant * (a + 0.060), z0), (kant * (a - 0.060), z0)], -w / 2, w / 2, rand=False)
     bs, ds = g["stijl_plaat_m"]
     for a in stijlen:
+        if web:
+            k.vel([(a - bs / 2, onder), (a + bs / 2, onder), (a + bs / 2, boven), (a - bs / 2, boven)])
+            continue
         k.doos(a - bs / 2, a + bs / 2, onder + d, boven - d, -ds / 2, ds / 2, dicht=False)
         for c in kanten:
             k.doos(a - 0.009, a + 0.009, onder + d, boven - d, c * ds / 2, c * (ds / 2 + g["stijl_been_m"]), dicht=False)
     # aansluitingen: plaat en hoekstalen aan het spant, en aan de gevel van het bijgebouw een plaat met ankers
     ap = g["aansluitplaat_m"]
     einden = [(kant * plaat, kant)] + ([(eind, -1)] if vorm == "vak" else [])
-    for a, r in einden:
+    for a, r in () if web else einden:
         for lang, c in ((ap, 0.011), (0.008, 0.076), (0.065, 0.019)):
             # zonder de kant tegen het spant en zonder de boven- en onderkant tegen de flenzen
             k.plaat([(a, onder + d), (a + r * lang, onder + d), (a + r * lang, boven - d), (a, boven - d)], -c, c,
@@ -375,19 +416,21 @@ def _koppelstrippen(kk, sp, ko, g):
     breed, sd = ko["strip_m"]
     w = g["stijl_plaat_m"][1] / 2
     for naam, k in kk.items():
+        web = getattr(k.B, "web", False)
+
         def stuk(a, richting):
             """Schetsplaat aan de gording op hoek a, in de richting +1 = naar het midden. Geeft het eind van de strip."""
             t = (math.cos(a) * richting, math.sin(a) * richting)       # raaklijn aan de boog
             m = sp.op(a, sp.R)
             p0 = (m[0] + t[0] * w, m[1] + t[1] * w)
             p1 = (m[0] + t[0] * lang, m[1] + t[1] * lang)
-            k.strip(p0, p1, hoog, -dik / 2, dik / 2, koppen=False)
+            k.strip(p0, p1, hoog, -dik / 2, dik / 2, enkel=web)
             f = lang - ko["overlap_m"]
             return (m[0] + t[0] * f, m[1] + t[1] * f)
         p, q = stuk(sp.a3, 1), stuk(sp.a5, -1)
-        k.strip(p, q, breed, dik / 2, dik / 2 + sd)
+        k.strip(p, q, breed, dik / 2, dik / 2 + sd, enkel=web)
         r = stuk(sp.a5, 1)
-        k.strip(r, (sp.half, r[1]), breed, dik / 2, dik / 2 + sd)      # tot het midden; de andere helft komt van de andere kant
+        k.strip(r, (sp.half, r[1]), breed, dik / 2, dik / 2 + sd, enkel=web)      # tot het midden; de andere helft komt van de andere kant
 
 
 # ---------------------------------------------------------------- dak en goten

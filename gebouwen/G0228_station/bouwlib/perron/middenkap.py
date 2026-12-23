@@ -19,7 +19,7 @@ from .lage_kap import LageKap
 from .lichtband import Vak, hoek
 from .ligging import Ligging
 from .spantvorm import Spantvorm, _bovenrand, _onderrand, boog
-from .staal import Kader, knip, met_gat, rondje, strook, t_profiel, zet
+from .staal import Kader, knip, met_gat, rondje, strook, t_profiel, vereenvoudigd, zet
 
 
 def samen(basis, eigen):
@@ -172,10 +172,11 @@ class MiddenVak(Vak):
         n = ((q[1] - p[1]) / lang * -hd, -(q[0] - p[0]) / lang * -hd)
         for u in m["stoel_u_m"] + [2 * self.midden - v for v in m["stoel_u_m"][::-1]]:
             kant = 1 if u < self.midden else -1
-            d.plaat(om, u - dik, u + dik, rand=not self.licht)
-            d.doos(c0, c1, z1, z1 + cd, u - breed / 2, u + breed / 2)
             if self.licht:
+                d.vel(om, u)
                 continue
+            d.plaat(om, u - dik, u + dik)
+            d.doos(c0, c1, z1, z1 + cd, u - breed / 2, u + breed / 2)
             d.doos(c1 - cd, c1, z1 + cd - lip, z1, u - breed / 2, u + breed / 2)
             w = dik + cd
             d.plaat([(om[0][0], z1 + cd), (c1 - 0.005, z1 + cd), (c1 - 0.040, z1 + staand), (om[0][0], z1 + staand)], u - w, u + w)
@@ -189,6 +190,9 @@ class MiddenVak(Vak):
         s, h = sp.op(a, self.dak_r - 0.001)
         langs, naar = (math.cos(a), math.sin(a)), (math.sin(a), -math.cos(a))
         w = (-s, h)
+        if self.licht:
+            d.band([w, (w[0] - langs[0] * been, w[1] + langs[1] * been)], [(0, 0.10), (0, self.lang - 0.10)])
+            return
         self.lengte(hoek(w, (w[0] - langs[0] * been, w[1] + langs[1] * been), (w[0] - naar[0] * been, w[1] + naar[1] * been), hd), 0.10, self.lang - 0.10)
 
     def vakwerk(self):
@@ -208,9 +212,10 @@ class MiddenVak(Vak):
                 om = _links_van(om, p[0], -1)
             if i < len(knopen) - 2:
                 om = _links_van(om, q[0], 1)
-            k.plaat(om, -c, -c + dik, rand=lambda a, b: abs(a[0] - b[0]) > 1e-6)
             if self.licht:
+                k.vel(om, -c, keer=True)
                 continue
+            k.plaat(om, -c, -c + dik, rand=lambda a, b: abs(a[0] - b[0]) > 1e-6)
             over = (rand - m["nagel_m"]) / abs(e[1]) + 0.010      # tot de rand van de hoekstalen
             half = been / 2
             for v, keer in ((half, False), (half - dik, True)):
@@ -224,7 +229,8 @@ class MiddenVak(Vak):
         m = self.m
         lijn = [tuple(q) for q in m["dorpel_m"]]
         if self.licht:
-            lijn = [lijn[0], lijn[1], lijn[-1]]
+            self.d.band([lijn[0], lijn[1], lijn[-1]], [(0, 0), (0, self.lang)])
+            return
         self.lengte(strook(lijn, m["dorpel_dik_m"]), 0, self.lang)
 
 
@@ -253,11 +259,11 @@ def langsliggers(B, kap):
 
 # ---------------------------------------------------------------- bedekking en goten
 
-def _daklijn(kap, r):
+def _daklijn(kap, r, n=30):
     """Boog op straal r over de hele breedte, in (y, h); de rand is haaks op het dak afgesneden boven de goot."""
     sp, dek = kap.sp, kap.t["dek"]
     a = sp.west.a_begin
-    n = 14 if kap.web else 30
+    n = min(n, 14) if kap.web else n
     c, s = math.cos(a), math.sin(a)
     # langs de raaklijn verder tot de onderkant op rand_s_m boven de goot ligt
     t = (sp.op(a, dek["onder_r_m"])[0] - dek["rand_s_m"]) / c
@@ -294,7 +300,8 @@ def dak(B, kap):
     B.vorm("midden_spantkap")
     v = Kader(B, (0, 0, 0), (0, 1, 0), (0, 0, 1), (1, 0, 0))
     if kap.web:
-        v.plaat(top + voet[::-1], -tussen / 2, tussen / 2, "zink", rand=lambda p, q: p in top or q in top)
+        # dezelfde verdeling als het dak: dan ligt de strip er overal 30 mm boven en steekt het dak er niet doorheen
+        v.band(_daklijn(kap, ru + dek["golf_diep_m"] + 0.030, 14), [(0, breed / 2), (0, -breed / 2)], "zink")
     else:
         binnen = _daklijn(kap, ru + hoog - dik)
         v.plaat(top + binnen[::-1], -breed / 2, breed / 2, "zink")
@@ -430,7 +437,14 @@ def _karbeel(B, m):
     naad, flens = l1 - 0.278, 0.275
     hol = [m.hart(u1 - 0.030 - 0.090 * (1 - math.cos(a)), v - 0.065 - 0.090 * math.sin(a)) for a in (math.pi * i / 6 for i in range(4))]
     om = [op(naad, -1), op(naad, 1), m.hart(u1, v), m.hart(u1, v - 0.035)] + hol + [m.hart(u2, -v)]
-    D.plaat(om, -dik, dik, rand=lambda p, q: p in hol or q in hol)
+    if not m.web:
+        D.plaat(om, -dik, dik, rand=lambda p, q: p in hol or q in hol)
+    if m.web:
+        D.vel(vereenvoudigd(om, 0.012))
+        D.band([m.hart(u1, v), op(begin, 1)], [(0, -b / 2), (0, b / 2)])
+        D.band([op(flens, -1), m.hart(u2, -v)], [(0, b / 2), (0, -b / 2)])
+        lage_kap._boogschoor(B, m)
+        return
     pr = t_profiel(b, fd, lijf, w)
     D.veeg([op(begin, 1), m.hart(u1, v)], [(-n, c) for n, c in pr], kop1=True)
     D.veeg([op(flens, -1), m.hart(u2, -v)], pr, kop1=True)

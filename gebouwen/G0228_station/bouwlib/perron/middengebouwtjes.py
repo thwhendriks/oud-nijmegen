@@ -83,13 +83,23 @@ def _kroon(B, lig, d, omtrek, vloer, simpel=False):
     P.vlak([(x, y, 1.0) for x, y in vloer], HARD)                         # sluit de opening in het perron onder het gebouwtje af
 
 
+class _Voorkant(Kader):
+    """Voor het webmodel: van het houtwerk in een opening alleen de voorkant."""
+
+    def __init__(self, K):
+        self.__dict__.update(K.__dict__)
+
+    def doos(self, a0, a1, b0, b1, c0, c1, mat=None, dicht=True):
+        self.vel([(a0, b0), (a1, b0), (a1, b1), (a0, b1)], max(c0, c1), mat)
+
+
 class Gebouw:
     """Bakstenen gebouwtje met lisenen op de hoeken, banden van lichte steen en rondboogvensters."""
 
     def __init__(self, B, lig, d, g):
         self.B, self.lig, self.d, self.g, self.r = B, lig, d, g, d["raam"]
         self.web = getattr(B, "web", False)
-        self.n = 10 if self.web else 24
+        self.n = 8 if self.web else 24
         self.kruin = d["lijst_m"][0][1]
 
     def bouw(self):
@@ -162,7 +172,7 @@ class Gebouw:
             a = grens[i] + math.copysign(breed, naar - grens[i])
             _blok(K, *sorted((grens[i], a)), boven, d["blok_m"][1], u, LICHT)
         for hart, s in openingen:
-            self.opening(K, hart, soorten[s])
+            self.opening(_Voorkant(K) if self.web else K, hart, soorten[s])
 
     # --- vensters en deuren ---------------------------------------------------------------------------------------------
 
@@ -208,7 +218,8 @@ class Gebouw:
         buiten, binnen = _boog(hart, h, r, self.n), _boog(hart, h, r - breed, self.n)
         for (p, q), (s, t) in zip(zip(buiten, buiten[1:]), zip(binnen, binnen[1:])):
             K.vlak([(*s, c1), (*p, c1), (*q, c1), (*t, c1)], mat)
-            K.vlak([(*s, c0), (*s, c1), (*t, c1), (*t, c0)], mat)
+            if not self.web:
+                K.vlak([(*s, c0), (*s, c1), (*t, c1), (*t, c0)], mat)
 
     def draairaam(self, K, a, c, h0, h1, c0, c1, ma, mc):
         """Eén raam; ma en mc zeggen of die kant tegen het midden zit."""
@@ -283,7 +294,7 @@ def _seinhuis(B, lig, d):
             gaten.append((n / 2 + deur[0], deur[1], 0.98, h1, 0))
         _muurvlak(K, 0, n, d["voet_m"], kruin, gaten, 0.17, 1)
         for a, b, r in ramen:
-            _raam(K, d, a, b, h0, h1, r)
+            _raam(_Voorkant(K) if web else K, d, a, b, h0, h1, r)
         randen = sorted((a - b / 2, a + b / 2, o) for a, b, o, *_ in gaten)
         for b0, b1, u, mat in ((d["voet_m"], *d["plint_m"], HARD), (*d["dorpelband_m"], LICHT), (*d["impost_m"], LICHT)):
             a, v = 0.0, 0.4142                                            # verstek op de hoeken van 135 graden
@@ -294,7 +305,7 @@ def _seinhuis(B, lig, d):
             _blok(K, a, n, b0, b1, u, mat, v, 0.4142)
         if deur:
             a, b = n / 2 + deur[0], deur[1]
-            _raam(K, d, a, b, 2.05, h1, 2)
+            _raam(_Voorkant(K) if web else K, d, a, b, 2.05, h1, 2)
             K.doos(a - b / 2, a + b / 2, 1.0, 2.05, -0.16, -0.12, "deur", dicht=False)
 
 

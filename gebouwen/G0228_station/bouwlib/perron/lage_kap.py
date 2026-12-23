@@ -14,7 +14,7 @@ from mathutils import Matrix
 
 from . import stijlwand
 from .ligging import Ligging
-from .staal import Kader, knip, met_gat, rondje, strook, t_profiel, zet
+from .staal import Kader, knip, met_gat, rondje, strook, t_profiel, vereenvoudigd, zet
 
 STAP = 0.1          # stap in de boog van het dak (rad): 5 mm pijl op R = 4,3 m
 
@@ -151,6 +151,10 @@ def _luifel_kader(B, m, u):
 
 def _flens(k, x0, x1, b0, b1, maat, kop=False):
     """Boven- en onderflens van een gording."""
+    if getattr(k.B, "web", False):
+        for b in (b1 - maat[1], b0):
+            k.band([(x0, b), (x1, b)], [(0, maat[0] / 2), (0, -maat[0] / 2)])
+        return
     pr = t_profiel(*maat)
     k.veeg([(x0, b1), (x1, b1)], [(-n, c) for n, c in pr], kop0=kop, kop1=kop)
     k.veeg([(x0, b0), (x1, b0)], pr, kop0=kop, kop1=kop)
@@ -316,6 +320,13 @@ def _karbeel(B, m):
     hol = [m.hart(u1 - 0.030 - 0.090 * (1 - math.cos(a)), v - 0.065 - 0.090 * math.sin(a)) for a in (math.pi * i / 6 for i in range(4))]
     om = land[::-1] + [(land[0][0], top), (0, top), m.hart(u1, v), m.hart(u1, v - 0.035)] + hol + [m.hart(u2, -v)]
     om += [m.hart((d1 + 0.02), -v), (d1, land[-1][1])]
+    if m.web:                                   # de plaat en de twee flenzen als losse vlakken
+        D.vel(vereenvoudigd(om, 0.012))
+        D.band([m.hart(u1, v), (0, top), (land[0][0], top)], [(0, -b / 2), (0, b / 2)])
+        D.band([m.hart(d1 + 0.02, -v), m.hart(u2, -v)], [(0, b / 2), (0, -b / 2)])
+        draagstel(B, m)
+        _boogschoor(B, m)
+        return
     D.plaat(om, -dik, dik, rand=lambda p, q: p in hol or q in hol or (p in land and q in land))
     pr = t_profiel(b, fd, lijf, w)
     D.veeg([(land[0][0], top), (0, top), m.hart(u1, v)], [(-n, c) for n, c in pr], kop0=True, kop1=True)
@@ -352,13 +363,14 @@ def _boogschoor(B, m):
     s, v, D = m.t["boogschoor"], m.t["karbeel"]["hoog_m"] / 2, m.D
     R, (md, mh) = s["straal_m"], s["middelpunt_m"]
     eind, knik = math.radians(s["hoek_graden"]), math.radians(s["hoekstaal_tot_graden"])
-    n = 5 if m.web else 9
+    n = 4 if m.web else 9
     p = lambda a, r: (md - r * math.cos(a), mh + r * math.sin(a))
     v0, v1, h0, h1, vd = s["voet_m"]
     onder = p(0, R)[0]                          # buitenkant van de flens onderaan; tot op de console loopt hij recht door
     boog = [(onder, h0)] + [p(knik * i / n, R) for i in range(n + 1)]
-    D.veeg(boog, t_profiel(*s["flens_m"]), kop0=True, kop1=True)
-    D.plaat([p(a, r) for a, r in ((knik, R), (eind, R), (eind, R + s["strip_dik_m"]), (knik, R + s["strip_dik_m"]))], -s["flens_m"][0] / 2, s["flens_m"][0] / 2)
+    if not m.web:
+        D.veeg(boog, t_profiel(*s["flens_m"]), kop0=True, kop1=True)
+        D.plaat([p(a, r) for a, r in ((knik, R), (eind, R), (eind, R + s["strip_dik_m"]), (knik, R + s["strip_dik_m"]))], -s["flens_m"][0] / 2, s["flens_m"][0] / 2)
     # plaat: boven stopt hij tegen het karbeel, onder tegen de kolom
     Rp, langs = s["plaat_r_m"], [tuple(q) for q in s["plaat_kolom_m"]]
     grens = lambda q: m.h0 + q[0] * math.tan(m.helling) - (v + 0.006) / math.cos(m.helling)
@@ -368,6 +380,12 @@ def _boogschoor(B, m):
     flens = [p(knik * i / n, R + 0.004) for i in range(n + 1)] + [p(eind, R + 0.004)]
     laatste = flens[-1]
     om = [(onder - 0.004, langs[-1][1])] + flens + [(laatste[0], grens(laatste))] + buiten[::-1] + langs
+    if m.web:
+        D.vel(om)
+        D.band(boog + [p(eind, R)], [(0, s["flens_m"][0] / 2), (0, -s["flens_m"][0] / 2)])
+        q, r, br, einde, _ = s["schoor_m"]
+        D.strip(q, (r[0], grens(r)), br, -0.010, 0.010)
+        return
     D.plaat(om, -0.004, 0.004, rand=lambda q, r: q in buiten and r in buiten)
     # voet op de consoleknop
     k = s["voet_hoek_m"]

@@ -80,11 +80,18 @@ class Vak:
     def lengte(self, omtrek, u0, u1, mat=None, rand=True):
         self.d.plaat(omtrek, u0, u1, mat, rand, voor=False, achter=False)
 
+    def vlakte(self, u0, u1, z0, z1, c):
+        """Rechthoek zonder dikte op c, met de normaal van het hart van de rij af (webmodel)."""
+        self.k.vel([(u0, z0), (u1, z0), (u1, z1), (u0, z1)], c, keer=c < 0)
+
     def randen(self):
         m, c = self.m, self.m["rand_uit_hart_m"]
         u0 = m["eindstijl_hal_m"][0]
         for kant, (been, dik) in ((1, m["rand_spoor_m"]), (-1, m["rand_hal_m"])):
             for z, op in ((self.z0, 1), (self.z1, -1)):
+                if self.licht:                                  # alleen het staande been
+                    self.vlakte(u0, self.lang - u0, z, z + op * been, kant * (c + dik))
+                    continue
                 self.lengte(hoek((kant * c, z), (kant * (c + been), z), (kant * c, z + op * been), dik), u0, self.lang - u0)
 
     def koker(self):
@@ -121,6 +128,9 @@ class Vak:
         def paar(a0, a1, b0, b1, keer):
             f = (lambda u: self.lang - u) if keer else (lambda u: u)
             for (p, q, r, s, kant) in ((a0, a1, c0, c1, 1), (b0, b1, d0, d1, -1)):
+                if self.licht:
+                    self.vlakte(f(p), f(q), z0, z1, kant * s)
+                    continue
                 self.staand(f(p), f(q), kant * r, kant * s, z0, z1)
                 om = hoek((f(w), kant * s), (f(w + been), kant * s), (f(w), kant * (s + been)), dik)
                 self.staand_om(om, z0, z1)
@@ -128,6 +138,9 @@ class Vak:
         paar(u0, self.lang - self.openingen[-1][1], h0, self.lang - self.boven[-1], True)
         b, c0, c1 = m["middenstijl_m"]
         for (_, p), (q, _) in zip(self.openingen, self.openingen[1:]):
+            if self.licht:
+                self.vlakte((p + q - b) / 2, (p + q + b) / 2, z0, z1, c1)
+                continue
             self.staand((p + q - b) / 2, (p + q + b) / 2, c0, c1, z0, z1)
 
     def staand(self, u0, u1, c0, c1, z0, z1, mat=None):
@@ -147,11 +160,11 @@ class Vak:
         lang, kort, dik = m["raam_hoekstaal_m"]
         b, ds = m["raam_strip_m"]
         c = m["rand_uit_hart_m"] + m["rand_spoor_m"][1] + ds         # rug van het hoekstaal
-        for z, op in ((z0, -1), (z1, 1)):
-            self.lengte(hoek((c, z), (c + kort, z), (c, z + op * lang), dik), u0, u1)
-        for u, op in ((u0, -1), (u1, 1)):
-            self.staand_om(hoek((u, c), (u, c + kort), (u + op * lang, c), dik), z0, z1)
         if not self.licht:
+            for z, op in ((z0, -1), (z1, 1)):
+                self.lengte(hoek((c, z), (c + kort, z), (c, z + op * lang), dik), u0, u1)
+            for u, op in ((u0, -1), (u1, 1)):
+                self.staand_om(hoek((u, c), (u, c + kort), (u + op * lang, c), dik), z0, z1)
             k.vlak([(u0, z0, m["glas_c_m"]), (u1, z0, m["glas_c_m"]), (u1, z1, m["glas_c_m"]), (u0, z1, m["glas_c_m"])], "kapglas")
         # ruitroeden: aan de halkant op volle breedte, naar de spoorkant spits door de stopverf
         breed, diep = m["roede_m"]
@@ -169,6 +182,11 @@ class Vak:
         for i in range(1, nu + nz):
             # x + z = i s, en gespiegeld x - z = i s - h
             xa, xb = max(0, i * s - h), min(w, i * s)
+            if self.licht:                                              # per roede één plat vlak, breder omdat hij geen diepte heeft
+                half = breed * 1.05
+                for zz, op in ((z0 + i * s, -1), (z1 - i * s, 1)):
+                    k.vel([(u0 + xa - half, zz + op * xa), (u0 + xb - half, zz + op * xb), (u0 + xb + half, zz + op * xb), (u0 + xa + half, zz + op * xa)], r)
+                continue
             k.veeg([(u0 + xa, z0 + i * s - xa), (u0 + xb, z0 + i * s - xb)], profiel)
             k.veeg([(u0 + xa, z1 - i * s + xa), (u0 + xb, z1 - i * s + xb)], profiel)
 
@@ -197,6 +215,9 @@ class Vak:
             u0, u1 = op(ro), op(rb)
             strip = (i if (p[0] + q[0]) / 2 < self.midden else i + 1) % 2 == 0
             dik = ds if strip else dh
+            if self.licht:
+                k.vel([(u0 - w, ro), (u0 + w, ro), (u1 + w, rb), (u1 - w, rb)], -c - dik, keer=True)
+                continue
             k.plaat([(u0 - w, ro), (u0 + w, ro), (u1 + w, rb), (u1 - w, rb)], -c - dik, -c,
                     rand=lambda r, s: abs(r[1] - s[1]) > 1e-6)
             if not strip:

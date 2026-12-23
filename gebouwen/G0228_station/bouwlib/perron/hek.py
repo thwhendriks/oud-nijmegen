@@ -150,7 +150,7 @@ class Hek:
         """Halve ring om de stijl op a, aan de kant van het vak, met de twee oren waarmee hij aan de stijl zit."""
         h = self.h
         (r0, r1, diep), (dik, breed) = h["ring_m"], h["strip_m"]
-        r, hart, n = (r0 + r1) / 2, self.H - diep, 4 if self.web else 8
+        r, hart, n = (r0 + r1) / 2, self.H - diep, 3 if self.web else 8
         voet = h["stijl_m"] / 2 + dik / 2
         w0 = math.acos(voet / r)
         boog = [(a + kant * r * math.cos(w), hart + r * math.sin(w)) for w in (w0 - 2 * w0 * i / n for i in range(n + 1))]
@@ -169,7 +169,7 @@ class Hek:
         return [(-dik / 2, -breed / 2), (dik / 2, -breed / 2), (dik / 2, breed / 2), (-dik / 2, breed / 2)]
 
     def dun(self, K, p, q):
-        """Strip in het webmodel: alleen de twee vlakken die je van voren ziet, iets breder dan in het echt."""
+        """Strip in het webmodel: één vlak, van twee kanten te zien en iets breder dan in het echt."""
         if isinstance(K, Padkader) and abs(q[0] - p[0]) > 0.15:           # in een ruime bocht in twee stukken
             m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
             self.dun(K, p, m)
@@ -178,7 +178,7 @@ class Hek:
         d = math.dist(p, q)
         n = (-(q[1] - p[1]) / d * 0.004, (q[0] - p[0]) / d * 0.004)
         om = [(p[0] - n[0], p[1] - n[1]), (q[0] - n[0], q[1] - n[1]), (q[0] + n[0], q[1] + n[1]), (p[0] + n[0], p[1] + n[1])]
-        K.plaat(om, 0, 0, rand=False)
+        K.vel(om)
 
     def vak(self, K, b, spijl=False):
         """Een vak van breedte b tussen twee stijlen op a = 0 en a = b. Naast een hoek staat nog een spijl in de beugel."""
@@ -347,7 +347,7 @@ def regelprofiel(c0, dik, u, o):
 def railprofiel(leuning, web):
     hout = leuning["hout_m"]
     if web:
-        return [(-0.033, -0.073), (0.033, -0.073), (0.033, -0.012), (0.018, 0.0), (-0.018, 0.0), (-0.033, -0.012)], None
+        return [(-0.033, -0.073), (0.033, -0.073), (0.029, 0.0), (-0.029, 0.0)], None
     w, boven, onder = leuning["strip_m"]
     boven = max(boven, hout[-1][1]) + 0.0001                             # de strip ligt verzonken in het hout
     return ([(c, -h) for c, h in hout] + [(-c, -h) for c, h in hout[::-1]],
