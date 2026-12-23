@@ -1921,3 +1921,40 @@ hoogte van de verlaagde band, de helling en het begin van de daling aan de tuink
 tegels. Getest op detail 0, 1 en 2; alle taken van E samen 297.910 driehoeken, het webmodel 249.211.
 
 Gezien, niet verwerkt: op beide foto's staat in de bocht naar de Spoorstraat een lage paal met een bord. Die hoort bij #73.
+
+### #124 en #125 · Bronnenonderzoek naar de tram (Claude Code, 22-12-2026)
+
+Alleen onderzoek, het model is niet veranderd. Uitkomst in [E4.3](boom/E_omgeving/E4_tram/E4.3_remise_stoomtram.md) en het nieuwe dossier
+[E4.4](boom/E_omgeving/E4_tram/E4.4_tramlijnen_en_halte.md).
+
+| Vraag | Antwoord | Betr. |
+|---|---|---|
+| Wanneer is de remise van de stoomtram gesloopt? | 1898, verplaatst naar de Van Diemerbroeckstraat | B |
+| Stond het bureau er in de jaren dertig nog? | nee, daar ligt de rijbaan; het sloopjaar is niet gevonden | B |
+| Welke lijnen reden er in 1935-1939? | stadstram lijn 1 (St. Anna - Hengstdal) en de M.B.S. | B |
+| Was het schuine spoor nog in dienst? | geen vaste lijn, wel in gebruik: in 1938 staat er een tram (F33104) | B |
+| Wat staat er op het bord van GN5835? | lijn 1, Keizer Karelplein, Groesbeekscheweg, St. Annastraat, Sportterreinen | A |
+| Welke palen stonden er bij de halte? | twee gelijke haltepalen en een laag wit zuiltje, teruggerekend uit GN5834 en GN5835 | B |
+
+**Nieuw gezien.** Langs het zuidplantsoen ligt op 809779 en F58063 een spoor van de M.B.S. dat niet in het model zit. De ligging staat in
+[E4.1](boom/E_omgeving/E4_tram/E4.1_sporen_en_bovenleiding.md).
+
+**Tegenspraak tussen bronnen.** De tramsite laat de remise in 1898 wijken voor het nieuwe station, maar dat was in 1894 al klaar. De M.B.S. zou in
+1936 tot het wachtlokaal zijn doorgetrokken, terwijl RAN de foto's met dat spoor in 1935 dateert.
+
+**Niet gevonden.** Een dienstregeling uit 1935-1939 en een oorspronkelijk stuk (raadsverslag, krant) over de sloop in 1898.
+
+### #140 · Haltepalen en borden bij de tramhalte (Claude Code, 23-12-2026)
+
+Op de twee eilandjes staan nu de haltepalen van lijn 1 en het witte zuiltje. Bij deze taak hoort geen tekening: de foto's GN5835 (1935), GN5834 (1938),
+F93148 en F33104 zijn de bron.
+
+- **Paal en bord:** paal van 2,9 m met een liggende trommel en een bord van 0,51 bij 0,70 m. Op het noordelijke bord staat de tekst van GN5835, met de regels
+  op de gemeten plaats. De letters zijn vlakken, geen foto.
+- **Zuiltje:** 1,6 m hoog, 0,38 m dik, met een ring op 1,17 m.
+- **Bijgestuurd:** het dossier gaf 2,7 tot 3,2 m voor de palen. De lengte van zes mensen op GN5834 en de afstand op GN5835 brengen beide foto's op 2,9 m.
+  Het bord wordt daardoor kleiner dan eerst gemeten (0,56 bij 0,78 m).
+- **Toets:** naast GN5835 en GN5834 gelegd. De noordelijke paal staat op GN5835 0,1 m naast en 0,15 m onder de paal op de foto: het model neemt het
+  midden tussen de ligging op de foto's en de afstand tot de punt van het eilandje. Afstand van de palen tot het hart van het dichtstbijzijnde spoor: 1,69 en 1,91 m.
+- **Aannames (C):** het zuidelijke bord heeft alleen een pijl, want de tekst is niet te lezen. De achterkant van de borden is leeg. De kleuren zijn een keuze.
+- **Omvang:** ca. 1.500 driehoeken.
