@@ -600,6 +600,53 @@ penanten, met een krulleuning, en vijf losse op de loketassen, met een houten le
 - **Andere bestanden:** `plaatskaartenbureau/__init__.py` (de hekken als instanties plaatsen).
 - 5.768 driehoeken in de kijker (budget 8.000).
 
+## 23 december 2026 · Claude (Claude Code) · B2 wachtkamer 3e klasse (issue 75)
+
+**Standpunt.** De camera van F33162 is opgelost uit 959-3203 met 81 vergelijkingen (zuilen, deuren, balken,
+buffet, ronde wand). Grootste afwijking 5 px op 2787. De foto is dus zeker deze zaal: vier zuilen, drie
+deuren, buffet en wenteltrap vallen op de getekende plek. Daarna zijn perronwand en noordwand
+rechtgetrokken en afgelezen. Alle maten staan in `interieur.toml` [wachtkamer] en [buffet].
+
+**Veranderd**
+- De drie deuren staan in de perrongevel in plaats van in een pui 1,1 m ervoor.
+- De toonbank staat vrij, 1,74 m voor de noordwand.
+- Nieuw: deur naar de gang, opening met kader en boog, buffetkast, twee hoge vensters, de ronde wand van
+  de wenteltrap, vier muurpijlers met kapiteel, bank, leiding langs de perronwand.
+- Plafond op 5,87 m boven de vloer in plaats van 5,77: 25 balken met troggewelfjes en twee geklonken liggers.
+- Zuilen opnieuw: voetstuk met band en rol, bolle voet met 32 ribben, vier bladen met kralen, ring met acht
+  schelpen, kapiteel met bladen en acht lussen, sleutelstuk met krullen. Hun plaats verschuift 3 tot 10 cm.
+- Lambrisering met schroten, lijst en tegelfries (klaver en lelie om de 0,1185 m).
+
+**Waar foto en tekening verschillen** (de foto is gevolgd)
+
+| Onderdeel | 959-3203 | F33162 |
+|---|---|---|
+| Toonbank | 5,3 tot 10,6 | 0,25 m dichter bij het plein |
+| Kader van de opening | 3,64 m breed | 3,44 m |
+| Schacht van de zuil | 0,45 m dik | 0,33 m |
+| Zuilen, hart op hart | 3,20 en 6,23 m | 3,26 en 6,28 m |
+
+**Fouten die ik onderweg maakte.** De zuilen stonden eerst op het midden tussen tekening en foto; dat gaf
+5 px verschil op de foto. Het kader was 6 cm te breed omdat het naar voren steekt en daardoor groter lijkt.
+De rol onder de voet lag 4 cm te laag; dat bleek pas door cirkels over de foto te projecteren.
+
+**Aannames (C).** Kleuren. Vorm binnen de bladen. Pleinwand en zuidwand (niet op de foto): de lambrisering
+loopt door tot onder de vensters. Toestand 1935-1939: de foto is van rond 1894, een latere is niet gevonden.
+
+**Nog niet goed**
+- De buffetkast staat 0,43 m achter de wand; op 959-3203 is de nis 1,74 m diep. `controleer()` laat niets toe
+  voorbij x −47,6. Dit hoort bij B3 (issue 76).
+- De ronde randen onder aan de voorste zuil zijn op de foto iets vlakker dan in het model, tot 10 px. De
+  oorzaak is niet gevonden; de hoogten liggen op het midden tussen zijkant en voorkant.
+- Door de deuren zie je op de foto de perronkap; in het model is het glas egaal licht.
+- Het standpunt "F33162" en de lampen van deze zaal in `interieur.py` zijn nog voor de oude indeling. De
+  lampen geven zwakke lichtstreepjes in de hoeken van de betimmering.
+- De drie vensters in de zuidgevel liggen op 959-3203 tot 0,5 m dichter bij het plein dan in de buitenschil. Dat is
+  de gevel zelf (A), hier niet gewijzigd.
+
+**Omvang.** Webversie 29.738 driehoeken voor de hele zaal, waarvan 11.834 voor de bestaande vensters en de
+wanden (grens 30.000).
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7.8 mededelingen (issue 23)
 
 De zeven gelijke borden met zwarte strepen zijn vervangen door de papieren van F65730: vijf borden aan de penanten, één

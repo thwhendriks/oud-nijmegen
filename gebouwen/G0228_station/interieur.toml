@@ -19,13 +19,17 @@ wand_m = 0.64
 plafond_vrij_m = 0.12
 
 [wachtkamer]
-bron = "HUA 959-3203, Wachtk 3e Kl, en F33162"
-methode = "Afgeleid uit de schaal, 59 px/m. Zuidelijk hoekgebouw naast buffet. Binnenwerk x 598–1166, y 2945–3771. Vier zuilassen x 793/982 en y 3176/3541. Positie in het gebouw zeker, plaatsing van het buffet rechts naast de kamer minder zeker."
+bron = "HUA 959-3203 (plattegrond, 1:100, Wachtk 3e Kl) en RAN F33162"
+methode = "Plattegrond op 59 px/m: binnenwerk x 598–1166, y 2945–3771. De camera van F33162 is opgelost uit die plattegrond: 81 vergelijkingen, alle binnen 5 px op een foto van 2787 px (3 cm). Daarna zijn de wanden rechtgetrokken en de hoogten afgelezen. Hoogten boven de vloer. x vanaf de zuidwand, y vanaf de pleinwand."
 betrouwbaarheid = "A"
 breedte_m = 9.63
 diepte_m = 14.0
-assen_x_m = 3.2
-assen_y_m = 6.19
+hoogte_m = 5.87          # kruin van de troggewelfjes, F33162
+zuilen_x_m = [3.262, 6.518]    # F33162; 959-3203 geeft 3,29 en 6,49 (verschil binnen 0,3 mm op het blad)
+zuilen_y_m = [3.873, 10.154]   # F33162; 959-3203 geeft 3,92 en 10,15
+vloerdeel_m = 0.175          # F33162: één donker deel naast de voorste zuil is 0,17 breed; delen lopen naar het perron
+# standpunt van F33162, voor wie het beeld wil natrekken; interieur.py gebruikt nog het oude standpunt
+camera_f33162 = { x_m = 1.230, y_m = 0.664, oog_m = 1.586, richting = 43.757, helling = 0.004, rol = 0.183, lens_mm = 16.60, verschuiving = [-0.0408, 0.1478], beeld_px = [2787, 2069] }
 
 [camera]
 bron = "F65729, F65730, F65731 en ZN36252; plattegrond HUA 959-3210"
@@ -155,9 +159,130 @@ methode = "Getegelde plint ongeveer halve deurhoogte, banden en rondboogjes per 
 betrouwbaarheid = "C"
 
 [buffet]
-bron = "F33162, vóór 1930"
-methode = "Drie dubbele deuren aan het eind, twee balken op twee rijen kolommen en buffet rechts. Blad zoals bij de loketten. Liggerhoogte uit ruimte boven de deuren. Inpassing achter een binnenpui, positie en kleuren C."
+bron = "RAN F33162 (rechtgetrokken) en HUA 959-3203"
+methode = "Afgelezen uit de rechtgetrokken wanden van F33162; plaats en breedte getoetst aan 959-3203. Hoogten boven de vloer. Profieldieptes en snijwerk volgen de schaduw op de foto (C). Kleuren, pleinwand en zuidwand C: die staan niet op de foto."
 betrouwbaarheid = "B"
+
+[buffet.zuil]
+bron = "RAN F33162, voorste zuil; dikte 959-3203"
+methode = "Omtrek van de voorste zuil, 3,8 m van de camera: 1 px is 3 mm. Paren hoogte en straal. De bogen zijn op de foto onderaan iets vlakker dan bij een ronde zuil hoort (hoogstens 10 px); de hoogte is het midden tussen zijkant en voorkant. De schacht is op 959-3203 0,45 m breed getekend, op de foto 0,33 m; de foto is gevolgd. Vier bladen op de diagonalen, 32 ribben om de voet, acht schelpen in de ring en acht bladen in het kapiteel, geteld op de foto."
+betrouwbaarheid = "A"
+sokkel = [[0, 0.307], [0.190, 0.307], [0.210, 0.294], [0.485, 0.294], [0.505, 0.262]]
+band = [[0.503, 0.266], [0.645, 0.266], [0.645, 0.25]]
+kraal = [[0.643, 0.255], [0.648, 0.268], [0.664, 0.280], [0.690, 0.286], [0.716, 0.282], [0.732, 0.266], [0.722, 0.256], [0.722, 0.248], [0.750, 0.246], [0.758, 0.238], [0.768, 0.200], [0.770, 0.150]]
+bol = [[0.766, 0.150], [0.802, 0.156], [0.808, 0.196], [0.824, 0.246], [0.858, 0.287], [0.905, 0.308], [0.965, 0.306], [0.997, 0.288], [1.016, 0.262], [1.023, 0.225], [1.023, 0.165]]
+kraag = [[1.018, 0.165], [1.030, 0.190], [1.042, 0.203], [1.060, 0.208], [1.078, 0.207], [1.091, 0.199], [1.099, 0.183], [1.13, 0.171], [1.162, 0.167]]
+ringvoet = [[2.412, 0.157], [2.422, 0.172], [2.428, 0.182], [2.445, 0.191], [2.465, 0.191], [2.480, 0.182], [2.487, 0.168]]
+ring = [[2.487, 0.168], [2.505, 0.190], [2.530, 0.213], [2.552, 0.229], [2.562, 0.233], [2.565, 0.248], [2.587, 0.249], [2.591, 0.235], [2.630, 0.226], [2.665, 0.207], [2.684, 0.180]]
+ringkop = [[2.682, 0.176], [2.690, 0.193], [2.704, 0.199], [2.718, 0.200], [2.734, 0.194], [2.748, 0.178], [2.780, 0.156]]
+krans = [[4.005, 0.139], [4.012, 0.158], [4.030, 0.174], [4.055, 0.174], [4.068, 0.160], [4.12, 0.170], [4.36, 0.200]]
+blok = [[4.33, 0.183], [4.60, 0.198], [4.70, 0.222], [4.78, 0.252]]   # halve zijde van het vierkant
+dekplaat = [[4.78, 4.825, 0.265, 0.265], [5.345, 5.372, 0.235, 0.70]]   # onder, boven, halve breedte, halve lengte
+sleutelstuk = [[4.825, 0.255, 5.10, 0.36], [5.10, 0.44, 5.24, 0.49], [5.24, 0.594, 5.345, 0.61], [5.372, 0.70, 5.43, 0.70]]
+sleutelstuk_breed_m = 0.42
+
+[buffet.zuil.blad]
+bron = "RAN F33162"
+methode = "Bladen van onder naar boven: hoogte, halve breedte, straal. Plaats, lengte en omtrek van de foto; de tekening binnen het blad is vereenvoudigd (C). Kralen: hoogte, straal van de kraal, afstand tot het hart van de zuil."
+betrouwbaarheid = "B"
+voet = [[0.818, 0.012, 0.264], [0.858, 0.030, 0.312], [0.92, 0.036, 0.328], [0.975, 0.036, 0.314], [1.008, 0.048, 0.290], [1.028, 0.064, 0.248], [1.042, 0.056, 0.216], [1.062, 0.046, 0.214], [1.095, 0.034, 0.205], [1.125, 0.018, 0.186], [1.155, 0.003, 0.177]]
+kraal = [[0.862, 0.018, 0.326], [0.903, 0.023, 0.336], [0.950, 0.026, 0.334], [1.000, 0.022, 0.314]]
+krul = [[0.835, 0.040, 0.284], [0.860, 0.080, 0.310], [0.900, 0.116, 0.324], [0.950, 0.132, 0.324], [0.990, 0.116, 0.308], [0.998, 0.092, 0.306], [0.975, 0.080, 0.316]]   # hoogte, afstand tot het hart, straal
+krul_dikte = [0.010, 0.017, 0.020, 0.018, 0.014, 0.011, 0.008]
+krul_binnen = [[0.825, 0.034, 0.284], [0.870, 0.054, 0.324], [0.915, 0.072, 0.332], [0.950, 0.066, 0.330]]
+krul_onder = [[0.835, 0.086, 0.296], [0.852, 0.112, 0.308], [0.842, 0.142, 0.302], [0.822, 0.132, 0.284]]
+schelp = [[2.489, 0.024, 0.192], [2.500, 0.046, 0.208], [2.520, 0.056, 0.230], [2.540, 0.052, 0.245], [2.553, 0.034, 0.246]]
+schelp_rand = [[2.560, 0.036, 0.243], [2.541, 0.030, 0.252], [2.536, 0, 0.253], [2.541, -0.030, 0.252], [2.560, -0.036, 0.243]]
+ringblad_onder = [[2.335, 0.004, 0.168], [2.360, 0.030, 0.178], [2.385, 0.016, 0.188], [2.412, 0.038, 0.206], [2.435, 0.022, 0.212], [2.458, 0.048, 0.222], [2.490, 0.042, 0.246], [2.530, 0.024, 0.253], [2.562, 0.036, 0.250]]
+ringblad_boven = [[2.594, 0.022, 0.248], [2.630, 0.034, 0.246], [2.660, 0.046, 0.238], [2.692, 0.064, 0.222], [2.716, 0.046, 0.212], [2.745, 0.026, 0.198], [2.770, 0.036, 0.182], [2.790, 0.028, 0.173], [2.815, 0.004, 0.167]]
+kransblad = [[4.012, 0.034, 0.222], [4.030, 0.064, 0.240], [4.075, 0.082, 0.248], [4.14, 0.088, 0.246], [4.22, 0.084, 0.244], [4.30, 0.070, 0.252], [4.348, 0.046, 0.268]]
+stengel = [[3.975, 0.010, 0.160], [4.005, 0.011, 0.180], [4.045, 0.024, 0.200], [4.09, 0.013, 0.212], [4.20, 0.009, 0.240], [4.32, 0.013, 0.262], [4.36, 0.004, 0.264]]
+hoekblad = [[4.36, 0.020, 0.270], [4.45, 0.046, 0.284], [4.54, 0.040, 0.296], [4.62, 0.060, 0.322], [4.69, 0.050, 0.348], [4.735, 0.018, 0.356]]
+zijblad = [[4.56, 0.008, 0.212], [4.62, 0.040, 0.226], [4.68, 0.056, 0.242], [4.745, 0.028, 0.262]]
+hanger_m = [3.952, 0.029, 0.042]       # hart, halve breedte en halve hoogte van de acht lussen onder het kapiteel
+
+[buffet.plafond]
+bron = "RAN F33162"
+methode = "Balkuiteinden op de noordwand: 0,544 m hart op hart, dus 26 vakken over 14,06 m. Liggers: de onderste klinknagelrij ligt aan de voor- en achterkant op 5,43, daaruit volgt de breedte. Klinknagels om de 0,14 m geschat (C)."
+betrouwbaarheid = "A"
+vakken = 26
+balk_m = [0.10, 5.75, 5.80]      # breedte, onderkant, aanzet van het gewelfje
+ligger_m = [0.36, 5.43, 5.76]    # breedte, onderkant, bovenkant
+nagel_m = 0.14
+naad_m = 1.55
+
+[buffet.leiding]
+bron = "RAN F33162"
+methode = "Dunne leiding boven de middelste deur, met een aftakking naar beneden; loopt op de foto licht op naar het noorden. Vermoedelijk gas."
+betrouwbaarheid = "B"
+h_m = [5.325, 5.548]
+tak_m = [4.893, 5.439, 5.205]     # vanaf de zuidwand, hoogte leiding, onderkant
+
+[buffet.deuren]
+bron = "RAN F33162 en HUA 959-3203"
+methode = "Drie gelijke deuren in de perrongevel. Assen uit de foto 1,74, 4,91 en 8,09 m vanaf de zuidwand; 959-3203 geeft 1,75, 4,93 en 8,13. De openingen in de schil (stramien van 959-3206) liggen tot 0,14 m verder. Glasroeden uit de rechtgetrokken foto."
+betrouwbaarheid = "A"
+assen_m = [1.74, 4.92, 8.09]
+dagmaat_m = 0.87          # halve breedte tussen de deurstijlen
+stijl_m = 1.06            # buitenkant van de deurstijl
+vleugel_m = 0.745
+ruiten_u_m = [[0.125, 0.364], [0.422, 0.652]]
+ruiten_h_m = [[0.92, 1.144], [1.244, 2.35], [2.45, 2.733]]
+paneel_h_m = [0.27, 0.80]
+kalf_m = [2.87, 3.00, 3.14]      # onderkant, bovenkant, onderkant van het glas
+bovenlicht_m = [0.545, 0.1815, 4.53]   # hart op hart, halve breedte, bovenkant
+kader_m = [4.80, 4.93, 5.28]     # lijst, bovenkant, top van de pinakel
+kruk_m = 1.10
+
+[buffet.noordwand]
+bron = "RAN F33162 en HUA 959-3203"
+methode = "y vanaf de pleinwand. Het kader is 3,44 m breed over de buitenkanten; 959-3203 geeft 3,64 m. Het is op de foto dun: de kast begint er direct achter. De ronde wand om de wenteltrap: hart en straal uit de koorde en de pijl op 959-3203 (1,13 m), raaklijn en rechter aansluiting op de foto. Het venstertje ligt op de as van de ronde wand, zoals getekend."
+betrouwbaarheid = "A"
+deur_y_m = [11.96, 13.09]
+deur_h_m = [2.28, 2.60, 2.97]
+opening_y_m = [5.27, 8.707]
+opening_kader_m = [0.21, 2.63, 3.00, 3.36, 0.035]   # breedte stijl, bovenkant stijl, onderkant en bovenkant latei, dikte
+muur_m = 0.384
+veld_y_m = [5.263, 8.764]
+boog = [7.0135, 3.32, 2.20, 0.04]      # hart y, hart hoogte, straal, diepte van het veld
+venster_m = [6.968, 0.243, 3.62, 4.90, 5.00, 0.10]   # hart, halve breedte, onder, aanzet, kruin, diepte van het glas
+rond_m = [0.47, 3.94, 1.134]     # hart achter de wand, hart y, straal
+rond_venster = [9.65, 2.78, 4.09, 4.17]      # halve hoek in graden, onder, aanzet, kruin
+
+[buffet.kast]
+bron = "RAN F33162 en HUA 959-3203"
+methode = "Planken en deur zoals ze op de foto in de opening staan, geprojecteerd op het vlak achter de muur. Op 959-3203 staat de kast in een nis van 1,74 m diep (B3). Die nis ligt buiten de ruimte die dit onderdeel mag vullen; de kast staat daarom te ondiep."
+betrouwbaarheid = "C"
+
+[buffet.lambrisering]
+bron = "RAN F33162"
+methode = "Rechtgetrokken noordwand en ronde wand: schroten tot 1,215, lijst tot 1,30, fries tot 1,785. Motief om de 0,1185 m (13 stuks geteld tussen y 3,86 en 2,33). Schrootbreedte 0,105 m geschat (C). Doorlopend op de pleinwand en de zuidwand (C)."
+betrouwbaarheid = "A"
+hoogten_m = [1.215, 1.30, 1.785]
+motief_m = 0.1185
+klaver_m = 1.452
+lelie_m = 1.548
+schroot_m = 0.105
+muurpijler_m = [0.35, 0.093, 4.77, 5.30]     # breedte, diepte, onderkant en bovenkant kapiteel
+
+[buffet.toonbank]
+bron = "RAN F33162 en HUA 959-3203"
+methode = "Voorkant en lengte (5,26 m) van 959-3203; op de foto staat de bank 0,25 m dichter bij het plein. Hoogte 1,00 m en acht consoles om de 0,683 m uit de foto. De schuine hoek aan de pleinzijde alleen op 959-3203."
+betrouwbaarheid = "A"
+x_m = [7.89, 8.91]
+y_m = [4.22, 9.46]
+hoogte_m = 1.00
+schuin_m = [0.47, 0.86]
+console_m = [9.33, 0.683, 8]     # eerste, tussenmaat, aantal
+
+[buffet.bank]
+bron = "RAN F33162"
+methode = "Zitting 0,47 m hoog tegen de noordwand, met een regel tot 0,31. Poten op 2,18 en 1,50 m vanaf de pleinwand. De rest valt in het donker: derde poot en einde zijn aanname (C)."
+betrouwbaarheid = "B"
+y_m = [0.72, 2.28]
+diep_m = 0.40
+hoogte_m = [0.315, 0.44, 0.47]
+poten_y_m = [0.82, 1.50, 2.18]
 
 [lampen]
 bron = "F65730, F33161 en ZN36252"

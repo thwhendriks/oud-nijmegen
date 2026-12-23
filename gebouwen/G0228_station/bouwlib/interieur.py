@@ -201,7 +201,7 @@ def dozen(B, schil, p):
                 gaten = wand(B, schil, deel, st, lengte, z, hoog, dikte, achter)
                 interieur_inrichting.wandwerk(B, p, st, lengte, gaten, naam)
                 B.kies(naam)
-            else:
+            elif naam != "wachtkamer":    # perronwand en noordwand: zie interieur_inrichting.wachtkamer
                 B.vlak("kalk", [(*b, z), (*a, z), (*a, hoog), (*b, hoog)])
 
     m, r, a = "middenbouw", "middenrisaliet", "perronzijde"
@@ -210,7 +210,7 @@ def dozen(B, schil, p):
                   (p.h, p.achter), (p.l, p.achter)],
           [m, r, r, r, m, m, a, m], p.z, p.top)
     kamer("wachtkamer", [(p.wl, p.wv), (p.wr, p.wv), (p.wr, p.wa), (p.wl, p.wa)],
-          ["linkerpaviljoen", None, a, "linkerpaviljoen"], p.wz, p.wtop)
+          ["linkerpaviljoen", None, None, "linkerpaviljoen"], p.wz, p.wz+p.data["wachtkamer"]["hoogte_m"])
 
 
 def licht(positie, richting, vermogen, maat, kleur=(1, .937, .83)):
