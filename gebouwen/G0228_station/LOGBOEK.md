@@ -1976,7 +1976,7 @@ bij een loods die later is gebouwd.
 
 **Afwijkingen en open punten.** 3221 tekent de ballast bol tot peil; op de foto's liggen de liggers vrij, dus ligt hij in het spoor
 lager. Aanname (C): profiel, naden, kleur, houten overpaden, keien voor de koppen, en de vorm van kraan en lantaarn (foto's van elders,
-1932 en 1948). De letterborden bij de wissels ("7P", 154650) zijn niet gebouwd. Het zuidelijke overpad ligt nog waar 3216 het tekent;
+1932 en 1948). De letterborden bij de wissels zijn niet gebouwd. Het zuidelijke overpad ligt nog waar 3216 het tekent;
 na 1902 is het met de perronkoppen verlengd en ca. 21 m verlegd. Dat is een beslispunt, het staat in het dossier. De loods en het
 emplacement voorbij spoor 5 hebben nog geen issue.
 
@@ -2073,3 +2073,53 @@ helling. `gebouw.toml`: maten, en de vloer en de grond tegen de muren aan. `hulp
 vak laag hek 5.586 en een poortvleugel 8.504; het meeste zit in de harten, de gedraaide spijlen en de lelies. Ze staan als instantie.
 Het webmodel telt nu 286.408 driehoeken; na #34 waren het er 278.976. Dat is nog boven de grens van 200.000; op `main` waren het er
 249.827.
+
+### #35 · Middenperron (Claude Code, 23-12-2026)
+
+Het middenperron was een blok met een glad dak. Nu staat er de kap van bestek 1014 over 340 m: 35 vakwerkspanten op gietijzeren
+kolommen, langsliggers met glas in een ruitpatroon, luifels, goten met beugels en de versierde koppen. Eronder liggen de vloer met de
+trap, de twee hellingen, de lichtopeningen, de hekken en de vijf gebouwtjes, en de rest van de tunnel tot onder het perron.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Spant | "vakwerkboog" | straal 9,11 / 8,91 / 8,71 m, trekstang op +6,40, 35 stuks om de 10,00 m | 959-3348-1 scan 02-04 | A |
+| Glas in het dak | open vraag | nee, alleen golfplaat; het glas zit in de langsliggers (ruiten van 350 mm onder 45 graden) | scan 07, 10, 11 | A |
+| Gootbeugels, windverband, uitzetting | - | 408 beugels C en 408 D; diagonalen in tien vakken; beweegbare gordingen op 110 en 230 m | scan 05, 06, 10 | A |
+| Kolommen met afvoer | "kolom I en II" | 18 van de 70, met hun nummers | scan 02 | A |
+| Versiering van de koppen | - | boogrand met tanden, rol en zes schilden; versierde luifeleinden | scan 12, RAN 58081 | A |
+| Perron | 15,94 m breed, +1,00 | de landkant ligt 0,1 tot 0,15 m anders dan op 3217: het maatcijfer van 3199 is gevolgd | 3199, 3216-3218 | A |
+| Gebouwtje "zonder naam" | open vraag | een lichtopening boven de tunnel, 2,99 x 4,24 m | 3199 | A |
+| "Aanbouw" van de dienstlokalen | open vraag | ook een lichtopening | 3217, sporenkaart 1919 | B |
+| Dienstlokalen | vorm open | in het peiljaar vervangen door seinhuis P, met een hokje "Plaatskaarten" bij de trap | sporenkaart 1919, kaart 1946 | B; gevels C |
+| Wachtverblijf 3e klasse | gevel onbekend | baksteen met lisenen, rondboogvensters, banden van lichte steen | RAN 2112764332 (1989) | B |
+
+**Toets.** Zestien uitsneden van de detailbladen met het model eroverheen: gemiddeld 0,1 tot 4,1 mm, hoogstens 10,2 mm (het blad van
+de luifelversiering). Plattegronden 1:200: gemiddeld 33 tot 36 mm; de bladen van 3199 (1:40) 1,3 tot 6,3 mm. Vier foto's met een
+geijkte camera: de zuidkop van voren (RAN 58081, 2,9 px van 1710), de binnenkant naar het zuiden (HUA 169136, 1,7 px van 708), de
+gevel van het wachtverblijf (RAN 2112764332, 2,5 px van 3108), en de luchtfoto HUA 809779, waar de kap over de volle lengte en met
+beide koppen samenvalt.
+
+**Een bron die niet klopt.** HUA 154650 (1945) heeft als bijschrift het middenperron van Nijmegen, en stond zo ook in onze
+dossiers. De foto toont een vlakke kap op stalen stijlen, zonder boog, lichtband of gietijzeren kolommen, terwijl de kap van bestek
+1014 er rond 1960 en in 1989 nog stond. De verwijzingen zijn aangepast. Er was niets op gemeten.
+
+**Oudere foto dan gedacht.** De prentbriefkaart RAN 58081 is van 1915, maar toont nog het tijdelijke douanegebouw onder de kap. In
+1902 staat dat niet meer op 959-3350. De opname is dus van voor 1902.
+
+**Afwijkingen en open punten.** Aanname (C): keperverband van de bestrating, dekplaten op +1,07, tegels en plafonds in de gang, de
+gladde platen aan de einden van de hellingen, de hoogte van de leuning, de gevels van seinhuis P, hokje en privaatgebouw, deuren,
+daken en kleuren. De lichte langsbalken op 169136 staan niet in het bestek en zijn van later: niet gebouwd. De "Draagligger onder de
+Sporen" op scan 09 hoort bij de tunnel (C4). Klinknagels en de sleufgaten van de beweegbare langsligger ontbreken. Het plan van na
+1902 verlengt het perron aan de zuidkant; het model volgt 3216.
+
+**Andere bestanden.** Nieuw: `middenkap.py`, `middenkap_sier.py`, `middenvloer.py` en `middengebouwtjes.py`. De kap gebruikt de
+vormen van het hoofdperron, dus `hoge_kap.py`, `lage_kap.py`, `lichtband.py`, `kolommen.py`, `staal.py`, `hek.py`, `tunnel.py` en
+`perron.py` zijn uitgebreid. Daarbij zijn de luifelgordingen van het hoofdperron verbeterd: de knopen op 182 mm en de koppen op 10 mm
+van het hart, zoals 3224-1 scan 22 ze geeft. `gebouw.toml`: maten, geijkte camera's, en de bronnen van de sporen. `materialen.py`,
+`ijkpunten.py`, `over_scan.py`, `over_foto.py`, `zoek_camera.py` en `perron_scans.toml`: toets.
+
+**Grootte.** Het volledige model telt voor C5 114.564 unieke driehoeken; veel ervan staat er vaker, zoals 68 keer dezelfde
+langsligger. In het webmodel zou dat elke keer meetellen, dus daar is een staaf of strip een enkel vlak, met minder klein werk. Dat
+geldt ook voor het hoofdperron. Het middenperron komt zo in het web op naar schatting 58.000 driehoeken; het budget was 60.000. Het
+hele webmodel telt er 320.822 (na #36 286.408, `main` 249.827) en zit daarmee nog verder boven de grens van 200.000. De ruiten in de
+lichtband zijn in het web platte strips: van dichtbij te zien, schuin langs de kap vallen ze weg.
