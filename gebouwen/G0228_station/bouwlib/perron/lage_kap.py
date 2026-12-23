@@ -335,25 +335,43 @@ def _karbeel(B, m):
 def _boogschoor(B, m):
     s, v, D = m.t["boogschoor"], m.t["karbeel"]["hoog_m"] / 2, m.D
     R, (md, mh) = s["straal_m"], s["middelpunt_m"]
-    eind = math.radians(s["hoek_graden"])
+    eind, knik = math.radians(s["hoek_graden"]), math.radians(s["hoekstaal_tot_graden"])
     n = 5 if m.web else 9
-    hk = [eind * i / n for i in range(n + 1)]
     p = lambda a, r: (md - r * math.cos(a), mh + r * math.sin(a))
-    b0, b1, b2 = s["breed_m"]
-    breed = lambda a: b0 + (b1 - b0) * min(1, 2 * a / eind) + (b2 - b1) * max(0, 2 * a / eind - 1)
-    binnen = [p(a, R + breed(a)) for a in hk]
-    # boven stopt de plaat tegen de onderkant van het karbeel
+    v0, v1, h0, h1, vd = s["voet_m"]
+    onder = p(0, R)[0]                          # buitenkant van de flens onderaan; tot op de console loopt hij recht door
+    boog = [(onder, h0)] + [p(knik * i / n, R) for i in range(n + 1)]
+    D.veeg(boog, t_profiel(*s["flens_m"]), kop0=True, kop1=True)
+    D.plaat([p(a, r) for a, r in ((knik, R), (eind, R), (eind, R + s["strip_dik_m"]), (knik, R + s["strip_dik_m"]))], -s["flens_m"][0] / 2, s["flens_m"][0] / 2)
+    # plaat: boven stopt hij tegen het karbeel, onder tegen de kolom
+    Rp, langs = s["plaat_r_m"], [tuple(q) for q in s["plaat_kolom_m"]]
     grens = lambda q: m.h0 + q[0] * math.tan(m.helling) - (v + 0.006) / math.cos(m.helling)
-    binnen = [(x, min(y, grens((x, y)))) for x, y in binnen]
-    D.plaat([p(a, R + 0.004) for a in hk] + binnen[::-1], -0.004, 0.004, rand=lambda q, r: q in binnen and r in binnen)
-    D.veeg([p(a, R) for a in hk], t_profiel(*s["flens_m"]), kop0=True)
+    begin = math.acos((md - langs[0][0]) / Rp)
+    top = next(a for a in (begin + 0.002 * i for i in range(2000)) if p(a, Rp)[1] >= grens(p(a, Rp)))
+    buiten = [p(begin + (top - begin) * i / n, Rp) for i in range(n + 1)]
+    flens = [p(knik * i / n, R + 0.004) for i in range(n + 1)] + [p(eind, R + 0.004)]
+    laatste = flens[-1]
+    om = [(onder - 0.004, langs[-1][1])] + flens + [(laatste[0], grens(laatste))] + buiten[::-1] + langs
+    D.plaat(om, -0.004, 0.004, rand=lambda q, r: q in buiten and r in buiten)
+    # voet op de consoleknop
+    k = s["voet_hoek_m"]
+    D.plaat([(v0, h0), (v1, h0), (v1, h1 - k), (v1 - k, h1), (v0, h1)], -vd / 2, vd / 2)
     # schoen onder het karbeel
     u0, u1 = s["schoen_u_m"]
     h = -v - s["schoen_hoog_m"]
     D.plaat([m.hart(u0, -v - 0.012), m.hart(u0, h + 0.030), m.hart(u0 + 0.040, h), m.hart(u1 - 0.060, h), m.hart(u1 - 0.015, h + 0.025), m.hart(u1, -v - 0.012)], -0.010, 0.010)
     D.plaat([m.hart(u0, -v), m.hart(u0, -v - 0.012), m.hart(u1, -v - 0.012), m.hart(u1, -v)], -0.064, 0.064)
-    q, r, br = s["schoor_m"]
-    D.strip(q, r, br, -0.016, 0.016)
+    # korte schoorstaaf, bovenaan passend gemaakt onder het karbeel
+    q, r, br, einde, recht = s["schoor_m"]
+    lang = math.dist(q, r)
+    e = ((r[0] - q[0]) / lang, (r[1] - q[1]) / lang)
+    rand = lambda t, v: (q[0] + e[0] * t + e[1] * v, q[1] + e[1] * t - e[0] * v)       # t langs de staaf, v > 0 naar de kolom
+    a, b = rand(0, -br / 2), rand(lang, -br / 2)                                        # bovenrand
+    helling, vlak = (b[1] - a[1]) / (b[0] - a[0]), math.tan(m.helling)
+    x = (grens((0, 0)) - a[1] + helling * a[0]) / (helling - vlak)
+    c, d = rand(0, br / 2), rand(lang + einde, br / 2)
+    onder = (recht, c[1] + (d[1] - c[1]) / (d[0] - c[0]) * (recht - c[0]))
+    D.plaat([onder, d, rand(lang + einde, -br / 2), (x, grens((x, 0))), (recht, grens((recht, 0)))], -0.016, 0.016)
 
 
 def _trekstang(B, m, maat):
@@ -373,7 +391,8 @@ def _ligger(B, m, g0, kop, h0, h1):
     G, s = m.G, m.t["trekstang"]
     b, dik, lijf, w = s["flens_m"]
     kop = [tuple(p) for p in kop]
-    G.plaat([(g0, h0)] + kop + [(g0, h1)], -0.004, 0.004, rand=lambda p, q: p in kop and q in kop)
+    # plaat van 8 mm; 0,3 mm dikker, want hij valt samen met de plaat van de hoge kap en met die van de trekstang
+    G.plaat([(g0, h0)] + kop + [(g0, h1)], -0.0043, 0.0043, rand=lambda p, q: p in kop and q in kop)
     pr = t_profiel(b, dik, lijf, w)
     G.veeg([(g0, h1), (kop[-1][0], h1)], [(-n, c) for n, c in pr], kop1=True)
     G.veeg([(g0, h0), (kop[0][0], h0)], pr, kop1=True)

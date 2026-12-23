@@ -988,14 +988,21 @@ onderflens_d_m = [-0.553, 0.245]           # hoekstalen op het kapiteel, +4,51
 onderflens_m = [0.208, 0.010, 0.065]
 
 [bouwdeel.kappen.lage_kap.boogschoor]
-straal_m = 1.423               # onderkant van de flens
-middelpunt_m = [1.637, 3.26]   # d, h: 214 mm uit hart kolom, 1,360 m onder de hartlijn
+# 959-3348-1 scan 08 (1:5). De straal van 1,423 m en de 214 mm uit hart kolom horen bij de klinknagellijn in het lijf; de
+# buitenkant van de flens ligt daar 39 mm buiten, op 253 mm uit hart kolom (doorsnede PQ).
+straal_m = 1.384               # buitenkant van de flens: 1,423 min 39 mm
+middelpunt_m = [1.637, 3.26]   # d, h: 1,360 m onder de hartlijn van het karbeel
 hoek_graden = 71.0
-flens_m = [0.150, 0.008, 0.065, 0.024]     # 2 x hoekstaal 65 x 65 x 8 met plaat 8 (doorsnede TU)
-breed_m = [0.089, 0.125, 0.154]            # plaat onder, halverwege en boven
-schoen_u_m = [0.90, 1.28]      # aansluitstuk 380 mm lang met hoekstaal 60 x 60 x 6
-schoen_hoog_m = 0.070
-schoor_m = [[0.325, 4.55], [0.590, 4.21], 0.060]    # korte schoorstaaf: van (d, h), tot (d, h), breed
+flens_m = [0.150, 0.014, 0.071, 0.024]     # strip 150 x 6, 2 x hoekstaal 65 x 65 x 8, plaat 8 (doorsnede TU)
+hoekstaal_tot_graden = 64.5    # vandaar loopt alleen de strip door
+strip_dik_m = 0.006
+plaat_r_m = 1.544              # buitenkant van de plaat: 160 mm op de flens, 121 mm op de klinknagels
+plaat_kolom_m = [[0.119, 3.387], [0.137, 3.387], [0.137, 3.350]]    # langs de kolom, om de bovenste ring heen
+voet_m = [0.112, 0.250, 3.23, 3.35, 0.024] # platen tussen kolom en flens, op de console: van d, tot d, van h, tot h, dik
+voet_hoek_m = 0.020
+schoen_u_m = [0.845, 1.225]    # aansluitstuk 380 mm lang met hoekstaal 60 x 60 x 6
+schoen_hoog_m = 0.060
+schoor_m = [[0.303, 4.525], [0.606, 4.2545], 0.060, 0.030, 0.277]    # schoorstaaf: eerste en laatste klinknagel (d, h), breed, voorbij de laatste, bovenaan recht afgesneden op d
 
 [bouwdeel.kappen.lage_kap.luifel]
 gording_u_m = [0.275, 2.220]
