@@ -253,6 +253,38 @@ Sindsdien gewijzigd in de code van het interieur:
 - `interieur.controleer`: in de middelste strook geldt het dwarsdak van het risaliet.
 - Nieuwe standpunten `F33161` en `wijzerplaat`; nieuwe optie `--interieur --web`.
 
+## 23 december 2026 · Claude (Claude Code) · B1.6 vloer (issue 14)
+
+Het doorlopende dambord is vervangen door de indeling van HUA 959-3210. Alles zit in de shader
+(`vloerplan` in `bouwlib/interieur_afwerking.py`), er is geen geometrie bij gekomen.
+
+**Wat er ligt.** Een veld per beuk, langs elke zuilenrij een band met twee donkere biezen, een plaat om
+elke zuilvoet, een dwarsband met smallere platen voor de loketten, stroken langs de wanden, grote platen
+in de nissen en een eigen indeling in het portaal.
+
+**Telfout in het dossier.** De zijvelden hebben 29 rijen, niet 30. Pas in de overlay viel dat op: aan het
+plein ligt een rij grote platen en geen gewone. F33161 bevestigt het. Tot y 1,11 wisselen licht en
+donker daar per plaat, in de strook ervoor niet.
+
+**Verdeling van licht en donker.** Gemeten per plaat op de rechtgetrokken foto's. De lichte platen liggen
+in het noordveld voor 97 procent op de plek die het dambord voorspelt, in het middenveld voor 80 tot 84
+en in het zuidveld voor 83 procent. De biezen zijn donker en de platen ertussen licht. Het blad tekent
+de biezen zonder dwarsvoeg; op F65730 zijn het stenen van 0,9 tot 1,0 m.
+
+**Nagetoetst op HUA beeldbank 152534** (1913 of eerder). Die foto toont het zuidveld van dichtbij. De voegen vallen samen
+met het model, 74 van de 75 platen kloppen, en ook daar heeft de baan twee donkere biezen. De camera van
+deze opname is daarvoor opnieuw opgelost met 27 punten op drie dieptes (rest 2 px): de oude paste op het
+bureau, maar lag bij de zuil rechts vooraan 35 px mis.
+
+**Contrast.** Lichte platen zijn op F65730 1,34 keer (noordveld) en 1,22 keer (middenveld) zo helder als hun
+buren. In het oude model was dat 1,74, nu 1,28 en 1,19. Oude zwart-witplaten geven blauw te licht weer, dus in het
+echt kan het verschil groter zijn geweest.
+
+**Randen gedicht.** Aan het perron stopte de vloer 5 cm voor het nieuwe wandvlak. In de deurnissen lag nog
+het materiaal van de plint, nu de vloer.
+
+**Aannames (C).** De kleur van de stroken langs het perron en de kopwanden, en het dambord in het portaal.
+
 ## 20 december 2026 · ronde 8 · GPT-6 (Codex) · bestek en meubilair
 
 10.04–10.11 CET. Na fetch de eigen coderegels vastgelegd en de buitenbranch
@@ -332,6 +364,40 @@ Nog twee proeven van F33161 en wijzerplaat 17,1 / 16,8 en 16,6 / 18,3 s.
 Volgende stap is de overdracht naar de webuitvoer voorbereiden en de
 vastlegging van de schil in #2 afwachten.
 
+## 23 december 2026 · Claude (Claude Code) · B1.3 gaanderij (issue 12)
+
+De gaanderij is opnieuw opgebouwd uit HUA 959-3211 en vijf foto's, in een eigen bestand
+(`bouwlib/interieur_gaanderij.py`). Het loopvlak ligt nu op 6,25 m boven de vloer.
+
+**Wat er staat.** Rand met tandlijst en blokken onder de zuiltjes, zuiltjes met kapiteel, geschouderde
+bogen met een roos, het gesmede hek, de drie voorbogen aan het plein in de middenbeuk, de zuilenmuur
+met zijn vier openingen, en de doorgangen op het loopvlak. De loopbruggen langs de zuilenrijen en de
+gaanderij langs de kopwanden zijn weg: 959-3211 tekent daar een muur met openingen, geen vloer.
+
+**Foto tegen blad.** F65733 is vanaf de gaanderij zelf genomen en toont een heel vak aan het perron van
+voren. Daar klopt hij op een paar centimeter. Aan de rechterrand, bij het plein, komt alles 0,15 tot
+0,2 m te dicht bij de gevel uit. Het blad, F65729 en F65731 zijn het daar onderling eens.
+
+**Eigen fout hersteld (issue 13).** De laatste rij van het gewelf in de zijbeuken stond aan het plein op
+y 1,45, juist naar die rand van F65733. Het blad en F65731 geven 1,62. De gemetselde pijler staat
+nu op de rand van de gaanderij, zoals getekend.
+
+**Doorgang aan het plein.** Op het blad dicht, op F65733 (1892) open, op F65729 (1895) aan de kant van
+de middenbeuk dicht met het doek met de adelaar ervoor. Het model houdt hem open aan de zijbeuk.
+
+**Achter de zuiltjes.** De rechterhelft van het blad is hoger gesneden dan de linker. Daar loopt achter elk
+zuiltje een muurtje van 0,245 m naar een ondiepe muurpijler op de buitenwand. De muurpijler staat op F33161,
+met de steenbanden eromheen. Het muurtje niet: de onderkant ervan is een aanname.
+
+**Bij het bouwen.** Samenvallende vlakken geven in Cycles zwarte plekken. De rand loopt daarom om de
+blokken heen, en de pijlers zijn gesplitst waar de lijst verspringt. In de webstand is de gaanderij
+ongeveer 24.600 driehoeken (grens 25.000), met hek en kapiteel als afdruk.
+
+**Gezien, maar niet van deze taak.** De hoge ramen aan het perron beginnen op F65733 op ongeveer 6,85 m
+en eindigen op 10,2 m; het model heeft 7,86 en 10,53 m. Op dezelfde foto zitten er twee lichten met eigen
+boog en blokken in. De bovenlichten onder de middengaanderij hebben op F33161 drie lichten met
+glas-in-lood, in het model is daar een gesloten muur.
+
 ## 20 december 2026 · ronde 10 · GPT-6 (Codex) · webproef
 
 10.23–10.29 CET, na fetch en merge op 115b0c7, fase 1. Voor de kijker
@@ -408,6 +474,44 @@ verdween bij het vereenvoudigen in het webmodel. Met een eigen atlas
 gaanderij aangevuld en de vloer in de opengewerkte wachtkamer behouden.
 Volgende ronde eindbeelden en webmodel opnieuw opbouwen en toetsen.
 
+## 23 december 2026 · Claude (Claude Code) · B1.12 twee tinten (issue 26)
+
+De bogen, banden en zuilen hadden bijna dezelfde lichte kleur. Nu wisselen donker en licht elkaar af zoals op de foto's.
+
+**Gemeten.** De toon per materiaal, gedeeld door die van de pleister ernaast in hetzelfde vlak. Mediaan, tenzij er een bereik staat.
+
+| Onderdeel | F65730: foto | eerst | nu | F65729: foto | eerst | nu |
+|---|---|---|---|---|---|---|
+| Eindwand, banden op 2,0 tot 5,5 m | 0,37 | 0,62 | 0,42 | 0,54 | 0,62 | 0,44 |
+| Eindwand, bogen op 5,5 tot 7,5 m | 0,44 | 0,67 | 0,46 | 0,66 | 0,67 | 0,45 |
+| Voorste zuilenrij, grote boog | 0,31 tot 0,49 | 0,62 tot 0,93 | 0,47 tot 0,77 | 0,71 | 0,75 | 0,56 |
+| Baksteen op de zuilenrij, met voegen | 0,25 tot 0,29 | 0,08 tot 0,10 | 0,15 tot 0,18 | 0,39 tot 0,42 | 0,09 | 0,15 |
+
+- De voorste boog is op F65730 op vijf vaste plekken gemeten. Op F65729 valt het masker deels naast de boog, want de bogen
+  liggen daar lager dan in het model. Die waarde is dus minder zeker.
+- Platen uit die tijd zagen rood bijna niet. Het model is daarom omgerekend naar 65% blauw en 35% groen, zonder rood (aanname).
+- Beide foto's hebben strooilicht: zwart ijzer meet er 0,14 en 0,26 van de pleister, in het model 0,04. Donkere delen zijn op
+  de foto dus lichter dan ze waren, op F65729 het meest.
+- **De twee foto's spreken elkaar tegen.** Op F65730 mag de voorste boog donkerder, op F65729 is de steen juist te donker. De
+  tint ligt ertussenin en past het best bij de eindwand van F65730 (C).
+
+**Eerst fout.** In het issue schreef ik dat de baksteen bijna zwart moest worden. Dat klopt niet: hij was in het model al
+te donker (0,08 tot 0,10) en is nu lichter en bruiner (0,15 tot 0,18).
+
+**Veranderd.** Ring en blokken van de grote bogen zijn één donkere steen (W44). De schachten en voeten van de zuilen kregen
+een eigen, grijsgele kleur naar een krant uit 1894. De ringen in de gestreepte zuiltjes zijn licht. De voegen van de grote
+bogen kregen een lichte kleur en liggen bijna gelijk met de steen.
+
+**Nog open.**
+
+- De voorste boog en de kapiteeltjes erboven zijn vanaf F65730 nog te licht. Waarschijnlijk speelt het licht mee: in de render
+  valt er veel meer licht op de voorste wand dan op de eindwand, op de foto zijn ze even licht.
+- De naad naast een blok is in het model een schaduwlijn, op de foto een lichte voeg.
+- Het gewelf is op beide foto's donkerder dan in het model. Of dat aan de kleur ligt of aan het licht, is niet te zien: de
+  renders gebruiken hulplicht op het gewelf.
+- De bogen van de zuilenrijen liggen op F65729 en F65730 0,10 tot 0,15 m lager dan in het model, op F65731 niet. Dat hoort
+  bij B1.5.
+
 ## 20 december 2026 · door de agent van de buitenkant (Claude Fable 5.2) · daglicht en doorzichtige ruiten in het webmodel
 
 Op verzoek van Tim (issue 1, ronde 17 in `LOGBOEK.md`). Wat er aan de bestanden van het interieur is gedaan:
@@ -424,6 +528,39 @@ Op verzoek van Tim (issue 1, ronde 17 in `LOGBOEK.md`). Wat er aan de bestanden 
 De keuze voor mat en lichtgevend glas in de binnenwanden is daarmee in het webmodel vervangen door
 doorzichtig glas-in-lood. De eindbeelden en vergelijkingen gebruiken nog het oude glas en de hulplampen.
 
+
+## 23 december 2026 · Claude (Claude Code) · B1.2.1 schilderingen gebouwd (issue 11)
+
+- **Acht schilderingen en een wapen.** Elk vak van de kopwanden heeft een eigen beeld, op een vlak achter in de nis. Het wapen zit in de
+  zijmuur van het risaliet, naast de voorgevel aan de noordkant. Alles is eigen tekenwerk (`texturen/schilderingen/maak.py`), zonder stuk foto erin.
+- **Bron per vak.** Noord 1, 2 en 3, zuid 3 en het wapen staan grotendeels op F65729 en F65730. Zuid 1 en 4 zijn half te zien, noord 4 alleen op
+  HUA beeldbank 152535, en zuid 2 niet op een hoekje na. Wat ingevuld is staat per vak in het dossier. De kleuren zijn overal aangenomen (C).
+- **Nieuw in de tekening:** 959-3211 heeft in beide zijmuren van het risaliet een ondiepe nis van 1,54 m breed en 0,145 m diep. Het model had daar
+  een dichte wand die 0,34 m te ver naar achteren stond. Dat is hersteld. De zuidelijke nis is leeg: op F65731 (1892) was hij kaal.
+- **Toets tekening:** de snede op +9,15 m over het blad gelegd. De nis begint en eindigt in beide muren op 1 tot 4 cm van de tekening.
+- **Toets foto:** randen van het model over F65729 en F65730. Hek, torens, heuvels, draperieën en wapen liggen op hun plaats.
+- **Toon:** per vak vergeleken met de pleister ernaast, met een correctie voor het strooilicht en voor een plaat die blauw als licht en rood als
+  donker ziet. Die correctie is een schatting. Alle gemeten vlakken zitten binnen 0,1 (pleister = 1). Bij zuid 4 is dat minder zeker: de muur ernaast
+  ligt in het model in de schaduw en op de foto niet.
+- **Eerst fout, hersteld:** het wapen stond op het verkeerde muurvlak en was onzichtbaar; de adelaar was veel te donker (0,21 van het veld, op de
+  foto ongeveer 0,6 tot 0,7); de muur en de doorgang van de gaanderij staken door de nieuwe nis.
+- **Kleur van het wapen:** het huidige wapen is zwart op goud. Op F65729 is het veld even licht als de grond, en goud zou op zo'n plaat donker
+  zijn. Daarom bruin op crème.
+- **Driehoeken:** 81 voor de negen beelden (budget 500), 146 voor de twee zijmuren met nis. De beelden wegen samen 0,5 MB (budget 2 MB).
+- **Extra bestanden** buiten de lijst van het issue: `interieur.py` (aanroep), `interieur.toml` (`[schilderingen]`) en `interieur_gaanderij.py`
+  (de muur begint naast de nis).
+- **Niet gedaan:** de webversie is niet opnieuw gebakken.
+
+**Na de opmerking van de review-agent (vlakken op elkaar).** Twee zwarte vlakken hersteld en de rest van de hal en de
+wachtkamer nagelopen op vlakken die precies samenvallen (van 10,6 naar 1,3 m²; wat overblijft zijn raakvlakken binnenin
+hoeken en lijstjes, die je niet ziet).
+
+- De stam boven de gaanderij (`gaanderijstam_m`) is weg: de penant uit `[gaanderij]` staat op dezelfde plaats en steekt
+  0,12 m uit in plaats van 0,10 m. Beide kwamen van HUA 959-3211.
+- Het blok naast de voorboog onder de gaanderij heeft geen zijvlak meer waar de zijmuur van het risaliet al staat.
+- Vensterdorpels liggen 6 mm op de negge, de deurlijst aan het perron 4 mm, de voegen in de lambrisering van de wachtkamer
+  2 mm, en de natuurstenen blokken in de perronbogen 4 mm vóór het pleister.
+- `interieur_doorsnede` en `interieur_betrouwbaarheid` verbergen nu ook de losse leien, de bomen en het gras.
 
 ## 22 december 2026 · schildmuur boven de zijbeuk (#112) · Claude
 
@@ -445,6 +582,25 @@ De kijker zelf is niet opnieuw gebouwd: het licht van de hal bakt bij elke wijzi
 gebeurt na het samenvoegen.
 
 
+## 23 december 2026 · Claude (Claude Code) · B1.4 gewelf (issue 13)
+
+- **Rib in de lengte weg.** Het aanzicht van onderen ligt op het gewelfplan van 959-3211: een net van ruiten, met grote
+  rozetten op de gordels en kleine knoppen waar de diagonalen kruisen.
+- **Vorm omgekeerd.** In het oude model waren de kleine knoppen het hoogste punt en hingen de rozetten laag. Op F65733 is elke
+  beuk één grote welving met de rozetten in de kruin. De ribben zijn nu op die foto gemeten, elk in zijn eigen vlak van het plan.
+- **Middenbeuk lager.** De kap ligt op ongeveer 14,2 m boven de vloer in plaats van 15,0 m. Het oude gewelf stak door het dak;
+  het nieuwe blijft er overal onder. Gemeten op F33161, F65729 en ZN36252.
+- **Rib dunner.** Op het blad is de diagonale rib 18 px (0,155 m), niet 21 px (0,18 m).
+- **Nieuw:** gordels van drie staven, verdeling in baksteen en natuursteen naar F65733, consoles onder de diagonalen, bundels op
+  kapitelen tegen de kopwanden en een bundel in de hoek bij de ingang (F65729), rozetten en knoppen naar F65733.
+- **Camera's:** F65733 is opgelost. De foto is genomen vanaf de gaanderij aan het plein, in de zuidelijke zijbeuk. F33161 is
+  opnieuw opgelost met de wijzerplaat en de vensters van 959-3205; daarna spraken F33161 en F65729 elkaar niet meer tegen.
+- **Tekening tegen foto:** 959-3211 laat de zijbeuken aan het plein eindigen op y 1,64, F65733 past bij 1,45. Het model volgt de foto.
+- **Aanname (C):** het laagste stuk van de zijbeuken aan het plein is gelijk gehouden aan de perronkant.
+- **Driehoeken:** 72.710 op detail 1 (was 76.766) en 104.474 op detail 2 (was 111.454).
+- **Niet gedaan:** de kleine gewelven boven de gaanderij (W27) horen bij de gaanderij. De zuiltjes op de kopwanden staan nu deels
+  naast de nieuwe bundels; dat hoort bij de kopwanden.
+
 ## 20–21 december 2026 · ronde 12 · GPT-6 (Codex) · overdracht
 
 Op 52db861 gebouw en hal samen gedraaid. 462.354 vlakken en 36
@@ -464,6 +620,25 @@ daglichtversie en fotoselectie uit 838219f behouden. De eerdere
 varianten staan uitsluitend lokaal onder referenties/_werk/int.
 De maatverantwoording alsnog toegevoegd.
 
+
+## 23 december 2026 · Claude (Claude Code) · B1.2 kopwanden (issue 10)
+
+- **Vier vakken in plaats van zes bogen.** Vijf lisenen op de zuilenrijen, ertussen vier vakken met een blinde boog, twee steenbanden,
+  een lijst en een nis. De hoogten komen van F65729 (noord) en F65730 (zuid); beide wanden geven dezelfde maten op 1 tot 4 cm.
+- **Twee vlakken.** 959-3210 tekent de muur beneden 0,42 à 0,44 m dik, 959-3211 boven 0,49 à 0,53 m. De bovenwand ligt dus gelijk met de lisenen.
+- **Deuren.** De zuidwand heeft er geen meer: de twee van het oude model hadden geen bron. De noordwand heeft de twee van 959-3210 en
+  een derde op y 8,95, die alleen op ZN36252 en HUA 152534 staat (uiterlijk 1913). Op F65729 (1895) hangen daar nog affiches.
+- **Zuiltjes en consoles.** Onder elke bundel van het gewelf een gestreept zuiltje op een console met een rol en een plat voetstuk.
+- **Geen gaanderij, hek of zuiltjes** meer langs de kopwanden (959-3211: alleen een lijst van 0,21 m).
+- **Gewelf aangepast (issue 13).** De bundels zijn nu drie pijlers op het zuiltje, met een kapiteel als dat van de zuilen, en in de
+  hoeken een bundel op een eigen console. Het gewelf rekende vanaf de schil in plaats van het wandvlak en stond 5 cm te ver naar buiten.
+- **Eerst fout, hersteld:** het zuiltje stond 12 cm te ver opzij en de hoekbundel leek op y 13,50 te horen. Beide kwamen doordat
+  een punt dat uit de wand steekt op een schuine foto verschuift. De randen zijn daarna op hun eigen diepte teruggerekend.
+- **Tekening tegen foto:** 959-3211 tekent de zuiltjes 3 tot 7 cm dichter bij het plein; het model volgt de foto's en 959-3210.
+- **Aannames:** hoekconsole aan het plein (C), deurbladen van de twee andere deuren (C), derde deur nog aanwezig in 1935-1939 (B).
+- **Driehoeken:** webversie 7.922 voor beide wanden (budget 8.000), vol model 13.066. De bundels van het gewelf tellen daar niet in mee.
+- **Voor andere taken:** opschriften en affiches (issue 25), schilderingen in de nissen (issue 11), donkerder steen en baksteen (issue 26).
+  De muurpijlers in de hoeken onder de gaanderij horen bij de gaanderij (issue 12).
 
 ## 22 december 2026 · Claude (Claude Code) · B1.7.0 code van het plaatskaartenbureau opgesplitst (issue 16)
 
@@ -539,6 +714,15 @@ ZN36252.
   het loket), `interieur_detail.py`, `interieur_materialen.py` en `interieur.toml`.
 - 14.611 driehoeken in de kijker, was 14.044 (budget 15.000).
 
+## 23 december 2026 · Claude (Claude Code) · B1.2.1 bronnen over de schilderingen (issue 11)
+
+- **Onderwerp:** gezichten in en op Nijmegen, volgens Het Nieuws van den Dag van 13-8-1897.
+- **Datering:** uiterlijk 14 mei 1895, volgens Het Vaderland van 15-5-1895. Eerder stond er "tussen 1892 en 1895".
+- **Rechtgezet:** het dossier zei dat de landelijke kranten in Delpher de schilderingen niet noemen. Dat klopt niet.
+- **Op de foto's:** op F65729 leunt een geschilderde figuur op de balustrade van het rechtervak.
+- **Nog open:** de schilder. De krantenbank van het Regionaal Archief vraagt om een mensencheck en is niet doorzocht.
+- Alleen het dossier is gewijzigd, het model niet.
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7.4 glaswerk en loketopeningen (issue 19)
 
 Elk loket heeft nu een houten kozijn met een boog, een marmeren bakje op het blad en een half rond blad aan de
@@ -571,6 +755,44 @@ kleine ertussen en een gevouwen stuk op de hoeken.
 - **Andere bestanden:** `plaatskaartenbureau/__init__.py` en `interieur.py` (een haakje voor instanties) en de
   toelichting in `interieur.toml`.
 
+## 23 december 2026 · Claude (Claude Code) · B1.10 aanplakborden en affiches (issue 25)
+
+De kopwanden waren kaal. Nu hangen er dienstregelingen, berichten en affiches, en staan er twee vrijstaande borden.
+
+**Zuidwand.** F65730 rechtgetrokken op het wandvlak. De 18 papieren hebben de plaats en het formaat van de foto; drie randen
+vallen achter een zuil en zijn aangenomen.
+Boven de tegels plakken ze op de pleister, lager hangen ze over de tegellijst.
+
+**Vrijstaande borden.** Eerst de palen op hoogte en breedte geschat: dat gaf 0,3 m verschil in diepte. Daarna vastgelegd
+op de voorkant van de voet op de vloer. De knop komt dan op alle drie de foto's op 2,42 tot 2,43 m uit. De lange voet
+met schoren is alleen op HUA beeldbank 152534 te zien, waar het bord op zijn kant staat.
+
+**Noordwand.** De rij affiches en de opschriften komen van ZN36252 en 152534 (1913 of eerder). Met de oude camera van die
+foto kwam de rij 15 cm te laag uit. De nieuwe camera (zie B1.6) legt hem direct onder de tweede steenband.
+
+**Getoetst** met de randen van het model over F65730, F65729 en 152534. Het bord en de papieren liggen binnen enkele
+pixels. Bijgesteld na de eerste ronde: het zuidelijke bord 3,5 cm naar het perron, het papier van de
+dienstregelingen donkerder, en een bericht dat over een dienstregeling viel.
+
+**Aannames (C).** Alle teksten, tijden en tekeningen zijn bedacht. De vrijstaande borden staan waar ze in 1895 stonden;
+in 1913 stond er een dwars in de hal. De papieren van F65729 op de noordwand zijn weggelaten, want daar kwam deur 3.
+
+## 23 december 2026 · Claude (Claude Code) · B1.9 verlichting (issue 24)
+
+- **Booglamp op de foto's.** De bol was 0,53 × 0,66 m en hing te hoog. Hij is nu rond, 0,405 m, met het hart op 5,29 m. F65729 en
+  F65730 kijken er van twee kanten naar en geven dezelfde plek op 4 cm na.
+- **Het hele mechanisme.** Beugel met schuine stang, blok, hijslijn naar de katrol tegen de boog (F65730), en het contragewicht
+  naast de voet van de perronzuil. Ook de dwarsstang met isolatoren en de losse kabels zijn nieuw.
+- **Tweede lamp is een petroleumlamp.** Op F65730 zijn het reservoir, de brander met pitknop en het lampenglas te zien. Hij hangt
+  in de noordelijke boog bij het plein. In de andere drie zijbogen hangt een lege haak.
+- **Gemiddelde voor de beugel.** Op F65729 zit de beugel 8 cm lager dan het gemiddelde en op F65731 8 cm hoger, net als de boog
+  zelf. Het model neemt het midden, zoals bij de boog in issue 117.
+- **Aannames (C):** alle haken 14 cm naast het hart van de boog, zoals de petroleumlamp; het verloop van de losse kabels;
+  de toestand van 1895, terwijl de lampen later een sierlijke kooi kregen (152534, 1913 of eerder).
+- **Driehoeken:** alle lampen samen 9.432 op detail 2 (was 35.088) en 8.396 op detail 1 (was 21.816).
+- **Volgorde:** de lamp hangt aan de kruin van de middenboog. Die komt pas met issue 117 op de goede hoogte.
+- **Niet gedaan, ander bestand:** de lamp als instantie, het hulplicht onder de oude bol (`interieur.py`) en de inklapfactor voor de telefoon.
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7.6 legblad van marmer (issue 21)
 
 Het blad was een hoekige band van 7,3 cm die binnen uit de pui stak. Nu is het 4,5 cm dik, met een bolle voorkant en een
@@ -582,6 +804,23 @@ ronde hoek bij de zuil.
 - **Marmer:** eigen materiaal `marmer_legblad`. Eerst te wit, waardoor de aders wegvielen; nu iets donkerder en grijzer.
 - **Andere bestanden:** in `loketopeningen.py` gebruiken de betaalbakjes hetzelfde marmer. Ze waren geler dan het blad.
 - **Web:** 404 driehoeken.
+
+## 23 december 2026 · Claude (Claude Code) · B3 tot en met B11 bronnen (issue 76)
+
+Alleen bronnen; er is niets gebouwd en geen maat gewijzigd.
+
+- Gezocht naar foto's en beschrijvingen van de ruimten naast de hal. **Geen foto van binnen van vóór 1945.** Waar gezocht
+  is, staat in `boom/0_algemeen/0.2.8_het_station_in_gebruik.md`.
+- Nieuwe bron: de jaarverslagen van de Raad van Toezicht op de Spoorwegdiensten, 1891-1921, met de verbouwingen per
+  station. Bijna 10.000 bladzijden doorzocht op Nijmegen; de gebruikte regels nagelezen, de belangrijkste op de scan.
+- Het gebouw van 1935-1939 is binnen niet meer dat van 1892: kapsalon op de plek van de toiletten (1926), eikenhouten
+  loketwand met gaas in het postkantoor (1915), behang in de wachtkamer 1e en 2e klasse, de damessalon en de kamers van de
+  chef (1896), en in de hal een boekenkiosk (1917) en een tochtportaal (1919).
+- De noordkant is een tweede bouwfase: pas afgebouwd na de sloop van het oude station, gereed in 1895.
+- GN8177 en GN8178 zijn waarschijnlijk van eind maart 1940, niet van ca. 1930.
+- HUA 163532 toont een kopwand van de hal, niet de rechtervleugel.
+- Fouten van mezelf die ik onderweg terugdraaide: een verschil in dakkapellen op D2 dat er niet was, een deur bij het terras
+  die ik aannam terwijl F33035 drie vensters toont, en een advertentie van 1939 die wel over Nijmegen ging.
 
 ## 22 december 2026 · Claude (Claude Code) · B1.7.7 wachtrijhekken (issue 22)
 
@@ -599,6 +838,53 @@ penanten, met een krulleuning, en vijf losse op de loketassen, met een houten le
 - **Nieuwe maten:** `hek_hoogte_m`, `beugel_hoogte_m`, `beugel_breedte_m` en `beugel_hart_m` in `interieur.toml`.
 - **Andere bestanden:** `plaatskaartenbureau/__init__.py` (de hekken als instanties plaatsen).
 - 5.768 driehoeken in de kijker (budget 8.000).
+
+## 23 december 2026 · Claude (Claude Code) · B2 wachtkamer 3e klasse (issue 75)
+
+**Standpunt.** De camera van F33162 is opgelost uit 959-3203 met 81 vergelijkingen (zuilen, deuren, balken,
+buffet, ronde wand). Grootste afwijking 5 px op 2787. De foto is dus zeker deze zaal: vier zuilen, drie
+deuren, buffet en wenteltrap vallen op de getekende plek. Daarna zijn perronwand en noordwand
+rechtgetrokken en afgelezen. Alle maten staan in `interieur.toml` [wachtkamer] en [buffet].
+
+**Veranderd**
+- De drie deuren staan in de perrongevel in plaats van in een pui 1,1 m ervoor.
+- De toonbank staat vrij, 1,74 m voor de noordwand.
+- Nieuw: deur naar de gang, opening met kader en boog, buffetkast, twee hoge vensters, de ronde wand van
+  de wenteltrap, vier muurpijlers met kapiteel, bank, leiding langs de perronwand.
+- Plafond op 5,87 m boven de vloer in plaats van 5,77: 25 balken met troggewelfjes en twee geklonken liggers.
+- Zuilen opnieuw: voetstuk met band en rol, bolle voet met 32 ribben, vier bladen met kralen, ring met acht
+  schelpen, kapiteel met bladen en acht lussen, sleutelstuk met krullen. Hun plaats verschuift 3 tot 10 cm.
+- Lambrisering met schroten, lijst en tegelfries (klaver en lelie om de 0,1185 m).
+
+**Waar foto en tekening verschillen** (de foto is gevolgd)
+
+| Onderdeel | 959-3203 | F33162 |
+|---|---|---|
+| Toonbank | 5,3 tot 10,6 | 0,25 m dichter bij het plein |
+| Kader van de opening | 3,64 m breed | 3,44 m |
+| Schacht van de zuil | 0,45 m dik | 0,33 m |
+| Zuilen, hart op hart | 3,20 en 6,23 m | 3,26 en 6,28 m |
+
+**Fouten die ik onderweg maakte.** De zuilen stonden eerst op het midden tussen tekening en foto; dat gaf
+5 px verschil op de foto. Het kader was 6 cm te breed omdat het naar voren steekt en daardoor groter lijkt.
+De rol onder de voet lag 4 cm te laag; dat bleek pas door cirkels over de foto te projecteren.
+
+**Aannames (C).** Kleuren. Vorm binnen de bladen. Pleinwand en zuidwand (niet op de foto): de lambrisering
+loopt door tot onder de vensters. Toestand 1935-1939: de foto is van rond 1894, een latere is niet gevonden.
+
+**Nog niet goed**
+- De buffetkast staat 0,43 m achter de wand; op 959-3203 is de nis 1,74 m diep. `controleer()` laat niets toe
+  voorbij x −47,6. Dit hoort bij B3 (issue 76).
+- De ronde randen onder aan de voorste zuil zijn op de foto iets vlakker dan in het model, tot 10 px. De
+  oorzaak is niet gevonden; de hoogten liggen op het midden tussen zijkant en voorkant.
+- Door de deuren zie je op de foto de perronkap; in het model is het glas egaal licht.
+- Het standpunt "F33162" en de lampen van deze zaal in `interieur.py` zijn nog voor de oude indeling. De
+  lampen geven zwakke lichtstreepjes in de hoeken van de betimmering.
+- De drie vensters in de zuidgevel liggen op 959-3203 tot 0,5 m dichter bij het plein dan in de buitenschil. Dat is
+  de gevel zelf (A), hier niet gewijzigd.
+
+**Omvang.** Webversie 29.738 driehoeken voor de hele zaal, waarvan 11.834 voor de bestaande vensters en de
+wanden (grens 30.000).
 
 ## 22 december 2026 · Claude (Claude Code) · B1.7.8 mededelingen (issue 23)
 
@@ -618,6 +904,31 @@ affiche van twee vellen voor loket 4 en negen papieren achter het glas.
 - 152 driehoeken in de kijker (was 1.092, budget 300) en 0,25 MB beeld (budget 1 MB). De kijker laadt die beelden niet:
   de papieren worden meegebakken. De tekst is daar niet leesbaar (bakproef), wel in de render.
 
+## 23 december 2026 · Claude (Claude Code) · B1.11 inrichting (issue 119)
+
+Uit 1935-1939 is geen foto van de hal gevonden. De meubels komen van foto's van 1913 of eerder; of ze er nog stonden is
+onbekend. Elk meubel heeft daarom een schakelaar `staat` in `interieur.toml`.
+
+- **Weegschaal en tafel:** nieuw, naast de achterste noordelijke zuil. Wat het issue een bank noemt, is het onderstel van de
+  weegschaal met een tafel ernaast. De maten zijn uit F65730 teruggerekend. In de overlay liggen de randen binnen ongeveer
+  4 fotopixels (1,3 cm). De lengte van de tafel (2,0 m) is een aanname: de foto houdt eerder op.
+- **Automaat:** nieuw, tegen de voorste noordelijke zuil, van ZN36252. In september 1939 stond er een kaartjesautomaat in
+  de hal; of die er zo uitzag is onbekend. Op F65730 en F65729 staat bij deze zuil niets, dus het model wijkt daar van
+  die twee foto's af.
+- **Lessenaar:** opnieuw gemeten op ZN36252 (0,53 x 0,50 m, ca. 50 graden gedraaid) en klaargezet, maar hij staat uit. Op
+  F65730 is de helft van zijn plek te zien en die is leeg.
+- **Banken langs de kopwanden weg:** daar is geen bron voor. F65730 en F65731 tonen de zuidwand op die plek vrij.
+- **Verwarmingskasten: weerlegd.** De arcering op 959-3210 is de gemetselde vensterbank buiten het glas. Op F33161 lopen de
+  tegels onder het raam door. De donkere kast daar staat naast het raam en is niet gebouwd.
+- **ZN36252 en HUA 152534 zijn dezelfde opname**, eenmaal gespiegeld afgedrukt. De foto is dus van 1913 of eerder.
+- **Eerst fout, weegschaal:** hij stond 0,28 m te ver van de camera. De overlay klopte, maar in de render verdween de schijf
+  achter de zuil, terwijl hij er op de foto voor zit, en de plank stak door de zuilvoet. De voet van de rechterpoot op de
+  vloer gaf de juiste afstand. Een overlay van lijnen laat zo'n dieptefout niet zien; een render wel.
+- **Eerst fout, automaat:** hij kwam bijna 3 m te ver naar het zuiden en te laag uit. De camera van ZN36252 legt de vloer 18 tot
+  47 px te hoog. De plek is daarna bepaald met de voet van de zuil en de noordwand als vaste punten. De camera zelf hoort
+  bij #116 en is niet gewijzigd.
+- Driehoeken: weegschaal 666, tafel 144, automaat 95 (lessenaar 265, staat uit).
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7 kap en kuif bijgesteld na overlays (issue 15)
 
 Op verzoek van de gebruiker zijn de randen van het hele bureau over F65730, F65731 en F65729 gelegd. Kast, loketten, hekken
@@ -632,6 +943,47 @@ en papieren vielen al goed. Bij de kap en de kuif bleek verbetering mogelijk.
 - 3.132 driehoeken in de kap (was 3.072).
 - **Eindtoets van het geheel:** de plattegrond ligt op 959-3210 (front, blad, loketten, schotten, hekken) en de randen
   liggen op F65730, met het bureau 8 cm naar achteren. De lessenaar staat alleen op ZN36252, niet op F65730 en F65729.
+
+## 22 december 2026 · Claude (Claude Code) · B1.8 tochtportaal (issue 118)
+
+- **Hoogte:** 3,44 m in plaats van 2,78 m. Gemeten op F65729, F33161 en F65731 en gemiddeld.
+- **Indeling:** stijlen en vakken uit 959-3210. Naast elke dubbele deur een vast vak, met twee lichten per vak en per
+  deurblad, en drie in de schuine kant. Glas met een roede, een regel met lijst, bovenlichten en dichte panelen.
+- **Kroon:** tandlijst, fries en kantelen (F65731, F65729). In 1892 stond hij er al.
+- **Dak:** planken evenwijdig aan de gevel (959-3211).
+- **Middendeuren dicht**, zoals op F33161. Ze stonden open voor een ingangsbeeld. De messing grepen zijn weg: op geen foto te
+  zien.
+- **Eerst fout:** het portaal leek 0,14 m te moeten opschuiven naar de zuilen, want zo staat het op 959-3210. F33161 en F65731
+  passen beter op de oude plek. Het is blijven staan.
+- **Nog niet goed:** op F65729 staan de lichten 19 tot 60 px verder naar rechts dan in het model. De oorzaak is niet gevonden.
+- **Glas:** het portaalglas is in Blender iets mat, op de foto's is het helder. Het heldere loketglas staat niet in de glaslijst
+  van de kijker (`three/instellingen.toml`) en zou daar dicht worden. Dat valt buiten dit issue.
+- **Gevonden, niet opgelost:** de bovenlichten in de voorwand zitten in het model ongeveer 1 m te laag (bovenkant 3,9 m tegen
+  4,7 en 5,0 m op F33161). Het hogere portaal verbergt ze nu. Dat hoort bij de buitengevel; er is nog geen issue voor.
+- 12.120 driehoeken (was 6.406). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+## 22 december 2026 · Claude (Claude Code) · B1.8 tochtportaal, tweede ronde (issue 118)
+
+De gebruiker wees op het bovenlicht van de schuine kant (F65731) en vroeg om nauwkeuriger details en realistischer glas.
+
+- **Uitgesneden stijlen en boogjes:** dezelfde als bij het plaatskaartenbureau, met dezelfde bouwstenen en hetzelfde hout. De
+  gebruiker zag die overeenkomst. De hoogten zijn in het portaal gemeten (F65729 en F65731).
+- **Meer van het bureau:** ook de roede met een neus, de opgelegde panelen, de afschuining van de hoekstijlen en de trede onder de
+  tandjes. Elk onderdeel is eerst in het portaal teruggezocht. De stenen plint en de deurkruk van het bureau zijn er niet gevonden.
+- **Eerst fout:** in deze ronde stonden er eerst gedraaide zuiltjes onder een geschulpte plank. Het silhouet op F65729 klopte ook
+  daarmee, maar de voorkant is vlak. In de vorige ronde ontbraken de boogjes helemaal.
+- **Plafond:** balkjes haaks op de gevel, gemeten uit lichte strepen in de bovenlichten van F33161.
+- **Eerst fout, in de kroon:** onderkant op 3,00 m (is 2,91), kantelen 8,5 cm dik (ca. 2 cm), opening 4 cm (5,6 cm) en 2,5
+  tandje per kanteel (twee). Opnieuw afgelezen uit de schuine kant en het zijfront, recht uit de foto gevouwen.
+- **Glas:** helder getrokken glas in plaats van mat glas. Bijna vlak, want op F65731 weerspiegelt een rechte lijn recht. In
+  Blender valt nu daglicht in het portaal.
+- **Buiten de bestanden van het issue:** `bouwlib/interieur_materialen.py` (het glas) en `bouwlib/interieur.py` (daglicht, en
+  gladde rondingen voor het portaal). De lichtkappen van het plaatskaartenbureau gebruiken hetzelfde glas; die zijn nu ook helder.
+- **Gezocht:** geen scherpere foto van het portaal gevonden. Het plaatskaartenbureau op F65730 heeft hetzelfde timmerwerk
+  scherper in beeld. De zoektocht staat in het dossier.
+- **Nog niet goed:** op F65729 staan de lichten 8 tot 22 px (6 tot 10 cm) verder naar rechts dan in het model. De 19 tot 60 px uit
+  de vorige ronde kwam voor ruim de helft door de camera van die foto, die ongeveer 0,4 graden te scheef staat.
+- 29.048 driehoeken (was 12.120). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 ## 22 december 2026 · Claude (Claude Code) · B1.7 foto's leidend (issue 15)
 
@@ -655,6 +1007,35 @@ Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
   blad 8 px af en één voetstuk 12 px (ca. 4 cm). De oorzaak is onbekend.
 - 34.847 driehoeken in de kijker voor het hele bureau (was 35.400). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
+## 22 december 2026 · Claude (Claude Code) · B1.5 zuilen, kapitelen en bogen (issue 117)
+
+De kapitelen zaten 0,9 m te hoog. Zuilen, bogen, sluitstenen, gestreepte zuiltjes en bundels zijn opnieuw opgebouwd.
+
+- **Hoogten:** gemeten op F65731, F65730 en F65729, elk punt op zijn eigen diepte, daarna het gemiddelde. De drie foto's
+  verschillen onderling tot 0,14 m; F65731 leest naar boven toe tot 0,08 m te hoog.
+- **Bogen:** langs hun straal uitgerold. De ring was eerst te smal en is daarna op 0,405 en 0,44 m gezet.
+- **Snede op 959-3210:** zuilharten en schachten binnen 0,02 m. De muurzuilen stonden 0,08 tot 0,1 m verkeerd. De muur aan
+  het perron eindigt op 0,78 m uit de wand, met een smalle nek naar de zuil; eerst liep hij op volle breedte door.
+- **Muurzuilen:** de foto's zetten ze 0,09 tot 0,14 m dichter bij de wand dan de tekening. De tekening is gevolgd.
+- **Kritische ronde langs alle foto's (op verzoek van de gebruiker):** de bundels zijn achtkante pijlers met lange vakken
+  baksteen, geen ronde staven met korte banden. De gestreepte zuiltjes hebben alleen liggende voegen. Het kapiteeltje wordt
+  pas bovenin breed. Aan de zijbeukkant van de muurzuilen staat geen zuiltje. De blinde boog op de zijmuur van het risaliet
+  staat op een pijler, met tegels en twee banden op de muur. De voet is van dezelfde steen als de schacht.
+- **Dieren op het kapiteel:** het issue en eerdere versies gingen uit van vier leeuwenkoppen op de hoeken. Op F65731 staan de
+  dieren ook bij de schuin geziene zuil in profiel, met links van de console maar een kop. Nagerekend met de camera wijken
+  twee dieren onder de bogen hooguit 6 px af (ca. 3 cm), vier op de hoeken 15 px (ca. 7 cm). Omgebouwd naar twee, met een
+  slanke kelk en een blok onder de plaat. (De commit van deze stap noemt 2 en 40 px; dat was te stellig.)
+- **Eerst fout, hersteld:** zwarte vlakken waar twee vlakken samenvielen (zijmuur, zuiltjes van de bovenarcade), kieren in de
+  onderkant van de bogen en een open onderkant van de boogblokken.
+- **Zonder normal map:** het issue vraagt een kapiteel met normal map. Daarvoor zijn bestanden nodig buiten deze taak. Eén
+  lichte vorm als instantie haalt het doel ook: 116.000 driehoeken voor al het beeldhouwwerk, was 1.034.000.
+- **Nog niet goed:** de kapitelen liggen op F65731 en F65730 tot 0,08 m naast de foto, omdat de hoogte het gemiddelde van
+  drie foto's is. De panelen onder de bogen missen het verhoogde binnenveld. De voorkant van de dieren is een aanname.
+- **Schuift mee, hoort elders:** de lampen hangen nu aan de lagere kruin (B1.9), de gaanderij ligt nog 1,1 m te hoog
+  (B1.3), de ribben beginnen nog op de oude hoogte (B1.4).
+- `three/instellingen.toml` en `driehoeken_per_afdruk` in `gebouw.toml` noemen nog `masker` en `voluut`; die heten nu
+  `kapiteel`, `sluitsteen` en `kapiteeltje`. Niet gewijzigd, valt buiten deze taak. De kijker is niet opnieuw gebouwd.
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7 ZN36252 is gespiegeld (issue 15)
 
 - **Gevonden:** het archief toont ZN36252 in spiegelbeeld. Teruggespiegeld is de schildering achterin dezelfde als op de
@@ -666,3 +1047,71 @@ Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
   en daar staat niets. Hij blijft dus weg.
 - **Hoekloketten:** beide zijn op een foto dicht te zien, rechts op F65730 en links op ZN36252.
 - De twee deuren in de zuidwand van het model komen van dezelfde vergissing. Dat hoort bij B1.2 en is daar gemeld.
+
+## 22 december 2026 · Claude (Claude Code) · B1.1 lange wanden met nissen en wandpijlers (issue 9)
+
+De twee lange wanden van de hal zijn opnieuw opgebouwd uit 959-3210: schuine dagkanten, openingen op hun plek,
+pijlers met consoles, voorbogen onder de gaanderij, tegels en banden. Maten met bron per regel in `interieur.toml`
+[wandpijlers.verantwoording].
+
+- **Snede op 2,0 m** (z 2,75) over 959-3210, op de vier zuilassen gelegd: wandvlak, stammen, dagkanten, ramen en deuren
+  binnen 0,05 m. Achter het bureau staat raam-deur-raam.
+- **Correctie op het dossier:** de stam is 0,42 m breed en steekt 0,235 m (plein) en 0,34 m (perron) voor het wandvlak uit.
+  De eerdere 0,55 x 0,76 m was de stam met plint, gemeten vanaf de deur.
+- **Lichten:** 959-3206 tekent boven elke perrondeur drie lichten, niet twee. Elk licht heeft een eigen boogje en het
+  middelste van drie is hoger (959-3205, 959-3206, F33161).
+- **Bogen boven de perronopeningen:** eerst bijna een halve cirkel, nu een vlakke segmentboog (pijl 0,42 m op het wandvlak).
+  Binnen zijn ze op geen foto te zien; 959-3206 geeft dezelfde straal als het raam op F33161.
+- **Boogblokken:** eerst vier gebouwd, naar F65731. F33161 laat er vijf zien. Hersteld.
+- **Banden:** binnen en buiten op dezelfde lagen. De vier onder de gaanderij komen van F65729 en F65731 en liggen binnen
+  0,15 m op de gevels. De hoge banden komen van de gevels; F33161 en F65730 bevestigen de onderste.
+- **F33161 en F65729 spreken elkaar tegen:** op de pleinwand geeft F33161 hoogten die 4 tot 6 procent lager liggen, oplopend
+  met de hoogte. De voorgevel 959-3205 bevestigt F65729 (dorpel 0,99, deurkroon 3,16, banden). Hoogten dus van F65729 en
+  de gevel, vormen van F33161. De oorzaak van het verschil is niet gevonden.
+- **Camera voor F33161**, passend gemaakt op zuilen, muurzuil, raam en deur, voor wie de foto weer nodig heeft: positie
+  (-6,454; 11,767; 2,171), richting -79,237 graden, lens 32,085 mm, verschuiving (0,0004; 0,2641), rol 0,247 graden, beeld
+  2600 x 2820.
+- **Zuidkant van het plein:** twee deuren en een raam, zoals 959-3205 en GN11218 (1935); de plattegronden tekenen
+  raam-deur-raam. Beslispunt 0.1.3 staat nog open.
+- **Eerst fout, hersteld:** de consoles stonden met de voorkant verkeerd om, wat je alleen in de kijker ziet; een zwarte kier
+  langs het risaliet; een kier naast het kozijn waardoor je langs de boog naar buiten keek.
+- **Aannames (C):** de knop van de console aan het perron, de diepte van de voorboog (0,30 m) en de stam boven de gaanderij.
+- **Nog te zien, hoort elders:** de gaanderij ligt 1,1 m te hoog (B1.3), de steen is te licht (B1.12), de kopwanden staan
+  bij het plein 0,18 m naast de tekening (B1.2) en de zuilen en bogen zijn te hoog (B1.5).
+- **Later bijgesteld:** aan het plein had de korte muur bij de muurzuil ook aan de kant van de middenbeuk een stenen eind.
+  F65729 laat daar een doorlopende muur zien (de zijmuur van het risaliet). Dat deel ligt nu 1,5 cm achter die muur, die bij
+  B1.5 (issue 117) wordt gemaakt.
+- 19.978 driehoeken voor beide wanden (budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.
+
+## 23 december 2026 · Claude (Claude Code) · B1.1 diepte van de pleinwand en voet van de pijlers (issue 9)
+
+De gebruiker vond de pleinwand op de render te vlak, miste details onder aan de pijlers en zag in de overlay dat de rode
+lijnen bij de deur en de pijlers iets te ver naar links lagen. Dat klopte alle drie. Het model is opnieuw over F65729 gelegd.
+
+- **Wandvlak:** van y 0,745 naar 0,72. Met camera en wand samen opgelost geeft F65729 0,70 (spreiding 0,015); de lijn op
+  959-3210 loopt op 0,725.
+- **Nissen:** de wand springt nu haaks terug naar een stenen raamplaat, 0,11 m aan het plein en 0,135 m aan het perron. Eerst
+  liep er een flauwe schuine kant van de wand naar het glas, waardoor de nis geen schaduw had. De hoek zelf heeft een kleine
+  schuine kant (0,045 bij 0,05 m), die boven de tegellijst uitloopt en om de boog heen gaat. 959-3210 tekent hem op beide wanden.
+- **Pijlers:** één voetblok met een schuine bovenkant in plaats van twee treden, een schuine kant op de hoeken die boven het blok
+  uitloopt, en een voeg op 1,2 m. De stam steekt 0,225 m uit (was 0,235).
+- **Verder toegevoegd:** plint met kopje en tegellijst die de nis in lopen, een lichte rand om de tegels, een gladde steen onder
+  de dorpel en voetjes aan de raamstijlen. De console is smaller (0,31 m) en de knop zit half in de pijler.
+- **Deurruiten aan het plein:** helder en in de deur zelf. F65729 en F33161 tonen geen lood. Eerst zat er een glasvlak achter de deur en
+  keek je er schuin langs, tegen de donkere achterkant van de gevel. De twee staande grepen zijn vervangen door één liggende
+  kruk op de noordelijke vleugel, en de deurkroon ligt nu bijna gelijk met het kozijn (F65729);
+  eerst stak hij buiten de nis.
+- **Eerst fout, hersteld:** de camera van F65729 in [camera] staat ongeveer 0,4 graden te scheef. Daardoor leek de wand eerder
+  0,1 tot 0,2 m dieper te liggen, en in deze ronde de pijler 2 tot 3 cm te ver naar voren. Ook heb ik de wand eerst de
+  verkeerde kant op geschoven; de overlay liet dat zien.
+- **Camera voor F65729**, voor wie hem weer nodig heeft: positie (-5,4818; 8,521; 2,371), richting -22,8584 graden, helling
+  -0,0238, rol 0,5594, lens 32,2245 mm, verschuiving (0,0352; 0,2536). [camera] is niet gewijzigd (issue 116).
+- **Resultaat:** pijlers, voetblokken, nissen, plint en deur vallen in de overlay binnen 1 tot 2 px samen. De deurruiten waren op
+  de foto 2 tot 3 px breder. Dat leek overstraling, maar de randen, teruggerekend naar het deurvlak, geven smallere roeden
+  (0,06 m) en vleugels die 3 cm achter het kozijn liggen. Zo zijn ze gebouwd. 959-3210 tekent de vleugels gelijk met het
+  kozijn; dit wijkt dus 3 cm van de tekening af.
+- **Kieren gedicht:** het kalf van de ramen en de lijst boven de perrondeuren hadden geen onderkant, zodat je er van onderaf
+  langs keek naar het glas. Dat viel pas op in de render naast F33161.
+- **Aannames (C):** aan het perron zijn het voetblok, de hoogten waar de schuine kanten uitlopen, de breedte van de console en de
+  regel onder de bovenlichten overgenomen van het plein. Daar staat op elke foto iets voor.
+- 19.968 driehoeken (was 19.978, budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.

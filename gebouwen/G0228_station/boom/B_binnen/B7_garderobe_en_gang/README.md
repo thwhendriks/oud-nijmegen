@@ -1,6 +1,6 @@
 # B7 Garderobe en gang
 
-*G0228 Station › Binnen › Garderobe en gang* · issue: nog aan te maken · [terug naar Binnen](../README.md)
+*G0228 Station › Binnen › Garderobe en gang* · issue: [#76](https://github.com/thwhendriks/oud-nijmegen/issues/76) · [terug naar Binnen](../README.md)
 
 ## Wat het is
 
@@ -24,7 +24,9 @@ Geen doorsnede.
 
 ## Foto's
 
-Geen van binnen. Van buiten: de traptoren op KLM 809779 (1930-1940) en op de pleinfoto's (zie A4).
+Geen van binnen, ook niet bij de tweede zoektocht van 23-12-2026 (waar gezocht is: [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md)). Van buiten: de traptoren
+op KLM 809779 (1930-1940) en op de pleinfoto's (zie A4). Op [GN8178](https://hdl.handle.net/21.12122/17742) (x 2800-3990,
+y 1550-1900) zijn de onderste ruiten van het venster van de gang ondoorzichtig: matglas of gewit.
 
 ## Wat we weten
 
@@ -39,7 +41,15 @@ Geen van binnen. Van buiten: de traptoren op KLM 809779 (1930-1940) en op de ple
 
 ## Waarnemingen
 
-Nog geen.
+Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md).
+
+| Code | Waarneming | Bron | Betrouwbaarheid |
+|---|---|---|---|
+| W1 | in 1895 hing aan het perron het bord AFGIFTE BAGAGE op x 12,0: bij de noordelijke deur van de vestibule, niet bij de garderobe zelf | F45949 | A voor 1895 |
+| W2 | de bagagebank stond in de **vestibule**: tegelvloer erachter vervangen door asfalt (1905), een scherm tegen de tocht in de bagageruimte (1909), bank gewijzigd (1911) | jaarverslagen 1905, 1909, 1911 | A; de plek in de vestibule onbekend |
+| W3 | in 1921 zijn reisgoed en rijwielen in het "voorhuis" van elkaar gescheiden, en kwam er een lokaal voor ladingmeesters, arbeiders en kruiers | jaarverslag 1921 | A; de plek onbekend |
+| W4 | in 1923 kwam er een bagagedepot op het eerste perron. In 1933 noemt de krant het nog | PGNC 9-8-1923, 11-8-1933 | B |
+| W5 | aan de pleinkant heeft het venster van de gang (as 1, x 19,84) in 1940 ondoorzichtige onderste ruiten (matglas of gewit), net als dat van de chef ernaast | GN8178, GN8177 | A |
 
 ## Het model nu
 
@@ -49,7 +59,10 @@ Nog geen.
 
 ## Interpretatie
 
-Geen.
+- Of de garderobe in 1935-1939 nog de bewaarplaats was, is twijfelachtig: de bagage ging toen via het depot op het perron
+  (C).
+- "K" is kast: het jaarverslag van 1903 noemt zes muurkasten in de conducteurskamer, en 959-3203 tekent daar zes K's
+  (zie B8) (A).
 
 ## Onderdelen
 
@@ -65,4 +78,4 @@ Geen.
   rechtervleugel. De Arnhemsche Courant van 13-6-1892 noemt een "woning van den stationchef" boven het
   middengedeelte en "drie torentjes, waarin trappen"; De Maasbode van 5-6-1894 kamers voor de
   adjunct-stationschef rechts. Zie B11.
-- Wat betekent "K" (kast?)?
+- Waarvoor diende de garderobe na 1923?
