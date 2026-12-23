@@ -2547,3 +2547,52 @@ webmodel in `voorbeeld/` is niet opnieuw gebakken.
   elkaar. Dat is op de grens van wat de foto kan tonen (ca. 50 px/m), en bij de vensters ernaast is het niet te zien. Niet gebouwd.
 - Het kalf van het raam staat op 3205 en F65726; op F65722 is het niet te zien. Gebouwd.
 - In het zuiden heeft het venster rond 1892 een lambrekijn met geschulpte rand. Voor het peiljaar is het open zonnescherm van F33189 aangehouden.
+
+### #60 · Speklagen, boogstenen en blokken (Claude Code, 23-12-2026)
+
+**Gedaan.** Het patroon van baksteen en lichte steen ligt nu op alle gevels zoals op 959-3205 en 959-3206, in het vlak van de muur.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Banden | staken 25 tot 30 mm uit | liggen in het vlak van de gevel en lopen de dagkanten in | F65727, F65728 |
+| Bogen | om en om licht en donker | staande baksteen, steen voor steen, met drie lichte blokken; de stenen zijn donkerder dan de muur | 3205, 3206, F65727, F65726, F65728 |
+| Naast boog en dorpel | blokken om en om langs de hele stijl | een licht blok bij de aanzet en een bij de dorpel | 3205, 3206 |
+| Dakhuizen van vleugels en hoekgebouwen | vaste stap van 0,85 m | zes gemeten banden per dakhuis, ook achter in de nissen | 3205, 3206, F65727 |
+| Perrongevel | vaste stap | vijf gemeten banden, plint van metselwerk met waterslag, lisenen met een brede voet | F65728, F45949, 3206 |
+| Plint middenbouw en perron | effen hardsteen tot 1,0 m | metselwerk met een lichte waterslag tot 1,5 m | 3205, F65727, F65728 |
+| Gekoppelde vensters van de hal | een rondboog met een middenstijl | twee lichten onder een ontlastingsboog, met een gemetseld zuiltje | 3205, F65727 |
+| Vensters boven de perronkap | rondbogen | als aan het plein; bij de hoekgebouwen twee vensters met een strek en een met een boogveld | 3206 |
+| Rand van het ronde venster | hardstenen ringen | rollaag met lichte blokken | F65727 |
+| Zuiltjes in de topgevel | vierkant | rond, met de banden eromheen | F65727 |
+
+**De vraag uit het issue.** De banden liggen niet op een vaste stap. Elk bouwdeel heeft eigen hoogten; de afstand wisselt van 0,63 tot 1,25 m. Alle
+hoogten staan in het dossier. De stap van 0,85 m uit het issue klopt alleen ongeveer als gemiddelde.
+
+**Bijgestuurd naar de foto's.**
+- Onder de perronkap volgen banden en bogen F65728 en F45949. 959-3206 tekent ze 0,12 tot 0,18 m hoger.
+- Boven de perronkap lopen de banden door vanaf de voorgevel. Het blad van de perrongevel ligt 0,15 tot 0,2 m lager dan dat van de voorgevel.
+- De bogen van de dakhuizen op de vleugels blijven op de hoogte van de foto's (A5, A6); 3205 tekent ze hoger.
+
+**Aannames (C).** De steensoort van de lichte steen, de diepte van de stappen in de dagkant van de halvensters (0,07 en 0,14 m), de voorsprong van de
+lisenen op het perronrisaliet (0,12 m) en de vorm van de bladknop onder het ronde venster.
+
+**Samengevoegd met #50 (PR #173).** Het maaswerkvenster had al losse stenen in de boog. Dat venster is gehouden zoals het daar gebouwd is; blokken en stenen
+liggen nu even diep als bij de andere vensters. De donkere kleur `rollaag` van dat venster geldt nu voor alle bogen: op F65727, F65726 en F65728 zijn de
+staande stenen overal donkerder dan de muur ernaast, aan het perron ook aan de onderkant van de boog.
+
+**Twee fouten hersteld die er al zaten.** In `postingang.py` wezen vier onderkanten van bogen naar binnen; de webkijker tekent zulke vlakken niet. De ankers
+van F6 naast het middenvenster boven de perronkap staan nu symmetrisch om het dakhuis, 0,14 tot 0,31 m anders dan op het blad; anders zaten ze half achter
+de lisenen.
+
+**Toets.** Modellijnen over 959-3205 en 959-3206: banden, blokken, bogen en lisenen liggen op lijndikte, op de verschillen hierboven na. Naast F65727, F65726
+en F65728 vallen banden, blokken en zuiltjes samen. Nieuwe vlakken die samenvielen of achterstevoren stonden zijn opgezocht en hersteld; wat overblijft zat
+er al, of zit binnen het metselwerk. Detail 0, 1 en 2 bouwen. Volledig model 641.563 driehoeken (na #55: 588.563; #50 zit nu ook in deze tak). Webversie
+210.998 (na #55: 213.344): F8 voegt daar niets toe. Een proefbak van het webmodel op lage kwaliteit slaagt; die is gemaakt voor het samenvoegen met #50.
+Ook getoetst in een proefbouw met alle open pull requests samen (23-12-2026). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De buitenste penanten van het perronrisaliet verspringen op 959-3206 op ca. 8,0 tot 8,3 m en 11,7 tot 12,3 m. Dat zit niet in het model.
+- De schuine deklijst van de topgevel aan het plein is op F65727 helemaal licht. Het model heeft baksteen met lichte stukken (A2.2).
+- De klimmende nissen in de topgevel lijken op F65727 ondieper dan de 0,2 m van het model.
+- Boogvelden en bovenlichten van de perrondeuren horen bij #47.
+- In de webversie zijn de stenen tussen de blokken gewone muur. Losse stenen of een donkere strook kosten daar te veel driehoeken.
