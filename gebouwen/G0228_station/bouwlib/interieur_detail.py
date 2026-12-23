@@ -355,6 +355,11 @@ def gebeeld(naam, vorm, korrel, driehoeken, betrouwbaarheid, klei):
     return delen[0]
 
 
+def op_gaanderij(zuilen, y, midden):
+    """Aan de lange wanden loopt de bundel door tot op de gaanderij; alleen in de middenbeuk aan het plein staat hij op een zuiltje."""
+    return y == zuilen[-1] or (y == zuilen[0] and not midden)
+
+
 def beeldhouwwerk(binnen, p, klei):
     """Snij één origineel per soort. De afdrukken delen hun mesh, ook in de GLB."""
     g, w = p.data["bogen"], p.data["zuilen"]
@@ -368,6 +373,8 @@ def beeldhouwwerk(binnen, p, klei):
             plaatsen["sluitsteen"].append((x+s*half, p.hart, p.z+g["sluitsteen_m"][1], hoek))
             top = p.z+g["kapiteeltje_m"][1 if s == midden else 0][1]
             for y in zuilen+([p.hart] if s == midden else []):
+                if op_gaanderij(zuilen, y, s == midden):
+                    continue
                 plaatsen["kapiteeltje"].append((x+s*g["zuiltje_hart_m"], y, top, hoek))
     # Dezelfde kapiteeltjes staan op de zuiltjes van de twee kopwanden (F65729, F65730).
     k = p.data["kopwanden"]

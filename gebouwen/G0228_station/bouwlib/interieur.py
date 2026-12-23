@@ -4,7 +4,7 @@ import tomllib
 from pathlib import Path
 import bpy
 from mathutils import Vector
-from . import interieur_detail, interieur_gewelf
+from . import interieur_detail, interieur_gaanderij, interieur_gewelf
 from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen, interieur_uitvoer
 from . import plaatskaartenbureau
 
@@ -250,6 +250,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
     dozen(B, schil, p)
     interieur_gewelf.gewelf(B, p)
     interieur_bogen.arcaden(B, p)
+    interieur_gaanderij.gaanderijen(B, p)
     interieur_inrichting.loketten(B, p)
     interieur_inrichting.windvang(B, p)
     interieur_inrichting.wachtkamer(B, p)
@@ -264,9 +265,10 @@ def bouw(scene, g, schil, buiten, opties, breed):
                                   klei=opties.klei)
     for naam, ob in binnen.items():
         interieur_detail.bekleed(ob.data, B.delen[naam])
-        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang"):
+        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
             interieur_detail.polijst(ob.data)
     interieur_detail.beeldhouwwerk(binnen, p, opties.klei)
+    interieur_gaanderij.afdrukken(binnen, p, opties.klei, opties.web)
     if not opties.web:
         plaatskaartenbureau.snijwerk(binnen, p, opties.klei)
     bpy.context.view_layer.update()

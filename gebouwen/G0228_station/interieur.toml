@@ -94,7 +94,7 @@ deur_m = 3.10
 onder_hoog_glas_m = 6.81
 kruin_hoog_glas_m = 11.56
 hart_wijzerplaat_m = 12.81
-gaanderij_m = 6.52
+gaanderij_m = 6.25
 kapiteel_m = 4.62
 gewelf_m = 15.0
 
@@ -164,7 +164,7 @@ hoge_banden_m = [[7.24, 7.43], [8.15, 8.35], [9.08, 9.29], [9.97, 10.16]]
 # hart en straal van de voluut, bovenkant dekplaat, onderkant en bovenkant hangknop
 console_m = [3.95, 0.22, 4.90, 3.19, 3.64]
 # geboorte en kruin van de voorboog, bovenkant van de lijst onder het tongewelfje
-boog_m = [4.95, 5.66, 5.35]
+boog_m = [4.91, 5.55, 5.35]
 
 [wandpijlers.perron]
 vlak_m = -0.05
@@ -188,7 +188,7 @@ muurzuil_m = [4.86, 5.40, 0.84]
 banden_m = [[2.27, 2.47], [3.14, 3.34], [3.95, 4.15], [4.67, 4.87]]
 hoge_banden_m = [[7.12, 7.30], [8.07, 8.27], [8.93, 9.13], [9.78, 9.98], [10.62, 10.80]]
 console_m = [4.50, 0.20, 4.80, 3.75, 4.17]
-boog_m = [5.10, 5.88, 5.50]
+boog_m = [4.90, 5.61, 5.40]
 
 [wandpijlers.verantwoording]
 "plein.vlak_m, perron.vlak_m" = { bron = "HUA 959-3210", methode = "Wandvlak naast de pijlers, gerekend vanaf de hallijn van [hal]: y 0,72 aan het plein en 14,91 aan het perron. De lijn op het blad loopt aan het plein op 0,725 (0,715 tot 0,74, de lijndikte). F65729, met camera en wand samen opgelost, geeft 0,70 met een spreiding van 0,015", betrouwbaarheid = "A" }
@@ -417,14 +417,116 @@ knop_m = [10.33, 10.72]
 "ingangsbundel_m" = { bron = "F65729", methode = "Hoek tussen de noordelijke wang en de voorwand; de andere hoek is het spiegelbeeld", betrouwbaarheid = "B" }
 "vorm van rozet en knop" = { bron = "F65733 en F65729", methode = "Hoofdvorm en maten naar de foto, het loofwerk is vereenvoudigd", betrouwbaarheid = "B" }
 
+# De gaanderijen op de lange wanden en de open vakken boven de lijst van de zuilen.
+# Plaatsen (x, y) zijn modelassen, hoogten zijn boven de vloer. Alles is links en rechts van x 0 gelijk.
 [gaanderij]
-bron = "HUA 959-3211, linkerhelft gaanderijplan, F33161 en F65730"
-methode = "Afgeleid uit de schaal. Rand aan plein y 3500 tot binnenwand 3595. Perron y 1916–2062. Op de rand een zuiltje van 40 px per dam. F33161 toont tien tussenruimten per gesmeed hek en krullen. Hekhoogte circa 0,29 travee."
+bron = "HUA 959-3211 (gaanderijplan), F65729, F65730, F65731, F65733 en F33161"
+methode = "Plan: 118 px/m, op de vier zuilassen gelegd (x = (X - 2221,7) / 118 - 14,72; y = (3503 - Y) / 118 + 1,45). Hoogten van de foto's, rechtgetrokken op het vlak van het onderdeel. Zie [gaanderij.verantwoording]"
 betrouwbaarheid = "B"
+# rij van de schildribben aan de lange wanden, gerekend vanaf [hal].wand_m; niet de rand van de gaanderij
 voor_m = 0.81
 achter_m = 1.24
-stijl_m = 0.34
-hek_m = 0.91
+# loopvlak en onderkant van de rand; hoogte van een trede van het blokje onder een zuiltje; tandlijst: steek en breedte
+rand_m = [6.25, 6.12]
+blok_m = 0.06
+tand_m = [0.050, 0.028]
+# zuiltje: dikte van de schacht, breedte van het voetblok en van de dekplaat; bovenkant blok, taille, ring en begin schacht boven de rand
+zuiltje_m = [0.28, 0.36, 0.37]
+zuiltje_voet_m = [0.19, 0.33, 0.47, 0.54]
+kapiteel_hoog_m = 0.37
+# dikte van de muur op de zuiltjes; ring en uitstek van de blokken
+muur_m = 0.27
+ring_m = [0.245, 0.08]
+# hek: hoogte, afstand van de eindstijl tot het hart van het zuiltje, stijlen hart op hart, dikte van stijl en regel
+hek_m = [0.77, 0.31, 0.229, 0.020, 0.034]
+# doorgangen op het loopvlak: geboorte, kruin en bovenkant sluitsteen
+doorgang_m = [8.28, 8.40, 8.72]
+
+# Per gaanderij: voorkant van de rand; hart van de zuiltjes en hun plaats van buiten naar binnen; dekplaat, begin en eind van
+# het kwartboogje, hart van de boog en bovenkant van het natuursteen; van het hart van het zuiltje tot de boog; graden van de
+# blokken uit de kruin; achterkant van de muurpijler; doorgang van en tot. pijler = de gemetselde pijler van de bundel naast de
+# zuilenmuur: console onder de zijpijler (onder, boven, bovenkant zijpijler) en lagen (blok, vak en steenlaag van de pijler,
+# dezelfde van de zijpijler, begin baksteen en eerste steenlaag).
+[gaanderij.plein]
+rand_m = 1.687
+hart_m = 1.497
+zuiltjes_m = [14.15, 11.82, 8.63, 5.79]
+boog_m = [9.35, 9.78, 10.10, 10.52, 10.47]
+schouder_m = 0.585
+blokken = [0, 30, 60]
+muurpijler_m = 1.27
+doorgang_m = [0.74, 1.24]
+pijler = { console_m = [7.68, 8.22, 10.60], lagen_m = [[0.22, 0.74, 0.20], [0.20, 0.70, 0.20], [6.55, 7.05]] }
+
+[gaanderij.perron]
+rand_m = 13.51
+hart_m = 13.687
+zuiltjes_m = [14.15, 11.82, 8.63, 5.79]
+boog_m = [9.35, 9.78, 10.10, 10.52, 10.47]
+schouder_m = 0.585
+blokken = [0, 30, 60]
+muurpijler_m = 13.954
+doorgang_m = [14.07, 14.73]
+pijler = { console_m = [7.68, 8.22, 10.60], lagen_m = [[0.22, 0.74, 0.20], [0.20, 0.70, 0.20], [6.55, 7.05]] }
+
+# tussen de zuilenrijen, eerst de vakken aan de zijkant, dan het vak in het midden
+[gaanderij.midden]
+rand_m = -1.11
+hart_m = -1.33
+zuiltjes_m = [4.41, 1.70]
+boog_m = [[10.0, 10.28, 10.77, 11.27, 11.2], [10.0, 10.93, 11.42, 12.03, 11.76]]
+schouder_m = [0.68, 0.53]
+blokken = [[0, 30, 60], [26, 53, 81]]
+muurpijler_m = -1.566
+# voorbogen onder de rand: geboorte, kruin, lijst; de console zoals bij [wandpijlers.plein]; stam boven het tochtportaal
+voorboog_m = [4.84, 5.60, 5.28]
+console_m = [3.63, 0.22, 4.58, 2.87, 3.32]
+stam_m = [0.42, 0.225]
+
+[gaanderij.midden_perron]
+rand_m = 13.51
+hart_m = 13.687
+zuiltjes_m = [4.47, 1.68]
+boog_m = [[9.90, 9.98, 10.50, 11.00, 10.93], [9.90, 10.83, 11.32, 11.93, 11.66]]
+schouder_m = [0.72, 0.53]
+blokken = [[0, 30, 60], [26, 53, 81]]
+muurpijler_m = 13.954
+zoldering_m = 13.35
+pijler = { console_m = [8.39, 8.86, 13.36], lagen_m = [[0.18, 0.68, 0.21], [0.12, 0.67, 0.22], [6.55, 6.97]] }
+
+# De open vakken in de muur boven de lijst van de zuilen. Hoogten met een plus zijn vanaf die lijst ([bogen].lijst_m).
+[gaanderij.vakken]
+muur_m = 0.58
+# openingen langs de as, van plein naar perron, op het voorvlak; schuine kant (langs de as, in de diepte)
+openingen_m = [[2.105, 4.10], [5.24, 6.975], [8.125, 9.86], [11.0, 13.0]]
+schuin_m = [0.05, 0.07]
+# geboorte van de boogjes, halve steen op het zuiltje, breedte van de ring; sluitsteen: hoogte boven de dagkant, breedte onder en boven
+boog_m = [10.98, 0.07, 0.15]
+sluitsteen_m = [0.205, 0.17, 0.23]
+aanzet_m = [10.65, 10.88, 0.11]
+banden_m = [[8.035, 8.22], [8.93, 9.12], [9.79, 9.97], [10.69, 10.88]]
+onderblok_m = [7.33, 8.39]
+top_m = 12.4
+# dorpel +: begin helling, hals, bovenkant rol; dikte rol
+dorpel_m = [0.10, 0.44, 0.59, 0.10]
+# zuiltje: dikte schacht, breedte blok; + onderkant blok, bovenkant blok, ring, begin schacht; onderkant en bovenkant kapiteel
+zuiltje_m = [0.215, 0.30]
+zuiltje_voet_m = [0.32, 0.62, 0.86, 0.96]
+kapiteel_m = [10.38, 10.65]
+
+[gaanderij.verantwoording]
+"rand_m (plaats), hart_m, zuiltjes_m, muurpijler_m" = { bron = "HUA 959-3211, F65730, F65733 en F33161", methode = "Van het blad; de foto's geven dezelfde plaats op 5 cm. In de hoek met de kopwand tekent het blad het zuiltje op x 14,33. Daar staat in het model (en op F65730) de gemetselde pijler van het gewelf, het zuiltje schuift 0,17 m en staat er nu vlak naast. Aan het plein staat het zuiltje bij de zuilenrij op het blad op 5,71, op F33161 op ca. 5,8", betrouwbaarheid = "A" }
+"rand_m (hoogte), blok_m, tand_m" = { bron = "F65730, F65733, F65729 en F33161", methode = "Bovenkant 6,25 (F65730 en F65733) en 6,27 m (F65729). F33161 geeft 6,15, maar daar staat de hele wand 0,1 m te laag. Een doorlopende hoogte op alle wanden. Rand en tandlijst lopen om de blokken heen, met twee treden onder een zuiltje en drie onder een gemetselde pijler (F65730, F65733)", betrouwbaarheid = "A" }
+"zuiltje_m, zuiltje_voet_m, kapiteel_hoog_m" = { bron = "F65733, F65730 en F33161", methode = "Schacht 0,27 tot 0,30 m, vierkant blok, taille en ring; kapiteel met bladwerk, een kop en een vierkante dekplaat. Het beeldhouwwerk is naar de foto vereenvoudigd", betrouwbaarheid = "B" }
+"plein en perron: boog_m, schouder_m, blokken; ring_m, muur_m" = { bron = "F65733", methode = "Vak x -8,63 tot -5,79 aan het perron, rechtgetrokken op y 13,687: kwartboog van het kapiteel naar een roos, daarop een halfronde boog met vijf blokken. Dikte van de zichtbare dagkant 0,27 m. De andere vakken met dezelfde schouder; F33161 toont die vorm ook aan het plein", betrouwbaarheid = "B" }
+"midden: boog_m, schouder_m, blokken" = { bron = "F33161", methode = "Rechtgetrokken op y -1,33: kruin om de wijzerplaat 13,2 m, zijvakken 12,0 m", betrouwbaarheid = "B" }
+"midden_perron: boog_m, schouder_m, blokken, zoldering_m" = { bron = "F65730; middelste vak geen", methode = "Zijvak: dekplaat 9,9 m, kwartboog tot 10,5 m en de roos op x -3,6, rechtgetrokken op y 13,56. De bovenkant valt buiten de foto. Middelste vak naar het plein, 0,1 m lager (C). Vlakke zoldering erboven zonder bron, hoog genoeg voor het raam (12,45 m)", betrouwbaarheid = "C" }
+"pijler" = { bron = "F65733 en F65731 (zijbeuk), F65730 (middenbeuk)", methode = "De middelste pijler van de bundel loopt langs het zuiltje door tot een blok op de rand, de zijpijler aan de kant van de hal staat op een vierkante console. Rechtgetrokken op zijn voorvlak. Aan het plein dezelfde maten; F65731 toont daar dezelfde vorm", betrouwbaarheid = "A" }
+"midden: voorboog_m, console_m, stam_m" = { bron = "F33161 en F65729", methode = "Drie bogen onder de rand, rechtgetrokken op y -1,15, met dezelfde 0,1 m erbij als de rand. Vorm van de console van F65729 (zijbeuk)", betrouwbaarheid = "B" }
+"hek_m" = { bron = "F33161, F65729 en F65730", methode = "Alleen een bovenregel, stijlen los in de rand. Middenvak 12, breed zijvak 11 en smal zijvak 10 tussenruimten van 0,222 tot 0,235 m, zijvak in de middenbeuk 9. Bovenregel op 7,02 m (gemiddelde van drie foto's), met een krul en een staafje aan het zuiltje; naast de eindstijl een schoor, vlak onder de regel een bandje om elke stijl. Op F65731 en F65733 (1892) staat het hek er nog niet", betrouwbaarheid = "A" }
+"doorgang_m" = { bron = "HUA 959-3211 en F65730 (perron), F65733 (plein)", methode = "Aan het perron getekend en op F65730 te zien. Aan het plein tekent het blad een dichte muur, maar F65733 (1892) toont een doorgang met segmentboog en sluitsteen, breed 0,51 m. Op F65729 (1895) is de muur aan de kant van de middenbeuk dicht en hangt er het doek met de adelaar; de doorgang is daarom alleen aan de zijbeuk open. De foto geeft hem 0,2 m dichter bij het plein (y 0,52 tot 1,03); het model houdt hem voor het wandvlak", betrouwbaarheid = "B" }
+"vakken" = { bron = "HUA 959-3211, F65731 en F65733", methode = "Plaats en breedte van het blad, gecontroleerd op beide foto's (3 cm). Hoogten van beide foto's, rechtgetrokken op het voorvlak van de muur (x 5,415 en 4,835)", betrouwbaarheid = "A" }
+"vakken.top_m" = { bron = "geen", methode = "Bovenkant van de muur, verborgen boven de aansluiting van de gewelven", betrouwbaarheid = "C" }
 
 [loketten]
 bron = "HUA 959-3210, HUA 959-3203, F65730, F65731, ZN36252, kranten 1894"
@@ -811,8 +913,7 @@ ruit_m = 0.135
 "hal.plafond_vrij_m" = { bron = "HUA 959-3205", methode = "Technische vrije ruimte onder de goot, geschat", betrouwbaarheid = "C" }
 "peilen.gewelf_m" = { bron = "Kranten van 1894 via bevindingen.md", methode = "Afgeronde halhoogte als kruin van de middenbeuk", betrouwbaarheid = "B" }
 "peilen.kapiteel_m" = { bron = "HUA 959-3205, F33161 en F65731", methode = "Verhouding tot de onderkant van de hoge ramen, bij benadering", betrouwbaarheid = "C" }
-"peilen.gaanderij_m" = { bron = "HUA 959-3205, F33161", methode = "Afgeleid uit de schaal en de hoogte van de negge, per gevel aan het werkelijke glas gekoppeld", betrouwbaarheid = "B" }
-"gaanderij.hek_m" = { bron = "F33161", methode = "Deel van een travee, zie gaanderij", betrouwbaarheid = "C" }
+"peilen.gaanderij_m" = { bron = "F65730, F65733, F65729 en F33161", methode = "Bovenkant van de rand, zie [gaanderij.verantwoording]", betrouwbaarheid = "A" }
 "gewelf.inzet_m" = { bron = "HUA 959-3211, F65733", methode = "De halve diepte van een gewoon vak als pijlhoogte, geschat", betrouwbaarheid = "C" }
 "loketten.diepte_m" = { bron = "F65730, F65731, F65729, ZN36252", methode = "Kleinste kwadraten: camera's en maten van het bureau samen opgelost, met zuilen en hekken als vaste punten. De pui, het blad en de hekken staan 0,10 m dieper dan de 5,57 m op 959-3210. De foto's gaan voor, keuze van de eigenaar op 22-12-2026", betrouwbaarheid = "B" }
 "loketten.hoekloket_graden" = { bron = "F65730", methode = "Stijlen, ruiten en ribben van het rechter hoekloket, zelfde passing. 959-3210 geeft 47 graden", betrouwbaarheid = "B" }
@@ -888,4 +989,4 @@ tussen koel invallend licht en warm opaalglas zijn vrije interpretaties.
 
 # Technische vereenvoudiging van alleen de webkopieën op een telefoon.
 [web]
-inklap = { betimmering = 0.23, bogen = 0.41, zuilen = 0.48, lampen = 0.44, gewelf = 0.43, loketten = 0.78, windvang = 0.94 }
+inklap = { betimmering = 0.23, bogen = 0.41, zuilen = 0.48, lampen = 0.44, gewelf = 0.43, loketten = 0.78, windvang = 0.94, gaanderij = 0.7 }

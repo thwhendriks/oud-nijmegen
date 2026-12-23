@@ -2,8 +2,7 @@
 from math import asin, cos, pi, radians, sin
 from mathutils import Vector
 from .geo import Stelsel
-from .interieur_detail import buis, metsel
-from .interieur_detail import vloeiend
+from .interieur_detail import buis, metsel, op_gaanderij, vloeiend
 from functools import lru_cache
 from pathlib import Path
 from mathutils import Vector
@@ -15,46 +14,6 @@ def draai(B, x, y, z, profiel, n=16):
         n = min(n, 32 if max(w for _, w, _ in profiel) > .3 else 16)
     for (h, r, mat), (h1, r1, _) in zip(profiel, profiel[1:]):
         B.ring(mat, x, y, r, z+h, r1, z+h1, n)
-
-
-def zuil(B, x, y, z, h, r, wacht=False):
-    steen = "room" if wacht else "steen"
-    kap = "brons" if wacht else "snijwerk"
-    # Vierkante dekplaat, ronde schacht met echte terugliggende voegen.
-    draai(B, x, y, z, [(0, 1.5*r, "voet"), (1.55*r, 1.5*r, "voet"),
-                        (1.78*r, 1.29*r, "voet"), (1.83*r, 1.29*r, steen)], 8)
-    profiel = [(1.83, 1.175), (1.88, 1.37), (1.93, 1.413), (2.03, 1.435),
-               (2.107, 1.41), (2.17, 1.33), (2.2, 1.16), (2.24, 1.16),
-               (2.26, 1.09), (2.36, 1.025), (2.49, 1)]
-    draai(B, x, y, z, [(a*r, b*r, steen) for a, b in profiel], 64)
-    nek = h-2.95*r
-    draai(B, x, y, z, [(2.49*r, r, steen), (nek, .92*r, steen)], 64)
-    profiel = [(-2.95, .92), (-2.86, .963), (-2.83, 1.073), (-2.788, 1.135),
-               (-2.71, 1.15), (-2.64, 1.117), (-2.61, 1.015), (-2.47, 1),
-               (-1.9, 1.04), (-1.43, 1.175), (-.94, 1.384), (-.73, 1.44),
-               (-.655, 1.53), (-.57, 1.59), (-.47, 1.59), (-.441, 1.49),
-               (-.376, 1.49), (-.35, 1.71), (-.285, 1.71), (-.27, 1.64), (0, 1.64)]
-    draai(B, x, y, z+h, [(a*r, b*r, kap) for a, b in profiel], 48)
-    b = 1.445*r
-    B.doos(kap, x-b, y-b, z+h-.28*r, x+b, y+b, z+h)
-    B.schijf(kap, x, y, 1.64*r, z+h, 48)
-    for i in range(10):
-        a = i*pi/5
-        pad = [(x+r*d*cos(a), y+r*d*sin(a), z+h+f*r) for d, f in
-               [(1, -3.08), (1.04, -2.54), (1.3, -1.7), (1.65, -1.08),
-                (1.825, -1.21), (1.75, -1.41)]]
-        buis(B, kap, pad, [w*r for w in (.045, .139, .244, .24, .16, .075)])
-    if wacht:
-        for hh in (r*3, h*.56):
-            draai(B, x, y, z+hh, [(a*r, b*r, steen) for a, b in
-                  [(-.9, .92), (-.76, 1.19), (-.66, 1.2), (-.49, 1.41),
-                   (-.2, 1.49), (.16, 1.46), (.25, 1.55), (.34, 1.55),
-                   (.36, 1.39), (.57, 1.31), (.72, .93)]], 40)
-            for i in range(12):
-                a = i*pi/6
-                buis(B, steen, [(x+r*d*cos(a), y+r*d*sin(a), z+hh+f*r) for d, f in
-                     [(1.05, -.74), (1.389, -.451), (1.45, -.18), (1.41, .18)]],
-                     [w*r for w in (.05, .18, .22, .074)])
 
 
 def boog(B, st, u, z, r, h, breed, diep, top=None, n=40):
@@ -395,14 +354,13 @@ def arcaden(B, p):
         for y in zuilen+[p.hart]:
             for zij, s in ((1, naar_midden), (0, -naar_midden)):
                 dek = p.z+g["kapiteeltje_m"][zij][1]
+                if op_gaanderij(zuilen, y, zij):
+                    continue            # deze bundels staan op de rand van de gaanderij (interieur_gaanderij)
                 bundel(B, p, x, y, s, dek, p.midtop-p.data["gewelf"]["inzet_m"]-.12 if zij else p.top-1.42)
                 if y == p.hart and not zij:
                     continue            # hier draagt de sluitsteen de bundel zelf
-                if y in (zuilen[0], zuilen[-1]) and not zij:
-                    continue            # hier komen de bogen van de wanden samen (F65731)
                 schalk(B, p, x+s*g["zuiltje_hart_m"], y, zij,
                        p.z+g["sluitsteen_m"][1] if y == p.hart else p.kapiteel)
-        bovenarcade(B, p, st, x, lijsten)
         B.kies("lampen")
         lamp(B, x, p.hart, p.z+g["kruin_m"][1], p.straal)
 
@@ -423,7 +381,8 @@ def muurstukken(B, p, x, zuilen, naar_midden):
     B.doos("kalk", x0, zuilen[-1], p.kapiteel-.1, x1, p.achter+.025, p.z+g["muurstuk_hoog_m"])
     binnen, buiten = g["muurstuk_voor_m"]
     x0, x1 = sorted((x+naar_midden*binnen, x-naar_midden*buiten))
-    B.doos("kalk", x0, p.d-.01, p.z, x1, zuilen[0], p.top-.15)
+    # Daarboven staan de doorgang en de open vakken van de gaanderij (interieur_gaanderij).
+    B.doos("kalk", x0, p.d-.01, p.z, x1, zuilen[0], p.z+p.data["gaanderij"]["rand_m"][0]-.01)
     # Zijmuur van het risaliet: tot de lijst, in hetzelfde vlak als het muurstuk.
     st = Stelsel((x+naar_midden*binnen, 0, 0), (naar_midden, 0, 0))
     u0, u1 = sorted((st.u.y*-b["wang_m"], st.u.y*zuilen[0]))
@@ -453,30 +412,6 @@ def rozet_onder(B, x, y, z):
     draai(B, x, y, z, [(h, r, "snijwerk") for h, r in
           [(-.085, .001), (-.08, .03), (-.055, .052), (-.03, .06), (-.022, .075), (-.022, .125),
            (-.045, .14), (-.05, .16), (-.035, .185), (0, .20)]], 28)
-
-
-def bovenarcade(B, p, st, x, lijsten):
-    """De open vakken boven de lijst. Alleen de voet volgt de nieuwe lijst; de vorm hoort bij B1.3."""
-    ys = [p.rijen[0], p.voor, p.na, p.rijen[-1]]
-    top = p.midtop-p.data["gewelf"]["inzet_m"]-.12
-    for y in ys:
-        B.doos("steen", x-.27, y-.27, lijsten[0]+.02, x+.27, y+.27, top)
-    for i, (l, h) in enumerate(zip(ys, ys[1:])):
-        lijst_ = lijsten[i == 1]+.25
-        n = 3 if i == 1 else 2
-        stap = (h-l)/n
-        plafond = p.top-.21
-        geboorte = max(lijst_+.74, plafond-stap*.68)
-        for j in range(n):
-            y = l+(j+.5)*stap
-            boog(B, st, y, geboorte, stap*.465, stap*.435, .158, .181,
-                 top=p.top-.11, n=18)
-            if j:
-                B.sdoos(st, "steen", l+j*stap-.127, l+j*stap+.127,
-                        geboorte-.01, p.top-.11, -.192, .192, True)
-                zuil(B, x, l+j*stap, lijst_, geboorte-lijst_, .119)
-                # Aanzetsteen op het kapiteel, voor de twee boogstenen die elkaar hier raken (F65729).
-                B.sdoos(st, "steen", l+j*stap-.16, l+j*stap+.16, geboorte-.035, geboorte+.30, -.212, .212, True)
 
 
 @lru_cache

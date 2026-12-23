@@ -417,11 +417,11 @@ def hoekbundel(B, p, vlak, om, y, kant, uit, console, top, vakken):
     halve_kelk(B, vlak, om, naast, z, d, ((onder, .03), (onder+.12*h, .07), (onder+.3*h, .06), (onder+.7*h, w), (dek-.06, w)))
 
 
-def gewelf(B, p):
-    B.kies("gewelf")
+def beuken(p):
+    """De drie beuken met hun kruinlijn en wandlijnen: zuid, midden, noord."""
     g = p.data["gewelf"]
     zuil, kop = g["muraalrib_m"]
-    ys, z = p.rijen, p.z
+    ys = p.rijen
     a, b = p.assen
     arcade = .15                            # halve dikte van de muur boven de zuilen
     muur = p.data["kopwanden"]["vlak_m"]    # het wandvlak van de kopwanden ligt iets voor de schil
@@ -429,6 +429,22 @@ def gewelf(B, p):
     midden = Beuk(p, "midden", (a+b)/2, ((a+zuil, a+arcade), (b-zuil, b-arcade)), [g["ingang_y_m"], *ys])
     west = Beuk(p, "zij", (a+b)/2-g["kruin_x_m"], ((links+kop, links), (a-zuil, a-arcade)), ys, 0)
     oost = Beuk(p, "zij", (a+b)/2+g["kruin_x_m"], ((b+zuil, b+arcade), (rechts-kop, rechts)), ys, 1)
+    return west, midden, oost
+
+
+def kaplijn(p, beuk, y, x):
+    """Hoogte van de kap op plaats x boven een van de twee schildribben (rij y)."""
+    half = abs(beuk.kruin-beuk.wanden[x > beuk.kruin][0])
+    return p.z+beuk.gordelkap(y, min(beuk.half, abs(x-beuk.kruin)*beuk.half/half))
+
+
+def gewelf(B, p):
+    B.kies("gewelf")
+    g = p.data["gewelf"]
+    kop = g["muraalrib_m"][1]
+    ys, z = p.rijen, p.z
+    west, midden, oost = beuken(p)
+    links, rechts = west.wanden[0][1], oost.wanden[1][1]
     for beuk in (west, midden, oost):
         for y0, y1 in zip(beuk.rijen, beuk.rijen[1:]):
             for zij in (0, 1):
@@ -452,11 +468,11 @@ def eindveld(B, p, beuk):
     g = p.data["gewelf"]
     n = 10 if B.detail == 1 else 20
     x0, x1 = beuk.wanden[0][1], beuk.wanden[1][1]
-    z = p.top
     for y, muur in ((beuk.rijen[0], p.d), (beuk.rijen[-1], p.achter)):
+        # Tussen de zuilenrijen loopt het raam aan het perron hoger door.
+        z = p.top if beuk.kop is not None else p.z+p.data["gaanderij"]["midden_perron"]["zoldering_m"]
         def kap(x):
-            half = abs(beuk.kruin-(beuk.wanden[0][0] if x < beuk.kruin else beuk.wanden[1][0]))
-            return p.z+beuk.gordelkap(y, min(beuk.half, abs(x-beuk.kruin)*beuk.half/half))
+            return kaplijn(p, beuk, y, x)
         xs = [x0+(x1-x0)*i/(2*n) for i in range(2*n+1)]
         if y == g["ingang_y_m"]:
             # Boven de ingang loopt de kap door tot de voorwand met de wijzerplaat.
