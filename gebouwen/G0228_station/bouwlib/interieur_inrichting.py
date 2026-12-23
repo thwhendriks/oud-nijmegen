@@ -3,7 +3,7 @@ from math import cos, sin, pi
 from .geo import Stelsel
 from math import acos
 from mathutils import Vector
-from .interieur_detail import buis
+from .interieur_detail import buis as sierbuis
 from .interieur_bureau import windvang, loketten
 from .interieur_ramen import tweelicht, hek
 from .interieur_bogen import zuil, draai
@@ -192,9 +192,9 @@ def wachtzuil(B, x, y, z, w):
             parel(B, "room", punt(0, h, q), r)
         for s in (-1, 1):
             if fijn:
-                buis(B, "room", [punt(s*e, h, r) for h, e, r in b["krul"]], b["krul_dikte"], 6)
-                buis(B, "room", [punt(s*e, h, r) for h, e, r in b["krul_binnen"]], [.010, .016, .015, .006], 6)
-                buis(B, "room", [punt(s*e, h, r) for h, e, r in b["krul_onder"]], [.008, .012, .011, .006], 6)
+                sierbuis(B, "room", [punt(s*e, h, r) for h, e, r in b["krul"]], b["krul_dikte"], 6)
+                sierbuis(B, "room", [punt(s*e, h, r) for h, e, r in b["krul_binnen"]], [.010, .016, .015, .006], 6)
+                sierbuis(B, "room", [punt(s*e, h, r) for h, e, r in b["krul_onder"]], [.008, .012, .011, .006], 6)
             else:
                 reliefblad(B, "room", om(a+s*.25), [(.81, .014, .27), (.90, .046, .336), (1.0, .03, .312)])
         for naam in ("ringblad_onder", "ringblad_boven"):
@@ -211,10 +211,10 @@ def wachtzuil(B, x, y, z, w):
         reliefblad(B, "inkt", naast, b["kransblad"] if fijn else b["kransblad"][::2])
         reliefblad(B, "inkt", punt, b["stengel"] if fijn else b["stengel"][::3])
         if fijn:
-            buis(B, "room", [punt(e, h, q) for h, e, q in b["schelp_rand"]], [.006, .010, .011, .010, .006], 6)
+            sierbuis(B, "room", [punt(e, h, q) for h, e, q in b["schelp_rand"]], [.006, .010, .011, .010, .006], 6)
             for s in (-1, 1):         # kralen boven de rol en krullen in het blad
                 parel(B, "inkt", om(a+s*.17)(0, 4.047, .182), .015)
-                buis(B, "inkt", [naast(s*e, h, q) for e, h, q in ((.020, 4.30, .262), (.052, 4.23, .254), (.056, 4.13, .254), (.030, 4.075, .256), (.018, 4.12, .256))],
+                sierbuis(B, "inkt", [naast(s*e, h, q) for e, h, q in ((.020, 4.30, .262), (.052, 4.23, .254), (.056, 4.13, .254), (.030, 4.075, .256), (.018, 4.12, .256))],
                      [.006, .012, .014, .012, .008], 6)
 
         def lus(f, uit, i):           # hangende lus tegen de schacht
@@ -246,9 +246,9 @@ def wachtzuil(B, x, y, z, w):
                 B.vlak("inkt", [(x+i*(c+.014), y+s*q+r*cos(k*2*pi/m), z+h+r*sin(k*2*pi/m)) for k in range(m)][::i])
         if fijn:                      # rank op de wangen
             for i in (-1, 1):
-                buis(B, "inkt", [(x+i*c, y+s*q, z+h) for q, h in ((.03, 4.87), (.17, 5.0), (.30, 5.12), (.44, 5.22), (.52, 5.31), (.44, 5.325), (.40, 5.27))],
+                sierbuis(B, "inkt", [(x+i*c, y+s*q, z+h) for q, h in ((.03, 4.87), (.17, 5.0), (.30, 5.12), (.44, 5.22), (.52, 5.31), (.44, 5.325), (.40, 5.27))],
                      [.012, .018, .02, .02, .018, .014, .008], 6)
-                buis(B, "inkt", [(x+i*c, y+s*q, z+h) for q, h in ((.05, 4.93), (.09, 5.08), (.19, 5.22), (.29, 5.28), (.31, 5.21), (.25, 5.18))],
+                sierbuis(B, "inkt", [(x+i*c, y+s*q, z+h) for q, h in ((.05, 4.93), (.09, 5.08), (.19, 5.22), (.29, 5.28), (.31, 5.21), (.25, 5.18))],
                      [.008, .015, .018, .016, .012, .007], 6)
 
 
