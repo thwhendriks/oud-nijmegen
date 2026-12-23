@@ -13,7 +13,7 @@ import math
 
 from mathutils import Matrix
 
-from . import hoge_kap, lage_kap
+from . import hoge_kap, lage_kap, middenkap_sier
 from .kolommen import Kolom
 from .lage_kap import LageKap
 from .lichtband import Vak, hoek
@@ -93,6 +93,7 @@ def bouw(B, D):
     langsliggers(B, kap)
     luifels(B, kap)
     kolommen(B, kap)
+    middenkap_sier.bouw(B, kap)
     B.kies("perronzijde")
 
 
@@ -198,12 +199,16 @@ class MiddenVak(Vak):
         rand = m["rand_hal_m"][0]
         zb, zo = self.z1 - m["nagel_m"], self.z0 + m["nagel_m"]
         knopen = sorted([(u, zb) for u in self.boven] + [(u, zo) for u in self.onder])
-        for p, q in zip(knopen, knopen[1:]):
+        for i, (p, q) in enumerate(zip(knopen, knopen[1:])):
             lang = math.dist(p, q)
             e = ((q[0] - p[0]) / lang, (q[1] - p[1]) / lang)
             uit = lambda t, v: (p[0] + e[0] * t - e[1] * v, p[1] + e[1] * t + e[0] * v)
-            r, s = uit(-0.025, 0), uit(lang + 0.025, 0)
-            k.strip(r, s, been, -c, -c + dik)
+            om = [uit(-0.025, -been / 2), uit(lang + 0.025, -been / 2), uit(lang + 0.025, been / 2), uit(-0.025, been / 2)]
+            if i:                                               # in een knoop sluiten twee staven in verstek op elkaar
+                om = _links_van(om, p[0], -1)
+            if i < len(knopen) - 2:
+                om = _links_van(om, q[0], 1)
+            k.plaat(om, -c, -c + dik, rand=lambda a, b: abs(a[0] - b[0]) > 1e-6)
             if self.licht:
                 continue
             over = (rand - m["nagel_m"]) / abs(e[1]) + 0.010      # tot de rand van de hoekstalen
@@ -221,6 +226,19 @@ class MiddenVak(Vak):
         if self.licht:
             lijn = [lijn[0], lijn[1], lijn[-1]]
         self.lengte(strook(lijn, m["dorpel_dik_m"]), 0, self.lang)
+
+
+def _links_van(om, u, kant):
+    """Snijdt van een omtrek weg wat voorbij u ligt (kant 1: rechts ervan, kant -1: links ervan)."""
+    uit = []
+    for a, b in zip(om, om[1:] + om[:1]):
+        da, db = kant * (a[0] - u), kant * (b[0] - u)
+        if da <= 0:
+            uit.append(a)
+        if da * db < 0:
+            f = da / (da - db)
+            uit.append((u, a[1] + (b[1] - a[1]) * f))
+    return uit
 
 
 def langsliggers(B, kap):
@@ -255,7 +273,7 @@ def dak(B, kap):
     ru, eind = dek["onder_r_m"], dek["eind_m"]
     omtrek = _daklijn(kap, ru + dek["golf_diep_m"]) + _daklijn(kap, ru)[::-1]
     if B.detail < 1 or kap.web:
-        k.plaat(omtrek, kap.x0 - eind, kap.x1 + eind, "kapdak")
+        k.plaat(omtrek, kap.x0 + eind, kap.x1 - eind, "kapdak")
     else:
         B.vorm("midden_dek")
         Kader(B, (0, 0, 0), (0, 1, 0), (0, 0, 1), (1, 0, 0)).plaat(omtrek, eind, kap.vak - eind, "kapdak")

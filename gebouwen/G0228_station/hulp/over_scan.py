@@ -14,6 +14,8 @@ Een blad in het TOML-bestand:
     scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan16.jpg"   # in referenties/tekeningen
     object = ["perronzijde.spant_07"]    # begin van de objectnaam
     los = false                          # true: het object in zijn eigen assen, zonder de plaatsing in het model
+    draai = [57.5, -0.4485, 9.0]         # draait het object eerst om een as langs x door (y, z), in graden: voor een doorsnede
+                                         # over de straal van een boog (mag weg)
     kijkt = "-x"                         # +x, -x, +y, -y of -z
     nul = [28.42, -0.55]                 # punt (0, 0) van het blad in het beeldvlak van het model (y of x, en z)
     richting = 1                         # -1: de eerste maat loopt in het beeld naar links
@@ -78,6 +80,17 @@ class Passing:
         return p
 
 
+def stand(blad, o):
+    """De plaatsing van een object in het model, of zijn eigen assen, of gedraaid om een as langs x."""
+    if blad.get("los"):
+        return Matrix.Identity(4)
+    if "draai" in blad:
+        y, z, graden = blad["draai"]
+        as_ = Matrix.Translation((0, y, z))
+        return as_ @ Matrix.Rotation(math.radians(graden), 4, "X") @ as_.inverted() @ o.matrix_world
+    return o.matrix_world.copy()
+
+
 def modelbeeld(blad, hoeken, ppm, pad):
     """Beeld zonder perspectief van de gekozen objecten. hoeken: (u0, v0, u1, v1) in het beeldvlak."""
     sc = bpy.context.scene
@@ -87,8 +100,8 @@ def modelbeeld(blad, hoeken, ppm, pad):
     oud = {o: (o.hide_render, o.matrix_world.copy()) for o in bpy.data.objects}
     for o in bpy.data.objects:
         o.hide_render = o not in kies
-        if blad.get("los") and o in kies:
-            o.matrix_world = Matrix.Identity(4)
+        if o in kies:
+            o.matrix_world = stand(blad, o)
     f = Vector(KIJK[blad["kijkt"]])
     v = Vector((0, 1, 0)) if blad["kijkt"] == "-z" else Vector((0, 0, 1))
     r = f.cross(v)
@@ -122,7 +135,7 @@ def snijlijnen(blad, hoeken, ppm):
     for o in bpy.data.objects:
         if o.type != "MESH" or not any(o.name.startswith(n) for n in blad["object"]):
             continue
-        m = Matrix.Identity(4) if blad.get("los") else o.matrix_world
+        m = stand(blad, o)
         pts = [m @ q.co for q in o.data.vertices]
         for vlak in o.data.polygons:
             h = [pts[i] for i in vlak.vertices]
@@ -150,7 +163,7 @@ def ribben(blad, hoeken, ppm, knik=3.0):
     for o in bpy.data.objects:
         if o.type != "MESH" or not any(o.name.startswith(n) for n in blad["object"]):
             continue
-        m = Matrix.Identity(4) if blad.get("los") else o.matrix_world
+        m = stand(blad, o)
         rand, weg = {}, [i for i, mat in enumerate(o.data.materials) if mat.name in blad.get("zonder", [])]
         for vlak in o.data.polygons:
             if vlak.material_index in weg:

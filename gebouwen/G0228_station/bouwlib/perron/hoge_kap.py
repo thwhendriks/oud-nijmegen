@@ -129,8 +129,11 @@ def _voet_west(k, sp, v):
     z0 = m["been_onder_m"][1]
     d = sp.m["plaat_dik_m"] / 2 + 0.006
     # strippen naast de plaat: daar komt de langsligger van de lichtband (C1.3) tegenaan
+    (za, zb), (b0, b1) = m["strippen_z_m"], m["band_z_m"]
     for s0, s1 in m["strippen_s_m"]:
-        k.doos(s0, s1, *m["strippen_z_m"], -d, d, dicht=False)
+        for z0_, z1_ in ((za, min(zb, b0)), (b1, zb)):              # de dubbelplaat loopt ertussen door
+            if z1_ > z0_:
+                k.doos(s0, s1, z0_, z1_, -d, d, dicht=False)
     # kruisstijl van vier hoekstalen, steekt in de kolom
     b, dik = m["stijl_m"]
     k.doos(-b / 2, b / 2, *m["stijl_z_m"], -dik / 2, dik / 2, dicht=False)
