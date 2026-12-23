@@ -1391,6 +1391,253 @@ nul_m = [0.0, 37.09]
 lengte_m = 0.20
 rij_m = 0.055
 
+[bouwdeel.sporen]
+bronnen = ["HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3221", "HUA 959-3350", "SS-sporenplan 1919", "Gemeente Nijmegen luchtfoto 1936", "HUA beeldbank 809779", "HUA beeldbank 154650", "RAN D612"]
+methode = """
+Assen en wissels: gemeten op de drie bladen 1:200, met de kolomharten als paspunten (restfout gemiddeld 0,03-0,05 m), en
+gelijkgezet met de maatcijfers 1,58, 4,50 en 4,00. Bovenkant spoorstaaf = peil (3221). Hoek van de wissels 1:9 (3217 gemeten,
+3350 schrijft 1:9). Lengte van de bogen: het streepje voor elk wissel (begin) ligt op 12,65 m van het wiskundige punt en de
+lantaarn bij de tongen op 11,4 m; de arcering (tot en met het puntstuk) eindigt op 14,4 m. Met een raaklengte van 13,1 m liggen de
+tongen op 11,4 m en het hart van het puntstuk op 13,6 m (B). Bij de twee wissels in spoor 3 liggen lantaarn en streepje 0,8 m verder.
+Doorsnede: 3221 DD en FF tekenen een vignolstaaf van 0,139-0,148 m op dwarsliggers van 2,60 m lang en 0,14 m dik. De staaf is NP46
+(142 x 120 x 72 mm), het gangbare profiel met die hoogte (C). De liggers liggen 0,78 m uit elkaar: gemeten op 809779, twee sporen.
+Latere wijzigingen (sporenplannen 1902 en 1919, luchtfoto's 1930-40 en 1936): de overloop 7P tussen spoor 1 en 2 bij de
+noordkop, het tweede spoor aan de landkant en het einde van die twee sporen bij de loods, en de plaats van de waterkranen.
+"""
+betrouwbaarheid = "A"
+x_m = [-195.0, 235.0]
+spoor_m = 1.435
+raak_m = 13.1                       # van het wiskundige punt tot het begin en het eind van de boog: straal 237 m bij 1:9
+groef_m = 0.045
+wissel_vrij_m = 2.75                # binnen deze afstand van een andere baan ligt een wissel, geen gewoon spoorvak
+plank_m = 0.24
+rail = { hoog_m = 0.142, voet_m = 0.120, kop_m = 0.072, kop_hoog_m = 0.036, lijf_m = 0.014 }
+dwarsligger = { lang_m = 2.60, breed_m = 0.25, hoog_m = 0.14, steek_m = 0.78, per_vak = 20, langst_m = 5.6 }
+las = { lang_m = 0.60, open_m = 0.008, uit_m = 0.024 }
+wissel = { tong_punt_m = 0.006, tong_open_m = 0.12, vleugel_m = 0.95, strijkregel_m = 3.6 }
+
+[[bouwdeel.sporen.lijn]]           # de vijf sporen, van het hoofdperron af geteld; 4 en 5 liggen buiten het middenperron
+naam = "1"
+hoofd = true
+punten_m = [[-195.0, 38.95], [235.0, 38.95]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "2"
+hoofd = true
+punten_m = [[-195.0, 43.45], [235.0, 43.45]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "3"
+hoofd = true
+punten_m = [[-195.0, 47.95], [235.0, 47.95]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "4"
+hoofd = true
+punten_m = [[-195.0, 67.05], [235.0, 67.05]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "5"
+hoofd = true
+punten_m = [[-195.0, 71.05], [235.0, 71.05]]
+
+[[bouwdeel.sporen.lijn]]           # landkant van het zuidelijke perrondeel (3221 DD), tot de loods (809779)
+naam = "land 1"
+hoofd = true
+punten_m = [[-195.0, 25.57], [-124.5, 25.57]]
+
+[[bouwdeel.sporen.lijn]]           # 1902, 1919 en 809779
+naam = "land 2"
+hoofd = true
+punten_m = [[-195.0, 21.07], [-125.5, 21.07]]
+
+[[bouwdeel.sporen.lijn]]           # 3217: twee verbindingen van spoor 1 over spoor 2 naar spoor 3
+naam = "a"
+punten_m = [[-11.03, 38.95], [69.97, 47.95]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "b"
+punten_m = [[-51.53, 47.95], [29.47, 38.95]]
+
+[[bouwdeel.sporen.lijn]]           # 3217: kruiswissel tussen spoor 4 en 5
+naam = "c"
+punten_m = [[-11.1, 67.05], [29.4, 71.05]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "d"
+punten_m = [[-11.1, 71.05], [29.4, 67.05]]
+
+[[bouwdeel.sporen.lijn]]           # plan 1919: overloop 7P-7PZ bij de noordkop (plaats op 2 m, B)
+naam = "e"
+punten_m = [[191.0, 43.45], [231.5, 38.95]]
+
+[[bouwdeel.sporen.lijn]]           # 3216: spoor langs de schuine rand van het middenperron
+naam = "f"
+punten_m = [[-195.0, 51.43], [-160.9, 47.95]]
+
+[[bouwdeel.sporen.lijn]]           # 3216: Engels wissel in spoor 5
+naam = "g"
+punten_m = [[-195.0, 70.517], [-163.7, 73.994]]
+
+[[bouwdeel.sporen.boog]]           # van een lijn aan de zuidkant naar een lijn aan de noordkant van het kruispunt
+lijnen = ["1", "a"]
+
+[[bouwdeel.sporen.boog]]           # Engels wissel in spoor 2
+lijnen = ["2", "a"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["a", "2"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["a", "3"]
+raak_m = 13.9
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["3", "b"]
+
+[[bouwdeel.sporen.boog]]           # Engels wissel in spoor 2
+lijnen = ["2", "b"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["b", "2"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["b", "1"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["4", "c"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["c", "5"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["5", "d"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["d", "4"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["2", "e"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["e", "1"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["f", "3"]
+raak_m = 13.9
+
+[[bouwdeel.sporen.boog]]           # het zuidelijke einde van dit Engels wissel ligt voorbij de rand van het model
+lijnen = ["5", "g"]
+
+[bouwdeel.sporen.ballast]
+# 3221 BB en FF: ballast tot peil naast en tussen de sporen. De luchtfoto en 154650 tonen de liggers over hun hele lengte: in het
+# spoor ligt de ballast dus iets onder hun bovenkant (÷0,142). Steenmaat en voet: aanname (C).
+hoog_op_m = -0.02
+bed_op_m = -0.168
+voet_op_m = -0.32
+bed_half_m = 1.36                   # half zo breed als het bed waar de liggers in liggen
+helling_m = 0.32
+steen_m = 0.036
+vlak_m = [                         # omtrek van de vlakke stukken: zuidelijk van en onder de perrons, noordkop, terrein van de loods
+  [[-195.0, 27.3], [-180.7, 27.3], [-180.7, 37.1], [-195.0, 37.1]],
+  [[-195.0, 53.2], [-161.0, 49.75], [235.0, 49.75], [235.0, 65.25], [-195.0, 65.25]],
+  [[205.0, 31.6], [235.0, 31.6], [235.0, 37.1], [205.0, 37.1]],
+  [[-124.0, 15.5], [-101.35, 15.5], [-101.35, 27.3], [-124.0, 27.3]],
+]
+# 3216 en 3218: het vlak op peil voor de kop van het perron, dat op het overpad aansluit. Keien als op het perron: aanname (C).
+bestrating_m = [
+  [[-186.85, 27.0], [-180.85, 27.0], [-180.85, 37.25], [-186.85, 37.25]],
+  [[210.75, 31.6], [235.0, 31.6], [235.0, 37.5], [216.75, 37.5], [216.75, 37.25], [210.75, 37.25]],
+]
+talud_m = [[[-195.0, 75.5], [-195.0, 15.5], [-1, 0]], [[235.0, 34.5], [235.0, 75.5], [1, 0]], [[235.0, 75.5], [-195.0, 75.5], [0, 1]]]
+
+[[bouwdeel.sporen.ballast.strook]] # tussen de perrons; rand_m: [x, y aan de landkant, y aan de overkant]
+x_m = [-195.0, 235.0]
+banen = ["1", "2", "3", "a", "b", "e", "f"]
+rand_m = [[-195.0, 37.1, 53.2], [-161.0, 37.1, 49.75], [235.0, 37.1, 49.75]]
+
+[[bouwdeel.sporen.ballast.strook]]
+x_m = [-195.0, 235.0]
+banen = ["4", "5", "c", "d", "g"]
+rand_m = [[-195.0, 65.25, 75.5], [235.0, 65.25, 75.5]]
+
+[[bouwdeel.sporen.ballast.strook]]
+x_m = [-195.0, -124.0]
+banen = ["land 1", "land 2"]
+rand_m = [[-195.0, 15.5, 27.3], [-124.0, 15.5, 27.3]]
+
+[[bouwdeel.sporen.overpad]]        # 3216: op peil, 6,00 m breed. Dat het van hout is, is een aanname (C; planken op 154650)
+x_m = [-186.85, -180.85]
+y_m = [37.25, 54.0]
+y_eind_m = [52.18, 51.57]          # de voet van de afrit in de schuine rand van het middenperron
+
+[[bouwdeel.sporen.overpad]]        # 3218
+x_m = [210.75, 216.75]
+y_m = [37.25, 49.45]
+
+[bouwdeel.sporen.kraan]
+bronnen = ["HUA beeldbank 809779", "HUA 959-3216", "HUA 959-3218", "Nationaal Archief 252-1011 (1932)", "NS 5534 (1948), Wikimedia Commons"]
+methode = """
+Hoogte van de kop, hoogte en lengte van de uitlegger, de lantaarn op de kop en de lichte kleur: gemeten op 809779 aan de kraan tussen
+spoor 2 en 3 (op ca. 0,15 m). Vorm en dikten: foto's van hetzelfde type (C). Voetplaat, put en fundament: 3216 en 3218.
+"""
+betrouwbaarheid = "B"
+voet_op_m = 0.0
+plaat_m = 0.80
+band_m = 0.25
+putrand_m = 0.20
+rooster_m = 0.95
+kolom_m = 0.32
+kop_breed_m = 0.50
+kop_op_m = 4.48
+arm_op_m = 3.40
+arm_m = 2.60
+arm_dik_m = 0.20
+slang_m = 0.95
+
+[[bouwdeel.sporen.waterkraan]]     # 3216; ook op de plannen van 1902 en 1919 en op 809779
+plaats_m = [-135.52, 69.02]
+afsluiter_m = [-136.24, 68.99]
+fundament_m = [-137.32, -134.65, 68.13, 69.94]
+put_m = [-140.22, -138.48, 68.13, 69.91]
+
+[[bouwdeel.sporen.waterkraan]]     # 3218, kraan 2; ook op het plan van 1919 en op 809779
+plaats_m = [184.88, 41.14]
+afsluiter_m = [185.47, 41.14]
+fundament_m = [183.36, 186.63, 40.01, 42.15]
+put_m = [180.73, 182.52, 40.19, 42.04]
+
+[[bouwdeel.sporen.waterkraan]]     # plan 1902 en 809779; fundament en put als op 3216, de put dichterbij: ernaast staat een wissellantaarn (C)
+plaats_m = [-144.22, 45.70]
+afsluiter_m = [-144.94, 45.67]
+fundament_m = [-146.02, -143.35, 44.81, 46.59]
+put_m = [-148.15, -146.41, 44.81, 46.59]
+
+[bouwdeel.sporen.lantaarn]         # wissellantaarns: x en de kant van het spoor van 3216-3218, y ernaast (B); vorm en hoogte van 252-1011 (C)
+hoog_m = 1.00
+kast_m = 0.38
+plaats_m = [
+  [-22.43, 40.90], [40.56, 40.90],                                   # wissels in spoor 1
+  [-11.05, 45.70], [29.45, 45.70],                                   # Engelse wissels in spoor 2
+  [-62.90, 45.95], [82.27, 45.95], [-148.80, 45.95],                 # wissels in spoor 3
+  [-22.40, 68.68], [-22.40, 69.42], [40.65, 68.68], [40.65, 69.42],  # wissels in spoor 4 en 5
+  [-190.20, 69.05],                                                  # Engels wissel in spoor 5
+  [179.60, 45.40],                                                   # overloop van 1919: zelfde afstand tot het punt (C)
+]
+
+[bouwdeel.sporen.kleur]            # lineair; op zicht naast 809779 en 154650 (C)
+rail = [0.085, 0.052, 0.036]
+dwarsligger = [0.052, 0.040, 0.031]
+dwarsligger_licht = [0.135, 0.115, 0.095]
+overpad = [0.085, 0.068, 0.052]
+overpad_licht = [0.19, 0.165, 0.135]
+ballast = [0.34, 0.31, 0.265]
+ballast_donker = [0.135, 0.12, 0.10]
+bed = [0.19, 0.165, 0.135]
+bed_donker = [0.075, 0.062, 0.05]
+waterkraan = [0.36, 0.37, 0.355]
+
+
 [[bouwdeel]]
 naam = "douanegebouw"
 omschrijving = "Douanegebouw aan de zuidkant, los van het hoofdgebouw en terugliggend langs het perron: visitatiezaal met trapgevels, een dwarsvleugel voor de pakketpost met trapgevel naar het plein, en een lage aanbouw."
@@ -1495,12 +1742,11 @@ bomen = [
 [omgeving.spoorterrein]
 bronnen = ["HUA 959-3221", "HUA 959-3216", "HUA 959-3218", "HUA 959-3222"]
 methode = """
-3221 BB tekent ballast tegen de perronmuur tot aan de spoorstaaf (peil). Het vlak ligt op de bovenkant van de dwarsliggers, 0,13 m
-lager. De grens in het noorden volgt de keermuur (3218). Daarachter daalt het land mee met de keermuur (3222); hoeveel is
+De ondergrond van de sporen, op de onderkant van het ballastbed; de ballast zelf staat in [bouwdeel.sporen.ballast] (C3). De grens in het noorden volgt de keermuur (3218). Daarachter daalt het land mee met de keermuur (3222); hoeveel is
 een aanname (C).
 """
 betrouwbaarheid = "C"
-ballast_op_m = -0.13
+ballast_op_m = -0.32
 y_achter_m = 75.5
 zuid_x_m = [-195.0, -101.3]        # ten zuiden van de keermuur ligt ook aan de landkant spoor
 midden_y_m = 28.0                  # onder het perron
@@ -2442,7 +2688,7 @@ bak_toon = "agx"
 bak_belichting_stops = 0.0
 # Pixels per meter in de gebakken textuur, per materiaal ten opzichte van de rest. Grote effen vlakken
 # krijgen minder, zodat de gevels scherper worden: bij de perronzijde namen perron en kap 89% van de textuur in.
-texeldichtheid = { perron = 0.3, kapdak = 0.3, kapglas = 0.5, zink = 0.5, lood = 0.5, luifeldak = 0.7, wijzerplaat_wit = 5.0, wijzerplaat = 4.0, uurkoper = 3.0 }
+texeldichtheid = { perron = 0.3, ballast = 0.2, ballast_spoor = 0.2, kapdak = 0.3, kapglas = 0.5, zink = 0.5, lood = 0.5, luifeldak = 0.7, wijzerplaat_wit = 5.0, wijzerplaat = 4.0, uurkoper = 3.0 }
 bak_belichting = 1.5
 textuur_groot_px = 2048
 textuur_klein_px = 1024

@@ -570,6 +570,46 @@ def golfplaat(naam, kleur, golf=0.0911, diep=0.032, plaat=0.638, naad=2.70):
     return m
 
 
+def grind(naam, kleur, donker, steen=0.045):
+    """Ballast van gebroken steen, van boven gezien: losse stenen met eigen toon en reliëf, met vlekken van roet en olie."""
+    m, k, b = _basis(naam)
+    vec, _ = _gevelcoord(k, plat=True)
+    scheef = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 1.3 / steen, "Detail": 2.0}).outputs[1]                     # hoekige stenen
+    hoekig = k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY_ADD"}, {0: scheef, 1: (steen * 0.9,) * 3, 2: vec}).outputs[0]
+    vor = k.n("ShaderNodeTexVoronoi", {"voronoi_dimensions": "2D"}, {"Vector": hoekig, "Scale": 1 / steen, "Randomness": 1.0})
+    toon = k.n("ShaderNodeRGBToBW", ins={0: vor.outputs["Color"]}).outputs[0]
+    klein = k.n("ShaderNodeTexVoronoi", {"voronoi_dimensions": "2D"}, {"Vector": hoekig, "Scale": 2.6 / steen, "Randomness": 1.0})
+    c = k.mix(k.ramp(toon, 0.15, 0.85), (*donker, 1), (*kleur, 1))
+    c = k.mix(k.math("MULTIPLY", k.ramp(vor.outputs["Distance"], 0.45, 0.8), 0.75), c, tuple(x * 0.25 for x in donker) + (1,))     # de kieren
+    c = k.mix(k.math("MULTIPLY", k.ramp(_ruis(k, vec, 0.6, 5.0, 0.65), 0.42, 0.75), 0.55), c, tuple(x * 0.55 for x in donker) + (1,))
+    k.nt.links.new(c, b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.95
+    m.diffuse_color = (*kleur, 1)
+    h = k.math("ADD", k.math("SUBTRACT", 1.0, k.math("POWER", vor.outputs["Distance"], 1.6)), k.math("MULTIPLY", toon, 0.7))
+    h = k.math("ADD", h, k.math("MULTIPLY", k.math("SUBTRACT", 1.0, klein.outputs["Distance"]), 0.25))
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.9, "Distance": steen * 0.45, "Height": h})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def biels(naam, kleur, licht, langs_x=False):
+    """Zwaar hout dat buiten ligt: grijs verweerd met scheuren in de draad. De draad loopt langs y, of langs x bij planken."""
+    m, k, b = _basis(naam)
+    vec, _ = _gevelcoord(k, plat=True)
+    draad = k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY"}, {0: vec, 1: (1.1, 16.0, 1.0) if langs_x else (16.0, 1.1, 1.0)}).outputs[0]
+    nerf = _ruis(k, draad, 2.2, 6.0, 0.7, 0.4)
+    c = k.mix(k.ramp(nerf, 0.35, 0.68), (*kleur, 1), (*licht, 1))
+    c = k.mix(k.math("MULTIPLY", k.ramp(_ruis(k, vec, 1.3, 4.0, 0.6), 0.4, 0.7), 0.6), c, tuple(x * 0.45 for x in kleur) + (1,))
+    scheur = k.ramp(_ruis(k, draad, 1.4, 3.0, 0.5), 0.35, 0.28)
+    c = k.mix(k.math("MULTIPLY", scheur, 0.8), c, (0.008, 0.007, 0.006, 1))
+    k.nt.links.new(c, b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.88
+    m.diffuse_color = (*kleur, 1)
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.7, "Distance": 0.006, "Height": k.math("SUBTRACT", nerf, k.math("MULTIPLY", scheur, 1.5))})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
 def effen(naam, kleur, ruw=0.6, metaal=0.0, vuil=0.0, gloed=0.0):
     m, k, b = _basis(naam)
     if vuil > 0:

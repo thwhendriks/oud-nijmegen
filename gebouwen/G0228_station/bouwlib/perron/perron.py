@@ -157,6 +157,7 @@ def _rand(B, lig, d, r):
     strook = lambda mat, p, q: R.vlak(B, mat, [p(R.x0), p(R.x1), q(R.x1), q(R.x0)])
     if voegen:                                      # de specie in de voegen, net onder het oppervlak
         diep = k["voeg_diep_m"]
+        strook("perronvoeg", lambda x: R.p(x, breed, 0.0005), lambda x: R.p(x, breed, diep))    # dicht aan de vloerkant
         strook("perronvoeg", lambda x: R.p(x, breed, diep), lambda x: R.p(x, diep, diep))
         strook("perronvoeg", lambda x: R.p(x, diep, diep), lambda x: R.p(x, diep, k["dik_m"] - diep))
     # De muur: boven volgt hij de kantsteen, de voet ligt vast.
@@ -207,19 +208,22 @@ def _stenen(B, d):
         hoeken["perron_" + naam] = (math.radians(s["hoek_graden"]), s.get("nul_m", (0.0, 0.0)))
 
     def leg(objs):
-        me = objs[NAAM].data
-        if "UVMap" not in me.uv_layers:
-            me.uv_layers.new(name="UVMap")          # eerst de laag voor het bakken
-        laag = me.uv_layers.get(LAAG) or me.uv_layers.new(name=LAAG, do_init=False)
-        soort = {i: hoeken[m.name] for i, m in enumerate(me.materials) if m.name in hoeken}
-        for p in me.polygons:
-            if p.material_index not in soort:
+        for naam in (NAAM, "perronzijde.sporen"):       # ook de bestrating bij de overpaden (C3)
+            if naam not in objs:
                 continue
-            w, (x0, y0) = soort[p.material_index]
-            c, s = math.cos(w), math.sin(w)
-            for k, i in zip(p.loop_indices, p.vertices):
-                x, y = me.vertices[i].co.x - x0, me.vertices[i].co.y - y0
-                laag.data[k].uv = (x * c + y * s, y * c - x * s)
-        me.uv_layers["UVMap"].active = True
-        me.uv_layers["UVMap"].active_render = True
+            me = objs[naam].data
+            if "UVMap" not in me.uv_layers:
+                me.uv_layers.new(name="UVMap")          # eerst de laag voor het bakken
+            laag = me.uv_layers.get(LAAG) or me.uv_layers.new(name=LAAG, do_init=False)
+            soort = {i: hoeken[m.name] for i, m in enumerate(me.materials) if m.name in hoeken}
+            for p in me.polygons:
+                if p.material_index not in soort:
+                    continue
+                w, (x0, y0) = soort[p.material_index]
+                c, s = math.cos(w), math.sin(w)
+                for k, i in zip(p.loop_indices, p.vertices):
+                    x, y = me.vertices[i].co.x - x0, me.vertices[i].co.y - y0
+                    laag.data[k].uv = (x * c + y * s, y * c - x * s)
+            me.uv_layers["UVMap"].active = True
+            me.uv_layers["UVMap"].active_render = True
     B.na_objecten.append(leg)

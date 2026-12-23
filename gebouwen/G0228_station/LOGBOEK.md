@@ -1947,3 +1947,43 @@ webmodel die hoogte; de perronzijde heeft geen spiegelbeeld meer in de plassen, 
 
 **Grootte.** Het perron telt 4.192 driehoeken, met een budget van 5.000. Het webmodel daalt van 351.847 naar ongeveer 279.300
 driehoeken, omdat de perronzijde niet meer wordt gespiegeld. Dat is nog boven de grens van 200.000; op `main` waren het er 249.827.
+
+### #33 · Sporen (Claude Code, 23-12-2026)
+
+Er lag niets tussen de perrons. Nu liggen er vijf doorgaande sporen en twee korte sporen aan de landkant, met wissels, overpaden,
+waterkranen en wissellantaarns.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Sporen 1 tot 5 | y 38,95 / 43,45 / 47,95 / 67,05 / 71,05 | gelijk | 3216, 3217, 3221 | A |
+| "As van den spoorweg" | y 71,05, als spoor | y 69,05: een meetlijn midden tussen spoor 4 en 5 | 3216, 3217 | A |
+| Wissels | - | twee verbindingen tussen spoor 1, 2 en 3, kruiswissel 4-5, aftak en Engels wissel in het zuiden, 1:9 | 3216, 3217, 3350 | A; boog B |
+| Overloop noordkop | - | spoor 1-2, x 191 tot 231,5 | plan 1919 | B |
+| Landsporen | "ook een spoor" | y 25,57 en 21,07, tot de loods op x −124 | 3221 DD, 3216, 809779 | A/B |
+| Spoorstaaf en ligger | - | 0,142 m op liggers van 2,60 x 0,25 x 0,14 m, om de 0,78 m | 3221, 809779 | A; NP46 C |
+| Waterkranen | twee op blad 1, twee op blad 3 | drie: één van 3216, één van 3218 en één van 1902 | 3216, 3218, 3350, 809779 | A; vorm C |
+| Wissellantaarns | - | dertien | 3216, 3217 | A; vorm C |
+
+**Toets.** De sporen zijn op de drie bladen 1:200 gelegd met de kolommen van beide perrons als paspunten, dus zonder de sporen zelf
+(gemiddelde restfout 3,0 tot 3,6 cm). De hartlijnen vallen midden tussen de spoorstaven, en de puntstukken, tongen, kranen, putten en
+overpaden op hun tekens. Alleen op 3218 voorbij x 185 kwam spoor 1 erbij als paspunt, omdat het papier daar buigt; spoor 2 en 3 zijn
+er de toets. Op 3221 DD en FF vallen spoorstaaf en ligger op de doorsnede. Op luchtfoto 809779 valt de kraan van 1902 op de foto, met
+uitlegger, kop en lantaarn.
+
+**Wat er na de tekeningen veranderde.** De luchtfoto van 1930-1940 en de sporenplannen van 1902 en 1919 sturen op vier punten bij: de
+kraan van 3218 op x 109,7 is weg, die van 1902 op x −144 staat er, bij de noordkop ligt een extra overloop, en de landsporen eindigen
+bij een loods die later is gebouwd.
+
+**Afwijkingen en open punten.** 3221 tekent de ballast bol tot peil; op de foto's liggen de liggers vrij, dus ligt hij in het spoor
+lager. Aanname (C): profiel, naden, kleur, houten overpaden, keien voor de koppen, en de vorm van kraan en lantaarn (foto's van elders,
+1932 en 1948). De letterborden bij de wissels ("7P", 154650) zijn niet gebouwd. Het zuidelijke overpad ligt nog waar 3216 het tekent;
+na 1902 is het met de perronkoppen verlengd en ca. 21 m verlegd. Dat is een beslispunt, het staat in het dossier. De loods en het
+emplacement voorbij spoor 5 hebben nog geen issue.
+
+**Andere bestanden.** `materialen.py` kreeg grind en dwarsliggers. In `perron.py` geldt de bestrating nu ook voor de twee vlakken
+bij de overpaden, en is de voeg tussen de kantstenen dicht aan de vloerkant: daar viel licht door. `gebouw.toml`: de grond onder de
+ballast ligt op ÷0,32 in plaats van ÷0,13. `hulp/perron_scans.toml` kreeg vijf bladen.
+
+**Grootte.** De sporen tellen 33.127 unieke driehoeken, met een budget van 30.000: 30.381 vast, en een spoorvak (1.132, 101 keer),
+een waterkraan (1.440, drie keer) en een wissellantaarn (174, dertien keer) als instantie. Het webmodel telt nu ongeveer 271.400
+driehoeken; na #32 waren het er 279.300. Dat is nog boven de grens van 200.000; op `main` waren het er 249.827.
