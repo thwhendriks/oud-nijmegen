@@ -2261,14 +2261,14 @@ voorgevel en de foto's laten alle drie zien. De boogjes op 11 tot 12 m op 3205 z
   als luikje. Op F65722 zit daar een donker vlekje. Dat past bij de voorste van de vier haken, van voren gezien (B); zo is het nu gebouwd.
 
 Lager zijn er twee verschillen met 3205. De bogen boven de nis en de deur zijn van baksteen met lichte blokken, niet van natuursteen. En het middelste licht
-boven de ingang loopt door tot onder de boog van de nis (5,68 m in plaats van 5,50 m).
+boven de ingang loopt door tot tegen de boog van de nis (5,71 m in plaats van 5,50 m).
 
 **Aannames (C).** Twee staande roeden per licht van het drielicht. De binnenkant van de klokverdieping, te zien door de open vensters.
 
 **Toets.** Modellijnen over 3205: alles onder de dakvoet ligt op lijndikte. Op 3206 ligt de toren gelijk als je het zuideinde van dat blad 0,3 m
 verschuift; die afwijking zit in het hele zuideinde van het blad. Naast F65722 en GN2935 komen opbouw, vensters, banden, pinakel, dakrand en silhouet
 overeen. De bol zit op F65722 0,3 m lager dan in het model (zie hierboven). Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Webversie
-van de toren 4.420 driehoeken met spits (budget 12.000 zonder); station 353.558, webversie 199.573 (na #57: 341.456 en 198.210). Het webmodel in
+van de toren 4.420 driehoeken met spits (budget 12.000 zonder); station 353.578, webversie 199.573 (na #57: 341.456 en 198.210). Het webmodel in
 `voorbeeld/` is niet opnieuw gebakken.
 
 **Ook gewijzigd.** `station.py`: de gevel van de linkervleugel begint pas rechts van het blok (`gevel_x_links_m`), en de strook zijmuur van het hoekgebouw

@@ -780,7 +780,7 @@ x_links_m = -47.6          # tegen de zijmuur van het hoekgebouw
 diep_m = 0.34              # de rechterkant, tot achter het veld van de vleugel (3203)
 boven_m = 6.44
 onderband_m = [6.04, 6.23]
-nis = { breedte_m = 1.60, diep_m = 0.09, geboorte_m = 5.33, boog_m = 0.41, ring_m = 0.2, blokken_m = [[-0.52, 0.17], [0, 0.29], [0.52, 0.17]], aanzet_m = [5.22, 5.52, 0.26] }
+nis = { breedte_m = 1.60, diep_m = 0.09, geboorte_m = 5.33, boog_m = 0.41, ring_m = 0.2, blokken_m = [[-0.57, 0.20], [0, 0.29], [0.57, 0.20]], aanzet_m = [5.22, 5.52, 0.26] }
 
 # Ingang: getrapte dagkant [halve breedte, geboorte, kruin, diepte achter het blok] (3203 en 3205), deur en treden (3205). Treden
 # [bovenkant, halve breedte, voorkant vóór het blok]. Bij de bouw lag de grond hier op ca. -0,2 m (3205, F65722), zodat er nog een
@@ -795,11 +795,11 @@ deur = { half_m = 0.37, boven_m = 2.74, panelen_m = [[0.70, 1.32], [1.46, 2.62]]
 
 # Drielicht boven de ingang: lichten [van, tot, geboorte, kruin] vanaf de as, blokken om de kolommetjes en de dorpel (3205); de
 # kolommetjes van baksteen met lichte blokken en de ruitjes van 0,2 m zijn van F65722 en GN2935. A; twee staande roeden per licht C.
-# 3205 tekent drie rondbogen van metselwerk; op beide foto's loopt het middelste licht door tot vlak onder de boog van de nis (3205:
+# 3205 tekent drie rondbogen van metselwerk; op beide foto's loopt het middelste licht door tot tegen de boog van de nis (3205:
 # geboorte 5,38 en kruin 5,50). A.
 [bouwdeel.toren.drielicht]
 dorpel_m = [3.38, 3.56]
-lichten_m = [[-0.68, -0.35, 5.18, 5.30], [-0.25, 0.25, 5.61, 5.68], [0.35, 0.68, 5.18, 5.30]]
+lichten_m = [[-0.68, -0.35, 5.18, 5.30], [-0.25, 0.25, 5.68, 5.715], [0.35, 0.68, 5.18, 5.30]]
 blokken_m = [[3.56, 3.78], [4.28, 4.48], [5.06, 5.38]]
 roede_m = 0.2
 
