@@ -3,11 +3,10 @@
 Een ijkpunt in gebouw.toml is [pixel_x, pixel_y, "naam"]. De plaats in meters
 volgt uit de bouwdelen, zodat een gewijzigde maat vanzelf doorwerkt.
 """
-
-
 import math
 
 from .middenbouw_dak import Dak
+from .perron.spantvorm import Spantvorm
 
 
 def punten(D):
@@ -82,4 +81,36 @@ def punten(D):
         for naam in ("spits", "torengoot", "goot_links", "goot_rechts", "top", "nok_voor", "nok_achter"):
             x, y, z = P[f"{code}.{naam}"]
             P[f"{code}.{naam}"] = (x, y, z + p.get("peil_m", 0.0))
+    P.update(_perronkap(D["perronzijde"]))
+    return P
+
+
+def _perronkap(p):
+    """Punten op de spanten van de hoge kap, per x van het spant.
+
+    oor         rand van het oor bij de trekstang, gevelkant
+    pen, penw   pen van de trekstang, gevelkant en rij 1
+    voet        binnenkant van de voet op de console, gevelkant
+    hang5, 3    onderste eind van de hangstangen bij knooppunt 5 en 3, gevelkant
+    kapiteel    hart van de kolom van rij 1, onder de kast
+    eindvenster middelste licht van boog 1 (spoorkant) tot 4 (gevelkant) in de eindmuur aan de noordkant
+    """
+    kap = next((k for k in p["kappen"] if k["naam"] == "hoofdperron"), None)
+    if not kap or "spant" not in kap:
+        return {}
+    sp, peil = kap["spant"], p["peil_z_m"]
+    y = p["y_gevel_m"] + kap["as_oost_uit_gevel_m"]
+    P = {}
+    vorm = Spantvorm(sp)
+    for i, yv in enumerate(kap.get("eindvenster_y_m", []), 1):
+        P[f"kap.eindvenster_{i}"] = (kap["x_m"][1], yv, peil + kap["eindvenster_midden_m"])
+    for x in kap["spant_x_m"]:
+        P[f"kap.oor_{x:.0f}"] = (x, y + sp["pen_m"][0] + sp["oor_straal_m"], peil + sp["pen_m"][1])
+        P[f"kap.pen_{x:.0f}"] = (x, y + sp["pen_m"][0], peil + sp["pen_m"][1])
+        P[f"kap.penw_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"] - sp["pen_m"][0], peil + sp["pen_m"][1])
+        P[f"kap.voet_{x:.0f}"] = (x, y + sp["oost"]["been_onder_m"][0], peil + sp["oost"]["been_onder_m"][1])
+        for knoop, a, lang in zip((5, 3), (vorm.a5, vorm.a3), sp["hangstang_lang_m"]):
+            s, z = vorm.pen_hang(a)
+            P[f"kap.hang{knoop}_{x:.0f}"] = (x, y + s, peil + z - lang)
+        P[f"kap.kapiteel_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"], peil + sp["west"]["been_onder_m"][1])
     return P

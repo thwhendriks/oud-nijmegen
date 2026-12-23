@@ -58,6 +58,8 @@ lei_spits = [2.0, 1.98]
 luifeldak = [2.08, 1.92]
 dakpan = [1.76, 1.8]
 kassei = [1.52, 1.5]
+# Golfplaat van de perronkap: twee platen van 0,638 m naast elkaar, dus veertien hele golven (materialen.golfplaat).
+kapdak = [1.276, 1.5]
 trottoir = [1.8, 1.8]
 zink = [1.95, 2.0]
 natuursteen = [1.6, 1.6]

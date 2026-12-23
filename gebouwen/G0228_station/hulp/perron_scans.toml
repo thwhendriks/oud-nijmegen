@@ -1,0 +1,63 @@
+# Paspunten op de detailbladen van de perronoverkapping, voor hulp/over_scan.py.
+# Elk punt heeft de maat die het blad zelf geeft en de plek op de scan (kolom, rij). Eerste maat in meters vanaf het
+# hart van de voet of het spant, tweede maat het peil van de tekening.
+
+[[blad]]                                # ondergedeelte kapspant, westzijde (kolomkant)
+naam = "voet_west"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan16.jpg"
+object = ["perronzijde.spant_07"]
+kijkt = "-x"
+nul = [28.42, -0.55]
+richting = -1
+krom = true
+punten = [
+  [0, 7.638, 2747.7, 1811.5], [0.685, 7.638, 3543.0, 1804.0], [-0.224, 7.778, 2478.9, 1637.9], [0.080, 7.778, 2834.5, 1633.2],
+  [0.110, 8.026, 2871.9, 1342.9], [-0.224, 7.540, 2486.4, 1917.0], [-0.224, 7.2225, 2489.2, 2305.2], [-0.224, 5.158, 2500.0, 4809.3],
+  [0, 5.094, 2760.0, 4894.0], [0.685, 7.518, 3543.0, 1949.6], [0.069, 5.285, 2838.7, 4661.3],
+]
+uitsnede = { heel = [2150, 450, 2100, 5000], oor = [2300, 1250, 1500, 1200], kast = [2200, 4500, 1200, 950] }
+
+[[blad]]                                # ondergedeelte kapspant, oostzijde (tegen de perrongevel)
+naam = "voet_oost"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan18.jpg"
+object = ["perronzijde.spant_07"]
+kijkt = "-x"
+nul = [15.82, -0.55]
+krom = true
+punten = [
+  [0, 7.638, 3954.0, 3201.4], [0.685, 7.638, 3154.8, 3201.4], [0.110, 7.783, 3830.5, 3024.8], [-0.210, 7.783, 4193.6, 3024.8],
+  [-0.200, 7.405, 4185.0, 3488.0], [0.330, 7.638, 3569.8, 3201.4], [0.280, 6.006, 3620.5, 5177.6], [-0.210, 6.006, 4192.5, 5177.6],
+  [0, 6.006, 3945.3, 5177.6], [0.805, 7.638, 3015.2, 3201.4],
+]
+uitsnede = { heel = [2300, 1800, 2500, 3500], oor = [2600, 2300, 1700, 1300] }
+
+[[blad]]                                # kapspant, van de voet tot voorbij knooppunt 5
+naam = "kapspant"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan05.jpg"
+object = ["perronzijde.spant_07"]
+kijkt = "-x"
+nul = [28.42, -0.55]
+richting = -1
+krom = true
+punten = [
+  [0, 7.638, 693, 4675], [0.685, 7.638, 1484, 4672], [2.345, 9.013, 3408, 3026], [4.875, 10.337, 6345, 1385],
+  [2.164, 9.456, 3205, 2473], [4.937, 9.855, 6414, 1981], [2.345, 7.638, 3407, 4677], [4.937, 7.638, 6418, 4656],
+  [0.110, 8.026, 823, 4203], [-0.224, 7.778, 437, 4503], [5.221, 10.184, 6730, 1580], [5.528, 10.216, 7095, 1522],
+  [5.836, 10.237, 7461, 1492], [6.145, 10.248, 7806, 1480],
+]
+uitsnede = { heel = [100, 1100, 7815, 4500], knoop3 = [2300, 2100, 2000, 1500], knoop5 = [5500, 1100, 2400, 1300], pen = [500, 3400, 1700, 1500] }
+
+[[blad]]                                # gording bij de knooppunten 3 en 9, normaal vak
+naam = "gording_3"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan13.jpg"
+object = ["perronzijde.gording_3_01"]
+los = true
+kijkt = "+y"
+nul = [0, 0]
+krom = true
+punten = [
+  [0.211, 0.159, 1175, 2161], [0.491, -0.159, 1496, 2548], [0.771, 0.159, 1820, 2161], [1.051, -0.159, 2138, 2548],
+  [2.451, 0.159, 3761, 2160], [2.657, 0.159, 4000, 2160], [2.937, -0.159, 4324, 2546], [3.217, 0.159, 4653, 2158],
+  [4.617, -0.159, 6272, 2546], [4.897, 0.159, 6608, 2156], [5.0, 0.159, 6729, 2156], [0, 0, 928, 2354],
+]
+uitsnede = { kwart = [850, 2050, 3050, 650], midden = [3700, 2050, 3100, 650] }

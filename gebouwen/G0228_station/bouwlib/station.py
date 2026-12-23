@@ -11,6 +11,7 @@ from .pleinluifel import luifel
 from .pleinramen import tweelicht
 from .middenbouw_dak import HOUT, dakkapelletje
 from .topgevel import afdek, boogfries, knip_omtrek, kruisbloem, risalietgevel, schijf
+from . import perron
 from .postingang import brievenbus, ingang, trechterpijp
 from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, zadeldak_y, zadeldak_x,
                   nokkam, pinakel, toren)
@@ -993,36 +994,8 @@ def perronzijde(B, D, stramien):
             fries.goot(B, fries.naar_voren(st, f["diep_m"]), a, b, f, [q for q in nissen if a < q[0] < b], e, dz=dz, band=True)
         a = pv["sierankers"]
         sierankers.rij(B, st, [-x for x in a["perron_x_m"]], [a["perron_midden_m"] + dz])     # in het vlak van het dakhuis
-    # overkapping van het hoofdperron (HUA 959-3221): boogspanten van de gevel naar een rij kolommen
-    # aan de perronrand, dak deels glas. Daarachter de kap van het middenperron, als massa.
-    for kap in p["kappen"]:
-        y0, y1 = kap["y_m"]
-        x0, x1 = kap["x_m"]
-        zv, zk = kap["hoogte_voet_m"], kap["hoogte_kruin_m"]
-        n = 12
-        b = y1 - y0
-        h = zk - zv
-        R = (b * b / 4 + h * h) / (2 * h)
-        a = math.asin((b / 2) / R)
-        ym = (y0 + y1) / 2
-        pts = [(ym - R * math.sin(a - 2 * a * i / n), zk - R + R * math.cos(a - 2 * a * i / n)) for i in range(n + 1)]
-        for i in range(n):
-            mat = "kapglas" if kap.get("glas") and n // 2 - 2 <= i < n // 2 + 2 else "kapdak"
-            B.vlak(mat, [(x0, pts[i][0], pts[i][1]), (x1, pts[i][0], pts[i][1]), (x1, pts[i + 1][0], pts[i + 1][1]), (x0, pts[i + 1][0], pts[i + 1][1])])
-            if mat == "kapdak":     # onder het glas geen beschot: daar valt het daglicht door
-                B.vlak("kapdak", [(x1, pts[i][0], pts[i][1] - 0.06), (x0, pts[i][0], pts[i][1] - 0.06), (x0, pts[i + 1][0], pts[i + 1][1] - 0.06), (x1, pts[i + 1][0], pts[i + 1][1] - 0.06)])
-        if B.detail >= 1:
-            stap = kap["spantafstand_m"]
-            ns = max(1, round((x1 - x0) / stap))
-            for j in range(ns + 1):
-                xx = x0 + (x1 - x0) * j / ns
-                for yk in ([y1] if kap.get("tegen_gevel") else [y0, y1]):
-                    B.paal("gietijzer", xx, yk - (0.3 if yk == y1 else -0.3), hp, zv, 0.11, 8)
-                if B.detail >= 2:
-                    for i in range(n):
-                        B.staaf("gietijzer", (xx, pts[i][0], pts[i][1] - 0.12), (xx, pts[i + 1][0], pts[i + 1][1] - 0.12), 0.05)
-        # het perron eronder
-        B.doos("perron", x0 - 2.0, y0, 0, x1 + 2.0, y1 + 1.5, hp)
+    # overkappingen, kolommen, perrons, sporen en tunnel: map perron/
+    perron.bouw(B, D)
 
 
 # ------------------------------------------------------------ bijgebouwen

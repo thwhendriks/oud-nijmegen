@@ -32,6 +32,7 @@ def _kies(ob):
 def _kopie(ob, naam):
     me = ob.data.copy()
     nieuw = bpy.data.objects.new(naam, me)
+    nieuw.matrix_world = ob.matrix_world.copy()
     for k in ob.keys():
         nieuw[k] = ob[k]
     bpy.context.scene.collection.objects.link(nieuw)
@@ -1313,6 +1314,7 @@ def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0, buiten=No
                 bm.free()
                 tijdelijk.append(ko)
             zicht.append(tijdelijk[0])
+            zicht += [ob_ for n_, ob_ in buiten.items() if n_.startswith("perronzijde.")]      # spanten en gordingen
             gevel.hide_render = True
         _omgevingsbeeld(scene, zicht, os.path.join(os.path.dirname(pad), "uitzicht.jpg"), standpunt=tuple(web.get("uitzicht_standpunt_m", [0.0, 7.6, 3.6])),
                         breed=int(web["uitzicht_px"] * min(1.0, schaal * 2)), schaduw=True, stops=stops + web.get("uitzicht_stops", -1.5))

@@ -3,6 +3,9 @@
 Gebruik:  scripts/blender.sh --background --python gebouwen/G0228_station/hulp/zoek_camera.py -- GN8177 [vast=z,rol]
 (Blender is alleen nodig omdat numpy daar al in zit.)
 
+Heeft het standpunt een regel `verschuiving = [x, y]` (deel van de beeldbreedte), dan zoekt het script ook de plaats van
+het hoofdpunt. Dat past bij een platencamera waarvan de lens omhoog is geschoven: zet dan helling en rol vast op 0.
+
 Uitvoer: positie, kijkrichting en brandpunt om over te nemen in gebouw.toml, en
 per ijkpunt de afwijking in pixels en in meters op de afstand van dat punt.
 """
@@ -18,7 +21,8 @@ from bouwlib.ijkpunten import punten  # noqa: E402
 
 
 def projecteer(par, P, w, h):
-    cx, cy, cz, yaw, pitch, roll, f = par
+    cx, cy, cz, yaw, pitch, roll, f = par[:7]
+    sx, sy = par[7:9] if len(par) > 7 else (0.0, 0.0)
     F = np.array([math.cos(pitch) * math.cos(yaw), math.cos(pitch) * math.sin(yaw), math.sin(pitch)])
     R = np.array([math.sin(yaw), -math.cos(yaw), 0.0])
     U = np.cross(R, F)
@@ -26,12 +30,12 @@ def projecteer(par, P, w, h):
     U2 = U * math.cos(roll) - R * math.sin(roll)
     d = P - np.array([cx, cy, cz])
     diepte = d @ F
-    return np.stack([w / 2 + f * (d @ R2) / diepte, h / 2 - f * (d @ U2) / diepte], axis=1), diepte
+    return np.stack([w * (0.5 - sx) + f * (d @ R2) / diepte, h / 2 + w * sy - f * (d @ U2) / diepte], axis=1), diepte
 
 
 def los_op(par0, P, px, w, h, vast=()):
     par = np.array(par0, float)
-    vrij = [i for i in range(7) if i not in vast]
+    vrij = [i for i in range(len(par)) if i not in vast]
     lam = 1e-2
 
     def fout(p):
@@ -41,7 +45,7 @@ def los_op(par0, P, px, w, h, vast=()):
     for _ in range(400):
         J = np.zeros((len(e), len(vrij)))
         for k, i in enumerate(vrij):
-            st = 1e-4 if i >= 3 and i < 6 else (1e-3 if i < 3 else 0.5)
+            st = (1e-3, 1e-3, 1e-3, 1e-4, 1e-4, 1e-4, 0.5, 1e-4, 1e-4)[i]
             p2 = par.copy()
             p2[i] += st
             J[:, k] = (fout(p2) - e) / st
@@ -69,7 +73,8 @@ def main():
     for a in argv[1:]:
         if a.startswith("vast="):
             vastnamen = a[5:].split(",")
-    index = {"x": 0, "y": 1, "z": 2, "richting": 3, "helling": 4, "rol": 5, "brandpunt": 6}
+    index = {"x": 0, "y": 1, "z": 2, "richting": 3, "helling": 4, "rol": 5, "brandpunt": 6,
+             "schuif_x": 7, "schuif_y": 8}
     with open(os.path.join(HIER, "gebouw.toml"), "rb") as fh:
         g = tomllib.load(fh)
     D = {d["naam"]: d for d in g["bouwdeel"]}
@@ -80,6 +85,7 @@ def main():
     px = np.array([[p[0], p[1]] for p in sp["ijkpunten"]], float)
     P = np.array([N[n] for n in namen], float)
     par0 = list(sp["positie_m"]) + [math.radians(a) for a in sp["kijk_graden"]] + [sp["brandpunt_mm"] * w / 36.0]
+    par0 += list(sp.get("verschuiving", []))
     par = los_op(par0, P, px, w, h, vast=[index[v] for v in vastnamen])
     uv, diepte = projecteer(par, P, w, h)
     afw = uv - px
@@ -87,6 +93,8 @@ def main():
     print(f"positie_m = [{par[0]:.2f}, {par[1]:.2f}, {par[2]:.2f}]")
     print(f"kijk_graden = [{math.degrees(par[3]):.2f}, {math.degrees(par[4]):.2f}, {math.degrees(par[5]):.2f}]")
     print(f"brandpunt_mm = {par[6] * 36.0 / w:.2f}")
+    if len(par) > 7:
+        print(f"verschuiving = [{par[7]:.4f}, {par[8]:.4f}]")
     rms = math.sqrt((afw ** 2).sum(axis=1).mean())
     print(f"# afwijking: gemiddeld (rms) {rms:.1f} px van {w} px breed")
     grootste = 0

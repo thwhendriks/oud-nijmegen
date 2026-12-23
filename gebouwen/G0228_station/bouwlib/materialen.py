@@ -557,6 +557,28 @@ def zink(naam="zink", kleur=(0.30, 0.32, 0.33, 1)):
     return m
 
 
+def golfplaat(naam, kleur, golf=0.0911, diep=0.032, plaat=0.638, naad=2.70):
+    """Gebogen gegalvaniseerde golfplaat, golven langs de boog van de kap: dwars op x. Alle maten in meters. plaat is de
+    dekkende breedte van een plaat (zeven golven), naad de x van een overlap. Bron: [bouwdeel.kappen.dek] in gebouw.toml."""
+    m, k, b = _basis(naam)
+    vec, s = _gevelcoord(k)
+    x = s.outputs[0]
+    # elke plaat verweert anders en aan de overlap blijft roet zitten
+    plek = k.math("DIVIDE", k.math("SUBTRACT", x, naad), plaat)
+    toon = k.n("ShaderNodeTexWhiteNoise", {"noise_dimensions": "1D"}, {"W": k.math("FLOOR", plek)}).outputs[0]
+    kl = k.mix(k.math("MULTIPLY", toon, 0.35), kleur, tuple(c * 0.55 for c in kleur[:3]) + (1,))
+    rand = k.ramp(k.math("FRACT", plek), 0.07, 0.02)
+    kl = k.mix(k.math("MULTIPLY", rand, 0.7), kl, tuple(c * 0.25 for c in kleur[:3]) + (1,))
+    kl = k.mix(_vuil(k, vec, s, 0.3), kl, tuple(c * 0.3 for c in kleur[:3]) + (1,))
+    k.nt.links.new(kl, b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.6
+    m.diffuse_color = tuple(kleur[:3]) + (1,)
+    hoogte = k.math("MULTIPLY", k.math("SINE", k.math("MULTIPLY", x, 2 * math.pi / golf)), 0.5)
+    bump = k.n("ShaderNodeBump", ins={"Strength": 1.0, "Distance": diep, "Height": hoogte})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
 def effen(naam, kleur, ruw=0.6, metaal=0.0, vuil=0.0, gloed=0.0):
     m, k, b = _basis(naam)
     if vuil > 0:
@@ -771,7 +793,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("wijzerplaat", (0.02, 0.025, 0.04, 1), 0.3)
     effen("wijzerplaat_wit", (0.8, 0.78, 0.7, 1), 0.3, gloed=0.4)
     effen("roet", (0.01, 0.01, 0.01, 1), 0.9)
-    effen("kapdak", (0.05, 0.05, 0.05, 1), 0.55, vuil=0.3)
+    golfplaat("kapdak", (0.13, 0.135, 0.135, 1))
     lichtdoorlatend("kapglas", c("kapglas", (0.62, 0.68, 0.66)))
     # omgeving
     # keien, tegels en banden: omgeving/bestrating.py, met de maten uit [omgeving.bestrating]
