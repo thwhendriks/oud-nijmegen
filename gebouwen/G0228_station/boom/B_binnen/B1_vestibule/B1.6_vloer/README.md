@@ -27,7 +27,7 @@ Werkuitsneden (lokaal, niet in git): `t10_middenbeuk_vloer.jpg`, `t10_achter_lin
 | F33161 | 1892 | zuidveld tot aan de pleinwand | dambord loopt door tot de strook langs het plein (W40) |
 | HUA-beeldbank 152535 | 1945-1947 | vloer met lichte platen | toestand tot 1944 |
 | F65729 | 1895 | dambord met laag contrast, schuin van boven; achtkantige getrapte zuilvoet | contrast (W36) |
-| HUA-beeldbank 152534 | 1913 of eerder | dambord van lichte en donkere platen, in de lengte van de hal gezien | richting van het patroon (W36) |
+| HUA-beeldbank 152534 | 1913 of eerder | dambord van lichte en donkere platen, in de lengte van de hal gezien, met de baan bij de zuil. Dezelfde opname als ZN36252 | richting van het patroon (W36), verdeling en baan in het zuidveld (W41) |
 
 ## Wat we weten
 
@@ -57,6 +57,7 @@ Werkuitsneden (lokaal, niet in git): `t10_middenbeuk_vloer.jpg`, `t10_achter_lin
 | W14 | Rond de zuilvoet breekt het vloerpatroon: door het midden van de zuil loopt een andere strook | F65730, x 845-1360, y 2355-2563 | klopt met 959-3210: de band van 0,92 m langs elke zuilas |
 | W36 | Een dambord van lichte en iets donkere platen, met laag contrast. Op F65729 lijkt het diagonaal door het schuine standpunt; op 152534 lopen de voegen evenwijdig aan de as van de hal. | F65729, x 1000-2448, y 2200-2844; 152534, onderste derde | richting en contrast van het patroon; toets aan 959-3210 |
 | W40 | In het zuidveld wisselen licht en donker per plaat tot y 1,11; de strook daarvoor is egaal donker | F33161, x 1500-2350, y 2400-2500 | verdeling langs het plein; bevestigt dat het veld op het blad 29 rijen heeft |
+| W41 | Zuidveld: het dambord ligt op de voegen van het blad, 74 van de 75 platen zijn licht of donker zoals in het model. De baan heeft twee donkere biezen met lichte platen ertussen, net als de noordelijke baan op F65730 | HUA beeldbank 152534, x 80-600, y 860-1000 | bevestigt de verdeling in het zuidveld, en dat deze vloer er in 1913 nog lag |
 
 ## Het model nu
 

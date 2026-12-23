@@ -271,6 +271,11 @@ in het noordveld voor 97 procent op de plek die het dambord voorspelt, in het mi
 en in het zuidveld voor 83 procent. De biezen zijn donker en de platen ertussen licht. Het blad tekent
 de biezen zonder dwarsvoeg; op F65730 zijn het stenen van 0,9 tot 1,0 m.
 
+**Nagetoetst op HUA beeldbank 152534** (1913 of eerder). Die foto toont het zuidveld van dichtbij. De voegen vallen samen
+met het model, 74 van de 75 platen kloppen, en ook daar heeft de baan twee donkere biezen. De camera van
+deze opname is daarvoor opnieuw opgelost met 27 punten op drie dieptes (rest 2 px): de oude paste op het
+bureau, maar lag bij de zuil rechts vooraan 35 px mis.
+
 **Contrast.** Lichte platen zijn op F65730 1,34 keer (noordveld) en 1,22 keer (middenveld) zo helder als hun
 buren. In het oude model was dat 1,74, nu 1,28 en 1,19. Oude zwart-witplaten geven blauw te licht weer, dus in het
 echt kan het verschil groter zijn geweest.
