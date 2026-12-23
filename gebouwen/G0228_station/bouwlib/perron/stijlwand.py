@@ -57,14 +57,15 @@ def _stijl(B, m, kant):
     lijn = [(rand(h), h) for h in ([h1, h0] if kant > 0 else [h1, knik, h0])]
     w = pb * math.hypot(1, helling)
     om = [p(e, h) for e, h in lijn] + [p(e - (w if h > h0 or kant > 0 else pb), h) for e, h in lijn[::-1]]
-    G.plaat(om, -d, d)
+    los = 0.0003                    # platen in hetzelfde vlak liggen in het model een fractie uit elkaar, anders worden ze zwart
+    G.plaat(om, -d - los, d + los)
     pr = [(n, c) for n, c in t_profiel(fb, fd, 0.060, 0.020)]
     # van boven naar beneden: links is naar +g; bij kant 1 ligt het lijf aan die kant
     lijn[-1] = (rand(h0 + 0.012), h0 + 0.012)                       # het haakse einde blijft boven de keermuur
     G.veeg([p(e, h) for e, h in lijn], [(kant * n, c) for n, c in pr], kop1=True)
     for a, b in (s["koppel_h_m"] if kant > 0 else s["eind_koppel_h_m"]):
         begin = -breed / 2 if b - a > 0.2 and a > 3 else hb
-        G.plaat([p(begin, a), p(rand(a) - fd, a), p(rand(b) - fd, b), p(begin, b)], -d - 0.006, d + 0.006)
+        G.plaat([p(begin, a), p(rand(a) - fd, a), p(rand(b) - fd, b), p(begin, b)], -d - 0.006 - los, d + 0.006 + los)
     # voet
     hv = s["voet_h_m"]
     G.plaat([p(-breed / 2, h0), p(voet - fd, h0), p(rand(hv) - fd, hv), p(-breed / 2, hv)], -d - 0.004, d + 0.004)
@@ -92,7 +93,7 @@ def _stijl(B, m, kant):
     links, rechts = ([tuple(q) for q in s[f"{voor}kop_{z}_m"]] for z in ("links", "rechts"))
     o0, o1, oz = s["kop_onder_m"]
     onder = [] if kant < 0 else [(links[-1][0] + 0.03, links[-1][1] - 0.15), (o0, oz)]
-    G.plaat([(g1, z0)] + links + onder + rechts, -d, d)
+    G.plaat([(g1, z0)] + links + onder + rechts, -d - 2 * los, d + 2 * los)
     if kant > 0:                                # hoekstalen op het kapiteel van de halve kolom
         G.veeg([(o0, oz), (o1, oz)], t_profiel(fb, fd, lijf, w), kop1=True)
     draagstel(B, m)

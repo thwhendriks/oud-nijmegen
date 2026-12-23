@@ -391,7 +391,8 @@ def _ligger(B, m, g0, kop, h0, h1):
     G, s = m.G, m.t["trekstang"]
     b, dik, lijf, w = s["flens_m"]
     kop = [tuple(p) for p in kop]
-    G.plaat([(g0, h0)] + kop + [(g0, h1)], -0.004, 0.004, rand=lambda p, q: p in kop and q in kop)
+    # plaat van 8 mm; 0,3 mm dikker, want hij valt samen met de plaat van de hoge kap en met die van de trekstang
+    G.plaat([(g0, h0)] + kop + [(g0, h1)], -0.0043, 0.0043, rand=lambda p, q: p in kop and q in kop)
     pr = t_profiel(b, dik, lijf, w)
     G.veeg([(g0, h1), (kop[-1][0], h1)], [(-n, c) for n, c in pr], kop1=True)
     G.veeg([(g0, h0), (kop[0][0], h0)], pr, kop1=True)
