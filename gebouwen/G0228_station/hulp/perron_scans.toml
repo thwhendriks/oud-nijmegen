@@ -333,7 +333,7 @@ uitsnede = { heel = [5100, 2200, 1350, 650] }
 [[blad]]                                # kolom C met pijp en vergaarbak in doorsnede FF (1:50); de ribben zijn die van C'
 naam = "kolom_C_FF"
 scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
-object = ["perronzijde.kolom_rij1_C'23", "perronzijde.pijp_rij1_C'23", "perronzijde.neut_rij1_C'23", "perronzijde.kastligger_05", "perronzijde.lage_goot_land"]
+object = ["perronzijde.kolom_rij1_C'23", "perronzijde.pijp_rij1_C'23", "perronzijde.neut_rij1_C'23", "perronzijde.kastligger_05"]
 kijkt = "-x"
 aanzicht = true
 nul = [28.42, -0.55]

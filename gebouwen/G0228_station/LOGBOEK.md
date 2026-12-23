@@ -1870,3 +1870,40 @@ kolommen zijn nog gladde palen (#31).
 
 **Grootte.** De lage kap telt in het webmodel 35.074 driehoeken, met een budget van 40.000. Het nieuwe middenperron voegt er 10.834
 toe. Samen komt het webmodel op 311.575, tegen 265.667 na #29. De grens van 200.000 was op `main` (249.827) al overschreden. De proef met de three.js-kijker is na deze ronde nog niet gedaan.
+
+### #31 · Kolommen (Claude Code, 23-12-2026)
+
+De overkapping stond op gladde palen. Daar staan nu de 54 gietijzeren kolommen van bestek 1034, in hun zeven typen: met kapiteel,
+ringen, console voor de boogschoor, sierband met bolkopbouten, onderschacht en voet. Naast B en B' loopt aan twee kanten een
+regenpijp, naast C en C' een dikkere pijp met een vergaarbak. E en C' hebben ribben waar het hek van de tunneltrap tegenaan komt.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Aantal en plaats | rij 1 en 2 om de 10 m | 36 + 7 + 11 kolommen: 33 A, 9 B, 1 B', 2 C, 1 C', 5 D, 3 E | 959-3224-1 scan 23, schema en gewichtenstaat | A |
+| Vorm | gladde paal | profiel per type, 1:5 | scan 09 tot 12 | A |
+| Regenpijpen | - | gietijzer tot +2,12 (B) en +2,41 (C), daarboven zink | scan 09 tot 12; 3221 FF | A; zink B |
+| Neut onder rij 1 | - | rond, 686 mm, afgeschuinde rand | RAN F65728 en F45949, 3221 FF | B |
+| Merken | - | type en nummer in reliëf op kolom en onderstuk | scan 23 | A; kant C |
+
+**Toets.** De lijnen van het model liggen op de detailbladen (1:5) gemiddeld 0,7 tot 2,5 mm naast de paspunten, hoogstens 9 mm;
+zo krom liggen de scans zelf ook. Aantal, type en plaats komen overeen met het schema én met de gewichtenstaat. Op HUA 154648,
+RAN F65728 en F45949 vallen de kolommen van kapiteel tot voet op de foto, met de bolkopbouten op dezelfde hoeken.
+
+**Camera F65728 opnieuw geijkt.** De onderste helft van de voorste kolom lag eerst 7 px (2,5 cm) naast de foto. De camera was
+zonder kolommen geijkt en had een lensverschuiving en een kanteling die niet nodig waren. Met zeven punten en elf randen van
+drie kolommen erbij ging de afwijking op de kolommen van gemiddeld 9,6 naar 2,4 px. In de hal liep ze op van 7,6 naar 8,5 px.
+
+**Zwarte vlekken hersteld in #28 en #30.** Waar twee ijzeren platen precies in hetzelfde vlak lagen, rekende Cycles zwart:
+rechthoeken op de kastligger, de gordingen en de trekstangen. De platen liggen nu 0,3 mm uit elkaar. De correcties staan op de
+branches van die twee taken en zijn hierheen samengevoegd.
+
+**Wat de foto liet zien en de tekening niet.** Bij kolom C27 knikt de pijp vlak boven de vergaarbak naar de kolom toe (HUA 154648);
+3221 FF tekent hem recht. De knik is gebouwd. De kant is een keuze (B): aan de zuidkant van de ligger past hij het best op de foto.
+
+**Afwijkingen en open punten.** Aanname (C): de kant waar de merken staan, hun reliëf van 3 mm en de breedte van de
+trompetvormige beugel bij C. Het perron ligt nog vlak op +1,25, zodat de neuten en de onderste merken eronder zitten; dat volgt in
+#32. Niet gebouwd: voetplaten met ankers, gaatjes in de onderschacht, kruisjes op de bolkoppen en het zinkputje bij C.
+
+**Grootte.** Elk type blijft onder de 3.000 driehoeken (2.788 tot 2.944). In het
+webmodel zijn ze grover: daar komen er 40.272 driehoeken bij, van 311.575 naar 351.847. De grens van 200.000 was op `main`
+(249.827) al overschreden; dat vraagt na de perronzijde een eigen ronde. De three.js-kijker is na deze ronde nog niet geproefd.
