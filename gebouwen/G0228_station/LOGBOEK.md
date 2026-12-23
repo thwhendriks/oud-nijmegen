@@ -2331,9 +2331,22 @@ plattegrond ligt op 3203. Alleen de boogvormige snijlijn onder de klokverdieping
 schuinte die dezelfde bladen in silhouet tekenen; op F65722 (zuidtoren, zelfde vorm) ligt het laagste punt op ca. 11,35 m, in het model op 11,4 m. Op 3206
 valt de toren samen als je het noordeinde van dat blad 0,15 m opzij en 0,1 m omhoog schuift; de speklagen van het hoekgebouw hebben daar dezelfde afwijking.
 Op 3204 (1:200) staat de toren ca. 0,2 m dichter tegen het gebouw; 3203, 3205 en de foto zijn aangehouden. Naast F65726 vallen vensters, banden, fries,
-rand, spits, bol en krans binnen enkele pixels samen. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Webversie van de toren 4.016
-driehoeken met spits en bekroning (budget 12.000 zonder spits). Het station komt op 363.553, webversie 200.447 (na #58: 353.578 en 199.573). Dat is 447
-boven de richtlijn van 200.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+rand, spits, bol en krans binnen enkele pixels samen. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Vol detail: het station komt op
+363.553 driehoeken (na #58: 353.578).
+
+**Webversie: eerdere cijfers rechtgezet.** De webcijfers in de eerdere rondes van A (tot 199.573) zijn niet met de richtlijn van 200.000 te vergelijken. Ze
+tellen alleen het station, alsof elk bouwdeel licht wordt gebouwd, zonder plein en zonder spiegelbeeld. De richtlijn telt alles op het scherm. Bovendien
+bouwde `bouw.py` alleen luifel, middenbouw, middenrisaliet en stoffering licht; de vleugels, de hoekgebouwen en de traptoren gingen op vol detail mee. Die
+staan nu ook in de lijst (PR #165 heeft dezelfde regel, zonder de traptoren). Gemeten met een proefbak op lage kwaliteit:
+
+| Stand | Driehoeken op het scherm |
+|---|---|
+| `main`, zonder de taken van A | 249.827 |
+| na #58, met de oude lijst | 371.117 |
+| na #59, met de nieuwe lijst | 298.551 |
+
+`main` zat dus al boven de richtlijn, en de taken van A voegen er 48.724 aan toe. De toren zelf telt licht gebouwd 4.016 driehoeken, met spits en bekroning
+(budget 12.000 zonder spits). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Ook gewijzigd.** `zuidtoren.py` en `traptoren.py`: een paar maten zijn instelbaar, zodat de noordtoren dezelfde bouwstenen kan gebruiken. `spits.py`: profiel
 en rand van deze spits, en de oude bekroning is weg. `station.py`: geeft de torens een paar maten van het gebouw mee. Zuid- en traptoren zijn gelijk gebleven,
