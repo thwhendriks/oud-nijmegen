@@ -30,15 +30,15 @@ wiens bevindingen hier zijn verwerkt en als zodanig zijn aangeduid).
 | A1 | Middenbouw | [dossier](A1_middenbouw/README.md) | deels gedaan |
 | A1.1 | Dwarsdak met dakkapellen | [dossier](A1_middenbouw/A1.1_dwarsdak_dakkapellen.md) | dakkapellen ontbreken |
 | A1.2 | Zijschilden: stenen dakkapellen met puntfront | [dossier](A1_middenbouw/A1.2_zijschilden_dakkapellen.md) | vereenvoudigd |
-| A1.3 | Zijvakken van de voorgevel (nieuw) | [dossier](A1_middenbouw/A1.3_zijvakken_voorgevel.md) | grotendeels gedaan; 0.1.3 |
+| A1.3 | Zijvakken van de voorgevel (nieuw) | [dossier](A1_middenbouw/A1.3_zijvakken_voorgevel.md) | gedaan (#167); 0.1.3 |
 | A2 | Middenrisaliet (ingangspartij) | [dossier](A2_middenrisaliet/README.md) | deels gedaan |
 | A2.1 | Diepte en penanten | [dossier](A2_middenrisaliet/A2.1_diepte_en_penanten.md) | wijkt af (0,7-0,8 m) |
 | A2.2 | Topgevel aan het plein | [dossier](A2_middenrisaliet/A2.2_topgevel_plein/README.md) | grotendeels gedaan |
 | A2.2.1 | Bekroning | [dossier](A2_middenrisaliet/A2.2_topgevel_plein/A2.2.1_bekroning.md) | leeuw als blokken (peiljaar) |
 | A2.2.2 | Dierfiguren op de schouders | [dossier](A2_middenrisaliet/A2.2_topgevel_plein/A2.2.2_dierfiguren.md) | als blokken |
 | A2.3 | Topgevel aan het perron | [dossier](A2_middenrisaliet/A2.3_topgevel_perron.md) | wijkt af (getrapt) |
-| A2.4 | Rond venster met wijzerplaat | [dossier](A2_middenrisaliet/A2.4_rond_venster.md) | gedaan (ronde 19) |
-| A2.5 | Tochtportaal, deuren en bordessen | [dossier](A2_middenrisaliet/A2.5_tochtportaal_en_bordessen.md) | gedaan (ronde 19); diepte wijkt af |
+| A2.4 | Rond venster met wijzerplaat | [dossier](A2_middenrisaliet/A2.4_rond_venster.md) | gedaan (ronde 19, #167) |
+| A2.5 | Tochtportaal, deuren en bordessen | [dossier](A2_middenrisaliet/A2.5_tochtportaal_en_bordessen.md) | gedaan (ronde 19, #167) |
 | A3 | Luifel | [dossier](A3_luifel/README.md) | gedaan (ronde 19) |
 | A4 | Traptoren | [dossier](A4_traptoren/README.md) | gedaan (#57); 0.1.2 |
 | A4.1 | Schacht met trapvensters (nieuw) | [dossier](A4_traptoren/A4.1_schacht.md) | gedaan (#57) |
@@ -103,6 +103,8 @@ Elke waarneming staat in het dossier waar ze bij hoort. Waargenomen door Claude 
 | WA24 | klokverdieping van de noordtoren: geen nis naast het dak, dicht pleinvenster, rond gaatje | [A8.2](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) |
 | WA25 | de bekroning van de noordtoren zit een meter hoger dan getekend | [A8.2](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) |
 | WA27-WA31 | perrongevel: perron op de foto's lager dan in het model, siermetselwerk per vak anders, het blad ruim 1% te kort | [A9.1](A9_perrongevel/A9.1_benedenzone.md) |
+| WA34 | van binnen is om de klok meer van de nisboog te zien dan in het model | [A2.4](A2_middenrisaliet/A2.4_rond_venster.md) |
+| WA35, WA36 | lichten boven de deuren lager gebouwd dan getekend; lichte kop op de stijlen | [A2.5](A2_middenrisaliet/A2.5_tochtportaal_en_bordessen.md) |
 
 ## Model
 

@@ -2721,3 +2721,54 @@ scherm, met de perronkap (#28) en F8 (#60) erbij. Dat is ruim boven de richtlijn
 **Correctie op #87.** Daar staat dat de twee rechter dakkapellen op GN8177 0,3 en 0,45 m verder naar rechts staan dan in het model. Dat kwam door de camera.
 Met een camera die op de rechtervleugel is geijkt, staat de ene op 0,1 m van het model en de meest rechtse 0,2 m verder naar links, dezelfde kant op als
 op kapplan 959-3204. Het model volgt 959-3205 en blijft zoals het was.
+
+### #167 · Lichten onder de luifel, klok en middenvenster (Claude Code, 23-12-2026)
+
+Van binnen (F33161) steken er boven het tochtportaal drie lichten met boogjes uit, en zitten klok en middenvenster samen in één opening. In het model
+eindigden de openingen onder de luifel op 4,65 m, met blinde muur erboven, en stond er een gemetselde boog tussen klok en venster. Van buiten viel dat niet
+op, want de luifel verbergt juist die hoogte.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Lichten boven de drie ingangen en de deuren op ±10,2 | een laag, recht bovenlicht tot 4,65 m | drie lichten met boogjes, de zijlichten tot 5,67 m en het midden tot 5,92 m | F33161, 959-3205, GN11218 |
+| Lichten in de andere vier openingen | een recht venster | twee lichten tot 5,73 m, bij de vensters ook twee eronder | F33161, 959-3205 |
+| Boog erboven | geen, of te laag | getrapte dagkant met segmentboog, geboorte op 5,74 m | 959-3210, 959-3206 |
+| Dorpel en latei | plat | lichte dorpel die schuin afloopt, holle lijst en een vlakke latei | 959-3205, GN11218 |
+| Deuropening | 2,75 m boven de vloer | 2,87 m, dus 3,62 m boven het trottoir | 959-3205 (3,62), GN11218 (3,60-3,66) |
+| Plaats van de zijopeningen | −13,6 / −10,4 / −7,2 / 7,1 / 10,2 / 13,3 | −13,32 / −10,2 / −7,13 / 7,13 / 10,2 / 13,32 | 959-3210, 959-3205, 959-3211 |
+| Speklagen | niet onder en achter de luifel | ook op 4,83, 5,65 en 6,43 m | 959-3205, GN11218; de bovenste afgeleid |
+| Klok | glas 1,90 m, ring 0,20 m | glas 2,00 m, ring 0,15 m (buitenmaat gelijk) | 959-3205, F65727, F33161 |
+| Middenvenster | eigen boog onder de klok, 0,1 m lager dan de vensters ernaast | sluit met twee boogjes op de ring aan, met een driehoekje glas aan elke kant | 959-3205, F65727, F33161 |
+
+**Hoogte van de lichten.** Geen tekening of foto van buiten laat de bovenkant zien. De maat komt van F33161, met een camera die op de banden van het
+risaliet is gezet (rest 1,2 px): 5,71-5,74 m voor het paar, 5,64-5,68 m voor het zijlicht en 5,88-5,94 m voor het midden. 959-3206 tekent dezelfde lichten
+aan het perron 0,04 tot 0,10 m hoger; daar is ook gebleken dat de bogen lager zijn gebouwd dan getekend (WA27). F65729 geeft 0,15 m lager, maar onder een
+scherpe hoek. Betrouwbaarheid B.
+
+**Antwoord op de open vragen van het issue.** De pleinkant ligt dus lager dan de perrontekening, maar niet de hele 0,2 m van F65729. De driehoekjes tussen
+klok en lichten zijn van glas. De bogen van de binnenwand (#9) passen om de nieuwe lichten; ze hoefden 0,08 m omhoog.
+
+**Code.** `onderopening()` en `_onder_de_klok()` in `pleinramen.py` zijn nieuw, `roosvlak()` in `topgevel.py` is herschreven. Het drielicht is gedeeld met de
+perrongevel (`lichtveld()` in `perrongevel.py`).
+
+**Webversie: vlakken die ten onrechte wegvielen.** De uitvoer laat vlakken weg die geen open lucht zien. Onder de luifel trof dat ook dagkanten,
+boogblokken en stukken muur die je vanaf het plein wel ziet. `_verwijder_binnenkant()` in `uitvoer.py` houdt een vlak nu ook als iemand op ooghoogte op het
+plein het ziet. Van 250.000 blikken onder de luifel vielen er eerst 1.981 door een gat, nu 77. De fout zat er al voor deze taak: op `main` zijn het er
+3.143. Het kost 7.500 driehoeken, met het spiegelbeeld in de plassen erbij 15.000 op het scherm.
+
+**Toets.** Aanzicht op schaal onder de lijnen van 959-3205, met en zonder luifel: vensters, deuren, dorpels en banden vallen over de hele breedte samen.
+Renders naast F33161, F65727, GN11218 en GN8177. De gevel zelf telt in de webversie 4.612 driehoeken meer (budget 5.000). Stralentest op kieren: vier losse
+treffers in het volle model, elf in de webversie. Pasproef van het interieur geslaagd. Proefbak van de webversie op lage kwaliteit: 369.405 driehoeken op
+het scherm (was 351.399). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Buiten de bestanden van het issue.** `pleinramen.py`, `perrongevel.py`, `penanten.py`, `uurwerk.py` en `uitvoer.py`. Verder is hersteld dat het interieur
+niet bouwde met #179 en #187 samen (`interieur.py` en `interieur_inrichting.py`).
+
+**Wat nog niet klopt**
+- Onder de perronkap vallen in de webversie om dezelfde reden veel vlakken weg: 14.492 van 250.000 blikken op `main`, en 55.562 met de nieuwe gevel van #47.
+  Dezelfde oplossing werkt daar (nog 1 blik), maar de perronzijde gaat dan van 30.000 naar 80.000 driehoeken. PR #181 laat het spiegelbeeld van de
+  perronzijde weg; daarna is het netto ca. 20.000 extra op het scherm. Dat is een keuze voor de beoordelaar.
+- De vensters naast de klok eindigen op 12,02 m, zoals op F65727. 959-3205 tekent ze 0,1 m hoger.
+- De blokken in de nisbogen binnen zijn 0,34 m breed; op F33161 lijken ze 0,27 m.
+- Op F33161 is links en boven de klok meer van de nisboog te zien dan in het model (WA34). Niet uitgezocht.
+- Het zuiltje van het linker hoge venster staat ca. 0,05 m naast 959-3205; het blad is daar bij de vouw vervormd.

@@ -1105,3 +1105,17 @@ lijnen bij de deur en de pijlers iets te ver naar links lagen. Dat klopte alle d
 - **Aannames (C):** aan het perron zijn het voetblok, de hoogten waar de schuine kanten uitlopen, de breedte van de console en de
   regel onder de bovenlichten overgenomen van het plein. Daar staat op elke foto iets voor.
 - 19.968 driehoeken (was 19.978, budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.
+
+## 23 december 2026 · Claude (Claude Code) · voorwand van het risaliet (issue 167)
+
+De voorwand van het risaliet had van binnen geen eigen vorm: de lichten boven het tochtportaal ontbraken en klok en middenvenster waren twee losse gaten.
+
+- **Boven het tochtportaal:** drie nissen met elk drie lichten, het middelste hoger. Ze steken boven het plaatskaartenbureau uit zoals op F33161.
+- **Klok en middenvenster:** één nis van de voet van het venster tot boven de klok, met twee lichten, een lijst om de klok en aan elke kant een driehoekje
+  glas (F33161, 959-3211). Vijf donkere blokken in de boog.
+- **Vensters naast de klok:** eindigen nu binnen en buiten op dezelfde hoogte, 12,02 m boven het trottoir.
+- **Zijwanden:** de lichten van de lage openingen zijn 0,01 tot 0,16 m hoger, zodat ze gelijk liggen met de gevel. De nisboog ging 0,08 m mee.
+- **Bouwde niet:** met de gevel van #47 en de hal van #9 samen vroeg de wachtkamer een venstermaat die niet meer bestond, en liep de muur onder het
+  dwarsdak door het nieuwe dak. Beide zijn hersteld.
+- **Overgenomen (C):** deurkroon en banden van deze wand komen van de zijwanden; er staat op elke foto iets voor.
+- Maten in `[wandpijlers.risaliet]`, bronnen in `[wandpijlers.verantwoording]`. Zie ook `LOGBOEK.md`, #167.
