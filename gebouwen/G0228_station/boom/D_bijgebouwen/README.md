@@ -1,6 +1,6 @@
 # D Bijgebouwen
 
-*G0228 Station › Bijgebouwen* · issue: nog aan te maken · [terug naar de boom](../README.md)
+*G0228 Station › Bijgebouwen* · issue: [#61](https://github.com/thwhendriks/oud-nijmegen/issues/61), code opsplitsen [#62](https://github.com/thwhendriks/oud-nijmegen/issues/62) · [terug naar de boom](../README.md)
 
 ## Wat het is
 
@@ -24,7 +24,7 @@ aan beide einden af; de kap van het hoofdperron ligt ertussen.
 | HUA 959-3201 (blad 1, "Situatie v/h Hoofdgebouw met Voorplein en Hoofdperron") | 1:200 (29,5 px/m), 1892 | omtrek en indeling van alle bijgebouwen | douane x 900-2900, y 2050-2950; bestelgoederen en ketelhuis x 5200-7300, y 2100-3000 |
 | HUA 959-3214 (blad 20, "Douane-gebouw") | 1:100 (59 px/m) | perrongevel, voorgevel, beide eindgevels, plattegrond, doorsnede A-B | zie [D1](D1_douanegebouw/) |
 | HUA 959-3213 (blad 19, "Bestelgoederen-gebouw") | 1:100 | perrongevel, voorgevel, beide eindgevels, plattegrond met verdieping uitbouw, doorsnede A-B | zie [D2](D2_bestelgoederengebouw/) |
-| HUA 959-3212 (blad 18) | 1:100 | fundering bestelgoederengebouw | niet bekeken in dit onderzoek |
+| HUA 959-3212 (blad 18) | 1:100 | fundering bestelgoederengebouw | bekeken op 22-12-2026: funderingsbogen, peilmaten, geen lengtematen |
 | HUA 959-3215 ("Machine- en Ketelgebouw") | 1:100, schoorsteen 1:50 | gevels, plattegrond (later overgetekend), doorsnede, schoorsteen in aanzicht en doorsnede | zie [D3](D3_machine_en_ketelgebouw/) |
 | HUA 959-3204 (kapplan) | 1:200 | daken, ook van de bijgebouwen | niet bekeken in dit onderzoek |
 | HUA 959-3344 | - | tijdelijk douanegebouw uit de bouwtijd (1892), later vervangen | niet bekeken; niet van belang voor het peiljaar |
@@ -53,7 +53,7 @@ Werkuitsneden van het onderzoek van 21-12-2026 (lokaal, niet in git): `3201_doua
 |---|---|---|---|
 | HUA-beeldbank 809779 (KLM 15841) | 1930-1940 | het hele complex schuin van voren links (zuidoost): douanegebouw met trapgevel van de pakketpost, bestelgoederengebouw, schoorsteen | controle massa en daken in het peiljaar |
 | HUA-beeldbank 161887 (KLM 15840) | 1930-1940 | van noordoost: bestelgoederengebouw met noordelijke trapgevel, ketelhuis, schoorsteen | idem, noordkant |
-| F67796 | 1935 | als 809779, scherp | idem |
+| F67796 | 1935 | hetzelfde negatief als 809779, kleiner | dateert 809779 op 1935 |
 | F58063 | 1930 | luchtfoto van rechts | noordkant |
 | F93148 | 1932-1944 | plein, rechterhelft, met fabrieksschoorsteen | schoorsteen in het peiljaar |
 
@@ -65,8 +65,8 @@ HUA-beeldbank 152540 (1945-1946) toont een noodhal; die zegt niets over de bijge
 |---|---|---|---|---|
 | Douanegebouw | X −94,2..−57,5; Y 15,9..28,9 | 36,7 x 13,5 m, goot ca. 7,0-7,45 m, nok ca. 13,0-13,4 m | 959-3201, 959-3214 | B |
 | Bestelgoederengebouw | X 54,3..88,5; Y 15,8..28,8 | 34,4 x 13,5 m, goot ca. 7,4-7,5 m, nok ca. 13,0-13,4 m | 959-3201, 959-3213 | B |
-| Machine- en ketelgebouw | X 93,4..103,9; Y 8,4..28,9 | 10,4 x 20,5 m, goot ca. 5,0-5,2 m, nok ca. 8,6-9,3 m | 959-3201, 959-3215 | B |
-| Fabrieksschoorsteen | (106,5; 27,6) | top 31,10 + P, op het pleinpeil ca. 30,6 m | 959-3215 (maatcijfer) | A |
+| Machine- en ketelgebouw | X 94,76..105,22; Y 8,77..28,64 | 10,5 x 19,9 m, goot 5,77 m, nok 9,47 m | 959-3215 | B |
+| Fabrieksschoorsteen | (107,85; 27,28) | getekend: top 31,10 + P, op het pleinpeil ca. 30,6 m; in het peiljaar ca. 31,3 m | 959-3215 (maatcijfer); 809779, 161887, F93148 | A; peiljaar B |
 
 Douane- en bestelgoederengebouw liggen op 959-3201 symmetrisch: beide voorgevels op Y ≈ 15,8, beide
 achtergevels op Y ≈ 28,8-28,9. Dat sluit aan op de kap van het hoofdperron (`gebouw.toml`:
@@ -79,7 +79,7 @@ Y 28,64, met de lage kap op een wandconsole op +4,51; zie D1 en D2.
 | Nr | In kort | Dossier |
 |---|---|---|
 | WD1 | Zuidkop douanegebouw: lage strook vóór de trapgevel | [D1.4](D1_douanegebouw/D1.4_zuidkop.md) |
-| WD2 | Kopgevels naar de kap zijn glasgevels, geen trapgevels | [D1.5](D1_douanegebouw/D1.5_noordkop.md), [D2.4](D2_bestelgoederengebouw/D2.4_zuidkop.md) |
+| WD2 | Kopgevels naar de kap zijn segmentbogen met gemetselde nissen, geen gewone trapgevels | [D1.5](D1_douanegebouw/D1.5_noordkop.md), [D2.4](D2_bestelgoederengebouw/D2.4_zuidkop.md) |
 | WD3 | Uitbouw bestelgoederengebouw heeft een schilddak met dakkapel-topgevel | [D2.2](D2_bestelgoederengebouw/D2.2_uitbouw_woning_machinist.md) |
 | WD4 | Laadplankier met luifel midden op de voorgevel van het bestelgoederengebouw | [D2.3](D2_bestelgoederengebouw/D2.3_laadplankier_met_luifel.md) |
 | WD5 | Plattegrond 959-3215 is later overgetekend | [D3.1](D3_machine_en_ketelgebouw/D3.1_gebouw.md) |
@@ -87,21 +87,24 @@ Y 28,64, met de lage kap op een wandconsole op +4,51; zie D1 en D2.
 
 ## Het model nu
 
-- Code: `bouwlib/station.py`, functies `volume(B, v)` (bakstenen volume met zadeldak, regelmatige rij
-  vensters, trapgevels op de koppen) en `bijgebouw(B, d)` (volumes plus fabrieksschoorsteen); aangeroepen
-  vanuit `bouw_station()` voor elk `[[bouwdeel]]` met `volumes`.
+- Code: map `bouwlib/bijgebouwen/`, per gebouw een bestand: `douanegebouw.py` (D1),
+  `bestelgoederengebouw.py` (D2), `ketelhuis.py` (D3.1) en `schoorsteen.py` (D3.2). `bouw_station()` in
+  `station.py` roept ze aan via de tabel `PER_BOUWDEEL` in `bijgebouwen/__init__.py`, op de naam van het
+  `[[bouwdeel]]`. `volume.py` bevat `volume(B, v)`: een bakstenen volume met zadeldak, een regelmatige rij
+  vensters en trapgevels op de koppen, voor wat nog niet naar de tekening is gemaakt.
 - Sleutels: `gebouw.toml`, `[[bouwdeel]]` met naam `douanegebouw`, `bestelgoederengebouw` en `ketelhuis`
   (`volumes` met x0, x1, y0, y1, goot, nok, nok_richting, trapgevels, ramen; bij het ketelhuis
   `fabrieksschoorsteen`).
 - Aanzichten (lokaal): `voorgevel_met_bijgebouwen.png` en `dakaanzicht_met_bijgebouwen.png` (12 px/m).
-- Betrouwbaarheid in `gebouw.toml`: B voor douane en bestelgoederen, C voor het ketelhuis.
+- De bladen 959-3213 en 3214 zijn in de lengte 1,1% en 1,8% te kort; `[bouwdeel.lengte]` zet ze om naar het
+  stramien van de lage kap (10,00 m).
+- Betrouwbaarheid in `gebouw.toml`: B.
 - Het RD-punt in `gebouw.toml` [ligging] (187109, 428403) wordt het "midden van de voorgevel" genoemd,
   maar ligt volgens de luchtfoto van 1936 ongeveer 7 m achter de voorgevel, in het gebouw (zie E1).
 
-Per gebouw staat in het dossier wat klopt en wat afwijkt. Samengevat: de plattegrond van douane en
-bestelgoederen klopt tot op ongeveer 0,5 m, maar het bestelgoederengebouw ligt ongeveer 1,7 m te ver naar
-voren; de kopgevels, daken van aanbouwen en de gevelindeling wijken af; het ketelhuis is half zo diep als
-getekend en heeft de nok in de verkeerde richting; de schoorsteen is 2,6 m te laag en rond.
+Per gebouw staat in het dossier wat klopt en wat afwijkt. Samengevat: douane- en bestelgoederengebouw zijn
+naar de bladen gebouwd (#63, #64), het ketelhuis met aanbouw en kolenpark ook (#65). De schoorsteen
+volgt het blad en is bijgesteld naar de foto's van de jaren dertig (#66).
 
 ## Interpretatie
 
@@ -113,12 +116,11 @@ getekend en heeft de nok in de verkeerde richting; de schoorsteen is 2,6 m te la
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| D1 | Douanegebouw | [dossier](D1_douanegebouw/) | wijkt af (koppen, daken, gevels) |
-| D2 | Bestelgoederengebouw | [dossier](D2_bestelgoederengebouw/) | wijkt af (ligging 1,7 m, uitbouw, gevels) |
-| D3 | Machine- en ketelgebouw | [dossier](D3_machine_en_ketelgebouw/) | wijkt sterk af (gebouw, schoorsteen) |
+| D1 | Douanegebouw | [dossier](D1_douanegebouw/) | gebouwd (#63) |
+| D2 | Bestelgoederengebouw | [dossier](D2_bestelgoederengebouw/) | gebouwd (#64) |
+| D3 | Machine- en ketelgebouw | [dossier](D3_machine_en_ketelgebouw/) | gebouwd (#65, #66) |
 
 ## Open vragen
 
 - Zijn de bijgebouwen tussen 1894 en 1939 verbouwd? Er zijn geen verbouwingstekeningen gevonden; de
   luchtfoto's van de jaren dertig tonen dezelfde massa's.
-- Kapplan 959-3204 en funderingsblad 959-3212 zijn voor de bijgebouwen nog niet bekeken.
