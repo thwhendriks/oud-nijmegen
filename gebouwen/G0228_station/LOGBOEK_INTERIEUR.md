@@ -478,25 +478,25 @@ Volgende ronde eindbeelden en webmodel opnieuw opbouwen en toetsen.
 
 De bogen, banden en zuilen hadden bijna dezelfde lichte kleur. Nu wisselen donker en licht elkaar af zoals op de foto's.
 
-**Gemeten.** De toon per materiaal, gedeeld door die van de pleister ernaast in hetzelfde vlak. Mediaan over stroken van
-0,5 m hoogte: zuidwand op F65730, noordwand op F65729.
+**Gemeten.** De toon per materiaal, gedeeld door die van de pleister ernaast in hetzelfde vlak. Mediaan, tenzij er een bereik staat.
 
-| Onderdeel | F65730: foto | zonder strooilicht | eerst | nu | F65729: foto | zonder strooilicht | eerst | nu |
-|---|---|---|---|---|---|---|---|---|
-| Donkere banden | 0,41 | 0,34 | 0,63 | 0,42 | 0,56 | 0,46 | 0,60 | 0,44 |
-| Blokken en massief stuk van de grote bogen | 0,45 | 0,39 | 0,67 | 0,47 | 0,68 | 0,60 | 0,68 | 0,48 |
-| Ring van de grote bogen | 0,49 | 0,43 | 0,83 | 0,53 | 0,76 | 0,70 | 0,83 | 0,55 |
-| Kapiteeltjes van de bundels | 0,40 | 0,33 | 0,75 | 0,61 | 0,53 | 0,41 | 0,77 | 0,52 |
-| Baksteen, met voegen | 0,25 | 0,17 | 0,08 | 0,16 | 0,41 | 0,27 | 0,08 | 0,15 |
+| Onderdeel | F65730: foto | eerst | nu | F65729: foto | eerst | nu |
+|---|---|---|---|---|---|---|
+| Eindwand, banden op 2,0 tot 5,5 m | 0,37 | 0,62 | 0,42 | 0,54 | 0,62 | 0,44 |
+| Eindwand, bogen op 5,5 tot 7,5 m | 0,44 | 0,67 | 0,46 | 0,66 | 0,67 | 0,45 |
+| Voorste zuilenrij, grote boog | 0,31 tot 0,49 | 0,62 tot 0,93 | 0,47 tot 0,77 | 0,71 | 0,75 | 0,56 |
+| Baksteen op de zuilenrij, met voegen | 0,25 tot 0,29 | 0,08 tot 0,10 | 0,15 tot 0,18 | 0,39 tot 0,42 | 0,09 | 0,15 |
 
+- De voorste boog is op F65730 op vijf vaste plekken gemeten. Op F65729 valt het masker deels naast de boog, want de bogen
+  liggen daar lager dan in het model. Die waarde is dus minder zeker.
 - Platen uit die tijd zagen rood bijna niet. Het model is daarom omgerekend naar 65% blauw en 35% groen, zonder rood (aanname).
-- Beide foto's hebben strooilicht. Zwart ijzer meet er 0,14 en 0,26 van de pleister, in het model 0,04. De kolom "zonder
-  strooilicht" trekt er 0,10 en 0,19 af, de donkerste 5% van het ijzer.
-- De twee foto's spreken elkaar tegen over de grote bogen. Op F65729 pasten de oude, lichte blokken beter (foto 0,68, eerst
-  0,68, nu 0,48), op F65730 de nieuwe donkere. F65730 heeft het minste strooilicht en is daarom gevolgd (C).
+- Beide foto's hebben strooilicht: zwart ijzer meet er 0,14 en 0,26 van de pleister, in het model 0,04. Donkere delen zijn op
+  de foto dus lichter dan ze waren, op F65729 het meest.
+- **De twee foto's spreken elkaar tegen.** Op F65730 mag de voorste boog donkerder, op F65729 is de steen juist te donker. De
+  tint ligt ertussenin en past het best bij de eindwand van F65730 (C).
 
 **Eerst fout.** In het issue schreef ik dat de baksteen bijna zwart moest worden. Dat klopt niet: hij was in het model al
-te donker (0,08) en is nu lichter en bruiner (0,16).
+te donker (0,08 tot 0,10) en is nu lichter en bruiner (0,15 tot 0,18).
 
 **Veranderd.** Ring en blokken van de grote bogen zijn één donkere steen (W44). De schachten en voeten van de zuilen kregen
 een eigen, grijsgele kleur naar een krant uit 1894. De ringen in de gestreepte zuiltjes zijn licht. De voegen van de grote
@@ -504,7 +504,8 @@ bogen kregen een lichte kleur en liggen bijna gelijk met de steen.
 
 **Nog open.**
 
-- De kapiteeltjes zijn vanaf F65730 in het model nog te licht (0,61 tegen 0,40 op de foto).
+- De voorste boog en de kapiteeltjes erboven zijn vanaf F65730 nog te licht. Waarschijnlijk speelt het licht mee: in de render
+  valt er veel meer licht op de voorste wand dan op de eindwand, op de foto zijn ze even licht.
 - De naad naast een blok is in het model een schaduwlijn, op de foto een lichte voeg.
 - Het gewelf is op beide foto's donkerder dan in het model. Of dat aan de kleur ligt of aan het licht, is niet te zien: de
   renders gebruiken hulplicht op het gewelf.

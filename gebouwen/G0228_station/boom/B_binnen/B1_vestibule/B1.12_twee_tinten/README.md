@@ -31,10 +31,10 @@ bepaalt het karakter van de ruimte.
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
 | Donkere banden in de wanden | ca. 0,2 m hoog; aan de pleinkant 0,8 m van band tot band | F65729, F65730 | B |
-| Donkere steen (banden, bogen, blokken, muurpijlers, kapiteeltjes) | banden 0,41 van de pleister op F65730 en 0,56 op F65729 (model 0,42 en 0,44); boogblokken 0,45 en 0,68 (model 0,47 en 0,48) | F65730, F65729 | B |
+| Donkere steen (banden, bogen, blokken, muurpijlers, kapiteeltjes) | op de eindwand 0,37 tot 0,44 van de pleister op F65730 en 0,54 tot 0,66 op F65729; in het model 0,42 tot 0,46 | F65730, F65729 | B |
 | Lichte steen (schachten van de zuilen, ringen van de gestreepte zuiltjes) | schachten ca. 0,65 van de pleister; de ringen op het oog bijna even licht als de pleister | F65730, F65729 | B |
 | Kleur van de zuilen | "grijsgeel" | Rotterdamsch Nieuwsblad 2-5-1894 (zie 0.2.8) | B |
-| Baksteen van zuiltjes, bundels en ribben, met voegen | 0,25 van de pleister op F65730 en 0,41 op F65729; zonder strooilicht 0,17 en 0,27 (model 0,16 en 0,15) | F65730, F65729 | B |
+| Baksteen van zuiltjes, bundels en ribben, met voegen | 0,25 tot 0,29 van de pleister op F65730 en 0,39 tot 0,42 op F65729; in het model 0,15 tot 0,18 | F65730, F65729 | B |
 | Bogen | getande rug; de grote bogen helemaal van donkere steen (W44), de kleine afwisselend licht en donker (W28) | F33161, F65729, F65730 | B |
 | Pijlers boven de kapitelen | ca. zes lagen donkere baksteen per lichte steen | F65731 | B |
 | Baksteen | laag ca. 67 mm, steen ca. 184 mm | F65731, F65733 | C |
@@ -62,7 +62,7 @@ bepaalt het karakter van de ruimte.
 - Platen uit 1890-1895 zagen blauw licht en rood bijna zwart. Bij het vergelijken is het model daarom omgerekend met
   65% blauw, 35% groen en geen rood. De baksteen kan in het echt dus lichter zijn geweest dan de foto toont.
 - Beide foto's hebben strooilicht: zwart ijzer meet 0,14 van de pleister op F65730 en 0,26 op F65729, in het model 0,04.
-  F65730 is daarom leidend. De meting per onderdeel staat in het logboek van 23 december 2026.
+  Donkere delen zijn op de foto dus lichter dan ze waren. De meting per vlak staat in het logboek van 23 december 2026.
 
 ## Onderdelen
 
@@ -71,4 +71,5 @@ bepaalt het karakter van de ruimte.
 ## Open vragen
 
 - Waren de banden van steen of geverfd?
+- Hoe donker was de steen? Op F65730 mag de voorste boog donkerder, op F65729 is het model juist te donker.
 - Welke kleur had de baksteen: donkerrood-bruin, of verglaasd? Zie 0.3 (bestektekst, atlas van Peters).
