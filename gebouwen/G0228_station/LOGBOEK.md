@@ -2229,3 +2229,59 @@ stootvoegen (`materialen.py`). De daken van de dakkapelletjes op alle drie de sp
   het model licht zink (F7).
 - Fries en goot van de middenbouw (F4, #53), en de regenpijp met vergaarbak en de getrapte hoekpenant naast de toren.
 - De nok van de middenbouw ligt op de foto's 0,2 tot 0,3 m hoger dan in het model.
+
+### #58 · Zuidtoren met de ingang van de woning (Claude Code, 23-12-2026)
+
+De toren was rond vanaf de grond, met een tandlijst en spleetramen. Hij volgt nu 959-3205 (voorgevel), 959-3206 (perronkant), 959-3203 (begane grond),
+959-3208 (verdieping) en 959-3204 (doorsnede op klokhoogte), getoetst op RAN F65722 en GN2935. Dat zijn twee foto's waarop hij helemaal te zien is.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Plattegrond | rond, 3,0 m | beneden een vierkant blok, op de verdieping een achtkant van 3,28 m, daarboven rond, 3,08 m | 3203, 3208, 3204 |
+| Voorkant | ca. 0,35 m rond uitstekend | vlak blok van 2,94 m breed, tot de lijst op 6,44 m | 3203, 3205 |
+| Ingang van de woning | geen | getrapte rondboog met paneeldeur, gehengen en vier treden | 3205, 3203 |
+| Drielicht | geen | drie lichten met gemetselde kolommetjes in een nis | 3205, F65722, GN2935 |
+| Hoeken | geen | schuine afzaten, met een pinakel op de rechterhoek | 3205, 3208, F65722 |
+| Achtkant naar rond | tandlijst op 14,2 tot 14,7 m | schuinte waar de cilinder boogvormig doorheen steekt, met knoppen op de ribben, 10,83 tot 11,95 m | 3205, 3206, F65722 |
+| Vensters | spleetramen | een hoog venster in de achtkant; op de klokverdieping vier open vensters en vier nissen | 3205, 3204, F65722 |
+| Fries en gootlijst | geen | kruisen met een rond gat, blokjes ertussen en een houten lijst met tandjes | 3205, 3206, F65722 |
+| Dakje naar het hoekgebouw | geen | leien dakje | 3204, 3205, 3206 |
+| Spits | dakvoet 16,0 m, zijkanten naar 24,5 m | dakvoet 15,86 m, zijkanten naar 23,7 m, ronde donkere rand | F65722, GN2935, F33189 |
+| Bekroning | bol en krans naar 3205 | een derde kleiner, met een geringde loden hals | F65722, GN2935 |
+
+**Rond of achtkant (beslispunt 0.1.2).** Beide, en onderin geen van beide: 3203 snijdt het vierkante blok, 3208 de achtkant en 3204 de ronde klokverdieping. De
+voorgevel en de foto's laten alle drie zien. De boogjes op 11 tot 12 m op 3205 zijn geen fries, maar de lijn waar de cilinder door de schuinte steekt.
+
+**Bijgestuurd naar de foto's (WA22).** Tot en met de klokverdieping staat de toren op de foto's zoals op 3205. Daarboven is hij anders gebouwd:
+- De leien houden op bij 15,86 m; het breedste punt van de rand ligt op ca. 15,75 m en is 3,52 m breed. 3205 tekent 15,95 m en 3,68 m.
+- De zijkanten lopen op F65722 en GN2935 naar 23,6 tot 23,75 m (3205: 24,5 m). F33189 laat in 1935 hetzelfde zien. Het profiel past op 2 cm op de
+  gemeten punten van beide foto's.
+- De bol zit op ca. 24,4 m. De foto's lopen hier uiteen: F65722 24,1, F33189 24,35, GN2935 24,45 en F33007 24,65 m. Onder de bol zit een loden hals met ringen.
+- Op geen foto zijn dakkapelletjes te zien; op 3205 ook niet. Het taps toelopende vlakje dat 3205 bij de punt tussen de haken tekent, stond in het model
+  als luikje. Op F65722 zit daar een donker vlekje. Dat past bij de voorste van de vier haken, van voren gezien (B); zo is het nu gebouwd.
+
+Lager zijn er twee verschillen met 3205. De bogen boven de nis en de deur zijn van baksteen met lichte blokken, niet van natuursteen. En het middelste licht
+boven de ingang loopt door tot onder de boog van de nis (5,68 m in plaats van 5,50 m).
+
+**Aannames (C).** Twee staande roeden per licht van het drielicht. De binnenkant van de klokverdieping, te zien door de open vensters.
+
+**Toets.** Modellijnen over 3205: alles onder de dakvoet ligt op lijndikte. Op 3206 ligt de toren gelijk als je het zuideinde van dat blad 0,3 m
+verschuift; die afwijking zit in het hele zuideinde van het blad. Naast F65722 en GN2935 komen opbouw, vensters, banden, pinakel, dakrand en silhouet
+overeen. De bol zit op F65722 0,3 m lager dan in het model (zie hierboven). Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Webversie
+van de toren 4.420 driehoeken met spits (budget 12.000 zonder); station 353.558, webversie 199.573 (na #57: 341.456 en 198.210). Het webmodel in
+`voorbeeld/` is niet opnieuw gebakken.
+
+**Ook gewijzigd.** `station.py`: de gevel van de linkervleugel begint pas rechts van het blok (`gevel_x_links_m`), en de strook zijmuur van het hoekgebouw
+heeft daar geen plint. `noordtoren.py` neemt dezelfde argumenten aan. `spits.py`: profiel en rand van deze spits; de oude bekroning is eruit.
+`traptoren.py`: `bekroning()` kan ook rond en zonder windvaan. De traptoren zelf is gelijk gebleven.
+
+**Kruiscontrole van #57.** F65722, GN14963B en GN2935 geven de krans van de traptoren op ca. 26,1 m en de bol op ca. 25,0 m; F65727 en GN8177 geven 26,34
+en 25,2 m. Het model houdt de laatste aan. De hoogte van die bekroning staat dus vast op ongeveer 0,2 m.
+
+**Wat nog niet klopt**
+- De grond lag bij de bouw ca. 0,2 m lager dan het trottoir in het model (WA17); er zat nog een trede onder.
+- De plint volgt die van het hoekgebouw (3207) en ligt 0,05 tot 0,1 m hoger dan op 3205 en F65722.
+- De speklagen van de linkervleugel staan in het model om de 0,5 m. Op 3205 en de foto's lopen ze op dezelfde hoogte door als op de toren.
+- De nok van de linkervleugel ligt ca. 0,45 m hoger dan op 3205 en 3206. Dat is een eerdere keuze.
+- Rechts van het blok ontbreekt de regenpijp van de vleugel. Het boogjesfries (F4, #53) en de sierankers (F6) naast de toren ontbreken ook nog.
+- De bekroning en de lichte zinken rand van de noordtoren volgen nog de tekening (A8.2, #59).
