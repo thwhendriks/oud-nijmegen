@@ -2643,3 +2643,59 @@ Ook getoetst in een proefbouw met alle open pull requests samen (23-12-2026). He
 - De klimmende nissen in de topgevel lijken op F65727 ondieper dan de 0,2 m van het model.
 - Boogvelden en bovenlichten van de perrondeuren horen bij #47.
 - In de webversie zijn de stenen tussen de blokken gewone muur. Losse stenen of een donkere strook kosten daar te veel driehoeken.
+
+### #47 · Perrongevel, benedenzone (Claude Code, 23-12-2026)
+
+Onder de perronkap staat op `main` een arcade van gelijke openingen met bijna halfronde bogen; #60 maakte daar segmentbogen met blokken van. De gevel volgt nu 959-3206 en de plattegrond van de hal (959-3210),
+met de hoogten en profielen van RAN F65728 (1894) en F45949 (1895). Het dossier kende die foto's nog niet; ze zijn na het eerste onderzoek gevonden.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Vakmaat | 3,29 m | 3,33 m, een derde van de afstand tussen de kapspanten | 959-3224-1, 959-3217, beide foto's |
+| Muur en lisenen | muur waar de voorkant van de lisenen hoort, lisenen er 0,12 m vóór | alles 0,12 m terug: de lisenen sluiten aan op de kapspanten; ze zijn 0,435 m breed | 959-3209 (GH), beide foto's |
+| Deuren in de vleugels | 3,4 m hoog, glas met één kalf | dubbele deur met ruiten in drie rijen en vier panelen, daarboven drie ruiten in een licht kozijn | 959-3206, beide foto's |
+| Bogen | 1,75 m breed, pijl 0,8 m (#60: 0,42 m) | segmentboog van 1,91 m breed, met lichte blokken, staande stenen en een kraal om de opening | 959-3206, beide foto's |
+| Boogvelden | glas | siermetselwerk in vijf patronen | beide foto's |
+| Hal | negen gelijke deuren | zeven deuren met schuine bovenhoeken en twee vensters met een rond rooster, met getoogde lichten van glas-in-lood | 959-3206, 959-3210, F45949 |
+| Plint | twee banden | metselwerk met een schuine natuurstenen kop, die om de lisenen heen loopt | beide foto's |
+| Dorpels | geen | lichte steen onder elke deur | F45949, F65728 |
+| Regenpijpen | geen | vijf, met vergaarbak en kragen | 959-3206, F45949 |
+
+**De hoogten komen van de foto's, en het perron ligt in het model te hoog.** Ten opzichte van 959-3206 liggen de banden in het model 0,20 tot 0,23 m lager.
+Op beide foto's, uit tegengestelde richting genomen, ligt het perron zelf ook lager: op 0,49 tot 0,51 m, of op 0,58 tot 0,61 m met de camera's uit #27. Het
+model heeft 0,70 m. Vanaf het perron gemeten klopt de tekening: de laagste band ligt op 1,59 m, op de foto's op 1,57 m, met elke camera. Alleen de kruin van
+de bogen en het fries zijn ca. 0,1 m lager gebouwd dan getekend (WA27). Doorsnede GH tekent het perron 0,39 m boven het plein, 959-3202 0,65 tot 0,70 m. Dat
+is beslispunt 0.1.4 en hier niet veranderd. Gevolg: de onderste 0,2 m van deuren en plint zit nu onder het perron. Ze lopen door tot 0,45 m; wie
+`perron_hoogte_m` verlaagt, hoeft aan deze gevel niets te doen.
+
+**959-3206 is ruim 1% te kort.** Het blad meet 3,29 m per vak. De maatcijfers van de kap (10,00 m tussen de spanten), 959-3217 en de lisenen op beide foto's
+geven 3,33 m. Legt men blad en model op het midden van het gebouw, dan loopt het verschil naar de uiteinden op tot 0,6 m; legt men ze op de spanten, dan
+vallen deuren, lisenen en regenpijpen op hun plaats (WA29). De voorgevel staat nog op 3,29 m; daar is in deze taak niets aan veranderd.
+
+**De hal is symmetrisch gemaakt** naar 959-3210. De twee vensters staan op geen foto leesbaar; ze volgen 959-3206, met de hoogten 0,21 m verlaagd zoals bij de
+deur ernaast.
+
+**Siermetselwerk.** Negen vakken zijn op de foto's te lezen; de andere zestien herhalen die reeks (C).
+
+**Code.** Nieuw is `bouwlib/perrongevel.py`; `perronzijde()` roept het aan. Buiten de bestanden van het issue is op twee plaatsen iets veranderd. De
+zijmuren van de middenbouw in `station.py` liepen door tot voor de nieuwe muur en stoppen nu erachter. In `materialen.py` gaf blank glas van dichtbij fijne
+ringen, omdat het ruisveld per ruit verschoof terwijl die waarde vloeiend verloopt; die verschuiving is voor blank glas weg. Dat raakt alle blanke ruiten.
+
+
+**Toets.** Modellijnen over 959-3206, F45949 en F65728, en renders vanaf de camera's van beide foto's ernaast. Pasproef van het interieur geslaagd.
+Detailniveau 0, 1 en 2 bouwen. Een test met 1,2 miljoen stralen vindt op detail 0 geen kieren, op detail 1 en 2 losse treffers (9 en 13), vooral bij
+zeer schuine blik langs het glas. De andere bouwdelen zijn op elk detailniveau gelijk gebleven, op `middenbouw` (zijmuren) na. Het station telt in de
+webversie 273.408 driehoeken (was 264.498; budget 20.000 extra). Een proefbak van de webversie op lage kwaliteit slaagt: 349.887 driehoeken op het
+scherm, met de perronkap (#28) en F8 (#60) erbij. Dat is ruim boven de richtlijn van 200.000, die eerder al was overschreden. Het webmodel in
+`voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Het perron ligt te hoog (WA27, beslispunt 0.1.4). Deuren en plint missen daardoor onderaan 0,2 m.
+- De leeuwenconsoles onder de kapspanten ontbreken; die horen bij C1.2 (#27).
+- De borden, de leiding naar het bord AFGIFTE BAGAGE (WA30) en het paaltje op het perron (WA31) zijn niet gebouwd. Alle deuren zijn dicht.
+- De perronvloer is nog een effen vlak en onder de kap is het in de render veel donkerder dan op de foto's.
+- Van deze gevel is geen foto uit 1935-1939 gevonden. Het model laat de toestand van 1894-1895 zien.
+
+**Correctie op #87.** Daar staat dat de twee rechter dakkapellen op GN8177 0,3 en 0,45 m verder naar rechts staan dan in het model. Dat kwam door de camera.
+Met een camera die op de rechtervleugel is geijkt, staat de ene op 0,1 m van het model en de meest rechtse 0,2 m verder naar links, dezelfde kant op als
+op kapplan 959-3204. Het model volgt 959-3205 en blijft zoals het was.

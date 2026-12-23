@@ -1462,8 +1462,10 @@ betrouwbaarheid = "B"
 
 # A9.1. De benedenzone onder de perronkap (issue 47). Vorm en indeling uit 959-3206 (1:100), de hal uit plattegrond 959-3210 (1:50), diepten
 # uit doorsnede GH op 959-3209 (1:50). Hoogten en profielen van F65728 (1894) en F45949 (1895), rechtgezet op het vlak van de muur en van het
-# kozijn: de twee foto's kloppen onderling op 0,01 m. 959-3206 en GH tekenen de banden 0,20 tot 0,23 m hoger en het fries 0,31 m hoger; zo
-# is het niet gebouwd. Hoogten in het model (perron op 0,70), diepten vanaf de muur, breedten vanuit het hart van de opening.
+# kozijn: de twee foto's kloppen onderling op 0,01 m. 959-3206 en GH tekenen de banden 0,20 tot 0,23 m hoger en het fries 0,31 m hoger,
+# maar op de foto's ligt ook het perron ca. 0,2 m lager dan perron_hoogte_m. Vanaf het perron gemeten kloppen banden en deuren dus met het blad (WA27,
+# beslispunt 0.1.4). Muur, deuren en plint lopen door tot 0,45 m: een lager perron vraagt hier geen andere maten. Hoogten in het model, diepten vanaf de
+# muur, breedten vanuit het hart van de opening.
 [bouwdeel.benedenzone]
 muur_terug_m = 0.12            # de muur ligt zo ver achter de lisenen; y_gevel_m is de voorkant van de lisenen, waar de kapspanten staan (GH). A
 # Vakken om de 10/3 m: een derde van de spantafstand (maatcijfers 10,00 m op 959-3224-1; 959-3217 tekent bij elke kolom een pijler). De lisenen
@@ -1479,7 +1481,7 @@ liseen_midden_m = [1.75, 5.0, 5.67, 8.7, 11.94]    # halve hal, gespiegeld (959-
 speklagen_m = [[2.067, 2.276], [2.894, 3.100], [3.724, 3.930], [4.554, 4.762], [5.377, 5.584]]
 # Plint: [hoogte, uitsteek] van boven naar beneden. De eerste vier punten zijn natuursteen, daaronder metselwerk. F65728 en F45949. A.
 plint_m = [[1.452, 0.0], [1.34, 0.06], [1.255, 0.06], [1.245, 0.05], [1.205, 0.05], [1.195, 0.04]]
-# Lichte dorpel onder elke deur: hoogte boven het perron. Op F45949 en F65728 een strook van 0,03 tot 0,04 m, zo breed als de opening. A.
+# Lichte dorpel onder elke deur: hoogte boven het perron. Op F45949 een strook van 0,035 tot 0,045 m, zo breed als de opening; ook op F65728. A.
 dorpel_m = 0.035
 # Vijf regenpijpen, telkens naast een liseen aan de kant van de hal (959-3206). Die op 28,06 staat ook op F45949, met de vergaarbak en een
 # kraag; daar zijn de maten van. bak_m: [onderkant van de trechter, onderkant en bovenkant van de bak]. Plaatsen A, uitsteek uit de muur C.

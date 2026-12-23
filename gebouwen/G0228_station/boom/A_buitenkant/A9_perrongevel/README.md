@@ -47,7 +47,7 @@ na het eerste onderzoek van deze gevel.
 
 | Nr | Wat | Dossier |
 |---|---|---|
-| WA27 | banden, bogen en fries zitten 0,2 tot 0,3 m lager dan getekend | [A9.1](A9.1_benedenzone.md) |
+| WA27 | het perron ligt op de foto's 0,1 tot 0,2 m lager dan in het model; vanaf het perron kloppen banden en deuren met het blad | [A9.1](A9.1_benedenzone.md) |
 | WA28 | siermetselwerk in de boogvelden, per vak een ander patroon | [A9.1](A9.1_benedenzone.md) |
 | WA29 | 959-3206 is in de lengte ruim 1% te kort | [A9.1](A9.1_benedenzone.md) |
 | WA30, WA31 | leiding naar het bord AFGIFTE BAGAGE; paaltje met knop op het perron | [A9.1](A9.1_benedenzone.md) |
