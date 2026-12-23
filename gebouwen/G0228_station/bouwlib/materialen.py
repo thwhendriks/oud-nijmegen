@@ -748,7 +748,6 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("wijzerplaat", (0.02, 0.025, 0.04, 1), 0.3)
     effen("wijzerplaat_wit", (0.8, 0.78, 0.7, 1), 0.3, gloed=0.4)
     effen("roet", (0.01, 0.01, 0.01, 1), 0.9)
-    effen("beroet", c("beroet", (0.050, 0.030, 0.024)), 0.9)
     effen("kapdak", (0.05, 0.05, 0.05, 1), 0.55, vuil=0.3)
     lichtdoorlatend("kapglas", c("kapglas", (0.62, 0.68, 0.66)))
     # omgeving
@@ -761,6 +760,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)
     effen("houtwerk_licht", (0.55, 0.52, 0.42, 1), 0.5, vuil=0.2)
     effen("vloerhout", (0.20, 0.165, 0.125, 1), 0.85, vuil=0.35)      # ongeverfd laadplankier: op HUA 809779 zo grijs als de keien (tint: C)
+    effen("beroet", c("beroet", (0.050, 0.030, 0.024)), 0.9)
     effen("perron", (0.16, 0.16, 0.15, 1), 0.5)
     effen("tram_creme", (0.72, 0.66, 0.48, 1), 0.3, vuil=0.15)
     effen("tram_dak", (0.25, 0.25, 0.24, 1), 0.5)
