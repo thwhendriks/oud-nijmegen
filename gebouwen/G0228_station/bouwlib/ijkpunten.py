@@ -79,6 +79,9 @@ def _midden(p):
     voet_x_rij        hart van de kolom, waar de voet op de vloer staat
     plint_x_rij       hart van de kolom, bovenkant van het rechte deel van de voet
     ring_x_rij        hart van de kolom, bovenste ring onder het karbeel
+    band_x_rij        hart van de kolom, midden van de sierband met de bouten
+    hang_x_n          trekstang bij de vier hangstangen, van oost (1) naar west (4)
+    slot_x            midden van de trekstang, hart van het spanslot
     dakvoet_kant_rij  uiteinde van de versierde rand langs de kopboog, bovenkant (kant: zuid of noord)
     luifel_kant_rij   uiteinde van de rand langs de luifel, bovenkant
     zuid_x_rij        voet van een kolom op het zuideinde van het hoofdperron
@@ -94,8 +97,14 @@ def _midden(p):
     for y, rij in zip(kap["y_m"], "ow"):
         for i in range(round((x1 - x0) / stap) + 1):
             x = x0 + i * stap
-            for naam, h in (("voet", 0.93), ("plint", 1.117), ("ring", 3.362)):       # +0,93: vloer bij de kolommen (3348-1 scan 02)
+            for naam, h in (("voet", 0.93), ("plint", 1.117), ("ring", 3.362), ("band", 2.0)):       # +0,93: vloer bij de kolommen (3348-1 scan 02)
                 P[f"{naam}_{x:.0f}_{rij}"] = (x, y, h)
+    as_, pen = sum(kap["y_m"]) / 2, kap["spant"]["pen_m"][1]
+    for i in range(round((x1 - x0) / stap) + 1):
+        x = x0 + i * stap
+        P[f"slot_{x:.0f}"] = (x, as_, pen)
+        for n, dy in enumerate((-3.95, -1.36, 1.36, 3.95), 1):
+            P[f"hang_{x:.0f}_{n}"] = (x, as_ + dy, pen)
     for kant, x, uit in (("zuid", x0, -1), ("noord", x1, 1)):
         for y, rij, naar in zip(kap["y_m"], "ow", (-1, 1)):
             P[f"dakvoet_{kant}_{rij}"] = (x + uit * 0.10, y + naar * 0.535, 6.61)

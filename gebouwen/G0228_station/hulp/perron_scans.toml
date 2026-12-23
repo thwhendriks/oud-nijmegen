@@ -1325,6 +1325,32 @@ richting = -1
 punten = [[0.335, 6.4595, 3971.6, 2265.9], [0.685, 6.4595, 6019.8, 2257.5], [0.335, 6.1095, 3980.4, 4393], [0.510, 6.2845, 4995.3, 3324.7]]
 uitsnede = { hoek = [3550, 1750, 3200, 3000] }
 
+[[blad]]                                # kolom II met de twee afvoerpijpen, scan 02 (1:5): links de doorsnede, rechts het aanzicht
+naam = "midden_kolom_II"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan02.jpg"
+object = ["perronzijde.midden_kolom_03", "perronzijde.midden_pijp_03"]
+kijkt = "+y"
+nul = [-135.0, -0.55]
+snede = [50.0, 52.4]
+punten = [
+  [-0.290, 1.130, 2984.5, 3428.8], [0.290, 1.130, 3661.2, 3427.2], [-0.290, 2.000, 2984.4, 2383.7], [0.290, 2.030, 3662.3, 2346], [0.290, 1.970, 3662.3, 2419.3],
+  [-0.405, 0.660, 2846, 4002.3], [0.405, 0.660, 3797.7, 3998.3],
+]
+uitsnede = { onder = [2700, 2000, 1250, 2100] }
+
+[[blad]]                                # gootbeugel C van voren, scan 10 (1:2)
+naam = "midden_beugel_C"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan10.jpg"
+object = ["perronzijde.midden_licht_05"]
+los = true
+kijkt = "-y"
+nul = [10.0, 0]
+richting = -1
+punten = [
+  [4.010, 6.506, 3136.3, 2631], [4.095, 6.506, 3385.7, 2629.7], [4.0525, 6.7372, 3260, 1936], [4.0525, 6.562, 3258, 2460.7],
+]
+uitsnede = { heel = [2780, 1880, 980, 1120] }
+
 [[blad]]                                # versiering tegen het zuidelijke eindspant, van knooppunt 1 tot voorbij 3, scan 12 (1:5)
 naam = "midden_sier"
 scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan12.jpg"

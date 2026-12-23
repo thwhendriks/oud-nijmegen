@@ -19,7 +19,7 @@ from .lage_kap import LageKap
 from .lichtband import Vak, hoek
 from .ligging import Ligging
 from .spantvorm import Spantvorm, _bovenrand, _onderrand, boog
-from .staal import Kader, knip, rondje, strook, t_profiel, zet
+from .staal import Kader, knip, met_gat, rondje, strook, t_profiel, zet
 
 
 def samen(basis, eigen):
@@ -356,6 +356,16 @@ def _beugel_c(d, g, u):
         for uit, keer in ((dik / 2, False), (-dik / 2, True)):
             om = [(f(h) + uit, h, u + a) for a, h in pts]
             d.vlak(om if keer else om[::-1], "zink")
+    def moer(a):
+        """Zeskante moer met het eind van de bout, haaks op de strip en met een punt omhoog."""
+        _, h, vlak, dik_m, r, uit = g["beugel_c_bout_m"]
+        c = c_op(h) + dik / 2
+        for (r, n, c0, c1) in ((vlak / math.sqrt(3), 6, c, c + dik_m), (r, 8, c + dik_m, c + uit)):
+            om = [(h + r * math.cos(2 * math.pi * i / n), a + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+            d.vlak([(c1, *q) for q in om], "zink")
+            for p, q in zip(om, om[1:] + om[:1]):
+                d.vlak([(c0, *p), (c0, *q), (c1, *q), (c1, *p)], "zink")
+
     boven = [p for p in voor if p[1] >= knik]
     plat(boven + [(-a, h) for a, h in boven[::-1] if a > 1e-6], knik, voor[0][1])
     # het midden: banden tussen de knikken van de omtrek en die van de strip
@@ -365,13 +375,19 @@ def _beugel_c(d, g, u):
     for h0, h1 in zip(hs, hs[1:]):
         b0, b1 = breedte(h0 - 1e-7), breedte(h1 + 1e-7)
         plat([(b0, h0), (b1, h1), (-b1, h1), (-b0, h0)], h0, h1)
-    lob = [tuple(p) for p in g["beugel_c_lob_m"]]
-    plat(lob + [(-a, h) for a, h in lob[::-1] if a > 1e-6], laag, lob[-1][1])
+    # drie lobben, met een inkeping ertussen
+    zijlob, mid = [tuple(p) for p in g["beugel_c_lob_m"]], [tuple(p) for p in g["beugel_c_midden_m"]]
+    zijlob = [(breedte(laag), laag)] + zijlob + [(zijlob[-1][0], laag)]
+    mid = [(mid[0][0], laag)] + mid
+    eind = mid[-1][1]
+    plat(zijlob, laag, eind)
+    plat([(-a, h) for a, h in zijlob[::-1]], laag, eind)
+    plat(met_gat(mid + [(-a, h) for a, h in mid[::-1] if a > 1e-6], (0, g["beugel_c_gat_m"][0]), g["beugel_c_gat_m"][1], 12), laag, eind)
     a0, a1, r = g["beugel_c_krul_m"]
     ch, hh = g["beugel_c_krul_hart_m"]
     for s in (-1, 1):
         d.plaat(rondje((ch, hh), r, 10), *sorted((u + s * a0, u + s * a1)), "zink")
-        d.plaat(rondje((c_op(6.507) + 0.012, 6.507), 0.0135, 6), u + s * 0.0425 - 0.0135, u + s * 0.0425 + 0.0135, "zink")
+        moer(u + s * g["beugel_c_bout_m"][0])
 
 
 # ---------------------------------------------------------------- luifels en kolommen

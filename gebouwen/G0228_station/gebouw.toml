@@ -1124,9 +1124,12 @@ uitloop_u_m = 0.290            # op de as van de afvoerpijp naast de kolom (scan
 uitloop_boven_m = [6.563, 4.797, 0.043]    # van h, tot h, straal
 uitloop_onder_m = [[0.315, 4.850], [0.030, 4.700], 0.0385]    # hart in de goot, hart bij de pijp, straal
 # gootbeugel C van voren (afgemeten op scan 10): halve breedte en h. Boven drie bladen, onder drie lobben met een krul.
-beugel_c_voor_m = [[0, 6.6683], [0.0123, 6.6594], [0.0235, 6.6434], [0.0299, 6.6274], [0.0369, 6.6274], [0.0422, 6.647], [0.0534, 6.6648], [0.0683, 6.6754], [0.0832, 6.6783], [0.1, 6.6736], [0.1131, 6.6612], [0.1194, 6.6452], [0.1149, 6.6292], [0.1049, 6.6213], [0.0944, 6.621], [0.0869, 6.6274], [0.0858, 6.6338], [0.0757, 6.6256], [0.0664, 6.6096], [0.0619, 6.5882], [0.0664, 6.5687], [0.0757, 6.5527], [0.091, 6.5377], [0.091, 6.5028], [0.1007, 6.495], [0.1019, 6.4744], [0.1093, 6.4459]]
-beugel_c_knik_m = [6.6096, 6.4459]
-beugel_c_lob_m = [[0.1093, 6.4459], [0.1205, 6.4263], [0.1, 6.4067], [0.0869, 6.4085], [0.0683, 6.421], [0.0534, 6.4423], [0.0489, 6.4559], [0.0433, 6.4559], [0.0347, 6.4406], [0.0179, 6.4288], [0, 6.426]]
+beugel_c_voor_m = [[0, 6.67], [0.0123, 6.6612], [0.0235, 6.645], [0.0299, 6.6274], [0.0369, 6.6274], [0.0418, 6.649], [0.0528, 6.667], [0.0683, 6.6778], [0.0832, 6.6807], [0.1, 6.676], [0.1135, 6.663], [0.1197, 6.6465], [0.1149, 6.6292], [0.1049, 6.6213], [0.0944, 6.621], [0.0869, 6.6274], [0.0858, 6.6338], [0.0757, 6.6256], [0.0664, 6.6096], [0.0619, 6.5882], [0.0664, 6.5687], [0.0757, 6.5527], [0.091, 6.5377], [0.091, 6.5028], [0.1007, 6.495], [0.1019, 6.4744], [0.1093, 6.4459]]
+beugel_c_knik_m = [6.6096, 6.4660]
+beugel_c_bout_m = [0.0425, 6.506, 0.027, 0.016, 0.008, 0.020]    # twee bouten van 16 mm: uit het hart, hoogte, moer over de vlakken en dik, bout straal en tot
+beugel_c_gat_m = [6.4467, 0.0138]    # rond gat in de middelste lob: hart en straal
+beugel_c_lob_m = [[0.1093, 6.4459], [0.1205, 6.4263], [0.1, 6.4067], [0.0869, 6.4085], [0.0683, 6.421], [0.0534, 6.4423], [0.0489, 6.4559], [0.0433, 6.4559]]    # zijlob
+beugel_c_midden_m = [[0.0433, 6.4559], [0.0347, 6.4406], [0.0179, 6.4288], [0, 6.426]]    # middelste lob
 beugel_c_krul_m = [0.050, 0.1375, 0.0125]  # van, tot (langs het perron), straal
 beugel_c_krul_hart_m = [0.297, 6.4145]
 boven_overstek_m = 0.050       # goten voorbij het laatste spant: 68 x 3,85 + 33 x 2,30 + 2 x 1,20 = 340,10 m per kant
@@ -4879,6 +4882,22 @@ ijkpunten = [
   [134.3, 260.3, "midden.dakvoet_zuid_w"], [782.5, 267.3, "midden.dakvoet_zuid_o"], [21.7, 320.1, "midden.luifel_zuid_w"], [887.0, 323.7, "midden.luifel_zuid_o"],
   [1662.6, 537.6, "midden.zuid_-165_s"], [1442.8, 530.8, "midden.zuid_-155_s"], [1293.7, 525.8, "midden.zuid_-145_s"], [1185.5, 521.5, "midden.zuid_-135_s"],
   [1538.0, 526.8, "midden.zuid_-145_e"], [1397.8, 522.1, "midden.zuid_-135_e"], [1207.8, 515.9, "midden.zuid_-115_e"], [1139.6, 514.3, "midden.zuid_-105_e"],
+]
+
+[[standpunt]]
+naam = "HUA169136"
+foto = "HUAbeeldbank-169136"
+opmerking = "Onder de middenperronkap naar het zuiden, tijdens de verbouwing van de perrontunnel, ca. 1960. Voor de spanten, gordingen, trekstangen en de lichtband. IJkpunten: de voeten van de hangstangen op vijf trekstangen, twee spansloten, en de ringen en sierbanden van twee kolommen. Helling en rol vast op 0 (vast=helling,rol). De lichte langsbalken tussen de gordingen, met klemplaten op de spanten en een zwaardere dwarsbalk halverwege het vak, staan niet in bestek 1014 en zijn van later: niet gebouwd."
+beeld_px = [708, 1000]
+positie_m = [49.98, 56.15, 1.58]
+kijk_graden = [172.34, 0.0, 0.0]
+brandpunt_mm = 72.40
+verschuiving = [-0.0109, -0.0337]
+ijkpunten = [
+  [424.4, 75.8, "midden.hang_35_3"], [300.6, 71.5, "midden.slot_35"],
+  [16.9, 228.1, "midden.hang_25_1"], [325.1, 234.9, "midden.hang_25_3"], [469.9, 238.2, "midden.hang_25_4"], [250.1, 232.9, "midden.slot_25"],
+  [285.5, 301.5, "midden.hang_15_3"], [385.3, 303.5, "midden.hang_15_4"], [337.5, 341.3, "midden.hang_5_4"], [257.0, 339.4, "midden.hang_5_3"], [307.5, 364.5, "midden.hang_-5_4"],
+  [477.8, 428.8, "midden.ring_15_w"], [477.8, 482.5, "midden.band_15_w"], [411.0, 438.0, "midden.ring_5_w"], [410.5, 482.0, "midden.band_5_w"],
 ]
 
 [[standpunt]]
