@@ -10,7 +10,7 @@ from .geo import Stelsel
 from .interieur_bogen import draai
 from .interieur_detail import buis, gebeeld, huid, knop, mof
 from .interieur_gewelf import beuken, hoekbundel, kaplijn
-from .interieur_voorbogen import bloklijst, gewelfje, naar, schot, voluutconsole, voorboog
+from .interieur_voorbogen import bloklijst, gewelfje, muurconsole, naar, schot, voluutconsole, voorboog
 
 
 def prisma(B, mat, omtrek, z0, z1, dicht=False):
@@ -248,7 +248,7 @@ def gaanderijen(B, p):
         pijler = midden.wanden[1][0]-gew["bundel_voor_m"] if n > 0 else as_-bundel
         y0, y1 = sorted((rij-n*.10, m["muurpijler_m"]))
         wand_y = p.v if n > 0 else p.achter-wand["perron"]["vlak_m"]
-        rand(B, voor, -muren-.08, muren+.08, z, abs(wand_y-voorkant), g, (-buiten, -binnen, binnen, buiten),
+        rand(B, voor, -muren-.08, muren+.08, z, abs(wand_y-voorkant), {**g, **m}|{"rand_m": g["rand_m"]}, (-buiten, -binnen, binnen, buiten),
              [(-muren, .04-pijler), (pijler-.04, muren)])
         einde = min(p.midtop, z+g["midden_perron"]["zoldering_m"])
         for x in (-binnen, binnen):
@@ -313,11 +313,11 @@ def dwarsmuur(B, x, y0, y1, m, lijst, z, dek, top):
 
 
 def voorbogen(B, p, g):
-    """Drie bogen op consoles onder de middelste gaanderij aan het plein (F33161)."""
+    """Drie bogen op consoles onder de middelste gaanderij aan het plein (F33161, F65729)."""
     w, m, z = p.data["wandpijlers"], g["midden"], p.z
     v, c, lijst = w["plein"]["voorboog"], w["plein"]["console"], w["bloklijst_m"]
     st = Stelsel((0, p.v, 0), (0, 1, 0))
-    voor, boven = m["rand_m"]-p.v-v["terug_m"], z+g["rand_m"][1]
+    voor, boven = m["rand_m"]-p.v-m["terug_m"], z+g["rand_m"][1]
     achter, half = voor-v["diep_m"], w["schot_m"]/2
     breed, stam = m["stam_m"]
     pijlertop, voet, kruin = z+v["lijst_m"][1], z+v["voet_m"], z+v["boog_m"][1]
@@ -329,22 +329,21 @@ def voorbogen(B, p, g):
         B.sdoos(st, "steen", u-breed/2, u+breed/2, z+2.9, pijlertop, -.01, stam)
         voluutconsole(B, st, u, z, stam, voor, c)
         schot(B, st, u, half, stam, achter, z, v, lijst)
-    muur, eind, been = p.b-p.kop, p.assen[1]-g["vakken"]["muur_m"]/2, v["been_m"]
-    for l, r, k, h, a, b, ha, hb in (
-            (-eind+.04, -binnen-been, -eind, -binnen, -muur, -binnen-half+.01, muurhoog, pijlertop),
-            (-binnen+been, binnen-been, -binnen, binnen, -binnen+half-.01, binnen-half+.01, pijlertop, pijlertop),
-            (binnen+been, eind-.04, binnen, eind, binnen+half-.01, muur, pijlertop, muurhoog)):
-        voorboog(B, st, l, r, (k, h), (voet, voet), z, voor, boven, v)
+    # De buitenste bogen staan op een console aan de zijmuur van het risaliet, op de hoogte van het kapiteel ernaast.
+    muur, been, aan = p.assen[1]-g["vakken"]["muur_m"]/2, v["been_m"], p.kapiteel-.01
+    for l, r, k, h, a, b, ha, hb, voeten in (
+            (-muur+been, -binnen-been, -muur, -binnen, -muur, -binnen-half+.01, muurhoog, pijlertop, (aan, voet)),
+            (-binnen+been, binnen-been, -binnen, binnen, -binnen+half-.01, binnen-half+.01, pijlertop, pijlertop, (voet, voet)),
+            (binnen+been, muur-been, binnen, muur, binnen+half-.01, muur, pijlertop, muurhoog, (voet, aan))):
+        voorboog(B, st, l, r, (k, h), voeten, z, voor, boven, v)
         gewelfje(B, st, a, b, ha, hb, kruin+.05, achter)
     for s in (-1, 1):
-        # De zijkant is er alleen waar de zijmuur van het risaliet open is: voor en achter de penant onder
-        # de blinde boog. Op de penant zelf is die muur al het vlak (interieur_bogen).
-        a, b = sorted((s*eind, s*muur))
+        muurconsole(B, Stelsel((s*muur, 0, 0), (-s, 0, 0)), p.v+voor-v["diep_m"]/2, p.kapiteel, m["muurconsole"])
+        bloklijst(B, st, s*muur, -s, 0, achter, muurlaag, muurhoog, lijst, vakjes=False)
+        # Boven het kapiteel is de zijmuur open achter de blinde boog (interieur_bogen).
         onder, q = p.kapiteel-.02, p.data["bogen"]
-        B.vlak("kalk", [st.p(a, onder, voor), st.p(b, onder, voor), st.p(b, boven, voor), st.p(a, boven, voor)])
-        B.vlak("kalk", [st.p(a, onder, 0), st.p(b, onder, 0), st.p(b, onder, voor), st.p(a, onder, voor)])
-        for d0, d1 in ((0, -q["wang_m"]-q["aanzet_m"]-p.v), (-q["wang_m"]-p.v, voor)):
-            B.vlak("kalk", [st.p(s*eind, onder, d0), st.p(s*eind, onder, d1), st.p(s*eind, boven, d1), st.p(s*eind, boven, d0)][::s])
+        d = -q["wang_m"]-q["aanzet_m"]-p.v+.01
+        B.vlak("kalk", [st.p(s*muur, onder, 0), st.p(s*muur, onder, d), st.p(s*muur, boven, d), st.p(s*muur, boven, 0)][::s])
 
 
 # ---------------------------------------------------------------- de vakken boven de zuilen

@@ -340,7 +340,9 @@ blok_graden = [[6.6, 0, 31], [3.7, 19, 36, 53]]
 steen_m = 5.96
 lijst_m = [6.89, 7.87]
 sluitsteen_m = [7.17, 7.85]
-wang_m = 1.30
+wang_m = 1.225
+# kapiteel van de hoekpijler onder de blinde boog: onder en boven vanaf de bovenkant dekplaat, uitstek
+hoekpijler_m = [[-0.64, -0.57, 0.018], [-0.32, -0.25, 0.018], [-0.25, -0.195, 0.038], [-0.195, -0.155, 0.02], [-0.155, -0.035, 0.045], [-0.035, 0, 0.058]]
 zuiltje_hart_m = 0.38
 zuiltje_m = 0.21
 zuiltje_voet_m = [0.275, 4.94]
@@ -537,15 +539,21 @@ pijler = { console_m = [7.565, 8.08, 10.35], lagen_m = [[0.21, 0.705, 0.19], [0.
 [gaanderij.midden]
 dwars = { latei_m = [11.49, 11.80], lijst_m = [11.99, 12.20] }
 penant_m = [0.44, 0.15]
-rand_m = -1.11
-hart_m = -1.33
-zuiltjes_m = [4.41, 1.70]
+rand_m = -1.26
+hart_m = -1.41
+zuiltjes_m = [4.46, 1.70]
 boog_m = [[9.78, 10.04, 10.51, 10.98, 10.91], [9.78, 10.66, 11.13, 11.71, 11.45]]
 schouder_m = [0.68, 0.53]
 blokken = [[0, 30, 60], [26, 53, 81]]
-muurpijler_m = -1.566
+muurpijler_m = -1.646
 # voorbogen en consoles onder de rand als bij [wandpijlers.plein]; stam boven het tochtportaal: breedte en uitsprong
 stam_m = [0.42, 0.225]
+# voorboog achter de rand; uitstek van de rand onder een zuiltje en onder de pijler in de hoek
+terug_m = 0.115
+blok_uit_m = [0.075, 0.185]
+# console aan de zijmuur onder de buitenste bogen, onder de dekplaat van de hoekpijler: [onder, boven, uitstek, halve breedte] van
+# dekplaat, blok en geribd blok; voluut: hart, straal en uitstek van het hart
+muurconsole = { blokken_m = [[-0.035, 0, 0.205, 0.165], [-0.20, -0.035, 0.17, 0.148], [-0.62, -0.42, 0.075, 0.12]], voluut_m = [-0.305, 0.105, 0.085], ribben = 5, staart_m = -0.80 }
 
 [gaanderij.midden_perron]
 dwars = { latei_m = [11.49, 11.80], lijst_m = [11.99, 12.20] }

@@ -406,15 +406,31 @@ def muurstukken(B, p, x, zuilen, naar_midden):
 
 
 def hoekpijler(B, p, x, naar_midden):
-    """Pijler met een eenvoudig kapiteel onder het andere eind van de blinde boog (F65729)."""
-    b = p.data["bogen"]
+    """Pijler met een glad kapiteel onder het andere eind van de blinde boog (F65729, 959-3210).
+
+    Hij ligt gelijk met de zijmuur van het risaliet, die erachter doorloopt tot de voorgevel. De lijsten van het
+    kapiteel gaan om de hoek en stoppen tegen de console onder de voorboog (interieur_gaanderij).
+    """
+    b, g = p.data["bogen"], p.data["zuilen"]
     st = Stelsel((x, 0, 0), (naar_midden, 0, 0))
-    hart, half = st.u.y*-(b["wang_m"]+b["aanzet_m"]/2-.02), b["aanzet_m"]/2
-    d, top = b["dikte_m"]/2, p.kapiteel
-    for z0, z1, uit in ((p.z, p.z+.33, .05), (p.z+.33, p.z+.47, .025), (p.z+.47, top-.55, 0), (top-.55, top-.51, .03),
-                        (top-.51, top-.40, .01), (top-.40, top-.28, .03), (top-.28, top-.15, .055), (top-.15, top-.09, .085),
-                        (top-.09, top, .11)):
-        B.sdoos(st, "steen", hart-half-uit, hart+half+uit, z0, z1, 0, d-.03+uit)
+    s, d, top = st.u.y, b["dikte_m"]/2, p.kapiteel
+    begin, eind = -b["wang_m"], p.data["gaanderij"]["midden"]["rand_m"]-p.data["gaanderij"]["midden"]["terug_m"]
+    plint, tegel, rand = g["wang_tegel_m"]
+
+    def blok(stof, y0, y1, z0, z1, uit, diep=0):
+        B.sdoos(st, stof, *sorted((s*y0, s*y1)), z0, z1, diep, d+uit)
+
+    blok("steen", begin, begin-b["aanzet_m"], p.z, top, 0)
+    for z0, z1, uit in ((p.z, p.z+.33, .05), (p.z+.33, p.z+.47, .025)):
+        blok("steen", begin+uit, begin-b["aanzet_m"], z0, z1, uit)
+    for laag, hoog, uit in b["hoekpijler_m"]:
+        blok("steen", begin+uit, eind+.02, top+laag, top+hoog, uit)
+    # De muur erachter, met plint, tegels en de banden die F65729 naast en boven het tochtportaal laat zien.
+    achter = begin-b["aanzet_m"]
+    blok("kalk", achter+.01, p.v-.02, p.z, top, -.002)
+    for laag, hoog, stof, uit in [(0, plint, "voet", .03), (plint, tegel-rand, "ruitjes", .008), (tegel-rand, tegel, "voet", .04),
+                                  *[(*q, "steen", .006) for q in g["wang_banden_m"]]]:
+        blok(stof, achter-.001, p.v-.02, p.z+laag, p.z+hoog, uit, d-.05)
 
 
 def rozet_onder(B, x, y, z):
