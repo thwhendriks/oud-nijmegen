@@ -389,8 +389,51 @@ betrouwbaarheid = "C"
 
 [betimmering]
 bron = "F33161, F65731, ZN36252 en F65730"
-methode = "Getegelde plint ongeveer halve deurhoogte, banden en rondboogjes per travee, glasroeden en balustrade. Deuren en borden van de latere toestand op de kopwand. Banken uit F65730 en F33162."
+methode = "Getegelde plint ongeveer halve deurhoogte, banden en rondboogjes per travee, glasroeden en balustrade. Deuren en borden van de latere toestand op de kopwand. Banken in de wachtkamer uit F33162. In de hal staan geen banken langs de kopwanden: F65730 (1895) laat de zuidwand daar vrij zien."
 betrouwbaarheid = "C"
+
+# Losse meubels van foto's van 1913 of eerder. Of ze er in 1935-1939 nog stonden is niet bekend (C), zie het
+# dossier van B1.11. staat = true zet een meubel in het model. hoek, hart en kolom: x en y vanaf het hart van
+# een zuil van het plaatskaartenbureau, hoogten boven de vloer.
+[betimmering.weegschaal]
+staat = true
+hoek_vanaf_zuil_m = [0.61, -0.32]
+vloer_m = [0.70, 0.76, 0.665]
+plank_m = 0.475
+plank_uit_m = [0.185, 0.10]
+kolom_vanaf_zuil_m = [0.565, -0.095]
+schijf_m = 0.535
+schijf_hart_m = 1.74
+bron = "F65730 (1895)"
+methode = "Teruggerekend met de camera van F65730, die bij deze zuilvoet op 1 tot 2 px past. Linkervoorhoek van de weegvloer, breed, diep en hoog; bovenkant van de plank eronder en hoe ver die links en voor uitsteekt; hart van de kolom; middellijn en hart van de schijf. De randen liggen binnen 4 px (1,3 cm) op de foto. De afstand tot de camera volgt uit de voet van de rechterpoot op de vloer (op 0,1 m), en uit wat er vrij moet blijven: de plank van de zuilvoet, de schijf voor de zuil langs. De kolom staat op het uitstekende stuk plank. Achterkant, onderstel achter en beugels vereenvoudigd"
+betrouwbaarheid = "B"
+
+[betimmering.bagagetafel]
+staat = true
+blad_m = [2.0, 0.76, 0.665]
+neus_m = 0.05
+bron = "F65730 (1895)"
+methode = "Linkerhoek, hoogte, neus, poot en schoor afgelezen naast de weegschaal. De foto houdt na 0,5 m op: de lengte van 2,0 m en de rechterkant zijn een aanname, de diepte is die van de weegvloer"
+betrouwbaarheid = "C"
+
+[betimmering.automaat]
+staat = true
+kast_m = [0.47, 0.22, 1.87]
+voor_zuil_m = 0.64
+voorkant = { papier = [[-0.175, 0.165, 1.64, 1.79], [-0.213, -0.05, 1.50, 1.61]], staal = [[-0.18, -0.13, 1.04, 1.10], [-0.165, 0.0, 0.81, 0.86]] }
+bron = "ZN36252, dezelfde opname als HUA beeldbank 152534 (uiterlijk 1913)"
+methode = "Afstand uit de voet van de kast tussen de voet van de voorste zuil en die van de noordwand, langs dezelfde beeldkolom: 19,05 m, dus x 4,49 met de voorkant, tegen de zuilvoet aan. Hart 2 cm naast de zuilas. Breed, hoog en de vlakken op de voorkant uit die afstand. Diepte: tot de zuilvoet, niet te zien. De camera ZN36252 in [camera] legt de vloer hier 26 px te hoog. Op F65730 en F65729 staat bij deze zuil niets"
+betrouwbaarheid = "B"
+
+[betimmering.lessenaar]
+staat = false
+hart_vanaf_zuil_m = [-0.53, -1.855]
+hoek_graden = 50
+maat_m = [0.53, 0.50]
+blad_m = [1.03, 1.135]
+bron = "ZN36252, dezelfde opname als HUA beeldbank 152534 (uiterlijk 1913)"
+methode = "Kleinste kwadraten op de vier poten, drie hoeken van het blad en drie punten van het achterbord. Restfout tot 9 px van 1432 (4 cm), vooral zijwaarts. blad: hoogte voor en achter. Draaiing 47 tot 56 graden. Staat uit: op F65730 is de helft van deze plek te zien en leeg"
+betrouwbaarheid = "B"
 
 [buffet]
 bron = "F33162, vóór 1930"
