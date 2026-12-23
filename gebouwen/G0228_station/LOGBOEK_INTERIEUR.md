@@ -445,6 +445,25 @@ De kijker zelf is niet opnieuw gebouwd: het licht van de hal bakt bij elke wijzi
 gebeurt na het samenvoegen.
 
 
+## 23 december 2026 · Claude (Claude Code) · B1.4 gewelf (issue 13)
+
+- **Rib in de lengte weg.** Het aanzicht van onderen ligt op het gewelfplan van 959-3211: een net van ruiten, met grote
+  rozetten op de gordels en kleine knoppen waar de diagonalen kruisen.
+- **Vorm omgekeerd.** In het oude model waren de kleine knoppen het hoogste punt en hingen de rozetten laag. Op F65733 is elke
+  beuk één grote welving met de rozetten in de kruin. De ribben zijn nu op die foto gemeten, elk in zijn eigen vlak van het plan.
+- **Middenbeuk lager.** De kap ligt op ongeveer 14,2 m boven de vloer in plaats van 15,0 m. Het oude gewelf stak door het dak;
+  het nieuwe blijft er overal onder. Gemeten op F33161, F65729 en ZN36252.
+- **Rib dunner.** Op het blad is de diagonale rib 18 px (0,155 m), niet 21 px (0,18 m).
+- **Nieuw:** gordels van drie staven, verdeling in baksteen en natuursteen naar F65733, consoles onder de diagonalen, bundels op
+  kapitelen tegen de kopwanden en een bundel in de hoek bij de ingang (F65729), rozetten en knoppen naar F65733.
+- **Camera's:** F65733 is opgelost. De foto is genomen vanaf de gaanderij aan het plein, in de zuidelijke zijbeuk. F33161 is
+  opnieuw opgelost met de wijzerplaat en de vensters van 959-3205; daarna spraken F33161 en F65729 elkaar niet meer tegen.
+- **Tekening tegen foto:** 959-3211 laat de zijbeuken aan het plein eindigen op y 1,64, F65733 past bij 1,45. Het model volgt de foto.
+- **Aanname (C):** het laagste stuk van de zijbeuken aan het plein is gelijk gehouden aan de perronkant.
+- **Driehoeken:** 72.710 op detail 1 (was 76.766) en 104.474 op detail 2 (was 111.454).
+- **Niet gedaan:** de kleine gewelven boven de gaanderij (W27) horen bij de gaanderij. De zuiltjes op de kopwanden staan nu deels
+  naast de nieuwe bundels; dat hoort bij de kopwanden.
+
 ## 20–21 december 2026 · ronde 12 · GPT-6 (Codex) · overdracht
 
 Op 52db861 gebouw en hal samen gedraaid. 462.354 vlakken en 36
