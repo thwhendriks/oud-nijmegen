@@ -2503,3 +2503,7 @@ terrein in `[[omgeving.straten.blok]]` en `[bouwdeel.tunnel.plafond.ligger]`. `t
 
 **Grootte.** Webproef: 324.664 driehoeken (na #27 320.985), waarvan de perronzijde 114.436. De grens van 200.000 was al overschreden; dit
 voegt er 3.679 aan toe.
+
+**Reparatie bij het samenvoegen (review-agent, 23-12-2026).** De vloer van de hal loopt nu ook onder de gevel van het douanegebouw door, zoals bij het
+bestelgoederengebouw. De deuren liggen daar iets terug, en tussen de vloer en de dorpels zat een kier van ongeveer 10 cm. In de open doorgang van beide
+gevels lag de bakstenen drempel op precies dezelfde hoogte als de perronvloer; hij ligt nu 2 cm lager, gelijk met de vloer van het portaal erachter.

@@ -1528,6 +1528,9 @@ sneden_m = [
   [-41.291, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15], [28.42, 1.15], [36.97, 0.895]],
 ]
 
+[[bouwdeel.perron.vloer]]          # strook van de hal onder de gevel van het zuidelijke bijgebouw, als aan de noordkant
+sneden_m = [[-58.85, [15.5, 1.15], [26.6, 1.15]], [-58.003, [15.5, 1.15], [26.6, 1.15]]]
+
 [[bouwdeel.perron.vloer]]          # landkant, tot de zijtrap
 sneden_m = [[-41.291, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]], [-28.56, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]]]
 
@@ -1645,17 +1648,17 @@ y_m = [15.5, 23.76]
 
 [[bouwdeel.perron.bestrating]]     # klein vierkant werk, schuin gelegd
 steen = "kei"
-x_m = [-58.003, -8.96]
+x_m = [-58.85, -8.96]
 y_m = [15.5, 23.76]
 
 [[bouwdeel.perron.bestrating]]     # goot in het verlengde van de tunneltoegang: een rij blokjes en een strekse rij
 steen = "goot_kei"
-x_m = [-58.003, -41.291]
+x_m = [-58.85, -41.291]
 y_m = [23.76, 23.895]
 
 [[bouwdeel.perron.bestrating]]
 steen = "goot_strek"
-x_m = [-58.003, -41.291]
+x_m = [-58.85, -41.291]
 y_m = [23.895, 24.00]
 
 [bouwdeel.perron.steen.keper]
