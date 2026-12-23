@@ -2087,3 +2087,46 @@ niet opnieuw gebakken.
   een lichte raamstijl te zien, op de plek van de grote.
 - De topgevels en hun torentjes wijken nog af (F5, zie #45). Het dakje tussen toren en dak ontbreekt (#59).
 - Het aantal roeden in de dakramen en het materiaal van de voet op de nok zijn aannames (C).
+
+### #46 · Zuidelijke eindgevel, voorgevel van het hoekgebouw en keldertrap (Claude Code, 23-12-2026)
+
+De eindgevel van het zuidelijke hoekgebouw volgt nu 959-3207. Omdat velden, banden en lisenen om de hoek doorlopen, is de voorgevel van het
+hoekgebouw op dezelfde manier opgebouwd (959-3205). De keldertrap met hek en de twee lichtkokers zijn nieuw.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Vensterassen eindgevel | 3,2 / 7,7 / 12,3 m | 2,87 / 7,43 / 12,0 m | 3207 |
+| Vlak van de gevels | een vlak met hoekblokken | lisenen met velden, 0,13 m diep (eindgevel) en 0,12-0,24 m (voorgevel) | 3203, 3205, 3207 |
+| Lijst tussen de bouwlagen | 6,05 m | 6,26 m | 3205, 3207 |
+| Speklagen | elke 0,5 m een laag | tien lagen op de getekende hoogten | 3205, 3207 |
+| Vensters | 1,6 m breed op beide lagen | beneden 1,85 m, boven 1,67 m breed, met blokken bij aanzet en dorpel | 3205, 3207 |
+| Middenvak voorgevel | gelijk aan de andere vakken | vensters in een sponning onder een eigen boog | 3205 |
+| Kelderlichten | geen | twee in lichtkokers (eindgevel), vier kleine (voorgevel) | 3203, 3205, 3207; 809779 |
+| Regenpijpen | geen | een aan de eindgevel, twee aan de voorgevel | 3205, 3207; 809779 |
+| Keldertrap | geen | negen optreden, bordes, dubbele deur, hek | 3202, 3203, 3205, 3207; F33189 |
+
+**Geen pinakels op de hoeken.** Dossier en issue noemen hoekpijlers die boven de goot doorlopen tot pinakels. Op 3207 zijn dat de topgevels aan
+plein en perron, van opzij gezien. Ze staan precies in het vlak van die gevels, en 809779 toont op de hoeken niets. Ze zijn niet gebouwd.
+
+**De keldertrap was er in het peiljaar nog.** Op 809779 is het open trapgat te zien. Op F33189 (1935) staan links van het tramhuisje spijlen op
+regelmatige afstand; de afstand komt overeen met de 0,2 m van 3205.
+
+**De gevelbladen zijn in 1926 bijgewerkt.** Rechtsonder staat op 3207 "Bijgewerkt H.M. 10/9 '26" en op 3206 "8/9 '26"; op 3205 staat dezelfde
+regel, met het jaar buiten het blad. Ze geven dus niet alleen het ontwerp van 1893. Dat weegt mee bij beslispunt 0.1.3 en 0.1.5, waar 3205 meer
+deuren heeft dan de plattegronden.
+
+**Extra: zwarte blokjes in alle vensters.** In `geo._opening` lagen middenstijl en regels in hetzelfde vlak. Op elke kruising gaf dat in Cycles
+een zwart vierkantje, in het hele station. De stijl ligt nu 2 mm en de regels 4 mm terug.
+
+**Toets.** Modellijnen over 3207 en 3205: lisenen, velden, banden, vensteropeningen, kalven, blokken, boogstenen, regenpijpen, kelderlichten,
+lichtkokers, trapdeur en hek liggen op lijndikte. Op F33189 liggen de banden, de waterslag en de vensters binnen 5 tot 10 cm van de tekening. De
+bouw is ook gecontroleerd op vlakken die met hun achterkant naar buiten staan (dan zijn ze in het webmodel onzichtbaar): geen.
+Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 325.604 driehoeken (na #88: 319.423). Webversie 194.803 (was
+191.736): 3.067 erbij, budget 4.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Boogjesfries (F4, #53), sierankers (F6), kozijnvorm, borstwering en druiplijst (F1, #49), maaswerk in het middelste venster van de verdieping
+  (A7.3, #50) en de topgevels (F5).
+- F33189, F91745 en 809779 tonen rechthoekige lichte kozijnen onder een dicht boogveld; het model heeft glas tot in de boog (#49).
+- De grond ligt op de tekeningen en op 809779 bij dit hoekgebouw ca. 0,2 m lager dan het trottoir in het model (WA17). Niet aangepast.
+- F33189 toont in 1935 zonneschermen boven de verdiepingsvensters. Niet gebouwd.

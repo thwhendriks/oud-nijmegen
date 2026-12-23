@@ -6,7 +6,7 @@ als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 import math
 from mathutils import Vector
 
-from . import middenbouw_dak, penanten
+from . import hoekgevel, middenbouw_dak, penanten
 from .pleinluifel import luifel
 from .pleinramen import tweelicht
 from .middenbouw_dak import HOUT, dakkapelletje
@@ -655,14 +655,29 @@ def hoekdak(B, p, xm):
     return zk
 
 
-def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits):
+def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
     """Hoekgebouw van twee bouwlagen. vrij: -1 = de vrije eindgevel ligt links (zuid), +1 = rechts (noord)."""
     x0, x1, yv, dp = p["x_links_m"], p["x_rechts_m"], p["y_voorgevel_m"], p["diepte_m"]
     vl, zg, zn, zb = p["hoogte_vloer_m"], p["hoogte_goot_m"], p["hoogte_nok_m"], p["hoogte_band_m"]
     B.kies(naam)
-    banden = [PLINT] + speklagen(1.3, zb - 0.4, stap=0.5) + [(zb, 0.16, 0.06, "natuursteen")] + speklagen(zb + 0.6, zg - 0.9, stap=0.5)
+    if "speklagen_m" in p:
+        lagen = [(zb, p["band_dikte_m"], 0.06, "natuursteen")] + penanten.banden(p["speklagen_m"], p["speklaag_hoogte_m"])
+    else:
+        lagen = speklagen(1.3, zb - 0.4, stap=0.5) + [(zb, 0.16, 0.06, "natuursteen")] + speklagen(zb + 0.6, zg - 0.9, stap=0.5)
+    banden = [PLINT] + lagen
     gb = p["topgevel_breedte_m"]
-    b = p["raam_breedte_m"]
+    if "vensters" in p:
+        onder, boven_, vd = p["vensters"]["beneden"], p["vensters"]["boven"], p["vensters"]["diepte_m"]
+    else:
+        onder, boven_ = ({"breedte_m": p["raam_breedte_m"], "dorpel_m": p[f"{k}_dorpel_m"], "geboorte_m": p[f"{k}_geboorte_m"], "boog_m": pijl,
+                          "kalf_m": p[f"{k}_geboorte_m"] - kalf} for k, pijl, kalf in (("raam", 0.45, 1.3), ("raam2", 0.35, 1.1)))
+        vd = 0.28
+
+    def venster(uc, m, **anders):
+        o = dict(u=uc, b=m["breedte_m"], z0=m["dorpel_m"], z1=m["geboorte_m"], boog=m["boog_m"], glas="glas", delen=2, kalf=[m["kalf_m"]], diepte=vd)
+        if "blokken" in m:
+            o.update(blok=False, blokken=m["blokken"])
+        return {**o, **anders}
 
     def ramen(assen, beneden=None, boven=None):
         ops = []
@@ -670,14 +685,14 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits):
             soort = beneden[i] if beneden else "raam"
             if soort == "deur":
                 ops.append(dict(u=uc, b=1.5, z0=vl, z1=vl + 2.6, boog=0.3, soort="deur", glas="glas", delen=2, deur_h=2.6))
-                ops.append(dict(u=uc, b=1.5, z0=vl + 3.3, z1=p["raam_geboorte_m"], boog=0.45, glas="glas", delen=3, blok=False))
+                ops.append(dict(u=uc, b=1.5, z0=vl + 3.3, z1=onder["geboorte_m"], boog=0.45, glas="glas", delen=3, blok=False))
             else:
-                ops.append(dict(u=uc, b=b, z0=p["raam_dorpel_m"], z1=p["raam_geboorte_m"], boog=0.45, glas="glas", delen=2, kalf=[p["raam_geboorte_m"] - 1.3]))
+                ops.append(venster(uc, onder))
             bv = boven[i] if boven else True
             if bv == "blind":       # blinde nis met dezelfde omlijsting als een venster
-                ops.append(dict(u=uc, b=b, z0=p["raam2_dorpel_m"], z1=p["raam2_geboorte_m"], boog=0.35, soort="blind"))
+                ops.append(venster(uc, boven_, soort="blind", **({"z0": p["vensters"]["nis_dorpel_m"]} if "vensters" in p else {})))
             elif bv:
-                ops.append(dict(u=uc, b=b, z0=p["raam2_dorpel_m"], z1=p["raam2_geboorte_m"], boog=0.35, glas="glas", delen=2, kalf=[p["raam2_geboorte_m"] - 1.1]))
+                ops.append(venster(uc, boven_))
         return ops
 
     av = p["assen_voor_m"]
@@ -689,23 +704,62 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits):
     sa = Stelsel((0, yv + dp, 0), ACHTER)   # u = -x
     _dakhuis(B, sv, av[1], p, zg, i_dak, diep, zn, kap_voet)
     _dakhuis(B, sa, -av[1], p, zg, i_dak, diep, zn, kap_voet)
-    gevel(B, sv, "baksteen", x0, x1, 0, zg, ramen(av), banden)
-    kroonlijst(B, sv, x0, av[1] - gb / 2, zg)
-    kroonlijst(B, sv, av[1] + gb / 2, x1, zg)
-    hoekblokken(B, sv, x0, x0 + 0.6, 1.0, zg - 0.85, d=0.08)
-    hoekblokken(B, sv, x1 - 0.6, x1, 1.0, zg - 0.85, d=0.08)
+    inspring = 0.0
+    if "voorgevel" in p and B.detail:
+        m = p["voorgevel"]
+        inspring = m["veld_m"] - m["hoek_m"]        # de hoeken liggen achter het vlak van het dakhuis
+        ops = ramen(m["ramen_x_m"])
+        for o, (breed, geboorte, pijl) in zip([o for o in ops if o["u"] == m["ramen_x_m"][1]], m["raam_midden"]):
+            o.update(b=breed, z1=geboorte, boog=pijl, blokken=None)     # de blokken en de boog zitten hier om de sponning
+        ops += [hoekgevel.kelderlicht(x, m["kelderlicht"]) for x in m["kelderlicht"]["x_m"]]
+        kelder, veld = [], Stelsel((0, yv + m["veld_m"], 0), VOOR)
+        if "keldertrap" in p:
+            t = p["keldertrap"]
+            kelder = [(*t["x_m"], t["bordes_hoogte_m"])]
+            ops.append(dict(u=t["deur_x_m"], b=t["deur_breedte_m"], z0=t["bordes_hoogte_m"], z1=t["deur_geboorte_m"], boog=t["deur_boog_m"],
+                            soort="deur", glas="roet", delen=2, deur_h=t["deur_geboorte_m"] - t["bordes_hoogte_m"], sier=False, boogring=0.2, diepte=0.3))
+            hoekgevel.keldertrap(B, yv + m["veld_m"], t, z_trottoir)
+        hoekgevel.veldgevel(B, veld, m, lambda a, b: (a, b), ops, lagen, kelder)
+        for x in m["regenpijp"]["x_m"]:
+            hoekgevel.regenpijp(B, veld, x, m["regenpijp"], z_trottoir)
+    else:
+        gevel(B, sv, "baksteen", x0, x1, 0, zg, ramen(av), banden)
+        hoekblokken(B, sv, x0, x0 + 0.6, 1.0, zg - 0.85, d=0.08)
+        hoekblokken(B, sv, x1 - 0.6, x1, 1.0, zg - 0.85, d=0.08)
+    sg = Stelsel((0, yv + inspring, 0), VOOR)
+    kroonlijst(B, sg, x0, av[1] - gb / 2, zg)
+    kroonlijst(B, sg, av[1] + gb / 2, x1, zg)
     # vrije eindgevel
     zd = p["assen_zij_diepte_m"]
     eb, ev = p.get("eind_begane_grond"), p.get("eind_verdieping")
     if vrij < 0:
         se, assen_u = Stelsel((x0, yv + dp, 0), LINKS), [dp - d for d in zd]
         si = Stelsel((x1, yv, 0), RECHTS)
-        strook = (0, y_vleugel - yv)
+        strook = (inspring, y_vleugel - yv)
     else:
         se, assen_u = Stelsel((x1, yv, 0), RECHTS), list(zd)
         si = Stelsel((x0, yv + dp, 0), LINKS)
-        strook = (dp - (y_vleugel - yv), dp)
-    gevel(B, se, "baksteen", 0, dp, 0, zg, ramen(assen_u, eb, ev), banden)
+        strook = (dp - (y_vleugel - yv), dp - inspring)
+    if "eindgevel" in p and B.detail:
+        m = p["eindgevel"]
+        veld = Stelsel(se.o - se.n * m["veld_m"], se.n)
+
+        def langs(a, b=None):       # van diepte achter de voorgevel naar u, aan beide kanten van links naar rechts
+            u = [dp - d if vrij < 0 else d for d in (a, a if b is None else b)]
+            return u[0] if b is None else sorted(u)
+
+        ops, kelder = ramen(assen_u, eb, ev), []
+        if "lichtkoker" in p:
+            t = p["lichtkoker"]
+            for d in t["diepte_m"]:
+                ops.append(hoekgevel.kelderlicht(langs(d), t["kelderlicht"]))
+                kelder.append((*langs(d - t["breedte_m"] / 2, d + t["breedte_m"] / 2), t["bodem_m"]))
+                hoekgevel.lichtkoker(B, veld, langs(d), t, z_trottoir)
+        hoekgevel.veldgevel(B, veld, m, langs, ops, lagen, kelder)
+        for d in m["regenpijp"]["diepte_m"]:
+            hoekgevel.regenpijp(B, veld, langs(d), m["regenpijp"], z_trottoir)
+    else:
+        gevel(B, se, "baksteen", 0, dp, 0, zg, ramen(assen_u, eb, ev), banden)
     kroonlijst(B, se, 0, dp, zg)
     # dakkapellen en dakramen op de lange dakschilden, per kant: "eind" is de vrije eindgevel, "vleugel" de kant naar het
     # midden van het station
@@ -731,7 +785,7 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits):
                 dakraam(B, o, n, th, m)
     # zijde naar de vleugel: het stuk dat voor de vleugel uitspringt over de volle hoogte, de rest boven het vleugeldak
     gevel(B, si, "baksteen", strook[0], strook[1], 0, zg, [], banden)
-    rest = (strook[1], dp) if strook[0] == 0 else (0, strook[0])
+    rest = (strook[1], dp) if vrij < 0 else (0, strook[0])
     gevel(B, si, "baksteen", *rest, z_vleugel, zg, [], [])
     kroonlijst(B, si, 0, dp, zg)
     for s in p["schoorstenen"]:
@@ -925,8 +979,9 @@ def bouw_station(B, G):
     for wn in ("linkervleugel", "rechtervleugel"):
         vleugel(B, D[wn], wn, spits)
     lv, rv = D["linkervleugel"], D["rechtervleugel"]
-    paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"], spits)
-    paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"], spits)
+    z_trottoir = G["omgeving"]["plein_voorplein"]["hoogte_m"]
+    paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"], spits, z_trottoir)
+    paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"], spits, z_trottoir)
     perronzijde(B, D, G["stramien"])
     for d in G["bouwdeel"]:
         if "volumes" in d:

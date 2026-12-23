@@ -59,8 +59,8 @@ wiens bevindingen hier zijn verwerkt en als zodanig zijn aangeduid).
 | A7.1 | Dakhuis met topgevel | [dossier](A7_zuidelijk_hoekgebouw/A7.1_dakhuis.md) | wijkt af → F5 |
 | A7.2 | Zuidtoren | [dossier](A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md) | wijkt af → F7 |
 | A7.3 | Maaswerkvenster op de verdieping | [dossier](A7_zuidelijk_hoekgebouw/A7.3_maaswerkvenster.md) | ontbreekt |
-| A7.4 | Keldertrap met hek | [dossier](A7_zuidelijk_hoekgebouw/A7.4_keldertrap.md) | ontbreekt |
-| A7.5 | Zuidelijke eindgevel (nieuw) | [dossier](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md) | grotendeels gedaan |
+| A7.4 | Keldertrap met hek | [dossier](A7_zuidelijk_hoekgebouw/A7.4_keldertrap.md) | gedaan (#46) |
+| A7.5 | Zuidelijke eindgevel (nieuw) | [dossier](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md) | gedaan (#46), wacht op F1, F4, F6 |
 | A7.6 | Dak (nieuw) | [dossier](A7_zuidelijk_hoekgebouw/A7.6_dak.md) | deels |
 | A8 | Noordelijk hoekgebouw met eindbouw | [dossier](A8_noordelijk_hoekgebouw/README.md) | deels gedaan |
 | A8.1 | Dakhuis met topgevel | [dossier](A8_noordelijk_hoekgebouw/A8.1_dakhuis.md) | wijkt af → F5 |
@@ -94,6 +94,7 @@ Elke waarneming staat in het dossier waar ze bij hoort. Waargenomen door Claude 
 | WA14 | groot dakraam op het zuidelijke hoekgebouw bij de oplevering | [A7.6](A7_zuidelijk_hoekgebouw/A7.6_dak.md) |
 | WA15 | dakkapellen van het noordelijke hoekgebouw verder uit elkaar dan getekend | [A8.5](A8_noordelijk_hoekgebouw/A8.5_dak.md) |
 | WA16 | twee dakramen naast de hoge schoorsteen van het noordelijke hoekgebouw | [A8.5](A8_noordelijk_hoekgebouw/A8.5_dak.md) |
+| WA17 | grond bij het zuidelijke hoekgebouw ca. 0,2 m lager dan het trottoir in het model | [A7.5](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md) |
 
 ## Model
 

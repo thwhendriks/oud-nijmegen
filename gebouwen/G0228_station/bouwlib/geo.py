@@ -254,18 +254,19 @@ def _opening(B, st, mat, o, diepte, steen, n):
         koz = o.get("kozijn", "kozijn")
         kb = o.get("kozijnbreedte", 0.07)
         df = -d + 0.05
+        dm, dr = df - 0.002, df - 0.004     # middenstijl en regels iets terug: samenvallende vlakken worden zwarte blokjes
         B.sdoos(st, koz, uL, uL + kb, za, zb, -d, df)
         B.sdoos(st, koz, uR - kb, uR, za, zb, -d, df)
-        B.sdoos(st, koz, uL, uR, za, za + kb, -d, df)
+        B.sdoos(st, koz, uL, uR, za, za + kb, -d, dr)
         delen = o.get("delen", 2 if b > 1.2 else 1)
         zt = top if h == 0 else zb
         for k in range(1, delen):
             um = uL + b * k / delen
             # middenstijl loopt door tot de boog
             ztop = zb if h == 0 else zb + h * (1 - (2 * abs(um - uc) / b) ** 2) * 0.98
-            B.sdoos(st, koz, um - kb * 0.6, um + kb * 0.6, za, ztop, -d, df)
+            B.sdoos(st, koz, um - kb * 0.6, um + kb * 0.6, za, ztop, -d, dm)
         for zk in o.get("kalf", [zb] if h > 0 else []):
-            B.sdoos(st, koz, uL, uR, zk - kb / 2, zk + kb / 2, -d, df)
+            B.sdoos(st, koz, uL, uR, zk - kb / 2, zk + kb / 2, -d, dr)
         if h > 0:
             f = 1 - kb / (b / 2)
             for i in range(nb):
@@ -275,7 +276,7 @@ def _opening(B, st, mat, o, diepte, steen, n):
                 B.hex(koz, [st.p(*pi, -d), st.p(*qi, -d), st.p(*q, -d), st.p(*p, -d)],
                       [st.p(*pi, df), st.p(*qi, df), st.p(*q, df), st.p(*p, df)], rug=False)
         else:
-            B.sdoos(st, koz, uL, uR, zb - kb, zb, -d, df)
+            B.sdoos(st, koz, uL, uR, zb - kb, zb, -d, dr)
         if soort == "deur":
             hd = o.get("deur_h", zb - za)
             B.sdoos(st, o.get("deur", "deur"), uL + kb, uR - kb, za, za + hd, -d, -d + 0.04)

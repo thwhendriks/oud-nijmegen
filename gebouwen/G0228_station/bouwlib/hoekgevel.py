@@ -1,0 +1,267 @@
+"""Gevels van de hoekgebouwen: lisenen met verdiepte velden, kelderlichten, regenpijpen en de keldertrap (A7.4, A7.5).
+
+Naar 959-3207 (eindgevels), 959-3205 (voorgevel), 959-3203 (plattegrond) en 959-3202 (fundering, met de keldertrap in
+doorsnede). De maten staan in gebouw.toml; wat hier als getal staat is invulling zonder eigen bron.
+"""
+import math
+
+from mathutils import Vector
+
+from . import penanten
+from .geo import Stelsel, boogpunten, gevel
+
+IJZER = "gietijzer"
+
+
+def _boogring(B, st, uc, b, z, h, dikte, d, vol=True):
+    """Boogstenen om een segmentboog. vol: een dichte ring, anders om en om met baksteen zoals gevel() hem tekent."""
+    if B.detail < 2:
+        return
+    punten, (cu, cz, r) = boogpunten(uc, b, z, h)
+    f, n = (r + dikte) / r, len(punten) - 1
+    for i, (q, p) in enumerate(zip(punten, punten[1:])):
+        if vol or i % 2 == 0 or i in (n // 2 - 1, n // 2, n - 1):
+            uit = [(cu + (u - cu) * f, cz + (w - cz) * f) for u, w in (q, p)]
+            omtrek = [p, q, *uit]
+            B.hex("natuursteen", [st.p(*v) for v in omtrek], [st.p(*v, d) for v in omtrek], rug=False)
+
+
+def _blokken(B, st, links, rechts, za, zb, breed, d=0.035):
+    """Een blok natuursteen aan weerszijden van een opening."""
+    if B.detail == 2 and zb > za:
+        B.sdoos(st, "natuursteen", links - breed, links, za, zb, 0, d)
+        B.sdoos(st, "natuursteen", rechts, rechts + breed, za, zb, 0, d)
+
+
+def _paneel(B, st, a, b, z0, z1, ops, banden):
+    """gevel() met de vensters, plus aanzetstenen naast de boog en naast de dorpel (blokken) en een dichte boog (boogring)."""
+    ops = [o for o in ops if a < o["u"] < b]
+    # gevel() slaat een opening die niet in het vlak past stil over; hier is dat een fout in de maten
+    fout = [o for o in ops if o["u"] - o["b"] / 2 < a - 1e-6 or o["u"] + o["b"] / 2 > b + 1e-6]
+    assert not fout, f"opening past niet tussen {a:.2f} en {b:.2f}: {fout}"
+    # gevel() onderbreekt een band over zijn hele hoogte; knip hem daarom op de kruin van een opening
+    kruinen = [o["z1"] + o["boog"] for o in ops]
+    delen = []
+    for z, h, uit, mat in banden:
+        rand = [z, *sorted(k for k in kruinen if z < k < z + h), z + h]
+        delen += [(p, q - p, uit, mat) for p, q in zip(rand, rand[1:])]
+    gevel(B, st, "baksteen", a, b, z0, z1, ops, delen)
+    for o in ops:
+        links, rechts = o["u"] - o["b"] / 2, o["u"] + o["b"] / 2
+        if o.get("blokken"):
+            za, zb, breed = o["blokken"]["aanzet_m"]
+            _blokken(B, st, links, rechts, za, zb, breed)
+            za, zb, breed = o["blokken"]["dorpel_m"]
+            _blokken(B, st, links, rechts, za, min(zb, o["z0"] + 0.03), breed)
+        if "boogring" in o:
+            _boogring(B, st, o["u"], o["b"], o["z1"], o["boog"], o["boogring"], 0.045)
+
+
+def _sponningvlak(B, st, a, b, z0, z1, uc, gaten, lagen):
+    """Muurvlak met verdiepte omlijstingen (sponningen) boven elkaar, elk onder een segmentboog. st ligt in het voorvlak.
+
+    gaten: van onder naar boven {breedte_m, onder_m, geboorte_m, boog_m, ring_m, aanzet_m, diep}.
+    """
+    def vlak(ua, ub, za, zb):
+        if zb - za > 1e-6 and ub - ua > 1e-6:
+            B.vlak("baksteen", [st.p(ua, za), st.p(ub, za), st.p(ub, zb), st.p(ua, zb)])
+
+    z = z0
+    for g in gaten:
+        links, rechts = uc - g["breedte_m"] / 2, uc + g["breedte_m"] / 2
+        top = g["geboorte_m"] + g["boog_m"]
+        vlak(a, b, z, g["onder_m"])
+        vlak(a, links, g["onder_m"], top)
+        vlak(rechts, b, g["onder_m"], top)
+        boog = boogpunten(uc, g["breedte_m"], g["geboorte_m"], g["boog_m"])[0]
+        for q, p in zip(boog, boog[1:]):
+            B.vlak("baksteen", [st.p(*p), st.p(*q), st.p(q[0], top), st.p(p[0], top)])
+        rand = [(links, g["onder_m"]), (rechts, g["onder_m"]), *boog]
+        for p, q in zip(rand, rand[1:] + rand[:1]):
+            B.vlak("baksteen", [st.p(*p), st.p(*q), st.p(*q, -g["diep"]), st.p(*p, -g["diep"])])
+        _boogring(B, st, uc, g["breedte_m"], g["geboorte_m"], g["boog_m"], g["ring_m"], 0.04, vol=False)
+        _blokken(B, st, links, rechts, *g["aanzet_m"])
+        z = top
+    vlak(a, b, z, z1)
+    for zl, h, uit, mat in lagen:
+        if zl < z0 or zl + h > z1:
+            continue
+        om = [g for g in gaten if g["onder_m"] < zl + h and g["geboorte_m"] + g["boog_m"] > zl]
+        stukken = [(a, uc - om[0]["breedte_m"] / 2), (uc + om[0]["breedte_m"] / 2, b)] if om else [(a, b)]
+        for ua, ub in stukken:
+            B.sdoos(st, mat, ua, ub, zl, zl + h, 0, uit)
+
+
+def veldgevel(B, st, m, om, ops, lagen, kelder=()):
+    """Gevel met lisenen vóór verdiepte velden. st ligt in het vlak van de velden.
+
+    m: lisenen [van, tot, voorsprong, bovenkant] en dicht [van, tot, voorsprong, onderkant, bovenkant], het deel boven de
+    velden dat weer naar voren ligt; waterslag [onder, boven, uitsteek] tussen de lisenen, en plint (als bij de penanten).
+    midden: een vak dat in zijn geheel naar voren ligt, met de vensters in een sponning; lisenen kunnen daar vóór liggen.
+    om: rekent [van, tot] om naar u. kelder: [van, tot, z] in u, waar de muur onder de grond doorloopt.
+    """
+    def voet(a, b):
+        return min([0.0] + [z for ka, kb, z in kelder if ka < b and kb > a])
+
+    za, zb, uit = m["waterslag_m"]
+    voetband = [(0.0, za, 0.03, "hardsteen"), (za, zb - za, uit, "natuursteen")]
+    lis = sorted((*sorted(om(a, b)), d, z) for a, b, d, z in m["lisenen"])
+    mid = m.get("midden")
+    rij = sorted(lis + ([(mid["van_m"], mid["tot_m"], mid["voor_m"], mid["boven_m"])] if mid else []))
+    rechts, top = rij[0][1], rij[0][3]
+    for a, b, d, z in rij[1:]:
+        if a > rechts:
+            _paneel(B, st, rechts, a, voet(rechts, a), max(top, z), ops, voetband + lagen)
+        rechts, top = max(rechts, b), z
+    for a, b, d, z in lis:
+        penanten.arm(B, st, a, b, [d], [], z, lagen, m["plint"])
+        if voet(a, b) < 0:
+            B.sdoos(st, "baksteen", a, b, voet(a, b), 0, 0, d)
+    for a, b, d, za_, zb_ in m["dicht"]:
+        B.sdoos(st, "baksteen", *om(a, b), za_, zb_, 0, d)
+    if mid:
+        a, b, d, zm = mid["van_m"], mid["tot_m"], mid["voor_m"], mid["boven_m"]
+        voor, uc = Stelsel(st.o + st.n * d, st.n), mid["hart_m"]
+        gaten = [{**g, "diep": d} for g in mid["sponningen"]]
+        half = max(g["breedte_m"] for g in gaten) / 2
+        _paneel(B, voor, a, b, voet(a, b), zb, [o for o in ops if o["z0"] < 0], voetband)
+        _sponningvlak(B, voor, a, b, zb, zm, uc, gaten, lagen)
+        _paneel(B, st, uc - half, uc + half, zb, zm, [{**o, "ring": 0.0} for o in ops if o["z0"] > zb], [])
+        for u in (a, b):       # de zijkanten van het vak
+            B.vlak("baksteen", [st.p(u, voet(a, b)), st.p(u, zm), voor.p(u, zm), voor.p(u, voet(a, b))])
+
+
+def kelderlicht(u, m):
+    """Opening voor gevel(): een drielicht of tralievenster onder een segmentboog, laag in de plint.
+
+    De ruit is donker en dof: de kelder erachter is niet gemodelleerd, en interieur.wand() maakt van elke "glas"-ruit een venster in
+    de kamer.
+    """
+    return dict(u=u, b=m["breedte_m"], z0=m["dorpel_m"], z1=m["geboorte_m"], boog=m["boog_m"], glas="roet", delen=m["lichten"],
+                kozijnbreedte=m["stijl_m"], kozijn=m.get("van", "kozijn"), sier=False, boogring=m["ring_m"], diepte=0.2)
+
+
+def _vlak(B, mat, kant, *punten):
+    """Vlak met de voorkant naar kant (x, y, z): de webkijker tekent alleen voorkanten."""
+    a, b, c = (Vector(p) for p in punten[:3])
+    goed = (b - a).cross(c - b).dot(Vector(kant)) > 0
+    B.vlak(mat, list(punten) if goed else list(reversed(punten)))
+
+
+def lichtkoker(B, st, uc, m, z):
+    """Gemetselde bak voor een kelderlicht. st ligt in het vlak van het verdiepte veld, z is de hoogte van het trottoir."""
+    if B.detail < 1:
+        return
+    b, w, uit, zo, zr = m["breedte_m"] / 2, m["muur_m"], m["uitsteek_m"], m["bodem_m"], z + m["rand_m"]
+    p, i, d, op = st.p, b - w, uit - w, (0, 0, 1)
+    _vlak(B, "hardsteen", op, p(uc - i, zo, 0), p(uc - i, zo, d), p(uc + i, zo, d), p(uc + i, zo, 0))
+    _vlak(B, "baksteen", -st.n, p(uc - i, zo, d), p(uc - i, zr, d), p(uc + i, zr, d), p(uc + i, zo, d))
+    _vlak(B, "hardsteen", op, p(uc - i, zr, d), p(uc + i, zr, d), p(uc + b, zr, uit), p(uc - b, zr, uit))
+    _vlak(B, "hardsteen", st.n, p(uc - b, 0, uit), p(uc + b, 0, uit), p(uc + b, zr, uit), p(uc - b, zr, uit))
+    for s in (-1, 1):
+        ui, ub = uc + s * i, uc + s * b
+        _vlak(B, "baksteen", st.u * -s, p(ui, zo, 0), p(ui, zo, d), p(ui, zr, d), p(ui, zr, 0))
+        _vlak(B, "hardsteen", op, p(ui, zr, 0), p(ub, zr, 0), p(ub, zr, uit), p(ui, zr, d))
+        _vlak(B, "hardsteen", st.u * s, p(ub, 0, 0), p(ub, 0, uit), p(ub, zr, uit), p(ub, zr, 0))
+
+
+def regenpijp(B, st, u, m, z):
+    """Ronde pijp met vergaarbak onder de fries, in een verdiept veld."""
+    if B.detail < 1:
+        return
+    r, d = m["dik_m"] / 2, m["hart_m"]
+    (b0, b1), hb, db = m["bak_hoogte_m"], m["bak_breedte_m"] / 2, d + r + 0.05
+    x, y, _ = st.p(u, 0, d)
+    n = 10 if penanten.fijn(B) else 6
+    B.paal(IJZER, x, y, z, b0, r, n)
+    B.paal(IJZER, x, y, b1, m["boven_m"], r, n)
+    if not penanten.fijn(B):
+        B.sdoos(st, IJZER, u - hb, u + hb, b0, b1, 0, db)
+        return
+    B.sdoos(st, IJZER, u - hb, u + hb, b0 + 0.06, b1 - 0.05, 0, db)
+    B.sdoos(st, IJZER, u - hb - 0.02, u + hb + 0.02, b1 - 0.05, b1, 0, db + 0.02)
+    B.sdoos(st, IJZER, u - hb * 0.6, u + hb * 0.6, b0, b0 + 0.06, 0, db - 0.04)
+    for k in range(5):          # beugels
+        zk = z + 0.5 + k * (b0 - z - 0.9) / 4
+        B.paal(IJZER, x, y, zk, zk + 0.05, r + 0.012, n)
+        B.schijf(IJZER, x, y, r + 0.012, zk + 0.05, n)
+
+
+def _hek(B, p, q, z, m, eind=(True, True)):
+    """Hek van p naar q (x, y) op hoogte z: handlijst, onderregel en spijlen, met boogjes en knoppen onder de handlijst."""
+    lang = math.dist(p, q)
+    n = max(1, round(lang / m["spijl_om_m"]))
+    rx, ry = (q[0] - p[0]) / lang, (q[1] - p[1]) / lang
+    st = Stelsel((p[0], p[1], 0), (ry, -rx, 0))        # u loopt van p naar q
+    top, h, r = m["boven_m"], m["lijst_m"], m["spijl_m"] / 2
+    B.sdoos(st, IJZER, 0, lang, top - h, top, -h * 0.6, h * 0.6, rug=True)
+    zo = m["onderregel_m"]
+    B.sdoos(st, IJZER, 0, lang, zo - 0.02, zo + 0.02, -0.012, 0.012, rug=True)
+    for k in range(n + 1):
+        u = lang * k / n
+        if k in (0, n):
+            if eind[0 if k == 0 else 1]:
+                s = m["stijl_m"] / 2
+                B.sdoos(st, IJZER, u - s, u + s, z, top - h, -s, s, rug=True)
+            continue
+        B.staaf(IJZER, st.p(u, z), st.p(u, top - h), r, 4 if penanten.fijn(B) else 3)
+    if not penanten.fijn(B):
+        return
+    a, zk = lang / n / 2, top - h - m["knop_onder_m"]
+    for k in range(n):
+        uc = lang * (k + 0.5) / n
+        boog = [(uc - a * math.cos(math.pi * i / 6), zk + (top - h - zk) * 0.92 * math.sin(math.pi * i / 6)) for i in range(7)]
+        for v, w in zip(boog, boog[1:]):
+            B.staaf(IJZER, st.p(*v), st.p(*w), 0.009, 4)
+    for k in range(1, n):
+        x, y, _ = st.p(lang * k / n, 0)
+        g = m["knop_m"] / 2
+        B.paal(IJZER, x, y, zk - g, zk, 0.012, 6, g)
+        B.paal(IJZER, x, y, zk, zk + g, g, 6, 0.012)
+
+
+def keldertrap(B, y_muur, m, z):
+    """Open trap langs de voorgevel naar de kelderdeur, in een gemetselde bak met een rand van hardsteen en een hek.
+
+    y_muur: het verdiepte veld van de voorgevel. z: hoogte van het trottoir. De trap daalt van noord naar zuid.
+    """
+    if B.detail < 1:
+        return
+    (x0, x1), yv, zb = m["x_m"], m["y_m"], m["bordes_hoogte_m"]
+    n, aan = m["optreden"], m["aantrede_m"]
+    zr, w = z + m["rand_m"], m["rand_breedte_m"]
+    op = (z - zb) / n
+    xt = x1 - (n - 1) * aan
+    op_, zuid, noord, plein = (0, 0, 1), (-1, 0, 0), (1, 0, 0), (0, 1, 0)
+    _vlak(B, "hardsteen", op_, (x0, yv, zb), (xt, yv, zb), (xt, y_muur, zb), (x0, y_muur, zb))
+    for k in range(n):
+        x, za = xt + k * aan, zb + k * op
+        _vlak(B, "hardsteen", zuid, (x, yv, za), (x, y_muur, za), (x, y_muur, za + op), (x, yv, za + op))
+        if k < n - 1:
+            _vlak(B, "hardsteen", op_, (x, yv, za + op), (x + aan, yv, za + op), (x + aan, y_muur, za + op), (x, y_muur, za + op))
+    _vlak(B, "baksteen", noord, (x0, yv, zb), (x0, y_muur, zb), (x0, y_muur, zr), (x0, yv, zr))
+    _vlak(B, "baksteen", plein, (x0, yv, zb), (x0, yv, zr), (x1, yv, zr), (x1, yv, zb))
+    B.doos("hardsteen", x0 - w, yv - w, 0, x1 + w, yv, zr)
+    B.doos("hardsteen", x0 - w, yv, 0, x0, y_muur, zr)
+    B.doos("hardsteen", x1, yv, 0, x1 + w, y_muur, z + 0.01)       # drempel: hier komt men binnen
+    xa, xb, yh = x0 - w / 2, x1 + w / 2, yv - w / 2
+    h = m["hek"]
+    _hek(B, (xa, y_muur), (xa, yh), zr, h, (False, False))
+    _hek(B, (xa, yh), (xb, yh), zr, h)
+    _hek(B, (xb, yh), (xb, y_muur), z, h, (False, True))
+
+
+def uitsparingen(p):
+    """De gaten in het trottoir voor de keldertrap en de lichtkokers van een hoekgebouw, als hoekpunten die vanaf de muur
+    naar buiten en terug lopen: langs de voorgevel van noord naar zuid, langs de zuidgevel van voor naar achter."""
+    voor, zij = [], []
+    if "keldertrap" in p:
+        m = p["keldertrap"]
+        w = m["rand_breedte_m"] / 2
+        (x0, x1), y = m["x_m"], m["y_m"] - w
+        voor = [(x1 + w, y), (x0 - w, y)]
+    if "lichtkoker" in p:
+        m, y = p["lichtkoker"], p["y_voorgevel_m"]
+        x, b = p["x_links_m"] + p["eindgevel"]["veld_m"] - m["uitsteek_m"] + m["muur_m"] / 2, (m["breedte_m"] - m["muur_m"]) / 2
+        zij = [((x, y + d - b), (x, y + d + b)) for d in sorted(m["diepte_m"])]
+    return voor, zij
