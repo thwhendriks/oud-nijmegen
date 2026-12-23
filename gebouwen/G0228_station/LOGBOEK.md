@@ -1944,6 +1944,23 @@ Alleen onderzoek, het model is niet veranderd. Uitkomst in [E4.3](boom/E_omgevin
 
 **Niet gevonden.** Een dienstregeling uit 1935-1939 en een oorspronkelijk stuk (raadsverslag, krant) over de sloop in 1898.
 
+### #141 · Spoor van de M.B.S. langs het zuidplantsoen (Claude Code, 23-12-2026)
+
+Langs de stadskant van het zuidplantsoen ligt nu het eindpunt van de Maas-Buurtspoorweg, met het begin van het omloopspoor in de Van Diemerbroeckstraat.
+
+- **Tekening:** het M.B.S.-blad "Tramsporen i/d Van Diemerbroekstraat" (1:1000, op maas-buurtspoorweg.nl) tekent het spoor vlak langs de band van het plantsoen, met
+  het einde bij de oostpunt. De scan is 700 px breed: goed voor het verloop, niet voor maten.
+- **Maten:** de rails zijn op 809779 gevolgd en gepast met rechte stukken en bogen. Rest 0,03 m, hoogstens 0,08 m.
+- **Bijgestuurd door de foto:** de wissel van het omloopspoor ligt op 809779 ongeveer 24 m verder van het plantsoen dan op de tekening.
+- **Code:** een spoor kan nu een eigen `spoorwijdte_m` hebben (hier 1,00 m) en `rijdraad = false`. De spandraden slaan zo'n spoor over, en de
+  bestrating volgt de spoorwijdte. De vier sporen van de stadstram zijn niet veranderd.
+- **Toets:** gerenderd vanaf 809779 ligt het hart van het spoor gemiddeld 1,5 px naast de rails op de foto en hoogstens 2,4 px (0,1 en 0,2 m). Op F97122 lopen de rails op
+  dezelfde manier schuin naar de band toe. De buitenkant van de rail blijft 0,24 m vrij van de band van het plantsoen. Er is geen draad bijgekomen.
+- **Aannames (C):** het einde op X −43, het doorgetrokken deel voorbij X −179 en de rijen keien langs dit spoor, die de regel van de stadstram volgen.
+- **Datering:** de tekening is van 28 februari 1935 of 1936; het jaartal is op de scan niet zeker te lezen. Is het 1936, dan zijn 809779 en F97122 later gemaakt
+  dan RAN opgeeft (1935). Zie [E4.1](boom/E_omgeving/E4_tram/E4.1_sporen_en_bovenleiding.md).
+- **Omvang:** 476 driehoeken: 192 voor de rails en 284 voor de keien eromheen (budget 1.000).
+
 ### #140 · Haltepalen en borden bij de tramhalte (Claude Code, 23-12-2026)
 
 Op de twee eilandjes staan nu de haltepalen van lijn 1 en het witte zuiltje. Bij deze taak hoort geen tekening: de foto's GN5835 (1935), GN5834 (1938),

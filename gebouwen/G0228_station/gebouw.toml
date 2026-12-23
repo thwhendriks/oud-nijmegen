@@ -2392,6 +2392,40 @@ begin_m = [-57.93, -6.39]
 richting_graden = -33.85
 stukken = [["boog", 40.37, -11.53], ["boog", 95.43, 11.71], ["recht", 16.63], ["boog", 86.12, 11.29], ["boog", 48.41, -11.13]]
 
+# Het eindpunt van de Maas-Buurtspoorweg, langs de stadskant van het zuidplantsoen. Eigen spoorwijdte en geen
+# rijdraad: de M.B.S. reed met stoom en diesel. De spandraden van de stadstram slaan deze sporen over.
+[[omgeving.sporen]]
+naam = "M.B.S., eindpunt bij het wachtlokaal"
+bronnen = ["M.B.S.-tekening Van Diemerbroekstraat, 1:1000 (maas-buurtspoorweg.nl)", "HUA beeldbank 809779", "F58063"]
+methode = """
+De tekening geeft het verloop: langs de band van het zuidplantsoen, met het einde bij de oostpunt. De maten komen van
+809779, waar de rails om de 0,25 m zijn gevolgd: rest 0,03 m, hoogstens 0,08 m. F58063 legt het spoor 1,5 m
+dichter bij het station, maar het gras van het plantsoen ook 1,1 m. De afstand tot het gras, 3,2 en 3,6 m, klopt
+daarmee op 0,4 m. Spoorwijdte 1,00 m op 809779 en volgens maas-buurtspoorweg.nl. Het einde (C) ligt waar de rails op de
+foto vervagen. Voorbij X = -179 doorgetrokken (C).
+"""
+betrouwbaarheid = "B"
+spoorwijdte_m = 1.0
+rijdraad = false
+begin_m = [-182.4, -48.6]
+richting_graden = 0.0
+stukken = [["recht", 69.8], ["boog", 211.1, 4.16], ["recht", 19.3], ["boog", 97.0, -4.16], ["recht", 28.0]]
+
+[[omgeving.sporen]]
+naam = "M.B.S., omloopspoor in de Van Diemerbroeckstraat"
+bronnen = ["M.B.S.-tekening Van Diemerbroekstraat, 1:1000 (maas-buurtspoorweg.nl)", "HUA beeldbank 809779"]
+methode = """
+Het begin van het omloopspoor. Rails gevolgd op 809779 van X = -164 tot -179: rest 0,01 m. Op de tekening begint de wissel
+ongeveer 24 m dichter bij het plantsoen; de foto telt, want die toont wat er lag. De eerste 5 m valt samen met het
+andere spoor en is teruggerekend uit de boog (C). Voorbij X = -179 recht doorgetrokken (C).
+"""
+betrouwbaarheid = "B"
+spoorwijdte_m = 1.0
+rijdraad = false
+begin_m = [-159.0, -48.6]
+richting_graden = 180.0
+stukken = [["boog", 57.7, 10.38], ["boog", 140.0, -3.98], ["recht", 3.4]]
+
 # E5 Straatmeubilair. De lichtmast op het voorplein staat bij lantaarns hierboven, omdat daar een spandraad aan hangt.
 [omgeving.straatmeubilair]
 bronnen = ["HUA beeldbank 809779", "F58063", "GN8177", "GN5833", "F97122", "F93152"]
