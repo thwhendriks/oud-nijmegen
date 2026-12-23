@@ -27,6 +27,7 @@ tweede, bredere tunnel voor de bagage, met een liftopening in het perron.
 |---|---|---|---|
 | RAN F65728 | 1894 | het hek en de zijtrap van dichtbij | vorm van de hoeken en de schoor; camera geijkt (restfout 8,4 van 3204 px) |
 | HUA-beeldbank 154648 | 1918-1923 | de toegang vanaf de landkant: trap, tegelwand met affiches, reclamebord | tegelmaat, leuningen; camera geijkt (restfout 3,3 van 1691 px) |
+| HUA-beeldbank 809779 | 1930-1940 | de sporen van boven | de lichtkap van 3217 staat er niet meer |
 | RAN GN166 | 1944 | het hek na het bombardement | alleen of het hek er nog stond; het ijzerwerk is verbogen |
 
 ## Wat we weten
@@ -61,6 +62,8 @@ liftopening staan er. Onder de sporen lopen beide tunnels door tot de rand van h
 
 ## Interpretatie
 
+- 3217 tekent een glazen lichtkap boven de tunnels, tussen spoor 2 en 3 (x −0,97 tot 9,30, y 44,80 tot 46,58). Op luchtfoto 809779
+  (1930-1940) ligt daar alleen ballast. Hij is in het peiljaar dus weg en niet gebouwd (B).
 - Het ruitpatroon op 3219 en 3220 zijn de tegels van de foto; de gegoten ramen van 3195 zitten in de perronmuur, boven de tunnels.
 - Onder de sporen lopen tegels, plint en plafond door zoals 3220 MM ze tot de perronmuur tekent (C).
 - Het plateau van de lift ligt op vloerhoogte, van houten delen (C). De wanden van de bagagetunnel zijn van baksteen (C).
@@ -80,7 +83,5 @@ liftopening staan er. Onder de sporen lopen beide tunnels door tot de rand van h
 ## Open vragen
 
 - Welke reclame en affiches hingen er in 1935-1939? Het Driessen-bord van 1918-1923 is een optie, nagetekend en niet als foto.
-- 3217 tekent een smalle strook boven de tunnel tussen spoor 2 en 3 (x −0,97 tot 9,30, y 44,80 tot 46,58), mogelijk een lichtkap. Op
-  geen foto gezien, niet gebouwd.
 - 959-3195 noemt één raam "In den Tunneltoegang" van 2,525 x 1,255 m. Op 3219 en 3220 is er geen plek voor te vinden; niet gebouwd.
 - 3217 versmalt de bagagetunnel bij y ca. 36,6 tot x 8,97; 3219 loopt daar niet door. Nakijken bij C5.

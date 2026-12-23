@@ -2318,6 +2318,7 @@ ballast_op_m = -0.32
 y_achter_m = 75.5
 zuid_x_m = [-195.0, -101.3]        # ten zuiden van de keermuur ligt ook aan de landkant spoor
 midden_y_m = 28.0                  # onder het perron
+tunnel_m = [[-42.0, 12.5, 18.5, 28.0], [-0.9, 12.5, 28.0, 36.66]]      # geen grond waar de tunneltoegang en de tunnels liggen (C4): [x van, tot, y van, tot]
 land_m = [[112.2, 29.414, 0.55], [185.0, 29.414, 0.40], [185.0, 30.25, 0.40], [193.75, 30.97, 0.25], [205.15, 31.94, -0.05], [226.2, 33.73, -0.05], [235.0, 34.48, -0.05]]
 
 [omgeving.tramhuisje]

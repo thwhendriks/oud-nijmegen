@@ -87,4 +87,5 @@ wisselstang naar de lantaarn. Toets: `hulp/perron_scans.toml`, bladen `sporen_32
 - **Voor Tim:** het model houdt de zuidelijke koppen van 1893 aan (3216). Moeten de perrons en het overpad naar de toestand van na
   1902, ca. 21 m verder naar het zuiden? Dat raakt C2, C3 en C5.
 - De loods aan de landkant en de rest van het emplacement (voorbij spoor 5) hebben nog geen issue.
-- De lichtkap boven de tunnel, tussen spoor 2 en 3 (3217, x −0,97 tot 9,30), hoort bij C4.
+- De lichtkap boven de tunnel, tussen spoor 2 en 3 (3217, x −0,97 tot 9,30), staat op luchtfoto 809779 niet meer: daar ligt ballast.
+  Hij is niet gebouwd, zie C4.

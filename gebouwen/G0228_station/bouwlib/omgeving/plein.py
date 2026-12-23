@@ -36,6 +36,18 @@ def _dek(B, materiaal, lijn, z):
     B.vlak(materiaal, [(x, y, k) for (x, y), k in zip(lijn, hoogten)])
 
 
+def _dek_met_gaten(B, materiaal, x0, x1, y0, y1, gaten, z):
+    """Een rechthoekig dek met rechthoekige gaten [x van, tot, y van, tot], in stroken langs x."""
+    ys = sorted({y0, y1, *(min(max(q, y0), y1) for g in gaten for q in g[2:])})
+    for ya, yb in zip(ys, ys[1:]):
+        x = x0
+        for a, b in sorted((g[0], g[1]) for g in gaten if g[2] < yb - 1e-6 and g[3] > ya + 1e-6):
+            if a > x:
+                _dek(B, materiaal, [(x, ya), (a, ya), (a, yb), (x, yb)], z)
+            x = max(x, b)
+        _dek(B, materiaal, [(x, ya), (x1, ya), (x1, yb), (x, yb)], z)
+
+
 def _opstand(B, p, q, h, weg=0.0, h_eind=None):
     k = h if h_eind is None else h_eind
     B.vlak("bandvoet", [(*p, 0), (*q, 0), (*q, k), (*p, h)])
@@ -141,10 +153,10 @@ def _spoorterrein(B, G, x0, x1, y_voor, y0):
     for a, b in ((za, x0), (x1, nb)):
         _dek(B, "perron", [(a, y_voor), (b, y_voor), (b, y0), (a, y0)], 0)
     _dek(B, "perron", [(za, y0), (zb, y0), (zb, achter), (za, achter)], laag)
-    _dek(B, "perron", [(zb, midden), (na, midden), (na, achter), (zb, achter)], laag)
+    _dek_met_gaten(B, "perron", zb, na, midden, achter, t["tunnel_m"], laag)
     _dek(B, "perron", [*((x, y) for x, y, _ in land), (nb, achter), (na, achter)], laag)
     B.vlak("perron", [(zb, y0, laag), (za, y0, laag), (za, y0, 0), (zb, y0, 0)])
-    _dek(B, "perron", [(zb, y0), (na, y0), (na, midden), (zb, midden)], 0)
+    _dek_met_gaten(B, "perron", zb, na, y0, midden, t["tunnel_m"], 0)
     for (xa, ya, ha), (xb, yb, hb) in zip(land, land[1:]):
         B.vlak("perron", [(xa, y0, 0), (xb, yb, hb), (xa, ya, ha)])
         if xb > xa:
