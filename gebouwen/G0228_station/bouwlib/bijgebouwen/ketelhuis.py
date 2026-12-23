@@ -526,8 +526,10 @@ def _luik(B, st, r):
 VOLUUT = (1.08, 1.0, 0.95, 0.93, 0.93, 0.93, 0.93, 0.75, 0.52, 0.42, 0.30)
 
 
-def _voluut(B, st, u, z, r, s):
-    """Het uitgezaagde einde van het bord: een band die onderlangs en over de top naar binnen draait, met een blad bij de aanzet."""
+def _voluut(B, st, u, z, r, s, voet=0.9):
+    """Het uitgezaagde einde van het bord: een band die onderlangs en over de top naar binnen draait, met een blad bij de aanzet.
+
+    voet = waar de onderlijsten eindigen, in stralen voor het hart; het blad schuift mee."""
     n = 3 if gw.fijn(B) else 1                         # stappen per 45 graden
     hoog, laag, rug = 0.030, 0.006, -0.05
 
@@ -569,6 +571,7 @@ def _voluut(B, st, u, z, r, s):
     # de aanzet uit het bord, en het blad op de plek waar de band de onderlijst verlaat
     vl([p(-1.08, 0, hoog), p(-binnen(0), 0, hoog), p(-0.55, 1.05, laag), p(-1.45, 1.0, laag)])
     blad = [(-2.25, 1.25), (-1.45, 0.45), (-1.02, -0.30), (-1.08, 0.05), (-1.30, 0.60), (-1.60, 1.15), (-1.90, 1.38), (-2.10, 1.36)]
+    blad = [(x + 0.9 - voet, y) for x, y in blad]
     vl([p(x, y, 0.045) for x, y in blad])
     for (xa, ya), (xb, yb) in zip(blad, blad[1:] + blad[:1]):
         vl([p(xa, ya, -0.10), p(xb, yb, -0.10), p(xb, yb, 0.045), p(xa, ya, 0.045)])
@@ -589,20 +592,23 @@ def _windveer(B, st, van, tot, stroken, krul=None):
     if B.detail < 2 or not gw.fijn(B):                 # in het webmodel een bord met een lijst erboven
         stroken = [stroken[0], [stroken[1][0], stroken[-1][1], 0.0]]
     bord = len(stroken) // 2
+    voet = krul[3] if krul is not None and len(krul) > 3 else 0.9
     for i, (h0, h1, e) in enumerate(stroken):
         # de bovenste lijst loopt tot boven het hart van de voluut, het bord gaat erin over en de onderste lijsten lopen ertegen
-        f = 0.0 if i < bord else 0.6 if i == bord else 0.9
+        f = 0.0 if i < bord else 0.6 if i == bord else voet
         eind = ub if krul is None else krul[0] - s * krul[2] * f
         p = [(ua, za - h1), (eind, dakz(eind) - h1), (eind, dakz(eind) - h0), (ua, za - h0)]
         if s < 0:
             p = [p[1], p[0], p[3], p[2]]
         B.hex(VERF, [st.p(u, z, -0.02 if i == 0 else e - 0.05) for u, z in p], [st.p(u, z, e) for u, z in p], rug=False)
     if krul is not None:
-        _voluut(B, st, *krul, s)
+        _voluut(B, st, *krul[:3], s, voet)
 
 
-def _leien(B, hoog, laag, y0, y1, wip):
-    """Dakvlak tussen de lijnen hoog en laag, beide (x, z). Langs de windveren lopen de leien over een smalle strook omhoog."""
+def _leien(B, hoog, laag, y0, y1, wip, kops=(0.45, 0.2)):
+    """Dakvlak tussen de lijnen hoog en laag, beide (x, z). Langs de windveren lopen de leien over een smalle strook omhoog.
+
+    kops = lengte en diepte van het plankje dat de kopse kant boven de voluut dichtzet."""
     (xa, za), (xb, zb) = hoog, laag
     if B.detail < 1:
         dk.dakvlak(B, [(xa, y0, za), (xa, y1, za), (xb, y1, zb), (xb, y0, zb)])
@@ -613,6 +619,12 @@ def _leien(B, hoog, laag, y0, y1, wip):
         if ha or hb:                                   # het open einde bij de goot, dichtgezet met een plankje
             v = [(xb, a, zb - 0.08), (xb, b, zb - 0.08), (xb, b, zb + hb), (xb, a, zb + ha)]
             B.vlak(VERF, v if xb > xa else v[::-1])
+            y = a + 0.01 if ha else b - 0.01           # en de kopse kant ervan, boven de voluut
+            lang, diep = kops
+            xc = xb - math.copysign(lang, xb - xa)
+            zc = zb + (za - zb) * (xb - xc) / (xb - xa)
+            v = [(xc, y, zc - diep), (xb, y, zb - diep), (xb, y, zb + h), (xc, y, zc + h)]
+            B.vlak(VERF, v if (xb > xc) == bool(ha) else v[::-1])
 
 
 def dak(B, d):
@@ -695,7 +707,7 @@ def dakruiter(B, d):
     zt = nz - tg * half                                # onderkant van het dak op de wand
     z0 = _dak_z(d, nx + half)
     for s in (-1, 1):
-        _leien(B, (nx, nz), (nx + s * ov, nz - tg * ov), d0, d1, r["wip_m"])
+        _leien(B, (nx, nz), (nx + s * ov, nz - tg * ov), d0, d1, r["wip_m"], (0.2, 0.1))
     lang = [Stelsel((nx + s * half, 0, 0), n) for s, n in ((-1, LINKS), (1, RECHTS))]
     kop = [Stelsel((0, y0, 0), VOOR), Stelsel((0, y1, 0), ACHTER)]
     for st in lang:
@@ -749,11 +761,11 @@ def dakruiter(B, d):
                 xa, xb = m + s * xa, m + s * xb
                 v = [st.p(xa, rand(xa, onder)), st.p(xb, rand(xb, onder)), st.p(xb, rand(xb, boven)), st.p(xa, rand(xa, boven))]
                 B.vlak(VERF, v if s > 0 else v[::-1])
-    ku, kz, kr = r["krul_m"]
+    ku, kz, kr, voet = r["krul_m"]
     for st, y in ((Stelsel((0, d0, 0), VOOR), d0), (Stelsel((0, d1, 0), ACHTER), d1)):
         m = st.u.x * nx
         for s in (-1, 1):
-            _windveer(B, st, (m, nz), (m + s * ov, nz - tg * ov), r["windveer_m"], (m + s * ku, kz, kr))
+            _windveer(B, st, (m, nz), (m + s * ov, nz - tg * ov), r["windveer_m"], (m + s * ku, kz, kr, voet))
 
 
 # ---------------------------------------------------------------- W.C., kolenbergplaats en doorgang

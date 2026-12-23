@@ -1346,7 +1346,8 @@ hoog: van de voorgevel gaat 0,07 m af, van de zijgevels 0,12 m. Daarna kloppen p
 0,03 m. De plattegrond is ten noorden van het gebouw 3 tot 5% te kort; daar gaan het maatcijfer 2,00 en de perrongevel voor.
 
 **Kleine onderdelen.** De windveren eindigen in een uitgezaagde voluut, nagetekend op 10x vergroting en als één patroon gebruikt voor alle
-hoeken, de aanbouw, de dakruiter en het W.C.-huisje. De leien lopen langs de windveren over 0,20 m op, zoals in de zijaanzichten te zien is.
+hoeken, de aanbouw, de dakruiter en het W.C.-huisje. Bij de laatste controle, op 16x vergroting, zat de voluut van de dakruiter nog 0,09 m te
+ver naar buiten en 0,06 m te hoog; die is verplaatst. Achter de voluten zat een open kier onder de leien, daar zit nu een plankje. De leien lopen langs de windveren over 0,20 m op, zoals in de zijaanzichten te zien is.
 Klossen onder de gooteinden, gekruiste roosters in de plint en de planken van de schutting volgen het blad.
 
 **Aangepast aan de foto's van 1930-1940.** De tekening zegt niets over kleur. Op 809779 en 161887 zijn de windveren niet wit: grijswaarde 96 tot
@@ -1361,8 +1362,12 @@ geeft het model dezelfde donkere band onder de windveren als de foto. Het overst
 **Grens met C6.2.** De lage muur met spijlenhek langs het talud en de poort bij X 98,5 staan op 959-3218 en 959-3222 en horen bij C6.2. Dit
 onderdeel bouwt alleen wat op 959-3215 staat: tot en met de perronmuur van het kolenpark (X 112,11).
 
-**Toets.** Volledige bouw zonder fouten. Detail 0: 242 driehoeken, detail 1: 6.417, detail 2: 15.227, webmodel: 6.819 (budget 15.000), met de
-oude schoorsteen erbij. Het douanegebouw is punt voor punt gelijk gebleven.
+**Toets.** Volledige bouw zonder fouten. Detail 0: 242 driehoeken, detail 1: 6.437, detail 2: 15.259, webmodel: 6.839 (budget 15.000), met de
+oude schoorsteen erbij. Het douanegebouw is punt voor punt gelijk aan dat van #63.
+
+**Naden met de perronkap (C).** Een proefbouw met de tak van C1.5 past: de ijzeren ligger komt op X 95 en 105 precies boven de console uit. De
+consoles zijn daarbij opnieuw gemeten: gemiddeld 0,22 m breed op zes plekken (959-3213 en 959-3215), eerst 0,20 m; bij #63 en #64 is dat ook
+aangepast. De perronkap heeft zelf nog stenen consoles in haar lijst `steen_x_m`; die moet leeg zodra #64 en #65 zijn samengevoegd.
 
 **Open.** Op beide luchtfoto's staat ten noorden van het kolenpark (X ca. 117 tot 133, Y ca. 24,5 tot 29) een langwerpig gebouw van 3,5 tot 4 m
 hoog dat op geen blad en in geen issue voorkomt; niet gebouwd. Tussen X 106,42 en 109,22 is de perronmuur open tot de sokkel van de schoorsteen
