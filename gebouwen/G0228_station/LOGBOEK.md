@@ -2273,3 +2273,47 @@ kolommen zijn nog gladde palen (#31).
 
 **Grootte.** De lage kap telt in het webmodel 35.074 driehoeken, met een budget van 40.000. Het nieuwe middenperron voegt er 10.834
 toe. Samen komt het webmodel op 311.575, tegen 265.667 na #29. De grens van 200.000 was op `main` (249.827) al overschreden. De proef met de three.js-kijker is na deze ronde nog niet gedaan.
+
+### #45 · Dak en schoorstenen van het zuidelijke hoekgebouw (Claude Code, 23-12-2026)
+
+Het dak is opnieuw gebouwd naar 959-3207, 3208, 3205 en 3204: twee lange dakvlakken van de goot tot de nok, een schild aan plein
+en perron dat halverwege ophoudt, en een nok die doorloopt tot tegen beide topgevels. De code (`hoekdak()`, `kraagschoorsteen()`)
+is ook voor het noordelijke hoekgebouw bedoeld; dat houdt tot #88 zijn oude dak.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Nok | 18,3 m | leien tot 18,0 m, loden afdekking tot 18,25 m | 3207, 3208; F33189 |
+| Lange dakvlakken | 47 graden, over de goot heen | 50 graden, achter een bakgoot | 3205, 3208 |
+| Dakhuis en dak | wangen van baksteen | nok en dakrand (15,9 m) lopen door; wangen van leien | 3207; F33189, 809779 |
+| Schoorsteen zuidkant | recht blok tot 19,5 m | stam, stenen kraag met punten, twee kanalen, top 18,9 m | 3207; GN8177, 809779 |
+| Schoorsteen op de nok | geen | aan de pleinkant, top 20,2 m | 3207; F33189, 809779 |
+| Dakkapellen | zes piramidedakjes, ook een grote aan de vleugelzijde | vijf met ingezwenkt spits; de grote alleen aan de zuidkant | 3204, 3205, 3207 |
+| Kam | zaagtanden | geen | F33189, F91745, GN8177 |
+
+**Nok 18,0 of 18,3 m?** Allebei: de leien eindigen op 18,0 m, de afdekking komt daar 0,25 m boven. Ronde 12 mat de bovenkant op GN8177.
+
+**Waar de foto voorgaat.** 3207 tekent een kam op de nok. Op F33189 (1935), F91745 en, op het noordelijke hoekgebouw, GN8177 is de
+nok glad, terwijl de kam op de vleugels daar wel te zien is. Het model volgt de foto's.
+
+**Correctie op het issue.** De schoorsteen aan de zuidkant is 18,9 m hoog, niet 18,4-18,5 m. Op 3207 steekt hij 0,88 m boven de leien
+van de nok uit. De luchtfoto geeft ca. 19,2 m.
+
+**Twee fouten van eerder hersteld.** De gevel aan de vleugelzijde stond boven het vleugeldak dubbel. De gootlijsten van de vier
+gevels sloten op de hoeken niet aan; het te grote dak verborg dat.
+
+**Camera's.** HUA 809779 en F33189 zijn op dit hoekgebouw apart geijkt; de rest is meestal ca. 0,15 m en hoogstens ca. 0,3 m. De
+hoogten van de nok, de dakrand, de schoorsteen op de nok en zijn witte band komen op F33189 binnen 0,15 m op de tekening uit. Opzij
+staat die schoorsteen in de overlay ca. 0,2 m links van de foto; dat valt binnen de rest.
+
+**Toets.** Modellijnen over 3204, 3205, 3207, 3208, 809779 en F33189. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2
+bouwen. Station 316.409 driehoeken (na #44: 313.462). Webversie 190.744 (was 190.077): 667 erbij, budget 1.000. Het webmodel in
+`voorbeeld/` is niet opnieuw gebakken.
+
+**Gewijzigd buiten de bestanden van het issue.** `bouwlib/materialen.py`: donker verweerd lood voor de nokafdekking.
+
+**Wat nog niet klopt**
+- De topgevels staan in het model steiler en hoger tegen het dak dan op 3205 en F33189, met een te breed torentje
+  (A7.1, F5). Issue #54 is gesloten, dus hier is nog geen open taak voor.
+- Het leien dakje tussen de toren en dit dak ontbreekt (3204, 3205; #58).
+- De makelaar op de dakkapellen is 0,25 m te hoog en de kleine horen één paar krullen te hebben (F2, #51).
+- Het materiaal van de schoorsteenkop en van de lichte voet op de nok is een aanname (C).

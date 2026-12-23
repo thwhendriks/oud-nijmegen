@@ -564,8 +564,12 @@ diepte_m = 14.9
 hoogte_vloer_m = 0.75
 hoogte_band_m = 6.05
 hoogte_goot_m = 12.0
-hoogte_nok_m = 18.3
-dakhelling_graden = 65
+hoogte_nok_m = 18.0
+dakhelling_graden = 60.7
+# A7.6. Bovenkant van de leien op de nok: 959-3207 (6,0 m boven de goot) en doorsnede PR op 959-3208 (17,9 m boven de grond). A.
+# De loden afdekking komt daar nog 0,25 m bovenop; dat is de 18,3 m van ronde 12 (GN8177). dakhelling_graden geldt voor
+# de schilden aan plein en perron. De voet van het dak: afstand uit de as (3205), diepte achter de gevel (3207), hoogte. B.
+dak = { voet_half_m = 5.0, voet_diepte_m = 0.42, voet_hoogte_m = 12.05, knik_diepte_m = 2.57, nokafdekking_m = 0.25 }
 assen_voor_m = [-56.03, -52.74, -49.45]
 assen_zij_diepte_m = [3.2, 7.7, 12.3]
 # Zuidelijke eindgevel (959-3207, 80,8 px/m): beneden drie vensters; boven alleen het middelste venster,
@@ -573,7 +577,11 @@ assen_zij_diepte_m = [3.2, 7.7, 12.3]
 eind_begane_grond = ["raam", "raam", "raam"]
 eind_verdieping = ["blind", true, "blind"]
 dakkapel_zij_groot_diepte_m = 7.5
-dakkapellen_zij_diepte_m = [5.4, 10.0]
+dakkapellen_zij_diepte_m = [5.25, 9.9]
+# Dakkapellen: breedte en raam 959-3207, hoogte 3207 en 3205, voorsprong uit het dak 3205 (bevestigd op 3208). B.
+# De grote staat alleen aan de zuidkant, de kleine aan beide kanten (3204, 3205).
+dakkapel_groot = { onder_m = 12.69, hoog_m = 1.22, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
+dakkapel_klein = { onder_m = 15.28, hoog_m = 0.98, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15 }
 traveeen_voor = 3
 traveeen_zij = 3
 raam_breedte_m = 1.6
@@ -593,7 +601,12 @@ topgevel_hoogte_m = 19.4
 topgevel_pinakel_m = 21.4
 topgevel_opening = { breedte_m = 0.9, dorpel_m = 12.9, boven_m = 16.8 }
 topgevel_nissen = [[0.95, 0.65, 16.15]]
-schoorstenen = [[-57.0, 12.0, 14.0, 19.5]]
+# A7.6. Hoogten en maten langs de gevel: 959-3207 (B). Plaats en maat haaks op de gevel: HUA 809779 (B). Vorm van kraag,
+# punten en kop: 959-3207 en de gelijke schoorsteen van het noordelijke hoekgebouw op GN8177 (A).
+schoorstenen = [
+  { x_m = -57.4, y_m = 11.96, voet_m = 11.95, stam_m = [0.58, 0.84], schacht_m = [0.46, 0.72], kanalen = 2, kraag_m = [15.75, 16.12], punten_m = 0.26, kop_m = [18.5, 18.88], banden_m = [12.32, 13.16, 14.06, 14.92, 16.83, 17.68], band_hoogte_m = 0.18 },
+  { x_m = -52.74, y_m = 4.15, voet_m = 17.3, stam = "zink", stam_m = [0.54, 0.58], schacht_m = [0.52, 0.56], kanalen = 1, kraag_m = [18.29, 18.29], punten_m = 0.18, kop_m = [19.88, 20.2], banden_m = [18.96], band_hoogte_m = 0.2 },
+]
 toren = { x_m = -46.1, y_m = 2.6, straal_m = 1.5, hoogte_kraag_m = 15.2, hoogte_goot_m = 16.0, hoogte_spits_m = 24.5, hoogte_top_m = 26.8 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3208", "HUAbeeldbank-809779", "F33007"]
 methode = """

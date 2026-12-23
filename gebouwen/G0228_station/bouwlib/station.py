@@ -34,6 +34,71 @@ def schoorsteen(B, x, y, z0, z1, b=0.75, d=0.6):
         B.doos("roet", x - b / 4, y - d / 4, z1 + 0.15, x + b / 4, y + d / 4, z1 + 0.45)
 
 
+def kraagschoorsteen(B, x, y, z0, m):
+    """Schoorsteen van de hoekgebouwen naar 959-3207: een vierkante stam, een stenen kraag en een smallere schacht
+    met afgeschuinde hoeken. Op de kraag staan stenen punten in de hoeken en tussen de rookkanalen (GN8177).
+
+    m: stam en schacht als [maat in x, maat in y], kraag [onder, boven], punten (hoogte), kop [onder, boven],
+    kanalen (aantal naast elkaar in y), banden (onderkant van elke speklaag). Zijn onder en boven van de kraag
+    gelijk, dan staat de schacht zonder kraag op de stam.
+    """
+    if B.detail < 1:
+        return
+    (sx, sy), (bx, by) = m["stam_m"], m["schacht_m"]
+    zk, zs = m["kraag_m"]
+    ka, kb = m["kop_m"]
+    n, h = m["kanalen"], m["band_hoogte_m"]
+
+    def blok(mat, a, b, za, zb):
+        B.doos(mat, x - a / 2, y - b / 2, za, x + a / 2, y + b / 2, zb)
+
+    blok(m.get("stam", "baksteen"), sx, sy, z0, zk)
+    if zs > zk:
+        blok("natuursteen", sx + 0.06, sy + 0.06, zk, zk + 0.12)
+        blok("natuursteen", sx + 0.14, sy + 0.14, zk + 0.12, zs)
+    else:
+        B.vlak("natuursteen", [(x + a * sx / 2, y + b * sy / 2, zs) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    w = by / n
+    c = 0.29 * min(bx, w)
+
+    def omtrek(yc, op=0.0):
+        a, b, k = bx / 2 + op, w / 2 + op, c + 0.4 * op
+        return [(x - a, yc - b + k), (x - a + k, yc - b), (x + a - k, yc - b), (x + a, yc - b + k),
+                (x + a, yc + b - k), (x + a - k, yc + b), (x - a + k, yc + b), (x - a, yc + b - k)]
+
+    def schacht(mat, yc, za, zb, op=0.0, op2=None, dicht=False):
+        o, q = omtrek(yc, op), omtrek(yc, op if op2 is None else op2)
+        for i in range(8):
+            j = (i + 1) % 8
+            B.vlak(mat, [(*o[i], za), (*o[j], za), (*q[j], zb), (*q[i], zb)])
+        if dicht:
+            B.vlak(mat, [(*v, zb) for v in q])
+
+    for i in range(n):
+        yc = y + (i - (n - 1) / 2) * w
+        schacht("baksteen", yc, zs, ka)
+        for z in m["banden_m"]:
+            if z > zs:
+                schacht("natuursteen", yc, z, z + h, 0.012)
+        # kop: een uitstekende rand, een holle hals en een dekplaat, op de foto's zwart van het roet
+        schacht("steen_zwart", yc, ka, ka + 0.07, 0.07)
+        B.vlak("steen_zwart", [(*v, ka + 0.07) for v in omtrek(yc, 0.07)])
+        schacht("steen_zwart", yc, ka + 0.07, kb - 0.07, 0.0, 0.035)
+        schacht("steen_zwart", yc, kb - 0.07, kb, 0.05, dicht=True)
+        B.vlak("roet", [(x + a * bx * 0.28, yc + b * w * 0.28, kb + 0.004) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        # punten op de kraag, tegen de afgeschuinde hoeken
+        for a in (-1, 1):
+            for b in (-1, 1):
+                hoek = Vector((x + a * bx / 2, yc + b * w / 2, zs))
+                p, q = hoek - Vector((0, b * c, 0)), hoek - Vector((a * c, 0, 0))
+                top = (p + q) / 2 + Z * m["punten_m"]
+                for v in ([hoek, p, top], [q, hoek, top]):
+                    B.vlak("natuursteen", v if a * b < 0 else v[::-1])
+    for z in m["banden_m"]:
+        if z0 < z < zk:
+            blok("natuursteen", sx + 0.03, sy + 0.03, z, z + h)
+
+
 def topgevel(B, st, uc, breedte, z_voet, z_top, raam=None, banden=(), mat="baksteen",
              top_breedte=0.5, trappen=False, extra=(), trap_h=0.55, aanzet=None, schouder=None):
     """F5. Verticale kanten tot de aanzet, dan rechte deklijsten. Alleen D1/D2 vragen treden."""
@@ -155,8 +220,11 @@ def _sieranker(B, st, u, z, r):
             B.staaf(m, p, q, 0.014)
 
 
-def _dakhuis(B, st, uc, deel, z0, dak_begin, dak_diepte, dak_nok):
-    """F5 op de vleugels en hoekgebouwen. De wangen sluiten aan op het hoofddak."""
+def _dakhuis(B, st, uc, deel, z0, dak_begin, dak_diepte, dak_nok, kap_voet=None):
+    """F5 op de vleugels en hoekgebouwen. De wangen sluiten aan op het hoofddak.
+
+    kap_voet: hoogte van de dakrand als het dakhuis onder de doorlopende nok van een hoekgebouw ligt (A7.6). Zijn
+    dak ligt dan in het vlak van de lange schilden en de wangen zijn van leien (GN8177, F33189, HUA 809779)."""
     breed, za = deel["topgevel_breedte_m"], deel["topgevel_aanzet_m"]
     op = deel["topgevel_opening"]
     # Op 3207 loopt de nok vrijwel horizontaal tot tegen de voet van het torentje.
@@ -177,12 +245,22 @@ def _dakhuis(B, st, uc, deel, z0, dak_begin, dak_diepte, dak_nok):
     # met de nok meelopen, zodat de vier hoekpunten van elk schild in één vlak liggen.
     voor = zt - 0.12
     goot = za - (0.45 if hoek else 0.1)
+    if kap_voet is not None:
+        voor, goot = dak_nok, kap_voet
     achter = goot + dak_nok - voor
     for s in (-1, 1):
         u = uc + s * half
+        if kap_voet is not None:
+            zo = z0 - 0.15          # tot onder de bodem van de bakgoot
+            zij = [st.p(u, zo, -0.3), st.p(u, zo, -dak_diepte), st.p(u, goot, -dak_diepte), st.p(u, goot, -0.3)]
+            B.vlak("lei", zij if s > 0 else zij[::-1])
+            if B.detail >= 1:       # zinken gootje langs de dakrand
+                B.sdoos(st, "zink", *sorted((u, u + s * 0.1)), goot - 0.06, goot + 0.08, -dak_diepte, -0.3, rug=True)
         wang = [st.p(u, z0), st.p(u, z0, -dak_diepte), st.p(u, achter, -dak_diepte), st.p(u, goot)]
-        B.vlak("baksteen", wang if s > 0 else wang[::-1])
-        lei = [wang[-1], wang[-2], st.p(uc, dak_nok, -dak_diepte), st.p(uc, voor)]
+        muur = wang if kap_voet is None else [st.p(u, zo), st.p(u, zo, -0.3), st.p(u, goot, -0.3), wang[3]]
+        B.vlak("baksteen", muur if s > 0 else muur[::-1])
+        begin = 0 if kap_voet is None else -0.29        # het doorlopende dak begint achter de topgevel
+        lei = [st.p(u, goot, begin), wang[-2], st.p(uc, dak_nok, -dak_diepte), st.p(uc, voor, begin)]
         B.vlak("lei", lei if s > 0 else lei[::-1])
         # Kop en rug van het uitstekende metselwerk langs de schuine lijst.
         rug = [st.p(u, za, -0.3), st.p(uc + s * voet / 2, zt, -0.3),
@@ -494,7 +572,53 @@ def vleugel(B, w, naam, spits):
 
 # ------------------------------------------------------------ hoekgebouwen
 
-def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
+def hoekdak(B, p, xm):
+    """Dak van een hoekgebouw (959-3204, -3205, -3207, -3208). Geeft de hoogte van de dakrand van het bovendak.
+
+    De lange schilden lopen in één vlak van de goot tot de nok. Voor en achter ligt een schild dat ophoudt waar de
+    kap even breed is als het dakhuis; daarboven lopen nok en lange schilden door tot tegen de topgevels."""
+    d, zn, half = p["dak"], p["hoogte_nok_m"], p["topgevel_breedte_m"] / 2
+    x0, x1, zg = p["x_links_m"], p["x_rechts_m"], p["hoogte_goot_m"]
+    y0 = p["y_voorgevel_m"]
+    y1 = y0 + p["diepte_m"]
+    v, a, zv, k = d["voet_half_m"], d["voet_diepte_m"], d["voet_hoogte_m"], d["knik_diepte_m"]
+    zk = zn - half * (zn - zv) / v
+    vlak = middenbouw_dak._dakvlak
+    for s in (-1, 1):
+        def q(u, y, z):
+            return Vector((xm + s * u, y, z))
+        vlak(B, "lei", [q(v, y0 + a, zv), q(half, y0 + k, zk), q(half, y1 - k, zk), q(v, y1 - a, zv)])
+        vlak(B, "lei", [q(half, y0 + k, zk), q(0, y0 + k, zn), q(0, y1 - k, zn), q(half, y1 - k, zk)])
+        for ya, yk in ((y0 + a, y0 + k), (y1 - a, y1 - k)):
+            vlak(B, "lei", [q(v, ya, zv), q(half, ya, zv), q(half, yk, zk)])
+    if B.detail < 1:
+        return zk
+    # bakgoot tussen de lijst en de voet van het dak
+    zb = zg - 0.12
+    buiten = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    binnen = [(xm - v, y0 + a), (xm + v, y0 + a), (xm + v, y1 - a), (xm - v, y1 - a)]
+    for i in range(4):
+        j = (i + 1) % 4
+        b0, b1, c0, c1 = buiten[i], buiten[j], binnen[i], binnen[j]
+        B.vlak("zink", [(*b0, zb), (*b1, zb), (*c1, zb), (*c0, zb)])
+        B.vlak("zink", [(*b1, zb), (*b0, zb), (*b0, zg), (*b1, zg)])
+        B.vlak("zink", [(*c0, zb), (*c1, zb), (*c1, zv), (*c0, zv)])
+        # hoekstuk van de gootlijst: de lijsten van de gevels lopen niet om de hoek door
+        s, u = (-1 if b0[0] == x0 else 1), (-1 if b0[1] == y0 else 1)
+        B.doos("zink", b0[0] - s * 0.01, b0[1] - u * 0.01, zg - 0.165, b0[0] + s * 0.305, b0[1] + u * 0.305, zg + 0.004)
+        B.doos("natuursteen", *b0, zg - 0.3, b0[0] + s * 0.18, b0[1] + u * 0.18, zg - 0.165)
+    # loden nokafdekking. 3207 tekent er een kam op; op GN8177, F33189 en F91745 staat die er niet meer. Kleur: op de
+    # luchtfoto licht de nok niet op zoals het zink, op GN8177 is hij zo donker als de leien; daarom "lood_donker".
+    t, h = (zn - zv) / v, d["nokafdekking_m"]
+    lijn = [(0.2, zn - 0.2 * t + 0.03), (0.05, zn + 0.03), (0.045, zn + h - 0.05), (0.0, zn + h)]
+    for s in (-1, 1):
+        for (u0, z0), (u1, z1) in zip(lijn, lijn[1:]):
+            pts = [Vector((xm + s * u, y, z)) for u, y, z in ((u0, y0 + 0.3, z0), (u0, y1 - 0.3, z0), (u1, y1 - 0.3, z1), (u1, y0 + 0.3, z1))]
+            vlak(B, "lood_donker", pts, Vector((s, 0, 0.1)))
+    return zk
+
+
+def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits):
     """Hoekgebouw van twee bouwlagen. vrij: -1 = de vrije eindgevel ligt links (zuid), +1 = rechts (noord)."""
     x0, x1, yv, dp = p["x_links_m"], p["x_rechts_m"], p["y_voorgevel_m"], p["diepte_m"]
     vl, zg, zn, zb = p["hoogte_vloer_m"], p["hoogte_goot_m"], p["hoogte_nok_m"], p["hoogte_band_m"]
@@ -519,19 +643,25 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
                 ops.append(dict(u=uc, b=b, z0=p["raam2_dorpel_m"], z1=p["raam2_geboorte_m"], boog=0.35, glas="glas", delen=2, kalf=[p["raam2_geboorte_m"] - 1.1]))
         return ops
 
-    # dak: schilddak met de nok haaks op de voorgevel
-    hz = math.degrees(math.atan((zn - zg) / ((x1 - x0) / 2 + 0.3 - 0.15)))
-    i_dak = B.merk()
-    (ins, insz), znok = schilddak(B, "lei", x0 - 0.3, x1 + 0.3, yv - 0.3, yv + dp + 0.3, zg, p["dakhelling_graden"], zn, helling_zij=hz)
-    xm = (x0 + x1) / 2
-    nokkam(B, (xm, yv - 0.3 + ins, znok), (xm, yv + dp + 0.3 - ins, znok))
+    av = p["assen_voor_m"]
+    if "dak" in p:
+        d = p["dak"]
+        i_dak, znok, diep = B.merk(), zn, d["knik_diepte_m"]
+        kap_voet = hoekdak(B, p, av[1])
+    else:
+        # het noordelijke hoekgebouw heeft tot A8.5 (#88) nog het oude schilddak
+        kap_voet = None
+        hz = math.degrees(math.atan((zn - zg) / ((x1 - x0) / 2 + 0.3 - 0.15)))
+        i_dak = B.merk()
+        (ins, insz), znok = schilddak(B, "lei", x0 - 0.3, x1 + 0.3, yv - 0.3, yv + dp + 0.3, zg, p["dakhelling_graden"], zn, helling_zij=hz)
+        diep, xm = ins - 0.3, (x0 + x1) / 2
+        nokkam(B, (xm, yv - 0.3 + ins, znok), (xm, yv + dp + 0.3 - ins, znok))
 
     # voorgevel
     sv = Stelsel((0, yv, 0), VOOR)
-    av = p["assen_voor_m"]
     sa = Stelsel((0, yv + dp, 0), ACHTER)   # u = -x
-    _dakhuis(B, sv, av[1], p, zg, i_dak, ins - 0.3, znok)
-    _dakhuis(B, sa, -av[1], p, zg, i_dak, ins - 0.3, znok)
+    _dakhuis(B, sv, av[1], p, zg, i_dak, diep, znok, kap_voet)
+    _dakhuis(B, sa, -av[1], p, zg, i_dak, diep, znok, kap_voet)
     gevel(B, sv, "baksteen", x0, x1, 0, zg, ramen(av), banden)
     kroonlijst(B, sv, x0, av[1] - gb / 2, zg)
     kroonlijst(B, sv, av[1] + gb / 2, x1, zg)
@@ -552,7 +682,18 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
     kroonlijst(B, se, 0, dp, zg)
     # dakkapellen op de lange dakschilden (eindgevels 959-3207): een grote laag in het midden en,
     # alleen aan de zuidkant getekend, twee kleine hoog op het dak. Het schild naar de vleugel is gespiegeld.
-    if B.detail >= 1:
+    if B.detail >= 1 and "dak" in p:
+        d = p["dak"]
+        zv, v = d["voet_hoogte_m"], d["voet_half_m"]
+        th = (zn - zv) / v
+        for naam_, diepten, kanten in (("dakkapel_groot", [p["dakkapel_zij_groot_diepte_m"]], (vrij,)),
+                                       ("dakkapel_klein", p["dakkapellen_zij_diepte_m"], (-1, 1))):
+            m = {"licht": True, **p[naam_]}
+            z = m["onder_m"]
+            for diepte in diepten:
+                for s in kanten:
+                    dakkapelletje(B, (av[1] + s * (v - (z - zv) / th), yv + diepte, z), RECHTS if s > 0 else LINKS, th, m, spits)
+    elif B.detail >= 1:
         th = math.tan(math.radians(hz))
 
         def kapel(d, zk, b_, h_, diep_):
@@ -564,11 +705,15 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel):
             kapel(d, zg + 3.5, 0.55, 0.7, 1.0)
     # zijde naar de vleugel: het stuk dat voor de vleugel uitspringt over de volle hoogte, de rest boven het vleugeldak
     gevel(B, si, "baksteen", strook[0], strook[1], 0, zg, [], banden)
-    gevel(B, si, "baksteen", 0, dp, z_vleugel, zg, [], [])
+    rest = (strook[1], dp) if strook[0] == 0 else (0, strook[0])
+    gevel(B, si, "baksteen", *rest, z_vleugel, zg, [], [])
     kroonlijst(B, si, 0, dp, zg)
     if B.detail >= 1:
-        for (x, y, z0, z1) in p["schoorstenen"]:
-            schoorsteen(B, x, y, z0, z1)
+        for s in p["schoorstenen"]:
+            if isinstance(s, dict):
+                kraagschoorsteen(B, s["x_m"], s["y_m"], s["voet_m"], s)
+            else:
+                schoorsteen(B, *s)
     t = p["toren"]
     toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_m"] + 0.18)
 
@@ -682,11 +827,12 @@ def bouw_station(B, G):
     D = {d["naam"]: d for d in G["bouwdeel"]}
     middenbouw(B, D)
     luifel(B, D)
+    spits = D["middenbouw"]["dakkapel_spits_m"]
     for wn in ("linkervleugel", "rechtervleugel"):
-        vleugel(B, D[wn], wn, D["middenbouw"]["dakkapel_spits_m"])
+        vleugel(B, D[wn], wn, spits)
     lv, rv = D["linkervleugel"], D["rechtervleugel"]
-    paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"])
-    paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"])
+    paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"], spits)
+    paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"], spits)
     perronzijde(B, D, G["stramien"])
     from .bijgebouwen import PER_BOUWDEEL
     for d in G["bouwdeel"]:
