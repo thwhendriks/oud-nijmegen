@@ -2172,6 +2172,11 @@ lijndikte; de banden liggen bij de eindgevel tot 0,07 m hoger dan op 3207, gelij
 Geen vlakken die met hun achterkant naar buiten staan. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 329.903 driehoeken (na #46: 325.404). Webversie 198.288 (was 194.603): 3.685 erbij,
 budget 4.000. De richtlijn voor het hele station is 200.000; er is dus nog 1.712 over. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
+**Daarna hersteld: zwarte strepen op de hoeken.** De zijkant van de hoekliseen lag op 0,12 m breedte precies in het vlak van de zijmuur naar de vleugel,
+bij beide hoekgebouwen (x -47,60 en 44,30). Twee vlakken op dezelfde plek geven in de render een zwarte streep. De dubbele zijkant is weg. Hetzelfde
+is gedaan op de hoek met de perrongevel, in de bak van de keldertrap en bij de opstap van de twee deuren. Alle vlakken van het station zijn hierop
+nagelopen; op de hoekgebouwen blijven alleen randjes over bovenop de topgevels en in een schoorsteenpot.
+
 **Wat nog niet klopt**
 - De trapuitbouw en de vorm van de noordtoren (A8.2, #59). De liseen erachter is al gebouwd.
 - Boogjesfries (F4, #53), sierankers (F6), kozijnvorm, borstwering en vlechtwerk in het boogveld (F1, #49), maaswerk in het middelste venster (A7.3,

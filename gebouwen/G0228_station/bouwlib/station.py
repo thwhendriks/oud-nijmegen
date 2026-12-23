@@ -723,7 +723,9 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
             ops.append(dict(u=t["deur_x_m"], b=t["deur_breedte_m"], z0=t["bordes_hoogte_m"], z1=t["deur_geboorte_m"], boog=t["deur_boog_m"],
                             soort="deur", glas="roet", delen=2, deur_h=t["deur_geboorte_m"] - t["bordes_hoogte_m"], sier=False, boogring=0.2, diepte=0.3))
             hoekgevel.keldertrap(B, yv + m["veld_m"], t, z_trottoir)
+        i_lis = B.merk()
         hoekgevel.veldgevel(B, veld, m, lambda a, b: (a, b), ops, lagen, kelder)
+        hoekgevel.zonder_zijkant(B, i_lis, 0, x1 if vrij < 0 else x0)       # daar loopt de zijmuur naar de vleugel door
         for x in m["regenpijp"]["x_m"] if "regenpijp" in m else ():
             hoekgevel.regenpijp(B, veld, x, m["regenpijp"], z_trottoir)
     else:
@@ -760,7 +762,9 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
                 kelder.append((*langs(d - t["breedte_m"] / 2, d + t["breedte_m"] / 2), t["bodem_m"]))
                 hoekgevel.lichtkoker(B, veld, langs(d), t, z_trottoir)
         vakken = [{**v, "u": langs(v["diepte_m"]), "diep": v["diep_m"]} for v in p.get("ingang", [])]
+        i_lis = B.merk()
         hoekgevel.veldgevel(B, veld, m, langs, ops, lagen, kelder, vakken, lambda v: noordgevel.vulling(B, veld, v))
+        hoekgevel.zonder_zijkant(B, i_lis, 1, yv + dp)                      # daar loopt de perrongevel door
         for v in vakken:
             noordgevel.opstap(B, veld, v, z_trottoir)
         for d in m["regenpijp"]["diepte_m"]:
