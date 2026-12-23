@@ -2427,7 +2427,7 @@ foto staat (spiegelbeeld), elf gelijke leeuwen, de natuurstenen lijst boven +6,0
 gootbeugels, de derde lamp, en draad en haak van de lampen. De dekplaat steekt op de foto's ca. 3 cm minder uit dan op FF: de tekening is
 gevolgd. Voor de verlichting in 1935-1939 is geen foto: het model toont de bol van 1918-1923. De vlakke kap van februari 1944 (RAN GN166)
 zit er als keuze in (`soort = "kap"`). De vierkante lantaarns onder de lage kap (1894) zijn niet gebouwd. De aansluiting van de hoge kap
-op de kopgevels van de bijgebouwen (WC8) wacht op deel D.
+op de kopgevels van de bijgebouwen (WC8) wacht op deel D (inmiddels gecontroleerd, zie #36 en #32).
 
 **Andere bestanden.** Nieuw: `console.py`, `leeuw.py`, `leeuw_lokken.py`, `beeldhouw.py`, `gootbeugel.py` en `lampen.py`. De beugel is verhuisd uit `middenkap.py`; het
 middenperron gebruikt dezelfde code. Daarbij zijn de omgekeerde vlakken van de strip gekeerd. `gebouw.toml`: `[bouwdeel.kappen.console]`,
@@ -2482,10 +2482,16 @@ met het gebouw verschoven. Aanname (C): het hekje tussen het muurtje en de poort
 daarvan in het peiljaar, en de vorm van de glooiing. Een boom van de bosstrook staat in het peiljaar net binnen het erf.
 
 **Samengevoegd met `main`.** De bijgebouwen van deel D en het spoor van de M.B.S. (E4) staan nu naast de perronzijde. Het machinegebouw sluit
-aan op poort, muurtje en erf. Conflicten in `LOGBOEK.md` en `bouw.py`: beide kanten bewaard.
+aan op poort, muurtje en erf. Conflicten in `LOGBOEK.md` en `bouw.py`: beide kanten bewaard. Het douane- en het bestelgoederengebouw rekenden nog met
+een perron op 0,70 m; hun deuren en pompen staan nu ook op 0,60 m.
+
+**De hal eindigt tegen het bestelgoederengebouw (WC8, #27).** Met deel D erbij valt de eindmuur op HUA 154648 (1918-1923): bogen, drielichten, de drie
+smalle ramen in de top en de lamp. Twee verschillen in de muur zelf zijn gemeld bij #64: de deuren hebben hoge, smalle ruiten, en in de bogen onderin zijn
+drie lichte blokken te zien waar het model er vijf heeft, plus twee aanzetstenen.
 
 **De kijker op de telefoon.** `--three` nam de volle perronzijde mee: 4,0 miljoen driehoeken, tegen 0,65 miljoen toegestaan in de lichte
-versie. Hij krijgt nu dezelfde lichte bouw als het webmodel. Zie ronde 6 in `three/LOGBOEK_THREE.md`.
+versie. Hij krijgt nu dezelfde lichte bouw als het webmodel. Ook zonder de perronzijde was die versie te zwaar aan texturen; dat is hier meteen
+opgelost. Zie ronde 6 in `three/LOGBOEK_THREE.md`.
 
 **Kleine herstellingen.** De muurpijler boven elke console was van onderen open (#27). Schuin metselwerk, zoals bij seinhuis P (#35), volgt nu de
 oplossing uit #47 voor de torens; het aparte materiaal daarvoor is weg.

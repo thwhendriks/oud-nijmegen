@@ -3642,7 +3642,7 @@ zet ze om. De vijf steunpunten en de noordgevel vallen dan binnen 0,05 m, de zui
 doorsnede EE (speklagen en lijst binnen 0,03 m).
 De plattegrond op het blad is ongeveer 4% te diep getekend: de diepten komen uit de eindgevels en de doorsnede.
 Het perron is op de gevels 0,31 m boven het plein getekend, in doorsnede EE staat +1,15 P (Z 0,60) en in het model
-ligt het op 0,70. De deuren beginnen op het perron van het model; alleen hun onderste panelen zijn daardoor korter.
+ligt het op 0,60. De deuren beginnen op het perron van het model; alleen hun onderste panelen zijn daardoor korter.
 """
 betrouwbaarheid = "B"
 
@@ -3657,7 +3657,7 @@ plint_laag_m = [0.69, 0.86]
 goot_hoog_m = 7.47
 goot_laag_m = 4.88
 fries_m = 6.93                     # bovenkant boogjesfries
-perron_m = 0.70                    # onderkant van de deuren aan het perron: het perron in het model
+perron_m = 0.60                    # onderkant van de deuren aan het perron: de vloer van het perron (+1,15; 959-3221), zie perron_hoogte_m bij perronzijde
 
 [bouwdeel.lengte]                  # van het blad naar de werkelijke lengte; de maten hieronder zijn die van het blad
 nul_blad_m = -58.00
@@ -3996,7 +3996,7 @@ plint_hoog_m = [0.91, 1.30]
 plint_laag_m = [0.73, 1.10]
 goot_hoog_m = 7.48
 fries_m = 6.92
-perron_m = 0.70
+perron_m = 0.60                    # de vloer van het perron, als bij het douanegebouw
 maaiveld_m = -0.30                 # het terrein aan het plein is op de voorgevel tot 0,27 m lager getekend dan het trottoir: de gevels lopen tot hier door
 
 [bouwdeel.lengte]                  # van het blad naar de werkelijke lengte; de maten hieronder zijn die van het blad

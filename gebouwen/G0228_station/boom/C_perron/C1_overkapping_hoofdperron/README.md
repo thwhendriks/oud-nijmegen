@@ -87,4 +87,4 @@ De andere waarnemingen staan bij de onderdelen.
 
 ## Open vragen
 
-- Hoe sluit de hoge kap aan op de kopgevels van de bijgebouwen (WC8)? Daar is geen blad van bekeken.
+- De hoge kap eindigt tegen de kopgevels van de bijgebouwen (WC8). De noordelijke valt op HUA 154648; hoe het dak op de muur aansluit, staat op geen bekeken blad.
