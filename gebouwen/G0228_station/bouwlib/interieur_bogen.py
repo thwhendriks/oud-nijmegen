@@ -2,6 +2,11 @@
 from math import sin, cos, pi, sqrt
 from .geo import Stelsel
 from .interieur_detail import buis, metsel
+from .interieur_detail import vloeiend
+from functools import lru_cache
+from pathlib import Path
+from mathutils import Vector
+import tomllib
 
 
 def draai(B, x, y, z, profiel, n=16):
@@ -139,56 +144,161 @@ def arcaden(B, p):
         lamp(B, x, p.hart, z+((p.na-p.voor)/2-.23), r)
 
 
-def lamp(B, x, y, z, r):
-    # Halve ijzeren beugel onder de sluitsteen, katrol en dubbele hijslijn.
-    def punt(u, h, d=0):
-        return (x+d*r, y+u*r, z+h*r)
+@lru_cache
+def lampmaten():
+    with Path(__file__).resolve().parents[1].joinpath("interieur.toml").open("rb") as f:
+        return tomllib.load(f)["lampen"]
 
-    buis(B, "ijzer", [punt(1.72*cos(i*pi/40), -.09-1.72*sin(i*pi/40))
-                      for i in range(41)], .071*r, 12)
+
+def wiel(B, mat, m, r, half, n=14):
+    """Katrolschijf met de as dwars op de boog."""
+    voor, achter = ([(m[0]+s*half, m[1]+r*cos(i*2*pi/n), m[2]+r*sin(i*2*pi/n)) for i in range(n)]
+                    for s in (1, -1))
+    B.vlak(mat, voor)
+    B.vlak(mat, achter[::-1])
+    for i in range(n):
+        B.vlak(mat, [achter[i-1], achter[i], voor[i], voor[i-1]])
+
+
+def lamp(B, x, y, z, _r):
+    """Booglamp onder de middenboog, met katrol en contragewicht, en de haken in de bogen ernaast.
+
+    z = onderkant van de middenboog. Alle hoogten in [lampen] zijn boven de vloer, bij een kruin op
+    kruin_m; zo hangt de lamp altijd aan de boog. _r = schachtstraal, hier niet meer nodig.
+    """
+    m = lampmaten()
+
+    def punt(dx, dy, h):
+        return x+dx, y+dy, z+h-m["kruin_m"]
+
+    def draaiwerk(mat, reeks, n, dy=0):
+        draai(B, x, y+dy, z-m["kruin_m"], [(h, w, mat) for h, w in reeks], n)
+
+    def isolator(dy, h, dx=0):
+        draai(B, x+dx, y+dy, z+h-m["kruin_m"], [(a, w, "room") for a, w in
+              [(-.026, 0), (-.026, .024), (-.009, .022), (0, .013), (.009, .022), (.026, .024), (.026, 0)]], 8)
+
+    def kabel(punten, dikte=.0045):
+        buis(B, "ijzer", vloeiend([Vector(punt(*q)) for q in punten], 2), dikte, 4)
+
+    ophanging(B, m, punt, draaiwerk, isolator, kabel)
+    booglamp(B, m, punt, draaiwerk, isolator, kabel)
+    dx = m["haak_x_m"]*(1 if x > 0 else -1)
+    for dy in m["haak_y_m"]:
+        # Op F65729 en F65730 hangt alleen aan de noordkant bij het plein een lamp; de andere haken zijn leeg.
+        haak = m["haak_m"]
+        B.staaf("ijzer", punt(dx, dy, m["kruin_zij_m"]+.03), punt(dx, dy, haak), .003, 3)
+        buis(B, "ijzer", [punt(dx, dy+.021*sin(a*pi/6), haak-.021+.021*cos(a*pi/6)) for a in range(11)], .003, 4)
+        if x > 0 and dy < 0:
+            petroleumlamp(B, m, x+dx, y+dy, z-m["kruin_m"]+m["petroleum_onder_m"])
+
+
+def ophanging(B, m, punt, draaiwerk, isolator, kabel):
+    """Halve beugel onder de roos, katrollen, hijslijn langs de boog en contragewicht."""
+    kruin, half, laag = m["kruin_m"], m["beugel_m"]/2, m["beugel_onder_m"]
+    top = kruin-m["boogstraal_m"]+(m["boogstraal_m"]**2-half**2)**.5      # de boog buigt hier al iets weg
     for s in (-1, 1):
-        B.paal("ijzer", x, y+s*1.72*r, z-.167*r, z+.04*r, .198*r, 20)
-        B.staaf("brons", punt(0, -1.85), punt(.13*s, -2.38), .023*r, 10)
-    B.staaf("ijzer", punt(0, -2.38, -.12), punt(0, -2.38, .12), .178*r, 28)
-    B.staaf("beslag", punt(0, -2.38, -.155), punt(0, -2.38, .155), .061*r, 16)
-    g = -8.55
-    B.staaf("ijzer", punt(-.153, -2.32), punt(0, g+4.16), .029*r, 10)
-    buis(B, "brons", [punt(.16, -2.33), punt(.41, -3.16), punt(.44, g+3.86),
-                      punt(.32, g+3.53)], .019*r)
-    buis(B, "brons", [punt(-.1, -2.31), punt(-.6, -2.75), punt(-.7, -3.68),
-                      punt(-.61, g+3.43), punt(-.34, g+3.19)], .016*r)
-    bodem = z+g*r
-    def draaiwerk(mat, reeks):
-        draai(B, x, y, bodem, [(h*r, w*r, mat) for h, w in reeks], 56)
+        draaiwerk("ijzer", [(top-.060, 0), (top-.055, .028), (top-.032, .036), (top-.016, .072), (top+.02, .076)],
+                  12, s*half)
+    buis(B, "ijzer", [punt(0, half*cos(i*pi/20), top-.03-(top-.03-laag)*sin(i*pi/20)) for i in range(21)], .019, 6)
+    # Schuine stang door de beugel: boven de isolator van de toevoer, onder het blok van de hijslijn.
+    arm, h_arm = m["arm_m"]
+    blok = m["blok_m"]
+    B.staaf("ijzer", punt(0, arm, h_arm), punt(0, 0, laag), .012, 6)
+    B.staaf("ijzer", punt(0, 0, laag), punt(0, 0, blok), .014, 6)
+    draaiwerk("ijzer", [(laag-.035, .012), (laag-.03, .030), (laag+.03, .030), (laag+.035, .012)], 8)
+    wiel(B, "ijzer", punt(0, 0, blok), .045, .014)
+    B.staaf("beslag", punt(-.022, 0, blok), punt(.022, 0, blok), .012, 6)
+    wiel(B, "ijzer", punt(0, arm, h_arm), .030, .016, 10)
+    B.staaf("ijzer", punt(0, arm-.02, h_arm+.03), punt(0, arm+.07, h_arm+.045), .010, 5)
+    wiel(B, "ijzer", punt(0, .05, blok-.09), .030, .016, 10)
+    B.staaf("ijzer", punt(0, 0, blok), punt(0, .05, blok-.09), .008, 4)
+    # Toevoer: twee draden van de isolator naar de boog, aan de perronkant.
+    for dx, dy in ((-.05, .96), (.05, 1.02)):
+        h = kruin-m["boogstraal_m"]+(m["boogstraal_m"]**2-dy**2)**.5-.03
+        kabel([(0, arm, h_arm+.02), (dx/2, (arm+dy)/2, (h_arm+h)/2-.03), (dx, dy, h)], .003)
+        isolator(dy, h, dx)
+    # Hijslijn: over het blok naar de katrol op de boog en langs de boog omlaag.
+    ky, kh = m["zijkatrol_m"]
+    gy, gh = m["gewicht_m"]
+    wiel(B, "ijzer", punt(0, ky, kh), .052, .016)
+    hart = kruin-m["boogstraal_m"]
+    lengte = (ky**2+(kh-hart)**2)**.5
+    n = ky/lengte, (kh-hart)/lengte                                       # haaks op de boog
+    voet = [m["boogstraal_m"]*q for q in n]
+    for s in (-1, 1):
+        B.staaf("ijzer", punt(s*.022, ky, kh), punt(s*.022, voet[0], hart+voet[1]), .010, 4)
+    a, b = ([punt(dx, voet[0]-n[0]*d+s*.036*n[1], hart+voet[1]-n[1]*d-s*.036*n[0])
+             for dx, s in ((-.032, -1), (.032, -1), (.032, 1), (-.032, 1))] for d in (-.045, .012))     # tot in het casement
+    B.hex("ijzer", a, b)
+    B.staaf("ijzer", punt(0, .04, blok+.02), punt(0, ky, kh+.052), .0045, 4)
+    B.staaf("ijzer", punt(0, ky+.052, kh), punt(0, gy, gh+.15), .0045, 4)
+    draaiwerk("ijzer", [(gh, 0), (gh, .046), (gh+.008, .048), (gh+.115, .061), (gh+.125, .062), (gh+.13, .052),
+                        (gh+.135, .010), (gh+.17, .010), (gh+.175, 0)], 14, gy)
 
-    draaiwerk("ijzer", [(-1.32, .001), (-1.31, .092), (-1.244, .12), (-1.23, .216),
-                        (-1.155, .422), (-1.08, .45), (-1.032, .358)])
-    draaiwerk("beslag", [(-1.143, .428), (-1.13, .455), (-1.098, .455), (-1.09, .426)])
-    # Opaalglas tussen twee felsranden. De diagonalen liggen op het boloppervlak.
-    ts = [-1.17+2.068*i/30 for i in range(31)]
-    draaiwerk("opaal", [(1.205*sin(t), cos(t)) for t in ts])
-    for j in range(10):
+
+def booglamp(B, m, punt, draaiwerk, isolator, kabel):
+    """Melkglazen bol met net, vlakke rand, glimmende bus en dwarsstang met isolatoren (F65729, F65730)."""
+    hart, r = m["bol_hart_m"], m["bol_m"]/2
+    rand, h = m["rand_m"]/2, m["rand_hoogte_m"]
+    onder, boven, bus = *m["bus_m"], m["bus_dikte_m"]/2
+    stang, half = m["stang_m"], m["stang_lengte_m"]/2
+    ts = [-1.10+2.20*i/11 for i in range(12)]
+    draaiwerk("opaal", [(hart+r*sin(t), r*cos(t)) for t in ts], 24)
+    # Het net: acht draden naar elke kant, die elkaar halverwege kruisen.
+    for j in range(8):
         for s in (-1, 1):
-            pad = []
-            for t in ts:
-                a = j*pi/5+s*(t+1.17)*.61
-                w = 1.005*cos(t)
-                pad.append(punt(w*sin(a), g+1.205*sin(t), w*cos(a)))
-            buis(B, "ijzer", pad, .0065*r, 5)
-    for j in range(4):
-        buis(B, "ijzer", [punt(1.01*cos(t)*sin(j*pi/2), g+1.205*sin(t),
-                               1.01*cos(t)*cos(j*pi/2)) for t in ts], .016*r)
-    draaiwerk("ijzer", [(.883, .58), (.923, .724), (.975, .751), (1, .752),
-                        (1.012, .94), (1.071, 1.181), (1.123, 1.19), (1.18, 1.129),
-                        (1.221, .72), (1.29, .455), (1.39, .475), (1.44, .39)])
-    draaiwerk("beslag", [(1.076, 1.182), (1.112, 1.2), (1.136, 1.18)])
-    draaiwerk("staal", [(1.395, .405), (1.483, .411), (1.529, .375),
-                        (3.681, .375), (3.724, .42), (3.822, .392)])
-    for h in (1.488, 3.661, 3.811):
-        draaiwerk("beslag", [(h-.046, .378), (h-.029, .432), (h+.018, .432), (h+.042, .389)])
-    for i in range(10):
-        a = i*pi/5
-        B.staaf("ijzer", punt(.377*sin(a), g+1.46, .377*cos(a)),
-                punt(.377*sin(a), g+3.68, .377*cos(a)), .016*r, 8)
-    draaiwerk("ijzer", [(3.77, .39), (3.862, .41), (3.94, .236), (4.11, .131),
-                        (4.157, .139), (4.18, .01)])
+            draad = [(t, (j+.5)*pi/4+s*(t/1.10)*pi/8) for t in (-1.10+.44*i for i in range(6))]
+            buis(B, "ijzer", [punt((r+.004)*cos(t)*cos(a), (r+.004)*cos(t)*sin(a), hart+(r+.004)*sin(t))
+                              for t, a in draad], .0018, 3)
+    dop = hart-r*sin(1.10)
+    draaiwerk("brons", [(dop-.062, 0), (dop-.060, .010), (dop-.042, .014), (dop-.030, .030), (dop-.016, .088),
+                        (dop+.004, .096), (dop+.010, .092)], 16)
+    kraag = .48*r                                                         # hier raakt de rand het glas
+    draaiwerk("brons", [(hart+(r**2-kraag**2)**.5-.004, kraag), (h-.022, kraag+.014), (h-.010, rand-.006),
+                        (h-.004, rand), (h+.008, rand), (h+.012, rand-.010), (h+.036, .110), (h+.042, bus+.012),
+                        (h+.080, bus+.012), (onder, bus+.002)], 24)
+    draaiwerk("staal", [(onder, bus), (boven-.015, bus)], 24)
+    draaiwerk("ijzer", [(boven-.015, bus+.004), (boven, bus+.004), (boven+.006, bus-.010), (boven+.012, 0)], 20)
+    for s in (-1, 1):
+        B.staaf("beslag", punt(0, s*(bus+.010), h+.03), punt(0, s*(bus+.010), onder+.07), .006, 5)
+        B.staaf("ijzer", punt(0, s*.014, boven), punt(0, s*.014, stang-.07), .004, 4)
+        B.staaf("ijzer", punt(0, s*.012, stang+.06), punt(0, s*.030, m["blok_m"]), .0045, 4)
+        isolator(s*half, stang)
+    draaiwerk("ijzer", [(stang-.075, 0), (stang-.075, .042), (stang-.060, .034), (stang-.030, .020), (stang+.015, .015),
+                        (stang+.025, .021), (stang+.050, .016), (stang+.075, 0)], 10)
+    B.staaf("ijzer", punt(0, -half, stang), punt(0, half, stang), .007, 6)
+    # Twee kabels met een lus, zodat de lamp kan zakken: van de ophanging langs de dwarsstang naar de rand.
+    arm, h_arm = m["arm_m"]
+    laag = m["lus_m"]
+    kabel([(0, arm, h_arm), (.05, -.12, stang+.45), (.028, -half, stang), (.02, -.30, h),
+           (0, -.33, 4.8), (0, -.39, 4.2), (0, -.385, 3.85), (0, -.30, laag+.13), (0, -.15, laag),
+           (0, -.03, laag+.05), (0, .015, laag+.2), (0, -.02, laag+.5), (0, .03, 4.35), (.04, -.03, 4.75),
+           (.17, -.12, 5.03), (.215, -.155, 5.25), (.175, -.155, h)])
+    kabel([(0, .05, m["blok_m"]-.09), (.02, .14, stang+.16), (.028, half, stang), (.02, .29, h), (.02, .27, 4.95),
+           (0, .21, 4.45), (0, .17, 3.95), (0, .15, laag+.18), (0, .08, laag), (0, 0, laag+.07),
+           (0, -.05, laag+.3), (0, -.03, 4.2), (0, -.02, 4.6), (-.04, -.02, 4.82), (-.11, -.07, 5.0),
+           (-.21, -.14, 5.14), (-.23, -.155, 5.30), (-.175, -.155, h)])
+
+
+def petroleumlamp(B, m, x, y, z):
+    """Vaasvormig reservoir, brander met pitknop, lampenglas en vlakke rookschijf (F65729, F65730)."""
+    def deel(mat, reeks, n):
+        draai(B, x, y, z, [(h, w, mat) for h, w in reeks], n)
+
+    def q(dx, dy, h):
+        return x+dx, y+dy, z+h
+
+    schijf = m["petroleum_schijf_m"]/2
+    deel("ijzer", [(0, 0), (0, .057), (.010, .062), (.035, .056), (.060, .049), (.070, .050), (.183, .077),
+                   (.190, .083), (.212, .084), (.220, .078)], 20)
+    deel("staal", [(.215, .078), (.240, .072), (.265, .055), (.282, .036)], 20)
+    deel("brons", [(.282, .034), (.292, .038), (.305, .031), (.316, .038), (.345, .037), (.352, .026)], 14)
+    deel("portaalglas", [(.345, .027), (.370, .036), (.400, .036), (.430, .026), (.460, .0245), (.600, .0245)], 14)
+    deel("staal", [(.553, .040), (.553, schijf), (.559, schijf), (.563, .052), (.585, .050), (.585, .042),
+                   (.553, .040)], 28)
+    B.staaf("brons", q(0, .02, .290), q(0, .078, .290), .0045, 6)
+    B.staaf("brons", q(0, .070, .290), q(0, .079, .290), .011, 8)
+    for s in (-1, 1):
+        buis(B, "ijzer", [q(s*.083, 0, .205), q(s*.066, 0, .40), q(s*.050, 0, .56), q(s*.020, 0, .76),
+                          q(0, 0, .845)], .0042, 4)

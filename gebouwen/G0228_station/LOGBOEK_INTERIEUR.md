@@ -571,6 +571,22 @@ kleine ertussen en een gevouwen stuk op de hoeken.
 - **Andere bestanden:** `plaatskaartenbureau/__init__.py` en `interieur.py` (een haakje voor instanties) en de
   toelichting in `interieur.toml`.
 
+## 23 december 2026 · Claude (Claude Code) · B1.9 verlichting (issue 24)
+
+- **Booglamp op de foto's.** De bol was 0,53 × 0,66 m en hing te hoog. Hij is nu rond, 0,405 m, met het hart op 5,29 m. F65729 en
+  F65730 kijken er van twee kanten naar en geven dezelfde plek op 4 cm na.
+- **Het hele mechanisme.** Beugel met schuine stang, blok, hijslijn naar de katrol tegen de boog (F65730), en het contragewicht
+  naast de voet van de perronzuil. Ook de dwarsstang met isolatoren en de losse kabels zijn nieuw.
+- **Tweede lamp is een petroleumlamp.** Op F65730 zijn het reservoir, de brander met pitknop en het lampenglas te zien. Hij hangt
+  in de noordelijke boog bij het plein. In de andere drie zijbogen hangt een lege haak.
+- **Gemiddelde voor de beugel.** Op F65729 zit de beugel 8 cm lager dan het gemiddelde en op F65731 8 cm hoger, net als de boog
+  zelf. Het model neemt het midden, zoals bij de boog in issue 117.
+- **Aannames (C):** alle haken 14 cm naast het hart van de boog, zoals de petroleumlamp; het verloop van de losse kabels;
+  de toestand van 1895, terwijl de lampen later een sierlijke kooi kregen (152534, 1913 of eerder).
+- **Driehoeken:** alle lampen samen 9.432 op detail 2 (was 35.088) en 8.396 op detail 1 (was 21.816).
+- **Volgorde:** de lamp hangt aan de kruin van de middenboog. Die komt pas met issue 117 op de goede hoogte.
+- **Niet gedaan, ander bestand:** de lamp als instantie, het hulplicht onder de oude bol (`interieur.py`) en de inklapfactor voor de telefoon.
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7.6 legblad van marmer (issue 21)
 
 Het blad was een hoekige band van 7,3 cm die binnen uit de pui stak. Nu is het 4,5 cm dik, met een bolle voorkant en een

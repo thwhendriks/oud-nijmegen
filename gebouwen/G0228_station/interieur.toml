@@ -160,9 +160,57 @@ methode = "Drie dubbele deuren aan het eind, twee balken op twee rijen kolommen 
 betrouwbaarheid = "B"
 
 [lampen]
-bron = "F65730, F33161 en ZN36252"
-methode = "Bol met meridianen hangt aan de boog. Diameter bij benadering gelijk aan de zuilschacht."
+bron = "F65729 en F65730 (1895), F65731 en F33161 (1892), HUA-beeldbank 152534 (1913 of eerder)"
+methode = "Hoogten boven de vloer, gemeten op de foto's in het vlak door de zuilen, bij een onderkant van de middenboog op kruin_m; de bouwcode hangt alles aan die boog. Vorm en maten van de booglamp uit F65729 en F65730, die er van twee kanten naar kijken en 1 tot 8 cm van elkaar afwijken. y_m is de afstand tot het hart van de middenboog, langs de zuilenrij, positief naar het perron. Per maat in [lampen.verantwoording]."
 betrouwbaarheid = "B"
+kruin_m = 7.33
+kruin_zij_m = 6.30
+boogstraal_m = 2.545
+beugel_m = 0.956
+beugel_onder_m = 6.82
+arm_m = [-0.03, 7.07]
+blok_m = 6.64
+zijkatrol_m = [1.955, 6.17]
+gewicht_m = [2.31, 0.55]
+bol_m = 0.405
+bol_hart_m = 5.29
+rand_m = 0.47
+rand_hoogte_m = 5.51
+bus_m = [5.60, 6.10]
+bus_dikte_m = 0.138
+stang_m = 6.22
+stang_lengte_m = 0.57
+lus_m = 3.51
+haak_x_m = 0.14
+haak_y_m = [-4.45, 4.525]
+haak_m = 4.89
+petroleum_onder_m = 3.99
+petroleum_schijf_m = 0.48
+
+[lampen.verantwoording]
+kruin_m = "Zelfde boog als [bogen] kruin_m na issue 117 (B)."
+kruin_zij_m = "Zelfde bogen als [bogen] kruin_m na issue 117 (B)."
+boogstraal_m = "Halve dagmaat van de middenboog na issue 117 (B)."
+beugel_m = "F65729 0,95 m, F65731 0,96 m, hart op hart van de twee platen (A)."
+beugel_onder_m = "F65729 6,75 m, F65731 6,91 m. Het gemiddelde, zoals bij de boog zelf (issue 117), waar die twee foto's evenveel verschillen (B)."
+arm_m = "Stang door de beugel, F65729 6,99 m en F65731 7,15 m hoog. Op F65731, ZN36252 en 152534 leunt hij 0,10 m naar het perron; hij kan dus bewegen (B)."
+blok_m = "F65729 6,59 m, F65731 6,69 m (B)."
+zijkatrol_m = "F65730, hart van de katrol tegen de boog aan de perronkant (B)."
+gewicht_m = "F65730, naast de voet van de perronzuil. Ook op 152534 hangt het aan de kant van het loket (B)."
+bol_m = "F65729 0,407 m, F65730 0,401 m (A)."
+bol_hart_m = "F65729 5,31 m, F65730 5,27 m (A)."
+rand_m = "F65729 0,45 m, F65730 0,48 m (B)."
+rand_hoogte_m = "F65729 5,54 m, F65730 5,48 m (B)."
+bus_m = "F65729 5,61 tot 6,12 m, F65730 5,60 tot 6,06 m (B)."
+bus_dikte_m = "F65729 0,131 m, F65730 0,143 m (B)."
+stang_m = "F65729, 6,20 en 6,26 m aan de einden (B)."
+stang_lengte_m = "F65729. De lamp hangt vrij: op F65730 staat de stang ongeveer een kwartslag anders (B)."
+lus_m = "F65730, laagste punt van de losse kabels (B). Het verloop ertussen is geschetst (C)."
+haak_x_m = "Uit het hart van de boog naar de zijmuur. De stralen van F65729 en F65730 naar de lamp kruisen daar op 3 cm na; bij de andere haken aangenomen (C)."
+haak_y_m = "Midden van de bogen ernaast. F65730: lege haak zuid bij het plein op -4,48 m en zuid bij het perron; lamp noord op -4,42 m. F65731: haak noord bij het perron (B)."
+haak_m = "F65730 4,90 m bij de lege haak, F65729 4,87 m bij het oog van de lamp (A)."
+petroleum_onder_m = "F65729 4,00 m, F65730 3,99 m (A)."
+petroleum_schijf_m = "F65730. Op F65729 is de rand onscherp, 0,41 m of meer (B)."
 
 [kleur]
 bron = "Tonen van F65730 en F33162, kleurinterpretatie C"
