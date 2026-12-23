@@ -14,8 +14,8 @@ from mathutils import Vector
 
 from ..geo import Stelsel, boogpunten
 from ..penanten import fijn
-from .spits import bekroning, spits
-from .traptoren import MUUR, STEEN, T, VLAKKEN, _blok, _boog, _dagkant, _rond, _versiering
+from .spits import spits
+from .traptoren import MUUR, STEEN, T, VLAKKEN, _blok, _boog, _dagkant, _rond, _versiering, bekroning
 
 LAAG = 0.0625          # hoogte van een steen met voeg (materialen.baksteen)
 DEUR, KOZIJN = "deur", "kozijn"
@@ -45,8 +45,7 @@ def zuidtoren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, dak="lei_spits", r_
     if B.detail >= 1:
         dakje(B, cx, cy, r_boven, m["dakje"], schild)
     profiel = spits(B, "zuidtoren", cx, cy, r_boven, z_goot, z_spits, dak)
-    if B.detail >= 2:
-        bekroning(B, "zuidtoren", cx, cy, profiel, z_goot, z_spits, z_top)
+    bekroning(B, cx, cy, profiel, z_goot, z_top, m["bekroning"], achtkant=False)
 
 
 # ---------------------------------------------------------------- bouwstenen
@@ -327,6 +326,11 @@ def drielicht(B, s, b, half, nis, m):
     for p, q, zk in randen:
         B.vlak(STEEN, [s.p(p, zk, voor), s.p(q, zk, voor), s.p(q, hoogte(q), voor), s.p((p + q) / 2, hoogte((p + q) / 2), voor), s.p(p, hoogte(p), voor)])
         buiten = p <= -half + 1e-6 or q >= half - 1e-6
+        if B.detail >= 2:       # de stijl naast een licht dat hoger doorloopt dan het licht ernaast
+            for u, zg in [(v, l[2]) for l in lichten for v in l[:2] if abs(v - p) < 1e-6 or abs(v - q) < 1e-6]:
+                if zg > zk + 1e-6:
+                    w = [s.p(u, zk, voor), s.p(u, zk, glas), s.p(u, zg, glas), s.p(u, zg, voor)]
+                    B.vlak(STEEN, w if u > (p + q) / 2 else w[::-1])
         if not fijn(B) or buiten:
             B.vlak(MUUR, [s.p(p, z1, voor), s.p(q, z1, voor), s.p(q, zk, voor), s.p(p, zk, voor)])
         else:
@@ -637,21 +641,21 @@ def _binnen(B, cx, cy, r, c, v, g, z_goot):
 
 
 def _gootlijst(B, cx, cy, r, z0, z_goot):
-    """Houten lijst onder de dakvoet met een rij tandjes; daarboven een schuin schot tot onder de zinken rand."""
-    z2, zt = z_goot - .10, z0 + .11
+    """Houten lijst die van de muur schuin naar de dakrand loopt, met bovenin een rij tandjes (F65722, GN2935)."""
+    z2, za, zt = z_goot - .13, z0 + .07, z_goot - .135
     seg = 72 if fijn(B) else 16
-    rijen = [(r, z0), (r + .03, z0), (r + .03, z0 + .025), (r + .015, z0 + .03), (r + .015, zt), (r + .07, zt), (r + .07, zt + .02), (r + .20, z2)]
+    rijen = [(r, z0), (r + .02, z0), (r + .02, z0 + .015), (r + .085, za - .01), (r + .085, zt), (r + .20, z2)]
     if not fijn(B):
-        rijen = [(r, z0), (r + .05, z0 + .1), (r + .2, z2)]
+        rijen = [(r, z0), (r + .085, za), (r + .20, z2)]
     for (p, zp), (q, zq) in zip(rijen, rijen[1:]):
         B.ring("luifelhout", cx, cy, p, zp, q, zq, seg)
     if not fijn(B):
         return
-    n = 160
+    n = 144
     for i in range(n):
         s = Rond(cx, cy, 2 * math.pi * i / n, r)
-        b, w = r + .015, .018
-        p = [(-w, z0 + .035), (w, z0 + .035), (w, zt), (-w, zt)]
+        b, w = r + .085, .018
+        p = [(-w, za), (w, za), (w, zt), (-w, zt)]
         q = [s.p(u, z, b + .04) for u, z in p]
         o = [s.p(u, z, b) for u, z in p]
         B.vlak("luifelhout", q)

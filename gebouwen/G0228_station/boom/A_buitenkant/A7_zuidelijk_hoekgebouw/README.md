@@ -65,7 +65,7 @@ Werkuitsneden (lokaal, niet in git): `vg_links_paviljoen.jpg`, `vg_zuidtoren_voe
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | A7.1 | Dakhuis met topgevel | [dossier](A7.1_dakhuis.md) | wijkt af (getrapte driehoek) → F5 |
-| A7.2 | Zuidtoren | [dossier](A7.2_zuidtoren.md) | wijkt af → F7 |
+| A7.2 | Zuidtoren | [dossier](A7.2_zuidtoren.md) | gedaan (#58) |
 | A7.3 | Maaswerkvenster op de verdieping | [dossier](A7.3_maaswerkvenster.md) | ontbreekt |
 | A7.4 | Keldertrap met hek | [dossier](A7.4_keldertrap.md) | gedaan (#46) |
 | A7.5 | Zuidelijke eindgevel | [dossier](A7.5_eindgevel_zuid.md) | gedaan (#46), wacht op F1, F4, F6 |

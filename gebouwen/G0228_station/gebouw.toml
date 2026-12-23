@@ -764,9 +764,13 @@ y_m = 2.93                 # voorkant van het blok (1,29) plus de straal; 3204 g
 straal_m = 1.64            # achtkant, hart tot vlak: voorvlak 1,34 m breed en rechterkant op -44,66 (3205); 3208 1,69. A.
 straal_boven_m = 1.54      # rond deel: 3205 1,54, 3204 1,55 tot 1,59. A.
 hoogte_kraag_m = 10.83     # voet van de overgang van achtkant naar rond. A.
-hoogte_goot_m = 16.0
-hoogte_spits_m = 24.5
-hoogte_top_m = 26.8
+# De spits is lager en slanker gebouwd dan getekend: rand op 15,95 m en punt van de rechte lijn op 24,5 m (3205, 3206). Gemeten met
+# camera's die op het hoekgebouw zijn geijkt en genormeerd op de fries, houden de leien op bij 15,84 m (GN2935) en 15,90 m (F65722);
+# het breedste punt van de ronde lijst eronder ligt op 15,70 tot 15,81 m. De zijkanten lopen op beide foto's en op F33189 (1935) naar
+# 23,6 tot 23,75 m. Het profiel staat in torens/spits.py. A.
+hoogte_goot_m = 15.86
+hoogte_spits_m = 23.7
+hoogte_top_m = 26.8        # 3205 26,9; GN2935 26,8; F65722 26,5. B.
 
 # Blok: afstanden vanaf de as (naar rechts positief) en hoogten. nis: het ondiepe vlak waarin ingang en drielicht onder een boog staan.
 # De boog is op 3205 van natuursteen; op F65722 en GN2935 is hij van baksteen met drie blokken [hart, breedte langs de boog].
@@ -791,9 +795,11 @@ deur = { half_m = 0.37, boven_m = 2.74, panelen_m = [[0.70, 1.32], [1.46, 2.62]]
 
 # Drielicht boven de ingang: lichten [van, tot, geboorte, kruin] vanaf de as, blokken om de kolommetjes en de dorpel (3205); de
 # kolommetjes van baksteen met lichte blokken en de ruitjes van 0,2 m zijn van F65722 en GN2935. A; twee staande roeden per licht C.
+# 3205 tekent drie rondbogen van metselwerk; op beide foto's loopt het middelste licht door tot vlak onder de boog van de nis (3205:
+# geboorte 5,38 en kruin 5,50). A.
 [bouwdeel.toren.drielicht]
 dorpel_m = [3.38, 3.56]
-lichten_m = [[-0.68, -0.35, 5.18, 5.30], [-0.25, 0.25, 5.38, 5.50], [0.35, 0.68, 5.18, 5.30]]
+lichten_m = [[-0.68, -0.35, 5.18, 5.30], [-0.25, 0.25, 5.61, 5.68], [0.35, 0.68, 5.18, 5.30]]
 blokken_m = [[3.56, 3.78], [4.28, 4.48], [5.06, 5.38]]
 roede_m = 0.2
 
@@ -834,7 +840,7 @@ speklagen_m = [12.01, 12.81, 13.65, 14.46]
 speklaag_hoogte_m = 0.18
 muur_m = 0.33
 kruis = { hart_m = 15.35, hoog_m = 0.58, breed_m = 0.64, arm_m = [0.29, 0.20], gat_m = 0.12, blokje_m = 0.18 }
-lijst_m = 15.70
+lijst_m = 15.58            # onderkant van de gootlijst: F65722 en GN2935 (15,46 tot 15,62); 3205 15,70. A.
 
 # Leien dakje van de toren naar het dak van het hoekgebouw (3204, 3205, 3206; F65722 op 0,05 m). A.
 [bouwdeel.toren.dakje]
@@ -842,6 +848,19 @@ half_m = 0.65
 nok_m = 14.08
 goot_m = [13.08, 13.20]
 oversteek_m = 0.08
+
+# Bekroning: loden hals met ringen, vier haken, bol, makelaar met krans en lelie, zonder windvaan. Vorm van F65722; hoogte van de bol
+# het midden van GN2935 (24,45), F33189 (24,35), F33007 (24,65) en F65722 (24,1; die camera geeft ook bij de traptoren 0,2 m te
+# weinig), de krans 1,08 m hoger (GN2935 1,05, F65722 1,02, F33007 1,10). 3205 tekent de bol op 23,85 m en alles een
+# derde groter, zoals bij de traptoren. Hoogten B, maten A.
+[bouwdeel.toren.bekroning]
+einde_lei_m = 22.6
+ringen_m = [[22.86, 0.165], [23.12, 0.135], [23.47, 0.095], [23.65, 0.092], [23.83, 0.09], [24.01, 0.09], [24.19, 0.09]]
+hals_m = [24.27, 0.068]
+bol_m = [24.4, 0.15, 0.21]
+mastringen_m = [24.63, 24.88]
+krans_m = [25.48, 0.155, 0.34]
+lelie_m = 26.5
 
 [[bouwdeel]]
 naam = "rechterpaviljoen"

@@ -57,7 +57,7 @@ wiens bevindingen hier zijn verwerkt en als zodanig zijn aangeduid).
 | A6.5 | Brievenbus | [dossier](A6_rechtervleugel/A6.5_brievenbus.md) | ontbreekt |
 | A7 | Zuidelijk hoekgebouw | [dossier](A7_zuidelijk_hoekgebouw/README.md) | deels gedaan |
 | A7.1 | Dakhuis met topgevel | [dossier](A7_zuidelijk_hoekgebouw/A7.1_dakhuis.md) | wijkt af → F5 |
-| A7.2 | Zuidtoren | [dossier](A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md) | wijkt af → F7 |
+| A7.2 | Zuidtoren | [dossier](A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md) | gedaan (#58) |
 | A7.3 | Maaswerkvenster op de verdieping | [dossier](A7_zuidelijk_hoekgebouw/A7.3_maaswerkvenster.md) | ontbreekt |
 | A7.4 | Keldertrap met hek | [dossier](A7_zuidelijk_hoekgebouw/A7.4_keldertrap.md) | gedaan (#46) |
 | A7.5 | Zuidelijke eindgevel (nieuw) | [dossier](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md) | gedaan (#46), wacht op F1, F4, F6 |
@@ -98,6 +98,7 @@ Elke waarneming staat in het dossier waar ze bij hoort. Waargenomen door Claude 
 | WA18 | de plint is metselwerk met een lichte waterslag, geen hardsteen | [A7.5](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md), [F8](../F_terugkerend/F8_speklagen.md) |
 | WA19 | de noordelijke eindgevel is op 3207 ongeveer 4% te smal getekend | [A8.4](A8_noordelijk_hoekgebouw/A8.4_eindgevel_noord.md) |
 | WA20 | van de klokverdieping van de traptoren zijn alleen de rechte vlakken open | [A4](A4_traptoren/README.md) |
+| WA22 | spits en bekroning van de zuidtoren zijn lager en slanker uitgevoerd dan getekend | [A7.2](A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md) |
 
 ## Model
 

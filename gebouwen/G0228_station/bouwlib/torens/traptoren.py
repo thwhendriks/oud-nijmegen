@@ -483,18 +483,19 @@ def _lijn(B, mat, pts, dik, seg=4):
         B.staaf(mat, p, q, dik, seg)
 
 
-def bekroning(B, cx, cy, r, z_goot, z_top, k):
+def bekroning(B, cx, cy, r, z_goot, z_top, k, achtkant=True):
     """Loden hals met ringen op de spits, vier haken, bol, makelaar met krans, windvaan en lelie.
 
     Vorm van 959-3205 en 3206, hoogten en maten zoals gebouwd van F65727 en GN8177. r: straal van de spits boven z_goot.
+    Ook voor de zuidtoren (#58): die is rond en heeft geen windvaan (geen vaan_m in k).
     """
-    ij, f, a0 = "gietijzer", 1 / math.cos(math.pi / 8), math.pi / 8
     fijn_ = fijn(B)
+    ij, f, a0, seg = ("gietijzer", 1 / math.cos(math.pi / 8), math.pi / 8, 8) if achtkant else ("gietijzer", 1, 0, 16 if fijn_ else 8)
     ze, (zh, rh) = k["einde_lei_m"], k["hals_m"]
     kegel = lambda z: max(r(z - z_goot) + .012, rh)
     zs = [ze] + ([z for z, _ in k["ringen_m"]] if B.detail >= 2 else []) + [zh]
     for z0, z1 in zip(zs, zs[1:]):
-        B.ring("lood_donker", cx, cy, kegel(z0) * f, z0, kegel(z1) * f, z1, 8, a0, a0 + 2 * math.pi)
+        B.ring("lood_donker", cx, cy, kegel(z0) * f, z0, kegel(z1) * f, z1, seg, a0, a0 + 2 * math.pi)
     zb, rb, hb = k["bol_m"]
     if B.detail < 2:
         if B.detail:
@@ -503,16 +504,16 @@ def bekroning(B, cx, cy, r, z_goot, z_top, k):
         return
 
     # loden hals: een rand over de bovenste leien en vier ringen
-    _knoop(B, "lood_donker", cx, cy, ze + .01, (kegel(ze) + .015) * f, .05, 8, a0)
+    _knoop(B, "lood_donker", cx, cy, ze + .01, (kegel(ze) + .015) * f, .05, seg, a0)
     for z, rr in k["ringen_m"]:
-        _knoop(B, "lood_donker", cx, cy, z, rr * f, .05, 8, a0)
+        _knoop(B, "lood_donker", cx, cy, z, rr * f, .05, seg, a0)
     _bol(B, ij, cx, cy, zb, rb, hb / 2, 16 if fijn_ else 8)
     zk, rk, hk = k["krans_m"]
     z_lelie, z_boven = k["lelie_m"], zk + hk / 2
     B.paal(ij, cx, cy, zh, zk - hk / 2, .042, 8 if fijn_ else 4)
     B.paal(ij, cx, cy, zk - hk / 2, z_lelie, .022, 6 if fijn_ else 3)
     n = 8 if fijn_ else 5
-    for z, rr in [(zh, .075)] + [(z, .062) for z in k["mastringen_m"]] + [(k["vaanring_m"], .045), (z_lelie - .16, .045)]:
+    for z, rr in [(zh, .075)] + [(z, .062) for z in k["mastringen_m"]] + [(k.get("vaanring_m", (z_boven + z_lelie) / 2), .045), (z_lelie - .16, .045)]:
         _knoop(B, ij, cx, cy, z, rr, .06, n)
 
     # vier haken onder de hals
@@ -536,7 +537,27 @@ def bekroning(B, cx, cy, r, z_goot, z_top, k):
             B.staaf(ij, punt(0), punt(.05), .016, 3)
             B.staaf(ij, punt(.05), punt(.075), .030, 3)
 
-    # vaan en pijl, in de stand van GN8177
+    if "vaan_m" in k:
+        _vaan(B, ij, cx, cy, k, fijn_)
+
+    # krullen boven op de krans, en de lelie met zijn punt
+    if fijn_:
+        for i in range(4):
+            c, s = math.cos(i * math.pi / 2 + math.pi / 4), math.sin(i * math.pi / 2 + math.pi / 4)
+            plek = lambda rij, z: [(cx + d * c, cy + d * s, z + h) for d, h in rij]
+            _lijn(B, ij, plek([(.02, .02), (.075, .05), (.085, .11), (.04, .15), (.07, .20), (.105, .20), (.10, .165)], z_boven), .011, 3)
+            _lijn(B, ij, plek([(.02, -.10), (.045, -.02), (.075, .035), (.10, .03), (.095, 0), (.07, -.005)], z_lelie), .014, 3)
+    else:
+        B.ring(ij, cx, cy, .02, z_lelie - .10, .09, z_lelie + .03, 4)
+        B.ring(ij, cx, cy, .09, z_lelie + .03, .02, z_lelie + .05, 4)
+    n = 6 if fijn_ else 3
+    B.ring(ij, cx, cy, .024, z_lelie, .012, z_top - .13, n)
+    B.ring(ij, cx, cy, .012, z_top - .13, .030, z_top - .09, n)
+    B.ring(ij, cx, cy, .030, z_top - .09, 0, z_top, n)
+
+
+def _vaan(B, ij, cx, cy, k, fijn_):
+    """Vaan en pijl, in de stand van GN8177."""
     a = math.radians(k["vaan_richting_graden"])
     e = Vector((math.cos(a), math.sin(a), 0))
     st = Stelsel((cx, cy, 0), (math.sin(a), -math.cos(a), 0))      # u langs de vaan
@@ -569,18 +590,3 @@ def bekroning(B, cx, cy, r, z_goot, z_top, k):
         for kant in (1, -1):
             krul = [(.30, 0), (.27, .03), (.23, .055), (.19, .045), (.19, .02), (.22, .015)]
             _lijn(B, ij, [st.p(-P + u, z0 + kant * z, 0) for u, z in krul], .009, 3)
-
-    # krullen boven op de krans, en de lelie met zijn punt
-    if fijn_:
-        for i in range(4):
-            c, s = math.cos(i * math.pi / 2 + math.pi / 4), math.sin(i * math.pi / 2 + math.pi / 4)
-            plek = lambda rij, z: [(cx + d * c, cy + d * s, z + h) for d, h in rij]
-            _lijn(B, ij, plek([(.02, .02), (.075, .05), (.085, .11), (.04, .15), (.07, .20), (.105, .20), (.10, .165)], z_boven), .011, 3)
-            _lijn(B, ij, plek([(.02, -.10), (.045, -.02), (.075, .035), (.10, .03), (.095, 0), (.07, -.005)], z_lelie), .014, 3)
-    else:
-        B.ring(ij, cx, cy, .02, z_lelie - .10, .09, z_lelie + .03, 4)
-        B.ring(ij, cx, cy, .09, z_lelie + .03, .02, z_lelie + .05, 4)
-    n = 6 if fijn_ else 3
-    B.ring(ij, cx, cy, .024, z_lelie, .012, z_top - .13, n)
-    B.ring(ij, cx, cy, .012, z_top - .13, .030, z_top - .09, n)
-    B.ring(ij, cx, cy, .030, z_top - .09, 0, z_top, n)
