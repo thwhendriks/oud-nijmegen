@@ -1,6 +1,6 @@
 # D3 Machine- en ketelgebouw
 
-*G0228 Station › Bijgebouwen › Machine- en ketelgebouw* · issue: nog aan te maken · [terug naar de bijgebouwen](../README.md)
+*G0228 Station › Bijgebouwen › Machine- en ketelgebouw* · issue: [#85](https://github.com/thwhendriks/oud-nijmegen/issues/85) · [terug naar de bijgebouwen](../README.md)
 
 ## Wat het is
 
@@ -40,30 +40,28 @@ Werkuitsneden (lokaal, niet in git): `3215_gevels_x2750_y1650.jpg`, `3215_platte
 
 | Gegeven | Waarde | Bron | Betr. |
 |---|---|---|---|
-| Ligging gebouw | X 93,4..103,9; Y 8,4..28,9 | 959-3201, gecorrigeerd | B |
-| Ligging schoorsteen (hart) | (106,5; 27,6) | 959-3201, gecorrigeerd | B |
-| Kolenpark | X 103,9..110,4; Y 16,9..28,7 | 959-3201, gecorrigeerd | B |
-| Afstand tot bestelgoederengebouw | ca. 5 m | 959-3201, 959-3215 | B |
+| Ligging gebouw | X 94,76..105,22; Y 8,77..28,64 | 959-3215, geplaatst op het stramien van de lage kap (959-3218) | B |
+| Ligging schoorsteen | sokkel X 106,5..109,2, hart Y ca. 27,3 | 959-3215 | B |
+| Kolenpark | X 105,22..112,0; Y 18,16..28,64 | 959-3215 | B |
+| Afstand tot bestelgoederengebouw | 5,45 m tot de hoofdbouw, 3,1 m tot de aanbouw | 959-3213, 959-3215 | B |
 | Peil | "Str. 0,80 + P" voor het gebouw, "Str. 1,00 M + P" in het kolenpark; P = bovenkant spoorstaaf = 23,80 + AP | 959-3201 | A |
+| Toestand op het blad | bijgewerkt op 11 september 1926 | 959-3215 | A |
 
-Verder per onderdeel.
+De maten uit 959-3201 (1:200) liggen 1,3 m zuidelijker; het stramien van de kap gaat voor. Verder per onderdeel.
 
 ## Waarnemingen
 
 | Nr | In kort | Dossier |
 |---|---|---|
-| WD5 | Plattegrond 959-3215 is later overgetekend | [D3.1](D3.1_gebouw.md) |
+| WD5 | 959-3215 is op 11 september 1926 bijgewerkt en geeft de toestand van kort voor het peiljaar | [D3.1](D3.1_gebouw.md) |
 | WD6 | Schoorsteen met sokkel, siering en kroon | [D3.2](D3.2_schoorsteen.md) |
+| WD7-WD10 | IJking van de gevels en de plattegrond, toon van het schilderwerk, zonnestand op 809779 | [D3.1](D3.1_gebouw.md) |
 
 ## Het model nu
 
-- `gebouw.toml` `[[bouwdeel]]` naam `ketelhuis`: één volume x 94,2..106,2, y 15,8..26,8, goot 5,5, nok 9,0,
-  nok langs x; `fabrieksschoorsteen` x 107,3, y 25,0, hoogte 28,0, straal 1,3 naar 0,8.
-- Code: `volume()` en `bijgebouw()` in `bouwlib/station.py`.
-- Betrouwbaarheid in `gebouw.toml`: C ("hoogten geschat uit de KLM-luchtfoto's; blad 959-3215 is nog niet
-  gemeten").
-- Wijkt af: zie de onderdelen. Het gebouw is half zo diep als getekend en de nok ligt in de verkeerde
-  richting; kolenpark en aanbouw ontbreken; de schoorsteen is 2,6 m te laag en heeft de verkeerde vorm.
+- `gebouw.toml` `[[bouwdeel]]` naam `ketelhuis`; code in `bouwlib/bijgebouwen/ketelhuis.py` (gebouw, aanbouw, kolenpark) en
+  `schoorsteen.py`.
+- Gebouw, kolenpark en aanbouw volgen 959-3215 (#65). De schoorsteen is nog de oude, vereenvoudigde vorm op de oude plek (#66).
 
 ## Interpretatie
 
@@ -74,12 +72,11 @@ Verder per onderdeel.
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| D3.1 | Gebouw: ketelhuis en machinelokaal | [dossier](D3.1_gebouw.md) | wijkt sterk af |
+| D3.1 | Gebouw: ketelhuis en machinelokaal | [dossier](D3.1_gebouw.md) | volgens 959-3215 (#65) |
 | D3.2 | Fabrieksschoorsteen | [dossier](D3.2_schoorsteen.md) | wijkt af (hoogte, vorm) |
-| D3.3 | Kolenpark | [dossier](D3.3_kolenpark.md) | ontbreekt |
-| D3.4 | Aanbouw en doorgang | [dossier](D3.4_aanbouw_en_doorgang.md) | ontbreekt |
+| D3.3 | Kolenpark | [dossier](D3.3_kolenpark.md) | volgens 959-3215 (#65) |
+| D3.4 | Aanbouw en doorgang | [dossier](D3.4_aanbouw_en_doorgang.md) | volgens 959-3215 (#65) |
 
 ## Open vragen
 
-- Wanneer is de plattegrond van 959-3215 overgetekend, en zag het gebouw er in 1935-1939 van buiten nog
-  zo uit als in 1892?
+- Welk gebouw staat er op de luchtfoto's ten noorden van het kolenpark? Zie [D3.3](D3.3_kolenpark.md).

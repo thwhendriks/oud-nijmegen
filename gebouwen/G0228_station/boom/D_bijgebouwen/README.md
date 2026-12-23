@@ -65,7 +65,7 @@ HUA-beeldbank 152540 (1945-1946) toont een noodhal; die zegt niets over de bijge
 |---|---|---|---|---|
 | Douanegebouw | X −94,2..−57,5; Y 15,9..28,9 | 36,7 x 13,5 m, goot ca. 7,0-7,45 m, nok ca. 13,0-13,4 m | 959-3201, 959-3214 | B |
 | Bestelgoederengebouw | X 54,3..88,5; Y 15,8..28,8 | 34,4 x 13,5 m, goot ca. 7,4-7,5 m, nok ca. 13,0-13,4 m | 959-3201, 959-3213 | B |
-| Machine- en ketelgebouw | X 93,4..103,9; Y 8,4..28,9 | 10,4 x 20,5 m, goot ca. 5,0-5,2 m, nok ca. 8,6-9,3 m | 959-3201, 959-3215 | B |
+| Machine- en ketelgebouw | X 94,76..105,22; Y 8,77..28,64 | 10,5 x 19,9 m, goot 5,77 m, nok 9,47 m | 959-3215 | B |
 | Fabrieksschoorsteen | (106,5; 27,6) | top 31,10 + P, op het pleinpeil ca. 30,6 m | 959-3215 (maatcijfer) | A |
 
 Douane- en bestelgoederengebouw liggen op 959-3201 symmetrisch: beide voorgevels op Y ≈ 15,8, beide
@@ -98,13 +98,13 @@ Y 28,64, met de lage kap op een wandconsole op +4,51; zie D1 en D2.
 - Aanzichten (lokaal): `voorgevel_met_bijgebouwen.png` en `dakaanzicht_met_bijgebouwen.png` (12 px/m).
 - De bladen 959-3213 en 3214 zijn in de lengte 1,1% en 1,8% te kort; `[bouwdeel.lengte]` zet ze om naar het
   stramien van de lage kap (10,00 m).
-- Betrouwbaarheid in `gebouw.toml`: B voor douane en bestelgoederen, C voor het ketelhuis.
+- Betrouwbaarheid in `gebouw.toml`: B.
 - Het RD-punt in `gebouw.toml` [ligging] (187109, 428403) wordt het "midden van de voorgevel" genoemd,
   maar ligt volgens de luchtfoto van 1936 ongeveer 7 m achter de voorgevel, in het gebouw (zie E1).
 
 Per gebouw staat in het dossier wat klopt en wat afwijkt. Samengevat: douane- en bestelgoederengebouw zijn
-naar de bladen gebouwd (#63, #64); het ketelhuis is half zo diep als
-getekend en heeft de nok in de verkeerde richting; de schoorsteen is 2,6 m te laag en rond.
+naar de bladen gebouwd (#63, #64), het ketelhuis met aanbouw en kolenpark ook (#65). De schoorsteen is nog 2,6 m te laag en
+vereenvoudigd (#66).
 
 ## Interpretatie
 
@@ -118,7 +118,7 @@ getekend en heeft de nok in de verkeerde richting; de schoorsteen is 2,6 m te la
 |---|---|---|---|
 | D1 | Douanegebouw | [dossier](D1_douanegebouw/) | gebouwd (#63) |
 | D2 | Bestelgoederengebouw | [dossier](D2_bestelgoederengebouw/) | gebouwd (#64) |
-| D3 | Machine- en ketelgebouw | [dossier](D3_machine_en_ketelgebouw/) | wijkt sterk af (gebouw, schoorsteen) |
+| D3 | Machine- en ketelgebouw | [dossier](D3_machine_en_ketelgebouw/) | gebouwd (#65); schoorsteen volgt (#66) |
 
 ## Open vragen
 
