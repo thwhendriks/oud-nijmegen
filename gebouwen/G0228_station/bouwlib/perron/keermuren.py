@@ -107,8 +107,8 @@ class Keermuren:
         if len(gg) > 2:
             blok(gg[1] - 0.05, gg[-2] + 0.05, False, False, -0.004, "perronvoeg")      # specie, 4 mm terug
 
-    def muur(self, K, a0, a1, top, uit=0.0):
-        """Metselwerk onder de deksteen; uit: zoveel steekt het aan de voorkant onder +0,35 uit."""
+    def muur(self, K, a0, a1, top, uit=0.0, kop=True):
+        """Metselwerk onder de deksteen; uit: zoveel steekt het aan de voorkant onder +0,35 uit; kop: de voet steekt ook aan het begin uit."""
         z = self.m["zuid"]
         (v, r), voet, h = z["muur_m"], z["voet_m"], z["breed_m"]["h_m"]
         stuk = [(top, 0.0)] + ([(h, uit)] if uit else [])
@@ -117,7 +117,7 @@ class Keermuren:
         for i, (b, x) in enumerate(stuk):
             K.doos(a0, a1, stuk[i + 1][0] if i + 1 < len(stuk) else voet[0][0], b, r, v + x, "baksteen")
         for (b, x), (b1, _) in zip(voet, voet[1:]):
-            K.doos(a0 - x, a1, b1, b, r - x, v + x + uit, "baksteen")
+            K.doos(a0 - (x if kop else 0.0), a1, b1, b, r - x, v + x + uit, "baksteen")
 
     def oprit(self):
         """De straat loopt op naar de poort; elke snede geeft [y, hoogte] op een x. Geen driehoek ligt plat op het plein."""
@@ -153,7 +153,11 @@ class Keermuren:
             einde = z["eind_m"] if not volgt and q < d["hart_y_m"] else 0.0
             a0, a1 = achter if hoek else p - z["sprong_m"], q + (0.03 if volgt else einde + 0.024 if einde else 0.0)
             voegen = [p + (1.5 + 2 * k) * vak for k in range(8)]
-            self.muur(K, d["hart_y_m"] if hoek else p - z["eind_m"], q - z["eind_m"] if volgt else q + einde, h - z["steen_dik_m"], z["breed_m"]["uit_m"] if hoek else 0.0)
+            m0, m1, vanaf = d["hart_y_m"] if hoek else p - z["eind_m"], q - z["eind_m"] if volgt else q + einde, z["breed_m"]["vanaf_y_m"]
+            if m0 < vanaf < m1:                                   # naast het perron is de muur onderaan dikker (FF)
+                self.muur(K, m0, vanaf, h - z["steen_dik_m"], kop=False)
+                m0 = vanaf
+            self.muur(K, m0, m1, h - z["steen_dik_m"], z["breed_m"]["uit_m"] if m0 >= vanaf else 0.0, kop=m0 != vanaf)
             if p < d["hart_y_m"] - 0.1 < q and not hoek:          # in de toestand van de tekening loopt de muur onder de dwarsmuur door
                 y0 = d["hart_y_m"] - z["voorrand_m"]
                 self.deksteen(K, a0, y0, h, True, False, voegen)

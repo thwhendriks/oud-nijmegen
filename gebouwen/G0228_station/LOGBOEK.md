@@ -2030,3 +2030,46 @@ de bak en de tunnels, die sloot hem af. `materialen.py`: wandtegels en klinkers 
 **Grootte.** De tunneltoegang telt ongeveer 38.800 unieke driehoeken, met een budget van 30.000: 21.100 voor de bak, de trappen en de
 tunnels, de rest voor het hek, de hekdeur en de ramen. Van het hek staan 264 vakken en 273 stijlen als instantie. Het webmodel telt nu
 278.976 driehoeken; na #33 waren het er 271.388. Dat is nog boven de grens van 200.000; op `main` waren het er 249.827.
+
+### #36 · Keermuren en hekken (Claude Code, 23-12-2026)
+
+Aan de uiteinden van het hoofdperron hield het perron op zonder muur of hek. Nu staan er de keermuur met het siersmeedijzeren hek aan
+de zuidkant, een dwarsmuur met poort naar het douanegebouw, de muur onder de stijlen van de lage kap, en de noordelijke keermuur met
+het spijlenhek dat met de helling meeloopt.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Keermuur zuid | "ca. 72,6 m", ligging open | 72,567 m, hart van het hek op x −101,375; treden van 0,18 m van +1,26 naar +0,36 | 3222, 3216 | A |
+| Laag en hoog hek | open vraag | 11 vakken hoog naast het perron, 36 vakken laag | 3222 | A |
+| Poort | open vraag | in de dwarsmuur op y 8,545; stijlen 3,054 m hart op hart | 3216, 3224 | A; plaats B |
+| Spijlen | steek 105 en 123 mm | 13 en 11 per vak van 1,495 m, om en om gedraaid en met lelie | 3223 | A |
+| Keermuur noord | "ca. 41,4 m" | 41,308 m vanaf x 185, onder 4,87 graden, van +1,00 naar +0,10 | 3222, 3218 | A |
+| Spijlenhek | open vraag | 1,10 m hoog, 21 stijlen om de 2,00 m, 10 spijlen per vak | 3222 | A |
+| Derde muur op 3222 | open vraag | de keermuur onder de stijlen van de lage kap, 73,025 m, met steunberen aan de landkant | 3222, 3221 GG | A |
+
+**Toets.** Acht uitsneden van 3223 en zes van 3224 (1:5): restfout van de paspunten gemiddeld ruim 1 mm. Regels, spijlen, lelies,
+krullen, klinkbouten, kruisen, slot en schampsteen vallen op de lijnen. Vijftien uitsneden van 3222 (1:100, 1:50 en 1:20): de muren en
+stijlen liggen op de lijnen, op 1:100 tot 20 mm ernaast; bij de muur onder de lage kap tot 71 mm, want daar zijn de stukken van
+10,00 m op het blad ongelijk getekend en is het maatcijfer gevolgd. Op de luchtfoto (HUA 809779) liggen poort en restant ca. 0,8 m naast het
+model, op die van 1936 ca. 1,2 tot 1,5 m de andere kant op; de tekening is aangehouden.
+
+**Wat er na de tekeningen veranderde.** Op beide luchtfoto's is de zuidelijke muur doorbroken: tussen de dwarsmuur en y 1,07 loopt een
+rijweg, en voorbij y −10,9 staat een loods over de lijn. Het model toont die toestand: 11 vakken hoog hek naast het perron, 8 vakken
+laag hek op het restant. Met `toestand = "tekening"` in `gebouw.toml` staat de hele muur er, zoals ontworpen.
+
+**Tegenstrijdig op de bladen.** 3224 tekent de regels van de poort in het aanzicht tegen de draaistijl en in doorsnede aa in het vlak
+van de vaste stijl; het aanzicht is gevolgd. Hetzelfde blad noemt de linkervleugel "Noordelijk", op 3216 ligt links het zuiden. De voet
+van de poortschoor staat op het maatcijfer 700, getekend is hij 40 mm korter.
+
+**Afwijkingen en open punten.** Aanname (C): kleur, voegen van de deksteen, dikte van de stijlen van het spijlenhek, en de oprit voor
+de poort. De deksteen daalt 3 procent naar het plein, de straat dus ook; het plein in het model is vlak. De ijzeren krammen en
+ankerbouten van 3222 en het metselwerk onder de vloer zijn niet gebouwd. Nog geen issue: de loods, een gebouw met plat dak tegen de
+keermuur (jaren '30), en een tweede poort en muur bij het machinegebouw (3218).
+
+**Andere bestanden.** Nieuw: `sierhek.py`. `perron.py`: metselverband op de keermuren. `materialen.py`: geen plassen meer op een
+helling. `gebouw.toml`: maten, en de vloer en de grond tegen de muren aan. `hulp/perron_scans.toml` kreeg twaalf bladen.
+
+**Grootte.** Keermuren en hekken tellen ongeveer 35.700 unieke driehoeken, met een budget van 25.000. Een vak hoog hek is 8.770, een
+vak laag hek 5.586 en een poortvleugel 8.504; het meeste zit in de harten, de gedraaide spijlen en de lelies. Ze staan als instantie.
+Het webmodel telt nu 286.408 driehoeken; na #34 waren het er 278.976. Dat is nog boven de grens van 200.000; op `main` waren het er
+249.827.
