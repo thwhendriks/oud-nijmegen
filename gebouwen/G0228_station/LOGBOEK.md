@@ -2317,3 +2317,18 @@ bouwen. Station 316.409 driehoeken (na #44: 313.462). Webversie 190.744 (was 190
 - Het leien dakje tussen de toren en dit dak ontbreekt (3204, 3205; #58).
 - De makelaar op de dakkapellen is 0,25 m te hoog en de kleine horen één paar krullen te hebben (F2, #51).
 - Het materiaal van de schoorsteenkop en van de lichte voet op de nok is een aanname (C).
+
+### #140 · Haltepalen en borden bij de tramhalte (Claude Code, 23-12-2026)
+
+Op de twee eilandjes staan nu de haltepalen van lijn 1 en het witte zuiltje. Bij deze taak hoort geen tekening: de foto's GN5835 (1935), GN5834 (1938),
+F93148 en F33104 zijn de bron.
+
+- **Paal en bord:** paal van 2,9 m met een liggende trommel en een bord van 0,51 bij 0,70 m. Op het noordelijke bord staat de tekst van GN5835, met de regels
+  op de gemeten plaats. De letters zijn vlakken, geen foto.
+- **Zuiltje:** 1,6 m hoog, 0,38 m dik, met een ring op 1,17 m.
+- **Bijgestuurd:** het dossier gaf 2,7 tot 3,2 m voor de palen. De lengte van zes mensen op GN5834 en de afstand op GN5835 brengen beide foto's op 2,9 m.
+  Het bord wordt daardoor kleiner dan eerst gemeten (0,56 bij 0,78 m).
+- **Toets:** naast GN5835 en GN5834 gelegd. De noordelijke paal staat op GN5835 0,1 m naast en 0,15 m onder de paal op de foto: het model neemt het
+  midden tussen de ligging op de foto's en de afstand tot de punt van het eilandje. Afstand van de palen tot het hart van het dichtstbijzijnde spoor: 1,69 en 1,91 m.
+- **Aannames (C):** het zuidelijke bord heeft alleen een pijl, want de tekst is niet te lezen. De achterkant van de borden is leeg. De kleuren zijn een keuze.
+- **Omvang:** ca. 1.500 driehoeken.
