@@ -264,16 +264,19 @@ def lijst(B, st, u0, u1, z, d, kanten=(-1, 1)):
                          st.p(u1, z+.25, d-.03), st.p(u1, z+.25, .03-d)])
 
 
-def gestreept(B, x, y, z, top, r, laag):
-    """Rond zuiltje van gestapelde banden baksteen en natuursteen, met baksteen onder en boven."""
-    n = max(1, round((top-z+laag[1])/sum(laag)))
-    schaal = (top-z)/(n*sum(laag)-laag[1])
-    punten, stof = [(x, y, z)], []
-    for i in range(2*n-1):
-        z += laag[i % 2]*schaal
-        punten.append((x, y, z))
-        stof.append("snijwerk" if i % 2 else "rib")   # de ringen zijn bijna zo licht als de pleister
-    metsel(B, punten, r, stof, 24, 0, "ring")
+def gestreept(B, x, y, z, vakken, r, lagen, n=24):
+    """Rond zuiltje van gestapelde banden, baksteen en natuursteen om en om, op de hoogten in vakken.
+
+    lagen = aantal steenlagen in elk baksteenvak. Het verband zelf telt acht lagen op 0,536 m.
+    """
+    begin = B.merk()
+    metsel(B, [(x, y, z+h) for h in vakken], r, ["snijwerk" if k % 2 else "rib" for k in range(len(vakken)-1)], n, 0, "ring")
+    n = min(n, 12) if B.detail == 1 else n
+    vlakken = iter(v for mat, v in B.v[begin:] if mat == "rib")
+    for aantal in lagen[:len(vakken)//2]:
+        for v in [next(vlakken) for _ in range(n)]:
+            top = max(b for a, b in v.uv)
+            v.uv = [(a, b/top*aantal/8) for a, b in v.uv]
 
 
 def pijler(B, x, y, dek, einde, breed, vakken):
@@ -316,7 +319,14 @@ def schalk(B, p, x, y, zij, onder):
     draai(B, x, y, 0, [(onder, rv, "steen"), (voet-.05, rv, "steen"), (voet-.045, rv+.012, "snijwerk"),
                        (voet-.02, rv+.016, "snijwerk"), (voet-.005, rv, "snijwerk"),
                        (voet+.03, r+.004, "snijwerk"), (voet+.05, r, "snijwerk")], 24)
-    gestreept(B, x, y, voet+.05, nek, r, g["laag_m"])
+    vakken, lagen = g["zuiltje_vak_m"][zij], g["zuiltje_lagen"]
+    if voet+.05 > p.z+vakken[0]+.01:        # op de sluitsteen begint het zuiltje halverwege
+        k = next(k for k, h in enumerate(vakken) if p.z+h > voet+.05)
+        rest = (vakken[k]-voet-.05+p.z)/(vakken[k]-vakken[k-1])
+        vakken, lagen = [voet+.05-p.z]+vakken[k:], [max(1, round(lagen[k//2]*rest))]+lagen[k//2+1:]
+    gestreept(B, x, y, p.z, vakken, r, lagen)
+    # Tussen de bovenste band en het kapiteeltje een glad stuk natuursteen.
+    draai(B, x, y, 0, [(p.z+vakken[-1], r, "steen"), (nek, r, "steen")], 24)
 
 
 def arcaden(B, p):

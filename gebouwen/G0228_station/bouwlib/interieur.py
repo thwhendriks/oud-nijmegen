@@ -64,7 +64,8 @@ class Plan:
             c = self.data["camera"][naam]
             yield dict(naam=naam, positie_m=(self.h-c["wand_m"], c["diepte_m"], self.z+c["oog_m"]),
                        kijk_graden=(c["richting"], 0, c["rol"]), brandpunt_mm=c["lens_mm"],
-                       verschuiving=c["verschuiving"], beeld_px=c["beeld_px"], vrij_m=c["vrij_m"])
+                       verschuiving=c["verschuiving"], beeld_px=c["beeld_px"], vrij_m=c["vrij_m"],
+                       hoogteschaal=c.get("hoogteschaal", 1))
         yield dict(naam="eindrender", positie_m=(self.h-1.6, self.diep*.265, self.z+1.68),
                    kijk_graden=(160, 0, 0), brandpunt_mm=16.5,
                    verschuiving=(.045, .153), beeld_px=(16, 9))

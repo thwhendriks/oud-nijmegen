@@ -6,7 +6,7 @@ from mathutils import Vector
 from .interieur_detail import buis as sierbuis, metsel
 from .interieur_bureau import windvang, loketten
 from .interieur_ramen import tweelicht
-from .interieur_bogen import draai
+from .interieur_bogen import draai, gestreept
 from mathutils import Vector
 
 
@@ -1621,14 +1621,7 @@ def kopzuiltje(B, st, u, z, m):
     ring = [(voet+.004, dik+.006), (voet+.03, dik+.006), (voet+.04, dik-.012), (voet+.065, dik-.012), (voet+.08, r+.02)]
     draai(B, q.x, q.y, z, [(onder, dik, "steen"), (voet, dik, "steen"), *((h, s, "snijwerk") for h, s in (ring if B.detail > 1 else ring[1:4:2])),
                            (vakken[0], r, "snijwerk")], n)
-    begin = B.merk()
-    metsel(B, [(q.x, q.y, z+h) for h in vakken], r, ["snijwerk" if k % 2 else "rib" for k in range(len(vakken)-1)], n, 0, "ring")
-    # Het verband telt acht lagen op 0,536 m; hier zitten er meer in een vak.
-    vlakken = iter(v for mat, v in B.v[begin:] if mat == "rib")
-    for lagen in m["zuiltje_lagen"]:
-        for v in [next(vlakken) for _ in range(n)]:
-            top = max(b for a, b in v.uv)
-            v.uv = [(a, b/top*lagen/8) for a, b in v.uv]
+    gestreept(B, q.x, q.y, z, vakken, r, m["zuiltje_lagen"], n)
 
 
 def kopdeur(B, st, z, hart, breed, vorm, m):

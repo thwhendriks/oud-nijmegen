@@ -330,7 +330,10 @@ def camera(scene, sp, breedte=None):
     cam.sensor_width = 36.0
     cam.lens = sp["brandpunt_mm"]
     cam.shift_x = sp.get("verschuiving", [0, 0])[0]
-    cam.shift_y = sp.get("verschuiving", [0, 0])[1]
+    # Een oude afdruk kan in de hoogte gerekt of gekrompen zijn. Blender rekt de verschuiving mee, dus die gaat eerst terug.
+    rek = sp.get("hoogteschaal", 1)
+    scene.render.pixel_aspect_x, scene.render.pixel_aspect_y = max(rek, 1), max(1/rek, 1)
+    cam.shift_y = sp.get("verschuiving", [0, 0])[1]/rek
     cam.clip_start = 0.3
     cam.clip_end = 2000
     if sp.get("scherptediepte_m"):
