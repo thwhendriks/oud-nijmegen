@@ -1538,6 +1538,38 @@ deur = { d_m = -0.262, top_m = 3.663, hoek_m = [0.142, 0.183], ruithoek_m = [0.0
 # 0,13 m lager dan op het blad staat, net als bij de deur ernaast: het perron ligt ook lager. B.
 venster = { tussendorpel_m = [3.819, 3.978], onderdorpel_m = 2.477, borstwering_m = 1.881, rooster_m = [2.159, 0.12], dorpel_m = [[1.881, -0.22], [1.841, -0.13], [1.772, -0.13], [1.752, -0.07], [1.682, -0.07], [1.662, -0.01], [1.545, -0.01], [1.545, 0.0]], blok_m = [0.17, 1.831] }
 
+# A9.2. Borden haaks op de gevel, uit HUA-beeldbank 154648 (1918-1923): vier gelijke borden aan de noordkant, een witte plaat in een open
+# donker raam. Voor 1935-1939 is geen bord bewezen; dit is de jongste toestand met een bron (keuze in #184). Gemeten met de camera uit #27
+# (PR #181): daarmee valt de natuurstenen band op 3,80 m binnen 0,05 m op zijn plaats. Afstanden gaan uit de voorkant van de liseen, hoogten zijn
+# boven het plein. Het raam is om het hart van de plaat gespiegeld: de gaatjes aan de gevelkant (0,109) en de opening aan de spoorkant (1,169)
+# bevestigen dat op 1 cm.
+[bouwdeel.perronborden]
+plaat_m = [[0.20, 1.08], [4.28, 4.65]]             # van/tot uit de liseen, onder/boven. Vier borden, onderling binnen 0,05 m. B
+plaat_dik_m = 0.03             # C
+uitsteek_m = 1.304             # buitenkant van de buitenste stijl. B
+raam_van_m = 0.06              # begin van het raam naast de stijl tegen de muur. B
+raam_dik_m = 0.04              # C
+# Onder- en bovenregel: [onder, onderkant en bovenkant van de openingen, boven]. Onder B; boven zijn alleen de openingen te zien, de bovenkant C.
+regels_m = [[4.025, 4.09, 4.187, 4.28], [4.65, 4.717, 4.815, 4.88]]
+gaten = [10, 0.094, 0.066]     # openingen per regel, steek en breedte. Zes ervan staan scherp voor de plaat van het tweede bord. B
+kolom_m = 0.109                # hart van de staande rij gaatjes tussen de plaat en de muur. B
+gaatjes = [5, 0.083, 0.034]    # aantal, steek en middellijn. B; dat ze rond zijn C
+stijl_m = 0.056                # dikte van de stijlen. B
+stijl_hoogte_m = [3.98, 4.925] # recht stuk; onder B, boven gespiegeld C
+punt_m = [3.91, 4.995]         # onder B, boven gespiegeld C
+knop_m = [0.078, 0.075, 0.04]  # breedte, afstand van het eind van het rechte stuk, hoogte. B, boven C
+nopje_m = [1.121, 0.03, 0.018] # nopje onder de onderregel: hart, breedte, hoogte. B; het tweede aan de gevelkant C
+# Opschriften naar het gebruik van de kamer achter het bord (959-3203 en 0.2.8). Op de foto zijn ze niet te lezen. C.
+borden = [
+  { x_m = 11.94, tekst = "BAGAGE" },               # 1895 AFGIFTE BAGAGE; sinds 1923 een bagagedepot op het eerste perron (PGNC 9-8-1923)
+  { x_m = 18.33, tekst = "TELEGRAAF" },            # zoals in 1895; kamer Telegrafie
+  { x_m = 28.33, tekst = "STATIONSCHEF" },         # zoals in 1895; kamer Souschefs
+  { x_m = 38.33, tekst = "CONDUCTEURS" },          # kamer Conducteurs
+]
+# Hoekige zwarte kapitalen zoals op TOILETTEN (GN166, 1944) en GEEN TOEGANG (1934). hoogte en breedte van een letter, langste regel, en
+# streekdikte en tussenruimte als deel van de breedte. C.
+letter = { hoogte_m = 0.17, breedte_m = 0.1, max_m = 0.8, streek = 0.27, tussenruimte = 0.32 }
+
 # F8. Boven de kap (959-3206). De speklagen van hal en risaliet lopen vanaf de voorgevel door; het blad van de perrongevel ligt 0,15 tot 0,2 m
 # lager dan dat van de voorgevel, en de vensters schuiven met die lagen mee. Twee lichten onder een ontlastingsboog, zoals aan het plein:
 # breedte van het hele venster, geboorte en pijl van de boog. A; de hoogten B.

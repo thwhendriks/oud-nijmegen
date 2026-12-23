@@ -90,6 +90,7 @@ het dossier van het onderdeel.
   - [A8.5 Dak van het noordelijke hoekgebouw](A_buitenkant/A8_noordelijk_hoekgebouw/A8.5_dak.md)
 - **[A9 Perrongevel](A_buitenkant/A9_perrongevel/)**
   - [A9.1 Benedenzone van de perrongevel](A_buitenkant/A9_perrongevel/A9.1_benedenzone.md)
+  - [A9.2 Borden aan de perrongevel](A_buitenkant/A9_perrongevel/A9.2_borden.md)
 
 ## [B Hoofdgebouw, binnen](B_binnen/)
 

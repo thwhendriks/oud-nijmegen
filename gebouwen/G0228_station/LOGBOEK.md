@@ -2721,3 +2721,26 @@ scherm, met de perronkap (#28) en F8 (#60) erbij. Dat is ruim boven de richtlijn
 **Correctie op #87.** Daar staat dat de twee rechter dakkapellen op GN8177 0,3 en 0,45 m verder naar rechts staan dan in het model. Dat kwam door de camera.
 Met een camera die op de rechtervleugel is geijkt, staat de ene op 0,1 m van het model en de meest rechtse 0,2 m verder naar links, dezelfde kant op als
 op kapplan 959-3204. Het model volgt 959-3205 en blijft zoals het was.
+
+## A9.2 Borden aan de perrongevel, #184 (Claude Opus 5.6, 23-12-2026)
+
+**Gedaan.** Vier borden haaks op de gevel, op de lisenen 11,94, 18,33, 28,33 en 38,33: een witte plaat in een open ijzeren raam, naar HUA-beeldbank
+154648 (1918-1923). Nieuw is `bouwlib/perronborden.py`; `perronzijde()` roept het aan. De maten staan onder `[bouwdeel.perronborden]`.
+
+**Keuze.** Voor 1935-1939 is geen bord bewezen. Gevolgd is het voorstel uit #184: de jongste toestand met een bron, alleen waar die te zien is. De
+borden van 1894-1895 zijn aan de noordkant aantoonbaar vervangen. De zuidkant staat niet op de foto en is leeg gelaten.
+
+**Opschriften naar de plattegrond.** Op de foto zijn ze niet te lezen. Op 959-3203 liggen alle zeven borden van 1894-1895 bij de ruimte die het blad daar
+noemt; dezelfde regel geeft voor de vier nieuwe BAGAGE, TELEGRAAF, STATIONSCHEF en CONDUCTEURS. STATIONSCHEF hangt op de muur tussen de gang naar de
+kamer van de Chef en de Souschefs. De tekst zelf en de letterstijl zijn C.
+
+**Opnieuw gemeten.** #47 heeft de gevel 0,06 tot 0,10 m verhoogd, en de camera van 154648 is in PR #181 verbeterd. Met die camera zijn de borden opnieuw
+gemeten. In de donkere delen zijn nu ook de openingen, de gaatjes en de knop te tellen.
+
+**Toets.** Modellijnen over 154648, met de camera uit PR #181: plaat, openingen, gaatjes, knop en punt van de borden vallen op de foto, meest binnen 2
+pixels (ca. 0,02 m bij het eerste en 0,05 m bij het vierde bord). Detailniveau 0, 1 en 2 bouwen. Webversie 2.636 driehoeken (budget 3.000).
+
+**Wat nog niet klopt**
+- `HUA154648` in `gebouw.toml` heeft op deze branch nog de oude camera. Tot PR #181 is samengevoegd ligt een render vanaf dat standpunt een paar pixels naast de foto.
+- De bovenkant van het raam valt op de foto weg in het donker en is gespiegeld naar de onderkant (C).
+- Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
