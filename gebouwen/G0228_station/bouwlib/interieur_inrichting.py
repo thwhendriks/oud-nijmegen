@@ -277,9 +277,9 @@ def wachtkamer(B, p):
     toonbank(B, p, z)
 
     # pleinwand en zuidwand: de lambrisering loopt door tot onder de vensters (C)
-    # de maten van de vensters staan per bouwlaag onder "vensters" zodra A7.5 is samengevoegd
-    raam = p.w.get("vensters", {}).get("beneden") or {k: p.w["raam_"+k] for k in ("breedte_m", "dorpel_m")}
-    half, dorpel = raam["breedte_m"]/2, raam["dorpel_m"]-z
+    # de maten van de vensters staan in [venstertype.begane_grond]: halve breedte van het kozijn en de lekdorpel
+    raam = p.w["vensters"]["beneden"]
+    half, dorpel = raam["kozijn_m"], raam["lekdorpel_m"][1]-z
     st = Stelsel((r, v, 0), (0, 1, 0))
     ramen = [(r-x-half, r-x+half, dorpel) for x in p.w["assen_voor_m"]]
     delen = [0, *sorted(r-l-x+s*pijler for x in k["zuilen_x_m"] for s in (-1, 1)), r-l]

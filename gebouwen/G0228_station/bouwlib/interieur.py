@@ -377,6 +377,14 @@ def onder_dak(B, p, marge=.12):
                     else:
                         uit.append(v)
                 vlakken[:] = uit
+            # De muur boven de zuilen is iets breder dan het risaliet. Waar hij boven het hoofddak uitkomt
+            # houdt hij op achter de zijwand van het dwarsdak.
+            muur = p.b-midden
+            naast = [((midden+zijde*(muur-.02), 0, 0), (-zijde, 0, 0)), ((midden+zijde*(muur+.1), 0, 0), (zijde, 0, 0)),
+                     ((0, y0, zm-marge), (0, dy*hm, -1)), ((0, 0, p.m["hoogte_goot_m"]), (0, 0, -1)), ((0, half, 0), (0, dy, 0))]
+            for vlakken in B.delen.values():
+                vlakken[:] = [q for v in vlakken for q in (buiten_volume(v, naast) if max(c.z for c in v[1]) > p.m["hoogte_goot_m"]
+                                                           and raakt(v, naast) else [v])]
             if not geknipt:
                 continue
             B.kies("gewelf")
