@@ -508,10 +508,15 @@ function kapheid(p) {
 // ---------------------------------------------------------------- de vloer: waar je kunt staan
 // Alle vlakken die omhoog kijken, in een raster van 2 m: de hoogte onder een punt is snel te vinden.
 const vloer = { cel: 2, vakken: new Map() };
+// Ook de muren tot kniehoogte staan in zo'n raster: een stap toetst alleen de vlakken in de buurt en niet alle
+// 200.000 driehoeken van het model (dat kostte in de hal 20 tot 35 ms per beeld).
+const muren = { cel: 2, hoog: 3, vakken: new Map(), drie: new Float32Array(0) };
 function bouwVloer(meshes) {
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  const wand = [];
   for (const mesh of meshes) {
     const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
+    const vast = !doorloop.has(mesh.userData.info?.mat);
     const tel = idx ? idx.count : pos.count;
     for (let i = 0; i < tel; i += 3) {
       const ia = idx ? idx.getX(i) : i, ib = idx ? idx.getX(i + 1) : i + 1, ic = idx ? idx.getX(i + 2) : i + 2;
@@ -520,7 +525,11 @@ function bouwVloer(meshes) {
       c.fromBufferAttribute(pos, ic).applyMatrix4(mesh.matrixWorld);
       n.subVectors(b, a).cross(c.clone().sub(a));
       const opp = n.length();
-      if (opp < 1e-6 || n.y / opp < 0.75) continue;
+      if (opp < 1e-6) continue;
+      if (n.y / opp < 0.75) {
+        if (vast && n.y / opp > -0.75 && Math.min(a.y, b.y, c.y) < muren.hoog && Math.max(a.y, b.y, c.y) > -1) wand.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+        continue;
+      }
       const tri = [a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z];
       const x0 = Math.floor(Math.min(a.x, b.x, c.x) / vloer.cel), x1 = Math.floor(Math.max(a.x, b.x, c.x) / vloer.cel);
       const z0 = Math.floor(Math.min(a.z, b.z, c.z) / vloer.cel), z1 = Math.floor(Math.max(a.z, b.z, c.z) / vloer.cel);
@@ -532,6 +541,51 @@ function bouwVloer(meshes) {
       }
     }
   }
+  bouwMuren(wand);
+}
+function bouwMuren(wand) {
+  const van = muren.drie.length / 9, drie = new Float32Array(muren.drie.length + wand.length);
+  drie.set(muren.drie);
+  drie.set(wand, muren.drie.length);
+  muren.drie = drie;
+  for (let i = van; i < drie.length / 9; i++) {
+    const o = i * 9, deel = (v) => Math.floor(v / muren.cel);
+    const x0 = deel(Math.min(drie[o], drie[o + 3], drie[o + 6])), x1 = deel(Math.max(drie[o], drie[o + 3], drie[o + 6]));
+    const z0 = deel(Math.min(drie[o + 2], drie[o + 5], drie[o + 8])), z1 = deel(Math.max(drie[o + 2], drie[o + 5], drie[o + 8]));
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+      const k = x * 100003 + z;
+      if (!muren.vakken.has(k)) muren.vakken.set(k, []);
+      muren.vakken.get(k).push(i);
+    }
+  }
+}
+// Afstand tot de eerste muur vanaf o in de (vlakke) richting r, of Infinity. Alleen de voorkant telt, zodat je
+// nooit vast komt te zitten in een muur.
+function muurAfstand(o, r, ver) {
+  const gezien = new Set(), d = muren.drie;
+  let beste = Infinity;
+  for (let t = 0; ; t += 0.25) {
+    const s = Math.min(t, ver), k = Math.floor((o.x + r.x * s) / muren.cel) * 100003 + Math.floor((o.z + r.z * s) / muren.cel);
+    if (!gezien.has(k)) {
+      gezien.add(k);
+      for (const i of muren.vakken.get(k) || []) {
+        // Moller-Trumbore met r.y = 0
+        const q = i * 9, ax = d[q], ay = d[q + 1], az = d[q + 2];
+        const e1x = d[q + 3] - ax, e1y = d[q + 4] - ay, e1z = d[q + 5] - az, e2x = d[q + 6] - ax, e2y = d[q + 7] - ay, e2z = d[q + 8] - az;
+        const px = -r.z * e2y, py = r.z * e2x - r.x * e2z, pz = r.x * e2y;
+        const det = e1x * px + e1y * py + e1z * pz;
+        if (det < 1e-9) continue;
+        const sx = o.x - ax, sy = o.y - ay, sz = o.z - az, u = (sx * px + sy * py + sz * pz) / det;
+        if (u < 0 || u > 1) continue;
+        const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, w = (r.x * qx + r.z * qz) / det;
+        if (w < 0 || u + w > 1) continue;
+        const a = (e2x * qx + e2y * qy + e2z * qz) / det;
+        if (a >= 0 && a <= ver && a < beste) beste = a;
+      }
+    }
+    if (t >= ver || beste <= t - muren.cel) break;
+  }
+  return beste;
 }
 function hoogteOnder(x, z, tot) {
   const k = Math.floor(x / vloer.cel) * 100003 + Math.floor(z / vloer.cel);
@@ -813,10 +867,7 @@ function geblokkeerd(van, naar) {
   const r = new THREE.Vector3().subVectors(naar, van).setY(0);
   const l = r.length();
   if (l < 1e-3) return false;
-  ray.set(knie, r.normalize());
-  ray.far = l + 0.35;
-  const raak = ray.intersectObjects(loopbaar, false).find((h) => !doorloop.has(h.object.userData.info.mat));
-  return !!raak;
+  return muurAfstand(knie, r.normalize(), l + 0.35) < Infinity;
 }
 
 function tik(e) {
@@ -841,11 +892,10 @@ function tik(e) {
   const richting = new THREE.Vector3().subVectors(oog, stand.pos).setY(0);
   if (richting.length() > 60) oog.copy(stand.pos).addScaledVector(richting.normalize(), 60);
   const knie = new THREE.Vector3(stand.pos.x, stand.pos.y - OOG + 0.55, stand.pos.z);
-  ray.set(knie, new THREE.Vector3().subVectors(oog, stand.pos).setY(0).normalize());
-  ray.far = new THREE.Vector3().subVectors(oog, stand.pos).setY(0).length();
-  const muur = ray.intersectObjects(loopbaar, false).find((h) => !doorloop.has(h.object.userData.info.mat));
-  if (muur) {
-    const terug = muur.distance - 0.6;
+  const heen = new THREE.Vector3().subVectors(oog, stand.pos).setY(0), ver = heen.length();
+  const muur = muurAfstand(knie, heen.normalize(), ver);
+  if (muur < Infinity) {
+    const terug = muur - 0.6;
     if (terug < 0.3) { toonDoel(raak.point, true); return; }
     oog.copy(stand.pos).addScaledVector(new THREE.Vector3().subVectors(oog, stand.pos).setY(0).normalize(), terug);
   }
@@ -1037,7 +1087,7 @@ async function start() {
   localStorage.removeItem('station3-vastgelopen');
   setTimeout(() => { if (!$('wenk').hidden) $('wenk').hidden = true; }, 9000);
   window.__station = {
-    scene, renderer, camera, stand, manifest, standpunten, U, meet, blokken, zetWeer, zon, vraagBeeld, vloer, wijzers, zetWijzers,
+    scene, renderer, camera, stand, manifest, standpunten, U, meet, blokken, zetWeer, zon, vraagBeeld, vloer, muren, muurAfstand, wijzers, zetWijzers,
     gaNaar: (n) => gaNaar(standpunten.find((s) => s.naam === n), true),
     // Om te vergelijken met de eerste versie: een standpunt zoals model-viewer het schrijft
     // (doel in meters, baan = horizontale hoek, hoek vanaf boven, afstand; beeldhoek verticaal).

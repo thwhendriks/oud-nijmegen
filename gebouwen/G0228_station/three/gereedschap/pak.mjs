@@ -185,6 +185,21 @@ function breedte(pad) {
   return parseInt(t.split(':').pop(), 10);
 }
 
+// Telefoon: reliëf op volle lichte maat alleen voor de materialen die je van dichtbij en over grote vlakken ziet.
+// De rest (verf, zink, hekwerk, meubels) krijgt een kwart daarvan, en papier en borden zijn vlak. Zo blijft het
+// textuurgeheugen onder de grens in instellingen.toml ([controle]), ook nu er meer materialen zijn.
+const RELIEF_VOL = ['kassei', 'trottoir', 'baksteen', 'lei', 'natuursteen', 'steen', 'dakpan', 'ruitjes', 'rib', 'kalk', 'eiken_bureau'];
+// Bijna effen (verf, lood, koper) of alleen op afstand te zien (loof, tramhuisje en remise): ook de kleur kleiner.
+const KLEUR_KLEIN = /^tegel_(bord_|mbs_|noord_|paal_wit|lood|uurkoper|doek|naaldgroen|loof|heester|voeg|lijst|houtwerk_licht|luifelrand|marmer)/;
+function lichteMaat(f, w) {
+  const vol = Math.max(64, Math.min(f.startsWith('uniek_') ? 1024 : 2048, w / 2 / (/^lm_.*_zon\.png$/.test(f) && w > 256 ? 2 : 1)));
+  if (KLEUR_KLEIN.test(f)) return Math.min(vol, 256);
+  if (!f.endsWith('_nr.png')) return vol;
+  if (/^uniek_.*_mededeling_/.test(f)) return 64;
+  const tegel = f.match(/^tegel_(.*)_nr\.png$/);
+  return tegel && !RELIEF_VOL.includes(tegel[1]) ? Math.min(vol, 256) : vol;
+}
+
 function texturen() {
   const bron = join(UIT, 'tex');
   const vol = join(SITE, 'data', 'tex'), licht = join(SITE, 'data', 'tex_licht');
@@ -197,13 +212,11 @@ function texturen() {
     const w = breedte(pad);
     // telefoon: alles de helft, hoogstens 1024 voor de tegelvloer van de hal (eigen textuur, 4096 gebakken:
     // 160 px per meter) en 2048 voor de rest
-    const vloer = f.startsWith('uniek_');
     const uastc = lineair || f.startsWith('lm_binnen_') || f === 'hemel.png';
-    const zon = /^lm_.*_zon\.png$/.test(f) && w > 256 ? 2 : 1;
     ktx2(pad, join(vol, naam), { lineair, uastc });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
     // veelvoud van vier zijn, en dat wil de blokcompressie niet
-    ktx2(pad, join(licht, naam), { lineair, uastc, maat: w <= 256 ? 0 : Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2 / zon)) });
+    ktx2(pad, join(licht, naam), { lineair, uastc, maat: w <= 256 ? 0 : lichteMaat(f, w) });
     console.log(`textuur ${f}: ${w} px, ${(statSync(join(vol, naam)).size / 1e6).toFixed(2)} / ${(statSync(join(licht, naam)).size / 1e6).toFixed(2)} MB`);
   }
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.hdr') && f.startsWith('spiegel'))) cpSync(join(UIT, f), join(SITE, 'data', f));
