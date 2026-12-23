@@ -7,8 +7,8 @@
 Een netgewelf boven de vestibule: een middenbeuk en twee zijbeuken. Elke beuk is één grote welving van zuil
 tot zuil of van zuil tot kopwand. Gordels lopen van bundel naar bundel, met een grote hangende rozet in de
 kruin. Tussen twee gordels kruisen de diagonale ribben elkaar in kleine knoppen, zodat een net van ruiten
-ontstaat. In de lengte loopt geen rib. De kruin van de middenbeuk ligt ongeveer 14,2 m boven de vloer, die van
-de zijbeuken ongeveer 13,5 m.
+ontstaat. In de lengte loopt geen rib. De kruin van de middenbeuk ligt ongeveer 14,3 m boven de vloer, die van
+de zijbeuken ongeveer 13,1 m.
 
 ## Tekeningen
 
@@ -40,17 +40,17 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 | Diagonale rib | 0,155 m | 959-3211 (18 px), F65733 | A |
 | Gordel | 0,263 m, drie staven naast elkaar | 959-3211 (31 px), F65733 | A |
 | Sluitringen | 0,39 en 0,62 m | 959-3211 (46 en 73 px) | A |
-| Gordel zijbeuk | onderkant in de kruin 13,12 m | F65733 | A |
-| Gordel middenbeuk | onderkant in de kruin 13,77 m | F33161, F65729, ZN36252 | B |
-| Kap bij de rozet | zijbeuk 13,40 m, middenbeuk 14,02 m | F65733; F33161 | A; B |
-| Muraalbogen | geboorte 10,90 m, kruin 12,02 en 12,10 m | F65733; F65729 | A; B |
-| Aan de perronwand | zijbeuk 0,40 m lager dan in het midden | F65733 | B |
+| Gordel zijbeuk | onderkant in de kruin 12,75 m | F65733, F65729, F65730 | A |
+| Gordel middenbeuk | onderkant in de kruin 13,72 m | F65731, F65729, F33161, ZN36252 | B |
+| Kap bij de rozet | zijbeuk 13,02 m, middenbeuk 13,98 m | F65733, F65729; F65731 | A; B |
+| Muraalbogen | geboorte 10,64 m, kruin 11,70 en 11,90 m | F65733, F65729, F65730 | A; B |
+| Aan de perronwand | zijbeuk 0,45 m en middenbeuk 0,43 m lager dan in het midden | F65733; F65731 | B |
 | Aan de pleinwand, zijbeuken | gelijk gehouden aan de perronkant | aanname | C |
-| Bundels op de kopwanden | kapiteel 7,46-8,02 m | F65729 | B |
+| Bundels op de kopwanden | kapiteel 7,45-7,90 m | F65729 | B |
 | Bundel bij de ingang | console 8,60-9,05 m, pijler tot op de gaanderij | F65729 | B |
 
 De kranten van 1894 noemen een hal van 30 bij 15 bij 15 m. Een kruin op 15,0 m boven de vloer past niet: het dak
-ligt daar lager, en de foto's geven 14,2 m. Vanaf de straat (0,75 m lager) is het wel ongeveer 15 m, maar het kan
+ligt daar lager, en de foto's geven 14,3 m. Vanaf de straat (0,75 m lager) is het wel ongeveer 15 m, maar het kan
 ook een afgerond getal zijn.
 
 **Tekening en foto verschillen op één plek.** Het blad laat de zijbeuken aan het plein eindigen tegen het wandvlak

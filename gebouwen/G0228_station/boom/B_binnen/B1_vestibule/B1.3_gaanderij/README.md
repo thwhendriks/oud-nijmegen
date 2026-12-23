@@ -39,14 +39,14 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 | Diepte tot het wandvlak, zijbeuken | plein 0,97 m, perron 1,40 m (vanaf de voorkant van de rand) | 959-3211 | A |
 | Diepte tot het wandvlak, tussen de zuilenrijen | plein 1,25 m, perron 1,40 m | 959-3211 | A |
 | Zuiltjes | hart x 5,79, 8,63, 11,82 en 14,15; schacht 0,28 m | 959-3211, F65733 | A |
-| Bogen op de zuiltjes | dekplaat 9,35 m, schouder tot een roos op 10,1 m, daarop een halfronde boog met vijf blokken | F65733 | B |
-| Middenbeuk, plein | drie bogen, kruin 12,0 en 13,2 m; onder de rand drie voorbogen, kruin 5,60 m | F33161, F65729 | B |
+| Bogen op de zuiltjes | dekplaat 9,16 m, schouder tot een roos op 9,87 m, daarop een halfronde boog met vijf blokken | F65733 | B |
+| Middenbeuk, plein | drie bogen, kruin 11,7 en 12,8 m; onder de rand drie voorbogen, kruin 5,60 m | F33161, F65729 | B |
 | Gemetselde pijler naast de zuilenmuur | loopt door tot op de rand; aan het plein op y 1,62 | 959-3211, F65731, F65733, F65730 | A |
 | Muurpijlers op de lange wand | achter elk zuiltje, 0,44 m breed en 0,12 tot 0,15 m dik | 959-3211, F33161 | B |
 | Dwarsmuurtjes | van zuiltje naar muurpijler, 0,245 m dik; onderkant onbekend | 959-3211 (rechterhelft) | A (plaats), C (hoogte) |
 | Hek | 0,77 m hoog; 9 tot 12 tussenruimten van 0,22 tot 0,24 m | F33161, F65729, F65730 | A |
-| Zuilenmuur | vier openingen met elk twee boogjes op een zuiltje; lijst op 6,98 m, boven de grote bogen op 8,02 m | 959-3211, F65731, F65733 | A |
-| Doorgangen op het loopvlak | perron 0,66 m breed, kruin 8,40 m; plein 0,50 m breed | 959-3211, F65730, F65733 | A en B |
+| Zuilenmuur | vier openingen met elk twee boogjes op een zuiltje; lijst op 6,89 m, boven de grote bogen op 7,87 m | 959-3211, F65731, F65733 | A |
+| Doorgangen op het loopvlak | perron 0,66 m breed, kruin 8,27 m; plein 0,50 m breed | 959-3211, F65730, F65733 | A en B |
 
 ## Waarnemingen
 
@@ -76,7 +76,7 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 
 - Middelste boog en zoldering boven het perron tussen de zuilenrijen: geen bron, gelijk aan het plein (C).
 - Onderkant van de dwarsmuurtjes achter de zuiltjes. Het blad geeft alleen de plaats. In de middenbeuk is de muurpijler op F33161 tot
-  11,9 m vrij te zien, dus het muurtje begint daarboven. In de zijbeuken staat het op 10,5 m (C).
+  11,6 m vrij te zien, dus het muurtje begint daarboven. In de zijbeuken staat het op 10,25 m (C).
 - Het beeldhouwwerk van de kapitelen is naar F65733 vereenvoudigd (B).
 
 ## Onderdelen
@@ -85,11 +85,11 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 
 ## Beantwoorde vragen
 
-- **Hoogtesprong boven de grote boog:** 1,04 m, van 6,98 naar 8,02 m (F65731, F65733).
+- **Hoogtesprong boven de grote boog:** 0,98 m, van 6,89 naar 7,87 m (F65729, F65731, F65733).
 - **Diepte voor het hoge raam (W23):** daar is het 1,25 m tot het wandvlak op 959-3211. Het lijkt op F65729 ondieper, omdat je er
   schuin langs kijkt.
 - **De vorm bij de voet van een zuiltje op F65729 (x 1245, y 925):** waarschijnlijk de roos van de boog aan het plein in de noordelijke
-  zijbeuk, gezien door de opening in de zuilenmuur. De zichtlijn komt daar uit op x 9,3 en 10,0 m hoogte.
+  zijbeuk, gezien door de opening in de zuilenmuur. De zichtlijn komt daar uit op x 9,3 en ongeveer 9,8 m hoogte.
 
 ## Open vragen
 

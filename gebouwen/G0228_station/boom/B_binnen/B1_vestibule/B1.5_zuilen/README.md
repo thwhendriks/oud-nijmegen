@@ -40,8 +40,8 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Muur achter de muurzuil aan het perron | tot 0,78 m uit de wand, daarna een nek van 0,34 m | 959-3210 | A |
 | Halsring | 4,0 m | F65731 4,06, F65730 3,94, F65729 4,02 | B |
 | Bovenkant dekplaat (`kapiteel_m`) | 4,62 m | F65731 4,68, F65729 4,62, F65730 4,54 | B |
-| Kruin zijboog / middenboog | 6,30 / 7,33 m | F65729, F65730, F65731 | B |
-| Onderkant lijst | 6,98 / 8,02 m | F65729, F65730, F65731 | B |
+| Kruin zijboog / middenboog | 6,175 / 7,20 m | F65729, F65730, F65731 | B |
+| Onderkant lijst | 6,89 / 7,87 m | F65729, F65730, F65731 | B |
 | Steen | Morley-steen | kranten 1894 | A |
 
 Hoogten zijn in meters boven de vloer. `kapiteel_m` is de **bovenkant** van de dekplaat; dit dossier noemde het
@@ -57,7 +57,8 @@ eerder de onderkant.
   en `bouwlib/interieur_detail.py` (`kapiteel`, `sluitsteen`, `kapiteeltje`, `beeldhouwwerk`).
   Maten in `interieur.toml` [zuilen] en [bogen], per maat verantwoord.
 - Zuilharten en schachten liggen op 959-3210 binnen 0,02 m, muurzuilen en muurstukken ook.
-- Halsring, dekplaat, bogen en lijsten liggen binnen 0,11 m van elke meting op F65731, F65730 en F65729.
+- Halsring, dekplaat, bogen en lijsten vallen op F65731, F65730 en F65729 binnen 0,03 m. Eerst was dat 0,11 m: de camera van
+  F65731 stond te hoog, en de maten boven de zuilen waren een gemiddelde. De drie camera's zijn samen opnieuw gepast.
 - Het beeldhouwwerk zijn drie vormen als instantie: 8 kapitelen (8.784 driehoeken), 4 sluitstenen (5.162) en 18
   kapiteeltjes (1.376). Samen 116.000 driehoeken, eerst ruim een miljoen.
 
