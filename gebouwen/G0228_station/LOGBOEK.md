@@ -2123,3 +2123,74 @@ langsligger. In het webmodel zou dat elke keer meetellen, dus daar is een staaf 
 geldt ook voor het hoofdperron. Het middenperron komt zo in het web op naar schatting 58.000 driehoeken; het budget was 60.000. Het
 hele webmodel telt er 320.822 (na #36 286.408, `main` 249.827) en zit daarmee nog verder boven de grens van 200.000. De ruiten in de
 lichtband zijn in het web platte strips: van dichtbij te zien, schuin langs de kap vallen ze weg.
+
+### #27 · Consoles, gootbeugels en lampen in de hal (Claude Code, 23-12-2026)
+
+De losse punten van de overkapping die geen eigen issue hebben: C1.2, C1.6, C1.7 en C1.8. Onder elk spant van de hoge kap staat nu
+een natuurstenen console in de vorm van een zittende leeuw, aan de goot aan de spoorkant hangen de 57 beugels met lelie en krul, en in
+de hal hangen drie bollampen.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Consoles | "om de 5 of om de 10 m?", "natuursteen of gietijzer?" | elf, een per spant om de 10,00 m, licht natuursteen | 3217, 3206, RAN F45949 en F65728 | A |
+| Vorm | "leeuw of masker" | een zittende leeuw met manen, dekkleed met koord en franje, vier poten, band, schaal en knop | 3221 FF, F45949, F65728, foto van 2011 | B |
+| Achterplaat | niet genoemd | natuursteen, 0,44 m breed, van +4,40 tot +6,00 | foto van 2011, F45949, F65728 | B |
+| Bovenvoorgoot | plaats open | de goot van de hoge kap aan de spoorkant: 3221 FF tekent daar de krul | 3224-1 scan 07, 3221 FF | A |
+| Beugels | "57 stuks" | 280 x 286 mm, om de 2,00 m | scan 07 (1:2) | A; verdeling C |
+| Lampen | "bol aan lange stang" | bol ⌀ 0,42 m met schijf en huis, bij x −35, 5 en 45 | HUA 154648, F65728 | B; derde lamp C |
+| Kleur van het ijzer | donkergroen (C) | ongewijzigd: er is geen bron met kleur | - | C |
+
+**Toets.** Console op 3221 FF: paspunten gemiddeld 5,4 mm, hoogstens 10,9; de lijn valt erop. Op doorsnede GH (3209) liggen kop en krul
+3 tot 4 cm anders dan op FF; FF is aangehouden, daar staat het peil bij. Beugel op scan 07: paspunten 0,3 mm. De krullen onderaan waren
+eerst rechte rolletjes die 35 mm te ver naar binnen doorliepen. Nu loopt de strip zoals getekend naar voren en omhoog, wordt hij smaller
+en gaat hij van 6 naar 2 mm dik; ook bij het middenperron (#35), met de zijkant van 3348-1 scan 10. Foto's F45949 en F65728:
+lijst, dekplaat, krul, manen, kraag, poten, band en schaal vallen op de foto. De twee lampen vallen op 154648 op de foto.
+
+**De leeuw naar de steen.** De consoles bestaan nog. Op Wikimedia Commons staan twee foto's van dichtbij, van Willem Nabuurs (2011) en
+van FakirNL (2020). De leeuw van 2011 heeft dezelfde onderdelen als die op de foto's van 1894 en 1895; die van 2020 heeft een ander blad
+en een dubbele franje, dus de leeuwen waren niet gelijk. De camera van de foto van 2011 is teruggerekend met de hoogten van FF (ca. 8 mm
+nauwkeurig). Daarna zijn de omtrek van het lijf, het koord, de franje en de band op die foto gemeten, en de lokken, de groeven en de
+lijn in het dekkleed een voor een overgetrokken (`leeuw_lokken.py`). De eerste versie, vrij geboetseerd naar de foto's van 1894 en 1895,
+is daarmee vervangen: wat daar een kraag leek, is de franje van een kleed. Waar steen en FF verschillen is de steen gevolgd: het blad
+onder de dekplaat steekt 0,67 m uit in plaats van 0,58, en het koord ligt 4 cm verder naar voren.
+
+**Camera's opnieuw geijkt.** De ijkpunten op de voet van de spanten lagen op een rand die op de foto niet scherp te zien is. Ze liggen nu
+waar het ijzer in de lijst van de console verdwijnt, en F45949 heeft vijf punten op de kolommen erbij. F65728 ging van gemiddeld 8,4 naar
+5,2 px (van 3204), F45949 staat op 4,3 px (van 3084). Kolommen, lage kap en tunneltoegang uit de eerdere issues vallen nog steeds op de
+foto. De vloer bij de gevel is opnieuw gemeten: +1,11 tot +1,20, dus 5 tot 14 cm onder het geschreven +1,25 (was 10 tot
+15; zie [C2](boom/C_perron/C2_hoofdperron/README.md)).
+
+**Eerste foto van seinhuis P.** Bij het zoeken naar lampen kwam RAN 2167896695 boven water: spoorpersoneel voor een ereboog, 26 september
+1913, publiek domein. Hij stond in de bronnenlijst als foto van de hoge kap, maar toont het middenperron van opzij. Met een geijkte camera
+(1,7 px, hoogstens 3 cm op 48 m) vallen kap, lichtband, gootbeugels, luifel, hek, perronrand, spoorstaven en kruiswissel uit #30, #33 en #35
+op de foto. Links staat seinhuis P. De aangenomen gevels daarvan zijn vervangen door wat er te zien is:
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Ouderdom seinhuis P | tussen 1902 en 1919 | stond er op 26-9-1913 al | RAN 2167896695 | A |
+| Omtrek | 4,89 x 7,40 m, schuine hoek 1,05 m | 4,89 x 7,78 m, schuine hoek 0,92 m langs beide assen | 3217, foto 1913 | B |
+| Puien | een breed raam (C) | in de lange gevel twee puien van 0,85 m, in elke schuine kant een van 0,97 m: dicht paneel, regel, lichte onderruiten, glas | foto 1913 | B; kanten uit het zicht C |
+| Dekplaten middenperron | +1,07 (C) | ongewijzigd, getoetst | foto 1913 | B |
+
+Twee valkuilen bij het ijken van deze foto. De spanten staan om de 10 m, dus een camera die een veelvoud daarvan verschoven staat past even
+goed; de eerste poging zat er 30 m naast. De kruiswissel legt de plaats vast. En de afdruk is in de hoogte 2,5% uitgerekt: zonder die
+correctie leken sporen, hek en perron 0,14 m te laag te liggen. `zoek_camera.py` en `over_foto.py` kennen daarvoor nu `hoogteschaal`, en
+`ijklijnen` voor een punt op een spoorstaaf of perronrand.
+
+**Afwijkingen en open punten.** De vloer van het middenperron ligt op de foto van 1913 bij de kolommen op ca. +1,02, getekend is +0,93: de
+tekening is gevolgd. Aanname (C): de flank van de leeuw die niet op de
+foto staat (spiegelbeeld), elf gelijke leeuwen, de natuurstenen lijst boven +6,006, de verdeling van de
+gootbeugels, de derde lamp, en draad en haak van de lampen. De dekplaat steekt op de foto's ca. 3 cm minder uit dan op FF: de tekening is
+gevolgd. Voor de verlichting in 1935-1939 is geen foto: het model toont de bol van 1918-1923. De vlakke kap van februari 1944 (RAN GN166)
+zit er als keuze in (`soort = "kap"`). De vierkante lantaarns onder de lage kap (1894) zijn niet gebouwd. De aansluiting van de hoge kap
+op de kopgevels van de bijgebouwen (WC8) wacht op deel D.
+
+**Andere bestanden.** Nieuw: `console.py`, `leeuw.py`, `leeuw_lokken.py`, `beeldhouw.py`, `gootbeugel.py` en `lampen.py`. De beugel is verhuisd uit `middenkap.py`; het
+middenperron gebruikt dezelfde code. Daarbij zijn de omgekeerde vlakken van de strip gekeerd. `gebouw.toml`: `[bouwdeel.kappen.console]`,
+`.goot.beugel`, `.lamp`, seinhuis P en drie standpunten. `middengebouwtjes.py`: de puien van seinhuis P. `ijkpunten.py`, `hoge_kap.py`,
+`perron_scans.toml`, `zoek_camera.py` en `over_foto.py`: ijkpunten, aanroep en toets. `lage_kap.py`: de zes stenen wandconsoles aan de
+noordkant zijn weg, want deel D bouwt ze nu zelf (D2 en D3.1); de ijzeren liggers blijven.
+
+**Grootte.** Een console telt 116.055 driehoeken, een beugel 492, een lamp 1.600; elk is één gedeelde vorm. In het
+webmodel telt een console 139 driehoeken. Webproef: 320.985 driehoeken (na #35 320.822), waarvan de perronzijde 110.162. De grens van
+200.000 was al ruim overschreden; dit onderdeel voegt er 163 aan toe.

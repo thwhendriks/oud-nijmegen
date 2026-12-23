@@ -268,14 +268,8 @@ def steunpunten(B, m):
         zet(B, f"perronzijde.karbeel_land_{i + 1:02d}", "lage_kap_karbeel", m.plek(x, True))
     B.vorm("lage_kap_wandconsole")
     _wandconsole(B, m)
-    B.vorm("lage_kap_console_steen")
-    w = t["wandconsole"]
-    m.G.plaat([tuple(p) for p in w["steen_m"]], -w["steen_breed_m"] / 2, w["steen_breed_m"] / 2, "natuursteen",
-              rand=lambda p, q: not p[0] == q[0] == w["muur_g_m"])
     for i, x in enumerate(t["muur_x_m"]):
         zet(B, f"perronzijde.wandconsole_{i + 1:02d}", "lage_kap_wandconsole", m.plek(x, True))
-        if x in w["steen_x_m"]:
-            zet(B, f"perronzijde.console_steen_{i + 1:02d}", "lage_kap_console_steen", m.plek(x, True))
     B.vorm("lage_kap_kastligger")
     _kastligger(B, m)
     for i, x in enumerate(m.lig.spanten):

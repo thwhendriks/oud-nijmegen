@@ -1,18 +1,22 @@
-"""Natuurstenen consoles met een leeuwenkop in de perrongevel, waar de spanten van de hoge kap op staan (C1.2).
+"""Natuurstenen consoles met een zittende leeuw in de perrongevel, waar de spanten van de hoge kap op staan (C1.2).
 
-Maten: [bouwdeel.kappen.console] in gebouw.toml, uit HUA 959-3221 FF en 959-3209 GH (1:50) en 959-3206 (1:100). De diepte en
-de hoogte komen uit de tekening, de breedte uit de foto's RAN F45949 en F65728; daar komt ook het beeldhouwwerk vandaan.
+Maten: [bouwdeel.kappen.console] in gebouw.toml. De hoofdmaten komen uit HUA 959-3221 FF en 959-3209 GH (1:50) en 959-3206
+(1:100), de breedte en het beeldhouwwerk uit de foto's: RAN F65728 (1894), RAN F45949 (1895) en een foto van 2011 op Wikimedia
+Commons. Het beeldhouwwerk staat in leeuw.py.
 
 Assen: a langs de gevel met 0 in het hart, g uit de gevel naar het spoor, h boven peil. Van boven naar beneden: lijst om de
-voet van het spant, dekplaat, blok met een krul, leeuwenkop met manen, kraag, twee voorpoten met de dijen ernaast, de tenen,
-een band, een schaal met lobben en een knop.
+voet van het spant, dekplaat, krul met een acanthusblad, leeuw met een dekkleed (koord en franje), een rand van kralen, een
+band, een schaal met lobben en een knop, alles tegen een natuurstenen achterplaat.
 """
 import math
 
 import bmesh
+import numpy as np
 from mathutils import Matrix
 
+from . import leeuw
 from .beeldhouw import Klei
+from .leeuw_lokken import KLEED
 from .ligging import Ligging
 from .staal import zet
 
@@ -39,13 +43,14 @@ def _glad(objs):
         bm.to_mesh(me)
         bm.free()
         me.shade_smooth()
-        me.set_sharp_from_angle(angle=math.radians(40))
+        me.set_sharp_from_angle(angle=math.radians(48))
 
 
 class Console:
     def __init__(self, B, m):
         self.B, self.m = B, m
         self.web = getattr(B, "web", False)
+        self._omtrek = {}
 
     def vlak(self, *pts):
         self.B.vlak(MAT, pts)
@@ -71,56 +76,32 @@ class Console:
 
     # ------------------------------------------------------------ krul
 
-    def krul(self):
-        m = self.m
-        w, (g0, h0), voor = m["krul_half_m"], m["krul_hart_m"], [tuple(p) for p in m["krul_voor"]]
-        rug = [tuple(p) for p in m["krul_rug"]]
-        # voorkant met ribben
-        kol, ribben, diep = 24, m["krul_ribben"], m["krul_rib_diep_m"]
-        rijen = []
-        for i, (g, h) in enumerate(voor):
-            (ga, ha), (gb, hb) = voor[max(0, i - 1)], voor[min(len(voor) - 1, i + 1)]
-            lang = math.hypot(gb - ga, hb - ha)
-            n = ((hb - ha) / lang, -(gb - ga) / lang)
-            rij = []
-            for j in range(kol + 1):
-                t = j / kol
-                d = diep * abs(math.sin(math.pi * ribben * t)) ** 0.6 - diep
-                rij.append((w * (2 * t - 1), g + n[0] * d, h + n[1] * d))
-            rijen.append(rij)
-        for p, q in zip(rijen, rijen[1:]):
-            for j in range(kol):
-                self.vlak(p[j], p[j + 1], q[j + 1], q[j])
-        dicht = rug[::-1]
-        for (ga, ha), (gb, hb) in zip(dicht, dicht[1:]):
-            self.vlak((-w, ga, ha), (-w, gb, hb), (w, gb, hb), (w, ga, ha))
-        # zijkanten met een spiraal in reliëf
-        rand = [(p[0][1], p[0][2]) for p in rijen]
-        omtrek = rand + rug[::-1][1:-1]
+    def krul(self, n=44):
+        """Voluut aan beide kanten: ronde schijven die trapsgewijs naar buiten komen, met een krulgroef in het oog."""
+        (g0, h0), schijven = self.m["krul_hart_m"], self.m["krul_schijven"]
+        ring = lambda s, a, r, dg, dh: [(s * a, g0 + dg + r * math.cos(2 * math.pi * i / n), h0 + dh + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
         for s in (-1, 1):
-            pts = [(s * w, g, h) for g, h in omtrek]
-            hart = (s * w, g0, h0)
-            for i in range(len(pts)):
-                p, q = pts[i], pts[(i + 1) % len(pts)]
-                self.vlak(*((hart, p, q) if s > 0 else (hart, q, p)))
-            r_dik, hoog = m["krul_rug_m"]
-            tafel, lijn, n = m["krul_spiraal"], [], 52
-            for i in range(n + 1):
-                hoek = tafel[0][0] + (tafel[-1][0] - tafel[0][0]) * i / n
-                (h0_, r0), (h1_, r1) = next((p, q) for p, q in zip(tafel, tafel[1:]) if hoek <= q[0] + 1e-9)
-                r = r0 + (r1 - r0) * (hoek - h0_) / (h1_ - h0_)
-                lijn.append((math.cos(math.radians(hoek)), math.sin(math.radians(hoek)), r, r_dik * (1 - 0.45 * i / n)))
-            pt = lambda e, r, u: (s * (w + u), g0 + e[0] * r, h0 + e[1] * r)
-            for e, f in zip(lijn, lijn[1:]):
-                for (ra, ua), (rb, ub) in (((-1, -0.002), (0, hoog)), ((0, hoog), (1, -0.002))):
-                    a, b = pt(e, e[2] + ra * e[3] / 2, ua), pt(e, e[2] + rb * e[3] / 2, ub)
-                    c, d = pt(f, f[2] + rb * f[3] / 2, ub), pt(f, f[2] + ra * f[3] / 2, ua)
-                    self.vlak(*((a, b, c, d) if s > 0 else (a, d, c, b)))
-            eind = lijn[-1]
-            knop = [pt((math.cos(2 * math.pi * i / 10), math.sin(2 * math.pi * i / 10)), eind[2] + eind[3] / 2, 0) for i in range(10)]
-            top = (s * (w + hoog * 1.6), g0, h0)
-            for i in range(10):
-                self.vlak(*((top, knop[i], knop[(i + 1) % 10]) if s > 0 else (top, knop[(i + 1) % 10], knop[i])))
+            keer = (lambda *p: self.vlak(*p)) if s > 0 else (lambda *p: self.vlak(*p[::-1]))
+            for r, van, tot, dg, dh in schijven:
+                f = 0.004
+                rijen = [ring(s, van, r, dg, dh), ring(s, tot - f, r, dg, dh), ring(s, tot, r - f, dg, dh)]
+                for p, q in zip(rijen, rijen[1:]):
+                    for i in range(n):
+                        keer(p[i], p[(i + 1) % n], q[(i + 1) % n], q[i])
+                keer(*rijen[-1])
+        for s in (-1, 1):                                       # randje van de spiraal op het oog
+            r, _, a, dg, dh = schijven[-1]
+            keer = (lambda *p: self.vlak(*p)) if s > 0 else (lambda *p: self.vlak(*p[::-1]))
+            lijn = []
+            for i in range(27):
+                w, straal = math.radians(110 - 17 * i), r * (0.80 - 0.60 * i / 26)
+                lijn.append((g0 + dg + straal * math.cos(w), h0 + dh + straal * math.sin(w), math.cos(w), math.sin(w)))
+            b = 0.0042
+            for (g, h, cg, ch), (g2, h2, cg2, ch2) in zip(lijn, lijn[1:]):
+                p = [(s * (a + u), g + v * cg, h + v * ch) for u, v in ((-0.001, -b), (0.005, 0), (-0.001, b))]
+                q = [(s * (a + u), g2 + v * cg2, h2 + v * ch2) for u, v in ((-0.001, -b), (0.005, 0), (-0.001, b))]
+                keer(p[1], q[1], q[0], p[0])
+                keer(p[2], q[2], q[1], p[1])
 
     def blok(self):
         """Het vlakke deel achter de krul en de manen: een omtrek in g en h, met een plaat boven de kop."""
@@ -151,128 +132,166 @@ class Console:
             uit.append(tuple(a + f * (b - a) for a, b in zip(fijn[k], fijn[k + 1])))
         return uit
 
-    def rond(self, leden, macht, n, groef=0, diep=0.0, onder=False, boven=False):
-        """leden = [(halve breedte, diepte, h, deel van de groef)] van boven naar beneden."""
+    def rond(self, leden, macht, n, groef=0, diep=0.0, onder=False, boven=False, boog=0.0):
+        """leden = [(halve breedte, diepte, h, deel van de groef)] van boven naar beneden; boog = zoveel zakt de bovenrand in de groef."""
         rijen = []
         for w, d, h, deel in leden:
             rij = []
             for i, (a, g) in enumerate(self._plan(w, d, macht, n)):
-                f = 1 - deel * diep / max(w, d) * (1 - abs(math.sin(math.pi * groef * i / n)) ** 0.7) if groef else 1
-                rij.append((a * f, g * f, h))
+                dal = 1 - abs(math.sin(math.pi * groef * i / n)) ** 0.6 if groef else 0
+                f = 1 - deel * diep / max(w, d) * dal
+                rij.append((a * f, g * f, h - boog * dal * max(0.0, 1 - len(rijen) / 3)))
             rijen.append(rij)
         for p, q in zip(rijen, rijen[1:]):
             for i in range(n):
                 self.vlak(p[i], q[i], q[i + 1], p[i + 1])
         if boven:
-            self.vlak(*rijen[0][::-1][::-1])
+            self.vlak(*rijen[0])
         if onder:
             self.vlak(*rijen[-1][::-1])
 
-    def kraag(self, n=152):
-        m = self.m
-        self.rond([tuple(p) for p in m["kraag"]], m["kraag_macht"], n, m["kraag_groeven"], m["kraag_groef_m"], onder=True, boven=True)
+    def _langs(self, w, d, macht, u):
+        """Punt en richting naar buiten op een half ronde omtrek, u van 0 (rechterkant) tot 1 (linkerkant)."""
+        lijst = self._omtrek.setdefault((w, d, macht), self._plan(w, d, macht, 720))
+        f = min(max(u, 0.0), 1.0) * 720
+        i = min(int(f), 719)
+        a, g = (p + (f - i) * (q - p) for p, q in zip(lijst[i], lijst[i + 1]))
+        na, ng = abs(a / w) ** (macht - 1) / w, (max(g, 0) / d) ** (macht - 1) / d
+        lang = math.hypot(na, ng) or 1
+        return a, g, math.copysign(na / lang, a), ng / lang
 
-    def schaal(self, n=54):
+    def _rooster(self, rijen):
+        for p, q in zip(rijen, rijen[1:]):
+            for i in range(len(p) - 1):
+                self.vlak(p[i], q[i], q[i + 1], p[i + 1])
+
+    def kleed(self, n=72):
+        """Dekkleed onder de manen: het lijf zelf, met de rand van een lambrekijn in laag reliëf (lijnen uit leeuw_lokken.py)."""
+        onder, boven = self.m["kleed_h_m"]
+        rijen = []
+        for i in range(8):
+            h = boven + (onder - boven) * i / 7
+            w, d, macht = (float(x) for x in leeuw.LIJF.maat(h))
+            rijen.append([(a, g, h) for a, g in self._plan(w, d, macht, n)])
+        self._rooster(rijen)
+        breed, op = self.m["kleed_rand_m"]
+        for lijn in leeuw.beide_flanken(KLEED):
+            L = leeuw.vloeiend([q[:2] for q in lijn], 0.006)
+            loop = np.gradient(L, axis=0)
+            binnen = np.stack([loop[:, 1], -loop[:, 0]], axis=1) / np.maximum(np.hypot(*loop.T), 1e-9)[:, None]
+            if lijn[0][0] < lijn[-1][0]:                                           # gespiegeld: de lijn loopt de andere kant op
+                binnen = -binnen
+            strook = [[tuple(leeuw.LIJF.punt(u + x * du, h + x * dh, uit)) for x, uit in ((-0.0006, -0.001), (0, op), (0.35 * breed, op * 0.8), (breed, -0.0008))]
+                      for (u, h), (du, dh) in zip(L, binnen)]
+            for p, q in zip(strook, strook[1:]):
+                for i in range(3):
+                    self.vlak(p[i], p[i + 1], q[i + 1], q[i])
+
+    def koord(self, n=168, rond=9):
+        """Gedraaid koord op de overgang van kleed naar franje."""
         m = self.m
-        self.rond([tuple(p) for p in m["band"]], 2, n, boven=True, onder=True)
-        self.rond([tuple(p) for p in m["schaal"]], 2, n, m["schaal_lobben"], m["schaal_lob_m"], onder=True)
-        self.rond([tuple(p) for p in m["knop"]], 2, 12, onder=True)
+        w, d, h, r, slagen = *m["koord_m"], m["koord_slagen"]
+        rijen = []
+        for i in range(n + 1):
+            a, g, na, ng = self._langs(w, d, m["kleed_macht"], i / n)
+            rij = []
+            for j in range(rond + 1):
+                t = math.radians(-100 + 200 * j / rond)
+                dik = r * (0.86 + 0.20 * abs(math.cos(t + math.pi * slagen * i / n)))
+                rij.append((a + na * dik * math.cos(t), g + ng * dik * math.cos(t), h - dik * math.sin(t)))
+            rijen.append(rij)
+        self._rooster([list(r) for r in zip(*rijen)])
+
+    def franje(self):
+        """Losse draden naast elkaar, ongelijk van dikte en lengte, en een rand eronder die het lijf afsluit."""
+        m = self.m
+        macht, n, dik = m["kleed_macht"], m["franje_draden"], m["franje_dik_m"]
+        toeval = lambda i, k: (math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1.0
+        grens = [0.0]
+        for i in range(n):
+            grens.append(grens[-1] + 0.65 + 0.7 * toeval(i, 1))
+        grens = [x / grens[-1] for x in grens]
+        top, voet = m["franje_boven_m"], m["franje_onder_m"]
+        for i in range(n):
+            uit, kort = dik * (0.70 + 0.45 * toeval(i, 2)), 0.010 * toeval(i, 3) ** 2
+            scheef = (toeval(i, 4) - 0.5) * 0.35 / n
+            rijen = []
+            for r in range(5):
+                x = r / 4
+                w, d, h = (p + (q - p) * x for p, q in zip(top, voet))
+                h += kort * x
+                golf = scheef * x + 0.12 / n * math.sin(3.1 * x + 6.28 * toeval(i, 5))
+                rij = []
+                for j in range(5):
+                    f = j / 4
+                    a, g, na, ng = self._langs(w, d, macht, grens[i] + (grens[i + 1] - grens[i]) * f + golf * math.sin(math.pi * f) + (golf * 0.6 if 0 < i < n - 1 else 0))
+                    op = uit * math.sin(math.pi * f) ** 0.6 - dik * 0.4
+                    rij.append((a + na * op, g + ng * op, h))
+                rijen.append(rij)
+            self._rooster(rijen)
+            self.vlak(*rijen[-1][::-1])
+        w, d, h = voet                                          # onderkant tussen de franje en het lijf
+        ring = lambda k, r, hh: [(k * a, max(0.0, k * g - r), hh) for a, g in self._plan(w, d, macht, 40)]
+        self._rooster([ring(0.985, 0.0, h + 0.025), ring(0.985, 0.0, h + 0.012), ring(0.72, 0.0, h + 0.020)])
+
+    def kralen(self):
+        """Rand van kralen met een spitse kwast, op de schijf waar de poten op staan."""
+        m = self.m
+        w, d, h = m["kraal_ring_m"]
+        n, vorm, rond = m["kralen"], m["kraal"], 9
+        for i in range(n):
+            a, g, _, _ = self._langs(w, d, m["band_macht"], (i + 0.5) / n)
+            keer = 1 + 0.10 * math.sin(i * 2.4)
+            rijen = [[(a + r * keer * math.cos(2 * math.pi * j / rond), g - r * keer * math.sin(2 * math.pi * j / rond), h + z) for j in range(rond + 1)] for r, z in vorm]
+            self._rooster(rijen)
+        self.rond([tuple(p) for p in m["voetschijf"]], m["band_macht"], 40, boven=True, onder=True)
+
+    def schaal(self, n=90):
+        m = self.m
+        self.rond([tuple(p) for p in m["band"]], m["band_macht"], 48, boven=True, onder=True)
+        self.rond([tuple(p) for p in m["schaal"]], m["band_macht"], n, m["schaal_lobben"], m["schaal_lob_m"], onder=True, boog=m["schaal_boog_m"])
+        self.rond([tuple(p) for p in m["knop"]], 2, 20, boven=True, onder=True)
+
+    def achterplaat(self):
+        """Natuurstenen plaat op de muurpijler, van de dekplaat tot onder de knop."""
+        (b, g0, g1), (laag, hoog) = self.m["achterplaat_m"], self.m["achterplaat_h_m"]
+        hoek = lambda h: [(-b, g0, h), (-b, g1, h), (b, g1, h), (b, g0, h)]
+        P, Q = hoek(hoog), hoek(laag)
+        for i in range(3):
+            self.vlak(P[i], Q[i], Q[i + 1], P[i + 1])
+        self.vlak(*Q)
+        self.vlak(*P[::-1])
 
     # ------------------------------------------------------------ leeuw
 
     def leeuw(self):
-        """Manen, kop en poten zijn drie stukken klei die in elkaar steken; de kop heeft een fijner rooster."""
-        for maak, laag, hoog, stap, deel in ((self._manen, (0, -0.024, 5.24), (0.24, 0.56, 5.76), 0.0080, 0.28),
-                                             (self._kop, (0, 0.26, 5.30), (0.16, 0.56, 5.74), 0.0055, 0.30),
-                                             (self._poten, (0, -0.024, 4.62), (0.22, 0.38, 5.16), 0.0085, 0.25)):
-            k = Klei(laag, hoog, stap)
+        """Het beeldhouwwerk is klei in vier stukken die in elkaar steken, elk met een eigen rooster."""
+        g0, h0 = self.m["krul_hart_m"]
+        blad = lambda k: leeuw.blad(k, (g0, h0), self.m["krul_schijven"][0][0])
+        s = 0.0029                                                                 # het hart van de console ligt op het rooster
+        for maak, laag, hoog, stap, doel, spiegel in ((leeuw.manen, (-78 * s, -0.012, 5.262), (78 * s, 0.590, 5.815), s, 68000, False),
+                                                      (leeuw.poten, (0, -0.012, 4.690), (0.215, 0.370, 5.180), 0.0046, 6000, True),
+                                                      (leeuw.borsthaar, (-0.060, 0.140, 4.745), (0.060, 0.370, 5.105), 0.0024, 14000, False),
+                                                      (blad, (0, g0 - 0.110, h0 - 0.135), (0.160, g0 + 0.165, h0 + 0.135), 0.0025, 13000, True)):
+            k = Klei(laag, hoog, stap, spiegel)
             maak(k)
-            punten, vlakken = k.gaas(deel)
+            k.strijk(0.45)
+            punten, vlakken = k.gaas(doel)
             for q in vlakken:
                 self.vlak(*(punten[i] for i in q))
-
-    def _manen(self, k):
-        # romp: laag en breed op de kraag, hoog en smal achter de kop, en een bef onder de kin
-        k.bol((0, 0.180, 5.275), (0.164, 0.192, 0.235))
-        k.bol((0, 0.130, 5.390), (0.166, 0.150, 0.180), 0.03)
-        k.bol((0, 0.246, 5.485), (0.160, 0.166, 0.165), 0.05)
-        k.bol((0, 0.300, 5.300), (0.128, 0.080, 0.100), 0.03)
-        k.bol((0, 0.275, 5.590), (0.150, 0.120, 0.085), 0.04)
-        k.bol((0, 0.345, 5.640), (0.150, 0.095, 0.062), 0.03)                       # kruin, tot aan de krul
-        lokken = []
-        for rij in range(10):
-            h = 5.272 + 0.045 * rij
-            hart, n = 0.18 + 0.11 * min(1, rij / 6), 10 if rij < 8 else 7
-            for kol in range(n):
-                hoek = (kol + (0.5 if rij % 2 else 0.0)) * 176 / n + 2
-                u = (math.sin(math.radians(hoek)), math.cos(math.radians(hoek)), 0.25 * max(0, rij - 5) / 4)
-                p = k.raak((0, hart, h), u, 0.42)
-                if p is None or p[1] < 0.010 or (p[1] > 0.36 and abs(p[0]) < 0.085 and 5.36 < h < 5.66):
-                    continue
-                lokken.append((p, u, rij, kol))
-        for p, u, rij, kol in lokken:
-            zij = (u[1], -u[0], 0)                       # langs het oppervlak
-            s = 1 if (rij + kol // 2) % 2 else -1
-            r = 0.0175 + 0.003 * ((rij * 3 + kol * 5) % 3 - 1)
-            weg = lambda x, uit, op: tuple(p[i] + s * x * zij[i] + uit * u[i] + (op if i == 2 else 0) for i in range(3))
-            k.worst([weg(0.012, -0.006, 0.026), weg(-0.008, 0.007, 0.012), weg(-0.012, 0.013, -0.008), weg(0.004, 0.015, -0.022),
-                     weg(0.018, 0.012, -0.014), weg(0.014, 0.012, -0.002)], [r * 0.7, r, r * 1.05, r * 0.9, r * 0.65, r * 0.4], 0.004)
-        k.bol((0, 0.450, 5.440), (0.066, 0.120, 0.034), 0.005, weg=True)            # ruimte voor de open bek
-
-    def _kop(self, k):
-        k.bol((0, 0.365, 5.565), (0.096, 0.105, 0.108), 0.02)                       # schedel
-        k.bol((0, 0.300, 5.440), (0.100, 0.070, 0.120), 0.03)                       # kaken en hals
-        k.worst([(0, 0.440, 5.632), (0, 0.468, 5.590), (0, 0.488, 5.535)], [0.034, 0.030, 0.029], 0.018)   # brede neusrug
-        k.bol((0, 0.440, 5.512), (0.070, 0.062, 0.036), 0.015)                      # snuit
-        k.bol((0.034, 0.468, 5.497), (0.037, 0.034, 0.028), 0.007)                  # bovenlip, links en rechts van de neus
-        k.bol((0, 0.505, 5.530), (0.030, 0.013, 0.014), 0.005)                      # neus
-        k.bol((0.017, 0.514, 5.523), (0.007, 0.008, 0.005), 0.002, weg=True)        # neusgat
-        k.worst([(0, 0.512, 5.516), (0, 0.506, 5.480)], [0.004, 0.004], 0.003, weg=True)      # naad onder de neus
-        k.bol((0.068, 0.405, 5.525), (0.034, 0.054, 0.040), 0.015)                  # jukbeen
-        k.bol((0, 0.378, 5.395), (0.054, 0.060, 0.026), 0.012)                      # onderkaak
-        k.bol((0, 0.408, 5.376), (0.032, 0.034, 0.026), 0.012)                      # kin
-        k.bol((0, 0.440, 5.442), (0.054, 0.090, 0.025), 0.005, weg=True)            # open bek
-        k.worst([(0, 0.365, 5.424), (0, 0.410, 5.426), (0, 0.424, 5.418)], [0.022, 0.018, 0.012], 0.006)       # tong
-        k.worst([(0.034, 0.470, 5.476), (0.034, 0.468, 5.452)], [0.008, 0.003], 0.003)                         # hoektand
-        k.bol((0.050, 0.455, 5.583), (0.024, 0.022, 0.017), 0.006, weg=True)        # oogkas
-        k.bol((0.049, 0.440, 5.582), (0.014, 0.013, 0.011), 0.002)                  # oog
-        k.worst([(0.022, 0.474, 5.612), (0.052, 0.464, 5.616), (0.084, 0.428, 5.592)], [0.015, 0.016, 0.010], 0.006)       # wenkbrauw
-        k.worst([(0.018, 0.462, 5.655), (0.022, 0.480, 5.620)], [0.010, 0.006], 0.008)                         # frons
-        # lokken op het voorhoofd en langs de wangen
-        for a, g, h, r in ((0.000, 0.462, 5.668, 0.022), (0.036, 0.456, 5.678, 0.021), (0.070, 0.432, 5.668, 0.021), (0.098, 0.398, 5.632, 0.020),
-                           (0.112, 0.372, 5.585, 0.019), (0.116, 0.362, 5.535, 0.019), (0.112, 0.362, 5.485, 0.019), (0.102, 0.362, 5.435, 0.019),
-                           (0.082, 0.366, 5.385, 0.019), (0.052, 0.380, 5.350, 0.019), (0.018, 0.392, 5.336, 0.019)):
-            k.worst([(a, g - 0.02, h + 0.014), (a + 0.008, g + 0.010, h + 0.004), (a + 0.006, g + 0.016, h - 0.014), (max(0, a - 0.010), g + 0.012, h - 0.026)],
-                    [r * 0.8, r, r * 0.8, r * 0.4], 0.004)
-
-    def _poten(self, k):
-        # romp tussen kraag en band, tegen de gevel
-        k.bol((0, 0.060, 4.900), (0.125, 0.120, 0.290))
-        k.bol((0, 0.140, 5.110), (0.135, 0.150, 0.090), 0.02)
-        k.bol((0, 0.165, 5.040), (0.100, 0.120, 0.120), 0.02)
-        # voorpoten: van onder de kraag naar voren, bij de enkel terug, en dan de klauw
-        voor = [(0.054, 0.245, 5.140), (0.054, 0.272, 5.040), (0.052, 0.252, 4.940), (0.049, 0.210, 4.860), (0.047, 0.176, 4.790), (0.047, 0.174, 4.730)]
-        k.worst(voor, [0.056, 0.058, 0.053, 0.046, 0.041, 0.040], 0.008)
-        k.worst([(0.030, 0.300, 5.110), (0.030, 0.314, 5.030), (0.030, 0.290, 4.935), (0.030, 0.240, 4.855), (0.030, 0.204, 4.790)],
-                [0.018, 0.020, 0.018, 0.015, 0.012], 0.020)                          # pees
-        # dijen van de achterpoten, met de knie naar voren, en de schenen
-        k.bol((0.122, 0.140, 4.870), (0.049, 0.114, 0.160), 0.006, draai=-10)
-        k.worst([(0.122, 0.180, 4.790), (0.120, 0.160, 4.720)], [0.034, 0.030], 0.012)
-        # tenen in een krans op de band
-        for i in range(8):
-            hoek = math.radians(5 + 11.6 * i)
-            a, g = 0.152 * math.sin(hoek), 0.236 * math.cos(hoek)
-            k.worst([(a * 0.74, g * 0.74, 4.742), (a * 0.92, g * 0.92, 4.722), (a * 0.98, g * 0.98, 4.685), (a * 0.97, g * 0.97, 4.655)], [0.012, 0.0155, 0.0135, 0.009], 0.004)
-        k.bol((0, 0.060, 4.690), (0.135, 0.150, 0.055), 0.01)
 
     # ------------------------------------------------------------ samen
 
     def fijn(self):
         self.bovendeel()
+        self.achterplaat()
         self.krul()
         self.blok()
         self.leeuw()
-        self.kraag()
+        self.kleed()
+        self.koord()
+        self.franje()
+        self.kralen()
         self.schaal()
 
     def grof(self):
@@ -280,4 +299,5 @@ class Console:
         m = self.m
         self.lijst([tuple(p) for p in m["lijst_web"]], m["pijler_g_m"], onder=False)
         self.lijst([tuple(p) for p in m["dekplaat_web"]], 0.0)
+        self.achterplaat()
         self.rond([(w, d, h, 0) for w, d, h in m["grof"]], 2.6, 4, onder=True)

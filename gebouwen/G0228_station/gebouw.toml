@@ -659,6 +659,15 @@ bout_z_m = 7.748               # 56 mm onder de onderkant van de goot
 boven_bout_m = 0.186
 voor_m = [[0, 0.186], [0.0099, 0.1783], [0.0173, 0.1681], [0.0239, 0.1527], [0.0278, 0.1361], [0.0372, 0.1361], [0.0427, 0.1502], [0.0523, 0.163], [0.0645, 0.1745], [0.0767, 0.1821], [0.0875, 0.186], [0.1009, 0.1834], [0.1117, 0.177], [0.1196, 0.1655], [0.1214, 0.1553], [0.1181, 0.1438], [0.1099, 0.1374], [0.1005, 0.1358], [0.0938, 0.1399], [0.0912, 0.1489], [0.0817, 0.1412], [0.0708, 0.1259], [0.0639, 0.1105], [0.0597, 0.0913], [0.0628, 0.0734], [0.068, 0.0568], [0.0781, 0.0427], [0.092, 0.0312]]    # halve breedte, hoogte boven de bouten
 knik_m = 0.1105                # daarboven zijn de drie bladen vlak
+# zijlob met krul, voorkant van scan 07 (100 mm onder de bouten, 280 breed), zijkant als bij het middenperron.
+# [c, hoogte boven de bouten, halve breedte buitenkant, binnenkant, dik]
+krul_m = [
+  [0.2738, -0.0501, 0.1067, 0.0489, 0.0058], [0.2744, -0.0588, 0.1095, 0.0500, 0.0055], [0.2764, -0.0700, 0.1165, 0.0545, 0.0053],
+  [0.2791, -0.0785, 0.1222, 0.0608, 0.0049], [0.2825, -0.0865, 0.1248, 0.0682, 0.0045], [0.2873, -0.0937, 0.1272, 0.0765, 0.0041],
+  [0.2947, -0.0981, 0.1316, 0.0893, 0.0038], [0.3017, -0.0953, 0.1366, 0.0985, 0.0035], [0.3060, -0.0868, 0.1400, 0.1047, 0.0032],
+  [0.3040, -0.0795, 0.1384, 0.1015, 0.0029], [0.2986, -0.0770, 0.1336, 0.0955, 0.0027], [0.2934, -0.0790, 0.1300, 0.0925, 0.0024],
+  [0.2906, -0.0826, 0.1280, 0.0918, 0.0020],
+]
 verschuif_m = 0.029            # tegen de voorkant van deze goot
 stoel_c_m = [0.150, 0.2995]    # van de koker tot de strip
 stoel_z_m = [7.711, 7.781, 7.798]    # onderkant, bovenkant bij de strip, bovenkant bij de koker
@@ -719,9 +728,11 @@ noord_opening_m = [7.455, 9.215]
 noord_knoop_m = 9.297
 betrouwbaarheid = "A"
 
-# Console met leeuwenkop onder de voet aan de gevel (C1.2): natuursteen. Diepte g (uit de gevel) en hoogte h (boven peil) uit FF op
-# 959-3221 en GH op 959-3209, allebei 1:50 (B); halve breedte uit de foto's RAN F45949 en F65728 (B), op 959-3206 past hij binnen de
-# muurpijler. Het beeldhouwwerk zelf staat in bouwlib/perron/console.py (C).
+# Console met een zittende leeuw onder de voet aan de gevel (C1.2): natuursteen. Diepte g (uit de gevel) en hoogte h (boven peil): de
+# hoofdmaten uit FF op 959-3221 en GH op 959-3209, allebei 1:50 (B). De consoles zitten er nog. Op een foto van 2011 (Willem Nabuurs,
+# Wikimedia Commons) is de camera teruggerekend met de hoogten van FF en de breedte van RAN F45949 en F65728; elke maat hieronder die niet
+# op FF staat, is daarop gemeten (ca. 1 cm nauwkeurig, B). Op F65728 (1894) en F45949 (1895) is het dezelfde steen. Waar steen en FF
+# verschillen (blad 0,67 in plaats van 0,58 m uit de gevel) volgt het model de steen. Het beeldhouwwerk staat in bouwlib/perron/leeuw.py.
 [bouwdeel.kappen.console]
 voet_z_m = 6.174               # hier komt het ijzer uit de bovenste lijst; de voet zelf staat op +6,006
 pijler_g_m = 0.110             # voorkant van de muurpijler, waar de lijst tegenaan komt
@@ -729,50 +740,51 @@ lijst = [                      # lijst om de voet, van boven naar beneden: halve
   [0.108, 0.603, 6.174], [0.114, 0.609, 6.158], [0.118, 0.614, 6.146], [0.118, 0.618, 6.090], [0.124, 0.628, 6.080],
   [0.138, 0.652, 6.072], [0.140, 0.660, 6.066], [0.140, 0.662, 6.030], [0.146, 0.670, 6.018], [0.150, 0.674, 6.006],
 ]
-dekplaat = [                   # onderste drie: de holle lijst onder de plaat
-  [0.174, 0.674, 6.006], [0.180, 0.687, 6.000], [0.180, 0.687, 5.964], [0.172, 0.668, 5.950], [0.160, 0.645, 5.928],
-  [0.156, 0.632, 5.906], [0.156, 0.630, 5.897],
+dekplaat = [                   # plaat, holle lijst en een vlakke band eronder; onder de plaat naar de foto van 2011
+  [0.174, 0.674, 6.006], [0.180, 0.687, 6.000], [0.180, 0.687, 5.966], [0.171, 0.671, 5.963], [0.166, 0.660, 5.952], [0.157, 0.650, 5.942],
+  [0.153, 0.647, 5.939], [0.153, 0.645, 5.936], [0.146, 0.634, 5.935], [0.146, 0.634, 5.905],
 ]
+achterplaat_m = [0.219, -0.125, 0.004]    # halve breedte, achterkant, voorkant; steekt 4 mm voor de baksteen uit (C)
+achterplaat_h_m = [4.400, 6.004]          # onderkant uit de foto van 2011
 blok_half_m = 0.142
-blok = [[0, 5.24], [0.23, 5.24], [0.29, 5.50], [0.345, 5.688], [0.452, 5.688], [0.452, 5.76], [0.40, 5.80], [0.40, 5.90], [0, 5.90]]    # g, h
-krul_half_m = 0.168
-krul_hart_m = [0.436, 5.866]
-krul_voor = [                  # g, h van boven naar beneden
-  [0.570, 5.960], [0.582, 5.925], [0.584, 5.885], [0.578, 5.850], [0.562, 5.812], [0.538, 5.777], [0.508, 5.752], [0.478, 5.737], [0.453, 5.730],
-]
-krul_rug = [                   # achterkant van de krul, ook van boven naar beneden
-  [0.570, 5.960], [0.400, 5.960], [0.362, 5.925], [0.343, 5.880], [0.346, 5.838], [0.366, 5.802], [0.400, 5.780], [0.430, 5.760], [0.453, 5.730],
-]
-krul_ribben = 4
-krul_rib_diep_m = 0.010
-krul_spiraal = [[-78, 0.126], [-40, 0.130], [0, 0.131], [40, 0.108], [90, 0.082], [180, 0.078], [270, 0.072], [360, 0.053], [450, 0.038], [540, 0.028], [600, 0.023]]    # graden, straal
-krul_rug_m = [0.024, 0.010]    # breedte en hoogte van de rug op de spiraal
-kraag_macht = 3.2              # superellips in plan: tussen rechthoek en halve ellips
-kraag = [                      # halve breedte, diepte, h, deel van de groef
-  [0.150, 0.385, 5.262, 0], [0.168, 0.398, 5.258, 0], [0.171, 0.402, 5.246, 0], [0.171, 0.402, 5.216, 0], [0.166, 0.392, 5.207, 0],
-  [0.160, 0.384, 5.200, 1], [0.160, 0.384, 5.180, 1], [0.154, 0.374, 5.098, 1],
-]
-kraag_groeven = 38
-kraag_groef_m = 0.010
-band = [[0.146, 0.232, 4.660, 0], [0.155, 0.243, 4.654, 0], [0.156, 0.245, 4.640, 0], [0.156, 0.245, 4.596, 0], [0.148, 0.232, 4.586, 0]]
+blok = [[0, 5.24], [0.23, 5.24], [0.29, 5.50], [0.36, 5.70], [0.44, 5.795], [0.50, 5.80], [0.50, 5.915], [0, 5.915]]    # g, h
+krul_hart_m = [0.550, 5.876]
+krul_schijven = [[0.095, 0.100, 0.155, 0, 0], [0.074, 0.150, 0.177, -0.014, -0.006], [0.038, 0.170, 0.185, -0.012, 0.004]]    # straal, van a, tot a, hart opzij, hart omhoog
+kleed_macht = 3.5              # koord en franje: superellips in plan, tussen rechthoek en halve ellips
+kleed_h_m = [5.222, 5.400]     # van het koord tot onder de manen; de vorm in plan staat bij het lijf in leeuw.py
+kleed_rand_m = [0.009, 0.0036] # rand van het lambrekijn: breedte van de schuine kant, reliëf
+koord_m = [0.172, 0.4245, 5.224, 0.0125]   # halve breedte, diepte, hart, straal
+koord_slagen = 58
+franje_boven_m = [0.170, 0.421, 5.220]     # halve breedte, diepte, h
+franje_onder_m = [0.166, 0.408, 5.086]
+franje_draden = 54
+franje_dik_m = 0.0085
+band_macht = 2.4
+kralen = 17
+kraal_ring_m = [0.163, 0.246, 4.708]       # halve breedte, diepte, h van het midden
+kraal = [[0.0010, 0.0205], [0.0085, 0.0180], [0.0150, 0.0110], [0.0172, 0.0020], [0.0155, -0.0070], [0.0100, -0.0150], [0.0062, -0.0200], [0.0045, -0.0290], [0.0008, -0.0420]]    # straal, h
+voetschijf = [[0.150, 0.225, 4.742, 0], [0.160, 0.238, 4.736, 0], [0.163, 0.243, 4.724, 0], [0.158, 0.236, 4.700, 0], [0.152, 0.230, 4.680, 0]]
+band = [[0.150, 0.228, 4.692, 0], [0.163, 0.246, 4.690, 0], [0.164, 0.248, 4.684, 0], [0.164, 0.248, 4.610, 0], [0.160, 0.242, 4.606, 0], [0.156, 0.235, 4.596, 0],
+  [0.155, 0.233, 4.584, 0], [0.157, 0.236, 4.578, 0], [0.156, 0.234, 4.574, 0], [0.140, 0.212, 4.573, 0]]
 schaal = [
-  [0.136, 0.212, 4.590, 0.3], [0.140, 0.217, 4.575, 1], [0.137, 0.212, 4.555, 1], [0.128, 0.197, 4.528, 1], [0.110, 0.168, 4.500, 1],
-  [0.082, 0.125, 4.478, 1], [0.050, 0.076, 4.465, 0.6], [0.030, 0.050, 4.461, 0],
+  [0.142, 0.214, 4.576, 0.6], [0.153, 0.229, 4.569, 0.9], [0.156, 0.234, 4.556, 1], [0.152, 0.228, 4.536, 1], [0.141, 0.211, 4.512, 1], [0.123, 0.184, 4.488, 1],
+  [0.098, 0.147, 4.466, 1], [0.068, 0.103, 4.450, 1], [0.040, 0.062, 4.443, 0.8],
 ]
 schaal_lobben = 9
-schaal_lob_m = 0.022
-knop = [[0.028, 0.050, 4.462, 0], [0.030, 0.046, 4.450, 0], [0.026, 0.038, 4.432, 0], [0.016, 0.022, 4.416, 0], [0.006, 0.010, 4.411, 0]]
+schaal_lob_m = 0.017
+schaal_boog_m = 0.012          # de lobben eindigen boven rond
+knop = [[0.034, 0.052, 4.447, 0], [0.047, 0.064, 4.443, 0], [0.050, 0.067, 4.437, 0], [0.048, 0.064, 4.430, 0], [0.038, 0.050, 4.421, 0], [0.022, 0.030, 4.414, 0], [0.006, 0.010, 4.411, 0]]
 lijst_web = [[0.110, 0.606, 6.174], [0.118, 0.618, 6.085], [0.140, 0.662, 6.006]]
 dekplaat_web = [[0.180, 0.687, 6.006], [0.180, 0.687, 5.955], [0.156, 0.630, 5.897]]
 grof = [                       # webmodel: halve breedte, diepte, h
-  [0.168, 0.580, 5.897], [0.168, 0.470, 5.735], [0.150, 0.500, 5.660], [0.150, 0.490, 5.500], [0.165, 0.385, 5.370], [0.171, 0.402, 5.250],
-  [0.154, 0.374, 5.098], [0.140, 0.334, 5.030], [0.148, 0.225, 4.790], [0.156, 0.245, 4.650], [0.140, 0.217, 4.575], [0.050, 0.076, 4.450],
+  [0.165, 0.645, 5.897], [0.165, 0.640, 5.840], [0.152, 0.545, 5.760], [0.156, 0.530, 5.560], [0.180, 0.460, 5.470], [0.186, 0.455, 5.370],
+  [0.172, 0.437, 5.224], [0.166, 0.408, 5.086], [0.140, 0.330, 5.080], [0.180, 0.250, 4.880], [0.164, 0.248, 4.650], [0.140, 0.212, 4.573], [0.050, 0.076, 4.446],
 ]
 
 # Lampen in de hal (C1.7). Geen tekening. Met de geijkte camera van HUA 154648 (1918-1923) hangen er twee: bij x ca. 5 en 45, met
-# niets ertussen. Op RAN F65728 (1894) hangt er ook een bij x ca. 5 en een bij x ca. -35: dus om de vier spanten (40 m). De plek in
-# de breedte volgt uit de aanname dat ze aan een spant hangen; de hoogte is per lamp gemeten, want ze gingen op en neer aan een
-# draad. Aantal en plaats B, vorm van de bol B, draad en haak C. Voor 1935-1939 is geen foto: in 1944 (RAN GN166) hangt er een vlakke
+# niets ertussen: om de vier spanten (40 m). De derde bij x -35 volgt dat ritme (C). In 1894 (RAN F65728) hingen er meer, met kleinere
+# bollen: bij x ca. -45, -35, -12 en 7. De plek in de breedte volgt uit de aanname dat ze aan een spant hangen; de hoogte is per lamp
+# gemeten, want ze gingen op en neer aan een draad. Plaats en vorm B, draad en haak C. Voor 1935-1939 is geen foto: in 1944 (RAN GN166) hangt er een vlakke
 # geëmailleerde kap aan een stang. Zet soort op "kap" voor die lamp; maten daarvan zijn een schatting (C, beschadigde hal).
 [bouwdeel.kappen.lamp]
 soort = "bol"
@@ -928,14 +940,11 @@ dek_v_m = [0.408, 0.458]       # golfplaat, 408 mm boven de hartlijn
 muurhoek_m = [0.130, 0.065, 0.010]         # hoekstalen 130 x 65 x 10 waarmee de landluifel in de muur vastzit
 
 # Wandconsole in de bijgebouwen (EE): ijzeren ligger, met daaronder een stenen console met krul. Gevelvlak op g -0,18.
-# De stenen consoles horen bij het bijgebouw. Hier staan alleen die aan de noordkant, tot D2 en D3 ze zelf bouwen.
+# De stenen consoles horen bij het bijgebouw (deel D: D1, D2 en D3.1); hier staat alleen de ijzeren ligger.
 [bouwdeel.kappen.lage_kap.wandconsole]
 muur_g_m = -0.18
 h_m = [4.51, 4.733]
 kop_m = [[0.541, 4.51], [0.556, 4.550], [0.575, 4.605], [0.607, 4.640], [0.607, 4.667], [0.669, 4.700], [0.669, 4.733]]    # trapjes
-steen_x_m = [55.0, 65.0, 75.0, 85.0, 95.0, 105.0]
-steen_m = [[-0.18, 4.51], [0.17, 4.51], [0.17, 4.457], [0.117, 4.426], [0.140, 4.390], [0.149, 4.353], [0.130, 4.280], [0.064, 4.223], [0.0, 4.228], [-0.053, 4.196], [-0.085, 4.165], [-0.074, 4.113], [-0.117, 4.081], [-0.117, 4.018], [-0.170, 3.924], [-0.18, 3.924]]
-steen_breed_m = 0.260          # 959-3213, perrongevel
 
 # Ligger aan de kast van kolomrij 1 (FF). De plaat zit vast aan de uitkraging van de hoge kap (scan 16 en 17).
 [bouwdeel.kappen.lage_kap.kastligger]
@@ -1210,7 +1219,7 @@ spantkap_m = [0.395, 0.325, 0.135, 0.002]    # bovenplaat breed, zijkanten uit e
 dik_m = 0.0025
 boven_m = [[0.2905, 6.710], [0.2717, 6.587], [0.2665, 6.573], [0.2538, 6.5645], [-0.0445, 6.5645], [-0.0520, 6.568], [-0.0559, 6.5756], [-0.0825, 6.729], [-0.0875, 6.736]]    # (c, h)
 boven_kraal_m = [0.3115, 6.716, 0.0212]
-beugel_c_m = [[0.3165, 6.677], [0.2975, 6.657], [0.284, 6.622], [0.2766, 6.581], [0.274, 6.5405], [0.274, 6.47], [0.2785, 6.433], [0.288, 6.409], [0.2994, 6.4027], [0.307, 6.413], [0.305, 6.422], [0.2968, 6.424]]    # hartlijn van de strip van 6 mm
+beugel_c_m = [[0.3165, 6.677], [0.2975, 6.657], [0.284, 6.622], [0.2766, 6.581], [0.274, 6.5405], [0.274, 6.47], [0.2744, 6.4472], [0.2764, 6.4336], [0.2791, 6.424]]    # hartlijn van de strip van 6 mm, tot de krul
 beugel_c_dik_m = 0.006
 onder_m = [[0.536, 5.041], [0.510, 4.855], [0.505, 4.845], [0.497, 4.8386], [0.291, 4.8314], [0.280, 4.835], [0.275, 4.844], [0.2475, 4.9546]]    # (d, h)
 onder_kraal_m = [[0.548, 5.043, 0.0138], [0.2345, 4.9575, 0.0138]]
@@ -1226,10 +1235,16 @@ beugel_c_voor_m = [[0, 6.67], [0.0123, 6.6612], [0.0235, 6.645], [0.0299, 6.6274
 beugel_c_knik_m = [6.6096, 6.4660]
 beugel_c_bout_m = [0.0425, 6.506, 0.027, 0.016, 0.008, 0.020]    # twee bouten van 16 mm: uit het hart, hoogte, moer over de vlakken en dik, bout straal en tot
 beugel_c_gat_m = [6.4467, 0.0138]    # rond gat in de middelste lob: hart en straal
-beugel_c_lob_m = [[0.1093, 6.4459], [0.1205, 6.4263], [0.1, 6.4067], [0.0869, 6.4085], [0.0683, 6.421], [0.0534, 6.4423], [0.0489, 6.4559], [0.0433, 6.4559]]    # zijlob
 beugel_c_midden_m = [[0.0433, 6.4559], [0.0347, 6.4406], [0.0179, 6.4288], [0, 6.426]]    # middelste lob
-beugel_c_krul_m = [0.050, 0.1375, 0.0125]  # van, tot (langs het perron), straal
-beugel_c_krul_hart_m = [0.297, 6.4145]
+# zijlob met krul: de strip buigt naar voren en omhoog, en wordt daarbij dunner en smaller. Zijkant en voorkant van scan 10, breedte
+# 280 mm van het hoofdperron (3224-1 scan 07). [c, h, halve breedte buitenkant, binnenkant, dik]; c en h van het hart van de strip
+beugel_c_krul_m = [
+  [0.2738, 6.4559, 0.1067, 0.0489, 0.0058], [0.2744, 6.4472, 0.1090, 0.0490, 0.0055], [0.2764, 6.4336, 0.1160, 0.0510, 0.0053],
+  [0.2791, 6.4240, 0.1212, 0.0567, 0.0049], [0.2825, 6.4151, 0.1238, 0.0643, 0.0045], [0.2873, 6.4075, 0.1262, 0.0740, 0.0041],
+  [0.2947, 6.4027, 0.1290, 0.0893, 0.0038], [0.3017, 6.4057, 0.1350, 0.0975, 0.0035], [0.3060, 6.4145, 0.1400, 0.1003, 0.0032],
+  [0.3040, 6.4220, 0.1380, 0.0975, 0.0029], [0.2986, 6.4244, 0.1328, 0.0925, 0.0027], [0.2934, 6.4222, 0.1290, 0.0882, 0.0024],
+  [0.2906, 6.4186, 0.1270, 0.0876, 0.0020],
+]
 boven_overstek_m = 0.050       # goten voorbij het laatste spant: 68 x 3,85 + 33 x 2,30 + 2 x 1,20 = 340,10 m per kant
 onder_overstek_m = 0.300       # 68 x 3,50 + 33 x 3,00 + 2 x 1,80 = 340,60 m per kant
 

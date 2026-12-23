@@ -1,15 +1,17 @@
 """Beeldhouwwerk uit klei: bollen en worsten die in elkaar overvloeien, daarna één gaas over het oppervlak.
 
 Klei is een rooster met in elk punt de afstand tot het oppervlak (negatief is binnen). Het gaas legt in elke cel waar het
-oppervlak doorheen gaat één hoekpunt ("surface nets"). Alles is gespiegeld om a = 0: je kneedt alleen de helft a >= 0.
+oppervlak doorheen gaat één hoekpunt ("surface nets"). Een stuk is gewoonlijk gespiegeld om a = 0: je kneedt dan alleen de helft
+a >= 0. Met spiegel=False kneed je beide kanten, zodat links en rechts kunnen verschillen.
 """
 import bpy
 import numpy as np
 
 
 class Klei:
-    def __init__(self, laag, hoog, stap):
-        """laag en hoog zijn de hoeken (a, g, h) van het blok; a begint op 0."""
+    def __init__(self, laag, hoog, stap, spiegel=True):
+        """laag en hoog zijn de hoeken (a, g, h) van het blok; a begint op 0 als het stuk gespiegeld wordt."""
+        self.spiegel = spiegel
         self.o, self.stap = np.array(laag, float), stap
         self.n = [int(round((b - a) / stap)) + 1 for a, b in zip(laag, hoog)]
         self.f = np.full(self.n, 1.0)
@@ -58,20 +60,50 @@ class Klei:
             t = np.clip((P - p) @ u / max(u @ u, 1e-12), 0, 1)
             self._meng(wijk, np.linalg.norm(P - p - t[..., None] * u, axis=-1) - (r0 + (r1 - r0) * t), k, weg)
 
+    def vorm(self, laag, hoog, afstand, k=0.01, weg=False):
+        """Vrije vorm: afstand(P) geeft per punt de afstand tot het oppervlak, negatief is binnen."""
+        wijk, P = self._deel(np.array(laag, float), np.array(hoog, float))
+        if wijk is not None:
+            self._meng(wijk, afstand(P), k, weg)
+
+    def voeg(self, ander, k=0.01):
+        """Voeg een ander stuk klei met dezelfde stap toe; de roosters moeten op elkaar passen."""
+        f, o = ander.heel()
+        i0 = np.round((o - self.o) / self.stap).astype(int)
+        i1 = i0 + f.shape
+        a0, a1 = np.maximum(i0, 0), np.minimum(i1, self.n)
+        eigen, stuk = tuple(slice(a, b) for a, b in zip(a0, a1)), tuple(slice(a - i, b - i) for a, b, i in zip(a0, a1, i0))
+        self._meng(eigen, f[stuk], k, False)
+
+    def heel(self):
+        """Het rooster met de gespiegelde helft erbij, en de hoek waar het begint."""
+        if not self.spiegel:
+            return self.f, self.o
+        return np.concatenate([self.f[:0:-1], self.f], axis=0), self.o - [self.stap * (self.n[0] - 1), 0, 0]
+
     def raak(self, begin, richting, ver):
         """Het punt waar een straal van buiten naar binnen het oppervlak raakt (begin = midden, richting = naar buiten)."""
         b, u = np.array(begin, float), np.array(richting, float)
         u /= np.linalg.norm(u)
         for s in np.arange(ver, 0, -self.stap / 2):
             p = b + s * u
-            i = np.round((np.array([abs(p[0]), p[1], p[2]]) - self.o) / self.stap).astype(int)
+            i = np.round((np.array([abs(p[0]) if self.spiegel else p[0], p[1], p[2]]) - self.o) / self.stap).astype(int)
             if np.all(i >= 0) and np.all(i < self.n) and self.f[tuple(i)] < 0:
                 return p
         return None
 
-    def gaas(self, deel=1.0):
-        """(punten, vlakken) van de hele vorm, met de normalen naar buiten; deel = welk deel van de driehoeken overblijft."""
+    def strijk(self, sterk=0.5):
+        """Eén keer glad strijken: haalt rafels weg waar twee vormen dichter dan één cel bij elkaar komen."""
+        f = np.pad(self.f, 1, mode="edge")
+        if self.spiegel:
+            f[0] = f[2]
+        buur = (f[:-2, 1:-1, 1:-1] + f[2:, 1:-1, 1:-1] + f[1:-1, :-2, 1:-1] + f[1:-1, 2:, 1:-1] + f[1:-1, 1:-1, :-2] + f[1:-1, 1:-1, 2:]) / 6
+        self.f = (1 - sterk) * self.f + sterk * buur
+
+    def gaas(self, doel=None):
+        """(punten, vlakken) van de hele vorm, met de normalen naar buiten; doel = zoveel driehoeken mogen er overblijven."""
         punten, vier = self._net()
+        deel = doel / (2 * len(vier)) if doel else 1
         if deel >= 1:
             return punten.tolist(), vier.tolist()
         me = bpy.data.meshes.new("klei")
@@ -79,7 +111,7 @@ class Klei:
         ob = bpy.data.objects.new("klei", me)
         bpy.context.scene.collection.objects.link(ob)
         mod = ob.modifiers.new("minder", "DECIMATE")
-        mod.ratio, mod.use_symmetry, mod.symmetry_axis = deel, True, "X"
+        mod.ratio, mod.use_symmetry, mod.symmetry_axis = deel, self.spiegel, "X"
         klaar = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
         dun = klaar.to_mesh()
         uit = [tuple(q.co) for q in dun.vertices], [tuple(q.vertices) for q in dun.polygons]
@@ -89,8 +121,7 @@ class Klei:
         return uit
 
     def _net(self):
-        f = np.concatenate([self.f[:0:-1], self.f], axis=0)
-        o = self.o - [self.stap * (self.n[0] - 1), 0, 0]
+        f, o = self.heel()
         binnen = f < 0
         hoeken = np.stack([binnen[i:f.shape[0] - 1 + i, j:f.shape[1] - 1 + j, k:f.shape[2] - 1 + k]
                            for i in (0, 1) for j in (0, 1) for k in (0, 1)])

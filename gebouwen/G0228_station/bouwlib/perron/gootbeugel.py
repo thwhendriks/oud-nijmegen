@@ -8,7 +8,7 @@ import math
 
 from mathutils import Matrix
 
-from .staal import Kader, met_gat, oppervlak, rondje, zet
+from .staal import Kader, met_gat, oppervlak, zet
 
 
 def beugel(d, g, u=0.0):
@@ -22,7 +22,7 @@ def beugel(d, g, u=0.0):
         for (c0, h0), (c1, h1) in zip(zij, zij[1:]):
             if h1 <= h <= h0:
                 return c0 + (c1 - c0) * (h0 - h) / (h0 - h1)
-        return zij[0][0] if h > zij[0][1] else zij[7][0]
+        return zij[0][0] if h > zij[0][1] else zij[-1][0]
 
     def plat(pts, h0, h1):
         """Plat stuk tussen twee hoogten: de strip loopt daar vrijwel recht."""
@@ -44,6 +44,21 @@ def beugel(d, g, u=0.0):
             for p, q in zip(om, om[1:] + om[:1]):
                 d.vlak([(c0, *p), (c0, *q), (c1, *q), (c1, *p)], "zink")
 
+    def krul(s):
+        """Zijlob: een strip die onderaan naar voren oprolt en daarbij dunner en smaller wordt; s = kant."""
+        st = g["beugel_c_krul_m"]
+        rails = []
+        for i, (c, h, buiten, binnen, t) in enumerate(st):
+            (c0, h0), (c1, h1) = st[max(i - 1, 0)][:2], st[min(i + 1, len(st) - 1)][:2]
+            m = math.hypot(c1 - c0, h1 - h0) * 2 / t
+            n = ((h0 - h1) / m, (c1 - c0) / m)            # van de achterkant naar de voorkant van de strip
+            lo, hi = sorted((u + s * buiten, u + s * binnen))
+            rails.append([(c + n[0], h + n[1], lo), (c + n[0], h + n[1], hi), (c - n[0], h - n[1], hi), (c - n[0], h - n[1], lo)])
+        for p, q in zip(rails, rails[1:]):
+            for i in range(4):
+                d.vlak([p[i], p[(i + 1) % 4], q[(i + 1) % 4], q[i]], "zink")
+        d.vlak(rails[-1], "zink")
+
     boven = [p for p in voor if p[1] >= knik]
     plat(boven + [(-a, h) for a, h in boven[::-1] if a > 1e-6], knik, voor[0][1])
     # het midden: banden tussen de knikken van de omtrek en die van de strip
@@ -54,17 +69,16 @@ def beugel(d, g, u=0.0):
         b0, b1 = breedte(h0 - 1e-7), breedte(h1 + 1e-7)
         plat([(b0, h0), (b1, h1), (-b1, h1), (-b0, h0)], h0, h1)
     # drie lobben, met een inkeping ertussen
-    zijlob, mid = [tuple(p) for p in g["beugel_c_lob_m"]], [tuple(p) for p in g["beugel_c_midden_m"]]
-    zijlob = [(breedte(laag), laag)] + zijlob + [(zijlob[-1][0], laag)]
+    mid = [tuple(p) for p in g["beugel_c_midden_m"]]
+    keep = mid[0][1]                                      # bovenkant van de inkeping
+    band = [(breedte(laag), laag), (g["beugel_c_krul_m"][0][2], keep), (mid[0][0], keep), (mid[0][0], laag)]
+    plat(band, laag, keep)
+    plat([(-a, h) for a, h in band[::-1]], laag, keep)
     mid = [(mid[0][0], laag)] + mid
     eind = mid[-1][1]
-    plat(zijlob, laag, eind)
-    plat([(-a, h) for a, h in zijlob[::-1]], laag, eind)
     plat(met_gat(mid + [(-a, h) for a, h in mid[::-1] if a > 1e-6], (0, g["beugel_c_gat_m"][0]), g["beugel_c_gat_m"][1], 12), laag, eind)
-    a0, a1, r = g["beugel_c_krul_m"]
-    ch, hh = g["beugel_c_krul_hart_m"]
     for s in (-1, 1):
-        d.plaat(rondje((ch, hh), r, 10), *sorted((u + s * a0, u + s * a1)), "zink")
+        krul(s)
         moer(u + s * g["beugel_c_bout_m"][0])
 
 
@@ -74,11 +88,9 @@ def _maten(g, m):
     rek = m["boven_bout_m"] / (top - bout)
     H = lambda h: m["bout_z_m"] + (h - bout) * (rek if h > bout else 1.0)
     uit = {k: v for k, v in g.items() if k.startswith("beugel_c")}
-    for naam in ("beugel_c_m", "beugel_c_krul_hart_m"):
-        punt = lambda p: [p[0] + m["verschuif_m"], H(p[1])]
-        uit[naam] = [punt(p) for p in g[naam]] if isinstance(g[naam][0], list) else punt(g[naam])
-    for naam in ("beugel_c_lob_m", "beugel_c_midden_m"):
-        uit[naam] = [[a, H(h)] for a, h in g[naam]]
+    uit["beugel_c_m"] = [[c + m["verschuif_m"], H(h)] for c, h in g["beugel_c_m"]]
+    uit["beugel_c_krul_m"] = [[c + m["verschuif_m"], m["bout_z_m"] + h, *rest] for c, h, *rest in m["krul_m"]]
+    uit["beugel_c_midden_m"] = [[a, H(h)] for a, h in g["beugel_c_midden_m"]]
     onder = [[a, H(h)] for a, h in g["beugel_c_voor_m"] if h < bout + m["voor_m"][-1][1] - 0.01]
     uit["beugel_c_voor_m"] = [[a, m["bout_z_m"] + h] for a, h in m["voor_m"]] + onder
     uit["beugel_c_knik_m"] = [m["bout_z_m"] + m["knik_m"], H(g["beugel_c_knik_m"][1])]
