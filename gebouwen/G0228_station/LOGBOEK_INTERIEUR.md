@@ -272,7 +272,7 @@ en in het zuidveld voor 83 procent. De biezen zijn donker en de platen ertussen 
 de biezen zonder dwarsvoeg; op F65730 zijn het stenen van 0,9 tot 1,0 m.
 
 **Contrast.** Lichte platen zijn op F65730 1,34 keer (noordveld) en 1,22 keer (middenveld) zo helder als hun
-buren. In het oude model was dat 1,74, nu 1,29 en 1,21. Oude zwart-witplaten geven blauw te licht weer, dus in het
+buren. In het oude model was dat 1,74, nu 1,28 en 1,19. Oude zwart-witplaten geven blauw te licht weer, dus in het
 echt kan het verschil groter zijn geweest.
 
 **Randen gedicht.** Aan het perron stopte de vloer 5 cm voor het nieuwe wandvlak. In de deurnissen lag nog
