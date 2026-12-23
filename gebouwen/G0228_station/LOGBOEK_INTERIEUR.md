@@ -984,6 +984,8 @@ De gebruiker wees op het bovenlicht van de schuine kant (F65731) en vroeg om nau
 - **Nog niet goed:** op F65729 staan de lichten 8 tot 22 px (6 tot 10 cm) verder naar rechts dan in het model. De 19 tot 60 px uit
   de vorige ronde kwam voor ruim de helft door de camera van die foto, die ongeveer 0,4 graden te scheef staat.
 - 29.048 driehoeken (was 12.120). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+- Naad in de dubbele deuren (23 december): de bladen stonden 8 mm uit elkaar met niets erachter, zodat er licht
+  door de deur viel. Er zit nu een aanslaglat achter de naad, in de middendeur en in beide zijdeuren.
 
 ## 22 december 2026 · Claude (Claude Code) · B1.7 foto's leidend (issue 15)
 
