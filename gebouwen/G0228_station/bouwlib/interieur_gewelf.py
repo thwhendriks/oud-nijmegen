@@ -469,7 +469,9 @@ def eindveld(B, p, beuk):
     g = p.data["gewelf"]
     n = 10 if B.detail == 1 else 20
     x0, x1 = beuk.wanden[0][1], beuk.wanden[1][1]
-    for y, muur in ((beuk.rijen[0], p.d), (beuk.rijen[-1], p.achter)):
+    # Aan het perron ligt het wandvlak dieper dan de oude wand (959-3210); de zoldering loopt tot dat vlak.
+    perron = p.achter-p.data["wandpijlers"]["perron"]["vlak_m"]
+    for y, muur in ((beuk.rijen[0], p.d), (beuk.rijen[-1], perron)):
         # Tussen de zuilenrijen loopt het raam aan het perron hoger door.
         z = p.top if beuk.kop is not None else p.z+p.data["gaanderij"]["midden_perron"]["zoldering_m"]
         def kap(x):
