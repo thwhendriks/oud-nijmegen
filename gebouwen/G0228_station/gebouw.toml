@@ -503,6 +503,7 @@ naam = "linkervleugel"
 omschrijving = "Zuidelijke vleugel (buffetten, restauratie, wachtkamers): één bouwlaag met een mansardedak, negen assen met in het midden een topgeveltje en naast de middenbouw een deur."
 x_links_m = -47.6
 x_rechts_m = -15.3
+gevel_x_links_m = -44.66      # daarvoor staat het blok van de zuidtoren (959-3203, 3205). A.
 travee_x_links_m = -44.51
 travee_x_rechts_m = -14.9
 y_voorgevel_m = 1.45
@@ -678,7 +679,6 @@ schoorstenen = [
 # De plint is metselwerk onder een lichte waterslag, met lichte schouderblokken op de lisenen: F33189 (1935) geeft plint en baksteen
 # dezelfde grijswaarde, F65726 toont bij de rechtervleugel de lagen. B.
 eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.08], [4.87, 5.42, 0.13, 11.08], [9.53, 10.07, 0.13, 11.08], [14.07, 14.9, 0.13, 11.08]], dicht = [[0.24, 14.9, 0.13, 11.08, 12.0]], waterslag_m = [0.79, 0.97, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.98, schouder_m = 1.17, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [9.03], dik_m = 0.15, hart_m = 0.13, bak_breedte_m = 0.43, bak_hoogte_m = [10.63, 10.98], boven_m = 11.3 } }
-toren = { x_m = -46.1, y_m = 2.6, straal_m = 1.5, hoogte_kraag_m = 15.2, hoogte_goot_m = 16.0, hoogte_spits_m = 24.5, hoogte_top_m = 26.8 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3208", "HUAbeeldbank-809779", "F33007"]
 methode = """
 Afgeleid uit de schaal. Omtrek uit de plattegrond: 10,5 m breed, 14,9 m diep, 0,85 m voor de vleugel.
@@ -753,6 +753,95 @@ deur_breedte_m = 1.3
 deur_geboorte_m = -0.03
 deur_boog_m = 0.21
 hek = { boven_m = 0.9, lijst_m = 0.05, onderregel_m = 0.24, spijl_om_m = 0.193, spijl_m = 0.022, stijl_m = 0.05, knop_onder_m = 0.13, knop_m = 0.06 }
+
+# A7.2. Toren: beneden een vierkant blok met de ingang van de woning, boven de goot van de vleugel een achtkant, boven de kap rond
+# (959-3203, 3208 en 3204; zo ook op F65722, GN2935 en GN1169-A). Breedten en hoogten 959-3205, op de pixel gemeten met hetzelfde
+# nulpunt als de voorgevel van het hoekgebouw; diepten 959-3203. Op F65722 (archief 1892) liggen de speklagen, lijsten en ribben met
+# een op het hoekgebouw geijkte camera binnen 0,1 m van deze maten. A. Hoogten van de speklagen: die van het hoekgebouw (speklagen_m).
+[bouwdeel.toren]
+x_m = -46.30               # as van ingang, vensters en spits: 3205 -46,30, 3203 -46,31. A.
+y_m = 2.93                 # voorkant van het blok (1,29) plus de straal; 3204 geeft 2,94. A.
+straal_m = 1.64            # achtkant, hart tot vlak: voorvlak 1,34 m breed en rechterkant op -44,66 (3205); 3208 1,69. A.
+straal_boven_m = 1.54      # rond deel: 3205 1,54, 3204 1,55 tot 1,59. A.
+hoogte_kraag_m = 10.83     # voet van de overgang van achtkant naar rond. A.
+hoogte_goot_m = 16.0
+hoogte_spits_m = 24.5
+hoogte_top_m = 26.8
+
+# Blok: afstanden vanaf de as (naar rechts positief) en hoogten. nis: het ondiepe vlak waarin ingang en drielicht onder een boog staan.
+# De boog is op 3205 van natuursteen; op F65722 en GN2935 is hij van baksteen met drie blokken [hart, breedte langs de boog].
+# Gebouwd naar de foto's. A.
+[bouwdeel.toren.blok]
+x_links_m = -47.6          # tegen de zijmuur van het hoekgebouw
+diep_m = 0.34              # de rechterkant, tot achter het veld van de vleugel (3203)
+boven_m = 6.44
+onderband_m = [6.04, 6.23]
+nis = { breedte_m = 1.60, diep_m = 0.09, geboorte_m = 5.33, boog_m = 0.41, ring_m = 0.2, blokken_m = [[-0.52, 0.17], [0, 0.29], [0.52, 0.17]], aanzet_m = [5.22, 5.52, 0.26] }
+
+# Ingang: getrapte dagkant [halve breedte, geboorte, kruin, diepte achter het blok] (3203 en 3205), deur en treden (3205). Treden
+# [bovenkant, halve breedte, voorkant vóór het blok]. Bij de bouw lag de grond hier op ca. -0,2 m (3205, F65722), zodat er nog een
+# trede onder zat; het model heeft het trottoir overal op 0,09 m. A; de voorkant van de onderste twee treden B.
+[bouwdeel.toren.ingang]
+dagkant_m = [[0.71, 2.90, 3.21, 0.20], [0.61, 2.83, 3.10, 0.33], [0.50, 2.78, 2.96, 0.50]]
+ring_m = 0.14
+sluitsteen_m = 0.17
+neut_m = [1.08, 1.28, 0.16]
+treden_m = [[0.54, 0.71, -0.28], [0.35, 0.72, 0.02], [0.16, 0.90, 0.24], [-0.01, 1.16, 0.46]]
+deur = { half_m = 0.37, boven_m = 2.74, panelen_m = [[0.70, 1.32], [1.46, 2.62]], gehengen_m = [1.62, 2.39] }
+
+# Drielicht boven de ingang: lichten [van, tot, geboorte, kruin] vanaf de as, blokken om de kolommetjes en de dorpel (3205); de
+# kolommetjes van baksteen met lichte blokken en de ruitjes van 0,2 m zijn van F65722 en GN2935. A; twee staande roeden per licht C.
+[bouwdeel.toren.drielicht]
+dorpel_m = [3.38, 3.56]
+lichten_m = [[-0.68, -0.35, 5.18, 5.30], [-0.25, 0.25, 5.38, 5.50], [0.35, 0.68, 5.18, 5.30]]
+blokken_m = [[3.56, 3.78], [4.28, 4.48], [5.06, 5.38]]
+roede_m = 0.2
+
+# Achtkant: de hoeken van het blok gaan met een halve piramide over in de achtkant (top links en rechts, 3205). Op de rechterhoek staat
+# een pinakel: breedte en diepte 3205 en 3208, hoogten en vorm F65722 (dekplaat 8,1, knop 9,1; op 3205 is de punt slanker en 0,1 m
+# hoger). A.
+[bouwdeel.toren.achtkant]
+afzaat_top_m = [8.12, 7.45]
+pinakel = { breedte_m = 0.52, diepte_m = 0.55, dekplaat_m = [8.03, 8.17], spits_m = 8.63, knop_m = 9.08 }
+
+# Overgang: een achtkante, gemetselde schuinte waar de cilinder boogvormig doorheen steekt, met een knop op elke rib (3205, 3206). De
+# lichte lijst eronder en de hoogte van de knoppen zijn van F65722. A; de knoppen B.
+[bouwdeel.toren.overgang]
+lijst_m = [10.83, 10.98, 0.04]
+ribtop_m = 11.75
+knop_m = 11.95
+
+# Smalle vensters: het venster in het voorvlak van de achtkant en acht op de ronde klokverdieping. Vier daarvan zijn open (plein,
+# vleugel, perron en de doorgang naar het dak van het hoekgebouw), de vier ertussen zijn nissen (3204, F65722, GN2935). Opening buiten
+# en binnen de terugsprong, dorpel, hoogte van de roeden (F65722: 0,48 m). A; diepten 3208 (B).
+[bouwdeel.toren.venster]
+breedte_m = [0.52, 0.38]
+boog_m = 0.21
+sprong_m = 0.10
+diep_m = 0.22
+aanzet_m = [0.27, 0.12]
+dorpelblok_m = [0.25, 0.13]
+sluitsteen_m = [0.11, 0.11]
+rollaag_m = 0.13
+roede_m = 0.48
+achtkant = { onder_m = 7.35, dorpel_m = 7.80, geboorte_m = 10.05 }
+rond = { onder_m = 12.01, dorpel_m = 12.40, geboorte_m = 14.47 }
+
+# Klokverdieping: speklagen, fries van kruisvormige blokken met een rond gat en kleine blokjes ertussen, houten gootlijst met tandjes.
+# 3205 en 3206; de tandjes staan op F65722. A.
+[bouwdeel.toren.klok]
+speklagen_m = [12.01, 12.81, 13.65, 14.46]
+speklaag_hoogte_m = 0.18
+muur_m = 0.33
+kruis = { hart_m = 15.35, hoog_m = 0.58, breed_m = 0.64, arm_m = [0.29, 0.20], gat_m = 0.12, blokje_m = 0.18 }
+lijst_m = 15.70
+
+# Leien dakje van de toren naar het dak van het hoekgebouw (3204, 3205, 3206; F65722 op 0,05 m). A.
+[bouwdeel.toren.dakje]
+half_m = 0.65
+nok_m = 14.08
+goot_m = [13.08, 13.20]
+oversteek_m = 0.08
 
 [[bouwdeel]]
 naam = "rechterpaviljoen"

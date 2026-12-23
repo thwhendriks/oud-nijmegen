@@ -517,9 +517,10 @@ def vleugel(B, w, naam, spits):
         elif s == "deur":
             ops.append(dict(u=a, b=w["deur_breedte_m"], z0=vl, z1=zr2, boog=w["raam_boog_m"], soort="deur", glas="glas", delen=2,
                             deur_h=w["deur_hoogte_m"], kalf=[vl + w["deur_hoogte_m"] + 0.1]))
-    gevel(B, st, "baksteen", x0, gc - gb / 2, 0, zg, ops, banden)
+    xg = w.get("gevel_x_links_m", x0)       # links van dit punt staat de zuidtoren voor de vleugel
+    gevel(B, st, "baksteen", xg, gc - gb / 2, 0, zg, ops, banden)
     gevel(B, st, "baksteen", gc + gb / 2, x1, 0, zg, ops, banden)
-    kroonlijst(B, st, x0, gc - gb / 2, zg)
+    kroonlijst(B, st, xg, gc - gb / 2, zg)
     kroonlijst(B, st, gc + gb / 2, x1, zg)
     # as met topgevel, iets naar voren
     vooruit = w.get("risaliet_voorsprong_m", 0.22)
@@ -536,7 +537,7 @@ def vleugel(B, w, naam, spits):
     lijn = dakprofiel(w)
     (y0, z0), (yk, zk) = lijn[:2]
     if y0 > yv:     # de bak van de goot ligt achter het gevelvlak (doorsnede GH)
-        for a, b in ((x0, gc - gb / 2), (gc + gb / 2, x1)):
+        for a, b in ((xg, gc - gb / 2), (gc + gb / 2, x1)):
             B.vlak("zink", [(a, yv, z0), (b, yv, z0), (b, y0, z0), (a, y0, z0)])
             B.vlak("zink", [(b, yv, z0), (a, yv, z0), (a, yv, zg), (b, yv, zg)])
     i_dak = B.merk()
@@ -795,14 +796,18 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
                 o, n = op_schild(kant, diepte, m["onder_m"])
                 dakraam(B, o, n, th, m)
     # zijde naar de vleugel: het stuk dat voor de vleugel uitspringt over de volle hoogte, de rest boven het vleugeldak
-    gevel(B, si, "baksteen", strook[0], strook[1], 0, zg, [], banden)
+    blok = "blok" in p["toren"]      # de zuidtoren tekent hier de plint zelf, tussen de hoekliseen en zijn blok
+    gevel(B, si, "baksteen", strook[0], strook[1], 0, zg, [], banden[1:] if blok else banden)
     rest = (strook[1], dp) if vrij < 0 else (0, strook[0])
     gevel(B, si, "baksteen", *rest, z_vleugel, zg, [], [])
     kroonlijst(B, si, 0, dp, zg)
     for s in p["schoorstenen"]:
         kraagschoorsteen(B, s["x_m"], s["y_m"], s["voet_m"], s)
-    t = p["toren"]
-    toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_m"] + 0.18)
+    # de toren krijgt de speklagen, de lijst en de plint van het hoekgebouw mee, en het dakschild waar zijn dakje op uitkomt
+    t = {**p["toren"], "lagen": [(z, z + h) for z, h, _, _ in lagen[1:]], "lijst": lagen[0][:3], "trottoir_m": z_trottoir,
+         **({"plint": p["voorgevel"]["plint"], "zijmuur_y_m": yv + p["voorgevel"]["veld_m"]} if blok else {})}
+    toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"],
+          r_boven=t.get("straal_boven_m", t["straal_m"] + 0.18), m=t, schild=((av[1] - vrij * v, zv), (av[1], zn)))
 
 
 # ------------------------------------------------------------ perronzijde
