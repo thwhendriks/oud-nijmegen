@@ -1,11 +1,12 @@
 """Windvang, plaatsbewijzen en wachtkamer. Sierprofielen zijn invulling C."""
-from math import acos, cos, sin, pi
-from mathutils import Vector
+from math import cos, sin, pi
 from .geo import Stelsel
+from math import acos
+from mathutils import Vector
+from .interieur_detail import buis
 from .interieur_bureau import windvang, loketten
 from .interieur_ramen import tweelicht, hek
 from .interieur_bogen import zuil, draai
-from .interieur_detail import buis
 
 
 def paneel(B, st, u, b, z, h, d=0, mat="eiken"):
@@ -52,6 +53,67 @@ def bank(B, st, u, z, b):
             B.staaf("lijst", st.p(x, z, d), st.p(x, z+.42, .48-d), .04)
 
 
+def wachtkamer(B, p):
+    """Wachtkamer derde klasse naar 959-3203 en F33162. De pleinwand en de zuidwand staan niet op de foto."""
+    B.kies("buffet")
+    k, w = p.data["wachtkamer"], p.data["buffet"]
+    l, r, v, a, z = p.wl, p.wr, p.wv, p.wa, p.wz
+    top, lam, deur = k["hoogte_m"], w["lambrisering"], w["deuren"]
+    for i in range(1, int((r-l)/k["vloerdeel_m"])+1):          # voegen tussen de vloerdelen, naar het perron toe
+        x = l+i*k["vloerdeel_m"]
+        B.vlak("inkt", [(x-.002, v, z+.0024), (x+.002, v, z+.0024), (x+.002, a, z+.0024), (x-.002, a, z+.0024)])
+    for x in k["zuilen_x_m"]:
+        for y in k["zuilen_y_m"]:
+            wachtzuil(B, l+x, v+y, z, w["zuil"])
+    wachtplafond(B, p, z)
+
+    # perrongevel
+    st = Stelsel((l, a, 0), (0, -1, 0))
+    b, c, boven = deur["dagmaat_m"], deur["stijl_m"], deur["kader_m"][1]
+    rand = [0]+[x+s*b for x in deur["assen_m"] for s in (-1, 1)]+[r-l]
+    for u0, u1 in zip(rand[::2], rand[1::2]):
+        B.vlak("kalk", [st.p(u0, z), st.p(u1, z), st.p(u1, z+boven), st.p(u0, z+boven)])
+    B.vlak("kalk", [st.p(0, z+boven), st.p(r-l, z+boven), st.p(r-l, z+top), st.p(0, z+top)])
+    for x in deur["assen_m"]:
+        deurkader(B, st, x, z, deur)
+        perrondeur(B, st, x, z, deur)
+    pijler = lam["muurpijler_m"][0]/2+.03
+    stukken = [0]
+    for x in deur["assen_m"]:
+        stukken += [x-c, x+c]
+    stukken.append(r-l)
+    for u0, u1 in zip(stukken[::2], stukken[1::2]):
+        delen = [u0, *(x+s*pijler for x in k["zuilen_x_m"] if u0 < x < u1 for s in (-1, 1)), u1]
+        for q0, q1 in zip(delen[::2], delen[1::2]):
+            lambris(B, st, q0, q1, z, lam)
+    for x in k["zuilen_x_m"]:
+        muurpijler(B, st, x, z, w, lam)
+    leiding = w["leiding"]
+    q0, q1 = (x+s*lam["muurpijler_m"][0]/2 for x, s in zip(k["zuilen_x_m"], (1, -1)))
+    B.staaf("voet", st.p(q0, z+leiding["h_m"][0], .02), st.p(q1, z+leiding["h_m"][1], .02), .011, 6)
+    q0, h1, h0 = leiding["tak_m"]
+    B.staaf("voet", st.p(q0, z+h0, .02), st.p(q0, z+h1, .02), .011, 6)
+
+    st = Stelsel((r, a, 0), (-1, 0, 0))
+    noordwand(B, p, st, z, top)
+    wachtbank(B, st, a-v, z, w["bank"])
+    toonbank(B, p, z)
+
+    # pleinwand en zuidwand: de lambrisering loopt door tot onder de vensters (C)
+    half = p.w["raam_breedte_m"]/2
+    dorpel = p.w["raam_dorpel_m"]-z
+    st = Stelsel((r, v, 0), (0, 1, 0))
+    ramen = [(r-x-half, r-x+half, dorpel) for x in p.w["assen_voor_m"]]
+    delen = [0, *sorted(r-l-x+s*pijler for x in k["zuilen_x_m"] for s in (-1, 1)), r-l]
+    for u0, u1 in zip(delen[::2], delen[1::2]):
+        lambris(B, st, u0, u1, z, lam, 0, ramen)
+    for x in k["zuilen_x_m"]:
+        muurpijler(B, st, r-l-x, z, w, lam)
+    st = Stelsel((l, v, 0), (1, 0, 0))
+    y0 = p.w["y_voorgevel_m"]-v
+    lambris(B, st, 0, a-v, z, lam, 0, [(y0+y-half, y0+y+half, dorpel) for y in p.w["assen_zij_diepte_m"]])
+
+
 class Ronding:
     """Als Stelsel, maar op een cilinder: u langs de omtrek, d naar buiten. u=0 wijst naar -x."""
     def __init__(self, x, y, r):
@@ -74,7 +136,7 @@ def parel(B, mat, p, r):
             B.vlak(mat, [o[k-1], o[k], q[k], q[k-1]])
 
 
-def blad(B, mat, punt, rijen, nerf=0):
+def reliefblad(B, mat, punt, rijen, nerf=0):
     """Blad in laag reliëf. punt(e, h, r) = plaats; per rij hoogte, halve breedte en straal (of diepte).
     De rand valt terug, de lobben komen op. nerf = aantal ribben, bij een schelp."""
     if nerf and B.detail > 1:
@@ -125,7 +187,7 @@ def wachtzuil(B, x, y, z, w):
     for k in range(4):
         a = pi/4+k*pi/2
         punt, zij = om(a), om(a+pi/4)
-        blad(B, "room", punt, b["voet"] if fijn else b["voet"][1::2])
+        reliefblad(B, "room", punt, b["voet"] if fijn else b["voet"][1::2])
         for h, r, q in b["kraal"]:
             parel(B, "room", punt(0, h, q), r)
         for s in (-1, 1):
@@ -134,20 +196,20 @@ def wachtzuil(B, x, y, z, w):
                 buis(B, "room", [punt(s*e, h, r) for h, e, r in b["krul_binnen"]], [.010, .016, .015, .006], 6)
                 buis(B, "room", [punt(s*e, h, r) for h, e, r in b["krul_onder"]], [.008, .012, .011, .006], 6)
             else:
-                blad(B, "room", om(a+s*.25), [(.81, .014, .27), (.90, .046, .336), (1.0, .03, .312)])
+                reliefblad(B, "room", om(a+s*.25), [(.81, .014, .27), (.90, .046, .336), (1.0, .03, .312)])
         for naam in ("ringblad_onder", "ringblad_boven"):
-            blad(B, "room", punt, b[naam] if fijn else b[naam][::4])
-        blad(B, "inkt", punt, b["hoekblad"] if fijn else b["hoekblad"][::2]+b["hoekblad"][-1:])
-        blad(B, "inkt", zij, b["zijblad"] if fijn else b["zijblad"][::2]+b["zijblad"][-1:])
+            reliefblad(B, "room", punt, b[naam] if fijn else b[naam][::4])
+        reliefblad(B, "inkt", punt, b["hoekblad"] if fijn else b["hoekblad"][::2]+b["hoekblad"][-1:])
+        reliefblad(B, "inkt", zij, b["zijblad"] if fijn else b["zijblad"][::2]+b["zijblad"][-1:])
     hh, hb, hz = b["hanger_m"]
     r = w["krans"][0][1]+.001
     m = 12 if fijn else 6
     for k in range(8):
         a = pi/8+k*pi/4
         punt, naast = om(a), om(a+pi/8)
-        blad(B, "room", punt, b["schelp"] if fijn else b["schelp"][::2], 4)
-        blad(B, "inkt", naast, b["kransblad"] if fijn else b["kransblad"][::2])
-        blad(B, "inkt", punt, b["stengel"] if fijn else b["stengel"][::3])
+        reliefblad(B, "room", punt, b["schelp"] if fijn else b["schelp"][::2], 4)
+        reliefblad(B, "inkt", naast, b["kransblad"] if fijn else b["kransblad"][::2])
+        reliefblad(B, "inkt", punt, b["stengel"] if fijn else b["stengel"][::3])
         if fijn:
             buis(B, "room", [punt(e, h, q) for h, e, q in b["schelp_rand"]], [.006, .010, .011, .010, .006], 6)
             for s in (-1, 1):         # kralen boven de rol en krullen in het blad
@@ -405,7 +467,7 @@ def muurpijler(B, st, u, z, w, lam):
         taps(B, "inkt", st, u, z, (h0, q0, q0-.07), (h1, q1, q1-.07))
     if B.detail > 1:
         for s in (-1, 0, 1):          # drie opstaande bladen op het kapiteel
-            blad(B, "inkt", lambda e, h, q, s=s: st.p(u+s*.128+e, z+onder+h, q),
+            reliefblad(B, "inkt", lambda e, h, q, s=s: st.p(u+s*.128+e, z+onder+h, q),
                  [(.06, .022, .146), (.09, .046, .150), (.20, .058, .150), (.33, .056, .154), (.42, .044, .166), (.47, .020, .186)])
     taps(B, "inkt", st, u, z, (boven+.05, .20, .15), (5.43, .20, .32))
     # de lambrisering loopt om de pijler heen
@@ -686,67 +748,6 @@ def wachtbank(B, st, diepte, z, w):
             q = st.p(diepte-y, 0, d)
             draai(B, q.x, q.y, z, [(0, .018, "lijst"), (.05, .024, "lijst"), (.09, .016, "lijst"), (.20, .027, "lijst"), (.27, .018, "lijst"),
                                    (.30, .028, "lijst"), (zit, .028, "lijst")], 8 if B.detail > 1 else 5)
-
-
-def wachtkamer(B, p):
-    """Wachtkamer derde klasse naar 959-3203 en F33162. De pleinwand en de zuidwand staan niet op de foto."""
-    B.kies("buffet")
-    k, w = p.data["wachtkamer"], p.data["buffet"]
-    l, r, v, a, z = p.wl, p.wr, p.wv, p.wa, p.wz
-    top, lam, deur = k["hoogte_m"], w["lambrisering"], w["deuren"]
-    for i in range(1, int((r-l)/k["vloerdeel_m"])+1):          # voegen tussen de vloerdelen, naar het perron toe
-        x = l+i*k["vloerdeel_m"]
-        B.vlak("inkt", [(x-.002, v, z+.0024), (x+.002, v, z+.0024), (x+.002, a, z+.0024), (x-.002, a, z+.0024)])
-    for x in k["zuilen_x_m"]:
-        for y in k["zuilen_y_m"]:
-            wachtzuil(B, l+x, v+y, z, w["zuil"])
-    wachtplafond(B, p, z)
-
-    # perrongevel
-    st = Stelsel((l, a, 0), (0, -1, 0))
-    b, c, boven = deur["dagmaat_m"], deur["stijl_m"], deur["kader_m"][1]
-    rand = [0]+[x+s*b for x in deur["assen_m"] for s in (-1, 1)]+[r-l]
-    for u0, u1 in zip(rand[::2], rand[1::2]):
-        B.vlak("kalk", [st.p(u0, z), st.p(u1, z), st.p(u1, z+boven), st.p(u0, z+boven)])
-    B.vlak("kalk", [st.p(0, z+boven), st.p(r-l, z+boven), st.p(r-l, z+top), st.p(0, z+top)])
-    for x in deur["assen_m"]:
-        deurkader(B, st, x, z, deur)
-        perrondeur(B, st, x, z, deur)
-    pijler = lam["muurpijler_m"][0]/2+.03
-    stukken = [0]
-    for x in deur["assen_m"]:
-        stukken += [x-c, x+c]
-    stukken.append(r-l)
-    for u0, u1 in zip(stukken[::2], stukken[1::2]):
-        delen = [u0, *(x+s*pijler for x in k["zuilen_x_m"] if u0 < x < u1 for s in (-1, 1)), u1]
-        for q0, q1 in zip(delen[::2], delen[1::2]):
-            lambris(B, st, q0, q1, z, lam)
-    for x in k["zuilen_x_m"]:
-        muurpijler(B, st, x, z, w, lam)
-    leiding = w["leiding"]
-    q0, q1 = (x+s*lam["muurpijler_m"][0]/2 for x, s in zip(k["zuilen_x_m"], (1, -1)))
-    B.staaf("voet", st.p(q0, z+leiding["h_m"][0], .02), st.p(q1, z+leiding["h_m"][1], .02), .011, 6)
-    q0, h1, h0 = leiding["tak_m"]
-    B.staaf("voet", st.p(q0, z+h0, .02), st.p(q0, z+h1, .02), .011, 6)
-
-    st = Stelsel((r, a, 0), (-1, 0, 0))
-    noordwand(B, p, st, z, top)
-    wachtbank(B, st, a-v, z, w["bank"])
-    toonbank(B, p, z)
-
-    # pleinwand en zuidwand: de lambrisering loopt door tot onder de vensters (C)
-    half = p.w["raam_breedte_m"]/2
-    dorpel = p.w["raam_dorpel_m"]-z
-    st = Stelsel((r, v, 0), (0, 1, 0))
-    ramen = [(r-x-half, r-x+half, dorpel) for x in p.w["assen_voor_m"]]
-    delen = [0, *sorted(r-l-x+s*pijler for x in k["zuilen_x_m"] for s in (-1, 1)), r-l]
-    for u0, u1 in zip(delen[::2], delen[1::2]):
-        lambris(B, st, u0, u1, z, lam, 0, ramen)
-    for x in k["zuilen_x_m"]:
-        muurpijler(B, st, r-l-x, z, w, lam)
-    st = Stelsel((l, v, 0), (1, 0, 0))
-    y0 = p.w["y_voorgevel_m"]-v
-    lambris(B, st, 0, a-v, z, lam, 0, [(y0+y-half, y0+y+half, dorpel) for y in p.w["assen_zij_diepte_m"]])
 
 
 def wijzerplaat(B, st, u, z, r, d):
