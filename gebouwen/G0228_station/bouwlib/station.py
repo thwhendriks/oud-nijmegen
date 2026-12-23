@@ -6,7 +6,7 @@ als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 import math
 from mathutils import Vector
 
-from . import fries, hoekgevel, middenbouw_dak, noordgevel, penanten, sierankers, vensters
+from . import fries, hoekgevel, kammen, middenbouw_dak, noordgevel, penanten, sierankers, vensters
 from .pleinluifel import luifel
 from .pleinramen import halfvenster, tweelicht
 from .dakkapel import HOUT, dakkapelletje
@@ -453,46 +453,6 @@ def gebroken_kap(B, x0, x1, lijn, roef=None):
         B.vlak("zink", v if s > 0 else v[::-1])
 
 
-def knikkam(B, y, z, stukken, band, hoog, stap):
-    """F3 op de knik: een zinken band met een lijst onder en boven, en daarop de kam zoals op GN8177 en GN8178.
-
-    De kam is een golf van opstaande vorken, met om en om een breed klaverblad en een klein kruisje.
-    """
-    if B.detail < 1:
-        return
-    fijn = penanten.fijn(B)
-    st = Stelsel((0, y, 0), VOOR)
-    x0, x1 = stukken[0][0], stukken[-1][1]
-    zt = z + band
-    B.sdoos(st, "zink", x0, x1, z - 0.02, zt, -0.06, 0, rug=True)
-    for za, zb, d in ((z + 0.08, z + 0.13, 0.05), (zt - 0.04, zt + 0.01, 0.035)):
-        if fijn:
-            B.sdoos(st, "gietijzer", x0, x1, za, zb, 0, d)
-        else:
-            B.vlak("gietijzer", [st.p(x0, za, 0.01), st.p(x1, za, 0.01), st.p(x1, zb, 0.01), st.p(x0, zb, 0.01)])
-    if B.detail < 2:
-        return
-
-    def plaat(u, pts):
-        B.vlak("gietijzer", [st.p(u + a * stap, zt + h * hoog, -0.03) for a, h in pts])
-
-    for a, b in stukken:
-        n = max(1, round((b - a) / stap))
-        for k in range(n):
-            u = a + (b - a) * (k + 0.5) / n
-            for s in (-1, 1):
-                # gebogen poot van de vork, van de voet tussen twee vorken naar de steel
-                poot = [(0.5, 0), (0.33, 0.1), (0.16, 0.26), (0.0, 0.46), (0.0, 0.32), (0.12, 0.16), (0.3, 0)] if fijn else [(0.5, 0), (0.0, 0.44), (0.3, 0)]
-                plaat(u, [(s * p, h) for p, h in (poot if s > 0 else poot[::-1])])
-            if k % 2 == 0:
-                kop = [(-0.05, 0.4), (0.05, 0.4), (0.09, 0.66), (0.33, 0.76), (0.36, 0.92), (0.16, 0.95), (0, 1.0), (-0.16, 0.95), (-0.36, 0.92), (-0.33, 0.76), (-0.09, 0.66)]
-                plat = [(0, 0.38), (0.34, 0.95), (-0.34, 0.95)]
-            else:
-                kop = [(-0.05, 0.4), (0.05, 0.4), (0.06, 0.6), (0.21, 0.68), (0.21, 0.8), (0.07, 0.86), (0, 0.98), (-0.07, 0.86), (-0.21, 0.8), (-0.21, 0.68), (-0.06, 0.6)]
-                plat = [(0, 0.4), (0.17, 0.74), (0, 0.96), (-0.17, 0.74)]
-            plaat(u, kop if fijn else plat)
-
-
 def dakpijp(B, x, y, z0, z1, r, kap=0.0):
     """Zinken ontluchtingspijp op het dak, met of zonder kapje."""
     if B.detail < 1:
@@ -582,8 +542,12 @@ def vleugel(B, w, naam, vormen):
     i_dak = B.merk()
     gebroken_kap(B, x0 - 0.05, x1 + 0.05, lijn, w.get("roeven_x_m"))
     _dakhuis(B, sg, gc, w, voet, i_dak, yk - (yv - vooruit), zk)
-    knikkam(B, yk, zk, ((x0, gc - 0.35), (gc + 0.35, x1)), *w["knikkam_m"])
     helling = (zk - z0) / (yk - y0)
+    # F3. De band staat rechtop vóór het steile vlak en dekt bovenaan af op het flauwe.
+    k = w["knikkam"]
+    (y2, z2), (zb, zt) = lijn[2], k["band_m"]
+    kammen.knikkam(B, yk - (zk - zb) / helling - 0.035, yk + (zt - zk) * (y2 - yk) / (z2 - zk) + 0.04,
+                   ((x0, gc - 0.35), (gc + 0.35, x1)), (zb, zt), k["steek_m"])
     if B.detail >= 1:
         m = {"licht": True, **w["dakkapel"]}
         z = m["onder_m"]

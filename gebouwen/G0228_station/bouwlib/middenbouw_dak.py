@@ -13,12 +13,11 @@ De maten staan in gebouw.toml. Wat hier als getal staat is profilering (dikte va
 import math
 from mathutils import Vector
 
-from .dakkapel import IJZER, LICHT, dakkapelletje, draai as _draai, strook as _strook
+from . import kammen
+from .dakkapel import IJZER, dakkapelletje, strook as _strook
 from .geo import Stelsel, Z, boogpunten, gevel
 from .penanten import STEEN, fijn
 from .topgevel import afdek, schijf
-
-NOK = "gietijzer"        # nokstrook, kam en makelaars zijn op GN8177 samen het donkerste deel van het dak
 
 
 def _tussen(rijen, k, h):
@@ -129,16 +128,6 @@ def _kil(B, p, q, n1, n2, b=0.1, mat="zink"):
     for n, m in ((n1, n2), (n2, n1)):
         t = n.cross(r).normalized()
         _strook(B, mat, p, q, n, t if t.dot(m) > 0 else -t, b)
-
-
-def _krul(B, o, e, maat, r=0.014, plat=False):
-    """Smeedijzeren krul in het vlak van e en Z. o ligt op de schacht, maat is de hoogte van de krul."""
-    pad = ((0.0, 0.0), (0.18, 0.2), (0.42, 0.55), (0.46, 0.82), (0.3, 1.0), (0.12, 0.88), (0.2, 0.7))
-    if plat:
-        pad = pad[::2]
-    pts = [o + e * (a * maat) + Z * (h * maat) for a, h in pad]
-    for a, b in zip(pts, pts[1:]):
-        B.staaf(IJZER, a, b, r, seg=3)
 
 
 # ---------------------------------------------------------------- kappen en zakgoot
@@ -279,89 +268,18 @@ def dwarsdak(B, dak, yv, ya, ug):
 
 # ---------------------------------------------------------------- kam en makelaars
 
-def nokstrook(B, p, q, n1, n2, b=0.27):
-    """Loden nok over de bovenste leien, met de opstaande rand waar de kam op staat."""
-    if B.detail < 1:
-        return
-    r = (q - p).normalized()
-    top = Z * 0.06
-    for nn, mm in ((n1, n2), (n2, n1)):
-        t = nn.cross(r).normalized()
-        t = -t if t.z > 0 else t
-        a = [p + top, q + top, q + nn * LICHT + t * b, p + nn * LICHT + t * b]
-        B.vlak(NOK, a if (a[1] - a[0]).cross(a[2] - a[1]).dot(nn) > 0 else a[::-1])
-
-
-def kam(B, p, q, hoog, stap):
-    """Gietijzeren kam: op een lage lijst om en om een groot en een klein klaverblad."""
-    if B.detail < 2:
-        return
-    p, q = Vector(p), Vector(q)
-    e = (q - p).normalized()
-    L = (q - p).length
-    k = max(1, round(L / stap))
-    B.vlak(IJZER, [p, q, q + Z * 0.06, p + Z * 0.06])
-    zes = 6 if fijn(B) else 4
-    for i in range(k):
-        o = p + e * (L * (i + 0.5) / k)
-        f = hoog if i % 2 == 0 else hoog * 0.83
-        def v(a, h):
-            return o + e * (a * f) + Z * (h * f)
-        B.vlak(IJZER, [v(-0.2, 0.1), v(0.2, 0.1), v(0.05, 0.5), v(-0.05, 0.5)])
-        for a, h, r in ((-0.17, 0.6, 0.13), (0.17, 0.6, 0.13), (0, 0.85, 0.15)):
-            B.vlak(IJZER, [v(a + r * math.cos(2 * math.pi * j / zes), h + r * math.sin(2 * math.pi * j / zes)) for j in range(zes)])
-
-
-def makelaar(B, x, y, z, hoog):
-    """Loden obelisk op een nokeind, met vier krullen en een rij knoppen."""
-    if B.detail < 1:
-        return
-    f = hoog / 1.76
-    v = math.pi / 4
-    _draai(B, NOK, x, y, z, [(0.22 * f, -0.12 * f), (0.2 * f, 0), (0.085 * f, 0.93 * f)], 4, v)
-    if B.detail < 2:
-        B.ring(NOK, x, y, 0.085 * f, z + 0.93 * f, 0, z + hoog, 4, v, v + 2 * math.pi)
-        return
-    rijen = [(0.06, 0.93), (0.115, 1.0), (0.05, 1.07), (0.105, 1.15), (0.045, 1.21), (0.105, 1.29), (0.045, 1.36), (0.08, 1.45), (0.09, 1.56), (0.07, 1.68), (0, 1.76)]
-    if not fijn(B):
-        rijen = [(0.06, 0.93), (0.11, 1.05), (0.045, 1.2), (0.1, 1.3), (0.045, 1.42), (0.09, 1.58), (0, 1.76)]
-    _draai(B, NOK, x, y, z, [(r * f, h * f) for r, h in rijen], 6)
-    o = Vector((x, y, z))
-    for e in (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((-1, 0, 0)), Vector((0, -1, 0))):
-        _krul(B, o + e * (0.09 * f) + Z * (0.3 * f), e, 0.6 * f, 0.02, plat=not fijn(B))
-
-
 def nokwerk(B, dak, yv, ya):
-    """Lood, kam en makelaars op de twee kappen en het dwarsdak."""
-    n, p = dak.n, dak.p
+    """Loden randen, kam en makelaars (F3) op de twee kappen en het dwarsdak. De noklijn is de bovenkant van de rand."""
+    n, p, k = dak.n, dak.p, dak.m["kam"]
     for s in (-1, 1):
-        for buiten, binnen, y in ((dak.voor, dak.in_voor, dak.nok[0]), (dak.achter, dak.in_achter, dak.nok[1])):
-            a, b = p(s, dak.dwars(n), y, n), p(s, dak.xnok, y, n)
-            n1 = _normaal(a, b, p(s, dak.xnok, buiten(n - 1), n - 1))
-            n2 = _normaal(a, b, p(s, dak.xnok, binnen(n - 1), n - 1))
-            nokstrook(B, a, b, n1, n2)
-            kam(B, a + Z * 0.05, p(s, dak.xnok - 0.3, y, n + 0.05), *dak.m["kam_m"])
-            t = p(s, dak.xnok - 0.12, y, n + 0.05)
-            makelaar(B, t.x, t.y, t.z, dak.m["makelaar_m"])
-    h2, h1 = dak.dwars_[2][0], dak.dwars_[1][0]
-    a, b = p(1, 0, yv, h2), p(1, 0, ya, h2)
-    n1, n2 = (_normaal(a, b, p(s, dak.dwars(h1), yv, h1)) for s in (-1, 1))
-    nokstrook(B, a, b, n1, n2, 0.12)
-    # op het dwarsdak staat de kam op een rand met panelen
-    k = dak.r["dwarskam"]
-    if B.detail < 1:
-        return
-    h, d = k["paneel_m"], 0.04
-    x, z = dak.xm, dak.g + h2 + 0.05
-    B.doos(NOK, x - d, yv, z, x + d, ya, z + h)
-    if B.detail >= 2:
-        vakken = round((ya - yv) / k["vak_m"])
-        for i in range(vakken + 1):
-            y = yv + (ya - yv) * i / vakken
-            B.doos(NOK, x - d - 0.03, y - 0.03, z, x + d + 0.03, y + 0.03, z + h)
-        for za, zb in ((0, 0.035), (h - 0.035, h)):
-            B.doos(NOK, x - d - 0.04, yv, z + za, x + d + 0.04, ya, z + zb)
-    kam(B, a + Z * (0.05 + h), b + Z * (0.05 + h), k["hoog_m"], k["vak_m"] / 2)
+        for y in dak.nok:
+            t = p(s, dak.m["makelaar_x_m"], y, n)
+            # vanuit het dwarsdak tot tegen de voet van de makelaar; daar begint een heel paneel (F65727)
+            a, b = p(s, dak.dwars(n) - 0.05, y, n), p(s, dak.m["makelaar_x_m"] - 0.12, y, n)
+            kammen.nok(B, a, b, (0, -1, 0), k["rand_m"], k["steek_m"], (b - a).length - 0.028)
+            kammen.makelaar(B, t.x, t.y, dak.m["makelaar_top_m"], t.z - k["rand_m"])
+    h, k = dak.dwars_[2][0], dak.r["dwarskam"]
+    kammen.nok(B, p(1, 0, yv, h), p(1, 0, ya, h), (1, 0, 0), k["rand_m"], k["steek_m"], k["stijl_y_m"] - yv)
 
 
 # ---------------------------------------------------------------- hoofddak
