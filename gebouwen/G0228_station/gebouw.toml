@@ -1431,23 +1431,26 @@ lelie_m = 26.5
 [[bouwdeel]]
 naam = "perronzijde"
 omschrijving = "Perrongevel over de volle lengte: op de begane grond een doorlopende rij deuren met bovenlicht op het stramien, daarboven de vensters van de middenbouw en de hoekgebouwen. Ertegenaan de overkapping van het hoofdperron."
-perron_hoogte_m = 0.7
+# Bovenkant van het perron. F45949 geeft 0,58 en F65728 0,61 m, met de camera's die op de kap zijn geijkt (#27). Getekend is 0,70 m (+1,25 op
+# 959-3202 en 959-3221; doorsnede GH, rechtgezet, geeft hetzelfde). Zie WA27. B.
+perron_hoogte_m = 0.60
 y_gevel_m = 15.5
 wand_hoogte_m = 7.85
 # F4. Fries en goot over de volle lengte, ook langs de middenbouw en de hoekgebouwen. Hoogten en aantal nissen van F65728 (1894) en
-# F45949 (1895), met de camera's van de perronkap rechtgezet op het gevelvlak; de twee foto's schelen 0,02 m. 959-3206 tekent het
-# fries 0,31 m hoger en acht nissen per travee in plaats van negen. De kap (959-3221) zit met haar gootligger op 7,23 m: hoger past
-# het fries er niet onder. De vakken liggen tussen de lisenen van A9.1, zie benedenzone. De foto's laten x -42 tot 45 zien; daarbuiten
+# F45949 (1895), met de camera's uit #27 rechtgezet op het gevelvlak; de twee foto's schelen 0,02 m. Boven het perron ligt het fries
+# ca. 0,15 m lager dan 959-3206 tekent, met negen nissen per travee in plaats van acht. De onderkant van de kap (959-3221) ligt op 7,25 m: hoger
+# past het fries er niet onder. De vakken liggen tussen de lisenen van A9.1, zie benedenzone. De foto's laten x -42 tot 45 zien; daarbuiten
 # telt dezelfde steek van 0,33 m, C. Boven het holle profiel ligt hier geen goot maar een laag strekken (F65728): de goot hangt aan de kap. Tussen de
 # vakken lopen lisenen door tot de plint. A.
-fries = { voet_m = 6.49, diep_m = 0.12, dambord_m = [6.89, 6.99], hol_m = [7.0, 7.12], goot_m = [7.12, 7.22], uit_m = 0.115, bekleding = "steen" }
+fries = { voet_m = 6.58, diep_m = 0.12, dambord_m = [6.98, 7.08], hol_m = [7.09, 7.21], goot_m = [7.21, 7.245], uit_m = 0.115, bekleding = "steen" }
 # F6. Liervormige ankers op de lisenen zonder kapspant (959-3206). Hoogte van het midden tegenover het fries: F65728 en F45949, B.
 # A9.1: de plaatsen volgen de lisenen om de 10/3 m; F65728 toont ze op -38,41 en -41,70, F45949 op 18,30.
-sierankers = { midden_m = 6.15, x_m = [-51.667, -48.333, -41.667, -38.333, -31.667, -28.333, -21.667, -18.333, 18.333, 21.667, 28.333, 31.667, 38.333, 41.667, 48.333, 51.667] }
+sierankers = { midden_m = 6.25, x_m = [-51.667, -48.333, -41.667, -38.333, -31.667, -28.333, -21.667, -18.333, 18.333, 21.667, 28.333, 31.667, 38.333, 41.667, 48.333, 51.667] }
 deur_hoogte_m = 2.9        # van de perronvloer tot de bovenkant van de deur, voor het binnenkozijn; de deuren zelf staan in benedenzone
 speklaag_hoogte_m = 0.2
 # Tekeningpeil 0 (bovenkant spoorstaaf) in het model. Alle hoogten met een plusteken op de bladen van de perrons gaan
-# hier doorheen: z = peil_z_m + maat. Het perron ligt op de tekening op +1,25 (959-3221) en in het model op 0,70.
+# hier doorheen: z = peil_z_m + maat. Het perron ligt op de tekening op +1,25 (959-3221), dus op 0,70; op de foto's
+# en in het model op 0,60 (perron_hoogte_m).
 # Beslispunt 0.1.4 (de hoogte van het perron boven het plein) is nog open; verandert dat, dan verandert alleen dit getal.
 peil_z_m = -0.55
 bronnen = ["HUA 959-3206", "HUA 959-3203", "HUA 959-3221", "HUA 959-3224-1", "HUA 959-3217", "HUAbeeldbank-154648", "HUAbeeldbank-809779", "F65728", "F45949"]
@@ -1462,10 +1465,9 @@ betrouwbaarheid = "B"
 
 # A9.1. De benedenzone onder de perronkap (issue 47). Vorm en indeling uit 959-3206 (1:100), de hal uit plattegrond 959-3210 (1:50), diepten
 # uit doorsnede GH op 959-3209 (1:50). Hoogten en profielen van F65728 (1894) en F45949 (1895), rechtgezet op het vlak van de muur en van het
-# kozijn: de twee foto's kloppen onderling op 0,01 m. 959-3206 en GH tekenen de banden 0,20 tot 0,23 m hoger en het fries 0,31 m hoger,
-# maar op de foto's ligt ook het perron ca. 0,2 m lager dan perron_hoogte_m. Vanaf het perron gemeten kloppen banden en deuren dus met het blad (WA27,
-# beslispunt 0.1.4). Muur, deuren en plint lopen door tot 0,45 m: een lager perron vraagt hier geen andere maten. Hoogten in het model, diepten vanaf de
-# muur, breedten vanuit het hart van de opening.
+# kozijn met de camera's uit #27: de twee foto's kloppen onderling op 0,03 m. Vanaf het perron gemeten liggen banden en bogen hoogstens 0,05 m
+# van 959-3206 af; alleen het fries ligt lager (WA27). Muur, deuren en plint lopen onder het perron door tot 0,45 m. Hoogten in het model, diepten
+# vanaf de muur, breedten vanuit het hart van de opening.
 [bouwdeel.benedenzone]
 muur_terug_m = 0.12            # de muur ligt zo ver achter de lisenen; y_gevel_m is de voorkant van de lisenen, waar de kapspanten staan (GH). A
 # Vakken om de 10/3 m: een derde van de spantafstand (maatcijfers 10,00 m op 959-3224-1; 959-3217 tekent bij elke kolom een pijler). De lisenen
@@ -1478,33 +1480,33 @@ eindpenant_m = [0.35, 0.30]    # hoekpenant aan de uiteinden (959-3206). B
 liseen_m = 0.435               # F65728, F45949. A
 liseen_midden_m = [1.75, 5.0, 5.67, 8.7, 11.94]    # halve hal, gespiegeld (959-3210, geschaald op de spanten op 5 en 15 m). A
 # Banden van natuursteen, ook in de lisenen en de dagkanten: [onder, boven]. F65728 en F45949. A.
-speklagen_m = [[2.067, 2.276], [2.894, 3.100], [3.724, 3.930], [4.554, 4.762], [5.377, 5.584]]
+speklagen_m = [[2.156, 2.364], [2.978, 3.183], [3.803, 4.007], [4.627, 4.834], [5.445, 5.651]]
 # Plint: [hoogte, uitsteek] van boven naar beneden. De eerste vier punten zijn natuursteen, daaronder metselwerk. F65728 en F45949. A.
-plint_m = [[1.452, 0.0], [1.34, 0.06], [1.255, 0.06], [1.245, 0.05], [1.205, 0.05], [1.195, 0.04]]
+plint_m = [[1.545, 0.0], [1.434, 0.06], [1.349, 0.06], [1.340, 0.05], [1.300, 0.05], [1.290, 0.04]]
 # Lichte dorpel onder elke deur: hoogte boven het perron. Op F45949 een strook van 0,035 tot 0,045 m, zo breed als de opening; ook op F65728. A.
 dorpel_m = 0.035
 # Vijf regenpijpen, telkens naast een liseen aan de kant van de hal (959-3206). Die op 28,06 staat ook op F45949, met de vergaarbak en een
 # kraag; daar zijn de maten van. bak_m: [onderkant van de trechter, onderkant en bovenkant van de bak]. Plaatsen A, uitsteek uit de muur C.
 regenpijp_x_m = [-48.055, -28.055, 8.42, 28.055, 48.055]
-regenpijp = { dik_m = 0.1, hart_m = 0.1, breedte_m = 0.34, bak_m = [5.8, 6.12, 6.5], kragen_m = [1.75, 3.2, 4.66], boven_m = 7.12 }
+regenpijp = { dik_m = 0.1, hart_m = 0.1, breedte_m = 0.34, bak_m = [5.86, 6.18, 6.56], kragen_m = [1.84, 3.28, 4.73], boven_m = 7.21 }
 
 # De deur in de vleugels en de hoekgebouwen. half_m: halve opening in het muurvlak. boog: [kruin, voet, uitsteek van de voet buiten de opening,
 # dikte], blokken_graden: lichte blokken vanaf de kruin. aanzet_m: [buitenkant, onder, boven] van het aanzetblok. A.
 [bouwdeel.benedenzone.vleugel]
 half_m = 0.955
-boog_m = [6.125, 5.697, 0.075, 0.18]
+boog_m = [6.188, 5.763, 0.075, 0.18]
 blokken_graden = [[0.0, 4.6], [19.5, 28.2]]
-aanzet_m = [1.107, 5.377, 5.70]
+aanzet_m = [1.107, 5.445, 5.766]
 # Rode stenen naast de opening, om en om [kort, lang]: zo ver lopen ze buiten de opening door, tien lagen tussen twee banden. F65728 en F45949
 # (daar donker, want de glasplaat zag geen rood); de kleur en dezelfde vertanding staan op twee kleurenfoto's van het bewaarde deel van deze
 # gevel (Wikimedia Commons: FakirNL 2020, Willem Nabuurs 2011). A. Niet in de hal: naast de deur op 13,42, de enige die leesbaar is, hebben de
 # stenen dezelfde toon als de muur (F45949).
 vertanding_m = [0.07, 0.13]
 kozijn_d_m = -0.18             # voorkant van het kozijn; uit twee camera's teruggerekend op 0,18 tot 0,19. B
-latei_m = [5.33, 5.395]        # donkere geprofileerde latei onder het boogveld
-regels_m = [[5.235, 5.33], [3.475, 3.59]]          # bovenregel, en kalf met onderregel
+latei_m = [5.398, 5.463]       # donkere geprofileerde latei onder het boogveld
+regels_m = [[5.304, 5.398], [3.555, 3.67]]         # bovenregel, en kalf met onderregel
 stijlen_m = [0.80, 0.86, 0.295, 0.092, 0.05]       # binnenkant buitenstijl bij het bovenlicht en bij de deur, hart en breedte van de middenstijl, breedte tussen de afschuiningen
-deur = { half_m = 0.862, top_m = 3.475, stijlen_m = [[0.028, 0.155], [0.405, 0.465], [0.71, 0.862]], regels_m = [[0.5, 0.78], [1.28, 1.386], [1.66, 1.743], [2.93, 3.005], [3.34, 3.475]] }
+deur = { half_m = 0.862, top_m = 3.555, stijlen_m = [[0.028, 0.155], [0.405, 0.465], [0.71, 0.862]], regels_m = [[0.55, 0.878], [1.374, 1.48], [1.752, 1.834], [3.014, 3.088], [3.421, 3.555]] }
 # Siermetselwerk in de boogvelden, van zuid naar noord per vak. Van de foto's afgelezen: -40,0 ster, -36,67 blok en -33,33 schub (F65728);
 # 16,67 vlecht, 20,0 ruitster, 23,33 vlecht, 26,67 schub, 30,0 ruitster en 33,33 schub (F45949). De andere vakken herhalen die reeks. C.
 velden_links = ["vlecht", "schub", "ster", "blok", "vlecht", "ster", "blok", "schub", "ruitster", "schub", "vlecht", "ruitster", "vlecht"]
@@ -1514,27 +1516,27 @@ velden_rechts = ["vlecht", "ruitster", "vlecht", "schub", "ruitster", "schub", "
 [bouwdeel.benedenzone.hal]
 # [x, halve opening, halve deurbreedte]; een venster heeft geen deurbreedte. Gespiegeld. Breedten uit 959-3206 en 959-3210. B; 13,42 A.
 openingen_m = [[0.0, 1.045, 0.835], [3.35, 1.03, 0.0], [7.16, 0.97, 0.78], [10.28, 1.10, 0.91], [13.42, 0.98, 0.79]]
-boog_m = [6.242, 5.838, 0.078, 0.203]
+boog_m = [6.305, 5.903, 0.078, 0.203]
 blokken_graden = [[0.0, 4.05], [19.1, 27.7]]
 aanzet_uit_m = 0.197
-aanzet_m = [5.377, 5.84]
+aanzet_m = [5.445, 5.905]
 vlak_d_m = -0.095              # het metselwerk van de lichten ligt terug in de boog
 neg_m = 0.10                   # en steekt zo ver binnen de opening uit
 penant_m = 0.10
 afschuining_m = 0.025
 raam_d_m = -0.24
-latei_m = [3.655, 3.839, 3.885]                    # onderkant, voorrand, en achterkant van de schuine bovenkant
-licht_midden_m = [5.757, 0.10]                     # geboorte en pijl
-licht_zij_m = [5.53, 0.09]
+latei_m = [3.734, 3.917, 3.963]                    # onderkant, voorrand, en achterkant van de schuine bovenkant
+licht_midden_m = [5.823, 0.10]                     # geboorte en pijl
+licht_zij_m = [5.597, 0.09]
 licht_verhouding = 0.896       # breedte van de zijlichten tegenover het middelste
 lichtboog_m = 0.15
-console_m = [0.2, 3.472]       # onder de latei: uitsteek en onderkant
-roeden_m = [3.933, 0.1945]     # eerste rij van het glas in lood en hoogte van een rij; om de andere rij een bindroede
+console_m = [0.2, 3.552]       # onder de latei: uitsteek en onderkant
+roeden_m = [4.01, 0.1933]     # eerste rij van het glas in lood en hoogte van een rij; om de andere rij een bindroede
 lood_m = 0.066
-deur = { d_m = -0.262, top_m = 3.583, hoek_m = [0.142, 0.183], ruithoek_m = [0.095, 0.15], stijlen_m = [0.028, 0.13, 0.07, 0.12], regels_m = [[0.5, 0.77], [1.32, 1.436], [1.72, 1.80], [3.013, 3.09], [3.43, 3.583]] }
-# Het venster heeft twee lichten boven en onder een tussendorpel, en een borstwering met een rond rooster (959-3206). De hoogten zijn 0,21 m
-# lager dan getekend, zoals bij de deur ernaast. B.
-venster = { tussendorpel_m = [3.74, 3.90], onderdorpel_m = 2.39, borstwering_m = 1.79, rooster_m = [2.07, 0.12], dorpel_m = [[1.79, -0.22], [1.75, -0.13], [1.68, -0.13], [1.66, -0.07], [1.59, -0.07], [1.57, -0.01], [1.452, -0.01], [1.452, 0.0]], blok_m = [0.17, 1.74] }
+deur = { d_m = -0.262, top_m = 3.663, hoek_m = [0.142, 0.183], ruithoek_m = [0.095, 0.15], stijlen_m = [0.028, 0.13, 0.07, 0.12], regels_m = [[0.55, 0.868], [1.414, 1.529], [1.811, 1.891], [3.096, 3.173], [3.511, 3.663]] }
+# Het venster heeft twee lichten boven en onder een tussendorpel, en een borstwering met een rond rooster (959-3206). De hoogten liggen
+# 0,13 m lager dan op het blad staat, net als bij de deur ernaast: het perron ligt ook lager. B.
+venster = { tussendorpel_m = [3.819, 3.978], onderdorpel_m = 2.477, borstwering_m = 1.881, rooster_m = [2.159, 0.12], dorpel_m = [[1.881, -0.22], [1.841, -0.13], [1.772, -0.13], [1.752, -0.07], [1.682, -0.07], [1.662, -0.01], [1.545, -0.01], [1.545, 0.0]], blok_m = [0.17, 1.831] }
 
 # F8. Boven de kap (959-3206). De speklagen van hal en risaliet lopen vanaf de voorgevel door; het blad van de perrongevel ligt 0,15 tot 0,2 m
 # lager dan dat van de voorgevel, en de vensters schuiven met die lagen mee. Twee lichten onder een ontlastingsboog, zoals aan het plein:

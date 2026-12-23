@@ -50,7 +50,7 @@ Werkuitsneden (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`,
 | Vleugels: midden | 6,22 m; op het risaliet 6,09 m. 3205: 6,11 m | F65726, GN8177 | A; risaliet linkervleugel B |
 | Hoekgebouwen: midden | 6,0 en 10,71 m boven het eigen peil | F65726, 3205, 3207 | A |
 | Hoekgebouwen aan het perron: midden | 10,87 m, boven de kap | 3206 | B |
-| Perron: midden | 6,15 m | F45949 | B |
+| Perron: midden | 6,25 m | F65728, F45949 | B |
 | Plaats | midden op elke liseen; bij vleugels en perron niet op de lisenen met een regenpijp of kapspant | 3205, 3206, 3207 | A |
 | Aantal | 41 krulankers en 16 lierankers | 3205, 3206, 3207 | A |
 | Dikte van het ijzer, afstand tot de muur | 0,022 tot 0,028 m; 0,04 tot 0,045 m | aanname | C |

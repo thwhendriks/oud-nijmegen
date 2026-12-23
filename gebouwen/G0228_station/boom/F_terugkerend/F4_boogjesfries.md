@@ -53,8 +53,8 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 | Middenbouw | nissen vanaf 12,09 m, bovenkant goot 13,20 m (3205: 13,26) | 3205, 3209, F65727 | A |
 | Zijkanten van het risaliet | nissen vanaf 13,20 m, bovenkant goot 14,27 m | 3209 | A |
 | Hoekgebouwen | nissen vanaf 11,05 m, bovenkant goot 12,10 m boven het eigen peil | 3205, 3207 | A |
-| Perron | nissen vanaf 6,49 m, bovenkant 7,22 m; negen nissen per travee, acht in de smallere vakken; 34 vakken, ook langs middenbouw en hoekgebouwen. 3206 tekent 6,80 m en acht nissen | F65728, F45949; plaats van de vakken 3206 | A; buiten x -42 tot 45 C |
-| Perron, boven het holle profiel | een laag strekken, geen goot: die hangt aan de kap (onderkant 7,23 m) | F65728, 959-3221 | A |
+| Perron | nissen vanaf 6,58 m, bovenkant 7,245 m; negen nissen per travee, acht in de smallere vakken; 34 vakken, ook langs middenbouw en hoekgebouwen. Vanaf het perron gemeten is dat 5,98 m; 3206 tekent 6,10 tot 6,16 m en acht nissen | F65728, F45949; plaats van de vakken 3206 | A; buiten x -42 tot 45 C |
+| Perron, boven het holle profiel | een laag strekken, geen goot: die hangt aan de kap (onderkant 7,25 m) | F65728, 959-3221 | A |
 | Leien op de goot | zeshoekig, 0,155 m breed, twee rijen | 3209, F65727, GN8177, GN8178 | A |
 | Losse opening | spitse kop, 0,25 m breed, in beide zijkanten van het risaliet vlak boven de goot van de middenbouw | F65727 | B, functie C |
 
@@ -77,8 +77,8 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 
 - Alles is baksteen en profielsteen: op F65727 lopen de lagen en voegen door in nissen, dammen en holle lijst. (A)
 - De "druppels" op 3205 zijn de kraagjes onder de dammen met de schaduw eronder (F65727). (A)
-- Aan het perron zijn hoogte en aantal nissen anders gemaakt dan 3206 tekent. De twee foto's geven het fries 0,31 m lager, precies onder de
-  gootligger van de kap (3221). Tussen de lichte banden zitten op de foto tien lagen baksteen van samen 0,61 m; de schaal van de rechtgezette
+- Aan het perron zijn hoogte en aantal nissen anders gemaakt dan 3206 tekent. Boven het perron ligt het fries op de foto's ca. 0,15 m lager,
+  precies onder de gootligger van de kap (3221). De hoogte is in #47 0,09 m naar boven bijgesteld, met de betere camera's uit #27. Tussen de lichte banden zitten op de foto tien lagen baksteen van samen 0,61 m; de schaal van de rechtgezette
   foto klopt dus. (A)
 - De losse opening in de zijkant van het risaliet voert vermoedelijk het water uit de killen naar de goot van de middenbouw. (C)
 

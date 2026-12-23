@@ -38,7 +38,7 @@ na het eerste onderzoek van deze gevel.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Perron | 0,7 m boven het trottoir | `gebouw.toml` [perronzijde]; zie beslispunt 0.1.4 | B |
+| Perron | 0,60 m boven het trottoir (getekend: 0,70 m) | F65728, F45949; zie WA27 en beslispunt 0.1.4 | B |
 | Goot van de vleugels | ca. 7,0 m boven het perron (7,5 m boven het trottoir volgens GH; 7,85 m in het model) | 3206, 3209 | B |
 | Goot middenbouw | gelijk aan de voorgevel (ca. 13,0 m) | 3206 | B |
 | Bovenvensters middenbouw | rondboog met twee lichten, ca. 8,0-11,5 m boven het trottoir | 3206 | B |
@@ -47,10 +47,12 @@ na het eerste onderzoek van deze gevel.
 
 | Nr | Wat | Dossier |
 |---|---|---|
-| WA27 | het perron ligt op de foto's 0,1 tot 0,2 m lager dan in het model; vanaf het perron kloppen banden en deuren met het blad | [A9.1](A9.1_benedenzone.md) |
+| WA27 | het perron ligt op de foto's 0,1 m lager dan getekend; vanaf het perron kloppen banden en bogen met het blad, het fries ligt ca. 0,15 m lager | [A9.1](A9.1_benedenzone.md) |
 | WA28 | siermetselwerk in de boogvelden, per vak een ander patroon | [A9.1](A9.1_benedenzone.md) |
 | WA29 | 959-3206 is in de lengte ruim 1% te kort | [A9.1](A9.1_benedenzone.md) |
 | WA30, WA31 | leiding naar het bord AFGIFTE BAGAGE; paaltje met knop op het perron | [A9.1](A9.1_benedenzone.md) |
+| WA32 | rode sierstenen naast en in de bogen van de vleugels | [A9.1](A9.1_benedenzone.md) |
+| WA33 | de muur is paarsbruin, donkerder en minder rood dan in het model | [A9.1](A9.1_benedenzone.md) |
 
 ## Het model nu
 

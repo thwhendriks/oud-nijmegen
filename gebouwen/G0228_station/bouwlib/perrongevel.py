@@ -284,7 +284,7 @@ def _kraalvoegen(B, st, boog, profiel, banden, z0, vakken, hoeken):
 
 def _rand(B, st, boog, m, banden, z0, eind):
     """De boogring met lichte blokken, de aanzetblokken, en de kraal eromheen."""
-    vol = fijn(B)
+    vol, plint = fijn(B), m["plint"]
     graden = [[math.radians(h) for h in q] for q in m["blokken_graden"]]
     blokken = [(-graden[0][1], graden[0][1])] + [q for a, b in graden[1:] for q in ((-b, -a), (a, b))]
     if B.detail:
@@ -295,8 +295,8 @@ def _rand(B, st, boog, m, banden, z0, eind):
           else [(z0, boog.geboorte(), MUUR)], kleuren, n)
     if vol:
         if "vertanding_m" in m:
-            _vertanding(B, st, boog, banden, max(z0, 1.452), m["vertanding_m"])
-        _kraalvoegen(B, st, boog, _kraal(vol, eind), banden, max(z0, 1.452), [(graden[0][1], graden[1][0]), (graden[1][1], boog.eind)],
+            _vertanding(B, st, boog, banden, max(z0, plint), m["vertanding_m"])
+        _kraalvoegen(B, st, boog, _kraal(vol, eind), banden, max(z0, plint), [(graden[0][1], graden[1][0]), (graden[1][1], boog.eind)],
                      _hoeken(boog, kleuren, n))
     if not B.detail:
         return
@@ -309,10 +309,11 @@ def _rand(B, st, boog, m, banden, z0, eind):
         B.hex(STEEN, [st.p(*p) for p in q], [st.p(*p, uit) for p in q], rug=False)
         if vol:         # stootsteen waar de kraal op de plint uitkomt
             u0, u1 = sorted((s * (boog.half - 0.08), s * (boog.half + 0.002)))
-            if z0 <= 1.34:
-                B.sdoos(st, STEEN, u0, u1, 1.3, 1.44, -0.088, 0.006)
-                B.hex(STEEN, [st.p(u0, 1.44, -0.088), st.p(u1, 1.44, -0.088), st.p(u1, 1.44, 0.006), st.p(u0, 1.44, 0.006)][::-1],
-                      [st.p(u0 + 0.02, 1.49, -0.07), st.p(u1 - 0.02, 1.49, -0.07), st.p(u1 - 0.02, 1.49, -0.014), st.p(u0 + 0.02, 1.49, -0.014)][::-1], rug=False)
+            if z0 < plint:
+                z, k = plint - 0.012, plint + 0.038
+                B.sdoos(st, STEEN, u0, u1, plint - 0.152, z, -0.088, 0.006)
+                B.hex(STEEN, [st.p(u0, z, -0.088), st.p(u1, z, -0.088), st.p(u1, z, 0.006), st.p(u0, z, 0.006)][::-1],
+                      [st.p(u0 + 0.02, k, -0.07), st.p(u1 - 0.02, k, -0.07), st.p(u1 - 0.02, k, -0.014), st.p(u0 + 0.02, k, -0.014)][::-1], rug=False)
 
 
 # ------------------------------------------------------------ boogvelden van de vleugels
@@ -615,7 +616,7 @@ def _hal(B, st, m, banden, boog, half_deur):
     deur = half_deur > 0
     v = m["venster"]
     onder = ONDER if deur else v["borstwering_m"] - 0.05
-    _rand(B, st, boog, m, banden, ONDER if deur else 1.452, d)
+    _rand(B, st, boog, m, banden, ONDER if deur else m["plint"], d)
     lichten = [_Boog.licht(w + af, zg, pijl, u) for u, w, zg, pijl in _lichten(m, jamb, deur)]
     zs = min(q.geboorte() for q in lichten)
     steen = [q for q in banden if q[0] < 5] + [[banden[-1][0], zs]]
@@ -827,7 +828,7 @@ def bouw(B, D, xa, xb):
     midden = D["middenbouw"]
 
     vl, hal = dict(m["vleugel"]), dict(m["hal"])
-    vl["aanzet"] = vl["aanzet_m"]
+    vl["aanzet"], vl["plint"], hal["plint"] = vl["aanzet_m"], m["plint_m"][0][0], m["plint_m"][0][0]
     boog_vl = _Boog.om(vl["half_m"], *vl["boog_m"])
     openingen = {}
     for x, soort, wat in vakken:
@@ -883,7 +884,7 @@ def bouw(B, D, xa, xb):
     for (_, a), (b, _) in zip(lisenen, lisenen[1:]):
         x = next((q for q in openingen if a < q < b), None)
         venster = x is not None and any(q[0] == x and q[1] == "hal" and not q[2][1] for q in vakken)
-        _vak(B, st, -b, -a, zmuur, banden if B.detail else (), None if x is None else -x, openingen.get(x), 1.452 if venster else ONDER)
+        _vak(B, st, -b, -a, zmuur, banden if B.detail else (), None if x is None else -x, openingen.get(x), m["plint_m"][0][0] if venster else ONDER)
     assert all(any(a < x < b for (_, a), (b, _) in zip(lisenen, lisenen[1:])) for x in openingen), "een opening valt op een liseen"
     for a, b in lisenen if not B.detail else ():       # zonder lisenen loopt de muur door
         _muurvlak(B, st, -b, -a, ONDER, zmuur, ())
@@ -954,8 +955,9 @@ def _plinten(B, st, m, lisenen, vakken, openingen, terug):
             pad = [(-x + h, diep), (-x + h, 0.0)]
             if soort[x] == "vleugel" and fijn(B):       # getrapte blokken onder aan de plint (F65728, 959-3206)
                 e = m["plint_m"][-1][1] + 0.006
+                top, trap = m["plint_m"][-1][0], m["plint_m"][0][0] - 0.59
                 for s in (-1, 1):
-                    for u0, u1, z0, z1 in ((h - e, h + 0.1, ONDER, 0.86), (h - e, h - e + 0.045, 0.86, 1.195)):
+                    for u0, u1, z0, z1 in ((h - e, h + 0.1, ONDER, trap), (h - e, h - e + 0.045, trap, top)):
                         q = sorted((-x + s * u0, -x + s * u1))
                         B.sdoos(st, STEEN, *q, z0, z1, -0.05, e)
     paden.append(pad)

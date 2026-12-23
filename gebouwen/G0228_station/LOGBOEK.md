@@ -2661,19 +2661,35 @@ met de hoogten en profielen van RAN F65728 (1894) en F45949 (1895). Het dossier 
 | Dorpels | geen | lichte steen onder elke deur | F45949, F65728 |
 | Regenpijpen | geen | vijf, met vergaarbak en kragen | 959-3206, F45949 |
 
-**De hoogten komen van de foto's, en tussen gevel en perron mist 0,2 m.** Ten opzichte van 959-3206 liggen de banden in het model 0,20 tot 0,23 m lager.
-Op beide foto's, uit tegengestelde richting genomen, ligt het perron zelf ook lager: op 0,49 tot 0,51 m, of op 0,58 tot 0,61 m met de camera's uit #27. Het
-model heeft 0,70 m. Vanaf het perron gemeten klopt de tekening: de laagste band ligt op 1,59 m, op de foto's op 1,57 m, met elke camera. Alleen de kruin van
-de bogen en het fries zijn ca. 0,1 m lager gebouwd dan getekend (WA27). Doorsnede GH tekent het perron 0,39 m boven het plein. Daar
-staan de maatcijfers van 959-3202 en 959-3221 tegenover (+1,25, dus 0,65 tot 0,70 m). Dat is beslispunt 0.1.4 en hier niet veranderd. Gevolg: de onderste 0,2 m van deuren en plint zit nu onder het perron. Ze lopen door tot 0,45 m; wie
-`perron_hoogte_m` verlaagt, hoeft aan deze gevel niets te doen.
+**De hoogten komen van de foto's, en het perron ligt nu op 0,60 m.** In de eerste ronde stonden gevel en perron 0,2 m te dicht bij elkaar. Dat kwam door
+twee dingen. De camera's van F65728 en F45949 waren geijkt op een vroegere versie van de kap; met de camera's uit #27 (PR #181) ligt de hele gevel
+0,06 m (kruin van de boog) tot 0,10 m (plint) hoger. Dat die camera's beter zijn, blijkt uit de natuurstenen plaat onder de kapspanten: 959-3206 tekent
+de onderkant op 3,85 m in het model, met de nieuwe camera's valt hij daar ook, met de oude 0,1 m te laag. En het perron lag op 0,70 m, terwijl beide
+foto's 0,58 en 0,61 m geven. `perron_hoogte_m` is nu 0,60.
+
+| Boven het perron | 959-3206 (gemiddeld) | Model |
+|---|---|---|
+| Laagste band, onderkant | 1,61 m | 1,56 m |
+| Bovenste band, onderkant | 4,89 m | 4,85 m |
+| Kruin van de opening | 5,57 m | 5,59 m |
+| Voet van het fries | 6,16 m | 5,98 m |
+
+Banden en bogen kloppen dus met het blad; alleen het fries is lager gebouwd (WA27). Eerder stond hier dat ook de kruin lager lag; dat klopt niet. Het fries
+en de sierankers zijn 0,09 en 0,10 m mee omhoog gegaan. Doorsnede GH (959-3209) leek het perron 0,39 m boven het plein te tekenen, maar dat blad ligt
+ruim 1 graad scheef. Rechtgezet geeft het ca. 0,70 m, net als de maatcijfers op 959-3202 en 959-3221 (+1,25). Het bewijs voor een lager perron is dus alleen de
+foto, en daarom is de hoogte B. De perronvloer zelf en de sporen horen bij hoofddeel C.
 
 **959-3206 is ruim 1% te kort.** Het blad meet 3,29 m per vak. De maatcijfers van de kap (10,00 m tussen de spanten), 959-3217 en de lisenen op beide foto's
 geven 3,33 m. Legt men blad en model op het midden van het gebouw, dan loopt het verschil naar de uiteinden op tot 0,6 m; legt men ze op de spanten, dan
 vallen deuren, lisenen en regenpijpen op hun plaats (WA29). De voorgevel staat nog op 3,29 m; daar is in deze taak niets aan veranderd.
 
-**De hal is symmetrisch gemaakt** naar 959-3210. De twee vensters staan op geen foto leesbaar; ze volgen 959-3206, met de hoogten 0,21 m verlaagd zoals bij de
+**De hal is symmetrisch gemaakt** naar 959-3210. De twee vensters staan op geen foto leesbaar; ze volgen 959-3206, met de hoogten 0,13 m verlaagd zoals bij de
 deur ernaast.
+
+**Rode sierstenen.** In de vleugels zijn de staande stenen van de boog, de kraal en een vertande rand naast de opening van rode steen (WA32). De kleur komt van
+twee kleurenfoto's van het bewaarde deel van deze gevel (Wikimedia Commons: FakirNL 2020, Willem Nabuurs 2011). Op F65728 en F45949 zijn dezelfde stenen
+donkerder dan de muur: de glasplaat van toen zag geen rood. In de hal staat de vertanding niet, want naast de deur op 13,42 heeft de rand op F45949
+dezelfde toon als de muur. De kraal is ronder gemaakt en heeft voegen.
 
 **Siermetselwerk.** Negen vakken zijn op de foto's te lezen; de andere zestien herhalen die reeks (C).
 
@@ -2682,15 +2698,21 @@ zijmuren van de middenbouw in `station.py` liepen door tot voor de nieuwe muur e
 ringen, omdat het ruisveld per ruit verschoof terwijl die waarde vloeiend verloopt; die verschuiving is voor blank glas weg. Dat raakt alle blanke ruiten.
 
 
-**Toets.** Modellijnen over 959-3206, F45949 en F65728, en renders vanaf de camera's van beide foto's ernaast. Pasproef van het interieur geslaagd.
-Detailniveau 0, 1 en 2 bouwen. Een test met 1,2 miljoen stralen vindt op detail 0 geen kieren, op detail 1 en 2 losse treffers (9 en 13), vooral bij
-zeer schuine blik langs het glas. De andere bouwdelen zijn op elk detailniveau gelijk gebleven, op `middenbouw` (zijmuren) na. Het station telt in de
-webversie 273.408 driehoeken (was 264.498; budget 20.000 extra). Een proefbak van de webversie op lage kwaliteit slaagt: 349.887 driehoeken op het
+**Toets.** Modellijnen over 959-3206, F45949 en F65728, en renders vanaf de camera's van beide foto's ernaast, rechtgezet op het gevelvlak: banden, plint,
+boog, fries en perron vallen binnen 0,02 tot 0,03 m op beide foto's. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Een test met 1,2 miljoen
+stralen vindt op detail 0 geen kieren, op detail 1 en 2 losse treffers (11 en 9), hoogstens twee per opening. De andere bouwdelen zijn gelijk gebleven, op
+`middenbouw` na: de zijmuren (zie Code) hebben nu ook onder de goot de speklaag op 6,98 m, die eerst op de naad wegviel. Het station telt in de
+webversie 273.482 driehoeken (was 264.498; budget 20.000 extra). Een proefbak van de webversie op lage kwaliteit slaagt: 351.399 driehoeken op het
 scherm, met de perronkap (#28) en F8 (#60) erbij. Dat is ruim boven de richtlijn van 200.000, die eerder al was overschreden. Het webmodel in
 `voorbeeld/` is niet opnieuw gebakken.
 
 **Wat nog niet klopt**
-- Gevel en perron liggen 0,2 m te dicht bij elkaar (WA27, beslispunt 0.1.4). Deuren en plint missen daardoor onderaan 0,2 m.
+- De camera's van F65728 en F45949 op deze branch zijn nog de oude; de nieuwe komen mee met PR #181. Tot die is samengevoegd ligt een render vanaf die
+  standpunten 0,06 tot 0,10 m naast de foto.
+- De vloer binnen ligt op 0,75 m, 0,15 m boven het perron. GH en F45949 geven daar ca. 0,04 m. Die vloer hoort bij hoofddeel B en is niet gewijzigd.
+- De muur is op de kleurenfoto's paarsbruin, donkerder en minder rood dan `baksteen` in het model (WA33). Die kleur geldt voor het hele station en is niet
+  gewijzigd.
+- Elke kraagsteen van het boogjesfries is een ander kopje, met rode boogjes (Commons, 2020). Dat hoort bij F4 en is niet gebouwd.
 - De leeuwenconsoles onder de kapspanten ontbreken; die horen bij C1.2 (#27).
 - De borden, de leiding naar het bord AFGIFTE BAGAGE (WA30) en het paaltje op het perron (WA31) zijn niet gebouwd. Alle deuren zijn dicht.
 - De perronvloer is nog een effen vlak en onder de kap is het in de render veel donkerder dan op de foto's.
