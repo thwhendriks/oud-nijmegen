@@ -30,6 +30,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 from . import three_kanten, three_scene
+from .materialen import steenwerk
 
 BETR_CODE = {"A": 0.0, "B": 1.0, "C": 2.0, "omgeving": 3.0}
 
@@ -1340,6 +1341,39 @@ def bak_tegel(scene, bakker, mat, maat, coord, px, samples, plat, map_uit):
             "gemiddeld": [float(x) for x in gem], "ruw_gemiddeld": gem_r, "maat_m": [W, H], "coord": coord}
 
 
+# Wat het verband van steenwerk onregelmatig maakt; in de tegel voor de kijker staat dat op nul.
+_ONRUST = ("golf_m", "scheef_m", "rij_spreiding", "lengte_spreiding", "verband_spreiding")
+
+
+def losse_stenen(mat, maat, cfg):
+    """Metselwerk en bestrating legt de kijker steen voor steen (kijker.js, LEG_STENEN): elke plek krijgt een
+    willekeurige steen uit de tegel. Daarvoor moeten de stenen in de tegel precies in het raster liggen. Geeft een
+    materiaal zonder golven, scheve zijden en ongelijke lengtes, en wat de kijker nodig heeft om die zelf toe te
+    voegen; of (mat, None) voor een materiaal dat een gewone herhalende tegel houdt."""
+    los = cfg["tegel"].get("losse_stenen", {})
+    if not any(fnmatch.fnmatch(mat.name, k) for k in los.get("materialen", [])):
+        return mat, None
+    s = json.loads(mat["steen"]) if "steen" in mat else los[mat.name]
+    keper = s.get("verband") == "keper"
+    n = [maat[0] / s["lengte_m"], maat[1] / s["rij_m"]]
+    if keper:
+        n = [maat[0] / s["rij_m"], maat[1] / s["rij_m"]]
+    if any(abs(x - round(x)) > 1e-3 for x in n) or round(n[1]) % 2:
+        raise ValueError(f"tegel {mat.name}: {maat} m is geen heel aantal stenen en een even aantal rijen ({n})")
+    naam = mat.name + "_los"
+    recht = bpy.data.materials.get(naam)
+    if recht is None:
+        if "steen" in mat:
+            recht = steenwerk(naam, {**s, **{k: 0.0 for k in _ONRUST}}, "Steen")
+        else:
+            recht = mat.copy()
+            recht.name = naam
+            recht.node_tree.nodes["golf"].inputs[1].default_value = 0.0
+    return recht, {"lengte_m": s["lengte_m"], "rij_m": s["rij_m"], "stenen": [round(x) for x in n],
+                   "even_rijen": bool(s.get("even_rijen")), "keper": round(s["lengte_m"] / s["rij_m"]) if keper else 0,
+                   "golf_schaal": s.get("golf_schaal", 0.9), **{k: s.get(k, 0.0) for k in _ONRUST}}
+
+
 def bak_uniek(scene, bakker, gr, ppm, map_uit, samples):
     """Kleur, reliëf en ruwheid op het vlak zelf, in de UV van de lichtkaart (voor de tegelvloer)."""
     ob = gr["ob"]
@@ -1622,6 +1656,7 @@ def maak(g, a, hier):
             if gr["mat"].startswith("lei_spits_") and "lei_spits" in bpy.data.materials:
                 bakmat = bpy.data.materials["lei_spits"]
             maat = tc["maat_m"].get(bakmat.name, tc["standaard_m"])
+            bakmat, stenen = losse_stenen(bakmat, maat, cfg)
             plat = gr["mat"] in ("kassei", "trottoir", "trottoirband", "zink", "tegel", "perron") or gr["mat"].startswith("perron_")
             coord = coords.get(gr["mat"], "gevel")
             # Tegels veranderen zelden: bewaard in three/cache/tegels (niet in git), met als sleutel een hash
@@ -1633,6 +1668,8 @@ def maak(g, a, hier):
                 e["tegel"] = bak_tegel(scene, bakker, bakmat, maat, coord, tc["px"], tc["samples"], plat, tex)
                 tegel_in_cache(bakmat, sleutel, tegelcache, tex, e["tegel"])
                 bron = "gebakken"
+            if stenen:
+                e["tegel"]["stenen"] = stenen
             e["kleur"] = e["tegel"]["gemiddeld"]
             _log(f"tegel {gr['mat']} ({bron}): {time.time() - tb:.1f} s, gemiddeld {[round(x, 3) for x in e['kleur']]}")
         materialen[gr["mat"]] = e

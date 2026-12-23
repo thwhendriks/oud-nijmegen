@@ -117,6 +117,14 @@ perron_goot_strek = "steen"
 perron_tegel = "steen"
 perron_rollaag = "steen"
 
+[tegel.losse_stenen]
+# Metselwerk en bestrating legt de kijker steen voor steen: op elke plek een willekeurige steen uit de tegel, zodat
+# het patroon niet om de anderhalve meter terugkomt. De maat hierboven moet een heel aantal stenen en een even aantal
+# rijen zijn. De maten en de spreiding van de bestrating komen uit gebouw.toml ([...steen.*]), die van de baksteen uit
+# materialen.baksteen: stenen van 0,22 x 0,0625 m, de even rijen een halve steen verschoven.
+materialen = ["baksteen", "kassei", "trottoir", "perron_*"]
+baksteen = { lengte_m = 0.22, rij_m = 0.0625, even_rijen = true, golf_m = 0.007, golf_schaal = 0.4 }
+
 [uniek]
 # Materialen met een eigen indeling die niet herhaalt: de tegelvloer van de hal met biezen en loopsporen.
 # Die worden op het vlak zelf gebakken, in pixels per meter.

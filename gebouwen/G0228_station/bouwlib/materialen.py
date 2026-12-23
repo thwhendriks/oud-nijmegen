@@ -3,6 +3,7 @@
 De kleuren zijn interpretaties (alle bronnen zijn zwart-wit); de keuzes en redenen
 staan in gebouw.toml onder [kleuren].
 """
+import json
 import math
 
 import bpy
@@ -117,6 +118,7 @@ def baksteen(naam="baksteen", k1=(0.30, 0.085, 0.05, 1), k2=(0.40, 0.13, 0.075, 
     # de lagen golven een fractie
     uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
     golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 0.4, 2.0), 0.5), 0.014)
+    golf.node.name = "golf"          # de three.js-kijker zet hem op nul en golft zelf (three_uitvoer.losse_stenen)
     v2 = k.n("ShaderNodeCombineXYZ", ins={0: uv.outputs[0], 1: k.math("ADD", uv.outputs[1], golf), 2: 0.0}).outputs[0]
     # de voeg is niet overal even breed
     voegmaat = k.math("ADD", 0.0042, k.math("MULTIPLY", _ruis(k, vec, 2.6, 2.0), 0.0045))
@@ -642,6 +644,7 @@ def steenwerk(naam, s, laag):
     if naam in bpy.data.materials:              # het webmodel bouwt een deel opnieuw
         return bpy.data.materials[naam]
     m, k, b = _basis(naam)
+    m["steen"] = json.dumps(s)                  # voor de three.js-kijker: die legt de stenen zelf (three_uitvoer.losse_stenen)
     M = k.math
     L, H, nat = s["lengte_m"], s.get("rij_m", 0.0), s["nat"]
     ruis = lambda v, schaal, detail=2.0, w=None: k.n("ShaderNodeTexNoise", {"noise_dimensions": "4D" if w is not None else "3D"},

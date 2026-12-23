@@ -201,7 +201,7 @@ function lichteMaat(f, w) {
   if (!f.endsWith('_nr.png')) return vol;
   if (/^uniek_.*_mededeling_/.test(f)) return 64;
   const tegel = f.match(/^tegel_(.*)_nr\.png$/);
-  return tegel && !RELIEF_VOL.includes(tegel[1]) ? Math.min(vol, 256) : vol;
+  return tegel && !RELIEF_VOL.includes(tegel[1].replace(/_los$/, '')) ? Math.min(vol, 256) : vol;
 }
 
 function texturen(alleen = '') {

@@ -542,3 +542,29 @@ kleurkanaal ging van gemiddeld 20,4 naar 4,7 op een schaal van 255; het grootste
 
 Snelheid op de Mac mini M1 zonder ander werk op de videokaart: 9 tot 15 ms per beeld in de volle stand. De telefoonstand
 is alleen op telefoonmaat in een browser bekeken, niet op een echte telefoon.
+
+## 24 december 2026: stenen, keien en tegels steen voor steen
+
+De textuur van de baksteen herhaalde zich om de 1,76 m, die van trottoir en keien om de 1,5 tot 1,8 m. Op een lange
+gevel of over het plein zag je dezelfde donkere en lichte stenen in een vast ritme terugkomen. In Blender niet: daar
+is elke steen anders. De kijker legt het metselwerk en de bestrating nu zelf, steen voor steen.
+
+- **Hoe.** De videokaart rekent per plek uit in welke steen hij zit en kiest daar een willekeurige steen uit dezelfde
+  textuur voor, met zijn eigen kleur, reliëf en ruwheid (`LEG_STENEN` in `web/kijker.js`). Er komt geen textuur bij.
+- **Rechte tegel.** Daarvoor moeten de stenen in de textuur precies in het raster liggen. `three_uitvoer.losse_stenen`
+  bakt ze zonder golvende rijen, scheve zijden en ongelijke lengtes. Die voegt de kijker toe, met dezelfde waarden uit
+  `gebouw.toml` en ruis met dezelfde spreiding als die van Blender (0,11). De gemiddelde kleur per soort bleef gelijk
+  (grootste verschil 0,1%).
+- **Waar.** Baksteen, keien, trottoir en de zeven soorten van het hoofdperron, ook het keperverband
+  (`[tegel.losse_stenen]` in `instellingen.toml`). Niet de banden (één rij van lange stukken) en de vloer van de hal
+  (al als één geheel gebakken).
+- **Ver weg** is een steen kleiner dan een pixel en zou los kiezen gaan flikkeren. Daar verschuift de textuur per plek
+  van een paar meter een heel aantal stenen, met een zachte overgang.
+- **Rij langs de tramrails.** De textuur lag een deel van een rij verschoven (glTF telt v vanaf de andere kant), dus de
+  kantrij langs de rail was doormidden gesneden. Die rij bestaat nu uit hele stenen.
+
+Gemeten op zes standpunten, met en zonder, om en om op de Mac mini M1 (er draaiden twee andere bouwen): hoogstens 1,7 ms
+per beeld extra. Flikkeren bij langzaam bewegen: hoogstens 4% meer. Niet gemeten op een echte telefoon. `?stenen=uit` in
+het adres zet het uit.
+
+Getest met los gebakken texturen in de site van 23 december. De eerste volle bak moet het nog bevestigen.
