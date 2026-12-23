@@ -5,9 +5,10 @@ from ..geo import Stelsel, Z
 
 
 RAILKOP, GROEF = 0.055, 0.035   # breedte van kop en groef; gangbare groefrail, niet gemeten (dossier E4.1)
+SPOORWIJDTE = 1.067             # stadstram; een ander spoor geeft zelf spoorwijdte_m op in gebouw.toml
 
 
-def spoor(B, lijn, spoorwijdte=1.067):
+def spoor(B, lijn, spoorwijdte=SPOORWIJDTE):
     """Tramspoor langs een lijn van punten: twee groefrails, vlak in de bestrating.
 
     De spoorwijdte is de afstand tussen de binnenkanten van de railkoppen. De groef voor de
@@ -151,7 +152,9 @@ def bouw_tram(B, o):
     draden = []
     for sp in o["sporen"]:
         lijn = spoorlijn(sp)
-        spoor(B, lijn)
+        spoor(B, lijn, sp.get("spoorwijdte_m", SPOORWIJDTE))
+        if not sp.get("rijdraad", True):    # stoom- en dieseltram; de spandraden slaan dit spoor dan ook over
+            continue
         draden.append(lijn)
         for p, q in zip(lijn, lijn[1:]):
             B.staaf("draad", Vector((*p, hd)), Vector((*q, hd)), 0.012, 3)
