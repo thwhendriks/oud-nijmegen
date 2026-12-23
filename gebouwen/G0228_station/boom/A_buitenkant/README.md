@@ -91,6 +91,9 @@ Elke waarneming staat in het dossier waar ze bij hoort. Waargenomen door Claude 
 | WA11 | boogjesfries onder alle goten | [F4](../F_terugkerend/F4_boogjesfries.md) |
 | WA12 | op F33189 lijken geveltjes getrapt (lage resolutie) | [F5](../F_terugkerend/F5_topgevel.md) |
 | WA13 | traptoren met facetten op de luchtfoto | [A4](A4_traptoren/README.md) |
+| WA14 | groot dakraam op het zuidelijke hoekgebouw bij de oplevering | [A7.6](A7_zuidelijk_hoekgebouw/A7.6_dak.md) |
+| WA15 | dakkapellen van het noordelijke hoekgebouw verder uit elkaar dan getekend | [A8.5](A8_noordelijk_hoekgebouw/A8.5_dak.md) |
+| WA16 | twee dakramen naast de hoge schoorsteen van het noordelijke hoekgebouw | [A8.5](A8_noordelijk_hoekgebouw/A8.5_dak.md) |
 
 ## Model
 
