@@ -726,7 +726,8 @@ lijnen bij de deur en de pijlers iets te ver naar links lagen. Dat klopte alle d
   -0,0238, rol 0,5594, lens 32,2245 mm, verschuiving (0,0352; 0,2536). [camera] is niet gewijzigd (issue 116).
 - **Resultaat:** pijlers, voetblokken, nissen, plint en deur vallen in de overlay binnen 1 tot 2 px samen. De deurruiten waren op
   de foto 2 tot 3 px breder. Dat leek overstraling, maar de randen, teruggerekend naar het deurvlak, geven smallere roeden
-  (0,06 m) en vleugels die 3 cm achter het kozijn liggen. Zo zijn ze gebouwd.
+  (0,06 m) en vleugels die 3 cm achter het kozijn liggen. Zo zijn ze gebouwd. 959-3210 tekent de vleugels gelijk met het
+  kozijn; dit wijkt dus 3 cm van de tekening af.
 - **Kieren gedicht:** het kalf van de ramen en de lijst boven de perrondeuren hadden geen onderkant, zodat je er van onderaf
   langs keek naar het glas. Dat viel pas op in de render naast F33161.
 - **Aannames (C):** aan het perron zijn het voetblok, de hoogten waar de schuine kanten uitlopen, de breedte van de console en de
