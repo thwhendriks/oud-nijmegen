@@ -1,5 +1,7 @@
 """Procedurele afwerking. Kleurkeuzes zijn interpretaties van toonwaarden."""
 from math import cos, radians, sin
+from pathlib import Path
+import bpy
 from . import materialen as m
 from . import interieur_afwerking as afwerking
 
@@ -14,13 +16,8 @@ def maak(p):
     verband("rib")
     melkglas()
     m.effen("uurglas", (.934, .913, .812, 1), .28, gloed=2.1)
-    mat, k, bs = m._basis("portaalglas")
-    mat.diffuse_color = (.15, .189, .205, 1)
-    bs.inputs["Base Color"].default_value = (.86, .945, .934, 1)
-    bs.inputs["Transmission Weight"].default_value = .95
-    bs.inputs["Roughness"].default_value = .088
-    bs.inputs["IOR"].default_value = 1.46
-    glas_loket()
+    getrokken_glas("glas_loket", .0036)
+    getrokken_glas("portaalglas", .0007)      # op F65731 weerspiegelt een rechte lijn bijna recht
     marmer_legblad(p)
     m.effen("loketluik", (.27, .255, .215, 1), .55)
     m.effen("ijzer", (.042, .049, .055, 1), .32, .78)
@@ -45,7 +42,6 @@ def maak(p):
 
 def tegelbeeld(naam):
     """Naadloze kleurtegels voor Cycles én GLB. Alle pixels komen uit het verband."""
-    import bpy
     import numpy as np
     rng = np.random.default_rng(1894)
     w, h = (384, 288) if naam == "rib" else (160, 384)
@@ -59,8 +55,8 @@ def tegelbeeld(naam):
         ruis = rng.normal(0, .057, (h, w))+ader
         voeg = np.minimum((.5-abs(x%1-.5))*184, (.5-abs(y%1-.5))*67)
         factor = np.clip((6-voeg+ruis*13)/2.5, 0, 1)
-        kleur = (tint+ruis)[:, :, None]*[.185, .052, .029]
-        rand = [.43, .384, .3]
+        kleur = (tint+ruis)[:, :, None]*[.22, .1, .066]
+        rand = [.36, .322, .252]
     else:
         y *= 4
         dx, dy = abs(x-np.round(x)), abs(y-np.round(y))*2.55
@@ -110,12 +106,12 @@ def verband(naam):
     k.nt.links.new(bump.outputs[0], bs.inputs["Normal"])
 
 
-def glas_loket():
-    """Oud getrokken glas: helder, met lange golven die het beeld erachter vervormen (F65730).
+def getrokken_glas(naam, golving):
+    """Oud getrokken glas: helder, met lange golven die het beeld erachter vervormen (F65730 en F65729).
 
-    Alleen de blik breekt. Voor schaduw en strooilicht is de ruit doorzichtig, anders blijft het kantoor donker.
+    Alleen de blik breekt. Voor schaduw en strooilicht is de ruit doorzichtig, anders blijft het erachter donker.
     """
-    mat, k, bs = m._basis("glas_loket")
+    mat, k, bs = m._basis(naam)
     mat.diffuse_color = (.15, .189, .195, 1)
     bs.inputs["Base Color"].default_value = (.90, .93, .89, 1)
     bs.inputs["Transmission Weight"].default_value = 1
@@ -126,7 +122,7 @@ def glas_loket():
     sterk = k.ramp(afwerking.ruis(k, vec, 1.7, 0), .38, .62)
     golf = afwerking.ruis(k, afwerking.rek(k, vec, (1, 1, .3)), 6.5, 0)
     hoogte = k.math("MULTIPLY", golf, k.math("ADD", .25, k.math("MULTIPLY", sterk, .75)))
-    bump = k.n("ShaderNodeBump", ins={"Height": hoogte, "Distance": .0036, "Strength": 1})
+    bump = k.n("ShaderNodeBump", ins={"Height": hoogte, "Distance": golving, "Strength": 1})
     k.nt.links.new(bump.outputs[0], bs.inputs["Normal"])
     pad = k.n("ShaderNodeLightPath")
     door = k.n("ShaderNodeBsdfTransparent", ins={0: (.86, .89, .85, 1)})
@@ -182,3 +178,20 @@ def melkglas():
     hoek = k.n("ShaderNodeLayerWeight").outputs["Facing"]
     k.nt.links.new(k.mix(hoek, (1.36, 1.36, 1.36, 1), (.12, .12, .12, 1)),
                    bs.inputs["Emission Strength"])
+
+
+def schildering(beeld, hoek, rechts, boven):
+    """Geschilderd vlak uit texturen/schilderingen. De plek volgt uit drie hoeken, dus er is geen UV-laag nodig."""
+    mat, k, bs = m._basis("schildering_"+beeld)
+    pad = Path(__file__).resolve().parents[1] / "texturen" / "schilderingen" / f"{beeld}.jpg"
+    im = bpy.data.images.load(str(pad), check_existing=True)
+    im.pack()
+    plek = k.n("ShaderNodeVectorMath", {"operation": "SUBTRACT"}, {0: k.n("ShaderNodeNewGeometry").outputs["Position"], 1: hoek})
+    langs = [k.n("ShaderNodeVectorMath", {"operation": "DOT_PRODUCT"}, {0: plek.outputs[0], 1: (q-hoek)/(q-hoek).length_squared}).outputs["Value"]
+             for q in (rechts, boven)]
+    uv = k.n("ShaderNodeCombineXYZ", ins={0: langs[0], 1: langs[1]})
+    kleur = k.n("ShaderNodeTexImage", {"image": im, "extension": "EXTEND"}, {0: uv.outputs[0]}).outputs[0]
+    mat.diffuse_color = (.2, .19, .15, 1)
+    k.nt.links.new(kleur, bs.inputs["Base Color"])
+    bs.inputs["Roughness"].default_value = .9
+    return mat.name

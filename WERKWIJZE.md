@@ -33,6 +33,17 @@ boom van taken waar bijdragers met hun eigen AI-modellen aan kunnen werken.
 6. **Archiefmateriaal komt nooit in de code.** Verwijs met het archiefnummer en de uitsnede. Alleen de
    branch `review-beelden` mag vergelijkingen met een tekening of foto bevatten, met de bron erbij;
    die branch wordt nooit samengevoegd en kan in één keer leeg als een rechthebbende bezwaar maakt.
+7. **Het volledige model is rijk, de webversie is licht.** Van een rijk model is altijd een lichtere
+   webversie te maken; detail dat nooit is gebouwd, komt er niet vanzelf bij. Daarom:
+   - Het volledige model (detailniveau 2, voor de renders) heeft geen maximum aan driehoeken. De bronnen
+     bepalen het detail. Verzin geen detail dat niet uit een bron komt (regel 4).
+   - Alleen de webversie heeft grenzen. Een maximum op een taakkaart gaat over de webversie.
+   - Vereenvoudigen gebeurt bij de uitvoer voor het web, of in een aparte lichte uitvoering van het
+     onderdeel. Dat laatste is nodig bij dunne delen, zoals hekken: die gaan bij automatisch
+     vereenvoudigen als eerste stuk.
+   - Bouw herhaalde onderdelen als instantie, zodat hun vorm maar één keer in het geheugen staat.
+   - Past het model niet meer in het geheugen van de machine, of duurt het bouwen te lang, meld dat dan
+     in de pull request in plaats van detail weg te laten.
 
 ## Rollen
 

@@ -1,6 +1,6 @@
 # B3 Buffetten, buffetkamer en kamer
 
-*G0228 Station › Binnen › Buffetten* · issue: nog aan te maken · [terug naar Binnen](../README.md)
+*G0228 Station › Binnen › Buffetten* · issue: [#76](https://github.com/thwhendriks/oud-nijmegen/issues/76) · [terug naar Binnen](../README.md)
 
 ## Wat het is
 
@@ -32,7 +32,9 @@ Geen doorsnede: de lijn I-K (959-3203, y 3328) loopt hier dwars doorheen, maar d
 |---|---|---|---|
 | F33162 | 1892 | door de nis in de noordwand van B2 de westelijke buffetkast: glasdeuren en planken, een lage boog erboven | de enige blik in deze ruimte |
 
-Er is geen andere foto gevonden. Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6).
+Er is geen andere foto gevonden, ook niet bij de tweede zoektocht van 23-12-2026 (waar gezocht is: [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md)). F33162 is voor B2 met
+een berekende camera nagemeten; de maten van de opening en de kast staan bij issue
+[#75](https://github.com/thwhendriks/oud-nijmegen/issues/75) en komen met die pull request in het dossier van B2.
 
 ## Wat we weten
 
@@ -52,7 +54,13 @@ Er is geen andere foto gevonden. Bij de zoektocht van 21-12-2026 is geen foto va
 
 ## Waarnemingen
 
-Nog geen.
+Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md).
+
+| Code | Waarneming | Bron | Betrouwbaarheid |
+|---|---|---|---|
+| W1 | in 1922 vraagt een advertentie een juffrouw voor "het 2e klas buffet": het buffet had dus een kant voor de tweede klasse (B4) en een voor de derde (B2), zoals de plattegrond toont | Het nieuws van den dag 28-6-1922 | B |
+| W2 | bij een inbraak in januari 1935 verdwenen sigaren, chocolade, bonbons en drank: dat lag er in het peiljaar te koop | Dagblad van Noord-Brabant 1-2-1935 | B |
+| W3 | de keuken van de restaurateur kreeg in 1917 een vloer van harde tegels op beton in plaats van hout, en meer daglicht. Dat is vermoedelijk de keuken op de verdieping (B11), waar de lift van de provisiekamer op uitkomt | jaarverslag 1917 | A; de plek C |
 
 ## Het model nu
 
@@ -81,5 +89,5 @@ Nog geen.
 - Het Rotterdamsch Nieuwsblad van 2-5-1894 schrijft over de wachtkamer derde klasse en de restauratie:
   "Door een gang zijn beide aan de perronzijde verbonden." Op 959-3203 ligt daar een kamer (959-3201: Buffetkamer). Was die kamer de
   gang, of is de indeling gewijzigd?
-- Hoe zagen de oostelijke buffetkast en de opening naar de restauratie eruit?
+- Hoe zagen de oostelijke buffetkast en de opening naar de restauratie eruit? Niets gevonden (23-12-2026).
 - Waar precies kwam de lift uit?
