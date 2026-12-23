@@ -90,7 +90,7 @@ naar de rand.
 
 De ijking verklaart het niet: de voet van de spanten, op dezelfde gevel, valt binnen 2 cm op beide foto's. De foto's passen
 beter bij blad 3206 dan bij FF. Het model volgt sinds 23-12-2026 de foto's: +1,15, vlak van de gevel tot rij 1 (ook +1,15). Dat gaat
-tegen het geschreven peil in; de eigenaar bevestigt de keuze bij de review (0.1.4). Getoetst: op F65728 en F45949 valt de voet van de gevel op de lijn.
+tegen het geschreven peil in; hoe die keuze is gemaakt, staat in 0.1.4. Getoetst: op F65728 en F45949 valt de voet van de gevel op de lijn.
 
 Twee geschreven peilen in de hal zijn gebleven: +1,194 boven de overdekking van de tunnel en boven aan de trap, en +1,16 boven aan de
 zijtrap (3219, 3220). De vloer loopt daar 1 tot 4 cm naar op, over de afstand vanaf de gevel (C).

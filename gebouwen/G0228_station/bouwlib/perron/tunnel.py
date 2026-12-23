@@ -43,6 +43,8 @@ def bouw(B, D):
     for lijn in d["leuning"]["lijn"]:
         t.leuning(lijn)
     zet(B, NAAM, "tunnel")
+    if t.fijn:
+        t.nagels()
     h = hek.Hek(B, lig.z(d["dekplaat"]["stuk"][0]["lijn_m"][0][1]), d["hek"])
     for i, l in enumerate(d["hek"]["lijn"]):
         h.lijn(f"{i + 1}", l, d["leuning"])
@@ -518,7 +520,7 @@ class Tunnel:
     def troggen(self, K, a0, a1, p, c0, c1):
         """Plafond van ijzeren balken met gemetselde troggen ertussen, van a0 tot a1."""
         d = self.d["plafond"]
-        h, b, f, n = p["onder_m"], d["balk_breed_m"] / 2, d["flens_m"], 3 if self.web else 6
+        h, b, f, n = p["onder_m"], p.get("balk_breed_m", d["balk_breed_m"]) / 2, p.get("flens_m", d["flens_m"]), 3 if self.web else 6
         balken = [p["eerste_m"] + p["veld_m"] * i for i in range(p["aantal"])]
         for x in balken:
             for pts in ([(x - b, h), (x + b, h)], [(x + b, h), (x + b, h + f)], [(x - b, h + f), (x - b, h)]):
@@ -785,14 +787,37 @@ class Tunnel:
         s, ya = d["plafond"]["spoor"], d["licht"]["achter_y_m"]
         (y0, y1), h, (s0, s1, sh) = s["y_m"], s["onder_m"], s["steen_m"]
         (b0, b1), smal, vloer = d["x_bagage_m"], s["bagage_tot_x_m"], d["vloer"]["bagage_h_m"]
+        l = d["plafond"]["ligger"]
         self.kader("x", ya, -1).vlak([(smal, vloer, 0), (b1, vloer, 0), (b1, sh, 0), (smal, sh, 0)], "baksteen")       # hier wordt de bagagetunnel smaller
         for x0, x1, voet in ((d["x_personen_m"], d["x_tussen_m"], self.tunnel(y1)), (b0, smal, vloer)):
             P = Kader(self.B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "baksteen")
             P.plaat([(s0, h), (s1, h), (s1, sh), (s0, sh)], x0, x1, "hardsteen", voor=False, achter=False)      # de steen onder de perronmuur
-            P.vlak([(y0, h, x0), (y0, h, x1), (y1, h, x1), (y1, h, x0)][::-1])
+            if self.web:
+                P.vlak([(y0, h, x0), (y0, h, x1), (y1, h, x1), (y1, h, x0)][::-1])
+            else:
+                self.troggen(P, y0, y1, {**l, "onder_m": h}, x0, x1)
             if x0 != d["x_personen_m"]:
                 for x, kant in ((x0, 1), (x1, -1)):
                     self.kader("y", x, kant).vlak([(ya, voet, 0), (y1, voet, 0), (y1, h, 0), (ya, h, 0)], "baksteen")
+
+    def nagels(self):
+        """De bolle nagelkoppen onder de draagliggers (3348-1 scan 09): een vorm per ligger, met twee rijen over beide tunnels."""
+        l, B = self.d["plafond"]["ligger"], self.B
+        r, h = l["kop_m"]
+        n, ringen = 10, [(r, 0.0), (r * 0.80, -h * 0.62), (r * 0.40, -h * 0.94)]
+        B.vorm("tunnel_nagels")
+        for van, tot, m in l["nagel_m"]:
+            for i in range(m + 1):
+                x = l["begin_x_m"] + van + (tot - van) * i / m
+                for y in (-l["rij_m"] / 2, l["rij_m"] / 2):
+                    lagen = [[(x + q * math.cos(2 * math.pi * k / n), y + q * math.sin(2 * math.pi * k / n), z) for k in range(n)] for q, z in ringen]
+                    for a, b in zip(lagen, lagen[1:]):
+                        for k in range(n):
+                            B.vlak("gietijzer", [a[k - 1], b[k - 1], b[k], a[k]])
+                    B.vlak("gietijzer", lagen[-1][::-1])
+        z = self.lig.z(self.d["plafond"]["spoor"]["onder_m"])
+        for i in range(l["aantal"]):
+            zet(B, f"{NAAM}_nagels_{i + 1:02d}", "tunnel_nagels", Matrix.Translation((0, l["eerste_m"] + l["veld_m"] * i, z)))
 
     # --- leuningen ------------------------------------------------------------------------------------------------------
 

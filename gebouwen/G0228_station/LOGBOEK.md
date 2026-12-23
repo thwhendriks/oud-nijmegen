@@ -2210,16 +2210,22 @@ sierhek en het erf met zijn muurtje. De doorgang naar het perron is een helling.
 | Straat bij de poort | vlak | loopt op naar +0,70 bij de poort en +0,80 tot +0,90 aan de gevels | 3213, 3215, 809779 | B; verloop C |
 | Doorgang naast het ketelgebouw | vloer met een stoep bij y 12 | helling van +1,15 naar +0,90 (zuid) en +0,85 (noord), geen stoep | 3213, 3215 | B |
 | Vloer hoofdperron aan de gevel | +1,25 | +1,15 | RAN F65728 en F45949 | B |
+| Plafond van de tunnels onder de sporen | vlak metselwerk (C) | zestien geklonken liggers met troggen ertussen | 959-3348-1 scan 09 (1:5) | A; afstand C |
 
 **Het geschreven +1,25 is bewust niet gevolgd.** 3221 FF schrijft +1,25 aan de perrongevel, en 3202 ook. Op twee foto's van 1894 en 1895,
 elk met een eigen camera, ligt de voet van de gevel op +1,11 tot +1,20. Het model volgt de foto's: 0,60 m boven het trottoir. Dat de
-eigenaar daarvoor koos, is doorgegeven door een andere agentsessie; hij bevestigt het bij de review. Alleen
+eigenaar daarvoor koos (23-12-2026), is doorgegeven door de agentsessie die het hem vroeg, met de maten van de tekeningen erbij. Alleen
 de vloer tussen de gevel en kolomrij 1 is gezakt; `peil_z_m`, kap, kolommen, perronrand, sporen en middenperron zijn gelijk gebleven. Ook
 de geschreven peilen rond de tunneltrap (+1,194 en +1,16) staan er nog; de vloer loopt daar 1 tot 4 cm naar op.
 
 **Meetfout in 0.1.4 hersteld.** Van doorsnede GH (959-3209) stond in het dossier dat het perron 0,39 m boven het plein ligt. Die scan staat
 1,0 tot 1,4 graden scheef. Rechtgezet is het 0,69 tot 0,80 m, en ligt de vloer van de vleugel gelijk met het perron. GH steunt dus het
 geschreven +1,25 en niet een laag perron; de keuze voor +1,15 rust alleen op de foto's.
+
+**De ligger onder de sporen (C4, #34).** Bij het middenperron bleef een blad liggen: de "Draagligger onder de Sporen". Hij is 10,50 m lang.
+Dat is 0,50 m oplegging, de personentunnel van 5,00 m, de muur van 1,00 m, de bagagetunnel van 3,50 m en weer 0,50 m. Waar hij oplegt zijn de
+nagelkoppen verzonken. Dat bevestigt de breedte van de bagagetunnel, die alleen op 3217 (1:200) stond. De nagels tellen op tot 10,50 m en
+liggen gemiddeld 1,0 mm van de tekening. In het webmodel blijft dit plafond vlak.
 
 **Toets.** 3218: poort, bocht, deksteen, koppen en hoekstenen vallen op de lijnen. Bij de eerste overlay lagen drie stukken van de muur
 langs het erf 3 tot 11 cm te ver naar buiten; de knikpunten zijn daarna uit dwarsprofielen op de scan bepaald. 809779: met een
@@ -2235,7 +2241,7 @@ het machinegebouw staat pas goed na het samenvoegen van deel D (D3.1).
 **Andere bestanden.** Nieuw: `perron/noordpoort.py` en `omgeving/glooiing.py`. `omgeving/__init__.py`: aanroep van de glooiing.
 `keermuren.py`: aanroep, en de overgang bij een sprong als eigen functie. `perron.py`: de stenen van een rollaag liggen dwars op de muur, ook als
 die schuin loopt. `gebouw.toml`: `[bouwdeel.keermuren.machine]`, `[omgeving.glooiing]`, de vloer, `perron_hoogte_m` en de rand van het
-terrein in `[[omgeving.straten.blok]]`. `over_foto.py`: optie `schuif` voor een plaatselijke correctie. Dossiers 0.1, 0.2, C, C2 en C6.
+terrein in `[[omgeving.straten.blok]]` en `[bouwdeel.tunnel.plafond.ligger]`. `tunnel.py`: het plafond onder de sporen en de nagelkoppen. `over_foto.py`: optie `schuif` voor een plaatselijke correctie. Dossiers 0.1, 0.2, C, C2, C4, C5.2 en C6.
 
 **Grootte.** Webproef: 324.664 driehoeken (na #27 320.985), waarvan de perronzijde 114.436. De grens van 200.000 was al overschreden; dit
 voegt er 3.679 aan toe.

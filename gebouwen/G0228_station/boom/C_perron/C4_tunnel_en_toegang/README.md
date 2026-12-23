@@ -20,6 +20,7 @@ tweede, bredere tunnel voor de bagage, met een liftopening in het perron.
 | HUA 959-3198 (blad 72a) | 1:5, 1:1 | beweegbaar hek in de doorgang naar de bagagetunnel | hele blad |
 | HUA 959-3200 (blad 75) | 1:1 | het hek en de leuning op ware grootte, met tabellen per vakbreedte | twee scans |
 | HUA 959-3224-1, scan 04 | 1:10 | glasraam in de tussenmuur | - |
+| HUA 959-3348-1, scan 09 (bestek 1014) | 1:5 | "Draagligger onder de Sporen": aanzicht, doorsnede en gewichtenstaat | x 2240-5900, y 2740-3380 |
 
 ## Foto's
 
@@ -38,7 +39,8 @@ tweede, bredere tunnel voor de bagage, met een liftopening in het perron.
 | Breedte tussen de tegels | 4,00 m (y 24,07 tot 28,07), voorbij de overdekking 4,18 m | 3219 | A |
 | Trap | 4,20 m breed, y 18,99 tot 23,19 | 3219, 3220 LL | A |
 | Personentunnel | 5,00 m breed, x −0,50 tot 4,50 | 3219, 3220 HH | A |
-| Bagagetunnel | 6,50 m breed, x 5,50 tot 12,00; onder de sporen (vanaf y 36,66) 3,50 m, x 5,50 tot 9,00 | 3219; 3217 | A; B |
+| Bagagetunnel | 6,50 m breed, x 5,50 tot 12,00; onder de sporen (vanaf y 36,66) 3,50 m, x 5,50 tot 9,00 | 3219; 3217 en 3348-1 scan 09 | A |
+| Dek onder de sporen | zestien geklonken liggers van 10,50 m over beide tunnels, 0,40 m hoog, flens 0,16 m, om de 0,75 m | 3348-1 scan 09 | A; afstand C |
 | Dekplaat | bovenkant +1,22; 0,173 m dik | 3219 CC-EE (1:20) | A |
 | Vloer van het perron eromheen | +1,15; boven de overdekking +1,194 | 3219, 3220 | A |
 | Vloer tunnel | ÷2,85 onder de hal, dan over 8,08 m dalend naar ÷3,82 | 3220 MM | A |
@@ -65,7 +67,11 @@ liftopening staan er. Onder de sporen lopen beide tunnels door tot de rand van h
 - 3217 tekent een glazen lichtkap boven de tunnels, tussen spoor 2 en 3 (x −0,97 tot 9,30, y 44,80 tot 46,58). Op luchtfoto 809779
   (1930-1940) ligt daar alleen ballast. Hij is in het peiljaar dus weg en niet gebouwd (B).
 - Het ruitpatroon op 3219 en 3220 zijn de tegels van de foto; de gegoten ramen van 3195 zitten in de perronmuur, boven de tunnels.
-- Onder de sporen lopen tegels, plint en plafond door zoals 3220 MM ze tot de perronmuur tekent (C).
+- Onder de sporen lopen tegels en plint door zoals 3220 MM ze tot de perronmuur tekent (C).
+- Scan 09 zegt niet hoe ver de liggers uit elkaar liggen. Zestien op de 12,00 m tussen de perronmuren is om de 0,75 m; onder het perron is het
+  0,74 en 0,67 m. De gemetselde troggen ertussen zijn die van 3220 MM (C).
+- De ligger past alleen op deze tunnels: 0,50 m oplegging, 5,00 m, muur van 1,00 m, 3,50 m en weer 0,50 m is 10,50 m. De verzonken
+  nagelkoppen zitten precies boven de muren.
 - Het plateau van de lift ligt op vloerhoogte, van houten delen (C). De wanden van de bagagetunnel zijn van baksteen (C).
 - De vloer van de helling is van klinkers, dwars gelegd (C); de goten van hardsteen staan op 3219.
 - 3219 (1:100) tekent een uitbouw aan de dekplaat bij kolom −35, −25 en −5. AB en DD (1:20) tonen hem bij −35 niet; daar is hij

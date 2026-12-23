@@ -1800,14 +1800,14 @@ voeg_m = 0.006
 hoek_m = 0.004
 
 [bouwdeel.tunnel]
-bronnen = ["HUA 959-3219", "HUA 959-3220", "HUA 959-3217", "HUA 959-3195", "HUA 959-3198", "HUA 959-3200", "HUA 959-3224-1", "HUAbeeldbank-154648", "F65728"]
+bronnen = ["HUA 959-3219", "HUA 959-3220", "HUA 959-3217", "HUA 959-3195", "HUA 959-3198", "HUA 959-3200", "HUA 959-3224-1", "HUA 959-3348-1", "HUAbeeldbank-154648", "F65728"]
 methode = """
 Maatcijfers van 959-3219 en 3220 (1:100 en 1:50): lengten langs de toegang (14,625; 11,456; 0,56; 7,15; 0,40; 11,57), breedten
 (4,00; 4,18; 0,70; 4,20; 9,08; 9,30; 6,50; 1,00) en hoogten (+1,22; +1,194; +1,15; +1,159; +0,595; +0,50; ÷0,425; ÷0,56; ÷1,725;
 ÷2,15; ÷2,85; ÷3,82). Wat geen cijfer heeft is op de geijkte scans gemeten: plinten, voegen en pilasters op 0,03 m, treden op
 0,01 m. Hoogten boven peil. De helling is 12 cm per meter met twee vlakke stukken van 3,00 m. Tegels: 3220 DD geeft een
-diagonaal van 0,225 m, op HUA 154648 is het 0,219 m. Aanname (C): steensoort van de vloer, de tunnels onder de sporen
-(tegels, plint en plafond lopen door zoals op 3220 MM) en het plateau van de lift.
+diagonaal van 0,225 m, op HUA 154648 is het 0,219 m. Aanname (C): steensoort van de vloer, de wanden onder de sporen
+(tegels en plint lopen door zoals op 3220 MM) en het plateau van de lift.
 """
 betrouwbaarheid = "A"
 helling_m = [[-41.291, 1.15], [-28.166, -0.425], [-25.166, -0.425], [-14.34, -1.725], [-11.34, -1.725], [-1.96, -2.85], [4.50, -2.85]]     # x, hoogte
@@ -2100,7 +2100,23 @@ personen = { onder_m = 0.50, y_m = [28.47, 36.95], eerste_m = 29.20, veld_m = 0.
 bagage = { onder_m = 0.50, y_m = [18.99, 36.95], eerste_m = 20.86, veld_m = 0.667, aantal = 24, raveel_x_m = [7.68, 9.77], rand_m = [0.20, -3.72] }      # rand_m: versnijding langs beide wanden, breedte en bovenkant
 # De latei boven de ingang is een hardstenen balk van twee stenen met een afgeschuinde onderkant; daaronder ligt een ijzeren U-balk (3220 LL en MM).
 latei = { boven_m = 1.047, steen_m = 0.77, onder_m = 0.50, terug_m = [0.03, 0.09], schuin_m = 0.035, schuin_van_m = [-0.40, 4.22], voeg_m = 1.99, diep_m = 0.41 }
-spoor = { onder_m = -1.72, y_m = [37.45, 49.45], steen_m = [36.61, 37.45, -1.53], bagage_tot_x_m = 9.00 }     # steen_m: onder de perronmuur (3220 MM, stippellijn); bagage_tot_x_m: 3217 tekent de bagagetunnel onder de sporen 3,50 m breed (B); verder onder de sporen C
+spoor = { onder_m = -1.72, y_m = [37.45, 49.45], steen_m = [36.61, 37.45, -1.53], bagage_tot_x_m = 9.00 }     # steen_m: onder de perronmuur (3220 MM, stippellijn); bagage_tot_x_m: 3217 tekent de bagagetunnel onder de sporen 3,50 m breed; de ligger hieronder bevestigt dat
+
+# Draagligger onder de sporen: 959-3348-1 scan 09 (bestek 1014, 1:5). Zestien geklonken liggers van 10,50 m over beide tunnels, 0,40 m hoog,
+# met flenzen van 0,16 m. De maatcijfers van de nagels tellen op tot 10,50 m. De koppen onderaan zijn verzonken waar de ligger oplegt: aan
+# beide einden en van 5,54 tot 6,46 m. Dat is boven de tussenmuur (5,50 tot 6,50 m) als hij 0,50 m op de buitenmuren ligt:
+# 0,50 + 5,00 + 1,00 + 3,50 + 0,50. Zo ligt zijn plaats vast (A). De verdeling over de 12,00 m tussen de perronmuren staat er niet bij:
+# om de 0,75 m (C; onder het perron 0,74 en 0,67 m). De troggen ertussen zijn die van 3220 MM (C).
+[bouwdeel.tunnel.plafond.ligger]
+begin_x_m = -1.00
+eerste_m = 37.825
+veld_m = 0.75
+aantal = 16
+balk_breed_m = 0.16
+flens_m = 0.020                    # onderplaat en hoekijzer, elk 10 mm
+rij_m = 0.090                      # twee rijen nagels
+nagel_m = [[0.562, 5.438, 53], [6.548, 9.952, 37]]     # bolle koppen: van, tot, aantal afstanden van 92 mm
+kop_m = [0.016, 0.0125]            # straal en hoogte van de kop, op schaal afgemeten
 
 [bouwdeel.tunnel.vloer]            # y, hoogte; 3220 MM: 8,08 m van ÷2,85 naar ÷3,82
 tunnel_m = [[24.08, -2.85], [28.50, -2.85], [36.58, -3.82], [49.53, -3.82]]
