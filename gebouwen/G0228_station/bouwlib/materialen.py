@@ -617,12 +617,28 @@ def lichtdoorlatend(naam, kleur, helder=0.45, ruw=0.5):
     return m
 
 
+def _keper(k, u, v, H, n):
+    """Keperverband van stenen van n bij 1 hokjes van H: kenmerk (twee getallen) en de afstand tot het hart van de steen.
+
+    Op rij j beginnen de liggende stenen (langs u) in kolom j, j + 2n, ...; de n hokjes ertussen horen bij staande stenen."""
+    M = k.math
+    i, j = M("FLOOR", M("DIVIDE", u, H)), M("FLOOR", M("DIVIDE", v, H))
+    q = M("FLOORED_MODULO", M("SUBTRACT", i, j), 2.0 * n)
+    ligt = M("LESS_THAN", q, n - 0.5)
+    kies = lambda a, b: M("ADD", M("MULTIPLY", a, ligt), M("MULTIPLY", b, M("SUBTRACT", 1.0, ligt)))
+    op = lambda w, begin, maat: M("SUBTRACT", w, M("MULTIPLY", M("ADD", begin, maat / 2), H))
+    links, onder = M("SUBTRACT", i, q), M("SUBTRACT", j, M("SUBTRACT", 2.0 * n - 1, q))
+    return (kies(links, M("ADD", i, 0.37)), kies(j, onder), kies(op(u, links, n), op(v, onder, n)),
+            kies(op(v, j, 1), op(u, i, 1)))
+
+
 def steenwerk(naam, s, laag):
     """Keien, tegels of bandstukken, steen voor steen, nat na regen.
 
     De UV-laag geeft per vak meters langs de rij (u) en van rij naar rij (v); zie omgeving/bestrating.py. Elke steen
     krijgt een eigen lengte, stand, hoogte, toon en voeg. s is een tabel [omgeving.bestrating.steen.*] uit gebouw.toml.
-    Zonder rij_m ligt er één rij, voor de banden."""
+    Zonder rij_m ligt er één rij, voor de banden. Met verband = "keper" liggen de stenen om en om langs u en langs v;
+    lengte_m is dan een geheel aantal malen rij_m, en de zigzag loopt schuin, langs u = v."""
     if naam in bpy.data.materials:              # het webmodel bouwt een deel opnieuw
         return bpy.data.materials[naam]
     m, k, b = _basis(naam)
@@ -641,8 +657,11 @@ def steenwerk(naam, s, laag):
     if s.get("scheef_m"):
         scheef = lambda w: om(ruis(vec, 5.0, 1.0, w), 1.6 * s["scheef_m"])
         u, v = M("ADD", u, scheef(3.1)), M("ADD", v, scheef(8.7))
+    if s.get("verband") == "keper":
+        kol, rij, du, dv = _keper(k, u, v, H, round(L / H))
+        steen, steen2 = wit(kol, rij, 1.0), wit(kol, rij, 5.0)
     # De rijen golven licht en verschillen in breedte.
-    if H:
+    elif H:
         v = M("ADD", v, om(ruis(vec, 0.9, 1.0), s["golf_m"]))
         alleen_v = k.n("ShaderNodeCombineXYZ", ins={1: v}).outputs[0]
         v = M("ADD", v, om(ruis(alleen_v, 0.6 / H, 0.0), s["rij_spreiding"] * H))
@@ -653,12 +672,13 @@ def steenwerk(naam, s, laag):
         u = M("ADD", u, M("MULTIPLY", M("ADD", half, om(per_rij[0], s["verband_spreiding"])), L))
     else:
         rij, dv = 0.0, None
-    # Stenen van ongelijke lengte: de voegen schuiven per rij anders.
-    langs = k.n("ShaderNodeCombineXYZ", ins={0: u, 1: M("MULTIPLY", rij, 31.7)}).outputs[0]
-    u = M("ADD", u, om(ruis(langs, 0.6 / L, 0.0), s["lengte_spreiding"] * L))
-    kol = M("FLOOR", M("DIVIDE", u, L))
-    du = M("SUBTRACT", u, M("MULTIPLY", M("ADD", kol, 0.5), L))
-    steen, steen2 = wit(kol, rij, 1.0), wit(kol, rij, 5.0)
+    if s.get("verband") != "keper":
+        # Stenen van ongelijke lengte: de voegen schuiven per rij anders.
+        langs = k.n("ShaderNodeCombineXYZ", ins={0: u, 1: M("MULTIPLY", rij, 31.7)}).outputs[0]
+        u = M("ADD", u, om(ruis(langs, 0.6 / L, 0.0), s["lengte_spreiding"] * L))
+        kol = M("FLOOR", M("DIVIDE", u, L))
+        du = M("SUBTRACT", u, M("MULTIPLY", M("ADD", kol, 0.5), L))
+        steen, steen2 = wit(kol, rij, 1.0), wit(kol, rij, 5.0)
 
     # Afstand tot de rand van de steen, met ronde hoeken en een ruwe kant.
     R, rand = s["hoek_m"], M("MULTIPLY", om(ruis(vec, 45.0, 3.0), 1.0), s["ruwe_kant_m"])

@@ -116,7 +116,7 @@ def bouw_plein(B, G):
     halte = _eiland(B, plein["hoeken_m"], breedte, h)
     hoek = _eiland(B, plein["overkant_m"], breedte, h)
     _rijbaan(B, o["plein_rijbaan"]["materiaal"], buiten, halte, hoek, x0, x1, y0, y1)
-    _dek(B, "perron", [(x0, y1), (x1, y1), (x1, y1 + 60), (x0, y1 + 60)], 0)
+    _spoorterrein(B, G, x0, x1, y0, y1)
 
     delen = {d["naam"]: d for d in G["bouwdeel"]}
     links = delen["linkerpaviljoen"]["x_links_m"]
@@ -128,3 +128,25 @@ def bouw_plein(B, G):
     # Sluit de twee kopse kanten bij de overgang naar het perron.
     _opstand(B, achter[-1], buiten[0], h)
     _opstand(B, buiten[-1], achter[0], h)
+
+
+def _spoorterrein(B, G, x0, x1, y_voor, y0):
+    """De grond achter het station: ballast onder de sporen, en land tot aan het perron en de keermuur. Het perron is langer
+    dan het plein: ernaast loopt het land aan beide kanten door."""
+    t = G["omgeving"]["spoorterrein"]
+    peil = next(d["peil_z_m"] for d in G["bouwdeel"] if "peil_z_m" in d)
+    laag, achter, midden = peil + t["ballast_op_m"], t["y_achter_m"], t["midden_y_m"]
+    (za, zb), land = t["zuid_x_m"], [(x, y, peil + h) for x, y, h in t["land_m"]]
+    (na, *_), (nb, *_) = land[0], land[-1]
+    for a, b in ((za, x0), (x1, nb)):
+        _dek(B, "perron", [(a, y_voor), (b, y_voor), (b, y0), (a, y0)], 0)
+    _dek(B, "perron", [(za, y0), (zb, y0), (zb, achter), (za, achter)], laag)
+    _dek(B, "perron", [(zb, midden), (na, midden), (na, achter), (zb, achter)], laag)
+    _dek(B, "perron", [*((x, y) for x, y, _ in land), (nb, achter), (na, achter)], laag)
+    B.vlak("perron", [(zb, y0, laag), (za, y0, laag), (za, y0, 0), (zb, y0, 0)])
+    _dek(B, "perron", [(zb, y0), (na, y0), (na, midden), (zb, midden)], 0)
+    for (xa, ya, ha), (xb, yb, hb) in zip(land, land[1:]):
+        B.vlak("perron", [(xa, y0, 0), (xb, yb, hb), (xa, ya, ha)])
+        if xb > xa:
+            B.vlak("perron", [(xa, y0, 0), (xb, y0, 0), (xb, yb, hb)])
+        B.vlak("perron", [(xa, ya, ha), (xb, yb, hb), (xb, yb, laag), (xa, ya, laag)])

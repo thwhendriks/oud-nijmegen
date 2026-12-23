@@ -27,7 +27,7 @@ def bouw(B, D):
         for j in range(n + 1):
             _steunpunt(B, kap, z, k0 + (k1 - k0) * j / n, (y0, y1), vloer, lijn)
     (p0, p1), (r0, r1) = kap["perron_x_m"], kap["perron_y_m"]
-    B.doos("perron", p0, r0, 0, p1, r1, vloer)
+    B.doos("perron", p0, r0, z(-0.30), p1, r1, vloer)
 
 
 def _boog(kap, y0, y1, z):
