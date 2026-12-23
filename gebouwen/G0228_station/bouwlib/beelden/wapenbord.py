@@ -143,13 +143,21 @@ def _leeuw(w, L, fijn):
         for q in L["ribben"]:
             w.lijn(q, [3, 5, 3], lambda x, y: romp(x, y) + .001, .003, True)
         for q in L["spieren"]:
-            w.lijn(q, d=lambda x, y: romp(x, y) - .004, k=.006)
+            w.lijn(q, d=[romp(x, y) - r * MAAT * .9 for x, y, r in q], k=.008)
         a, b = sorted((min(L["pluim"]), max(L["pluim"])), key=lambda p: abs(p[0] - AS))                   # van de staart naar buiten
-        _vacht(w, L["pluim"], [[a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 6), b]], pluim, 24, h=.004)
+        _vacht(w, L["pluim"], [[a, ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 6), b]], pluim, 20, h=.004)
         ex, ey, _, draai, D = L["gezicht"][0]
-        _vacht(w, L["manen"], L["lokken"], manen, 30, lambda x, y: ((x - ex - draai * 20) / (.60 * D)) ** 2 + ((y - ey - 24) / (.90 * D)) ** 2 < 1, .007)
+        _vacht(w, L["manen"], L["lokken"], manen, 27, lambda x, y: ((x - ex - draai * 30) / (.55 * D)) ** 2 + ((y - ey - 20) / (.70 * D)) ** 2 < 1, .008)
     arm = w.kussen(L["arm"], H + .020, .026, 24)
     klauw = w.kussen(L["klauw"], H + .018, .026, 20)
+    if fijn:                                                           # franje van haar onder de voorarm
+        o = [np.array(p) for p in vloeiend(L["arm"] + L["arm"][:1], 3)]
+        for a, b in zip(o, o[1:]):
+            r = (b - a) / (np.hypot(*(b - a)) + 1e-9)
+            n = np.array([r[1], -r[0]])
+            n = n if _afstand(*(a + 4 * n), L["arm"]) < 0 else -n
+            if n[1] > .45:
+                w.lijn([tuple(a - 9 * n), tuple(a + 1 * n), tuple(a + 9 * n + 5 * r)], [6, 5, 3], [H + .030, H + .030, H + .022], .001, n=2)
     _gezicht(w, *L["gezicht"][0], manen, fijn)
     if fijn:
         s = 1 if L is LINKS else -1
@@ -172,57 +180,83 @@ def _gezicht(w, ex, ey, helling, draai, D, manen, fijn):
 
     def bol(a, b, rx, ry, d, diep, k=.004, weg=False, uit=0.):
         w.bol(*q(a, b, uit), rx * D, ry * D, top + d, diep, k, weg)
-    bol(.30, 0, .74, .98, -.004, .016, .006)
+
+    def lijn(pts, dik, d, k=.001, weg=False):
+        w.lijn([q(*e) for e in pts], dik, top + d, k, weg)
+    bol(.28, 0, .66, .74, -.005, .016, .006)
+    bol(-.36, 0, .40, .26, -.003, .014, .007)                           # voorhoofd
     for s in (-1, 1):
-        bol(-.40, s * .20, .34, .28, .001, .014, .006)                 # voorhoofd
-        bol(.36, s * .52, .26, .30, .000, .014, .006)                  # wang
-    for i in range(8):                                                 # neusrug, loopt naar voren
-        bol(-.18 + .66 * i / 7, 0, .19 + .03 * i / 7, .14, .004 + .009 * i / 7, .011, .005, uit=i / 7)
+        bol(.34, s * .50, .24, .30, .000, .013, .006)                  # wang
+        bol(-.17, s * .33, .27, .13, .006, .012, .004, uit=.2)         # zware wenkbrauwboog
+    for i in range(7):                                                 # brede, platte neusrug
+        bol(-.20 + .56 * i / 6, 0, .23, .16, .001 + .010 * i / 6, .011, .005, uit=i / 6)
     for s in (-1, 1):
-        bol(.70, s * .23, .29, .24, .012, .013, .004, uit=1)           # snuit
-    bol(1.19, 0, .37, .16, .003, .017, .003, uit=.8)                   # onderkaak
-    bol(.99, 0, .40, .085, .018, .034, .0012, True, uit=.9)
-    for s in (-1, 1):
-        bol(.93, s * .34, .10, .08, .018, .034, .002, True, uit=.9)     # mondhoeken, iets omhoog             # open bek
-    bol(.52, 0, .23, .125, .021, .010, .001, uit=1)                    # neusspiegel
+        bol(.60, s * .24, .30, .20, .010, .015, .003, uit=1)           # snuit
+    bol(1.08, 0, .30, .17, .002, .017, .003, uit=.8)                   # onderkaak
+    bol(.84, 0, .33, .14, .018, .034, .0012, True, uit=.95)            # open bek
+    bol(.40, 0, .22, .11, .020, .010, .001, uit=1)                     # neusspiegel
+    bol(.49, 0, .11, .09, .020, .010, .002, uit=1)
     if not fijn:
         return
     for s in (-1, 1):
-        w.lijn([q(-.10, s * .10, .2), q(-.20, s * .34), q(-.06, s * .62)], [6, 8.5, 4], top + .013, .002)                   # wenkbrauw
-        w.lijn([q(.02, s * .20), q(-.03, s * .36), q(.05, s * .52)], [3, 6, 2], top + .013, .0012, True)
-        w.bol(*q(.02, s * .36), 7, 5, top + .009, .005, .0005)
-        w.lijn([q(.10, s * .22), q(.12, s * .36), q(.07, s * .52)], [2, 3.5, 2], top + .012, .001, True)
-        w.lijn([q(.18, s * .28, .5), q(.40, s * .44, .8), q(.62, s * .54, 1)], [2, 4, 3], top + .015, .002, True)            # plooi langs de snuit
-        bol(.56, s * .13, .06, .05, .031, .010, .0008, True, uit=1)                                                         # neusgat
-        w.lijn([q(.74, 0, 1), q(.86, s * .10, 1), q(.86, s * .34, 1)], [2, 3, 2], top + .024, .0008, True)                   # bovenlip
+        lijn([(.06, s * .16, .3), (-.01, s * .32, .2), (-.02, s * .48, .1)], [4, 8, 3], .014, .001, True)                   # oogkas, schuin
+        bol(.00, s * .33, .10, .055, .006, .0065, .0005, uit=.2)
+        lijn([(-.02, s * .14, .3), (-.10, s * .32, .2), (-.07, s * .50, .1)], [4, 5, 3], .013, .002)                              # bovenlid
+        lijn([(.10, s * .20, .3), (.10, s * .34, .2), (.05, s * .46, .1)], [3, 3.5, 3], .008, .002)                              # onderlid
+        lijn([(-.24, s * .07), (-.36, s * .09), (-.50, s * .05)], [3, 4, 3], .013, .003, True)                              # frons
+        lijn([(.20, s * .30, .6), (.40, s * .50, .9), (.66, s * .58, 1)], [3, 4, 3], .016, .002, True)                      # plooi langs de snuit
+        bol(.43, s * .13, .06, .05, .030, .009, .0008, True, uit=1)                                                         # neusgat
         for r in range(3):
-            w.lijn([q(.62 + .08 * r, s * .20, 1), q(.64 + .10 * r, s * .42, 1)], [1.2, 1.2], top + .0245, .0008, True)       # snorharen
-    w.lijn([q(.60, 0, 1), q(.80, 0, 1)], [2, 3], top + .026, .0008, True)
+            lijn([(.52 + .08 * r, s * .24, 1), (.55 + .10 * r, s * .44, 1)], 3, .0275, .0008, True)                         # snorharen
+    lijn([(.52, 0, 1), (.70, 0, 1)], 3, .026, .0008, True)
+    bol(.93, 0, .17, .07, -.001, .009, .002, uit=.9)                   # tong
 
 
-def _vacht(w, omtrek, lokken, hoogte, stap, buiten=lambda x, y: False, h=.0065):
-    """Korte puntige lokken die als dakpannen over elkaar vallen; de richting volgt de ingetekende lokken."""
+def _vacht(w, omtrek, lokken, hoogte, stap, buiten=lambda x, y: False, h=.0065, lang=3.4):
+    """Golvende lokken die als dakpannen over elkaar vallen: elk een bundel van drie strengen die de ingetekende richting volgt en
+    in een krul eindigt. Buurlokken golven gelijk op, zoals op het voorbeeld."""
     gok = random.Random(1895)
     lijnen = [np.array(vloeiend(q, 4), float) for q in lokken]
     hart = np.concatenate([(a[1:] + a[:-1]) / 2 for a in lijnen])
     richt = np.concatenate([(a[1:] - a[:-1]) / (np.hypot(*(a[1:] - a[:-1]).T)[:, None] + 1e-9) for a in lijnen])
     P = np.array(omtrek, float)
-    plekken = []
-    for r, y in enumerate(np.arange(P[:, 1].min(), P[:, 1].max(), stap * .72)):
-        for x in np.arange(P[:, 0].min() + (r % 2) * stap / 2, P[:, 0].max(), stap):
-            a, b = x + gok.uniform(-.2, .2) * stap, y + gok.uniform(-.2, .2) * stap
-            if _afstand(np.array(a), np.array(b), omtrek) > 3 and not buiten(a, b):
-                plekken.append((a, b))
-    for a, b in reversed(plekken):                                     # van onder naar boven: de bovenste valt eroverheen
-        g = np.exp(-((hart - (a, b)) ** 2).sum(1) / (2 * (stap * .8) ** 2)) + 1e-12
+
+    def stroom(p):
+        g = np.exp(-((hart - p) ** 2).sum(1) / (2 * (stap * 1.1) ** 2)) + 1e-12
         d = (richt * g[:, None]).sum(0)
-        d /= np.hypot(*d) + 1e-9
-        n, L, z = np.array([-d[1], d[0]]), stap * gok.uniform(1.5, 1.9), gok.choice((-1, 1)) * stap * .26
-        c = np.array([a, b]) - d * L * .4
-        pts = [tuple(c), tuple(c + d * L * .35 + n * z), tuple(c + d * L * .72 - n * z * .5), tuple(c + d * L + n * z * .8)]
-        for af, r in ((.17, .9), (-.17, 1)):
-            q = [(x + n[0] * af * stap * (1 - .3 * i), y + n[1] * af * stap * (1 - .3 * i)) for i, (x, y) in enumerate(pts)]
-            w.lijn(q, [stap * r * f for f in (.16, .27, .22, .05)], [hoogte(*e) + h * f for e, f in zip(q, (-.5, .35, .7, .45))], .0004, n=3)
+        return d / (np.hypot(*d) + 1e-9)
+    plekken = []
+    for r, y in enumerate(np.arange(P[:, 1].min() + .35 * stap, P[:, 1].max(), stap * .95)):
+        for x in np.arange(P[:, 0].min() + (r % 2) * stap / 2, P[:, 0].max(), stap):
+            p = np.array([x + gok.uniform(-.2, .2) * stap, y + gok.uniform(-.2, .2) * stap])
+            if _afstand(p[0], p[1], omtrek) > .25 * stap and not buiten(*p):
+                plekken.append(p)
+    for p in reversed(plekken):                                        # van onder naar boven: de bovenste valt eroverheen
+        L, z, fase, pad, n = stap * lang * gok.uniform(.8, 1.15), gok.choice((-1, 1)), gok.uniform(-.5, .5), [p], 9
+        for i in range(n):
+            d = stroom(pad[-1])
+            basis = .75 * math.sin(fase + i * L / n / stap * 2.6) + (z * .55 * (i - n + 4) if i > n - 4 else 0)
+            for af in (0, .4, -.4, .8, -.8, 1.2, -1.2, 1.6, -1.6):     # bij de rand buigt de lok mee naar binnen
+                c, s = math.cos(basis + af), math.sin(basis + af)
+                e = pad[-1] + L / n * np.array([d[0] * c - d[1] * s, d[0] * s + d[1] * c])
+                if _afstand(e[0], e[1], omtrek) > 0 and not buiten(*e):
+                    break
+            else:
+                break
+            pad.append(e)
+        if len(pad) < 4:
+            continue
+        m = len(pad) - 1
+        for af in (-1, 0, 1):
+            q, dik, hoog = [], [], []
+            for i, e in enumerate(pad):
+                r = pad[min(i + 1, m)] - pad[max(i - 1, 0)]
+                u, breed = i / m, math.sin(math.pi * min(1, .18 + .82 * i / m)) ** .6 if i < m else .1
+                f = e + np.array([-r[1], r[0]]) / (np.hypot(*r) + 1e-9) * af * stap * .27 * breed
+                q.append(tuple(f))
+                dik.append(max(3.1, stap * .17 * (.6 + .4 * breed)))
+                hoog.append(hoogte(*f) + h * (-.1 + min(1, 2.2 * u) - (.45 * (u - .7) / .3 if u > .7 else 0)) + (.0012 if af == 0 else 0))
+            w.lijn(q, dik, hoog, .0004, n=2)
 
 
 def _in(omtrek, x, y):
@@ -295,11 +329,12 @@ def goud(stap, doel, fijn):
     w.lijn([(668, 960), (621, 955), (584, 950)], [17, 15, 15], [v + .016, v + .014, v + .012])            # arm met de pijlenbundel
     w.kussen([(566, 898), (614, 900), (602, 935), (605, 965), (617, 1010), (568, 1010), (580, 965), (578, 935)], v - .002, .014, 10, .006, .002, False)
     if fijn:
-        _vacht(w, WAPEN["kop"], WAPEN["lokken"], kop, 17, lambda x, y: x < 712 and y < 885, .005)
+        _vacht(w, WAPEN["kop"], WAPEN["lokken"], kop, 23, lambda x, y: x < 712 and y < 885, .006, 2.6)
         w.bol(690, 838, 5, 3.5, v + .027, .004, .001, True)
         w.lijn([(672, 868), (690, 873), (704, 866)], [3, 5, 2], v + .024, .001, True)
-        for j in (-10, -3, 4, 11):
-            w.lijn([(592 + j, 975), (592 + j * 1.6, 1004)], [1.5, 2.5], v + .019, .001, True)
+        for j in (-1.5, -.5, .5, 1.5):                                                                    # pijlen
+            w.lijn([(592 + 7 * j, 972), (592 + 13 * j, 1008)], 3, v + .0132, .0008, True)
+            w.lijn([(590 + 8 * j, 928), (590 + 12 * j, 899)], 3, v + .0132, .0008, True)
         for x, y in ((630, 1098), (642, 1100), (772, 1112), (785, 1116)):                                 # tenen
             w.lijn([(x, y - 9), (x - 3, y + 7)], [2, 2.5], v + .015, .001, True)
         for x0, x1, y in ((570, 600, 938), (568, 600, 950), (570, 600, 962), (603, 622, 868), (606, 626, 880)):
@@ -361,7 +396,7 @@ def wit():
         uit += [(x, y, 4.5, 6, H + (.037 if i < 6 else .017), .007) for i, (x, y) in enumerate(L["nagels"])]
         ex, ey, helling, draai, D = L["gezicht"][0]                    # hoektanden
         for s in (-1, 1):
-            uit.append((ex + D * (helling * .97 + .9 * draai + s * .19), ey + D * (.97 - helling * s * .19), 4, 6.5, H + .046, .004))
+            uit.append((ex + D * (helling * .78 + .95 * draai + s * .17), ey + D * (.78 - helling * s * .17), 4, 7, H + .048, .004))
         for q in L["beugels"]:                                         # parels op de kroontjes
             uit += [(*p[:2], 3.2, 3.2, H + .049, .0025) for p in vloeiend(q, 3)[::2]]
     return _bollen(uit)
@@ -497,8 +532,8 @@ def wapenbord(fijn):
     """De delen van het bord, elk (net, naam van het materiaal). Het web krijgt een grovere versie zonder het kleinste werk."""
     s = .0024 if fijn else .007
     delen = [(plaat(fijn), "wapen_grond"), (rand(s, 9000 if fijn else 420, fijn), "wapen_rand"),
-             (blauw(s, 3000 if fijn else 150), "wapen_blauw"), (leeuwen(.0021 if fijn else s, 44000 if fijn else 620, fijn), "wapen_leeuw"),
-             (goud(s, 24000 if fijn else 380, fijn), "wapen_goud"), (tekst(fijn), "wapen_letter")]
+             (blauw(s, 3000 if fijn else 150), "wapen_blauw"), (leeuwen(.0015 if fijn else s, 60000 if fijn else 620, fijn), "wapen_leeuw"),
+             (goud(.0018 if fijn else s, 28000 if fijn else 380, fijn), "wapen_goud"), (tekst(fijn), "wapen_letter")]
     if fijn:
         delen += [(rood(s, 1600), "wapen_rood"), (wit(), "wapen_wit"), (arcering(), "wapen_blauw"), (spreuk(), "wapen_goud")]
     return delen
