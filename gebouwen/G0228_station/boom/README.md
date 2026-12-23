@@ -202,6 +202,7 @@ Ruimten volgens 959-3203, van zuid naar noord, daarna de verdieping (namen nog n
   - [E4.1 Sporen en bovenleiding](E_omgeving/E4_tram/E4.1_sporen_en_bovenleiding.md)
   - [E4.2 Tramhuisje (wachthuis met klokhuisje)](E_omgeving/E4_tram/E4.2_tramhuisje.md)
   - [E4.3 Remise en bureau van de stoomtram (1892)](E_omgeving/E4_tram/E4.3_remise_stoomtram.md)
+  - [E4.4 Tramlijnen en halte in 1935-1939](E_omgeving/E4_tram/E4.4_tramlijnen_en_halte.md)
 - **[E5 Straatmeubilair](E_omgeving/E5_straatmeubilair/)**
   - [E5.1 Kiosken](E_omgeving/E5_straatmeubilair/E5.1_kiosk.md)
   - [E5.2 Lichtmast en lantaarns](E_omgeving/E5_straatmeubilair/E5.2_lichtmast.md)
