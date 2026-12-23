@@ -168,7 +168,7 @@ def main():
         station.bouw_station(licht, g)
         omgeving.bouw_omgeving(licht, g)
         lichte_delen = ("luifel", "middenbouw", "middenrisaliet", "traptoren", "linkervleugel", "rechtervleugel", "linkerpaviljoen", "rechterpaviljoen", "perronzijde",
-                        "stoffering")
+                        "stoffering", "douanegebouw", "bestelgoederengebouw", "ketelhuis")
         licht.delen = {k: licht.delen[k] for k in lichte_delen if k in licht.delen}
         bomen_licht = objs.pop("beplanting", None)
         if bomen_licht:
