@@ -971,6 +971,15 @@ def wijzerplaat(B, st, u, z, r, d, voor=0):
                 B.staaf("ijzer", punt(om*(x+boven), .744+om*.086), punt(om*(x+onder), .744-om*.086), .009*r, 6)
         w = .051 if h%2 == 0 else .024
         B.vlak("ijzer", [punt(-w, .081), punt(0, .47), punt(w, .081)])
+        if B.detail == 2 and not getattr(B, "web", False):
+            # Dunne stralen tussen de punten, en het roosje van zeven cirkeltjes in de binnenste ring.
+            for t in (0, pi/12):
+                p, q = (.11*sin(t), .11*cos(t)), (.5*sin(t), .5*cos(t))
+                B.staaf("ijzer", punt(*p), punt(*q), .005*r, 4)
+            for hart in ((.062,) if h%2 == 0 else ()) + ((0,) if h == 0 else ()):
+                for j in range(14):
+                    b, c = pi*j/7, pi*(j+1)/7
+                    B.vlak("ijzer", [punt(w*cos(t), hart+w*sin(t)) for w, t in ((.02, b), (.033, b), (.033, c), (.02, c))])
 
 
 def segment(l, r, aanzet, top, n=10):
@@ -1259,6 +1268,10 @@ def raamwerk(B, st, l, r, n, voet, boog, d, voor, koppen, m, kant, stap, voetjes
             B.vlak("snijwerk", [st.p(a-kant, h, voor), st.p(b+kant, h, voor), st.p(b+kant, boog, voor), st.p(a-kant, boog, voor)])
         else:
             binnen, buiten = segment(a, b, geboorte, top, 6), segment(a-kant, b+kant, geboorte, top+kant, 6)
+            # De ijzeren rand langs het glas loopt over het boogje door.
+            smal = segment(a+.028, b-.028, geboorte, top-.028, 6)
+            for (u, x), (v, y), (p, h), (q, k) in zip(binnen, binnen[1:], smal, smal[1:]):
+                B.vlak("ijzer", [st.p(q, k, d+.014), st.p(p, h, d+.014), st.p(u, x, d+.014), st.p(v, y, d+.014)])
             for (u, x), (v, y), (p, h), (q, k) in zip(binnen, binnen[1:], buiten, buiten[1:]):
                 B.vlak("snijwerk", [st.p(q, k, voor), st.p(p, h, voor), st.p(p, kruin(p), voor), st.p(q, kruin(q), voor)])
                 B.vlak("snijwerk", [st.p(v, y, d), st.p(u, x, d), st.p(p, h, voor), st.p(q, k, voor)])
