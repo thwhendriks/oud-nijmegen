@@ -453,3 +453,31 @@ de oude versie blijft staan. Alleen de pagina kostte een minuut. Stoppen tijdens
 - De eerste versie van de demopagina bijwerken.
 - Testen op een echte telefoon. De grenzen in `[controle]` liggen een kwart boven de versie van ronde 4; het zijn
   geen gemeten grenzen van een iPhone.
+
+## Ronde 6 — 2026-12-22 en 23, Claude Code
+
+Vraag van Tim: zo echt mogelijk in de browser, met weer waar je tussen kunt wisselen, en met de technieken van
+moderne games (Nanite, Lumen). Daarna: alle open pull requests samen in één proefversie, naast de bestaande.
+
+### Wat er nieuw is
+
+| onderdeel | hoe het werkt | wat het niet is |
+|---|---|---|
+| Weer (schuif zonnig-bewolkt) | hemellicht en weerkaatst zonlicht zijn apart gebakken; de kijker mengt ze volgens de daglichtformules van de IES | geen licht dat live wordt uitgerekend, zoals Lumen; de zon staat stil |
+| Detailniveaus | grote gazen in blokjes van 128 driehoeken, dichtbij fijn en veraf grof (`niveaus.mjs`, `niveaus.js`) | geen Nanite zelf: de keuze valt op de processor, per blokje |
+| Volle stand | vloer van de hal op 4096 px, zonlaag op volle maat, lucht als UASTC | telefoons houden hun eigen, lichtere maten |
+
+### Problemen die de samenvoeging liet zien
+
+- **Lege lichtkaarten.** De gootlijst van het middenperron is 336 m lang en de perronkappen hebben 17.000 strookjes
+  ijzer; daardoor bleef er voor de rest geen plek op de kaart. Lange stroken worden nu per 40 m gelegd en smal
+  ijzer krijgt het licht per hoekpunt.
+- **Gaten in gewelf en deuren.** De browser tekent alleen de voorkant van een vlak. `bouwlib/three_kanten.py` kijkt
+  vanuit 135 punten in de hal welke vlakken met hun rug naar je toe staan en draait of verdubbelt ze. Stralen door
+  het gewelf: van 760 naar 0; door de deuren naast het portaal: van 6.266 naar 13 (van 420.000).
+- **Donker onder de kap.** De golfplaten kap van 1894 laat veel minder licht door dan de oude vereenvoudigde kap.
+  De kijker went er nu aan, zoals in de hal (`[belichting]` in `instellingen.toml`). De waarden zijn op het oog
+  gekozen, niet gemeten.
+- **Haperen bij het lopen.** De botsproef ging langs alle 229.000 driehoeken: 21 ms per stap in de hal. Met een
+  raster van de muren minder dan 1 ms, met dezelfde uitkomst op 360 stralen.
+- **Telefoon.** 66,7 miljoen texels, boven de grens van 52. Kleiner reliëf voor papier en kleine materialen: 44,7.
