@@ -98,13 +98,11 @@ raam_breedte_m = 2.2
 raam_dorpel_m = 7.25
 raam_geboorte_m = 10.6
 raam_boog_m = 0.9
-# Begane grond onder de luifel: [as, soort]. Links twee deuren en een venster, rechts venster, deur, venster.
-begane_grond_voor = [[-13.6, "deur"], [-10.4, "deur"], [-7.2, "raam"], [7.1, "raam"], [10.2, "deur"], [13.3, "raam"]]
-deur_breedte_m = 1.6
+# Begane grond onder de luifel: [as, soort, aantal lichten]. Links twee deuren en een venster, rechts venster, deur, venster. Assen uit
+# 959-3210 (-10,20 / -7,12 en midden tussen de penanten), 959-3205 (-13,33 / -10,08 / -7,0 / 7,06 / 10,20 / 13,34) en 959-3211. Lichten uit
+# 959-3205, F33161 en GN11218. De uitvoering staat onder onder_luifel. A.
+begane_grond_voor = [[-13.32, "deur", 2], [-10.2, "deur", 3], [-7.13, "raam", 2], [7.13, "raam", 2], [10.2, "deur", 3], [13.32, "raam", 2]]
 deur_hoogte_m = 2.75
-bovenlicht_top_m = 4.65
-bg_raam_breedte_m = 1.9
-bg_raam_dorpel_m = 1.55
 # Bordessen (959-3210, 118 px/m): vloer tot y -4,37 tussen de plinten van de buitenste penanten, daarna
 # vier optreden van 0,1875 m met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A.
 # Voor elke zij-ingang een eigen bordes. De bordessen zijn volgens de kranten pas in 1895 gemaakt;
@@ -192,7 +190,9 @@ dak_gebouwd.stenen_dakkapel.ophoging_m = 0.42
 
 # Speklagen: bovenkant boven het trottoir, gelezen op 959-3205 (59 px/m). GN8177 geeft met de geijkte
 # camera dezelfde hoogten binnen 0,15 m. A.
-speklagen_m = [2.32, 3.13, 4.02, 7.18, 8.15, 9.08, 10.0, 10.88, 12.09]
+# Onder en achter de luifel: 4,83 staat op 959-3205 onder de rand van de luifel (4,65-4,85) en op GN11218 in de stijlen (4,65-4,83), A.
+# 5,65 is de lichte kop van de stijlen op GN11218 (5,48-5,65) en 6,43 zit achter de luifel; beide zijn de lagen van de traptoren, B.
+speklagen_m = [2.32, 3.13, 4.02, 4.83, 5.65, 6.43, 7.18, 8.15, 9.08, 10.0, 10.88, 12.09]
 speklaag_hoogte_m = 0.2
 # F8. De plint is metselwerk met een lichte waterslag erop: onder- en bovenkant van de waterslag. Hoogte uit 959-3205, het metselwerk van
 # F65727 en F65728 (tot dan stond hier een plint van effen hardsteen tot 1,0 m). A.
@@ -227,6 +227,36 @@ De KLM-luchtfoto 809779 (1930-1940) en GN8177 bevestigen de opzet. De vloer ligt
 """
 betrouwbaarheid = "A"
 
+# A2.5 en A1.3. De negen openingen onder de luifel: drie lichten (het middelste hoger) boven de drie ingangen van het risaliet en de deuren
+# op -10,2 en 10,2, twee lichten in de andere vier. 959-3205 tekent ze tot de luifel, die op de tekening de bovenkant bedekt.
+[bouwdeel.onder_luifel]
+# Halve breedte van glas tot glas, gelijk aan de deuropening van 959-3210 (118 px/m) en binnen 0,03 m aan 959-3205. A.
+half_m = { risaliet = 0.855, deur = 0.77, raam = 0.74 }
+# Getrapte dagkant van de zijopeningen: de stappen van het risaliet (959-3210, GN11218). Breedten B.
+dagkant_m = { deur = [[1.165, 0.11], [1.035, 0.18], [0.925, 0.26], [0.845, 0.33]], raam = [[1.135, 0.11], [1.005, 0.18], [0.895, 0.26], [0.815, 0.33]] }
+geboorte_m = 5.74
+boog_m = { deur = 0.45, raam = 0.44 }       # met dezelfde straal als bij het risaliet. B.
+# Kruin en pijl van het glas per licht: het enkele paar, de zijlichten en het midden van drie. F33161 van binnen, met een camera op de
+# banden van het risaliet (rest 1,2 px), geeft 5,71-5,74 / 5,64-5,68 / 5,88-5,94; F65729 op 10,2 geeft 5,56 / 5,76, maar onder een scherpe hoek.
+# 959-3206 tekent aan het perron 5,77 en 6,02 en is daar 0,04 tot 0,10 m lager gebouwd. B.
+kruin_m = { twee = [5.73, 0.105], zij = [5.67, 0.08], midden = [5.92, 0.105] }
+licht_verhouding = 0.93                     # breedte van een zijlicht tegenover het middelste (959-3205). A.
+stijl_m = { twee = 0.22, drie = 0.18 }      # van glas tot glas (959-3205). A.
+# Schuine kant van de stijl en diepte van raam en glas achter de voorkant van de stijl; blokvormige voet en de spitse overgang erboven;
+# dikte van de boogjes. GN11218. B.
+afschuining_m = 0.045
+raam_m = [-0.1, -0.12]
+voet_m = [0.09, 0.13]
+lichtboog_m = 0.13
+roeden_m = [4.01, 0.1933]                   # als aan het perron: eerste rij van het glas in lood en hoogte van een rij (GN11218: 0,195). B.
+# De lichte dorpel loopt schuin van het glas naar de voorrand: hoogte aan het glas, bij de stijl en aan de voorrand, en hoe ver die uitsteekt.
+# 4,02 is de bovenkant van de speklaag (959-3205); de voorrand 3,82-3,87 op 959-3205; de uitsteek uit GN11218. B.
+dorpel_m = [4.02, 3.915, 3.84, 0.07]
+deur_diep_m = 0.22                          # van de stijlen tot de achterkant van de deur: 959-3210 geeft 0,20-0,26. B.
+# Het venster gaat onder de dorpel door tot de borstwering: onderkant van de dorpel, onderkant van het glas, en de schuine rollaag van
+# [hoogte, afstand tot de stijlen] af. 959-3205. A; de treden B.
+venster = { dorpel_onder_m = 3.735, onder_m = 1.745, rollaag_m = [[1.745, -0.1], [1.7, 0.0], [1.665, 0.07], [1.61, 0.15], [1.56, 0.22], [1.5, 0.39]], blok_m = [0.16, 1.68] }
+
 [[bouwdeel]]
 naam = "middenrisaliet"
 omschrijving = "Ingangspartij: springt 2,8 m voor de middenbouw uit tussen penanten met versnijdingen, met het tochtportaal, drie hoge halvensters, de wijzerplaat en de topgevel met leeuw. Erachter loopt een dwarsdak tot de topgevel aan het perron."
@@ -243,14 +273,17 @@ penanten = [
 # De zijarm van de buitenste penant: y van het vlak af naar achteren.
 zijarm = { diepte_m = [0.03, 0.65], uitsteek_m = [0.44, 0.25, 0.04], versnijding_m = [[9.12, 9.66], [10.90, 11.72]] }
 penant_plint = { uitsteek_m = 0.09, hoogte_m = 1.35, schouder_m = 1.52, van = "baksteen", schouder_van = "natuursteen" }
-# Getrapte dagkant van de drie ingangen (959-3210): halve breedte en diepte waarop de wang eindigt. B.
-# Bovenaan een segmentboog boven het bovenlicht (F33161, van binnen); hoogte op het oog. C.
-dagkant_m = [[1.25, 0.11], [1.12, 0.18], [1.01, 0.26], [0.93, 0.33], [0.86, 0.39]]
-dagkant_geboorte_m = 5.25
-dagkant_boog_m = 0.5
+# Getrapte dagkant van de drie ingangen (959-3210): halve breedte en diepte waarop de wang eindigt. Achter de laatste stap liggen de
+# lichten en de deur. B.
+# De segmentboog loopt met de stappen mee en eindigt 0,18 m boven het middelste licht (6,10 op de laatste stap), de verhouding van de
+# zelfde boog aan het perron (959-3206). Geboorte 5,74. B.
+dagkant_m = [[1.25, 0.11], [1.12, 0.18], [1.01, 0.26], [0.93, 0.33]]
+dagkant_geboorte_m = 5.74
+dagkant_boog_m = 0.484
 # Speklagen: bovenkant, gelezen op 959-3205; GN8177 geeft 8,1/9,0/9,9/10,8 voor dezelfde lagen. A.
 # Boven 12 m naar F65727: gebouwd liggen de lagen daar 0,03 tot 0,16 m lager dan getekend (13,17 / 14,25 / 15,36 / 16,37 / 17,37 / 18,41). A.
-speklagen_m = [2.34, 3.16, 4.04, 7.27, 8.20, 9.11, 10.02, 10.92, 11.92, 13.01]
+# De drie lagen van 4,83 tot 6,43 onder en achter de luifel als bij de middenbouw. B.
+speklagen_m = [2.34, 3.16, 4.04, 4.83, 5.65, 6.43, 7.27, 8.20, 9.11, 10.02, 10.92, 11.92, 13.01]
 speklagen_top_m = [14.13, 15.28, 16.31, 17.34, 18.38, 20.42, 21.39]
 speklaag_hoogte_m = 0.2
 # De topgevel is breder dan de wand eronder en rust aan de zijkant op een kraagsteen (959-3205). Hij ligt
@@ -304,11 +337,13 @@ raam_breedte_m = 2.25
 raam_dorpel_m = 7.25
 raam_geboorte_m = 11.4
 raam_boog_m = 1.0
-raam_midden_lager_m = 0.1
-deur_breedte_m = 1.6
-bovenlicht_breedte_m = 1.6
-bovenlicht_dorpel_m = 3.9
-bovenlicht_top_m = 4.65
+# Het middelste venster sluit zonder metselwerk op de ring van de klok aan. Halve breedte tot de buitenste stap, breedte van een stap, halve
+# breedte van het zuiltje; kruin en pijl van het glas; dikte van de rollaag en van de lichte rand om elk boogje; van het hart tot de stap
+# waar de lichte aanzetblokken eindigen; en de plaats vanaf waar er glas zit tussen de ring, de boogjes en de dagkant.
+# 959-3205: glas tot +/- 1,0, kruin 12,18-12,22 (de vensters ernaast 12,12), 1,31-1,35 m onder het hart van de klok. F65727: glas tot +/- 0,97,
+# 1,26-1,29 m onder het hart; boogje 0,16, rand 0,075, glas naast de ring vanaf 0,55. Van binnen op F33161. A; de pijl en de blokken B.
+raam_midden = { half_m = 1.15, stap_m = 0.085, stijl_m = 0.1, kruin_m = 12.22, boog_m = 0.18, rollaag_m = 0.155, rand_m = 0.08, aanzet_m = 12.32, glas_vanaf_m = 0.55, ring_m = 0.2 }
+deur_breedte_m = 1.71        # tussen de posten, 959-3210. A. De lichten erboven staan bij de middenbouw onder onder_luifel.
 # Het ronde venster is de wijzerplaat van een elektrische klok (kranten 1894; F33161 van binnen).
 klok_hoogte_m = 13.55
 # Middelste venster en roosvenster in één hoge nis: 959-3205 (halve breedte 1,23, geboorte 14,29, kruin 14,83),

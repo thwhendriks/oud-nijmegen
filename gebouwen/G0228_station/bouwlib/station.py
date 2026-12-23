@@ -8,7 +8,7 @@ from mathutils import Vector
 
 from . import fries, hoekgevel, middenbouw_dak, noordgevel, penanten, perrongevel, sierankers, vensters
 from .pleinluifel import luifel
-from .pleinramen import halfvenster, tweelicht
+from .pleinramen import halfvenster, onderopening, tweelicht
 from .middenbouw_dak import HOUT, dakkapelletje
 from .topgevel import afdek, boogfries, knip_omtrek, kruisbloem, risalietgevel, schijf
 from . import perron
@@ -329,26 +329,28 @@ def middenbouw(B, D):
     lagen = penanten.banden(m["speklagen_m"], m["speklaag_hoogte_m"])
     plint = plintbanden(m)
     banden = plint + lagen
-    zdeur = vl + m["deur_hoogte_m"]
 
     def ops_zij(assen, kant):
         o = []
         for a in assen:
             o.append(halfvenster(a, m["raam_breedte_m"], m["raam_dorpel_m"], m["raam_geboorte_m"], m["raam_boog_m"]))
             tweelicht(B, st, o[-1], lagen)
-        for (a, soort) in m["begane_grond_voor"]:
+        for a, soort, aantal in m["begane_grond_voor"]:
             if (a < 0) != (kant < 0):
                 continue
-            if soort == "deur":
-                o.append(dict(u=a, b=m["deur_breedte_m"], z0=vl, z1=m["bovenlicht_top_m"], soort="deur", glas="glas_lood", delen=2, deur_h=m["deur_hoogte_m"], kalf=[zdeur + 0.12], blok=False))
-            else:
-                o.append(dict(u=a, b=m["bg_raam_breedte_m"], z0=m["bg_raam_dorpel_m"], z1=m["bovenlicht_top_m"], glas="glas_lood", delen=2, kalf=[zdeur + 0.12], blok=False))
+            q = m["onder_luifel"]
+            stappen, zg_, pijl = q["dagkant_m"][soort], q["geboorte_m"], q["boog_m"][soort]
+            z0 = vl if soort == "deur" else q["venster"]["rollaag_m"][-1][0]
+            o.append(dict(u=a, b=2 * stappen[0][0], z0=z0, z1=zg_, boog=pijl, soort="blind", vulling="weg", dagkant="weg", sier=False))
+            onderopening(B, st, a, soort, aantal, q, stappen, zg_, pijl, banden[1:], vl, m["deur_hoogte_m"])
         return o
 
     f = m["fries"]          # de gevels lopen tot de voet van het fries
     d, zf = f["diep_m"], f["voet_m"]
+    i0 = B.merk()
     gevel(B, st, "baksteen", xl, rl, 0, zf, ops_zij(m["raamassen_links_m"], -1), banden)
     gevel(B, st, "baksteen", rr, xr, 0, zf, ops_zij(m["raamassen_rechts_m"], 1), banden)
+    B.v[i0:] = [v for v in B.v[i0:] if v[0] != "weg"]
     lis, voorvlak = [a["x"] for a in m["penanten"]], fries.naar_voren(st, d)
     fries.goot(B, voorvlak, xl - d, rl, f, fries.tussen(lis, f["nissen_links"], b=rl), ("hoek", "muur"))
     fries.goot(B, voorvlak, rr, xr + d, f, fries.tussen(lis, f["nissen_rechts"], a=rr), ("muur", "hoek"))
@@ -381,9 +383,8 @@ def middenbouw(B, D):
     if B.detail >= 1:
         n, aan = m["treden"], m["aantrede_m"]
         p = max(a["uitsteek_m"][0] for a in r["penanten"]) + r["penant_plint"]["uitsteek_m"]
-        # De vloer loopt tussen de penanten door tot de deuren.
-        penanten.bordes(B, xm - m["stoep_x_m"], xm + m["stoep_x_m"], -rv + r["dagkant_m"][-1][1],
-                        -m["stoep_diepte_m"], vl, n, aan, y_treden=-rv - p)
+        # De vloer loopt tussen de penanten door tot de muur; in de openingen ligt de drempel (pleinramen.onderopening).
+        penanten.bordes(B, xm - m["stoep_x_m"], xm + m["stoep_x_m"], -rv, -m["stoep_diepte_m"], vl, n, aan, y_treden=-rv - p)
         for (x0, x1) in m.get("zijstoepen_x_m", []):
             penanten.bordes(B, x0, x1, 0, -m["zijstoep_diepte_m"], vl, n, aan,
                             opzij=m["zijstoep_aantrede_opzij_m"])
@@ -392,7 +393,7 @@ def middenbouw(B, D):
     B.kies("middenrisaliet")
     sr = Stelsel((0, -rv, 0), VOOR)
     lagen = penanten.banden(r["speklagen_m"], r["speklaag_hoogte_m"])
-    risalietgevel(B, sr, r, vl, m["deur_hoogte_m"], plint + lagen)
+    risalietgevel(B, sr, r, vl, m["deur_hoogte_m"], plint + lagen, m["onder_luifel"])
     for s in (-1, 1):
         for a in r["penanten"]:
             penanten.arm(B, sr, *sorted(xm + s * x for x in a["x"]), a["uitsteek_m"], a["versnijding_m"],

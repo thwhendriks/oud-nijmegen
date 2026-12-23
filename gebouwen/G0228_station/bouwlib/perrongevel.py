@@ -542,7 +542,7 @@ def _lichten(m, jamb, deur):
     return [(-c - p - w, w, zz, pz), (0.0, c, zm, pm), (c + p + w, w, zz, pz)]
 
 
-def _lichtboog(B, st, licht, dik, d, rand):
+def _lichtboog(B, st, licht, dik, d, rand, steen=ROOD):
     """De boog van donkere stenen met een lichte sluitsteen om een licht, geknipt op een bolle rand."""
     def stuk(mat, a0, a1, r0, r1, e):
         n = max(1, math.ceil((a1 - a0) / 0.12))
@@ -562,15 +562,15 @@ def _lichtboog(B, st, licht, dik, d, rand):
         n = max(3, round((t - k0) * (r + dik / 2) / 0.055))
         w, v = (b - a) / n, 0.004 / (r + dik / 2)
         for i in range(n):
-            stuk(ROOD, a + i * w + v, a + (i + 1) * w - v, r + 0.004, r + dik - 0.004, 0.004)
+            stuk(steen, a + i * w + v, a + (i + 1) * w - v, r + 0.004, r + dik - 0.004, 0.004)
 
 
 def _raam(B, st, licht, m, z0, glas_d):
     """IJzeren raam met een lichte stopverfrand, bindroeden en, in het volle model, het lood (F45949)."""
     vol = fijn(B)
-    d = m["raam_d_m"]
+    d, af = m["raam_d_m"], m["afschuining_m"]       # het raam sluit aan op de achterkant van de schuine kant
     n = 12 if vol else 4
-    randen = ((0.025, 0.04, KOZIJN, 0.0), (0.04, 0.062, IJZER, 0.006)) if vol else ((0.025, 0.06, IJZER, 0.0),)
+    randen = ((af, af + 0.015, KOZIJN, 0.0), (af + 0.015, af + 0.037, IJZER, 0.006)) if vol else ((af, af + 0.035, IJZER, 0.0),)
     for q0, q1, mat, e in randen:
         t0, t1 = licht.hoek(q0), licht.hoek(q1)
         buiten = [(licht.half - q0, z0), *(licht.punt(t0 - 2 * t0 * i / n, q0) for i in range(n + 1)), (-licht.half + q0, z0)]
@@ -579,13 +579,13 @@ def _raam(B, st, licht, m, z0, glas_d):
             _plat(B, st, mat, [(licht.u + u, z) for u, z in (a, b, e1, e0)], d + e)
     for (u0, za), (u1, zc) in zip(binnen, binnen[1:]):      # het raam heeft dikte: van de binnenrand terug tot het glas
         B.vlak(IJZER, [st.p(licht.u + u0, za, d + e), st.p(licht.u + u1, zc, d + e), st.p(licht.u + u1, zc, glas_d), st.p(licht.u + u0, za, glas_d)])
-    w = licht.half - 0.05
+    w = licht.half - af - 0.025
     _doos(B, st, KOZIJN if vol else IJZER, licht.u - w, licht.u + w, z0, z0 + 0.03, glas_d, d + 0.004, zij=vol)
     if not vol:
         return
     begin, rij = m["roeden_m"]
-    top = licht.zc + licht.r - 0.06
-    rand = licht.omtrek(0.055, z0 + 0.02, 12)
+    top = licht.zc + licht.r - af - 0.035
+    rand = licht.omtrek(af + 0.03, z0 + 0.02, 12)
     lood = "lood_m" in m            # anders is het glas in lood een textuur
     aantal = max(2, round(2 * w / m["lood_m"])) if lood else 1
     p = 2 * w / aantal
@@ -594,7 +594,7 @@ def _raam(B, st, licht, m, z0, glas_d):
     for j in range(j0, math.ceil((top - begin) / rij) + 1):
         zb = begin + j * rij
         if j % 2 == 0 and z0 + 0.1 < zb < top - 0.05:
-            u = licht.half - 0.05 if zb < licht.geboorte() else math.sqrt(max(0.0, (licht.r - 0.055) ** 2 - (zb - licht.zc) ** 2))
+            u = w if zb < licht.geboorte() else math.sqrt(max(0.0, (licht.r - af - 0.03) ** 2 - (zb - licht.zc) ** 2))
             B.sdoos(st, IJZER, licht.u - u, licht.u + u, zb - 0.006, zb + 0.006, glas_d + 0.006, glas_d + 0.016)
         for i in range(-aantal // 2 - 1, aantal // 2 + 2) if lood else ():
             u = licht.u + i * p + (p / 2 if aantal % 2 else 0.0)
@@ -620,13 +620,15 @@ def lichtveld(B, st, m, boog, kant, lichten, steen, lv, lb, glas_d):
     # het vlak in de boog: naast en boven de lichten
     penanten = [(a.u + a.half, b.u - b.half) for a, b in zip(lichten, lichten[1:])]
     kolommen = [(-naad, lichten[0].u - lichten[0].half), *penanten, (lichten[-1].u + lichten[-1].half, naad)]
-    voet = 0.072 if vol else 0.0
+    blok, spits = m.get("voet_m", (0.0, 0.072)) if vol else (0.0, 0.0)
+    voet = blok + spits
     for i, (a, b) in enumerate(kolommen):
         for z0, z1, mat in _lagen(steen, lv + voet, zs):
             _plat(B, st, mat, [(a, z0), (b, z0), (b, z1), (a, z1)], d)
         if vol:                     # de voet van de penant is vierkant en loopt spits toe
             p0, p1 = (a if i == 0 else a - af), (b if i == len(kolommen) - 1 else b + af)
-            _plat(B, st, STEEN, [(p0, lv), (p1, lv), (b, lv + voet), (a, lv + voet)], d)
+            hoek = [(p0, lv), (p1, lv)] if not blok else [(p0, lv + blok), (p0, lv), (p1, lv), (p1, lv + blok)]
+            _plat(B, st, STEEN, [*hoek, (b, lv + voet), (a, lv + voet)], d)
     n = 10 if vol else 3
     t = boog.hoek(kant)
     us = {round((boog.r - kant) * math.sin(t * i / n), 6) for i in range(-n, n + 1)} | {-naad, naad}
@@ -653,7 +655,7 @@ def lichtveld(B, st, m, boog, kant, lichten, steen, lv, lb, glas_d):
                 grens = _knip(rand, zij)
             if not drie:            # de twee boogjes van een venster raken elkaar boven de middenstijl
                 grens = _knip(rand, [(-9, 0), (0, 0), (0, 9), (-9, 9)] if i == 0 else [(0, 0), (9, 0), (9, 9), (0, 9)])
-            _lichtboog(B, st, q, m["lichtboog_m"], d, grens)
+            _lichtboog(B, st, q, m["lichtboog_m"], d, grens, m.get("boogsteen", ROOD))
         for a, b in penanten if drie else ():       # natuurstenen kop van de penant, tot de aanzet van het middenlicht
             _plat(B, st, STEEN, [(a, zs), (b, zs), (b, lichten[1].geboorte() + 0.09), (a, lichten[1].geboorte() + 0.09)], d + 0.006)
 
@@ -666,8 +668,11 @@ def lichtveld(B, st, m, boog, kant, lichten, steen, lv, lb, glas_d):
         _veeg(B, st, q, profiel, lagen, [(0.0, MUUR)], 6 if vol else 2)
         if vol:
             for s in (-1, 1):
-                _rij(B, st, STEEN, [(q.u + s * (q.half - af), lv, d), (q.u + s * (q.half - af), lv, d - af), (q.u + s * (q.half - af), lv, draam)],
-                     [(q.u + s * q.half, lv + voet, d), (q.u + s * (q.half - af), lv + voet, d - af), (q.u + s * (q.half - af), lv + voet, draam)], s)
+                w, z = q.u + s * (q.half - af), lv + blok
+                if blok:
+                    _rij(B, st, STEEN, [(w, lv, d), (w, lv, draam)], [(w, z, d), (w, z, draam)], s)
+                _rij(B, st, STEEN, [(w, z, d), (w, z, d - af), (w, z, draam)],
+                     [(q.u + s * q.half, lv + voet, d), (w, lv + voet, d - af), (w, lv + voet, draam)], s)
         w = q.half - af
         _schuin(B, st, STEEN, q.u - w, q.u + w, lv, d, lb, draam)
         _raam(B, st, q, m, lb, glas_d)
