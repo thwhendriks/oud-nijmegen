@@ -4,6 +4,7 @@ from .geo import Stelsel
 from .interieur_bureau import windvang, loketten
 from .interieur_ramen import tweelicht, hek
 from .interieur_bogen import zuil, draai
+from mathutils import Vector
 
 
 def paneel(B, st, u, b, z, h, d=0, mat="eiken"):
@@ -48,6 +49,182 @@ def bank(B, st, u, z, b):
             B.sdoos(st, "eiken", x-.042, x+.042, z, z+.42, d, d+.07, rug=True)
         for d in (0, .48):
             B.staaf("lijst", st.p(x, z, d), st.p(x, z+.42, .48-d), .04)
+
+
+def blad(B, mat, x0, x1, y0, y1, z, dik):
+    """Liggend blad met rondom een ronde neus en geknipte hoeken, bovenkant op z."""
+    lagen = []
+    for h, i in ((z-dik, .4*dik), (z-.72*dik, 0), (z-.28*dik, 0), (z, .4*dik)):
+        a, b, c, d, k = x0+i, x1-i, y0+i, y1-i, .04
+        lagen.append([(a+k, c, h), (b-k, c, h), (b, c+k, h), (b, d-k, h),
+                      (b-k, d, h), (a+k, d, h), (a, d-k, h), (a, c+k, h)])
+    B.vlak(mat, lagen[-1])
+    B.vlak(mat, lagen[0][::-1])
+    for a, b in zip(lagen, lagen[1:]):
+        for i in range(8):
+            j = (i+1) % 8
+            B.vlak(mat, [a[i], a[j], b[j], b[i]])
+
+
+def schoor(B, mat, p, q, y, breed=.055, dik=.022):
+    """Platte schuine schoor van p naar q (x, z), met de voorkant op y."""
+    dx, dz = q[0]-p[0], q[1]-p[1]
+    n = (dx*dx+dz*dz)**.5
+    nx, nz = -dz/n*breed/2, dx/n*breed/2
+    hoek = [(p[0]-nx, p[1]-nz), (q[0]-nx, q[1]-nz), (q[0]+nx, q[1]+nz), (p[0]+nx, p[1]+nz)]
+    B.hex(mat, [(x, y+dik, z) for x, z in hoek], [(x, y, z) for x, z in hoek])
+
+
+def poten(B, mat, x0, x1, y0, y1, z, h, dik=.045):
+    for x in (x0, x1-dik):
+        for y in (y0, y1-dik):
+            B.doos(mat, x, y, z, x+dik, y+dik, z+h)
+
+
+def buis(B, mat, punten, r, seg=4):
+    for a, b in zip(punten, punten[1:]):
+        B.staaf(mat, a, b, r, seg)
+
+
+def weegschijf(B, st, z, r):
+    """Bolle metalen schijf met een rand en een lange wijzer. st staat op het hart, d naar voren."""
+    n = 20
+    ringen = [(r*.96, -.045), (r, -.03), (r, .012), (r*.93, .012), (r*.93, 0), (r*.6, .024)]
+    rand = [[st.p(s*cos(2*pi*k/n), z+s*sin(2*pi*k/n), d) for k in range(n)] for s, d in ringen]
+    for a, b in zip(rand, rand[1:]):
+        for k in range(n):
+            j = (k+1) % n
+            B.vlak("messing", [a[k], a[j], b[j], b[k]])
+    B.vlak("messing", rand[0][::-1])
+    top = st.p(0, z, .042)
+    for k in range(n):
+        B.vlak("messing", [rand[-1][k], rand[-1][(k+1) % n], top])
+    voet, kraag, punt = ((-.285, -.47), (-.195, -.09), (.015, .81))
+    for a, b, dik in ((voet, kraag, .015), (kraag, punt, .008)):
+        B.staaf("ijzer", st.p(a[0]*r, z+a[1]*r, .052), st.p(b[0]*r, z+b[1]*r, .052), dik, 6)
+
+
+def weegschaal(B, p, m):
+    """Bagageweegschaal van F65730: weegvloer op een houten onderstel, met de schijf op een kolom."""
+    zx, zy, z = p.assen[1], p.na, p.z
+    x0, y0 = zx+m["hoek_vanaf_zuil_m"][0], zy+m["hoek_vanaf_zuil_m"][1]
+    breed, diep, hoog = m["vloer_m"]
+    x1, y1 = x0+breed, y0+diep
+    plank = m["plank_m"]
+    # Onderstel: vier poten, een regel en een kruis aan de voorkant.
+    voor = y0-.045
+    poten(B, "eiken", x0+.015, x1+.067, voor, y1-.02, z, plank-.035)
+    B.doos("eiken", x0+.01, voor-.012, z+plank-.1, x1+.05, voor, z+plank-.035)
+    B.doos("lijst", x0, voor-.03, z+plank-.09, x1+.05, voor-.012, z+plank-.068)
+    onder, boven = z+.045, z+plank-.11
+    l, r = x0+.065, x1+.01
+    schoor(B, "eiken", (l, boven+.015), (r, onder+.065), voor+.002, .048)
+    schoor(B, "eiken", (r, boven+.01), (l, onder), voor+.025, .048)
+    # De plank steekt links en aan de voorkant buiten de kist uit.
+    blad(B, "eiken", x0-m["plank_uit_m"][0], x1+.046, y0-m["plank_uit_m"][1], y1, z+plank, .035)
+    B.doos("lijst", x0, y0, z+plank, x1, y1, z+hoog-.014)
+    B.doos("ijzer", x0-.006, y0-.006, z+hoog-.014, x1, y1+.006, z+hoog)
+    B.doos("lijst", x0-.008, y0-.008, z+plank, x1, y0, z+plank+.03)
+    # De kolom staat op het stuk plank dat links uitsteekt, vlak naast de kist en vrij van de zuilvoet.
+    kx, ky = zx+m["kolom_vanaf_zuil_m"][0], zy+m["kolom_vanaf_zuil_m"][1]
+    hart, straal = m["schijf_hart_m"], m["schijf_m"]/2
+    B.paal("ijzer", kx, ky, z+plank, z+hoog, .04, 10)
+    B.paal("ijzer", kx, ky, z+hoog, z+hoog+.03, .044, 10, .038)
+    B.paal("staal", kx, ky, z+hoog+.03, z+hart-straal-.05, .034, 10)
+    kraag = z+hart-straal-.075
+    B.paal("ijzer", kx, ky, kraag-.02, kraag+.02, .046, 10)
+    B.schijf("ijzer", kx, ky, .046, kraag+.02, 10)
+    st = Stelsel((kx, ky, 0), (1, 0, 0))
+    for s in (-1, 1):
+        buis(B, "ijzer", [st.p(s*.03, kraag), st.p(s*.057, kraag+.043), st.p(s*.128, z+hart-straal*.86)], .014)
+    # Trekstang naast de kolom en een beugel eromheen.
+    B.staaf("ijzer", st.p(.142, z+hoog), st.p(.142, z+hart-straal-.02), .011, 6)
+    a, b, c = -.095, .284, .043
+    for laag, top, li, re in ((z+.99, z+1.273, a, b), (z+hoog, z+1.018, a+.02, b-.066)):
+        buis(B, "ijzer", [st.p(li, laag), st.p(li, top-c), st.p(li+c, top), st.p(re-c, top), st.p(re, top-c),
+                          st.p(re, laag)], .012)
+    schijf = Stelsel((kx+.03, ky, 0), (1, 0, 0))
+    weegschijf(B, schijf, z+hart, straal)
+
+
+def bagagetafel(B, p, m, w):
+    """Tafel die op F65730 rechts tegen de weegvloer staat, met het blad op dezelfde hoogte."""
+    z = p.z
+    x0 = p.assen[1]+w["hoek_vanaf_zuil_m"][0]+w["vloer_m"][0]
+    y0 = p.na+w["hoek_vanaf_zuil_m"][1]
+    lang, diep, hoog = m["blad_m"]
+    uit = m["neus_m"]
+    x1, y1 = x0+lang, y0+diep
+    blad(B, "eiken", x0, x1, y0-uit, y1+uit, z+hoog, .05)
+    B.doos("eiken", x0+uit/2-.01, y0-.01, z+hoog-.1, x1-uit/2+.01, y1+.01, z+hoog-.05)
+    poten(B, "eiken", x0+.033, x1-.033, y0+.005, y1, z, hoog-.1)
+    l, r = x0+.175, x1-.175
+    for a, b in ((l, l+.33), (r, r-.33)):
+        schoor(B, "eiken", (a, z+.03), (b, z+hoog-.1), y0+.01)
+
+
+def automaat(B, p, m):
+    """Donkere kast met boog tegen de voorste zuil (ZN36252 en HUA 152534, dezelfde opname)."""
+    breed, diep, hoog = m["kast_m"]
+    st = Stelsel((p.assen[1]-m["voor_zuil_m"], p.voor, 0), (-1, 0, 0))
+    z, b = p.z, breed/2
+    pijl = .085
+    straal = (b*b+pijl*pijl)/2/pijl
+    top = [(b*k/6, z+hoog-straal+(straal*straal-(b*k/6)**2)**.5) for k in range(6, -7, -1)]
+    omtrek = [(-b, z+.07), (b, z+.07)]+top
+    B.hex("inkt", [st.p(u, h, -diep) for u, h in omtrek], [st.p(u, h, 0) for u, h in omtrek])
+    B.sdoos(st, "inkt", -b-.012, b+.012, z, z+.07, -diep, .012)
+    for mat, vlakken in m["voorkant"].items():
+        for u0, u1, h0, h1 in vlakken:
+            B.sdoos(st, mat, u0, u1, z+h0, z+h1, 0, .008)
+
+
+def lessenaar(B, p, m):
+    """Schrijflessenaar bij het linker hoekloket (ZN36252 en HUA 152534). Het blad loopt af naar de schrijver,
+    die naar het loket kijkt."""
+    z, hoek = p.z, m["hoek_graden"]*pi/180
+    st = Stelsel((p.assen[0]+m["hart_vanaf_zuil_m"][0], p.na+m["hart_vanaf_zuil_m"][1], 0),
+                 (-sin(hoek), -cos(hoek), 0))
+    b, t = m["maat_m"][0]/2, m["maat_m"][1]/2
+    voor, achter, bak = z+m["blad_m"][0], z+m["blad_m"][1], z+.76
+    for x in (-b+.021, b-.021):
+        for d in (-t+.021, t-.021):
+            B.sdoos(st, "eiken", x-.016, x+.016, z, bak-.1, d-.016, d+.016)
+            B.sdoos(st, "eiken", x-.021, x+.021, bak-.1, bak, d-.021, d+.021, True)
+        B.sdoos(st, "eiken", x-.01, x+.01, z+.113, z+.14, -t+.037, t-.037, True)
+    B.sdoos(st, "eiken", -b+.037, b-.037, z+.113, z+.14, -t+.011, -t+.031, True)
+    B.hex("eiken", [st.p(-b, bak, -t), st.p(b, bak, -t), st.p(b, achter, -t), st.p(-b, achter, -t)],
+          [st.p(-b, bak, t), st.p(b, bak, t), st.p(b, voor, t), st.p(-b, voor, t)])
+    B.sdoos(st, "lijst", -b, b, z+.80, z+.83, t, t+.012)
+    for x in (-b/2, b/2):
+        B.sdoos(st, "lijst", x-b/2+.025, x+b/2-.025, z+.85, z+.985, t, t+.008)
+    # Hellend blad, rondom iets groter dan de bak.
+    u = b+.045
+    onder = [st.p(-u, voor-.012, t+.04), st.p(u, voor-.012, t+.04), st.p(u, achter, -t+.02), st.p(-u, achter, -t+.02)]
+    B.hex("marmer", onder, [q+Vector((0, 0, .022)) for q in onder])
+    # Achterbord met lijst, twee stijltjes, een flauwe boog en een sluitsteen.
+    B.sdoos(st, "eiken", -b+.03, b-.03, achter-.03, z+1.30, -t, -t+.018, True)
+    B.sdoos(st, "lijst", -b+.02, b-.02, z+1.30, z+1.325, -t-.01, -t+.03, True)
+    for x in (-b+.015, b-.015):
+        B.sdoos(st, "eiken", x-.017, x+.017, achter-.03, z+1.41, -t-.012, -t+.024, True)
+    n = 8
+    boog = [((b-.045)*cos(pi*k/n), z+1.325+.095*sin(pi*k/n)) for k in range(n+1)]
+    B.hex("eiken", [st.p(x, h, -t) for x, h in boog], [st.p(x, h, -t+.016) for x, h in boog])
+    B.sdoos(st, "lijst", -.022, .022, z+1.325, z+1.435, -t-.006, -t+.024, True)
+
+
+def losse_inrichting(B, p):
+    """Meubels van foto's van 1913 of eerder. Of ze er in 1935-1939 nog stonden is niet bekend: staat in
+    interieur.toml bepaalt per meubel of het in het model komt."""
+    m = p.data["betimmering"]
+    if m["weegschaal"]["staat"]:
+        weegschaal(B, p, m["weegschaal"])
+    if m["bagagetafel"]["staat"]:
+        bagagetafel(B, p, m["bagagetafel"], m["weegschaal"])
+    if m["automaat"]["staat"]:
+        automaat(B, p, m["automaat"])
+    if m["lessenaar"]["staat"]:
+        lessenaar(B, p, m["lessenaar"])
 
 
 def wachtkamer(B, p):
@@ -755,7 +932,8 @@ def wandwerk(B, p, st, lengte, gaten, naam, nissen=None):
                 for k in range(7):
                     B.sdoos(st, "voet", u-.39, u+.38, z+1.73+.08*k,
                             z+1.74+.08*k, .079, .081)
-        bank(B, st, .35, z, stap*1.6)
+        if st.n.x < 0:
+            losse_inrichting(B, p)
         # De blinde bogen op de kopwand lopen door boven de lijst (F65730).
         for i in range(n):
             u = (i+.5)*stap
