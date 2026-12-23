@@ -551,6 +551,16 @@ doorzichtig glas-in-lood. De eindbeelden en vergelijkingen gebruiken nog het oud
   (de muur begint naast de nis).
 - **Niet gedaan:** de webversie is niet opnieuw gebakken.
 
+**Na de opmerking van de review-agent (vlakken op elkaar).** Twee zwarte vlakken hersteld en de rest van de hal en de
+wachtkamer nagelopen op vlakken die precies samenvallen (van 10,6 naar 1,3 m²; wat overblijft zijn raakvlakken binnenin
+hoeken en lijstjes, die je niet ziet).
+
+- De stam boven de gaanderij (`gaanderijstam_m`) is weg: de penant uit `[gaanderij]` staat op dezelfde plaats en steekt
+  0,12 m uit in plaats van 0,10 m. Beide kwamen van HUA 959-3211.
+- Het blok naast de voorboog onder de gaanderij heeft geen zijvlak meer waar de zijmuur van het risaliet al staat.
+- Vensterdorpels liggen 6 mm op de negge, de deurlijst aan het perron 4 mm, de voegen in de lambrisering van de wachtkamer
+  2 mm, en de natuurstenen blokken in de perronbogen 4 mm vóór het pleister.
+- `interieur_doorsnede` en `interieur_betrouwbaarheid` verbergen nu ook de losse leien, de bomen en het gras.
 
 ## 22 december 2026 · schildmuur boven de zijbeuk (#112) · Claude
 

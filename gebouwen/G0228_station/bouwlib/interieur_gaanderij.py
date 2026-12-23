@@ -317,8 +317,14 @@ def voorbogen(B, p, g):
                              (binnen+.17, eind, binnen, eind, binnen+schot-.01, muur)):
         voorboog(B, st, l, r, (k, h), (a, b), z, voor, boven, w)
     for s in (-1, 1):
+        # De zijkant is er alleen waar de zijmuur van het risaliet open is: voor en achter de penant onder
+        # de blinde boog. Op de penant zelf is die muur al het vlak (interieur_bogen).
         a, b = sorted((s*eind, s*muur))
-        B.sdoos(st, "kalk", a, b, p.kapiteel-.02, boven, 0, voor)
+        onder, q = p.kapiteel-.02, p.data["bogen"]
+        B.vlak("kalk", [st.p(a, onder, voor), st.p(b, onder, voor), st.p(b, boven, voor), st.p(a, boven, voor)])
+        B.vlak("kalk", [st.p(a, onder, 0), st.p(b, onder, 0), st.p(b, onder, voor), st.p(a, onder, voor)])
+        for d0, d1 in ((0, -q["wang_m"]-q["aanzet_m"]-p.v), (-q["wang_m"]-p.v, voor)):
+            B.vlak("kalk", [st.p(s*eind, onder, d0), st.p(s*eind, onder, d1), st.p(s*eind, boven, d1), st.p(s*eind, boven, d0)][::s])
 
 
 # ---------------------------------------------------------------- de vakken boven de zuilen

@@ -501,7 +501,7 @@ def lambris(B, st, u0, u1, z, w, d=0, ramen=()):
         n = max(1, round((b-a)/w["schroot_m"]))
         for i in range(1, n):
             u = a+(b-a)*i/n
-            strook("voet", u-.0035, u+.0035, .13, hoog, .0306)
+            strook("voet", u-.0035, u+.0035, .13, hoog, .032)
         if dorpel:
             doos("steen", a, b, hoog, hoog+.05, 0, .06)
             continue
@@ -565,12 +565,12 @@ def deurkader(B, st, u, z, w):
                 for e, q in ((-.050, .009), (0, .013), (.050, .009)):
                     B.sdoos(st, "steen", m+e-q, m+e+q, z+h0, z+h1, .05, .063)
             for e in (-.027, .027):
-                B.vlak("voet", [st.p(m+e-.008, z+h0, .0506), st.p(m+e+.008, z+h0, .0506), st.p(m+e+.008, z+h1, .0506), st.p(m+e-.008, z+h1, .0506)])
+                B.vlak("voet", [st.p(m+e-.008, z+h0, .052), st.p(m+e+.008, z+h0, .052), st.p(m+e+.008, z+h1, .052), st.p(m+e-.008, z+h1, .052)])
         for h0, h1 in ((1.18, 1.36), (1.73, 1.91)):
             B.sdoos(st, "steen", m-h+.012, m+h-.012, z+h0, z+h1, .05, .068)
-            rond(m, (h0+h1)/2, .02, .0686, "voet")
+            rond(m, (h0+h1)/2, .02, .070, "voet")
         B.sdoos(st, "steen", m-h, m+h, z+2.94, z+3.13, .05, .08)                         # blokje met rozet
-        for r, mat, d in ((.07, "voet", .0806), (.054, "steen", .0826), (.022, "voet", .0846)):
+        for r, mat, d in ((.07, "voet", .082), (.054, "steen", .084), (.022, "voet", .086)):
             rond(m, 3.035, r, d, mat)
         B.sdoos(st, "steen", m-h+.02, m+h-.02, z+3.21, z+3.27, .05, .075)
         rond(m, 3.42, .088, .085, "steen")                                               # krul erboven
@@ -579,7 +579,7 @@ def deurkader(B, st, u, z, w):
                 q, r = k*pi/6, (k+1)*pi/6
                 B.vlak("steen", [st.p(m+.088*cos(q), z+3.42+.088*sin(q), .05), st.p(m+.088*cos(r), z+3.42+.088*sin(r), .05),
                                  st.p(m+.088*cos(r), z+3.42+.088*sin(r), .085), st.p(m+.088*cos(q), z+3.42+.088*sin(q), .085)])
-        for r, mat, d in ((.066, "voet", .0856), (.050, "steen", .0872), (.026, "voet", .0888)):
+        for r, mat, d in ((.066, "voet", .087), (.050, "steen", .0886), (.026, "voet", .0902)):
             rond(m, 3.42, r, d, mat)
         B.sdoos(st, "steen", m-h-.012, m+h+.012, z+lijst, z+boven, 0, .10)
         pinakel(B, st, m, z, boven, top, .10)
@@ -748,7 +748,7 @@ def noordwand(B, p, st, z, top):
         B.sdoos(st, "steen", a, b, z, z+dk, 0, .05)
         B.sdoos(st, "steen", a-.01, b+.01, z, z+.2, 0, .064)
         for e in (.06, .11, .16):
-            B.vlak("voet", [st.p(a+e-.008, z+.25, .0506), st.p(a+e+.008, z+.25, .0506), st.p(a+e+.008, z+dh-.05, .0506), st.p(a+e-.008, z+dh-.05, .0506)])
+            B.vlak("voet", [st.p(a+e-.008, z+.25, .052), st.p(a+e+.008, z+.25, .052), st.p(a+e+.008, z+dh-.05, .052), st.p(a+e-.008, z+dh-.05, .052)])
         pinakel(B, st, (a+b)/2, z, dk, dt, .11)
     B.sdoos(st, "steen", d0, d1, z+dh, z+dk, -.08, .045)
     B.sdoos(st, "steen", d0-.02, d1+.02, z+dh+.07, z+dh+.12, .045, .075)
@@ -1308,12 +1308,7 @@ def wandpijlers(B, p, st, lengte, gaten, m, lijst, rand):
         for h in m["stamvoeg_m"]:
             schil(h-.004, h+.004, .001, .001, "voet", schuin, schuin)
         console(B, st, u, m["console_breed_m"], z, diep, voor, m["console_m"])
-        # De stam boven de gaanderij steekt op 959-3211 nog 0,1 m uit.
-        b, diep = m["gaanderijstam_m"]
-        B.sdoos(st, "kalk", u-b/2, u+b/2, lijst, p.top-.02, -.01, diep)
-        for laag, hoog in m["hoge_banden_m"]:
-            if z+laag > lijst:
-                B.sdoos(st, "steen", u-b/2-.006, u+b/2+.006, z+laag, z+hoog, -.01, diep+.006)
+        # Boven de gaanderij gaat hij verder als penant (interieur_gaanderij).
     a, b, diep = m["muurzuil_m"]
     half = (b-a)/2
     for s, as_ in zip((-1, 1), p.assen):
@@ -1394,7 +1389,8 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
         for a, b in ((1.55, 2.7), (4.35, 5.65), (7.3, 8.45)):
             punten = [a, *range(int(a)+1, int(b)+1), b]
             for t, v in zip(punten, punten[1:]):
-                p, q, o, k = op(voorkant, t), op(voorkant, v), op(wand, t), op(wand, v)
+                p, q = op(voorkant, t), op(voorkant, v)
+                o, k = uit(op(wand, t), -.004), uit(op(wand, v), -.004)     # net vóór het pleister van de dagkant
                 B.vlak("steen", [st.p(*w, .012) for w in (p, uit(p, lang), uit(q, lang), q)])
                 B.vlak("steen", [st.p(*o, -terug), st.p(*p, .012), st.p(*q, .012), st.p(*k, -terug)])
                 B.vlak("steen", [st.p(*o, -sprong), st.p(*o, -terug), st.p(*k, -terug), st.p(*k, -sprong)])
@@ -1465,7 +1461,7 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
             ruimte = -kozijn if kozijn else n
             pleindeur(B, st, l-ruimte, r+ruimte, z, blad, hoogte, kroonlijst, m["deurstijl_m"], not kozijn)
             if kozijn:
-                strip("eiken", l-n, r+n, z+kroonlijst-.05, z+kroonlijst, voor+.02, d, blad)
+                strip("eiken", l-n, r+n, z+kroonlijst-.05, z+kroonlijst+.004, voor+.02, d, blad)
             raamwerk(B, st, l, r, ruim, z+kroonlijst, (aanzet, top), d, voor, koppen, m, laagkant, .39, True)
         else:
             raamwerk(B, st, l, r, ruim, voet, (aanzet, top), d, voor, koppen, m, hoogkant, .75, True)
@@ -1848,7 +1844,8 @@ def wandwerk(B, p, st, lengte, gaten, naam, nissen=None):
             if aanzet > voet+deurhoogte+.15:
                 tweelicht(B, st, l, r, voet+deurhoogte, aanzet, top, d)
         else:
-            B.sdoos(st, "steen", l-.1, r+.1, voet-.124, voet, d+.01, .11, rug=True)
+            # De dorpel ligt 6 mm op de onderkant van de negge, anders vallen twee vlakken samen.
+            B.sdoos(st, "steen", l-.1, r+.1, voet-.124, voet+.006, d+.01, .11, rug=True)
             # Bij de kopgevels eindigt het vleugeldak in de negge.
             # Schuif het hele binnenkozijn daar tot op het pleistervlak.
             zij = naam == "hal" and abs(st.n.x) > .99
