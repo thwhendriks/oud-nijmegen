@@ -47,7 +47,7 @@ def bouw(B, D):
             zet(B, f"perronzijde.pijp_{eigen}_{'ab'[i]}", "kolom_pijp_b", m @ Matrix.Rotation(hoek, 4, "Z"))
         if soort[0] == "C":
             zet(B, f"perronzijde.pijp_{eigen}", "kolom_pijp_c", m)
-        if rij == "rij1":
+        if rij == "rij1" and naam not in t["op_dekplaat"]:
             zet(B, f"perronzijde.neut_{eigen}", "kolom_neut_c" if soort[0] == "C" else "kolom_neut", m)
         if B.detail > 1 and not k.web:
             B.kies("perronzijde")

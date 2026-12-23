@@ -154,7 +154,7 @@ def _rand(B, lig, d, r):
         for p, q in zip(rij, rij[1:]):
             for i in range(len(pad) - 1):
                 R.vlak(B, "hardsteen", [p[i], p[i + 1], q[i + 1], q[i]])
-    strook = lambda mat, p, q: R.vlak(B, mat, [p(R.x0), p(R.x1), q(R.x1), q(R.x0)])
+    strook = lambda mat, p, q, a=R.x0, b=R.x1: R.vlak(B, mat, [p(a), p(b), q(b), q(a)])
     if voegen:                                      # de specie in de voegen, net onder het oppervlak
         diep = k["voeg_diep_m"]
         strook("perronvoeg", lambda x: R.p(x, breed, 0.0005), lambda x: R.p(x, breed, diep))    # dicht aan de vloerkant
@@ -165,12 +165,16 @@ def _rand(B, lig, d, r):
     lijn = [(lambda x, t=t, q=q: R.p(x, t, q)) for t, q in [(neus[-1][0], k["dik_m"]), *m["boven_m"]]]
     lijn += [(lambda x, t=t, h=h: R.vast(x, t, h)) for t, h in m["voet_m"]]
     lijn += [(lambda x, t=t, q=q: R.p(x, t, q)) for t, q in m["achter_m"]]
-    for i, (p, q) in enumerate(zip(lijn, lijn[1:])):
-        strook("hardsteen" if i == 0 else "baksteen", p, q)
-    for x, om, rond in ((R.x0, 1, r["rond_m"][0]), (R.x1, -1, r["rond_m"][1])):        # de koppen van steen en muur
+    strook("hardsteen", *lijn[:2])
+    grenzen = [R.x0, *(x for gat in r.get("raam_x_m", []) for x in gat), R.x1]          # boven de tunnels zit een raam (C4)
+    for a, b in zip(grenzen[::2], grenzen[1::2]):
+        for p, q in zip(lijn[1:], lijn[2:]):
+            strook("baksteen", p, q, a, b)
+        for x, om in ((a, 1), (b, -1)):
+            R.vlak(B, "baksteen", [p(x) for p in lijn[1:]][::om])
+    for x, om, rond in ((R.x0, 1, r["rond_m"][0]), (R.x1, -1, r["rond_m"][1])):        # de koppen van de steen
         if not rond:
             R.vlak(B, "hardsteen", [R.p(x, t, q) for t, q in [(breed, 0), *neus, (breed, k["dik_m"])]][::om])
-        R.vlak(B, "baksteen", [p(x) for p in lijn[1:]][::om])
 
 
 def _rollaag(B, lig, d, r):
@@ -208,7 +212,7 @@ def _stenen(B, d):
         hoeken["perron_" + naam] = (math.radians(s["hoek_graden"]), s.get("nul_m", (0.0, 0.0)))
 
     def leg(objs):
-        for naam in (NAAM, "perronzijde.sporen"):       # ook de bestrating bij de overpaden (C3)
+        for naam in (NAAM, "perronzijde.sporen", "perronzijde.tunnel"):       # ook bij de overpaden (C3) en op de helling (C4)
             if naam not in objs:
                 continue
             me = objs[naam].data

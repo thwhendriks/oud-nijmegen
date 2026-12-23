@@ -678,7 +678,8 @@ def steenwerk(naam, s, laag):
     De UV-laag geeft per vak meters langs de rij (u) en van rij naar rij (v); zie omgeving/bestrating.py. Elke steen
     krijgt een eigen lengte, stand, hoogte, toon en voeg. s is een tabel [omgeving.bestrating.steen.*] uit gebouw.toml.
     Zonder rij_m ligt er één rij, voor de banden. Met verband = "keper" liggen de stenen om en om langs u en langs v;
-    lengte_m is dan een geheel aantal malen rij_m, en de zigzag loopt schuin, langs u = v."""
+    lengte_m is dan een geheel aantal malen rij_m, en de zigzag loopt schuin, langs u = v. Met verband = "recht" lopen de
+    voegen in beide richtingen door, zoals bij wandtegels."""
     if naam in bpy.data.materials:              # het webmodel bouwt een deel opnieuw
         return bpy.data.materials[naam]
     m, k, b = _basis(naam)
@@ -707,7 +708,7 @@ def steenwerk(naam, s, laag):
         v = M("ADD", v, om(ruis(alleen_v, 0.6 / H, 0.0), s["rij_spreiding"] * H))
         rij = M("FLOOR", M("DIVIDE", v, H))
         dv = M("SUBTRACT", v, M("MULTIPLY", M("ADD", rij, 0.5), H))           # afstand tot de hartlijn van de rij
-        half = M("MULTIPLY", M("FLOORED_MODULO", rij, 2.0), 0.5)
+        half = 0.0 if s.get("verband") == "recht" else M("MULTIPLY", M("FLOORED_MODULO", rij, 2.0), 0.5)
         per_rij = wit(rij, 7.3)
         u = M("ADD", u, M("MULTIPLY", M("ADD", half, om(per_rij[0], s["verband_spreiding"])), L))
     else:
@@ -841,6 +842,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)
     effen("houtwerk_licht", (0.55, 0.52, 0.42, 1), 0.5, vuil=0.2)
     effen("perron", (0.16, 0.16, 0.15, 1), 0.5)
+    effen("wandtegel", (0.62, 0.62, 0.59, 1), 0.3)               # webmodel; de renderscène tekent elke tegel (perron/tunnel.py)
     effen("tram_creme", (0.72, 0.66, 0.48, 1), 0.3, vuil=0.15)
     effen("tram_dak", (0.25, 0.25, 0.24, 1), 0.5)
     effen("tram_onder", (0.03, 0.03, 0.03, 1), 0.6)

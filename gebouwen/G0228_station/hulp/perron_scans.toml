@@ -687,3 +687,192 @@ doorsnede = -130.41
 nul = [35.7, -0.55]
 punten = [[1.67, 0.895, 3024, 2998], [1.635, -0.54, 3021.7, 3179.5], [-8.55, 0.895, 1825.4, 3006.7], [-8.515, -0.54, 1831, 3187], [-3.44, 1.00, 2422.3, 2993.5]]
 uitsnede = { spoor = [2960, 2950, 480, 260], land = [1420, 2950, 480, 260] }
+
+# --- tunnel (C4) ---
+
+[[blad]]                                # plattegrond van de tunneltoegang op 1:100
+naam = "tunnel_plattegrond"
+scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-z"
+ribben = true
+zonder = ["perronvoeg"]
+nul = [0, 0]
+punten = [
+  [-41.291, 28.04, 1415.4, 3904.0], [-41.291, 24.1, 1415.4, 4145.7], [-35, 28.42, 1783.4, 3880.3], [-25, 28.42, 2369.2, 3872.7],
+  [-15, 28.42, 2954.0, 3866.3], [-28.136, 21.15, 2185.8, 4317.3], [-25.196, 21.15, 2360.6, 4316.2], [-15, 28.42, 2953.2, 3867.5],
+  [-5, 28.42, 3539.4, 3863.6], [5, 28.42, 4130.4, 3857.8], [12, 26.27, 4544.2, 3996.1], [5.5, 26.27, 4162.5, 3996.1],
+  [4.5, 26.27, 4103.1, 3996.1], [-0.5, 29, 3806.2, 3830.5],
+]
+uitsnede = { zuid = [1330, 3560, 980, 560], midden = [2250, 3560, 980, 560], trap = [2950, 3560, 900, 560] }
+
+[[blad]]                                # lengtedoorsnede AB: de wand onder kolomrij 1
+naam = "tunnel_AB"
+scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "+y"
+snede = [25.8, 40.0]
+nul = [0, -0.55]
+punten = [
+  [-41.291, 1.15, 1407.9, 2037.0], [-35, 1.22, 1773.6, 2021.3], [-25, 1.22, 2360.3, 2017.6], [-5, 1.22, 3533.3, 2001.1],
+  [5, 1.22, 4123.7, 1997.4], [2, -2.85, 3945.9, 2250.7], [12, 0.5, 4535.4, 2041.6], [4.5, 0.5, 4093.3, 2042.5],
+  [12, -3.72, 4526.2, 2293.9], [4.5, -4.5, 4079.5, 2340.0], [13, 1.15, 4602.6, 1995.5],
+]
+uitsnede = { zuid = [1330, 1830, 1000, 330], midden = [2280, 1830, 1000, 330], trap = [3200, 1830, 850, 330] }
+
+[[blad]]                                # lengtedoorsnede BA: de wand aan de landkant
+naam = "tunnel_BA"
+scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-y"
+snede = [18.0, 25.8]
+nul = [0, -0.55]
+punten = [
+  [12, 0.5, 1465.4, 3006.8], [5.5, 0.5, 1845.8, 3003.2], [2, 1.22, 2048.4, 2960.8], [-7.1, 1.22, 2578.0, 2956.2],
+  [-15.21, 1.22, 3056.1, 2952.5], [4, -2.85, 1928.7, 3214.1], [12, -3.72, 1477.4, 3267.5], [-41.291, 1.15, 4591.6, 2943.3],
+  [-28.136, 1.22, 3817.9, 2947.0], [-25.196, 1.22, 3641.1, 2949.7], [-15.21, 1.22, 3057.1, 2953.4],
+]
+uitsnede = { zuid = [3000, 2790, 1000, 330], midden = [2250, 2790, 1000, 330], trap = [1330, 2790, 1000, 330] }
+
+[[blad]]                                # doorsnede CC (1:20 op blad 4), kolomkant
+naam = "tunnel_CC_kolom"
+scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-x"
+doorsnede = -38.96
+nul = [0, -0.55]
+punten = [
+  [28.04, 1.047, 5793.3, 2038.8], [28.77, 1.047, 6006.9, 2038.8], [28.42, 2.34, 5897.8, 1642.7], [28.42, 1.22, 5900.1, 1983.8],
+  [28.77, 0, 6007.7, 2355.5], [28.04, 0, 5791.7, 2357.8],
+]
+uitsnede = { cc = [5680, 1620, 560, 900] }
+
+[[blad]]                                # doorsnede CC, landkant
+naam = "tunnel_CC_land"
+scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-x"
+doorsnede = -38.96
+nul = [0, -0.55]
+punten = [
+  [24.1, 1.047, 5206.4, 2043.4], [23.7, 1.047, 5088.1, 2043.4], [23.9, 2.34, 5146.1, 1648.1], [23.9, 1.22, 5146.1, 1989.2],
+  [24.1, 0, 5210.2, 2362.4],
+]
+uitsnede = { cc = [4930, 1620, 480, 900] }
+
+[[blad]]                                # doorsnede EE (1:20 op blad 4), kolomkant
+naam = "tunnel_EE_kolom"
+scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-x"
+doorsnede = -32.4
+nul = [0, -0.55]
+punten = [
+  [28.04, 1.047, 5786.4, 3911.8], [28.77, 1.047, 6000.8, 3910.2], [28.04, 0, 5787.9, 4230.8], [28.42, 1.22, 5896.3, 3856.8],
+]
+uitsnede = { ee = [5680, 3730, 560, 660] }
+
+[[blad]]                                # doorsnede EE, landkant
+naam = "tunnel_EE_land"
+scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-x"
+doorsnede = -32.4
+nul = [0, -0.55]
+punten = [
+  [23.7, 1.047, 5107.9, 3917.1], [24.1, 1.047, 5230.1, 3917.1], [24.1, 0, 5230.8, 4236.9], [23.9, 1.22, 5166.7, 3862.2],
+]
+uitsnede = { ee = [4930, 3730, 480, 660] }
+
+[[blad]]                                # doorsnede FF over de zijtrap
+naam = "tunnel_FF"
+scan = "3_perrons-kappen-tunnels/HUA959-3220_blad5_tunnels-en-toegang-doorsneden.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-x"
+doorsnede = -26.5
+aanzicht = true
+snede = [-33.0, -26.5]
+nul = [0, -0.55]
+punten = [
+  [28.77, 1.15, 2474.5, 2232.9], [28.42, 2.34, 2433.6, 2091.3], [28.42, 1.22, 2434.3, 2223.7], [24.08, 0.5, 1933.0, 2320.2],
+  [21.15, 1.22, 1592.9, 2236.0], [23.9, 2.34, 1912.9, 2092.5], [21.15, 0, 1592.9, 2381.3], [28.77, 0, 2476.4, 2373.9],
+  [28.42, -1.38, 2441.0, 2544.9],
+]
+uitsnede = { ff = [1480, 1960, 1160, 700] }
+
+[[blad]]                                # doorsnede GG
+naam = "tunnel_GG"
+scan = "3_perrons-kappen-tunnels/HUA959-3220_blad5_tunnels-en-toegang-doorsneden.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-x"
+doorsnede = -19.6
+aanzicht = true
+snede = [-24.0, -19.6]
+nul = [0, -0.55]
+punten = [
+  [24.07, 0, 2927.3, 2371.1], [28.07, 0, 3398.8, 2366.8], [23.9, 2.34, 2910.0, 2085.2], [28.42, 2.34, 3438.7, 2085.2],
+  [23.9, 1.22, 2910.0, 2220.0], [28.42, 1.22, 3438.7, 2216.8], [26.07, -2.16, 3163.6, 2633.3],
+]
+uitsnede = { gg = [2650, 1960, 1000, 700] }
+
+[[blad]]                                # doorsnede HH, onder de overdekking
+naam = "tunnel_HH"
+scan = "3_perrons-kappen-tunnels/HUA959-3220_blad5_tunnels-en-toegang-doorsneden.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-x"
+doorsnede = -14.0
+aanzicht = true
+snede = [-20.0, -14.0]
+nul = [0, -0.55]
+punten = [
+  [24.07, 0, 3979.3, 2365.7], [28.07, 0, 4446.4, 2361.4], [26.07, 2.34, 4217.7, 2076.5], [26.07, -2.94, 4217.7, 2722.8],
+]
+uitsnede = { hh = [3750, 1960, 950, 850] }
+
+[[blad]]                                # doorsnede KK, door de trap en de helling
+naam = "tunnel_KK"
+scan = "3_perrons-kappen-tunnels/HUA959-3220_blad5_tunnels-en-toegang-doorsneden.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "-x"
+doorsnede = -4.17
+aanzicht = true
+snede = [-10.0, -4.17]
+nul = [0, -0.55]
+punten = [
+  [18.99, 1.22, 5114.2, 2208.5], [23.19, 1.22, 5609.4, 2206.7], [23.89, 1.22, 5689.0, 2206.7], [28.07, 1.22, 6175.3, 2208.5],
+  [18.83, 2.34, 5096.5, 2070.5], [28.42, 2.34, 6212.4, 2070.5], [18.99, -3.72, 5114.2, 2814.1], [28.07, -3.72, 6178.8, 2811.5],
+  [23.5, 0, 5650.1, 2355.2],
+]
+uitsnede = { kk = [4780, 1960, 1680, 950] }
+
+[[blad]]                                # doorsnede LL langs de trap
+naam = "tunnel_LL"
+scan = "3_perrons-kappen-tunnels/HUA959-3220_blad5_tunnels-en-toegang-doorsneden.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "+y"
+doorsnede = 20.5
+aanzicht = true
+snede = [20.5, 30.0]
+nul = [0, -0.55]
+punten = [
+  [2, 0, 2677.9, 3674.5], [4.5, -2.15, 2966.1, 3931.1], [0, -2.15, 2445.0, 3931.1], [2, 1.22, 2677.9, 3518.9],
+  [-5, 1.22, 1863.2, 3522.9], [-4, 2.34, 1980.0, 3387.9], [2, 2.34, 2677.9, 3381.6], [-7.385, -3.72, 1582.1, 4130.8],
+  [-7.385, 1.194, 1581.3, 3530.0], [2, -4.5, 2677.9, 4217.6],
+]
+uitsnede = { boven = [1470, 3230, 1500, 1100], onder = [2700, 3230, 1450, 1100] }
+
+[[blad]]                                # doorsnede MM: de tussenmuur
+naam = "tunnel_MM"
+scan = "3_perrons-kappen-tunnels/HUA959-3220_blad5_tunnels-en-toegang-doorsneden.jpg"
+object = ["perronzijde.tunnel", "perronzijde.hek"]
+kijkt = "+x"
+doorsnede = 2.2
+aanzicht = true
+snede = [2.2, 12.0]
+nul = [0, -0.55]
+punten = [
+  [28.07, 1.22, 5302.1, 3502.8], [18.99, 1.22, 6359.8, 3499.0], [28.42, 2.34, 5259.4, 3366.2], [18.83, 2.34, 6377.4, 3363.9],
+  [18.99, -4.02, 6359.8, 4140.1], [28.07, -2.85, 5302.1, 3998.9], [24.08, -2.85, 5766.1, 3997.4], [37.37, 0.9, 4213.8, 3549.3],
+  [36.58, -3.82, 4303.4, 4125.5], [28.5, -2.85, 5249.8, 4003.3],
+]
+uitsnede = { trap = [5180, 3280, 1450, 950], tunnel = [4130, 3280, 1350, 950] }
