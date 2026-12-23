@@ -210,7 +210,7 @@ class Tunnel:
                     K.vlak([(e, lo, 0.03), (a1, lo, cs), (a1, onder_dek, cs), (e, h, 0.03)])
                     K.vlak([(a1, lo, cs), (a1, lo, 0), (a1, onder_dek, 0), (a1, onder_dek, cs)])
                 if v and i < len(platen) - 2:
-                    self.voeg(K, a1, vloer(a1) - 0.1, onder_dek, 0.03)
+                    self.voeg(K, a1, vloer(a1) - 0.1, h, 0.03)
         for om in w.get("strook_m", []):                                 # de schuine plint langs een trap
             self.schuine_plint(K, om)
         for p in w.get("pilaster", []):
@@ -451,11 +451,18 @@ class Tunnel:
                 for a in range(k):
                     b = (a + 1) % k
                     K.vlak([r0[a], r0[b], r1[b], r1[a]])
-            K.vlak(ringen[0][::-1])
-            K.vlak(ringen[-1])
+            for ring, tong in ((ringen[0][::-1], kp), (ringen[-1], kq)):
+                if not tong:
+                    K.vlak(ring)
+                    continue
+                hart = next(j for j, p in enumerate(profiel) if p == (0, m))          # de tong staat voor het vlak van de voeg
+                hart = k - 1 - hart if ring is not ringen[-1] else hart
+                K.vlak(ring[:hart] + ring[hart + 1:])
+                for q0, q1 in ((ring[hart - 1], ring[hart]), (ring[hart], ring[hart + 1])):
+                    K.vlak([q0, q1, (q1[0], q1[1] - 0.02, q1[2]), (q0[0], q0[1] - 0.02, q0[2])])
         if voegen:                                                        # specie, net onder het oppervlak
             w = d["voeg_diep_m"]
-            kern = [(-dik + w, c0 + w), (-dik + w, c1 - w), (-t - w * 0.4, c1 - w), (-w, c1 - t - w * 0.4), (-w, c0 + t + w * 0.4), (-t - w * 0.4, c0 + w)]
+            kern = [(-dik + o + w * 0.4, c0 + w), (-dik + w, c0 + o + w * 0.4), (-dik + w, c1 - o - w * 0.4), (-dik + o + w * 0.4, c1 - w), (-t - w * 0.4, c1 - w), (-w, c1 - t - w * 0.4), (-w, c0 + t + w * 0.4), (-t - w * 0.4, c0 + w)]
             K.veeg([(lijn[0][0] + 0.05, lijn[0][1]), *lijn[1:-1], self.op_lijn(lijn, lijn[-1][0] - 0.05)], kern, "perronvoeg")
 
     @staticmethod
