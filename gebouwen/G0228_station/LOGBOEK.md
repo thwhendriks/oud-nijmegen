@@ -1975,3 +1975,535 @@ F93148 en F33104 zijn de bron.
   midden tussen de ligging op de foto's en de afstand tot de punt van het eilandje. Afstand van de palen tot het hart van het dichtstbijzijnde spoor: 1,69 en 1,91 m.
 - **Aannames (C):** het zuidelijke bord heeft alleen een pijl, want de tekst is niet te lezen. De achterkant van de borden is leeg. De kleuren zijn een keuze.
 - **Omvang:** ca. 1.500 driehoeken.
+
+### #28 · Hoge kap van het hoofdperron (Claude Code, 22-12-2026)
+
+De glazen boog op palen is vervangen door de geklonken kap van bestek 1034: elf vakwerkspanten met knie, kast en voet,
+trekstangen met spanslot, vier gordingen, koppelstrippen, de kokergording langs de gevel, golfplaat en goten. De kap stond
+1,25 m te hoog, omdat de hoogten op 959-3221 vanaf de spoorstaaf tellen en niet vanaf het perron. `perronzijde()` in
+`station.py` is gesplitst: alles aan de perronkant staat nu in `bouwlib/perron/`, met een bestand per onderdeel.
+
+| Gegeven | Was | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Spanten | om de 8,07 m | elf, om de 10,00 m | 959-3224-1 scan 13, 20, 24 | A |
+| Aanzet en top (z) | 8,50 en 11,18 | 7,25 en 9,93 | 959-3221 FF | A, peil C |
+| Halve overspanning | - | 6,30 m, straal 9,110 en 8,710 | scan 05 | A |
+| Dak | glas in de top | golfplaat, geen glas | FF, RAN F65728, F45949 | A |
+
+**Anders dan het issue vraagt.** Het issue noemt 22 spanten om de 5,00 m. Op volle resolutie staat er op drie bladen 10.00
+Meter, en op de foto's staat er tussen twee kolommen geen spant. Er zijn er dus elf. Ook de overspanning (6,39) was verkeerd
+gelezen: er staat 6,30 Meter. Beslispunt 0.1.7 is hiermee beantwoord; 0.1.4 (peil) is gevolgd zoals het in het issue staat.
+
+**Toets.** De lijnen van het model zijn over de detailbladen (1:5) gelegd: gemiddeld 1,0 tot 3,7 mm ernaast, hoogstens 9,4 mm,
+en de scans zijn zelf al een paar millimeter krom. Doorsnede FF (1:50) ligt op 25 px/m op het blad, op twee kleine dingen na:
+FF tekent de hangstang aan de gevel ca. 60 mm en de dakrand aan de spoorkant ca. 45 mm anders dan de detailbladen. Op drie
+foto's liggen de spanten, gordingen, stangen en voeten op hun plek: 154648 op 1,8 px, F65728 op 8,0 px en F45949 op 7,1 px
+(op de spanten hoogstens 0,10 m).
+
+**Fout die de foto's lieten zien.** Tussen de kokergording en het dak lag eerst een doorlopende balk, naar de streep op FF. Op
+F65728 en F45949 is die strook open, met losse stoelen, een hoekstaalregel en geklonken stijlen. En een tweede: de camera van
+F45949 was eerst alleen op de gevelkant geijkt. Alles leek te passen, maar aan de spoorkant zat er 0,3 m naast. Met de kolom
+erbij klopt het aan beide kanten.
+
+**Nieuwe bronnen.** RAN F65728 (1894), F45949 (1895), GN166 en D612 (februari 1944), F11312 (1960), HUA 154650 (1945), een foto van
+Van der Grinten (F78537, 1969) en een van Loeffen (1989). Wat erop te zien is van gevel, deuren, borden, hek en kolommen staat in
+`boom/0_algemeen/0.2.7_perronfotos.md`. De foto's van na het bombardement zijn niet voor maten gebruikt.
+
+**Afwijkingen en open punten.** Klinknagels zijn niet gebouwd. De golven van het dak zitten in het materiaal, niet in de vorm.
+Hoogte van de koppelstrippen en de golfdiepte zijn geschat (C). De kap eindigt op x 54,557, het bestelgoederengebouw begint in het model
+op 55,10 (#64). De kolommen zijn nog gladde palen (#31). Tot de lichtband (#29) en de lage kap (#30) er zijn, is de spoorkant open.
+
+**Grootte.** 59.548 driehoeken, met 88 plaatsingen van dertien vormen; het dak, de goten en de koker komen daar met ca. 800 bij.
+Het budget was 60.000. In het webmodel telt de hele kap 8.700: 258.539 driehoeken, `main` 249.827. De lichte versie van de
+three.js-kijker zit in een proef op 0,56 van de 0,65 miljoen driehoeken. Bouwen duurt 31 s.
+
+**Nagekomen: de camera van 154648 stond een vak te ver naar het zuiden.** Alle vakken van de hal zijn gelijk, dus de foto
+paste ook met de verkeerde spanten, op 1,3 px. De eindmuur aan de noordkant is het enige punt dat zegt welk vak het is. Blad
+959-3213 tekent hem met vier bogen, 2,91 m hart op hart. Met de camera 10 m verder naar het noorden ligt de muur op 1 px, bij
+de oude telling op 11 px en bij een vak verder op 16 px. Voor F65728 en F45949 klopte de telling. De vensters van de eindmuur zijn
+nu vaste ijkpunten (`kap.eindvenster_1` tot `_4`) voor alle drie de camera's. Aan het model is niets veranderd.
+
+### #29 · Lichtband tussen de hoge en de lage kap (Claude Code, 22-12-2026)
+
+Boven kolomrij 1 zat open lucht. Daar staat nu de langsligger van bestek 1034: aan de spoorkant vier glasramen per vak met
+ruitroeden, aan de halkant een vakwerk van vier V's, ertussen een honingraat van strippen en onderaan een waterdorpel die over
+de goot van de lage kap valt. De ligger loopt van het douanegebouw tot de eindmuur aan de noordkant.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Ruiten | 350 mm, van het middenperron | 440 mm, vijf per raam | 959-3224-1 scan 21; 154648 | A |
+| Hoogte | +5,165 tot +7,54/+7,77 | gelijk; de ramen van +5,2525 tot +7,4525 | scan 21, 24 | A |
+| Vakwerk | een W | vier V's, om en om strip en hoekstaal | scan 24 | A |
+| Onderkant | - | honingraat van strippen 50 x 10 | scan 24 E-E, RAN F65728 | A |
+
+**Toets.** De lijnen van het model vallen op scan 21 en 24 (1:5) binnen de kromming van het papier, gemiddeld 0,7 tot 1,9 mm.
+Alleen de honingraat ligt bij het midden van het vak tot 16 mm ernaast. In doorsnede FF op 959-3221 (1:50) vallen randen, glas en
+waterdorpel op de getekende lijnen. Op foto 154648 liggen 41 kruisingen van roeden, in twee vakken, op 1,4 px; ook de
+wisseling van lichte en donkere staven in het vakwerk klopt.
+
+**Wat het ruitwerk aan het licht bracht.** De roeden lagen eerst 3 tot 5 px naast de foto. De tekening klopte, de camera niet:
+die was alleen op de kolommen en op de gevelkant geijkt. Bij het narekenen bleek hij ook een heel vak verkeerd te staan. Dat is
+hersteld bij #28 (zie daar).
+
+**Nieuwe bron voor het einde van de lichtband.** Blad 959-3213, van het bestelgoederengebouw, tekent op twee plekken een stukje
+lichtband: van buiten met de stijl tegen de eindmuur, en van opzij in de eindgevel. Op dat blad staat ook dat de eindmuur tot
+voorbij kolomrij 1 loopt (Y 28,6 tot 28,7). In het model is hij te smal (27,4) en heeft hij de verkeerde gevel; dat is voor #64.
+
+**Afwijkingen en open punten.** Klinknagels, slobgaten en de hoekstalen op de tussenschotten zijn niet gebouwd. De indeling van
+het noordelijke eindvak is afgeleid en klopt met 154648 (B), die van het zuidelijke niet te controleren (C). Of het glas helder
+of ruw was, is niet te zien (C).
+
+**Grootte.** 19.838 driehoeken; het budget was 20.000. Een gewoon vak is één vorm van 1.754 driehoeken, tien keer geplaatst.
+Het webmodel telt er 265.667, tegen 258.539 na #28 en 249.827 op `main`; de grens van 200.000 was al overschreden. Daar zitten geen
+ruiten in de lichtband. Het bakken ziet een ruit als dichte wand: in de eerste proef werd het glas dof en verdween de helft van
+de hoge kap erachter. De three.js-kijker heeft wel echt glas, maar is na deze ronde nog niet opnieuw geproefd.
+
+### #30 · Lage kap met luifel (Claude Code, 22-12-2026)
+
+Naast de hal was het perron open. Daar staat nu de lage kap: een boog van golfplaat tussen twee goten, met een luifel boven het
+spoor, over de volle 350 m. Aan de landkant rust hij op vier verschillende dingen: een tweede rij kolommen (zuid), consoles in de
+twee bijgebouwen, de kast van kolomrij 1 (hal), en geklonken stijlen met een golfplaatwand ertussen (noord).
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Dak | gebogen spar, bedekking onbekend | golfplaat die zichzelf draagt, geen spanten | 959-3224-1 scan 08, 14 | A |
+| Uitkraging luifel | ca. 2,7 m, afgemeten | 275 + 1945 + 600 mm | scan 07 | A |
+| Grenzen DD, EE, FF, GG | open vraag | per kolom bekend, x −165 tot 185 | 3216-3218, 3213, scan 23 | A |
+| Wand noordkant | "houten" bekleding, plaats onzeker | golfplaat tussen de stijlen, met plint, band en falbala | scan 07, 14, 15 | A |
+| Tussenstangen | - | twee per vak, hart op ca. +5,19 | RAN F65728, F45949 | B |
+| Middenperron | y 40 tot 54, x −150 tot 140 (schatting) | y 51,20 en 63,80, x −155 tot 185 | 3216-3218, 3348-1 scan 04, 08 | A |
+
+**Toets.** Elf uitsneden van de detailbladen (1:5) liggen er gemiddeld 0,6 tot 1,6 mm naast, het wandvak (1:40) 9 mm. In de
+doorsneden DD, EE, FF en GG (1:50) vallen de lijnen op elkaar, op twee tekenafwijkingen na: in EE en GG is de top van de boog 5 tot
+10 cm hoger getekend dan het maatcijfer +6,65, en in FF is de luifel 8 tot 10 cm te kort. Het maatcijfer is aangehouden. Op F65728 en
+F45949 vallen trekstangen en tussenstangen op de foto. Op F65728 lagen ze eerst 3 tot 10 px te hoog. Dat was de
+camera: die was aan de spoorkant alleen op een kolom geijkt. Met de kast en twaalf randen van de stangen erbij is het hoogstens
+5 px (3 cm), en de hal past even goed als eerst.
+
+**Boogschoor nagemeten.** Bij het tekenen van de kolommen (#31) bleek de schoor onderaan 30 mm boven zijn console te eindigen. Blad
+3348-1 scan 08 (middenperron, zelfde karbeel, 1:5) geeft de vorm volledig. De straal van 1,423 m hoort bij de klinknagellijn, niet
+bij de flens: die ligt 39 mm verder naar buiten, op 253 mm uit hart kolom. De plaat is 160 mm hoog en sluit tegen de kolom, de voet
+staat met een plaat van 120 mm op +3,23, en de korte schoorstaaf loopt van de hoek van het karbeel naar de boog. Alles ligt nu op de
+lijnen van het blad, op enkele millimeters na. Onderaan is het blad gescheurd: daar staat de tekening 12 mm uit elkaar.
+
+**Wat de foto's lieten zien en de tekening niet.** Op F65728 en F45949 lopen tussen de trekstangen nog twee geklonken staven per
+vak. Ze staan niet op 3221, en blad 7A ontbreekt in de scans. De hoogte is met de geijkte camera's teruggerekend (± 3 cm). De
+dichte rij bogen op F11312 (1960) is van het herstel na de oorlog en is niet gebouwd.
+
+**Luchtfoto 809779: het middenperron stond verkeerd.** De eigenaar zag dat de perronkappen op de luchtfoto niet uitlijnden. Dat
+klopte: de kap van het middenperron was nog een schatting en stond 11 m te dicht bij de hal en aan de noordkant 45 m te kort.
+Hij staat nu volgens de bladen, met de juiste boog, lichtbanden en luifels; de constructie volgt in #35. Ook de camera was niet
+goed: die was alleen op het hoofdgebouw geijkt. Nu doen het douanegebouw, de schoorsteen en beide kappen mee.
+
+| Op 809779 | Afwijking |
+|---|---|
+| Middenperron, tien punten | 0,5 tot 5,6 px, hoogstens 0,6 m (zonder ze in de ijking: 5 tot 12 px) |
+| Lage kap, drie hoeken en drie stijlen | 1 tot 5 px, hoogstens 0,4 m |
+| Lage kap, luifelhoek in het noorden | 11 px, ca. 1 m; het dak heeft daar de kleur van de ballast |
+| Hoofdgebouw en douanegebouw, twintig punten | gemiddeld 5,5 px, hoogstens 13,6 px (0,95 m) |
+
+Hoge punten van het hoofdgebouw (leeuw, spits, pinakel) liggen in het model 0,7 tot 0,9 m hoger dan op deze foto, lage punten te
+laag. Is de afdruk in de hoogte 5% anders geschaald dan in de breedte, dan verdwijnt dat bij de leeuw en de spits grotendeels, bij
+de pinakel niet. Of de hoogten zelf kloppen hoort bij deel A.
+
+**Afwijkingen en open punten.** Aanname (C): vorm van de stoelen onder de golfplaat, steek van het vakwerk in de gording, doorsnede van
+de tussenstangen, 0,11 m overstek aan de einden, de wand in het halve vak x 112,4 tot 115. Scan 14 noemt 24 beugels bij acht
+stijlen; er is er één per stijl getekend en gebouwd. Niet gebouwd: klinknagels, ankerstrippen, windverband in de luifel (alleen op
+het blad van het middenperron). De consoles op x 95 en 105 hangen vrij tot D3. De keermuur onder de stijlen komt in #36, de
+kolommen zijn nog gladde palen (#31).
+
+**Grootte.** De lage kap telt in het webmodel 35.074 driehoeken, met een budget van 40.000. Het nieuwe middenperron voegt er 10.834
+toe. Samen komt het webmodel op 311.575, tegen 265.667 na #29. De grens van 200.000 was op `main` (249.827) al overschreden. De proef met de three.js-kijker is na deze ronde nog niet gedaan.
+
+### #31 · Kolommen (Claude Code, 23-12-2026)
+
+De overkapping stond op gladde palen. Daar staan nu de 54 gietijzeren kolommen van bestek 1034, in hun zeven typen: met kapiteel,
+ringen, console voor de boogschoor, sierband met bolkopbouten, onderschacht en voet. Naast B en B' loopt aan twee kanten een
+regenpijp, naast C en C' een dikkere pijp met een vergaarbak. E en C' hebben ribben waar het hek van de tunneltrap tegenaan komt.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Aantal en plaats | rij 1 en 2 om de 10 m | 36 + 7 + 11 kolommen: 33 A, 9 B, 1 B', 2 C, 1 C', 5 D, 3 E | 959-3224-1 scan 23, schema en gewichtenstaat | A |
+| Vorm | gladde paal | profiel per type, 1:5 | scan 09 tot 12 | A |
+| Regenpijpen | - | gietijzer tot +2,12 (B) en +2,41 (C), daarboven zink | scan 09 tot 12; 3221 FF | A; zink B |
+| Neut onder rij 1 | - | rond, 686 mm, afgeschuinde rand | RAN F65728 en F45949, 3221 FF | B |
+| Merken | - | type en nummer in reliëf op kolom en onderstuk | scan 23 | A; kant C |
+
+**Toets.** De lijnen van het model liggen op de detailbladen (1:5) gemiddeld 0,7 tot 2,5 mm naast de paspunten, hoogstens 9 mm;
+zo krom liggen de scans zelf ook. Aantal, type en plaats komen overeen met het schema én met de gewichtenstaat. Op HUA 154648,
+RAN F65728 en F45949 vallen de kolommen van kapiteel tot voet op de foto, met de bolkopbouten op dezelfde hoeken.
+
+**Camera F65728 opnieuw geijkt.** De onderste helft van de voorste kolom lag eerst 7 px (2,5 cm) naast de foto. De camera was
+zonder kolommen geijkt en had een lensverschuiving en een kanteling die niet nodig waren. Met zeven punten en elf randen van
+drie kolommen erbij ging de afwijking op de kolommen van gemiddeld 9,6 naar 2,4 px. In de hal liep ze op van 7,6 naar 8,5 px.
+
+**Zwarte vlekken hersteld in #28 en #30.** Waar twee ijzeren platen precies in hetzelfde vlak lagen, rekende Cycles zwart:
+rechthoeken op de kastligger, de gordingen en de trekstangen. De platen liggen nu 0,3 mm uit elkaar. De correcties staan op de
+branches van die twee taken en zijn hierheen samengevoegd.
+
+**Wat de foto liet zien en de tekening niet.** Bij kolom C27 knikt de pijp vlak boven de vergaarbak naar de kolom toe (HUA 154648);
+3221 FF tekent hem recht. De knik is gebouwd. De kant is een keuze (B): aan de zuidkant van de ligger past hij het best op de foto.
+
+**Afwijkingen en open punten.** Aanname (C): de kant waar de merken staan, hun reliëf van 3 mm en de breedte van de
+trompetvormige beugel bij C. Het perron ligt nog vlak op +1,25, zodat de neuten en de onderste merken eronder zitten; dat volgt in
+#32. Niet gebouwd: voetplaten met ankers, gaatjes in de onderschacht, kruisjes op de bolkoppen en het zinkputje bij C.
+
+**Grootte.** Elk type blijft onder de 3.000 driehoeken (2.788 tot 2.944). In het
+webmodel zijn ze grover: daar komen er 40.272 driehoeken bij, van 311.575 naar 351.847. De grens van 200.000 was op `main`
+(249.827) al overschreden; dat vraagt na de perronzijde een eigen ronde. De three.js-kijker is na deze ronde nog niet geproefd.
+
+### #32 · Hoofdperron (Claude Code, 23-12-2026)
+
+Het perron was een vlakke doos tot y 30,32, zonder rand en alleen voor de hal. Nu loopt het over de volle lengte, van het overpad
+in het zuiden tot voorbij het overpad in het noorden: met afschot, kantsteen, perronmuur, hellingen aan de koppen en bestrating.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Vloer in de hal | vlak op +1,25 | +1,25 aan de gevel, +1,15 bij rij 1, +0,895 aan de rand | 3221 FF, 3217 | A |
+| Rand | y 30,32 | y 37,37 | 3221 FF, 3217 | A |
+| Langs de bijgebouwen | - | +1,15 aan de gevel, 8,73 m breed | 3221 EE | A |
+| Zuidelijk deel | - | 10,22 m breed, tonrond, +1,00 in het midden | 3221 DD | A |
+| Noordelijk deel | - | +1,02 bij de keermuur, 7,96 m breed | 3221 GG | A |
+| Koppen | - | hellingen van 8,00 m naar +0,37, dan 5,60 m (zuid) en 11,40 + 5,60 m (noord) | 3216, 3218 | A |
+| Kantsteen | - | 0,40 x 0,12 m, ronde neus, stenen van 2,50 m met tong en groef | 3221 AA, BB, CC; 3216, 3218 | A; steensoort C |
+| Perronmuur | - | 0,55 m, twee uitkragende lagen, voet 0,77 m op ÷0,54 | 3221 AA, BB | A |
+| Bestrating | effen | keperverband 0,21 x 0,0525 m; klein vierkant werk van 0,123 m tussen goot en gevel | F65728, F45949, 154648 | B; buiten de hal C |
+| Grond onder de sporen | op straathoogte | ÷0,13, met het land tot aan de keermuur | 3221, 3218, 3222 | C |
+
+**Toets.** De doorsneden AA, DD, EE, FF en GG liggen op blad 3221, met paspunten die gemiddeld 2 tot 14 mm en hoogstens 43 mm
+schelen. Op de plattegronden (1:200) vallen randen, voegen, hellingen en hoeken op de lijnen van 3216, 3217 en 3218; de paspunten
+schelen gemiddeld 2 tot 3,5 cm. Bij 3218 leek de noordkop eerst 0,1 tot 0,2 m te ver naar het spoor te liggen. De spooras op hetzelfde
+blad liet zien dat het papier daar buigt: tot x 185 loopt hij recht, daarna zakt hij 5,8 px. Die knik zit nu in de passing.
+
+**De vloer bij de gevel ligt op de foto's lager.** FF schrijft +1,25. Op F65728 en F45949 ligt de voet van de gevel op ongeveer
++1,07 tot +1,15, en ook blad 3206 tekent de vloer verder onder de leeuwenconsoles dan FF. De ijking verklaart het niet: hoog op
+dezelfde gevel wijkt het model 2 tot 5 cm af, de andere kant op. Het model houdt het geschreven peil aan. De metingen staan in
+het dossier van C2.
+
+**Afwijkingen en open punten.** Aanname (C): steensoort en kleur, het verband buiten de hal, de hoogte van de vloer in de
+doorgangen naast de bijgebouwen, en het land achter de keermuur. De vloer is nog dicht op de plek van de tunneltrap en de lift
+(#34). Langs de vrije kanten staat een gladde wand tot de keermuren er zijn (#36). De ballast is nog een effen vlak (#33). Niet
+gebouwd: de holle ruimte in de perronmuur, de zinkputjes en de riolering.
+
+**Andere bestanden.** `materialen.py` kreeg het keperverband. `omgeving/plein.py` legt de grond achter het station lager en trekt
+haar door tot voorbij het perron. `middenperron.py` begint iets dieper, anders zweeft het. In `uitvoer.py` volgt de grond rond het
+webmodel die hoogte; de perronzijde heeft geen spiegelbeeld meer in de plassen, want delen onder straathoogte klapten daar omhoog.
+
+**Grootte.** Het perron telt 4.192 driehoeken, met een budget van 5.000. Het webmodel daalt van 351.847 naar ongeveer 279.300
+driehoeken, omdat de perronzijde niet meer wordt gespiegeld. Dat is nog boven de grens van 200.000; op `main` waren het er 249.827.
+
+### #33 · Sporen (Claude Code, 23-12-2026)
+
+Er lag niets tussen de perrons. Nu liggen er vijf doorgaande sporen en twee korte sporen aan de landkant, met wissels, overpaden,
+waterkranen en wissellantaarns.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Sporen 1 tot 5 | y 38,95 / 43,45 / 47,95 / 67,05 / 71,05 | gelijk | 3216, 3217, 3221 | A |
+| "As van den spoorweg" | y 71,05, als spoor | y 69,05: een meetlijn midden tussen spoor 4 en 5 | 3216, 3217 | A |
+| Wissels | - | twee verbindingen tussen spoor 1, 2 en 3, kruiswissel 4-5, aftak en Engels wissel in het zuiden, 1:9 | 3216, 3217, 3350 | A; boog B |
+| Overloop noordkop | - | spoor 1-2, x 191 tot 231,5 | plan 1919 | B |
+| Landsporen | "ook een spoor" | y 25,57 en 21,07, tot de loods op x −124 | 3221 DD, 3216, 809779 | A/B |
+| Spoorstaaf en ligger | - | 0,142 m op liggers van 2,60 x 0,25 x 0,14 m, om de 0,78 m | 3221, 809779 | A; NP46 C |
+| Waterkranen | twee op blad 1, twee op blad 3 | drie: één van 3216, één van 3218 en één van 1902 | 3216, 3218, 3350, 809779 | A; vorm C |
+| Wissellantaarns | - | dertien | 3216, 3217 | A; vorm C |
+
+**Toets.** De sporen zijn op de drie bladen 1:200 gelegd met de kolommen van beide perrons als paspunten, dus zonder de sporen zelf
+(gemiddelde restfout 3,0 tot 3,6 cm). De hartlijnen vallen midden tussen de spoorstaven, en de puntstukken, tongen, kranen, putten en
+overpaden op hun tekens. Alleen op 3218 voorbij x 185 kwam spoor 1 erbij als paspunt, omdat het papier daar buigt; spoor 2 en 3 zijn
+er de toets. Op 3221 DD en FF vallen spoorstaaf en ligger op de doorsnede. Op luchtfoto 809779 valt de kraan van 1902 op de foto, met
+uitlegger, kop en lantaarn.
+
+**Wat er na de tekeningen veranderde.** De luchtfoto van 1930-1940 en de sporenplannen van 1902 en 1919 sturen op vier punten bij: de
+kraan van 3218 op x 109,7 is weg, die van 1902 op x −144 staat er, bij de noordkop ligt een extra overloop, en de landsporen eindigen
+bij een loods die later is gebouwd.
+
+**Afwijkingen en open punten.** 3221 tekent de ballast bol tot peil; op de foto's liggen de liggers vrij, dus ligt hij in het spoor
+lager. Aanname (C): profiel, naden, kleur, houten overpaden, keien voor de koppen, en de vorm van kraan en lantaarn (foto's van elders,
+1932 en 1948). De letterborden bij de wissels zijn niet gebouwd. Het zuidelijke overpad ligt nog waar 3216 het tekent;
+na 1902 is het met de perronkoppen verlengd en ca. 21 m verlegd. Dat is een beslispunt, het staat in het dossier. De loods en het
+emplacement voorbij spoor 5 hebben nog geen issue.
+
+**Andere bestanden.** `materialen.py` kreeg grind en dwarsliggers. In `perron.py` geldt de bestrating nu ook voor de twee vlakken
+bij de overpaden, en is de voeg tussen de kantstenen dicht aan de vloerkant: daar viel licht door. `gebouw.toml`: de grond onder de
+ballast ligt op ÷0,32 in plaats van ÷0,13. `hulp/perron_scans.toml` kreeg vijf bladen.
+
+**Grootte.** De sporen tellen 33.127 unieke driehoeken, met een budget van 30.000: 30.381 vast, en een spoorvak (1.132, 101 keer),
+een waterkraan (1.440, drie keer) en een wissellantaarn (174, dertien keer) als instantie. Het webmodel telt nu ongeveer 271.400
+driehoeken; na #32 waren het er 279.300. Dat is nog boven de grens van 200.000; op `main` waren het er 249.827.
+
+### #34 · Tunnel en toegang (Claude Code, 23-12-2026)
+
+De tunneltoegang ontbrak. Nu ligt er een open bak van 43,29 m langs kolomrij 1, met helling, zijtrap, trap, tegelwanden en een hek
+eromheen, en lopen de personentunnel en de bagagetunnel onder de sporen door tot het middenperron.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Helling | "helling met trappen" | 12 cm per meter, met twee vlakke stukken van 3,00 m op ÷0,425 en ÷1,725; het getrapte profiel op AB is de plint | 3219 AB, 3220 KK | A |
+| Zijtrap | open vraag | x −28,17 tot −25,17, 9 optreden, komt uit op het eerste vlakke stuk | 3220 FF | A |
+| Grote trap | - | 10 en 9 optreden met een bordes op ÷0,56, dan vier treden haaks naar ÷2,85 | 3220 LL, MM | A |
+| Dekplaat | +1,194 | +1,22, 0,173 m dik; +1,194 is de vloer boven de overdekking | 3219 CC-EE | A |
+| Hek | "cirkels en spitsbogen, 0,7 m" | 1,12 m hoog, smeedijzer: halve ringen en schuine strippen om een rechthoek | 959-3200, ware grootte | A |
+| Postamenten met makelaar | om de 10 m | de kolommen van rij 1, afgebroken getekend | 3219 AB, DD | A |
+| Tegels | ruitpatroon, of ramen | witte tegels, diagonaal 0,2195 m, met een rij langs de randen | 3220 DD, 154648 | A; kleur C |
+| Gegoten ramen | in de wanden | in de perronmuur boven de tunnels | 959-3195, 3220 MM | A |
+| Bagagetunnel | - | x 5,50 tot 12,00, onder de sporen tot 9,00; hekdeur en glasraam in de tussenmuur, liftopening 6,43 x 1,85 m | 3217, 3219, 959-3198 | A; plateau C |
+
+**Toets.** 23 uitsneden van 3219, 3220, 3195, 3198 en 3224-1 met het model eroverheen. Restfout van de paspunten: 1 tot 4 mm op de
+bladen 1:20 en groter, 3 tot 22 mm op 1:50 en 1:100, 34 mm op de plattegrond (het papier is daar vervormd). Het hek is los naast
+959-3200 gelegd, op ware grootte: binnen 1 mm, met de klinkbouten, de gevorkte voet en het profiel van de leuning. Het tegelpatroon is
+gerenderd en over DD, FF en MM gelegd: de ruiten vallen op DD (1:20) samen. Op MM (1:50) schuiven ze naar links een halve ruit weg,
+daar is met de hand gerasterd. Op F65728 (1894) en 154648 (1918-1923) vallen hek, dekplaten, trappen en kap op de foto; de camera's
+zijn met punten op de tunneltoegang geijkt.
+
+**Foto tegen tekening.** De landkant van de grote trap ligt op 154648 0,13 tot 0,16 m dichter bij de gevel dan op 3219; de tekening is
+aangehouden. De leuning loopt op de foto en op de plattegrond met een halve bocht door in het hek, LL en BA tekenen een recht eind; de
+foto is aangehouden. De lichtkap tussen spoor 2 en 3 (3217) staat op luchtfoto 809779 niet meer: daar ligt ballast. Hij is niet
+gebouwd.
+
+**Afwijkingen en open punten.** Aanname (C): klinkers op de helling, tegels en plint onder de sporen, bakstenen wanden in de
+bagagetunnel, het plateau van de lift, de kleur van de tegels en de overgang tussen de vloer op +1,15 en +1,194. De vakken van het hek
+zijn geteld, niet gemeten. Het raam "In den Tunneltoegang" op 959-3195 heeft geen plek op 3219 of 3220. Reclame, affiches en borden
+zijn niet gebouwd: ze zijn van 1918-1923, niet van het peiljaar. Bij kolom −35 is de uitbouw van de dekplaat weggelaten; de
+plattegrond tekent hem, AB en DD niet.
+
+**Andere bestanden.** Nieuw: `hek.py` en `hekdeur.py`. `perron.py`: opening in vloer en perronmuur. `plein.py`: geen grond meer boven
+de bak en de tunnels, die sloot hem af. `materialen.py`: wandtegels en klinkers op de helling. `ijkpunten.py`, `over_scan.py`,
+`perron_scans.toml`: toets. `gebouw.toml`: maten en twee geijkte camera's.
+
+**Grootte.** De tunneltoegang telt ongeveer 38.800 unieke driehoeken, met een budget van 30.000: 21.100 voor de bak, de trappen en de
+tunnels, de rest voor het hek, de hekdeur en de ramen. Van het hek staan 264 vakken en 273 stijlen als instantie. Het webmodel telt nu
+278.976 driehoeken; na #33 waren het er 271.388. Dat is nog boven de grens van 200.000; op `main` waren het er 249.827.
+
+### #36 · Keermuren en hekken (Claude Code, 23-12-2026)
+
+Aan de uiteinden van het hoofdperron hield het perron op zonder muur of hek. Nu staan er de keermuur met het siersmeedijzeren hek aan
+de zuidkant, een dwarsmuur met poort naar het douanegebouw, de muur onder de stijlen van de lage kap, en de noordelijke keermuur met
+het spijlenhek dat met de helling meeloopt.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Keermuur zuid | "ca. 72,6 m", ligging open | 72,567 m, hart van het hek op x −101,375; treden van 0,18 m van +1,26 naar +0,36 | 3222, 3216 | A |
+| Laag en hoog hek | open vraag | 11 vakken hoog naast het perron, 36 vakken laag | 3222 | A |
+| Poort | open vraag | in de dwarsmuur op y 8,545; stijlen 3,054 m hart op hart | 3216, 3224 | A; plaats B |
+| Spijlen | steek 105 en 123 mm | 13 en 11 per vak van 1,495 m, om en om gedraaid en met lelie | 3223 | A |
+| Keermuur noord | "ca. 41,4 m" | 41,308 m vanaf x 185, onder 4,87 graden, van +1,00 naar +0,10 | 3222, 3218 | A |
+| Spijlenhek | open vraag | 1,10 m hoog, 21 stijlen om de 2,00 m, 10 spijlen per vak | 3222 | A |
+| Derde muur op 3222 | open vraag | de keermuur onder de stijlen van de lage kap, 73,025 m, met steunberen aan de landkant | 3222, 3221 GG | A |
+
+**Toets.** Acht uitsneden van 3223 en zes van 3224 (1:5): restfout van de paspunten gemiddeld ruim 1 mm. Regels, spijlen, lelies,
+krullen, klinkbouten, kruisen, slot en schampsteen vallen op de lijnen. Vijftien uitsneden van 3222 (1:100, 1:50 en 1:20): de muren en
+stijlen liggen op de lijnen, op 1:100 tot 20 mm ernaast; bij de muur onder de lage kap tot 71 mm, want daar zijn de stukken van
+10,00 m op het blad ongelijk getekend en is het maatcijfer gevolgd. Op de luchtfoto (HUA 809779) liggen poort en restant ca. 0,8 m naast het
+model, op die van 1936 ca. 1,2 tot 1,5 m de andere kant op; de tekening is aangehouden.
+
+**Wat er na de tekeningen veranderde.** Op beide luchtfoto's is de zuidelijke muur doorbroken: tussen de dwarsmuur en y 1,07 loopt een
+rijweg, en voorbij y −10,9 staat een loods over de lijn. Het model toont die toestand: 11 vakken hoog hek naast het perron, 8 vakken
+laag hek op het restant. Met `toestand = "tekening"` in `gebouw.toml` staat de hele muur er, zoals ontworpen.
+
+**Tegenstrijdig op de bladen.** 3224 tekent de regels van de poort in het aanzicht tegen de draaistijl en in doorsnede aa in het vlak
+van de vaste stijl; het aanzicht is gevolgd. Hetzelfde blad noemt de linkervleugel "Noordelijk", op 3216 ligt links het zuiden. De voet
+van de poortschoor staat op het maatcijfer 700, getekend is hij 40 mm korter.
+
+**Afwijkingen en open punten.** Aanname (C): kleur, voegen van de deksteen, dikte van de stijlen van het spijlenhek, en de oprit voor
+de poort. De deksteen daalt 3 procent naar het plein, de straat dus ook; het plein in het model is vlak. De ijzeren krammen en
+ankerbouten van 3222 en het metselwerk onder de vloer zijn niet gebouwd. Nog geen issue: de loods, een gebouw met plat dak tegen de
+keermuur (jaren '30), en een tweede poort en muur bij het machinegebouw (3218).
+
+**Andere bestanden.** Nieuw: `sierhek.py`. `perron.py`: metselverband op de keermuren. `materialen.py`: geen plassen meer op een
+helling. `gebouw.toml`: maten, en de vloer en de grond tegen de muren aan. `hulp/perron_scans.toml` kreeg twaalf bladen.
+
+**Grootte.** Keermuren en hekken tellen ongeveer 35.700 unieke driehoeken, met een budget van 25.000. Een vak hoog hek is 8.770, een
+vak laag hek 5.586 en een poortvleugel 8.504; het meeste zit in de harten, de gedraaide spijlen en de lelies. Ze staan als instantie.
+Het webmodel telt nu 286.408 driehoeken; na #34 waren het er 278.976. Dat is nog boven de grens van 200.000; op `main` waren het er
+249.827.
+
+### #35 · Middenperron (Claude Code, 23-12-2026)
+
+Het middenperron was een blok met een glad dak. Nu staat er de kap van bestek 1014 over 340 m: 35 vakwerkspanten op gietijzeren
+kolommen, langsliggers met glas in een ruitpatroon, luifels, goten met beugels en de versierde koppen. Eronder liggen de vloer met de
+trap, de twee hellingen, de lichtopeningen, de hekken en de vijf gebouwtjes, en de rest van de tunnel tot onder het perron.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Spant | "vakwerkboog" | straal 9,11 / 8,91 / 8,71 m, trekstang op +6,40, 35 stuks om de 10,00 m | 959-3348-1 scan 02-04 | A |
+| Glas in het dak | open vraag | nee, alleen golfplaat; het glas zit in de langsliggers (ruiten van 350 mm onder 45 graden) | scan 07, 10, 11 | A |
+| Gootbeugels, windverband, uitzetting | - | 408 beugels C en 408 D; diagonalen in tien vakken; beweegbare gordingen op 110 en 230 m | scan 05, 06, 10 | A |
+| Kolommen met afvoer | "kolom I en II" | 18 van de 70, met hun nummers | scan 02 | A |
+| Versiering van de koppen | - | boogrand met tanden, rol en zes schilden; versierde luifeleinden | scan 12, RAN 58081 | A |
+| Perron | 15,94 m breed, +1,00 | de landkant ligt 0,1 tot 0,15 m anders dan op 3217: het maatcijfer van 3199 is gevolgd | 3199, 3216-3218 | A |
+| Gebouwtje "zonder naam" | open vraag | een lichtopening boven de tunnel, 2,99 x 4,24 m | 3199 | A |
+| "Aanbouw" van de dienstlokalen | open vraag | ook een lichtopening | 3217, sporenkaart 1919 | B |
+| Dienstlokalen | vorm open | in het peiljaar vervangen door seinhuis P, met een hokje "Plaatskaarten" bij de trap | sporenkaart 1919, kaart 1946 | B; gevels C |
+| Wachtverblijf 3e klasse | gevel onbekend | baksteen met lisenen, rondboogvensters, banden van lichte steen | RAN 2112764332 (1989) | B |
+
+**Toets.** Zestien uitsneden van de detailbladen met het model eroverheen: gemiddeld 0,1 tot 4,1 mm, hoogstens 10,2 mm (het blad van
+de luifelversiering). Plattegronden 1:200: gemiddeld 33 tot 36 mm; de bladen van 3199 (1:40) 1,3 tot 6,3 mm. Vier foto's met een
+geijkte camera: de zuidkop van voren (RAN 58081, 2,9 px van 1710), de binnenkant naar het zuiden (HUA 169136, 1,7 px van 708), de
+gevel van het wachtverblijf (RAN 2112764332, 2,5 px van 3108), en de luchtfoto HUA 809779, waar de kap over de volle lengte en met
+beide koppen samenvalt.
+
+**Een bron die niet klopt.** HUA 154650 (1945) heeft als bijschrift het middenperron van Nijmegen, en stond zo ook in onze
+dossiers. De foto toont een vlakke kap op stalen stijlen, zonder boog, lichtband of gietijzeren kolommen, terwijl de kap van bestek
+1014 er rond 1960 en in 1989 nog stond. De verwijzingen zijn aangepast. Er was niets op gemeten.
+
+**Oudere foto dan gedacht.** De prentbriefkaart RAN 58081 is van 1915, maar toont nog het tijdelijke douanegebouw onder de kap. In
+1902 staat dat niet meer op 959-3350. De opname is dus van voor 1902.
+
+**Afwijkingen en open punten.** Aanname (C): keperverband van de bestrating, dekplaten op +1,07, tegels en plafonds in de gang, de
+gladde platen aan de einden van de hellingen, de hoogte van de leuning, de gevels van seinhuis P, hokje en privaatgebouw, deuren,
+daken en kleuren. De lichte langsbalken op 169136 staan niet in het bestek en zijn van later: niet gebouwd. De "Draagligger onder de
+Sporen" op scan 09 hoort bij de tunnel (C4). Klinknagels en de sleufgaten van de beweegbare langsligger ontbreken. Het plan van na
+1902 verlengt het perron aan de zuidkant; het model volgt 3216.
+
+**Andere bestanden.** Nieuw: `middenkap.py`, `middenkap_sier.py`, `middenvloer.py` en `middengebouwtjes.py`. De kap gebruikt de
+vormen van het hoofdperron, dus `hoge_kap.py`, `lage_kap.py`, `lichtband.py`, `kolommen.py`, `staal.py`, `hek.py`, `tunnel.py` en
+`perron.py` zijn uitgebreid. Daarbij zijn de luifelgordingen van het hoofdperron verbeterd: de knopen op 182 mm en de koppen op 10 mm
+van het hart, zoals 3224-1 scan 22 ze geeft. `gebouw.toml`: maten, geijkte camera's, en de bronnen van de sporen. `materialen.py`,
+`ijkpunten.py`, `over_scan.py`, `over_foto.py`, `zoek_camera.py` en `perron_scans.toml`: toets.
+
+**Grootte.** Het volledige model telt voor C5 114.564 unieke driehoeken; veel ervan staat er vaker, zoals 68 keer dezelfde
+langsligger. In het webmodel zou dat elke keer meetellen, dus daar is een staaf of strip een enkel vlak, met minder klein werk. Dat
+geldt ook voor het hoofdperron. Het middenperron komt zo in het web op naar schatting 58.000 driehoeken; het budget was 60.000. Het
+hele webmodel telt er 320.822 (na #36 286.408, `main` 249.827) en zit daarmee nog verder boven de grens van 200.000. De ruiten in de
+lichtband zijn in het web platte strips: van dichtbij te zien, schuin langs de kap vallen ze weg.
+
+### #27 · Consoles, gootbeugels en lampen in de hal (Claude Code, 23-12-2026)
+
+De losse punten van de overkapping die geen eigen issue hebben: C1.2, C1.6, C1.7 en C1.8. Onder elk spant van de hoge kap staat nu
+een natuurstenen console in de vorm van een zittende leeuw, aan de goot aan de spoorkant hangen de 57 beugels met lelie en krul, en in
+de hal hangen drie bollampen.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Consoles | "om de 5 of om de 10 m?", "natuursteen of gietijzer?" | elf, een per spant om de 10,00 m, licht natuursteen | 3217, 3206, RAN F45949 en F65728 | A |
+| Vorm | "leeuw of masker" | een zittende leeuw met manen, dekkleed met koord en franje, vier poten, band, schaal en knop | 3221 FF, F45949, F65728, foto van 2011 | B |
+| Achterplaat | niet genoemd | natuursteen, 0,44 m breed, van +4,40 tot +6,00 | foto van 2011, F45949, F65728 | B |
+| Bovenvoorgoot | plaats open | de goot van de hoge kap aan de spoorkant: 3221 FF tekent daar de krul | 3224-1 scan 07, 3221 FF | A |
+| Beugels | "57 stuks" | 280 x 286 mm, om de 2,00 m | scan 07 (1:2) | A; verdeling C |
+| Lampen | "bol aan lange stang" | bol ⌀ 0,42 m met schijf en huis, bij x −35, 5 en 45 | HUA 154648, F65728 | B; derde lamp C |
+| Kleur van het ijzer | donkergroen (C) | ongewijzigd: er is geen bron met kleur | - | C |
+
+**Toets.** Console op 3221 FF: paspunten gemiddeld 5,4 mm, hoogstens 10,9; de lijn valt erop. Op doorsnede GH (3209) liggen kop en krul
+3 tot 4 cm anders dan op FF; FF is aangehouden, daar staat het peil bij. Beugel op scan 07: paspunten 0,3 mm. De krullen onderaan waren
+eerst rechte rolletjes die 35 mm te ver naar binnen doorliepen. Nu loopt de strip zoals getekend naar voren en omhoog, wordt hij smaller
+en gaat hij van 6 naar 2 mm dik; ook bij het middenperron (#35), met de zijkant van 3348-1 scan 10. Foto's F45949 en F65728:
+lijst, dekplaat, krul, manen, kraag, poten, band en schaal vallen op de foto. De twee lampen vallen op 154648 op de foto.
+
+**De leeuw naar de steen.** De consoles bestaan nog. Op Wikimedia Commons staan twee foto's van dichtbij, van Willem Nabuurs (2011) en
+van FakirNL (2020). De leeuw van 2011 heeft dezelfde onderdelen als die op de foto's van 1894 en 1895; die van 2020 heeft een ander blad
+en een dubbele franje, dus de leeuwen waren niet gelijk. De camera van de foto van 2011 is teruggerekend met de hoogten van FF (ca. 8 mm
+nauwkeurig). Daarna zijn de omtrek van het lijf, het koord, de franje en de band op die foto gemeten, en de lokken, de groeven en de
+lijn in het dekkleed een voor een overgetrokken (`leeuw_lokken.py`). De eerste versie, vrij geboetseerd naar de foto's van 1894 en 1895,
+is daarmee vervangen: wat daar een kraag leek, is de franje van een kleed. Waar steen en FF verschillen is de steen gevolgd: het blad
+onder de dekplaat steekt 0,67 m uit in plaats van 0,58, en het koord ligt 4 cm verder naar voren.
+
+**Camera's opnieuw geijkt.** De ijkpunten op de voet van de spanten lagen op een rand die op de foto niet scherp te zien is. Ze liggen nu
+waar het ijzer in de lijst van de console verdwijnt, en F45949 heeft vijf punten op de kolommen erbij. F65728 ging van gemiddeld 8,4 naar
+5,2 px (van 3204), F45949 staat op 4,3 px (van 3084). Kolommen, lage kap en tunneltoegang uit de eerdere issues vallen nog steeds op de
+foto. De vloer bij de gevel is opnieuw gemeten: +1,11 tot +1,20, dus 5 tot 14 cm onder het geschreven +1,25 (was 10 tot
+15; zie [C2](boom/C_perron/C2_hoofdperron/README.md)).
+
+**Eerste foto van seinhuis P.** Bij het zoeken naar lampen kwam RAN 2167896695 boven water: spoorpersoneel voor een ereboog, 26 september
+1913, publiek domein. Hij stond in de bronnenlijst als foto van de hoge kap, maar toont het middenperron van opzij. Met een geijkte camera
+(1,7 px, hoogstens 3 cm op 48 m) vallen kap, lichtband, gootbeugels, luifel, hek, perronrand, spoorstaven en kruiswissel uit #30, #33 en #35
+op de foto. Links staat seinhuis P. De aangenomen gevels daarvan zijn vervangen door wat er te zien is:
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Ouderdom seinhuis P | tussen 1902 en 1919 | stond er op 26-9-1913 al | RAN 2167896695 | A |
+| Omtrek | 4,89 x 7,40 m, schuine hoek 1,05 m | 4,89 x 7,78 m, schuine hoek 0,92 m langs beide assen | 3217, foto 1913 | B |
+| Puien | een breed raam (C) | in de lange gevel twee puien van 0,85 m, in elke schuine kant een van 0,97 m: dicht paneel, regel, lichte onderruiten, glas | foto 1913 | B; kanten uit het zicht C |
+| Dekplaten middenperron | +1,07 (C) | ongewijzigd, getoetst | foto 1913 | B |
+
+Twee valkuilen bij het ijken van deze foto. De spanten staan om de 10 m, dus een camera die een veelvoud daarvan verschoven staat past even
+goed; de eerste poging zat er 30 m naast. De kruiswissel legt de plaats vast. En de afdruk is in de hoogte 2,5% uitgerekt: zonder die
+correctie leken sporen, hek en perron 0,14 m te laag te liggen. `zoek_camera.py` en `over_foto.py` kennen daarvoor nu `hoogteschaal`, en
+`ijklijnen` voor een punt op een spoorstaaf of perronrand.
+
+**Afwijkingen en open punten.** De vloer van het middenperron ligt op de foto van 1913 bij de kolommen op ca. +1,02, getekend is +0,93: de
+tekening is gevolgd. Aanname (C): de flank van de leeuw die niet op de
+foto staat (spiegelbeeld), elf gelijke leeuwen, de natuurstenen lijst boven +6,006, de verdeling van de
+gootbeugels, de derde lamp, en draad en haak van de lampen. De dekplaat steekt op de foto's ca. 3 cm minder uit dan op FF: de tekening is
+gevolgd. Voor de verlichting in 1935-1939 is geen foto: het model toont de bol van 1918-1923. De vlakke kap van februari 1944 (RAN GN166)
+zit er als keuze in (`soort = "kap"`). De vierkante lantaarns onder de lage kap (1894) zijn niet gebouwd. De aansluiting van de hoge kap
+op de kopgevels van de bijgebouwen (WC8) wacht op deel D (inmiddels gecontroleerd, zie #36 en #32).
+
+**Andere bestanden.** Nieuw: `console.py`, `leeuw.py`, `leeuw_lokken.py`, `beeldhouw.py`, `gootbeugel.py` en `lampen.py`. De beugel is verhuisd uit `middenkap.py`; het
+middenperron gebruikt dezelfde code. Daarbij zijn de omgekeerde vlakken van de strip gekeerd. `gebouw.toml`: `[bouwdeel.kappen.console]`,
+`.goot.beugel`, `.lamp`, seinhuis P en drie standpunten. `middengebouwtjes.py`: de puien van seinhuis P. `ijkpunten.py`, `hoge_kap.py`,
+`perron_scans.toml`, `zoek_camera.py` en `over_foto.py`: ijkpunten, aanroep en toets. `lage_kap.py`: de zes stenen wandconsoles aan de
+noordkant zijn weg, want deel D bouwt ze nu zelf (D2 en D3.1); de ijzeren liggers blijven.
+
+**Grootte.** Een console telt 116.055 driehoeken, een beugel 492, een lamp 1.600; elk is één gedeelde vorm. In het
+webmodel telt een console 139 driehoeken. Webproef: 320.985 driehoeken (na #35 320.822), waarvan de perronzijde 110.162. De grens van
+200.000 was al ruim overschreden; dit onderdeel voegt er 163 aan toe.
+
+### #36 en #32 · Poort bij het machinegebouw en de hoogte van het hoofdperron (Claude Code, 23-12-2026)
+
+Vervolg op #36 en #32: wat daar aan de noordkant was blijven liggen. Bij het machinegebouw staan nu de tweede poort, de gebogen muur met
+sierhek en het erf met zijn muurtje. De doorgang naar het perron is een helling. En het hoofdperron ligt langs de gevel 10 cm lager.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Poort en muur bij het machinegebouw | "Niet gebouwd" | gebouwd, zie [C6.4](boom/C_perron/C6_keermuren_en_hekken/C6.4_noordelijke_poort.md) | 959-3218, 3201 | A |
+| Plaats van de poort | y 3 tot 7 | hart op y 6,08 (tekening) en 4,20 (peiljaar) | 3218; HUA 809779 | A; B |
+| Hek op de gebogen muur | - | laag sierhek, stond er in de jaren dertig | RAN F58063 | A |
+| Deksteen | - | drie treden: +0,90, +0,72, +0,54 | einde uit twee foto's | B; verdeling C |
+| Drempel in beide poorten | niet genoemd | rollaag met een blok hardsteen voor de grendelstang | 3216, 3218 | A |
+| Straat bij de poort | vlak | loopt op naar +0,70 bij de poort en +0,80 tot +0,90 aan de gevels | 3213, 3215, 809779 | B; verloop C |
+| Doorgang naast het ketelgebouw | vloer met een stoep bij y 12 | helling van +1,15 naar +0,90 (zuid) en +0,85 (noord), geen stoep | 3213, 3215 | B |
+| Vloer hoofdperron aan de gevel | +1,25 | +1,15 | RAN F65728 en F45949 | B |
+| Plafond van de tunnels onder de sporen | vlak metselwerk (C) | zestien geklonken liggers met troggen ertussen | 959-3348-1 scan 09 (1:5) | A; afstand C |
+
+**Het geschreven +1,25 is bewust niet gevolgd.** 3221 FF schrijft +1,25 aan de perrongevel, en 3202 ook. Op twee foto's van 1894 en 1895,
+elk met een eigen camera, ligt de voet van de gevel op +1,11 tot +1,20. Het model volgt de foto's: 0,60 m boven het trottoir. Dat de
+eigenaar daarvoor koos (23-12-2026), is doorgegeven door de agentsessie die het hem vroeg, met de maten van de tekeningen erbij. Alleen
+de vloer tussen de gevel en kolomrij 1 is gezakt; `peil_z_m`, kap, kolommen, perronrand, sporen en middenperron zijn gelijk gebleven. Ook
+de geschreven peilen rond de tunneltrap (+1,194 en +1,16) staan er nog; de vloer loopt daar 1 tot 4 cm naar op.
+
+**Meetfout in 0.1.4 hersteld.** Van doorsnede GH (959-3209) stond in het dossier dat het perron 0,39 m boven het plein ligt. Die scan staat
+1,0 tot 1,4 graden scheef. Rechtgezet is het 0,69 tot 0,80 m, en ligt de vloer van de vleugel gelijk met het perron. GH steunt dus het
+geschreven +1,25 en niet een laag perron; de keuze voor +1,15 rust alleen op de foto's.
+
+**De ligger onder de sporen (C4, #34).** Bij het middenperron bleef een blad liggen: de "Draagligger onder de Sporen". Hij is 10,50 m lang.
+Dat is 0,50 m oplegging, de personentunnel van 5,00 m, de muur van 1,00 m, de bagagetunnel van 3,50 m en weer 0,50 m. Waar hij oplegt zijn de
+nagelkoppen verzonken. Dat bevestigt de breedte van de bagagetunnel, die alleen op 3217 (1:200) stond. De nagels tellen op tot 10,50 m en
+liggen gemiddeld 1,0 mm van de tekening. In het webmodel blijft dit plafond vlak.
+
+**Toets.** 3218: poort, bocht, deksteen, koppen en hoekstenen vallen op de lijnen. Bij de eerste overlay lagen drie stukken van de muur
+langs het erf 3 tot 11 cm te ver naar buiten; de knikpunten zijn daarna uit dwarsprofielen op de scan bepaald. 809779: met een
+plaatselijke correctie van de camera (2,0 en −5,3 px, gemeten aan het machinegebouw) vallen de schampstenen, de bocht en het einde van de
+muur op de foto. Vloer: op F65728 en F45949 valt de voet van de gevel op de lijn. Het hele hoofdperron is om de 2 cm afgetast op
+gaten; er was er een, rond de neut van kolom −15 (uit #34), en die is dicht.
+
+**Afwijkingen en open punten.** Op 3218 staat het machinegebouw 0,32 m noordelijker en 0,38 m dichter bij het spoor dan op 3215; de muur is
+met het gebouw verschoven. Aanname (C): het hekje tussen het muurtje en de poort, het spijlenhek op de muur langs het erf en de ligging
+daarvan in het peiljaar, en de vorm van de glooiing. Een boom van de bosstrook staat in het peiljaar net binnen het erf.
+
+**Samengevoegd met `main`.** De bijgebouwen van deel D en het spoor van de M.B.S. (E4) staan nu naast de perronzijde. Het machinegebouw sluit
+aan op poort, muurtje en erf. Conflicten in `LOGBOEK.md` en `bouw.py`: beide kanten bewaard. Het douane- en het bestelgoederengebouw rekenden nog met
+een perron op 0,70 m; hun deuren, pompen en de drinkfontein staan nu ook op 0,60 m.
+
+**De hal eindigt tegen het bestelgoederengebouw (WC8, #27).** Met deel D erbij valt de eindmuur op HUA 154648 (1918-1923): bogen, drielichten, de drie
+smalle ramen in de top en de lamp. Twee verschillen in de muur zelf zijn gemeld bij #64: de deuren hebben hoge, smalle ruiten, en in de bogen onderin zijn
+drie lichte blokken te zien waar het model er vijf heeft, plus twee aanzetstenen.
+
+**De kijker op de telefoon.** `--three` nam de volle perronzijde mee: 4,0 miljoen driehoeken, tegen 0,65 miljoen toegestaan in de lichte
+versie. Hij krijgt nu dezelfde lichte bouw als het webmodel. Ook zonder de perronzijde was die versie te zwaar aan texturen; dat is hier meteen
+opgelost. Zie ronde 6 in `three/LOGBOEK_THREE.md`.
+
+**Kleine herstellingen.** De muurpijler boven elke console was van onderen open (#27). Schuin metselwerk, zoals bij seinhuis P (#35), volgt nu de
+oplossing uit #47 voor de torens; het aparte materiaal daarvoor is weg.
+
+**Andere bestanden.** Nieuw: `perron/noordpoort.py` en `omgeving/glooiing.py`. `omgeving/__init__.py`: aanroep van de glooiing.
+`keermuren.py`: aanroep, en de overgang bij een sprong als eigen functie. `perron.py`: de stenen van een rollaag liggen dwars op de muur, ook als
+die schuin loopt. `gebouw.toml`: `[bouwdeel.keermuren.machine]`, `[omgeving.glooiing]`, de vloer, `perron_hoogte_m` en de rand van het
+terrein in `[[omgeving.straten.blok]]` en `[bouwdeel.tunnel.plafond.ligger]`. `tunnel.py`: het plafond onder de sporen en de nagelkoppen. `over_foto.py`: optie `schuif` voor een plaatselijke correctie. Dossiers 0.1, 0.2, C, C2, C4, C5.2 en C6.
+
+**Grootte.** Webproef: 324.664 driehoeken (na #27 320.985), waarvan de perronzijde 114.436. De grens van 200.000 was al overschreden; dit
+voegt er 3.679 aan toe.
+
+**Reparatie bij het samenvoegen (review-agent, 23-12-2026).** De vloer van de hal loopt nu ook onder de gevel van het douanegebouw door, zoals bij het
+bestelgoederengebouw. De deuren liggen daar iets terug, en tussen de vloer en de dorpels zat een kier van ongeveer 10 cm. In de open doorgang van beide
+gevels lag de bakstenen drempel op precies dezelfde hoogte als de perronvloer; hij ligt nu 2 cm lager, gelijk met de vloer van het portaal erachter.
