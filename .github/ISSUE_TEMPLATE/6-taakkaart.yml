@@ -67,6 +67,7 @@ body:
     id: budget
     attributes:
       label: Budget voor de webversie
+      description: Alleen voor de webversie. Het volledige model heeft geen maximum; laat daar geen detail weg.
       placeholder: "Bijvoorbeeld hoogstens 2.000 driehoeken; detail in de textuur, herhaalde delen als instantie"
   - type: textarea
     id: klaar
