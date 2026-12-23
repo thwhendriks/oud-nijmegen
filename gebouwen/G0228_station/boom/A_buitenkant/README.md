@@ -69,7 +69,7 @@ wiens bevindingen hier zijn verwerkt en als zodanig zijn aangeduid).
 | A8.4 | Noordelijke eindgevel (nieuw) | [dossier](A8_noordelijk_hoekgebouw/A8.4_eindgevel_noord.md) | gedaan (#89), wacht op F1, F4, F6 |
 | A8.5 | Dak (nieuw) | [dossier](A8_noordelijk_hoekgebouw/A8.5_dak.md) | als A7.6 |
 | A9 | Perrongevel | [dossier](A9_perrongevel/README.md) | wijkt af |
-| A9.1 | Benedenzone | [dossier](A9_perrongevel/A9.1_benedenzone.md) | wijkt af |
+| A9.1 | Benedenzone | [dossier](A9_perrongevel/A9.1_benedenzone.md) | gedaan (#47), wacht op C1.2 |
 
 ## Waarnemingen
 
@@ -102,6 +102,7 @@ Elke waarneming staat in het dossier waar ze bij hoort. Waargenomen door Claude 
 | WA23 | het venster aan de pleinkant van de noordtoren is later gemaakt, uiterlijk 1926 | [A8.2](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) |
 | WA24 | klokverdieping van de noordtoren: geen nis naast het dak, dicht pleinvenster, rond gaatje | [A8.2](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) |
 | WA25 | de bekroning van de noordtoren zit een meter hoger dan getekend | [A8.2](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) |
+| WA27-WA31 | perrongevel: hoogten lager dan getekend, siermetselwerk per vak anders, het blad ruim 1% te kort | [A9.1](A9_perrongevel/A9.1_benedenzone.md) |
 
 ## Model
 

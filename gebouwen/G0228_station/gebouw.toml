@@ -1479,6 +1479,8 @@ liseen_midden_m = [1.75, 5.0, 5.67, 8.7, 11.94]    # halve hal, gespiegeld (959-
 speklagen_m = [[2.067, 2.276], [2.894, 3.100], [3.724, 3.930], [4.554, 4.762], [5.377, 5.584]]
 # Plint: [hoogte, uitsteek] van boven naar beneden. De eerste vier punten zijn natuursteen, daaronder metselwerk. F65728 en F45949. A.
 plint_m = [[1.452, 0.0], [1.34, 0.06], [1.255, 0.06], [1.245, 0.05], [1.205, 0.05], [1.195, 0.04]]
+# Lichte dorpel onder elke deur: hoogte boven het perron. Op F45949 en F65728 een strook van 0,03 tot 0,04 m, zo breed als de opening. A.
+dorpel_m = 0.035
 # Vijf regenpijpen, telkens naast een liseen aan de kant van de hal (959-3206). Die op 28,06 staat ook op F45949, met de vergaarbak en een
 # kraag; daar zijn de maten van. bak_m: [onderkant van de trechter, onderkant en bovenkant van de bak]. Plaatsen A, uitsteek uit de muur C.
 regenpijp_x_m = [-48.055, -28.055, 8.42, 28.055, 48.055]

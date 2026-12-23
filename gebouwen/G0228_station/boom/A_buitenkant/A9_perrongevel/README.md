@@ -5,7 +5,7 @@
 ## Wat het is
 
 De gevel van het hoofdgebouw aan het hoofdperron, over de volle lengte, onder en boven de perronkap. Beneden
-een doorlopende rij deuren op het stramien van de voorgevel (de benedenzone); daarboven het dak van de
+een doorlopende rij deuren tussen lisenen om de 3,33 m (de benedenzone); daarboven het dak van de
 vleugels, de bovenvensters en de topgevel van de middenbouw ([A2.3](../A2_middenrisaliet/A2.3_topgevel_perron.md)),
 de traptoren ([A4](../A4_traptoren/README.md)) en de verdiepingen van de hoekgebouwen. De perronkap zelf is
 [C1](../../C_perron/).
@@ -45,13 +45,18 @@ na het eerste onderzoek van deze gevel.
 
 ## Waarnemingen
 
--
+| Nr | Wat | Dossier |
+|---|---|---|
+| WA27 | banden, bogen en fries zitten 0,2 tot 0,3 m lager dan getekend | [A9.1](A9.1_benedenzone.md) |
+| WA28 | siermetselwerk in de boogvelden, per vak een ander patroon | [A9.1](A9.1_benedenzone.md) |
+| WA29 | 959-3206 is in de lengte ruim 1% te kort | [A9.1](A9.1_benedenzone.md) |
+| WA30, WA31 | leiding naar het bord AFGIFTE BAGAGE; paaltje met knop op het perron | [A9.1](A9.1_benedenzone.md) |
 
 ## Het model nu
 
-- Code: `perronzijde()` in `bouwlib/station.py` r. 371-455. Sleutels `[perronzijde]` in `gebouw.toml`:
-  `wand_hoogte_m` 7,85, `assen_*`, `opening_*`, `deur_hoogte_m`, `midden_boven`, `risaliet_boven`,
-  `paviljoen_boven`, `kappen`.
+- Code: `perronzijde()` in `bouwlib/station.py`; de benedenzone staat in `bouwlib/perrongevel.py`. Sleutels `[perronzijde]` in
+  `gebouw.toml`: `benedenzone`, `fries`, `sierankers`, `wand_hoogte_m` 7,85, `midden_boven`, `risaliet_boven`, `paviljoen_boven`,
+  `kappen`.
 - Terugkerende elementen: [F2](../../F_terugkerend/F2_dakkapel.md), [F4](../../F_terugkerend/F4_boogjesfries.md),
   [F5](../../F_terugkerend/F5_topgevel.md), [F6](../../F_terugkerend/F6_sierankers.md),
   [F8](../../F_terugkerend/F8_speklagen.md).
@@ -64,7 +69,7 @@ na het eerste onderzoek van deze gevel.
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| A9.1 | Benedenzone | [dossier](A9.1_benedenzone.md) | wijkt af |
+| A9.1 | Benedenzone | [dossier](A9.1_benedenzone.md) | gedaan (#47), wacht op C1.2 |
 
 ## Open vragen
 

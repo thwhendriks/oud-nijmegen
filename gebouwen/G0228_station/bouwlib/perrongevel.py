@@ -661,7 +661,7 @@ def _dagkant_recht(B, st, m, lagen, u, s, d1):
 
 
 def _haldeur(B, st, m, banden, jamb, half, naad, voor_, la):
-    """Deur en kozijn onder de latei: schuine bovenhoeken in kozijn, vleugel en buitenste ruit (F45949)."""
+    """Deur en kozijn onder de latei: schuine bovenhoeken in kozijn, vleugel en buitenste ruit. Het kozijn is zo donker als de deur (F45949)."""
     q, vol = m["deur"], fijn(B)
     draam, d, top = m["raam_d_m"], q["d_m"], q["top_m"]
     hb, hh = q["hoek_m"]
@@ -670,12 +670,12 @@ def _haldeur(B, st, m, banden, jamb, half, naad, voor_, la):
         p = [[(half, ONDER), (jamb, ONDER), (jamb, top - hh), (half, top - hh)],
              [(half, top - hh), (jamb, top - hh), (jamb, la), (half - hb, la), (half - hb, top)]]
         for w in p:
-            _plat(B, st, KOZIJN, [(s * u, z) for u, z in w][::s], draam)
-        _rij(B, st, KOZIJN, [(s * half, ONDER, draam), (s * half, ONDER, d - 0.02)], [(s * half, top - hh, draam), (s * half, top - hh, d - 0.02)], s)
-        _rij(B, st, KOZIJN, [(s * half, top - hh, draam), (s * half, top - hh, d - 0.02)], [(s * (half - hb), top, draam), (s * (half - hb), top, d - 0.02)], s)
+            _plat(B, st, DEUR, [(s * u, z) for u, z in w][::s], draam)
+        _rij(B, st, DEUR, [(s * half, ONDER, draam), (s * half, ONDER, d - 0.02)], [(s * half, top - hh, draam), (s * half, top - hh, d - 0.02)], s)
+        _rij(B, st, DEUR, [(s * half, top - hh, draam), (s * half, top - hh, d - 0.02)], [(s * (half - hb), top, draam), (s * (half - hb), top, d - 0.02)], s)
     w = half - hb
-    _plat(B, st, KOZIJN, [(-w, top), (w, top), (w, la), (-w, la)], draam)
-    B.vlak(KOZIJN, [st.p(-w, top, d - 0.02), st.p(w, top, d - 0.02), st.p(w, top, draam), st.p(-w, top, draam)])
+    _plat(B, st, DEUR, [(-w, top), (w, top), (w, la), (-w, la)], draam)
+    B.vlak(DEUR, [st.p(-w, top, d - 0.02), st.p(w, top, d - 0.02), st.p(w, top, draam), st.p(-w, top, draam)])
     naald, binnen, midden, buiten = q["stijlen_m"]
     ruit = (half - binnen - midden - buiten) / 2
     stijlen = [(naald, binnen), (binnen + ruit, binnen + ruit + midden), (half - buiten, half)]
@@ -726,6 +726,13 @@ def _venster_onder(B, st, m, steen, lichten, naad, jamb, la, lv, onder, glas_d):
         B.hex(STEEN, [st.p(*x) for x in q], [st.p(*x, uit) for x in q], rug=False)
         a, b = sorted((s * (w - 0.08), s * w))
         B.sdoos(st, STEEN, a, b, p[-1][0], zt, -0.09, uit)
+
+
+def _dorpel(B, st, u, half, hp, m, d):
+    """Lichte dorpel onder een deur, een paar centimeter boven het perron, van de voorkant van de muur tot onder de deur (F45949, F65728)."""
+    z = hp + m["dorpel_m"]
+    _plat(B, st, STEEN, [(u - half, hp), (u + half, hp), (u + half, z), (u - half, z)], 0.0)
+    _schuin(B, st, STEEN, u - half, u + half, z, 0.0, z + 0.008, d)
 
 
 # ------------------------------------------------------------ van ver af
@@ -802,11 +809,15 @@ def bouw(B, D, xa, xb):
             zet(B, f"perronzijde.deur_{i + 1:02d}", "perrondeur", plaats)
             zet(B, f"perronzijde.veld_{i + 1:02d}", f"perronveld_{wat}" if fijn(B) else "perronveld", plaats)
             h, dg = vl["deur"]["half_m"], vl["kozijn_d_m"] - 0.07
+            if B.detail:
+                _dorpel(B, st, -x, vl["half_m"], hp, m, dg)
             _plat(B, st, "glas", [(-x - h, hp), (-x + h, hp), (-x + h, vl["latei_m"][0]), (-x - h, vl["latei_m"][0])], dg)
         else:
             zet(B, f"perronzijde.hal_{i + 1:02d}", f"perronhal_{abs(x):.2f}", plaats)
             b = openingen[x]
             h, dg = b.half - hal["neg_m"], hal["raam_d_m"] - 0.07
+            if B.detail and wat[1]:
+                _dorpel(B, st, -x, b.half, hp, m, dg)
             ruit = _Boog.licht(h, 5.5, b.z(0, 0.05) - 5.5, -x)
             _plat(B, st, "glas" if fijn(B) else "glas_lood", ruit.omtrek(0.0, hp if wat[1] else hal["venster"]["onderdorpel_m"], 8), dg)
 
