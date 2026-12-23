@@ -496,6 +496,15 @@ function binnenheid(p) {
   return THREE.MathUtils.smoothstep(d, -1.5, 3.0);
 }
 
+// Onder de perronkap is het een paar stops donkerder dan op het plein: een dichte kap met alleen een lichtband.
+// Geeft 0 (open lucht) tot 1 (onder de kap), met een zachte overgang naar de open kanten.
+function kapheid(p) {
+  const k = manifest.kap_three;
+  if (!k || p.y > k.max[1]) return 0;
+  const zacht = (v, lo, hi, r) => THREE.MathUtils.smoothstep(v, lo - r, lo + r) * (1 - THREE.MathUtils.smoothstep(v, hi - r, hi + r));
+  return zacht(p.x, k.min[0], k.max[0], 4) * zacht(p.z, k.min[2], k.max[2], 3);
+}
+
 // ---------------------------------------------------------------- de vloer: waar je kunt staan
 // Alle vlakken die omhoog kijken, in een raster van 2 m: de hoogte onder een punt is snel te vinden.
 const vloer = { cel: 2, vakken: new Map() };
@@ -673,6 +682,8 @@ function maakStandpunten() {
     { naam: 'Loketten', pos: [-9.5, 8.0, zv + 1.35], doel: [4.0, 9.3, 2.3], fov: 50, binnen: true },
     { naam: 'Voorwand', pos: [0.2, 8.6, zv + 1.65], doel: [0.0, 0.64, 11.0], fov: 64, binnen: true },
     { naam: 'Perron', pos: [24.0, 26.0, 2.4], doel: [0, 10, 9], fov: 58 },
+    // het standpunt van foto RAN F65728 (1894): onder de hoge kap, naar het noorden
+    { naam: 'Onder de kap', pos: [-50.0, 25.5, 2.2], doel: [-10.0, 19.0, 4.6], fov: 52 },
     { naam: 'Van boven', pos: [-75.0, -105.0, 48.0], doel: [0, 4, 4], fov: 40 },
   ];
   const rij = $('punten');
@@ -912,10 +923,12 @@ function lus(nu) {
     vaart.yaw *= demp; vaart.pitch *= demp;
     bezig = true;
   }
-  // belichting: binnen is het ruim drie stops donkerder; het oog went in ongeveer een seconde
-  const doelB = binnenheid(stand.pos) * (manifest.belichting_binnen ?? 4.8);
+  // belichting: in de hal is het vijf stops donkerder en onder de perronkap een paar; het oog went in ongeveer een seconde
+  const inHal = binnenheid(stand.pos), onderKap = kapheid(stand.pos) * (1 - inHal);
+  const doelB = inHal * (manifest.belichting_binnen ?? 4.8) + onderKap * (manifest.belichting_kap ?? 0);
   if (Math.abs(doelB - belichting) > 0.005) { belichting += (doelB - belichting) * (1 - Math.exp(-dt * 2.2)); bezig = true; }
-  const weerB = THREE.MathUtils.lerp(weerStops.buiten, weerStops.binnen, binnenheid(stand.pos));
+  // onder de kap komt het licht net als in de hal vooral van de hemel
+  const weerB = THREE.MathUtils.lerp(weerStops.buiten, weerStops.binnen, Math.max(inHal, onderKap));
   renderer.toneMappingExposure = Math.pow(2, manifest.belichting + belichting + weerB);
   // betrouwbaarheid in- en uitfaden
   if (Math.abs(U.uBetr.value - betrDoel) > 1e-3) { U.uBetr.value += (betrDoel - U.uBetr.value) * (1 - Math.exp(-dt * 10)); bezig = true; }

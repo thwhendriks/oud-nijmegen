@@ -165,7 +165,8 @@ function ktx2(bron, doel, { lineair = false, maat = 0, uastc = lineair } = {}) {
   // Reliëf en ruwheid (_nr): UASTC, want de kanalen zijn onafhankelijk en ETC1S mengt ze.
   // De lichtkaarten van de hal ook: de zachte verlopen op het gewelf krijgen in ETC1S blokjes van 4 x 4
   // (gemeten: gemiddeld 3,7 tegen 2,8 stappen fout), voor ongeveer 1,5 MB extra.
-  // Kleur, lichtkaarten buiten en lucht: ETC1S, vier tot zes keer kleiner, en voor die beelden goed genoeg.
+  // De lucht ook: in ETC1S viel het verloop van blauw naar wolk zichtbaar in blokken uiteen.
+  // Kleur en lichtkaarten buiten: ETC1S, vier tot zes keer kleiner, en voor die beelden goed genoeg.
   let inv = bron;
   if (maat) {
     inv = doel.replace(/\.ktx2$/, '.tmp.png');
@@ -197,7 +198,7 @@ function texturen() {
     // telefoon: alles de helft, hoogstens 1024 voor de tegelvloer van de hal (eigen textuur, 4096 gebakken:
     // 160 px per meter) en 2048 voor de rest
     const vloer = f.startsWith('uniek_');
-    const uastc = lineair || f.startsWith('lm_binnen_');
+    const uastc = lineair || f.startsWith('lm_binnen_') || f === 'hemel.png';
     const zon = /^lm_.*_zon\.png$/.test(f) && w > 256 ? 2 : 1;
     ktx2(pad, join(vol, naam), { lineair, uastc });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen

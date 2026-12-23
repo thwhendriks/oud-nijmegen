@@ -29,7 +29,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from . import three_scene
+from . import three_kanten, three_scene
 
 BETR_CODE = {"A": 0.0, "B": 1.0, "C": 2.0, "omgeving": 3.0}
 
@@ -1431,6 +1431,18 @@ def _voor_export(gr):
     me.materials.append(m)
 
 
+def kap_doos(g):
+    """De ruimte onder de hoge perronkap als doos voor de kijker: van de perrongevel tot kolomrij 1."""
+    perron = next((d for d in g.get("bouwdeel", []) if d["naam"] == "perronzijde"), None)
+    kap = next((k for k in (perron or {}).get("kappen", []) if k["naam"] == "hoofdperron" and "spant" in k), None)
+    if not kap:
+        return None
+    y0 = perron["y_gevel_m"]
+    y1 = y0 + kap["as_oost_uit_gevel_m"] + 2 * kap["spant"]["halve_overspanning_m"]
+    a, b = _naar_three((kap["x_m"][0], y1, -1.0)), _naar_three((kap["x_m"][1], y0, 9.0))
+    return {"min": a, "max": b}
+
+
 def _naar_three(v):
     """Blender (z omhoog) naar three.js / glTF (y omhoog)."""
     return [float(v[0]), float(v[2]), float(-v[1])]
@@ -1461,6 +1473,7 @@ def maak(g, a, hier):
 
     from . import render
     scene, buiten, binnen, p, B, Bi = three_scene.bouw(g)
+    three_kanten.richt(buiten, binnen, p, cfg.get("achterkant"), set(cfg["glas"]["materialen"]))
     render.cycles(scene, 640, 360, 16)
     render.wereld(scene, g["licht"])
     scene.cycles.use_denoising = False
@@ -1724,7 +1737,10 @@ def maak(g, a, hier):
         "detail": cfg.get("detail", {}),
         "belichting": g["licht"].get("belichting", 0.0),
         # binnen zoals de gebakken hal van de demopagina: [web] bak_belichting_interieur_stops, ten opzichte van buiten
-        "belichting_binnen": g.get("web", {}).get("bak_belichting_interieur_stops", 4.3) - g["licht"].get("belichting", 0.0),
+        # met daarbij wat de hal donkerder werd sinds de dichte perronkap ([belichting] in three/instellingen.toml)
+        "belichting_binnen": g.get("web", {}).get("bak_belichting_interieur_stops", 4.3) - g["licht"].get("belichting", 0.0) + cfg.get("belichting", {}).get("hal_erbij_stops", 0.0),
+        "belichting_kap": cfg.get("belichting", {}).get("kap_stops", 0.0),
+        "kap_three": kap_doos(g),
         "hal": hal,
         "hal_three": {"min": _naar_three((p.l, p.achter, p.z - 0.5)), "max": _naar_three((p.h, p.v - 3.2, p.midtop))},
         "halmidden": _naar_three(halmidden),

@@ -136,6 +136,25 @@ spiegel_px = 512
 spiegel_buiten_m = [0.0, -30.0, 1.7]
 spiegel_binnen_m = [0.0, 7.6, 3.0]
 
+[achterkant]
+# De browser tekent alleen de voorkant van een vlak. Deze materialen staan op plekken in de hal met hun rug naar de
+# bezoeker; bouwlib/three_kanten.py draait ze om, of geeft ze een binnenkant als je beide kanten kunt zien.
+binnen = ["gewelfkalk", "kalk", "steen", "kap", "eiken", "eiken_bureau"]
+buiten = ["deur", "kozijn"]
+raster_m = 3.6                       # afstand tussen de punten waar vandaan gekeken wordt
+rand_m = 0.9
+ooghoogten_m = [2.6, 5.0, 9.6]       # op de vloer, halverwege en op de gaanderij
+stralen = 12000                      # per punt, naar alle kanten
+afstand_m = 0.003
+
+[belichting]
+# Hoeveel stops lichter de kijker wordt als je ergens binnenstapt, zoals een oog dat went.
+# De hal: bovenop de stand van de demopagina. De golfplaten kap van 1894 laat minder licht op de perronramen dan de
+# oude vereenvoudigde kap met glas; de vloer van de hal werd daardoor 0,6 en het gewelf 1,0 stop donkerder.
+hal_erbij_stops = 0.8
+# Onder de hoge perronkap, ten opzichte van het plein.
+kap_stops = 3.5
+
 [controle]
 # Grenzen die gereedschap/job.py bewaakt voordat hij een nieuwe versie online zet. Ze gelden voor de lichte
 # versie, die telefoons krijgen: te veel textuurgeheugen laat Safari de pagina afsluiten.
