@@ -483,8 +483,8 @@ PLAT = 0.7     # |nz| daarboven: vlak ligt (vloer, dakvlak plat): u = x, v = y
 
 def detail_uv(gr, coord):
     """UV-laag 'Detail' in meters, zoals de procedurele materialen hun patroon leggen: u = x + y, v = z
-    (gevels, ook schuine daken), of u = x, v = y (wat plat ligt). Voor 'patroon': het verband zelf. Voor 'schuin':
-    u langs de gevel, ook als die niet met de assen meeloopt (materialen._gevelcoord met schuin)."""
+    (gevels, ook schuine daken), of u = x, v = y (wat plat ligt). Voor 'patroon': het verband zelf. Buiten, op
+    een vlak dat schuin op de assen staat, loopt u langs het vlak zelf, precies als in materialen._gevelcoord."""
     me = gr["ob"].data
     n = len(me.loops)
     if n == 0:
@@ -510,10 +510,9 @@ def detail_uv(gr, coord):
     nz = np.repeat(np.abs(pn[:, 2]), tot)
     plat = nz > PLAT
     uv = np.empty((n, 2), dtype=np.float32)
-    langs = pos[:, 0] + pos[:, 1]
-    if coord == "schuin":
-        n_xy = np.repeat(pn[:, :2], tot, axis=0)
-        langs = pos[:, 1] * n_xy[:, 0] - pos[:, 0] * n_xy[:, 1]      # z x normaal
+    nx, ny = np.repeat(pn[:, 0], tot), np.repeat(pn[:, 1], tot)
+    schuin = pos[:, 0] * np.abs(ny) - pos[:, 1] * np.abs(nx) * np.sign(nx * ny)
+    langs = np.where((np.abs(nx * ny) > 0.05) & (gr["zone"] == "buiten"), schuin, pos[:, 0] + pos[:, 1])
     uv[:, 0] = np.where(plat, pos[:, 0], langs)
     uv[:, 1] = np.where(plat, pos[:, 1], pos[:, 2])
     laag.data.foreach_set("uv", uv.ravel())
@@ -1429,9 +1428,6 @@ def maak(g, a, hier):
             bakmat = mat
             if gr["mat"].startswith("lei_spits_") and "lei_spits" in bpy.data.materials:
                 bakmat = bpy.data.materials["lei_spits"]
-            # Schuine gevels: dezelfde steen als de andere gevels, alleen de richting verschilt (detail_uv).
-            if gr["mat"] == "baksteen_schuin" and "baksteen" in bpy.data.materials:
-                bakmat = bpy.data.materials["baksteen"]
             maat = tc["maat_m"].get(bakmat.name, tc["standaard_m"])
             plat = gr["mat"] in ("kassei", "trottoir", "zink", "tegel", "perron", "ballast", "ballast_spoor", "overpad")
             coord = coords.get(gr["mat"], "gevel")

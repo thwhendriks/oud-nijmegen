@@ -33,8 +33,7 @@ def _gevelkader(B, lig, p, q):
     """Kader van een gevel die van p naar q loopt, met buiten aan de rechterhand (de omtrek tegen de klok in)."""
     n = math.dist(p, q)
     a = ((q[0] - p[0]) / n, (q[1] - p[1]) / n, 0)
-    steen = "baksteen_schuin" if min(abs(a[0]), abs(a[1])) > 0.1 else STEEN
-    return Kader(B, (*p, lig.peil), a, (0, 0, 1), (a[1], -a[0], 0), steen), n
+    return Kader(B, (*p, lig.peil), a, (0, 0, 1), (a[1], -a[0], 0), STEEN), n
 
 
 def _muurvlak(K, a0, a1, h0, h1, gaten, diep, n):

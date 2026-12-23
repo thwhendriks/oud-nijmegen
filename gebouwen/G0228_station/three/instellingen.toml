@@ -77,7 +77,6 @@ luifelrand = [1.0, 1.0]
 [tegel.coord]
 # Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters) of "patroon" (het verband).
 rib = "patroon"
-baksteen_schuin = "schuin"          # gevels die niet met de assen meelopen: de steen langs de gevel
 
 [uniek]
 # Materialen met een eigen indeling die niet herhaalt: de tegelvloer van de hal met biezen en loopsporen.

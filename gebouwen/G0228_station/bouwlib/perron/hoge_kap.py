@@ -213,7 +213,7 @@ def _voet_oost(B, k, sp, v, kap):
     for i, (za, zb) in enumerate(zip(lagen, lagen[1:])):
         s0, s1, b2 = *mp["s_m"], mp["breed_m"] / 2
         k.plaat([(s0, za), (s1, za), (s1, zb), (s0, zb)], -b2, b2, "baksteen" if i % 2 else "natuursteen",
-                rand=lambda p, q: p[0] == q[0] == s1)        # alleen de voorkant en de zijden: de rug zit tegen de gevel
+                rand=lambda p, q: p[0] == q[0] == s1 or p[1] == q[1] == lagen[0])        # voorkant, zijden en onderkant: de rug zit tegen de gevel
 
 
 # ---------------------------------------------------------------- trekstang en hangstangen
