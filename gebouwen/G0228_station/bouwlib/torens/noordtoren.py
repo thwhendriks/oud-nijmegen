@@ -8,7 +8,7 @@ from .spits import spits, bekroning
 
 
 def noordtoren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, seg=16, mat="baksteen", steen="natuursteen", dak="lei_spits",
-               r_boven=None, band_stap=0.56, a0=0.0, a1=2 * math.pi):
+               r_boven=None, band_stap=0.56, a0=0.0, a1=2 * math.pi, m=None, schild=None):
     rb = r_boven or r + 0.2
     schacht(B, cx, cy, r, rb, z_kraag, z_goot, seg, mat, steen, band_stap, a0, a1)
     profiel = spits(B, "noordtoren", cx, cy, rb, z_goot, z_spits, dak)

@@ -40,11 +40,11 @@ wiens bevindingen hier zijn verwerkt en als zodanig zijn aangeduid).
 | A2.4 | Rond venster met wijzerplaat | [dossier](A2_middenrisaliet/A2.4_rond_venster.md) | gedaan (ronde 19) |
 | A2.5 | Tochtportaal, deuren en bordessen | [dossier](A2_middenrisaliet/A2.5_tochtportaal_en_bordessen.md) | gedaan (ronde 19); diepte wijkt af |
 | A3 | Luifel | [dossier](A3_luifel/README.md) | gedaan (ronde 19) |
-| A4 | Traptoren | [dossier](A4_traptoren/README.md) | wijkt af; 0.1.2 |
-| A4.1 | Schacht met trapvensters (nieuw) | [dossier](A4_traptoren/A4.1_schacht.md) | wijkt af |
-| A4.2 | Klokverdieping met boogjesrand (nieuw) | [dossier](A4_traptoren/A4.2_klokverdieping.md) | ontbreekt |
+| A4 | Traptoren | [dossier](A4_traptoren/README.md) | gedaan (#57); 0.1.2 |
+| A4.1 | Schacht met trapvensters (nieuw) | [dossier](A4_traptoren/A4.1_schacht.md) | gedaan (#57) |
+| A4.2 | Klokverdieping met boogjesrand (nieuw) | [dossier](A4_traptoren/A4.2_klokverdieping.md) | gedaan (#57) |
 | A4.3 | Spits (nieuw) | [dossier](A4_traptoren/A4.3_spits.md) | wijkt af → F7 |
-| A4.4 | Bekroning en windvaan (nieuw) | [dossier](A4_traptoren/A4.4_bekroning.md) | vereenvoudigd |
+| A4.4 | Bekroning en windvaan (nieuw) | [dossier](A4_traptoren/A4.4_bekroning.md) | gedaan (#57) |
 | A5 | Linkervleugel | [dossier](A5_linkervleugel/README.md) | deels gedaan |
 | A5.1 | Vensters en deur | [dossier](A5_linkervleugel/A5.1_vensters.md) | wijkt af → F1 |
 | A5.2 | Vleugelrisaliet met topgeveltje | [dossier](A5_linkervleugel/A5.2_vleugelrisaliet.md) | wijkt af → F5 |
@@ -57,7 +57,7 @@ wiens bevindingen hier zijn verwerkt en als zodanig zijn aangeduid).
 | A6.5 | Brievenbus | [dossier](A6_rechtervleugel/A6.5_brievenbus.md) | ontbreekt |
 | A7 | Zuidelijk hoekgebouw | [dossier](A7_zuidelijk_hoekgebouw/README.md) | deels gedaan |
 | A7.1 | Dakhuis met topgevel | [dossier](A7_zuidelijk_hoekgebouw/A7.1_dakhuis.md) | wijkt af → F5 |
-| A7.2 | Zuidtoren | [dossier](A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md) | wijkt af → F7 |
+| A7.2 | Zuidtoren | [dossier](A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md) | gedaan (#58) |
 | A7.3 | Maaswerkvenster op de verdieping | [dossier](A7_zuidelijk_hoekgebouw/A7.3_maaswerkvenster.md) | ontbreekt |
 | A7.4 | Keldertrap met hek | [dossier](A7_zuidelijk_hoekgebouw/A7.4_keldertrap.md) | gedaan (#46) |
 | A7.5 | Zuidelijke eindgevel (nieuw) | [dossier](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md) | gedaan (#46), wacht op F1, F4, F6 |
@@ -97,6 +97,8 @@ Elke waarneming staat in het dossier waar ze bij hoort. Waargenomen door Claude 
 | WA17 | grond bij het zuidelijke hoekgebouw ca. 0,2 m lager dan het trottoir in het model (opgelost in #49: de hoekgebouwen lagen te laag) | [A7.5](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md) |
 | WA18 | de plint is metselwerk met een lichte waterslag, geen hardsteen | [A7.5](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md), [F8](../F_terugkerend/F8_speklagen.md) |
 | WA19 | de noordelijke eindgevel is op 3207 ongeveer 4% te smal getekend | [A8.4](A8_noordelijk_hoekgebouw/A8.4_eindgevel_noord.md) |
+| WA20 | van de klokverdieping van de traptoren zijn alleen de rechte vlakken open | [A4](A4_traptoren/README.md) |
+| WA22 | spits en bekroning van de zuidtoren zijn lager en slanker uitgevoerd dan getekend | [A7.2](A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md) |
 
 ## Model
 

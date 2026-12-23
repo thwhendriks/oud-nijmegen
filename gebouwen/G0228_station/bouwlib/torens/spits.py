@@ -22,8 +22,12 @@ from ..geo import Stelsel, Z
 PROFIEL = {
     # 959-3205 x 4920-5110, y 2580-2990; voet 2,89 m, klokverdieping 2,57 m; graatlijnen: achtkant
     "traptoren": dict(achtkant=True, overstek=0.155, inzwenking=0.38, verval=0.55),
-    # 959-3205 x 1200-1500, y 2600-3070; voet 3,71 m, schacht 3,10 m; rond
-    "zuidtoren": dict(achtkant=False, overstek=0.30, inzwenking=0.51, verval=0.66, naad=math.pi / 2),
+    # Zoals gebouwd (#58): F65722 en GN2935, per beeldrij gemeten en genormeerd op de klokverdieping, passen op 2 cm op dit profiel;
+    # F33189 (1935) laat hetzelfde zien. 959-3205 tekent de voet 0,1 m hoger, het overstek groter en een langere inzwenking (0,30,
+    # 0,51 en 0,66). De lijst langs de rand is op de foto's donker en rond: de leien houden op bij de voet, het breedste punt
+    # (straal 1,76) ligt 0,1 m lager. rand: materiaal en doorsnede [buiten de voet, onder de voet]. Rond.
+    "zuidtoren": dict(achtkant=False, overstek=0.135, inzwenking=0.33, verval=0.40, naad=math.pi / 2,
+                      rand=("lood_donker", [(.01, 0), (.05, -.015), (.08, -.05), (.085, -.09), (.065, -.13)])),
     # gemiddelde van 959-3207 x 2310-2640, y 3100-3520 (80,8 px/m; inzwenking 0,37, verval 0,34) en
     # 959-3205 x 7150-7400, y 2600-3010 (0,47 en 0,53); voet met de lijst 3,56-3,66 m, schacht 3,13-3,22 m; rond
     "noordtoren": dict(achtkant=False, overstek=0.22, inzwenking=0.42, verval=0.44, naad=math.pi),
@@ -74,9 +78,13 @@ def spits(B, soort, cx, cy, r_muur, z_goot, z_spits, dak="lei_spits"):
                                  achtkant=p["achtkant"]))
     if B.detail >= 1:
         # zinken lijst aan de voet, met een onderkant tot tegen de muur
-        rl = (r_voet + 0.01) * f
-        B.ring("zink", cx, cy, rl, z_goot - LIJST, rl, z_goot, seg, a0, a1)
-        B.ring("zink", cx, cy, r_muur - 0.05, z_goot - LIJST, rl, z_goot - LIJST, seg, a0, a1)
+        mat, rand = p.get("rand", ("zink", [(0.01, 0), (0.01, -LIJST)]))
+        if B.detail < 2:
+            rand = [rand[0], rand[-1]]
+        rand = [((r_voet + d) * f, z_goot + h) for d, h in rand]
+        for (ra, za), (rb, zb) in zip(rand, rand[1:]):
+            B.ring(mat, cx, cy, rb, zb, ra, za, seg, a0, a1)
+        B.ring(mat, cx, cy, r_muur - 0.05, rand[-1][1], *rand[-1], seg, a0, a1)
     return r
 
 
@@ -122,8 +130,8 @@ def _graten(B, mat, cx, cy, z_goot, r, f, hs, w=0.04, e=0.015):
             B.vlak(mat, [c0, r0, r1, c1])
 
 
-# Bekroning, gemeten op 959-3205 (traptoren x 4910-5110, y 2170-2610; zuidtoren x 1273-1413,
-# y 2400-2740), 959-3206 (traptoren, ter controle) en 959-3207 (noordtoren x 2398-2558, y 2660-3100).
+# Bekroning, gemeten op 959-3207 (noordtoren x 2398-2558, y 2660-3100). Die van de traptoren en de zuidtoren staat in
+# traptoren.py; de maten daarvan komen uit gebouw.toml.
 # Hoogten in m ten opzichte van het hart van de bol; maten (breedte, hoogte) in m.
 #   bol        hoeveel het hart van de bol onder de punt van de rechte lijn (z_spits) ligt
 #   krullen    ijzeren S-krullen rondom op de spits, zoveel onder de bol
@@ -131,13 +139,10 @@ def _graten(B, mat, cx, cy, z_goot, r, f, hs, w=0.04, e=0.015):
 #   krans      opengewerkte bol (rozet) op de makelaar
 #   lelie, top hart van de lelie en de punt. De punt komt op hoogte_top_m uit gebouw.toml; de
 #              afstanden tussen de onderdelen schalen daarmee mee, hun maten niet
-#   vaan, pijl windvaan (rechthoek, rechts gezien van het plein) en tegenarm met pijlpunt
 BEKRONING = {
-    "traptoren": dict(bol=0.10, bolmaat=(0.64, 0.36), krullen=1.68, luiken=(),
-                      krans=1.16, kransmaat=(0.74, 0.80), lelie=4.32, top=4.87,
-                      vaan=2.72, vaanmaat=(0.70, 0.81), pijl=2.42, pijllengte=1.08),
-    "zuidtoren": dict(bol=0.65, bolmaat=(0.53, 0.32), krullen=1.88, luiken=(-90,),
-                      krans=1.10, kransmaat=(0.74, 0.59), lelie=2.46, top=3.14),
+    # de leien houden hier op bij de loden hals; die staat met de rest van de bekroning in traptoren.py (#57, #58)
+    "traptoren": dict(bol=1.60),
+    "zuidtoren": dict(bol=1.10),
     "noordtoren": dict(bol=0.45, bolmaat=(0.66, 0.29), krullen=1.89, luiken=(-90, 0),
                        krans=1.16, kransmaat=(0.70, 0.54), lelie=2.54, top=2.97),
 }
@@ -169,18 +174,6 @@ def bekroning(B, soort, cx, cy, r, z_goot, z_spits, z_top):
         _bol(B, ij, cx, cy, z, 0.08, 0.04, 8)
     _krans(B, ij, cx, cy, zkr, kw / 2, kh / 2)
     _lelie(B, ij, cx, cy, zb + k["lelie"] * schaal, z_top)
-    if "vaan" in k:
-        vb, vh = k["vaanmaat"]
-        zv = zb + k["vaan"] * schaal
-        st = Stelsel((cx, cy, 0), (0, -1, 0))   # u = +x: de vaan rechts, gezien van het plein
-        B.sdoos(st, ij, 0.05, 0.05 + vb, zv - vh / 2, zv + vh / 2, -0.01, 0.01, rug=True)
-        _bol(B, ij, cx, cy, zv - vh / 2 - 0.05, 0.07, 0.04, 8)
-        zp = zb + k["pijl"] * schaal
-        L = k["pijllengte"]
-        B.staaf(ij, (cx, cy, zp), (cx - L + 0.12, cy, zp), 0.015)
-        B.vlak(ij, [(cx - L, cy, zp), (cx - L + 0.16, cy, zp - 0.07), (cx - L + 0.12, cy, zp), (cx - L + 0.16, cy, zp + 0.07)])
-        for u in (0.35, 0.6):
-            _hoepel(B, ij, cx - L + u, cy, zp + 0.05, 0.06, 0.05, 0.0, 0.01, 8)
 
 
 def _bol(B, mat, cx, cy, zc, r, h, seg=12):
@@ -269,7 +262,7 @@ def _kapel(B, st, z):
     B.vlak("glas", [st.p(-vb / 2, z0, 0.01), st.p(vb / 2, z0, 0.01), st.p(vb / 2, z0 + vh, 0.01), st.p(-vb / 2, z0 + vh, 0.01)])
     # spitsje: vierkante voet met overstek, onderaan iets ingezwenkt, recht naar de punt
     kb, kd, kh = k["kap"]
-    voet = [(-kb / 2, -kd / 2), (kb / 2, -kd / 2), (kb / 2, kd / 2), (-kb / 2, kd / 2)]
+    voet = [(-kb / 2, kd / 2), (kb / 2, kd / 2), (kb / 2, -kd / 2), (-kb / 2, -kd / 2)]
     knik = [(u * 0.62, d * 0.62) for u, d in voet]
     zk = zw + kh * 0.18
     top = st.p(0, zw + kh, 0)

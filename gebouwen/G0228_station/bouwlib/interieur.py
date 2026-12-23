@@ -416,7 +416,7 @@ def controleer(B, p):
                           and z >= p.perron["wand_hoogte_m"]) else 0
                     binnen = (m["x_links_m"] < x < m["x_rechts_m"] and voor < y < p.diep+uit
                               and 0 < z < max(dak, m["hoogte_goot_m"])
-                              and (x-t["x_m"])**2+(y-t["y_m"])**2 > t["straal_m"]**2)
+                              and (z < t["dakrand_m"] or (x-t["x_m"])**2+(y-t["y_m"])**2 > t["straal_m"]**2))
                 if not binnen:
                     raise ValueError(f"Buiten de schil: {naam} {mat} {x:.3f}, {y:.3f}, {z:.3f}")
     print(f"Pasproef: {sum(len(v) for v in B.delen.values())} vlakken binnen de schil. "
