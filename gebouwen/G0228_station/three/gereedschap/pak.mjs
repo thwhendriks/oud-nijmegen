@@ -106,6 +106,8 @@ function texturen() {
   mkdirSync(vol, { recursive: true });
   mkdirSync(licht, { recursive: true });
   const lijst = readdirSync(bron).filter((f) => f.endsWith('.png'));
+  // per tegel de kleinste maat zonder zichtbaar verlies (gemeten door three_uitvoer.lichte_tegelmaten)
+  const maten = existsSync(join(UIT, 'tegels_licht.json')) ? JSON.parse(readFileSync(join(UIT, 'tegels_licht.json'), 'utf8')) : {};
   for (const f of lijst) {
     const pad = join(bron, f), naam = f.replace(/\.png$/, '.ktx2');
     const lineair = f.endsWith('_nr.png');
@@ -117,7 +119,7 @@ function texturen() {
     ktx2(pad, join(vol, naam), { lineair, uastc, maat: vloer && w > 2048 ? 2048 : 0 });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
     // veelvoud van vier zijn, en dat wil de blokcompressie niet
-    ktx2(pad, join(licht, naam), { lineair, uastc, maat: w <= 256 ? 0 : Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2)) });
+    ktx2(pad, join(licht, naam), { lineair, uastc, maat: maten[f] ?? (w <= 256 ? 0 : Math.max(64, Math.min(vloer ? 1024 : 2048, w / 2))) });
     console.log(`textuur ${f}: ${w} px, ${(statSync(join(vol, naam)).size / 1e6).toFixed(2)} / ${(statSync(join(licht, naam)).size / 1e6).toFixed(2)} MB`);
   }
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.hdr') && f.startsWith('spiegel'))) cpSync(join(UIT, f), join(SITE, 'data', f));
