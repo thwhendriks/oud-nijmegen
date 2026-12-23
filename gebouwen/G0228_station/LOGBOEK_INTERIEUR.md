@@ -771,3 +771,35 @@ pijlers met consoles, voorbogen onder de gaanderij, tegels en banden. Maten met 
   F65729 laat daar een doorlopende muur zien (de zijmuur van het risaliet). Dat deel ligt nu 1,5 cm achter die muur, die bij
   B1.5 (issue 117) wordt gemaakt.
 - 19.978 driehoeken voor beide wanden (budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.
+
+## 23 december 2026 · Claude (Claude Code) · B1.1 diepte van de pleinwand en voet van de pijlers (issue 9)
+
+De gebruiker vond de pleinwand op de render te vlak, miste details onder aan de pijlers en zag in de overlay dat de rode
+lijnen bij de deur en de pijlers iets te ver naar links lagen. Dat klopte alle drie. Het model is opnieuw over F65729 gelegd.
+
+- **Wandvlak:** van y 0,745 naar 0,72. Met camera en wand samen opgelost geeft F65729 0,70 (spreiding 0,015); de lijn op
+  959-3210 loopt op 0,725.
+- **Nissen:** de wand springt nu haaks terug naar een stenen raamplaat, 0,11 m aan het plein en 0,135 m aan het perron. Eerst
+  liep er een flauwe schuine kant van de wand naar het glas, waardoor de nis geen schaduw had. De hoek zelf heeft een kleine
+  schuine kant (0,045 bij 0,05 m), die boven de tegellijst uitloopt en om de boog heen gaat. 959-3210 tekent hem op beide wanden.
+- **Pijlers:** één voetblok met een schuine bovenkant in plaats van twee treden, een schuine kant op de hoeken die boven het blok
+  uitloopt, en een voeg op 1,2 m. De stam steekt 0,225 m uit (was 0,235).
+- **Verder toegevoegd:** plint met kopje en tegellijst die de nis in lopen, een lichte rand om de tegels, een gladde steen onder
+  de dorpel en voetjes aan de raamstijlen. De console is smaller (0,31 m) en de knop zit half in de pijler.
+- **Deurruiten aan het plein:** helder en in de deur zelf. F65729 en F33161 tonen geen lood. Eerst zat er een glasvlak achter de deur en
+  keek je er schuin langs, tegen de donkere achterkant van de gevel. De twee staande grepen zijn vervangen door één liggende
+  kruk op de noordelijke vleugel, en de deurkroon steekt niet meer buiten de nis (F65729).
+- **Eerst fout, hersteld:** de camera van F65729 in [camera] staat ongeveer 0,4 graden te scheef. Daardoor leek de wand eerder
+  0,1 tot 0,2 m dieper te liggen, en in deze ronde de pijler 2 tot 3 cm te ver naar voren. Ook heb ik de wand eerst de
+  verkeerde kant op geschoven; de overlay liet dat zien.
+- **Camera voor F65729**, voor wie hem weer nodig heeft: positie (-5,4818; 8,521; 2,371), richting -22,8584 graden, helling
+  -0,0238, rol 0,5594, lens 32,2245 mm, verschuiving (0,0352; 0,2536). [camera] is niet gewijzigd (issue 116).
+- **Resultaat:** pijlers, voetblokken, nissen, plint en deur vallen in de overlay binnen 1 tot 2 px samen. De deurruiten waren op
+  de foto 2 tot 3 px breder. Dat leek overstraling, maar de randen, teruggerekend naar het deurvlak, geven smallere roeden
+  (0,06 m) en vleugels die 3 cm achter het kozijn liggen. Zo zijn ze gebouwd. 959-3210 tekent de vleugels gelijk met het
+  kozijn; dit wijkt dus 3 cm van de tekening af.
+- **Kieren gedicht:** het kalf van de ramen en de lijst boven de perrondeuren hadden geen onderkant, zodat je er van onderaf
+  langs keek naar het glas. Dat viel pas op in de render naast F33161.
+- **Aannames (C):** aan het perron zijn het voetblok, de hoogten waar de schuine kanten uitlopen, de breedte van de console en de
+  regel onder de bovenlichten overgenomen van het plein. Daar staat op elke foto iets voor.
+- 19.968 driehoeken (was 19.978, budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.
