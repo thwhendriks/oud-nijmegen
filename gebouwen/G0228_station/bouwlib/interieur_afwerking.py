@@ -103,15 +103,16 @@ def vloerplan(k, x, y, p):
     even = f("FLOORED_MODULO", f("ADD", kol, rij), 2.0)
     donker = kies(in_midden, kies(even, dam[0], 1-dam[0]), kies(even, dam[1], 1-dam[1]))
 
-    # De baan langs de zuilen: twee donkere biezen zonder dwarsvoeg, met lichte platen ertussen.
+    # De baan langs de zuilen: twee donkere biezen van lange stenen, met lichte platen ertussen.
     plaat = en(boven(u, t["kolom_m"][2][0]), onder(u, bies_uit))
     zuilvoet = 0.0
     for van, tot in t["zuilvoet_m"]:
         zuilvoet = f("MAXIMUM", zuilvoet, en(boven(y, van), onder(y, tot)))
     zuilvoet = en(in_baan, zuilvoet)
     donker = kies(in_baan, donker, f("SUBTRACT", 1.0, plaat))
-    naad_v = kies(en(in_baan, f("SUBTRACT", 1.0, plaat)), naad_v, 1.0)
-    rij = kies(en(in_baan, f("SUBTRACT", 1.0, plaat)), rij, -1.0)
+    bies = en(in_baan, f("SUBTRACT", 1.0, plaat))
+    rij_s, naad_s = rooster(k, y, voegen(t["bies_voeg_m"]), 120.0)
+    naad_v, rij = kies(bies, naad_v, naad_s), kies(bies, rij, rij_s)
     # Om elke zuilvoet één vierkante plaat; daar houden de biezen op.
     van_rand = f("MINIMUM", f("SUBTRACT", u, baan), f("SUBTRACT", veld, u))
     donker, naad_u, naad_v = kies(zuilvoet, donker, 1.0), kies(zuilvoet, naad_u, van_rand), kies(zuilvoet, naad_v, naad_b)

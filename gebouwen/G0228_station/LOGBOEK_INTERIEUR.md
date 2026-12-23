@@ -268,10 +268,11 @@ donker daar per plaat, in de strook ervoor niet.
 
 **Verdeling van licht en donker.** Gemeten per plaat op de rechtgetrokken foto's. De lichte platen liggen
 in het noordveld voor 97 procent op de plek die het dambord voorspelt, in het middenveld voor 80 tot 84
-en in het zuidveld voor 83 procent. De biezen zijn donker en de platen ertussen licht.
+en in het zuidveld voor 83 procent. De biezen zijn donker en de platen ertussen licht. Het blad tekent
+de biezen zonder dwarsvoeg; op F65730 zijn het stenen van 0,9 tot 1,0 m.
 
-**Contrast.** Lichte platen zijn op F65730 1,2 tot 1,4 keer zo helder als hun buren, in het oude model
-1,74 keer. Beide tinten zijn daarop bijgesteld. Oude zwart-witplaten geven blauw te licht weer, dus in het
+**Contrast.** Lichte platen zijn op F65730 1,34 keer (noordveld) en 1,22 keer (middenveld) zo helder als hun
+buren. In het oude model was dat 1,74, nu 1,29 en 1,21. Oude zwart-witplaten geven blauw te licht weer, dus in het
 echt kan het verschil groter zijn geweest.
 
 **Randen gedicht.** Aan het perron stopte de vloer 5 cm voor het nieuwe wandvlak. In de deurnissen lag nog

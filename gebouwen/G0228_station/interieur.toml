@@ -936,6 +936,8 @@ zij_rij_m = [[1.114, 14.39, 29]]
 midden_rij_m = [[0.538, 2.477, 5], [2.477, 7.069, 10], [7.069, 7.434, 1], [7.434, 7.672, 1], [7.672, 14.872, 20]]
 baan_rij_m = [[1.114, 1.978, 2], [1.978, 4.206, 5], [4.206, 5.151, 1], [5.151, 9.97, 11], [9.97, 10.905, 1], [10.905, 14.39, 8]]
 zuilvoet_m = [[4.206, 5.151], [9.97, 10.905]]
+# voegen tussen de lange stenen van de biezen; het blad tekent ze niet
+bies_voeg_m = [1.114, 1.61, 2.59, 3.57, 4.206, 5.151, 5.68, 6.60, 7.52, 8.44, 9.36, 9.97, 10.905, 11.44, 12.36, 13.28, 14.39]
 dwarsband_m = [7.434, 7.672]
 loket_kolom_m = [[0, 4.665, 12.5]]
 # voegen in de randstrook langs de kopwanden, naast de lisenen
@@ -958,6 +960,7 @@ dambord = [1, 1]
 [tegels.vloer.verantwoording]
 "kolom_m, zij_rij_m, midden_rij_m" = { bron = "HUA 959-3210", methode = "Voegen op 118 px/m. Zijveld 21 bij 29 platen van 0,426 x 0,458 m, middenveld 23 platen van 0,406 m breed. Noord en zuid verschillen tot 5 cm. Op F65730, F65729 en F33161 vallen de voegen hier tot op enkele centimeters mee samen", betrouwbaarheid = "A" }
 "baan_rij_m, zuilvoet_m, dwarsband_m, loket_kolom_m" = { bron = "HUA 959-3210, F65730", methode = "Voegen op 118 px/m. F65730 toont dezelfde banen, de vierkante plaat om de zuilvoet, de dwarsband en de smallere platen erachter", betrouwbaarheid = "A" }
+"bies_voeg_m" = { bron = "F65730", methode = "Dwarsvoegen in beide biezen van de noordelijke baan: op 2,59, 3,57, 5,68 en 7,52 in allebei te zien, op 6,60 en 9,36 in een van de twee. De stenen zijn dus 0,9 tot 1,0 m lang. De andere voegen volgen die maat, de zuidelijke baan is gelijk gehouden (C)", betrouwbaarheid = "B" }
 "rand_m, nis_plein_m, nis_perron_m" = { bron = "HUA 959-3210", methode = "Voegen op 118 px/m, noord en zuid gemiddeld", betrouwbaarheid = "B" }
 "portaal_kolom_m, portaal_rij_m, portaal_zij_m, portaal_schuin_m, portaal_nis_m, portaalstrook_m, portaalstrook_tot_m" = { bron = "HUA 959-3210", methode = "Voegen op 118 px/m. Het hout van het model staat 7 tot 11 cm dichter bij het plein dan op het blad, zie [windvang]; de vloer houdt de plaats van het blad", betrouwbaarheid = "B" }
 "dambord" = { bron = "F65730, F65729, F33161", methode = "Helderheid per plaat op de rechtgetrokken foto's. Middenveld 80 tot 84 procent van de lichte platen op de verwachte plek, noordveld 97 procent, zuidveld 83 procent (alleen het deel bij het plein is te zien). In beide zijvelden is de hoekplaat naast de baan aan het plein licht", betrouwbaarheid = "A" }

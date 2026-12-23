@@ -41,6 +41,7 @@ Werkuitsneden (lokaal, niet in git): `t10_middenbeuk_vloer.jpg`, `t10_achter_lin
 | Plaat achter de dwarsband | 0,373 x 0,36 m; 25 breed | 959-3210, F65730 | A |
 | Dwarsband voor de loketten | 0,24 m, y 7,43 tot 7,67 | 959-3210, F65730 | A |
 | Band langs de zuilas | 0,905 m: bies 0,24, plaat 0,42, bies 0,245 | 959-3210 | A |
+| Stenen van de biezen | 0,9 tot 1,0 m lang; het blad tekent geen dwarsvoegen | F65730 | B |
 | Plaat om de zuilvoet | 0,94 m, over de volle band | 959-3210, F65730 | A |
 | Randstrook kopwand | 0,33 tot 0,39 m | 959-3210 | A |
 | Platen in de nissen | 0,8 tot 1,7 m breed, tot 0,8 m diep | 959-3210 | B |
