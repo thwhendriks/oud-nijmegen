@@ -1269,10 +1269,16 @@ model vallen daarna op de foto, op het vierde veld na. Dat is aangepast. Wanneer
 **Verbeterd ten opzichte van het dossier.** De noordkop is geen glasgevel: in de segmentboog zitten zeventien gemetselde nissen, waarvan drie met
 glas. De boogopening in de kop van de strook is een blinde nis. Bij de naad in het blad ontbreekt geen strook.
 
+**Tweede meting van de noordkop (23-12-2026).** De vier velden lagen symmetrisch om het hart van de gevel. Een helderheidsprofiel van de
+staande lijnen laat zien dat ze op het blad 0,05 tot 0,08 m naar het perron staan: de hoekpenant aan het plein is 0,64 m breed, die aan het
+perron 0,49 m. De segmentboog en de nissen staan 0,045 m opzij; de trapgevel staat wel in het midden. Op GN166 staat het topvenster ook links
+van het hart van de nissen (0,05 m, op het blad 0,06 m). Het model volgt nu het blad. De pomp is opnieuw getekend op 12x vergroting: rugplaat met
+ronde bekroning, kraan, ronde bak en gedraaide voet. In de muurdikte van de open doorgang ontbrak de vloer; die ligt er nu.
+
 **Dubbele vlakken.** Waar lisenen en plinten van twee gevels op een hoek samenkomen, lagen vlakken op elkaar. In de render werden dat
 zwarte vlekken. `ontdubbel.py` ruimt ze op (11,4 m² teruggebracht tot 0,2 m², alleen nog in klein ijzerwerk).
 
-**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 26.049, detail 2: 83.838, webmodel: 39.018 (budget
+**Toets.** Volledige bouw zonder fouten. Detail 0: 1.065 driehoeken, detail 1: 26.053, detail 2: 84.442, webmodel: 39.022 (budget
 40.000). GN8177 verandert niet, het gebouw valt daar buiten beeld.
 
 **Open.** Perrongevel op Y 28,64 (doorsnede EE) of 28,9 (situatie); de luchtfoto beslist het niet. Goten en pinakelkappen zijn op de foto's
