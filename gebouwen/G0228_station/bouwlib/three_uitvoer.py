@@ -135,6 +135,43 @@ def _ontruis(a, m, tijdelijk, normaal=None):
     return np.maximum(b.reshape(h, w, 4)[..., :3], 0.0)
 
 
+def _spaar_kleine_stukken(ob, mod, grens):
+    """Losse stukken tot zoveel driehoeken (een stang, een voetje) blijven heel bij het inklappen; alleen de fijne
+    stukken doen mee. Zonder dit verdwijnen juist de rechte stangen: die kosten het minst om weg te halen.
+    Geeft het deel terug dat van het hele gaas overblijft."""
+    me = ob.data
+    nv, nf = len(me.vertices), len(me.polygons)
+    co = np.empty(nv * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    _, plek = np.unique(np.round(co.reshape(-1, 3) * 5000).astype(np.int64), axis=0, return_inverse=True)
+    plek = plek.ravel()
+    ouder = list(range(int(plek.max()) + 1))
+
+    def top(i):
+        while ouder[i] != i:
+            ouder[i] = ouder[ouder[i]]
+            i = ouder[i]
+        return i
+
+    ed = np.empty(len(me.edges) * 2, np.int32)
+    me.edges.foreach_get("vertices", ed)
+    for a, b in plek[ed].reshape(-1, 2).tolist():
+        ouder[top(a)] = top(b)
+    stuk = np.array([top(i) for i in range(len(ouder))])[plek]      # per hoekpunt
+    eerste = np.array([p.vertices[0] for p in me.polygons])
+    drie = np.array([len(p.vertices) - 2 for p in me.polygons])
+    tel = np.bincount(stuk[eerste], weights=drie, minlength=len(ouder))
+    fijn = tel[stuk] > grens
+    klein = int(drie[~fijn[eerste]].sum())
+    alles = int(drie.sum())
+    groep = ob.vertex_groups.new(name="fijn")
+    groep.add(np.flatnonzero(fijn).tolist(), 1.0, "REPLACE")
+    mod.vertex_group = groep.name
+    ratio = (klein + (alles - klein) * mod.ratio) / max(alles, 1)
+    _log(f"{ob.name}: {klein} van {alles} driehoeken in kleine stukken blijven heel, deel {ratio:.3f}")
+    return ratio
+
+
 def _effen_hoekpunten(me, waarden, rondes):
     """Ruis in het licht per hoekpunt dempen: een paar keer middelen met de buren langs de randen."""
     if rondes <= 0 or not len(me.edges):
@@ -1718,6 +1755,9 @@ def maak(g, a, hier):
                 m = ob.modifiers.new("licht", "DECIMATE")
                 eigen = next((r for patroon, r in lv.get("inklap_vc_per_materiaal", {}).items() if fnmatch.fnmatch(gr["mat"], patroon)), None)
                 m.ratio = eigen or (lv["inklap_vc_groot"] if len(ob.data.polygons) > 100000 else lv["inklap_vc"])
+                grens = next((n for patroon, n in lv.get("heel_tot_driehoeken", {}).items() if fnmatch.fnmatch(gr["mat"], patroon)), 0)
+                if grens:
+                    m.ratio = _spaar_kleine_stukken(ob, m, grens)
                 bpy.ops.object.modifier_apply(modifier=m.name)
             obs.append(ob)
         if obs:

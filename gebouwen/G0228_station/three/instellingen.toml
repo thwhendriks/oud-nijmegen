@@ -128,6 +128,8 @@ inklap_vc = 0.3
 # Het wapenbord boven de postingang is 1 m groot en telt 104.000 driehoeken: op een telefoon is een tiende ruim genoeg.
 inklap_vc_per_materiaal = { "wapen_*" = 0.08 }
 inklap_vc_groot = 0.1     # van het hele snijwerk; samen met de blokken blijft de telefoon op ongeveer 0,5 miljoen
+# Losse stukken tot zoveel driehoeken blijven heel, anders verdwijnen de stangen van de hekken en blijven de krullen over.
+heel_tot_driehoeken = { ijzer = 40 }
 tegel_px = 512
 lm_deel = 2
 
