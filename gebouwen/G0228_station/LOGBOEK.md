@@ -1351,12 +1351,17 @@ Klossen onder de gooteinden, gekruiste roosters in de plint en de planken van de
 
 **Aangepast aan de foto's van 1930-1940.** De tekening zegt niets over kleur. Op 809779 en 161887 zijn de windveren niet wit: grijswaarde 96 tot
 138 in het vlak van de voorgevel, tegen 93 voor de baksteen en 198 voor de natuursteen. Daarvoor is er een nieuw materiaal `windveer`. De lange
-kanten van de dakruiter zijn zo donker als de leien; de lamellen zijn daarom van donker hout (tint C).
+kanten van de dakruiter zijn zo donker als de leien; de lamellen zijn daarom van donker hout (tint C). Op het noordelijke dakvlak staat op beide
+foto's een schoorsteen die op geen gevel is getekend. Hij hoort bij het rookkanaal van de smederij op de plattegrond; daar staat hij nu, met de
+hoogte van de foto's (10,2 m). Op de foto's lijkt hij 0,3 tot 0,6 m noordelijker, dat valt binnen de onnauwkeurigheid van de cameraberekening.
+
+**Zon.** Uit de schaduwen van twee lantaarns op 809779 volgt de zon: schaduw 28 graden met de voorgevel, zonshoogte 42 graden. Met die zon
+geeft het model dezelfde donkere band onder de windveren als de foto. Het overstek van de dakrand klopt daarmee.
 
 **Grens met C6.2.** De lage muur met spijlenhek langs het talud en de poort bij X 98,5 staan op 959-3218 en 959-3222 en horen bij C6.2. Dit
 onderdeel bouwt alleen wat op 959-3215 staat: tot en met de perronmuur van het kolenpark (X 112,11).
 
-**Toets.** Volledige bouw zonder fouten. Detail 0: 230 driehoeken, detail 1: 6.343, detail 2: 15.097, webmodel: 6.745 (budget 15.000), met de
+**Toets.** Volledige bouw zonder fouten. Detail 0: 242 driehoeken, detail 1: 6.417, detail 2: 15.227, webmodel: 6.819 (budget 15.000), met de
 oude schoorsteen erbij. Het douanegebouw is punt voor punt gelijk gebleven.
 
 **Open.** Op beide luchtfoto's staat ten noorden van het kolenpark (X ca. 117 tot 133, Y ca. 24,5 tot 29) een langwerpig gebouw van 3,5 tot 4 m

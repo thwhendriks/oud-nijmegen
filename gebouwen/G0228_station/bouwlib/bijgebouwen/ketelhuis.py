@@ -1,6 +1,6 @@
 """Machine- en ketelgebouw (D3.1) met de aanbouw (D3.4) en de kolenbergplaats (D3.3), naar HUA 959-3215.
 
-Een zaal van 10,5 x 19,9 m onder één leien zadeldak met witte windveren, met een open lantaarn (dakruiter) boven de
+Een zaal van 10,5 x 19,9 m onder één leien zadeldak met windveren, met een open lantaarn (dakruiter) boven de
 ketels. Anders dan de andere bijgebouwen is het zonder speklagen gemetseld. De toestand is die van de plattegrond die
 op 11 september 1926 is bijgewerkt. Alle maten staan in gebouw.toml bij het bouwdeel ketelhuis.
 """
@@ -28,6 +28,7 @@ def ketelhuis(B, d):
     aanbouw(B, d)
     dak(B, d)
     dakruiter(B, d)
+    kachelschoorsteen(B, d)
     toilet(B, d)
     kolenbergplaats(B, d)
     doorgang(B, d)
@@ -654,6 +655,33 @@ def _naar_onder(p):
     """Zelfde vlak met de voorkant naar beneden."""
     (ax, ay, _), (bx, by, _), (cx, cy, _) = p[:3]
     return p[::-1] if (bx - ax) * (cy - by) - (by - ay) * (cx - bx) > 0 else p
+
+
+def kachelschoorsteen(B, d):
+    """Gemetselde schoorsteen van de smederij op het noordelijke dakvlak, met een pijp en een lichte kap (HUA 161887 en 809779)."""
+    s = d["dak"]["kachelschoorsteen"]
+    (x0, x1), (y0, y1) = s["x_m"], s["y_m"]
+    x, y = (x0 + x1) / 2, (y0 + y1) / 2
+    z = s["schacht_top_m"]
+    B.doos(BAK, x0, y0, _dak_z(d, x1) - 0.05, x1, y1, z)
+    if B.detail < 1:
+        return
+    lood = 0.02                                        # loden voetlood tegen de vier zijden, met het dakvlak mee
+    for st, a, b in ((Stelsel((0, y0, 0), VOOR), x0, x1), (Stelsel((0, y1, 0), ACHTER), -x1, -x0)):
+        za, zb = (_dak_z(d, abs(q)) for q in (a, b))
+        B.vlak(LOOD, [st.p(a, za, lood), st.p(b, zb, lood), st.p(b, zb + 0.15, lood), st.p(a, za + 0.15, lood)])
+    for sx, n in ((x0, LINKS), (x1, RECHTS)):
+        st = Stelsel((sx, 0, 0), n)
+        a, b = sorted((st.u.y * y0, st.u.y * y1))
+        zd = _dak_z(d, sx)
+        B.vlak(LOOD, [st.p(a, zd, lood), st.p(b, zd, lood), st.p(b, zd + 0.15, lood), st.p(a, zd + 0.15, lood)])
+    r, zp = s["pijp_m"]
+    seg = 16 if gw.fijn(B) else 8
+    B.ring(ROET, x, y, r, z, r, zp, seg)
+    rk, z0, z1 = s["kap_m"]
+    B.ring(STEEN, x, y, rk, z0, rk, z1, seg)
+    B.schijf(STEEN, x, y, rk, z1, seg)
+    B.ring(STEEN, x, y, r, z0, rk, z0, seg)
 
 
 def dakruiter(B, d):

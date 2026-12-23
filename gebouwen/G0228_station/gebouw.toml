@@ -1277,6 +1277,7 @@ wip_m = [0.20, 0.10]                # langs de windveren lopen de leien over dez
 windveer_m = [[-0.10, -0.03, 0.05], [-0.03, 0.10, 0.025], [0.10, 0.27, 0.0], [0.27, 0.38, -0.05], [0.38, 0.54, -0.12]]     # van, tot onder de leien, voor het bord uit
 krul_m = [5.31, 5.52, 0.18]        # voluten aan het einde: afstand uit de nok, hoogte van het hart, straal
 nokband_m = [9.30, 9.50]
+kachelschoorsteen = { x_m = [101.12, 101.81], y_m = [12.28, 12.82], schacht_top_m = 9.30, pijp_m = [0.23, 10.08], kap_m = [0.31, 10.08, 10.20] }     # rookkanaal van de smederij: plaats van de plattegrond, hoogten van HUA 161887 en 809779
 goot_m = [[5.30, 5.40, 0.05], [5.40, 5.56, 0.13], [5.56, 5.64, 0.18], [5.64, 5.765, 0.23]]       # geprofileerde houten goot: onder, boven, uitsteek
 goottanden_m = [5.19, 5.30, 0.05, 0.169]        # baksteen eronder: onder, boven, uitsteek, hart op hart
 klos_m = [5.14, 5.42, 0.095, 0.10]              # klos onder de einden van de goot: onder, boven, uitsteek, breedte

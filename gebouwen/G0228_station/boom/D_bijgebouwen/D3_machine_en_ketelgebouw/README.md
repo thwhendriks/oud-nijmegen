@@ -55,7 +55,7 @@ De maten uit 959-3201 (1:200) liggen 1,3 m zuidelijker; het stramien van de kap 
 |---|---|---|
 | WD5 | 959-3215 is op 11 september 1926 bijgewerkt en geeft de toestand van kort voor het peiljaar | [D3.1](D3.1_gebouw.md) |
 | WD6 | Schoorsteen met sokkel, siering en kroon | [D3.2](D3.2_schoorsteen.md) |
-| WD7-WD9 | IJking van de gevels en de plattegrond, toon van het schilderwerk | [D3.1](D3.1_gebouw.md) |
+| WD7-WD10 | IJking van de gevels en de plattegrond, toon van het schilderwerk, zonnestand op 809779 | [D3.1](D3.1_gebouw.md) |
 
 ## Het model nu
 
