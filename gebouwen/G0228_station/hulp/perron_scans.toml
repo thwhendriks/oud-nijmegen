@@ -1603,3 +1603,44 @@ kijkt = "-z"
 nul = [0, 0]
 punten = [[35.55, 60.12, 2068, 4477.7], [35.95, 59.72, 2122.3, 4538.3], [35.95, 56.28, 2119, 5062.7], [35.55, 55.88, 2064.3, 5122.3], [61.53, 60.12, 5856, 4486], [61.53, 59.72, 5856, 4546], [61.53, 56.28, 5850.3, 5069.3], [61.53, 55.88, 5850.3, 5128]]
 uitsnede = { heel = [1980, 4400, 3960, 810], begin = [2010, 4430, 900, 740], eind = [5050, 4430, 860, 740] }
+
+[[blad]]                                # console met leeuwenkop in doorsnede FF (1:50); paspunten van doorsnede_FF
+naam = "console_FF"
+scan = "3_perrons-kappen-tunnels/HUA959-3221_blad6_overkapping-hoofdperron.jpg"
+object = ["perronzijde.console_06"]
+kijkt = "-x"
+nul = [15.5, -0.55]
+punten = [[0, 7.80, 3689.5, 2158], [0, 6.006, 3690.5, 2377], [6.62, 10.482, 4465, 1827], [12.92, 7.80, 5208.7, 2148], [12.92, 4.51, 5208.7, 2552]]
+uitsnede = { console = [3660, 2330, 140, 260] }
+
+[[blad]]                                # dezelfde console in doorsnede GH van het hoofdgebouw (1:50); het blad ligt 0,9 graad scheef
+naam = "console_GH"
+scan = "1_hoofdgebouw_bestek1034/HUA959-3209_blad09_doorsnede-GH.jpg"
+object = ["perronzijde.console_06"]
+kijkt = "+x"
+nul = [15.5, -0.55]
+punten = [[0, 1.25, 2890.9, 4875.8], [0, 7.638, 2878.3, 4105.2], [1.005, 7.638, 2760.7, 4107.1]]    # gevelvlak op het perron en op pen
+uitsnede = { console = [2775, 4250, 140, 260] }
+
+[[blad]]                                # de drie noordelijkste consoles op de perrongevel (1:100); hoogte uit de schaal van het blad
+naam = "console_gevel"
+scan = "1_hoofdgebouw_bestek1034/HUA959-3206_perrongevel.jpg"
+object = ["perronzijde."]
+kijkt = "-y"
+snede = [15.45, 16.40]
+nul = [0, -0.55]
+punten = [[-35, 1.25, 5971.4, 4186.2], [-55, 1.25, 7142.0, 4186.8], [-35, 6.0, 5971.4, 3896.2]]
+uitsnede = { console = [5910, 3860, 120, 160], rij = [5900, 3850, 1310, 180] }
+
+[[blad]]                                # beugel voor de bovenvoorgoot van het hoofdperron (1:2): bouten, bovenkant en onderkant
+naam = "gootbeugel"
+scan = "3_perrons-kappen-tunnels/overkapping-hoofdperron_details_HUA959-3224-1/HUA959-3224-1_scan07.jpg"
+object = ["perronzijde.gootbeugel_29"]
+los = true
+kijkt = "-y"
+nul = [0, 0]
+richting = -1
+punten = [
+  [-0.0425, 7.748, 7134.1, 5131.2], [0.0425, 7.748, 7376.7, 5127.3], [0, 7.934, 7250.0, 4560.0], [0, 7.648, 7257.8, 5440.3],
+]
+uitsnede = { heel = [6830, 4480, 880, 1030] }

@@ -77,18 +77,19 @@ naar de rand.
 
 ## De vloer bij de gevel ligt op de foto's lager
 
-3221 FF schrijft +1,25 bij de perrongevel. Op twee foto's, elk met een eigen camera, ligt de voet van de gevel 10 tot 15 cm lager:
+3221 FF schrijft +1,25 bij de perrongevel. Op twee foto's, elk met een eigen camera, ligt de voet van de gevel 5 tot 14 cm lager
+(opnieuw gemeten in #27, met de verbeterde ijking van beide camera's; eerst stond hier 10 tot 15 cm):
 
 | Bron | Vloer bij de gevel | Schuine lijst boven de vloer | Onderkant spant (+6,006) boven de vloer |
 |---|---|---|---|
 | 3221 FF | +1,25 (geschreven) | 0,99 m | 4,76 m |
 | 3206, perrongevel | geen peil | 0,92 tot 0,95 m | 4,9 tot 5,1 m (scan niet op schaal gezet) |
-| F65728 | +1,07 tot +1,15 | 0,89 m | ca. 4,9 m |
-| F45949 | +1,06 tot +1,12 | 0,90 m | ca. 4,9 m |
+| F65728 | +1,17 tot +1,20 | 0,89 m | ca. 4,8 m |
+| F45949 | +1,11 tot +1,15 | 0,90 m | ca. 4,9 m |
 
-De ijking verklaart het niet: hoog op dezelfde gevel ligt het model 2 tot 5 cm te laag, de andere kant op. De foto's passen
+De ijking verklaart het niet: de voet van de spanten, op dezelfde gevel, valt binnen 2 cm op beide foto's. De foto's passen
 beter bij blad 3206 dan bij FF. Het model houdt +1,25 aan, want dat is het geschreven peil. Lag de vloer werkelijk op ongeveer
-+1,12, dan liep de hal bijna vlak van de gevel tot rij 1 (+1,15).
++1,15, dan liep de hal vlak van de gevel tot rij 1 (ook +1,15).
 
 ## Onderdelen
 

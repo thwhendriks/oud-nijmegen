@@ -13,7 +13,7 @@ import math
 
 from mathutils import Matrix
 
-from . import hoge_kap, lage_kap, middenkap_sier
+from . import gootbeugel, hoge_kap, lage_kap, middenkap_sier
 from .kolommen import Kolom
 from .lage_kap import LageKap
 from .lichtband import Vak, hoek
@@ -340,61 +340,7 @@ def _beugels(d, kap):
     for u in spiegel(g["beugel_d_u_m"]):
         d.plaat(strook(lijn, dik), u - breed / 2, u + breed / 2, "zink")
     for u in spiegel(li["stoel_u_m"]):
-        _beugel_c(d, g, u)
-
-
-def _beugel_c(d, g, u):
-    """Lelievormige beugel van gebogen strip: van voren de omtrek van scan 10, van opzij de gebogen lijn."""
-    zij = [tuple(p) for p in g["beugel_c_m"]]
-    dik = g["beugel_c_dik_m"]
-    voor = [tuple(p) for p in g["beugel_c_voor_m"]]
-    knik, laag = g["beugel_c_knik_m"]                     # daarboven de drie bladen, daaronder de drie lobben
-
-    def c_op(h):
-        for (c0, h0), (c1, h1) in zip(zij, zij[1:]):
-            if h1 <= h <= h0:
-                return c0 + (c1 - c0) * (h0 - h) / (h0 - h1)
-        return zij[0][0] if h > zij[0][1] else zij[7][0]
-
-    def plat(pts, h0, h1):
-        """Plat stuk tussen twee hoogten: de strip loopt daar vrijwel recht."""
-        c0, c1 = c_op(h0), c_op(h1)
-        f = lambda h: c0 + (c1 - c0) * (h - h0) / (h1 - h0)
-        for uit, keer in ((dik / 2, False), (-dik / 2, True)):
-            om = [(f(h) + uit, h, u + a) for a, h in pts]
-            d.vlak(om if keer else om[::-1], "zink")
-    def moer(a):
-        """Zeskante moer met het eind van de bout, haaks op de strip en met een punt omhoog."""
-        _, h, vlak, dik_m, r, uit = g["beugel_c_bout_m"]
-        c = c_op(h) + dik / 2
-        for (r, n, c0, c1) in ((vlak / math.sqrt(3), 6, c, c + dik_m), (r, 8, c + dik_m, c + uit)):
-            om = [(h + r * math.cos(2 * math.pi * i / n), a + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
-            d.vlak([(c1, *q) for q in om], "zink")
-            for p, q in zip(om, om[1:] + om[:1]):
-                d.vlak([(c0, *p), (c0, *q), (c1, *q), (c1, *p)], "zink")
-
-    boven = [p for p in voor if p[1] >= knik]
-    plat(boven + [(-a, h) for a, h in boven[::-1] if a > 1e-6], knik, voor[0][1])
-    # het midden: banden tussen de knikken van de omtrek en die van de strip
-    rest = [p for p in voor if p[1] <= knik]
-    breedte = lambda h: next(a0 + (a1 - a0) * (h0 - h) / (h0 - h1) if h0 > h1 else a0 for (a0, h0), (a1, h1) in zip(rest, rest[1:]) if h1 <= h <= h0)
-    hs = sorted({h for _, h in rest if h >= laag} | {h for _, h in zij if laag < h < knik} | {laag}, reverse=True)
-    for h0, h1 in zip(hs, hs[1:]):
-        b0, b1 = breedte(h0 - 1e-7), breedte(h1 + 1e-7)
-        plat([(b0, h0), (b1, h1), (-b1, h1), (-b0, h0)], h0, h1)
-    # drie lobben, met een inkeping ertussen
-    zijlob, mid = [tuple(p) for p in g["beugel_c_lob_m"]], [tuple(p) for p in g["beugel_c_midden_m"]]
-    zijlob = [(breedte(laag), laag)] + zijlob + [(zijlob[-1][0], laag)]
-    mid = [(mid[0][0], laag)] + mid
-    eind = mid[-1][1]
-    plat(zijlob, laag, eind)
-    plat([(-a, h) for a, h in zijlob[::-1]], laag, eind)
-    plat(met_gat(mid + [(-a, h) for a, h in mid[::-1] if a > 1e-6], (0, g["beugel_c_gat_m"][0]), g["beugel_c_gat_m"][1], 12), laag, eind)
-    a0, a1, r = g["beugel_c_krul_m"]
-    ch, hh = g["beugel_c_krul_hart_m"]
-    for s in (-1, 1):
-        d.plaat(rondje((ch, hh), r, 10), *sorted((u + s * a0, u + s * a1)), "zink")
-        moer(u + s * g["beugel_c_bout_m"][0])
+        gootbeugel.beugel(d, g, u)
 
 
 # ---------------------------------------------------------------- luifels en kolommen

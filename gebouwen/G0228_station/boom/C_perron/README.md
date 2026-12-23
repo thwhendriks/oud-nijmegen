@@ -41,8 +41,8 @@ Werkuitsneden van het onderzoek van 21-12-2026 staan lokaal bij de onderzoeker (
 | F58063, F67796 (`referenties/`) | | luchtfoto's | niet bekeken voor dit deel |
 | F65728 | 1894 | het eerste perron onder de kap, in de lengte: perrongevel met deuren, trapgat naar de tunnel met hek, klinkers, lampen | C2, C4; de oudste foto van het perron |
 | F45949 | 1895 | het eerste perron, breder: kapspanten, kolommen aan de spoorzijde, kopgevel met ramen | C1 |
-| F32806 | ca. 1915 | prentbriefkaart: de kopse kant van de hoge kap (segmentboog met sierrand), zijluifels, gebouwtje op het perron, kap van het middenperron | C1, C5 |
-| F65104 | 26-9-1913 | ereboog bij het jubileum van de SS; erachter de kap in de lengte met lichtstrook | C1 |
+| [RAN 58081](https://hdl.handle.net/21.12122/58081), vermoedelijk dezelfde kaart als F32806 | voor 1902 | prentbriefkaart: de zuidkop van de kap van het middenperron (segmentboog met sierrand), luifels, het tijdelijke douanegebouw | C5 |
+| [RAN 2167896695](https://hdl.handle.net/21.12122/2167896695), vrijwel zeker F65104 | 26-9-1913 | ereboog bij het jubileum van de SS; erachter de kap van het middenperron van opzij, het hek en seinhuis P | C3, C5 |
 | GN166, afdruk F33114 | 25-2-1944 | de verwoeste zuidvleugel vanaf het eerste perron: kapspanten, perrongevel, kopgevel, hek bij de tunneltrap | C1, C2 |
 | [HUA-beeldbank 154650](https://hetutrechtsarchief.nl/beeld/16EC65456B655024845B06DD12E34C12) | 1945 | bijschrift klopt vermoedelijk niet: dit is niet het middenperron van bestek 1014 | niet gebruiken |
 

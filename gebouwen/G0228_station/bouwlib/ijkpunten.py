@@ -80,6 +80,7 @@ def _midden(p):
     plint_x_rij       hart van de kolom, bovenkant van het rechte deel van de voet
     ring_x_rij        hart van de kolom, bovenste ring onder het karbeel
     band_x_rij        hart van de kolom, midden van de sierband met de bouten
+    beugel_x_n_rij    gootbeugel C, tussen de twee bouten; n = 1 tot 6, van spant x naar het noorden
     hang_x_n          trekstang bij de vier hangstangen, van oost (1) naar west (4)
     slot_x            midden van de trekstang, hart van het spanslot
     dakvoet_kant_rij  uiteinde van de versierde rand langs de kopboog, bovenkant (kant: zuid of noord)
@@ -99,6 +100,13 @@ def _midden(p):
             x = x0 + i * stap
             for naam, h in (("voet", 0.93), ("plint", 1.117), ("ring", 3.362), ("band", 2.0)):       # +0,93: vloer bij de kolommen (3348-1 scan 02)
                 P[f"{naam}_{x:.0f}_{rij}"] = (x, y, h)
+    # gootbeugels C, van het spant naar het noorden genummerd 1 tot en met 6
+    g, li = kap["goot"], kap["lichtband"]
+    us = li["stoel_u_m"] + [2 * li["midden_m"] - u for u in li["stoel_u_m"][::-1]]
+    for y, rij, naar in zip(kap["y_m"], "ow", (-1, 1)):
+        for i in range(round((x1 - x0) / stap)):
+            for n, u in enumerate(us, 1):
+                P[f"beugel_{x0 + i * stap:.0f}_{n}_{rij}"] = (x0 + i * stap + u, y + naar * (g["beugel_c_m"][5][0] + g["beugel_c_dik_m"] / 2), g["beugel_c_bout_m"][1])
     as_, pen = sum(kap["y_m"]) / 2, kap["spant"]["pen_m"][1]
     for i in range(round((x1 - x0) / stap) + 1):
         x = x0 + i * stap
@@ -154,6 +162,8 @@ def _perronkap(p):
     voet        binnenkant van de voet op de console, gevelkant
     hang5, 3    onderste eind van de hangstangen bij knooppunt 5 en 3, gevelkant
     kapiteel    hart van de kolom van rij 1, onder de kast
+    kolom_ring, kolom_band, kolom_voet   hart van die kolom: bovenste ring van de schacht, bouten in de sierband, ring op de voet
+    luifel_boven, luifel_onder   uiteinde van het karbeel onder de luifel, per x van de kolom in rij 2
     eindvenster middelste licht van boog 1 (spoorkant) tot 4 (gevelkant) in de eindmuur aan de noordkant
     ruit        kruising van twee ruitroeden in de lichtband: ruit_<spant links>_<raam 1-4>_<kolom>_<rij van boven>, in halve ruiten
     """
@@ -168,13 +178,26 @@ def _perronkap(p):
         P[f"kap.eindvenster_{i}"] = (kap["x_m"][1], yv, peil + kap["eindvenster_midden_m"])
     for x in kap["spant_x_m"]:
         P[f"kap.oor_{x:.0f}"] = (x, y + sp["pen_m"][0] + sp["oor_straal_m"], peil + sp["pen_m"][1])
+        P[f"kap.oorw_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"] - sp["pen_m"][0] - sp["oor_straal_m"], peil + sp["pen_m"][1])
         P[f"kap.pen_{x:.0f}"] = (x, y + sp["pen_m"][0], peil + sp["pen_m"][1])
         P[f"kap.penw_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"] - sp["pen_m"][0], peil + sp["pen_m"][1])
-        P[f"kap.voet_{x:.0f}"] = (x, y + sp["oost"]["been_onder_m"][0], peil + sp["oost"]["been_onder_m"][1])
+        # zuidelijke rand van de flens, waar het ijzer in de lijst van de console verdwijnt
+        zv, (s0, z0), (s1, z1) = kap["console"]["voet_z_m"], sp["oost"]["been_onder_m"], sp["oost"]["been_boven_m"]
+        P[f"kap.voet_{x:.0f}"] = (x - sp["flens_m"][0] / 2, y + s0 + (s1 - s0) * (zv - z0) / (z1 - z0), peil + zv)
         for knoop, a, lang in zip((5, 3), (vorm.a5, vorm.a3), sp["hangstang_lang_m"]):
             s, z = vorm.pen_hang(a)
             P[f"kap.hang{knoop}_{x:.0f}"] = (x, y + s, peil + z - lang)
+        for naam, h in kap["kolom"]["ijk_h_m"].items():
+            P[f"kap.kolom_{naam}_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"], peil + h)
         P[f"kap.kapiteel_{x:.0f}"] = (x, y + 2 * sp["halve_overspanning_m"], peil + sp["west"]["been_onder_m"][1])
+    # uiteinde van het karbeel onder de luifel, zuidelijke rand van de flens
+    lk = kap["lage_kap"]
+    ka, helling = lk["karbeel"], math.atan(lk["karbeel"]["helling"])
+    for i in range(round((lk["rij2_x_m"][1] - lk["rij2_x_m"][0]) / lk["veld_m"]) + 1):
+        x = lk["rij2_x_m"][0] + i * lk["veld_m"]
+        for kant, u, v in zip(("boven", "onder"), ka["eind_u_m"], (ka["hoog_m"] / 2, -ka["hoog_m"] / 2)):
+            P[f"kap.luifel_{kant}_{x:.0f}"] = (x - ka["flens_m"][0] / 2, lk["goot_y_m"][1] + u * math.cos(helling) - v * math.sin(helling),
+                                               peil + ka["hartlijn_h_m"] + u * math.sin(helling) + v * math.cos(helling))
     lb = kap.get("lichtband")
     if lb:
         half, h = lb["ruit_m"] / 2, 2 * lb["knoop_boven_m"][-1]

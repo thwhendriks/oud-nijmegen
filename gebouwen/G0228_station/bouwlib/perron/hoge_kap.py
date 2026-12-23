@@ -7,6 +7,7 @@ import math
 
 from mathutils import Matrix
 
+from .gootbeugel import bovenvoorgoot
 from .ligging import Ligging
 from .spantvorm import Spantvorm, boog, omtrek_oost, omtrek_west, snij_lijn
 from .staal import Kader, rondje, strook, t_profiel, vereenvoudigd, zet
@@ -26,6 +27,8 @@ def bouw(B, D):
         for i, x in enumerate(lig.spanten):
             zet(B, f"perronzijde.spant_{i + 1:02d}", "hoge_kap_spant", Matrix.Translation((x, 0, 0)))
         gordingen(B, lig, sp)
+    if B.detail >= 2 and not getattr(B, "web", False):
+        bovenvoorgoot(B, lig)
     B.kies("perronzijde")
     dak(B, lig, sp)
 

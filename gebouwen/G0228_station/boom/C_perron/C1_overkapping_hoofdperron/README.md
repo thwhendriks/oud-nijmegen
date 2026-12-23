@@ -64,7 +64,8 @@ De andere waarnemingen staan bij de onderdelen.
 - De hoge kap is gebouwd naar bestek 1034 (#28, zie [C1.1](C1.1_hoge_kap/)).
 - Lichtband, lage kap en luifel zijn gebouwd (#29, #30; zie [C1.3](C1.3_lichtband.md) en [C1.4](C1.4_lage_kap_en_luifel/)).
 - De 54 kolommen staan er in hun zeven typen, met regenpijpen, neuten en merken (#31, zie [C1.5](C1.5_kolommen.md)).
-- De leeuwenkopconsoles, het ornament en de verlichting ontbreken nog.
+- De elf leeuwenkopconsoles, de 57 beugels aan de bovenvoorgoot en drie lampen staan er sinds #27 (zie
+  [C1.2](C1.2_consoles_leeuwenkop.md), [C1.6](C1.6_ornament.md) en [C1.7](C1.7_verlichting.md)).
 
 ## Interpretatie
 
@@ -76,12 +77,12 @@ De andere waarnemingen staan bij de onderdelen.
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | C1.1 | Hoge kap | [dossier](C1.1_hoge_kap/) | gebouwd |
-| C1.2 | Consoles met leeuwenkop | [dossier](C1.2_consoles_leeuwenkop.md) | ontbreekt |
+| C1.2 | Consoles met leeuwenkop | [dossier](C1.2_consoles_leeuwenkop.md) | gebouwd |
 | C1.3 | Lichtband (langsligger met glasramen) | [dossier](C1.3_lichtband.md) | gebouwd |
 | C1.4 | Lage kap en luifel | [dossier](C1.4_lage_kap_en_luifel/) | gebouwd |
 | C1.5 | Kolommen | [dossier](C1.5_kolommen.md) | gebouwd |
-| C1.6 | Ornament | [dossier](C1.6_ornament.md) | ontbreekt |
-| C1.7 | Verlichting | [dossier](C1.7_verlichting.md) | ontbreekt |
+| C1.6 | Ornament | [dossier](C1.6_ornament.md) | gebouwd |
+| C1.7 | Verlichting | [dossier](C1.7_verlichting.md) | gebouwd; type lamp is een keuze |
 | C1.8 | Kleur van ijzer en beschot | [dossier](C1.8_kleur.md) | aanname |
 
 ## Open vragen

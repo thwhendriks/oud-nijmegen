@@ -7,6 +7,10 @@ Heeft het standpunt een regel `verschuiving = [x, y]` (deel van de beeldbreedte)
 het hoofdpunt. Dat past bij een platencamera waarvan de lens omhoog is geschoven: zet dan helling en rol vast op 0.
 Met een regel `vertekening = k` zoekt het ook de tonvormige vertekening van de lens: een punt op afstand r van het hoofdpunt
 (in brandpuntsafstanden) komt op r (1 + k r^2). Dat past bij een kleinbeeldfoto met een groothoeklens.
+Een regel `hoogteschaal = s` zegt dat het beeld in de hoogte s keer zo ver is uitgerekt als in de breedte, vanuit het midden. Dat komt
+voor bij een oude afdruk: papier krimpt in de ene richting meer dan in de andere. Het script zoekt die waarde niet zelf.
+Met `ijklijnen = [[px, py, x, y, h, naam], ...]` tellen ook punten mee op een lijn die evenwijdig aan de voorgevel loopt, zoals een
+spoorstaaf of een perronrand: y en h (boven peil) liggen vast, x is ongeveer. Alleen de afstand tot de lijn telt.
 
 Uitvoer: positie, kijkrichting en brandpunt om over te nemen in gebouw.toml, en
 per ijkpunt de afwijking in pixels en in meters op de afstand van dat punt.
@@ -38,13 +42,21 @@ def projecteer(par, P, w, h):
     return np.stack([w * (0.5 - sx) + f * a * s, h / 2 + w * sy - f * b * s], axis=1), diepte
 
 
-def los_op(par0, P, px, w, h, vast=()):
+def afstand(par, L, px, w, h):
+    """Afstand in pixels van elk punt px tot de lijn door L in de x-richting."""
+    a, b = (projecteer(par, L + np.array([d, 0, 0]), w, h)[0] for d in (-1.0, 1.0))
+    n = np.stack([-(b - a)[:, 1], (b - a)[:, 0]], axis=1)
+    return ((px - a) * n).sum(axis=1) / np.linalg.norm(n, axis=1)
+
+
+def los_op(par0, P, px, w, h, vast=(), lijnen=None):
     par = np.array(par0, float)
     vrij = [i for i in range(len(par)) if i not in vast]
     lam = 1e-2
 
     def fout(p):
-        return (projecteer(p, P, w, h)[0] - px).ravel()
+        e = (projecteer(p, P, w, h)[0] - px).ravel()
+        return e if lijnen is None else np.concatenate([e, afstand(p, *lijnen, w, h)])
 
     e = fout(par)
     for _ in range(400):
@@ -89,6 +101,11 @@ def main():
     namen = [p[2] for p in sp["ijkpunten"]]
     px = np.array([[p[0], p[1]] for p in sp["ijkpunten"]], float)
     P = np.array([N[n] for n in namen], float)
+    lijnen, peil = None, D["perronzijde"]["peil_z_m"]
+    if "ijklijnen" in sp:
+        lijnen = (np.array([[r[2], r[3], r[4] + peil] for r in sp["ijklijnen"]], float), np.array([r[:2] for r in sp["ijklijnen"]], float))
+    for q in (px,) if lijnen is None else (px, lijnen[1]):
+        q[:, 1] = h / 2 + (q[:, 1] - h / 2) / sp.get("hoogteschaal", 1.0)
     par0 = list(sp["positie_m"]) + [math.radians(a) for a in sp["kijk_graden"]] + [sp["brandpunt_mm"] * w / 36.0]
     par0 += list(sp.get("verschuiving", []))
     if "vertekening" in sp:
@@ -96,7 +113,7 @@ def main():
             par0 += [0.0, 0.0]
             vastnamen += ["schuif_x", "schuif_y"]
         par0.append(sp["vertekening"])
-    par = los_op(par0, P, px, w, h, vast=[index[v] for v in vastnamen])
+    par = los_op(par0, P, px, w, h, vast=[index[v] for v in vastnamen], lijnen=lijnen)
     uv, diepte = projecteer(par, P, w, h)
     afw = uv - px
     print(f"\nSTANDPUNT {naam}")
@@ -115,6 +132,8 @@ def main():
         grootste = max(grootste, m)
         print(f"#   {n:24s} dx {a[0]:+7.1f} px  dy {a[1]:+7.1f} px  = {m:.2f} m op {dd:.0f} m afstand")
     print(f"# grootste afwijking: {grootste:.2f} m")
+    for r, a in zip(sp.get("ijklijnen", []), afstand(par, *lijnen, w, h) if lijnen else ()):
+        print(f"#   lijn {r[5]:24s} x ca. {r[2]:6.1f}  {a:+7.1f} px")
 
 
 if __name__ == "__main__":

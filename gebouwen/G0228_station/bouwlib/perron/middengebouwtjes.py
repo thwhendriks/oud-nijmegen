@@ -1,7 +1,7 @@
 """De gebouwtjes op het middenperron (C5.3): twee wachtverblijven, het privaatgebouw, seinhuis P en het hokje Plaatskaarten.
 
-Plattegronden van HUA 959-3217 en 3199, de gevel van het wachtverblijf 3e klasse van een foto uit 1989 (RAN 2112764332), seinhuis P
-en Plaatskaarten in hoofdvorm van de kaarten van 1919 en 1946. Maten in [bouwdeel.middenperron.gebouwtjes] van gebouw.toml.
+Plattegronden van HUA 959-3217 en 3199, de gevel van het wachtverblijf 3e klasse van een foto uit 1989 (RAN 2112764332), de puien van
+seinhuis P van een foto uit 1913 (RAN 2167896695), het hokje Plaatskaarten in hoofdvorm van de kaarten van 1919 en 1946. Maten in [bouwdeel.middenperron.gebouwtjes] van gebouw.toml.
 Zie boom/C_perron/C5_middenperron/C5.3_gebouwtjes.md.
 
 Elke gevel is een Kader: a langs de gevel, b = hoogte boven peil, c uit het muurvlak naar buiten.
@@ -270,8 +270,28 @@ def _raam(K, d, hart, breed, h0, h1, ruiten, diep=0.11):
     K.doos(l + 0.07, m - 0.07, h - 0.02, h + 0.02, c0, c1 - 0.012, RAAM)
 
 
+def _pui(K, s, hart, breed, ruiten):
+    """Houten pui van het seinhuis: dorpel, dicht paneel, regel, lichte onderruiten en daarboven helder glas met staande roeden."""
+    (dorpel, paneel, regel, glas, mat), boven, st = s["pui_h_m"], s["raam_h_m"][1], s["pui_stijl_m"]
+    onder, l, m, c0, c1 = s["raam_h_m"][0], hart - breed / 2, hart + breed / 2, -0.12, -0.04
+    K.vlak([(l, mat, c0 + 0.03), (m, mat, c0 + 0.03), (m, boven, c0 + 0.03), (l, boven, c0 + 0.03)], GLAS)
+    K.vlak([(l, regel, c0 + 0.03), (m, regel, c0 + 0.03), (m, mat, c0 + 0.03), (l, mat, c0 + 0.03)], RAAM)
+    K.vlak([(l + st, dorpel, c1 - 0.03), (m - st, dorpel, c1 - 0.03), (m - st, paneel, c1 - 0.03), (l + st, paneel, c1 - 0.03)], "houtwerk")
+    for a, c in ((l, l + st), (m - st, m)):
+        K.doos(a, c, onder, boven, c0, c1, KOZIJN, dicht=False)
+    K.doos(l + st, m - st, onder, (onder + dorpel) / 2, c0, 0.03, KOZIJN)
+    K.doos(l + st, m - st, (onder + dorpel) / 2, dorpel, c0, c1, KOZIJN)
+    K.doos(l + st, m - st, paneel, regel, c0, c1 + 0.015, KOZIJN)
+    K.doos(l + st, m - st, boven - st, boven, c0, c1, KOZIJN)
+    K.doos(l + st, m - st, regel, glas, c0 + 0.01, c1 - 0.02, "houtwerk")
+    K.doos(l + st, m - st, mat, mat + 0.04, c0 + 0.01, c1 - 0.02, "houtwerk")
+    for i in range(1, ruiten):
+        a = l + breed * i / ruiten
+        K.doos(a - 0.02, a + 0.02, glas, boven - st, c0 + 0.01, c1 - 0.02, "houtwerk", dicht=False)
+
+
 def _seinhuis(B, lig, d):
-    """Seinhuis P: een achthoek, met brede ramen naar de sporen en in de schuine hoeken om langs het perron te kijken."""
+    """Seinhuis P: een achthoek, met puien in de lange gevels en in de schuine hoeken om langs het perron te kijken."""
     s = d["seinhuis"]
     (x0, x1), (y0, y1), t = s["x_m"], s["y_m"], s["schuin_m"]
     om = [(x0 + t, y0), (x1 - t, y0), (x1, y0 + t), (x1, y1 - t), (x1 - t, y1), (x0 + t, y1), (x0, y1 - t), (x0, y0 + t)]
@@ -285,24 +305,22 @@ def _seinhuis(B, lig, d):
         Kader(B, (0, 0, lig.peil), (1, 0, 0), (0, 1, 0), (0, 0, 1), STEEN).plaat(om, d["voet_m"], kruin, achter=False)
         return
     h0, h1 = s["raam_h_m"]
-    for p, q, naam in zip(om, om[1:] + om[:1], soort):
+    for i, (p, q, naam) in enumerate(zip(om, om[1:] + om[:1], soort)):
         K, n = _gevelkader(B, lig, p, q)
-        ramen = [(n / 2 + a, b, r) for a, b, r in s["raam_m"][naam]]
+        naar = -1 if i in (1, 5) else 1                                   # in een schuine kant: naar de hoek met de lange gevel
+        ramen = [(n / 2 + naar * a, b, r) for a, b, r in s["raam_m"][naam]]
         gaten = [(a, b, h0, h1, 0) for a, b, _ in ramen]
         deur = s["deur_m"] if naam == "zuid" else None
         if deur:
             gaten.append((n / 2 + deur[0], deur[1], 0.98, h1, 0))
         _muurvlak(K, 0, n, d["voet_m"], kruin, gaten, 0.17, 1)
         for a, b, r in ramen:
-            _raam(_Voorkant(K) if web else K, d, a, b, h0, h1, r)
-        randen = sorted((a - b / 2, a + b / 2, o) for a, b, o, *_ in gaten)
-        for b0, b1, u, mat in ((d["voet_m"], *d["plint_m"], HARD), (*d["dorpelband_m"], LICHT), (*d["impost_m"], LICHT)):
-            a, v = 0.0, 0.4142                                            # verstek op de hoeken van 135 graden
-            for l, m, onder in randen:
-                if onder < min(b1 - 0.07, 1.6) and b0 < h1 - 0.01:             # alleen de deur, en niet boven de bovenkant
-                    _blok(K, a, l, b0, b1, u, mat, v)
-                    a, v = m, None
-            _blok(K, a, n, b0, b1, u, mat, v, 0.4142)
+            _pui(_Voorkant(K) if web else K, s, a, b, r)
+        a, v = 0.0, 0.4142                                                # plint, met verstek op de hoeken van 135 graden
+        if deur:
+            _blok(K, a, n / 2 + deur[0] - deur[1] / 2, d["voet_m"], d["plint_m"][0], d["plint_m"][1], HARD, v)
+            a, v = n / 2 + deur[0] + deur[1] / 2, None
+        _blok(K, a, n, d["voet_m"], d["plint_m"][0], d["plint_m"][1], HARD, v, 0.4142)
         if deur:
             a, b = n / 2 + deur[0], deur[1]
             _raam(_Voorkant(K) if web else K, d, a, b, 2.05, h1, 2)

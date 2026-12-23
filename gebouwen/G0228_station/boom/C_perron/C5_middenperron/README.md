@@ -24,6 +24,7 @@ het noorden. Boven die gang staan de wachtverblijven, het privaatgebouw en seinh
 |---|---|---|---|
 | HUA-beeldbank 809779 (KLM) | 1930-1940 | de kap over de volle lengte, met de boogvormige kopgevel | lengte en ligging (WC12) |
 | RAN [21.12122/58081](https://hdl.handle.net/21.12122/58081), prentbriefkaart | voor 1902 | de zuidkop recht van voren | versiering, luifels, perronrand |
+| RAN [21.12122/2167896695](https://hdl.handle.net/21.12122/2167896695) | 26-9-1913 | de kap van opzij, hek, sporen en seinhuis P, vanaf het hoofdperron | ligging, gootbeugels, gevel van seinhuis P |
 | HUA-beeldbank 169135, 169136 | ca. 1960 | onder de kap, bij de verbouwing van de tunnel | spanten, gordingen, lichtband, kolommen |
 | RAN [21.12122/2112764332](https://hdl.handle.net/21.12122/2112764332), Ger Loeffen | 1989 | het wachtverblijf 3e klasse, vanaf het hoofdperron | gevels van de gebouwtjes |
 
@@ -46,7 +47,7 @@ Gebouwd in `bouwlib/perron/`: `middenkap.py`, `middenkap_sier.py`, `middenvloer.
 onder `[[bouwdeel.kappen]]` "middenperron" en `[bouwdeel.middenperron]`. Spanten, gordingen, karbelen en kolommen zijn dezelfde vormen als
 op het hoofdperron; alleen de maten die anders zijn, staan apart.
 
-Getoetst op vier foto's met een geijkte camera (`[[standpunt]]` in `gebouw.toml`): 809779, 58081, 169136 en 2112764332.
+Getoetst op vijf foto's met een geijkte camera (`[[standpunt]]` in `gebouw.toml`): 809779, 58081, 2167896695, 169136 en 2112764332.
 
 ## Interpretatie
 
@@ -63,5 +64,5 @@ Zie de onderdelen.
 ## Open vragen
 
 - Welk deel van de kap is bewaard, en waar staat het nu? Dat kan de maatstok zijn.
-- Seinhuis P met het hokje Plaatskaarten (peiljaar, zo staat het nu in het model) of de dienstlokalen van 3217 (ontwerp)?
+- Het hokje Plaatskaarten (peiljaar, zo staat het nu in het model) of alleen wat 3217 tekent (ontwerp)? Seinhuis P stond er al in 1913.
 - De zuidkant van het perron is na 1902 verlengd; het model volgt 3216. Zie C5.1.

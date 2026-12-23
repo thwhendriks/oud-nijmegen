@@ -9,7 +9,7 @@ Gebruik:
         [deel=x,y,b,h] [breed=1900] [alleen=perronzijde,plein] [zonder=perronzijde.dak]
 
 deel: uitsnede in pixels van de foto. alleen en zonder: begin van objectnamen. Heeft het standpunt een regel `vertekening`
-(zie zoek_camera.py), dan buigt het script de randen van het model mee met de lens.
+of `hoogteschaal` (zie zoek_camera.py), dan buigt of rekt het script de randen van het model mee met de foto.
 De uitvoer bevat de archieffoto en hoort dus niet op een taakbranch: schrijf naar een map buiten de repository.
 """
 import os
@@ -49,10 +49,12 @@ def main():
     # de uitsnede is een kleinere sensor die is verschoven ten opzichte van het hoofdpunt
     sx, sy = sp.get("verschuiving", (0.0, 0.0))
     deel, uitmaat = (x, y, b, hh), maat
-    if sp.get("vertekening"):
+    anders = sp.get("vertekening") or sp.get("hoogteschaal", 1.0) != 1.0
+    if anders:
         f, hx, hy = sp["brandpunt_mm"] * w / 36, w * (0.5 - sx), h / 2 + w * sy
         X, Y = np.meshgrid(x + (np.arange(maat[0]) + 0.5) * b / maat[0], y + (np.arange(maat[1]) + 0.5) * hh / maat[1])
-        U, V = ontvertekend((X - hx) / f, (Y - hy) / f, sp["vertekening"])
+        Y = h / 2 + (Y - h / 2) / sp.get("hoogteschaal", 1.0)
+        U, V = ontvertekend((X - hx) / f, (Y - hy) / f, sp.get("vertekening", 0.0))
         U, V = U * f + hx, V * f + hy
         x, y = int(U.min()) - 2, int(V.min()) - 2
         maat = (round(maat[0] * (U.max() + 2 - x) / b), round(maat[1] * (V.max() + 2 - y) / hh))
@@ -68,7 +70,7 @@ def main():
     render.camera(sc, sp, maat[0] * 2)
     e = randen(sc, (maat[0] * 2, maat[1] * 2), uit + ".png")
     e = np.maximum.reduce([e[i::2, j::2] for i in (0, 1) for j in (0, 1)])[:, :, None] * 0.95      # een lijn van een pixel
-    if sp.get("vertekening"):
+    if anders:
         e = e[np.clip(((V - y) * maat[1] / hh).astype(int), 0, maat[1] - 1), np.clip(((U - x) * maat[0] / b).astype(int), 0, maat[0] - 1)]
     im = lees(foto, deel, uitmaat)
     schrijf(im * (1 - e) + ROOD * e, uit)

@@ -24,6 +24,7 @@ overpaden, waterkranen en wissellantaarns.
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
 | HUA-beeldbank 809779 | 1930-1940 | het hele emplacement van boven | welke sporen en kranen er in het peiljaar lagen; afstand van de liggers; maten van de waterkraan |
+| RAN [21.12122/2167896695](https://hdl.handle.net/21.12122/2167896695) | 26-9-1913 | spoor 1 en 2 met de kruiswissel bij x ca. 9, vanaf het hoofdperron | toets van ligging en hoogte: staven binnen 5 px, standpunt `RAN2167896695` |
 | Luchtfoto 1936, gemeente Nijmegen | 1936 | recht van boven | ligging van sporen, perrons en kappen |
 | Nationaal Archief, Anefo 252-1011 (CC0) | 1932 | waterkraan van hetzelfde type en twee wissellantaarns, elders | vorm (C) |
 | NS 5534, Wikimedia Commons (CC0) | 1948 | waterkraan van dichtbij: lantaarn, trekstangen, flenzen | vorm (C) |
@@ -60,6 +61,8 @@ overpaden, waterkranen en wissellantaarns.
   wel "Goederenloods HIJS" aan, verder naar het plein) en in geen enkel dossier.
 - **Zuidelijke perronkoppen.** Het plan van na 1902 verlengt beide perrons naar het zuiden en legt het overpad ca. 21 m verder; op de
   luchtfoto van 1936 eindigt het middenperron bij x ca. −200. Zie de open vragen.
+- **Houten overpad in 1913.** Bij x ca. 12 tot 14 liggen planken over spoor 1 en 2, ca. 1,3 m breed. Het staat op geen blad en op 809779
+  is het niet te zien: niet gebouwd.
 - **Geen bovenleiding.** Op 809779 en de luchtfoto van 1936 staan geen masten; de draden op D612 (1944) zijn later.
 
 ## Het model nu

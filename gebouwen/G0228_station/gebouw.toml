@@ -649,6 +649,22 @@ west_m = [[0.055, 7.970], [0.045, 7.830], [0.025, 7.804], [-0.270, 7.804], [-0.3
 oost_m = [[-0.316, 7.970], [-0.314, 7.804], [0.050, 7.804], [0.072, 7.825], [0.080, 7.945]]
 kraal_m = 0.013
 
+# "Beugel voor de bovenvoorgoot (gegalv. gesmeed ijzer)", 959-3224-1 scan 07, 1:2, 57 stuks: 186 mm boven en 100 mm onder de bouten,
+# 280 breed. Onder de bouten dezelfde beugel als C van het middenperron (die omtrek staat daar), erboven afgemeten op scan 07. Op FF is de krul getekend, onder de goot aan de spoorkant.
+# De verdeling staat op geen blad: 57 stuks over 112,56 m past op 2,00 m (C). De stoel is afgemeten uit de streeplijnen (B).
+[bouwdeel.kappen.goot.beugel]
+aantal = 57
+steek_m = 2.0
+bout_z_m = 7.748               # 56 mm onder de onderkant van de goot
+boven_bout_m = 0.186
+voor_m = [[0, 0.186], [0.0099, 0.1783], [0.0173, 0.1681], [0.0239, 0.1527], [0.0278, 0.1361], [0.0372, 0.1361], [0.0427, 0.1502], [0.0523, 0.163], [0.0645, 0.1745], [0.0767, 0.1821], [0.0875, 0.186], [0.1009, 0.1834], [0.1117, 0.177], [0.1196, 0.1655], [0.1214, 0.1553], [0.1181, 0.1438], [0.1099, 0.1374], [0.1005, 0.1358], [0.0938, 0.1399], [0.0912, 0.1489], [0.0817, 0.1412], [0.0708, 0.1259], [0.0639, 0.1105], [0.0597, 0.0913], [0.0628, 0.0734], [0.068, 0.0568], [0.0781, 0.0427], [0.092, 0.0312]]    # halve breedte, hoogte boven de bouten
+knik_m = 0.1105                # daarboven zijn de drie bladen vlak
+verschuif_m = 0.029            # tegen de voorkant van deze goot
+stoel_c_m = [0.150, 0.2995]    # van de koker tot de strip
+stoel_z_m = [7.711, 7.781, 7.798]    # onderkant, bovenkant bij de strip, bovenkant bij de koker
+stoel_half_m = 0.080
+stoel_dik_m = 0.010
+
 # Lichtband boven kolomrij 1, "Langsligger tusschen de spanten": 959-3224-1 scan 21 (spoorkant) en 24 (halkant), 1:5.
 # u = afstand langs het perron vanaf het hart van het spant, c = uit het hart van kolomrij 1 (spoorkant +), z = boven peil.
 # Het blad geeft een normaal vak van 10,00 m, gespiegeld om het midden.
@@ -702,6 +718,87 @@ schort_m = [0.2588, 5.118, 4.958, 0.0025]    # c, van z, tot z, dikte (160 x 2,5
 noord_opening_m = [7.455, 9.215]
 noord_knoop_m = 9.297
 betrouwbaarheid = "A"
+
+# Console met leeuwenkop onder de voet aan de gevel (C1.2): natuursteen. Diepte g (uit de gevel) en hoogte h (boven peil) uit FF op
+# 959-3221 en GH op 959-3209, allebei 1:50 (B); halve breedte uit de foto's RAN F45949 en F65728 (B), op 959-3206 past hij binnen de
+# muurpijler. Het beeldhouwwerk zelf staat in bouwlib/perron/console.py (C).
+[bouwdeel.kappen.console]
+voet_z_m = 6.174               # hier komt het ijzer uit de bovenste lijst; de voet zelf staat op +6,006
+pijler_g_m = 0.110             # voorkant van de muurpijler, waar de lijst tegenaan komt
+lijst = [                      # lijst om de voet, van boven naar beneden: halve breedte, g, h
+  [0.108, 0.603, 6.174], [0.114, 0.609, 6.158], [0.118, 0.614, 6.146], [0.118, 0.618, 6.090], [0.124, 0.628, 6.080],
+  [0.138, 0.652, 6.072], [0.140, 0.660, 6.066], [0.140, 0.662, 6.030], [0.146, 0.670, 6.018], [0.150, 0.674, 6.006],
+]
+dekplaat = [                   # onderste drie: de holle lijst onder de plaat
+  [0.174, 0.674, 6.006], [0.180, 0.687, 6.000], [0.180, 0.687, 5.964], [0.172, 0.668, 5.950], [0.160, 0.645, 5.928],
+  [0.156, 0.632, 5.906], [0.156, 0.630, 5.897],
+]
+blok_half_m = 0.142
+blok = [[0, 5.24], [0.23, 5.24], [0.29, 5.50], [0.345, 5.688], [0.452, 5.688], [0.452, 5.76], [0.40, 5.80], [0.40, 5.90], [0, 5.90]]    # g, h
+krul_half_m = 0.168
+krul_hart_m = [0.436, 5.866]
+krul_voor = [                  # g, h van boven naar beneden
+  [0.570, 5.960], [0.582, 5.925], [0.584, 5.885], [0.578, 5.850], [0.562, 5.812], [0.538, 5.777], [0.508, 5.752], [0.478, 5.737], [0.453, 5.730],
+]
+krul_rug = [                   # achterkant van de krul, ook van boven naar beneden
+  [0.570, 5.960], [0.400, 5.960], [0.362, 5.925], [0.343, 5.880], [0.346, 5.838], [0.366, 5.802], [0.400, 5.780], [0.430, 5.760], [0.453, 5.730],
+]
+krul_ribben = 4
+krul_rib_diep_m = 0.010
+krul_spiraal = [[-78, 0.126], [-40, 0.130], [0, 0.131], [40, 0.108], [90, 0.082], [180, 0.078], [270, 0.072], [360, 0.053], [450, 0.038], [540, 0.028], [600, 0.023]]    # graden, straal
+krul_rug_m = [0.024, 0.010]    # breedte en hoogte van de rug op de spiraal
+kraag_macht = 3.2              # superellips in plan: tussen rechthoek en halve ellips
+kraag = [                      # halve breedte, diepte, h, deel van de groef
+  [0.150, 0.385, 5.262, 0], [0.168, 0.398, 5.258, 0], [0.171, 0.402, 5.246, 0], [0.171, 0.402, 5.216, 0], [0.166, 0.392, 5.207, 0],
+  [0.160, 0.384, 5.200, 1], [0.160, 0.384, 5.180, 1], [0.154, 0.374, 5.098, 1],
+]
+kraag_groeven = 38
+kraag_groef_m = 0.010
+band = [[0.146, 0.232, 4.660, 0], [0.155, 0.243, 4.654, 0], [0.156, 0.245, 4.640, 0], [0.156, 0.245, 4.596, 0], [0.148, 0.232, 4.586, 0]]
+schaal = [
+  [0.136, 0.212, 4.590, 0.3], [0.140, 0.217, 4.575, 1], [0.137, 0.212, 4.555, 1], [0.128, 0.197, 4.528, 1], [0.110, 0.168, 4.500, 1],
+  [0.082, 0.125, 4.478, 1], [0.050, 0.076, 4.465, 0.6], [0.030, 0.050, 4.461, 0],
+]
+schaal_lobben = 9
+schaal_lob_m = 0.022
+knop = [[0.028, 0.050, 4.462, 0], [0.030, 0.046, 4.450, 0], [0.026, 0.038, 4.432, 0], [0.016, 0.022, 4.416, 0], [0.006, 0.010, 4.411, 0]]
+lijst_web = [[0.110, 0.606, 6.174], [0.118, 0.618, 6.085], [0.140, 0.662, 6.006]]
+dekplaat_web = [[0.180, 0.687, 6.006], [0.180, 0.687, 5.955], [0.156, 0.630, 5.897]]
+grof = [                       # webmodel: halve breedte, diepte, h
+  [0.168, 0.580, 5.897], [0.168, 0.470, 5.735], [0.150, 0.500, 5.660], [0.150, 0.490, 5.500], [0.165, 0.385, 5.370], [0.171, 0.402, 5.250],
+  [0.154, 0.374, 5.098], [0.140, 0.334, 5.030], [0.148, 0.225, 4.790], [0.156, 0.245, 4.650], [0.140, 0.217, 4.575], [0.050, 0.076, 4.450],
+]
+
+# Lampen in de hal (C1.7). Geen tekening. Met de geijkte camera van HUA 154648 (1918-1923) hangen er twee: bij x ca. 5 en 45, met
+# niets ertussen. Op RAN F65728 (1894) hangt er ook een bij x ca. 5 en een bij x ca. -35: dus om de vier spanten (40 m). De plek in
+# de breedte volgt uit de aanname dat ze aan een spant hangen; de hoogte is per lamp gemeten, want ze gingen op en neer aan een
+# draad. Aantal en plaats B, vorm van de bol B, draad en haak C. Voor 1935-1939 is geen foto: in 1944 (RAN GN166) hangt er een vlakke
+# geëmailleerde kap aan een stang. Zet soort op "kap" voor die lamp; maten daarvan zijn een schatting (C, beschadigde hal).
+[bouwdeel.kappen.lamp]
+soort = "bol"
+naast_spant_m = 0.10           # naast de trekstang, die in het vlak van het spant ligt
+plaats_m = [[-35.0, 21.83, 6.20], [5.0, 21.33, 6.21], [45.0, 21.57, 7.02]]    # x, y, hart van de bol boven peil
+bronnen = ["HUAbeeldbank-154648", "F65728", "F45949", "GN166"]
+betrouwbaarheid = "B"
+
+[bouwdeel.kappen.lamp.bol]     # HUA 154648: bol 47 px, schijf 54 px, huis 7 px breed en 53 px hoog; r en z vanaf het hart van de bol
+top_m = 0.71
+draad_m = 0.012
+delen = [
+  { mat = "gietijzer", rz = [[0, 0.715], [0.022, 0.715], [0.032, 0.70], [0.032, 0.335], [0.052, 0.325], [0.052, 0.275], [0.044, 0.265], [0.044, 0.225]], web = [[0, 0.715], [0.035, 0.70], [0.035, 0.22]] },
+  { mat = "gietijzer", rz = [[0.044, 0.238], [0.205, 0.226], [0.235, 0.214], [0.235, 0.206], [0.060, 0.206]], web = [[0.035, 0.235], [0.235, 0.21], [0.05, 0.205]] },
+  { mat = "lamp", rz = [[0.0787, 0.1993], [0.1174, 0.1782], [0.1511, 0.1494], [0.1781, 0.1139], [0.1973, 0.0735], [0.208, 0.0299], [0.2095, -0.015], [0.2019, -0.0593], [0.1854, -0.1009], [0.1609, -0.1382], [0.1293, -0.1694], [0.0921, -0.1932]], web = [[0.0787, 0.1993], [0.1781, 0.1139], [0.208, 0.0299], [0.2019, -0.0593], [0.1609, -0.1382], [0, -0.1932]] },
+  { mat = "gietijzer", klein = true, rz = [[0.0921, -0.1892], [0.1041, -0.1932], [0.1001, -0.2052], [0.012, -0.2092], [0, -0.2232]] },
+]
+
+[bouwdeel.kappen.lamp.kap]     # RAN GN166: kap 565, hals en huls 155 breed op de uitsnede; breedte van de kap aangenomen op 0,55 m (C)
+top_m = 0.10
+draad_m = 0.030
+delen = [
+  { mat = "gietijzer", rz = [[0, 0.10], [0.028, 0.10], [0.034, 0.07], [0.060, 0.055], [0.080, 0.045]] },
+  { mat = "lamp", open = true, rz = [[0.080, 0.045], [0.150, 0.030], [0.230, 0.005], [0.275, -0.020]], web = [[0.03, 0.05], [0.275, -0.02]] },
+  { mat = "lamp", rz = [[0.040, 0.030], [0.060, -0.020], [0.070, -0.060], [0.055, -0.105], [0, -0.125]], web = [[0.05, 0.03], [0.07, -0.06], [0, -0.125]] },
+]
 
 # Muurpijler onder elk spant: 446 mm breed, 110 mm voor de gevel, met lagen baksteen en natuursteen (scan 19, FF).
 [bouwdeel.kappen.muurpijler]
@@ -944,6 +1041,7 @@ luifel_krul_uv_m = [2.850, 0.218, 0.050]   # hart uit hart kolom, boven de hartl
 # kapiteel: achthoekige plaat, daaronder een ronde lijst en een klok
 kapiteel_x_m = { A = 0.270, B = 0.240, C = 0.240, D = 0.270, E = 0.270 }    # halve breedte langs het perron; bij een pijp smaller
 kapiteel_y_m = 0.270
+ijk_h_m = { ring = 3.458, band = 2.290, voet = 1.443 }     # ijkpunten voor foto's: opgeteld uit de profielen (type C, D en E)
 kapiteel_vlak_m = 0.112        # halve breedte van de vlakke kant
 kapiteel_op_m = { A = 4.507, B = 4.507, C = 4.510, D = 4.510, E = 4.510 }
 kapiteel_schuin_m = [4.472, 4.460, 0.015]  # onderkant plaat, onderkant schuine rand, naar binnen
@@ -3081,7 +3179,7 @@ bed_donker = [0.075, 0.062, 0.05]
 waterkraan = [0.36, 0.37, 0.355]
 
 [bouwdeel.middenperron.gebouwtjes]   # C5.3: wachtverblijven, privaatgebouw, seinhuis P en het hokje Plaatskaarten
-bronnen = ["HUA 959-3217", "HUA 959-3199", "RAN 21.12122/2112764332", "sporenkaart SS 1919", "GA 0039-12798-0002", "HUA 959-3350", "HUA 959-3344"]
+bronnen = ["HUA 959-3217", "HUA 959-3199", "RAN 21.12122/2112764332", "RAN 21.12122/2167896695", "sporenkaart SS 1919", "GA 0039-12798-0002", "HUA 959-3350", "HUA 959-3344"]
 methode = """
 Plattegronden: 959-3217 (1:200); breedte (maatcijfers 2,552 + 3,552 = 6,104 m, symmetrisch om de as), koplisenen en ligging van de
 koppen: 959-3199 (1:40). Een opening zonder dorpellijnen is op 3217 een deur. Gevel van het wachtverblijf 3e klasse: foto RAN 2112764332 (Ger Loeffen, 1989), met een camera die is geijkt op
@@ -3089,8 +3187,10 @@ dertien punten van de kolommen, de hoek en de lisenen (gemiddeld 2,5 px, 0,035 m
 +1,01, het perron ligt op +1,00. Hoogten op 0,03 m. De foto is van na de oorlog; de vensters en lisenen staan waar 3217 ze tekent.
 Seinhuis P en Plaatskaarten: niet op 3217 en niet op 959-3350 (1902), wel op de sporenkaart van 1919 en de verwoestingskaart van
 1946. Omtrek gemeten op die van 1946 (1:1250, gelegd op de drie gebouwtjes van 3217, 0,3 m); seinhuis P staat op de plaats van de
-dienstlokalen van 3217. Aanname (C): de gevels van seinhuis P, het privaatgebouw en het hokje, de bovenste 0,2 m en het dak, de deuren
-en alle kleuren. Het tijdelijke douanegebouw (959-3344, 1892) stond er in 1902 niet meer en is niet gebouwd.
+dienstlokalen van 3217. Het staat er al op RAN 2167896695 (26 september 1913). Van die foto, met een geijkte camera (1,7 px), komen de
+hoek, de puien en hun hoogten. De onderste ruiten zijn er licht: mat of geverfd glas (C). Lichte banden zoals op de wachtverblijven zijn er niet te zien. Aanname (C): de steen, de kanten van
+seinhuis P die niet op de foto staan, de gevels van het privaatgebouw en het hokje, de bovenste 0,2 m en het dak, de deuren en alle
+kleuren. Het tijdelijke douanegebouw (959-3344, 1892) stond er in 1902 niet meer en is niet gebouwd.
 """
 betrouwbaarheid = "B"
 liseen_m = 0.345                   # breed (3199; foto 0,36)
@@ -3158,12 +3258,20 @@ land = [[26.72, "klein"], [27.84, "klein"], [29.445, "deur_lang"], [31.05, "klei
 zuid = [[59.22, "deur_kop"], [56.855, "klein"], [55.555, "klein"]]
 noord = [[59.22, "deur_kop"], [56.855, "klein"], [55.555, "klein"]]
 
-[bouwdeel.middenperron.gebouwtjes.seinhuis]    # seinhuis P: achthoek, hoofdvorm
-x_m = [14.65, 19.54]               # de lengte van de dienstlokalen (3217); 1946: 14,4 tot 19,6
-y_m = [53.80, 61.20]
-schuin_m = 1.05
-raam_h_m = [1.89, 3.60]
-raam_m = { schuin = [[0.0, 1.00, 2]], lang = [[0.0, 2.10, 4]], zuid = [[-1.55, 0.95, 2], [1.55, 0.95, 2]], noord = [] }      # hart, breed, ruiten
+[bouwdeel.middenperron.gebouwtjes.seinhuis]    # seinhuis P: achthoek; puien van de foto uit 1913 (RAN 2167896695)
+# Lengte: de muren van de dienstlokalen (3217); 1946: 14,4 tot 19,6. De hoek van de lange gevel met de schuine kant ligt op de foto in
+# de lijn door (15,75, 53,80) en (15,57, 53,61). Met de lengte van 3217, symmetrisch, geeft dat de breedte en de schuine kant hieronder;
+# de kaart van 1946 geeft y 53,80 tot 61,20 en 1,05 m (± 0,3 m).
+x_m = [14.65, 19.54]
+y_m = [53.61, 61.39]
+schuin_m = 0.92
+raam_h_m = [1.52, 4.03]            # onderkant dorpel, bovenkant (die is op de foto vaag, ± 0,1 m)
+# bovenkant dorpel, bovenkant paneel, bovenkant regel, onderkant glas, bovenkant van de lichte onderruiten (foto, ± 0,03 m)
+pui_h_m = [1.70, 2.31, 2.36, 2.45, 2.78]
+pui_stijl_m = 0.045
+# hart uit het midden van de gevel, breed, ruiten. In een schuine kant: naar de hoek met de lange gevel. Gezien zijn de schuine kant
+# zuidoost en de lange gevel aan de kant van het station; de andere kanten zijn hetzelfde genomen (C). De zuidkant is niet te zien (C).
+raam_m = { schuin = [[0.146, 0.97, 2]], lang = [[-1.08, 0.85, 1], [1.08, 0.85, 1]], zuid = [[-1.70, 0.97, 2], [1.70, 0.97, 2]], noord = [] }
 deur_m = [0.0, 0.95]               # zuidkant, in het midden
 
 [bouwdeel.middenperron.gebouwtjes.plaatskaarten]   # houten hokje tussen het trapgat en de lift, hoofdvorm
@@ -4819,16 +4927,16 @@ ijkpunten = [
 [[standpunt]]
 naam = "F65728"
 foto = "F65728"
-opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de rand van de kast op x -45, twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px) en, sinds #31, zeven punten en elf randen van de kolommen op x -45, -35 en -25 (gemiddeld 2,4 px, hoogstens 6,6). Sinds #34 tellen ook zes punten op de dekplaat van de tunneltoegang mee (hoogstens 9 px); alle punten samen liggen er gemiddeld 8,4 px naast (0,02-0,18 m)."
+opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: de rand van het oor aan beide kanten, de plek waar het ijzer in de lijst van de console verdwijnt en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de rand van de kast op x -45, twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px) en, sinds #31, zeven punten en elf randen van de kolommen op x -45, -35 en -25 (gemiddeld 2,4 px, hoogstens 6,6). Sinds #34 tellen ook zes punten op de dekplaat van de tunneltoegang mee. In #27 zijn de punten op de voet en het oor verlegd naar wat op de foto scherp te zien is: alle punten samen liggen er nu gemiddeld 5,2 px naast (hoogstens 0,11 m, op 110 m afstand)."
 beeld_px = [3204, 2268]
-positie_m = [-57.03, 27.74, 2.14]
-kijk_graden = [-15.39, 2.25, 0.44]
-brandpunt_mm = 43.52
-verschuiving = [0.0285, -0.0208]
+positie_m = [-57.15, 27.73, 2.15]
+kijk_graden = [-16.15, -1.15, 0.61]
+brandpunt_mm = 43.56
+verschuiving = [0.0110, 0.0521]
 ijkpunten = [
-  [2297, 431, "kap.pen_-35"], [1771, 654, "kap.pen_-25"], [1476, 775, "kap.pen_-15"],
-  [470, 300, "kap.penw_-35"], [455, 583, "kap.penw_-25"], [452, 735, "kap.penw_-15"],
-  [2372, 693, "kap.voet_-35"], [1823, 844, "kap.voet_-25"],
+  [2297.0, 435.7, "kap.oor_-35"], [1771.0, 657.0, "kap.oor_-25"], [1474.0, 780.0, "kap.oor_-15"],
+  [474.7, 300.0, "kap.oorw_-35"], [467.5, 583.0, "kap.oorw_-25"], [460.5, 734.0, "kap.oorw_-15"],
+  [2370.0, 676.3, "kap.voet_-35"], [1827.4, 829.0, "kap.voet_-25"],
   [2068, 413, "kap.hang3_-35"], [1663, 391, "kap.hang5_-35"], [1601, 644, "kap.hang3_-25"],
   [488.8, 1113.0, "kap.eindvenster_1"], [707.5, 1117.0, "kap.eindvenster_3"], [813.3, 1119.5, "kap.eindvenster_4"],
   [350.5, 1593.8, "tunnel.helling_perron"], [408.0, 1358.0, "tunnel.overdekking"], [1342.5, 1583.8, "tunnel.helling_binnen"],
@@ -4838,16 +4946,18 @@ ijkpunten = [
 [[standpunt]]
 naam = "F45949"
 foto = "F45949"
-opmerking = "Hal onder de hoge kap in 1895, naar het noorden (RAN F45949, foto J.G. Kramer). De platencamera stond waterpas, op een halve graad na, met de lens omhoog geschoven. IJkpunten als bij F65728, met het hart van de kolom op x 15 voor de spoorkant en de vensters van de eindmuur voor het verre eind."
+opmerking = "Hal onder de hoge kap in 1895, naar het noorden (RAN F45949, foto J.G. Kramer). De platencamera stond waterpas, op een graad na, met de lens omhoog geschoven. IJkpunten op de spanten 15, 25 en 35 (de trekstang, de hangstangen en de plek waar het ijzer in de lijst van de console verdwijnt), op ringen, sierband en voet van de kolommen op x 15 en 25, en op de vensters van de eindmuur. Sinds #27 liggen de punten er gemiddeld 4,3 px naast, hoogstens 0,07 m."
 beeld_px = [3084, 2448]
-positie_m = [5.69, 28.04, 2.17]
-kijk_graden = [-31.30, -0.67, -0.62]
-brandpunt_mm = 25.76
-verschuiving = [-0.0128, 0.1589]
+positie_m = [5.60, 28.04, 2.13]
+kijk_graden = [-30.70, -0.85, -0.18]
+brandpunt_mm = 25.99
+verschuiving = [-0.0063, 0.1647]
 ijkpunten = [
   [2384, 900, "kap.pen_15"], [1557, 1206, "kap.pen_25"],
-  [2402, 1157, "kap.voet_15"], [1592, 1366, "kap.voet_25"], [1225, 1458, "kap.voet_35"],
+  [2426.5, 1147.0, "kap.voet_15"], [1597.9, 1356.5, "kap.voet_25"], [1225.1, 1451.1, "kap.voet_35"],
   [2186, 834, "kap.hang3_15"], [1830, 743, "kap.hang5_15"], [1414, 1182, "kap.hang3_25"],
+  [110.0, 1475.5, "kap.kolom_ring_15"], [116.9, 1816.6, "kap.kolom_band_15"], [118.3, 2057.0, "kap.kolom_voet_15"],
+  [177.6, 1761.0, "kap.kolom_band_25"], [180.0, 1595.7, "kap.kolom_ring_25"],
   [328.7, 1553.7, "kap.eindvenster_1"], [655.1, 1564.9, "kap.eindvenster_3"], [802.9, 1570.1, "kap.eindvenster_4"],
 ]
 
@@ -4914,6 +5024,31 @@ ijkpunten = [
   [583.6, 949.0, "midden.ring_-5_o"], [1383.6, 961.5, "midden.ring_5_o"], [2178.0, 981.5, "midden.ring_15_o"],
   [1950.0, 1118.5, "midden.voet_15_w"], [2466.0, 1127.0, "midden.voet_25_w"], [2959.0, 1139.0, "midden.voet_35_w"],
   [461.3, 1114.5, "midden.wacht3.hoek_noord"], [259.5, 1112.0, "midden.wacht3.liseen_2"], [61.7, 1110.0, "midden.wacht3.liseen_1"],
+]
+
+[[standpunt]]
+naam = "RAN2167896695"
+foto = "RAN-2167896695"
+opmerking = "Middenperron van opzij, vanaf het hoofdperron, 26 september 1913: spoorpersoneel voor een ereboog bij het jubileum van de Staatsspoorwegen. Voor de kap, de gootbeugels, het hek en seinhuis P. De spanten staan om de 10 m, dus een verschuiving van een veelvoud daarvan past even goed: de kruiswissel in spoor 1 en 2 en het einde van het hek leggen de plaats vast. De hoogteschaal volgt uit kap, sporen, perronrand en dekplaat samen (1,025 ± 0,005)."
+beeld_px = [1930, 2680]
+positie_m = [-2.24, 34.77, 1.96]
+kijk_graden = [35.58, 0.45, -1.04]
+brandpunt_mm = 59.68
+hoogteschaal = 1.025
+ijkpunten = [
+  [84.5, 729.6, "midden.beugel_5_4_o"], [313.0, 770.4, "midden.beugel_5_5_o"], [521.3, 813.1, "midden.beugel_5_6_o"], [544.3, 817.4, "midden.beugel_15_1_o"],
+  [1339.2, 966.5, "midden.beugel_25_2_o"], [1423.9, 982.7, "midden.beugel_25_3_o"], [1500.2, 996.3, "midden.beugel_25_4_o"], [1571.8, 1010.8, "midden.beugel_25_5_o"],
+  [1642.8, 1021.7, "midden.beugel_25_6_o"], [1650.9, 1023.0, "midden.beugel_35_1_o"], [1714.7, 1036.6, "midden.beugel_35_2_o"], [1769.2, 1045.9, "midden.beugel_35_3_o"],
+  [1820.4, 1054.2, "midden.beugel_35_4_o"], [1867.8, 1062.9, "midden.beugel_35_5_o"], [1916.9, 1072.6, "midden.beugel_35_6_o"],
+  [1519.2, 323.0, "kap.luifel_boven_5"], [1563.4, 403.5, "kap.luifel_onder_5"],
+]
+ijklijnen = [      # punt op de foto, x ongeveer, y, hoogte boven peil
+  [626.5, 2493.6, 3, 39.704, 0.0, "spoor 1, buitenste staaf"], [1894.6, 1929.0, 11, 39.704, 0.0, "spoor 1, buitenste staaf"],
+  [396.0, 2139.8, 5, 42.697, 0.0, "spoor 2, staaf landkant"], [1850.2, 1724.6, 18, 42.697, 0.0, "spoor 2, staaf landkant"],
+  [99.0, 2085.7, 5, 44.204, 0.0, "spoor 2, buitenste staaf"], [1754.7, 1685.9, 20, 44.204, 0.0, "spoor 2, buitenste staaf"],
+  [1590, 1506.2, 38, 49.53, 0.895, "rand middenperron"], [1715, 1492.5, 42, 49.53, 0.895, "rand middenperron"],
+  [1815, 1480, 46, 49.53, 0.895, "rand middenperron"], [1915, 1469.5, 51, 49.53, 0.895, "rand middenperron"],
+  [1368, 1462.5, 38, 56.08, 1.07, "dekplaat onder het hek"], [1616.7, 1446.7, 47, 56.08, 1.07, "dekplaat onder het hek"],
 ]
 
 [[standpunt]]

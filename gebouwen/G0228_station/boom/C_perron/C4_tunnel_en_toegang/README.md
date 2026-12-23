@@ -25,7 +25,7 @@ tweede, bredere tunnel voor de bagage, met een liftopening in het perron.
 
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
-| RAN F65728 | 1894 | het hek en de zijtrap van dichtbij | vorm van de hoeken en de schoor; camera geijkt (restfout 8,4 van 3204 px) |
+| RAN F65728 | 1894 | het hek en de zijtrap van dichtbij | vorm van de hoeken en de schoor; camera geijkt (restfout 5,2 van 3204 px) |
 | HUA-beeldbank 154648 | 1918-1923 | de toegang vanaf de landkant: trap, tegelwand met affiches, reclamebord | tegelmaat, leuningen; camera geijkt (restfout 3,3 van 1691 px) |
 | HUA-beeldbank 809779 | 1930-1940 | de sporen van boven | de lichtkap van 3217 staat er niet meer |
 | RAN GN166 | 1944 | het hek na het bombardement | alleen of het hek er nog stond; het ijzerwerk is verbogen |
