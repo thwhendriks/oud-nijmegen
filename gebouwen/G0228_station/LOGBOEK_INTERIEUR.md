@@ -788,7 +788,8 @@ lijnen bij de deur en de pijlers iets te ver naar links lagen. Dat klopte alle d
   de dorpel en voetjes aan de raamstijlen. De console is smaller (0,31 m) en de knop zit half in de pijler.
 - **Deurruiten aan het plein:** helder en in de deur zelf. F65729 en F33161 tonen geen lood. Eerst zat er een glasvlak achter de deur en
   keek je er schuin langs, tegen de donkere achterkant van de gevel. De twee staande grepen zijn vervangen door één liggende
-  kruk op de noordelijke vleugel, en de deurkroon steekt niet meer buiten de nis (F65729).
+  kruk op de noordelijke vleugel, en de deurkroon ligt nu bijna gelijk met het kozijn (F65729);
+  eerst stak hij buiten de nis.
 - **Eerst fout, hersteld:** de camera van F65729 in [camera] staat ongeveer 0,4 graden te scheef. Daardoor leek de wand eerder
   0,1 tot 0,2 m dieper te liggen, en in deze ronde de pijler 2 tot 3 cm te ver naar voren. Ook heb ik de wand eerst de
   verkeerde kant op geschoven; de overlay liet dat zien.

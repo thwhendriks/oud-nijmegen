@@ -352,10 +352,11 @@ def pleindeur(B, st, l, r, z, d, hoog, kroonlijst, stijlen, helder=False):
         B.vlak("eiken", [st.p(u, x, voor-.01), st.p(u-s*.1, x, voor-.01), st.p(u, x-.1, voor-.01)][::s])
         if not helder:
             B.staaf("messing", st.p(hart+s*.07, z+.98, .1), st.p(hart+s*.07, z+1.22, .1), .016, 4)
-    # De kroon blijft binnen de nis (F65729).
-    lat(l, r, z+hoog, z+kroonlijst-.14, .065, "o")
-    B.sdoos(st, "lijst", l, r, z+kroonlijst-.15, z+kroonlijst-.06, 0, .08)
-    B.sdoos(st, "eiken", l, r, z+kroonlijst-.06, z+kroonlijst, 0, .09)
+    # Aan het plein steekt de kroon hooguit een centimeter voor het kozijn uit (F65729).
+    vlak, lijst, rand = (.055, .065, .07) if helder else (.065, .08, .09)
+    lat(l, r, z+hoog, z+kroonlijst-.14, vlak, "o")
+    B.sdoos(st, "lijst", l, r, z+kroonlijst-.15, z+kroonlijst-.06, 0, lijst)
+    B.sdoos(st, "eiken", l, r, z+kroonlijst-.06, z+kroonlijst, 0, rand)
 
 
 def console(B, st, u, b, z, stam, eind, maten):
