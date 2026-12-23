@@ -681,6 +681,15 @@ ZN36252.
   het loket), `interieur_detail.py`, `interieur_materialen.py` en `interieur.toml`.
 - 14.611 driehoeken in de kijker, was 14.044 (budget 15.000).
 
+## 23 december 2026 · Claude (Claude Code) · B1.2.1 bronnen over de schilderingen (issue 11)
+
+- **Onderwerp:** gezichten in en op Nijmegen, volgens Het Nieuws van den Dag van 13-8-1897.
+- **Datering:** uiterlijk 14 mei 1895, volgens Het Vaderland van 15-5-1895. Eerder stond er "tussen 1892 en 1895".
+- **Rechtgezet:** het dossier zei dat de landelijke kranten in Delpher de schilderingen niet noemen. Dat klopt niet.
+- **Op de foto's:** op F65729 leunt een geschilderde figuur op de balustrade van het rechtervak.
+- **Nog open:** de schilder. De krantenbank van het Regionaal Archief vraagt om een mensencheck en is niet doorzocht.
+- Alleen het dossier is gewijzigd, het model niet.
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7.4 glaswerk en loketopeningen (issue 19)
 
 Elk loket heeft nu een houten kozijn met een boog, een marmeren bakje op het blad en een half rond blad aan de
