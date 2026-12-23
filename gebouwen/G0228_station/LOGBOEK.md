@@ -2182,3 +2182,49 @@ nagelopen; op de hoekgebouwen blijven alleen randjes over bovenop de topgevels e
 - Boogjesfries (F4, #53), sierankers (F6), kozijnvorm, borstwering en vlechtwerk in het boogveld (F1, #49), maaswerk in het middelste venster (A7.3,
   #50) en de topgevels (F5).
 - De grond loopt op 3207 langs deze gevel ca. 0,3 m op naar het perron. In het model is het trottoir hier vlak.
+
+### #49 · Vensters van de vleugels en de hoekgebouwen (Claude Code, 23-12-2026)
+
+De vensters van beide vleugels, beide hoekgebouwen en de eindgevels komen nu uit één gedeelde bouwsteen (`bouwlib/vensters.py`) met maten per
+type in `gebouw.toml`. De voorgevels van de vleugels hebben dezelfde opbouw gekregen als die van de hoekgebouwen (#46, #89), omdat vensters,
+velden en banden niet los van elkaar te plaatsen zijn.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Hoogte vleugelvensters | dorpel 1,35 m, geboorte 4,95 m, kruin 5,45 m | kozijn 1,65-5,41 m, geboorte 5,83 m, kruin 6,19 m | 3205, 3209 |
+| Boog | glas tot in de boog, losse blokken met open voegen | dicht boogveld in siermetselwerk; donkere rollaag met drie lichte blokken en aanzetstenen | 3205, 3209, F65726 |
+| Kozijn | twee kalven (vleugels), één kleur | één middenstijl en één kalf; licht kozijn, donkerder ramen | 3205, GN8177 |
+| Dagkant | recht | geprofileerd, in twee tot vijf stappen | 3205, 3203, 3209 |
+| Onder het venster | vlakke dorpel | schuine borstwering in vier donkere lagen, lichte blokken ernaast | 3205, F65726 |
+| Vlak van de vleugels | vlak | lisenen met velden 0,12 m terug, waterslag, plint van metselwerk | 3205, 3203 |
+| Speklagen vleugels | om de 0,5 m | vijf, op de getekende hoogten | 3205, F65726 |
+| Kelderlichten vleugels | geen | onder elk venster, met ruitrooster | 3205 |
+| Deur as 9 | glazen deur | dubbele paneeldeur met glas, lichte tussendorpel, bovenlicht, vijf treden | 3205, GN8177 |
+| Hoekgebouwen | trottoir en gevel op hetzelfde peil als de vleugels | 0,20 m hoger (`peil_m`) | 3205, 3207, F65726, GN8177 |
+| Zonneschermen | links 3, rechts 2 | links 4 open, rechts 5 opgetrokken, zuidelijk hoekgebouw 3 open | F33007, F33035, GN8177, F33189 |
+
+**De hoekgebouwen lagen 0,20 m te laag.** Dat verklaart WA17: niet het trottoir lag te hoog, maar het gebouw te laag. Gevel, dak, schoorstenen
+en hoektorens van beide hoekgebouwen zijn als geheel omhoog gegaan. De ijkpunten zijn mee aangepast.
+
+**Het boogveld is metselwerk, geen glas.** Doorsnede GH (3209) tekent het dicht, en op F65726 zijn de patronen te lezen: ruit, schuin, keper,
+blokken en staand. Links en op het zuidelijke hoekgebouw is geen foto leesbaar; daar zijn de patronen van rechts gebruikt (C).
+
+**Bijgestuurd op de foto.** 3205 tekent de vensters op de assen 5, 6 en 7 rechts 0,1-0,2 m uit het stramien. Plattegrond 3203, F65726 en
+GN8177 volgen het stramien; dat is aangehouden. Het noordelijke hoekgebouw staat op 3205 verticaal 0,9% opgerekt; de overlay is daarop gelezen.
+
+**Hersteld onderweg.** Een kier van 0,12 m tussen de zijmuur van de hoekgebouwen en de vleugels, en een gat in de muur achter de torens.
+
+**Lichte bouw voor de webversie.** `bouw.py` bouwde beide vleugels en hoekgebouwen in de webversie op vol detail. Ze staan nu in de lijst
+`lichte_delen`; anders was de webversie op 242.649 driehoeken gekomen.
+
+**Toets.** Modellijnen over 3205 (vleugels, risaliet, deur, hoekgebouwen beneden en boven) en 3207 (eindgevels, ingangen): binnen 0,03-0,05 m.
+Modellijnen over F65726, GN8177 en F33189: vensters, kalven, banden, blokken en zonneschermen vallen op hun plaats. GN8177 staat als geheel
+ca. 0,14 m verschoven door de camerastand. Pasproef van het interieur gelijk aan daarvoor (79 vlakken). Geen vlakken achterstevoren. Detail 0, 1
+en 2 bouwen. Station 347.551 driehoeken (na #89: 329.903). Webversie 200.605 (was 198.288). Per venster ca. 590, web ca. 250; budget 1.500.
+Een proefbak van het webmodel op lage kwaliteit slaagt. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Boogjesfries (F4, #53) en sierankers (F6, #55). De oude kroonlijst staat er nog en ligt op de foto's te hoog en te ver naar voren.
+- Maaswerk in het middelste venster van de verdieping (A7.3, #50), de topgevels en de torens (#58, #59).
+- De webversie zit nog rond de richtlijn van 200.000 driehoeken.
+- De regenpijpbakken zijn rond; 3205 tekent ze hoekig.

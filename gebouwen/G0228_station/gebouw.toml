@@ -869,7 +869,7 @@ ramen_x_m = [-56.14, -52.85, -49.47]      # hart van de vensters; het dakhuis ho
 # Het bovenste venster van het middenvak staat in een sponning onder een eigen boog. Het maaswerk is issue 50. 959-3205, A.
 raam_midden = { breedte_m = 1.36, dorpel_m = 7.05, geboorte_m = 11.16, boog_m = 0.32, kalf_m = 8.75, diepte_m = 0.17 }
 # F33189 (1935): drie open zonneschermen voor de vensters van de verdieping. Hoogte van de foto gemeten tegen de speklagen, uitsteek geschat. B.
-zonneschermen = { x_m = [-56.14, -52.85, -49.47], half_m = 0.76, stand = "open", boven_m = 9.8, hoog_m = 1.3, uit_m = 0.9, rand_m = 0.16 }
+zonneschermen = { x_m = [-56.14, -52.85, -49.47], half_m = 0.82, stand = "open", boven_m = 9.8, hoog_m = 1.42, uit_m = 1.0, rand_m = 0.16 }
 regenpijp = { x_m = [-55.04, -48.47], dik_m = 0.12, hart_m = 0.11, bak_breedte_m = 0.3, bak_hoogte_m = [10.5, 10.85], boven_m = 11.3 }
 kelderlicht = { x_m = [-56.54, -55.73, -49.9, -49.09], breedte_m = 0.46, dorpel_m = -0.05, geboorte_m = 0.37, boog_m = 0.11, lichten = 3, stijl_m = 0.03, van = "gietijzer", ring_m = 0.13 }
 
