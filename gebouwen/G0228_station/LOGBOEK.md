@@ -1328,6 +1328,41 @@ het model en 0,10 m lager dan bij het hoofdgebouw (+1,25); op de perrongevel is 
 de topgevel van de uitbouw in het peiljaar nog al zijn pinakels had, is op de luchtfoto's niet te zien. De tuinmuur aan de noordkant hoort bij
 het ketelgebouw (D3). De ruimten binnen en de fundering zijn niet gebouwd.
 
+### #65 · D3 Machine- en ketelgebouw (Claude Code, 23-12-2026)
+
+Het ketelhuis was een dwarse doos: half zo diep als getekend, met de nok in de verkeerde richting. Het is nu opgebouwd naar HUA 959-3215
+(1:100): het gebouw met dakruiter (D3.1), het kolenpark (D3.3) en de aanbouw met de doorgang (D3.4). De schoorsteen volgt in #66.
+
+**Welke toestand.** Rechtsonder op het blad staat "Bijgewerkt H.N. 11/9 '26". De inkt geeft dus 1926, het uitgegomde potlood 1892-1894. Het
+model volgt de inkt: een smalle aanbouw, twee portalen in de zuidgevel vervangen door een dicht veld onder twee balken NP 45, een verplaatst
+W.C.-huisje, een kolenopslagruimte en een put. Luchtfoto 809779 bevestigt de aanbouw met het kleine vierkante venster.
+
+**Werkwijze.** Als bij D1 en D2: de lijnen van het model over de scan, per gevel en in negenentwintig uitsneden, tot ze op de getekende lijnen
+liggen. Dat is doorgaans binnen 0,05 m. De plattegrond is getoetst met een snede op 0,9 en 2,4 m hoogte.
+
+**IJking.** In de breedte meet het blad 58,9 tot 59,5 px/m, in de hoogte 60,6 px/m; dat blijkt uit de ronde vensters. De plaats komt van de
+wandconsoles op X 95 en 105 (959-3218), de hoogte van de lijst onder de lage kap (959-3221 EE). De vier gevels liggen op het blad niet even
+hoog: van de voorgevel gaat 0,07 m af, van de zijgevels 0,12 m. Daarna kloppen perron, plint, goot, trapvelden en nok onderling binnen
+0,03 m. De plattegrond is ten noorden van het gebouw 3 tot 5% te kort; daar gaan het maatcijfer 2,00 en de perrongevel voor.
+
+**Kleine onderdelen.** De windveren eindigen in een uitgezaagde voluut, nagetekend op 10x vergroting en als één patroon gebruikt voor alle
+hoeken, de aanbouw, de dakruiter en het W.C.-huisje. De leien lopen langs de windveren over 0,20 m op, zoals in de zijaanzichten te zien is.
+Klossen onder de gooteinden, gekruiste roosters in de plint en de planken van de schutting volgen het blad.
+
+**Aangepast aan de foto's van 1930-1940.** De tekening zegt niets over kleur. Op 809779 en 161887 zijn de windveren niet wit: grijswaarde 96 tot
+138 in het vlak van de voorgevel, tegen 93 voor de baksteen en 198 voor de natuursteen. Daarvoor is er een nieuw materiaal `windveer`. De lange
+kanten van de dakruiter zijn zo donker als de leien; de lamellen zijn daarom van donker hout (tint C).
+
+**Grens met C6.2.** De lage muur met spijlenhek langs het talud en de poort bij X 98,5 staan op 959-3218 en 959-3222 en horen bij C6.2. Dit
+onderdeel bouwt alleen wat op 959-3215 staat: tot en met de perronmuur van het kolenpark (X 112,11).
+
+**Toets.** Volledige bouw zonder fouten. Detail 0: 230 driehoeken, detail 1: 6.343, detail 2: 15.097, webmodel: 6.745 (budget 15.000), met de
+oude schoorsteen erbij. Het douanegebouw is punt voor punt gelijk gebleven.
+
+**Open.** Op beide luchtfoto's staat ten noorden van het kolenpark (X ca. 117 tot 133, Y ca. 24,5 tot 29) een langwerpig gebouw van 3,5 tot 4 m
+hoog dat op geen blad en in geen issue voorkomt; niet gebouwd. Tussen X 106,42 en 109,22 is de perronmuur open tot de sokkel van de schoorsteen
+er staat (#66). De hoogten van het venster bij "Raam", de kolenopslagruimte, de put en de afsluiting van de doorgang zijn aannames (C).
+
 ## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
 
 ### Splitsing van de omgeving
