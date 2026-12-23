@@ -415,7 +415,7 @@ class Tunnel:
         """Stenen met afgeschuinde bovenranden; in de voegen een tong en een groef, zoals 3219 ze tekent.
 
         kop: einden ("a", "b" of "ab") waar de schuine rand ook over de kop loopt. in: einden die tegen de zijkant van een andere
-        plaat komen en daar tot over de schuine rand doorlopen."""
+        plaat komen; daar loopt alleen de bovenkant door over de schuine rand van die plaat, en is het eindvlak weg."""
         d = self.d["dekplaat"]
         c0, c1 = s["dwars_m"]
         langs_x = s["langs"] == "x"
@@ -430,10 +430,7 @@ class Tunnel:
         if oppervlak(profiel) < 0:
             profiel = profiel[::-1]
         lijn = [tuple(p) for p in s["lijn_m"]]
-        if not self.web:
-            lijn[0] = (lijn[0][0] - (t if "a" in s.get("in", "") else 0), lijn[0][1])
-            lijn[-1] = (lijn[-1][0] + (t if "b" in s.get("in", "") else 0), lijn[-1][1])
-        kop = "" if self.web else s.get("kop", "")
+        kop, tegen = ("", "") if self.web else (s.get("kop", ""), s.get("in", ""))
         voegen = [] if self.web else s.get("voeg_m", [])
         knik = {p[0]: n for p, n in list(zip(lijn, self.normalen(lijn)))[1:-1]}          # een voeg op een knik ligt in verstek en heeft geen tong
         einden = [(lijn[0], None), *((self.op_lijn(lijn, v), 0 if v in knik else 1 if i % 2 == 0 else -1) for i, v in enumerate(voegen)), (lijn[-1], None)]
@@ -451,6 +448,10 @@ class Tunnel:
                         u = v + kp * diep * max(0.0, 1 - abs(c - m) / halve)
                     if j == len(deel) - 1 and kq is not None:
                         u = -v + kq * diep * max(0.0, 1 - abs(c - m) / halve)
+                    if h == 0 and j == 0 and i == 0 and "a" in tegen:
+                        u = -t
+                    if h == 0 and j == len(deel) - 1 and i == len(einden) - 2 and "b" in tegen:
+                        u = t
                     ring.append((r[0] + n[0] * h + richting[0] * u, r[1] + n[1] * h + richting[1] * u, c))
                 ringen.append(ring)
             k = len(profiel)
@@ -478,7 +479,9 @@ class Tunnel:
                 for a in range(k):
                     b = (a + 1) % k
                     K.vlak([r0[a], r0[b], r1[b], r1[a]])
-            for ring, tong in ((ringen[0][::-1], kp), (ringen[-1], kq)):
+            for ring, tong, weg in ((ringen[0][::-1], kp, i == 0 and "a" in tegen), (ringen[-1], kq, i == len(einden) - 2 and "b" in tegen)):
+                if weg:
+                    continue
                 if not tong:
                     K.vlak(ring)
                     continue

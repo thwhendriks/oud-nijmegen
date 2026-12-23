@@ -120,10 +120,12 @@ class Gang(Tunnel):
         for (ya, ha), (yb, hb) in zip(g["tunnel_m"], g["tunnel_m"][1:]):
             B.vlak(steen, [(x0, ya, z(ha)), (x1, ya, z(ha)), (x1, yb, z(hb)), (x0, yb, z(hb))])
 
-    def blokken(self, a0, a1, vloer):
-        """Plint in blokken: elk blok ligt recht, een vaste maat boven het hoogste punt van de vloer."""
+    def blokken(self, a0, a1, vloer, randen=()):
+        """Plint in blokken: elk blok ligt recht, een vaste maat boven het hoogste punt van de vloer. Een voeg vlak naast de rand van
+        een tegelveld schuift naar die rand, anders blijft er een strookje over dat smaller is dan een tegel."""
         g, n = self.g, max(1, round((a1 - a0) / self.g["plint_stap_m"]))
         q = [a0 + (a1 - a0) * i / n for i in range(n + 1)]
+        q = [a0, *(next((x for x in randen if abs(x - v) < 0.3), v) for v in q[1:-1]), a1]
         return [[p, r, round(max(vloer(p), vloer(r)) + g["plint_op_m"], 3)] for p, r in zip(q, q[1:])]
 
     def wanden(self):
@@ -138,7 +140,7 @@ class Gang(Tunnel):
                 for q0, q1 in delen:
                     if min(b, q1) - max(a, q0) > 0.01:
                         velden.append([max(a, q0), min(b, q1), boven])
-            self.wand({"langs": "x", "op_m": y, "kant": kant, "vloer": "helling", "velden_m": velden, "plint_m": [b for q in delen for b in self.blokken(*q, self.helling)]})
+            self.wand({"langs": "x", "op_m": y, "kant": kant, "vloer": "helling", "velden_m": velden, "plint_m": [b for q in delen for b in self.blokken(*q, self.helling, [v[0] for v in velden])]})
             K = self.kader("x", y, kant)
             for platen in (p0, p1):
                 self.platen(K, platen)
@@ -294,7 +296,7 @@ class Gang(Tunnel):
         veld = (x1 - x0) / n
         self.troggen(K, x0, x1, {"onder_m": top, "eerste_m": x0 + veld / 2, "veld_m": veld, "aantal": n}, y0, y1)
         a0, a1, c0, c1 = g["latei_m"]
-        K.doos(a0, a1, top, self.dek, c0, c1, dicht=True)                 # onder de dekplaat waar de trap onderdoor gaat
+        K.doos(a0, a1, top, self.dek, c0 + 0.0004, c1, dicht=True)        # onder de dekplaat waar de trap onderdoor gaat
         for a0, a1, c0, c1 in g["strook_m"]:                              # het tegelwerk staat iets voor de muur van de gebouwtjes
             K.doos(a0, a1, self.dek, g["dek_m"], c0, c1, dicht=True)
         for a0, a1, c0, c1, h in g["bordes_m"]:
