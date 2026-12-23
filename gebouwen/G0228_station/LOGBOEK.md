@@ -1386,7 +1386,7 @@ zijn moffen, beugels en knikken gevolgd. Elk herhaald onderdeel is één element
 
 - **Iets hoger.** De eerste meting gaf +1,4 m, op 809779 en op F67796. Bij de controle klopte 161887 daar niet mee: daar zat de top bijna op de
   getekende hoogte. KLM 15840 en 15841 zijn opeenvolgende opnamen, dus verbouwd kan hij daartussen niet zijn. De oorzaak was de camera: die was
-  alleen op de bijgebouwen gepast en zat bij de kap erachter 7 tot 9 px mis. Met de middenperronkap erbij en beide foto's in één berekening komt
+  alleen op de bijgebouwen gepast en zat bij de kap erachter 7 tot 9 px mis. Les: een camera heeft ook vaste punten achter het gemeten voorwerp nodig. Met de middenperronkap erbij en beide foto's in één berekening komt
   de top op 31,2 tot 31,4 m. Gekozen: 0,75 m hoger dan getekend (B, ± 0,3 m).
 - **F67796 is hetzelfde negatief als 809779** en telt dus niet als tweede meting. Het dateert 809779 wel op 1935.
 - **Geen siersband meer.** Op 809779 en F93148 steekt daar niets buiten de schacht uit. Er is een smalle rand over.
@@ -1395,9 +1395,9 @@ zijn moffen, beugels en knikken gevolgd. Elk herhaald onderdeel is één element
 
 De maten van de tekening blijven in `gebouw.toml` staan. `toestand = "1894"` geeft het getekende ontwerp, `toestand = "peiljaar"` de staat van de foto's.
 
-**Toets.** Toestand 1894 ligt binnen de lijndikte over het aanzicht 1:50 en over de perrongevel 1:100. Toestand peiljaar valt op 161887 bij
-de top binnen 1 px en op 809779 bij banden, rand en sokkel binnen 1 px en bij de top binnen 2 px. Volledige bouw zonder fouten: 435.608
-driehoeken, geen samenvallende vlakken. De schoorsteen heeft @@TEL@@ in het webmodel (budget 6.000).
+**Toets.** Toestand 1894 ligt binnen de lijndikte over het aanzicht 1:50 en over de perrongevel 1:100. Toestand peiljaar valt op 809779 bij
+top, banden, rand en sokkel binnen 2 px (0,2 m) en op 161887 bij de top binnen 2 px (0,3 m). Volledige bouw zonder fouten: 435.608
+driehoeken, geen samenvallende vlakken. De schoorsteen heeft 4.705 driehoeken in het webmodel (budget 6.000).
 
 **Open.** GN8177 kan niet als toets dienen: de schoorsteen valt daar buiten het beeld. De schacht is boven 18,5 m op 809779 lichter dan
 eronder; dat is niet gebouwd. Op vlakken die 45 graden gedraaid staan rekt het voegpatroon van `baksteen` uit tot strepen (`_gevelcoord`:
