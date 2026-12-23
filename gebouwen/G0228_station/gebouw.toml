@@ -1062,8 +1062,8 @@ midden_m = 5.0
 ruit_m = 0.350                 # vijf en vier ruiten van 350 mm, en 2,5 mm tot het hoekstaal aan elke kant (scan 11)
 raam_hoekstaal_m = [0.055, 0.055, 0.006]
 raam_strip_m = [0.055, 0]      # geen vulstrip: het hoekstaal zit direct op dat van de rand (scan 11, doorsnede EF)
-roede_c_m = 0.1395             # binnenkant van roede en raamlijst; het glas ligt 17,5 mm verder
-glas_c_m = 0.157
+roede_c_m = 0.1395             # binnenkant van roede en raamlijst; de sponning voor het glas ligt 17,5 mm verder
+glas_c_m = 0.158               # hart van het glas, 1 mm voor de sponning
 # halve roede (uit het hart, uit de binnenkant): 5 mm breed aan de binnenkant, 20 mm bij het glas, lijf 5 mm; de stopverf
 # vult de hoek tussen glas en lijf (scan 11, ware grootte)
 roede_vorm_m = [[0.0025, 0], [0.0085, 0.0080], [0.0100, 0.0110], [0.0100, 0.0175], [0.0025, 0.0400]]
