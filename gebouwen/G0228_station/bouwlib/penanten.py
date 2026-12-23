@@ -2,13 +2,14 @@
 
 Naar 959-3205 (voorgevel), 959-3209 (doorsnede GH) en de plattegronden 959-3210 en 959-3211.
 Een penant is op de plattegrond een kruis: een voorarm op de gevel en, op de hoeken, een zijarm.
-Elke arm springt boven een versnijding terug. Een versnijding is een schuin gemetseld vlak
-met een druiplijst eronder.
+Elke arm springt boven een versnijding terug. Een versnijding is een schuin vlak van overlappende rijen stenen,
+met een druiprand onderaan (959-3209, F65727).
 """
 import math
 from .geo import Z, fijn, voor
 
 STEEN = "natuursteen"
+RIJ, STEEK = 0.135, 0.061        # hoogte van een rij stenen op een versnijding en breedte van een steen met zijn voeg (F65727). A.
 
 
 def banden(toppen, h, uit=0.025, mat=STEEN):
@@ -16,13 +17,42 @@ def banden(toppen, h, uit=0.025, mat=STEEN):
     return [(t - h, h, uit, mat) for t in toppen]
 
 
-def _schuin(B, st, mat, onder, boven):
-    """Afgeknotte piramide zonder achterkant. onder en boven: (u0, u1, z, d) van de voorrand."""
+def _schuin(B, st, mat, onder, boven, open=False):
+    """Afgeknotte piramide zonder achterkant. onder en boven: (u0, u1, z, d) van de voorrand. open: ook zonder voorkant."""
     a0, a1, za, da = onder
     b0, b1, zb, db = boven
-    B.vlak(mat, [st.p(a0, za, da), st.p(a1, za, da), st.p(b1, zb, db), st.p(b0, zb, db)])
+    if not open:
+        B.vlak(mat, [st.p(a0, za, da), st.p(a1, za, da), st.p(b1, zb, db), st.p(b0, zb, db)])
     B.vlak(mat, [st.p(a1, za, da), st.p(a1, za, 0), st.p(b1, zb, 0), st.p(b1, zb, db)])
     B.vlak(mat, [st.p(a0, za, 0), st.p(a0, za, da), st.p(b0, zb, db), st.p(b0, zb, 0)])
+
+
+def rijen(B, st, u0, u1, onder, boven, n, over, druip=0.0):
+    """Schuin vlak van n rijen stenen op hun kant, die als dakpannen over elkaar liggen (959-3209, F65727).
+
+    onder en boven: (z, d) van het vlak eronder. over: zo ver ligt de onderrand van een rij boven de rij eronder; druip: extra voor de
+    onderste rij. Het volle model heeft losse stenen met voegen.
+    """
+    (z0, d0), (z1, d1) = onder, boven
+    lang = math.hypot(z1 - z0, d1 - d0)
+    nz, nd = (d0 - d1) / lang, (z1 - z0) / lang     # recht op het schuine vlak, naar buiten
+    vol = fijn(B)
+    mat = "voegwerk" if vol else "baksteen"
+    stenen = max(1, round((u1 - u0) / STEEK)) if vol else 0
+    breed = (u1 - u0) / stenen if vol else 0
+    for i in range(n):
+        a, b = ((z0 + (z1 - z0) * k / n, d0 + (d1 - d0) * k / n) for k in (i, i + 1))
+        w = over + (druip if not i else 0)
+        e = (a[0] + nz * w, a[1] + nd * w)
+        B.vlak(mat, [st.p(u0, *a), st.p(u1, *a), st.p(u1, *e), st.p(u0, *e)])
+        B.vlak(mat, [st.p(u0, *e), st.p(u1, *e), st.p(u1, *b), st.p(u0, *b)])
+        B.vlak("baksteen", [st.p(u1, *a), st.p(u1, *b), st.p(u1, *e)])
+        B.vlak("baksteen", [st.p(u0, *e), st.p(u0, *b), st.p(u0, *a)])
+        for j in range(stenen):                     # de kop en de bovenkant van elke steen, 3 mm voor de voeg
+            p, q = u0 + j * breed + .004, u0 + (j + 1) * breed - .004
+            h = [(z + y * .003, d + x * .003) for (z, d), y, x in ((a, -nd, nz), (e, nz - nd, nd + nz), (b, nz, nd))]
+            B.vlak("rollaag", [st.p(p, *h[0]), st.p(q, *h[0]), st.p(q, *h[1]), st.p(p, *h[1])])
+            B.vlak("rollaag", [st.p(p, *h[1]), st.p(q, *h[1]), st.p(q, *h[2]), st.p(p, *h[2])])
 
 
 def arm(B, st, u0, u1, uit, versnijding, top, lagen, plint):
@@ -43,9 +73,9 @@ def arm(B, st, u0, u1, uit, versnijding, top, lagen, plint):
     for za, zb, d in schachten:
         B.sdoos(st, "baksteen", u0, u1, za, zb, 0, d)
     for (a, b), d, e in zip(versnijding, uit, uit[1:]):
-        _schuin(B, st, "baksteen", (u0, u1, a, d), (u0, u1, b, e))
-        if fijn(B):
-            B.sdoos(st, "hardsteen", u0 - .022, u1 + .022, a - .055, a + .012, 0, d + .03)
+        _schuin(B, st, "baksteen", (u0, u1, a, d), (u0, u1, b, e), B.detail > 0)
+        if B.detail > 0:
+            rijen(B, st, u0, u1, (a, d), (b, e), round((b - a) / RIJ), .045, .02)
     if B.detail < 1:
         return
     for zb, h, du, mat in lagen:
