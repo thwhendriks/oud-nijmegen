@@ -696,9 +696,9 @@ hoogte_goot_m = 7.72               # bovenrand van de goot
 hoogte_goot_achter_m = 7.5
 # F4. Fries en goot. Hoogten uit 959-3205 en doorsnede GH, A; het aantal nissen per vak, links en rechts van het dakhuis, van 3205 en GN8178.
 fries = { voet_m = 6.67, diep_m = 0.12, dambord_m = [7.06, 7.16], hol_m = [7.18, 7.32], goot_m = [7.43, 7.72], uit_m = 0.105, rol_m = [7.64, 7.72], rol_uit_m = 0.16, bodem_m = 7.54, bekleding = "lei", nissen_links = [9, 8, 9, 9], nissen_rechts = [9, 9, 8, 8] }
-# F6. Een anker midden op elke liseen van 0,4 m (959-3205). Hoogte van het midden uit F65726, tegenover de speklagen erboven en eronder;
+# F6. Een anker midden op elke liseen van 0,4 m (959-3205). Hoogte van het midden uit F65726 en GN8177, tegenover de speklagen erboven en eronder;
 # 959-3205 tekent het midden op 6,11 m. A. Op het risaliet twee, op u_m van de as en 0,11 m lager (F65726). u_m uit 959-3205; hoogte als aan de rechtervleugel, B.
-sierankers = { midden_m = 6.2, x_m = [-41.17, -37.97, -34.56, -24.72, -21.45, -18.39], risaliet = { u_m = 1.38, midden_m = 6.09 } }
+sierankers = { midden_m = 6.22, x_m = [-41.17, -37.97, -34.56, -24.72, -21.45, -18.39], risaliet = { u_m = 1.38, midden_m = 6.09 } }
 hoogte_knik_m = 10.87
 hoogte_nok_m = 11.76
 # [y, z] van de voet van het dak, en de plaats van de knikken en de nok (GH). Aan het perron een korte, flauwere voet. A.
@@ -794,9 +794,9 @@ hoogte_goot_m = 7.72               # bovenrand van de goot
 hoogte_goot_achter_m = 7.5
 # F4. Fries en goot. Hoogten uit 959-3205 en doorsnede GH, A; het aantal nissen per vak, links en rechts van het dakhuis, van 3205, F65726 en GN8177.
 fries = { voet_m = 6.67, diep_m = 0.12, dambord_m = [7.06, 7.16], hol_m = [7.18, 7.32], goot_m = [7.43, 7.72], uit_m = 0.105, rol_m = [7.64, 7.72], rol_uit_m = 0.16, bodem_m = 7.54, bekleding = "lei", nissen_links = [2, 9, 9, 9], nissen_rechts = [9, 9, 8, 8] }
-# F6. Een anker midden op elke liseen van 0,4 m (959-3205). Hoogte van het midden uit F65726, tegenover de speklagen erboven en eronder;
+# F6. Een anker midden op elke liseen van 0,4 m (959-3205). Hoogte van het midden uit F65726 en GN8177, tegenover de speklagen erboven en eronder;
 # 959-3205 tekent het midden op 6,11 m. A. Op het risaliet twee, op u_m van de as en 0,11 m lager (F65726). Maten uit 959-3205 en F65726, A.
-sierankers = { midden_m = 6.2, x_m = [18.17, 21.46, 24.67, 34.72, 37.98, 41.2], risaliet = { u_m = 1.43, midden_m = 6.09 } }
+sierankers = { midden_m = 6.22, x_m = [18.17, 21.46, 24.67, 34.72, 37.98, 41.2], risaliet = { u_m = 1.43, midden_m = 6.09 } }
 hoogte_knik_m = 10.87
 hoogte_nok_m = 11.76
 dakvoet_m = [1.88, 7.54]

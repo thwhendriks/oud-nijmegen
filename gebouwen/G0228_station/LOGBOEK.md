@@ -2390,3 +2390,34 @@ Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 - De traveeën aan het perron zijn op de foto's en op 959-3217 3,33 m, in het model 3,29 m. In de zuidvleugel ligt het fries daardoor in de lengte
   tot 0,5 m naast F65728 (A9.1, #47).
 - Sierankers op de lisenen (F6, #55).
+
+### #55 · Sierankers (Claude Code, 23-12-2026)
+
+Op de lisenen zitten nu de smeedijzeren ankers van de tekening: 41 krulankers aan het plein, op de eindgevels en boven de perronkap, en 16
+lierankers aan het perron. De vorm staat in `bouwlib/sierankers.py`, de maten in `[sieranker]` en de plaatsen bij elk bouwdeel onder `sierankers`.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Vleugels aan het plein | geen ankers | op zes lisenen per vleugel en twee op het risaliet | 3205, F65726, GN8177 |
+| Hoekgebouwen, voorgevel | geen; alleen bij de postingang een eenvoudig anker | acht per gebouw, op twee hoogten | 3205, F65726 |
+| Eindgevels | geen | zuid vier, noord een | 3207 |
+| Perron, onder de kap | geen | zestien lierankers | 3206, F65728, F45949 |
+| Hoekgebouwen boven de perronkap | geen | twee per gebouw | 3206 |
+
+**Twee vormen.** Het dossier ging uit van een vorm. 3206 tekent aan het perron een ander anker, en F65728 en F45949 laten het van dichtbij
+zien: een lier met spaken, haken onderaan, een ring en een punt die naar voren omkrult.
+
+**Bijgestuurd op de foto.**
+- Maat: 1,12 m hoog aan het plein (F65726) en 1,15 m aan het perron (F45949). De bladen tekenen 1,32 en 1,45 m.
+- Hoogte aan de vleugels: midden op 6,22 m (F65726, GN8177), 3205 tekent 6,11 m. Op het risaliet 6,09 m.
+- De punt van het perronanker steekt 0,1 m naar voren en lijkt op de foto daardoor hoger dan hij is. Met de punt in het model klopt de overlay.
+
+**Aannames (C).** De lijn van de krullen in de lier, de dikte van het ijzer, de afstand tot de muur en de kleur.
+
+**Toets.** Modellijnen over 3205, 3206, 3207, F65726, F65728 en F45949. Aan het perron vallen punt, voluten, haken en voet op F45949 binnen
+ongeveer 0,01 m. Geen vlakken achterstevoren. Detail 0, 1 en 2 bouwen. Station 578.588 driehoeken, waarvan ongeveer 63.000 voor de ankers.
+Webversie 212.470 (was 208.176): 86 driehoeken per krulanker, 72 per lieranker; budget 300. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- F65728 ligt in de lengte tot 0,5 m naast het model, door de traveemaat aan het perron (A9.1, #47).
+- De webversie zit 12.470 driehoeken boven de richtlijn van 200.000.

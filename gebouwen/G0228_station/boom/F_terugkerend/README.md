@@ -16,7 +16,7 @@ Op HUA 959-3207 is de schaal 80-81 pixels per meter, niet 59.
 | F3 | Nokkam met makelaars | [dossier](F3_nokkam.md) | A1, A5, A6, A7, A8 | wijkt af (zaagtand) |
 | F4 | Boogjesfries onder de goot | [dossier](F4_boogjesfries.md) | A1, A5-A9 | wijkt af (tandlijst) |
 | F5 | Topgevel met rechte deklijst | [dossier](F5_topgevel.md) | A1.2, A2.2, A2.3, A5.2, A6.2, A7.1, A8.1 | wijkt af (getrapt, behalve A2.2) |
-| F6 | Sierankers | [dossier](F6_sierankers.md) | A2.2, A5-A9 | ontbreekt |
+| F6 | Sierankers | [dossier](F6_sierankers.md) | A2.2, A5-A9 | gebouwd (#55), in review |
 | F7 | Ingezwenkte torenspits | [dossier](F7_torenspits.md) | A4, A7.2, A8.2 | wijkt af (rechte kegel) |
 | F8 | Speklagen, boogstenen en hoekblokken | [dossier](F8_speklagen.md) | alle | bestaat; stap in de vleugels wijkt af; materiaal open |
 
