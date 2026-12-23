@@ -738,6 +738,9 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     glas("glas_lood", lood=True, doorzichtig=dz)
     zink("zink", c("zink", (0.30, 0.32, 0.33)))
     effen("lood", (0.13, 0.14, 0.15, 1), 0.5, 0.3, vuil=0.2)
+    # verweerde nokafdekking: op GN8177 even donker als de leien, dus zonder glans in de lage zon
+    dof = effen("lood_donker", (0.034, 0.037, 0.042, 1), 0.9)
+    next(n for n in dof.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Specular IOR Level"].default_value = 0.1
     verf("gietijzer", c("gietijzer", (0.025, 0.04, 0.03)), ondergrond=(0.05, 0.04, 0.035, 1), slijtage=0.3, ruw=0.4, roest=0.55, metaal=0.2)
     verf("kozijn", c("kozijn", (0.045, 0.035, 0.025)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.25)
     verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
