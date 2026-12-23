@@ -381,9 +381,11 @@ def _trekstang(B, m, maat):
     g0 = maat["g_m"]
     g1 = m.y_rij2 - m.y_land - g0
     b, dik, lijf, w = s["flens_m"]
-    m.G.veeg([(g0, h1), (g1, h1)], [(-n, c) for n, c in t_profiel(b, dik, lijf, w)])
+    # hij schuift in de ligger, het karbeel en de console: 0,3 mm kleiner, anders vallen de vlakken samen en worden ze zwart
+    los = 0.0003
+    m.G.veeg([(g0, h1 - los), (g1, h1 - los)], [(-n, c) for n, c in t_profiel(b - 2 * los, dik, lijf, w - 2 * los)])
     hoog, sd, uit = s["strip_m"]
-    m.G.doos(g0, g1, h0 - uit, h0 - uit + hoog, -sd / 2, sd / 2)
+    m.G.doos(g0, g1, h0 - uit, h0 - uit + hoog, los - sd / 2, sd / 2 - los)
 
 
 def _ligger(B, m, g0, kop, h0, h1):
