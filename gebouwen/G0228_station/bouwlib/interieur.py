@@ -4,8 +4,8 @@ import tomllib
 from pathlib import Path
 import bpy
 from mathutils import Vector
-from . import interieur_detail, interieur_gewelf
-from . import geo, render, interieur_bogen, interieur_inrichting, interieur_materialen, interieur_uitvoer
+from . import interieur_detail, interieur_gaanderij, interieur_gewelf
+from . import geo, render, interieur_bogen, interieur_borden, interieur_inrichting, interieur_materialen, interieur_schilderingen, interieur_uitvoer
 from . import plaatskaartenbureau
 from .middenbouw_dak import Dak
 
@@ -102,11 +102,13 @@ class Plan:
                    beeld_px=(16, 9))
 
 
-def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None):
+def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None, nissen=None):
     """Binnenvlak met echte gaten. Projecteer de glaspolygonen op het binnenblad.
 
     u loopt naar rechts gezien vanuit de kamer, d positief de kamer in.
     Ook de diepte van de bestaande negge komt zo uit de gebouwde gevel.
+    Met nissen (de lange wanden van de vestibule) krijgt elke opening de plaats en
+    de schuine dagkanten van 959-3210; de negge loopt van daar naar het buitenglas.
     """
     gaten = []
     vlakken = schil.delen[deel]
@@ -143,6 +145,8 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None):
             kap = min(k["y_m"][0] for k in achter.perron["kappen"])
             d = max(d, st.o.y-kap+.025)
         gaten.append((links, rechts, rand, d))
+    if nissen:
+        return interieur_inrichting.nissen(B, st, lengte, vloer, dek, gaten, nissen, grenzen)
 
     def vlak(u, v, laag, hoog):
         if hoog-laag > .0001:
@@ -186,7 +190,10 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None):
 def dozen(B, schil, p):
     def kamer(naam, omtrek, delen, z, top):
         B.kies("tegels" if naam == "hal" else naam)
-        B.vlak("tegel" if naam == "hal" else "planken", [(x, y, z+.001) for x, y in omtrek])
+        # Aan het perron ligt het wandvlak van 959-3210 iets dieper dan de omtrek; de vloer loopt tot dat vlak.
+        perron = p.achter-p.data["wandpijlers"]["perron"]["vlak_m"]
+        B.vlak("tegel" if naam == "hal" else "planken",
+               [(x, perron if naam == "hal" and y == p.achter else y, z+.001) for x, y in omtrek])
         B.kies(naam)
         if naam == "wachtkamer":
             B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])
@@ -198,11 +205,21 @@ def dozen(B, schil, p):
             if deel:
                 lengte = (dx*dx+dy*dy)**.5
                 dikte = p.kop if dx == 0 or naam == "wachtkamer" else p.d
+                if naam == "hal" and deel == m and dx == 0:
+                    interieur_inrichting.kopwand(B, p, st, hoog)
+                    continue
                 achter = p if naam == "hal" and deel == "perronzijde" else None
-                gaten = wand(B, schil, deel, st, lengte, z, hoog, dikte, achter)
-                interieur_inrichting.wandwerk(B, p, st, lengte, gaten, naam)
+                nissen = None
+                if naam == "hal" and dy == 0 and deel != r:
+                    # De lange wanden: het wandvlak van 959-3210, met wandpijlers en nissen.
+                    nissen = p.data["wandpijlers"]
+                    nissen = {**nissen, **nissen["perron" if achter else "plein"]}
+                    st = geo.Stelsel(st.p(0, 0, nissen["vlak_m"]), st.n)
+                    dikte += nissen["vlak_m"]
+                gaten = wand(B, schil, deel, st, lengte, z, hoog, dikte, achter, nissen)
+                interieur_inrichting.wandwerk(B, p, st, lengte, gaten, naam, nissen)
                 B.kies(naam)
-            else:
+            elif naam != "wachtkamer":    # perronwand en noordwand: zie interieur_inrichting.wachtkamer
                 B.vlak("kalk", [(*b, z), (*a, z), (*a, hoog), (*b, hoog)])
 
     m, r, a = "middenbouw", "middenrisaliet", "perronzijde"
@@ -211,7 +228,7 @@ def dozen(B, schil, p):
                   (p.h, p.achter), (p.l, p.achter)],
           [m, r, r, r, m, m, a, m], p.z, p.top)
     kamer("wachtkamer", [(p.wl, p.wv), (p.wr, p.wv), (p.wr, p.wa), (p.wl, p.wa)],
-          ["linkerpaviljoen", None, a, "linkerpaviljoen"], p.wz, p.wtop)
+          ["linkerpaviljoen", None, None, "linkerpaviljoen"], p.wz, p.wz+p.data["wachtkamer"]["hoogte_m"])
 
 
 def licht(positie, richting, vermogen, maat, kleur=(1, .937, .83)):
@@ -221,6 +238,7 @@ def licht(positie, richting, vermogen, maat, kleur=(1, .937, .83)):
     bpy.context.scene.collection.objects.link(ob)
     ob.location = positie
     ob.rotation_euler = Vector(richting).to_track_quat("-Z", "Y").to_euler()
+    return ob
 
 
 def bouw(scene, g, schil, buiten, opties, breed):
@@ -236,7 +254,10 @@ def bouw(scene, g, schil, buiten, opties, breed):
     dozen(B, schil, p)
     interieur_gewelf.gewelf(B, p)
     interieur_bogen.arcaden(B, p)
+    interieur_gaanderij.gaanderijen(B, p)
     interieur_inrichting.loketten(B, p)
+    interieur_borden.borden(B, p)
+    interieur_schilderingen.schilderingen(B, p)
     interieur_inrichting.windvang(B, p)
     interieur_inrichting.wachtkamer(B, p)
     if opties.web:
@@ -251,9 +272,10 @@ def bouw(scene, g, schil, buiten, opties, breed):
                                   klei=opties.klei)
     for naam, ob in binnen.items():
         interieur_detail.bekleed(ob.data, B.delen[naam])
-        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten"):
+        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
             interieur_detail.polijst(ob.data)
     interieur_detail.beeldhouwwerk(binnen, p, opties.klei)
+    interieur_gaanderij.afdrukken(binnen, p, opties.klei, opties.web)
     if not opties.web:
         plaatskaartenbureau.snijwerk(binnen, p, opties.klei)
     bpy.context.view_layer.update()
@@ -273,7 +295,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
             licht((x*.74, p.hart, p.kapiteel+1.1), (-x*.04, 0, 1), 181, 5, (1, .906, .789))
         for x in p.assen:
             licht((x+2.36, p.d+.75, p.top-2.58), (-.46, 1, -.61), 685, 3.8)
-            licht((x-1.5, p.achter-.62, p.top-2.29), (.23, -1, -.4), 510, 4.1, koel)
+            licht((x-2.4, p.achter-.62, p.top-2.29), (.23, -1, -.4), 510, 4.1, koel)
             h = p.kapiteel+(p.na-p.voor)/2-.23-9.83*p.straal
             licht((x, p.hart, h), (0, 0, -1), 47, .54, (1, .624, .309))
         licht((0, p.voor+.68, p.kapiteel-.48), (.15, 1, -.41), 403, 5, (.975, .897, .79))
@@ -281,6 +303,11 @@ def bouw(scene, g, schil, buiten, opties, breed):
         for x in p.r["raamassen_m"]:
             licht((x, p.v+.64, p.r["raam_dorpel_m"]+1.35), (.38, 1, -.67), 145, 2.45)
         licht((0, p.v+.5, p.r["klok_hoogte_m"]), (.1, 1, -.55), 70, 1.7)   # licht door de wijzerplaat
+        # Daglicht door de buitendeuren in het tochtportaal: op F65729 en F33161 is het achter het glas lichter dan ervoor.
+        midden = sum(p.assen)/2
+        for x in (-3.4, 0, 3.4):
+            lamp = licht((midden+x, p.v+1.3, p.z+2.88), (0, 0, -1), 110, 1.4, koel)
+            lamp.visible_transmission = lamp.visible_glossy = False
         licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1.6), (0, 1, -.36), 348, 3, koel)
         licht((p.wl+1.04, p.wv+1.23, p.wz+2.55), (1, .84, -.04), 250, 3)
         licht(((p.wl+p.wr)/2, p.wa-.49, p.wz+2.8), (0, -1, -.22), 310, 5, koel)
