@@ -33,11 +33,11 @@ def arm(B, st, u0, u1, uit, versnijding, top, lagen, plint):
     """Eén arm van een penant op het gevelvlak van st.
 
     uit: uitsteek per schacht, van onder naar boven. versnijding: [z onder, z boven] ertussen.
-    lagen: de speklagen van de gevel, die om de penant heen lopen.
+    lagen: de speklagen van de gevel, die om de penant heen lopen. plint: van en schouder_van geven het materiaal.
     """
     p, z0, z1 = plint["uitsteek_m"], plint["hoogte_m"], plint["schouder_m"]
-    B.sdoos(st, "hardsteen", u0 - p, u1 + p, 0, z0, 0, uit[0] + p)
-    _schuin(B, st, "hardsteen", (u0 - p, u1 + p, z0, uit[0] + p), (u0, u1, z1, uit[0]))
+    B.sdoos(st, plint.get("van", "hardsteen"), u0 - p, u1 + p, 0, z0, 0, uit[0] + p)
+    _schuin(B, st, plint.get("schouder_van", "hardsteen"), (u0 - p, u1 + p, z0, uit[0] + p), (u0, u1, z1, uit[0]))
     schachten = []
     z = z1
     for d, (a, b) in zip(uit, versnijding):

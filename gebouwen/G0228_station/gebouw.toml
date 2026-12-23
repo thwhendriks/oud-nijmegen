@@ -615,7 +615,9 @@ schoorstenen = [
 # Eindgevel: diepten achter de voorgevel uit 959-3207; voorsprong 0,13 m uit 959-3205 (0,11) en 959-3203 (0,15). B.
 # De velden lopen op 3207 door in de boogjes van de fries; tot F4 (issue 53) houden ze op de onderkant daarvan op.
 # De hoeklisenen beginnen bij het veld van de andere gevel: zo heeft de hoek de inkeping van 959-3203. B.
-eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.08], [4.87, 5.42, 0.13, 11.08], [9.53, 10.07, 0.13, 11.08], [14.07, 14.9, 0.13, 11.08]], dicht = [[0.24, 14.9, 0.13, 11.08, 12.0]], waterslag_m = [0.79, 0.97, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.98, schouder_m = 1.17 }, regenpijp = { diepte_m = [9.03], dik_m = 0.15, hart_m = 0.13, bak_breedte_m = 0.43, bak_hoogte_m = [10.63, 10.98], boven_m = 11.3 } }
+# De plint is metselwerk onder een lichte waterslag, met lichte schouderblokken op de lisenen: F33189 (1935) geeft plint en baksteen
+# dezelfde grijswaarde, F65726 toont bij de rechtervleugel de lagen. B.
+eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.08], [4.87, 5.42, 0.13, 11.08], [9.53, 10.07, 0.13, 11.08], [14.07, 14.9, 0.13, 11.08]], dicht = [[0.24, 14.9, 0.13, 11.08, 12.0]], waterslag_m = [0.79, 0.97, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.98, schouder_m = 1.17, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [9.03], dik_m = 0.15, hart_m = 0.13, bak_breedte_m = 0.43, bak_hoogte_m = [10.63, 10.98], boven_m = 11.3 } }
 toren = { x_m = -46.1, y_m = 2.6, straal_m = 1.5, hoogte_kraag_m = 15.2, hoogte_goot_m = 16.0, hoogte_spits_m = 24.5, hoogte_top_m = 26.8 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3208", "HUAbeeldbank-809779", "F33007"]
 methode = """
@@ -644,7 +646,7 @@ hoek_m = 0.12
 lisenen = [[-57.97, -57.42, 0.12, 11.08], [-54.74, -54.21, 0.24, 11.9], [-51.52, -50.98, 0.24, 11.9], [-48.33, -47.6, 0.12, 11.08]]
 dicht = [[-57.97, -54.97, 0.12, 11.08, 12.0], [-54.74, -50.98, 0.24, 11.9, 12.0], [-50.75, -47.6, 0.12, 11.08, 12.0]]
 waterslag_m = [0.79, 0.97, 0.1]
-plint = { uitsteek_m = 0.1, hoogte_m = 0.98, schouder_m = 1.17 }
+plint = { uitsteek_m = 0.1, hoogte_m = 0.98, schouder_m = 1.17, van = "baksteen", schouder_van = "natuursteen" }
 ramen_x_m = [-56.14, -52.85, -49.47]      # hart van de vensters; het dakhuis houdt zijn eigen as (assen_voor_m)
 # Het middenvak: de vensters staan in een sponning onder een eigen boog. Per bouwlaag [breedte, geboorte, pijl] van het venster.
 # Het maaswerk in het bovenste venster is issue 50. 959-3205, A.

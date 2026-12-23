@@ -2101,6 +2101,7 @@ hoekgebouw op dezelfde manier opgebouwd (959-3205). De keldertrap met hek en de 
 | Speklagen | elke 0,5 m een laag | tien lagen op de getekende hoogten | 3205, 3207 |
 | Vensters | 1,6 m breed op beide lagen | beneden 1,85 m, boven 1,67 m breed, met blokken bij aanzet en dorpel | 3205, 3207 |
 | Middenvak voorgevel | gelijk aan de andere vakken | vensters in een sponning onder een eigen boog | 3205 |
+| Plint | hardsteen | metselwerk onder een lichte waterslag, met lichte schouderblokken | F33189, F65726 |
 | Kelderlichten | geen | twee in lichtkokers (eindgevel), vier kleine (voorgevel) | 3203, 3205, 3207; 809779 |
 | Regenpijpen | geen | een aan de eindgevel, twee aan de voorgevel | 3205, 3207; 809779 |
 | Keldertrap | geen | negen optreden, bordes, dubbele deur, hek | 3202, 3203, 3205, 3207; F33189 |
@@ -2110,6 +2111,11 @@ plein en perron, van opzij gezien. Ze staan precies in het vlak van die gevels, 
 
 **De keldertrap was er in het peiljaar nog.** Op 809779 is het open trapgat te zien. Op F33189 (1935) staan links van het tramhuisje spijlen op
 regelmatige afstand; de afstand komt overeen met de 0,2 m van 3205.
+
+**De plint is metselwerk.** Het model had overal een hardstenen plint. Op F33189 (1935) heeft de plint van dit hoekgebouw dezelfde grijswaarde
+als de baksteen (71-76 tegen 79-82), terwijl de waterslag en de schouderblokken op de lisenen licht zijn (155). Op F65726 zijn bij de rechtervleugel
+de lagen in de plint te zien. Eén tegenaanwijzing: op 809779 is de plint van de eindgevel, in de zon, iets lichter dan de
+baksteen (184-209 tegen 174-180); aan de voorgevel loopt het uiteen (90-156 tegen 124-146). Hier aangepast (B); de andere bouwdelen hebben nog hardsteen (WA18, #60).
 
 **De gevelbladen zijn in 1926 bijgewerkt.** Rechtsonder staat op 3207 "Bijgewerkt H.M. 10/9 '26" en op 3206 "8/9 '26"; op 3205 staat dezelfde
 regel, met het jaar buiten het blad. Ze geven dus niet alleen het ontwerp van 1893. Dat weegt mee bij beslispunt 0.1.3 en 0.1.5, waar 3205 meer
@@ -2121,8 +2127,8 @@ een zwart vierkantje, in het hele station. De stijl ligt nu 2 mm en de regels 4 
 **Toets.** Modellijnen over 3207 en 3205: lisenen, velden, banden, vensteropeningen, kalven, blokken, boogstenen, regenpijpen, kelderlichten,
 lichtkokers, trapdeur en hek liggen op lijndikte. Op F33189 liggen de banden, de waterslag en de vensters binnen 5 tot 10 cm van de tekening. De
 bouw is ook gecontroleerd op vlakken die met hun achterkant naar buiten staan (dan zijn ze in het webmodel onzichtbaar): geen.
-Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 325.604 driehoeken (na #88: 319.423). Webversie 194.803 (was
-191.736): 3.067 erbij, budget 4.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 325.404 driehoeken (na #88: 319.423). Webversie 194.603 (was
+191.736): 2.867 erbij, budget 4.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Wat nog niet klopt**
 - Boogjesfries (F4, #53), sierankers (F6), kozijnvorm, borstwering en druiplijst (F1, #49), maaswerk in het middelste venster van de verdieping

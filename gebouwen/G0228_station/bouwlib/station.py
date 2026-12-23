@@ -664,7 +664,11 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
         lagen = [(zb, p["band_dikte_m"], 0.06, "natuursteen")] + penanten.banden(p["speklagen_m"], p["speklaag_hoogte_m"])
     else:
         lagen = speklagen(1.3, zb - 0.4, stap=0.5) + [(zb, 0.16, 0.06, "natuursteen")] + speklagen(zb + 0.6, zg - 0.9, stap=0.5)
-    banden = [PLINT] + lagen
+    if "voorgevel" in p:
+        za, zw, uit = p["voorgevel"]["waterslag_m"]
+        banden = [(za, zw - za, uit, "natuursteen")] + lagen
+    else:
+        banden = [PLINT] + lagen
     gb = p["topgevel_breedte_m"]
     if "vensters" in p:
         onder, boven_, vd = p["vensters"]["beneden"], p["vensters"]["boven"], p["vensters"]["diepte_m"]

@@ -96,7 +96,8 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=()):
     """Gevel met lisenen vóór verdiepte velden. st ligt in het vlak van de velden.
 
     m: lisenen [van, tot, voorsprong, bovenkant] en dicht [van, tot, voorsprong, onderkant, bovenkant], het deel boven de
-    velden dat weer naar voren ligt; waterslag [onder, boven, uitsteek] tussen de lisenen, en plint (als bij de penanten).
+    velden dat weer naar voren ligt; waterslag [onder, boven, uitsteek] tussen de lisenen, met metselwerk eronder, en plint
+    (als bij de penanten).
     midden: een vak dat in zijn geheel naar voren ligt, met de vensters in een sponning; lisenen kunnen daar vóór liggen.
     om: rekent [van, tot] om naar u. kelder: [van, tot, z] in u, waar de muur onder de grond doorloopt.
     """
@@ -104,7 +105,7 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=()):
         return min([0.0] + [z for ka, kb, z in kelder if ka < b and kb > a])
 
     za, zb, uit = m["waterslag_m"]
-    voetband = [(0.0, za, 0.03, "hardsteen"), (za, zb - za, uit, "natuursteen")]
+    voetband = [(za, zb - za, uit, "natuursteen")]
     lis = sorted((*sorted(om(a, b)), d, z) for a, b, d, z in m["lisenen"])
     mid = m.get("midden")
     rij = sorted(lis + ([(mid["van_m"], mid["tot_m"], mid["voor_m"], mid["boven_m"])] if mid else []))
