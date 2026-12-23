@@ -2327,11 +2327,13 @@ aan de perronkant naast het dak is weggelaten, omdat die aan de pleinkant ook on
 het pleinvenster dicht is.
 
 **Toets.** Modellijnen over 3207 en 3205: van de grond tot de klokverdieping ligt alles op lijndikte, op de bekende rek van de bladen na (tot 0,1 m). De
-plattegrond ligt op 3203. Op 3206 valt de toren samen als je het noordeinde van dat blad 0,15 m opzij en 0,1 m omhoog schuift; de speklagen van het hoekgebouw
-hebben daar dezelfde afwijking. Op 3204 (1:200) staat de toren ca. 0,2 m dichter tegen het gebouw; 3203, 3205 en de foto zijn aangehouden. Naast F65726
-vallen vensters, banden, fries, rand, spits, bol en krans binnen enkele pixels samen. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen.
-Webversie van de toren 4.016 driehoeken met spits en bekroning (budget 12.000 zonder spits). Het station komt op 363.553, webversie 200.447 (na #58: 353.578 en
-199.573). Dat is 447 boven de richtlijn van 200.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+plattegrond ligt op 3203. Alleen de boogvormige snijlijn onder de klokverdieping loopt op beide bladen 0,2 tot 0,3 m lager door. Dat past niet bij de
+schuinte die dezelfde bladen in silhouet tekenen; op F65722 (zuidtoren, zelfde vorm) ligt het laagste punt op ca. 11,35 m, in het model op 11,4 m. Op 3206
+valt de toren samen als je het noordeinde van dat blad 0,15 m opzij en 0,1 m omhoog schuift; de speklagen van het hoekgebouw hebben daar dezelfde afwijking.
+Op 3204 (1:200) staat de toren ca. 0,2 m dichter tegen het gebouw; 3203, 3205 en de foto zijn aangehouden. Naast F65726 vallen vensters, banden, fries,
+rand, spits, bol en krans binnen enkele pixels samen. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Webversie van de toren 4.016
+driehoeken met spits en bekroning (budget 12.000 zonder spits). Het station komt op 363.553, webversie 200.447 (na #58: 353.578 en 199.573). Dat is 447
+boven de richtlijn van 200.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Ook gewijzigd.** `zuidtoren.py` en `traptoren.py`: een paar maten zijn instelbaar, zodat de noordtoren dezelfde bouwstenen kan gebruiken. `spits.py`: profiel
 en rand van deze spits, en de oude bekroning is weg. `station.py`: geeft de torens een paar maten van het gebouw mee. Zuid- en traptoren zijn gelijk gebleven,
