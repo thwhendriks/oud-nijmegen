@@ -2739,6 +2739,10 @@ op, want de luifel verbergt juist die hoogte.
 | Speklagen | niet onder en achter de luifel | ook op 4,83, 5,65 en 6,43 m | 959-3205, GN11218; de bovenste afgeleid |
 | Klok | glas 1,90 m, ring 0,20 m | glas 2,00 m, ring 0,15 m (buitenmaat gelijk) | 959-3205, F65727, F33161 |
 | Middenvenster | eigen boog onder de klok, 0,1 m lager dan de vensters ernaast | sluit met twee boogjes op de ring aan, met een driehoekje glas aan elke kant | 959-3205, F65727, F33161 |
+| Wijzerplaat | cirkels vast aan de ringen, koperen knop, alle cijfers met de voet naar het midden | losse cirkels, open roosje, IIII tot en met VIII met de voet naar de rand | F65727, F33161 |
+| Roeden in de hoge vensters | 18 dunne per licht | vijf zware in het risaliet, vier in de zijvakken | F65727, GN8177 |
+| Voet van de hoge vensters | ijzeren lamellen | schuin metselwerk van zes rijen stenen, 0,43 m hoog, tussen schuine lichte blokken; aan het perron 0,32 m | F65727, 959-3205, 959-3206 |
+| Versnijdingen van de penanten | glad schuin vlak met een stenen plaat | vier of vijf overlappende rijen stenen met een druiprand | F65727, 959-3205, 959-3209 |
 
 **Hoogte van de lichten.** Geen tekening of foto van buiten laat de bovenkant zien. De maat komt van F33161, met een camera die op de banden van het
 risaliet is gezet (rest 1,2 px): 5,71-5,74 m voor het paar, 5,64-5,68 m voor het zijlicht en 5,88-5,94 m voor het midden. 959-3206 tekent dezelfde lichten
@@ -2748,8 +2752,17 @@ scherpe hoek. Betrouwbaarheid B.
 **Antwoord op de open vragen van het issue.** De pleinkant ligt dus lager dan de perrontekening, maar niet de hele 0,2 m van F65729. De driehoekjes tussen
 klok en lichten zijn van glas. De bogen van de binnenwand (#9) passen om de nieuwe lichten; ze hoefden 0,08 m omhoog.
 
+**Drie fouten van vóór deze taak.** Naast F65727 bleken ook de roeden, de voet van de hoge vensters en de versnijdingen niet te kloppen. Die vallen in
+dezelfde openingen en zijn daarom meegenomen. De hoogten zijn op de foto gemeten en geijkt op de speklagen van het zuiltje (rest hoogstens 0,015 m). De
+steen in de rijen is 0,061 m breed. Van de hoge vensters aan het perron bestaat geen foto; de roeden zijn daar overgenomen van het plein (C). Van binnen
+staan de roeden en de voet van het glas op dezelfde hoogte; F33161 toont dezelfde ongelijke afstanden.
+
+**WA34 opgelost.** Het verschil bij de klok kwam vooral door de camera. Met een camera die alleen op de wijzerplaat is gezet vallen ringen, cijfers, ster
+en driehoekjes samen. De driehoekjes zijn daarna 0,1 m verlaagd.
+
 **Code.** `onderopening()` en `_onder_de_klok()` in `pleinramen.py` zijn nieuw, `roosvlak()` in `topgevel.py` is herschreven. Het drielicht is gedeeld met de
-perrongevel (`lichtveld()` in `perrongevel.py`).
+perrongevel (`lichtveld()` in `perrongevel.py`). `rijen()` in `penanten.py` maakt de schuine vlakken: losse stenen in het volle model, een vlak per rij in
+de webversie.
 
 **Webversie: vlakken die ten onrechte wegvielen.** De uitvoer laat vlakken weg die geen open lucht zien. Onder de luifel trof dat ook dagkanten,
 boogblokken en stukken muur die je vanaf het plein wel ziet. `_verwijder_binnenkant()` in `uitvoer.py` houdt een vlak nu ook als iemand op ooghoogte op het
@@ -2757,8 +2770,8 @@ plein het ziet. Van 250.000 blikken onder de luifel vielen er eerst 1.981 door e
 3.143. Het kost 7.500 driehoeken, met het spiegelbeeld in de plassen erbij 15.000 op het scherm.
 
 **Toets.** Aanzicht op schaal onder de lijnen van 959-3205, met en zonder luifel: vensters, deuren, dorpels en banden vallen over de hele breedte samen.
-Renders naast F33161, F65727, GN11218 en GN8177. De gevel zelf telt in de webversie 4.612 driehoeken meer (budget 5.000). Stralentest op kieren: vier losse
-treffers in het volle model, elf in de webversie. Pasproef van het interieur geslaagd. Proefbak van de webversie op lage kwaliteit: 369.405 driehoeken op
+Renders naast F33161, F65727, GN11218 en GN8177. De gevel zelf telt in de webversie 3.798 driehoeken meer (budget 5.000) en in het volle model 36.783.
+Stralentest op kieren: vier losse treffers in het volle model, elf in de webversie. Pasproef van het interieur geslaagd. Proefbak van de webversie op lage kwaliteit: 369.405 driehoeken op
 het scherm (was 351.399). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Buiten de bestanden van het issue.** `pleinramen.py`, `perrongevel.py`, `penanten.py`, `uurwerk.py` en `uitvoer.py`. Verder is hersteld dat het interieur
@@ -2770,5 +2783,7 @@ niet bouwde met #179 en #187 samen (`interieur.py` en `interieur_inrichting.py`)
   perronzijde weg; daarna is het netto ca. 20.000 extra op het scherm. Dat is een keuze voor de beoordelaar.
 - De vensters naast de klok eindigen op 12,02 m, zoals op F65727. 959-3205 tekent ze 0,1 m hoger.
 - De blokken in de nisbogen binnen zijn 0,34 m breed; op F33161 lijken ze 0,27 m.
-- Op F33161 is links en boven de klok meer van de nisboog te zien dan in het model (WA34). Niet uitgezocht.
+- De speklagen boven de luifel liggen in de zijvakken 0,05 tot 0,13 m lager dan op 959-3205. F65727 geeft de hoogten van het model.
+- 959-3209 tekent vijf rijen in de onderste versnijding van de buitenste penant, F65727 toont er vier. Het model volgt de foto.
+- De blinde nis in de zijwand van het risaliet heeft op 959-3209 ook een schuin gemetselde voet. In het model is die nog vlak.
 - Het zuiltje van het linker hoge venster staat ca. 0,05 m naast 959-3205; het blad is daar bij de vouw vervormd.

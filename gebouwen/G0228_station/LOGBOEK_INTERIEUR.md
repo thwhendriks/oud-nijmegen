@@ -1118,4 +1118,6 @@ De voorwand van het risaliet had van binnen geen eigen vorm: de lichten boven he
 - **Bouwde niet:** met de gevel van #47 en de hal van #9 samen vroeg de wachtkamer een venstermaat die niet meer bestond, en liep de muur onder het
   dwarsdak door het nieuwe dak. Beide zijn hersteld.
 - **Overgenomen (C):** deurkroon en banden van deze wand komen van de zijwanden; er staat op elke foto iets voor.
+- De hoge vensters hebben rondom de hal de zware roeden van buiten, op dezelfde hoogten, en het glas begint boven een vlakke borstwering (F65727, F33161).
+- De wijzerplaat is van binnen gelijk aan die van buiten: losse cirkels, en IIII tot en met VIII met de voet naar de rand (F33161).
 - Maten in `[wandpijlers.risaliet]`, bronnen in `[wandpijlers.verantwoording]`. Zie ook `LOGBOEK.md`, #167.
