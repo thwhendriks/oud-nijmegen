@@ -583,6 +583,23 @@ ronde hoek bij de zuil.
 - **Andere bestanden:** in `loketopeningen.py` gebruiken de betaalbakjes hetzelfde marmer. Ze waren geler dan het blad.
 - **Web:** 404 driehoeken.
 
+## 23 december 2026 · Claude (Claude Code) · B3 tot en met B11 bronnen (issue 76)
+
+Alleen bronnen; er is niets gebouwd en geen maat gewijzigd.
+
+- Gezocht naar foto's en beschrijvingen van de ruimten naast de hal. **Geen foto van binnen van vóór 1945.** Waar gezocht
+  is, staat in `boom/0_algemeen/0.2.8_het_station_in_gebruik.md`.
+- Nieuwe bron: de jaarverslagen van de Raad van Toezicht op de Spoorwegdiensten, 1891-1921, met de verbouwingen per
+  station. Bijna 10.000 bladzijden doorzocht op Nijmegen; de gebruikte regels nagelezen, de belangrijkste op de scan.
+- Het gebouw van 1935-1939 is binnen niet meer dat van 1892: kapsalon op de plek van de toiletten (1926), eikenhouten
+  loketwand met gaas in het postkantoor (1915), behang in de wachtkamer 1e en 2e klasse, de damessalon en de kamers van de
+  chef (1896), en in de hal een boekenkiosk (1917) en een tochtportaal (1919).
+- De noordkant is een tweede bouwfase: pas afgebouwd na de sloop van het oude station, gereed in 1895.
+- GN8177 en GN8178 zijn waarschijnlijk van eind maart 1940, niet van ca. 1930.
+- HUA 163532 toont een kopwand van de hal, niet de rechtervleugel.
+- Fouten van mezelf die ik onderweg terugdraaide: een verschil in dakkapellen op D2 dat er niet was, een deur bij het terras
+  die ik aannam terwijl F33035 drie vensters toont, en een advertentie van 1939 die wel over Nijmegen ging.
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7.7 wachtrijhekken (issue 22)
 
 De stangen met messing knoppen zijn vervangen door de twee soorten smeedijzeren hekken van de foto's: zes vaste op de
