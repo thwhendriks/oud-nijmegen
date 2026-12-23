@@ -1373,6 +1373,35 @@ aangepast. De perronkap heeft zelf nog stenen consoles in haar lijst `steen_x_m`
 hoog dat op geen blad en in geen issue voorkomt; niet gebouwd. Tussen X 106,42 en 109,22 is de perronmuur open tot de sokkel van de schoorsteen
 er staat (#66). De hoogten van het venster bij "Raam", de kolenopslagruimte, de put en de afsluiting van de doorgang zijn aannames (C).
 
+### Fabrieksschoorsteen, #66 (23-12-2026)
+
+De schoorsteen staat nu op zijn plek (107,85; 27,28), met de vorm van het aanzicht 1:50 op 959-3215 en de staat van de jaren dertig. Het oude
+model was een kale ronde schacht van 28 m, 2,3 m te dicht bij het plein.
+
+**De tekening.** Vierkante sokkel met een getrapte kap en vier hoekpinakels, een achtkante schacht tot en met de siersband (32 puntstenen, acht
+bolpinakels), daarboven een ronde schacht en een kroon op zestien consoles. De vraag "rond of achtkant" is dus: allebei. De bliksemafleider is met
+zijn moffen, beugels en knikken gevolgd. Elk herhaald onderdeel is één element dat rond wordt gezet.
+
+**Aangepast aan de foto's van 1930-1944.** De schoorsteen is op 809779, F67796 (1935) en F93148 gemeten, met per foto een berekende camera:
+
+- **Hoger.** De top zit op 809779 1,3 tot 1,5 m hoger dan getekend, op F67796 1,7 tot 1,9 m en op F93148 1,5 tot 2 m. De sokkelkap en de rand
+  op 16,9 m kloppen op dezelfde foto's wel binnen 0,1 m, dus het ligt niet aan de camera. Gekozen: 1,40 m (B, ± 0,3 m).
+- **Geen siersband meer.** Eerst leek een grijze zone op 809779 op de bolpinakels te wijzen. De omtrek beslist: op alle drie de foto's steekt daar
+  niets uit. Er is een smalle rand over.
+- **IJzeren banden.** Donkere ringen op vaste hoogten, vanaf 15,5 m op twee foto's op dezelfde plek. Lager alleen op 809779 (C).
+- **Roet** op de kroon en de bovenste 1,2 m van de schacht: nieuw effen materiaal `beroet`, zonder textuur voor de webversie.
+
+De maten van de tekening blijven in `gebouw.toml` staan. `toestand = "1894"` geeft het getekende ontwerp, `toestand = "peiljaar"` de staat van de foto's.
+
+**Toets.** Toestand 1894 ligt binnen de lijndikte over het aanzicht 1:50 en over de perrongevel 1:100. Toestand peiljaar valt op 809779 bij
+kroon, banden, rand en sokkel binnen 1 tot 2 px. Volledige bouw zonder fouten: 435.632 driehoeken, geen samenvallende vlakken. De schoorsteen
+heeft 282, 3.491 en 10.899 driehoeken op detail 0, 1 en 2 en 4.705 in het webmodel (budget 6.000).
+
+**Open.** GN8177 kan niet als toets dienen: de schoorsteen valt daar buiten het beeld. De schacht is boven 18,6 m op de foto's lichter dan
+eronder; dat is niet gebouwd. Op vlakken die 45 graden gedraaid staan rekt het voegpatroon van `baksteen` uit tot strepen (`_gevelcoord`:
+u = x + y). Dat is te zien op het achtkant en op een smalle strook van de ronde schacht, en geldt voor elke toren in het model. Het is hier niet
+aangepast, omdat het materiaal van het hele station is.
+
 ## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
 
 ### Splitsing van de omgeving

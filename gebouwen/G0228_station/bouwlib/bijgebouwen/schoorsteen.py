@@ -17,6 +17,7 @@ from .gevelwerk import BAK, HARD, IJZER, STEEN, Vlak, boogring, gat
 
 ROET = "roet"
 BEROET = "beroet"
+BAND = "draad"                 # zwart ijzer, zonder verf
 
 
 def fabrieksschoorsteen(B, s):
@@ -243,12 +244,12 @@ def _spanbanden(B, x, y, s, p):
             rijen, seg = s["schacht"]["rond_m"][:2] if z < s["schacht"]["rond_m"][1][0] else s["schacht"]["rond_m"][1:], 40 if gw.fijn(B) else 20
         z0, z1 = z - hoog / 2, z + hoog / 2
         r0, r1 = _op(rijen, z0), _op(rijen, z1)
-        _draai(B, IJZER, x, y, [[z0, r0 - 0.01], [z0, r0 + dik], [z1, r1 + dik], [z1, r1 - 0.01]], seg)
+        _draai(B, BAND, x, y, [[z0, r0 - 0.01], [z0, r0 + dik], [z1, r1 + dik], [z1, r1 - 0.01]], seg)
         if gw.fijn(B):
             st = Stelsel((x, y + r0 + dik, 0), (0, 1, 0))
             for e in (-1, 1):                          # twee omgezette lippen met een bout ertussen
-                B.sdoos(st, IJZER, e * (a - 0.016), e * a, z0 - 0.01, z1 + 0.01, -0.03, o)
-            B.sdoos(st, IJZER, -a - 0.03, a + 0.03, z - 0.012, z + 0.012, o / 2 - 0.012, o / 2 + 0.012)
+                B.sdoos(st, BAND, e * (a - 0.016), e * a, z0 - 0.01, z1 + 0.01, -0.03, o)
+            B.sdoos(st, BAND, -a - 0.03, a + 0.03, z - 0.012, z + 0.012, o / 2 - 0.012, o / 2 + 0.012)
 
 
 # ---------------------------------------------------------------- kroon
