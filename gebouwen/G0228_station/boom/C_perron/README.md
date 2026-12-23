@@ -44,7 +44,7 @@ Werkuitsneden van het onderzoek van 21-12-2026 staan lokaal bij de onderzoeker (
 | F32806 | ca. 1915 | prentbriefkaart: de kopse kant van de hoge kap (segmentboog met sierrand), zijluifels, gebouwtje op het perron, kap van het middenperron | C1, C5 |
 | F65104 | 26-9-1913 | ereboog bij het jubileum van de SS; erachter de kap in de lengte met lichtstrook | C1 |
 | GN166, afdruk F33114 | 25-2-1944 | de verwoeste zuidvleugel vanaf het eerste perron: kapspanten, perrongevel, kopgevel, hek bij de tunneltrap | C1, C2 |
-| [HUA-beeldbank 154650](https://hetutrechtsarchief.nl/beeld/16EC65456B655024845B06DD12E34C12) | 1945 | het perron met de oorspronkelijke kap tijdens het herstel | C1, ter controle |
+| [HUA-beeldbank 154650](https://hetutrechtsarchief.nl/beeld/16EC65456B655024845B06DD12E34C12) | 1945 | bijschrift klopt vermoedelijk niet: dit is niet het middenperron van bestek 1014 | niet gebruiken |
 
 De foto's van 1894 tot 1944 zijn gevonden bij de zoektocht van 21-12-2026; zie 0.2.7 voor de rechten en wat er
 is nagelezen.

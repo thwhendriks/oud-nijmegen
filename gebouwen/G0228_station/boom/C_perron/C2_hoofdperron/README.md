@@ -26,7 +26,7 @@ naar de rand.
 | HUA-beeldbank 154648 | 1918-1923 | de vloer in de hal; tegels boven aan de tunneltrap; een bord met bestemmingen op een paal | WC7, WC9 |
 | RAN F65728 | 1894 | de vloer in de zuidelijke helft van de hal: twee soorten bestrating en de goot | verband en steenmaat |
 | RAN F45949 | 1895 | de vloer in de noordelijke helft, onder zand of vuil; een plaat met bouten bij x 11,5 | verband |
-| RAN D612, HUA-beeldbank 154650 | 1944, 1945 | de perronmuur van beide perrons: zichtbaar metselwerk onder een ronde kantsteen, zonder openingen | alleen aanwezigheid: na het bombardement |
+| RAN D612 | 1944 | de perronmuur van het hoofdperron: zichtbaar metselwerk onder een ronde kantsteen, zonder openingen | alleen aanwezigheid: na het bombardement |
 
 ## Wat we weten
 
@@ -70,7 +70,7 @@ naar de rand.
 
 ## Interpretatie
 
-- De "sleuven" op 3221 zijn de holle ruimte binnen in de muur: op D612 en 154650 is de voorkant dicht metselwerk (B).
+- De "sleuven" op 3221 zijn de holle ruimte binnen in de muur: op D612 is de voorkant dicht metselwerk (B).
 - Steensoort en kleur van kantsteen (hardsteen) en bestrating: de foto's zijn zwart-wit en een bestektekst is er niet (C).
 - Keperverband buiten de hal: er is geen foto van (C).
 - Hoogte van de vloer in de doorgangen naast de bijgebouwen: er staat geen peil bij (C).

@@ -25,7 +25,6 @@ overpaden, waterkranen en wissellantaarns.
 |---|---|---|---|
 | HUA-beeldbank 809779 | 1930-1940 | het hele emplacement van boven | welke sporen en kranen er in het peiljaar lagen; afstand van de liggers; maten van de waterkraan |
 | Luchtfoto 1936, gemeente Nijmegen | 1936 | recht van boven | ligging van sporen, perrons en kappen |
-| HUA-beeldbank 154650 | 1945 | spoor en wissels van dichtbij | hoe de ballast tussen de liggers ligt; planken |
 | Nationaal Archief, Anefo 252-1011 (CC0) | 1932 | waterkraan van hetzelfde type en twee wissellantaarns, elders | vorm (C) |
 | NS 5534, Wikimedia Commons (CC0) | 1948 | waterkraan van dichtbij: lantaarn, trekstangen, flenzen | vorm (C) |
 
@@ -54,7 +53,7 @@ overpaden, waterkranen en wissellantaarns.
   het plan van 1919 noemt hem niet. Op het plan van 1902 staat een kraan bij x −144 tussen spoor 2 en 3 die op 3216 ontbreekt; op
   809779 staat hij er, 4,5 m hoog, met een lantaarn op de kop en de uitlegger langs het spoor naar het zuiden.
 - **Overloop 7P.** Het plan van 1919 heeft bij de noordkop een verbinding tussen spoor 1 en 2 die op 3218 ontbreekt.
-- **De ballast ligt lager dan getekend.** 3221 tekent hem bol tot peil tussen de spoorstaven. Op 809779 en 154650 zijn de liggers over
+- **De ballast ligt lager dan getekend.** 3221 tekent hem bol tot peil tussen de spoorstaven. Op 809779 zijn de liggers over
   hun hele lengte te zien. In het spoor ligt de ballast in het model daarom net onder de bovenkant van de ligger.
 - **Loods.** Op 809779 staat aan de landkant een bakstenen gebouw van één laag met een plat dak, witte daklijsten en een ronde hoek,
   x ca. −124 tot −97 en y ca. 12 tot 27. Naar de stijl is het van de jaren dertig. Het staat op geen van de bouwtekeningen (3216 geeft

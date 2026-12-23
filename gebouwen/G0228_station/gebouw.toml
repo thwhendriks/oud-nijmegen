@@ -2829,7 +2829,7 @@ steun_m = [
 stijl_m = []
 
 [bouwdeel.sporen]
-bronnen = ["HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3221", "HUA 959-3350", "SS-sporenplan 1919", "Gemeente Nijmegen luchtfoto 1936", "HUA beeldbank 809779", "HUA beeldbank 154650", "RAN D612"]
+bronnen = ["HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3221", "HUA 959-3350", "SS-sporenplan 1919", "Gemeente Nijmegen luchtfoto 1936", "HUA beeldbank 809779", "RAN D612"]
 methode = """
 Assen en wissels: gemeten op de drie bladen 1:200, met de kolomharten als paspunten (restfout gemiddeld 0,03-0,05 m), en
 gelijkgezet met de maatcijfers 1,58, 4,50 en 4,00. Bovenkant spoorstaaf = peil (3221). Hoek van de wissels 1:9 (3217 gemeten,
@@ -2967,7 +2967,7 @@ raak_m = 13.9
 lijnen = ["5", "g"]
 
 [bouwdeel.sporen.ballast]
-# 3221 BB en FF: ballast tot peil naast en tussen de sporen. De luchtfoto en 154650 tonen de liggers over hun hele lengte: in het
+# 3221 BB en FF: ballast tot peil naast en tussen de sporen. Luchtfoto 809779 toont de liggers over hun hele lengte: in het
 # spoor ligt de ballast dus iets onder hun bovenkant (÷0,142). Steenmaat en voet: aanname (C).
 hoog_op_m = -0.02
 bed_op_m = -0.168
@@ -3009,7 +3009,7 @@ x_m = [-195.0, -124.0]
 banen = ["land 1", "land 2"]
 rand_m = [[-195.0, 15.5, 27.3], [-124.0, 15.5, 27.3]]
 
-[[bouwdeel.sporen.overpad]]        # 3216: op peil, 6,00 m breed. Dat het van hout is, is een aanname (C; planken op 154650)
+[[bouwdeel.sporen.overpad]]        # 3216: op peil, 6,00 m breed. Dat het van hout is, is een aanname (C)
 x_m = [-186.85, -180.85]
 y_m = [37.25, 54.0]
 y_eind_m = [52.18, 51.57]          # de voet van de afrit in de schuine rand van het middenperron
@@ -3068,7 +3068,7 @@ plaats_m = [
   [179.60, 45.40],                                                   # overloop van 1919: zelfde afstand tot het punt (C)
 ]
 
-[bouwdeel.sporen.kleur]            # lineair; op zicht naast 809779 en 154650 (C)
+[bouwdeel.sporen.kleur]            # lineair; op zicht naast 809779 (C)
 rail = [0.085, 0.052, 0.036]
 dwarsligger = [0.052, 0.040, 0.031]
 dwarsligger_licht = [0.135, 0.115, 0.095]
