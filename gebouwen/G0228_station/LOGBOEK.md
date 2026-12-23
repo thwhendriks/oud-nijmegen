@@ -2013,6 +2013,12 @@ als voorbeeld, met tekst en kleuren. De brievenbus, de kastjes en het witte bord
 De laatste drie ronden gingen over de leeuwenkoppen en de manen. Wat nog afwijkt: de kroon, de kroontjes en de kleine leeuw zijn
 gladder dan in Winkel, en het lint heeft minder plooien. De foto zelf staat niet in git en is niet als textuur gebruikt.
 
+**Verwering.** Op verzoek van de eigenaar, naar de kleurenfoto van het bord in Winkel: 25 roeststrepen op de plaat (plaats, lengte en
+sterkte gemeten op de foto, `STREPEN`), vuil in de kieren, vage vlekken en lichte slijtage op wat uitsteekt. Alles komt uit knopen
+(`materialen.gietverf`), niet uit een beeld. Voor Nijmegen is dit een aanname (C). De acht materialen krijgen in de three.js-uitvoer
+geen eigen textuur (`zonder_tegel`): daar gaat de verwering per hoekpunt mee, zodat het textuurgeheugen op de telefoon gelijk blijft.
+De plaat heeft daar maar weinig hoekpunten, dus de smalle roeststrepen zijn er naar verwachting niet te zien (niet gebakken, niet getest).
+
 **Toets tegen Nijmegen.** Het bord is met de onscherpte van de foto over F40145, F45951 en GN2935 gelegd. Plaats, onscherpte en
 tonen zijn per foto gepast. Verklaard deel van het beeld:
 

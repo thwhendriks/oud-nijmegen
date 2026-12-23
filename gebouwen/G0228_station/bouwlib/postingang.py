@@ -11,6 +11,7 @@ import math
 from .beelden.klei import Klei, zet
 from .beelden.wapenbord import wapenbord
 from .geo import Stelsel, gevel
+from .materialen import plaats_bord
 from .penanten import fijn
 
 STEEN = "natuursteen"
@@ -427,6 +428,7 @@ def ingang(B, st, uc, breed, top, diep):
     # Het schild hing er nog niet in 1893-1894 (F65726) en wel vanaf ongeveer 1910 (GN2935, GN44447, GN8177, GN8178).
     # De punt valt over de dorpel van het drielicht. Hoogte van F45951: 3,95 tot 4,97 m, met de speklagen als maatstok. B.
     bord_st = Stelsel(st.p(uc, 3.95, -ACHTER + .06), st.n)
+    B.na_objecten.append(lambda objs: plaats_bord(bord_st.p(0, 0, 0)))
     for net, mat in wapenbord(fijn(B)):
         zet(B, bord_st, mat, net, ribbe=50)
     # Wat er omstreeks 1930 bij hing (GN8177): twee kastjes, een wit bord met ronde bovenkant en een plaatje op de deur. B.
