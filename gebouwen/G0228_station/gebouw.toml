@@ -1595,7 +1595,8 @@ voeg_m = [-5.78, -4.09, -2.45, -1.24, 0.10]
 kop = [false, true]
 
 # Tegelwanden. langs en op_m leggen het vlak vast, kant is de richting waarin het kijkt. velden_m: [van, tot, bovenkant]; de onderkant
-# volgt de plint. plint_m: [van, tot, bovenkant]. platen_m: gladde hardstenen platen tot onder de dekplaat, met hun voegen.
+# volgt de plint. plint_m: [van, tot, bovenkant]; bij een pilaster verspringt hij op de rand van de voet (3219 AB). platen_m: gladde
+# hardstenen platen tot onder de dekplaat, met hun voegen; de ruiten sluiten er zonder staande rij op aan (3219 DD).
 [bouwdeel.tunnel.plint]
 uit_m = 0.04
 schuin_m = 0.025
@@ -1611,9 +1612,9 @@ vloer = "helling"
 platen_m = [-41.291, -38.66, -36.70, -34.745]
 plint_m = [
   [-34.745, -33.10, 0.595], [-33.10, -31.40, 0.410], [-31.40, -29.80, 0.225], [-29.80, -28.14, 0.070], [-28.14, -26.64, -0.130],
-  [-26.64, -24.70, -0.130], [-24.70, -23.10, -0.200], [-23.10, -21.50, -0.420], [-21.50, -19.85, -0.610], [-19.85, -18.22, -0.755],
-  [-18.22, -16.64, -0.940], [-16.64, -14.70, -1.175], [-14.70, -12.97, -1.405], [-12.97, -11.27, -1.405], [-11.27, -9.37, -1.405],
-  [-9.37, -7.02, -1.670], [-7.02, -4.64, -1.945], [-4.64, -2.96, -2.235], [-2.96, -0.50, -2.440],
+  [-26.64, -24.715, -0.130], [-24.715, -23.10, -0.200], [-23.10, -21.50, -0.420], [-21.50, -19.85, -0.610], [-19.85, -18.22, -0.755],
+  [-18.22, -16.64, -0.940], [-16.64, -14.82, -1.175], [-14.82, -12.97, -1.405], [-12.97, -11.27, -1.405], [-11.27, -9.37, -1.405],
+  [-9.37, -7.11, -1.670], [-7.11, -4.715, -1.945], [-4.715, -2.96, -2.235], [-2.96, -0.50, -2.440],
 ]
 velden_m = [[-34.745, -25.255, 1.047], [-24.745, -15.15, 1.047], [-14.85, -7.45, 0.535], [-7.14, -5.255, 1.047], [-4.745, -0.92, 1.047], [-0.60, -0.50, 1.047]]
 pilaster = [
@@ -1634,7 +1635,7 @@ platen_m = [-41.291, -38.80, -36.80, -34.87]
 plint_m = [
   [-34.87, -33.18, 0.595], [-33.18, -31.50, 0.410], [-31.50, -29.85, 0.225], [-29.85, -28.46, 0.070],
   [-24.87, -23.07, -0.200], [-23.07, -21.52, -0.420], [-21.52, -19.88, -0.610], [-19.88, -18.23, -0.755], [-18.23, -16.65, -0.940],
-  [-16.65, -14.70, -1.175], [-14.70, -13.00, -1.405], [-13.00, -11.25, -1.405], [-11.25, -9.39, -1.405], [-9.39, -7.10, -1.670],
+  [-16.65, -14.82, -1.175], [-14.82, -13.00, -1.405], [-13.00, -11.25, -1.405], [-11.25, -9.39, -1.405], [-9.39, -7.10, -1.670],
 ]
 velden_m = [[-34.87, -28.46, 1.047], [-24.87, -15.15, 1.047], [-14.85, -7.45, 0.535]]
 pilaster = [
@@ -1841,7 +1842,10 @@ h_m = 1.13
 plank_m = 0.22
 
 [bouwdeel.tunnel.leuning]          # 959-3200: houten leuning op een strip; [dwars, hoogte onder de bovenkant]
-hout_m = [[0.010, 0.0], [0.026, 0.006], [0.033, 0.022], [0.028, 0.036], [0.021, 0.044], [0.024, 0.053], [0.033, 0.058], [0.033, 0.066], [0.0125, 0.066]]
+hout_m = [
+  [0.011, 0.0], [0.0225, 0.003], [0.030, 0.009], [0.033, 0.017], [0.0315, 0.023], [0.0215, 0.0375], [0.0195, 0.044], [0.0235, 0.051],
+  [0.033, 0.055], [0.033, 0.0625], [0.0273, 0.070], [0.0125, 0.070],
+]
 strip_m = [0.0125, 0.063, 0.073]   # halve breedte, bovenkant en onderkant
 steun_m = 0.75                     # ijzeren steunen met een rozet
 steun_dik_m = 0.007
@@ -1917,7 +1921,10 @@ ring_m = [0.1125, 0.1175, 0.580]   # stralen, hart
 ruimte_m = 0.105                   # van de stijl tot de beugel
 oor_m = 0.035
 bout_m = 0.0065                    # straal van de kop van een klinkbout
-gaffel_m = [0.015, 0.0175, 0.0375, 0.105]         # de voet splitst in twee benen: halve breedte van een been in aanzicht/2, hart van de benen
+oor_bout_m = 0.015                     # van het eind van een oor tot de bout
+been_m = 0.0375                        # hart van de benen van de gevorkte voet; elk been is 20 mm dik
+vork_buiten_m = [[0.0125, 0.140], [0.0145, 0.127], [0.0195, 0.116], [0.0405, 0.083], [0.0455, 0.072], [0.0475, 0.060], [0.0475, 0.008]]    # [dwars, hoogte]
+vork_binnen_m = [[0.0275, 0.008], [0.0275, 0.060], [0.0265, 0.070], [0.0225, 0.078], [0.005, 0.1025], [0.0, 0.1055]]
 voetplaat_m = [0.0175, 0.016, 0.008]
 vak_stap_m = 0.002                  # vakken die minder dan dit schelen delen een vorm
 oor_kolom_m = 0.020                # dikte van de oren aan de kolom waar het hek aan vastzit: 3219 DD, 3220 LL

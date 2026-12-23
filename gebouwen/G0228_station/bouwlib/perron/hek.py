@@ -91,18 +91,21 @@ class Hek:
         """Stijl op a = 0 met zijn gevorkte voet. De dikke eindstijl heeft een schoor naar de kop van de dekplaat."""
         h, H = self.h, self.H
         w = (eind or h)["stijl_m"] / 2
-        been, dik, hart, vork = h["gaffel_m"]
-        hart = eind["been_m"] if eind else hart
-        K.doos(-w, w, vork + 0.02, H - h["leuning_m"], -w, w, dicht=False)
-        D = K.gedraaid(0)
+        hart, buiten, binnen = eind["been_m"] if eind else h["been_m"], h["vork_buiten_m"], h["vork_binnen_m"]
+        top = buiten[0][1]
+        K.doos(-w, w, top, H - h["leuning_m"], -w, w, dicht=False)
+        # De vork als een plaat met een gat: de maten van 3200, voor de dikkere eindstijl opgerekt naar zijn eigen benen.
+        smal, wijd = buiten[0][0], buiten[-1][0]
+        rek = (hart + wijd - h["been_m"] - w) / (wijd - smal)
+        om = [(w + (c - smal) * rek, b) for c, b in buiten] + [(c * (hart - h["been_m"] + binnen[0][0]) / binnen[0][0], b) for c, b in binnen]
+        om += [(-c, b) for c, b in om[::-1] if c > 1e-6]
+        K.gedraaid(0).plaat(om, -w, w, rand=lambda p, q: abs(p[1] - q[1]) > 1e-9)
+        a, c, d = h["voetplaat_m"]
         for kant in (-1, 1):
-            lijn = [(kant * dik / 2, vork + 0.045), (kant * (hart - 0.006), vork * 0.62), (kant * hart, vork * 0.45), (kant * hart, h["voetplaat_m"][2])]
-            D.veeg(lijn, [(-dik / 2, -w), (dik / 2, -w), (dik / 2, w), (-dik / 2, w)])
-            a, c, d = h["voetplaat_m"]
             K.doos(-a, a, 0.0003, d, kant * hart - c, kant * hart + c)
         for hr in h["regel_m"]:
             for kant in (-1, 1):
-                self.bout(K.gedraaid(0), (kant * (h["regel_dwars_m"] + h["regel_dik_m"]), H - sum(hr) / 2), (kant, 0))
+                self.bout(K.gedraaid(0), (kant * (h["regel_dwars_m"] + h["regel_dik_m"] * 0.6), H - sum(hr) / 2), (kant, 0))
         if eind:
             (hoog, lang), d = eind["schoor_m"], eind["schoor_dik_m"]
             if schoor:
@@ -145,11 +148,11 @@ class Hek:
             for p, q in zip(boog, boog[1:]):
                 self.dun(K, p, q)
             return
-        oor = math.sqrt(r * r - voet * voet)
-        lijn = [(a + kant * voet, hart + oor + h["oor_m"] - 0.006), *boog, (a + kant * voet, hart - oor - h["oor_m"] + 0.006)]
+        hoek = math.sqrt(r0 * r0 - (h["stijl_m"] / 2) ** 2)              # vanaf hier meet 3200 het oor en de bout
+        lijn = [(a + kant * voet, hart + hoek + h["oor_m"]), *boog, (a + kant * voet, hart - hoek - h["oor_m"])]
         K.veeg(lijn, self.plat(dik, breed), kop0=True, kop1=True)
         for s in (-1, 1):
-            self.bout(K, (a + kant * (voet + dik / 2), hart + s * (oor + h["oor_m"] / 2 - 0.004)), (kant, 0))
+            self.bout(K, (a + kant * (voet + dik / 2), hart + s * (hoek + h["oor_m"] - h["oor_bout_m"])), (kant, 0))
 
     @staticmethod
     def plat(dik, breed):
@@ -174,8 +177,8 @@ class Hek:
         rh = [(a0 + dik / 2, u + dik / 2), (a1 - dik / 2, u + dik / 2), (a1 - dik / 2, o - dik / 2), (a0 + dik / 2, o - dik / 2)]
         schuin = []
         for rand, kant, regel in ((o, 1, H - h["regel_m"][0][1]), (u, -1, H - h["regel_m"][1][0])):
-            schuin.append([(w + dik / 2, regel), (w + dik / 2, regel - kant * h["oor_m"]), (a0 + dik, rand + kant * dik / 2),
-                           (a1 - dik, rand + kant * dik / 2), (b - w - dik / 2, regel - kant * h["oor_m"]), (b - w - dik / 2, regel)])
+            schuin.append([(w + dik / 2, regel), (w + dik / 2, regel - kant * h["oor_m"]), (a0 + 0.001, rand + kant * dik / 2),
+                           (a1 - 0.001, rand + kant * dik / 2), (b - w - dik / 2, regel - kant * h["oor_m"]), (b - w - dik / 2, regel)])
         if self.web:
             for p, q in zip(rh, rh[1:] + rh[:1]):
                 self.dun(K, p, q)
@@ -191,13 +194,15 @@ class Hek:
         hart = H - h["ring_m"][2]
         self.bout(K, (a0 + dik, hart), (1, 0))
         self.bout(K, (a1 - dik, hart), (-1, 0))
-        for a in ((a0 + a1) / 2 - 0.018, (a0 + a1) / 2 + 0.018):
+        half = 0.017 + (b - 0.313) / 4                                   # tabel op 3200: 34 mm in een vak van 313, 65 mm in een van 375
+        self.bout(K, (b / 2, H - h["leuning_m"]), (0, -1))               # schroef door de strip in de leuning
+        for a in (b / 2 - half, b / 2 + half):
             for rand, kant in ((o, 1), (u, -1)):
                 self.bout(K, (a, rand + kant * dik), (0, kant))
                 self.bout(K, (a, rand - kant * dik), (0, -kant))
         for a, kant in ((w + dik, 1), (b - w - dik, -1)):
             for regel, om in ((H - h["regel_m"][0][1], -1), (H - h["regel_m"][1][0], 1)):
-                self.bout(K, (a, regel + om * h["oor_m"] / 2), (kant, 0))
+                self.bout(K, (a, regel + om * h["oor_bout_m"]), (kant, 0))
 
     # --- een hele lijn --------------------------------------------------------------------------------------------------
 
@@ -293,8 +298,9 @@ def railprofiel(leuning, web):
     if web:
         return [(-0.033, -0.073), (0.033, -0.073), (0.033, -0.012), (0.018, 0.0), (-0.018, 0.0), (-0.033, -0.012)], None
     w, boven, onder = leuning["strip_m"]
+    boven = max(boven, hout[-1][1]) + 0.0001                             # de strip ligt verzonken in het hout
     return ([(c, -h) for c, h in hout] + [(-c, -h) for c, h in hout[::-1]],
-            [(-w, -onder), (w, -onder), (w, -boven - 0.0031), (-w, -boven - 0.0031)])
+            [(-w, -onder), (w, -onder), (w, -boven), (-w, -boven)])
 
 
 def rail(K, lijn, leuning, web):
