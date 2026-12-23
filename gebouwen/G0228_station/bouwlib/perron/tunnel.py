@@ -117,7 +117,8 @@ class Tunnel:
             op_helling(hoek, put[0], [(ym, 0, "hardsteen"), *land, (g["kolom_m"][0], 0, None)])
             op_helling(put[0], links[-1][0], [(ym, 0, steen), (g["kolom_m"][0], 0, None)])
             op_helling(links[-1][0], rechts[0][0], [(ym, 0, steen), (yk, 0, None)])
-            in_tunnel([(g["land_m"][0], lijn[0][1]), *lijn], rechts)
+            voet = d["trap"]["dwars_m"][0][0]                              # de goot begint tegen de onderste trede
+            in_tunnel([(voet, lijn[0][1]), *lijn], rechts)
             in_tunnel(lijn, [*links, rechts[0]])
             h = lijn[0][1]                                             # de hoek van de goot
             for (ya, da, mat), (yb, db, _), (xa, _, _), (xb, _, _) in zip(kolom, kolom[1:], links[::-1], links[-2::-1]):
@@ -126,7 +127,7 @@ class Tunnel:
             h = self.helling(x_goot)                                   # het begin van de goten
             for q in (land, kolom):
                 B.vlak("hardsteen", [(x_goot, y, z(h + dh)) for y, dh, _ in q[:4]])
-            B.vlak("hardsteen", [(x, g["land_m"][0], z(lijn[0][1] + dh)) for x, dh, _ in rechts[:4]][::-1])
+            B.vlak("hardsteen", [(x, voet, z(lijn[0][1] + dh)) for x, dh, _ in rechts[:4]][::-1])
         (tx0, tx1), h = d["zijtrap"]["x_m"], z(d["zijtrap"]["hoogte_m"][1])       # onder aan de zijtrap
         B.vlak("hardsteen", [(tx0, yl - 0.27, h), (tx1, yl - 0.27, h), (tx1, yl, h), (tx0, yl, h)])
         if self.fijn:                                                  # het putje aan het einde van de goot
@@ -349,6 +350,8 @@ class Tunnel:
         K = Kader(self.B, (0, 0, self.lig.peil), (1, 0, 0), (0, 0, 1), (0, 1, 0), "hardsteen")
         y0, y1 = self.d["y_achter_m"], self.d["y_trap_m"]
         begin = t["begin_m"]
+        (a0, a1), (c0, c1) = t["hoek_m"]                                # de bovenste trede loopt om de kop van de dekplaat tot de vloer
+        self.lijn_vlak(K, [(a0, t["boven_m"][2]), (a1, t["boven_m"][2])], c0, c1)
         for neus, aan, boven, onder, n in (t["boven_m"], t["onder_m"]):
             op = (boven - onder) / n
             self.treden(K, [(neus + aan * i, boven - op * i) for i in range(n)], onder, y0, y1, begin=begin)
