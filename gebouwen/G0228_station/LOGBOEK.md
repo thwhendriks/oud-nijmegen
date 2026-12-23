@@ -2421,3 +2421,76 @@ Webversie 212.470 (was 208.176): 86 driehoeken per krulanker, 72 per lieranker; 
 **Wat nog niet klopt**
 - F65728 ligt in de lengte tot 0,5 m naast het model, door de traveemaat aan het perron (A9.1, #47).
 - De webversie zit 12.470 driehoeken boven de richtlijn van 200.000.
+
+### #59 · Noordtoren op de trapuitbouw (Claude Code, 23-12-2026)
+
+De toren was rond vanaf de grond, met een tandlijst en spleetramen, en 1,3 m te hoog aan de dakvoet. Hij volgt nu 959-3207 (eindgevel), 959-3205 (voorgevel),
+959-3206 (perronkant), 959-3203 (begane grond), 959-3208 (doorsnede NO) en 959-3204 (kapplan). Alleen RAN F65726 (1893-1894) laat hem helemaal zien. Met een
+camera die op de speklagen van deze toren is geijkt, is die foto op 2 tot 3 cm te meten.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Plaats | x 54,3, y 5,5 | x 54,52, y 5,69 | 3203, 3207, 3208, F65726 |
+| Beneden | rond, 3,1 m | vierkante uitbouw van 3,34 m breed, 1,38 m uit de gevel, tot 6,44 m | 3203, 3207 |
+| Vensters uitbouw | spleetramen | twee lichtspleten en twee smalle vensters | 3207, 3205, 3203, 3208 |
+| Hoeken | geen | gemetselde halve piramiden met een lichte knop | 3205, 3206, 3207, F65726 |
+| Verdieping | rond | achtkant met een smal venster in het voorvlak | 3207, 3208 |
+| Achtkant naar rond | uitkraging op 16,3 m | schuinte met knoppen op de ribben, 10,83 tot 11,95 m | 3205, 3206, 3207 |
+| Klokverdieping | geen | rond, 3,08 m, met drie vensters, twee nissen en een fries van kruisen | 3204, 3205, 3207, F65726 |
+| Dakvoet | 17,2 m | 15,9 m, met een ronde donkere rand | F65726 |
+| Bekroning | bol en krans naar 3207, met een schijf en een staaf | loden hals met ringen, haken, bol op 24,4 m en krans op 25,4 m | F65726 |
+| Achter de toren | niets | leien zadel naar het dak | 3204 |
+
+**De drie keuzes uit het issue.**
+- *Rond of achtkant:* allebei. 3203 snijdt een vierkant blok met rechte hoeken; de "afgeronde hoeken" uit het dossier zijn nissen aan de binnenkant.
+  3207 en 3208 tekenen de achtkant op de verdieping, 3204 de ronde klokverdieping.
+- *Afzaten of uitkraging:* allebei. De afzaten gaan van vierkant naar achtkant (6,4 tot 8,1 m), de schuinte van achtkant naar rond (10,8 tot 12 m).
+  De boogjesring op 3207 is de lijn waar de ronde muur door die schuinte steekt.
+- *Dakvoet:* 15,9 m. De 16,7 en 16,8 m van 3205 waren vanaf een andere grondlijn gemeten. Met de speklagen als maat geven 3205 en 3207 allebei 16,0 m.
+
+**Bijgestuurd naar F65726.**
+- De bekroning zit een meter hoger dan op 3205 en 3207, met een geringde loden hals, zoals bij de zuidtoren (WA25). De leien spits is boven 17,5 m zoals
+  getekend, op 0,04 m na. De dakvoet ligt 0,1 m lager en zwenkt 0,1 m minder uit.
+- De klokverdieping heeft naast het dak geen korte nis (3205 wel). Het pleinvenster is dicht, met een roede op 13,7 m; bij de zuidtoren kijk je er
+  op F65722 doorheen. Naast het venster zit een rond gaatje van ca. 0,1 m, dat ook op 3204 staat (WA24).
+- Het trapsgewijze lood dat 3205 langs het dak tekent, is op de foto niet te zien. Het is weggelaten.
+
+**Niet naar F65726.** Het smalle venster aan de pleinkant van de uitbouw ontbreekt nog op de foto. 3205 tekent het met weggekraste lijnen eronder, en dat blad
+is in september 1926 bijgewerkt. Het hoort dus bij het peiljaar en is gebouwd (WA23).
+
+**Aannames.** De lichtspleet aan de perronkant staat op 3203 en 3208, niet op 3206 (B). Het zadel achter de toren staat op 3204, niet op 3208 (C). De nis
+aan de perronkant naast het dak is weggelaten, omdat die aan de pleinkant ook ontbreekt (C). Glas in de drie klokvensters (C): de foto laat alleen zien dat
+het pleinvenster dicht is.
+
+**Toets.** Modellijnen over 3207 en 3205: van de grond tot de klokverdieping ligt alles op lijndikte, op de bekende rek van de bladen na (tot 0,1 m). De
+plattegrond ligt op 3203. Alleen de boogvormige snijlijn onder de klokverdieping loopt op beide bladen 0,2 tot 0,3 m lager door. Dat past niet bij de
+schuinte die dezelfde bladen in silhouet tekenen; op F65722 (zuidtoren, zelfde vorm) ligt het laagste punt op ca. 11,35 m, in het model op 11,4 m. Op 3206
+valt de toren samen als je het noordeinde van dat blad 0,15 m opzij en 0,1 m omhoog schuift; de speklagen van het hoekgebouw hebben daar dezelfde afwijking.
+Op 3204 (1:200) staat de toren ca. 0,2 m dichter tegen het gebouw; 3203, 3205 en de foto zijn aangehouden. Naast F65726 vallen vensters, banden, fries,
+rand, spits, bol en krans binnen enkele pixels samen. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Vol detail: het station komt op
+363.553 driehoeken (na #58: 353.578).
+
+**Webversie: eerdere cijfers rechtgezet.** De webcijfers in de eerdere rondes van A (tot 199.573) zijn niet met de richtlijn van 200.000 te vergelijken. Ze
+tellen alleen het station, alsof elk bouwdeel licht wordt gebouwd, zonder plein en zonder spiegelbeeld. De richtlijn telt alles op het scherm. Bovendien
+bouwde `bouw.py` alleen luifel, middenbouw, middenrisaliet en stoffering licht; de vleugels, de hoekgebouwen en de traptoren gingen op vol detail mee. Die
+staan nu ook in de lijst (PR #165 heeft dezelfde regel, zonder de traptoren). Gemeten met een proefbak op lage kwaliteit:
+
+| Stand | Driehoeken op het scherm |
+|---|---|
+| `main`, zonder de taken van A | 249.827 |
+| na #58, met de oude lijst | 371.117 |
+| na #59, met de nieuwe lijst | 298.551 |
+
+`main` zat dus al boven de richtlijn, en de taken van A voegen er 48.724 aan toe. De toren zelf telt licht gebouwd 4.016 driehoeken, met spits en bekroning
+(budget 12.000 zonder spits). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Ook gewijzigd.** `zuidtoren.py` en `traptoren.py`: een paar maten zijn instelbaar, zodat de noordtoren dezelfde bouwstenen kan gebruiken. `spits.py`: profiel
+en rand van deze spits, en de oude bekroning is weg. `station.py`: geeft de torens een paar maten van het gebouw mee. Zuid- en traptoren zijn gelijk gebleven,
+op elk detailniveau; dat is vergeleken.
+
+**Wat nog niet klopt**
+- Het kozijn in het pleinvenster van de klokverdieping is op F65726 licht. In het model is het donker, zoals de andere kozijnen.
+- Waar het ronde gaatje voor dient, is niet bekend. Op 3204 zit het 20 graden naast het venster, op de foto 31.
+- Op 3207 loopt rechts naast de toren een smalle strook van de plint tot 14,65 m. Op 3206 en F65726 is die niet te vinden. Niet gebouwd.
+- De plint volgt die van het hoekgebouw en ligt ca. 0,05 m hoger dan op 3207.
+- De goot en het fries van het hoekgebouw (F4, #53) steken op F65726 rechts 0,2 tot 0,3 m minder ver uit dan in het model.

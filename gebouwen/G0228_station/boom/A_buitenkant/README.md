@@ -64,9 +64,9 @@ wiens bevindingen hier zijn verwerkt en als zodanig zijn aangeduid).
 | A7.6 | Dak (nieuw) | [dossier](A7_zuidelijk_hoekgebouw/A7.6_dak.md) | deels |
 | A8 | Noordelijk hoekgebouw met eindbouw | [dossier](A8_noordelijk_hoekgebouw/README.md) | deels gedaan |
 | A8.1 | Dakhuis met topgevel | [dossier](A8_noordelijk_hoekgebouw/A8.1_dakhuis.md) | wijkt af → F5 |
-| A8.2 | Noordtoren | [dossier](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) | wijkt af → F7 |
+| A8.2 | Noordtoren | [dossier](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) | gedaan (#59) |
 | A8.3 | Schoorsteen op de nok | [dossier](A8_noordelijk_hoekgebouw/A8.3_schoorsteen.md) | deels |
-| A8.4 | Noordelijke eindgevel (nieuw) | [dossier](A8_noordelijk_hoekgebouw/A8.4_eindgevel_noord.md) | gedaan (#89), wacht op F1, F4, F6 en A8.2 |
+| A8.4 | Noordelijke eindgevel (nieuw) | [dossier](A8_noordelijk_hoekgebouw/A8.4_eindgevel_noord.md) | gedaan (#89), wacht op F1, F4, F6 |
 | A8.5 | Dak (nieuw) | [dossier](A8_noordelijk_hoekgebouw/A8.5_dak.md) | als A7.6 |
 | A9 | Perrongevel | [dossier](A9_perrongevel/README.md) | wijkt af |
 | A9.1 | Benedenzone | [dossier](A9_perrongevel/A9.1_benedenzone.md) | wijkt af |
@@ -99,6 +99,9 @@ Elke waarneming staat in het dossier waar ze bij hoort. Waargenomen door Claude 
 | WA19 | de noordelijke eindgevel is op 3207 ongeveer 4% te smal getekend | [A8.4](A8_noordelijk_hoekgebouw/A8.4_eindgevel_noord.md) |
 | WA20 | van de klokverdieping van de traptoren zijn alleen de rechte vlakken open | [A4](A4_traptoren/README.md) |
 | WA22 | spits en bekroning van de zuidtoren zijn lager en slanker uitgevoerd dan getekend | [A7.2](A7_zuidelijk_hoekgebouw/A7.2_zuidtoren.md) |
+| WA23 | het venster aan de pleinkant van de noordtoren is later gemaakt, uiterlijk 1926 | [A8.2](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) |
+| WA24 | klokverdieping van de noordtoren: geen nis naast het dak, dicht pleinvenster, rond gaatje | [A8.2](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) |
+| WA25 | de bekroning van de noordtoren zit een meter hoger dan getekend | [A8.2](A8_noordelijk_hoekgebouw/A8.2_noordtoren.md) |
 
 ## Model
 

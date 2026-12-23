@@ -463,15 +463,18 @@ def pinakel(B, s, a, z0, m):
 # ---------------------------------------------------------------- vensters
 
 def _gat(v, m):
-    return dict(b=v["breedte_m"][0], za=m["onder_m"], zg=m["geboorte_m"], pijl=v["boog_m"], dorpel=m["dorpel_m"])
+    return dict(b=v["breedte_m"][0], za=m["onder_m"], zg=m["geboorte_m"], pijl=v["boog_m"], dorpel=m["dorpel_m"],
+                band=m.get("aanzet_onder_m", m["geboorte_m"] - .05))
 
 
 def lancet(B, s, a, g, v, soort, lagen):
-    """Smal venster met een terugsprong, een schuine gemetselde dorpel en blokken. soort: raam, open, donker of nis."""
+    """Smal venster met een terugsprong, een schuine gemetselde dorpel en blokken. soort: raam, open, donker of nis.
+    v zonder aanzet_m: geen blokken en geen sluitsteen; latei_m: het glas houdt zoveel onder de bovenkant van de opening op."""
     half, h2 = g["b"] / 2, v["breedte_m"][1] / 2
     sprong, diep = v["sprong_m"], v["diep_m"] if soort != "nis" else v["sprong_m"] + .06
     zm = g["za"] + (g["dorpel"] - g["za"]) * .45
-    _versiering(B, s, a, {**g, "band": g["zg"] - .05}, v, g["za"])
+    if "aanzet_m" in v:
+        _versiering(B, s, a, g, v, v.get("dorpelblok_onder_m", g["za"]))
     if B.detail < 2:
         _dagkant(B, s, a, g, sprong)
         _vulling(B, s, "roet" if soort != "nis" else MUUR, a - sprong, g["za"], _boog(B, g))
@@ -482,7 +485,8 @@ def lancet(B, s, a, g, v, soort, lagen):
     for p, q in zip(rand, rand[1:]):
         B.vlak(MUUR, [s.p(*p, a), s.p(*q, a), s.p(*q, a - sprong), s.p(*p, a - sprong)])
     f = h2 / half
-    binnen = dict(b=2 * h2, za=zm, zg=g["zg"], pijl=g["pijl"] * f)
+    top = g["zg"] - v.get("latei_m", 0)
+    binnen = dict(b=2 * h2, za=zm, zg=top, pijl=g["pijl"] * f)
     bb = _boog(B, binnen)
     b = a - sprong
     rechtop = lambda rij: [u for u, _ in rij[::-1]] if isinstance(s, Rond) else [rij[-1][0], rij[0][0]]
@@ -490,7 +494,7 @@ def lancet(B, s, a, g, v, soort, lagen):
     for p, q, w, u in zip(boog, boog[1:], bb[1:], bb):
         B.vlak(MUUR, [s.p(*p, b), s.p(*q, b), s.p(*w, b), s.p(*u, b)])
     for k in (-1, 1):
-        w = [s.p(k * h2, zm, b), s.p(k * half, zm, b), s.p(k * half, g["zg"], b), s.p(k * h2, g["zg"], b)]
+        w = [s.p(k * h2, zm, b), s.p(k * half, zm, b), s.p(k * half, g["zg"], b), s.p(k * h2, top, b)]
         B.vlak(MUUR, w[::k])
     c = a - diep
     rand = [(h2, zm), *bb, (-h2, zm)]
@@ -501,7 +505,7 @@ def lancet(B, s, a, g, v, soort, lagen):
     if soort == "nis":
         _vulling(B, s, MUUR, c, z0, bb)
         for onder, boven in lagen:
-            if onder > z0 and boven < g["zg"]:
+            if onder > z0 and boven < top:
                 _laag(B, s, c, [(-h2, h2)], onder, boven, (-h2, h2))
         return
     if soort != "open":
@@ -509,10 +513,10 @@ def lancet(B, s, a, g, v, soort, lagen):
     # kozijn met roeden
     e, w = c + .035, .035
     for k in (-1, 1):
-        B.sdoos(s, KOZIJN, *sorted((k * h2, k * (h2 - w))), z0, g["zg"], c, e, rug=soort == "open")
+        B.sdoos(s, KOZIJN, *sorted((k * h2, k * (h2 - w))), z0, top, c, e, rug=soort == "open")
     z = z0 + v["roede_m"]
     B.sdoos(s, KOZIJN, -h2 + w, h2 - w, z0, z0 + w, c, e - .003, rug=soort == "open")
-    while z < g["zg"]:
+    while z < top:
         B.sdoos(s, KOZIJN, -h2 + w, h2 - w, z - .016, z + .016, c, e - .006, rug=soort == "open")
         z += v["roede_m"]
 
@@ -568,7 +572,8 @@ def overgang(B, st, a, r, m):
 # ---------------------------------------------------------------- ronde klokverdieping
 
 def klok(B, cx, cy, r, m, z_goot):
-    """Ronde klokverdieping: acht smalle vensters, speklagen, het fries van kruisen en de gootlijst."""
+    """Ronde klokverdieping: vensters en nissen om en om, speklagen, het fries van kruisen en de gootlijst.
+    klok.dicht: kanten zonder venster of nis. klok.glas: de vensters zijn beglaasd in plaats van open."""
     c, v = m["klok"], m["venster"]
     z0, z1 = m["overgang"]["lijst_m"][1] + .15, c["lijst_m"]
     if B.detail < 1:
@@ -582,16 +587,17 @@ def klok(B, cx, cy, r, m, z_goot):
     kant = [half + (U - half) * i / k for i in range(k + 1)]
     us = [-u for u in reversed(kant)] + kant
     heel = [-U + 2 * U * i / 10 for i in range(11)] if fijn_ else [-U, -U / 3, U / 3, U]
-    for i in range(8):
+    glas = c.get("glas", False)
+    for i, kant_ in enumerate(VLAKKEN):
         s = Rond(cx, cy, -math.pi / 2 + i * math.pi / 4, r)
-        if i == 6:                                                   # hier komt het dakje aan: de doorgang ligt daaronder
+        if kant_ == "W" or kant_ in c.get("dicht", ()):              # W: hier komt het dakje aan, de doorgang ligt daaronder
             _muur(B, s, r, heel, z0, z1 + .1, None, lagen)
         else:
-            soort = "nis" if i % 2 else "open" if fijn_ else "donker"
+            soort = "nis" if i % 2 else "raam" if glas else "open" if fijn_ else "donker"
             _muur(B, s, r, us, z0, z1 + .1, g, lagen)
-            lancet(B, s, r, g, v, soort, lagen)
+            lancet(B, s, r, g, {**v, **v["rond"]}, soort, lagen)
         _fries(B, s, r, c["kruis"], U)
-    if fijn_:
+    if fijn_ and not glas:
         _binnen(B, cx, cy, r, c, v, g, z_goot)
     _gootlijst(B, cx, cy, r, z1, z_goot)
 

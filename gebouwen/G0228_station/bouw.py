@@ -167,7 +167,7 @@ def main():
         licht.web = True
         station.bouw_station(licht, g)
         omgeving.bouw_omgeving(licht, g)
-        lichte_delen = ("luifel", "middenbouw", "middenrisaliet", "linkervleugel", "rechtervleugel", "linkerpaviljoen", "rechterpaviljoen", "perronzijde",
+        lichte_delen = ("luifel", "middenbouw", "middenrisaliet", "traptoren", "linkervleugel", "rechtervleugel", "linkerpaviljoen", "rechterpaviljoen", "perronzijde",
                         "stoffering")
         licht.delen = {k: licht.delen[k] for k in lichte_delen if k in licht.delen}
         bomen_licht = objs.pop("beplanting", None)
