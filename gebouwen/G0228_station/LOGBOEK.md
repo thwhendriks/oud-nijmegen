@@ -2427,3 +2427,34 @@ trompetvormige beugel bij C. Het perron ligt nog vlak op +1,25, zodat de neuten 
 **Grootte.** Elk type blijft onder de 3.000 driehoeken (2.788 tot 2.944). In het
 webmodel zijn ze grover: daar komen er 40.272 driehoeken bij, van 311.575 naar 351.847. De grens van 200.000 was op `main`
 (249.827) al overschreden; dat vraagt na de perronzijde een eigen ronde. De three.js-kijker is na deze ronde nog niet geproefd.
+
+### #44 · Wapenbord boven de postingang (Claude Opus 5.6, 23-12-2026)
+
+Het lege schild is vervangen door het gietijzeren bord "Post- en Telegraafkantoor" met het rijkswapen
+(`bouwlib/beelden/wapenbord.py`, lijnen in `wapenbord_lijnen.py`). De eigenaar van het project koos het bewaarde bord in Winkel
+als voorbeeld, met tekst en kleuren. De brievenbus, de kastjes en het witte bord zijn niet veranderd.
+
+**Vorm.** In negen ronden overgetrokken: render en foto van Winkel in hetzelfde kader over elkaar, verschil bekeken, bijgesteld.
+De laatste drie ronden gingen over de leeuwenkoppen en de manen. Wat nog afwijkt: de kroon, de kroontjes en de kleine leeuw zijn
+gladder dan in Winkel, en het lint heeft minder plooien. De foto zelf staat niet in git en is niet als textuur gebruikt.
+
+**Toets tegen Nijmegen.** Het bord is met de onscherpte van de foto over F40145, F45951 en GN2935 gelegd. Plaats, onscherpte en
+tonen zijn per foto gepast. Verklaard deel van het beeld:
+
+| Wat er over de foto ligt | F40145 | F45951 | GN2935 |
+|---|---|---|---|
+| dit bord | 85 % | 81 % | 89 % |
+| hetzelfde wapen ondersteboven | 78 % | 76 % | 87 % |
+| een donkere vlek zonder vorm | 77 % | 74 % | 85 % |
+| een leeg bord | 47 % | 64 % | 73 % |
+
+**Maat.** Van F45951, met de speklagen, de deur en de sierankers als maatstok: 0,87 x 1,02 m, van 3,95 tot 4,97 m. Het lege
+schild was 0,97 x 1,1 m.
+
+**Driehoeken.** Renderversie 109.700 voor het bord (was 4.200). Webversie ongeveer 1.950 (was 420); samen met de rest van de ingang
+uit de vorige ronde ongeveer 3.800 erbij (opgeteld, niet gebakken), budget 4.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet vaststaat**
+- Geen foto of document bewijst dat dit het bord was. Op de drie foto's is geen donkere tekst te vinden.
+- De kleuren zijn die van Winkel. Op foto's van 1933 en 1934 is het bord in Nijmegen donker.
+- Op F65726 en F45951 lijkt het drielicht eerder een venster met glas in lood dan metselwerk. Niet aangepast.

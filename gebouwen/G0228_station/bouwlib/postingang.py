@@ -8,15 +8,14 @@ Alle u-maten zijn halve breedten uit de as van de ingang, d is de diepte ten opz
 """
 import functools
 import math
-import random
 from .beelden.klei import Klei, zet
+from .beelden.wapenbord import wapenbord
 from .geo import Stelsel, gevel
 from .penanten import fijn
 
 STEEN = "natuursteen"
 LICHT_HOUT = "luifelrand"                              # licht geschilderd kozijn (F65726, GN8177); de kleur is C
 GRAUW = "perron"                                       # effen grijs voor de kastjes; de kleur is C
-WAPEN = "steen_zwart"                                  # verweerde steen: op GN8177 en GN8178 even donker als de baksteen. C
 # Speklagen van dit risaliet: onderkant, hoogte. 3205, F65726 en GN8177 geven dezelfde vijf, op 0,03 m. A.
 LAGEN = [(1.96, .21), (2.80, .20), (3.63, .21), (4.56, .21), (5.50, .22)]
 # Plint: metselwerk met een lichte band en een schuine afzaat (3205; de lagen baksteen zijn op GN8177 te tellen). B.
@@ -312,37 +311,6 @@ def _treden(B, st, uc):
         B.sdoos(st, "hardsteen", uc + u0, uc + u1, z0, z1, d0, d1)
 
 
-# Schild: halve omtrek vanaf de punt onder (GN2935, GN44447: brede ronde onderkant, taille en uitstaande bovenhoeken). C.
-SCHILD = [(0, 0), (.24, .025), (.40, .12), (.485, .27), (.465, .39), (.39, .51), (.365, .60), (.385, .72), (.455, .84), (.475, .92),
-          (.42, .945), (.28, .905), (.13, .925), (0, .94)]
-
-
-@functools.lru_cache(maxsize=2)
-def schild(doel):
-    k = Klei((-.56, -.06, -.04), (.56, .26, 1.18), .011)
-    omtrek = SCHILD + [(-x, z) for x, z in SCHILD[-2:0:-1]]
-
-    def bol(x, z):
-        return .085 - .22 * x * x - .10 * (z - .45) ** 2
-    k.plaat(omtrek, bol, .06, .01, .015)
-    rand = omtrek + omtrek[:1]
-    k.streng([(x * .955, float(bol(x, z)) + .026, .47 + (z - .47) * .955) for x, z in rand], .022, .006, n=2)
-    # De omtrek is van GN2935. Welk wapen het is, blijkt uit geen enkele bron: op de foto's is de voorstelling niet te lezen.
-    # Daarom alleen een ongelijk, verweerd vlak zonder figuur: een herkenbaar wapen zou verzonnen zijn. C.
-    gok = random.Random(44)
-    for rij in range(7):
-        for kol in range(6):
-            x, z = -.36 + .144 * kol + gok.uniform(-.045, .045), .13 + .115 * rij + gok.uniform(-.035, .035)
-            if abs(x) < .33 - (.05 if .42 < z < .7 else 0) and (x / .42) ** 2 + ((z - .5) / .47) ** 2 < 1:
-                k.bol((x, float(bol(x, z)) + gok.uniform(-.006, .012), z), (gok.uniform(.05, .09), .034, gok.uniform(.05, .09)), .03)
-    # een kroon met beugels; op de foto's alleen als bult boven het schild te zien
-    k.streng([(-.17, .09, .955), (0, .125, .945), (.17, .09, .955)], .026, .015)
-    for x in (-.15, 0, .15):
-        k.streng([(x, .11, .97), (x * 1.15, .125, 1.03), (0, .115, 1.085)], .02, .015)
-    k.bol((0, .115, 1.10), .03, .012)
-    return k.net(doel)
-
-
 @functools.lru_cache(maxsize=4)
 def loofwerk(doel):
     """Twee krullende bladeren om een knop: het reliëf op de brievenbus en, kleiner, op de sluitsteen. C.
@@ -457,7 +425,10 @@ def ingang(B, st, uc, breed, top, diep):
     for s in (-1, 1):
         _anker(B, st, uc + s * 1.43)
     # Het schild hing er nog niet in 1893-1894 (F65726) en wel vanaf ongeveer 1910 (GN2935, GN44447, GN8177, GN8178).
-    zet(B, Stelsel(st.p(uc, 3.98, -ACHTER + .06), st.n), WAPEN, schild(4200 if fijn(B) else 420), ribbe=40)
+    # De punt valt over de dorpel van het drielicht. Hoogte van F45951: 3,95 tot 4,97 m, met de speklagen als maatstok. B.
+    bord_st = Stelsel(st.p(uc, 3.95, -ACHTER + .06), st.n)
+    for net, mat in wapenbord(fijn(B)):
+        zet(B, bord_st, mat, net, ribbe=50)
     # Wat er omstreeks 1930 bij hing (GN8177): twee kastjes, een wit bord met ronde bovenkant en een plaatje op de deur. B.
     for s in (-1, 1):
         _kastje(B, st, uc + s * 1.39 + .03, .92, 1.75)

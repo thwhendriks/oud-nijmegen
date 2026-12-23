@@ -763,6 +763,16 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     # verweerde nokafdekking: op GN8177 even donker als de leien, dus zonder glans in de lage zon
     dof = effen("lood_donker", (0.034, 0.037, 0.042, 1), 0.9)
     next(n for n in dof.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Specular IOR Level"].default_value = 0.1
+
+    # het wapenbord boven de postingang (beelden/wapenbord.py): verf op gietijzer, effen zodat het web geen textuur krijgt
+    effen("wapen_grond", c("wapen_grond", (0.65, 0.44, 0.22)), 0.62)
+    effen("wapen_rand", c("wapen_rand", (0.17, 0.084, 0.041)), 0.62)
+    effen("wapen_letter", c("wapen_letter", (0.107, 0.023, 0.034)), 0.62)
+    effen("wapen_leeuw", c("wapen_leeuw", (0.37, 0.17, 0.025)), 0.62)
+    effen("wapen_blauw", c("wapen_blauw", (0.008, 0.028, 0.125)), 0.62)
+    effen("wapen_goud", c("wapen_goud", (0.34, 0.275, 0.14)), 0.62)
+    effen("wapen_rood", c("wapen_rood", (0.22, 0.01, 0.017)), 0.62)
+    effen("wapen_wit", c("wapen_wit", (0.7, 0.68, 0.62)), 0.62)
     verf("gietijzer", c("gietijzer", (0.025, 0.04, 0.03)), ondergrond=(0.05, 0.04, 0.035, 1), slijtage=0.3, ruw=0.4, roest=0.55, metaal=0.2)
     verf("kozijn", c("kozijn", (0.045, 0.035, 0.025)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.25)
     verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
