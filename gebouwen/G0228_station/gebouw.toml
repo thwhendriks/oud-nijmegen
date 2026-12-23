@@ -3389,6 +3389,21 @@ rgb = [0.7, 0.68, 0.62]
 reden = "Parels, nagels en tanden: wit, als het bord in Winkel."
 betrouwbaarheid = "C"
 
+[kleuren.wapen_vuil]
+rgb = [0.05, 0.022, 0.008]
+reden = "Vuil in de kieren van de lijst van het wapenbord: donkerbruin, gemeten op de donkerste delen van het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_vlek]
+rgb = [0.5, 0.25, 0.075]
+reden = "Lichte roestaanslag op de plaat van het wapenbord, gemeten op de vage strepen in Winkel. De verwering is een aanname voor Nijmegen: op geen stationsfoto te zien. Keuze van de eigenaar van het project, 23-12-2026."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_roest]
+rgb = [0.42, 0.17, 0.032]
+reden = "Roeststrepen op de plaat van het wapenbord, gemeten op de sterkste strepen in Winkel. De plaats van de strepen staat in bouwlib/beelden/wapenbord.py (STREPEN)."
+betrouwbaarheid = "C"
+
 [kleuren.doek]
 rgb = [0.62, 0.56, 0.42]
 reden = "Ongebleekt linnen voor de zonneschermen, licht op alle foto's."

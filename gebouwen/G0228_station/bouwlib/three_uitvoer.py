@@ -1109,6 +1109,8 @@ def eigenschappen(mat):
     kleur = b.inputs["Base Color"]
     if not kleur.is_linked:
         uit["kleur"] = [float(c) for c in kleur.default_value[:3]]
+    if mat.get("zonder_tegel"):         # het wapenbord: de verwering gaat per hoekpunt mee, zonder eigen textuur
+        return uit
     uit["effen"] = not (kleur.is_linked or b.inputs["Roughness"].is_linked or b.inputs["Normal"].is_linked)
     return uit
 
