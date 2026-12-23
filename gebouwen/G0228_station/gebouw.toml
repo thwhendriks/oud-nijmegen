@@ -1245,14 +1245,195 @@ kroon_m = [14.48, 14.85]
 
 [[bouwdeel]]
 naam = "ketelhuis"
-omschrijving = "Machine- en ketelgebouw met fabrieksschoorsteen, ten noorden van het bestelgoederengebouw."
-volumes = [
-  { naam = "ketelhuis", x0 = 94.2, x1 = 106.2, y0 = 15.8, y1 = 26.8, goot = 5.5, nok = 9.0, nok_richting = "x" },
-]
+omschrijving = "Machine- en ketelgebouw met aanbouw, kolenbergplaats en fabrieksschoorsteen, ten noorden van het bestelgoederengebouw."
 fabrieksschoorsteen = { x_m = 107.3, y_m = 25.0, hoogte_m = 28.0, straal_voet_m = 1.3, straal_top_m = 0.8 }
-bronnen = ["HUA 959-3201", "HUAbeeldbank-161887", "HUAbeeldbank-809779"]
-methode = "Omtrek en plaats van de schoorsteen uit de situatie (959-3201). De hoogten zijn geschat uit de KLM-luchtfoto's; het blad van het ketelgebouw (959-3215) is nog niet gemeten."
-betrouwbaarheid = "C"
+bronnen = ["HUA 959-3215", "HUA 959-3218", "HUA 959-3221 EE", "HUAbeeldbank-161887", "HUAbeeldbank-809779"]
+methode = """
+Gemeten op HUA 959-3215 (1:100, volle resolutie), per gevel apart geijkt: in de breedte 58,9 px/m (perron- en zijgevels) en
+59,5 px/m (voorgevel), in de hoogte 60,6 px/m. Dat verschil blijkt uit de ronde vensters, die op het blad 3% hoger zijn dan breed.
+De plaats volgt uit de twee wandconsoles, die op de steunpunten X 95 en 105 van de lage kap zitten (maatcijfers 959-3218).
+De hoogte volgt uit de lijst onder de goot van de lage kap (959-3221 EE), gelijk aan die van het bestelgoederengebouw.
+Op het blad liggen de vier gevels niet even hoog. De perrongevel is de maat (lijst en perron van 959-3221 EE); van de voorgevel is
+0,07 m afgetrokken en van de noord- en zuidgevel 0,12 m. Dan vallen perron, plint, goot, trapvelden en nok binnen 0,03 m samen.
+Het blad is op 11 september 1926 bijgewerkt (aantekening rechtsonder). De inktversie en de plattegrond geven dus de toestand van
+kort voor het peiljaar: een smalle aanbouw, een dichtgezet veld in de zuidgevel, een verplaatst W.C.-huisje en een nieuw
+venster in de noordgevel. De luchtfoto 809779 bevestigt de smalle aanbouw met het kleine vierkante venster.
+"""
+betrouwbaarheid = "B"
+
+x_m = [94.756, 105.222]
+y_m = [8.77, 28.64]                # voorkant van de lisenen aan het plein en aan het perron
+liseen_uit_m = 0.11
+plint_perron_m = [1.10, 1.285]      # kap van de plint: onder, boven; de perronhelft ligt hoger (sprong in de noordgevel op Y 18,35)
+plint_plein_m = [0.98, 1.155]
+plint_sprong_y_m = 18.35
+
+[bouwdeel.dak]
+nok_m = [100.0, 9.47]                # bovenkant van de leien; de windveren steken er 0,10 m boven uit
+helling = 0.703                    # voorgevel en perrongevel, gemeten langs de vier dakranden
+y_m = [8.41, 29.0]                 # met het overstek
+voet_x_m = [94.66, 105.34]         # hier begint de goot, en aan het plein de knik naar de aanbouw
+wip_m = [0.20, 0.10]                # langs de windveren lopen de leien over deze breedte zoveel omhoog
+windveer_m = [[-0.10, -0.03, 0.05], [-0.03, 0.10, 0.025], [0.10, 0.27, 0.0], [0.27, 0.38, -0.05], [0.38, 0.54, -0.12]]     # van, tot onder de leien, voor het bord uit
+krul_m = [5.31, 5.52, 0.18]        # voluten aan het einde: afstand uit de nok, hoogte van het hart, straal
+nokband_m = [9.30, 9.50]
+goot_m = [[5.30, 5.40, 0.05], [5.40, 5.56, 0.14], [5.56, 5.64, 0.20], [5.64, 5.765, 0.28]]       # geprofileerde houten goot: onder, boven, uitsteek
+goottanden_m = [5.19, 5.30, 0.05, 0.169]        # baksteen eronder: onder, boven, uitsteek, hart op hart
+klos_m = [5.14, 5.42, 0.095, 0.10]              # klos onder de einden van de goot: onder, boven, uitsteek, breedte
+
+[bouwdeel.dakruiter]
+y_m = [21.90, 25.00]
+half_m = 1.61
+nok_m = 10.75
+helling = 0.717
+dak_y_m = [21.80, 25.07]
+overstek_m = 1.76
+wip_m = [0.17, 0.09]
+boeibord_m = [9.36, 9.49, 0.10]      # onder de dakvoet aan de lange kanten: onder, boven, uitsteek
+windveer_m = [[-0.09, -0.04, 0.03], [-0.04, 0.10, 0.0], [0.10, 0.18, -0.03]]
+krul_m = [1.91, 9.47, 0.10]
+voet_m = 8.24                      # onderkant van de loodslab op het dak
+lamellen_m = [8.38, 9.355, 0.10, 10]             # onder, boven, breedte van de stijlen, aantal per vak
+vakken = 3
+lichten_m = [[0.11, 0.65], [0.945, 1.45]]       # vensters in de kopse kanten: van, tot uit het hart
+licht_m = [0.39, 1.04]             # boven- en onderrand, onder de nok langs de dakhelling
+
+[bouwdeel.perrongevel]
+lisenen_x_m = [[94.756, 95.24], [98.04, 98.45], [101.545, 102.0], [104.775, 105.222]]
+band_m = [4.58, 4.72]              # hardstenen dorpel onder de drie velden boven de lage kap
+trap_zij_m = [8, 5.22, 0.243, 0.20]             # tandlijst langs het dak: aantal blokken, onderkant van het laagste, sprong, hoogte
+trap_midden_m = [9, 7.47, 0.245, 0.20]
+regenpijp_m = [98.27, 3.60, 3.95, 0.23]         # X, vergaarbak onder en boven, breedte
+[bouwdeel.perrongevel.oculus]
+x_m = 100.0
+z_m = 6.59
+glas_m = 0.59
+kozijn_m = 0.68
+ring_m = 0.90
+kruis_m = [0.20, 0.21]             # halve breedte en hoogte van het vierkant in het midden
+[bouwdeel.perrongevel.deur]
+x_m = 103.386
+drempel_m = 0.61
+breedte_m = 1.738
+geboorte_m = 2.88
+boog_m = 0.32
+ring_m = 0.24
+vleugels = 2
+planken = 5
+
+[bouwdeel.perronlijst]              # als bij het bestelgoederengebouw: 959-3221 EE; loopt door over de schoorsteen en de muur van de kolenbergplaats
+x_m = [94.756, 111.78]
+profiel_m = [[-0.110, 3.589], [-0.057, 3.589], [-0.050, 3.617], [-0.085, 3.660], [-0.085, 3.702], [-0.064, 3.745], [-0.018, 3.780], [-0.004, 3.810], [-0.004, 3.907], [0.018, 3.907], [0.018, 4.055], [0.050, 4.055], [0.050, 4.084], [0.064, 4.126], [0.102, 4.150], [0.106, 4.264], [-0.110, 4.264]]
+tanden_m = [3.835, 3.907, 0.018, 0.135]
+[bouwdeel.wandconsole]              # onder de liggers van de lage kap (C1.4)
+x_m = [95.0, 105.0]
+breed_m = 0.20
+profiel_m = [[0.0, 3.335], [0.040, 3.390], [0.067, 3.420], [0.085, 3.470], [0.088, 3.525], [0.127, 3.540], [0.127, 3.575], [0.138, 3.600], [0.124, 3.625], [0.135, 3.645], [0.173, 3.632], [0.194, 3.667], [0.270, 3.667], [0.330, 3.720], [0.355, 3.790], [0.340, 3.850], [0.310, 3.885], [0.350, 3.900], [0.371, 3.910], [0.371, 3.960]]
+krul_m = [0.251, 3.794, 0.072]
+kapiteel_breed_m = 0.42
+kapiteel_m = [[0.060, 3.589], [0.064, 3.617], [0.045, 3.650], [0.018, 3.660], [0.020, 3.685], [0.056, 3.690], [0.056, 3.845], [0.088, 3.850], [0.090, 3.910], [0.124, 3.955]]
+boven_m = 4.264
+
+[bouwdeel.voorgevel]
+lisenen_x_m = [[94.756, 95.33], [98.0, 98.47], [101.57, 102.03], [104.65, 105.222]]
+trap_zij_m = [8, 5.27, 0.236, 0.20]
+trap_midden_m = [9, 7.53, 0.2475, 0.20]
+roosters_m = [[102.55, 0.48, 0.595, 1.08], [104.04, 0.50, 0.595, 1.08]]          # gekruiste roosters in de plint: hart, breedte, onder, boven
+[bouwdeel.voorgevel.venster]        # boogvenster in een nis die tot de plint doorloopt
+x_m = [96.683, 103.36]
+breedte_m = 1.305
+geboorte_m = 4.58
+boog_m = 0.265
+ring_m = 0.235
+latei_m = [4.26, 4.35]
+kozijn_m = [1.86, 3.30, 4.26]      # onder, tussendorpel, boven
+ruiten = [3, 3, 2]                 # kolommen, rijen onder en boven de tussendorpel
+dorpel_m = 1.74
+bank_m = [1.155, 1.24]
+[bouwdeel.voorgevel.nis]            # middenveld: ronde nis met het ronde venster in de kop
+x_m = 100.02
+half_m = 0.858
+kruin_z_m = 6.62                   # hart van de cirkel
+ring_m = 0.25
+bank_m = [1.155, 1.24]
+venster_x_m = 100.005
+venster_bank_m = [1.24, 1.35]
+glas_m = 0.56
+kozijn_m = 0.70
+kruis_m = [0.21, 0.23]
+
+[bouwdeel.noordgevel]
+vensters_y_m = [[10.56, 1.325], [13.67, 1.275], [20.835, 1.33], [26.24, 1.30]]      # hart, breedte
+kolenluik = [false, false, true, true]          # onder de vensters aan de kolenbergplaats
+venster = { geboorte_m = 4.40, boog_m = 0.235, ring_m = 0.245, latei_m = [4.15, 4.23], kozijn_m = [1.81, 3.21, 4.15], ruiten = [3, 3, 2], dorpel_m = 1.70, bank_m = [1.155, 1.30] }
+luik = { breedte_m = 0.66, onder_m = 0.79, geboorte_m = 1.26, boog_m = 0.06, ring_m = 0.25, dorpel_m = 0.63 }
+deur = { y_m = 23.53, breedte_m = 1.335, drempel_m = 0.65, kalf_m = [3.12, 3.22], ruiten = [3, 2], planken = 7 }
+raam = { y_m = 16.69, breedte_m = 1.78, kozijn_m = [1.81, 3.21, 4.15], ruiten = [4, 2, 1], dorpel_m = [15.66, 17.71] }     # "Raam" in potlood op de gevel; breedte en dorpel van de plattegrond, hoogten naar de vensters ernaast (C)
+
+[bouwdeel.zuidgevel]
+portaal = { y_m = 26.28, breedte_m = 2.22, geboorte_m = 3.475, boog_m = 0.41, ring_m = 0.24 }
+deur = { y_m = 26.27, breedte_m = 1.10, drempel_m = 0.62, geboorte_m = 2.79, boog_m = 0.23, ring_m = 0.20, vleugels = 1, planken = 7 }
+veld_y_m = [19.60, 24.585]          # het dichtgezette veld van 1926, met twee stalen balken NP 45 erboven
+balk_m = [19.22, 27.72, 4.48, 4.93]
+plint_veld_m = [0.965, 1.125]
+
+[bouwdeel.aanbouw]
+x_m = 92.40
+y_m = [8.88, 18.48]
+helling = 0.43
+voet_x_m = 92.25
+krul_m = [92.40, 4.47, 0.20]
+goot_m = [[4.23, 4.32, 0.05], [4.32, 4.48, 0.14], [4.48, 4.56, 0.20], [4.56, 4.68, 0.28]]
+goottanden_m = [4.12, 4.23, 0.05, 0.188]
+plint_m = [0.97, 1.155]
+smal = { y_m = 17.275, breedte_m = 0.65, geboorte_m = 3.60, boog_m = 0.13, ring_m = 0.215, latei_m = [3.39, 3.47], kozijn_m = [1.83, 2.80, 3.39], ruiten = [1, 1, 1], dorpel_m = 1.70, bank_m = [1.155, 1.29] }
+breed = { y_m = 10.30, breedte_m = 1.156, geboorte_m = 3.77, boog_m = 0.12, ring_m = 0.24, latei_m = [3.63, 3.71], kozijn_m = [1.85, 3.01, 3.63], ruiten = [2, 2, 1], dorpel_m = 1.66, bank_m = [1.155, 1.29] }
+deur = { y_m = 14.084, breedte_m = 1.054, drempel_m = 0.52, geboorte_m = 3.12, boog_m = 0.18, ring_m = 0.20, kalf_m = [2.77, 2.90], vleugels = 1, planken = 7 }
+luik = { x_m = 93.31, breedte_m = 0.65, onder_m = 2.705, boven_m = 3.24, rollaag_m = 0.08, dorpel_m = [93.335, 0.47, 2.59] }     # klein vierkant venster in de voorgevel, met drie staven
+
+[bouwdeel.doorgang]                 # afsluiting tussen het bestelgoederengebouw en de aanbouw; plaats van de plattegrond van 1926, hoogte naar de doorsnede op 959-3213 (C)
+x_m = [89.18, 92.40]
+y_m = 11.85
+hoog_m = [0.35, 2.80]
+planken = 18
+
+[bouwdeel.toilet]                   # W.C.-huisje: plaats van de plattegrond van 1926, vorm van de noordgevel (daar nog op de plek van 1892-1894, Y 16,98 tot 18,33)
+x_m = 106.93
+y_m = [18.48, 19.89]
+muur_m = 3.29
+nok_m = 4.22
+helling = 1.05
+overstek_m = 0.16
+windveer_m = [[0.0, 0.05, 0.02], [0.05, 0.17, 0.0], [0.17, 0.23, -0.02]]
+krul_m = [0.80, 3.38, 0.09]
+venster_m = [105.745, 0.35, 2.10, 2.60]         # in de muur aan de pleinkant: hart, breedte; hoogte C
+
+[bouwdeel.kolenbergplaats]
+muur_x_m = [[105.222, 106.42], [109.22, 112.11]]            # perronmuur links en rechts van de schoorsteen
+muur_y_m = [28.18, 28.53]           # achterkant en veld; de lisenen steken 0,11 m uit
+liseen_x_m = [111.55, 111.78]
+eindblok_m = [3.50, 3.61]           # lijstje op het eindblok ten noorden van de liseen
+kap_m = [4.73, 4.86, 5.08]          # ezelsrug: onder, rand, top
+kap_uit_m = [0.07, 0.01]           # aan de binnenkant, aan het perron
+deur = { x_m = 110.44, drempel_m = 0.61, breedte_m = 1.54, geboorte_m = 3.00, boog_m = 0.25, ring_m = 0.23, vleugels = 2, planken = 5 }
+[bouwdeel.kolenbergplaats.schutting]       # liggende planken op stijlen met schoren naar buiten (plattegrond en doorsnede A-B)
+x_m = [105.222, 112.0]
+y_m = [18.16, 28.18]
+hoog_m = [0.55, 3.00]
+plank_m = 0.19
+stijlen_x_m = [106.95, 109.33, 111.50]
+stijlen_y_m = [19.40, 21.53, 23.71, 25.81, 27.93]
+schoor_m = [2.45, 1.50]             # hoogte van de aanzet, afstand van de voet
+[bouwdeel.kolenbergplaats.opslag]          # halfsteens muren van de kolenopslagruimte van 1926 (maatcijfers 4,40 x 2,00 en 0,12); hoogte als de schutting (C)
+x_m = 107.222
+y_m = 24.29
+dik_m = 0.12
+hoog_m = 2.60
+[bouwdeel.kolenbergplaats.put]             # put voor het afblazen van de stoomketel; opstaande rand C
+x_m = [106.93, 108.87]
+y_m = [18.46, 19.82]
+hoog_m = 0.75
+rand_m = 0.20
 
 # ---------------------------------------------------------------------------
 # Omgeving (geen bouwdeel van het station)
