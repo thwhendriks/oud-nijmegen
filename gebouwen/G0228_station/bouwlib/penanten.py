@@ -94,7 +94,11 @@ def dagkant(B, st, uc, z0, zg, pijl, stappen, lagen, neut):
                     v = uc + s * volgend
                     B.vlak(mat, [st.p(v, za, -tot), st.p(u, za, -tot), st.p(u, zb, -tot), st.p(v, zb, -tot)][::s])
         buiten = _boog(uc, half, zg, pijl * half / stappen[0][0], n)
-        for a, b in zip(buiten, buiten[1:]):
+        rand = buiten
+        if n < 10 and k == 0:           # web: de eerste wang volgt de tien stukken van de gevelopening (geo.gevel), anders blijft er een kier
+            rand = _boog(uc, half, zg, pijl, 10)
+            buiten = [buiten[0], *((uc + (u - uc) * 1.08, z + .1) for u, z in buiten[1:-1]), buiten[-1]]
+        for a, b in zip(rand, rand[1:]):
             B.vlak("baksteen", [st.p(*a, -diep), st.p(*b, -diep), st.p(*b, -tot), st.p(*a, -tot)])
         if volgend:
             binnen = _boog(uc, volgend, zg, pijl * volgend / stappen[0][0], n)

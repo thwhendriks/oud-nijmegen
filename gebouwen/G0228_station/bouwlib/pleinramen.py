@@ -67,9 +67,11 @@ def tweelicht(B, st, o, lagen=()):
             if roos:                                # tot achter de ring, met een licht blok bij de aanzet van de boogjes
                 za = stukken.pop()[0]
                 za = stukken.pop()[0] if stukken[-1][2] == STEEN else za
-                stukken += [(za, roos["aanzet_m"], STEEN), (roos["aanzet_m"], roos["klok"][0] - .1, "baksteen")]
+                stukken += [(za, roos["aanzet_m"], STEEN), (roos["aanzet_m"], roos["klok"][0], "baksteen")]
             for za, zb, mat in stukken:
                 B.sdoos(st, mat, u0, u1, za, zb, glas, d)
+                if roos and not k:                      # de dagkant van het nisvlak tot de eerste stap
+                    B.vlak(mat, [st.p(x + s * half, z, q) for z, q in ((za, 0), (za, d), (zb, d), (zb, 0))][::s])
     if vol and not roos:
         eind = math.asin((half - stap) / r1)
         hoeken = [math.asin(q / straal) for q in (k0, k1, k2)]
@@ -117,7 +119,7 @@ def tweelicht(B, st, o, lagen=()):
     if vol and roos:                                # de knop met bladeren onder het ronde venster (F65727); de vorm van de bladeren is C
         zet(B, st.__class__(st.p(x, basis + .02, dk), st.n), STEEN, loofwerk(900), schaal=.9, breed=1.15, diep=2.2, ribbe=50)
     # lekdorpel en ijzeren roeden, vlak tegen het glas
-    B.sdoos(st, STEEN, x - half - .16, x + half + .16, voet - .127, voet, -.05, .132)
+    B.sdoos(st, STEEN, x - half - .16, x + half + .16, voet - .127, voet, glas if roos else -.05, .132)
     if vol:
         B.sdoos(st, "hardsteen", x - half - .14, x + half + .14, voet - .176, voet - .124, -.02, .087)
     n = 19 if vol else 9
@@ -172,7 +174,7 @@ def _onder_de_klok(B, st, x, d, glas, stijl, licht, basis, ry, cy, m):
         for a, b in zip(us, us[1:]):                # de lichte bovenkant van de rand in de driehoek
             B.vlak(STEEN, [st.p(x + s * u, rand(u), q) for u, q in ((a, d), (b, d), (b, glas), (a, glas))][::s])
         B.vlak(STEEN, [st.p(x + s * tot, z, q) for z, q in ((rand(tot), d), (rand(tot), glas), (klok(tot), glas), (klok(tot), d))][::s])
-        B.vlak("glas_lood", [st.p(x + s * u, z, glas) for u, z in ((tot, rand(tot) - .02), (kant, rand(kant) - .02), (kant, klok(kant)), (tot, klok(tot)))][::s])
+        B.vlak("glas_lood", [st.p(x + s * u, z, glas) for u, z in ((tot, rand(tot) - .02), (kant, rand(kant) - .02), (kant, klok(kant) + .05), (tot, klok(tot) + .05))][::s])
         # de rollaag en de rand; naar buiten lopen ze door tot over de stap, in het midden raken ze elkaar
         if vol:
             boogstenen(B, st, x + s * hart, cy, ry, m["rollaag_m"], (-eind, eind), [(-.075 / ry, .075 / ry)], d=d)
@@ -234,8 +236,8 @@ def onderopening(B, st, x, soort, aantal, m, stappen, zg, pijl, lagen, vloer, de
     steen[-1][1] = g                                # de kop van de stijl is licht tot de geboorte van de boogjes (GN11218)
     maten = {**m, "vlak_d_m": 0.0, "raam_d_m": draam, "boogsteen": "rollaag"}
     kolommen = lichtveld(B, sp, maten, boog, 0.0, lichten, steen, zv, zl, glas)
-    ruit = _Boog.licht(half + .01, g - .02, boog.z(0) - .1 - g + .02)
-    B.vlak("glas_lood", [sp.p(u, z, glas) for u, z in ruit.omtrek(0.0, zl, 8 if vol else 5)])
+    ruit = _Boog.licht(half + .03, g + .02, boog.z(0) - .1 - g - .02)
+    B.vlak("glas_lood", [sp.p(u, z, glas) for u, z in ruit.omtrek(0.0, zl - .05, 8)])
     if not raam:
         B.vlak(STEEN, [sp.p(-naad, zr, uit), sp.p(naad, zr, uit), sp.p(naad, zv, 0), sp.p(-naad, zv, 0)])
         B.vlak("hardsteen", [sp.p(-buiten, vloer, stappen[-1][1]), sp.p(buiten, vloer, stappen[-1][1]),
@@ -301,7 +303,7 @@ def portaal(B, st, o, hoogte, post, lijst, uit):
         B.sdoos(st, "hardsteen", u, u+s*post, z, top+.06, -.045, .05)
         B.sdoos(st, "kozijn", u, u-s*.077, z, top, -.188, -.035)
         rand = [(u, top-.256), (u, top), (u-s*.206, top)]
-        vlak(B, st, STEEN, rand, .046)
+        vlak(B, st, STEEN, rand[::s], .046)
         if vol:
             B.staaf(STEEN, st.p(*rand[0], .05), st.p(*rand[2], .05), .026, 8)
             B.staaf(STEEN, st.p(u+s*post*.7, z, .05), st.p(u+s*post*.7, top, .05), .022, 8)

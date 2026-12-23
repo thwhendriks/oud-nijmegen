@@ -110,11 +110,11 @@ def roosvlak(B, st, c, voet, zk, rk, ring, half, nis, lagen, diep):
     rond = [math.sin(math.pi * (i / n - .5)) for i in range(n + 1)]
     sp = st.__class__(st.p(c, 0, 0), st.n)
     binnen = [q * rk for q in rond]
-    _tussen(B, sp, "baksteen", binnen, lambda u, _: zk + math.sqrt(max(0, rk * rk - u * u)), lambda u, _: boog.z(u), 0)
+    _tussen(B, sp, "baksteen", binnen, lambda u, _: zk + math.sqrt(max(0, rk * rk - u * u)), lambda u, _: boog.z(u) + .03, 0)   # iets achter de rand van de nis
     _tussen(B, sp, "baksteen", binnen, lambda u, _: zk - math.sqrt(ring * ring - u * u), lambda u, _: zk - math.sqrt(max(0, rk * rk - u * u)), 0)
     for s in (-1, 1):
         us = sorted(s * (rk + (ring - rk) * i / 3) for i in range(4))
-        _tussen(B, sp, "baksteen", us, lambda u, _: zk - math.sqrt(max(0, ring * ring - u * u)), lambda u, _: boog.z(u), 0)
+        _tussen(B, sp, "baksteen", us, lambda u, _: zk - math.sqrt(max(0, ring * ring - u * u)), lambda u, _: boog.z(u) + .03, 0)   # iets achter de rand van de nis
     seg = 32
     pts = [(rk * math.sin(2 * math.pi * k / seg), zk + rk * math.cos(2 * math.pi * k / seg)) for k in range(seg)]
     for (a, b), (e, f) in zip(pts, pts[1:] + pts[:1]):

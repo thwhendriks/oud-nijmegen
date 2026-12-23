@@ -674,7 +674,10 @@ def lichtveld(B, st, m, boog, kant, lichten, steen, lv, lb, glas_d):
                 _rij(B, st, STEEN, [(w, z, d), (w, z, d - af), (w, z, draam)],
                      [(q.u + s * q.half, lv + voet, d), (w, lv + voet, d - af), (w, lv + voet, draam)], s)
         w = q.half - af
-        _schuin(B, st, STEEN, q.u - w, q.u + w, lv, d, lb, draam)
+        if vol:
+            _schuin(B, st, STEEN, q.u - w, q.u + w, lv, d, lb, draam)
+        else:                       # tot in de hoeken van de schuine dagkant, want de voet van de penant ontbreekt hier
+            B.vlak(STEEN, [st.p(q.u - q.half, lv, d), st.p(q.u + q.half, lv, d), st.p(q.u + w, lb, draam), st.p(q.u - w, lb, draam)])
         _raam(B, st, q, m, lb, glas_d)
     return kolommen
 
