@@ -3087,7 +3087,7 @@ betrouwbaarheid = "C"
 
 [kleuren.rollaag]
 rgb = [0.11, 0.045, 0.034]
-reden = "Staande stenen in de boog van het maaswerkvenster. Op F65726 donkerder dan de muur (grijswaarde ca. 160 tegen 181) en even donker als de borstwering; op F65722 ligt de waarde dichter bij de muur (160 tegen 165). Gekozen is een kleur tussen gevelsteen en borstwering in."
+reden = "Staande stenen in de bogen van vensters en deuren. Op F65727, F65726 en F65728 donkerder dan de muur ernaast; gemeten aan het maaswerkvenster op F65726 grijswaarde ca. 160 tegen 181, even donker als de borstwering; op F65722 ligt de waarde dichter bij de muur (160 tegen 165). Gekozen is een kleur tussen gevelsteen en borstwering in."
 betrouwbaarheid = "C"
 
 [kleuren.doek]

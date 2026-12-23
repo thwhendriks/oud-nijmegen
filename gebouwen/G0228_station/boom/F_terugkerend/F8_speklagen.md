@@ -72,6 +72,7 @@ Bovenkant van de banden in meters:
 | WA4 | Lichte banden om de paar lagen over alle gevels en de torens, en boogstenen om en om licht en donker | GN8177 | het meest bepalende kenmerk van het gebouw van een afstand | 1930 |
 
 Van dichtbij (F65727) zijn de bogen niet om en om licht en donker, maar baksteen met drie lichte blokken.
+Die staande bakstenen zijn op F65727, F65726 en F65728 donkerder dan de muur ernaast, aan het perron ook aan de onderkant van de boog.
 
 ## Het model nu
 
