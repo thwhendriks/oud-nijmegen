@@ -226,6 +226,10 @@ def _ronde_opening(B, st, mat, o, d, seg=32):
 
 
 def _opening(B, st, mat, o, diepte, steen, n):
+    if "venster" in o:              # het terugkerende venster van vleugels en hoekgebouwen (F1)
+        from . import vensters
+        vensters.teken(B, st, mat, o)
+        return
     uc, b, za, zb = o["u"], o["b"], o["z0"], o["z1"]
     h = o.get("boog", 0)
     d = o.get("diepte", diepte)

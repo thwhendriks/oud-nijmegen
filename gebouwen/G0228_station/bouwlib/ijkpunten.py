@@ -64,7 +64,7 @@ def punten(D):
         P[f"{code}.goot_top"] = (gc, w["y_voorgevel_m"], w["hoogte_goot_m"])
         P[f"{code}.voet_top"] = (gc, w["y_voorgevel_m"], 0)
         for k, a in enumerate(assen):
-            P[f"{code}.raam{k + 1}"] = (a, w["y_voorgevel_m"], w["raam_geboorte_m"] + w["raam_boog_m"])
+            P[f"{code}.raam{k + 1}"] = (a, w["y_voorgevel_m"] + w["voorgevel"]["veld_m"], w["raam_kruin_m"])
     for code, p in (("lp", lp), ("rp", rp)):
         tt = p["toren"]
         ty = tt["y_m"]
@@ -79,4 +79,7 @@ def punten(D):
         ins = (p["hoogte_nok_m"] - p["hoogte_goot_m"]) / math.tan(math.radians(p["dakhelling_graden"]))
         P[f"{code}.nok_voor"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"] - 0.3 + ins, p["hoogte_nok_m"])
         P[f"{code}.nok_achter"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"] + p["diepte_m"] + 0.3 - ins, p["hoogte_nok_m"])
+        for naam in ("spits", "torengoot", "goot_links", "goot_rechts", "top", "nok_voor", "nok_achter"):
+            x, y, z = P[f"{code}.{naam}"]
+            P[f"{code}.{naam}"] = (x, y, z + p.get("peil_m", 0.0))
     return P

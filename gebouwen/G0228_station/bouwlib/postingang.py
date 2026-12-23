@@ -416,18 +416,22 @@ def _anker(B, st, u):
                 B.staaf(m, st.p(*p, d), st.p(*q, d), r * 1.5, seg)
 
 
-def _regenpijpen(B, st, uc, diep):
-    """Twee ronde regenpijpen naast het risaliet, met een trechter op 6,36 m. In 1893-1894 al aanwezig, rond 1930 nog. Maten A."""
+def trechterpijp(B, x, y):
+    """Ronde regenpijp van de vleugels, met een trechter op 6,36 m."""
     seg = 10 if fijn(B) else 6
+    B.paal("gietijzer", x, y, 0, 5.95, .085, seg)
+    B.ring("gietijzer", x, y, .085, 5.95, .145, 6.27, seg)
+    B.paal("gietijzer", x, y, 6.27, 6.36, .155, seg)
+    if B.detail == 2:
+        B.schijf("roet", x, y, .155, 6.36, seg)
+        for z in (1.35, 3.2, 5.05):
+            B.paal("gietijzer", x, y, z, z + .07, .102, seg)
+
+
+def _regenpijpen(B, st, uc, diep):
+    """Twee regenpijpen naast het risaliet. In 1893-1894 al aanwezig, rond 1930 nog. Maten A."""
     for s in (-1, 1):
-        x, y, _ = st.p(uc + s * PIJP_U, 0, -diep + .13)
-        B.paal("gietijzer", x, y, 0, 5.95, .085, seg)
-        B.ring("gietijzer", x, y, .085, 5.95, .145, 6.27, seg)
-        B.paal("gietijzer", x, y, 6.27, 6.36, .155, seg)
-        if B.detail == 2:
-            B.schijf("roet", x, y, .155, 6.36, seg)
-            for z in (1.35, 3.2, 5.05):
-                B.paal("gietijzer", x, y, z, z + .07, .102, seg)
+        trechterpijp(B, *st.p(uc + s * PIJP_U, 0, -diep + .13)[:2])
 
 
 def ingang(B, st, uc, breed, top, diep):

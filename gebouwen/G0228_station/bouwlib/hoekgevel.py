@@ -7,7 +7,7 @@ import math
 
 from mathutils import Vector
 
-from . import penanten
+from . import penanten, vensters
 from .geo import Stelsel, boogpunten, gevel
 
 IJZER = "gietijzer"
@@ -45,7 +45,7 @@ def _paneel(B, st, a, b, z0, z1, ops, banden):
     for z, h, uit, mat in banden:
         rand = [z, *sorted(k for k in kruinen if z < k < z + h), z + h]
         delen += [(p, q - p, uit, mat) for p, q in zip(rand, rand[1:])]
-    gevel(B, st, "baksteen", a, b, z0, z1, ops, delen)
+    gevel(B, st, "baksteen", a, b, z0, z1, [{**o, "lagen": banden} if "venster" in o else o for o in ops], delen)
     for o in ops:
         links, rechts = o["u"] - o["b"] / 2, o["u"] + o["b"] / 2
         if o.get("blokken"):
@@ -53,6 +53,8 @@ def _paneel(B, st, a, b, z0, z1, ops, banden):
             _blokken(B, st, links, rechts, za, zb, breed)
             za, zb, breed = o["blokken"]["dorpel_m"]
             _blokken(B, st, links, rechts, za, min(zb, o["z0"] + 0.03), breed)
+        if "rooster" in o:
+            vensters.ruitrooster(B, st, o["u"], o["rooster"], -0.1)
         if "boogring" in o:
             _boogring(B, st, o["u"], o["b"], o["z1"], o["boog"], o["boogring"], 0.045)
 
@@ -100,7 +102,10 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=(), vakken=(), vul=None):
     m: lisenen [van, tot, voorsprong, bovenkant] en dicht [van, tot, voorsprong, onderkant, bovenkant], het deel boven de
     velden dat weer naar voren ligt; waterslag [onder, boven, uitsteek] tussen de lisenen, met metselwerk eronder, en plint
     (als bij de penanten).
-    midden: een vak dat in zijn geheel naar voren ligt, met de vensters in een sponning; lisenen kunnen daar vóór liggen.
+    midden: een vak dat in zijn geheel naar voren ligt, met de vensters in een sponning; lisenen kunnen daar vóór liggen. Een venster
+    met een eigen dagkant ("venster" uit vensters.opening) staat daar zonder sponning in, onder de hoogte splits_m.
+    rand_m: [van, tot] van de gevel als die voorbij de buitenste lisenen doorloopt, zoals achter de torens.
+    voet_uit_m: zo ver ligt het metselwerk onder de waterslag voor de velden; de waterslag loopt daar schuin naar terug.
     om: rekent [van, tot] om naar u. kelder: [van, tot, z] in u, waar de muur onder de grond doorloopt.
     vakken: sponningen in een veld, met hun plaats u en diepte diep; vul(vak) tekent wat erin zit.
     """
@@ -108,11 +113,39 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=(), vakken=(), vul=None):
         return min([0.0] + [z for ka, kb, z in kelder if ka < b and kb > a])
 
     za, zb, uit = m["waterslag_m"]
-    voetband = [(za, zb - za, uit, "natuursteen")]
+    voetband = [] if "voet_uit_m" in m else [(za, zb - za, uit, "natuursteen")]
+
+    def paneel(a, b, z1):
+        z0 = voet(a, b)
+        if "voet_uit_m" not in m:
+            _paneel(B, st, a, b, z0, z1, ops, voetband + lagen)
+            return
+        d = m["voet_uit_m"]
+        onder = Stelsel(st.o + st.n * d, st.n)
+        lip = za + 0.6 * (zb - za)                  # een rechte lip en een schuin vlak naar de velden (doorsnede GH)
+        prof = [(z0, d), (za, d), (za, uit), (lip, uit), (zb, 0)]
+        deuren = [(o["u"] - o["b"] / 2, o["u"] + o["b"] / 2) for o in ops if o["z0"] < za < o["z1"] and a < o["u"] < b]
+        randen = [a, *(u for deur in sorted(deuren) for u in deur), b]
+        for ua, ub in zip(randen[::2], randen[1::2]):
+            _paneel(B, onder, ua, ub, z0, za, [o for o in ops if o["z1"] < za], [])
+            for p, q in zip(prof[1:], prof[2:]):
+                B.vlak("natuursteen", [st.p(ua, *p), st.p(ub, *p), st.p(ub, *q), st.p(ua, *q)])
+            for u, om_ in ((ua, -1), (ub, 1)):      # de kopse kanten naast een deur
+                if u not in (a, b):
+                    for mat, vorm in (("baksteen", [(z0, 0), (z0, d), (za, d), (za, 0)]), ("natuursteen", [(za, 0), *prof[2:]])):
+                        B.vlak(mat, [st.p(u, *q) for q in vorm][::-om_])
+        _paneel(B, st, a, b, za, z1, [o for o in ops if o["z1"] > za], lagen)
+
     lis = sorted((*sorted(om(a, b)), d, z) for a, b, d, z in m["lisenen"])
     mid = m.get("midden")
     rij = sorted(lis + ([(mid["van_m"], mid["tot_m"], mid["voor_m"], mid["boven_m"])] if mid else []))
     rechts, top = rij[0][1], rij[0][3]
+    if "rand_m" in m:
+        van, tot = m["rand_m"]
+        if van < rij[0][0]:
+            paneel(van, rij[0][0], top)
+        if tot > rij[-1][1]:
+            paneel(rij[-1][1], tot, rij[-1][3])
     for a, b, d, z in rij[1:]:
         eigen = sorted((v for v in vakken if rechts < v["u"] < a), key=lambda v: v["onder_m"])
         if eigen:
@@ -120,7 +153,7 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=(), vakken=(), vul=None):
             for v in eigen:
                 vul(v)
         elif a > rechts:
-            _paneel(B, st, rechts, a, voet(rechts, a), max(top, z), ops, voetband + lagen)
+            paneel(rechts, a, max(top, z))
         rechts, top = max(rechts, b), z
     for a, b, d, z in lis:
         penanten.arm(B, st, a, b, [d], [], z, lagen, m["plint"])
@@ -133,9 +166,10 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=(), vakken=(), vul=None):
         voor, uc = Stelsel(st.o + st.n * d, st.n), mid["hart_m"]
         gaten = [{**g, "diep": d} for g in mid["sponningen"]]
         half = max(g["breedte_m"] for g in gaten) / 2
-        _paneel(B, voor, a, b, voet(a, b), zb, [o for o in ops if o["z0"] < 0], voetband)
-        _sponningvlak(B, voor, a, b, zb, zm, uc, gaten, lagen)
-        _paneel(B, st, uc - half, uc + half, zb, zm, [{**o, "ring": 0.0} for o in ops if o["z0"] > zb], [])
+        zs = mid.get("splits_m", zb)
+        _paneel(B, voor, a, b, voet(a, b), zs, [o for o in ops if o["z0"] < 0 or "venster" in o], voetband + (lagen if zs > zb else []))
+        _sponningvlak(B, voor, a, b, zs, zm, uc, gaten, lagen)
+        _paneel(B, st, uc - half, uc + half, zs, zm, [{**o, "ring": 0.0} for o in ops if o["z0"] > zs], [])
         for u in (a, b):       # de zijkanten van het vak
             zijkant = [st.p(u, voet(a, b)), st.p(u, zm), voor.p(u, zm), voor.p(u, voet(a, b))]
             B.vlak("baksteen", zijkant if u == b else zijkant[::-1])
@@ -156,7 +190,7 @@ def kelderlicht(u, m):
     """
     return dict(u=u, b=m["breedte_m"], z0=m["dorpel_m"], z1=m["geboorte_m"], boog=m["boog_m"], glas="roet", delen=m["lichten"],
                 kozijnbreedte=m["stijl_m"], kozijn=m.get("van", "kozijn"), sier=False, boogring=m["ring_m"], diepte=0.2,
-                **({"kalf": m["regels_m"]} if "regels_m" in m else {}))
+                **({"kalf": [], "rooster": m} if "ruit_m" in m else {}))
 
 
 def _vlak(B, mat, kant, *punten):
