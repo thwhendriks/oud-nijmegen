@@ -1277,7 +1277,7 @@ wip_m = [0.20, 0.10]                # langs de windveren lopen de leien over dez
 windveer_m = [[-0.10, -0.03, 0.05], [-0.03, 0.10, 0.025], [0.10, 0.27, 0.0], [0.27, 0.38, -0.05], [0.38, 0.54, -0.12]]     # van, tot onder de leien, voor het bord uit
 krul_m = [5.31, 5.52, 0.18]        # voluten aan het einde: afstand uit de nok, hoogte van het hart, straal
 nokband_m = [9.30, 9.50]
-goot_m = [[5.30, 5.40, 0.05], [5.40, 5.56, 0.14], [5.56, 5.64, 0.20], [5.64, 5.765, 0.28]]       # geprofileerde houten goot: onder, boven, uitsteek
+goot_m = [[5.30, 5.40, 0.05], [5.40, 5.56, 0.13], [5.56, 5.64, 0.18], [5.64, 5.765, 0.23]]       # geprofileerde houten goot: onder, boven, uitsteek
 goottanden_m = [5.19, 5.30, 0.05, 0.169]        # baksteen eronder: onder, boven, uitsteek, hart op hart
 klos_m = [5.14, 5.42, 0.095, 0.10]              # klos onder de einden van de goot: onder, boven, uitsteek, breedte
 
@@ -2662,6 +2662,11 @@ betrouwbaarheid = "C"
 [kleuren.luifelrand]
 rgb = [0.78, 0.713, 0.562]
 reden = "GN11219 toont bijna witte windveren boven een donkere onderlijst. Gebroken wit voor de gezaagde rand."
+betrouwbaarheid = "C"
+
+[kleuren.windveer]
+rgb = [0.26, 0.205, 0.135]
+reden = "Houten windveren, goten en dakruiter van het machine- en ketelgebouw. Op HUA 809779 en 161887 niet wit: in het vlak van de voorgevel grijswaarde 96 tot 138, tegen 93 voor de baksteen en 198 voor de natuursteen ernaast. De helderheid volgt daaruit; de tint (steenkleur) is een vrije keuze."
 betrouwbaarheid = "C"
 
 [kleuren.uurkoper]

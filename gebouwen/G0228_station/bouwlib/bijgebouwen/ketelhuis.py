@@ -13,7 +13,9 @@ from .douanegebouw import ACHTER, LINKS, RECHTS, VOOR
 from .gevelwerk import BAK, DEUR, HARD, HOUT, IJZER, LOOD, STEEN, VLAK_BIJ, ZINK, Vlak, boogvorm, gat, plaat, verdiept
 from .ontdubbel import ontdubbel
 
-VERF, LEI, ROET, PLANK = "luifelrand", "lei", "roet", "houtwerk_licht"
+VERF, LEI, ROET, PLANK = "windveer", "lei", "roet", "houtwerk_licht"
+HEK = "vloerhout"        # ongeverfd hout van de schutting (C)
+LAMEL = "houtwerk"       # de lange kanten van de dakruiter zijn op HUA 809779 zo donker als de leien
 NIS = 0.12              # diepte van de vensternissen; op 1:100 niet te meten (C)
 
 
@@ -519,6 +521,58 @@ def _luik(B, st, r):
 
 # ---------------------------------------------------------------- het dak
 
+# De voluut aan het einde van een windveer, in stralen: de buitenrand van de band per 45 graden, van links onderlangs naar binnen.
+VOLUUT = (1.08, 1.0, 0.95, 0.93, 0.93, 0.93, 0.93, 0.75, 0.52, 0.42, 0.30)
+
+
+def _voluut(B, st, u, z, r, s):
+    """Het uitgezaagde einde van het bord: een band die onderlangs en over de top naar binnen draait, met een blad bij de aanzet."""
+    n = 3 if gw.fijn(B) else 1                         # stappen per 45 graden
+    hoog, laag, rug = 0.030, 0.006, -0.05
+
+    def p(a, b, d):
+        return st.p(u + s * a * r, z + b * r, d)
+
+    def vl(v):
+        B.vlak(VERF, v if s > 0 else v[::-1])
+
+    def straal(i):
+        k, t = divmod(i / n, 1)
+        k = int(k)
+        return VOLUUT[k] * (1 - t) + VOLUUT[k + 1] * t if k + 1 < len(VOLUUT) else (VOLUUT[k] if k + 1 == len(VOLUUT) else 0.0)
+
+    def op(i, q, d):
+        w = math.pi * (1 + i / n / 4)
+        return p(q * math.cos(w), q * math.sin(w), d)
+
+    om, top = 8 * n, 6 * n
+    rand = [(i, straal(i)) for i in range(top + 1)]
+    vl([op(i, q, laag) for i, q in rand] + [p(-0.55, 1.05, laag), p(-1.2, 0.9, laag)])
+    vl(([op(i, q, rug) for i, q in rand] + [p(-0.55, 1.05, rug), p(-1.2, 0.9, rug)])[::-1])
+    for (i, q), (j, w) in zip(rand, rand[1:]):
+        vl([op(i, q, rug), op(j, w, rug), op(j, w, hoog if gw.fijn(B) else laag), op(i, q, hoog if gw.fijn(B) else laag)])
+    if not gw.fijn(B):
+        return
+
+    def binnen(i):
+        return max(0.0, straal(i + om) + 0.11 if i + om <= 10 * n else 0.0)
+    for i in range(10 * n):
+        o0, o1, b0, b1 = straal(i), straal(i + 1), binnen(i), binnen(i + 1)
+        if i >= top + n:                               # de band loopt spits toe in het oog
+            b0, b1 = 0.0, 0.0
+        vl([op(i, o0, hoog), op(i + 1, o1, hoog), op(i + 1, b1, hoog), op(i, b0, hoog)] if max(b0, b1) > 0 else [op(i, o0, hoog), op(i + 1, o1, hoog), p(0, 0, hoog)])
+        if i >= top:
+            vl([op(i, o0, laag), op(i + 1, o1, laag), op(i + 1, o1, hoog), op(i, o0, hoog)])
+        if max(b0, b1) > 0:
+            vl([op(i + 1, b1, laag), op(i, b0, laag), op(i, b0, hoog), op(i + 1, b1, hoog)])
+    # de aanzet uit het bord, en het blad op de plek waar de band de onderlijst verlaat
+    vl([p(-1.08, 0, hoog), p(-binnen(0), 0, hoog), p(-0.55, 1.05, laag), p(-1.45, 1.0, laag)])
+    blad = [(-2.25, 1.25), (-1.45, 0.45), (-1.02, -0.30), (-1.08, 0.05), (-1.30, 0.60), (-1.60, 1.15), (-1.90, 1.38), (-2.10, 1.36)]
+    vl([p(x, y, 0.045) for x, y in blad])
+    for (xa, ya), (xb, yb) in zip(blad, blad[1:] + blad[:1]):
+        vl([p(xa, ya, -0.10), p(xb, yb, -0.10), p(xb, yb, 0.045), p(xa, ya, 0.045)])
+
+
 def _windveer(B, st, van, tot, stroken, krul=None):
     """Windveer langs een dakrand, van het punt `van` (hoog) naar `tot` (laag), beide (u, z) op de bovenkant van het dak.
 
@@ -533,28 +587,17 @@ def _windveer(B, st, van, tot, stroken, krul=None):
         return za + tg * (u - ua)
     if B.detail < 2 or not gw.fijn(B):                 # in het webmodel een bord met een lijst erboven
         stroken = [stroken[0], [stroken[1][0], stroken[-1][1], 0.0]]
-    ue = ub if krul is None else krul[0] - s * krul[2] * 0.6
+    bord = len(stroken) // 2
     for i, (h0, h1, e) in enumerate(stroken):
-        eind = ue if krul is None or i < len(stroken) - 2 or len(stroken) < 3 else krul[0] - s * krul[2] * 2.2     # de onderste lijsten houden voor de krul op
+        # de bovenste lijst loopt tot boven het hart van de voluut, het bord gaat erin over en de onderste lijsten lopen ertegen
+        f = 0.0 if i < bord else 0.6 if i == bord else 0.9
+        eind = ub if krul is None else krul[0] - s * krul[2] * f
         p = [(ua, za - h1), (eind, dakz(eind) - h1), (eind, dakz(eind) - h0), (ua, za - h0)]
         if s < 0:
             p = [p[1], p[0], p[3], p[2]]
         B.hex(VERF, [st.p(u, z, -0.02 if i == 0 else e - 0.05) for u, z in p], [st.p(u, z, e) for u, z in p], rug=False)
-    if krul is None:
-        return
-    u, z, r = krul
-    n = 20 if gw.fijn(B) else 10
-    rand = [(u + r * math.cos(2 * math.pi * k / n), z + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
-    B.vlak(VERF, [st.p(x, y, 0.012) for x, y in rand])
-    B.vlak(VERF, [st.p(x, y, -0.05) for x, y in rand][::-1])
-    for (xa, ya), (xb, yb) in zip(rand, rand[1:] + rand[:1]):
-        B.vlak(VERF, [st.p(xa, ya, -0.05), st.p(xb, yb, -0.05), st.p(xb, yb, 0.012), st.p(xa, ya, 0.012)])
-    if gw.fijn(B):                                     # de spiraal en de S-vormige aanzet naar de onderlijst
-        lijn = [(u - s * (r * (1 - 0.66 * k / 18)) * math.cos(math.pi * 2.6 * k / 18), z - (r * (1 - 0.66 * k / 18)) * math.sin(math.pi * 2.6 * k / 18)) for k in range(19)]
-        gw.lint(B, st, VERF, lijn, r * 0.17, 0.034)
-        b = krul[0] - s * r * 2.2
-        boog = [(b, dakz(b) - stroken[-1][1]), (b + s * r * 0.45, dakz(b) - stroken[-1][1] + r * 0.05), (u - s * r * 1.1, z - r * 0.35), (u - s * r, z)]
-        gw.lint(B, st, VERF, boog, r * 0.17, 0.034)
+    if krul is not None:
+        _voluut(B, st, *krul, s)
 
 
 def _leien(B, hoog, laag, y0, y1, wip):
@@ -566,6 +609,9 @@ def _leien(B, hoog, laag, y0, y1, wip):
     w, h = wip
     for a, b, ha, hb in ((y0, y0 + w, h, 0), (y0 + w, y1 - w, 0, 0), (y1 - w, y1, 0, h)):
         dk.dakvlak(B, [(xa, a, za + ha), (xa, b, za + hb), (xb, b, zb + hb), (xb, a, zb + ha)])
+        if ha or hb:                                   # het open einde bij de goot, dichtgezet met een plankje
+            v = [(xb, a, zb - 0.08), (xb, b, zb - 0.08), (xb, b, zb + hb), (xb, a, zb + ha)]
+            B.vlak(VERF, v if xb > xa else v[::-1])
 
 
 def dak(B, d):
@@ -640,7 +686,7 @@ def dakruiter(B, d):
     l0, l1, stijl, n = r["lamellen_m"]
     for st in lang:
         a, b = sorted((st.u.y * y0, st.u.y * y1))
-        B.sdoos(st, VERF, a, b, l0 - 0.10, l0, -0.1, 0.03)
+        B.sdoos(st, LAMEL, a, b, l0 - 0.10, l0, -0.1, 0.03)
         b0, b1, e = r["boeibord_m"]
         B.sdoos(st, VERF, a, b, b0, b1, -0.1, e)
         B.sdoos(st, VERF, a - 0.02, b + 0.02, b1 - 0.04, b1, 0, e + 0.03)
@@ -648,13 +694,13 @@ def dakruiter(B, d):
         w = (b - a - stijl) / r["vakken"]
         for i in range(r["vakken"] + 1):
             x = a + i * w
-            B.sdoos(st, VERF, x, x + stijl, l0, l1, -0.1, 0.02)
+            B.sdoos(st, LAMEL, x, x + stijl, l0, l1, -0.1, 0.02)
         stap = (l1 - l0) / n
         for i in range(r["vakken"]):
             xa, xb = a + i * w + stijl, a + (i + 1) * w
             for j in range(n):
                 z = l0 + j * stap
-                B.vlak(VERF, [st.p(xa, z, 0.0), st.p(xb, z, 0.0), st.p(xb, z + stap * 0.95, -0.08), st.p(xa, z + stap * 0.95, -0.08)])
+                B.vlak(LAMEL, [st.p(xa, z, 0.0), st.p(xb, z, 0.0), st.p(xb, z + stap * 0.95, -0.08), st.p(xa, z + stap * 0.95, -0.08)])
         # de loodslab onder de wand
         B.vlak(LOOD, [st.p(a, r["voet_m"], (z0 - r["voet_m"]) / k["helling"]), st.p(b, r["voet_m"], (z0 - r["voet_m"]) / k["helling"]), st.p(b, l0 - 0.10, 0.03), st.p(a, l0 - 0.10, 0.03)])
     boven, onder = r["licht_m"]
@@ -772,24 +818,27 @@ def _schutting(B, r):
     (xa, xb), (ya, yb) = r["x_m"], r["y_m"]
     zs, voet = r["schoor_m"]
     for st, u0, u1, stijlen in ((Stelsel((0, ya, 0), VOOR), xa, xb, r["stijlen_x_m"]), (Stelsel((xb, 0, 0), RECHTS), ya, yb, r["stijlen_y_m"])):
-        plaat(B, st, PLANK, u0, u1, 0.0, z1, 0.0)      # de buitenkant
         n = round((z1 - z0) / r["plank_m"]) if gw.fijn(B) else 1
         h = (z1 - z0) / n
-        for i in range(n):                             # de binnenkant: elke plank hangt over de plank eronder
+        plaat(B, st, HEK, u0, u1, 0.0, z0 if n > 1 else z1, 0.0)
+        for i in range(n):                             # elke plank hangt aan de binnenkant over de plank eronder
             z = z0 + i * h
             e = 0.055 if n > 1 else 0.03
-            B.vlak(PLANK, [st.p(u1, z, -e), st.p(u0, z, -e), st.p(u0, z + h, -0.025), st.p(u1, z + h, -0.025)])
+            if n > 1:                                  # de buitenkant, tussen de stijlen
+                B.vlak(HEK, [st.p(u0, z, -0.02), st.p(u1, z, -0.02), st.p(u1, z + h, 0), st.p(u0, z + h, 0)])
+                B.vlak(HEK, [st.p(u0, z, 0), st.p(u1, z, 0), st.p(u1, z, -0.02), st.p(u0, z, -0.02)])
+            B.vlak(HEK, [st.p(u1, z, -e), st.p(u0, z, -e), st.p(u0, z + h, -0.025), st.p(u1, z + h, -0.025)])
             if n > 1:
-                B.vlak(PLANK, [st.p(u0, z, -e), st.p(u1, z, -e), st.p(u1, z, -0.02), st.p(u0, z, -0.02)])
-        plaat(B, Stelsel(st.p(0, 0, 0), -st.n), PLANK, -u1, -u0, 0, z0, 0.03) if B.detail >= 1 else None
+                B.vlak(HEK, [st.p(u0, z, -e), st.p(u1, z, -e), st.p(u1, z, -0.02), st.p(u0, z, -0.02)])
+        plaat(B, Stelsel(st.p(0, 0, 0), -st.n), HEK, -u1, -u0, 0, z0, 0.03) if B.detail >= 1 else None
         # de afdekplank, schuin naar buiten aflopend
-        B.hex(PLANK, [st.p(u0, z1, -0.08), st.p(u1, z1, -0.08), st.p(u1, z1 + 0.07, -0.08), st.p(u0, z1 + 0.07, -0.08)],
+        B.hex(HEK, [st.p(u0, z1, -0.08), st.p(u1, z1, -0.08), st.p(u1, z1 + 0.07, -0.08), st.p(u0, z1 + 0.07, -0.08)],
               [st.p(u0, z1 - 0.03, 0.12), st.p(u1, z1 - 0.03, 0.12), st.p(u1, z1 + 0.01, 0.12), st.p(u0, z1 + 0.01, 0.12)])
         if B.detail < 1:
             continue
         for u in stijlen:
-            B.sdoos(st, PLANK, u - 0.06, u + 0.06, 0, z1 - 0.02, 0, 0.12)
-            B.hex(PLANK, [st.p(u - 0.05, 0, voet - 0.13), st.p(u + 0.05, 0, voet - 0.13), st.p(u + 0.05, zs - 0.12, 0.1), st.p(u - 0.05, zs - 0.12, 0.1)],
+            B.sdoos(st, HEK, u - 0.06, u + 0.06, 0, z1 - 0.02, 0, 0.12)
+            B.hex(HEK, [st.p(u - 0.05, 0, voet - 0.13), st.p(u + 0.05, 0, voet - 0.13), st.p(u + 0.05, zs - 0.12, 0.1), st.p(u - 0.05, zs - 0.12, 0.1)],
                   [st.p(u - 0.05, 0, voet), st.p(u + 0.05, 0, voet), st.p(u + 0.05, zs + 0.1, 0.1), st.p(u - 0.05, zs + 0.1, 0.1)])
 
 
