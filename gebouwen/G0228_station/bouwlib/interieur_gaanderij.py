@@ -219,6 +219,10 @@ def gaanderijen(B, p):
             hoek = kop-p.data["gewelf"]["kopbundel_voor_m"]-p.data["gewelf"]["muraalrib_m"][1]+p.data["kopwanden"]["voor_m"]
             rand(B, voor, *sorted((k*s*(kop+.02), k*s*(as_+muur-.08))), z, abs(wand_y-m["rand_m"]), g, [k*s*x for x in zij],
                  [sorted((k*s*(as_+muur), k*s*(as_+bundel+.04))), sorted((k*s*(kop+.02), k*s*(hoek-.04)))])
+            for x in zij[1:-1]:
+                penant(B, Stelsel((0, wand_y, 0), (0, n, 0)), k*s*x, *m["penant_m"], top, vloer,
+                       [(z+a, z+b) for a, b in wand[naam]["hoge_banden_m"]])
+                dwarsmuur(B, s*x, m["hart_m"], wand_y, m["dwars_m"], z, vloer)
             # Naast het laatste zuiltje loopt de middelste pijler van de bundel door tot op de rand (F65731, F65733).
             hoekbundel(B, p, s*(as_+muur-.01), s, rij, n, bundel-muur+.01, c["console_m"], p.top-1.42-z, c["lagen_m"])
             binnen, buiten = as_+bundel-.03, zij[0]+.18
@@ -245,6 +249,12 @@ def gaanderijen(B, p):
         rand(B, voor, -muren-.08, muren+.08, z, abs(wand_y-voorkant), g, (-buiten, -binnen, binnen, buiten),
              [(-muren, .04-pijler), (pijler-.04, muren)])
         einde = min(p.midtop, z+g["midden_perron"]["zoldering_m"])
+        for x in (-binnen, binnen):
+            penant(B, Stelsel((0, wand_y, 0), (0, n, 0)), x, *m["penant_m"], top,
+                   einde if n < 0 else kaplijn(p, midden, rij, abs(x)-m["penant_m"][0]/2),
+                   [(z+a, z+b) for a, b in wand["plein" if n > 0 else "perron"]["hoge_banden_m"]])
+            dwarsmuur(B, x, y, wand_y, m["dwars_m"], z,
+                      einde if n < 0 else kaplijn(p, midden, rij, abs(x)-m["dwars_m"][0]/2))
         for s in (-1, 1):
             if n < 0:
                 c = m["pijler"]
@@ -256,6 +266,28 @@ def gaanderijen(B, p):
     for x in p.assen:
         zuilenmuur(B, p, x, g, fijn)
     print(f"gaanderij: {len(B.v)} vlakken")
+
+
+def penant(B, st, u, breed, diep, onder, top, banden):
+    """Ondiepe muurpijler op de lange wand achter een zuiltje, met de steenbanden van de wand eromheen (959-3211)."""
+    grenzen = sorted({onder, top, *(h for q in banden for h in q if onder < h < top)})
+    l, r = u-breed/2, u+breed/2
+    for a, b in zip(grenzen, grenzen[1:]):
+        stof = "steen" if any(q[0] < (a+b)/2 < q[1] for q in banden) else "kalk"
+        B.vlak(stof, [st.p(l, a, diep), st.p(r, a, diep), st.p(r, b, diep), st.p(l, b, diep)])
+        B.vlak(stof, [st.p(l, a, -.02), st.p(l, a, diep), st.p(l, b, diep), st.p(l, b, -.02)])
+        B.vlak(stof, [st.p(r, a, diep), st.p(r, a, -.02), st.p(r, b, -.02), st.p(r, b, diep)])
+
+
+def dwarsmuur(B, x, y0, y1, maten, z, top):
+    """Muurtje van een zuiltje naar de buitenwand, hoog boven het loopvlak (rechterhelft van 959-3211)."""
+    dik, onder = maten[0]/2, z+maten[1]
+    if top-onder < .02:
+        return
+    y0, y1 = sorted((y0, y1))
+    B.vlak("kalk", [(x-dik, y0, onder), (x-dik, y0, top), (x-dik, y1, top), (x-dik, y1, onder)])
+    B.vlak("kalk", [(x+dik, y0, onder), (x+dik, y0, top), (x+dik, y1, top), (x+dik, y1, onder)][::-1])
+    B.vlak("kalk", [(x-dik, y0, onder), (x+dik, y0, onder), (x+dik, y1, onder), (x-dik, y1, onder)][::-1])
 
 
 def voorbogen(B, p, g):

@@ -332,6 +332,40 @@ Nog twee proeven van F33161 en wijzerplaat 17,1 / 16,8 en 16,6 / 18,3 s.
 Volgende stap is de overdracht naar de webuitvoer voorbereiden en de
 vastlegging van de schil in #2 afwachten.
 
+## 23 december 2026 · Claude (Claude Code) · B1.3 gaanderij (issue 12)
+
+De gaanderij is opnieuw opgebouwd uit HUA 959-3211 en vijf foto's, in een eigen bestand
+(`bouwlib/interieur_gaanderij.py`). Het loopvlak ligt nu op 6,25 m boven de vloer.
+
+**Wat er staat.** Rand met tandlijst en blokken onder de zuiltjes, zuiltjes met kapiteel, geschouderde
+bogen met een roos, het gesmede hek, de drie voorbogen aan het plein in de middenbeuk, de zuilenmuur
+met zijn vier openingen, en de doorgangen op het loopvlak. De loopbruggen langs de zuilenrijen en de
+gaanderij langs de kopwanden zijn weg: 959-3211 tekent daar een muur met openingen, geen vloer.
+
+**Foto tegen blad.** F65733 is vanaf de gaanderij zelf genomen en toont een heel vak aan het perron van
+voren. Daar klopt hij op een paar centimeter. Aan de rechterrand, bij het plein, komt alles 0,15 tot
+0,2 m te dicht bij de gevel uit. Het blad, F65729 en F65731 zijn het daar onderling eens.
+
+**Eigen fout hersteld (issue 13).** De laatste rij van het gewelf in de zijbeuken stond aan het plein op
+y 1,45, juist naar die rand van F65733. Het blad en F65731 geven 1,62. De gemetselde pijler staat
+nu op de rand van de gaanderij, zoals getekend.
+
+**Doorgang aan het plein.** Op het blad dicht, op F65733 (1892) open, op F65729 (1895) aan de kant van
+de middenbeuk dicht met het doek met de adelaar ervoor. Het model houdt hem open aan de zijbeuk.
+
+**Achter de zuiltjes.** De rechterhelft van het blad is hoger gesneden dan de linker. Daar loopt achter elk
+zuiltje een muurtje van 0,245 m naar een ondiepe muurpijler op de buitenwand. De muurpijler staat op F33161,
+met de steenbanden eromheen. Het muurtje niet: de onderkant ervan is een aanname.
+
+**Bij het bouwen.** Samenvallende vlakken geven in Cycles zwarte plekken. De rand loopt daarom om de
+blokken heen, en de pijlers zijn gesplitst waar de lijst verspringt. In de webstand is de gaanderij
+ongeveer 24.600 driehoeken (grens 25.000), met hek en kapiteel als afdruk.
+
+**Gezien, maar niet van deze taak.** De hoge ramen aan het perron beginnen op F65733 op ongeveer 6,85 m
+en eindigen op 10,2 m; het model heeft 7,86 en 10,53 m. Op dezelfde foto zitten er twee lichten met eigen
+boog en blokken in. De bovenlichten onder de middengaanderij hebben op F33161 drie lichten met
+glas-in-lood, in het model is daar een gesloten muur.
+
 ## 20 december 2026 · ronde 10 · GPT-6 (Codex) · webproef
 
 10.23–10.29 CET, na fetch en merge op 115b0c7, fase 1. Voor de kijker
