@@ -752,6 +752,11 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     next(n for n in dof.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Specular IOR Level"].default_value = 0.1
     verf("gietijzer", c("gietijzer", (0.025, 0.04, 0.03)), ondergrond=(0.05, 0.04, 0.035, 1), slijtage=0.3, ruw=0.4, roest=0.55, metaal=0.2)
     verf("kozijn", c("kozijn", (0.045, 0.035, 0.025)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.25)
+    # vensters van vleugels en hoekgebouwen (F1)
+    verf("kozijn_licht", c("kozijn_licht", (0.60, 0.54, 0.42)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2)
+    verf("raamhout", c("raamhout", (0.16, 0.12, 0.08)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2)
+    effen("siersteen", c("siersteen", (0.36, 0.20, 0.115)), 0.8, vuil=0.3)
+    effen("glazuursteen", c("glazuursteen", (0.05, 0.032, 0.026)), 0.45, vuil=0.2)
     verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
     verf("luifelhout", c("luifelhout", (0.06, 0.07, 0.05)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.15, ruw=0.5)
     verf("luifelrand", c("luifelrand", (0.78, 0.713, 0.562)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)

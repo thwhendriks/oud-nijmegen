@@ -94,7 +94,7 @@ Elke waarneming staat in het dossier waar ze bij hoort. Waargenomen door Claude 
 | WA14 | groot dakraam op het zuidelijke hoekgebouw bij de oplevering | [A7.6](A7_zuidelijk_hoekgebouw/A7.6_dak.md) |
 | WA15 | dakkapellen van het noordelijke hoekgebouw verder uit elkaar dan getekend | [A8.5](A8_noordelijk_hoekgebouw/A8.5_dak.md) |
 | WA16 | twee dakramen naast de hoge schoorsteen van het noordelijke hoekgebouw | [A8.5](A8_noordelijk_hoekgebouw/A8.5_dak.md) |
-| WA17 | grond bij het zuidelijke hoekgebouw ca. 0,2 m lager dan het trottoir in het model | [A7.5](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md) |
+| WA17 | grond bij het zuidelijke hoekgebouw ca. 0,2 m lager dan het trottoir in het model (opgelost in #49: de hoekgebouwen lagen te laag) | [A7.5](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md) |
 | WA18 | de plint is metselwerk met een lichte waterslag, geen hardsteen | [A7.5](A7_zuidelijk_hoekgebouw/A7.5_eindgevel_zuid.md), [F8](../F_terugkerend/F8_speklagen.md) |
 | WA19 | de noordelijke eindgevel is op 3207 ongeveer 4% te smal getekend | [A8.4](A8_noordelijk_hoekgebouw/A8.4_eindgevel_noord.md) |
 | WA20 | van de klokverdieping van de traptoren zijn alleen de rechte vlakken open | [A4](A4_traptoren/README.md) |

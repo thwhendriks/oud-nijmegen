@@ -240,10 +240,10 @@ def ingang(B, s, a, b, half, m):
             _blok(B, s, a, *sorted((k * half, k * (half + breed))), neut0, neut1, .035)
             _blok(B, s, b, *sorted((k * (h0 + .003), k * (half - .002))), neut0, neut1, .03)
     voordeur(B, s, van, stap[-1], max(z for z, _, _ in g["treden_m"]), g["deur"])
-    achter = van
+    achter, onder = van, min(0, m["trottoir_m"] - .05)
     for z, h, d in g["treden_m"]:
         if z >= vloer - 1e-6:
-            B.sdoos(s, "hardsteen", -h, h, 0, z, achter, a + d)
+            B.sdoos(s, "hardsteen", -h, h, onder, z, achter, a + d)
         achter = a + d
 
 
