@@ -90,7 +90,8 @@ schuin, staand. Noordelijk hoekgebouw: ruit. (B)
 - **Het hoogteverschil was een modelfout.** Op het stramien gemeten zaten de vleugelvensters 0,3 m (dorpel) tot 0,7 m (kruin van de boog) te laag en stonden de hoekgebouwen
   als geheel 0,20 m te laag ten opzichte van het trottoir. Ze hebben daarom `peil_m = 0.2` gekregen. Gevel, dak en schoorstenen gaan mee
   omhoog, en de hoektorens ook. (A)
-- Patronen in de boogvelden van de linkervleugel en het zuidelijke hoekgebouw: geen foto leesbaar, overgenomen van rechts. (C)
+- Patronen in de boogvelden van de linkervleugel: as 8 (blokken in rijen) en as 9 (fijne ruit) zijn te lezen op GN8178, x 200-570, y 1450-1500 (B).
+  Van de andere assen en van het zuidelijke hoekgebouw is geen foto leesbaar; die zijn overgenomen van rechts. (C)
 - Kleur van de borstwering: donkere, geglazuurde steen, naar de grijswaarde op F65726. (B)
 - Uitsteek van de open zonneschermen (0,85-0,90 m): geschat. (C)
 

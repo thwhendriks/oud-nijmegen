@@ -2207,7 +2207,11 @@ velden en banden niet los van elkaar te plaatsen zijn.
 en hoektorens van beide hoekgebouwen zijn als geheel omhoog gegaan. De ijkpunten zijn mee aangepast.
 
 **Het boogveld is metselwerk, geen glas.** Doorsnede GH (3209) tekent het dicht, en op F65726 zijn de patronen te lezen: ruit, schuin, keper,
-blokken en staand. Links en op het zuidelijke hoekgebouw is geen foto leesbaar; daar zijn de patronen van rechts gebruikt (C).
+blokken en staand. Links zijn op GN8178 de assen 8 (blokken) en 9 (ruit) te lezen (B); van de andere assen en van het zuidelijke hoekgebouw is
+geen foto leesbaar, daar zijn de patronen van rechts gebruikt (C).
+
+**Nagekeken bij #53.** De liseen tussen de assen 8 en 9 van de linkervleugel stond 0,41 m te ver naar rechts: hij hoort op x -18,60 tot -18,18
+(3205). De buitenste lisenen van die vleugel lopen tot -44,33 en vanaf -15,62.
 
 **Bijgestuurd op de foto.** 3205 tekent de vensters op de assen 5, 6 en 7 rechts 0,1-0,2 m uit het stramien. Plattegrond 3203, F65726 en
 GN8177 volgen het stramien; dat is aangehouden. Het noordelijke hoekgebouw staat op 3205 verticaal 0,9% opgerekt; de overlay is daarop gelezen.
