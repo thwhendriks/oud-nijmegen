@@ -9,7 +9,7 @@ from mathutils import Vector
 from . import fries, hoekgevel, middenbouw_dak, noordgevel, penanten, sierankers, vensters
 from .pleinluifel import luifel
 from .pleinramen import halfvenster, tweelicht
-from .middenbouw_dak import HOUT, dakkapelletje
+from .dakkapel import HOUT, dakkapelletje
 from .topgevel import afdek, boogfries, knip_omtrek, kruisbloem, risalietgevel, schijf
 from .postingang import brievenbus, ingang, trechterpijp
 from .geo import (Stelsel, Z, gevel, nisbanden, voor, speklagen, hoekblokken, kroonlijst, zadeldak_y, zadeldak_x,
@@ -524,7 +524,7 @@ def _risaliet_venster(B, sg, uc, w, ops, lagen, top, diep):
         B.sdoos(sg, "natuursteen", uc - half - uit, uc + half + uit, z0, z1, 0, uit)
 
 
-def vleugel(B, w, naam, spits):
+def vleugel(B, w, naam, vormen):
     x0, x1, yv, dp = w["x_links_m"], w["x_rechts_m"], w["y_voorgevel_m"], w["diepte_m"]
     vl, zg, zn = w["hoogte_vloer_m"], w["hoogte_goot_m"], w["hoogte_nok_m"]
     assen, soort = w["assen_m"], w["as_soort"]
@@ -590,13 +590,13 @@ def vleugel(B, w, naam, spits):
         # aan het plein staat het voorvlak op de voet van het dak, met een borstwering van leien (GN8178)
         m["voor_m"] = (z - z0) / helling
         for x in w["dakkapellen_x_m"]:
-            dakkapelletje(B, (x, y0 + (z - z0) / helling, z), VOOR, helling, m, spits)
+            dakkapelletje(B, (x, y0 + (z - z0) / helling, z), VOOR, helling, m, vormen)
         # aan het perron staat de dakkapel op GH recht op het dakvlak, zonder borstwering
         z, m = m.get("onder_perron_m", z), m | {"voor_m": 0.0}
         (ka, _), (ya, za) = lijn[3:5]
         helling = (zk - za) / (ya - ka)
         for x in w.get("dakkapellen_perron_x_m", []):
-            dakkapelletje(B, (x, ya - (z - za) / helling, z), ACHTER, helling, m, spits)
+            dakkapelletje(B, (x, ya - (z - za) / helling, z), ACHTER, helling, m, vormen)
         for pijp in w.get("dakpijpen", []):
             dakpijp(B, *pijp)
         for x in w.get("schoorstenen_x_m", []):
@@ -688,7 +688,7 @@ def hoekdak(B, p, xm):
     return zk
 
 
-def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
+def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, vormen, z_trottoir):
     """Hoekgebouw van twee bouwlagen. vrij: -1 = de vrije eindgevel ligt links (zuid), +1 = rechts (noord). y_vleugel: het vlak van de
     velden van de vleugel ernaast."""
     x0, x1, yv, dp = p["x_links_m"], p["x_rechts_m"], p["y_voorgevel_m"], p["diepte_m"]
@@ -838,7 +838,7 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
         for kant, diepten in m["diepte_m"].items():
             for diepte in diepten:
                 o, n = op_schild(kant, diepte, m["onder_m"])
-                dakkapelletje(B, o, n, th, m, spits)
+                dakkapelletje(B, o, n, th, m, vormen)
     if "dakraam" in p:
         m = p["dakraam"]
         for kant, diepten in m["diepte_m"].items():
@@ -1132,13 +1132,13 @@ def bouw_station(B, G):
     vensters.tabellen(G, D)
     middenbouw(B, D)
     luifel(B, D)
-    spits = D["middenbouw"]["dakkapel_spits_m"]
+    vormen = D["middenbouw"]["dakkapel_vorm"]
     for wn in ("linkervleugel", "rechtervleugel"):
-        vleugel(B, D[wn], wn, spits)
+        vleugel(B, D[wn], wn, vormen)
     lv, rv = D["linkervleugel"], D["rechtervleugel"]
     z_trottoir = G["omgeving"]["plein_voorplein"]["hoogte_m"]
-    paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"] + lv["voorgevel"]["veld_m"], spits, z_trottoir)
-    paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"] + rv["voorgevel"]["veld_m"], spits, z_trottoir)
+    paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"] + lv["voorgevel"]["veld_m"], vormen, z_trottoir)
+    paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"] + rv["voorgevel"]["veld_m"], vormen, z_trottoir)
     perronzijde(B, D, G["stramien"])
     for d in G["bouwdeel"]:
         if "volumes" in d:

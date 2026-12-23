@@ -575,22 +575,6 @@ def pinakel(B, x, y, z0, b, h, mat="natuursteen", bol=True):
         B.doos(mat, x - 0.07, y - 0.07, z0 + h - 0.05, x + 0.07, y + 0.07, z0 + h + 0.12)
 
 
-def dakkapel(B, x, y, z, n, b=0.85, h=1.0, diep=1.6, mat="lei", wang="lood"):
-    """Kleine dakkapel met puntdak; (x, y, z) = midden onderkant voorvlak, n = kijkrichting."""
-    st = Stelsel((x, y, 0), n)
-    s = b / 2
-    B.sdoos(st, wang, -s, s, z, z + h, -diep, 0, rug=False)
-    if B.detail >= 1:
-        B.vlak("glas", [st.p(-s + 0.12, z + 0.15, 0.01), st.p(s - 0.12, z + 0.15, 0.01), st.p(s - 0.12, z + h - 0.1, 0.01), st.p(-s + 0.12, z + h - 0.1, 0.01)])
-    o = 0.12
-    top = st.p(0, z + h + b * 0.95, -0.25)
-    c = [st.p(-s - o, z + h, o), st.p(s + o, z + h, o), st.p(s + o, z + h, -diep), st.p(-s - o, z + h, -diep)]
-    for i in range(4):
-        B.vlak(mat, [c[i], c[(i + 1) % 4], top])
-    if B.detail >= 2:
-        B.staaf("gietijzer", top, top + Z * 0.5, 0.02)
-
-
 def toren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, **kw):
     """Een van de drie torens. De opbouw staat in bouwlib/torens/: één bestand per toren, de spits in spits.py.
 

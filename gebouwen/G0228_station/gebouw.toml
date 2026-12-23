@@ -146,10 +146,17 @@ makelaar_m = 1.76
 # Dakkapellen op het voorschild (959-3205) en op het achterschild aan het perron (959-3206, 3204). A.
 dakkapellen_x_m = [-10.13, 10.09]
 dakkapellen_achter_x_m = [-10.26, 10.13]
-# Onderkant, dakrand en plaats van het spits (0,07 m achter het voorvlak) uit GH; GN8177 geeft 0,87 en 2,03 m. A.
-dakkapel = { onder_m = 0.85, hoog_m = 1.22, lijf_m = 0.78, dakje_m = 1.02, raam_m = [0.44, 0.75], as_m = 0.07, ruitjes = true }
-# Ingezwenkt spits: [hoogte, halve breedte] voor een dakje van 1,05 m, gemeten op de grote dakkapel van GH. A.
-dakkapel_spits_m = [[0.0, 0.525], [0.12, 0.41], [0.3, 0.29], [0.48, 0.215], [0.72, 0.15], [0.97, 0.115]]
+# Onderkant en dakrand uit GH; GN8177 geeft 0,87 en 2,03 m. A. as_m: het hart van het spits staat op GH 0,06 m achter het voorvlak, maar
+# op F65727 bij de linker en de rechter dakkapel, van twee kanten gezien, en op GN8177 0,08 m ervoor. De foto's zijn aangehouden. B.
+dakkapel = { onder_m = 0.85, hoog_m = 1.22, lijf_m = 0.78, dakje_m = 1.04, raam_m = [0.47, 0.81], as_m = -0.08, ruitjes = true }
+# F2. De twee uitvoeringen van het spitsdakje, voor alle dakkapellen van het station. Alles boven de dakvoet en bij een dakje van
+# dakje_m breed; bij een andere breedte gaat het hele spits mee. Gemeten op GH (959-3209, 116 px/m). A.
+# spits_m: [hoogte, halve breedte] van het dakje; het laatste stuk is van voren van lood. kegel_m: [halve breedte, hoogte] van de top van de
+# loden kegel erboven. kronen_m: [hoogte van de ring, uitslag, hele hoogte] per kroon van krullen. top_m: punt van de makelaar.
+# De makelaar volgt de foto (F65727 en GN8177, van opzij ook GH): iets lager, met kleinere kronen (GH: uitslag 0,16 tot 0,21 m) en erboven een
+# dunne pen. GH van voren tekent een dikke schacht met de punt op 2,49 m (groot) en 1,84 m (klein). B.
+dakkapel_vorm.groot = { dakje_m = 1.06, spits_m = [[0.0, 0.53], [0.08, 0.465], [0.17, 0.405], [0.31, 0.335], [0.55, 0.24], [0.81, 0.174], [0.97, 0.15]], kegel_m = [0.085, 1.31], kronen_m = [[1.41, 0.155, 0.24], [1.81, 0.115, 0.15]], top_m = 2.21 }
+dakkapel_vorm.klein = { dakje_m = 0.83, spits_m = [[0.0, 0.415], [0.11, 0.337], [0.2, 0.283], [0.34, 0.217], [0.45, 0.17], [0.67, 0.119], [0.8, 0.103]], kegel_m = [0.07, 1.05], kronen_m = [[1.15, 0.165, 0.25]], top_m = 1.82 }
 # Stenen dakkapellen op de zijschilden, op de noklijn van elke kap. Alles gemeten op GH; dikte en voorvlak uit het
 # zijaanzicht op 959-3205 (dat is de "schoorsteen" links op dat blad en op GN8177). A. Banden met GH en HUA 809779. B.
 zijdakkapellen_y_m = [3.68, 11.9]
@@ -184,7 +191,7 @@ stenen_dakkapel.dakje_half_m = 0.81
 dak_zoals_gebouwd = false
 dak_gebouwd.hoogte_nok_m = 18.92
 dak_gebouwd.kapnok_x_m = 13.75
-dak_gebouwd.dakkapellen_x_m = [-10.4, 10.13]
+dak_gebouwd.dakkapellen_x_m = [-10.4, 10.3]
 dak_gebouwd.dakkapel.onder_m = 0.87
 dak_gebouwd.dakkapel.hoog_m = 1.16
 dak_gebouwd.dakkapel.dakje_m = 1.1
@@ -296,8 +303,8 @@ dwarsgoot_achter_m = 0.55
 # Dakkapellen op elk vlak van het dwarsdak. Hoogten boven de goot van de middenbouw, alles uit GH. Voor de plaats geeft
 # 3204 y 10,6 / 5,9 / 1,2 en 8,6; de luchtfoto HUA 809779 (nagemeten: 9,9 / 5,6 / 1,5 en 8,0) geeft GH gelijk. A.
 dwarsdakkapellen = [
-  { y_m = [1.28, 5.7, 9.8], onder_m = 5.9, hoog_m = 1.0, lijf_m = 0.58, dakje_m = 0.79, raam_m = [0.27, 0.6], as_m = 0.07 },
-  { y_m = [7.8], onder_m = 3.0, hoog_m = 1.26, lijf_m = 0.77, dakje_m = 1.05, raam_m = [0.47, 0.81], as_m = 0.07, ruitjes = true },
+  { y_m = [1.28, 5.7, 9.8], onder_m = 5.9, hoog_m = 1.0, lijf_m = 0.6, dakje_m = 0.83, raam_m = [0.29, 0.6], as_m = -0.08, vorm = "klein" },
+  { y_m = [7.8], onder_m = 3.0, hoog_m = 1.26, lijf_m = 0.77, dakje_m = 1.05, raam_m = [0.47, 0.81], as_m = -0.08, ruitjes = true },
 ]
 raamassen_m = [-3.3, 0.0, 3.3]
 raam_breedte_m = 2.25
@@ -801,7 +808,7 @@ dakkapellen_perron_x_m = [-39.4, -23.05]
 # Vorm uit GH, venster uit GN8177. Aan het plein staat het voorvlak op de voet van het dak, met een borstwering van
 # leien tot de goot (959-3204, GN8177, GN8178). GN8177 en HUA 809779 kruisen elkaar daar op z 8,5 m, gelijk aan 959-3205 (8,49 m);
 # GH tekent 8,27 m. Aan het perron geven GH en 959-3206 allebei 8,27 m, recht op het dakvlak. A, het voorvlak B.
-dakkapel = { onder_m = 8.5, onder_perron_m = 8.27, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06 }
+dakkapel = { onder_m = 8.45, onder_perron_m = 8.27, hoog_m = 1.05, lijf_m = 0.66, dakje_m = 0.93, raam_m = [0.4, 0.74], as_m = 0.06 }
 # Ontluchtingspijpen: x, y, onder, boven, straal en straal van het kapje. Gekruist uit GN8177 en HUA 809779. B.
 dakpijpen = [[-19.95, 7.45, 11.5, 13.1, 0.055], [-19.08, 7.5, 11.5, 12.4, 0.1, 0.16]]
 # Open markiezen op F33007 en F33035 (jaren dertig). Plaats B, maten C.
@@ -894,7 +901,7 @@ boogvelden = ["ruit", "schuin", "fijn", "ruit", "keper", "blokken", "schuin", "s
 knikkam_m = [0.4, 0.3, 0.26]
 # Dakkapellen aan het plein uit 959-3205; GN8177 met HUA 809779 geeft 21,5 / 26,3 / 33,1 / 38,2 / 43,0. 959-3205 tekent ze
 # 0,3 tot 0,5 m hoger dan op de linkervleugel, de foto's geven dezelfde 8,5 m. Aan het perron uit 959-3204 en 959-3206. A.
-dakkapel = { onder_m = 8.5, onder_perron_m = 8.27, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06 }
+dakkapel = { onder_m = 8.45, onder_perron_m = 8.27, hoog_m = 1.05, lijf_m = 0.66, dakje_m = 0.93, raam_m = [0.4, 0.74], as_m = 0.06 }
 dakkapellen_x_m = [21.45, 26.4, 33.2, 38.05, 42.8]
 dakkapellen_perron_x_m = [23.2, 36.4]
 # Opgetrokken markiezen op GN8177. Plaats en hoogte A, vouwen C.
@@ -962,8 +969,8 @@ eind_verdieping = ["blind", true, "blind"]
 # Dakkapellen: breedte en raam 959-3207, hoogte 3207 en 3205, voorsprong uit het dak 3205 (bevestigd op 3208). B.
 # De grote staat alleen aan de zuidkant, de kleine aan beide kanten (3204, 3205). diepte_m: hart achter de voorgevel, aan de
 # vrije eindgevel ("eind") en aan de kant van de vleugel.
-dakkapel_groot = { diepte_m = { eind = [7.5] }, onder_m = 12.69, hoog_m = 1.22, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
-dakkapel_klein = { diepte_m = { eind = [5.25, 9.9], vleugel = [5.25, 9.9] }, onder_m = 15.28, hoog_m = 0.98, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15 }
+dakkapel_groot = { diepte_m = { eind = [7.5] }, onder_m = 12.69, hoog_m = 1.26, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
+dakkapel_klein = { diepte_m = { eind = [5.25, 9.9], vleugel = [5.25, 9.9] }, onder_m = 15.28, hoog_m = 1.04, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15, vorm = "klein" }
 traveeen_voor = 3
 traveeen_zij = 3
 # Alleen nog voor het glazen front in de wachtkamer (interieur_inrichting.py); de gevels staan in [bouwdeel.vensters].
@@ -1215,8 +1222,8 @@ eind_verdieping = [false, false, "blind"]
 # A8.5. Dakkapellen: vorm, maat en hoogte als zuid. Aan de torenkant alleen een grote (3207, 3204; HUA 161887 toont er een). B.
 # Aan de vleugelkant tekent 959-3208 de grote op 7,45 en de kleine op 5,1 en 9,8 m. HUA 809779 en GN8177 geven samen 8,0,
 # 5,0 en 10,7 m (0,2 tot 0,3 m nauwkeurig): twee van de drie zijn anders uitgevoerd dan getekend. De foto's zijn aangehouden. B.
-dakkapel_groot = { diepte_m = { eind = [8.5], vleugel = [8.0] }, onder_m = 12.69, hoog_m = 1.22, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
-dakkapel_klein = { diepte_m = { vleugel = [5.0, 10.7] }, onder_m = 15.28, hoog_m = 0.98, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15 }
+dakkapel_groot = { diepte_m = { eind = [8.5], vleugel = [8.0] }, onder_m = 12.69, hoog_m = 1.26, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
+dakkapel_klein = { diepte_m = { vleugel = [5.0, 10.7] }, onder_m = 15.28, hoog_m = 1.04, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15, vorm = "klein" }
 # Twee dakramen weerszijden van de hoge schoorsteen, niet op de tekeningen: HUA 809779 en GN8177 (B). Het aantal roeden: C.
 dakraam = { diepte_m = { vleugel = [2.3, 5.55] }, onder_m = 12.35, breedte_m = 0.95, lengte_m = 0.95, kozijn_m = 0.1, roeden = 3 }
 traveeen_voor = 3
