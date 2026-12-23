@@ -1762,7 +1762,7 @@ personen = { onder_m = 0.50, y_m = [28.47, 36.95], eerste_m = 29.20, veld_m = 0.
 bagage = { onder_m = 0.50, y_m = [18.99, 36.95], eerste_m = 20.86, veld_m = 0.667, aantal = 24, raveel_x_m = [7.68, 9.77], rand_m = [0.20, -3.72] }      # rand_m: versnijding langs beide wanden, breedte en bovenkant
 # De latei boven de ingang is een hardstenen balk van twee stenen met een afgeschuinde onderkant; daaronder ligt een ijzeren U-balk (3220 LL en MM).
 latei = { boven_m = 1.047, steen_m = 0.77, onder_m = 0.50, terug_m = [0.03, 0.09], schuin_m = 0.035, schuin_van_m = [-0.40, 4.22], voeg_m = 1.99, diep_m = 0.41 }
-spoor = { onder_m = -1.72, y_m = [37.45, 49.53], steen_m = [36.61, 37.45, -1.53] }     # steen_m: onder de perronmuur (3220 MM, stippellijn); verder onder de sporen C
+spoor = { onder_m = -1.72, y_m = [37.45, 49.53], steen_m = [36.61, 37.45, -1.53], bagage_tot_x_m = 9.00 }     # steen_m: onder de perronmuur (3220 MM, stippellijn); bagage_tot_x_m: 3217 tekent de bagagetunnel onder de sporen 3,50 m breed (B); verder onder de sporen C
 
 [bouwdeel.tunnel.vloer]            # y, hoogte; 3220 MM: 8,08 m van ÷2,85 naar ÷3,82
 tunnel_m = [[24.08, -2.85], [28.50, -2.85], [36.58, -3.82], [49.53, -3.82]]

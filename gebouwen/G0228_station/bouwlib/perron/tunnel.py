@@ -136,7 +136,9 @@ class Tunnel:
                 x = put[0] + (put[1] - put[0]) * i / 7
                 K.doos(x - 0.012, x + 0.012, put[2] + 0.03, put[3] - 0.03, 0.004, 0.012)
         (x0, x1), h, y0 = d["x_bagage_m"], z(d["vloer"]["bagage_h_m"]), d["lift"]["y_m"][0]
-        B.vlak(steen, [(x0, y0, h), (x1, y0, h), (x1, lijn[-1][0], h), (x0, lijn[-1][0], h)])
+        smal, ya, yb = d["plafond"]["spoor"]["bagage_tot_x_m"], d["licht"]["achter_y_m"], lijn[-1][0]      # onder de sporen smaller (3217)
+        B.vlak(steen, [(x0, y0, h), (x1, y0, h), (x1, ya, h), (x0, ya, h)])
+        B.vlak(steen, [(x0, ya, h), (smal, ya, h), (smal, yb, h), (x0, yb, h)])
 
     # --- wanden ---------------------------------------------------------------------------------------------------------
 
@@ -642,8 +644,8 @@ class Tunnel:
             W.vlak([(q0, k0, 0), (q1, k0, 0), (q1, k1, 0), (q0, k1, 0)], "baksteen")
         self.kader("y", x1, -1).vlak([(y0, voet, 0), (licht, voet, 0), (licht, boven, 0), (y0, boven, 0)], "baksteen")
         self.kader("x", y0, 1).vlak([(x0, voet, 0), (x1, voet, 0), (x1, boven, 0), (x0, boven, 0)], "baksteen")
-        (rb, rh), einde = p["rand_m"], d["plafond"]["spoor"]["y_m"][1]      # de versnijding onder langs de wanden
-        for V, q0, q1 in ((W, y0, g0), (W, g1, einde), (self.kader("y", x1, -1), y0, einde)):
+        (rb, rh), einde, smal = p["rand_m"], d["plafond"]["spoor"]["y_m"][1], d["plafond"]["spoor"]["bagage_tot_x_m"]      # de versnijding onder langs de wanden
+        for V, q0, q1 in ((W, y0, g0), (W, g1, einde), (self.kader("y", x1, -1), y0, licht), (self.kader("y", smal, -1), licht, einde)):
             V.plaat([(q0, voet), (q1, voet), (q1, rh), (q0, rh)], 0.0, rb, "baksteen", achter=False)
         K = Kader(B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "hardsteen")
         ly0, ly1 = L["y_m"]
@@ -738,7 +740,9 @@ class Tunnel:
         d = self.d
         s, ya = d["plafond"]["spoor"], d["licht"]["achter_y_m"]
         (y0, y1), h, (s0, s1, sh) = s["y_m"], s["onder_m"], s["steen_m"]
-        for x0, x1, voet in ((d["x_personen_m"], d["x_tussen_m"], self.tunnel(y1)), (*d["x_bagage_m"], d["vloer"]["bagage_h_m"])):
+        (b0, b1), smal, vloer = d["x_bagage_m"], s["bagage_tot_x_m"], d["vloer"]["bagage_h_m"]
+        self.kader("x", ya, -1).vlak([(smal, vloer, 0), (b1, vloer, 0), (b1, sh, 0), (smal, sh, 0)], "baksteen")       # hier wordt de bagagetunnel smaller
+        for x0, x1, voet in ((d["x_personen_m"], d["x_tussen_m"], self.tunnel(y1)), (b0, smal, vloer)):
             P = Kader(self.B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "baksteen")
             P.plaat([(s0, h), (s1, h), (s1, sh), (s0, sh)], x0, x1, "hardsteen", voor=False, achter=False)      # de steen onder de perronmuur
             P.vlak([(y0, h, x0), (y0, h, x1), (y1, h, x1), (y1, h, x0)][::-1])

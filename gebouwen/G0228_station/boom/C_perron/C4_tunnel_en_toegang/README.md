@@ -38,7 +38,7 @@ tweede, bredere tunnel voor de bagage, met een liftopening in het perron.
 | Breedte tussen de tegels | 4,00 m (y 24,07 tot 28,07), voorbij de overdekking 4,18 m | 3219 | A |
 | Trap | 4,20 m breed, y 18,99 tot 23,19 | 3219, 3220 LL | A |
 | Personentunnel | 5,00 m breed, x −0,50 tot 4,50 | 3219, 3220 HH | A |
-| Bagagetunnel | 6,50 m breed, x 5,50 tot 12,00 | 3219 | A |
+| Bagagetunnel | 6,50 m breed, x 5,50 tot 12,00; onder de sporen (vanaf y 36,66) 3,50 m, x 5,50 tot 9,00 | 3219; 3217 | A; B |
 | Dekplaat | bovenkant +1,22; 0,173 m dik | 3219 CC-EE (1:20) | A |
 | Vloer van het perron eromheen | +1,15; boven de overdekking +1,194 | 3219, 3220 | A |
 | Vloer tunnel | ÷2,85 onder de hal, dan over 8,08 m dalend naar ÷3,82 | 3220 MM | A |
@@ -84,4 +84,3 @@ liftopening staan er. Onder de sporen lopen beide tunnels door tot de rand van h
 
 - Welke reclame en affiches hingen er in 1935-1939? Het Driessen-bord van 1918-1923 is een optie, nagetekend en niet als foto.
 - 959-3195 noemt één raam "In den Tunneltoegang" van 2,525 x 1,255 m. Op 3219 en 3220 is er geen plek voor te vinden; niet gebouwd.
-- 3217 versmalt de bagagetunnel bij y ca. 36,6 tot x 8,97; 3219 loopt daar niet door. Nakijken bij C5.

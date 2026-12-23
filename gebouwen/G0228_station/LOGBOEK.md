@@ -1987,3 +1987,42 @@ ballast ligt op ÷0,32 in plaats van ÷0,13. `hulp/perron_scans.toml` kreeg vijf
 **Grootte.** De sporen tellen 33.127 unieke driehoeken, met een budget van 30.000: 30.381 vast, en een spoorvak (1.132, 101 keer),
 een waterkraan (1.440, drie keer) en een wissellantaarn (174, dertien keer) als instantie. Het webmodel telt nu ongeveer 271.400
 driehoeken; na #32 waren het er 279.300. Dat is nog boven de grens van 200.000; op `main` waren het er 249.827.
+
+### #34 · Tunnel en toegang (Claude Code, 23-12-2026)
+
+De tunneltoegang ontbrak. Nu ligt er een open bak van 43,29 m langs kolomrij 1, met helling, zijtrap, trap, tegelwanden en een hek
+eromheen, en lopen de personentunnel en de bagagetunnel onder de sporen door tot het middenperron.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Helling | "helling met trappen" | 12 cm per meter, met twee vlakke stukken van 3,00 m op ÷0,425 en ÷1,725; het getrapte profiel op AB is de plint | 3219 AB, 3220 KK | A |
+| Zijtrap | open vraag | x −28,17 tot −25,17, 9 optreden, komt uit op het eerste vlakke stuk | 3220 FF | A |
+| Grote trap | - | 10 en 9 optreden met een bordes op ÷0,56, dan vier treden haaks naar ÷2,85 | 3220 LL, MM | A |
+| Dekplaat | +1,194 | +1,22, 0,173 m dik; +1,194 is de vloer boven de overdekking | 3219 CC-EE | A |
+| Hek | "cirkels en spitsbogen, 0,7 m" | 1,12 m hoog, smeedijzer: halve ringen en schuine strippen om een rechthoek | 959-3200, ware grootte | A |
+| Postamenten met makelaar | om de 10 m | de kolommen van rij 1, afgebroken getekend | 3219 AB, DD | A |
+| Tegels | ruitpatroon, of ramen | witte tegels, diagonaal 0,2195 m, met een rij langs de randen | 3220 DD, 154648 | A; kleur C |
+| Gegoten ramen | in de wanden | in de perronmuur boven de tunnels | 959-3195, 3220 MM | A |
+| Bagagetunnel | - | x 5,50 tot 12,00, onder de sporen tot 9,00; hekdeur en glasraam in de tussenmuur, liftopening 6,43 x 1,85 m | 3217, 3219, 959-3198 | A; plateau C |
+
+**Toets.** 23 uitsneden van 3219, 3220, 3195, 3198 en 3224-1 met het model eroverheen. Restfout van de paspunten: 1 tot 4 mm op de
+bladen 1:20 en groter, 3 tot 22 mm op 1:50 en 1:100, 34 mm op de plattegrond (het papier is daar vervormd). Het hek is los naast
+959-3200 gelegd, op ware grootte: binnen 1 mm, met de klinkbouten, de gevorkte voet en het profiel van de leuning. Het tegelpatroon is
+gerenderd en over DD, FF en MM gelegd: de ruiten vallen op DD (1:20) samen. Op MM (1:50) schuiven ze naar links een halve ruit weg,
+daar is met de hand gerasterd. Op F65728 (1894) en 154648 (1918-1923) vallen hek, dekplaten, trappen en kap op de foto; de camera's
+zijn met punten op de tunneltoegang geijkt.
+
+**Foto tegen tekening.** De landkant van de grote trap ligt op 154648 0,13 tot 0,16 m dichter bij de gevel dan op 3219; de tekening is
+aangehouden. De leuning loopt op de foto en op de plattegrond met een halve bocht door in het hek, LL en BA tekenen een recht eind; de
+foto is aangehouden. De lichtkap tussen spoor 2 en 3 (3217) staat op luchtfoto 809779 niet meer: daar ligt ballast. Hij is niet
+gebouwd.
+
+**Afwijkingen en open punten.** Aanname (C): klinkers op de helling, tegels en plint onder de sporen, bakstenen wanden in de
+bagagetunnel, het plateau van de lift, de kleur van de tegels en de overgang tussen de vloer op +1,15 en +1,194. De vakken van het hek
+zijn geteld, niet gemeten. Het raam "In den Tunneltoegang" op 959-3195 heeft geen plek op 3219 of 3220. Reclame, affiches en borden
+zijn niet gebouwd: ze zijn van 1918-1923, niet van het peiljaar. Bij kolom −35 is de uitbouw van de dekplaat weggelaten; de
+plattegrond tekent hem, AB en DD niet.
+
+**Andere bestanden.** Nieuw: `hek.py` en `hekdeur.py`. `perron.py`: opening in vloer en perronmuur. `plein.py`: geen grond meer boven
+de bak en de tunnels, die sloot hem af. `materialen.py`: wandtegels en klinkers op de helling. `ijkpunten.py`, `over_scan.py`,
+`perron_scans.toml`: toets. `gebouw.toml`: maten en twee geijkte camera's.
