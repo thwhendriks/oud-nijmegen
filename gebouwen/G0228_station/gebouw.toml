@@ -781,36 +781,25 @@ grof = [                       # webmodel: halve breedte, diepte, h
   [0.172, 0.437, 5.224], [0.166, 0.408, 5.086], [0.140, 0.330, 5.080], [0.180, 0.250, 4.880], [0.164, 0.248, 4.650], [0.140, 0.212, 4.573], [0.050, 0.076, 4.446],
 ]
 
-# Lampen in de hal (C1.7). Geen tekening. Met de geijkte camera van HUA 154648 (1918-1923) hangen er twee: bij x ca. 5 en 45, met
-# niets ertussen: om de vier spanten (40 m). De derde bij x -35 volgt dat ritme (C). In 1894 (RAN F65728) hingen er meer, met kleinere
-# bollen: bij x ca. -45, -35, -12 en 7. De plek in de breedte volgt uit de aanname dat ze aan een spant hangen; de hoogte is per lamp
-# gemeten, want ze gingen op en neer aan een draad. Plaats en vorm B, draad en haak C. Voor 1935-1939 is geen foto: in 1944 (RAN GN166) hangt er een vlakke
-# geëmailleerde kap aan een stang. Zet soort op "kap" voor die lamp; maten daarvan zijn een schatting (C, beschadigde hal).
+# Lampen onder de hoge kap (C1.7): dezelfde booglamp als in de stationshal. Vorm en maten staan in interieur.toml, [lampen]. Op HUA 154648
+# (1918-1923) zijn het draadnet over de bol, de rand, de bus en de twee kabellussen te zien. Geen tekening. Met de geijkte camera van die
+# foto hangen er twee: bij x ca. 5 en 45, met niets ertussen: om de vier spanten (40 m). De derde bij x -35 volgt dat ritme (C). In 1894
+# (RAN F65728) hingen er meer, met kleinere bollen: bij x ca. -45, -35, -12 en 7. De plek in de breedte volgt uit de aanname dat ze aan een
+# spant hangen; de hoogte is per lamp gemeten, want ze gingen op en neer. Plaats B, ophanging aan het spant C.
 [bouwdeel.kappen.lamp]
-soort = "bol"
 naast_spant_m = 0.10           # naast de trekstang, die in het vlak van het spant ligt
 plaats_m = [[-35.0, 21.83, 6.20], [5.0, 21.33, 6.21], [45.0, 21.57, 7.02]]    # x, y, hart van de bol boven peil
-bronnen = ["HUAbeeldbank-154648", "F65728", "F45949", "GN166"]
+draad_m = 0.012                # van het katrolblok boven de lamp naar het spant (C)
+# De twee kabels vanaf het hart van de bol: x, y, h, van de isolator omlaag, door de lus en terug naar de rand. y en h onder de bol zijn
+# nagetrokken van HUA 154648 op de schaal van de bol (B); x, de bodem van de linker lus en het deel achter de bol zijn aangenomen (C).
+kabels_m = [
+  [[0.0, 0.285, 0.93], [0.02, 0.28, 0.22], [0.04, 0.25, -0.35], [0.04, 0.22, -0.90], [0.04, 0.30, -1.20], [0.04, 0.385, -1.50], [0.03, 0.395, -1.67],
+   [0.02, 0.35, -1.82], [0.0, 0.27, -1.91], [-0.01, 0.18, -1.91], [-0.03, 0.10, -1.82], [-0.03, 0.065, -1.68], [-0.04, 0.13, -1.25], [-0.05, 0.19, -0.82], [-0.06, 0.20, -0.42], [-0.08, 0.205, -0.05], [-0.11, 0.17, 0.22]],
+  [[0.0, -0.285, 0.93], [-0.03, -0.28, 0.22], [-0.05, -0.26, -0.35], [-0.05, -0.255, -0.71], [-0.05, -0.235, -1.03], [-0.05, -0.19, -1.31], [-0.05, -0.128, -1.65],
+   [-0.05, -0.142, -1.76], [-0.06, -0.168, -1.82], [-0.07, -0.202, -1.82], [-0.08, -0.232, -1.76], [-0.08, -0.245, -1.67], [-0.09, -0.225, -1.54], [-0.12, -0.17, -1.14], [-0.15, -0.15, -0.71], [-0.17, -0.15, -0.15], [-0.15, -0.155, 0.22]],
+]
+bronnen = ["HUAbeeldbank-154648", "F65728", "F45949", "F65729", "F65730"]
 betrouwbaarheid = "B"
-
-[bouwdeel.kappen.lamp.bol]     # HUA 154648: bol 47 px, schijf 54 px, huis 7 px breed en 53 px hoog; r en z vanaf het hart van de bol
-top_m = 0.71
-draad_m = 0.012
-delen = [
-  { mat = "gietijzer", rz = [[0, 0.715], [0.022, 0.715], [0.032, 0.70], [0.032, 0.335], [0.052, 0.325], [0.052, 0.275], [0.044, 0.265], [0.044, 0.225]], web = [[0, 0.715], [0.035, 0.70], [0.035, 0.22]] },
-  { mat = "gietijzer", rz = [[0.044, 0.238], [0.205, 0.226], [0.235, 0.214], [0.235, 0.206], [0.060, 0.206]], web = [[0.035, 0.235], [0.235, 0.21], [0.05, 0.205]] },
-  { mat = "lamp", rz = [[0.0787, 0.1993], [0.1174, 0.1782], [0.1511, 0.1494], [0.1781, 0.1139], [0.1973, 0.0735], [0.208, 0.0299], [0.2095, -0.015], [0.2019, -0.0593], [0.1854, -0.1009], [0.1609, -0.1382], [0.1293, -0.1694], [0.0921, -0.1932]], web = [[0.0787, 0.1993], [0.1781, 0.1139], [0.208, 0.0299], [0.2019, -0.0593], [0.1609, -0.1382], [0, -0.1932]] },
-  { mat = "gietijzer", klein = true, rz = [[0.0921, -0.1892], [0.1041, -0.1932], [0.1001, -0.2052], [0.012, -0.2092], [0, -0.2232]] },
-]
-
-[bouwdeel.kappen.lamp.kap]     # RAN GN166: kap 565, hals en huls 155 breed op de uitsnede; breedte van de kap aangenomen op 0,55 m (C)
-top_m = 0.10
-draad_m = 0.030
-delen = [
-  { mat = "gietijzer", rz = [[0, 0.10], [0.028, 0.10], [0.034, 0.07], [0.060, 0.055], [0.080, 0.045]] },
-  { mat = "lamp", open = true, rz = [[0.080, 0.045], [0.150, 0.030], [0.230, 0.005], [0.275, -0.020]], web = [[0.03, 0.05], [0.275, -0.02]] },
-  { mat = "lamp", rz = [[0.040, 0.030], [0.060, -0.020], [0.070, -0.060], [0.055, -0.105], [0, -0.125]], web = [[0.05, 0.03], [0.07, -0.06], [0, -0.125]] },
-]
 
 # Muurpijler onder elk spant: 446 mm breed, 110 mm voor de gevel, met lagen baksteen en natuursteen (scan 19, FF).
 [bouwdeel.kappen.muurpijler]

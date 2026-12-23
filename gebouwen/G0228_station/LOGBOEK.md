@@ -2507,3 +2507,21 @@ voegt er 3.679 aan toe.
 **Reparatie bij het samenvoegen (review-agent, 23-12-2026).** De vloer van de hal loopt nu ook onder de gevel van het douanegebouw door, zoals bij het
 bestelgoederengebouw. De deuren liggen daar iets terug, en tussen de vloer en de dorpels zat een kier van ongeveer 10 cm. In de open doorgang van beide
 gevels lag de bakstenen drempel op precies dezelfde hoogte als de perronvloer; hij ligt nu 2 cm lager, gelijk met de vloer van het portaal erachter.
+
+### #27 en #34 · Twee besluiten: de lamp uit de hal, geen reclamebord (Claude Code, 24-12-2026)
+
+De gebruiker koos op 23-12-2026 uit beelden met de mogelijkheden naast elkaar.
+
+| Vraag | Besluit | In het model |
+|---|---|---|
+| Lampen onder de hoge kap (#27, C1.7) | dezelfde bol als in de stationshal | drie booglampen uit de code van de hal: bol met draadnet, bronzen dop en rand, stalen bus, dwarsstang met isolatoren, twee kabellussen |
+| Reclamebord van Driessen boven de trap (#34, WC6) | niet plaatsen | ongewijzigd; het bord stond niet in het model |
+
+**Toets.** Op HUA 154648 (1918-1923) meet de lamp in de perronhal bol 0,42 en rand 0,47 m; de lamp in de hal, gemeten op F65729 en F65730, 0,405 en
+0,47 m. Bol, net, rand en de twee lussen vallen op de foto. Boven de bus is op de foto geen dwarsstang te onderscheiden, en de bus lijkt er smaller: dat
+deel volgt de lamp in de hal (C). De lampen in de hal zelf zijn niet veranderd: voor en na zijn alle 4.756 vlakken gelijk.
+
+**Andere bestanden.** `interieur_bogen.py`: het lamplichaam en de isolator zijn eigen functies, zodat hal en perron dezelfde code gebruiken.
+`interieur_materialen.py` en `materialen.py`: de stoffen van de lamp, ook buiten. De vlakke kap van 1944 zit niet meer als keuze in `gebouw.toml`.
+
+**Grootte.** Een lamp telt 3.010 driehoeken (was 1.600), als één gedeelde vorm; in het webmodel 120.
