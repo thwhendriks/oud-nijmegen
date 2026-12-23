@@ -113,10 +113,13 @@ def _versiering(B, s, a, g, v, onder, rollaag=True):
         return
     half, kruin = g["b"] / 2, g["zg"] + g["pijl"]
     hoog, breed = v["aanzet_m"]
-    dhoog, dbreed = v["dorpelblok_m"]
+    dhoog, dbreed = v.get("dorpelblok_m", (0, 0))
     for k in (-1, 1):
         for z0, z1, w in ((g["band"], g["band"] + hoog, breed), (onder, onder + dhoog, dbreed)):
-            _blok(B, s, a, *sorted((k * half, k * (half + w))), z0, z1, 0.03)
+            if w:
+                _blok(B, s, a, *sorted((k * half, k * (half + w))), z0, z1, 0.03)
+    if "sluitsteen_m" not in v:
+        return
     # sluitsteen: van onder smaller dan van boven
     shoog, sbreed = v["sluitsteen_m"]
     u0, u1, d = sbreed * 0.38, sbreed / 2, a + 0.035
@@ -519,9 +522,10 @@ def bekroning(B, cx, cy, r, z_goot, z_top, k, achtkant=True):
     # vier haken onder de hals
     for i in range(4):
         a = i * math.pi / 2
-        b = kegel(ze)
+        zz = k.get("haken_m", ze)
+        b = kegel(zz)
         pts = [(b - .03, .02), (b + .02, -.05), (b + .06, -.08), (b + .095, -.05), (b + .095, .01), (b + .07, .05), (b + .085, .08)]
-        pts = [(cx + d * math.cos(a), cy + d * math.sin(a), ze + z) for d, z in (pts if fijn_ else pts[1:6:2])]
+        pts = [(cx + d * math.cos(a), cy + d * math.sin(a), zz + z) for d, z in (pts if fijn_ else pts[1:6:2])]
         _lijn(B, ij, pts, .013, 4 if fijn_ else 3)
 
     # krans: staande hoepels met punten naar buiten

@@ -918,7 +918,6 @@ schoorstenen = [
 ]
 # A8.4. Lisenen met verdiepte velden, als het zuidelijke hoekgebouw. De tweede liseen is de muur achter de trapuitbouw (issue 59). B.
 eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.08], [3.18, 6.98, 0.13, 11.08], [10.32, 10.89, 0.13, 11.08], [14.27, 14.9, 0.13, 11.08]], dicht = [[0.24, 14.9, 0.13, 11.08, 12.0]], waterslag_m = [0.79, 0.97, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.98, schouder_m = 1.17, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [3.03, 14.11], dik_m = 0.13, hart_m = 0.12, bak_breedte_m = 0.4, bak_hoogte_m = [10.63, 10.98], boven_m = 11.3 } }
-toren = { x_m = 54.3, y_m = 5.5, straal_m = 1.55, hoogte_kraag_m = 16.3, hoogte_goot_m = 17.2, hoogte_spits_m = 23.6, hoogte_top_m = 27.0 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3204", "HUA 959-3208", "HUAbeeldbank-809779", "HUAbeeldbank-161887", "GN8177", "F65726"]
 methode = """
 Afgeleid uit de schaal, als het zuidelijke hoekgebouw. De plaats van dakkapellen, dakramen en schoorstenen aan de kant van de
@@ -1010,6 +1009,103 @@ aanzet_m = [10.06, 10.34, 0.26]
 voetblok_m = [6.34, 6.53, 0.2]
 drielicht = { hart_m = 0.53, zij_m = [0.38, 10.03, 0.12], midden_m = [0.4, 10.2, 0.14], onder_m = 9.07, dorpel_m = [8.9, 9.0], dorpel_uit_m = 0.05, ring_m = 0.08, blokken_m = [[9.0, 9.14], [9.81, 10.0]], diepte_m = 0.15 }
 nissen = { hart_m = 0.4, breedte_m = 0.6, onder_m = 6.62, geboorte_m = 8.59, boog_m = 0.12, ring_m = 0.1, diep_m = 0.12, venster = { breedte_m = 0.42, onder_m = 7.11, geboorte_m = 8.43, boog_m = 0.08, ring_m = 0.1, diepte_m = 0.1, glas_m = [7.65, 8.32] } }
+
+# A8.2. Toren halverwege de eindgevel, hetzelfde ontwerp als de zuidtoren: beneden een vierkante uitbouw om de spiltrap, vanaf de
+# lijst een achtkant, boven de goot rond. 959-3203, 3204, 3205, 3206, 3207 en 3208 zijn het daarover eens; F65726 (1893-1894) laat
+# het zo zien. Hoogten: 959-3207 en 3205, gemeten ten opzichte van de speklagen ernaast, want beide bladen lopen naar boven iets uit
+# de maat (tot 0,1 m). A.
+[bouwdeel.toren]
+x_m = 54.52                # voorvlak 1,38 m voor de liseen (3203, 3208) min de straal: 54,51; as van de spits op F65726 54,54. A.
+y_m = 5.69                 # hart van uitbouw en vensters: 3207 5,69 tot 5,70, 3203 5,68. A.
+straal_m = 1.67            # uitbouw 3,36 (3207), 3,39 (3204) en 3,41 m breed (3203); voorvlak achtkant 1,41 m breed (3207). A.
+straal_boven_m = 1.54      # rond deel: 3204 1,51, 3208 1,48, 3205 1,57; F65726 past op 1,55. A.
+hoogte_kraag_m = 10.83     # voet van de overgang van achtkant naar rond, in lijn met de zuidtoren (3205, 3207). A.
+# Dakvoet en spits: maten van F65726, met een camera die op de speklagen van deze toren is geijkt. Dakvoet 15,9 m, rechte lijn naar
+# 23,85 m; het profiel (overstek, inzwenking) past op 1 tot 1,5 pixel (2 tot 3 cm) en staat in torens/spits.py. Boven 17,5 m is dat de
+# getekende spits: 3205 geeft 23,85 en 3207 23,6 m, en de halve breedte verschilt hoogstens 0,04 m. De voet is iets anders gebouwd:
+# de rand ligt op beide bladen op 16,0 m en zwenkt daar 0,1 m verder uit. A.
+hoogte_goot_m = 15.9
+hoogte_spits_m = 23.86
+hoogte_top_m = 26.8        # op F65726 is de punt verbleekt; als de zuidtoren. 3205 tekent 26,5 m. B.
+
+# Uitbouw: vierkant blok dat 1,38 m uit de gevel steekt. Vensters per kant (O = voorvlak, Z = plein, N = perron): u vanaf de as, naar
+# rechts voor wie ervoor staat; breedte buiten en binnen de terugsprong; tot_m: hoogte waarop de muur boven dit venster begint.
+# - O, twee: een lichtspleet en een smal venster (3207). A.
+# - Z: 3205 tekent het venster met weggekraste lijnen eronder; op F65726 is de muur hier nog dicht. Het is dus later gemaakt, op zijn
+#   laatst bij de bijwerking van het blad in september 1926, en hoort bij het peiljaar. A.
+# - N: 3203 en 3208 tekenen dezelfde lichtspleet als in het voorvlak, 3206 niet. B.
+# De roede staat op 3205. Diepten B.
+[bouwdeel.toren.uitbouw]
+gevel_x_m = 54.8           # voorkant van de liseen waar de uitbouw tegenaan staat
+boven_m = 6.44
+onderband_m = [6.04, 6.23]
+vensters = [
+  { kant = "O", u_m = 0.0, onder_m = 1.85, dorpel_m = 1.93, geboorte_m = 2.64, boog_m = 0.0, breedte_m = [0.34, 0.24], latei_m = 0.08, sprong_m = 0.08, diep_m = 0.2, roede_m = 1.0, tot_m = 3.2 },
+  { kant = "O", u_m = 0.0, onder_m = 4.09, dorpel_m = 4.23, geboorte_m = 5.59, boog_m = 0.1, breedte_m = [0.5, 0.35], aanzet_onder_m = 5.41, aanzet_m = [0.23, 0.145], dorpelblok_m = [0.22, 0.1], sluitsteen_m = [0.12, 0.15], rollaag_m = 0.12, sprong_m = 0.1, diep_m = 0.22, roede_m = 0.7 },
+  { kant = "Z", u_m = 0.97, onder_m = 4.4, dorpel_m = 4.57, geboorte_m = 5.8, boog_m = 0.19, breedte_m = [0.55, 0.41], aanzet_onder_m = 5.66, aanzet_m = [0.22, 0.185], dorpelblok_m = [0.28, 0.18], dorpelblok_onder_m = 4.31, sprong_m = 0.1, diep_m = 0.22, roede_m = 0.67 },
+  { kant = "N", u_m = -0.7, onder_m = 1.85, dorpel_m = 1.93, geboorte_m = 2.64, boog_m = 0.0, breedte_m = [0.34, 0.24], latei_m = 0.08, sprong_m = 0.08, diep_m = 0.2, roede_m = 1.0 },
+]
+
+# Achtkant: op beide hoeken van de uitbouw een gemetselde halve piramide met een lichte knop (3205, 3206, 3207 en F65726). A.
+[bouwdeel.toren.achtkant]
+afzaat_top_m = 8.1
+knop_m = [7.96, 8.38]
+
+# Overgang: als de zuidtoren (3205, 3207: lijst 10,78 tot 11,0 m, knoppen 11,75 tot 12,02 m). De boogjes op 3207 zijn de snijlijn van
+# de ronde muur met de gemetselde schuinte. A; de knoppen B.
+[bouwdeel.toren.overgang]
+lijst_m = [10.83, 10.98, 0.04]
+ribtop_m = 11.75
+knop_m = 11.98
+
+# Vensters: een in het voorvlak van de achtkant (3207), drie op de assen van de klokverdieping en twee nissen ertussen (3204, 3205,
+# 3207). A; diepten B. Roeden: in de achtkant als de zuidtoren (C), boven een halverwege (F65726, 13,69 m).
+[bouwdeel.toren.venster]
+breedte_m = [0.56, 0.38]
+boog_m = 0.21
+sprong_m = 0.10
+diep_m = 0.22
+aanzet_m = [0.27, 0.12]
+dorpelblok_m = [0.21, 0.13]
+sluitsteen_m = [0.11, 0.13]
+rollaag_m = 0.15
+roede_m = 0.48
+achtkant = { onder_m = 7.35, dorpel_m = 7.62, geboorte_m = 9.35, boog_m = 0.09, aanzet_onder_m = 9.13, aanzet_m = [0.37, 0.135], dorpelblok_m = [0.27, 0.13], sluitsteen_m = [0.17, 0.15], rollaag_m = 0.17 }
+rond = { onder_m = 12.01, dorpel_m = 12.35, geboorte_m = 14.47, roede_m = 1.34 }
+
+# Klokverdieping: speklagen, fries en gootlijst liggen op 3205, 3206 en 3207 binnen 0,07 m op die van de zuidtoren, en op F65726 binnen
+# 0,08 m. A. Op F65726 zijn drie dingen anders dan bij de zuidtoren en op het blad, en die zijn aangehouden:
+# - dicht: tussen het pleinvenster en het dak is de muur glad; 3205 tekent daar een korte nis. De nis ertegenover, aan de perronkant,
+#   is op geen foto te zien en ook weggelaten (C).
+# - glas: door het pleinvenster is geen lucht te zien, wel een kozijn met een roede; bij de zuidtoren kijk je erdoorheen (F65722).
+# - rond_gat: donker gaatje van ca. 0,1 m, 31 graden naast het pleinvenster [graden, hoogte, straal]; 3204 tekent het op 20 graden. B.
+[bouwdeel.toren.klok]
+dicht = ["NW", "ZW"]
+glas = true
+rond_gat = [31, 14.21, 0.05]
+speklagen_m = [12.01, 12.81, 13.65, 14.46]
+speklaag_hoogte_m = 0.18
+muur_m = 0.33
+kruis = { hart_m = 15.35, hoog_m = 0.58, breed_m = 0.64, arm_m = [0.29, 0.20], gat_m = 0.12, blokje_m = 0.18 }
+lijst_m = 15.58
+
+# Zadel achter de toren: 3204 tekent twee killen onder 45 graden, van 2,2 m achter de as tot de muur. Met de helling van het dak ligt de
+# nok dan op 14,5 m. 3208 kijkt ertegenaan maar tekent het niet, en op geen foto is het te zien. C. Het trapsgewijze lood dat 3205 langs
+# het dak tekent, is op F65726 niet te zien: daar loopt de daklijn recht op de muur. Het is weggelaten.
+[bouwdeel.toren.zadel]
+nok_m = 14.5
+
+# Bekroning als de zuidtoren, dus een meter hoger dan 3205 tekent. Op F65726 gemeten: rand van het lood 22,9, haken 23,2, ringen 23,48
+# en 23,75, bol 24,37 en krans 25,41 m. B; de overige ringen en de top C.
+[bouwdeel.toren.bekroning]
+einde_lei_m = 22.9
+haken_m = 23.2
+ringen_m = [[23.2, 0.138], [23.48, 0.095], [23.75, 0.092], [23.97, 0.09], [24.18, 0.09]]
+hals_m = [24.26, 0.068]
+bol_m = [24.38, 0.15, 0.21]
+mastringen_m = [24.61, 24.86]
+krans_m = [25.43, 0.17, 0.34]
+lelie_m = 26.5
 
 [[bouwdeel]]
 naam = "perronzijde"

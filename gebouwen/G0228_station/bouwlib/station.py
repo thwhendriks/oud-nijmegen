@@ -796,7 +796,7 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
                 o, n = op_schild(kant, diepte, m["onder_m"])
                 dakraam(B, o, n, th, m)
     # zijde naar de vleugel: het stuk dat voor de vleugel uitspringt over de volle hoogte, de rest boven het vleugeldak
-    blok = "blok" in p["toren"]      # de zuidtoren tekent hier de plint zelf, tussen de hoekliseen en zijn blok
+    blok = "blok" in p["toren"]      # alleen de zuidtoren, die tekent hier de plint zelf, tussen de hoekliseen en zijn blok
     gevel(B, si, "baksteen", strook[0], strook[1], 0, zg, [], banden[1:] if blok else banden)
     rest = (strook[1], dp) if vrij < 0 else (0, strook[0])
     gevel(B, si, "baksteen", *rest, z_vleugel, zg, [], [])
@@ -805,9 +805,9 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
         kraagschoorsteen(B, s["x_m"], s["y_m"], s["voet_m"], s)
     # de toren krijgt de speklagen, de lijst en de plint van het hoekgebouw mee, en het dakschild waar zijn dakje op uitkomt
     t = {**p["toren"], "lagen": [(z, z + h) for z, h, _, _ in lagen[1:]], "lijst": lagen[0][:3], "trottoir_m": z_trottoir,
-         **({"plint": p["voorgevel"]["plint"], "zijmuur_y_m": yv + p["voorgevel"]["veld_m"]} if blok else {})}
+         "plint": p["voorgevel"]["plint"], "zijmuur_y_m": yv + p["voorgevel"]["veld_m"]}
     toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"],
-          r_boven=t.get("straal_boven_m", t["straal_m"] + 0.18), m=t, schild=((av[1] - vrij * v, zv), (av[1], zn)))
+          r_boven=t.get("straal_boven_m", t["straal_m"] + 0.18), m=t, schild=((av[1] + v, zv), (av[1], zn)))      # beide torens staan aan de noordkant
 
 
 # ------------------------------------------------------------ perronzijde
