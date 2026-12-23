@@ -481,3 +481,28 @@ moderne games (Nanite, Lumen). Daarna: alle open pull requests samen in één pr
 - **Haperen bij het lopen.** De botsproef ging langs alle 229.000 driehoeken: 21 ms per stap in de hal. Met een
   raster van de muren minder dan 1 ms, met dezelfde uitkomst op 360 stralen.
 - **Telefoon.** 66,7 miljoen texels, boven de grens van 52. Kleiner reliëf voor papier en kleine materialen: 44,7.
+- **Hekken op de telefoon.** Van de wachtrijhekken bleven in de lichte versie alleen de voetjes over: het
+  vereenvoudigen haalt eerst de dunste delen weg. Losse stukjes tot 40 driehoeken blijven nu heel.
+- **Lucht door een kier.** Tussen gewelf en muur zag je op enkele plekken de hemel. Het leien dak heeft in de kijker
+  nu een donkere binnenkant.
+
+### De proefversie van 23 december
+
+Online op `/proef/`, naast de bestaande kijker op `/three/`. Erin: pull requests 126 tot en met 139 en 142 tot en
+met 153. Later binnengekomen en er dus niet in: 154 en hoger.
+
+| | computer | telefoon |
+|---|---|---|
+| driehoeken in beeld, zwaarste standpunt | 887.000 | 379.000 |
+| tijd per beeld op de Mac mini M1 | 10 tot 15 ms | 5 tot 8 ms |
+| textuur | niet begrensd | 51,4 miljoen texels (grens 52) |
+
+De bak duurde 3 uur en 11 minuten, waarvan 2 uur en 50 minuten voor het licht. De telefoonversie is getest in een
+browser op telefoonmaat, niet op een echte telefoon.
+
+### Nog open
+
+- **Zwart grindpad bij bewolkt weer.** Het pad in het plantsoen lag met zijn rug naar boven, dus zonder hemellicht.
+  In de bron hersteld (`plantsoenen.py`); zichtbaar na de volgende bak.
+- **Rand van de wereld.** Vanaf "Van boven" steken in de hoek heesters en een hek over de rand van het plein uit.
+- **De hal is donker**, vooral het hout van het plaatskaartenbureau. De helderheid is op het oog gekozen.
