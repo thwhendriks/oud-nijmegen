@@ -2381,7 +2381,7 @@ holle lijst en goot liggen op de getekende lijnen, bij vleugels en eindgevels op
 0,17 m naast 3205, omdat de penanten daar de plattegrond (3210) volgen; F65727 bevestigt die plaats. Over F65727, F65726, GN8177, F33189
 en F45949 gelegd vallen de nissen op hun plaats. Geen vlakken achterstevoren. Detail 0, 1 en 2 bouwen. De torens uit #160 en #164 zitten in deze tak; het fries sluit erop
 aan. Station 516.428 driehoeken, waarvan ongeveer 150.000 voor het fries met zijn losse stenen en leien. Webversie 208.176. Het fries zelf is daar
-37 driehoeken per meter; budget 40. Ook getoetst in een proefbouw met alle 34 open pull requests samen (23-12-2026), onder de kap uit #163.
+37 driehoeken per meter; budget 40. Ook getoetst in een proefbouw met de 39 open pull requests samen (23-12-2026, zonder #168), onder de kap uit #163.
 Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Wat nog niet klopt**
