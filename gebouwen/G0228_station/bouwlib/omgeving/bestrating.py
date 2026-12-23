@@ -12,11 +12,11 @@ from mathutils.geometry import delaunay_2d_cdt
 
 from ..materialen import effen, steenwerk
 from .plein import bandsleutel
+from .tram import GROEF, RAILKOP, SPOORWIJDTE
 
 SOORT = ("kassei", "trottoir")      # materialen in de bouwcode die hier worden gesneden
 BAND = ("trottoirband", "bandvoet")
 LAAG = "Steen"
-RAILKOP, GROEF, HALF = 0.055, 0.035, 1.067 / 2     # als in tram.py
 
 
 def _hartlijn(sp):
@@ -95,16 +95,16 @@ def _vakken(o):
     """Alle vakken; het eerste vak waar een punt in ligt, telt."""
     d = o["bestrating"]
     kant = d["kantrij_m"]
-    sporen = [(sp.get("naam"), _hartlijn(sp)) for sp in o.get("sporen", []) if "stukken" in sp]
+    sporen = [(sp.get("naam"), _hartlijn(sp), sp.get("spoorwijdte_m", SPOORWIJDTE) / 2) for sp in o.get("sporen", []) if "stukken" in sp]
     uit = []
     strook = lambda lijn, a, b: _naast(lijn, a) + _naast(lijn, b)[::-1]
-    for _, lijn in sporen:
-        binnen, buiten = HALF - GROEF, HALF + RAILKOP
+    for _, lijn, half in sporen:
+        binnen, buiten = half - GROEF, half + RAILKOP
         uit.append(Vak(strook(lijn, -binnen + kant, binnen - kant), lijn=lijn, soorten=("kassei",)))
         for s in (-1, 1):
             uit.append(Vak(strook(lijn, s * (binnen - kant), s * buiten), lijn=_naast(lijn, s * (binnen - kant)), langs=True, soorten=("kassei",)))
             uit.append(Vak(strook(lijn, s * buiten, s * (buiten + kant)), lijn=_naast(lijn, s * buiten), langs=True, soorten=("kassei",)))
-    lijnen = dict(sporen)
+    lijnen = {naam: lijn for naam, lijn, _ in sporen}
     for a, b in d["dubbelspoor"]:
         if a in lijnen and b in lijnen:
             uit.append(Vak(lijnen[a] + lijnen[b][::-1], lijn=lijnen[a], soorten=("kassei",)))
