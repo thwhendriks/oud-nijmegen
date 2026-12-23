@@ -2495,3 +2495,55 @@ op elk detailniveau; dat is vergeleken.
 - Op 3207 loopt rechts naast de toren een smalle strook van de plint tot 14,65 m. Op 3206 en F65726 is die niet te vinden. Niet gebouwd.
 - De plint volgt die van het hoekgebouw en ligt ca. 0,05 m hoger dan op 3207.
 - De goot en het fries van het hoekgebouw (F4, #53) steken op F65726 rechts 0,2 tot 0,3 m minder ver uit dan in het model.
+
+### #50 · Maaswerkvensters van de hoekgebouwen (Claude Code, 23-12-2026)
+
+Het middelste venster op de verdieping was in beide hoekgebouwen een gewoon segmentboogvenster. Het volgt nu 959-3205: een hogere boog, met daarin drie
+kleine rondbogen achter vier kolommetjes. RAN F65726 (1893-1894, noord) en F65722 (zuid, in de zon) laten de uitvoering zien, F33189 de stand van 1935.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Boog | segmentboog met glas tot in de top | 1,74 m breed, geboorte 11,38 m, kruin 11,89 m, met een rollaag van losse stenen en drie lichte blokken | 3205, F65726 |
+| Boven het kozijn | glas | drie dichte lancetten met lichte sluitstenen, vier donkere kolommetjes met voetblok en een taps toelopende lichte steen | 3205, F65726, F65722 |
+| Onder de lancetten | kalf | lichte dorpel op een geprofileerde, donkere latei | 3205, F65726, F33189 |
+| Raam | twee delen met een kalf | vier ruiten, 7,24 tot 9,98 m, in een licht kozijn | 3205, F65726 |
+| Dagkant | recht | in vier stappen; speklagen en boogstenen lopen erin door | 3205, F65726 |
+| Borstwering | sponning | schuin, in zes donkere lagen, met twee lichte blokken boven elkaar | 3205, F65726, F65722 |
+
+**De lancetten zijn blind.** Het issue noemt drie vensters. Op F65722 valt de schaduw van de boog en de kolommetjes op een matte wand vlak erachter, en
+doorsnede NO (3208) legt daar het plafond (10,2 m) en de zoldervloer (10,7 m). Er zit dus metselwerk in, geen glas.
+
+**De boog is geen halve cirkel.** 3205 tekent een flauwe boog, 0,51 m hoog op 1,74 m breed. Alleen de drie kleine bogen zijn rond.
+
+**De diepte komt uit schaduwen.** De verhouding tussen schaduw en diepte is geijkt op de lisenen, die 0,12 m uitsteken: de achterwand ligt 0,35 m achter het
+gevelvlak en 0,16 m achter de kolommetjes. Op F65722 komt de zon van links, op F65726 van rechts; op beide foto's valt de schaduw van elk kolommetje ca.
+0,2 m opzij. In een render met de zon van F65722 ligt die schaduw op 0,03 tot 0,05 m op dezelfde plek (de foto heeft hier ca. 50 px/m).
+
+**Kleuren naar de foto's.** De kolommetjes zijn op beide foto's donkerder dan het metselwerk erachter, ook in de zon; ze hebben de donkere steen van de
+borstwering gekregen. De rollaag is op F65726 donkerder dan de muur (160 tegen 181) en ligt in kleur tussen gevelsteen en borstwering in. De latei is even
+donker als de ramen, ook in 1935 (F33189). De steensoorten zelf zijn niet te lezen (C).
+
+**Een gat met staafjes** onder in het middelste lancet staat niet op 3205, wel op F65726 en F65722, aan beide hoekgebouwen (WA26). Het ligt precies tussen
+plafond en zoldervloer; vermoedelijk is het een ventilatieopening (C).
+
+**Code.** Nieuw is `bouwlib/maaswerk.py`. `bouwlib/vensters.py` (#49) kan nu speklagen door de hele dagkant laten lopen en een boog uit losse stenen bouwen;
+de andere venstertypen zijn op elk detailniveau exact gelijk gebleven, dat is vergeleken. `veldgevel()` in `bouwlib/hoekgevel.py` heeft de losse sponning voor
+dit venster niet meer nodig. Het zonnescherm voor dit venster hangt nu aan het middenvak, dat 0,12 m naar voren ligt. De branch van #49 (PR #165) is in deze
+branch samengevoegd.
+
+**Toets.** Modellijnen over 3205: zuid binnen 0,02-0,03 m. Het noordelijke venster staat op het blad 0,03-0,04 m naar rechts, net als de lisenen ernaast; F65726
+volgt het stramien en het model ook. Naast F65726 en F65722 vallen boog, blokken, lancetten, dorpel en borstwering op hun plaats; die foto's staan 0,2 m lager
+dan de render, omdat hun camera's zijn geijkt voordat de hoekgebouwen omhoog gingen (#49). De camera van F33189 liep hier tot 0,27 m uit de pas. Hij is
+opnieuw geijkt op speklagen, sluitstenen en aanzetstenen van dit hoekgebouw. De voetblokjes van de kolommetjes, die niet meetelden bij het ijken, komen
+daarmee langs de gevel op 0,02 m uit en in de hoogte op 0,1 m (de foto heeft hier ca. 28 px/m). Geen gaten; geen nieuwe dubbele vlakken.
+Pasproef van het interieur gelijk (79 vlakken). Detail 0, 1 en 2 en de webversie bouwen. Per venster ca. 1.850 driehoeken, web 544; budget 3.000.
+Proefbak van het webmodel op lage kwaliteit: 304.575 driehoeken op het scherm (na #59: 298.551; het grootste deel van het verschil komt uit #49). Het
+webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De andere vensters (F1) hebben op F65726 dezelfde donkere rollaag van losse stenen. In het model is die nog zo licht als de muur.
+- De boogjesfries erboven (F4, #53) heeft op 3205 acht boogjes, het model zeven, ca. 0,1 m hoger.
+- De borstwering heeft in het model alleen liggende naden, zoals op 3205. Op F65722 lijken er in dit venster ook staande naden te zitten, ca. 0,06 m uit
+  elkaar. Dat is op de grens van wat de foto kan tonen (ca. 50 px/m), en bij de vensters ernaast is het niet te zien. Niet gebouwd.
+- Het kalf van het raam staat op 3205 en F65726; op F65722 is het niet te zien. Gebouwd.
+- In het zuiden heeft het venster rond 1892 een lambrekijn met geschulpte rand. Voor het peiljaar is het open zonnescherm van F33189 aangehouden.

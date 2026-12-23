@@ -10,17 +10,19 @@ aanzetstenen en dorpelblokken.
 """
 import math
 
-from .geo import boogstenen, fijn, voor
+from . import maaswerk
+from .geo import VLAK, boogstenen, fijn, voor
 
 STEEN, MUUR = "natuursteen", "baksteen"
 KOZIJN, RAAM = "kozijn_licht", "raamhout"
 SIER, GLAZUUR = "siersteen", "glazuursteen"
+ROLLAAG, VOEG = "rollaag", STEEN
 UIT = 0.03                     # blokken voor het metselwerk in het webmodel; in het volle model liggen ze vlak (geo.VLAK)
 
 
 # ------------------------------------------------------------ maten
 
-HOOGTEN = {"veld_m", "lat_m", "ruiten_m", "raam_m", "lekdorpel_m", "borst_m", "blok_m", "nis_borst_m", "nis_blok_m"}
+HOOGTEN = {"veld_m", "lat_m", "ruiten_m", "raam_m", "lekdorpel_m", "borst_m", "blok_m", "blok_binnen_m", "nis_borst_m", "nis_blok_m"}
 
 
 def _zak(v, dz):
@@ -32,6 +34,8 @@ def verplaatst(t, dz):
     uit = {k: _zak(v, dz) if k in HOOGTEN else v for k, v in t.items()}
     uit["profiel_m"] = [[u, round(g + dz, 4), round(k + dz, 4), d] for u, g, k, d in t["profiel_m"]]
     uit["aanzet_m"] = [[u, round(z + dz, 4)] for u, z in t["aanzet_m"]]
+    if "maaswerk" in t:
+        uit["maaswerk"] = maaswerk.verplaatst(t["maaswerk"], lambda v: _zak(v, dz))
     return uit
 
 
@@ -58,10 +62,42 @@ def _cirkel(half, zg, kruin):
 
 
 def _boog(uc, half, zg, kruin, n):
-    """n+1 punten over een segmentboog van links naar rechts."""
+    """Punten over een segmentboog van links naar rechts: n+1 gelijk verdeeld, of op de stenen van een _Rollaag."""
     zc, r = _cirkel(half, zg, kruin)
     a = math.asin(half / r)
-    return [(uc + r * math.sin(-a + 2 * a * i / n), zc + r * math.cos(-a + 2 * a * i / n)) for i in range(n + 1)]
+    hoeken = n.hoeken(a) if isinstance(n, _Rollaag) else [-a + 2 * a * i / n for i in range(n + 1)]
+    return [(uc + r * math.sin(h), zc + r * math.cos(h)) for h in hoeken]
+
+
+class _Rollaag:
+    """De stenen van de boog, een voor een: staande stenen met een voeg ertussen, en de drie lichte blokken. De naden lopen
+    straalsgewijs door in de dagkant, zodat elk vlak daar vlak is."""
+
+    def __init__(self, t):
+        half, zg, kruin, _ = t["profiel_m"][0]
+        r = _cirkel(half, zg, kruin)[1]
+        k0, (k1, k2) = t["boogblokken_m"]
+        steen, voeg = t["rollaag_m"]
+        h0, h1, self.h2, self.eind = (math.asin(k / r) for k in (k0, k1, k2, half))
+        rechts, soort = [0.0, h0], [STEEN]
+        for a, b in ((h0, h1), (self.h2, self.eind)):
+            if a == self.h2:
+                rechts.append(a)
+                soort.append(STEEN)
+            m = round((b - a) * r / (steen + voeg))
+            stap, smal = (b - a) / m, voeg / r
+            for i in range(m):
+                rechts += [a + i * stap + smal, a + (i + 1) * stap]
+                soort += [VOEG, ROLLAAG]
+        self.lijst = [-h for h in reversed(rechts[1:])] + rechts
+        self.soort = soort[::-1] + soort
+        # voor de boog liggen de lichte blokken als losse stenen: daar geen strook
+        self.voor = [None if h0 > abs(a + b) / 2 or h1 < abs(a + b) / 2 < self.h2 else m for a, b, m in zip(self.lijst, self.lijst[1:], self.soort)]
+
+    def hoeken(self, eind):
+        """De naden op een boog die tot de hoek eind loopt: tot en met de lichte blokken gelijk, daarbuiten naar verhouding."""
+        f = (eind - self.h2) / (self.eind - self.h2)
+        return [h if abs(h) <= self.h2 else math.copysign(self.h2 + (abs(h) - self.h2) * f, h) for h in self.lijst]
 
 
 def _vier(B, st, mat, a, b, c, d):
@@ -162,13 +198,20 @@ class _Voet:
         return punten + [(h1, self.z(d1), -d1)]
 
 
-def _dagkant(B, st, uc, ringen, voet, lagen, blok, n):
-    """De stroken tussen de randen van de dagkant, van voren naar achter. In de voorste loopt elke speklaag door."""
+def _dagkant(B, st, uc, ringen, voet, lagen, blok, n, t):
+    """De stroken tussen de randen van de dagkant, van voren naar achter. In de voorste loopt elke speklaag door, met lagen_diep in alle
+    stroken van het profiel. Dan ligt er in de binnenste strook ook een tweede dorpelblok. n: aantal stukken van de boog, of een _Rollaag."""
+    diep = t.get("lagen_diep", False) and fijn(B)
+    soorten = n.soort if isinstance(n, _Rollaag) else [MUUR] * n
     for k, ((h0, g0, k0, d0), (h1, g1, k1, d1)) in enumerate(zip(ringen, ringen[1:])):
         z0 = max(voet.z(d0), voet.z(d1))
         grens = [(z0, g0, MUUR)]
-        if k == 0 and fijn(B):
-            if blok:
+        doorlopend = k == 0 or (diep and k < len(ringen) - 2)
+        if doorlopend and fijn(B):
+            if k and k == len(ringen) - 3 and "blok_binnen_m" in t:
+                p, q = t["blok_binnen_m"]
+                grens = [(z0, p, MUUR), (p, q, STEEN), (q, g0, MUUR)] if p > z0 else [(z0, q, STEEN), (q, g0, MUUR)]
+            if blok and k == 0:
                 grens = [(z0, blok, STEEN), (blok, g0, MUUR)] if blok > z0 else grens
             for z, h, _, mat in lagen:
                 a, b, m = grens[-1]
@@ -185,17 +228,28 @@ def _dagkant(B, st, uc, ringen, voet, lagen, blok, n):
             for a, b, mat in grens:
                 v(mat, (h0, a, -d0), (h1, min(a, g1), -d1), (h1, g1 if b == g0 else min(b, g1), -d1), (h0, b, -d0))
         buiten, binnen = _boog(uc, h0, g0, k0, n), _boog(uc, h1, g1, k1, n)
-        for a, b, c, d in zip(buiten, buiten[1:], binnen, binnen[1:]):
-            _vier(B, st, MUUR, (*c, -d1), (*d, -d1), (*b, -d0), (*a, -d0))
+        for a, b, c, d, soort in zip(buiten, buiten[1:], binnen, binnen[1:], soorten):
+            _vier(B, st, soort if doorlopend else MUUR, (*c, -d1), (*d, -d1), (*b, -d0), (*a, -d0))
 
 
-def _omlijsting(B, st, uc, t, blok):
+def _omlijsting(B, st, uc, t, blok, n):
     """Boogstenen, aanzetstenen en dorpelblokken voor het metselwerk."""
     half, zg, kruin, _ = t["profiel_m"][0]
     zc, r = _cirkel(half, zg, kruin)
     k0, (k1, k2) = t["boogblokken_m"]
     eind, uit = math.asin(half / r), voor(B, UIT, "blok")
-    boogstenen(B, st, uc, zc, r, t["ring_m"], (-eind, eind), [[math.asin(q / r) for q in p] for p in ((-k2, -k1), (-k0, k0), (k1, k2))], web=UIT)
+    blokken = [[math.asin(q / r) for q in p] for p in ((-k2, -k1), (-k0, k0), (k1, k2))]
+    if isinstance(n, _Rollaag):         # de stenen lopen door in de dagkant (A7.3)
+        def steen(mat, hoeken, r0, d):
+            a, b, c, e = ((uc + q * math.sin(h), zc + q * math.cos(h)) for q in (r0, r + t["ring_m"]) for h in hoeken)
+            B.hex(mat, [st.p(*q, 0) for q in (a, b, e, c)], [st.p(*q, d) for q in (a, b, e, c)], rug=False)
+        for h0, h1, soort in zip(n.lijst, n.lijst[1:], n.voor):
+            if soort:
+                steen(soort, (h0, h1), r, VLAK["steen" if soort == ROLLAAG else "voeg"])
+        for hoeken in blokken:
+            steen(STEEN, hoeken, r - 0.004, uit)
+    else:
+        boogstenen(B, st, uc, zc, r, t["ring_m"], (-eind, eind), blokken, web=UIT)
     for s in (-1, 1):
         def prisma(punten):
             p = [(uc + s * u, z) for u, z in punten]
@@ -315,24 +369,31 @@ def _ramen(B, st, uc, t):
     _vier(B, st, "glas", (uc - koz + g, z0 + g, -dg), (uc + koz - g, z0 + g, -dg), (uc + koz - g, z1 - g, -dg), (uc - koz + g, z1 - g, -dg))
 
 
+def _onderraam(B, st, uc, t, voet):
+    """De lekdorpel en het kozijn met zijn ramen."""
+    half, (z0, z1) = t["profiel_m"][-1][0], t["lekdorpel_m"]
+    B.sdoos(st, STEEN, uc - half, uc + half, z0, z1, -t["glas_diep_m"], -voet.diep + 0.015)
+    _ramen(B, st, uc, t)
+
+
 def teken(B, st, mat, o):
     """Vult het gat dat gevel() voor een venster openlaat. o komt uit opening()."""
     t, uc, lagen, nis = o["venster"], o["u"], o.get("lagen", ()), o.get("nis", False)
-    n = 12 if fijn(B) else 6
+    n = (_Rollaag(t) if "rollaag_m" in t else 12) if fijn(B) else 6
     half, zg, kruin, _ = t["profiel_m"][0]
     bin_, zi, ki, di = t["profiel_m"][-1]
     for (ua, za), (ub, zb) in zip(_boog(uc, half, zg, kruin, n), _boog(uc, half, zg, kruin, n)[1:]):
         B.vlak(mat, [st.p(ua, za), st.p(ub, zb), st.p(ub, kruin), st.p(ua, kruin)])     # de muur boven de boog
-    dv, dg = t["veld_diep_m"], t["glas_diep_m"]
+    dv, dg = t.get("veld_diep_m"), t["glas_diep_m"]
     (zb0, zb1), blok = (t["nis_borst_m"], t["nis_blok_m"]) if nis else (t["borst_m"], t.get("blok_m"))
     pui = "deur" in t
     voet = _Voet(0, t["deur"]["onder_m"], 1e-6) if pui else _Voet(zb0, zb1, di + 0.02 if nis else t["borst_diep_m"])
     ringen = t["profiel_m"] + [[bin_, zi, ki, dv if nis else dg]]
-    _dagkant(B, st, uc, ringen, voet, lagen, blok and blok[1], n)
+    _dagkant(B, st, uc, ringen, voet, lagen, blok and blok[1], n, t)
     if not pui:
         _borstwering(B, st, uc, ringen, voet, t["nis_lagen"] if nis else t["borst_lagen"])
     if B.detail >= 2:
-        _omlijsting(B, st, uc, t, blok)
+        _omlijsting(B, st, uc, t, blok, n)
     u0, u1 = uc - bin_, uc + bin_
     binnen = _boog(uc, bin_, zi, ki, n)
     if nis:
@@ -341,6 +402,10 @@ def teken(B, st, mat, o):
         for z, h, uit, m in lagen if B.detail >= 2 else ():
             if z >= zb1 and z + h <= zi:
                 B.sdoos(st, m, u0, u1, z, z + h, -dv, -dv + voor(B, uit))
+        return
+    if "maaswerk" in t:
+        maaswerk.teken(B, st, uc, t)
+        _onderraam(B, st, uc, t, voet)
         return
     zv, (zl, zt) = t["veld_m"], t["lat_m"]                  # het boogveld op zijn lat
     omtrek = [(u0, zv), (u1, zv)] + list(reversed(binnen))
@@ -357,9 +422,7 @@ def teken(B, st, mat, o):
     if pui:
         _pui(B, st, uc, t)
         return
-    z0, z1 = t["lekdorpel_m"]
-    B.sdoos(st, STEEN, u0, u1, z0, z1, -dg, -voet.diep + 0.015)
-    _ramen(B, st, uc, t)
+    _onderraam(B, st, uc, t, voet)
 
 
 # ------------------------------------------------------------ kelderlicht en markies

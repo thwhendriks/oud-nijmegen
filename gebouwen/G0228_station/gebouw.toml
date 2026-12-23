@@ -606,6 +606,61 @@ borst_lagen = 4
 blok_m = [1.3, 1.56]
 blok_buiten_m = 1.12
 
+# A7.3. Het venster op de verdieping in het middenvak van de hoekgebouwen: vier ruiten onder drie blinde lancetten. d telt vanaf het vlak van het
+# middenvak. Een foto heeft hier de voorkeur boven 959-3205 waar de uitvoering afwijkt: kapiteelsteen, voetblokjes en rooster.
+[venstertype.maaswerkvenster]
+bron = "HUA 959-3205, 959-3208; F65726, F65722"
+methode = """
+Gemiddelde van beide hoekgebouwen op 959-3205 (59 px/m); de twee tekeningen verschillen onderling tot 0,05 m, in de aanzet van de boog 0,1 m. De
+foto's zijn rechtgezet op het gevelvlak. Diepten: de schaduwen op F65722 (zon schuin van links, verhouding uit de lisenen van 0,12 m) geven
+0,16 m tussen kolommetje en achterwand, en 0,35 m van het gevelvlak tot de achterwand. Kozijn en ruit liggen als bij het venster eronder.
+De latei is donker, als het raamhout: grijswaarde 149 tegen 144 op F65726, en ook op F33189 (1935) donkerder dan de lichte dorpel.
+"""
+betrouwbaarheid = "A, diepten B"
+profiel_m = [[0.87, 11.38, 11.885, 0.0], [0.8, 11.38, 11.825, 0.09], [0.75, 11.37, 11.78, 0.11], [0.675, 11.34, 11.685, 0.21]]
+lagen_diep = true                   # speklagen lopen door in de dagkant
+rollaag_m = [0.05, 0.009]           # dikte van een staande steen in de boog, en de voeg. F65726 toont losse, donkere stenen; maat B
+ring_m = 0.17
+boogblokken_m = [0.105, [0.38, 0.59]]
+aanzet_m = [[0.87, 11.25], [1.06, 11.25], [1.06, 11.58], [0.92, 11.58], [0.87, 11.38]]
+lat_m = [10.03, 10.29]
+kozijn_m = 0.6
+kozijn_diep_m = 0.305
+raam_m = [7.24, 9.98]
+raam_diep_m = 0.33
+ruiten_m = [[7.39, 8.9], [9.065, 9.935]]
+glas_m = 0.51
+glas_diep_m = 0.36
+stijl_m = 0.075
+lekdorpel_m = [7.15, 7.24]
+borst_m = [6.64, 7.15]
+borst_diep_m = 0.265
+borst_lagen = 6
+blok_m = [6.64, 6.89]
+blok_buiten_m = 1.0
+blok_binnen_m = [6.89, 7.12]
+
+[venstertype.maaswerkvenster.maaswerk]
+bogen_m = [[0.0, 0.19, 11.48], [0.46, 0.145, 11.315]]      # hart, straal en kruin; de zijbogen komen aan beide kanten. 3205, A
+orde_m = 0.055                      # breedte van de binnenste orde. 3205, B
+wand_diep_m = 0.165                 # voorkant van de wand met de bogen. B
+orde_diep_m = 0.19
+sluitsteen_m = [0.046, 0.06, 0.165] # halve breedte, onder- en bovenkant boven de kruin van de boog. F65726, B
+kolommen_m = [0.255, 0.645]         # 3205 en beide foto's, A
+kolom_straal_m = 0.04
+kolom_diep_m = 0.205                # hart. F65722, B
+blok_half_m = 0.058
+voet_m = [10.36, 10.47]
+kapiteel_m = [11.12, 11.17]
+steen_boven_m = 11.53               # de lichte steen boven het kapiteel loopt taps toe. F65726, F65722, A
+steen_half_m = 0.028
+zijsteen_m = 0.15
+dorpel_m = [10.29, 10.37, 10.44]    # onderkant, voorkant boven, achterkant boven
+dorpel_diep_m = 0.155
+latei_m = [[10.29, 0.17], [10.25, 0.175], [10.21, 0.195], [10.19, 0.225], [10.12, 0.225], [10.12, 0.25], [10.03, 0.25], [10.03, 0.305]]      # [hoogte, diepte]. 3205, F65726, B
+rooster_half_m = 0.075              # gat onder in het middelste lancet: F65726, F65722; ventilatie van de zoldervloer? C
+rooster_m = [10.45, 10.64]
+
 [venstertype.eind_noord]
 bron = "HUA 959-3207, 959-3209"
 methode = "Venster in de noordelijke eindgevel. 959-3207 tekent boog, lat en bovenraam daar 0,2 m lager ten opzichte van de speklagen dan bij de andere vensters, het kalf 0,3 m; de onderkant is gelijk."
@@ -958,6 +1013,7 @@ betrouwbaarheid = "A"
 beneden = "begane_grond"
 boven = "verdieping"
 midden = "middenvak"
+boven_midden = "maaswerkvenster"
 
 # Voorgevel: x uit 959-3205, vlakken uit 959-3203 en 959-3207. De middelste lisenen liggen in het vlak van het dakhuis, de hoeken en
 # de smalle stroken naast de middelste lisenen 0,12 m daarachter. B.
@@ -969,8 +1025,6 @@ dicht = [[-54.74, -50.98, 0.24, 11.9, 12.0]]
 waterslag_m = [0.7, 0.9, 0.1]
 plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }
 ramen_x_m = [-56.14, -52.85, -49.47]      # hart van de vensters; het dakhuis houdt zijn eigen as (assen_voor_m)
-# Het bovenste venster van het middenvak staat in een sponning onder een eigen boog. Het maaswerk is issue 50. 959-3205, A.
-raam_midden = { breedte_m = 1.36, dorpel_m = 7.05, geboorte_m = 11.16, boog_m = 0.32, kalf_m = 8.75, diepte_m = 0.17 }
 # F33189 (1935): drie open zonneschermen voor de vensters van de verdieping. Hoogte van de foto gemeten tegen de speklagen, uitsteek geschat. B.
 zonneschermen = { x_m = [-56.14, -52.85, -49.47], half_m = 0.82, stand = "open", boven_m = 9.8, hoog_m = 1.42, uit_m = 1.0, rand_m = 0.16 }
 regenpijp = { x_m = [-55.04, -48.47], dik_m = 0.12, hart_m = 0.11, bak_breedte_m = 0.3, bak_hoogte_m = [10.5, 10.85], boven_m = 11.7 }
@@ -979,13 +1033,8 @@ kelderlicht = { x_m = [-56.54, -55.73, -49.9, -49.09], breedte_m = 0.46, dorpel_
 [bouwdeel.voorgevel.midden]
 van_m = -54.97
 tot_m = -50.75
-hart_m = -52.85
 voor_m = 0.12
 boven_m = 12.0
-splits_m = 6.26                     # tot hier het venster van de begane grond
-sponningen = [
-  { breedte_m = 1.75, onder_m = 6.6, geboorte_m = 11.17, boog_m = 0.5, ring_m = 0.17, aanzet_m = [11.05, 11.38, 0.19] },
-]
 
 # A7.5. Drielichten in de plint van de eindgevel, half onder de grond, elk in een gemetselde lichtkoker. Onder het voorste en het
 # middelste venster. Hoogten en breedten 959-3207, uitsteek 959-3203; vensters en open kokers zijn te zien op HUA 809779. A.
@@ -1045,8 +1094,8 @@ onderband_m = [6.04, 6.23]
 nis = { breedte_m = 1.60, diep_m = 0.09, geboorte_m = 5.33, boog_m = 0.41, ring_m = 0.2, blokken_m = [[-0.57, 0.20], [0, 0.29], [0.57, 0.20]], aanzet_m = [5.22, 5.52, 0.26] }
 
 # Ingang: getrapte dagkant [halve breedte, geboorte, kruin, diepte achter het blok] (3203 en 3205), deur en treden (3205). Treden
-# [bovenkant, halve breedte, voorkant vóór het blok]. Bij de bouw lag de grond hier op ca. -0,2 m (3205, F65722), zodat er nog een
-# trede onder zat; het model heeft het trottoir overal op 0,09 m. A; de voorkant van de onderste twee treden B.
+# [bovenkant, halve breedte, voorkant vóór het blok]. De grond ligt hier op ca. -0,2 m (3205, F65722), dus op het trottoir als het
+# hoekgebouw op peil_m staat; alle vier de treden zijn dan te zien. A; de voorkant van de onderste twee treden B.
 [bouwdeel.toren.ingang]
 dagkant_m = [[0.71, 2.90, 3.21, 0.20], [0.61, 2.83, 3.10, 0.33], [0.50, 2.78, 2.96, 0.50]]
 ring_m = 0.14
@@ -1211,6 +1260,7 @@ betrouwbaarheid = "A"
 beneden = "begane_grond"
 boven = "verdieping"
 midden = "middenvak"
+boven_midden = "maaswerkvenster"
 eind = "eind_noord"
 
 # A8.4. Voorgevel: x uit 959-3205 (59 px/m), vlakken als het zuidelijke hoekgebouw. B. De kelderlichten hebben een rooster; hun onderkant
@@ -1223,19 +1273,13 @@ dicht = [[47.56, 51.37, 0.24, 11.9, 12.0]]
 waterslag_m = [0.7, 0.9, 0.1]
 plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }
 ramen_x_m = [46.14, 49.43, 52.77]
-raam_midden = { breedte_m = 1.36, dorpel_m = 7.05, geboorte_m = 11.16, boog_m = 0.32, kalf_m = 8.75, diepte_m = 0.17 }
 kelderlicht = { x_m = [46.17, 49.43, 52.8], breedte_m = 0.4, dorpel_m = -0.03, geboorte_m = 0.4, boog_m = 0.115, lichten = 1, stijl_m = 0.02, ruit_m = 0.11, van = "gietijzer", ring_m = 0.145 }
 
 [bouwdeel.voorgevel.midden]
 van_m = 47.35
 tot_m = 51.59
-hart_m = 49.43
 voor_m = 0.12
 boven_m = 12.0
-splits_m = 6.26                     # tot hier het venster van de begane grond
-sponningen = [
-  { breedte_m = 1.75, onder_m = 6.6, geboorte_m = 11.17, boog_m = 0.5, ring_m = 0.17, aanzet_m = [11.05, 11.38, 0.19] },
-]
 
 # A8.4. Ingangen: deur en vensters samen in één verdiepte sponning onder een segmentboog. Plaats, breedte en diepte uit 959-3203 en
 # 959-3208, hoogten en vorm uit 959-3207. Maten naast het hart staan als afstand uit het hart. B.
@@ -2816,6 +2860,11 @@ betrouwbaarheid = "C"
 [kleuren.glazuursteen]
 rgb = [0.05, 0.032, 0.026]
 reden = "Donkere lagen van de schuine borstwering onder de vensters, op F65726 en GN8177 de donkerste steen van de gevel. Verondersteld is donkere verglaasde of hardgebakken profielsteen."
+betrouwbaarheid = "C"
+
+[kleuren.rollaag]
+rgb = [0.11, 0.045, 0.034]
+reden = "Staande stenen in de boog van het maaswerkvenster. Op F65726 donkerder dan de muur (grijswaarde ca. 160 tegen 181) en even donker als de borstwering; op F65722 ligt de waarde dichter bij de muur (160 tegen 165). Gekozen is een kleur tussen gevelsteen en borstwering in."
 betrouwbaarheid = "C"
 
 [kleuren.doek]

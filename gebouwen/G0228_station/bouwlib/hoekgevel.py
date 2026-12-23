@@ -107,8 +107,7 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=(), vakken=(), vul=None):
     m: lisenen [van, tot, voorsprong, bovenkant] en dicht [van, tot, voorsprong, onderkant, bovenkant], het deel boven de
     velden dat weer naar voren ligt; waterslag [onder, boven, uitsteek] tussen de lisenen, met metselwerk eronder, en plint
     (als bij de penanten).
-    midden: een vak dat in zijn geheel naar voren ligt, met de vensters in een sponning; lisenen kunnen daar vóór liggen. Een venster
-    met een eigen dagkant ("venster" uit vensters.opening) staat daar zonder sponning in, onder de hoogte splits_m.
+    midden: een vak dat in zijn geheel naar voren ligt, met de vensters erin; lisenen kunnen daar vóór liggen.
     rand_m: [van, tot] van de gevel als die voorbij de buitenste lisenen doorloopt, zoals achter de torens.
     voet_uit_m: zo ver ligt het metselwerk onder de waterslag voor de velden; de waterslag loopt daar schuin naar terug.
     om: rekent [van, tot] om naar u. kelder: [van, tot, z] in u, waar de muur onder de grond doorloopt.
@@ -168,13 +167,8 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=(), vakken=(), vul=None):
         B.sdoos(st, "baksteen", *om(a, b), za_, zb_, 0, d)
     if mid:
         a, b, d, zm = mid["van_m"], mid["tot_m"], mid["voor_m"], mid["boven_m"]
-        voor, uc = Stelsel(st.o + st.n * d, st.n), mid["hart_m"]
-        gaten = [{**g, "diep": d} for g in mid["sponningen"]]
-        half = max(g["breedte_m"] for g in gaten) / 2
-        zs = mid.get("splits_m", zb)
-        _paneel(B, voor, a, b, voet(a, b), zs, [o for o in ops if o["z0"] < 0 or "venster" in o], voetband + (lagen if zs > zb else []))
-        _sponningvlak(B, voor, a, b, zs, zm, uc, gaten, lagen)
-        _paneel(B, st, uc - half, uc + half, zs, zm, [{**o, "ring": 0.0} for o in ops if o["z0"] > zs], [])
+        voor = Stelsel(st.o + st.n * d, st.n)
+        _paneel(B, voor, a, b, voet(a, b), zm, ops, voetband + lagen)
         for u in (a, b):       # de zijkanten van het vak
             zijkant = [st.p(u, voet(a, b)), st.p(u, zm), voor.p(u, zm), voor.p(u, voet(a, b))]
             B.vlak("baksteen", zijkant if u == b else zijkant[::-1])

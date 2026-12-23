@@ -761,6 +761,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("voegwerk", c("voegwerk", (0.22, 0.20, 0.17)), 0.95, vuil=0.45)
     effen("gootlei", c("gootlei", (0.038, 0.043, 0.052)), 0.7, vuil=0.2)
     effen("glazuursteen", c("glazuursteen", (0.05, 0.032, 0.026)), 0.45, vuil=0.2)
+    effen("rollaag", c("rollaag", (0.11, 0.045, 0.034)), 0.8, vuil=0.4)
     verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
     verf("luifelhout", c("luifelhout", (0.06, 0.07, 0.05)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.15, ruw=0.5)
     verf("luifelrand", c("luifelrand", (0.78, 0.713, 0.562)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)

@@ -744,12 +744,10 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
     if "voorgevel" in p and B.detail:
         m = p["voorgevel"]
         inspring = m["veld_m"] - m["hoek_m"]        # de hoeken liggen achter het vlak van het dakhuis
-        midden, r = m["ramen_x_m"][1], m["raam_midden"]
+        midden = m["ramen_x_m"][1]
         ops = [o for o in ramen(m["ramen_x_m"]) if o["u"] != midden]
         ops.append(vensters.opening(midden, p["vensters"]["midden"], boogveld=p["boogveld"]))
-        # het bovenste venster in het middenvak wacht op zijn maaswerk (issue 50)
-        ops.append(dict(u=midden, b=r["breedte_m"], z0=r["dorpel_m"], z1=r["geboorte_m"], boog=r["boog_m"], glas="glas", delen=2,
-                        kalf=[r["kalf_m"]], diepte=r["diepte_m"], blok=False))
+        ops.append(vensters.opening(midden, p["vensters"]["boven_midden"]))         # met maaswerk (A7.3)
         k = m["kelderlicht"]
         ops += [hoekgevel.kelderlicht(x, k) for x in k["x_m"]]
         kelder = [(x - k["breedte_m"], x + k["breedte_m"], -peil) for x in k["x_m"] if k["dorpel_m"] < 0]        # de muur begint op de grond
@@ -767,8 +765,9 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
         for x in m["regenpijp"]["x_m"] if "regenpijp" in m else ():
             hoekgevel.regenpijp(B, veld, x, m["regenpijp"], z_trottoir)
         z = m.get("zonneschermen")
+        vak = Stelsel(veld.o + veld.n * m["midden"]["voor_m"], veld.n)      # het middenvak ligt naar voren
         for x in z["x_m"] if z else ():
-            vensters.markies(B, veld, x, z["half_m"], z, z["stand"])
+            vensters.markies(B, vak if x == midden else veld, x, z["half_m"], z, z["stand"])
     else:
         gevel(B, sv, "baksteen", x0, x1, 0, zg, ramen(av), banden)
         hoekblokken(B, sv, x0, x0 + 0.6, 1.0, zg - 0.85, d=0.08)
