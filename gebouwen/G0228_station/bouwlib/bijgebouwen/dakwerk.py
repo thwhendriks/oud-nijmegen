@@ -145,6 +145,9 @@ def spitskapel(B, o, n, tg, m):
     B.vlak("glas", [st.p(-g, r0, -0.05), st.p(g, r0, -0.05), st.p(g, r1, -0.05), st.p(-g, r1, -0.05)])
     B.vlak("roet", [st.p(-g, r0, -0.12), st.p(g, r0, -0.12), st.p(g, r1, -0.12), st.p(-g, r1, -0.12)])
     B.sdoos(st, verf, -b - 0.04, b + 0.04, z0 - 0.09, z0 + 0.04, -0.1, 0.06)
+    if "loodslab_m" in m:                              # onder de dorpel ligt een loodslab over de leien
+        a, zl = b + 0.02, m["loodslab_m"]
+        B.vlak(LOOD, [st.p(-a + 0.05, zl, terug(zl) + 0.02), st.p(a - 0.05, zl, terug(zl) + 0.02), st.p(a, z0 - 0.07, terug(z0 - 0.07) + 0.02), st.p(-a, z0 - 0.07, terug(z0 - 0.07) + 0.02)])
     B.sdoos(st, verf, -b - 0.04, b + 0.04, z1 - 0.07, z1, terug(z1), m["voor_m"] - 0.12)   # de lijst onder het uitstekende spits
     B.sdoos(st, verf, -b - 0.04, b + 0.04, z1 - 0.14, z1 - 0.07, terug(z1), m["voor_m"] - 0.22)
     if fijn(B):

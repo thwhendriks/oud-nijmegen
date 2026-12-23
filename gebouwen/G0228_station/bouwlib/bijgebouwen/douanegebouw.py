@@ -47,30 +47,41 @@ def douanegebouw(B, d):
 # ---------------------------------------------------------------- D1.1 visitatiezaal
 
 def _driekoppel(v, u, r):
-    """Drie gelijke lichten naast elkaar, met neuten, stijlen en kleine boogjes."""
+    """Drie gelijke lichten naast elkaar (of r["aantal"]), met neuten, stijlen en kleine boogjes.
+
+    Optioneel: ring_m (dikte van de boogjes), oor_m [breedte, onder, boven] van de aanzetstenen aan de einden,
+    neut_m [onder, boven, uitsteek] van de stenen naast de bank; de bank ligt dan zichtbaar in de opening."""
     B, st = v.B, v.st
+    m = r.get("aantal", 3)
     b, s = r["licht_m"], r["stijl_m"]
     z0, z, h = r["dorpel_m"], r["geboorte_m"], r["boog_m"]
-    us = [u + k * (b + s) for k in (-1, 0, 1)]
+    us = [u + (k - (m - 1) / 2) * (b + s) for k in range(m)]
+    neut, oor = r.get("neut_m"), r.get("oor_m")
     for x in us:
-        v.opening(gat(x, b, z0, z, h, 0.16, "glas", STEEN))
+        v.opening(gat(x, b, neut[0] if neut else z0, z, h, 0.16, "glas", STEEN))
 
     def na():
         for x in us:
             gw.donker(B, st, x, b, z0, z + h, -0.34)
-            gw.boogring(B, st, x, b, z, h, 0.13, blokken=gw.DRIE)
+            gw.boogring(B, st, x, b, z, h, r.get("ring_m", 0.13), blokken=gw.DRIE)
             if B.detail >= 2:
-                gw.afzaat(B, st, x - b / 2, x + b / 2, z0 - 0.1, z0, 0.15, STEEN)
+                gw.afzaat(B, st, x - b / 2, x + b / 2, neut[0] if neut else z0 - 0.1, z0, 0.15, STEEN)
         if B.detail < 2:
             return
-        for k in range(4):                             # tussen de lichten een stijl, aan de einden alleen de stenen
-            x = u + (k - 1.5) * (b + s)
+        for k in range(m + 1):                         # tussen de lichten een stijl, aan de einden alleen de stenen
+            x = u + (k - m / 2) * (b + s)
             a, c = x - s / 2, x + s / 2
-            if k in (0, 3):                            # aan de einden een halve steen
+            if k in (0, m):                            # aan de einden een halve steen
                 a, c = (c - s / 2, c) if k == 0 else (a, a + s / 2)
-            for y0, y1 in ((z0 - 0.12, z0 + 0.1), (z - 0.1, z + 0.12)):
-                plaat(B, st, STEEN, a, c, y0, y1, 0.016)
-            if gw.fijn(B) and k in (1, 2):
+            if oor and k in (0, m):
+                e = u + (k - m / 2) * (b + s) + (s / 2 if k == 0 else -s / 2)      # de dagkant van het buitenste licht
+                a, c = sorted((e, e + (oor[0] if k else -oor[0])))
+            if neut and neut[2]:                       # in de plint: een blok dat even ver uitsteekt
+                B.sdoos(st, STEEN, a, c, *neut[:2], 0, neut[2])
+            else:
+                plaat(B, st, STEEN, a, c, *(neut[:2] if neut else (z0 - 0.12, z0 + 0.1)), 0.016)
+            plaat(B, st, STEEN, a, c, *(oor[1:] if oor and k in (0, m) else (z - 0.1, z + 0.12)), 0.022 if oor else 0.016)
+            if gw.fijn(B) and k not in (0, m):
                 B.staaf(STEEN, st.p(x, z0 + 0.1, 0.0), st.p(x, z - 0.1, 0.0), 0.04, 6)
     v.na.append(na)
 
@@ -128,8 +139,10 @@ def voorgevel(B, d):
     B.vlak(HARD, [st.p(a, h, uit), st.p(c, h, uit), st.p(c, h, 0), st.p(a, h, 0)])
 
 
-def _portaal(v, u, vens, deur, drempel, banden, soort, tralie=None):
-    """Drielicht boven een deur, samen in één verdiept veld dat tot de grond doorloopt."""
+def _portaal(v, u, vens, deur, drempel, banden, soort, tralie=None, plint=None):
+    """Drielicht boven een deur, samen in één verdiept veld dat tot de grond doorloopt.
+
+    plint = [onder, boven]: de plint loopt op de smalle stroken naast de deur door tot aan de dagkant."""
     B, st = v.B, v.st
     d0, d1, db = vens["dorpel_m"]
     b, z, h = vens["breedte_m"], vens["geboorte_m"], vens["boog_m"]
@@ -146,11 +159,14 @@ def _portaal(v, u, vens, deur, drempel, banden, soort, tralie=None):
     else:
         r = dict(deur)
         r.setdefault("oor_m", None)
-        gw.deur(n, u, r, soort, drempel)
+        gw.deur(n, u + r.get("du_m", 0), r, soort, drempel)
 
     def na():
         gw.boogring(B, st, u, b, z, h, vens["ring_m"], oor=vens.get("oor_m"))
         gw.waterdorpel(B, n.st, u - db / 2, u + db / 2, d0, d1)
+        if plint and soort != "venster" and gw.fijn(B):
+            c, e = u + deur.get("du_m", 0), deur["breedte_m"] / 2
+            gw.plint(B, n.st, u - b / 2, u + b / 2, *plint, gaten=[(c - e, c + e)])
         for m, br, za, zb, hb in licht:
             gw.donker(B, n.st, m, br, za, zb + hb, -0.34)
             gw.boogring(B, n.st, m, br, zb, hb, 0.11, blokken=gw.DRIE)
@@ -238,9 +254,15 @@ def _stootblokken(B, st, u, b, vloer):
 
 
 def zaaldak(B, d):
-    z = d["zaal"]
+    x0, x1 = d["zaal"]["x_m"]
+    n = d["noordkop"]["trapgevel"]
+    zadeldak(B, d["zaal"], x0 + d["zuidtop"]["trapgevel"]["dik_m"], x1 - n["dik_m"], 0, n["midden_rug_m"][0])
+
+
+def zadeldak(B, z, x0, x1, k0=0, k1=0):
+    """Het dak van de zaal tussen twee trapgevels (x0, x1), met nok, kam en dakkapellen. k0, k1: zoveel houdt de kam op voor de
+    dikkere kroon van een trapgevel."""
     dak = z["dak"]
-    x0, x1 = z["x_m"][0] + d["zuidtop"]["trapgevel"]["dik_m"], z["x_m"][1] - d["noordkop"]["trapgevel"]["dik_m"]
     y0, zv = dak["voet_m"]
     ym, zn = dak["nok_m"]
     tg = (zn - zv) / (ym - y0)
@@ -249,7 +271,7 @@ def zaaldak(B, d):
     dk.dakvlak(B, [(x1, y1, zv), (x0, y1, zv), (x0, ym, zn), (x1, ym, zn)])
     n0, n1 = dak["nokband_m"]
     dk.nok(B, (x0, ym, zn), (x1, ym, zn), n0, n1, tg)
-    dk.kam(B, (x0, ym, n1), (x1 - d["noordkop"]["trapgevel"]["midden_rug_m"][0], ym, n1), *dak["kam_m"])
+    dk.kam(B, (x0 + k0, ym, n1), (x1 - k1, ym, n1), *dak["kam_m"])
     k = z["dakkapel"]
     diep = (k["dorpel_m"] - zv) / tg
     for x in dak["kappen_plein_x_m"]:
@@ -262,8 +284,13 @@ def zaaldak(B, d):
 
 def noordkop(B, d):
     q = d["noordkop"]
-    x, h = d["zaal"]["x_m"][1], q["hart_m"]
-    st = Stelsel((x, h, 0), RECHTS)                    # u = y - hart: links het plein
+    kopgevel(B, d, q, Stelsel((d["zaal"]["x_m"][1], q["hart_m"], 0), RECHTS))     # u = y - hart: links het plein
+
+
+def kopgevel(B, d, q, st):
+    """De eindgevel onder de hoge kap. Het bestelgoederengebouw (D2) heeft dezelfde, met de kijkrichting andersom.
+
+    q: de maten van de kop; st: gevelvlak met de oorsprong op het hart van de gevel."""
     half = (d["zaal"]["y_m"][1] - d["zaal"]["y_m"][0]) / 2
     banden = d["banden_hoog_m"][:5]
     l0, l1 = q["lijst_m"]
@@ -277,21 +304,24 @@ def noordkop(B, d):
     vens = q["venster"]
     for u, soort in zip(q["velden_m"], q["soorten"]):
         n = m.verdiep(gat(u, vb, 0, vz, vh, uit), banden)
-        _portaal(n, u, vens, q["deur"], d["perron_m"], banden, soort)
+        bij_deur = d["plint_hoog_m"] if q.get("plint_bij_deur") else None
+        _portaal(n, u, vens, q["deur"], d["perron_m"], banden, soort, plint=bij_deur)
         m.na.append(lambda u=u: gw.boogring(B, mt, u, vb, vz, vh, vr))
         m.na.append(lambda u=u: _aanzetstenen(B, mt, u, vb, vz, q["veld_oor_m"]))
         if soort == "open" and B.detail >= 1:
             _doorgang(B, mt, u, 2.4, d["perron_m"] - 0.02, 3.6, q["portaal_diep_m"], -0.45)
         if soort == "venster":
             def bank(n=n, u=u):
-                gw.afzaat(B, n.st, u - 1.02, u + 1.02, 1.10, 1.32, 0.12)
+                gw.afzaat(B, n.st, u - 1.02, u + 1.02, *q.get("onderbank_m", (1.10, 1.32)), 0.12)
                 gw.plint(B, n.st, u - vb / 2, u + vb / 2, *d["plint_hoog_m"])
             m.na.append(bank)
+        elif bij_deur:
+            m.na.append(lambda n=n, u=u: gw.plint(B, n.st, u - vb / 2, u + vb / 2, *bij_deur, gaten=[(u - vens["breedte_m"] / 2, u + vens["breedte_m"] / 2)]))
     v.maak()
     # de top
     t = q["trapgevel"]
     k = q["kapboog"]
-    gw.trapgevel(B, st, 0.0, t, [lambda v: _kapveld(v, d, k), lambda v: _topvenster(v, t["venster_m"])], 0.0, t["banden_m"])
+    gw.trapgevel(B, st, 0.0, t, [lambda v: _kapveld(v, q, k)] + [lambda v, u=u: _topvenster(v, t["venster_m"], u) for u in t.get("vensters_du", (0.0,))], 0.0, t["banden_m"])
     if B.detail < 1:
         return
     w = k["breedte_m"] / 2 + 0.04
@@ -341,12 +371,12 @@ def _krulconsole(B, st, s, hp, half, diep, r, top):
             B.vlak(STEEN, [st.p(xa, za, 0.012), st.p(xa, za, -diep), st.p(xb, zb, -diep), st.p(xb, zb, 0.012)])
 
 
-def _kapveld(v, d, k):
+def _kapveld(v, q, k):
     """Het veld onder de segmentboog van de hoge kap: een rij klimmende nissen, in het midden drie vensters."""
     B, st = v.B, v.st
     b, z, h, r = k["breedte_m"], k["geboorte_m"], k["boog_m"], k["ring_m"]
     m = k.get("du_m", 0.0)                             # hart van de segmentboog naast het hart van de gevel
-    n = v.verdiep(gat(m, b, d["noordkop"]["trapgevel"]["voet_m"], z, h, 0.06))
+    n = v.verdiep(gat(m, b, q["trapgevel"]["voet_m"], z, h, 0.06))
     vb, v0, v1 = k["venster_m"]
     for i, (c, nb, kr) in enumerate(k["nissen_m"]):
         for s in ((1,) if i == 0 else (-1, 1)):
@@ -406,16 +436,22 @@ def _vensternis(v, u, b, z0, kruin, h, r):
     v.na.append(na)
 
 
-def _topvenster(v, r):
-    b, z0, z1 = r
+def _topvenster(v, r, u=0.0):
+    b, z0, z1 = r[:3]
+    ring, oor = r[3:5] if len(r) > 3 else (0.16, 0.19)
+    bank = r[5:]                                       # onderkant van de schuine bank, breedte en dikte van de dorpel eronder
     h = b * 0.3
     B, st = v.B, v.st
-    v.opening(gat(0.0, b, z0, z1 - h, h, 0.16, "glas", STEEN))
+    v.opening(gat(u, b, bank[0] if bank else z0, z1 - h, h, 0.16, "glas", STEEN))
 
     def na():
-        gw.donker(B, st, 0.0, b, z0, z1, -0.3)
-        gw.boogring(B, st, 0.0, b, z1 - h, h, 0.16, blokken=gw.DRIE, oor=(0.19, z1 - h - 0.17, z1 - h + 0.10))
-        gw.afzaat(B, st, -b / 2, b / 2, z0 - 0.18, z0, 0.15, STEEN)
+        gw.donker(B, st, u, b, z0, z1, -0.3)
+        gw.boogring(B, st, u, b, z1 - h, h, ring, blokken=gw.DRIE, oor=(oor, z1 - h - 0.17, z1 - h + 0.10))
+        if bank:
+            gw.afzaat(B, st, u - b / 2, u + b / 2, bank[0], z0, 0.15, STEEN)
+            B.sdoos(st, STEEN, u - bank[1] / 2, u + bank[1] / 2, bank[0] - bank[2], bank[0], 0, 0.06)
+        else:
+            gw.afzaat(B, st, u - b / 2, u + b / 2, z0 - 0.18, z0, 0.15, STEEN)
     v.na.append(na)
 
 
@@ -508,8 +544,11 @@ def zuidtop(B, d):
         B.sdoos(st, STEEN, -b - 0.012, b + 0.012, za, zb, d0 - 0.012, d1 + 0.012, rug=True)
 
 
-def _raamnis(v, u, b, z0, kruin, h, r, oren):
-    """Blindnis met een smal, recht gesloten venster en een schuine bank."""
+def _raamnis(v, u, b, z0, kruin, h, r, oren, ring=0.10, oor_z=(-0.11, 0.09), lijst=None, dorpel=None, bank=0):
+    """Blindnis met een smal, recht gesloten venster en een schuine bank; bank = hoogte van de bank onder in de nis.
+
+    lijst = [breedte, onder, boven, hoek]: een natuurstenen omlijsting met afgeschuinde bovenhoeken in plaats van een latei;
+    dorpel = [onder, boven] van de waterlijst over de hele nis."""
     B, st = v.B, v.st
     vb, v0, v1 = r
     n = v.verdiep(gat(u, b, z0, kruin - h, h, 0.12))
@@ -517,19 +556,39 @@ def _raamnis(v, u, b, z0, kruin, h, r, oren):
 
     def na():
         gw.donker(B, n.st, u, vb, v0, v1, -0.3)
-        gw.boogring(B, st, u, b, kruin - h, h, 0.10, blokken=gw.DRIE)
-        B.sdoos(n.st, STEEN, u - b / 2, u + b / 2, v1, v1 + 0.14, 0, 0.02)
+        gw.boogring(B, st, u, b, kruin - h, h, ring, blokken=gw.DRIE)
+        if lijst:
+            _omlijsting(B, n.st, u, vb, v0, v1, *lijst)
+        else:
+            B.sdoos(n.st, STEEN, u - b / 2, u + b / 2, v1, v1 + 0.14, 0, 0.02)
+        if dorpel:
+            B.sdoos(n.st, STEEN, u - b / 2, u + b / 2, *dorpel, 0, 0.07)
         if B.detail < 2:
             return
-        gw.afzaat(B, n.st, u - vb / 2, u + vb / 2, v0 - 0.2, v0, 0.08, STEEN)
+        if bank:
+            gw.afzaat(B, st, u - b / 2, u + b / 2, z0, z0 + bank, 0.116, STEEN)
+        if not lijst:
+            gw.afzaat(B, n.st, u - vb / 2, u + vb / 2, v0 - 0.2, v0, 0.08, STEEN)
         for a, c, za, zb in ((u - vb / 2, u - vb / 2 + 0.05, v0, v1), (u + vb / 2 - 0.05, u + vb / 2, v0, v1), (u - vb / 2, u + vb / 2, v1 - 0.05, v1)):
             B.sdoos(n.st, HOUT, a, c, za, zb, -0.1, -0.05)
         for s in (-1, 1):
             e = u + s * b / 2
             plaat(B, st, STEEN, *sorted((e, e + s * 0.075)), z0, z0 + 0.16, 0.016)
             if oren[s]:
-                plaat(B, st, STEEN, *sorted((e, e + s * oren[s])), kruin - h - 0.11, kruin - h + 0.09, 0.016)
+                plaat(B, st, STEEN, *sorted((e, e + s * oren[s])), kruin - h + oor_z[0], kruin - h + oor_z[1], 0.016)
     v.na.append(na)
+
+
+def _omlijsting(B, st, u, b, z0, z1, w, onder, boven, hoek, uit=0.03):
+    """Natuurstenen rand om een smal venster, met twee afgeschuinde bovenhoeken (959-3213, noordgevel, 8x vergroot)."""
+    p, q = b / 2, w / 2
+    buiten = [(-q, onder), (q, onder), (q, boven - hoek), (q - hoek, boven), (hoek - q, boven), (-q, boven - hoek)]
+    binnen = [(-p, z0), (p, z0), (p, z1), (p, z1), (-p, z1), (-p, z1)]
+    for i in range(6):
+        j = (i + 1) % 6
+        v = [buiten[i], buiten[j], binnen[j]] + ([binnen[i]] if binnen[i] != binnen[j] else [])
+        B.vlak(STEEN, [st.p(u + x, z, uit) for x, z in v])
+        B.vlak(STEEN, [st.p(u + x, z, e) for (x, z), e in ((buiten[i], 0), (buiten[j], 0), (buiten[j], uit), (buiten[i], uit))])
 
 
 def strook(B, d):
@@ -857,20 +916,26 @@ def _luiknis(v, m, t):
 
     def na():
         gw.donker(B, n.st, m, rb, r0, r1, -0.3)
-        gw.boogring(B, st, m, b, kr - h, h, 0.13, blokken=gw.DRIE, oor=(0.18, kr - h - 0.07, kr - h + 0.19))
+        gw.boogring(B, st, m, b, kr - h, h, 0.13, blokken=gw.DRIE, oor=(t.get("midden_oor_m", 0.18), kr - h - 0.07, kr - h + 0.19))
         if B.detail < 2:
             return
-        gw.afzaat(B, st, m - b / 2, m + b / 2, z0, l0, 0.136)
+        if "midden_bank_m" in t:                        # een bank onder in de nis, een gesloten veld, en een waterlijst met afzaat onder het luik
+            y0, y1, y2 = t["midden_bank_m"]
+            gw.afzaat(B, st, m - b / 2, m + b / 2, z0, y0, 0.136, STEEN)
+            B.sdoos(n.st, STEEN, m - b / 2, m + b / 2, y1, y2, 0, 0.13)
+            gw.afzaat(B, st, m - b / 2, m + b / 2, y2, l0, 0.136)
+        else:
+            gw.afzaat(B, st, m - b / 2, m + b / 2, z0, l0, 0.136)
         s = n.st
         e = 0.045
         for a, c, y0, y1 in ((m - rb / 2, m - rb / 2 + e, r0, r1), (m + rb / 2 - e, m + rb / 2, r0, r1), (m - rb / 2, m + rb / 2, r0, r0 + e),
-                             (m - rb / 2, m + rb / 2, r1 - e, r1), (m - 0.018, m + 0.018, r0, r1), (m - rb / 2, m + rb / 2, (r0 + r1) / 2 - 0.018, (r0 + r1) / 2 + 0.018)):
+                             (m - rb / 2, m + rb / 2, r1 - e, r1), (m - 0.018, m + 0.018, r0, r1), (m - rb / 2, m + rb / 2, (r0 + r1) / 2 - 0.018, (r0 + r1) / 2 + 0.018))[:t.get("midden_ruiten", 4) // 2 + 4]:
             B.sdoos(s, HOUT, a, c, y0, y1, -0.06, 0.0)
         if gw.fijn(B):
             for i in range(1, 5):                      # staande delen
                 x = m - lb / 2 + lb * i / 5
                 B.sdoos(s, "roet", x - 0.005, x + 0.005, l0, l1, -0.05, -0.047)
-            for y in (l0 + 0.32, l1 - 0.26):           # gehengen met een lelie
+            for y in t.get("midden_gehengen_m", (l0 + 0.32, l1 - 0.26)):   # gehengen met een lelie
                 B.sdoos(s, IJZER, m - lb / 2, m + lb * 0.28, y - 0.018, y + 0.018, -0.05, -0.03)
                 for q in (-1, 1):
                     gw.lint(B, s, IJZER, gw.spiraal(m - lb * 0.12, y, 1, q, 0.05, 5), 0.018, -0.028)

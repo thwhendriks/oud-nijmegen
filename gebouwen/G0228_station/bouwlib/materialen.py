@@ -782,6 +782,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("lamp", (0.9, 0.88, 0.8, 1), 0.2, gloed=0.6)
     effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)
     effen("houtwerk_licht", (0.55, 0.52, 0.42, 1), 0.5, vuil=0.2)
+    effen("vloerhout", (0.20, 0.165, 0.125, 1), 0.85, vuil=0.35)      # ongeverfd laadplankier: op HUA 809779 zo grijs als de keien (tint: C)
     effen("perron", (0.16, 0.16, 0.15, 1), 0.5)
     effen("tram_creme", (0.72, 0.66, 0.48, 1), 0.3, vuil=0.15)
     effen("tram_dak", (0.25, 0.25, 0.24, 1), 0.5)

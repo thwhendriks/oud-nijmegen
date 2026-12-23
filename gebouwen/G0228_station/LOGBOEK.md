@@ -1285,6 +1285,49 @@ zwarte vlekken. `ontdubbel.py` ruimt ze op (11,4 m² teruggebracht tot 0,2 m², 
 donkerder door verwering; het materiaal is gedeeld met het hoofdgebouw en niet aangepast. Een staander met schoor op de zuidgevel en twee
 losse lijntjes op het blad zijn niet gebouwd, omdat onbekend is wat ze voorstellen.
 
+### #64 · D2 Bestelgoederengebouw (Claude Code, 22-12-2026)
+
+Het bestelgoederengebouw bestond uit twee dozen met standaardtrapgevels, 1,7 tot 2,4 m te ver naar het plein. Het is nu gevel voor gevel
+opgebouwd naar HUA 959-3213 (blad 19, 1:100): zaal, uitbouw met de woning van de machinist, laadplankier met luifel, zuidkop en noordkop.
+
+**Werkwijze.** Als bij D1: de lijnen van het model over de scan, per gevel, tot ze op de getekende lijnen liggen. Gevels, doorsnede en omtrek
+liggen nu doorgaans binnen 0,05 m. De bouwstenen (vensters, fries, trapgevels, dakkapellen, kam) zijn gedeeld met het douanegebouw in
+`gevelwerk.py` en `dakwerk.py`. Met een vingerafdruk van alle punten en vlakken is getoetst dat D1 daardoor niet verandert.
+
+**Lengte.** Het blad is in de lengte 1,1% te kort, gemeten aan de vier steunpunten van de lage kap (10,00 m uit elkaar). De omzetting is die
+van D1. Het gebouw loopt nu van X 54,54 tot 89,31. Op 959-3218 (1:200) meet ik 89,49.
+
+**Aansluiting op de lage kap.** Tandlijst en wandconsoles volgen doorsnede EE (959-3221), op X 55, 65, 75 en 85. Boven de middelste laaddeur
+staat het kapiteel op een blok in de boog, zoals op het blad.
+
+**Aangepast aan de foto's van 1930-1940, tegen het bestek van 1894 in:**
+
+| Wat | Bestek (959-3213) | Model | Bron |
+|---|---|---|---|
+| Schoorstenen op de nok van de zaal | twee | geen | 809779, 161887 |
+| Luifel aan het plein | schuin dak, van 3,93 naar 3,05 m | vrijwel vlak dak, voorrand op 3,92 m | 809779, 161887 |
+| Kam en makelaar op de uitbouw | getekend | weggelaten | 809779, 161887 |
+| Dakraam in het westelijke dakvlak van de uitbouw | niet getekend | toegevoegd | 809779 |
+| Stoep voor de portaaldeur van de uitbouw | drie treden | houten vlonder langs de gevel | 809779 |
+| Lichte plaat op de zuidgevel van de uitbouw | niet getekend | toegevoegd, zonder tekst | 809779 |
+| Regenpijp naast het risaliet | niet getekend | toegevoegd | 809779, 161887 |
+
+**Verbeterd ten opzichte van het dossier.** De zuidkop is geen glasgevel, maar een segmentboog met zeventien gemetselde nissen, waarvan drie
+met glas. RAN F45949 (1895) en F65728 (1894) tonen hem onder de kap; het dossier kende geen foto. Rechtgezet vallen vensters, bogen, nissen en
+deuren van het model erop, binnen 0,05 (F65728) en 0,1 m (F45949). F45949 toont ook de pomp, op de getekende plek en hoogte. Hij is, net als
+bij D1, opnieuw getekend op 12x vergroting. Blad 959-3212 (fundering) is bekeken.
+
+**Materiaal.** `vloerhout` (ongeverfd, vergrijsd) is nieuw, voor het laadplankier en de vlonder: op 809779 zijn die even grijs als de straat (C).
+
+**Toets.** Volledige bouw zonder fouten. Detail 0: 873 driehoeken, detail 1: 27.246, detail 2: 80.966, webmodel: 39.827 (budget 40.000).
+GN8177 verandert niet, het gebouw valt daar buiten beeld.
+
+**Open.** De hoogte van het perron (beslispunt 0.1.4): het model houdt 0,70 aan. Doorsnede EE geeft langs de bijgebouwen +1,15, dat is 0,60 in
+het model en 0,10 m lager dan bij het hoofdgebouw (+1,25); op de perrongevel is de perronlijn op ca. 0,45-0,50 getekend. De zuidwesthoek ligt op
+959-3213 op Y 15,62 (zuidgevel) of 15,69 (noordgevel), het model houdt 15,71 aan, gelijk met D1. Of
+de topgevel van de uitbouw in het peiljaar nog al zijn pinakels had, is op de luchtfoto's niet te zien. De tuinmuur aan de noordkant hoort bij
+het ketelgebouw (D3). De ruimten binnen en de fundering zijn niet gebouwd.
+
 ## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
 
 ### Splitsing van de omgeving
