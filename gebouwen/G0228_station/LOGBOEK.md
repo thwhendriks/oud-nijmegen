@@ -2675,8 +2675,8 @@ vleugels veel afgebroken (GN8177, GN8178).
 **Toets.** Modellijnen over GH: kam, rand en makelaar liggen op lijndikte. Op F65726 vallen band en kam op dezelfde hoogte samen; de bladen staan er in de
 lengte tot een half blad naast, want waar de rij begint is niet te meten. Op F65727, met het dak zoals uitgevoerd, vallen makelaars en vakken samen; rechts
 ligt de kam in het model 0,07 m te hoog, links 0,01 m te laag. Dat is de restfout van de fotocamera. Voor- en achterkanten zijn nagelopen, geen nieuwe
-samenvallende vlakken. Detail 0, 1 en 2 bouwen. Een makelaar heeft 1.488 driehoeken (budget 1.500). Volledig model 735.190 (na #51: 652.399), webversie
-211.246 (na #51: 211.118). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+samenvallende vlakken. Detail 0, 1 en 2 bouwen. Een makelaar heeft 1.488 driehoeken (budget 1.500). Volledig model 737.110 (na #51: 652.399), webversie
+211.246 (na #51: 211.118). Ook getoetst in een proefbouw met alle open pull requests tot en met #180. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Wat nog niet klopt**
 - Het issue vraagt voor het web een textuur met alfa. Zo'n textuur kent de webversie nog niet. Er staan eenvoudige bladen, ongeveer even zwaar als de oude kam.

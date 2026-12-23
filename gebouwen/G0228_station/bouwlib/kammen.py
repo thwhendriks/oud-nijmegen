@@ -65,10 +65,10 @@ KLAVER_GROOT = _bol_omtrek((0, 0.31), [(0, 0.383, 0.05), (-0.05, 0.293, 0.043), 
 KLAVER_KLEIN = _bol_omtrek((0, 0.25), [(0, 0.302, 0.034), (-0.026, 0.243, 0.028), (0.026, 0.243, 0.028), (0, 0.245, 0.028)], 14)
 
 
-def _klaver_poot(c):
-    """Steel op twee gebogen poten; tussen twee bladen komen de poten samen op een voetje."""
+def _klaver_poot(c, top):
+    """Steel tot in het blad (hoogte top) op twee gebogen poten; tussen twee bladen komen de poten samen op een voetje."""
     return _spiegel([(0, 0.15), (0.032, 0.112), (c * 0.56, 0.076), (c - 0.022, 0.052), (c - 0.018, 0), (c, 0), (c, 0.095), (c * 0.68, 0.102),
-                     (c * 0.4, 0.125), (0.022, 0.17), (0.016, 0.225)])
+                     (c * 0.4, 0.125), (0.022, 0.17), (0.016, 0.225), (0.016, top)])
 
 
 def _plaat(B, st, u, pts, dik, naad=None):
@@ -223,7 +223,7 @@ def knikkam(B, y, y_achter, stukken, band, steek):
         for k in range(n):
             u, groot = a + (2 * k + 1) * c, k % 2 == 0
             if f:
-                _plaat(B, lijst, u, _klaver_poot(c), DIK * 0.8, c)
+                _plaat(B, lijst, u, _klaver_poot(c, 0.29 if groot else 0.24), DIK * 0.8, c)
                 _plaat(B, lijst, u, KLAVER_GROOT if groot else KLAVER_KLEIN, DIK * 1.2)
                 continue
             for s in (-1, 1):
