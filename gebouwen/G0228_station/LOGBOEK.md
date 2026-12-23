@@ -2479,8 +2479,16 @@ gaten; er was er een, rond de neut van kolom −15 (uit #34), en die is dicht.
 
 **Afwijkingen en open punten.** Op 3218 staat het machinegebouw 0,32 m noordelijker en 0,38 m dichter bij het spoor dan op 3215; de muur is
 met het gebouw verschoven. Aanname (C): het hekje tussen het muurtje en de poort, het spijlenhek op de muur langs het erf en de ligging
-daarvan in het peiljaar, en de vorm van de glooiing. Een boom van de bosstrook staat in het peiljaar net binnen het erf. De voorgevel van
-het machinegebouw staat pas goed na het samenvoegen van deel D (D3.1).
+daarvan in het peiljaar, en de vorm van de glooiing. Een boom van de bosstrook staat in het peiljaar net binnen het erf.
+
+**Samengevoegd met `main`.** De bijgebouwen van deel D en het spoor van de M.B.S. (E4) staan nu naast de perronzijde. Het machinegebouw sluit
+aan op poort, muurtje en erf. Conflicten in `LOGBOEK.md` en `bouw.py`: beide kanten bewaard.
+
+**De kijker op de telefoon.** `--three` nam de volle perronzijde mee: 4,0 miljoen driehoeken, tegen 0,65 miljoen toegestaan in de lichte
+versie. Hij krijgt nu dezelfde lichte bouw als het webmodel. Zie ronde 6 in `three/LOGBOEK_THREE.md`.
+
+**Kleine herstellingen.** De muurpijler boven elke console was van onderen open (#27). Schuin metselwerk, zoals bij seinhuis P (#35), volgt nu de
+oplossing uit #47 voor de torens; het aparte materiaal daarvoor is weg.
 
 **Andere bestanden.** Nieuw: `perron/noordpoort.py` en `omgeving/glooiing.py`. `omgeving/__init__.py`: aanroep van de glooiing.
 `keermuren.py`: aanroep, en de overgang bij een sprong als eigen functie. `perron.py`: de stenen van een rollaag liggen dwars op de muur, ook als
