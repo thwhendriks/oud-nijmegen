@@ -2348,7 +2348,7 @@ aantallen staan bij elk bouwdeel onder `fries`.
 | Boven de nissen | vlakke band | laag met koppen om en om, holle lijst van staande stenen | 3209, F65727, F65728 |
 | Goot | gladde kast | met een ronde rand; op middenbouw en vleugels bekleed met twee rijen zeshoekige leien | 3209, F65727, GN8177, GN8178 |
 | Dossier: bovenkant goot vleugels | 7,25 m | 7,72 m, nissen vanaf 6,67 m (de goot stond in het model al goed) | 3205, 3209 |
-| Uitsteek van de goot | overal 0,30 m | middenbouw en hoekgebouwen 0,28 m, risaliet 0,31 m, vleugels 0,16 m, perron 0,12 m | 3205, 3206, 3209 |
+| Uitsteek van de goot | overal 0,30 m | middenbouw en hoekgebouwen 0,28 m (later 0,21 m, zie de aanvulling), risaliet 0,31 m, vleugels 0,16 m, perron 0,12 m | 3205, 3206, 3209 |
 | Lisenen middenbouw bovenaan | 0,05 m uitstekend | 0,12 m, gelijk met de nissen | F65727 |
 | Perrongevel | tandlijst langs de vleugels | fries over de volle lengte in 34 vakken, nissen vanaf 6,49 m, met de lisenen ertussen | 3206, F65728, F45949 |
 | Bogen van de perrongevel | bijna halfrond, kruin 6,40 m | segmentboog, kruin 5,92 m: anders steken ze door het fries | F65728, F45949 |
@@ -2542,7 +2542,7 @@ webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Wat nog niet klopt**
 - De andere vensters (F1) hebben op F65726 dezelfde donkere rollaag van losse stenen. In het model is die nog zo licht als de muur.
-- De boogjesfries erboven (F4, #53) heeft op 3205 acht boogjes, het model zeven, ca. 0,1 m hoger.
+- De boogjesfries erboven (F4, #53) heeft op 3205 acht boogjes, het model zeven, ca. 0,1 m hoger. Hersteld in de aanvulling op #53.
 - De borstwering heeft in het model alleen liggende naden, zoals op 3205. Op F65722 lijken er in dit venster ook staande naden te zitten, ca. 0,06 m uit
   elkaar. Dat is op de grens van wat de foto kan tonen (ca. 50 px/m), en bij de vensters ernaast is het niet te zien. Niet gebouwd.
 - Het kalf van het raam staat op 3205 en F65726; op F65722 is het niet te zien. Gebouwd.
@@ -2683,3 +2683,34 @@ samenvallende vlakken. Detail 0, 1 en 2 bouwen. Een makelaar heeft 1.488 driehoe
 - De hoekgebouwen hebben geen kam. Bij de oplevering stond hij er wel (F65726, F88912), in het peiljaar niet meer (F33189, F91745, GN8177).
 - De pinakels en het spitsje op de topgevels van de vleugels zijn eenvoudiger dan op F65726 (A5.2, A6.2).
 - De bijgebouwen gebruiken nog de oude `nokkam()` uit `geo.py`.
+
+### #53 · Aanvulling: fries onder het dakhuis en de perronkant van de hoekgebouwen (Claude Code, 23-12-2026)
+
+**Aanleiding.** Op F65726 stak de goot van het noordelijke hoekgebouw verder uit dan op de foto, en onder de dakhuizen stond nog het oude ronde friesje.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Fries onder de dakhuizen, plein en perron | ronde boogjes, ca. 0,1 m te hoog, zonder band | zeven spitse nissen vanaf 12,07 m, met de kraagjes van F4, en een lichte band eronder die over de lisenen doorloopt | 3205, 3206, F65726, F65722, F33189 |
+| Goot van de hoekgebouwen | bak 0,17 m, rand 0,28 m voor de lisenen | 0,13 en 0,21 m | 3205, 3207, F65726 |
+| Perronkant boven de kap | alles in één vlak, fries en goot 0,12 m ervoor | dakhuis vooraan, het veld eronder en de hoeklisenen 0,12 m terug, de velden ernaast 0,24 m terug, met een inspringend hoekje aan de vrije kant | 3203, 3206, 3207 |
+| Vakken van dat fries, met de vensters eronder | plaats op het blad | gerekend vanaf het dakhuis, 0,09 tot 0,20 m verschoven | 3206 |
+
+**Zeven of acht nissen.** 3205 en 3206 tekenen er acht, de foto's tonen er zeven: F65726 in het noorden, F65722 en F33189 in het zuiden. De foto's zijn
+aangehouden. Aan het perron laat geen foto het fries zien; daar is het aantal van het plein gebruikt (C).
+
+**3206 is in de lengte gekrompen.** De vakken stonden op de maat van het blad, het dakhuis en de ankers op de as uit 3205. Nu staan ze ten opzichte van elkaar
+zoals getekend. Het noordelijke blok ligt als geheel 0,24 m naast het blad, het zuidelijke valt erop.
+
+**Fouten hersteld die er al zaten.** Onder elk kraagje van F4 ontbrak de onderkant (0,025 m diep). De kop van de goot viel naast het dakhuis samen met de
+wang en gaf daar een donkere vlek.
+
+**Toets.** Modellijnen over 3205, 3206 en 3207: nissen, band, velden en goot liggen op lijndikte, op de punten hieronder na. Naast F65726 en F65722 kloppen aantal
+en vorm van de nissen en de doorlopende band. Voor- en achterkanten zijn nagelopen, geen nieuwe samenvallende vlakken. Detail 0, 1 en 2 bouwen, het
+interieur past. Volledig model 739.132 driehoeken (was 737.110), webversie 210.540 (was 211.246). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De goot van het noordelijke hoekgebouw ligt aan de vrije kant nog ca. 0,11 m te ver naar buiten. Dat komt door de eindgevel: `x_rechts_m` is 54,80; 3205 geeft
+  54,69, 3206 54,72 en F65726 54,67 tot 54,70. De hoekliseen eindigt op 3205 op 54,57, in het model op 54,67. Dat hoort bij A8.4.
+- In het zuiden tekent 3205 de goot 0,05 tot 0,1 m verder uitstekend dan het gemiddelde dat is aangehouden.
+- Op 3205 en 3206 eindigt het inspringende hoekje bovenaan met een kwartboogje. Dat is er nog niet.
+- De lijst onder de balkondeur loopt op 3205, 3206, F65726 en F65722 alleen tussen de lisenen, in het model over de hele breedte van het dakhuis (A7.1, A8.1).
