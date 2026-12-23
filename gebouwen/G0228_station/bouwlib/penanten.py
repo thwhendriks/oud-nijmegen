@@ -6,13 +6,9 @@ Elke arm springt boven een versnijding terug. Een versnijding is een schuin geme
 met een druiplijst eronder.
 """
 import math
-from .geo import Z
+from .geo import Z, fijn, voor
 
 STEEN = "natuursteen"
-
-
-def fijn(B):
-    return B.detail == 2 and not getattr(B, "web", False)
 
 
 def banden(toppen, h, uit=0.025, mat=STEEN):
@@ -53,6 +49,7 @@ def arm(B, st, u0, u1, uit, versnijding, top, lagen, plint):
     if B.detail < 1:
         return
     for zb, h, du, mat in lagen:
+        du = voor(B, du)
         for za, ze, d in schachten:
             if za <= zb + .02 and zb + h <= ze + .02:
                 B.sdoos(st, mat, u0 - du * .6, u1 + du * .6, max(zb, za), min(zb + h, ze), 0, d + du * .6)
@@ -74,13 +71,12 @@ def dagkant(B, st, uc, z0, zg, pijl, stappen, lagen, neut):
     """Getrapte dagkant: per sprong een wang de muur in en een smal vlak evenwijdig aan de gevel.
 
     stappen: [halve breedte, diepte] van buiten naar binnen; de diepte is het eind van die wang.
-    neut: hoogte van het hardstenen deel onderaan.
+    lagen: de waterslag van de plint en daarna de speklagen. neut: hoogte van de voet van het colonnet, op de waterslag.
     """
     n = 12 if fijn(B) else 4
-    # De wang is van hardsteen tot de neut en daarboven van baksteen, met de speklagen erin.
-    delen = [(z0, neut, "hardsteen")]
-    z = neut
-    for zb, h, _, mat in (sorted(lagen) if fijn(B) else []):
+    # De wang is van baksteen, met de waterslag en de speklagen erin (F65727).
+    delen, z = [], z0
+    for zb, h, _, mat in (sorted(lagen) if fijn(B) else lagen[:1]):
         if zb >= z and zb + h <= zg:
             delen += [(z, zb, "baksteen"), (zb, zb + h, mat)]
             z = zb + h
@@ -106,11 +102,13 @@ def dagkant(B, st, uc, z0, zg, pijl, stappen, lagen, neut):
                 B.vlak("baksteen", [st.p(*d, -tot), st.p(*c, -tot), st.p(*b, -tot), st.p(*a, -tot)])
         diep = tot
     if fijn(B):
-        # Het ronde colonnet in de buitenste hoek, op een voet van hardsteen (3210, GN11218).
+        # Het ronde colonnet in de buitenste hoek, op een voet van hardsteen (3210, GN11218). De speklagen lopen eromheen (F65727).
         half, tot = stappen[0]
         for s in (-1, 1):
             u = uc + s * (half - .052)
-            B.staaf("hardsteen", st.p(u, neut + .06, -tot + .052), st.p(u, zg, -tot + .052), .046, 10)
+            for za, zb, mat in delen:
+                if zb > neut + .06:
+                    B.staaf(mat, st.p(u, max(za, neut + .06), -tot + .052), st.p(u, zb, -tot + .052), .046, 10)
             B.sdoos(st, "hardsteen", u - .055, u + .055, neut, neut + .09, -tot, -tot + .115)
 
 

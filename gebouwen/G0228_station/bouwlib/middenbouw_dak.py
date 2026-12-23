@@ -547,7 +547,7 @@ def stenen_dakkapel(B, dak, y, s):
     hl, hs, ht = a["lijf_top_m"], a["schouder_m"], a["krul_m"]
     schacht = a["schacht_m"] / 2
     kruin = a["boog_kruin_m"]
-    banden = [(g + t - 0.2, 0.2, 0.022, STEEN) for t in a["banden_m"]]
+    banden = [(g + t - 0.2, 0.2, 0.025, STEEN) for t in a["banden_m"]]
     rb, r0, rk, r1 = a["raam_breedte_m"] / 2, g + a["raam_onder_m"], g + a["raam_kalf_m"], g + a["raam_boven_m"]
     nb = 10 if fijn(B) else 6
     raam = dict(u=0, b=2 * rb, z0=r0, z1=r1, boog=g + kruin - r1, soort="blind", vulling="glas", diepte=0.16,

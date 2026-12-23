@@ -1,6 +1,6 @@
 """De klok in het leien dak (GN11219) en het elektrische uurwerk in de gevel (F33161)."""
-from math import cos, sin, pi, hypot
-from .geo import Stelsel
+from math import cos, sin, pi, hypot, radians
+from .geo import Stelsel, boogstenen
 
 IJZER, KOPER = "gietijzer", "uurkoper"
 ROMEINS = ("XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI")
@@ -173,11 +173,9 @@ def gevelklok(B, gevel, x, z, r):
     st = Stelsel(gevel.p(x, z), gevel.n)
     fijn = B.detail == 2 and not getattr(B, "web", False)
     n = 80 if fijn else 32
-    draai(B, st, "baksteen", 0, 0, [(r, .013), (r+.25, .02)], n)
-    draai(B, st, "hardsteen", 0, 0, [(r-.004, -.095), (r, .035), (r+.074, .063)], n)
-    if fijn:
-        draai(B, st, "natuursteen", 0, 0, [(r+.089, .063), (r+.11, .049)], n)
-        draai(B, st, "hardsteen", 0, 0, [(r+.235, .041), (r+.28, .055)], n)
+    # F8. De rand is een rollaag met lichte blokken; het onderste derde deel is helemaal licht (F65727). A.
+    onder, half = radians(112), radians(7)
+    boogstenen(B, st, 0, 0, r, .2, (-pi, pi), [(-pi, -onder), *((radians(h)-half, radians(h)+half) for h in (-92, -65, -33, 0, 33, 65, 92)), (onder, pi)], dag=.186)
     d = -.188
     for a, b in ((.038, .103), (.512, .538), (.935, .984)):
         draai(B, st, IJZER, 0, 0, [(a*r, d), (b*r, d)], n)

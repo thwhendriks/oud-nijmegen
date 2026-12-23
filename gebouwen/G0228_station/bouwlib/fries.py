@@ -11,8 +11,7 @@ Het stelsel ligt in het vlak van de lisenen: d = 0 is de voorplaat, d = -diep_m 
 """
 import math
 
-from .geo import Stelsel
-from .penanten import fijn
+from .geo import Stelsel, fijn, voor
 
 STEEN, PROFIEL, VOEG = "baksteen", "profielsteen", "voegwerk"
 
@@ -228,7 +227,7 @@ def goot(B, st, u0, u1, m, vakken=(), eind=("recht", "recht"), rand=None, dz=0.0
     if not vlak:
         L.kop(STEEN, [(k, -diep), (g1, -diep), (g1, 0), (k, 0)])
     if band and B.detail >= 1:
-        B.sdoos(st, "natuursteen", u0, u1, k - v["band_m"], k, -diep, -diep + 0.025)
+        B.sdoos(st, "natuursteen", u0, u1, k - v["band_m"], k, -diep, -diep + voor(B, 0.025))
 
     # de laag met koppen en het holle profiel
     steen = PROFIEL if vol else STEEN

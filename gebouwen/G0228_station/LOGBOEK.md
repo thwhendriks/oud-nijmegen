@@ -2495,6 +2495,7 @@ op elk detailniveau; dat is vergeleken.
 - Op 3207 loopt rechts naast de toren een smalle strook van de plint tot 14,65 m. Op 3206 en F65726 is die niet te vinden. Niet gebouwd.
 - De plint volgt die van het hoekgebouw en ligt ca. 0,05 m hoger dan op 3207.
 - De goot en het fries van het hoekgebouw (F4, #53) steken op F65726 rechts 0,2 tot 0,3 m minder ver uit dan in het model.
+
 ### #50 · Maaswerkvensters van de hoekgebouwen (Claude Code, 23-12-2026)
 
 Het middelste venster op de verdieping was in beide hoekgebouwen een gewoon segmentboogvenster. Het volgt nu 959-3205: een hogere boog, met daarin drie
