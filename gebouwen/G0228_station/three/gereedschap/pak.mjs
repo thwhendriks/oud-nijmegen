@@ -17,14 +17,15 @@
 //   - de beelden onder de kijker (three/uit/beelden, van gereedschap/beelden.sh) als JPEG in site/beelden
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planten } from './planten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const THREE_MAP = join(HIER, '..');
-const UIT = join(THREE_MAP, 'uit');
-const SITE = join(THREE_MAP, 'site');
+// THREE_UIT en THREE_SITE: andere mappen, voor een proef naast de gewone site
+const UIT = process.env.THREE_UIT ? resolve(process.env.THREE_UIT) : join(THREE_MAP, 'uit');
+const SITE = process.env.THREE_SITE ? resolve(process.env.THREE_SITE) : join(THREE_MAP, 'site');
 const WEB = join(THREE_MAP, 'web');
 const NM = join(HIER, 'node_modules');
 const alleenWeb = process.argv.includes('--alleen-web');

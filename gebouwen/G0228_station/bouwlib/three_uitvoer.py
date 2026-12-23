@@ -357,13 +357,15 @@ def _kies(ob):
     bpy.context.view_layer.objects.active = ob
 
 
-def _knip(me, grens):
+def _knip(me, grens, ver_y=None):
     x0, x1, y0, y1 = grens
     bm = bmesh.new()
     bm.from_mesh(me)
     for (co, no) in (((x0, 0, 0), (-1, 0, 0)), ((x1, 0, 0), (1, 0, 0)), ((0, y0, 0), (0, -1, 0)), ((0, y1, 0), (0, 1, 0))):
         geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, clear_outer=True, clear_inner=False)
+    if ver_y is not None:                       # alleen een naad: daarachter krijgt de lichtkaart minder pixels per meter
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, ver_y, 0), plane_no=(0, 1, 0))
     bm.to_mesh(me)
     bm.free()
 
@@ -395,8 +397,8 @@ def verdeel(buiten, binnen, cfg, g):
         else:
             me = ob.data.copy()
         me.transform(ob.matrix_world)
-        if naam in ("plein", "stoffering") and "plein_grens_m" in g.get("web", {}):
-            _knip(me, g["web"]["plein_grens_m"])
+        if naam in ("plein", "stoffering") and "plein" in cfg:
+            _knip(me, cfg["plein"]["grens_m"], cfg["plein"]["ver_vanaf_y_m"])
         code = BETR_CODE.get(ob.get("betrouwbaarheid", "omgeving"), 3.0)
         at = me.attributes.new("_betr", "FLOAT", "POINT")
         at.data.foreach_set("value", np.full(len(me.vertices), code, dtype=np.float32))
@@ -696,13 +698,32 @@ def _deel_eilanden(me):
     laag.data.foreach_set("uv", uv.ravel())
 
 
-def lm_uv(gr, px_per_m, lo, hi, deel=True):
-    """UV-laag 'LM' voor de lichtkaart; geeft de grootte van de kaart in pixels. deel=False voor vloeren: die blijven heel."""
+def _krimp_ver(me, ver_y, deel):
+    """Wat achter ver_y ligt krijgt deel zoveel pixels per meter: eigen eilanden, op schaal, ver van de rest. Dat is de
+    verre helft van het plein, waar het licht vlak is."""
+    n = len(me.polygons)
+    midden, tal = np.empty(n * 3, dtype=np.float32), np.empty(n, dtype=np.int64)
+    me.polygons.foreach_get("center", midden)
+    me.polygons.foreach_get("loop_total", tal)
+    ver = midden.reshape(-1, 3)[:, 1] < ver_y
+    if ver.any():
+        laag = me.uv_layers["LM"]
+        uv = np.empty(len(me.loops) * 2, dtype=np.float32)
+        laag.data.foreach_get("uv", uv)
+        uv = uv.reshape(-1, 2)
+        lus = np.repeat(ver, tal)                 # de lussen van een gaas staan op volgorde van de vlakken
+        uv[lus] = uv[lus] * deel + 500.0
+        laag.data.foreach_set("uv", uv.ravel())
+
+
+def lm_uv(gr, px_per_m, lo, hi, deel=True, ver=None):
+    """UV-laag 'LM' voor de lichtkaart; geeft de grootte van de kaart in pixels. deel=False voor vloeren: die blijven heel.
+    ver: (y, deel) voor het verre stuk van het plein, zie _krimp_ver."""
     ob = gr["ob"]
     me = ob.data
     if deel:
         _knip_stroken(me)
-    opp = sum(p.area for p in me.polygons)
+    opp = sum(p.area * (ver[1] ** 2 if ver and p.center.y < ver[0] else 1.0) for p in me.polygons)
     px = _pow2(math.sqrt(opp / 0.55) * px_per_m, lo, hi)
     laag = me.uv_layers.get("LM") or me.uv_layers.new(name="LM")
     me.uv_layers.active = laag
@@ -714,6 +735,8 @@ def lm_uv(gr, px_per_m, lo, hi, deel=True):
     bpy.ops.object.mode_set(mode="OBJECT")
     if deel:
         _deel_eilanden(ob.data)
+    if ver:
+        _krimp_ver(ob.data, *ver)
     heel = np.empty(len(ob.data.loops) * 2, dtype=np.float32)
     ob.data.uv_layers["LM"].data.foreach_get("uv", heel)
     bpy.ops.object.mode_set(mode="EDIT")
@@ -1545,11 +1568,13 @@ def maak(g, a, hier):
             dicht = lc["lm_px_per_m_vloer_buiten"] if vloer else lc["lm_px_per_m_" + gr["zone"]]
             if gr["zone"] == "buiten" and gr["mat"] in ("kassei", "trottoir"):
                 dicht = lc.get("lm_px_per_m_plein", dicht)      # fijn genoeg voor de plassen
+            dicht = lc.get("lm_px_per_m_per_materiaal", {}).get(gr["mat"], dicht)
             if gr["mat"] in uniek:
                 opp = sum(p.area for p in gr["ob"].data.polygons)
                 vlak_uv(gr, 1024 if opp > 10 else lc["lm_min_px"])      # een vel papier heeft aan 64 px licht genoeg
             else:
-                lm_uv(gr, dicht, lc["lm_min_px"], lc["lm_max_px"], deel=not vloer)
+                lm_uv(gr, dicht, lc["lm_min_px"], lc["lm_max_px"], deel=not vloer,
+                      ver=(cfg["plein"]["ver_vanaf_y_m"], cfg["plein"]["ver_deel"]) if gr["zone"] == "buiten" and "plein" in cfg else None)
 
     def monsters(gr, soort):
         # binnen komt bijna al het licht via een of meer weerkaatsingen: meer monsters

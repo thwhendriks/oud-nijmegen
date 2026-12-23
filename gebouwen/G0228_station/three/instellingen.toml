@@ -21,6 +21,8 @@ lm_min_breedte_m = 0.05
 # IJzer van de perronkappen: 17.000 strookjes van spanten, gordingen en hangers. Op een kaart gaat bijna alle ruimte
 # naar de marges (5% gevuld bij 2048 px); smaller dan dit krijgt het licht per hoekpunt.
 lm_min_breedte_per_materiaal_m = { gietijzer = 0.2 }
+# De lichte bomen en struiken staan er alleen tot de echte er zijn (bouwlib/three_planten.py): een kleine kaart is genoeg. Het terrein is effen.
+lm_px_per_m_per_materiaal = { loof = 2.0, heester = 2.0, naaldgroen = 2.0, stam = 2.0, noord_loof = 2.0, noord_naald = 2.0, terrein = 2.0, trottoirband = 4.0 }
 samples_indirect = 112
 samples_direct = 48
 # Binnen komt bijna al het licht via weerkaatsingen: meer monsters, en daarna de denoiser van Blender
@@ -39,6 +41,14 @@ samples_kleur = 4
 vervaag_licht = 0.8
 vervaag_licht_binnen = 1.5
 vervaag_kleur = 2.5
+
+[plein]
+# Het plein, de plantsoenen en de straten tot de rand van het model (gebouw.toml, [omgeving]), zodat het hele
+# middenplantsoen er staat. Links en rechts: tot voorbij de verste bomen. x links, x rechts, y voor, y achter.
+grens_m = [-125.0, 110.0, -182.4, 45.6]
+# Verder van het station dan deze lijn is het licht vlak: daar krijgt de lichtkaart een derde van de pixels per meter.
+ver_vanaf_y_m = -70.7
+ver_deel = 0.33
 
 [cache]
 # Het gebakken licht wordt per zone (hal, buitenkant) bewaard in three/cache/licht (niet in git) en hergebruikt

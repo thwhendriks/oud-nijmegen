@@ -89,7 +89,7 @@ const ZWART = new THREE.DataTexture(new Uint8Array(4), 1, 1);
 ZWART.needsUpdate = true;
 
 // lagen: het weerkaatste zonlicht staat in een eigen laag (bij licht per hoekpunt als wortel opgeslagen)
-function patch(mat, { vc = false, nat = false, lagen = false, glas = false, specRef = 1 } = {}) {
+function patch(mat, { vc = false, nat = false, lagen = false, glas = false, gras = false, specRef = 1 } = {}) {
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, {
       uVcSchaal: { value: mat.userData.vcSchaal || 1 }, uSpecRef: { value: specRef },
@@ -140,6 +140,9 @@ function patch(mat, { vc = false, nat = false, lagen = false, glas = false, spec
           vec3 mapN = vec3(nxy * normalScale * (1.0 - uBetr) * (1.0 - plas), sqrt(saturate(1.0 - dot(nxy, nxy))));
           normal = normalize(tbn * mapN);
         #endif`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        ${gras ? `// Sprieten staan overeind en kaatsen niet als een vlak: geen veeg licht onder een schuine hoek tegen de zon in.
+        material.specularColor *= 0.15; material.specularColorBlended *= 0.15; material.specularF90 = 0.02;` : ''}`)
       .replace('#include <lights_fragment_maps>', `
         vec3 vanHemel = vec3(0.0), vanZon = vec3(0.0);
         #ifdef USE_LIGHTMAP
@@ -175,7 +178,7 @@ function patch(mat, { vc = false, nat = false, lagen = false, glas = false, spec
       #include <opaque_fragment>`);
     sh.fragmentShader = f;
   };
-  mat.customProgramCacheKey = () => `st-${vc}-${nat}-${lagen}-${glas}`;
+  mat.customProgramCacheKey = () => `st-${vc}-${nat}-${lagen}-${glas}-${gras}`;
 }
 
 function glasPatch(mat, { lood = false }) {
@@ -324,7 +327,7 @@ function maakMateriaal(naam, info, zone) {
   mat.userData.zonSchaal = info.vc ? info.vc.zon : info.lm?.zon?.schaal;
   // spiegelingen dempen naar het gebakken licht: buiten bij hemellicht van een open vlak, binnen veel lager
   const specRef = zone === 'binnen' ? 0.06 : 0.5;
-  patch(mat, { vc: info.soort === 'vc', nat: !!info.lm_ruw, lagen: !!mat.userData.zonSchaal, specRef });
+  patch(mat, { vc: info.soort === 'vc', gras: ['gras', 'noord_gras'].includes(info.mat), nat: !!info.lm_ruw, lagen: !!mat.userData.zonSchaal, specRef });
   return mat;
 }
 
