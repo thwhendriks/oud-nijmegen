@@ -2642,3 +2642,44 @@ en met #174. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 - De kap van het dwarsdak ligt op F65727 hoger dan getekend; de kleine dakkapellen daarop dus ook.
 - Op GN8177 staat de grote dakkapel op het zuidelijke hoekgebouw ca. 0,25 m dichter bij de goot dan op 3207. De tekening is aangehouden (A7.6).
 - De nokkam erachter is #52.
+
+### #52 · Nokkam met makelaars (Claude Code, 23-12-2026)
+
+**Gedaan.** De kammen, de loden rand eronder en de makelaars komen uit een nieuwe module, `bouwlib/kammen.py`. De maten van GH zijn een gemiddelde over
+47 vakken van de kam; de makelaar staat daar twee keer scherp van opzij.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Kam op middenbouw en dwarsdak | klaverbladen van losse schijfjes, 0,49 m hoog | om en om een grote en een kleine lelie, 0,34 m hoog, met een ronde uitholling ertussen | 3209 GH (1:50), F65727 |
+| Rand onder die kam | een strook lood, op het dwarsdak een blok met panelen | loden rand van 0,26 m die schuin over de nok hangt, met stijltjes, voetjes en krulgaatjes | 3209, F65727 |
+| Kam op de vleugels | dezelfde klavers, ca. 0,3 m te hoog, 0,26 m hart op hart | drielobbige klavers op gebogen poten, op de band van 10,74 tot 10,97 m, 0,50 m van groot tot groot | F65726, F88913, 3205 |
+| Makelaars | obelisk met punt, 0,22 m hoger dan GH | schacht op een kraag, met groef, krullen, klok en bol; bovenkant 20,20 m | 3209, F65727 |
+| Plaats van de makelaars | 13,28 m uit het midden | 13,23 m | 3205, 3206 |
+| Nok van het dwarsdak | 22,8 m | 23,08 m: de bovenkant van de rand. De leien houden op bij 22,83 m | 3209, HUA 809779 |
+
+**De open vraag naar het motief.** Op de middenbouw is het een lelie, op de vleugels een klaverblad. 3205 (1:100) tekent overal klavers, en op de middenbouw
+half zo veel als er staan.
+
+**Bijgestuurd naar de foto's.**
+- De steek op de vleugels is 0,50 m (F65726, 11 bladen); 3205 tekent 0,34 m.
+- De loden rand hangt schuin. Op F65727 hellen de stijltjes aan de linkerkant naar voren, onderaan ca. 0,1 m.
+- `dak_gebouwd` heeft een eigen plaats voor de makelaar gekregen: 13,74 m, gemeten op F65727. Die variant staat uit. Ligt het dak hoger, dan verdwijnt de
+  kraag erin, zoals op de foto. De bol staat in beide gevallen op 20,20 m.
+
+**Verkeerd gelezen maat hersteld.** Het dossier van A5.3 gaf de band op de knik tot 11,27 m. Dat is op GH een staande plank; op 3205 en F65726 staan daar de
+klaverbladen en eindigt de band op 10,97 m.
+
+**Aannames (C).** De dikte van het gietijzer (0,018 m), en lood voor de rand en de schacht. De bladen zijn gaaf, zoals bij de oplevering. Ca. 1930 waren er op de
+vleugels veel afgebroken (GN8177, GN8178).
+
+**Toets.** Modellijnen over GH: kam, rand en makelaar liggen op lijndikte. Op F65726 vallen band en kam op dezelfde hoogte samen; de bladen staan er in de
+lengte tot een half blad naast, want waar de rij begint is niet te meten. Op F65727, met het dak zoals uitgevoerd, vallen makelaars en vakken samen; rechts
+ligt de kam in het model 0,07 m te hoog, links 0,01 m te laag. Dat is de restfout van de fotocamera. Voor- en achterkanten zijn nagelopen, geen nieuwe
+samenvallende vlakken. Detail 0, 1 en 2 bouwen. Een makelaar heeft 1.488 driehoeken (budget 1.500). Volledig model 735.190 (na #51: 652.399), webversie
+211.246 (na #51: 211.118). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Het issue vraagt voor het web een textuur met alfa. Zo'n textuur kent de webversie nog niet. Er staan eenvoudige bladen, ongeveer even zwaar als de oude kam.
+- De hoekgebouwen hebben geen kam. Bij de oplevering stond hij er wel (F65726, F88912), in het peiljaar niet meer (F33189, F91745, GN8177).
+- De pinakels en het spitsje op de topgevels van de vleugels zijn eenvoudiger dan op F65726 (A5.2, A6.2).
+- De bijgebouwen gebruiken nog de oude `nokkam()` uit `geo.py`.

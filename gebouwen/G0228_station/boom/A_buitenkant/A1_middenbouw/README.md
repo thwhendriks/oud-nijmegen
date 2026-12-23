@@ -42,7 +42,7 @@ onderzoeker van de kap `z_kap_midden.jpg`, `3209_c1_x2450_y1900.jpg`, `3209_c2_x
 | Dakvorm | twee kappen, noklijnen 3,68 en 11,9 m achter de voorgevel, x van -13,4 tot 13,4 | 3204, 3209 GH, 3205, 3206; 809779 | A |
 | Nok van de kappen | 18,61 m getekend; 18,92 m op de foto's | 3205, 3206; GN8177 met 809779 | A |
 | Zakgoot | bodem 15,8 m, opzij dalend naar 14,7 en 13,65 m; rand 14,7 m, afvoeropening bij de dakvoet | 3209 GH, 3204 | A, de laagste punten B |
-| Nok van het dwarsdak | 22,8 m, met panelenrand en kam tot 23,4 m | 3209 GH, gecorrigeerd voor de scheefstand van het blad; 809779 | A |
+| Nok van het dwarsdak | leien tot 22,8 m, loden rand tot 23,08 m, kam tot 23,42 m | 3209 GH, gecorrigeerd voor de scheefstand van het blad; 809779 | A |
 | Helling voorkap, achterkap | voor 60, achter 62 graden; binnenschilden 60,6 en 57,8 graden | 3209 GH | A |
 | Helling zijschilden | 73,5 graden | 3205, 3209 | A |
 | Materiaal | rode baksteen met speklagen ([F8](../../F_terugkerend/F8_speklagen.md)), leien, zink | 3205; `gebouw.toml` | B |
@@ -55,10 +55,10 @@ onderzoeker van de kap `z_kap_midden.jpg`, `3209_c1_x2450_y1900.jpg`, `3209_c2_x
 
 - Code: gevels in `middenbouw()` in `bouwlib/station.py`; het hele dak in `bouwlib/middenbouw_dak.py`. De klasse
   `Dak` geeft de vorm (ook aan `interieur.py` en `ijkpunten.py`), `hoofddak()` en `dwarskap()` bouwen hem.
-- Los te gebruiken: `dakkapelletje()` ([F2](../../F_terugkerend/F2_dakkapel.md)), `kam()`, `nokstrook()` en
-  `makelaar()` ([F3](../../F_terugkerend/F3_nokkam.md)). Goot: `kroonlijst()` ([F4](../../F_terugkerend/F4_boogjesfries.md)).
+- Los te gebruiken: `dakkapelletje()` ([F2](../../F_terugkerend/F2_dakkapel.md)), `kammen.nok()` en
+  `kammen.makelaar()` ([F3](../../F_terugkerend/F3_nokkam.md)). Goot: `kroonlijst()` ([F4](../../F_terugkerend/F4_boogjesfries.md)).
 - Sleutels: `[middenbouw]` in `gebouw.toml`: `hoogte_goot_m`, `hoogte_nok_m`, `kapnok_*`, `dakvoet_m`,
-  `binnenschild_graden`, `zakgoot_*`, `kam_m`, `makelaar_m`, `dakkapel*`, `stenen_dakkapel.*`; `[middenrisaliet]`:
+  `binnenschild_graden`, `zakgoot_*`, `kam`, `makelaar_top_m`, `makelaar_x_m`, `dakkapel*`, `stenen_dakkapel.*`; `[middenrisaliet]`:
   `hoogte_dwarsnok_m`, `dwarskam`, `dwarsdakkapellen`.
 - Schakelaar `dak_zoals_gebouwd`: staat uit (tekening). Aan volgt het dak de maten van GN8177 en 809779.
 - Klopt: omtrek, goot, kappen, zakgoot, dwarsdak, dakkapellen, kam.

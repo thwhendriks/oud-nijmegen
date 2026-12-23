@@ -13,7 +13,7 @@ Op HUA 959-3207 is de schaal 80-81 pixels per meter, niet 59.
 |---|---|---|---|---|
 | F1 | Venster van vleugel en hoekgebouw: segmentboog, kruiskozijn, borstwering, kelderlicht | [dossier](F1_venster_vleugel_paviljoen.md) | A5, A6, A7, A8 | wijkt af (maat, glas in de boog, kalven) |
 | F2 | Dakkapel met spitsdakje en makelaar | [dossier](F2_dakkapel.md) | A1, A5, A6, A7, A8 | gebouwd (#51), in review |
-| F3 | Nokkam met makelaars | [dossier](F3_nokkam.md) | A1, A5, A6, A7, A8 | wijkt af (zaagtand) |
+| F3 | Nokkam met makelaars | [dossier](F3_nokkam.md) | A1, A5, A6 (A7 en A8 alleen bij de oplevering) | gebouwd (#52), in review |
 | F4 | Boogjesfries onder de goot | [dossier](F4_boogjesfries.md) | A1, A5-A9 | wijkt af (tandlijst) |
 | F5 | Topgevel met rechte deklijst | [dossier](F5_topgevel.md) | A1.2, A2.2, A2.3, A5.2, A6.2, A7.1, A8.1 | wijkt af (getrapt, behalve A2.2) |
 | F6 | Sierankers | [dossier](F6_sierankers.md) | A2.2, A5-A9 | gebouwd (#55), in review |
