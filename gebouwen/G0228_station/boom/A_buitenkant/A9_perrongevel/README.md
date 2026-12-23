@@ -24,8 +24,15 @@ onderzoeker van de kap `3209_perronkap_aansluiting_x2150_y3750.jpg`.
 
 ## Foto's
 
-Geen foto van de perrongevel van het hoofdgebouw van vóór 1944 gevonden bij dit onderzoek. HUA-beeldbank
-154648 wordt in [C1](../../C_perron/) genoemd voor het perron.
+| Foto | Jaar | Wat | Standpunt |
+|---|---|---|---|
+| [RAN F65728](https://hdl.handle.net/21.12122/241553) | 1894 | de zuidvleugel en de middenbouw, van heel dichtbij: deuren, bovenlichten, boogvelden, fries, sierankers, borden | `F65728` |
+| [RAN F45949](https://hdl.handle.net/21.12122/364436) | 1895 | de middenbouw en de noordvleugel, tot de kopgevel | `F45949` |
+| HUA-beeldbank 154648 | 1918-1923 | de hal; de gevel ligt in de schaduw | `HUA154648` |
+
+Wat erop te zien is, met de plek op de foto en gemeten maten, staat in
+[0.2.7 Perronfoto's](../../0_algemeen/0.2.7_perronfotos.md). De twee foto's van 1894 en 1895 zijn gevonden op 21-12-2026,
+na het eerste onderzoek van deze gevel.
 
 ## Wat we weten
 

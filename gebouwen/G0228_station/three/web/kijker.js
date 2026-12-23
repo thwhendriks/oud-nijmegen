@@ -405,6 +405,15 @@ function binnenheid(p) {
   const d = Math.min(p.z - zmin, zmax - p.z);
   return THREE.MathUtils.smoothstep(d, -1.5, 3.0);
 }
+// Onder de perronkappen is het donkerder dan op het plein: ook daar went het oog (three/instellingen.toml, [[oog]]). In stops.
+function onderKap(p) {
+  let s = 0;
+  for (const o of manifest.oog ?? []) {
+    const d = Math.min(p.x - o.min[0], o.max[0] - p.x, p.z - o.min[2], o.max[2] - p.z, o.max[1] - p.y);
+    s = Math.max(s, o.stops * THREE.MathUtils.smoothstep(d, -o.rand, o.rand));
+  }
+  return s;
+}
 
 // ---------------------------------------------------------------- de vloer: waar je kunt staan
 // Alle vlakken die omhoog kijken, in een raster van 2 m: de hoogte onder een punt is snel te vinden.
@@ -823,7 +832,7 @@ function lus(nu) {
     bezig = true;
   }
   // belichting: binnen is het ruim drie stops donkerder; het oog went in ongeveer een seconde
-  const doelB = binnenheid(stand.pos) * (manifest.belichting_binnen ?? 4.8);
+  const doelB = Math.max(binnenheid(stand.pos) * (manifest.belichting_binnen ?? 4.8), onderKap(stand.pos));
   if (Math.abs(doelB - belichting) > 0.005) { belichting += (doelB - belichting) * (1 - Math.exp(-dt * 2.2)); bezig = true; }
   renderer.toneMappingExposure = Math.pow(2, manifest.belichting + belichting);
   // betrouwbaarheid in- en uitfaden

@@ -1,6 +1,6 @@
 # B11 Verdieping
 
-*G0228 Station › Binnen › Verdieping* · issue: nog aan te maken · [terug naar Binnen](../README.md)
+*G0228 Station › Binnen › Verdieping* · issue: [#76](https://github.com/thwhendriks/oud-nijmegen/issues/76) · [terug naar Binnen](../README.md)
 
 ## Wat het is
 
@@ -29,7 +29,12 @@ Werkuitsneden (lokaal, niet in git): `3208_woning_restaurateur_x2600_y3700.jpg`,
 
 ## Foto's
 
-Geen van binnen. Van buiten zijn de vensters van de verdieping te zien op de pleinfoto's en op KLM 809779.
+Geen van binnen uit de tijd van gebruik, ook niet bij de tweede zoektocht van 23-12-2026 (waar gezocht is: [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md)). Van
+buiten zijn de vensters van de verdieping te zien op de pleinfoto's en op KLM 809779.
+
+[GN166](https://hdl.handle.net/21.12122/324751) (25-2-1944) kijkt vanaf het perron in de opengereten linkervleugel (x 600-1250,
+y 1250-1800). Onder het dak zijn lichte, gladde wanden en een witte paneeldeur te zien, met ernaast een breed stuk beroet
+metselwerk, mogelijk een schoorsteen. Welk deel van de vleugel dit is, is niet zeker.
 
 ## Wat we weten
 
@@ -72,7 +77,15 @@ Geen van binnen. Van buiten zijn de vensters van de verdieping te zien op de ple
 
 ## Waarnemingen
 
-Nog geen.
+Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md).
+
+| Code | Waarneming | Bron | Betrouwbaarheid |
+|---|---|---|---|
+| W1 | in de linkervleugel onder het dak een vertrek met lichte, gladde wanden en een witte paneeldeur; vermoedelijk de gang, het portaal of de bergplaats van de woning boven de buffetten | GN166 | B; welk vertrek C |
+| W2 | de keuken van de restaurateur kreeg in 1917 een vloer van harde tegels op beton in plaats van hout, en meer daglicht | jaarverslag 1917 | A |
+| W3 | er was in "het hoofdgebouw" een woning van de **machinist van de elektrische verlichting**, met een alkoof (1903), een privaat op de waterleiding (1905) en twee zolderkamertjes (1912) | jaarverslagen 1903, 1905, 1912 | A dat ze er was; de plek C |
+| W4 | een krant van 1896 noemt de woningen van de stationschef en van de restaurateur in het gebouw; in 1904 heeft de "stationschefswoning" een veranda, en die is op geen tekening van dit gebouw te vinden | Haagsche Courant 31-8-1896; jaarverslag 1904 | B; tegenstrijdig |
+| W5 | personeel van de restauratie woonde in: in 1931 verhuisde een kok naar dit adres | Tilburgsche Courant 1-5-1931 | B |
 
 ## Het model nu
 
@@ -81,7 +94,9 @@ Geen interieur. Aan de buitenkant bestaan de vensters van de verdieping (`gebouw
 
 ## Interpretatie
 
-Geen.
+- De "spoorwegbeambte" van 959-3208 kan de machinist van de elektrische verlichting zijn: het machinegebouw (D3) lag aan
+  deze kant van het station. De verslagen rekenen de bestelgoederenlokalen (D2) ook tot het hoofdgebouw, dus de woning kan
+  ook daar zijn geweest (C).
 
 ## Onderdelen
 
@@ -97,5 +112,6 @@ Geen.
   "woning van den stationchef" en "drie torentjes, waarin trappen, [die] toegang tot de bovenlokalen"
   geven. De Maasbode van 5-6-1894 noemt rechts "de kamers, welke tot woning voor den adjunct-stationschef
   dienen". 959-3208 tekent maar twee woningen. Waar leidt de traptoren naast de middenbouw (B7) heen?
-- Is de "spoorwegbeambte" van 959-3208 de adjunct-stationschef uit de krant?
-- Wie woonde er in 1935-1939? Bronnen nodig: adresboeken van Nijmegen, kranten.
+- Is de "spoorwegbeambte" van 959-3208 de adjunct-stationschef uit de krant van 1894, de stationschef uit die van 1896, of
+  de machinist uit de jaarverslagen?
+- Wie woonde er in 1935-1939? In de kranten van Delpher niet gevonden. Over: de adresboeken van Nijmegen (Stationsplein 1).
