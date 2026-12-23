@@ -2415,12 +2415,13 @@ zien: een lier met spaken, haken onderaan, een ring en een punt die naar voren o
 **Aannames (C).** De lijn van de krullen in de lier, de dikte van het ijzer, de afstand tot de muur en de kleur.
 
 **Toets.** Modellijnen over 3205, 3206, 3207, F65726, F65728 en F45949. Aan het perron vallen punt, voluten, haken en voet op F45949 binnen
-ongeveer 0,01 m. Geen vlakken achterstevoren. Detail 0, 1 en 2 bouwen. Station 578.588 driehoeken, waarvan ongeveer 63.000 voor de ankers.
-Webversie 212.470 (was 208.176): 86 driehoeken per krulanker, 72 per lieranker; budget 300. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+ongeveer 0,01 m. Geen vlakken achterstevoren. Detail 0, 1 en 2 bouwen. De noordtoren (#170) zit in deze tak. Station 588.563 driehoeken, waarvan
+ongeveer 63.000 voor de ankers. Webversie 213.344 (was 208.176): de ankers kosten 4.678, dat is 86 per krulanker en 72 per lieranker; budget 300.
+Ook getoetst in een proefbouw met de 42 open pull requests samen (23-12-2026). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Wat nog niet klopt**
 - F65728 ligt in de lengte tot 0,5 m naast het model, door de traveemaat aan het perron (A9.1, #47).
-- De webversie zit 12.470 driehoeken boven de richtlijn van 200.000.
+- De webversie zit 13.344 driehoeken boven de richtlijn van 200.000. De proefbouw met alle open pull requests komt op 426.893.
 
 ### #59 · Noordtoren op de trapuitbouw (Claude Code, 23-12-2026)
 
