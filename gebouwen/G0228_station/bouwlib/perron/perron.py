@@ -194,7 +194,7 @@ def _rollaag(B, lig, d, r):
 
 
 def _wand(B, lig, d, w):
-    """Staand vlak onder een vrije kant van de vloer, tot de keermuren er staan (C6)."""
+    """Staand vlak onder een vrije kant van de vloer, waar geen keermuur staat."""
     pts, voet = w["lijn_m"], d["muur"]["voet_m"][-1][1]
     for (xa, ya, ha), (xb, yb, hb) in zip(pts, pts[1:]):
         B.vlak("baksteen", [(xa, ya, lig.z(voet)), (xb, yb, lig.z(voet)), (xb, yb, lig.z(hb)), (xa, ya, lig.z(ha))])
@@ -212,7 +212,7 @@ def _stenen(B, d):
         hoeken["perron_" + naam] = (math.radians(s["hoek_graden"]), s.get("nul_m", (0.0, 0.0)))
 
     def leg(objs):
-        for naam in (NAAM, "perronzijde.sporen", "perronzijde.tunnel"):       # ook bij de overpaden (C3) en op de helling (C4)
+        for naam in (NAAM, "perronzijde.sporen", "perronzijde.tunnel", "perronzijde.keermuren"):       # ook overpaden (C3), helling (C4), rollagen (C6)
             if naam not in objs:
                 continue
             me = objs[naam].data

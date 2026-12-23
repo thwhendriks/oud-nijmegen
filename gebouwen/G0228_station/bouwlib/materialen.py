@@ -736,7 +736,8 @@ def steenwerk(naam, s, laag):
     pos = _gevelcoord(k, plat=True)[0]
     grof = ruis(pos, 0.09, 3.0)
     diep = M("ADD", M("ADD", grof, M("MULTIPLY", ruis(pos, 1.3, 3.0), 0.12)), M("MULTIPLY", bol, -0.03))
-    plas = M("MULTIPLY", k.ramp(diep, 0.665, 0.685), nat)
+    recht = k.n("ShaderNodeSeparateXYZ", ins={0: k.n("ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[2]
+    plas = M("MULTIPLY", M("MULTIPLY", k.ramp(diep, 0.665, 0.685), nat), M("GREATER_THAN", M("ABSOLUTE", recht), 0.9995))      # niet op een helling
     vocht = k.ramp(ruis(pos, 0.3, 4.0), 0.3, 0.7)
     vlek = om(ruis(pos, 0.7, 4.0), s["vlekken"])
 
