@@ -2136,3 +2136,44 @@ Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 325.
 - F33189, F91745 en 809779 tonen rechthoekige lichte kozijnen onder een dicht boogveld; het model heeft glas tot in de boog (#49).
 - De grond ligt op de tekeningen en op 809779 bij dit hoekgebouw ca. 0,2 m lager dan het trottoir in het model (WA17). Niet aangepast.
 - F33189 toont in 1935 zonneschermen boven de verdiepingsvensters. Niet gebouwd.
+
+### #89 · Noordelijke eindgevel en voorgevel van het noordelijke hoekgebouw (Claude Code, 23-12-2026)
+
+De noordelijke eindgevel volgt nu 959-3207, met de plaatsen uit 959-3203 en 959-3208. De voorgevel van het noordelijke hoekgebouw heeft dezelfde
+opbouw gekregen als die van het zuidelijke (959-3205), omdat velden, banden en lisenen om de hoek doorlopen.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Assen achter de voorgevel | 1,9 / 8,2 / 12,5 m | 2,04 / 8,67 / 12,62 m | 3203, 3208 |
+| Ingang van de woning | deur van 1,5 m met glas en een bovenlicht | dichte paneeldeur met drie lichten erboven, samen in één sponning, met sluitsteen en twee treden | 3207 |
+| Dubbele deur | als de andere deur | twee bladen met panelen, drie lichten erboven, helling ervoor | 3207 |
+| Verdieping boven de dubbele deur | een gewoon venster | drie lichten, daaronder twee kleine vensters in nissen | 3207, 3208 |
+| Venster aan de perronkant | geboorte 4,95 m | geboorte 5,24 m, met blokken bij aanzet en dorpel | 3207 |
+| Vlak van de gevels, banden, lijst, plint | vlak met hoekblokken, elke 0,5 m een laag, plint van hardsteen | lisenen met velden, tien banden, lijst op 6,26 m, plint van metselwerk (als #46) | 3205, 3207 |
+| Regenpijpen | geen | twee aan de eindgevel | 3207 |
+| Kelderlichten voorgevel | geen | drie met een ruitrooster | 3205 |
+
+**3207 tekent deze gevel te smal.** De noordelijke eindgevel is op het blad horizontaal ongeveer 4% smaller dan op de plattegronden; de hoogten
+kloppen wel. De plattegronden 3203 en 3208 zijn het onderling eens en passen ook bij de zuidelijke eindgevel. In de overlay is het blad daarom
+horizontaal op 77,6 px/m gelezen en verticaal op 80,6 (WA19).
+
+**Beschrijving verbeterd.** Dossier en issue noemden op de verdieping "twee lagen van drie lichten". De onderste laag bestaat uit twee kleine
+vensters, elk in een eigen nis. Op 3208 liggen daarachter de kast en het privaat van de woning. De hoekpinakels uit het dossier zijn ook hier de
+topgevels van opzij gezien (zie #46).
+
+**Helling tegenover stoep.** 3207 (bijgewerkt in 1926) tekent voor de dubbele deur een helling, 3203 een rechthoekige stoep. Het jongste blad gaat
+voor. Hoe ver de helling naar voren loopt (1,2 m) en de keien zijn een aanname (C).
+
+**Eerste foto van deze kant.** Luchtfoto HUA 161887 (KLM 15840) kijkt vanaf de noordoostkant. De eindgevel ligt in de schaduw: deuren en vensters zijn niet
+te herkennen. De hoek, de goot en de plaats van de toren zijn wel te controleren.
+
+**Toets.** Modellijnen over 3207 en 3205: lisenen, velden, sponningen, deuren, lichten, nissen, blokken, boogstenen en regenpijpen liggen op
+lijndikte; de banden liggen bij de eindgevel tot 0,07 m hoger dan op 3207, gelijk met de voorgevel. Op F65726 vallen banden en vensters van de voorgevel op hun plaats.
+Geen vlakken die met hun achterkant naar buiten staan. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 329.903 driehoeken (na #46: 325.404). Webversie 198.288 (was 194.603): 3.685 erbij,
+budget 4.000. De richtlijn voor het hele station is 200.000; er is dus nog 1.712 over. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De trapuitbouw en de vorm van de noordtoren (A8.2, #59). De liseen erachter is al gebouwd.
+- Boogjesfries (F4, #53), sierankers (F6), kozijnvorm, borstwering en vlechtwerk in het boogveld (F1, #49), maaswerk in het middelste venster (A7.3,
+  #50) en de topgevels (F5).
+- De grond loopt op 3207 langs deze gevel ca. 0,3 m op naar het perron. In het model is het trottoir hier vlak.

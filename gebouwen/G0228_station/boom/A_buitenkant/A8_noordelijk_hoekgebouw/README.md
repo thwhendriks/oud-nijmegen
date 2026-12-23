@@ -63,7 +63,7 @@ Werkuitsneden (lokaal, niet in git): `pl_noordeinde_x6550_y2800.png`, `vg_rechts
 | A8.1 | Dakhuis met topgevel | [dossier](A8.1_dakhuis.md) | wijkt af (getrapte driehoek) → F5 |
 | A8.2 | Noordtoren | [dossier](A8.2_noordtoren.md) | wijkt af → F7 |
 | A8.3 | Schoorsteen op de nok | [dossier](A8.3_schoorsteen.md) | deels |
-| A8.4 | Noordelijke eindgevel | [dossier](A8.4_eindgevel_noord.md) | grotendeels gedaan (ronde 13 en 15) |
+| A8.4 | Noordelijke eindgevel | [dossier](A8.4_eindgevel_noord.md) | gedaan (#89), wacht op F1, F4, F6 en A8.2 |
 | A8.5 | Dak | [dossier](A8.5_dak.md) | als A7.6 |
 
 A8.4 en A8.5 zijn nieuw ten opzichte van de eerste inhoudsopgave. Het maaswerkvenster op de verdieping is

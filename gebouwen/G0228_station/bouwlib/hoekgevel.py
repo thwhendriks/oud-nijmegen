@@ -13,11 +13,11 @@ from .geo import Stelsel, boogpunten, gevel
 IJZER = "gietijzer"
 
 
-def _boogring(B, st, uc, b, z, h, dikte, d, vol=True):
+def _boogring(B, st, uc, b, z, h, dikte, d, vol=True, n=10):
     """Boogstenen om een segmentboog. vol: een dichte ring, anders om en om met baksteen zoals gevel() hem tekent."""
     if B.detail < 2:
         return
-    punten, (cu, cz, r) = boogpunten(uc, b, z, h)
+    punten, (cu, cz, r) = boogpunten(uc, b, z, h, n)
     f, n = (r + dikte) / r, len(punten) - 1
     for i, (q, p) in enumerate(zip(punten, punten[1:])):
         if vol or i % 2 == 0 or i in (n // 2 - 1, n // 2, n - 1):
@@ -60,7 +60,7 @@ def _paneel(B, st, a, b, z0, z1, ops, banden):
 def _sponningvlak(B, st, a, b, z0, z1, uc, gaten, lagen):
     """Muurvlak met verdiepte omlijstingen (sponningen) boven elkaar, elk onder een segmentboog. st ligt in het voorvlak.
 
-    gaten: van onder naar boven {breedte_m, onder_m, geboorte_m, boog_m, ring_m, aanzet_m, diep}.
+    gaten: van onder naar boven {breedte_m, onder_m, geboorte_m, boog_m, ring_m, aanzet_m, diep} en zo nodig voetblok_m.
     """
     def vlak(ua, ub, za, zb):
         if zb - za > 1e-6 and ub - ua > 1e-6:
@@ -81,6 +81,8 @@ def _sponningvlak(B, st, a, b, z0, z1, uc, gaten, lagen):
             B.vlak("baksteen", [st.p(*p), st.p(*q), st.p(*q, -g["diep"]), st.p(*p, -g["diep"])])
         _boogring(B, st, uc, g["breedte_m"], g["geboorte_m"], g["boog_m"], g["ring_m"], 0.04, vol=False)
         _blokken(B, st, links, rechts, *g["aanzet_m"])
+        if "voetblok_m" in g:
+            _blokken(B, st, links, rechts, *g["voetblok_m"])
         z = top
     vlak(a, b, z, z1)
     for zl, h, uit, mat in lagen:
@@ -92,7 +94,7 @@ def _sponningvlak(B, st, a, b, z0, z1, uc, gaten, lagen):
             B.sdoos(st, mat, ua, ub, zl, zl + h, 0, uit)
 
 
-def veldgevel(B, st, m, om, ops, lagen, kelder=()):
+def veldgevel(B, st, m, om, ops, lagen, kelder=(), vakken=(), vul=None):
     """Gevel met lisenen vóór verdiepte velden. st ligt in het vlak van de velden.
 
     m: lisenen [van, tot, voorsprong, bovenkant] en dicht [van, tot, voorsprong, onderkant, bovenkant], het deel boven de
@@ -100,6 +102,7 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=()):
     (als bij de penanten).
     midden: een vak dat in zijn geheel naar voren ligt, met de vensters in een sponning; lisenen kunnen daar vóór liggen.
     om: rekent [van, tot] om naar u. kelder: [van, tot, z] in u, waar de muur onder de grond doorloopt.
+    vakken: sponningen in een veld, met hun plaats u en diepte diep; vul(vak) tekent wat erin zit.
     """
     def voet(a, b):
         return min([0.0] + [z for ka, kb, z in kelder if ka < b and kb > a])
@@ -111,7 +114,12 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=()):
     rij = sorted(lis + ([(mid["van_m"], mid["tot_m"], mid["voor_m"], mid["boven_m"])] if mid else []))
     rechts, top = rij[0][1], rij[0][3]
     for a, b, d, z in rij[1:]:
-        if a > rechts:
+        eigen = sorted((v for v in vakken if rechts < v["u"] < a), key=lambda v: v["onder_m"])
+        if eigen:
+            _sponningvlak(B, st, rechts, a, 0, max(top, z), eigen[0]["u"], eigen, voetband + lagen)
+            for v in eigen:
+                vul(v)
+        elif a > rechts:
             _paneel(B, st, rechts, a, voet(rechts, a), max(top, z), ops, voetband + lagen)
         rechts, top = max(rechts, b), z
     for a, b, d, z in lis:
@@ -139,7 +147,8 @@ def kelderlicht(u, m):
     de kamer.
     """
     return dict(u=u, b=m["breedte_m"], z0=m["dorpel_m"], z1=m["geboorte_m"], boog=m["boog_m"], glas="roet", delen=m["lichten"],
-                kozijnbreedte=m["stijl_m"], kozijn=m.get("van", "kozijn"), sier=False, boogring=m["ring_m"], diepte=0.2)
+                kozijnbreedte=m["stijl_m"], kozijn=m.get("van", "kozijn"), sier=False, boogring=m["ring_m"], diepte=0.2,
+                **({"kalf": m["regels_m"]} if "regels_m" in m else {}))
 
 
 def _vlak(B, mat, kant, *punten):

@@ -6,7 +6,7 @@ als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 import math
 from mathutils import Vector
 
-from . import hoekgevel, middenbouw_dak, penanten
+from . import hoekgevel, middenbouw_dak, noordgevel, penanten
 from .pleinluifel import luifel
 from .pleinramen import tweelicht
 from .middenbouw_dak import HOUT, dakkapelletje
@@ -683,14 +683,11 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
             o.update(blok=False, blokken=m["blokken"])
         return {**o, **anders}
 
-    def ramen(assen, beneden=None, boven=None):
+    def ramen(assen, beneden=None, boven=None, onder=onder):
         ops = []
         for i, uc in enumerate(assen):
             soort = beneden[i] if beneden else "raam"
-            if soort == "deur":
-                ops.append(dict(u=uc, b=1.5, z0=vl, z1=vl + 2.6, boog=0.3, soort="deur", glas="glas", delen=2, deur_h=2.6))
-                ops.append(dict(u=uc, b=1.5, z0=vl + 3.3, z1=onder["geboorte_m"], boog=0.45, glas="glas", delen=3, blok=False))
-            else:
+            if soort:
                 ops.append(venster(uc, onder))
             bv = boven[i] if boven else True
             if bv == "blind":       # blinde nis met dezelfde omlijsting als een venster
@@ -715,16 +712,17 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
         ops = ramen(m["ramen_x_m"])
         for o, (breed, geboorte, pijl) in zip([o for o in ops if o["u"] == m["ramen_x_m"][1]], m["raam_midden"]):
             o.update(b=breed, z1=geboorte, boog=pijl, blokken=None)     # de blokken en de boog zitten hier om de sponning
-        ops += [hoekgevel.kelderlicht(x, m["kelderlicht"]) for x in m["kelderlicht"]["x_m"]]
-        kelder, veld = [], Stelsel((0, yv + m["veld_m"], 0), VOOR)
+        k = m["kelderlicht"]
+        ops += [hoekgevel.kelderlicht(x, k) for x in k["x_m"]]
+        kelder, veld = [(x - k["breedte_m"], x + k["breedte_m"], k["dorpel_m"] - 0.05) for x in k["x_m"] if k["dorpel_m"] < 0], Stelsel((0, yv + m["veld_m"], 0), VOOR)
         if "keldertrap" in p:
             t = p["keldertrap"]
-            kelder = [(*t["x_m"], t["bordes_hoogte_m"])]
+            kelder.append((*t["x_m"], t["bordes_hoogte_m"]))
             ops.append(dict(u=t["deur_x_m"], b=t["deur_breedte_m"], z0=t["bordes_hoogte_m"], z1=t["deur_geboorte_m"], boog=t["deur_boog_m"],
                             soort="deur", glas="roet", delen=2, deur_h=t["deur_geboorte_m"] - t["bordes_hoogte_m"], sier=False, boogring=0.2, diepte=0.3))
             hoekgevel.keldertrap(B, yv + m["veld_m"], t, z_trottoir)
         hoekgevel.veldgevel(B, veld, m, lambda a, b: (a, b), ops, lagen, kelder)
-        for x in m["regenpijp"]["x_m"]:
+        for x in m["regenpijp"]["x_m"] if "regenpijp" in m else ():
             hoekgevel.regenpijp(B, veld, x, m["regenpijp"], z_trottoir)
     else:
         gevel(B, sv, "baksteen", x0, x1, 0, zg, ramen(av), banden)
@@ -752,14 +750,17 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
             u = [dp - d if vrij < 0 else d for d in (a, a if b is None else b)]
             return u[0] if b is None else sorted(u)
 
-        ops, kelder = ramen(assen_u, eb, ev), []
+        ops, kelder = ramen(assen_u, eb, ev, p.get("vensters", {}).get("beneden_eind", onder)), []
         if "lichtkoker" in p:
             t = p["lichtkoker"]
             for d in t["diepte_m"]:
                 ops.append(hoekgevel.kelderlicht(langs(d), t["kelderlicht"]))
                 kelder.append((*langs(d - t["breedte_m"] / 2, d + t["breedte_m"] / 2), t["bodem_m"]))
                 hoekgevel.lichtkoker(B, veld, langs(d), t, z_trottoir)
-        hoekgevel.veldgevel(B, veld, m, langs, ops, lagen, kelder)
+        vakken = [{**v, "u": langs(v["diepte_m"]), "diep": v["diep_m"]} for v in p.get("ingang", [])]
+        hoekgevel.veldgevel(B, veld, m, langs, ops, lagen, kelder, vakken, lambda v: noordgevel.vulling(B, veld, v))
+        for v in vakken:
+            noordgevel.opstap(B, veld, v, z_trottoir)
         for d in m["regenpijp"]["diepte_m"]:
             hoekgevel.regenpijp(B, veld, langs(d), m["regenpijp"], z_trottoir)
     else:

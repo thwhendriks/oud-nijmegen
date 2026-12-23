@@ -122,7 +122,7 @@ def bouw_plein(B, G):
 
     delen = {d["naam"]: d for d in G["bouwdeel"]}
     links = delen["linkerpaviljoen"]["x_links_m"] + 0.4      # tot onder de muur: de eindgevel heeft verdiepte velden
-    rechts = delen["rechterpaviljoen"]["x_rechts_m"]
+    rechts = delen["rechterpaviljoen"]["x_rechts_m"] - 0.4
     gevel = delen["linkervleugel"]["y_voorgevel_m"]
     achter = [(rechts, y1), (rechts, gevel), (links, gevel), (links, y1)]
     # Het trottoir loopt om de keldertrap en de lichtkokers van het zuidelijke hoekgebouw heen (A7.4, A7.5).
