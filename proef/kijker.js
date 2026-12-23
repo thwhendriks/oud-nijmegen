@@ -319,7 +319,6 @@ function maakMateriaal(naam, info, zone) {
     mat.emissive = new THREE.Color().fromArray(m.gloed);
     mat.emissiveIntensity = 1;
   }
-  if (naam.startsWith('binnen_gewelfkalk')) mat.side = THREE.DoubleSide;     // tussenversie: het gewelf is hier nog niet rondom dicht
   mat.userData.vcSchaal = info.vc ? info.vc.schaal : 1;
   mat.userData.zonSchaal = info.vc ? info.vc.zon : info.lm?.zon?.schaal;
   // spiegelingen dempen naar het gebakken licht: buiten bij hemellicht van een open vlak, binnen veel lager
@@ -355,6 +354,11 @@ async function ladeZone(zone) {
       // Beide zijden in de schaduwkaart: daken en gewelven zijn enkele vlakken, en three.js tekent anders
       // alleen de achterkant. Dan valt de zon door het dak en geeft lichte lijntjes langs ribben en bogen.
       mat.shadowSide = THREE.DoubleSide;
+    }
+    // tussenversie: het gewelf is hier nog niet rondom dicht; de achterkant krijgt een vaste, gemiddelde kleur
+    if (naam.startsWith('binnen_gewelfkalk')) {
+      const rug = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.0021, 0.0016, 0.0010), side: THREE.BackSide }));
+      rug.matrixAutoUpdate = false; rug.matrix.copy(mesh.matrix); mesh.parent.add(rug);
     }
     const d = niveaus.get(naam);
     if (d) maakBlokken(mesh, d, blokken, zone);
