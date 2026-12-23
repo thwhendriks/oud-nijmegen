@@ -1716,7 +1716,8 @@ def maak(g, a, hier):
             if gr["soort"] == "vc" and len(ob.data.polygons) > 2000:
                 _kies(ob)
                 m = ob.modifiers.new("licht", "DECIMATE")
-                m.ratio = lv["inklap_vc_groot"] if len(ob.data.polygons) > 100000 else lv["inklap_vc"]
+                eigen = next((r for patroon, r in lv.get("inklap_vc_per_materiaal", {}).items() if fnmatch.fnmatch(gr["mat"], patroon)), None)
+                m.ratio = eigen or (lv["inklap_vc_groot"] if len(ob.data.polygons) > 100000 else lv["inklap_vc"])
                 bpy.ops.object.modifier_apply(modifier=m.name)
             obs.append(ob)
         if obs:
