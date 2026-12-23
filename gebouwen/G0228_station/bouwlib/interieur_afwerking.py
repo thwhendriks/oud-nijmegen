@@ -218,9 +218,9 @@ def raster(p, wand):
         mat.diffuse_color = (.417, .398, .334, 1)
         # Dezelfde ader loopt niet door in de volgende plaat.
         ader = ruis(k, rek(k, lokaal, (1.63, .73, 1)), 4.7, 7)
-        draad = k.ramp(afstand(k, ader, .52), .032, .002)
+        draad = k.ramp(afstand(k, ader, .52), .11, 0)
         licht, blauw = p.data["tegels"]["marmer"], p.data["tegels"]["blauwe_steen"]
-        marmer = k.mix(f("MULTIPLY", draad, .30), (*licht, 1), (*(.42*q for q in licht), 1))
+        marmer = k.mix(f("MULTIPLY", draad, .17), (*licht, 1), (*(.42*q for q in licht), 1))
         steen_ = k.mix(k.ramp(ader, .24, .69), (*(.80*q for q in blauw), 1), (*(1.16*q for q in blauw), 1))
         c = k.mix(tand, marmer, steen_)
         spoor = f("MULTIPLY", pad(k, x, y, p), f("ADD", .45, ruis(k, v, 1.61)))
@@ -229,8 +229,9 @@ def raster(p, wand):
         ruw = f("ADD", f("ADD", .219, f("MULTIPLY", zaad, .128)), f("MULTIPLY", spoor, .276))
     c = k.mix(f("MULTIPLY", zaad, .153), c, (.082, .061, .041, 1))
     c = k.mix(naad, c, k.mix(korrel, (.042, .036, .029, 1), (.238, .219, .181, 1)))
-    ruw = f("ADD", ruw, f("MULTIPLY", naad, .45))
-    afwerken(k, bs, c, ruw, f("SUBTRACT", h, naad), .0036)
+    # De voegen van de vloer liggen bijna vlak: op F33161 zijn ze ook tegen het licht in nauwelijks te zien.
+    ruw = f("ADD", ruw, f("MULTIPLY", naad, .45 if wand else .10))
+    afwerken(k, bs, c, ruw, f("SUBTRACT", h, naad if wand else f("MULTIPLY", naad, .25)), .0036)
 
 
 def eiken(k, bs, vec, rgb, p):
