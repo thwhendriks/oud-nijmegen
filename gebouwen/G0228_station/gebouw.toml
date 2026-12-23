@@ -1475,6 +1475,80 @@ bord_breedte_m = 0.63
 bord_dikte_m = 0.06
 bord_richting_graden = 57.0
 
+# E4.4 Haltepalen van de stadstram, één op elk eilandje. Hoogten boven het eilandje.
+[omgeving.straatmeubilair.haltepaal_vorm]
+bronnen = ["GN5835", "GN5834", "F93148"]
+methode = """
+Vorm uit GN5835. De foto's geven een verschillende schaal: 3,18 m hoog op GN5835, 2,71 en 2,79 m op GN5834. Zes mensen op de eilandjes
+van GN5834 komen gemiddeld op 1,68 m met hoofddeksel; met 1,76 m (aanname) wordt de paal daar 2,9 m. Op GN5835 ligt het voetpunt 1,1 m verder
+van de camera dan in het model; met die afstand hersteld wordt het ook 2,9 m. De andere maten zijn van GN5835 en met dezelfde
+factor 0,912 verkleind. De ronde zijkant van de trommel is op F93148 egaal wit. De achterkant van bord en trommel en alle kleuren zijn
+een keuze (C).
+"""
+betrouwbaarheid = "B"
+hoogte_m = 2.90
+paal_diameter_m = 0.10
+voetbus_diameter_m = 0.126
+voetbus_hoogte_m = 0.24
+trommel_diameter_m = 0.56
+trommel_diepte_m = 0.19
+bord_vanaf_m = 0.105         # van het hart van de paal tot de rand van het bord
+bord_breedte_m = 0.51
+bord_onder_m = 2.20
+letter_dikte_m = 0.0065
+
+[[omgeving.straatmeubilair.haltepaal]]
+naam = "Noordelijk eilandje, lijn 1 naar Keizer Karelplein en St. Anna"
+bronnen = ["GN5835", "GN5834", "HUA beeldbank 809779"]
+methode = """
+In Y ten opzichte van de noordpunt van het eilandje op GN5834, omdat de camera daarvan in Y 2 m naast het model ligt. In X geven beide foto's
+-3,1 m, en de afstand tot de punt (0,4 m) geeft -2,7; het model heeft het midden. Stand van het
+bord: 170 graden op GN5834 en 177 op GN5835 (2 tot 3 graden per pixel). De trommel geeft op GN5835 een scherpere maat, omdat de ronde zijkant
+net te zien is: 167 graden. Het model heeft 168. Het spoor ernaast loopt op 174 graden.
+Tekst: gelezen en ingemeten op GN5835.
+"""
+betrouwbaarheid = "B"
+x_m = -2.9
+y_m = -50.1
+bord_richting_graden = 78.0  # normaal van de kant met de tekst: naar het eilandje en het station
+bord_kant = "rechts"         # gezien vanaf het eilandje
+# regel, links en rechts als deel van de breedte, boven en onder als deel van de hoogte van het bord
+tekst = [
+  ["LIJN 1", 0.379, 0.627, 0.222, 0.295],
+  ["KEIZER KARELPLEIN.", 0.060, 0.955, 0.366, 0.437],
+  ["GROESBEEKSCHEWEG.", 0.081, 0.944, 0.509, 0.578],
+  ["St ANNASTRAAT.", 0.156, 0.832, 0.649, 0.720],
+  ["SPORTTERREINEN.", 0.126, 0.885, 0.793, 0.862],
+]
+streepjes = [0.329, 0.473, 0.614, 0.760, 0.910]
+
+[[omgeving.straatmeubilair.haltepaal]]
+naam = "Zuidelijk eilandje, lijn 1 naar de Spoorstraat"
+bronnen = ["GN5834", "F93148"]
+methode = """
+Plaats ten opzichte van de zuidpunt van het eilandje op GN5834. Het bord wijst daar naar de andere punt, 14 graden gedraaid; het model volgt
+de band, 12 graden. Bovenaan is een donkere streep te zien op de plaats van de pijl. De richting van de pijl volgt de rijrichting (C). De tekst is
+niet te lezen en staat daarom niet in het model.
+"""
+betrouwbaarheid = "B"
+x_m = -17.1
+y_m = -56.6
+bord_richting_graden = 102.0
+bord_kant = "links"
+
+[omgeving.straatmeubilair.haltezuil]
+bronnen = ["GN5834", "F33104"]
+methode = """
+Plaats ten opzichte van de noordpunt van het zuidelijke eilandje op GN5834. Hoogte daar 1,56 m, met de lengte van de mensen gecorrigeerd
+1,6 m. Het staat daar 0,5 m van de punt en dicht bij de band aan de kant van de stad. Breedte 0,35 m op GN5834 en 0,26 maal de hoogte op F33104. De ring zit op beide foto's op 73 procent van de hoogte. Doel onbekend (C).
+"""
+betrouwbaarheid = "B"
+x_m = -6.75
+y_m = -56.25
+diameter_m = 0.38
+hoogte_m = 1.60
+ring_hoogte_m = 1.17
+
 [omgeving.straatmeubilair.wachtlokaal_mbs]
 x_west_m = -79.95
 x_oost_m = -75.95
