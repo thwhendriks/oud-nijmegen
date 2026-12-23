@@ -19,7 +19,7 @@ from .lage_kap import LageKap
 from .lichtband import Vak, hoek
 from .ligging import Ligging
 from .spantvorm import Spantvorm, _bovenrand, _onderrand, boog
-from .staal import Kader, rondje, strook, t_profiel, zet
+from .staal import Kader, knip, rondje, strook, t_profiel, zet
 
 
 def samen(basis, eigen):
@@ -390,6 +390,11 @@ def luifels(B, kap):
         zet(B, f"perronzijde.midden_luifel_eind_{i + 1}", "midden_luifel_eind", m.plek(x, hal))
     if kap.web:
         return
+    B.vorm("midden_uitzetting")
+    _uitzetting(B, kap)
+    for i, x in enumerate(t["uitzetting"]["x_m"]):
+        zet(B, f"perronzijde.midden_uitzetting_{i + 1}", "midden_uitzetting", kap.plek(x, False))
+        zet(B, f"perronzijde.midden_uitzetting_hal_{i + 1}", "midden_uitzetting", kap.plek(x, True))
     B.vorm("midden_windverband")
     _windverband(B, kap)
     for i in t["windverband"]["vakken"]:
@@ -422,25 +427,46 @@ def _karbeel(B, m):
 
 
 def _windverband(B, kap):
-    """Zes diagonalen onder de gordingen, van voor- naar achtergording en terug, gespiegeld om het midden van het vak."""
+    """Zes diagonalen onder de gordingen, van voor- naar achtergording en terug. In elke knoop komen ze in verstek samen, en
+    ze zijn gelijk met de buitenranden van de gordingen afgesneden. Het staande been zit steeds aan dezelfde kant."""
     m, w = kap.luifel, kap.t["windverband"]
     lang, kort, dik = w["hoekstaal_m"]
-    h = m.t["luifel"]["gording_onder_v_m"] - 0.010
+    lu, uit = m.t["luifel"], w["been_uit_m"]
     s, c = math.sin(m.helling), math.cos(m.helling)
-    d, z = m.hart(0, h)
+    d, z = m.hart(0, lu["gording_onder_v_m"] - 0.0002)
     k = Kader(B, (0, d, z), (1, 0, 0), (0, c, s), (0, -s, c))                      # a = langs, b = u, c = haaks op de luifel
-    ua, uv = m.t["luifel"]["gording_u_m"]
-    a0, a1 = w["achter_u_m"]
-    v0, v1 = w["voor_u_m"]
-    for (x0, y0), (x1, y1) in (((v0, uv), (a0, ua)), ((a0, ua), (v1, uv)), ((v1, uv), (a1, ua))):
-        for keer in (False, True):
-            p, q = ((x0, y0), (x1, y1)) if not keer else ((kap.vak - x0, y0), (kap.vak - x1, y1))
-            k.strip(p, q, lang, -dik, 0)
-            n = math.dist(p, q)
-            e = (-(q[1] - p[1]) / n, (q[0] - p[0]) / n)
-            o = lang / 2 - dik / 2
-            r = lambda t: (t[0] + e[0] * o, t[1] + e[1] * o)
-            k.strip(r(p), r(q), dik, -kort, -dik)
+    ua, uv = lu["gording_u_m"]
+    rand = [(0, -1, lu["flens_m"][0][0] / 2 - ua), (0, 1, uv + lu["flens_m"][1][0] / 2)]
+    (vx, vu), (ax, au) = w["nagel_m"]
+    vak = kap.vak
+    voor = [*w["voor_u_m"], *(vak - x for x in w["voor_u_m"][::-1])]
+    achter = [*w["achter_u_m"], vak - w["achter_u_m"][0]]
+    for x0, x1, omlaag in [(a, b, True) for a, b in zip(voor, achter)] + [(b, a, False) for a, b in zip(voor[1:], achter)]:
+        p, q = ((x0 + vx, uv + vu), (x1 - ax, ua + au)) if omlaag else ((x0 + ax, ua + au), (x1 - vx, uv + vu))
+        n = math.dist(p, q)
+        r = ((q[0] - p[0]) / n, (q[1] - p[1]) / n)
+        e = (-r[1], r[0]) if r[1] < 0 else (r[1], -r[0])                       # haaks erop, naar +x
+        op = lambda t, h: (p[0] + r[0] * t + e[0] * h, p[1] + r[1] * t + e[1] * h)
+        grens = [(-1, 0, -x0), (1, 0, x1), *rand]
+        for h0, h1, c0, c1 in ((uit - lang, uit, -dik, 0.0), (uit - dik, uit, -kort, -dik)):
+            k.plaat(knip([op(-0.2, h0), op(n + 0.2, h0), op(n + 0.2, h1), op(-0.2, h1)], grens), c0, c1)
+
+
+def _uitzetting(B, kap):
+    """Beweegbare bevestiging van beide gordingen: twee platen met een hoekstaal op de voetplaat en twee gebogen platen."""
+    m, t = kap.luifel, kap.t["uitzetting"]
+    (half, hoog, dik), (been, hd), breed, bd = t["plaat_m"], t["hoek_m"], t["bocht_breed_m"], t["bocht_dik_m"]
+    lijf = m.t["luifel"]["aansluitplaat_m"][1] / 2
+    for u, w, h in zip(m.t["luifel"]["gording_u_m"], t["half_m"], t["bocht_h_m"]):
+        k = lage_kap._luifel_kader(B, m, u)
+        for kant in (-1, 1):
+            op = lambda c0, c1: sorted((kant * c0, kant * c1))
+            k.doos(-half, half, 0, hoog, *op(w, w + dik))
+            k.doos(-half, half, 0, hd, *op(w + dik, w + dik + been))
+            k.doos(-half, half, hd, been, *op(w + dik, w + dik + hd))
+            binnen = [(lijf, h[0]), (lijf, h[1]), (w - bd, h[2]), (w - bd, h[3]), (lijf, h[4]), (lijf, h[5])]
+            z = Kader(B, k.p(0, 0), k.c * kant, k.b, k.a)
+            z.plaat(strook([(c + bd / 2, b) for c, b in binnen], bd), -breed, breed)
 
 
 def kolommen(B, kap):

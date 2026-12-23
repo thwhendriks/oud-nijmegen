@@ -69,6 +69,21 @@ def met_gat(omtrek, hart, r, n=8):
     return omtrek[:i + 1] + [(hart[0] + r * math.cos(a), hart[1] + r * math.sin(a)) for a in ring] + [p2] + omtrek[i + 1:]
 
 
+def knip(om, lijnen):
+    """Deel van een veelhoek waar voor elke (a, b, c) geldt: a x + b y <= c."""
+    for a, b, c in lijnen:
+        f = lambda p: a * p[0] + b * p[1] - c
+        uit = []
+        for p, q in zip(om, om[1:] + om[:1]):
+            if f(p) <= 0:
+                uit.append(p)
+            if f(p) * f(q) < 0:
+                t = f(p) / (f(p) - f(q))
+                uit.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        om = uit
+    return om
+
+
 def t_profiel(breed, dik, lijf, lijf_dik):
     """T van twee hoekstalen: (n, c) met n = 0 aan de buitenkant van de flens. De flens loopt naar de rand toe dun uit:
     dat scheelt een kwart van de driehoeken en is bij 6 mm dik niet te zien."""

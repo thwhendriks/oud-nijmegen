@@ -746,6 +746,7 @@ g_m = 0.340
 h_m = [4.749, 5.069]
 flens_m = [0.163, 0.009, 0.075, 0.032]     # breed, dik, lijf hoog, lijf dik (twee hoekstalen met 16 mm ertussen)
 staaf_m = [0.055, 0.008]
+nagel_m = 0.035                # als de voorgording van de luifel (C)
 voetplaat_m = [0.117, 0.506, 0.008]        # van g, tot g, dik; op de ligger
 topplaat_m = [0.239, 0.448, 0.010]
 schot_m = [0.110, 0.045]       # achthoekige schotten bij elk steunpunt: half breed, afgeschuinde hoek
@@ -819,8 +820,10 @@ gording_hoog_m = 0.300
 gording_onder_v_m = 0.108      # op een voetplaat van 8 mm
 flens_m = [[0.120, 0.006, 0.060, 0.012], [0.130, 0.007, 0.065, 0.014]]    # achter- en voorgording
 staaf_m = [0.055, 0.008]       # om en om aan weerskanten van het lijf
-knoop_m = [0.177, 0.438]       # eerste bovenknoop uit hart karbeel, steek; onder liggen de knopen er midden tussen
-nagel_m = 0.035
+kop_m = 0.010                  # de gordingen houden 10 mm uit hart karbeel op (maatcijfer scan 22)
+knoop_m = [0.182, 0.438]       # eerste bovenknoop uit hart karbeel (10 + 127 + 45), steek; onder liggen de knopen er midden tussen
+nagel_m = [0.030, 0.035]       # klinknagellijn uit de buitenkant van de flens: achter- en voorgording
+staaf_eind_m = 0.0275          # de staven lopen door tot de flens en zijn recht afgesneden, 27,5 mm voorbij de knoop
 aansluitplaat_m = [0.135, 0.024]           # half breed, dik
 voetplaat_m = [0.135, 0.125, 0.057]        # achthoek 270 x 250 x 8: half breed, half diep, hoek
 dek_u_m = [0.134, 2.820]       # begin uit EE en GG; eind 600 mm voorbij de voorgording (scan 07)
@@ -1056,9 +1059,15 @@ rand_hal_m = [0.075, 0.007]
 opening_m = [[0.3325, 2.0875], [2.2275, 3.9825], [4.1225, 5.8775]]    # 1,755 m breed
 opening_z_m = [5.057, 6.462]   # 1,405 m hoog
 midden_m = 5.0
-ruit_m = 0.351
+ruit_m = 0.350                 # vijf en vier ruiten van 350 mm, en 2,5 mm tot het hoekstaal aan elke kant (scan 11)
 raam_hoekstaal_m = [0.055, 0.055, 0.006]
-raam_strip_m = [0.055, 0.005]
+raam_strip_m = [0.055, 0]      # geen vulstrip: het hoekstaal zit direct op dat van de rand (scan 11, doorsnede EF)
+roede_c_m = 0.1395             # binnenkant van roede en raamlijst; het glas ligt 17,5 mm verder
+glas_c_m = 0.157
+# halve roede (uit het hart, uit de binnenkant): 5 mm breed aan de binnenkant, 20 mm bij het glas, lijf 5 mm; de stopverf
+# vult de hoek tussen glas en lijf (scan 11, ware grootte)
+roede_vorm_m = [[0.0025, 0], [0.0085, 0.0080], [0.0100, 0.0110], [0.0100, 0.0175], [0.0025, 0.0400]]
+raamlijst_m = [[0, 0], [0, 0.005], [0.0090, 0.0110], [0.0175, 0.0110], [0.0175, 0.0065], [0.0325, 0.0050], [0.0400, 0.0050], [0.0400, 0]]    # doorsnede EF
 middenstijl_m = [0.140, 0.120, 0.137]
 eindstijl_spoor_m = [0.009, 0.3325, 0.120, 0.137]
 eindstijl_hal_m = [0.009, 0.2625, 0.118, 0.137]
@@ -1130,13 +1139,18 @@ lasplaat_d_m = [0.069, 0.643]  # twee platen van 4 mm over de naad (scan 08)
 # Luifel, scan 05 en 08: de achtergording staat hier 0,61 m uit hart kolom, 1,60 m achter de voorgording.
 [bouwdeel.kappen.luifel]
 gording_u_m = [0.620, 2.220]
-flens_m = [[0.122, 0.006, 0.055, 0.012], [0.142, 0.006, 0.065, 0.012]]    # L 55 x 55 x 6 en L 65 x 65 x 6
+flens_m = [[0.110, 0.006, 0.055, 0.012], [0.130, 0.006, 0.065, 0.012]]    # twee L 55 x 55 x 6 en twee L 65 x 65 x 6, rug aan rug
 dek_u_m = [0.520, 2.820]
 dek_v_m = [0.408, 0.458]
 overstek_m = 0.325             # 540 + 539 x 630 + 540 = 340,65 m golfplaat op 340,00 m kap (scan 10)
 gording_overstek_m = 0.290     # de golfplaat steekt 35 mm voorbij de gording (scan 12)
+kop_m = 0.010                  # de gordingen houden 10 mm uit hart karbeel op: 4,990 m tot het midden
+knoop_m = [0.182, 0.438]       # 10 + 127 + 45 mm; elf vakken van 438 mm tot het midden
+nagel_m = [0.030, 0.035]       # achter- en voorgording
+staaf_eind_m = 0.0275          # de staven lopen door tot de flens en zijn recht afgesneden, 27,5 mm voorbij de knoop
+aansluitplaat_m = [0.137, 0.022]           # aan de kop: vulplaat van 12 mm met aan weerskanten 5 mm, 127 mm lang
+voetplaat_m = [[0.125, 0.125, 0.060, 0.070], [0.125, 0.125, 0.060, 0.060]]    # achthoek 250 x 250 x 8: hoeken langs en dwars
 
-# Windverband onder de luifelgordingen, scan 06: hoekstaal 60 x 30 x 5, zes diagonalen per vak; knopen uit hart karbeel.
 # Versiering tegen de twee eindspanten, scan 12 (1:5 en 1:2): gegalvaniseerd plaatijzer. Punten zijn (w, r): w uit het hart
 # van het eindspant naar buiten, r uit het middelpunt van de boog. Hoeken in graden vanaf de top; de knooppunten 1, 3, 5, ...
 # liggen op 45, 27 en 9 graden, de tanden om de 2 graden (315 mm).
@@ -1194,11 +1208,27 @@ rol_m = [0.015, 0.0255]        # hart voor het bord, straal
 rol_voet_m = [0.004, 0.106]    # strook onder de rol, tot 106 mm onder de bovenkant
 dek_m = 0.1975                 # bovenplaat over de golfplaat
 
+# Windverband onder de luifelgordingen, scan 06 (1:10): hoekstaal 60 x 30 x 5, zes diagonalen per vak. De knopen zijn uit hart
+# karbeel gemeten: het blad telt 145 en 3230 vanaf de kop van de gording, 10 mm uit dat hart. Het staande been hangt omlaag.
 [bouwdeel.kappen.windverband]
 vakken = [1, 6, 11, 12, 17, 18, 23, 24, 29, 34]    # van zuid naar noord, aan beide kanten
 hoekstaal_m = [0.060, 0.030, 0.005]
-voor_u_m = [0.145, 3.375]
-achter_u_m = [1.760, 5.000]
+voor_u_m = [0.155, 3.385]
+achter_u_m = [1.770, 5.000]
+nagel_m = [[0.030, 0.035], [0.030, -0.030]]        # eerste klinknagel uit de knoop: langs, en dwars op het hart van de voor- en achtergording
+been_uit_m = 0.028             # buitenkant van het staande been uit de lijn van de klinknagels
+
+# Beweegbare bevestiging van de luifelgordingen, scan 05 (1:5) en 06: op 110 en 230 m schuift de kap. Aan weerskanten van de
+# gordingen staat een plaat van 128 x 180 x 8 met een hoekstaal 55 x 55 x 6 op de voetplaat; daartegen een gebogen plaat.
+# Hoogten vanaf de onderkant van de gording.
+[bouwdeel.kappen.uitzetting]
+x_m = [-45.0, 75.0]
+plaat_m = [0.064, 0.180, 0.008]        # half breed, hoog, dik
+hoek_m = [0.055, 0.006]
+half_m = [0.060, 0.070]                # binnenkant van de platen uit het hart van de achter- en voorgording
+bocht_breed_m = 0.1385                 # half: 50 + 177 + 50 mm
+bocht_dik_m = 0.006
+bocht_h_m = [[0.040, 0.092, 0.123, 0.182, 0.211, 0.260], [0.050, 0.1015, 0.119, 0.178, 0.2095, 0.250]]    # achter- en voorgording
 
 # Kolommen, scan 01 en 02: kolom I = type A van het hoofdperron, kolom II = type B, met twee afvoerpijpen. Nummer 1 tot en
 # met 35 in de rij aan het hoofdperron, 36 tot en met 70 terug van noord naar zuid.

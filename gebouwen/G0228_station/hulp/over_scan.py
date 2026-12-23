@@ -16,7 +16,7 @@ Een blad in het TOML-bestand:
     los = false                          # true: het object in zijn eigen assen, zonder de plaatsing in het model
     draai = [57.5, -0.4485, 9.0]         # draait het object eerst om een as langs x door (y, z), in graden: voor een doorsnede
                                          # over de straal van een boog (mag weg)
-    kijkt = "-x"                         # +x, -x, +y, -y of -z
+    kijkt = "-x"                         # +x, -x, +y, -y, -z of +z (van onderen)
     nul = [28.42, -0.55]                 # punt (0, 0) van het blad in het beeldvlak van het model (y of x, en z)
     richting = 1                         # -1: de eerste maat loopt in het beeld naar links
     krom = true                          # papier dat bolt: een kwadratische term in de lengte; een getal: een knik op die maat
@@ -45,7 +45,7 @@ sys.path.insert(0, os.path.join(HIER, "hulp"))
 from beeldwerk import lees, randen, schrijf  # noqa: E402
 
 SCANS = os.path.join(HIER, "referenties", "tekeningen")
-KIJK = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "-z": (0, 0, -1)}
+KIJK = {"+x": (1, 0, 0), "-x": (-1, 0, 0), "+y": (0, 1, 0), "-y": (0, -1, 0), "-z": (0, 0, -1), "+z": (0, 0, 1)}
 ROOD = np.array((255, 60, 30), np.float32)
 
 
@@ -82,13 +82,12 @@ class Passing:
 
 def stand(blad, o):
     """De plaatsing van een object in het model, of zijn eigen assen, of gedraaid om een as langs x."""
-    if blad.get("los"):
-        return Matrix.Identity(4)
+    m = Matrix.Identity(4) if blad.get("los") else o.matrix_world.copy()
     if "draai" in blad:
         y, z, graden = blad["draai"]
         as_ = Matrix.Translation((0, y, z))
-        return as_ @ Matrix.Rotation(math.radians(graden), 4, "X") @ as_.inverted() @ o.matrix_world
-    return o.matrix_world.copy()
+        m = as_ @ Matrix.Rotation(math.radians(graden), 4, "X") @ as_.inverted() @ m
+    return m
 
 
 def modelbeeld(blad, hoeken, ppm, pad):
@@ -103,7 +102,7 @@ def modelbeeld(blad, hoeken, ppm, pad):
         if o in kies:
             o.matrix_world = stand(blad, o)
     f = Vector(KIJK[blad["kijkt"]])
-    v = Vector((0, 1, 0)) if blad["kijkt"] == "-z" else Vector((0, 0, 1))
+    v = Vector((0, 1, 0)) if blad["kijkt"][1] == "z" else Vector((0, 0, 1))
     r = f.cross(v)
     u0, v0, u1, v1 = hoeken
     plek = r * ((u0 + u1) / 2) + v * ((v0 + v1) / 2) - f * 200
@@ -128,7 +127,7 @@ def modelbeeld(blad, hoeken, ppm, pad):
 def snijlijnen(blad, hoeken, ppm):
     """Als modelbeeld, maar dan een echte doorsnede: de lijnen waar een vlak dwars op de kijkrichting de objecten snijdt."""
     f = Vector(KIJK[blad["kijkt"]])
-    v = Vector((0, 1, 0)) if blad["kijkt"] == "-z" else Vector((0, 0, 1))
+    v = Vector((0, 1, 0)) if blad["kijkt"][1] == "z" else Vector((0, 0, 1))
     r, u0, v1 = f.cross(v), hoeken[0], hoeken[3]
     beeld = np.zeros((round((hoeken[3] - hoeken[1]) * ppm), round((hoeken[2] - hoeken[0]) * ppm)), np.float32)
     d0 = blad["doorsnede"] * sum(f)
@@ -155,7 +154,7 @@ def ribben(blad, hoeken, ppm, knik=3.0):
     """De ribben van de objecten: vrije randen, en randen tussen vlakken die een hoek maken. Voor een plattegrond op kleine
     schaal, waar een aanzicht de voegen en de flauwe hellingen niet laat zien. Naden in een vlak tellen niet mee."""
     f = Vector(KIJK[blad["kijkt"]])
-    v = Vector((0, 1, 0)) if blad["kijkt"] == "-z" else Vector((0, 0, 1))
+    v = Vector((0, 1, 0)) if blad["kijkt"][1] == "z" else Vector((0, 0, 1))
     r, u0, v1 = f.cross(v), hoeken[0], hoeken[3]
     beeld = np.zeros((round((hoeken[3] - hoeken[1]) * ppm), round((hoeken[2] - hoeken[0]) * ppm)), np.float32)
     diep = blad["ribben"] if isinstance(blad["ribben"], list) else None
@@ -211,7 +210,7 @@ def main():
         u_nul, v_nul = blad["nul"]
         kant = blad.get("richting", 1)
         # in het beeldvlak loopt u langs de rechterkant van de camera
-        teken = {"+x": -1, "-x": 1, "+y": 1, "-y": -1, "-z": 1}[blad["kijkt"]]
+        teken = {"+x": -1, "-x": 1, "+y": 1, "-y": -1, "-z": 1, "+z": -1}[blad["kijkt"]]
         for deel, crop in blad["uitsnede"].items():
             x, y, b, h = crop
             sch = min(blad.get("vergroot", 3.0), blad.get("max_px", 1900) / max(b, h))

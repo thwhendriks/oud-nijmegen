@@ -157,13 +157,29 @@ class Vak:
         breed, diep = m["roede_m"]
         r = m["roede_c_m"]
         profiel = [(-breed / 2, r), (breed / 2, r), (0, r + diep)]
-        w, h, s = u1 - u0, z1 - z0, m["ruit_m"]
-        nu, nz = round(w / s), round(h / s)
+        if "roede_vorm_m" in m and not self.licht:
+            half = [(b, r + c) for b, c in m["roede_vorm_m"]]
+            profiel = half + [(-b, c) for b, c in half[::-1]]
+            self.lijst(u0, u1, z0, z1)
+        s = m["ruit_m"]
+        nu, nz = round((u1 - u0) / s), round((z1 - z0) / s)
+        e = (u1 - u0 - nu * s) / 2                                     # de roeden snijden elkaar in het hart van de raamlijst
+        u0, u1, z0, z1 = u0 + e, u1 - e, z0 + e, z1 - e
+        w, h = u1 - u0, z1 - z0
         for i in range(1, nu + nz):
             # x + z = i s, en gespiegeld x - z = i s - h
             xa, xb = max(0, i * s - h), min(w, i * s)
             k.veeg([(u0 + xa, z0 + i * s - xa), (u0 + xb, z0 + i * s - xb)], profiel)
             k.veeg([(u0 + xa, z1 - i * s + xa), (u0 + xb, z1 - i * s + xb)], profiel)
+
+    def lijst(self, u0, u1, z0, z1):
+        """Raamlijst tegen de binnenkant van het hoekstaal, met de sponning voor het glas; in de hoeken in verstek."""
+        c = self.m["roede_c_m"]
+        om = [(c + p, q) for p, q in self.m["raamlijst_m"]]
+        punt = lambda i, q: ((u0 + q, z0 + q), (u1 - q, z0 + q), (u1 - q, z1 - q), (u0 + q, z1 - q))[i % 4]
+        for i in range(4):
+            for (a, p), (b, q) in zip(om, om[1:]):
+                self.k.vlak([(*punt(i, q), b), (*punt(i + 1, q), b), (*punt(i + 1, p), a), (*punt(i, p), a)])
 
     def vakwerk(self):
         """W-vakwerk aan de halkant. De knoopplaten zitten aan de binnenkant tegen de randen."""

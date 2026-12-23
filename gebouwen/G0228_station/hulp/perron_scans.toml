@@ -1265,6 +1265,66 @@ punten = [
 ]
 uitsnede = { heel = [300, 1150, 7550, 4350], knoop3 = [2300, 2100, 2000, 1500], voet = [300, 3500, 2000, 1900] }
 
+[[blad]]                                # voorgording van de luifel, van hart karbeel tot het midden, scan 05 (1:5); de luifel is vlak gedraaid
+naam = "midden_voorgording"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan05.jpg"
+object = ["perronzijde.midden_luifel_05", "perronzijde.midden_karbeel_05"]
+los = true
+draai = [2.19824, 4.95236, -5.7106]
+kijkt = "+y"
+snede = [2.05, 2.35]
+nul = [0, 4.95236]
+krom = true
+punten = [
+  [0.010, 0.300, 1093, 1991], [0.182, 0.265, 1293.3, 2035.3], [0.401, 0.035, 1544.3, 2314.7], [0.620, 0.265, 1799.3, 2036.3], [0.839, 0.035, 2056.3, 2318],
+  [1.934, 0.265, 3333.3, 2045.7], [2.153, 0.035, 3586.7, 2328.3], [4.124, 0.265, 5886.7, 2068.3], [4.343, 0.035, 6147.7, 2348.3],
+  [5.000, 0.265, 6906, 2071.7], [5.000, 0.035, 6906.7, 2350.7], [4.781, 0.035, 6660, 2348.3],
+]
+uitsnede = { begin = [850, 1900, 1500, 620], midden = [5700, 1900, 1500, 620] }
+
+[[blad]]                                # achtergording van de luifel, scan 05 (1:5)
+naam = "midden_achtergording"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan05.jpg"
+object = ["perronzijde.midden_luifel_05", "perronzijde.midden_karbeel_05"]
+los = true
+draai = [0.60618, 4.79316, -5.7106]
+kijkt = "+y"
+snede = [0.47, 0.75]
+nul = [0, 4.79316]
+krom = true
+punten = [
+  [0.010, 0.300, 1071.7, 4021], [0.182, 0.270, 1278.3, 4060.3], [0.401, 0.030, 1528.3, 4354.7], [0.620, 0.270, 1786.3, 4062.7], [0.839, 0.030, 2035.7, 4360.3],
+  [1.934, 0.270, 3314.3, 4073], [2.153, 0.030, 3567.7, 4368.7], [4.124, 0.270, 5870.3, 4091], [4.343, 0.030, 6132, 4389],
+  [5.000, 0.270, 6891, 4094.7], [4.781, 0.030, 6631.3, 4388], [5.000, 0.030, 6888.7, 4389],
+]
+uitsnede = { begin = [850, 3930, 1500, 620], midden = [5700, 3930, 1500, 620] }
+
+[[blad]]                                # windverband onder de luifelgordingen: onderaanzicht, scan 06 (1:10)
+naam = "midden_windverband"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan06.jpg"
+object = ["perronzijde.midden_windverband_06", "perronzijde.midden_luifel_05", "perronzijde.midden_karbeel_05"]
+los = true
+draai = [2.19824, 4.95236, -5.7106]
+kijkt = "+z"
+nul = [10, -0.02176]
+richting = -1
+punten = [
+  [0, 2.220, 1017.6, 3392.3], [3.385, 2.220, 2999.5, 3386.8], [6.615, 2.220, 4886, 3378.7], [10.0, 2.220, 6868, 3376],
+  [0, 0.620, 1021.8, 4367.7], [1.770, 0.620, 2056.5, 4364.5], [5.000, 0.620, 3942.3, 4356.3], [8.230, 0.620, 5833.6, 4353.7], [10.0, 0.620, 6869.4, 4351],
+]
+uitsnede = { heel = [850, 3150, 6200, 1450], links = [900, 3200, 1300, 1350], midden = [2850, 3200, 1300, 1350] }
+
+[[blad]]                                # hoek van een raam van de lichtband met de roeden, scan 11 (ware grootte)
+naam = "midden_roeden"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan11.jpg"
+object = ["perronzijde.midden_licht_05"]
+los = true
+kijkt = "-y"
+nul = [10.0, 0]
+richting = -1
+punten = [[0.335, 6.4595, 3971.6, 2265.9], [0.685, 6.4595, 6019.8, 2257.5], [0.335, 6.1095, 3980.4, 4393], [0.510, 6.2845, 4995.3, 3324.7]]
+uitsnede = { hoek = [3550, 1750, 3200, 3000] }
+
 [[blad]]                                # versiering tegen het zuidelijke eindspant, van knooppunt 1 tot voorbij 3, scan 12 (1:5)
 naam = "midden_sier"
 scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan12.jpg"
