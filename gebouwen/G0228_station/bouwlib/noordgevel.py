@@ -133,11 +133,11 @@ def opstap(B, st, v, z):
     """Stoep of helling voor een deur. st ligt in het vlak van het veld, z is de hoogte van het trottoir."""
     if B.detail < 1 or "deur" not in v:
         return
-    uc, drempel = v["u"], v["deur"]["onder_m"]
+    uc, drempel = v["u"], v["deur"]["onder_m"] + 0.003       # net boven het metselwerk van de sponning
     half, diep = v["deur"]["breedte_m"] / 2, v["diep"] + v["deur"]["diepte_m"]
     B.sdoos(st, "hardsteen", uc - half, uc + half, 0, drempel, -diep, 0)
     for breed, boven, uit in v.get("treden_m", []):
-        B.sdoos(st, "hardsteen", uc - breed / 2, uc + breed / 2, 0, boven, -v["diep"], uit)
+        B.sdoos(st, "hardsteen", uc - breed / 2, uc + breed / 2, 0, boven + 0.003, -v["diep"], uit)
     if "helling" in v:
         m, p, op = v["helling"], st.p, (0, 0, 1)
         voet = z - 0.1                      # tot onder het trottoir, dat van de gevel af iets daalt

@@ -137,7 +137,15 @@ def veldgevel(B, st, m, om, ops, lagen, kelder=(), vakken=(), vul=None):
         _sponningvlak(B, voor, a, b, zb, zm, uc, gaten, lagen)
         _paneel(B, st, uc - half, uc + half, zb, zm, [{**o, "ring": 0.0} for o in ops if o["z0"] > zb], [])
         for u in (a, b):       # de zijkanten van het vak
-            B.vlak("baksteen", [st.p(u, voet(a, b)), st.p(u, zm), voor.p(u, zm), voor.p(u, voet(a, b))])
+            zijkant = [st.p(u, voet(a, b)), st.p(u, zm), voor.p(u, zm), voor.p(u, voet(a, b))]
+            B.vlak("baksteen", zijkant if u == b else zijkant[::-1])
+
+
+def zonder_zijkant(B, i0, as_, waarde):
+    """Haal de zijkant van een hoekliseen weg die in het vlak van de muur om de hoek ligt. Twee vlakken op dezelfde plek geven
+    een zwarte streep. as_: 0 voor x, 1 voor y. Alleen boven de grond: daaronder loopt de andere muur niet door."""
+    B.v[i0:] = [(mat, pts) for mat, pts in B.v[i0:]
+                if not (mat == "baksteen" and all(abs(q[as_] - waarde) < 1e-4 and q[2] > -1e-4 for q in pts))]
 
 
 def kelderlicht(u, m):
@@ -246,11 +254,12 @@ def keldertrap(B, y_muur, m, z):
     _vlak(B, "hardsteen", op_, (x0, yv, zb), (xt, yv, zb), (xt, y_muur, zb), (x0, y_muur, zb))
     for k in range(n):
         x, za = xt + k * aan, zb + k * op
-        _vlak(B, "hardsteen", zuid, (x, yv, za), (x, y_muur, za), (x, y_muur, za + op), (x, yv, za + op))
+        zt = za + op if k < n - 1 else 0      # de bovenste optrede is boven de grond de drempel zelf
+        _vlak(B, "hardsteen", zuid, (x, yv, za), (x, y_muur, za), (x, y_muur, zt), (x, yv, zt))
         if k < n - 1:
             _vlak(B, "hardsteen", op_, (x, yv, za + op), (x + aan, yv, za + op), (x + aan, y_muur, za + op), (x, y_muur, za + op))
-    _vlak(B, "baksteen", noord, (x0, yv, zb), (x0, y_muur, zb), (x0, y_muur, zr), (x0, yv, zr))
-    _vlak(B, "baksteen", plein, (x0, yv, zb), (x0, yv, zr), (x1, yv, zr), (x1, yv, zb))
+    _vlak(B, "baksteen", noord, (x0, yv, zb), (x0, y_muur, zb), (x0, y_muur, 0), (x0, yv, 0))      # erboven de rand
+    _vlak(B, "baksteen", plein, (x0, yv, zb), (x0, yv, 0), (x1, yv, 0), (x1, yv, zb))
     B.doos("hardsteen", x0 - w, yv - w, 0, x1 + w, yv, zr)
     B.doos("hardsteen", x0 - w, yv, 0, x0, y_muur, zr)
     B.doos("hardsteen", x1, yv, 0, x1 + w, y_muur, z + 0.01)       # drempel: hier komt men binnen
