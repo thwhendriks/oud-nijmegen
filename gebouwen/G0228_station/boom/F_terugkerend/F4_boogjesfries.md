@@ -1,14 +1,18 @@
 # F4 Boogjesfries onder de goot
 
-*G0228 Station › Terugkerende elementen › Boogjesfries onder de goot* · issue: nog aan te maken ·
+*G0228 Station › Terugkerende elementen › Boogjesfries onder de goot* · issue: #53 ·
 [terug naar de terugkerende elementen](README.md)
 
 ## Wat het is
 
-De rij kleine boogjes op consoletjes, met een hangend druppeltje tussen elk paar, direct onder de
-gootlijst. Hij loopt onder alle goten van het hoofdgebouw door: middenbouw, vleugels en hoekgebouwen, aan
-het plein, aan het perron en op de eindgevels. Ook de topgevels en de ring van de torens hebben een
-boogjesfries (zie [F5](F5_topgevel.md) en [F7](F7_torenspits.md)).
+Een rij spitse nissen in baksteen tussen de lisenen, direct onder de goot. De dammen tussen de nissen lopen onderaan hol terug
+op een kraagje. Boven elke nis liggen twee schuine stenen, als een dakje. Daarboven een laag met koppen die om en om naar voren
+steken, een hol profiel van staande stenen en de goot. De goot van de middenbouw en van de vleugels aan het plein is bekleed met
+twee rijen zeshoekige leien; die van de hoekgebouwen is glad.
+
+Het fries loopt onder alle goten van het hoofdgebouw door: middenbouw, vleugels en hoekgebouwen, aan het plein, op de eindgevels en
+over de volle lengte van het perron. Ook de topgevels en de ring van de torens hebben een boogjesfries (zie [F5](F5_topgevel.md) en
+[F7](F7_torenspits.md)).
 
 Komt voor in: [A1](../A_buitenkant/A1_middenbouw/README.md), [A5](../A_buitenkant/A5_linkervleugel/README.md),
 [A6](../A_buitenkant/A6_rechtervleugel/README.md), [A7](../A_buitenkant/A7_zuidelijk_hoekgebouw/README.md),
@@ -23,6 +27,7 @@ Komt voor in: [A1](../A_buitenkant/A1_middenbouw/README.md), [A5](../A_buitenkan
 | HUA 959-3205 | 1:100 | fries onder de goot van de middenbouw | x 3100-5100, y 3240-3300 |
 | HUA 959-3206 | 1:100 (59 px/m) | fries onder de goot van de vleugels aan het perron | x 1000-2900, y 3740-3800 |
 | HUA 959-3207 | 1:100 (80-81 px/m) | fries onder de goot van beide eindgevels | noord x 2000-3350, zuid x 4220-5570, y 3820-3900 |
+| HUA 959-3209 (doorsnede GH) | 1:50 (115,7 px/m op de scan) | het profiel van opzij en de zijgevels van middenbouw en risaliet, met de leien op de goot; het scherpste blad voor dit element | x 2900-5100, y 3250-3550 |
 
 Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 
@@ -31,15 +36,27 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 | Foto | Jaar | Wat je ziet | Gebruik |
 |---|---|---|---|
 | GN8177 | ca. 1930 | doorlopende boogjesfries onder de goten van middenbouw en rechtervleugel | bevestigt het element in het peiljaar |
+| F65727 | 1893-1894 | het fries van de middenbouw van dichtbij: nissen, kraagjes, koppen, staande stenen en leien | vorm, diepte en aantallen |
+| F65728 | 1894 | het fries aan het perron langs de zuidvleugel, onder de kap; scherp tot op de voeg | hoogten, aantal nissen en lagen aan het perron |
+| F45949 | 1895 | hetzelfde langs de noordvleugel en het eerste vak van de middenbouw | bevestigt F65728 op 0,02 m |
+| F65726 | 1894-1895 | rechtervleugel en noordelijk hoekgebouw | aantallen; zes nissen in plaats van zeven aan de voorkant van het hoekgebouw |
+| GN8178 | ca. 1930 | linkervleugel naast de middenbouw | aantal nissen, leien op de goot |
 
 ## Wat we weten
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Hoogte van de fries | ca. 0,3-0,4 m, direct onder de gootlijst | 3205 | B |
-| Steek van de boogjes | ca. 0,45 m | 3205 (vleugel) | B |
-| Vorm | rond- of spitsboogjes op consoletjes, met druppel; in de hoekgebouwen spitser dan in de vleugels | 3205 | B |
-| Vleugel: bovenkant gootlijst | 7,25 m; fries op ca. 6,7-7,0 m | 3205 | B |
+| Nis | 0,21 tot 0,31 m breed, 0,33 m hoog, spitse kop vanaf 0,14 m; 0,12 m diep | 3205, 3209, F65727 | A, diepte B |
+| Dam tussen twee nissen | 0,11 m, onderaan 0,11 m hoog terug naar het veld | 3205, F65727 | A |
+| Hart op hart | 0,32 tot 0,42 m: de nissen vullen het vak tussen twee lisenen | 3205, 3206, 3207 | A |
+| Vleugels aan het plein | nissen vanaf 6,67 m, bovenkant goot 7,72 m | 3205, 3209 | A |
+| Middenbouw | nissen vanaf 12,09 m, bovenkant goot 13,20 m (3205: 13,26) | 3205, 3209, F65727 | A |
+| Zijkanten van het risaliet | nissen vanaf 13,20 m, bovenkant goot 14,27 m | 3209 | A |
+| Hoekgebouwen | nissen vanaf 11,05 m, bovenkant goot 12,10 m boven het eigen peil | 3205, 3207 | A |
+| Perron | nissen vanaf 6,49 m, bovenkant 7,22 m; negen nissen per travee, acht in de smallere vakken; 34 vakken, ook langs middenbouw en hoekgebouwen. 3206 tekent 6,80 m en acht nissen | F65728, F45949; plaats van de vakken 3206 | A; buiten x -42 tot 45 C |
+| Perron, boven het holle profiel | een laag strekken, geen goot: die hangt aan de kap (onderkant 7,23 m) | F65728, 959-3221 | A |
+| Leien op de goot | zeshoekig, 0,155 m breed, twee rijen | 3209, F65727, GN8177, GN8178 | A |
+| Losse opening | spitse kop, 0,25 m breed, in beide zijkanten van het risaliet vlak boven de goot van de middenbouw | F65727 | B, functie C |
 
 ## Waarnemingen
 
@@ -49,17 +66,21 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 
 ## Het model nu
 
-- Code: `kroonlijst()` in `bouwlib/geo.py` r. 340: "Lijst onder de goot: tandfries, band en gootlijst".
-  Met `tanden=True` (standaard) een rij rechthoekige blokjes met een steek van 0,42 m; alleen bij detail 2.
-- Aangeroepen voor alle goten in `station.py`: r. 106-107, 113, 116, 172, 226-227, 325-326, 345, 361, 389,
-  398-399, 425.
-- Een echte boogfries bestaat al wel: `boogfries()` in `bouwlib/topgevel.py` r. 33, gebruikt in de
-  topgevel van het middenrisaliet.
-- Klopt: plaats en hoogte. Wijkt af: blokjes (tandlijst) in plaats van boogjes.
+- Code: `goot()` in `bouwlib/fries.py`. Tekent een stuk fries met de goot erboven, met een verstek om de hoeken. Aangeroepen in
+  `station.py` voor middenbouw, risaliet, vleugels, hoekgebouwen en perrongevel.
+- Maten: `[boogjesfries]` in `gebouw.toml` heeft de vorm die overal gelijk is; elk bouwdeel heeft onder `fries` de eigen hoogten,
+  uitsteken en aantallen nissen.
+- Webversie: nis met driehoekige kop, zonder kraagjes, voegen en losse leien; 37 driehoeken per strekkende meter.
+- `kroonlijst()` in `geo.py` is alleen nog voor de bijgebouwen, `boogfries()` in `topgevel.py` voor de topgevels.
 
 ## Interpretatie
 
-- De boogjes zijn vermoedelijk van baksteen of formsteen, de druppels van natuursteen. (C)
+- Alles is baksteen en profielsteen: op F65727 lopen de lagen en voegen door in nissen, dammen en holle lijst. (A)
+- De "druppels" op 3205 zijn de kraagjes onder de dammen met de schaduw eronder (F65727). (A)
+- Aan het perron zijn hoogte en aantal nissen anders gemaakt dan 3206 tekent. De twee foto's geven het fries 0,31 m lager, precies onder de
+  gootligger van de kap (3221). Tussen de lichte banden zitten op de foto tien lagen baksteen van samen 0,61 m; de schaal van de rechtgezette
+  foto klopt dus. (A)
+- De losse opening in de zijkant van het risaliet voert vermoedelijk het water uit de killen naar de goot van de middenbouw. (C)
 
 ## Onderdelen
 
@@ -67,4 +88,6 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 
 ## Open vragen
 
-- Baksteen, formsteen of natuursteen?
+- Aantal nissen in de zijgevels van de hoekgebouwen naar de vleugels: geen blad tekent ze, het aantal is afgeleid (C).
+- De traveeën aan het perron zijn op de foto's en op 959-3217 3,33 m lang, in het model 3,29 m (959-3205 en 3206). Daardoor ligt het fries van
+  de zuidvleugel op F65728 in de lengte tot 0,5 m naast de foto. Dat hoort bij het stramien (A9.1, #47).

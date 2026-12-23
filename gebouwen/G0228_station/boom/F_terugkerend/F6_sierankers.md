@@ -1,13 +1,17 @@
 # F6 Sierankers
 
-*G0228 Station › Terugkerende elementen › Sierankers* · issue: nog aan te maken ·
+*G0228 Station › Terugkerende elementen › Sierankers* · issue: #55 ·
 [terug naar de terugkerende elementen](README.md)
 
 ## Wat het is
 
-Smeedijzeren muurankers met krullen (een staand motief met voluten, een hartvorm en een punt), op de
-pijlers tussen de vensterassen. Ze houden de balklagen aan de gevel vast en zijn tegelijk versiering.
-De tekening tekent ze overal waar een balklaag of een goot op de gevel rust.
+Smeedijzeren muurankers met krullen, midden op de lisenen tussen de vensterassen. Ze houden de balklagen aan de gevel vast en zijn
+tegelijk versiering. Er zijn twee vormen:
+
+- **Krulanker**, aan het plein en op de eindgevels: een staaf met een blad bovenaan, twee kleine hangende krullen, twee grote voluten,
+  een hart waarvan de benen elkaar kruisen en een blad onderaan.
+- **Lieranker**, aan het perron onder de kap: twee voluten die onderaan in haken uitlopen, met spaken en krullen ertussen, een staaf met
+  een ring en twee voetjes, en een punt die naar voren omkrult.
 
 Komt voor in: [A5](../A_buitenkant/A5_linkervleugel/README.md) en [A6](../A_buitenkant/A6_rechtervleugel/README.md)
 (één rij, onder de goot), [A7](../A_buitenkant/A7_zuidelijk_hoekgebouw/README.md) en
@@ -33,17 +37,24 @@ Werkuitsneden (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`,
 | Foto | Jaar | Wat je ziet | Gebruik |
 |---|---|---|---|
 | GN8177 | ca. 1930 | donkere ankers boven aan de pijlers van de rechtervleugel | bevestigt de ankers in het peiljaar |
+| F65726 | 1894-1895 | tien ankers op het noordelijke hoekgebouw en de rechtervleugel, 61 px/m | vorm, maat en hoogte van het krulanker |
+| F65728 | 1894 | twee ankers aan het perron langs de zuidvleugel, van dichtbij (tot 205 px/m) | vorm en maat van het lieranker |
+| F45949 | 1895 | twee ankers aan het perron langs de noordvleugel | hoogte van het lieranker |
 
 ## Wat we weten
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Hoogte van een anker | ca. 1,2-1,3 m | 3205 | B |
-| Breedte | ca. 0,4 m | 3205 | B |
-| Vleugels: hoogte van het midden | ca. 6,1 m (onder de boogjesfries) | 3205 | B |
-| Hoekgebouwen: twee rijen | ca. 6,1 m en ca. 10,8 m | 3205 | B |
-| Plaats | op elke pijler tussen twee vensterassen | 3205, 3206, 3207 | A |
-| Materiaal | smeedijzer | gebruikelijk; niet vermeld | C |
+| Krulanker | 1,12 m hoog, 0,43 m breed; 3205 en 3207 tekenen 1,32 bij 0,46 m | F65726 | A |
+| Lieranker | 1,15 m hoog, 0,41 m breed; 3206 tekent 1,45 m | F65728, F45949 | B |
+| Vleugels: midden | 6,22 m; op het risaliet 6,09 m. 3205: 6,11 m | F65726, GN8177 | A; risaliet linkervleugel B |
+| Hoekgebouwen: midden | 6,0 en 10,71 m boven het eigen peil | F65726, 3205, 3207 | A |
+| Hoekgebouwen aan het perron: midden | 10,87 m, boven de kap | 3206 | B |
+| Perron: midden | 6,15 m | F45949 | B |
+| Plaats | midden op elke liseen; bij vleugels en perron niet op de lisenen met een regenpijp of kapspant | 3205, 3206, 3207 | A |
+| Aantal | 41 krulankers en 16 lierankers | 3205, 3206, 3207 | A |
+| Dikte van het ijzer, afstand tot de muur | 0,022 tot 0,028 m; 0,04 tot 0,045 m | aanname | C |
+| Materiaal | smeedijzer, donker geverfd | gebruikelijk; op F65726 donker grijsbruin | C |
 
 ## Waarnemingen
 
@@ -53,11 +64,16 @@ Werkuitsneden (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`,
 
 ## Het model nu
 
-- Bestaat niet: in `bouwlib/` en `gebouw.toml` komt geen anker voor.
+- Code: `krulanker()`, `lieranker()` en `rij()` in `bouwlib/sierankers.py`; aangeroepen in `station.py` per gevel.
+- Maten: `[sieranker]` in `gebouw.toml` heeft hoogte, breedte en dikte; elk bouwdeel heeft onder `sierankers` de plaatsen.
+- Webversie: alleen de voorkant, 86 driehoeken per krulanker en 72 per lieranker.
+- De ankers op de dakhuizen, de topgevels en de stenen dakkapel zijn een ander, kleiner soort en horen bij die onderdelen.
 
 ## Interpretatie
 
-- Eén vorm voor alle ankers; op 1:100 zijn geen verschillen te zien. (C)
+- Twee vormen, niet een. 3206 tekent aan het perron een ander anker dan 3205 aan het plein, en de foto's bevestigen dat. (A)
+- De ankers zijn korter uitgevoerd dan getekend: 0,2 m aan het plein, 0,3 m aan het perron. (A)
+- De vulling van de lier is op de foto's bijna dicht. Dat er krullen tussen de spaken zitten is zeker, hun lijn is een aanname. (C)
 
 ## Onderdelen
 
@@ -65,4 +81,4 @@ Werkuitsneden (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`,
 
 ## Open vragen
 
-- Zwart geteerd of geverfd?
+- Zwart geteerd of geverfd? De foto's zijn zwart-wit; het model gebruikt de donkere verf van het andere ijzerwerk.
