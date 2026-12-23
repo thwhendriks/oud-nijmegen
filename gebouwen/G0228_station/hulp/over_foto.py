@@ -6,9 +6,11 @@ aantal kloppen. De camera zelf komt uit hulp/zoek_camera.py.
 
 Gebruik:
     scripts/blender.sh --background MODEL.blend --python hulp/over_foto.py -- STANDPUNT FOTO UIT.jpg \\
-        [deel=x,y,b,h] [breed=1900] [alleen=perronzijde,plein] [zonder=perronzijde.dak]
+        [deel=x,y,b,h] [breed=1900] [alleen=perronzijde,plein] [zonder=perronzijde.dak] [schuif=dx,dy]
 
-deel: uitsnede in pixels van de foto. alleen en zonder: begin van objectnamen.
+deel: uitsnede in pixels van de foto. alleen en zonder: begin van objectnamen. schuif: verschuift het model zoveel fotopixels naar
+rechts en omlaag, om de fout van de camera op één plek weg te nemen (meet die aan iets anders dan wat je toetst). Heeft het standpunt een regel `vertekening`
+of `hoogteschaal` (zie zoek_camera.py), dan buigt of rekt het script de randen van het model mee met de foto.
 De uitvoer bevat de archieffoto en hoort dus niet op een taakbranch: schrijf naar een map buiten de repository.
 """
 import os
@@ -26,6 +28,15 @@ from bouwlib import render  # noqa: E402
 ROOD = np.array((255, 60, 30), np.float32)
 
 
+def ontvertekend(X, Y, k):
+    """Waar een punt van de foto zou liggen zonder vertekening; alles in brandpuntsafstanden uit het hoofdpunt."""
+    U, V = X, Y
+    for _ in range(12):
+        s = 1 + k * (U * U + V * V)
+        U, V = X / s, Y / s
+    return U, V
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     naam, foto, uit = argv[:3]
@@ -38,8 +49,21 @@ def main():
     maat = (breed, round(breed * hh / b))
     # de uitsnede is een kleinere sensor die is verschoven ten opzichte van het hoofdpunt
     sx, sy = sp.get("verschuiving", (0.0, 0.0))
+    deel, uitmaat = (x, y, b, hh), maat
+    anders = sp.get("vertekening") or sp.get("hoogteschaal", 1.0) != 1.0
+    if anders:
+        f, hx, hy = sp["brandpunt_mm"] * w / 36, w * (0.5 - sx), h / 2 + w * sy
+        X, Y = np.meshgrid(x + (np.arange(maat[0]) + 0.5) * b / maat[0], y + (np.arange(maat[1]) + 0.5) * hh / maat[1])
+        Y = h / 2 + (Y - h / 2) / sp.get("hoogteschaal", 1.0)
+        U, V = ontvertekend((X - hx) / f, (Y - hy) / f, sp.get("vertekening", 0.0))
+        U, V = U * f + hx, V * f + hy
+        x, y = int(U.min()) - 2, int(V.min()) - 2
+        maat = (round(maat[0] * (U.max() + 2 - x) / b), round(maat[1] * (V.max() + 2 - y) / hh))
+        b, hh = b * maat[0] / uitmaat[0], hh * maat[1] / uitmaat[1]
     sp["brandpunt_mm"] = sp["brandpunt_mm"] * w / b
     sp["verschuiving"] = ((x + b / 2 - w * (0.5 - sx)) / b, (h / 2 + w * sy - y - hh / 2) / b)
+    dx, dy = (float(v) for v in opt.get("schuif", "0,0").split(","))
+    sp["verschuiving"] = (sp["verschuiving"][0] - dx / b, sp["verschuiving"][1] + dy / b)
     sp["beeld_px"] = maat
     sc = bpy.context.scene
     alleen, zonder = (tuple(v for v in opt.get(k, "").split(",") if v) for k in ("alleen", "zonder"))
@@ -49,7 +73,9 @@ def main():
     render.camera(sc, sp, maat[0] * 2)
     e = randen(sc, (maat[0] * 2, maat[1] * 2), uit + ".png")
     e = np.maximum.reduce([e[i::2, j::2] for i in (0, 1) for j in (0, 1)])[:, :, None] * 0.95      # een lijn van een pixel
-    im = lees(foto, (x, y, b, hh), maat)
+    if anders:
+        e = e[np.clip(((V - y) * maat[1] / hh).astype(int), 0, maat[1] - 1), np.clip(((U - x) * maat[0] / b).astype(int), 0, maat[0] - 1)]
+    im = lees(foto, deel, uitmaat)
     schrijf(im * (1 - e) + ROOD * e, uit)
 
 

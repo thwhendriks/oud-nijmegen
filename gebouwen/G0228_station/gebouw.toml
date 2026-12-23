@@ -1449,17 +1449,16 @@ sierankers = { midden_m = 6.25, x_m = [-51.667, -48.333, -41.667, -38.333, -31.6
 deur_hoogte_m = 2.9        # van de perronvloer tot de bovenkant van de deur, voor het binnenkozijn; de deuren zelf staan in benedenzone
 speklaag_hoogte_m = 0.2
 # Tekeningpeil 0 (bovenkant spoorstaaf) in het model. Alle hoogten met een plusteken op de bladen van de perrons gaan
-# hier doorheen: z = peil_z_m + maat. Het perron ligt op de tekening op +1,25 (959-3221), dus op 0,70; op de foto's
-# en in het model op 0,60 (perron_hoogte_m).
-# Beslispunt 0.1.4 (de hoogte van het perron boven het plein) is nog open; verandert dat, dan verandert alleen dit getal.
+# hier doorheen: z = peil_z_m + maat. Het perron ligt langs de gevel op +1,15, dus 0,60 boven het trottoir (beslispunt 0.1.4). De tekening
+# schrijft +1,25 (959-3221); twee foto's geven +1,11 tot +1,20. Kap, kolommen, perronrand en sporen volgen de tekening.
 peil_z_m = -0.55
 bronnen = ["HUA 959-3206", "HUA 959-3203", "HUA 959-3221", "HUA 959-3224-1", "HUA 959-3217", "HUAbeeldbank-154648", "HUAbeeldbank-809779", "F65728", "F45949"]
 methode = """
-Afgeleid uit de schaal: de perrongevel (959-3206) is gemeten vanaf het perron, dat 0,7 m boven het trottoir ligt
-(verschil tussen de goothoogten op voor- en perrongevel). De deuren staan op hetzelfde stramien als de voorgevel.
+Afgeleid uit de schaal: de perrongevel (959-3206) is gemeten vanaf het perron, dat op de tekening 0,7 m boven het trottoir ligt
+(verschil tussen de goothoogten op voor- en perrongevel). De vloer zelf ligt in het model op 0,60 m, naar de foto's (0.1.4). De deuren staan op hetzelfde stramien als de voorgevel.
 De bovenvensters zitten hoger dan aan de voorkant, boven de aansluiting van de perronkap.
 De hoge kap van het hoofdperron staat in [[bouwdeel.kappen]] hieronder: maatcijfers van de blauwdrukken van bestek 1034.
-De kap van het middenperron is niet gemeten: ligging en lengte zijn een schatting uit luchtfoto 809779, betrouwbaarheid C.
+De kap van het middenperron staat op de plek en in de hoofdvorm van de bladen (959-3216 tot 3218, 3348-1); het detail volgt (#35).
 """
 betrouwbaarheid = "B"
 
@@ -1764,19 +1763,2985 @@ west_m = [[0.055, 7.970], [0.045, 7.830], [0.025, 7.804], [-0.270, 7.804], [-0.3
 oost_m = [[-0.316, 7.970], [-0.314, 7.804], [0.050, 7.804], [0.072, 7.825], [0.080, 7.945]]
 kraal_m = 0.013
 
+# "Beugel voor de bovenvoorgoot (gegalv. gesmeed ijzer)", 959-3224-1 scan 07, 1:2, 57 stuks: 186 mm boven en 100 mm onder de bouten,
+# 280 breed. Onder de bouten dezelfde beugel als C van het middenperron (die omtrek staat daar), erboven afgemeten op scan 07. Op FF is de krul getekend, onder de goot aan de spoorkant.
+# De verdeling staat op geen blad: 57 stuks over 112,56 m past op 2,00 m (C). De stoel is afgemeten uit de streeplijnen (B).
+[bouwdeel.kappen.goot.beugel]
+aantal = 57
+steek_m = 2.0
+bout_z_m = 7.748               # 56 mm onder de onderkant van de goot
+boven_bout_m = 0.186
+voor_m = [[0, 0.186], [0.0099, 0.1783], [0.0173, 0.1681], [0.0239, 0.1527], [0.0278, 0.1361], [0.0372, 0.1361], [0.0427, 0.1502], [0.0523, 0.163], [0.0645, 0.1745], [0.0767, 0.1821], [0.0875, 0.186], [0.1009, 0.1834], [0.1117, 0.177], [0.1196, 0.1655], [0.1214, 0.1553], [0.1181, 0.1438], [0.1099, 0.1374], [0.1005, 0.1358], [0.0938, 0.1399], [0.0912, 0.1489], [0.0817, 0.1412], [0.0708, 0.1259], [0.0639, 0.1105], [0.0597, 0.0913], [0.0628, 0.0734], [0.068, 0.0568], [0.0781, 0.0427], [0.092, 0.0312]]    # halve breedte, hoogte boven de bouten
+knik_m = 0.1105                # daarboven zijn de drie bladen vlak
+# zijlob met krul, voorkant van scan 07 (100 mm onder de bouten, 280 breed), zijkant als bij het middenperron.
+# [c, hoogte boven de bouten, halve breedte buitenkant, binnenkant, dik]
+krul_m = [
+  [0.2738, -0.0501, 0.1067, 0.0489, 0.0058], [0.2744, -0.0588, 0.1095, 0.0500, 0.0055], [0.2764, -0.0700, 0.1165, 0.0545, 0.0053],
+  [0.2791, -0.0785, 0.1222, 0.0608, 0.0049], [0.2825, -0.0865, 0.1248, 0.0682, 0.0045], [0.2873, -0.0937, 0.1272, 0.0765, 0.0041],
+  [0.2947, -0.0981, 0.1316, 0.0893, 0.0038], [0.3017, -0.0953, 0.1366, 0.0985, 0.0035], [0.3060, -0.0868, 0.1400, 0.1047, 0.0032],
+  [0.3040, -0.0795, 0.1384, 0.1015, 0.0029], [0.2986, -0.0770, 0.1336, 0.0955, 0.0027], [0.2934, -0.0790, 0.1300, 0.0925, 0.0024],
+  [0.2906, -0.0826, 0.1280, 0.0918, 0.0020],
+]
+verschuif_m = 0.029            # tegen de voorkant van deze goot
+stoel_c_m = [0.150, 0.2995]    # van de koker tot de strip
+stoel_z_m = [7.711, 7.781, 7.798]    # onderkant, bovenkant bij de strip, bovenkant bij de koker
+stoel_half_m = 0.080
+stoel_dik_m = 0.010
+
+# Lichtband boven kolomrij 1, "Langsligger tusschen de spanten": 959-3224-1 scan 21 (spoorkant) en 24 (halkant), 1:5.
+# u = afstand langs het perron vanaf het hart van het spant, c = uit het hart van kolomrij 1 (spoorkant +), z = boven peil.
+# Het blad geeft een normaal vak van 10,00 m, gespiegeld om het midden.
+[bouwdeel.kappen.lichtband]
+z_m = [5.165, 7.54]            # onderkant onderrand, bovenkant bovenrand
+rand_uit_hart_m = 0.125        # rug van de hoekstalen van beide randen
+rand_spoor_m = [0.090, 0.009]  # hoekstaal 90 x 90 x 9
+rand_hal_m = [0.080, 0.009]    # hoekstaal 80 x 80 x 9
+koker_z_m = 7.77               # bovenkant van de twee lijven op de bovenrand
+koker_lijf_m = [0.144, 0.134, 0.006]     # binnenkant uit het hart aan de spoorkant en de halkant, dikte
+koker_hoekstaal_m = [0.060, 0.006]
+koker_begin_m = 0.030
+schot_m = [0.130, 0.8525, 1.445, 2.0375, 2.630, 3.2225, 3.815, 4.4075, 5.0]    # tussenschotten van 6 mm, om de 592,5 mm
+schot_dik_m = 0.006
+# glasraam: vier openingen van 2,20 x 2,20 m met ruitroeden onder 45 graden, vijf ruiten van 440 mm hoog en breed
+opening_m = [[0.345, 2.545], [2.715, 4.915]]
+opening_z_m = [5.2525, 7.4525]
+ruit_m = 0.440
+roede_m = [0.020, 0.040]       # breedte gemeten op scan 21 (19 tot 21 mm); diepte als 959-3348-1 scan 11 (ware grootte) (B)
+roede_c_m = 0.139              # binnenkant van de roede; het glas ligt 17,5 mm verder (959-3348-1 scan 11)
+glas_c_m = 0.1565
+raam_hoekstaal_m = [0.060, 0.040, 0.006] # hoekstaal 60 x 40 x 6 rond elke opening
+raam_strip_m = [0.065, 0.005]  # vulstrip achter het hoekstaal
+eindstijl_spoor_m = [0.0125, 0.345, 0.120, 0.139]    # platen 5 + 9 + 5: van u, tot u, van c, tot c (doorsnede a-a)
+middenstijl_m = [0.165, 0.120, 0.139]    # doorsnede b-b
+eindstijl_hal_m = [0.010, 0.260, 0.118, 0.142]       # platen 7 + 9 + 8 (doorsnede EE)
+kastbeen_m = [0.010, 0.080, 0.009]       # hoekstaal 80 x 80 x 9 waarmee de eindstijl tegen de kast zit
+# vakwerk aan de halkant: vier keer een V, met om en om een strip 70 x 7 (vanaf het spant) en een hoekstaal 70 x 70 x 9
+knoop_boven_m = [0.260, 2.630, 5.0]
+knoop_onder_m = [1.445, 3.815]
+nagel_m = 0.0525               # klinknagellijn uit de buitenkant van de rand
+staaf_m = [0.070, 0.007, 0.009]
+knoopplaat_dik_m = 0.007       # aan de binnenkant tegen de rand
+knoopplaat_m = [[0.165, 0], [0.114, 0.022], [0.100, 0.060], [0.107, 0.102], [0.045, 0.134], [0, 0.106]]    # halve omtrek, afgemeten
+# honingraat van strippen 50 x 10 tussen de twee onderranden: plaats van de klinknagels uit het midden van het vak
+raat_rand_m = [0.135, 0.555, 0.975, 1.395, 1.815, 2.235, 2.505, 2.925, 3.345, 3.765, 4.185, 4.605]
+raat_midden_m = [0, 0.345, 0.765, 1.185, 1.605, 2.025, 2.370, 2.715, 3.135, 3.555, 3.975, 4.395]
+raat_z_m = [5.1925, 5.2425]
+raat_dik_m = 0.010
+raat_plat_m = [0.054, 0.049]   # halve lengte van het rechte stuk bij een klinknagel: in het hart en aan de rand (afgemeten)
+# waterdorpel: omgezette plaat onder de onderrand, met een dun schort boven de goot (doorsnede d-d)
+dorpel_strip_m = [0.150, 0.215, 0.007]
+dorpel_m = [[0.150, 5.155], [0.224, 5.155], [0.251, 5.144], [0.262, 5.118], [0.262, 5.048]]    # hartlijn van de plaat van 6 mm
+dorpel_dik_m = 0.006
+schort_m = [0.2588, 5.118, 4.958, 0.0025]    # c, van z, tot z, dikte (160 x 2,5)
+# Eindvakken: er is geen detailblad van. Blad 959-3213 (1:100, perrongevel) laat zien hoe het noordelijke eindigt: een
+# stijl met bouten tegen de eindmuur en dan het ruitwerk, met de rand van het glas op ca. 0,40 m van de muur. Het vak is
+# 9,557 m lang: na drie openingen past precies een opening van vier ruiten (1,76 m), en dan blijft 0,342 m voor de stijl.
+# Op 154648 is dit vak te zien: het laatste raam is smaller en houdt op dezelfde plek op (B). In het zuidelijke vak van
+# 3,003 m past één opening (C).
+noord_opening_m = [7.455, 9.215]
+noord_knoop_m = 9.297
+betrouwbaarheid = "A"
+
+# Console met een zittende leeuw onder de voet aan de gevel (C1.2): natuursteen. Diepte g (uit de gevel) en hoogte h (boven peil): de
+# hoofdmaten uit FF op 959-3221 en GH op 959-3209, allebei 1:50 (B). De consoles zitten er nog. Op een foto van 2011 (Willem Nabuurs,
+# Wikimedia Commons) is de camera teruggerekend met de hoogten van FF en de breedte van RAN F45949 en F65728; elke maat hieronder die niet
+# op FF staat, is daarop gemeten (ca. 1 cm nauwkeurig, B). Op F65728 (1894) en F45949 (1895) is het dezelfde steen. Waar steen en FF
+# verschillen (blad 0,67 in plaats van 0,58 m uit de gevel) volgt het model de steen. Het beeldhouwwerk staat in bouwlib/perron/leeuw.py.
+[bouwdeel.kappen.console]
+voet_z_m = 6.174               # hier komt het ijzer uit de bovenste lijst; de voet zelf staat op +6,006
+pijler_g_m = 0.110             # voorkant van de muurpijler, waar de lijst tegenaan komt
+lijst = [                      # lijst om de voet, van boven naar beneden: halve breedte, g, h
+  [0.108, 0.603, 6.174], [0.114, 0.609, 6.158], [0.118, 0.614, 6.146], [0.118, 0.618, 6.090], [0.124, 0.628, 6.080],
+  [0.138, 0.652, 6.072], [0.140, 0.660, 6.066], [0.140, 0.662, 6.030], [0.146, 0.670, 6.018], [0.150, 0.674, 6.006],
+]
+dekplaat = [                   # plaat, holle lijst en een vlakke band eronder; onder de plaat naar de foto van 2011
+  [0.174, 0.674, 6.006], [0.180, 0.687, 6.000], [0.180, 0.687, 5.966], [0.171, 0.671, 5.963], [0.166, 0.660, 5.952], [0.157, 0.650, 5.942],
+  [0.153, 0.647, 5.939], [0.153, 0.645, 5.936], [0.146, 0.634, 5.935], [0.146, 0.634, 5.905],
+]
+achterplaat_m = [0.219, -0.125, 0.004]    # halve breedte, achterkant, voorkant; steekt 4 mm voor de baksteen uit (C)
+achterplaat_h_m = [4.400, 6.004]          # onderkant uit de foto van 2011
+blok_half_m = 0.142
+blok = [[0, 5.24], [0.23, 5.24], [0.29, 5.50], [0.36, 5.70], [0.44, 5.795], [0.50, 5.80], [0.50, 5.915], [0, 5.915]]    # g, h
+krul_hart_m = [0.550, 5.876]
+krul_schijven = [[0.095, 0.100, 0.155, 0, 0], [0.074, 0.150, 0.177, -0.014, -0.006], [0.038, 0.170, 0.185, -0.012, 0.004]]    # straal, van a, tot a, hart opzij, hart omhoog
+kleed_macht = 3.5              # koord en franje: superellips in plan, tussen rechthoek en halve ellips
+kleed_h_m = [5.222, 5.400]     # van het koord tot onder de manen; de vorm in plan staat bij het lijf in leeuw.py
+kleed_rand_m = [0.009, 0.0036] # rand van het lambrekijn: breedte van de schuine kant, reliëf
+koord_m = [0.172, 0.4245, 5.224, 0.0125]   # halve breedte, diepte, hart, straal
+koord_slagen = 58
+franje_boven_m = [0.170, 0.421, 5.220]     # halve breedte, diepte, h
+franje_onder_m = [0.166, 0.408, 5.086]
+franje_draden = 54
+franje_dik_m = 0.0085
+band_macht = 2.4
+kralen = 17
+kraal_ring_m = [0.163, 0.246, 4.708]       # halve breedte, diepte, h van het midden
+kraal = [[0.0010, 0.0205], [0.0085, 0.0180], [0.0150, 0.0110], [0.0172, 0.0020], [0.0155, -0.0070], [0.0100, -0.0150], [0.0062, -0.0200], [0.0045, -0.0290], [0.0008, -0.0420]]    # straal, h
+voetschijf = [[0.150, 0.225, 4.742, 0], [0.160, 0.238, 4.736, 0], [0.163, 0.243, 4.724, 0], [0.158, 0.236, 4.700, 0], [0.152, 0.230, 4.680, 0]]
+band = [[0.150, 0.228, 4.692, 0], [0.163, 0.246, 4.690, 0], [0.164, 0.248, 4.684, 0], [0.164, 0.248, 4.610, 0], [0.160, 0.242, 4.606, 0], [0.156, 0.235, 4.596, 0],
+  [0.155, 0.233, 4.584, 0], [0.157, 0.236, 4.578, 0], [0.156, 0.234, 4.574, 0], [0.140, 0.212, 4.573, 0]]
+schaal = [
+  [0.142, 0.214, 4.576, 0.6], [0.153, 0.229, 4.569, 0.9], [0.156, 0.234, 4.556, 1], [0.152, 0.228, 4.536, 1], [0.141, 0.211, 4.512, 1], [0.123, 0.184, 4.488, 1],
+  [0.098, 0.147, 4.466, 1], [0.068, 0.103, 4.450, 1], [0.040, 0.062, 4.443, 0.8],
+]
+schaal_lobben = 9
+schaal_lob_m = 0.017
+schaal_boog_m = 0.012          # de lobben eindigen boven rond
+knop = [[0.034, 0.052, 4.447, 0], [0.047, 0.064, 4.443, 0], [0.050, 0.067, 4.437, 0], [0.048, 0.064, 4.430, 0], [0.038, 0.050, 4.421, 0], [0.022, 0.030, 4.414, 0], [0.006, 0.010, 4.411, 0]]
+lijst_web = [[0.110, 0.606, 6.174], [0.118, 0.618, 6.085], [0.140, 0.662, 6.006]]
+dekplaat_web = [[0.180, 0.687, 6.006], [0.180, 0.687, 5.955], [0.156, 0.630, 5.897]]
+grof = [                       # webmodel: halve breedte, diepte, h
+  [0.165, 0.645, 5.897], [0.165, 0.640, 5.840], [0.152, 0.545, 5.760], [0.156, 0.530, 5.560], [0.180, 0.460, 5.470], [0.186, 0.455, 5.370],
+  [0.172, 0.437, 5.224], [0.166, 0.408, 5.086], [0.140, 0.330, 5.080], [0.180, 0.250, 4.880], [0.164, 0.248, 4.650], [0.140, 0.212, 4.573], [0.050, 0.076, 4.446],
+]
+
+# Lampen in de hal (C1.7). Geen tekening. Met de geijkte camera van HUA 154648 (1918-1923) hangen er twee: bij x ca. 5 en 45, met
+# niets ertussen: om de vier spanten (40 m). De derde bij x -35 volgt dat ritme (C). In 1894 (RAN F65728) hingen er meer, met kleinere
+# bollen: bij x ca. -45, -35, -12 en 7. De plek in de breedte volgt uit de aanname dat ze aan een spant hangen; de hoogte is per lamp
+# gemeten, want ze gingen op en neer aan een draad. Plaats en vorm B, draad en haak C. Voor 1935-1939 is geen foto: in 1944 (RAN GN166) hangt er een vlakke
+# geëmailleerde kap aan een stang. Zet soort op "kap" voor die lamp; maten daarvan zijn een schatting (C, beschadigde hal).
+[bouwdeel.kappen.lamp]
+soort = "bol"
+naast_spant_m = 0.10           # naast de trekstang, die in het vlak van het spant ligt
+plaats_m = [[-35.0, 21.83, 6.20], [5.0, 21.33, 6.21], [45.0, 21.57, 7.02]]    # x, y, hart van de bol boven peil
+bronnen = ["HUAbeeldbank-154648", "F65728", "F45949", "GN166"]
+betrouwbaarheid = "B"
+
+[bouwdeel.kappen.lamp.bol]     # HUA 154648: bol 47 px, schijf 54 px, huis 7 px breed en 53 px hoog; r en z vanaf het hart van de bol
+top_m = 0.71
+draad_m = 0.012
+delen = [
+  { mat = "gietijzer", rz = [[0, 0.715], [0.022, 0.715], [0.032, 0.70], [0.032, 0.335], [0.052, 0.325], [0.052, 0.275], [0.044, 0.265], [0.044, 0.225]], web = [[0, 0.715], [0.035, 0.70], [0.035, 0.22]] },
+  { mat = "gietijzer", rz = [[0.044, 0.238], [0.205, 0.226], [0.235, 0.214], [0.235, 0.206], [0.060, 0.206]], web = [[0.035, 0.235], [0.235, 0.21], [0.05, 0.205]] },
+  { mat = "lamp", rz = [[0.0787, 0.1993], [0.1174, 0.1782], [0.1511, 0.1494], [0.1781, 0.1139], [0.1973, 0.0735], [0.208, 0.0299], [0.2095, -0.015], [0.2019, -0.0593], [0.1854, -0.1009], [0.1609, -0.1382], [0.1293, -0.1694], [0.0921, -0.1932]], web = [[0.0787, 0.1993], [0.1781, 0.1139], [0.208, 0.0299], [0.2019, -0.0593], [0.1609, -0.1382], [0, -0.1932]] },
+  { mat = "gietijzer", klein = true, rz = [[0.0921, -0.1892], [0.1041, -0.1932], [0.1001, -0.2052], [0.012, -0.2092], [0, -0.2232]] },
+]
+
+[bouwdeel.kappen.lamp.kap]     # RAN GN166: kap 565, hals en huls 155 breed op de uitsnede; breedte van de kap aangenomen op 0,55 m (C)
+top_m = 0.10
+draad_m = 0.030
+delen = [
+  { mat = "gietijzer", rz = [[0, 0.10], [0.028, 0.10], [0.034, 0.07], [0.060, 0.055], [0.080, 0.045]] },
+  { mat = "lamp", open = true, rz = [[0.080, 0.045], [0.150, 0.030], [0.230, 0.005], [0.275, -0.020]], web = [[0.03, 0.05], [0.275, -0.02]] },
+  { mat = "lamp", rz = [[0.040, 0.030], [0.060, -0.020], [0.070, -0.060], [0.055, -0.105], [0, -0.125]], web = [[0.05, 0.03], [0.07, -0.06], [0, -0.125]] },
+]
+
 # Muurpijler onder elk spant: 446 mm breed, 110 mm voor de gevel, met lagen baksteen en natuursteen (scan 19, FF).
 [bouwdeel.kappen.muurpijler]
 breed_m = 0.446
 s_m = [-0.320, -0.210]
 lagen_z_m = [6.006, 6.184, 6.429, 6.678, 6.920, 7.107, 7.346, 7.776]    # om en om natuursteen en baksteen, van onder
 
+# Lage kap met luifel (C1.4): een boog van golfplaat tussen twee goten, met aan de spoorkant een luifel. Maten uit de
+# doorsneden DD, EE, FF en GG op 959-3221 (1:50) en de detailbladen 959-3224-1 scan 03, 04, 07, 08, 14, 15, 22 en 23 (1:5).
+# h = boven peil; g = uit het hart van de goot naar het midden van de boog; d = uit hart rij 2 naar het spoor;
+# u en v = langs en haaks op de hartlijn van het karbeel. De landkant is het spiegelbeeld van de kant van rij 2.
+[bouwdeel.kappen.lage_kap]
+goot_y_m = [28.82, 35.70]      # hart van de goot aan de landkant en van kolomrij 2 (6,88 m, alle vier de doorsneden)
+# 36 kolommen in rij 2, om de 10,00 m (schema op scan 23; ligging op 959-3216 tot en met 3218)
+rij2_x_m = [-165.0, 185.0]
+veld_m = 10.0
+# steunpunten aan de landkant: kolommen (DD), consoles in de bijgebouwen (EE), kolomrij 1 (FF), stijlen op de keermuur (GG)
+eiland_x_m = [-165.0, -155.0, -145.0, -135.0, -125.0, -115.0, -105.0]
+muur_x_m = [-95.0, -85.0, -75.0, -65.0, 55.0, 65.0, 75.0, 85.0, 95.0, 105.0]    # 4 op 959-3213, op 0,44 m van de hoek
+stijl_x_m = [115.0, 125.0, 135.0, 145.0, 155.0, 165.0, 175.0]
+eindstijl_x_m = 185.0
+# Luifel aan de landkant van DD: loopt door tot de zuidgevel van het douanegebouw (3216: 3,70 + 5,655 m; "abnormale"
+# gordingen van 5,00 + 4,44 m op scan 22; te zien op luchtfoto 809779).
+landluifel_eind_x_m = -95.56
+# Gording voorbij de laatste kolom: niet gemaatvoerd. Het bord zit 100 mm voorbij het einde van de gording (scan 08).
+overstek_m = 0.11              # aanname (C)
+bronnen = ["HUA 959-3221 DD, EE, FF, GG", "HUA 959-3224-1 scan 03, 04, 07, 08, 14, 15, 22, 23", "HUA 959-3216", "HUA 959-3218", "HUA 959-3213", "HUA 959-3348-1 scan 08", "HUAbeeldbank-154648", "HUAbeeldbank-809779", "RAN D612"]
+betrouwbaarheid = "A"
+
+# Boogdek van golfplaat, zonder eigen spanten (scan 08 en 14).
+[bouwdeel.kappen.lage_kap.dek]
+as_uit_goot_m = 3.44
+middelpunt_h_m = 2.337         # berekend: top op +6,65 (3221) en punt A op +5,244, 3,100 m uit de as
+straal_m = [4.263, 4.313]      # binnen- en buitenkant van de golfplaat, 50 mm hoog (doorsnede A-B, ware grootte)
+hoek_a_graden = 46.87          # punt A, het hart van de gording
+voorbij_a_m = 0.340            # de plaat loopt nog 340 mm door, gemeten op R 4,25 (scan 08; scan 14 tekent de boog door)
+
+# Gording onder de boog: twee keer twee hoekstalen met een open wand. Hoogten en breedte van scan 14. Het vakwerk staat op
+# geen blad; op RAN D612 is het te zien. De steek is die van de luifelgordingen (C).
+[bouwdeel.kappen.lage_kap.boogging]
+g_m = 0.340
+h_m = [4.749, 5.069]
+flens_m = [0.163, 0.009, 0.075, 0.032]     # breed, dik, lijf hoog, lijf dik (twee hoekstalen met 16 mm ertussen)
+staaf_m = [0.055, 0.008]
+nagel_m = 0.035                # als de voorgording van de luifel (C)
+voetplaat_m = [0.117, 0.506, 0.008]        # van g, tot g, dik; op de ligger
+topplaat_m = [0.239, 0.448, 0.010]
+schot_m = [0.110, 0.045]       # achthoekige schotten bij elk steunpunt: half breed, afgeschuinde hoek
+aansluitplaat_m = [0.135, 0.022]
+# gootvormige langsregel onder de golfplaat, met twee strippen ertussen
+strip_m = [[0.374, 4.2545, 4.263], [0.264, 4.247, 4.2545]]    # breed langs het dak, van R, tot R
+regel_breed_m = 0.133
+regel_r_m = [4.177, 4.247]
+# stoel tussen gording en langsregel, omtrek in (g, h)
+stoel_m = [[0.2606, 5.079], [0.2606, 5.098], [0.278, 5.120], [0.317, 5.128], [0.345, 5.146], [0.453, 5.260], [0.483, 5.231], [0.483, 5.202], [0.463, 5.168], [0.463, 5.114], [0.445, 5.079]]
+stoel_breed_m = 0.150          # aanname (C)
+stoel_op_m = [0.0, 3.333, 6.667]          # bij elk steunpunt en bij de tussenstangen, op een derde en twee derde (F65728 en F45949)
+
+[bouwdeel.kappen.lage_kap.goot]
+lijn_m = [[0.138, 4.990], [0.128, 4.827], [0.117, 4.803], [0.0875, 4.800]]    # halve doorsnede (scan 14), 175 mm vlak
+dik_m = 0.006
+kraal_m = [0.159, 5.008, 0.021]            # g, h, straal
+console_m = [0.106, 0.0875, 4.739, 0.070]  # halve voet, halve kop, onderkant, breed langs het perron (breedte C)
+beugel_m = [[0.118, 4.739], [0.150, 4.800], [0.172, 4.950], [0.192, 4.990], [0.257, 5.050]]    # strip van de console naar de gording
+beugel_breed_m = 0.060         # aanname (C)
+
+[bouwdeel.kappen.lage_kap.trekstang]
+g_m = 0.595                    # 5,69 m lang, van g 0,595 tot 0,595
+h_m = [4.66, 4.73]
+flens_m = [0.147, 0.007, 0.070, 0.022]     # 2 x hoekstaal 70 x 70 x 7
+strip_m = [0.100, 0.008, 0.020]            # strip 100 x 8 op zijn kant, 20 mm onder de hoekstalen uit
+
+# Tussenstangen: twee per veld, dwars onder de boog van stoel tot stoel. Ze staan niet op blad 3221 en blad 7A met de trekstang
+# ontbreekt in het archief. Op F65728 (1894) en F45949 (1895) zijn het rechte, geklonken staven tussen de trekstangen. Plaats
+# en hoogte zijn met de geijkte camera teruggerekend: op een derde en twee derde van het veld, hart op ca. +5,19 (B). De
+# doorsnede is niet te zien; genomen als die van de trekstang (C).
+[bouwdeel.kappen.lage_kap.tussenstang]
+op_m = [3.333, 6.667]
+h_m = [5.165, 5.235]           # onder- en bovenkant hoekstalen; de strip steekt 20 mm uit. Hart +5,19, na ijking op de trekstangen ernaast (± 3 cm)
+g_m = 0.400                    # tot in de stoel op de gording (C)
+
+# Karbeel op de kolommen van rij 2 (in DD ook aan de landkant). Hoofdmaten van de luifel: scan 07 (275 + 1945 mm) en het
+# schema op 959-3348-1 scan 08; dat blad is van het middenperron, met dezelfde maten.
+[bouwdeel.kappen.lage_kap.karbeel]
+hartlijn_h_m = 4.624
+helling = 0.1
+hoog_m = 0.200
+flens_m = [0.128, 0.006, 0.060, 0.020]     # 2 x hoekstaal 60 x 60 x 6 met plaat 8
+plaat_dik_m = 0.008
+eind_u_m = [2.495, 2.375]      # boven en onder: 275 en 155 mm voorbij de voorgording
+lasplaat_u_m = [0.38, 0.63]
+land_m = [[-0.690, 4.720], [-0.630, 4.680], [-0.630, 4.640], [-0.574, 4.600], [-0.574, 4.565], [-0.553, 4.545], [-0.553, 4.510]]    # trapjes (EE, FF)
+onderflens_d_m = [-0.553, 0.245]           # hoekstalen op het kapiteel, +4,51
+onderflens_m = [0.208, 0.010, 0.065]
+
+[bouwdeel.kappen.lage_kap.boogschoor]
+# 959-3348-1 scan 08 (1:5). De straal van 1,423 m en de 214 mm uit hart kolom horen bij de klinknagellijn in het lijf; de
+# buitenkant van de flens ligt daar 39 mm buiten, op 253 mm uit hart kolom (doorsnede PQ).
+straal_m = 1.384               # buitenkant van de flens: 1,423 min 39 mm
+middelpunt_m = [1.637, 3.26]   # d, h: 1,360 m onder de hartlijn van het karbeel
+hoek_graden = 71.0
+flens_m = [0.150, 0.014, 0.071, 0.024]     # strip 150 x 6, 2 x hoekstaal 65 x 65 x 8, plaat 8 (doorsnede TU)
+hoekstaal_tot_graden = 64.5    # vandaar loopt alleen de strip door
+strip_dik_m = 0.006
+plaat_r_m = 1.544              # buitenkant van de plaat: 160 mm op de flens, 121 mm op de klinknagels
+plaat_kolom_m = [[0.119, 3.387], [0.137, 3.387], [0.137, 3.350]]    # langs de kolom, om de bovenste ring heen
+voet_m = [0.112, 0.250, 3.23, 3.35, 0.024] # platen tussen kolom en flens, op de console: van d, tot d, van h, tot h, dik
+voet_hoek_m = 0.020
+schoen_u_m = [0.845, 1.225]    # aansluitstuk 380 mm lang met hoekstaal 60 x 60 x 6
+schoen_hoog_m = 0.060
+schoor_m = [[0.303, 4.525], [0.606, 4.2545], 0.060, 0.030, 0.277]    # schoorstaaf: eerste en laatste klinknagel (d, h), breed, voorbij de laatste, bovenaan recht afgesneden op d
+
+[bouwdeel.kappen.lage_kap.luifel]
+gording_u_m = [0.275, 2.220]
+gording_hoog_m = 0.300
+gording_onder_v_m = 0.108      # op een voetplaat van 8 mm
+flens_m = [[0.120, 0.006, 0.060, 0.012], [0.130, 0.007, 0.065, 0.014]]    # achter- en voorgording
+staaf_m = [0.055, 0.008]       # om en om aan weerskanten van het lijf
+kop_m = 0.010                  # de gordingen houden 10 mm uit hart karbeel op (maatcijfer scan 22)
+knoop_m = [0.182, 0.438]       # eerste bovenknoop uit hart karbeel (10 + 127 + 45), steek; onder liggen de knopen er midden tussen
+nagel_m = [0.030, 0.035]       # klinknagellijn uit de buitenkant van de flens: achter- en voorgording
+staaf_eind_m = 0.0275          # de staven lopen door tot de flens en zijn recht afgesneden, 27,5 mm voorbij de knoop
+aansluitplaat_m = [0.135, 0.024]           # half breed, dik
+voetplaat_m = [0.135, 0.125, 0.057]        # achthoek 270 x 250 x 8: half breed, half diep, hoek
+dek_u_m = [0.134, 2.820]       # begin uit EE en GG; eind 600 mm voorbij de voorgording (scan 07)
+dek_v_m = [0.408, 0.458]       # golfplaat, 408 mm boven de hartlijn
+muurhoek_m = [0.130, 0.065, 0.010]         # hoekstalen 130 x 65 x 10 waarmee de landluifel in de muur vastzit
+
+# Wandconsole in de bijgebouwen (EE): ijzeren ligger, met daaronder een stenen console met krul. Gevelvlak op g -0,18.
+# De stenen consoles horen bij het bijgebouw (deel D: D1, D2 en D3.1); hier staat alleen de ijzeren ligger.
+[bouwdeel.kappen.lage_kap.wandconsole]
+muur_g_m = -0.18
+h_m = [4.51, 4.733]
+kop_m = [[0.541, 4.51], [0.556, 4.550], [0.575, 4.605], [0.607, 4.640], [0.607, 4.667], [0.669, 4.700], [0.669, 4.733]]    # trapjes
+
+# Ligger aan de kast van kolomrij 1 (FF). De plaat zit vast aan de uitkraging van de hoge kap (scan 16 en 17).
+[bouwdeel.kappen.lage_kap.kastligger]
+begin_g_m = -0.318
+kop_m = [[0.470, 4.51], [0.525, 4.585], [0.551, 4.600], [0.551, 4.640], [0.594, 4.640], [0.597, 4.680], [0.665, 4.690], [0.674, 4.733]]
+
+# Stijlen op de keermuur (GG), scan 14 en 15. e = uit het hart van de stijl naar de landkant.
+[bouwdeel.kappen.lage_kap.stijl]
+g_m = 0.264
+h_m = [1.02, 4.66]             # "Totale hoogte 3640"
+plaat_m = [0.300, 0.008]       # doorgaande plaat in de doorsnede
+dwarsplaat_m = 0.270           # in het vlak van de wand, aan elke kant
+hoekstaal_m = [0.064, 0.020]   # vier hoekstalen 60 x 60 x 6: half breed, dik over twee benen en de plaat
+schoor_top_e_m = [0.151, 0.139]            # buitenkant van de flens boven: tussenstijl en eindstijl
+schoor_voet_e_m = [0.856, 0.850]
+voet_e_m = [-0.150, 0.850]     # voetplaat van 1,00 m
+schoor_m = [0.150, 0.128, 0.006]           # plaat breed, flens breed en dik
+koppel_h_m = [[3.885, 4.155], [2.500, 2.640]]    # plaat over de naad op +4,02 en een plaat halverwege
+voet_h_m = 1.345               # voetplaat 325 mm hoog
+voet_flens_m = [0.208, 0.010, 0.065]       # 2 x hoekstaal 100 x 65 x 10
+anker_e_m = [0.348, 0.700]
+anker_m = [0.180, 0.110, 0.195, 0.090]     # kap om het anker: onder, boven, hoog, dik
+kop_g_m = [-0.115, 0.597]      # hoekstalen 70 x 70 x 7 van +4,66 tot +4,73
+# omtrek van de plaat onder de kop, in (g, h): links de holle hoek naar de stijl of de schoor, rechts het eind boven het perron
+kop_links_m = [[-0.115, 4.660], [-0.049, 4.643], [0.001, 4.630], [0.034, 4.613], [0.060, 4.587], [0.077, 4.555], [0.086, 4.520]]
+kop_rechts_m = [[0.564, 4.510], [0.564, 4.578], [0.574, 4.603], [0.597, 4.612]]
+kop_onder_m = [0.328, 0.564, 4.51]         # hoekstalen 70 x 70 op het kapiteel van de halve kolom: van g, tot g, h
+eind_kop_links_m = [[-0.115, 4.660], [-0.062, 4.648], [-0.006, 4.634], [0.026, 4.617], [0.057, 4.592], [0.085, 4.557], [0.105, 4.518], [0.113, 4.480], [0.114, 4.433]]
+eind_kop_rechts_m = [[0.460, 4.465], [0.469, 4.494], [0.490, 4.508], [0.520, 4.523], [0.528, 4.542], [0.528, 4.576], [0.562, 4.576], [0.572, 4.602], [0.597, 4.610]]
+# de eindstijl heeft de schoor aan de perronkant, waar de keermuur verspringt (3218)
+eind_koppel_h_m = [[4.070, 4.340], [3.100, 3.240], [1.990, 2.260]]     # naden op +4,205 en +2,125
+eind_knik_h_m = 2.150          # daaronder staat het been recht, op 0,850 m
+eind_strip_e_m = [0.3285, 0.522]           # twee strippen 30 x 5, met 163,5 mm ertussen
+eind_strip_m = [0.030, 0.005, 1.310]       # breed, dik, onderkant
+eind_neus_m = [0.050, 0.018, 1.960]        # lip onder de koppelplaat om de strip: half breed boven, onder, onderkant
+# "Beugel bij de stijlen", een versierde strip die de goot aan de landkant vasthoudt: g, h en breedte
+beugel_m = [[-0.125, 4.625, 0.210], [-0.125, 4.654, 0.170], [-0.124, 4.695, 0.150], [-0.129, 4.777, 0.150], [-0.145, 4.867, 0.080], [-0.159, 4.917, 0.073], [-0.174, 4.966, 0.147], [-0.186, 4.996, 0.290], [-0.199, 5.027, 0.270], [-0.206, 5.043, 0.076], [-0.238, 5.093, 0.068], [-0.286, 5.145, 0.020]]
+beugel_dik_m = 0.006
+# krul onderaan, 100 mm onder de bouten en 65 mm uit de kop
+beugel_krul_m = [[-0.125, 4.654], [-0.132, 4.625], [-0.148, 4.606], [-0.165, 4.605], [-0.18, 4.617], [-0.1815, 4.633], [-0.169, 4.643], [-0.157, 4.635]]
+beugel_krul_breed_m = 0.310
+
+# "Bekleeding der stijlen": halve gietijzeren kolom aan de perronkant, zeven stuks (scan 03 en 04). Halve doorsnede:
+# straal en hoogte boven +1,02. In doorsnede een U: een halve cirkel om een punt 50 mm voor de plaat, met rechte zijkanten
+# (doorsneden AB, CD, EF, GH en IK). Het kapiteel is achthoekig.
+[bouwdeel.kappen.lage_kap.bekleding]
+voor_plaat_m = 0.050
+kapiteel_m = [[0.240, 3.490], [0.240, 3.452], [0.225, 3.440], [0.220, 3.440], [0.235, 3.415], [0.200, 3.390]]
+profiel_m = [[0.160, 3.390], [0.144, 3.363], [0.1285, 3.330], [0.1175, 3.295], [0.1115, 3.260], [0.110, 3.225], [0.118, 3.205], [0.118, 3.195], [0.129, 3.190], [0.133, 3.180], [0.129, 3.170], [0.118, 3.165], [0.118, 3.155], [0.110, 3.147], [0.116, 2.343], [0.122, 2.335], [0.122, 2.325], [0.1345, 2.3125], [0.122, 2.300], [0.122, 2.180], [0.1345, 2.1675], [0.122, 2.155], [0.122, 2.145], [0.116, 2.137], [0.124, 1.185], [0.132, 1.175], [0.132, 1.163], [0.155, 1.157], [0.170, 1.138], [0.150, 1.113], [0.156, 1.103], [0.1735, 1.095], [0.1735, 1.085], [0.180, 1.085], [0.180, 1.025], [0.174, 1.025], [0.159, 1.009], [0.159, 0.999], [0.1525, 0.991], [0.1525, 0.278], [0.160, 0.270], [0.160, 0.258], [0.175, 0.250], [0.180, 0.238], [0.175, 0.226], [0.160, 0.218], [0.166, 0.208], [0.185, 0.200], [0.185, 0.065], [0.205, 0.053], [0.205, 0.012]]
+voetplaat_m = [0.215, 0.050, 0.012]         # half breed en 265 mm diep, afgeronde hoeken, dik
+oor_m = [[0.136, 3.110], [0.148, 2.240], [0.126, 1.055]]    # bouten: uit hart, hoogte
+oor_straal_m = 0.032
+
+# Wand van golfplaat tussen de stijlen, met versieringen aan de perronkant (scan 07, 08 en 15 doorsnede KL en GH).
+[bouwdeel.kappen.lage_kap.wand]
+e_m = [0.006, 0.056]           # aan de landkant van het hart van de stijl; 50 mm hoge golf
+h_m = [0.70, 4.95]             # hangt 0,30 m over de keermuur (KL); bovenrand op scan 14
+begin_uit_stijl_m = 0.205      # eerste bout op 230 mm (doorsneden AB en IK op scan 03 en 04)
+zuid_x_m = 112.4               # de keermuur begint op 112,2 (3218); wand in dat halve veld is een aanname (C)
+sier_begin_m = 0.274           # begin van de versieringen uit het hart van de stijl
+falbala_m = [4.738, 0.400, 0.270]          # bovenkant, hoog, steek van de tanden
+falbala_lijst_m = [0.075, 0.075]           # kwartholle lijst: uit, hoog
+falbala_gat_m = [[0.250, 0.025], [0.3245, 0.025]]    # rondjes: onder de bovenkant, straal
+# het eerste en het laatste stuk zijn niet uitgetand: afgeronde hoek (uit het begin, onder de bovenkant) en een rond gat
+falbala_eind_m = [[0.052, 0.400], [0.080, 0.392], [0.106, 0.372], [0.120, 0.345], [0.124, 0.320], [0.124, 0.274]]
+falbala_eind_gat_m = [0.072, 0.3265, 0.025]
+falbala_plaat_m = [[2.260, 2.420], [4.920, 5.080], [7.580, 7.740]]    # lasplaten op de naden van 80 mm, 270 mm breed
+band_m = [[0, 0], [0, 0.035], [0.018, 0.042], [0.025, 0.060], [0.018, 0.078], [0, 0.085], [0, 0.175], [0.0125, 0.1875], [0, 0.200]]    # uit, onder de bovenkant
+band_boven_h_m = 2.218         # de ronde lijst loopt gelijk met die van de kolom
+plint_m = [[0, 0], [0, 0.035], [0.025, 0.055], [0.105, 0.290], [0.105, 0.303], [0.092, 0.310]]
+plint_boven_h_m = 1.330
+
+# Zinken rand langs de einden van de boog en de luifels: "Versiering langs de einden" (scan 07 en 08).
+[bouwdeel.kappen.lage_kap.rand]
+uit_gording_m = 0.100
+dik_m = 0.004
+boven_r_m = 4.323              # bovenkant van de strip op de golfplaat
+kraal_m = [0.026, 0.015]       # halfronde zinken rol: straal, en hart voor het bord
+kraal_onder_m = [0.062, 0.102] # onder de bovenkant: einde van de holle aansluiting, en onderkant van de zinken strook
+strip_m = 0.188                # op de golfplaat
+gat_r_m = 4.168                # hart van de ronde gaten
+gat_m = [0.025, 0.018]         # straal, halve hals
+steek_m = 0.225
+eerste_gat_m = 0.035           # uit punt A, naar binnen
+tand_m = 0.1125                # punten onder het hart van de gaten
+knik_dh_m = [-0.094, 5.084]    # waar de rand van de boog en die van de luifel bij elkaar komen
+krul_gat_m = 0.027
+krul_dh_m = [-0.126, 4.820, 0.050]         # hart en straal van de krul onderaan (scan 07)
+naad_gh_m = [[0.1715, 4.894], [0.137, 4.879], [0.128, 4.876]]    # naad tussen de twee borden, van de knik naar de krul
+staart_gh_m = [[0.145, 4.766], [0.178, 4.776], [0.205, 4.797], [0.230, 4.829], [0.250, 4.870], [0.264, 4.913], [0.270, 4.958]]    # van de krul omhoog naar het eerste gat
+luifel_v_m = 0.468             # bovenkant boven de hartlijn
+luifel_eind_u_m = 2.820
+luifel_gat_v_m = 0.313         # hart van de gaten, 155 mm onder de bovenkant zoals bij de boog
+luifel_gat_u_m = 2.220         # een gat staat op de as van de voorgording
+luifel_krul_uv_m = [2.850, 0.218, 0.050]   # hart uit hart kolom, boven de hartlijn; onderkant 300 mm onder de bovenrand
+
+# Gietijzeren kolommen (C1.5): zeven typen op de blauwdrukken 959-3224-1 scan 09 tot en met 12 (1:5) en scan 23 (1:2,5 met het
+# schema, de gewichtenstaat en de merken). Alle maten zijn maatcijfers, tenzij er iets anders bij staat.
+# Een profiel is een rij leden van boven naar beneden: [soort, hoog, straal onderaan]. Soorten: recht (ook schuin, en met
+# hoogte 0 een sprong), wulst (halfrond; de straal is die van de buik), neer (kwartrond dat recht naar beneden begint) en
+# uit (kwartrond dat haaks naar buiten of naar binnen begint).
+[bouwdeel.kappen.kolom]
+# kapiteel: achthoekige plaat, daaronder een ronde lijst en een klok
+kapiteel_x_m = { A = 0.270, B = 0.240, C = 0.240, D = 0.270, E = 0.270 }    # halve breedte langs het perron; bij een pijp smaller
+kapiteel_y_m = 0.270
+ijk_h_m = { ring = 3.458, band = 2.290, voet = 1.443 }     # ijkpunten voor foto's: opgeteld uit de profielen (type C, D en E)
+kapiteel_vlak_m = 0.112        # halve breedte van de vlakke kant
+kapiteel_op_m = { A = 4.507, B = 4.507, C = 4.510, D = 4.510, E = 4.510 }
+kapiteel_schuin_m = [4.472, 4.460, 0.015]  # onderkant plaat, onderkant schuine rand, naar binnen
+kop_m = [4.460, 0.220]         # begin van het ronde deel: hoogte, straal
+kop = [["recht", 0.025, 0.235], ["recht", 0.025, 0.200]]
+holte_m = [[0.180, 4.3876, 0.030], [0.390, 4.250, 0.280]]    # twee bogen die elkaar raken: hart (r, h), straal
+hals = [["recht", 0.017, 0.110], ["neer", 0.008, 0.118], ["recht", 0.010, 0.118], ["wulst", 0.030, 0.133], ["recht", 0.010, 0.118], ["uit", 0.008, 0.110]]
+# schacht van A en B, 2,055 m: twee ringen ter hoogte van de voet van de boogschoor
+schacht_lang = [["recht", 0.774, 0.116], ["neer", 0.008, 0.122], ["recht", 0.010, 0.122], ["wulst", 0.025, 0.1345], ["recht", 0.0, 0.116], ["recht", 0.120, 0.116], ["recht", 0.0, 0.122], ["wulst", 0.025, 0.1345], ["recht", 0.010, 0.122], ["uit", 0.008, 0.116], ["recht", 1.059, 0.124], ["neer", 0.008, 0.132]]
+# schacht van C, D en E, 1,765 m: de ringen hebben hier aan beide kanten een bandje
+schacht_kort = [["recht", 0.679, 0.1155], ["neer", 0.008, 0.123], ["recht", 0.010, 0.123], ["wulst", 0.025, 0.1355], ["recht", 0.010, 0.123], ["uit", 0.008, 0.116], ["recht", 0.084, 0.1165], ["neer", 0.008, 0.123], ["recht", 0.010, 0.123], ["wulst", 0.025, 0.1355], ["recht", 0.010, 0.123], ["uit", 0.008, 0.117], ["recht", 0.864, 0.124], ["neer", 0.008, 0.132]]
+sierband = [["recht", 0.012, 0.132], ["uit", 0.030, 0.170], ["neer", 0.020, 0.150], ["neer", 0.018, 0.175], ["recht", 0.010, 0.175], ["recht", 0.0, 0.180], ["recht", 0.060, 0.180], ["recht", 0.0, 0.175], ["neer", 0.016, 0.159], ["recht", 0.010, 0.159]]
+onderschacht = [["uit", 0.0065, 0.1525], ["recht", 0.745, 0.1525], ["neer", 0.0075, 0.160], ["recht", 0.012, 0.160], ["wulst", 0.040, 0.180]]
+# voet van A en B: los onderstuk, 3 mm onder de kolom; loopt onder de bestrating door tot +0,66 (de voetplaat is niet gebouwd)
+voet_lang = [["recht", 0.003, 0.160], ["recht", 0.0, 0.165], ["neer", 0.015, 0.185], ["recht", 0.135, 0.185], ["recht", 0.012, 0.205], ["recht", 0.070, 0.205]]
+voet_kort = [["neer", 0.018, 0.185], ["recht", 0.135, 0.185]]
+voetplaat_m = [[1.270, 0.185, 0.120], [1.258, 0.205, 0.140], [1.178, 0.220, 0.155]]    # hoogte, straal om de kolom, straal om de pijp van C
+# bolkopbouten in de sierband: tien om de 36 graden, 90 mm onder zijn bovenkant minus 30; de bout waar een pijp zit vervalt
+bout_m = [0.120, 0.020, 0.011, 0.180]      # onder de bovenkant van de sierband, straal, hoog, straal van de band
+# console voor de voet van de boogschoor: onder de bovenkant, halve breedte, uit de schacht (doorsneden X-Y en Z-Z op scan 23)
+console_op_m = [3.230, 0.116]
+console_m = [[0.0, 0.075, 0.139], [0.0037, 0.0838, 0.1478], [0.0125, 0.0875, 0.1515], [0.0213, 0.0838, 0.1478], [0.025, 0.075, 0.139], [0.035, 0.075, 0.139], [0.0385, 0.0645, 0.122], [0.047, 0.0575, 0.110], [0.062, 0.070, 0.124], [0.077, 0.055, 0.108], [0.0745, 0.048, 0.1005], [0.0775, 0.041, 0.0935], [0.084, 0.0375, 0.091], [0.092, 0.040, 0.093], [0.097, 0.035, 0.088], [0.102, 0.037, 0.091], [0.107, 0.031, 0.082], [0.107, 0.025, 0.078], [0.118, 0.0238, 0.0587], [0.135, 0.020, 0.0423], [0.157, 0.0165, 0.0307], [0.185, 0.015, 0.026], [0.187, 0.0185, 0.030], [0.193, 0.0185, 0.030], [0.195, 0.014, 0.025], [0.202, 0.012, 0.021], [0.207, 0.007, 0.0125], [0.210, 0.001, 0.002]]
+# hekribben, 25 mm dik, op E en C': straal en hoogte
+rib_m = [[0.1925, 2.260], [0.1925, 2.250], [0.240, 2.250], [0.240, 2.218], [0.235, 2.207], [0.2175, 2.200], [0.2175, 2.190], [0.206, 2.185], [0.2025, 2.175], [0.2025, 2.105], [0.185, 2.105], [0.185, 1.405], [0.235, 1.405], [0.235, 1.365], [0.230, 1.350], [0.211, 1.330], [0.205, 1.310], [0.205, 1.258]]
+rib_dik_m = 0.025
+# afvoerpijp naast B: gietijzer tot de sierband, daarboven zink naar de goot
+pijp_b_m = [0.290, 2.120, 0.050]           # uit hart kolom, bovenkant, straal
+pijp_b = [["wulst", 0.012, 0.056], ["recht", 0.047, 0.050], ["neer", 0.006, 0.055], ["recht", 0.010, 0.055], ["wulst", 0.015, 0.0625], ["recht", 0.060, 0.055], ["wulst", 0.015, 0.0625], ["recht", 0.010, 0.055], ["uit", 0.005, 0.050], ["recht", 0.760, 0.050], ["neer", 0.005, 0.056], ["recht", 0.010, 0.056], ["wulst", 0.035, 0.0735], ["recht", 0.0, 0.063], ["recht", 0.015, 0.075], ["recht", 0.135, 0.075], ["recht", 0.012, 0.095], ["recht", 0.070, 0.095]]
+# zink: trechter onder de goot en twee ringen, op schaal afgemeten in 959-3221 FF (B); de mof staat op scan 09
+zink_b_m = [4.797, 0.080]
+zink_b = [["recht", 0.057, 0.080], ["recht", 0.130, 0.041], ["recht", 0.220, 0.041], ["wulst", 0.020, 0.050], ["recht", 0.080, 0.041], ["wulst", 0.020, 0.050], ["recht", 2.112, 0.041], ["recht", 0.0, 0.045], ["recht", 0.045, 0.045]]
+# afvoerpijp naast C, aan de kant van het spoor
+pijp_c_m = [0.330, 2.410, 0.068]
+pijp_c = [["wulst", 0.012, 0.075], ["recht", 0.047, 0.068], ["neer", 0.006, 0.073], ["recht", 0.010, 0.073], ["wulst", 0.015, 0.0805], ["recht", 0.060, 0.073], ["wulst", 0.015, 0.0805], ["recht", 0.010, 0.073], ["uit", 0.005, 0.068], ["recht", 0.757, 0.068], ["neer", 0.005, 0.074], ["recht", 0.010, 0.074], ["wulst", 0.035, 0.0915], ["neer", 0.018, 0.093], ["recht", 0.115, 0.093], ["uit", 0.020, 0.113]]
+# zink bij C: vergaarbak met trapjes en een hals met twee ringen (3221 FF, op schaal, B); pijp 120 mm (scan 11)
+zink_c_m = [4.350, 0.164]
+zink_c = [["recht", 0.027, 0.164], ["recht", 0.0, 0.142], ["recht", 0.055, 0.142], ["recht", 0.0, 0.120], ["recht", 0.055, 0.120], ["recht", 0.0, 0.095], ["neer", 0.040, 0.050], ["recht", 0.033, 0.050], ["recht", 0.0, 0.060], ["wulst", 0.030, 0.072], ["recht", 0.050, 0.060], ["wulst", 0.030, 0.072], ["recht", 1.610, 0.060], ["recht", 0.0, 0.064], ["recht", 0.020, 0.064]]
+# pijp van de goot naar de vergaarbak: uit hart kolom langs het perron, naar het spoor, hoogte. Hij loopt voor de ligger langs
+# (3221 FF) en knikt vlak boven de vergaarbak (foto HUA 154648, kolom C27: goot ca. 5,4 px links van de vergaarbak,
+# model 6,1 px aan de zuidkant van de kolom en maar 1,8 px aan de noordkant; 3221 FF tekent hem wel vóór de ligger) (B)
+goot_c_m = [[-0.150, 0.400, 4.797], [-0.150, 0.400, 4.475], [0.0, 0.335, 4.345], [0.0, 0.335, 4.300]]
+goot_c_straal_m = 0.042
+# trompetvormige beugel van de kolom naar de pijp (3221 FF, afgemeten, breedte een aanname C): uit hart, halve hoogte, halve breedte
+trompet_h_m = 4.080
+trompet_m = [[0.100, 0.092, 0.045], [0.124, 0.088, 0.045], [0.142, 0.048, 0.030], [0.178, 0.026, 0.018], [0.275, 0.014, 0.012]]
+# beugels in de sierband (doorsnede P-Q op scan 09, E-F op scan 11): lip 30 mm dik, daar omheen de klemband van 5 mm, een bout
+beugel_m = { B = [0.170, 0.240, 0.210, 0.183], C = [0.170, 0.262, 0.220, 0.184] }    # lip van, tot, hart bout, begin klemband
+beugel_maat_m = [0.030, 0.015, 0.005, 0.016, 0.014, 0.010]    # halve hoogte, halve dikte lip, band, straal en hoogte moer, schuine hoek
+# ronde hardstenen neut onder rij 1 (F65728, F45949 en 3221 FF): op schaal in de foto gemeten met de voet van 370 mm ernaast (B)
+neut_m = [[1.222, 0.300, 0.222], [1.180, 0.343, 0.265], [0.970, 0.343, 0.265]]    # hoogte, straal om de kolom, om de pijp
+# schema plaatsing der kolommen (scan 23): type en nummer, van zuid naar noord; rij 2 aan de spoorkant
+rij2 = ["A1", "A3", "A5", "B7", "A9", "A11", "A13", "B15", "A16", "A17", "A18", "B19", "A20", "A21", "A22", "B23", "A24", "A25", "A26", "B27", "A28", "A29", "A30", "B31", "A32", "A33", "A34", "B35", "A36", "A37", "A38", "B39", "A40", "A41", "A42", "B'43"]
+eiland = ["A2", "A4", "A6", "B8", "A10", "A12", "A14"]
+rij1 = ["C19", "D20", "E21", "E22", "C'23", "E24", "D25", "D26", "C27", "D28", "D29"]
+op_dekplaat = ["E21", "E22", "E24", "D25"]      # staan op de borstwering van de tunnel, zonder eigen neut (3219, 3220 DD)
+# merken in relief: letters 30 mm en cijfers 20 mm hoog, op de dwarsas (scan 23); aan welke kant staat er niet bij (C)
+merk_lang_m = [[0.1525, 1.233], [0.185, 1.030]]        # straal en onderkant op de kolom en op het onderstuk
+merk_kort_m = [[0.185, 1.320]]
+merk_hoog_m = [0.030, 0.020, 0.003]        # letter, cijfer, relief (relief is een aanname, C)
+betrouwbaarheid = "A"
+
 [[bouwdeel.kappen]]
 naam = "middenperron"
-x_m = [-150.0, 140.0]
-y_m = [40.0, 54.0]
-hoogte_voet_m = 6.2
-hoogte_kruin_m = 9.8
-spantafstand_m = 9.0
+# De kap van bestek 1014 (C5, #35): 35 spanten om de 10,00 m op twee rijen gietijzeren kolommen, 12,60 m uit elkaar. Ligging
+# van 959-3216 (100,00 m, eerste kolom op 12,25 m uit de perronkop) tot 959-3218 (150,00 m), het ijzerwerk van de twaalf
+# blauwdrukken 959-3348-1 (1:5 en ware grootte). Tot #32 lag de kap 11 m te dicht bij de hal en eindigde hij aan de
+# noordkant 45 m te vroeg (schatting uit 809779). Getoetst op 809779: tien punten liggen er hoogstens 5,6 px (0,6 m) naast.
+#
+# Het spant, de gordingen, de koppelstrippen, het karbeel met de boogschoor en de kolommen zijn dezelfde als die van het
+# hoofdperron. Hieronder staat alleen wat anders is; de rest komt uit de tabellen van het hoofdperron.
+# h = boven peil; s = uit het hart van de kolom naar het midden; c en d = uit het hart van de kolom naar het spoor;
+# u = langs het perron vanaf het hart van het spant.
+x_m = [-155.0, 185.0]          # hart eerste en laatste kolom
+y_m = [51.20, 63.80]           # hart van de twee kolomrijen
+spantafstand_m = 10.0
+perron_x_m = [-167.25, 185.75] # hoge deel; aan beide koppen volgt een helling
+perron_y_m = [49.53, 65.47]    # randen: 1,67 m buiten de kolommen, 15,94 m breed
+perron_op_m = 1.00
+bronnen = ["HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3348-1", "HUAbeeldbank-809779", "HUAbeeldbank-169135", "HUAbeeldbank-169136", "RAN 21.12122/58081", "RAN 21.12122/2112764332"]
+betrouwbaarheid = "A"
+
+# Kapspant, scan 03, 04 en 08 (1:5): als het hoofdperron, maar 1,238 m lager en aan beide kanten op een kolom.
+[bouwdeel.kappen.spant]
+boog_middelpunt_z_m = 0.1015   # 1,3395 - 1,238
+pen_m = [0.685, 6.40]
+[bouwdeel.kappen.spant.voet]
+been_onder_m = [0.270, 4.51]
+been_boven_m = [0.3024, 5.505] # 605 mm boven +4,90, in het verlengde van 0,270 op +4,51 en 0,285 op +4,97
+flens_begin_s_m = 0.110
+inham_s_m = 0.080
+rand_s_m = -0.220
+boven_z_m = 6.54
+oor_hol_onder_m = 0.285        # R = 285, tot de flens op doorsnede CD
+oor_hol_onder_z_m = 6.1365     # 395,5 mm onder +6,532
+oor_hol_boven_z_m = 6.54
+band_z_m = [6.0045, 6.2845]    # dubbelplaat 280 mm hoog, 247,5 mm onder +6,532
+strippen_s_m = [[-0.202, -0.120], [0.120, 0.202]]    # 2 x 82 x 5
+strippen_z_m = [4.987, 6.532]
+stijl_z_m = [4.20, 5.10]       # kruisstijl; steekt 310 mm in de kolom
+stijl_m = [0.138, 0.028]
+tussenflens_z_m = 4.97         # bovenkant
+tussenflens_m = [0.130, 0.065, 0.010]    # hoekstaal 130 x 65 x 10
+onderflens_m = [-0.275, 0.270, 0.208]    # hoekstalen op +4,51: van s, tot s, breed
+karbeel_naad_s_m = -0.365      # daar gaat de kastplaat over in het karbeel
+karbeel_hol_m = [4.865, 0.121] # holle hoek van de kast naar het karbeel: begin (h) en straal
+
+# Langsligger met glasramen, scan 07 (1:5) en 11 (ware grootte). Vijf ramen per vak, gespiegeld om het midden.
+[bouwdeel.kappen.lichtband]
+z_m = [4.987, 6.532]           # onderkant onderrand, bovenkant bovenrand (hoog 1,545 m)
+rand_uit_hart_m = 0.125        # rug van de hoekstalen van beide randen (250 mm uit elkaar)
+rand_spoor_m = [0.075, 0.007]
+rand_hal_m = [0.075, 0.007]
+opening_m = [[0.3325, 2.0875], [2.2275, 3.9825], [4.1225, 5.8775]]    # 1,755 m breed
+opening_z_m = [5.057, 6.462]   # 1,405 m hoog
+midden_m = 5.0
+ruit_m = 0.350                 # vijf en vier ruiten van 350 mm, en 2,5 mm tot het hoekstaal aan elke kant (scan 11)
+raam_hoekstaal_m = [0.055, 0.055, 0.006]
+raam_strip_m = [0.055, 0]      # geen vulstrip: het hoekstaal zit direct op dat van de rand (scan 11, doorsnede EF)
+roede_c_m = 0.1395             # binnenkant van roede en raamlijst; de sponning voor het glas ligt 17,5 mm verder
+glas_c_m = 0.158               # hart van het glas, 1 mm voor de sponning
+# halve roede (uit het hart, uit de binnenkant): 5 mm breed aan de binnenkant, 20 mm bij het glas, lijf 5 mm; de stopverf
+# vult de hoek tussen glas en lijf (scan 11, ware grootte)
+roede_vorm_m = [[0.0025, 0], [0.0085, 0.0080], [0.0100, 0.0110], [0.0100, 0.0175], [0.0025, 0.0400]]
+raamlijst_m = [[0, 0], [0, 0.005], [0.0090, 0.0110], [0.0175, 0.0110], [0.0175, 0.0065], [0.0325, 0.0050], [0.0400, 0.0050], [0.0400, 0]]    # doorsnede EF
+middenstijl_m = [0.140, 0.120, 0.137]
+eindstijl_spoor_m = [0.009, 0.3325, 0.120, 0.137]
+eindstijl_hal_m = [0.009, 0.2625, 0.118, 0.137]
+kastbeen_m = [0.009, 0.065, 0.008]
+knoop_boven_m = [0.263, 2.1575, 4.0525]    # vakwerk aan de kant van de kap; de knopen onder liggen er midden tussen
+knoop_onder_m = [1.210, 3.105, 5.000]
+nagel_m = 0.040
+staaf_m = [0.065, 0.007]       # hoekstaal 65 x 65 x 7: het platte been aan de binnenkant van de randen
+staaf_kop_m = 0.025            # schuine kop van het staande been
+knoopplaat_m = []
+raat_rand_m = [4.63, 4.07, 3.51, 2.95, 2.735, 2.175, 1.615, 1.055, 0.84, 0.28]    # strippen 55 x 8, uit het midden van het vak
+raat_midden_m = [0, 0.56, 0.9475, 1.335, 1.895, 2.455, 2.8425, 3.23, 3.79, 4.35]
+raat_z_m = [4.994, 5.049]
+raat_dik_m = 0.008
+raat_plat_m = [0.030, 0.030]
+# waterdorpel: gebogen plaat van 2 mm onder de rand (125 mm breed, R = 65)
+dorpel_m = [[0.150, 4.986], [0.210, 4.986], [0.235, 4.981], [0.256, 4.967], [0.270, 4.946], [0.275, 4.921]]
+dorpel_dik_m = 0.002
+# stoelen op de bovenrand, zes per vak, met de regel onder de golfplaat (doorsnede A-B)
+stoel_u_m = [0.125, 2.1575, 4.0525]
+stoel_m = [[0.0775, 0], [0.203, 0], [0.203, 0.166], [0.120, 0.2555], [0.0932, 0.2276]]    # omtrek (s, boven de rand)
+stoel_dik_m = 0.010
+stoel_hoekstaal_m = [0.075, 0.007]
+regel_m = [0.075, 0.007]       # hoekstaal 75 x 75 x 7 langs het dak
+regel_s_m = 0.123              # zijn hoek, tegen de onderkant van de golfplaat
+console_c_m = [-0.203, 0.270]  # hoekstaal onder de goot, 470 mm lang
+console_m = [0.160, 0.007, 0.070, 0.030]    # breed langs het perron, dik, lip omlaag, staand been
+
+# Bedekking, scan 10: gegalvaniseerd gegolfd plaatijzer, golven van 90 mm en 50 mm diep, tussen de spanten; over elk spant
+# een kap van dekplaten.
+[bouwdeel.kappen.dek]
+golf_m = 0.090
+golf_diep_m = 0.050
+onder_r_m = 9.104              # onderkant van de platen: op de gordingen (8,910 + 0,194), 6 mm onder de bovenrand van het spant
+eind_m = 0.140                 # de platen houden 140 mm voor het hart van het spant op, daar ligt de spantkap over
+rand_s_m = 0.031               # de onderkant van de plaat, haaks afgesneden (doorsnede bovengoot)
+spantkap_m = [0.395, 0.325, 0.135, 0.002]    # bovenplaat breed, zijkanten uit elkaar, boven de onderkant van de golfplaat, dik
+
+# Goten, scan 10 (1:2): plaat van 2,5 mm. Elke gootbeugel C zit op een console van de langsligger (408 stuks), beugel D
+# hangt tussen de achtergording en de langsligger (408 stuks).
+[bouwdeel.kappen.goot]
+dik_m = 0.0025
+boven_m = [[0.2905, 6.710], [0.2717, 6.587], [0.2665, 6.573], [0.2538, 6.5645], [-0.0445, 6.5645], [-0.0520, 6.568], [-0.0559, 6.5756], [-0.0825, 6.729], [-0.0875, 6.736]]    # (c, h)
+boven_kraal_m = [0.3115, 6.716, 0.0212]
+beugel_c_m = [[0.3165, 6.677], [0.2975, 6.657], [0.284, 6.622], [0.2766, 6.581], [0.274, 6.5405], [0.274, 6.47], [0.2744, 6.4472], [0.2764, 6.4336], [0.2791, 6.424]]    # hartlijn van de strip van 6 mm, tot de krul
+beugel_c_dik_m = 0.006
+onder_m = [[0.536, 5.041], [0.510, 4.855], [0.505, 4.845], [0.497, 4.8386], [0.291, 4.8314], [0.280, 4.835], [0.275, 4.844], [0.2475, 4.9546]]    # (d, h)
+onder_kraal_m = [[0.548, 5.043, 0.0138], [0.2345, 4.9575, 0.0138]]
+beugel_d_u_m = [0.620, 2.372, 4.124]       # gespiegeld om het midden van het vak
+beugel_d_m = [[0.5886, 4.808], [0.5868, 4.833], [0.5755, 4.8375], [0.497, 4.833], [0.291, 4.8265], [0.272, 4.835], [0.254, 4.865], [0.2125, 4.958], [0.1994, 4.981], [0.145, 4.981]]
+beugel_d_strip_m = [0.050, 0.006]
+# uitlopen naast de kolommen II: rond 84 onder de bovengoot, rond 73 schuin onder de benedengoot
+uitloop_u_m = 0.290            # op de as van de afvoerpijp naast de kolom (scan 02)
+uitloop_boven_m = [6.563, 4.797, 0.043]    # van h, tot h, straal
+uitloop_onder_m = [[0.315, 4.850], [0.030, 4.700], 0.0385]    # hart in de goot, hart bij de pijp, straal
+# gootbeugel C van voren (afgemeten op scan 10): halve breedte en h. Boven drie bladen, onder drie lobben met een krul.
+beugel_c_voor_m = [[0, 6.67], [0.0123, 6.6612], [0.0235, 6.645], [0.0299, 6.6274], [0.0369, 6.6274], [0.0418, 6.649], [0.0528, 6.667], [0.0683, 6.6778], [0.0832, 6.6807], [0.1, 6.676], [0.1135, 6.663], [0.1197, 6.6465], [0.1149, 6.6292], [0.1049, 6.6213], [0.0944, 6.621], [0.0869, 6.6274], [0.0858, 6.6338], [0.0757, 6.6256], [0.0664, 6.6096], [0.0619, 6.5882], [0.0664, 6.5687], [0.0757, 6.5527], [0.091, 6.5377], [0.091, 6.5028], [0.1007, 6.495], [0.1019, 6.4744], [0.1093, 6.4459]]
+beugel_c_knik_m = [6.6096, 6.4660]
+beugel_c_bout_m = [0.0425, 6.506, 0.027, 0.016, 0.008, 0.020]    # twee bouten van 16 mm: uit het hart, hoogte, moer over de vlakken en dik, bout straal en tot
+beugel_c_gat_m = [6.4467, 0.0138]    # rond gat in de middelste lob: hart en straal
+beugel_c_midden_m = [[0.0433, 6.4559], [0.0347, 6.4406], [0.0179, 6.4288], [0, 6.426]]    # middelste lob
+# zijlob met krul: de strip buigt naar voren en omhoog, en wordt daarbij dunner en smaller. Zijkant en voorkant van scan 10, breedte
+# 280 mm van het hoofdperron (3224-1 scan 07). [c, h, halve breedte buitenkant, binnenkant, dik]; c en h van het hart van de strip
+beugel_c_krul_m = [
+  [0.2738, 6.4559, 0.1067, 0.0489, 0.0058], [0.2744, 6.4472, 0.1090, 0.0490, 0.0055], [0.2764, 6.4336, 0.1160, 0.0510, 0.0053],
+  [0.2791, 6.4240, 0.1212, 0.0567, 0.0049], [0.2825, 6.4151, 0.1238, 0.0643, 0.0045], [0.2873, 6.4075, 0.1262, 0.0740, 0.0041],
+  [0.2947, 6.4027, 0.1290, 0.0893, 0.0038], [0.3017, 6.4057, 0.1350, 0.0975, 0.0035], [0.3060, 6.4145, 0.1400, 0.1003, 0.0032],
+  [0.3040, 6.4220, 0.1380, 0.0975, 0.0029], [0.2986, 6.4244, 0.1328, 0.0925, 0.0027], [0.2934, 6.4222, 0.1290, 0.0882, 0.0024],
+  [0.2906, 6.4186, 0.1270, 0.0876, 0.0020],
+]
+boven_overstek_m = 0.050       # goten voorbij het laatste spant: 68 x 3,85 + 33 x 2,30 + 2 x 1,20 = 340,10 m per kant
+onder_overstek_m = 0.300       # 68 x 3,50 + 33 x 3,00 + 2 x 1,80 = 340,60 m per kant
+
+[bouwdeel.kappen.karbeel]
+begin_d_m = 0.069              # de hoekstalen beginnen tegen de kruisstijl
+lasplaat_d_m = [0.069, 0.643]  # twee platen van 4 mm over de naad (scan 08)
+
+# Luifel, scan 05 en 08: de achtergording staat hier 0,61 m uit hart kolom, 1,60 m achter de voorgording.
+[bouwdeel.kappen.luifel]
+gording_u_m = [0.620, 2.220]
+flens_m = [[0.110, 0.006, 0.055, 0.012], [0.130, 0.006, 0.065, 0.012]]    # twee L 55 x 55 x 6 en twee L 65 x 65 x 6, rug aan rug
+dek_u_m = [0.520, 2.820]
+dek_v_m = [0.408, 0.458]
+overstek_m = 0.325             # 540 + 539 x 630 + 540 = 340,65 m golfplaat op 340,00 m kap (scan 10)
+gording_overstek_m = 0.290     # de golfplaat steekt 35 mm voorbij de gording (scan 12)
+kop_m = 0.010                  # de gordingen houden 10 mm uit hart karbeel op: 4,990 m tot het midden
+knoop_m = [0.182, 0.438]       # 10 + 127 + 45 mm; elf vakken van 438 mm tot het midden
+nagel_m = [0.030, 0.035]       # achter- en voorgording
+staaf_eind_m = 0.0275          # de staven lopen door tot de flens en zijn recht afgesneden, 27,5 mm voorbij de knoop
+aansluitplaat_m = [0.137, 0.022]           # aan de kop: vulplaat van 12 mm met aan weerskanten 5 mm, 127 mm lang
+voetplaat_m = [[0.125, 0.125, 0.060, 0.070], [0.125, 0.125, 0.060, 0.060]]    # achthoek 250 x 250 x 8: hoeken langs en dwars
+
+# Versiering tegen de twee eindspanten, scan 12 (1:5 en 1:2): gegalvaniseerd plaatijzer. Punten zijn (w, r): w uit het hart
+# van het eindspant naar buiten, r uit het middelpunt van de boog. Hoeken in graden vanaf de top; de knooppunten 1, 3, 5, ...
+# liggen op 45, 27 en 9 graden, de tanden om de 2 graden (315 mm).
+[bouwdeel.kappen.sier]
+knoop_graden = [-45, -27, -9, 9, 27, 45]
+eind_rad = 0.8068              # 195 mm voorbij knooppunt 1; halfronde platen 3,151 + 3 x 2,956 + 3,151 op r 9,405
+voorplaat_w_m = [0.140, 0.142]
+voorplaat_r_m = [9.385, 9.262] # recht deel: van de omzetting boven tot de onderkant voorbij knooppunt 1
+omzet_m = [[0.0917, 9.403], [0.121, 9.403], [0.135, 9.397], [0.141, 9.385]]
+tand_dal_m = [9.078, 0.02625]  # hart en straal van de ronde dalen
+tand_punt_r_m = 8.910
+tand_hap_m = [0.100, 0.025]    # halfronde hap in elke flank: afstand tot het hart van het dal, straal
+rol_m = [0.162, 9.3585, 0.0465] # halfronde plaat: hart en straal
+rol_voet_m = [[0.152, 9.308], [0.145, 9.296], [0.143, 9.280], [0.143, 9.262]]
+rol_dik_m = 0.002
+lip_m = [[0.1448, 9.285], [0.1448, 9.234], [0.149, 9.224], [0.158, 9.220], [0.167, 9.226], [0.169, 9.238]]
+lip_r_m = 9.250                # tussen de lipjes houdt de strook hier op
+lip_breed_graden = 1.0         # 157 mm op een steek van 315
+bout_m = [9.280, 0.080, 0.007] # r, steek, straal van de kop
+# afdekking achter de voorplaat, tot in het eerste golfdal
+dek_m = [[0.139, 9.300], [0.138, 9.262], [0.131, 9.250], [0.118, 9.245], [-0.1975, 9.245]]
+dek_eind_rad = 0.7635          # 1,371 + 5 x 2,275 + 1,371 op r 9,245
+staand_m = [[-0.1625, 9.243], [-0.1625, 9.114]]
+beugel_m = [[0.137, 9.060], [0.137, 9.106], [0.131, 9.1125], [0.006, 9.1125]]    # strip 50 x 5, om de 2 graden
+beugel_strip_m = [0.050, 0.005]
+beugel_eind_graden = 45
+# schild op elk knooppunt: halve omtrek (langs de boog, r), vulplaat van 4 mm en plaat van 2 mm
+schild_m = [[0, 8.891], [0.010, 8.898], [0.028, 8.904], [0.095, 8.905], [0.118, 8.912], [0.134, 8.931], [0.141, 8.955], [0.141, 9.205], [0.146, 9.230], [0.160, 9.247], [0.187, 9.255], [0.200, 9.267], [0.200, 9.312], [0.188, 9.325]]
+schild_w_m = [0.142, 0.148]
+# krul over schild en halfronde plaat: hartlijn (w, r) van plaat 4 mm, en de halve breedte
+krul_dik_m = 0.004
+krul_boven_m = [[0.0917, 9.408], [0.128, 9.408], [0.146, 9.414], [0.165, 9.4165], [0.190, 9.413], [0.215, 9.401], [0.236, 9.382], [0.252, 9.357], [0.2605, 9.328], [0.2605, 9.301], [0.253, 9.277]]
+krul_boven_half_m = 0.0975
+krul_oor_m = [[0.253, 9.277], [0.242, 9.262], [0.225, 9.252], [0.208, 9.250], [0.190, 9.256], [0.177, 9.270], [0.173, 9.288], [0.180, 9.303], [0.196, 9.313], [0.212, 9.308], [0.220, 9.295], [0.217, 9.281], [0.206, 9.273], [0.193, 9.274], [0.186, 9.280]]
+krul_oor_half_m = [0.041, 0.095]
+krul_midden_m = [[0.253, 9.277], [0.2230, 9.238], [0.1950, 9.211], [0.1718, 9.179], [0.1562, 9.141], [0.1505, 9.111], [0.150, 9.080], [0.150, 9.055], [0.155, 9.035], [0.166, 9.017], [0.1845, 9.0065], [0.205, 9.010], [0.218, 9.026], [0.2195, 9.0417], [0.211, 9.056], [0.197, 9.0605], [0.185, 9.053], [0.182, 9.0417], [0.188, 9.032], [0.197, 9.028]]
+krul_midden_half_m = [0.035, 0.050, 0.075]    # bij de splitsing, bij de bout op r 9,085 en onderaan
+# gegoten prop die de halfronde plaat aan de voet afsluit: een slak, met een opgelegde krul (langs de boog, r)
+prop_m = [[0.190, 9.297], [0.226, 9.302], [0.254, 9.316], [0.272, 9.340], [0.277, 9.366], [0.273, 9.390], [0.260, 9.406], [0.229, 9.411], [0.190, 9.405]]
+prop_krul_m = [[0.190, 9.302], [0.225, 9.307], [0.251, 9.320], [0.268, 9.343], [0.272, 9.367], [0.268, 9.387], [0.257, 9.401], [0.243, 9.405], [0.229, 9.403], [0.2205, 9.392], [0.221, 9.379], [0.231, 9.372], [0.242, 9.378], [0.242, 9.389]]
+prop_w_m = [0.095, 0.207]
+
+# Versiering van de luifeleinden, scan 12 (1:10 en 1:2). Punten zijn (u, v) langs en haaks op de helling.
+[bouwdeel.kappen.luifelsier]
+bord_w_m = 0.390               # voorbij het hart van de eindkolom: 100 mm voorbij het einde van de gordingen
+dik_m = 0.002
+boven_v_m = 0.460
+u_m = [0.170, 2.820]           # recht deel; de koppen steken 80 mm verder
+dal_u_m = [2.670, 2.445, 2.220, 1.995, 1.770, 1.545, 1.320, 1.095, 0.870, 0.645]
+dal_m = [0.155, 0.025]         # onder de bovenkant, straal
+punt_m = 0.2675                # onder de bovenkant
+kop_m = [0.300, 0.050, 0.029]  # onderkant onder de bovenkant, straal van de kop, straal van het gat
+kop_uit_m = 0.080              # zo ver steekt de kop voorbij het rechte deel
+rol_m = [0.015, 0.0255]        # hart voor het bord, straal
+rol_voet_m = [0.004, 0.106]    # strook onder de rol, tot 106 mm onder de bovenkant
+dek_m = 0.1975                 # bovenplaat over de golfplaat
+
+# Windverband onder de luifelgordingen, scan 06 (1:10): hoekstaal 60 x 30 x 5, zes diagonalen per vak. De knopen zijn uit hart
+# karbeel gemeten: het blad telt 145 en 3230 vanaf de kop van de gording, 10 mm uit dat hart. Het staande been hangt omlaag.
+[bouwdeel.kappen.windverband]
+vakken = [1, 6, 11, 12, 17, 18, 23, 24, 29, 34]    # van zuid naar noord, aan beide kanten
+hoekstaal_m = [0.060, 0.030, 0.005]
+voor_u_m = [0.155, 3.385]
+achter_u_m = [1.770, 5.000]
+nagel_m = [[0.030, 0.035], [0.030, -0.030]]        # eerste klinknagel uit de knoop: langs, en dwars op het hart van de voor- en achtergording
+been_uit_m = 0.028             # buitenkant van het staande been uit de lijn van de klinknagels
+
+# Beweegbare bevestiging van de luifelgordingen, scan 05 (1:5) en 06: op 110 en 230 m schuift de kap. Aan weerskanten van de
+# gordingen staat een plaat van 128 x 180 x 8 met een hoekstaal 55 x 55 x 6 op de voetplaat; daartegen een gebogen plaat.
+# Hoogten vanaf de onderkant van de gording.
+[bouwdeel.kappen.uitzetting]
+x_m = [-45.0, 75.0]
+plaat_m = [0.064, 0.180, 0.008]        # half breed, hoog, dik
+hoek_m = [0.055, 0.006]
+half_m = [0.060, 0.070]                # binnenkant van de platen uit het hart van de achter- en voorgording
+bocht_breed_m = 0.1385                 # half: 50 + 177 + 50 mm
+bocht_dik_m = 0.006
+bocht_h_m = [[0.040, 0.092, 0.123, 0.182, 0.211, 0.260], [0.050, 0.1015, 0.119, 0.178, 0.2095, 0.250]]    # achter- en voorgording
+
+# Kolommen, scan 01 en 02: kolom I = type A van het hoofdperron, kolom II = type B, met twee afvoerpijpen. Nummer 1 tot en
+# met 35 in de rij aan het hoofdperron, 36 tot en met 70 terug van noord naar zuid.
+[bouwdeel.kappen.kolom]
+met_pijp = [3, 7, 11, 15, 19, 23, 27, 31, 35, 36, 40, 44, 48, 52, 56, 60, 64, 68]
+
+# Het hoofdperron (C2): vloer, perronrand en bestrating. Hoogten zijn tekeningmaten boven peil, zie peil_z_m hierboven.
+[bouwdeel.perron]
+bronnen = ["HUA 959-3221", "HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3222", "HUAbeeldbank-154648", "F65728", "F45949"]
+methode = """
+Vloer: dwarssneden [x, [y, hoogte], ...]; tussen twee sneden ligt een vlak. Maatcijfers van 959-3221: FF +1,25 aan de gevel,
++1,15 bij kolomrij 1 (de neut steekt er op +1,22 bovenuit, 3217 schrijft +1,15) en +0,895 aan de rand; EE +1,15 aan de gevel van
+de bijgebouwen; DD +1,00 in het midden, tonrond, randen +0,895; GG +1,02 bij de keermuur en +1,00 in het midden. Hellingen
+en lengten: 959-3216 (8,00 en 5,60 m) en 3218 (8,00, 11,40 en 5,60 m), van +1,00 naar +0,37 en verder naar peil. De schuine
+landkant in het noorden is gemeten op 3218 (4,9 graden). Aanname (C): de hoogte van de vloer in de doorgangen naast de
+bijgebouwen en in de overgangen ernaartoe, want daar staat geen peil. Onder de bijgebouwen loopt de vloer iets door.
+Rand: kantsteen 0,40 x 0,12 m, bovenkant +0,895 (FF, AA, BB). Voegen op 1,25 m uit de kolommen, stenen van 2,50 m, om en
+om met een tong en een groef (3216 en 3218; vorm op 3221 CC). In de hellingen stenen van 2,00 m die 0,09 m terugliggen, daarbuiten
+een rollaag die 0,12 m uitsteekt, met blokken aan de einden (gemeten op 3216 en 3218, op 0,03 m).
+Muur: 3221 AA, BB en "Hooge perronmuur": twee lagen kragen uit onder de kantsteen, muur 0,55 m, voet 0,77 m op ÷0,54.
+De holle ruimte in de muur is niet gebouwd. Steensoort van de kantsteen: hardsteen (C).
+"""
+betrouwbaarheid = "A"
+steen_standaard = "keper"
+kantsteen = { breed_m = 0.40, dik_m = 0.12, neus_m = 0.05, tong_m = [0.07, 0.095], voeg_m = 0.006, voeg_diep_m = 0.012, voeg_kleur = [0.045, 0.042, 0.036] }
+
+[bouwdeel.perron.muur]             # [maat achter de voorkant van de kantsteen, hoogte]
+boven_m = [[0.064, 0.12], [0.064, 0.19], [0.107, 0.19], [0.107, 0.25], [0.142, 0.25]]                     # onder de bovenkant van de kantsteen
+voet_m = [[0.142, -0.30], [0.087, -0.30], [0.087, -0.42], [0.032, -0.42], [0.032, -0.54], [0.802, -0.54], [0.802, -0.42], [0.747, -0.42], [0.747, -0.30], [0.692, -0.30]]   # boven peil
+achter_m = [[0.692, 0.347], [0.417, 0.12]]                                                                  # onder de bovenkant van de kantsteen
+
+[[bouwdeel.perron.rand]]           # spoorzijde, van de zuidelijke tot de noordelijke helling
+x_m = [-167.25, 185.75]
+y_m = 37.37
+kant = 1                           # 1: voorkant naar het spoor, -1: naar het plein
+h_m = [0.895, 0.895]
+steen_m = 2.50
+voeg_x_m = -166.25
+tong = 1                           # richting van de tong bij de eerste voeg
+rond_m = [0.10, 0.10]              # ronde hoek aan een vrije kop
+raam_x_m = [[-0.525, 4.525], [5.475, 12.025]]       # hier zit een raam in de muur boven de tunnels (3195), zie [bouwdeel.tunnel]
+
+[[bouwdeel.perron.rand]]           # landkant van het zuidelijke deel
+x_m = [-167.25, -101.3]
+y_m = 27.15
+kant = -1
+h_m = [0.895, 0.895]
+steen_m = 2.50
+voeg_x_m = -166.25
+tong = 1
+rond_m = [0.10, 0.0]
+
+[[bouwdeel.perron.rand]]           # om de hoek naar de keermuur (3216; 3222: tot 3,832 m uit de kolommen), 0,55 m breed
+x_m = [24.99, 27.15]               # hier in y: de rand loopt dwars op het perron
+dwars_x_m = -101.85
+breed_m = 0.55
+kant = -1
+h_m = [0.895, 0.895]
+steen_m = 2.50
+voeg_x_m = 30.0                    # geen voeg
+tong = 1
+rond_m = [0.0, 0.0]
+
+[[bouwdeel.perron.rand]]           # zuidelijke helling, spoorzijde
+x_m = [-175.25, -167.25]
+y_m = 37.28
+kant = 1
+h_m = [0.37, 0.895]
+steen_m = 2.00
+voeg_x_m = -173.25
+tong = -1
+rond_m = [0.0, 0.0]
+
+[[bouwdeel.perron.rand]]           # zuidelijke helling, landkant
+x_m = [-175.25, -167.25]
+y_m = 27.24
+kant = -1
+h_m = [0.37, 0.895]
+steen_m = 2.00
+voeg_x_m = -173.25
+tong = -1
+rond_m = [0.0, 0.0]
+
+[[bouwdeel.perron.rand]]           # noordelijke helling
+x_m = [185.75, 193.75]
+y_m = 37.28
+kant = 1
+h_m = [0.895, 0.37]
+steen_m = 2.00
+voeg_x_m = 187.75
+tong = 1
+rond_m = [0.0, 0.0]
+
+[[bouwdeel.perron.rollaag]]        # zuidkop, spoorzijde; het blok tegen de helling loopt door tot achter de kantsteen
+x_m = [-180.85, -175.25]
+y_m = 37.49
+kant = 1
+h_m = [0.0, 0.37]
+breed_m = 0.40
+delen = [
+  { x_m = [-180.85, -180.50], mat = "hardsteen" },
+  { x_m = [-180.50, -175.60], mat = "rollaag" },
+  { x_m = [-175.60, -175.25], mat = "hardsteen", breed_m = 0.61, rond_m = [0.0, 0.15] },
+]
+
+[[bouwdeel.perron.rollaag]]        # zuidkop, landkant
+x_m = [-180.85, -175.25]
+y_m = 27.03
+kant = -1
+h_m = [0.0, 0.37]
+breed_m = 0.40
+delen = [
+  { x_m = [-180.85, -180.50], mat = "hardsteen" },
+  { x_m = [-180.50, -175.60], mat = "rollaag" },
+  { x_m = [-175.60, -175.25], mat = "hardsteen", breed_m = 0.61, rond_m = [0.0, 0.15] },
+]
+
+[[bouwdeel.perron.rollaag]]        # noordkop, van de helling naar peil
+x_m = [193.75, 205.15]
+y_m = 37.49
+kant = 1
+h_m = [0.37, 0.0]
+breed_m = 0.40
+delen = [
+  { x_m = [193.75, 194.10], mat = "hardsteen", breed_m = 0.61, rond_m = [0.15, 0.0] },
+  { x_m = [194.10, 204.89], mat = "rollaag" },
+  { x_m = [204.89, 205.15], mat = "hardsteen" },
+]
+
+[[bouwdeel.perron.rollaag]]        # noordkop, vlak op peil tot het overpad
+x_m = [205.15, 210.75]
+y_m = 37.49
+kant = 1
+h_m = [0.0, 0.0]
+breed_m = 0.40
+delen = [{ x_m = [205.15, 210.49], mat = "rollaag" }, { x_m = [210.49, 210.75], mat = "hardsteen" }]
+
+[[bouwdeel.perron.vloer]]          # zuidkop: van peil naar +0,37
+sneden_m = [[-180.85, [27.43, 0.0], [37.09, 0.0]], [-175.60, [27.43, 0.347], [37.09, 0.347]]]
+
+[[bouwdeel.perron.vloer]]          # tussen de twee hoekblokken
+sneden_m = [[-175.60, [27.64, 0.347], [36.88, 0.347]], [-175.25, [27.64, 0.37], [36.88, 0.37]]]
+
+[[bouwdeel.perron.vloer]]          # zuidelijke helling, 8,00 m
+sneden_m = [
+  [-175.25, [27.64, 0.37], [36.88, 0.37]],
+  [-167.25, [27.64, 0.895], [28.85, 0.945], [30.56, 0.986], [32.26, 1.00], [33.96, 0.986], [35.67, 0.945], [36.88, 0.895]],
+]
+
+[[bouwdeel.perron.vloer]]          # zuidelijk deel, tussen twee sporen (DD)
+sneden_m = [
+  [-167.25, [27.55, 0.895], [28.85, 0.945], [30.56, 0.986], [32.26, 1.00], [33.96, 0.986], [35.67, 0.945], [36.97, 0.895]],
+  [-101.3, [27.55, 0.895], [28.85, 0.945], [30.56, 0.986], [32.26, 1.00], [33.96, 0.986], [35.67, 0.945], [36.97, 0.895]],
+]
+
+# Achter de poort (3224: vloersteen +0,96, straat +0,90) daalt de vloer over 4 m; die lengte is een aanname (C).
+[[bouwdeel.perron.vloer]]          # doorgang naar het plein, tussen de keermuur en het zuidelijke bijgebouw (5,655 m op 3216; tot de gevel van D1 op X -95,54)
+sneden_m = [
+  [-101.3, [8.9, 1.1], [13, 1.1], [20, 1.1], [24.99, 0.895], [27.55, 0.895], [28.42, 0.928], [28.85, 0.945], [30.56, 0.986], [32.26, 1], [33.96, 0.986], [35.67, 0.945], [36.97, 0.895]],
+  [-100.056, [8.9, 0.94], [13, 1.111], [20, 1.111], [24.99, 0.951], [27.55, 0.951], [28.42, 0.977], [28.85, 0.987], [30.56, 1.008], [32.26, 1.008], [33.96, 0.986], [35.67, 0.943], [36.97, 0.895]],
+  [-96.128, [8.9, 0.94], [13, 1.146], [20, 1.146], [24.99, 1.128], [27.55, 1.128], [28.42, 1.131], [28.85, 1.121], [30.56, 1.078], [32.26, 1.032], [33.96, 0.985], [35.67, 0.935], [36.97, 0.895]],
+  [-95.54, [8.9, 0.988], [13, 1.15], [20, 1.15], [24.99, 1.15], [27.55, 1.15], [28.42, 1.15], [28.85, 1.137], [30.56, 1.086], [32.26, 1.035], [33.96, 0.985], [35.67, 0.934], [36.97, 0.895]],
+]
+
+[[bouwdeel.perron.vloer]]          # in de poort, tussen de vloerstenen
+sneden_m = [[-99.485, [8.325, 0.90], [8.9, 0.94]], [-96.699, [8.325, 0.90], [8.9, 0.94]]]
+
+[[bouwdeel.perron.vloer]]          # plaatsje achter de poort, ten westen van de pakketpost (3216)
+sneden_m = [[-95.54, [8.9, 0.988], [13.0, 1.15], [15.44, 1.15]], [-94.5, [8.9, 1.10], [13.0, 1.15], [15.44, 1.15]], [-91.0, [8.9, 1.15], [15.44, 1.15]]]
+
+[[bouwdeel.perron.vloer]]          # langs het zuidelijke bijgebouw (EE)
+sneden_m = [[-95.54, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]], [-58.003, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]]]
+
+# De hal, met de opening van de tunneltoegang. FF schrijft +1,25 aan de gevel; dat is bewust niet gevolgd: op twee foto's (F65728, F45949)
+# ligt de vloer daar op +1,11 tot +1,20. Het model houdt +1,15 aan, vlak van de gevel tot kolomrij 1 (besluit bij 0.1.4). Boven de
+# overdekking van de tunnel en boven aan de trap +1,194, boven aan de zijtrap +1,16 (3220). De overgangen zijn een aanname (C).
+[[bouwdeel.perron.vloer]]          # ten zuiden van de helling
+sneden_m = [
+  [-58.003, [15.5, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [-46.0, [15.5, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [-41.291, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15], [28.42, 1.15], [36.97, 0.895]],
+]
+
+[[bouwdeel.perron.vloer]]          # strook van de hal onder de gevel van het zuidelijke bijgebouw, als aan de noordkant
+sneden_m = [[-58.85, [15.5, 1.15], [26.6, 1.15]], [-58.003, [15.5, 1.15], [26.6, 1.15]]]
+
+[[bouwdeel.perron.vloer]]          # landkant, tot de zijtrap
+sneden_m = [[-41.291, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]], [-28.56, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]]]
+
+[[bouwdeel.perron.vloer]]          # boven aan de zijtrap
+sneden_m = [[-28.56, [15.5, 1.15], [21.15, 1.16]], [-24.78, [15.5, 1.15], [21.15, 1.16]]]
+
+[[bouwdeel.perron.vloer]]          # landkant, tot de overdekking
+sneden_m = [
+  [-24.78, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]],
+  [-20.0, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]],
+  [-14.65, [15.5, 1.15], [19.0, 1.194], [23.70, 1.194]],
+]
+
+[[bouwdeel.perron.vloer]]          # spoorkant van de helling
+sneden_m = [[-41.291, [28.77, 1.1396], [36.97, 0.895]], [-14.65, [28.77, 1.1396], [36.97, 0.895]]]
+
+[[bouwdeel.perron.vloer]]          # boven de overdekking
+sneden_m = [
+  [-14.65, [15.5, 1.15], [19.0, 1.194], [28.07, 1.194], [28.77, 1.1396], [36.97, 0.895]],
+  [-7.50, [15.5, 1.15], [19.0, 1.194], [28.07, 1.194], [28.77, 1.1396], [36.97, 0.895]],
+]
+
+[[bouwdeel.perron.vloer]]          # rond de neut van kolom -15, tussen het einde van de borstwering en de vloer boven de overdekking
+sneden_m = [[-15.30, [28.07, 1.194], [28.77, 1.1396]], [-14.65, [28.07, 1.194], [28.77, 1.1396]]]
+
+[[bouwdeel.perron.vloer]]          # landkant van de trap
+sneden_m = [
+  [-7.50, [15.5, 1.15], [18.63, 1.189]],
+  [-5.0, [15.5, 1.15], [18.63, 1.15]],
+  [4.86, [15.5, 1.15], [18.63, 1.15]],
+]
+
+[[bouwdeel.perron.vloer]]          # spoorkant van de trap
+sneden_m = [[-7.50, [28.77, 1.1396], [36.97, 0.895]], [4.86, [28.77, 1.1396], [36.97, 0.895]]]
+
+[[bouwdeel.perron.vloer]]          # rond de lift
+sneden_m = [
+  [4.86, [15.5, 1.15], [18.63, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [5.50, [15.5, 1.15], [18.63, 1.15], [28.42, 1.15], [36.97, 0.895]],
+]
+
+[[bouwdeel.perron.vloer]]
+sneden_m = [[5.50, [15.5, 1.15], [18.63, 1.15], [18.95, 1.15]], [11.93, [15.5, 1.15], [18.63, 1.15], [18.95, 1.15]]]
+
+[[bouwdeel.perron.vloer]]
+sneden_m = [[5.50, [20.80, 1.15], [28.42, 1.15], [36.97, 0.895]], [11.93, [20.80, 1.15], [28.42, 1.15], [36.97, 0.895]]]
+
+[[bouwdeel.perron.vloer]]          # het noordelijke deel van de hal
+sneden_m = [
+  [11.93, [15.5, 1.15], [18.63, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [17.0, [15.5, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [54.557, [15.5, 1.15], [28.42, 1.15], [36.97, 0.895]],
+]
+
+[[bouwdeel.perron.vloer]]          # strook van de hal onder de gevel van het noordelijke bijgebouw
+sneden_m = [[54.557, [15.5, 1.15], [26.6, 1.15]], [55.4, [15.5, 1.15], [26.6, 1.15]]]
+
+[[bouwdeel.perron.vloer]]          # langs het noordelijke bijgebouw en het ketelgebouw, en de overgang naar GG
+sneden_m = [
+  [54.557, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [105.19, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [112.2, [28.42, 1.03], [29.414, 1.02], [32.26, 1.00], [36.97, 0.895]],
+]
+
+# Doorgang tussen het bestelgoederengebouw en het ketelgebouw (3218). Geen stoep: de grond loopt van het perron af naar de straat. De maaiveldlijn
+# daalt op de noordelijke eindgevel (3213) van +1,15 aan het perron naar +0,90 aan de straat, en op de zuidgevel van het ketelhuis (3215) 0,16 m.
+[[bouwdeel.perron.vloer]]
+sneden_m = [[89.15, [8.80, 0.90], [26.6, 1.15]], [93.0, [8.80, 0.88], [26.6, 1.15]], [95.2, [8.80, 0.85], [26.6, 1.15]]]
+
+[[bouwdeel.perron.vloer]]          # noordelijk deel langs de keermuur (GG)
+sneden_m = [[112.2, [29.414, 1.02], [32.26, 1.00], [36.97, 0.895]], [185.0, [29.414, 1.02], [32.26, 1.00], [36.97, 0.895]]]
+
+[[bouwdeel.perron.vloer]]          # de keermuur verspringt
+sneden_m = [[185.0, [30.25, 1.014], [32.26, 1.00], [36.97, 0.895]], [185.75, [30.29, 1.014], [32.26, 1.00], [36.97, 0.895]]]
+
+[[bouwdeel.perron.vloer]]          # noordelijke helling, 8,00 m
+sneden_m = [[185.75, [30.29, 1.014], [32.26, 1.00], [36.88, 0.895]], [193.75, [30.97, 0.37], [36.88, 0.37]]]
+
+[[bouwdeel.perron.vloer]]          # noordkop: van +0,37 naar peil, en vlak tot voorbij het overpad
+sneden_m = [[193.75, [30.97, 0.37], [36.88, 0.37]], [194.10, [31.00, 0.359], [36.88, 0.359]]]
+
+[[bouwdeel.perron.vloer]]
+sneden_m = [
+  [194.10, [31.00, 0.359], [37.09, 0.359]],
+  [205.15, [31.94, 0.0], [37.09, 0.0]],
+  [210.75, [32.42, 0.0], [37.09, 0.0]],
+]
+
+[[bouwdeel.perron.vloer]]
+sneden_m = [[210.75, [32.42, 0.0], [37.37, 0.0]], [226.2, [33.73, 0.0], [37.37, 0.0]]]
+
+# Vrije kanten van de vloer zonder keermuur (die staan in [bouwdeel.keermuren]): [x, y, hoogte]. De buitenkant ligt rechts van de lijn.
+[[bouwdeel.perron.wand]]
+lijn_m = [[-91.93, 8.9, 1.15], [-91.0, 8.9, 1.15], [-91.0, 15.44, 1.15]]
+
+[[bouwdeel.perron.wand]]
+lijn_m = [[112.2, 28.42, 1.03], [112.2, 29.414, 1.02]]      # naast het begin van de muur onder de lage kap
+
+[[bouwdeel.perron.wand]]
+lijn_m = [[226.2, 33.73, 0.0], [226.2, 37.37, 0.0], [210.75, 37.37, 0.0]]
+
+[[bouwdeel.perron.wand]]
+lijn_m = [[-180.85, 37.09, 0.0], [-180.85, 27.43, 0.0]]
+
+# Bestrating: elk vak krijgt zijn eigen steen, de rest steen_standaard. Bij overlap telt het eerste vak.
+[[bouwdeel.perron.bestrating]]     # tegels boven aan de tunneltrap (HUA 154648)
+steen = "tegel"
+x_m = [-8.96, -6.70]
+y_m = [18.50, 23.60]
+
+[[bouwdeel.perron.bestrating]]     # strook met rechte rijen in het schuine veld (F65728)
+steen = "kei_recht"
+x_m = [-50.9, -47.1]
+y_m = [15.5, 23.76]
+
+[[bouwdeel.perron.bestrating]]     # klein vierkant werk, schuin gelegd
+steen = "kei"
+x_m = [-58.85, -8.96]
+y_m = [15.5, 23.76]
+
+[[bouwdeel.perron.bestrating]]     # goot in het verlengde van de tunneltoegang: een rij blokjes en een strekse rij
+steen = "goot_kei"
+x_m = [-58.85, -41.291]
+y_m = [23.76, 23.895]
+
+[[bouwdeel.perron.bestrating]]
+steen = "goot_strek"
+x_m = [-58.85, -41.291]
+y_m = [23.895, 24.00]
+
+[bouwdeel.perron.steen.keper]
+bronnen = ["F65728", "F45949"]
+methode = """
+F65728, vloer rechtgezet met de camera van het standpunt: klinkers op hun kant in keperverband, met zigzagbanden dwars op het
+perron. De banden herhalen zich om de 0,284 tot 0,297 m. Met een kopmaat van 0,21 bij 0,0525 m (4:1) is dat 0,297 m. F45949
+laat het verband ook in het noordelijke deel van de hal zien. Buiten de hal is het een aanname (C), net als voeg, reliëf en
+kleur: de foto's zijn zwart-wit.
+"""
+betrouwbaarheid = "B"
+verband = "keper"
+hoek_graden = 45.0
+lengte_m = 0.21
+rij_m = 0.0525
+voeg_m = 0.005
+kopvoeg_m = 0.005
+hoek_m = 0.003
+ruwe_kant_m = 0.0015
+scherp_m = 0.002
+bol_m = 0.006
+relief_m = 0.0025
+rand_donker = 0.35
+ruw = 0.80
+golf_m = 0.0
+scheef_m = 0.002
+rij_spreiding = 0.0
+lengte_spreiding = 0.0
+verband_spreiding = 0.0
+hoogte_spreiding_m = 0.0015
+kanteling = 0.02
+korrel_m = 0.0004
+korrel = 0.12
+toon_spreiding = 0.16
+donker_deel = 0.05
+donker_toon = 0.70
+vlekken = 0.12
+kleur = [0.150, 0.105, 0.085]
+kleur2 = [0.175, 0.130, 0.105]
+voeg_kleur = [0.040, 0.036, 0.030]
+zand_kleur = [0.085, 0.074, 0.058]
+nat = 0.0
+
+[bouwdeel.perron.steen.kei]
+bronnen = ["F65728", "HUAbeeldbank-154648"]
+methode = """
+F65728, vloer rechtgezet: vierkante stenen van 0,123 m in halfsteensverband onder 45 graden, tussen de goot en de gevel. Dezelfde
+stenen liggen op HUA 154648 bij de tunneltrap. Steensoort, voeg en kleur zijn een aanname (C).
+"""
+betrouwbaarheid = "B"
+hoek_graden = 45.0
+lengte_m = 0.123
+rij_m = 0.123
+voeg_m = 0.008
+kopvoeg_m = 0.007
+hoek_m = 0.008
+ruwe_kant_m = 0.002
+scherp_m = 0.003
+bol_m = 0.012
+relief_m = 0.004
+rand_donker = 0.45
+ruw = 0.76
+golf_m = 0.003
+scheef_m = 0.003
+rij_spreiding = 0.03
+lengte_spreiding = 0.03
+verband_spreiding = 0.04
+hoogte_spreiding_m = 0.002
+kanteling = 0.02
+korrel_m = 0.0006
+korrel = 0.14
+toon_spreiding = 0.16
+donker_deel = 0.05
+donker_toon = 0.70
+vlekken = 0.12
+kleur = [0.165, 0.158, 0.146]
+kleur2 = [0.185, 0.175, 0.158]
+voeg_kleur = [0.030, 0.028, 0.024]
+zand_kleur = [0.070, 0.062, 0.050]
+nat = 0.0
+
+[bouwdeel.perron.steen.kei_recht]
+als = "kei"
+hoek_graden = 90.0
+
+[bouwdeel.perron.steen.goot_kei]
+als = "kei"
+hoek_graden = 0.0
+rij_m = 0.135
+nul_m = [0.0, 23.76]
+
+[bouwdeel.perron.steen.goot_strek]
+als = "kei"
+hoek_graden = 0.0
+lengte_m = 0.21
+rij_m = 0.105
+nul_m = [0.0, 23.895]
+kleur = [0.150, 0.105, 0.085]
+kleur2 = [0.175, 0.130, 0.105]
+
+[bouwdeel.perron.steen.tegel]
+als = "kei"
+bronnen = ["HUAbeeldbank-154648"]
+methode = """
+Rechtgezet met de camera van het standpunt: vierkante tegels van 0,32 bij 0,33 m in halfsteensverband, doorgaande voegen dwars op
+het perron. De grens met het schuine werk ligt op x -8,96, de volgende rand op x -6,70. Hoe ver het veld naar de trap doorloopt
+is niet te zien (C).
+"""
+hoek_graden = 90.0
+nul_m = [-6.70, 18.50]
+lengte_m = 0.33
+rij_m = 0.323
+hoek_m = 0.004
+voeg_m = 0.006
+kopvoeg_m = 0.005
+bol_m = 0.007
+relief_m = 0.003
+kleur = [0.200, 0.192, 0.176]
+kleur2 = [0.220, 0.210, 0.192]
+
+[bouwdeel.perron.steen.rollaag]
+als = "keper"
+bronnen = ["HUA 959-3216", "HUA 959-3218"]
+methode = "De bladen tekenen stenen dwars op de rand. Klinkers op hun kant, twee koppen breed, maat van het keperverband (C)."
+betrouwbaarheid = "C"
+verband = "halfsteens"
+hoek_graden = 90.0
+nul_m = [0.0, 37.09]
+lengte_m = 0.20
+rij_m = 0.055
+
+[bouwdeel.perron.steen.helling]
+als = "keper"
+bronnen = ["HUA 959-3220"]
+methode = "3220 DD tekent stenen van 8 cm dik op de helling, met voegen om de 9 tot 11 cm. Klinkers in halfsteensverband dwars op de looprichting (C)."
+betrouwbaarheid = "C"
+verband = "halfsteens"
+hoek_graden = 90.0
+lengte_m = 0.21
+rij_m = 0.105
+voeg_m = 0.006
+hoek_m = 0.004
+
+[bouwdeel.tunnel]
+bronnen = ["HUA 959-3219", "HUA 959-3220", "HUA 959-3217", "HUA 959-3195", "HUA 959-3198", "HUA 959-3200", "HUA 959-3224-1", "HUA 959-3348-1", "HUAbeeldbank-154648", "F65728"]
+methode = """
+Maatcijfers van 959-3219 en 3220 (1:100 en 1:50): lengten langs de toegang (14,625; 11,456; 0,56; 7,15; 0,40; 11,57), breedten
+(4,00; 4,18; 0,70; 4,20; 9,08; 9,30; 6,50; 1,00) en hoogten (+1,22; +1,194; +1,15; +1,159; +0,595; +0,50; ÷0,425; ÷0,56; ÷1,725;
+÷2,15; ÷2,85; ÷3,82). Wat geen cijfer heeft is op de geijkte scans gemeten: plinten, voegen en pilasters op 0,03 m, treden op
+0,01 m. Hoogten boven peil. De helling is 12 cm per meter met twee vlakke stukken van 3,00 m. Tegels: 3220 DD geeft een
+diagonaal van 0,225 m, op HUA 154648 is het 0,219 m. Aanname (C): steensoort van de vloer, de wanden onder de sporen
+(tegels en plint lopen door zoals op 3220 MM) en het plateau van de lift.
+"""
+betrouwbaarheid = "A"
+helling_m = [[-41.291, 1.15], [-28.166, -0.425], [-25.166, -0.425], [-14.34, -1.725], [-11.34, -1.725], [-1.96, -2.85], [4.50, -2.85]]     # x, hoogte
+begin_x_m = -41.291
+y_kolom_m = 28.07                  # tegelvlak onder kolomrij 1
+y_land_m = 24.07                   # tegelvlak aan de landkant, tot x -7,10
+y_midden_m = 23.89                 # voorbij de overdekking: muur tussen helling en trap
+y_trap_m = 23.19                   # zijn andere kant
+y_achter_m = 18.99                 # tegelvlak van de trap aan de landkant
+x_tussen_m = 4.50                  # muur van 1,00 m tussen personen- en bagagetunnel
+x_personen_m = -0.50
+x_bagage_m = [5.50, 12.00]
+overdekt_x_m = [-14.65, -7.50]
+
+# Hardstenen goten vanaf de overdekking (3219 en 3220 KK): de knikken in de doorsnede, het tweede en derde punt liggen diep_m lager.
+[bouwdeel.tunnel.goot]
+diep_m = 0.035
+land_m = [24.11, 24.14, 24.24, 24.27]
+kolom_m = [27.86, 27.89, 27.99, 28.02, 28.07]
+links_m = [-0.50, -0.45, -0.41, -0.24, -0.20]
+rechts_m = [4.28, 4.31, 4.42, 4.45, 4.50]
+put_m = [-0.39, 0.03, 24.09, 24.49]
+
+[bouwdeel.tunnel.tegel]
+diagonaal_m = 0.2195               # HUA 154648, rechtgezet: 0,218 tot 0,220
+rand_m = [0.13, 0.10]              # hoogte van een liggende rij, breedte van een staande rij
+rand_lengte_m = 0.155
+nul_x_m = [-34.522, 1.047]         # een hoekpunt van de ruiten op 3220 DD
+nul_y_m = [28.07, 0.917]
+kleur = [0.68, 0.69, 0.66]         # C
+kleur2 = [0.74, 0.74, 0.70]
+voeg_kleur = [0.14, 0.135, 0.125]
+steen_m = [0.565, 0.167]           # 3220 FF: liggende tegels langs de zijtrap
+steen_nul_m = [22.45, 1.047]       # een stootvoeg en een lintvoeg op FF
+
+[bouwdeel.tunnel.dekplaat]
+dik_m = 0.173
+schuin_m = 0.05                    # afgeschuinde bovenrand
+onder_m = 0.02
+voeg_m = 0.005
+voeg_diep_m = 0.010
+tong_m = [0.055, 0.09]             # diepte en halve breedte van de tong op 3219
+oor = { x_m = [-25.0, -5.0], breed_m = 0.58, uit_m = 0.08 }       # op de geblokte pilasters; de plattegrond tekent hem ook op x -35, AB en DD (1:20) niet
+kop_x5 = { hart_m = [5.0, 28.42], straal_m = 0.38 }
+
+# langs = de as waar de plaat langs loopt; lijn_m = [maat langs die as, bovenkant]; dwars_m = van en tot op de andere as; voeg_m = voegen
+[[bouwdeel.tunnel.dekplaat.stuk]]  # kolomkant, zuidelijk deel
+langs = "x"
+lijn_m = [[-41.291, 1.22], [-15.30, 1.22]]
+dwars_m = [28.04, 28.77]
+voeg_m = [-39.05, -37.40, -35.695, -34.315, -32.53, -30.86, -29.14, -27.37, -25.70, -24.33, -22.62, -20.88, -19.15, -17.47, -15.74]
+kop = [true, false]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]  # landkant tot de zijtrap
+langs = "x"
+lijn_m = [[-41.291, 1.22], [-28.14, 1.22]]
+dwars_m = [23.70, 24.10]
+voeg_m = [-38.74, -36.72, -34.63, -32.53, -30.52]
+kop = [true, true]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]  # landkant voorbij de zijtrap
+langs = "x"
+lijn_m = [[-25.20, 1.22], [-15.21, 1.22]]
+dwars_m = [23.70, 24.10]
+voeg_m = [-22.90, -20.79, -18.72, -16.68]
+kop = [true, false]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]  # wangen van de zijtrap
+langs = "y"
+lijn_m = [[21.15, 1.22], [23.70, 1.22]]
+dwars_m = [-28.56, -28.14]
+kop = [true, false]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]
+langs = "y"
+lijn_m = [[21.15, 1.22], [23.70, 1.22]]
+dwars_m = [-25.20, -24.78]
+kop = [true, false]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]  # balk van de overdekking, zuid
+langs = "y"
+lijn_m = [[23.67, 1.22], [28.14, 1.22]]
+dwars_m = [-15.21, -14.65]
+dik_m = 0.27
+voeg_m = [25.97]
+kop = [true, false]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]  # balk van de overdekking, noord
+langs = "y"
+lijn_m = [[23.16, 1.22], [28.04, 1.22]]
+dwars_m = [-7.50, -7.10]
+dik_m = 0.27
+voeg_m = [26.63]
+kop = [true, false]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]  # kolomkant, noordelijk deel
+langs = "x"
+lijn_m = [[-7.50, 1.22], [5.0, 1.22]]
+dwars_m = [28.04, 28.77]
+voeg_m = [-5.72, -4.38, -2.80, -1.05, 0.69, 2.41, 4.19]
+kop = [true, false]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]  # langs de tussenmuur
+langs = "y"
+lijn_m = [[18.61, 1.22], [28.04, 1.22]]
+dwars_m = [4.47, 4.87]
+voeg_m = [21.11, 23.48, 25.90]
+kop = [true, false]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]  # trap, landkant
+langs = "x"
+lijn_m = [[-7.42, 1.22], [4.47, 1.22]]
+dwars_m = [18.61, 19.03]
+voeg_m = [-5.50, -3.45, -1.34, 0.73, 2.78]
+kop = [true, false]
+
+[[bouwdeel.tunnel.dekplaat.stuk]]  # muur tussen helling en trap; de laatste twee stenen dalen mee met de trap
+langs = "x"
+lijn_m = [[-7.10, 1.22], [-2.255, 1.22], [0.10, -0.19], [0.45, -0.19]]
+dwars_m = [23.16, 23.92]
+voeg_m = [-5.78, -4.09, -2.45, -1.24, 0.10]
+kop = [false, true]
+
+# Tegelwanden. langs en op_m leggen het vlak vast, kant is de richting waarin het kijkt. velden_m: [van, tot, bovenkant]; de onderkant
+# volgt de plint. plint_m: [van, tot, bovenkant]; bij een pilaster verspringt hij op de rand van de voet (3219 AB). platen_m: gladde
+# hardstenen platen tot onder de dekplaat, met hun voegen; de ruiten sluiten er zonder staande rij op aan (3219 DD).
+[bouwdeel.tunnel.plint]
+uit_m = 0.04
+schuin_m = 0.025
+diep_m = 0.10                      # hoe ver hij onder de vloer doorloopt
+voeg_m = 0.004
+
+[[bouwdeel.tunnel.wand]]
+naam = "kolomkant"
+langs = "x"
+op_m = 28.07
+kant = -1
+vloer = "helling"
+platen_m = [-41.291, -38.66, -36.70, -34.745]
+plint_m = [
+  [-34.745, -33.10, 0.595], [-33.10, -31.40, 0.410], [-31.40, -29.80, 0.225], [-29.80, -28.14, 0.070], [-28.14, -26.64, -0.130],
+  [-26.64, -24.715, -0.130], [-24.715, -23.10, -0.200], [-23.10, -21.50, -0.420], [-21.50, -19.85, -0.610], [-19.85, -18.22, -0.755],
+  [-18.22, -16.64, -0.940], [-16.64, -14.82, -1.175], [-14.82, -12.97, -1.405], [-12.97, -11.27, -1.405], [-11.27, -9.37, -1.405],
+  [-9.37, -7.11, -1.670], [-7.11, -4.715, -1.945], [-4.715, -2.96, -2.235], [-2.96, -0.50, -2.440],
+]
+velden_m = [[-34.745, -25.255, 1.047], [-24.745, -15.15, 1.047], [-14.85, -7.45, 0.535], [-7.14, -5.255, 1.047], [-4.745, -0.92, 1.047], [-0.60, -0.50, 1.047]]
+pilaster = [
+  { soort = "blok", m = [-25.255, -24.745], boven = 1.047 },
+  { soort = "vlak", m = [-15.15, -14.85], boven = 0.535, kap_m = [0.535, 0.305] },
+  { soort = "vlak", m = [-7.45, -7.14], boven = 0.535, kap_m = [0.535, 0.305] },
+  { soort = "blok", m = [-5.255, -4.745], boven = 1.047 },
+  { soort = "vlak", m = [-0.92, -0.60], boven = 1.047, kap_m = [1.047, 0.845] },
+]
+
+[[bouwdeel.tunnel.wand]]
+naam = "landkant"
+langs = "x"
+op_m = 24.07
+kant = 1
+vloer = "helling"
+platen_m = [-41.291, -38.80, -36.80, -34.87]
+plint_m = [
+  [-34.87, -33.18, 0.595], [-33.18, -31.50, 0.410], [-31.50, -29.85, 0.225], [-29.85, -28.46, 0.070],
+  [-24.87, -23.07, -0.200], [-23.07, -21.52, -0.420], [-21.52, -19.88, -0.610], [-19.88, -18.23, -0.755], [-18.23, -16.65, -0.940],
+  [-16.65, -14.82, -1.175], [-14.82, -13.00, -1.405], [-13.00, -11.25, -1.405], [-11.25, -9.39, -1.405], [-9.39, -7.10, -1.670],
+]
+velden_m = [[-34.87, -28.46, 1.047], [-24.87, -15.15, 1.047], [-14.85, -7.45, 0.535]]
+pilaster = [
+  { soort = "vlak", m = [-28.46, -28.17], boven = 1.047, voet = 0.10 },
+  { soort = "vlak", m = [-25.17, -24.87], boven = 1.047, voet = 0.10 },
+  { soort = "vlak", m = [-15.15, -14.85], boven = 0.535, kap_m = [0.535, 0.305] },
+  { soort = "vlak", m = [-7.45, -7.14], boven = 0.535, kap_m = [0.535, 0.305] },
+]
+
+[[bouwdeel.tunnel.wand]]
+naam = "midden"                    # kant van de helling
+langs = "x"
+op_m = 23.89
+kant = 1
+vloer = "helling"
+plint_m = [[-7.10, -4.66, -1.945], [-4.66, -2.97, -2.220], [-2.97, -1.45, -2.440], [-1.45, 0.025, -2.440]]
+omtrek_m = [[[-7.10, -1.945], [-4.66, -1.945], [-4.66, -2.220], [-2.97, -2.220], [-2.97, -2.440], [0.025, -2.440], [0.025, -0.340], [-2.32, 1.047], [-7.10, 1.047]]]
+pilaster = [{ soort = "vlak", m = [0.025, 0.335], boven = -0.355, voet = -2.44, eind = 0.398 }]      # eind: het eindvlak van de muur
+
+[[bouwdeel.tunnel.wand]]
+naam = "trap_midden"               # zijn andere kant, langs de trap
+langs = "x"
+op_m = 23.19
+kant = -1
+omtrek_m = [[[-6.243, 1.047], [-4.149, -0.123], [-4.149, -0.304], [-2.12, -0.304], [0.025, -1.53], [0.025, -0.340], [-2.32, 1.047]]]
+strook_m = [[[-6.72, 1.047], [-7.09, 1.047], [-7.09, 0.90], [-4.36, -0.66], [-2.38, -0.66], [0.025, -2.25], [0.025, -1.53], [-2.12, -0.304], [-4.149, -0.304], [-4.149, -0.123], [-6.243, 1.047]]]
+pilaster = [{ soort = "vlak", m = [0.025, 0.335], boven = -0.355, voet = -1.52, onder = -2.20, eind = 0.398 }]
+
+[[bouwdeel.tunnel.wand]]
+naam = "trap_land"
+langs = "x"
+op_m = 18.99
+kant = 1
+boven_rand = true
+omtrek_m = [
+  [[-6.243, 1.047], [-4.149, -0.123], [-4.149, -0.304], [-2.12, -0.304], [0.025, -1.53], [0.025, 1.047]],
+  [[0.335, -1.89], [4.11, -1.89], [4.11, 1.047], [0.335, 1.047]], [[4.43, -1.89], [4.50, -1.89], [4.50, 1.047], [4.43, 1.047]],
+]
+strook_m = [
+  [[-6.72, 1.047], [-7.09, 1.047], [-7.09, 0.90], [-4.36, -0.66], [-2.38, -0.66], [0.025, -2.25], [0.025, -1.53], [-2.12, -0.304], [-4.149, -0.304], [-4.149, -0.123], [-6.243, 1.047]],
+  [[0.335, -2.25], [4.50, -2.25], [4.50, -1.89], [0.335, -1.89]],
+]
+pilaster = [
+  { soort = "vlak", m = [0.025, 0.335], boven = 1.047, kap_m = [1.047, 0.845], voet = -1.52, onder = -2.20 },
+  { soort = "vlak", m = [4.11, 4.43], boven = 1.047, kap_m = [1.047, 0.845], voet = -1.52, onder = -2.20 },
+]
+
+[[bouwdeel.tunnel.wand]]
+naam = "tussenmuur"                # van de trap tot en met de personentunnel
+langs = "y"
+op_m = 4.50
+kant = -1
+vloer = "tunnel"
+boven_rand = true
+plint_m = [
+  [24.37, 25.25, -2.61], [26.95, 28.17, -2.61],
+  [28.46, 30.28, -2.61], [30.28, 32.02, -2.845], [32.02, 33.80, -3.03], [33.80, 35.58, -3.21], [35.58, 37.21, -3.445],
+  [37.21, 38.97, -3.615], [38.97, 40.73, -3.615], [40.73, 42.49, -3.615], [42.49, 44.25, -3.615],
+  [44.25, 46.01, -3.615], [46.01, 47.77, -3.615], [47.77, 49.53, -3.615],
+]
+velden_m = [[28.46, 36.66, 0.35], [36.66, 49.53, -1.72]]
+omtrek_m = [[[18.99, -1.89], [19.06, -1.89], [19.06, 1.047], [18.99, 1.047]], [
+  [19.37, -1.89], [21.01, -1.89], [21.01, -0.41], [23.02, -0.41], [23.02, -1.89], [23.45, -1.89], [24.37, -2.47], [24.37, -2.61], [25.25, -2.61],
+  [25.25, -0.43], [26.95, -0.43], [26.95, -2.61], [28.17, -2.61], [28.17, 1.047], [19.37, 1.047],
+]]
+strook_m = [[[18.99, -2.25], [23.10, -2.25], [24.02, -2.95], [24.37, -2.95], [24.37, -2.47], [23.45, -1.89], [18.99, -1.89]]]
+pilaster = [
+  { soort = "vlak", m = [19.06, 19.37], boven = 1.047, kap_m = [1.047, 0.845], voet = -1.52, onder = -2.20 },
+  { soort = "vlak", m = [28.17, 28.46], boven = 0.35, kap_m = [0.35, 0.12], voet = -2.44 },
+]
+
+[[bouwdeel.tunnel.wand]]
+naam = "personen"                  # overkant van de personentunnel
+langs = "y"
+op_m = -0.50
+kant = 1
+vloer = "tunnel"
+boven_rand = true
+plint_m = [
+  [28.07, 30.28, -2.61], [30.28, 32.02, -2.845], [32.02, 33.80, -3.03], [33.80, 35.58, -3.21], [35.58, 37.21, -3.445],
+  [37.21, 38.97, -3.615], [38.97, 40.73, -3.615], [40.73, 42.49, -3.615], [42.49, 44.25, -3.615],
+  [44.25, 46.01, -3.615], [46.01, 47.77, -3.615], [47.77, 49.53, -3.615],
+]
+velden_m = [[28.07, 28.17, 0.50], [28.46, 36.66, 0.35], [36.66, 49.53, -1.72]]
+pilaster = [{ soort = "vlak", m = [28.17, 28.46], boven = 0.35, kap_m = [0.35, 0.12], voet = -2.44 }]
+
+[bouwdeel.tunnel.pilaster]
+uit_m = 0.035                      # 3220 HH
+schuin_m = [0.055, 0.035]          # afgeschuinde hoek: van de geblokte pilasters onder de kolommen en van de andere
+stop_m = [[0.07, 0.0], [0.13, 0.7], [0.19, 0.25], [0.31, 1.0]]       # begin van de afschuining vanaf voet en kop: eerst een knikje, dan uitlopend (3219 AB)
+kap_uit_m = [0.09, 0.05]          # naar voren en opzij
+voet_uit_m = [0.08, 0.03]
+laag_m = 0.31                      # hoogte van een blok in de geblokte pilasters
+voeg_m = 0.006
+
+[bouwdeel.tunnel.zijtrap]          # 3220 FF
+x_m = [-28.166, -25.166]
+neus_m = [21.45, 0.30]             # eerste neus en aantrede in y
+hoogte_m = [1.159, -0.425]
+treden = 9
+begin_m = 21.15
+veld_m = [[21.78, 1.047], [23.86, -0.128], [23.86, 1.047]]
+strook_m = [[21.15, 1.047], [21.15, 0.90], [21.45, 0.90], [23.85, -0.50], [23.86, -0.50], [23.86, -0.128], [21.78, 1.047]]
+pilaster = { soort = "vlak", m = [23.86, 24.07], boven = 1.047, voet = 0.06, onder = -0.50 }
+
+[bouwdeel.tunnel.trap]             # 3220 LL
+begin_m = -7.50
+hoek_m = [[-7.50, -7.42], [18.63, 18.99]]         # x, y van het stukje voor de kop van de dekplaat
+boven_m = [-7.09, 0.302, 1.194, -0.56, 10]        # eerste neus, aantrede, bovenste trede, bordes, aantal optreden
+onder_m = [-2.38, 0.2975, -0.56, -2.15, 9]
+dwars_m = [[24.08, -2.675], [23.78, -2.50], [23.48, -2.325], [23.19, -2.15]]        # vier treden naar de tunnelvloer: neus en bovenkant
+dwars_x_m = [0.02, 4.50]
+
+[bouwdeel.tunnel.tree]             # neusprofiel van een hardstenen trede, op 3220 LL
+neus_m = 0.05
+terug_m = 0.03
+
+[bouwdeel.tunnel.plafond]
+balk_breed_m = 0.09
+flens_m = 0.012
+pijl_m = 0.07                      # 3220 MM: de kruin ligt 0,08 m boven de onderkant van de balken
+lijst_m = { hoog_m = 0.15, uit_m = 0.055, schuin_m = 0.03, voeg_m = 1.85 }        # 3220 HH en MM; de schuine onderkant stopt voor de pilasters
+overdekking = { onder_m = 0.685, eerste_m = -14.907, veld_m = 0.627, aantal = 13, kop_m = [-15.12, -7.19], lijst_van_m = [-15.15, -7.14], schuin_van_m = [-14.70, -7.72], voegen_m = [-13.96, -12.11, -10.30, -8.40] }
+personen = { onder_m = 0.50, y_m = [28.47, 36.95], eerste_m = 29.20, veld_m = 0.739, aantal = 11, lijst_van_m = [28.16, 36.70], schuin_van_m = [28.62, 36.70], voegen_m = [29.65, 31.35, 33.06, 34.76] }
+bagage = { onder_m = 0.50, y_m = [18.99, 36.95], eerste_m = 20.86, veld_m = 0.667, aantal = 24, raveel_x_m = [7.68, 9.77], rand_m = [0.20, -3.72] }      # rand_m: versnijding langs beide wanden, breedte en bovenkant
+# De latei boven de ingang is een hardstenen balk van twee stenen met een afgeschuinde onderkant; daaronder ligt een ijzeren U-balk (3220 LL en MM).
+latei = { boven_m = 1.047, steen_m = 0.77, onder_m = 0.50, terug_m = [0.03, 0.09], schuin_m = 0.035, schuin_van_m = [-0.40, 4.22], voeg_m = 1.99, diep_m = 0.41 }
+spoor = { onder_m = -1.72, y_m = [37.45, 49.45], steen_m = [36.61, 37.45, -1.53], bagage_tot_x_m = 9.00 }     # steen_m: onder de perronmuur (3220 MM, stippellijn); bagage_tot_x_m: 3217 tekent de bagagetunnel onder de sporen 3,50 m breed; de ligger hieronder bevestigt dat
+
+# Draagligger onder de sporen: 959-3348-1 scan 09 (bestek 1014, 1:5). Zestien geklonken liggers van 10,50 m over beide tunnels, 0,40 m hoog,
+# met flenzen van 0,16 m. De maatcijfers van de nagels tellen op tot 10,50 m. De koppen onderaan zijn verzonken waar de ligger oplegt: aan
+# beide einden en van 5,54 tot 6,46 m. Dat is boven de tussenmuur (5,50 tot 6,50 m) als hij 0,50 m op de buitenmuren ligt:
+# 0,50 + 5,00 + 1,00 + 3,50 + 0,50. Zo ligt zijn plaats vast (A). De verdeling over de 12,00 m tussen de perronmuren staat er niet bij:
+# om de 0,75 m (C; onder het perron 0,74 en 0,67 m). De troggen ertussen zijn die van 3220 MM (C).
+[bouwdeel.tunnel.plafond.ligger]
+begin_x_m = -1.00
+eerste_m = 37.825
+veld_m = 0.75
+aantal = 16
+balk_breed_m = 0.16
+flens_m = 0.020                    # onderplaat en hoekijzer, elk 10 mm
+rij_m = 0.090                      # twee rijen nagels
+nagel_m = [[0.562, 5.438, 53], [6.548, 9.952, 37]]     # bolle koppen: van, tot, aantal afstanden van 92 mm
+kop_m = [0.016, 0.0125]            # straal en hoogte van de kop, op schaal afgemeten
+
+[bouwdeel.tunnel.vloer]            # y, hoogte; 3220 MM: 8,08 m van ÷2,85 naar ÷3,82
+tunnel_m = [[24.08, -2.85], [28.50, -2.85], [36.58, -3.82], [49.53, -3.82]]
+bagage_h_m = -3.82
+
+[bouwdeel.tunnel.deur]             # hekdeur in de tussenmuur: 3220 MM, 3219 AB en het blad met het beweegbare hek, 959-3198
+opening_m = [25.57, 26.60]         # tussen de stijlen van de omlijsting
+buiten_m = [25.25, 26.95]
+dag_m = [25.485, 26.685]           # 1,20 m
+latei_m = [-0.43, -0.6175]
+boog_m = [-0.72, -0.63]            # aanzet en top van de segmentboog
+dag_boven_m = -0.56
+steen_diep_m = 0.22
+steen_uit_m = 0.02
+latei_uit_m = 0.05
+voet_m = -2.61
+treden_m = [[4.96, -2.85], [5.34, -3.11], [5.65, -3.37], [5.95, -3.61]]      # neus en bovenkant
+poort_x_m = 4.80
+
+[bouwdeel.tunnel.poort]            # 959-3198 (blad 72a): maatcijfers van het aanzicht 1:5 en de details op ware grootte
+# a loopt van het hart naar rechts, gezien vanuit de personentunnel; h is de hoogte boven de vloer. Hoog 2,10 m:
+# 0,05 + 0,20 + 0,60 + 0,25 + 0,60 + 0,20 + 0,20 (tot 0,02 onder de bovenkant). Betrouwbaarheid A.
+regel_h_m = [1.885, 1.715, 1.085, 0.865, 0.235, 0.065]     # hart van de regels, 30 mm hoog
+regel_m = { hoog_m = 0.030, vlak_m = [0.010, 0.015], rand_m = 0.018 }      # aan weerskanten een strip van 5 mm met een kraal
+eindstijl_m = { a_m = [0.505, 0.555], h_m = [0.030, 1.930], been_m = 0.050, dik_m = 0.007, rond_m = 0.012 }
+middenstijl_m = { a_m = [[-0.029, -0.022], [-0.021, 0.029]], h_m = [0.030, 1.930], been_m = 0.050, dik_m = 0.007 }
+spijl = { a_m = [0.143, 0.267, 0.391], maat_m = 0.020, onder_m = 0.030, kraag_h_m = [1.920, 1.930], kraag_m = 0.024 }
+kort = { a_m = [0.081, 0.205, 0.329, 0.453], maat_m = 0.020, h_m = [0.830, 1.1105] }
+knop_m = [[0.0085, 0.0145], [0.0085, 0.0185], [0.0150, 0.0265], [0.0115, 0.0325], [0.0, 0.0385]]    # straal, hoogte boven de regel
+punt_m = [[0.0093, 0.030], [0.0093, 0.048], [0.0141, 0.0668], [0.0239, 0.0578], [0.0336, 0.0510], [0.0445, 0.0473], [0.0336, 0.0568], [0.0246, 0.0658], [0.0156, 0.0769], [0.0096, 0.0720], [0.0065, 0.0660], [0.0012, 0.1240]]      # halve omtrek van de speerpunt boven de regel
+top_m = [[0.0246, 0.055], [0.0190, 0.063], [0.0185, 0.0703], [0.0214, 0.0785], [0.0277, 0.0845], [0.0357, 0.0863], [0.0460, 0.0848], [0.0414, 0.0916], [0.0362, 0.1010], [0.0354, 0.1101], [0.0374, 0.1221], [0.0426, 0.1320], [0.0493, 0.1385], [0.0420, 0.1400], [0.0334, 0.1385], [0.0231, 0.1325], [0.0160, 0.1249], [0.0184, 0.1205], [0.0168, 0.1167], [0.0127, 0.1150], [0.0082, 0.1172], [0.0069, 0.1207], [0.0087, 0.1265], [0.0164, 0.1371], [0.0093, 0.1489], [0.0041, 0.1647], [0.0018, 0.1795]]      # halve omtrek van het ornament op de middenstijl
+top_dik_m = 0.025
+schoor = { lijn_m = [[[0.501, 1.700], [0.501, 1.657], [0.033, 1.147], [0.033, 1.100]], [[0.033, 0.850], [0.033, 0.805], [0.501, 0.293], [0.501, 0.250]]], dik_m = 0.008, diep_m = 0.036 }
+haak = { hart_m = 1.800, lijn_m = [[0.0025, 0.0], [0.0025, 0.0245], [0.0125, 0.0290], [0.0200, 0.0344], [0.0330, 0.0456], [0.0410, 0.0542]], dik_m = 0.005, diep_m = 0.015 }      # vanaf de zijkant van de spijl
+zigzag = { h_m = [0.220, 0.1915, 0.107, 0.080], dik_m = 0.006, diep_m = 0.015 }
+slot = { a_m = [-0.153, 0.215], h_m = [0.855, 1.095], regel_vanaf_m = 0.133 }
+grendel = { a_m = [-0.176, 0.238], h_m = 1.000, dik_m = 0.023, c_m = 0.037, beugel_m = [0.004, 0.025, 0.0555, 0.010], geleider_a_m = -0.0817, oog_h_m = 0.0315, hengsel_m = [0.059, 0.0795, 0.120] }
+sleutelgat_m = [0.1127, 0.910]
+scharnier = { h_m = [1.780, 0.130], a_m = 0.573, pen_m = 0.0115, hoog_m = 0.040 }
+slot_klink_h_m = [0.040, 0.1025, 0.205]                    # onder de bovenste regel, langs de rand van de slotplaten
+klink_m = 0.006                    # straal van de kop van een klinkbout
+
+[bouwdeel.tunnel.raam]             # gegoten ijzeren glasraam in de tussenmuur: 959-3224-1 scan 04, plaats uit 3220 MM
+buiten_m = [21.01, 23.02, -1.89, -0.41]
+glas_m = [21.214, 22.826, -1.755, -0.612]          # 1612 x 1143 mm
+terug_m = 0.12
+veld_m = 0.403
+hoogten = [0.0, 0.165, 0.326, 0.487, 0.656, 0.823, 0.995]
+roede_m = [0.030, 0.030]
+rand_m = 0.045
+
+[[bouwdeel.tunnel.muurraam]]       # raam in de perronmuur boven de tunnel: 959-3195 en de stippellijnen op 3220 MM
+x_m = [-0.525, 4.525]
+raam_m = [2.525, 2.525]
+
+[[bouwdeel.tunnel.muurraam]]
+x_m = [5.475, 12.025]
+raam_m = [2.525, 1.50, 2.525]
+
+[bouwdeel.tunnel.licht]            # 959-3195, doorsnede CD (1:5) en aanzicht (1:10); plaats uit 3220 MM. [y, hoogte] boven peil
+raam_y_m = 37.107                  # achterkant van het raam
+raam_h_m = [0.084, 0.629]          # 545 mm hoog
+ruit_h_m = [0.1115, 0.5765]        # 465 mm
+marge_m = [0.0855, 0.0175]         # van de rand van het raam tot de ruit: aan de muur en waar twee ramen tegen elkaar staan
+roede_m = [0.011, 0.358]           # breedte en grootste ruit; de stukken van 2,525 m krijgen 7 ruiten van 337 mm, dat van 1,50 m 4 van 358
+rand_m = [0.020, 0.012, 0.030]     # breedte van de kraal om de ruit, dikte van de plaat, dikte bij de kraal
+pen_m = { breed_m = 0.076, laag_m = 0.025, marge_m = [0.175, 0.150], stap_m = 0.710 }      # nokken onder het raam, in de dorpel; marge aan de muur en bij het volgende raam
+ligger_m = [[37.306, 0.775], [37.306, 0.715], [37.263, 0.715], [37.263, 0.655], [37.137, 0.655], [37.124, 0.640], [37.120, 0.615], [37.107, 0.615], [37.107, 0.595], [37.040, 0.595], [37.040, 0.605], [37.097, 0.605], [37.097, 0.765], [37.040, 0.765], [37.040, 0.775]]      # gegoten ligger met de sprongen van het metselwerk, erachter een U-ijzer
+dorpel_m = [[37.228, 0.009], [37.120, 0.059], [37.103, 0.059], [37.074, 0.0795], [36.967, -0.030], [36.660, -0.350]]      # van de voorkant van de muur over de rug naar de lichtschacht
+dorpel_onder_m = -0.120
+achter_y_m = 36.66
+
+[bouwdeel.tunnel.lift]             # 3217: "Opening lift"; het plateau op vloerhoogte is een aanname (C)
+x_m = [5.50, 11.93]
+y_m = [18.95, 20.80]
+h_m = 1.13
+plank_m = 0.22
+
+[bouwdeel.tunnel.leuning]          # 959-3200: houten leuning op een strip; [dwars, hoogte onder de bovenkant]
+hout_m = [
+  [0.011, 0.0], [0.0225, 0.003], [0.030, 0.009], [0.033, 0.017], [0.0315, 0.023], [0.0215, 0.0375], [0.0195, 0.044], [0.0235, 0.051],
+  [0.033, 0.055], [0.033, 0.0625], [0.0273, 0.070], [0.0125, 0.070],
+]
+strip_m = [0.0125, 0.063, 0.073]   # halve breedte, bovenkant en onderkant
+steun_m = 0.75                     # ijzeren steunen met een rozet
+steun_dik_m = 0.007
+rozet_m = 0.032
+stijltje_m = 0.010                 # straal
+
+# Leuningen langs de trappen: [x, y, bovenkant]. Hoogte: 3220 LL en FF. Afstand tot de muur: op de plattegrond van 3219
+# liggen ze 0,15-0,16 m (trap) en 0,10 m (zijtrap) buiten de rand van de dekplaat; F65728 en HUA 154648 bevestigen dat bij de trap.
+# stijlen_m: stijltjes tussen de leuning en de zijkant van de dekplaat, waar plaat_m ligt.
+[[bouwdeel.tunnel.leuning.lijn]]   # trap, langs de muur tussen helling en trap
+punten_m = [
+  [-7.27, 23.24, 2.34], [-7.27, 23.195, 2.34], [-7.255, 23.118, 2.34], [-7.211, 23.054, 2.34],
+  [-7.147, 23.01, 2.34], [-7.07, 22.995, 2.328], [-6.96, 22.995, 2.27], [-6.82, 22.995, 2.07],
+  [-6.71, 22.995, 1.89], [-6.57, 22.995, 1.735], [-6.45, 22.995, 1.645], [-4.3, 22.995, 0.395],
+  [-4.15, 22.995, 0.365], [-2.61, 22.995, 0.365], [-2.46, 22.995, 0.3], [0.24, 22.995, -1.178],
+  [0.37, 22.995, -1.275], [0.45, 22.995, -1.41], [0.49, 22.995, -1.57], [0.5, 22.995, -1.9],
+]
+wand_y_m = 23.19
+steunen_m = [-5.30, -4.41, -4.02, -2.81, -2.37, -1.50, -0.64, 0.195]        # 3220 LL
+stijlen_m = [-7.06, -6.75, -6.42, -6.06]
+plaat_m = 23.16
+
+[[bouwdeel.tunnel.leuning.lijn]]   # trap, landkant: begint aan het einde van het hek en draait om de eindstijl
+punten_m = [
+  [-6.95, 18.83, 2.34], [-7.039, 18.854, 2.34], [-7.104, 18.919, 2.34], [-7.128, 19.008, 2.34],
+  [-7.104, 19.096, 2.34], [-7.039, 19.161, 2.315], [-6.95, 19.185, 2.265], [-6.82, 19.185, 2.07],
+  [-6.71, 19.185, 1.89], [-6.57, 19.185, 1.735], [-6.45, 19.185, 1.645], [-4.3, 19.185, 0.395],
+  [-4.15, 19.185, 0.365], [-2.61, 19.185, 0.365], [-2.46, 19.185, 0.3], [0.24, 19.185, -1.178],
+  [0.37, 19.185, -1.275], [0.45, 19.185, -1.41], [0.49, 19.185, -1.57], [0.5, 19.185, -1.9],
+]
+wand_y_m = 18.99
+steunen_m = [-5.30, -4.41, -4.02, -2.81, -2.37, -1.50, -0.64, 0.195]
+stijlen_m = [-6.75, -6.42, -6.06]
+plaat_m = 19.03
+eindstijl_m = [-7.08, 19.12]                # de stijl onder de bocht: HUA 154648
+
+[[bouwdeel.tunnel.leuning.lijn]]   # zijtrap (3220 FF), zuid
+punten_m = [
+  [-28.35, 21.33, 2.34], [-28.33, 21.254, 2.34], [-28.274, 21.198, 2.34], [-28.198, 21.177, 2.34],
+  [-28.121, 21.198, 2.34], [-28.065, 21.254, 2.34], [-28.045, 21.36, 2.335], [-28.045, 21.41, 2.305],
+  [-28.045, 21.49, 2.25], [-28.045, 21.56, 2.15], [-28.045, 21.61, 2.04], [-28.045, 21.68, 1.92],
+  [-28.045, 21.78, 1.81], [-28.045, 21.88, 1.725], [-28.045, 23.92, 0.58], [-28.045, 23.97, 0.535],
+  [-28.045, 23.985, 0.475],
+]
+wand_x_m = -28.166
+steunen_m = [22.98, 23.62]
+stijlen_m = [21.71, 22.06, 22.42]
+plaat_m = -28.14
+
+[[bouwdeel.tunnel.leuning.lijn]]   # zijtrap, noord
+punten_m = [
+  [-24.98, 21.33, 2.34], [-25.001, 21.251, 2.34], [-25.059, 21.194, 2.34], [-25.138, 21.172, 2.34],
+  [-25.216, 21.194, 2.34], [-25.274, 21.251, 2.34], [-25.295, 21.36, 2.335], [-25.295, 21.41, 2.305],
+  [-25.295, 21.49, 2.25], [-25.295, 21.56, 2.15], [-25.295, 21.61, 2.04], [-25.295, 21.68, 1.92],
+  [-25.295, 21.78, 1.81], [-25.295, 21.88, 1.725], [-25.295, 23.92, 0.58], [-25.295, 23.97, 0.535],
+  [-25.295, 23.985, 0.475],
+]
+wand_x_m = -25.166
+steunen_m = [22.98, 23.62]
+stijlen_m = [21.71, 22.06, 22.42]
+plaat_m = -25.20
+
+[bouwdeel.tunnel.hek]              # 959-3200, ware grootte
+hoogte_m = 1.12
+leuning_m = 0.073
+regel_m = [[0.200, 0.230], [0.930, 0.960]]        # onder de bovenkant
+regel_dik_m = 0.008
+regel_dwars_m = 0.0125             # de strippen zitten aan weerskanten van de stijl
+stijl_m = 0.025
+strip_m = [0.005, 0.025]           # dikte en breedte van de strippen
+beugel_h_m = [0.355, 0.805]        # rechthoek van 450 mm
+ring_m = [0.1125, 0.1175, 0.580]   # stralen, hart
+ruimte_m = 0.105                   # van de stijl tot de beugel
+oor_m = 0.035
+bout_m = 0.0065                    # straal van de kop van een klinkbout
+oor_bout_m = 0.015                 # van het eind van een oor tot de bout
+been_m = 0.0375                    # hart van de benen van de gevorkte voet; elk been is 20 mm dik
+vork_buiten_m = [[0.0125, 0.140], [0.0145, 0.127], [0.0195, 0.116], [0.0405, 0.083], [0.0455, 0.072], [0.0475, 0.060], [0.0475, 0.008]]    # [dwars, hoogte]
+vork_binnen_m = [[0.0275, 0.008], [0.0275, 0.060], [0.0265, 0.070], [0.0225, 0.078], [0.005, 0.1025], [0.0, 0.1055]]
+voetplaat_m = [0.0175, 0.016, 0.008]
+vak_stap_m = 0.002                  # vakken die minder dan dit schelen delen een vorm
+oor_kolom_m = 0.020                # dikte van de oren aan de kolom waar het hek aan vastzit: 3219 DD, 3220 LL
+kolom_m = 0.198                    # het hek stopt tegen de ribben van de kolom
+hoek_m = 0.20                      # straal van de bocht in de leuning (3219)
+eindstijl = { stijl_m = 0.040, been_m = 0.055, schoor_m = [0.62, 0.21], schoor_dik_m = 0.030, overstek_m = 0.11 }      # F65728: dikkere stijl met een schoor naar de kop van de dekplaat
+
+# vakken: het aantal vakken op elk recht stuk, geteld op 3219 (AB, BA) en 3220 (FF, HH, LL, MM); ze zijn 0,34 tot 0,37 m breed
+[[bouwdeel.tunnel.hek.lijn]]       # kolomkant, van het begin van de helling tot de overdekking
+punten_m = [[-41.06, 28.42], [-15.03, 28.42]]
+vakken = [17, 28, 28]
+kolom_x_m = [-35.0, -25.0]
+begin = "schoor"
+eind = "kolom"
+
+[[bouwdeel.tunnel.hek.lijn]]       # dwars op de helling, landkant en om de hoek langs de zijtrap
+punten_m = [[-15.03, 28.42], [-15.03, 23.90], [-24.98, 23.90], [-24.98, 21.33]]
+vakken = [12, 29, 7]
+begin = "kolom"
+eind = "leuning"
+
+[[bouwdeel.tunnel.hek.lijn]]       # landkant, zuidelijk deel, en langs de zijtrap
+punten_m = [[-41.06, 23.90], [-28.35, 23.90], [-28.35, 21.33]]
+vakken = [37, 7]
+begin = "schoor"
+eind = "leuning"
+
+[[bouwdeel.tunnel.hek.lijn]]       # om de trap en de open bak van de tunnel
+punten_m = [[-7.27, 23.24], [-7.27, 28.42], [4.67, 28.42], [4.67, 18.83], [-6.95, 18.83]]
+vakken = [15, 6, 28, 28, 34]
+kolom_x_m = [-5.0]
+begin = "leuning"
+eind = "leuning"
+
+[bouwdeel.middenperron]            # C5, #35: vloer, randen en openingen van het middenperron; de kap staat bij de kappen
+bronnen = ["HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3221", "HUA 959-3199", "HUA 959-3200", "HUA 959-3195", "HUA 959-3348-1"]
+methode = """
+Ligging en omtrek: gemeten op 959-3216, 3217 en 3218 (1:200), op 0,03 tot 0,05 m; de schuine zuidkant per voeg van de kantsteen.
+Openingen, dekplaten, trappen, hekken en leuningen: 959-3199 (1:40), met zijn maatcijfers. Op dat blad staat alles rechts van het
+trapgat 1,04 m te ver; de tekenaar schreef erbij dat de lijn bij het overtrekken moet worden verschoven. De verschoven plaats klopt
+met 3217. Hoogten: 3221 (+1,00 in het midden, +0,895 aan de rand, tonrond), 3348-1 scan 02 (+0,93 bij de kolommen) en 3217 (+0,295,
+÷0,50, ÷0,763, ÷1,645, ÷2,00, ÷2,70 en ÷3,585). De 26 treden van 0,1763 m samen zijn 4,585 m, precies van +1,00 naar ÷3,585.
+Aanname (C): de bestrating, de bovenkant van de dekplaten (0,07 m boven de vloer, zoals op het hoofdperron), de plafonds en de
+tegels in de gang, de hoogte van de doorgang naar de tunnel, en het stuk van de helling tussen ÷2,00 en ÷3,585.
+"""
+betrouwbaarheid = "B"
+steen_standaard = "keper"
+voet_z_m = -0.30                   # onderkant van de vloerranden om de gebouwtjes
+# Dwarssneden [x, [y, hoogte], ...], waartussen de vloer recht loopt. Boven aan de trappen ligt de vloer vlak op +1,00 (C).
+dwars_m = [
+  [-146.25, [49.93, 0.895], [51.20, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+  [-12.0, [49.93, 0.895], [51.20, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+  [-8.27, [49.93, 0.895], [51.20, 0.93], [53.00, 0.968], [54.50, 1.00], [56.00, 1.00], [57.50, 1.00], [59.00, 1.00], [60.50, 1.00], [62.00, 0.968], [63.80, 0.93], [65.07, 0.895]],
+  [4.745, [49.93, 0.895], [51.20, 0.93], [53.00, 0.968], [54.50, 1.00], [56.00, 1.00], [57.50, 1.00], [59.00, 1.00], [60.50, 1.00], [62.00, 0.968], [63.80, 0.93], [65.07, 0.895]],
+  [12.0, [49.93, 0.895], [51.20, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+  [185.75, [49.93, 0.895], [51.20, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+]
+# Openingen in de vloer [x0, x1, y0, y1]: tot de buitenkant van de dekplaten, en onder de gebouwtjes tot in de muur
+gat_m = [
+  [-57.79, -33.60, 55.88, 60.12], [-33.60, -25.00, 54.65, 60.35],                # zuidelijke toegang, wachtverblijf 1e en 2e klasse
+  [-22.46, -19.47, 55.88, 60.12],                                              # zuidelijke lichtopening
+  [-17.04, -8.42, 54.65, 60.35],                                               # wachtverblijf 3e klasse
+  [-8.42, -4.245, 54.41, 59.75], [-4.245, -3.85, 54.41, 60.51],                # trapgat
+  [-3.85, -0.97, 54.82, 60.50], [-0.97, -0.59, 54.82, 60.50],
+  [-0.59, 4.745, 55.88, 60.12],                                                # middelste lichtopening
+  [5.41, 11.91, 54.27, 55.88],                                                 # lift
+  [14.85, 19.34, 54.70, 60.30], [19.34, 23.30, 55.88, 60.12],                  # seinhuis P, noordelijke lichtopening
+  [24.98, 33.90, 54.65, 60.35],                                                # privaatgebouw
+  [35.55, 61.53, 55.88, 60.12],                                                # noordelijke toegang
+]
+
+[[bouwdeel.middenperron.rand]]     # spoorkant (spoor 4)
+x_m = [-167.25, 185.75]
+y_m = 65.47
+kant = 1
+h_m = [0.895, 0.895]
+steen_m = 2.50
+voeg_x_m = -166.25
+tong = 1
+rond_m = [0.10, 0.10]
+
+[[bouwdeel.middenperron.rand]]     # landkant (spoor 3); in het zuiden buigt hij mee met het spoor
+x_m = [-167.25, 185.75]
+y_m = [[-167.25, 50.18], [-166.25, 50.13], [-163.75, 50.017], [-161.25, 49.914], [-158.75, 49.838], [-156.25, 49.753], [-153.75, 49.684], [-151.25, 49.632], [-148.75, 49.57], [-146.25, 49.53], [185.75, 49.53]]
+kant = -1
+h_m = [0.895, 0.895]
+steen_m = 2.50
+voeg_x_m = -166.25
+tong = 1
+rond_m = [0.10, 0.10]
+raam_x_m = [[-0.525, 4.525], [5.475, 12.025]]       # 959-3195: van elk raam zijn er twee, het tweede zit hier (C)
+
+[[bouwdeel.middenperron.rand]]     # zuidelijke helling, spoorkant
+x_m = [-175.25, -167.25]
+y_m = 65.38
+kant = 1
+h_m = [0.37, 0.895]
+steen_m = 2.00
+voeg_x_m = -173.25
+tong = -1
+rond_m = [0.0, 0.0]
+
+[[bouwdeel.middenperron.rand]]     # zuidelijke helling, landkant
+x_m = [-175.25, -167.25]
+y_m = [[-175.25, 51.02], [-167.25, 50.27]]
+kant = -1
+h_m = [0.37, 0.895]
+steen_m = 2.00
+voeg_x_m = -173.25
+tong = -1
+rond_m = [0.0, 0.0]
+
+[[bouwdeel.middenperron.rand]]     # noordelijke helling, spoorkant
+x_m = [185.75, 193.75]
+y_m = 65.38
+kant = 1
+h_m = [0.895, 0.37]
+steen_m = 2.00
+voeg_x_m = 187.75
+tong = 1
+rond_m = [0.0, 0.0]
+
+[[bouwdeel.middenperron.rand]]     # noordelijke helling, landkant
+x_m = [185.75, 193.75]
+y_m = 49.62
+kant = -1
+h_m = [0.895, 0.37]
+steen_m = 2.00
+voeg_x_m = 187.75
+tong = 1
+rond_m = [0.0, 0.0]
+
+[[bouwdeel.middenperron.rollaag]]  # zuidkop, spoorkant
+x_m = [-201.75, -175.25]
+y_m = 65.59
+kant = 1
+h_m = [0.37, 0.37]
+breed_m = 0.40
+delen = [{ x_m = [-201.35, -175.60], mat = "rollaag" }, { x_m = [-175.60, -175.25], mat = "hardsteen", breed_m = 0.61, rond_m = [0.0, 0.15] }]
+
+[[bouwdeel.middenperron.rollaag]]  # zuidkop, schuine landkant met de afrit naar het overpad
+x_m = [-201.75, -175.25]
+y_m = [[-201.75, 53.50], [-178.0, 51.18], [-175.25, 50.95]]
+kant = -1
+h_m = [0.37, 0.37]
+breed_m = 0.40
+delen = [
+  { x_m = [-201.35, -188.45], mat = "rollaag" }, { x_m = [-188.45, -188.15], mat = "hardsteen" },
+  { x_m = [-188.15, -186.95], mat = "rollaag", h_m = [0.37, 0.0] }, { x_m = [-186.95, -180.90], mat = "rollaag", h_m = [0.0, 0.0] },
+  { x_m = [-180.90, -179.45], mat = "rollaag", h_m = [0.0, 0.37] }, { x_m = [-179.45, -179.15], mat = "hardsteen" },
+  { x_m = [-179.15, -178.0], mat = "rollaag" }, { x_m = [-178.0, -175.60], mat = "rollaag" },
+  { x_m = [-175.60, -175.25], mat = "hardsteen", breed_m = 0.61, rond_m = [0.0, 0.15] },
+]
+
+[[bouwdeel.middenperron.rollaag]]  # zuidkop, dwars: blokken op de hoeken en 1 m daarvandaan
+x_m = [53.48, 65.59]               # hier in y
+dwars_x_m = -201.75
+kant = -1
+h_m = [0.37, 0.37]
+breed_m = 0.40
+delen = [
+  { x_m = [53.48, 53.88], mat = "hardsteen", rond_m = [0.10, 0.0] }, { x_m = [53.88, 54.40], mat = "rollaag" }, { x_m = [54.40, 54.70], mat = "hardsteen" },
+  { x_m = [54.70, 64.30], mat = "rollaag" }, { x_m = [64.30, 64.60], mat = "hardsteen" }, { x_m = [64.60, 65.19], mat = "rollaag" },
+  { x_m = [65.19, 65.59], mat = "hardsteen", rond_m = [0.0, 0.10] },
+]
+
+[[bouwdeel.middenperron.rollaag]]  # noordkop, spoorkant
+x_m = [193.75, 223.75]
+y_m = 65.59
+kant = 1
+h_m = [0.37, 0.37]
+breed_m = 0.40
+delen = [{ x_m = [193.75, 194.10], mat = "hardsteen", breed_m = 0.61, rond_m = [0.15, 0.0] }, { x_m = [194.10, 223.35], mat = "rollaag" }]
+
+[[bouwdeel.middenperron.rollaag]]  # noordkop, landkant met de afrit
+x_m = [193.75, 223.75]
+y_m = 49.41
+kant = -1
+h_m = [0.37, 0.37]
+breed_m = 0.40
+delen = [
+  { x_m = [193.75, 194.10], mat = "hardsteen", breed_m = 0.61, rond_m = [0.15, 0.0] }, { x_m = [194.10, 208.80], mat = "rollaag" },
+  { x_m = [208.80, 209.10], mat = "hardsteen" }, { x_m = [209.10, 210.66], mat = "rollaag", h_m = [0.37, 0.0] },
+  { x_m = [210.66, 216.82], mat = "rollaag", h_m = [0.0, 0.0] }, { x_m = [216.82, 218.30], mat = "rollaag", h_m = [0.0, 0.37] },
+  { x_m = [218.30, 218.60], mat = "hardsteen" }, { x_m = [218.60, 223.35], mat = "rollaag" },
+]
+
+[[bouwdeel.middenperron.rollaag]]  # noordkop, dwars
+x_m = [49.41, 65.59]
+dwars_x_m = 223.75
+kant = 1
+h_m = [0.37, 0.37]
+breed_m = 0.40
+delen = [
+  { x_m = [49.41, 49.81], mat = "hardsteen", rond_m = [0.10, 0.0] }, { x_m = [49.81, 50.40], mat = "rollaag" }, { x_m = [50.40, 50.70], mat = "hardsteen" },
+  { x_m = [50.70, 64.30], mat = "rollaag" }, { x_m = [64.30, 64.60], mat = "hardsteen" }, { x_m = [64.60, 65.19], mat = "rollaag" },
+  { x_m = [65.19, 65.59], mat = "hardsteen", rond_m = [0.0, 0.10] },
+]
+
+[[bouwdeel.middenperron.vloer]]    # zuidelijk deel, met de schuine landkant
+sneden_m = [
+  [-167.25, [50.58, 0.895], [51.55, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+  [-163.75, [50.417, 0.895], [51.45, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+  [-161.25, [50.314, 0.895], [51.40, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+  [-156.25, [50.153, 0.895], [51.30, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+  [-151.25, [50.032, 0.895], [51.25, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+  [-146.25, [49.93, 0.895], [51.20, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [65.07, 0.895]],
+]
+
+[[bouwdeel.middenperron.vloer]]    # zuidelijke helling, 8,00 m
+sneden_m = [
+  [-175.25, [51.42, 0.37], [64.98, 0.37]],
+  [-167.25, [50.67, 0.895], [51.55, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [64.98, 0.895]],
+]
+
+[[bouwdeel.middenperron.vloer]]    # tussen de hoekblokken
+sneden_m = [[-175.60, [51.589, 0.37], [64.98, 0.37]], [-175.25, [51.56, 0.37], [64.98, 0.37]]]
+
+[[bouwdeel.middenperron.vloer]]    # noordelijke helling
+sneden_m = [
+  [185.75, [50.02, 0.895], [51.20, 0.93], [53.00, 0.963], [54.50, 0.984], [56.00, 0.996], [57.50, 1.00], [59.00, 0.996], [60.50, 0.984], [62.00, 0.963], [63.80, 0.93], [64.98, 0.895]],
+  [193.75, [50.02, 0.37], [64.98, 0.37]],
+]
+
+[[bouwdeel.middenperron.vloer]]
+sneden_m = [[193.75, [50.02, 0.37], [64.98, 0.37]], [194.10, [50.02, 0.37], [64.98, 0.37]]]
+
+# De lage koppen op +0,37 en de afritten naar de overpaden: vlakken [x, y, hoogte]. In de zuidkop ligt de afrit in de schuine rand.
+[bouwdeel.middenperron.koppen]
+vlak_m = [
+  [[-201.35, 53.861, 0.37], [-188.07, 52.564, 0.37], [-188.07, 54.42, 0.37], [-179.13, 53.55, 0.37], [-179.13, 51.69, 0.37], [-178.0, 51.58, 0.37], [-175.60, 51.379, 0.37], [-175.60, 65.19, 0.37], [-201.35, 65.19, 0.37]],
+  [[-186.95, 52.454, 0.0], [-180.90, 51.863, 0.0], [-179.13, 53.55, 0.37], [-188.07, 54.42, 0.37]],
+  [[-188.07, 52.564, 0.37], [-186.95, 52.454, 0.0], [-188.07, 54.42, 0.37]],
+  [[-180.90, 51.863, 0.0], [-179.13, 51.69, 0.37], [-179.13, 53.55, 0.37]],
+  [[194.10, 49.81, 0.37], [209.08, 49.81, 0.37], [209.08, 51.40, 0.37], [218.22, 51.40, 0.37], [218.22, 49.81, 0.37], [223.35, 49.81, 0.37], [223.35, 65.19, 0.37], [194.10, 65.19, 0.37]],
+  [[210.66, 49.81, 0.0], [216.82, 49.81, 0.0], [218.22, 51.40, 0.37], [209.08, 51.40, 0.37]],
+  [[209.08, 49.81, 0.37], [210.66, 49.81, 0.0], [209.08, 51.40, 0.37]],
+  [[216.82, 49.81, 0.0], [218.22, 49.81, 0.37], [218.22, 51.40, 0.37]],
+]
+
+# --- de openingen, de trappen en de gang eronder: zelfde bouwstenen en tabellen als [bouwdeel.tunnel] --------------------
+[bouwdeel.middenperron.gang]
+dek_m = 1.07                       # bovenkant van de dekplaten
+begin_m = [-57.79, 61.53]
+y_m = [56.28, 59.72]
+x_m = [-0.50, 4.50]                # de personentunnel komt hier uit
+helling_m = [
+  [-57.75, 1.00], [-45.13, -0.50], [-41.61, -0.50], [-29.13, -2.00], [-25.70, -2.00], [-12.49, -3.585],
+  [16.24, -3.585], [29.44, -2.00], [33.03, -2.00], [45.51, -0.50], [49.06, -0.50], [61.47, 1.00],
+]
+tunnel_m = [[49.53, -3.82], [50.28, -3.82], [51.67, -3.585], [56.28, -3.585]]
+platen_m = [[-57.79, -55.45, -53.30, -51.10], [54.80, 57.00, 59.20, 61.53]]       # gladde platen waar de wand laag is, zoals op 3219 (C)
+plint_stap_m = 1.72
+plint_op_m = 0.23
+# Stukken van de gang: van, tot, bovenkant van het tegelwerk, onderkant van het plafond (0 = open)
+stuk_m = [
+  [-57.79, -33.81, 0.897, 0.0], [-33.81, -22.06, 0.50, 0.65], [-22.06, -19.87, 0.897, 0.0], [-19.87, -8.175, 0.50, 0.65],
+  [-8.175, -0.59, -1.30, -1.15], [-0.59, 4.345, 0.897, 0.0], [4.345, 19.52, 0.50, 0.65], [19.52, 22.90, 0.897, 0.0],
+  [22.90, 35.95, 0.50, 0.65], [35.95, 61.53, 0.897, 0.0],
+]
+balk_m = 0.70                      # afstand van de balken in het plafond
+plint_uit_m = 0.095                # plint langs de trappen, voor het tegelwerk uit (3199, bij C, D en H)
+# Smalle strook langs de gebouwtjes: het tegelwerk staat 0,06 tot 0,08 m voor hun muur (3199) [x0, x1, y0, y1]
+strook_m = [[-33.81, -33.75, 56.28, 59.72], [-8.255, -8.175, 54.41, 60.21], [19.45, 19.52, 56.28, 59.72]]
+latei_m = [-8.21, -5.305, 54.575, 54.80]          # hier loopt de trap onder de dekplaat door
+bordes_m = [[-8.21, -5.305, 54.575, 54.83, -1.645], [-0.93, -0.50, 51.665, 54.575, -3.585]]      # vlakke stukken tussen de trappen [x0, x1, y0, y1, hoogte]
+
+[bouwdeel.middenperron.gang.tunnel]      # het stuk van de personentunnel onder het perron
+y_m = [49.95, 56.28]
+deur_m = [51.665, 54.575, -0.60]    # doorgang naar de trappen: van, tot, bovenkant (C)
+muur_m = 0.40
+onder_m = 0.50
+eerste_m = 50.55
+veld_m = 0.739
+
+[bouwdeel.middenperron.gang.bagage]
+x_m = [5.50, 12.00]
+y_m = [50.24, 55.88]
+lift_x_m = [5.41, 11.91]
+lift_y_m = [54.27, 55.88]
+lift_h_m = 0.98
+eerste_m = 50.55
+veld_m = 0.667
+
+# Trappen. langs: de richting waarin hij daalt; trede_m: [neus, bovenkant]; dwars_m: van en tot op de andere as; begin_m: achterkant
+# van de bovenste trede; onder_m: de vloer waar hij op uitkomt.
+[[bouwdeel.middenperron.gang.trap]]      # van het perron, spoorkant
+langs = "-y"
+trede_m = [[60.21, 1.00], [59.91, 0.8237], [59.61, 0.6473], [59.30, 0.471]]
+begin_m = 60.50
+onder_m = 0.295
+dwars_m = [-3.85, -0.97]
+
+[[bouwdeel.middenperron.gang.trap]]      # van het perron, landkant
+langs = "+y"
+trede_m = [[55.142, 1.00], [55.434, 0.8237], [55.747, 0.6473], [56.04, 0.471]]
+begin_m = 54.82
+onder_m = 0.295
+dwars_m = [-3.85, -0.97]
+
+[[bouwdeel.middenperron.gang.trap]]      # middelste bordes en de trap naar het zuiden
+langs = "-x"
+trede_m = [[-3.803, 0.295], [-4.103, 0.1187], [-4.412, -0.0577], [-4.720, -0.234], [-5.030, -0.4103], [-5.341, -0.5867]]
+begin_m = -0.97
+onder_m = -0.763
+dwars_m = [56.01, 59.34]
+
+[[bouwdeel.middenperron.gang.trap]]      # bordes aan het gebouw en de trap naar de landkant
+langs = "-y"
+trede_m = [[56.05, -0.763], [55.742, -0.9393], [55.441, -1.1157], [55.145, -1.292], [54.841, -1.4683]]
+begin_m = 59.34
+onder_m = -1.645
+dwars_m = [-8.21, -5.305]
+
+[[bouwdeel.middenperron.gang.trap]]      # onder het perron door naar het noorden
+langs = "+x"
+trede_m = [[-5.345, -1.645], [-5.04, -1.8208], [-4.73, -1.9967], [-4.42, -2.1725], [-4.11, -2.3483], [-3.82, -2.5242]]
+begin_m = -8.21
+onder_m = -2.70
+dwars_m = [51.665, 54.575]
+
+[[bouwdeel.middenperron.gang.trap]]      # laatste vijf treden, tot in de personentunnel
+langs = "+x"
+trede_m = [[-2.10, -2.70], [-1.80, -2.877], [-1.50, -3.054], [-1.20, -3.231], [-0.90, -3.408]]
+begin_m = -3.85
+onder_m = -3.585
+dwars_m = [51.665, 54.575]
+
+# Wanden langs de trappen. vloer_m: de lijn over de neuzen; boven_m: bovenkant van het tegelwerk
+[[bouwdeel.middenperron.gang.trapwand]]  # G op 3199: spoorkant van de trap naar het zuiden
+langs = "x"
+op_m = 59.34
+kant = -1
+vloer_m = [[-8.21, -0.763], [-5.649, -0.763], [-3.85, 0.268]]
+boven_m = 0.897
+
+[[bouwdeel.middenperron.gang.trapwand]]  # F: naast de trap aan de spoorkant
+langs = "y"
+op_m = -3.85
+kant = 1
+vloer_m = [[59.34, 0.494], [60.21, 1.00], [60.50, 1.00]]
+boven_m = 0.897
+
+[[bouwdeel.middenperron.gang.trapwand]]  # A: het blok, kant van de trap aan de landkant
+langs = "y"
+op_m = -3.85
+kant = 1
+vloer_m = [[54.82, 1.00], [55.142, 1.00], [56.01, 0.495]]
+boven_m = 0.897
+
+[[bouwdeel.middenperron.gang.trapwand]]  # B: het blok, kant van het bordes
+langs = "x"
+op_m = 56.01
+kant = 1
+vloer_m = [[-5.305, -0.566], [-3.85, 0.268]]
+boven_m = 0.897
+
+[[bouwdeel.middenperron.gang.trapwand]]  # C: het blok, kant van het gebouw
+langs = "y"
+op_m = -5.305
+kant = -1
+vloer_m = [[54.575, -1.623], [56.01, -0.786]]
+boven_m = 0.897
+
+[[bouwdeel.middenperron.gang.trapwand]]  # tussenmuur, onder het hek E
+langs = "y"
+op_m = -0.97
+kant = -1
+vloer_m = [[54.82, 1.00], [55.142, 1.00], [56.343, 0.295], [58.997, 0.295], [60.21, 1.00], [60.50, 1.00]]
+boven_m = 0.897
+
+[[bouwdeel.middenperron.gang.trapwand]]  # H: onder de gevel van het wachtverblijf
+langs = "y"
+op_m = -8.21
+kant = 1
+plint_uit_m = 0.11
+vloer_m = [[54.80, -1.492], [56.05, -0.763], [59.34, -0.763]]
+boven_m = 0.897
+
+[[bouwdeel.middenperron.gang.trapwand]]
+langs = "y"
+op_m = -8.21
+kant = 1
+plint_uit_m = 0.11
+vloer_m = [[51.665, -1.645], [54.538, -1.645], [54.80, -1.492]]
+boven_m = 0.65
+
+[[bouwdeel.middenperron.gang.trapwand]]  # I: onder het perron
+langs = "x"
+op_m = 51.665
+kant = 1
+vloer_m = [[-8.21, -1.645], [-5.345, -1.645], [-3.515, -2.70], [-2.10, -2.70], [-0.60, -3.585], [-0.50, -3.585]]
+boven_m = 0.65
+
+[[bouwdeel.middenperron.gang.trapwand]]  # D
+langs = "x"
+op_m = 54.575
+kant = -1
+vloer_m = [[-5.345, -1.645], [-3.515, -2.70], [-2.10, -2.70], [-0.60, -3.585], [-0.50, -3.585]]
+boven_m = 0.65
+
+# Dekplaten (3199), met hun voegen. Het hek staat in het midden.
+[[bouwdeel.middenperron.gang.dekplaat]]  # zuidelijke toegang
+langs = "x"
+lijn_m = [[-57.79, 1.07], [-33.75, 1.07]]
+dwars_m = [55.88, 56.28]
+kop = "a"
+voeg_m = [-55.429, -53.028, -50.627, -48.226, -45.825, -43.424, -41.023, -38.622, -36.221]
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "x"
+lijn_m = [[-57.79, 1.07], [-33.75, 1.07]]
+dwars_m = [59.72, 60.12]
+kop = "a"
+voeg_m = [-55.429, -53.028, -50.627, -48.226, -45.825, -43.424, -41.023, -38.622, -36.221]
+
+[[bouwdeel.middenperron.gang.dekplaat]]  # zuidelijke lichtopening: de kopstukken lopen door van hoek tot hoek
+langs = "x"
+lijn_m = [[-22.46, 1.07], [-19.47, 1.07]]
+dwars_m = [55.88, 56.28]
+kop = "ab"
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "x"
+lijn_m = [[-22.46, 1.07], [-19.47, 1.07]]
+dwars_m = [59.72, 60.12]
+kop = "ab"
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "y"
+lijn_m = [[56.28, 1.07], [59.72, 1.07]]
+dwars_m = [-22.46, -22.06]
+in = "ab"
+voeg_m = [58.00]
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "y"
+lijn_m = [[56.28, 1.07], [59.72, 1.07]]
+dwars_m = [-19.87, -19.47]
+in = "ab"
+voeg_m = [58.00]
+
+[[bouwdeel.middenperron.gang.dekplaat]]  # trapgat, spoorkant
+langs = "x"
+lijn_m = [[-8.175, 1.07], [-4.245, 1.07]]
+dwars_m = [59.34, 59.75]
+in = "b"
+voeg_m = [-6.235]
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "y"
+lijn_m = [[59.34, 1.07], [60.51, 1.07]]
+dwars_m = [-4.245, -3.85]
+kop = "ab"
+voeg_m = [60.20]
+
+[[bouwdeel.middenperron.gang.dekplaat]]  # trapgat, landkant; de trap loopt hier onderdoor
+langs = "x"
+lijn_m = [[-8.175, 1.07], [-5.305, 1.07]]
+dwars_m = [54.41, 54.80]
+in = "b"
+
+[[bouwdeel.middenperron.gang.dekplaat]]  # het blok tussen de twee trappen
+langs = "x"
+lijn_m = [[-5.305, 1.07], [-3.85, 1.07]]
+dwars_m = [54.41, 56.01]
+kop = "ab"
+
+[[bouwdeel.middenperron.gang.dekplaat]]  # tussenmuur
+langs = "y"
+lijn_m = [[54.82, 1.07], [60.50, 1.07]]
+dwars_m = [-0.97, -0.59]
+kop = "ab"
+voeg_m = [55.12, 56.71, 58.61, 60.20]
+
+[[bouwdeel.middenperron.gang.dekplaat]]  # middelste lichtopening
+langs = "x"
+lijn_m = [[-0.59, 1.07], [4.345, 1.07]]
+dwars_m = [55.88, 56.28]
+in = "ab"
+voeg_m = [1.88]
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "x"
+lijn_m = [[-0.59, 1.07], [4.345, 1.07]]
+dwars_m = [59.72, 60.12]
+in = "ab"
+voeg_m = [1.88]
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "y"
+lijn_m = [[55.88, 1.07], [60.12, 1.07]]
+dwars_m = [4.345, 4.745]
+kop = "ab"
+voeg_m = [58.00]
+
+[[bouwdeel.middenperron.gang.dekplaat]]  # noordelijke lichtopening
+langs = "x"
+lijn_m = [[19.45, 1.07], [22.90, 1.07]]
+dwars_m = [55.88, 56.28]
+in = "b"
+voeg_m = [21.23]
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "x"
+lijn_m = [[19.45, 1.07], [22.90, 1.07]]
+dwars_m = [59.72, 60.12]
+in = "b"
+voeg_m = [21.23]
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "y"
+lijn_m = [[55.88, 1.07], [60.12, 1.07]]
+dwars_m = [22.90, 23.30]
+kop = "ab"
+voeg_m = [58.00]
+
+[[bouwdeel.middenperron.gang.dekplaat]]  # noordelijke toegang
+langs = "x"
+lijn_m = [[35.95, 1.07], [61.53, 1.07]]
+dwars_m = [55.88, 56.28]
+in = "a"
+kop = "b"
+voeg_m = [38.51, 41.07, 43.63, 46.19, 48.75, 51.31, 53.87, 56.43, 58.99]
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "x"
+lijn_m = [[35.95, 1.07], [61.53, 1.07]]
+dwars_m = [59.72, 60.12]
+in = "a"
+kop = "b"
+voeg_m = [38.51, 41.07, 43.63, 46.19, 48.75, 51.31, 53.87, 56.43, 58.99]
+
+[[bouwdeel.middenperron.gang.dekplaat]]
+langs = "y"
+lijn_m = [[55.88, 1.07], [60.12, 1.07]]
+dwars_m = [35.55, 35.95]
+kop = "ab"
+voeg_m = [58.00]
+
+# Hekken naar 3199, met de vorm van 3200 ([bouwdeel.tunnel.hek]). Vakken: 12 x 313, 158 x 320, 156 x 343, 45 x 346,5, 15 x 349,03,
+# 39 x 355, 11 x 363, 2 x 375 en 11 gebogen van 565 mm; samen de recapitulatie van het blad. las: vakken met een las in de regels ("a").
+[[bouwdeel.middenperron.gang.hek]]       # zuidelijke toegang
+punten_m = [[-57.657, 56.08], [-33.75, 56.08]]
+vakken = [69]
+begin = "schoor"
+schoor_uit_m = 0.095
+eind = "muur"
+eind_m = 0.240
+las = [13, 27, 41, 55]
+
+[[bouwdeel.middenperron.gang.hek]]
+punten_m = [[-57.657, 59.92], [-33.75, 59.92]]
+vakken = [69]
+begin = "schoor"
+schoor_uit_m = 0.095
+eind = "muur"
+eind_m = 0.240
+las = [13, 27, 41, 55]
+
+[[bouwdeel.middenperron.gang.hek]]       # zuidelijke lichtopening
+punten_m = [[-21.904, 59.92], [-19.665, 59.92], [-19.665, 56.08], [-22.265, 56.08], [-22.265, 59.92], [-21.904, 59.92]]
+vakken = [6, 1, 9, 1, 6, 1, 9, 1]
+hoek_m = 0.361
+bocht_vak = true
+begin = "dicht"
+eind = "dicht"
+las = [11, 28]
+
+[[bouwdeel.middenperron.gang.hek]]       # trapgat, spoorkant
+punten_m = [[-8.255, 59.55], [-4.055, 59.55], [-4.055, 60.30]]
+vakken = [11, 2]
+hoek_m = 0.06
+begin = "muur"
+begin_m = 0.207
+eind = "trapstijl"
+
+[[bouwdeel.middenperron.gang.hek]]       # trapgat, landkant
+punten_m = [[-8.205, 54.59], [-3.775, 54.59], [-3.775, 54.95]]
+vakken = [11, 1]
+hoek_m = 0.36
+bocht_vak = true
+begin = "muur"
+begin_m = 0.165
+eind = "leuning"
+
+[[bouwdeel.middenperron.gang.hek]]       # E, op de tussenmuur
+punten_m = [[-0.768, 55.04], [-0.768, 60.275]]
+vakken = [15]
+begin = "trapstijl"
+eind = "trapstijl"
+
+[[bouwdeel.middenperron.gang.hek]]       # middelste lichtopening, dwars tegen E
+punten_m = [[-0.768, 59.92], [4.562, 59.92], [4.562, 56.08], [-0.768, 56.08]]
+vakken = [14, 1, 9, 1, 14]
+hoek_m = 0.36
+bocht_vak = true
+begin = "aan"
+eind = "aan"
+las = [19]
+
+[[bouwdeel.middenperron.gang.hek]]       # noordelijke lichtopening
+punten_m = [[19.45, 59.92], [23.10, 59.92], [23.10, 56.08], [19.45, 56.08]]
+vakken = [9, 1, 9, 1, 9]
+hoek_m = 0.36
+bocht_vak = true
+begin = "muur"
+begin_m = 0.203
+eind = "muur"
+eind_m = 0.203
+las = [14]
+
+[[bouwdeel.middenperron.gang.hek]]       # noordelijke toegang
+punten_m = [[61.39, 59.92], [35.75, 59.92], [35.75, 56.08], [61.39, 56.08]]
+vakken = [79, 1, 9, 1, 79]
+hoek_m = 0.36
+bocht_vak = true
+begin = "schoor"
+schoor_uit_m = 0.095
+eind = "schoor"
+las = [15, 30, 45, 60, 75, 84, 93, 108, 123, 138, 153]
+
+# Houten leuningen langs de trappen (3199, letters A tot I): [x, y, bovenkant]. steun_m: [x, y op de leuning, x, y op de wand];
+# stijl_m: stijltjes naar de zijkant van de dekplaat; eindstijl_m: dikke stijl op de bovenste trede. Hoogte boven de neuzen 0,85 (C).
+[[bouwdeel.middenperron.gang.leuning]]   # F en G
+punten_m = [
+  [-4.055, 60.30, 2.19], [-4.029, 60.366, 2.19], [-3.97, 60.392, 2.19], [-3.86, 60.392, 2.19], [-3.801, 60.366, 2.19], [-3.775, 60.30, 2.19],
+  [-3.775, 60.21, 2.15], [-3.775, 60.10, 2.03], [-3.775, 60.00, 1.87], [-3.775, 59.90, 1.73], [-3.775, 59.79, 1.625], [-3.775, 59.33, 1.355],
+  [-3.782, 59.290, 1.30], [-3.80, 59.268, 1.245], [-3.85, 59.265, 1.17], [-3.95, 59.265, 1.08], [-5.30, 59.265, 0.306], [-5.40, 59.265, 0.27],
+]
+steun_m = [[-4.19, 59.265, -4.19, 59.34], [-5.26, 59.265, -5.26, 59.34]]
+stijl_m = [[-3.775, 59.91, -3.85, 59.91], [-3.775, 59.53, -3.85, 59.53]]
+eindstijl_m = [-3.775, 60.31]
+
+[[bouwdeel.middenperron.gang.leuning]]   # E, spoorkant
+punten_m = [
+  [-0.768, 60.275, 2.19], [-0.788, 60.345, 2.19], [-0.85, 60.37, 2.19], [-0.958, 60.37, 2.19], [-1.018, 60.345, 2.19], [-1.038, 60.28, 2.19],
+  [-1.038, 60.21, 2.15], [-1.038, 60.10, 2.03], [-1.038, 60.00, 1.87], [-1.038, 59.90, 1.73], [-1.038, 59.79, 1.625], [-1.038, 59.25, 1.31],
+  [-1.038, 59.17, 1.275], [-1.038, 59.10, 1.265],
+]
+steun_m = []
+stijl_m = [[-1.038, 59.92, -0.97, 59.92], [-1.038, 59.57, -0.97, 59.57], [-1.038, 59.22, -0.97, 59.22]]
+eindstijl_m = [-1.038, 60.29]
+
+[[bouwdeel.middenperron.gang.leuning]]   # E, landkant
+punten_m = [
+  [-0.768, 55.04, 2.19], [-0.788, 54.97, 2.19], [-0.85, 54.945, 2.19], [-0.958, 54.945, 2.19], [-1.018, 54.97, 2.19], [-1.038, 55.035, 2.19],
+  [-1.038, 55.13, 2.15], [-1.038, 55.24, 2.03], [-1.038, 55.34, 1.87], [-1.038, 55.44, 1.73], [-1.038, 55.55, 1.625], [-1.038, 56.09, 1.31],
+  [-1.038, 56.17, 1.275], [-1.038, 56.26, 1.265],
+]
+steun_m = []
+stijl_m = [[-1.038, 55.35, -0.97, 55.35], [-1.038, 55.70, -0.97, 55.70], [-1.038, 56.045, -0.97, 56.045]]
+eindstijl_m = [-1.038, 55.03]
+
+[[bouwdeel.middenperron.gang.leuning]]   # A, B, C en D: van het hek om het blok heen naar de tunnel
+punten_m = [
+  [-3.775, 54.95, 2.19], [-3.775, 55.13, 2.15], [-3.775, 55.24, 2.03], [-3.775, 55.34, 1.87], [-3.775, 55.44, 1.73], [-3.775, 55.55, 1.625],
+  [-3.775, 56.01, 1.355], [-3.782, 56.065, 1.30], [-3.805, 56.088, 1.245], [-3.85, 56.093, 1.14], [-3.95, 56.095, 1.08],
+  [-5.27, 56.095, 0.304], [-5.335, 56.091, 0.24], [-5.361, 56.06, 0.15], [-5.37, 55.99, 0.052], [-5.37, 54.62, -0.747],
+  [-5.361, 54.538, -0.79], [-5.335, 54.509, -0.80], [-5.27, 54.505, -0.838], [-3.55, 54.505, -1.83], [-3.45, 54.505, -1.85], [-2.17, 54.505, -1.85],
+  [-2.07, 54.505, -1.87], [-0.66, 54.505, -2.70], [-0.56, 54.505, -2.735], [-0.47, 54.5052, -2.735], [-0.43, 54.525, -2.735], [-0.42, 54.57, -2.735], [-0.42, 54.79, -2.735],
+]
+steun_m = [
+  [-4.34, 56.095, -4.34, 56.01], [-5.06, 56.095, -5.06, 56.01], [-5.37, 55.696, -5.305, 55.696], [-5.37, 54.735, -5.305, 54.735],
+  [-5.145, 54.505, -5.145, 54.575], [-3.82, 54.505, -3.82, 54.575], [-3.32, 54.505, -3.32, 54.575], [-2.23, 54.505, -2.23, 54.575], [-1.75, 54.505, -1.75, 54.575], [-1.00, 54.505, -1.00, 54.575],
+]
+stijl_m = [[-3.775, 55.51, -3.85, 55.51]]
+
+[[bouwdeel.middenperron.gang.leuning]]   # H, onder de gevel
+punten_m = [[-8.14, 56.33, 0.087], [-8.14, 56.12, 0.087], [-8.14, 55.99, 0.053], [-8.14, 54.60, -0.745], [-8.14, 54.51, -0.79], [-8.14, 54.45, -0.795]]
+steun_m = [[-8.14, 55.99, -8.21, 55.99], [-8.14, 55.29, -8.21, 55.29], [-8.14, 54.63, -8.21, 54.63]]
+stijl_m = []
+
+[[bouwdeel.middenperron.gang.leuning]]   # I, onder het perron
+punten_m = [
+  [-5.55, 51.735, -0.795], [-5.43, 51.735, -0.80], [-5.33, 51.735, -0.818], [-3.55, 51.735, -1.83], [-3.45, 51.735, -1.85], [-2.17, 51.735, -1.85],
+  [-2.07, 51.735, -1.87], [-0.66, 51.735, -2.70], [-0.56, 51.735, -2.735], [-0.47, 51.733, -2.735], [-0.43, 51.715, -2.735], [-0.42, 51.67, -2.735], [-0.42, 51.43, -2.735],
+]
+steun_m = [
+  [-5.33, 51.735, -5.33, 51.665], [-4.28, 51.735, -4.28, 51.665], [-3.65, 51.735, -3.65, 51.665], [-2.57, 51.735, -2.57, 51.665],
+  [-2.08, 51.735, -2.08, 51.665], [-1.06, 51.735, -1.06, 51.665],
+]
+stijl_m = []
+
+[bouwdeel.sporen]
+bronnen = ["HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3221", "HUA 959-3350", "SS-sporenplan 1919", "Gemeente Nijmegen luchtfoto 1936", "HUA beeldbank 809779", "RAN D612"]
+methode = """
+Assen en wissels: gemeten op de drie bladen 1:200, met de kolomharten als paspunten (restfout gemiddeld 0,03-0,05 m), en
+gelijkgezet met de maatcijfers 1,58, 4,50 en 4,00. Bovenkant spoorstaaf = peil (3221). Hoek van de wissels 1:9 (3217 gemeten,
+3350 schrijft 1:9). Lengte van de bogen: het streepje voor elk wissel (begin) ligt op 12,65 m van het wiskundige punt en de
+lantaarn bij de tongen op 11,4 m; de arcering (tot en met het puntstuk) eindigt op 14,4 m. Met een raaklengte van 13,1 m liggen de
+tongen op 11,4 m en het hart van het puntstuk op 13,6 m (B). Bij de twee wissels in spoor 3 liggen lantaarn en streepje 0,8 m verder.
+Doorsnede: 3221 DD en FF tekenen een vignolstaaf van 0,139-0,148 m op dwarsliggers van 2,60 m lang en 0,14 m dik. De staaf is NP46
+(142 x 120 x 72 mm), het gangbare profiel met die hoogte (C). De liggers liggen 0,78 m uit elkaar: gemeten op 809779, twee sporen.
+Latere wijzigingen (sporenplannen 1902 en 1919, luchtfoto's 1930-40 en 1936): de overloop 7P tussen spoor 1 en 2 bij de
+noordkop, het tweede spoor aan de landkant en het einde van die twee sporen bij de loods, en de plaats van de waterkranen.
+"""
+betrouwbaarheid = "A"
+x_m = [-195.0, 235.0]
+spoor_m = 1.435
+raak_m = 13.1                       # van het wiskundige punt tot het begin en het eind van de boog: straal 237 m bij 1:9
+groef_m = 0.045
+wissel_vrij_m = 2.75                # binnen deze afstand van een andere baan ligt een wissel, geen gewoon spoorvak
+plank_m = 0.24
+rail = { hoog_m = 0.142, voet_m = 0.120, kop_m = 0.072, kop_hoog_m = 0.036, lijf_m = 0.014 }
+dwarsligger = { lang_m = 2.60, breed_m = 0.25, hoog_m = 0.14, steek_m = 0.78, per_vak = 20, langst_m = 5.6 }
+las = { lang_m = 0.60, open_m = 0.008, uit_m = 0.024 }
+wissel = { tong_punt_m = 0.006, tong_open_m = 0.12, vleugel_m = 0.95, strijkregel_m = 3.6 }
+
+[[bouwdeel.sporen.lijn]]           # de vijf sporen, van het hoofdperron af geteld; 4 en 5 liggen buiten het middenperron
+naam = "1"
+hoofd = true
+punten_m = [[-195.0, 38.95], [235.0, 38.95]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "2"
+hoofd = true
+punten_m = [[-195.0, 43.45], [235.0, 43.45]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "3"
+hoofd = true
+punten_m = [[-195.0, 47.95], [235.0, 47.95]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "4"
+hoofd = true
+punten_m = [[-195.0, 67.05], [235.0, 67.05]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "5"
+hoofd = true
+punten_m = [[-195.0, 71.05], [235.0, 71.05]]
+
+[[bouwdeel.sporen.lijn]]           # landkant van het zuidelijke perrondeel (3221 DD), tot de loods (809779)
+naam = "land 1"
+hoofd = true
+punten_m = [[-195.0, 25.57], [-124.5, 25.57]]
+
+[[bouwdeel.sporen.lijn]]           # 1902, 1919 en 809779
+naam = "land 2"
+hoofd = true
+punten_m = [[-195.0, 21.07], [-125.5, 21.07]]
+
+[[bouwdeel.sporen.lijn]]           # 3217: twee verbindingen van spoor 1 over spoor 2 naar spoor 3
+naam = "a"
+punten_m = [[-11.03, 38.95], [69.97, 47.95]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "b"
+punten_m = [[-51.53, 47.95], [29.47, 38.95]]
+
+[[bouwdeel.sporen.lijn]]           # 3217: kruiswissel tussen spoor 4 en 5
+naam = "c"
+punten_m = [[-11.1, 67.05], [29.4, 71.05]]
+
+[[bouwdeel.sporen.lijn]]
+naam = "d"
+punten_m = [[-11.1, 71.05], [29.4, 67.05]]
+
+[[bouwdeel.sporen.lijn]]           # plan 1919: overloop 7P-7PZ bij de noordkop (plaats op 2 m, B)
+naam = "e"
+punten_m = [[191.0, 43.45], [231.5, 38.95]]
+
+[[bouwdeel.sporen.lijn]]           # 3216: spoor langs de schuine rand van het middenperron
+naam = "f"
+punten_m = [[-195.0, 51.43], [-160.9, 47.95]]
+
+[[bouwdeel.sporen.lijn]]           # 3216: Engels wissel in spoor 5
+naam = "g"
+punten_m = [[-195.0, 70.517], [-163.7, 73.994]]
+
+[[bouwdeel.sporen.boog]]           # van een lijn aan de zuidkant naar een lijn aan de noordkant van het kruispunt
+lijnen = ["1", "a"]
+
+[[bouwdeel.sporen.boog]]           # Engels wissel in spoor 2
+lijnen = ["2", "a"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["a", "2"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["a", "3"]
+raak_m = 13.9
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["3", "b"]
+
+[[bouwdeel.sporen.boog]]           # Engels wissel in spoor 2
+lijnen = ["2", "b"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["b", "2"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["b", "1"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["4", "c"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["c", "5"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["5", "d"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["d", "4"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["2", "e"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["e", "1"]
+
+[[bouwdeel.sporen.boog]]
+lijnen = ["f", "3"]
+raak_m = 13.9
+
+[[bouwdeel.sporen.boog]]           # het zuidelijke einde van dit Engels wissel ligt voorbij de rand van het model
+lijnen = ["5", "g"]
+
+[bouwdeel.sporen.ballast]
+# 3221 BB en FF: ballast tot peil naast en tussen de sporen. Luchtfoto 809779 toont de liggers over hun hele lengte: in het
+# spoor ligt de ballast dus iets onder hun bovenkant (÷0,142). Steenmaat en voet: aanname (C).
+hoog_op_m = -0.02
+bed_op_m = -0.168
+voet_op_m = -0.32
+bed_half_m = 1.36                   # half zo breed als het bed waar de liggers in liggen
+helling_m = 0.32
+steen_m = 0.036
+vlak_m = [                         # omtrek van de vlakke stukken: zuidelijk van en onder de perrons, noordkop, terrein van de loods
+  [[-195.0, 27.3], [-180.7, 27.3], [-180.7, 37.1], [-195.0, 37.1]],
+  [[-195.0, 53.2], [-161.0, 49.75], [-57.79, 49.75], [-57.79, 65.25], [-195.0, 65.25]],
+  # onder het middenperron rond de gang, de trappen en de tunnels
+  [[-57.79, 49.75], [-8.23, 49.75], [-8.23, 56.1], [-57.79, 56.1]], [[-57.79, 59.9], [-4.30, 59.9], [-4.30, 65.25], [-57.79, 65.25]],
+  [[-8.23, 49.75], [-0.52, 49.75], [-0.52, 51.64], [-8.23, 51.64]], [[-4.30, 60.45], [-0.75, 60.45], [-0.75, 65.25], [-4.30, 65.25]],
+  [[4.52, 49.75], [5.48, 49.75], [5.48, 56.1], [4.52, 56.1]], [[9.02, 49.75], [12.05, 49.75], [12.05, 50.22], [9.02, 50.22]],
+  [[12.05, 49.75], [61.53, 49.75], [61.53, 56.1], [12.05, 56.1]], [[-0.75, 59.9], [61.53, 59.9], [61.53, 65.25], [-0.75, 65.25]],
+  [[61.53, 49.75], [235.0, 49.75], [235.0, 65.25], [61.53, 65.25]],
+  [[205.0, 31.6], [235.0, 31.6], [235.0, 37.1], [205.0, 37.1]],
+  [[-124.0, 15.5], [-101.35, 15.5], [-101.35, 27.3], [-124.0, 27.3]],
+]
+# 3216 en 3218: het vlak op peil voor de kop van het perron, dat op het overpad aansluit. Keien als op het perron: aanname (C).
+bestrating_m = [
+  [[-186.85, 27.0], [-180.85, 27.0], [-180.85, 37.25], [-186.85, 37.25]],
+  [[210.75, 31.6], [235.0, 31.6], [235.0, 37.5], [216.75, 37.5], [216.75, 37.25], [210.75, 37.25]],
+]
+talud_m = [[[-195.0, 75.5], [-195.0, 15.5], [-1, 0]], [[235.0, 34.5], [235.0, 75.5], [1, 0]], [[235.0, 75.5], [-195.0, 75.5], [0, 1]]]
+
+[[bouwdeel.sporen.ballast.strook]] # tussen de perrons; rand_m: [x, y aan de landkant, y aan de overkant]
+x_m = [-195.0, 235.0]
+banen = ["1", "2", "3", "a", "b", "e", "f"]
+rand_m = [[-195.0, 37.1, 53.2], [-161.0, 37.1, 49.75], [235.0, 37.1, 49.75]]
+
+[[bouwdeel.sporen.ballast.strook]]
+x_m = [-195.0, 235.0]
+banen = ["4", "5", "c", "d", "g"]
+rand_m = [[-195.0, 65.25, 75.5], [235.0, 65.25, 75.5]]
+
+[[bouwdeel.sporen.ballast.strook]]
+x_m = [-195.0, -124.0]
+banen = ["land 1", "land 2"]
+rand_m = [[-195.0, 15.5, 27.3], [-124.0, 15.5, 27.3]]
+
+[[bouwdeel.sporen.overpad]]        # 3216: op peil, 6,00 m breed. Dat het van hout is, is een aanname (C)
+x_m = [-186.85, -180.85]
+y_m = [37.25, 54.0]
+y_eind_m = [52.18, 51.57]          # de voet van de afrit in de schuine rand van het middenperron
+
+[[bouwdeel.sporen.overpad]]        # 3218
+x_m = [210.75, 216.75]
+y_m = [37.25, 49.45]
+
+[bouwdeel.sporen.kraan]
+bronnen = ["HUA beeldbank 809779", "HUA 959-3216", "HUA 959-3218", "Nationaal Archief 252-1011 (1932)", "NS 5534 (1948), Wikimedia Commons"]
+methode = """
+Hoogte van de kop, hoogte en lengte van de uitlegger, de lantaarn op de kop en de lichte kleur: gemeten op 809779 aan de kraan tussen
+spoor 2 en 3 (op ca. 0,15 m). Vorm en dikten: foto's van hetzelfde type (C). Voetplaat, put en fundament: 3216 en 3218.
+"""
+betrouwbaarheid = "B"
+voet_op_m = 0.0
+plaat_m = 0.80
+band_m = 0.25
+putrand_m = 0.20
+rooster_m = 0.95
+kolom_m = 0.32
+kop_breed_m = 0.50
+kop_op_m = 4.48
+arm_op_m = 3.40
+arm_m = 2.60
+arm_dik_m = 0.20
+slang_m = 0.95
+
+[[bouwdeel.sporen.waterkraan]]     # 3216; ook op de plannen van 1902 en 1919 en op 809779
+plaats_m = [-135.52, 69.02]
+afsluiter_m = [-136.24, 68.99]
+fundament_m = [-137.32, -134.65, 68.13, 69.94]
+put_m = [-140.22, -138.48, 68.13, 69.91]
+
+[[bouwdeel.sporen.waterkraan]]     # 3218, kraan 2; ook op het plan van 1919 en op 809779
+plaats_m = [184.88, 41.14]
+afsluiter_m = [185.47, 41.14]
+fundament_m = [183.36, 186.63, 40.01, 42.15]
+put_m = [180.73, 182.52, 40.19, 42.04]
+
+[[bouwdeel.sporen.waterkraan]]     # plan 1902 en 809779; fundament en put als op 3216, de put dichterbij: ernaast staat een wissellantaarn (C)
+plaats_m = [-144.22, 45.70]
+afsluiter_m = [-144.94, 45.67]
+fundament_m = [-146.02, -143.35, 44.81, 46.59]
+put_m = [-148.15, -146.41, 44.81, 46.59]
+
+[bouwdeel.sporen.lantaarn]         # wissellantaarns: x en de kant van het spoor van 3216-3218, y ernaast (B); vorm en hoogte van 252-1011 (C)
+hoog_m = 1.00
+kast_m = 0.38
+plaats_m = [
+  [-22.43, 40.90], [40.56, 40.90],                                   # wissels in spoor 1
+  [-11.05, 45.70], [29.45, 45.70],                                   # Engelse wissels in spoor 2
+  [-62.90, 45.95], [82.27, 45.95], [-148.80, 45.95],                 # wissels in spoor 3
+  [-22.40, 68.68], [-22.40, 69.42], [40.65, 68.68], [40.65, 69.42],  # wissels in spoor 4 en 5
+  [-190.20, 69.05],                                                  # Engels wissel in spoor 5
+  [179.60, 45.40],                                                   # overloop van 1919: zelfde afstand tot het punt (C)
+]
+
+[bouwdeel.sporen.kleur]            # lineair; op zicht naast 809779 (C)
+rail = [0.085, 0.052, 0.036]
+dwarsligger = [0.052, 0.040, 0.031]
+dwarsligger_licht = [0.135, 0.115, 0.095]
+overpad = [0.085, 0.068, 0.052]
+overpad_licht = [0.19, 0.165, 0.135]
+ballast = [0.34, 0.31, 0.265]
+ballast_donker = [0.135, 0.12, 0.10]
+bed = [0.19, 0.165, 0.135]
+bed_donker = [0.075, 0.062, 0.05]
+waterkraan = [0.36, 0.37, 0.355]
+
+[bouwdeel.middenperron.gebouwtjes]   # C5.3: wachtverblijven, privaatgebouw, seinhuis P en het hokje Plaatskaarten
+bronnen = ["HUA 959-3217", "HUA 959-3199", "RAN 21.12122/2112764332", "RAN 21.12122/2167896695", "sporenkaart SS 1919", "GA 0039-12798-0002", "HUA 959-3350", "HUA 959-3344"]
+methode = """
+Plattegronden: 959-3217 (1:200); breedte (maatcijfers 2,552 + 3,552 = 6,104 m, symmetrisch om de as), koplisenen en ligging van de
+koppen: 959-3199 (1:40). Een opening zonder dorpellijnen is op 3217 een deur. Gevel van het wachtverblijf 3e klasse: foto RAN 2112764332 (Ger Loeffen, 1989), met een camera die is geijkt op
+dertien punten van de kolommen, de hoek en de lisenen (gemiddeld 2,5 px, 0,035 m). De voet van de gevel komt dan uit op
++1,01, het perron ligt op +1,00. Hoogten op 0,03 m. De foto is van na de oorlog; de vensters en lisenen staan waar 3217 ze tekent.
+Seinhuis P en Plaatskaarten: niet op 3217 en niet op 959-3350 (1902), wel op de sporenkaart van 1919 en de verwoestingskaart van
+1946. Omtrek gemeten op die van 1946 (1:1250, gelegd op de drie gebouwtjes van 3217, 0,3 m); seinhuis P staat op de plaats van de
+dienstlokalen van 3217. Het staat er al op RAN 2167896695 (26 september 1913). Van die foto, met een geijkte camera (1,7 px), komen de
+hoek, de puien en hun hoogten. De onderste ruiten zijn er licht: mat of geverfd glas (C). Lichte banden zoals op de wachtverblijven zijn er niet te zien. Aanname (C): de steen, de kanten van
+seinhuis P die niet op de foto staan, de gevels van het privaatgebouw en het hokje, de bovenste 0,2 m en het dak, de deuren en alle
+kleuren. Het tijdelijke douanegebouw (959-3344, 1892) stond er in 1902 niet meer en is niet gebouwd.
+"""
+betrouwbaarheid = "B"
+liseen_m = 0.345                   # breed (3199; foto 0,36)
+uit_lang_m = 0.08                  # voor het muurvlak: 3217 0,11, foto 0,07
+uit_kop_m = 0.05                   # aan de koppen (3199)
+voet_m = 0.88                      # begint onder de vloer
+vloer_in_m = 0.15                  # de vloer binnen houdt zo ver van de omtrek
+plint_m = [1.17, 0.015]            # bovenkant, uit
+dorpelband_m = [1.68, 1.89, 0.02]  # lichte steen, over de penanten en de lisenen
+impost_m = [3.60, 3.81, 0.02]
+blok_m = [0.22, 3.97]              # opstaand blok van de impostband naast elk venster: breed, bovenkant
+kapje_m = [4.94, 5.21, 0.10]       # licht blok boven aan elke lisene: onder, boven, uit
+lijst_m = [[0.0, 5.21], [0.035, 5.21], [0.05, 5.27], [0.10, 5.32], [0.115, 5.345], [0.115, 5.39], [0.0, 5.39]]    # uit de lisene, h
+boeibord_m = [5.39, 5.57, 0.03]    # C
+dakrand_m = [5.57, 5.60, 0.06]
+ruit_m = [0.62, 1.30, 1.65, 0.015] # breed, onder, boven, uit
+
+[bouwdeel.middenperron.gebouwtjes.raam]
+diep_m = 0.11                      # voorkant van het kozijn achter de muur
+kozijn_m = [0.07, 0.08]            # breed, dik
+kozijn_boog_m = 0.035
+hardsteen_m = [1.70, 1.85, 0.04]   # onderdorpel: onder, boven, uit
+onderdorpel_m = [1.85, 1.91]
+geboorte_m = 3.82
+kalf_m = [3.585, 3.755]
+raamhout_m = 0.045                 # dik
+bovenlicht_m = [0.055, 0.065, 0.075]      # rand, onderregel, roede in het midden
+draairaam_m = [0.065, 0.075, 0.10, 0.04]  # stijl aan de kant, aan het midden, onderregel, bovenregel
+roede_m = [2.79, 0.04]
+sluitsteen_m = [0.145, 0.24, 4.835, 0.04] # onder breed, boven breed, bovenkant, uit
+deur_m = { onder_m = 1.00, stijl_m = 0.11, borst_m = 2.05, onderregel_m = 0.22 }    # C
+
+[bouwdeel.middenperron.gebouwtjes.soort]   # breed; klein = één raam in plaats van twee
+venster = { breed_m = 1.43 }
+deur = { breed_m = 1.55, deur = true }
+klein = { breed_m = 0.72, klein = true }
+deur_kop = { breed_m = 0.93, klein = true, deur = true }
+deur_lang = { breed_m = 1.075, klein = true, deur = true }
+
+[[bouwdeel.middenperron.gebouwtjes.gebouw]]
+naam = "wacht12"                   # wachtverblijf 1e en 2e klasse
+x_m = [-33.805, -24.73]
+y_m = [54.448, 60.552]
+liseen_x_m = [-30.71, -27.84]
+lang = [[-32.145, "venster"], [-29.275, "venster"], [-26.405, "venster"]]      # beide lange gevels, hart in x
+zuid = [[57.50, "venster"]]        # koppen, hart in y
+noord = [[57.50, "deur"]]
+
+[[bouwdeel.middenperron.gebouwtjes.gebouw]]
+naam = "wacht3"                    # wachtverblijf 3e klasse
+x_m = [-17.24, -8.205]
+y_m = [54.448, 60.552]
+liseen_x_m = [-14.158, -11.288]
+lang = [[-15.593, "venster"], [-12.723, "venster"], [-9.853, "venster"]]
+zuid = [[57.50, "deur"]]
+noord = [[57.50, "venster"]]
+
+[[bouwdeel.middenperron.gebouwtjes.gebouw]]
+naam = "privaat"
+x_m = [24.77, 34.12]
+y_m = [54.448, 60.552]
+liseen_x_m = []
+spoor = [[25.945, "klein"], [27.86, "klein"], [29.445, "klein"], [31.03, "klein"], [32.945, "klein"]]
+land = [[26.72, "klein"], [27.84, "klein"], [29.445, "deur_lang"], [31.05, "klein"], [32.17, "klein"]]
+zuid = [[59.22, "deur_kop"], [56.855, "klein"], [55.555, "klein"]]
+noord = [[59.22, "deur_kop"], [56.855, "klein"], [55.555, "klein"]]
+
+[bouwdeel.middenperron.gebouwtjes.seinhuis]    # seinhuis P: achthoek; puien van de foto uit 1913 (RAN 2167896695)
+# Lengte: de muren van de dienstlokalen (3217); 1946: 14,4 tot 19,6. De hoek van de lange gevel met de schuine kant ligt op de foto in
+# de lijn door (15,75, 53,80) en (15,57, 53,61). Met de lengte van 3217, symmetrisch, geeft dat de breedte en de schuine kant hieronder;
+# de kaart van 1946 geeft y 53,80 tot 61,20 en 1,05 m (± 0,3 m).
+x_m = [14.65, 19.54]
+y_m = [53.61, 61.39]
+schuin_m = 0.92
+raam_h_m = [1.52, 4.03]            # onderkant dorpel, bovenkant (die is op de foto vaag, ± 0,1 m)
+# bovenkant dorpel, bovenkant paneel, bovenkant regel, onderkant glas, bovenkant van de lichte onderruiten (foto, ± 0,03 m)
+pui_h_m = [1.70, 2.31, 2.36, 2.45, 2.78]
+pui_stijl_m = 0.045
+# hart uit het midden van de gevel, breed, ruiten. In een schuine kant: naar de hoek met de lange gevel. Gezien zijn de schuine kant
+# zuidoost en de lange gevel aan de kant van het station; de andere kanten zijn hetzelfde genomen (C). De zuidkant is niet te zien (C).
+raam_m = { schuin = [[0.146, 0.97, 2]], lang = [[-1.08, 0.85, 1], [1.08, 0.85, 1]], zuid = [[-1.70, 0.97, 2], [1.70, 0.97, 2]], noord = [] }
+deur_m = [0.0, 0.95]               # zuidkant, in het midden
+
+[bouwdeel.middenperron.gebouwtjes.plaatskaarten]   # houten hokje tussen het trapgat en de lift, hoofdvorm
+x_m = [-0.55, 4.75]
+y_m = [54.00, 55.84]
+h_m = [0.90, 3.55]
+stijl_m = 0.10
+borst_m = 2.05
+dak_m = [0.25, 0.14]               # overstek, dik
+vakken = 5
+loket = [1, 3]                     # vakken met een open luik, geteld van het zuiden
+
+# --- keermuren en hekken (C6, #36) ---------------------------------------------------------------------------------------
+# Hoogten boven peil (0 = bovenkant spoorstaaf), x en y in het model.
+[bouwdeel.keermuren]
+bronnen = ["HUA 959-3222", "HUA 959-3223", "HUA 959-3224", "HUA 959-3216", "HUA 959-3218", "HUA 959-3221", "HUA 959-3224-1 scan 15", "HUAbeeldbank-809779", "Gemeente Nijmegen luchtfoto 1936"]
+methode = """
+Vorm, hoogten en lengten van de muren: maatcijfers op 959-3222. Ligging: maatcijfers op 959-3216 (3,70 m uit kolom x = -105 en
+5,655 m uit de visitatiezaal geven x = -101,30) en gemeten op 959-3218. Hekken: maatcijfers van 959-3223 en 3224 (1:5), de
+krullen en bladen nagetekend van de rechtgezette scan (restfout 2 tot 4 px, circa 3 mm).
+"""
+betrouwbaarheid = "A"
+# De luchtfoto's van 1936 en 1930-1940 laten zien wat er toen nog stond. toestand = "tekening" zet alles neer zoals ontworpen.
+toestand = "peiljaar"
+
+[bouwdeel.keermuren.zuid]          # 959-3222: van het perron naar het plein, met treden van 0,18 m
+hart_x_m = -101.375                # hart van het hek, 65 mm achter de voorrand van de deksteen (3223)
+# [y zuid, y noord, bovenkant deksteen, aantal hekvakken, soort]
+treden = [
+  [-45.275, -28.830, 0.36, 11, "laag"], [-28.830, -13.880, 0.54, 10, "laag"], [-13.880, -7.900, 0.72, 4, "laag"],
+  [-7.900, -1.920, 0.90, 4, "laag"], [-1.920, 4.060, 1.08, 4, "laag"], [4.060, 8.545, 1.26, 3, "laag"], [8.545, 24.990, 1.26, 11, "hoog"],
+]
+weg_y_m = [[-45.50, -10.89], [1.07, 8.545]]       # peiljaar: de goederenloods en de inrit van het terrein (HUA 809779, luchtfoto 1936), op het raster van het hek
+eind_m = 0.098                     # van het hart van de laatste stijl tot de kop van de muur
+sprong_m = 0.122                   # de hogere steen steekt voorbij de stijl (3223, "Overgangen bij H")
+steen_m = 2.99                     # lengte van een deksteen: twee vakken, met de voeg midden in een vak (3216)
+steen_dik_m = 0.18
+# Dwarsdoorsnede van de deksteen, vanaf het hart van het hek: + is de kant van het station
+neus_m = [[0.0, 0.0], [0.027, -0.016], [0.053, -0.060], [0.065, -0.115], [0.057, -0.130], [0.040, -0.130], [0.038, -0.145], [0.020, -0.150], [0.020, -0.180]]
+voorrand_m = 0.065
+rug_m = [[-0.065, 0.0], [-0.425, -0.025], [-0.441, -0.042], [-0.441, -0.162], [-0.425, -0.180]]
+muur_m = [0.057, -0.383]           # voor- en achterkant van het metselwerk, 0,44 m
+voet_m = [[-0.30, 0.055], [-0.42, 0.11], [-0.54, 0.11]]      # onder deze hoogte steekt de voet aan beide kanten zoveel uit
+breed_m = { vanaf_y_m = 9.0, h_m = 0.35, uit_m = 0.11 }      # FF: aan de stationskant onder +0,35 een halve steen dikker; het laatste stuk naar het perron (GG) hoort bij de perronrand
+
+[bouwdeel.keermuren.dwars]         # 3216: van de keermuur naar de hoek van het douanegebouw, met de poort
+hart_y_m = 8.545                   # hart van het hek, op de stijl van de keermuur waar het hoge hek begint
+eind_x_m = -91.93                  # hoek van het douanegebouw
+drempel_h_m = [0.924, 0.90]        # grond aan de binnen- en buitenkant van de rollaag in de poort
+poort_x_m = -98.092                # hart van de poort. C: 13 spijlen aan de zuidkant en drie vakken aan de noordkant; op 3216 gemeten -98,16
+h_m = 1.26
+
+[bouwdeel.keermuren.oprit]         # de straat voor de poort op +0,90 (3224). Het plein is in het model vlak op +0,55
+# 3222: de deksteen daalt van het plein af 0,18 m per 5,98 m (3%), dus de straat liep daar mee af. Hier over 4 m naar het vlakke plein (C).
+sneden_m = [
+  [-104.5, [4.35, 0.55], [8.40, 0.55], [11.0, 0.55]], [-101.80, [4.35, 0.55], [8.40, 0.90], [11.0, 0.55]],
+  [-101.318, [4.35, 0.55], [8.40, 0.90]], [-96.20, [4.35, 0.55], [8.40, 0.90]], [-95.15, [4.35, 0.55], [8.40, 0.55]],
+]
+mat = "kassei"
+
+[bouwdeel.keermuren.sierhek]       # 959-3223 (blad 25a), 1:5. Hoogten boven de deksteen, tenzij anders vermeld
+vak_m = 1.495
+stijl_m = [0.040, 0.030]           # breed, diep
+spijl_dun_m = 0.016
+spijl_dik_m = 0.022
+diep_m = 0.016
+regel_m = { hoog_m = 0.040, vlak_m = [0.008, 0.013], rand_m = 0.020, flens_m = 0.005 }      # twee U-ijzers met 16 mm ertussen
+strip_m = { tot_m = 0.1095, dik_m = 0.005, over_m = 0.025, vulling_m = 0.016 }      # bij hoeken en einden (A tot G): een platte strip van 5 mm in de U tot 0,11 m uit de stijl, met een vulstuk dat 16 of 18 mm voorbij de klinkbouten steekt
+klink_m = 0.007
+klink_h_m = 0.0045
+voet_m = [[0.030, 0.025, 0.0], [0.030, 0.025, 0.015], [0.020, 0.015, 0.025]]      # halve breedte, halve diepte, hoogte
+strook_m = 0.008                   # dikte van de gebogen strippen, 16 mm diep
+knik_m = 0.020                     # recht stuk van een schuine strip boven en onder de regel
+wendingen = 4
+wending_delen = 6
+eindplaat_m = [0.023, 0.009, 0.0125, 0.004]      # bij een sprong: voorbij het hart van de stijl, afschuining, straal en hoogte van de rozet
+
+[bouwdeel.keermuren.sierhek.laag]
+eerste_m = 0.1175                  # 117,5 + 12 x 105 + 117,5
+stap_m = 0.105
+spijlen = 13
+strip_klink_m = 0.035             # afstand van de klinkbouten in de strip, vanaf de eerste spijl terug (C)
+regel_h_m = [0.23, 0.41, 1.11, 1.29]
+gedraaid_m = [0.4975, 1.0225]      # 67,5 + 525 + 67,5
+schoorbout_h_m = 0.92              # +2,18
+krul_h_m = 0.230                   # boven de bovenste regel
+top_dun_m = 0.0                    # het lage hek heeft punten van 90 en 180 mm
+top_dik_m = 0.0
+schoor_m = [[0.0225, 0.867], [0.401, 0.075], [0.4165, 0.034], [0.404, 0.008], [0.378, -0.008], [0.340, -0.0115], [0.255, -0.0055]]      # afstand achter het hart, hoogte
+
+[bouwdeel.keermuren.sierhek.hoog]
+eerste_m = 0.1325                  # 132,5 + 10 x 123 + 132,5
+stap_m = 0.123
+spijlen = 11
+strip_klink_m = 0.041             # (A, B, D tot G)
+regel_h_m = [0.23, 0.41, 1.11, 1.81, 1.99]
+gedraaid_m = [1.1975, 1.7225]
+schoorbout_h_m = 1.46              # +2,72
+krul_h_m = 0.330
+top_dun_m = 0.010                  # punten van 100 en 200 mm
+top_dik_m = 0.015                  # de lelie
+spits_m = 0.005                    # de spies nog zoveel hoger
+krulblad_m = 0.0135                # de krullen op de bovenste regel zijn hier hoger dan bij het lage hek
+schoor_m = [[0.0225, 1.407], [0.4075, 0.072], [0.4165, 0.032], [0.404, 0.008], [0.378, -0.008], [0.340, -0.0115], [0.255, -0.0055]]
+
+[bouwdeel.keermuren.sierhek.schoor]      # strip 15 x 36 met een krul boven en een oog om de ankerbout
+strip_m = [0.036, 0.015]
+krul_m = [[0.0225, 0.0], [0.0225, 0.096], [0.0300, 0.128], [0.0547, 0.147], [0.0763, 0.1445], [0.0880, 0.1235], [0.0796, 0.104], [0.0597, 0.099], [0.0480, 0.1105]]      # vanaf de bouten
+krul_dik_m = [0.015, 0.015, 0.014, 0.012, 0.011, 0.010, 0.009, 0.008, 0.005]
+bout_m = [0.025, 0.0155, 0.012]    # afstand uit het midden, straal en dikte van de kop
+anker_m = [0.340, 0.028, 0.022, 0.018, 0.011, 0.030]      # plaats, straal van het oog, straal en hoogte van de moer, straal en hoogte van de draad
+
+[bouwdeel.keermuren.sierhek.vorm]        # omtrekken: x van het hart van de spijl (dun) of van de zijkant (dik en stijl) af, y van de regel af
+punt_dun_m = [[0.008, 0.0], [0.0085, 0.0114], [0.0114, 0.021], [0.0177, 0.0327], [0.0109, 0.032], [0.0073, 0.0278]]
+spies_dun_m = [0.0073, 0.0278, 0.090]
+band_dik_m = [[0.0115, 0.0549], [0.0149, 0.0592], [0.0149, 0.0721], [0.0108, 0.0781]]
+blad_dik_m = [[0.0102, 0.0781], [0.0145, 0.1016], [0.0199, 0.1113], [0.0242, 0.110], [0.0295, 0.1016], [0.0375, 0.1004], [0.0315, 0.111], [0.0283, 0.1215], [0.0199, 0.1222], [0.0133, 0.1191]]
+spies_dik_m = [[0.0133, 0.0070, 0.1191], [0.0053, 0.0045, 0.150], [0.0, 0.0, 0.180]]
+onder_dun_m = [[0.008, 0.081], [0.0026, 0.060]]            # boven de steen
+onder_dik_m = [[0.011, 0.099], [0.0055, 0.093], [0.0125, 0.086], [0.0030, 0.039]]
+krulblad_m = [[0.0003, 0.0], [0.0008, 0.015], [0.0052, 0.0259], [0.0113, 0.0356], [0.0186, 0.0416], [0.0282, 0.0441], [0.0379, 0.0416], [0.0464, 0.0344], [0.0380, 0.0325], [0.0270, 0.0253], [0.0186, 0.0302], [0.0135, 0.0270], [0.0090, 0.0180], [0.0071, 0.0]]
+haakje_m = [[0.0146, 0.0], [0.0146, 0.0165], [0.0340, 0.0394], [0.0180, 0.0549], [0.0244, 0.0382], [0.0080, 0.0190], [0.0080, 0.0]]
+pootje_m = [[0.0, 0.0], [0.0, 0.0215], [0.0292, 0.0522], [0.0338, 0.0472], [0.0080, 0.0165], [0.0080, 0.0]]
+lelieblad_m = [[0.0001, 0.0], [0.0024, 0.0313], [0.0094, 0.0544], [0.0210, 0.0753], [0.0372, 0.0938], [0.0564, 0.1042], [0.0476, 0.0892], [0.0430, 0.0707], [0.0302, 0.0614], [0.0175, 0.0429], [0.0094, 0.0266], [0.0075, 0.0]]
+shaak_m = [[0.0071, 0.0], [0.0094, 0.0120], [0.0175, 0.0306], [0.0279, 0.0445], [0.0418, 0.0561], [0.0453, 0.0653], [0.0372, 0.0792], [0.0344, 0.0885], [0.0372, 0.1001], [0.0298, 0.0839], [0.0372, 0.0665], [0.0349, 0.0595], [0.0175, 0.0422], [0.0059, 0.0213], [0.0001, 0.0]]
+# Het hart om de dunne spijl, boven de regel op +0,41 (y = hoogte boven de deksteen)
+hart_blad_m = [[0.0174, 0.7606], [0.0202, 0.7467], [0.0336, 0.7259], [0.0225, 0.7132], [0.0167, 0.6981], [0.0155, 0.6640], [0.0081, 0.6587], [0.0081, 0.6935], [0.0109, 0.7074], [0.0213, 0.7264], [0.0155, 0.7375], [0.0137, 0.7502]]
+hart_lus_m = [[0.0120, 0.6640], [0.0387, 0.6483], [0.0526, 0.6402], [0.0711, 0.6217], [0.0873, 0.5985], [0.1012, 0.5754], [0.1093, 0.5522], [0.1117, 0.5314], [0.1117, 0.4989], [0.1070, 0.4711], [0.0943, 0.4503], [0.0757, 0.4352], [0.0618, 0.4318], [0.0433, 0.4364], [0.0271, 0.4503], [0.0190, 0.4688], [0.0185, 0.4827], [0.0225, 0.4966], [0.0317, 0.5047], [0.0410, 0.5059]]      # buitenkant van de strip
+hart_onder_m = [[0.0081, 0.4310], [0.0090, 0.4688], [0.0155, 0.4989], [0.0271, 0.5186], [0.0178, 0.5430], [0.0174, 0.5573], [0.0271, 0.5360], [0.0387, 0.5202], [0.0294, 0.5059], [0.0213, 0.4850], [0.0155, 0.4618], [0.0155, 0.4310]]
+zijklink_m = [0.0055, 0.004]       # klinkbouten in de strippen, van opzij
+krul_m = [[0.0002, -0.4198, 0.0298], [0.0043, -0.3800, 0.0290], [0.0130, -0.3413, 0.0254], [0.0812, -0.1604, 0.0113], [0.0869, -0.1107, 0.0110], [0.0813, -0.0685, 0.0114], [0.0680, -0.0412, 0.0113], [0.0487, -0.0242, 0.0106], [0.0139, -0.0110, 0.0096], [-0.0164, -0.0104, 0.0094], [-0.0488, -0.0219, 0.0085], [-0.0730, -0.0411, 0.0078], [-0.0906, -0.0685, 0.0075], [-0.0971, -0.0991, 0.0090], [-0.0908, -0.1337, 0.0093], [-0.0721, -0.1626, 0.0090], [-0.0437, -0.1790, 0.0082], [-0.0113, -0.1824, 0.0079], [0.0105, -0.1758, 0.0076], [0.0288, -0.1625, 0.0079], [0.0400, -0.1469, 0.0074], [0.0465, -0.1237, 0.0066], [0.0445, -0.0945, 0.0071], [0.0337, -0.0710, 0.0083], [0.0149, -0.0577, 0.0073], [-0.0088, -0.0528, 0.0060], [-0.0349, -0.0627, 0.0059], [-0.0481, -0.0826, 0.0060], [-0.0499, -0.1072, 0.0061], [-0.0353, -0.1314, 0.0054], [-0.0130, -0.1396, 0.0041], [0.0073, -0.1306, 0.0042], [0.0147, -0.1072, 0.0033], [0.0003, -0.0877, 0.0004]]      # hartlijn en halve dikte op 3224 (doorsnede aa): naar de schoor, onder de top, halve dikte
+krul_schaal = 0.588                # de krul op de hekstijlen is 110 mm hoog, die op de poortstijl 187 mm
+krul_breed_m = [[0, 0.040], [2, 0.046], [3, 0.051], [8, 0.075], [9, 0.077], [10, 0.090], [12, 0.115], [14, 0.122], [16, 0.112], [17, 0.103], [20, 0.106], [23, 0.120], [24, 0.130], [26, 0.152], [28, 0.161], [29, 0.160], [31, 0.145], [32, 0.158], [33, 0.182]]      # breedte in het aanzicht per punt van krul_m
+
+[bouwdeel.keermuren.poort]         # 959-3224 (blad 28a), 1:5. Hoogten boven peil; a vanaf het hart van de poort
+stijl_a_m = 1.527                  # "3054" hart op hart
+vast_m = [0.070, 0.060, 0.977]     # vaste stijl 60 x 70: breed, diep en onderkant; met een krul tot +3,65
+krul_top_m = 3.65
+krul_breed_m = [[0, 0.070], [2, 0.070], [3, 0.078], [8, 0.131], [9, 0.133], [10, 0.155], [12, 0.190], [14, 0.199], [16, 0.170], [17, 0.160], [20, 0.170], [23, 0.190], [25, 0.231], [27, 0.265], [28, 0.279], [29, 0.279], [31, 0.250], [32, 0.262], [33, 0.310]]
+draai_m = [0.060, 0.110]           # draaistijl 60 x 60, 110 mm voor de vaste stijl. Doorsnede aa tekent de regels in de vaste stijl; in het aanzicht zitten ze met een pen in de draaistijl, dat is hier gevolgd
+draai_h_m = [[0.9925, 2.860], [2.945, 3.2206]]
+hals_m = [[0.0300, 2.860], [0.0265, 2.864], [0.0225, 2.879], [0.0225, 2.926], [0.0265, 2.941], [0.0300, 2.945]]      # afgedraaid stuk in de halsband
+voethals_m = [[0.0225, 0.977], [0.0235, 0.9925]]
+halsband_m = { breed_m = 0.0323, h_m = [2.879, 2.924], diep_m = [-0.029, 0.1425], bout_c_m = [0.0, 0.052] }
+voetplaat_m = [0.055, 0.958, 0.977]
+midden_m = { breed_m = 0.042, diep_m = 0.035, h_m = [0.911, 3.2206], naad_m = [0.028, 0.033, 0.009] }      # twee hoekstalen 70 x 70 x 9, samen 84 breed (doorsnede dd)
+lelie_m = { kraag_m = [[0.0295, 3.2200], [0.0265, 3.2266], [0.0265, 3.2395], [0.0177, 3.250], [0.0177, 3.283], [0.0234, 3.289], [0.0234, 3.313], [0.0177, 3.319]], blad_m = [[0.0177, 3.319], [0.0195, 3.343], [0.0345, 3.374], [0.0545, 3.3595], [0.0405, 3.3925], [0.0243, 3.3835]], spies_m = [[0.0243, 0.012, 3.3835], [0.0087, 0.006, 3.439], [0.0, 0.0, 3.4825]], diep_m = 0.0135 }
+vleugel_a_m = [0.042, 1.497]
+eerste_m = 0.1125                  # 112,5 + 10 x 123 + 112,5
+stap_m = 0.123
+spijlen = 11
+regel_h_m = [1.04, 1.67, 2.37, 3.07]
+regel_m = { hoog_m = 0.045, vlak_m = [0.008, 0.014], rand_m = 0.020, flens_m = 0.006 }      # doorsnede bb: 45 x 12 x 6
+top_dun_m = 0.010
+top_dik_m = -0.0095                # punten van 100 en 175 mm, vanaf de bovenkant van de regel
+spits_m = 0.0045
+gedraaid_m = [2.4575, 2.9825]      # 65 + 525 + 65
+onder_dun_m = [[0.008, 0.981], [0.004, 0.960]]
+onder_dik_m = [[0.011, 1.007], [0.006, 1.0007], [0.0115, 0.993], [0.003, 0.942]]
+
+[bouwdeel.keermuren.poort.kruis]   # U 40 x 12 x 5; hart op 369 en 1107 mm, 315 onder de regel
+hart_a_m = [0.3585, 1.0965]        # vanaf de zijkant van de stijl; de hartlijnen snijden elkaar 10,5 mm in de stijl
+half_m = [0.369, 0.315]
+regel_m = { hoog_m = 0.040, vlak_m = [0.0085, 0.013], rand_m = 0.020, flens_m = 0.005 }
+begin_m = [0.047, 0.432]           # waar de U begint en ophoudt, van het hart van het kruis af gemeten
+plaat_m = 0.0085                   # halve dikte van de schetsplaten
+hartplaat_m = [[0.0, 0.0813], [0.0090, 0.0785], [0.0121, 0.0665], [0.0471, 0.0783], [0.0651, 0.0856], [0.0786, 0.0956], [0.0867, 0.0956], [0.1136, 0.0640], [0.0718, 0.0303], [0.0620, 0.0156], [0.0584, 0.0]]
+hoekplaat_m = [[0.0, 0.0], [0.0, 0.0777], [0.0108, 0.0777], [0.0108, 0.0664], [0.0151, 0.0560], [0.0250, 0.0510], [0.0379, 0.0561], [0.0660, 0.0789], [0.0737, 0.0789], [0.0991, 0.0478], [0.0991, 0.0424], [0.0810, 0.0299], [0.0767, 0.0208], [0.0810, 0.0125], [0.0961, 0.0]]      # vanaf de hoek van regel en stijl
+middenplaat_m = [[0.0, 0.0843], [0.0090, 0.0820], [0.0126, 0.0700], [0.0404, 0.0692], [0.0628, 0.0843], [0.0727, 0.0960], [0.0853, 0.0960], [0.1145, 0.0662], [0.0925, 0.0450], [0.0889, 0.0346], [0.0943, 0.0272], [0.1040, 0.0225]]      # halve omtrek, vanaf het hart van de regel
+klink_m = [[0.041, 0.035], [0.082, 0.070]]
+roos_m = [0.0256, 0.0114, 8]       # rozet op het hart
+
+[bouwdeel.keermuren.poort.slot]
+kast_m = { a_m = [-0.295, 0.297], h_m = [2.078, 2.3475], rond_m = 0.025 }
+klink_h_m = [2.3145, 2.260, 2.206, 2.151]
+klink_a_m = [0.071, 0.128, 0.183, 0.239]
+rand_m = [0.278, 2.0926, 2.338]    # klinkbouten: afstand van de zijrij, hoogte van de onderrij en van de rij onder de regel
+grendel_m = [2.258, 0.0125, -0.097, 0.317]      # hoogte, straal, van, tot
+beugel_m = [[-0.0835, -0.0527, 0.0235], [0.0527, 0.0685, 0.0235], [0.2896, 0.3054, 0.0455]]      # van, tot, halve hoogte
+hengsel_m = [[0.094, 2.257], [0.141, 2.257], [0.141, 2.241], [0.129, 2.229], [0.129, 2.095], [0.107, 2.095], [0.107, 2.229], [0.094, 2.241]]
+hengsel_klink_m = [[0.117, 2.207], [0.117, 2.159]]
+sleutelgat_m = [0.195, 2.203]
+
+[bouwdeel.keermuren.poort.espagnolet]      # onderaan de middenstijl, met de stang in de grond
+ring_m = { h_m = [1.2315, 1.3336], breed_m = 0.0635, dik_m = 0.0136 }
+beugel_m = { h_m = [1.174, 0.995], breed_m = 0.051, hoog_m = 0.036, klink_a_m = 0.030 }
+stang_m = [0.0125, 0.880, 1.258]
+knop_m = [[0.016, 1.223], [0.016, 1.258], [0.011, 1.264], [0.009, 1.276]]
+plaat_m = [[0.0145, 1.302], [0.0210, 1.286], [0.0210, 1.2795], [0.0300, 1.2795], [0.0375, 1.270], [0.0375, 1.212], [0.0430, 1.212], [0.0430, 1.196], [0.0535, 1.188], [0.0535, 1.156], [0.0430, 1.144], [0.0430, 1.020], [0.0535, 1.010], [0.0535, 0.978], [0.0430, 0.965], [0.0400, 0.955], [0.0400, 0.912]]
+moer_h_m = 1.0524
+oog_m = [[0.0070, 1.418], [0.0070, 1.404], [0.0155, 1.392], [0.0155, 1.381], [0.0085, 1.3715]]      # gat waarin de stang omhoog hangt
+aanslag_m = [0.049, 0.930]         # ijzeren blok op de grond: halve breedte, bovenkant
+
+[bouwdeel.keermuren.poort.schoor]        # 22 x 45, bouten op +2,72, voet 700 achter de stijl
+strip_m = [0.045, 0.022]
+lijn_m = [[0.041, 2.720], [0.041, 2.660], [0.654, 1.060], [0.6725, 1.012], [0.666, 0.985], [0.640, 0.971], [0.521, 0.971]]
+bout_h_m = 2.72
+anker_m = [0.599, 0.034, 0.027, 0.024, 0.014, 0.040]
+
+[bouwdeel.keermuren.poort.steen]         # hardsteen: vloerplaat op +0,96, stootblok met schampsteen, trap naar de deksteen
+grond_m = 0.90
+vloer_m = { a_m = 1.393, c_m = [-0.809, 0.220], h_m = 0.96, rond_m = 0.010 }
+blok_m = { a_m = [1.590, 1.964], c_m = [-0.379, 0.054], h_m = 1.358, top_m = 1.400 }
+schamp_vlak_m = [0.163, 0.231]     # het middenvlak, van en tot achter het hart van het hek
+# Per hoogte: plaats van het middenvlak en van de zijkanten vanaf het hart van de poort, en van en tot achter het hart van het hek
+schamp_m = [
+  [1.356, 1.560, 1.560, 0.163, 0.231], [1.317, 1.458, 1.521, 0.132, 0.260], [1.280, 1.404, 1.497, 0.110, 0.280], [1.242, 1.366, 1.472, 0.091, 0.297],
+  [1.195, 1.326, 1.448, 0.072, 0.318], [1.144, 1.297, 1.425, 0.052, 0.335], [1.044, 1.260, 1.399, 0.030, 0.358], [0.980, 1.253, 1.394, 0.026, 0.362],
+  [0.800, 1.252, 1.393, 0.026, 0.362],
+]
+
+[bouwdeel.keermuren.poort.drempel]      # 959-3216 en 3218 (1:200): een rollaag tussen de vloerstenen, met een blok hardsteen op de plaats van de grendelstang
+a_m = [0.135, 1.393]               # halve breedte van het blok; tot de vloersteen
+c_m = [-0.12, 0.22]                # tot de voorkant van de vloersteen
+op_m = 0.004                       # boven de bestrating (C)
+
+[bouwdeel.keermuren.noord]         # 959-3222, opstand en plattegrond; ligging 959-3218 en de helling van het perron
+begin_m = [185.0, 30.226]          # punt Z, het hart van de eindstijl van de perronkap; de spoorkant van de rollaag
+hoek_graden = 4.87
+stukken_m = [[1.308, 1.00, 1.00], [8.0, 1.00, 0.47], [12.0, 0.47, 0.47], [6.0, 0.47, 0.10], [14.0, 0.10, 0.10]]      # lengte, hoogte van en tot
+rollaag_m = [0.22, 0.22]           # breed en hoog
+muur_onder_m = -0.54
+voet_m = [-0.42, 0.055]
+kop_m = [0.28, 0.44, 0.02, 0.24]   # hardstenen kop op de pijlers: breed, diep, boven de rollaag, dik; het metselwerk eronder (0,44 breed) zit onder de vloer
+eerste_kop_m = 1.308
+stap_m = 2.0
+
+[bouwdeel.keermuren.noord.blok]    # hardsteen en metselwerk onder de eindstijl (LL)
+x_m = 185.0
+y_m = [28.84, 30.38]
+half_m = 0.275
+h_m = [1.02, 0.60]
+hardsteen_m = [0.53, 0.31]         # aan de landkant en aan de spoorkant; ertussen metselwerk
+schouder_m = [0.50, 0.66]
+
+[bouwdeel.keermuren.kap]           # 959-3222 (derde muur, 73,025 m) en 959-3221 GG: onder de stijlen van de lage kap
+x_m = [112.2, 184.725]
+rollaag_m = [29.093, 29.423]       # y
+top_m = 1.00
+hoog_m = 0.22
+sprong_m = [[29.130, 0.78, 0.72], [29.167, 0.72, 0.66]]      # metselwerk stapsgewijs terug: y, van, tot
+muur_y_m = 29.204
+voet_m = [0.06, 29.149]            # 0,44 breed onder de 0,33 van de muur (RR)
+onder_m = -0.24
+beer_x_m = [115.0, 125.0, 135.0, 145.0, 155.0, 165.0, 175.0]
+beer_y_m = [28.07, 29.417]
+beer_half_m = 0.275
+beer_h_m = [1.02, 0.60]
+beer_steen_m = [[28.07, 28.33], [28.861, 29.417]]
+beer_kern_m = 1.00
+beer_schouder_m = [0.50, 0.66]
+
+# --- poort, muur en erf bij het machinegebouw (C6.2) ---
+# Plattegrond: 959-3218 (1:200), nagemeten in de assen van het model, en 959-3201 (1:200). De vormen zijn die van de zuidelijke muur
+# en poort (3223, 3224) en van het noordelijke spijlenhek (3222). HUA 809779 en RAN F58063 (HUA 161887) laten zien wat er in de jaren
+# dertig stond: de gebogen muur met het lage hek en de poort, die 1,9 m dichter bij het plein staat dan op de tekening.
+[bouwdeel.keermuren.machine]
+bronnen = ["HUA 959-3218", "HUA 959-3201", "HUA 959-3223", "HUA 959-3224", "HUA 959-3222", "HUAbeeldbank-809779", "RAN F58063", "Gemeente Nijmegen luchtfoto 1936"]
+betrouwbaarheid = "B"
+hart_x_m = 98.05                   # hart van het hek; het muurwerk valt samen met de liseen van het machinegebouw (3215: 98,04 tot 98,45)
+gevel_y_m = 8.77                   # voorgevel van het machinegebouw
+muurtje_y_m = 8.044                # hier begint op 3218 het stootblok van de poort
+muurtje_h_m = 1.16                 # 0,36 boven de grond, als bij de zuidelijke poort (1,26 bij 0,90)
+bocht_m = [[98.05, 3.07], [96.806, 0.601]]       # 3218: begin en einde van de bocht; de bocht raakt aan beide rechte stukken
+eind_m = [94.856, -1.109]          # hart van de laatste stijl; de deksteen steekt er 0,122 m voorbij (op twee luchtfoto's teruggerekend 0,09 m)
+blok_m = 0.03                      # van het stootblok tot het hart van de eerste stijl (C)
+erf_h_m = 0.80                     # maaiveld aan de gevel (3215)
+opvul_rand_m = 0.12
+opvul_c_m = -0.16
+
+# Treden van de deksteen vanaf het plein: [bovenkant, aantal hekvakken]. +0,54 aan het einde volgt uit de foto's, de rest uit de treden van 0,18 (C).
+[bouwdeel.keermuren.machine.tekening]
+poort_y_m = 6.08
+grond_m = 0.80
+grond_tot_y_m = 7.90               # tot hier ligt de grond achter de poort zo hoog als in de poort; verder loopt hij op naar het erf (C)
+eind = [[0.54, 2]]
+bocht = [[0.72, 3]]
+recht = [[0.90, 1]]
+opvulling = false
+
+[bouwdeel.keermuren.machine.peiljaar]
+poort_y_m = 4.20                   # de witte schampstenen op 809779, teruggerekend op +0,95: Y 5,61 en 2,86
+grond_m = 0.70                     # teruggerekend 0,72 +/- 0,1
+grond_tot_y_m = 5.80               # als het punt in [omgeving.glooiing], dan sluiten erf en straat op elkaar aan
+eind = [[0.54, 2]]
+bocht = [[0.72, 1], [0.90, 1]]
+recht = []
+opvulling = true                   # tussen het muurtje en de poort staat op 809779 een donkere afscheiding; hier het spijlenhek (C)
+
+[bouwdeel.keermuren.machine.erfmuur]     # 3218: rollaag van twee stenen breed met hardstenen koppen, langs de bosstrook. Schuift in het peiljaar mee met de poort (C)
+punten_m = [[98.25, 3.63], [105.55, 3.63], [109.62, 7.11], [111.83, 13.45], [115.46, 16.76]]
+kop_m = [[1.65, 3.05, 4.48, 5.90, 6.87], [2.01, 3.44], [1.93, 3.37, 4.82], [2.09, 3.46, 4.77]]      # het eerste stuk vanaf de knik, de andere vanaf het begin
+vrij_m = 0.35                      # geen kop zo dicht tegen de poortmuur
+h_m = 0.82                         # bovenkant van de rollaag, net boven het erf (C)
+half_m = 0.22
+hoek_m = 0.55                      # de hoekstenen, vanaf de knik
+verdikking_m = [0.32, 0.29]        # aan de buitenkant van de hoek: vanaf de knik, uit het hart
+
+[bouwdeel.keermuren.machine.erf]   # 3218: het erf ligt vlak tot de schuine lijn, daarachter een talud naar het spoorterrein
+mat = "terrein"
+vlak_na_m = 2.3                    # achter de poort loopt de grond op naar het erf (C)
+rand_m = [[113.4, 15.28], [112.09, 16.90], [112.0, 18.16], [105.222, 18.16], [105.222, 15.8]]     # loopt door tot de gevel van het huidige ketelhuis; die van D3.1 staat op 8,77
+talud_m = [[113.4, 15.28, 0.80], [115.46, 16.76, 0.55], [114.88, 17.64, 0.55], [113.0, 18.30, 0.55], [112.0, 18.16, 0.80], [112.09, 16.90, 0.80]]
+vlak_m = [[105.222, 112.0, 18.16, 28.42, 1.00]]        # kolenbergplaats binnen de schutting (D3.1)
+
+[bouwdeel.keermuren.spijlenhek]    # 959-3222 (1,10 hoog: 0,20 / 0,70 / 0,20) en 3224-1 scan 15 (hoekstaal van de regels)
+hart_n_m = 0.0                     # op het hart van de koppen
+hoog_m = 1.10
+regel_m = [[1.10, 0.060, 0.060, 0.006], [0.91, 0.030, 0.045, 0.005], [0.21, 0.030, 0.045, 0.005]]      # hoogte, staand been, liggend been, dik; de onderste staat andersom
+spijlen = 10
+spijl_eerste_m = 0.2265
+spijl_m = [0.030, 0.005]
+stijl_m = [0.050, 0.130, 0.008]    # 3222 tekent een strook van circa 50 mm voor de regels langs en een flens van 130 mm erachter; dikte C
+voet_m = [0.075, 0.060, 0.012]
+kap_y_m = 29.93                    # hier komt het hek tegen de eindstijl van de perronkap (3224-1 scan 15)
+
 
 [[bouwdeel]]
 naam = "douanegebouw"
@@ -1794,7 +4759,7 @@ zet ze om. De vijf steunpunten en de noordgevel vallen dan binnen 0,05 m, de zui
 doorsnede EE (speklagen en lijst binnen 0,03 m).
 De plattegrond op het blad is ongeveer 4% te diep getekend: de diepten komen uit de eindgevels en de doorsnede.
 Het perron is op de gevels 0,31 m boven het plein getekend, in doorsnede EE staat +1,15 P (Z 0,60) en in het model
-ligt het op 0,70. De deuren beginnen op het perron van het model; alleen hun onderste panelen zijn daardoor korter.
+ligt het op 0,60. De deuren beginnen op het perron van het model; alleen hun onderste panelen zijn daardoor korter.
 """
 betrouwbaarheid = "B"
 
@@ -1809,7 +4774,7 @@ plint_laag_m = [0.69, 0.86]
 goot_hoog_m = 7.47
 goot_laag_m = 4.88
 fries_m = 6.93                     # bovenkant boogjesfries
-perron_m = 0.70                    # onderkant van de deuren aan het perron: het perron in het model
+perron_m = 0.60                    # onderkant van de deuren aan het perron: de vloer van het perron (+1,15; 959-3221), zie perron_hoogte_m bij perronzijde
 
 [bouwdeel.lengte]                  # van het blad naar de werkelijke lengte; de maten hieronder zijn die van het blad
 nul_blad_m = -58.00
@@ -2029,7 +4994,7 @@ boogjes_m = [-91.50, -0.494, 6, 0.36, 4.54, 6.09]   # hart van het eerste, afsta
 [bouwdeel.strook.fontein]
 x_m = -92.71
 breedte_m = 1.27
-hoogten_m = [0.70, 1.23, 2.00]     # voet, hart van de nis, bovenkant; 0,30 m hoger dan getekend, met het perron mee
+hoogten_m = [0.60, 1.13, 1.90]     # voet, hart van de nis, bovenkant; 0,20 m hoger dan getekend, met het perron mee
 stralen_m = [0.40, 0.57]
 [bouwdeel.strook.pleingevel]
 paal_m = [-94.90, -94.15, 5.38, 6.02, 6.36]
@@ -2148,7 +5113,7 @@ plint_hoog_m = [0.91, 1.30]
 plint_laag_m = [0.73, 1.10]
 goot_hoog_m = 7.48
 fries_m = 6.92
-perron_m = 0.70
+perron_m = 0.60                    # de vloer van het perron, als bij het douanegebouw
 maaiveld_m = -0.30                 # het terrein aan het plein is op de voorgevel tot 0,27 m lager getekend dan het trottoir: de gevels lopen tot hier door
 
 [bouwdeel.lengte]                  # van het blad naar de werkelijke lengte; de maten hieronder zijn die van het blad
@@ -2844,6 +5809,24 @@ bomen = [
 ]
 
 # E4.2 Tramhuisje. Vier gelijke zijden om het midden; diepten zijn afstanden tot het midden.
+# Grond achter het station. Tot C2 lag hier een vlak op trottoirhoogte (+0,55 boven peil), waar het onderste deel van de
+# perronmuur en van de hellingen in verdween. [x, y, hoogte boven peil]; de sporen zelf volgen in C3.
+[omgeving.spoorterrein]
+bronnen = ["HUA 959-3221", "HUA 959-3216", "HUA 959-3218", "HUA 959-3222"]
+methode = """
+De ondergrond van de sporen, op de onderkant van het ballastbed; de ballast zelf staat in [bouwdeel.sporen.ballast] (C3). De grens in het noorden volgt de keermuur (3218). Daarachter daalt het land mee met de keermuur (3222); hoeveel is
+een aanname (C).
+"""
+betrouwbaarheid = "C"
+ballast_op_m = -0.32
+y_achter_m = 75.5
+zuid_x_m = [-195.0, -101.3]        # ten zuiden van de keermuur ligt ook aan de landkant spoor
+midden_y_m = 28.0                  # onder het perron
+kuil_m = [[-42.0, 18.5], [12.5, 18.5], [12.5, 50.0], [-0.9, 50.0], [-0.9, 28.5], [-42.0, 28.5]]      # de grond om de tunnels, onder en opzij
+kuil_diep_m = -5.2
+tunnel_m = [[-42.0, 12.5, 18.5, 28.5], [-0.9, 12.5, 28.0, 36.66]]      # geen grond waar de tunneltoegang en de tunnels liggen (C4): [x van, tot, y van, tot]
+land_m = [[112.2, 29.25, 0.47], [185.0, 29.25, 0.40], [185.0, 30.03, 0.40], [193.75, 30.77, 0.25], [205.15, 31.74, -0.05], [226.2, 33.53, -0.05], [235.0, 34.28, -0.05]]      # in de kern van de keermuren; tegen de muur +0,47 (3221, GG)
+
 [omgeving.tramhuisje]
 bronnen = ["HUA beeldbank 809779", "F58063", "GN8177", "GN1169-A", "F45954", "Gemeente Nijmegen luchtfoto 1936", "Gelders Archief 0039-12798-0002"]
 methode = """
@@ -3594,8 +6577,29 @@ rooilijn_m = [
   [44.5, -75.5, 0], [47.38, -77.5, 0], [109.87, -169.38, 21.8], [182.40, -103.30, 0],
 ]
 terrein_m = [
-  [182.4, 15.5, 0], [97.0, 15.5, 0], [96.0, 4.5, 0], [91.0, -4.5, 0], [78.5, -12.5, 0], [67.5, -20.0, 0],
+  [182.4, 15.5, 0], [98.17, 15.5, 0], [98.17, 2.0, 0], [97.1, 0.7, 0], [95.0, -1.2, 0], [91.0, -4.5, 0], [78.5, -12.5, 0], [67.5, -20.0, 0],
   [60.5, -28.5, 0], [53.0, -37.0, 0], [50.4, -41.4, 0],
+]
+
+# De straat voor de noordelijke poort (C6.2). Het plein ligt in het model vlak op 0; hier loopt het op naar de gevels en de poort en daalt
+# het langs de gebogen muur. Buiten het net blijft het vlak. Hoogten boven het plein: +0,90 (tekeningpeil) is 0,35.
+[omgeving.glooiing]
+bronnen = ["HUA 959-3213", "HUA 959-3215", "HUA 959-3201", "HUAbeeldbank-809779", "RAN F58063"]
+methode = """
+Aan de gevels: maaiveldlijn op 3213 (+0,90 bij het bestelgoederengebouw) en 3215 (+0,88 tot +0,80 langs het ketel- en machinegebouw).
+Bij de poort +0,70, teruggerekend op 809779. Bij het einde van de muur +0,35: 3201 geeft die hoogte bij de tramloods, en op de foto's
+ligt de deksteen er vrij boven de straat. De punten ertussen en de lengte van de glooiing zijn aangenomen (C).
+"""
+betrouwbaarheid = "C"
+punten_m = [
+  [87.3, 8.80, 0.0], [89.31, 8.80, 0.35], [93.0, 8.80, 0.33], [98.17, 8.80, 0.25], [98.17, 5.8, 0.15], [98.17, 2.6, 0.15], [98.17, 2.0, 0.07],
+  [97.1, 0.7, -0.15], [95.0, -1.2, -0.20], [91.0, -4.5, 0.0], [88.0, 0.5, 0.0], [87.0, 5.0, 0.0], [93.2, 4.6, 0.07],
+  [93.4, -6.2, 0.0], [98.0, -3.4, 0.0], [100.5, 0.4, 0.0], [95.2, 15.5, 0.413], [98.17, 15.5, 0.25],
+]
+driehoeken = [
+  [11, 12, 0], [0, 12, 1], [1, 12, 2], [2, 12, 4], [2, 4, 3], [12, 5, 4], [12, 6, 5], [12, 7, 6], [12, 8, 7], [11, 10, 12], [10, 8, 12], [10, 9, 8],
+  [9, 13, 8], [13, 14, 8], [14, 7, 8], [14, 15, 7], [15, 6, 7],
+  [2, 3, 17], [2, 17, 16],                                       # onder de gevel van het machinegebouw (D3) door
 ]
 
 # Verhoogde eilandjes in de voorstraat, tegen de klok in.
@@ -3888,12 +6892,14 @@ bak_toon = "agx"
 bak_belichting_stops = 0.0
 # Pixels per meter in de gebakken textuur, per materiaal ten opzichte van de rest. Grote effen vlakken
 # krijgen minder, zodat de gevels scherper worden: bij de perronzijde namen perron en kap 89% van de textuur in.
-texeldichtheid = { perron = 0.3, kapdak = 0.3, kapglas = 0.5, zink = 0.5, lood = 0.5, luifeldak = 0.7, wijzerplaat_wit = 5.0, wijzerplaat = 4.0, uurkoper = 3.0 }
+texeldichtheid = { perron = 0.3, ballast = 0.2, ballast_spoor = 0.2, kapdak = 0.3, kapglas = 0.5, zink = 0.5, lood = 0.5, luifeldak = 0.7, wijzerplaat_wit = 5.0, wijzerplaat = 4.0, uurkoper = 3.0 }
 bak_belichting = 1.5
 textuur_groot_px = 2048
 textuur_klein_px = 1024
 grote_textuur_vanaf_m2 = 600.0
 plein_grens_m = [-98.0, 84.4, -70.7, 45.6]
+# De effen grond eromheen: ruim voorbij de koppen van de perrons.
+grond_grens_m = [-245.0, 290.0, -180.7, 125.6]
 # Spiegelingen in de kijker: ruiten spiegelen de omgeving (lucht.jpg), de plassen laten het
 # gespiegelde gebouw zien. Vrije keuzes voor het beeld, geen bron.
 spiegeling = true
@@ -4337,48 +7343,145 @@ brandpunt_mm = 47.84
 [[standpunt]]
 naam = "HUA154648"
 foto = "HUAbeeldbank-154648"
-opmerking = "Hal onder de hoge kap, naar het noorden, 1918-1923. IJkpunten: het oor van de knie bij de trekstang (gevelkant) en de bovenkant van het kapiteel (rij 1) op vier spanten, en het meest westelijke venster van de eindmuur. De eindmuur legt vast in welk vak de camera staat: 1,36 m boven het perron."
+opmerking = "Hal onder de hoge kap, naar het noorden, 1918-1923. IJkpunten: het oor van de knie bij de trekstang (gevelkant) en de bovenkant van het kapiteel (rij 1) op vier spanten, kruisingen van de ruitroeden in twee vakken van de lichtband, en het meest westelijke venster van de eindmuur. De eindmuur legt vast in welk vak de camera staat. Sinds #34 ook de knik in de dekplaat naast de trap: de camera staat 1,26 m boven het perron."
 beeld_px = [1691, 1179]
-positie_m = [-17.42, 18.69, 2.05]
-kijk_graden = [7.82, 1.36, 0.31]
-brandpunt_mm = 57.19
+positie_m = [-17.66, 18.61, 1.96]
+kijk_graden = [7.90, 1.50, 0.26]
+brandpunt_mm = 57.58
 ijkpunten = [
   [1469.1, 44.1, "kap.oor_5"], [1392.3, 232.3, "kap.oor_15"], [1350.0, 332.7, "kap.oor_25"], [1322.7, 393.6, "kap.oor_35"],
   [429.0, 501.5, "kap.kapiteel_15"], [607.5, 533.0, "kap.kapiteel_25"], [720.5, 557.5, "kap.kapiteel_35"], [797.5, 573.0, "kap.kapiteel_45"],
+  [54.6, 112.5, "kap.ruit_-5_4_9_1"], [9.6, 91.4, "kap.ruit_-5_4_5_1"], [53.3, 211.3, "kap.ruit_-5_4_9_5"],
+  [182.6, 171.8, "kap.ruit_5_1_9_1"], [145.9, 293.0, "kap.ruit_5_1_5_7"], [268.3, 211.0, "kap.ruit_5_2_9_1"], [205.8, 313.5, "kap.ruit_5_2_1_7"],
   [921.4, 546.1, "kap.eindvenster_1"],
+  [315.0, 872.4, "tunnel.knik_perron"], [429.2, 873.2, "tunnel.knik_gevel"],
 ]
 
 [[standpunt]]
 naam = "F65728"
 foto = "F65728"
-opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen. De spoorkant ligt vast op het hart van de kolom op x -45, het verre eind op de vensters van de eindmuur."
+opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: de rand van het oor aan beide kanten, de plek waar het ijzer in de lijst van de console verdwijnt en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de rand van de kast op x -45, twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px) en, sinds #31, zeven punten en elf randen van de kolommen op x -45, -35 en -25 (gemiddeld 2,4 px, hoogstens 6,6). Sinds #34 tellen ook zes punten op de dekplaat van de tunneltoegang mee. In #27 zijn de punten op de voet en het oor verlegd naar wat op de foto scherp te zien is: alle punten samen liggen er nu gemiddeld 5,2 px naast (hoogstens 0,11 m, op 110 m afstand)."
 beeld_px = [3204, 2268]
-positie_m = [-56.79, 27.76, 2.06]
-kijk_graden = [-16.63, 2.07, 0.46]
-brandpunt_mm = 42.87
-verschuiving = [0.0055, -0.0150]
+positie_m = [-57.15, 27.73, 2.15]
+kijk_graden = [-16.15, -1.15, 0.61]
+brandpunt_mm = 43.56
+verschuiving = [0.0110, 0.0521]
 ijkpunten = [
-  [2297, 431, "kap.pen_-35"], [1771, 654, "kap.pen_-25"], [1476, 775, "kap.pen_-15"],
-  [470, 300, "kap.penw_-35"], [455, 583, "kap.penw_-25"], [452, 735, "kap.penw_-15"],
-  [2372, 693, "kap.voet_-35"], [1823, 844, "kap.voet_-25"],
+  [2297.0, 435.7, "kap.oor_-35"], [1771.0, 657.0, "kap.oor_-25"], [1474.0, 780.0, "kap.oor_-15"],
+  [474.7, 300.0, "kap.oorw_-35"], [467.5, 583.0, "kap.oorw_-25"], [460.5, 734.0, "kap.oorw_-15"],
+  [2370.0, 676.3, "kap.voet_-35"], [1827.4, 829.0, "kap.voet_-25"],
   [2068, 413, "kap.hang3_-35"], [1663, 391, "kap.hang5_-35"], [1601, 644, "kap.hang3_-25"],
   [488.8, 1113.0, "kap.eindvenster_1"], [707.5, 1117.0, "kap.eindvenster_3"], [813.3, 1119.5, "kap.eindvenster_4"],
+  [350.5, 1593.8, "tunnel.helling_perron"], [408.0, 1358.0, "tunnel.overdekking"], [1342.5, 1583.8, "tunnel.helling_binnen"],
+  [1433.8, 1588.8, "tunnel.helling_buiten"], [948.6, 1421.9, "tunnel.zijtrap_zuid"], [904.6, 1404.9, "tunnel.zijtrap_noord"],
 ]
 
 [[standpunt]]
 naam = "F45949"
 foto = "F45949"
-opmerking = "Hal onder de hoge kap in 1895, naar het noorden (RAN F45949, foto J.G. Kramer). De platencamera stond waterpas, op een halve graad na, met de lens omhoog geschoven. IJkpunten als bij F65728, met het hart van de kolom op x 15 voor de spoorkant en de vensters van de eindmuur voor het verre eind."
+opmerking = "Hal onder de hoge kap in 1895, naar het noorden (RAN F45949, foto J.G. Kramer). De platencamera stond waterpas, op een graad na, met de lens omhoog geschoven. IJkpunten op de spanten 15, 25 en 35 (de trekstang, de hangstangen en de plek waar het ijzer in de lijst van de console verdwijnt), op ringen, sierband en voet van de kolommen op x 15 en 25, en op de vensters van de eindmuur. Sinds #27 liggen de punten er gemiddeld 4,3 px naast, hoogstens 0,07 m."
 beeld_px = [3084, 2448]
-positie_m = [5.69, 28.04, 2.17]
-kijk_graden = [-31.30, -0.67, -0.62]
-brandpunt_mm = 25.76
-verschuiving = [-0.0128, 0.1589]
+positie_m = [5.60, 28.04, 2.13]
+kijk_graden = [-30.70, -0.85, -0.18]
+brandpunt_mm = 25.99
+verschuiving = [-0.0063, 0.1647]
 ijkpunten = [
   [2384, 900, "kap.pen_15"], [1557, 1206, "kap.pen_25"],
-  [2402, 1157, "kap.voet_15"], [1592, 1366, "kap.voet_25"], [1225, 1458, "kap.voet_35"],
+  [2426.5, 1147.0, "kap.voet_15"], [1597.9, 1356.5, "kap.voet_25"], [1225.1, 1451.1, "kap.voet_35"],
   [2186, 834, "kap.hang3_15"], [1830, 743, "kap.hang5_15"], [1414, 1182, "kap.hang3_25"],
+  [110.0, 1475.5, "kap.kolom_ring_15"], [116.9, 1816.6, "kap.kolom_band_15"], [118.3, 2057.0, "kap.kolom_voet_15"],
+  [177.6, 1761.0, "kap.kolom_band_25"], [180.0, 1595.7, "kap.kolom_ring_25"],
   [328.7, 1553.7, "kap.eindvenster_1"], [655.1, 1564.9, "kap.eindvenster_3"], [802.9, 1570.1, "kap.eindvenster_4"],
+]
+
+[[standpunt]]
+naam = "HUA809779"
+foto = "HUAbeeldbank-809779"
+opmerking = "KLM-luchtfoto uit het zuidwesten van het plein, 1930-1940 (HUA 809779). Voor de ligging en de lengte van de perronkappen. Geijkt op 40 punten: de elf hieronder, negen van het douanegebouw (maten van blad 959-3214, #63), drie op de as van de schoorsteen van het ketelgebouw (959-3218), zeven van de lage kap en tien van het middenperron (959-3216 tot 3218). Gemiddeld 4,4 px, ca. 0,35 m; de perrons 3,1 px, de gebouwen 5,5 px, hoogstens 13,6 px. Zonder het middenperron in de ijking valt dat er ook op, binnen 5 tot 12 px. De afdruk lijkt in de hoogte iets anders geschaald dan in de breedte; dat is niet verrekend."
+beeld_px = [3771, 2754]
+positie_m = [-298.1, -314.2, 221.3]
+kijk_graden = [51.11, -24.78, 0.16]
+brandpunt_mm = 60.63
+verschuiving = [-0.0369, -0.0504]
+ijkpunten = [
+  [1980, 1322, "lp.spits"], [1982, 1422, "lp.torengoot"], [1869, 1525, "lp.goot_links"],
+  [2645, 1099, "toren.spits"], [2641, 1186, "toren.goot"], [2334, 1350, "midden.goot_links"],
+  [2460, 1452, "luifel.hoek_links"], [2629, 1383, "luifel.hoek_rechts"],
+  [2896, 1148, "rp.goot_links"], [2762, 1190, "rv.pinakel"], [2518, 1162, "top.leeuw"],
+]
+
+[[standpunt]]
+naam = "RAN58081"
+foto = "RAN-13731262"
+opmerking = "Prentbriefkaart van de zuidkop van het middenperron (J.H. Schaefer, Amsterdam, nr. 232), opname van voor 1902: het tijdelijke douanegebouw onder de kap staat niet meer op 959-3350. Voor de rand langs de kopboog, de luifels, de kolommen en de rand van het perron. IJkpunten: de voeten van de kolommen van het middenperron en van het zuideinde van het hoofdperron, en de punten van de rand langs de boog en de luifels. De kaart is gedrukt en bijgewerkt: de kruin van de boog ligt er 5 px (0,11 m) hoger dan in het model. De platencamera stond waterpas: helling en rol vast op 0 (vast=helling,rol)."
+beeld_px = [1710, 1087]
+positie_m = [-204.69, 56.44, 1.08]
+kijk_graden = [-6.88, 0.0, 0.0]
+brandpunt_mm = 48.48
+verschuiving = [0.0366, -0.0266]
+ijkpunten = [
+  [161.3, 532.5, "midden.voet_-155_w"], [759.3, 529.0, "midden.voet_-155_o"], [220.0, 526.3, "midden.voet_-145_w"], [719.3, 525.8, "midden.voet_-145_o"],
+  [262.0, 520.0, "midden.voet_-135_w"], [690.5, 519.5, "midden.voet_-135_o"], [667.5, 516.0, "midden.voet_-125_o"], [650.8, 513.5, "midden.voet_-115_o"], [637.5, 512.0, "midden.voet_-105_o"],
+  [134.3, 260.3, "midden.dakvoet_zuid_w"], [782.5, 267.3, "midden.dakvoet_zuid_o"], [21.7, 320.1, "midden.luifel_zuid_w"], [887.0, 323.7, "midden.luifel_zuid_o"],
+  [1662.6, 537.6, "midden.zuid_-165_s"], [1442.8, 530.8, "midden.zuid_-155_s"], [1293.7, 525.8, "midden.zuid_-145_s"], [1185.5, 521.5, "midden.zuid_-135_s"],
+  [1538.0, 526.8, "midden.zuid_-145_e"], [1397.8, 522.1, "midden.zuid_-135_e"], [1207.8, 515.9, "midden.zuid_-115_e"], [1139.6, 514.3, "midden.zuid_-105_e"],
+]
+
+[[standpunt]]
+naam = "HUA169136"
+foto = "HUAbeeldbank-169136"
+opmerking = "Onder de middenperronkap naar het zuiden, tijdens de verbouwing van de perrontunnel, ca. 1960. Voor de spanten, gordingen, trekstangen en de lichtband. IJkpunten: de voeten van de hangstangen op vijf trekstangen, twee spansloten, en de ringen en sierbanden van twee kolommen. Helling en rol vast op 0 (vast=helling,rol). De lichte langsbalken tussen de gordingen, met klemplaten op de spanten en een zwaardere dwarsbalk halverwege het vak, staan niet in bestek 1014 en zijn van later: niet gebouwd."
+beeld_px = [708, 1000]
+positie_m = [49.98, 56.15, 1.58]
+kijk_graden = [172.34, 0.0, 0.0]
+brandpunt_mm = 72.40
+verschuiving = [-0.0109, -0.0337]
+ijkpunten = [
+  [424.4, 75.8, "midden.hang_35_3"], [300.6, 71.5, "midden.slot_35"],
+  [16.9, 228.1, "midden.hang_25_1"], [325.1, 234.9, "midden.hang_25_3"], [469.9, 238.2, "midden.hang_25_4"], [250.1, 232.9, "midden.slot_25"],
+  [285.5, 301.5, "midden.hang_15_3"], [385.3, 303.5, "midden.hang_15_4"], [337.5, 341.3, "midden.hang_5_4"], [257.0, 339.4, "midden.hang_5_3"], [307.5, 364.5, "midden.hang_-5_4"],
+  [477.8, 428.8, "midden.ring_15_w"], [477.8, 482.5, "midden.band_15_w"], [411.0, 438.0, "midden.ring_5_w"], [410.5, 482.0, "midden.band_5_w"],
+]
+
+[[standpunt]]
+naam = "RAN2112764332"
+foto = "RAN-2112764332"
+opmerking = "Middenperron met het wachtverblijf 3e klasse, van onder de hoge kap, 11 mei 1989 (Ger Loeffen). Voor de gevels van de gebouwtjes en de kap van het middenperron. IJkpunten: de voeten en ringen van de kolommen in beide rijen, en de voeten van de hoeklisene en de tussenlisenen van het wachtverblijf. De kolom op x 5 aan de landkant doet niet mee: die staat op de foto 0,26 m zuidelijker, naast de rond 1960 verbouwde tunnel. Kleinbeeld met een groothoeklens; vandaar de vertekening."
+beeld_px = [3108, 2143]
+positie_m = [6.42, 25.71, 2.35]
+kijk_graden = [88.39, -1.89, 1.29]
+brandpunt_mm = 23.63
+vertekening = -0.0509
+ijkpunten = [
+  [580.6, 1126.0, "midden.plint_-5_o"], [1380.6, 1140.0, "midden.plint_5_o"], [2174.3, 1157.5, "midden.plint_15_o"], [2914.8, 1177.0, "midden.plint_25_o"],
+  [583.6, 949.0, "midden.ring_-5_o"], [1383.6, 961.5, "midden.ring_5_o"], [2178.0, 981.5, "midden.ring_15_o"],
+  [1950.0, 1118.5, "midden.voet_15_w"], [2466.0, 1127.0, "midden.voet_25_w"], [2959.0, 1139.0, "midden.voet_35_w"],
+  [461.3, 1114.5, "midden.wacht3.hoek_noord"], [259.5, 1112.0, "midden.wacht3.liseen_2"], [61.7, 1110.0, "midden.wacht3.liseen_1"],
+]
+
+[[standpunt]]
+naam = "RAN2167896695"
+foto = "RAN-2167896695"
+opmerking = "Middenperron van opzij, vanaf het hoofdperron, 26 september 1913: spoorpersoneel voor een ereboog bij het jubileum van de Staatsspoorwegen. Voor de kap, de gootbeugels, het hek en seinhuis P. De spanten staan om de 10 m, dus een verschuiving van een veelvoud daarvan past even goed: de kruiswissel in spoor 1 en 2 en het einde van het hek leggen de plaats vast. De hoogteschaal volgt uit kap, sporen, perronrand en dekplaat samen (1,025 ± 0,005)."
+beeld_px = [1930, 2680]
+positie_m = [-2.24, 34.77, 1.96]
+kijk_graden = [35.58, 0.45, -1.04]
+brandpunt_mm = 59.68
+hoogteschaal = 1.025
+ijkpunten = [
+  [84.5, 729.6, "midden.beugel_5_4_o"], [313.0, 770.4, "midden.beugel_5_5_o"], [521.3, 813.1, "midden.beugel_5_6_o"], [544.3, 817.4, "midden.beugel_15_1_o"],
+  [1339.2, 966.5, "midden.beugel_25_2_o"], [1423.9, 982.7, "midden.beugel_25_3_o"], [1500.2, 996.3, "midden.beugel_25_4_o"], [1571.8, 1010.8, "midden.beugel_25_5_o"],
+  [1642.8, 1021.7, "midden.beugel_25_6_o"], [1650.9, 1023.0, "midden.beugel_35_1_o"], [1714.7, 1036.6, "midden.beugel_35_2_o"], [1769.2, 1045.9, "midden.beugel_35_3_o"],
+  [1820.4, 1054.2, "midden.beugel_35_4_o"], [1867.8, 1062.9, "midden.beugel_35_5_o"], [1916.9, 1072.6, "midden.beugel_35_6_o"],
+  [1519.2, 323.0, "kap.luifel_boven_5"], [1563.4, 403.5, "kap.luifel_onder_5"],
+]
+ijklijnen = [      # punt op de foto, x ongeveer, y, hoogte boven peil
+  [626.5, 2493.6, 3, 39.704, 0.0, "spoor 1, buitenste staaf"], [1894.6, 1929.0, 11, 39.704, 0.0, "spoor 1, buitenste staaf"],
+  [396.0, 2139.8, 5, 42.697, 0.0, "spoor 2, staaf landkant"], [1850.2, 1724.6, 18, 42.697, 0.0, "spoor 2, staaf landkant"],
+  [99.0, 2085.7, 5, 44.204, 0.0, "spoor 2, buitenste staaf"], [1754.7, 1685.9, 20, 44.204, 0.0, "spoor 2, buitenste staaf"],
+  [1590, 1506.2, 38, 49.53, 0.895, "rand middenperron"], [1715, 1492.5, 42, 49.53, 0.895, "rand middenperron"],
+  [1815, 1480, 46, 49.53, 0.895, "rand middenperron"], [1915, 1469.5, 51, 49.53, 0.895, "rand middenperron"],
+  [1368, 1462.5, 38, 56.08, 1.07, "dekplaat onder het hek"], [1616.7, 1446.7, 47, 56.08, 1.07, "dekplaat onder het hek"],
 ]
 
 [[standpunt]]

@@ -453,3 +453,44 @@ de oude versie blijft staan. Alleen de pagina kostte een minuut. Stoppen tijdens
 - De eerste versie van de demopagina bijwerken.
 - Testen op een echte telefoon. De grenzen in `[controle]` liggen een kwart boven de versie van ronde 4; het zijn
   geen gemeten grenzen van een iPhone.
+
+## Ronde 6 — 2026-12-23, Claude Code
+
+Vraag: past de nieuwe perronzijde (#27 tot en met #36) in de kijker?
+
+Zonder aanpassing niet. `three_scene.py` bouwde de volle perronzijde, met klinknagels, losse stenen en beeldhouwwerk.
+
+| Lichte versie | `main` | met de perronzijde, vóór | met de perronzijde, na |
+|---|---|---|---|
+| driehoeken van de perronzijde (vol) | 0,03 miljoen | 4,03 miljoen | 0,22 miljoen |
+| driehoeken, lichte versie | 0,59 miljoen | niet gemeten | 0,59 miljoen |
+| lichtkaarten, texels | 7,8 miljoen | 17,3 miljoen * | 7,9 miljoen |
+
+\* Al met de lichte bouw, nog zonder de maatregelen voor de lichtkaarten.
+
+De getallen komen uit de scène vóór het bakken, voor `main` en voor deze branch op dezelfde manier berekend. Dat was voor het samenvoegen met
+de haltepalen en de M.B.S. van deel E.
+
+Daarna de samengevoegde stand van 23 december, zonder de nieuwe hal (#187), volledig uitgevoerd met weinig lichtmonsters en ingepakt:
+
+| Lichte versie | grens | online (22-12) | vóór | na |
+|---|---|---|---|---|
+| texels | 52 miljoen | 41,9 | 70,1 | **39,3** |
+| driehoeken | 0,65 miljoen | 0,50 | 0,66 (berekend) | **0,62** |
+| download | 26 MB | 21,1 | 26,1 | **27,9** |
+
+**De download zit nog boven de grens, dus de job weigert deze versie.** Dat zit vooral in `buiten_licht.glb`: 9,7 MB tegen 4,5 online, bij 0,30 miljoen
+driehoeken. De tegels wegen nog 4,9 MB. In de lichte versie zijn smalle natuurstenen banden en de eindmuur van de hal ook zichtbaar rommelig ingeklapt.
+Beide punten zijn voor de volgende ronde van de kijker. De kolom "vóór" is gemeten zonder deel E4 op `main`, de driehoeken zijn met E4 berekend.
+
+- **Tegels.** `lichte_tegelmaten` meet per tegel de kleinste maat zonder zichtbaar verlies. Een effen kleur houdt op 64 px alles over, baksteen niet.
+  103 van de 158 tegelbeelden zijn kleiner; samen 55,2 naar 20,1 miljoen texels.
+- **Driehoeken.** `inklap_licht` houdt snijwerk en smeedwerk samen onder `doel_driehoeken_m`. Hier was de factor 0,91.
+- **Onder de perronkappen** went het oog (`[[oog]]`). Anders was het daar bijna zwart.
+- **Lichte perronzijde.** `lichte_perronzijde` in `three_scene.py` gebruikt de bouw van het webmodel (`Bouwer.web`): dezelfde maten, minder detail.
+- **Lichtkaarten.** De perronzijde is ruim 280 m lang en vroeg per materiaal een kaart van 2048. Vlakken smaller dan 0,30 m krijgen hun licht
+  nu per hoekpunt. De rest krijgt 2 px per meter binnen de gedeelde kaart. Zo houden de pleingevels hun scherpte. Bij lange stroken stopt het vergroten
+  als de gevraagde dichtheid gehaald is.
+- **Ballast en overpad** werden op een staand vlak gebakken. Hun patroon ligt plat, dus kwamen er strepen uit in plaats van stenen.
+- **Schuine gevels.** `detail_uv` volgt buiten nu `materialen._gevelcoord`: op een schuin vlak loopt de steen langs het vlak zelf.
+
