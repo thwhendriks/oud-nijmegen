@@ -17,12 +17,13 @@ Een blad in het TOML-bestand:
     kijkt = "-x"                         # +x, -x, +y, -y of -z
     nul = [28.42, -0.55]                 # punt (0, 0) van het blad in het beeldvlak van het model (y of x, en z)
     richting = 1                         # -1: de eerste maat loopt in het beeld naar links
-    krom = true                          # papier dat bolt: een kwadratische term in de lengte
+    krom = true                          # papier dat bolt: een kwadratische term in de lengte; een getal: een knik op die maat
     punten = [[0, 7.638, 2747.7, 1811.5], ...]    # maat, maat, kolom en rij op de scan
     snede = [4.0, 4.68]                  # alleen wat tussen deze twee maten langs de kijkas ligt (mag weg)
     doorsnede = 3.4                      # in plaats van een aanzicht: de snijlijnen met het vlak op deze maat (mag weg)
     aanzicht = true                      # bij een doorsnede: het aanzicht er ook bij (mag weg)
     ribben = true                        # in plaats van een aanzicht: alle ribben, ook wat ergens achter ligt (mag weg)
+    zonder = ["baksteen"]                # bij ribben: vlakken van deze materialen tellen niet mee (mag weg)
     uitsnede = { heel = [2150, 450, 2100, 5000] } # kolom, rij, breedte, hoogte op de scan
 
 De uitvoer bevat de archieftekening en hoort dus niet op een taakbranch: schrijf naar een map buiten de repository.
@@ -58,7 +59,9 @@ class Passing:
 
     def _a(self, p):
         k = [p[:, 0], p[:, 1], np.ones(len(p))]
-        return np.stack(k + [p[:, 0] ** 2] if self.krom else k, 1)
+        if self.krom:
+            k.append(p[:, 0] ** 2 if self.krom is True else np.maximum(0, p[:, 0] - self.krom))
+        return np.stack(k, 1)
 
     def __call__(self, p):
         a = self._a(np.asarray(p, float))
@@ -145,8 +148,10 @@ def ribben(blad, hoeken, ppm, knik=3.0):
         if o.type != "MESH" or not any(o.name.startswith(n) for n in blad["object"]):
             continue
         m = Matrix.Identity(4) if blad.get("los") else o.matrix_world
-        rand = {}
+        rand, weg = {}, [i for i, mat in enumerate(o.data.materials) if mat.name in blad.get("zonder", [])]
         for vlak in o.data.polygons:
+            if vlak.material_index in weg:
+                continue
             h = [m @ o.data.vertices[i].co for i in vlak.vertices]
             for p, q in zip(h, h[1:] + h[:1]):
                 a, b = (tuple(round(c, 3) for c in w) for w in (p, q))

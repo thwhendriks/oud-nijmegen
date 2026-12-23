@@ -542,6 +542,7 @@ scan = "3_perrons-kappen-tunnels/HUA959-3216_blad1_situatie-riolering-perrons.jp
 object = ["perronzijde.perron"]
 kijkt = "-z"
 ribben = true
+zonder = ["baksteen", "perronvoeg"]
 nul = [0, 0]
 punten = [
   [-165, 35.70, 3131.5, 3008.5], [-155, 35.70, 3425.0, 3005.5], [-145, 35.70, 3715.5, 3004.0], [-135, 35.70, 4008.5, 3001.0],
@@ -557,6 +558,7 @@ scan = "3_perrons-kappen-tunnels/HUA959-3217_blad2_situatie-riolering-perrons.jp
 object = ["perronzijde.perron"]
 kijkt = "-z"
 ribben = true
+zonder = ["baksteen", "perronvoeg"]
 nul = [0, 0]
 punten = [
   [-55, 28.42, 2324.5, 3354.0], [-45, 28.42, 2617.0, 3350.0], [-25, 28.42, 3198.0, 3348.5], [-15, 28.42, 3492.5, 3345.5],
@@ -568,18 +570,23 @@ punten = [
 ]
 uitsnede = { heel = [2050, 2950, 3900, 900], rand = [3300, 2980, 900, 200] }
 
-[[blad]]                                # hoofdperron, noordelijk deel; het laatste punt is de gevel van het ketelgebouw
+[[blad]]                                # hoofdperron, noordelijk deel; ook de gevel van het ketelgebouw en de spooras (y 38,95)
 naam = "perron_3218"
 scan = "3_perrons-kappen-tunnels/HUA959-3218_blad3_situatie-riolering-perrons.jpg"
 object = ["perronzijde.perron"]
 kijkt = "-z"
 ribben = true
+zonder = ["baksteen", "perronvoeg"]
 nul = [0, 0]
 punten = [
   [105, 35.70, 2856.0, 3033.0], [115, 35.70, 3148.5, 3029.0], [125, 35.70, 3443.5, 3024.5], [135, 35.70, 3736.0, 3021.5],
   [145, 35.70, 4030.0, 3016.0], [165, 35.70, 4617.5, 3010.0], [175, 35.70, 4913.0, 3006.0], [185, 35.70, 5204.0, 3004.5],
   [103, 28.64, 2797.0, 3252.0],
+  [116.88, 38.95, 3200, 2927.6], [144.08, 38.95, 4000, 2918.0], [171.27, 38.95, 4800, 2908.6], [184.86, 38.95, 5200, 2904.7],
+  [191.66, 38.95, 5400, 2902.7], [198.46, 38.95, 5600, 2901.0], [205.26, 38.95, 5800, 2900.3], [212.06, 38.95, 6000, 2897.9],
+  [218.85, 38.95, 6200, 2896.5], [225.65, 38.95, 6400, 2895.0],
 ]
+krom = 183.0                            # voorbij x 185 buigt het papier: de rechte spooras zakt er tot 5,8 px
 uitsnede = { heel = [2700, 2850, 3750, 480], kop = [5000, 2850, 1450, 420], keermuur = [2800, 2920, 700, 420] }
 
 [[blad]]                                # perronmuur met kantsteen, doorsnede AA van "Hooge perronmuur" (1:50)

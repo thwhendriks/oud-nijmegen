@@ -1907,3 +1907,43 @@ trompetvormige beugel bij C. Het perron ligt nog vlak op +1,25, zodat de neuten 
 **Grootte.** Elk type blijft onder de 3.000 driehoeken (2.788 tot 2.944). In het
 webmodel zijn ze grover: daar komen er 40.272 driehoeken bij, van 311.575 naar 351.847. De grens van 200.000 was op `main`
 (249.827) al overschreden; dat vraagt na de perronzijde een eigen ronde. De three.js-kijker is na deze ronde nog niet geproefd.
+
+### #32 · Hoofdperron (Claude Code, 23-12-2026)
+
+Het perron was een vlakke doos tot y 30,32, zonder rand en alleen voor de hal. Nu loopt het over de volle lengte, van het overpad
+in het zuiden tot voorbij het overpad in het noorden: met afschot, kantsteen, perronmuur, hellingen aan de koppen en bestrating.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Vloer in de hal | vlak op +1,25 | +1,25 aan de gevel, +1,15 bij rij 1, +0,895 aan de rand | 3221 FF, 3217 | A |
+| Rand | y 30,32 | y 37,37 | 3221 FF, 3217 | A |
+| Langs de bijgebouwen | - | +1,15 aan de gevel, 8,73 m breed | 3221 EE | A |
+| Zuidelijk deel | - | 10,22 m breed, tonrond, +1,00 in het midden | 3221 DD | A |
+| Noordelijk deel | - | +1,02 bij de keermuur, 7,96 m breed | 3221 GG | A |
+| Koppen | - | hellingen van 8,00 m naar +0,37, dan 5,60 m (zuid) en 11,40 + 5,60 m (noord) | 3216, 3218 | A |
+| Kantsteen | - | 0,40 x 0,12 m, ronde neus, stenen van 2,50 m met tong en groef | 3221 AA, BB, CC; 3216, 3218 | A; steensoort C |
+| Perronmuur | - | 0,55 m, twee uitkragende lagen, voet 0,77 m op ÷0,54 | 3221 AA, BB | A |
+| Bestrating | effen | keperverband 0,21 x 0,0525 m; klein vierkant werk van 0,123 m tussen goot en gevel | F65728, F45949, 154648 | B; buiten de hal C |
+| Grond onder de sporen | op straathoogte | ÷0,13, met het land tot aan de keermuur | 3221, 3218, 3222 | C |
+
+**Toets.** De doorsneden AA, DD, EE, FF en GG liggen op blad 3221, met paspunten die gemiddeld 2 tot 14 mm en hoogstens 43 mm
+schelen. Op de plattegronden (1:200) vallen randen, voegen, hellingen en hoeken op de lijnen van 3216, 3217 en 3218; de paspunten
+schelen gemiddeld 2 tot 3,5 cm. Bij 3218 leek de noordkop eerst 0,1 tot 0,2 m te ver naar het spoor te liggen. De spooras op hetzelfde
+blad liet zien dat het papier daar buigt: tot x 185 loopt hij recht, daarna zakt hij 5,8 px. Die knik zit nu in de passing.
+
+**De vloer bij de gevel ligt op de foto's lager.** FF schrijft +1,25. Op F65728 en F45949 ligt de voet van de gevel op ongeveer
++1,07 tot +1,15, en ook blad 3206 tekent de vloer verder onder de leeuwenconsoles dan FF. De ijking verklaart het niet: hoog op
+dezelfde gevel wijkt het model 2 tot 5 cm af, de andere kant op. Het model houdt het geschreven peil aan. De metingen staan in
+het dossier van C2.
+
+**Afwijkingen en open punten.** Aanname (C): steensoort en kleur, het verband buiten de hal, de hoogte van de vloer in de
+doorgangen naast de bijgebouwen, en het land achter de keermuur. De vloer is nog dicht op de plek van de tunneltrap en de lift
+(#34). Langs de vrije kanten staat een gladde wand tot de keermuren er zijn (#36). De ballast is nog een effen vlak (#33). Niet
+gebouwd: de holle ruimte in de perronmuur, de zinkputjes en de riolering.
+
+**Andere bestanden.** `materialen.py` kreeg het keperverband. `omgeving/plein.py` legt de grond achter het station lager en trekt
+haar door tot voorbij het perron. `middenperron.py` begint iets dieper, anders zweeft het. In `uitvoer.py` volgt de grond rond het
+webmodel die hoogte; de perronzijde heeft geen spiegelbeeld meer in de plassen, want delen onder straathoogte klapten daar omhoog.
+
+**Grootte.** Het perron telt 4.192 driehoeken, met een budget van 5.000. Het webmodel daalt van 351.847 naar ongeveer 279.300
+driehoeken, omdat de perronzijde niet meer wordt gespiegeld. Dat is nog boven de grens van 200.000; op `main` waren het er 249.827.
