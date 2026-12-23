@@ -249,18 +249,89 @@ bundel_vak_m = [[0.33, 0.57, 0.22], [0.25, 0.67, 0.25]]
 "kapiteeltje_m" = { bron = "F65731 (zijbeuk); F65729 en F65730 (middenbeuk)", methode = "Onder- en bovenkant, eerst de kant van de zijbeuk, dan die van de middenbeuk. Het verschil van 0,85 m staat op alle foto's", betrouwbaarheid = "B" }
 
 [gewelf]
-bron = "HUA 959-3211, rechterhelft gewelfplan, F65733 en HUA beeldbank 152535"
-methode = "Afgeleid uit de schaal. Spiegel om x 3954, lijnen x 4550, 5138 en 5702. Langsassen y 2068, 2438, 2780, 3120 en 3488. Middenbeuk tot y 3810. Per kwartveld een diagonale rib van circa 21 px, gordel circa 30 px. Sluitringen circa 46 en 76 px. Hoogteprofiel van de gewelfkappen is een interpretatie."
+bron = "HUA 959-3211, rechterhelft gewelfplan; RAN F65733, F65729, F33161 en ZN36252; HUA beeldbank 152535"
+methode = "Plan: afgeleid uit de schaal, 118 px/m, spiegel om x 3954. Zuilas x 4551, muraalrib 4594 en 5691, rozetten 5142, kleine knoppen 4868 en 5421. Rijen y 2068, 2438, 2780, 3120 en 3488, middenbeuk tot 3805. Hoogten: op de foto's gemeten met een opgeloste camera, elke rib in zijn eigen vlak van het plan. Zie [gewelf.verantwoording]. Hoogten in meters boven de vloer."
 betrouwbaarheid = "A"
 kolommen = 6
 rijen = 4
-ingang_vakken = 2
+ingang_vakken = 1
 rijen_px = [3488, 3120, 2780, 2438, 2068]
-rib_m = 0.18
-gordel_m = 0.25
+ingang_y_m = -1.24
+kruin_x_m = 10.07
+# afstand van het hart van de muraalrib tot de zuilas, en tot de kopwand
+muraalrib_m = [0.37, 0.11]
+rib_m = 0.155
+gordel_m = 0.263
 kleine_sluitsteen_m = 0.39
-grote_sluitsteen_m = 0.64
+grote_sluitsteen_m = 0.62
+# zover steken gordel en rib onder de kap uit; bolling van de kap tussen twee rozetten
+steek_m = [0.14, 0.13]
+bol_m = 0.12
+# lengte van een blok baksteen en van de natuursteen ertussen
+gordel_laag_m = [0.47, 0.20]
+rib_laag_m = [0.60, 0.18]
+muraal_laag_m = [0.45, 0.17]
+# natuurstenen aanzet uit het hart van de rozet of knop: gordel bij de rozet; diagonaal voor de knop, na de knop en bij de rozet
+gordelsteen_m = 0.47
+ribsteen_m = [0.22, 0.14, 0.28]
+# aan de lange wanden hangt de rozet lager (kap_m van voor en achter); zover van die rozet begint het gewelf af te lopen
+afloop_m = 4.6
+# de bundel onder de ribben: voorkant middelste pijler tot de muraalrib, hart zijpijler, begin diagonaal
+bundel_voor_m = 0.16
+bundel_opzij_m = 0.245
+naast_m = 0.15
+# bundels aan de kopwanden: onderkant en bovenkant kapiteel, bovenkant zijpijlers; breedte zijpijler en middelste
+kopbundel_m = [7.46, 8.02, 10.95]
+kopbundel_breed_m = [0.21, 0.28]
+# hoek bij de ingang: onderkant en bovenkant van de console onder de zijpijler, bovenkant zijpijler
+ingangsbundel_m = [8.60, 9.05, 10.95]
+# alleen nog gebruikt in interieur_bogen.py, voor de bovenkant van de bundels
 inzet_m = 1.50
+# standpunt van F65733, voor wie het beeld wil natrekken; interieur.py gebruikt nog een geschat standpunt
+camera_f65733 = { x_m = -13.888, y_m = 0.942, oog_m = 8.046, richting = 32.425, helling = -0.634, rol = -0.741, lens_mm = 23.89, verschuiving = [-0.0040, 0.2691], beeld_px = [3156, 2520] }
+# F33161 opnieuw opgelost met de klok en de hoge vensters van 959-3205 als vaste punten; restfout 10 van 2600 pixels
+# Let op: die vaste punten zijn ca. 0,28 m te laag ingemeten (nul op y 3994 in plaats van 4010). Met de juiste nul komt het gewelf op
+# F33161 ca. 0,4 m hoger uit. De hoogten hieronder komen daarom vooral van F65729 en ZN36252, die elkaar bevestigen. Marge ca. 0,2 m, B.
+camera_f33161 = { x_m = -6.462, y_m = 11.736, oog_m = 1.416, richting = -78.461, helling = 1.864, rol = 0.030, lens_mm = 31.61, verschuiving = [0.0094, 0.2365], beeld_px = [2600, 2820] }
+
+# Onderkant van gordel en diagonaal: [hart, halve breedte, stijging, macht], h = hart + stijging * (1 - (r / halve breedte)^macht)^(1/macht),
+# met r de afstand tot de kruin. Macht 2 is een ellips. muraal_m: geboorte en kruin. kap_m: kap bij de rozet.
+# aanzet_m: begin van de gordel op de bundel. knop_m: onder- en bovenkant van de console onder een diagonaal.
+[gewelf.zij]
+overspanning_m = 4.575
+gordel = [8.58, 4.60, 4.54, 2]
+diagonaal = [7.94, 5.46, 5.46, 2.3]
+muraal_m = [10.90, 12.02]
+kap_m = 13.40
+aanzet_m = 9.77
+knop_m = [9.50, 9.92]
+# de schildribben aan de lange wanden liggen iets lager
+voor = { gordel = [8.58, 4.60, 4.15, 2.2], kap_m = 13.00 }
+achter = { gordel = [8.58, 4.60, 4.15, 2.2], kap_m = 13.00 }
+
+[gewelf.midden]
+overspanning_m = 4.755
+gordel = [10.03, 4.60, 3.74, 2.05]
+diagonaal = [8.34, 5.56, 5.89, 2.35]
+muraal_m = [10.90, 12.10]
+kap_m = 14.02
+aanzet_m = 10.62
+knop_m = [10.33, 10.72]
+
+[gewelf.verantwoording]
+"kolommen, rijen, rijen_px, kruin_x_m, ingang_y_m" = { bron = "HUA 959-3211", methode = "Rechtstreeks van het blad, 118 px/m. Eén verschil: het blad laat de zijbeuken aan het plein eindigen op y 1,64 (3473), op F65733 liggen knop en diagonalen op de zuilenrij van 1,45; het model volgt de foto", betrouwbaarheid = "A" }
+"muraalrib_m, rib_m, gordel_m, sluitstenen" = { bron = "HUA 959-3211", methode = "Breedte tussen de buitenste lijnen: rib 18 px, gordel 31 px, ringen 46 en 73 px. F65733 bevestigt rib en gordel", betrouwbaarheid = "A" }
+"zij.gordel, zij.diagonaal, zij.muraal_m, zij.kap_m" = { bron = "F65733", methode = "Onderkant van elke rib gesneden met zijn vlak op het plan, daarna een kromme gepast. Gemeten in de zuidelijke zijbeuk; de noordelijke is het spiegelbeeld (F65729, F65730)", betrouwbaarheid = "A" }
+"midden.gordel, midden.muraal_m" = { bron = "F33161, F65729 en ZN36252", methode = "Schildrib boven de wijzerplaat op 19 punten van twee foto's, restfout 3 cm. De gordels verderop hebben dezelfde kromme gekregen en vallen op F65729 samen", betrouwbaarheid = "B" }
+"midden.diagonaal, midden.kap_m" = { bron = "F33161 en ZN36252", methode = "Rib van de rozet boven de ingang naar de zuil en de aanzet op de bundel, restfout 3 cm. De kap past met 0,12 m onder het dak", betrouwbaarheid = "B" }
+"zij.achter, afloop_m" = { bron = "F65733", methode = "Schildrib tegen de perronwand in de zuidelijke zijbeuk hangt 0,40 m lager dan de gordels", betrouwbaarheid = "B" }
+"zij.voor" = { bron = "geen", methode = "Gelijk gehouden aan de perronkant", betrouwbaarheid = "C" }
+"steek_m, bol_m" = { bron = "F65733", methode = "Zichtbare zijkant van gordel en rib onder de kap; de bolling is geschat", betrouwbaarheid = "C" }
+"gordel_laag_m, rib_laag_m, muraal_laag_m, gordelsteen_m, ribsteen_m" = { bron = "F65733", methode = "Blokken langs de ribben geteld en gemeten", betrouwbaarheid = "B" }
+"bundel, naast_m, knop_m, aanzet_m" = { bron = "F65733 en F65729", methode = "Pijlers en consoles onder de ribben, met de camera gesneden met hun vlak", betrouwbaarheid = "B" }
+"kopbundel_m, kopbundel_breed_m" = { bron = "F65729", methode = "Bundels op de noordelijke kopwand, door de grote boog gezien", betrouwbaarheid = "B" }
+"ingangsbundel_m" = { bron = "F65729", methode = "Hoek tussen de noordelijke wang en de voorwand; de andere hoek is het spiegelbeeld", betrouwbaarheid = "B" }
+"vorm van rozet en knop" = { bron = "F65733 en F65729", methode = "Hoofdvorm en maten naar de foto, het loofwerk is vereenvoudigd", betrouwbaarheid = "B" }
 
 [gaanderij]
 bron = "HUA 959-3211, linkerhelft gaanderijplan, F33161 en F65730"
