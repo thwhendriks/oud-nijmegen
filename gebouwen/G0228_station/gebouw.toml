@@ -4335,15 +4335,6 @@ brandpunt_mm = 53.51
 verschuiving = [0.0477, 0.2397]
 
 [[standpunt]]
-naam = "HUA809779"
-opmerking = "KLM-luchtfoto uit de jaren dertig (Het Utrechts Archief, beeldbank 809779), vanuit het zuidwesten. Voor de daken: kappen, zakgoot en dakkapellen. Opgelost op vijftien punten (hoeken van goten en voeten, luifel, torenspitsen); resten meest 0 tot 5 pixels. Een pixel is ongeveer 8 cm."
-foto = "tekeningen/6_fotos/HUAbeeldbank-809779_KLM-luchtfoto-1930-1940"
-beeld_px = [3771, 2754]
-positie_m = [-231.29, -258.02, 186.76]
-kijk_graden = [55.85, -27.59, -1.95]
-brandpunt_mm = 47.84
-
-[[standpunt]]
 naam = "HUA154648"
 foto = "HUAbeeldbank-154648"
 opmerking = "Hal onder de hoge kap, naar het noorden, 1918-1923. IJkpunten: het oor van de knie bij de trekstang (gevelkant) en de bovenkant van het kapiteel (rij 1) op vier spanten, en het meest westelijke venster van de eindmuur. De eindmuur legt vast in welk vak de camera staat: 1,36 m boven het perron."

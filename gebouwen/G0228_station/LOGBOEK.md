@@ -2959,9 +2959,14 @@ boogblokken en stukken muur die je vanaf het plein wel ziet. `_verwijder_binnenk
 plein het ziet. Van 250.000 blikken onder de luifel vielen er eerst 1.981 door een gat, nu 77. De fout zat er al voor deze taak: op `main` zijn het er
 3.143. Het kost 7.500 driehoeken, met het spiegelbeeld in de plassen erbij 15.000 op het scherm.
 
+**Samenvallende vlakken.** Na een opmerking bij #179: op 818 plekken (20 m2) lagen twee materialen op precies dezelfde plek, wat in de browser flikkert.
+`los_vlakken()` in `station.py` haalt ze uit elkaar met `ontdubbel()` van de bijgebouwen: een bedekt vlak vervalt, een half bedekt vlak komt 3 mm naar voren.
+Er blijft 0,08 m2 over in het volle model en 0,05 m2 in de webversie, vooral aan de perronkap. De camera `HUA809779` van deze stapel is verwijderd; die van
+#188 past over de hele foto en komt daarvoor in de plaats.
+
 **Toets.** Aanzicht op schaal onder de lijnen van 959-3205, met en zonder luifel: vensters, deuren, dorpels en banden vallen over de hele breedte samen.
-Renders naast F33161, F65727, GN11218 en GN8177. De gevel zelf telt in de webversie 3.798 driehoeken meer (budget 5.000) en in het volle model 36.783.
-Stralentest op kieren: vier losse treffers in het volle model, elf in de webversie. Pasproef van het interieur geslaagd. Proefbak van de webversie op lage kwaliteit: 369.405 driehoeken op
+Renders naast F33161, F65727, GN11218 en GN8177. De gevel zelf telt in de webversie 2.688 driehoeken meer (budget 5.000) en in het volle model 34.427.
+Stralentest op kieren: vijf losse treffers in het volle model, elf in de webversie, van 280.000 stralen per richting. Pasproef van het interieur geslaagd. Proefbak van de webversie op lage kwaliteit: 369.405 driehoeken op
 het scherm (was 351.399). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Buiten de bestanden van het issue.** `pleinramen.py`, `perrongevel.py`, `penanten.py`, `uurwerk.py` en `uitvoer.py`. Verder is hersteld dat het interieur

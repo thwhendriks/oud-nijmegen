@@ -12,6 +12,7 @@ from .pleinramen import halfvenster, onderopening, tweelicht
 from .middenbouw_dak import HOUT, dakkapelletje
 from .topgevel import afdek, boogfries, knip_omtrek, kruisbloem, risalietgevel, schijf
 from . import perron
+from .bijgebouwen.ontdubbel import ontdubbel
 from .postingang import brievenbus, ingang, trechterpijp
 from .geo import (Stelsel, Z, gevel, nisbanden, voor, speklagen, hoekblokken, kroonlijst, zadeldak_y, zadeldak_x,
                   nokkam, pinakel, toren)
@@ -1021,6 +1022,7 @@ def perronzijde(B, D):
             lisenen(a, b, nissen, zf, f["diep_m"], penanten.banden(pb["speklagen_m"], p["speklaag_hoogte_m"]))
         a = pv["sierankers"]
         sierankers.rij(B, st, [-x for x in a["perron_x_m"]], [a["perron_midden_m"] + dz])     # in het vlak van het dakhuis
+    los_vlakken(B, "perronzijde")
     # overkappingen, kolommen, perrons, sporen en tunnel: map perron/
     perron.bouw(B, D)
 
@@ -1029,6 +1031,27 @@ def perronzijde(B, D):
 
 # Douanegebouw, bestelgoederengebouw, ketelhuis en schoorsteen staan elk in een eigen bestand in de map
 # bijgebouwen/. bouw_station() roept ze aan op de naam van het [[bouwdeel]] in gebouw.toml.
+
+
+class _Van(str):
+    """Naam van een materiaal, die onthoudt bij welk bouwdeel het vlak hoort."""
+    deel = ""
+
+
+def los_vlakken(B, *namen):
+    """Haalt samenvallende vlakken van deze bouwdelen uit elkaar. Een verschoven vlak kan op het volgende vallen, dus tot niets meer verschuift."""
+    B.v = []
+    for naam in namen:
+        for mat, p in B.delen[naam]:
+            mat = _Van(mat)
+            mat.deel = naam
+            B.v.append((mat, p))
+    for _ in range(6):
+        if ontdubbel(B) == (0, 0):
+            break
+    for naam in namen:
+        B.delen[naam][:] = [(str(mat), p) for mat, p in B.v if mat.deel == naam]
+    B.kies(namen[-1])
 
 
 def bouw_station(B, G):
@@ -1045,6 +1068,8 @@ def bouw_station(B, G):
     paviljoen(B, D["linkerpaviljoen"], "linkerpaviljoen", -1, lv["hoogte_goot_m"], lv["y_voorgevel_m"] + lv["voorgevel"]["veld_m"], spits, z_trottoir)
     paviljoen(B, D["rechterpaviljoen"], "rechterpaviljoen", +1, rv["hoogte_goot_m"], rv["y_voorgevel_m"] + rv["voorgevel"]["veld_m"], spits, z_trottoir)
     perronzijde(B, D)
+    # Vlakken van twee materialen op dezelfde plek flikkeren in de browser. De perrongevel doet dit zelf, voordat de perrons erbij komen.
+    los_vlakken(B, "middenbouw", "middenrisaliet", "luifel", "traptoren", "linkervleugel", "rechtervleugel", "linkerpaviljoen", "rechterpaviljoen")
     from .bijgebouwen import PER_BOUWDEEL
     for d in G["bouwdeel"]:
         if d["naam"] in PER_BOUWDEEL:
