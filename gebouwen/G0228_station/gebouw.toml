@@ -1560,7 +1560,11 @@ punt_m = [3.91, 4.995]         # onder B, boven gespiegeld C
 knop_m = [0.078, 0.075, 0.04]  # breedte, afstand van het eind van het rechte stuk, hoogte. B, boven C
 nopje_m = [1.121, 0.03, 0.018] # nopje onder de onderregel: hart, breedte, hoogte. B; het tweede aan de gevelkant C
 # Opschriften naar het gebruik van de kamer achter het bord (959-3203 en 0.2.8). Op de foto zijn ze niet te lezen. C.
+# De twee aan de zuidkant staan op geen foto na 1894: plaats en ruimte volgen F65728 en 959-3203, dat ze dezelfde vorm hebben als de noordelijke
+# is aangenomen (C; keuze van de gebruiker in #184). Restauratie en wachtkamer waren in 1936 en 1939 in gebruik (0.2.8).
 borden = [
+  { x_m = -38.33, tekst = "RESTAURATIE" },         # 1894 RESTAURATIE / 1E EN 2E KLASSE
+  { x_m = -28.33, tekst = "WACHTKAMER" },          # 1894 WACHTKAMER / 1E EN 2E KLASSE
   { x_m = 11.94, tekst = "BAGAGE" },               # 1895 AFGIFTE BAGAGE; sinds 1923 een bagagedepot op het eerste perron (PGNC 9-8-1923)
   { x_m = 18.33, tekst = "TELEGRAAF" },            # zoals in 1895; kamer Telegrafie
   { x_m = 28.33, tekst = "STATIONSCHEF" },         # zoals in 1895; kamer Souschefs

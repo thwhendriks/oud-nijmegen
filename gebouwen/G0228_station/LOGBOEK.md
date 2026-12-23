@@ -2744,3 +2744,12 @@ pixels (ca. 0,02 m bij het eerste en 0,05 m bij het vierde bord). Detailniveau 0
 - `HUA154648` in `gebouw.toml` heeft op deze branch nog de oude camera. Tot PR #181 is samengevoegd ligt een render vanaf dat standpunt een paar pixels naast de foto.
 - De bovenkant van het raam valt op de foto weg in het donker en is gespiegeld naar de onderkant (C).
 - Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+### Tweede ronde: twee borden aan de zuidkant (Claude Opus 5.6, 23-12-2026)
+
+**Gedaan.** Op verzoek van de gebruiker hangen RESTAURATIE (−38,33) en WACHTKAMER (−28,33) er nu ook, in de vorm van de noordelijke borden. Plaats en ruimte
+volgen F65728 (1894) en 959-3203; restauratie en wachtkamer waren in 1936 en 1939 in gebruik (0.2.8). Van de zuidkant is geen foto na 1894 met deze borden,
+dus de vorm is daar een aanname (C). DAMESSALON en UITGANG zijn niet gebouwd.
+
+**Webversie.** Zes borden tellen 2.992 driehoeken (budget 3.000). Daarvoor vervallen in de webversie de gaatjes en de knoppen. Het volle model houdt die.
+De telling van 2.636 hierboven gold voor vier borden.
