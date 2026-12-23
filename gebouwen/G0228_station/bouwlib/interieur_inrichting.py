@@ -1073,7 +1073,10 @@ def nissen(B, st, lengte, vloer, dek, gaten, m, grenzen):
             strook(a, da, b, db, ("kalk", "voet" if soort != "hoog" else "kalk"), False)
         if soort == "deur":
             a, b = ringen[0][0][12][0], ringen[0][0][13][0]
-            B.vlak("voet", [st.p(a, vloer, diep), st.p(a, vloer, -m["vlak_m"]), st.p(b, vloer, -m["vlak_m"]), st.p(b, vloer, diep)])
+            # De vloerplaten van 959-3210 lopen door tot de deur (issue 14).
+            B.kies("tegels")
+            B.vlak("tegel", [st.p(a, vloer, diep), st.p(a, vloer, -m["vlak_m"]), st.p(b, vloer, -m["vlak_m"]), st.p(b, vloer, diep)])
+            B.kies("hal")
         strook(glas, diep, buiten, d, ("kalk", "voet"))
         B.vlak("matglas", [st.p(*q, diep) for q in glas])
     # Sluit de sprong naar de wang van het risaliet of naar de kopwand: die eindigen op de wanddikte van [hal].
