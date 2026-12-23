@@ -189,7 +189,10 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None, nissen=None
 def dozen(B, schil, p):
     def kamer(naam, omtrek, delen, z, top):
         B.kies("tegels" if naam == "hal" else naam)
-        B.vlak("tegel" if naam == "hal" else "planken", [(x, y, z+.001) for x, y in omtrek])
+        # Aan het perron ligt het wandvlak van 959-3210 iets dieper dan de omtrek; de vloer loopt tot dat vlak.
+        perron = p.achter-p.data["wandpijlers"]["perron"]["vlak_m"]
+        B.vlak("tegel" if naam == "hal" else "planken",
+               [(x, perron if naam == "hal" and y == p.achter else y, z+.001) for x, y in omtrek])
         B.kies(naam)
         if naam == "wachtkamer":
             B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])

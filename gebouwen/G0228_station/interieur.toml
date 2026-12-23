@@ -932,9 +932,9 @@ methode = "Voegen op het blad gemeten op 118 px/m, noord en zuid gemiddeld, en v
 betrouwbaarheid = "A"
 # middenveld (half, met een plaat op de as), bies, plaat, bies, zijveld, randstrook
 kolom_m = [[0, 4.665, 11.5], [4.665, 4.905, 1], [4.905, 5.325, 1], [5.325, 5.57, 1], [5.57, 14.515, 21], [14.515, 14.9, 1]]
-zij_rij_m = [[0.655, 14.39, 30]]
+zij_rij_m = [[1.114, 14.39, 29]]
 midden_rij_m = [[0.538, 2.477, 5], [2.477, 7.069, 10], [7.069, 7.434, 1], [7.434, 7.672, 1], [7.672, 14.872, 20]]
-baan_rij_m = [[0.655, 1.978, 3], [1.978, 4.206, 5], [4.206, 5.151, 1], [5.151, 9.97, 11], [9.97, 10.905, 1], [10.905, 14.39, 8]]
+baan_rij_m = [[1.114, 1.978, 2], [1.978, 4.206, 5], [4.206, 5.151, 1], [5.151, 9.97, 11], [9.97, 10.905, 1], [10.905, 14.39, 8]]
 zuilvoet_m = [[4.206, 5.151], [9.97, 10.905]]
 dwarsband_m = [7.434, 7.672]
 loket_kolom_m = [[0, 4.665, 12.5]]
@@ -953,16 +953,17 @@ portaal_nis_m = [0, 1.05, 1.7, 2.385, 3.335, 4.285, 5.6]
 portaalstrook_m = 0.485
 portaalstrook_tot_m = 1.302
 # welke plaat licht is, [zijbeuk, middenbeuk]
-dambord = [0, 1]
+dambord = [1, 1]
 
 [tegels.vloer.verantwoording]
-"kolom_m, zij_rij_m, midden_rij_m" = { bron = "HUA 959-3210", methode = "Voegen op 118 px/m. Zijveld 21 bij 30 platen van 0,426 x 0,458 m, middenveld 23 platen van 0,406 m breed. Noord en zuid verschillen tot 5 cm. Op F65730, F65729 en F33161 vallen de voegen hier tot op enkele centimeters mee samen", betrouwbaarheid = "A" }
+"kolom_m, zij_rij_m, midden_rij_m" = { bron = "HUA 959-3210", methode = "Voegen op 118 px/m. Zijveld 21 bij 29 platen van 0,426 x 0,458 m, middenveld 23 platen van 0,406 m breed. Noord en zuid verschillen tot 5 cm. Op F65730, F65729 en F33161 vallen de voegen hier tot op enkele centimeters mee samen", betrouwbaarheid = "A" }
 "baan_rij_m, zuilvoet_m, dwarsband_m, loket_kolom_m" = { bron = "HUA 959-3210, F65730", methode = "Voegen op 118 px/m. F65730 toont dezelfde banen, de vierkante plaat om de zuilvoet, de dwarsband en de smallere platen erachter", betrouwbaarheid = "A" }
 "rand_m, nis_plein_m, nis_perron_m" = { bron = "HUA 959-3210", methode = "Voegen op 118 px/m, noord en zuid gemiddeld", betrouwbaarheid = "B" }
 "portaal_kolom_m, portaal_rij_m, portaal_zij_m, portaal_schuin_m, portaal_nis_m, portaalstrook_m, portaalstrook_tot_m" = { bron = "HUA 959-3210", methode = "Voegen op 118 px/m. Het hout van het model staat 7 tot 11 cm dichter bij het plein dan op het blad, zie [windvang]; de vloer houdt de plaats van het blad", betrouwbaarheid = "B" }
-"dambord" = { bron = "F65730, F65729, F33161", methode = "Helderheid per plaat op de rechtgetrokken foto's. Middenveld 80 tot 84 procent van de lichte platen op de verwachte plek, noordveld 97 procent, zuidveld 83 procent (alleen het deel bij het plein is te zien)", betrouwbaarheid = "A" }
+"dambord" = { bron = "F65730, F65729, F33161", methode = "Helderheid per plaat op de rechtgetrokken foto's. Middenveld 80 tot 84 procent van de lichte platen op de verwachte plek, noordveld 97 procent, zuidveld 83 procent (alleen het deel bij het plein is te zien). In beide zijvelden is de hoekplaat naast de baan aan het plein licht", betrouwbaarheid = "A" }
 "donkere biezen, dwarsband en plaat om de zuilvoet" = { bron = "F65730", methode = "Donkerder dan de platen ertussen op de rechtgetrokken foto", betrouwbaarheid = "B" }
-"donkere randstrook, platen in de nissen en randen in het portaal" = { bron = "F33161", methode = "De strook langs het plein is op F33161 egaal donker. Voor de kopwanden, het perron en het portaal is dat doorgetrokken", betrouwbaarheid = "C" }
+"donkere platen langs het plein" = { bron = "F33161", methode = "Helderheid per plaat in het zuidveld: vanaf y 1,11 op elke rij een dambord, in de strook daarvoor niet. Die strook is op acht plekken iets donkerder dan de donkere platen ernaast", betrouwbaarheid = "B" }
+"donkere platen langs het perron, randstrook aan de kopwanden en randen in het portaal" = { bron = "geen", methode = "Op geen foto te lezen. Gelijk gehouden aan de strook langs het plein", betrouwbaarheid = "C" }
 "dambord in het portaal" = { bron = "geen", methode = "Geen foto toont de vloer binnen het portaal. Gelijk gehouden aan de hal", betrouwbaarheid = "C" }
 "marmer, blauwe_steen" = { bron = "F65730, F65729, F33161 en kranten 1894", methode = "Wit marmer en blauwe steen volgens de kranten. De verhouding is zo gekozen dat het verschil tussen buurplaten in de render dat van F65730 benadert. Zwart-witplaten uit die tijd geven blauw te licht weer, dus het echte verschil kan groter zijn geweest", betrouwbaarheid = "C" }
 
