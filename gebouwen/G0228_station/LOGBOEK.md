@@ -1404,6 +1404,10 @@ eronder; dat is niet gebouwd. Op vlakken die 45 graden gedraaid staan rekt het v
 u = x + y). Dat is te zien op het achtkant en op een smalle strook van de ronde schacht, en geldt voor elke toren in het model. Het is hier niet
 aangepast, omdat het materiaal van het hele station is.
 
+**Bij het samenvoegen (review-agent, 23-12-2026).** De lichte versie van het douanegebouw, het bestelgoederengebouw en het ketelhuis werd wel gemaakt,
+maar `bouw.py` zette haar niet in het webmodel. Dat is hersteld. Webproef van D en de tramhalte samen: 331.483 driehoeken op het scherm in plaats van
+487.903; `main` had er 249.827. Per gebouw, zonder spiegelbeeld: douanegebouw 31.003, bestelgoederengebouw 32.276, ketelhuis met schoorsteen 10.101.
+
 ## E1 Stationsplein, #68 (Codex, GPT-6, 21-12-2026)
 
 ### Splitsing van de omgeving
