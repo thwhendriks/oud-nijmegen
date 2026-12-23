@@ -36,7 +36,7 @@ def punten(D):
         "luifel.rand_links": (m["x_links_m"], -l["uitsteek_m"], l["hoogte_rand_m"]),
         "luifel.hoek_links": (l["midden_x_links_m"] - l["uitsteek_zij_midden_m"], -rv - l["uitsteek_midden_m"], l["hoogte_rand_m"]),
         "luifel.hoek_rechts": (l["midden_x_rechts_m"] + l["uitsteek_zij_midden_m"], -rv - l["uitsteek_midden_m"], l["hoogte_rand_m"]),
-        "luifel.rand_rechts": (t["x_m"] - t["straal_m"], -l["uitsteek_m"], l["hoogte_rand_m"]),
+        "luifel.rand_rechts": (l["x_rechts_m"], -l["uitsteek_m"], l["hoogte_rand_m"]),
         "luifel.muur_links": (m["x_links_m"], 0, l["hoogte_muur_m"]),
         "luifel.klok": (0, -rv - l["uitsteek_midden_m"], l["klok_hoogte_m"]),
         "stoep.voet_midden": (0, -m["stoep_diepte_m"] - m["aantrede_m"] * (m["treden"] - 1), 0),

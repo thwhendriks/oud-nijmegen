@@ -384,22 +384,82 @@ hoekpinakel_top_m = 16.5
 
 [[bouwdeel]]
 naam = "traptoren"
-omschrijving = "Ronde traptoren rechts van de middenbouw, met omloop, spits en windvaan."
-x_m = 16.2
-y_m = 0.05
-straal_m = 1.15
-straal_boven_m = 1.35
-hoogte_kraag_m = 14.1
-hoogte_goot_m = 17.6   # tekening 17,3 m; op alle drie de foto's ligt de dakvoet 0,3 tot 1,0 m hoger dan dat
+omschrijving = "Achtkante traptoren in de hoek van de middenbouw en de rechtervleugel: schacht met trapvensters, galerij van blinde boogjes, klokverdieping, ingezwenkte spits met windvaan en een leien dakje naar het dak van de middenbouw."
+# Hart: 3203 geeft 15,85 / 0,52, 3204 15,85 / 0,58, 3205 15,87-15,92, 3210 16,05 / 0,67 en 3206 ongeveer 16,1. Gekozen naar 3203 en
+# 3205; op F65727 sluit het schuine vlak dan op 0,05 m aan op de hoekpenant van de middenbouw. A.
+x_m = 15.9
+y_m = 0.52
+# Afstand van het hart tot een vlak. Schacht 2,54 m over de vlakken op 3203, 3204 en 3210; op F65727 is het voorvlak 1,02-1,05 m
+# breed, wat daarbij past. 3205 tekent de toren smaller: schacht ca. 2,35 m, klokverdieping ca. 2,57 m. A.
+straal_m = 1.27
+# Op 3205 en F65727 is de klokverdieping 1,09 tot 1,10 keer zo breed als de schacht; op F65727 2,76 m. A.
+straal_boven_m = 1.38
+# Hoogten boven het trottoir. De hele schacht volgt 3205: op F65727, F65726, GN8178 en GN8177 liggen de lagen tot en met de
+# voet van de galerij op één rechte lijn met de tekening (rest 0,04 m). Daarboven is de toren iets hoger uitgevoerd: alle vier de
+# foto's geven dezelfde afwijking (bovenste speklaag 16,58 m tegen 16,44 op 3205). Daarom gelden daar de foto's.
+hoogte_kraag_m = 14.79   # bovenkant van de waterlijst (3205: 14,77; foto's 14,78-14,80). A.
+hoogte_goot_m = 17.5     # dakvoet van de spits: 3205 17,34; foto's 17,57 / 17,53 / 17,44 / 17,48. A.
 hoogte_spits_m = 25.1
-hoogte_top_m = 29.0   # tekening 29,8 m; op GN8177 en F33007 zit de top van de windvaan 0,7 tot 0,8 m lager
-bronnen = ["HUA 959-3205", "HUA 959-3203", "GN8177", "F33007"]
-methode = "Afgeleid uit de schaal: plaats en straal uit de plattegrond, hoogten uit de voorgevel (dakvoet van de spits 17,3 m, top van de leien 25,1 m, top van de windvaan 29,8 m)."
+hoogte_top_m = 29.4      # punt op de lelie. F65727 29,37-29,43, GN8177 29,38, beide geijkt op de speklagen; 3205 30,4. A.
+# A4.1 Schacht. Bovenkant van de speklagen uit 3205; waar de middenbouw dezelfde laag heeft, is die maat aangehouden. A.
+speklagen_m = [2.32, 3.13, 4.0, 4.79, 5.65, 6.43, 7.18, 8.15, 9.08, 10.0, 10.88, 11.87, 12.73]
+speklaag_hoogte_m = 0.2
+# Bakstenen plint met een schuine waterslag (3205; uitsteek uit 3210). A.
+plint = { uitsteek_m = 0.09, onder_m = 1.26, hoogte_m = 1.33, schouder_m = 1.46 }
+# Trapvensters: [vlak, speklaag waar het venster op staat, speklaag onder de boog]. Z en het onderste ZO uit 3205 en 3210.
+# Het bovenste ZO staat op de foto's (F65727, F65726, GN8178) een laag hoger dan op 3205. Het bovenste O staat alleen op F65726; het
+# onderste O op 3203, 3210 en F65726. A.
+trapvensters = [["O", 1.46, 3.13], ["Z", 3.13, 4.79], ["ZO", 4.79, 6.43], ["Z", 7.18, 9.08], ["O", 9.08, 10.88], ["ZO", 10.88, 12.73]]
+# Maten van F65727 (85,4 px/m), getoetst aan 3205: opening, dorpel en kruin ten opzichte van de lagen; hoogte en breedte van de blokken. B.
+trapvenster = { breedte_m = 0.40, boog_m = 0.12, dorpel_boven_band_m = 0.34, kruin_boven_band_m = 0.17, diep_m = 0.13, aanzet_m = [0.20, 0.09], dorpelblok_m = [0.25, 0.11], sluitsteen_m = [0.11, 0.11], rollaag_m = 0.11 }
+# Beneden loopt het oostvlak recht door tot de vleugelgevel (3203, 3210) en boven de goot tot in het dak van de vleugel, met een pannendakje
+# erop dat naar het westen stijgt (F65726: voet 8,2 m, zichtbaar tot ongeveer 9,0 m). Voet B, bovenkant en vorm achter de toren C.
+muurhoek = { x_m = 15.3, y_m = 1.50, onder_m = 8.2, boven_m = 9.3, oversteek_m = 0.10 }
+# De vlakken boven het dak van de middenbouw beginnen net onder de goot (13,2) en boven het plafond van de hal (13,08). Daaronder
+# heeft de toren binnen de middenbouw geen vlakken; de pasproef van het interieur rekent daarmee.
+dakrand_m = 13.15
+# A4.2 Galerij: blinde boogjes op zuiltjes tegen de muur, drie per vlak (3205). Vorm en hoogten van F65727: rond in plaats van spits. A.
+galerij = { voet_m = 13.54, geboorte_m = 14.28, kruin_m = 14.42, lijst_m = 14.62, lijst_uit_m = 0.045, boogjes = 3, boogje_m = 0.22, zuil_voor_m = 0.045 }
+# A4.2 Klokverdieping. Rechte vlakken open, schuine vlakken dicht: zo op 3204 en op alle foto's; 3205 tekent ze alle drie open.
+# Hoogten van de vier foto's, breedte en dorpel van F65727. A; muurdikte uit 3204, diepte van de nis op het oog (C).
+klok = { speklagen_m = [15.68, 16.58], dorpel_m = 15.10, kruin_m = 16.80, breedte_m = 0.39, lijst_m = 17.08, muur_m = 0.36, kozijn_diep_m = 0.12, nis_m = 0.07 }
+# Leien dakje van het noordwestvlak naar het dak van de middenbouw: richting (45 graden) en breedte uit 3204. De nok staat op 3205 op
+# 15,7-15,8 m, maar op F65727 op 16,05 m en op GN8177 op 16,15 m: net als de klokverdieping iets hoger dan getekend. B. De dakrand is
+# van F65727 op het oog geschat (C). Het hogere leien vlak dat op 3205 en F65727 achter de keper uitkomt, is het dak van de stenen
+# dakkapel, niet dit dakje.
+dakje = { half_m = 0.52, nok_m = 16.05, goot_m = 15.05 }
+bronnen = ["HUA 959-3203", "HUA 959-3204", "HUA 959-3205", "HUA 959-3206", "HUA 959-3210", "F65726", "F65727", "GN8177", "GN8178", "HUAbeeldbank-809779", "F33007"]
+methode = """
+Plattegrond uit 959-3203 (59 px/m) en 959-3210 (118 px/m), met 959-3204 voor de vensters op klokhoogte en het dakje.
+Hoogten uit 959-3205. Het blad ligt iets scheef (grondlijn op 4020 px bij het midden, 4009 px bij de toren, 3989 px bij het noordelijke
+hoekgebouw); bij de toren is het nulpunt 3995 px, want dan vallen de speklagen die de toren en de middenbouw delen samen.
+Op elke foto is de hoogte bepaald met een rechte lijn door de twaalf tot dertien speklagen van de schacht, zonder camera. De laagdikte
+van het metselwerk op F65727 (5,55 px) is overal gelijk, dus die lijn mag tot de dakvoet worden doorgetrokken. Boven de dakvoet volgt
+de lijn het verloop van de camera van die foto.
+"""
 betrouwbaarheid = "A"
+
+# A4.4 Bekroning. Vorm van 3205 en 3206; hoogten en maten van F65727 (88 px/m bij de as). GN8177 geeft hetzelfde binnen 0,08 m: bol
+# 25,26, krans 26,34, pijl 27,52, vaan tot 28,01, lelie 29,07. Bol, krans en vaan zitten 0,3 tot 0,4 m lager dan op 3205 en de top
+# 1,0 m lager, want de mast boven de vaan is korter; de onderdelen zijn ongeveer een derde kleiner. A. Het snijwerk in de vaan is op
+# geen bron te lezen (C). Richting van de vaan zoals op GN8177: 0 = noord langs de gevel, 270 = naar het plein.
+[bouwdeel.bekroning]
+einde_lei_m = 23.5                        # daarboven een hals van lood met vier ringen: [hoogte, straal]
+ringen_m = [[23.82, 0.22], [24.13, 0.205], [24.47, 0.12], [24.73, 0.115]]
+hals_m = [24.95, 0.055]
+bol_m = [25.2, 0.21, 0.29]                # hart, straal, hoogte
+mastringen_m = [25.43, 25.72, 26.01]
+krans_m = [26.34, 0.185, 0.44]            # hart, straal zonder de punten, hoogte
+vaanring_m = 27.40
+vaan_m = [27.53, 28.07, 0.46]             # onder, boven, lengte
+pijl_m = 0.77
+vaan_richting_graden = 292
+lelie_m = 29.1
 
 [[bouwdeel]]
 naam = "luifel"
 omschrijving = "Leigedekte kap van Amerikaans grenen, aan de gevel op consoles. Schilddak boven de ingang met een eigen klok en geschulpte daklijst."
+x_rechts_m = 14.95         # tot de rand van de hoekpenant, net voor de traptoren (959-3205, F65727). A.
 hoogte_muur_m = 6.75
 hoogte_rand_m = 5.05
 uitsteek_m = 3.8

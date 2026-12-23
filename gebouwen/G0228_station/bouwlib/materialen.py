@@ -53,12 +53,21 @@ def _basis(naam):
 
 
 def _gevelcoord(k, plat=False):
-    """(u, v): u = x + y langs de gevel, v = z. Voor de grond: (x, y)."""
+    """(u, v): u = x + y langs de gevel (op een schuin vlak langs het vlak zelf), v = z. Voor de grond: (x, y)."""
     pos = k.n("ShaderNodeNewGeometry").outputs["Position"]
     s = k.n("ShaderNodeSeparateXYZ", ins={0: pos})
     if plat:
         return k.n("ShaderNodeCombineXYZ", ins={0: s.outputs[0], 1: s.outputs[1], 2: 0.0}).outputs[0], s
     u = k.math("ADD", s.outputs[0], s.outputs[1])
+    # Op een schuin vlak (een achtkante of ronde toren) rekt x + y de stenen uit, of blijft hij overal gelijk zodat de
+    # stootvoegen verdwijnen. Daar loopt u langs de horizontale raaklijn van het vlak zelf.
+    n = k.n("ShaderNodeSeparateXYZ", ins={0: k.n("ShaderNodeNewGeometry").outputs["True Normal"]})
+    nx, ny = n.outputs[0], n.outputs[1]
+    prod = k.math("MULTIPLY", nx, ny)
+    langs = k.math("SUBTRACT", k.math("MULTIPLY", s.outputs[0], k.math("ABSOLUTE", ny)),
+                   k.math("MULTIPLY", k.math("MULTIPLY", s.outputs[1], k.math("ABSOLUTE", nx)), k.math("SIGN", prod)))
+    schuin = k.math("GREATER_THAN", k.math("ABSOLUTE", prod), 0.05)
+    u = k.math("ADD", k.math("MULTIPLY", u, k.math("SUBTRACT", 1.0, schuin)), k.math("MULTIPLY", langs, schuin))
     return k.n("ShaderNodeCombineXYZ", ins={0: u, 1: s.outputs[2], 2: 0.0}).outputs[0], s
 
 

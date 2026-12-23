@@ -140,7 +140,7 @@ def console(B, l, x, y, diepte, helling, fijn):
 def luifel(B, D):
     l, m, r = D["luifel"], D["middenbouw"], D["middenrisaliet"]
     xl = m["x_links_m"]
-    xr = D["traptoren"]["x_m"]-D["traptoren"]["straal_m"]
+    xr = l["x_rechts_m"]
     zw, zr = l["hoogte_muur_m"], l["hoogte_rand_m"]
     ml, mr = l["midden_x_links_m"], l["midden_x_rechts_m"]
     a, b = ml-l["uitsteek_zij_midden_m"], mr+l["uitsteek_zij_midden_m"]

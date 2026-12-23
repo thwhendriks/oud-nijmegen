@@ -2177,3 +2177,50 @@ budget 4.000. De richtlijn voor het hele station is 200.000; er is dus nog 1.712
 - Boogjesfries (F4, #53), sierankers (F6), kozijnvorm, borstwering en vlechtwerk in het boogveld (F1, #49), maaswerk in het middelste venster (A7.3,
   #50) en de topgevels (F5).
 - De grond loopt op 3207 langs deze gevel ca. 0,3 m op naar het perron. In het model is het trottoir hier vlak.
+
+### #57 · Traptoren naast de middenbouw (Claude Code, 23-12-2026)
+
+De toren was rond, had twee rijen spleetramen en een paal met een plat vlak als windvaan. Hij volgt nu 959-3205 (voorgevel), 959-3203 en 959-3210
+(plattegrond) en 959-3204 (doorsnede op klokhoogte), getoetst op vier foto's: RAN F65727, F65726, GN8178 en GN8177.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Plattegrond | rond, 2,30 m, hart op x 16,2 | achtkant, 2,54 m over de vlakken, hart op x 15,9 en y 0,52 | 3203, 3204, 3210 |
+| Speklagen | om de 0,56 m | dertien lagen op de getekende hoogte, gelijk met de middenbouw | 3205 |
+| Trapvensters | twee rijen spleetramen | zes, verspringend met de trap, met blokken en sluitsteen | 3205, 3210, F65726 |
+| Plint | geen | metselwerk met een schuine waterslag | 3205, 3210 |
+| Rand onder de klokverdieping | tandlijst | drie blinde boogjes per vlak op zuiltjes | 3205, F65727 |
+| Klokverdieping | dicht, met spleetramen | open in de vier rechte vlakken, een dichte nis in de vier schuine | 3204, vier foto's |
+| Dakje naar de middenbouw | geen | leien dakje vanaf het noordwestvlak | 3204, 3205, GN8177 |
+| Bekroning | paal met een plat vlak, bol en krans | loden hals met ringen, haken, bol, krans, windvaan met pijl, lelie | 3205, 3206, F65727 |
+
+**Achtkant (beslispunt 0.1.2).** De drie plattegronden, de voorgevel en alle foto's laten een achtkant zien. Zo is hij gebouwd, als voorstel; de keuze is
+aan de eigenaar.
+
+**Bijgestuurd naar de foto's.** De schacht staat op de foto's precies als op 3205 (rest 0,04 m). Daarboven is anders gebouwd dan getekend:
+- De klokverdieping en de dakvoet zitten 0,1 tot 0,15 m hoger. Alle vier de foto's geven dezelfde maat.
+- Het bovenste zuidoostvenster zit een speklaag hoger.
+- De boogjes van de galerij zijn rond; 3205 tekent ze spits.
+- De schuine vlakken van de klokverdieping zijn dicht (WA20). 3204 tekent dat ook zo.
+- De bekroning is ongeveer een derde kleiner. Bol, krans en vaan zitten 0,3 tot 0,4 m lager dan getekend. De top zit 1,0 m lager, op 29,4 m; het
+  model had 29,0 m.
+
+**3205 tekent de toren smaller** (schacht ca. 2,35 m) dan de plattegronden en F65727 (2,54 m). De plattegronden gaan voor.
+
+**Aannames (C).** Het snijwerk in de vaan is op geen bron te lezen; er staan twee krullen als plaatsvervanger. Verder: vloer en plafond van de klokverdieping,
+de diepte van de dichte nissen en de aansluiting van het pannendakje achter de toren. De vaan staat in de richting van GN8177.
+
+**Toets.** Modellijnen over 3205: banden, vensters, plint en voet van de galerij liggen op lijndikte; de klokverdieping ligt 0,1 tot 0,15 m hoger en de
+bekroning lager, zoals hierboven. Naast GN8177 en F65727 komen opbouw, lagen, vensters, doorkijk en silhouet overeen. Pasproef van het interieur
+geslaagd. Detailniveau 0, 1 en 2 bouwen. Webversie van de toren 3.144 driehoeken (budget 12.000 zonder spits); station 341.472, webversie 198.226
+(na #89: 198.288). Op detail 2 telt de toren 14.775 driehoeken. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Ook gewijzigd.** De luifel stopt bij de hoekpenant (`x_rechts_m` 14,95), anders stak hij in de toren. Baksteen op schuine vlakken had geen
+stootvoegen (`materialen.py`). De daken van de dakkapelletjes op alle drie de spitsen stonden achterstevoren en waren in de webversie onzichtbaar
+(`spits.py`). De pasproef rekent de toren pas mee boven het plafond van de hal, want daaronder heeft hij in de middenbouw geen vlakken.
+
+**Wat nog niet klopt**
+- De dakkapelletjes hebben op F65727 een breder, klokvormig dak met een knop halverwege de makelaar. De rand onder de spits is op alle foto's donker, in
+  het model licht zink (F7).
+- Fries en goot van de middenbouw (F4, #53), en de regenpijp met vergaarbak en de getrapte hoekpenant naast de toren.
+- De nok van de middenbouw ligt op de foto's 0,2 tot 0,3 m hoger dan in het model.

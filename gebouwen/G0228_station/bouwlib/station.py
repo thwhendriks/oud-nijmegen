@@ -405,7 +405,9 @@ def middenbouw(B, D):
 
     # ---- traptoren
     B.kies("traptoren")
-    toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_boven_m"])
+    vl_ = D["rechtervleugel"]
+    toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_boven_m"],
+          m=t, kap=dak, vleugeldak=(vl_["dakvoet_m"], (vl_["knik_y_m"][0], vl_["hoogte_knik_m"])))
 
 
 def dakprofiel(w):
