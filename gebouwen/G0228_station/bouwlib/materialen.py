@@ -597,6 +597,17 @@ def effen(naam, kleur, ruw=0.6, metaal=0.0, vuil=0.0, gloed=0.0):
     return m
 
 
+def losse_steen(naam, kleur, ruw=0.8, vuil=0.0, variatie=0.2):
+    """Als effen, maar elke steen (een los vlak in het model) is iets lichter of donkerder."""
+    m = effen(naam, kleur, ruw, vuil=vuil)
+    k = K(m.node_tree)
+    doel = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+    bron = doel.links[0].from_socket if doel.links else tuple(kleur[:3])
+    maat = k.math("ADD", 1.0 - variatie, k.math("MULTIPLY", k.n("ShaderNodeNewGeometry").outputs["Random Per Island"], 2 * variatie))
+    m.node_tree.links.new(k.n("ShaderNodeVectorMath", {"operation": "SCALE"}, {0: bron, "Scale": maat}).outputs[0], doel)
+    return m
+
+
 def lichtdoorlatend(naam, kleur, helder=0.45, ruw=0.5):
     """Oud ruw glas in een kap: laat daglicht door zonder dat je er scherp doorheen kijkt.
     Een deel gaat recht door (helder), de rest wordt verstrooid of kaatst terug. Geen brekend glas:
@@ -784,6 +795,9 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("voegwerk", c("voegwerk", (0.22, 0.20, 0.17)), 0.95, vuil=0.45)
     effen("gootlei", c("gootlei", (0.038, 0.043, 0.052)), 0.7, vuil=0.2)
     effen("glazuursteen", c("glazuursteen", (0.05, 0.032, 0.026)), 0.45, vuil=0.2)
+    # de rode sierstenen van de perrongevel: losse stenen in boog en vertanding, en de profielsteen van de kraal (A9.1)
+    losse_steen("rode_steen", c("rode_steen", (0.31, 0.085, 0.055)), 0.8, vuil=0.4)
+    effen("rode_profielsteen", c("rode_steen", (0.31, 0.085, 0.055)), 0.8, vuil=0.4)
     effen("rollaag", c("rollaag", (0.11, 0.045, 0.034)), 0.8, vuil=0.4)
     verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
     verf("luifelhout", c("luifelhout", (0.06, 0.07, 0.05)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.15, ruw=0.5)

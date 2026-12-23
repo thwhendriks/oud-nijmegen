@@ -160,12 +160,18 @@ def voor(B, uit, soort="band"):
     return VLAK[soort] if fijn(B) and uit <= (0.026 if soort == "band" else 0.051) else uit
 
 
-def boogstenen(B, st, uc, zc, r, dikte, hoeken, blokken, d=0.0, web=0.03, dag=0.0, steek=0.063):
+def boogdeling(a, b, mid, steek):
+    """Aantal staande stenen in het stuk boog van hoek a tot b: oneven, zodat het begint en eindigt met een hele steen."""
+    n = max(1, round((b - a) * mid / steek))
+    return n + (n % 2 == 0) * (1 if n * steek < (b - a) * mid else -1)
+
+
+def boogstenen(B, st, uc, zc, r, dikte, hoeken, blokken, d=0.0, web=0.03, dag=0.0, steek=0.063, steen="rollaag"):
     """Boog van metselwerk: lichte blokken met daartussen staande bakstenen, om en om een hele steen en twee koppen (F65727).
 
     De ring loopt om (uc, zc) van straal r tot r + dikte en over de hoeken (van, tot), gerekend vanaf de kruin, rechts positief.
     blokken: [(van, tot), ...] van de lichte stenen, ook als hoek. d: het vlak waar de boog in ligt. dag: zo diep zijn de blokken ook aan
-    de onderkant van de boog te zien, net als de staande stenen ertussen. Het webmodel krijgt alleen de blokken; de muur erachter is daar al van baksteen.
+    de onderkant van de boog te zien, net als de staande stenen ertussen. steen: het materiaal van die stenen. Het webmodel krijgt alleen de blokken; de muur erachter is daar al van baksteen.
     """
     vol, r1 = fijn(B), r + dikte
 
@@ -198,19 +204,18 @@ def boogstenen(B, st, uc, zc, r, dikte, hoeken, blokken, d=0.0, web=0.03, dag=0.
         if (b - a) * mid < 0.03:
             continue
         stuk("voegwerk", a, b, VLAK["voeg"], False, r - 0.005 if dag else r)
-        n = max(1, round((b - a) * mid / steek))
-        n += (n % 2 == 0) * (1 if n * steek < (b - a) * mid else -1)        # oneven: het vak begint en eindigt met een hele steen
+        n = boogdeling(a, b, mid, steek)
         breed = (b - a) / n
         for i in range(n):
             h, k = a + i * breed + 0.0045 / mid, a + (i + 1) * breed - 0.0045 / mid
             for q0, q1 in (((ri, r1 - 0.004),) if i % 2 == 0 else ((ri, mid - 0.0045), (mid + 0.0045, r1 - 0.004))):
-                B.vlak("rollaag", [p(h, q0, uit), p(k, q0, uit), p(k, q1, uit), p(h, q1, uit)])
+                B.vlak(steen, [p(h, q0, uit), p(k, q0, uit), p(k, q1, uit), p(h, q1, uit)])
             if dag:
                 B.vlak("voegwerk", [p(q, r - 0.005, y) for q, y in ((a + i * breed, -dag), (a + (i + 1) * breed, -dag), (a + (i + 1) * breed, 0), (a + i * breed, 0))])
                 y0, stoot = uit, -(0.105 if i % 2 == 0 else 0.05)           # koppen, per steen half verspringend
                 while y0 > -dag + 0.01:
                     y1 = max(stoot, -dag)
-                    B.vlak("rollaag", [p(h, ri, y1), p(k, ri, y1), p(k, ri, y0), p(h, ri, y0)])
+                    B.vlak(steen, [p(h, ri, y1), p(k, ri, y1), p(k, ri, y0), p(h, ri, y0)])
                     y0, stoot = y1 - 0.009, stoot - 0.11
 
 

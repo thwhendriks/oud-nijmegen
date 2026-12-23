@@ -1495,6 +1495,11 @@ half_m = 0.955
 boog_m = [6.125, 5.697, 0.075, 0.18]
 blokken_graden = [[0.0, 4.6], [19.5, 28.2]]
 aanzet_m = [1.107, 5.377, 5.70]
+# Rode stenen naast de opening, om en om [kort, lang]: zo ver lopen ze buiten de opening door, tien lagen tussen twee banden. F65728 en F45949
+# (daar donker, want de glasplaat zag geen rood); de kleur en dezelfde vertanding staan op twee kleurenfoto's van het bewaarde deel van deze
+# gevel (Wikimedia Commons: FakirNL 2020, Willem Nabuurs 2011). A. Niet in de hal: naast de deur op 13,42, de enige die leesbaar is, hebben de
+# stenen dezelfde toon als de muur (F45949).
+vertanding_m = [0.07, 0.13]
 kozijn_d_m = -0.18             # voorkant van het kozijn; uit twee camera's teruggerekend op 0,18 tot 0,19. B
 latei_m = [5.33, 5.395]        # donkere geprofileerde latei onder het boogveld
 regels_m = [[5.235, 5.33], [3.475, 3.59]]          # bovenregel, en kalf met onderregel
@@ -3091,6 +3096,11 @@ betrouwbaarheid = "C"
 rgb = [0.11, 0.045, 0.034]
 reden = "Staande stenen in de bogen van vensters en deuren. Op F65727, F65726 en F65728 donkerder dan de muur ernaast; gemeten aan het maaswerkvenster op F65726 grijswaarde ca. 160 tegen 181, even donker als de borstwering; op F65722 ligt de waarde dichter bij de muur (160 tegen 165). Gekozen is een kleur tussen gevelsteen en borstwering in."
 betrouwbaarheid = "C"
+
+[kleuren.rode_steen]
+rgb = [0.31, 0.09, 0.052]
+reden = "De rode sierstenen van de perrongevel: boog, kraal en vertanding. Gemeten op twee kleurenfoto's van het bewaarde deel van de gevel (Wikimedia Commons: FakirNL 2020, Willem Nabuurs 2011), als verhouding tot de natuursteen ernaast: 1,05, 0,35 en 0,25 voor rood, groen en blauw. Daarna een derde donkerder om roet van veertig jaar. De verhouding tussen de kleuren is gemeten, de roetlaag is een aanname."
+betrouwbaarheid = "B"
 
 [kleuren.doek]
 rgb = [0.62, 0.56, 0.42]

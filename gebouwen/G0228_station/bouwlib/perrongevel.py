@@ -13,14 +13,17 @@ from types import SimpleNamespace
 from mathutils import Matrix
 
 from . import fries, sierankers
-from .geo import Stelsel, boogstenen, fijn, voor
+from .geo import Stelsel, boogdeling, boogstenen, fijn, voor
 from .perron.staal import zet
 from .vensters import _knip
 
 MUUR, STEEN, DONKER, VOEG = "baksteen", "natuursteen", "profielsteen", "voegwerk"
+ROOD, KRAAL = "rode_steen", "rode_profielsteen"
 KOZIJN, RAAM, DEUR, IJZER = "kozijn_licht", "raamhout", "deur", "gietijzer"
 ACHTER = (0, 1, 0)
 ONDER = 0.45            # tot hier loopt het werk door onder de perronvloer
+LAAG = 0.0625           # laagmaat van het metselwerk, dezelfde als in het materiaal baksteen
+STEEK = 0.06            # steek van de staande stenen in de boog
 
 
 # ------------------------------------------------------------ indeling
@@ -121,15 +124,20 @@ def _lagen(banden, z0, z1, mat=MUUR):
     return uit
 
 
-def _veeg(B, st, boog, profiel, lagen, kleuren, n):
-    """Een profiel [(q, d), ...] langs beide stijlen en de boog. lagen: [(onder, boven, materiaal)] voor de stijlen, de laatste loopt door
-    tot de boog; kleuren: [(hoek, materiaal), ...], het materiaal vanaf die hoek naar beneden, gerekend vanaf de kruin."""
-    vaste = sorted({h for h, _ in kleuren if h > 0}, reverse=True)
-    hoeken = [None]
-    grens = [boog.hoek(), *vaste, 0.0]
+def _hoeken(boog, kleuren, n):
+    """De hoeken waarop _veeg de halve boog in rechte stukken verdeelt, van de geboorte naar de kruin."""
+    grens = [boog.hoek(), *sorted({h for h, _ in kleuren if h > 0}, reverse=True), 0.0]
+    hoeken = grens[:1]
     for a, b in zip(grens, grens[1:]):
         k = max(1, math.ceil((a - b) / boog.hoek() * n - 1e-6))
         hoeken += [a + (b - a) * i / k for i in range(1, k + 1)]
+    return hoeken
+
+
+def _veeg(B, st, boog, profiel, lagen, kleuren, n):
+    """Een profiel [(q, d), ...] langs beide stijlen en de boog. lagen: [(onder, boven, materiaal)] voor de stijlen, de laatste loopt door
+    tot de boog; kleuren: [(hoek, materiaal), ...], het materiaal vanaf die hoek naar beneden, gerekend vanaf de kruin."""
+    hoeken = [None, *_hoeken(boog, kleuren, n)[1:]]
     for s in (-1, 1):
         def stijl(z):
             return [(boog.u + s * (boog.half - q), min(z, boog.geboorte(q)), d) for q, d in profiel]
@@ -227,8 +235,51 @@ def _kraal(vol, eind):
     if not vol:
         return [(0.0, 0.0), (0.05, -0.03), (0.025, -0.085), (0.025, eind)]
     c, d, r = 0.038, -0.042, 0.036
-    rond = [(c + r * math.sin(math.radians(h)), d + r * math.cos(math.radians(h))) for h in range(-80, 151, 23)]
+    rond = [(c + r * math.sin(math.radians(h)), d + r * math.cos(math.radians(h))) for h in range(-80, 149, 12)]
     return [(0.0, 0.0), (0.0, -0.026), *rond, (0.025, -0.084), (0.025, eind)]
+
+
+def _vertanding(B, st, boog, banden, z0, breed):
+    """Rode stenen naast de opening, om en om kort en lang. breed: hoe ver ze naast de opening doorlopen, [kort, lang]."""
+    vakken = [q[:2] for q in _lagen(banden, z0, banden[-1][0]) if q[2] == MUUR]
+    for j, (za, zb) in enumerate(reversed(vakken)):
+        for k in range(math.floor(za / LAAG), math.ceil(zb / LAAG)):
+            a, b = max(za, k * LAAG), min(zb, (k + 1) * LAAG)
+            if b - a < 0.02:
+                continue
+            laag = int(((a + b) / 2 - za) / (zb - za) * 10)     # tien lagen tussen twee banden; in het bovenste vak is de onderste lang
+            u = breed[0] if (laag + j) % 2 else breed[1]
+            for s in (-1, 1):
+                for mat, q1, v, d in ((VOEG, u + 0.009, 0.0, 0.002), (ROOD, u, 0.0045, 0.004)):
+                    p = [(boog.half, a + v), (boog.half + q1, a + v), (boog.half + q1, b - v), (boog.half, b - v)]
+                    _plat(B, st, mat, [(boog.u + s * e, z) for e, z in p][::s], d)
+
+
+def _kraalvoegen(B, st, boog, profiel, banden, z0, vakken, hoeken):
+    """De voegen tussen de profielstenen van de kraal, als strook van 8 mm net voor het profiel: langs de stijlen op elke laag, in de boog
+    op dezelfde plaats als de voegen van de ring. vakken: de stukken boog van baksteen, als hoeken vanaf de kruin. hoeken: uit _hoeken."""
+    n = [(p[1] - q[1], q[0] - p[0]) for p, q in zip(profiel, profiel[1:])]      # naar de opening en naar voren
+    n = [(x / math.hypot(x, y), y / math.hypot(x, y)) for x, y in n]
+    n = [n[0], *((a[0] + b[0], a[1] + b[1]) for a, b in zip(n, n[1:])), n[-1]]
+    lijn = [(q + 0.0007 * x / math.hypot(x, y), d + 0.0007 * y / math.hypot(x, y)) for (q, d), (x, y) in zip(profiel, n)]
+    top = min(boog.geboorte(q) for q, _ in lijn)
+    for za, zb, mat in _lagen(banden, z0, top):
+        for k in range(math.ceil((za + 0.01) / LAAG), math.floor((zb - 0.01) / LAAG) + 1) if mat == MUUR else ():
+            for s in (-1, 1):
+                _rij(B, st, VOEG, *([(boog.u + s * (boog.half - q), k * LAAG + e, d) for q, d in lijn] for e in (-0.004, 0.004)), s)
+
+    def rond(h, s):
+        a, b = next(w for w in zip(hoeken, hoeken[1:]) if w[1] <= h)            # de kraal is hier een recht stuk van a tot b
+        f = math.cos((a - b) / 2) / math.cos(h - (a + b) / 2)
+        return [(boog.u + s * f * (boog.r - q) * math.sin(h), boog.zc + f * (boog.r - q) * math.cos(h), d) for q, d in lijn]
+
+    for a, b in vakken:
+        aantal = boogdeling(a, b, boog.r + boog.dik / 2, STEEK)
+        for i in range(1, aantal):
+            h, e = a + (b - a) * i / aantal, 0.004 / boog.r
+            if h < boog.hoek(max(q for q, _ in lijn)):
+                for s in (-1, 1):
+                    _rij(B, st, VOEG, rond(h + e, s), rond(h - e, s), s)
 
 
 def _rand(B, st, boog, m, banden, z0, eind):
@@ -237,10 +288,16 @@ def _rand(B, st, boog, m, banden, z0, eind):
     graden = [[math.radians(h) for h in q] for q in m["blokken_graden"]]
     blokken = [(-graden[0][1], graden[0][1])] + [q for a, b in graden[1:] for q in ((-b, -a), (a, b))]
     if B.detail:
-        boogstenen(B, st, 0.0, boog.zc, boog.r, boog.dik, (-boog.eind, boog.eind), blokken, web=0.02, steek=0.06)
-    kleuren = [(0.0, STEEN), (graden[0][1], DONKER), (graden[1][0], STEEN), (graden[1][1], DONKER), (boog.eind, STEEN)] if vol else [(0.0, MUUR)]
-    _veeg(B, st, boog, _kraal(vol, eind), _lagen(banden, z0, boog.geboorte()) if B.detail else [(z0, boog.geboorte(), MUUR)], kleuren,
-          10 if vol else 3)
+        boogstenen(B, st, 0.0, boog.zc, boog.r, boog.dik, (-boog.eind, boog.eind), blokken, web=0.02, steek=STEEK, steen=ROOD)
+    kleuren = [(0.0, STEEN), (graden[0][1], KRAAL), (graden[1][0], STEEN), (graden[1][1], KRAAL), (boog.eind, STEEN)] if vol else [(0.0, MUUR)]
+    n = 16 if vol else 3
+    _veeg(B, st, boog, _kraal(vol, eind), _lagen(banden, z0, boog.geboorte(), KRAAL if vol else MUUR) if B.detail
+          else [(z0, boog.geboorte(), MUUR)], kleuren, n)
+    if vol:
+        if "vertanding_m" in m:
+            _vertanding(B, st, boog, banden, max(z0, 1.452), m["vertanding_m"])
+        _kraalvoegen(B, st, boog, _kraal(vol, eind), banden, max(z0, 1.452), [(graden[0][1], graden[1][0]), (graden[1][1], boog.eind)],
+                     _hoeken(boog, kleuren, n))
     if not B.detail:
         return
     buiten, za, zb = m["aanzet"]
@@ -504,7 +561,7 @@ def _lichtboog(B, st, licht, dik, d, rand):
         n = max(3, round((t - k0) * (r + dik / 2) / 0.055))
         w, v = (b - a) / n, 0.004 / (r + dik / 2)
         for i in range(n):
-            stuk("rollaag", a + i * w + v, a + (i + 1) * w - v, r + 0.004, r + dik - 0.004, 0.004)
+            stuk(ROOD, a + i * w + v, a + (i + 1) * w - v, r + 0.004, r + dik - 0.004, 0.004)
 
 
 def _raam(B, st, licht, m, z0, glas_d):
