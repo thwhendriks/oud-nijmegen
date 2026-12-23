@@ -400,22 +400,6 @@ def _lijst_dakhuis(B, st, uc, half):
             B.sdoos(st, STEEN, u0, u1, LIJST_Z + .17, top, 0, .025)
 
 
-def _anker(B, st, u):
-    """Sieranker van het risaliet: punt, dwarsbandje, twee krullen en een knop onderaan (F65726; 3205 tekent ze ook). Vorm B."""
-    m, d, r = "gietijzer", .05, .013 if fijn(B) else .02
-    seg = 6 if fijn(B) else 4
-    B.staaf(m, st.p(u, 5.60, d), st.p(u, 6.58, d), .018, seg)
-    B.staaf(m, st.p(u - .09, 6.44, d), st.p(u + .09, 6.44, d), r * 1.3, seg)
-    B.staaf(m, st.p(u, 5.62, d), st.p(u, 5.71, d), .036, seg)
-    B.staaf(m, st.p(u, 6.13, d), st.p(u, 6.25, d), .036, seg)
-    n = 9 if fijn(B) else 5
-    for s in (-1, 1):
-        for zc, straal, kant in ((6.19, .085, 1), (5.93, .045, -1)):
-            pt = [(u + s * (straal + .008 - straal * math.cos(a)), zc + kant * straal * math.sin(a)) for a in (math.radians(-60 + 300 * i / n) for i in range(n + 1))]
-            for p, q in zip(pt, pt[1:]):
-                B.staaf(m, st.p(*p, d), st.p(*q, d), r * 1.5, seg)
-
-
 def trechterpijp(B, x, y):
     """Ronde regenpijp van de vleugels, met een trechter op 6,36 m."""
     seg = 10 if fijn(B) else 6
@@ -458,8 +442,6 @@ def ingang(B, st, uc, breed, top, diep):
     _regenpijpen(B, st, uc, diep)
     if B.detail < 2:
         return
-    for s in (-1, 1):
-        _anker(B, st, uc + s * 1.43)
     # Het schild hing er nog niet in 1893-1894 (F65726) en wel vanaf ongeveer 1910 (GN2935, GN44447, GN8177, GN8178).
     zet(B, Stelsel(st.p(uc, 3.98, -ACHTER + .06), st.n), WAPEN, schild(4200 if fijn(B) else 420), ribbe=40)
     # Wat er omstreeks 1930 bij hing (GN8177): twee kastjes, een wit bord met ronde bovenkant en een plaatje op de deur. B.

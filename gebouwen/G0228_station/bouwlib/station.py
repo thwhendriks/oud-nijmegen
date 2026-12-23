@@ -6,7 +6,7 @@ als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 import math
 from mathutils import Vector
 
-from . import fries, hoekgevel, middenbouw_dak, noordgevel, penanten, vensters
+from . import fries, hoekgevel, middenbouw_dak, noordgevel, penanten, sierankers, vensters
 from .pleinluifel import luifel
 from .pleinramen import tweelicht
 from .middenbouw_dak import HOUT, dakkapelletje
@@ -557,6 +557,9 @@ def vleugel(B, w, naam, spits):
     diep = w["risaliet_voorsprong_m"]           # vanaf de velden
     vooruit = diep - m["veld_m"]
     sg = Stelsel((0, yv - vooruit, 0), VOOR)
+    a, r = w["sierankers"], w["sierankers"]["risaliet"]
+    sierankers.rij(B, st, a["x_m"], [a["midden_m"]])
+    sierankers.rij(B, sg, [gc - r["u_m"], gc + r["u_m"]], [r["midden_m"]])
     voet = w["topgevel_opening"]["dorpel_m"] - 0.2
     if soort[gi] == "topgevel_deur":
         ingang(B, sg, gc, gb, voet, diep)
@@ -756,6 +759,8 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
         i_lis = B.merk()
         hoekgevel.veldgevel(B, veld, m, lambda a, b: (a, b), ops, lagen, kelder)
         hoekgevel.zonder_zijkant(B, i_lis, 0, x1 if vrij < 0 else x0)       # daar loopt de zijmuur naar de vleugel door
+        for a, b, d, _ in m["lisenen"]:
+            sierankers.rij(B, fries.naar_voren(veld, d), [(a + b) / 2], p["sierankers"]["midden_m"])
         for x in m["regenpijp"]["x_m"] if "regenpijp" in m else ():
             hoekgevel.regenpijp(B, veld, x, m["regenpijp"], z_trottoir)
         z = m.get("zonneschermen")
@@ -804,6 +809,9 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits, z_trottoir):
         hoekgevel.zonder_zijkant(B, i_lis, 1, yv + dp)                      # daar loopt de perrongevel door
         for v in vakken:
             noordgevel.opstap(B, veld, v, z_trottoir)
+        a = p["sierankers"]
+        for i, rij in a["eind"]:
+            sierankers.rij(B, fries.naar_voren(veld, m["lisenen"][i][2]), [langs(sum(m["lisenen"][i][:2]) / 2)], [a["midden_m"][rij]])
         for d in m["regenpijp"]["diepte_m"]:
             hoekgevel.regenpijp(B, veld, langs(d), m["regenpijp"], z_trottoir)
     else:
@@ -909,6 +917,8 @@ def perronzijde(B, D, stramien):
             om("baksteen", a, b, hp + 0.9, f["voet_m"], f["diep_m"])
             for z, h, uit, mat in lagen:
                 om(mat, a - 0.004, b + 0.004, z, z + h, f["diep_m"] + uit)
+    a = p["sierankers"]
+    sierankers.rij(B, fries.naar_voren(st, f["diep_m"]), [-x for x in a["x_m"]], [a["midden_m"]], "perron")
     # middenbouw boven de perronkap
     zg = m["hoogte_goot_m"]
     ach = r["achter"]
@@ -982,6 +992,8 @@ def perronzijde(B, D, stramien):
         nissen = perronnissen(f["nissen_perron"])
         for a, b, e in ((-x1, uc - half, ("hoek", "recht")), (uc + half, -x0, ("recht", "hoek"))):
             fries.goot(B, fries.naar_voren(st, f["diep_m"]), a, b, f, [q for q in nissen if a < q[0] < b], e, dz=dz, band=True)
+        a = pv["sierankers"]
+        sierankers.rij(B, st, [-x for x in a["perron_x_m"]], [a["perron_midden_m"] + dz])     # in het vlak van het dakhuis
     # overkapping van het hoofdperron (HUA 959-3221): boogspanten van de gevel naar een rij kolommen
     # aan de perronrand, dak deels glas. Daarachter de kap van het middenperron, als massa.
     for kap in p["kappen"]:
@@ -1065,7 +1077,7 @@ def bijgebouw(B, d):
 
 
 def bouw_station(B, G):
-    B.friesvorm = G["boogjesfries"]
+    B.friesvorm, B.ankervorm = G["boogjesfries"], G["sieranker"]
     D = {d["naam"]: d for d in G["bouwdeel"]}
     vensters.tabellen(G, D)
     middenbouw(B, D)

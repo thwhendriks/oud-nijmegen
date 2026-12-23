@@ -696,6 +696,9 @@ hoogte_goot_m = 7.72               # bovenrand van de goot
 hoogte_goot_achter_m = 7.5
 # F4. Fries en goot. Hoogten uit 959-3205 en doorsnede GH, A; het aantal nissen per vak, links en rechts van het dakhuis, van 3205 en GN8178.
 fries = { voet_m = 6.67, diep_m = 0.12, dambord_m = [7.06, 7.16], hol_m = [7.18, 7.32], goot_m = [7.43, 7.72], uit_m = 0.105, rol_m = [7.64, 7.72], rol_uit_m = 0.16, bodem_m = 7.54, bekleding = "lei", nissen_links = [9, 8, 9, 9], nissen_rechts = [9, 9, 8, 8] }
+# F6. Een anker midden op elke liseen van 0,4 m (959-3205). Hoogte van het midden uit F65726, tegenover de speklagen erboven en eronder;
+# 959-3205 tekent het midden op 6,11 m. A. Op het risaliet twee, op u_m van de as en 0,11 m lager (F65726). u_m uit 959-3205; hoogte als aan de rechtervleugel, B.
+sierankers = { midden_m = 6.2, x_m = [-41.17, -37.97, -34.56, -24.72, -21.45, -18.39], risaliet = { u_m = 1.38, midden_m = 6.09 } }
 hoogte_knik_m = 10.87
 hoogte_nok_m = 11.76
 # [y, z] van de voet van het dak, en de plaats van de knikken en de nok (GH). Aan het perron een korte, flauwere voet. A.
@@ -791,6 +794,9 @@ hoogte_goot_m = 7.72               # bovenrand van de goot
 hoogte_goot_achter_m = 7.5
 # F4. Fries en goot. Hoogten uit 959-3205 en doorsnede GH, A; het aantal nissen per vak, links en rechts van het dakhuis, van 3205, F65726 en GN8177.
 fries = { voet_m = 6.67, diep_m = 0.12, dambord_m = [7.06, 7.16], hol_m = [7.18, 7.32], goot_m = [7.43, 7.72], uit_m = 0.105, rol_m = [7.64, 7.72], rol_uit_m = 0.16, bodem_m = 7.54, bekleding = "lei", nissen_links = [2, 9, 9, 9], nissen_rechts = [9, 9, 8, 8] }
+# F6. Een anker midden op elke liseen van 0,4 m (959-3205). Hoogte van het midden uit F65726, tegenover de speklagen erboven en eronder;
+# 959-3205 tekent het midden op 6,11 m. A. Op het risaliet twee, op u_m van de as en 0,11 m lager (F65726). Maten uit 959-3205 en F65726, A.
+sierankers = { midden_m = 6.2, x_m = [18.17, 21.46, 24.67, 34.72, 37.98, 41.2], risaliet = { u_m = 1.43, midden_m = 6.09 } }
 hoogte_knik_m = 10.87
 hoogte_nok_m = 11.76
 dakvoet_m = [1.88, 7.54]
@@ -870,6 +876,9 @@ hoogte_goot_m = 12.0
 # nissen_eind: per vak van voor naar achter, uit 3207. nissen_perron: [van, tot, aantal] uit 3206. nissen_vleugel, aan de kant van
 # het midden, staat op geen tekening: verondersteld als aan de zijgevels van de middenbouw, [van, tot, aantal] achter de voorgevel. C.
 fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.17, rol_m = [12.02, 12.1], rol_uit_m = 0.28, bodem_m = 11.88, nissen_voor = [[-57.42, -54.97, 7], [-50.75, -48.33, 7]], nissen_eind = [11, 11, 11], nissen_perron = [[-57.1, -54.84, 7], [-50.44, -48.1, 7]], nissen_vleugel = [1.0, 13.9, 34] }
+# F6. Twee rijen ankers op de lisenen van de voorgevel: 959-3205 en F65726 (hoogte van het midden, zonder peil_m), A. eind: op welke
+# liseen van de eindgevel, en in welke rij (0 = onder, 1 = boven), uit 959-3207. perron: x en midden van de ankers boven de perronkap, uit 959-3206. B.
+sierankers = { midden_m = [6.0, 10.71], eind = [[1, 0], [1, 1], [2, 0], [2, 1]], perron_x_m = [-54.43, -51.04], perron_midden_m = 10.87 }
 hoogte_nok_m = 18.0
 dakhelling_graden = 60.7
 # A7.6. Bovenkant van de leien op de nok: 959-3207 (6,0 m boven de goot) en doorsnede PR op 959-3208 (17,9 m boven de grond). A.
@@ -1124,6 +1133,9 @@ hoogte_goot_m = 12.0
 # nissen_eind: per vak van voor naar achter, uit 3207. nissen_perron: [van, tot, aantal] uit 3206. nissen_vleugel, aan de kant van
 # het midden, staat op geen tekening: verondersteld als aan de zijgevels van de middenbouw, [van, tot, aantal] achter de voorgevel. C.
 fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.17, rol_m = [12.02, 12.1], rol_uit_m = 0.28, bodem_m = 11.88, nissen_voor = [[44.93, 47.35, 6], [51.59, 53.91, 6]], nissen_eind = [6, 9, 9], nissen_perron = [[44.8, 47.1, 7], [51.42, 53.73, 7]], nissen_vleugel = [1.0, 13.9, 34] }
+# F6. Twee rijen ankers op de lisenen van de voorgevel: 959-3205 en F65726 (hoogte van het midden, zonder peil_m), A. eind: op welke
+# liseen van de eindgevel, en in welke rij (0 = onder, 1 = boven), uit 959-3207. perron: x en midden van de ankers boven de perronkap, uit 959-3206. B.
+sierankers = { midden_m = [6.0, 10.71], eind = [[2, 1]], perron_x_m = [47.6, 50.85], perron_midden_m = 10.87 }
 hoogte_nok_m = 18.0
 dakhelling_graden = 60.7
 # A8.5. Zelfde dak als het zuidelijke hoekgebouw: 959-3207 (noordelijke eindgevel), 959-3208 (doorsnede PR) en 959-3205. A.
@@ -1274,6 +1286,8 @@ assen_rechts_aantal = 12
 # steek van 0,33 m, C. Boven het holle profiel ligt hier geen goot maar een laag strekken (F65728): de goot hangt aan de kap. Tussen de
 # vakken lopen lisenen door tot de plint. A.
 fries = { voet_m = 6.49, diep_m = 0.12, dambord_m = [6.89, 6.99], hol_m = [7.0, 7.12], goot_m = [7.12, 7.22], uit_m = 0.115, bekleding = "steen", nissen = [[-57.14, -54.61, 8], [-54.08, -51.24, 9], [-50.75, -48.14, 8], [-47.52, -44.66, 9], [-44.17, -41.34, 9], [-40.91, -38.06, 9], [-37.65, -34.77, 9], [-34.3, -31.44, 9], [-31.01, -28.16, 9], [-27.75, -24.91, 9], [-24.46, -21.51, 9], [-21.08, -18.39, 9], [-17.94, -15.03, 9], [-14.52, -12.02, 8], [-11.61, -8.76, 9], [-8.33, -5.78, 8], [-4.72, -1.86, 9], [-1.44, 1.44, 9], [1.86, 4.72, 9], [5.78, 8.33, 8], [8.76, 11.61, 9], [12.02, 14.52, 8], [15.03, 17.94, 9], [18.39, 21.2, 9], [21.65, 24.49, 9], [24.94, 27.78, 9], [28.21, 31.06, 9], [31.51, 34.31, 9], [34.78, 37.58, 9], [38.03, 40.82, 9], [41.29, 44.11, 9], [44.76, 47.35, 8], [47.87, 50.66, 9], [51.16, 53.76, 8]] }
+# F6. Liervormige ankers op de lisenen zonder kapspant (959-3206). Hoogte van het midden tegenover het fries: F65728 en F45949, B.
+sierankers = { midden_m = 6.15, x_m = [-51.0, -47.83, -41.12, -37.86, -31.23, -27.95, -21.3, -18.16, 18.16, 21.42, 28.0, 31.29, 37.8, 41.05, 47.61, 50.91] }
 opening_breedte_m = 1.75
 # F4. Segmentboog, met de kruin 0,58 m onder het fries: F65728 en F45949. De vorm van deur en bovenlicht volgt bij A9.1. B.
 opening_geboorte_m = 5.5
@@ -2547,6 +2561,21 @@ Afgeleid uit de schaal en van foto's. Nissen, ringen, dammen en de laag met kopp
 (118 px/m), op 0,02 m. De terugwijkende kraagjes, de staande stenen van het holle profiel en de voegen: F65727 en F65728, met de
 geijkte camera rechtgezet. De leien op de goot: GH, bevestigd door F65727, GN8177 en GN8178. De dikte van de leien, de sprong van de
 koppen en de voeg zijn geschat.
+"""
+betrouwbaarheid = "B"
+
+[sieranker]
+# F6. Maten van een anker; de plaatsen staan per bouwdeel in "sierankers". dik_m is de dikte van het ijzer, afstand_m de ruimte
+# tussen de muur en het ijzer.
+plein = { hoogte_m = 1.12, breedte_m = 0.43, dik_m = 0.022, afstand_m = 0.045 }
+perron = { hoogte_m = 1.15, breedte_m = 0.41, dik_m = 0.028, afstand_m = 0.04 }
+bronnen = ["HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "F65726", "F65728", "F45949", "GN8177"]
+methode = """
+Afgeleid van foto's, rechtgezet op het vlak van de lisenen. Plein: vijf ankers van het noordelijke hoekgebouw op F65726 (61 px/m) zijn
+1,11 tot 1,13 m hoog en 0,42 tot 0,43 m breed. 959-3205 en 959-3207 tekenen dezelfde vorm, 1,32 m hoog en 0,46 m breed; de foto toont het
+gebouw zoals het is uitgevoerd en is aangehouden. Perron: F65728 en F45949 (130 tot 205 px/m) geven 0,41 m breed
+en, rechtgezet op de muur, 1,18 tot 1,19 m hoog. De punt steekt 0,1 m naar voren en lijkt van onderaf hoger; met die punt in het model past
+1,15 m op F45949. 959-3206 tekent 1,45 m. Dikte en afstand tot de muur zijn aannames, C.
 """
 betrouwbaarheid = "B"
 
