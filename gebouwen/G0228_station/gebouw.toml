@@ -576,12 +576,11 @@ assen_zij_diepte_m = [3.2, 7.7, 12.3]
 # de twee buitenste zijn blinde nissen. Op het dak een grote dakkapel in het midden en twee kleine hoog.
 eind_begane_grond = ["raam", "raam", "raam"]
 eind_verdieping = ["blind", true, "blind"]
-dakkapel_zij_groot_diepte_m = 7.5
-dakkapellen_zij_diepte_m = [5.25, 9.9]
 # Dakkapellen: breedte en raam 959-3207, hoogte 3207 en 3205, voorsprong uit het dak 3205 (bevestigd op 3208). B.
-# De grote staat alleen aan de zuidkant, de kleine aan beide kanten (3204, 3205).
-dakkapel_groot = { onder_m = 12.69, hoog_m = 1.22, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
-dakkapel_klein = { onder_m = 15.28, hoog_m = 0.98, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15 }
+# De grote staat alleen aan de zuidkant, de kleine aan beide kanten (3204, 3205). diepte_m: hart achter de voorgevel, aan de
+# vrije eindgevel ("eind") en aan de kant van de vleugel.
+dakkapel_groot = { diepte_m = { eind = [7.5] }, onder_m = 12.69, hoog_m = 1.22, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
+dakkapel_klein = { diepte_m = { eind = [5.25, 9.9], vleugel = [5.25, 9.9] }, onder_m = 15.28, hoog_m = 0.98, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15 }
 traveeen_voor = 3
 traveeen_zij = 3
 raam_breedte_m = 1.6
@@ -604,8 +603,8 @@ topgevel_nissen = [[0.95, 0.65, 16.15]]
 # A7.6. Hoogten en maten langs de gevel: 959-3207 (B). Plaats en maat haaks op de gevel: HUA 809779 (B). Vorm van kraag,
 # punten en kop: 959-3207 en de gelijke schoorsteen van het noordelijke hoekgebouw op GN8177 (A).
 schoorstenen = [
-  { x_m = -57.4, y_m = 11.96, voet_m = 11.95, stam_m = [0.58, 0.84], schacht_m = [0.46, 0.72], kanalen = 2, kraag_m = [15.75, 16.12], punten_m = 0.26, kop_m = [18.5, 18.88], banden_m = [12.32, 13.16, 14.06, 14.92, 16.83, 17.68], band_hoogte_m = 0.18 },
-  { x_m = -52.74, y_m = 4.15, voet_m = 17.3, stam = "zink", stam_m = [0.54, 0.58], schacht_m = [0.52, 0.56], kanalen = 1, kraag_m = [18.29, 18.29], punten_m = 0.18, kop_m = [19.88, 20.2], banden_m = [18.96], band_hoogte_m = 0.2 },
+  { x_m = -57.4, y_m = 11.96, voet_m = 11.95, stam_m = [0.58, 0.84], schacht_m = [0.46, 0.72], kanalen = [1, 2], kraag_m = [15.75, 16.12], punten_m = 0.26, kop_m = [18.5, 18.88], banden_m = [12.32, 13.16, 14.06, 14.92, 16.83, 17.68], band_hoogte_m = 0.18 },
+  { x_m = -52.74, y_m = 4.15, voet_m = 17.3, stam_van = "zink", stam_m = [0.54, 0.58], schacht_m = [0.52, 0.56], kanalen = [1, 1], kraag_m = [18.29, 18.29], punten_m = 0.18, kop_m = [19.88, 20.2], banden_m = [18.96], band_hoogte_m = 0.2 },
 ]
 toren = { x_m = -46.1, y_m = 2.6, straal_m = 1.5, hoogte_kraag_m = 15.2, hoogte_goot_m = 16.0, hoogte_spits_m = 24.5, hoogte_top_m = 26.8 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3208", "HUAbeeldbank-809779", "F33007"]
@@ -628,16 +627,23 @@ diepte_m = 14.9
 hoogte_vloer_m = 0.75
 hoogte_band_m = 6.05
 hoogte_goot_m = 12.0
-hoogte_nok_m = 18.3
-dakhelling_graden = 65
+hoogte_nok_m = 18.0
+dakhelling_graden = 60.7
+# A8.5. Zelfde dak als het zuidelijke hoekgebouw: 959-3207 (noordelijke eindgevel), 959-3208 (doorsnede PR) en 959-3205. A.
+dak = { voet_half_m = 5.0, voet_diepte_m = 0.42, voet_hoogte_m = 12.05, knik_diepte_m = 2.57, nokafdekking_m = 0.25 }
 assen_voor_m = [46.16, 49.45, 52.74]
 assen_zij_diepte_m = [1.9, 8.2, 12.5]
 # Noordelijke eindgevel (959-3207, 80,8 px/m): twee deuren en een venster; boven de eerste deur staat de toren
 # ernaast, daar geen bovenvenster. Boven het venster aan de perronkant een blinde nis. Eén grote dakkapel.
 eind_begane_grond = ["deur", "deur", "raam"]
 eind_verdieping = [false, true, "blind"]
-dakkapel_zij_groot_diepte_m = 8.2
-dakkapellen_zij_diepte_m = []
+# A8.5. Dakkapellen: vorm, maat en hoogte als zuid. Aan de torenkant alleen een grote (3207, 3204; HUA 161887 toont er een). B.
+# Aan de vleugelkant tekent 959-3208 de grote op 7,45 en de kleine op 5,1 en 9,8 m. HUA 809779 en GN8177 geven samen 8,0,
+# 5,0 en 10,7 m (0,2 tot 0,3 m nauwkeurig): twee van de drie zijn anders uitgevoerd dan getekend. De foto's zijn aangehouden. B.
+dakkapel_groot = { diepte_m = { eind = [8.5], vleugel = [8.0] }, onder_m = 12.69, hoog_m = 1.22, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
+dakkapel_klein = { diepte_m = { vleugel = [5.0, 10.7] }, onder_m = 15.28, hoog_m = 0.98, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15 }
+# Twee dakramen weerszijden van de hoge schoorsteen, niet op de tekeningen: HUA 809779 en GN8177 (B). Het aantal roeden: C.
+dakraam = { diepte_m = { vleugel = [2.3, 5.55] }, onder_m = 12.35, breedte_m = 0.95, lengte_m = 0.95, kozijn_m = 0.1, roeden = 3 }
 traveeen_voor = 3
 traveeen_zij = 3
 raam_breedte_m = 1.6
@@ -656,11 +662,19 @@ topgevel_hoogte_m = 19.2
 topgevel_pinakel_m = 21.6
 topgevel_opening = { breedte_m = 0.9, dorpel_m = 12.9, boven_m = 16.8 }
 topgevel_nissen = [[0.95, 0.65, 16.15]]
-schoorstenen = [[52.5, 9.5, 15.0, 19.8]]
+# A8.3 en A8.5. De hoge schoorsteen aan de vleugelkant staat op geen gevelblad, maar al wel op F65726 (1893-1894). Plaats uit
+# F65726, GN8177 en HUA 809779 samen (0,15 m nauwkeurig); vorm en hoogten als de getekende schoorsteen van het zuidelijke
+# hoekgebouw, waar de foto's op 0,1 m mee overeenkomen (B). De schoorsteen op de nok: maten en hoogten 959-3207 en 959-3208 (A);
+# plaats uit HUA 809779 en GN8177, 0,85 m verder naar het perron dan getekend (B).
+schoorstenen = [
+  { x_m = 45.0, y_m = 4.65, voet_m = 11.95, stam_m = [0.58, 0.84], schacht_m = [0.46, 0.72], kanalen = [1, 2], kraag_m = [15.75, 16.12], punten_m = 0.26, kop_m = [18.5, 18.88], banden_m = [12.32, 13.16, 14.06, 14.92, 16.83, 17.68], band_hoogte_m = 0.18 },
+  { x_m = 49.45, y_m = 10.7, voet_m = 17.3, stam_van = "natuursteen", stam_m = [0.94, 1.03], schacht_m = [0.84, 0.93], kanalen = [2, 2], kraag_m = [17.97, 17.97], punten_m = 0.22, kop_m = [19.55, 19.9], banden_m = [18.7], band_hoogte_m = 0.18 },
+]
 toren = { x_m = 54.3, y_m = 5.5, straal_m = 1.55, hoogte_kraag_m = 16.3, hoogte_goot_m = 17.2, hoogte_spits_m = 23.6, hoogte_top_m = 27.0 }
-bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3204", "HUAbeeldbank-809779"]
+bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3204", "HUA 959-3208", "HUAbeeldbank-809779", "HUAbeeldbank-161887", "GN8177", "F65726"]
 methode = """
-Afgeleid uit de schaal, als het zuidelijke hoekgebouw. De toren staat volgens de plattegrond, het kapplan en de
+Afgeleid uit de schaal, als het zuidelijke hoekgebouw. De plaats van dakkapellen, dakramen en schoorstenen aan de kant van de
+vleugel is teruggerekend uit GN8177, F65726 en luchtfoto 809779 samen (#88). De toren staat volgens de plattegrond, het kapplan en de
 noordelijke eindgevel halverwege de eindgevel, niet op de hoek. Tot ronde 10 had het model hier een vierkante
 torenuitbouw met spits, afgeleid uit één foto (F93148); dat was een verkeerde lezing. De luchtfoto 809779 toont
 de ronde toren met kegelspits aan de noordkant.

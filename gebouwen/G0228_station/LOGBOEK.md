@@ -2050,3 +2050,40 @@ bouwen. Station 316.409 driehoeken (na #44: 313.462). Webversie 190.744 (was 190
 - Het leien dakje tussen de toren en dit dak ontbreekt (3204, 3205; #58).
 - De makelaar op de dakkapellen is 0,25 m te hoog en de kleine horen één paar krullen te hebben (F2, #51).
 - Het materiaal van de schoorsteenkop en van de lichte voet op de nok is een aanname (C).
+
+### #88 · Dak en schoorstenen van het noordelijke hoekgebouw (Claude Code, 23-12-2026)
+
+Het noordelijke hoekgebouw heeft nu hetzelfde dak als het zuidelijke (#45), met zijn eigen dakkapellen, dakramen en schoorstenen.
+De oude dakcode van de hoekgebouwen is weg; beide gebruiken `hoekdak()` en `kraagschoorsteen()`.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Nok en dakvlakken | 18,3 m, 47 graden | leien tot 18,0 m, lood tot 18,25 m, 50 graden, bakgoot | 3207, 3208, 3205 |
+| Dakkapellen torenkant | een grote, piramidedakje | een grote, ingezwenkt spits | 3207, 3204 |
+| Dakkapellen vleugelzijde | een grote | een grote en twee kleine | 3208, 3204; 809779, GN8177 |
+| Dakramen vleugelzijde | geen | twee, weerszijden van de hoge schoorsteen | 809779, GN8177 |
+| Schoorsteen op de nok | recht blok op x 52,5 m | vier kanalen, x 49,45 m, top 19,9 m | 3207, 3208; 809779, GN8177 |
+| Hoge schoorsteen vleugelkant | geen | gelijk aan die aan de zuidkant, top 18,9 m | F65726, GN8177, 809779 |
+| Kam | zaagtanden | geen | GN8177, 809779 |
+
+**Waar de foto voorgaat.** 3208 tekent aan de vleugelzijde de grote dakkapel op 7,45 m diepte en de kleine op 5,1 en 9,8 m. De
+foto's geven 8,0, 5,0 en 10,7 m. De nokschoorsteen staat er 0,85 m verder naar het perron dan getekend. Een controle zonder
+camera zegt hetzelfde: op 809779 is de afstand tussen de twee kleine dakkapellen, gemeten langs de goot, ca. 5,8 m; de tekening heeft 4,7 m.
+
+**De hoge schoorsteen is niet later bijgebouwd.** Het dossier vermoedde dat. Hij staat al op F65726 (1893-1894), al tekent geen
+gevelblad hem.
+
+**Camera's.** GN8177, F65726 en 809779 zijn samen vereffend met onbekende dakpunten, zodat geen plaats vooraf is aangenomen. De
+plaats van de hoge schoorsteen is ca. 0,15 m nauwkeurig, die van de dakkapellen en de nokschoorsteen 0,2 tot 0,3 m.
+
+**Toets.** Modellijnen over 3204, 3205, 3207, 3208, GN8177, 809779 en F65726. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station
+319.423 driehoeken (na #45: 316.409). Webversie 191.736 (was 190.744): 992 erbij, budget 1.000. Het webmodel in `voorbeeld/` is
+niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Op F65726 staan de makelaars van de twee zichtbare dakkapellen ca. 0,3 m verder naar het dak toe dan in het model. Op GN8177 en
+  3205 is dat niet zo; het model volgt de tekening.
+- 3205 tekent aan de torenkant een kleine dakkapel; 3207 en 3204 niet. Op luchtfoto 161887 ligt dit vlak in de schaduw en is alleen
+  een lichte raamstijl te zien, op de plek van de grote.
+- De topgevels en hun torentjes wijken nog af (F5, zie #45). Het dakje tussen toren en dak ontbreekt (#59).
+- Het aantal roeden in de dakramen en het materiaal van de voet op de nok zijn aannames (C).

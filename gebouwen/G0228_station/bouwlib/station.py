@@ -9,11 +9,11 @@ from mathutils import Vector
 from . import middenbouw_dak, penanten
 from .pleinluifel import luifel
 from .pleinramen import tweelicht
-from .middenbouw_dak import dakkapelletje
+from .middenbouw_dak import HOUT, dakkapelletje
 from .topgevel import afdek, boogfries, knip_omtrek, kruisbloem, risalietgevel, schijf
 from .postingang import brievenbus, ingang
-from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, schilddak, zadeldak_y, zadeldak_x,
-                  nokkam, pinakel, dakkapel, toren)
+from .geo import (Stelsel, Z, gevel, speklagen, hoekblokken, kroonlijst, zadeldak_y, zadeldak_x,
+                  nokkam, pinakel, toren)
 
 VOOR = (0, -1, 0)
 ACHTER = (0, 1, 0)
@@ -38,61 +38,62 @@ def kraagschoorsteen(B, x, y, z0, m):
     met afgeschuinde hoeken. Op de kraag staan stenen punten in de hoeken en tussen de rookkanalen (GN8177).
 
     m: stam en schacht als [maat in x, maat in y], kraag [onder, boven], punten (hoogte), kop [onder, boven],
-    kanalen (aantal naast elkaar in y), banden (onderkant van elke speklaag). Zijn onder en boven van de kraag
-    gelijk, dan staat de schacht zonder kraag op de stam.
+    kanalen (aantal in x en in y), banden (onderkant van elke speklaag). Zijn onder en boven van de kraag gelijk,
+    dan staat de schacht zonder kraag op de stam; stam_van is het materiaal van de stam.
     """
     if B.detail < 1:
         return
     (sx, sy), (bx, by) = m["stam_m"], m["schacht_m"]
     zk, zs = m["kraag_m"]
     ka, kb = m["kop_m"]
-    n, h = m["kanalen"], m["band_hoogte_m"]
+    (nx, ny), h = m["kanalen"], m["band_hoogte_m"]
 
     def blok(mat, a, b, za, zb):
         B.doos(mat, x - a / 2, y - b / 2, za, x + a / 2, y + b / 2, zb)
 
-    blok(m.get("stam", "baksteen"), sx, sy, z0, zk)
+    blok(m.get("stam_van", "baksteen"), sx, sy, z0, zk)
     if zs > zk:
         blok("natuursteen", sx + 0.06, sy + 0.06, zk, zk + 0.12)
         blok("natuursteen", sx + 0.14, sy + 0.14, zk + 0.12, zs)
     else:
         B.vlak("natuursteen", [(x + a * sx / 2, y + b * sy / 2, zs) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    w = by / n
-    c = 0.29 * min(bx, w)
+    v, w = bx / nx, by / ny
+    c = 0.29 * min(v, w)
 
-    def omtrek(yc, op=0.0):
-        a, b, k = bx / 2 + op, w / 2 + op, c + 0.4 * op
-        return [(x - a, yc - b + k), (x - a + k, yc - b), (x + a - k, yc - b), (x + a, yc - b + k),
-                (x + a, yc + b - k), (x + a - k, yc + b), (x - a + k, yc + b), (x - a, yc + b - k)]
+    def omtrek(xc, yc, op=0.0):
+        a, b, k = v / 2 + op, w / 2 + op, c + 0.4 * op
+        return [(xc - a, yc - b + k), (xc - a + k, yc - b), (xc + a - k, yc - b), (xc + a, yc - b + k),
+                (xc + a, yc + b - k), (xc + a - k, yc + b), (xc - a + k, yc + b), (xc - a, yc + b - k)]
 
-    def schacht(mat, yc, za, zb, op=0.0, op2=None, dicht=False):
-        o, q = omtrek(yc, op), omtrek(yc, op if op2 is None else op2)
+    def schacht(mat, hart, za, zb, op=0.0, op2=None, dicht=False):
+        o, q = omtrek(*hart, op), omtrek(*hart, op if op2 is None else op2)
         for i in range(8):
             j = (i + 1) % 8
             B.vlak(mat, [(*o[i], za), (*o[j], za), (*q[j], zb), (*q[i], zb)])
         if dicht:
-            B.vlak(mat, [(*v, zb) for v in q])
+            B.vlak(mat, [(*r, zb) for r in q])
 
-    for i in range(n):
-        yc = y + (i - (n - 1) / 2) * w
-        schacht("baksteen", yc, zs, ka)
+    for xc, yc in ((x + (i - (nx - 1) / 2) * v, y + (j - (ny - 1) / 2) * w) for i in range(nx) for j in range(ny)):
+        hart = (xc, yc)
+        schacht("baksteen", hart, zs, ka)
         for z in m["banden_m"]:
             if z > zs:
-                schacht("natuursteen", yc, z, z + h, 0.012)
+                schacht("natuursteen", hart, z, z + h, 0.012)
         # kop: een uitstekende rand, een holle hals en een dekplaat, op de foto's zwart van het roet
-        schacht("steen_zwart", yc, ka, ka + 0.07, 0.07)
-        B.vlak("steen_zwart", [(*v, ka + 0.07) for v in omtrek(yc, 0.07)])
-        schacht("steen_zwart", yc, ka + 0.07, kb - 0.07, 0.0, 0.035)
-        schacht("steen_zwart", yc, kb - 0.07, kb, 0.05, dicht=True)
-        B.vlak("roet", [(x + a * bx * 0.28, yc + b * w * 0.28, kb + 0.004) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        schacht("steen_zwart", hart, ka, ka + 0.07, 0.07)
+        if penanten.fijn(B):
+            B.vlak("steen_zwart", [(*r, ka + 0.07) for r in omtrek(*hart, 0.07)])
+        schacht("steen_zwart", hart, ka + 0.07, kb - 0.07, 0.0, 0.035)
+        schacht("steen_zwart", hart, kb - 0.07, kb, 0.05, dicht=True)
+        B.vlak("roet", [(xc + a * v * 0.28, yc + b * w * 0.28, kb + 0.004) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
         # punten op de kraag, tegen de afgeschuinde hoeken
         for a in (-1, 1):
             for b in (-1, 1):
-                hoek = Vector((x + a * bx / 2, yc + b * w / 2, zs))
+                hoek = Vector((xc + a * v / 2, yc + b * w / 2, zs))
                 p, q = hoek - Vector((0, b * c, 0)), hoek - Vector((a * c, 0, 0))
                 top = (p + q) / 2 + Z * m["punten_m"]
-                for v in ([hoek, p, top], [q, hoek, top]):
-                    B.vlak("natuursteen", v if a * b < 0 else v[::-1])
+                for r in ([hoek, p, top], [q, hoek, top]):
+                    B.vlak("natuursteen", r if a * b < 0 else r[::-1])
     for z in m["banden_m"]:
         if z0 < z < zk:
             blok("natuursteen", sx + 0.03, sy + 0.03, z, z + h)
@@ -569,6 +570,43 @@ def vleugel(B, w, naam, spits):
             B.vlak("doek", [st.p(uc - b / 2, zs - 1.22, 0.9), st.p(uc + b / 2, zs - 1.22, 0.9), st.p(uc + b / 2, zs - 1.0, 0.9), st.p(uc - b / 2, zs - 1.0, 0.9)])
 
 
+def dakraam(B, o, n, helling, maat):
+    """Dakraam in een schild: een licht kozijn dat iets boven de leien ligt, met glas en staande roeden (HUA 809779).
+
+    o: midden van de onderkant, op het dakvlak. n: kijkrichting. maat: breedte, lengte langs het dak, kozijn, roeden."""
+    if B.detail < 1:
+        return
+    n = Vector(n)
+    op_ = (Z * helling - n).normalized()          # langs het dak omhoog
+    uit = (n * helling + Z).normalized()          # loodrecht op het dak
+    u = op_.cross(uit)
+    o, b, h, k = Vector(o), maat["breedte_m"] / 2, maat["lengte_m"], maat["kozijn_m"]
+    hoog, glas = 0.12, 0.07
+
+    def p(a, s, d):
+        return o + u * a + op_ * s + uit * d
+
+    def lat(a0, a1, s0, s1, d1, d0=-0.02):
+        B.vlak(HOUT, [p(a0, s0, d1), p(a1, s0, d1), p(a1, s1, d1), p(a0, s1, d1)])
+        r = [(a0, s0), (a1, s0), (a1, s1), (a0, s1)]
+        for i in range(4):
+            q0, q1 = r[i], r[(i + 1) % 4]
+            B.vlak(HOUT, [p(*q0, d0), p(*q1, d0), p(*q1, d1), p(*q0, d1)])
+
+    if not penanten.fijn(B):        # webmodel: een plaat met het glas erop
+        lat(-b, b, 0, h, hoog)
+        B.vlak("glas", [p(a, s, hoog + 0.01) for a, s in ((-b + k, k), (b - k, k), (b - k, h - k), (-b + k, h - k))])
+        return
+    lat(-b, b, 0, k, hoog)
+    lat(-b, b, h - k, h, hoog)
+    lat(-b, -b + k, k, h - k, hoog)
+    lat(b - k, b, k, h - k, hoog)
+    B.vlak("glas", [p(-b + k, k, glas), p(b - k, k, glas), p(b - k, h - k, glas), p(-b + k, h - k, glas)])
+    for i in range(maat["roeden"]):
+        a = (-b + k) + (i + 1) * 2 * (b - k) / (maat["roeden"] + 1)
+        lat(a - 0.015, a + 0.015, k, h - k, glas + 0.025, glas)
+
+
 # ------------------------------------------------------------ hoekgebouwen
 
 def hoekdak(B, p, xm):
@@ -643,24 +681,14 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits):
         return ops
 
     av = p["assen_voor_m"]
-    if "dak" in p:
-        d = p["dak"]
-        i_dak, znok, diep = B.merk(), zn, d["knik_diepte_m"]
-        kap_voet = hoekdak(B, p, av[1])
-    else:
-        # het noordelijke hoekgebouw heeft tot A8.5 (#88) nog het oude schilddak
-        kap_voet = None
-        hz = math.degrees(math.atan((zn - zg) / ((x1 - x0) / 2 + 0.3 - 0.15)))
-        i_dak = B.merk()
-        (ins, insz), znok = schilddak(B, "lei", x0 - 0.3, x1 + 0.3, yv - 0.3, yv + dp + 0.3, zg, p["dakhelling_graden"], zn, helling_zij=hz)
-        diep, xm = ins - 0.3, (x0 + x1) / 2
-        nokkam(B, (xm, yv - 0.3 + ins, znok), (xm, yv + dp + 0.3 - ins, znok))
+    i_dak, diep = B.merk(), p["dak"]["knik_diepte_m"]
+    kap_voet = hoekdak(B, p, av[1])
 
     # voorgevel
     sv = Stelsel((0, yv, 0), VOOR)
     sa = Stelsel((0, yv + dp, 0), ACHTER)   # u = -x
-    _dakhuis(B, sv, av[1], p, zg, i_dak, diep, znok, kap_voet)
-    _dakhuis(B, sa, -av[1], p, zg, i_dak, diep, znok, kap_voet)
+    _dakhuis(B, sv, av[1], p, zg, i_dak, diep, zn, kap_voet)
+    _dakhuis(B, sa, -av[1], p, zg, i_dak, diep, zn, kap_voet)
     gevel(B, sv, "baksteen", x0, x1, 0, zg, ramen(av), banden)
     kroonlijst(B, sv, x0, av[1] - gb / 2, zg)
     kroonlijst(B, sv, av[1] + gb / 2, x1, zg)
@@ -679,40 +707,35 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, spits):
         strook = (dp - (y_vleugel - yv), dp)
     gevel(B, se, "baksteen", 0, dp, 0, zg, ramen(assen_u, eb, ev), banden)
     kroonlijst(B, se, 0, dp, zg)
-    # dakkapellen op de lange dakschilden (eindgevels 959-3207): een grote laag in het midden en,
-    # alleen aan de zuidkant getekend, twee kleine hoog op het dak. Het schild naar de vleugel is gespiegeld.
-    if B.detail >= 1 and "dak" in p:
-        d = p["dak"]
-        zv, v = d["voet_hoogte_m"], d["voet_half_m"]
-        th = (zn - zv) / v
-        for naam_, diepten, kanten in (("dakkapel_groot", [p["dakkapel_zij_groot_diepte_m"]], (vrij,)),
-                                       ("dakkapel_klein", p["dakkapellen_zij_diepte_m"], (-1, 1))):
-            m = {"licht": True, **p[naam_]}
-            z = m["onder_m"]
-            for diepte in diepten:
-                for s in kanten:
-                    dakkapelletje(B, (av[1] + s * (v - (z - zv) / th), yv + diepte, z), RECHTS if s > 0 else LINKS, th, m, spits)
-    elif B.detail >= 1:
-        th = math.tan(math.radians(hz))
+    # dakkapellen en dakramen op de lange dakschilden, per kant: "eind" is de vrije eindgevel, "vleugel" de kant naar het
+    # midden van het station
+    dak = p["dak"]
+    zv, v = dak["voet_hoogte_m"], dak["voet_half_m"]
+    th = (zn - zv) / v
 
-        def kapel(d, zk, b_, h_, diep_):
-            dakkapel(B, x0 - 0.3 + (zk - zg) / th, yv + d, zk, LINKS, b=b_, h=h_, diep=diep_)
-            dakkapel(B, x1 + 0.3 - (zk - zg) / th, yv + d, zk, RECHTS, b=b_, h=h_, diep=diep_)
-        if "dakkapel_zij_groot_diepte_m" in p:
-            kapel(p["dakkapel_zij_groot_diepte_m"], zg + 0.9, 0.9, 1.1, 1.6)
-        for d in p.get("dakkapellen_zij_diepte_m", []):
-            kapel(d, zg + 3.5, 0.55, 0.7, 1.0)
+    def op_schild(kant, diepte, z):
+        s = vrij if kant == "eind" else -vrij
+        return (av[1] + s * (v - (z - zv) / th), yv + diepte, z), RECHTS if s > 0 else LINKS
+
+    for soort in ("dakkapel_groot", "dakkapel_klein"):
+        m = {"licht": True, **p[soort]}
+        for kant, diepten in m["diepte_m"].items():
+            for diepte in diepten:
+                o, n = op_schild(kant, diepte, m["onder_m"])
+                dakkapelletje(B, o, n, th, m, spits)
+    if "dakraam" in p:
+        m = p["dakraam"]
+        for kant, diepten in m["diepte_m"].items():
+            for diepte in diepten:
+                o, n = op_schild(kant, diepte, m["onder_m"])
+                dakraam(B, o, n, th, m)
     # zijde naar de vleugel: het stuk dat voor de vleugel uitspringt over de volle hoogte, de rest boven het vleugeldak
     gevel(B, si, "baksteen", strook[0], strook[1], 0, zg, [], banden)
     rest = (strook[1], dp) if strook[0] == 0 else (0, strook[0])
     gevel(B, si, "baksteen", *rest, z_vleugel, zg, [], [])
     kroonlijst(B, si, 0, dp, zg)
-    if B.detail >= 1:
-        for s in p["schoorstenen"]:
-            if isinstance(s, dict):
-                kraagschoorsteen(B, s["x_m"], s["y_m"], s["voet_m"], s)
-            else:
-                schoorsteen(B, *s)
+    for s in p["schoorstenen"]:
+        kraagschoorsteen(B, s["x_m"], s["y_m"], s["voet_m"], s)
     t = p["toren"]
     toren(B, t["x_m"], t["y_m"], t["straal_m"], t["hoogte_kraag_m"], t["hoogte_goot_m"], t["hoogte_spits_m"], t["hoogte_top_m"], r_boven=t["straal_m"] + 0.18)
 
