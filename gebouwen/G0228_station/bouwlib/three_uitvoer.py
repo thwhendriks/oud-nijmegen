@@ -375,7 +375,8 @@ def verdeel(buiten, binnen, cfg, g):
                 opp = f.calc_area()
                 lang = max((e.calc_length() for e in f.edges), default=0.0)
                 breed = opp / lang if lang > 0 else 0.0
-                soort = "lm" if (opp >= lc["lm_min_opp_m2"] and breed >= lc["lm_min_breedte_m"]) else "vc"
+                smalst = lc.get("lm_min_breedte_per_materiaal_m", {}).get(mat, lc["lm_min_breedte_m"])
+                soort = "lm" if (opp >= lc["lm_min_opp_m2"] and breed >= smalst) else "vc"
             sleutels.setdefault((zone, mat, soort), []).append(f.index)
         for sleutel, idx in sleutels.items():
             houd = set(idx)
@@ -598,10 +599,72 @@ def vlak_uv(gr, px):
     return px
 
 
-def lm_uv(gr, px_per_m, lo, hi):
-    """UV-laag 'LM' voor de lichtkaart; geeft de grootte van de kaart in pixels."""
+STROOK_M, STROOK_BREED_M = 40.0, 1.5       # stroken die langer zijn dan het eerste en smaller dan het tweede
+
+
+def _knip_stroken(me):
+    """Deelt vlakken die lang en smal zijn elke STROOK_M meter: een gootlijst van het middenperron is 336 m uit één stuk,
+    en het langste stuk bepaalt de schaal van de hele lichtkaart. De vorm verandert niet."""
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    geknipt = False
+    for as_ in (0, 1):
+        waarden = [v.co[as_] for v in bm.verts]
+        if max(waarden) - min(waarden) <= STROOK_M:
+            continue
+        for k in range(math.ceil(min(waarden) / STROOK_M), math.floor(max(waarden) / STROOK_M) + 1):
+            geom = set()
+            for f in bm.faces:
+                c = [v.co[as_] for v in f.verts]
+                if min(c) < k * STROOK_M - 0.01 and max(c) > k * STROOK_M + 0.01:
+                    lang = max(e.calc_length() for e in f.edges)
+                    if lang > STROOK_M and f.calc_area() / lang < STROOK_BREED_M:
+                        geom |= {f, *f.edges, *f.verts}
+            if geom:
+                plek, richting = [0, 0, 0], [0, 0, 0]
+                plek[as_], richting[as_] = k * STROOK_M, 1
+                bmesh.ops.bisect_plane(bm, geom=list(geom), plane_co=plek, plane_no=richting)
+                geknipt = True
+    if geknipt:
+        bm.to_mesh(me)
+        me.update()
+    bm.free()
+
+
+def _deel_eilanden(me):
+    """Legt smalle vlakken per vak van STROOK_M meter los van elkaar op de kaart: een keten van stukken van 10 m
+    wordt anders één eiland van honderden meters. Alleen de kaart verandert, niet het model."""
+    n = len(me.polygons)
+    midden, opp = np.empty(n * 3, dtype=np.float32), np.empty(n, dtype=np.float32)
+    start, tal = np.empty(n, dtype=np.int64), np.empty(n, dtype=np.int64)
+    me.polygons.foreach_get("center", midden)
+    me.polygons.foreach_get("area", opp)
+    me.polygons.foreach_get("loop_start", start)
+    me.polygons.foreach_get("loop_total", tal)
+    ry = np.empty(len(me.loops), dtype=np.int64)
+    me.loops.foreach_get("edge_index", ry)
+    ev = np.empty(len(me.edges) * 2, dtype=np.int64)
+    me.edges.foreach_get("vertices", ev)
+    pos = np.empty(len(me.vertices) * 3, dtype=np.float32)
+    me.vertices.foreach_get("co", pos)
+    pos, ev = pos.reshape(-1, 3), ev.reshape(-1, 2)
+    lengte = np.linalg.norm(pos[ev[:, 0]] - pos[ev[:, 1]], axis=1)[ry]
+    smal = opp / np.maximum(np.maximum.reduceat(lengte, start), 1e-6) < STROOK_BREED_M
+    vak = np.floor(midden.reshape(-1, 3)[:, :2] / STROOK_M)
+    vak = (vak - vak.min(axis=0)) * smal[:, None]
+    laag = me.uv_layers["LM"]
+    uv = np.empty(len(me.loops) * 2, dtype=np.float32)
+    laag.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2) + 2.0 * np.repeat(vak, tal, axis=0).astype(np.float32)
+    laag.data.foreach_set("uv", uv.ravel())
+
+
+def lm_uv(gr, px_per_m, lo, hi, deel=True):
+    """UV-laag 'LM' voor de lichtkaart; geeft de grootte van de kaart in pixels. deel=False voor vloeren: die blijven heel."""
     ob = gr["ob"]
     me = ob.data
+    if deel:
+        _knip_stroken(me)
     opp = sum(p.area for p in me.polygons)
     px = _pow2(math.sqrt(opp / 0.55) * px_per_m, lo, hi)
     laag = me.uv_layers.get("LM") or me.uv_layers.new(name="LM")
@@ -610,7 +673,13 @@ def lm_uv(gr, px_per_m, lo, hi):
     marge = min(0.02, 3.0 / px)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=marge, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if deel:
+        _deel_eilanden(ob.data)
+    heel = np.empty(len(ob.data.loops) * 2, dtype=np.float32)
+    ob.data.uv_layers["LM"].data.foreach_get("uv", heel)
+    bpy.ops.object.mode_set(mode="EDIT")
 
     def pak(marge):
         # AABB: elk eiland als rechthoek. CONCAVE zoekt de precieze vorm en deed daar bij kleine kaarten tot een
@@ -624,14 +693,17 @@ def lm_uv(gr, px_per_m, lo, hi):
     pak(marge)
     # Veel kleine eilanden (lijsten, profielen) hebben elk een marge van 3 texels nodig; dan krimpen ze en
     # blijft het grootste deel van de kaart leeg (natuursteen buiten: 2%). Dan de kaart groter en de marge
-    # naar verhouding kleiner, tot ongeveer een zesde gevuld is.
+    # naar verhouding kleiner, tot ongeveer een zesde gevuld is of tot er genoeg texels per meter zijn.
     for _ in range(3):
         bpy.ops.object.mode_set(mode="OBJECT")
         dekking = _uv_dekking(ob.data)
-        if dekking >= 0.16 or px >= hi:
+        if dekking >= 0.16 or px >= hi or math.sqrt(dekking / max(opp, 1e-6)) * px >= px_per_m:
             break
         px = min(hi, px * 2)
         marge = min(0.02, 3.0 / px)
+        # Opnieuw vanaf de uitgevouwen maten: passen de marges niet op de kaart, dan krimpt Blender alle eilanden tot
+        # nul (de kozijnen, 1000 eilanden op 256 px) en vanaf nul maakt een volgende poging ze niet meer groter.
+        ob.data.uv_layers["LM"].data.foreach_set("uv", heel)
         bpy.ops.object.mode_set(mode="EDIT")
         pak(marge)
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -1425,7 +1497,7 @@ def maak(g, a, hier):
                 opp = sum(p.area for p in gr["ob"].data.polygons)
                 vlak_uv(gr, 1024 if opp > 10 else lc["lm_min_px"])      # een vel papier heeft aan 64 px licht genoeg
             else:
-                lm_uv(gr, dicht, lc["lm_min_px"], lc["lm_max_px"])
+                lm_uv(gr, dicht, lc["lm_min_px"], lc["lm_max_px"], deel=not vloer)
 
     def monsters(gr, soort):
         # binnen komt bijna al het licht via een of meer weerkaatsingen: meer monsters

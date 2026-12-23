@@ -18,6 +18,9 @@ lm_min_px = 64
 # smeedwerk, roeden) krijgen het licht per hoekpunt, wat bij duizenden kleine vlakken scherper is.
 lm_min_opp_m2 = 0.02
 lm_min_breedte_m = 0.05
+# IJzer van de perronkappen: 17.000 strookjes van spanten, gordingen en hangers. Op een kaart gaat bijna alle ruimte
+# naar de marges (5% gevuld bij 2048 px); smaller dan dit krijgt het licht per hoekpunt.
+lm_min_breedte_per_materiaal_m = { gietijzer = 0.2 }
 samples_indirect = 112
 samples_direct = 48
 # Binnen komt bijna al het licht via weerkaatsingen: meer monsters, en daarna de denoiser van Blender
