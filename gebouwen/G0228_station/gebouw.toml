@@ -102,7 +102,8 @@ raam_boog_m = 0.9
 # 959-3210 (-10,20 / -7,12 en midden tussen de penanten), 959-3205 (-13,33 / -10,08 / -7,0 / 7,06 / 10,20 / 13,34) en 959-3211. Lichten uit
 # 959-3205, F33161 en GN11218. De uitvoering staat onder onder_luifel. A.
 begane_grond_voor = [[-13.32, "deur", 2], [-10.2, "deur", 3], [-7.13, "raam", 2], [7.13, "raam", 2], [10.2, "deur", 3], [13.32, "raam", 2]]
-deur_hoogte_m = 2.75
+# Van de vloer tot de onderkant van de latei: 959-3205 geeft 3,62 m boven het trottoir, GN11218 3,60-3,66 (gemeten aan de rijen glas in lood). A.
+deur_hoogte_m = 2.87
 # Bordessen (959-3210, 118 px/m): vloer tot y -4,37 tussen de plinten van de buitenste penanten, daarna
 # vier optreden van 0,1875 m met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A.
 # Voor elke zij-ingang een eigen bordes. De bordessen zijn volgens de kranten pas in 1895 gemaakt;

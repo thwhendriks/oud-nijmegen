@@ -119,7 +119,7 @@ def tweelicht(B, st, o, lagen=()):
     if vol and roos:                                # de knop met bladeren onder het ronde venster (F65727); de vorm van de bladeren is C
         zet(B, st.__class__(st.p(x, basis + .02, dk), st.n), STEEN, loofwerk(900), schaal=.9, breed=1.15, diep=2.2, ribbe=50)
     # lekdorpel en ijzeren roeden, vlak tegen het glas
-    B.sdoos(st, STEEN, x - half - .16, x + half + .16, voet - .127, voet, glas if roos else -.05, .132)
+    B.sdoos(st, STEEN, x - half - .16, x + half + .16, voet - .127, voet + .004, glas if roos else -.05, .132)     # net boven het metselwerk, anders vallen ze samen
     if vol:
         B.sdoos(st, "hardsteen", x - half - .14, x + half + .14, voet - .176, voet - .124, -.02, .087)
     n = 19 if vol else 9
