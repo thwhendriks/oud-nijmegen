@@ -46,6 +46,7 @@ Werkuitsneden (lokaal, niet in git): `pl_noordeinde_x6550_y2800.png`, `vg_rechts
 | Nr | In kort | Dossier |
 |---|---|---|
 | WA8 | twee hoge gebande schoorstenen op dit hoekgebouw | [A8.3](A8.3_schoorsteen.md) |
+| WA26 | gat met staafjes in het middelste lancet van het maaswerkvenster | [A7.3](../A7_zuidelijk_hoekgebouw/A7.3_maaswerkvenster.md) |
 | WA23, WA24, WA25 | toren: later venster, klokverdieping en bekroning anders dan getekend | [A8.2](A8.2_noordtoren.md) |
 
 ## Het model nu
@@ -68,7 +69,7 @@ Werkuitsneden (lokaal, niet in git): `pl_noordeinde_x6550_y2800.png`, `vg_rechts
 | A8.5 | Dak | [dossier](A8.5_dak.md) | als A7.6 |
 
 A8.4 en A8.5 zijn nieuw ten opzichte van de eerste inhoudsopgave. Het maaswerkvenster op de verdieping is
-gelijk aan dat van het zuidelijke hoekgebouw: zie [A7.3](../A7_zuidelijk_hoekgebouw/A7.3_maaswerkvenster.md).
+gelijk aan dat van het zuidelijke hoekgebouw en gebouwd in #50: zie [A7.3](../A7_zuidelijk_hoekgebouw/A7.3_maaswerkvenster.md).
 
 ## Open vragen
 
