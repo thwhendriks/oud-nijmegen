@@ -2212,7 +2212,8 @@ sierhek en het erf met zijn muurtje. De doorgang naar het perron is een helling.
 | Vloer hoofdperron aan de gevel | +1,25 | +1,15 | RAN F65728 en F45949 | B |
 
 **Het geschreven +1,25 is bewust niet gevolgd.** 3221 FF schrijft +1,25 aan de perrongevel, en 3202 ook. Op twee foto's van 1894 en 1895,
-elk met een eigen camera, ligt de voet van de gevel op +1,11 tot +1,20. De eigenaar koos voor de foto's: 0,60 m boven het trottoir. Alleen
+elk met een eigen camera, ligt de voet van de gevel op +1,11 tot +1,20. Het model volgt de foto's: 0,60 m boven het trottoir. Dat de
+eigenaar daarvoor koos, is doorgegeven door een andere agentsessie; hij bevestigt het bij de review. Alleen
 de vloer tussen de gevel en kolomrij 1 is gezakt; `peil_z_m`, kap, kolommen, perronrand, sporen en middenperron zijn gelijk gebleven. Ook
 de geschreven peilen rond de tunneltrap (+1,194 en +1,16) staan er nog; de vloer loopt daar 1 tot 4 cm naar op.
 
