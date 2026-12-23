@@ -173,6 +173,10 @@ requests. Kijk eerst of het onderdeel al bestaat voordat je het maakt.
   betrouwbaarheid) en `bouw.py` (opbouw in Blender). Het model wordt daaruit gebouwd.
 - **Geen maat zonder bron.** Elke maat in `gebouw.toml` heeft een bron, een methode
   en een betrouwbaarheid A, B of C.
+- **Het volledige model heeft geen maximum aan driehoeken.** De tekeningen en foto's bepalen hoeveel
+  detail erin komt; laat niets weg om licht te blijven. Een maximum op een taakkaart geldt alleen voor de
+  webversie, ook als dat er niet bij staat. Is een onderdeel daarvoor te zwaar, maak dan een lichtere
+  uitvoering voor het web en laat het volledige model zoals het is. Zie `WERKWIJZE.md`, vaste regel 7.
 - **Archiefbeelden komen nooit in de code.** Niet op `main`, niet op je taakbranch en niet in
   `voorbeeld/`; de map `referenties/` staat in `.gitignore`. Gebruik er ook geen als textuur.
   De enige uitzondering is de branch `review-beelden`: daar mag een tekening of foto staan als
