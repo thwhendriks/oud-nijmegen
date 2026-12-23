@@ -336,8 +336,10 @@ def _gording(B, k, g, flens, vorm, vak, kanten):
                 k.strip(p, q, br, zij * w / 2, zij * (w / 2 + dk))
         if zwaar and B.detail >= 2 and not web:
             for a, t in knopen:                          # hoekplaten
-                z1, z0 = (H / 2 - d, H / 2 - h - 0.045) if t else (d - H / 2, h + 0.045 - H / 2)
-                k.plaat([(kant * (a - 0.095), z1), (kant * (a + 0.095), z1), (kant * (a + 0.060), z0), (kant * (a - 0.060), z0)], -w / 2, w / 2, rand=False)
+                # van boven zit hij tussen de hoekstalen van de rand; alleen wat eronder uitsteekt, anders vallen er vlakken samen
+                z1, z0 = (H / 2 - h, H / 2 - h - 0.045) if t else (h - H / 2, h + 0.045 - H / 2)
+                b1 = 0.060 + 0.035 * 0.045 / (h + 0.045 - d)
+                k.plaat([(kant * (a - b1), z1), (kant * (a + b1), z1), (kant * (a + 0.060), z0), (kant * (a - 0.060), z0)], -w / 2, w / 2, rand=False)
     bs, ds = g["stijl_plaat_m"]
     for a in stijlen:
         k.doos(a - bs / 2, a + bs / 2, onder + d, boven - d, -ds / 2, ds / 2, dicht=False)
