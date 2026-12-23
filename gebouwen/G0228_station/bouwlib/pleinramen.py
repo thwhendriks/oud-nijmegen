@@ -3,7 +3,7 @@ import math
 
 from .beelden.klei import zet
 from .geo import boogstenen, fijn, gedraaid, omlijsting, voor
-from .penanten import dagkant
+from .penanten import dagkant, rijen
 from .perrongevel import _Boog, _dagkant_recht, _lagen, _rij, lichtveld
 from .postingang import loofwerk
 from .uurwerk import vlak, rond
@@ -24,6 +24,8 @@ def tweelicht(B, st, o, lagen=()):
     boogje, met een gemetseld zuiltje ertussen (3205, 3206; van dichtbij op F65727).
 
     o: de opening voor gevel(), met de segmentboog als bovenkant. lagen: de speklagen, die om dagkant en zuiltje heen lopen.
+    o["afzaat"]: hoogte van het schuine metselwerk onder het glas.
+    o["roeden"]: de hoogten van de zware roeden.
     o["roos"]: het venster onder het ronde venster (raam_midden in gebouw.toml, met klok = [hoogte, straal]). Daar is geen ontlastingsboog:
     de boogjes sluiten op de ring van de klok aan.
     """
@@ -38,7 +40,7 @@ def tweelicht(B, st, o, lagen=()):
     glas = -roos["glas_m"] if roos else -.28
     licht = (half - 2 * stap - stijl) / 2           # halve breedte van een licht
     basis, rijs = (roos["kruin_m"] - roos["boog_m"], roos["boog_m"]) if roos else (zs - .302 * pijl, .49 * pijl)
-    voetblok = voet + .22
+    voetblok = voet + o["afzaat"]
     banden = [(z, h) for z, h, _, _ in lagen if z > voetblok and z + h < basis]
 
     def lagen_over(z0, z1):
@@ -51,6 +53,13 @@ def tweelicht(B, st, o, lagen=()):
 
     def boven(u, r):
         return zc + (r * r - (u - x) ** 2) ** .5
+
+    def schuinblok(u0, u1, d, zijden):
+        """Licht blok aan de voet van een stijl, dat met de afzaat mee naar voren loopt (3205, F65727)."""
+        onder, top = (voet, -.004), (voetblok, d)
+        B.vlak(STEEN, [st.p(u0, *onder), st.p(u1, *onder), st.p(u1, *top), st.p(u0, *top)])
+        for u in zijden:
+            B.vlak(STEEN, [st.p(u, voet, glas), st.p(u, *onder), st.p(u, *top), st.p(u, voetblok, glas)][::1 if u == u0 else -1])
 
     k0, k1, k2 = .13 * half, .5 * half, .72 * half
     onder = max([z + h for z, h, _, _ in lagen if z + h < zs], default=zs - .2)
@@ -68,8 +77,10 @@ def tweelicht(B, st, o, lagen=()):
                 za = stukken.pop()[0]
                 za = stukken.pop()[0] if stukken[-1][2] == STEEN else za
                 stukken += [(za, roos["aanzet_m"], STEEN), (roos["aanzet_m"], roos["klok"][0], "baksteen")]
+            schuinblok(u0, u1, d, (u1 if s < 0 else u0,))
             for za, zb, mat in stukken:
-                B.sdoos(st, mat, u0, u1, za, zb, glas, d)
+                if za > voet:
+                    B.sdoos(st, mat, u0, u1, za, zb, glas, d)
                 if roos and not k:                      # de dagkant van het nisvlak tot de eerste stap
                     B.vlak(mat, [st.p(x + s * half, z, q) for z, q in ((za, 0), (za, d), (zb, d), (zb, 0))][::s])
     if vol and not roos:
@@ -112,28 +123,28 @@ def tweelicht(B, st, o, lagen=()):
             B.staaf(mat, st.p(x, za, dz), st.p(x, zb, dz), stijl, 14)
         else:
             B.sdoos(st, mat, x - .08, x + .08, za, zb, glas, d)
-    B.sdoos(st, STEEN, x - .12, x + .12, voet, voetblok, glas, dk)
+    schuinblok(x - .12, x + .12, dk, (x - .12, x + .12))
+    B.sdoos(st, STEEN, x - .12, x + .12, voetblok - .002, voetblok, glas, dk)
+    if vol:
+        gedraaid(B, st, x, dz, STEEN, [(stijl + .02, voetblok), (stijl + .02, voetblok + .03), (stijl + .006, voetblok + .045), (stijl + .016, voetblok + .06), (stijl, voetblok + .09)])
     if vol:                                         # een ronde kop onder een vierkant dekblok (F65727)
         gedraaid(B, st, x, dz, STEEN, [(stijl, basis - .32), (stijl + .025, basis - .3), (stijl + .025, basis - .27), (stijl + .004, basis - .24), (stijl + .025, basis - .06)])
     B.sdoos(st, STEEN, x - .13, x + .13, basis - (.06 if vol else .1), basis + .08, glas, dk)
     if vol and roos:                                # de knop met bladeren onder het ronde venster (F65727); de vorm van de bladeren is C
         zet(B, st.__class__(st.p(x, basis + .02, dk), st.n), STEEN, loofwerk(900), schaal=.9, breed=1.15, diep=2.2, ribbe=50)
-    # lekdorpel en ijzeren roeden, vlak tegen het glas
+    # lekdorpel, met daarboven de afzaat: schuin metselwerk van zes rijen stenen op hun kant (3205, F65727)
     B.sdoos(st, STEEN, x - half - .16, x + half + .16, voet - .127, voet + .004, glas if roos else -.05, .132)     # net boven het metselwerk, anders vallen ze samen
     if vol:
         B.sdoos(st, "hardsteen", x - half - .14, x + half + .14, voet - .176, voet - .124, -.02, .087)
-    n = 19 if vol else 9
     for s in (-1, 1):
         m = x + s * (stijl + licht)
-        for j in range(1, n):
-            t, dik = voet + (basis - voet) * j / n, .007 if vol and j % 2 else .017
-            B.sdoos(st, STAAL, m - licht, m + licht, t - dik, t + dik, glas + .002, glas + .027)
+        rijen(B, st, m - licht, m + licht, (voet, -.006), (voetblok, glas + .004), 6 if vol else 1, .012 if vol else .004)
+        for t in (t for t in o["roeden"] if t < basis - .1):
+            B.sdoos(st, STAAL, m - licht, m + licht, t - .014, t + .014, glas + .002, glas + .03)
         if vol:
+            B.sdoos(st, STAAL, m - licht, m + licht, voetblok, voetblok + .022, glas + .001, glas + .035)
             for u in (m - licht, m + licht - .03):
-                B.sdoos(st, STAAL, u, u + .03, voet, basis + .09, glas + .001, glas + .035)
-            for k in range(3):
-                v = voet + .075 + .061 * k
-                B.sdoos(st, STAAL, m - licht, m + licht, v, v + .026, glas + .055, min(glas + .16, d + .02))
+                B.sdoos(st, STAAL, u, u + .03, voetblok, basis + .09, glas + .001, glas + .035)
 
 
 def _onder_de_klok(B, st, x, d, glas, stijl, licht, basis, ry, cy, m):

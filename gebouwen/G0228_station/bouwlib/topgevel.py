@@ -146,7 +146,7 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
     ops, ramen = [], []
     zgd, pd = r["dagkant_geboorte_m"], r["dagkant_boog_m"]
     for a in r["raamassen_m"]:
-        ramen.append(halfvenster(a, r["raam_breedte_m"], r["raam_dorpel_m"], r["raam_geboorte_m"], r["raam_boog_m"]))
+        ramen.append(halfvenster(a, r["raam_breedte_m"], r["raam_dorpel_m"], r["raam_geboorte_m"], r["raam_boog_m"], roeden=r["raam_roeden_m"], afzaat=r["raam_afzaat_m"]))
         ops.append(dict(u=a, b=2 * stappen[0][0], z0=vloer, z1=zgd, boog=pd, soort="blind", vulling="weg", dagkant="weg", sier=False))
     # Het middelste venster en het roosvenster liggen samen in één hoge boognis.
     rk, rn, zk = r["klok_straal_m"], r["roosnis"], r["klok_hoogte_m"]
@@ -156,7 +156,7 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
     for raam in naast:
         tweelicht(B, st, raam, band_onder[2:])
     rm = r["raam_midden"]
-    tweelicht(B, sn, dict(u=c, b=2 * rm["half_m"], z0=r["raam_dorpel_m"], z1=zk, boog=1, roos={**rm, "klok": [zk, rk], "voet_m": r["raam_dorpel_m"]}), band_onder[2:])
+    tweelicht(B, sn, dict(u=c, b=2 * rm["half_m"], z0=r["raam_dorpel_m"], z1=zk, boog=1, roeden=r["raam_roeden_m"], afzaat=r["raam_afzaat_m"], roos={**rm, "klok": [zk, rk], "voet_m": r["raam_dorpel_m"]}), band_onder[2:])
     ops.append(dict(u=c, b=rn["breedte_m"], z0=r["raam_dorpel_m"], z1=rn["geboorte_m"], boog=rn["boog_m"], soort="blind", vulling="weg",
                     diepte=rn["diepte_m"], dorpel=True, omlijsting=rn["omlijsting"]))
     zf, zm = r["fries_onder_top_m"], r["fries_boven_top_m"]

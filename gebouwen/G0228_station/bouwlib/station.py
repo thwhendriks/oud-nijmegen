@@ -333,7 +333,7 @@ def middenbouw(B, D):
     def ops_zij(assen, kant):
         o = []
         for a in assen:
-            o.append(halfvenster(a, m["raam_breedte_m"], m["raam_dorpel_m"], m["raam_geboorte_m"], m["raam_boog_m"]))
+            o.append(halfvenster(a, m["raam_breedte_m"], m["raam_dorpel_m"], m["raam_geboorte_m"], m["raam_boog_m"], roeden=m["raam_roeden_m"], afzaat=m["raam_afzaat_m"]))
             tweelicht(B, st, o[-1], lagen)
         for a, soort, aantal in m["begane_grond_voor"]:
             if (a < 0) != (kant < 0):
@@ -910,7 +910,7 @@ def perronzijde(B, D):
     def halvensters(stelsel, assen_, v, banden_):
         """De gekoppelde vensters van de hal, met dezelfde bogen als aan het plein (959-3206)."""
         uit = [dict(u=-a, b=v["breedte_m"], z0=v["dorpel_m"], z1=v["geboorte_m"], boog=v["boog_m"], glas="glas_lood", delen=2, kalf=[],
-                    sier=False, kozijn="gietijzer", dorpelblok=(-0.22, 0.0)) for a in assen_]
+                    sier=False, kozijn="gietijzer", dorpelblok=(-0.22, 0.0), afzaat=v["afzaat_m"], roeden=v["roeden_m"]) for a in assen_]
         for o in uit:
             tweelicht(B, stelsel, o, banden_)
         return uit
