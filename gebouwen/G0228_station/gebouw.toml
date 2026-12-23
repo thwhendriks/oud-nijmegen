@@ -1246,7 +1246,6 @@ kroon_m = [14.48, 14.85]
 [[bouwdeel]]
 naam = "ketelhuis"
 omschrijving = "Machine- en ketelgebouw met aanbouw, kolenbergplaats en fabrieksschoorsteen, ten noorden van het bestelgoederengebouw."
-fabrieksschoorsteen = { x_m = 107.3, y_m = 25.0, hoogte_m = 28.0, straal_voet_m = 1.3, straal_top_m = 0.8 }
 bronnen = ["HUA 959-3215", "HUA 959-3218", "HUA 959-3221 EE", "HUAbeeldbank-161887", "HUAbeeldbank-809779"]
 methode = """
 Gemeten op HUA 959-3215 (1:100, volle resolutie), per gevel apart geijkt: in de breedte 58,9 px/m (perron- en zijgevels) en
@@ -1410,7 +1409,7 @@ krul_m = [0.80, 3.38, 0.09]
 venster_m = [105.745, 0.35, 2.10, 2.60]         # in de muur aan de pleinkant: hart, breedte; hoogte C
 
 [bouwdeel.kolenbergplaats]
-muur_x_m = [[105.222, 106.42], [109.22, 112.11]]            # perronmuur links en rechts van de schoorsteen
+muur_x_m = [[105.222, 106.52], [109.18, 112.11]]            # perronmuur links en rechts van de schoorsteen (D3.2); op het blad 106,47 en 109,23, hier tot in het metselwerk
 muur_y_m = [28.18, 28.53]           # achterkant en veld; de lisenen steken 0,11 m uit
 liseen_x_m = [111.55, 111.78]
 eindblok_m = [3.50, 3.61]           # lijstje op het eindblok ten noorden van de liseen
@@ -1435,6 +1434,49 @@ x_m = [106.93, 108.87]
 y_m = [18.46, 19.82]
 hoog_m = 0.75
 rand_m = 0.20
+
+[bouwdeel.fabrieksschoorsteen]             # aanzicht 1:50 op 959-3215; alle breedten zijn halve breedten uit het hart, hoogten boven het pleinpeil
+hart_m = [107.85, 27.28]                   # X van de perrongevel en de plattegrond; Y: het lichaam ligt gelijk met de lisenen (Y 28,64), het onderste lijstje stopt ertegen
+[bouwdeel.fabrieksschoorsteen.sokkel]
+plint_half_m = 1.493
+plint_kap_m = [2.233, 2.292, 2.401]        # rechte kant van, tot; bovenkant van de schuinte
+romp_m = [[2.401, 1.378], [9.148, 1.320]]
+kap_m = [[9.178, 1.335], [9.212, 1.400], [9.232, 1.400], [9.285, 1.355], [9.364, 1.318], [9.410, 1.318], [9.481, 1.293], [9.533, 1.293], [9.615, 1.256], [9.665, 1.256], [9.747, 1.221], [9.795, 1.221], [9.874, 1.185], [9.923, 1.185], [10.004, 1.151]]
+opening = { breedte_m = 0.72, drempel_m = [0.587, 0.662], geboorte_m = 1.68, boog_m = 0.135, ring_m = 0.225, diep_m = 0.10 }     # noordkant; op het blad leeg, hier dichtgezet (C)
+[bouwdeel.fabrieksschoorsteen.sokkel.hoekpinakel]
+laag_m = [10.004, 0.1237, 0.047, 9]        # onderkant, hoogte van een laag, recht deel ervan, aantal
+voet_m = [0.808, 0.338]                    # hart (in X en in Y) en halve breedte onderaan
+top_m = [0.796, 0.066]
+blok_m = 11.180
+knop_m = [[11.225, 0.030], [11.240, 0.040], [11.262, 0.075], [11.289, 0.088], [11.315, 0.072], [11.335, 0.030], [11.350, 0.020], [11.372, 0.040], [11.390, 0.045], [11.410, 0.035], [11.455, 0.0]]
+[bouwdeel.fabrieksschoorsteen.schacht]
+achtkant_m = [[9.90, 1.154], [16.41, 1.001]]
+rond_m = [[17.0, 0.952], [18.37, 0.936], [27.38, 0.771]]
+[bouwdeel.fabrieksschoorsteen.siersband]   # achtkant profiel van onder naar boven
+profiel_m = [[16.425, 1.040], [16.440, 1.056], [16.490, 1.056], [16.490, 0.990], [16.600, 0.990], [16.600, 1.084], [16.625, 1.111], [16.640, 1.105], [16.690, 1.068], [16.730, 1.056], [16.780, 1.050], [16.805, 1.020], [16.850, 0.998], [16.900, 0.990], [16.922, 0.990], [16.950, 0.966], [16.980, 0.958]]
+puntstenen_m = [0.990, 16.545, [0.100, 0.105], 0.095, 4]     # halve breedte van het vlak, hoogte, maat, uitsteek, aantal per kant
+boog_m = [17.205, 0.50]                    # top van de boogjes waarmee de acht vlakken op de ronde schacht aflopen, helling
+[bouwdeel.fabrieksschoorsteen.siersband.pinakel]             # acht: één op elke hoek
+breed_m = 0.120                            # langs elk van de twee vlakken, vanaf de hoek
+vellingkant_m = 0.038
+diep_m = 0.13
+half_m = [[16.98, 0.961], [17.84, 0.9475]]
+hoogten_m = [16.99, 17.770, 17.843, 17.950, 18.085]          # voet, kraag van en tot, blok, hals
+kraag_m = 0.040
+bol_m = [0.975, 18.180, 0.110]             # afstand uit het hart, hoogte, straal
+[bouwdeel.fabrieksschoorsteen.kroon]       # rond
+profiel_m = [[27.675, 0.768], [27.680, 0.800], [27.700, 0.832], [27.728, 0.838], [27.732, 0.850], [27.755, 0.858], [27.778, 0.850], [27.782, 0.746], [28.779, 0.746], [28.779, 0.762], [28.822, 0.762], [28.822, 0.780], [28.862, 0.785], [28.890, 0.816], [28.907, 0.828], [28.920, 0.822], [28.950, 0.790], [28.990, 0.766], [29.245, 0.766], [29.262, 0.782], [29.300, 0.832], [29.316, 0.854], [29.335, 0.838], [29.430, 0.774], [29.505, 0.766], [29.545, 0.735], [29.600, 0.716], [29.680, 0.714], [29.725, 0.680], [29.790, 0.658], [30.260, 0.643], [30.275, 0.668], [30.310, 0.690], [30.335, 0.742], [30.352, 0.753], [30.400, 0.715], [30.450, 0.680], [30.550, 0.658]]
+puntstenen_m = [0.766, 29.117, [0.100, 0.100], 0.065, 22]
+kanaal_m = 0.375                           # 0,27 m metselwerk (maatcijfer)
+consoles = 16
+console_breed_m = 0.090
+console_m = [[27.780, 0.812], [27.826, 0.812], [27.834, 0.768], [28.258, 0.816], [28.268, 0.858], [28.304, 0.876], [28.340, 0.860], [28.348, 0.828], [28.522, 0.842], [28.530, 0.905], [28.550, 0.945], [28.598, 0.966], [28.650, 0.950], [28.686, 0.910], [28.695, 0.853], [28.738, 0.853], [28.760, 0.815], [28.810, 0.785], [28.862, 0.776]]
+druppel_m = [[27.678, 0.828, 0.048], [27.650, 0.822, 0.045], [27.620, 0.803, 0.021], [27.520, 0.766, 0.0]]
+[bouwdeel.fabrieksschoorsteen.bliksemafleider]                # aan de perronkant
+dik_m = 0.055
+lijn_m = [[31.39, 0.868], [30.89, 0.880], [30.31, 0.898], [30.07, 0.906], [29.66, 0.970], [29.25, 0.998], [28.43, 0.998], [27.20, 0.988], [25.98, 0.994], [24.34, 0.990], [22.71, 1.012], [21.07, 1.043], [19.03, 1.087], [17.80, 1.113], [17.42, 1.128], [17.20, 1.160], [16.98, 1.185], [16.16, 1.210], [15.35, 1.180], [14.53, 1.203], [12.89, 1.240], [11.26, 1.286], [10.44, 1.305], [10.10, 1.325], [9.62, 1.425], [9.25, 1.470], [8.79, 1.492], [7.97, 1.502], [6.31, 1.505], [4.76, 1.518]]     # hoogte, afstand uit het hart
+mof_m = [31.003, 0.310]                   # bovenste mof, hart op hart
+beugels_m = [[30.585, 0.63], [28.965, 0.79], [27.42, 0.76], [25.32, 0.80], [23.42, 0.84], [21.23, 0.88], [19.43, 0.91], [17.50, 0.95], [15.65, 1.02], [13.79, 1.06], [11.94, 1.10], [10.12, 1.15], [8.55, 1.32], [6.64, 1.33], [5.07, 1.35]]     # hoogte, straal van het metselwerk
 
 # ---------------------------------------------------------------------------
 # Omgeving (geen bouwdeel van het station)
