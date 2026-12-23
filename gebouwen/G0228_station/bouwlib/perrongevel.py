@@ -586,7 +586,8 @@ def _raam(B, st, licht, m, z0, glas_d):
     begin, rij = m["roeden_m"]
     top = licht.zc + licht.r - 0.06
     rand = licht.omtrek(0.055, z0 + 0.02, 12)
-    aantal = max(2, round(2 * w / m["lood_m"]))
+    lood = "lood_m" in m            # anders is het glas in lood een textuur
+    aantal = max(2, round(2 * w / m["lood_m"])) if lood else 1
     p = 2 * w / aantal
     h, dun = 0.034, 0.004
     j0 = math.floor((z0 - begin) / rij)
@@ -595,7 +596,7 @@ def _raam(B, st, licht, m, z0, glas_d):
         if j % 2 == 0 and z0 + 0.1 < zb < top - 0.05:
             u = licht.half - 0.05 if zb < licht.geboorte() else math.sqrt(max(0.0, (licht.r - 0.055) ** 2 - (zb - licht.zc) ** 2))
             B.sdoos(st, IJZER, licht.u - u, licht.u + u, zb - 0.006, zb + 0.006, glas_d + 0.006, glas_d + 0.016)
-        for i in range(-aantal // 2 - 1, aantal // 2 + 2):
+        for i in range(-aantal // 2 - 1, aantal // 2 + 2) if lood else ():
             u = licht.u + i * p + (p / 2 if aantal % 2 else 0.0)
             lijnen = [((u, zb + h), (u, zb + rij - h)), ((u, zb + h), (u + p, zb - h)), ((u, zb - h), (u + p, zb + h))]
             for (ua, za), (ub, zc) in lijnen:
@@ -606,41 +607,29 @@ def _raam(B, st, licht, m, z0, glas_d):
                     _plat(B, st, "lood", q, glas_d + 0.004)
 
 
-def _hal(B, st, m, banden, boog, half_deur):
-    """Alles in de opening van een vak van de hal, op het glas na."""
-    vol = fijn(B)
-    d, af, neg = m["vlak_d_m"], m["afschuining_m"], m["neg_m"]
-    draam, glas_d = m["raam_d_m"], m["raam_d_m"] - 0.07
-    jamb, naad, voor_ = boog.half - neg, boog.half - 0.025, boog.half - neg + af
-    la, lv, lb = m["latei_m"]
-    deur = half_deur > 0
-    v = m["venster"]
-    onder = ONDER if deur else v["borstwering_m"] - 0.05
-    _rand(B, st, boog, m, banden, ONDER if deur else m["plint"], d)
-    lichten = [_Boog.licht(w + af, zg, pijl, u) for u, w, zg, pijl in _lichten(m, jamb, deur)]
+def lichtveld(B, st, m, boog, kant, lichten, steen, lv, lb, glas_d):
+    """Het vlak in de boog met de getoogde lichten: de penanten ertussen, het metselwerk en de boogjes erboven, de dagkanten en de ramen.
+    Ook voor de ingangen en vensters onder de luifel aan het plein (pleinramen.onderlicht).
+
+    kant: zo ver van de stijl begint het vlak. steen: de speklagen, de laatste tot de geboorte van de lichten. lv en lb: voor- en
+    achterkant van de schuine dorpel. Bij drie lichten is het middelste hoger."""
+    vol, drie = fijn(B), len(lichten) == 3
+    d, af, draam, naad = m["vlak_d_m"], m["afschuining_m"], m["raam_d_m"], boog.half - kant
     zs = min(q.geboorte() for q in lichten)
-    steen = [q for q in banden if q[0] < 5] + [[banden[-1][0], zs]]
 
     # het vlak in de boog: naast en boven de lichten
     penanten = [(a.u + a.half, b.u - b.half) for a, b in zip(lichten, lichten[1:])]
-    kolommen = [(-naad, -voor_), *penanten, (voor_, naad)]
+    kolommen = [(-naad, lichten[0].u - lichten[0].half), *penanten, (lichten[-1].u + lichten[-1].half, naad)]
     voet = 0.072 if vol else 0.0
-    if not deur:
-        lv, lb = v["tussendorpel_m"][1] - 0.03, v["tussendorpel_m"][1]
-        la = v["tussendorpel_m"][0]
     for i, (a, b) in enumerate(kolommen):
-        rand = i in (0, len(kolommen) - 1)
         for z0, z1, mat in _lagen(steen, lv + voet, zs):
             _plat(B, st, mat, [(a, z0), (b, z0), (b, z1), (a, z1)], d)
         if vol:                     # de voet van de penant is vierkant en loopt spits toe
             p0, p1 = (a if i == 0 else a - af), (b if i == len(kolommen) - 1 else b + af)
             _plat(B, st, STEEN, [(p0, lv), (p1, lv), (b, lv + voet), (a, lv + voet)], d)
-        if (deur and rand) or not deur:
-            for z0, z1, mat in _lagen(steen, onder, la):
-                _plat(B, st, mat, [(a, z0), (b, z0), (b, z1), (a, z1)], d)
     n = 10 if vol else 3
-    t = boog.hoek(0.025)
-    us = {round((boog.r - 0.025) * math.sin(t * i / n), 6) for i in range(-n, n + 1)} | {-naad, naad}
+    t = boog.hoek(kant)
+    us = {round((boog.r - kant) * math.sin(t * i / n), 6) for i in range(-n, n + 1)} | {-naad, naad}
     for q in lichten:
         tq = q.hoek()
         us |= {round(q.u + q.r * math.sin(tq * i / (6 if vol else 2)), 6) for i in range(-6 if vol else -2, 7 if vol else 3)}
@@ -653,21 +642,20 @@ def _hal(B, st, m, banden, boog, half_deur):
                 return q.z(u - q.u)
         return zs
 
-    _tussen(B, st, MUUR, us, onderlijn, lambda u, _: max(zs, boog.z(u, 0.025)), d)
+    _tussen(B, st, MUUR, us, onderlijn, lambda u, _: max(zs, boog.z(u, kant)), d)
     if vol:
-        rand = boog.omtrek(0.03, zs - 0.2, 20)
+        rand = boog.omtrek(kant + 0.005, zs - 0.2, 20)
         for i, q in enumerate(lichten):
             grens = rand
-            if deur and i != 1:     # aan de kant van het hoge middenlicht stopt de boog tegen de penant
+            if drie and i != 1:     # aan de kant van het hoge middenlicht stopt de boog tegen de penant
                 g = penanten[0 if i == 0 else 1][0 if i == 0 else 1]
-                kant = [(-9, 0), (g, 0), (g, 9), (-9, 9)] if i == 0 else [(g, 0), (9, 0), (9, 9), (g, 9)]
-                grens = _knip(rand, kant)
-            if not deur:            # de twee boogjes van een venster raken elkaar boven de middenstijl
+                zij = [(-9, 0), (g, 0), (g, 9), (-9, 9)] if i == 0 else [(g, 0), (9, 0), (9, 9), (g, 9)]
+                grens = _knip(rand, zij)
+            if not drie:            # de twee boogjes van een venster raken elkaar boven de middenstijl
                 grens = _knip(rand, [(-9, 0), (0, 0), (0, 9), (-9, 9)] if i == 0 else [(0, 0), (9, 0), (9, 9), (0, 9)])
             _lichtboog(B, st, q, m["lichtboog_m"], d, grens)
-        for a, b in penanten if deur else ():       # natuurstenen kop van de penant, tot de aanzet van het middenlicht
-            _plat(B, st, STEEN, [(a, zs), (b, zs), (b, lichten[1].geboorte() + 0.09), (a, lichten[1].geboorte() + 0.09)]
-                  if a > 0 else [(a, zs), (b, zs), (b, lichten[1].geboorte() + 0.09), (a, lichten[1].geboorte() + 0.09)], d + 0.006)
+        for a, b in penanten if drie else ():       # natuurstenen kop van de penant, tot de aanzet van het middenlicht
+            _plat(B, st, STEEN, [(a, zs), (b, zs), (b, lichten[1].geboorte() + 0.09), (a, lichten[1].geboorte() + 0.09)], d + 0.006)
 
     # dagkanten en ramen van de lichten
     profiel = [(0.0, d), (af, d - af), (af, draam)] if vol else [(0.0, d), (af, draam)]
@@ -683,6 +671,29 @@ def _hal(B, st, m, banden, boog, half_deur):
         w = q.half - af
         _schuin(B, st, STEEN, q.u - w, q.u + w, lv, d, lb, draam)
         _raam(B, st, q, m, lb, glas_d)
+    return kolommen
+
+
+def _hal(B, st, m, banden, boog, half_deur):
+    """Alles in de opening van een vak van de hal, op het glas na."""
+    vol = fijn(B)
+    d, af, neg = m["vlak_d_m"], m["afschuining_m"], m["neg_m"]
+    draam, glas_d = m["raam_d_m"], m["raam_d_m"] - 0.07
+    jamb, naad, voor_ = boog.half - neg, boog.half - 0.025, boog.half - neg + af
+    la, lv, lb = m["latei_m"]
+    deur = half_deur > 0
+    v = m["venster"]
+    onder = ONDER if deur else v["borstwering_m"] - 0.05
+    _rand(B, st, boog, m, banden, ONDER if deur else m["plint"], d)
+    lichten = [_Boog.licht(w + af, zg, pijl, u) for u, w, zg, pijl in _lichten(m, jamb, deur)]
+    steen = [q for q in banden if q[0] < 5] + [[banden[-1][0], min(q.geboorte() for q in lichten)]]
+    if not deur:
+        la, lb = v["tussendorpel_m"]
+        lv = lb - 0.03
+    kolommen = lichtveld(B, st, m, boog, 0.025, lichten, steen, lv, lb, glas_d)
+    for a, b in (kolommen[0], kolommen[-1]) if deur else kolommen:
+        for z0, z1, mat in _lagen(steen, onder, la):
+            _plat(B, st, mat, [(a, z0), (b, z0), (b, z1), (a, z1)], d)
 
     # de latei, of de tussendorpel van een venster
     if deur:
