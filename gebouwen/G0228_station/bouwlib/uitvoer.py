@@ -122,9 +122,35 @@ def _knip_plein(ob, grens):
     ob.data.update()
 
 
+# Plaatsen waar een bezoeker staat, op ooghoogte: onder en voor de luifel op het plein (de middenbouw loopt van -15 tot 15). Onder de
+# perronkap speelt hetzelfde, maar daar kost het zoveel driehoeken dat het een eigen keuze is.
+OOGPUNTEN = [(x * 2.5, y, 1.65) for y in (-4.5, -8.0, -15.0) for x in range(-7, 8)]
+
+
+def _in_beeld(boom, hoeken, mid, n, ogen, ver=15.0):
+    """Ziet iemand bij een van de oogpunten een stuk van dit vlak? Meetpunten in het midden, bij de hoeken en langs de randen,
+    want een muurvlak kan alleen aan zijn onderrand onder de luifel uitkomen."""
+    dichtbij = sorted(((o - mid).length, i) for i, o in enumerate(ogen)
+                      if abs(o.x - mid.x) < ver and abs(o.y - mid.y) < ver and (o - mid).dot(n) > 0)[:60]
+    if not dichtbij:
+        return False
+    rand = []
+    for a, b in zip(hoeken, hoeken[1:] + hoeken[:1]):
+        stap = max(1, min(8, int((b - a).length / 0.12)))
+        rand += [a.lerp(b, i / stap) for i in range(stap)]
+    for c in (mid, *(mid + (h - mid) * f for f in (0.94, 0.5) for h in rand)):
+        c = c + n * 0.004
+        for _, i in dichtbij:
+            d = ogen[i] - c
+            if d.dot(n) > 0.02 * d.length and boom.ray_cast(c, d.normalized(), d.length)[0] is None:
+                return True
+    return False
+
+
 def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
     """Haalt vlakken weg die van buiten nooit te zien zijn: de rugzijde van muren en alles binnen de schil.
-    Een vlak telt als binnenkant wanneer geen enkele straal vanaf het vlak de open lucht bereikt.
+    Een vlak telt als binnenkant wanneer geen enkele straal vanaf het vlak de open lucht bereikt en ook niemand
+    op het plein het ziet: onder de luifel komt een straal zelden buiten.
     Dat scheelt de helft van de textuurruimte."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
@@ -142,6 +168,7 @@ def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
             e = math.radians(el)
             bundel.append(Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))))
     bundel = bundel[:n_stralen]
+    ogen = [Vector(o) for o in OOGPUNTEN]
     weg_totaal = 0
     for ob in obs:
         bm = bmesh.new()
@@ -175,7 +202,7 @@ def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
                         break
                 if vrij:
                     break
-            if not vrij:
+            if not vrij and not _in_beeld(boom, hoeken, mid, n, ogen):
                 weg.append(f)
         weg_totaal += len(weg)
         bmesh.ops.delete(bm, geom=weg, context="FACES")

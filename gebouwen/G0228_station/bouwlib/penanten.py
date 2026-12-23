@@ -99,7 +99,7 @@ def dagkant(B, st, uc, z0, zg, pijl, stappen, lagen, neut):
             rand = _boog(uc, half, zg, pijl, 10)
             buiten = [buiten[0], *((uc + (u - uc) * 1.08, z + .1) for u, z in buiten[1:-1]), buiten[-1]]
         for a, b in zip(rand, rand[1:]):
-            B.vlak("baksteen", [st.p(*a, -diep), st.p(*b, -diep), st.p(*b, -tot), st.p(*a, -tot)])
+            B.vlak("baksteen", [st.p(*b, -diep), st.p(*a, -diep), st.p(*a, -tot), st.p(*b, -tot)])
         if volgend:
             binnen = _boog(uc, volgend, zg, pijl * volgend / stappen[0][0], n)
             for a, b, c, d in zip(buiten, buiten[1:], binnen[1:], binnen):
