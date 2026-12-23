@@ -551,7 +551,7 @@ tanden_m = [3.835, 3.907, 0.018, 0.135]     # onder, boven, uitsteek, hart op ha
 
 [bouwdeel.zaal.wandconsole]         # onder de liggers van de lage kap (C1.4): 959-3221 EE, breedten 959-3213
 x_m = [-65.0, -75.0, -85.0, -95.0]  # werkelijke plek: stramien van de kap (maatcijfers 959-3216)
-breed_m = 0.20
+breed_m = 0.22                      # gemiddelde van de zes consoles op 959-3213 en 959-3215
 profiel_m = [[0.0, 3.335], [0.040, 3.390], [0.067, 3.420], [0.085, 3.470], [0.088, 3.525], [0.127, 3.540], [0.127, 3.575], [0.138, 3.600], [0.124, 3.625], [0.135, 3.645], [0.173, 3.632], [0.194, 3.667], [0.270, 3.667], [0.330, 3.720], [0.355, 3.790], [0.340, 3.850], [0.310, 3.885], [0.350, 3.900], [0.371, 3.910], [0.371, 3.960]]
 krul_m = [0.251, 3.794, 0.072]      # hart (uitsteek, hoogte) en straal van de voluut
 kapiteel_breed_m = 0.42
@@ -891,7 +891,7 @@ tanden_m = [3.835, 3.907, 0.018, 0.135]     # onder, boven, uitsteek, hart op ha
 x_m = [55.0, 65.0, 75.0, 85.0]  # werkelijke plek: stramien van de kap (maatcijfers 959-3218)
 blok_x_m = [75.0]                 # boven een laaddeur: het kapiteel staat op een blok in de boog
 blok_m = 3.34
-breed_m = 0.20
+breed_m = 0.22                      # gemiddelde van de zes consoles op 959-3213 en 959-3215
 profiel_m = [[0.0, 3.335], [0.040, 3.390], [0.067, 3.420], [0.085, 3.470], [0.088, 3.525], [0.127, 3.540], [0.127, 3.575], [0.138, 3.600], [0.124, 3.625], [0.135, 3.645], [0.173, 3.632], [0.194, 3.667], [0.270, 3.667], [0.330, 3.720], [0.355, 3.790], [0.340, 3.850], [0.310, 3.885], [0.350, 3.900], [0.371, 3.910], [0.371, 3.960]]
 krul_m = [0.251, 3.794, 0.072]      # hart (uitsteek, hoogte) en straal van de voluut
 kapiteel_breed_m = 0.42
