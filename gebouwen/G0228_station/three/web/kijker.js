@@ -38,6 +38,16 @@ const maxRatio = licht ? 1.5 : 2;
 renderer.setPixelRatio(Math.min(devicePixelRatio, maxRatio));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.AgXToneMapping;
+// De renders gebruiken AgX met de look "Medium High Contrast" (bouwlib/render.py). three.js kent alleen AgX zonder look, en
+// met een lichtere kromme. Dit is de kromme van Blender 5.3 zelf, gemeten op een grijstrap en benaderd met een veelterm:
+// over 3000 kleuren gemiddeld 0,006 verschil met Blender, tegen 0,041 met de kromme van three.js.
+{
+  const oud = 'color = agxDefaultContrastApprox( color );', stuk = THREE.ShaderChunk.tonemapping_pars_fragment;
+  if (!stuk.includes(oud)) console.warn('AgX in three.js is veranderd: het contrast wijkt af van de renders');
+  const c = [-483.66, 1951.6, -3170.2, 2647.9, -1211.2, 302.1, -37.382, 1.9144, -0.022679].map((v) => v.toFixed(6));
+  const som = c.slice(1).reduce((t, k) => `( ${t} * color + ${k} )`, `vec3( ${c[0]} )`);
+  THREE.ShaderChunk.tonemapping_pars_fragment = stuk.replace(oud, `color = clamp( ${som}, 0.0, 1.0 );`);
+}
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;      // in r188 al zacht gefilterd (PCFSoft bestaat niet meer)
 renderer.shadowMap.autoUpdate = false;

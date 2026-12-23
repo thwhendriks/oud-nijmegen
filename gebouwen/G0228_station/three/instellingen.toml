@@ -181,9 +181,10 @@ afstand_m = 0.003
 # Hoeveel stops lichter de kijker wordt als je ergens binnenstapt, zoals een oog dat went.
 # De hal: bovenop de stand van de demopagina. De golfplaten kap van 1894 laat minder licht op de perronramen dan de
 # oude vereenvoudigde kap met glas; de vloer van de hal werd daardoor 0,6 en het gewelf 1,0 stop donkerder.
-hal_erbij_stops = 0.8
+# Met de kleurkromme van Blender (23-12-2026) worden donkere plekken donkerder; daarom hier 0,7 en onder de kap 0,6 stop erbij.
+hal_erbij_stops = 1.5
 # Onder de hoge perronkap, ten opzichte van het plein.
-kap_stops = 3.5
+kap_stops = 4.1
 
 [controle]
 # Grenzen die gereedschap/job.py bewaakt voordat hij een nieuwe versie online zet. Ze gelden voor de lichte

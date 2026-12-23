@@ -113,7 +113,7 @@ const BLAD = `
     vec3 p = vec3(float(b.x & 65535u), float(b.x >> 16), float(b.y & 65535u)) / 65535.0 * v0.w + v0.xyz;
     p += maat * (langs * o.x + dwars * o.y + n * (0.22 * abs(o.y) - 0.10 * o.x * o.x));
     pPlaats = M * vec4(omhoog(p), 1.0);
-    vBladUv = o.zw;
+    vBladUv = vec2(o.z, 1.0 - o.w);       // een KTX2 begint bovenaan, Blender telt van onderen
     #ifdef KLEUR
       float kant = hoek * 2 < HOEKEN ? oo.x : -oo.x;
       #if BEGIN == ${VER}
@@ -126,7 +126,10 @@ const BLAD = `
       n = mix(n, bol, 0.6 * clamp((l1.x - 1.0) / 3.0, 0.0, 1.0));
       pNormaal = normalize(mat3(M) * omhoog(n));
       float tw = float(b.y >> 24) / 255.0 - 0.5, bo = eigen.y - 0.5;
-      vKleur = verschuif(s0.rgb, s1.x + 0.022 * bo - 0.030 * tw, s1.y - 0.16 * bo, s1.z * (1.0 + 0.20 * bo + 0.55 * tw)) / s0.rgb;
+      vKleur = verschuif(s0.rgb, s1.x + 0.022 * bo - 0.030 * tw, s1.y - 0.16 * bo, s1.z * (1.0 + 0.20 * bo + 0.55 * tw));
+      #if BEGIN != ${VER}
+        vKleur /= s0.rgb;         // dichtbij komt de kleur uit de textuur; van ver zouden daarin de bladsoorten door elkaar lopen
+      #endif
       vHemel = vec3(float((b.w >> 16) & 255u) / 255.0 * eigen.z, float(b.w >> 24) / 255.0, l1.x);
     #endif
   }
@@ -145,7 +148,7 @@ const HOUT = `
     vec4 v0 = punt(uVorm, int(l0.y) * 2);
     pPlaats = M * vec4(omhoog(plaats.xyz * v0.w + v0.xyz), 1.0);
     #ifdef KLEUR
-      vBladUv = uv * uUvMaat;
+      vBladUv = vec2(uv.x, -uv.y) * uUvMaat;
       pNormaal = normalize(mat3(M) * omhoog(richting.xyz));
       vKleur = kleur.rgb * kleur.rgb * (1.0 + 0.14 * (eigen.y - 0.5));
       vHemel = vec3(plaats.w * eigen.z, richting.w, 1.0);
@@ -202,11 +205,12 @@ const GRAS = `
     pNormaal = normalize(mix(normalize(omhoog(n)), vec3(0.0, 1.0, 0.0), 0.35 + 0.35 * l1.w));
     float tint = float((b.z >> 8) & 255u) / 255.0;
     vKleur = tint < 0.86 ? mix(uGrasKleur[0], uGrasKleur[1], tint / 0.86) : mix(uGrasKleur[1], uGrasKleur[2], min(1.0, (tint - 0.86) / 0.11));
-    vKleur *= mix(mix(0.42, 1.0, sqrt(t)), 0.86, l1.w);       // onderin schemert het; van ver telt het gemiddelde
+    float schemer = mix(mix(0.15, 0.75, sqrt(t)), 0.95, l1.w);       // tussen de sprieten schemert het; van ver telt het gemiddelde
+    vKleur *= schemer;
     vec2 uvl = t1.xy + v.x * t2.xy - v.y * t2.zw;
     vLicht = textureLod(uLm, uvl, 0.0).rgb * uLmSchaal.x;
     vZon = textureLod(uLmZon, uvl, 0.0).rgb * uLmSchaal.y;
-    vHemel = vec3(1.0);
+    vHemel = vec3(0.7 * schemer, 0.0, 1.0);
     vBladUv = vec2(0.0);
   }
 `;
@@ -225,10 +229,12 @@ const LICHT_PARS = `
   #endif
   // Een blad kaatst twee derde van het licht terug en laat een derde door, iets geler (zoals het materiaal in Blender)
   const float KAATST = VLIES > 0.0 ? 1.0 - VLIES : 1.0;
+  // Glans van een ruw oppervlak: weinig, en meer waar je er langs kijkt. Alleen het deel dat terugkaatst glanst.
+  float glansDeel(float nk) { float l = 1.0 - nk, l2 = l * l; return GLANS * KAATST * (1.0 + 4.0 * l2 * l2 * l); }
   void RE_Direct_Blad(const in IncidentLight zon, const in vec3 plaats, const in vec3 n, const in vec3 kijk, const in vec3 cc, const in LambertMaterial m, inout ReflectedLight uit) {
     float nl = dot(n, zon.direction);
-    uit.directDiffuse += zon.color * RECIPROCAL_PI * m.diffuseColor * (saturate(nl) * KAATST + saturate(-nl) * VLIES * vec3(1.32, 1.25, 0.95));
-    float glans = pow(saturate(dot(n, normalize(zon.direction + kijk))), 10.0) * 1.5 * GLANS;
+    uit.directDiffuse += zon.color * RECIPROCAL_PI * m.diffuseColor * (saturate(nl) * KAATST + saturate(-nl) * VLIES * GEEL);
+    float glans = pow(saturate(dot(n, normalize(zon.direction + kijk))), 10.0) * 2.25 * glansDeel(saturate(dot(n, kijk)));
     uit.directDiffuse += zon.color * saturate(nl) * RECIPROCAL_PI * glans;
   }
 `;
@@ -247,9 +253,16 @@ const HEMEL = `
     vec3 grond = 0.10 * vHemel.y * (uHemelVlak * uHemelDeel + uZonVlak * uZonDeel);
   #endif
   vec3 boven = mix(grond, hemel, 0.5 + 0.5 * nw.y), onder = mix(grond, hemel, 0.5 - 0.5 * nw.y);
-  irradiance += boven * KAATST + onder * VLIES * vec3(1.32, 1.25, 0.95);
-  reflectedLight.indirectDiffuse += RECIPROCAL_PI * GLANS * (hemel * 1.4);
+  irradiance += boven * KAATST + onder * VLIES * GEEL;
+  float spiegelt = 0.5 + 0.5 * reflect(-inverseTransformDirection(geometryViewDir, viewMatrix), nw).y;
+  reflectedLight.indirectDiffuse += RECIPROCAL_PI * glansDeel(saturate(dot(normal, geometryViewDir))) * mix(grond, hemel, spiegelt)
+  #ifdef GRAS
+    * vHemel.x
+  #endif
+  ;
 `;
+const SCHADUWPLEK = THREE.ShaderChunk.shadowmap_vertex.replace(/vec3 shadowWorldNormal = transformNormalByInverseViewMatrix\([^;]*;/, 'vec3 shadowWorldNormal = uZonRicht * 1.5;');
+if (!SCHADUWPLEK.includes('uZonRicht')) console.warn('shadowmap_vertex in three.js is veranderd: bladeren liggen in hun eigen schaduw');
 const BETROUWBAAR = `{
     vec3 bc = uKlasse < 0.5 ? uBetrKleur[0] : uKlasse < 1.5 ? uBetrKleur[1] : uKlasse < 2.5 ? uBetrKleur[2] : uBetrKleur[3];
     outgoingLight = mix(outgoingLight, bc * (0.45 + 0.55 * abs(dot(normal, normalize(vViewPosition)))) * 0.9 / toneMappingExposure, uBetr);
@@ -275,9 +288,15 @@ function maakMateriaal(vorm, uniforms, { defines = {}, diep = false, textuur = f
       return;
     }
     sh.vertexShader = sh.vertexShader.replace('#include <beginnormal_vertex>', 'maak();\nvec3 objectNormal = pNormaal;').replace('#include <begin_vertex>', 'vec3 transformed = pPlaats;');
-    sh.fragmentShader = kop + `#undef FLAT_SHADED\n#ifndef HAS_NORMAL\n#define HAS_NORMAL\n#endif\n#define VLIES ${getal(vlies)}\n#define GLANS ${getal(glans)}\n${textuur ? '#define MET_TEXTUUR\n' : ''}` + sh.fragmentShader
+    // Een blad heeft twee kanten: schuif de plek voor de schaduwtoets naar de zon toe en niet langs de normaal, anders ligt
+    // een blad dat van de zon af staat in zijn eigen schaduw en schijnt er niets doorheen.
+    if (vlies > 0) {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', 'uniform vec3 uZonRicht;\n#include <common>')
+        .replace('#include <shadowmap_vertex>', SCHADUWPLEK);
+    }
+    sh.fragmentShader = kop + `#undef FLAT_SHADED\n#ifndef HAS_NORMAL\n#define HAS_NORMAL\n#endif\n#define VLIES ${getal(vlies)}\n#define GLANS ${getal(glans)}\n#define GEEL ${vorm === GRAS ? 'vec3(1.0)' : 'vec3(1.32, 1.25, 0.95)'}\n${textuur ? '#define MET_TEXTUUR\n' : ''}` + sh.fragmentShader
       .replace('#include <lights_lambert_pars_fragment>', '#include <lights_lambert_pars_fragment>\n' + LICHT_PARS + '\n#undef RE_Direct\n#define RE_Direct RE_Direct_Blad')
-      .replace('#include <map_fragment>', `vec4 t = ${textuur ? 'texture2D(uTextuur, vBladUv)' : 'vec4(1.0)'};
+      .replace('#include <map_fragment>', `vec4 t = ${textuur ? `texture2D(uTextuur, vBladUv${gat ? ', -1.5' : ''})` : 'vec4(1.0)'};
         ${gat ? 'if (t.a < 0.5) discard;' : ''}
         diffuseColor.rgb = min(t.rgb * vKleur, vec3(0.9));`)
       .replace('#include <normal_fragment_begin>', NORMAAL)
@@ -344,9 +363,10 @@ const inBeeld = (x, y, z, r) => {
 };
 
 // Instellingen per stand. bladPx: zo groot (in beeldpunten) is een blad van ver minstens; driehoeken: grens per beeld.
+// Vanaf omtrekPx krijgt een blad zijn eigen omtrek; een naaldtwijg heeft de gaten tussen de naalden al eerder nodig.
 const STAND = {
-  vol: { bladPx: 3.2, omtrekPx: 15, driehoeken: 1.1e6, schaduwPx: 4.5, gras: { ver: 26, dichtbij: 3.2, px: 1.15, dun: 5, omtrekM: 4.5, driehoeken: 5e5 } },
-  licht: { bladPx: 5.5, omtrekPx: 28, driehoeken: 1.6e5, schaduwPx: 5, gras: { ver: 9, dichtbij: 1.6, px: 1.8, dun: 2.2, omtrekM: 0, driehoeken: 5e4 } },
+  vol: { bladPx: 3.2, omtrekPx: 15, naaldPx: 5, driehoeken: 1.1e6, schaduwPx: 4.5, gras: { ver: 26, dichtbij: 3.2, px: 1.15, dun: 5, omtrekM: 4.5, driehoeken: 5e5 } },
+  licht: { bladPx: 5.5, omtrekPx: 28, naaldPx: 8, driehoeken: 1.6e5, schaduwPx: 5, gras: { ver: 9, dichtbij: 1.6, px: 1.8, dun: 2.2, omtrekM: 0, driehoeken: 5e4 } },
 };
 
 /** d: leesPlanten(); textuur(naam): KTX2; U: gedeelde uniforms van de kijker; grond: de meshes met gras (voor het gebakken licht). */
@@ -376,6 +396,7 @@ export async function maakPlanten({ d, licht, textuur, U, manifest, grond }) {
   for (let i = 0; i < nP; i++) { plant.set(P.subarray(i * 16, i * 16 + 12), i * 16); plant.set([P[i * 16 + 12], P[i * 16 + 13], P[i * 16 + 14], 0], i * 16 + 12); }
   const gedeeld = {
     ...U, uHemelVlak: { value: new THREE.Vector3().fromArray(manifest.hemel_vlak || [1.09, 1.49, 2.22]) },
+    uZonRicht: { value: new THREE.Vector3().fromArray(z.richting).normalize() },
     uZonVlak: { value: new THREE.Vector3().fromArray(z.kleur).multiplyScalar(z.sterkte * sin) }, uKlasse: { value: 'ABC'.indexOf(d.betrouwbaarheid) },
   };
   const uPlant = { ...gedeeld, uVorm: { value: tabel(vorm) }, uPlant: { value: tabel(plant) } };
@@ -397,7 +418,7 @@ export async function maakPlanten({ d, licht, textuur, U, manifest, grond }) {
   items.forEach((r, i) => I.set(r, i * 11));
   const defs = (hoeken, begin) => ({ HOEKEN: hoeken, BEGIN: begin, BREED_OMTREK: rijBreed });
   const bladOpt = { textuur: true };
-  const ver = maakMesh('blad_ver', leeg(6), BLAD, uBlad, { ...bladOpt, defines: defs(6, VER) }, nI);
+  const ver = maakMesh('blad_ver', leeg(6), BLAD, uBlad, { defines: defs(6, VER) }, nI);
   const dichtbij = [
     maakMesh('blad_vier', leeg(12), BLAD, uBlad, { ...bladOpt, defines: defs(12, 0) }, nI),
     maakMesh('blad_acht', leeg(24), BLAD, uBlad, { ...bladOpt, defines: defs(24, 0) }, nI),
@@ -455,7 +476,7 @@ export async function maakPlanten({ d, licht, textuur, U, manifest, grond }) {
       som = 0;
       for (let k = 0; k < zicht.length; k += 2) {
         const o = zicht[k] * 11, n = deel(o, zicht[k + 1], px), s = Math.sqrt(I[o + 7] / n);
-        som += n * (!schaduw && zicht[k + 1] * s > st.omtrekPx ? HOEK[I[o + 10]] / 3 : 2);
+        som += n * (!schaduw && zicht[k + 1] * s > (I[o + 10] === 2 ? st.naaldPx : st.omtrekPx) ? HOEK[I[o + 10]] / 3 : 2);
       }
       if (som <= st.driehoeken * 1.05) break;
       px *= Math.max(1.03, Math.sqrt(som / st.driehoeken));
@@ -463,7 +484,7 @@ export async function maakPlanten({ d, licht, textuur, U, manifest, grond }) {
     for (const q of [ver, ...dichtbij]) q[lijst].begin();
     for (let k = 0; k < zicht.length; k += 2) {
       const o = zicht[k] * 11, blad = zicht[k + 1], n = Math.ceil(deel(o, blad, px)), s = Math.sqrt(I[o + 7] / n);
-      const nabij = !schaduw && blad * s > st.omtrekPx, q = nabij ? dichtbij[I[o + 10]] : ver, h = nabij ? HOEK[I[o + 10]] : 6;
+      const nabij = !schaduw && blad * s > (I[o + 10] === 2 ? st.naaldPx : st.omtrekPx), q = nabij ? dichtbij[I[o + 10]] : ver, h = nabij ? HOEK[I[o + 10]] : 6;
       // het laatste stuk van de rij groeit aan, behalve als alles er al is
       q[lijst].voeg(I[o + 5] * h, n * h, I[o + 8], I[o + 9], I[o + 5], n, n < I[o + 6] ? s * 1.05 : s, n < I[o + 6] ? 1 : 0);
     }
@@ -547,7 +568,7 @@ function maakGras(g, st, gedeeld, grond) {
     if (!stel[q].length) return;
     const m = mesh.material, uni = { ...gedeeld, uTegel: { value: tegel }, uMasker: { value: masker }, uSpriet: { value: spriet }, uGrasKleur: { value: kleuren },
       uLm: { value: m.lightMap }, uLmZon: { value: m.userData.zonKaart || m.lightMap }, uLmSchaal: { value: new THREE.Vector2(m.lightMapIntensity, m.userData.zonKaart ? m.userData.zonSchaal : 0) } };
-    const n = stel[q].length / 2, opt = (hoeken) => ({ defines: { GRAS: 1, HOEKEN: hoeken, CEL: g.cel.toFixed(5) }, vlies: 0.35, glans: 0.02 });
+    const n = stel[q].length / 2, opt = (hoeken) => ({ defines: { GRAS: 1, HOEKEN: hoeken, CEL: g.cel.toFixed(5) }, vlies: 0.35, glans: 0.016 });
     const nabij = maakMesh(`gras_nabij_${q}`, leeg(12), GRAS, uni, opt(12), n, false), ver = maakMesh(`gras_ver_${q}`, leeg(3), GRAS, uni, opt(3), n, false);
     meshes.push(nabij, ver);
     delen.push({ nabij, ver, lijst: stel[q] });

@@ -505,4 +505,40 @@ browser op telefoonmaat, niet op een echte telefoon.
 - **Zwart grindpad bij bewolkt weer.** Het pad in het plantsoen lag met zijn rug naar boven, dus zonder hemellicht.
   In de bron hersteld (`plantsoenen.py`); zichtbaar na de volgende bak.
 - **Rand van de wereld.** Vanaf "Van boven" steken in de hoek heesters en een hek over de rand van het plein uit.
+  In de bron hersteld (zie "Het hele plein"); zichtbaar na de volgende bak.
 - **De hal is donker**, vooral het hout van het plaatskaartenbureau. De helderheid is op het oog gekozen.
+
+## 23 december 2026: echte bomen, struiken en gras
+
+Tot nu toe stonden er in de kijker vereenvoudigde bomen; de modellen met losse bladeren en de grassprieten zaten
+alleen in de renderscène van Blender. Ze zijn te groot om als gewone driehoeken te versturen. Daarom gaan ze apart mee.
+
+- **Uitvoer.** `bouw.py -- --three-planten` (`bouwlib/three_planten.py`, ruim twee minuten) leest dezelfde planten als
+  de renderscène. Een blad of spriet wordt 16 bytes: plaats, stand, maat, tint en hoeveel hemel en grond het ziet.
+  `gereedschap/planten.mjs` pakt dat in tot 12,5 MB. Deze uitvoer staat los van het bakken: kopieer `planten.json`,
+  `planten.raw` en `tex/planten_*` naar de uit-map van de bak vóór het inpakken.
+- **Tekenen.** De videokaart maakt elk blad pas bij het tekenen (`web/planten.js`). Verder weg komen er minder en
+  grotere bladeren, zodat de kroon even dicht blijft. Er is een grens aan het aantal driehoeken per beeld. Grassprieten
+  staan tot 26 m om je heen (telefoon 9 m), daarachter neemt de grastextuur het over.
+- **Het hele plein.** De grond van de kijker hield op bij Y -70,7. Het hele middenplantsoen (ongeveer 1.700 m² gazon)
+  had dus geen grond, en bomen en heesters zweefden daar. De grond loopt nu door tot de rand van het model
+  (`[plein]` in `instellingen.toml`). Achter de oude grens krijgt de lichtkaart een derde van de pixels per meter.
+  Daarmee is ook "Rand van de wereld" hierboven bij Nog open opgelost.
+- **Makers.** De plantmodellen zijn van vinish.dev, CC BY 4.0. De pagina noemt ze, met wat eraan veranderd is.
+
+### Naast Blender gelegd
+
+Zes standpunten, zelfde camera en zelfde licht in Blender en in de browser, 18 vakken gemeten. Het verschil per
+kleurkanaal ging van gemiddeld 20,4 naar 4,7 op een schaal van 255; het grootste van 45 naar 11.
+
+- **Kleurkromme.** De renders gebruiken AgX met "Medium High Contrast"; three.js kent alleen AgX zonder die look en
+  tekent ook de basis lichter. De kijker gebruikt nu de kromme van Blender zelf, gemeten op een grijstrap. Dat geldt
+  voor het hele beeld, niet alleen voor de planten. Binnen werd het er donkerder van; de hal kreeg er 0,7 en de
+  perronkap 0,6 stop bij (op het oog).
+- **Bladtextuur ondersteboven.** De iep had het blad van de taxus en andersom, en coniferen waren blokkerig.
+- **Bladeren in hun eigen schaduw.** De plek voor de schaduwtoets schoof langs de normaal, bij een blad dat van de
+  zon af staat dus de verkeerde kant op. Hij schuift nu naar de zon toe.
+- **Te veel hemelglans** maakte blad en gras blauwgrijs. De glans volgt nu het materiaal in Blender.
+
+Snelheid op de Mac mini M1 zonder ander werk op de videokaart: 9 tot 15 ms per beeld in de volle stand. De telefoonstand
+is alleen op telefoonmaat in een browser bekeken, niet op een echte telefoon.
