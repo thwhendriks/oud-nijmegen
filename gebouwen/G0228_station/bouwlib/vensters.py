@@ -10,12 +10,12 @@ aanzetstenen en dorpelblokken.
 """
 import math
 
-from .penanten import fijn
+from .geo import boogstenen, fijn, voor
 
 STEEN, MUUR = "natuursteen", "baksteen"
 KOZIJN, RAAM = "kozijn_licht", "raamhout"
 SIER, GLAZUUR = "siersteen", "glazuursteen"
-UIT = 0.03                     # blokken en banden voor het metselwerk. C
+UIT = 0.03                     # blokken voor het metselwerk in het webmodel; in het volle model liggen ze vlak (geo.VLAK)
 
 
 # ------------------------------------------------------------ maten
@@ -107,6 +107,12 @@ def _patroon(soort, half, z0, z1):
             for j in range(int((z1 - z0) / 0.07) + 1):          # staande lagen die per steen iets verspringen
                 u, z = i * 0.15 + 0.03 * (-1) ** j, z0 + j * 0.07
                 tegels.append([(u - 0.03, z), (u + 0.03, z), (u + 0.03, z + 0.066), (u - 0.03, z + 0.066)])
+    elif soort in ("vlecht", "vlecht_recht"):                   # om en om gedraaide stenen, schuin of recht (topgevel van het risaliet, F65727)
+        s, c = (math.sqrt(0.5),) * 2 if soort == "vlecht" else (0.0, 1.0)
+        for j in range(int((z1 - z0) / 0.1) + 2):
+            for i in range(-7, 8):
+                p, q = (0.062, 0.017) if (i + j) % 2 else (0.017, 0.062)
+                tegels.append([(i * 0.1 + x * c - y * s, z0 + j * 0.1 + x * s + y * c) for x, y in ((-p, -q), (p, -q), (p, q), (-p, q))])
     else:                                                       # schuin, fijn (schuin met een kleinere steek) en keper
         stap, dik = (0.13, 0.05) if soort == "fijn" else (0.2, 0.075)
         for i in range(-14, 15):
@@ -121,6 +127,19 @@ def _patroon(soort, half, z0, z1):
                 if t:
                     tegels.append(t)
     return tegels
+
+
+def boogveld(B, st, uc, b, zg, pijl, d, soort, vlak=True):
+    """Siermetselwerk in de boog van een venster of nis, zoals in het boogveld van F1. vlak: teken ook het metselwerk erachter."""
+    omtrek = [(uc - b / 2, zg), (uc + b / 2, zg), *_boog(uc, b / 2, zg, zg + pijl, 12)[::-1][1:-1]] if pijl <= b / 2 else []
+    if not omtrek:
+        return
+    if vlak:
+        B.vlak(MUUR, [st.p(*q, d) for q in omtrek])
+    for tegel in _patroon(soort, b / 2, zg, zg + pijl):
+        stuk = _knip([(uc + u, z) for u, z in tegel], omtrek)
+        if stuk:
+            B.vlak(SIER, [st.p(*q, d + 0.004) for q in stuk])
 
 
 # ------------------------------------------------------------ onderdelen
@@ -170,28 +189,18 @@ def _dagkant(B, st, uc, ringen, voet, lagen, blok, n):
             _vier(B, st, MUUR, (*c, -d1), (*d, -d1), (*b, -d0), (*a, -d0))
 
 
-def _omlijsting(B, st, uc, t, blok, n):
+def _omlijsting(B, st, uc, t, blok):
     """Boogstenen, aanzetstenen en dorpelblokken voor het metselwerk."""
     half, zg, kruin, _ = t["profiel_m"][0]
     zc, r = _cirkel(half, zg, kruin)
-    buiten = _boog(uc, half, zg, kruin, n)
-    ring = [(uc + (u - uc) * (r + t["ring_m"]) / r, zc + (z - zc) * (r + t["ring_m"]) / r) for u, z in buiten]
-    d = 0.012
-    for a, b, c, e in zip(buiten, buiten[1:], ring, ring[1:]) if fijn(B) else ():      # 12 mm: in het webmodel niet te zien
-        _vier(B, st, MUUR, (*a, d), (*b, d), (*e, d), (*c, d))
-        _vier(B, st, MUUR, (*c, d), (*e, d), (*e, 0), (*c, 0))
-        _vier(B, st, MUUR, (*a, 0), (*b, 0), (*b, d), (*a, d))
     k0, (k1, k2) = t["boogblokken_m"]
-    for a, b in ((-k2, -k1), (-k0, k0), (k1, k2)):
-        hoeken = [math.asin(q / r) for q in (a, b)]
-        bin_, bui = ([(uc + q * math.sin(h), zc + q * math.cos(h)) for h in hoeken] for q in (r - 0.004, r + t["ring_m"]))
-        omtrek = [bin_[0], bin_[1], bui[1], bui[0]]
-        B.hex(STEEN, [st.p(*q, 0) for q in omtrek], [st.p(*q, UIT) for q in omtrek], rug=False)
+    eind, uit = math.asin(half / r), voor(B, UIT, "blok")
+    boogstenen(B, st, uc, zc, r, t["ring_m"], (-eind, eind), [[math.asin(q / r) for q in p] for p in ((-k2, -k1), (-k0, k0), (k1, k2))], web=UIT)
     for s in (-1, 1):
         def prisma(punten):
             p = [(uc + s * u, z) for u, z in punten]
             p = p if s > 0 else p[::-1]
-            B.hex(STEEN, [st.p(*q, 0) for q in p], [st.p(*q, UIT) for q in p], rug=False)
+            B.hex(STEEN, [st.p(*q, 0) for q in p], [st.p(*q, uit) for q in p], rug=False)
         if t["aanzet_m"]:
             prisma(t["aanzet_m"])
         if blok:
@@ -323,7 +332,7 @@ def teken(B, st, mat, o):
     if not pui:
         _borstwering(B, st, uc, ringen, voet, t["nis_lagen"] if nis else t["borst_lagen"])
     if B.detail >= 2:
-        _omlijsting(B, st, uc, t, blok, n)
+        _omlijsting(B, st, uc, t, blok)
     u0, u1 = uc - bin_, uc + bin_
     binnen = _boog(uc, bin_, zi, ki, n)
     if nis:
@@ -331,7 +340,7 @@ def teken(B, st, mat, o):
         _vier(B, st, STEEN, (u0, zb1, -voet.diep), (u1, zb1, -voet.diep), (u1, zb1, -dv), (u0, zb1, -dv))
         for z, h, uit, m in lagen if B.detail >= 2 else ():
             if z >= zb1 and z + h <= zi:
-                B.sdoos(st, m, u0, u1, z, z + h, -dv, -dv + uit)
+                B.sdoos(st, m, u0, u1, z, z + h, -dv, -dv + voor(B, uit))
         return
     zv, (zl, zt) = t["veld_m"], t["lat_m"]                  # het boogveld op zijn lat
     omtrek = [(u0, zv), (u1, zv)] + list(reversed(binnen))

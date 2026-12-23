@@ -8,26 +8,31 @@ import math
 from mathutils import Vector
 
 from . import penanten, vensters
-from .geo import Stelsel, boogpunten, gevel
+from .geo import Stelsel, boogpunten, gevel, omlijsting, voor
 
 IJZER = "gietijzer"
 
 
 def _boogring(B, st, uc, b, z, h, dikte, d, vol=True, n=10):
-    """Boogstenen om een segmentboog. vol: een dichte ring, anders om en om met baksteen zoals gevel() hem tekent."""
+    """Boogstenen om een segmentboog. vol: een dichte lichte ring, anders drie lichte blokken in een rollaag, zoals bij de vensters (F1)."""
     if B.detail < 2:
         return
+    if not vol:
+        half = b / 2
+        omlijsting(B, st, uc, half, z, h, {"ring_m": dikte, "blokken_m": [0.12 * half, [0.53 * half, 0.76 * half]]}, web=d)
+        return
+    d = voor(B, d, "blok")
     punten, (cu, cz, r) = boogpunten(uc, b, z, h, n)
-    f, n = (r + dikte) / r, len(punten) - 1
-    for i, (q, p) in enumerate(zip(punten, punten[1:])):
-        if vol or i % 2 == 0 or i in (n // 2 - 1, n // 2, n - 1):
-            uit = [(cu + (u - cu) * f, cz + (w - cz) * f) for u, w in (q, p)]
-            omtrek = [p, q, *uit]
-            B.hex("natuursteen", [st.p(*v) for v in omtrek], [st.p(*v, d) for v in omtrek], rug=False)
+    f = (r + dikte) / r
+    for q, p in zip(punten, punten[1:]):
+        uit = [(cu + (u - cu) * f, cz + (w - cz) * f) for u, w in (q, p)]
+        omtrek = [p, q, *uit]
+        B.hex("natuursteen", [st.p(*v) for v in omtrek], [st.p(*v, d) for v in omtrek], rug=False)
 
 
 def _blokken(B, st, links, rechts, za, zb, breed, d=0.035):
     """Een blok natuursteen aan weerszijden van een opening."""
+    d = voor(B, d, "blok")
     if B.detail == 2 and zb > za:
         B.sdoos(st, "natuursteen", links - breed, links, za, zb, 0, d)
         B.sdoos(st, "natuursteen", rechts, rechts + breed, za, zb, 0, d)
@@ -93,7 +98,7 @@ def _sponningvlak(B, st, a, b, z0, z1, uc, gaten, lagen):
         om = [g for g in gaten if g["onder_m"] < zl + h and g["geboorte_m"] + g["boog_m"] > zl]
         stukken = [(a, uc - om[0]["breedte_m"] / 2), (uc + om[0]["breedte_m"] / 2, b)] if om else [(a, b)]
         for ua, ub in stukken:
-            B.sdoos(st, mat, ua, ub, zl, zl + h, 0, uit)
+            B.sdoos(st, mat, ua, ub, zl, zl + h, 0, voor(B, uit))
 
 
 def veldgevel(B, st, m, om, ops, lagen, kelder=(), vakken=(), vul=None):
