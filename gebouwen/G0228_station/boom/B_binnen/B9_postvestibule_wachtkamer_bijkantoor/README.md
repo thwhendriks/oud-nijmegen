@@ -1,6 +1,6 @@
 # B9 Postvestibule, wachtkamer en bijkantoor
 
-*G0228 Station › Binnen › Postvestibule, wachtkamer en bijkantoor* · issue: nog aan te maken ·
+*G0228 Station › Binnen › Postvestibule, wachtkamer en bijkantoor* · issue: [#76](https://github.com/thwhendriks/oud-nijmegen/issues/76) ·
 [terug naar Binnen](../README.md)
 
 ## Wat het is
@@ -25,7 +25,12 @@ Werkuitsneden (lokaal, niet in git): `3203_c4_x5550_y2750.jpg`, `3208_PR_x4180_y
 
 ## Foto's
 
-Geen van binnen gevonden.
+Geen van binnen gevonden, ook niet bij de tweede zoektocht van 23-12-2026 (waar gezocht is: [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md)).
+
+Van buiten: op [GN8178](https://hdl.handle.net/21.12122/17742) (x 3300-3700, y 1560-1950) en
+[GN8177](https://hdl.handle.net/21.12122/17740) (x 3200-3620, y 1580-2000), waarschijnlijk van eind maart 1940, staat de ingang
+open. Rechts van de deur hangt een licht schildje met een ronde bovenkant, aan weerszijden een smalle kast, en verder naar
+rechts, tussen as 5 en 6 (x ca. 34,6), een lichtere kast.
 
 ## Wat we weten
 
@@ -43,7 +48,17 @@ Geen van binnen gevonden.
 
 ## Waarnemingen
 
-Nog geen.
+Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md).
+
+| Code | Waarneming | Bron | Betrouwbaarheid |
+|---|---|---|---|
+| W1 | **de muur tussen de wachtkamer en het bijkantoor is in 1915 vervangen door een wand van eikenhouten regelwerk met ijzergaas**: een open loketwand, geen muur met twee openingen meer | jaarverslag 1915 (scan 93) | A |
+| W2 | tegelijk een telefooncel en een kast in het tochtportaal, dus vooraan in de postvestibule | jaarverslag 1915 | A; de juiste plek B |
+| W3 | **in gebruik in het peiljaar**: chef C. de Boef (1936), loketten open voor postzegels (1938), in 1940 open tot 16 uur | PGNC 2-3-1936, 23-12-1938, 25-9-1940 | A |
+| W4 | aangetekende stukken en geld alleen op het hoofdkantoor (1926) | PGNC 1-2-1926 | B |
+| W5 | gaslamp in het post- en telegraafkantoor (1906) | jaarverslag 1906 | A voor 1906 |
+| W6 | in augustus 1939 kwam er buiten een automaat voor briefkaarten; een van de kasten op de foto's van 1940 kan die automaat zijn | PGNC 16-8-1939; GN8178 | B; welke kast C |
+| W7 | waterschade bij de brand van 5 juli 1934 in het gebouw ernaast (D2) | PGNC 6-7-1934 | B |
 
 ## Het model nu
 
@@ -53,7 +68,10 @@ Nog geen.
 
 ## Interpretatie
 
-- De twee openingen tussen wachtkamer en bijkantoor zijn vermoedelijk loketten (C).
+- De twee openingen tussen wachtkamer en bijkantoor op 959-3203 waren loketten (B): in 1915 werd juist deze muur een wand
+  met gaas.
+- **Voor 1935-1939 geldt de houten wand van 1915.** Plaats en breedte volgen uit de tekening (de oude muur op x ca. 34,5,
+  y 1,5 tot 7,6). De verdeling van het regelwerk, de hoogte en de plek van de loketten zijn onbekend (C).
 
 ## Onderdelen
 
@@ -65,5 +83,6 @@ Nog geen.
 
 ## Open vragen
 
-- Waren de openingen naar het bijkantoor loketten?
-- Was het postkantoor in 1935-1939 nog in gebruik? Bronnen nodig (PTT-archief, adresboeken, kranten).
+- Hoe zag de eikenhouten wand van 1915 eruit? Een tekening kan in het archief van de Staatsspoorwegen of de PTT liggen.
+- Is het plan van 1936 uitgevoerd om expeditie en bestelling naar het station te brengen (zie B10)?
+- 959-3203 tekent de brievenbus op x 37,2 tot 38,1; op de foto's van 1940 hangt er een kast rond x 34,6. Is dat dezelfde?
