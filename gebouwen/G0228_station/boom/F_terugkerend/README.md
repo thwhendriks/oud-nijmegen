@@ -19,5 +19,6 @@ Op HUA 959-3207 is de schaal 80-81 pixels per meter, niet 59.
 | F6 | Sierankers | [dossier](F6_sierankers.md) | A2.2, A5-A9 | ontbreekt |
 | F7 | Ingezwenkte torenspits | [dossier](F7_torenspits.md) | A4, A7.2, A8.2 | wijkt af (rechte kegel) |
 | F8 | Speklagen, boogstenen en hoekblokken | [dossier](F8_speklagen.md) | alle | bestaat; stap in de vleugels wijkt af; materiaal open |
+| F9 | Gebeeldhouwde ornamenten: kapitelen, sluitstenen, rozetten en snijwerk | [dossier](F9_ornamenten.md) | B1.3, B1.4, B1.5, B1.7, B1.8 | bestaat, vereenvoudigd; eerst per motief de scherpste bron zoeken |
 
-F8 is nieuw ten opzichte van de eerste inhoudsopgave.
+F8 en F9 zijn nieuw ten opzichte van de eerste inhoudsopgave.

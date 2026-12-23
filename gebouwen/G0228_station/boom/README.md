@@ -219,3 +219,4 @@ Ruimten volgens 959-3203, van zuid naar noord, daarna de verdieping (namen nog n
 - [F6 Sierankers](F_terugkerend/F6_sierankers.md)
 - [F7 Ingezwenkte torenspits](F_terugkerend/F7_torenspits.md)
 - [F8 Speklagen, boogstenen en hoekblokken](F_terugkerend/F8_speklagen.md)
+- [F9 Gebeeldhouwde ornamenten](F_terugkerend/F9_ornamenten.md)
