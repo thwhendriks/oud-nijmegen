@@ -2398,8 +2398,8 @@ lierankers aan het perron. De vorm staat in `bouwlib/sierankers.py`, de maten in
 
 | Onderdeel | Was | Is | Bron |
 |---|---|---|---|
-| Vleugels aan het plein | geen ankers | op zes lisenen per vleugel en twee op het risaliet | 3205, F65726, GN8177 |
-| Hoekgebouwen, voorgevel | geen; alleen bij de postingang een eenvoudig anker | acht per gebouw, op twee hoogten | 3205, F65726 |
+| Vleugels aan het plein | geen; alleen twee eenvoudige ankers bij de postingang | op zes lisenen per vleugel en twee op het risaliet | 3205, F65726, GN8177 |
+| Hoekgebouwen, voorgevel | geen | acht per gebouw, op twee hoogten | 3205, F65726 |
 | Eindgevels | geen | zuid vier, noord een | 3207 |
 | Perron, onder de kap | geen | zestien lierankers | 3206, F65728, F45949 |
 | Hoekgebouwen boven de perronkap | geen | twee per gebouw | 3206 |
