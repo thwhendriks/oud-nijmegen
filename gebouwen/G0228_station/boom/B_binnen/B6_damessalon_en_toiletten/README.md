@@ -1,6 +1,6 @@
 # B6 Damessalon en toiletten
 
-*G0228 Station › Binnen › Damessalon en toiletten* · issue: nog aan te maken · [terug naar Binnen](../README.md)
+*G0228 Station › Binnen › Damessalon en toiletten* · issue: [#76](https://github.com/thwhendriks/oud-nijmegen/issues/76) · [terug naar Binnen](../README.md)
 
 ## Wat het is
 
@@ -23,7 +23,17 @@ y 2900), `3205_vleugel_links_eind_x2650_y3380.jpg`.
 
 ## Foto's
 
-Geen gevonden. Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6).
+Van binnen geen gevonden, ook niet bij de tweede zoektocht van 23-12-2026 (waar gezocht is: [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md)).
+
+Van buiten, de kapsalon aan het plein:
+
+| Foto | Datum | Wat je ziet | Gebruik |
+|---|---|---|---|
+| [GN8178](https://hdl.handle.net/21.12122/17742) | waarschijnlijk eind maart 1940 (zie 0.2.8) | as 8 (x −19,84): venster met witte letters COIFFEUR op een donkere band, vitrage erboven en eronder; tussen as 8 en 9 een gestreepte kapperspaal; as 9 (x −16,55): dubbele glasdeur met bovenlicht en vier treden; één lage kast voor een zonnescherm over beide assen | de beste bron voor het peiljaar; x 180-580, y 1450-1880 |
+| [GN8177](https://hdl.handle.net/21.12122/17740) | zelfde moment | dezelfde paal en deur, van iets verder | controle |
+| [F33007](https://hdl.handle.net/21.12122/265947) | na 1 mei 1926 (archief: 1930) | het brede zonnescherm is neer, met COIFFEUR erop | vorm van het scherm; x 660-760, y 735-800 |
+| GN285 | archief: ca. 1930 | deur, stoep en kast zonder scherm | controle; x 1400-1670, y 1880-2220 |
+| [GN166](https://hdl.handle.net/21.12122/324751) | 25-2-1944 | bord TOILETTEN boven een deur in de kopgevel aan het zuideinde van het perron | waar de toiletten toen waren; x 3420-3780, y 2280-2390 |
 
 ## Wat we weten
 
@@ -46,7 +56,16 @@ Geen gevonden. Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-
 
 ## Waarnemingen
 
-Nog geen.
+Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md).
+
+| Code | Waarneming | Bron | Betrouwbaarheid |
+|---|---|---|---|
+| W1 | **de toiletten aan het plein zijn sinds 1 mei 1926 een herenkapsalon**: aan de voorzijde, links van de toegangen tot de vestibule, "waar eertijds de toiletten waren"; marmeren vloeren, zelfscheerdienst, parfumerie | PGNC 30-4-1926 | A: de foto's bevestigen de plek |
+| W2 | de salon was er in 1940 nog: hij hoort bij het peiljaar | GN8178, GN8177 | A |
+| W3 | hij beslaat assen 8 en 9, dus de twee toiletkamers van 959-3203 (x −21,1 tot −15,2) | GN8178 tegen 959-3203 | A voor de gevel, B voor de kamers |
+| W4 | de damessalon is in 1896 behangen | jaarverslag 1896 | A voor 1896 |
+| W5 | in 1909 zijn "de privaten bij de wachtkamers" toegankelijk gemaakt vanaf het vrije perron. Welke dat zijn, staat er niet | jaarverslag 1909 | A; de plek C |
+| W6 | in 1895 hing boven de perrondeur het bord DAMESSALON (x −18,4) | F65728 | A voor 1895, C voor het peiljaar |
 
 ## Het model nu
 
@@ -56,6 +75,9 @@ Geen interieur. De voorgevel heeft in de laatste as van de linkervleugel een deu
 ## Interpretatie
 
 - De drie tekens per toiletkamer kunnen wastafels of closetten zijn (C).
+- **Voor 1935-1939 klopt de plattegrond van 1892 aan de pleinkant niet meer.** Wat er van de tussenmuur, de twee W.C.'s en
+  de portaaltjes over was, is onbekend. Bij een model van het peiljaar hoort hier de kapsalon, niet het toilet; wat er
+  binnen stond, is dan een aanname (C).
 
 ## Onderdelen
 
@@ -66,6 +88,8 @@ Geen interieur. De voorgevel heeft in de laatste as van de linkervleugel een deu
 
 ## Open vragen
 
-- Is de deur in de laatste as van de linkervleugel (959-3205) een toegang tot de toiletten vanaf de straat,
-  een latere wijziging, of een verschil tussen de bladen? Zie 0.1.5.
+- De deur in de laatste as (959-3205) was in het peiljaar de ingang van de kapsalon. Of hij er al vóór 1926 was, als
+  toegang tot de toiletten vanaf de straat, is niet bekend. Zie 0.1.5.
+- Bleef de damessalon na 1926 bestaan? Niets gevonden.
+- Bouwvergunning of tekening van de kapsalon (1926): na te vragen bij het Regionaal Archief.
 - Welke toiletkamer was voor heren en welke voor dames?
