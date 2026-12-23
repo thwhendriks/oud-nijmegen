@@ -3,6 +3,7 @@
 //   node gebouwen/G0228_station/three/gereedschap/pak.mjs            (alles)
 //   node gebouwen/G0228_station/three/gereedschap/pak.mjs --alleen-web  (alleen pagina en code: snel)
 //   node gebouwen/G0228_station/three/gereedschap/pak.mjs --alleen-modellen  (pagina, code en modellen)
+//   node gebouwen/G0228_station/three/gereedschap/pak.mjs --alleen-planten   (pagina, code, bomen en gras)
 //
 // In:  three/uit/ (scene.json, *.glb met Draco, tex/*.png, spiegel_*.hdr)
 // Uit: three/site/ = de inhoud van de map three/ op de branch gh-pages.
@@ -18,6 +19,7 @@ import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { planten } from './planten.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const THREE_MAP = join(HIER, '..');
@@ -193,6 +195,7 @@ const RELIEF_VOL = ['kassei', 'trottoir', 'baksteen', 'lei', 'natuursteen', 'ste
 const KLEUR_KLEIN = /^tegel_(bord_|wapen_|mbs_|noord_|paal_wit|lood|uurkoper|doek|naaldgroen|loof|heester|voeg|lijst|houtwerk_licht|luifelrand|marmer|windveer|vloerhout|voet|zink|tramhuis_|perron_(goot|rollaag|tegel|kei_recht))/;
 function lichteMaat(f, w) {
   const vol = Math.max(64, Math.min(f.startsWith('uniek_') ? 1024 : 2048, w / 2 / (/^lm_.*_zon\.png$/.test(f) && w > 256 ? 2 : 1)));
+  if (f.startsWith('planten_schors_')) return Math.min(vol, 128);
   if (KLEUR_KLEIN.test(f)) return Math.min(vol, 256);
   if (!f.endsWith('_nr.png')) return vol;
   if (/^uniek_.*_mededeling_/.test(f)) return 64;
@@ -200,12 +203,12 @@ function lichteMaat(f, w) {
   return tegel && !RELIEF_VOL.includes(tegel[1]) ? Math.min(vol, 256) : vol;
 }
 
-function texturen() {
+function texturen(alleen = '') {
   const bron = join(UIT, 'tex');
   const vol = join(SITE, 'data', 'tex'), licht = join(SITE, 'data', 'tex_licht');
   mkdirSync(vol, { recursive: true });
   mkdirSync(licht, { recursive: true });
-  const lijst = readdirSync(bron).filter((f) => f.endsWith('.png'));
+  const lijst = readdirSync(bron).filter((f) => f.endsWith('.png') && f.startsWith(alleen));
   for (const f of lijst) {
     const pad = join(bron, f), naam = f.replace(/\.png$/, '.ktx2');
     const lineair = f.endsWith('_nr.png');
@@ -219,6 +222,7 @@ function texturen() {
     ktx2(pad, join(licht, naam), { lineair, uastc, maat: w <= 256 ? 0 : lichteMaat(f, w) });
     console.log(`textuur ${f}: ${w} px, ${(statSync(join(vol, naam)).size / 1e6).toFixed(2)} / ${(statSync(join(licht, naam)).size / 1e6).toFixed(2)} MB`);
   }
+  if (alleen) return;
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.hdr') && f.startsWith('spiegel'))) cpSync(join(UIT, f), join(SITE, 'data', f));
   cpSync(join(UIT, 'scene.json'), join(SITE, 'data', 'scene.json'));
 }
@@ -251,9 +255,11 @@ kopieerWeb();
 beelden();
 if (!alleenWeb) {
   if (!existsSync(join(UIT, 'scene.json'))) throw new Error('Geen three/uit/scene.json: draai eerst bouw.py -- --three');
+  const alleenPlanten = process.argv.includes('--alleen-planten');
   const alleenModellen = process.argv.includes('--alleen-modellen');
-  if (!alleenModellen) rmSync(join(SITE, 'data'), { recursive: true, force: true });
-  await modellen();
-  if (!alleenModellen) texturen();
+  if (!alleenModellen && !alleenPlanten) rmSync(join(SITE, 'data'), { recursive: true, force: true });
+  if (!alleenPlanten) await modellen();
+  await planten(UIT, SITE);
+  if (!alleenModellen) texturen(alleenPlanten ? 'planten_' : '');
 }
 console.log(`site: ${(omvang(SITE) / 1e6).toFixed(1)} MB in ${SITE}`);

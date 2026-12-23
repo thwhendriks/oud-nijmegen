@@ -12,6 +12,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { leesNiveaus, maakBlokken, zonderBundel } from './niveaus.js';
+import { leesPlanten, maakPlanten } from './planten.js';
 
 const $ = (id) => document.getElementById(id);
 const toneel = $('toneel');
@@ -412,6 +413,41 @@ async function ladeTegels(meshes) {
     }
     vraagBeeld();
   }));
+}
+
+// ---------------------------------------------------------------- bomen, struiken en gras
+// Tot de echte planten er zijn (of als het laden mislukt) staat de lichte beplanting er. Daarna gaat die uit beeld;
+// voor de botsingen en in het gebakken licht blijft hij meedoen.
+let planten = null;
+async function ladePlanten(meshes) {
+  if (zoek.get('planten') === 'uit') return;
+  voortgang('Bomen en gras');
+  let d;
+  try { d = leesPlanten(await haal(`data/planten${licht ? '_licht' : ''}.bin`)); } catch (e) { console.warn('geen planten, de lichte beplanting blijft:', e.message); return; }
+  const grond = meshes.filter((m) => ['gras', 'noord_gras'].includes(m.userData.info?.mat) && m.userData.info.soort === 'lm' && m.material.lightMap);
+  const p = await maakPlanten({ d, licht, U, manifest, grond, textuur: (naam) => ladeKtx2(`${naam}.png`) });
+  for (const m of meshes) {
+    const mat = m.userData.info?.mat;
+    if (p.verberg.has(mat)) m.visible = false;
+    if (mat === 'stam') zonderStammen(m, p.stamplekken);
+  }
+  scene.add(p.groep);
+  planten = p;
+  renderer.shadowMap.needsUpdate = true;
+  vraagBeeld();
+}
+// De stammen van de lichte bomen zitten in één gaas met de palen van het plantsoen: alleen de stammen eruit.
+function zonderStammen(mesh, plekken) {
+  const p = mesh.geometry.attributes.position, idx = mesh.geometry.index, houd = [], v = new THREE.Vector3();
+  for (let i = 0; i < idx.count; i += 3) {
+    let stam = false;
+    v.set(0, 0, 0);
+    for (let k = 0; k < 3; k++) v.add(new THREE.Vector3().fromBufferAttribute(p, idx.getX(i + k)));
+    v.multiplyScalar(1 / 3).applyMatrix4(mesh.matrixWorld);
+    for (const [x, z, h] of plekken) if (Math.hypot(v.x - x, v.z - z) < 0.028 * h * 1.15 + 0.04) { stam = true; break; }
+    if (!stam) houd.push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
+  }
+  mesh.geometry.setIndex(houd);
 }
 
 // ---------------------------------------------------------------- zon en schaduw
@@ -1002,6 +1038,7 @@ function lus(nu) {
   blokken.hoogtePx = renderer.domElement.height;
   blokken.grover.binnen = isBinnen(camera.position) ? 1 : 3;     // van buiten zie je de hal donker en door glas
   plaatsDoel();
+  planten?.beeld(camera, blokken.hoogtePx);
   renderer.render(scene, camera);
   // meten
   meet.beelden++;
@@ -1093,12 +1130,14 @@ async function start() {
   zetWeer(weer);
   renderer.shadowMap.needsUpdate = true;
   await ladeTegels(binnen);
+  await ladePlanten(buiten).catch((e) => console.warn('planten:', e));
   $('bezig').removeAttribute('data-aan');
   $('m-tijd').textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s (eerste beeld na ${(eersteBeeld / 1000).toFixed(1)} s)`;
   toonMeting();
   localStorage.removeItem('station3-vastgelopen');
   setTimeout(() => { if (!$('wenk').hidden) $('wenk').hidden = true; }, 9000);
   window.__station = {
+    get planten() { return planten; },
     scene, renderer, camera, stand, manifest, standpunten, U, meet, blokken, zetWeer, zon, vraagBeeld, vloer, muren, muurAfstand, wijzers, zetWijzers,
     gaNaar: (n) => gaNaar(standpunten.find((s) => s.naam === n), true),
     // Om te vergelijken met de eerste versie: een standpunt zoals model-viewer het schrijft

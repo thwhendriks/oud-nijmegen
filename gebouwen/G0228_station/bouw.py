@@ -18,6 +18,7 @@ Opties na "--":
     --fotos [NAAM,NAAM]    render de fotoreeks ([[foto]] in gebouw.toml): echte lens, scherptediepte
     --blend PAD            bewaar de scène als .blend (niet in git)
     --three                buitenkant en hal samen voor de three.js-kijker (three/uit/, zie three/LOGBOEK_THREE.md)
+    --three-planten        de bomen, struiken en grassprieten van de renderscène voor die kijker, los van het bakken
 """
 import argparse
 import os
@@ -53,6 +54,7 @@ def opties():
     p.add_argument("--bakschaal", type=float, default=1.0)
     p.add_argument("--fotos", nargs="?", const="alle", default=None)
     p.add_argument("--three", action="store_true")
+    p.add_argument("--three-planten", action="store_true")
     a = p.parse_args(argv)
     a.alles = not argv
     return a
@@ -72,6 +74,9 @@ def main():
     from bouwlib import geo, station, omgeving, materialen, render
 
     a = opties()
+    if a.three_planten:
+        from bouwlib import three_planten
+        return three_planten.maak(g, a, HIER)
     if a.three:
         from bouwlib import three_uitvoer
         return three_uitvoer.maak(g, a, HIER)
