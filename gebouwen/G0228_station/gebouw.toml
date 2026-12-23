@@ -195,19 +195,24 @@ dak_gebouwd.stenen_dakkapel.ophoging_m = 0.42
 speklagen_m = [2.32, 3.13, 4.02, 7.18, 8.15, 9.08, 10.0, 10.88, 12.09]
 speklaag_hoogte_m = 0.2
 # Penanten (A1.3): voorarm uit 959-3210 (0,33 m diep), versnijding uit 959-3205. Op de linkerhoek ook
-# een zijarm. Het blok naast het risaliet staat in de hoek van de twee gevels. B.
+# een zijarm. Het blok naast het risaliet staat in de hoek van de twee gevels. B. De bovenste schacht springt 0,12 m uit: de dagkant
+# van de liseen en van de nissen is op F65727 even breed, 0,12 tot 0,13 m (F4; tot dan stond hier 0,05 en 0,04). B.
 penanten = [
-  { x = [-15.3, -14.66], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
-  { x = [-12.04, -11.6], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
-  { x = [-8.84, -8.42], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
-  { x = [-5.86, -5.38], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
-  { x = [5.38, 5.86], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
-  { x = [8.42, 8.84], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
-  { x = [11.47, 11.91], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
-  { x = [14.51, 14.99], uitsteek_m = [0.33, 0.05], versnijding_m = [[10.0, 10.6]] },
+  { x = [-15.3, -14.66], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
+  { x = [-12.04, -11.6], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
+  { x = [-8.84, -8.42], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
+  { x = [-5.86, -5.38], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
+  { x = [5.38, 5.86], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
+  { x = [8.42, 8.84], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
+  { x = [11.47, 11.91], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
+  { x = [14.51, 14.99], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
 ]
-zijarm_links = { y = [-0.01, 0.67], uitsteek_m = [0.35, 0.04], versnijding_m = [[10.0, 10.6]] }
+zijarm_links = { y = [-0.01, 0.67], uitsteek_m = [0.35, 0.12], versnijding_m = [[10.0, 10.6]] }
 penant_plint = { uitsteek_m = 0.09, hoogte_m = 1.35, schouder_m = 1.52 }
+# F4. Fries en goot. Hoogten uit 959-3205 en doorsnede GH (959-3209), A; bovenkant van de goot 13,2 m volgens GH en F65727 (3205: 13,26); diepte 0,12 m van F65727, B. Het aantal nissen tussen de
+# penanten staat op 3205 en klopt met F65726, F65727 en GN8177; dat van de zijgevels komt uit GH: nissen_zij is [van, tot, aantal]
+# achter de voorgevel, tussen de hoeklisenen (GH tekent de middenbouw 0,45 m minder diep dan de plattegrond; het aantal is aangehouden). Aan het perron uit 959-3206, met x 0,11 m verschoven zodat de hoeken op die van 3205 liggen: [van, tot, aantal].
+fries = { voet_m = 12.09, diep_m = 0.12, dambord_m = [12.54, 12.64], hol_m = [12.67, 12.78], goot_m = [12.84, 13.2], uit_m = 0.17, rol_m = [13.12, 13.2], rol_uit_m = 0.28, bodem_m = 13.13, bekleding = "lei", nissen_links = [7, 7, 7], nissen_rechts = [7, 7, 7], nissen_zij = [0.67, 14.83, 35], nissen_perron = [[-14.52, -12.05, 7], [-11.59, -8.77, 8], [-8.33, -5.78, 8], [5.81, 8.29, 8], [8.75, 11.57, 8], [11.97, 14.52, 8]] }
 materiaal = "rode baksteen met speklagen en blokken van lichte natuursteen, hardstenen plint, leien dak"
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3209", "HUA 959-3204", "HUAbeeldbank-809779", "GN8177", "GN8178"]
 methode = """
@@ -275,6 +280,13 @@ hoogte_dwarsnok_m = 22.8
 # Kam op het dwarsdak (GH): een rand met panelen van 0,26 m hoog en 0,345 m breed, met daarop het gietijzer. A.
 dwarskam = { paneel_m = 0.26, vak_m = 0.345, hoog_m = 0.37 }
 dwarsdak_goot_m = 13.95
+# F4. Fries en goot van de zijwand. Hoogten uit doorsnede GH, A. nissen: [van, tot, aantal] vóór het vlak van de middenbouw. GH tekent er
+# vijf; F65727 toont er vier, de vijfde staat achter de penant. De plaats is van F65727 (de vier toppen vallen op 0,3 pixel in elkaar);
+# GH geeft 0,13 m vanaf de tekenlijn en 0,33 m vanaf het vlak van de middenbouw. B.
+# De goot steekt 0,05 m verder uit dan die van de middenbouw, omdat de dakvoet van het dwarsdak op x 5,7 ligt. B.
+# doorlaat: [van, tot, bovenkant] van een losse opening met spitse kop vlak boven de goot van de middenbouw, aan beide kanten te zien op
+# F65727 en niet op GH. B; dat het een doorlaat voor het water uit de killen is, is een aanname (C).
+fries = { voet_m = 13.2, diep_m = 0.12, dambord_m = [13.63, 13.7], hol_m = [13.72, 13.83], goot_m = [13.85, 14.27], uit_m = 0.22, rol_m = [14.2, 14.27], rol_uit_m = 0.31, bodem_m = 13.95, bekleding = "lei", nissen = [0.2, 2.0, 5], doorlaat = [-0.45, -0.2, 13.58] }
 dwarsdak_half_m = 5.7
 dwarsdak_knik_m = [4.6, 14.75]
 dwarsgoot_achter_m = 0.55
@@ -621,6 +633,8 @@ hoogte_vloer_m = 0.75
 # tot 11,25 m, op GH eindigt hij op 11,27 m. A.
 hoogte_goot_m = 7.72               # bovenrand van de goot
 hoogte_goot_achter_m = 7.5
+# F4. Fries en goot. Hoogten uit 959-3205 en doorsnede GH, A; het aantal nissen per vak, links en rechts van het dakhuis, van 3205 en GN8178.
+fries = { voet_m = 6.67, diep_m = 0.12, dambord_m = [7.06, 7.16], hol_m = [7.18, 7.32], goot_m = [7.43, 7.72], uit_m = 0.105, rol_m = [7.64, 7.72], rol_uit_m = 0.16, bodem_m = 7.54, bekleding = "lei", nissen_links = [9, 8, 9, 9], nissen_rechts = [9, 9, 8, 8] }
 hoogte_knik_m = 10.87
 hoogte_nok_m = 11.76
 # [y, z] van de voet van het dak, en de plaats van de knikken en de nok (GH). Aan het perron een korte, flauwere voet. A.
@@ -648,7 +662,7 @@ topgevel_nissen = [[0.56, 0.38, 9.25], [1.04, 0.35, 8.5]]
 # F1. Vensters: maten in [venstertype.*]. Kruin van de boog: ijkpunt op de foto's. De speklagen (bovenkanten) staan op 959-3205 en lopen
 # over velden, lisenen en risaliet door; F65726 en GN8177 geven bij de rechtervleugel dezelfde hoogten op 0,03 m. A.
 raam_kruin_m = 6.19
-speklagen_m = [2.13, 2.95, 3.79, 4.7, 5.61]
+speklagen_m = [2.13, 2.95, 3.79, 4.7, 5.61, 6.66]
 speklaag_hoogte_m = 0.19
 # Tegelpatroon van het boogveld per as. De laatste twee staan op GN8178 (blokken in rijen, een fijne ruit). B. Van de andere is geen foto
 # waarop het te lezen is: dat zijn de patronen van de rechtervleugel. C.
@@ -682,10 +696,9 @@ deur = "deur"
 
 # F1. Voorgevel met lisenen voor verdiepte velden, als de hoekgebouwen. Plaatsen uit 959-3205 (59 px/m), de sprong van 0,12 m uit 959-3203,
 # hoogten uit 959-3205 en doorsnede GH (959-3209). De plint springt 0,07 m uit, onder een lichte schouder. Onder de waterslag ligt het
-# metselwerk op GH bijna in het vlak van de lisenen. A; de uitsteek van de waterslag B. Boven de velden begint het fries (issue 53).
+# metselwerk op GH bijna in het vlak van de lisenen. A; de uitsteek van de waterslag B. Boven de velden begint het fries (F4).
 [bouwdeel.voorgevel]
 veld_m = 0.12
-veld_boven_m = 6.65
 voet_uit_m = 0.09
 voetband_m = [1.1, 1.3]
 waterslag_m = [0.9, 1.1, 0.13]
@@ -715,6 +728,8 @@ hoogte_vloer_m = 0.75
 # A6.3 · Dak. Zelfde kap als de linkervleugel (doorsnede GH, HUA 959-3209); zie daar voor de toelichting. A.
 hoogte_goot_m = 7.72               # bovenrand van de goot
 hoogte_goot_achter_m = 7.5
+# F4. Fries en goot. Hoogten uit 959-3205 en doorsnede GH, A; het aantal nissen per vak, links en rechts van het dakhuis, van 3205, F65726 en GN8177.
+fries = { voet_m = 6.67, diep_m = 0.12, dambord_m = [7.06, 7.16], hol_m = [7.18, 7.32], goot_m = [7.43, 7.72], uit_m = 0.105, rol_m = [7.64, 7.72], rol_uit_m = 0.16, bodem_m = 7.54, bekleding = "lei", nissen_links = [2, 9, 9, 9], nissen_rechts = [9, 9, 8, 8] }
 hoogte_knik_m = 10.87
 hoogte_nok_m = 11.76
 dakvoet_m = [1.88, 7.54]
@@ -740,7 +755,7 @@ topgevel_opening = { breedte_m = 0.7, dorpel_m = 7.4, boven_m = 9.8 }
 topgevel_nissen = [[0.65, 0.4, 9.6], [1.15, 0.36, 8.8]]
 # F1. Vensters, speklagen en boogvelden: zie de linkervleugel. De patronen staan op F65726 (1893-1894). B.
 raam_kruin_m = 6.19
-speklagen_m = [2.13, 2.95, 3.79, 4.7, 5.61]
+speklagen_m = [2.13, 2.95, 3.79, 4.7, 5.61, 6.66]
 speklaag_hoogte_m = 0.19
 boogvelden = ["ruit", "schuin", "fijn", "ruit", "keper", "blokken", "schuin", "staand"]
 knikkam_m = [0.4, 0.3, 0.26]
@@ -760,10 +775,9 @@ begane_grond = "begane_grond"
 
 # F1. Voorgevel met lisenen voor verdiepte velden, als de hoekgebouwen. Plaatsen uit 959-3205 (59 px/m), de sprong van 0,12 m uit 959-3203,
 # hoogten uit 959-3205 en doorsnede GH (959-3209). De plint springt 0,07 m uit, onder een lichte schouder. Onder de waterslag ligt het
-# metselwerk op GH bijna in het vlak van de lisenen. A; de uitsteek van de waterslag B. Boven de velden begint het fries (issue 53).
+# metselwerk op GH bijna in het vlak van de lisenen. A; de uitsteek van de waterslag B. Boven de velden begint het fries (F4).
 [bouwdeel.voorgevel]
 veld_m = 0.12
-veld_boven_m = 6.65
 voet_uit_m = 0.09
 voetband_m = [1.1, 1.3]
 waterslag_m = [0.9, 1.1, 0.13]
@@ -791,6 +805,10 @@ band_dikte_m = 0.18
 speklagen_m = [1.93, 2.75, 3.59, 4.5, 5.41, 7.35, 8.21, 9.13, 10.0, 11.05]
 speklaag_hoogte_m = 0.19
 hoogte_goot_m = 12.0
+# F4. Fries en goot, in de eigen hoogten van dit deel (zonder peil_m). Hoogten uit 959-3205, 959-3206 en 959-3207, A. nissen_voor: 3205 en F33189.
+# nissen_eind: per vak van voor naar achter, uit 3207. nissen_perron: [van, tot, aantal] uit 3206. nissen_vleugel, aan de kant van
+# het midden, staat op geen tekening: verondersteld als aan de zijgevels van de middenbouw, [van, tot, aantal] achter de voorgevel. C.
+fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.17, rol_m = [12.02, 12.1], rol_uit_m = 0.28, bodem_m = 11.88, nissen_voor = [[-57.42, -54.97, 7], [-50.75, -48.33, 7]], nissen_eind = [11, 11, 11], nissen_perron = [[-57.1, -54.84, 7], [-50.44, -48.1, 7]], nissen_vleugel = [1.0, 13.9, 34] }
 hoogte_nok_m = 18.0
 dakhelling_graden = 60.7
 # A7.6. Bovenkant van de leien op de nok: 959-3207 (6,0 m boven de goot) en doorsnede PR op 959-3208 (17,9 m boven de grond). A.
@@ -835,11 +853,11 @@ schoorstenen = [
 # A7.5. Lisenen met verdiepte velden. Elke liseen is [van, tot, voorsprong op het veld, bovenkant]; "dicht" is de muur boven de
 # velden: [van, tot, voorsprong, onderkant, bovenkant]. veld_m: diepte van het veld achter het buitenste vlak.
 # Eindgevel: diepten achter de voorgevel uit 959-3207; voorsprong 0,13 m uit 959-3205 (0,11) en 959-3203 (0,15). B.
-# De velden lopen op 3207 door in de boogjes van de fries; tot F4 (issue 53) houden ze op de onderkant daarvan op.
+# De velden lopen door in de nissen van het fries, dat op 11,05 m begint (fries, F4).
 # De hoeklisenen beginnen bij het veld van de andere gevel: zo heeft de hoek de inkeping van 959-3203. B.
 # De plint is metselwerk onder een lichte waterslag, met lichte schouderblokken op de lisenen: F33189 (1935) geeft plint en baksteen
 # dezelfde grijswaarde, F65726 toont bij de rechtervleugel de lagen. B.
-eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.08], [4.87, 5.42, 0.13, 11.08], [9.53, 10.07, 0.13, 11.08], [14.07, 14.9, 0.13, 11.08]], dicht = [[0.24, 14.9, 0.13, 11.08, 12.0]], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [9.03], dik_m = 0.15, hart_m = 0.13, bak_breedte_m = 0.43, bak_hoogte_m = [10.63, 10.98], boven_m = 11.3 } }
+eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [4.87, 5.42, 0.13, 11.05], [9.53, 10.07, 0.13, 11.05], [14.07, 14.9, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [9.03], dik_m = 0.15, hart_m = 0.13, bak_breedte_m = 0.43, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
 toren = { x_m = -46.1, y_m = 2.6, straal_m = 1.5, hoogte_kraag_m = 15.2, hoogte_goot_m = 16.0, hoogte_spits_m = 24.5, hoogte_top_m = 26.8 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3208", "HUAbeeldbank-809779", "F33007"]
 methode = """
@@ -862,8 +880,8 @@ midden = "middenvak"
 [bouwdeel.voorgevel]
 veld_m = 0.24
 hoek_m = 0.12
-lisenen = [[-57.97, -57.42, 0.12, 11.08], [-54.74, -54.21, 0.24, 11.9], [-51.52, -50.98, 0.24, 11.9], [-48.33, -47.6, 0.12, 11.08]]
-dicht = [[-57.97, -54.97, 0.12, 11.08, 12.0], [-54.74, -50.98, 0.24, 11.9, 12.0], [-50.75, -47.6, 0.12, 11.08, 12.0]]
+lisenen = [[-57.97, -57.42, 0.12, 11.05], [-54.74, -54.21, 0.24, 11.9], [-51.52, -50.98, 0.24, 11.9], [-48.33, -47.6, 0.12, 11.05]]
+dicht = [[-54.74, -50.98, 0.24, 11.9, 12.0]]
 waterslag_m = [0.7, 0.9, 0.1]
 plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }
 ramen_x_m = [-56.14, -52.85, -49.47]      # hart van de vensters; het dakhuis houdt zijn eigen as (assen_voor_m)
@@ -871,7 +889,7 @@ ramen_x_m = [-56.14, -52.85, -49.47]      # hart van de vensters; het dakhuis ho
 raam_midden = { breedte_m = 1.36, dorpel_m = 7.05, geboorte_m = 11.16, boog_m = 0.32, kalf_m = 8.75, diepte_m = 0.17 }
 # F33189 (1935): drie open zonneschermen voor de vensters van de verdieping. Hoogte van de foto gemeten tegen de speklagen, uitsteek geschat. B.
 zonneschermen = { x_m = [-56.14, -52.85, -49.47], half_m = 0.82, stand = "open", boven_m = 9.8, hoog_m = 1.42, uit_m = 1.0, rand_m = 0.16 }
-regenpijp = { x_m = [-55.04, -48.47], dik_m = 0.12, hart_m = 0.11, bak_breedte_m = 0.3, bak_hoogte_m = [10.5, 10.85], boven_m = 11.3 }
+regenpijp = { x_m = [-55.04, -48.47], dik_m = 0.12, hart_m = 0.11, bak_breedte_m = 0.3, bak_hoogte_m = [10.5, 10.85], boven_m = 11.7 }
 kelderlicht = { x_m = [-56.54, -55.73, -49.9, -49.09], breedte_m = 0.46, dorpel_m = -0.05, geboorte_m = 0.37, boog_m = 0.11, lichten = 3, stijl_m = 0.03, van = "gietijzer", ring_m = 0.13 }
 
 [bouwdeel.voorgevel.midden]
@@ -933,6 +951,11 @@ band_dikte_m = 0.18
 speklagen_m = [1.93, 2.75, 3.59, 4.5, 5.41, 7.35, 8.21, 9.13, 10.0, 11.05]
 speklaag_hoogte_m = 0.19
 hoogte_goot_m = 12.0
+# F4. Fries en goot, in de eigen hoogten van dit deel (zonder peil_m). Hoogten uit 959-3205, 959-3206 en 959-3207, A. nissen_voor: F65726 toont er zes per
+# vak, 3205 tekent er zeven; de foto is aangehouden.
+# nissen_eind: per vak van voor naar achter, uit 3207. nissen_perron: [van, tot, aantal] uit 3206. nissen_vleugel, aan de kant van
+# het midden, staat op geen tekening: verondersteld als aan de zijgevels van de middenbouw, [van, tot, aantal] achter de voorgevel. C.
+fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.17, rol_m = [12.02, 12.1], rol_uit_m = 0.28, bodem_m = 11.88, nissen_voor = [[44.93, 47.35, 6], [51.59, 53.91, 6]], nissen_eind = [6, 9, 9], nissen_perron = [[44.8, 47.1, 7], [51.42, 53.73, 7]], nissen_vleugel = [1.0, 13.9, 34] }
 hoogte_nok_m = 18.0
 dakhelling_graden = 60.7
 # A8.5. Zelfde dak als het zuidelijke hoekgebouw: 959-3207 (noordelijke eindgevel), 959-3208 (doorsnede PR) en 959-3205. A.
@@ -973,7 +996,7 @@ schoorstenen = [
   { x_m = 49.45, y_m = 10.7, voet_m = 17.3, stam_van = "natuursteen", stam_m = [0.94, 1.03], schacht_m = [0.84, 0.93], kanalen = [2, 2], kraag_m = [17.97, 17.97], punten_m = 0.22, kop_m = [19.55, 19.9], banden_m = [18.7], band_hoogte_m = 0.18 },
 ]
 # A8.4. Lisenen met verdiepte velden, als het zuidelijke hoekgebouw. De tweede liseen is de muur achter de trapuitbouw (issue 59). B.
-eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.08], [3.18, 6.98, 0.13, 11.08], [10.32, 10.89, 0.13, 11.08], [14.27, 14.9, 0.13, 11.08]], dicht = [[0.24, 14.9, 0.13, 11.08, 12.0]], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [3.03, 14.11], dik_m = 0.13, hart_m = 0.12, bak_breedte_m = 0.4, bak_hoogte_m = [10.63, 10.98], boven_m = 11.3 } }
+eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [3.18, 6.98, 0.13, 11.05], [10.32, 10.89, 0.13, 11.05], [14.27, 14.9, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [3.03, 14.11], dik_m = 0.13, hart_m = 0.12, bak_breedte_m = 0.4, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
 toren = { x_m = 54.3, y_m = 5.5, straal_m = 1.55, hoogte_kraag_m = 16.3, hoogte_goot_m = 17.2, hoogte_spits_m = 23.6, hoogte_top_m = 27.0 }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3204", "HUA 959-3208", "HUAbeeldbank-809779", "HUAbeeldbank-161887", "GN8177", "F65726"]
 methode = """
@@ -997,8 +1020,8 @@ eind = "eind_noord"
 [bouwdeel.voorgevel]
 veld_m = 0.24
 hoek_m = 0.12
-lisenen = [[44.3, 44.93, 0.12, 11.08], [47.56, 48.09, 0.24, 11.9], [50.79, 51.37, 0.24, 11.9], [53.91, 54.67, 0.12, 11.08]]
-dicht = [[44.3, 47.35, 0.12, 11.08, 12.0], [47.56, 51.37, 0.24, 11.9, 12.0], [51.59, 54.67, 0.12, 11.08, 12.0]]
+lisenen = [[44.3, 44.93, 0.12, 11.05], [47.56, 48.09, 0.24, 11.9], [50.79, 51.37, 0.24, 11.9], [53.91, 54.67, 0.12, 11.05]]
+dicht = [[47.56, 51.37, 0.24, 11.9, 12.0]]
 waterslag_m = [0.7, 0.9, 0.1]
 plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }
 ramen_x_m = [46.14, 49.43, 52.77]
@@ -1075,6 +1098,11 @@ wand_hoogte_m = 7.85
 assen_midden_m = [-13.2, -10.1, -6.9, -3.35, 0.0, 3.35, 6.9, 10.1, 13.2]
 assen_links_aantal = 13
 assen_rechts_aantal = 12
+# F4. Fries en goot over de volle lengte, ook langs de middenbouw en de hoekgebouwen. Hoogten uit GH; vakken [van, tot, aantal] uit
+# 959-3206, met de verschuiving van 0,11 m tegenover de plattegrond eruit; tussen -18 en 18 m het midden van links en rechts. De
+# verdeling van het profiel is afgeleid van F65728. De goot heeft hier geen leien en geen ronde rand. Tussen de vakken lopen lisenen
+# door tot de plint. B.
+fries = { voet_m = 6.8, diep_m = 0.12, dambord_m = [7.2, 7.3], hol_m = [7.31, 7.43], goot_m = [7.43, 7.5], uit_m = 0.115, nissen = [[-57.14, -54.61, 8], [-54.08, -51.24, 8], [-50.75, -48.14, 8], [-47.52, -44.66, 8], [-44.17, -41.34, 8], [-40.91, -38.06, 8], [-37.65, -34.77, 8], [-34.3, -31.44, 8], [-31.01, -28.16, 8], [-27.75, -24.91, 8], [-24.46, -21.51, 8], [-21.08, -18.39, 8], [-17.94, -15.03, 9], [-14.52, -12.02, 7], [-11.61, -8.76, 8], [-8.33, -5.78, 8], [-4.72, -1.86, 8], [-1.44, 1.44, 9], [1.86, 4.72, 8], [5.78, 8.33, 8], [8.76, 11.61, 8], [12.02, 14.52, 8], [15.03, 17.94, 8], [18.39, 21.2, 8], [21.65, 24.49, 8], [24.94, 27.78, 8], [28.21, 31.06, 8], [31.51, 34.31, 8], [34.78, 37.58, 8], [38.03, 40.82, 8], [41.29, 44.11, 8], [44.76, 47.35, 8], [47.87, 50.66, 8], [51.16, 53.76, 8]] }
 opening_breedte_m = 1.75
 opening_geboorte_m = 5.6
 opening_boog_m = 0.8
@@ -2321,6 +2349,35 @@ korrel = 0.009
 # rgb = lineair RGB zoals Blender het gebruikt.
 # ---------------------------------------------------------------------------
 
+[boogjesfries]
+# F4. De vorm die overal gelijk is; de hoogten staan per bouwdeel in "fries" en gelden vanaf de onderkant van de nissen (voet_m).
+dam_m = 0.11             # tussen twee nissen
+aanzet_m = 0.14          # begin van de spitse kop
+binnentop_m = 0.33       # top van de nis
+ring_top_m = 0.39        # top van de twee schuine stenen boven een nis
+ring_dal_m = 0.23        # waar de stenen van twee nissen elkaar raken
+kraag_m = 0.11           # hoogte van het kraagje waarop een dam onderaan terugloopt
+kraag_terug_m = 0.025    # zo ver blijft de onderkant van het kraagje voor het veld
+kop_m = 0.12             # breedte van een kop in de laag met koppen om en om
+kop_uit_m = 0.035
+ribbel_m = 0.065         # steek van de staande stenen van het holle profiel
+strook_terug_m = 0.02    # de strook boven het profiel ligt achter de goot
+lei_breed_m = 0.155      # zeshoekige leien op de goot; hoog van punt tot punt
+lei_hoog_m = 0.17
+lei_dik_m = 0.006
+plaat_m = 0.012          # rand van de goot aan de binnenkant
+band_m = 0.19            # hoogte van de lichte band onder het fries
+voeg_m = 0.009
+segmenten = 4            # per helft van een spitse kop
+bronnen = ["HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3209", "F65727", "F65728", "F65726", "GN8177", "GN8178"]
+methode = """
+Afgeleid uit de schaal en van foto's. Nissen, ringen, dammen en de laag met koppen: 959-3205 en 959-3206 (59 px/m) en doorsnede GH
+(118 px/m), op 0,02 m. De terugwijkende kraagjes, de staande stenen van het holle profiel en de voegen: F65727 en F65728, met de
+geijkte camera rechtgezet. De leien op de goot: GH, bevestigd door F65727, GN8177 en GN8178. De dikte van de leien, de sprong van de
+koppen en de voeg zijn geschat.
+"""
+betrouwbaarheid = "B"
+
 [kleuren.baksteen_donker]
 rgb = [0.17, 0.047, 0.03]
 reden = "Rode verblendsteen, zoals aan het Hoofdpostkantoor in Amsterdam (Peters, 1895-1899) en zijn andere rijksgebouwen. Op de foto's donker tegen de lichte banden."
@@ -2384,6 +2441,21 @@ betrouwbaarheid = "C"
 [kleuren.siersteen]
 rgb = [0.30, 0.15, 0.09]
 reden = "Lichte steen van het siermetselwerk in de boogvelden. Op F65726 (1893-1894) duidelijk lichter dan de rode steen, op GN8177 (rond 1930) bijna gelijk; gekozen is een klein verschil."
+betrouwbaarheid = "C"
+
+[kleuren.profielsteen]
+rgb = [0.18, 0.058, 0.041]
+reden = "Profielstenen en koppen in het fries: tussen de donkere en de lichte kleur van de gevelsteen in, iets grijzer omdat het vlak geen voegen heeft. Op F65727 en F65728 even donker als de gevel eronder."
+betrouwbaarheid = "C"
+
+[kleuren.voegwerk]
+rgb = [0.22, 0.20, 0.17]
+reden = "Voegen tussen de profielstenen van het fries, dezelfde kleur als de voegen van de gevel. Op F65728 licht en goed te zien."
+betrouwbaarheid = "C"
+
+[kleuren.gootlei]
+rgb = [0.038, 0.043, 0.052]
+reden = "Leien op de goot, dezelfde kleur als die van het grote dak."
 betrouwbaarheid = "C"
 
 [kleuren.glazuursteen]
