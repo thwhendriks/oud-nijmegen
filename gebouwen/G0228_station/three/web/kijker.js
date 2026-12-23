@@ -302,6 +302,9 @@ function maakMateriaal(naam, info, zone) {
     const mat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(0.8, 0.84, 0.82), roughness: kap ? 0.35 : 0.05, metalness: 0, envMap: env, envMapRotation: DRAAI, opacity: kap ? 0.55 : 0.1, side: THREE.DoubleSide,
     });
+    // Helder glas in de hal (loketten, tochtportaal): het stof erop mag niet zo zwaar tellen als buiten, anders wordt
+    // de ruit een grijs vlak. De kijker staat binnen ruim vijf stops lichter.
+    if (zone === 'binnen' && !lood && info.mat !== 'uurglas') { mat.color.multiplyScalar(0.2); mat.opacity = 0.06; }
     if (info.mat === 'uurglas') { mat.emissive = new THREE.Color(0.93, 0.91, 0.81); mat.emissiveIntensity = 2.1; mat.opacity = 0.9; daglichtGlas.push(mat); }
     glasPatch(mat, { lood });
     if (lood && omgeving.patroon) { mat.map = omgeving.patroon; }
@@ -344,6 +347,7 @@ async function ladeZone(zone) {
     mesh.userData.info = info;
     mesh.matrixAutoUpdate = false;
     mesh.updateMatrix();
+    if (info.soort === 'glas') mesh.receiveShadow = zone === 'binnen';     // geen zon op een ruit achter een muur
     if (info.soort !== 'glas') {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
