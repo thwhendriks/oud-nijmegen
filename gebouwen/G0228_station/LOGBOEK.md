@@ -2026,3 +2026,7 @@ plattegrond tekent hem, AB en DD niet.
 **Andere bestanden.** Nieuw: `hek.py` en `hekdeur.py`. `perron.py`: opening in vloer en perronmuur. `plein.py`: geen grond meer boven
 de bak en de tunnels, die sloot hem af. `materialen.py`: wandtegels en klinkers op de helling. `ijkpunten.py`, `over_scan.py`,
 `perron_scans.toml`: toets. `gebouw.toml`: maten en twee geijkte camera's.
+
+**Grootte.** De tunneltoegang telt ongeveer 38.800 unieke driehoeken, met een budget van 30.000: 21.100 voor de bak, de trappen en de
+tunnels, de rest voor het hek, de hekdeur en de ramen. Van het hek staan 264 vakken en 273 stijlen als instantie. Het webmodel telt nu
+278.976 driehoeken; na #33 waren het er 271.388. Dat is nog boven de grens van 200.000; op `main` waren het er 249.827.
