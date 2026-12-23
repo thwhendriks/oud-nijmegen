@@ -15,6 +15,9 @@ lm_min_px = 64
 # smeedwerk, roeden) krijgen het licht per hoekpunt, wat bij duizenden kleine vlakken scherper is.
 lm_min_opp_m2 = 0.02
 lm_min_breedte_m = 0.05
+# De perronzijde is ruim 280 m lang: rails, gootranden en ijzerwerk zouden elk een eigen kaart van 2048 vragen.
+lm_min_breedte_perron_m = 0.30
+lm_px_per_m_perron = 2.0           # grover dan de pleingevels: ver van het plein, en het zonlicht komt live
 samples_indirect = 112
 samples_direct = 48
 # Binnen komt bijna al het licht via weerkaatsingen: meer monsters, en daarna de denoiser van Blender
@@ -74,6 +77,7 @@ luifelrand = [1.0, 1.0]
 [tegel.coord]
 # Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters) of "patroon" (het verband).
 rib = "patroon"
+baksteen_schuin = "schuin"          # gevels die niet met de assen meelopen: de steen langs de gevel
 
 [uniek]
 # Materialen met een eigen indeling die niet herhaalt: de tegelvloer van de hal met biezen en loopsporen.

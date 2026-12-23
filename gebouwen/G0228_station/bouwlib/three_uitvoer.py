@@ -323,9 +323,12 @@ def verdeel(buiten, binnen, cfg, g):
         code = BETR_CODE.get(ob.get("betrouwbaarheid", "omgeving"), 3.0)
         at = me.attributes.new("_betr", "FLOAT", "POINT")
         at.data.foreach_set("value", np.full(len(me.vertices), code, dtype=np.float32))
+        if basis == "perronzijde":
+            me.attributes.new("_grof", "INT", "FACE").data.foreach_set("value", np.ones(len(me.polygons), dtype=np.int32))
         bm = bmesh.new()
         bm.from_mesh(me)
         namen = [m.name if m else "-" for m in me.materials]
+        smal = lc.get("lm_min_breedte_perron_m", lc["lm_min_breedte_m"]) if basis == "perronzijde" else lc["lm_min_breedte_m"]
         sleutels = {}
         for f in bm.faces:
             mat = namen[f.material_index]
@@ -335,7 +338,7 @@ def verdeel(buiten, binnen, cfg, g):
                 opp = f.calc_area()
                 lang = max((e.calc_length() for e in f.edges), default=0.0)
                 breed = opp / lang if lang > 0 else 0.0
-                soort = "lm" if (opp >= lc["lm_min_opp_m2"] and breed >= lc["lm_min_breedte_m"]) else "vc"
+                soort = "lm" if (opp >= lc["lm_min_opp_m2"] and breed >= smal) else "vc"
             sleutels.setdefault((zone, mat, soort), []).append(f.index)
         for sleutel, idx in sleutels.items():
             houd = set(idx)
@@ -480,7 +483,8 @@ PLAT = 0.7     # |nz| daarboven: vlak ligt (vloer, dakvlak plat): u = x, v = y
 
 def detail_uv(gr, coord):
     """UV-laag 'Detail' in meters, zoals de procedurele materialen hun patroon leggen: u = x + y, v = z
-    (gevels, ook schuine daken), of u = x, v = y (wat plat ligt). Voor 'patroon': het verband zelf."""
+    (gevels, ook schuine daken), of u = x, v = y (wat plat ligt). Voor 'patroon': het verband zelf. Voor 'schuin':
+    u langs de gevel, ook als die niet met de assen meeloopt (materialen._gevelcoord met schuin)."""
     me = gr["ob"].data
     n = len(me.loops)
     if n == 0:
@@ -506,7 +510,11 @@ def detail_uv(gr, coord):
     nz = np.repeat(np.abs(pn[:, 2]), tot)
     plat = nz > PLAT
     uv = np.empty((n, 2), dtype=np.float32)
-    uv[:, 0] = np.where(plat, pos[:, 0], pos[:, 0] + pos[:, 1])
+    langs = pos[:, 0] + pos[:, 1]
+    if coord == "schuin":
+        n_xy = np.repeat(pn[:, :2], tot, axis=0)
+        langs = pos[:, 1] * n_xy[:, 0] - pos[:, 0] * n_xy[:, 1]      # z x normaal
+    uv[:, 0] = np.where(plat, pos[:, 0], langs)
     uv[:, 1] = np.where(plat, pos[:, 1], pos[:, 2])
     laag.data.foreach_set("uv", uv.ravel())
 
@@ -545,11 +553,20 @@ def vlak_uv(gr, px):
     return px
 
 
-def lm_uv(gr, px_per_m, lo, hi):
-    """UV-laag 'LM' voor de lichtkaart; geeft de grootte van de kaart in pixels."""
+# materialen die vooral in lange stroken langs het spoor liggen (perron, spoorbed, kap, goten en kantstenen)
+LANG = ("perron", "ballast", "ballast_spoor", "kapdak", "zink", "hardsteen")
+
+
+def lm_uv(gr, px_per_m, lo, hi, genoeg=False, grof=1.0):
+    """UV-laag 'LM' voor de lichtkaart; geeft de grootte van de kaart in pixels. Met genoeg stopt het vergroten zodra
+    px_per_m gehaald is: stroken van honderden meters vullen een vierkante kaart nooit, hoe groot hij ook is. grof verkleint de
+    vlakken van de perronzijde (attribuut _grof): die delen hun kaart met de pleingevels, die hun scherpte houden."""
     ob = gr["ob"]
     me = ob.data
-    opp = sum(p.area for p in me.polygons)
+    deel = np.zeros(len(me.polygons), dtype=np.int32)
+    if grof < 1.0 and "_grof" in me.attributes:
+        me.attributes["_grof"].data.foreach_get("value", deel)
+    opp = sum(p.area * (grof * grof if d else 1.0) for p, d in zip(me.polygons, deel))
     px = _pow2(math.sqrt(opp / 0.55) * px_per_m, lo, hi)
     laag = me.uv_layers.get("LM") or me.uv_layers.new(name="LM")
     me.uv_layers.active = laag
@@ -558,6 +575,17 @@ def lm_uv(gr, px_per_m, lo, hi):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=marge, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    if deel.any():
+        bpy.ops.object.mode_set(mode="OBJECT")
+        laag = me.uv_layers["LM"]
+        uv = np.empty(len(me.loops) * 2, dtype=np.float32)
+        laag.data.foreach_get("uv", uv)
+        tot = np.empty(len(me.polygons), dtype=np.int32)
+        me.polygons.foreach_get("loop_total", tot)
+        uv[np.repeat(np.repeat(deel, tot) > 0, 2)] *= grof
+        laag.data.foreach_set("uv", uv)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
 
     def pak(marge):
         # AABB: elk eiland als rechthoek. CONCAVE zoekt de precieze vorm en deed daar bij kleine kaarten tot een
@@ -575,7 +603,7 @@ def lm_uv(gr, px_per_m, lo, hi):
     for _ in range(3):
         bpy.ops.object.mode_set(mode="OBJECT")
         dekking = _uv_dekking(ob.data)
-        if dekking >= 0.16 or px >= hi:
+        if dekking >= 0.16 or px >= hi or (genoeg and px * math.sqrt(dekking / opp) >= px_per_m):
             break
         px = min(hi, px * 2)
         marge = min(0.02, 3.0 / px)
@@ -1343,14 +1371,18 @@ def maak(g, a, hier):
             continue
         detail_uv(gr, coords.get(gr["mat"], "gevel"))
         if gr["soort"] == "lm":
-            vloer = gr["zone"] == "buiten" and gr["mat"] in ("kassei", "trottoir", "perron", "kapdak", "kapglas")
+            vloer = gr["zone"] == "buiten" and gr["mat"] in ("kassei", "trottoir", "perron", "kapdak", "kapglas", "ballast", "ballast_spoor")
             dicht = lc["lm_px_per_m_vloer_buiten"] if vloer else lc["lm_px_per_m_" + gr["zone"]]
             if gr["zone"] == "buiten" and gr["mat"] in ("kassei", "trottoir"):
                 dicht = lc.get("lm_px_per_m_plein", dicht)      # fijn genoeg voor de plassen
             if gr["mat"] in uniek:
                 vlak_uv(gr, 1024)
             else:
-                lm_uv(gr, dicht, lc["lm_min_px"], lc["lm_max_px"])
+                lm_uv(gr, dicht, lc["lm_min_px"], lc["lm_max_px"], genoeg=gr["zone"] == "buiten" and gr["mat"] in LANG,
+                      grof=min(1.0, lc.get("lm_px_per_m_perron", dicht) / dicht) if gr["zone"] == "buiten" else 1.0)
+    for gr in actief:
+        if "_grof" in gr["ob"].data.attributes:
+            gr["ob"].data.attributes.remove(gr["ob"].data.attributes["_grof"])
 
     def monsters(gr, soort):
         # binnen komt bijna al het licht via een of meer weerkaatsingen: meer monsters
@@ -1397,8 +1429,11 @@ def maak(g, a, hier):
             bakmat = mat
             if gr["mat"].startswith("lei_spits_") and "lei_spits" in bpy.data.materials:
                 bakmat = bpy.data.materials["lei_spits"]
+            # Schuine gevels: dezelfde steen als de andere gevels, alleen de richting verschilt (detail_uv).
+            if gr["mat"] == "baksteen_schuin" and "baksteen" in bpy.data.materials:
+                bakmat = bpy.data.materials["baksteen"]
             maat = tc["maat_m"].get(bakmat.name, tc["standaard_m"])
-            plat = gr["mat"] in ("kassei", "trottoir", "zink", "tegel", "perron")
+            plat = gr["mat"] in ("kassei", "trottoir", "zink", "tegel", "perron", "ballast", "ballast_spoor", "overpad")
             coord = coords.get(gr["mat"], "gevel")
             # Tegels veranderen zelden: bewaard in three/cache/tegels (niet in git), met als sleutel een hash
             # van de knopen van het materiaal en de bakinstellingen. THREE_TEGELS_OPNIEUW=1 bakt alles opnieuw.
