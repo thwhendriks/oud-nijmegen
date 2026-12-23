@@ -253,6 +253,32 @@ Sindsdien gewijzigd in de code van het interieur:
 - `interieur.controleer`: in de middelste strook geldt het dwarsdak van het risaliet.
 - Nieuwe standpunten `F33161` en `wijzerplaat`; nieuwe optie `--interieur --web`.
 
+## 23 december 2026 · Claude (Claude Code) · B1.6 vloer (issue 14)
+
+Het doorlopende dambord is vervangen door de indeling van HUA 959-3210. Alles zit in de shader
+(`vloerplan` in `bouwlib/interieur_afwerking.py`), er is geen geometrie bij gekomen.
+
+**Wat er ligt.** Een veld per beuk, langs elke zuilenrij een band met twee donkere biezen, een plaat om
+elke zuilvoet, een dwarsband met smallere platen voor de loketten, stroken langs de wanden, grote platen
+in de nissen en een eigen indeling in het portaal.
+
+**Telfout in het dossier.** De zijvelden hebben 29 rijen, niet 30. Pas in de overlay viel dat op: aan het
+plein ligt een rij grote platen en geen gewone. F33161 bevestigt het. Tot y 1,11 wisselen licht en
+donker daar per plaat, in de strook ervoor niet.
+
+**Verdeling van licht en donker.** Gemeten per plaat op de rechtgetrokken foto's. De lichte platen liggen
+in het noordveld voor 97 procent op de plek die het dambord voorspelt, in het middenveld voor 80 tot 84
+en in het zuidveld voor 83 procent. De biezen zijn donker en de platen ertussen licht.
+
+**Contrast.** Lichte platen zijn op F65730 1,2 tot 1,4 keer zo helder als hun buren, in het oude model
+1,74 keer. Beide tinten zijn daarop bijgesteld. Oude zwart-witplaten geven blauw te licht weer, dus in het
+echt kan het verschil groter zijn geweest.
+
+**Randen gedicht.** Aan het perron stopte de vloer 5 cm voor het nieuwe wandvlak. In de deurnissen lag nog
+het materiaal van de plint, nu de vloer.
+
+**Aannames (C).** De kleur van de stroken langs het perron en de kopwanden, en het dambord in het portaal.
+
 ## 20 december 2026 · ronde 8 · GPT-6 (Codex) · bestek en meubilair
 
 10.04–10.11 CET. Na fetch de eigen coderegels vastgelegd en de buitenbranch
