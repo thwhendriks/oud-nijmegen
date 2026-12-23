@@ -71,6 +71,15 @@ kapdak = [1.276, 1.5]
 trottoir = [1.8, 1.8]
 trottoirband = [2.9, 1.45]
 bandvoet = [2.9, 1.45]
+# Bestrating van het hoofdperron ([bouwdeel.perron.steen] in gebouw.toml). Het keperverband herhaalt zich in beide
+# richtingen om de twee steenlengtes (0,42 m), de andere soorten om een hele steen en twee rijen.
+perron_keper = [1.68, 1.68]
+perron_kei = [1.722, 1.722]
+perron_kei_recht = [1.722, 1.722]
+perron_goot_kei = [1.722, 1.62]
+perron_goot_strek = [1.68, 1.68]
+perron_tegel = [1.98, 1.938]
+perron_rollaag = [1.6, 1.76]
 zink = [1.95, 2.0]
 natuursteen = [1.6, 1.6]
 hardsteen = [1.6, 1.6]
@@ -90,6 +99,13 @@ kassei = "steen"
 trottoir = "steen"
 trottoirband = "steen"
 bandvoet = "steen"
+perron_keper = "steen"
+perron_kei = "steen"
+perron_kei_recht = "steen"
+perron_goot_kei = "steen"
+perron_goot_strek = "steen"
+perron_tegel = "steen"
+perron_rollaag = "steen"
 
 [uniek]
 # Materialen met een eigen indeling die niet herhaalt: de tegelvloer van de hal met biezen en loopsporen.

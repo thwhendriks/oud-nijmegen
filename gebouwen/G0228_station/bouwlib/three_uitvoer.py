@@ -1597,7 +1597,7 @@ def maak(g, a, hier):
             if gr["mat"].startswith("lei_spits_") and "lei_spits" in bpy.data.materials:
                 bakmat = bpy.data.materials["lei_spits"]
             maat = tc["maat_m"].get(bakmat.name, tc["standaard_m"])
-            plat = gr["mat"] in ("kassei", "trottoir", "trottoirband", "zink", "tegel", "perron")
+            plat = gr["mat"] in ("kassei", "trottoir", "trottoirband", "zink", "tegel", "perron") or gr["mat"].startswith("perron_")
             coord = coords.get(gr["mat"], "gevel")
             # Tegels veranderen zelden: bewaard in three/cache/tegels (niet in git), met als sleutel een hash
             # van de knopen van het materiaal en de bakinstellingen. THREE_TEGELS_OPNIEUW=1 bakt alles opnieuw.
