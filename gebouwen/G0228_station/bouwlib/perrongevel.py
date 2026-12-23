@@ -504,7 +504,7 @@ def _lichtboog(B, st, licht, dik, d, rand):
         n = max(3, round((t - k0) * (r + dik / 2) / 0.055))
         w, v = (b - a) / n, 0.004 / (r + dik / 2)
         for i in range(n):
-            stuk(DONKER, a + i * w + v, a + (i + 1) * w - v, r + 0.004, r + dik - 0.004, 0.004)
+            stuk("rollaag", a + i * w + v, a + (i + 1) * w - v, r + 0.004, r + dik - 0.004, 0.004)
 
 
 def _raam(B, st, licht, m, z0, glas_d):
