@@ -484,6 +484,25 @@ varianten staan uitsluitend lokaal onder referenties/_werk/int.
 De maatverantwoording alsnog toegevoegd.
 
 
+## 23 december 2026 · Claude (Claude Code) · B1.2 kopwanden (issue 10)
+
+- **Vier vakken in plaats van zes bogen.** Vijf lisenen op de zuilenrijen, ertussen vier vakken met een blinde boog, twee steenbanden,
+  een lijst en een nis. De hoogten komen van F65729 (noord) en F65730 (zuid); beide wanden geven dezelfde maten op 1 tot 4 cm.
+- **Twee vlakken.** 959-3210 tekent de muur beneden 0,42 à 0,44 m dik, 959-3211 boven 0,49 à 0,53 m. De bovenwand ligt dus gelijk met de lisenen.
+- **Deuren.** De zuidwand heeft er geen meer: de twee van het oude model hadden geen bron. De noordwand heeft de twee van 959-3210 en
+  een derde op y 8,95, die alleen op ZN36252 en HUA 152534 staat (uiterlijk 1913). Op F65729 (1895) hangen daar nog affiches.
+- **Zuiltjes en consoles.** Onder elke bundel van het gewelf een gestreept zuiltje op een console met een rol en een plat voetstuk.
+- **Geen gaanderij, hek of zuiltjes** meer langs de kopwanden (959-3211: alleen een lijst van 0,21 m).
+- **Gewelf aangepast (issue 13).** De bundels zijn nu drie pijlers op het zuiltje, met een kapiteel als dat van de zuilen, en in de
+  hoeken een bundel op een eigen console. Het gewelf rekende vanaf de schil in plaats van het wandvlak en stond 5 cm te ver naar buiten.
+- **Eerst fout, hersteld:** het zuiltje stond 12 cm te ver opzij en de hoekbundel leek op y 13,50 te horen. Beide kwamen doordat
+  een punt dat uit de wand steekt op een schuine foto verschuift. De randen zijn daarna op hun eigen diepte teruggerekend.
+- **Tekening tegen foto:** 959-3211 tekent de zuiltjes 3 tot 7 cm dichter bij het plein; het model volgt de foto's en 959-3210.
+- **Aannames:** hoekconsole aan het plein (C), deurbladen van de twee andere deuren (C), derde deur nog aanwezig in 1935-1939 (B).
+- **Driehoeken:** webversie 7.922 voor beide wanden (budget 8.000), vol model 13.066. De bundels van het gewelf tellen daar niet in mee.
+- **Voor andere taken:** opschriften en affiches (issue 25), schilderingen in de nissen (issue 11), donkerder steen en baksteen (issue 26).
+  De muurpijlers in de hoeken onder de gaanderij horen bij de gaanderij (issue 12).
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7.0 code van het plaatskaartenbureau opgesplitst (issue 16)
 
 `loketten()` in `interieur_bureau.py` was één functie van 145 regels. Die is nu verdeeld over de map
