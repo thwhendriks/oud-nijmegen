@@ -2671,11 +2671,11 @@ foto's 0,58 en 0,61 m geven. `perron_hoogte_m` is nu 0,60.
 |---|---|---|
 | Laagste band, onderkant | 1,61 m | 1,56 m |
 | Bovenste band, onderkant | 4,89 m | 4,85 m |
-| Kruin van de opening | 5,57 m | 5,59 m |
+| Kruin van de boog, buitenrand | 5,75 m | 5,59 m |
 | Voet van het fries | 6,16 m | 5,98 m |
 
-Banden en bogen kloppen dus met het blad; alleen het fries is lager gebouwd (WA27). Eerder stond hier dat ook de kruin lager lag; dat klopt niet. Het fries
-en de sierankers zijn 0,09 en 0,10 m mee omhoog gegaan. Doorsnede GH (959-3209) leek het perron 0,39 m boven het plein te tekenen, maar dat blad ligt
+De banden kloppen dus met het blad; boog en fries zijn ca. 0,16 m lager gebouwd (WA27). De tekst bij commit cfa7ac4 zegt dat ook de bogen met het blad
+kloppen; dat was een vergelijking van twee verschillende lijnen en is fout. Het model zelf volgt de foto's. Het fries en de sierankers zijn 0,09 en 0,10 m mee omhoog gegaan. Doorsnede GH (959-3209) leek het perron 0,39 m boven het plein te tekenen, maar dat blad ligt
 ruim 1 graad scheef. Rechtgezet geeft het ca. 0,70 m, net als de maatcijfers op 959-3202 en 959-3221 (+1,25). Het bewijs voor een lager perron is dus alleen de
 foto, en daarom is de hoogte B. De perronvloer zelf en de sporen horen bij hoofddeel C.
 
