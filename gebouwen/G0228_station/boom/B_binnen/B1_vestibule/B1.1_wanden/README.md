@@ -40,23 +40,29 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
 | Wanddikte lange gevel | ca. 0,64 m | 959-3210 (ca. 75 px) | A |
-| Wandvlak | y 0,745 aan het plein, y 14,91 aan het perron | 959-3210 | A |
-| Stam van de pijler, plein | 0,42 m breed, 0,235 m vóór het wandvlak | 959-3210 | A |
+| Wandvlak | y 0,72 aan het plein, y 14,91 aan het perron | 959-3210, F65729 | A |
+| Stam van de pijler, plein | 0,42 m breed, 0,225 m vóór het wandvlak (blad 0,24, foto 0,22) | 959-3210, F65729 | A |
+| Hoeken van de stam | schuine kant van 0,045 m, loopt tussen 0,70 en 0,44 m hoogte uit in een rechte hoek; voeg op 1,2 m | F65729 | B |
 | Stam van de pijler, perron | 0,40-0,42 m breed, 0,34 m vóór het wandvlak | 959-3210 | A |
-| Plint van de stam | 0,09 m rondom, tot 0,33 m hoog, afgeschuind tot 0,47 | 959-3210, F65729 | B |
+| Voetblok van de stam | één blok, 0,06 m rondom, tot 0,32 m hoog, afgeschuind tot 0,39 | F65729, 959-3210 | B |
+| Nis, van de wand naar het glas | haakse sprong van 0,11 m (plein) en 0,135 m (perron), dan een schuine kant naar het glas op 0,25-0,26 m | 959-3210, F65729 | A |
+| Hoek van de nis | schuine kant van 0,045 bij 0,05 m, ook om de boog; loopt ca. 0,2 m boven de tegellijst uit in een rechte hoek | 959-3210, F65729, F33161 | B |
+| Nis op gaanderijhoogte | plein 0,27 m diep, perron 0,30 m | 959-3211 | A |
+| Raam | stenen raamplaat met een schuine kant rond elk licht, voetje van 0,20 m boven de dorpel | F33161, F65729 | B |
+| Deur plein | kozijn 0,065 m achter het wandvlak, vleugels nog 0,03 m dieper; ruiten 0,234 m breed, helder, zonder lood | 959-3210; F65729, F33161 | A |
 | Stam op de gaanderij | 0,44 m breed, 0,10 m voor de wand | 959-3211 | B |
 | Opening tussen de pijlers | plein 1,49-1,68 m, perron 1,64-1,88 m | 959-3210 | A |
 | Assen van de openingen | plein 7,135, 10,22 en 13,32; perron 0, 3,29, 7,10, 10,20 en 13,30 | 959-3210 | A |
 | Achter het bureau | raam, deur, raam | 959-3210, 959-3206 | A |
 | Lichten | ramen twee, deuren drie met het middelste hoger; elk met een eigen boogje | 959-3205, 959-3206, F33161 | A |
-| Dorpel, tussendorpel, deurkroon plein | 1,00; 3,03-3,22; 3,17 | 959-3205, F65729 | B |
+| Dorpel, tussendorpel, deurkroon plein | 1,00; glas tot 2,985, donkere regel 3,09-3,20; 3,17 | 959-3205, F65729, F33161 | B |
 | Dorpel, tussendorpel, deurkroon perron | 1,10; 3,08-3,33; 3,31 | 959-3206 | B |
 | Boog boven de lage openingen, op het wandvlak | plein geboorte 4,92 en kruin 5,21; perron 5,07 en 5,49; straal ca. 1,35 m | F65729, F33161 (plein), 959-3206 (perron) | B |
-| Tegels en plint | 1,42 en 0,25 | F65729 | B |
+| Tegels en plint | 1,42 en 0,25; lijst en plint lopen de hoek om, de nis in | F65729, F33161 | B |
 | Donkere banden plein, onder de gaanderij | 2,20-2,38; 3,03-3,20; 3,78-3,97; 4,50-4,68 | F65729, 959-3205 | A |
 | Donkere banden perron, onder de gaanderij | 2,27-2,47; 3,14-3,34; 3,95-4,15; 4,67-4,87 | F65731, 959-3206 | A |
 | Donkere banden boven de gaanderij | plein 7,24; 8,15; 9,08; 9,97; perron 7,12; 8,07; 8,93; 9,78; 10,62 (onderkant) | 959-3205, 959-3206, F33161, F65730 | B |
-| Console plein | knop 3,20-3,62, voluut hart 3,98, dekplaat 4,90 | F65729 | B |
+| Console plein | 0,31 m breed; halve knop tegen de stam 3,19-3,64, voluut hart 3,95, dekplaat 4,90 | F65729 | B |
 | Console perron | 0,5 m hoger opgehangen: knop 3,75-4,17, voluut hart 4,50, dekplaat 4,80 | F65731 | B |
 | Voorboog | plein geboorte 4,95 en kruin 5,66; perron 5,10 en 5,88 | F65729, F65731 | B |
 | Boven de lage openingen | lichte boog met vijf donkere blokken | F33161, F65731 | B |
@@ -79,11 +85,11 @@ in plaats van vanaf het wandvlak.
 
 ## Het model nu
 
-- Code: `bouwlib/interieur_inrichting.py`: `nissen` (wandvlak, dagkanten, neggen, glas), `raamwerk`
-  (stijlen en boogjes), `pleindeur`, `console`, `voorboog`, `wandpijlers`, `langewand` (tegels, banden,
+- Code: `bouwlib/interieur_inrichting.py`: `nissen` (wandvlak, haakse sprong, neggen, glas), `raamwerk`
+  (stenen raamplaat met schuine kanten, voetjes en boogjes), `pleindeur`, `console`, `voorboog`, `wandpijlers`, `langewand` (tegels, banden,
   boogblokken) en `wandwerk`. Aangeroepen uit `bouwlib/interieur.py` (`wand`, `dozen`).
 - Maten in `interieur.toml` [wandpijlers], met [wandpijlers.plein] en [wandpijlers.perron].
-- 19.978 driehoeken voor beide wanden samen (budget 20.000).
+- 19.968 driehoeken voor beide wanden samen (budget 20.000).
 - Snede op 2,0 m boven de vloer: pijlers, stammen, dagkanten en openingen liggen binnen 0,05 m op 959-3210.
 - Wijkt nog af, hoort bij een ander onderdeel: de gaanderij ligt 1,1 m te hoog (B1.3), waardoor er boven
   de voorbogen te veel wand zit; de steen is lichter dan op de foto's (B1.12); de kopwanden sluiten bij
@@ -92,7 +98,10 @@ in plaats van vanaf het wandvlak.
 ## Interpretatie
 
 - De zuidelijke en de noordelijke helft van 959-3210 verschillen tot 0,05 m. Het model neemt het gemiddelde.
-- F65729 legt de pleinwand 0,1 tot 0,2 m dieper dan 959-3210. De tekening is aangehouden.
+- **Diepte van de pleinwand.** Eerder stond hier dat F65729 de wand 0,1 tot 0,2 m dieper legt dan 959-3210. Dat klopt
+  niet: de camera uit [camera] staat 0,4 graden te scheef. Met camera en wand samen opgelost geeft de foto y 0,70
+  (spreiding 0,015) en het blad 0,725. Het model staat op 0,72. Wat ontbrak was vooral het reliëf: de haakse sprong in
+  de nissen, de raamplaat en de schuine hoeken van de pijlers.
 - F33161 geeft op de pleinwand hoogten die 4 tot 6 procent lager uitkomen dan F65729. De voorgevel
   (959-3205) bevestigt F65729, dus daar komen de hoogten vandaan. F33161 is gebruikt voor de vormen.
 - **Uiterst zuidelijke opening aan het plein (x -13,3): een deur.** 959-3210 en 959-3203 tekenen een raam.
