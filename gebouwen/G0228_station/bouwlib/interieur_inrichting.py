@@ -1,10 +1,10 @@
 """Windvang, plaatsbewijzen en wachtkamer. Sierprofielen zijn invulling C."""
-from math import cos, sin, pi, radians
-from mathutils import Vector
+from math import cos, sin, pi
 from .geo import Stelsel
 from .interieur_bureau import windvang, loketten
 from .interieur_ramen import tweelicht, hek
 from .interieur_bogen import zuil, draai
+from mathutils import Vector
 
 
 def paneel(B, st, u, b, z, h, d=0, mat="eiken"):
@@ -182,7 +182,7 @@ def automaat(B, p, m):
 def lessenaar(B, p, m):
     """Schrijflessenaar bij het linker hoekloket (ZN36252 en HUA 152534). Het blad loopt af naar de schrijver,
     die naar het loket kijkt."""
-    z, hoek = p.z, radians(m["hoek_graden"])
+    z, hoek = p.z, m["hoek_graden"]*pi/180
     st = Stelsel((p.assen[0]+m["hart_vanaf_zuil_m"][0], p.na+m["hart_vanaf_zuil_m"][1], 0),
                  (-sin(hoek), -cos(hoek), 0))
     b, t = m["maat_m"][0]/2, m["maat_m"][1]/2

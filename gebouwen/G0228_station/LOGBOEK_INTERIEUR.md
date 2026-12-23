@@ -618,6 +618,31 @@ affiche van twee vellen voor loket 4 en negen papieren achter het glas.
 - 152 driehoeken in de kijker (was 1.092, budget 300) en 0,25 MB beeld (budget 1 MB). De kijker laadt die beelden niet:
   de papieren worden meegebakken. De tekst is daar niet leesbaar (bakproef), wel in de render.
 
+## 23 december 2026 · Claude (Claude Code) · B1.11 inrichting (issue 119)
+
+Uit 1935-1939 is geen foto van de hal gevonden. De meubels komen van foto's van 1913 of eerder; of ze er nog stonden is
+onbekend. Elk meubel heeft daarom een schakelaar `staat` in `interieur.toml`.
+
+- **Weegschaal en tafel:** nieuw, naast de achterste noordelijke zuil. Wat het issue een bank noemt, is het onderstel van de
+  weegschaal met een tafel ernaast. De maten zijn uit F65730 teruggerekend. In de overlay liggen de randen binnen ongeveer
+  4 fotopixels (1,3 cm). De lengte van de tafel (2,0 m) is een aanname: de foto houdt eerder op.
+- **Automaat:** nieuw, tegen de voorste noordelijke zuil, van ZN36252. In september 1939 stond er een kaartjesautomaat in
+  de hal; of die er zo uitzag is onbekend. Op F65730 en F65729 staat bij deze zuil niets, dus het model wijkt daar van
+  die twee foto's af.
+- **Lessenaar:** opnieuw gemeten op ZN36252 (0,53 x 0,50 m, ca. 50 graden gedraaid) en klaargezet, maar hij staat uit. Op
+  F65730 is de helft van zijn plek te zien en die is leeg.
+- **Banken langs de kopwanden weg:** daar is geen bron voor. F65730 en F65731 tonen de zuidwand op die plek vrij.
+- **Verwarmingskasten: weerlegd.** De arcering op 959-3210 is de gemetselde vensterbank buiten het glas. Op F33161 lopen de
+  tegels onder het raam door. De donkere kast daar staat naast het raam en is niet gebouwd.
+- **ZN36252 en HUA 152534 zijn dezelfde opname**, eenmaal gespiegeld afgedrukt. De foto is dus van 1913 of eerder.
+- **Eerst fout, weegschaal:** hij stond 0,28 m te ver van de camera. De overlay klopte, maar in de render verdween de schijf
+  achter de zuil, terwijl hij er op de foto voor zit, en de plank stak door de zuilvoet. De voet van de rechterpoot op de
+  vloer gaf de juiste afstand. Een overlay van lijnen laat zo'n dieptefout niet zien; een render wel.
+- **Eerst fout, automaat:** hij kwam bijna 3 m te ver naar het zuiden en te laag uit. De camera van ZN36252 legt de vloer 18 tot
+  47 px te hoog. De plek is daarna bepaald met de voet van de zuil en de noordwand als vaste punten. De camera zelf hoort
+  bij #116 en is niet gewijzigd.
+- Driehoeken: weegschaal 666, tafel 144, automaat 95 (lessenaar 265, staat uit).
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7 kap en kuif bijgesteld na overlays (issue 15)
 
 Op verzoek van de gebruiker zijn de randen van het hele bureau over F65730, F65731 en F65729 gelegd. Kast, loketten, hekken
@@ -666,28 +691,3 @@ Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
   en daar staat niets. Hij blijft dus weg.
 - **Hoekloketten:** beide zijn op een foto dicht te zien, rechts op F65730 en links op ZN36252.
 - De twee deuren in de zuidwand van het model komen van dezelfde vergissing. Dat hoort bij B1.2 en is daar gemeld.
-
-## 23 december 2026 · Claude (Claude Code) · B1.11 inrichting (issue 119)
-
-Uit 1935-1939 is geen foto van de hal gevonden. De meubels komen van foto's van 1913 of eerder; of ze er nog stonden is
-onbekend. Elk meubel heeft daarom een schakelaar `staat` in `interieur.toml`.
-
-- **Weegschaal en tafel:** nieuw, naast de achterste noordelijke zuil. Wat het issue een bank noemt, is het onderstel van de
-  weegschaal met een tafel ernaast. De maten zijn uit F65730 teruggerekend. In de overlay liggen de randen binnen ongeveer
-  4 fotopixels (1,3 cm). De lengte van de tafel (2,0 m) is een aanname: de foto houdt eerder op.
-- **Automaat:** nieuw, tegen de voorste noordelijke zuil, van ZN36252. In september 1939 stond er een kaartjesautomaat in
-  de hal; of die er zo uitzag is onbekend. Op F65730 en F65729 staat bij deze zuil niets, dus het model wijkt daar van
-  die twee foto's af.
-- **Lessenaar:** opnieuw gemeten op ZN36252 (0,53 x 0,50 m, ca. 50 graden gedraaid) en klaargezet, maar hij staat uit. Op
-  F65730 is de helft van zijn plek te zien en die is leeg.
-- **Banken langs de kopwanden weg:** daar is geen bron voor. F65730 en F65731 tonen de zuidwand op die plek vrij.
-- **Verwarmingskasten: weerlegd.** De arcering op 959-3210 is de gemetselde vensterbank buiten het glas. Op F33161 lopen de
-  tegels onder het raam door. De donkere kast daar staat naast het raam en is niet gebouwd.
-- **ZN36252 en HUA 152534 zijn dezelfde opname**, eenmaal gespiegeld afgedrukt. De foto is dus van 1913 of eerder.
-- **Eerst fout, weegschaal:** hij stond 0,28 m te ver van de camera. De overlay klopte, maar in de render verdween de schijf
-  achter de zuil, terwijl hij er op de foto voor zit, en de plank stak door de zuilvoet. De voet van de rechterpoot op de
-  vloer gaf de juiste afstand. Een overlay van lijnen laat zo'n dieptefout niet zien; een render wel.
-- **Eerst fout, automaat:** hij kwam bijna 3 m te ver naar het zuiden en te laag uit. De camera van ZN36252 legt de vloer 18 tot
-  47 px te hoog. De plek is daarna bepaald met de voet van de zuil en de noordwand als vaste punten. De camera zelf hoort
-  bij #116 en is niet gewijzigd.
-- Driehoeken: weegschaal 666, tafel 144, automaat 95 (lessenaar 265, staat uit).
