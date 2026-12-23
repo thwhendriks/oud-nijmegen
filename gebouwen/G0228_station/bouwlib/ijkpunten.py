@@ -68,7 +68,32 @@ def punten(D):
         P[f"{code}.nok_voor"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"] - 0.3 + ins, p["hoogte_nok_m"])
         P[f"{code}.nok_achter"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"] + p["diepte_m"] + 0.3 - ins, p["hoogte_nok_m"])
     P.update(_perronkap(D["perronzijde"]))
+    P.update(_tunnel(D["perronzijde"]))
     return P
+
+
+def _tunnel(p):
+    """Punten op de dekplaat van de tunneltoegang: overal de rand waar de afgeschuinde kant begint.
+
+    knik_perron, knik_gevel         muur tussen helling en trap, waar de plaat met de trap mee daalt
+    helling_perron                  begin van de helling, plaat onder de kolommen, bovenkant aan de kant van de helling
+    helling_binnen, helling_buiten  begin van de helling, kop van de plaat aan de gevelkant, onder de afgeschuinde kant
+    zijtrap_zuid, zijtrap_noord     koppen van die plaat naast de zijtrap, hoek aan de helling, onder de afgeschuinde kant
+    overdekking                     plaat onder de kolommen waar de overdekking begint, bovenkant
+    """
+    if "tunnel" not in p:
+        return {}
+    d, peil = p["tunnel"]["dekplaat"], p["peil_z_m"]
+    t, kolom, zuid, noord = d["schuin_m"], *d["stuk"][:3]
+    (x, h), (y0, y1) = next((q["lijn_m"][1], q["dwars_m"]) for q in d["stuk"] if len(q["lijn_m"]) == 4)
+    P = {"knik_perron": (x, y1 - t, h), "knik_gevel": (x, y0 + t, h)}
+    (xa, h), (xb, _) = kolom["lijn_m"]
+    P["helling_perron"], P["overdekking"] = (xa + t, kolom["dwars_m"][0] + t, h), (xb, kolom["dwars_m"][0] + t, h)
+    (xa, h), (xb, _) = zuid["lijn_m"]
+    y0, y1 = zuid["dwars_m"]
+    P.update(helling_binnen=(xa, y1, h - t), helling_buiten=(xa, y0, h - t), zijtrap_zuid=(xb, y1, h - t))
+    P["zijtrap_noord"] = (noord["lijn_m"][0][0], y1, h - t)
+    return {f"tunnel.{n}": (x, y, peil + z) for n, (x, y, z) in P.items()}
 
 
 def _perronkap(p):

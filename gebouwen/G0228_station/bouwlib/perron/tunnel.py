@@ -196,12 +196,11 @@ class Tunnel:
                 e, h = a1 - (s if i == len(platen) - 2 else 0), onder_dek - s
                 K.plaat([(a0, vloer(a0) - 0.1), (e, vloer(e) - 0.1), (e, h), (a0, h)], 0, 0.03, achter=False, rand=lambda p, q: abs(p[0] - q[0]) < 1e-9 and e == a1)
                 if s:
-                    K.vlak([(a0, h, 0.03), (e, h, 0.03), (e, onder_dek, 0.03 - s), (a0, onder_dek, 0.03 - s)])
+                    K.vlak([(a0, h, 0.03), (e, h, 0.03), (a1, onder_dek, 0.03 - s), (a0, onder_dek, 0.03 - s)])
                 if e < a1:
                     lo, cs = vloer(a1) - 0.1, 0.03 - s
-                    K.vlak([(e, lo, 0.03), (a1, lo, cs), (a1, h, cs), (e, h, 0.03)])
-                    K.vlak([(e, h, 0.03), (a1, h, cs), (e, onder_dek, cs)])
-                    K.vlak([(a1, lo, cs), (a1, lo, 0), (a1, h, 0), (a1, h, cs)])
+                    K.vlak([(e, lo, 0.03), (a1, lo, cs), (a1, onder_dek, cs), (e, h, 0.03)])
+                    K.vlak([(a1, lo, cs), (a1, lo, 0), (a1, onder_dek, 0), (a1, onder_dek, cs)])
                 if v and i < len(platen) - 2:
                     self.voeg(K, a1, vloer(a1) - 0.1, onder_dek, 0.03)
         for om in w.get("strook_m", []):                                 # de schuine plint langs een trap
@@ -213,17 +212,20 @@ class Tunnel:
 
     def voeg(self, K, a, b0, b1, c):
         """Donkere voeg, net achter het oppervlak."""
-        K.vlak([(a - 0.006, b0, c - 0.012), (a + 0.010, b0, c - 0.012), (a + 0.010, b1, c - 0.012), (a - 0.006, b1, c - 0.012)], "perronvoeg")
+        K.vlak([(a - 0.008, b0, c - 0.012), (a + 0.012, b0, c - 0.012), (a + 0.012, b1, c - 0.012), (a - 0.008, b1, c - 0.012)], "perronvoeg")
 
     def plint(self, K, blokken, vloer):
         """Hardstenen blokken met een afgeschuinde bovenkant; elk blok ligt recht, zodat de plint trapsgewijs daalt."""
         p = self.d["plint"]
         c, s = p["uit_m"], 0 if self.web else p["schuin_m"]
-        for i, (a0, a1, h) in enumerate(blokken):
-            grens = i + 1 < len(blokken) and abs(blokken[i + 1][0] - a1) < 1e-6
-            v = p["voeg_m"] if self.fijn and grens else 0
+        naast = lambda i, j: 0 <= j < len(blokken) and abs(blokken[max(i, j)][0] - blokken[min(i, j)][1]) < 1e-6
+        for i, (a0, a1, h) in enumerate(blokken):                        # de voeg gaat van het laagste blok af, dan sluit het hoge blok aan op de tegels
+            v = p["voeg_m"] if self.fijn else 0
+            grens = v and naast(i, i + 1)
+            b = a1 - (v if grens and blokken[i + 1][2] >= h else 0)
+            if v and naast(i, i - 1) and blokken[i - 1][2] > h:
+                a0 += v
             o0, o1 = (vloer(a) - p["diep_m"] for a in (a0, a1))
-            b = a1 - v
             K.vlak([(a0, o0, c), (b, o1, c), (b, h - s, c), (a0, h - s, c)])
             if s:
                 K.vlak([(a0, h - s, c), (b, h - s, c), (b, h, c - s), (a0, h, c - s)])
@@ -232,7 +234,7 @@ class Tunnel:
             K.vlak([(a0, q, r) for q, r in kop])
             kop = [(o1, c), *kop[1:-1], (o1, 0)]
             K.vlak([(b, q, r) for q, r in kop[::-1]])
-            if v:
+            if grens:
                 self.voeg(K, a1, o1, min(h, blokken[i + 1][2]) - s, c)
 
     def schuine_plint(self, K, omtrek):

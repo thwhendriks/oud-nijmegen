@@ -810,7 +810,7 @@ naam = "tunnel_DD"
 scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
 object = ["perronzijde.tunnel", "perronzijde.hek"]
 kijkt = "-x"
-doorsnede = -35.5
+doorsnede = -35.0
 nul = [0, -0.55]
 punten = [
   [28.42, 1.22, 6152.6, 2929.6], [28.42, 0, 6152.6, 3303.1], [28.04, 1.047, 6044.9, 2983.5], [28.77, 1.047, 6256.0, 2983.5],
@@ -823,7 +823,7 @@ naam = "tunnel_CC_kolom"
 scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
 object = ["perronzijde.tunnel", "perronzijde.hek"]
 kijkt = "-x"
-doorsnede = -38.96
+doorsnede = -37.7
 nul = [0, -0.55]
 punten = [
   [28.04, 1.047, 5793.3, 2038.8], [28.77, 1.047, 6006.9, 2038.8], [28.42, 2.34, 5897.8, 1642.7], [28.42, 1.22, 5900.1, 1983.8],
@@ -836,7 +836,7 @@ naam = "tunnel_CC_land"
 scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
 object = ["perronzijde.tunnel", "perronzijde.hek"]
 kijkt = "-x"
-doorsnede = -38.96
+doorsnede = -37.7
 nul = [0, -0.55]
 punten = [
   [24.1, 1.047, 5206.4, 2043.4], [23.7, 1.047, 5088.1, 2043.4], [23.9, 2.34, 5146.1, 1648.1], [23.9, 1.22, 5146.1, 1989.2],
@@ -849,7 +849,7 @@ naam = "tunnel_EE_kolom"
 scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
 object = ["perronzijde.tunnel", "perronzijde.hek"]
 kijkt = "-x"
-doorsnede = -32.4
+doorsnede = -30.2
 nul = [0, -0.55]
 punten = [
   [28.04, 1.047, 5786.4, 3911.8], [28.77, 1.047, 6000.8, 3910.2], [28.04, 0, 5787.9, 4230.8], [28.42, 1.22, 5896.3, 3856.8],
@@ -861,7 +861,7 @@ naam = "tunnel_EE_land"
 scan = "3_perrons-kappen-tunnels/HUA959-3219_blad4_tunnels-en-toegang.jpg"
 object = ["perronzijde.tunnel", "perronzijde.hek"]
 kijkt = "-x"
-doorsnede = -32.4
+doorsnede = -30.2
 nul = [0, -0.55]
 punten = [
   [23.7, 1.047, 5107.9, 3917.1], [24.1, 1.047, 5230.1, 3917.1], [24.1, 0, 5230.8, 4236.9], [23.9, 1.22, 5166.7, 3862.2],
@@ -873,9 +873,9 @@ naam = "tunnel_FF"
 scan = "3_perrons-kappen-tunnels/HUA959-3220_blad5_tunnels-en-toegang-doorsneden.jpg"
 object = ["perronzijde.tunnel", "perronzijde.hek"]
 kijkt = "-x"
-doorsnede = -26.5
+doorsnede = -26.67
 aanzicht = true
-snede = [-33.0, -26.5]
+snede = [-33.0, -26.67]
 nul = [0, -0.55]
 punten = [
   [28.77, 1.15, 2474.5, 2232.9], [28.42, 2.34, 2433.6, 2091.3], [28.42, 1.22, 2434.3, 2223.7], [24.08, 0.5, 1933.0, 2320.2],
@@ -889,9 +889,9 @@ naam = "tunnel_GG"
 scan = "3_perrons-kappen-tunnels/HUA959-3220_blad5_tunnels-en-toegang-doorsneden.jpg"
 object = ["perronzijde.tunnel", "perronzijde.hek"]
 kijkt = "-x"
-doorsnede = -19.6
+doorsnede = -20.16
 aanzicht = true
-snede = [-24.0, -19.6]
+snede = [-24.0, -20.16]
 nul = [0, -0.55]
 punten = [
   [24.07, 0, 2927.3, 2371.1], [28.07, 0, 3398.8, 2366.8], [23.9, 2.34, 2910.0, 2085.2], [28.42, 2.34, 3438.7, 2085.2],

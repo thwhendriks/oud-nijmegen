@@ -1608,14 +1608,14 @@ langs = "x"
 op_m = 28.07
 kant = -1
 vloer = "helling"
-platen_m = [-41.291, -38.66, -36.70, -34.77]
+platen_m = [-41.291, -38.66, -36.70, -34.745]
 plint_m = [
-  [-34.77, -33.10, 0.595], [-33.10, -31.40, 0.410], [-31.40, -29.80, 0.225], [-29.80, -28.14, 0.070], [-28.14, -26.64, -0.130],
+  [-34.745, -33.10, 0.595], [-33.10, -31.40, 0.410], [-31.40, -29.80, 0.225], [-29.80, -28.14, 0.070], [-28.14, -26.64, -0.130],
   [-26.64, -24.70, -0.130], [-24.70, -23.10, -0.200], [-23.10, -21.50, -0.420], [-21.50, -19.85, -0.610], [-19.85, -18.22, -0.755],
   [-18.22, -16.64, -0.940], [-16.64, -14.70, -1.175], [-14.70, -12.97, -1.405], [-12.97, -11.27, -1.405], [-11.27, -9.37, -1.405],
   [-9.37, -7.02, -1.670], [-7.02, -4.64, -1.945], [-4.64, -2.96, -2.235], [-2.96, -0.50, -2.440],
 ]
-velden_m = [[-34.77, -25.255, 1.047], [-24.745, -15.15, 1.047], [-14.85, -7.45, 0.535], [-7.14, -5.255, 1.047], [-4.745, -0.92, 1.047], [-0.60, -0.50, 1.047]]
+velden_m = [[-34.745, -25.255, 1.047], [-24.745, -15.15, 1.047], [-14.85, -7.45, 0.535], [-7.14, -5.255, 1.047], [-4.745, -0.92, 1.047], [-0.60, -0.50, 1.047]]
 pilaster = [
   { soort = "blok", m = [-25.255, -24.745], boven = 1.047 },
   { soort = "vlak", m = [-15.15, -14.85], boven = 0.535, kap_m = [0.535, 0.305] },
@@ -1848,14 +1848,16 @@ steun_dik_m = 0.007
 rozet_m = 0.032
 stijltje_m = 0.010                 # straal
 
-# Leuningen langs de trappen: [x, y, bovenkant]. Ze sluiten aan op de leuning van het hek (3220 LL en FF, 3219 BA, HUA 154648).
+# Leuningen langs de trappen: [x, y, bovenkant]. Hoogte: 3220 LL en FF. Afstand tot de muur: op de plattegrond van 3219
+# liggen ze 0,15-0,16 m (trap) en 0,10 m (zijtrap) buiten de rand van de dekplaat; F65728 en HUA 154648 bevestigen dat bij de trap.
 # stijlen_m: stijltjes tussen de leuning en de zijkant van de dekplaat, waar plaat_m ligt.
 [[bouwdeel.tunnel.leuning.lijn]]   # trap, langs de muur tussen helling en trap
 punten_m = [
-  [-7.44, 23.10, 2.34], [-7.20, 23.10, 2.34], [-7.08, 23.10, 2.33], [-6.96, 23.1, 2.27], [-6.82, 23.1, 2.07],
-  [-6.71, 23.1, 1.89], [-6.57, 23.1, 1.735], [-6.45, 23.1, 1.645], [-4.3, 23.1, 0.395], [-4.15, 23.1, 0.365],
-  [-2.61, 23.1, 0.365], [-2.46, 23.1, 0.3], [0.24, 23.1, -1.178], [0.37, 23.1, -1.275], [0.45, 23.1, -1.41],
-  [0.49, 23.1, -1.57], [0.5, 23.1, -1.9],
+  [-7.27, 23.24, 2.34], [-7.27, 23.195, 2.34], [-7.255, 23.118, 2.34], [-7.211, 23.054, 2.34],
+  [-7.147, 23.01, 2.34], [-7.07, 22.995, 2.328], [-6.96, 22.995, 2.27], [-6.82, 22.995, 2.07],
+  [-6.71, 22.995, 1.89], [-6.57, 22.995, 1.735], [-6.45, 22.995, 1.645], [-4.3, 22.995, 0.395],
+  [-4.15, 22.995, 0.365], [-2.61, 22.995, 0.365], [-2.46, 22.995, 0.3], [0.24, 22.995, -1.178],
+  [0.37, 22.995, -1.275], [0.45, 22.995, -1.41], [0.49, 22.995, -1.57], [0.5, 22.995, -1.9],
 ]
 wand_y_m = 23.19
 steunen_m = [-5.30, -4.41, -4.02, -2.81, -2.37, -1.50, -0.64, 0.195]        # 3220 LL
@@ -1864,24 +1866,25 @@ plaat_m = 23.16
 
 [[bouwdeel.tunnel.leuning.lijn]]   # trap, landkant: begint aan het einde van het hek en draait om de eindstijl
 punten_m = [
-  [-7.05, 18.83, 2.34], [-7.22, 18.83, 2.34], [-7.32, 18.86, 2.34], [-7.37, 18.95, 2.34], [-7.32, 19.04, 2.34],
-  [-7.22, 19.08, 2.34], [-7.08, 19.08, 2.33], [-6.96, 19.08, 2.27], [-6.82, 19.08, 2.07], [-6.71, 19.08, 1.89],
-  [-6.57, 19.08, 1.735], [-6.45, 19.08, 1.645], [-4.3, 19.08, 0.395], [-4.15, 19.08, 0.365], [-2.61, 19.08, 0.365],
-  [-2.46, 19.08, 0.3], [0.24, 19.08, -1.178], [0.37, 19.08, -1.275], [0.45, 19.08, -1.41], [0.49, 19.08, -1.57],
-  [0.5, 19.08, -1.9],
+  [-6.95, 18.83, 2.34], [-7.039, 18.854, 2.34], [-7.104, 18.919, 2.34], [-7.128, 19.008, 2.34],
+  [-7.104, 19.096, 2.34], [-7.039, 19.161, 2.315], [-6.95, 19.185, 2.265], [-6.82, 19.185, 2.07],
+  [-6.71, 19.185, 1.89], [-6.57, 19.185, 1.735], [-6.45, 19.185, 1.645], [-4.3, 19.185, 0.395],
+  [-4.15, 19.185, 0.365], [-2.61, 19.185, 0.365], [-2.46, 19.185, 0.3], [0.24, 19.185, -1.178],
+  [0.37, 19.185, -1.275], [0.45, 19.185, -1.41], [0.49, 19.185, -1.57], [0.5, 19.185, -1.9],
 ]
 wand_y_m = 18.99
 steunen_m = [-5.30, -4.41, -4.02, -2.81, -2.37, -1.50, -0.64, 0.195]
-stijlen_m = [-7.06, -6.75, -6.42, -6.06]
+stijlen_m = [-6.75, -6.42, -6.06]
 plaat_m = 19.03
-eindstijl_m = [-7.30, 19.05]
+eindstijl_m = [-7.08, 19.12]                # de stijl onder de bocht: HUA 154648
 
 [[bouwdeel.tunnel.leuning.lijn]]   # zijtrap (3220 FF), zuid
 punten_m = [
-  [-28.35, 21.33, 2.34], [-28.34, 21.25, 2.34], [-28.29, 21.20, 2.34], [-28.215, 21.18, 2.34], [-28.14, 21.20, 2.34],
-  [-28.09, 21.25, 2.34], [-28.08, 21.36, 2.335], [-28.08, 21.41, 2.305], [-28.08, 21.49, 2.25], [-28.08, 21.56, 2.15], [-28.08, 21.61, 2.04],
-  [-28.08, 21.68, 1.92], [-28.08, 21.78, 1.81], [-28.08, 21.88, 1.725], [-28.08, 23.92, 0.58], [-28.08, 23.97, 0.535],
-  [-28.08, 23.985, 0.475],
+  [-28.35, 21.33, 2.34], [-28.33, 21.254, 2.34], [-28.274, 21.198, 2.34], [-28.198, 21.177, 2.34],
+  [-28.121, 21.198, 2.34], [-28.065, 21.254, 2.34], [-28.045, 21.36, 2.335], [-28.045, 21.41, 2.305],
+  [-28.045, 21.49, 2.25], [-28.045, 21.56, 2.15], [-28.045, 21.61, 2.04], [-28.045, 21.68, 1.92],
+  [-28.045, 21.78, 1.81], [-28.045, 21.88, 1.725], [-28.045, 23.92, 0.58], [-28.045, 23.97, 0.535],
+  [-28.045, 23.985, 0.475],
 ]
 wand_x_m = -28.166
 steunen_m = [22.98, 23.62]
@@ -1890,10 +1893,11 @@ plaat_m = -28.14
 
 [[bouwdeel.tunnel.leuning.lijn]]   # zijtrap, noord
 punten_m = [
-  [-24.98, 21.33, 2.34], [-24.99, 21.25, 2.34], [-25.04, 21.20, 2.34], [-25.115, 21.18, 2.34], [-25.19, 21.20, 2.34],
-  [-25.24, 21.25, 2.34], [-25.25, 21.36, 2.335], [-25.25, 21.41, 2.305], [-25.25, 21.49, 2.25], [-25.25, 21.56, 2.15], [-25.25, 21.61, 2.04],
-  [-25.25, 21.68, 1.92], [-25.25, 21.78, 1.81], [-25.25, 21.88, 1.725], [-25.25, 23.92, 0.58], [-25.25, 23.97, 0.535],
-  [-25.25, 23.985, 0.475],
+  [-24.98, 21.33, 2.34], [-25.001, 21.251, 2.34], [-25.059, 21.194, 2.34], [-25.138, 21.172, 2.34],
+  [-25.216, 21.194, 2.34], [-25.274, 21.251, 2.34], [-25.295, 21.36, 2.335], [-25.295, 21.41, 2.305],
+  [-25.295, 21.49, 2.25], [-25.295, 21.56, 2.15], [-25.295, 21.61, 2.04], [-25.295, 21.68, 1.92],
+  [-25.295, 21.78, 1.81], [-25.295, 21.88, 1.725], [-25.295, 23.92, 0.58], [-25.295, 23.97, 0.535],
+  [-25.295, 23.985, 0.475],
 ]
 wand_x_m = -25.166
 steunen_m = [22.98, 23.62]
@@ -1942,7 +1946,7 @@ begin = "schoor"
 eind = "leuning"
 
 [[bouwdeel.tunnel.hek.lijn]]       # om de trap en de open bak van de tunnel
-punten_m = [[-7.27, 23.24], [-7.27, 28.42], [4.67, 28.42], [4.67, 18.83], [-7.05, 18.83]]
+punten_m = [[-7.27, 23.24], [-7.27, 28.42], [4.67, 28.42], [4.67, 18.83], [-6.95, 18.83]]
 vakken = [15, 6, 28, 28, 34]
 kolom_x_m = [-5.0]
 begin = "leuning"
@@ -3572,34 +3576,37 @@ ijkpunten = [
 [[standpunt]]
 naam = "HUA154648"
 foto = "HUAbeeldbank-154648"
-opmerking = "Hal onder de hoge kap, naar het noorden, 1918-1923. IJkpunten: het oor van de knie bij de trekstang (gevelkant) en de bovenkant van het kapiteel (rij 1) op vier spanten, kruisingen van de ruitroeden in twee vakken van de lichtband, en het meest westelijke venster van de eindmuur. De eindmuur legt vast in welk vak de camera staat: 1,36 m boven het perron."
+opmerking = "Hal onder de hoge kap, naar het noorden, 1918-1923. IJkpunten: het oor van de knie bij de trekstang (gevelkant) en de bovenkant van het kapiteel (rij 1) op vier spanten, kruisingen van de ruitroeden in twee vakken van de lichtband, en het meest westelijke venster van de eindmuur. De eindmuur legt vast in welk vak de camera staat. Sinds #34 ook de knik in de dekplaat naast de trap: de camera staat 1,26 m boven het perron."
 beeld_px = [1691, 1179]
-positie_m = [-17.42, 18.69, 2.05]
-kijk_graden = [7.82, 1.36, 0.31]
-brandpunt_mm = 57.19
+positie_m = [-17.66, 18.61, 1.96]
+kijk_graden = [7.90, 1.50, 0.26]
+brandpunt_mm = 57.58
 ijkpunten = [
   [1469.1, 44.1, "kap.oor_5"], [1392.3, 232.3, "kap.oor_15"], [1350.0, 332.7, "kap.oor_25"], [1322.7, 393.6, "kap.oor_35"],
   [429.0, 501.5, "kap.kapiteel_15"], [607.5, 533.0, "kap.kapiteel_25"], [720.5, 557.5, "kap.kapiteel_35"], [797.5, 573.0, "kap.kapiteel_45"],
   [54.6, 112.5, "kap.ruit_-5_4_9_1"], [9.6, 91.4, "kap.ruit_-5_4_5_1"], [53.3, 211.3, "kap.ruit_-5_4_9_5"],
   [182.6, 171.8, "kap.ruit_5_1_9_1"], [145.9, 293.0, "kap.ruit_5_1_5_7"], [268.3, 211.0, "kap.ruit_5_2_9_1"], [205.8, 313.5, "kap.ruit_5_2_1_7"],
   [921.4, 546.1, "kap.eindvenster_1"],
+  [315.0, 872.4, "tunnel.knik_perron"], [429.2, 873.2, "tunnel.knik_gevel"],
 ]
 
 [[standpunt]]
 naam = "F65728"
 foto = "F65728"
-opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de rand van de kast op x -45, twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px) en, sinds #31, zeven punten en elf randen van de kolommen op x -45, -35 en -25 (gemiddeld 2,4 px, hoogstens 6,6). De punten in de hal liggen er gemiddeld 8,5 px naast."
+opmerking = "Hal onder de hoge kap in 1894, naar het noorden, vanaf de zuidelijke kopgevel (RAN F65728). IJkpunten op de spanten -35, -25 en -15: het oor, de voet op de console en het eind van de hangstangen; het verre eind op de vensters van de eindmuur. Voor de spoorkant tellen mee: de rand van de kast op x -45, twaalf randen van de trekstangen en tussenstangen van de lage kap (hoogstens 5 px) en, sinds #31, zeven punten en elf randen van de kolommen op x -45, -35 en -25 (gemiddeld 2,4 px, hoogstens 6,6). Sinds #34 tellen ook zes punten op de dekplaat van de tunneltoegang mee (hoogstens 9 px); alle punten samen liggen er gemiddeld 8,4 px naast (0,02-0,18 m)."
 beeld_px = [3204, 2268]
-positie_m = [-56.980, 27.757, 2.160]
-kijk_graden = [-16.691, 1.235, 0.380]
-brandpunt_mm = 43.23
-verschuiving = [0.0017, -0.0010]
+positie_m = [-57.03, 27.74, 2.14]
+kijk_graden = [-15.39, 2.25, 0.44]
+brandpunt_mm = 43.52
+verschuiving = [0.0285, -0.0208]
 ijkpunten = [
   [2297, 431, "kap.pen_-35"], [1771, 654, "kap.pen_-25"], [1476, 775, "kap.pen_-15"],
   [470, 300, "kap.penw_-35"], [455, 583, "kap.penw_-25"], [452, 735, "kap.penw_-15"],
   [2372, 693, "kap.voet_-35"], [1823, 844, "kap.voet_-25"],
   [2068, 413, "kap.hang3_-35"], [1663, 391, "kap.hang5_-35"], [1601, 644, "kap.hang3_-25"],
   [488.8, 1113.0, "kap.eindvenster_1"], [707.5, 1117.0, "kap.eindvenster_3"], [813.3, 1119.5, "kap.eindvenster_4"],
+  [350.5, 1593.8, "tunnel.helling_perron"], [408.0, 1358.0, "tunnel.overdekking"], [1342.5, 1583.8, "tunnel.helling_binnen"],
+  [1433.8, 1588.8, "tunnel.helling_buiten"], [948.6, 1421.9, "tunnel.zijtrap_zuid"], [904.6, 1404.9, "tunnel.zijtrap_noord"],
 ]
 
 [[standpunt]]
