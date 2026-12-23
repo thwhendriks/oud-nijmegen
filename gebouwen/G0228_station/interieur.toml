@@ -115,6 +115,8 @@ inzet_m = 1.50
 # standpunt van F65733, voor wie het beeld wil natrekken; interieur.py gebruikt nog een geschat standpunt
 camera_f65733 = { x_m = -13.888, y_m = 0.942, oog_m = 8.046, richting = 32.425, helling = -0.634, rol = -0.741, lens_mm = 23.89, verschuiving = [-0.0040, 0.2691], beeld_px = [3156, 2520] }
 # F33161 opnieuw opgelost met de klok en de hoge vensters van 959-3205 als vaste punten; restfout 10 van 2600 pixels
+# Let op: die vaste punten zijn ca. 0,28 m te laag ingemeten (nul op y 3994 in plaats van 4010). Met de juiste nul komt het gewelf op
+# F33161 ca. 0,4 m hoger uit. De hoogten hieronder komen daarom vooral van F65729 en ZN36252, die elkaar bevestigen. Marge ca. 0,2 m, B.
 camera_f33161 = { x_m = -6.462, y_m = 11.736, oog_m = 1.416, richting = -78.461, helling = 1.864, rol = 0.030, lens_mm = 31.61, verschuiving = [0.0094, 0.2365], beeld_px = [2600, 2820] }
 
 # Onderkant van gordel en diagonaal: [hart, halve breedte, stijging, macht], h = hart + stijging * (1 - (r / halve breedte)^macht)^(1/macht),
