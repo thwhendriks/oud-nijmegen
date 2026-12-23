@@ -296,7 +296,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
         # Daglicht door de buitendeuren in het tochtportaal: op F65729 en F33161 is het achter het glas lichter dan ervoor.
         midden = sum(p.assen)/2
         for x in (-3.4, 0, 3.4):
-            lamp = licht((midden+x, p.v+1.5, p.z+3.1), (0, -.35, -1), 600, 1.4, koel)
+            lamp = licht((midden+x, p.v+1.3, p.z+2.88), (0, 0, -1), 110, 1.4, koel)
             lamp.visible_transmission = lamp.visible_glossy = False
         licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1.6), (0, 1, -.36), 348, 3, koel)
         licht((p.wl+1.04, p.wv+1.23, p.wz+2.55), (1, .84, -.04), 250, 3)

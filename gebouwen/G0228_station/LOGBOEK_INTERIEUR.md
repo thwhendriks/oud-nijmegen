@@ -655,10 +655,13 @@ en papieren vielen al goed. Bij de kap en de kuif bleek verbetering mogelijk.
 
 De gebruiker wees op het bovenlicht van de schuine kant (F65731) en vroeg om nauwkeuriger details en realistischer glas.
 
-- **Koppen:** elk licht heeft een geschulpte kop: schouder, boogje, schouder. De schulp zit in een plank voor het rechte glas.
-  Dat verklaart waarom F65731 hem toont en F65729 en F33161 niet. In de vorige ronde was dit een open vraag.
-- **Zuiltjes:** omtrek per beeldrij gemeten tegen het heldere glas van F65729. De kop loopt zonder naad door in de plank, zoals
-  de gebruiker opmerkte, en gaat vloeiend over van plat naar de ronde hals.
+- **Uitgesneden stijlen en boogjes:** dezelfde als bij het plaatskaartenbureau, met dezelfde bouwstenen en hetzelfde hout. De
+  gebruiker zag die overeenkomst. De hoogten zijn in het portaal gemeten (F65729 en F65731).
+- **Meer van het bureau:** ook de roede met een neus, de opgelegde panelen, de afschuining van de hoekstijlen en de trede onder de
+  tandjes. Elk onderdeel is eerst in het portaal teruggezocht. De stenen plint en de deurkruk van het bureau zijn er niet gevonden.
+- **Eerst fout:** in deze ronde stonden er eerst gedraaide zuiltjes onder een geschulpte plank. Het silhouet op F65729 klopte ook
+  daarmee, maar de voorkant is vlak. In de vorige ronde ontbraken de boogjes helemaal.
+- **Plafond:** balkjes haaks op de gevel, gemeten uit lichte strepen in de bovenlichten van F33161.
 - **Eerst fout, in de kroon:** onderkant op 3,00 m (is 2,91), kantelen 8,5 cm dik (ca. 2 cm), opening 4 cm (5,6 cm) en 2,5
   tandje per kanteel (twee). Opnieuw afgelezen uit de schuine kant en het zijfront, recht uit de foto gevouwen.
 - **Glas:** helder getrokken glas in plaats van mat glas. Bijna vlak, want op F65731 weerspiegelt een rechte lijn recht. In
@@ -667,8 +670,9 @@ De gebruiker wees op het bovenlicht van de schuine kant (F65731) en vroeg om nau
   gladde rondingen voor het portaal). De lichtkappen van het plaatskaartenbureau gebruiken hetzelfde glas; die zijn nu ook helder.
 - **Gezocht:** geen scherpere foto van het portaal gevonden. Het plaatskaartenbureau op F65730 heeft hetzelfde timmerwerk
   scherper in beeld. De zoektocht staat in het dossier.
-- **Nog niet goed:** de zijwaartse verschuiving op F65729 blijft (19 tot 60 px).
-- 32.508 driehoeken (was 12.120). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+- **Nog niet goed:** op F65729 staan de lichten 8 tot 22 px (6 tot 10 cm) verder naar rechts dan in het model. De 19 tot 60 px uit
+  de vorige ronde kwam voor ruim de helft door de camera van die foto, die ongeveer 0,4 graden te scheef staat.
+- 29.048 driehoeken (was 12.120). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 ## 22 december 2026 · Claude (Claude Code) · B1.7 foto's leidend (issue 15)
 

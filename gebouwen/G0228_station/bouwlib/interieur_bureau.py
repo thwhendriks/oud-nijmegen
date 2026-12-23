@@ -1,14 +1,14 @@
 """De driedelige tochtpui op HUA 959-3210, en de aanroep van het plaatskaartenbureau."""
-from math import atan2, cos, pi, sin
-
 from mathutils import Vector
 
 from .geo import Stelsel
+from .plaatskaartenbureau.kast import HOUT, OP, boogkop, paneel, profiel, strook
 
 
 def windvang(B, p):
-    """Tochtportaal: vaste vakken en dubbele deuren met kolonnetten, onder een gekanteelde kroon.
+    """Tochtportaal: vaste vakken en dubbele deuren, onder een gekanteelde kroon.
 
+    Stijlen, boogjes, roeden, panelen en hout zijn die van het plaatskaartenbureau: op F65731 is het hetzelfde timmerwerk.
     De stijlen staan op 959-3210, de hoogten komen van F65729, F33161 en F65731.
     Een punt ligt op afstand t langs een lijn, d meter naar de hal toe.
     """
@@ -55,70 +55,65 @@ def windvang(B, p):
                 for i, l in enumerate(self.l):
                     B.vlak(mat, [self.p(i, l, h0, d0), self.p(i, 0, h0, d0), self.p(i, 0, h1, d1), self.p(i, l, h1, d1)])
 
-        def hoek(self, k, half, d0, d, h):
-            """Hoekstijl om punt k, met de twee kanten evenwijdig aan de vakken."""
+        def hoek(self, k, half, d0, d, reeks):
+            """Hoekstijl om punt k, met de twee kanten evenwijdig aan de vakken en afgeschuinde randen naast het glas."""
             i, j = k-1, k
             li = self.l[i]
-            rond = [self.p(i, li-half, 0, d), self.p(i, li, 0, d), self.p(j, half, 0, d),
-                    self.p(j, half, 0, d0), self.p(i, li, 0, d0), self.p(i, li-half, 0, d0)]
-            for m, n in zip(rond, rond[1:]+rond[:1]):
-                B.vlak("eiken", [n, m, (m[0], m[1], vloer+h), (n[0], n[1], vloer+h)])
+            rond = [[self.p(i, li-half, h, d-c), self.p(i, li-half+c, h, d), self.p(i, li, h, d), self.p(j, half-c, h, d),
+                     self.p(j, half, h, d-c), self.p(j, half, h, d0), self.p(i, li, h, d0), self.p(i, li-half, h, d0)]
+                    for h, c in reeks]
+            for (r, s), (c0, c1) in zip(zip(rond, rond[1:]), zip([c for _, c in reeks], [c for _, c in reeks][1:])):
+                for m in range(8):
+                    n = (m+1) % 8
+                    hoeken = [(r[n], c0), (r[m], 1), (s[m], 1), (s[n], c1)] if m in (0, 3) else [(q, 1) for q in (r[n], r[m], s[m], s[n])]
+                    houd = [q for q in range(4) if hoeken[q][1]]
+                    if m not in (0, 3) or c0 or c1:
+                        strook(B, HOUT, [hoeken[q][0] for q in houd], [OP[q] for q in houd])
 
-    def kolonnet(lijn, i, t, h0, h1, kop=True):
-        """Gedraaid zuiltje voor de stijl. Met kop: hals, vaasje en ring; daaronder een schacht met een voet.
+    class Raam:
+        """Een zijde van het portaal zoals het plaatskaartenbureau hem verwacht: u loopt naar rechts, gezien uit de hal."""
 
-        De hals begint onder de kop, die uit de plank erboven is gesneden (zie schulp).
+        def __init__(self, lijn, i):
+            self.lijn, self.i = lijn, i
+
+        def p(self, u, h, d):
+            return self.lijn.p(self.i, -u, h, d)
+
+    voetreeks = [(0, 0, 0)]+g["uitsnede_voet_m"]
+    kopreeks, om_roede = g["uitsnede_kop_m"], g["uitsnede_roede_m"]
+    d0, d1 = g["uitsnede_d_m"]
+    laag0, laag1, hoog0, hoog1 = g["paneelstop_m"]
+    schuin = g["afschuining_m"]
+    paneelreeks = [(0, 0, 0), (laag0, 0, 0), (laag1, schuin, 0), (hoog0, schuin, 0), (hoog1, 0, 0), (glas0, 0, 0)]
+    schuin, laag0, laag1, hoog0, hoog1 = g["stijlrand_m"]
+    postreeks = [(0, 0, 0), (laag0, 0, 0), (laag1, schuin, 0), (hoog0, schuin, 0), (hoog1, 0, 0), (voet+.01, 0, 0)]
+
+    def uitgesneden(lijn, i, a, e, reeks, zijden, d0=d0, d1=d1):
+        """Stijl met de uitsnede van het plaatskaartenbureau, aan de kant van elk licht.
+
+        reeks = [(hoogte, afschuining, inkeping)] van onder naar boven; zijden = waar een licht aan grenst.
+        De achterkant blijft recht: op F65729 heeft elk licht één rechte en één uitgesneden kant.
         """
-        x, yy, _ = lijn.p(i, t, 0, g["kolonnet_d_m"])
-        a = atan2(lijn.n[i].y, lijn.n[i].x)
-        r = g["schacht_m"]
-        boven = g["kolonnet_kop_m"] if kop else g["kolonnet_kort_m"]
-        delen = [(h0+m, r+u) for m, u in g["kolonnet_voet_m"]]+[(h1-m, r+u) for m, u in reversed(boven)]
-        for (ha, ra), (hb, rb) in zip(delen, delen[1:]):
-            B.ring("lijst", x, yy, ra, vloer+ha, rb, vloer+hb, 5, a-1.6, a+1.6)
-
-    def schulp(lijn, i, t0, t1, ramen, assen, laag, hoog):
-        """Plank voor het rechte glas langs, met de koppen van de zuiltjes uit hetzelfde hout (F65731).
-
-        Boven elk licht twee schouders en een boogje; de rand daarvan loopt zonder naad door langs de hals.
-        """
-        half, pijl, schouder = g["schulp_m"]
-        d0, d1 = .008, g["plank_d_m"]
-        rand = [(t0, laag)]
-        for a, e in ramen:
-            m = (a+e)/2
-            links = [(a+(m-half-a)*k/3, laag+schouder*sin(pi*k/3)) for k in range(4)]
-            rand += links+[(m-half*cos(pi*k/5), laag+pijl*sin(pi*k/5)) for k in range(1, 5)]
-            rand += [(2*m-q, h) for q, h in reversed(links)]
-        rand.append((t1, laag))
-        r, schacht = g["contour_m"], g["schacht_m"]
-        # Doorsneden van de kop: boven plat in het vlak van de plank, onderaan de ronde hals van het zuiltje.
-        lang, hart, kop = g["kop_m"][-1][0], g["kolonnet_d_m"], []
-        for m, u in g["kop_m"]:
-            w, rond = schacht+u, (1-cos(pi*m/lang))/2
-            plat = [(-w, .028), (-w, d1-r), (r-w, d1), (w-r, d1), (w, d1-r), (w, .028)]
-            cirkel = [(w*sin(h), hart+w*cos(h)) for h in (-1.6+.64*k for k in range(6))]
-            kop.append((laag-m, [(q+(c-q)*rond, d+(e-d)*rond) for (q, d), (c, e) in zip(plat, cirkel)]))
-        for t in assen:
-            w = kop[0][1][-1][0]
-            links = [q for q in rand if q[0] < t-w-1e-4]
-            rechts = [q for q in rand if q[0] > t+w+1e-4]
-            rand = links+[(t-w, laag), (t+w, laag)]+rechts
-            B.vlak("lijst", [lijn.p(i, t+w-r, laag, d1), lijn.p(i, t-w+r, laag, d1), lijn.p(i, t-w, laag+r, d1), lijn.p(i, t+w, laag+r, d1)])
-            for z in (-1, 1):                   # hoekje waar de twee schuine randjes elkaar raken
-                B.vlak("lijst", [lijn.p(i, t+z*w, laag, d1-r), lijn.p(i, t+z*w, laag+r, d1), lijn.p(i, t+z*(w-r), laag, d1)][::-z])
-            for (h0, boven), (h1, onder_) in zip(kop, kop[1:]):
-                for k in range(5):
-                    (a0, da), (b0, db), (a1, dc), (b1, dd) = boven[k], boven[k+1], onder_[k], onder_[k+1]
-                    B.vlak("lijst", [lijn.p(i, t+b1, h1, dd), lijn.p(i, t+a1, h1, dc), lijn.p(i, t+a0, h0, da), lijn.p(i, t+b0, h0, db)])
-        # Van achter naar voren: onderkant, een schuin randje dat de contour volgt, en het vlak zelf.
-        for (q0, h0), (q1, h1) in zip(rand, rand[1:]):
-            if any(abs((q0+q1)/2-t) < 1e-6 for t in assen):
-                B.vlak("lijst", [lijn.p(i, q1, h1+r, d1), lijn.p(i, q0, h0+r, d1), lijn.p(i, q0, hoog, d1), lijn.p(i, q1, hoog, d1)])
-                continue
-            for (da, a), (db, b) in (((d0, 0), (d1-r, 0)), ((d1-r, 0), (d1, r))):
-                B.vlak("lijst", [lijn.p(i, q1, h1+a, da), lijn.p(i, q0, h0+a, da), lijn.p(i, q0, h0+b, db), lijn.p(i, q1, h1+b, db)])
-            B.vlak("lijst", [lijn.p(i, q1, h1+r, d1), lijn.p(i, q0, h0+r, d1), lijn.p(i, q0, hoog, d1), lijn.p(i, q1, hoog, d1)])
+        def rand(h, c, k):
+            (m, q), (n, r) = ((c*z, k*z) for z in zijden)
+            return [lijn.p(i, t, h, d) for t, d in ((a, d0), (a+q, d1-m), (a+q+m, d1), (e-r-n, d1), (e-r, d1-n), (e, d0))]
+        for onder_, boven in zip(reeks, reeks[1:]):
+            r, s = rand(*onder_), rand(*boven)
+            for k in range(5):
+                if not zijden[k > 2] and k != 2:
+                    continue
+                hoeken, slijt = [r[k+1], r[k], s[k], s[k+1]], OP
+                if k in (1, 3):                 # de afschuining loopt op een punt uit
+                    houd = [m for m in range(4) if (m not in (1, 2) if k == 3 else m not in (0, 3)) or (onder_, onder_, boven, boven)[m][1]]
+                    if len(houd) < 3:
+                        continue
+                    hoeken, slijt = [hoeken[m] for m in houd], [OP[m] for m in houd]
+                strook(B, HOUT, hoeken, slijt)
+        # Rug, en een rechte zijkant waar geen licht aan grenst.
+        h0, h1 = reeks[0][0], reeks[-1][0]
+        for (t, d), (w, q), open_ in (((a, d0), (e, d0), False), ((e, d0), (e, d1), zijden[1]), ((a, d1), (a, d0), zijden[0])):
+            if not open_:
+                B.vlak(HOUT, [lijn.p(i, t, h0, d), lijn.p(i, w, h0, q), lijn.p(i, w, h1, q), lijn.p(i, t, h1, d)])
 
     def vak(lijn, i, t0, t1, n=2, hart=None, breedte=licht, sier=True):
         """Vak met n lichten: panelen, glas met een roede, regel met lijst en bovenlichten."""
@@ -126,48 +121,56 @@ def windvang(B, p):
         eerste = hart-(n*breedte+(n-1)*tussen)/2
         ramen = [(eerste+k*(breedte+tussen), eerste+k*(breedte+tussen)+breedte) for k in range(n)]
         randen = [t0]+[t for r in ramen for t in r]+[t1]
-        kop = g["schulp_m"][1]+.006 if sier else 0
+        pijl = g["boogje_m"]
+        kop = pijl+.006 if sier else 0
+        onderkant, neus0, neus1 = g["regellijst_m"]
+        neus_r = g["roedeneus_m"]
         for k, (a, e) in enumerate(zip(randen[::2], randen[1::2])):
-            schuin = g["afschuining_m"] if sier and 0 < k < n else 0
-            for h0, h1 in ((0, glas1+kop), (boven0, boven1+kop)):
-                lijn.blok("eiken", i, a, e, h0, h1, -.036, .030-schuin)
-                if schuin:
-                    lijn.blok("eiken", i, a, e, h0, h1, .030-schuin, .030, False, schuin)
+            if not sier:
+                lijn.blok(HOUT, i, a, e, 0, glas1, -.036, .030)
+                lijn.blok(HOUT, i, a, e, boven0, boven1, -.036, .030)
+                continue
+            uitgesneden(lijn, i, a, e, paneelreeks, (k > 0, k < n), d0, .030)
+            laag, hoog = ([(h+m, c, q) for m, c, q in voetreeks] for h in (glas0, boven0))
+            midden_ = [(roede0-m, c, q) for m, c, q in om_roede]+[(roede1+m, c, q) for m, c, q in reversed(om_roede)]
+            koppen = [[(h-m, c, q) for m, c, q in kopreeks] for h in (glas1, boven1)]
+            uitgesneden(lijn, i, a, e, laag+midden_+koppen[0]+[(onderkant, 0, 0)], (k > 0, k < n))
+            uitgesneden(lijn, i, a, e, hoog+koppen[1]+[(voet+.004, 0, 0)], (k > 0, k < n))
         for a, e in ramen:
-            lijn.blok("eiken", i, a, e, onder[0], onder[1], -.012, .008)
-            lijn.blok("lijst", i, a+.05, e-.05, onder[0]+.05, onder[1]-.05, .006, .020, False)
-            lijn.blok("eiken", i, a, e, 0, onder[0], -.033, .027)
-            lijn.blok("eiken", i, a, e, onder[1], glas0, -.033, .027)
-            lijn.blok("lijst", i, a, e, roede0, roede1, -.022, .022)
+            B.vlak(HOUT, [lijn.p(i, t, h, -.012) for t, h in ((a, onder[0]), (e, onder[0]), (e, onder[1]), (a, onder[1]))])
+            if sier:
+                paneel(B, Raam(lijn, i), [-e, -a], *onder, -.005, .014, .014)      # steile rand: die blijft scherp
+            else:
+                lijn.blok(HOUT, i, a, e, *onder, -.006, .008, False)
+            lijn.blok(HOUT, i, a, e, 0, onder[0], -.033, .027)
+            lijn.blok(HOUT, i, a, e, onder[1], glas0, -.033, .027)
+            if sier:                            # roede met een neus, zoals de tussenregel van het bureau
+                profiel(B, HOUT, Raam(lijn, i), [-e, -a], [(d1-.004, roede0), (d1+neus_r, roede0+.012), (d1+neus_r, roede1-.012),
+                                                           (d1-.020, roede1), (-.022, roede1), (-.022, roede0)])
+            else:
+                lijn.blok(HOUT, i, a, e, roede0, roede1, -.022, .022)
             for h0, h1 in ((glas0, glas1), (boven0, boven1)):
-                lijn.blok("portaalglas", i, a-.006, e+.006, h0-.004, h1+.004, -.003, .001)   # randen in de sponning
+                lijn.blok("portaalglas", i, a-.012, e+.012, h0-.004, h1+.004, -.003, .001)   # randen in de sponning
                 if sier:
-                    lijn.blok("eiken", i, a, e, h1, h1+kop, -.036, .008)
-        lijn.blok("eiken", i, t0, t1, glas1+kop, boven0, -.039, .033)
-        lijn.blok("eiken", i, t0, t1, boven1+kop, voet+.01, -.039, .033)
+                    lijn.blok(HOUT, i, a, e, h1, h1+kop, d0, .008)
+                    boogkop(B, Raam(lijn, i), -e, -a, h1, onderkant if h1 == glas1 else voet+.004, pijl, .008, d1-.003,
+                            B.detail != 1)
+        lijn.blok(HOUT, i, t0, t1, glas1+kop, boven0, -.039, .033)
+        lijn.blok(HOUT, i, t0, t1, boven1+kop, voet+.01, -.039, .033)
         if sier:
-            onderkant, neus0, neus1 = g["regellijst_m"]
-            plank = g["plank_d_m"]
-            assen = [ramen[0][0]-tussen/2]+[r[1]+tussen/2 for r in ramen]
-            schulp(lijn, i, t0, t1, ramen, assen, glas1, onderkant)
-            schulp(lijn, i, t0, t1, ramen, assen, boven1, voet+.004)
-            lijn.blok("eiken", i, t0, t1, onderkant, onderkant+.012, .030, plank+.006)
-            # Dorpels waar de zuiltjes op staan.
-            lijn.blok("lijst", i, t0, t1, neus0, neus1-.004, .030, plank+.030)
-            lijn.blok("lijst", i, t0, t1, neus1, boven0, .030, plank+.022)
-            lijn.blok("lijst", i, t0, t1, onder[1], glas0, .025, plank+.014)
-            for t in assen:
-                kolonnet(lijn, i, t, glas0, roede0, False)
-                kolonnet(lijn, i, t, roede1, glas1)
-                kolonnet(lijn, i, t, boven0, boven1)
-                x, yy, _ = lijn.p(i, t, 0, g["kolonnet_d_m"])
-                B.ring("lijst", x, yy, .036, vloer+roede0, .036, vloer+roede1, 8)
+            lijn.blok(HOUT, i, t0, t1, onderkant, onderkant+.012, .030, d1+.006)
+            # Dorpels waar de stijlen op staan, met een schuine bovenkant. Onder de bovenste een lijst met een neus.
+            raam, us = Raam(lijn, i), [-t1, -t0]
+            profiel(B, HOUT, raam, us, [(d1, neus0-.012), (d1+.016, neus0-.008), (d1+.022, neus0+.002), (d1+.030, neus0+.006),
+                                        (d1+.030, neus1-.014), (d1+.020, neus1-.003), (d1+.020, neus1), (d1+.022, neus1),
+                                        (d1+.022, boven0-.012), (d1, boven0), (.030, boven0), (.030, neus0-.012)])
+            profiel(B, HOUT, raam, us, [(d1+.014, onder[1]), (d1+.014, glas0-.014), (d1, glas0), (.025, glas0), (.025, onder[1])])
 
     front = Lijn([(-breed, y), (-zij, y), (-b, neus), (b, neus), (zij, y), (breed, y)])
     half, dikte = (m/2 for m in g["stijl_m"])
     rug, voor = g["stijl_voor_m"]-2*dikte, g["stijl_voor_m"]
     for k in range(1, 5):
-        front.hoek(k, half, rug, voor, voet+.01)
+        front.hoek(k, half, rug, voor, [(h, c) for h, c, _ in postreeks])
     # Zijvakken: vast vak, dubbele deur, vast vak. x is de afstand tot de middenas.
     s1, s2 = g["zijstijlen_m"]
     deur, einde = (s1+s2)/2, g["zijeinde_m"]
@@ -175,8 +178,8 @@ def windvang(B, p):
         def zijvak(x0, x1, hart):
             vak(front, i, *sorted((om(x0), om(x1))), hart=om(hart))
         for x in (s1, s2):
-            front.blok("eiken", i, *sorted((om(x-half), om(x+half))), 0, voet+.01, rug, voor)
-        front.blok("eiken", i, *sorted((om(einde-.03), om(breed))), 0, voet+.01, rug, voor)
+            uitgesneden(front, i, *sorted((om(x-half), om(x+half))), postreeks, (True, True), rug, voor)
+        uitgesneden(front, i, *sorted((om(einde-.03), om(breed))), postreeks, (i == 4, i == 0), rug, voor)
         zijvak(zij+half, s1-half, (zij+s1)/2+.045)
         zijvak(s1+half, deur-.004, deur-g["bladhart_m"][0])
         zijvak(deur+.004, s2-half, deur+g["bladhart_m"][0])
@@ -189,40 +192,55 @@ def windvang(B, p):
         vak(front, 2, *sorted((b+s*.004, b+s*(b-half))), hart=b+s*g["bladhart_m"][1])
 
     # Kroon: lijsten, hangende tandjes en een fries. Daarboven dunne kantelen; onder elke opening een schuin vlak.
-    front.profiel("lijst", [(.02, voet)]+kroon)
+    front.profiel(HOUT, [(.02, voet)]+kroon)
     achter = voorkant-g["friesplank_m"]
     for i, l in enumerate(front.l):
         n = max(1, round(l/steek))
         for k in range(n+1):
             t0, t1 = max(0, (k-1)*l/n+(l/n+gleuf)/2), min(l, k*l/n+(l/n-gleuf)/2)
-            front.blok("lijst", i, t0, t1, bodem, groef, achter, voorkant)
-            front.blok("lijst", i, t0, t1, groef, groef+.006, achter, voorkant-.005, False)
-            front.blok("lijst", i, t0, t1, groef+.006, top, voorkant-diep, voorkant)
+            front.blok(HOUT, i, t0, t1, bodem, groef, achter, voorkant)
+            front.blok(HOUT, i, t0, t1, groef, groef+.006, achter, voorkant-.005, False)
+            front.blok(HOUT, i, t0, t1, groef+.006, top, voorkant-diep, voorkant)
             if k < n:                           # de opening rechts van deze kanteel
                 e = t1+gleuf
-                B.vlak("lijst", [front.p(i, e, bodem, voorkant), front.p(i, t1, bodem, voorkant),
+                B.vlak(HOUT, [front.p(i, e, bodem, voorkant), front.p(i, t1, bodem, voorkant),
                                  front.p(i, t1, groef+.012, achter), front.p(i, e, groef+.012, achter)])
-                front.blok("lijst", i, t1, e, bodem-.05, groef+.012, achter-.012, achter)
+                front.blok(HOUT, i, t1, e, bodem-.05, groef+.012, achter-.012, achter)
         for k in range(2*n):                    # twee tandjes op een kanteel
             t = (k+.5)*l/(2*n)
-            front.blok("lijst", i, t-.020, t+.020, tand0, tand1, .085, g["tand_d_m"])
+            front.blok(HOUT, i, t-.020, t+.020, tand0, tand1, .085, g["tand_d_m"])
+            front.blok(HOUT, i, t-.020, t+.020, g["tandtrede_m"][0], tand0, .085, g["tandtrede_m"][1], False)
 
     # Zijschotten tussen de drie ingangen: vast licht, enkele klapdeur, vast licht en een dicht stuk.
     for s in (-1, 1):
         schot = Lijn([(s*zij, y-dikte), (s*zij, p.v)])
         q0, q1, q2 = (q-dikte for q in g["schotstijlen_m"])
         for q in (q0, q1, q2):
-            schot.blok("eiken", 0, q-half, q+half, 0, voet, -.070, .070)
+            schot.blok(HOUT, 0, q-half, q+half, 0, voet, -.070, .070)
         vak(schot, 0, 0, q0-half, 1, sier=False)
         vak(schot, 0, q0+half, q1-half, 2, sier=False)
         vak(schot, 0, q1+half, q2-half, 1, sier=False)
-        schot.blok("eiken", 0, q2+half, schot.l[0], 0, voet, -.045, .045)
+        schot.blok(HOUT, 0, q2+half, schot.l[0], 0, voet, -.045, .045)
 
-    # Plankendak achter de kantelen (959-3211) en een plafond binnenin.
+    # Plankendak achter de kantelen (959-3211) en een plafond op balkjes, door de bovenlichten te zien (F33161).
     lijn = [(x-midden, yy) for x, yy, _ in [front.p(0, 0, 0, .051)]+[front.p(i, front.l[i], 0, .051) for i in range(5)]]
-    for (x0, y0), (x1, y1) in zip(lijn, lijn[1:]):
+    maat, half_b, diep_b = g["balkje_m"][0], g["balkje_m"][1]/2, g["balkje_m"][2]
+    laag, hoog = voet+.004, voet+.004+diep_b
+    for i, ((x0, y0), (x1, y1)) in enumerate(zip(lijn, lijn[1:])):
         plafond = [(midden+x0, p.v), (midden+x1, p.v), (midden+x1, y1), (midden+x0, y0)]
-        B.vlak("eiken", [(*q, vloer+voet+.004) for q in reversed(plafond)])
+        B.vlak("eiken", [(*q, vloer+hoog) for q in reversed(plafond)])
+        front.blok("eiken", i, 0, front.l[i], voet, hoog+.004, -.037, .031)
+    for s in (-1, 1):
+        schot = Lijn([(s*zij, y-dikte), (s*zij, p.v)])
+        schot.blok("eiken", 0, 0, schot.l[0], voet, hoog+.004, -.045, .045)
+    for k in range(int((breed-half_b)/maat+.5)):
+        for x in (-(k+.5)*maat, (k+.5)*maat):
+            voor = next(y0+(y1-y0)*(x-x0)/(x1-x0) for (x0, y0), (x1, y1) in zip(lijn, lijn[1:]) if x0 <= x <= x1)-.09
+            l, r = midden+x-half_b, midden+x+half_b
+            for hoeken in ([(l, voor, laag), (r, voor, laag), (r, p.v, laag), (l, p.v, laag)],
+                           [(l, voor, laag), (l, p.v, laag), (l, p.v, hoog), (l, voor, hoog)],
+                           [(r, p.v, laag), (r, voor, laag), (r, voor, hoog), (r, p.v, hoog)]):
+                B.vlak("lijst", [(u, v, vloer+h) for u, v, h in hoeken])
     (_, (x1, y1), (x2, y2)), naad = lijn[:3], .004
     for a, e in ((p.v, y1), (y1, y2)):
         n = max(1, round((e-a)/g["dakplank_m"]))
