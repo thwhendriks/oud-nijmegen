@@ -2596,3 +2596,49 @@ Ook getoetst in een proefbouw met alle open pull requests samen (23-12-2026). He
 - De klimmende nissen in de topgevel lijken op F65727 ondieper dan de 0,2 m van het model.
 - Boogvelden en bovenlichten van de perrondeuren horen bij #47.
 - In de webversie zijn de stenen tussen de blokken gewone muur. Losse stenen of een donkere strook kosten daar te veel driehoeken.
+
+### #51 · Dakkapel met spitsdakje (Claude Code, 23-12-2026)
+
+**Gedaan.** Alle houten dakkapellen van het station komen nu uit één module, `bouwlib/dakkapel.py`, met een grote en een kleine uitvoering. De maten staan
+in `gebouw.toml` onder `dakkapel_vorm`, gemeten op doorsnede GH (959-3209, 1:50).
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Dakje | halfrond, met een rib in het midden | een halve achthoek met een plat vlak van voren, ingezwenkt | 3209, 3205, 3207, F65727 |
+| Onder de dakvoet | een plank | een donkere lijst die de achthoek volgt, van onderen dicht | GH van opzij, F65727 |
+| Top van het dakje | leien tot aan de makelaar | een loden kegel, die van voren lager begint dan de nok | 3209, F65727 |
+| Makelaar, groot | dikke schacht, 2,49 m | dunne pen met twee kronen van vier krullen, 2,21 m boven de dakvoet | F65727, GN8177 |
+| Makelaar, klein | als de grote | een kroon, 1,82 m boven de dakvoet | 3209, 3207, F65727 |
+| Voorvlak | alles licht | lichte stijlen op voetstukken, dorpel, daartussen een donker raam | 3209, F65727, HUA 809779 |
+| Kilgoot tegen het schild | brede strook | 0,05 m zink | GN8177 |
+
+**De open vragen.** De wangen zijn van leien (F65727, F65726, GN8177, GN8178). De vensters op de vleugels hebben geen roeden (3205, F65726, GN8177); die op
+de middenbouw en de grote op de hoekgebouwen wel, vier ruitjes (3209, 3207). Het dakje is geen vierkant, maar een halve achthoek.
+
+**Bijgestuurd naar de foto's.**
+- Het hart van het spits staat op GH van opzij ca. 0,06 m achter het voorvlak. Op F65727 (twee dakkapellen, van twee kanten gezien) en GN8177 staat het er
+  ca. 0,08 m voor. Aangehouden: 0,08 m ervoor, voor de middenbouw, het dwarsdak en de vleugels (B). Bij de hoekgebouwen tekent 3205 het zelf al 0,06 m
+  ervoor; dat is overgenomen (was 0,06 tot 0,12 m erachter).
+- De makelaar is op de foto's ca. 0,28 m korter dan GH hem van voren tekent, met kleinere kronen en een dunnere pen (B).
+- Niet bijgestuurd: de twee dakkapellen op het voorschild van de middenbouw staan op F65727 ca. 0,3 m verder naar buiten dan op 3205 (links x -10,4 in
+  plaats van -10,13, rechts 10,3 in plaats van 10,09). GN8177 geeft links hetzelfde, rechts 10,13. In het model staat de tekening; de fotomaat staat in
+  `gebouw.toml` bij `dak_gebouwd`, voor als het hele dak naar de uitvoering gaat.
+- 3205 tekent die twee ca. 0,55 m lager dan GH. GH is groter van schaal en komt overeen met F65727 en GN8177; dat bleef zo.
+
+**Fout hersteld die er al zat.** In de lichte webversie, en bij de borstwering op de vleugels, wezen vlakken naar binnen. De webkijker tekent zulke vlakken
+niet, dus daar keek je door de wang heen.
+
+**Opgeruimd.** `dakkapel()` in `geo.py` (de oude piramide) werd nergens meer gebruikt en is weg.
+
+**Toets.** Modellijnen over GH, 3207 en 3205: dakje, kegel, raam en dorpel op lijndikte; de makelaar bewust lager. Op de foto's F65727 en GN8177 valt de vorm
+samen als de dakkapel op de fotoplaats staat. Driehoeken per dakkapel: groot 936, klein 628, webversie 280 en 216, op de vleugels 89 (budget 600). Volledig
+model 652.399 (na #60: 641.563), webversie 211.118 (na #60: 210.998). Detail 0, 1 en 2 bouwen. Ook getoetst in een proefbouw met alle open pull requests tot
+en met #174. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De dakkapelletjes op de torenspitsen (F7) hebben hun eigen vorm in `torens/spits.py`; die horen bij #58 en #59.
+- Aan het plein staan de dakkapellen op de vleugels volgens GH dieper in het dak en ca. 0,2 m lager. Aangehouden is de hoogte van 3205, met de borstwering van
+  GN8177 en GN8178 (A5.3).
+- De kap van het dwarsdak ligt op F65727 hoger dan getekend; de kleine dakkapellen daarop dus ook.
+- Op GN8177 staat de grote dakkapel op het zuidelijke hoekgebouw ca. 0,25 m dichter bij de goot dan op 3207. De tekening is aangehouden (A7.6).
+- De nokkam erachter is #52.

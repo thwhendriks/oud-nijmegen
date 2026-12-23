@@ -967,10 +967,11 @@ assen_zij_diepte_m = [2.87, 7.43, 12.0]
 eind_begane_grond = ["raam", "raam", "raam"]
 eind_verdieping = ["blind", true, "blind"]
 # Dakkapellen: breedte en raam 959-3207, hoogte 3207 en 3205, voorsprong uit het dak 3205 (bevestigd op 3208). B.
+# as_m: 3205 tekent het hart van het spits van opzij 0,06 m voor het voorvlak; GN8177 past daarbij. B.
 # De grote staat alleen aan de zuidkant, de kleine aan beide kanten (3204, 3205). diepte_m: hart achter de voorgevel, aan de
 # vrije eindgevel ("eind") en aan de kant van de vleugel.
-dakkapel_groot = { diepte_m = { eind = [7.5] }, onder_m = 12.69, hoog_m = 1.26, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
-dakkapel_klein = { diepte_m = { eind = [5.25, 9.9], vleugel = [5.25, 9.9] }, onder_m = 15.28, hoog_m = 1.04, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15, vorm = "klein" }
+dakkapel_groot = { diepte_m = { eind = [7.5] }, onder_m = 12.69, hoog_m = 1.26, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = -0.06, voor_m = 0.15, ruitjes = true }
+dakkapel_klein = { diepte_m = { eind = [5.25, 9.9], vleugel = [5.25, 9.9] }, onder_m = 15.28, hoog_m = 1.04, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = -0.06, voor_m = 0.15, vorm = "klein" }
 traveeen_voor = 3
 traveeen_zij = 3
 # Alleen nog voor het glazen front in de wachtkamer (interieur_inrichting.py); de gevels staan in [bouwdeel.vensters].
@@ -1222,8 +1223,8 @@ eind_verdieping = [false, false, "blind"]
 # A8.5. Dakkapellen: vorm, maat en hoogte als zuid. Aan de torenkant alleen een grote (3207, 3204; HUA 161887 toont er een). B.
 # Aan de vleugelkant tekent 959-3208 de grote op 7,45 en de kleine op 5,1 en 9,8 m. HUA 809779 en GN8177 geven samen 8,0,
 # 5,0 en 10,7 m (0,2 tot 0,3 m nauwkeurig): twee van de drie zijn anders uitgevoerd dan getekend. De foto's zijn aangehouden. B.
-dakkapel_groot = { diepte_m = { eind = [8.5], vleugel = [8.0] }, onder_m = 12.69, hoog_m = 1.26, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
-dakkapel_klein = { diepte_m = { vleugel = [5.0, 10.7] }, onder_m = 15.28, hoog_m = 1.04, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15, vorm = "klein" }
+dakkapel_groot = { diepte_m = { eind = [8.5], vleugel = [8.0] }, onder_m = 12.69, hoog_m = 1.26, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = -0.06, voor_m = 0.15, ruitjes = true }
+dakkapel_klein = { diepte_m = { vleugel = [5.0, 10.7] }, onder_m = 15.28, hoog_m = 1.04, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = -0.06, voor_m = 0.15, vorm = "klein" }
 # Twee dakramen weerszijden van de hoge schoorsteen, niet op de tekeningen: HUA 809779 en GN8177 (B). Het aantal roeden: C.
 dakraam = { diepte_m = { vleugel = [2.3, 5.55] }, onder_m = 12.35, breedte_m = 0.95, lengte_m = 0.95, kozijn_m = 0.1, roeden = 3 }
 traveeen_voor = 3
