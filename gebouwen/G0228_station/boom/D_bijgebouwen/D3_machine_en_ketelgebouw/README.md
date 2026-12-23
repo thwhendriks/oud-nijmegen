@@ -33,7 +33,7 @@ Werkuitsneden (lokaal, niet in git): `3215_gevels_x2750_y1650.jpg`, `3215_platte
 |---|---|---|---|
 | HUA-beeldbank 161887 (KLM 15840) | 1930-1940 | ketelhuis en schoorsteen van noordoost | bestaan in het peiljaar; silhouet schoorsteen |
 | HUA-beeldbank 809779 (KLM 15841) | 1930-1940 | schoorsteen boven de perronkap | idem |
-| F67796 | 1935 | idem, scherp | idem |
+| F67796 | 1935 | hetzelfde negatief als 809779, kleiner | dateert 809779 op 1935 |
 | F93148 | 1932-1944 | plein, rechterhelft, fabrieksschoorsteen | idem |
 
 ## Wat we weten

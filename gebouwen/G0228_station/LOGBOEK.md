@@ -1382,22 +1382,24 @@ model was een kale ronde schacht van 28 m, 2,3 m te dicht bij het plein.
 bolpinakels), daarboven een ronde schacht en een kroon op zestien consoles. De vraag "rond of achtkant" is dus: allebei. De bliksemafleider is met
 zijn moffen, beugels en knikken gevolgd. Elk herhaald onderdeel is één element dat rond wordt gezet.
 
-**Aangepast aan de foto's van 1930-1944.** De schoorsteen is op 809779, F67796 (1935) en F93148 gemeten, met per foto een berekende camera:
+**Aangepast aan de foto's van rond 1935.** De schoorsteen is gemeten op 809779 en 161887 en vergeleken met F93148:
 
-- **Hoger.** De top zit op 809779 1,3 tot 1,5 m hoger dan getekend, op F67796 1,7 tot 1,9 m en op F93148 1,5 tot 2 m. De sokkelkap en de rand
-  op 16,9 m kloppen op dezelfde foto's wel binnen 0,1 m, dus het ligt niet aan de camera. Gekozen: 1,40 m (B, ± 0,3 m).
-- **Geen siersband meer.** Eerst leek een grijze zone op 809779 op de bolpinakels te wijzen. De omtrek beslist: op alle drie de foto's steekt daar
-  niets uit. Er is een smalle rand over.
-- **IJzeren banden.** Donkere ringen op vaste hoogten, vanaf 15,5 m op twee foto's op dezelfde plek. Lager alleen op 809779 (C).
-- **Roet** op de kroon en de bovenste 1,2 m van de schacht: nieuw effen materiaal `beroet`, zonder textuur voor de webversie.
+- **Iets hoger.** De eerste meting gaf +1,4 m, op 809779 en op F67796. Bij de controle klopte 161887 daar niet mee: daar zat de top bijna op de
+  getekende hoogte. KLM 15840 en 15841 zijn opeenvolgende opnamen, dus verbouwd kan hij daartussen niet zijn. De oorzaak was de camera: die was
+  alleen op de bijgebouwen gepast en zat bij de kap erachter 7 tot 9 px mis. Met de middenperronkap erbij en beide foto's in één berekening komt
+  de top op 31,2 tot 31,4 m. Gekozen: 0,75 m hoger dan getekend (B, ± 0,3 m).
+- **F67796 is hetzelfde negatief als 809779** en telt dus niet als tweede meting. Het dateert 809779 wel op 1935.
+- **Geen siersband meer.** Op 809779 en F93148 steekt daar niets buiten de schacht uit. Er is een smalle rand over.
+- **IJzeren banden.** Donkere ringen, scherp te zien op 809779 vanaf 15,4 m (B); lager zwakker (C).
+- **Roet** op de kroon en de bovenste 0,7 m van de schacht: nieuw effen materiaal `beroet`, zonder textuur voor de webversie.
 
 De maten van de tekening blijven in `gebouw.toml` staan. `toestand = "1894"` geeft het getekende ontwerp, `toestand = "peiljaar"` de staat van de foto's.
 
-**Toets.** Toestand 1894 ligt binnen de lijndikte over het aanzicht 1:50 en over de perrongevel 1:100. Toestand peiljaar valt op 809779 bij
-kroon, banden, rand en sokkel binnen 1 tot 2 px. Volledige bouw zonder fouten: 435.632 driehoeken, geen samenvallende vlakken. De schoorsteen
-heeft 282, 3.491 en 10.899 driehoeken op detail 0, 1 en 2 en 4.705 in het webmodel (budget 6.000).
+**Toets.** Toestand 1894 ligt binnen de lijndikte over het aanzicht 1:50 en over de perrongevel 1:100. Toestand peiljaar valt op 161887 bij
+de top binnen 1 px en op 809779 bij banden, rand en sokkel binnen 1 px en bij de top binnen 2 px. Volledige bouw zonder fouten: 435.608
+driehoeken, geen samenvallende vlakken. De schoorsteen heeft @@TEL@@ in het webmodel (budget 6.000).
 
-**Open.** GN8177 kan niet als toets dienen: de schoorsteen valt daar buiten het beeld. De schacht is boven 18,6 m op de foto's lichter dan
+**Open.** GN8177 kan niet als toets dienen: de schoorsteen valt daar buiten het beeld. De schacht is boven 18,5 m op 809779 lichter dan
 eronder; dat is niet gebouwd. Op vlakken die 45 graden gedraaid staan rekt het voegpatroon van `baksteen` uit tot strepen (`_gevelcoord`:
 u = x + y). Dat is te zien op het achtkant en op een smalle strook van de ronde schacht, en geldt voor elke toren in het model. Het is hier niet
 aangepast, omdat het materiaal van het hele station is.
