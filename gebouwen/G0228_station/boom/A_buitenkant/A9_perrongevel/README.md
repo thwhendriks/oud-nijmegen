@@ -58,6 +58,7 @@ Geen foto van de perrongevel van het hoofdgebouw van vóór 1944 gevonden bij di
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | A9.1 | Benedenzone | [dossier](A9.1_benedenzone.md) | wijkt af |
+| A9.2 | Borden | [dossier](A9.2_borden.md) | ontbreekt; wacht op #47 en op een keuze |
 
 ## Open vragen
 
