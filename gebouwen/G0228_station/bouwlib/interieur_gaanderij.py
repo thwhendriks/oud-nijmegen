@@ -21,13 +21,14 @@ def prisma(B, mat, omtrek, z0, z1, dicht=False):
         B.vlak(mat, [(*q, z0) for q in omtrek[::-1]])
 
 
-def velden(B, st, mat, lijn, boven, t, rug=True):
+def velden(B, st, mat, lijn, boven, t, rug=True, voor=True):
     """Voor- en achterkant van de muur tussen een lijn (van links naar rechts) en de hoogte erboven."""
     for (u, a), (v, b) in zip(lijn, lijn[1:]):
         p, q = boven(u), boven(v)
         if v-u < .0001 or (p-a < .0001 and q-b < .0001):
             continue
-        B.vlak(mat, [st.p(u, a, t), st.p(v, b, t), st.p(v, q, t), st.p(u, p, t)])
+        if voor:
+            B.vlak(mat, [st.p(u, a, t), st.p(v, b, t), st.p(v, q, t), st.p(u, p, t)])
         if rug:
             B.vlak(mat, [st.p(u, p, -t), st.p(v, q, -t), st.p(v, b, -t), st.p(u, a, -t)])
 
@@ -373,15 +374,21 @@ def zuilenmuur(B, p, x, g, fijn):
     # Doorgangen op het loopvlak, en de muur ernaast en erboven.
     vloer, vlak = z+g["rand_m"][0], d-.003
     y0, y1 = g["plein"]["doorgang_m"]
-    doorgang(B, st, p.d-.01, y0, y1, y1+.02, vloer, hoog, z, g["doorgang_m"], vlak, fijn, (buiten,))
-    B.vlak("kalk", [st.p(p.d-.01, h, s*vlak) for h, s in ((vloer, -1), (vloer, 1), (hoog, 1), (hoog, -1))])
+    wang = p.data["schilderingen"]["wang"]
+    diep = vlak-wang["diep_m"]-.02           # tot achter de nis in de zijmuur van het risaliet
+    doorgang(B, st, p.d-.01, y0, y1, y1+.02, vloer, hoog, z, g["doorgang_m"], vlak, fijn, (buiten,), diep)
     # Aan de kant van de middenbeuk is de muur daar dicht (959-3211 en F65729); in 1892 kon je er nog doorheen kijken (F65733).
-    B.sdoos(st, "kalk", y0-.01, y1+.01, vloer, z+g["doorgang_m"][1]+.05, *sorted((-buiten*(vlak-.001), -buiten*(vlak-.12))), rug=True)
+    # Boven de lijst begint hij pas naast de nis in de zijmuur van het risaliet (interieur_schilderingen).
+    nis, lijst = wang["opening_m"][0], z+p.data["bogen"]["lijst_m"][0]+.02
+    zij = Stelsel(st.o, -st.n*buiten)
+    for a, b, laag, dak in ((p.d-.01, nis, vloer, lijst), (nis, y1+.02, vloer, hoog)):
+        B.sdoos(zij, "kalk", *sorted((zij.u.y*a, zij.u.y*b)), laag, dak, diep-.01, vlak, rug=True)
+    B.vlak("kalk", [zij.p(zij.u.y*(p.d-.01), h, d1) for h, d1 in ((vloer, -vlak), (vloer, diep), (hoog, diep), (hoog, -vlak))])
     l, r = g["perron"]["doorgang_m"]
     doorgang(B, st, l-.02, l, r, p.achter+.025, vloer, hoog, z, g["doorgang_m"], vlak, fijn, (-1, 1))
-    for h0, h1 in v["banden_m"][1:]:           # de onderste band loopt langs de boog van de doorgang
-        for a, b in ((p.d+.09, y1+.01), (l-.01, p.achter-wand_vlak(p))):
-            for s in (-1, 1):
+    for i, (h0, h1) in enumerate(v["banden_m"]):
+        for a, b, s in ((p.d+.09, y1+.01, buiten), (nis, y1+.01, -buiten), *((l-.01, p.achter-wand_vlak(p), s) for s in (-1, 1))):
+            if i or a == nis:                  # de onderste band loopt langs de boog van de doorgang
                 B.vlak("steen", [st.p(a, z+h0, s*(vlak+.001)), st.p(b, z+h0, s*(vlak+.001)), st.p(b, z+h1, s*(vlak+.001)), st.p(a, z+h1, s*(vlak+.001))][::s])
 
 
@@ -389,8 +396,10 @@ def wand_vlak(p):
     return p.data["wandpijlers"]["perron"]["vlak_m"]
 
 
-def doorgang(B, st, begin, l, r, eind, vloer, top, z, m, t, fijn, kanten):
-    """Opening met een segmentboog en een sluitsteen in de muur dwars op de gaanderij (F65733, F65730)."""
+def doorgang(B, st, begin, l, r, eind, vloer, top, z, m, t, fijn, kanten, dicht=None):
+    """Opening met een segmentboog en een sluitsteen in de muur dwars op de gaanderij (F65733, F65730).
+    De muur krijgt alleen een vlak aan de genoemde kanten; dicht is hoe ver de opening aan de andere kant reikt."""
+    zijden = dict(rug=-1 in kanten, voor=1 in kanten)
     geboorte, kruin, sluit = (z+h for h in m)
     half, pijl = (r-l)/2, kruin-geboorte
     straal = (half*half+pijl*pijl)/2/pijl
@@ -398,9 +407,9 @@ def doorgang(B, st, begin, l, r, eind, vloer, top, z, m, t, fijn, kanten):
     boog = boogdeel((l+r)/2, kruin-straal, straal, -hoek, hoek, 12 if fijn else 4)
     for a, b in ((begin, l), (r, eind)):
         if b-a > .001:
-            velden(B, st, "kalk", [(a, vloer), (b, vloer)], lambda u: top, t)
-    velden(B, st, "kalk", boog, lambda u: top, t)
-    dagkant(B, st, "kalk", [(l, vloer), *boog, (r, vloer)], -t, t)
+            velden(B, st, "kalk", [(a, vloer), (b, vloer)], lambda u: top, t, **zijden)
+    velden(B, st, "kalk", boog, lambda u: top, t, **zijden)
+    dagkant(B, st, "kalk", [(l, vloer), *boog, (r, vloer)], -t if -1 in kanten else -dicht, t if 1 in kanten else dicht)
     for s in kanten:
         sk = Stelsel(st.o, st.n*s)
         c = sk.u.y*(l+r)/2

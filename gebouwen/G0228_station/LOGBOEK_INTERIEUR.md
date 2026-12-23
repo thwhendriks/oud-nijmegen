@@ -529,6 +529,29 @@ De keuze voor mat en lichtgevend glas in de binnenwanden is daarmee in het webmo
 doorzichtig glas-in-lood. De eindbeelden en vergelijkingen gebruiken nog het oude glas en de hulplampen.
 
 
+## 23 december 2026 · Claude (Claude Code) · B1.2.1 schilderingen gebouwd (issue 11)
+
+- **Acht schilderingen en een wapen.** Elk vak van de kopwanden heeft een eigen beeld, op een vlak achter in de nis. Het wapen zit in de
+  zijmuur van het risaliet, naast de voorgevel aan de noordkant. Alles is eigen tekenwerk (`texturen/schilderingen/maak.py`), zonder stuk foto erin.
+- **Bron per vak.** Noord 1, 2 en 3, zuid 3 en het wapen staan grotendeels op F65729 en F65730. Zuid 1 en 4 zijn half te zien, noord 4 alleen op
+  HUA beeldbank 152535, en zuid 2 niet op een hoekje na. Wat ingevuld is staat per vak in het dossier. De kleuren zijn overal aangenomen (C).
+- **Nieuw in de tekening:** 959-3211 heeft in beide zijmuren van het risaliet een ondiepe nis van 1,54 m breed en 0,145 m diep. Het model had daar
+  een dichte wand die 0,34 m te ver naar achteren stond. Dat is hersteld. De zuidelijke nis is leeg: op F65731 (1892) was hij kaal.
+- **Toets tekening:** de snede op +9,15 m over het blad gelegd. De nis begint en eindigt in beide muren op 1 tot 4 cm van de tekening.
+- **Toets foto:** randen van het model over F65729 en F65730. Hek, torens, heuvels, draperieën en wapen liggen op hun plaats.
+- **Toon:** per vak vergeleken met de pleister ernaast, met een correctie voor het strooilicht en voor een plaat die blauw als licht en rood als
+  donker ziet. Die correctie is een schatting. Alle gemeten vlakken zitten binnen 0,1 (pleister = 1). Bij zuid 4 is dat minder zeker: de muur ernaast
+  ligt in het model in de schaduw en op de foto niet.
+- **Eerst fout, hersteld:** het wapen stond op het verkeerde muurvlak en was onzichtbaar; de adelaar was veel te donker (0,21 van het veld, op de
+  foto ongeveer 0,6 tot 0,7); de muur en de doorgang van de gaanderij staken door de nieuwe nis.
+- **Kleur van het wapen:** het huidige wapen is zwart op goud. Op F65729 is het veld even licht als de grond, en goud zou op zo'n plaat donker
+  zijn. Daarom bruin op crème.
+- **Driehoeken:** 81 voor de negen beelden (budget 500), 146 voor de twee zijmuren met nis. De beelden wegen samen 0,5 MB (budget 2 MB).
+- **Extra bestanden** buiten de lijst van het issue: `interieur.py` (aanroep), `interieur.toml` (`[schilderingen]`) en `interieur_gaanderij.py`
+  (de muur begint naast de nis).
+- **Niet gedaan:** de webversie is niet opnieuw gebakken.
+
+
 ## 22 december 2026 · schildmuur boven de zijbeuk (#112) · Claude
 
 In de three.js-kijker keek je bij *Voorwand* tussen de ribben door naar de lucht. De strook muur

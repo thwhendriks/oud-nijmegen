@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 from . import interieur_detail, interieur_gaanderij, interieur_gewelf
-from . import geo, render, interieur_bogen, interieur_borden, interieur_inrichting, interieur_materialen, interieur_uitvoer
+from . import geo, render, interieur_bogen, interieur_borden, interieur_inrichting, interieur_materialen, interieur_schilderingen, interieur_uitvoer
 from . import plaatskaartenbureau
 
 
@@ -256,6 +256,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
     interieur_gaanderij.gaanderijen(B, p)
     interieur_inrichting.loketten(B, p)
     interieur_borden.borden(B, p)
+    interieur_schilderingen.schilderingen(B, p)
     interieur_inrichting.windvang(B, p)
     interieur_inrichting.wachtkamer(B, p)
     if opties.web:

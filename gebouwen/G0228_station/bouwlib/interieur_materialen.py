@@ -1,5 +1,7 @@
 """Procedurele afwerking. Kleurkeuzes zijn interpretaties van toonwaarden."""
 from math import cos, radians, sin
+from pathlib import Path
+import bpy
 from . import materialen as m
 from . import interieur_afwerking as afwerking
 
@@ -40,7 +42,6 @@ def maak(p):
 
 def tegelbeeld(naam):
     """Naadloze kleurtegels voor Cycles én GLB. Alle pixels komen uit het verband."""
-    import bpy
     import numpy as np
     rng = np.random.default_rng(1894)
     w, h = (384, 288) if naam == "rib" else (160, 384)
@@ -177,3 +178,20 @@ def melkglas():
     hoek = k.n("ShaderNodeLayerWeight").outputs["Facing"]
     k.nt.links.new(k.mix(hoek, (1.36, 1.36, 1.36, 1), (.12, .12, .12, 1)),
                    bs.inputs["Emission Strength"])
+
+
+def schildering(beeld, hoek, rechts, boven):
+    """Geschilderd vlak uit texturen/schilderingen. De plek volgt uit drie hoeken, dus er is geen UV-laag nodig."""
+    mat, k, bs = m._basis("schildering_"+beeld)
+    pad = Path(__file__).resolve().parents[1] / "texturen" / "schilderingen" / f"{beeld}.jpg"
+    im = bpy.data.images.load(str(pad), check_existing=True)
+    im.pack()
+    plek = k.n("ShaderNodeVectorMath", {"operation": "SUBTRACT"}, {0: k.n("ShaderNodeNewGeometry").outputs["Position"], 1: hoek})
+    langs = [k.n("ShaderNodeVectorMath", {"operation": "DOT_PRODUCT"}, {0: plek.outputs[0], 1: (q-hoek)/(q-hoek).length_squared}).outputs["Value"]
+             for q in (rechts, boven)]
+    uv = k.n("ShaderNodeCombineXYZ", ins={0: langs[0], 1: langs[1]})
+    kleur = k.n("ShaderNodeTexImage", {"image": im, "extension": "EXTEND"}, {0: uv.outputs[0]}).outputs[0]
+    mat.diffuse_color = (.2, .19, .15, 1)
+    k.nt.links.new(kleur, bs.inputs["Base Color"])
+    bs.inputs["Roughness"].default_value = .9
+    return mat.name
