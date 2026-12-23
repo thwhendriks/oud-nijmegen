@@ -655,6 +655,35 @@ Daarmee vervallen de open vragen over diepte, pilasters en zijkap.
   blad 8 px af en één voetstuk 12 px (ca. 4 cm). De oorzaak is onbekend.
 - 34.847 driehoeken in de kijker voor het hele bureau (was 35.400). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
+## 22 december 2026 · Claude (Claude Code) · B1.5 zuilen, kapitelen en bogen (issue 117)
+
+De kapitelen zaten 0,9 m te hoog. Zuilen, bogen, sluitstenen, gestreepte zuiltjes en bundels zijn opnieuw opgebouwd.
+
+- **Hoogten:** gemeten op F65731, F65730 en F65729, elk punt op zijn eigen diepte, daarna het gemiddelde. De drie foto's
+  verschillen onderling tot 0,14 m; F65731 leest naar boven toe tot 0,08 m te hoog.
+- **Bogen:** langs hun straal uitgerold. De ring was eerst te smal en is daarna op 0,405 en 0,44 m gezet.
+- **Snede op 959-3210:** zuilharten en schachten binnen 0,02 m. De muurzuilen stonden 0,08 tot 0,1 m verkeerd. De muur aan
+  het perron eindigt op 0,78 m uit de wand, met een smalle nek naar de zuil; eerst liep hij op volle breedte door.
+- **Muurzuilen:** de foto's zetten ze 0,09 tot 0,14 m dichter bij de wand dan de tekening. De tekening is gevolgd.
+- **Kritische ronde langs alle foto's (op verzoek van de gebruiker):** de bundels zijn achtkante pijlers met lange vakken
+  baksteen, geen ronde staven met korte banden. De gestreepte zuiltjes hebben alleen liggende voegen. Het kapiteeltje wordt
+  pas bovenin breed. Aan de zijbeukkant van de muurzuilen staat geen zuiltje. De blinde boog op de zijmuur van het risaliet
+  staat op een pijler, met tegels en twee banden op de muur. De voet is van dezelfde steen als de schacht.
+- **Dieren op het kapiteel:** het issue en eerdere versies gingen uit van vier leeuwenkoppen op de hoeken. Op F65731 staan de
+  dieren ook bij de schuin geziene zuil in profiel, met links van de console maar een kop. Nagerekend met de camera wijken
+  twee dieren onder de bogen hooguit 6 px af (ca. 3 cm), vier op de hoeken 15 px (ca. 7 cm). Omgebouwd naar twee, met een
+  slanke kelk en een blok onder de plaat. (De commit van deze stap noemt 2 en 40 px; dat was te stellig.)
+- **Eerst fout, hersteld:** zwarte vlakken waar twee vlakken samenvielen (zijmuur, zuiltjes van de bovenarcade), kieren in de
+  onderkant van de bogen en een open onderkant van de boogblokken.
+- **Zonder normal map:** het issue vraagt een kapiteel met normal map. Daarvoor zijn bestanden nodig buiten deze taak. Eén
+  lichte vorm als instantie haalt het doel ook: 116.000 driehoeken voor al het beeldhouwwerk, was 1.034.000.
+- **Nog niet goed:** de kapitelen liggen op F65731 en F65730 tot 0,08 m naast de foto, omdat de hoogte het gemiddelde van
+  drie foto's is. De panelen onder de bogen missen het verhoogde binnenveld. De voorkant van de dieren is een aanname.
+- **Schuift mee, hoort elders:** de lampen hangen nu aan de lagere kruin (B1.9), de gaanderij ligt nog 1,1 m te hoog
+  (B1.3), de ribben beginnen nog op de oude hoogte (B1.4).
+- `three/instellingen.toml` en `driehoeken_per_afdruk` in `gebouw.toml` noemen nog `masker` en `voluut`; die heten nu
+  `kapiteel`, `sluitsteen` en `kapiteeltje`. Niet gewijzigd, valt buiten deze taak. De kijker is niet opnieuw gebouwd.
+
 ## 22 december 2026 · Claude (Claude Code) · B1.7 ZN36252 is gespiegeld (issue 15)
 
 - **Gevonden:** het archief toont ZN36252 in spiegelbeeld. Teruggespiegeld is de schildering achterin dezelfde als op de
