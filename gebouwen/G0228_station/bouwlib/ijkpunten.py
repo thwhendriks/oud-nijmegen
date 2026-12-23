@@ -69,7 +69,36 @@ def punten(D):
         P[f"{code}.nok_achter"] = ((p["x_links_m"] + p["x_rechts_m"]) / 2, p["y_voorgevel_m"] + p["diepte_m"] + 0.3 - ins, p["hoogte_nok_m"])
     P.update(_perronkap(D["perronzijde"]))
     P.update(_tunnel(D["perronzijde"]))
+    P.update(_midden(D["perronzijde"]))
     return P
+
+
+def _midden(p):
+    """Punten op het middenperron (C5). De kolommen heten naar hun x, met o (rij aan de kant van het station) of w (de andere rij).
+
+    voet_x_rij        hart van de kolom, waar de voet op de vloer staat
+    plint_x_rij       hart van de kolom, bovenkant van het rechte deel van de voet
+    ring_x_rij        hart van de kolom, bovenste ring onder het karbeel
+    gebouw.hoek_*     voet van de hoeklisene aan de kant van het station: noord of zuid
+    gebouw.liseen_*   voet van een tussenlisene aan die kant, noordelijke rand; van zuid naar noord genummerd
+    """
+    kap = next((k for k in p["kappen"] if k["naam"] == "middenperron"), None)
+    d = p.get("middenperron", {}).get("gebouwtjes")
+    if not kap or not d:
+        return {}
+    P, vloer = {}, dict(p["middenperron"]["dwars_m"][0][1:])
+    (x0, x1), stap = kap["x_m"], kap["spantafstand_m"]
+    for y, rij in zip(kap["y_m"], "ow"):
+        for i in range(round((x1 - x0) / stap) + 1):
+            x = x0 + i * stap
+            for naam, h in (("voet", 0.93), ("plint", 1.117), ("ring", 3.362)):       # +0,93: vloer bij de kolommen (3348-1 scan 02)
+                P[f"{naam}_{x:.0f}_{rij}"] = (x, y, h)
+    for g in d["gebouw"]:
+        y, h = g["y_m"][0], vloer[54.50]
+        P[f"{g['naam']}.hoek_zuid"], P[f"{g['naam']}.hoek_noord"] = (g["x_m"][0], y, h), (g["x_m"][1], y, h)
+        for i, x in enumerate(g["liseen_x_m"], 1):
+            P[f"{g['naam']}.liseen_{i}"] = (x + d["liseen_m"] / 2, y, h)
+    return {f"midden.{n}": (x, y, p["peil_z_m"] + h) for n, (x, y, h) in P.items()}
 
 
 def _tunnel(p):

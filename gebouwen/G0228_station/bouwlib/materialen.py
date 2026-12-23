@@ -52,13 +52,16 @@ def _basis(naam):
     return m, K(nt), b
 
 
-def _gevelcoord(k, plat=False):
-    """(u, v): u = x + y langs de gevel, v = z. Voor de grond: (x, y)."""
+def _gevelcoord(k, plat=False, schuin=False):
+    """(u, v): u = x + y langs de gevel, v = z. Voor de grond: (x, y). Schuin: langs een gevel die niet met de assen meeloopt."""
     pos = k.n("ShaderNodeNewGeometry").outputs["Position"]
     s = k.n("ShaderNodeSeparateXYZ", ins={0: pos})
     if plat:
         return k.n("ShaderNodeCombineXYZ", ins={0: s.outputs[0], 1: s.outputs[1], 2: 0.0}).outputs[0], s
     u = k.math("ADD", s.outputs[0], s.outputs[1])
+    if schuin:
+        langs = k.n("ShaderNodeVectorMath", {"operation": "CROSS_PRODUCT"}, {0: (0, 0, 1), 1: k.n("ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[0]
+        u = k.n("ShaderNodeVectorMath", {"operation": "DOT_PRODUCT"}, {0: pos, 1: langs}).outputs["Value"]
     return k.n("ShaderNodeCombineXYZ", ins={0: u, 1: s.outputs[2], 2: 0.0}).outputs[0], s
 
 
@@ -109,11 +112,11 @@ def _uitloging(k, vec):
 
 
 def baksteen(naam="baksteen", k1=(0.30, 0.085, 0.05, 1), k2=(0.40, 0.13, 0.075, 1), voeg=(0.22, 0.2, 0.17, 1), roet=0.55,
-             herstel=(0.42, 0.15, 0.085, 1), alg=(0.07, 0.10, 0.045, 1)):
+             herstel=(0.42, 0.15, 0.085, 1), alg=(0.07, 0.10, 0.045, 1), schuin=False):
     """Handvormsteen: elke steen een eigen tint en glans, bakplekken, golvende lagen, ongelijke voegen,
     een enkele beschadigde hoek en plekken die met een andere steen zijn hersteld."""
     m, k, b = _basis(naam)
-    vec, s = _gevelcoord(k)
+    vec, s = _gevelcoord(k, schuin=schuin)
     # de lagen golven een fractie
     uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
     golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 0.4, 2.0), 0.5), 0.014)
@@ -798,8 +801,9 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
         v = kl.get(naam, {}).get("rgb", standaard)
         return tuple(v[:3]) + (1,)
 
-    baksteen("baksteen", c("baksteen_donker", (0.30, 0.085, 0.05)), c("baksteen_licht", (0.40, 0.13, 0.075)),
-             herstel=c("baksteen_herstel", (0.42, 0.15, 0.085)), alg=c("aanslag", (0.07, 0.10, 0.045)))
+    for naam in ("baksteen", "baksteen_schuin"):                  # schuin: gevels die niet met de assen van het model meelopen
+        baksteen(naam, c("baksteen_donker", (0.30, 0.085, 0.05)), c("baksteen_licht", (0.40, 0.13, 0.075)),
+                 herstel=c("baksteen_herstel", (0.42, 0.15, 0.085)), alg=c("aanslag", (0.07, 0.10, 0.045)), schuin=naam != "baksteen")
     natuursteen("natuursteen", c("natuursteen", (0.60, 0.54, 0.43)), alg=c("aanslag", (0.07, 0.10, 0.045)))
     natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5, alg=c("aanslag", (0.07, 0.10, 0.045)))
     # het grote dak: dezelfde leien als de spitsen, maar op GN8177 lichter ten opzichte van de muur (dak/muur

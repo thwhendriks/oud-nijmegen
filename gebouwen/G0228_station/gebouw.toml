@@ -2177,8 +2177,8 @@ gat_m = [
   [-3.85, -0.97, 54.82, 60.50], [-0.97, -0.59, 54.82, 60.50],
   [-0.59, 4.745, 55.88, 60.12],                                                # middelste lichtopening
   [5.41, 11.91, 54.27, 55.88],                                                 # lift
-  [14.85, 19.34, 54.55, 60.36], [19.34, 23.30, 55.88, 60.12],                  # dienstlokalen, noordelijke lichtopening
-  [24.98, 33.90, 54.55, 60.40],                                                # privaatgebouw
+  [14.85, 19.34, 54.70, 60.30], [19.34, 23.30, 55.88, 60.12],                  # seinhuis P, noordelijke lichtopening
+  [24.98, 33.90, 54.65, 60.35],                                                # privaatgebouw
   [35.55, 61.53, 55.88, 60.12],                                                # noordelijke toegang
 ]
 
@@ -3046,6 +3046,102 @@ ballast_donker = [0.135, 0.12, 0.10]
 bed = [0.19, 0.165, 0.135]
 bed_donker = [0.075, 0.062, 0.05]
 waterkraan = [0.36, 0.37, 0.355]
+
+[bouwdeel.middenperron.gebouwtjes]   # C5.3: wachtverblijven, privaatgebouw, seinhuis P en het hokje Plaatskaarten
+bronnen = ["HUA 959-3217", "HUA 959-3199", "RAN 21.12122/2112764332", "sporenkaart SS 1919", "GA 0039-12798-0002", "HUA 959-3350", "HUA 959-3344"]
+methode = """
+Plattegronden: 959-3217 (1:200); breedte (maatcijfers 2,552 + 3,552 = 6,104 m, symmetrisch om de as), koplisenen en ligging van de
+koppen: 959-3199 (1:40). Een opening zonder dorpellijnen is op 3217 een deur. Gevel van het wachtverblijf 3e klasse: foto RAN 2112764332 (Ger Loeffen, 1989), met een camera die is geijkt op
+dertien punten van de kolommen, de hoek en de lisenen (gemiddeld 2,5 px, 0,035 m). De voet van de gevel komt dan uit op
++1,01, het perron ligt op +1,00. Hoogten op 0,03 m. De foto is van na de oorlog; de vensters en lisenen staan waar 3217 ze tekent.
+Seinhuis P en Plaatskaarten: niet op 3217 en niet op 959-3350 (1902), wel op de sporenkaart van 1919 en de verwoestingskaart van
+1946. Omtrek gemeten op die van 1946 (1:1250, gelegd op de drie gebouwtjes van 3217, 0,3 m); seinhuis P staat op de plaats van de
+dienstlokalen van 3217. Aanname (C): de gevels van seinhuis P, het privaatgebouw en het hokje, de bovenste 0,2 m en het dak, de deuren
+en alle kleuren. Het tijdelijke douanegebouw (959-3344, 1892) stond er in 1902 niet meer en is niet gebouwd.
+"""
+betrouwbaarheid = "B"
+liseen_m = 0.345                   # breed (3199; foto 0,36)
+uit_lang_m = 0.08                  # voor het muurvlak: 3217 0,11, foto 0,07
+uit_kop_m = 0.05                   # aan de koppen (3199)
+voet_m = 0.88                      # begint onder de vloer
+vloer_in_m = 0.15                  # de vloer binnen houdt zo ver van de omtrek
+plint_m = [1.17, 0.015]            # bovenkant, uit
+dorpelband_m = [1.68, 1.89, 0.02]  # lichte steen, over de penanten en de lisenen
+impost_m = [3.60, 3.81, 0.02]
+blok_m = [0.22, 3.97]              # opstaand blok van de impostband naast elk venster: breed, bovenkant
+kapje_m = [4.94, 5.21, 0.10]       # licht blok boven aan elke lisene: onder, boven, uit
+lijst_m = [[0.0, 5.21], [0.035, 5.21], [0.05, 5.27], [0.10, 5.32], [0.115, 5.345], [0.115, 5.39], [0.0, 5.39]]    # uit de lisene, h
+boeibord_m = [5.39, 5.57, 0.03]    # C
+dakrand_m = [5.57, 5.60, 0.06]
+ruit_m = [0.62, 1.30, 1.65, 0.015] # breed, onder, boven, uit
+
+[bouwdeel.middenperron.gebouwtjes.raam]
+diep_m = 0.11                      # voorkant van het kozijn achter de muur
+kozijn_m = [0.07, 0.08]            # breed, dik
+kozijn_boog_m = 0.035
+hardsteen_m = [1.70, 1.85, 0.04]   # onderdorpel: onder, boven, uit
+onderdorpel_m = [1.85, 1.91]
+geboorte_m = 3.82
+kalf_m = [3.585, 3.755]
+raamhout_m = 0.045                 # dik
+bovenlicht_m = [0.055, 0.065, 0.075]      # rand, onderregel, roede in het midden
+draairaam_m = [0.065, 0.075, 0.10, 0.04]  # stijl aan de kant, aan het midden, onderregel, bovenregel
+roede_m = [2.79, 0.04]
+sluitsteen_m = [0.145, 0.24, 4.835, 0.04] # onder breed, boven breed, bovenkant, uit
+deur_m = { onder_m = 1.00, stijl_m = 0.11, borst_m = 2.05, onderregel_m = 0.22 }    # C
+
+[bouwdeel.middenperron.gebouwtjes.soort]   # breed; klein = één raam in plaats van twee
+venster = { breed_m = 1.43 }
+deur = { breed_m = 1.55, deur = true }
+klein = { breed_m = 0.72, klein = true }
+deur_kop = { breed_m = 0.93, klein = true, deur = true }
+deur_lang = { breed_m = 1.075, klein = true, deur = true }
+
+[[bouwdeel.middenperron.gebouwtjes.gebouw]]
+naam = "wacht12"                   # wachtverblijf 1e en 2e klasse
+x_m = [-33.805, -24.73]
+y_m = [54.448, 60.552]
+liseen_x_m = [-30.71, -27.84]
+lang = [[-32.145, "venster"], [-29.275, "venster"], [-26.405, "venster"]]      # beide lange gevels, hart in x
+zuid = [[57.50, "venster"]]        # koppen, hart in y
+noord = [[57.50, "deur"]]
+
+[[bouwdeel.middenperron.gebouwtjes.gebouw]]
+naam = "wacht3"                    # wachtverblijf 3e klasse
+x_m = [-17.24, -8.205]
+y_m = [54.448, 60.552]
+liseen_x_m = [-14.158, -11.288]
+lang = [[-15.593, "venster"], [-12.723, "venster"], [-9.853, "venster"]]
+zuid = [[57.50, "deur"]]
+noord = [[57.50, "venster"]]
+
+[[bouwdeel.middenperron.gebouwtjes.gebouw]]
+naam = "privaat"
+x_m = [24.77, 34.12]
+y_m = [54.448, 60.552]
+liseen_x_m = []
+spoor = [[25.945, "klein"], [27.86, "klein"], [29.445, "klein"], [31.03, "klein"], [32.945, "klein"]]
+land = [[26.72, "klein"], [27.84, "klein"], [29.445, "deur_lang"], [31.05, "klein"], [32.17, "klein"]]
+zuid = [[59.22, "deur_kop"], [56.855, "klein"], [55.555, "klein"]]
+noord = [[59.22, "deur_kop"], [56.855, "klein"], [55.555, "klein"]]
+
+[bouwdeel.middenperron.gebouwtjes.seinhuis]    # seinhuis P: achthoek, hoofdvorm
+x_m = [14.65, 19.54]               # de lengte van de dienstlokalen (3217); 1946: 14,4 tot 19,6
+y_m = [53.80, 61.20]
+schuin_m = 1.05
+raam_h_m = [1.89, 3.60]
+raam_m = { schuin = [[0.0, 1.00, 2]], lang = [[0.0, 2.10, 4]], zuid = [[-1.55, 0.95, 2], [1.55, 0.95, 2]], noord = [] }      # hart, breed, ruiten
+deur_m = [0.0, 0.95]               # zuidkant, in het midden
+
+[bouwdeel.middenperron.gebouwtjes.plaatskaarten]   # houten hokje tussen het trapgat en de lift, hoofdvorm
+x_m = [-0.55, 4.75]
+y_m = [54.00, 55.84]
+h_m = [0.90, 3.55]
+stijl_m = 0.10
+borst_m = 2.05
+dak_m = [0.25, 0.14]               # overstek, dik
+vakken = 5
+loket = [1, 3]                     # vakken met een open luik, geteld van het zuiden
 
 # --- keermuren en hekken (C6, #36) ---------------------------------------------------------------------------------------
 # Hoogten boven peil (0 = bovenkant spoorstaaf), x en y in het model.
@@ -4736,6 +4832,22 @@ ijkpunten = [
   [2645, 1099, "toren.spits"], [2641, 1186, "toren.goot"], [2334, 1350, "midden.goot_links"],
   [2460, 1452, "luifel.hoek_links"], [2629, 1383, "luifel.hoek_rechts"],
   [2896, 1148, "rp.goot_links"], [2762, 1190, "rv.pinakel"], [2518, 1162, "top.leeuw"],
+]
+
+[[standpunt]]
+naam = "RAN2112764332"
+foto = "RAN-2112764332"
+opmerking = "Middenperron met het wachtverblijf 3e klasse, van onder de hoge kap, 11 mei 1989 (Ger Loeffen). Voor de gevels van de gebouwtjes en de kap van het middenperron. IJkpunten: de voeten en ringen van de kolommen in beide rijen, en de voeten van de hoeklisene en de tussenlisenen van het wachtverblijf. De kolom op x 5 aan de landkant doet niet mee: die staat op de foto 0,26 m zuidelijker, naast de rond 1960 verbouwde tunnel. Kleinbeeld met een groothoeklens; vandaar de vertekening."
+beeld_px = [3108, 2143]
+positie_m = [6.42, 25.71, 2.35]
+kijk_graden = [88.39, -1.89, 1.29]
+brandpunt_mm = 23.63
+vertekening = -0.0509
+ijkpunten = [
+  [580.6, 1126.0, "midden.plint_-5_o"], [1380.6, 1140.0, "midden.plint_5_o"], [2174.3, 1157.5, "midden.plint_15_o"], [2914.8, 1177.0, "midden.plint_25_o"],
+  [583.6, 949.0, "midden.ring_-5_o"], [1383.6, 961.5, "midden.ring_5_o"], [2178.0, 981.5, "midden.ring_15_o"],
+  [1950.0, 1118.5, "midden.voet_15_w"], [2466.0, 1127.0, "midden.voet_25_w"], [2959.0, 1139.0, "midden.voet_35_w"],
+  [461.3, 1114.5, "midden.wacht3.hoek_noord"], [259.5, 1112.0, "midden.wacht3.liseen_2"], [61.7, 1110.0, "midden.wacht3.liseen_1"],
 ]
 
 [[standpunt]]

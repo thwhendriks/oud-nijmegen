@@ -2,9 +2,10 @@
 
 Zie boom/C_perron/C5_middenperron/README.md.
 """
-from . import middenkap, middenvloer
+from . import middengebouwtjes, middenkap, middenvloer
 
 
 def bouw(B, D):
     middenkap.bouw(B, D)
     middenvloer.bouw(B, D)
+    middengebouwtjes.bouw(B, D)
