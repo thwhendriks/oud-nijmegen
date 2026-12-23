@@ -35,14 +35,19 @@ def bouw(B, D):
 
 # --- vloer --------------------------------------------------------------------------------------------------------------
 
-def _op(snede, t):
+def _op(lijn, a):
+    """Punt van een gebroken lijn op maat a; voorbij de einden loopt hij vlak door."""
+    if a <= lijn[0][0]:
+        return a, lijn[0][1]
+    for (a0, h0), (a1, h1) in zip(lijn, lijn[1:]):
+        if a <= a1 + 1e-9:
+            return a, h0 + (h1 - h0) * (a - a0) / (a1 - a0)
+    return a, lijn[-1][1]
+
+
+def _deel(snede, t):
     """Punt (y, h) op deel t van een dwarssnede."""
-    (y0, _), (y1, _) = snede[0], snede[-1]
-    y = y0 + t * (y1 - y0)
-    for (ya, ha), (yb, hb) in zip(snede, snede[1:]):
-        if y <= yb + 1e-9:
-            return y, ha + (hb - ha) * (y - ya) / (yb - ya)
-    return snede[-1]
+    return _op(snede, snede[0][0] + t * (snede[-1][0] - snede[0][0]))
 
 
 def _vloer(B, lig, d):
@@ -81,7 +86,7 @@ def _uniek(q):
 
 
 def _punt(lig, xa, xb, a, b, x, t):
-    (ya, ha), (yb, hb) = _op(a, t), _op(b, t)
+    (ya, ha), (yb, hb) = _deel(a, t), _deel(b, t)
     return Vector((xa + x * (xb - xa), ya + x * (yb - ya), lig.z(ha + x * (hb - ha))))
 
 
@@ -90,11 +95,14 @@ def _punt(lig, xa, xb, a, b, x, t):
 class _Rand:
     """Assen van een stuk perronrand: x langs de rand, t van de voorkant naar binnen, h boven peil.
 
-    Een rand loopt langs het perron (y_m vast) of dwars erop (dwars_x_m vast, x_m is dan het bereik in y)."""
+    Een rand loopt langs het perron (y_m vast) of dwars erop (dwars_x_m vast, x_m is dan het bereik in y). y_m mag ook een
+    gebroken lijn zijn, [[x, y], ...], voor een perronkant die niet evenwijdig loopt; knik zijn dan de knikpunten."""
 
     def __init__(self, lig, r):
         self.lig, self.uit, self.dwars = lig, r["kant"], "dwars_x_m" in r
-        self.vast_m = r["dwars_x_m"] if self.dwars else r["y_m"]
+        vast = r["dwars_x_m"] if self.dwars else r["y_m"]
+        self.lijn = vast if isinstance(vast, list) else [[0.0, vast]]
+        self.knik = [x for x, _ in self.lijn] if len(self.lijn) > 1 else []
         (self.x0, self.x1), (self.h0, self.h1) = r["x_m"], r["h_m"]
 
     def h(self, x):
@@ -105,7 +113,7 @@ class _Rand:
         return self.vast(x, t, self.h(x) - onder)
 
     def vast(self, x, t, h):
-        dwars = self.vast_m - self.uit * t
+        dwars = _op(self.lijn, x)[1] - self.uit * t
         return Vector((dwars, x, self.lig.z(h)) if self.dwars else (x, dwars, self.lig.z(h)))
 
     def vlak(self, B, mat, pts):
@@ -130,8 +138,9 @@ def _hoek(x, kant, r, breed, n=3):
 def _rand(B, lig, d, r):
     k, R = d["kantsteen"], _Rand(lig, r)
     neus, breed = _neus(k), r.get("breed_m", k["breed_m"])
-    if getattr(B, "web", False):
-        voegen = []
+    web = getattr(B, "web", False)
+    if web:
+        voegen = [(x, 0) for x in R.knik if R.x0 + 1e-6 < x < R.x1 - 1e-6]
     else:
         n0 = math.ceil((R.x0 - r["voeg_x_m"]) / r["steen_m"] + 1e-6)
         voegen = [r["voeg_x_m"] + r["steen_m"] * i for i in range(n0, n0 + 400)]
@@ -154,8 +163,12 @@ def _rand(B, lig, d, r):
         for p, q in zip(rij, rij[1:]):
             for i in range(len(pad) - 1):
                 R.vlak(B, "hardsteen", [p[i], p[i + 1], q[i + 1], q[i]])
-    strook = lambda mat, p, q, a=R.x0, b=R.x1: R.vlak(B, mat, [p(a), p(b), q(b), q(a)])
-    if voegen:                                      # de specie in de voegen, net onder het oppervlak
+
+    def strook(mat, p, q, a=R.x0, b=R.x1):
+        xs = [a, *(x for x in R.knik if a + 1e-6 < x < b - 1e-6), b]
+        for x0, x1 in zip(xs, xs[1:]):
+            R.vlak(B, mat, [p(x0), p(x1), q(x1), q(x0)])
+    if voegen and not web:                          # de specie in de voegen, net onder het oppervlak
         diep = k["voeg_diep_m"]
         strook("perronvoeg", lambda x: R.p(x, breed, 0.0005), lambda x: R.p(x, breed, diep))    # dicht aan de vloerkant
         strook("perronvoeg", lambda x: R.p(x, breed, diep), lambda x: R.p(x, diep, diep))
@@ -179,9 +192,10 @@ def _rand(B, lig, d, r):
 
 def _rollaag(B, lig, d, r):
     """De lage rand buiten de hellingen: een rollaag van baksteen met blokken hardsteen aan de einden. Het blok tegen de
-    helling loopt door tot de achterkant van de kantsteen en heeft een ronde buitenhoek."""
-    R, voet = _Rand(lig, r), d["muur"]["voet_m"][-1][1]
+    helling loopt door tot de achterkant van de kantsteen en heeft een ronde buitenhoek. Een deel kan een eigen h_m hebben."""
+    voet = d["muur"]["voet_m"][-1][1]
     for deel in r["delen"]:
+        R = _Rand(lig, {**r, **deel} if "h_m" in deel else r)
         (a, b), mat, breed = deel["x_m"], deel["mat"], deel.get("breed_m", r["breed_m"])
         ra, rb = deel.get("rond_m", (0, 0))
         voor = [(x, t) for x, t, _, _ in _hoek(a, 1, ra, breed)[1 if ra else 0:] + _hoek(b, -1, rb, breed)[1 if rb else 0:][::-1]]
@@ -212,7 +226,8 @@ def _stenen(B, d):
         hoeken["perron_" + naam] = (math.radians(s["hoek_graden"]), s.get("nul_m", (0.0, 0.0)))
 
     def leg(objs):
-        for naam in (NAAM, "perronzijde.sporen", "perronzijde.tunnel", "perronzijde.keermuren"):       # ook overpaden (C3), helling (C4), rollagen (C6)
+        for naam in (NAAM, "perronzijde.sporen", "perronzijde.tunnel", "perronzijde.keermuren",       # ook overpaden (C3), helling (C4), rollagen (C6)
+                     "perronzijde.midden_vloer", "perronzijde.midden_tunnel"):                       # en het middenperron (C5)
             if naam not in objs:
                 continue
             me = objs[naam].data

@@ -412,7 +412,10 @@ class Tunnel:
                 self.B.vlak("hardsteen", [r1[i], r1[i + 1], r0[i + 1], r0[i]])
 
     def dekplaat(self, s):
-        """Stenen met afgeschuinde bovenranden; in de voegen een tong en een groef, zoals 3219 ze tekent."""
+        """Stenen met afgeschuinde bovenranden; in de voegen een tong en een groef, zoals 3219 ze tekent.
+
+        kop: einden ("a", "b" of "ab") waar de schuine rand ook over de kop loopt. in: einden die tegen de zijkant van een andere
+        plaat komen en daar tot over de schuine rand doorlopen."""
         d = self.d["dekplaat"]
         c0, c1 = s["dwars_m"]
         langs_x = s["langs"] == "x"
@@ -427,6 +430,10 @@ class Tunnel:
         if oppervlak(profiel) < 0:
             profiel = profiel[::-1]
         lijn = [tuple(p) for p in s["lijn_m"]]
+        if not self.web:
+            lijn[0] = (lijn[0][0] - (t if "a" in s.get("in", "") else 0), lijn[0][1])
+            lijn[-1] = (lijn[-1][0] + (t if "b" in s.get("in", "") else 0), lijn[-1][1])
+        kop = "" if self.web else s.get("kop", "")
         voegen = [] if self.web else s.get("voeg_m", [])
         knik = {p[0]: n for p, n in list(zip(lijn, self.normalen(lijn)))[1:-1]}          # een voeg op een knik ligt in verstek en heeft geen tong
         einden = [(lijn[0], None), *((self.op_lijn(lijn, v), 0 if v in knik else 1 if i % 2 == 0 else -1) for i, v in enumerate(voegen)), (lijn[-1], None)]
@@ -447,7 +454,27 @@ class Tunnel:
                     ring.append((r[0] + n[0] * h + richting[0] * u, r[1] + n[1] * h + richting[1] * u, c))
                 ringen.append(ring)
             k = len(profiel)
-            for r0, r1 in zip(ringen, ringen[1:]):
+            for eind, om, waar in ((0, 1, "a" in kop and i == 0), (-1, -1, "b" in kop and i == len(einden) - 2)):
+                if not waar:
+                    continue
+                buiten = ringen[eind]                                     # de kop zelf komt tot de onderkant van de schuine rand
+                ringen[eind] = [(a + om * t, b, c) for a, b, c in buiten]
+                laag = [(a, b + min(0.0, -t - h), c) for (a, b, c), (h, _) in zip(buiten, profiel)]
+                for a in range(k):
+                    b = (a + 1) % k
+                    v4 = [laag[a], laag[b], ringen[eind][b], ringen[eind][a]]
+                    v4 = v4 if om > 0 else v4[::-1]
+                    ha, hb = profiel[a][0], profiel[b][0]
+                    if (ha == 0) == (hb == 0):
+                        K.vlak(v4)
+                    else:                                                 # de hoekkeper loopt van de lage hoek naar de bovenkant
+                        q = laag[b] if ha == 0 else laag[a]
+                        j = v4.index(q)
+                        v4 = v4[j:] + v4[:j]
+                        K.vlak([v4[0], v4[1], v4[2]])
+                        K.vlak([v4[0], v4[2], v4[3]])
+                (ringen.insert(0, laag) if om > 0 else ringen.append(laag))
+            for r0, r1 in zip(ringen[1 if "a" in kop and i == 0 else 0:], ringen[2 if "a" in kop and i == 0 else 1:len(ringen) - (1 if "b" in kop and i == len(einden) - 2 else 0)]):
                 for a in range(k):
                     b = (a + 1) % k
                     K.vlak([r0[a], r0[b], r1[b], r1[a]])
@@ -763,7 +790,6 @@ class Tunnel:
             if x0 != d["x_personen_m"]:
                 for x, kant in ((x0, 1), (x1, -1)):
                     self.kader("y", x, kant).vlak([(ya, voet, 0), (y1, voet, 0), (y1, h, 0), (ya, h, 0)], "baksteen")
-            self.kader("x", y1, -1).vlak([(x0, voet - 0.05, 0), (x1, voet - 0.05, 0), (x1, h, 0), (x0, h, 0)], "baksteen")
 
     # --- leuningen ------------------------------------------------------------------------------------------------------
 
@@ -812,10 +838,11 @@ def _tegels(B, t, peil):
     w = math.sqrt(0.5)
 
     def leg(objs):
-        ob = objs.get(NAAM)
-        if not ob:
-            return
-        me = ob.data
+        for naam in (NAAM, "perronzijde.midden_tunnel"):                 # ook de gang onder het middenperron (C5)
+            if naam in objs:
+                leg_op(objs[naam].data)
+
+    def leg_op(me):
         if "UVMap" not in me.uv_layers:
             me.uv_layers.new(name="UVMap")
         laag = me.uv_layers.get(LAAG) or me.uv_layers.new(name=LAAG, do_init=False)

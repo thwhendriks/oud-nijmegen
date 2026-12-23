@@ -14,7 +14,8 @@ DEEL = "perronzijde"
 
 
 class Pad:
-    """Gebroken lijn in het platte vlak met ronde hoeken. s is de lengte langs de lijn; hoek_s zijn de middens van de bochten."""
+    """Gebroken lijn in het platte vlak met ronde hoeken. s is de lengte langs de lijn; hoek_s zijn de middens van de bochten.
+    Een gesloten lijn eindigt waar hij begint, aan het einde van zijn laatste bocht."""
 
     def __init__(self, punten, straal, n=4):
         P = [Vector((*p, 0)) for p in punten]
@@ -30,7 +31,8 @@ class Pad:
                 lijn.append(hart + Matrix.Rotation(om * hoek * k / n, 3, "Z") @ r)
                 if 2 * k == n:
                     midden.append(len(lijn) - 1)
-        lijn.append(P[-1])
+        if (P[-1] - lijn[-1]).length > 1e-4:
+            lijn.append(P[-1])
         self.lijn, self.s = lijn, [0.0]
         for a, b in zip(lijn, lijn[1:]):
             self.s.append(self.s[-1] + (b - a).length)
@@ -68,13 +70,21 @@ class Padkader(Kader):
         m, r = self.pad.op(self.s0 + a)
         return Vector((m.x - r.y * c, m.y + r.x * c, self.o.z + b))
 
+    def veeg(self, lijn, profiel, mat=None, dicht=False, kop0=False, kop1=False):
+        """Een lang stuk volgt de bocht: het krijgt om de 6 cm een punt."""
+        uit = []
+        for p, q in zip(lijn, lijn[1:] + (lijn[:1] if dicht else [])):
+            n = max(1, math.ceil(abs(q[0] - p[0]) / 0.06 - 1e-6))
+            uit += [(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n) for k in range(n)]
+        super().veeg(uit if dicht else [*uit, lijn[-1]], profiel, mat, dicht, kop0, kop1)
+
 
 class Hek:
     def __init__(self, B, z, h):
         """z is de modelhoogte van de voet: de bovenkant van de dekplaat."""
         self.B, self.z, self.h, self.web = B, z, h, getattr(B, "web", False)
         self.H = h["hoogte_m"]
-        if not self.web:
+        if not self.web and "hek_stijl" not in B.vormen:
             B.vorm("hek_stijl")
             self.stijl(self.los())
             B.vorm("hek_eindstijl")
@@ -160,6 +170,11 @@ class Hek:
 
     def dun(self, K, p, q):
         """Strip in het webmodel: alleen de twee vlakken die je van voren ziet, iets breder dan in het echt."""
+        if isinstance(K, Padkader) and abs(q[0] - p[0]) > 0.15:           # in een ruime bocht in twee stukken
+            m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+            self.dun(K, p, m)
+            self.dun(K, m, q)
+            return
         d = math.dist(p, q)
         n = (-(q[1] - p[1]) / d * 0.004, (q[0] - p[0]) / d * 0.004)
         om = [(p[0] - n[0], p[1] - n[1]), (q[0] - n[0], q[1] - n[1]), (q[0] + n[0], q[1] + n[1]), (p[0] + n[0], p[1] + n[1])]
@@ -207,7 +222,12 @@ class Hek:
     # --- een hele lijn --------------------------------------------------------------------------------------------------
 
     def lijn(self, naam, l, leuning):
-        h, pad = self.h, Pad(l["punten_m"], self.h["hoek_m"])
+        """Een hek langs punten_m. begin en eind: "schoor" (dikke stijl met een schoor), "kolom" (vast aan een kolom), "leuning"
+        (gaat over in een trapleuning), "trapstijl" (ook, met een dikke stijl), "muur" (de regels lopen door tot in de muur; de laatste
+        stijl staat er begin_m of eind_m vandaan), "aan" (dwars tegen de stijl van een ander hek) of "dicht" (gesloten lijn).
+        bocht_vak: een ruime bocht is een vak op zich, met een stijl aan weerskanten; anders staat er een stijl midden in de bocht.
+        schoor_uit_m: hoever de voet van de schoor van de stijl staat, als daar minder plaats is dan bij het hoofdperron."""
+        h, pad = self.h, Pad(l["punten_m"], l.get("hoek_m", self.h["hoek_m"]))
         vrij = h["kolom_m"]
         kolommen, vakken = [pad.bij(x) for x in l.get("kolom_x_m", [])], list(l["vakken"])
         s0 = vrij if l["begin"] == "kolom" else 0.0
@@ -216,40 +236,59 @@ class Hek:
         for i, (a, b) in enumerate(zip(grenzen[::2], grenzen[1::2])):
             begin = l["begin"] if i == 0 else "kolom"
             eind = l["eind"] if 2 * i + 2 == len(grenzen) else "kolom"
-            self.stuk(f"{naam}_{'abcde'[i]}", pad, a, b, begin, eind, vakken, leuning)
+            self.stuk(f"{naam}_{'abcde'[i]}", pad, a, b, begin, eind, vakken, leuning, l)
 
-    def stuk(self, naam, pad, s0, s1, begin, eind, vakken, leuning):
+    def stuk(self, naam, pad, s0, s1, begin, eind, vakken, leuning, l):
         B, h, H = self.B, self.h, self.H
         Kh = Kader(B, (0, 0, self.z + H), (1, 0, 0), (0, 1, 0), (0, 0, 1))
         B.vorm("hek_" + naam)
-        lijn = pad.deel(s0, s1)
-        rail(Kh, pad.deel(s0 - h["eindstijl"]["overstek_m"], s1) if begin == "schoor" else lijn, leuning, self.web)
+        ring, uit = begin == "dicht", h["eindstijl"]["overstek_m"]
+        vrij = leuning["hout_m"][3][0]                                   # tegen de zijkant van het andere hek
+        a, b = s0 + (vrij if begin == "aan" else 0), s1 - (vrij if eind == "aan" else 0)
+        lijn = pad.deel(a, b)[:-1 if ring else None]
+        rail(Kh, pad.deel(a - (uit if begin == "schoor" else 0), b + (uit if eind == "schoor" else 0)) if "schoor" in (begin, eind) else lijn, leuning, self.web, ring)
         for o, u in h["regel_m"]:
             if self.web:
-                Kh.veeg(lijn, [(-0.02, -u), (0.02, -u), (0.02, -o), (-0.02, -o)], kop0=True, kop1=True)
+                Kh.veeg(lijn, [(-0.02, -u), (0.02, -u), (0.02, -o), (-0.02, -o)], dicht=ring, kop0=not ring, kop1=not ring)
                 continue
             for kant in (-1, 1):
-                Kh.veeg(lijn, regelprofiel(kant * h["regel_dwars_m"], kant * h["regel_dik_m"], -u, -o), kop0=True, kop1=True)
+                Kh.veeg(lijn, regelprofiel(kant * h["regel_dwars_m"], kant * h["regel_dik_m"], -u, -o), dicht=ring, kop0=not ring, kop1=not ring)
         if not self.web:
             for s, kant, soort in ((s0, -1, begin), (s1, 1, eind)):
                 if soort == "kolom":
                     self.oren(Kader(B, tuple(self.op_hoogte(pad, s, kant)), tuple(pad.op(s)[1] * kant), (0, 0, 1), tuple(pad.op(s)[1].cross(Vector((0, 0, 1))) * kant)))
-        # Stijlen: op de einden, midden in elke bocht en daartussen op gelijke afstand.
-        knopen = [s0, *(s for s in pad.hoek_s if s0 < s < s1), s1]
-        plek = [s0]
+        # Stijlen: op de einden, midden in elke bocht (of aan weerskanten ervan) en daartussen op gelijke afstand.
+        a, b = s0 + l.get("begin_m", 0.0), s1 - l.get("eind_m", 0.0)
+        bochten = [q for bocht in pad.bocht for q in bocht] if l.get("bocht_vak") else pad.hoek_s
+        knopen = [a, *(s for s in bochten if a + 1e-4 < s < b - 1e-4), b]
+        plek = [a]
         for a, b in zip(knopen, knopen[1:]):
             n = vakken.pop(0)
             plek += [a + (b - a) * (k + 1) / n for k in range(n)]
         for i, s in enumerate(plek):
-            if (i == 0 and begin == "kolom") or (i == len(plek) - 1 and eind == "kolom"):
+            aan = begin if i == 0 else eind if i == len(plek) - 1 else ""
+            if aan in ("kolom", "aan") or (aan == "dicht" and i):
                 continue
-            soort = "hek_eindstijl" if i == 0 and begin == "schoor" else "hek_stijl"
+            soort = {"schoor": "hek_eindstijl", "trapstijl": "hek_trapstijl"}.get(aan, "hek_stijl")
+            if aan == "schoor" and "schoor_uit_m" in l and not self.web:   # dicht bij het eind van de dekplaat: een steilere schoor
+                soort += "_steil"
+                if soort not in B.vormen:
+                    B.vorm(soort)
+                    self.stijl(self.los(), {**h["eindstijl"], "schoor_m": [h["eindstijl"]["schoor_m"][0], l["schoor_uit_m"]]})
             if self.web:
                 self.webstijl(Padkader(B, pad, s, self.z))
-            else:
-                zet(B, f"{DEEL}.{soort}_{naam}_{i:02d}", soort, self.matrix(pad, s))
+            else:                                                         # de schoor wijst van het hek af
+                om = Matrix.Rotation(math.pi, 4, "Z") if aan == "schoor" and i else Matrix()
+                zet(B, f"{DEEL}.{soort}_{naam}_{i:02d}", soort, self.matrix(pad, s) @ om)
+        if not self.web:
+            B.vorm("hek_" + naam)
+            for s, soort, kant in ((plek[0], begin, -1), (plek[-1], eind, 1)):
+                if soort == "muur":                                       # naast de muur is geen plaats voor een heel vak: alleen de halve ring
+                    self.halve_ring(Padkader(B, pad, s, self.z), 0.0, kant)
+            for i in l.get("las", []):
+                self.las(Padkader(B, pad, (plek[i] + plek[i + 1]) / 2, self.z))
         for i, (a, b) in enumerate(zip(plek, plek[1:])):
-            krom = any(a < q1 and b > q0 for q0, q1 in pad.bocht)
+            krom = any(a < q1 - 1e-4 and b > q0 + 1e-4 for q0, q1 in pad.bocht)
             if self.web or krom:
                 self.vak(Padkader(B, pad, a, self.z), b - a, krom)
             else:
@@ -262,6 +301,18 @@ class Hek:
                     B.v = nu
                 zet(B, f"{DEEL}.hek_vak_{naam}_{i:02d}", vorm, self.matrix(pad, (a + b - maat) / 2))
         zet(B, f"{DEEL}.hek_{naam}", "hek_" + naam)
+
+    def las(self, K):
+        """Las in de regels, midden in een vak: een vulstuk van 50 mm tussen de strippen, met twee klinkbouten (3200)."""
+        h, w = self.h, self.h["regel_dwars_m"]
+        for hr in h["regel_m"]:
+            o, u = (self.H - q for q in hr)
+            K.doos(-0.025, 0.025, u, o, -w + 0.0002, w - 0.0002)
+            for a in (-0.0125, 0.0125):
+                for kant in (-1, 1):
+                    D = K.gedraaid(0) if type(K) is Kader else Kader(self.B, K.p(a, 0), tuple(K.p(a, 0, 1) - K.p(a, 0)), (0, 0, 1), tuple(K.p(a + 0.01, 0) - K.p(a, 0)))
+                    D.a, D.c = D.a.normalized(), D.c.normalized()
+                    self.bout(D, (kant * (w + h["regel_dik_m"] * 0.6), (o + u) / 2), (kant, 0))
 
     def op_hoogte(self, pad, s, kant):
         """Het hart van de kolom waar het hek op eindigt."""
@@ -303,12 +354,12 @@ def railprofiel(leuning, web):
             [(-w, -onder), (w, -onder), (w, -boven), (-w, -boven)])
 
 
-def rail(K, lijn, leuning, web):
+def rail(K, lijn, leuning, web, dicht=False):
     """De houten leuning met zijn ijzeren strip, langs een lijn in het platte vlak; K ligt met b dwars en c omhoog."""
     hout, strip = railprofiel(leuning, web)
-    K.veeg(lijn, hout, "kozijn", kop0=True, kop1=True)
+    K.veeg(lijn, hout, "kozijn", dicht=dicht, kop0=not dicht, kop1=not dicht)
     if strip:
-        K.veeg(lijn, strip, kop0=True, kop1=True)
+        K.veeg(lijn, strip, dicht=dicht, kop0=not dicht, kop1=not dicht)
 
 
 def rail3d(B, punten, leuning, web, kop0=False):
