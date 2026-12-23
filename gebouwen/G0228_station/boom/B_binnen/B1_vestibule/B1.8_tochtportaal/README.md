@@ -86,6 +86,8 @@ Hoogten in meters boven de vloer, gemeten op het vlak van het portaal. `interieu
 - **Plaats:** op 959-3210 staat het portaal 0,14 m dichter bij de zuilen dan in het model. De afstand tot de buitendeuren
   klopt wel (2,54 m): de binnenkant van de voorwand ligt op het blad ook 0,14 m verder de hal in. F33161 en F65731 passen op
   de plek van het model (stijlen binnen 11 px, tegen 25 px op de plek van het blad). Het portaal is daarom blijven staan.
+  Het ligt vast op y 0,18 (`zijschot_m`, vanaf de hallijn) en schuift niet mee met de voorgevel. De voorgevel van A2 springt 2,8 m
+  uit in plaats van 3,0 m; het portaal is daardoor 2,34 m diep.
 - **F65729 past zijwaarts niet helemaal:** de lichten staan op de foto verder naar rechts dan in het model: 8 tot 12 px in het
   zijfront en ca. 22 px in het middenfront, oftewel 6 tot 10 cm. Eerst leek dat 19 tot 60 px. Ruim de helft kwam door de camera
   uit [camera], die ongeveer 0,4 graden te scheef staat (gevonden bij B1.1, issue 9). De rest past bij een portaal dat iets

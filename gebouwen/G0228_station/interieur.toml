@@ -16,6 +16,9 @@ lengte_m = 29.66
 diepte_m = 14.24
 kopwand_m = 0.42
 wand_m = 0.64
+# Hulpvlak achter de zijmuur van het risaliet, buiten de zuilenas. De muur zelf (blinde boog, nis van het wapen) staat ervoor. Het vlak
+# mag niet met de buitengevel meeschuiven: dan komt het voor de muur te liggen. Geen maat van een blad.
+wang_achter_m = 0.055
 plafond_vrij_m = 0.12
 
 [wachtkamer]
@@ -24,6 +27,9 @@ methode = "Plattegrond op 59 px/m: binnenwerk x 598–1166, y 2945–3771. De ca
 betrouwbaarheid = "A"
 breedte_m = 9.63
 diepte_m = 14.0
+# Van het voorste gevelvlak tot het binnenvlak aan het plein. 959-3203, 59 px/m: middelste liseen op y 3804,8 en 3806,4, binnenvlak op
+# 3770,5 tot 3772. Het glas ligt daar 0,095 m voor. De kamer wordt zo 13,9 m diep; het gebouwdeel is in het model 0,1 m ondieper dan op het blad.
+pleinwand_m = 0.58
 hoogte_m = 5.87          # kruin van de troggewelfjes, F33162
 zuilen_x_m = [3.262, 6.518]    # F33162; 959-3203 geeft 3,29 en 6,49 (verschil binnen 0,3 mm op het blad)
 zuilen_y_m = [3.873, 10.154]   # F33162; 959-3203 geeft 3,92 en 10,15
@@ -589,7 +595,9 @@ betrouwbaarheid = "A"
 asafstand_m = 3.39
 middenfront_m = 1.92
 uitbouw_m = 0.76
-zijschot_m = 2.54
+# plaats van het zijfront, van de hallijn van [hal].wand_m (y 0,64) naar het plein: y 0,18, waar het op F33161, F65731 en F65729 past.
+# Los van de voorgevel. 959-3210 tekent het 0,14 m verder de hal in, 2,54 m voor de binnenkant van de voorwand (dossier B1.8).
+zijschot_m = 0.46
 # stijlen: breedte en dikte; daarna het hart, gemeten vanaf de middenas
 stijl_m = [0.125, 0.18]
 # voorkant van die stijl, gemeten vanaf het glas naar de hal toe
