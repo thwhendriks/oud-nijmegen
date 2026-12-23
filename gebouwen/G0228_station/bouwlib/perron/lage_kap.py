@@ -296,7 +296,7 @@ def draagstel(B, m, beugels=1):
 
 def _karbeel(B, m):
     """Karbeel van geklonken staal op een kolom, met de boogschoor. Aan de landkant eindigt het met trapjes onder de trekstang."""
-    k, lu, D = m.t["karbeel"], m.t["luifel"], m.D
+    k, D = m.t["karbeel"], m.D
     v, dik = k["hoog_m"] / 2, k["plaat_dik_m"] / 2
     u1, u2 = k["eind_u_m"]
     b, fd, lijf, w = k["flens_m"]
@@ -320,7 +320,13 @@ def _karbeel(B, m):
     D.doos(d0, d1, z, z + od, -ob / 2, ob / 2)
     D.doos(d0, d1, z + od, z + oh, -0.014, 0.014)
     draagstel(B, m)
-    # voeten van de luifelgordingen: achthoekige plaat en aansluitplaat op het lijf
+    gordingvoeten(B, m)
+    _boogschoor(B, m)
+
+
+def gordingvoeten(B, m):
+    """Voeten van de luifelgordingen op het karbeel: achthoekige plaat en aansluitplaat op het lijf."""
+    lu, v = m.t["luifel"], m.t["karbeel"]["hoog_m"] / 2
     hb, hd, r = lu["voetplaat_m"]
     s, c = math.sin(m.helling), math.cos(m.helling)
     ab, ad = lu["aansluitplaat_m"]
@@ -329,7 +335,6 @@ def _karbeel(B, m):
         g = Kader(B, (0, *o), (0, c, s), (1, 0, 0), (0, -s, c))
         g.plaat([(-hd, r - hb), (r - hd, -hb), (hd - r, -hb), (hd, r - hb), (hd, hb - r), (hd - r, hb), (r - hd, hb), (-hd, hb - r)], 0, lu["gording_onder_v_m"] - v)
         _luifel_kader(B, m, u).doos(-ab, ab, 0.007, lu["gording_hoog_m"] - 0.007, -ad / 2, ad / 2, dicht=False)
-    _boogschoor(B, m)
 
 
 def _boogschoor(B, m):

@@ -1179,3 +1179,74 @@ punten = [
   [0.111, 0.06, 5435.7, 4525.1], [0.496, -0.24, 5379.6, 4568.8], [0.056, -0.24, 5444.1, 4568.8],
 ]
 uitsnede = { heel = [5360, 4360, 120, 230] }
+
+# ---- middenperron (C5), bestek 1014. d = uit het hart van de kolom naar het spoor, u = langs het perron vanaf het spant.
+
+[[blad]]                                # voet van het spant met kast, karbeel en luifel, scan 08 (1:5)
+naam = "midden_voet"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan08.jpg"
+object = ["perronzijde.midden_spant_05", "perronzijde.midden_karbeel_05", "perronzijde.midden_kolom_66"]
+kijkt = "+x"
+nul = [63.80, -0.55]
+krom = true
+punten = [
+  [0, 4.624, 4281.5, 3722.4], [0, 4.51, 4277.8, 3855.3], [0.27, 4.51, 3962.8, 3856.3], [-0.27, 4.51, 4593.8, 3853.7],
+  [0, 3.23, 4260.2, 5404.7], [0, 3.35, 4261.6, 5260.3], [1.637, 3.26, 2340.9, 5345.8], [1.1737, 4.6055, 2893.5, 3728.8],
+  [0.214, 3.26, 4003, 5362], [2.199, 4.9444, 1729.4, 3295.1], [2.2189, 4.7454, 1702.3, 3536.3], [2.4726, 4.9718, 1413, 3256.3],
+  [0, 6.40, 4304.5, 1553.8], [-0.685, 6.40, 5088, 1563.7], [0.220, 6.54, 4048.9, 1381.8], [-0.080, 6.54, 4399, 1379.5], [0.220, 4.987, 4027.2, 3270.3],
+]
+uitsnede = { heel = [1250, 700, 4200, 4900], kast = [3500, 700, 2000, 3300], knoop = [3400, 3000, 1500, 1100] }
+
+[[blad]]                                # langsligger, voorgedeelte: aanzicht vanaf het spoor, scan 07 (1:5)
+naam = "midden_licht"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan07.jpg"
+object = ["perronzijde.midden_licht_05"]
+los = true
+kijkt = "-y"
+nul = [10.0, 0]
+richting = -1
+krom = true
+punten = [
+  [0.3325, 6.462, 1175.2, 2072], [2.0875, 6.462, 3205.4, 2076], [2.2275, 6.462, 3367.9, 2076.5], [3.9825, 6.462, 5411, 2077], [4.1225, 6.462, 5571, 2076.5],
+  [0.3325, 5.057, 1162, 3768.4], [2.0875, 5.057, 3201.4, 3775], [2.2275, 5.057, 3361.8, 3775.6], [3.9825, 5.057, 5414.6, 3773.5], [4.1225, 5.057, 5573.4, 3773.5],
+]
+uitsnede = { eind = [600, 1500, 1500, 1200], heel = [600, 1450, 6050, 2650], onder = [600, 3500, 1900, 600] }
+
+[[blad]]                                # langsligger in doorsnede A-B, scan 07 (1:5); kijkrichting naar het noorden
+naam = "midden_licht_AB"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan07.jpg"
+object = ["perronzijde.midden_licht_05"]
+kijkt = "+x"
+doorsnede = -111.3
+aanzicht = true
+nul = [63.80, -0.55]
+krom = true
+punten = [
+  [0.200, 6.532, 6761, 1979.7], [0, 6.532, 6991, 1979], [-0.200, 6.532, 7230.7, 1975.8],
+  [0.200, 4.987, 6760.7, 3858], [-0.200, 4.987, 7222, 3857.3],
+]
+uitsnede = { heel = [6450, 1500, 1000, 2500], boven = [6600, 1500, 800, 700], onder = [6600, 3600, 800, 400] }
+
+[[blad]]                                # bovengoot met beugel C en de stoel, scan 10 (1:2)
+naam = "midden_bovengoot"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan10.jpg"
+object = ["perronzijde"]
+kijkt = "+x"
+snede = [-111.0, -112.95]
+doorsnede = -111.3
+aanzicht = true
+nul = [63.80, -0.55]
+punten = [[0, 6.532, 4702, 2552.7], [-0.203, 6.532, 5288, 2552.7], [0, 6.697, 4702, 2054.4], [0.270, 6.532, 3900.5, 2552.7]]
+uitsnede = { goot = [3650, 1050, 1850, 2000] }
+
+[[blad]]                                # benedengoot met beugel D en de achtergording, scan 10 (1:2)
+naam = "midden_benedengoot"
+scan = "3_perrons-kappen-tunnels/overkapping-middenperron_bestek1014_HUA959-3348-1/HUA959-3348-1_scan10.jpg"
+object = ["perronzijde"]
+kijkt = "+x"
+snede = [-111.0, -112.8]
+doorsnede = -111.3
+aanzicht = true
+nul = [63.80, -0.55]
+punten = [[0.220, 4.970, 6757.5, 1976.3], [0.220, 4.987, 6757.5, 1923.7], [0.125, 4.987, 7033, 1923.7], [0.6062, 4.789, 5624, 2527]]
+uitsnede = { goot = [5250, 1350, 1950, 1450] }

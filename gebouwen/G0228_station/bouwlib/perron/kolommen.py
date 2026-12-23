@@ -270,13 +270,13 @@ class Kolom:
         self.B.schijf("hardsteen", 0, 0, lagen[0][1], lagen[0][0], n)
 
     def merk(self, plek, naam):
-        """Gegoten merk uit het schema, bijvoorbeeld C19, op de dwarsas aan de kant zonder console of pijp."""
+        """Gegoten merk uit het schema, bijvoorbeeld C19 (op het middenperron een nummer), op de dwarsas aan de kant zonder console of pijp."""
         t = self.t
         letter, cijfer, uit = t["merk_hoog_m"]
         begin = -115 if naam.startswith("C'") else -90          # bij C' staat daar een rib
         tekens = [(c, letter if c.isalpha() or c == "'" else cijfer) for c in naam]
         breed = [TEKENS[c][0] * h for c, h in tekens]
-        for r, onder in t["merk_lang_m"] if naam[0] in "AB" else t["merk_kort_m"]:
+        for r, onder in t["merk_lang_m"] if naam[0] in "AB" or naam.isdigit() else t["merk_kort_m"]:
             u = -(sum(breed) + 0.006 * (len(breed) - 1)) / 2
             for (c, h), b in zip(tekens, breed):
                 hoek = math.radians(begin) + (u + b / 2) / r

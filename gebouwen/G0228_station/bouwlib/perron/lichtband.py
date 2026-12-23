@@ -54,7 +54,8 @@ class Vak:
         self.licht = getattr(k.B, "web", False)
         self.d = k.gedraaid(0)                      # doorsnede: a = c, b = hoogte, c = u
         half = m["opening_m"]
-        om = lambda u: 2 * m["knoop_boven_m"][-1] - u
+        self.midden = m["knoop_boven_m"][-1]
+        om = lambda u: 2 * self.midden - u
         alle = half + [[om(b), om(a)] for a, b in half[::-1]]
         boven = m["knoop_boven_m"] + [om(u) for u in m["knoop_boven_m"][-2::-1]]
         onder = m["knoop_onder_m"] + [om(u) for u in m["knoop_onder_m"][::-1]]
@@ -172,14 +173,13 @@ class Vak:
         been = m["rand_hal_m"][0]
         zb, zo = self.z1 - m["nagel_m"], self.z0 + m["nagel_m"]
         rb, ro = self.z1 - been, self.z0 + been              # rand van de hoekstalen: daar houden de staven op
-        midden = m["knoop_boven_m"][-1]
         knopen = sorted([(u, zb) for u in self.boven] + [(u, zo) for u in self.onder])
         for i, (p, q) in enumerate(zip(knopen, knopen[1:])):
             op = lambda z: p[0] + (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1])
             d = math.dist(p, q)
             w = b / 2 * d / abs(q[1] - p[1])                  # halve breedte, horizontaal gemeten
             u0, u1 = op(ro), op(rb)
-            strip = (i if (p[0] + q[0]) / 2 < midden else i + 1) % 2 == 0
+            strip = (i if (p[0] + q[0]) / 2 < self.midden else i + 1) % 2 == 0
             dik = ds if strip else dh
             k.plaat([(u0 - w, ro), (u0 + w, ro), (u1 + w, rb), (u1 - w, rb)], -c - dik, -c,
                     rand=lambda r, s: abs(r[1] - s[1]) > 1e-6)
@@ -207,7 +207,7 @@ class Vak:
         """Honingraat tussen de onderranden. De strippen die plat tegen de rand liggen zijn weggelaten."""
         m = self.m
         z0, z1 = m["raat_z_m"]
-        e, (plat, tegen), mid = m["raat_dik_m"], m["raat_plat_m"], m["knoop_boven_m"][-1]
+        e, (plat, tegen), mid = m["raat_dik_m"], m["raat_plat_m"], self.midden
         rand = m["rand_uit_hart_m"] - e / 2
         randen = sorted([mid - u for u in m["raat_rand_m"]] + [mid + u for u in m["raat_rand_m"]])
         harten = sorted({mid - u for u in m["raat_midden_m"]} | {mid + u for u in m["raat_midden_m"]})

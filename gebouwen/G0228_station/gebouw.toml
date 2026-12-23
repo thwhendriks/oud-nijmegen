@@ -1004,27 +1004,149 @@ betrouwbaarheid = "A"
 
 [[bouwdeel.kappen]]
 naam = "middenperron"
-# Ligging en hoofdvorm van het middenperron, naar de bladen; spanten, kolommen en gebouwtjes volgen in C5 (#35).
-# Tot dit werk lag de kap 11 m te dicht bij de hal en eindigde hij aan de noordkant 45 m te vroeg (schatting uit 809779).
-# Kolommen: 35 om de 10,00 m, van 959-3216 (100,00 m, eerste op 12,25 m uit de perronkop) tot 959-3218 (150,00 m); de twee
-# rijen 12,60 m uit elkaar. Getoetst op 809779: tien punten liggen er hoogstens 5,6 px (0,6 m) naast.
+# De kap van bestek 1014 (C5, #35): 35 spanten om de 10,00 m op twee rijen gietijzeren kolommen, 12,60 m uit elkaar. Ligging
+# van 959-3216 (100,00 m, eerste kolom op 12,25 m uit de perronkop) tot 959-3218 (150,00 m), het ijzerwerk van de twaalf
+# blauwdrukken 959-3348-1 (1:5 en ware grootte). Tot #32 lag de kap 11 m te dicht bij de hal en eindigde hij aan de
+# noordkant 45 m te vroeg (schatting uit 809779). Getoetst op 809779: tien punten liggen er hoogstens 5,6 px (0,6 m) naast.
+#
+# Het spant, de gordingen, de koppelstrippen, het karbeel met de boogschoor en de kolommen zijn dezelfde als die van het
+# hoofdperron. Hieronder staat alleen wat anders is; de rest komt uit de tabellen van het hoofdperron.
+# h = boven peil; s = uit het hart van de kolom naar het midden; c en d = uit het hart van de kolom naar het spoor;
+# u = langs het perron vanaf het hart van het spant.
 x_m = [-155.0, 185.0]          # hart eerste en laatste kolom
 y_m = [51.20, 63.80]           # hart van de twee kolomrijen
 spantafstand_m = 10.0
-perron_x_m = [-167.25, 185.75] # hoge deel; aan beide koppen volgt een helling (C5)
+perron_x_m = [-167.25, 185.75] # hoge deel; aan beide koppen volgt een helling
 perron_y_m = [49.53, 65.47]    # randen: 1,67 m buiten de kolommen, 15,94 m breed
-# Hoogten boven peil en afstanden uit het hart van de kolomrij (959-3348-1 scan 04 en 08, 1:5).
 perron_op_m = 1.00
-kast_m = [4.51, 0.172]         # onderkant kast op de kolom, halve breedte
-lichtband_m = [0.157, 4.987, 6.54]        # glas uit het hart (als C1.3), onderkant, bovenkant
-druiplijst_m = 0.220           # zover steekt de bovenrand van de lichtband naar buiten
-boog_voet_m = [0.110, 6.79]    # uit het hart naar binnen, hoogte van de buitenflens
-boog_straal_m = 9.110          # buitenflens
-bedekking_m = 0.032            # golfplaat, als bij de hoge kap
-luifel_m = [[0.477, 5.10], [2.667, 5.36]] # golfplaat: van de goot tot de rand, helling 1:10
-overstek_m = 0.20              # golfplaat voorbij de laatste kolom (C)
-bronnen = ["HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3348-1 scan 04, 08", "HUAbeeldbank-809779"]
+bronnen = ["HUA 959-3216", "HUA 959-3217", "HUA 959-3218", "HUA 959-3348-1", "HUAbeeldbank-809779", "HUAbeeldbank-169135", "HUAbeeldbank-169136", "RAN 21.12122/58081", "RAN 21.12122/2112764332"]
 betrouwbaarheid = "A"
+
+# Kapspant, scan 03, 04 en 08 (1:5): als het hoofdperron, maar 1,238 m lager en aan beide kanten op een kolom.
+[bouwdeel.kappen.spant]
+boog_middelpunt_z_m = 0.1015   # 1,3395 - 1,238
+pen_m = [0.685, 6.40]
+[bouwdeel.kappen.spant.voet]
+been_onder_m = [0.270, 4.51]
+been_boven_m = [0.3024, 5.505] # 605 mm boven +4,90, in het verlengde van 0,270 op +4,51 en 0,285 op +4,97
+flens_begin_s_m = 0.110
+inham_s_m = 0.080
+rand_s_m = -0.220
+boven_z_m = 6.54
+oor_hol_onder_m = 0.285        # R = 285, tot de flens op doorsnede CD
+oor_hol_onder_z_m = 6.1365     # 395,5 mm onder +6,532
+oor_hol_boven_z_m = 6.54
+band_z_m = [6.0045, 6.2845]    # dubbelplaat 280 mm hoog, 247,5 mm onder +6,532
+strippen_s_m = [[-0.202, -0.120], [0.120, 0.202]]    # 2 x 82 x 5
+strippen_z_m = [4.987, 6.532]
+stijl_z_m = [4.20, 5.10]       # kruisstijl; steekt 310 mm in de kolom
+stijl_m = [0.138, 0.028]
+tussenflens_z_m = 4.97         # bovenkant
+tussenflens_m = [0.130, 0.065, 0.010]    # hoekstaal 130 x 65 x 10
+onderflens_m = [-0.275, 0.270, 0.208]    # hoekstalen op +4,51: van s, tot s, breed
+karbeel_naad_s_m = -0.365      # daar gaat de kastplaat over in het karbeel
+karbeel_hol_m = [4.865, 0.121] # holle hoek van de kast naar het karbeel: begin (h) en straal
+
+# Langsligger met glasramen, scan 07 (1:5) en 11 (ware grootte). Vijf ramen per vak, gespiegeld om het midden.
+[bouwdeel.kappen.lichtband]
+z_m = [4.987, 6.532]           # onderkant onderrand, bovenkant bovenrand (hoog 1,545 m)
+rand_uit_hart_m = 0.125        # rug van de hoekstalen van beide randen (250 mm uit elkaar)
+rand_spoor_m = [0.075, 0.007]
+rand_hal_m = [0.075, 0.007]
+opening_m = [[0.3325, 2.0875], [2.2275, 3.9825], [4.1225, 5.8775]]    # 1,755 m breed
+opening_z_m = [5.057, 6.462]   # 1,405 m hoog
+midden_m = 5.0
+ruit_m = 0.351
+raam_hoekstaal_m = [0.055, 0.055, 0.006]
+raam_strip_m = [0.055, 0.005]
+middenstijl_m = [0.140, 0.120, 0.137]
+eindstijl_spoor_m = [0.009, 0.3325, 0.120, 0.137]
+eindstijl_hal_m = [0.009, 0.2625, 0.118, 0.137]
+kastbeen_m = [0.009, 0.065, 0.008]
+knoop_boven_m = [0.263, 2.1575, 4.0525]    # vakwerk aan de kant van de kap; de knopen onder liggen er midden tussen
+knoop_onder_m = [1.210, 3.105, 5.000]
+nagel_m = 0.040
+staaf_m = [0.065, 0.007]       # hoekstaal 65 x 65 x 7: het platte been aan de binnenkant van de randen
+staaf_kop_m = 0.025            # schuine kop van het staande been
+knoopplaat_m = []
+raat_rand_m = [4.63, 4.07, 3.51, 2.95, 2.735, 2.175, 1.615, 1.055, 0.84, 0.28]    # strippen 55 x 8, uit het midden van het vak
+raat_midden_m = [0, 0.56, 0.9475, 1.335, 1.895, 2.455, 2.8425, 3.23, 3.79, 4.35]
+raat_z_m = [4.994, 5.049]
+raat_dik_m = 0.008
+raat_plat_m = [0.030, 0.030]
+# waterdorpel: gebogen plaat van 2 mm onder de rand (125 mm breed, R = 65)
+dorpel_m = [[0.150, 4.986], [0.210, 4.986], [0.235, 4.981], [0.256, 4.967], [0.270, 4.946], [0.275, 4.921]]
+dorpel_dik_m = 0.002
+# stoelen op de bovenrand, zes per vak, met de regel onder de golfplaat (doorsnede A-B)
+stoel_u_m = [0.125, 2.1575, 4.0525]
+stoel_m = [[0.0775, 0], [0.203, 0], [0.203, 0.166], [0.120, 0.2555], [0.0932, 0.2276]]    # omtrek (s, boven de rand)
+stoel_dik_m = 0.010
+stoel_hoekstaal_m = [0.075, 0.007]
+regel_m = [0.075, 0.007]       # hoekstaal 75 x 75 x 7 langs het dak
+regel_s_m = 0.123              # zijn hoek, tegen de onderkant van de golfplaat
+console_c_m = [-0.203, 0.270]  # hoekstaal onder de goot, 470 mm lang
+console_m = [0.160, 0.007, 0.070, 0.030]    # breed langs het perron, dik, lip omlaag, staand been
+
+# Bedekking, scan 10: gegalvaniseerd gegolfd plaatijzer, golven van 90 mm en 50 mm diep, tussen de spanten; over elk spant
+# een kap van dekplaten.
+[bouwdeel.kappen.dek]
+golf_m = 0.090
+golf_diep_m = 0.050
+onder_r_m = 9.104              # onderkant van de platen: op de gordingen (8,910 + 0,194), 6 mm onder de bovenrand van het spant
+eind_m = 0.140                 # de platen houden 140 mm voor het hart van het spant op, daar ligt de spantkap over
+rand_s_m = 0.031               # de onderkant van de plaat, haaks afgesneden (doorsnede bovengoot)
+spantkap_m = [0.395, 0.325, 0.135, 0.002]    # bovenplaat breed, zijkanten uit elkaar, boven de onderkant van de golfplaat, dik
+
+# Goten, scan 10 (1:2): plaat van 2,5 mm. Elke gootbeugel C zit op een console van de langsligger (408 stuks), beugel D
+# hangt tussen de achtergording en de langsligger (408 stuks).
+[bouwdeel.kappen.goot]
+dik_m = 0.0025
+boven_m = [[0.2905, 6.710], [0.2717, 6.587], [0.2665, 6.573], [0.2538, 6.5645], [-0.0445, 6.5645], [-0.0520, 6.568], [-0.0559, 6.5756], [-0.0825, 6.729], [-0.0875, 6.736]]    # (c, h)
+boven_kraal_m = [0.3115, 6.716, 0.0212]
+beugel_c_m = [[0.3165, 6.677], [0.2975, 6.657], [0.284, 6.622], [0.2766, 6.581], [0.274, 6.5405], [0.274, 6.47], [0.2785, 6.433], [0.288, 6.409], [0.2994, 6.4027], [0.307, 6.413], [0.305, 6.422], [0.2968, 6.424]]    # hartlijn van de strip van 6 mm
+beugel_c_dik_m = 0.006
+onder_m = [[0.536, 5.041], [0.510, 4.855], [0.505, 4.845], [0.497, 4.8386], [0.291, 4.8314], [0.280, 4.835], [0.275, 4.844], [0.2475, 4.9546]]    # (d, h)
+onder_kraal_m = [[0.548, 5.043, 0.0138], [0.2345, 4.9575, 0.0138]]
+beugel_d_u_m = [0.620, 2.372, 4.124]       # gespiegeld om het midden van het vak
+beugel_d_m = [[0.5886, 4.808], [0.5868, 4.833], [0.5755, 4.8375], [0.497, 4.833], [0.291, 4.8265], [0.272, 4.835], [0.254, 4.865], [0.2125, 4.958], [0.1994, 4.981], [0.145, 4.981]]
+beugel_d_strip_m = [0.050, 0.006]
+# uitlopen naast de kolommen II: rond 84 onder de bovengoot, rond 73 schuin onder de benedengoot
+uitloop_u_m = 0.290            # op de as van de afvoerpijp naast de kolom (scan 02)
+uitloop_boven_m = [6.563, 4.797, 0.043]    # van h, tot h, straal
+uitloop_onder_m = [[0.315, 4.850], [0.030, 4.700], 0.0385]    # hart in de goot, hart bij de pijp, straal
+# gootbeugel C van voren (afgemeten op scan 10): halve breedte en h. Boven drie bladen, onder drie lobben met een krul.
+beugel_c_voor_m = [[0, 6.6683], [0.0123, 6.6594], [0.0235, 6.6434], [0.0299, 6.6274], [0.0369, 6.6274], [0.0422, 6.647], [0.0534, 6.6648], [0.0683, 6.6754], [0.0832, 6.6783], [0.1, 6.6736], [0.1131, 6.6612], [0.1194, 6.6452], [0.1149, 6.6292], [0.1049, 6.6213], [0.0944, 6.621], [0.0869, 6.6274], [0.0858, 6.6338], [0.0757, 6.6256], [0.0664, 6.6096], [0.0619, 6.5882], [0.0664, 6.5687], [0.0757, 6.5527], [0.091, 6.5377], [0.091, 6.5028], [0.1007, 6.495], [0.1019, 6.4744], [0.1093, 6.4459]]
+beugel_c_knik_m = [6.6096, 6.4459]
+beugel_c_lob_m = [[0.1093, 6.4459], [0.1205, 6.4263], [0.1, 6.4067], [0.0869, 6.4085], [0.0683, 6.421], [0.0534, 6.4423], [0.0489, 6.4559], [0.0433, 6.4559], [0.0347, 6.4406], [0.0179, 6.4288], [0, 6.426]]
+beugel_c_krul_m = [0.050, 0.1375, 0.0125]  # van, tot (langs het perron), straal
+beugel_c_krul_hart_m = [0.297, 6.4145]
+boven_overstek_m = 0.050       # goten voorbij het laatste spant: 68 x 3,85 + 33 x 2,30 + 2 x 1,20 = 340,10 m per kant
+onder_overstek_m = 0.300       # 68 x 3,50 + 33 x 3,00 + 2 x 1,80 = 340,60 m per kant
+
+[bouwdeel.kappen.karbeel]
+begin_d_m = 0.069              # de hoekstalen beginnen tegen de kruisstijl
+lasplaat_d_m = [0.069, 0.643]  # twee platen van 4 mm over de naad (scan 08)
+
+# Luifel, scan 05 en 08: de achtergording staat hier 0,61 m uit hart kolom, 1,60 m achter de voorgording.
+[bouwdeel.kappen.luifel]
+gording_u_m = [0.620, 2.220]
+flens_m = [[0.122, 0.006, 0.055, 0.012], [0.142, 0.006, 0.065, 0.012]]    # L 55 x 55 x 6 en L 65 x 65 x 6
+dek_u_m = [0.520, 2.820]
+dek_v_m = [0.408, 0.458]
+overstek_m = 0.325             # 540 + 539 x 630 + 540 = 340,65 m golfplaat op 340,00 m kap (scan 10)
+gording_overstek_m = 0.290     # de golfplaat steekt 35 mm voorbij de gording (scan 12)
+
+# Windverband onder de luifelgordingen, scan 06: hoekstaal 60 x 30 x 5, zes diagonalen per vak; knopen uit hart karbeel.
+[bouwdeel.kappen.windverband]
+vakken = [1, 6, 11, 12, 17, 18, 23, 24, 29, 34]    # van zuid naar noord, aan beide kanten
+hoekstaal_m = [0.060, 0.030, 0.005]
+voor_u_m = [0.145, 3.375]
+achter_u_m = [1.760, 5.000]
+
+# Kolommen, scan 01 en 02: kolom I = type A van het hoofdperron, kolom II = type B, met twee afvoerpijpen. Nummer 1 tot en
+# met 35 in de rij aan het hoofdperron, 36 tot en met 70 terug van noord naar zuid.
+[bouwdeel.kappen.kolom]
+met_pijp = [3, 7, 11, 15, 19, 23, 27, 31, 35, 36, 40, 44, 48, 52, 56, 60, 64, 68]
 
 # Het hoofdperron (C2): vloer, perronrand en bestrating. Hoogten zijn tekeningmaten boven peil, zie peil_z_m hierboven.
 [bouwdeel.perron]
