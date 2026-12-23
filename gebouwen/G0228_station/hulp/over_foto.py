@@ -6,9 +6,10 @@ aantal kloppen. De camera zelf komt uit hulp/zoek_camera.py.
 
 Gebruik:
     scripts/blender.sh --background MODEL.blend --python hulp/over_foto.py -- STANDPUNT FOTO UIT.jpg \\
-        [deel=x,y,b,h] [breed=1900] [alleen=perronzijde,plein] [zonder=perronzijde.dak]
+        [deel=x,y,b,h] [breed=1900] [alleen=perronzijde,plein] [zonder=perronzijde.dak] [schuif=dx,dy]
 
-deel: uitsnede in pixels van de foto. alleen en zonder: begin van objectnamen. Heeft het standpunt een regel `vertekening`
+deel: uitsnede in pixels van de foto. alleen en zonder: begin van objectnamen. schuif: verschuift het model zoveel fotopixels naar
+rechts en omlaag, om de fout van de camera op één plek weg te nemen (meet die aan iets anders dan wat je toetst). Heeft het standpunt een regel `vertekening`
 of `hoogteschaal` (zie zoek_camera.py), dan buigt of rekt het script de randen van het model mee met de foto.
 De uitvoer bevat de archieffoto en hoort dus niet op een taakbranch: schrijf naar een map buiten de repository.
 """
@@ -61,6 +62,8 @@ def main():
         b, hh = b * maat[0] / uitmaat[0], hh * maat[1] / uitmaat[1]
     sp["brandpunt_mm"] = sp["brandpunt_mm"] * w / b
     sp["verschuiving"] = ((x + b / 2 - w * (0.5 - sx)) / b, (h / 2 + w * sy - y - hh / 2) / b)
+    dx, dy = (float(v) for v in opt.get("schuif", "0,0").split(","))
+    sp["verschuiving"] = (sp["verschuiving"][0] - dx / b, sp["verschuiving"][1] + dy / b)
     sp["beeld_px"] = maat
     sc = bpy.context.scene
     alleen, zonder = (tuple(v for v in opt.get(k, "").split(",") if v) for k in ("alleen", "zonder"))

@@ -2,13 +2,15 @@
 
 Zuidelijk loopt een muur met treden van het perron naar het plein, met een siersmeedijzeren hek (sierhek.py) en een dwarsmuur met
 een poort. Noordelijk volgt een lage muur met een spijlenhek de helling van het perron. Onder de lage kap staat de derde muur, met
-steunberen onder de stijlen. Maten: [bouwdeel.keermuren] in gebouw.toml. Zie boom/C_perron/C6_keermuren_en_hekken/README.md.
+steunberen onder de stijlen. Bij het machinegebouw staat een tweede poort met een gebogen muur en een erf (noordpoort.py).
+Maten: [bouwdeel.keermuren] in gebouw.toml. Zie boom/C_perron/C6_keermuren_en_hekken/README.md.
 """
 import math
 
 from mathutils import Matrix
 
 from .ligging import Ligging
+from .noordpoort import Noordpoort
 from .sierhek import Poort, Smeedwerk
 from .staal import Kader, zet
 
@@ -42,10 +44,14 @@ class Keermuren:
         self.noord()
         self.kap()
         self.oprit()
+        noordpoort = Noordpoort(self)
+        noordpoort.vast()
+        noordpoort.drempel(self.kader_poort(), *self.m["dwars"]["drempel_h_m"])
         zet(B, NAAM, "keermuren")
         self.sierhek()
         self.poort()
         self.spijlenhek()
+        noordpoort.hekken()
         B.kies("perronzijde")
 
     # --- hulp -----------------------------------------------------------------------------------------------------------
@@ -136,6 +142,10 @@ class Keermuren:
     def kader_dwars(self):
         return Kader(self.B, (0, self.m["dwars"]["hart_y_m"], self.lig.peil), (1, 0, 0), (0, 0, 1), (0, -1, 0))
 
+    def kader_poort(self):
+        d = self.m["dwars"]
+        return Kader(self.B, (d["poort_x_m"], d["hart_y_m"], self.lig.peil), (1, 0, 0), (0, 0, 1), (0, -1, 0))
+
     def zuid(self):
         z, K, vak, d = self.m["zuid"], self.kader_zuid(), self.m["sierhek"]["vak_m"], self.m["dwars"]
         tt = self.treden()
@@ -183,12 +193,22 @@ class Keermuren:
         onder = {k: s["vorm"][k] for k in ("onder_dun_m", "onder_dik_m")}
         return {k: {"spits_m": 0.0, "krulblad_m": 0.0, **s[k], **onder} for k in ("laag", "hoog")}
 
+    def over_sprong(self, K):
+        """Stijl op de hogere steen: twee regels lopen door, de andere eindigen op de stijl (3223, 'Overgangen bij H')."""
+        m = self.soorten()["laag"]
+        S, laag = Smeedwerk(K, self.m["sierhek"], m), m["regel_h_m"]
+        lager = [h - 0.18 for h in laag]
+        for h in laag:
+            S.door(h) if any(abs(h - q) < 1e-6 for q in lager) else S.eindplaat(h, 1)
+        for h in lager:
+            if not any(abs(h - q) < 1e-6 for q in laag):
+                S.eindplaat(h, -1)
+
     def sierhek(self):
         z, s, soort = self.m["zuid"], self.m["sierhek"], self.soorten()
         vak, w = s["vak_m"], s["stijl_m"][0] / 2
         werk = lambda k: (lambda K: Smeedwerk(K, s, soort[k]))
         laag, hoog = soort["laag"]["regel_h_m"], soort["hoog"]["regel_h_m"]
-        sprong = 0.18
         p1 = self.m["poort"]
         rand = p1["stijl_a_m"] + p1["vast_m"][0] / 2              # buitenkant van de poortstijl
         zuidrand = self.m["dwars"]["poort_x_m"] - rand - z["hart_x_m"]
@@ -200,16 +220,6 @@ class Keermuren:
         def over_laag(K):
             S = werk("laag")(K)
             [S.door(h) for h in laag]
-
-        def over_sprong(K):
-            """Stijl op de hogere steen: twee regels lopen door, de andere eindigen op de stijl (3223, 'Overgangen bij H')."""
-            S = werk("laag")(K)
-            lager = [h - sprong for h in laag]
-            for h in laag:
-                S.door(h) if any(abs(h - q) < 1e-6 for q in lager) else S.eindplaat(h, 1)
-            for h in lager:
-                if not any(abs(h - q) < 1e-6 for q in laag):
-                    S.eindplaat(h, -1)
 
         def over_eind(k, kant):
             def f(K):
@@ -241,7 +251,7 @@ class Keermuren:
             bij_poort(zuidrand, -1)(K)
 
         if not self.web:
-            for naam, f in (("over_laag", over_laag), ("over_hoog", over_hoog), ("over_sprong", over_sprong), ("over_wissel", over_wissel),
+            for naam, f in (("over_laag", over_laag), ("over_hoog", over_hoog), ("over_sprong", self.over_sprong), ("over_wissel", over_wissel),
                             ("over_laag_begin", over_eind("laag", 1)), ("over_laag_eind", over_eind("laag", -1)),
                             ("over_hoog_begin", over_eind("hoog", 1)), ("over_hoog_eind", over_eind("hoog", -1)), ("dwars_begin", dwars_begin),
                             ("noord_begin", bij_poort(w, 1)),

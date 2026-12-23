@@ -216,6 +216,12 @@ def _wand(B, lig, d, w):
 
 # --- bestrating ---------------------------------------------------------------------------------------------------------
 
+def _langs(pts):
+    """Hoek en nulpunt voor een rollaag die een muur volgt: de stenen liggen dwars op de langste zijde."""
+    p, q = max(zip(pts, pts[1:] + pts[:1]), key=lambda z: (z[1] - z[0]).length)
+    return math.atan2(q.y - p.y, q.x - p.x) + math.pi / 2, (p.x, p.y)
+
+
 def _stenen(B, d):
     """Materialen per steensoort, en na het maken van de objecten een UV-laag in meters: u langs de rij, v dwars."""
     hoeken = {}
@@ -239,6 +245,8 @@ def _stenen(B, d):
                 if p.material_index not in soort:
                     continue
                 w, (x0, y0) = soort[p.material_index]
+                if naam == "perronzijde.keermuren" and me.materials[p.material_index].name == "perron_rollaag":
+                    w, (x0, y0) = _langs([me.vertices[i].co for i in p.vertices])
                 c, s = math.cos(w), math.sin(w)
                 for k, i in zip(p.loop_indices, p.vertices):
                     x, y = me.vertices[i].co.x - x0, me.vertices[i].co.y - y0

@@ -1501,22 +1501,22 @@ sneden_m = [
 ]
 
 # Achter de poort (3224: vloersteen +0,96, straat +0,90) daalt de vloer over 4 m; die lengte is een aanname (C).
-[[bouwdeel.perron.vloer]]          # doorgang naar het plein, tussen de keermuur en het zuidelijke bijgebouw (5,655 m)
+[[bouwdeel.perron.vloer]]          # doorgang naar het plein, tussen de keermuur en het zuidelijke bijgebouw (5,655 m op 3216; tot de gevel van D1 op X -95,54)
 sneden_m = [
   [-101.3, [8.9, 1.1], [13, 1.1], [20, 1.1], [24.99, 0.895], [27.55, 0.895], [28.42, 0.928], [28.85, 0.945], [30.56, 0.986], [32.26, 1], [33.96, 0.986], [35.67, 0.945], [36.97, 0.895]],
   [-100.056, [8.9, 0.94], [13, 1.111], [20, 1.111], [24.99, 0.951], [27.55, 0.951], [28.42, 0.977], [28.85, 0.987], [30.56, 1.008], [32.26, 1.008], [33.96, 0.986], [35.67, 0.943], [36.97, 0.895]],
   [-96.128, [8.9, 0.94], [13, 1.146], [20, 1.146], [24.99, 1.128], [27.55, 1.128], [28.42, 1.131], [28.85, 1.121], [30.56, 1.078], [32.26, 1.032], [33.96, 0.985], [35.67, 0.935], [36.97, 0.895]],
-  [-95.645, [8.9, 0.988], [13, 1.15], [20, 1.15], [24.99, 1.15], [27.55, 1.15], [28.42, 1.15], [28.85, 1.137], [30.56, 1.086], [32.26, 1.035], [33.96, 0.985], [35.67, 0.934], [36.97, 0.895]],
+  [-95.54, [8.9, 0.988], [13, 1.15], [20, 1.15], [24.99, 1.15], [27.55, 1.15], [28.42, 1.15], [28.85, 1.137], [30.56, 1.086], [32.26, 1.035], [33.96, 0.985], [35.67, 0.934], [36.97, 0.895]],
 ]
 
 [[bouwdeel.perron.vloer]]          # in de poort, tussen de vloerstenen
 sneden_m = [[-99.485, [8.325, 0.90], [8.9, 0.94]], [-96.699, [8.325, 0.90], [8.9, 0.94]]]
 
 [[bouwdeel.perron.vloer]]          # plaatsje achter de poort, ten westen van de pakketpost (3216)
-sneden_m = [[-95.645, [8.9, 0.988], [13.0, 1.15], [15.44, 1.15]], [-94.5, [8.9, 1.10], [13.0, 1.15], [15.44, 1.15]], [-91.0, [8.9, 1.15], [15.44, 1.15]]]
+sneden_m = [[-95.54, [8.9, 0.988], [13.0, 1.15], [15.44, 1.15]], [-94.5, [8.9, 1.10], [13.0, 1.15], [15.44, 1.15]], [-91.0, [8.9, 1.15], [15.44, 1.15]]]
 
 [[bouwdeel.perron.vloer]]          # langs het zuidelijke bijgebouw (EE)
-sneden_m = [[-95.645, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]], [-58.003, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]]]
+sneden_m = [[-95.54, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]], [-58.003, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]]]
 
 # De hal (FF), met de opening van de tunneltoegang. Langs de borstwering +1,15, boven de overdekking en boven aan de trap +1,194,
 # boven aan de zijtrap +1,16 (3220). De overgangen daartussen zijn een aanname (C).
@@ -1588,8 +1588,10 @@ sneden_m = [
   [112.2, [28.42, 1.03], [29.414, 1.02], [32.26, 1.00], [36.97, 0.895]],
 ]
 
-[[bouwdeel.perron.vloer]]          # doorgang tussen het noordelijke bijgebouw en het ketelgebouw (3218)
-sneden_m = [[89.8, [12.0, 1.15], [26.6, 1.15]], [94.66, [12.0, 1.15], [26.6, 1.15]]]
+# Doorgang tussen het bestelgoederengebouw en het ketelgebouw (3218). Geen stoep: de grond loopt van het perron af naar de straat. De maaiveldlijn
+# daalt op de noordelijke eindgevel (3213) van +1,15 aan het perron naar +0,90 aan de straat, en op de zuidgevel van het ketelhuis (3215) 0,16 m.
+[[bouwdeel.perron.vloer]]
+sneden_m = [[89.15, [8.80, 0.90], [26.6, 1.15]], [93.0, [8.80, 0.88], [26.6, 1.15]], [95.2, [8.80, 0.85], [26.6, 1.15]]]
 
 [[bouwdeel.perron.vloer]]          # noordelijk deel langs de keermuur (GG)
 sneden_m = [[112.2, [29.414, 1.02], [32.26, 1.00], [36.97, 0.895]], [185.0, [29.414, 1.02], [32.26, 1.00], [36.97, 0.895]]]
@@ -1618,7 +1620,7 @@ sneden_m = [[210.75, [32.42, 0.0], [37.37, 0.0]], [226.2, [33.73, 0.0], [37.37, 
 lijn_m = [[-91.93, 8.9, 1.15], [-91.0, 8.9, 1.15], [-91.0, 15.44, 1.15]]
 
 [[bouwdeel.perron.wand]]
-lijn_m = [[89.8, 12.0, 1.15], [94.66, 12.0, 1.15]]
+lijn_m = [[112.2, 28.42, 1.03], [112.2, 29.414, 1.02]]      # naast het begin van de muur onder de lage kap
 
 [[bouwdeel.perron.wand]]
 lijn_m = [[226.2, 33.73, 0.0], [226.2, 37.37, 0.0], [210.75, 37.37, 0.0]]
@@ -3335,6 +3337,7 @@ breed_m = { vanaf_y_m = 9.0, h_m = 0.35, uit_m = 0.11 }      # FF: aan de statio
 [bouwdeel.keermuren.dwars]         # 3216: van de keermuur naar de hoek van het douanegebouw, met de poort
 hart_y_m = 8.545                   # hart van het hek, op de stijl van de keermuur waar het hoge hek begint
 eind_x_m = -91.93                  # hoek van het douanegebouw
+drempel_h_m = [0.924, 0.90]        # grond aan de binnen- en buitenkant van de rollaag in de poort
 poort_x_m = -98.092                # hart van de poort. C: 13 spijlen aan de zuidkant en drie vakken aan de noordkant; op 3216 gemeten -98,16
 h_m = 1.26
 
@@ -3497,6 +3500,11 @@ schamp_m = [
   [0.800, 1.252, 1.393, 0.026, 0.362],
 ]
 
+[bouwdeel.keermuren.poort.drempel]      # 959-3216 en 3218 (1:200): een rollaag tussen de vloerstenen, met een blok hardsteen op de plaats van de grendelstang
+a_m = [0.135, 1.393]               # halve breedte van het blok; tot de vloersteen
+c_m = [-0.12, 0.22]                # tot de voorkant van de vloersteen
+op_m = 0.004                       # boven de bestrating (C)
+
 [bouwdeel.keermuren.noord]         # 959-3222, opstand en plattegrond; ligging 959-3218 en de helling van het perron
 begin_m = [185.0, 30.226]          # punt Z, het hart van de eindstijl van de perronkap; de spoorkant van de rollaag
 hoek_graden = 4.87
@@ -3532,6 +3540,59 @@ beer_h_m = [1.02, 0.60]
 beer_steen_m = [[28.07, 28.33], [28.861, 29.417]]
 beer_kern_m = 1.00
 beer_schouder_m = [0.50, 0.66]
+
+# --- poort, muur en erf bij het machinegebouw (C6.2) ---
+# Plattegrond: 959-3218 (1:200), nagemeten in de assen van het model, en 959-3201 (1:200). De vormen zijn die van de zuidelijke muur
+# en poort (3223, 3224) en van het noordelijke spijlenhek (3222). HUA 809779 en RAN F58063 (HUA 161887) laten zien wat er in de jaren
+# dertig stond: de gebogen muur met het lage hek en de poort, die 1,9 m dichter bij het plein staat dan op de tekening.
+[bouwdeel.keermuren.machine]
+bronnen = ["HUA 959-3218", "HUA 959-3201", "HUA 959-3223", "HUA 959-3224", "HUA 959-3222", "HUAbeeldbank-809779", "RAN F58063", "Gemeente Nijmegen luchtfoto 1936"]
+betrouwbaarheid = "B"
+hart_x_m = 98.05                   # hart van het hek; het muurwerk valt samen met de liseen van het machinegebouw (3215: 98,04 tot 98,45)
+gevel_y_m = 8.77                   # voorgevel van het machinegebouw
+muurtje_y_m = 8.044                # hier begint op 3218 het stootblok van de poort
+muurtje_h_m = 1.16                 # 0,36 boven de grond, als bij de zuidelijke poort (1,26 bij 0,90)
+bocht_m = [[98.05, 3.07], [96.806, 0.601]]       # 3218: begin en einde van de bocht; de bocht raakt aan beide rechte stukken
+eind_m = [94.856, -1.109]          # hart van de laatste stijl; de deksteen steekt er 0,122 m voorbij (op twee luchtfoto's teruggerekend 0,09 m)
+blok_m = 0.03                      # van het stootblok tot het hart van de eerste stijl (C)
+erf_h_m = 0.80                     # maaiveld aan de gevel (3215)
+opvul_rand_m = 0.12
+opvul_c_m = -0.16
+
+# Treden van de deksteen vanaf het plein: [bovenkant, aantal hekvakken]. +0,54 aan het einde volgt uit de foto's, de rest uit de treden van 0,18 (C).
+[bouwdeel.keermuren.machine.tekening]
+poort_y_m = 6.08
+grond_m = 0.80
+grond_tot_y_m = 7.90               # tot hier ligt de grond achter de poort zo hoog als in de poort; verder loopt hij op naar het erf (C)
+eind = [[0.54, 2]]
+bocht = [[0.72, 3]]
+recht = [[0.90, 1]]
+opvulling = false
+
+[bouwdeel.keermuren.machine.peiljaar]
+poort_y_m = 4.20                   # de witte schampstenen op 809779, teruggerekend op +0,95: Y 5,61 en 2,86
+grond_m = 0.70                     # teruggerekend 0,72 +/- 0,1
+grond_tot_y_m = 5.80               # als het punt in [omgeving.glooiing], dan sluiten erf en straat op elkaar aan
+eind = [[0.54, 2]]
+bocht = [[0.72, 1], [0.90, 1]]
+recht = []
+opvulling = true                   # tussen het muurtje en de poort staat op 809779 een donkere afscheiding; hier het spijlenhek (C)
+
+[bouwdeel.keermuren.machine.erfmuur]     # 3218: rollaag van twee stenen breed met hardstenen koppen, langs de bosstrook. Schuift in het peiljaar mee met de poort (C)
+punten_m = [[98.25, 3.63], [105.55, 3.63], [109.62, 7.11], [111.83, 13.45], [115.46, 16.76]]
+kop_m = [[1.65, 3.05, 4.48, 5.90, 6.87], [2.01, 3.44], [1.93, 3.37, 4.82], [2.09, 3.46, 4.77]]      # het eerste stuk vanaf de knik, de andere vanaf het begin
+vrij_m = 0.35                      # geen kop zo dicht tegen de poortmuur
+h_m = 0.82                         # bovenkant van de rollaag, net boven het erf (C)
+half_m = 0.22
+hoek_m = 0.55                      # de hoekstenen, vanaf de knik
+verdikking_m = [0.32, 0.29]        # aan de buitenkant van de hoek: vanaf de knik, uit het hart
+
+[bouwdeel.keermuren.machine.erf]   # 3218: het erf ligt vlak tot de schuine lijn, daarachter een talud naar het spoorterrein
+mat = "terrein"
+vlak_na_m = 2.3                    # achter de poort loopt de grond op naar het erf (C)
+rand_m = [[113.4, 15.28], [112.09, 16.90], [112.0, 18.16], [105.222, 18.16], [105.222, 15.8]]     # loopt door tot de gevel van het huidige ketelhuis; die van D3.1 staat op 8,77
+talud_m = [[113.4, 15.28, 0.80], [115.46, 16.76, 0.55], [114.88, 17.64, 0.55], [113.0, 18.30, 0.55], [112.0, 18.16, 0.80], [112.09, 16.90, 0.80]]
+vlak_m = [[105.222, 112.0, 18.16, 28.42, 1.00]]        # kolenbergplaats binnen de schutting (D3.1)
 
 [bouwdeel.keermuren.spijlenhek]    # 959-3222 (1,10 hoog: 0,20 / 0,70 / 0,20) en 3224-1 scan 15 (hoekstaal van de regels)
 hart_n_m = 0.0                     # op het hart van de koppen
@@ -4412,8 +4473,29 @@ rooilijn_m = [
   [44.5, -75.5, 0], [47.38, -77.5, 0], [109.87, -169.38, 21.8], [182.40, -103.30, 0],
 ]
 terrein_m = [
-  [182.4, 15.5, 0], [97.0, 15.5, 0], [96.0, 4.5, 0], [91.0, -4.5, 0], [78.5, -12.5, 0], [67.5, -20.0, 0],
+  [182.4, 15.5, 0], [98.17, 15.5, 0], [98.17, 2.0, 0], [97.1, 0.7, 0], [95.0, -1.2, 0], [91.0, -4.5, 0], [78.5, -12.5, 0], [67.5, -20.0, 0],
   [60.5, -28.5, 0], [53.0, -37.0, 0], [50.4, -41.4, 0],
+]
+
+# De straat voor de noordelijke poort (C6.2). Het plein ligt in het model vlak op 0; hier loopt het op naar de gevels en de poort en daalt
+# het langs de gebogen muur. Buiten het net blijft het vlak. Hoogten boven het plein: +0,90 (tekeningpeil) is 0,35.
+[omgeving.glooiing]
+bronnen = ["HUA 959-3213", "HUA 959-3215", "HUA 959-3201", "HUAbeeldbank-809779", "RAN F58063"]
+methode = """
+Aan de gevels: maaiveldlijn op 3213 (+0,90 bij het bestelgoederengebouw) en 3215 (+0,88 tot +0,80 langs het ketel- en machinegebouw).
+Bij de poort +0,70, teruggerekend op 809779. Bij het einde van de muur +0,35: 3201 geeft die hoogte bij de tramloods, en op de foto's
+ligt de deksteen er vrij boven de straat. De punten ertussen en de lengte van de glooiing zijn aangenomen (C).
+"""
+betrouwbaarheid = "C"
+punten_m = [
+  [87.3, 8.80, 0.0], [89.31, 8.80, 0.35], [93.0, 8.80, 0.33], [98.17, 8.80, 0.25], [98.17, 5.8, 0.15], [98.17, 2.6, 0.15], [98.17, 2.0, 0.07],
+  [97.1, 0.7, -0.15], [95.0, -1.2, -0.20], [91.0, -4.5, 0.0], [88.0, 0.5, 0.0], [87.0, 5.0, 0.0], [93.2, 4.6, 0.07],
+  [93.4, -6.2, 0.0], [98.0, -3.4, 0.0], [100.5, 0.4, 0.0], [95.2, 15.5, 0.413], [98.17, 15.5, 0.25],
+]
+driehoeken = [
+  [11, 12, 0], [0, 12, 1], [1, 12, 2], [2, 12, 4], [2, 4, 3], [12, 5, 4], [12, 6, 5], [12, 7, 6], [12, 8, 7], [11, 10, 12], [10, 8, 12], [10, 9, 8],
+  [9, 13, 8], [13, 14, 8], [14, 7, 8], [14, 15, 7], [15, 6, 7],
+  [2, 3, 17], [2, 17, 16],                                       # onder de gevel van het machinegebouw (D3) door
 ]
 
 # Verhoogde eilandjes in de voorstraat, tegen de klok in.
