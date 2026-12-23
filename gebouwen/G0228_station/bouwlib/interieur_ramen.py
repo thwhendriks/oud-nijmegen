@@ -1,5 +1,4 @@
-"""Tweelichten en gesmeed hekwerk, afgeleid van de gebouwde dagmaten."""
-from math import cos, sin, pi
+"""Tweelichten, afgeleid van de gebouwde dagmaten."""
 from .interieur_detail import buis
 
 
@@ -48,36 +47,3 @@ def tweelicht(B, st, l, r, voet, aanzet, top, d, aantal=2):
             w = .076 if x in (l, r) else .048
             B.sdoos(st, "snijwerk", x-w, x+w, aanzet, top, d+.015, diep+.003)
 
-
-def hek(B, st, u, half, z, d, hoogte):
-    """Losse panelen eindigen op afstand van de muurdam, met twee smeedkrullen."""
-    w = half-.353
-    if w < .25:
-        return
-
-    z += hoogte-.878
-
-    def staaf(a, b, straal):
-        B.staaf("ijzer", st.p(*a, d), st.p(*b, d), straal, 10)
-
-    for h, dik in ((.05, .016), (.565, .005), (.605, .005), (.878, .023)):
-        staaf((u-w, z+h), (u+w, z+h), dik)
-    for i in range(11):
-        x = u+w*(i/5-1)
-        staaf((x, z+.878-hoogte), (x, z+.878), .012 if i in (0, 10) else .009)
-        for h in (.081, .828):
-            staaf((x, z+h-.018), (x, z+h+.018), .018)
-    for s in (-1, 1):
-        x = u+s*w
-        staaf((x, z+.43), (x+s*.143, z+.015), .012)
-        for h, straal in ((.878, .096), (.495, .052)):
-            begin = x+s*straal*1.03
-            staaf((x, z+h), (begin, z+h), .02 if h > .8 else .008)
-            pad = []
-            for j in range(36):
-                a = j*.241
-                b = straal*(1-.024*j)
-                pad.append(st.p(begin+s*b*sin(a), z+h-straal+b*cos(a), d))
-            buis(B, "ijzer", pad, straal*.127)
-            B.staaf("ijzer", pad[-1]-.156*straal*st.n, pad[-1]+.156*straal*st.n,
-                    straal*.195, 12)

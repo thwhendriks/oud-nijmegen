@@ -1,17 +1,20 @@
 # B1.4 Gewelf
 
-*G0228 Station › Binnen › Vestibule › Gewelf* · issue: nog aan te maken · [terug naar de vestibule](../README.md)
+*G0228 Station › Binnen › Vestibule › Gewelf* · issue: [#13](https://github.com/thwhendriks/oud-nijmegen/issues/13) · [terug naar de vestibule](../README.md)
 
 ## Wat het is
 
-De kruisgewelven boven de vestibule: een middenbeuk en twee zijbeuken, met gordels, diagonale ribben en
-rozetten op de kruisingen. De kruin van de middenbeuk ligt op ongeveer 15 m.
+Een netgewelf boven de vestibule: een middenbeuk en twee zijbeuken. Elke beuk is één grote welving van zuil
+tot zuil of van zuil tot kopwand. Gordels lopen van bundel naar bundel, met een grote hangende rozet in de
+kruin. Tussen twee gordels kruisen de diagonale ribben elkaar in kleine knoppen, zodat een net van ruiten
+ontstaat. In de lengte loopt geen rib. De kruin van de middenbeuk ligt ongeveer 14,2 m boven de vloer, die van
+de zijbeuken ongeveer 13,5 m.
 
 ## Tekeningen
 
 | Blad | Schaal | Wat | Uitsnede (volle resolutie) |
 |---|---|---|---|
-| HUA 959-3211 | 1:50 (118 px/m) | gewelfplan (rechterhelft): een ruitnet van diagonale ribben (ca. 0,18-0,21 m); gordels (ca. 0,25 m) als dubbele lijnen op y 2068, 2438, 2780, 3120 en 3488, met grote rozetten erop; kleine sluitringen in het hart van elke cel; halve rozetten aan wand en as; getrapte pijlers op de zuillijn met kraagstukjes op de hoeken | x 3900-6100, y 1750-3850 |
+| HUA 959-3211 | 1:50 (118 px/m) | gewelfplan (rechterhelft): een ruitnet van diagonale ribben (ca. 0,155 m); gordels (ca. 0,263 m) als dubbele lijnen op y 2068, 2438, 2780, 3120 en 3488, met grote rozetten erop; kleine sluitringen in het hart van elke cel; halve rozetten aan wand en as; getrapte pijlers op de zuillijn met kraagstukjes op de hoeken | x 3900-6100, y 1750-3850 |
 
 Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.jpg`,
 `t11_gewelf_pijler_detail.jpg`.
@@ -20,44 +23,63 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
-| F65733 | 1892 | hoog langs de gewelven naar de vensterwand | vorm van de kappen, ribben |
+| F65733 | 1892 | vanaf de gaanderij aan het plein, zuidelijke zijbeuk, richting perron | belangrijkste bron voor kromming, ribben, rozetten en knoppen |
+| F33161 | 1892 | schildrib en halve rozet boven de wijzerplaat | hoogte van de middenbeuk |
+| ZN36252 | 1892 (datering onzeker) | aanzet van de middenbeuk op de bundel (archiefbeeld is gespiegeld) | diagonaal middenbeuk |
 | F65731 | 1892 | ribben van donkere baksteen met lichte blokken; geen zichtbare lengterib | ribben, kleur |
 | HUA-beeldbank 152535 | 1945-1947 | gewelven verwoest; aanzetten en bogen nog zichtbaar | aanzetten |
 | F65729 | 1895 | gewelven boven de kopwand en de gaanderij, met hangende ornamenten | ribben, ornament, gewelfjes (W26, W27) |
 
 ## Wat we weten
 
-`interieur.toml` [gewelf] (A voor de indeling):
+`interieur.toml` [gewelf], met per maat de bron in [gewelf.verantwoording]. Hoogten boven de vloer:
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Indeling | 6 kolommen, 4 rijen | 959-3211 | A |
-| Diagonale rib | ca. 0,18 m | 959-3211 (21 px) | A |
-| Gordel | ca. 0,25 m | 959-3211 (30 px) | A |
-| Sluitringen | ca. 0,39 en 0,64 m | 959-3211 (46 en 76 px) | A |
-| Kruin middenbeuk | ca. 15,0 m | kranten 1894 | B |
-| Pijlhoogte van de kappen | ca. 1,50 m | 959-3211 en F65733, geschat | C |
+| Indeling | 6 kolommen, 4 rijen, middenbeuk een halve rij langer tot de ingang (y -1,24) | 959-3211 | A |
+| Diagonale rib | 0,155 m | 959-3211 (18 px), F65733 | A |
+| Gordel | 0,263 m, drie staven naast elkaar | 959-3211 (31 px), F65733 | A |
+| Sluitringen | 0,39 en 0,62 m | 959-3211 (46 en 73 px) | A |
+| Gordel zijbeuk | onderkant in de kruin 13,12 m | F65733 | A |
+| Gordel middenbeuk | onderkant in de kruin 13,77 m | F33161, F65729, ZN36252 | B |
+| Kap bij de rozet | zijbeuk 13,40 m, middenbeuk 14,02 m | F65733; F33161 | A; B |
+| Muraalbogen | geboorte 10,90 m, kruin 12,02 en 12,10 m | F65733; F65729 | A; B |
+| Aan de perronwand | zijbeuk 0,40 m lager dan in het midden | F65733 | B |
+| Aan de pleinwand, zijbeuken | gelijk gehouden aan de perronkant | aanname | C |
+| Bundels op de kopwanden | kapiteel 7,46-8,02 m | F65729 | B |
+| Bundel bij de ingang | console 8,60-9,05 m, pijler tot op de gaanderij | F65729 | B |
+
+De kranten van 1894 noemen een hal van 30 bij 15 bij 15 m. Een kruin op 15,0 m boven de vloer past niet: het dak
+ligt daar lager, en de foto's geven 14,2 m. Vanaf de straat (0,75 m lager) is het wel ongeveer 15 m, maar het kan
+ook een afgerond getal zijn.
+
+**Tekening en foto verschillen op één plek.** Het blad laat de zijbeuken aan het plein eindigen tegen het wandvlak
+op y 1,64 (3473 op 959-3211). Op F65733 liggen de knop en de diagonalen van dat vak ongeveer 0,1 m dichter bij het
+plein, passend bij een rand op 1,45, de rij van de bundels. Het model volgt hier de foto (B).
 
 ## Waarnemingen
 
 | Nr | Wat | Foto en plek | Waarom |
 |---|---|---|---|
-| W26 | Waar de ribben van donkere baksteen samenkomen, achterin bovenin, hangen uitgehakte knoppen met loofwerk naar beneden. | F65729, x 590-790, y 110-330 en x 760-920, y 440-640 | ornament dat het model mist |
+| W26 | Waar de ribben van donkere baksteen samenkomen, achterin bovenin, hangen uitgehakte knoppen met loofwerk naar beneden. | F65729, x 590-790, y 110-330 en x 760-920, y 440-640 | staat nu in het model |
 | W27 | De traveeën van de gaanderij hebben eigen kleine ribgewelven, achter de zuiltjes op de rand. Ook de beschilderde nissen van de kopwand hebben een klein ribgewelf (W33). | F65729, x 600-950, y 80-560 | vorm van de gewelven boven gaanderij en nissen |
 
 ## Het model nu
 
-- Code: `bouwlib/interieur_gewelf.py` (`gewelf`, `veld`, `rib`, `rozet`). Maten in `interieur.toml`
-  [gewelf].
-- Indeling en sluitstenen kloppen.
-- Volgens het onderzoek van 21-12-2026 loopt er in het model een extra rib door elke rij rozetten
-  (x ≈ -5, 0, +5), waardoor elk vak een rechthoek met een kruis wordt in plaats van een ruit. Nog te
-  controleren met een aanzicht van het gewelf van onderen naast de uitsnede.
+- Code: `bouwlib/interieur_gewelf.py` (`Beuk`, `vak`, `ribben`, `rozet`, `knop_klein`, `wandbundel`,
+  `ingangsbundel`, `gewelf`). Maten in `interieur.toml` [gewelf].
+- De rib in de lengte is weg. Het aanzicht van onderen ligt op het gewelfplan van 959-3211.
+- Het oude gewelf stond verkeerd om: de kleine knoppen waren het hoogste punt, en de middenbeuk stak door het dak.
+  Nu liggen de rozetten in de kruin en blijft het hele gewelf onder het dak.
+- Gordels, diagonalen, muraalbogen, rozetten en de verdeling in baksteen en natuursteen liggen op F65733 op de foto.
 - De ribben zijn roestrood; op de foto's lijkt de baksteen bijna zwart (zie B1.12).
 
 ## Interpretatie
 
-- Het hoogteprofiel van de gewelfkappen (C).
+- Het loofwerk van rozetten en knoppen is vereenvoudigd (B voor de hoofdvorm, C voor de bladeren).
+- De eindvakken van de zijbeuken aan het plein (C).
+- De vlakke zoldering boven de gaanderij aan perron- en pleinkant is een aanname: daar hoorden kleine eigen
+  gewelven (W27, zie B1.3).
 
 ## Onderdelen
 
@@ -65,5 +87,5 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 
 ## Open vragen
 
-- Welke lijnen op 959-3211 zijn gordels en welke ribben, precies? Een aanzicht van het model naast de
-  uitsnede maakt dat zichtbaar.
+- Hoe zagen de kleine gewelven boven de gaanderij eruit (W27)? Dat hoort bij de gaanderij.
+- Hing het gewelf van de zijbeuken aan het plein ook lager, net als aan het perron?

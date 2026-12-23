@@ -305,7 +305,8 @@ def kopgevel(B, d, q, st):
     for u, soort in zip(q["velden_m"], q["soorten"]):
         n = m.verdiep(gat(u, vb, 0, vz, vh, uit), banden)
         bij_deur = d["plint_hoog_m"] if q.get("plint_bij_deur") else None
-        _portaal(n, u, vens, q["deur"], d["perron_m"], banden, soort, plint=bij_deur)
+        drempel = d["perron_m"] - (0.02 if soort == "open" else 0.0)     # open: gelijk met _doorgang, net onder de perronvloer
+        _portaal(n, u, vens, q["deur"], drempel, banden, soort, plint=bij_deur)
         m.na.append(lambda u=u: gw.boogring(B, mt, u, vb, vz, vh, vr))
         m.na.append(lambda u=u: _aanzetstenen(B, mt, u, vb, vz, q["veld_oor_m"]))
         if soort == "open" and B.detail >= 1:
