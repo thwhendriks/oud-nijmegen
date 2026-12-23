@@ -426,9 +426,10 @@ def beuken(p):
     arcade = .15                            # halve dikte van de muur boven de zuilen
     muur = p.data["kopwanden"]["vlak_m"]    # het wandvlak van de kopwanden ligt iets voor de schil
     links, rechts = p.l+muur, p.h-muur
+    zijrijen = [g["zij_plein_y_m"], *ys[1:]]
     midden = Beuk(p, "midden", (a+b)/2, ((a+zuil, a+arcade), (b-zuil, b-arcade)), [g["ingang_y_m"], *ys])
-    west = Beuk(p, "zij", (a+b)/2-g["kruin_x_m"], ((links+kop, links), (a-zuil, a-arcade)), ys, 0)
-    oost = Beuk(p, "zij", (a+b)/2+g["kruin_x_m"], ((b+zuil, b+arcade), (rechts-kop, rechts)), ys, 1)
+    west = Beuk(p, "zij", (a+b)/2-g["kruin_x_m"], ((links+kop, links), (a-zuil, a-arcade)), zijrijen, 0)
+    oost = Beuk(p, "zij", (a+b)/2+g["kruin_x_m"], ((b+zuil, b+arcade), (rechts-kop, rechts)), zijrijen, 1)
     return west, midden, oost
 
 
@@ -454,7 +455,7 @@ def gewelf(B, p):
     for vlak, om in ((links, 1), (rechts, -1)):
         for y in ys[1:-1]:
             wandbundel(B, p, vlak, y, om)
-        for y, kant in ((ys[0], 1), (ys[-1], -1)):
+        for y, kant in ((west.rijen[0], 1), (ys[-1], -1)):
             hoekbundel(B, p, vlak, om, y, kant, kop+g["kopbundel_voor_m"], g["hoekbundel_m"], g["zij"]["aanzet_m"]+.1,
                        ((.20, .59, .20), g["kopbundel_vak_m"][1], g["hoekpijler_m"]))
     # De hoeken bij de ingang: een pijler onder de schildrib en een op een console (F65729).

@@ -51,29 +51,30 @@ def rand(B, st, u0, u1, z, diep, g, zuiltjes, pijlers):
     d = 0 is de voorkant van de rand, de vloer loopt tot diep erachter. pijlers = (u0, u1) van de gemetselde pijlers.
     """
     top, onder = (z+h for h in g["rand_m"])
-    trap, uit = g["blok_m"], .05
+    trap, uit = g["blok_m"], g["blok_uit_m"]
     prof = [(-.05, onder), (-.05, onder+.018), (-.03, onder+.03), (-.03, top-.045), (0, top-.035), (0, top)]
     B.vlak("steen", [st.p(u0, onder, -.05), st.p(u1, onder, -.05), st.p(u1, onder, -diep), st.p(u0, onder, -diep)])
     B.vlak("steen", [st.p(u0, top, 0), st.p(u1, top, 0), st.p(u1, top, -diep), st.p(u0, top, -diep)])
-    blokken = []
-    for a, b in sorted([(u-.20, u+.20) for u in zuiltjes]+[tuple(q) for q in pijlers]):
-        if blokken and a < blokken[-1][1]+.02:
-            blokken[-1][1] = max(b, blokken[-1][1])
-        else:
-            blokken.append([a, b])
-    grenzen = [u0]+[min(max(q, u0), u1) for blok in blokken for q in blok]+[u1]
+    # Waar een blok onder zit, springt de rand naar voren: het verst onder een pijler.
+    blokken = [(u-.20, u+.20, uit[0]) for u in zuiltjes]+[(a, b, uit[1]) for a, b in pijlers]
+    grenzen = sorted({u0, u1, *(min(max(q, u0), u1) for blok in blokken for q in blok[:2])})
+    delen = []
+    for l, r in zip(grenzen, grenzen[1:]):
+        e = max([0]+[w for a, b, w in blokken if a < (l+r)/2 < b])
+        if delen and delen[-1][2] == e:
+            delen[-1][1] = r
+        elif r-l > .001:
+            delen.append([l, r, e])
     stap, breed = g["tand_m"]
     if B.detail == 1:
         stap, breed = stap*4, breed*4
-    for i, (l, r) in enumerate(zip(grenzen, grenzen[1:])):
-        if r-l < .001:
-            continue
-        e = uit*(i % 2)
+    for (_, u, e), (_, _, f) in zip(delen, delen[1:]):
+        s, laag, hoog = -1 if f > e else 1, min(e, f), max(e, f)
+        for (a, h), (b, k) in zip(prof, prof[1:]):
+            B.vlak("steen", [st.p(u, h, a+hoog), st.p(u, h, a+laag), st.p(u, k, b+laag), st.p(u, k, b+hoog)][::s])
+    for l, r, e in delen:
         for (a, h), (b, k) in zip(prof, prof[1:]):
             B.vlak("steen", [st.p(l, h, a+e), st.p(r, h, a+e), st.p(r, k, b+e), st.p(l, k, b+e)])
-            if e:
-                for u, s in ((l, -1), (r, 1)):
-                    B.vlak("steen", [st.p(u, h, a+e), st.p(u, h, a), st.p(u, k, b), st.p(u, k, b+e)][::s])
         if e:
             B.vlak("steen", [st.p(l, top, e), st.p(r, top, e), st.p(r, top, 0), st.p(l, top, 0)])
             B.vlak("steen", [st.p(l, onder, -.05), st.p(r, onder, -.05), st.p(r, onder, e-.05), st.p(l, onder, e-.05)][::-1])
@@ -86,12 +87,12 @@ def rand(B, st, u0, u1, z, diep, g, zuiltjes, pijlers):
             for u, s in ((a, -1), (b, 1)) if B.detail > 1 else ():
                 B.vlak("snijwerk", [st.p(u, h0, e-.006), st.p(u, h0, e-.03), st.p(u, h1, e-.03), st.p(u, h1, e-.006)][::s])
     # Treden onder de blokken: twee onder een zuiltje, drie onder een pijler.
-    treden = [(u-.17, u+.17, 2) for u in zuiltjes]+[(a+.02, b-.02, 3) for a, b in pijlers]
-    for a, b, n in treden:
+    treden = [(u-.17, u+.17, 2, uit[0]) for u in zuiltjes]+[(a+.02, b-.02, 3, uit[1]) for a, b in pijlers]
+    for a, b, n, e in treden:
         for i in range(n):
             boven = onder+.002-trap*i if n == 2 else onder+.002-trap*1.5*i
             laag = onder-trap*(i+1) if n == 2 else onder-trap*1.5*(i+1)
-            B.sdoos(st, "steen", a+.03*i, b-.03*i, laag, boven, -.20, .02*(1-i)-.01, rug=True)
+            B.sdoos(st, "steen", a+.03*i, b-.03*i, laag, boven, -.20, e-.04-(e-.02)/n*i, rug=True)
 
 
 def zuiltje(B, x, y, z, dek, maten, voet, kapiteel):
@@ -147,16 +148,19 @@ def vak(B, st, z, u0, u1, m, boven, g, fijn):
         plat = [a[0], a[1], b[1], b[0]]
         B.hex("steen", [st.p(*q, t) for q in plat], [st.p(*q, t+.05) for q in plat], rug=False)
     for s in (-1, 1):
-        # De roos waar schouder en boog elkaar raken.
-        a, b = sorted((hart+s*(r+.02), hart+s*(r-.15)))
+        # Waar schouder en boog elkaar raken een kraagsteen met een roos op het eind, naar het midden van de boog (F65733, F65730).
+        a, b = sorted((hart+s*(r+.02), hart+s*(r-.10)))
         h0, h1 = hoog-.09, hoog+.15
-        B.sdoos(st, "snijwerk", a, b, h0, h1, -t-.02, t+.05, rug=True)
+        B.sdoos(st, "snijwerk", a, b, h0, h1, -t-.02, t+.03, rug=True)
         if fijn:
-            m_ = st.p((a+b)/2, (h0+h1)/2, t+.05)
+            a, b = sorted((hart+s*(r+.02), hart+s*(r-.16)))
+            B.sdoos(st, "snijwerk", a, b, h1, h1+.035, -t-.04, t+.05, rug=True)
+            m_ = st.p(hart+s*(r-.10), (h0+h1)/2, .005)
+            knop(B, *m_, .055, .125, .118, 14)
             for w in range(6):
-                c, d = .055*cos(w*pi/3), .07*sin(w*pi/3)
-                knop(B, *(m_+st.u*c+Vector((0, 0, d))), .036, .03, .04, 8)
-            knop(B, *(m_+st.n*.02), .032, .03, .032, 8)
+                c, d = .068*cos(w*pi/3), .068*sin(w*pi/3)
+                knop(B, *(m_-st.u*s*.045+st.n*c+Vector((0, 0, d))), .030, .038, .038, 8)
+            knop(B, *(m_-st.u*s*.055), .034, .034, .034, 8)
 
 
 def dichte_kop(B, st, z, u0, u1, dek, boven, t):
@@ -200,7 +204,7 @@ def gaanderijen(B, p):
     bundel = p.data["bogen"]["bundel_hart_m"][0]+p.data["bogen"]["bundel_m"][0]/2
     for naam, n in (("plein", 1), ("perron", -1)):
         m = g[naam]
-        rij = p.rijen[0 if n > 0 else -1]
+        rij = west.rijen[0 if n > 0 else -1]
         wand_y = p.d+wand["plein"]["vlak_m"] if n > 0 else p.achter-wand["perron"]["vlak_m"]
         zij, c = m["zuiltjes_m"], m["pijler"]
         dek = z+m["boog_m"][0]

@@ -288,7 +288,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
             licht((x*.74, p.hart, p.kapiteel+1.1), (-x*.04, 0, 1), 181, 5, (1, .906, .789))
         for x in p.assen:
             licht((x+2.36, p.d+.75, p.top-2.58), (-.46, 1, -.61), 685, 3.8)
-            licht((x-1.5, p.achter-.62, p.top-2.29), (.23, -1, -.4), 510, 4.1, koel)
+            licht((x-2.4, p.achter-.62, p.top-2.29), (.23, -1, -.4), 510, 4.1, koel)
             h = p.kapiteel+(p.na-p.voor)/2-.23-9.83*p.straal
             licht((x, p.hart, h), (0, 0, -1), 47, .54, (1, .624, .309))
         licht((0, p.voor+.68, p.kapiteel-.48), (.15, 1, -.41), 403, 5, (.975, .897, .79))
