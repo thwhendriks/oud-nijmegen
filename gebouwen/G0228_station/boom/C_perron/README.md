@@ -37,8 +37,8 @@ Werkuitsneden van het onderzoek van 21-12-2026 staan lokaal bij de onderzoeker (
 |---|---|---|---|
 | HUA-beeldbank 154648 | 1918-1923 | het hoofdperron onder de hoge kap, kijkend langs de hal (vermoedelijk naar het noorden): beschot, vakwerkspanten, lichtband, lage kap, bollampen, tunnelhelling | de controle van C1, C2 en C4 |
 | HUA-beeldbank 809779 | 1930-1940 (KLM) | het hele emplacement van boven | lengte van de kappen, middenperron |
-| HUA-beeldbank 161887 | 1930-1940 (KLM) | luchtfoto | niet bekeken voor dit deel |
-| F58063, F67796 (`referenties/`) | | luchtfoto's | niet bekeken voor dit deel |
+| HUA-beeldbank 161887 = [RAN F58063](https://hdl.handle.net/21.12122/4004) | 1930-1940 (KLM) | het station uit het noordoosten; de afdruk van het RAN is scherper | C6: de gebogen muur met hek bij het machinegebouw |
+| F67796 (`referenties/`) | | luchtfoto | niet bekeken voor dit deel |
 | F65728 | 1894 | het eerste perron onder de kap, in de lengte: perrongevel met deuren, trapgat naar de tunnel met hek, klinkers, lampen | C2, C4; de oudste foto van het perron |
 | F45949 | 1895 | het eerste perron, breder: kapspanten, kolommen aan de spoorzijde, kopgevel met ramen | C1 |
 | [RAN 58081](https://hdl.handle.net/21.12122/58081), vermoedelijk dezelfde kaart als F32806 | voor 1902 | prentbriefkaart: de zuidkop van de kap van het middenperron (segmentboog met sierrand), luifels, het tijdelijke douanegebouw | C5 |
@@ -53,14 +53,14 @@ HUA-beeldbank 152540 (1945-1946) toont een noodhal, niet het oude station; geen 
 
 ## Wat we weten
 
-Omrekening naar het model, voor alle dossiers onder C. **Beslispunt 0.1.4 is nog open.**
+Omrekening naar het model, voor alle dossiers onder C. Zie beslispunt 0.1.4.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
 | Peil 0 op de perronbladen | bovenkant spoorstaaf ("Peil bovenk^t spoorstaaf" bij de rail op 3221 FF; "Peil" bij de sporen op 3216) | 959-3221, 3216 | A voor de lezing, formeel open (0.1.4) |
-| Perron aan de perrongevel | +1,25 | 959-3221 FF, maatcijfer | A |
-| Perron boven het trottoir | 0,40 m volgens doorsnede GH (onderzoek plattegrond); 0,70 m in het model | 959-3209; `gebouw.toml` perron_hoogte_m | B (GH), model C |
-| Hoogte in het model | z = tekening − 0,55 bij perron 0,70 (model nu); z = tekening − 0,85 bij perron 0,40 | afgeleid | C tot 0.1.4 en de perronhoogte beslist zijn |
+| Perron aan de perrongevel | +1,25 geschreven; in het model +1,15, naar de foto's | 959-3221 FF; RAN F65728, F45949 | A voor de lezing, B voor het model |
+| Perron boven het trottoir | 0,60 m in het model; de tekeningen geven 0,65 tot 0,80 m (GH rechtgezet: 0,69 tot 0,80) | `gebouw.toml` perron_hoogte_m; 959-3202, 3209 | B |
+| Hoogte in het model | z = tekening − 0,55 | afgeleid uit het trottoir op +0,55 (959-3202) | B |
 | Plek in het model | y = 15,5 + afstand tot de perrongevel (`y_gevel_m` = 15,5); x = 0 in het midden van het hoofdgebouw, zuid is −x | `gebouw.toml` | B |
 | Breedte van de kap over het perron | 10 m "tusschen het hoofdgebouw en de afsluitende zijgebouwen" | Rotterdamsch Nieuwsblad 2-5-1894; Algemeen Handelsblad 8-8-1894 (zie 0.2.8) | B |
 | Kap van het doorgaande perron | 8,50 m breed, 350 m lang | Rotterdamsch Nieuwsblad 2-5-1894 | B |
@@ -121,7 +121,5 @@ Waargenomen door Claude tijdens het onderzoek van 21-12-2026, op HUA-beeldbank 1
 
 ## Open vragen
 
-- 0.1.4: is peil 0 op de perronbladen de bovenkant van de spoorstaaf, en hoe hoog ligt het perron boven
-  het trottoir: 0,40 m (GH) of 0,70 m (model)?
 - De bestektekst van 1034 (materialen van kap, beschot, bestrating, glas) is niet gescand; zie 0.2.2.
 - Zijn er foto's van het perron uit 1935-1939?

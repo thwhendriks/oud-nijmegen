@@ -4,7 +4,7 @@
 
 ## Wat het is
 
-De keermuren aan de uiteinden van het hoofdperron, op blad 7. Er zijn er vier:
+De keermuren aan de uiteinden van het hoofdperron, op blad 7, en de muur met poort bij het machinegebouw, op blad 3:
 
 1. **De zuidelijke keermuur**, 72,567 m lang, haaks op het perron bij x −101,4. Hij scheidt het stationsplein van het lagere
    spoorterrein en draagt het siersmeedijzeren hek (C6.1). Naar het plein toe daalt hij in treden van 0,18 m.
@@ -12,6 +12,8 @@ De keermuren aan de uiteinden van het hoofdperron, op blad 7. Er zijn er vier:
 3. **De keermuur onder de stijlen van de lage kap**, 73,025 m, van het bestelgoederengebouw tot de eindstijl bij x 185.
 4. **De noordelijke keermuur**, 41,308 m, die vanaf die eindstijl schuin wegloopt langs de helling van het perron. Hij draagt het
    spijlenhek (C6.2).
+5. **De muur met poort bij het machinegebouw** (C6.4): een tweede poort naar het terrein achter het ketelgebouw, een gebogen muur naar
+   het plein en een muurtje met spijlenhek langs de bosstrook.
 
 ## Tekeningen
 
@@ -24,7 +26,7 @@ De keermuren aan de uiteinden van het hoofdperron, op blad 7. Er zijn er vier:
 | HUA 959-3223 (blad 25A) | 1:5 | hek op de zuidelijke keermuur, vast gedeelte | hele blad |
 | HUA 959-3224 (blad 28A) | 1:5 | hek op de zuidelijke keermuur, beweegbaar gedeelte (de poort) | hele blad |
 | HUA 959-3216 (blad 1) | 1:200 | ligging van de zuidelijke muur, de dwarsmuur en de poort | bij x −101 |
-| HUA 959-3218 (blad 3) | 1:200 | ligging van de noordelijke muren | vanaf x 112 |
+| HUA 959-3218 (blad 3) | 1:200 | ligging van de noordelijke muren; de poort en de muren bij het machinegebouw | vanaf x 112; x 2550-3190, y 3580-4200 |
 | HUA 959-3221 GG | 1:50 | keermuur in doorsnede met de stijl van de lage kap | x 2800-4300, y 3500-4700 |
 
 ## Foto's
@@ -33,6 +35,7 @@ De keermuren aan de uiteinden van het hoofdperron, op blad 7. Er zijn er vier:
 |---|---|---|---|
 | HUA-beeldbank 809779 (KLM) | 1930-1940 | dwarsmuur met poort en hek, een opening in de keermuur en een restant met laag hek | wat er in het peiljaar nog stond |
 | Gemeente Nijmegen, luchtfoto | 1936 | dezelfde toestand van boven | jaartal van die toestand |
+| RAN F58063 (HUA 161887) | 1930-1940 | de gebogen muur met het lage hek bij het machinegebouw, uit het noordoosten | C6.4 |
 
 ## Wat we weten
 
@@ -68,7 +71,7 @@ restant met laag hek (y −10,9 tot 1,1). Met `toestand = "tekening"` bouwt hij 
   1,5 m de andere kant op (daar is de schaduw meegemeten). Dat is de onzekerheid van de camera's; de maatcijfers van 3216 en 3222
   zijn aangehouden.
 - De deksteen daalt van het perron naar het plein 0,18 m per 5,98 m, dus daalde de straat ongeveer 3 procent. Het plein ligt in het
-  model vlak. Voor de poort loopt daarom een oprit van 4 m (C).
+  model vlak. Voor de zuidelijke poort loopt daarom een oprit van 4 m (C); voor de noordelijke loopt het plein zelf op (`[omgeving.glooiing]`).
 - De voegen van de deksteen liggen midden in de hekvakken, om de twee vakken (C).
 - De ijzeren krammen op HH tot en met KK en het metselwerk van de pijlers zitten onder de vloer en zijn niet gebouwd.
 
@@ -79,10 +82,10 @@ restant met laag hek (y −10,9 tot 1,1). Met `toestand = "tekening"` bouwt hij 
 | C6.1 | Keermuur zuid met sierhek en poort | [dossier](C6.1_sierhek_zuid.md) | gebouwd, wacht op review |
 | C6.2 | Keermuur noord met spijlenhek | [dossier](C6.2_spijlenhek_noord.md) | gebouwd, wacht op review |
 | C6.3 | Keermuur onder de stijlen van de lage kap | dit dossier; 3222, 3221 GG | gebouwd, wacht op review |
+| C6.4 | Muur, poort en erf bij het machinegebouw | [dossier](C6.4_noordelijke_poort.md) | gebouwd, wacht op review |
 
 ## Open vragen
 
 - Moet het model het peiljaar tonen (opening en restant) of de muur zoals ontworpen?
 - De loods, het gebouw met het plat dak en de hoge paal hebben nog geen issue.
 - Het plein daalde aan de zuidkant; het model is daar vlak. Dat hoort bij het plein.
-- 959-3218 tekent bij het machinegebouw nog zo'n poort (x ca. 98, y 3 tot 7) en een muur (x 98 tot 118). Niet gebouwd.

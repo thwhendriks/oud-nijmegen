@@ -466,7 +466,7 @@ betrouwbaarheid = "A"
 [[bouwdeel]]
 naam = "perronzijde"
 omschrijving = "Perrongevel over de volle lengte: op de begane grond een doorlopende rij deuren met bovenlicht op het stramien, daarboven de vensters van de middenbouw en de hoekgebouwen. Ertegenaan de overkapping van het hoofdperron."
-perron_hoogte_m = 0.7
+perron_hoogte_m = 0.60
 y_gevel_m = 15.5
 wand_hoogte_m = 7.85
 assen_midden_m = [-13.2, -10.1, -6.9, -3.35, 0.0, 3.35, 6.9, 10.1, 13.2]
@@ -480,13 +480,13 @@ midden_boven = { assen_m = [-13.27, -10.2, -7.06, 7.06, 10.2, 13.27], breedte_m 
 risaliet_boven = { assen_m = [-3.32, 3.32], breedte_m = 2.0, dorpel_m = 8.4, geboorte_m = 11.3, boog_m = 0.9, midden_breedte_m = 1.9, midden_dorpel_m = 8.6, midden_geboorte_m = 12.3 }
 paviljoen_boven = { breedte_m = 1.4, dorpel_m = 8.2, geboorte_m = 10.4, boog_m = 0.45 }
 # Tekeningpeil 0 (bovenkant spoorstaaf) in het model. Alle hoogten met een plusteken op de bladen van de perrons gaan
-# hier doorheen: z = peil_z_m + maat. Het perron ligt op de tekening op +1,25 (959-3221) en in het model op 0,70.
-# Beslispunt 0.1.4 (de hoogte van het perron boven het plein) is nog open; verandert dat, dan verandert alleen dit getal.
+# hier doorheen: z = peil_z_m + maat. Het perron ligt langs de gevel op +1,15, dus 0,60 boven het trottoir (beslispunt 0.1.4). De tekening
+# schrijft +1,25 (959-3221); twee foto's geven +1,11 tot +1,20. Kap, kolommen, perronrand en sporen volgen de tekening.
 peil_z_m = -0.55
 bronnen = ["HUA 959-3206", "HUA 959-3203", "HUA 959-3221", "HUA 959-3224-1", "HUA 959-3217", "HUAbeeldbank-154648", "HUAbeeldbank-809779"]
 methode = """
-Afgeleid uit de schaal: de perrongevel (959-3206) is gemeten vanaf het perron, dat 0,7 m boven het trottoir ligt
-(verschil tussen de goothoogten op voor- en perrongevel). De deuren staan op hetzelfde stramien als de voorgevel.
+Afgeleid uit de schaal: de perrongevel (959-3206) is gemeten vanaf het perron, dat op de tekening 0,7 m boven het trottoir ligt
+(verschil tussen de goothoogten op voor- en perrongevel). De vloer zelf ligt in het model op 0,60 m, naar de foto's (0.1.4). De deuren staan op hetzelfde stramien als de voorgevel.
 De bovenvensters zitten hoger dan aan de voorkant, boven de aansluiting van de perronkap.
 De hoge kap van het hoofdperron staat in [[bouwdeel.kappen]] hieronder: maatcijfers van de blauwdrukken van bestek 1034.
 De kap van het middenperron staat op de plek en in de hoofdvorm van de bladen (959-3216 tot 3218, 3348-1); het detail volgt (#35).
@@ -1518,26 +1518,27 @@ sneden_m = [[-95.54, [8.9, 0.988], [13.0, 1.15], [15.44, 1.15]], [-94.5, [8.9, 1
 [[bouwdeel.perron.vloer]]          # langs het zuidelijke bijgebouw (EE)
 sneden_m = [[-95.54, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]], [-58.003, [26.6, 1.15], [28.42, 1.15], [36.97, 0.895]]]
 
-# De hal (FF), met de opening van de tunneltoegang. Langs de borstwering +1,15, boven de overdekking en boven aan de trap +1,194,
-# boven aan de zijtrap +1,16 (3220). De overgangen daartussen zijn een aanname (C).
+# De hal, met de opening van de tunneltoegang. FF schrijft +1,25 aan de gevel; dat is bewust niet gevolgd: op twee foto's (F65728, F45949)
+# ligt de vloer daar op +1,11 tot +1,20. Het model houdt +1,15 aan, vlak van de gevel tot kolomrij 1 (besluit bij 0.1.4). Boven de
+# overdekking van de tunnel en boven aan de trap +1,194, boven aan de zijtrap +1,16 (3220). De overgangen zijn een aanname (C).
 [[bouwdeel.perron.vloer]]          # ten zuiden van de helling
 sneden_m = [
-  [-58.003, [15.5, 1.25], [28.42, 1.15], [36.97, 0.895]],
-  [-46.0, [15.5, 1.25], [28.42, 1.15], [36.97, 0.895]],
-  [-41.291, [15.5, 1.25], [21.15, 1.16], [23.70, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [-58.003, [15.5, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [-46.0, [15.5, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [-41.291, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15], [28.42, 1.15], [36.97, 0.895]],
 ]
 
 [[bouwdeel.perron.vloer]]          # landkant, tot de zijtrap
-sneden_m = [[-41.291, [15.5, 1.25], [21.15, 1.16], [23.70, 1.15]], [-28.56, [15.5, 1.25], [21.15, 1.16], [23.70, 1.15]]]
+sneden_m = [[-41.291, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]], [-28.56, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]]]
 
 [[bouwdeel.perron.vloer]]          # boven aan de zijtrap
-sneden_m = [[-28.56, [15.5, 1.25], [21.15, 1.16]], [-24.78, [15.5, 1.25], [21.15, 1.16]]]
+sneden_m = [[-28.56, [15.5, 1.15], [21.15, 1.16]], [-24.78, [15.5, 1.15], [21.15, 1.16]]]
 
 [[bouwdeel.perron.vloer]]          # landkant, tot de overdekking
 sneden_m = [
-  [-24.78, [15.5, 1.25], [21.15, 1.16], [23.70, 1.15]],
-  [-20.0, [15.5, 1.25], [21.15, 1.16], [23.70, 1.15]],
-  [-14.65, [15.5, 1.25], [19.0, 1.194], [23.70, 1.194]],
+  [-24.78, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]],
+  [-20.0, [15.5, 1.15], [21.15, 1.16], [23.70, 1.15]],
+  [-14.65, [15.5, 1.15], [19.0, 1.194], [23.70, 1.194]],
 ]
 
 [[bouwdeel.perron.vloer]]          # spoorkant van de helling
@@ -1545,15 +1546,18 @@ sneden_m = [[-41.291, [28.77, 1.1396], [36.97, 0.895]], [-14.65, [28.77, 1.1396]
 
 [[bouwdeel.perron.vloer]]          # boven de overdekking
 sneden_m = [
-  [-14.65, [15.5, 1.25], [19.0, 1.194], [28.07, 1.194], [28.77, 1.1396], [36.97, 0.895]],
-  [-7.50, [15.5, 1.25], [19.0, 1.194], [28.07, 1.194], [28.77, 1.1396], [36.97, 0.895]],
+  [-14.65, [15.5, 1.15], [19.0, 1.194], [28.07, 1.194], [28.77, 1.1396], [36.97, 0.895]],
+  [-7.50, [15.5, 1.15], [19.0, 1.194], [28.07, 1.194], [28.77, 1.1396], [36.97, 0.895]],
 ]
+
+[[bouwdeel.perron.vloer]]          # rond de neut van kolom -15, tussen het einde van de borstwering en de vloer boven de overdekking
+sneden_m = [[-15.30, [28.07, 1.194], [28.77, 1.1396]], [-14.65, [28.07, 1.194], [28.77, 1.1396]]]
 
 [[bouwdeel.perron.vloer]]          # landkant van de trap
 sneden_m = [
-  [-7.50, [15.5, 1.25], [18.63, 1.20]],
-  [-5.0, [15.5, 1.25], [18.63, 1.15]],
-  [4.86, [15.5, 1.25], [18.63, 1.15]],
+  [-7.50, [15.5, 1.15], [18.63, 1.189]],
+  [-5.0, [15.5, 1.15], [18.63, 1.15]],
+  [4.86, [15.5, 1.15], [18.63, 1.15]],
 ]
 
 [[bouwdeel.perron.vloer]]          # spoorkant van de trap
@@ -1561,25 +1565,25 @@ sneden_m = [[-7.50, [28.77, 1.1396], [36.97, 0.895]], [4.86, [28.77, 1.1396], [3
 
 [[bouwdeel.perron.vloer]]          # rond de lift
 sneden_m = [
-  [4.86, [15.5, 1.25], [18.63, 1.15], [28.42, 1.15], [36.97, 0.895]],
-  [5.50, [15.5, 1.25], [18.63, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [4.86, [15.5, 1.15], [18.63, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [5.50, [15.5, 1.15], [18.63, 1.15], [28.42, 1.15], [36.97, 0.895]],
 ]
 
 [[bouwdeel.perron.vloer]]
-sneden_m = [[5.50, [15.5, 1.25], [18.63, 1.15], [18.95, 1.15]], [11.93, [15.5, 1.25], [18.63, 1.15], [18.95, 1.15]]]
+sneden_m = [[5.50, [15.5, 1.15], [18.63, 1.15], [18.95, 1.15]], [11.93, [15.5, 1.15], [18.63, 1.15], [18.95, 1.15]]]
 
 [[bouwdeel.perron.vloer]]
 sneden_m = [[5.50, [20.80, 1.15], [28.42, 1.15], [36.97, 0.895]], [11.93, [20.80, 1.15], [28.42, 1.15], [36.97, 0.895]]]
 
 [[bouwdeel.perron.vloer]]          # het noordelijke deel van de hal
 sneden_m = [
-  [11.93, [15.5, 1.25], [18.63, 1.15], [28.42, 1.15], [36.97, 0.895]],
-  [17.0, [15.5, 1.25], [28.42, 1.15], [36.97, 0.895]],
-  [54.557, [15.5, 1.25], [28.42, 1.15], [36.97, 0.895]],
+  [11.93, [15.5, 1.15], [18.63, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [17.0, [15.5, 1.15], [28.42, 1.15], [36.97, 0.895]],
+  [54.557, [15.5, 1.15], [28.42, 1.15], [36.97, 0.895]],
 ]
 
 [[bouwdeel.perron.vloer]]          # strook van de hal onder de gevel van het noordelijke bijgebouw
-sneden_m = [[54.557, [15.5, 1.25], [26.6, 1.164]], [55.4, [15.5, 1.25], [26.6, 1.164]]]
+sneden_m = [[54.557, [15.5, 1.15], [26.6, 1.15]], [55.4, [15.5, 1.15], [26.6, 1.15]]]
 
 [[bouwdeel.perron.vloer]]          # langs het noordelijke bijgebouw en het ketelgebouw, en de overgang naar GG
 sneden_m = [

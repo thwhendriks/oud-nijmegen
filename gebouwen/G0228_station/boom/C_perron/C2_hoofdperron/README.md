@@ -32,10 +32,10 @@ naar de rand.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Perron aan de perrongevel | +1,25 | 959-3221 FF | A |
+| Perron aan de perrongevel | +1,25 geschreven; gebouwd op +1,15 (zie hieronder) | 959-3221 FF; F65728, F45949 | A voor de lezing |
 | Bij kolomrij 1 | +1,15 (vloer), +1,22 (neut) | 3217, FF | A |
 | Rand (bovenkant kantsteen) | +0,895; onderkant kantsteen +0,775 | FF, AA, BB | A |
-| Afschot in de hal | van +1,25 via +1,15 bij rij 1 naar +0,895; de neut van de kolom steekt er op +1,22 bovenuit | FF, 3217 | A |
+| Afschot in de hal | FF: van +1,25 via +1,15 bij rij 1 naar +0,895; gebouwd: vlak op +1,15 tot rij 1; de neut van de kolom steekt er op +1,22 bovenuit | FF, 3217 | A |
 | Breedte in de hal | 21,87 m (12,92 + 7,28 + 1,67); rand op y 37,37 | FF, 3217 | A |
 | Breedte langs de bijgebouwen | 8,73 m (7,06 + 1,67); gevel bijgebouw dus op y 28,64 | EE, 3216 | A |
 | Eilanddeel zuid | 10,22 m (1,67 + 6,88 + 1,67), +1,00 midden | DD, 3216 | A |
@@ -45,7 +45,8 @@ naar de rand.
 | Kantsteen | 0,40 m breed, 0,12 m dik, ronde neus; stenen van 2,50 m (in de helling 2,00 m) met om en om een tong en een groef; voegen op 1,25 m uit de kolommen | "Hooge perronmuur" AA, BB, CC; 3216, 3218 | A |
 | Rand buiten de helling | rollaag van baksteen, 0,40 m breed, met blokken aan de einden; steekt 0,12 m uit | 3216, 3218 | B |
 | Perronmuur | 0,55 m dik met een holle ruimte, voet 0,77 m tot ÷0,54; onder de kantsteen kragen twee lagen uit; "bestaand volgens bestek 1014" | "Hooge perronmuur" | A |
-| Perron boven het trottoir | 0,40 m (GH, onderzoek plattegrond); model 0,70 m | 959-3209 | B |
+| Perron boven het trottoir | model 0,60 m; tekeningen 0,65 tot 0,80 m | 0.1.4 | B |
+| Doorgang naast het ketelgebouw | helling zonder stoep, van +1,15 bij het perron naar +0,90 (zuid) en +0,85 (noord) aan de straat | 3213, 3215, 3218 | B |
 | Bestrating, grootste deel | klinkers op hun kant in keperverband, 0,21 bij 0,0525 m | F65728, F45949 | B |
 | Bestrating tussen goot en gevel, zuidelijke helft | klein vierkant werk, 0,123 m, onder 45 graden; een strook met rechte rijen | F65728, 154648 | B |
 | Goot | rij blokjes en een strekse rij, y 23,76 tot 24,00 | F65728 | B |
@@ -62,7 +63,7 @@ naar de rand.
 
 `bouwlib/perron/perron.py`, met de maten in `[bouwdeel.perron]` van `gebouw.toml` (sinds #32):
 
-- Vloer uit vijftien stukken tussen dwarssneden, van x −180,85 tot 226,2, met het afschot van de doorsneden DD, EE, FF en GG.
+- Vloer uit dertig stukken tussen dwarssneden, van x −180,85 tot 226,2, met het afschot van de doorsneden DD, EE, FF en GG.
 - Kantsteen in losse stenen met voeg, tong en groef; de perronmuur met de uitkragende lagen en de voet eronder.
 - Hellingen en rollagen aan beide koppen, en de hoek naar de keermuur bij x −101,3.
 - Bestrating als materiaal: het verband ligt in de textuur, niet in de geometrie. In het webmodel is de vloer effen.
@@ -73,9 +74,9 @@ naar de rand.
 - De "sleuven" op 3221 zijn de holle ruimte binnen in de muur: op D612 is de voorkant dicht metselwerk (B).
 - Steensoort en kleur van kantsteen (hardsteen) en bestrating: de foto's zijn zwart-wit en een bestektekst is er niet (C).
 - Keperverband buiten de hal: er is geen foto van (C).
-- Hoogte van de vloer in de doorgangen naast de bijgebouwen: er staat geen peil bij (C).
+- Hoogte van de vloer in de zuidelijke doorgang: er staat geen peil bij (C). De noordelijke volgt de maaiveldlijn op 3213 en 3215.
 
-## De vloer bij de gevel ligt op de foto's lager
+## De vloer bij de gevel: +1,15 in plaats van +1,25
 
 3221 FF schrijft +1,25 bij de perrongevel. Op twee foto's, elk met een eigen camera, ligt de voet van de gevel 5 tot 14 cm lager
 (opnieuw gemeten in #27, met de verbeterde ijking van beide camera's; eerst stond hier 10 tot 15 cm):
@@ -88,8 +89,11 @@ naar de rand.
 | F45949 | +1,11 tot +1,15 | 0,90 m | ca. 4,9 m |
 
 De ijking verklaart het niet: de voet van de spanten, op dezelfde gevel, valt binnen 2 cm op beide foto's. De foto's passen
-beter bij blad 3206 dan bij FF. Het model houdt +1,25 aan, want dat is het geschreven peil. Lag de vloer werkelijk op ongeveer
-+1,15, dan liep de hal vlak van de gevel tot rij 1 (ook +1,15).
+beter bij blad 3206 dan bij FF. Het model volgt sinds 23-12-2026 de foto's: +1,15, vlak van de gevel tot rij 1 (ook +1,15). Dat is een
+keuze van de eigenaar, tegen het geschreven peil in (0.1.4). Getoetst: op F65728 en F45949 valt de voet van de gevel op de lijn.
+
+Twee geschreven peilen in de hal zijn gebleven: +1,194 boven de overdekking van de tunnel en boven aan de trap, en +1,16 boven aan de
+zijtrap (3219, 3220). De vloer loopt daar 1 tot 4 cm naar op, over de afstand vanaf de gevel (C).
 
 ## Onderdelen
 
@@ -101,7 +105,4 @@ beter bij blad 3206 dan bij FF. Het model houdt +1,25 aan, want dat is het gesch
 
 ## Open vragen
 
-- 0.1.4: peil 0 en de hoogte van het perron boven het trottoir (0,40 of 0,70 m). Het model houdt 0,70 m aan.
-- De vloer bij de gevel: +1,25 volgens FF, of ongeveer +1,12 volgens de foto's?
 - Materiaal van kantsteen (hardsteen?) en bestrating: bestektekst 1034 (0.2.2).
-- De keermuren langs de vrije kanten (C6, #36) en de openingen voor trap en lift (C4, #34) ontbreken nog.

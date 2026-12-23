@@ -2194,3 +2194,47 @@ noordkant zijn weg, want deel D bouwt ze nu zelf (D2 en D3.1); de ijzeren ligger
 **Grootte.** Een console telt 116.055 driehoeken, een beugel 492, een lamp 1.600; elk is één gedeelde vorm. In het
 webmodel telt een console 139 driehoeken. Webproef: 320.985 driehoeken (na #35 320.822), waarvan de perronzijde 110.162. De grens van
 200.000 was al ruim overschreden; dit onderdeel voegt er 163 aan toe.
+
+### #36 en #32 · Poort bij het machinegebouw en de hoogte van het hoofdperron (Claude Code, 23-12-2026)
+
+Vervolg op #36 en #32: wat daar aan de noordkant was blijven liggen. Bij het machinegebouw staan nu de tweede poort, de gebogen muur met
+sierhek en het erf met zijn muurtje. De doorgang naar het perron is een helling. En het hoofdperron ligt langs de gevel 10 cm lager.
+
+| Gegeven | Dossier | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Poort en muur bij het machinegebouw | "Niet gebouwd" | gebouwd, zie [C6.4](boom/C_perron/C6_keermuren_en_hekken/C6.4_noordelijke_poort.md) | 959-3218, 3201 | A |
+| Plaats van de poort | y 3 tot 7 | hart op y 6,08 (tekening) en 4,20 (peiljaar) | 3218; HUA 809779 | A; B |
+| Hek op de gebogen muur | - | laag sierhek, stond er in de jaren dertig | RAN F58063 | A |
+| Deksteen | - | drie treden: +0,90, +0,72, +0,54 | einde uit twee foto's | B; verdeling C |
+| Drempel in beide poorten | niet genoemd | rollaag met een blok hardsteen voor de grendelstang | 3216, 3218 | A |
+| Straat bij de poort | vlak | loopt op naar +0,70 bij de poort en +0,80 tot +0,90 aan de gevels | 3213, 3215, 809779 | B; verloop C |
+| Doorgang naast het ketelgebouw | vloer met een stoep bij y 12 | helling van +1,15 naar +0,90 (zuid) en +0,85 (noord), geen stoep | 3213, 3215 | B |
+| Vloer hoofdperron aan de gevel | +1,25 | +1,15 | RAN F65728 en F45949 | B |
+
+**Het geschreven +1,25 is bewust niet gevolgd.** 3221 FF schrijft +1,25 aan de perrongevel, en 3202 ook. Op twee foto's van 1894 en 1895,
+elk met een eigen camera, ligt de voet van de gevel op +1,11 tot +1,20. De eigenaar koos voor de foto's: 0,60 m boven het trottoir. Alleen
+de vloer tussen de gevel en kolomrij 1 is gezakt; `peil_z_m`, kap, kolommen, perronrand, sporen en middenperron zijn gelijk gebleven. Ook
+de geschreven peilen rond de tunneltrap (+1,194 en +1,16) staan er nog; de vloer loopt daar 1 tot 4 cm naar op.
+
+**Meetfout in 0.1.4 hersteld.** Van doorsnede GH (959-3209) stond in het dossier dat het perron 0,39 m boven het plein ligt. Die scan staat
+1,0 tot 1,4 graden scheef. Rechtgezet is het 0,69 tot 0,80 m, en ligt de vloer van de vleugel gelijk met het perron. GH steunt dus het
+geschreven +1,25 en niet een laag perron; de keuze voor +1,15 rust alleen op de foto's.
+
+**Toets.** 3218: poort, bocht, deksteen, koppen en hoekstenen vallen op de lijnen. Bij de eerste overlay lagen drie stukken van de muur
+langs het erf 3 tot 11 cm te ver naar buiten; de knikpunten zijn daarna uit dwarsprofielen op de scan bepaald. 809779: met een
+plaatselijke correctie van de camera (2,0 en −5,3 px, gemeten aan het machinegebouw) vallen de schampstenen, de bocht en het einde van de
+muur op de foto. Vloer: op F65728 en F45949 valt de voet van de gevel op de lijn. Het hele hoofdperron is om de 2 cm afgetast op
+gaten; er was er een, rond de neut van kolom −15 (uit #34), en die is dicht.
+
+**Afwijkingen en open punten.** Op 3218 staat het machinegebouw 0,32 m noordelijker en 0,38 m dichter bij het spoor dan op 3215; de muur is
+met het gebouw verschoven. Aanname (C): het hekje tussen het muurtje en de poort, het spijlenhek op de muur langs het erf en de ligging
+daarvan in het peiljaar, en de vorm van de glooiing. Een boom van de bosstrook staat in het peiljaar net binnen het erf. De voorgevel van
+het machinegebouw staat pas goed na het samenvoegen van deel D (D3.1).
+
+**Andere bestanden.** Nieuw: `perron/noordpoort.py` en `omgeving/glooiing.py`. `omgeving/__init__.py`: aanroep van de glooiing.
+`keermuren.py`: aanroep, en de overgang bij een sprong als eigen functie. `perron.py`: de stenen van een rollaag liggen dwars op de muur, ook als
+die schuin loopt. `gebouw.toml`: `[bouwdeel.keermuren.machine]`, `[omgeving.glooiing]`, de vloer, `perron_hoogte_m` en de rand van het
+terrein in `[[omgeving.straten.blok]]`. `over_foto.py`: optie `schuif` voor een plaatselijke correctie. Dossiers 0.1, 0.2, C, C2 en C6.
+
+**Grootte.** Webproef: 324.664 driehoeken (na #27 320.985), waarvan de perronzijde 114.436. De grens van 200.000 was al overschreden; dit
+voegt er 3.679 aan toe.
