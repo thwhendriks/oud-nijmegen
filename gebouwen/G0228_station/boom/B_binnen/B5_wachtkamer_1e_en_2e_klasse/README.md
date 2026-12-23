@@ -1,6 +1,6 @@
 # B5 Wachtkamer 1e en 2e klasse
 
-*G0228 Station › Binnen › Wachtkamer 1e en 2e klasse* · issue: nog aan te maken · [terug naar Binnen](../README.md)
+*G0228 Station › Binnen › Wachtkamer 1e en 2e klasse* · issue: [#76](https://github.com/thwhendriks/oud-nijmegen/issues/76) · [terug naar Binnen](../README.md)
 
 ## Wat het is
 
@@ -24,7 +24,9 @@ Omrekening op 959-3209: hoogte boven het trottoir = (4923 − Y) / 118; y = 15,3
 
 ## Foto's
 
-Geen gevonden. Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6).
+Geen gevonden, ook niet bij de tweede zoektocht van 23-12-2026 (waar gezocht is: [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md)). Van buiten zijn op
+[F33035](https://hdl.handle.net/21.12122/115240) en F67796 losse zonneschermen te zien op assen 5, 6 en 7: precies de drie
+vensters van deze zaal.
 
 ## Wat we weten
 
@@ -49,7 +51,16 @@ De vleugel is 13,50 m breed.
 
 ## Waarnemingen
 
-Nog geen.
+Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md).
+
+| Code | Waarneming | Bron | Betrouwbaarheid |
+|---|---|---|---|
+| W1 | de wanden zijn in 1896 **behangen**. Boven de lambrisering van 1,06 m zat dus papier, geen schoon metselwerk zoals in de hal. Kleur en patroon onbekend | jaarverslag 1896 | A voor 1896, C voor het peiljaar |
+| W2 | in 1933-1939 de zaal voor ontvangsten en huldigingen, dan versierd met palmen en tapijten | PGNC 15-2-1933, 31-10-1935, 2-3-1936, 26-9-1938, 8-5-1939 | B |
+| W3 | sinds de kerst van 1938 luidsprekers van de omroep in de wachtkamers | Spoor- en tramwegen 31-1-1939 | B |
+| W4 | in 1929, 1931 en 1939 heet een wachtkamer 1e (en 2e) klasse van station Nijmegen "**niet rooken**" | PGNC 2-2-1929 en 31-12-1931; Het Vaderland 22-2-1939 | A dat ze er was; dat het deze zaal is B |
+| W5 | aan het plein drie losse zonneschermen op assen 5, 6 en 7 | F33035, F67796 | A |
+| W6 | in 1895 hing boven de perrondeur het bord WACHTKAMER 1E EN 2E KLASSE (x −28,5) | F65728 | A voor 1895, C voor het peiljaar |
 
 ## Het model nu
 
@@ -58,6 +69,8 @@ Geen interieur. De zaal valt binnen de schil van de linkervleugel. De vloerhoogt
 
 ## Interpretatie
 
+- De wachtkamer "niet rooken" was vermoedelijk deze zaal. De restauratie ernaast heet in 1901 "restauratiezaal 1ste en 2de
+  klasse" en was dan de zaal waar wel gerookt werd (C).
 - Dat de consoles op GH de onderslagen dragen die op 959-3203 gestippeld zijn, is een aanname: de
   posities komen maar voor één van de twee overeen (5,5 tegen 5,2; de andere 11,9 tegen 13,2) (C).
 
@@ -73,6 +86,7 @@ Geen interieur. De zaal valt binnen de schil van de linkervleugel. De vloerhoogt
 
 ## Open vragen
 
-- Hoe was de zaal ingericht en afgewerkt (banken, kachel, verlichting, kleur)? Zoeken: foto's in het
-  Regionaal Archief Nijmegen en het Spoorwegmuseum; bestektekst (0.2).
+- Hoe was de zaal ingericht (banken, kachel, verlichting) en welke kleur had het behang? Online niets gevonden. Over:
+  het Regionaal Archief ter plaatse, het Spoorwegmuseum en de bestektekst (0.2).
+- Waar was de koninklijke wachtkamer die de kranten in 1937 en 1938 noemen? Deze zaal, of een ruimte aan het perron?
 - Waar lagen de onderslagen precies?
