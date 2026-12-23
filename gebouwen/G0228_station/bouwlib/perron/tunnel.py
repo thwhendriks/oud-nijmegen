@@ -12,6 +12,7 @@ from mathutils import Matrix, Vector
 
 from ..materialen import steenwerk
 from . import hek
+from .hekdeur import Hekdeur
 from .ligging import Ligging
 from .perron import LAAG
 from .staal import Kader, oppervlak, zet
@@ -147,6 +148,9 @@ class Tunnel:
             K.vlak([(a, b, 0) for a, b in omtrek], "wandtegel")
             return
         liggend, staand = self.d["tegel"]["rand_m"]
+        if len(omtrek) == 4 and max(a for a, _ in omtrek) - min(a for a, _ in omtrek) < 2 * staand:
+            K.vlak([(a, b, 0) for a, b in omtrek], "wandtegel_rand")      # alleen een staande rij, op een hoek
+            return
         zijden = []
         for p, q in zip(omtrek, omtrek[1:] + omtrek[:1]):
             lengte = math.dist(p, q)
@@ -188,14 +192,24 @@ class Tunnel:
             onder_dek = 1.22 - d["dekplaat"]["dik_m"]
             for i, (a0, a1) in enumerate(zip(platen, platen[1:])):
                 a1 -= v if i < len(platen) - 2 else 0
-                K.plaat([(a0, vloer(a0) - 0.1), (a1, vloer(a1) - 0.1), (a1, onder_dek), (a0, onder_dek)], 0, 0.03,
-                        achter=False, rand=lambda p, q: abs(p[0] - q[0]) < 1e-9 or p[1] == q[1])
+                s = 0 if self.web else d["plint"]["schuin_m"]                 # V-groef onder de dekplaat, en een schuine kant naast de tegels
+                e, h = a1 - (s if i == len(platen) - 2 else 0), onder_dek - s
+                K.plaat([(a0, vloer(a0) - 0.1), (e, vloer(e) - 0.1), (e, h), (a0, h)], 0, 0.03, achter=False, rand=lambda p, q: abs(p[0] - q[0]) < 1e-9 and e == a1)
+                if s:
+                    K.vlak([(a0, h, 0.03), (e, h, 0.03), (e, onder_dek, 0.03 - s), (a0, onder_dek, 0.03 - s)])
+                if e < a1:
+                    lo, cs = vloer(a1) - 0.1, 0.03 - s
+                    K.vlak([(e, lo, 0.03), (a1, lo, cs), (a1, h, cs), (e, h, 0.03)])
+                    K.vlak([(e, h, 0.03), (a1, h, cs), (e, onder_dek, cs)])
+                    K.vlak([(a1, lo, cs), (a1, lo, 0), (a1, h, 0), (a1, h, cs)])
                 if v and i < len(platen) - 2:
                     self.voeg(K, a1, vloer(a1) - 0.1, onder_dek, 0.03)
         for om in w.get("strook_m", []):                                 # de schuine plint langs een trap
             self.schuine_plint(K, om)
         for p in w.get("pilaster", []):
             self.pilaster(K, p, vloer, plint)
+            if "eind" in p:                                               # tot het eindvlak van de muur
+                K.vlak([(p["m"][1], p["voet"], 0), (p["eind"] - 0.063, p["voet"], 0), (p["eind"] - 0.063, p["boven"], 0), (p["m"][1], p["boven"], 0)])
 
     def voeg(self, K, a, b0, b1, c):
         """Donkere voeg, net achter het oppervlak."""
@@ -228,61 +242,56 @@ class Tunnel:
     def pilaster(self, K, p, vloer, plint):
         """Vlakke pilaster met afgeschuinde hoeken, kapiteel en voet, of een geblokte pilaster onder een kolom."""
         q = self.d["pilaster"]
-        (a0, a1), boven, c = p["m"], p["boven"], q["uit_m"]
+        (a0, a1), boven, c = p["m"], p["boven"], p.get("uit_m", q["uit_m"])
         onder = p["onder"] if "onder" in p else min(vloer(a0), vloer(a1)) - 0.1
         voet = p.get("voet")
         if voet is None:                                                 # gelijk met de plint ernaast
             voet = next((h for b0, b1, h in plint if b0 <= a0 + 1e-6 < b1), plint[-1][2] if plint else onder)
-        u = q["voet_uit_m"]
-        K.plaat([(a0 - 0.015, onder), (a1 + 0.015, onder), (a1 + 0.015, voet - 0.03), (a0 - 0.015, voet - 0.03)], 0, u, achter=False)
-        for i, (x0, x1) in enumerate(((a0 - 0.015, a0), (a1 + 0.015, a1))):          # afgeschuind naar de schacht
+        u, w = c + q["voet_uit_m"][0] - q["uit_m"], q["voet_uit_m"][1]
+        K.plaat([(a0 - w, onder), (a1 + w, onder), (a1 + w, voet - 0.03), (a0 - w, voet - 0.03)], 0, u, achter=False)
+        for i, (x0, x1) in enumerate(((a0 - w, a0), (a1 + w, a1))):                  # afgeschuind naar de schacht
             pts = [(x0, voet - 0.03, 0), (x0, voet - 0.03, u), (x1, voet, c), (x1, voet, 0)]
             K.vlak(pts[::-1] if i == 0 else pts)
-        K.vlak([(a0 - 0.015, voet - 0.03, u), (a1 + 0.015, voet - 0.03, u), (a1, voet, c), (a0, voet, c)])
-        if p["soort"] == "blok":
-            n = max(1, round((boven - voet) / q["laag_m"]))
-            laag, v = (boven - voet) / n, q["voeg_m"] if self.fijn else 0
-            for i in range(n):
-                K.doos(a0, a1, voet + laag * i + (v if i else 0), voet + laag * (i + 1), 0.0, c)
-            if v:
-                K.vlak([(a0 + 0.003, voet, c - 0.01), (a1 - 0.003, voet, c - 0.01), (a1 - 0.003, boven, c - 0.01), (a0 + 0.003, boven, c - 0.01)], "perronvoeg")
-            return
+        K.vlak([(a0 - w, voet - 0.03, u), (a1 + w, voet - 0.03, u), (a1, voet, c), (a0, voet, c)])
         kap = p.get("kap_m")
         top = kap[1] if kap else boven
-        s, stop = (0 if self.web else q["schuin_m"]), q["stop_m"]
-        h0, h1 = voet, top
-        if s and h1 - h0 > 3 * stop:
-            b0, b1 = h0 + stop, h1 - stop
-            links = [(a0, h1), (a0, b1), (a0 + s, b1 - s), (a0 + s, b0 + s), (a0, b0), (a0, h0)]
-            rechts = [(a1, h0), (a1, b0), (a1 - s, b0 + s), (a1 - s, b1 - s), (a1, b1), (a1, h1)]
-            K.vlak([(a, b, c) for a, b in links + rechts])
-            for lijn, x in ((links, a0), (rechts, a1)):
-                (_, p1, p2, p3, p4, _) = lijn
-                w2, w3 = (x, p2[1], 0), (x, p3[1], 0)
-                K.vlak([(*p2, c), w2, w3, (*p3, c)])
-                K.vlak([(*p1, c), (x, p1[1], 0), w2])
-                K.vlak([(*p1, c), w2, (*p2, c)])
-                K.vlak([(*p3, c), w3, (*p4, c)])
-                K.vlak([w3, (x, p4[1], 0), (*p4, c)])
-                for (r0, r1) in ((lijn[0], p1), (p4, lijn[5])):
-                    K.vlak([(*r0, c), (x, r0[1], 0), (x, r1[1], 0), (*r1, c)])
+        s = 0 if self.web else q["schuin_m"][0 if p["soort"] == "blok" else 1]
+        stop = q["stop_m"] if s and top - voet > 2.2 * q["stop_m"][-1][0] else []
+        lijn = [(voet, 0.0), *((voet + h, s * f) for h, f in stop), *((top - h, s * f) for h, f in stop[::-1]), (top, 0.0)]
+        if p["soort"] == "blok" and self.fijn:
+            n = max(1, round((boven - voet) / q["laag_m"]))
+            laag, v = (boven - voet) / n, q["voeg_m"]
+            for i in range(n):
+                self.schacht(K, a0, a1, lijn, voet + laag * i + (v if i else 0), voet + laag * (i + 1), c)
+            self.schacht(K, a0 + v, a1 - v, lijn, voet, top, c - v, "perronvoeg")
         else:
-            K.plaat([(a0, h0), (a1, h0), (a1, h1), (a0, h1)], 0, c, achter=False, rand=lambda p, q: p[0] == q[0])
+            self.schacht(K, a0, a1, lijn, voet, top, c)
         if kap:
             self.kapiteel(K, a0, a1, *kap, c, q["kap_uit_m"])
-            if boven > kap[0] + 0.01:                                    # het stuk tussen het kapiteel en de balk
-                K.doos(a0 - 0.02, a1 + 0.02, kap[0], boven, 0, c + 0.03)
 
-    def kapprofiel(self, H, uit):
-        """Profiel van een kapiteel: [maat uit de schacht, hoogte]."""
-        if self.web:
-            return [(0.0, 0.0), (uit, H * 0.5), (uit, H)]
-        return [(0.0, 0.0), (0.012, 0.012), (0.012, 0.03), (0.0, 0.045), (0.018, H * 0.42), (uit, H * 0.55), (uit, H - 0.02), (uit - 0.02, H)]
+    @staticmethod
+    def schacht(K, a0, a1, lijn, h0, h1, c, mat=None):
+        """Stuk van een pilaster van h0 tot h1; lijn geeft per hoogte hoe ver de hoeken zijn afgeschuind."""
+        deel = [(h0, _op(lijn, h0)), *(p for p in lijn if h0 + 1e-6 < p[0] < h1 - 1e-6), (h1, _op(lijn, h1))]
+        K.vlak([(a0 + s, h, c) for h, s in deel[::-1]] + [(a1 - s, h, c) for h, s in deel], mat)
+        for a, om in ((a0, 1), (a1, -1)):
+            zij = [(a, h0, 0), *((a, h, c - s) for h, s in deel), (a, h1, 0)]
+            K.vlak(zij[::om], mat)
+            for (h, s), (k, t) in zip(deel, deel[1:]):
+                pts = [(a, h, c - s), (a + om * s, h, c), (a + om * t, k, c), (a, k, c - t)]
+                pts = [p for i, p in enumerate(pts) if p != pts[i - 1]]
+                if len(pts) > 2:
+                    K.vlak(pts[::om], mat)
 
     def kapiteel(self, K, a0, a1, boven, onder, c, uit):
-        """Blok met een hollijst eronder: het profiel loopt om de pilaster heen."""
-        ringen = [[(a0 - q, onder + h, 0), (a0 - q, onder + h, c + q), (a1 + q, onder + h, c + q), (a1 + q, onder + h, 0)]
-                  for q, h in self.kapprofiel(boven - onder, uit)]
+        """Afgeschuind blok met een bol lijstje eronder (3220 MM): het profiel loopt om de pilaster heen, opzij minder ver."""
+        H, (voor, opzij) = boven - onder, uit
+        if self.web:
+            profiel = [(0.0, 0.0), (1.0, H * 0.4), (1.0, H)]
+        else:
+            profiel = [(0.0, 0.0), (0.38, 0.004), (0.44, 0.022), (0.30, 0.044), (1.0, 0.08), (1.0, H - 0.030), (0.45, H)]
+        ringen = [[(a0 - q * opzij, onder + h, 0), (a0 - q * opzij, onder + h, c + q * voor), (a1 + q * opzij, onder + h, c + q * voor), (a1 + q * opzij, onder + h, 0)]
+                  for q, h in profiel]
         for r0, r1 in zip(ringen, ringen[1:]):
             for i in range(3):
                 K.vlak([r0[i], r0[i + 1], r1[i + 1], r1[i]])
@@ -343,24 +352,13 @@ class Tunnel:
         self.muurkop()
 
     def muurkop(self):
-        """Einde van de muur tussen helling en trap, met een hardstenen kap om de twee pilasters heen (3219, 3220 LL)."""
-        q, c = self.d["pilaster"], self.d["pilaster"]["uit_m"]
+        """Einde van de muur tussen helling en trap, met een brede pilaster op de kop (3220 LL). De dekplaat ligt eroverheen."""
         p = self.d["wand"][2]["pilaster"][0]
-        (x0, x1), (y0, y1) = p["m"], (self.d["y_trap_m"] - c, self.d["y_midden_m"] + c)
-        x1, onder, boven = x1 + c, p["boven"], p["kop"]
-        E = self.kader("y", x1, 1)
-        E.vlak([(y0, -2.95, 0), (y1, -2.95, 0), (y1, onder, 0), (y0, onder, 0)])
-        u = q["voet_uit_m"] - c
-        E.plaat([(y0 - u, -2.95), (y1 + u, -2.95), (y1 + u, p["voet"] - 0.03), (y0 - u, p["voet"] - 0.03)], 0, u, achter=False)
-        z = self.lig.z
-        ringen = [[(x0 - r, y0 - r, z(onder + h)), (x1 + r, y0 - r, z(onder + h)), (x1 + r, y1 + r, z(onder + h)), (x0 - r, y1 + r, z(onder + h))]
-                  for r, h in self.kapprofiel(boven - onder, q["kap_uit_m"])]
-        self.B.vlak("hardsteen", ringen[0][::-1])
-        for r0, r1 in zip(ringen, ringen[1:]):
-            for i in range(4):
-                j = (i + 1) % 4
-                self.B.vlak("hardsteen", [r0[i], r0[j], r1[j], r1[i]])
-        self.B.vlak("hardsteen", ringen[-1])
+        x0, x1 = p["m"][1], p["eind"]
+        y0, y1, rand = self.d["y_trap_m"], self.d["y_midden_m"], 0.04
+        E = self.kader("y", x0, 1)
+        E.vlak([(y0, -2.95, 0), (y1, -2.95, 0), (y1, p["boven"], 0), (y0, p["boven"], 0)])
+        self.pilaster(E, {"soort": "vlak", "m": [y0 + rand, y1 - rand], "boven": p["boven"], "voet": p["voet"], "onder": -2.95, "uit_m": x1 - x0}, None, [])
 
     def lijn_vlak(self, K, lijn, c0, c1, mat="hardsteen"):
         for p, q in zip(lijn, lijn[1:]):
@@ -414,20 +412,21 @@ class Tunnel:
             profiel = profiel[::-1]
         lijn = [tuple(p) for p in s["lijn_m"]]
         voegen = [] if self.web else s.get("voeg_m", [])
-        einden = [(lijn[0], 0), *((self.op_lijn(lijn, v), 1 if i % 2 == 0 else -1) for i, v in enumerate(voegen)), (lijn[-1], 0)]
+        knik = {p[0]: n for p, n in list(zip(lijn, self.normalen(lijn)))[1:-1]}          # een voeg op een knik ligt in verstek en heeft geen tong
+        einden = [(lijn[0], None), *((self.op_lijn(lijn, v), 0 if v in knik else 1 if i % 2 == 0 else -1) for i, v in enumerate(voegen)), (lijn[-1], None)]
         v = d["voeg_m"] / 2
         for i, ((p, kp), (q, kq)) in enumerate(zip(einden, einden[1:])):
             deel = [p, *(r for r in lijn if p[0] + 1e-6 < r[0] < q[0] - 1e-6), q]
-            ns = self.normalen(deel)
+            ns = [knik.get(r[0], n) if k == 0 else n for r, n, k in zip(deel, self.normalen(deel), [kp, *[1] * (len(deel) - 2), kq])]
             ringen = []
             for j, (r, n) in enumerate(zip(deel, ns)):
                 ring = []
                 richting = (n[1], -n[0])
                 for h, c in profiel:
                     u = 0.0
-                    if j == 0 and kp:
+                    if j == 0 and kp is not None:
                         u = v + kp * diep * max(0.0, 1 - abs(c - m) / halve)
-                    if j == len(deel) - 1 and kq:
+                    if j == len(deel) - 1 and kq is not None:
                         u = -v + kq * diep * max(0.0, 1 - abs(c - m) / halve)
                     ring.append((r[0] + n[0] * h + richting[0] * u, r[1] + n[1] * h + richting[1] * u, c))
                 ringen.append(ring)
@@ -475,52 +474,80 @@ class Tunnel:
         for x0, x1 in zip(randen[::2], randen[1::2]):
             if x1 - x0 < 0.02:
                 continue
+            pijl = d["pijl_m"] if x1 - x0 > 0.25 else 0.0                 # smalle stukken naast een kop zijn dicht gemetseld
             boog = []
             for i in range(n + 1):
                 t = i / n
-                boog.append((x0 + (x1 - x0) * t, h + f + d["pijl_m"] * min(1.0, (x1 - x0) / 0.5) * 4 * t * (1 - t)))
+                boog.append((x0 + (x1 - x0) * t, h + f + pijl * 4 * t * (1 - t)))
             for q, r in zip(boog, boog[1:]):
                 K.vlak([(*q, c0), (*r, c0), (*r, c1), (*q, c1)], "baksteen")
             rand = [(x0, h), (x1, h), *boog[::-1]]                        # de wand onder de boog
             K.vlak([(*q, c0) for q in rand], "baksteen")
             K.vlak([(*q, c1) for q in rand[::-1]], "baksteen")
 
-    def lijst(self, K, a0, a1, boven):
-        """Hardstenen lijst onder het plafond, met een holte onder de rand."""
-        lijst = self.d["plafond"]["lijst_m"]
-        pr = [(boven - h, c) for h, c in reversed(lijst)]                # van onder naar boven
-        for (h0, u0), (h1, u1) in zip(pr, pr[1:]):
-            K.vlak([(a0, h0, u0), (a1, h0, u0), (a1, h1, u1), (a0, h1, u1)])
-        for a, om in ((a0, 1), (a1, -1)):
-            K.vlak([(a, h, u) for h, u in pr][::om])
+    def lat(self, K, a0, a1, onder, boven, achter, voor, schuin, van, voegen=(), top=True):
+        """Liggende steen met een afgeschuinde onderkant, die van van[0] tot van[1] loopt, en als top een afgeschuinde bovenkant."""
+        if self.web:
+            K.plaat([(a0, onder), (a1, onder), (a1, boven), (a0, boven)], achter, voor, achter=False)
+            return
+        s2 = schuin if top else 0.0
+
+        def ring(a, s):
+            return [(a, onder, achter), (a, onder, voor - s), (a, onder + s, voor), (a, boven - s2, voor), (a, boven, voor - s2), (a, boven, achter)]
+        s0, s1 = max(a0, van[0]), min(a1, van[1])
+        maat = lambda a: schuin if s0 + schuin <= a <= s1 - schuin or (a >= s1 and s1 == a1) else 0.0
+        g = self.d["plint"]["voeg_m"] / 2 if self.fijn else 0.0
+        voegen = [q for q in voegen if a0 < q < a1] if self.fijn else []
+        for b0, b1 in zip([a0, *voegen], [*voegen, a1]):
+            b0, b1 = b0 + (g if b0 != a0 else 0), b1 - (g if b1 != a1 else 0)
+            knik = [q for q in (s0, s0 + schuin, s1 - schuin, s1) if b0 + 1e-6 < q < b1 - 1e-6 and not (q >= s1 - schuin and s1 == a1)]
+            ringen = [ring(q, maat(q)) for q in (b0, *knik, b1)]
+            for r0, r1 in zip(ringen, ringen[1:]):
+                for i in range(5):
+                    pts = [r0[i], r1[i], r1[i + 1], r0[i + 1]]
+                    pts = [p for j, p in enumerate(pts) if p != pts[j - 1]]
+                    if len(pts) > 2:
+                        K.vlak(pts)
+            K.vlak(ringen[0])
+            K.vlak(ringen[-1][::-1])
+        for q in voegen:
+            self.voeg(K, q, onder + schuin, boven - s2, voor)
+            K.vlak([(q - 0.006, onder + 0.012, achter), (q + 0.010, onder + 0.012, achter), (q + 0.010, onder + 0.012, voor - 0.012), (q - 0.006, onder + 0.012, voor - 0.012)], "perronvoeg")
+
+    def lijst(self, K, p):
+        """Hardstenen lijst onder het plafond."""
+        q = self.d["plafond"]["lijst_m"]
+        self.lat(K, *p["lijst_van_m"], p["onder_m"] - q["hoog_m"], p["onder_m"], 0.0, q["uit_m"], q["schuin_m"], p["schuin_van_m"], p["voegen_m"])
 
     def plafonds(self):
         d, p = self.d, self.d["plafond"]
         yk, yl = d["y_kolom_m"], d["y_land_m"]
-        x0, x1 = d["overdekt_x_m"]
         K = Kader(self.B, (0, 0, self.lig.peil), (1, 0, 0), (0, 0, 1), (0, 1, 0), "hardsteen")
         o = p["overdekking"]
+        x0, x1 = o["kop_m"]
         self.troggen(K, x0, x1, o, yl, yk)
         for op, kant in ((yk, -1), (yl, 1)):
-            self.lijst(self.kader("x", op, kant), x0 - 0.14, x1 + 0.03, o["onder_m"])
-        # onder de hardstenen balken aan de koppen
-        h = d["dekplaat"]["stuk"][5]["dik_m"]
-        for a0, a1 in ((x0 - 0.49, x0), (x1, x1 + 0.35)):
-            K.plaat([(a0, o["onder_m"]), (a1, o["onder_m"]), (a1, 1.22 - h), (a0, 1.22 - h)], yl, yk)
+            self.lijst(self.kader("x", op, kant), o)
+        # het metselwerk onder de hardstenen balken aan de koppen
+        h = 1.22 - d["dekplaat"]["stuk"][5]["dik_m"]
+        onder = o["onder_m"] - p["lijst_m"]["hoog_m"]
+        for x, kant, e in ((x0, -1, o["lijst_van_m"][0]), (x1, 1, o["lijst_van_m"][1])):
+            for op, om in ((yk, -1), (yl, 1)):                           # de wand naast de kop, boven de pilaster
+                self.kader("x", op, om).vlak([(min(x, e), onder, 0), (max(x, e), onder, 0), (max(x, e), 1.047, 0), (min(x, e), 1.047, 0)])
+            self.kader("y", x, kant).vlak([(yl, o["onder_m"], 0), (yk, o["onder_m"], 0), (yk, h, 0), (yl, h, 0)], "baksteen")
         # de personentunnel
         r, L = p["personen"], p["latei"]
         xp, xt = d["x_personen_m"], d["x_tussen_m"]
         D = Kader(self.B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "hardsteen")
         self.troggen(D, *r["y_m"], r, xp, xt)
         for x, kant in ((xp, 1), (xt, -1)):
-            self.lijst(self.kader("y", x, kant), r["y_m"][0], d["licht"]["achter_y_m"], r["onder_m"])
-        # de latei boven de ingang
+            self.lijst(self.kader("y", x, kant), r)
+        # de latei boven de ingang: een hardstenen balk, en daaronder een U-balk, metselwerk en een I-balk
         K = self.kader("x", yk, -1)
-        (l0, l1), t, u = L["lijst_h_m"], L["terug_m"], L["lijst_uit_m"]
-        K.plaat([(xp, l1), (xt, l1), (xt, L["boven_m"]), (xp, L["boven_m"])], -L["diep_m"], 0.0, achter=False)
-        K.plaat([(xp, L["onder_m"]), (xt, L["onder_m"]), (xt, l1), (xp, l1)], -L["diep_m"], -t, achter=False)
-        s = 0.12
-        K.plaat([(xp + s + 0.03, l0), (xt - s - 0.03, l0), (xt - s, l1), (xp + s, l1)], 0.0, u, achter=False)
+        (steen, ijzer), h, onder = L["terug_m"], L["steen_m"], L["onder_m"]
+        self.lat(K, xp, xt, h, L["boven_m"], -steen - L["diep_m"], -steen, L["schuin_m"], L["schuin_van_m"], [L["voeg_m"]], top=False)
+        K.plaat([(xp, onder), (xt, onder), (xt, h), (xp, h)], -ijzer - 0.08, -ijzer, "gietijzer", achter=False)
+        K.plaat([(xp, onder + EPS), (xt, onder + EPS), (xt, h), (xp, h)], yk - r["y_m"][0], -ijzer - 0.08, "baksteen", voor=False, achter=False)
 
     # --- de tussenmuur --------------------------------------------------------------------------------------------------
 
@@ -550,62 +577,8 @@ class Tunnel:
         P = Kader(self.B, (0, 0, self.lig.peil), (1, 0, 0), (0, 0, 1), (0, 1, 0), "hardsteen")
         P.vlak([(xt + diep, boven, g0), (xb, boven, g0), (xb, boven, g1), (xt + diep, boven, g1)], "baksteen")
         self.treden(P, [tuple(t) for t in d["treden_m"]], voet, g0, g1, begin=xt, wang=True)
-        self.poort(d, (g0 + g1) / 2, vloer)
-
-    def poort(self, d, hart, vloer):
-        p = self.d["poort"]
-        K = Kader(self.B, (d["poort_x_m"], hart, self.lig.z(vloer)), (0, 1, 0), (0, 0, 1), (-1, 0, 0))
-        rh, rd = p["regel_maat_m"]
-        e0, e1, eh0, eh1 = p["eindstijl_m"]
-        ms, mh0, mh1 = p["middenstijl_m"]
-        s = p["spijl_maat_m"] / 2
-        K.doos(-ms, ms, mh0, mh1, -0.025, 0.025)
-        for kant in (-1, 1):
-            K.doos(kant * e0, kant * e1, eh0, eh1, -0.025, 0.025)
-            for h in p["regel_m"]:
-                K.doos(kant * ms, kant * e0, h - rh / 2, h + rh / 2, -rd / 2, rd / 2)
-            for a in p["spijl_m"]:
-                K.doos(kant * a - s, kant * a + s, *p["spijl_h_m"], -s, s)
-                if self.web:
-                    continue
-                t = p["punt_h_m"]                                         # speerpunt met twee haken
-                K.doos(kant * a - 0.013, kant * a + 0.013, 1.998, 2.022, -0.013, 0.013)
-                K.plaat([(kant * a - 0.008, 2.02), (kant * a + 0.008, 2.02), (kant * a + 0.011, 2.05), (kant * a, t), (kant * a - 0.011, 2.05)], -0.004, 0.004)
-                for q in (-1, 1):
-                    K.veeg([(kant * a + q * 0.004, 2.025), (kant * a + q * 0.022, 2.058), (kant * a + q * 0.043, 2.052)], [(-0.004, -0.004), (0.004, -0.004), (0.004, 0.004), (-0.004, 0.004)], kop0=True, kop1=True)
-            for (x0, h0), (x1, h1) in p["schoor_m"]:
-                b, dik = p["schoor_maat_m"]
-                K.strip((kant * x0, h0), (kant * x1, h1), b, -0.018 - dik / 2, -0.018 + dik / 2)
-            if self.web:
-                continue
-            for a in p["kort_m"]:
-                K.doos(kant * a - s * 0.8, kant * a + s * 0.8, *p["kort_h_m"], -s * 0.8, s * 0.8)
-                K.stang((kant * a, p["kort_h_m"][1] + 0.0), (kant * a, p["kort_h_m"][1] + 0.022), 0.016, 6, True)
-            # onder de bovenste regel om en om naar binnen gebogen haken, onderaan een zigzag
-            stijlen = [ms, *p["spijl_m"], e0]
-            boven, onder = p["regel_m"][0] - rh / 2, p["regel_m"][1] + rh / 2
-            hart_h = (boven + onder) / 2
-            for a0, a1 in zip(stijlen, stijlen[1:]):
-                for x, q in ((a0 + 0.012, 1), (a1 - 0.012, -1)):
-                    for v in (-1, 1):
-                        K.veeg([(kant * x, hart_h + v * 0.018), (kant * (x + q * 0.008), hart_h + v * 0.040), (kant * (x + q * 0.024), hart_h + v * 0.056), (kant * (x + q * 0.045), hart_h + v * 0.061)],
-                               [(-0.004, -0.006), (0.004, -0.006), (0.004, 0.006), (-0.004, 0.006)], kop0=True, kop1=True)
-            hoog, laag = p["regel_m"][4] - rh / 2, p["regel_m"][5] + rh / 2
-            zig = [(ms, hoog), (p["spijl_m"][0], laag), (p["spijl_m"][1], hoog), (p["spijl_m"][2], laag), (e0, hoog)]
-            for q, r in zip(zig, zig[1:]):
-                K.strip((kant * q[0], q[1]), (kant * r[0], r[1]), 0.013, -0.006, 0.006)
-            for h in p["scharnier_h_m"]:
-                K.stang((kant * (e1 + 0.018), h - 0.05), (kant * (e1 + 0.018), h + 0.05), 0.014, 8, True)
-                K.doos(kant * e1, kant * (e1 + 0.06), h - 0.02, h + 0.02, -0.006, 0.006)
-        a0, a1, h0, h1 = p["slot_m"]
-        K.doos(a0, a1, h0, h1, 0.016, 0.022)
-        if not self.web:
-            a0, a1, h, dik = p["grendel_m"]
-            K.stang((a0, h, 0.034), (a1, h, 0.034), dik / 2, 8, True)
-            for a in (a0 + 0.03, 0.0, a1 - 0.03):
-                K.doos(a - 0.012, a + 0.012, h - 0.03, h + 0.03, 0.022, 0.05)
-            t = p["top_h_m"]
-            K.plaat([(-0.02, mh1 - 0.005), (0.02, mh1 - 0.005), (0.05, mh1 + 0.075), (0.016, mh1 + 0.06), (0.0, t), (-0.016, mh1 + 0.06), (-0.05, mh1 + 0.075)], -0.006, 0.006)
+        # gezien vanuit de personentunnel, zoals het aanzicht op 3198: daar is rechts de landkant
+        Hekdeur(Kader(self.B, (d["poort_x_m"], (g0 + g1) / 2, self.lig.z(vloer)), (0, -1, 0), (0, 0, 1), (-1, 0, 0)), self.d["poort"]).bouw()
 
     def glasraam(self):
         """Gegoten ijzeren glasraam in de tussenmuur, met roeden in een zeshoekig patroon (3224-1 scan 04)."""
@@ -662,11 +635,18 @@ class Tunnel:
             W.vlak([(q0, k0, 0), (q1, k0, 0), (q1, k1, 0), (q0, k1, 0)], "baksteen")
         self.kader("y", x1, -1).vlak([(y0, voet, 0), (licht, voet, 0), (licht, boven, 0), (y0, boven, 0)], "baksteen")
         self.kader("x", y0, 1).vlak([(x0, voet, 0), (x1, voet, 0), (x1, boven, 0), (x0, boven, 0)], "baksteen")
+        (rb, rh), einde = p["rand_m"], d["plafond"]["spoor"]["y_m"][1]      # de versnijding onder langs de wanden
+        for V, q0, q1 in ((W, y0, g0), (W, g1, einde), (self.kader("y", x1, -1), y0, einde)):
+            V.plaat([(q0, voet), (q1, voet), (q1, rh), (q0, rh)], 0.0, rb, "baksteen", achter=False)
         K = Kader(B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "hardsteen")
         ly0, ly1 = L["y_m"]
         balk = [p["eerste_m"] + p["veld_m"] * i for i in range(p["aantal"])]
-        eerste = next(x for x in balk if x > ly1 + 0.2)
+        eerste = next(x for x in balk if x > ly1)
         self.troggen(K, ly1, p["y_m"][1], {**p, "eerste_m": eerste, "aantal": sum(x >= eerste for x in balk)}, x0, x1)
+        b, f = d["plafond"]["balk_breed_m"] / 2, d["plafond"]["flens_m"]
+        for x in p["raveel_x_m"]:                                          # twee korte balken tussen de eerste twee (3219)
+            K.doos(eerste + b, eerste + p["veld_m"] - b, p["onder_m"], p["onder_m"] + f, x - b, x + b, "gietijzer")
+            K.doos(eerste + b, eerste + p["veld_m"] - b, p["onder_m"] + f, p["onder_m"] + 0.12, x - 0.008, x + 0.008, "gietijzer", dicht=False)
         # het plateau: planken op vloerhoogte, 5 mm onder de rand van de vloer
         (lx0, lx1), n = L["x_m"], max(1, round((ly1 - ly0) / L["plank_m"]))
         z, laag = self.lig.z(L["h_m"]), self.lig.z(boven)
@@ -688,70 +668,78 @@ class Tunnel:
         L = d["licht"]
         rand = next(r for r in self.lig.p["perron"]["rand"] if r["steen_m"] == 2.5 and r["kant"] == 1)
         muur = rand["y_m"] - self.lig.p["perron"]["muur"]["voet_m"][0][0]
-        voet = -0.30
-        (g0, g1), (h0, h1) = L["ligger"]["y_m"], L["ligger"]["h_m"]
-        (r0, r1), yr, ya, dik = L["raam_h_m"], L["raam_y_m"], L["achter_y_m"], L["ligger"]["dik_m"]
+        (r0, r1), yr, ya, onder = L["raam_h_m"], L["raam_y_m"], L["achter_y_m"], L["dorpel_onder_m"]
+        ligger, dorpel = ([tuple(p) for p in L[n]] for n in ("ligger_m", "dorpel_m"))
+        steen = d["plafond"]["spoor"]["steen_m"][2]
         for i, m in enumerate(d["muurraam"]):
             x0, x1 = m["x_m"]
             tx = (d["x_personen_m"], d["x_tussen_m"]) if i == 0 else d["x_bagage_m"]
+            D = Kader(B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "hardsteen")
+            D.plaat(ligger, x0, x1, "gietijzer", rand=lambda p, q: min(p[1], q[1]) < ligger[0][1] - EPS)
+            D.plaat([(muur, onder), dorpel[0], *dorpel[1:-1], (dorpel[-2][0] + 0.088, onder)], x0, x1, rand=lambda p, q: max(p[1], q[1]) > onder + EPS)
             K = self.kader("x", yr, 1)
             K.mat = "gietijzer"
-            # de ligger draagt de kantsteen: een liggende plaat en een staande
-            K.doos(x0, x1, h1 - dik, h1 - EPS, g0 - yr, g1 - yr)
-            K.doos(x0, x1, h0, h1 - dik, -dik / 2, dik / 2)
             x = x0
             for breed in m["raam_m"]:
-                self.muurraam(K, x, x + breed, r0, r1, L)
+                marge = [L["marge_m"][0 if abs(q - e) < 0.01 else 1] for q, e in ((x, x0), (x + breed, x1))]
+                self.muurraam(K, x, x + breed, marge, L)
                 x += breed
-            # dorpel, van de voorkant van de muur over de schuine kant naar de lichtschacht
-            D = Kader(B, (0, 0, self.lig.peil), (1, 0, 0), (0, 0, 1), (0, 1, 0), "hardsteen")
-            pts = [tuple(p) for p in L["dorpel_m"]]
-            for j, ((ya0, ha), (yb, hb)) in enumerate(zip(pts, pts[1:])):
-                D.vlak([(x0, ha, ya0), (x1, ha, ya0), (x1, hb, yb), (x0, hb, yb)])
-            D.vlak([(x0, -0.12, pts[0][0]), (x1, -0.12, pts[0][0]), (x1, pts[0][1], pts[0][0]), (x0, pts[0][1], pts[0][0])])
-            D.vlak([(x0, -0.12, muur), (x1, -0.12, muur), (x1, -0.12, pts[0][0]), (x0, -0.12, pts[0][0])])
             F = self.kader("x", muur, 1)
-            F.vlak([(x0, voet, 0), (x1, voet, 0), (x1, -0.12, 0), (x0, -0.12, 0)], "baksteen")
-            # de achterkant van de muur, boven de tunnel onder de sporen
+            F.vlak([(x0, -0.30, 0), (x1, -0.30, 0), (x1, onder, 0), (x0, onder, 0)], "baksteen")
+            # de schuine bodem van de lichtschacht en de achterkant van de muur, boven de tunnel onder de sporen
+            (yv, hv), (yo, ho) = dorpel[-2:]
+            F.vlak([(tx[0], hv, yv - muur), (tx[0], ho, yo - muur), (tx[1], ho, yo - muur), (tx[1], hv, yv - muur)][::-1], "hardsteen")
             A = self.kader("x", ya, -1)
-            A.vlak([(tx[0], d["plafond"]["spoor"]["onder_m"], 0), (tx[1], d["plafond"]["spoor"]["onder_m"], 0), (tx[1], pts[-1][1], 0), (tx[0], pts[-1][1], 0)], "baksteen")
-            # wangen van de lichtschacht, van de tunnel tot het raam; het plafond loopt door tot de ligger
-            for x, kant in ((tx[0], 1), (tx[1], -1)):
-                self.kader("y", x, kant).vlak([(ya, pts[-1][1], 0), (g1, 0.03, 0), (g1, h1, 0), (ya, h1, 0)], "baksteen")
+            A.vlak([(tx[0], steen, 0), (tx[1], steen, 0), (tx[1], ho, 0), (tx[0], ho, 0)], "baksteen")
+            # wangen: van de lichtschacht, van de tunnel tot het raam, en van de dag aan de spoorkant
+            boven, (yd, hd), (yb, hb) = ligger[0][1], dorpel[2], dorpel[1]
+            for x, xd, kant in ((tx[0], x0, 1), (tx[1], x1, -1)):
+                self.kader("y", x, kant).vlak([(ya, ho, 0), dorpel[-2] + (0,), dorpel[-3] + (0,), (yd, hd, 0), (yd, boven, 0), (ya, boven, 0)], "baksteen")
+                self.kader("y", xd, kant).vlak([(yb, hb, 0), dorpel[0] + (0,), (muur, boven, 0), (yb, boven, 0)], "baksteen")
 
-    def muurraam(self, K, x0, x1, h0, h1, L):
-        """Eén raam met staande roeden om de ruit van 0,3365 m."""
-        w, t = L["rand_m"]
-        K.vlak([(x0 + w, h0 + w, 0), (x1 - w, h0 + w, 0), (x1 - w, h1 - w, 0), (x0 + w, h1 - w, 0)], "glas")
+    def muurraam(self, K, x0, x1, marge, L):
+        """Eén raam: een gegoten plaat met een kraal om de ruiten en staande roeden."""
+        (h0, h1), (r0, r1) = L["raam_h_m"], L["ruit_h_m"]
+        kraal, dun, dik = L["rand_m"]
+        a0, a1 = x0 + marge[0], x1 - marge[1]
+        ruit = [(a0, r0), (a1, r0), (a1, r1), (a0, r1)]
+        K.vlak([(*p, 0.010) for p in ruit], "glas")
         if self.web:
             return
-        K.vlak([(x0 + w, h0 + w, -0.004), (x0 + w, h1 - w, -0.004), (x1 - w, h1 - w, -0.004), (x1 - w, h0 + w, -0.004)], "glas")
-        K.doos(x0, x1, h0, h0 + w, -t / 2, t / 2)
-        K.doos(x0, x1, h1 - w, h1 - EPS, -t / 2, t / 2)
-        for a, b in ((x0, x0 + w), (x1 - w, x1)):
-            K.doos(a, b, h0 + w, h1 - w, -t / 2, t / 2, dicht=False)
-        n = round((x1 - x0 - 2 * w) / (L["ruit_m"] + L["roede_m"]))
-        stap, r = (x1 - x0 - 2 * w) / n, L["roede_m"] / 2
+        K.vlak([(*p, 0.006) for p in ruit[::-1]], "glas")
+        for a, b, h, g in ((x0, x1, h0, r0), (x0, x1, r1, h1), (x0, a0, r0, r1), (a1, x1, r0, r1)):
+            K.doos(a, b, h, g, 0.0, dun)
+        k0, k1 = min(kraal, marge[0]), min(kraal, marge[1])
+        K.doos(a0 - k0, a1 + k1, r0 - kraal, r0, dun, dik)
+        K.doos(a0 - k0, a1 + k1, r1, r1 + kraal, dun, dik)
+        K.doos(a0 - k0, a0, r0, r1, dun, dik, dicht=False)
+        K.doos(a1, a1 + k1, r0, r1, dun, dik, dicht=False)
+        w, grootst = L["roede_m"]
+        n = math.ceil((a1 - a0 + w) / (grootst + w) - 1e-6)
+        stap = (a1 - a0 + w) / n
         for i in range(1, n):
-            a = x0 + w + stap * i
-            K.doos(a - r, a + r, h0 + w, h1 - w, -0.012, 0.012, dicht=False)
+            K.doos(a0 + stap * i - w, a0 + stap * i, r0, r1, 0.0, dik, dicht=False)
+        pen = L["pen_m"]
+        w = pen["breed_m"]
+        p0, p1 = (e + k * (pen["marge_m"][0 if m == L["marge_m"][0] else 1] + w / 2) for e, k, m in ((x0, 1, marge[0]), (x1, -1, marge[1])))
+        n = round((p1 - p0) / pen["stap_m"] + 0.2)
+        for i in range(n + 1):
+            x = p0 + (p1 - p0) * i / n
+            K.doos(x - w / 2, x + w / 2, h0 - pen["laag_m"], h0, 0.0, dun)
 
     def onder_de_sporen(self):
         """De tunnels lopen onder de sporen door tot de rand van het middenperron; daar gaat C5 verder."""
         d = self.d
-        s = d["plafond"]["spoor"]
-        (y0, y1), h = s["y_m"], s["onder_m"]
-        yt = d["wand"][5]["velden_m"][0][1]
-        einde = d["dekplaat"]["dik_m"]
-        for x0, x1, voet in ((d["x_personen_m"], d["x_tussen_m"], self.tunnel), (*d["x_bagage_m"], lambda y: d["vloer"]["bagage_h_m"])):
+        s, ya = d["plafond"]["spoor"], d["licht"]["achter_y_m"]
+        (y0, y1), h, (s0, s1, sh) = s["y_m"], s["onder_m"], s["steen_m"]
+        for x0, x1, voet in ((d["x_personen_m"], d["x_tussen_m"], self.tunnel(y1)), (*d["x_bagage_m"], d["vloer"]["bagage_h_m"])):
             P = Kader(self.B, (0, 0, self.lig.peil), (0, 1, 0), (0, 0, 1), (1, 0, 0), "baksteen")
+            P.plaat([(s0, h), (s1, h), (s1, sh), (s0, sh)], x0, x1, "hardsteen", voor=False, achter=False)      # de steen onder de perronmuur
             P.vlak([(y0, h, x0), (y0, h, x1), (y1, h, x1), (y1, h, x0)][::-1])
-            for x, kant in ((x0, 1), (x1, -1)):
-                W = self.kader("y", x, kant)
-                W.vlak([(y0, voet(y0), 0), (y1, voet(y1), 0), (y1, h, 0), (y0, h, 0)], "baksteen")
-                if x0 == d["x_personen_m"]:                               # tussen de tegels en de sporen
-                    W.vlak([(yt, voet(yt), 0), (y0, voet(y0), 0), (y0, 0.5, 0), (yt, 0.5, 0)], "baksteen")
-            self.kader("x", y1, -1).vlak([(x0, voet(y1) - 0.05, 0), (x1, voet(y1) - 0.05, 0), (x1, h, 0), (x0, h, 0)], "baksteen")
+            if x0 != d["x_personen_m"]:
+                for x, kant in ((x0, 1), (x1, -1)):
+                    self.kader("y", x, kant).vlak([(ya, voet, 0), (y1, voet, 0), (y1, h, 0), (ya, h, 0)], "baksteen")
+            self.kader("x", y1, -1).vlak([(x0, voet - 0.05, 0), (x1, voet - 0.05, 0), (x1, h, 0), (x0, h, 0)], "baksteen")
 
     # --- leuningen ------------------------------------------------------------------------------------------------------
 
@@ -819,7 +807,7 @@ def _tegels(B, t, peil):
             if naam == "wandtegel_ruit":
                 uv = [((a + b) * w, (b - a) * w) for a, b in ab]
             elif naam == "wandtegel_steen":
-                uv = ab
+                uv = [(v.y - t["steen_nul_m"][0], v.z - t["steen_nul_m"][1] - peil) for v in co]
             else:                                                        # een strook: u langs de langste zijde, v dwars, één tegel breed
                 n = len(ab)
                 i = max(range(n), key=lambda k: math.dist(ab[k], ab[(k + 1) % n]))

@@ -16,7 +16,7 @@ DEEL = "perronzijde"
 class Pad:
     """Gebroken lijn in het platte vlak met ronde hoeken. s is de lengte langs de lijn; hoek_s zijn de middens van de bochten."""
 
-    def __init__(self, punten, straal, n=6):
+    def __init__(self, punten, straal, n=4):
         P = [Vector((*p, 0)) for p in punten]
         lijn, midden = [P[0]], []
         for a, v, b in zip(P, P[1:], P[2:]):
@@ -225,6 +225,10 @@ class Hek:
                 continue
             for kant in (-1, 1):
                 Kh.veeg(lijn, regelprofiel(kant * h["regel_dwars_m"], kant * h["regel_dik_m"], -u, -o), kop0=True, kop1=True)
+        if not self.web:
+            for s, kant, soort in ((s0, -1, begin), (s1, 1, eind)):
+                if soort == "kolom":
+                    self.oren(Kader(B, tuple(self.op_hoogte(pad, s, kant)), tuple(pad.op(s)[1] * kant), (0, 0, 1), tuple(pad.op(s)[1].cross(Vector((0, 0, 1))) * kant)))
         # Stijlen: op de einden, midden in elke bocht en daartussen op gelijke afstand.
         knopen = [s0, *(s for s in pad.hoek_s if s0 < s < s1), s1]
         plek = [s0]
@@ -253,6 +257,21 @@ class Hek:
                     B.v = nu
                 zet(B, f"{DEEL}.hek_vak_{naam}_{i:02d}", vorm, self.matrix(pad, (a + b - maat) / 2))
         zet(B, f"{DEEL}.hek_{naam}", "hek_" + naam)
+
+    def op_hoogte(self, pad, s, kant):
+        """Het hart van de kolom waar het hek op eindigt."""
+        m, r = pad.op(s)
+        return m.x + r.x * kant * self.h["kolom_m"], m.y + r.y * kant * self.h["kolom_m"], self.z
+
+    def oren(self, K):
+        """Gegoten oren aan de kolom: de onderste regel en de leuning zitten eraan vast (3219 DD, 3220 LL). a wijst naar de kolom."""
+        d, H = self.h["oor_kolom_m"] / 2, self.H - self.h["leuning_m"]
+        laag = [(0.165, 0.050), (0.190, 0.055), (0.193, 0.090), (0.208, 0.118), (0.223, 0.140), (0.223, 0.182), (0.214, 0.191), (0.165, 0.191)]
+        hoog = [(0.165, H - 0.145), (0.176, H - 0.105), (0.200, H - 0.060), (0.223, H - 0.035), (0.223, H - 0.0005), (0.165, H - 0.0005)]
+        for om in (laag, hoog):
+            K.plaat([(-a, b) for a, b in om], -d, d)
+        for kant in (-1, 1):
+            K.stang((-0.200, 0.158, kant * d), (-0.200, 0.158, kant * (d + 0.008)), 0.010, 6, True)
 
     def webstijl(self, K):
         w = self.h["stijl_m"] / 2

@@ -23,6 +23,7 @@ Een blad in het TOML-bestand:
     doorsnede = 3.4                      # in plaats van een aanzicht: de snijlijnen met het vlak op deze maat (mag weg)
     aanzicht = true                      # bij een doorsnede: het aanzicht er ook bij (mag weg)
     ribben = true                        # in plaats van een aanzicht: alle ribben, ook wat ergens achter ligt (mag weg)
+    ribben = [37.0, 37.2]                # of: naast het aanzicht of de doorsnede de ribben tussen deze twee maten langs de kijkas
     zonder = ["baksteen"]                # bij ribben: vlakken van deze materialen tellen niet mee (mag weg)
     uitsnede = { heel = [2150, 450, 2100, 5000] } # kolom, rij, breedte, hoogte op de scan
 
@@ -144,6 +145,8 @@ def ribben(blad, hoeken, ppm, knik=3.0):
     v = Vector((0, 1, 0)) if blad["kijkt"] == "-z" else Vector((0, 0, 1))
     r, u0, v1 = f.cross(v), hoeken[0], hoeken[3]
     beeld = np.zeros((round((hoeken[3] - hoeken[1]) * ppm), round((hoeken[2] - hoeken[0]) * ppm)), np.float32)
+    diep = blad["ribben"] if isinstance(blad["ribben"], list) else None
+    as_ = [abs(c) for c in f].index(1)
     for o in bpy.data.objects:
         if o.type != "MESH" or not any(o.name.startswith(n) for n in blad["object"]):
             continue
@@ -158,6 +161,8 @@ def ribben(blad, hoeken, ppm, knik=3.0):
                 rand.setdefault((min(a, b), max(a, b)), []).append(m.to_3x3() @ vlak.normal)
         for (p, q), normalen in rand.items():
             if len(normalen) == 2 and normalen[0].dot(normalen[1]) > math.cos(math.radians(knik)):
+                continue
+            if diep and not all(diep[0] <= w[as_] <= diep[1] for w in (p, q)):
                 continue
             p, q = Vector(p), Vector(q)
             n = max(2, int((q - p).length * ppm * 2))
@@ -205,8 +210,10 @@ def main():
             u, v = teken * (u_nul + kant * p[:, 0]), v_nul + p[:, 1]
             hoek = (u.min() - 0.02, v.min() - 0.02, u.max() + 0.02, v.max() + 0.02)
             ppm = min(1.3 * sch * max(abs(pas.kx[0]), abs(pas.ky[1])), 5000 / max(hoek[2] - hoek[0], hoek[3] - hoek[1]))
-            lagen = [snijlijnen(blad, hoek, ppm)] if "doorsnede" in blad else [ribben(blad, hoek, ppm)] if blad.get("ribben") else []
-            if not lagen or blad.get("aanzicht"):
+            lagen = [snijlijnen(blad, hoek, ppm)] if "doorsnede" in blad else []
+            if blad.get("ribben"):
+                lagen.append(ribben(blad, hoek, ppm))
+            if not lagen or blad.get("aanzicht") or (isinstance(blad.get("ribben"), list) and "doorsnede" not in blad):
                 lagen.append(modelbeeld(blad, hoek, ppm, os.path.join(uit, "_rand.png")))
             r = np.maximum.reduce(lagen)
             e = np.zeros(len(u))

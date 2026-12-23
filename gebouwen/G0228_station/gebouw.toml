@@ -1238,7 +1238,7 @@ sneden_m = [
 sneden_m = [[5.50, [15.5, 1.25], [18.63, 1.15], [18.95, 1.15]], [11.93, [15.5, 1.25], [18.63, 1.15], [18.95, 1.15]]]
 
 [[bouwdeel.perron.vloer]]
-sneden_m = [[5.50, [20.70, 1.15], [28.42, 1.15], [36.97, 0.895]], [11.93, [20.70, 1.15], [28.42, 1.15], [36.97, 0.895]]]
+sneden_m = [[5.50, [20.80, 1.15], [28.42, 1.15], [36.97, 0.895]], [11.93, [20.80, 1.15], [28.42, 1.15], [36.97, 0.895]]]
 
 [[bouwdeel.perron.vloer]]          # het noordelijke deel van de hal
 sneden_m = [
@@ -1469,8 +1469,8 @@ Maatcijfers van 959-3219 en 3220 (1:100 en 1:50): lengten langs de toegang (14,6
 (4,00; 4,18; 0,70; 4,20; 9,08; 9,30; 6,50; 1,00) en hoogten (+1,22; +1,194; +1,15; +1,159; +0,595; +0,50; ÷0,425; ÷0,56; ÷1,725;
 ÷2,15; ÷2,85; ÷3,82). Wat geen cijfer heeft is op de geijkte scans gemeten: plinten, voegen en pilasters op 0,03 m, treden op
 0,01 m. Hoogten boven peil. De helling is 12 cm per meter met twee vlakke stukken van 3,00 m. Tegels: 3220 DD geeft een
-diagonaal van 0,225 m, op HUA 154648 is het 0,219 m. Aanname (C): steensoort van de vloer, het plafond onder de sporen
-en het plateau van de lift.
+diagonaal van 0,225 m, op HUA 154648 is het 0,219 m. Aanname (C): steensoort van de vloer, de tunnels onder de sporen
+(tegels, plint en plafond lopen door zoals op 3220 MM) en het plateau van de lift.
 """
 betrouwbaarheid = "A"
 helling_m = [[-41.291, 1.15], [-28.166, -0.425], [-25.166, -0.425], [-14.34, -1.725], [-11.34, -1.725], [-1.96, -2.85], [4.50, -2.85]]     # x, hoogte
@@ -1503,7 +1503,8 @@ nul_y_m = [28.07, 0.917]
 kleur = [0.68, 0.69, 0.66]         # C
 kleur2 = [0.74, 0.74, 0.70]
 voeg_kleur = [0.14, 0.135, 0.125]
-steen_m = [0.56, 0.163]            # 3220 FF: liggende tegels langs de zijtrap
+steen_m = [0.565, 0.167]           # 3220 FF: liggende tegels langs de zijtrap
+steen_nul_m = [22.45, 1.047]       # een stootvoeg en een lintvoeg op FF
 
 [bouwdeel.tunnel.dekplaat]
 dik_m = 0.173
@@ -1512,7 +1513,7 @@ onder_m = 0.02
 voeg_m = 0.005
 voeg_diep_m = 0.010
 tong_m = [0.055, 0.09]             # diepte en halve breedte van de tong op 3219
-oor = { x_m = [-35.0, -25.0, -5.0], breed_m = 0.58, uit_m = 0.08 }
+oor = { x_m = [-25.0, -5.0], breed_m = 0.58, uit_m = 0.08 }       # op de geblokte pilasters; de plattegrond tekent hem ook op x -35, AB en DD (1:20) niet
 kop_x5 = { hart_m = [5.0, 28.42], straal_m = 0.38 }
 
 # langs = de as waar de plaat langs loopt; lijn_m = [maat langs die as, bovenkant]; dwars_m = van en tot op de andere as; voeg_m = voegen
@@ -1520,7 +1521,7 @@ kop_x5 = { hart_m = [5.0, 28.42], straal_m = 0.38 }
 langs = "x"
 lijn_m = [[-41.291, 1.22], [-15.30, 1.22]]
 dwars_m = [28.04, 28.77]
-voeg_m = [-39.05, -37.40, -35.71, -34.29, -32.53, -30.86, -29.14, -27.37, -25.70, -24.33, -22.62, -20.88, -19.15, -17.47, -15.74]
+voeg_m = [-39.05, -37.40, -35.695, -34.315, -32.53, -30.86, -29.14, -27.37, -25.70, -24.33, -22.62, -20.88, -19.15, -17.47, -15.74]
 kop = [true, false]
 
 [[bouwdeel.tunnel.dekplaat.stuk]]  # landkant tot de zijtrap
@@ -1588,9 +1589,9 @@ kop = [true, false]
 
 [[bouwdeel.tunnel.dekplaat.stuk]]  # muur tussen helling en trap; de laatste twee stenen dalen mee met de trap
 langs = "x"
-lijn_m = [[-7.10, 1.22], [-2.31, 1.22], [0.11, -0.24]]
+lijn_m = [[-7.10, 1.22], [-2.255, 1.22], [0.10, -0.19], [0.45, -0.19]]
 dwars_m = [23.16, 23.92]
-voeg_m = [-5.78, -4.09, -2.45, -1.24]
+voeg_m = [-5.78, -4.09, -2.45, -1.24, 0.10]
 kop = [false, true]
 
 # Tegelwanden. langs en op_m leggen het vlak vast, kant is de richting waarin het kijkt. velden_m: [van, tot, bovenkant]; de onderkant
@@ -1614,13 +1615,13 @@ plint_m = [
   [-18.22, -16.64, -0.940], [-16.64, -14.70, -1.175], [-14.70, -12.97, -1.405], [-12.97, -11.27, -1.405], [-11.27, -9.37, -1.405],
   [-9.37, -7.02, -1.670], [-7.02, -4.64, -1.945], [-4.64, -2.96, -2.235], [-2.96, -0.50, -2.440],
 ]
-velden_m = [[-34.77, -25.28, 1.047], [-24.72, -15.17, 1.047], [-14.79, -7.47, 0.60], [-7.09, -5.28, 1.047], [-4.72, -0.95, 1.047]]
+velden_m = [[-34.77, -25.255, 1.047], [-24.745, -15.15, 1.047], [-14.85, -7.45, 0.535], [-7.14, -5.255, 1.047], [-4.745, -0.92, 1.047], [-0.60, -0.50, 1.047]]
 pilaster = [
-  { soort = "blok", m = [-25.28, -24.72], boven = 1.047 },
-  { soort = "vlak", m = [-15.17, -14.79], boven = 1.047, kap_m = [0.60, 0.44] },
-  { soort = "vlak", m = [-7.47, -7.09], boven = 1.047, kap_m = [0.60, 0.44] },
-  { soort = "blok", m = [-5.28, -4.72], boven = 1.047 },
-  { soort = "vlak", m = [-0.95, -0.55], boven = 1.047, kap_m = [1.047, 0.84] },
+  { soort = "blok", m = [-25.255, -24.745], boven = 1.047 },
+  { soort = "vlak", m = [-15.15, -14.85], boven = 0.535, kap_m = [0.535, 0.305] },
+  { soort = "vlak", m = [-7.45, -7.14], boven = 0.535, kap_m = [0.535, 0.305] },
+  { soort = "blok", m = [-5.255, -4.745], boven = 1.047 },
+  { soort = "vlak", m = [-0.92, -0.60], boven = 1.047, kap_m = [1.047, 0.845] },
 ]
 
 [[bouwdeel.tunnel.wand]]
@@ -1635,12 +1636,12 @@ plint_m = [
   [-24.87, -23.07, -0.200], [-23.07, -21.52, -0.420], [-21.52, -19.88, -0.610], [-19.88, -18.23, -0.755], [-18.23, -16.65, -0.940],
   [-16.65, -14.70, -1.175], [-14.70, -13.00, -1.405], [-13.00, -11.25, -1.405], [-11.25, -9.39, -1.405], [-9.39, -7.10, -1.670],
 ]
-velden_m = [[-34.87, -28.46, 1.047], [-24.87, -15.17, 1.047], [-14.79, -7.47, 0.60]]
+velden_m = [[-34.87, -28.46, 1.047], [-24.87, -15.15, 1.047], [-14.85, -7.45, 0.535]]
 pilaster = [
   { soort = "vlak", m = [-28.46, -28.17], boven = 1.047, voet = 0.10 },
   { soort = "vlak", m = [-25.17, -24.87], boven = 1.047, voet = 0.10 },
-  { soort = "vlak", m = [-15.17, -14.79], boven = 1.047, kap_m = [0.60, 0.44] },
-  { soort = "vlak", m = [-7.47, -7.10], boven = 1.047, kap_m = [0.60, 0.44] },
+  { soort = "vlak", m = [-15.15, -14.85], boven = 0.535, kap_m = [0.535, 0.305] },
+  { soort = "vlak", m = [-7.45, -7.14], boven = 0.535, kap_m = [0.535, 0.305] },
 ]
 
 [[bouwdeel.tunnel.wand]]
@@ -1649,18 +1650,18 @@ langs = "x"
 op_m = 23.89
 kant = 1
 vloer = "helling"
-plint_m = [[-7.10, -4.66, -1.945], [-4.66, -2.97, -2.220], [-2.97, -1.45, -2.440], [-1.45, 0.02, -2.440]]
-omtrek_m = [[[-7.10, -1.945], [-4.66, -1.945], [-4.66, -2.220], [-2.97, -2.220], [-2.97, -2.440], [0.02, -2.440], [0.02, -0.388], [-2.36, 1.047], [-7.10, 1.047]]]
-pilaster = [{ soort = "vlak", m = [0.02, 0.38], boven = -0.32, voet = -2.44, kop = -0.17 }]      # kop: bovenkant van de kap op het einde van de muur
+plint_m = [[-7.10, -4.66, -1.945], [-4.66, -2.97, -2.220], [-2.97, -1.45, -2.440], [-1.45, 0.025, -2.440]]
+omtrek_m = [[[-7.10, -1.945], [-4.66, -1.945], [-4.66, -2.220], [-2.97, -2.220], [-2.97, -2.440], [0.025, -2.440], [0.025, -0.340], [-2.32, 1.047], [-7.10, 1.047]]]
+pilaster = [{ soort = "vlak", m = [0.025, 0.335], boven = -0.355, voet = -2.44, eind = 0.398 }]      # eind: het eindvlak van de muur
 
 [[bouwdeel.tunnel.wand]]
 naam = "trap_midden"               # zijn andere kant, langs de trap
 langs = "x"
 op_m = 23.19
 kant = -1
-omtrek_m = [[[-6.243, 1.047], [-4.149, -0.123], [-4.149, -0.304], [-2.12, -0.304], [0.02, -1.53], [0.02, -0.388], [-2.36, 1.047]]]
-strook_m = [[[-6.72, 1.047], [-7.09, 1.047], [-7.09, 0.90], [-4.36, -0.66], [-2.38, -0.66], [0.02, -2.25], [0.02, -1.53], [-2.12, -0.304], [-4.149, -0.304], [-4.149, -0.123], [-6.243, 1.047]]]
-pilaster = [{ soort = "vlak", m = [0.02, 0.38], boven = -0.32, voet = -1.52, onder = -2.20 }]
+omtrek_m = [[[-6.243, 1.047], [-4.149, -0.123], [-4.149, -0.304], [-2.12, -0.304], [0.025, -1.53], [0.025, -0.340], [-2.32, 1.047]]]
+strook_m = [[[-6.72, 1.047], [-7.09, 1.047], [-7.09, 0.90], [-4.36, -0.66], [-2.38, -0.66], [0.025, -2.25], [0.025, -1.53], [-2.12, -0.304], [-4.149, -0.304], [-4.149, -0.123], [-6.243, 1.047]]]
+pilaster = [{ soort = "vlak", m = [0.025, 0.335], boven = -0.355, voet = -1.52, onder = -2.20, eind = 0.398 }]
 
 [[bouwdeel.tunnel.wand]]
 naam = "trap_land"
@@ -1669,16 +1670,16 @@ op_m = 18.99
 kant = 1
 boven_rand = true
 omtrek_m = [
-  [[-6.243, 1.047], [-4.149, -0.123], [-4.149, -0.304], [-2.12, -0.304], [0.02, -1.53], [0.02, 1.047]],
-  [[0.38, -1.89], [4.07, -1.89], [4.07, 1.047], [0.38, 1.047]],
+  [[-6.243, 1.047], [-4.149, -0.123], [-4.149, -0.304], [-2.12, -0.304], [0.025, -1.53], [0.025, 1.047]],
+  [[0.335, -1.89], [4.11, -1.89], [4.11, 1.047], [0.335, 1.047]], [[4.43, -1.89], [4.50, -1.89], [4.50, 1.047], [4.43, 1.047]],
 ]
 strook_m = [
-  [[-6.72, 1.047], [-7.09, 1.047], [-7.09, 0.90], [-4.36, -0.66], [-2.38, -0.66], [0.02, -2.25], [0.02, -1.53], [-2.12, -0.304], [-4.149, -0.304], [-4.149, -0.123], [-6.243, 1.047]],
-  [[0.38, -2.25], [4.07, -2.25], [4.07, -1.89], [0.38, -1.89]],
+  [[-6.72, 1.047], [-7.09, 1.047], [-7.09, 0.90], [-4.36, -0.66], [-2.38, -0.66], [0.025, -2.25], [0.025, -1.53], [-2.12, -0.304], [-4.149, -0.304], [-4.149, -0.123], [-6.243, 1.047]],
+  [[0.335, -2.25], [4.50, -2.25], [4.50, -1.89], [0.335, -1.89]],
 ]
 pilaster = [
-  { soort = "vlak", m = [0.02, 0.38], boven = 1.047, kap_m = [1.047, 0.84], voet = -1.52, onder = -2.20 },
-  { soort = "vlak", m = [4.07, 4.50], boven = 1.047, kap_m = [1.047, 0.84], voet = -1.52, onder = -2.20 },
+  { soort = "vlak", m = [0.025, 0.335], boven = 1.047, kap_m = [1.047, 0.845], voet = -1.52, onder = -2.20 },
+  { soort = "vlak", m = [4.11, 4.43], boven = 1.047, kap_m = [1.047, 0.845], voet = -1.52, onder = -2.20 },
 ]
 
 [[bouwdeel.tunnel.wand]]
@@ -1689,18 +1690,20 @@ kant = -1
 vloer = "tunnel"
 boven_rand = true
 plint_m = [
-  [24.37, 25.25, -2.61], [26.95, 28.155, -2.61],
-  [28.53, 30.28, -2.61], [30.28, 32.02, -2.86], [32.02, 33.80, -3.05], [33.80, 35.58, -3.25], [35.58, 37.21, -3.50],
+  [24.37, 25.25, -2.61], [26.95, 28.17, -2.61],
+  [28.46, 30.28, -2.61], [30.28, 32.02, -2.845], [32.02, 33.80, -3.03], [33.80, 35.58, -3.21], [35.58, 37.21, -3.445],
+  [37.21, 38.97, -3.615], [38.97, 40.73, -3.615], [40.73, 42.49, -3.615], [42.49, 44.25, -3.615],
+  [44.25, 46.01, -3.615], [46.01, 47.77, -3.615], [47.77, 49.53, -3.615],
 ]
-velden_m = [[28.53, 35.58, 0.355]]
-omtrek_m = [[
-  [19.42, -1.89], [21.01, -1.89], [21.01, -0.41], [23.02, -0.41], [23.02, -1.89], [23.45, -1.89], [24.37, -2.47], [24.37, -2.61], [25.25, -2.61],
-  [25.25, -0.43], [26.95, -0.43], [26.95, -2.61], [28.155, -2.61], [28.155, 1.047], [19.42, 1.047],
+velden_m = [[28.46, 36.66, 0.35], [36.66, 49.53, -1.72]]
+omtrek_m = [[[18.99, -1.89], [19.06, -1.89], [19.06, 1.047], [18.99, 1.047]], [
+  [19.37, -1.89], [21.01, -1.89], [21.01, -0.41], [23.02, -0.41], [23.02, -1.89], [23.45, -1.89], [24.37, -2.47], [24.37, -2.61], [25.25, -2.61],
+  [25.25, -0.43], [26.95, -0.43], [26.95, -2.61], [28.17, -2.61], [28.17, 1.047], [19.37, 1.047],
 ]]
 strook_m = [[[18.99, -2.25], [23.10, -2.25], [24.02, -2.95], [24.37, -2.95], [24.37, -2.47], [23.45, -1.89], [18.99, -1.89]]]
 pilaster = [
-  { soort = "vlak", m = [18.99, 19.42], boven = 1.047, kap_m = [1.047, 0.84], voet = -1.52, onder = -2.20 },
-  { soort = "vlak", m = [28.155, 28.53], boven = 0.50, kap_m = [0.31, 0.08], voet = -2.44 },
+  { soort = "vlak", m = [19.06, 19.37], boven = 1.047, kap_m = [1.047, 0.845], voet = -1.52, onder = -2.20 },
+  { soort = "vlak", m = [28.17, 28.46], boven = 0.35, kap_m = [0.35, 0.12], voet = -2.44 },
 ]
 
 [[bouwdeel.tunnel.wand]]
@@ -1710,16 +1713,20 @@ op_m = -0.50
 kant = 1
 vloer = "tunnel"
 boven_rand = true
-plint_m = [[28.53, 30.28, -2.61], [30.28, 32.02, -2.86], [32.02, 33.80, -3.05], [33.80, 35.58, -3.25], [35.58, 37.21, -3.50]]
-velden_m = [[28.53, 35.58, 0.355]]
-pilaster = [{ soort = "vlak", m = [28.10, 28.53], boven = 0.50, kap_m = [0.31, 0.08], voet = -2.44 }]
+plint_m = [
+  [28.07, 30.28, -2.61], [30.28, 32.02, -2.845], [32.02, 33.80, -3.03], [33.80, 35.58, -3.21], [35.58, 37.21, -3.445],
+  [37.21, 38.97, -3.615], [38.97, 40.73, -3.615], [40.73, 42.49, -3.615], [42.49, 44.25, -3.615],
+  [44.25, 46.01, -3.615], [46.01, 47.77, -3.615], [47.77, 49.53, -3.615],
+]
+velden_m = [[28.07, 28.17, 0.50], [28.46, 36.66, 0.35], [36.66, 49.53, -1.72]]
+pilaster = [{ soort = "vlak", m = [28.17, 28.46], boven = 0.35, kap_m = [0.35, 0.12], voet = -2.44 }]
 
 [bouwdeel.tunnel.pilaster]
-uit_m = 0.02
-schuin_m = 0.035                   # afgeschuinde hoek
-stop_m = 0.14                      # daar boven en onder is de hoek recht
-kap_uit_m = 0.075
-voet_uit_m = 0.05
+uit_m = 0.035                      # 3220 HH
+schuin_m = [0.055, 0.035]          # afgeschuinde hoek: van de geblokte pilasters onder de kolommen en van de andere
+stop_m = [[0.07, 0.0], [0.13, 0.7], [0.19, 0.25], [0.31, 1.0]]       # begin van de afschuining vanaf voet en kop: eerst een knikje, dan uitlopend (3219 AB)
+kap_uit_m = [0.09, 0.05]          # naar voren en opzij
+voet_uit_m = [0.08, 0.03]
 laag_m = 0.31                      # hoogte van een blok in de geblokte pilasters
 voeg_m = 0.006
 
@@ -1747,13 +1754,14 @@ terug_m = 0.03
 [bouwdeel.tunnel.plafond]
 balk_breed_m = 0.09
 flens_m = 0.012
-pijl_m = 0.12
-lijst_m = [[0.0, 0.0], [0.0, 0.035], [0.03, 0.045], [0.055, 0.08], [0.145, 0.08], [0.145, 0.0]]       # maat onder de bovenkant, uit het vlak
-overdekking = { onder_m = 0.745, eerste_m = -14.26, veld_m = 0.624, aantal = 11 }
-personen = { onder_m = 0.50, y_m = [28.47, 36.95], eerste_m = 28.70, veld_m = 0.74, aantal = 11 }
-bagage = { onder_m = 0.50, y_m = [18.99, 36.95], eerste_m = 19.40, veld_m = 0.69, aantal = 26 }
-latei = { boven_m = 1.047, onder_m = 0.50, terug_m = 0.05, lijst_h_m = [0.79, 0.74], lijst_uit_m = 0.03, diep_m = 0.43 }
-spoor = { onder_m = -1.60, y_m = [36.66, 49.53] }                    # onder de sporen (C)
+pijl_m = 0.07                      # 3220 MM: de kruin ligt 0,08 m boven de onderkant van de balken
+lijst_m = { hoog_m = 0.15, uit_m = 0.055, schuin_m = 0.03, voeg_m = 1.85 }        # 3220 HH en MM; de schuine onderkant stopt voor de pilasters
+overdekking = { onder_m = 0.685, eerste_m = -14.907, veld_m = 0.627, aantal = 13, kop_m = [-15.12, -7.19], lijst_van_m = [-15.15, -7.14], schuin_van_m = [-14.70, -7.72], voegen_m = [-13.96, -12.11, -10.30, -8.40] }
+personen = { onder_m = 0.50, y_m = [28.47, 36.95], eerste_m = 29.20, veld_m = 0.739, aantal = 11, lijst_van_m = [28.16, 36.70], schuin_van_m = [28.62, 36.70], voegen_m = [29.65, 31.35, 33.06, 34.76] }
+bagage = { onder_m = 0.50, y_m = [18.99, 36.95], eerste_m = 20.86, veld_m = 0.667, aantal = 24, raveel_x_m = [7.68, 9.77], rand_m = [0.20, -3.72] }      # rand_m: versnijding langs beide wanden, breedte en bovenkant
+# De latei boven de ingang is een hardstenen balk van twee stenen met een afgeschuinde onderkant; daaronder ligt een ijzeren U-balk (3220 LL en MM).
+latei = { boven_m = 1.047, steen_m = 0.77, onder_m = 0.50, terug_m = [0.03, 0.09], schuin_m = 0.035, schuin_van_m = [-0.40, 4.22], voeg_m = 1.99, diep_m = 0.41 }
+spoor = { onder_m = -1.72, y_m = [37.45, 49.53], steen_m = [36.61, 37.45, -1.53] }     # steen_m: onder de perronmuur (3220 MM, stippellijn); verder onder de sporen C
 
 [bouwdeel.tunnel.vloer]            # y, hoogte; 3220 MM: 8,08 m van ÷2,85 naar ÷3,82
 tunnel_m = [[24.08, -2.85], [28.50, -2.85], [36.58, -3.82], [49.53, -3.82]]
@@ -1773,30 +1781,35 @@ voet_m = -2.61
 treden_m = [[4.96, -2.85], [5.34, -3.11], [5.65, -3.37], [5.95, -3.61]]      # neus en bovenkant
 poort_x_m = 4.80
 
-[bouwdeel.tunnel.poort]            # 959-3198, aanzicht 1:5: maten uit het hart en boven de vloer
-regel_m = [1.975, 1.80, 1.139, 0.909, 0.249, 0.071]
-regel_maat_m = [0.034, 0.030]
-eindstijl_m = [0.506, 0.563, 0.034, 2.025]
-middenstijl_m = [0.029, 0.034, 2.06]
-spijl_m = [0.143, 0.268, 0.394]
-spijl_maat_m = 0.020
-spijl_h_m = [0.05, 2.02]
-kort_m = [0.081, 0.207, 0.330, 0.454]
-kort_h_m = [0.88, 1.16]
-punt_h_m = 2.124
-top_h_m = 2.18
-schoor_m = [[[0.506, 1.768], [0.034, 1.193]], [[0.034, 0.860], [0.506, 0.300]]]
-schoor_maat_m = [0.016, 0.010]
-slot_m = [-0.155, 0.213, 0.925, 1.123]
-grendel_m = [-0.183, 0.240, 1.052, 0.024]
-scharnier_h_m = [1.86, 0.13]
+[bouwdeel.tunnel.poort]            # 959-3198 (blad 72a): maatcijfers van het aanzicht 1:5 en de details op ware grootte
+# a loopt van het hart naar rechts, gezien vanuit de personentunnel; h is de hoogte boven de vloer. Hoog 2,10 m:
+# 0,05 + 0,20 + 0,60 + 0,25 + 0,60 + 0,20 + 0,20 (tot 0,02 onder de bovenkant). Betrouwbaarheid A.
+regel_h_m = [1.885, 1.715, 1.085, 0.865, 0.235, 0.065]     # hart van de regels, 30 mm hoog
+regel_m = { hoog_m = 0.030, vlak_m = [0.010, 0.015], rand_m = 0.018 }      # aan weerskanten een strip van 5 mm met een kraal
+eindstijl_m = { a_m = [0.505, 0.555], h_m = [0.030, 1.930], been_m = 0.050, dik_m = 0.007, rond_m = 0.012 }
+middenstijl_m = { a_m = [[-0.029, -0.022], [-0.021, 0.029]], h_m = [0.030, 1.930], been_m = 0.050, dik_m = 0.007 }
+spijl = { a_m = [0.143, 0.267, 0.391], maat_m = 0.020, onder_m = 0.030, kraag_h_m = [1.920, 1.930], kraag_m = 0.024 }
+kort = { a_m = [0.081, 0.205, 0.329, 0.453], maat_m = 0.020, h_m = [0.830, 1.1105] }
+knop_m = [[0.0085, 0.0145], [0.0085, 0.0185], [0.0150, 0.0265], [0.0115, 0.0325], [0.0, 0.0385]]    # straal, hoogte boven de regel
+punt_m = [[0.0093, 0.030], [0.0093, 0.048], [0.0141, 0.0668], [0.0239, 0.0578], [0.0336, 0.0510], [0.0445, 0.0473], [0.0336, 0.0568], [0.0246, 0.0658], [0.0156, 0.0769], [0.0096, 0.0720], [0.0065, 0.0660], [0.0012, 0.1240]]      # halve omtrek van de speerpunt boven de regel
+top_m = [[0.0246, 0.055], [0.0190, 0.063], [0.0185, 0.0703], [0.0214, 0.0785], [0.0277, 0.0845], [0.0357, 0.0863], [0.0460, 0.0848], [0.0414, 0.0916], [0.0362, 0.1010], [0.0354, 0.1101], [0.0374, 0.1221], [0.0426, 0.1320], [0.0493, 0.1385], [0.0420, 0.1400], [0.0334, 0.1385], [0.0231, 0.1325], [0.0160, 0.1249], [0.0184, 0.1205], [0.0168, 0.1167], [0.0127, 0.1150], [0.0082, 0.1172], [0.0069, 0.1207], [0.0087, 0.1265], [0.0164, 0.1371], [0.0093, 0.1489], [0.0041, 0.1647], [0.0018, 0.1795]]      # halve omtrek van het ornament op de middenstijl
+top_dik_m = 0.025
+schoor = { lijn_m = [[[0.501, 1.700], [0.501, 1.657], [0.033, 1.147], [0.033, 1.100]], [[0.033, 0.850], [0.033, 0.805], [0.501, 0.293], [0.501, 0.250]]], dik_m = 0.008, diep_m = 0.036 }
+haak = { hart_m = 1.800, lijn_m = [[0.0025, 0.0], [0.0025, 0.0245], [0.0125, 0.0290], [0.0200, 0.0344], [0.0330, 0.0456], [0.0410, 0.0542]], dik_m = 0.005, diep_m = 0.015 }      # vanaf de zijkant van de spijl
+zigzag = { h_m = [0.220, 0.1915, 0.107, 0.080], dik_m = 0.006, diep_m = 0.015 }
+slot = { a_m = [-0.153, 0.215], h_m = [0.855, 1.095], regel_vanaf_m = 0.133 }
+grendel = { a_m = [-0.176, 0.238], h_m = 1.000, dik_m = 0.023, c_m = 0.037, beugel_m = [0.004, 0.025, 0.0555, 0.010], geleider_a_m = -0.0817, oog_h_m = 0.0315, hengsel_m = [0.059, 0.0795, 0.120] }
+sleutelgat_m = [0.1127, 0.910]
+scharnier = { h_m = [1.780, 0.130], a_m = 0.573, pen_m = 0.0115, hoog_m = 0.040 }
+slot_klink_h_m = [0.040, 0.1025, 0.205]                    # onder de bovenste regel, langs de rand van de slotplaten
+klink_m = 0.006                    # straal van de kop van een klinkbout
 
 [bouwdeel.tunnel.raam]             # gegoten ijzeren glasraam in de tussenmuur: 959-3224-1 scan 04, plaats uit 3220 MM
 buiten_m = [21.01, 23.02, -1.89, -0.41]
 glas_m = [21.214, 22.826, -1.755, -0.612]          # 1612 x 1143 mm
 terug_m = 0.12
 veld_m = 0.403
-hoogten = [0.0, 0.163, 0.345, 0.5, 0.655, 0.837, 1.0]
+hoogten = [0.0, 0.165, 0.326, 0.487, 0.656, 0.823, 0.995]
 roede_m = [0.030, 0.030]
 rand_m = 0.045
 
@@ -1808,19 +1821,22 @@ raam_m = [2.525, 2.525]
 x_m = [5.475, 12.025]
 raam_m = [2.525, 1.50, 2.525]
 
-[bouwdeel.tunnel.licht]
-raam_y_m = 37.12
-raam_h_m = [0.055, 0.60]
-ruit_m = 0.3365
-roede_m = 0.011
-rand_m = [0.0265, 0.030]           # lijst van het raam, dikte
-ligger = { h_m = [0.60, 0.775], y_m = [37.02, 37.20], dik_m = 0.02 }
-dorpel_m = [[37.33, 0.0], [37.33, 0.02], [37.16, 0.055], [36.66, -0.35]]      # y, hoogte: van de voorkant naar de lichtschacht
+[bouwdeel.tunnel.licht]            # 959-3195, doorsnede CD (1:5) en aanzicht (1:10); plaats uit 3220 MM. [y, hoogte] boven peil
+raam_y_m = 37.107                  # achterkant van het raam
+raam_h_m = [0.084, 0.629]          # 545 mm hoog
+ruit_h_m = [0.1115, 0.5765]        # 465 mm
+marge_m = [0.0855, 0.0175]         # van de rand van het raam tot de ruit: aan de muur en waar twee ramen tegen elkaar staan
+roede_m = [0.011, 0.358]           # breedte en grootste ruit; de stukken van 2,525 m krijgen 7 ruiten van 337 mm, dat van 1,50 m 4 van 358
+rand_m = [0.020, 0.012, 0.030]     # breedte van de kraal om de ruit, dikte van de plaat, dikte bij de kraal
+pen_m = { breed_m = 0.076, laag_m = 0.025, marge_m = [0.175, 0.150], stap_m = 0.710 }      # nokken onder het raam, in de dorpel; marge aan de muur en bij het volgende raam
+ligger_m = [[37.306, 0.775], [37.306, 0.715], [37.263, 0.715], [37.263, 0.655], [37.137, 0.655], [37.124, 0.640], [37.120, 0.615], [37.107, 0.615], [37.107, 0.595], [37.040, 0.595], [37.040, 0.605], [37.097, 0.605], [37.097, 0.765], [37.040, 0.765], [37.040, 0.775]]      # gegoten ligger met de sprongen van het metselwerk, erachter een U-ijzer
+dorpel_m = [[37.228, 0.009], [37.120, 0.059], [37.103, 0.059], [37.074, 0.0795], [36.967, -0.030], [36.660, -0.350]]      # van de voorkant van de muur over de rug naar de lichtschacht
+dorpel_onder_m = -0.120
 achter_y_m = 36.66
 
 [bouwdeel.tunnel.lift]             # 3217: "Opening lift"; het plateau op vloerhoogte is een aanname (C)
 x_m = [5.50, 11.93]
-y_m = [18.95, 20.70]
+y_m = [18.95, 20.80]
 h_m = 1.13
 plank_m = 0.22
 
@@ -1863,9 +1879,9 @@ eindstijl_m = [-7.30, 19.05]
 [[bouwdeel.tunnel.leuning.lijn]]   # zijtrap (3220 FF), zuid
 punten_m = [
   [-28.35, 21.33, 2.34], [-28.34, 21.25, 2.34], [-28.29, 21.20, 2.34], [-28.215, 21.18, 2.34], [-28.14, 21.20, 2.34],
-  [-28.09, 21.25, 2.34], [-28.08, 21.36, 2.34], [-28.08, 21.43, 2.29], [-28.08, 21.5, 2.2], [-28.08, 21.57, 2.075],
-  [-28.08, 21.65, 1.9], [-28.08, 21.75, 1.75], [-28.08, 21.86, 1.665], [-28.08, 23.9, 0.53], [-28.08, 23.99, 0.47],
-  [-28.08, 24.02, 0.42],
+  [-28.09, 21.25, 2.34], [-28.08, 21.36, 2.335], [-28.08, 21.41, 2.305], [-28.08, 21.49, 2.25], [-28.08, 21.56, 2.15], [-28.08, 21.61, 2.04],
+  [-28.08, 21.68, 1.92], [-28.08, 21.78, 1.81], [-28.08, 21.88, 1.725], [-28.08, 23.92, 0.58], [-28.08, 23.97, 0.535],
+  [-28.08, 23.985, 0.475],
 ]
 wand_x_m = -28.166
 steunen_m = [22.98, 23.62]
@@ -1875,9 +1891,9 @@ plaat_m = -28.14
 [[bouwdeel.tunnel.leuning.lijn]]   # zijtrap, noord
 punten_m = [
   [-24.98, 21.33, 2.34], [-24.99, 21.25, 2.34], [-25.04, 21.20, 2.34], [-25.115, 21.18, 2.34], [-25.19, 21.20, 2.34],
-  [-25.24, 21.25, 2.34], [-25.25, 21.36, 2.34], [-25.25, 21.43, 2.29], [-25.25, 21.5, 2.2], [-25.25, 21.57, 2.075],
-  [-25.25, 21.65, 1.9], [-25.25, 21.75, 1.75], [-25.25, 21.86, 1.665], [-25.25, 23.9, 0.53], [-25.25, 23.99, 0.47],
-  [-25.25, 24.02, 0.42],
+  [-25.24, 21.25, 2.34], [-25.25, 21.36, 2.335], [-25.25, 21.41, 2.305], [-25.25, 21.49, 2.25], [-25.25, 21.56, 2.15], [-25.25, 21.61, 2.04],
+  [-25.25, 21.68, 1.92], [-25.25, 21.78, 1.81], [-25.25, 21.88, 1.725], [-25.25, 23.92, 0.58], [-25.25, 23.97, 0.535],
+  [-25.25, 23.985, 0.475],
 ]
 wand_x_m = -25.166
 steunen_m = [22.98, 23.62]
@@ -1900,6 +1916,7 @@ bout_m = 0.0065                    # straal van de kop van een klinkbout
 gaffel_m = [0.015, 0.0175, 0.0375, 0.105]         # de voet splitst in twee benen: halve breedte van een been in aanzicht/2, hart van de benen
 voetplaat_m = [0.0175, 0.016, 0.008]
 vak_stap_m = 0.002                  # vakken die minder dan dit schelen delen een vorm
+oor_kolom_m = 0.020                # dikte van de oren aan de kolom waar het hek aan vastzit: 3219 DD, 3220 LL
 kolom_m = 0.198                    # het hek stopt tegen de ribben van de kolom
 hoek_m = 0.20                      # straal van de bocht in de leuning (3219)
 eindstijl = { stijl_m = 0.040, been_m = 0.055, schoor_m = [0.62, 0.21], schoor_dik_m = 0.030, overstek_m = 0.11 }      # F65728: dikkere stijl met een schoor naar de kop van de dekplaat
