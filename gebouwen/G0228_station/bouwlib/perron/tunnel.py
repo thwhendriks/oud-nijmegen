@@ -371,6 +371,10 @@ class Tunnel:
         E = self.kader("y", x0, 1)
         E.vlak([(y0, -2.95, 0), (y1, -2.95, 0), (y1, p["boven"], 0), (y0, p["boven"], 0)])
         self.pilaster(E, {"soort": "vlak", "m": [y0 + rand, y1 - rand], "boven": p["boven"], "voet": p["voet"], "onder": -2.95, "uit_m": x1 - x0}, None, [])
+        W, yl = self.d["wand"][2], self.d["y_land_m"]                  # bij de overdekking springt deze muur naar voren
+        x, top = W["plint_m"][0][0], max(h for _, h in W["omtrek_m"][0])
+        voet = self.helling(x) - 0.05
+        self.kader("y", x, 1).vlak([(y1, voet, 0), (yl, voet, 0), (yl, top, 0), (y1, top, 0)], "hardsteen")
 
     def lijn_vlak(self, K, lijn, c0, c1, mat="hardsteen"):
         for p, q in zip(lijn, lijn[1:]):
