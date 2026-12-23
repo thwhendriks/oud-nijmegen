@@ -355,6 +355,14 @@ async function ladeZone(zone) {
       // alleen de achterkant. Dan valt de zon door het dak en geeft lichte lijntjes langs ribben en bogen.
       mat.shadowSide = THREE.DoubleSide;
     }
+    if (naam === 'buiten_lei_lm') {
+      // De binnenkant van het leien dak, donker als een zolder. Zonder die kant zie je door een kier tussen gewelf en
+      // muur de lucht in plaats van de kap.
+      const rug = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide }));
+      rug.matrixAutoUpdate = false;
+      rug.matrix.copy(mesh.matrix);
+      mesh.parent.add(rug);
+    }
     const d = niveaus.get(naam);
     if (d) maakBlokken(mesh, d, blokken, zone);
     if (info.lm) {

@@ -190,7 +190,7 @@ function breedte(pad) {
 // textuurgeheugen onder de grens in instellingen.toml ([controle]), ook nu er meer materialen zijn.
 const RELIEF_VOL = ['kassei', 'trottoir', 'baksteen', 'lei', 'natuursteen', 'steen', 'dakpan', 'ruitjes', 'rib', 'kalk', 'eiken_bureau', 'perron_keper'];
 // Bijna effen (verf, lood, koper) of alleen op afstand te zien (loof, tramhuisje en remise): ook de kleur kleiner.
-const KLEUR_KLEIN = /^tegel_(bord_|wapen_|mbs_|noord_|paal_wit|lood|uurkoper|doek|naaldgroen|loof|heester|voeg|lijst|houtwerk_licht|luifelrand|marmer|perron_(goot|rollaag|tegel|kei_recht))/;
+const KLEUR_KLEIN = /^tegel_(bord_|wapen_|mbs_|noord_|paal_wit|lood|uurkoper|doek|naaldgroen|loof|heester|voeg|lijst|houtwerk_licht|luifelrand|marmer|windveer|vloerhout|voet|zink|tramhuis_|perron_(goot|rollaag|tegel|kei_recht))/;
 function lichteMaat(f, w) {
   const vol = Math.max(64, Math.min(f.startsWith('uniek_') ? 1024 : 2048, w / 2 / (/^lm_.*_zon\.png$/.test(f) && w > 256 ? 2 : 1)));
   if (KLEUR_KLEIN.test(f)) return Math.min(vol, 256);
