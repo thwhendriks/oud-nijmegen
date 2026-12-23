@@ -353,8 +353,18 @@ bundel_voor_m = 0.16
 bundel_opzij_m = 0.245
 naast_m = 0.15
 # bundels aan de kopwanden: onderkant en bovenkant kapiteel, bovenkant zijpijlers; breedte zijpijler en middelste
-kopbundel_m = [7.46, 8.02, 10.95]
+kopbundel_m = [7.325, 7.885, 10.95]
 kopbundel_breed_m = [0.21, 0.28]
+# voorkant van de middelste pijler tot de muraalrib. De bundel staat op een vrij zuiltje en komt daar verder naar voren dan bij de zuilen
+kopbundel_voor_m = 0.30
+# per pijler (middelste, zij): eerste blok steen, vak baksteen en laag steen
+kopbundel_vak_m = [[0.31, 0.59, 0.20], [0.18, 0.66, 0.20]]
+# onder- en bovenkant van de knop onder de diagonaal aan de kopwand; stuk steen onder aan de gordel
+kopknop_m = [9.27, 9.72]
+kopgordelsteen_m = 0.13
+# hoeken van de kopwanden: onderkant en bovenkant console en bovenkant zijpijler; begin baksteen en steenlaag van de middelste pijler
+hoekbundel_m = [7.56, 7.86, 10.95]
+hoekpijler_m = [6.57, 6.98]
 # hoek bij de ingang: onderkant en bovenkant van de console onder de zijpijler, bovenkant zijpijler
 ingangsbundel_m = [8.60, 9.05, 10.95]
 # alleen nog gebruikt in interieur_bogen.py, voor de bovenkant van de bundels
@@ -401,7 +411,9 @@ knop_m = [10.33, 10.72]
 "steek_m, bol_m" = { bron = "F65733", methode = "Zichtbare zijkant van gordel en rib onder de kap; de bolling is geschat", betrouwbaarheid = "C" }
 "gordel_laag_m, rib_laag_m, muraal_laag_m, gordelsteen_m, ribsteen_m" = { bron = "F65733", methode = "Blokken langs de ribben geteld en gemeten", betrouwbaarheid = "B" }
 "bundel, naast_m, knop_m, aanzet_m" = { bron = "F65733 en F65729", methode = "Pijlers en consoles onder de ribben, met de camera gesneden met hun vlak", betrouwbaarheid = "B" }
-"kopbundel_m, kopbundel_breed_m" = { bron = "F65729", methode = "Bundels op de noordelijke kopwand, door de grote boog gezien", betrouwbaarheid = "B" }
+"kopbundel_m, kopbundel_breed_m, kopbundel_vak_m, kopknop_m, kopgordelsteen_m" = { bron = "F65729 en F65730", methode = "Bundels op y 4,67 en 7,55 van beide kopwanden, rechtgetrokken op 0,30 en 0,40 m voor het wandvlak van 959-3210. De vier bundels geven dezelfde hoogten op 2 cm", betrouwbaarheid = "A" }
+"kopbundel_voor_m" = { bron = "HUA 959-3211, F65729 en F65730", methode = "Bundel op het gaanderijplan 0,41 m voor het wandvlak; de twee foto's kijken er van twee kanten langs en geven met die diepte dezelfde plaats", betrouwbaarheid = "A" }
+"hoekbundel_m, hoekpijler_m" = { bron = "F65730", methode = "Hoek van de zuidwand bij het perron. De andere drie hoeken staan op geen foto en zijn het spiegelbeeld (C). HUA 959-3211 tekent in de hoek een muurpijler op y 13,66 met één diagonaal, het model volgt de rij van de muurzuil (13,62)", betrouwbaarheid = "B" }
 "ingangsbundel_m" = { bron = "F65729", methode = "Hoek tussen de noordelijke wang en de voorwand; de andere hoek is het spiegelbeeld", betrouwbaarheid = "B" }
 "vorm van rozet en knop" = { bron = "F65733 en F65729", methode = "Hoofdvorm en maten naar de foto, het loofwerk is vereenvoudigd", betrouwbaarheid = "B" }
 

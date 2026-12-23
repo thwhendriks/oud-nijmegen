@@ -369,6 +369,11 @@ def beeldhouwwerk(binnen, p, klei):
             top = p.z+g["kapiteeltje_m"][1 if s == midden else 0][1]
             for y in zuilen+([p.hart] if s == midden else []):
                 plaatsen["kapiteeltje"].append((x+s*g["zuiltje_hart_m"], y, top, hoek))
+    # Dezelfde kapiteeltjes staan op de zuiltjes van de twee kopwanden (F65729, F65730).
+    k = p.data["kopwanden"]
+    for x, s in ((p.l, 1), (p.h, -1)):
+        for y in (p.voor, p.hart, p.na):
+            plaatsen["kapiteeltje"].append((x+s*(k["vlak_m"]+k["voor_m"]+k["zuiltje_m"][0]), y, p.z+p.data["gewelf"]["kopbundel_m"][1], 0 if s > 0 else pi))
     # driehoeken = alleen het zachte snijwerk; het strakke werk komt erbij.
     for naam, vorm, korrel, driehoeken, bron in (("kapiteel", kapiteel, .006, 5000, "masker"),
                                                  ("sluitsteen", sluitsteen, .0055, 3000, "masker"),
