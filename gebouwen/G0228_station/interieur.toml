@@ -210,6 +210,78 @@ boog_m = [5.10, 5.88, 5.50]
 "perron.console_m, perron.boog_m" = { bron = "F65731", methode = "Voluut, dekplaat, lijst en boog afgelezen; de hangknop is niet te zien en overgenomen van het plein", betrouwbaarheid = "B" }
 "schot_m, voorboog_diep_m, boogband_m, boogblok_m" = { bron = "F65729", methode = "Dikte van het muurtje boven de console en van de boogband, vijf uitstekende blokken per boog. Diepte van de voorboog geschat", betrouwbaarheid = "C" }
 
+# De twee korte wanden. Maten langs de wand (y) zijn modelassen, hoogten zijn boven de vloer.
+# Beneden ligt het wandvlak dieper dan de lisenen. De bogen dragen de dikkere bovenwand, die gelijk ligt met de lisenen.
+[kopwanden]
+bron = "HUA 959-3210 (snede op 2 m) en 959-3211 (gaanderijplan en gewelfplan), F65729, F65730, F65731, ZN36252 en HUA beeldbank 152534"
+methode = "Plaats en dikte van de bladen, 118 px/m. Hoogten van F65729 (noordwand) en F65730 (zuidwand), rechtgetrokken met de opgeloste camera's en per punt teruggerekend voor de diepte van het vlak. Beide wanden geven dezelfde hoogten op 1 tot 4 cm. Per maat zie [kopwanden.verantwoording]"
+betrouwbaarheid = "A"
+# wandvlak voor de binnenkant van de schil; lisenen en bovenwand voor dat vlak
+vlak_m = 0.05
+voor_m = 0.11
+liseen_m = 0.55
+# de lisenen in de hoeken: aan het plein vanaf de pleinwand, aan het perron met een stuk wand erachter
+hoekliseen_m = [[0.72, 1.80], [13.43, 14.0]]
+# hart van de console in de hoeken, onder de rand van de gaanderij
+hoekconsole_m = [1.35, 13.72]
+banden_m = [[3.02, 3.20], [4.42, 4.62]]
+# het kapiteel van de liseen: onderste lijstje, hals en dekplaat [onder, boven, uitsteek]
+kapiteel_m = [[3.98, 4.02, 0.03], [4.30, 4.34, 0.025], [4.34, 4.385, 0.045], [4.385, 4.44, 0.06], [4.44, 4.57, 0.08], [4.57, 4.61, 0.10]]
+voeg_m = [1.63, 3.02]
+# console: breedte, bovenkant, uitsteek van de dekplaat en van het blok voor de liseen; eronder een plat voetstuk tot op deze hoogte
+console_m = [0.26, 4.63, 0.31, 0.25]
+voetstuk_m = 3.735
+# zuiltje: hart voor de bovenwand, halve dikte van voet en schacht, bovenkant voetblok
+zuiltje_m = [0.14, 0.145, 0.108, 4.88]
+# grenzen van baksteen en natuursteen om en om, van onder naar boven, en het aantal lagen van elk bakstenen vak
+zuiltje_vak_m = [5.01, 5.365, 5.575, 5.86, 6.06, 6.35, 6.545, 6.84, 7.03, 7.325, 7.42]
+zuiltje_lagen = [6, 5, 5, 5, 5]
+# blinde bogen: geboorte en kruin van de voorrand, kruin van de rug, bovenkant van de steen tussen twee bogen
+boog_m = [5.15, 6.145, 6.44, 5.855]
+# rand van de opening tot de rand van de liseen; einde van de rug tot daar, naar de andere kant; breedte van het schuine profiel
+boograand_m = [0.04, 0.035, 0.10]
+# blokken in de rug: van en tot (graden uit de kruin) en hoe ver ze uitsteken
+boogblok = [[-6.1, 6.1, 0.13], [20.7, 32.3, 0.09], [-32.3, -20.7, 0.09]]
+# lijst onder de nissen: onderkant, bovenkant en uitsteek voor de bovenwand
+lijst_m = [6.90, 6.975, 0.20]
+# nissen voor de schilderingen: hart en breedte, van het plein naar het perron; voorkant dorpel, dorpel, geboorte en kruin
+nissen_m = [[3.155, 1.65], [6.09, 1.53], [8.985, 1.53], [12.02, 1.90]]
+nis_m = [7.0, 7.13, 10.42, 10.78]
+nisbanden_m = [[7.91, 8.085], [8.78, 8.965], [9.38, 9.58], [10.02, 10.50]]
+nisblok_m = [0.17, 7.23, 0.33]
+
+# Deuren in de noordwand: hart, breedte en vorm. "timpaan" = recht blad met een boogveld erboven, "boog" = blad tot in de boog.
+[kopwanden.deuren]
+noord = [[3.105, 1.055, "timpaan"], [6.11, 1.055, "timpaan"], [8.95, 1.05, "boog"]]
+# bovenkant blad, geboorte en kruin van de opening, geboorte en kruin van de omlijsting
+hoogte_m = [2.37, 2.44, 2.71, 2.55, 2.86]
+# breedte van de omlijsting, extra breedte van de blokken, uitsteek
+omlijsting_m = [0.21, 0.03, 0.044]
+# diepte achter de wand van het kozijn, het deurblad en het boogveld; breedte van het kozijn
+diepte_m = [0.14, 0.225, 0.05]
+kozijn_m = 0.10
+# regels van het deurblad: onder, midden, boven; breedte van stijl en middenstijl; hoogte van de kruk
+regels_m = [[0, 0.35], [0.84, 1.00], [2.07, 2.27]]
+stijl_m = [0.065, 0.085]
+kruk_m = 1.12
+
+[kopwanden.verantwoording]
+"vlak_m, voor_m" = { bron = "HUA 959-3210 en 959-3211", methode = "3210: wandvlak op x 14,83 (px 2215 en 5717), lisenen 12 tot 14 px ervoor, muur 50 tot 52 px dik (0,42 à 0,44 m). 3211: boven is de muur 58 tot 63 px dik (0,49 à 0,53 m) en liggen de nissen 13 px diep. De bovenwand ligt dus gelijk met de lisenen", betrouwbaarheid = "A" }
+"liseen_m, hoekliseen_m" = { bron = "HUA 959-3210", methode = "Lisenen 62 tot 64 px breed op de zuilenrijen (y 4,67, 7,55 en 10,43); hoeken px 3664 en 2224 tot 2292 (zuid), 3650 en 2212 tot 2276 (noord). Op de foto's 0,53 tot 0,58 m; 0,55 aangehouden", betrouwbaarheid = "A" }
+"banden_m, kapiteel_m, voeg_m" = { bron = "F65729, F65730 en F65731", methode = "Rechtgetrokken op het wandvlak; op alle drie de foto's dezelfde indeling", betrouwbaarheid = "B" }
+"console_m, voetstuk_m, zuiltje_m" = { bron = "HUA 959-3211, F65729 en F65730", methode = "3211 (zuid) tekent het zuiltje 16 px en de dekplaat 38 px voor de bovenwand. De twee foto's kijken er van twee kanten langs en geven met die diepte allebei de zuilenrij als hart, op 2 cm na. Hoogten, breedte en vorm op dat vlak rechtgetrokken en vergeleken met dezelfde bewerking van het model", betrouwbaarheid = "A" }
+"zuiltje_vak_m, zuiltje_lagen" = { bron = "F65729 en F65730", methode = "Banden en lagen geteld op het vlak van het zuiltje, op beide wanden gelijk. Het onderste vak heeft zes lagen, de andere vijf", betrouwbaarheid = "B" }
+"hoekconsole_m" = { bron = "F65730", methode = "Perronkant van de zuidwand zichtbaar; de pleinkant staat op geen foto en is gespiegeld naar de rand van de gaanderij (C)", betrouwbaarheid = "C" }
+"boog_m, boograand_m, boogblok" = { bron = "F65729 en F65730", methode = "Boog 2 van de noordwand (y 6,11) op volle resolutie, vergeleken met de andere vakken. Alle bogen hebben dezelfde kruin; in het brede vak aan het perron is de boog vlakker. Drie uitstekende blokken per boog", betrouwbaarheid = "B" }
+"lijst_m" = { bron = "HUA 959-3211, F65729 en F65730", methode = "Breedte van het blad: 25 px (0,21 m). Onderkant en voorkant van de foto's", betrouwbaarheid = "A" }
+"nissen_m" = { bron = "HUA 959-3211", methode = "Randen van de nissen op het gewelfplan (noord): px 2130 tot 2352, 2505 tot 2690, 2848 tot 3030 en 3188 tot 3385. F65729 geeft dezelfde randen op 1 tot 5 cm", betrouwbaarheid = "A" }
+"nis_m, nisbanden_m, nisblok_m" = { bron = "F65729", methode = "Rechtgetrokken op het vlak van de bovenwand; F65730 bevestigt de onderste twee banden", betrouwbaarheid = "B" }
+"deuren.noord[0], [1]" = { bron = "HUA 959-3210 en F65729", methode = "Muuropening op het blad 128 px (1,08 m) met hart op px 3143 en 3500 (y 6,13 en 3,10), op de foto 1,05 tot 1,065 m breed met hart op 6,11 en 3,105", betrouwbaarheid = "A" }
+"deuren.noord[2]" = { bron = "ZN36252 en HUA beeldbank 152534 (uiterlijk 1913)", methode = "Later gemaakt: niet op 959-3210 en op F65729 (1895) hangen er affiches. Boven de deur staat op 152534 Post en Telegraaf. Hart, breedte en kruin (2,69) gemeten met de camera van ZN36252, die de drie lisenen op 3 px goed voorspelt. Of de deur er in 1935-1939 nog was staat op geen foto", betrouwbaarheid = "B" }
+"deuren.hoogte_m, omlijsting_m" = { bron = "F65729 en HUA 959-3210", methode = "Hoogten en breedte van F65729, uitsteek 37 van 836 px per meter op een uitvergroting van 3210", betrouwbaarheid = "A" }
+"deuren.diepte_m, kozijn_m" = { bron = "HUA 959-3210", methode = "Beide deuropeningen: aanslag op 0,14 m, blad op 0,225 m achter het wandvlak, dag 0,86 m", betrouwbaarheid = "A" }
+"deuren.regels_m, stijl_m, kruk_m" = { bron = "F65729", methode = "De donkere deur het verst van het plein, opgehelderd: lichtranden van de panelen op 0,35, 0,84, 1,00 en 2,07 m hoog en op 0,16 en 0,54 m uit de dagkant, kruk op 1,12. De andere twee deuren gelijk gehouden", betrouwbaarheid = "B" }
+
 [bogen]
 bron = "F65729, F65730 en F65731; HUA 959-3211"
 methode = "Halve cirkels op een kort recht stuk, van de dekplaat tot de lijst. Hoogten zijn het gemiddelde van drie foto's, elk gemeten op het voorvlak van de muur. Zie [bogen.verantwoording]. Hoogten boven de vloer; waar twee waarden staan is de eerste de zijboog en de tweede de middenboog."

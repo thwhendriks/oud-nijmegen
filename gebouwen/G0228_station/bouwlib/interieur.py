@@ -201,6 +201,9 @@ def dozen(B, schil, p):
             if deel:
                 lengte = (dx*dx+dy*dy)**.5
                 dikte = p.kop if dx == 0 or naam == "wachtkamer" else p.d
+                if naam == "hal" and deel == m and dx == 0:
+                    interieur_inrichting.kopwand(B, p, st, hoog)
+                    continue
                 achter = p if naam == "hal" and deel == "perronzijde" else None
                 nissen = None
                 if naam == "hal" and dy == 0 and deel != r:
