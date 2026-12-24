@@ -40,8 +40,18 @@ samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwe
 
 - **De meeste kamers zijn leeg.** Achter de ramen van de vleugels en hoekgebouwen is nog niets gebouwd, en de
   kijker laat de wachtkamer en het buffet weg. Daardoor kijk je er dwars door het gebouw heen.
-- **De hoofdmaten worden nog aangepast**, onder meer de hoogte van de gevel en de diepte van de hal
-  ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
+- **De gevel staat ongeveer 4 procent te hoog.** De scans van de bouwtekeningen zijn in de hoogte uitgerekt. De
+  gevel wordt verlaagd en het hoofdgebouw iets ondieper. Tot die tijd staan ook de hoge vensters in de hal 20 tot
+  30 cm te hoog ([beslispunt 0.1.9](gebouwen/G0228_station/boom/0_algemeen/0.1_beslispunten.md)).
+- **Buiten het gebouw valt nog niet alles samen met de luchtfoto's.** Het hele model wordt later getoetst met een
+  vaste set foto's ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
+- **Het terrein bij het machinegebouw is te vlak.** Daar liep een helling naar de gasfabriek
+  ([issue 212](https://github.com/thwhendriks/oud-nijmegen/issues/212)).
+- **Beeldhouwwerk en ornamenten zijn deels vereenvoudigd**
+  ([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)).
+- **Het terras van de restauratie aan het plein ontbreekt**
+  ([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)).
+- **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
 - **Onder de perronkap en in de tunnel is het te donker** in de kijker.
 - **De kijker is niet op een echte telefoon gemeten**, alleen op telefoonformaat in een browser op de computer.
 
@@ -51,7 +61,7 @@ samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwe
   controleren en sturen bij. Het eerste model was uit foto's afgeleid en bleek 13 procent te klein.
   Daarom is het op 20 december opnieuw opgezet volgens de tekeningen.
 - **Het werk is opgedeeld in een boom.** Elk onderdeel van het station heeft een dossier
-  (`gebouwen/G0228_station/boom/`) en een eigen issue: 108 issues, waarvan er 78 zijn afgerond.
+  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 78 zijn afgerond op 24 december.
 - **AI-agents bouwen en controleren, een mens beslist.** Claude en Codex werken elk aan één taak op een eigen
   branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
   en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 104 pull requests samengevoegd.
