@@ -35,7 +35,7 @@ class Plan:
         self.l, self.h = m["x_links_m"]+self.kop, m["x_rechts_m"]-self.kop
         self.perron = delen["perronzijde"]
         self.a, self.b = r["x_links_m"], r["x_rechts_m"]
-        self.v = d - r["voorsprong_m"]
+        self.v = self.data["hal"]["risaliet_wand_m"] - r["voorsprong_m"]
         self.diep = m["diepte_m"]
         self.achter = self.diep - d
         self.z, self.top = m["hoogte_vloer_m"], m["hoogte_goot_m"] - vrij

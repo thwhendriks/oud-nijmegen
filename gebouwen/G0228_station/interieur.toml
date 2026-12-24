@@ -16,6 +16,9 @@ lengte_m = 29.66
 diepte_m = 14.24
 kopwand_m = 0.42
 wand_m = 0.64
+# Voorwand van het risaliet: de binnenkant ligt op y -2,26. HUA 959-3210 tekent hem op -2,255 tot -2,29, F65729 geeft de hoek met de
+# zijmuur op -2,255 (rechtgetrokken op x 4,835). Hij is dus dunner dan de lange wand. Betrouwbaarheid A.
+risaliet_wand_m = 0.54
 # Hulpvlak achter de zijmuur van het risaliet, buiten de zuilenas. De muur zelf (blinde boog, nis van het wapen) staat ervoor. Het vlak
 # mag niet met de buitengevel meeschuiven: dan komt het voor de muur te liggen. Geen maat van een blad.
 wang_achter_m = 0.055
@@ -388,9 +391,13 @@ blok_graden = [[6.6, 0, 31], [3.7, 19, 36, 53]]
 steen_m = 5.96
 lijst_m = [6.89, 7.87]
 sluitsteen_m = [7.17, 7.85]
-wang_m = 1.225
+wang_m = 1.18
+wang_boog_m = [-1.11, 1.16]
 # kapiteel van de hoekpijler onder de blinde boog: onder en boven vanaf de bovenkant dekplaat, uitstek
 hoekpijler_m = [[-0.64, -0.57, 0.018], [-0.32, -0.25, 0.018], [-0.25, -0.195, 0.038], [-0.195, -0.155, 0.02], [-0.155, -0.035, 0.045], [-0.035, 0, 0.058]]
+# vakken in de dagkant, langs de boog vanaf de dekplaat: aantal per helft (zijboog, middenboog), begin, lengte van het eerste vak en
+# van de andere, halve breedte, trede van de dubbele rand; roos = van het laatste vak tot de kruin; groef = van het voorvlak
+vakken = { aantal = [3, 5], voet_m = 0.24, eerste_m = 0.615, lang_m = 0.555, half_m = 0.15, trede_m = 0.045, roos_m = 0.27, groef_m = 0.065 }
 zuiltje_hart_m = 0.38
 zuiltje_m = 0.21
 zuiltje_voet_m = [0.275, 4.94]
@@ -411,7 +418,9 @@ bundel_vak_m = [[0.33, 0.57, 0.22], [0.25, 0.67, 0.25]]
 "steen_m" = { bron = "F65731 en F65729", methode = "Bovenkant van het massieve natuursteen boven de zuil, binnen 2 cm op beide foto's", betrouwbaarheid = "B" }
 "lijst_m" = { bron = "F65729, F65731, F65730", methode = "Onderkant lijst, op drie foto's binnen 3 cm. Boven de middenboog springt hij 0,98 m omhoog", betrouwbaarheid = "B" }
 "sluitsteen_m" = { bron = "F65729 en F65731", methode = "Van de kruin tot onder de lijst, 0,64 m breed, ca. 0,27 m voor de muur", betrouwbaarheid = "B" }
-"wang_m, hoekpijler_m" = { bron = "F65729 en HUA 959-3210", methode = "De blinde boog op de zijmuur van het risaliet loopt van de muurzuil tot y -1,225; de pijler eronder heeft een glad kapiteel met zes lagen, gemeten op het vlak van de zijmuur. Kruin en lijst gelijk aan de zijbogen", betrouwbaarheid = "B" }
+"wang_m, hoekpijler_m" = { bron = "HUA 959-3210 en F65729", methode = "Pijler op de hoek van het risaliet: begint op de tekening op y -1,21 (noord) en -1,26 (zuid), op de foto op -1,155. Het model staat ertussenin. Glad kapiteel met zes lagen, gemeten op het vlak van de zijmuur", betrouwbaarheid = "B" }
+"wang_boog_m" = { bron = "F65729", methode = "Dagkanten van de blinde boog, rechtgetrokken op de zijmuur van het risaliet (x 4,835). De groef, de buitenrand van de kraal en de achterwand (x 5,045, zoals op HUA 959-3210) geven aan de pleinkant alle drie -1,11. Kruin en lijst gelijk aan de zijbogen", betrouwbaarheid = "B" }
+"vakken" = { bron = "F65729, F65730 en F65731", methode = "Dagkant van vijf bogen uitgerold met de camera van de foto. Begin 0,22 tot 0,26, eerste vak 0,60 tot 0,63, volgende 0,53 tot 0,57, breedte 0,29 tot 0,305, dubbele lijn 0,045 tot 0,05 uit elkaar. De tussenruimte volgt uit de lengte: 0,11 en 0,14 in de zijbogen, 0,17 in het midden. Diepte van de treden geschat (C)", betrouwbaarheid = "A" }
 "zuiltje_hart_m, zuiltje_m, zuiltje_voet_m" = { bron = "HUA 959-3211; F65729, F65730, F65731", methode = "3211: hart half zuiltje 46,5 px uit de as (0,39 m); F65730 0,38 m. Dikte 0,20 tot 0,22 m, voet 0,27 tot 0,285 m tot 4,85 à 5,01 m", betrouwbaarheid = "B" }
 "zuiltje_vak_m, zuiltje_lagen" = { bron = "F65729 en F65731", methode = "Vakken afgelezen in een uitgerold beeld van elk zuiltje: vier hele banden aan de zijbeuk, zes aan de middenbeuk. Zes lagen in de onderste band, vijf in de andere, vier in de bovenste aan de middenbeuk", betrouwbaarheid = "B" }
 "bundel_m, bundel_hart_m, bundel_opzij_m, bundel_vak_m" = { bron = "F65731, HUA 959-3211", methode = "Rechtgetrokken op het voorvlak: drie achtkante pijlers van samen 0,70 m. Per pijler het stenen blok, het vak baksteen en de laag steen, eerst de middelste, dan de zijpijlers. Hart uit de as naar 3211 (0,39 m), terugliggende zijpijlers geschat", betrouwbaarheid = "B" }
