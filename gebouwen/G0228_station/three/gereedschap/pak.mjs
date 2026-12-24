@@ -195,9 +195,9 @@ function breedte(pad) {
 // Telefoon: reliëf op volle lichte maat alleen voor de materialen die je van dichtbij en over grote vlakken ziet.
 // De rest (verf, zink, hekwerk, meubels) krijgt een kwart daarvan, en papier en borden zijn vlak. Zo blijft het
 // textuurgeheugen onder de grens in instellingen.toml ([controle]), ook nu er meer materialen zijn.
-const RELIEF_VOL = ['kassei', 'trottoir', 'baksteen', 'lei', 'natuursteen', 'steen', 'dakpan', 'ruitjes', 'rib', 'kalk', 'eiken_bureau', 'perron_keper'];
+const RELIEF_VOL = ['kassei', 'trottoir', 'baksteen', 'lei', 'natuursteen', 'steen', 'dakpan', 'ruitjes', 'rib', 'kalk', 'eiken_bureau'];
 // Bijna effen (verf, lood, koper) of alleen op afstand te zien (loof, tramhuisje en remise): ook de kleur kleiner.
-const KLEUR_KLEIN = /^tegel_(bord_|wapen_|mbs_|noord_|paal_wit|lood|uurkoper|doek|naaldgroen|loof|heester|voeg|lijst|houtwerk_licht|luifelrand|marmer|windveer|vloerhout|voet|zink|tramhuis_|perron_(goot|rollaag|tegel|kei_recht))/;
+const KLEUR_KLEIN = /^tegel_(bord_|wapen_|mbs_|noord_|paal_wit|lood|uurkoper|doek|naaldgroen|loof|heester|voeg|lijst|houtwerk_licht|luifelrand|marmer|windveer|vloerhout|voet|zink|tramhuis_|perron_(goot|rollaag|tegel|kei))/;
 // Affiches en dienstregelingen van de hal, samen op een vel: fijne letters, dus groter en zonder ETC1S.
 const PAPIER = /^uniek_binnen_papier_hal_/;
 function lichteMaat(f, w) {

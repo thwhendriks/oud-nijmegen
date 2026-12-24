@@ -683,3 +683,5 @@ De buitenkant van de nieuwe bak is alvast ingepakt en bekeken, op computer- en t
   driehoeken te groot uitviel. `planten.js` rekent nu de echte afstand tot de rand uit.
 - **Onder de perronkap:** 0,6 stop lichter. De gevel heeft nu zijn echte deuren, consoles en donkere steenbanden en was bijna zwart.
 - **De hal:** 0,3 stop lichter, omdat de donkere gaanderijen en schilderingen het gemiddelde licht met een kwart lieten zakken.
+- **Het perron op de telefoon:** krijgt weer zijn klinkers. In de lichte perronzijde was de vloer één egaal vlak. `perron` staat nu bij `voluit` van `[telefoon.perronzijde]`; dat scheelt 330 driehoeken. Om onder de 52 miljoen texels te blijven, gaan het reliëf van het keperverband en de kleur van de keien op de telefoon naar 256 beeldpunten.
+- **Onder de perronkap:** `kap_stops` van 4,7 naar 5,5, zodat de gevel en de deuren goed te zien zijn. De kap zelf blijft donker: de gevel eronder is nu van donkere baksteen en kaatst minder licht omhoog.

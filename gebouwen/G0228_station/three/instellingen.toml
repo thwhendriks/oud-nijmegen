@@ -172,7 +172,8 @@ voluit = ["perrongevel", "pleinramen", "penanten", "fries", "sierankers", "hoge_
 # De telefoon krijgt een eigen bak (THREE_TELEFOON=1, naar three/uit_telefoon), met de lichte perronzijde. Uit de volle inklappen
 # tot dezelfde grens gaf kromme kolommen en ramen zonder roeden. Het licht van de hal komt uit de bak voor de computer.
 [telefoon.perronzijde]
-voluit = ["lichtband"]      # anders mist de lichtband boven de luifels zijn glas
+# lichtband: anders mist hij boven de luifels zijn glas. perron: anders is de vloer een egaal vlak zonder klinkers (scheelt 330 driehoeken).
+voluit = ["lichtband", "perron"]
 
 [telefoon.licht]
 samples_indirect = 28       # een kwart: de kaarten gaan daarna naar de halve maat, dus vier texels samen
@@ -225,8 +226,8 @@ afstand_m = 0.003
 # 24-12-2026: van 1,5 naar 1,8. De gaanderijen, schilderingen en affiches zijn donker; gemiddeld viel er een kwart minder licht op de vlakken.
 hal_erbij_stops = 1.8
 # Onder de hoge perronkap, ten opzichte van het plein.
-# 24-12-2026: van 4,1 naar 4,7. De gevel achter het perron heeft nu zijn echte deuren, consoles en donkere steenbanden, en was bijna zwart.
-kap_stops = 4.7
+# 24-12-2026: van 4,1 naar 5,5. De gevel achter het perron heeft nu zijn echte deuren, consoles en donkere steenbanden, en was bijna zwart.
+kap_stops = 5.5
 
 [controle]
 # Grenzen die gereedschap/job.py bewaakt voordat hij een nieuwe versie online zet. Ze gelden voor de lichte
