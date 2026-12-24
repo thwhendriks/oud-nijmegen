@@ -1194,12 +1194,15 @@ daardoor nergens precies.
   op F65730, F65733 en F33161. De ring heeft een schuine binnenrand, en de boog knijpt onder het hart iets in tot op de roos. In de
   zijbeuken ligt de boog 0,1 m lager, boven de ingang 0,15 m hoger. Die laatste hoogten waren in deze taak eerst te ver verlaagd: F33161
   heeft een eigen hoogteschaal en is nu met twee punten van F65729 omgerekend.
-- **Hoek bij de ingang:** de bundel staat 0,12 m dichter bij de voorwand, de console hangt tegen het zichtbare wandvlak (hij zat in de muur)
-  en de muraalboog boven de schildering ligt hoger. Alle hoekbundels hebben nu dezelfde gesneden console.
+- **Hoek bij de ingang:** de bundel staat 0,14 m dichter bij de voorwand, de console hangt tegen het zichtbare wandvlak (hij zat in de muur)
+  en de muraalboog boven de schildering ligt hoger. De steenlagen op de muur van het wapen liggen 0,1 m hoger, gelijk met die van de bundel,
+  en lopen de hoek om in de nis. Alle hoekbundels hebben nu dezelfde gesneden console.
 - **Meetfout hersteld:** een deel van de aflezingen van F65729, F65730 en F65731 was gedaan met camerastanden van vóór deze taak, tot
   13 px ernaast aan de rand van het beeld. De maten bij de ingang en van de bogen zijn opnieuw gemeten met de standen uit `[camera]`.
 - **Hoge vensters aan het plein:** op F65729 en F65733 liggen glas en roeden 0,3 tot 0,4 m lager dan in het model, en de roeden staan er
-  4% dichter op elkaar. Die hoogten komen van de gevel en zijn hier niet gewijzigd. Het past bij de krimp van de afdrukken, zie "Open".
+  4% dichter op elkaar. Die hoogten komen van de gevel en zijn hier niet gewijzigd. Een deel kan
+  de krimp van de afdrukken zijn (zie "Open"). Op de foto is het glas ook 12% smaller, met een bredere, geprofileerde dagkant: het ligt
+  daar vermoedelijk dieper in de muur dan in het model. Dat is nog niet uitgezocht.
 - **Niet gedaan:** de voorwand van het risaliet ligt op 959-3210 en F65729 0,1 m verder naar het plein. Het buitenvlak van de gevel ligt
   op de bladen ook zo veel verder. Dat moet samen met A2.1 (zie B1.1, open vragen).
 - **Open:** de afdrukken uit 1895 zijn zelf in de hoogte ca. 2,2% gekrompen. Alle hoogten kloppen onderling, maar de hal is ca. 2% te

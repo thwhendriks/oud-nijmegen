@@ -270,7 +270,7 @@ def gaanderijen(B, p):
         muren = p.wangen[1] if n > 0 else as_-muur       # de zijwand van het risaliet, of de zuilenmuur
         gew = p.data["gewelf"]
         pijler = midden.wanden[1][0]-gew["bundel_voor_m"] if n > 0 else as_-bundel
-        y0, y1 = sorted((rij-n*(.08 if n > 0 else .10), m["muurpijler_m"]))
+        y0, y1 = sorted((rij-n*(.06 if n > 0 else .10), m["muurpijler_m"]))
         wand_y = p.v if n > 0 else p.achter-wand["perron"]["vlak_m"]
         rand(B, voor, -muren-.08, muren+.08, z, abs(wand_y-voorkant), {**g, **m}|{"rand_m": g["rand_m"]}, (-buiten, -binnen, binnen, buiten),
              [(-muren, .04-pijler), (pijler-.04, muren)])

@@ -439,7 +439,7 @@ def bladconsole(B, vlak, om, y, half, uit, onder, dek):
     hoog = [Vector((vlak+om*x, y+u, plaat)) for x, u in ((0, -b), (d, -b), (d, b), (0, b))]
     B.vlak("snijwerk", laag[::om])
     for i, kant in enumerate(((0, -1, 0), (om, 0, 0), (0, 1, 0))):
-        loofwerk(B, (laag[i], laag[i+1], hoog[i+1], hoog[i]), kant, .024 if i == 1 else .016, n)
+        loofwerk(B, (laag[i], laag[i+1], hoog[i+1], hoog[i]), kant, .036 if i == 1 else .024, n)
 
 
 def wandbundel(B, p, vlak, y, om):
@@ -464,17 +464,18 @@ def wandbundel(B, p, vlak, y, om):
         B.vlak("snijwerk", [a[q-1], a[q], b[q], b[q-1]][::om])
 
 
-def hoekbundel(B, p, vlak, om, y, kant, uit, terug, console, lagen, wand=0, schuin=None):
+def hoekbundel(B, p, vlak, om, y, kant, uit, terug, console, lagen, wand=0, zij=None):
     """Bundel in een hoek: de middelste pijler loopt door tot op de gaanderij, ernaast staat een zijpijler op een console.
 
     lagen = hoogten van de middelste pijler vanaf de gaanderij en van de zijpijler vanaf de console.
     wand = zoveel ligt het zichtbare wandvlak voor het vlak: daar zit de console tegenaan.
+    zij = afstand van de zijpijler tot de middelste en zijn breedte, als die afwijken.
     """
     g, z = p.data["gewelf"], p.z
-    smal, schuin = g["zijpijler_m"], schuin or g["schuin_m"]
+    schuin, (opzij, smal) = g["schuin_m"], zij or (g["bundel_opzij_m"], g["zijpijler_m"])
     onder, dek, zijkop = console
     pijler(B, vlak, om, y, g["pijler_m"], uit, [z+h for h in (p.data["peilen"]["gaanderij_m"], *lagen[0])], schuin, voet=False)
-    naast, d = y+kant*g["bundel_opzij_m"], uit-terug
+    naast, d = y+kant*opzij, uit-terug
     pijler(B, vlak, om, naast, smal, d, [z+h for h in (dek, *lagen[1], zijkop)], schuin, (kant < 0, kant > 0))
     bladconsole(B, vlak+om*wand, om, naast, smal/2+.025, d-wand, z+onder, z+dek)
 
@@ -522,7 +523,7 @@ def gewelf(B, p):
     # De hoeken bij de ingang: een pijler onder de schildrib en een op een console (F65729).
     for (rib_x, vlak), om in zip(midden.wanden, (1, -1)):
         hoekbundel(B, p, vlak, om, midden.rijen[0], 1, abs(rib_x-vlak)+g["bundel_voor_m"], g["terug_m"][0],
-                   g["ingangsbundel_m"], g["ingangspijler_m"], abs(vlak)-p.wangen[1], g["ingang_schuin_m"])
+                   g["ingangsbundel_m"], g["ingangspijler_m"], abs(vlak)-p.wangen[1], g["ingang_zijpijler_m"])
 
 
 def eindveld(B, p, beuk):

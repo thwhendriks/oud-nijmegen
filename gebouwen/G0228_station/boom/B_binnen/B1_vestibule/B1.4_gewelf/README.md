@@ -36,7 +36,7 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Indeling | 6 kolommen, 4 rijen, middenbeuk een halve rij langer tot de ingang (y -1,36) | 959-3211; bij de ingang F65729 | A; B |
+| Indeling | 6 kolommen, 4 rijen, middenbeuk een halve rij langer tot de ingang (y -1,38) | 959-3211; bij de ingang F65729 | A; B |
 | Diagonale rib | 0,145 m | 959-3211 (17 tot 18 px), F65733 | A |
 | Gordel | 0,263 m, drie staven met smalle groeven: de middelste voorop, de andere schuin op de hoeken | 959-3211 (31 px), F65733 | A |
 | Begin van de gordel | de middelste pijler van de bundel buigt al met de kromme mee, vanaf 8,95 m (zijbeuk) en 9,78 m (middenbeuk); een stenen blok op 9,59-9,88 en 10,54-10,86 m gaat over in de drie staven | F65733, F65731, F65729 | B |
@@ -51,7 +51,7 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 | Aan de pleinwand, zijbeuken | 0,45 m lager dan in het midden | F65733 | B |
 | Aan de perronwand | middenbeuk 0,43 m lager dan in het midden; zijbeuken gelijk gehouden aan de pleinkant | F65731 | B; C |
 | Bundels op de kopwanden | kapiteel 7,325-7,885 m, daarboven dezelfde lagen als bij de zuilen | F65729, F65730 | A |
-| Bundel bij de ingang | console 8,38-8,87 m tegen de zijmuur van het risaliet, pijler tot op de gaanderij, schuine kant 0,085 m | F65729 | B |
+| Bundel bij de ingang | console 8,35-8,86 m tegen de zijmuur van het risaliet, middelste pijler tot op de gaanderij, zijpijler 0,24 m breed | F65729 | B |
 
 De kranten van 1894 noemen een hal van 30 bij 15 bij 15 m. Een kruin op 15,0 m boven de vloer past niet: het dak
 ligt daar lager, en de foto's geven 14,3 m. Vanaf de straat (0,75 m lager) is het wel ongeveer 15 m, maar het kan
