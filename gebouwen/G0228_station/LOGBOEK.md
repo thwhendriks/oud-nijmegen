@@ -3770,3 +3770,28 @@ Stralen langs beide hoeken en 80.000 schuine stralen uit de hal: geen enkele gaa
 - De hoekpenant aan het plein is 0,78 m (noord) en 0,87 m (zuid) breed. F45949 geeft 0,65 m, de bladen 0,56 tot 0,71 m.
 - Dat komt doordat de bijgebouwen in het model ongeveer 0,15 m verder naar achteren staan dan op 959-3203. In de lengte staan ze ongeveer 0,35 m
   (noord) en 0,55 m (zuid) verder van het hoofdgebouw dan op dat blad. Ze zijn niet verschoven: dat raakt ook de kap en hoort bij D1 en D2.
+
+### #192 · F9 Per ornament de scherpste bron (Claude Code, 24-12-2026)
+
+**Gedaan**
+- Alle gebeeldhouwde motieven in de hal, de wachtkamer 3e klasse en aan de gevels op een rij gezet in
+  [F9](boom/F_terugkerend/F9_ornamenten.md), met per motief de scherpste uitsnede en de andere aanzichten.
+- De plek van elk kapiteel en elke sluitsteen is met de gepaste camera's op alle foto's geprojecteerd. Zo kwamen er scherpere plekken boven dan die
+  in het dossier stonden: het kapiteel van de grote zuil is op F65730 ruim anderhalf keer zo groot als op F65731.
+- Nieuwe bron: HUA 152772 (ca. 1945), 155204 en 155205, de gevel na de brand.
+- Het model is niet gewijzigd.
+
+**Gevonden**
+- De zuiltjes onder de luifel zijn van natuursteen; het model maakt ze van hout.
+- De vier sluitstenen van de middenbogen verschillen: bladwerk aan de noordelijke rij, een leeuw en een kop aan de zuidelijke.
+- De kapitelen van de gaanderij en de kapiteeltjes onder de ribben zijn maskers met een open muil.
+- De kraagstenen van het boogjesfries aan het plein zijn kopjes.
+- F65733 kijkt vanaf het perron naar het plein, in de noordelijke zijbeuk. Tot nu toe is hij gelezen als zuidelijke zijbeuk, vanaf het plein. Bij het
+  passen van de camera op beide kanten was de restfout gelijk (mediaan 6 px op 1578 px breed), want de hal is bijna draaisymmetrisch. De
+  onderdelen die per kant verschillen beslisten: sluitsteen, vensterdorpel, doorgang en muur.
+
+**Wat nog niet klopt**
+- De doorgang op de gaanderij aan het plein en de lagere schildrib berusten op de verkeerde kant van F65733. Dat hoort bij B1.3 en B1.4.
+- Voor de zuidelijke sluitsteen aan de noordkant en het kapiteel in de wachtkamer is er geen scherpe bron.
+
+**Volgende stap:** de gebruiker kiest in #192 welke ornamenten opnieuw gemaakt worden; elk krijgt een eigen issue.
