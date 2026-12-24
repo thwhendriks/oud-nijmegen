@@ -1529,7 +1529,7 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
             else:
                 q = p.m["onder_luifel"]
                 x = deur_van(q, st.p((l+r)/2, 0).x)["x_m"]
-                binnenkozijn(B, st, l-ruimte, r+ruimte, z, blad, kroonlijst, q, x, m["lichtvlak_y_m"], p.m["deur_hoogte_m"])
+                binnenkozijn(B, st, l-ruimte, r+ruimte, z, blad, kroonlijst, q, x, m["lichtvlak_y_m"], p.m["latei_m"]-z)
             if kozijn:
                 strip("eiken", l-n, r+n, z+kroonlijst-.05, z+kroonlijst+.004, voor+.02, d, blad)
             raamwerk(B, st, l, r, ruim, z+kroonlijst, (aanzet, top), d, voor, koppen, m, laagkant, .39, True)
@@ -1908,7 +1908,7 @@ def wandwerk(B, p, st, lengte, gaten, naam, nissen=None):
             continue
         if deur:
             perron = st.n.y < -.9
-            h = p.perron["deur_hoogte_m"] if perron else p.m["deur_hoogte_m"]
+            h = p.perron["deur_hoogte_m"] if perron else p.m["latei_m"]-z
             deurhoogte = min(aanzet-voet, h)
             glasdeur(B, st, hart, r-l, z, deurhoogte+voet-z, True)
             if aanzet > voet+deurhoogte+.15:

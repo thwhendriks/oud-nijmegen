@@ -344,7 +344,7 @@ def middenbouw(B, D):
             stappen, zg_, pijl = q["dagkant_m"][soort], q["geboorte_m"], q["boog_m"][soort]
             z0 = vl if soort != "raam" else q["venster"]["rollaag_m"][-1][0]
             o.append(dict(u=a, b=2 * stappen[0][0], z0=z0, z1=zg_, boog=pijl, soort="blind", vulling="weg", dagkant="weg", sier=False))
-            onderopening(B, st, a, soort, aantal, q, stappen, zg_, pijl, banden[1:], vl, m["deur_hoogte_m"])
+            onderopening(B, st, a, soort, aantal, q, stappen, zg_, pijl, banden[1:], vl, m["latei_m"] - vl)
         return o
 
     f = m["fries"]          # de gevels lopen tot de voet van het fries
@@ -395,7 +395,7 @@ def middenbouw(B, D):
     B.kies("middenrisaliet")
     sr = Stelsel((0, -rv, 0), VOOR)
     lagen = penanten.banden(r["speklagen_m"], r["speklaag_hoogte_m"])
-    risalietgevel(B, sr, r, vl, m["deur_hoogte_m"], plint + lagen, m["onder_luifel"])
+    risalietgevel(B, sr, r, vl, m["latei_m"] - vl, plint + lagen, m["onder_luifel"])
     for s in (-1, 1):
         for a in r["penanten"]:
             penanten.arm(B, sr, *sorted(xm + s * x for x in a["x"]), a["uitsteek_m"], a["versnijding_m"],
