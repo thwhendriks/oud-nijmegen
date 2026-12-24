@@ -3910,5 +3910,7 @@ Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gew
   0,04 m met de lagere gevel. Een ondiepere hal verandert dat niet, en verklaart ook het meeste van de rek op de foto's uit 1892.
 - **Halfoto's tellen niet als bewijs** (bijgewerkt, zelfde dag): zij kunnen rek van de afdruk en hoogte van de hal niet uit elkaar houden. De hoogten in de hal blijven als keuze, marge ca. 3%.
 - **GN11218 opnieuw geijkt op breedten: onbeslist.** De controlebreedte week 2,1% af, meer dan de vooraf gestelde 1%. De verlaging rust op de tekeningen en GN8178. Zie 0.1.9.
+- **Toren en hoekgebouwen nagerekend op GN8178 en GN8177** (zelfde dag): traptoren goot 16,8 m (was 17,1), spits 24,1, top 28,2; nok hoekgebouwen 17,7 m (was 17,6); zuidtoren 15,4 en 22,9 m,
+  nu C. F33007 vervalt als bron voor hoogten.
 
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
