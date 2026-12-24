@@ -682,3 +682,4 @@ De buitenkant van de nieuwe bak is alvast ingepakt en bekeken, op computer- en t
 - **Gras aan de rand:** 113 graspollen vonden geen grond om hun licht vandaan te halen, doordat de afstand tot smalle
   driehoeken te groot uitviel. `planten.js` rekent nu de echte afstand tot de rand uit.
 - **Onder de perronkap:** 0,6 stop lichter. De gevel heeft nu zijn echte deuren, consoles en donkere steenbanden en was bijna zwart.
+- **De hal:** 0,3 stop lichter, omdat de donkere gaanderijen en schilderingen het gemiddelde licht met een kwart lieten zakken.
