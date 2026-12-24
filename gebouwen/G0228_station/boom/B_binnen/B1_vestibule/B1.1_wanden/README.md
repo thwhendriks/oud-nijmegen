@@ -138,6 +138,9 @@ in plaats van vanaf het wandvlak.
   | `raam_m`, `deur_m` en `koppen_m` (plein, risaliet en perron); `koppen_m` en `driehoek_m` in `klok` | met de hand verlagen: dit zijn vaste getallen |
   | `banden_m`, `hoge_banden_m` en `banden_m` in `[schilderingen.wang]` | blijven staan: gemeten op foto's, ze horen bij de hal |
 
+- **Zakt de vloer eerder dan de gevel** (issue 206 vóór de ronde met de hoofdmaten), dan raakt de bovenste band aan het plein tijdelijk de nis: de band komt
+  op 11,40 m boven het trottoir en de kruin van de nis ligt nog op 11,47 m. De code laat de band dan boven elke nis weg. Met de lagere gevel ligt de kruin op
+  ca. 10,99 m en loopt de band weer door, zoals op F65733. Berekend, niet gebouwd.
 - **Roeden en banden liggen op de foto bijna gelijk.** Op F65733 liggen de zware roeden op 7,14, 8,015, 8,89 en 9,60 m, en het hart van de banden op dezelfde
   wand (plein) op 7,05, 7,96, 8,865 en 9,63 m. De twee lopen dus niet precies gelijk: het verschil gaat van 9 cm onderaan naar -3 cm bovenaan. Aan het perron
   liggen de vier banden 3 tot 7 cm hoger dan aan het plein.
