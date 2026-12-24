@@ -45,7 +45,7 @@ Werkuitsneden (lokaal, niet in git): `t10_kopwand_links.jpg`, `t10_kopwand_recht
 | Banden | 3,02-3,20 m en 4,42-4,62 m, boven vier smallere naast de nissen | F65729, F65730 | B |
 | Lijst onder de nissen | 6,90-6,975 m, steekt 0,20 m uit | 959-3211, F65729 | A |
 | Nissen | hart y 3,155 / 6,09 / 8,985 / 12,02, breedte 1,53 tot 1,90 m, hoogte 7,13-10,78 m | 959-3211, F65729 | A |
-| Zuiltjes | op de drie zuilenrijen, 0,22 m dik, van 4,63 tot 7,33 m, baksteen en natuursteen om en om | 959-3211, F65729, F65730 | A |
+| Zuiltjes | op de drie zuilenrijen, 0,22 m dik, van 4,63 tot 7,20 m, baksteen en natuursteen om en om | 959-3211, F65729, F65730 | A |
 
 ## Waarnemingen
 
