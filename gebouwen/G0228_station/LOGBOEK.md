@@ -3171,7 +3171,8 @@ De kroonlijst is in alle drie dezelfde.
 donkerbruin. Nu zijn ze alle drie van het donkere hout van de bladen, ook in de webversie van de hal; daar waren ook de bladen roodbruin.
 
 **Gebouwd en gerenderd** (middag van 24-12). De hal bouwt zonder fouten. Naast F65729 zijn de ruiten licht en heeft de kroonlijst dezelfde kap en ribben op
-dezelfde hoogte. Vanaf het plein lichten de ruiten niet op. De webversie en de three.js-kijker zijn nog niet gebouwd.
+dezelfde hoogte. Vanaf het plein lichten de ruiten niet op. Daarna is de hal nog eens gebouwd en gerenderd met het donkere kozijn: kozijn, lijst en bladen
+hebben nu dezelfde kleur. De webversie en de three.js-kijker zijn nog niet gebouwd.
 
 ### #51 · Dakkapel met spitsdakje (Claude Code, 23-12-2026)
 
