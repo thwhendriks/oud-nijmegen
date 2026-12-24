@@ -3052,7 +3052,7 @@ draaien. De twee deuren links van het risaliet staan open zoals in 1935, met in 
 **Standpunt.** `GN11218` staat als camera in `gebouw.toml`, geijkt op de luifel, de gevel en de deuren (rest 0,85 px op een foto van 5317 px breed).
 
 **Tekening en foto.**
-- 959-3210 tekent de deuren naar binnen draaiend. In 1935 draaien ze naar buiten (WA37).
+- 959-3210 tekent de deuren naar binnen draaiend. In 1935 draaien ze naar buiten (WA37). Ze liggen daarbij 0,44 m achter het gevelvlak; het blad tekent 0,53 m.
 - De dorpel onder de lichten boven de zijdeuren ligt op de foto 0,15 tot 0,18 m lager dan op 959-3205 (WA38). Het hout van de deur is daardoor niet hoger;
   de lichten erboven zijn langer.
 - De opening op ±10,2 is op de foto breder dan die op ±13,32. 959-3205 tekent ze bijna even breed.
@@ -3069,8 +3069,8 @@ een glasvlak over de hele nis en de tegelvloer viel samen met de stenen drempel;
 - Dichte deur op schaal onder 959-3205: regels, roeden, panelen en latei liggen op dezelfde hoogte. Plattegrond naast 959-3210.
 - Dicht en open, van buiten en van binnen: geen zichtbare kieren, en de open bladen draaien vrij langs de dagkanten. In de stralentest gaat per dichte deur één
   straal door de naad van 3 mm boven de naald. Pasproef van het interieur geslaagd.
-- Proefbak van de webversie: elk blad en elk bord is een eigen onderdeel, samen 3.852 driehoeken (budget 5.000). De letters staan daar 2 mm voor de plaat;
-  bij een halve millimeter flikkeren ze vanaf ongeveer 30 m. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+- Proefbak van de webversie: elk blad en elk bord is een eigen onderdeel, samen 3.852 driehoeken (budget 5.000). De letters staan daar 2 mm voor de plaat
+  en in het volle model 1 mm; bij een halve millimeter flikkeren ze in de browser vanaf ongeveer 30 m. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 **Buiten de bestanden van het issue.** `bouw.py`, `interieur.py` en `interieur_uitvoer.py`, voor de aansluiting van de hal op de open deuren.
 

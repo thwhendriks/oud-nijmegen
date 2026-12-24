@@ -15,7 +15,7 @@ from .geo import Bouwer, Stelsel, fijn
 STEEN, HOUT, KOZIJN, STAAL, KOPER = "natuursteen", "deur", "kozijn", "gietijzer", "uurkoper"
 WIT, ZWART = "paal_wit", "roet"
 BINNEN = {HOUT: "eiken", KOPER: "messing", STAAL: "ijzer", "glas": "uurglas"}      # dezelfde stoffen in de hal
-LAK, WEBLAK = .0005, .002                       # zo ver liggen de letters voor de plaat; in de browser verder, anders flikkeren ze van een afstand
+LAK, WEBLAK = .001, .002                        # zo ver liggen de letters voor de plaat; in de browser verder, anders flikkeren ze van een afstand
 
 
 # ---------------------------------------------------------------- hulp
