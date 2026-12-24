@@ -27,7 +27,7 @@ bron = "Toelichting beschermd stadsgezicht (RCE); nl.wikipedia.org"
 betrouwbaarheid = "B"
 
 [ligging]
-referentiepunt = "midden van de voorgevel van de middenbouw, op het maaiveld van het Stationsplein (de oorsprong van het model)"
+referentiepunt = "as van de middenbouw, op het maaiveld van het Stationsplein (de oorsprong van het model). Dit was het vlak van de voorgevel; sinds #195 is de middenbouw minder diep en ligt de voorgevel 0,50 m erachter (y 0,496). De perrongevel is op zijn plaats gebleven"
 rd_x_m = 187116.4
 rd_y_m = 428401.1
 rd_midden_gebouw_x_m = 187109
