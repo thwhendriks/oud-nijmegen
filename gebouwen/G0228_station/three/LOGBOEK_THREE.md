@@ -611,7 +611,7 @@ Getest met los gebakken texturen in de site van 23 december. De eerste volle bak
 
 ## 24 december 2026: het nagekeken model van main, en een eigen bak voor de telefoon
 
-De kijker bouwt nu op `main` (cd031a1, na de vier leveringen van de review-agent) in plaats van op de open pull
+De kijker bouwt nu op `main` (20e0d5c: de vier leveringen van de review-agent en de lampen van de perronhal) in plaats van op de open pull
 requests. Verschil met `main` buiten de kijker: de kijkrichting van het grindpad, en twee regels in `materialen.py`
 die de losse stenen nodig hebben.
 
