@@ -341,7 +341,7 @@ def middenbouw(B, D):
                 continue
             q = m["onder_luifel"]
             stappen, zg_, pijl = q["dagkant_m"][soort], q["geboorte_m"], q["boog_m"][soort]
-            z0 = vl if soort == "deur" else q["venster"]["rollaag_m"][-1][0]
+            z0 = vl if soort != "raam" else q["venster"]["rollaag_m"][-1][0]
             o.append(dict(u=a, b=2 * stappen[0][0], z0=z0, z1=zg_, boog=pijl, soort="blind", vulling="weg", dagkant="weg", sier=False))
             onderopening(B, st, a, soort, aantal, q, stappen, zg_, pijl, banden[1:], vl, m["deur_hoogte_m"])
         return o

@@ -28,6 +28,9 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
                 if deel == "perronzijde" and min(q.y for q in punten) > p.diep+.31:
                     continue
                 selectie.vlak(mat, punten)
+        for k, vorm, plek in schil.plaatsen:
+            if ".deurblad_midden" in k:
+                selectie.v.extend((mat, [plek @ q for q in punten]) for mat, punten in schil.vormen[vorm])
         for vlakken in B.delen.values():
             selectie.v.extend(vlakken)
         selectie.knip(0, (.23, 0, 0), (1, 0, 0))
@@ -72,6 +75,7 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
                     continue
             selectie.vlak(mat, punten)
         if entree:
+            verborgen.extend(ob for k, ob in buiten.items() if ".deurblad_midden_2" in k)
             verborgen.append(binnen["betimmering"])
             for mat, punten in B.delen["betimmering"]:
                 if not deuropening(punten):
