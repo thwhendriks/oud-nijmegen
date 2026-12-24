@@ -3982,18 +3982,23 @@ Onderzoek en voorbereiding. Er is nog niet gebouwd of gerenderd. Maten en bronne
 - De eerste uitkomst voor de voet, −7,5 tot −8,4 m naar gelang de gevelhoogte, was een zwakte van de vereffening. Met punten op het plein en de
   luchtfoto van 1936 erbij is het −8,45 m, los van de gevelhoogte.
 
-**Webversie, voorbereid**
-- `plein_grens_m` loopt nu tot X 126 in plaats van X 84,4. De grens snijdt de kuil dan nog op twee plaatsen: langs Y −70,7 (79 m lang) en langs X 126, tot
+**Eerste webversie (`station_web.glb`), voorbereid**
+- `plein_grens_m` geldt alleen voor deze versie en loopt nu tot X 126 in plaats van X 84,4. De grens snijdt de kuil dan nog op twee plaatsen: langs Y −70,7 (79 m lang) en langs X 126, tot
   8,45 m diep. `talud.webwand` sluit die sneden met een wand, alleen in de webopbouw.
 - Het spiegelbeeld onder het plein vervalt boven de kuil (`uitvoer._spiegelgaas`), anders steken gespiegelde bomen daar boven de grond uit.
 - Ongeveer half zoveel struiken als in het volledige model, en een lichter hek. Geteld zonder Blender, binnen de webgrens: hek 1.692 en wand 350 driehoeken, 51 struiken.
-- Het hek is langs de straten doorgetrokken tot het einde van de helling (C), zodat een bezoeker in de kijker er niet af loopt.
+
+**Kijker (three.js), nog niet aangepast**
+- De kijker heeft sinds pull request 216 een eigen rand: `grens_m` in `three/instellingen.toml`, nu X 110. Die snijdt de kuil ook open. De kijkersessie
+  verlegt hem naar ca. X 126; de snede blijft dan open tot ook daar een wand komt, bijvoorbeeld met `talud.webwand` en hun eigen grens.
+- De kijker gebruikt het volledige hek en alle 247 struiken; 90 daarvan staan voorbij X 126.
+- Het hek is langs de straten doorgetrokken tot het einde van de helling (C), zodat een bezoeker daar niet van de rand loopt.
 
 **Te toetsen zodra er gebouwd mag worden**
 - Blijft er geen deksel van keien boven de kuil liggen (`bouw_plein` legt het vlak tot de rand van het model)?
 - Is er vanaf het plein en de brug geen rand of gat te zien, en klopt het spiegelbeeld?
 - Het hek heeft een opening van 2,8 m bij het einde van de gebogen muur, waar op F58064 een lichte strook begint, vermoedelijk een pad. Die blijft open. Of
   er in de kijker een onzichtbare grens komt, beslist de kijkersessie.
-- Voeg eerst `main` in. Meet daarna de grootte van `station_web.glb` en het aantal driehoeken, voor en na; het web moet lichter worden (nu 506.000).
+- `main` met de kijker (pull request 216) is ingevoegd. Meet bij de bouw de grootte van `station_web.glb` en het aantal driehoeken, voor en na; het web moet lichter worden (nu 506.000).
 
 **Volgende stap:** bouwen en toetsen. De keuze voor het talud naar de gasfabriek (mogelijkheid 2) staat in #212.
