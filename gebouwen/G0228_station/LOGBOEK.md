@@ -3958,3 +3958,19 @@ Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Ta
 
 **Keuze van de eigenaar:** de lengte blijft voorlopig 112,9 m; de goot van de middenbouw komt op 12,65 m
 en de rest van de gevel ca. 4% lager. Nok, topgevel, vleugels en diepte worden eerst nagemeten. Uitvoeren gebeurt in een eigen taak; het model is hier niet gewijzigd.
+
+### #212 · Hoe lag het terrein van de bosstrook? (Claude Code, 24-12-2026)
+
+Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was-een-helling).
+
+**Gevonden**
+- De bosstrook was geen vlak terrein, maar een begroeide helling van de pleinrand naar het erf van de gasfabriek: ca. 11 m breed en 7,5 tot 8,5 m hoog.
+  959-3218 tekent hem, F58063, F58064 en 809779 geven de hoogte.
+- De pleinrand ligt in het model in deze hoek 4 tot 5 m te ver naar binnen.
+- Op de rand stond een hek (F58064, F33337).
+
+**Wat niet lukte**
+- AHN helpt niet: het plein is na de oorlog over deze plek gelegd.
+- De pleinrand op F58063 is links niet te meten, daar staan bomen voor.
+
+**Volgende stap:** de eigenaar kiest in #212 tussen alleen 0,65 m lager en een talud naar de gasfabriek (advies). Daarna bouwen.

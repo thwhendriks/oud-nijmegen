@@ -70,6 +70,30 @@ station. De camera is achteraf gepast op 18 punten van het gebouwde plantsoen. H
 16,7 m hoogte, dus voor de middenbouw. De punten wijken gemiddeld 29 px af op een beeld van 5407 px breed,
 dat is circa een halve meter bij de poort.
 
+### De bosstrook was een helling
+
+*24-12-2026, onderzoek voor [#212](https://github.com/thwhendriks/oud-nijmegen/issues/212). Nog niet gebouwd; de eigenaar kiest eerst.* In het
+model is de bosstrook vlak, op +0,09. In werkelijkheid daalde de grond van de pleinrand naar het erf van de gasfabriek.
+
+| Gegeven | Waarde (hoogte ten opzichte van het plein) | Bron | Betr. |
+|---|---|---|---|
+| Vorm | hellingslijnen van de gebogen muur, de erfmuur en de tramloods tot het "Open stads riool" | 959-3218; ook 959-3201 | A |
+| Breedte | 10,5 tot 12 m langs het plein en de erfmuur, ca. 16 m langs het spoor | 959-3218 | A |
+| Bovenkant | berm op +0,15 P (−0,40 m); achter de muur gemeten −0,7 m, marge 0,8 m | 959-3218; F58063, F58064 en de luchtfoto van 1936 | B |
+| Voet, bij het bijgebouwtje van de gasfabriek op X 97, Y −30 | −7,5 m bij de gevelhoogte van nu, −8,4 m bij een 4% lagere gevel (#195); marge 0,5 m | F58064 en 809779, vereffend met F58063 | B |
+| Verloop ertussen | recht aangenomen; een punt op ca. 4,4 m uit de rand ligt op −2,1 m, ca. 1 m boven die lijn, marge 0,9 m | F58063, F58064 | C |
+| Pleinrand | langs X 96,8 Y −4,4; 91,0 −10,4; 87,0 −13,1; 82,3 −16,6; 77,0 −20,3, op ca. 1,5 m na | F58064, F58063, luchtfoto 1936; de noordhoek van de tramloods op 3218 valt erop | B |
+| Hek op de pleinrand | staanders met regels; langs de Spoorstraat staanders met een doorhangende bovenlijn | F58064; F33337 | B |
+
+- In het model ligt de pleinrand daar 4 tot 5 m verder naar binnen. Hij is op 809779 afgelezen, waar de boomkronen eroverheen hangen.
+- De toestand van F58063 is die van 809779 en de luchtfoto van 1936, dus van de jaren dertig.
+- RAN F33337 is een prentbriefkaart van de Spoorstraat die het archief op 1938-1940 zet. De opname kan ouder zijn.
+- Naast de gebogen muur loopt een lichte strook schuin omlaag, vermoedelijk een pad (C).
+- AHN is hier niet bruikbaar: na de oorlog is het plein over deze plek gelegd.
+
+De drie luchtfoto's zijn samen opnieuw vereffend op punten van het gebouw en van de gasfabriek (gemiddelde rest 2,3 px). De camera's in `gebouw.toml` zijn niet
+gewijzigd.
+
 ## Het model nu
 
 Gebouwd in #69: `bouwlib/omgeving/plantsoenen.py`, maten in `gebouw.toml` onder `[omgeving.plantsoenen]`.
