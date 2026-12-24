@@ -5,7 +5,7 @@ rozetten. De diagonale ribben lopen van een bundel naar de rozet op de volgende 
 elkaar kruisen hangt een kleine knop. Langs de wanden sluiten halfronde muraalbogen elk vak af.
 Er loopt geen rib in de lengte door de rozetten. Hoogten in [gewelf] zijn meters boven de vloer.
 """
-from math import cos, hypot, pi, sin, sqrt
+from math import atan2, cos, hypot, pi, sin, sqrt
 from mathutils import Vector
 from .interieur_detail import Steenlaag
 
@@ -72,9 +72,10 @@ class Beuk:
     def diagonaalkap(self, q, van, naar):
         return self.diagonaal(q, van, naar, self.g["steek_m"][1])
 
-    def muraal(self, v, diep, om=0):
-        """Onderkant van de muraalboog op afstand v van de rij, in een vak van diep meter."""
-        geboorte, kruin = self.m["muraal_m"]
+    def muraal(self, v, y0, y1, om=0):
+        """Onderkant van de muraalboog op afstand v van de rij, in het vak van y0 tot y1. Het vak bij de ingang is breder."""
+        geboorte, kruin = self.maat("muraal_m", y0)
+        diep = y1-y0
         half = diep/2-self.g["bundel_opzij_m"]+om
         t = min(1, abs(diep/2-v)/half)
         return geboorte+(kruin-geboorte+om)*sqrt(1-t*t)
@@ -106,7 +107,7 @@ def vak(B, b, y0, y1, zij):
         return wand+(b.kruin-wand)*q
 
     def muraalkap(v):
-        return b.muraal(v, diep, b.g["steek_m"][1])
+        return b.muraal(v, y0, y1, b.g["steek_m"][1])
 
     for rij, om, doel in ((y0, 1, y1), (y1, -1, y0)):
         # Tussen de gordel en de diagonalen, met regels evenwijdig aan de as van de beuk.
@@ -310,7 +311,7 @@ def ribben(B, b):
             # De muraalboog ligt tegen de wand en rust op de zijpijlers van de bundels.
             half = diep/2-g["bundel_opzij_m"]
             m = 12 if B.detail == 1 else 20
-            pad = [(wand, (y0+y1)/2-half*cos(pi*i/m), z+b.muraal(diep/2-half*cos(pi*i/m), diep)) for i in range(m+1)]
+            pad = [(wand, (y0+y1)/2-half*cos(pi*i/m), z+b.muraal(diep/2-half*cos(pi*i/m), y0, y1)) for i in range(m+1)]
             rib(B, pad, (1, 0, 0), enkel, lagen(lengte(pad), .12, *g["muraal_laag_m"], .12), lambda t: s_rib+.04, fijn)
             knop_klein(B, b.kruin-om*breed/2, (y0+y1)/2, z+b.diagonaal(.5, y0, y1), g["kleine_sluitsteen_m"])
     for y in b.rijen:
@@ -408,13 +409,37 @@ def pijler(B, vlak, om, y, breed, uit, hoogten, schuin, kanten=(1, 1), voet=True
         lambda t: uit, 1, (-om, 0, 0), verband(profiel))
 
 
-def halve_kelk(B, vlak, om, y, z, diep, profiel):
-    """Halve omwentelingsvorm tegen het vlak x = vlak: (hoogte, straal), hoogstens diep van de wand af."""
-    n = 8
-    randen = [[Vector((vlak+om*min(r*1.05, diep)*sin(pi*i/n), y-r*cos(pi*i/n), z+h)) for i in range(n+1)] for h, r in profiel]
-    for a, b in zip(randen, randen[1:]):
+def loofwerk(B, hoeken, kant, diep, n):
+    """Gesneden vlak: een rozet in het midden met bladen eromheen, als reliëf op een vierhoek (links onder, rechts onder, rechts boven, links boven)."""
+    a, b, c, d = (Vector(q) for q in hoeken)
+    uit = (b-a).cross(d-a).normalized()
+    if uit.dot(Vector(kant)) < 0:
+        a, b, c, d, uit = b, a, d, c, -uit
+
+    def hoog(u, v):
+        r, w = hypot(u, v), atan2(v, u)
+        if r < .45:
+            f = .35+.65*sqrt(1-(r/.45)**2)*(.75+.25*cos(6*w))
+        else:
+            f = .8*abs(cos(4*w))**.7*max(0, sin(pi*min(1, (r-.45)/.95)))
+        return diep*f*min(1, 7*(1-max(abs(u), abs(v))))
+    net = [[(a.lerp(b, i/n)).lerp(d.lerp(c, i/n), j/n)+uit*hoog(2*i/n-1, 2*j/n-1) for i in range(n+1)] for j in range(n+1)]
+    for p, q in zip(net, net[1:]):
         for i in range(n):
-            B.vlak("snijwerk", [a[i], a[i+1], b[i+1], b[i]][::om])
+            B.vlak("snijwerk", [p[i], p[i+1], q[i+1], q[i]])
+
+
+def bladconsole(B, vlak, om, y, half, uit, onder, dek):
+    """Console onder een zijpijler: een smalle dekplaat op een gesneden blok dat naar onderen terugloopt naar de muur (F65730, F65729, F65731)."""
+    plaat = dek-.03
+    B.doos("steen", vlak, y-half-.008, plaat, vlak+om*(uit+.014), y+half+.008, dek)
+    n = 1 if B.detail == 1 else 14
+    b, d, w, e = half-.012, uit-.012, half*.88, uit*.62     # halve breedte en diepte, boven en onder
+    laag = [Vector((vlak+om*x, y+u, onder)) for x, u in ((0, -w), (e, -w), (e, w), (0, w))]
+    hoog = [Vector((vlak+om*x, y+u, plaat)) for x, u in ((0, -b), (d, -b), (d, b), (0, b))]
+    B.vlak("snijwerk", laag[::om])
+    for i, kant in enumerate(((0, -1, 0), (om, 0, 0), (0, 1, 0))):
+        loofwerk(B, (laag[i], laag[i+1], hoog[i+1], hoog[i]), kant, .024 if i == 1 else .016, n)
 
 
 def wandbundel(B, p, vlak, y, om):
@@ -439,31 +464,19 @@ def wandbundel(B, p, vlak, y, om):
         B.vlak("snijwerk", [a[q-1], a[q], b[q], b[q-1]][::om])
 
 
-def hoekbundel(B, p, vlak, om, y, kant, uit, terug, console, lagen, blad=True):
+def hoekbundel(B, p, vlak, om, y, kant, uit, terug, console, lagen, wand=0, schuin=None):
     """Bundel in een hoek: de middelste pijler loopt door tot op de gaanderij, ernaast staat een zijpijler op een console.
 
     lagen = hoogten van de middelste pijler vanaf de gaanderij en van de zijpijler vanaf de console.
-    blad = console als een vierkant blok met een blad tegen de voorkant (F65731), anders een kelk (F65729).
+    wand = zoveel ligt het zichtbare wandvlak voor het vlak: daar zit de console tegenaan.
     """
     g, z = p.data["gewelf"], p.z
-    smal, schuin = g["zijpijler_m"], g["schuin_m"]
+    smal, schuin = g["zijpijler_m"], schuin or g["schuin_m"]
     onder, dek, zijkop = console
     pijler(B, vlak, om, y, g["pijler_m"], uit, [z+h for h in (p.data["peilen"]["gaanderij_m"], *lagen[0])], schuin, voet=False)
     naast, d = y+kant*g["bundel_opzij_m"], uit-terug
     pijler(B, vlak, om, naast, smal, d, [z+h for h in (dek, *lagen[1], zijkop)], schuin, (kant < 0, kant > 0))
-    if blad:
-        w = smal/2+.015
-        B.doos("snijwerk", vlak, naast-w, z+onder, vlak+om*d, naast+w, z+dek-.025)
-        B.doos("snijwerk", vlak, naast-w-.006, z+dek-.025, vlak+om*(d+.012), naast+w+.006, z+dek)
-        voor, h = vlak+om*d, dek-.025-onder
-        punten = [(u, z+onder+t*h) for u, t in ((0, .06), (.065, .3), (.09, .6), (.05, .86), (0, .92), (-.05, .86), (-.09, .6), (-.065, .3))]
-        top_ = (voor+om*.03, naast, z+onder+h*.5)
-        for (u, a), (v, b) in zip(punten, punten[1:]+punten[:1]):
-            B.vlak("snijwerk", [(voor, naast+u, a), (voor, naast+v, b), top_][::om])
-        return
-    w, h, d = smal/2+.02, dek-onder, d+.02
-    B.doos("snijwerk", vlak, naast-w, z+dek-.06, vlak+om*d, naast+w, z+dek)
-    halve_kelk(B, vlak, om, naast, z, d, ((onder, .03), (onder+.12*h, .07), (onder+.3*h, .06), (onder+.7*h, w), (dek-.06, w)))
+    bladconsole(B, vlak+om*wand, om, naast, smal/2+.025, d-wand, z+onder, z+dek)
 
 
 def beuken(p):
@@ -509,7 +522,7 @@ def gewelf(B, p):
     # De hoeken bij de ingang: een pijler onder de schildrib en een op een console (F65729).
     for (rib_x, vlak), om in zip(midden.wanden, (1, -1)):
         hoekbundel(B, p, vlak, om, midden.rijen[0], 1, abs(rib_x-vlak)+g["bundel_voor_m"], g["terug_m"][0],
-                   g["ingangsbundel_m"], g["ingangspijler_m"], False)
+                   g["ingangsbundel_m"], g["ingangspijler_m"], abs(vlak)-p.wangen[1], g["ingang_schuin_m"])
 
 
 def eindveld(B, p, beuk):

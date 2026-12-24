@@ -1190,6 +1190,16 @@ daardoor nergens precies.
   De middelste pijler buigt met de gordel mee en gaat in een stenen blok over in drie staven met smalle groeven, de buitenste schuin op de hoek.
   De gordels zijn onderaan tot 0,1 m verschoven en de staande voegen lopen door in de pijlers. De knoppen onder de diagonalen hebben een
   achtkante kraag en een geribde bol, en zijn van onderen dicht.
+- **Bogen van de gaanderijen:** de muur op de zuiltjes is 0,21 m dik en niet 0,27 m. Dat volgt uit de voor- en achterrand van drie bogen
+  op F65730, F65733 en F33161. De ring heeft een schuine binnenrand, en de boog knijpt onder het hart iets in tot op de roos. In de
+  zijbeuken ligt de boog 0,1 m lager, boven de ingang 0,15 m hoger. Die laatste hoogten waren in deze taak eerst te ver verlaagd: F33161
+  heeft een eigen hoogteschaal en is nu met twee punten van F65729 omgerekend.
+- **Hoek bij de ingang:** de bundel staat 0,12 m dichter bij de voorwand, de console hangt tegen het zichtbare wandvlak (hij zat in de muur)
+  en de muraalboog boven de schildering ligt hoger. Alle hoekbundels hebben nu dezelfde gesneden console.
+- **Meetfout hersteld:** een deel van de aflezingen van F65729, F65730 en F65731 was gedaan met camerastanden van vóór deze taak, tot
+  13 px ernaast aan de rand van het beeld. De maten bij de ingang en van de bogen zijn opnieuw gemeten met de standen uit `[camera]`.
+- **Hoge vensters aan het plein:** op F65729 en F65733 liggen glas en roeden 0,3 tot 0,4 m lager dan in het model, en de roeden staan er
+  4% dichter op elkaar. Die hoogten komen van de gevel en zijn hier niet gewijzigd. Het past bij de krimp van de afdrukken, zie "Open".
 - **Niet gedaan:** de voorwand van het risaliet ligt op 959-3210 en F65729 0,1 m verder naar het plein. Het buitenvlak van de gevel ligt
   op de bladen ook zo veel verder. Dat moet samen met A2.1 (zie B1.1, open vragen).
 - **Open:** de afdrukken uit 1895 zijn zelf in de hoogte ca. 2,2% gekrompen. Alle hoogten kloppen onderling, maar de hal is ca. 2% te

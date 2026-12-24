@@ -2,7 +2,7 @@
 
 Alle maten staan in [gaanderij] van interieur.toml. Plaatsen zijn modelassen, hoogten zijn boven de vloer.
 """
-from math import asin, cos, pi, radians, sin
+from math import asin, cos, degrees, pi, radians, sin
 import bpy
 from mathutils import Matrix, Vector
 from . import geo
@@ -123,10 +123,27 @@ def vak(B, st, z, u0, u1, m, boven, g, fijn):
     links = [(hart+u, h) for u, h in links]
     rechts = [(2*hart-u, h) for u, h in links[::-1]]
     boog = boogdeel(hart, hart_h, r, -90, 90, n)
-    contour = links+[(hart-r, hart_h)]
-    dagkant(B, st, "steen", contour, -t, t)
-    dagkant(B, st, "steen", boog, -t, t+.03)
-    dagkant(B, st, "steen", [(hart+r, hart_h)]+rechts, -t, t)
+    # Onder het hart loopt de cirkel door tot op de roos: de boog knijpt daar iets in (F33161, F65733).
+    voet = hoog+.09
+    krap = 90+degrees(asin((hart_h-voet)/r))
+    for s, lijn in ((-1, links), (1, rechts)):
+        staart = [(hart+s*abs(u-hart), h) for u, h in boogdeel(hart, hart_h, r, 90, krap, 4 if fijn else 1)]      # van het hart omlaag
+        rand = [(hart+s*r, h) for _, h in staart]
+        dagkant(B, st, "steen", lijn+staart[::-1] if s < 0 else staart+lijn, -t, t)
+        for (a, b), (c, d) in zip(zip(rand, staart), zip(rand[1:], staart[1:])):
+            for diep, om in ((t, s), (-t, -s)):
+                naar(B, "steen", [st.p(*q, diep) for q in ((a, b, d, c) if a != b else (a, d, c))], st.n*diep)
+    # De binnenrand van de ring is schuin afgewerkt; wat er van de dagkant te zien blijft is 0,16 m diep.
+    vel, af = ((.045, .045), (.014, .018)) if fijn else ((.045, .045), None)
+    trede = [(0, t-vel[1]), *([(af[0], t-vel[1]+af[1])] if af else []), (vel[0], t+.03)]
+    dagkant(B, st, "steen", boog, -t, trede[0][1])
+    lijnen = [[st.p(*q, d) for q in boogdeel(hart, hart_h, r+e, -90, 90, n)] for e, d in trede]
+    for p, q in zip(lijnen, lijnen[1:]):
+        for i in range(n):
+            B.vlak("steen", [q[i], p[i], p[i+1], q[i+1]])
+    for s in (-1, 1):
+        # Het randje van de muur dat onder de schuine kant overblijft.
+        naar(B, "steen", [st.p(hart+s*(r+e), hart_h, min(d, t)) for e, d in trede]+[st.p(hart+s*r, hart_h, t)], Vector((0, 0, 1)))
     # Natuursteen tot de voeg, daarboven pleister rond de ring.
     vast = lambda h: (lambda u: h)
     for lijn in ([(u0, dek)]+links, rechts+[(u1, dek)]):
@@ -135,32 +152,39 @@ def vak(B, st, z, u0, u1, m, boven, g, fijn):
     for a, b in ((hart-r-band, hart-r), (hart+r, hart+r+band)):
         velden(B, st, "steen", [(a, zone), (b, zone)], vast(hart_h), t)
     velden(B, st, "kalk", [(u0, zone), (hart-r-band, zone), *ring, (hart+r+band, zone), (u1, zone)], boven, t)
-    for (p, q), (v, w) in zip(zip(boog, boog[1:]), zip(ring, ring[1:])):
-        B.vlak("steen", [st.p(*p, t+.03), st.p(*q, t+.03), st.p(*w, t+.03), st.p(*v, t+.03)])
+    voorrand = boogdeel(hart, hart_h, r+vel[0], -90, 90, n)
+    for (p, q), (v, w), (a, b) in zip(zip(boog, boog[1:]), zip(ring, ring[1:]), zip(voorrand, voorrand[1:])):
+        B.vlak("steen", [st.p(*a, t+.03), st.p(*b, t+.03), st.p(*w, t+.03), st.p(*v, t+.03)])
         B.vlak("steen", [st.p(*v, t), st.p(*v, t+.03), st.p(*w, t+.03), st.p(*w, t)])
         B.vlak("steen", [st.p(*q, -t), st.p(*p, -t), st.p(*v, -t), st.p(*w, -t)])
-    for a, b in ((hart-r-band, hart-r), (hart+r, hart+r+band)):      # onderkant van de uitstekende ring
+    for a, b in ((hart-r-band, hart-r-vel[0]), (hart+r+vel[0], hart+r+band)):      # onderkant van de uitstekende ring
         B.vlak("steen", [st.p(a, hart_h, t), st.p(b, hart_h, t), st.p(b, hart_h, t+.03), st.p(a, hart_h, t+.03)])
     if fijn:
         # De kraal op de binnenrand van de ring.
-        buis(B, "steen", [st.p(*q, t+.03) for q in boogdeel(hart, hart_h, r+.055, -91, 91, n)], .012, 6)
+        buis(B, "steen", [st.p(*q, t+.03) for q in boogdeel(hart, hart_h, r+vel[0]+.012, -91, 91, n)], .012, 6)
     for graden in sorted({s*q for q in m["blokken"] for s in (-1, 1)}):
         w = 180/pi*.115/(r+band)
-        a, b = (boogdeel(hart, hart_h, q, graden-w, graden+w, 1) for q in (r+.06, r+band+uit))
+        a, b = (boogdeel(hart, hart_h, q, graden-w, graden+w, 1) for q in (r+.07, r+band+uit))
         plat = [a[0], a[1], b[1], b[0]]
         B.hex("steen", [st.p(*q, t) for q in plat], [st.p(*q, t+.05) for q in plat], rug=False)
     for s in (-1, 1):
         # Waar schouder en boog elkaar raken een kraagsteen met een roos op het eind, naar het midden van de boog (F65733, F65730).
-        a, b = sorted((hart+s*(r+.02), hart+s*(r-.10)))
-        h0, h1 = hoog-.09, hoog+.15
-        B.sdoos(st, "snijwerk", a, b, h0, h1, -t-.02, t+.03, rug=True)
-        if fijn:
-            a, b = sorted((hart+s*(r+.02), hart+s*(r-.16)))
-            B.sdoos(st, "snijwerk", a, b, h1, h1+.035, -t-.04, t+.05, rug=True)
+        h0, h1 = hoog-.09, hoog+.09
+        if not fijn:
+            a, b = sorted((hart+s*(r+.02), hart+s*(r-.10)))
+            B.sdoos(st, "snijwerk", a, b, h0, h1, -t-.02, t+.03, rug=True)
+        else:
+            # Een blok dat bovenaan schuin tegen de voet van de boog oploopt, met de roos op de kop.
+            blok = [(hart+s*(r-q), h) for q, h in ((-.02, h0), (.06, h0), (.085, h0+.03), (.085, h1-.03), (.05, h1), (-.02, h1+.09))]
+            for diep in (-t-.02, t+.03):
+                naar(B, "snijwerk", [st.p(*q, diep) for q in blok], st.n*diep)
+            for q, w in zip(blok, blok[1:]+blok[:1]):
+                midden = st.p((q[0]+w[0])/2-hart-s*(r-.03), (q[1]+w[1])/2-h0-.09, 0)-st.p(0, 0, 0)
+                naar(B, "snijwerk", [st.p(*q, -t-.02), st.p(*w, -t-.02), st.p(*w, t+.03), st.p(*q, t+.03)], midden)
             m_ = st.p(hart+s*(r-.10), (h0+h1)/2, .005)
-            knop(B, *m_, .055, .125, .118, 14)
+            knop(B, *m_, .055, .105, .098, 14)
             for w in range(6):
-                c, d = .068*cos(w*pi/3), .068*sin(w*pi/3)
+                c, d = .058*cos(w*pi/3), .058*sin(w*pi/3)
                 knop(B, *(m_-st.u*s*.045+st.n*c+Vector((0, 0, d))), .030, .038, .038, 8)
             knop(B, *(m_-st.u*s*.055), .034, .034, .034, 8)
 
@@ -246,7 +270,7 @@ def gaanderijen(B, p):
         muren = p.wangen[1] if n > 0 else as_-muur       # de zijwand van het risaliet, of de zuilenmuur
         gew = p.data["gewelf"]
         pijler = midden.wanden[1][0]-gew["bundel_voor_m"] if n > 0 else as_-bundel
-        y0, y1 = sorted((rij-n*.10, m["muurpijler_m"]))
+        y0, y1 = sorted((rij-n*(.08 if n > 0 else .10), m["muurpijler_m"]))
         wand_y = p.v if n > 0 else p.achter-wand["perron"]["vlak_m"]
         rand(B, voor, -muren-.08, muren+.08, z, abs(wand_y-voorkant), {**g, **m}|{"rand_m": g["rand_m"]}, (-buiten, -binnen, binnen, buiten),
              [(-muren, .04-pijler), (pijler-.04, muren)])
