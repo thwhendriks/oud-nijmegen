@@ -1067,8 +1067,9 @@ beugels_m = [2.885, 1.565]
 # Eén scherm over beide assen, uit een platte kast op de lisenen onder de boogvelden. De kast: GN8178 en GN285, A. arm_m: hoogte van het
 # scharnier (F33007, B). zak_m (doorzakken tussen de naden): C. stand: "open" of "op" (opgetrokken, zoals op GN8178 en GN285).
 # doek: "1935" of "1930". Het waren twee doeken: de luchtfoto uit het peiljaar toont een ander woordbeeld dan F33007.
+# De gebruiker koos op 24-12-2026 voor opgetrokken, voor nu.
 [bouwdeel.kapsalon.scherm]
-stand = "open"
+stand = "op"
 doek = "1935"
 kast_u_m = [-21.14, -15.87]
 kast_z_m = [5.45, 5.55]

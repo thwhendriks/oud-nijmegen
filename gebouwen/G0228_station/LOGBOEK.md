@@ -3805,7 +3805,7 @@ In de laatste twee assen van de linkervleugel zat sinds 1926 een kapper. De buit
 |---|---|---|---|
 | Venster as 8 | als de andere vensters | ruiten 1,50 m breed, lichte tussenregel, vitrage boven en onder, witte letters COIF en FEUR | GN8178 |
 | Tussen as 8 en 9 | leeg | gestreepte kapperspaal met bol, aan twee beugels | GN8178, GN8177 |
-| Zonnescherm | los scherm op as 8 | platte kast over beide assen, met één breed scherm en COIFFEUR erop; open, op te trekken met `stand` | kast GN8178 en GN285, scherm HUA 809779 (1935); het doek van F33007 (1930) is te kiezen met `doek` |
+| Zonnescherm | los scherm op as 8 | platte kast over beide assen, met één breed scherm met het woord Coiffeur; opgetrokken (keuze van de gebruiker op 24-12-2026, voor nu), te openen met `stand` | kast GN8178 en GN285, scherm HUA 809779 (1935); het doek van F33007 (1930) is te kiezen met `doek` |
 | Deur as 9 | naar 959-3205 | bredere ruiten, ronde bovenhoeken, vitrage in de buitenste ruiten en het bovenlicht | GN8178, GN8177 |
 | Stoep | treden van 0,15 m, de onderste 0,06 m boven het plein | vier treden met een neus op 0,72 / 0,56 / 0,40 / 0,24 m | GN8178; 959-3205 bevestigt de vorm |
 
@@ -3819,7 +3819,7 @@ oorzaak is niet gevonden. De hoogten van de kapsalon hangen daarom aan de spekla
 **Uitval van het scherm: eerst fout, nu 1,4 m.** Uit F33007 alleen kwam 0,9 m; een smaller doek dichter bij de muur geeft daar hetzelfde beeld. Met
 F33035 erbij, dat van de andere kant kijkt, past alleen ca. 1,4 m.
 
-**Tweede ronde: het doek van 1935.** De eerste versie volgde F33007, dat het archief op 1930 zet. De luchtfoto HUA 809779 (archief: 1935) laat een ander doek zien:
+**Tweede ronde: het doek van 1935** (eigen pull request). Het scherm blijft opgetrokken; dit is het doek dat hangt als je het opent. De eerste versie volgde F33007, dat het archief op 1930 zet. De luchtfoto HUA 809779 (archief: 1935) laat een ander doek zien:
 korter, met een kleiner woord dat hoog begint en eindigt en daartussen laag is. Die foto ligt in het peiljaar en gaat dus voor. De camera is opnieuw geijkt op zes
 ankers en zes dakkapellen van deze vleugel, rest ca. 1 px (0,1 m). De kast, die van GN8178 komt, valt op de luchtfoto vanzelf op zijn plaats. Het doek is
 rechtgezet uit twee scans van dezelfde opname; daarop is ook één naad over de lengte te zien. Het woord is niet te lezen: Coiffeur is een aanname.
