@@ -689,6 +689,18 @@ De buitenkant van de nieuwe bak is alvast ingepakt en bekeken, op computer- en t
 - **Beelden op de pagina:** waren renders van 20 tot 22 december. Vervangen door beelden uit de kijker zelf, uit hetzelfde model.
 - **Nieuw standpunt:** "Naar de tunnel", op het hoofdperron boven aan de helling.
 
+### Klaargezet voor de volgende bak (24 december)
+
+- **Alles in één opdracht:** `three/gereedschap/alles.sh <commit>` bakt computer, telefoon en planten, pakt in en controleert.
+  De uitvoer komt in `three/cache/bak/<commit>/`; de vorige versie blijft staan. Het script publiceert niets.
+- **Verder na een onderbreking:** het licht werd pas bewaard als een hele zone klaar was, na ruim twee uur. Nu komt elke bakgang
+  meteen op schijf (`bouwlib/three_tussen.py`). Dezelfde opdracht nog eens geven is genoeg. Getest met een nagespeelde bak die na elke
+  gang wordt afgebroken: het resultaat is gelijk aan een bak in één keer. In Blender zelf is het nog niet gedraaid.
+- **Perrondeuren op de telefoon:** er bleven losse scherven over, doordat de deuren tot een vijfde inklapten. Ze blijven nu heel
+  (`heel_tot_driehoeken`). Dat kost 15.000 driehoeken; de rest klapt ongeveer 4% verder in, zodat het totaal op 0,62 miljoen blijft (berekend, niet gebakken).
+- **Nog open: kieren tussen steenbanden en metselwerk op de telefoon.** Zelfde oorzaak. Ook die banden heel laten kost een zesde van
+  het ijzerwerk van de kap, en past maar net. Eerst na de bak bekijken.
+
 ### Aandachtspunten voor de volgende proefversie
 
 Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of getest:
@@ -699,6 +711,6 @@ Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of 
 - **Planten buiten de rand:** `three_planten.py` neemt alles uit de renderscène mee. Wat buiten `grens_m` ligt weglaten; van het talud zijn dat 90 van de 247 struiken. Is de rest te veel voor de telefoon, dan past C het aantal aan in `gebouw.toml`.
 - **Pleindeuren (#211):** de vormen "daglicht" horen niet in de kijker en worden nu al overgeslagen. Nakijken welke deuren open en dicht staan.
 - **Licht:** onder de perronkap en in de tunnel is het te donker.
-- **Wapennis:** op `main` (e1694926) stopt `three_scene.bouw` op `schildering_wapen`: de achterwand is sinds 69cd324d (#117) 2 cm breder dan het beeld. Gemeld door thread B. Voorkeur: herstellen in het model; de grens van 1% in `three_beelden.bundel` blijft staan.
-- **Perrondeuren op de telefoon:** missen stukken, en er zitten kieren in de muur ernaast. Gevonden in het onderzoek naar de doorkijk door de ramen (24-12-2026); oorzaak nog niet uitgezocht, vermoedelijk het inklappen van de lichte versie.
+- **Wapennis:** op `main` (e1694926) stopte `three_scene.bouw` op `schildering_wapen`: de achterwand was sinds 69cd324d (#117) 2 cm breder dan het beeld. Hersteld in het model in pull request 217; de grens van 1% in `three_beelden.bundel` blijft staan.
+- **Perrondeuren op de telefoon:** opgelost in de instellingen (zie hierboven), nakijken na de bak.
 - **Lege kamers:** `[weglaten] binnen` laat de wachtkamer 3e klasse en het buffet weg omdat je ze van buiten niet zou zien. Dat klopt niet: ze liggen achter de ramen van het zuidelijke hoekgebouw. Hangt af van de oplossing die Tim kiest.
