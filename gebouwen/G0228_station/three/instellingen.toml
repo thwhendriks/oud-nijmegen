@@ -224,7 +224,8 @@ afstand_m = 0.003
 # Met de kleurkromme van Blender (23-12-2026) worden donkere plekken donkerder; daarom hier 0,7 en onder de kap 0,6 stop erbij.
 hal_erbij_stops = 1.5
 # Onder de hoge perronkap, ten opzichte van het plein.
-kap_stops = 4.1
+# 24-12-2026: van 4,1 naar 4,7. De gevel achter het perron heeft nu zijn echte deuren, consoles en donkere steenbanden, en was bijna zwart.
+kap_stops = 4.7
 
 [controle]
 # Grenzen die gereedschap/job.py bewaakt voordat hij een nieuwe versie online zet. Ze gelden voor de lichte

@@ -669,3 +669,16 @@ kleuren. De volgorde ligt nu vast.
 
 `THREE_ZONE=binnen` bakt alleen de hal, met alles buiten er wel omheen. `gereedschap/voeg_zone.py` voegt het resultaat
 samen met een eerdere volledige bak. Zo hoeft een wijziging in de hal het buitenlicht niet opnieuw te kosten.
+
+### Proefrit met de buitenkant (24 december)
+
+De buitenkant van de nieuwe bak is alvast ingepakt en bekeken, op computer- en telefoonmaat. Vier dingen verbeterd:
+
+- **Textuurgeheugen van de telefoon:** 55 miljoen texels, boven de grens van 52. De gemeten tegelmaat zette de lijst
+  opzij met materialen die op de telefoon klein mogen (`KLEUR_KLEIN`, `RELIEF_VOL` in `pak.mjs`). Nu geldt de kleinste
+  van de twee: 43,7 miljoen, met ruimte voor de affiches en schilderingen van de hal.
+- **Strepen op de stoep:** op de telefoon is een texel van de zonneschaduw 7 cm, en het vlakke plein wierp
+  schaduw op zichzelf. De speling (`normalBias`) groeit nu mee met de texel. Op de computer verandert er niets.
+- **Gras aan de rand:** 113 graspollen vonden geen grond om hun licht vandaan te halen, doordat de afstand tot smalle
+  driehoeken te groot uitviel. `planten.js` rekent nu de echte afstand tot de rand uit.
+- **Onder de perronkap:** 0,6 stop lichter. De gevel heeft nu zijn echte deuren, consoles en donkere steenbanden en was bijna zwart.

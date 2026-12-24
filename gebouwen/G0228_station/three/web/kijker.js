@@ -582,6 +582,8 @@ function pasSchaduwAan(force = false) {
   c.updateProjectionMatrix();
   // in de schaduwkaart mag een blokje zoveel afwijken als een texel groot is (buiten iets minder dan de texel)
   blokken.schaduwFout = Math.min(0.025, maat / zon.shadow.mapSize.x);
+  // en de grond moet een texel hoger meten, anders valt zijn eigen schaduw er in strepen overheen (telefoon: 7 cm per texel)
+  zon.shadow.normalBias = Math.max(0.04, 1.1 * maat / zon.shadow.mapSize.x);
   renderer.shadowMap.needsUpdate = true;
 }
 

@@ -527,6 +527,11 @@ export async function maakPlanten({ d, licht, textuur, U, manifest, grond }) {
 }
 
 // ---------------------------------------------------------------- gras
+function totLijn(x, z, ax, az, bx, bz) {
+  const dx = bx - ax, dz = bz - az, f = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(x - ax - f * dx, z - az - f * dz);
+}
+
 function maakGras(g, st, gedeeld, grond) {
   // Per tegel: waar ligt hij in de lichtkaart van het gras eronder? De lichtkaart loopt over een vlak gelijkmatig door,
   // dus een beginpunt en twee hellingen zijn genoeg.
@@ -552,7 +557,9 @@ function maakGras(g, st, gedeeld, grond) {
     let best = null, af = Infinity;
     for (const d of vak.get(Math.floor(x / CEL) * 100003 + Math.floor(z / CEL)) || []) {
       const s = ((x - d.x0) * (d.z2 - d.z0) - (d.x2 - d.x0) * (z - d.z0)) / d.det, t = ((d.x1 - d.x0) * (z - d.z0) - (x - d.x0) * (d.z1 - d.z0)) / d.det;
-      const buiten = Math.max(0, -s, -t, s + t - 1) * Math.sqrt(Math.abs(d.det)) + 5 * Math.abs(d.y - y);
+      // buiten de driehoek: de afstand in meters tot de dichtstbijzijnde rand
+      const rand = s >= 0 && t >= 0 && s + t <= 1 ? 0 : Math.min(totLijn(x, z, d.x0, d.z0, d.x1, d.z1), totLijn(x, z, d.x1, d.z1, d.x2, d.z2), totLijn(x, z, d.x2, d.z2, d.x0, d.z0));
+      const buiten = rand + 5 * Math.abs(d.y - y);
       if (buiten < af) { af = buiten; best = d; }
     }
     if (!best || af > 1.5) { zonder++; continue; }

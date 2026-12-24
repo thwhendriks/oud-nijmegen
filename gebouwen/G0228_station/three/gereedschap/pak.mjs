@@ -229,7 +229,8 @@ function texturen(alleen = '') {
     if (computer.has(f)) ktx2(pad, join(vol, naam), { lineair, uastc });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
     // veelvoud van vier zijn, en dat wil de blokcompressie niet
-    if (telefoon.has(f)) ktx2(klein, join(licht, naam), { lineair, uastc, maat: maten[f] ?? (w <= 256 ? 0 : lichteMaat(f, w)) });
+    // de gemeten maat maakt een tegel alleen kleiner dan lichteMaat, nooit groter: anders gaat het textuurgeheugen over de grens
+    if (telefoon.has(f)) ktx2(klein, join(licht, naam), { lineair, uastc, maat: w <= 256 ? maten[f] ?? 0 : Math.min(maten[f] ?? Infinity, lichteMaat(f, w)) });
     console.log(`textuur ${f}: ${w} px, ${mb(vol)} / ${mb(licht)} MB`);
   }
   if (alleen) return;
