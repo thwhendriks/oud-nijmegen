@@ -454,7 +454,7 @@ de oude versie blijft staan. Alleen de pagina kostte een minuut. Stoppen tijdens
 - Testen op een echte telefoon. De grenzen in `[controle]` liggen een kwart boven de versie van ronde 4; het zijn
   geen gemeten grenzen van een iPhone.
 
-## Ronde 6 — 2026-12-23, Claude Code
+## Ronde 6, perronzijde — 2026-12-23, Claude Code
 
 Vraag: past de nieuwe perronzijde (#27 tot en met #36) in de kijker?
 
@@ -494,3 +494,223 @@ Beide punten zijn voor de volgende ronde van de kijker. De kolom "vóór" is gem
 - **Ballast en overpad** werden op een staand vlak gebakken. Hun patroon ligt plat, dus kwamen er strepen uit in plaats van stenen.
 - **Schuine gevels.** `detail_uv` volgt buiten nu `materialen._gevelcoord`: op een schuin vlak loopt de steen langs het vlak zelf.
 
+## Ronde 6, lichtlagen en detailniveaus — 2026-12-22 en 23, Claude Code
+
+Vraag van Tim: zo echt mogelijk in de browser, met weer waar je tussen kunt wisselen, en met de technieken van
+moderne games (Nanite, Lumen). Daarna: alle open pull requests samen in één proefversie, naast de bestaande.
+
+### Wat er nieuw is
+
+| onderdeel | hoe het werkt | wat het niet is |
+|---|---|---|
+| Weer (schuif zonnig-bewolkt) | hemellicht en weerkaatst zonlicht zijn apart gebakken; de kijker mengt ze volgens de daglichtformules van de IES | geen licht dat live wordt uitgerekend, zoals Lumen; de zon staat stil |
+| Detailniveaus | grote gazen in blokjes van 128 driehoeken, dichtbij fijn en veraf grof (`niveaus.mjs`, `niveaus.js`) | geen Nanite zelf: de keuze valt op de processor, per blokje |
+| Volle stand | vloer van de hal op 4096 px, zonlaag op volle maat, lucht als UASTC | telefoons houden hun eigen, lichtere maten |
+
+### Problemen die de samenvoeging liet zien
+
+- **Lege lichtkaarten.** De gootlijst van het middenperron is 336 m lang en de perronkappen hebben 17.000 strookjes
+  ijzer; daardoor bleef er voor de rest geen plek op de kaart. Lange stroken worden nu per 40 m gelegd en smal
+  ijzer krijgt het licht per hoekpunt.
+- **Gaten in gewelf en deuren.** De browser tekent alleen de voorkant van een vlak. `bouwlib/three_kanten.py` kijkt
+  vanuit 135 punten in de hal welke vlakken met hun rug naar je toe staan en draait of verdubbelt ze. Stralen door
+  het gewelf: van 760 naar 0; door de deuren naast het portaal: van 6.266 naar 13 (van 420.000).
+- **Donker onder de kap.** De golfplaten kap van 1894 laat veel minder licht door dan de oude vereenvoudigde kap.
+  De kijker went er nu aan, zoals in de hal (`[belichting]` in `instellingen.toml`). De waarden zijn op het oog
+  gekozen, niet gemeten.
+- **Haperen bij het lopen.** De botsproef ging langs alle 229.000 driehoeken: 21 ms per stap in de hal. Met een
+  raster van de muren minder dan 1 ms, met dezelfde uitkomst op 360 stralen.
+- **Telefoon.** 66,7 miljoen texels, boven de grens van 52. Kleiner reliëf voor papier en kleine materialen: 44,7.
+- **Hekken op de telefoon.** Van de wachtrijhekken bleven in de lichte versie alleen de voetjes over: het
+  vereenvoudigen haalt eerst de dunste delen weg. Losse stukjes tot 40 driehoeken blijven nu heel.
+- **Lucht door een kier.** Tussen gewelf en muur zag je op enkele plekken de hemel. Het leien dak heeft in de kijker
+  nu een donkere binnenkant.
+
+### De proefversie van 23 december
+
+Online op `/proef/`, naast de bestaande kijker op `/three/`. Erin: pull requests 126 tot en met 139 en 142 tot en
+met 153. Later binnengekomen en er dus niet in: 154 en hoger.
+
+| | computer | telefoon |
+|---|---|---|
+| driehoeken in beeld, zwaarste standpunt | 887.000 | 379.000 |
+| tijd per beeld op de Mac mini M1 | 10 tot 15 ms | 5 tot 8 ms |
+| textuur | niet begrensd | 51,4 miljoen texels (grens 52) |
+
+De bak duurde 3 uur en 11 minuten, waarvan 2 uur en 50 minuten voor het licht. De telefoonversie is getest in een
+browser op telefoonmaat, niet op een echte telefoon.
+
+### Nog open
+
+- **Zwart grindpad bij bewolkt weer.** Het pad in het plantsoen lag met zijn rug naar boven, dus zonder hemellicht.
+  In de bron hersteld (`plantsoenen.py`); zichtbaar na de volgende bak.
+- **Rand van de wereld.** Vanaf "Van boven" steken in de hoek heesters en een hek over de rand van het plein uit.
+  In de bron hersteld (zie "Het hele plein"); zichtbaar na de volgende bak.
+- **De hal is donker**, vooral het hout van het plaatskaartenbureau. De helderheid is op het oog gekozen.
+
+## 23 december 2026: echte bomen, struiken en gras
+
+Tot nu toe stonden er in de kijker vereenvoudigde bomen; de modellen met losse bladeren en de grassprieten zaten
+alleen in de renderscène van Blender. Ze zijn te groot om als gewone driehoeken te versturen. Daarom gaan ze apart mee.
+
+- **Uitvoer.** `bouw.py -- --three-planten` (`bouwlib/three_planten.py`, ruim twee minuten) leest dezelfde planten als
+  de renderscène. Een blad of spriet wordt 16 bytes: plaats, stand, maat, tint en hoeveel hemel en grond het ziet.
+  `gereedschap/planten.mjs` pakt dat in tot 12,5 MB. Deze uitvoer staat los van het bakken: kopieer `planten.json`,
+  `planten.raw` en `tex/planten_*` naar de uit-map van de bak vóór het inpakken.
+- **Tekenen.** De videokaart maakt elk blad pas bij het tekenen (`web/planten.js`). Verder weg komen er minder en
+  grotere bladeren, zodat de kroon even dicht blijft. Er is een grens aan het aantal driehoeken per beeld. Grassprieten
+  staan tot 26 m om je heen (telefoon 9 m), daarachter neemt de grastextuur het over.
+- **Het hele plein.** De grond van de kijker hield op bij Y -70,7. Het hele middenplantsoen (ongeveer 1.700 m² gazon)
+  had dus geen grond, en bomen en heesters zweefden daar. De grond loopt nu door tot de rand van het model
+  (`[plein]` in `instellingen.toml`). Achter de oude grens krijgt de lichtkaart een derde van de pixels per meter.
+  Daarmee is ook "Rand van de wereld" hierboven bij Nog open opgelost.
+- **Makers.** De plantmodellen zijn van vinish.dev, CC BY 4.0. De pagina noemt ze, met wat eraan veranderd is.
+
+### Naast Blender gelegd
+
+Zes standpunten, zelfde camera en zelfde licht in Blender en in de browser, 18 vakken gemeten. Het verschil per
+kleurkanaal ging van gemiddeld 20,4 naar 4,7 op een schaal van 255; het grootste van 45 naar 11.
+
+- **Kleurkromme.** De renders gebruiken AgX met "Medium High Contrast"; three.js kent alleen AgX zonder die look en
+  tekent ook de basis lichter. De kijker gebruikt nu de kromme van Blender zelf, gemeten op een grijstrap. Dat geldt
+  voor het hele beeld, niet alleen voor de planten. Binnen werd het er donkerder van; de hal kreeg er 0,7 en de
+  perronkap 0,6 stop bij (op het oog).
+- **Bladtextuur ondersteboven.** De iep had het blad van de taxus en andersom, en coniferen waren blokkerig.
+- **Bladeren in hun eigen schaduw.** De plek voor de schaduwtoets schoof langs de normaal, bij een blad dat van de
+  zon af staat dus de verkeerde kant op. Hij schuift nu naar de zon toe.
+- **Te veel hemelglans** maakte blad en gras blauwgrijs. De glans volgt nu het materiaal in Blender.
+
+Snelheid op de Mac mini M1 zonder ander werk op de videokaart: 9 tot 15 ms per beeld in de volle stand. De telefoonstand
+is alleen op telefoonmaat in een browser bekeken, niet op een echte telefoon.
+
+## 24 december 2026: stenen, keien en tegels steen voor steen
+
+De textuur van de baksteen herhaalde zich om de 1,76 m, die van trottoir en keien om de 1,5 tot 1,8 m. Op een lange
+gevel of over het plein zag je dezelfde donkere en lichte stenen in een vast ritme terugkomen. In Blender niet: daar
+is elke steen anders. De kijker legt het metselwerk en de bestrating nu zelf, steen voor steen.
+
+- **Hoe.** De videokaart rekent per plek uit in welke steen hij zit en kiest daar een willekeurige steen uit dezelfde
+  textuur voor, met zijn eigen kleur, reliëf en ruwheid (`LEG_STENEN` in `web/kijker.js`). Er komt geen textuur bij.
+- **Rechte tegel.** Daarvoor moeten de stenen in de textuur precies in het raster liggen. `three_uitvoer.losse_stenen`
+  bakt ze zonder golvende rijen, scheve zijden en ongelijke lengtes. Die voegt de kijker toe, met dezelfde waarden uit
+  `gebouw.toml` en ruis met dezelfde spreiding als die van Blender (0,11). De gemiddelde kleur per soort bleef gelijk
+  (grootste verschil 0,1%).
+- **Waar.** Baksteen, keien, trottoir en de zeven soorten van het hoofdperron, ook het keperverband
+  (`[tegel.losse_stenen]` in `instellingen.toml`). Niet de banden (één rij van lange stukken) en de vloer van de hal
+  (al als één geheel gebakken).
+- **Ver weg** is een steen kleiner dan een pixel en zou los kiezen gaan flikkeren. Daar verschuift de textuur per plek
+  van een paar meter een heel aantal stenen, met een zachte overgang.
+- **Rij langs de tramrails.** De textuur lag een deel van een rij verschoven (glTF telt v vanaf de andere kant), dus de
+  kantrij langs de rail was doormidden gesneden. Die rij bestaat nu uit hele stenen.
+
+Gemeten op zes standpunten, met en zonder, om en om op de Mac mini M1 (er draaiden twee andere bouwen): hoogstens 1,7 ms
+per beeld extra. Flikkeren bij langzaam bewegen: hoogstens 4% meer. Niet gemeten op een echte telefoon. `?stenen=uit` in
+het adres zet het uit.
+
+Getest met los gebakken texturen in de site van 23 december. De eerste volle bak moet het nog bevestigen.
+
+## 24 december 2026: het nagekeken model van main, en een eigen bak voor de telefoon
+
+De kijker bouwt nu op `main` (20e0d5c: de vier leveringen van de review-agent en de lampen van de perronhal) in plaats van op de open pull
+requests. Verschil met `main` buiten de kijker: de kijkrichting van het grindpad, en twee regels in `materialen.py`
+die de losse stenen nodig hebben.
+
+### Perronzijde: voluit op de computer, licht op de telefoon
+
+De volle perronzijde telt ruim vier miljoen driehoeken. Thread C had haar daarom in de kijker door het webmodel
+vervangen (0,2 miljoen). Nu kiest `[perronzijde] voluit` in `instellingen.toml` per bestand van `bouwlib`:
+
+| voluit | licht, zoals in het webmodel |
+|---|---|
+| gevel met fries, ramen en sierankers, kappen, kolommen, lampen, perron, sporen | consoles (1,28 miljoen voor elf stuks), hekken, tunnel, middenperron, keermuren |
+
+Samen 3,3 miljoen driehoeken op de computer; de detailniveaus kiezen per beeld wat er getekend wordt.
+
+Voor de telefoon is alles tot 0,65 miljoen ingeklapt. Uit de volle versie werd dat te weinig per onderdeel: kolommen
+bogen, ramen raakten hun roeden kwijt en bij de tunneltrap stond een zwarte vlag. Een vaste foutmaat in
+plaats van een percentage hielp niet: bij 30 mm afwijking blijft er al meer dan een miljoen over. Daarom krijgt de
+telefoon een eigen bak (`THREE_TELEFOON=1`, naar `three/uit_telefoon`) met de lichte perronzijde. Die neemt het licht
+van de hal over en heeft buiten een kwart van de monsters nodig, want zijn lichtkaarten gaan daarna naar de halve maat.
+
+De verdeling binnen die grens is op beeld gekozen, uit zeven varianten van 0,62 miljoen driehoeken naast het volle model. Bij één
+deel voor alles verdween het ruitwerk van de lichtband. Kreeg alleen het gietijzer meer, dan verdwenen de stijlen van de
+ramen. Nu houden gietijzer (0,28), baksteen en natuursteen (0,42) en de houten leuningen (0,9) hun vorm; het
+snijwerk in de hal levert in (0,2). De lichtband staat ook op de telefoon voluit, want in het webmodel heeft hij geen glas. Wat
+de telefoon wel mist: de krullen in de hekken op het perron, en de scherpe kanten van de kolommen.
+
+Het gebouw wordt in één keer gebouwd, met per bestand de keuze voluit of licht (`three_scene._bouwer`). Eerst ging de perronzijde er
+achteraf uit en kwam de lichte ervoor in de plaats. Dat brak op de stappen die na de bouw nog lopen: die wijzen naar
+nummers van vlakken en naar objecten die er dan niet meer zijn.
+
+### De hal: gaanderijen, affiches en schilderingen
+
+De kijker miste drie delen van de hal die wel op `main` staan: de gaanderijen boven de zuilen (`interieur_gaanderij`),
+de aanplakborden met affiches en dienstregelingen (`interieur_borden`) en de schilderingen met het wapen
+(`interieur_schilderingen`). `three_scene.py` bouwt ze nu mee.
+
+Elk papier, opschrift en schilderij had een eigen beeld. Los gebakken worden dat 45 texturen met elk een eigen tekenopdracht. `three_beelden.bundel`
+legt ze daarom op ware grootte naast elkaar op twee vellen: 36 stukken papier en opschriften op een vel
+van 4096 px (725 px per meter) en negen schilderingen op een vel van 2048 px (244 px per meter). Die indeling dient ook
+voor de lichtkaart. Een beeld dat op twee plekken hangt krijgt twee vakken, want het licht verschilt per plek.
+De telefoon krijgt het papier op 2048 px, zodat de grote letters leesbaar blijven.
+
+### Bewaard licht per onderdeel vergeleken
+
+De telefoon neemt het licht van de hal over van de computer. Dat kan alleen als de vorm gelijk is, en de deuren
+hebben op de telefoon buiten minder detail, dus ook een andere achterkant in de hal. Bij het bewaarde licht staat nu
+per onderdeel een hash van de vorm. Wat afwijkt, wordt opnieuw gebakken; de rest komt uit de cache.
+
+### Twee keer bouwen gaf niet hetzelfde model
+
+Het bewaarde licht werd na een nieuwe bouw nooit herkend. Twee keer hetzelfde bouwen en punt voor punt vergelijken wees op één
+plek: `beelden/klei.py` laste de beelden van de topgevel en het wapenbord in een willekeurige volgorde aan elkaar.
+De vorm was gelijk, maar de volgorde van de punten niet. Bij licht per hoekpunt had dat de verkeerde punten kunnen
+kleuren. De volgorde ligt nu vast.
+
+`THREE_ZONE=binnen` bakt alleen de hal, met alles buiten er wel omheen. `gereedschap/voeg_zone.py` voegt het resultaat
+samen met een eerdere volledige bak. Zo hoeft een wijziging in de hal het buitenlicht niet opnieuw te kosten.
+
+### Proefrit met de buitenkant (24 december)
+
+De buitenkant van de nieuwe bak is alvast ingepakt en bekeken, op computer- en telefoonmaat. Vier dingen verbeterd:
+
+- **Textuurgeheugen van de telefoon:** 55 miljoen texels, boven de grens van 52. De gemeten tegelmaat zette de lijst
+  opzij met materialen die op de telefoon klein mogen (`KLEUR_KLEIN`, `RELIEF_VOL` in `pak.mjs`). Nu geldt de kleinste
+  van de twee: 43,7 miljoen, met ruimte voor de affiches en schilderingen van de hal.
+- **Strepen op de stoep:** op de telefoon is een texel van de zonneschaduw 7 cm, en het vlakke plein wierp
+  schaduw op zichzelf. De speling (`normalBias`) groeit nu mee met de texel. Op de computer verandert er niets.
+- **Gras aan de rand:** 113 graspollen vonden geen grond om hun licht vandaan te halen, doordat de afstand tot smalle
+  driehoeken te groot uitviel. `planten.js` rekent nu de echte afstand tot de rand uit.
+- **Onder de perronkap:** 0,6 stop lichter. De gevel heeft nu zijn echte deuren, consoles en donkere steenbanden en was bijna zwart.
+- **De hal:** 0,3 stop lichter, omdat de donkere gaanderijen en schilderingen het gemiddelde licht met een kwart lieten zakken.
+- **Het perron op de telefoon:** krijgt weer zijn klinkers. In de lichte perronzijde was de vloer één egaal vlak. `perron` staat nu bij `voluit` van `[telefoon.perronzijde]`; dat scheelt 330 driehoeken. Om onder de 52 miljoen texels te blijven, gaan het reliëf van het keperverband en de kleur van de keien op de telefoon naar 256 beeldpunten.
+- **Onder de perronkap:** `kap_stops` van 4,7 naar 5,5, zodat de gevel en de deuren goed te zien zijn. De kap zelf blijft donker: de gevel eronder is nu van donkere baksteen en kaatst minder licht omhoog.
+- **Altijd de nieuwste versie:** Tim zag op `/proef/` nog het oude model onder de nieuwe tekst. De modelbestanden heetten hetzelfde, en een browser mag ze van GitHub Pages tien minuten bewaren. Nu krijgt elk bestand het versienummer van `pak.mjs` mee (`?v=`), haalt een bewaarde pagina zichzelf één keer opnieuw op als er een nieuwere online staat (`versie.txt`), en staat onder het beeld wanneer het geladen model is gebouwd.
+- **Beelden op de pagina:** waren renders van 20 tot 22 december. Vervangen door beelden uit de kijker zelf, uit hetzelfde model.
+- **Nieuw standpunt:** "Naar de tunnel", op het hoofdperron boven aan de helling.
+
+### Klaargezet voor de volgende bak (24 december)
+
+- **Alles in één opdracht:** `three/gereedschap/alles.sh <commit>` bakt computer, telefoon en planten, pakt in en controleert.
+  De uitvoer komt in `three/cache/bak/<commit>/`; de vorige versie blijft staan. Het script publiceert niets.
+- **Verder na een onderbreking:** het licht werd pas bewaard als een hele zone klaar was, na ruim twee uur. Nu komt elke bakgang
+  meteen op schijf (`bouwlib/three_tussen.py`). Dezelfde opdracht nog eens geven is genoeg. Getest met een nagespeelde bak die na elke
+  gang wordt afgebroken: het resultaat is gelijk aan een bak in één keer. In Blender zelf is het nog niet gedraaid.
+- **Perrondeuren op de telefoon:** er bleven losse scherven over, doordat de deuren tot een vijfde inklapten. Ze blijven nu heel
+  (`heel_tot_driehoeken`). Dat kost 15.000 driehoeken; de rest klapt ongeveer 4% verder in, zodat het totaal op 0,62 miljoen blijft (berekend, niet gebakken).
+- **Nog open: kieren tussen steenbanden en metselwerk op de telefoon.** Zelfde oorzaak. Ook die banden heel laten kost een zesde van
+  het ijzerwerk van de kap, en past maar net. Eerst na de bak bekijken.
+
+### Aandachtspunten voor de volgende proefversie
+
+Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of getest:
+
+- **Talud bij het machinegebouw (#212), zodra het op `main` staat:** `[plein] grens_m` rechts van X 110 naar ca. 126. Op die rand de wand `talud.webwand(B, grens)` aanroepen, anders kijk je in de open kuil.
+- **Hek op de rand van het talud:** nakijken of het als muur meetelt. In de opening bij de gebogen muur, tussen (94,9; -1,1) en (96,4; -3,4), een onzichtbare grens, zodat je niet naar een leeg erf loopt.
+- **Gewicht op de telefoon:** hek en struiken van het talud in de lichte uitvoering (hek 1.672 in plaats van 7.748 driehoeken, 51 in plaats van 247 struiken).
+- **Planten buiten de rand:** `three_planten.py` neemt alles uit de renderscène mee. Wat buiten `grens_m` ligt weglaten; van het talud zijn dat 90 van de 247 struiken. Is de rest te veel voor de telefoon, dan past C het aantal aan in `gebouw.toml`.
+- **Pleindeuren (#211):** de vormen "daglicht" horen niet in de kijker en worden nu al overgeslagen. Nakijken welke deuren open en dicht staan.
+- **Licht:** onder de perronkap en in de tunnel is het te donker.
+- **Wapennis:** op `main` (e1694926) stopte `three_scene.bouw` op `schildering_wapen`: de achterwand was sinds 69cd324d (#117) 2 cm breder dan het beeld. Hersteld in het model in pull request 217; de grens van 1% in `three_beelden.bundel` blijft staan.
+- **Perrondeuren op de telefoon:** opgelost in de instellingen (zie hierboven), nakijken na de bak.
+- **Lege kamers:** `[weglaten] binnen` laat de wachtkamer 3e klasse en het buffet weg omdat je ze van buiten niet zou zien. Dat klopt niet: ze liggen achter de ramen van het zuidelijke hoekgebouw. Hangt af van de oplossing die Tim kiest.

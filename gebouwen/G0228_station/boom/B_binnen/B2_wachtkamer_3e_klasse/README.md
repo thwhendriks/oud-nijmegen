@@ -103,13 +103,16 @@ Nog geen. De opsomming bij Foto's is een beschrijving, geen waarneming van een w
 - Code: `bouwlib/interieur.py` (functie `dozen`, de kamer "wachtkamer"; standpunt "F33162") en
   `bouwlib/interieur_inrichting.py` (functie `wachtkamer`).
 - Maten: `interieur.toml` [wachtkamer] en [buffet], met per onderdeel bron, methode en betrouwbaarheid.
+- De vloer ligt op 0,64 m boven het trottoir (`hoogte_vloer_m` van het linkerpaviljoen in `gebouw.toml`, #214; was 0,75 m). Alles wat in dit dossier
+  boven de vloer is gemeten, zakt mee. De vensters horen bij de gevel en blijven staan: ze liggen nu 0,11 m hoger boven de vloer.
 - Klopt met 959-3203 en F33162: zuilen, liggers, balklaag, drie deuren in de perrongevel, deur naar de gang,
   opening met kader, boog en venster, ronde wand met venster, vrije toonbank, lambrisering, bank.
 - Wijkt af:
   - de buffetkast staat 0,43 m achter de wand in plaats van in een nis van 1,74 m diep. Die nis hoort bij B3
     (#76); `controleer()` in `interieur.py` laat nu niets toe voorbij x −47,6;
-  - de drie openingen in de buitenschil liggen tot 0,14 m zuidelijker of noordelijker dan de deuren binnen
-    (schil naar 959-3206, deuren naar F33162 en 959-3203);
+  - de drie openingen in de buitenschil liggen 0,41, 0,57 en 0,69 m zuidelijker dan de deuren binnen (hart buiten op
+    x −50,00, −53,33 en −56,63, binnen op −49,59, −52,76 en −55,94). Het was 0,14 m; sinds #47 volgt de schil de
+    pijlers op F65728 en F45949. Op de renders is daardoor de helft van de ruiten donker. Hangt aan 0.1.9;
   - het standpunt "F33162" in `interieur.py` is nog het oude, geschatte standpunt;
   - de drie vensters in de zuidgevel liggen in de buitenschil tot 0,5 m verder naar het perron dan op 959-3203
     (hoort bij A7.5);

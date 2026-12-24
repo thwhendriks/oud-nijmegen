@@ -3,6 +3,7 @@
 De kleuren zijn interpretaties (alle bronnen zijn zwart-wit); de keuzes en redenen
 staan in gebouw.toml onder [kleuren].
 """
+import json
 import math
 
 import bpy
@@ -126,6 +127,7 @@ def baksteen(naam="baksteen", k1=(0.30, 0.085, 0.05, 1), k2=(0.40, 0.13, 0.075, 
     # de lagen golven een fractie
     uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
     golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 0.4, 2.0), 0.5), 0.014)
+    golf.node.name = "golf"          # de three.js-kijker zet hem op nul en golft zelf (three_uitvoer.losse_stenen)
     v2 = k.n("ShaderNodeCombineXYZ", ins={0: uv.outputs[0], 1: k.math("ADD", uv.outputs[1], golf), 2: 0.0}).outputs[0]
     # de voeg is niet overal even breed
     voegmaat = k.math("ADD", 0.0042, k.math("MULTIPLY", _ruis(k, vec, 2.6, 2.0), 0.0045))
@@ -704,6 +706,7 @@ def steenwerk(naam, s, laag):
     if naam in bpy.data.materials:              # het webmodel bouwt een deel opnieuw
         return bpy.data.materials[naam]
     m, k, b = _basis(naam)
+    m["steen"] = json.dumps(s)                  # voor de three.js-kijker: die legt de stenen zelf (three_uitvoer.losse_stenen)
     M = k.math
     L, H, nat = s["lengte_m"], s.get("rij_m", 0.0), s["nat"]
     ruis = lambda v, schaal, detail=2.0, w=None: k.n("ShaderNodeTexNoise", {"noise_dimensions": "4D" if w is not None else "3D"},
@@ -937,6 +940,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     verf("luifelrand", c("luifelrand", (0.78, 0.713, 0.562)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)
     verf("windveer", c("windveer", (0.26, 0.205, 0.135)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.55)
     effen("doek", c("doek", (0.62, 0.56, 0.42)), 0.9, vuil=0.25)
+    effen("doek_streep", c("doek_streep", (0.5, 0.44, 0.32)), 0.9, vuil=0.25)["zonder_tegel"] = True
     effen("uurkoper", c("uurkoper", (0.31, 0.175, 0.061)), .32, .68, vuil=.24)
     effen("cijferlak", (.275, .036, .015, 1), .32)
     effen("wijzerplaat", (0.02, 0.025, 0.04, 1), 0.3)

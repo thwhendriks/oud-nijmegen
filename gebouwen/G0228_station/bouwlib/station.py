@@ -6,7 +6,7 @@ als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 import math
 from mathutils import Vector
 
-from . import fries, hoekgevel, kammen, kapsalon, middenbouw_dak, noordgevel, penanten, perrongevel, sierankers, vensters
+from . import fries, hoekgevel, kammen, kapsalon, middenbouw_dak, noordgevel, penanten, perronborden, perrongevel, sierankers, vensters
 from .pleinluifel import luifel
 from .pleinramen import halfvenster, onderopening, tweelicht
 from .dakkapel import HOUT, dakkapelletje
@@ -344,7 +344,7 @@ def middenbouw(B, D):
             stappen, zg_, pijl = q["dagkant_m"][soort], q["geboorte_m"], q["boog_m"][soort]
             z0 = vl if soort != "raam" else q["venster"]["rollaag_m"][-1][0]
             o.append(dict(u=a, b=2 * stappen[0][0], z0=z0, z1=zg_, boog=pijl, soort="blind", vulling="weg", dagkant="weg", sier=False))
-            onderopening(B, st, a, soort, aantal, q, stappen, zg_, pijl, banden[1:], vl, m["deur_hoogte_m"])
+            onderopening(B, st, a, soort, aantal, q, stappen, zg_, pijl, banden[1:], vl, m["latei_m"] - vl)
         return o
 
     f = m["fries"]          # de gevels lopen tot de voet van het fries
@@ -395,7 +395,7 @@ def middenbouw(B, D):
     B.kies("middenrisaliet")
     sr = Stelsel((0, -rv, 0), VOOR)
     lagen = penanten.banden(r["speklagen_m"], r["speklaag_hoogte_m"])
-    risalietgevel(B, sr, r, vl, m["deur_hoogte_m"], plint + lagen, m["onder_luifel"])
+    risalietgevel(B, sr, r, vl, m["latei_m"] - vl, plint + lagen, m["onder_luifel"])
     for s in (-1, 1):
         for a in r["penanten"]:
             penanten.arm(B, sr, *sorted(xm + s * x for x in a["x"]), a["uitsteek_m"], a["versnijding_m"],
@@ -576,9 +576,10 @@ def vleugel(B, w, naam, vormen):
             schoorsteen(B, x, yv + dp * 0.5, zn - 0.3, zn + 1.6)
     if B.detail >= 2:
         z = w.get("zonneschermen", {})
-        for k in z.get("assen", []):
+        for i, k in enumerate(z.get("assen", [])):
             vlak_ = sg if k - 1 == gi else veld
-            vensters.markies(B, vlak_, assen[k - 1], typen["begane_grond"]["profiel_m"][1][0] - 0.01, z, z["stand"])
+            maat = {**z, "uit_m": z["uit_m"][i]} if isinstance(z["uit_m"], list) else z         # één uitval, of één per as
+            vensters.markies(B, vlak_, assen[k - 1], typen["begane_grond"]["profiel_m"][1][0] - 0.01, maat, z["stand"])
     kapsalon.bouw(B, st, veld, w)
 
 
@@ -871,6 +872,7 @@ def perronzijde(B, D):
     st = Stelsel((0, ya, 0), ACHTER)   # u = -x
     xa, xb = D["linkerpaviljoen"]["x_links_m"], D["rechterpaviljoen"]["x_rechts_m"]
     laag = perrongevel.bouw(B, D, xa, xb)
+    perronborden.bouw(B, D)
     # Achter de goot van de vleugels houdt de muur op; bij de hoogbouw loopt hij door tot de volgende gevel.
     lv, rv = D["linkervleugel"], D["rechtervleugel"]
     zl, zr = lv["hoogte_goot_achter_m"], rv["hoogte_goot_achter_m"]

@@ -278,7 +278,7 @@ def gaanderijen(B, p):
         for x in (-binnen, binnen):
             penant(B, Stelsel((0, wand_y, 0), (0, n, 0)), x, *m["penant_m"], top,
                    einde if n < 0 else kaplijn(p, midden, rij, abs(x)-m["penant_m"][0]/2),
-                   [(z+a, z+b) for a, b in wand["plein" if n > 0 else "perron"]["hoge_banden_m"]])
+                   [(z+a, z+b) for a, b in wand["risaliet" if n > 0 else "perron"]["hoge_banden_m"]])
             dwarsmuur(B, x, y, wand_y, {**g["dwars"], **m["dwars"]}, wand["bloklijst_m"], z, z+m["boog_m"][0][0],
                       einde if n < 0 else kaplijn(p, midden, rij, abs(x)-g["dwars"]["dik_m"]/2))
         for s in (-1, 1):

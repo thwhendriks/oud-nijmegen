@@ -3,6 +3,9 @@
 # maten en bronnen blijven in gebouw.toml en interieur.toml.
 
 [licht]
+# Zones met lichtlagen: het hemellicht en het weerkaatste zonlicht apart gebakken, zodat de kijker van zonnig
+# naar bewolkt kan schuiven. Kost een tweede bak en een tweede lichtkaart per groep.
+lagen = ["binnen", "buiten"]
 # Lichtkaart: pixels per meter. Het zonlicht komt live in de kijker; in de lichtkaart staat alleen
 # hemellicht en weerkaatst licht (ook van de zon), en dat verloopt zacht.
 lm_px_per_m_buiten = 7.0
@@ -15,6 +18,11 @@ lm_min_px = 64
 # smeedwerk, roeden) krijgen het licht per hoekpunt, wat bij duizenden kleine vlakken scherper is.
 lm_min_opp_m2 = 0.02
 lm_min_breedte_m = 0.05
+# IJzer van de perronkappen: 17.000 strookjes van spanten, gordingen en hangers. Op een kaart gaat bijna alle ruimte
+# naar de marges (5% gevuld bij 2048 px); smaller dan dit krijgt het licht per hoekpunt.
+lm_min_breedte_per_materiaal_m = { gietijzer = 0.2 }
+# De lichte bomen en struiken staan er alleen tot de echte er zijn (bouwlib/three_planten.py): een kleine kaart is genoeg. Het terrein is effen.
+lm_px_per_m_per_materiaal = { loof = 2.0, heester = 2.0, naaldgroen = 2.0, stam = 2.0, noord_loof = 2.0, noord_naald = 2.0, terrein = 2.0, trottoirband = 4.0 }
 # De perronzijde is ruim 280 m lang: rails, gootranden en ijzerwerk zouden elk een eigen kaart van 2048 vragen.
 lm_min_breedte_perron_m = 0.30
 lm_px_per_m_perron = 2.0           # grover dan de pleingevels: ver van het plein, en het zonlicht komt live
@@ -36,6 +44,14 @@ samples_kleur = 4
 vervaag_licht = 0.8
 vervaag_licht_binnen = 1.5
 vervaag_kleur = 2.5
+
+[plein]
+# Het plein, de plantsoenen en de straten tot de rand van het model (gebouw.toml, [omgeving]), zodat het hele
+# middenplantsoen er staat. Links en rechts: tot voorbij de verste bomen. x links, x rechts, y voor, y achter.
+grens_m = [-125.0, 110.0, -182.4, 45.6]
+# Verder van het station dan deze lijn is het licht vlak: daar krijgt de lichtkaart een derde van de pixels per meter.
+ver_vanaf_y_m = -70.7
+ver_deel = 0.33
 
 [cache]
 # Het gebakken licht wordt per zone (hal, buitenkant) bewaard in three/cache/licht (niet in git) en hergebruikt
@@ -60,10 +76,23 @@ lei = [2.0, 1.98]
 lei_spits = [2.0, 1.98]
 luifeldak = [2.08, 1.92]
 dakpan = [1.76, 1.8]
-kassei = [1.52, 1.5]
+# Bestrating ([omgeving.bestrating.steen] in gebouw.toml): een heel aantal stenen en een even aantal rijen
+# (halfsteensverband), zodat het verband over de naad doorloopt. Een bandstuk is 1,45 m.
+kassei = [1.55, 1.6]
 # Golfplaat van de perronkap: twee platen van 0,638 m naast elkaar, dus veertien hele golven (materialen.golfplaat).
 kapdak = [1.276, 1.5]
 trottoir = [1.8, 1.8]
+trottoirband = [2.9, 1.45]
+bandvoet = [2.9, 1.45]
+# Bestrating van het hoofdperron ([bouwdeel.perron.steen] in gebouw.toml). Het keperverband herhaalt zich in beide
+# richtingen om de twee steenlengtes (0,42 m), de andere soorten om een hele steen en twee rijen.
+perron_keper = [1.68, 1.68]
+perron_kei = [1.722, 1.722]
+perron_kei_recht = [1.722, 1.722]
+perron_goot_kei = [1.722, 1.62]
+perron_goot_strek = [1.68, 1.68]
+perron_tegel = [1.98, 1.938]
+perron_rollaag = [1.6, 1.76]
 zink = [1.95, 2.0]
 natuursteen = [1.6, 1.6]
 hardsteen = [1.6, 1.6]
@@ -75,8 +104,29 @@ luifelhout = [1.0, 1.0]
 luifelrand = [1.0, 1.0]
 
 [tegel.coord]
-# Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters) of "patroon" (het verband).
+# Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters), "patroon" (het verband) of "steen" (de laag
+# van de bestrating, die per vak de rijrichting volgt) of "langs" (alleen x: de golfplaat van de perronkap).
 rib = "patroon"
+kapdak = "langs"
+kassei = "steen"
+trottoir = "steen"
+trottoirband = "steen"
+bandvoet = "steen"
+perron_keper = "steen"
+perron_kei = "steen"
+perron_kei_recht = "steen"
+perron_goot_kei = "steen"
+perron_goot_strek = "steen"
+perron_tegel = "steen"
+perron_rollaag = "steen"
+
+[tegel.losse_stenen]
+# Metselwerk en bestrating legt de kijker steen voor steen: op elke plek een willekeurige steen uit de tegel, zodat
+# het patroon niet om de anderhalve meter terugkomt. De maat hierboven moet een heel aantal stenen en een even aantal
+# rijen zijn. De maten en de spreiding van de bestrating komen uit gebouw.toml ([...steen.*]), die van de baksteen uit
+# materialen.baksteen: stenen van 0,22 x 0,0625 m, de even rijen een halve steen verschoven.
+materialen = ["baksteen", "kassei", "trottoir", "perron_*"]
+baksteen = { lengte_m = 0.22, rij_m = 0.0625, even_rijen = true, golf_m = 0.007, golf_schaal = 0.4 }
 
 [uniek]
 # Materialen met een eigen indeling die niet herhaalt: de tegelvloer van de hal met biezen en loopsporen.
@@ -85,46 +135,66 @@ tegel = 160.0
 # De leien van de pleinluifel liggen in rijen op vaste hoogte boven de dakrand (materialen.lei, luifel=...):
 # een herhalende tegel zou de rijen laten verspringen. Op het dak zelf gebakken.
 luifeldak = 120.0
-
-# Onder de perronkappen is het donkerder dan op het plein. De kijker laat het oog daar wennen: zoveel stops lichter, met een overgang
-# van rand_m aan weerszijden van de grens. De vakken volgen de kappen in gebouw.toml.
-[[oog]]
-naam = "hoge kap"
-x_m = [-58.0, 54.5]
-y_m = [15.5, 28.5]
-top_m = 7.0
-stops = 2.4
-rand_m = 1.5
-
-[[oog]]
-naam = "lage kap"
-x_m = [-167.0, 185.0]
-y_m = [26.0, 36.0]
-top_m = 5.0
-stops = 1.4
-rand_m = 1.5
+# De borden, affiches en papieren van het plaatskaartenbureau: de tekst hangt aan een vaste plek in de hal.
+"mededeling_*" = 2000.0
+# De papieren en opschriften op de wanden en de schilderingen in de nissen, elk op één vel (bouwlib/three_beelden.py).
+papier_hal = 900.0
+schildering_hal = 300.0
 
 [glas]
-materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas"]
+materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas", "glas_loket"]
+
+[detail]
+# Detailniveaus per blok (gereedschap/niveaus.mjs en web/niveaus.js), voor groepen met licht per hoekpunt.
+min_driehoeken = 2000     # kleinere groepen gaan heel mee
+blok = 128                # driehoeken per blokje
+fijnste_fout_mm = 0.4     # het fijnste niveau mag zoveel van het model afwijken: haalt overbodige driehoeken weg
+fijnste_fout_licht_mm = 3.0
+fout_px = 1.0             # de kijker tekent zo grof dat de afwijking kleiner blijft dan dit, in pixels van het scherm
+fout_px_licht = 1.5
 
 [inklap_vol]
-# Het beeldhouwwerk van de hal komt twintig (leeuwenkop) en zestien keer (voluut) terug, elk 36.616 en
-# 18.846 driehoeken: meer dan een scherm laat zien. Vooraf vereenvoudigd, ook in de volle versie.
-masker = 0.25
-voluut = 0.35
+# Hier kan beeldhouwwerk vooraf vereenvoudigd worden (naam = deel van de driehoeken). Nu leeg: de leeuwenkoppen
+# (20 x 36.616 driehoeken) en voluten (16 x 18.846) gaan heel mee. pak.mjs maakt er detailniveaus van, en de
+# kijker tekent alleen zo fijn als het scherm laat zien ([detail]).
 
 [weglaten]
 # Ruimtes die vanuit de hal en van buiten niet te zien zijn.
 binnen = ["wachtkamer", "buffet"]
 
+[perronzijde]
+# Helemaal voluit telt de perronzijde ruim vier miljoen driehoeken. Deze bestanden van bouwlib gaan voluit mee, de rest zoals in
+# het webmodel: zelfde maten, zonder klinknagels en beeldhouwwerk. Gemeten op 24-12-2026, in driehoeken erbij: kolommen 423.000,
+# perrongevel 333.000, hoge kap 220.000, lage kap 164.000, sporen 144.000, de rest samen 125.000. Licht blijven de consoles
+# (1,28 miljoen voor elf stuks), de hekken, de tunnel, het middenperron en de keermuren (samen ruim een miljoen).
+voluit = ["perrongevel", "pleinramen", "penanten", "fries", "sierankers", "hoge_kap", "lage_kap", "lichtband", "kolommen", "lampen", "perron", "sporen"]
+
+# De telefoon krijgt een eigen bak (THREE_TELEFOON=1, naar three/uit_telefoon), met de lichte perronzijde. Uit de volle inklappen
+# tot dezelfde grens gaf kromme kolommen en ramen zonder roeden. Het licht van de hal komt uit de bak voor de computer.
+[telefoon.perronzijde]
+# lichtband: anders mist hij boven de luifels zijn glas. perron: anders is de vloer een egaal vlak zonder klinkers (scheelt 330 driehoeken).
+voluit = ["lichtband", "perron"]
+
+[telefoon.licht]
+samples_indirect = 28       # een kwart: de kaarten gaan daarna naar de halve maat, dus vier texels samen
+samples_direct = 12
+
 [licht_versie]
 # De lichte versie voor telefoons: snijwerk en smeedwerk vereenvoudigd, texturen kleiner.
-inklap_vc = 0.35
-inklap_vc_groot = 0.2
+inklap_vc = 0.3
+# Het wapenbord boven de postingang is 1 m groot en telt 104.000 driehoeken: op een telefoon is een tiende ruim genoeg.
+# Gietijzer: bij een tiende verdwijnen het ruitwerk van de lichtband en de spanten. Baksteen, natuursteen en kozijn (ook de leuningen
+# van de hekken): onder een derde verdwijnen de stijlen van de ramen aan het perron. Het snijwerk in de hal levert daarvoor in.
+inklap_vc_per_materiaal = { "wapen_*" = 0.08, gietijzer = 0.28, baksteen = 0.42, natuursteen = 0.42, kozijn = 0.9, snijwerk = 0.2 }
+inklap_vc_groot = 0.1     # van het hele snijwerk; samen met de blokken blijft de telefoon op ongeveer 0,5 miljoen
+# Losse stukken tot zoveel driehoeken blijven heel, anders verdwijnen de stangen van de hekken en blijven de krullen over.
+# Deuren: anders blijven van de perrondeuren losse scherven over (24-12-2026). Alles heel kost 15.000 driehoeken, de rest klapt 4% verder in.
+heel_tot_driehoeken = { ijzer = 40, deur = 100 }
 # Alles samen op hoogstens zoveel driehoeken: is het meer, dan klapt al het snijwerk en smeedwerk naar verhouding verder in,
-# tot hoogstens deze factor. Onder de grens van [controle], want inklappen komt een of twee procent hoger uit dan gevraagd.
+# tot inklap_factor_min; blijft er ruimte over, dan minder ver, tot inklap_factor_max. Onder de grens van [controle], want inklappen komt een of twee procent hoger uit dan gevraagd.
 doel_driehoeken_m = 0.62
 inklap_factor_min = 0.6
+inklap_factor_max = 4.0
 # Tegels zijn hoogstens zo groot, en kleiner zolang het verschil onder tegel_fout blijft (in stappen van 0 tot 255, gemiddeld).
 tegel_px = 512
 tegel_px_min = 64
@@ -138,6 +208,28 @@ spiegel_px = 512
 spiegel_buiten_m = [0.0, -30.0, 1.7]
 spiegel_binnen_m = [0.0, 7.6, 3.0]
 
+[achterkant]
+# De browser tekent alleen de voorkant van een vlak. Deze materialen staan op plekken in de hal met hun rug naar de
+# bezoeker; bouwlib/three_kanten.py draait ze om, of geeft ze een binnenkant als je beide kanten kunt zien.
+binnen = ["gewelfkalk", "kalk", "steen", "kap", "eiken", "eiken_bureau"]
+buiten = ["deur", "kozijn"]
+raster_m = 3.6                       # afstand tussen de punten waar vandaan gekeken wordt
+rand_m = 0.9
+ooghoogten_m = [2.6, 5.0, 9.6]       # op de vloer, halverwege en op de gaanderij
+stralen = 12000                      # per punt, naar alle kanten
+afstand_m = 0.003
+
+[belichting]
+# Hoeveel stops lichter de kijker wordt als je ergens binnenstapt, zoals een oog dat went.
+# De hal: bovenop de stand van de demopagina. De golfplaten kap van 1894 laat minder licht op de perronramen dan de
+# oude vereenvoudigde kap met glas; de vloer van de hal werd daardoor 0,6 en het gewelf 1,0 stop donkerder.
+# Met de kleurkromme van Blender (23-12-2026) worden donkere plekken donkerder; daarom hier 0,7 en onder de kap 0,6 stop erbij.
+# 24-12-2026: van 1,5 naar 1,8. De gaanderijen, schilderingen en affiches zijn donker; gemiddeld viel er een kwart minder licht op de vlakken.
+hal_erbij_stops = 1.8
+# Onder de hoge perronkap, ten opzichte van het plein.
+# 24-12-2026: van 4,1 naar 5,5. De gevel achter het perron heeft nu zijn echte deuren, consoles en donkere steenbanden, en was bijna zwart.
+kap_stops = 5.5
+
 [controle]
 # Grenzen die gereedschap/job.py bewaakt voordat hij een nieuwe versie online zet. Ze gelden voor de lichte
 # versie, die telefoons krijgen: te veel textuurgeheugen laat Safari de pagina afsluiten.
@@ -147,4 +239,5 @@ spiegel_binnen_m = [0.0, 7.6, 3.0]
 licht_texels_m = 52.0        # miljoen texels, met mipmaps; op de telefoon ongeveer 1 byte per texel
 licht_textuur_px = 2048      # langste zijde van een textuur
 licht_driehoeken_m = 0.65
-licht_download_mb = 26.0     # modellen, texturen en spiegelbeelden samen
+# De download heeft geen grens: een groter bestand mag als het beeld er beter van wordt (keuze van Tim, 22-12-2026).
+# De job meldt de grootte wel. Wat de telefoon laat vastlopen is het geheugen, niet de download.

@@ -131,6 +131,47 @@ def _wand(B, st, u0, u1, d, m, top, stijlen):
         _v(B, st, HOUT, u - b / 2, u + b / 2, plint, top, d)
 
 
+def _binnen(B, st, hoek, m, zo, dw, w, d, b, schuin, lang):
+    """De binnenkant van één zijde en de hoek rechts ervan: plafond, achterkanten en een tussenwand naar de schoorsteen.
+
+    Zonder deze vlakken kijkt u dwars door het huisje. Vlakken met u1 vóór u0 zijn naar binnen gekeerd."""
+    vloer, plint, regel = m["vloer_m"], m["hoogte_plint_m"], m["hoogte_tussenregel_m"]
+    dik, half = m["plint_dikte_m"], m["binnenwand_dikte_m"] / 2
+    deur, s, r = m["deur_breedte_m"] / 2, 0.12, m["schoorsteen_m"] / 2
+    zp = zo - 0.01                               # net onder het houten vlak van het overstek
+    in_ = dik * math.tan(math.pi / 8)            # de binnenhoek van de achthoek ligt zoveel korter
+    B.vlak(HOUT, [(0, 0, zp), st.p(w, zp, dw), st.p(-w, zp, dw)])
+    B.vlak(HOUT, [(0, 0, zp), hoek.p(lang, zp, schuin), hoek.p(-lang, zp, schuin)])
+    _bank(B, st, HOUT, -b, b, zp, dw, d - 0.1, onder=True)
+    for vl, u0, u1, dd in ((st, -w + in_, -b, dw), (st, b, w - in_, dw), (hoek, -lang + in_, lang - in_, schuin)):
+        _v(B, vl, HOUT, u1, u0, vloer, plint, dd - dik)
+        _bank(B, vl, HOUT, u0, u1, plint, dd - dik, dd - 0.08)
+        _v(B, vl, HOUT, u1, u0, regel - 0.06, regel + 0.08, dd - 0.1)
+    for vl, u, br, dd in [(st, k * (w - 0.06), 0.12, dw) for k in (-1, 1)] + [(hoek, k * (lang - 0.05), 0.1, schuin) for k in (-1, 1)] \
+            + [(hoek, -lang / 3, 0.08, schuin)]:
+        _v(B, vl, HOUT, u + br / 2, u - br / 2, plint, zp, dd - 0.1)
+    # portaal: deur, borstwering, stijlen, regel en wangen
+    _v(B, st, HOUT, deur, -deur, vloer, regel, d - 0.14)
+    for u0 in (-b, -deur - s, deur, b - s):
+        _v(B, st, HOUT, u0 + s, u0, vloer, zp, d - 0.13)
+    for u0, u1 in ((-b + s, -deur - s), (deur + s, b - s)):
+        _v(B, st, HOUT, u1, u0, vloer, plint, d - 0.12)
+    _v(B, st, HOUT, b, -b, regel - 0.06, regel + 0.08, d - 0.12)
+    for rechts in (False, True):
+        _wang(B, st, HOUT, (b - 0.04) if rechts else (-b + 0.04), vloer, zp, dw - dik, d - 0.12, not rechts)
+    # schoorsteen tot de vloer, en de tussenwand van daar naar de rand van het hoekraam: zo heeft elk vertrek
+    # één hoekraam, en kijkt u niet van het ene hoekraam door het volgende weer naar buiten
+    _v(B, st, "baksteen", -r, r, vloer, zp, r)
+    x, y, _ = hoek.p(lang - 0.05, 0, schuin - 0.09)
+    n = math.hypot(x, y)
+    dx, dy = x / n, y / n
+    for k in (1, -1):
+        van, tot = ((r * dx - k * half * dy, r * dy + k * half * dx), (x - k * half * dy, y + k * half * dx))
+        if k > 0:
+            van, tot = tot, van
+        B.vlak(HOUT, [(*van, vloer), (*tot, vloer), (*tot, zp), (*van, zp)])
+
+
 def _schoorsteen(B, m, zdak):
     """Gemetselde schoorsteen met deksteen, smeedijzeren kroon en windvaan (GN1169-A)."""
     r = m["schoorsteen_m"] / 2
@@ -209,6 +250,7 @@ def tramhuisje(B, m):
         _wand(B, hoek, -lang, lang, schuin, m, zo, [(-lang + 0.05, 0.1), (-lang / 3, 0.08), (lang / 3, 0.08), (lang - 0.05, 0.1)])
         _bank(B, hoek, HOUT, -lang + 0.1, lang - 0.1, vloer + 0.45, schuin, schuin + 0.42)
         _v(B, hoek, HOUT, -lang + 0.1, lang - 0.1, vloer + 0.38, vloer + 0.45, schuin + 0.42)
+        _binnen(B, st, hoek, m, zo, dw, w, d, b, schuin, lang)
         # vrijstaande paal onder de dakhoek
         p = m["paal_m"] * math.sqrt(2)
         x, y, _ = hoek.p(0, 0, p)
