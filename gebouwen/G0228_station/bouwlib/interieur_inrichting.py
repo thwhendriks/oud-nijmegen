@@ -278,20 +278,22 @@ def wachtkamer(B, p):
     wachtbank(B, st, a-v, z, w["bank"])
     toonbank(B, p, z)
 
-    # pleinwand en zuidwand: de lambrisering loopt door tot onder de vensters (C)
-    # de maten van de vensters staan in [venstertype.begane_grond]: halve breedte van het kozijn en de lekdorpel
-    raam = p.w["vensters"]["beneden"]
-    half, dorpel = raam["kozijn_m"], raam["lekdorpel_m"][1]-z
+    # pleinwand en zuidwand: de lambrisering loopt door tot onder de vensters (C). De vensters komen uit de gebouwde
+    # gevel; mist er een, dan ligt het binnenvlak niet achter het glas en is de wand ongemerkt dicht.
+    def vensters(wand, assen):
+        gaten = p.gaten["wachtkamer", wand]
+        if len(gaten) != len(p.w[assen]):
+            raise ValueError(f"Wachtkamer: {len(gaten)} van de {len(p.w[assen])} vensters uit {assen} gevonden")
+        return [(links, rechts, min(h for _, h in rand)-z) for links, rechts, rand, _ in gaten]
     st = Stelsel((r, v, 0), (0, 1, 0))
-    ramen = [(r-x-half, r-x+half, dorpel) for x in p.w["assen_voor_m"]]
+    ramen = vensters(0, "assen_voor_m")
     delen = [0, *sorted(r-l-x+s*pijler for x in k["zuilen_x_m"] for s in (-1, 1)), r-l]
     for u0, u1 in zip(delen[::2], delen[1::2]):
         lambris(B, st, u0, u1, z, lam, 0, ramen)
     for x in k["zuilen_x_m"]:
         muurpijler(B, st, r-l-x, z, w, lam)
     st = Stelsel((l, v, 0), (1, 0, 0))
-    y0 = p.w["y_voorgevel_m"]-v
-    lambris(B, st, 0, a-v, z, lam, 0, [(y0+y-half, y0+y+half, dorpel) for y in p.w["assen_zij_diepte_m"]])
+    lambris(B, st, 0, a-v, z, lam, 0, vensters(3, "assen_zij_diepte_m"))
 
 
 class Ronding:
@@ -2030,8 +2032,8 @@ def wandwerk(B, p, st, lengte, gaten, naam, nissen=None):
 
     if naam == "wachtkamer":
         return
-    if not laag and gaten and not nissen:
-        # Enkel hoog zijraam in de wang van het tochtportaal.
+    if not laag and not nissen:
+        # De wang van het tochtportaal, met hoogstens een hoog zijraam.
         for mat, a, b in (("voet", 0, .18), ("ruitjes", .18, 1.25), ("steen", 1.25, 1.34)):
             B.sdoos(st, mat, 0, lengte, z+a, z+b, -.01, .05)
         return

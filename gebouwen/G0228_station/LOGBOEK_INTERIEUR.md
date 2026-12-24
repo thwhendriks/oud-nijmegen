@@ -1133,3 +1133,29 @@ De voorwand van het risaliet had van binnen geen eigen vorm: de lichten boven he
 - De hoge vensters hebben rondom de hal de zware roeden van buiten, op dezelfde hoogten, en het glas begint boven een vlakke borstwering (F65727, F33161).
 - De wijzerplaat is van binnen gelijk aan die van buiten: losse cirkels, en IIII tot en met VIII met de voet naar de rand (F33161).
 - Maten in `[wandpijlers.risaliet]`, bronnen in `[wandpijlers.verantwoording]`. Zie ook `LOGBOEK.md`, #167.
+
+## 24 december 2026 · Claude (Claude Code) · B2 en B1.5: het interieur past op de nieuwe gevels (opmerking bij pull request 187)
+
+De review-agent bouwde de hal met de nieuwe gevels van A7, A9 en F1 erbij. Het interieur bouwde toen niet meer en de wachtkamer
+verloor haar drie vensters aan het plein. Beide versies van de gevel moeten blijven werken.
+
+- **Vensters van de wachtkamer:** het glas van de nieuwe gevel ligt op y 1,08, 6 cm voorbij het binnenvlak op 1,02. De wand vond
+  daardoor geen openingen. Het binnenvlak ligt nu 0,58 m achter het voorste gevelvlak, op y 1,18, zoals 959-3203 het tekent
+  (`pleinwand_m`). Eerst gold de muurdikte van de hal, 0,42 m.
+- **Lambrisering:** plaats en dorpel van de vensters komen uit de gebouwde gevel en niet meer uit sleutels in `gebouw.toml`. Die
+  sleutels bestaan bij de nieuwe gevels niet meer.
+- **Geen stille fout meer:** vindt de wachtkamer minder vensters dan de gevel er heeft, dan stopt de bouw met een melding.
+- **Zijmuur van het risaliet:** achter de muur ligt een hulpvlak dat met de buitengevel meeschoof, van x 5,18 naar 4,96. Het kwam
+  daardoor vóór de muur (5,045) en vóór de nis van het wapen (4,98) te liggen: het wapen was weg en in de muur zat een naad. Het
+  vlak staat nu vast op 5,18 (`wang_achter_m`).
+- **Tochtportaal:** het stond gerekend vanaf de voorwand en schoof 0,20 m de hal in, omdat het risaliet nu 2,8 m uitsteekt in plaats
+  van 3,0 m. Het staat nu vast op y 0,18, de plaats waar het op F33161, F65731 en F65729 past (B1.8). `zijschot_m` telt daarom
+  vanaf de hallijn. Met de nieuwe voorgevel is het portaal 2,34 m diep; 959-3210 tekent 2,54 m, met het portaal 0,14 m verder de hal in.
+- **Muur boven de zuilen:** de nieuwe zijwand van het risaliet ligt 0,22 m verder naar binnen. De muur stak daar bij het plein en
+  bij het perron 3 cm door naar buiten, tussen z 13,2 en 14,0. Dat stuk ligt boven het gewelf van de zijbeuk en is binnen niet te
+  zien; het stopt nu 5 cm binnen de buitenkant.
+- **Getoetst** met de gevels van nu en met `proef/levering-4` (fbd9c98). Beide bouwen zonder fouten, met 3 en 3 vensters in de
+  wachtkamer. Zuilen, loketten en schilderingen zijn in beide modellen vlak voor vlak gelijk; de andere verschillen zitten bij de
+  vensters en de voorwand. Vanuit zeven punten in de hal zijn 280.000 stralen geschoten om kieren in wanden en gewelf te vinden. Er
+  is er geen. Alleen naast de stijl van het middelste venster komt met de nieuwe gevel een randje van ca. 1 cm van de buitenstijl
+  in beeld; A2.5 maakt dat venster opnieuw.

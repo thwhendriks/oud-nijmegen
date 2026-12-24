@@ -44,6 +44,46 @@ def rondje(m, r, n):
     return [(m[0] + r * math.cos(2 * math.pi * (k + 0.5) / n), m[1] + r * math.sin(2 * math.pi * (k + 0.5) / n)) for k in range(n)]
 
 
+def vereenvoudigd(lijn, maat):
+    """Dezelfde gebroken lijn zonder de punten die minder dan maat van de koorde liggen (Douglas-Peucker)."""
+    (x0, y0), (x1, y1) = lijn[0], lijn[-1]
+    d = math.hypot(x1 - x0, y1 - y0) or 1e-9
+    ver = [abs((x - x0) * (y1 - y0) - (y - y0) * (x1 - x0)) / d for x, y in lijn[1:-1]]
+    if not ver or max(ver) < maat:
+        return [lijn[0], lijn[-1]]
+    i = ver.index(max(ver)) + 1
+    return vereenvoudigd(lijn[:i + 1], maat)[:-1] + vereenvoudigd(lijn[i:], maat)
+
+
+def met_gat(omtrek, hart, r, n=8):
+    """Omtrek met een rond gat erin, via een snede van 0,2 mm vanaf het dichtstbijzijnde hoekpunt."""
+    i = min(range(len(omtrek)), key=lambda k: math.dist(omtrek[k], hart))
+    p = omtrek[i]
+    a0 = math.atan2(p[1] - hart[1], p[0] - hart[0])
+    om = -1 if oppervlak(omtrek) > 0 else 1          # het gat loopt tegen de omtrek in
+    e = 0.0001 / r
+    ring = [a0 + om * (e + (2 * math.pi - 2 * e) * k / n) for k in range(n + 1)]
+    q = omtrek[(i + 1) % len(omtrek)]
+    d = math.dist(p, q)
+    p2 = (p[0] + (q[0] - p[0]) / d * 0.0002, p[1] + (q[1] - p[1]) / d * 0.0002)
+    return omtrek[:i + 1] + [(hart[0] + r * math.cos(a), hart[1] + r * math.sin(a)) for a in ring] + [p2] + omtrek[i + 1:]
+
+
+def knip(om, lijnen):
+    """Deel van een veelhoek waar voor elke (a, b, c) geldt: a x + b y <= c."""
+    for a, b, c in lijnen:
+        f = lambda p: a * p[0] + b * p[1] - c
+        uit = []
+        for p, q in zip(om, om[1:] + om[:1]):
+            if f(p) <= 0:
+                uit.append(p)
+            if f(p) * f(q) < 0:
+                t = f(p) / (f(p) - f(q))
+                uit.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        om = uit
+    return om
+
+
 def t_profiel(breed, dik, lijf, lijf_dik):
     """T van twee hoekstalen: (n, c) met n = 0 aan de buitenkant van de flens. De flens loopt naar de rand toe dun uit:
     dat scheelt een kwart van de driehoeken en is bij 6 mm dik niet te zien."""
@@ -88,13 +128,15 @@ class Kader:
         rand = True if dicht else (lambda p, q: abs(p[1] - q[1]) > 1e-9)
         self.plaat([(a0, b0), (a1, b0), (a1, b1), (a0, b1)], min(c0, c1), max(c0, c1), mat, rand)
 
-    def strip(self, p, q, breed, c0, c1, mat=None, koppen=False, verschuif=0.0):
-        """Platte staaf van p naar q met breedte breed in het vlak (a, b)."""
+    def strip(self, p, q, breed, c0, c1, mat=None, koppen=False, verschuif=0.0, enkel=False):
+        """Platte staaf van p naar q met breedte breed in het vlak (a, b). enkel: zonder dikte, voor het webmodel."""
         d = math.hypot(q[0] - p[0], q[1] - p[1])
         n = (-(q[1] - p[1]) / d, (q[0] - p[0]) / d)
         lo, hi = verschuif - breed / 2, verschuif + breed / 2
         om = [(p[0] + n[0] * lo, p[1] + n[1] * lo), (q[0] + n[0] * lo, q[1] + n[1] * lo),
               (q[0] + n[0] * hi, q[1] + n[1] * hi), (p[0] + n[0] * hi, p[1] + n[1] * hi)]
+        if enkel:
+            return self.vel(om, (c0 + c1) / 2, mat)
         lang = {(0, 1), (2, 3)}
         rand = True if koppen else (lambda r, s: (om.index(r), om.index(s)) in lang)
         self.plaat(om, min(c0, c1), max(c0, c1), mat, rand)
@@ -129,6 +171,19 @@ class Kader:
             self.vlak(ringen[0][::-1], mat)
         if kop1:
             self.vlak(ringen[-1], mat)
+
+    def vel(self, omtrek, c=0.0, mat=None, keer=False):
+        """Plaat zonder dikte, voor het webmodel: dat tekent elk vlak aan twee kanten. keer: de normaal naar -c."""
+        if (oppervlak(omtrek) < 0) != keer:
+            omtrek = omtrek[::-1]
+        self.vlak([(a, b, c) for a, b in omtrek], mat)
+
+    def band(self, lijn, profiel, mat=None):
+        """Zoals veeg, met een open profiel zonder dikte (webmodel). Loopt het profiel naar +c, dan wijst de normaal naar +n."""
+        ringen = [[(p[0] + n[0] * u, p[1] + n[1] * u, v) for u, v in profiel] for p, n in zip(lijn, _normalen(lijn, False))]
+        for r0, r1 in zip(ringen, ringen[1:]):
+            for i in range(len(profiel) - 1):
+                self.vlak([r0[i], r0[i + 1], r1[i + 1], r1[i]], mat)
 
     def stang(self, p, q, r, n=6, koppen=False, mat=None):
         """Ronde of zeskante stang tussen twee punten (a, b[, c])."""

@@ -137,6 +137,8 @@ Bruikbaarheid: ++ hoofdbron, + aanvullend, o alleen omgeving of sfeer, - niet ge
 | F32504 | Singel, ver | Linkerpaviljoen in de verte | Matig | - | o |
 | F32506 | Singel, ver | Linkerpaviljoen en vleugel in de verte | Matig | - | o |
 | GN11218 | Onder de luifel, op de stoep | Deuren, penanten, glas-in-loodramen en treden van dichtbij; studenten | Zeer scherp | Mensen op de treden | ++ deuren, treden (5), glas in lood |
+| [F40145](https://hdl.handle.net/21.12122/27892473) | Plein, 18-7-1930 | De postingang in de achtergrond, met het wapenbord licht tegen de donkere nis | Matig | Mensen | + wapenbord (A6.4) |
+| [F45951](https://hdl.handle.net/21.12122/364450) | Plein, recht voor de rechtervleugel | De postingang recht van voren met het wapenbord | Matig | - | + wapenbord (A6.4) |
 | GN11219 | Voor de luifel, avond, flitslicht | Luifelrand, klok op de luifel, deuren | Scherp | Mensen | + luifel en klok |
 | GN8179 | Vanuit het Oranjehotel, hoog | Linkerpaviljoen, vleugel, middenbouw, tramhuisje, plein | Scherp, maar ver | Auto, fietsers | + plein en totaalbeeld |
 | GN5833 | Vanaf het station naar de singel | Plein, lichtmast, tram; geen station | Scherp | Tram | o bestrating, lichtmast, rails |

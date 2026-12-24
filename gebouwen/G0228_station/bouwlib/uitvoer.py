@@ -714,6 +714,23 @@ def _principled(naam):
     return m, m.node_tree, b
 
 
+def _grondring(g, binnen, buiten):
+    """Vlakken rond het uitgesneden plein: op straathoogte, en achter het station op de hoogte van de ballast."""
+    (x0, x1, y0, y1), (gx0, gx1, gy0, gy1) = binnen, buiten
+    o = g["omgeving"]
+    t, straat = o["spoorterrein"], o["plein_y_achter_m"]
+    laag = next(d["peil_z_m"] for d in g["bouwdeel"] if "peil_z_m" in d) + t["ballast_op_m"]
+    muur, midden, noord = t["zuid_x_m"][1], t["midden_y_m"], t["land_m"][0][1]
+
+    def dek(a, b, c, d, z):
+        return [(a, c, z), (b, c, z), (b, d, z), (a, d, z)]
+    return [dek(gx0, gx1, gy0, y0, 0), dek(gx0, x0, y0, straat, 0), dek(muur, x0, straat, midden, 0), dek(x1, gx1, y0, noord, 0),
+            dek(gx0, muur, straat, y1, laag), dek(muur, x0, midden, y1, laag), dek(x1, gx1, noord, y1, laag), dek(gx0, gx1, y1, gy1, laag),
+            [(muur, straat, laag), (gx0, straat, laag), (gx0, straat, 0), (muur, straat, 0)],
+            [(muur, midden, laag), (muur, straat, laag), (muur, straat, 0), (muur, midden, 0)],
+            [(gx1, noord, laag), (x1, noord, laag), (x1, noord, 0), (gx1, noord, 0)]]
+
+
 def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     """Bakt per bouwdeel materiaal en licht in één textuur en schrijft station_web.glb.
     schaal < 1 verkleint de texturen voor een snelle proef."""
@@ -933,7 +950,7 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
             k.data.materials.append(hm)
             vz = [v.co.z for v in k.data.vertices]
             for p in k.data.polygons:
-                if max(vz[i] for i in p.vertices) > 0.01:
+                if max(abs(vz[i]) for i in p.vertices) > 0.01:     # ook het lagere spoorterrein: daar staan geen plassen
                     idx[p.index] = 1
         if spiegel and ruiten[naam]:
             # Ruiten: echt glas in plaats van een spiegel. Vier soorten: blank of glas-in-lood, dicht of met
@@ -967,7 +984,7 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     if spiegel:
         # het spiegelbeeld: hetzelfde gaas nog eens, omgekeerd onder het plein
         for naam, k in werk.items():
-            if naam == "plein":
+            if naam in ("plein", "perronzijde"):     # de perronzijde staat achter het gebouw, met delen onder straathoogte
                 continue
             sp = bpy.data.objects.new(naam + "_spiegel", k.data)
             sp["betrouwbaarheid"] = k.get("betrouwbaarheid", "omgeving")
@@ -978,8 +995,8 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         x0, x1, y0, y1 = web.get("plein_grens_m", [-160, 160, -160, 76])
         gx0, gx1, gy0, gy1 = web.get("grond_grens_m", [x0 - 90, x1 + 90, y0 - 110, y1 + 80])
         me = bpy.data.meshes.new("grond")
-        me.from_pydata([(gx0, gy0, 0), (gx1, gy0, 0), (gx1, gy1, 0), (gx0, gy1, 0), (x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)], [],
-                       [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+        vlakken = _grondring(g, (x0, x1, y0, y1), (gx0, gx1, gy0, gy1))
+        me.from_pydata([p for v in vlakken for p in v], [], [tuple(range(4 * i, 4 * i + 4)) for i in range(len(vlakken))])
         me.update()
         grond = bpy.data.objects.new("grond_web", me)
         grond["betrouwbaarheid"] = "omgeving"
