@@ -3832,6 +3832,48 @@ materialen krijgen in de three.js-uitvoer geen eigen textuur (`zonder_tegel`). H
 - De losse schermen van as 5 tot en met 7 hangen op F33007 en F33035 ca. 2 m naar beneden; in het model 1,1 m. Op F33035 hangt ook een open scherm bij as 1.
 - Dossier A5.1 noemt nog een scherm op as 8 en vijf treden voor de deur.
 
+### #36 en #35 · De poort bij het machinegebouw op de plek van de tekening (Claude Code, 24-12-2026)
+
+Twee punten uit C6 en C5 waren nog open. De eigenaar vroeg eerst om meer materiaal en besloot daarna op 24-12-2026.
+
+| Punt | Wat er gevonden is | Besluit van de eigenaar |
+|---|---|---|
+| Plaats van de poort (C6.4) | Op luchtfoto F58064 (ca. 1927-1930) loopt het lage hek door waar het model de poort had. Poortstijl, hekstijlen en treden vallen samen met 959-3218. Op 809779 past een donkere streep op y 4,4 tot 4,5 bij de rechterstijl van de tekening. | Naar de plek van de tekening |
+| Hokje Plaatskaarten (C5.3) | Het staat op de kaarten van 1919 en 1946. Geen enkele foto toont het, dus het uiterlijk is aangenomen (C). | Blijft staan; model niet veranderd |
+
+**Eerdere aanname die niet houdt.** De poort is in #188 1,88 m naar het plein gezet, omdat twee witte vlekken op 809779 voor de schampstenen zijn
+gehouden. F58064 spreekt dat tegen. Wat de vlekken wel zijn, is niet bekend.
+
+| Onderdeel | Was | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Hart van de poort | y 4,20 | y 6,08 | 3218, 3201, F58064 | A |
+| Gebogen muur met laag hek | 4 vakken, eindigt in de bocht | 6 vakken: 2 op +0,54, 3 in de bocht op +0,72, 1 op +0,90 | 3218; sprong en stijlen op F58064 | B |
+| Hekje tussen gevel en poort | spijlenhek van 1,6 m (C) | vervallen: het stootblok staat tegen het muurtje, zoals op 3218 | 3218 | A |
+| Muur langs het erf | meegeschoven met de poort (C) | op de lijnen van 3218 | 3218 | A |
+| Straat in de poort | +0,70 | +0,80, gelijk met de gevel; daarna daalt hij langs de muur | 3215; verloop aangenomen | B; verloop C |
+
+De twee standen `tekening` en `peiljaar` van deze poort zijn samengevoegd tot een. De schakelaar `toestand` in `[bouwdeel.keermuren]` gaat nu alleen
+nog over de zuidelijke muur.
+
+Onder het stootblok was de kopse kant van de vloersteen open. Dat viel op nu de straat daar lager ligt. Hij is dicht, ook bij de zuidelijke poort.
+
+**Toets**
+- `hulp/over_scan.py`, blad `machine_3218`: poort, muur, deksteensprongen en alle vakken van de erfmuur liggen op de lijnen van de tekening.
+- `hulp/over_foto.py` op F58064: de linker poortstijl, de stijlen van het lage hek en de deksteensprong in de bocht vallen samen, 0,05 tot 0,13 m.
+- 186.000 stralen van boven op een raster van 3 cm rond de poort en het erf: geen gaten in straat of terrein.
+- Detail 0, 1 en 2 bouwen zonder fouten. De poort kost 3.700 driehoeken meer: het lage hek is twee vakken langer.
+
+**Wat nog afwijkt**
+- Het hek langs het erf ligt op F58064 lager en dichter bij de bosstrook dan in het model. Op de plek van 3218 is het verschil 0,65 m in hoogte.
+  Het terrein van de bosstrook zou daarvoor mee omlaag moeten (deel E).
+- 809779 is de foto die het dichtst bij het peiljaar ligt. De witte vlekken daarop zijn nog niet verklaard.
+
+**Verder gevonden**
+- Seinhuis P stond er in 1913, 1919, 1946 en 1956, dus ook in het peiljaar.
+- In oktober 1932 is een wachtlokaal met restauratie op het tweede perron gegund (HUA 916-1622). De tekening is niet gescand, dus het is niet gebouwd.
+
+**Nieuw in `gebouw.toml`:** het geijkte standpunt `F58064` (gemiddeld 3,6 px, hoogstens 0,5 m op twaalf punten).
+
 ### #195 · Hoofdmaten: hoe lang en hoe hoog was het hoofdgebouw? (Claude Code, 24-12-2026)
 
 Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Tabellen en marges: [0.1.1 en 0.1.9](boom/0_algemeen/0.1_beslispunten.md).

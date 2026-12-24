@@ -59,6 +59,10 @@ def wangnis(B, p, x, w, los):
     B.kies("betimmering")
     for laag, hoog in q["banden_m"]:
         B.vlak("steen", [st.p(u, z+h, .004) for u, h in ((a, laag), (b, laag), (b, hoog), (a, hoog))])
+        # De lagen lopen de hoek om, over de dagkant van de nis (F65729).
+        u, v = (q[k][1]*st.u.y for k in ("opening_m", "rug_m"))
+        s = 1 if v > u else -1
+        B.vlak("steen", [st.p(k+s*.004, z+h, d) for k, h, d in ((u, laag, .004), (v, laag, -q["diep_m"]), (v, hoog, -q["diep_m"]), (u, hoog, .004))][::s])
     l, r = voor[0][0], voor[-1][0]
     pijl = q["opening_hoog_m"][2]-q["opening_hoog_m"][1]
     straal = ((r-l)**2/4+pijl**2)/2/pijl

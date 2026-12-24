@@ -29,7 +29,7 @@ Hoogten komen uit de voorgevel, de kranten en de foto's (`interieur.toml` [peile
 | F65731 | 1892 | hal in afbouw, plaatskaartenbureau in aanbouw | constructie, kale bovenzone |
 | F33161 | 1892 | naar het plein, middeningang, roosvenster | pleinwand, tochtportaal, gaanderij |
 | F65733 | 1892 | hoog in de hal langs de gewelven | gewelf, ribben |
-| ZN36252 | 1892 (datering onzeker) | langs de loketten | plaatskaartenbureau |
+| ZN36252 | 1913 of eerder (archief: 1892; dezelfde opname als HUA 152534) | langs de loketten | plaatskaartenbureau |
 | F65730 | 1895 | naar het plaatskaartenbureau, met lampen en affiches | de meeste waarnemingen |
 | HUA-beeldbank 152535 | 1945-1947 | de uitgebrande hal, met stutten | **wat er tot 1944 nog was**: schilderingen, ophanging van de lampen, banden in de wanden, leeuwenkoppen op de sluitstenen |
 | HUA-beeldbank 152540 | 1945-1946 | **niet de oude hal**: een noodhal met houten wanden en tijdelijke loketten ("PLAATSKAARTEN") | alleen voor de stijl van borden en affiches rond 1946 |

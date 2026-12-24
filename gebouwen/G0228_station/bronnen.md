@@ -74,7 +74,7 @@ Let bij het kiezen op: scherpte, een recht standpunt, mensen of voertuigen voor 
 | Gekozen | Jaar | Type | Nummer | Titel | Link |
 |---|---|---|---|---|---|
 | x | 1935 | foto | F67796 | Luchtfoto van het Centraal Station. Linksboven de H. Hartkerk en klooster aan de Krayenhofflaan. Rechts in het midden een gedeelte van de ga | [archief](https://hdl.handle.net/21.12122/297358) |
-| | 1930 | foto | F58064 | Luchtfoto van het N.S. station met linksonder een deel van het Oranjehotel en boven een gedeelte van de wijk Wolfskuil | [archief](https://hdl.handle.net/21.12122/4008) |
+| x | 1930 | foto | F58064 | Luchtfoto van het N.S. station met linksonder een deel van het Oranjehotel en boven een gedeelte van de wijk Wolfskuil | [archief](https://hdl.handle.net/21.12122/4008) |
 | | 1930 | foto | F58049 | Luchtfoto van het Keizer Karelplein met links de Graafseweg, daarboven de Van Schaeck Mathonsingel (voorheen de Stationsweg) lopend richting | [archief](https://hdl.handle.net/21.12122/105635) |
 | | 1927 | glasnegatief | GN313 | Luchtfoto van de Benedenstad en het Centrum van Nijmegen, gezien vanuit het noorden : onderin de Waal en daarboven de Waalkade ; in het midd | [archief](https://hdl.handle.net/21.12122/142696) |
 | x | 1927 | lantaarnplaatje | L45261 | Luchtfoto van de Van Schaeck Mathonsingel en omgeving : onderin de Graafseweg met in het midden van de foto Hotel Keizer Karel ; links de Va | [archief](https://hdl.handle.net/21.12122/215179) |
@@ -182,6 +182,18 @@ Metingen en onzekerheden staan in dossier E1.3. Beide prentbriefkaarten van Het 
 | GN11219 | De scherpste foto van de twee cijferkransen, de ruitjes, negen ronde versieringen op de huif en de getande onderkant van de lijst. Takken en een vlag dekken een deel van de voet af. |
 | GN11218 | Van dichtbij zijn de gedraaide muursteunen, geribde onderkant, afgeschuinde deurhoeken, open deurbladen en het glas in lood te zien. De groep op de trap hoort bij de gebeurtenis. De borden GEEN TOEGANG niet: op een foto uit 1934 hangt er ook een, zie A1.4. |
 | F33007 en F45955 | Controle van de breedte en de kap van de klok vanaf rechts en van de gevel als geheel van voren. |
+
+## Poort bij het machinegebouw en gebouwtjes op het middenperron
+
+Metingen en onzekerheden staan in de dossiers C6.4 en C5.3.
+
+| Bron | Jaar | Waarneming voor de reconstructie |
+|---|---|---|
+| [RAN F58064](https://hdl.handle.net/21.12122/4008), KLM-luchtfoto | 1930 volgens het archief, elders 1927 | Poort, muur en hek bij het machinegebouw van de noordkant. De poort staat op de plek van HUA 959-3218. Geijkt standpunt in `gebouw.toml`. |
+| RAN F67796 | 1935 volgens het archief | Scherpere afdruk van HUA-beeldbank 809779. Witte vlekken bij de poort, waarvan niet vaststaat wat het zijn. |
+| [HUA 959-10034](https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv3&milang=nl&micode=959&minr=976982), tunnel | 1956 | Seinhuis P staat er nog, onder de naam post T, met schuine hoeken. |
+| Sporenkaart SS en verwoestingskaart (Gelders Archief 0039-12798-0002) | 1919 en 1946 | Hokje Plaatskaarten bij de tunneltrap, aan weerszijden van het peiljaar. Geen foto gevonden. |
+| [HUA 916-1622](https://hetutrechtsarchief.nl/onderzoek/resultaten/archieven?mivast=39&mizig=210&miadt=39&miview=inv3&milang=nl&micode=916&minr=50425307), bestek | 1932 | Wachtlokaal met restauratie op het tweede perron. Niet gescand, dus plaats en vorm zijn onbekend. |
 
 ## Modellen van derden
 

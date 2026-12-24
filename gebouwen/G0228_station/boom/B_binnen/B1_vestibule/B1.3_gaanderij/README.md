@@ -24,7 +24,7 @@ Werkuitsneden (lokaal, niet in git): `t11_gaanderij_achter_links.jpg`, `t11_gaan
 |---|---|---|---|
 | F33161 | 1892 | gesmeed hek met krullen; geschouderde bogen op zuiltjes en drie voorbogen onder de rand in de middenbeuk | hek, bogen, voorbogen |
 | F65730 | 1895 | perronzijde van de middenbeuk: hek, rand met tandlijst, gemetselde pijler op de rand, doorgang in de zuilenmuur | hek, hoogten, pijler, doorgang |
-| F65733 | 1892 | genomen vanaf de gaanderij aan het plein; een heel vak aan het perron van voren. Het hek hangt er nog niet | bogen, zuiltjes, pijler, zuilenmuur |
+| F65733 | 1892 | noordelijke zijbeuk, genomen vanaf de gaanderij aan het perron; een heel vak aan het plein van voren. Het hek hangt er nog niet | bogen, zuiltjes, pijler, zuilenmuur |
 | F65731 | 1892 | bovenarcade met een middenzuiltje boven de zijbogen; lijstwerk boven de grote boog ca. 0,8-1 m hoger | loopbrug, hoogtesprong |
 | HUA-beeldbank 152535 | 1945-1947 | balustrades nog aanwezig | toestand tot 1944 |
 | F65729 | 1895 | boven de deuren een diepe loopgang met hek en nis; voor het hoge raam een smal balkon | diepten, hek, rand (W22, W23) |
@@ -39,14 +39,17 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 | Diepte tot het wandvlak, zijbeuken | plein 0,97 m, perron 1,40 m (vanaf de voorkant van de rand) | 959-3211 | A |
 | Diepte tot het wandvlak, tussen de zuilenrijen | plein 1,25 m, perron 1,40 m | 959-3211 | A |
 | Zuiltjes | hart x 5,79, 8,63, 11,82 en 14,15; schacht 0,28 m | 959-3211, F65733 | A |
-| Bogen op de zuiltjes | dekplaat 9,35 m, schouder tot een roos op 10,1 m, daarop een halfronde boog met vijf blokken | F65733 | B |
-| Middenbeuk, plein | drie bogen, kruin 12,0 en 13,2 m; onder de rand drie voorbogen, kruin 5,60 m | F33161, F65729 | B |
+| Bogen op de zuiltjes | dekplaat 9,14 m, schouder tot een roos op 9,87 m, daarop een boog met straal 0,80 m, hart 10,19 m en vijf blokken; onder het hart knijpt hij iets in | F65733 (plein), F65730 (perron) | A |
+| Muur op de zuiltjes | 0,21 m dik: een dagkant van 0,16 m en een schuine rand van 0,05 m | F65730, F65733, F33161 | B |
+| Middenbeuk, plein | drie bogen, dekplaat 9,98 m, kruin 11,84 en 13,01 m; onder de rand drie voorbogen, kruin 5,65 m | F33161, F65729 | B |
 | Gemetselde pijler naast de zuilenmuur | loopt door tot op de rand; aan het plein op y 1,62 | 959-3211, F65731, F65733, F65730 | A |
+| Console van de zijpijler | gebeeldhouwd blok van ca. 0,3 m, gelijk met de pijler: zijbeuk 7,57-7,84 m, middenbeuk 8,43-8,77 m. De steenlagen van de middelste pijler liggen in beide op 7,88 en 8,75 m | F65731, F65730 | A |
 | Muurpijlers op de lange wand | achter elk zuiltje, 0,44 m breed en 0,12 tot 0,15 m dik | 959-3211, F33161 | B |
 | Dwarsmuurtjes | van zuiltje naar muurpijler, 0,245 m dik; onderkant onbekend | 959-3211 (rechterhelft) | A (plaats), C (hoogte) |
 | Hek | 0,77 m hoog; 9 tot 12 tussenruimten van 0,22 tot 0,24 m | F33161, F65729, F65730 | A |
-| Zuilenmuur | vier openingen met elk twee boogjes op een zuiltje; lijst op 6,98 m, boven de grote bogen op 8,02 m | 959-3211, F65731, F65733 | A |
-| Doorgangen op het loopvlak | perron 0,66 m breed, kruin 8,40 m; plein 0,50 m breed | 959-3211, F65730, F65733 | A en B |
+| Zuilenmuur | vier openingen met elk twee boogjes op een zuiltje; lijst op 6,89 m, boven de grote bogen op 7,87 m | 959-3211, F65731, F65733 | A |
+| Muurdam naast een opening | onderaan alleen een hoekblok natuursteen van 0,14 tot 0,18 m breed, tot 7,22 en 8,245 m; de rest is pleister met lagen natuursteen | F65729, F65730, F65731, F65733 | B |
+| Doorgang op het loopvlak | alleen aan het perron: 0,66 m breed, kruin 8,27 m. Aan het plein is de muur dicht | 959-3211, F65730, F65729 | A |
 
 ## Waarnemingen
 
@@ -60,23 +63,22 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 - Code: `bouwlib/interieur_gaanderij.py`. Maten in `interieur.toml` [gaanderij].
 - Vier gaanderijen: aan het plein en het perron, in de zijbeuken en tussen de zuilenrijen. Langs de kopwanden is er geen.
 - De loopbrug langs de zuilenrijen bestaat niet als vloer: 959-3211 tekent daar een muur van 0,58 m met vier openingen met een schuine
-  dorpel. Je kunt er alleen aan de uiteinden doorheen, via de doorgangen op het loopvlak.
+  dorpel. Je kunt er alleen aan het perron doorheen, via de doorgang op het loopvlak.
 - Het plan van het model ligt op 959-3211. Overlays op F33161, F65729, F65730, F65731 en F65733 staan in de pull request.
 
 ## Waar bronnen elkaar tegenspreken
 
-- **F65733 wijkt aan de rechterrand af.** Alles bij het plein komt daar 0,15 tot 0,2 m te dicht bij de gevel uit. Het blad, F65729 en
-  F65731 zijn het onderling wel eens; het model volgt die. Links en in het midden klopt de foto tot op een paar centimeter.
-- **Doorgang aan het plein.** 959-3211 tekent een dichte muur, F65733 (1892) een doorgang, F65729 (1895) aan de kant van de middenbeuk
-  weer een dichte muur met het doek met de adelaar. Het model houdt hem open aan de zijbeuk en dicht aan de middenbeuk.
 - **Hek.** Op F65731 en F65733 (1892) is er nog geen hek, op F65729 en F65730 (1895) wel. Het model heeft het hek.
+- **Middelste gaanderij aan het plein.** Op F65729 ligt de rand op y -1,26 en het hart van de zuiltjes op -1,41 tot -1,45. 959-3211 tekent het
+  hart 8 cm dichter bij de hal (-1,33, vanaf de lange wand gemeten). Het model volgt de foto, want ook de voorwand ligt op F65729 en 959-3210
+  0,1 m verder naar het plein dan op 959-3211 (zie de open vragen van [B1.1](../B1.1_wanden/README.md)).
 - **Zuiltje in de hoek met de kopwand.** Het blad zet het op x 14,33, het model op 14,15, vrij naast de pijler van het gewelf.
 
 ## Interpretatie
 
 - Middelste boog en zoldering boven het perron tussen de zuilenrijen: geen bron, gelijk aan het plein (C).
 - Onderkant van de dwarsmuurtjes achter de zuiltjes. Het blad geeft alleen de plaats. In de middenbeuk is de muurpijler op F33161 tot
-  11,9 m vrij te zien, dus het muurtje begint daarboven. In de zijbeuken staat het op 10,5 m (C).
+  11,6 m vrij te zien, dus het muurtje begint daarboven. In de zijbeuken staat het op 10,25 m (C).
 - Het beeldhouwwerk van de kapitelen is naar F65733 vereenvoudigd (B).
 
 ## Onderdelen
@@ -85,13 +87,17 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 
 ## Beantwoorde vragen
 
-- **Hoogtesprong boven de grote boog:** 1,04 m, van 6,98 naar 8,02 m (F65731, F65733).
+- **Doorgang aan het plein: dicht (issue 117).** Eerst stond hier dat F65733 er een doorgang toont, anders dan 959-3211 en F65729. Die foto
+  kijkt niet naar het perron maar naar het plein, in de noordelijke zijbeuk; de doorgang erop is die van het perron. Dat volgt uit de lage
+  dorpel van het venster links, de zichtlijn langs de hele gaanderij, de muur die aan het plein naast de camera had moeten staan, en de
+  sluitsteen met bladwerk van de noordelijke zuilenrij (zie [F9](../../../F_terugkerend/F9_ornamenten.md)). Ook de afwijking van 0,15 tot
+  0,2 m aan de rechterrand van de foto is daarmee verklaard.
+- **Hoogtesprong boven de grote boog:** 0,98 m, van 6,89 naar 7,87 m (F65729, F65731, F65733).
 - **Diepte voor het hoge raam (W23):** daar is het 1,25 m tot het wandvlak op 959-3211. Het lijkt op F65729 ondieper, omdat je er
   schuin langs kijkt.
 - **De vorm bij de voet van een zuiltje op F65729 (x 1245, y 925):** waarschijnlijk de roos van de boog aan het plein in de noordelijke
-  zijbeuk, gezien door de opening in de zuilenmuur. De zichtlijn komt daar uit op x 9,3 en 10,0 m hoogte.
+  zijbeuk, gezien door de opening in de zuilenmuur. De zichtlijn komt daar uit op x 9,3 en ongeveer 9,8 m hoogte.
 
 ## Open vragen
 
-- Was de doorgang aan het plein in 1935-1939 open of dicht?
 - Hoe zag de boog in het midden aan het perron eruit? Hij valt op alle foto's buiten beeld.
