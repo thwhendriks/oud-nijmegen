@@ -1199,11 +1199,11 @@ daardoor nergens precies.
   en lopen de hoek om in de nis. Alle hoekbundels hebben nu dezelfde gesneden console.
 - **Meetfout hersteld:** een deel van de aflezingen van F65729, F65730 en F65731 was gedaan met camerastanden van vóór deze taak, tot
   13 px ernaast aan de rand van het beeld. De maten bij de ingang en van de bogen zijn opnieuw gemeten met de standen uit `[camera]`.
-- **Hoge vensters aan het plein:** op F65729 en F65733 liggen glas en roeden 0,3 tot 0,4 m lager dan in het model, en de roeden staan er
-  4% dichter op elkaar. Die hoogten komen van de gevel en zijn hier niet gewijzigd. Een deel kan
-  de krimp van de afdrukken zijn (zie "Open"). Op de foto is het glas ook 12% smaller, met een bredere, geprofileerde dagkant: het ligt
-  daar vermoedelijk dieper in de muur dan in het model. Dat is nog niet uitgezocht.
+- **Hoge vensters aan het plein:** op F65733 liggen de vier zware roeden op 7,14, 8,02, 8,89 en 9,60 m, in het model op 7,36, 8,29, 9,20 en
+  9,90 m. Dat is overal 0,97 keer de hoogte van de gevel. De vensters staan dus niet verkeerd: de hal is 3% te laag (zie "Open"). De
+  banden op de pleinwand zijn op F65733 0,1 tot 0,3 m lager dan in het model. Dat is nog niet gewijzigd, net als de vorm van de
+  raamnissen; het hoort bij de volgende taak over de pleinwand.
 - **Niet gedaan:** de voorwand van het risaliet ligt op 959-3210 en F65729 0,1 m verder naar het plein. Het buitenvlak van de gevel ligt
   op de bladen ook zo veel verder. Dat moet samen met A2.1 (zie B1.1, open vragen).
-- **Open:** de afdrukken uit 1895 zijn zelf in de hoogte ca. 2,2% gekrompen. Alle hoogten kloppen onderling, maar de hal is ca. 2% te
-  laag. Oprekken raakt ook het plaatskaartenbureau en de vensters; dat gaat eerst als voorstel naar de eigenaar.
+- **Open:** de afdrukken uit 1895 zijn zelf in de hoogte ca. 2,2% gekrompen, en de roeden van F65733 geven 3%. Alle hoogten kloppen
+  onderling, maar de hal is 2 tot 3% te laag. Oprekken raakt ook het plaatskaartenbureau en de vensters; dat gaat eerst als voorstel naar de eigenaar.
