@@ -3693,3 +3693,26 @@ uit de vorige ronde ongeveer 3.800 erbij (opgeteld, niet gebakken), budget 4.000
 - Geen foto of document bewijst dat dit het bord was. Op de drie foto's is geen donkere tekst te vinden.
 - De kleuren zijn die van Winkel. Op foto's van 1933 en 1934 is het bord in Nijmegen donker.
 - Op F65726 en F45951 lijkt het drielicht eerder een venster met glas in lood dan metselwerk. Niet aangepast.
+
+### #27, #63 en #64 · De hoeken van de perronhal dicht (Claude Code, 24-12-2026)
+
+In beide hoeken van de perronhal stond tussen de perrongevel en de kopgevel van het bijgebouw een kier open, 0,2 m breed en van ruim 1 m
+hoogte tot de kap (gevonden bij het nakijken van #188). Vanaf F45949 zag je er daglicht door.
+
+**Welke muur loopt door.** De plattegronden 959-3203, 3213 en 3214 tekenen de kopgevel van het bijgebouw en de eindgevel van het hoekgebouw als
+één muur. De perrongevel stopt ertegen. De voorgevels van 3213 en 3214 tekenen diezelfde muur in doorsnede.
+
+| Onderdeel | Was | Nu | Bron |
+|---|---|---|---|
+| Kopgevel van beide bijgebouwen | hield op bij de zaal, Y 15,71 | loopt door tot de lisenen van de perrongevel, Y 15,50 | 3203, 3213, 3214 |
+| Pinakel boven de perronkap | hield op bij Y 15,71, met 0,45 m lucht tot het hoekgebouw | loopt door tot het veld van het hoekgebouw, Y 15,26, vlak met de eindgevel | noordgevel 3214, zuidgevel en voorgevel 3213 |
+| Laatste liseen van de eindgevels, onder de kap | hield op bij de perrongevel | loopt aan het plein door tot de hoekliseen van het bijgebouw | 3203 |
+| Fries van de perrongevel | kopvlak precies in het vlak van de eindgevel: een zwarte streep van 0,1 bij 0,7 m onder de goot | geen kopvlak | - |
+
+**Toets.** Doorsnede van het model op 2,6 m over 959-3203: de hoek is aan beide kanten gesloten. Render naast F45949 vanaf dezelfde camera: geen kier.
+Stralen langs beide hoeken en 80.000 schuine stralen uit de hal: geen enkele gaat er nog doorheen (was een kwart tot een derde van de stralen die de hoek raken).
+
+**Wat nog afwijkt**
+- De hoekpenant aan het plein is 0,78 m (noord) en 0,87 m (zuid) breed. F45949 geeft 0,65 m, de bladen 0,56 tot 0,71 m.
+- Dat komt doordat de bijgebouwen in het model ongeveer 0,15 m verder naar achteren staan dan op 959-3203. In de lengte staan ze ongeveer 0,35 m
+  (noord) en 0,55 m (zuid) verder van het hoofdgebouw dan op dat blad. Ze zijn niet verschoven: dat raakt ook de kap en hoort bij D1 en D2.
