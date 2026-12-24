@@ -1066,8 +1066,9 @@ beugels_m = [2.885, 1.565]
 
 # Eén scherm over beide assen, uit een platte kast op de lisenen onder de boogvelden. De kast: GN8178 en GN285, A. Het doek: F33007 en
 # F33035 samen (van rechts en van links), op 0,1 m, B. banen en zak_m (doorzakken tussen de naden): C. stand: "open" (F33007, F33035) of "op" (GN8178, GN285).
+# De gebruiker koos op 24-12-2026 voor opgetrokken, voor nu.
 [bouwdeel.kapsalon.scherm]
-stand = "open"
+stand = "op"
 kast_u_m = [-21.14, -15.87]
 kast_z_m = [5.45, 5.55]
 kast_uit_m = 0.14

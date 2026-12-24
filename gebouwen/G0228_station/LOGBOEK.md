@@ -3805,7 +3805,7 @@ In de laatste twee assen van de linkervleugel zat sinds 1926 een kapper. De buit
 |---|---|---|---|
 | Venster as 8 | als de andere vensters | ruiten 1,50 m breed, lichte tussenregel, vitrage boven en onder, witte letters COIF en FEUR | GN8178 |
 | Tussen as 8 en 9 | leeg | gestreepte kapperspaal met bol, aan twee beugels | GN8178, GN8177 |
-| Zonnescherm | los scherm op as 8 | platte kast over beide assen, met één breed scherm en COIFFEUR erop; open, op te trekken met `stand` | kast GN8178 en GN285, scherm F33007 en F33035 |
+| Zonnescherm | los scherm op as 8 | platte kast over beide assen, met één breed scherm en COIFFEUR erop; opgetrokken (keuze van de gebruiker op 24-12-2026, voor nu), te openen met `stand` | kast GN8178 en GN285, scherm F33007 en F33035 |
 | Deur as 9 | naar 959-3205 | bredere ruiten, ronde bovenhoeken, vitrage in de buitenste ruiten en het bovenlicht | GN8178, GN8177 |
 | Stoep | treden van 0,15 m, de onderste 0,06 m boven het plein | vier treden met een neus op 0,72 / 0,56 / 0,40 / 0,24 m | GN8178; 959-3205 bevestigt de vorm |
 
