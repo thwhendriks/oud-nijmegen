@@ -6,7 +6,7 @@ als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 import math
 from mathutils import Vector
 
-from . import fries, hoekgevel, kammen, middenbouw_dak, noordgevel, penanten, perrongevel, sierankers, vensters
+from . import fries, hoekgevel, kammen, kapsalon, middenbouw_dak, noordgevel, penanten, perrongevel, sierankers, vensters
 from .pleinluifel import luifel
 from .pleinramen import halfvenster, onderopening, tweelicht
 from .dakkapel import HOUT, dakkapelletje
@@ -507,9 +507,9 @@ def vleugel(B, w, naam, vormen):
     voetband = [(m["voetband_m"][0], m["voetband_m"][1] - m["voetband_m"][0], 0.025, "natuursteen")]
     patroon = dict(zip(assen, w["boogvelden"]))
     ops = []
-    for a, s in zip(assen, soort):
+    for k, (a, s) in enumerate(zip(assen, soort), 1):
         if s in ("raam", "deur"):
-            ops.append(vensters.opening(a, typen["deur" if s == "deur" else "begane_grond"], boogveld=patroon[a]))
+            ops.append(vensters.opening(a, kapsalon.maten(w, k, typen["deur" if s == "deur" else "begane_grond"]), boogveld=patroon[a]))
         if s == "raam":
             ops.append(hoekgevel.kelderlicht(a, m["kelderlicht"]))
     xg = w.get("gevel_x_links_m", x0)       # links van dit punt staat de zuidtoren voor de vleugel
@@ -579,6 +579,7 @@ def vleugel(B, w, naam, vormen):
         for k in z.get("assen", []):
             vlak_ = sg if k - 1 == gi else veld
             vensters.markies(B, vlak_, assen[k - 1], typen["begane_grond"]["profiel_m"][1][0] - 0.01, z, z["stand"])
+    kapsalon.bouw(B, st, veld, w)
 
 
 def dakraam(B, o, n, helling, maat):
