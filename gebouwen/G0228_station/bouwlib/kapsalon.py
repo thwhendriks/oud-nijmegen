@@ -128,8 +128,14 @@ def _klein(ch, b, x, h, s, n):
     if ch == "o":
         return boog(b / 2, x / 2, b / 2, x / 2, 0, 360, 4 * n)
     if ch == "e":
-        return boog(b / 2, x / 2, b / 2, x / 2, 0, 180, 2 * n) + boog(b / 2, x / 2, b / 2, x / 2, 180, 318, 2 * n) + \
-            [blok(0.8 * s, b, x / 2 - 0.7 * s, x / 2)]
+        onder = boog(b / 2, x / 2, b / 2, x / 2, 180, 318, 2 * n)
+        voet, rand = x / 2 - 0.7 * s, []                # het streepje volgt links de binnenrand van de ring, zonder overlap
+        for _, _, (x1, y1), (x0, y0) in onder:
+            rand.append((x0, y0))
+            if y1 <= voet:
+                rand.append((x0 + (x1 - x0) * (y0 - voet) / (y0 - y1), voet))
+                break
+        return boog(b / 2, x / 2, b / 2, x / 2, 0, 180, 2 * n) + onder + [rand + [(b, voet), (b, x / 2)]]
     if ch == "i":
         return [blok(0, s, 0, x), blok(0, s, x + 0.6 * s, x + 1.6 * s)]
     if ch == "u":
