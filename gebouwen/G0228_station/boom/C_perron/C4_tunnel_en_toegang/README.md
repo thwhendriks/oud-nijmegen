@@ -88,5 +88,5 @@ liftopening staan er. Onder de sporen lopen beide tunnels door tot de rand van h
 
 ## Open vragen
 
-- Welke reclame en affiches hingen er in 1935-1939? Het Driessen-bord van 1918-1923 is een optie, nagetekend en niet als foto.
+- Welke reclame en affiches hingen er in 1935-1939? **Besluit van de gebruiker (23-12-2026):** het Driessen-bord van 1918-1923 (WC6) komt niet in het model.
 - 959-3195 noemt één raam "In den Tunneltoegang" van 2,525 x 1,255 m. Op 3219 en 3220 is er geen plek voor te vinden; niet gebouwd.

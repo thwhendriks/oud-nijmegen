@@ -6,6 +6,19 @@ from . import materialen as m
 from . import interieur_afwerking as afwerking
 
 
+METAAL = {"ijzer": ((.042, .049, .055, 1), .32, .78), "beslag": ((.43, .252, .091, 1), .245, .87),      # kleur, ruw, metaal
+          "staal": ((.235, .214, .18, 1), .194, .92)}
+
+
+def lampstoffen(kleur):
+    """De stoffen van de booglamp uit de hal, voor dezelfde lampen op het perron. kleur: [kleur] uit interieur.toml."""
+    melkglas("lamp_opaal")
+    m.effen("lamp_brons", (*kleur["brons"], 1), .36, .72)
+    m.effen("lamp_room", (*kleur["room"], 1), .3)
+    for naam, stof in METAAL.items():
+        m.effen("lamp_"+naam, *stof)
+
+
 def maak(p):
     afwerking.raster(p, False)
     afwerking.raster(p, True)
@@ -20,9 +33,8 @@ def maak(p):
     getrokken_glas("portaalglas", .0007)      # op F65731 weerspiegelt een rechte lijn bijna recht
     marmer_legblad(p)
     m.effen("loketluik", (.27, .255, .215, 1), .55)
-    m.effen("ijzer", (.042, .049, .055, 1), .32, .78)
-    m.effen("beslag", (.43, .252, .091, 1), .245, .87)
-    m.effen("staal", (.235, .214, .18, 1), .194, .92)
+    for naam, stof in METAAL.items():
+        m.effen(naam, *stof)
     for naam, rgb in p.data["kleur"].items():
         if not isinstance(rgb, list) or naam == "rib":
             continue
@@ -168,8 +180,8 @@ def marmer_legblad(p):
     afwerking.afwerken(k, bs, c, ruw, f("MULTIPLY", slijt, afwerking.ruis(k, vec, 24, 3)), .0006)
 
 
-def melkglas():
-    mat, k, bs = m._basis("opaal")
+def melkglas(naam="opaal"):
+    mat, k, bs = m._basis(naam)
     mat.diffuse_color = (.97, .824, .645, 1)
     bs.inputs["Base Color"].default_value = mat.diffuse_color
     bs.inputs["Roughness"].default_value = .22
