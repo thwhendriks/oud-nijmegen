@@ -87,6 +87,7 @@ render.* Tot #212 was de bosstrook in het model vlak, op +0,09. In werkelijkheid
 | Pleinrand | van (96,4; −3,4) over (87,1; −13,3) en (71,5; −26,8) naar (57,0; −37,1), op ca. 1 m na | F58064, F58063, luchtfoto 1936; de noordhoek van de tramloods op 3218 valt erop | B |
 | Stoeprand in de bocht | 1,5 tot 2,5 m verder van het hotel dan in het model tot #212 | 809779, F58063, luchtfoto 1936 | B |
 | Hek op de pleinrand | 1,25 m hoog, fijne spijlen; staanders met een punt en een doorhangende bovenlijn | F58064; F33337 | B |
+| Hek, verdere verloop | langs de rest van de Spoorstraat en de Van Oldenbarneveltstraat doorgetrokken tot het einde van de helling | aanname | C |
 | Bomen | op het plein en de stoep, vóór het hek. Zeven stammen gemeten, op ca. 1 m na; de drie andere in de bocht zijn afgeleid (C) | F58064, F58063, 809779 | B |
 | Begroeiing van de helling | dicht struikgewas tot ongeveer stoephoogte | F33337, F58063 | B |
 | Erf van de gasfabriek | leeg en vlak op de hoogte van de voet, tot de rand van het model | keuze: de gasfabriek hoort niet bij #212 | C |
@@ -97,7 +98,6 @@ render.* Tot #212 was de bosstrook in het model vlak, op +0,09. In werkelijkheid
 - Het begin van de stoep, bij Y −45, is op 809779 minstens 1,8 m breed. Het hek ligt daar daarom ca. 1,4 m verder naar buiten dan op F58064 gemeten (C).
 - De toestand van F58063 is die van 809779 en de luchtfoto van 1936, dus van de jaren dertig.
 - RAN F33337 is een prentbriefkaart van de Spoorstraat die het archief op 1938-1940 zet. De opname kan ouder zijn.
-- Naast de gebogen muur loopt een lichte strook schuin omlaag, vermoedelijk een pad (C). Die is niet gemaakt.
 - AHN is hier niet bruikbaar: na de oorlog is het plein over deze plek gelegd.
 
 De drie luchtfoto's en die van 1936 zijn samen opnieuw vereffend, op punten van het gebouw, het plein, de straatbomen en de gasfabriek
@@ -245,3 +245,5 @@ Allemaal betrouwbaarheid C:
   Voor de jaren dertig is dit niet meer van belang: er is dan geen rand te zien. De betekenis in 1892 blijft open.
 - Is het donkere vlak in het zuidplantsoen een vijver? Een foto vanaf de grond zou dit beslissen.
 - F93152 toont het zuidplantsoen van dichtbij met een andere aanleg. Deze foto is ouder en is niet gevolgd.
+- Wat is de lichte strook die op F58064 naast de gebogen muur schuin langs de helling omlaag loopt? Vermoedelijk een pad naar de gasfabriek (C). Hij is
+  niet gemaakt. Het hek laat daar een opening van 2,8 m, tussen (94,9; −1,1) en (96,4; −3,4), omdat het op F58064 pas voorbij de strook begint.

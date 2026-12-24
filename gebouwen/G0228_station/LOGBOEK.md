@@ -3986,12 +3986,14 @@ Onderzoek en voorbereiding. Er is nog niet gebouwd of gerenderd. Maten en bronne
 - `plein_grens_m` loopt nu tot X 126 in plaats van X 84,4. De grens snijdt de kuil dan nog op twee plaatsen: langs Y −70,7 (79 m lang) en langs X 126, tot
   8,45 m diep. `talud.webwand` sluit die sneden met een wand, alleen in de webopbouw.
 - Het spiegelbeeld onder het plein vervalt boven de kuil (`uitvoer._spiegelgaas`), anders steken gespiegelde bomen daar boven de grond uit.
-- Ongeveer half zoveel struiken als in het volledige model, en een lichter hek. Geteld zonder Blender, binnen de webgrens: hek 1.672 en wand 350 driehoeken, 51 struiken.
+- Ongeveer half zoveel struiken als in het volledige model, en een lichter hek. Geteld zonder Blender, binnen de webgrens: hek 1.692 en wand 350 driehoeken, 51 struiken.
+- Het hek is langs de straten doorgetrokken tot het einde van de helling (C), zodat een bezoeker in de kijker er niet af loopt.
 
 **Te toetsen zodra er gebouwd mag worden**
 - Blijft er geen deksel van keien boven de kuil liggen (`bouw_plein` legt het vlak tot de rand van het model)?
 - Is er vanaf het plein en de brug geen rand of gat te zien, en klopt het spiegelbeeld?
-- Het hek heeft een opening van 2,8 m bij het einde van de gebogen muur, waar op de foto's het lichte pad begint, en stopt op Y −110. In de kijker kan
-  een bezoeker daar de helling op lopen.
+- Het hek heeft een opening van 2,8 m bij het einde van de gebogen muur, waar op F58064 een lichte strook begint, vermoedelijk een pad. Die blijft open. Of
+  er in de kijker een onzichtbare grens komt, beslist de kijkersessie.
+- Voeg eerst `main` in. Meet daarna de grootte van `station_web.glb` en het aantal driehoeken, voor en na; het web moet lichter worden (nu 506.000).
 
 **Volgende stap:** bouwen en toetsen. De keuze voor het talud naar de gasfabriek (mogelijkheid 2) staat in #212.

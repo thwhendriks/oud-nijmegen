@@ -161,15 +161,15 @@ class Talud:
         h = self.t["hek"]
         eerste = next(i for i, p in enumerate(self.lijn) if (p - Vector(self.t["pleinrand_m"][0])).length < 1e-3)
         straat = next(i for i, p in enumerate(self.lijn) if (p - Vector(self.t["pleinrand_m"][-1])).length < 1e-3) + 1
-        lijn = self.lijn[eerste:-1]
+        lijn, eind = self.lijn[eerste:], len(self.lijn) - 2         # het laatste stuk ligt voorbij het trottoir
         weg = [0.0]
         for a, b in zip(lijn, lijn[1:]):
             weg.append(weg[-1] + (b - a).length)
-        tot = next((s for p, s in zip(lijn, weg) if p.y < h["tot_y_m"]), weg[-1])
+        tot = weg[-1]
 
         def op(s):
             i = max(0, min(len(lijn) - 2, next((k for k, g in enumerate(weg[1:]) if s <= g), len(lijn))))
-            stoep = h["stoep_m"] if eerste + i >= straat else 0.0
+            stoep = h["stoep_m"] if straat <= eerste + i < eind else 0.0
             return lijn[i].lerp(lijn[i + 1], (s - weg[i]) / (weg[i + 1] - weg[i])), stoep
         n = round(tot / h["vak_m"])
         web = getattr(B, "web", False)

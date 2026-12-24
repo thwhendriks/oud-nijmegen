@@ -6895,7 +6895,7 @@ voet_m = [
   [59.2, -58.6], [58.1, -65.7], [58.4, -71.8], [62.0, -78.6], [101.9, -137.2], [124.4, -140.7], [235.0, -40.0],
 ]
 
-[omgeving.talud.hek]               # F58064: 1,25 m hoog, fijne spijlen; F33337: staanders met een punt en een doorhangende bovenlijn
+[omgeving.talud.hek]               # F58064: 1,25 m hoog, fijne spijlen; F33337: staanders met een punt en een doorhangende bovenlijn. Voorbij F33337 doorgetrokken tot het einde van de helling (C)
 hoog_m = 1.25
 vak_m = 2.0                        # afstand van de staanders (C)
 stijl_m = 0.05
@@ -6907,7 +6907,6 @@ spijl_onder_m = 0.10
 punt_m = 0.08                      # zoveel steken de staanders boven de spijlen uit (C)
 zak_m = 0.22                       # doorhang in het midden van een vak (C)
 stoep_m = 0.09                     # langs de Spoorstraat staat het hek op het trottoir
-tot_y_m = -110.0
 
 [omgeving.talud.begroeiing]        # F33337, F58063 en 1936: een dicht dek tot ongeveer stoephoogte; soort en plaatsen zijn een keuze (C)
 soort = "heester"
