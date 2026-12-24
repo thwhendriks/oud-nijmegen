@@ -718,11 +718,11 @@ na) en de perrondeuren op de telefoon.
 | Fout | Waar | Oorzaak | Herstel |
 |---|---|---|---|
 | Letters weg op de perronborden en op GEEN TOEGANG | telefoon | `buiten_roet_vc` klapt in tot een vijfde, en een letter bestaat uit losse vlakjes van een paar centimeter | getest: heel laten, en `roet` overslaan bij de eerste vereenvoudiging in `niveaus.mjs` (3 mm op de telefoon) |
-| Letters missen stukken ("GLEN IOEGANG") | computer | de eerste vereenvoudiging in `niveaus.mjs` (`fijnste_fout_mm = 0.4`); in `uit/buiten.glb` zijn ze heel | getest: `roet` overslaan |
+| Letters missen stukken ("GLEN IOEGANG") | computer | de eerste vereenvoudiging in `niveaus.mjs` (`fijnste_fout_mm = 0.4`); in `uit/buiten.glb` zijn ze heel. Een kleinere afwijking helpt niet: bij 0,1 en 3 mm verdwijnen er net zo veel driehoeken, ongeveer 3.000 | getest: `roet` overslaan |
 | Kieren langs de rondbogen in de hal | telefoon | `binnen_kalk_vc` kwam boven de 2.000 vlakken en klapt daardoor voor het eerst in | getest: heel laten |
 | Zwevende driehoeken van 2 tot 3 m bij de kolommen | telefoon | ingeklapte regenpijpen in `buiten_zink_vc`; op het eilandperron zaten er in de vorige versie al een paar | getest: heel laten |
 | Zuilen, gewelf en hout in de hal glimmen als metaal | beide | `spiegel_binnen.hdr` ziet de zon in de open deur: gemiddeld 0,047 tegen 0,009 in de vorige versie, met pieken tot 112 | getest: pieken aftoppen op 1 |
-| Zwarte streep van 4 cm op de vloer in zes deuropeningen naar het plein | beide | het tegelstrookje in `interieur_inrichting.py` is door de nieuwe deuren smaller dan 5 cm. Het krijgt licht per hoekpunt, en die hoeken liggen in de dagkanten | niet getest, vraagt een wijziging in het model en een nieuwe bak |
+| Zwarte streep van 4 cm op de vloer in zes deuropeningen naar het plein | beide | het tegelstrookje in `interieur_inrichting.py` is door de nieuwe deuren smaller dan 5 cm. Het krijgt licht per hoekpunt, en die hoeken liggen in de dagkanten | niet getest: een lagere grens voor `tegel` in `lm_min_breedte_per_materiaal_m`. Dat vraagt een nieuwe bak van de hal (ongeveer 1 uur en 50 minuten), dus mee met de volgende bak |
 | Vlak voor de zijdeuren wordt alles buiten bijna wit | beide | `binnenheid` in `kijker.js` begint 7,5 m voor die gevel en is er 3 m voor al helemaal binnen. Dat was al zo, maar valt op nu de deuren open staan | niet getest, kan zonder bak |
 | De beelden onder de kijker tonen de vorige versie | pagina | `alles.sh` neemt ze over uit `three/uit/beelden` | opnieuw maken voor het publiceren |
 
@@ -731,7 +731,8 @@ miljoen driehoeken, binnen de grenzen, en de proefrit geeft geen fouten. Voor he
 ongeveer 0,64, anders klapt de rest verder in. Het licht hoeft er niet opnieuw voor gebakken te worden: de sleutel van het bewaarde
 licht hangt niet af van `[licht_versie]`.
 
-Nog uit te zoeken: Blender meldt bij de export van 17 groepen "Mesh ... is not valid". Een zichtbaar gevolg is niet gevonden.
+Blender meldt bij de export van 17 groepen "Mesh ... is not valid". Volgens de sessie die de kijker maakte gaf de vorige bak die melding ook, 16 keer:
+de export controleert elk gaas en meldt het als hij iets heeft hersteld. Een zichtbaar gevolg is niet gevonden.
 
 ### Aandachtspunten voor de volgende proefversie
 
