@@ -65,7 +65,7 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
     else:
         def deuropening(punten):
             return all(abs(q.x-p.r["raamassen_m"][1]) <= p.r["deur_breedte_m"]/2+.002
-                       and q.z < p.z+p.m["deur_hoogte_m"]+.5 and q.y < 0 for q in punten)
+                       and q.z < p.m["latei_m"]+.5 and q.y < 0 for q in punten)
 
         verborgen.append(buiten["middenrisaliet"])
         selectie.kies("opname")
