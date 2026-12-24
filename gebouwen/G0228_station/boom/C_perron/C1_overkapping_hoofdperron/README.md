@@ -82,7 +82,7 @@ De andere waarnemingen staan bij de onderdelen.
 | C1.4 | Lage kap en luifel | [dossier](C1.4_lage_kap_en_luifel/) | gebouwd |
 | C1.5 | Kolommen | [dossier](C1.5_kolommen.md) | gebouwd |
 | C1.6 | Ornament | [dossier](C1.6_ornament.md) | gebouwd |
-| C1.7 | Verlichting | [dossier](C1.7_verlichting.md) | gebouwd; type lamp is een keuze |
+| C1.7 | Verlichting | [dossier](C1.7_verlichting.md) | gebouwd; de bol uit de stationshal, besluit van de gebruiker |
 | C1.8 | Kleur van ijzer en beschot | [dossier](C1.8_kleur.md) | aanname |
 
 ## Open vragen
