@@ -4092,6 +4092,42 @@ terrein. Dat gat zat er al. De vloer loopt nu door tot onder de borstwering.
 
 **Buiten de lijst van het issue gewijzigd:** de dossiers A1.3 en A1.4, omdat `deur_hoogte_m` daar bij naam staat en het deurblad van maat verandert.
 
+### #214 · 0.1.4 Vloer van de vleugels en hoekgebouwen op 0,64 m (Claude Code, 24-12-2026)
+
+De eigenaar koos op 24-12-2026 om de vloer overal gelijk te maken met de hal (#206).
+
+| Onderdeel | Was | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Vloer van beide vleugels en beide hoekgebouwen | 0,75 m | 0,64 m (`hoogte_vloer_m`) | 959-3209: gelijk met het perron | B |
+| Wachtkamer 3e klasse: vloer, zuilen, betimmering, plafond, perrondeuren | boven de vloer | zakken 0,11 m mee | F33162 | A, ten opzichte van de vloer |
+| Vensters van de wachtkamer | in de gevel | zelfde plek, dus 0,11 m hoger boven de vloer | 959-3205, 959-3207 | A |
+
+Dit getal wordt nu alleen in de wachtkamer 3e klasse gebruikt. In de andere ruimten is nog niets gebouwd.
+
+**De drempels aan het plein zijn niet verlaagd.** Het plan was om de ingangen van de kapsalon, de post en de zuidtoren mee te laten zakken. De foto's
+spreken dat tegen. De drempel van de postingang ligt op GN8177 op 0,78 m en op F65726 op 0,76 m, met camera's die op de vijf speklagen van dat risaliet
+zijn geijkt (rest gemiddeld 0 en 1 px). Met 0,64 m zou hij op GN8177 7 px te laag liggen. De bovenste trede van de kapsalon is op GN8178 al op 0,72 m
+gemeten. De ingangen blijven dus zoals ze waren. De tabel staat in [0.1.4](boom/0_algemeen/0.1_beslispunten.md).
+
+**Toets, zonder Blender**
+- De ruiten van de wachtkamer komen tot hoogstens 5,52 m, de onderkant van de liggers ligt nu op 6,07 m: geen venster valt achter het plafond.
+- De vloer begint op het binnenvlak van de wanden, en de wanden beginnen op de vloer. Beide gebruiken hetzelfde getal.
+
+**Gebouwd en gerenderd** (middag van 24-12)
+- De wachtkamer is voor en na de wijziging gerenderd en naast F33162 gelegd. Zuilen, betimmering, toonbank en plafond zijn als geheel gezakt; de vensters
+  staan nu 0,11 m hoger boven de vloer.
+- Kierentoets met stralen langs de voet van alle vier de wanden (om de 1 cm, tot 6 cm hoog) en een raster van 5 cm over de vloer. Er is één gat: onder
+  de deur naar de gang zit een spleet van 1,5 cm hoog en 1,1 m breed, met daarachter geen vloer, want de gang is nog niet gebouwd. Vóór deze wijziging was
+  de spleet even groot. De naden hoger in de wanden en langs het plafond zijn niet getoetst.
+- De kruin van het plafond ligt op 6,39 m; dat was 6,50 m.
+
+**Wat nog afwijkt**
+- De drie deuren naar het perron staan binnen niet recht achter de openingen buiten: 0,41, 0,57 en 0,69 m naast elkaar. Daardoor is de helft van hun
+  ruiten donker. Dat was al zo sinds #47: buiten volgen de vakken de pijlers op F65728 en F45949, binnen staan de deuren nog op 959-3203. Oplossen kan
+  pas als de lengte van het gebouw vaststaat (0.1.9).
+- De drempels liggen 0,08 tot 0,15 m boven de vloer binnen. Dat is nu nergens te zien, maar moet zijn opgelost voordat de kapsalon, het postkantoor of
+  het trappenhuis van de zuidtoren wordt gebouwd.
+
 ### #218 · E4.2 Tramhuisje van binnen dicht (Claude Code, Opus 5.6, 24-12-2026)
 
 In de kijker keek je dwars door het tramhuisje heen: van binnen was het leeg, en de kijker tekent alleen de voorkant van een vlak.
