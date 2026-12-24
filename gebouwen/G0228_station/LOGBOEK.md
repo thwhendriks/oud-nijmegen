@@ -3883,3 +3883,24 @@ Onder het stootblok was de kopse kant van de vloersteen open. Dat viel op nu de 
 - In oktober 1932 is een wachtlokaal met restauratie op het tweede perron gegund (HUA 916-1622). De tekening is niet gescand, dus het is niet gebouwd.
 
 **Nieuw in `gebouw.toml`:** het geijkte standpunt `F58064` (gemiddeld 3,6 px, hoogstens 0,5 m op twaalf punten).
+
+### #195 · Hoofdmaten: hoe lang en hoe hoog was het hoofdgebouw? (Claude Code, 24-12-2026)
+
+Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Tabellen en marges: [0.1.1 en 0.1.9](boom/0_algemeen/0.1_beslispunten.md).
+
+**Gevonden**
+- **De scans van HUA 959 zijn in de hoogte uitgerekt.** Op 3217 en 3221 staan in beide richtingen geschreven maten. Daar is een meter in de hoogte
+  4,6 tot 4,8% meer pixels dan in de breedte. Het model gebruikte voor beide 59 (of 118) px/m.
+- **Hoogte:** de gevel van het model is ca. 3,5% te hoog (2 tot 4,5%). Goot middenbouw 12,75 m ± 0,2 in plaats van 13,2 m.
+- **Lengte:** waarschijnlijk 113,9 m ± 0,5 in plaats van 112,9 m, niet zeker. De krant noemt 113 m, de verwoestingskaart van
+  1946 geeft 111,7 m ± 1,6.
+- **Hal:** niet beslist. De gevel waar hij mee vergeleken werd is te hoog; de hal zelf kan nog 0 tot 2% te laag zijn.
+
+**Wat niet lukte**
+- De luchtfoto van 1936 ijken op bewaarde panden: de passing gaf geen eenduidige schaal. De middenperronkap is als toets gebruikt.
+- Baksteen als toets op vervorming: alleen op GN11218 zijn lagen en stootvoegen allebei leesbaar, een tweede afdruk ontbreekt.
+- Een kadastrale kaart van na 1894 is niet online gevonden. De andere kaarten zijn te grof of hebben geen toetsbare schaal. AHN is van na de sloop.
+- Topgevel en vleugels zijn niet apart gemeten.
+
+**Keuze van de eigenaar:** de lengte blijft voorlopig 112,9 m; de goot van de middenbouw komt op 12,65 m
+en de rest van de gevel ca. 4% lager. Nok, topgevel, vleugels en diepte worden eerst nagemeten. Uitvoeren gebeurt in een eigen taak; het model is hier niet gewijzigd.
