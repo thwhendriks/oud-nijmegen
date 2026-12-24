@@ -3716,3 +3716,22 @@ Stralen langs beide hoeken en 80.000 schuine stralen uit de hal: geen enkele gaa
 - De hoekpenant aan het plein is 0,78 m (noord) en 0,87 m (zuid) breed. F45949 geeft 0,65 m, de bladen 0,56 tot 0,71 m.
 - Dat komt doordat de bijgebouwen in het model ongeveer 0,15 m verder naar achteren staan dan op 959-3203. In de lengte staan ze ongeveer 0,35 m
   (noord) en 0,55 m (zuid) verder van het hoofdgebouw dan op dat blad. Ze zijn niet verschoven: dat raakt ook de kap en hoort bij D1 en D2.
+
+### #36 en #35 · Bronnenonderzoek: poort bij het machinegebouw en hokje op het middenperron (Claude Code, 24-12-2026)
+
+De eigenaar vroeg om meer materiaal voor twee keuzes. Het model is in deze ronde niet veranderd.
+
+| Keuze | Wat er gevonden is | Voorstel |
+|---|---|---|
+| Plaats van de poort (C6.4) | Op luchtfoto F58064 (ca. 1927-1930) loopt het lage hek door waar het model nu de poort heeft. Poortstijl, hekstijlen en treden vallen samen met 959-3218. Op 809779 past een donkere streep op y 4,4 tot 4,5 bij de rechterstijl van de tekening. | De poort op de plek van de tekening |
+| Hokje Plaatskaarten (C5.3) | Het staat op de kaarten van 1919 en 1946. Geen enkele foto toont het, dus het uiterlijk is aangenomen (C). | Laten staan |
+
+**Eerdere aanname die niet houdt.** De poort is in #188 1,88 m naar het plein gezet, omdat twee witte vlekken op 809779 voor de schampstenen zijn
+gehouden. F58064 spreekt dat tegen. Wat de vlekken wel zijn, is niet bekend.
+
+**Bijvangst**
+- Seinhuis P stond er in 1913, 1919, 1946 en 1956, dus ook in het peiljaar.
+- In oktober 1932 is een wachtlokaal met restauratie op het tweede perron gegund (HUA 916-1622). De tekening is niet gescand, dus het is niet gebouwd.
+- Het hek langs het erf ligt op F58064 0,6 tot 0,7 m lager, of ruim een halve meter dichter bij de bosstrook, dan in het model.
+
+**Nieuw in `gebouw.toml`:** het geijkte standpunt `F58064` (gemiddeld 3,6 px, hoogstens 0,5 m op twaalf punten).
