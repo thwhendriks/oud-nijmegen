@@ -3908,5 +3908,7 @@ Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gew
   houden hun hoogte. In 0.1.9 staat de lijst van wat wel en niet meeschaalt.
 - **Hal:** de hoogten binnen blijven. De roeden van de hoge vensters op F65733 (meting van sessie B, vergelijking van de review-agent) kloppen op
   0,04 m met de lagere gevel. Een ondiepere hal verandert dat niet, en verklaart ook het meeste van de rek op de foto's uit 1892.
+- **Halfoto's tellen niet als bewijs** (bijgewerkt, zelfde dag): zij kunnen rek van de afdruk en hoogte van de hal niet uit elkaar houden. De hoogten in de hal blijven als keuze, marge ca. 3%.
+- **GN11218 opnieuw geijkt op breedten: onbeslist.** De controlebreedte week 2,1% af, meer dan de vooraf gestelde 1%. De verlaging rust op de tekeningen en GN8178. Zie 0.1.9.
 
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
