@@ -3916,4 +3916,6 @@ Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gew
   factor 0,968 zou de wand binnen 0,07 m te ver naar binnen staan. De ruimte tussen raamplaat en glas onder de klok komt niet door de plaats van de wand maar door de diepte van het glas. Zie 0.1.9.
   3210 en 3211 spreken elkaar niet tegen: het wandvlak ligt op beide op dezelfde plek en de wand is boven en beneden even dik. De afwijkende aflezingen horen waarschijnlijk bij andere randen.
 
+**Keuze van de eigenaar (24-12-2026):** hij volgt het advies voor de gevelhoogte: goot middenbouw 12,65 m, de rest van de gevel x 0,958, met de eigen waarden uit 0.1.9.
+
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
