@@ -175,7 +175,7 @@ def main():
             bomen_licht.hide_render = True
         for o in boom_obs + gras_obs:
             o.hide_render = True
-        for naam in licht.delen:
+        for naam in [*licht.delen, *(n for n, _, _ in licht.plaatsen)]:
             objs[naam].hide_render = True
         # losse spanten en gordingen van de perronkap: het webmodel bakt per object, dus daar zitten ze in het bouwdeel
         for naam in [n for n in objs if n.startswith("perronzijde.")]:

@@ -20,6 +20,7 @@ import time
 import bmesh
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 
 def _kies(ob):
@@ -147,11 +148,11 @@ def _in_beeld(boom, hoeken, mid, n, ogen, ver=15.0):
     return False
 
 
-def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
+def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0, houd=()):
     """Haalt vlakken weg die van buiten nooit te zien zijn: de rugzijde van muren en alles binnen de schil.
     Een vlak telt als binnenkant wanneer geen enkele straal vanaf het vlak de open lucht bereikt en ook niemand
     op het plein het ziet: onder de luifel komt een straal zelden buiten.
-    Dat scheelt de helft van de textuurruimte."""
+    Dat scheelt de helft van de textuurruimte. houd: objecten die wel schaduw geven maar heel blijven."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     verts, polys = [], []
@@ -171,6 +172,8 @@ def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
     ogen = [Vector(o) for o in OOGPUNTEN]
     weg_totaal = 0
     for ob in obs:
+        if ob in houd:
+            continue
         bm = bmesh.new()
         bm.from_mesh(ob.data)
         weg = []
@@ -305,7 +308,7 @@ def _toon_weergave(scene, im, pad_tijdelijk, stops, voor_kijker=True):
 
 
 GLAS_BINNEN = ("uurglas", "matglas")      # de ruiten in de binnenwanden van de hal
-HAL_DELEN = ("middenbouw", "middenrisaliet", "perronzijde")
+HAL_DELEN = ("middenbouw", "middenrisaliet", "perronzijde", "deuren")
 
 
 def maak_ramen_doorlatend():
@@ -388,6 +391,42 @@ def _splits(ob, index, naam):
     nieuw.matrix_world = ob.matrix_world.copy()
     bpy.context.scene.collection.objects.link(nieuw)
     return nieuw
+
+
+def _bundel(obs, naam):
+    """Voegt losse draaibare voorwerpen (deurbladen en borden) samen tot één object, dat in één keer en in één textuur gebakken wordt.
+    Elk vlak onthoudt bij welk voorwerp het hoort; _ontbundel haalt ze daarna weer uit elkaar."""
+    for i, ob in enumerate(obs):
+        ob.data.transform(ob.matrix_world)
+        ob.matrix_world.identity()
+        ob.data.attributes.new("_los", "INT", "FACE").data.foreach_set("value", [i] * len(ob.data.polygons))
+    _kies(obs[0])
+    for ob in obs:
+        ob.select_set(True)
+    bpy.ops.object.join()
+    obs[0].name = "web_" + naam
+    return obs[0]
+
+
+def _ontbundel(k, delen):
+    """De voorwerpen uit een bundel, elk weer met de oorsprong op zijn eigen draaipunt. delen: [(naam, matrix), ...]."""
+    uit = {}
+    for i, (naam, matrix) in enumerate(delen):
+        ob = _kopie(k, naam)
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        laag = bm.faces.layers.int["_los"]
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[laag] != i], context="FACES")
+        bm.to_mesh(ob.data)
+        bm.free()
+        ob.data.attributes.remove(ob.data.attributes["_los"])
+        ob.data.transform(matrix.inverted())
+        ob.matrix_world = matrix
+        uit[naam] = ob
+    me = k.data
+    bpy.data.objects.remove(k)
+    bpy.data.meshes.remove(me)
+    return uit
 
 
 def _halgrens(g):
@@ -721,7 +760,13 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         _las(k.data)
         ob.hide_render = True
         werk[naam] = k
-    weg = _verwijder_binnenkant(list(werk.values()))
+    # De bladen van de pleindeuren en hun borden (pleindeuren.py) worden samen gebakken en komen los in het bestand, elk met het
+    # draaipunt op de scharnieren. Beide kanten blijven heel: wie een deur opent, ziet ook de binnenkant.
+    los = [n for n in werk if ".deurb" in n]
+    if los:
+        plekken = [(n.split(".")[1], werk[n].matrix_world.copy()) for n in los]
+        werk["deuren"] = _bundel([werk.pop(n) for n in los], "deuren")
+    weg = _verwijder_binnenkant(list(werk.values()), houd=[werk[n] for n in ("deuren",) if n in werk])
     print(f"WEB: {weg} vlakken aan de binnenkant verwijderd", flush=True)
 
     # welke vlakken zijn ruiten: die krijgen straks een spiegelend materiaal
@@ -742,7 +787,7 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         for naam in HAL_DELEN:
             if naam in werk:
                 pol = werk[naam].data.polygons
-                open_ruiten[naam] = [i for i in ruiten[naam] if hx0 < pol[i].center.x < hx1 and hy0 < pol[i].center.y < hy1 and pol[i].center.z < hz1]
+                open_ruiten[naam] = ruiten[naam] if naam == "deuren" else [i for i in ruiten[naam] if hx0 < pol[i].center.x < hx1 and hy0 < pol[i].center.y < hy1 and pol[i].center.z < hz1]
         print(f"WEB: doorkijk op de hal door {sum(len(v) for v in open_ruiten.values())} ruiten", flush=True)
     elif web.get("ramen_doorzichtig"):
         print("WEB: geen hal_schim.glb gevonden; bak eerst het interieur (--interieur --web). De ruiten van de hal spiegelen.", flush=True)
@@ -927,6 +972,14 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         k.data.polygons.foreach_set("material_index", idx)
         k.name = naam + "_web"
 
+    if los:
+        onder_luifel = next((d["onder_luifel"] for d in g["bouwdeel"] if "onder_luifel" in d), {})
+        standen = {f"deurblad_{d['naam']}_{kant}": graden for d in onder_luifel.get("deur", []) for kant, graden in zip(("links", "rechts"), d["stand_graden"])}
+        for naam, k in _ontbundel(werk.pop("deuren"), plekken).items():
+            k.name = naam + "_web"
+            if naam in standen:
+                k["stand_graden"] = float(standen[naam])        # zo ver staat het blad in dit bestand open; 0 is dicht
+            werk[naam] = k
     uitvoer = list(werk.values())
     if spiegel:
         # het spiegelbeeld: hetzelfde gaas nog eens, omgekeerd onder het plein
@@ -935,7 +988,7 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
                 continue
             sp = bpy.data.objects.new(naam + "_spiegel", k.data)
             sp["betrouwbaarheid"] = k.get("betrouwbaarheid", "omgeving")
-            sp.scale = (1, 1, -1)
+            sp.matrix_world = Matrix.Scale(-1, 4, (0, 0, 1)) @ k.matrix_world
             scene.collection.objects.link(sp)
             uitvoer.append(sp)
         # grond rondom het plein, zodat het spiegelbeeld alleen door de plassen te zien is
