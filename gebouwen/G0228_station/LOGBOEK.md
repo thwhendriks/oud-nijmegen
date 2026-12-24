@@ -3968,11 +3968,12 @@ Het lichte vlak op de noordoosthoek van GN1169-A leek eerst metselwerk. Dat klop
 de lucht en het houtwerk. De hoek blijft daarom glas.
 
 **Gedaan.** `_binnen()` in `bouwlib/omgeving/tramhuisje.py`: plafond, binnenkanten van plint, stijlen, deuren en portalen, de schoorsteen
-tot de vloer en vier tussenwanden van de schoorsteen naar een stijl van elk hoekraam. Alle maten volgen uit `[omgeving.tramhuisje]`.
+tot de vloer en vier tussenwanden van de schoorsteen naar de rand van elk hoekraam. Alle maten volgen uit `[omgeving.tramhuisje]`.
 De buitenkant is niet gewijzigd. 232 driehoeken erbij, geen nieuw materiaal.
 
-**Toets.** 6.000 willekeurige kijklijnen rond het huisje, op ooghoogte en 6,5 tot 25 m van het midden: van de lijnen die een ruit raken ging 60%
-dwars door het huisje, nu 1,7%. Wat overblijft gaat vlak naast een hoek schuin door twee ruiten.
+**Toets.** 40.000 willekeurige kijklijnen rond het huisje, van ooghoogte en van 6 m hoog, op 6,5 tot 25 m van het midden. Van de lijnen die een
+ruit raken ging 52% dwars door het huisje, nu 1,0%. Dat zijn geen spleten: die lijnen gaan binnen één vertrek van het hoekraam naar een
+raam ernaast, of andersom. In de eerste versie kwam de tussenwand midden in het hoekraam uit; toen was het 1,9%, vooral van hoekraam naar hoekraam.
 
 **Aangenomen (C):** de indeling, het groene hout en de diktes van plint (0,20 m) en tussenwand (0,08 m). Er is geen plattegrond.
 

@@ -159,9 +159,10 @@ def _binnen(B, st, hoek, m, zo, dw, w, d, b, schuin, lang):
     _v(B, st, HOUT, b, -b, regel - 0.06, regel + 0.08, d - 0.12)
     for rechts in (False, True):
         _wang(B, st, HOUT, (b - 0.04) if rechts else (-b + 0.04), vloer, zp, dw - dik, d - 0.12, not rechts)
-    # schoorsteen tot de vloer, en de tussenwand van daar naar een stijl van het hoekraam
+    # schoorsteen tot de vloer, en de tussenwand van daar naar de rand van het hoekraam: zo heeft elk vertrek
+    # één hoekraam, en kijkt u niet van het ene hoekraam door het volgende weer naar buiten
     _v(B, st, "baksteen", -r, r, vloer, zp, r)
-    x, y, _ = hoek.p(lang / 3, 0, schuin - 0.09)
+    x, y, _ = hoek.p(lang - 0.05, 0, schuin - 0.09)
     n = math.hypot(x, y)
     dx, dy = x / n, y / n
     for k in (1, -1):
