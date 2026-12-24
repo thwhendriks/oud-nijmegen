@@ -62,6 +62,7 @@ def main():
         b, hh = b * maat[0] / uitmaat[0], hh * maat[1] / uitmaat[1]
     sp["brandpunt_mm"] = sp["brandpunt_mm"] * w / b
     sp["verschuiving"] = ((x + b / 2 - w * (0.5 - sx)) / b, (h / 2 + w * sy - y - hh / 2) / b)
+    sp.pop("hoogteschaal", None)        # de rek gaat hieronder op de randen; render.camera zou hem anders nog eens toepassen
     dx, dy = (float(v) for v in opt.get("schuif", "0,0").split(","))
     sp["verschuiving"] = (sp["verschuiving"][0] - dx / b, sp["verschuiving"][1] + dy / b)
     sp["beeld_px"] = maat

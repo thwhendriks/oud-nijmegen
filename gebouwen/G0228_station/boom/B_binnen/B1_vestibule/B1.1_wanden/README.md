@@ -27,6 +27,7 @@ Werkuitsneden (lokaal, niet in git): `t10_achter_links.jpg`, `t10_achter_rechts.
 |---|---|---|---|
 | F33161 | 1892 | pleinwand zuid van voren, de scherpste foto van deze wand: raam op x -7,1 en deur op x -10,2 | vormen: boogje per licht, vijf donkere boogblokken, afgeschuinde deurruiten, console, banden |
 | F65730 | 1895 | perronwand: bogen onder de gaanderij met een diepe onderzijde | geleding, bogen, hoge banden |
+| F65733 | 1892 | hoog venster van de noordelijke zijbeuk aan het plein, van het perron af | nis, blokken, profiel, vensterbank, roeden en hoge banden |
 | F65731 | 1892 | perronwand naast de muurzuil: vier banden, tegels, console | hoogten aan het perron |
 | GN11218 | 1935 | buitenkant: aan de zuidkant twee deuren en één raam | toestand in het peiljaar |
 | HUA-beeldbank 152535 | 1945-1947 | uitgebrande hal: pijlers en bogen staan nog | bevestigt de vorm tot 1944 |
@@ -53,6 +54,16 @@ daardoor tijdelijk 0,11 m lager ten opzichte van de vensters dan op de foto's.
 | Nis, van de wand naar het glas | haakse sprong van 0,11 m (plein) en 0,135 m (perron), dan een schuine kant naar het glas op 0,25-0,26 m | 959-3210, F65729 | A |
 | Hoek van de nis | schuine kant van 0,045 bij 0,05 m, ook om de boog; loopt ca. 0,2 m boven de tegellijst uit in een rechte hoek | 959-3210, F65729, F33161 | B |
 | Nis op gaanderijhoogte | plein 0,27 m diep, perron 0,30 m | 959-3211 | A |
+| Hoek van de hoge nis | 0,204 m naast het glas, smalle schuine kant van 0,013 m; blad 0,24 m | F65733, 959-3211 | B |
+| Boog van de hoge nis, plein | geboorte 9,92, kruin 10,35, straal 1,38 m (hoogten zoals de foto ze geeft) | F65733 | B |
+| Boog van de hoge nis, perron | zijbeuk ca. 10,17 tot 10,55; middenbeuk ca. 10,97 tot 11,35 (foto) | F65730 | C |
+| Nis naast de klok (risaliet) | geboorte 10,91, kruin 11,41, straal 1,585 m (foto); banden op 7,02; 7,95; 8,85; 9,68 en 10,52, gelijk met de zijmuur | F65729 | A |
+| Band boven die nis | onderkant 0,55 m boven de kruin van de nis, 0,21 m hoog | F33161 | B |
+| Middenstijl van een hoog venster | 0,20 m van glas tot glas, gelijk aan de gevelkant. Anders gebouwd dan getekend: de bladen geven 0,15 tot 0,185 m. Onder de klok 0,235 m (B). Van plaat tot glas is het daar 0,06 m, tegen 0,11 m op 959-3211 en ca. 0,16 m op F33161: het glas van de gevel ligt er te ver naar binnen (A2.1) | F65733, F33161, 959-3205, 959-3211 | A, onder de klok B, diepte C |
+| Boven de hoge vensters | lichte boog met vijf donkere blokken van 0,35 m, die de nis in lopen; dunne voeg 0,305 m om de boog | F65733, F65730, F65729 | B |
+| Profiel om een hoog licht | sponning 0,01 bij 0,04 m, vlak 0,04 m, schuine kant naar het glas; voetje 0,14-0,21 m boven de dorpel | F65733, F65730 | B |
+| Vensterbank van de hoge vensters | schuin, met twee rijen van tien donkere tegeltjes en een naad van 0,010 m; daaronder 0,14 m vlak pleister tot de voet van de stijl | F65733, 959-3211 | B |
+| Roeden van de hoge vensters | zwaar op 7,14, 8,015, 8,89 en 9,60, met steeds een dunne ertussen (foto) | F65733 | B |
 | Raam | stenen raamplaat met een schuine kant rond elk licht, voetje van 0,20 m boven de dorpel | F33161, F65729 | B |
 | Deur plein | kozijn 0,065 m achter het wandvlak, vleugels nog 0,03 m dieper; ruiten 0,234 m breed, helder, zonder lood | 959-3210; F65729, F33161 | A |
 | Opening tussen de pijlers | plein 1,49-1,68 m, perron 1,64-1,88 m | 959-3210 | A |
@@ -65,7 +76,7 @@ daardoor tijdelijk 0,11 m lager ten opzichte van de vensters dan op de foto's.
 | Tegels en plint | 1,42 en 0,25; lijst en plint lopen de hoek om, de nis in | F65729, F33161 | B |
 | Donkere banden plein, onder de gaanderij | 2,20-2,38; 3,03-3,20; 3,78-3,97; 4,50-4,68 | F65729, 959-3205 | A |
 | Donkere banden perron, onder de gaanderij | 2,18-2,37; 3,15-3,35; 3,87-4,06; 4,60-4,79 | F65731, 959-3206 | A |
-| Donkere banden boven de gaanderij | plein 7,10; 8,01; 8,94; 9,83; perron 7,00; 7,93; 8,82; 9,60; 10,65 (onderkant) | 959-3205, 959-3206, F33161, F65730 | B |
+| Donkere banden boven de gaanderij | plein 6,96; 7,87; 8,775; 9,53 en boven de nis 10,76; perron 7,00; 7,93; 8,82; 9,60; 10,65 (onderkant); ze lopen de nis in tot de raamplaat | F65733, F65730, 959-3205, 959-3206 | B |
 | Console plein | 0,31 m breed, dekplaat 4,46; daaronder een hol met cannelures, twee blokken, een voluut met hart op 3,92 en een geribde knop van 3,57 tot 3,16 | F65729, F33161 | B |
 | Console perron | 0,5 m hoger opgehangen: voluut hart 4,43, dekplaat 4,66; knop 3,68-4,10 (overgenomen) | F65731 | B |
 | Muurstuk bij de muurzuil, perron | pleister met drie banden, op 4,06-4,61 m een stenen blok | F65731 | B |
@@ -93,12 +104,12 @@ in plaats van vanaf het wandvlak.
 ## Het model nu
 
 - Code: `bouwlib/interieur_inrichting.py`: `nissen` (wandvlak, haakse sprong, neggen, glas), `raamwerk`
-  (stenen raamplaat met schuine kanten, voetjes en boogjes), `pleindeur`, `wandpijlers`, `langewand` (tegels, banden,
+  (stenen raamplaat met schuine kanten of een profiel, voetjes en boogjes), `tegeldorpel` (vensterbank van een hoog venster), `pleindeur`, `wandpijlers`, `langewand` (tegels, banden,
   boogblokken) en `wandwerk`. Aangeroepen uit `bouwlib/interieur.py` (`wand`, `dozen`).
 - Alles onder de gaanderij staat in `bouwlib/interieur_voorbogen.py`: `voorboog`, `gewelfje`, `schot`, `bloklijst`, `console`
   (perron), `voluutconsole` (plein) en `muurconsole`. De drie voorbogen van het middendeel (B1.3) gebruiken dezelfde vormen.
 - Maten in `interieur.toml` [wandpijlers], met [wandpijlers.plein] en [wandpijlers.perron].
-- 19.968 driehoeken voor beide wanden samen (budget 20.000).
+- 43.000 driehoeken voor de lange wanden en de voorwand van het risaliet samen (`wandwerk`, volledig model).
 - Snede op 2,0 m boven de vloer: pijlers, stammen, dagkanten en openingen liggen binnen 0,05 m op 959-3210.
 - Wijkt nog af, hoort bij een ander onderdeel: de kopwanden sluiten bij het plein 0,18 m naast de tekening aan (B1.2).
 
@@ -119,6 +130,37 @@ in plaats van vanaf het wandvlak.
   rechte benen, met vijf blokken en een rol op de hoek. Aan het plein zit er een ander type console onder dan aan het perron.
 - **Perronwand opnieuw gemeten (issue 117).** De camera van F65731 stond eerst te hoog. Daardoor lagen de banden 0,08 tot
   0,10 m te hoog, de console 0,14 m, en leek de voorboog op die van het plein.
+- **Hoge vensters (issue 205).** Alles om het venster is gemeten op F65733 (plein) en F65730 (perron). De vensters staan in de gevel vast, en
+  die is ten opzichte van de hal 3 tot 4 procent hoger dan op de foto's. Daarom liggen boog, blokken en lichten vast tegen de kruin van het
+  gevelraam, en komen roeden en voet rechtstreeks uit `gebouw.toml` (functie `gevelmaten`). Ze schuiven mee als de hoofdmaten veranderen. De banden horen bij de wand en volgen de foto. Tot de gevel is verlaagd staat het venster
+  0,2 tot 0,35 m hoger dan op de foto, en houden de onderste twee blokken aan het plein 0,33 m afstand tot de vierde band, waar ze op de foto op
+  staan.
+- **Mee te nemen in de ronde met de hoofdmaten.** In `interieur.toml`, onder `[wandpijlers]` tenzij anders genoemd; hoogten boven de vloer:
+
+  | Wat | Bij een lagere gevel |
+  |---|---|
+  | roeden, voet, nis, boogblokken, lichten en band boven de hoge vensters | schuiven vanzelf mee |
+  | `raam_m`, `deur_m` en `koppen_m` (plein, risaliet en perron); `koppen_m` en `driehoek_m` in `klok` | met de hand verlagen: dit zijn vaste getallen |
+  | `banden_m`, `hoge_banden_m` en `banden_m` in `[schilderingen.wang]` | blijven staan: gemeten op foto's, ze horen bij de hal |
+
+- **Zakt de vloer eerder dan de gevel** (issue 206 vóór de ronde met de hoofdmaten), dan raakt de bovenste band aan het plein tijdelijk de nis: de band komt
+  op 11,40 m boven het trottoir en de kruin van de nis ligt nog op 11,47 m. De code laat de band dan boven elke nis weg. Met de lagere gevel ligt de kruin op
+  ca. 10,99 m en loopt de band weer door, zoals op F65733. Berekend, niet gebouwd.
+- **Roeden en banden liggen op de foto bijna gelijk.** Op F65733 liggen de zware roeden op 7,14, 8,015, 8,89 en 9,60 m, en het hart van de banden op dezelfde
+  wand (plein) op 7,05, 7,96, 8,865 en 9,63 m. De twee lopen dus niet precies gelijk: het verschil gaat van 9 cm onderaan naar -3 cm bovenaan. Aan het perron
+  liggen de vier banden 3 tot 7 cm hoger dan aan het plein.
+- **Wat de gekozen hoogten hier doen** (goot 12,65 m, beslispunt 0.1.9; vloer 0,64 m, issue 206). Berekend met de vier zware roeden op F65733, niet gebouwd:
+
+  | Stand | Roeden ten opzichte van de foto |
+  |---|---|
+  | nu | 0,22 tot 0,31 m te hoog |
+  | gevel lager, wanden van de hal blijven op hun plek | 0,10 tot 0,14 m te laag |
+  | gevel lager, de hele hal zakt met de vloer 0,11 m mee | van 0,03 m te laag tot 0,01 m te hoog |
+
+  Dat past dus alleen als banden, zuilen en gaanderij meezakken met de vloer. Het is een zwakke toets: is de hal 1% hoger dan nu in het model, dan verschuift de
+  uitkomst 0,08 m.
+- Op F65733 ligt onder het venster een donkere strook van 1,7 m op de vloer tegen de wand. Hij steekt over de vloerrand en stopt midden onder de nis:
+  een losse plank uit de bouwtijd. Hij is niet gemodelleerd.
 - De neggen lopen scheef naar het buitenglas, omdat de gebouwde gevel (A1.3) tot 0,3 m naast de plattegrond
   staat.
 
@@ -134,10 +176,9 @@ in plaats van vanaf het wandvlak.
   onbekend: na te gaan op 152534 en F65730 en in de bestektekst.
 
 - Twee deuren of raam en deur aan de zuidkant van het plein: beslispunt 0.1.3.
-- Voor de buitenkant (A2.1), gezien bij issue 117: de voorwand van het risaliet ligt binnen op y -2,16. 959-3210 tekent hem op -2,255
-  tot -2,29 en F65729 geeft de hoek met de zijmuur op -2,255. Op 959-3210 en 959-3203 ligt ook het buitenvlak ca. 0,1 m verder naar
-  voren dan de 2,8 m van de gevel. Binnen- en buitenvlak moeten dus samen verschuiven; alleen het binnenvlak verzetten brengt het
-  glas voor het betimmerwerk van de vensters.
+- Voor de buitenkant (A2.1): de voorwand van het risaliet ligt binnen op 2,16 m van de gevel, op 959-3210 en 959-3211 op 2,21 m. De tabel met alle maten
+  staat in [A2.1](../../../A_buitenkant/A2_middenrisaliet/A2.1_diepte_en_penanten.md). Binnenvlak, glas en gevel moeten samen verschuiven; alleen het binnenvlak
+  verzetten brengt het glas voor het betimmerwerk van de vensters. (Hier stond 2,255 tot 2,29 m: dat is de trede bij het deurkozijn.)
 - Voor de buitenkant (A1.3), gezien bij het nameten: `bovenlicht_top_m` 4,65 ligt lager dan de bovenlichten
   binnen; achter het bureau heeft de perrongevel deuren op x ±3,35 waar 959-3206 ramen tekent; de lage
   openingen staan 0,1 tot 0,3 m naast de plattegrond.

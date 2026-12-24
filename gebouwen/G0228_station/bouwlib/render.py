@@ -337,11 +337,10 @@ def camera(scene, sp, breedte=None):
     cam.sensor_fit = "HORIZONTAL"
     cam.sensor_width = 36.0
     cam.lens = sp["brandpunt_mm"]
-    cam.shift_x = sp.get("verschuiving", [0, 0])[0]
-    # Een oude afdruk kan in de hoogte gerekt of gekrompen zijn. Blender rekt de verschuiving mee, dus die gaat eerst terug.
+    cam.shift_x, cam.shift_y = sp.get("verschuiving", [0, 0])
+    # Een oude afdruk kan in de hoogte gerekt of gekrompen zijn. Blender rekt de verschuiving mee, zoals de afspraak in hulp/zoek_camera.py.
     rek = sp.get("hoogteschaal", 1)
     scene.render.pixel_aspect_x, scene.render.pixel_aspect_y = max(rek, 1), max(1/rek, 1)
-    cam.shift_y = sp.get("verschuiving", [0, 0])[1]/rek
     cam.clip_start = 0.3
     cam.clip_end = 2000
     if sp.get("scherptediepte_m"):

@@ -3989,6 +3989,63 @@ Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Ta
 **Keuze van de eigenaar:** de lengte blijft voorlopig 112,9 m; de goot van de middenbouw komt op 12,65 m
 en de rest van de gevel ca. 4% lager. Nok, topgevel, vleugels en diepte worden eerst nagemeten. Uitvoeren gebeurt in een eigen taak; het model is hier niet gewijzigd.
 
+### #205 · B1.1 Raamnissen van de hoge vensters (Claude Code, 24-12-2026)
+
+De nissen om de hoge vensters aan het plein en het perron waren kaal. Op F65733 (1892) is er een van dichtbij te zien, op F65730 de andere kant.
+
+**Gedaan**
+
+| Onderdeel | Was | Nu | Bron |
+|---|---|---|---|
+| Boog boven het venster | glad pleister | vijf donkere blokken die de nis in lopen, met een dunne voeg om de boog | F65733, F65730, F65729 |
+| Vorm van de nis | geboorte en kruin geschat uit 959-3205 | cirkelboog gemeten: straal 1,38 m aan het plein; aan het perron ronder, en in de middenbeuk hoger | F65733, F65730 |
+| Rand om elk licht | één schuine kant | profiel: sponning, vlak, schuine kant naar het glas | F65733 |
+| Vensterbank | vlakke borstwering | schuin, met twee rijen van tien donkere tegeltjes | F65733, 959-3211 |
+| Roeden | alleen de zware | halverwege steeds een dunne | F65733 |
+| Middenstijl | 0,14 m | 0,20 m van glas tot glas | F65733, F33161 |
+| Nis naast de klok | boog 0,15 m te laag aangezet, banden 0,20 tot 0,45 m te hoog | boog met een cirkel gemeten; banden gelijk met de zijmuur van het risaliet, ook op de penanten naast de klok; band boven de nis | F65729, F33161 |
+| Banden op de pleinwand | 0,14 tot 0,30 m hoger dan de steenlagen in de bundels | op dezelfde hoogte, met een band boven de nis; ze lopen de nis in | F65733 |
+
+**Toets.** Venster, nis en banden naast F65733, F65730, F65729 en F33161 gelegd. De vier banden liggen binnen 2 cm op F65733. F65729 geeft voor de roeden van een ander venster dezelfde
+hoogten als F65733 (9,58 en 8,88 tegen 9,60 en 8,89 m): twee foto's bevestigen elkaar. De boog van de lichten en de
+plaats van de blokken ten opzichte van het glas kloppen. Geen nieuwe samenvallende vlakken in de hal.
+
+**Wat nog afwijkt**
+- Het hele venster staat 0,2 tot 0,35 m hoger dan op de foto's, omdat het vastzit aan de gevel. De gevel wordt in een eigen taak verlaagd (goot 12,65 m,
+  beslispunt 0.1.9). Roeden en voet komen nu rechtstreeks uit `gebouw.toml` (`gevelmaten`), en de nis staat ten opzichte van de kruin van het gevelraam:
+  die schuiven dan vanzelf mee. `raam_m`, `deur_m`, `koppen_m` en de hoogten van het klokvenster zijn vaste getallen en moeten met de hand mee.
+- Doorgerekend met die goot en een vloer op 0,64 m (#206): zakt de hele hal met de vloer mee, dan komen de roeden binnen 0,04 m van F65733. Blijven de wanden
+  staan, dan komen ze 0,10 tot 0,14 m te laag. Zwakke toets: 1% in de hoogte van de hal is 0,08 m.
+- Zolang het venster te hoog staat, blijft er aan het plein 0,33 m ruimte tussen de onderste blokken en de band waar ze op de foto op staan.
+- De middenstijl is anders gebouwd dan getekend: 0,20 m op twee foto's en twee vensters, 0,15 tot 0,185 m op 959-3205 en 959-3211. De opening blijft 1,60 m aan het plein, een licht wordt 0,70 m breed. De foto is gevolgd; aan de gevelkant stond hij al op 0,20 m.
+- De boog aan het perron is gemeten op een foto die er schuin langs kijkt (C). De vensterbank aan het perron en in het risaliet is overgenomen van het plein (C).
+
+**Na de eerste bouw verbeterd**
+- Middenstijl onder de klok: het ronde zuiltje van de gevel stak door de nieuwe kant heen. De stijl is nu 0,235 m breed in plaats van 0,165 m, gemeten op F33161; daardoor past de kant eromheen.
+- Vensterbank: achter de raamplaat zat een spleet van 2 cm, en de nis om de klok had geen bank. Op beide plaatsen keek je naar buiten. Dicht; alle 18 hoge vensters nagelopen, van binnen, van buiten en steil van boven.
+- Nog niet goed: van plaat tot glas is het onder de klok 0,06 m, tegen 0,11 m op 959-3211 en ca. 0,16 m op F33161. Het glas van de gevel ligt er te ver naar binnen; staat bij A2.1.
+  Daardoor steekt ook het kopje van het gevelzuiltje daar nog hoogstens 1,7 cm door de stijl.
+- Naad tussen de tegeltjes 0,010 m in plaats van 0,016 m (F65733).
+
+**Hersteld: de rek van oude afdrukken (`hoogteschaal`).** Sinds #117 werkte die niet in elk script gelijk. Nu geldt één afspraak, beschreven in
+`hulp/zoek_camera.py`: de hele foto rekt mee, ook de verschuiving van de lens. Nagerekend op de ijkpunten, en daarna getoetst met echte overlays van beide foto's.
+
+| Foto | Wat er mis was | Fout | Nu |
+|---|---|---|---|
+| GN8178 | `over_foto.py` telde de rek dubbel | 5 px omhoog tot 70 px omlaag | hoogstens 0,2 px |
+| GN8178 | `render.py` rekte de verschuiving niet mee | 8 px | 0 px |
+| RAN 2167896695 | `over_foto.py` telde de rek dubbel | 7 tot 25 px omhoog | hoogstens 0,2 px |
+| F65731, F65733 | gepast met de verschuiving los van de rek | 32 en 26 px tussen `render.py` en `zoek_camera.py` | verschuiving in `interieur.toml` omgerekend, beeld gelijk (0,02 px) |
+
+De maten in het model veranderen hierdoor niet.
+
+**Hersteld: het geschilderde wapen naast de voorgevel (#11).** Sinds #117 (69cd324d) liep het geschilderde vlak door tot in de hoek van de nis, 2 cm voorbij zijn beeld,
+en daar stopte de kijker op. Op F65729 houdt de geschilderde rand op bij y -0,73 en ligt de hoek op -0,78, met kale muur ertussen. Een geschilderd vlak houdt nu altijd op bij
+de rand van zijn beeld. Nagerekend voor alle negen schilderingen: geen enkele steekt er nog buiten; de acht op de kopwanden zijn gelijk gebleven.
+
+**Gevonden.** De nis met het wapen in de zijwand van het risaliet (B1.11) heeft op F65729 dezelfde blokken: ze lopen daar de nis in, en er loopt een
+voeg om de boog. In het model staan ze los boven de nis.
+
 ### #206 · A2.5 Vloer van de hal, stoep en pleindeuren op 0,64 m (Claude Code, 24-12-2026)
 
 De stoep was te hoog en vanuit de hal stapte je 15 cm omlaag naar het perron. De eigenaar koos op 24-12-2026 voor 0,64 m boven het trottoir.

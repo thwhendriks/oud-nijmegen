@@ -9,6 +9,8 @@ Met een regel `vertekening = k` zoekt het ook de tonvormige vertekening van de l
 (in brandpuntsafstanden) komt op r (1 + k r^2). Dat past bij een kleinbeeldfoto met een groothoeklens.
 Een regel `hoogteschaal = s` zegt dat het beeld in de hoogte s keer zo ver is uitgerekt als in de breedte, vanuit het midden. Dat komt
 voor bij een oude afdruk: papier krimpt in de ene richting meer dan in de andere. Het script zoekt die waarde niet zelf.
+De afspraak voor alle scripts en voor gebouw.toml en interieur.toml: de hele foto rekt mee, dus ook de verschuiving. Een punt dat zonder rek op
+rij v ligt, komt op h/2 + s (v - h/2), met v = h/2 + w sy - f t (t = hoogte gedeeld door diepte). Zo doet ook Blender het in bouwlib/render.py.
 Met `ijklijnen = [[px, py, x, y, h, naam], ...]` tellen ook punten mee op een lijn die evenwijdig aan de voorgevel loopt, zoals een
 spoorstaaf of een perronrand: y en h (boven peil) liggen vast, x is ongeveer. Alleen de afstand tot de lijn telt.
 
