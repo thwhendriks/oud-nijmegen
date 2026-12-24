@@ -1176,11 +1176,15 @@ daardoor nergens precies.
   aan het plein en onder de middelste gaanderij waren rond en te diep. Daaronder een baksteenlijst met gepleisterde vakjes.
 - **Consoles aan het plein:** hol met cannelures, blokken, voluut en geribde knop, gemeten op twee consoles van F65729. Aan de zijmuur
   van het risaliet hangt een kortere console onder de buitenste boog.
-- **Middelste gaanderij aan het plein:** 0,15 m terug, met een pijler in de hoek.
+- **Middelste gaanderij aan het plein:** rand 0,15 m terug, met een pijler in de hoek.
 - **Dagkant van de scheibogen:** drie vakken per helft in de zijbogen en vijf in de middenbogen, met een dubbele rand. Het model had er
   zeven gelijke. Geteld in uitgerolde dagkanten van vijf bogen.
 - **Blinde boog op de zijmuur van het risaliet:** dagkanten op y -1,11 en 1,16, met een groef achter de kraal.
 - **Gestreepte zuiltjes:** elke band apart gemeten, met vijf of zes lagen baksteen per vak.
+- **Laatste ronde, foto naast model op het wandvlak rechtgetrokken:** de lagen van de drie pijlers van een bundel liggen gelijk (ze zaten 5 tot
+  10 cm te hoog); het zuiltje boven de sluitsteen heeft een hogere voet, drie lagen baksteen en een korter kapiteel; de console onder een
+  hoekbundel is een blok van 0,3 m zonder dekplaat (was 0,5 m); onderaan een muurdam ligt alleen naast de opening een blok natuursteen; de
+  rozetten van het gewelf hangen 8 cm minder diep en de kleine knoppen 12 cm.
 - **Niet gedaan:** de voorwand van het risaliet ligt op 959-3210 en F65729 0,1 m verder naar het plein. Het buitenvlak van de gevel ligt
   op de bladen ook zo veel verder. Dat moet samen met A2.1 (zie B1.1, open vragen).
 - **Open:** de afdrukken uit 1895 zijn zelf in de hoogte ca. 2,2% gekrompen. Alle hoogten kloppen onderling, maar de hal is ca. 2% te

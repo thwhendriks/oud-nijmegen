@@ -25,7 +25,7 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 |---|---|---|---|
 | F65733 | 1892 | vanaf de gaanderij aan het perron, noordelijke zijbeuk, richting plein | belangrijkste bron voor kromming, ribben, rozetten en knoppen |
 | F33161 | 1892 | schildrib en halve rozet boven de wijzerplaat | hoogte van de middenbeuk |
-| ZN36252 | 1892 (datering onzeker) | aanzet van de middenbeuk op de bundel (archiefbeeld is gespiegeld) | diagonaal middenbeuk |
+| ZN36252 | 1913 of eerder (archief: 1892; dezelfde opname als HUA 152534) | aanzet van de middenbeuk op de bundel (archiefbeeld is gespiegeld) | diagonaal middenbeuk |
 | F65731 | 1892 | ribben van donkere baksteen met lichte blokken; geen zichtbare lengterib | ribben, kleur |
 | HUA-beeldbank 152535 | 1945-1947 | gewelven verwoest; aanzetten en bogen nog zichtbaar | aanzetten |
 | F65729 | 1895 | gewelven boven de kopwand en de gaanderij, met hangende ornamenten | ribben, ornament, gewelfjes (W26, W27) |
@@ -40,6 +40,8 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 | Diagonale rib | 0,155 m | 959-3211 (18 px), F65733 | A |
 | Gordel | 0,263 m, drie staven naast elkaar | 959-3211 (31 px), F65733 | A |
 | Sluitringen | 0,39 en 0,62 m | 959-3211 (46 en 73 px) | A |
+| Grote rozet | hangt 0,745 m onder de gordel | F65733, twee rozetten | B |
+| Kleine knop | hangt 0,42 m onder de kruising van de ribben | F65733, twee knoppen; F65729 | B |
 | Gordel zijbeuk | onderkant in de kruin 12,75 m | F65733, F65729, F65730 | A |
 | Gordel middenbeuk | onderkant in de kruin 13,72 m | F65731, F65729, F33161, ZN36252 | B |
 | Kap bij de rozet | zijbeuk 13,02 m, middenbeuk 13,98 m | F65733, F65729; F65731 | A; B |

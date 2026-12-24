@@ -365,13 +365,6 @@ def zuilenmuur(B, p, x, g, fijn):
     for i, (a, b) in enumerate(zip([None]+openingen, openingen+[None])):
         y0 = a[1] if a else None
         y1 = b[0] if b else None
-        begin = lijsten[min(3, i)]+.06 if i < 2 else lijsten[i-1]+.06
-        if i in (1, 3):                     # de lijst verspringt in het hart van deze pijler
-            q = p.rijen[i]
-            lage = [(x-d, y0), (x-d+diep, y0-sch), (x+d-diep, y0-sch), (x+d, y0), (x+d, q), (x-d, q)] if i == 1 else \
-                   [(x-d, q), (x+d, q), (x+d, y1), (x+d-diep, y1+sch), (x-d+diep, y1+sch), (x-d, y1)]
-            prisma(B, "steen", lage, lijsten[0]+.06, z+v["onderblok_m"][0])
-            prisma(B, "kalk", lage, z+v["onderblok_m"][0], begin)
         if y0 is None:
             y0 = nis+.02
             om = [(x-d, y0), (x+d, y0)]
@@ -383,15 +376,35 @@ def zuilenmuur(B, p, x, g, fijn):
         else:
             om += [(x+d, y1), (x+d-diep, y1+sch), (x-d+diep, y1+sch), (x-d, y1)]
         eind = hoog if i in (0, 4) else top
-        lagen = [(h, k, "steen") for h, k in v["banden_m"] if z+h > begin+.2 and (h > 8.5 or i in (0, 4))]
-        lagen = [(z+h, z+k, s) for h, k, s in lagen]
-        onder = z+v["onderblok_m"][i in (1, 2, 3)]
-        grenzen = [(begin, onder, "steen"), *lagen]
-        h = begin
-        for laag, dak, stof in grenzen:
-            if laag-h > .001:
-                prisma(B, "kalk", om, h, laag)
-            prisma(B, stof, om, laag, dak)
+        # Alleen naast een opening ligt onderaan een blok natuursteen, de rest is pleister (F65729, F65730, F65731).
+        # De lijst verspringt in het hart van een pijler; elke helft begint op de lijst van zijn eigen opening.
+        def wand(stof, punten, laag, dak):
+            for q, r in zip(punten, punten[1:]):
+                B.vlak(stof, [(*q, laag), (*r, laag), (*r, dak), (*q, dak)])
+
+        hoogst = z+v["onderblok_m"][bool(a and b)]
+        for n, nr, rand in ((1, i-1, y0 if a else None), (-1, i, y1 if b else None)):
+            if rand is None:
+                continue
+            hoge = nr in (1, 2)
+            naad, einde = rand+n*v["onderblok_breed_m"][hoge], p.rijen[i] if a and b else y1 if a else y0
+            kop = [(x-n*d, rand), (x-n*(d-diep), rand-n*sch), (x+n*(d-diep), rand-n*sch), (x+n*d, rand)]
+            van, dak = lijsten[nr]+.06, z+v["onderblok_m"][hoge]
+            wand("steen", [(x-n*d, naad), *kop, (x+n*d, naad)], van, dak)
+            if a and b:
+                wand("kalk", [(x+n*d, naad), (x+n*d, einde)], van, dak)
+                wand("kalk", [(x-n*d, einde), (x-n*d, naad)], van, dak)
+            else:
+                wand("kalk", [(x+n*d, naad), (x+n*d, einde), (x-n*d, einde), (x-n*d, naad)], van, dak)
+            if dak < hoogst:                # aan de lage kant loopt de muur met een gewone laag steen door
+                onder, boven = (z+h for h in v["banden_m"][0])
+                heel = [(x-n*d, einde), *kop, (x+n*d, einde)]
+                for stof, laag, top_ in (("kalk", dak, onder), ("steen", onder, boven), ("kalk", boven, hoogst)):
+                    wand(stof, heel, laag, top_)
+        h = hoogst
+        for laag, dak in ((z+q, z+r) for q, r in v["banden_m"] if z+q > hoogst):
+            prisma(B, "kalk", om, h, laag)
+            prisma(B, "steen", om, laag, dak)
             h = dak
         prisma(B, "kalk", om, h, eind)
         B.vlak("kalk", [(*q, eind) for q in om])

@@ -42,10 +42,12 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 | Bogen op de zuiltjes | dekplaat 9,16 m, schouder tot een roos op 9,87 m, daarop een halfronde boog met vijf blokken | F65733 | B |
 | Middenbeuk, plein | drie bogen, kruin 11,7 en 12,8 m; onder de rand drie voorbogen, kruin 5,65 m | F33161, F65729 | B |
 | Gemetselde pijler naast de zuilenmuur | loopt door tot op de rand; aan het plein op y 1,62 | 959-3211, F65731, F65733, F65730 | A |
+| Console van de zijpijler | gebeeldhouwd blok van ca. 0,3 m, gelijk met de pijler: zijbeuk 7,57-7,84 m, middenbeuk 8,41-8,74 m. De steenlagen erboven liggen in beide op 7,88 en 8,775 m | F65731, F65730 | A |
 | Muurpijlers op de lange wand | achter elk zuiltje, 0,44 m breed en 0,12 tot 0,15 m dik | 959-3211, F33161 | B |
 | Dwarsmuurtjes | van zuiltje naar muurpijler, 0,245 m dik; onderkant onbekend | 959-3211 (rechterhelft) | A (plaats), C (hoogte) |
 | Hek | 0,77 m hoog; 9 tot 12 tussenruimten van 0,22 tot 0,24 m | F33161, F65729, F65730 | A |
 | Zuilenmuur | vier openingen met elk twee boogjes op een zuiltje; lijst op 6,89 m, boven de grote bogen op 7,87 m | 959-3211, F65731, F65733 | A |
+| Muurdam naast een opening | onderaan alleen een hoekblok natuursteen van 0,14 tot 0,18 m breed, tot 7,22 en 8,245 m; de rest is pleister met lagen natuursteen | F65729, F65730, F65731, F65733 | B |
 | Doorgang op het loopvlak | alleen aan het perron: 0,66 m breed, kruin 8,27 m. Aan het plein is de muur dicht | 959-3211, F65730, F65729 | A |
 
 ## Waarnemingen
@@ -66,6 +68,9 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 ## Waar bronnen elkaar tegenspreken
 
 - **Hek.** Op F65731 en F65733 (1892) is er nog geen hek, op F65729 en F65730 (1895) wel. Het model heeft het hek.
+- **Middelste gaanderij aan het plein.** Op F65729 ligt de rand op y -1,26 en het hart van de zuiltjes op -1,41 tot -1,45. 959-3211 tekent het
+  hart 8 cm dichter bij de hal (-1,33, vanaf de lange wand gemeten). Het model volgt de foto, want ook de voorwand ligt op F65729 en 959-3210
+  0,1 m verder naar het plein dan op 959-3211 (zie de open vragen van [B1.1](../B1.1_wanden/README.md)).
 - **Zuiltje in de hoek met de kopwand.** Het blad zet het op x 14,33, het model op 14,15, vrij naast de pijler van het gewelf.
 
 ## Interpretatie

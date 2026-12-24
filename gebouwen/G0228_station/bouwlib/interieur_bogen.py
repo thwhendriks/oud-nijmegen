@@ -332,17 +332,16 @@ def bundel(B, p, x, y, s, dek, einde):
 def schalk(B, p, x, y, zij, onder):
     """Gestreept zuiltje voor de muur, van de dekplaat of de sluitsteen tot het kapiteeltje."""
     g = p.data["bogen"]
-    nek = p.z+g["kapiteeltje_m"][zij][0]
+    hart = g["hartzuiltje"] if onder != p.kapiteel else None     # het korte zuiltje op de sluitsteen
+    nek = p.z+(hart["kapiteel_m"] if hart else g["kapiteeltje_m"][zij])[0]
     r, rv = g["zuiltje_m"]/2, g["zuiltje_voet_m"][0]/2
-    voet = p.z+g["zuiltje_voet_m"][1] if onder == p.kapiteel else onder+.17
+    voet = p.z+(hart["voet_m"] if hart else g["zuiltje_voet_m"][1])
     draai(B, x, y, 0, [(onder, rv, "steen"), (voet-.05, rv, "steen"), (voet-.045, rv+.012, "snijwerk"),
                        (voet-.02, rv+.016, "snijwerk"), (voet-.005, rv, "snijwerk"),
                        (voet+.03, r+.004, "snijwerk"), (voet+.05, r, "snijwerk")], 24)
     vakken, lagen = g["zuiltje_vak_m"][zij], g["zuiltje_lagen"]
-    if voet+.05 > p.z+vakken[0]+.01:        # op de sluitsteen begint het zuiltje halverwege
-        k = next(k for k, h in enumerate(vakken) if p.z+h > voet+.05)
-        rest = (vakken[k]-voet-.05+p.z)/(vakken[k]-vakken[k-1])
-        vakken, lagen = [voet+.05-p.z]+vakken[k:], [max(1, round(lagen[k//2]*rest))]+lagen[k//2+1:]
+    if hart:
+        vakken, lagen = [hart["voet_m"]+.05, hart["kapiteel_m"][0]-.01], [hart["lagen"]]
     gestreept(B, x, y, p.z, vakken, r, lagen)
     # Tussen de bovenste band en het kapiteeltje een glad stuk natuursteen.
     draai(B, x, y, 0, [(p.z+vakken[-1], r, "steen"), (nek, r, "steen")], 24)
@@ -382,7 +381,7 @@ def arcaden(B, p):
         hoekpijler(B, p, x, naar_midden)
         for y in zuilen+[p.hart]:
             for zij, s in ((1, naar_midden), (0, -naar_midden)):
-                dek = p.z+g["kapiteeltje_m"][zij][1]
+                dek = p.z+(g["hartzuiltje"]["kapiteel_m"] if zij and y == p.hart else g["kapiteeltje_m"][zij])[1]
                 if op_gaanderij(zuilen, y, zij):
                     continue            # deze bundels staan op de rand van de gaanderij (interieur_gaanderij)
                 bundel(B, p, x, y, s, dek, p.midtop-p.data["gewelf"]["inzet_m"]-.12 if zij else p.top-1.42)

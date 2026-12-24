@@ -375,7 +375,9 @@ def beeldhouwwerk(binnen, p, klei):
             for y in zuilen+([p.hart] if s == midden else []):
                 if op_gaanderij(zuilen, y, s == midden):
                     continue
-                plaatsen["kapiteeltje"].append((x+s*g["zuiltje_hart_m"], y, top, hoek))
+                nek, dek = g["hartzuiltje"]["kapiteel_m"]
+                # Boven de sluitsteen is het kapiteel korter (F65729).
+                plaatsen["kapiteeltje"].append((x+s*g["zuiltje_hart_m"], y, *((p.z+dek, hoek, (dek-nek)/.56) if y == p.hart else (top, hoek))))
     # Dezelfde kapiteeltjes staan op de zuiltjes van de twee kopwanden (F65729, F65730).
     k = p.data["kopwanden"]
     for x, s in ((p.l, 1), (p.h, -1)):
@@ -389,11 +391,11 @@ def beeldhouwwerk(binnen, p, klei):
         if naam == "kapiteeltje" and not klei:      # op F65730 en F65729 zo donker als de bogen
             for i in range(len(ob.data.materials)):
                 ob.data.materials[i] = bpy.data.materials["steen"]
-        for i, (x, y, z, a) in enumerate(plaatsen[naam]):
+        for i, (x, y, z, a, *hoog) in enumerate(plaatsen[naam]):
             k = ob if not i else ob.copy()
             if i:
                 bpy.context.scene.collection.objects.link(k)
-            k.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(a, 4, 'Z')
+            k.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Diagonal((1, 1, *(hoog or [1]), 1))
             binnen[k.name] = k
 
 

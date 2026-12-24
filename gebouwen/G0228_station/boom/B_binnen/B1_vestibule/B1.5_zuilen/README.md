@@ -47,6 +47,8 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Blinde boog op de zijmuur van het risaliet | dagkanten y -1,11 en 1,16; achterwand x 5,045; pijler op de hoek vanaf y -1,18 | F65729; 959-3210 | B |
 | Gestreept zuiltje | baksteen en natuursteen om en om: vier hele banden natuursteen aan de zijbeuk, zes aan de middenbeuk | F65729, F65731 | B |
 | Kapiteeltje op het zuiltje | zijbeuk 7,45-7,90 m, middenbeuk 8,28-8,77 m | F65731, F65729, F65730 | B |
+| Kapiteeltje boven de sluitsteen | 8,345-8,755 m, met drie lagen baksteen op een hogere voet | F65729 | B |
+| Bundel op het kapiteeltje | blok, 0,56 tot 0,69 m baksteen en 0,19 m natuursteen; de lagen van de drie pijlers liggen gelijk | F65729, F65730, F65731, F65733 | B |
 | Steen | Morley-steen | kranten 1894 | A |
 
 Hoogten zijn in meters boven de vloer. `kapiteel_m` is de **bovenkant** van de dekplaat; dit dossier noemde het
