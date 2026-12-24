@@ -3924,6 +3924,7 @@ De uitkomst komt overeen met de tabel in 0.1.9. De hoekgebouwen krijgen een eige
 [0.1.9_matenlijst.md](boom/0_algemeen/0.1.9_matenlijst.md), met onderaan de punten om bij de bouw na te gaan.
 
 **Dakkapellen en aansluiting op de perronkap (Claude Code, 24-12-2026).** De dakkapellen en de noklijnen volgen gewoon de factor 0,968; het eerdere voorstel voor de noklijnen (3,45 en 11,65 m) rekende vanaf
-een verkeerd beginpunt en vervalt. De hoogbouw past met de factor boven de goot van de kap. Bij de vleugels komt de dakrand 0,05 m onder de rand van die goot; voorstel is een dakrand op 7,44 m. Zie 0.1.9.
+een verkeerd beginpunt en vervalt. De hoogbouw past met de factor boven de goot van de kap. Bij de vleugels komt de dakrand 0,05 m onder de rand van die goot; daar komt de dakrand op 7,44 m (akkoord review-agent). De latei van de pleindeuren
+krijgt geen factor en blijft 2,85 m boven de vloer. Zie 0.1.9.
 
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.

@@ -155,8 +155,15 @@ sleutels = ["raamassen_links_m", "raamassen_rechts_m", "begane_grond_voor", "dak
 
 [[regel]]
 deel = ["middenbouw"]
+soort = "eigen"
+bron = "hangt aan de vloer: 0,64 + 2,85 m. Open punt, zie 0.1.9. De sleutel komt met PR 210"
+waarde = 3.49
+sleutels = ["latei_m"]
+
+[[regel]]
+deel = ["middenbouw"]
 soort = "blijft"
-reden = "deur, bord, stoep en treden horen bij de vloer. De latei blijft op 2,85 m boven de vloer (open punt)"
+reden = "deur, bord, stoep en treden horen bij de vloer"
 sleutels = ["deur_hoogte_m", "onder_luifel.deurblad", "onder_luifel.bord", "onder_luifel.bladbord", "treden", "stoep_x_m", "aantrede_m", "zijstoep_aantrede_opzij_m", "zijstoepen_x_m", "zijstoep_diepte_m", "waterslag_m"]
 
 [[regel]]
@@ -307,10 +314,24 @@ sleutels = ["dakvoet_m.0", "dakvoet_achter_m.0.0", "knik_y_m", "nok_y_m"]
 
 [[regel]]
 deel = ["linkervleugel", "rechtervleugel"]
-soort = "nagaan"
-reden = "Dakrand boven de goot van de perronkap. De kap blijft staan (goot 7,25 tot 7,42 m); met alleen de factor komt de dakrand op 7,37 m en de muur op 7,19 m, dus onder de rand van die goot"
-voorstel = "laatste punt van het dak op [15.51, 7.44] en de muur tot 7,42 m, zodat het dak in de goot uitkomt zoals op GH"
-sleutels = ["hoogte_goot_achter_m", "dakvoet_achter_m.1"]
+soort = "eigen"
+bron = "GH en 959-3221 FF: het dak komt uit in de goot van de perronkap (7,25 tot 7,42 m), die blijft staan; 0.1.9. B"
+waarde = 7.42
+sleutels = ["hoogte_goot_achter_m"]
+
+[[regel]]
+deel = ["linkervleugel", "rechtervleugel"]
+soort = "eigen"
+bron = "GH en 959-3221 FF: het dak komt uit in de goot van de perronkap (7,25 tot 7,42 m), die blijft staan; 0.1.9. B"
+waarde = 15.51
+sleutels = ["dakvoet_achter_m.1.0"]
+
+[[regel]]
+deel = ["linkervleugel", "rechtervleugel"]
+soort = "eigen"
+bron = "GH en 959-3221 FF: het dak komt uit in de goot van de perronkap (7,25 tot 7,42 m), die blijft staan; 0.1.9. B"
+waarde = 7.44
+sleutels = ["dakvoet_achter_m.1.1"]
 
 [[regel]]
 deel = ["linkervleugel"]
