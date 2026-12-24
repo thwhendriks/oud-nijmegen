@@ -700,3 +700,5 @@ Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of 
 - **Pleindeuren (#211):** de vormen "daglicht" horen niet in de kijker en worden nu al overgeslagen. Nakijken welke deuren open en dicht staan.
 - **Licht:** onder de perronkap en in de tunnel is het te donker.
 - **Wapennis:** op `main` (e1694926) stopt `three_scene.bouw` op `schildering_wapen`: de achterwand is sinds 69cd324d (#117) 2 cm breder dan het beeld. Gemeld door thread B. Voorkeur: herstellen in het model; de grens van 1% in `three_beelden.bundel` blijft staan.
+- **Perrondeuren op de telefoon:** missen stukken, en er zitten kieren in de muur ernaast. Gevonden in het onderzoek naar de doorkijk door de ramen (24-12-2026); oorzaak nog niet uitgezocht, vermoedelijk het inklappen van de lichte versie.
+- **Lege kamers:** `[weglaten] binnen` laat de wachtkamer 3e klasse en het buffet weg omdat je ze van buiten niet zou zien. Dat klopt niet: ze liggen achter de ramen van het zuidelijke hoekgebouw. Hangt af van de oplossing die Tim kiest.
