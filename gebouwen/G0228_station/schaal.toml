@@ -559,7 +559,7 @@ nu = "bij de proefbouw van dichtbij laten zien"
 [[open_punt]]
 waar = "kap van de middenbouw"
 punt = "De buitenste dakvlakken worden 63 en 64 graden, tegen 60 en 61 op de tekening, omdat de nok van 18,3 m van de foto's komt en de goot en de diepte van de tekening"
-nu = "bij de proefbouw naast GN8177 leggen"
+nu = "bij de proefbouw naast GN8177 leggen, met een alternatief op de helling van de tekening erbij"
 
 [[open_punt]]
 waar = "bovenste banden van de topgevel"
@@ -568,5 +568,5 @@ nu = "bij de proefbouw naast GN8178 leggen"
 
 [[open_punt]]
 waar = "met de hand, niet in gebouw.toml"
-punt = "Glas naast de klok (0,28 m in pleinramen.py, gedeeld met de middenbouw) naar 0,35 m; klok.glas_m in interieur.toml naar 0,26 m tegen de nieuwe plaats controleren; de vaste maten van de hal (0.1.9)"
-nu = "bij de bouw"
+punt = "De hele postingang (vaste hoogten in postingang.py), het glas naast de klok, de aansluiting van de zuidtoren op het vleugeldak en de maten van de hal"
+nu = "bij de bouw, volgens de handlijst in 0.1.9"
