@@ -1,0 +1,181 @@
+"""Hoofdmaten: rekent de afgelezen maten van gebouw.toml om naar de gebouwde maten, met de regels uit schaal.toml (#195, beslispunt 0.1.9).
+
+Elke maat valt onder precies een regel. Een maat zonder regel, onder twee regels, of met een blad dat voor die richting geen factor heeft,
+geeft een Schaalfout. Zolang er regels van de soort "nagaan" zijn, weigert schaal() te rekenen.
+
+Los te draaien, zonder Blender:  python3 bouwlib/schaal.py [lijst.md]   controleert de regels en schrijft de lijst van alle maten die veranderen."""
+import copy
+import fnmatch
+import sys
+import tomllib
+from pathlib import Path
+
+MAP = Path(__file__).resolve().parents[1]
+SOORTEN = ("hoogte", "diepte", "plaats", "eigen", "blijft", "nagaan")
+MERK = "schaal_toegepast"
+
+
+class Schaalfout(ValueError):
+    pass
+
+
+def lees(pad=None):
+    with open(pad or MAP / "schaal.toml", "rb") as f:
+        regels = tomllib.load(f)
+    controleer_regels(regels)
+    return regels
+
+
+def controleer_regels(s):
+    for i, r in enumerate(s["regel"], 1):
+        naam = f"regel {i} ({', '.join(r['deel'])}: {r['sleutels'][0]} ...)"
+        if r["soort"] not in SOORTEN:
+            raise Schaalfout(f"{naam}: onbekende soort {r['soort']}")
+        if r["soort"] in ("hoogte", "diepte", "plaats"):
+            if r.get("blad") not in s["blad"]:
+                raise Schaalfout(f"{naam}: geen bekend blad ({r.get('blad')})")
+            richting = "hoogte" if r["soort"] == "hoogte" else "diepte"
+            if richting not in s["blad"][r["blad"]]:
+                raise Schaalfout(f"{naam}: {r['blad']} heeft geen factor voor de {richting}")
+        nodig = {"eigen": ("waarde", "bron"), "blijft": ("reden",), "nagaan": ("reden", "voorstel")}.get(r["soort"], ())
+        for sleutel in nodig:
+            if sleutel not in r:
+                raise Schaalfout(f"{naam}: {sleutel} ontbreekt")
+        onbekend = [d for d in r["deel"] if d != "*" and d not in s["delen"]]
+        if onbekend:
+            raise Schaalfout(f"{naam}: onbekend deel {onbekend}")
+
+
+def bladeren(x, pad=()):
+    """Alle getallen onder x, als (pad, waarde)."""
+    if isinstance(x, dict):
+        for k, v in x.items():
+            yield from bladeren(v, pad + (k,))
+    elif isinstance(x, list):
+        for i, v in enumerate(x):
+            yield from bladeren(v, pad + (str(i),))
+    elif isinstance(x, (int, float)) and not isinstance(x, bool):
+        yield pad, x
+
+
+def past(patroon, pad):
+    p = patroon.split(".")
+    return len(p) <= len(pad) and all(fnmatch.fnmatchcase(a, b) for a, b in zip(pad, p))
+
+
+def delen(g, s):
+    """Naam en gegevens van elk onderdeel dat geschaald wordt. Een onbekend bouwdeel is een fout."""
+    for d in g["bouwdeel"]:
+        if d["naam"] in s["delen"]:
+            yield d["naam"], d
+        elif d["naam"] not in s["buiten"]:
+            raise Schaalfout(f"bouwdeel {d['naam']} staat niet in schaal.toml")
+    yield "venstertype", g["venstertype"]
+
+
+def zoek_regel(s, deel, pad, gebruikt=None):
+    for eigen in (True, False):         # een regel voor dit deel gaat voor een algemene
+        raak = [(i, k) for i, r in enumerate(s["regel"]) if (deel in r["deel"] if eigen else "*" in r["deel"]) for k in r["sleutels"] if past(k, pad)]
+        if len({i for i, _ in raak}) > 1:
+            raise Schaalfout(f"{deel}.{'.'.join(pad)} valt onder meer dan een regel: {', '.join(k for _, k in raak)}")
+        if raak:
+            if gebruikt is not None:
+                gebruikt.update(raak)
+            return s["regel"][raak[0][0]]
+    return None
+
+
+def nieuw(s, r, waarde):
+    soort = r["soort"]
+    if soort == "eigen":
+        return r["waarde"]
+    if soort == "hoogte":
+        return round(waarde * s["blad"][r["blad"]]["hoogte"] + r.get("plus_m", 0.0), 4)
+    if soort == "diepte":
+        return round(waarde * s["blad"][r["blad"]]["diepte"], 4)
+    if soort == "plaats":
+        return round(s["vast_y_m"] - (s["vast_y_m"] - waarde) * s["blad"][r["blad"]]["diepte"], 4)
+    return waarde
+
+
+def overzicht(g, s, gebruikt=None):
+    """(deel, pad, waarde, nieuwe waarde, regel) van elke maat. Alle maten zonder regel samen in een fout."""
+    uit, los = [], []
+    for deel, d in delen(g, s):
+        for pad, w in bladeren(d):
+            r = zoek_regel(s, deel, pad, gebruikt)
+            if r is None:
+                los.append(f"{deel}.{'.'.join(pad)} = {w}")
+            else:
+                uit.append((deel, pad, w, nieuw(s, r, w), r))
+    if los:
+        raise Schaalfout(f"{len(los)} maten zonder regel en blad in schaal.toml:\n  " + "\n  ".join(los))
+    return uit
+
+
+def schaal(g, s=None):
+    """Geeft een kopie van g met de gebouwde maten. Twee keer toepassen is een fout."""
+    if MERK in g:
+        raise Schaalfout("deze maten zijn al omgerekend")
+    s = s or lees()
+    rijen = overzicht(g, s)
+    open_ = [r for r in s["regel"] if r["soort"] == "nagaan"]
+    if open_:
+        raise Schaalfout(f"nog {len(open_)} regels om na te gaan:\n  " + "\n  ".join(f"{r['deel'][0]}: {r['reden']}" for r in open_))
+    g = copy.deepcopy(g)
+    doel = dict(delen(g, s))
+    for deel, pad, w, n, _ in rijen:
+        if n == w:
+            continue
+        x = doel[deel]
+        for k in pad[:-1]:
+            x = x[int(k)] if isinstance(x, list) else x[k]
+        x[int(pad[-1]) if isinstance(x, list) else pad[-1]] = n
+    g[MERK] = True
+    return g
+
+
+def getal(x):
+    return f"{x:.3f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def lijst(rijen):
+    """Markdown: per bouwdeel elke maat die verandert, en wat nog nagegaan moet worden. Getallen onder dezelfde sleutel staan bij elkaar."""
+    uit = ["# Maten die meegaan in de hoofdmatenronde (#195)", "",
+           "Gemaakt met `python3 bouwlib/schaal.py lijst.md` uit `gebouw.toml` en `schaal.toml`. Niet met de hand wijzigen.", "",
+           "Opgezocht op de stand van vóór #205 en PR 210, 211 en 215; na het binnenhalen van main opnieuw maken.", ""]
+    vragen = []
+    for deel in dict.fromkeys(r[0] for r in rijen):
+        eigen = [r for r in rijen if r[0] == deel]
+        uit += [f"## {deel}", "", f"{sum(r[4]['soort'] == 'blijft' for r in eigen)} maten blijven staan.", "", "| Maat | Nu | Wordt | Soort | Blad of bron |", "|---|---|---|---|---|"]
+        groep = {}
+        for _, pad, w, n, r in eigen:
+            if r["soort"] == "blijft":
+                continue
+            groep.setdefault((".".join(p for p in pad if not p.isdigit()), id(r)), [r, [], []])
+            g = groep[(".".join(p for p in pad if not p.isdigit()), id(r))]
+            g[1].append(getal(w))
+            g[2].append(getal(n))
+        for (sleutel, _), (r, oud, nw) in groep.items():
+            na = r["soort"] == "nagaan"
+            if na and r not in vragen:
+                vragen.append(r)
+            uit.append(f"| `{sleutel}` | {' / '.join(oud)} | {'**nagaan**' if na else ' / '.join(nw)} | {r['soort']} | {r.get('blad') or r.get('bron') or f'zie punt {vragen.index(r) + 1}'} |")
+        uit.append("")
+    uit += ["## Nog na te gaan bij de bouw", ""] + [f"{i}. **{', '.join(r['deel'])}.** {r['reden']}. *Voorstel:* {r['voorstel']}." for i, r in enumerate(vragen, 1)]
+    return "\n".join(uit)
+
+
+if __name__ == "__main__":
+    with open(MAP / "gebouw.toml", "rb") as f:
+        g_ = tomllib.load(f)
+    s_, gebruikt_ = lees(), set()
+    rijen_ = overzicht(g_, s_, gebruikt_)
+    for soort_ in SOORTEN:
+        print(f"{soort_:8}{sum(r[4]['soort'] == soort_ for r in rijen_):6}")
+    for i_, r_ in enumerate(s_["regel"]):
+        dood = [k for k in r_["sleutels"] if (i_, k) not in gebruikt_]
+        if dood:
+            print(f"let op, sleutels zonder maat in regel {i_ + 1} ({r_['deel'][0]}, {r_['soort']}): {', '.join(dood)}")
+    if len(sys.argv) > 1:
+        Path(sys.argv[1]).write_text(lijst(rijen_) + "\n")
