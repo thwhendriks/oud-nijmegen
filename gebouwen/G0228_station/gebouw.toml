@@ -6183,6 +6183,21 @@ ijkpunten = [
 ]
 
 [[standpunt]]
+naam = "F58064"
+foto = "F58064"
+opmerking = "KLM-luchtfoto vanaf de pleinkant, schuin uit het noorden (RAN F58064), in het archief gedateerd 1930, elders 1927. Voor de poort, de muur en het hek bij het machinegebouw (C6.4). Geijkt op de twaalf punten hieronder en, om de kleine kant bij het machinegebouw goed te krijgen, op punten van dat gebouw. Op de twaalf punten gemiddeld 3,6 px, hoogstens 0,5 m. De oplossing van zoek_camera.py zonder het machinegebouw geeft 3,1 px, hoogstens 0,36 m."
+beeld_px = [2706, 2009]
+positie_m = [219.9, -251.4, 186.8]
+kijk_graden = [130.49, -27.75, -1.71]
+brandpunt_mm = 69.59
+ijkpunten = [
+  [1472.4, 887, "toren.spits"], [1470, 990, "toren.goot"], [1138.8, 926, "midden.goot_links"],
+  [1330.8, 1152, "luifel.hoek_rechts"], [1150, 1082, "luifel.hoek_links"], [1428, 1163, "luifel.rand_rechts"],
+  [1636.8, 1084, "rv.pinakel"], [1976.7, 1040, "rp.spits"], [1801.7, 1173, "rp.goot_links"], [1935, 1215, "rp.goot_rechts"],
+  [1800, 1329, "rp.voet_links"], [1928.3, 1378.3, "rp.voet_rechts"],
+]
+
+[[standpunt]]
 naam = "RAN58081"
 foto = "RAN-13731262"
 opmerking = "Prentbriefkaart van de zuidkop van het middenperron (J.H. Schaefer, Amsterdam, nr. 232), opname van voor 1902: het tijdelijke douanegebouw onder de kap staat niet meer op 959-3350. Voor de rand langs de kopboog, de luifels, de kolommen en de rand van het perron. IJkpunten: de voeten van de kolommen van het middenperron en van het zuideinde van het hoofdperron, en de punten van de rand langs de boog en de luifels. De kaart is gedrukt en bijgewerkt: de kruin van de boog ligt er 5 px (0,11 m) hoger dan in het model. De platencamera stond waterpas: helling en rol vast op 0 (vast=helling,rol)."
