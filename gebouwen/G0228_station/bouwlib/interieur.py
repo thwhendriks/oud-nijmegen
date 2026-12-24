@@ -20,10 +20,10 @@ class KijkerBouwer(geo.Bouwer):
 
 
 def op_gevelpeil(wanden, hoger):
-    """Vensters en deuren in de lange wanden zitten vast aan de gevel: verandert de vloer, dan houden zij hun plaats.
+    """Vensters, deuren en steenlagen in de lange wanden zitten vast aan de gevel: verandert de vloer, dan houden zij hun plaats.
 
-    hoger: zoveel ligt de vloer onder het peil waarop [wandpijlers] is gemeten. Wat op foto's van binnen vanaf de vloer is gemeten (tegels,
-    steenlagen, consoles en bogen) blijft staan zoals het is en gaat met de vloer mee."""
+    hoger: zoveel ligt de vloer onder het peil waarop [wandpijlers] is gemeten. De tegels, consoles, pijlers en bogen staan op de vloer en
+    gaan ermee mee."""
     def schuif(v):
         return {k: schuif(q) for k, q in v.items()} if isinstance(v, dict) else [schuif(q) for q in v] if isinstance(v, list) else v+hoger
 
