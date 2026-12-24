@@ -69,6 +69,21 @@ def met_gat(omtrek, hart, r, n=8):
     return omtrek[:i + 1] + [(hart[0] + r * math.cos(a), hart[1] + r * math.sin(a)) for a in ring] + [p2] + omtrek[i + 1:]
 
 
+def knip(om, lijnen):
+    """Deel van een veelhoek waar voor elke (a, b, c) geldt: a x + b y <= c."""
+    for a, b, c in lijnen:
+        f = lambda p: a * p[0] + b * p[1] - c
+        uit = []
+        for p, q in zip(om, om[1:] + om[:1]):
+            if f(p) <= 0:
+                uit.append(p)
+            if f(p) * f(q) < 0:
+                t = f(p) / (f(p) - f(q))
+                uit.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        om = uit
+    return om
+
+
 def t_profiel(breed, dik, lijf, lijf_dik):
     """T van twee hoekstalen: (n, c) met n = 0 aan de buitenkant van de flens. De flens loopt naar de rand toe dun uit:
     dat scheelt een kwart van de driehoeken en is bij 6 mm dik niet te zien."""
@@ -113,13 +128,15 @@ class Kader:
         rand = True if dicht else (lambda p, q: abs(p[1] - q[1]) > 1e-9)
         self.plaat([(a0, b0), (a1, b0), (a1, b1), (a0, b1)], min(c0, c1), max(c0, c1), mat, rand)
 
-    def strip(self, p, q, breed, c0, c1, mat=None, koppen=False, verschuif=0.0):
-        """Platte staaf van p naar q met breedte breed in het vlak (a, b)."""
+    def strip(self, p, q, breed, c0, c1, mat=None, koppen=False, verschuif=0.0, enkel=False):
+        """Platte staaf van p naar q met breedte breed in het vlak (a, b). enkel: zonder dikte, voor het webmodel."""
         d = math.hypot(q[0] - p[0], q[1] - p[1])
         n = (-(q[1] - p[1]) / d, (q[0] - p[0]) / d)
         lo, hi = verschuif - breed / 2, verschuif + breed / 2
         om = [(p[0] + n[0] * lo, p[1] + n[1] * lo), (q[0] + n[0] * lo, q[1] + n[1] * lo),
               (q[0] + n[0] * hi, q[1] + n[1] * hi), (p[0] + n[0] * hi, p[1] + n[1] * hi)]
+        if enkel:
+            return self.vel(om, (c0 + c1) / 2, mat)
         lang = {(0, 1), (2, 3)}
         rand = True if koppen else (lambda r, s: (om.index(r), om.index(s)) in lang)
         self.plaat(om, min(c0, c1), max(c0, c1), mat, rand)
@@ -154,6 +171,19 @@ class Kader:
             self.vlak(ringen[0][::-1], mat)
         if kop1:
             self.vlak(ringen[-1], mat)
+
+    def vel(self, omtrek, c=0.0, mat=None, keer=False):
+        """Plaat zonder dikte, voor het webmodel: dat tekent elk vlak aan twee kanten. keer: de normaal naar -c."""
+        if (oppervlak(omtrek) < 0) != keer:
+            omtrek = omtrek[::-1]
+        self.vlak([(a, b, c) for a, b in omtrek], mat)
+
+    def band(self, lijn, profiel, mat=None):
+        """Zoals veeg, met een open profiel zonder dikte (webmodel). Loopt het profiel naar +c, dan wijst de normaal naar +n."""
+        ringen = [[(p[0] + n[0] * u, p[1] + n[1] * u, v) for u, v in profiel] for p, n in zip(lijn, _normalen(lijn, False))]
+        for r0, r1 in zip(ringen, ringen[1:]):
+            for i in range(len(profiel) - 1):
+                self.vlak([r0[i], r0[i + 1], r1[i + 1], r1[i]], mat)
 
     def stang(self, p, q, r, n=6, koppen=False, mat=None):
         """Ronde of zeskante stang tussen twee punten (a, b[, c])."""

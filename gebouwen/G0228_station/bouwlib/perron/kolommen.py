@@ -47,7 +47,7 @@ def bouw(B, D):
             zet(B, f"perronzijde.pijp_{eigen}_{'ab'[i]}", "kolom_pijp_b", m @ Matrix.Rotation(hoek, 4, "Z"))
         if soort[0] == "C":
             zet(B, f"perronzijde.pijp_{eigen}", "kolom_pijp_c", m)
-        if rij == "rij1":
+        if rij == "rij1" and naam not in t["op_dekplaat"]:
             zet(B, f"perronzijde.neut_{eigen}", "kolom_neut_c" if soort[0] == "C" else "kolom_neut", m)
         if B.detail > 1 and not k.web:
             B.kies("perronzijde")
@@ -95,7 +95,7 @@ class Kolom:
         self.web = getattr(B, "web", False)
         self.n = 8 if self.web else 16
 
-    def draai(self, lijn, mat="gietijzer", hart=0.0, n=None, maat=0.016):
+    def draai(self, lijn, mat="gietijzer", hart=0.0, n=None, maat=0.030):
         """Draaiwerk om een as op y = hart: (r, h) van boven naar beneden."""
         if self.web:
             lijn = vereenvoudigd(lijn, maat)
@@ -201,7 +201,7 @@ class Kolom:
         op, r = self.t["console_op_m"]
         rij = self.t["console_m"]
         if self.web:
-            rij = [rij[i] for i in (0, 4, 7, 8, 13, 17, 20, 27)]
+            rij = [rij[i] for i in (0, 7, 8, 17, 27)]
         k = self._uit(90)
         u = [[(0.09, op - h, -w), (r + d, op - h, -w), (r + d, op - h, w), (0.09, op - h, w)] for h, w, d in rij]
         for boven, onder in zip(u, u[1:]):
@@ -270,13 +270,13 @@ class Kolom:
         self.B.schijf("hardsteen", 0, 0, lagen[0][1], lagen[0][0], n)
 
     def merk(self, plek, naam):
-        """Gegoten merk uit het schema, bijvoorbeeld C19, op de dwarsas aan de kant zonder console of pijp."""
+        """Gegoten merk uit het schema, bijvoorbeeld C19 (op het middenperron een nummer), op de dwarsas aan de kant zonder console of pijp."""
         t = self.t
         letter, cijfer, uit = t["merk_hoog_m"]
         begin = -115 if naam.startswith("C'") else -90          # bij C' staat daar een rib
         tekens = [(c, letter if c.isalpha() or c == "'" else cijfer) for c in naam]
         breed = [TEKENS[c][0] * h for c, h in tekens]
-        for r, onder in t["merk_lang_m"] if naam[0] in "AB" else t["merk_kort_m"]:
+        for r, onder in t["merk_lang_m"] if naam[0] in "AB" or naam.isdigit() else t["merk_kort_m"]:
             u = -(sum(breed) + 0.006 * (len(breed) - 1)) / 2
             for (c, h), b in zip(tekens, breed):
                 hoek = math.radians(begin) + (u + b / 2) / r

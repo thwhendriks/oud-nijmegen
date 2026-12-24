@@ -210,6 +210,8 @@ function texturen(alleen = '') {
   mkdirSync(vol, { recursive: true });
   mkdirSync(licht, { recursive: true });
   const lijst = readdirSync(bron).filter((f) => f.endsWith('.png') && f.startsWith(alleen));
+  // per tegel de kleinste maat zonder zichtbaar verlies (gemeten door three_uitvoer.lichte_tegelmaten)
+  const maten = existsSync(join(UIT, 'tegels_licht.json')) ? JSON.parse(readFileSync(join(UIT, 'tegels_licht.json'), 'utf8')) : {};
   for (const f of lijst) {
     const pad = join(bron, f), naam = f.replace(/\.png$/, '.ktx2');
     const lineair = f.endsWith('_nr.png');
@@ -220,7 +222,7 @@ function texturen(alleen = '') {
     ktx2(pad, join(vol, naam), { lineair, uastc });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
     // veelvoud van vier zijn, en dat wil de blokcompressie niet
-    ktx2(pad, join(licht, naam), { lineair, uastc, maat: w <= 256 ? 0 : lichteMaat(f, w) });
+    ktx2(pad, join(licht, naam), { lineair, uastc, maat: maten[f] ?? (w <= 256 ? 0 : lichteMaat(f, w)) });
     console.log(`textuur ${f}: ${w} px, ${(statSync(join(vol, naam)).size / 1e6).toFixed(2)} / ${(statSync(join(licht, naam)).size / 1e6).toFixed(2)} MB`);
   }
   if (alleen) return;

@@ -53,7 +53,7 @@ Werkuitsneden van het onderzoek van 21-12-2026 (lokaal, niet in git): `3201_doua
 |---|---|---|---|
 | HUA-beeldbank 809779 (KLM 15841) | 1930-1940 | het hele complex schuin van voren links (zuidoost): douanegebouw met trapgevel van de pakketpost, bestelgoederengebouw, schoorsteen | controle massa en daken in het peiljaar |
 | HUA-beeldbank 161887 (KLM 15840) | 1930-1940 | van noordoost: bestelgoederengebouw met noordelijke trapgevel, ketelhuis, schoorsteen | idem, noordkant |
-| F67796 | 1935 | als 809779, scherp | idem |
+| F67796 | 1935 | hetzelfde negatief als 809779, kleiner | dateert 809779 op 1935 |
 | F58063 | 1930 | luchtfoto van rechts | noordkant |
 | F93148 | 1932-1944 | plein, rechterhelft, met fabrieksschoorsteen | schoorsteen in het peiljaar |
 
@@ -66,7 +66,7 @@ HUA-beeldbank 152540 (1945-1946) toont een noodhal; die zegt niets over de bijge
 | Douanegebouw | X −94,2..−57,5; Y 15,9..28,9 | 36,7 x 13,5 m, goot ca. 7,0-7,45 m, nok ca. 13,0-13,4 m | 959-3201, 959-3214 | B |
 | Bestelgoederengebouw | X 54,3..88,5; Y 15,8..28,8 | 34,4 x 13,5 m, goot ca. 7,4-7,5 m, nok ca. 13,0-13,4 m | 959-3201, 959-3213 | B |
 | Machine- en ketelgebouw | X 94,76..105,22; Y 8,77..28,64 | 10,5 x 19,9 m, goot 5,77 m, nok 9,47 m | 959-3215 | B |
-| Fabrieksschoorsteen | (106,5; 27,6) | top 31,10 + P, op het pleinpeil ca. 30,6 m | 959-3215 (maatcijfer) | A |
+| Fabrieksschoorsteen | (107,85; 27,28) | getekend: top 31,10 + P, op het pleinpeil ca. 30,6 m; in het peiljaar ca. 31,3 m | 959-3215 (maatcijfer); 809779, 161887, F93148 | A; peiljaar B |
 
 Douane- en bestelgoederengebouw liggen op 959-3201 symmetrisch: beide voorgevels op Y ≈ 15,8, beide
 achtergevels op Y ≈ 28,8-28,9. Dat sluit aan op de kap van het hoofdperron (`gebouw.toml`:
@@ -103,8 +103,8 @@ Y 28,64, met de lage kap op een wandconsole op +4,51; zie D1 en D2.
   maar ligt volgens de luchtfoto van 1936 ongeveer 7 m achter de voorgevel, in het gebouw (zie E1).
 
 Per gebouw staat in het dossier wat klopt en wat afwijkt. Samengevat: douane- en bestelgoederengebouw zijn
-naar de bladen gebouwd (#63, #64), het ketelhuis met aanbouw en kolenpark ook (#65). De schoorsteen is nog 2,6 m te laag en
-vereenvoudigd (#66).
+naar de bladen gebouwd (#63, #64), het ketelhuis met aanbouw en kolenpark ook (#65). De schoorsteen
+volgt het blad en is bijgesteld naar de foto's van de jaren dertig (#66).
 
 ## Interpretatie
 
@@ -118,7 +118,7 @@ vereenvoudigd (#66).
 |---|---|---|---|
 | D1 | Douanegebouw | [dossier](D1_douanegebouw/) | gebouwd (#63) |
 | D2 | Bestelgoederengebouw | [dossier](D2_bestelgoederengebouw/) | gebouwd (#64) |
-| D3 | Machine- en ketelgebouw | [dossier](D3_machine_en_ketelgebouw/) | gebouwd (#65); schoorsteen volgt (#66) |
+| D3 | Machine- en ketelgebouw | [dossier](D3_machine_en_ketelgebouw/) | gebouwd (#65, #66) |
 
 ## Open vragen
 

@@ -23,6 +23,9 @@ lm_min_breedte_m = 0.05
 lm_min_breedte_per_materiaal_m = { gietijzer = 0.2 }
 # De lichte bomen en struiken staan er alleen tot de echte er zijn (bouwlib/three_planten.py): een kleine kaart is genoeg. Het terrein is effen.
 lm_px_per_m_per_materiaal = { loof = 2.0, heester = 2.0, naaldgroen = 2.0, stam = 2.0, noord_loof = 2.0, noord_naald = 2.0, terrein = 2.0, trottoirband = 4.0 }
+# De perronzijde is ruim 280 m lang: rails, gootranden en ijzerwerk zouden elk een eigen kaart van 2048 vragen.
+lm_min_breedte_perron_m = 0.30
+lm_px_per_m_perron = 2.0           # grover dan de pleingevels: ver van het plein, en het zonlicht komt live
 samples_indirect = 112
 samples_direct = 48
 # Binnen komt bijna al het licht via weerkaatsingen: meer monsters, en daarna de denoiser van Blender
@@ -164,7 +167,14 @@ inklap_vc_per_materiaal = { "wapen_*" = 0.08 }
 inklap_vc_groot = 0.1     # van het hele snijwerk; samen met de blokken blijft de telefoon op ongeveer 0,5 miljoen
 # Losse stukken tot zoveel driehoeken blijven heel, anders verdwijnen de stangen van de hekken en blijven de krullen over.
 heel_tot_driehoeken = { ijzer = 40 }
+# Alles samen op hoogstens zoveel driehoeken: is het meer, dan klapt al het snijwerk en smeedwerk naar verhouding verder in,
+# tot hoogstens deze factor. Onder de grens van [controle], want inklappen komt een of twee procent hoger uit dan gevraagd.
+doel_driehoeken_m = 0.62
+inklap_factor_min = 0.6
+# Tegels zijn hoogstens zo groot, en kleiner zolang het verschil onder tegel_fout blijft (in stappen van 0 tot 255, gemiddeld).
 tegel_px = 512
+tegel_px_min = 64
+tegel_fout = 0.5
 lm_deel = 2
 
 [omgeving]

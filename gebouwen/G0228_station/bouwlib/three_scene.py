@@ -22,6 +22,7 @@ def bouw(g, detail=2):
     materialen.maak_alle(g.get("kleuren"), g.get("schil"), luifel)
     B = geo.Bouwer(detail=detail)
     station.bouw_station(B, g)
+    lichte_perronzijde(B, g, detail)
     omgeving.bouw_omgeving(B, g)
     betr = {d["naam"]: d["betrouwbaarheid"] for d in g["bouwdeel"]}
     buiten = render.maak_objecten(B, betr)
@@ -52,6 +53,19 @@ def bouw(g, detail=2):
     uitvoer.maak_ramen_doorlatend()
     print(f"THREE: scène gebouwd in {time.time() - t0:.0f} s: {len(buiten)} delen buiten, {len(binnen)} binnen", flush=True)
     return scene, buiten, binnen, p, B, Bi
+
+
+def lichte_perronzijde(B, g, detail):
+    """Vervangt de perronzijde door de lichte bouw van het webmodel (Bouwer.web, zie bouw.py): dezelfde maten, zonder klinknagels,
+    losse stenen en beeldhouwwerk. Voluit telt ze ruim vier miljoen driehoeken; de lichte versie van de kijker mag er 0,65 miljoen."""
+    from . import geo, station
+    licht = geo.Bouwer(detail=detail)
+    licht.web = True
+    station.bouw_station(licht, g)
+    B.delen["perronzijde"] = licht.delen["perronzijde"]
+    B.plaatsen = [q for q in B.plaatsen if not q[0].startswith("perronzijde.")]
+    nodig = {vorm for _, vorm, _ in B.plaatsen}
+    B.vormen = {naam: vlakken for naam, vlakken in B.vormen.items() if naam in nodig}
 
 
 def driehoeken(me):

@@ -1,6 +1,6 @@
 # F2 Dakkapel met spitsdakje
 
-*G0228 Station › Terugkerende elementen › Dakkapel met spitsdakje* · issue: nog aan te maken ·
+*G0228 Station › Terugkerende elementen › Dakkapel met spitsdakje* · issue: #51 ·
 [terug naar de terugkerende elementen](README.md)
 
 ## Wat het is
@@ -37,36 +37,44 @@ Werkuitsnede (lokaal, niet in git): `gh_dakkapellen.jpg`.
 
 ## Wat we weten
 
-| Gegeven | Waarde | Bron | Betrouwbaarheid |
+Hoogten zijn boven de dakvoet (de onderrand van het dakje), tenzij anders vermeld.
+
+| Gegeven | Groot | Klein | Bron | Betrouwbaarheid |
+|---|---|---|---|---|
+| Vorm van het dakje | halve achthoek, voorvlak ca. 0,44 m breed, ingezwenkt | idem | 3209, 3205, 3207, F65727 | A |
+| Breedte aan de dakvoet | 1,06 m | 0,83 m | 3209 | A |
+| Loden kegel | van 0,97 tot 1,31 m, van voren vanaf 0,81 m | van 0,8 tot 1,05 m, van voren vanaf 0,67 m | 3209, top naar F65727 | B |
+| Kronen van krullen | op 1,41 en 1,81 m, uitslag 0,155 en 0,115 m | op 1,15 m, uitslag 0,165 m | 3209, bijgesteld naar F65727 en GN8177 | B |
+| Punt van de makelaar | 2,21 m (GH: 2,49 m) | 1,82 m (GH: 1,84 m) | F65727, GN8177 | B |
+| Van dorpel tot dakvoet | 1,22 tot 1,26 m; vleugels 1,05 m | 1,0 tot 1,04 m | 3209, 3207, 3205 | A |
+| Glas | middenbouw 0,47 x 0,81 m, vier ruitjes; vleugels 0,40 x 0,74 m zonder roeden | 0,29 x 0,60 m, zonder roeden | 3209, 3205, 3207 | A |
+| Hart van het spits | 0,08 m voor het voorvlak (GH: 0,06 m erachter); hoekgebouwen 0,06 m ervoor | idem | F65727, GN8177; hoekgebouwen 3205 | B |
+| Wangen | leien | leien | F65727, F65726, GN8177, GN8178 | A |
+
+| Aantal | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Breedte voet van het dakje (zijschild middenbouw) | ca. 1,0 m | 3209, 1:50 | B |
-| Venster (zijschild middenbouw) | ca. 0,85 x 1,05 m, vier ruitjes | 3209 | B |
-| Hoogte van het dakje | ca. 1,05 m, makelaar daarboven ca. 1,4 m | 3209 | B |
-| Op de vleugels | kleiner: venstertje ca. 0,5 m breed, onderkant ca. 8,6 m, makelaar tot ca. 11,6 m | 3205 | B |
-| Vorm van het dak | ingezwenkt spits, leien; makelaar van ijzer met krullen en knop | 3209, 3205 | A |
-| Aantal op het voorschild middenbouw | 2 | 3205 | A |
-| Aantal aan het plein, linkervleugel / rechtervleugel | 6 / 5 | 3205 | A |
-| Aantal aan het perron per vleugel | 2 | 3204 (onderzoeker kap) | B |
+| Voorschild van de middenbouw | 2 | 3205 | A |
+| Aan het plein, linkervleugel / rechtervleugel | 6 / 5 | 3205 | A |
+| Aan het perron, per vleugel | 2 | 3204 | B |
 
 ## Waarnemingen
 
--
+- 23-12-2026: F65727 toont beide uitvoeringen van dichtbij. De lijst onder het dakje is donker en van onderen dicht; de leien lopen in rechte lagen om de
+  achthoek heen. De nok achter de kegel loopt vlak tot in het schild.
+- 23-12-2026: op F65727 staan de twee dakkapellen van het voorschild op x -10,4 en 10,3; 3205 tekent ze op -10,13 en 10,09. GN8177 geeft -10,4 en 10,13.
+- 23-12-2026: onder de dorpel van de dakkapellen op de vleugels is op GN8177 een lichter vak leien te zien, de borstwering; op F65726 alleen de naden ervan.
 
 ## Het model nu
 
-- Code: `dakkapel()` in `bouwlib/geo.py` r. 428: "Kleine dakkapel met puntdak". Het dakje is een rechte
-  piramide van vier driehoeken; bij detail 2 een dunne staaf als makelaar.
-- Aangeroepen in `station.py`: `middenbouw()` r. 133-142 (`dakkapellen_x_m`, `zijdakkapellen_y_m`),
-  `vleugel()` r. 259-260 (`dakkapellen_x_m`), `paviljoen()` r. 351-357
-  (`dakkapel_zij_groot_diepte_m`, `dakkapellen_zij_diepte_m`), en op de torenspitsen in `toren()`.
-- Klopt: aantal en plaats aan het plein (binnen ongeveer 0,4 m volgens de onderzoeker van de kap).
-- Wijkt af: recht piramidedakje in plaats van een hoog ingezwenkt spits; geen makelaar met krullen; venster
-  zonder roeden.
-- Ontbreekt: de dakkapellen aan de perronzijde van de vleugels en op het dwarsdak van de middenbouw.
+- Code: `dakkapelletje()` in `bouwlib/dakkapel.py`; de vorm staat in `gebouw.toml` onder `dakkapel_vorm.groot` en `dakkapel_vorm.klein`.
+- Aangeroepen in `middenbouw_dak.py` (voorschild, achterschild, zijschilden en dwarsdak) en in `station.py` (vleugels en hoekgebouwen).
+- Webversie: een eenvoudige vorm van 216 tot 280 driehoeken, op de vleugels 89.
+- Wijkt af: de plaats op het voorschild volgt de tekening, niet de foto.
+- De torenspitsen hebben een eigen, kleinere uitvoering ([F7](F7_torenspits.md)).
 
 ## Interpretatie
 
-- Het dakje is in bovenaanzicht vierkant of achtkant; de tekening laat beide toe. (C)
+- Twee kronen horen bij de grote uitvoering, een bij de kleine. Zo staat het op 3209 en 3207, en F65727 bevestigt het. (A)
 
 ## Onderdelen
 
@@ -74,5 +82,6 @@ Werkuitsnede (lokaal, niet in git): `gh_dakkapellen.jpg`.
 
 ## Open vragen
 
-- Waren de wangen van lood of van zink?
-- Hadden de vensters van de dakkapellen op de vleugels roeden, zoals die op 3209?
+- De kleur van het houtwerk is niet bekend. De foto's tonen lichte stijlen en een donker raam en donkere lijst.
+
+Beantwoord (#51): de wangen zijn van leien, en de vensters op de vleugels hebben geen roeden.

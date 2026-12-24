@@ -355,6 +355,11 @@ def gebeeld(naam, vorm, korrel, driehoeken, betrouwbaarheid, klei):
     return delen[0]
 
 
+def op_gaanderij(zuilen, y, midden):
+    """Aan de lange wanden loopt de bundel door tot op de gaanderij; alleen in de middenbeuk aan het plein staat hij op een zuiltje."""
+    return y == zuilen[-1] or (y == zuilen[0] and not midden)
+
+
 def beeldhouwwerk(binnen, p, klei):
     """Snij één origineel per soort. De afdrukken delen hun mesh, ook in de GLB."""
     g, w = p.data["bogen"], p.data["zuilen"]
@@ -368,12 +373,22 @@ def beeldhouwwerk(binnen, p, klei):
             plaatsen["sluitsteen"].append((x+s*half, p.hart, p.z+g["sluitsteen_m"][1], hoek))
             top = p.z+g["kapiteeltje_m"][1 if s == midden else 0][1]
             for y in zuilen+([p.hart] if s == midden else []):
+                if op_gaanderij(zuilen, y, s == midden):
+                    continue
                 plaatsen["kapiteeltje"].append((x+s*g["zuiltje_hart_m"], y, top, hoek))
+    # Dezelfde kapiteeltjes staan op de zuiltjes van de twee kopwanden (F65729, F65730).
+    k = p.data["kopwanden"]
+    for x, s in ((p.l, 1), (p.h, -1)):
+        for y in (p.voor, p.hart, p.na):
+            plaatsen["kapiteeltje"].append((x+s*(k["vlak_m"]+k["voor_m"]+k["zuiltje_m"][0]), y, p.z+p.data["gewelf"]["kopbundel_m"][1], 0 if s > 0 else pi))
     # driehoeken = alleen het zachte snijwerk; het strakke werk komt erbij.
     for naam, vorm, korrel, driehoeken, bron in (("kapiteel", kapiteel, .006, 5000, "masker"),
                                                  ("sluitsteen", sluitsteen, .0055, 3000, "masker"),
                                                  ("kapiteeltje", kapiteeltje, .007, 600, "voluut")):
         ob = gebeeld(naam, vorm, korrel, driehoeken, p.data[bron]["betrouwbaarheid"], klei)
+        if naam == "kapiteeltje" and not klei:      # op F65730 en F65729 zo donker als de bogen
+            for i in range(len(ob.data.materials)):
+                ob.data.materials[i] = bpy.data.materials["steen"]
         for i, (x, y, z, a) in enumerate(plaatsen[naam]):
             k = ob if not i else ob.copy()
             if i:

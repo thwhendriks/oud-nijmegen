@@ -14,7 +14,7 @@ from mathutils import Matrix
 
 from . import stijlwand
 from .ligging import Ligging
-from .staal import Kader, met_gat, rondje, strook, t_profiel, zet
+from .staal import Kader, knip, met_gat, rondje, strook, t_profiel, vereenvoudigd, zet
 
 STAP = 0.1          # stap in de boog van het dak (rad): 5 mm pijl op R = 4,3 m
 
@@ -151,6 +151,10 @@ def _luifel_kader(B, m, u):
 
 def _flens(k, x0, x1, b0, b1, maat, kop=False):
     """Boven- en onderflens van een gording."""
+    if getattr(k.B, "web", False):
+        for b in (b1 - maat[1], b0):
+            k.band([(x0, b), (x1, b)], [(0, maat[0] / 2), (0, -maat[0] / 2)])
+        return
     pr = t_profiel(*maat)
     k.veeg([(x0, b1), (x1, b1)], [(-n, c) for n, c in pr], kop0=kop, kop1=kop)
     k.veeg([(x0, b0), (x1, b0)], pr, kop0=kop, kop1=kop)
@@ -172,7 +176,7 @@ def _flenzen_boog(B, m, x0, x1):
     m.G.plaat(om, x0, x1, rand=lambda q, r: {q, r} != boven, voor=kop, achter=kop)
 
 
-def _vakwerk(k, m, knopen, h0, h1, nagel, staaf, lijf):
+def _vakwerk(k, m, knopen, h0, h1, nagel, staaf, lijf, eind=None):
     """Diagonalen om en om aan weerskanten van het lijf; bovenknopen zijn gegeven, onderknopen liggen er midden tussen.
     Van een strip van 8 mm dik staan alleen de voor- en achterkant in het model: er zijn er ruim zesduizend."""
     b, dik = staaf
@@ -182,6 +186,11 @@ def _vakwerk(k, m, knopen, h0, h1, nagel, staaf, lijf):
         for (r, s), kant in ((((p, z1), (mid, z0)), 1), (((mid, z0), (q, z1)), -1)):
             u = b / 2 * math.hypot(s[0] - r[0], s[1] - r[1]) / (z1 - z0)      # halve breedte, horizontaal gemeten
             om = [(r[0] - u, r[1]), (s[0] - u, s[1]), (s[0] + u, s[1]), (r[0] + u, r[1])]
+            if eind:                                                              # voorbij de klinknagel door tot de flens
+                (x0, x1), tot, f = sorted((r[0], s[0])), nagel - 0.006, (s[0] - r[0]) / (s[1] - r[1])
+                laag, hoog = z0 - tot, z1 + tot
+                op = lambda z: r[0] + (z - r[1]) * f
+                om = knip([(op(hoog) - u, hoog), (op(laag) - u, laag), (op(laag) + u, laag), (op(hoog) + u, hoog)], [(-1, 0, eind - x0), (1, 0, eind + x1)])
             k.plaat(om, *sorted((kant * lijf / 2, kant * (lijf / 2 + dik))), rand=False)
 
 
@@ -201,7 +210,7 @@ def _boogging(B, m, lang):
     if m.web:
         k.doos(0, lang, b["h_m"][0] + 0.01, b["h_m"][1] - 0.01, -0.004, 0.004, dicht=False)     # dichte wand in plaats van vakwerk
         return
-    _vakwerk(k, m, _knopen(m, lang), *b["h_m"], m.t["luifel"]["nagel_m"], b["staaf_m"], b["flens_m"][3])
+    _vakwerk(k, m, _knopen(m, lang), *b["h_m"], b["nagel_m"], b["staaf_m"], b["flens_m"][3])
     # tussen de steunpunten een vereenvoudigde stoel: de vorm is alleen bij een steunpunt getekend
     st = [tuple(q) for q in b["stoel_m"]]
     kort = [st[0], st[1], st[4], st[5], st[7], st[8], st[-1]]
@@ -211,9 +220,12 @@ def _boogging(B, m, lang):
 
 
 def _flenzen_luifel(B, m, x0, x1):
+    """x0 en x1 in het hart van een karbeel; kop_m is de ruimte tussen dat hart en de kop van de gording."""
     lu = m.t["luifel"]
+    kop = 0.0 if m.web else lu.get("kop_m", 0.0)
+    kort = x1 - x0 < 1
     for u, maat in zip(lu["gording_u_m"], lu["flens_m"]):
-        _flens(_luifel_kader(B, m, u), x0, x1, 0, lu["gording_hoog_m"], maat, x1 - x0 < 1)
+        _flens(_luifel_kader(B, m, u), x0 + kop, x1 - (0 if kort else kop), 0, lu["gording_hoog_m"], maat, kort or kop > 0)
 
 
 def _luifel(B, m, lang, muur=False):
@@ -221,12 +233,13 @@ def _luifel(B, m, lang, muur=False):
     lu = m.t["luifel"]
     H = lu["gording_hoog_m"]
     _flenzen_luifel(B, m, 0, lang)
-    for u, maat in zip(lu["gording_u_m"], lu["flens_m"]):
+    nagels = lu["nagel_m"] if isinstance(lu["nagel_m"], list) else [lu["nagel_m"]] * 2
+    for u, maat, nagel in zip(lu["gording_u_m"], lu["flens_m"], nagels):
         k = _luifel_kader(B, m, u)
         if m.web:
             k.doos(0, lang, 0.007, H - 0.007, -0.004, 0.004, dicht=False)
         else:
-            _vakwerk(k, m, _knopen(m, lang, muur), 0, H, lu["nagel_m"], lu["staaf_m"], maat[3])
+            _vakwerk(k, m, _knopen(m, lang, muur), 0, H, nagel, lu["staaf_m"], maat[3], lu.get("staaf_eind_m"))
         if muur:
             kort, been, dik = lu["muurhoek_m"]
             k.doos(0, 0.270, 0.007, H - 0.007, -0.012, 0.012, dicht=False)
@@ -255,14 +268,8 @@ def steunpunten(B, m):
         zet(B, f"perronzijde.karbeel_land_{i + 1:02d}", "lage_kap_karbeel", m.plek(x, True))
     B.vorm("lage_kap_wandconsole")
     _wandconsole(B, m)
-    B.vorm("lage_kap_console_steen")
-    w = t["wandconsole"]
-    m.G.plaat([tuple(p) for p in w["steen_m"]], -w["steen_breed_m"] / 2, w["steen_breed_m"] / 2, "natuursteen",
-              rand=lambda p, q: not p[0] == q[0] == w["muur_g_m"])
     for i, x in enumerate(t["muur_x_m"]):
         zet(B, f"perronzijde.wandconsole_{i + 1:02d}", "lage_kap_wandconsole", m.plek(x, True))
-        if x in w["steen_x_m"]:
-            zet(B, f"perronzijde.console_steen_{i + 1:02d}", "lage_kap_console_steen", m.plek(x, True))
     B.vorm("lage_kap_kastligger")
     _kastligger(B, m)
     for i, x in enumerate(m.lig.spanten):
@@ -296,7 +303,7 @@ def draagstel(B, m, beugels=1):
 
 def _karbeel(B, m):
     """Karbeel van geklonken staal op een kolom, met de boogschoor. Aan de landkant eindigt het met trapjes onder de trekstang."""
-    k, lu, D = m.t["karbeel"], m.t["luifel"], m.D
+    k, D = m.t["karbeel"], m.D
     v, dik = k["hoog_m"] / 2, k["plaat_dik_m"] / 2
     u1, u2 = k["eind_u_m"]
     b, fd, lijf, w = k["flens_m"]
@@ -307,6 +314,13 @@ def _karbeel(B, m):
     hol = [m.hart(u1 - 0.030 - 0.090 * (1 - math.cos(a)), v - 0.065 - 0.090 * math.sin(a)) for a in (math.pi * i / 6 for i in range(4))]
     om = land[::-1] + [(land[0][0], top), (0, top), m.hart(u1, v), m.hart(u1, v - 0.035)] + hol + [m.hart(u2, -v)]
     om += [m.hart((d1 + 0.02), -v), (d1, land[-1][1])]
+    if m.web:                                   # de plaat en de twee flenzen als losse vlakken
+        D.vel(vereenvoudigd(om, 0.012))
+        D.band([m.hart(u1, v), (0, top), (land[0][0], top)], [(0, -b / 2), (0, b / 2)])
+        D.band([m.hart(d1 + 0.02, -v), m.hart(u2, -v)], [(0, b / 2), (0, -b / 2)])
+        draagstel(B, m)
+        _boogschoor(B, m)
+        return
     D.plaat(om, -dik, dik, rand=lambda p, q: p in hol or q in hol or (p in land and q in land))
     pr = t_profiel(b, fd, lijf, w)
     D.veeg([(land[0][0], top), (0, top), m.hart(u1, v)], [(-n, c) for n, c in pr], kop0=True, kop1=True)
@@ -320,29 +334,37 @@ def _karbeel(B, m):
     D.doos(d0, d1, z, z + od, -ob / 2, ob / 2)
     D.doos(d0, d1, z + od, z + oh, -0.014, 0.014)
     draagstel(B, m)
-    # voeten van de luifelgordingen: achthoekige plaat en aansluitplaat op het lijf
-    hb, hd, r = lu["voetplaat_m"]
+    gordingvoeten(B, m)
+    _boogschoor(B, m)
+
+
+def gordingvoeten(B, m):
+    """Voeten van de luifelgordingen op het karbeel: achthoekige plaat en aansluitplaat op het lijf."""
+    lu, v = m.t["luifel"], m.t["karbeel"]["hoog_m"] / 2
+    voet = lu["voetplaat_m"] if isinstance(lu["voetplaat_m"][0], list) else [[*lu["voetplaat_m"], lu["voetplaat_m"][2]]] * 2
     s, c = math.sin(m.helling), math.cos(m.helling)
-    ab, ad = lu["aansluitplaat_m"]
-    for u in lu["gording_u_m"]:
+    (ab, ad), kop = lu["aansluitplaat_m"], 0.0 if m.web else lu.get("kop_m", 0.0)
+    for u, (hb, hd, rb, rd) in zip(lu["gording_u_m"], voet):
         o = m.hart(u, v)
         g = Kader(B, (0, *o), (0, c, s), (1, 0, 0), (0, -s, c))
-        g.plaat([(-hd, r - hb), (r - hd, -hb), (hd - r, -hb), (hd, r - hb), (hd, hb - r), (hd - r, hb), (r - hd, hb), (-hd, hb - r)], 0, lu["gording_onder_v_m"] - v)
-        _luifel_kader(B, m, u).doos(-ab, ab, 0.007, lu["gording_hoog_m"] - 0.007, -ad / 2, ad / 2, dicht=False)
-    _boogschoor(B, m)
+        g.plaat([(-hd, rb - hb), (rd - hd, -hb), (hd - rd, -hb), (hd, rb - hb), (hd, hb - rb), (hd - rd, hb), (rd - hd, hb), (-hd, hb - rb)], 0, lu["gording_onder_v_m"] - v)
+        k = _luifel_kader(B, m, u)
+        for x0, x1 in ((-ab, -kop), (kop, ab)) if kop else ((-ab, ab),):
+            k.doos(x0, x1, 0.007, lu["gording_hoog_m"] - 0.007, -ad / 2, ad / 2, dicht=kop > 0)
 
 
 def _boogschoor(B, m):
     s, v, D = m.t["boogschoor"], m.t["karbeel"]["hoog_m"] / 2, m.D
     R, (md, mh) = s["straal_m"], s["middelpunt_m"]
     eind, knik = math.radians(s["hoek_graden"]), math.radians(s["hoekstaal_tot_graden"])
-    n = 5 if m.web else 9
+    n = 4 if m.web else 9
     p = lambda a, r: (md - r * math.cos(a), mh + r * math.sin(a))
     v0, v1, h0, h1, vd = s["voet_m"]
     onder = p(0, R)[0]                          # buitenkant van de flens onderaan; tot op de console loopt hij recht door
     boog = [(onder, h0)] + [p(knik * i / n, R) for i in range(n + 1)]
-    D.veeg(boog, t_profiel(*s["flens_m"]), kop0=True, kop1=True)
-    D.plaat([p(a, r) for a, r in ((knik, R), (eind, R), (eind, R + s["strip_dik_m"]), (knik, R + s["strip_dik_m"]))], -s["flens_m"][0] / 2, s["flens_m"][0] / 2)
+    if not m.web:
+        D.veeg(boog, t_profiel(*s["flens_m"]), kop0=True, kop1=True)
+        D.plaat([p(a, r) for a, r in ((knik, R), (eind, R), (eind, R + s["strip_dik_m"]), (knik, R + s["strip_dik_m"]))], -s["flens_m"][0] / 2, s["flens_m"][0] / 2)
     # plaat: boven stopt hij tegen het karbeel, onder tegen de kolom
     Rp, langs = s["plaat_r_m"], [tuple(q) for q in s["plaat_kolom_m"]]
     grens = lambda q: m.h0 + q[0] * math.tan(m.helling) - (v + 0.006) / math.cos(m.helling)
@@ -352,6 +374,12 @@ def _boogschoor(B, m):
     flens = [p(knik * i / n, R + 0.004) for i in range(n + 1)] + [p(eind, R + 0.004)]
     laatste = flens[-1]
     om = [(onder - 0.004, langs[-1][1])] + flens + [(laatste[0], grens(laatste))] + buiten[::-1] + langs
+    if m.web:
+        D.vel(om)
+        D.band(boog + [p(eind, R)], [(0, s["flens_m"][0] / 2), (0, -s["flens_m"][0] / 2)])
+        q, r, br, einde, _ = s["schoor_m"]
+        D.strip(q, (r[0], grens(r)), br, -0.010, 0.010)
+        return
     D.plaat(om, -0.004, 0.004, rand=lambda q, r: q in buiten and r in buiten)
     # voet op de consoleknop
     k = s["voet_hoek_m"]

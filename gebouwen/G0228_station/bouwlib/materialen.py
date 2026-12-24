@@ -54,12 +54,21 @@ def _basis(naam):
 
 
 def _gevelcoord(k, plat=False):
-    """(u, v): u = x + y langs de gevel, v = z. Voor de grond: (x, y)."""
+    """(u, v): u = x + y langs de gevel (op een schuin vlak langs het vlak zelf), v = z. Voor de grond: (x, y)."""
     pos = k.n("ShaderNodeNewGeometry").outputs["Position"]
     s = k.n("ShaderNodeSeparateXYZ", ins={0: pos})
     if plat:
         return k.n("ShaderNodeCombineXYZ", ins={0: s.outputs[0], 1: s.outputs[1], 2: 0.0}).outputs[0], s
     u = k.math("ADD", s.outputs[0], s.outputs[1])
+    # Op een schuin vlak (een achtkante of ronde toren) rekt x + y de stenen uit, of blijft hij overal gelijk zodat de
+    # stootvoegen verdwijnen. Daar loopt u langs de horizontale raaklijn van het vlak zelf.
+    n = k.n("ShaderNodeSeparateXYZ", ins={0: k.n("ShaderNodeNewGeometry").outputs["True Normal"]})
+    nx, ny = n.outputs[0], n.outputs[1]
+    prod = k.math("MULTIPLY", nx, ny)
+    langs = k.math("SUBTRACT", k.math("MULTIPLY", s.outputs[0], k.math("ABSOLUTE", ny)),
+                   k.math("MULTIPLY", k.math("MULTIPLY", s.outputs[1], k.math("ABSOLUTE", nx)), k.math("SIGN", prod)))
+    schuin = k.math("GREATER_THAN", k.math("ABSOLUTE", prod), 0.05)
+    u = k.math("ADD", k.math("MULTIPLY", u, k.math("SUBTRACT", 1.0, schuin)), k.math("MULTIPLY", langs, schuin))
     return k.n("ShaderNodeCombineXYZ", ins={0: u, 1: s.outputs[2], 2: 0.0}).outputs[0], s
 
 
@@ -468,8 +477,9 @@ def glas(naam="glas", lood=False, doorzichtig=False):
         # blank glas: de roeden zijn geometrie en vallen niet samen met een raster, dus hier loopt het
         # verschil tussen de ruiten vloeiend (elke meter een ander stuk van de golving)
         r = _ruis(k, vec, 0.9, 1.0)
-    # per ruit een ander stuk van de golving: verschuif het ruisveld met het getal van de ruit
-    schuif = k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: vec, 1: k.n("ShaderNodeCombineXYZ", ins={0: k.math("MULTIPLY", r, 37.0), 1: k.math("MULTIPLY", r, 91.0), 2: 0.0}).outputs[0]}).outputs[0]
+    # per ruit een ander stuk van de golving: verschuif het ruisveld met het getal van de ruit. Niet bij blank glas: daar verandert
+    # dat getal vloeiend, en de verschuiving trekt de golving dan samen tot fijne ringen die je op de perrondeuren van dichtbij ziet.
+    schuif = vec if not lood else k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: vec, 1: k.n("ShaderNodeCombineXYZ", ins={0: k.math("MULTIPLY", r, 37.0), 1: k.math("MULTIPLY", r, 91.0), 2: 0.0}).outputs[0]}).outputs[0]
     golf = _ruis(k, schuif, 2.2 if not lood else 7.0, 1.0, 0.5, 0.8)
     bump = k.n("ShaderNodeBump", ins={"Strength": 0.09 if not lood else 0.16, "Distance": 0.03, "Height": k.math("ADD", golf, k.math("MULTIPLY", r, 0.35))})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
@@ -572,6 +582,46 @@ def golfplaat(naam, kleur, golf=0.0911, diep=0.032, plaat=0.638, naad=2.70):
     return m
 
 
+def grind(naam, kleur, donker, steen=0.045):
+    """Ballast van gebroken steen, van boven gezien: losse stenen met eigen toon en reliëf, met vlekken van roet en olie."""
+    m, k, b = _basis(naam)
+    vec, _ = _gevelcoord(k, plat=True)
+    scheef = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 1.3 / steen, "Detail": 2.0}).outputs[1]                     # hoekige stenen
+    hoekig = k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY_ADD"}, {0: scheef, 1: (steen * 0.9,) * 3, 2: vec}).outputs[0]
+    vor = k.n("ShaderNodeTexVoronoi", {"voronoi_dimensions": "2D"}, {"Vector": hoekig, "Scale": 1 / steen, "Randomness": 1.0})
+    toon = k.n("ShaderNodeRGBToBW", ins={0: vor.outputs["Color"]}).outputs[0]
+    klein = k.n("ShaderNodeTexVoronoi", {"voronoi_dimensions": "2D"}, {"Vector": hoekig, "Scale": 2.6 / steen, "Randomness": 1.0})
+    c = k.mix(k.ramp(toon, 0.15, 0.85), (*donker, 1), (*kleur, 1))
+    c = k.mix(k.math("MULTIPLY", k.ramp(vor.outputs["Distance"], 0.45, 0.8), 0.75), c, tuple(x * 0.25 for x in donker) + (1,))     # de kieren
+    c = k.mix(k.math("MULTIPLY", k.ramp(_ruis(k, vec, 0.6, 5.0, 0.65), 0.42, 0.75), 0.55), c, tuple(x * 0.55 for x in donker) + (1,))
+    k.nt.links.new(c, b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.95
+    m.diffuse_color = (*kleur, 1)
+    h = k.math("ADD", k.math("SUBTRACT", 1.0, k.math("POWER", vor.outputs["Distance"], 1.6)), k.math("MULTIPLY", toon, 0.7))
+    h = k.math("ADD", h, k.math("MULTIPLY", k.math("SUBTRACT", 1.0, klein.outputs["Distance"]), 0.25))
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.9, "Distance": steen * 0.45, "Height": h})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def biels(naam, kleur, licht, langs_x=False):
+    """Zwaar hout dat buiten ligt: grijs verweerd met scheuren in de draad. De draad loopt langs y, of langs x bij planken."""
+    m, k, b = _basis(naam)
+    vec, _ = _gevelcoord(k, plat=True)
+    draad = k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY"}, {0: vec, 1: (1.1, 16.0, 1.0) if langs_x else (16.0, 1.1, 1.0)}).outputs[0]
+    nerf = _ruis(k, draad, 2.2, 6.0, 0.7, 0.4)
+    c = k.mix(k.ramp(nerf, 0.35, 0.68), (*kleur, 1), (*licht, 1))
+    c = k.mix(k.math("MULTIPLY", k.ramp(_ruis(k, vec, 1.3, 4.0, 0.6), 0.4, 0.7), 0.6), c, tuple(x * 0.45 for x in kleur) + (1,))
+    scheur = k.ramp(_ruis(k, draad, 1.4, 3.0, 0.5), 0.35, 0.28)
+    c = k.mix(k.math("MULTIPLY", scheur, 0.8), c, (0.008, 0.007, 0.006, 1))
+    k.nt.links.new(c, b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.88
+    m.diffuse_color = (*kleur, 1)
+    bump = k.n("ShaderNodeBump", ins={"Strength": 0.7, "Distance": 0.006, "Height": k.math("SUBTRACT", nerf, k.math("MULTIPLY", scheur, 1.5))})
+    k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
 def effen(naam, kleur, ruw=0.6, metaal=0.0, vuil=0.0, gloed=0.0):
     m, k, b = _basis(naam)
     if vuil > 0:
@@ -586,6 +636,17 @@ def effen(naam, kleur, ruw=0.6, metaal=0.0, vuil=0.0, gloed=0.0):
     if gloed > 0:
         b.inputs["Emission Color"].default_value = kleur
         b.inputs["Emission Strength"].default_value = gloed
+    return m
+
+
+def losse_steen(naam, kleur, ruw=0.8, vuil=0.0, variatie=0.2):
+    """Als effen, maar elke steen (een los vlak in het model) is iets lichter of donkerder."""
+    m = effen(naam, kleur, ruw, vuil=vuil)
+    k = K(m.node_tree)
+    doel = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+    bron = doel.links[0].from_socket if doel.links else tuple(kleur[:3])
+    maat = k.math("ADD", 1.0 - variatie, k.math("MULTIPLY", k.n("ShaderNodeNewGeometry").outputs["Random Per Island"], 2 * variatie))
+    m.node_tree.links.new(k.n("ShaderNodeVectorMath", {"operation": "SCALE"}, {0: bron, "Scale": maat}).outputs[0], doel)
     return m
 
 
@@ -640,7 +701,8 @@ def steenwerk(naam, s, laag):
     De UV-laag geeft per vak meters langs de rij (u) en van rij naar rij (v); zie omgeving/bestrating.py. Elke steen
     krijgt een eigen lengte, stand, hoogte, toon en voeg. s is een tabel [omgeving.bestrating.steen.*] uit gebouw.toml.
     Zonder rij_m ligt er één rij, voor de banden. Met verband = "keper" liggen de stenen om en om langs u en langs v;
-    lengte_m is dan een geheel aantal malen rij_m, en de zigzag loopt schuin, langs u = v."""
+    lengte_m is dan een geheel aantal malen rij_m, en de zigzag loopt schuin, langs u = v. Met verband = "recht" lopen de
+    voegen in beide richtingen door, zoals bij wandtegels."""
     if naam in bpy.data.materials:              # het webmodel bouwt een deel opnieuw
         return bpy.data.materials[naam]
     m, k, b = _basis(naam)
@@ -670,7 +732,7 @@ def steenwerk(naam, s, laag):
         v = M("ADD", v, om(ruis(alleen_v, 0.6 / H, 0.0), s["rij_spreiding"] * H))
         rij = M("FLOOR", M("DIVIDE", v, H))
         dv = M("SUBTRACT", v, M("MULTIPLY", M("ADD", rij, 0.5), H))           # afstand tot de hartlijn van de rij
-        half = M("MULTIPLY", M("FLOORED_MODULO", rij, 2.0), 0.5)
+        half = 0.0 if s.get("verband") == "recht" else M("MULTIPLY", M("FLOORED_MODULO", rij, 2.0), 0.5)
         per_rij = wit(rij, 7.3)
         u = M("ADD", u, M("MULTIPLY", M("ADD", half, om(per_rij[0], s["verband_spreiding"])), L))
     else:
@@ -698,7 +760,8 @@ def steenwerk(naam, s, laag):
     pos = _gevelcoord(k, plat=True)[0]
     grof = ruis(pos, 0.09, 3.0)
     diep = M("ADD", M("ADD", grof, M("MULTIPLY", ruis(pos, 1.3, 3.0), 0.12)), M("MULTIPLY", bol, -0.03))
-    plas = M("MULTIPLY", k.ramp(diep, 0.665, 0.685), nat)
+    recht = k.n("ShaderNodeSeparateXYZ", ins={0: k.n("ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[2]
+    plas = M("MULTIPLY", M("MULTIPLY", k.ramp(diep, 0.665, 0.685), nat), M("GREATER_THAN", M("ABSOLUTE", recht), 0.9995))      # niet op een helling
     vocht = k.ramp(ruis(pos, 0.3, 4.0), 0.3, 0.7)
     vlek = om(ruis(pos, 0.7, 4.0), s["vlekken"])
 
@@ -855,11 +918,23 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     # verweerde nokafdekking: op GN8177 even donker als de leien, dus zonder glans in de lage zon
     dof = effen("lood_donker", (0.034, 0.037, 0.042, 1), 0.9)
     next(n for n in dof.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Specular IOR Level"].default_value = 0.1
-
     # het wapenbord boven de postingang (beelden/wapenbord.py): verf op gietijzer, effen zodat het web geen textuur krijgt
     maak_wapenbord(c)
     verf("gietijzer", c("gietijzer", (0.025, 0.04, 0.03)), ondergrond=(0.05, 0.04, 0.035, 1), slijtage=0.3, ruw=0.4, roest=0.55, metaal=0.2)
     verf("kozijn", c("kozijn", (0.045, 0.035, 0.025)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.25)
+    # vensters van vleugels en hoekgebouwen (F1)
+    verf("kozijn_licht", c("kozijn_licht", (0.60, 0.54, 0.42)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2)
+    verf("raamhout", c("raamhout", (0.16, 0.12, 0.08)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2)
+    effen("siersteen", c("siersteen", (0.36, 0.20, 0.115)), 0.8, vuil=0.3)
+    # fries en goot (F4): profielsteen en voegen van dichtbij, en de leien op de goot. Alleen in het volledige model.
+    effen("profielsteen", c("profielsteen", (0.18, 0.058, 0.041)), 0.85, vuil=0.45)
+    effen("voegwerk", c("voegwerk", (0.22, 0.20, 0.17)), 0.95, vuil=0.45)
+    effen("gootlei", c("gootlei", (0.038, 0.043, 0.052)), 0.7, vuil=0.2)
+    effen("glazuursteen", c("glazuursteen", (0.05, 0.032, 0.026)), 0.45, vuil=0.2)
+    # de rode sierstenen van de perrongevel: losse stenen in boog en vertanding, en de profielsteen van de kraal (A9.1)
+    losse_steen("rode_steen", c("rode_steen", (0.31, 0.085, 0.055)), 0.8, vuil=0.4)
+    effen("rode_profielsteen", c("rode_steen", (0.31, 0.085, 0.055)), 0.8, vuil=0.4)
+    effen("rollaag", c("rollaag", (0.11, 0.045, 0.034)), 0.8, vuil=0.4)
     verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
     verf("luifelhout", c("luifelhout", (0.06, 0.07, 0.05)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.15, ruw=0.5)
     verf("luifelrand", c("luifelrand", (0.78, 0.713, 0.562)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)
@@ -882,7 +957,9 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)
     effen("houtwerk_licht", (0.55, 0.52, 0.42, 1), 0.5, vuil=0.2)
     effen("vloerhout", (0.20, 0.165, 0.125, 1), 0.85, vuil=0.35)      # ongeverfd laadplankier: op HUA 809779 zo grijs als de keien (tint: C)
+    effen("beroet", c("beroet", (0.050, 0.030, 0.024)), 0.9)
     effen("perron", (0.16, 0.16, 0.15, 1), 0.5)
+    effen("wandtegel", (0.62, 0.62, 0.59, 1), 0.3)               # webmodel; de renderscène tekent elke tegel (perron/tunnel.py)
     effen("tram_creme", (0.72, 0.66, 0.48, 1), 0.3, vuil=0.15)
     effen("tram_dak", (0.25, 0.25, 0.24, 1), 0.5)
     effen("tram_onder", (0.03, 0.03, 0.03, 1), 0.6)

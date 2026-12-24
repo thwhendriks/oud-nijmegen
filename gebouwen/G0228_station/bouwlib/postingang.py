@@ -10,9 +10,8 @@ import functools
 import math
 from .beelden.klei import Klei, zet
 from .beelden.wapenbord import wapenbord
-from .geo import Stelsel, gevel
+from .geo import Stelsel, boogstenen, fijn, gevel, voor
 from .materialen import plaats_bord
-from .penanten import fijn
 
 STEEN = "natuursteen"
 LICHT_HOUT = "luifelrand"                              # licht geschilderd kozijn (F65726, GN8177); de kleur is C
@@ -70,7 +69,7 @@ def _boogsteen(B, st, mat, uc, zc, r0, r1, a0, a1, d0, d1, n=1):
     """Eén steen (of een reeks bakstenen) in een boogband, van diepte d0 tot d1 naar voren."""
     p, q = _boog(uc, zc, r0, a0, a1, n), _boog(uc, zc, r1, a0, a1, n)
     _strook(B, st, mat, p, q, d1, d1)
-    _strook(B, st, mat, p[::-1], p[::-1], d0, d1)
+    _strook(B, st, mat, p, p, d0, d1)
     _strook(B, st, mat, q, q, d1, d0)
     for (a, b) in ((q[0], p[0]), (p[-1], q[-1])):
         B.vlak(mat, [st.p(*a, d0), st.p(*b, d0), st.p(*b, d1), st.p(*a, d1)])
@@ -79,6 +78,9 @@ def _boogsteen(B, st, mat, uc, zc, r0, r1, a0, a1, d0, d1, n=1):
 def _boogband(B, st, uc, zc, r0, r1, eind, sluit, licht, d, n):
     """Boogstenen om en om: een sluitsteen, baksteen, een smal licht blok en weer baksteen (3205, F65726)."""
     a, (b, c) = sluit, licht
+    if fijn(B):
+        boogstenen(B, st, uc, zc, r0, r1 - r0, (-eind, eind), [(-c, -b), (-a, a), (b, c)], d=d)
+        return
     for p, q in ((-eind, -c), (-b, -a), (a, b), (c, eind)):
         _boogsteen(B, st, "baksteen", uc, zc, r0, r1, p, q, d, d + .008, n)
     for p, q in ((-c, -b), (b, c)):
@@ -148,7 +150,7 @@ def _nis(B, st, uc, n):
                 u = uc + s * half
                 w = [st.p(u, za, -d1), st.p(u, za, -d0), st.p(u, zb, -d0), st.p(u, zb, -d1)]
                 B.vlak(mat, w if s > 0 else w[::-1])
-        _strook(B, st, "baksteen", b[::-1], b[::-1], -d1, -d0)
+        _strook(B, st, "baksteen", b, b, -d1, -d0)
         if volgend is None:
             continue
         a2 = math.asin(volgend / BOOG_R[k + 1])
@@ -180,7 +182,7 @@ def _boven_de_nis(B, st, uc, top, n):
     m = 2 * n if fijn(B) else n
     p, q = _boog(uc, BOOG_Z, BAND_R, -e, e, m), _boog(uc, BOOG_Z, LIJST_R, -e, e, m)
     tus = _boog(uc, BOOG_Z, BAND_R + .05, -e, e, m)
-    _strook(B, st, STEEN, p[::-1], p[::-1], 0, .075)
+    _strook(B, st, STEEN, p, p, 0, .075)
     _strook(B, st, STEEN, p, tus, .075, .085)
     _strook(B, st, STEEN, tus, q, .085, 0)
     zl = q[0][1]
@@ -216,7 +218,7 @@ def _achtervlak(B, st, uc, n):
     for s in (-1, 1):
         w = [st.p(uc + s * dh, VOETBLOK, e), st.p(uc + s * dh, VOETBLOK, d), st.p(uc + s * dh, DEUR["z"], d), st.p(uc + s * dh, DEUR["z"], e)]
         B.vlak(STEEN, w if s > 0 else w[::-1])
-    _strook(B, st, "baksteen", b[::-1], b[::-1], e, d)
+    _strook(B, st, "baksteen", b, b, e, d)
     rd = _straal(dh, DEUR["kruin"] - DEUR["z"])
     _boogband(B, st, uc, DEUR["kruin"] - rd, rd, rd + DEUR["band"], math.asin(dh / rd), .065, (.25, .37), d, 4 if fijn(B) else 1)
     # dorpel: loopt schuin af en steekt voor het metselwerk uit
@@ -276,7 +278,7 @@ def _deur(B, st, uc):
         t = [st.p(uc + s * h, BLAD["z"], e), st.p(uc + s * dh, BLAD["z"], e), st.p(uc + s * dh, DEUR["z"], e)]
         B.vlak(LICHT_HOUT, t if s > 0 else t[::-1])         # de hoek tussen de stijl en de boog
     _strook(B, st, LICHT_HOUT, boog, buiten, e, e)
-    _strook(B, st, LICHT_HOUT, boog[::-1], boog[::-1], d, e)
+    _strook(B, st, LICHT_HOUT, boog, boog, d, e)
     if B.detail < 2:
         return
     rb = _straal(h, BLAD["kruin"] - BLAD["z"])
@@ -348,7 +350,7 @@ def _stap(B, st, uc, half, diep):
     for s in (-1, 1):
         a, b = uc + s * half, uc + s * STAP_U
         for za, zb, mat in _lagen(0, top):
-            uit = -STAP_D + (.025 if mat == STEEN else 0)
+            uit = -STAP_D + (voor(B, .025) if mat == STEEN else 0)
             B.vlak(mat, [st.p(min(a, b), za, uit), st.p(max(a, b), za, uit), st.p(max(a, b), zb, uit), st.p(min(a, b), zb, uit)])
             w = [st.p(b, za, -diep), st.p(b, za, uit), st.p(b, zb, uit), st.p(b, zb, -diep)]
             B.vlak(mat, w[::-1] if s > 0 else w)
@@ -369,34 +371,22 @@ def _lijst_dakhuis(B, st, uc, half):
             B.sdoos(st, STEEN, u0, u1, LIJST_Z + .17, top, 0, .025)
 
 
-def _anker(B, st, u):
-    """Sieranker van het risaliet: punt, dwarsbandje, twee krullen en een knop onderaan (F65726; 3205 tekent ze ook). Vorm B."""
-    m, d, r = "gietijzer", .05, .013 if fijn(B) else .02
-    seg = 6 if fijn(B) else 4
-    B.staaf(m, st.p(u, 5.60, d), st.p(u, 6.58, d), .018, seg)
-    B.staaf(m, st.p(u - .09, 6.44, d), st.p(u + .09, 6.44, d), r * 1.3, seg)
-    B.staaf(m, st.p(u, 5.62, d), st.p(u, 5.71, d), .036, seg)
-    B.staaf(m, st.p(u, 6.13, d), st.p(u, 6.25, d), .036, seg)
-    n = 9 if fijn(B) else 5
-    for s in (-1, 1):
-        for zc, straal, kant in ((6.19, .085, 1), (5.93, .045, -1)):
-            pt = [(u + s * (straal + .008 - straal * math.cos(a)), zc + kant * straal * math.sin(a)) for a in (math.radians(-60 + 300 * i / n) for i in range(n + 1))]
-            for p, q in zip(pt, pt[1:]):
-                B.staaf(m, st.p(*p, d), st.p(*q, d), r * 1.5, seg)
+def trechterpijp(B, x, y):
+    """Ronde regenpijp van de vleugels, met een trechter op 6,36 m."""
+    seg = 10 if fijn(B) else 6
+    B.paal("gietijzer", x, y, 0, 5.95, .085, seg)
+    B.ring("gietijzer", x, y, .085, 5.95, .145, 6.27, seg)
+    B.paal("gietijzer", x, y, 6.27, 6.36, .155, seg)
+    if B.detail == 2:
+        B.schijf("roet", x, y, .155, 6.36, seg)
+        for z in (1.35, 3.2, 5.05):
+            B.paal("gietijzer", x, y, z, z + .07, .102, seg)
 
 
 def _regenpijpen(B, st, uc, diep):
-    """Twee ronde regenpijpen naast het risaliet, met een trechter op 6,36 m. In 1893-1894 al aanwezig, rond 1930 nog. Maten A."""
-    seg = 10 if fijn(B) else 6
+    """Twee regenpijpen naast het risaliet. In 1893-1894 al aanwezig, rond 1930 nog. Maten A."""
     for s in (-1, 1):
-        x, y, _ = st.p(uc + s * PIJP_U, 0, -diep + .13)
-        B.paal("gietijzer", x, y, 0, 5.95, .085, seg)
-        B.ring("gietijzer", x, y, .085, 5.95, .145, 6.27, seg)
-        B.paal("gietijzer", x, y, 6.27, 6.36, .155, seg)
-        if B.detail == 2:
-            B.schijf("roet", x, y, .155, 6.36, seg)
-            for z in (1.35, 3.2, 5.05):
-                B.paal("gietijzer", x, y, z, z + .07, .102, seg)
+        trechterpijp(B, *st.p(uc + s * PIJP_U, 0, -diep + .13)[:2])
 
 
 def ingang(B, st, uc, breed, top, diep):
@@ -423,8 +413,6 @@ def ingang(B, st, uc, breed, top, diep):
     _regenpijpen(B, st, uc, diep)
     if B.detail < 2:
         return
-    for s in (-1, 1):
-        _anker(B, st, uc + s * 1.43)
     # Het schild hing er nog niet in 1893-1894 (F65726) en wel vanaf ongeveer 1910 (GN2935, GN44447, GN8177, GN8178).
     # De punt valt over de dorpel van het drielicht. Hoogte van F45951: 3,95 tot 4,97 m, met de speklagen als maatstok. B.
     bord_st = Stelsel(st.p(uc, 3.95, -ACHTER + .06), st.n)
