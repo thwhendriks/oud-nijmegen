@@ -27,11 +27,13 @@ def schilderingen(B, p):
 
 
 def veld(B, st, beeld, breed, bodem, geboorte, kruin, d, kader):
-    """Vlak in de vorm van de nis. kader is de plaats van het hele beeld: links, rechts, onder, boven."""
+    """Vlak in de vorm van de nis, tot aan de rand van het beeld. kader is de plaats van het hele beeld: links, rechts, onder, boven.
+
+    Is de nis breder dan het beeld, dan blijft daar de muur zichtbaar, zoals naast het wapen op F65729."""
     l, r = breed
     a, b, laag, hoog = kader
     mat = schildering(beeld, st.p(a, laag, d), st.p(b, laag, d), st.p(a, hoog, d))
-    B.vlak(mat, [st.p(*q, d) for q in [(l, bodem), (r, bodem), *segment(l, r, geboorte, kruin, 8)]])
+    B.vlak(mat, [st.p(min(max(u, a), b), min(max(h, laag), hoog), d) for u, h in [(l, bodem), (r, bodem), *segment(l, r, geboorte, kruin, 8)]])
 
 
 def wangnis(B, p, x, w, los):

@@ -4009,5 +4009,9 @@ plaats van de blokken ten opzichte van het glas kloppen. Geen nieuwe samenvallen
 
 De maten in het model veranderen hierdoor niet.
 
+**Hersteld: het geschilderde wapen naast de voorgevel (#11).** Sinds #117 (69cd324d) liep het geschilderde vlak door tot in de hoek van de nis, 2 cm voorbij zijn beeld,
+en daar stopte de kijker op. Op F65729 houdt de geschilderde rand op bij y -0,73 en ligt de hoek op -0,78, met kale muur ertussen. Een geschilderd vlak houdt nu altijd op bij
+de rand van zijn beeld. Nagerekend voor alle negen schilderingen: geen enkele steekt er nog buiten; de acht op de kopwanden zijn gelijk gebleven.
+
 **Gevonden.** De nis met het wapen in de zijwand van het risaliet (B1.11) heeft op F65729 dezelfde blokken: ze lopen daar de nis in, en er loopt een
 voeg om de boog. In het model staan ze los boven de nis.

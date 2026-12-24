@@ -1342,7 +1342,7 @@ beeld_m = [0.033, 1.577, 7.18, 11.43]
 "wang.opening_hoog_m, wang.rug_hoog_m, wang.blok" = { bron = "F65729", methode = "Rechtgetrokken op het muurvlak en voor de diepte teruggerekend. F65731 toont de zuidkant met dezelfde dorpel boven de lijst; de boog valt daar buiten beeld", betrouwbaarheid = "B" }
 "wang.banden_m" = { bron = "F65729", methode = "Rechtgetrokken op het muurvlak (x 4,835), met de camera van issue 117. Gelijk met de steenlagen van de bundel bij de ingang. Van de bovenste is alleen de onderkant te zien; de hoogte is die van de andere", betrouwbaarheid = "A" }
 "wang.eind_m, wang.dik_m, wang.top_m" = { bron = "HUA 959-3211", methode = "De muur is op het blad dicht van het muurstuk tot de pijler aan de voorgevel. De bovenkant verdwijnt achter het gewelf", betrouwbaarheid = "B" }
-"wang.beeld_m" = { bron = "F65729", methode = "As van het wapen op y 0,03 en de onderrand op 7,18, in het vlak van de rug, met de camera van issue 117", betrouwbaarheid = "B" }
+"wang.beeld_m" = { bron = "F65729", methode = "As van het wapen op y 0,03 en de onderrand op 7,18, in het vlak van de rug, met de camera van issue 117. De geschilderde rand houdt aan de pleinkant op bij -0,73; tussen die rand en de hoek van de nis (-0,78) is kale muur", betrouwbaarheid = "B" }
 
 # Technische vereenvoudiging van alleen de webkopieën op een telefoon.
 [web]
