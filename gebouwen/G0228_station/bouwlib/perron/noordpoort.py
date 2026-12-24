@@ -103,20 +103,19 @@ class Noordpoort:
     def __init__(self, muren):
         self.k, self.B, self.lig, self.web = muren, muren.B, muren.lig, muren.web
         m = self.m = muren.m["machine"]
-        self.t = m[muren.m["toestand"]]
-        self.x, self.y, self.grond = m["hart_x_m"], self.t["poort_y_m"], self.t["grond_m"]
+        self.x, self.y, self.grond = m["hart_x_m"], m["poort_y_m"], m["grond_m"]
         self.blok = muren.m["poort"]["steen"]["blok_m"]["a_m"][1]
         eind = self.y - self.blok                                 # hier sluit de muur tegen het stootblok aan
         b0, b1 = m["bocht_m"]
-        self.baan = Baan(m["eind_m"], b1, (self.x, min(b0[1], eind)), (self.x, eind))
+        self.baan = Baan(m["eind_m"], b1, b0, (self.x, eind))
         self.K = Kader(self.B, (self.x, self.y, self.lig.peil), (0, -1, 0), RECHTOP, (-1, 0, 0))     # a naar het plein, c naar de straat
         self.treden = self._treden()
 
     def _treden(self):
         """De treden van de deksteen vanaf het plein: (hoogte, [plaats van elke stijl])."""
         b0, b1 = self.baan.bocht
-        einde = self.baan.lang - self.m["blok_m"]
-        delen = [(0.0, b0, self.t["eind"]), (b0, min(b1, einde), self.t["bocht"]), (b1, einde, self.t["recht"])]
+        einde, t = self.baan.lang - self.m["blok_m"], self.m["treden"]
+        delen = [(0.0, b0, t["eind"]), (b0, b1, t["bocht"]), (b1, einde, t["recht"])]
         uit = []
         for s0, s1, tt in delen:
             n, i = sum(k for _, k in tt), 0
@@ -149,18 +148,6 @@ class Noordpoort:
         a0, a1 = self.y - m["gevel_y_m"] - 0.02, self.y - m["muurtje_y_m"]
         k.deksteen(self.K, a0, a1, m["muurtje_h_m"], False, True)
         k.muur(self.K, a0, a1, m["muurtje_h_m"] - k.m["zuid"]["steen_dik_m"])
-        if self.t["opvulling"]:                                   # twee poeren onder het hek tussen het muurtje en de poort
-            _, dik, op, hoog = k.m["noord"]["kop_m"]
-            for a in self.opvul_a():
-                self.K.doos(a - 0.14, a + 0.14, self.opvul_h() + op - hoog, self.opvul_h() + op, self.m["opvul_c_m"] - dik / 2, self.m["opvul_c_m"] + dik / 2, "hardsteen")
-
-    def opvul_a(self):
-        r = self.m["opvul_rand_m"]
-        return self.y - self.m["muurtje_y_m"] + r, -self.blok - r
-
-    def opvul_h(self):
-        """Bovenkant van de grond onder het hek, halverwege de gevel en de poort."""
-        return (self.grond + self.m["erf_h_m"]) / 2
 
     def drempel(self, K, h_binnen, h_buiten):
         """Rollaag tussen de vloerstenen, met een blok hardsteen onder de naad van de vleugels."""
@@ -173,14 +160,7 @@ class Noordpoort:
     # --- de muur langs het erf ----------------------------------------------------------------------------------------------
 
     def erflijn(self):
-        """De knikpunten. Schuift de poort, dan schuift het eerste stuk mee en blijft het tweede in zijn lijn."""
-        e = self.m["erfmuur"]
-        p = [Vector(q) for q in e["punten_m"]]
-        dy = self.y - self.m["tekening"]["poort_y_m"]
-        r = p[2] - p[1]
-        p[0].y += dy
-        p[1] += r * (dy / r.y)
-        return p
+        return [Vector(q) for q in self.m["erfmuur"]["punten_m"]]
 
     def erfstukken(self):
         """Per recht stuk: (Kader, lengte, koppen). a loopt langs de muur, c wijst naar de bosstrook."""
@@ -255,7 +235,7 @@ class Noordpoort:
         lijn = self.erflijn()
         p1 = self.k.m["poort"]["steen"]["vloer_m"]["a_m"] + 0.6
         rand = [(c, lijn[0].y, g), *((*p, h) for p in lijn[1:4]), *((x, y, h) for x, y in e["rand_m"]), (c, e["rand_m"][-1][1], h), (c, self.m["gevel_y_m"], h),
-                (c, self.t["grond_tot_y_m"], g), (c, self.y - p1 + 0.35, g)]
+                (c, self.m["grond_tot_y_m"], g), (c, self.y - p1 + 0.35, g)]
         self.net(rand, [(c + e["vlak_na_m"], y, h) for y in (lijn[0].y + 0.3, self.y, e["rand_m"][-1][1] - 0.3)], e["mat"])
         self.net([tuple(p) for p in e["talud_m"]], [], e["mat"])
         for x0, x1, y0, y1, hoog in e["vlak_m"]:
@@ -284,9 +264,6 @@ class Noordpoort:
         for K, plaatsen in self.erfstijlen():
             for s, r in plaatsen:
                 k.zet("spijlenhek_stijl", self.staat(K, s, 0.0, self.m["erfmuur"]["h_m"], r))
-        if self.t["opvulling"]:
-            for a in self.opvul_a():
-                k.zet("spijlenhek_stijl", self.staat(self.K, a, self.m["opvul_c_m"], self.opvul_h()))
 
     @staticmethod
     def staat(K, a, c, h, richting=None):
@@ -361,9 +338,6 @@ class Noordpoort:
         k, q = self.k, self.k.m["spijlenhek"]
         punten = [K.p(s, self.m["erfmuur"]["h_m"]) for K, plaatsen in self.erfstijlen() for s, _ in plaatsen]
         paren = list(zip(punten, punten[1:]))
-        if self.t["opvulling"]:
-            a0, a1 = self.opvul_a()
-            paren.append(tuple(self.K.p(a, self.opvul_h(), self.m["opvul_c_m"]) for a in (a0, a1)))
         eerste, stap = q["spijl_eerste_m"], (k.m["noord"]["stap_m"] - 2 * q["spijl_eerste_m"]) / (q["spijlen"] - 1)
         for p, r in paren:
             lang = (r - p).length

@@ -64,5 +64,4 @@ Zie de onderdelen.
 ## Open vragen
 
 - Welk deel van de kap is bewaard, en waar staat het nu? Dat kan de maatstok zijn.
-- Het hokje Plaatskaarten (peiljaar, zo staat het nu in het model) of alleen wat 3217 tekent (ontwerp)? Seinhuis P stond er al in 1913.
 - De zuidkant van het perron is na 1902 verlengd; het model volgt 3216. Zie C5.1.
