@@ -475,8 +475,9 @@ def glas(naam="glas", lood=False, doorzichtig=False):
         # blank glas: de roeden zijn geometrie en vallen niet samen met een raster, dus hier loopt het
         # verschil tussen de ruiten vloeiend (elke meter een ander stuk van de golving)
         r = _ruis(k, vec, 0.9, 1.0)
-    # per ruit een ander stuk van de golving: verschuif het ruisveld met het getal van de ruit
-    schuif = k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: vec, 1: k.n("ShaderNodeCombineXYZ", ins={0: k.math("MULTIPLY", r, 37.0), 1: k.math("MULTIPLY", r, 91.0), 2: 0.0}).outputs[0]}).outputs[0]
+    # per ruit een ander stuk van de golving: verschuif het ruisveld met het getal van de ruit. Niet bij blank glas: daar verandert
+    # dat getal vloeiend, en de verschuiving trekt de golving dan samen tot fijne ringen die je op de perrondeuren van dichtbij ziet.
+    schuif = vec if not lood else k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: vec, 1: k.n("ShaderNodeCombineXYZ", ins={0: k.math("MULTIPLY", r, 37.0), 1: k.math("MULTIPLY", r, 91.0), 2: 0.0}).outputs[0]}).outputs[0]
     golf = _ruis(k, schuif, 2.2 if not lood else 7.0, 1.0, 0.5, 0.8)
     bump = k.n("ShaderNodeBump", ins={"Strength": 0.09 if not lood else 0.16, "Distance": 0.03, "Height": k.math("ADD", golf, k.math("MULTIPLY", r, 0.35))})
     k.nt.links.new(bump.outputs[0], b.inputs["Normal"])
@@ -633,6 +634,17 @@ def effen(naam, kleur, ruw=0.6, metaal=0.0, vuil=0.0, gloed=0.0):
     if gloed > 0:
         b.inputs["Emission Color"].default_value = kleur
         b.inputs["Emission Strength"].default_value = gloed
+    return m
+
+
+def losse_steen(naam, kleur, ruw=0.8, vuil=0.0, variatie=0.2):
+    """Als effen, maar elke steen (een los vlak in het model) is iets lichter of donkerder."""
+    m = effen(naam, kleur, ruw, vuil=vuil)
+    k = K(m.node_tree)
+    doel = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+    bron = doel.links[0].from_socket if doel.links else tuple(kleur[:3])
+    maat = k.math("ADD", 1.0 - variatie, k.math("MULTIPLY", k.n("ShaderNodeNewGeometry").outputs["Random Per Island"], 2 * variatie))
+    m.node_tree.links.new(k.n("ShaderNodeVectorMath", {"operation": "SCALE"}, {0: bron, "Scale": maat}).outputs[0], doel)
     return m
 
 
@@ -796,6 +808,75 @@ def dakpan(naam="dakpan"):
     return m
 
 
+def gietverf(naam, kleur, kier, licht, vlek, sterk=(0.8, 0.3, 0.25), ruw=0.55, diep=0.012, strepen=(), roest=None):
+    """Oude verf op gietijzer, voor het wapenbord (beelden/wapenbord.py): vuil in de kieren, lichte slijtage op wat uitsteekt, vage
+    vlekken en, met `strepen`, roest die van een vast punt omlaag is gelopen. De tinten en de plaats van de strepen zijn gemeten op een
+    foto van het bord in Winkel; de foto zelf wordt niet gebruikt.
+
+    sterk = kieren, uitstekende delen, vlekken. strepen = (x, hoogte van boven, lengte, halve breedte, sterkte) in meters op het bord;
+    `plaats_bord` zet de oorsprong. In de kijkers blijft het materiaal zonder eigen textuur (`zonder_tegel`)."""
+    m, k, b = _basis(naam)
+    m["zonder_tegel"] = True
+    hart = k.n("ShaderNodeCombineXYZ")
+    hart.name = "bordplaats"
+    pos = k.n("ShaderNodeNewGeometry")
+    vec = k.n("ShaderNodeVectorMath", {"operation": "SUBTRACT"}, {0: pos.outputs["Position"], 1: hart.outputs[0]}).outputs[0]
+    ao = k.n("ShaderNodeAmbientOcclusion", {"samples": 8, "only_local": False}, {"Distance": diep}).outputs["AO"]
+    grof, fijn = _ruis(k, vec, 16.0, 6.0, 0.72), _ruis(k, vec, 70.0, 3.0, 0.65)
+    c = k.mix(k.math("MULTIPLY", k.ramp(pos.outputs["Pointiness"], 0.52, 0.64), k.math("MULTIPLY", k.ramp(fijn, 0.3, 0.6), sterk[1])), kleur, licht)
+    c = k.mix(k.math("MULTIPLY", k.ramp(grof, 0.44, 0.60), sterk[2]), c, vlek)
+    kierf = k.math("MULTIPLY", k.ramp(ao, 0.96, 0.50), k.math("ADD", 0.55, k.math("MULTIPLY", fijn, 0.9)))
+    c = k.mix(k.math("MULTIPLY", kierf, sterk[0], klem=True), c, kier)
+    ruwheid = k.math("ADD", ruw, k.math("MULTIPLY", kierf, 0.2))
+    if strepen:
+        s = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
+        # de baan slingert een fractie en is van binnen fijn gestreept
+        x = k.math("ADD", s.outputs[0], k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 14.0, 2.0), 0.5), 0.010))
+        rek = k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY"}, {0: vec, 1: (190.0, 190.0, 7.0)}).outputs[0]
+        draad = k.math("ADD", 0.45, k.math("MULTIPLY", _ruis(k, rek, 1.0, 3.0, 0.6), 1.1))
+        som = 0.0
+        for x0, z0, lang, half, kracht in strepen:
+            dwars = k.ramp(k.math("ABSOLUTE", k.math("SUBTRACT", x, x0)), half, 0.0)
+            af = k.math("SUBTRACT", z0, s.outputs[2])
+            baan = k.math("MULTIPLY", k.math("MULTIPLY", dwars, k.ramp(af, -0.004, 0.006)), k.math("MULTIPLY", k.ramp(af, lang, 0.0), kracht))
+            som = k.math("ADD", som, baan)
+        f = k.math("MULTIPLY", som, draad, klem=True)
+        c = k.mix(k.ramp(f, 0.0, 0.5), c, vlek)
+        c = k.mix(k.ramp(f, 0.35, 1.0), c, roest)
+        # spikkels waar de verf is doorgeroest
+        cel = k.n("ShaderNodeTexVoronoi", {"feature": "F1"}, {"Vector": vec, "Scale": 34.0}).outputs["Distance"]
+        spat = k.math("MULTIPLY", k.ramp(cel, 0.13, 0.05), k.ramp(_ruis(k, vec, 11.0, 1.0), 0.60, 0.66))
+        c = k.mix(k.math("MULTIPLY", spat, 0.7), c, tuple(q * 0.5 for q in roest[:3]) + (1,))
+    k.nt.links.new(c, b.inputs["Base Color"])
+    k.nt.links.new(ruwheid, b.inputs["Roughness"])
+    m.diffuse_color = tuple(kleur[:3]) + (1,)
+    return m
+
+
+def plaats_bord(punt):
+    """Zet de oorsprong (as, onderste punt) van het wapenbord, zodat de roeststrepen op hun plek komen."""
+    for m in bpy.data.materials:
+        n = m.node_tree.nodes.get("bordplaats") if m.node_tree else None
+        if n:
+            for i in range(3):
+                n.inputs[i].default_value = punt[i]
+
+
+def maak_wapenbord(c):
+    from .beelden.wapenbord import STREPEN
+    q = lambda *v: v + (1,)
+    kier = c("wapen_vuil", (0.05, 0.022, 0.008))
+    roest, vlek = c("wapen_roest", (0.42, 0.17, 0.032)), c("wapen_vlek", (0.50, 0.25, 0.075))
+    gietverf("wapen_grond", c("wapen_grond", (0.65, 0.44, 0.22)), vlek, q(.72, .52, .30), vlek, (0.7, 0.15, 0.20), strepen=STREPEN, roest=roest)
+    gietverf("wapen_rand", c("wapen_rand", (0.17, 0.084, 0.041)), kier, q(.29, .18, .11), q(.20, .058, .020), (0.9, 0.6, 0.65), 0.6)
+    gietverf("wapen_letter", c("wapen_letter", (0.107, 0.023, 0.034)), q(.20, .07, .03), q(.27, .11, .07), q(.050, .022, .048), (0.6, 0.25, 0.75), 0.45)
+    gietverf("wapen_leeuw", c("wapen_leeuw", (0.37, 0.17, 0.025)), q(.115, .026, .004), q(.56, .29, .06), q(.29, .105, .016), (1.0, 0.4, 0.55), 0.5, 0.017)
+    gietverf("wapen_blauw", c("wapen_blauw", (0.008, 0.028, 0.125)), q(.004, .010, .028), q(.045, .075, .15), q(.005, .015, .058), (0.9, 0.2, 0.7), 0.38)
+    gietverf("wapen_goud", c("wapen_goud", (0.34, 0.275, 0.14)), q(.045, .022, .010), q(.53, .43, .29), q(.20, .125, .055), (1.0, 0.5, 0.65), 0.42, 0.020)
+    gietverf("wapen_rood", c("wapen_rood", (0.22, 0.01, 0.017)), q(.05, .006, .006), q(.36, .06, .05), q(.13, .010, .012), (0.7, 0.3, 0.3), 0.4)
+    gietverf("wapen_wit", c("wapen_wit", (0.7, 0.68, 0.62)), q(.20, .12, .06), q(.78, .76, .70), q(.55, .48, .36), (0.7, 0.2, 0.35), 0.4)
+
+
 BETROUWBAARHEID = {"A": (0.10, 0.50, 0.12, 1), "B": (0.85, 0.65, 0.05, 1), "C": (0.70, 0.07, 0.05, 1), "omgeving": (0.35, 0.35, 0.35, 1)}
 
 
@@ -811,6 +892,8 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
              herstel=c("baksteen_herstel", (0.42, 0.15, 0.085)), alg=c("aanslag", (0.07, 0.10, 0.045)))
     natuursteen("natuursteen", c("natuursteen", (0.60, 0.54, 0.43)), alg=c("aanslag", (0.07, 0.10, 0.045)))
     natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5, alg=c("aanslag", (0.07, 0.10, 0.045)))
+    # beeldhouwwerk dat op alle foto's zwart verweerd is (leeuw en pinakels op de topgevel); effen, dus zonder textuur in het web
+    effen("steen_zwart", c("steen_zwart", (0.068, 0.064, 0.058)), 0.85)
     # het grote dak: dezelfde leien als de spitsen, maar op GN8177 lichter ten opzichte van de muur (dak/muur
     # 0,86 tegen 0,68 met de kleur van de spits) en vol lichtere herstellappen (WA5)
     leispits("lei", donker=tuple(x * 1.45 for x in LEI_DONKER[:3]) + (1,), licht=tuple(x * 1.45 for x in LEI_LICHT[:3]) + (1,),
@@ -829,8 +912,26 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     glas("glas_lood", lood=True, doorzichtig=dz)
     zink("zink", c("zink", (0.30, 0.32, 0.33)))
     effen("lood", (0.13, 0.14, 0.15, 1), 0.5, 0.3, vuil=0.2)
+    # verweerde nokafdekking: op GN8177 even donker als de leien, dus zonder glans in de lage zon
+    dof = effen("lood_donker", (0.034, 0.037, 0.042, 1), 0.9)
+    next(n for n in dof.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Specular IOR Level"].default_value = 0.1
+    # het wapenbord boven de postingang (beelden/wapenbord.py): verf op gietijzer, effen zodat het web geen textuur krijgt
+    maak_wapenbord(c)
     verf("gietijzer", c("gietijzer", (0.025, 0.04, 0.03)), ondergrond=(0.05, 0.04, 0.035, 1), slijtage=0.3, ruw=0.4, roest=0.55, metaal=0.2)
     verf("kozijn", c("kozijn", (0.045, 0.035, 0.025)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.25)
+    # vensters van vleugels en hoekgebouwen (F1)
+    verf("kozijn_licht", c("kozijn_licht", (0.60, 0.54, 0.42)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2)
+    verf("raamhout", c("raamhout", (0.16, 0.12, 0.08)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2)
+    effen("siersteen", c("siersteen", (0.36, 0.20, 0.115)), 0.8, vuil=0.3)
+    # fries en goot (F4): profielsteen en voegen van dichtbij, en de leien op de goot. Alleen in het volledige model.
+    effen("profielsteen", c("profielsteen", (0.18, 0.058, 0.041)), 0.85, vuil=0.45)
+    effen("voegwerk", c("voegwerk", (0.22, 0.20, 0.17)), 0.95, vuil=0.45)
+    effen("gootlei", c("gootlei", (0.038, 0.043, 0.052)), 0.7, vuil=0.2)
+    effen("glazuursteen", c("glazuursteen", (0.05, 0.032, 0.026)), 0.45, vuil=0.2)
+    # de rode sierstenen van de perrongevel: losse stenen in boog en vertanding, en de profielsteen van de kraal (A9.1)
+    losse_steen("rode_steen", c("rode_steen", (0.31, 0.085, 0.055)), 0.8, vuil=0.4)
+    effen("rode_profielsteen", c("rode_steen", (0.31, 0.085, 0.055)), 0.8, vuil=0.4)
+    effen("rollaag", c("rollaag", (0.11, 0.045, 0.034)), 0.8, vuil=0.4)
     verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
     verf("luifelhout", c("luifelhout", (0.06, 0.07, 0.05)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.15, ruw=0.5)
     verf("luifelrand", c("luifelrand", (0.78, 0.713, 0.562)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)
@@ -850,6 +951,8 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("mast", (0.05, 0.06, 0.055, 1), 0.5, 0.3)
     effen("paal_wit", (0.7, 0.7, 0.66, 1), 0.4, vuil=0.2)
     effen("lamp", (0.9, 0.88, 0.8, 1), 0.2, gloed=0.6)
+    from . import interieur_bogen, interieur_materialen             # de booglamp van de hal hangt ook op het perron
+    interieur_materialen.lampstoffen(interieur_bogen.kleuren())
     effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)
     effen("houtwerk_licht", (0.55, 0.52, 0.42, 1), 0.5, vuil=0.2)
     effen("vloerhout", (0.20, 0.165, 0.125, 1), 0.85, vuil=0.35)      # ongeverfd laadplankier: op HUA 809779 zo grijs als de keien (tint: C)

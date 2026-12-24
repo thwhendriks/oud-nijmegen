@@ -3,6 +3,8 @@ import math
 
 from mathutils import Matrix, Vector
 
+from ..hoekgevel import uitsparingen
+
 
 def _links(v):
     return Vector((-v.y, v.x))
@@ -144,11 +146,16 @@ def bouw_plein(B, G):
     _spoorterrein(B, G, x0, x1, y0, y1)
 
     delen = {d["naam"]: d for d in G["bouwdeel"]}
-    links = delen["linkerpaviljoen"]["x_links_m"]
-    rechts = delen["rechterpaviljoen"]["x_rechts_m"]
+    links = delen["linkerpaviljoen"]["x_links_m"] + 0.4      # tot onder de muur: de eindgevel heeft verdiepte velden
+    rechts = delen["rechterpaviljoen"]["x_rechts_m"] - 0.4
     gevel = delen["linkervleugel"]["y_voorgevel_m"]
     achter = [(rechts, y1), (rechts, gevel), (links, gevel), (links, y1)]
-    _dek(B, "trottoir", binnen + achter, h)
+    # Het trottoir loopt om de keldertrap en de lichtkokers van het zuidelijke hoekgebouw heen (A7.4, A7.5).
+    voor, zij = uitsparingen(delen["linkerpaviljoen"]) if B.detail else ([], [])
+    rand = achter[:2] + ([(voor[0][0], gevel), *voor, (voor[1][0], gevel)] if voor else []) + achter[2:3]
+    for a, b in zij:
+        rand += [(links, a[1]), a, b, (links, b[1])]
+    _dek(B, "trottoir", binnen + rand + achter[3:], h)
     _dek(B, "kassei", achter[::-1], 0)
     # Sluit de twee kopse kanten bij de overgang naar het perron.
     _opstand(B, achter[-1], buiten[0], h)
