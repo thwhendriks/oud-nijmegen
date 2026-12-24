@@ -448,19 +448,22 @@ def markies(B, st, uc, half, m, soort):
     """Zonnescherm van gebogen banen: "open" of "op" (opgetrokken in de dagkant). st ligt in het vlak van het veld.
 
     m: boven_m, hoog_m en uit_m van een open markies, op_m (hoogte die een opgetrokken markies nog inneemt), rand_m (de geschulpte
-    voorrand). GN8177 en F33007 (vorm), de maten zijn van de foto geschat.
+    voorrand). GN8177 en F33007 (vorm), de maten zijn van de foto geschat. banen: gestreept doek, met zoveel banen naast elkaar.
     """
     if B.detail < 2:
         return
     zt, rand, web = m["boven_m"], m["rand_m"], not fijn(B)
     hoog, uit, d0, tand = (m["hoog_m"], m["uit_m"], -0.02, 0.2) if soort == "open" else (m["op_m"], 0.06, -0.1, 0.13)
-    n = 3 if web else 7
+    banen = m.get("banen", 0)
+    n = 3 if web else 24 if banen else 7                            # een lange val vraagt meer stappen om rond te blijven
     prof = [(zt - hoog * (1 - math.cos(math.pi / 2 * i / n)), d0 + uit * math.sin(math.pi / 2 * i / n)) for i in range(n + 1)]
     L, R = uc - half, uc + half
+    stroken = [(L + (R - L) * i / (banen or 1), L + (R - L) * (i + 1) / (banen or 1), "doek_streep" if i % 2 else "doek") for i in range(banen or 1)]
     for (za, da), (zb, db) in zip(prof, prof[1:]):
         for kant in ((0, 1) if soort == "open" else (0,)):          # ook van onderen te zien
-            q = [st.p(L, zb, db), st.p(R, zb, db), st.p(R, za, da), st.p(L, za, da)]
-            B.vlak("doek", q if not kant else [p - st.n * 0.004 for p in reversed(q)])
+            for a, b, stof in stroken:
+                q = [st.p(a, zb, db), st.p(b, zb, db), st.p(b, za, da), st.p(a, za, da)]
+                B.vlak(stof, q if not kant else [p - st.n * 0.004 for p in reversed(q)])
     zv, dv = prof[-1]
     for u, s in ((L, -1), (R, 1)):                                  # de wangen
         w = [st.p(u, z, d) for z, d in prof] + [st.p(u, zv, d0)]
@@ -468,16 +471,18 @@ def markies(B, st, uc, half, m, soort):
         if soort == "open":
             B.vlak("doek", [p - st.u * s * 0.004 for p in (w if s < 0 else w[::-1])])
     if web:
-        _vier(B, st, "doek", (L, zv - rand, dv), (R, zv - rand, dv), (R, zv, dv), (L, zv, dv))
+        for a, b, stof in stroken:
+            _vier(B, st, stof, (a, zv - rand, dv), (b, zv - rand, dv), (b, zv, dv), (a, zv, dv))
         return
-    k = max(4, round(2 * half / tand))
+    k = banen or max(4, round(2 * half / tand))                     # bij strepen één schulp per baan
     b = 2 * half / k
     for i in range(k):                                              # geschulpte rand
         a = L + i * b
         schulp = [(a + b / 2 - b / 2 * math.cos(math.pi * j / 6), zv - rand * (0.45 + 0.55 * math.sin(math.pi * j / 6))) for j in range(7)]
         punten = [st.p(*q, dv) for q in schulp + [(a + b, zv), (a, zv)]]
-        B.vlak("doek", punten)
-        B.vlak("doek", [p - st.n * 0.004 for p in reversed(punten)])
+        stof = "doek_streep" if banen and i % 2 else "doek"
+        B.vlak(stof, punten)
+        B.vlak(stof, [p - st.n * 0.004 for p in reversed(punten)])
     if soort == "open":
         for u in (L, R):                                            # beugel onder de voorrand
             B.staaf("gietijzer", st.p(u, zv, dv - 0.01), st.p(u, zv, d0), 0.012, 4)
