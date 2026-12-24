@@ -3991,8 +3991,9 @@ plaats van de blokken ten opzichte van het glas kloppen. Geen nieuwe samenvallen
 - De boog aan het perron is gemeten op een foto die er schuin langs kijkt (C). De vensterbank aan het perron en in het risaliet is overgenomen van het plein (C).
 
 **Na de eerste bouw verbeterd**
-- Middenstijl onder de klok: de nieuwe kant lag 1 cm achter het ronde zuiltje van de gevel, dat erdoorheen stak. De kant is daar half zo diep.
-- Vensterbank: achter de raamplaat zat een spleet van 2 cm waar je door naar buiten keek. Dicht.
+- Middenstijl onder de klok: de nieuwe kant lag 1 cm achter het ronde zuiltje van de gevel, dat erdoorheen stak. De kant is daar half zo diep. De stijl zelf is nu 0,235 m breed in plaats van 0,165 m, gemeten op F33161.
+- Vensterbank: achter de raamplaat zat een spleet van 2 cm, en de nis om de klok had geen bank. Op beide plaatsen keek je naar buiten. Dicht; alle 18 hoge vensters nagelopen, van binnen en van buiten.
+- Nog niet goed: de kant om de lichten onder de klok is op F33161 0,1 m dieper. Dat komt mee als de voorwand van het risaliet opschuift (A2.1).
 - Naad tussen de tegeltjes 0,010 m in plaats van 0,016 m (F65733).
 
 **Hersteld: de rek van oude afdrukken (`hoogteschaal`).** Sinds #117 werkte die niet in elk script gelijk. Nu geldt één afspraak, beschreven in

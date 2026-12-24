@@ -54,7 +54,7 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Boog van de hoge nis, perron | zijbeuk ca. 10,17 tot 10,55; middenbeuk ca. 10,97 tot 11,35 (foto) | F65730 | C |
 | Nis naast de klok (risaliet) | geboorte 10,91, kruin 11,41, straal 1,585 m (foto); banden op 7,02; 7,95; 8,85; 9,68 en 10,52, gelijk met de zijmuur | F65729 | A |
 | Band boven die nis | onderkant 0,55 m boven de kruin van de nis, 0,21 m hoog | F33161 | B |
-| Middenstijl van een hoog venster | 0,20 m van glas tot glas, gelijk aan de gevelkant. Anders gebouwd dan getekend: de bladen geven 0,15 tot 0,185 m. Onder de klok 0,165 m, met een half zo diepe kant: daar zit het zuiltje van de gevel vlak achter | F65733, F33161, 959-3205, 959-3211 | A, onder de klok C |
+| Middenstijl van een hoog venster | 0,20 m van glas tot glas, gelijk aan de gevelkant. Anders gebouwd dan getekend: de bladen geven 0,15 tot 0,185 m. Onder de klok 0,235 m (B). De kant is daar maar 0,06 m diep, tegen ca. 0,16 m op F33161: de voorwand van het risaliet staat 0,1 m te ver naar binnen (A2.1) | F65733, F33161, 959-3205, 959-3211 | A, onder de klok B, diepte C |
 | Boven de hoge vensters | lichte boog met vijf donkere blokken van 0,35 m, die de nis in lopen; dunne voeg 0,305 m om de boog | F65733, F65730, F65729 | B |
 | Profiel om een hoog licht | sponning 0,01 bij 0,04 m, vlak 0,04 m, schuine kant naar het glas; voetje 0,14-0,21 m boven de dorpel | F65733, F65730 | B |
 | Vensterbank van de hoge vensters | schuin, met twee rijen van tien donkere tegeltjes en een naad van 0,010 m; daaronder 0,14 m vlak pleister tot de voet van de stijl | F65733, 959-3211 | B |

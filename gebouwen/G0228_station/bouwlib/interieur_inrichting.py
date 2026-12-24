@@ -1191,6 +1191,9 @@ def nissen(B, st, lengte, vloer, dek, gaten, m, grenzen):
         ringen = [(klokboog(u, zk, half+b, voet, n), -v) for b, v in k["rand_m"]]
         for p, q in zip(ringen[0][0][1:-1], ringen[0][0][2:-1]):
             B.vlak("kalk", [st.p(*q), st.p(*p)]+[st.p(v, kruin) for v, z in (p, q) if z < kruin-.0001])
+        # De bank van de nis, tot de raamplaat. De voet ligt hoger dan de dorpel van de gevel: zonder bank kijk je er onderdoor naar buiten.
+        for (a, da), (b, db) in zip(ringen, ringen[1:]):
+            B.vlak("kalk", [st.p(*a[-1], da), st.p(*a[0], da), st.p(*b[0], db), st.p(*b[-1], db)])
         ringen.append((ringen[-1][0], d))
         for (a, da), (b, db) in zip(ringen, ringen[1:]):
             for p, q, t, s in zip(a, a[1:], b[1:], b):
