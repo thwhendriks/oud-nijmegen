@@ -1,0 +1,270 @@
+// Detailniveaus per blok, volgens het idee van Nanite (Unreal Engine 5), voor WebGL 2.
+//
+// Een gaas wordt verdeeld in blokjes van ongeveer 128 driehoeken. Telkens gaan ongeveer acht blokjes die aan
+// elkaar grenzen samen in een groep; de groep wordt tot de helft vereenvoudigd en weer in blokjes verdeeld, tot er
+// niets meer te vereenvoudigen valt. De rand van een groep blijft daarbij staan, zodat er geen kieren komen als de
+// ene groep fijn en de buurgroep grof wordt getekend. Van elke groep is bekend hoeveel meter hij van het
+// origineel afwijkt. De kijker (web/niveaus.js) tekent een blokje als zijn eigen fout kleiner is dan een pixel en
+// die van zijn ouder groter: dan ligt er op elke plek precies één niveau.
+//
+// Vereenvoudigen gebeurt met meshoptimizer. Alle niveaus gebruiken dezelfde hoekpunten (er komen geen nieuwe bij),
+// dus het gebakken licht per hoekpunt klopt op elk niveau en alleen de lijst met driehoeken wordt langer.
+import { MeshoptClusterizer, MeshoptSimplifier } from 'meshoptimizer';
+
+export const klaar = Promise.all([MeshoptClusterizer.ready, MeshoptSimplifier.ready]);
+
+const GROEP = 8;                // blokjes per groep
+const VASTGELOPEN = 0.85;       // houdt een groep meer dan dit deel van zijn driehoeken, dan is er niets gewonnen
+const NADEN = 0.6;              // blijft er meer dan dit deel over, probeer het dan zonder naden (zie zonderNaden)
+const POGINGEN = 3;             // zo vaak mag een vastgelopen blokje het in een andere groep nog eens proberen
+
+// Hoekpunten op dezelfde plek (met een andere normaal of UV) krijgen hetzelfde nummer.
+function zelfdePlek(pos) {
+  const n = pos.length / 3, bits = new Int32Array(pos.buffer, pos.byteOffset, pos.length);
+  let maat = 1;
+  while (maat < n * 2) maat *= 2;
+  const tabel = new Int32Array(maat).fill(-1), uit = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = bits[i * 3], b = bits[i * 3 + 1], c = bits[i * 3 + 2];
+    let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) >>> 0;
+    h = (h ^ (h >>> 15)) & (maat - 1);
+    while (tabel[h] >= 0) {
+      const j = tabel[h];
+      if (bits[j * 3] === a && bits[j * 3 + 1] === b && bits[j * 3 + 2] === c) break;
+      h = (h + 1) & (maat - 1);
+    }
+    if (tabel[h] < 0) tabel[h] = i;
+    uit[i] = tabel[h];
+  }
+  return uit;
+}
+
+// De hoekpunten van een stuk gaas apart: meshoptimizer kopieert anders bij elke groep het hele gaas.
+function uitsnede(idx, pos, attr, nAttr, los) {
+  const kaart = new Map(), lokaal = new Uint32Array(idx.length), terug = [];
+  for (let i = 0; i < idx.length; i++) {
+    let k = kaart.get(idx[i]);
+    if (k === undefined) { k = terug.length; kaart.set(idx[i], k); terug.push(idx[i]); }
+    lokaal[i] = k;
+  }
+  const n = terug.length, p = new Float32Array(n * 3), a = attr ? new Float32Array(n * nAttr) : null;
+  const slot = los ? new Uint8Array(n) : null;
+  for (let i = 0; i < n; i++) {
+    const v = terug[i];
+    p[i * 3] = pos[v * 3]; p[i * 3 + 1] = pos[v * 3 + 1]; p[i * 3 + 2] = pos[v * 3 + 2];
+    if (a) for (let k = 0; k < nAttr; k++) a[i * nAttr + k] = attr[v * nAttr + k];
+    if (slot) slot[i] = los(v) ? 1 : 0;
+  }
+  return { lokaal, terug, p, a, slot };
+}
+
+// gewichten: hoeveel meter een verschil van 1 in elk attribuut waard is
+function vereenvoudig(u, nAttr, gewichten, doel, fout, opties = ['ErrorAbsolute']) {
+  const maat = MeshoptSimplifier.getScale(u.p, 3) || 1;
+  const [res, err] = MeshoptSimplifier.simplifyWithAttributes(u.lokaal, u.p, 3, u.a, nAttr, gewichten.map((g) => g / maat), u.slot, doel, fout, opties);
+  const uit = new Uint32Array(res.length);
+  for (let i = 0; i < res.length; i++) uit[i] = u.terug[res[i]];
+  return [uit, err];
+}
+
+// Een plek waar drie of meer hoekpunten met een andere normaal of UV samenkomen zet meshoptimizer vast, en het
+// snijwerk zit daar vol mee. Daarom hier: de hoekpunten op één plek samen als één punt vereenvoudigen, en daarna
+// per hoek het originele hoekpunt terugzoeken waarvan de normaal het best bij de nieuwe driehoek past.
+function zonderNaden(idx, pos, attr, nAttr, gewichten, plek, los, doel, opties) {
+  const punten = new Map();                                   // plek -> de hoekpunten die hier samenkomen
+  for (const v of idx) {
+    const l = punten.get(plek[v]);
+    if (!l) punten.set(plek[v], [v]); else if (!l.includes(v)) l.push(v);
+  }
+  const gelast = [], lokaal = new Uint32Array(idx.length), nr = new Map();
+  for (const [q, l] of punten) { nr.set(q, gelast.length); gelast.push(l); }
+  for (let i = 0; i < idx.length; i++) lokaal[i] = nr.get(plek[idx[i]]);
+  const n = gelast.length, p = new Float32Array(n * 3), a = new Float32Array(n * nAttr), slot = new Uint8Array(n);
+  gelast.forEach((l, i) => {
+    for (let k = 0; k < 3; k++) p[i * 3 + k] = pos[l[0] * 3 + k];
+    for (const v of l) for (let k = 0; k < nAttr; k++) a[i * nAttr + k] += attr[v * nAttr + k] / l.length;
+    slot[i] = los(l[0]) ? 1 : 0;
+  });
+  const maat = MeshoptSimplifier.getScale(p, 3) || 1;
+  const [res, err] = MeshoptSimplifier.simplifyWithAttributes(lokaal, p, 3, a, nAttr, gewichten.map((g) => g / maat), slot, doel, 1e6, opties);
+  const uit = [];
+  for (let t = 0; t < res.length; t += 3) {
+    const [i, j, k] = [res[t] * 3, res[t + 1] * 3, res[t + 2] * 3];
+    const ux = p[j] - p[i], uy = p[j + 1] - p[i + 1], uz = p[j + 2] - p[i + 2];
+    const vx = p[k] - p[i], vy = p[k + 1] - p[i + 1], vz = p[k + 2] - p[i + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (let h = 0; h < 3; h++) {
+      let beste = -1, w = -Infinity;
+      for (const v of gelast[res[t + h]]) {
+        const d = attr[v * nAttr] * nx + attr[v * nAttr + 1] * ny + attr[v * nAttr + 2] * nz;
+        if (d > w) { w = d; beste = v; }
+      }
+      uit.push(beste);
+    }
+  }
+  return [new Uint32Array(uit), err];
+}
+
+// Blokjes van driehoeken die aan elkaar vastzitten. Dat gaat op plek en niet op hoekpunt: langs een naad liggen de
+// hoekpunten los van elkaar, en dan worden het snippers met lange randen (en randen staan vast).
+function inBlokjes(idx, pos, blok, plek) {
+  const n = idx.length / 3, nr = new Map(), lokaal = new Uint32Array(idx.length), terug = [], bron = new Map();
+  const sleutel = (a, b, c) => { const m = Math.min(a, b, c); return m === a ? `${a},${b},${c}` : m === b ? `${b},${c},${a}` : `${c},${a},${b}`; };
+  for (let i = 0; i < idx.length; i++) {
+    const q = plek[idx[i]];
+    let k = nr.get(q);
+    if (k === undefined) { k = terug.length; nr.set(q, k); terug.push(q); }
+    lokaal[i] = k;
+  }
+  for (let t = 0; t < n; t++) {
+    const k = sleutel(lokaal[t * 3], lokaal[t * 3 + 1], lokaal[t * 3 + 2]), l = bron.get(k);
+    if (l) l.push(t); else bron.set(k, [t]);
+  }
+  const p = new Float32Array(terug.length * 3);
+  terug.forEach((q, i) => { for (let k = 0; k < 3; k++) p[i * 3 + k] = pos[q * 3 + k]; });
+  const b = MeshoptClusterizer.buildMeshlets(lokaal, p, 3, 192, blok, 0);
+  const uit = [];
+  for (let m = 0; m < b.meshletCount; m++) {
+    const [vo, to, , nt] = b.meshlets.subarray(m * 4, m * 4 + 4);
+    const d = new Uint32Array(nt * 3);
+    for (let i = 0; i < nt; i++) {
+      const [x, y, z] = [0, 1, 2].map((h) => b.vertices[vo + b.triangles[to + i * 3 + h]]);
+      const t = bron.get(sleutel(x, y, z)).pop();
+      for (let h = 0; h < 3; h++) d[i * 3 + h] = idx[t * 3 + h];
+    }
+    uit.push(d);
+  }
+  return uit;
+}
+
+function omhulling(idx, pos) {
+  const u = uitsnede(idx, pos);
+  const b = MeshoptClusterizer.computeClusterBounds(u.lokaal, u.p, 3);
+  return { bol: [b.centerX, b.centerY, b.centerZ, b.radius], kegel: [b.coneAxisX, b.coneAxisY, b.coneAxisZ, b.coneCutoff] };
+}
+
+function samenBol(bollen) {
+  let x = 0, y = 0, z = 0, w = 0;
+  for (const [a, b, c, r] of bollen) { const g = r + 1e-6; x += a * g; y += b * g; z += c * g; w += g; }
+  x /= w; y /= w; z /= w;
+  let r = 0;
+  for (const [a, b, c, q] of bollen) r = Math.max(r, Math.hypot(a - x, b - y, c - z) + q);
+  return [x, y, z, r];
+}
+
+// Volgorde langs een Morton-kromme: wat dicht bij elkaar ligt, komt bij elkaar.
+function ruimtelijk(blokjes) {
+  const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  for (const b of blokjes) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], b.bol[k]); hi[k] = Math.max(hi[k], b.bol[k]); }
+  const maat = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
+  const spreid = (v) => { let x = v & 1023; x = (x | (x << 16)) & 0x30000ff; x = (x | (x << 8)) & 0x300f00f; x = (x | (x << 4)) & 0x30c30c3; return (x | (x << 2)) & 0x9249249; };
+  const code = blokjes.map((b) => spreid(((b.bol[0] - lo[0]) / maat) * 1023) | (spreid(((b.bol[1] - lo[1]) / maat) * 1023) << 1) | (spreid(((b.bol[2] - lo[2]) / maat) * 1023) << 2));
+  return blokjes.map((_, i) => i).sort((a, b) => code[a] - code[b]);
+}
+
+// Groepen van blokjes die de meeste hoekpunten delen. Raakt een blokje niets, dan zijn dichtstbijzijnde buur.
+function groepeer(blokjes, plek) {
+  const bij = new Map();
+  blokjes.forEach((b, i) => {
+    b.punten = new Set();
+    for (const v of b.idx) b.punten.add(plek[v]);
+    for (const p of b.punten) { const l = bij.get(p); if (l) l.push(i); else bij.set(p, [i]); }
+  });
+  const volgorde = ruimtelijk(blokjes), vrij = new Uint8Array(blokjes.length).fill(1), groepen = [];
+  for (let s = 0; s < volgorde.length; s++) {
+    const zaad = volgorde[s];
+    if (!vrij[zaad]) continue;
+    const groep = [zaad], band = new Map();
+    vrij[zaad] = 0;
+    const voegBuren = (i) => { for (const p of blokjes[i].punten) for (const j of bij.get(p)) if (vrij[j]) band.set(j, (band.get(j) || 0) + 1); };
+    voegBuren(zaad);
+    while (groep.length < GROEP) {
+      let beste = -1, w = 0;
+      for (const [j, n] of band) if (vrij[j] && n > w) { w = n; beste = j; }
+      if (beste < 0) {
+        let d = Infinity;
+        const m = blokjes[zaad].bol;
+        for (let q = s + 1, t = 0; q < volgorde.length && t < 48; q++) {
+          const j = volgorde[q];
+          if (!vrij[j]) continue;
+          t++;
+          const b = blokjes[j].bol, e = Math.hypot(b[0] - m[0], b[1] - m[1], b[2] - m[2]);
+          if (e < d) { d = e; beste = j; }
+        }
+        if (beste < 0) break;
+      }
+      vrij[beste] = 0;
+      band.delete(beste);
+      groep.push(beste);
+      voegBuren(beste);
+    }
+    groepen.push(groep);
+  }
+  for (const b of blokjes) b.punten = null;
+  return groepen;
+}
+
+/**
+ * indices, pos (meters, wereld), attr (nAttr getallen per hoekpunt, de normaal eerst), gewichten (meters per eenheid).
+ * fijnsteFout: zoveel meter mag het fijnste niveau al van het origineel afwijken.
+ * Geeft { indices, blokjes: [{ start, tel, bol, kegel, zelf, ouder }], groepen: [[x, y, z, r, fout]], fijnst }.
+ */
+export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, fijnsteFout = 0 }) {
+  const plek = zelfdePlek(pos);
+  let begin = indices;
+  if (fijnsteFout > 0) {
+    [begin] = vereenvoudig(uitsnede(indices, pos, attr, nAttr, () => false), nAttr, gewichten, 0, fijnsteFout);
+  }
+  const groepen = [[0, 0, 0, 0, 0]];         // groep 0: het fijnste niveau, zonder fout
+  const maakBlokje = (idx, zelf) => ({ idx, zelf, pogingen: 0, ...omhulling(idx, pos) });
+  let wacht = inBlokjes(begin, pos, blok, plek).map((d) => maakBlokje(d, 0));
+  const uit = [];
+  const eigenaar = new Int32Array(pos.length / 3);
+  const vast = new Uint8Array(pos.length / 3);          // plekken van opgegeven blokjes: die rand blijft staan
+  while (wacht.length > 1) {
+    const stel = groepeer(wacht, plek);
+    eigenaar.fill(-1);
+    stel.forEach((g, gi) => { for (const i of g) for (const v of wacht[i].idx) { const p = plek[v]; if (eigenaar[p] === -1) eigenaar[p] = gi; else if (eigenaar[p] !== gi) eigenaar[p] = -2; } });
+    const nieuw = [];
+    let verder = false;
+    for (const g of stel) {
+      const leden = g.map((i) => wacht[i]);
+      const samen = new Uint32Array(leden.reduce((n, b) => n + b.idx.length, 0));
+      let o = 0;
+      for (const b of leden) { samen.set(b.idx, o); o += b.idx.length; }
+      const doel = Math.floor(samen.length / 6) * 3;
+      const los = (v) => eigenaar[plek[v]] === -2 || vast[plek[v]] === 1;
+      let [res, err] = vereenvoudig(uitsnede(samen, pos, attr, nAttr, los), nAttr, gewichten, doel, 1e6);
+      if (res.length > samen.length * NADEN) [res, err] = zonderNaden(samen, pos, attr, nAttr, gewichten, plek, los, doel, ['ErrorAbsolute']);
+      // nog te veel: dan mogen ook losse stukjes verdwijnen (de fout is dan hun afmeting)
+      if (res.length > samen.length * NADEN) [res, err] = zonderNaden(samen, pos, attr, nAttr, gewichten, plek, los, doel, ['ErrorAbsolute', 'Prune']);
+      if (res.length > samen.length * VASTGELOPEN || !res.length) {
+        for (const b of leden) {
+          if (++b.pogingen < POGINGEN) nieuw.push(b);
+          else { uit.push({ ...b, ouder: -1 }); for (const v of b.idx) vast[plek[v]] = 1; }
+        }
+        continue;
+      }
+      verder = true;
+      const fout = Math.max(err, ...leden.map((b) => groepen[b.zelf][4]));
+      const nr = groepen.length;
+      groepen.push([...samenBol(leden.flatMap((b) => (b.zelf ? [b.bol, groepen[b.zelf]] : [b.bol]))), fout]);
+      for (const b of leden.sort((a, c) => a.zelf - c.zelf)) uit.push({ ...b, ouder: nr });
+      for (const d of inBlokjes(res, pos, blok, plek)) nieuw.push(maakBlokje(d, nr));
+    }
+    wacht = nieuw;
+    if (!verder && wacht.every((b) => b.pogingen >= POGINGEN - 1)) break;
+  }
+  for (const b of wacht) uit.push({ ...b, ouder: -1 });
+  const lijst = new Uint32Array(uit.reduce((n, b) => n + b.idx.length, 0));
+  let start = 0;
+  const blokjes = uit.map((b) => { lijst.set(b.idx, start); const r = { start, tel: b.idx.length, bol: b.bol, kegel: b.kegel, zelf: b.zelf, ouder: b.ouder }; start += b.idx.length; return r; });
+  return { indices: lijst, blokjes, groepen, fijnst: begin.length / 3 };
+}
+
+/** Hoeveel driehoeken er getekend worden als overal dezelfde fout (in meters) mag. Voor het log. */
+export function bijFout(n, fout) {
+  let d = 0;
+  for (const b of n.blokjes) if (n.groepen[b.zelf][4] <= fout && (b.ouder < 0 || n.groepen[b.ouder][4] > fout)) d += b.tel / 3;
+  return d;
+}
