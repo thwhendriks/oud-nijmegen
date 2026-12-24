@@ -38,6 +38,11 @@ Werkuitsneden (lokaal, niet in git): `t10_achter_links.jpg`, `t10_achter_rechts.
 Hoogten in meters boven de vloer van de hal, x en y in modelmaten. Alle maten met bron en methode staan
 in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 
+**Let op sinds #206.** De hoogten van vensters en deuren hieronder zijn gemeten met de vloer op 0,75 m (`gevelpeil_m`). Ze horen bij de gevel en
+bleven staan toen de vloer naar 0,64 m ging. In het model liggen ze daardoor 0,11 m hoger boven de vloer dan in de tabel, tot de gevel zelf lager
+wordt (beslispunt 0.1.9). Tegels, donkere banden, consoles, pijlers en bogen horen bij de hal en houden de maat uit de tabel. De banden liggen
+daardoor tijdelijk 0,11 m lager ten opzichte van de vensters dan op de foto's.
+
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
 | Wanddikte lange gevel | ca. 0,64 m | 959-3210 (ca. 75 px) | A |

@@ -1569,6 +1569,12 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
             raamwerk(B, st, l, r, ruim, boven, (aanzet, top), d, voor, koppen, m, laagkant, .39)
             a, b = l-n, r+n
             strip("steen", a, b, onder, boven, voor+.015, d, voor)
+            if m["vlak_m"] < 0:
+                # Aan het perron houdt de vloer van de hal op bij het wandvlak. In de nis loopt hij door tot onder de borstwering.
+                e = nisrand(m, soort)[0][0]
+                B.kies("tegels")
+                B.vlak("tegel", [st.p(l-e, z+.001, voor), st.p(l-e, z+.001), st.p(r+e, z+.001), st.p(r+e, z+.001, voor)])
+                B.kies("betimmering")
             # Borstwering met tegels in de nis, gelijk met de raamplaat.
             strip("voet", a, b, z, z+plint-kop, voor+uit, voor)
             strip("voet", a, b, z+plint-kop, z+plint, voor+uit+.015, voor)
@@ -1590,7 +1596,7 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
             else:
                 q = p.m["onder_luifel"]
                 x = deur_van(q, st.p((l+r)/2, 0).x)["x_m"]
-                binnenkozijn(B, st, l-ruimte, r+ruimte, z, blad, kroonlijst, q, x, m["lichtvlak_y_m"], p.m["deur_hoogte_m"])
+                binnenkozijn(B, st, l-ruimte, r+ruimte, z, blad, kroonlijst, q, x, m["lichtvlak_y_m"], p.m["latei_m"]-z)
             if kozijn:
                 strip("eiken", l-n, r+n, z+kroonlijst-.05, z+kroonlijst+.004, voor+.02, d, blad)
             raamwerk(B, st, l, r, ruim, z+kroonlijst, (aanzet, top), d, voor, koppen, m, laagkant, .39, voetje)
@@ -1988,7 +1994,7 @@ def wandwerk(B, p, st, lengte, gaten, naam, nissen=None):
             continue
         if deur:
             perron = st.n.y < -.9
-            h = p.perron["deur_hoogte_m"] if perron else p.m["deur_hoogte_m"]
+            h = p.perron["deur_hoogte_m"] if perron else p.m["latei_m"]-z
             deurhoogte = min(aanzet-voet, h)
             glasdeur(B, st, hart, r-l, z, deurhoogte+voet-z, True)
             if aanzet > voet+deurhoogte+.15:

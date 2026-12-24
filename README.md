@@ -9,31 +9,64 @@ in the browser. Documentation is in Dutch.*
 
 ## Bekijk het station
 
-- **Demo:** [thwhendriks.github.io/oud-nijmegen](https://thwhendriks.github.io/oud-nijmegen/).
-  Het station van buiten en de hal van binnen, met beelden. Gemaakt voor de telefoon.
-- **Proef:** [een tweede kijker in three.js](https://thwhendriks.github.io/oud-nijmegen/three/), met
-  ingebakken licht.
+- **[Nieuwste versie](https://thwhendriks.github.io/oud-nijmegen/proef/)** (proefversie van 24 december): loop
+  over het Stationsplein, door de hal en over het perron, en zet het weer van zonnig naar bewolkt. Een telefoon
+  krijgt vanzelf een lichtere uitvoering. Onder het beeld staat wanneer het model is gebouwd.
+- [De vorige versie van deze kijker](https://thwhendriks.github.io/oud-nijmegen/three/) en
+  [de eerste demo](https://thwhendriks.github.io/oud-nijmegen/), om te vergelijken.
 
-De demo wordt met de hand bijgewerkt (`gebouwen/G0228_station/hulp/publiceer.sh`) en kan achterlopen
-op `main`.
+De pagina's worden met de hand bijgewerkt en lopen achter op `main`. De proefversie is
+gebouwd uit [`main` van 24 december, 03:10](https://github.com/thwhendriks/oud-nijmegen/commit/20e0d5c); wat later is
+samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwen kost enkele uren.
 
-## Stand van zaken (21 december 2026)
+## Stand van zaken (24 december 2026)
 
 **Het eerste gebouw staat: het station van 1894 (G0228)**, ontworpen door C.H. Peters, in
 `gebouwen/G0228_station/`. Het is een proef voor de werkwijze van het hele project.
 
-- **Wat er in het model zit:** het hoofdgebouw met middenbouw, ingangspartij, torens, luifel,
-  vleugels en hoekgebouwen; de perronkap; de bijgebouwen (douane, bestelgoederen, ketelhuis); de hal
-  van binnen met het plaatskaartenbureau; en het Stationsplein met trottoirs, rijbanen en tramsporen.
+**Wat er in het model zit**
+
+- **Buitenkant:** de middenbouw met ingangspartij en luifel, de torens, de vleugels en de hoekgebouwen, met
+  onder meer de kapsalon en de postingang.
+- **Binnen:** de hal met het gewelf, de gaanderijen, het plaatskaartenbureau, de schilderingen en de affiches; en
+  de wachtkamer 3e klasse met het buffet.
+- **Perron:** de perrongevel, de hoge en de lage kap, het hoofdperron en het middenperron, de sporen, en de tunnel
+  met zijn toegang.
+- **Bijgebouwen:** het douanegebouw, het bestelgoederengebouw en het ketelhuis met schoorsteen.
+- **Omgeving:** het Stationsplein met bestrating, plantsoenen en bomen, de tramsporen met bovenleiding en
+  tramhuisje, de kiosken, lichtmast en telefooncel, en de straten rond het plein.
+
+**Wat nog niet klopt of ontbreekt**
+
+- **De meeste kamers zijn leeg.** Achter de ramen van de vleugels en hoekgebouwen is nog niets gebouwd, en de
+  kijker laat de wachtkamer en het buffet weg. Daardoor kijk je er dwars door het gebouw heen.
+- **De gevel staat ongeveer 4 procent te hoog.** De scans van de bouwtekeningen zijn in de hoogte uitgerekt. De
+  gevel wordt verlaagd en het hoofdgebouw iets ondieper. Tot die tijd staan ook de hoge vensters in de hal 20 tot
+  30 cm te hoog ([beslispunt 0.1.9](gebouwen/G0228_station/boom/0_algemeen/0.1_beslispunten.md)).
+- **Buiten het gebouw valt nog niet alles samen met de luchtfoto's.** Het hele model wordt later getoetst met een
+  vaste set foto's ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
+- **Het terrein bij het machinegebouw is te vlak.** Daar liep een helling naar de gasfabriek
+  ([issue 212](https://github.com/thwhendriks/oud-nijmegen/issues/212)).
+- **Beeldhouwwerk en ornamenten zijn deels vereenvoudigd**
+  ([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)).
+- **Het terras van de restauratie aan het plein ontbreekt**
+  ([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)).
+- **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
+- **Onder de perronkap en in de tunnel is het te donker** in de kijker.
+- **De kijker is niet op een echte telefoon gemeten**, alleen op telefoonformaat in een browser op de computer.
+
+**Hoe het gemaakt wordt**
+
 - **De basis zijn de bestektekeningen van 1892** (bestek 1034, Het Utrechts Archief). Foto's
   controleren en sturen bij. Het eerste model was uit foto's afgeleid en bleek 13 procent te klein.
   Daarom is het op 20 december opnieuw opgezet volgens de tekeningen.
 - **Het werk is opgedeeld in een boom.** Elk onderdeel van het station heeft een dossier
-  (`gebouwen/G0228_station/boom/`) en een eigen issue: 85 issues, waarvan er 3 zijn afgerond (de
-  topgevels, de torenspitsen en het Stationsplein).
-- **AI-agents bouwen, een mens beoordeelt.** Claude en Codex werken elk aan één taak op een eigen
-  branch, en leveren een pull request met vergelijkingsbeelden. De beoordelaar voegt samen.
-- **Uitvoer:** renders, een GLB-model, een lichter webmodel met ingebakken licht en een fotoreeks.
+  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 78 zijn afgerond op 24 december.
+- **AI-agents bouwen en controleren, een mens beslist.** Claude en Codex werken elk aan één taak op een eigen
+  branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
+  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 104 pull requests samengevoegd.
+- **Het model heeft geen maximum aan detail.** Alleen de versies voor het web worden lichter gemaakt.
+- **Uitvoer:** renders, een GLB-model, twee kijkers voor de browser en een fotoreeks.
 
 Voor de rest van de stad is er nog alleen de voorbereiding:
 
@@ -93,7 +126,7 @@ architectuur in de stad.
 | `CODE_OF_CONDUCT.md` | Omgangsregels |
 | `LICENSE.md` | Licenties |
 | `gebouwen/` | Eén map per gebouw, en `_sjabloon/` voor een nieuw gebouw |
-| `gebouwen/G0228_station/` | Het station: `gebouw.toml`, `bouw.py` en `bouwlib/`, de boom met dossiers, logboeken en `voorbeeld/` (renders, modellen, demopagina) |
+| `gebouwen/G0228_station/` | Het station: `gebouw.toml`, `bouw.py` en `bouwlib/`, de boom met dossiers, logboeken, `three/` (de kijker voor de browser) en `voorbeeld/` (renders, modellen, de eerste demopagina) |
 | `inventaris/` | De werklijst: gebieden, straten en gebouwen met status; route van tramlijn 1 |
 | `data/afgeleid/` | Lijsten met archiefrecords per gebied (links naar het archief) |
 | `data/bron/` | Plek voor het bronbestand van het archief (niet in git) |
@@ -137,7 +170,7 @@ wie het model verbetert, deelt die verbetering weer met iedereen.
 
 De opzet is op 19 december 2026 gemaakt door Tim Hendriks, met hulp van een
 AI-assistent (Claude). Sindsdien bouwen AI-agents (Claude en Codex) aan het station,
-en beoordeelt Tim Hendriks hun werk. Geen historicus heeft de inhoud tot nu toe gecontroleerd.
+en beslist Tim Hendriks over de belangrijke keuzes. Geen historicus heeft de inhoud tot nu toe gecontroleerd.
 
 De archiefgegevens komen van het Regionaal Archief Nijmegen (open data, CC-BY 4.0).
 De bouwtekeningen van het station komen van Het Utrechts Archief; ze staan niet in de
