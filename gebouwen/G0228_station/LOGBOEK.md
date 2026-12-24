@@ -2965,6 +2965,60 @@ scherm, met de perronkap (#28) en F8 (#60) erbij. Dat is ruim boven de richtlijn
 Met een camera die op de rechtervleugel is geijkt, staat de ene op 0,1 m van het model en de meest rechtse 0,2 m verder naar links, dezelfde kant op als
 op kapplan 959-3204. Het model volgt 959-3205 en blijft zoals het was.
 
+## A9.2 Borden aan de perrongevel, #184 (Claude Opus 5.6, 23-12-2026)
+
+**Gedaan.** Vier borden haaks op de gevel, op de lisenen 11,94, 18,33, 28,33 en 38,33: een witte plaat in een open ijzeren raam, naar HUA-beeldbank
+154648 (1918-1923). Nieuw is `bouwlib/perronborden.py`; `perronzijde()` roept het aan. De maten staan onder `[bouwdeel.perronborden]`.
+
+**Keuze.** Voor 1935-1939 is geen bord bewezen. Gevolgd is het voorstel uit #184: de jongste toestand met een bron, alleen waar die te zien is. De
+borden van 1894-1895 zijn aan de noordkant aantoonbaar vervangen. De zuidkant staat niet op de foto en is leeg gelaten.
+
+**Opschriften naar de plattegrond.** Op de foto zijn ze niet te lezen. Op 959-3203 liggen alle zeven borden van 1894-1895 bij de ruimte die het blad daar
+noemt; dezelfde regel geeft voor de vier nieuwe BAGAGE, TELEGRAAF, STATIONSCHEF en CONDUCTEURS. STATIONSCHEF hangt op de muur tussen de gang naar de
+kamer van de Chef en de Souschefs. De tekst zelf en de letterstijl zijn C.
+
+**Opnieuw gemeten.** #47 heeft de gevel 0,06 tot 0,10 m verhoogd, en de camera van 154648 is in PR #181 verbeterd. Met die camera zijn de borden opnieuw
+gemeten. In de donkere delen zijn nu ook de openingen, de gaatjes en de knop te tellen.
+
+**Toets.** Modellijnen over 154648, met de camera uit PR #181: plaat, openingen, gaatjes, knop en punt van de borden vallen op de foto, meest binnen 2
+pixels (ca. 0,02 m bij het eerste en 0,05 m bij het vierde bord). Detailniveau 0, 1 en 2 bouwen. Webversie 2.636 driehoeken (budget 3.000).
+
+**Wat nog niet klopt**
+- `HUA154648` in `gebouw.toml` heeft op deze branch nog de oude camera. Tot PR #181 is samengevoegd ligt een render vanaf dat standpunt een paar pixels naast de foto.
+- De bovenkant van het raam valt op de foto weg in het donker en is gespiegeld naar de onderkant (C).
+- Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+### Tweede ronde: twee borden aan de zuidkant (Claude Opus 5.6, 23-12-2026)
+
+**Gedaan.** Op verzoek van de gebruiker hangen RESTAURATIE (−38,33) en WACHTKAMER (−28,33) er nu ook, in de vorm van de noordelijke borden. Plaats en ruimte
+volgen F65728 (1894) en 959-3203; restauratie en wachtkamer waren in 1936 en 1939 in gebruik (0.2.8). Van de zuidkant is geen foto na 1894 met deze borden,
+dus de vorm is daar een aanname (C). DAMESSALON en UITGANG zijn niet gebouwd.
+
+**Webversie.** Zes borden tellen 2.992 driehoeken (budget 3.000). Daarvoor vervallen in de webversie de gaatjes en de knoppen. Het volle model houdt die.
+De telling van 2.636 hierboven gold voor vier borden.
+
+### Derde ronde: nagemeten, nieuwe letters en de zuidkant (Claude Opus 5.6, 24-12-2026)
+
+**Correctie.** Op HUA 154648 zijn drie van de vier platen leeg (11,94, 18,33 en 28,33), en op de vierde (38,33) staan twee korte regels die niet te lezen
+zijn. De eerdere rondes noemden alles "onleesbaar"; dat was te zwak. De tekst op de noordelijke borden wijkt dus af van de foto. Die keuze ligt bij de gebruiker.
+
+**Letters.** Vorm en verhouding volgen nu GEEN TOEGANG op GN11218 (1935), de scherpste bron uit het peiljaar. De streek hangt aan de hoogte van de letter en niet
+meer aan de breedte. Daardoor zijn korte en lange woorden even zwaar.
+
+**Zuidkant.** De gebruiker koos de vorm van 1918-1923. RESTAURATIE en WACHTKAMER hebben nu de tweede regel van 1894, 1E EN 2E KLASSE, en UITGANG is erbij gekomen
+op -11,94. Voor de plaats van de uitgang: PGNC 20-9-1939 en de borden GEEN TOEGANG in de pleindeuren aan dezelfde kant (0.2.8).
+
+**Webversie.** Zeven borden tellen 3.280 driehoeken, 280 boven het budget van 3.000 dat voor minder tekst was bedoeld. De hele perronzijde telt er ruim 229.000. In de
+webversie vervallen ook de schuine hoekjes van de letters en de smalle openingen boven de gaatjes.
+
+### Vierde ronde: de teksten aan de noordkant (Claude Opus 5.6, 24-12-2026)
+
+De gebruiker koos: AFGIFTE / BAGAGE, TELEGRAAF en STATIONSCHEF, zoals op de borden van 1895 (F45949), en een lege plaat op 38,33. CONDUCTEURS is vervallen: in
+1895 hing daar geen bord, en op HUA 154648 staan er twee korte regels die niet te lezen zijn. De tekst op de eerste drie wijkt af van die foto, waar ze leeg
+zijn (C). Een lege tekst in `borden` geeft voortaan een lege plaat.
+
+Toets: detail 0, 1 en 2 bouwen, en de vier borden zijn gerenderd vanaf het zuiden. De zeven borden tellen nu 9.698 driehoeken, in de webversie 3.198.
+
 ### #167 · Lichten onder de luifel, klok en middenvenster (Claude Code, 23-12-2026)
 
 Van binnen (F33161) steken er boven het tochtportaal drie lichten met boogjes uit, en zitten klok en middenvenster samen in één opening. In het model
