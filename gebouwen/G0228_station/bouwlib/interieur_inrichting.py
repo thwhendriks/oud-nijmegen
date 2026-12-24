@@ -6,7 +6,8 @@ from mathutils import Vector
 from .interieur_detail import buis as sierbuis, metsel
 from .interieur_bureau import windvang, loketten
 from .interieur_ramen import tweelicht
-from .interieur_bogen import draai
+from .interieur_voorbogen import bogenrij, console, voluutconsole
+from .interieur_bogen import draai, gestreept
 from .pleindeuren import binnenkozijn, deur_van
 from .uurwerk import ONDERSTE_UREN
 from mathutils import Vector
@@ -1326,98 +1327,24 @@ def haldeur(B, st, l, r, z, d, hoog, kroonlijst, stijlen):
     B.sdoos(st, "eiken", l, r, z+kroonlijst-.06, z+kroonlijst, 0, .09)
 
 
-def console(B, st, u, b, z, stam, eind, maten):
-    """Kraagstuk op de stam: een voluut onder de voorboog en een halve geribde knop tegen de stam (F65729)."""
-    hart, straal, boven, laag, knop = maten
-    v = eind-straal
-    pad = [(stam, hart-straal-.1), (stam+(v-stam)*.55, hart-straal-.1),
-           (stam+(v-stam)*.62, hart-straal-.03)]
-    pad += [(v+straal*sin(pi*k/8), hart-straal*cos(pi*k/8)) for k in range(6)]
-    pad += [(v+straal*.93, hart+straal*.38), (eind-.09, hart+straal*.92), (eind-.09, hart+straal*1.15),
-            (eind-.01, hart+straal*1.4), (eind-.01, boven), (stam, boven)]
-    zij = [[st.p(u+s*b/2, z+h, d) for d, h in pad] for s in (-1, 1)]
-    B.vlak("steen", zij[0])
-    B.vlak("steen", zij[1][::-1])
-    for i in range(len(pad)):
-        j = (i+1) % len(pad)
-        B.vlak("steen", [zij[0][i], zij[1][i], zij[1][j], zij[0][j]])
-    for s in (-1, 1):
-        # Twee treden in de zijkant geven de windingen van de voluut.
-        for w, dik, n in ((.72, .014, 10), (.3, .03, 6)):
-            krans = [(straal*w*cos(2*pi*k/n), straal*w*sin(2*pi*k/n)) for k in range(n)]
-            voor = [st.p(u+s*(b/2+dik), z+hart+y, v+x) for x, y in krans]
-            rug = [st.p(u+s*b/2, z+hart+y, v+x) for x, y in krans]
-            B.vlak("steen", voor[::-s])
-            for i in range(n):
-                j = (i+1) % n
-                B.vlak("steen", [rug[i], rug[j], voor[j], voor[i]][::-s])
-    B.sdoos(st, "steen", u-b/2-.03, u+b/2+.03, z+boven-.05, z+boven, stam-.02, eind+.02, rug=True)
-    # De knop steekt half uit de stam: bolletje, taille, geribde knop en hals.
-    h = (knop-laag)/.45
-    profiel = [(0, .02), (.055, .063), (.105, .048), (.21, .135), (.30, .16), (.385, .125), (.45, .135)]
-    for (x, p), (y, q) in zip(profiel, profiel[1:]):
-        for k in range(6):
-            a, e = pi*k/6, pi*(k+1)/6
-            B.vlak("steen", [st.p(u+w*cos(g), z+laag+v*h, stam+w*sin(g)) for g, w, v in ((e, p, x), (a, p, x), (a, q, y), (e, q, y))])
-
-
-def voorboog(B, st, l, r, grens, gewelf, z, voor, boven, m):
-    """Gemetselde boog onder de rand van de gaanderij, met een tongewelfje tot de wand."""
-    aanzet, kruin, lijst = (z+h for h in m["boog_m"])
-    hart, half, hoog = (l+r)/2, (r-l)/2, kruin-aanzet
-    band, blok = m["boogband_m"], m["boogblok_m"]
-    rug = voor-m["voorboog_diep_m"]
-    n = 12
-
-    def punt(a, t, d):
-        c = cos(a)
-        ruimte = grens[1]-hart if c > 0 else hart-grens[0]
-        if abs(c) > .01:
-            t = min(t, ruimte/abs(c)-half)
-        return st.p(hart+(half+t)*c, min(aanzet+(hoog+t)*sin(a), boven), d)
-
-    for i in range(n):
-        a, b = pi*i/n, pi*(i+1)/n
-        B.vlak("steen", [punt(a, 0, voor), punt(a, band, voor), punt(b, band, voor), punt(b, 0, voor)])
-        B.vlak("steen", [punt(a, 0, rug), punt(a, 0, voor), punt(b, 0, voor), punt(b, 0, rug)])
-        B.vlak("steen", [punt(b, 0, rug), punt(b, .1, rug), punt(a, .1, rug), punt(a, 0, rug)])
-        # Het profiel op een derde van de band.
-        B.vlak("steen", [punt(a, .1, voor+.028), punt(a, .15, voor+.028),
-                         punt(b, .15, voor+.028), punt(b, .1, voor+.028)])
-        B.vlak("steen", [punt(a, .1, voor), punt(a, .1, voor+.028), punt(b, .1, voor+.028), punt(b, .1, voor)])
-        B.vlak("steen", [punt(b, .15, voor), punt(b, .15, voor+.028), punt(a, .15, voor+.028), punt(a, .15, voor)])
-        p, q = punt(a, band, voor), punt(b, band, voor)
-        if (p-q).to_2d().length > .001:
-            B.vlak("kalk", [p, (*p.xy, boven), (*q.xy, boven), q])
-    for a in (45, 67, 90, 113, 135):
-        a, w = a*pi/180, .13/(half+band)
-        B.hex("steen", [punt(a-w, .15, voor), punt(a-w, blok, voor), punt(a+w, blok, voor), punt(a+w, .15, voor)],
-              [punt(a-w, .15, voor+.015), punt(a-w, blok, voor+.015),
-               punt(a+w, blok, voor+.015), punt(a+w, .15, voor+.015)], rug=False)
-    # Tongewelfje op de lijst van de schotten, tussen de voorboog en de wand.
-    l, r = gewelf
-    pad = [((l+r)/2+(r-l)/2*cos(pi*i/n), lijst+(kruin+.06-lijst)*sin(pi*i/n)) for i in range(n+1)]
-    for p, q in zip(pad, pad[1:]):
-        B.vlak("kalk", [st.p(*p, 0), st.p(*p, rug), st.p(*q, rug), st.p(*q, 0)])
-
-
 def wandpijlers(B, p, st, lengte, gaten, m, lijst, rand):
     """Kruisvormige pijlers met console, die de voorbogen onder de gaanderij dragen."""
     z, boven = p.z, p.z+p.data["gaanderij"]["rand_m"][1]
-    voor = rand-.05
-    achterkant = voor-m["voorboog_diep_m"]
-    impost = z+m["boog_m"][2]
+    v = m["voorboog"]
+    voor = rand-v["terug_m"]
+    achterkant = voor-v["diep_m"]
+    pijlertop, muurtop = z+v["lijst_m"][1], z+v["lijst_muur_m"][1]
 
     def plaats(x):
         return (x-st.o.x)*st.u.x
 
-    # hart, afstand tot de voorboog, grens van de boogvelden, afstand tot het tongewelfje
-    dragers = [(0, .06, 0, .05), (lengte, .06, lengte, .05)]
+    # hart en uitsprong van alles wat een voorboog draagt; de pleinwand loopt per zijbeuk van de kopwand tot de muurzuil
+    dragers = [(u, 0) for u in (0, lengte) if abs(st.p(u, 0).x) > m["stammen"][-1][0]]
     for x, b, diep in m["stammen"]:
         u = plaats(x)
         if not 0 < u < lengte:
             continue
-        dragers.append((u, .17, u, m["schot_m"]/2-.01))
+        dragers.append((u, diep))
         voet, helling = m["stamplint_m"]
         e = m["stamplint_uit_m"]
         schuin, begin, vol = m["stamschuin_m"]
@@ -1437,57 +1364,39 @@ def wandpijlers(B, p, st, lengte, gaten, m, lijst, rand):
         schil(voet, helling, e, 0, "steen")
         schil(helling, begin, 0, 0, "steen")
         schil(begin, vol, 0, 0, "steen", 0, schuin)
-        schil(vol, impost-z, 0, 0, "steen", schuin, schuin)
+        schil(vol, pijlertop-z, 0, 0, "steen", schuin, schuin)
         for h in m["stamvoeg_m"]:
             schil(h-.004, h+.004, .001, .001, "voet", schuin, schuin)
-        console(B, st, u, m["console_breed_m"], z, diep, voor, m["console_m"])
+        if "console" in m:
+            voluutconsole(B, st, u, z, diep, voor, m["console"])
+        else:
+            console(B, st, u, m["console_breed_m"], z, diep, voor, m["console_m"])
         # Boven de gaanderij gaat hij verder als penant (interieur_gaanderij).
     a, b, diep = m["muurzuil_m"]
-    half = (b-a)/2
     for s, as_ in zip((-1, 1), p.assen):
         u, u0, u1 = (plaats(x) for x in (as_, s*a, s*b))
         if -.2 < u < lengte+.2:
             u0, u1 = sorted((u0, u1))
-            dragers.append((u, .45, u, .255))
+            dragers.append((u, 0))
             # De korte muur naar de muurzuil: pleister en tegels, alleen het eind is van steen.
             # Aan het plein loopt de muur naar de middenbeuk door als zijmuur van het risaliet, zonder
             # stenen eind (F65729). Die hoort bij B1.5; dit deel blijft er 1,5 cm achter.
             if st.n.y > 0:
                 u0, u1 = sorted((plaats(s*(a+.03)), plaats(s*b)))
-            eind = diep-.17
-            B.sdoos(st, "kalk", u0, u1, z, impost, -.15, eind)
-            B.sdoos(st, "steen", u0-.012, u1+.012, z, z+m["boog_m"][0], eind, diep)
+            eind, banden = diep-.17, m["banden_m"]
+            if "muurkop_m" in m:
+                # Aan het perron is alleen de kop van steen, met een breder blok op de hoogte van het kapiteel (F65731).
+                eind, banden = diep-.02, banden[:-1]
+                laag, hoog, tot = m["muurkop_m"]
+                B.sdoos(st, "steen", u0-.02, u1+.02, z+laag, z+hoog, tot, diep+.01)
+            B.sdoos(st, "kalk", u0, u1, z, muurtop, -.15, eind)
+            B.sdoos(st, "steen", u0-.012, u1+.012, z, muurtop, eind, diep)
             for laag, hoog, stof, uit in [(0, m["plint_m"], "voet", m["plint_uit_m"]),
                     (m["plint_m"], m["tegel_m"]-m["lijst_m"], "ruitjes", .008),
                     (m["tegel_m"]-m["lijst_m"], m["tegel_m"], "voet", .04),
-                    *[(*band, "steen", .006) for band in m["banden_m"]]]:
+                    *[(*band, "steen", .006) for band in banden]]:
                 B.sdoos(st, stof, u0-uit, u1+uit, z+laag, z+hoog, -.1, eind)
-    schot = m["schot_m"]/2
-    top = z+m["console_m"][2]
-    if st.n.y > 0:
-        # De pleinwand loopt per zijbeuk van de kopwand tot de muurzuil.
-        dragers = [q for q in dragers if q[1] != .06 or abs(st.p(q[0], 0).x) > m["stammen"][-1][0]]
-    for u, ruim, _, _ in dragers:
-        if ruim == .06:
-            # In de hoek met de kopwand draagt een vlakke kraagsteen de boog (C).
-            a, b = max(0, u-.1), min(lengte, u+.1)
-            B.sdoos(st, "steen", a, b, top-.32, z+m["boog_m"][0], 0, voor, rug=True)
-            B.sdoos(st, "kalk", a+.03 if u else a, b-.03 if not u else b, z+m["boog_m"][0], impost, 0, achterkant)
-            B.sdoos(st, "steen", a, b, impost-.1, impost, 0, achterkant)
-        elif ruim == .17:
-            B.sdoos(st, "steen", u-ruim, u+ruim, top-.01, z+m["boog_m"][0], achterkant, voor)
-            B.sdoos(st, "kalk", u-schot, u+schot, top-.01, impost, 0, achterkant)
-            B.sdoos(st, "steen", u-schot-.035, u+schot+.035, impost-.1, impost, 0, achterkant)
-        else:
-            a, b = u-half-.035, u+half+.035
-            if st.n.y > 0:
-                # Aan het plein ligt de kant van de middenbeuk achter de zijmuur van het risaliet.
-                binnen = p.assen[1]-m["muurzuil_m"][0]-.026
-                a, b = (u-binnen, b) if abs(st.p(b, 0).x) > abs(st.p(a, 0).x) else (a, u+binnen)
-            B.sdoos(st, "steen", a, b, impost-.1, impost, 0, achterkant)
-    dragers.sort()
-    for (u, a, k, e), (v, b, h, f) in zip(dragers, dragers[1:]):
-        voorboog(B, st, u+a, v-b, (k, h), (u+e, v-f), z, voor, boven, m)
+    bogenrij(B, p, st, lengte, v, m["bloklijst_m"], dragers, m["schot_m"]/2, voor, boven, m["muurzuil_m"][:2])
 
 
 def langewand(B, p, st, lengte, gaten, m, lijst):
@@ -1778,14 +1687,7 @@ def kopzuiltje(B, st, u, z, m):
     ring = [(voet+.004, dik+.006), (voet+.03, dik+.006), (voet+.04, dik-.012), (voet+.065, dik-.012), (voet+.08, r+.02)]
     draai(B, q.x, q.y, z, [(onder, dik, "steen"), (voet, dik, "steen"), *((h, s, "snijwerk") for h, s in (ring if B.detail > 1 else ring[1:4:2])),
                            (vakken[0], r, "snijwerk")], n)
-    begin = B.merk()
-    metsel(B, [(q.x, q.y, z+h) for h in vakken], r, ["snijwerk" if k % 2 else "rib" for k in range(len(vakken)-1)], n, 0, "ring")
-    # Het verband telt acht lagen op 0,536 m; hier zitten er meer in een vak.
-    vlakken = iter(v for mat, v in B.v[begin:] if mat == "rib")
-    for lagen in m["zuiltje_lagen"]:
-        for v in [next(vlakken) for _ in range(n)]:
-            top = max(b for a, b in v.uv)
-            v.uv = [(a, b/top*lagen/8) for a, b in v.uv]
+    gestreept(B, q.x, q.y, z, vakken, r, m["zuiltje_lagen"], n)
 
 
 def kopdeur(B, st, z, hart, breed, vorm, m):

@@ -3,6 +3,7 @@ from math import asin, cos, pi, radians, sin
 from mathutils import Vector
 from .geo import Stelsel
 from .interieur_detail import buis, metsel, op_gaanderij, vloeiend
+from .interieur_gewelf import pijler
 from functools import lru_cache
 from pathlib import Path
 from mathutils import Vector
@@ -118,11 +119,11 @@ def dekplaat(B, x, y, z, g):
             B.vlak("steen", [midden, a, b])
 
 
-def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, steen, d, kanten=(-1, 1), effen=False):
+def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, steen, d, vakken, kanten=(-1, 1), roos=False):
     """Halve cirkel op korte rechte stukken, met losse boogstenen, kraal en casementen.
 
     u0, u1 = dagkanten; as0, as1 = tot waar het muurvlak loopt; d = halve muurdikte.
-    effen = geen casement onder de kruin, daar zit de roos met de lampbeugel.
+    vakken = [bogen.vakken] uit interieur.toml; roos = onder de kruin geen vak, daar zit de roos met de lampbeugel.
     Hoogten in modelmaat: z = dekplaat, steen = bovenkant massief natuursteen, lijst = onderkant lijst.
     blokken = halve breedte en hoeken van de uitstekende blokken, in graden naast de kruin.
     """
@@ -154,7 +155,7 @@ def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, ste
 
         # Boogstenen: glad iets voor het muurvlak, de blokken verder uit.
         for a, b, s in zip(grenzen, grenzen[1:], soort):
-            hoog, uit = (ring+blok, d+.024) if s == "blok" else (ring, d+.008)
+            hoog, uit = (ring+blok, d+.016) if s == "blok" else (ring, d+.008)
             mat = "steen"                   # ring en blokken zijn dezelfde donkere steen (F65730, F65729)
             a, b = a+naad/r, b-naad/r
             hs = boogpunten(a, b)
@@ -185,9 +186,11 @@ def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, ste
             massief([a, b, (o.x, o.y, steen), (o.x, o.y, a.z)])
             vlak("kalk", [b, (b.x, b.y, lijst), (o.x, o.y, lijst), (o.x, o.y, steen)][::-om])
         # Kraal op de hoek van de dagkant, over het rechte stuk en de boog.
-        prof = [(0, -.085), (.004, -.03), (.022, 0), (.05, .014), (.078, 0), (.09, -.02), (kr, .008)]
+        groef = vakken["groef_m"]
+        prof = [(0, -groef-.012), (.012, -groef-.004), (.001, -groef+.004), (.006, -.028), (.022, 0), (.05, .014),
+                (.078, 0), (.09, -.02), (kr, .008)]
         if B.detail == 1:
-            prof = prof[::2]
+            prof = [prof[0], *prof[3:6:2], *prof[6::2]]
         for (t0, e0), (t1, e1) in zip(prof, prof[1:]):
             q0 = [st.p(u1+t0, z, k*(d+e0))]+[p(a, t0, k*(d+e0)) for a in randen]+[st.p(u0-t0, z, k*(d+e0))]
             q1 = [st.p(u1+t1, z, k*(d+e1))]+[p(a, t1, k*(d+e1)) for a in randen]+[st.p(u0-t1, z, k*(d+e1))]
@@ -195,8 +198,7 @@ def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, ste
                 vlak("snijwerk", [a, b, c, e])
 
     # Onderkant van de boog: doorgaande randen en verdiepte casementen (F65729, F65731).
-    rand, diep = .13, .03
-    b0 = d-.085
+    b0 = d-vakken["groef_m"]-.012
     if len(kanten) == 1:
         k = kanten[0]
         q = [st.p(u1, z, 0)]+[p(a, 0, 0) for a in randen]+[st.p(u0, z, 0)]
@@ -206,7 +208,15 @@ def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, ste
         return
     voet = zc-z
     lengte = pi*r+2*voet
-    n = 2*round((lengte/.72-1)/2)+1              # oneven: het middelste vak ligt onder de kruin
+    # Vakken van de dekplaat tot het midden; de tussenruimte volgt uit de lengte van de boog.
+    aantal, eerste_vak, vak = vakken["aantal"][roos], vakken["eerste_m"], vakken["lang_m"]
+    vrij = lengte/2-vakken["voet_m"]-eerste_vak-(aantal-1)*vak
+    tussen = (vrij-vakken["roos_m"])/(aantal-1) if roos else vrij/(aantal-.5)
+    half_ = [(vakken["voet_m"], vakken["voet_m"]+eerste_vak)]
+    while len(half_) < aantal:
+        begin = half_[-1][1]+tussen
+        half_.append((begin, begin+vak))
+    verdeling = half_+[(lengte-t, lengte-q) for q, t in half_[::-1]]
 
     knopen = [0]+[voet+r*a for a in randen]+[lengte]
 
@@ -232,22 +242,32 @@ def scheiboog(B, st, u0, u1, as0, as1, z, kruin, ring, blok, blokken, lijst, ste
         for a, b in zip(grens, grens[1:]):
             B.vlak("snijwerk", [op(a, t0, e0), op(a, t1, e1), op(b, t1, e1), op(b, t0, e0)])
 
-    e = d-rand
+    # Elk vak ligt in twee treden: de foto's tonen een dubbele lijn langs alle vier de randen.
+    e, trede = vakken["half_m"], vakken["trede_m"]
+    treden = [(0, .032)] if B.detail == 1 else [(0, .014), (trede, .032)]
     for a, b in ((-b0, -e), (e, b0)):
         strook(0, lengte, 0, 0, a, b)
-    stap = lengte/n
-    for i in range(n):
-        if effen and i == n//2:
-            strook(i*stap, (i+1)*stap, 0, 0, -e, e)
-            continue
-        s0, s1 = i*stap+.05, (i+1)*stap-.05
-        strook(i*stap, s0, 0, 0, -e, e)
-        strook(s1, (i+1)*stap, 0, 0, -e, e)
-        strook(s0, s1, diep, diep, -e, e)
-        strook(s0, s1, 0, diep, -e, -e)
-        strook(s0, s1, diep, 0, e, e)
-        for s, om in ((s0, 1), (s1, -1)):
-            B.vlak("snijwerk", [op(s, 0, -e), op(s, 0, e), op(s, diep, e), op(s, diep, -e)][::om])
+    vorig = 0
+    for s0, s1 in verdeling+[(lengte, lengte)]:
+        strook(vorig, s0, 0, 0, -e, e)
+        vorig = s1
+    for s0, s1 in verdeling:
+        t0 = 0
+        for k, (binnen, t1) in enumerate(treden):
+            a, b, f = s0+binnen, s1-binnen, e-binnen
+            strook(a, b, t0, t1, -f, -f)
+            strook(a, b, t1, t0, f, f)
+            for q, om in ((a, 1), (b, -1)):
+                B.vlak("snijwerk", [op(q, t0, -f), op(q, t0, f), op(q, t1, f), op(q, t1, -f)][::om])
+            if k+1 < len(treden):           # de trede zelf, rondom
+                n = treden[k+1][0]
+                strook(a, b, t1, t1, -f, -e+n)
+                strook(a, b, t1, t1, e-n, f)
+                strook(a, s0+n, t1, t1, -e+n, e-n)
+                strook(s1-n, b, t1, t1, -e+n, e-n)
+            else:
+                strook(a, b, t1, t1, -f, f)
+            t0 = t1
 
 
 def lijst(B, st, u0, u1, z, d, kanten=(-1, 1)):
@@ -264,59 +284,54 @@ def lijst(B, st, u0, u1, z, d, kanten=(-1, 1)):
                          st.p(u1, z+.25, d-.03), st.p(u1, z+.25, .03-d)])
 
 
-def gestreept(B, x, y, z, top, r, laag):
-    """Rond zuiltje van gestapelde banden baksteen en natuursteen, met baksteen onder en boven."""
-    n = max(1, round((top-z+laag[1])/sum(laag)))
-    schaal = (top-z)/(n*sum(laag)-laag[1])
-    punten, stof = [(x, y, z)], []
-    for i in range(2*n-1):
-        z += laag[i % 2]*schaal
-        punten.append((x, y, z))
-        stof.append("snijwerk" if i % 2 else "rib")   # de ringen zijn bijna zo licht als de pleister
-    metsel(B, punten, r, stof, 24, 0, "ring")
+def gestreept(B, x, y, z, vakken, r, lagen, n=24):
+    """Rond zuiltje van gestapelde banden, baksteen en natuursteen om en om, op de hoogten in vakken.
+
+    lagen = aantal steenlagen in elk baksteenvak. Het verband zelf telt acht lagen op 0,536 m.
+    """
+    begin = B.merk()
+    metsel(B, [(x, y, z+h) for h in vakken], r, ["snijwerk" if k % 2 else "rib" for k in range(len(vakken)-1)], n, 0, "ring")
+    n = min(n, 12) if B.detail == 1 else n
+    vlakken = iter(v for mat, v in B.v[begin:] if mat == "rib")
+    for aantal in lagen[:len(vakken)//2]:
+        for v in [next(vlakken) for _ in range(n)]:
+            top = max(b for a, b in v.uv)
+            v.uv = [(a, b/top*aantal/8) for a, b in v.uv]
 
 
-def pijler(B, x, y, dek, einde, breed, vakken):
-    """Achtkante pijler van de bundel: een stenen blok, daarna lange vakken baksteen met een laag steen ertussen."""
-    blok_, vak, steen = vakken
-    r = breed/2/cos(pi/8)
-    # Het onderste blok loopt van vierkant naar achtkant.
-    n = 8
-    onder = [(x+breed/2*max(-1, min(1, 1.6*cos(a))), y+breed/2*max(-1, min(1, 1.6*sin(a))), dek)
-             for a in [pi/8+i*pi/4 for i in range(n)]]
-    boven = [(x+r*cos(a), y+r*sin(a), dek+blok_) for a in [pi/8+i*pi/4 for i in range(n)]]
-    midden = [(a[0], a[1], dek+blok_*.55) for a in onder]
-    for a, b in ((onder, midden), (midden, boven)):
-        for i in range(n):
-            B.vlak("steen", [a[i-1], a[i], b[i], b[i-1]])
-    z = dek+blok_
-    punten, stof = [(x, y, z)], []
-    while z < einde-.001:
-        z = min(einde, z+(steen if len(stof) % 2 else vak))
-        punten.append((x, y, z))
-        stof.append("steen" if len(stof) % 2 else "rib")
-    metsel(B, punten, r, stof, n, pi/8, "pijler")
+def bundelvoor(p):
+    """Afstand van de zuilas tot de voorkant van de middelste pijler."""
+    return p.data["gewelf"]["muraalrib_m"][0]+p.data["gewelf"]["bundel_voor_m"]
 
 
-def bundel(B, p, x, y, s, dek, einde):
-    """Drie achtkante pijlers op het kapiteeltje: de middelste naar voren, twee smallere ernaast (F65731)."""
-    g = p.data["bogen"]
-    (breed, smal), (uit, terug), opzij = g["bundel_m"], g["bundel_hart_m"], g["bundel_opzij_m"]
-    pijler(B, x+s*uit, y, dek, einde, breed, g["bundel_vak_m"][0])
+def bundel(B, p, x, y, s, dek, zij):
+    """Drie gemetselde pijlers op het kapiteeltje: de middelste naar voren tot het begin van de gordel, ernaast twee smallere (F65733)."""
+    g = p.data["gewelf"]
+    m, diep, schuin = g["midden" if zij else "zij"], .13, g["schuin_m"]
+    uit = bundelvoor(p)-diep
+    midden, naast = ([dek, *(p.z+h for h in m[naam][1:])] for naam in ("pijler_lagen_m", "zijpijler_lagen_m"))
+    einde = p.midtop-g["inzet_m"]-.10 if zij else p.top-1.40
+    pijler(B, x+s*diep, s, y, g["pijler_m"], uit, midden, schuin)
     for k in (-1, 1):
-        pijler(B, x+s*terug, y+k*opzij, dek, einde+.02, smal, g["bundel_vak_m"][1])
+        pijler(B, x+s*diep, s, y+k*g["bundel_opzij_m"], g["zijpijler_m"], uit-g["terug_m"][0], [*naast, einde], schuin, (k < 0, k > 0))
 
 
 def schalk(B, p, x, y, zij, onder):
     """Gestreept zuiltje voor de muur, van de dekplaat of de sluitsteen tot het kapiteeltje."""
     g = p.data["bogen"]
-    nek = p.z+g["kapiteeltje_m"][zij][0]
+    hart = g["hartzuiltje"] if onder != p.kapiteel else None     # het korte zuiltje op de sluitsteen
+    nek = p.z+(hart["kapiteel_m"] if hart else g["kapiteeltje_m"][zij])[0]
     r, rv = g["zuiltje_m"]/2, g["zuiltje_voet_m"][0]/2
-    voet = p.z+g["zuiltje_voet_m"][1] if onder == p.kapiteel else onder+.17
+    voet = p.z+(hart["voet_m"] if hart else g["zuiltje_voet_m"][1])
     draai(B, x, y, 0, [(onder, rv, "steen"), (voet-.05, rv, "steen"), (voet-.045, rv+.012, "snijwerk"),
                        (voet-.02, rv+.016, "snijwerk"), (voet-.005, rv, "snijwerk"),
                        (voet+.03, r+.004, "snijwerk"), (voet+.05, r, "snijwerk")], 24)
-    gestreept(B, x, y, voet+.05, nek, r, g["laag_m"])
+    vakken, lagen = g["zuiltje_vak_m"][zij], g["zuiltje_lagen"]
+    if hart:
+        vakken, lagen = [hart["voet_m"]+.05, hart["kapiteel_m"][0]-.01], [hart["lagen"]]
+    gestreept(B, x, y, p.z, vakken, r, lagen)
+    # Tussen de bovenste band en het kapiteeltje een glad stuk natuursteen.
+    draai(B, x, y, 0, [(p.z+vakken[-1], r, "steen"), (nek, r, "steen")], 24)
 
 
 def arcaden(B, p):
@@ -340,25 +355,28 @@ def arcaden(B, p):
             midden = i == 1
             kruin, ring, blok, blokken = boogmaat[midden]
             scheiboog(B, st, l+aanzet, h-aanzet, l, h, top_plaat, kruin, ring, blok, blokken,
-                      lijsten[midden], p.z+g["steen_m"], d, effen=midden)
+                      lijsten[midden], p.z+g["steen_m"], d, g["vakken"], roos=midden)
             lijst(B, st, l, h, lijsten[midden], d)
             if midden:
                 rozet_onder(B, x, (l+h)/2, kruin)
         # De zijmuur van het risaliet heeft dezelfde boog, blind en op de muurzuil (F65729).
-        l, h = -g["wang_m"], zuilen[0]
+        einde, h = -g["wang_m"]-aanzet, zuilen[0]
         kruin, ring, blok, blokken = boogmaat[False]
-        scheiboog(B, st, l, h-aanzet, l-aanzet, h, top_plaat, kruin, ring, blok, blokken,
-                  lijsten[0], p.z+g["steen_m"], d, (naar_midden,))
-        lijst(B, st, l-aanzet, h, lijsten[0], d, (naar_midden,))
+        scheiboog(B, st, *g["wang_boog_m"], einde, h, top_plaat, kruin, ring, blok, blokken,
+                  lijsten[0], p.z+g["steen_m"], d, g["vakken"], (naar_midden,))
+        lijst(B, st, einde, h, lijsten[0], d, (naar_midden,))
         hoekpijler(B, p, x, naar_midden)
         for y in zuilen+[p.hart]:
             for zij, s in ((1, naar_midden), (0, -naar_midden)):
-                dek = p.z+g["kapiteeltje_m"][zij][1]
+                dek = p.z+(g["hartzuiltje"]["kapiteel_m"] if zij and y == p.hart else g["kapiteeltje_m"][zij])[1]
                 if op_gaanderij(zuilen, y, zij):
                     continue            # deze bundels staan op de rand van de gaanderij (interieur_gaanderij)
-                bundel(B, p, x, y, s, dek, p.midtop-p.data["gewelf"]["inzet_m"]-.12 if zij else p.top-1.42)
+                bundel(B, p, x, y, s, dek, zij)
                 if y == p.hart and not zij:
-                    continue            # hier draagt de sluitsteen de bundel zelf
+                    # Hier draagt de sluitsteen de bundel zelf, met een dun plaatje onder de middelste pijler (F65731, F65733).
+                    half, voor = p.data["gewelf"]["pijler_m"]/2+.025, bundelvoor(p)+.03
+                    B.doos("steen", x+s*(d-.05), y-half, p.z+g["sluitsteen_m"][1]-.02, x+s*voor, y+half, dek)
+                    continue
                 schalk(B, p, x+s*g["zuiltje_hart_m"], y, zij,
                        p.z+g["sluitsteen_m"][1] if y == p.hart else p.kapiteel)
         B.kies("lampen")
@@ -396,15 +414,31 @@ def muurstukken(B, p, x, zuilen, naar_midden):
 
 
 def hoekpijler(B, p, x, naar_midden):
-    """Pijler met een eenvoudig kapiteel onder het andere eind van de blinde boog (F65729)."""
-    b = p.data["bogen"]
+    """Pijler met een glad kapiteel onder het andere eind van de blinde boog (F65729, 959-3210).
+
+    Hij ligt gelijk met de zijmuur van het risaliet, die erachter doorloopt tot de voorgevel. De lijsten van het
+    kapiteel gaan om de hoek en stoppen tegen de console onder de voorboog (interieur_gaanderij).
+    """
+    b, g = p.data["bogen"], p.data["zuilen"]
     st = Stelsel((x, 0, 0), (naar_midden, 0, 0))
-    hart, half = st.u.y*-(b["wang_m"]+b["aanzet_m"]/2-.02), b["aanzet_m"]/2
-    d, top = b["dikte_m"]/2, p.kapiteel
-    for z0, z1, uit in ((p.z, p.z+.33, .05), (p.z+.33, p.z+.47, .025), (p.z+.47, top-.55, 0), (top-.55, top-.51, .03),
-                        (top-.51, top-.40, .01), (top-.40, top-.28, .03), (top-.28, top-.15, .055), (top-.15, top-.09, .085),
-                        (top-.09, top, .11)):
-        B.sdoos(st, "steen", hart-half-uit, hart+half+uit, z0, z1, 0, d-.03+uit)
+    s, d, top = st.u.y, b["dikte_m"]/2, p.kapiteel
+    begin, eind = -b["wang_m"], p.data["gaanderij"]["midden"]["rand_m"]-p.data["gaanderij"]["midden"]["terug_m"]
+    plint, tegel, rand = g["wang_tegel_m"]
+
+    def blok(stof, y0, y1, z0, z1, uit, diep=0):
+        B.sdoos(st, stof, *sorted((s*y0, s*y1)), z0, z1, diep, d+uit)
+
+    blok("steen", begin, begin-b["aanzet_m"], p.z, top, 0)
+    for z0, z1, uit in ((p.z, p.z+.33, .05), (p.z+.33, p.z+.47, .025)):
+        blok("steen", begin+uit, begin-b["aanzet_m"], z0, z1, uit)
+    for laag, hoog, uit in b["hoekpijler_m"]:
+        blok("steen", begin+uit, eind+.02, top+laag, top+hoog, uit)
+    # De muur erachter, met plint, tegels en de banden die F65729 naast en boven het tochtportaal laat zien.
+    achter = begin-b["aanzet_m"]
+    blok("kalk", achter+.01, p.v-.02, p.z, top, -.002)
+    for laag, hoog, stof, uit in [(0, plint, "voet", .03), (plint, tegel-rand, "ruitjes", .008), (tegel-rand, tegel, "voet", .04),
+                                  *[(*q, "steen", .006) for q in g["wang_banden_m"]]]:
+        blok(stof, achter-.001, p.v-.02, p.z+laag, p.z+hoog, uit, d-.05)
 
 
 def rozet_onder(B, x, y, z):

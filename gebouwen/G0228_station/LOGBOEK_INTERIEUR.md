@@ -1159,3 +1159,51 @@ verloor haar drie vensters aan het plein. Beide versies van de gevel moeten blij
   vensters en de voorwand. Vanuit zeven punten in de hal zijn 280.000 stralen geschoten om kieren in wanden en gewelf te vinden. Er
   is er geen. Alleen naast de stijl van het middelste venster komt met de nieuwe gevel een randje van ca. 1 cm van de buitenstijl
   in beeld; A2.5 maakt dat venster opnieuw.
+
+## 24 december 2026 · Claude (Claude Code) · B1.5 en B1.1 t/m B1.4: alles boven de zuilen op één hoogteschaal (issue 117)
+
+De foto's van de hal waren het boven de zuilen niet eens over de hoogten, tot 0,11 m. Het model stond op het gemiddelde en paste
+daardoor nergens precies.
+
+- **Oorzaak:** de camera van F65731 stond te hoog, en de afdrukken uit 1892 (F65731, F65733) zijn in de hoogte 3 tot 4% verder uitgerekt
+  dan die uit 1895 (F65729, F65730). Camera's en hoogten zijn samen opnieuw gepast. `[camera]` heeft nu per foto een `hoogteschaal`.
+- **F65733 is de andere kant op genomen.** De foto kijkt vanaf de gaanderij aan het perron naar het plein, in de noordelijke zijbeuk, en
+  niet vanaf het plein naar het perron. De doorgang op de foto is dus die van het perron. De muur op de gaanderij aan het plein is nu
+  dicht, zoals 959-3211 en F65729 hem tonen.
+- **Hoogten:** kruin van de zijbogen 6,175 m (was 6,30) en van de middenbogen 7,20 m (7,33), lijst 6,89 en 7,87 m (6,98 en 8,02).
+  Gaanderijbogen, gewelf, bundels en banden zijn meegegaan. Het gewelf van de zijbeuken ligt ca. 0,4 m lager.
+- **Voorbogen onder de gaanderij:** aan beide wanden een vlak segment op rechte benen, met vijf blokken en een rol op de hoek. De bogen
+  aan het plein en onder de middelste gaanderij waren rond en te diep. Daaronder een baksteenlijst met gepleisterde vakjes.
+- **Consoles aan het plein:** hol met cannelures, blokken, voluut en geribde knop, gemeten op twee consoles van F65729. Aan de zijmuur
+  van het risaliet hangt een kortere console onder de buitenste boog.
+- **Middelste gaanderij aan het plein:** rand 0,15 m terug, met een pijler in de hoek.
+- **Dagkant van de scheibogen:** drie vakken per helft in de zijbogen en vijf in de middenbogen, met een dubbele rand. Het model had er
+  zeven gelijke. Geteld in uitgerolde dagkanten van vijf bogen.
+- **Blinde boog op de zijmuur van het risaliet:** dagkanten op y -1,11 en 1,16, met een groef achter de kraal.
+- **Gestreepte zuiltjes:** elke band apart gemeten, met vijf of zes lagen baksteen per vak.
+- **Laatste ronde, foto naast model op het wandvlak rechtgetrokken:** de lagen van de drie pijlers van een bundel liggen gelijk (ze zaten 5 tot
+  10 cm te hoog); het zuiltje boven de sluitsteen heeft een hogere voet, drie lagen baksteen en een korter kapiteel; de console onder een
+  hoekbundel is een blok van 0,3 m zonder dekplaat (was 0,5 m); onderaan een muurdam ligt alleen naast de opening een blok natuursteen; de
+  rozetten van het gewelf hangen 8 cm minder diep en de kleine knoppen 12 cm.
+- **Bundels en gordels, met de lijnen uit de code over F65733, F65731 en F65729:** de drie pijlers van een bundel waren regelmatige
+  achtkanten met donkere kieren ertussen. Nu staan ze strak tegen elkaar, met smalle schuine kanten, en liggen de zijpijlers 0,14 m terug.
+  De middelste pijler buigt met de gordel mee en gaat in een stenen blok over in drie staven met smalle groeven, de buitenste schuin op de hoek.
+  De gordels zijn onderaan tot 0,1 m verschoven en de staande voegen lopen door in de pijlers. De knoppen onder de diagonalen hebben een
+  achtkante kraag en een geribde bol, en zijn van onderen dicht.
+- **Bogen van de gaanderijen:** de muur op de zuiltjes is 0,21 m dik en niet 0,27 m. Dat volgt uit de voor- en achterrand van drie bogen
+  op F65730, F65733 en F33161. De ring heeft een schuine binnenrand, en de boog knijpt onder het hart iets in tot op de roos. In de
+  zijbeuken ligt de boog 0,1 m lager, boven de ingang 0,15 m hoger. Die laatste hoogten waren in deze taak eerst te ver verlaagd: F33161
+  heeft een eigen hoogteschaal en is nu met twee punten van F65729 omgerekend.
+- **Hoek bij de ingang:** de bundel staat 0,14 m dichter bij de voorwand, de console hangt tegen het zichtbare wandvlak (hij zat in de muur)
+  en de muraalboog boven de schildering ligt hoger. De steenlagen op de muur van het wapen liggen 0,1 m hoger, gelijk met die van de bundel,
+  en lopen de hoek om in de nis. Alle hoekbundels hebben nu dezelfde gesneden console.
+- **Meetfout hersteld:** een deel van de aflezingen van F65729, F65730 en F65731 was gedaan met camerastanden van vóór deze taak, tot
+  13 px ernaast aan de rand van het beeld. De maten bij de ingang en van de bogen zijn opnieuw gemeten met de standen uit `[camera]`.
+- **Hoge vensters aan het plein:** op F65733 liggen de vier zware roeden op 7,14, 8,02, 8,89 en 9,60 m, in het model op 7,36, 8,29, 9,20 en
+  9,90 m. Dat is overal 0,97 keer de hoogte van de gevel. De vensters staan dus niet verkeerd: de hal is 3% te laag (zie "Open"). De
+  banden op de pleinwand zijn op F65733 0,1 tot 0,3 m lager dan in het model. Dat is nog niet gewijzigd, net als de vorm van de
+  raamnissen; het hoort bij de volgende taak over de pleinwand.
+- **Niet gedaan:** de voorwand van het risaliet ligt op 959-3210 en F65729 0,1 m verder naar het plein. Het buitenvlak van de gevel ligt
+  op de bladen ook zo veel verder. Dat moet samen met A2.1 (zie B1.1, open vragen).
+- **Open:** de afdrukken uit 1895 zijn zelf in de hoogte ca. 2,2% gekrompen, en de roeden van F65733 geven 3%. Alle hoogten kloppen
+  onderling, maar de hal is 2 tot 3% te laag. Oprekken raakt ook het plaatskaartenbureau en de vensters; dat gaat eerst als voorstel naar de eigenaar.
