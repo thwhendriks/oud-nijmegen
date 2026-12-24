@@ -699,3 +699,4 @@ Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of 
 - **Planten buiten de rand:** `three_planten.py` neemt alles uit de renderscène mee. Wat buiten `grens_m` ligt weglaten; van het talud zijn dat 90 van de 247 struiken. Is de rest te veel voor de telefoon, dan past C het aantal aan in `gebouw.toml`.
 - **Pleindeuren (#211):** de vormen "daglicht" horen niet in de kijker en worden nu al overgeslagen. Nakijken welke deuren open en dicht staan.
 - **Licht:** onder de perronkap en in de tunnel is het te donker.
+- **Wapennis:** op `main` (e1694926) stopt `three_scene.bouw` op `schildering_wapen`: de achterwand is sinds 69cd324d (#117) 2 cm breder dan het beeld. Gemeld door thread B. Voorkeur: herstellen in het model; de grens van 1% in `three_beelden.bundel` blijft staan.
