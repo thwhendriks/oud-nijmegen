@@ -505,3 +505,14 @@ reden = "breedte, diepte, dikte of aantal"
 sleutels = ["*.profiel_m.*.0", "*.profiel_m.*.3", "*.ring_m", "*.boogblokken_m", "*.aanzet_m.*.0", "*.veld_diep_m", "*.kozijn_m", "*.kozijn_diep_m", "*.raam_diep_m", "*.glas_m", "*.glas_diep_m", "*.stijl_m", "*.borst_diep_m", "*.borst_lagen",
   "*.blok_buiten_m", "*.nis_lagen", "*.rollaag_m", "*.maaswerk.bogen_m.*.0", "*.maaswerk.bogen_m.*.1", "*.maaswerk.orde_m", "*.maaswerk.wand_diep_m", "*.maaswerk.orde_diep_m", "*.maaswerk.sluitsteen_m", "*.maaswerk.kolommen_m", "*.maaswerk.kolom_straal_m",
   "*.maaswerk.kolom_diep_m", "*.maaswerk.blok_half_m", "*.maaswerk.steen_half_m", "*.maaswerk.zijsteen_m", "*.maaswerk.dorpel_diep_m", "*.maaswerk.latei_m.*.1", "*.maaswerk.rooster_half_m"]
+
+# ---------------------------------------------------------------- open punten buiten gebouw.toml. Ze komen onderaan de matenlijst en houden het rekenen niet tegen.
+[[open_punt]]
+waar = "wachtkamer 3e klasse, perrondeuren (interieur.toml)"
+punt = "De drie binnendeuren staan 0,41, 0,57 en 0,69 m noordelijker dan hun opening buiten. Alleen de deuren verplaatsen past niet: het kader botst dan 0,15 en 0,07 m met de muurpijlers onder de liggers en raakt de zuidwand"
+nu = "niet meenemen in deze ronde; zie 0.1.9"
+
+[[open_punt]]
+waar = "latei van de pleindeuren"
+punt = "2,85 m boven de vloer aangehouden; de halfoto's wijzen op ca. 2,9 m. Boven de zijdeuren blijft 0,016 m over voor een lijst van 0,028 m"
+nu = "bij de proefbouw van dichtbij laten zien"

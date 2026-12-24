@@ -3927,4 +3927,7 @@ De uitkomst komt overeen met de tabel in 0.1.9. De hoekgebouwen krijgen een eige
 een verkeerd beginpunt en vervalt. De hoogbouw past met de factor boven de goot van de kap. Bij de vleugels komt de dakrand 0,05 m onder de rand van die goot; daar komt de dakrand op 7,44 m (akkoord review-agent). De latei van de pleindeuren
 krijgt geen factor en blijft 2,85 m boven de vloer. Zie 0.1.9.
 
+**Perrondeuren wachtkamer 3e klasse (Claude Code, 24-12-2026):** open punt. De binnendeuren naar de gevel schuiven past niet: ze botsen dan met de muurpijlers. De oorzaak zit in de zuidelijke eindmuur,
+die in het model 0,66 m te dicht bij de laatste deur ligt. Zie 0.1.9.
+
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.

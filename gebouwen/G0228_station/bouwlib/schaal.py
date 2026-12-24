@@ -139,7 +139,7 @@ def getal(x):
     return f"{x:.3f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
-def lijst(rijen):
+def lijst(rijen, open_punten=()):
     """Markdown: per bouwdeel elke maat die verandert, en wat nog nagegaan moet worden. Getallen onder dezelfde sleutel staan bij elkaar."""
     uit = ["# Maten die meegaan in de hoofdmatenronde (#195)", "",
            "Gemaakt met `python3 bouwlib/schaal.py lijst.md` uit `gebouw.toml` en `schaal.toml`. Niet met de hand wijzigen.", "",
@@ -163,6 +163,7 @@ def lijst(rijen):
             uit.append(f"| `{sleutel}` | {' / '.join(oud)} | {'**nagaan**' if na else ' / '.join(nw)} | {r['soort']} | {r.get('blad') or r.get('bron') or f'zie punt {vragen.index(r) + 1}'} |")
         uit.append("")
     uit += ["## Nog na te gaan bij de bouw", ""] + [f"{i}. **{', '.join(r['deel'])}.** {r['reden']}. *Voorstel:* {r['voorstel']}." for i, r in enumerate(vragen, 1)]
+    uit += ["", "## Open punten", ""] + [f"- **{r['waar']}.** {r['punt']}. *Nu:* {r['nu']}." for r in open_punten]
     return "\n".join(uit)
 
 
@@ -178,4 +179,4 @@ if __name__ == "__main__":
         if dood:
             print(f"let op, sleutels zonder maat in regel {i_ + 1} ({r_['deel'][0]}, {r_['soort']}): {', '.join(dood)}")
     if len(sys.argv) > 1:
-        Path(sys.argv[1]).write_text(lijst(rijen_) + "\n")
+        Path(sys.argv[1]).write_text(lijst(rijen_, s_.get("open_punt", ())) + "\n")
