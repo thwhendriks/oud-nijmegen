@@ -937,6 +937,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     verf("luifelrand", c("luifelrand", (0.78, 0.713, 0.562)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)
     verf("windveer", c("windveer", (0.26, 0.205, 0.135)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.55)
     effen("doek", c("doek", (0.62, 0.56, 0.42)), 0.9, vuil=0.25)
+    effen("doek_streep", c("doek_streep", (0.5, 0.44, 0.32)), 0.9, vuil=0.25)["zonder_tegel"] = True
     effen("uurkoper", c("uurkoper", (0.31, 0.175, 0.061)), .32, .68, vuil=.24)
     effen("cijferlak", (.275, .036, .015, 1), .32)
     effen("wijzerplaat", (0.02, 0.025, 0.04, 1), 0.3)
