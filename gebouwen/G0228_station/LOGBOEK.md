@@ -3926,5 +3926,17 @@ plaats van de blokken ten opzichte van het glas kloppen. Geen nieuwe samenvallen
 - De middenstijl is anders gebouwd dan getekend: 0,20 m op twee foto's en twee vensters, 0,15 tot 0,185 m op 959-3205 en 959-3211. De opening blijft 1,60 m aan het plein, een licht wordt 0,70 m breed. De foto is gevolgd; aan de gevelkant stond hij al op 0,20 m.
 - De boog aan het perron is gemeten op een foto die er schuin langs kijkt (C). De vensterbank aan het perron en in het risaliet is overgenomen van het plein (C).
 
+**Hersteld: de rek van oude afdrukken (`hoogteschaal`).** Sinds #117 werkte die niet in elk script gelijk. Nu geldt één afspraak, beschreven in
+`hulp/zoek_camera.py`: de hele foto rekt mee, ook de verschuiving van de lens. Nagerekend op de ijkpunten, zonder Blender; een echte overlay volgt nog.
+
+| Foto | Wat er mis was | Fout | Nu |
+|---|---|---|---|
+| GN8178 | `over_foto.py` telde de rek dubbel | 5 px omhoog tot 70 px omlaag | hoogstens 0,2 px |
+| GN8178 | `render.py` rekte de verschuiving niet mee | 8 px | 0 px |
+| RAN 2167896695 | `over_foto.py` telde de rek dubbel | 7 tot 25 px omhoog | hoogstens 0,2 px |
+| F65731, F65733 | gepast met de verschuiving los van de rek | 32 en 26 px tussen `render.py` en `zoek_camera.py` | verschuiving in `interieur.toml` omgerekend, beeld gelijk (0,02 px) |
+
+De maten in het model veranderen hierdoor niet.
+
 **Gevonden.** De nis met het wapen in de zijwand van het risaliet (B1.11) heeft op F65729 dezelfde blokken: ze lopen daar de nis in, en er loopt een
 voeg om de boog. In het model staan ze los boven de nis.
