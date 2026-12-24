@@ -310,7 +310,7 @@ def _scherm(B, st, m):
             for (z2, d2), (z3, d3) in (((za, da), boven), (boven, onder), (onder, (zb, db))):
                 B.vlak(DOEK, [st.p(L, z3, d3), st.p(R, z3, d3), st.p(R, z2, d2), st.p(L, z2, d2)])
     for u, s in ((L, -1), (R, 1)):                      # de wangen
-        w = [st.p(u, z, d) for z, d in prof] + [st.p(u, t["knik_m"], 0.0), st.p(u, z0, 0.0)]
+        w = [st.p(u, z, d) for z, d in prof] + [st.p(u, z, d) for z, d in t["wang_m"]] + [st.p(u, z0, 0.0)]
         B.vlak(DOEK, w[::-1] if s < 0 else w)
         B.vlak(DOEK, [p - st.u * s * 0.004 for p in (w if s < 0 else w[::-1])])
         B.staaf(IJZER, st.p(u, t["zoom_m"] + 0.02, t["uit_m"] - 0.015), st.p(u, m["arm_m"], 0.0), 0.014, 6 if vol else 3)

@@ -3822,7 +3822,13 @@ F33035 erbij, dat van de andere kant kijkt, past alleen ca. 1,4 m.
 **Tweede ronde: het doek van 1935** (eigen pull request). Het scherm blijft opgetrokken; dit is het doek dat hangt als je het opent. De eerste versie volgde F33007, dat het archief op 1930 zet. De luchtfoto HUA 809779 (archief: 1935) laat een ander doek zien:
 korter, met een kleiner woord dat hoog begint en eindigt en daartussen laag is. Die foto ligt in het peiljaar en gaat dus voor. De camera is opnieuw geijkt op zes
 ankers en zes dakkapellen van deze vleugel, rest ca. 1 px (0,1 m). De kast, die van GN8178 komt, valt op de luchtfoto vanzelf op zijn plaats. Het doek is
-rechtgezet uit twee scans van dezelfde opname; daarop is ook één naad over de lengte te zien. Het woord is niet te lezen: Coiffeur is een aanname.
+rechtgezet uit twee scans van dezelfde opname; daarop is ook één naad over de lengte te zien. Het woord is niet te lezen: Coiffeur is een aanname. De zijwang
+loopt van voren bijna vlak naar achter en gaat pas bij de muur omhoog; zo is hij nu ook gebouwd.
+
+**Losse schermen van as 5 tot en met 7** (zelfde pull request). In het model hingen ze 1,1 m naar beneden, zonder strepen, met geschatte maten. Op HUA 809779 zijn ze met
+dezelfde camera gemeten: voorrand op 3,3 m, 1,75 m breed, uitval 1,4 m op as 6 en 7 en 1,0 m op as 5, met dichte wangen. F33007 geeft dezelfde bocht. Donkere banen om de
+0,45 m staan op twee scans van de luchtfoto op dezelfde plaats (samenhang 0,93 tot 0,98), dus het zijn geen sporen van de scan. Dossier A5.1 noemde nog een scherm op as 8 en
+vijf treden voor de deur; dat is rechtgezet.
 
 **Toets.** Modellijnen over GN8178 (scherm opgetrokken) en F33007 (scherm open), en een aanzicht op schaal naast 959-3205. Volledige bouw op
 detail 0, 1 en 2 zonder fouten. Renderversie van de linkervleugel: 7.400 driehoeken erbij. Webversie: 726 erbij, budget 1.500; de twee nieuwe
@@ -3834,5 +3840,4 @@ materialen krijgen in de three.js-uitvoer geen eigen textuur (`zonder_tegel`). H
 - De tekst en de letters op het doek van 1935 (C): alleen de omtrek van het woord is te zien.
 
 **Gezien, niet gewijzigd**
-- De losse schermen van as 5 tot en met 7 hangen op F33007, F33035 en HUA 809779 ca. 2 m naar beneden en zijn gestreept; in het model 1,1 m, zonder strepen. Op F33035 hangt ook een open scherm bij as 1.
-- Dossier A5.1 noemt nog een scherm op as 8 en vijf treden voor de deur.
+- Op HUA 809779 staat voor as 1 tot en met 4 een terras met één groot, gestreept scherm; op F33035 hangt bij as 1 ook een open scherm. Het terras ontbreekt in het model.
