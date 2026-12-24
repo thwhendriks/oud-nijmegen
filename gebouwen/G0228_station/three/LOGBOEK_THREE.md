@@ -641,3 +641,21 @@ de telefoon wel mist: de krullen in de hekken op het perron, en de scherpe kante
 Het gebouw wordt in één keer gebouwd, met per bestand de keuze voluit of licht (`three_scene._bouwer`). Eerst ging de perronzijde er
 achteraf uit en kwam de lichte ervoor in de plaats. Dat brak op de stappen die na de bouw nog lopen: die wijzen naar
 nummers van vlakken en naar objecten die er dan niet meer zijn.
+
+### De hal: gaanderijen, affiches en schilderingen
+
+De kijker miste drie delen van de hal die wel op `main` staan: de gaanderijen boven de zuilen (`interieur_gaanderij`),
+de aanplakborden met affiches en dienstregelingen (`interieur_borden`) en de schilderingen met het wapen
+(`interieur_schilderingen`). `three_scene.py` bouwt ze nu mee.
+
+Elk papier, opschrift en schilderij had een eigen beeld. Los gebakken worden dat 45 texturen met elk een eigen tekenopdracht. `three_beelden.bundel`
+legt ze daarom op ware grootte naast elkaar op twee vellen: 36 stukken papier en opschriften op een vel
+van 4096 px (725 px per meter) en negen schilderingen op een vel van 2048 px (244 px per meter). Die indeling dient ook
+voor de lichtkaart. Een beeld dat op twee plekken hangt krijgt twee vakken, want het licht verschilt per plek.
+De telefoon krijgt het papier op 2048 px, zodat de grote letters leesbaar blijven.
+
+### Bewaard licht per onderdeel vergeleken
+
+De telefoon neemt het licht van de hal over van de computer. Dat kan alleen als de vorm gelijk is, en de deuren
+hebben op de telefoon buiten minder detail, dus ook een andere achterkant in de hal. Bij het bewaarde licht staat nu
+per onderdeel een hash van de vorm. Wat afwijkt, wordt opnieuw gebakken; de rest komt uit de cache.

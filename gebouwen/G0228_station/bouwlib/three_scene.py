@@ -39,7 +39,8 @@ def bouw(g, detail=2, voluit=()):
     """Geeft (scene, buiten, binnen, plan). buiten en binnen: naam -> object. voluit: zie _bouwer."""
     from . import geo, station, omgeving, materialen, render
     from . import interieur, interieur_gewelf, interieur_bogen, interieur_inrichting, interieur_materialen
-    from . import interieur_detail, interieur_uitvoer, uitvoer, plaatskaartenbureau
+    from . import interieur_borden, interieur_detail, interieur_gaanderij, interieur_schilderingen, interieur_uitvoer
+    from . import uitvoer, plaatskaartenbureau, three_beelden
 
     t0 = time.time()
     scene = render.leeg_scene()
@@ -59,7 +60,10 @@ def bouw(g, detail=2, voluit=()):
     interieur.dozen(Bi, B, p)
     interieur_gewelf.gewelf(Bi, p)
     interieur_bogen.arcaden(Bi, p)
+    interieur_gaanderij.gaanderijen(Bi, p)
     interieur_inrichting.loketten(Bi, p)
+    interieur_borden.borden(Bi, p)
+    interieur_schilderingen.schilderingen(Bi, p)
     interieur_inrichting.windvang(Bi, p)
     interieur_inrichting.wachtkamer(Bi, p)
     interieur.onder_dak(Bi, p)                          # het gewelf onder de lagere dakvoet van de middenbouw
@@ -67,11 +71,14 @@ def bouw(g, detail=2, voluit=()):
     binnen = render.maak_objecten(Bi, {k: p.data[k]["betrouwbaarheid"] for k in Bi.delen})
     for naam, ob in binnen.items():
         interieur_detail.bekleed(ob.data, Bi.delen[naam])
-        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang"):
+        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
             interieur_detail.polijst(ob.data)
     interieur_detail.beeldhouwwerk(binnen, p, False)
+    interieur_gaanderij.afdrukken(binnen, p, False, False)      # hekken en kapitelen
     plaatskaartenbureau.snijwerk(binnen, p, False)      # wachtrijhekken en kuif: losse stukken die zich herhalen
     bpy.context.view_layer.update()
+    three_beelden.bundel(binnen, "bord_*", "papier_hal", 4096, p.data["kleur"])
+    three_beelden.bundel(binnen, "schildering_*", "schildering_hal", 2048, p.data["kleur"])
     # het patroon van tegels en lood uit de UV-laag 'Verband' naar een eigen attribuut (zoals bij --web)
     interieur_uitvoer.proefdruk(binnen)
     # de hal krijgt haar licht door echt glas

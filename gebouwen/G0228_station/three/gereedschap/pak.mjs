@@ -198,8 +198,10 @@ function breedte(pad) {
 const RELIEF_VOL = ['kassei', 'trottoir', 'baksteen', 'lei', 'natuursteen', 'steen', 'dakpan', 'ruitjes', 'rib', 'kalk', 'eiken_bureau', 'perron_keper'];
 // Bijna effen (verf, lood, koper) of alleen op afstand te zien (loof, tramhuisje en remise): ook de kleur kleiner.
 const KLEUR_KLEIN = /^tegel_(bord_|wapen_|mbs_|noord_|paal_wit|lood|uurkoper|doek|naaldgroen|loof|heester|voeg|lijst|houtwerk_licht|luifelrand|marmer|windveer|vloerhout|voet|zink|tramhuis_|perron_(goot|rollaag|tegel|kei_recht))/;
+// Affiches en dienstregelingen van de hal, samen op een vel: fijne letters, dus groter en zonder ETC1S.
+const PAPIER = /^uniek_binnen_papier_hal_/;
 function lichteMaat(f, w) {
-  const vol = Math.max(64, Math.min(f.startsWith('uniek_') ? 1024 : 2048, w / 2 / (/^lm_.*_zon\.png$/.test(f) && w > 256 ? 2 : 1)));
+  const vol = Math.max(64, Math.min(f.startsWith('uniek_') && !PAPIER.test(f) ? 1024 : 2048, w / 2 / (/^lm_.*_zon\.png$/.test(f) && w > 256 ? 2 : 1)));
   if (f.startsWith('planten_schors_')) return Math.min(vol, 128);
   if (KLEUR_KLEIN.test(f)) return Math.min(vol, 256);
   if (!f.endsWith('_nr.png')) return vol;
@@ -223,7 +225,7 @@ function texturen(alleen = '') {
     const w = breedte(telefoon.has(f) ? klein : pad), mb = (map) => (existsSync(join(map, naam)) ? (statSync(join(map, naam)).size / 1e6).toFixed(2) : '-');
     // telefoon: alles de helft, hoogstens 1024 voor de tegelvloer van de hal (eigen textuur, 4096 gebakken:
     // 160 px per meter) en 2048 voor de rest
-    const uastc = lineair || f.startsWith('lm_binnen_') || f === 'hemel.png';
+    const uastc = lineair || f.startsWith('lm_binnen_') || PAPIER.test(f) || f === 'hemel.png';
     if (computer.has(f)) ktx2(pad, join(vol, naam), { lineair, uastc });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
     // veelvoud van vier zijn, en dat wil de blokcompressie niet

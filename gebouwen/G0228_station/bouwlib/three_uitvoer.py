@@ -654,6 +654,17 @@ def vlak_uv(gr, px):
     return px
 
 
+def beeld_uv(gr, px):
+    """De indeling van het vel (three_beelden) is meteen die van de lichtkaart: elke plek heeft er een eigen vak op."""
+    me = gr["ob"].data
+    uv = np.empty(len(me.loops) * 2, dtype=np.float32)
+    me.uv_layers["Beeld"].data.foreach_get("uv", uv)
+    laag = me.uv_layers.get("LM") or me.uv_layers.new(name="LM")
+    laag.data.foreach_set("uv", uv)
+    gr["lm_px"] = px
+    return px
+
+
 STROOK_M, STROOK_BREED_M = 40.0, 1.5       # stroken die langer zijn dan het eerste en smaller dan het tweede
 
 
@@ -1115,19 +1126,26 @@ def _vlakken_in_doos(me, wereld, doos):
     return a[np.lexsort(a.T)]
 
 
-def licht_uit_cache(cache, zone, sleutel, namen):
+def licht_uit_cache(cache, zone, sleutel, vormen):
+    """Het bewaarde licht van een zone, per groep. vormen: naam van de groep -> hash van het gaas. Een groep met
+    een andere vorm dan bij het bakken blijft weg: de telefoon neemt het licht van de hal over van de computer,
+    maar zijn deuren hebben buiten minder detail en dus ook een andere achterkant."""
     m = os.path.join(cache, f"{zone}_{sleutel}")
     if os.environ.get("THREE_LICHT_OPNIEUW") or not os.path.exists(os.path.join(m, "klaar.json")):
-        return None
+        return {}
+    with open(os.path.join(m, "klaar.json")) as f:
+        toen = json.load(f).get("vormen")
     uit = {}
-    for naam in namen:
+    for naam, vorm in vormen.items():
+        if toen is not None and toen.get(naam) != vorm:
+            continue
         with np.load(os.path.join(m, naam + ".npz")) as d:
             uit[naam] = {k: d[k] for k in d.files}
     os.utime(m)                 # laatst gebruikt: dan blijft hij bij het opruimen staan
     return uit
 
 
-def licht_in_cache(cache, zone, sleutel, licht, bewaar):
+def licht_in_cache(cache, zone, sleutel, licht, vormen, bewaar):
     """Schrijft het licht van een zone weg en houdt per zone alleen de laatste paar versies."""
     m = os.path.join(cache, f"{zone}_{sleutel}")
     shutil.rmtree(m, ignore_errors=True)
@@ -1135,7 +1153,7 @@ def licht_in_cache(cache, zone, sleutel, licht, bewaar):
     for naam, t in licht.items():
         np.savez(os.path.join(m, naam + ".npz"), **t)
     with open(os.path.join(m, "klaar.json"), "w") as f:      # als laatste: zonder dit bestand telt de map niet
-        json.dump({"zone": zone, "sleutel": sleutel, "gebakken": time.strftime("%Y-%m-%d %H:%M"), "groepen": sorted(licht)}, f, indent=1)
+        json.dump({"zone": zone, "sleutel": sleutel, "gebakken": time.strftime("%Y-%m-%d %H:%M"), "groepen": sorted(licht), "vormen": vormen}, f, indent=1)
     mappen = sorted((d for d in os.listdir(cache) if d.startswith(zone + "_")), key=lambda d: os.path.getmtime(os.path.join(cache, d)))
     for d in mappen[:-bewaar]:
         shutil.rmtree(os.path.join(cache, d))
@@ -1473,8 +1491,13 @@ def bak_uniek(scene, bakker, gr, ppm, map_uit, samples):
     opp = sum(p.area for p in me.polygons)
     px = _pow2(math.sqrt(opp) * ppm, 512, 4096)
     kleur = bakker.beeld(ob, "DIFFUSE", ("COLOR",), px, "LM", samples, marge=8)
-    ruw = bakker.beeld(ob, "ROUGHNESS", None, px, "LM", 1, marge=8)[..., :1]
-    nor = bakker.beeld(ob, "NORMAL", None, px, "LM", samples, marge=8, normaal=True)[..., :3]
+    b = _principled(me.materials[0])
+    if "Beeld" in me.uv_layers and not (b.inputs["Roughness"].is_linked or b.inputs["Normal"].is_linked):
+        ruw = np.full((8, 8, 1), b.inputs["Roughness"].default_value, dtype=np.float32)      # papier en verf zijn vlak: een paar pixels is genoeg
+        nor = np.broadcast_to(np.array([0.5, 0.5, 1.0], dtype=np.float32), (8, 8, 3))
+    else:
+        ruw = bakker.beeld(ob, "ROUGHNESS", None, px, "LM", 1, marge=8)[..., :1]
+        nor = bakker.beeld(ob, "NORMAL", None, px, "LM", samples, marge=8, normaal=True)[..., :3]
     basis = os.path.join(map_uit, f"uniek_{gr['naam']}")
     n = nor * 2 - 1
     _bewaar(basis + "_kleur.png", _naar_srgb(kleur[..., :3]))
@@ -1695,7 +1718,9 @@ def maak(g, a, hier):
             if gr["zone"] == "buiten" and gr["mat"] in ("kassei", "trottoir"):
                 dicht = lc.get("lm_px_per_m_plein", dicht)      # fijn genoeg voor de plassen
             dicht = lc.get("lm_px_per_m_per_materiaal", {}).get(gr["mat"], dicht)
-            if gr["mat"] in uniek:
+            if "Beeld" in gr["ob"].data.uv_layers:       # papieren en schilderingen: het vel is al ingedeeld (three_beelden)
+                beeld_uv(gr, 1024)
+            elif gr["mat"] in uniek:
                 opp = sum(p.area for p in gr["ob"].data.polygons)
                 vlak_uv(gr, 1024 if opp > 10 else lc["lm_min_px"])      # een vel papier heeft aan 64 px licht genoeg
             else:
@@ -1800,17 +1825,17 @@ def maak(g, a, hier):
     tussen = {}
     for zone in ("binnen", "buiten"):
         delen = [gr for gr in actief if gr["zone"] == zone and gr["soort"] != "glas"]
-        licht = licht_uit_cache(lichtcache, zone, sleutels[zone], [gr["naam"] for gr in delen]) if zone in sleutels else None
-        if licht is not None:
-            _log(f"licht {zone}: uit de cache ({len(licht)} groepen)")
-        else:
-            licht = {}
-            for soort in ("lm", "vc"):
-                stel = [gr for gr in delen if gr["soort"] == soort]
-                if stel:
-                    licht.update(bak_licht(scene, bakker, stel, lc, monsters, lamp))
-            if zone in sleutels:
-                licht_in_cache(lichtcache, zone, sleutels[zone], licht, cc["licht_versies"])
+        vormen = {gr["naam"]: _gaas_hash(gr["ob"].data) for gr in delen}
+        licht = licht_uit_cache(lichtcache, zone, sleutels[zone], vormen) if zone in sleutels else {}
+        over = [gr for gr in delen if gr["naam"] not in licht]
+        if licht:
+            _log(f"licht {zone}: uit de cache ({len(licht)} groepen)" + (f", andere vorm en dus opnieuw: {', '.join(gr['naam'] for gr in over)}" if over else ""))
+        for soort in ("lm", "vc"):
+            stel = [gr for gr in over if gr["soort"] == soort]
+            if stel:
+                licht.update(bak_licht(scene, bakker, stel, lc, monsters, lamp))
+        if zone in sleutels and delen and len(over) == len(delen):      # nooit een halve zone over een hele heen
+            licht_in_cache(lichtcache, zone, sleutels[zone], licht, vormen, cc["licht_versies"])
         tussen.update(licht)
 
     stap("licht bakken")

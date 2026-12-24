@@ -137,6 +137,9 @@ tegel = 160.0
 luifeldak = 120.0
 # De borden, affiches en papieren van het plaatskaartenbureau: de tekst hangt aan een vaste plek in de hal.
 "mededeling_*" = 2000.0
+# De papieren en opschriften op de wanden en de schilderingen in de nissen, elk op één vel (bouwlib/three_beelden.py).
+papier_hal = 900.0
+schildering_hal = 300.0
 
 [glas]
 materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas", "glas_loket"]
