@@ -4475,7 +4475,7 @@ Vorm, hoogten en lengten van de muren: maatcijfers op 959-3222. Ligging: maatcij
 krullen en bladen nagetekend van de rechtgezette scan (restfout 2 tot 4 px, circa 3 mm).
 """
 betrouwbaarheid = "A"
-# De luchtfoto's van 1936 en 1930-1940 laten zien wat er toen nog stond. toestand = "tekening" zet alles neer zoals ontworpen.
+# De luchtfoto's van 1936 en 1930-1940 laten zien wat er toen nog stond. toestand = "tekening" zet de zuidelijke muur neer zoals ontworpen.
 toestand = "peiljaar"
 
 [bouwdeel.keermuren.zuid]          # 959-3222: van het perron naar het plein, met treden van 0,18 m
@@ -4707,12 +4707,15 @@ beer_schouder_m = [0.50, 0.66]
 
 # --- poort, muur en erf bij het machinegebouw (C6.2) ---
 # Plattegrond: 959-3218 (1:200), nagemeten in de assen van het model, en 959-3201 (1:200). De vormen zijn die van de zuidelijke muur
-# en poort (3223, 3224) en van het noordelijke spijlenhek (3222). HUA 809779 en RAN F58063 (HUA 161887) laten zien wat er in de jaren
-# dertig stond: de gebogen muur met het lage hek en de poort, die 1,9 m dichter bij het plein staat dan op de tekening.
+# en poort (3223, 3224) en van het noordelijke spijlenhek (3222). Op RAN F58064 (ca. 1927-1930) staan poort, muur en laag hek op de plek van
+# 3218. HUA 809779 en RAN F58063 (HUA 161887) laten zien dat de gebogen muur met het hek er in de jaren dertig stond.
 [bouwdeel.keermuren.machine]
-bronnen = ["HUA 959-3218", "HUA 959-3201", "HUA 959-3223", "HUA 959-3224", "HUA 959-3222", "HUAbeeldbank-809779", "RAN F58063", "Gemeente Nijmegen luchtfoto 1936"]
+bronnen = ["HUA 959-3218", "HUA 959-3201", "HUA 959-3223", "HUA 959-3224", "HUA 959-3222", "HUAbeeldbank-809779", "RAN F58063", "RAN F58064", "Gemeente Nijmegen luchtfoto 1936"]
 betrouwbaarheid = "B"
 hart_x_m = 98.05                   # hart van het hek; het muurwerk valt samen met de liseen van het machinegebouw (3215: 98,04 tot 98,45)
+poort_y_m = 6.08                   # hart van de poort (3218 en 3201)
+grond_m = 0.80                     # bestrating in de poort: het maaiveld aan de gevel (3215)
+grond_tot_y_m = 7.90               # tot hier ligt de grond achter de poort zo hoog als in de poort; het punt in [omgeving.glooiing] ligt op dezelfde plek
 gevel_y_m = 8.77                   # voorgevel van het machinegebouw
 muurtje_y_m = 8.044                # hier begint op 3218 het stootblok van de poort
 muurtje_h_m = 1.16                 # 0,36 boven de grond, als bij de zuidelijke poort (1,26 bij 0,90)
@@ -4720,29 +4723,15 @@ bocht_m = [[98.05, 3.07], [96.806, 0.601]]       # 3218: begin en einde van de b
 eind_m = [94.856, -1.109]          # hart van de laatste stijl; de deksteen steekt er 0,122 m voorbij (op twee luchtfoto's teruggerekend 0,09 m)
 blok_m = 0.03                      # van het stootblok tot het hart van de eerste stijl (C)
 erf_h_m = 0.80                     # maaiveld aan de gevel (3215)
-opvul_rand_m = 0.12
-opvul_c_m = -0.16
 
 # Treden van de deksteen vanaf het plein: [bovenkant, aantal hekvakken]. +0,54 aan het einde volgt uit de foto's, de rest uit de treden van 0,18 (C).
-[bouwdeel.keermuren.machine.tekening]
-poort_y_m = 6.08
-grond_m = 0.80
-grond_tot_y_m = 7.90               # tot hier ligt de grond achter de poort zo hoog als in de poort; verder loopt hij op naar het erf (C)
+# De sprong aan het begin van de bocht en de plaats van de stijlen zijn op RAN F58064 te zien (B).
+[bouwdeel.keermuren.machine.treden]
 eind = [[0.54, 2]]
 bocht = [[0.72, 3]]
 recht = [[0.90, 1]]
-opvulling = false
 
-[bouwdeel.keermuren.machine.peiljaar]
-poort_y_m = 4.20                   # de witte schampstenen op 809779, teruggerekend op +0,95: Y 5,61 en 2,86
-grond_m = 0.70                     # teruggerekend 0,72 +/- 0,1
-grond_tot_y_m = 5.80               # als het punt in [omgeving.glooiing], dan sluiten erf en straat op elkaar aan
-eind = [[0.54, 2]]
-bocht = [[0.72, 1], [0.90, 1]]
-recht = []
-opvulling = true                   # tussen het muurtje en de poort staat op 809779 een donkere afscheiding; hier het spijlenhek (C)
-
-[bouwdeel.keermuren.machine.erfmuur]     # 3218: rollaag van twee stenen breed met hardstenen koppen, langs de bosstrook. Schuift in het peiljaar mee met de poort (C)
+[bouwdeel.keermuren.machine.erfmuur]     # 3218: rollaag van twee stenen breed met hardstenen koppen, langs de bosstrook
 punten_m = [[98.25, 3.63], [105.55, 3.63], [109.62, 7.11], [111.83, 13.45], [115.46, 16.76]]
 kop_m = [[1.65, 3.05, 4.48, 5.90, 6.87], [2.01, 3.44], [1.93, 3.37, 4.82], [2.09, 3.46, 4.77]]      # het eerste stuk vanaf de knik, de andere vanaf het begin
 vrij_m = 0.35                      # geen kop zo dicht tegen de poortmuur
@@ -6620,15 +6609,16 @@ terrein_m = [
 # De straat voor de noordelijke poort (C6.2). Het plein ligt in het model vlak op 0; hier loopt het op naar de gevels en de poort en daalt
 # het langs de gebogen muur. Buiten het net blijft het vlak. Hoogten boven het plein: +0,90 (tekeningpeil) is 0,35.
 [omgeving.glooiing]
-bronnen = ["HUA 959-3213", "HUA 959-3215", "HUA 959-3201", "HUAbeeldbank-809779", "RAN F58063"]
+bronnen = ["HUA 959-3213", "HUA 959-3215", "HUA 959-3201", "HUAbeeldbank-809779", "RAN F58063", "HUA 959-3218"]
 methode = """
 Aan de gevels: maaiveldlijn op 3213 (+0,90 bij het bestelgoederengebouw) en 3215 (+0,88 tot +0,80 langs het ketel- en machinegebouw).
-Bij de poort +0,70, teruggerekend op 809779. Bij het einde van de muur +0,35: 3201 geeft die hoogte bij de tramloods, en op de foto's
-ligt de deksteen er vrij boven de straat. De punten ertussen en de lengte van de glooiing zijn aangenomen (C).
+In de poort +0,80, gelijk met de gevel ernaast (3215). Voorbij de poort daalt de straat langs de muur, zodat de deksteen er vrij boven
+ligt (C). Bij het einde van de muur +0,35: 3201 geeft die hoogte bij de tramloods, en op de foto's ligt de deksteen er vrij boven de
+straat. De punten ertussen en de lengte van de glooiing zijn aangenomen (C).
 """
 betrouwbaarheid = "C"
 punten_m = [
-  [87.3, 8.80, 0.0], [89.31, 8.80, 0.35], [93.0, 8.80, 0.33], [98.17, 8.80, 0.25], [98.17, 5.8, 0.15], [98.17, 2.6, 0.15], [98.17, 2.0, 0.07],
+  [87.3, 8.80, 0.0], [89.31, 8.80, 0.35], [93.0, 8.80, 0.33], [98.17, 8.80, 0.25], [98.17, 7.90, 0.25], [98.17, 4.5, 0.25], [98.17, 3.07, 0.02],
   [97.1, 0.7, -0.15], [95.0, -1.2, -0.20], [91.0, -4.5, 0.0], [88.0, 0.5, 0.0], [87.0, 5.0, 0.0], [93.2, 4.6, 0.07],
   [93.4, -6.2, 0.0], [98.0, -3.4, 0.0], [100.5, 0.4, 0.0], [95.2, 15.5, 0.413], [98.17, 15.5, 0.25],
 ]
