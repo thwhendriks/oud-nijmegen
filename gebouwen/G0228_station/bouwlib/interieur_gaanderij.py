@@ -243,7 +243,7 @@ def gaanderijen(B, p):
         boven = lambda u, h=hoogst: max(h, kaplijn(p, midden, rij, u*st.u.x))
         delen = [dict(boog_m=q, blokken=w, schouder_m=e) for q, w, e in zip(m["boog_m"], m["blokken"], m["schouder_m"])]
         reeks(st, [-buiten, -binnen, binnen, buiten], lambda i: delen[i == 1], boven)
-        muren = p.b-p.kop if n > 0 else as_-muur       # de zijwand van het risaliet, of de zuilenmuur
+        muren = p.wangen[1] if n > 0 else as_-muur       # de zijwand van het risaliet, of de zuilenmuur
         gew = p.data["gewelf"]
         pijler = midden.wanden[1][0]-gew["bundel_voor_m"] if n > 0 else as_-bundel
         y0, y1 = sorted((rij-n*.10, m["muurpijler_m"]))
@@ -350,7 +350,7 @@ def voorbogen(B, p, g):
 
 def zuilenmuur(B, p, x, g, fijn):
     """Muur boven de lijst van de zuilen: vier openingen met elk twee boogjes op een zuiltje en een schuine dorpel."""
-    v, z = g["vakken"], p.z
+    v, z, i0 = g["vakken"], p.z, B.merk()
     st = Stelsel((x, 0, 0), (1, 0, 0))       # u is y
     d, (sch, diep) = v["muur_m"]/2, v["schuin_m"]
     top = z+v["top_m"]
@@ -423,6 +423,19 @@ def zuilenmuur(B, p, x, g, fijn):
         if s == buiten:
             k = s*round(langs.u.x)
             bloklijst(B, langs, k*vlak, k, a, b, *(z+h for h in g["plein" if a == plein else "perron"]["dwars"]["lijst_m"]), wand["bloklijst_m"])
+
+    # Boven het gewelf van de zijbeuk ziet niemand deze muur. Daar mag hij niet door de zijwand van het risaliet naar buiten steken.
+    grens, blijft, hoge = p.b-.05, [], []
+    for deel in B.v[i0:]:
+        punten = deel[1]
+        door = max(q.z for q in punten) > p.top and max(q.x*buiten for q in punten) > grens
+        (hoge if door else blijft).append(deel)
+    B.v[i0:] = blijft+hoge
+    B.knip(i0+len(blijft), (0, 0, p.top), (0, 0, 1))
+    j0 = B.merk()
+    B.v += hoge
+    B.knip(j0, (0, 0, p.top), (0, 0, -1))
+    B.knip(j0, (buiten*grens, 0, 0), (buiten, 0, 0))
 
 
 def wand_vlak(p):

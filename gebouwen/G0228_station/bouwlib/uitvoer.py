@@ -32,6 +32,7 @@ def _kies(ob):
 def _kopie(ob, naam):
     me = ob.data.copy()
     nieuw = bpy.data.objects.new(naam, me)
+    nieuw.matrix_world = ob.matrix_world.copy()
     for k in ob.keys():
         nieuw[k] = ob[k]
     bpy.context.scene.collection.objects.link(nieuw)
@@ -121,9 +122,35 @@ def _knip_plein(ob, grens):
     ob.data.update()
 
 
+# Plaatsen waar een bezoeker staat, op ooghoogte: onder en voor de luifel op het plein (de middenbouw loopt van -15 tot 15). Onder de
+# perronkap speelt hetzelfde, maar daar kost het zoveel driehoeken dat het een eigen keuze is.
+OOGPUNTEN = [(x * 2.5, y, 1.65) for y in (-4.5, -8.0, -15.0) for x in range(-7, 8)]
+
+
+def _in_beeld(boom, hoeken, mid, n, ogen, ver=15.0):
+    """Ziet iemand bij een van de oogpunten een stuk van dit vlak? Meetpunten in het midden, bij de hoeken en langs de randen,
+    want een muurvlak kan alleen aan zijn onderrand onder de luifel uitkomen."""
+    dichtbij = sorted(((o - mid).length, i) for i, o in enumerate(ogen)
+                      if abs(o.x - mid.x) < ver and abs(o.y - mid.y) < ver and (o - mid).dot(n) > 0)[:60]
+    if not dichtbij:
+        return False
+    rand = []
+    for a, b in zip(hoeken, hoeken[1:] + hoeken[:1]):
+        stap = max(1, min(8, int((b - a).length / 0.12)))
+        rand += [a.lerp(b, i / stap) for i in range(stap)]
+    for c in (mid, *(mid + (h - mid) * f for f in (0.94, 0.5) for h in rand)):
+        c = c + n * 0.004
+        for _, i in dichtbij:
+            d = ogen[i] - c
+            if d.dot(n) > 0.02 * d.length and boom.ray_cast(c, d.normalized(), d.length)[0] is None:
+                return True
+    return False
+
+
 def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
     """Haalt vlakken weg die van buiten nooit te zien zijn: de rugzijde van muren en alles binnen de schil.
-    Een vlak telt als binnenkant wanneer geen enkele straal vanaf het vlak de open lucht bereikt.
+    Een vlak telt als binnenkant wanneer geen enkele straal vanaf het vlak de open lucht bereikt en ook niemand
+    op het plein het ziet: onder de luifel komt een straal zelden buiten.
     Dat scheelt de helft van de textuurruimte."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
@@ -141,6 +168,7 @@ def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
             e = math.radians(el)
             bundel.append(Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))))
     bundel = bundel[:n_stralen]
+    ogen = [Vector(o) for o in OOGPUNTEN]
     weg_totaal = 0
     for ob in obs:
         bm = bmesh.new()
@@ -174,7 +202,7 @@ def _verwijder_binnenkant(obs, n_stralen=14, bereik=80.0):
                         break
                 if vrij:
                     break
-            if not vrij:
+            if not vrij and not _in_beeld(boom, hoeken, mid, n, ogen):
                 weg.append(f)
         weg_totaal += len(weg)
         bmesh.ops.delete(bm, geom=weg, context="FACES")
@@ -647,6 +675,23 @@ def _principled(naam):
     return m, m.node_tree, b
 
 
+def _grondring(g, binnen, buiten):
+    """Vlakken rond het uitgesneden plein: op straathoogte, en achter het station op de hoogte van de ballast."""
+    (x0, x1, y0, y1), (gx0, gx1, gy0, gy1) = binnen, buiten
+    o = g["omgeving"]
+    t, straat = o["spoorterrein"], o["plein_y_achter_m"]
+    laag = next(d["peil_z_m"] for d in g["bouwdeel"] if "peil_z_m" in d) + t["ballast_op_m"]
+    muur, midden, noord = t["zuid_x_m"][1], t["midden_y_m"], t["land_m"][0][1]
+
+    def dek(a, b, c, d, z):
+        return [(a, c, z), (b, c, z), (b, d, z), (a, d, z)]
+    return [dek(gx0, gx1, gy0, y0, 0), dek(gx0, x0, y0, straat, 0), dek(muur, x0, straat, midden, 0), dek(x1, gx1, y0, noord, 0),
+            dek(gx0, muur, straat, y1, laag), dek(muur, x0, midden, y1, laag), dek(x1, gx1, noord, y1, laag), dek(gx0, gx1, y1, gy1, laag),
+            [(muur, straat, laag), (gx0, straat, laag), (gx0, straat, 0), (muur, straat, 0)],
+            [(muur, midden, laag), (muur, straat, laag), (muur, straat, 0), (muur, midden, 0)],
+            [(gx1, noord, laag), (x1, noord, laag), (x1, noord, 0), (gx1, noord, 0)]]
+
+
 def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     """Bakt per bouwdeel materiaal en licht in één textuur en schrijft station_web.glb.
     schaal < 1 verkleint de texturen voor een snelle proef."""
@@ -860,7 +905,7 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
             k.data.materials.append(hm)
             vz = [v.co.z for v in k.data.vertices]
             for p in k.data.polygons:
-                if max(vz[i] for i in p.vertices) > 0.01:
+                if max(abs(vz[i]) for i in p.vertices) > 0.01:     # ook het lagere spoorterrein: daar staan geen plassen
                     idx[p.index] = 1
         if spiegel and ruiten[naam]:
             # Ruiten: echt glas in plaats van een spiegel. Vier soorten: blank of glas-in-lood, dicht of met
@@ -886,7 +931,7 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     if spiegel:
         # het spiegelbeeld: hetzelfde gaas nog eens, omgekeerd onder het plein
         for naam, k in werk.items():
-            if naam == "plein":
+            if naam in ("plein", "perronzijde"):     # de perronzijde staat achter het gebouw, met delen onder straathoogte
                 continue
             sp = bpy.data.objects.new(naam + "_spiegel", k.data)
             sp["betrouwbaarheid"] = k.get("betrouwbaarheid", "omgeving")
@@ -897,8 +942,8 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         x0, x1, y0, y1 = web.get("plein_grens_m", [-160, 160, -160, 76])
         gx0, gx1, gy0, gy1 = web.get("grond_grens_m", [x0 - 90, x1 + 90, y0 - 110, y1 + 80])
         me = bpy.data.meshes.new("grond")
-        me.from_pydata([(gx0, gy0, 0), (gx1, gy0, 0), (gx1, gy1, 0), (gx0, gy1, 0), (x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)], [],
-                       [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+        vlakken = _grondring(g, (x0, x1, y0, y1), (gx0, gx1, gy0, gy1))
+        me.from_pydata([p for v in vlakken for p in v], [], [tuple(range(4 * i, 4 * i + 4)) for i in range(len(vlakken))])
         me.update()
         grond = bpy.data.objects.new("grond_web", me)
         grond["betrouwbaarheid"] = "omgeving"
@@ -1313,6 +1358,7 @@ def bak_interieur_web(scene, binnen, g, pad, samples=None, schaal=1.0, buiten=No
                 bm.free()
                 tijdelijk.append(ko)
             zicht.append(tijdelijk[0])
+            zicht += [ob_ for n_, ob_ in buiten.items() if n_.startswith("perronzijde.")]      # spanten en gordingen
             gevel.hide_render = True
         _omgevingsbeeld(scene, zicht, os.path.join(os.path.dirname(pad), "uitzicht.jpg"), standpunt=tuple(web.get("uitzicht_standpunt_m", [0.0, 7.6, 3.6])),
                         breed=int(web["uitzicht_px"] * min(1.0, schaal * 2)), schaduw=True, stops=stops + web.get("uitzicht_stops", -1.5))

@@ -1117,3 +1117,45 @@ lijnen bij de deur en de pijlers iets te ver naar links lagen. Dat klopte alle d
 - **Aannames (C):** aan het perron zijn het voetblok, de hoogten waar de schuine kanten uitlopen, de breedte van de console en de
   regel onder de bovenlichten overgenomen van het plein. Daar staat op elke foto iets voor.
 - 19.968 driehoeken (was 19.978, budget 20.000). De kijker en het webmodel zijn niet opnieuw gebouwd.
+
+## 23 december 2026 · Claude (Claude Code) · voorwand van het risaliet (issue 167)
+
+De voorwand van het risaliet had van binnen geen eigen vorm: de lichten boven het tochtportaal ontbraken en klok en middenvenster waren twee losse gaten.
+
+- **Boven het tochtportaal:** drie nissen met elk drie lichten, het middelste hoger. Ze steken boven het plaatskaartenbureau uit zoals op F33161.
+- **Klok en middenvenster:** één nis van de voet van het venster tot boven de klok, met twee lichten, een lijst om de klok en aan elke kant een driehoekje
+  glas (F33161, 959-3211). Vijf donkere blokken in de boog.
+- **Vensters naast de klok:** eindigen nu binnen en buiten op dezelfde hoogte, 12,02 m boven het trottoir.
+- **Zijwanden:** de lichten van de lage openingen zijn 0,01 tot 0,16 m hoger, zodat ze gelijk liggen met de gevel. De nisboog ging 0,08 m mee.
+- **Bouwde niet:** met de gevel van #47 en de hal van #9 samen vroeg de wachtkamer een venstermaat die niet meer bestond, en liep de muur onder het
+  dwarsdak door het nieuwe dak. Beide zijn hersteld.
+- **Overgenomen (C):** deurkroon en banden van deze wand komen van de zijwanden; er staat op elke foto iets voor.
+- De hoge vensters hebben rondom de hal de zware roeden van buiten, op dezelfde hoogten, en het glas begint boven een vlakke borstwering (F65727, F33161).
+- De wijzerplaat is van binnen gelijk aan die van buiten: losse cirkels, en IIII tot en met VIII met de voet naar de rand (F33161).
+- Maten in `[wandpijlers.risaliet]`, bronnen in `[wandpijlers.verantwoording]`. Zie ook `LOGBOEK.md`, #167.
+
+## 24 december 2026 · Claude (Claude Code) · B2 en B1.5: het interieur past op de nieuwe gevels (opmerking bij pull request 187)
+
+De review-agent bouwde de hal met de nieuwe gevels van A7, A9 en F1 erbij. Het interieur bouwde toen niet meer en de wachtkamer
+verloor haar drie vensters aan het plein. Beide versies van de gevel moeten blijven werken.
+
+- **Vensters van de wachtkamer:** het glas van de nieuwe gevel ligt op y 1,08, 6 cm voorbij het binnenvlak op 1,02. De wand vond
+  daardoor geen openingen. Het binnenvlak ligt nu 0,58 m achter het voorste gevelvlak, op y 1,18, zoals 959-3203 het tekent
+  (`pleinwand_m`). Eerst gold de muurdikte van de hal, 0,42 m.
+- **Lambrisering:** plaats en dorpel van de vensters komen uit de gebouwde gevel en niet meer uit sleutels in `gebouw.toml`. Die
+  sleutels bestaan bij de nieuwe gevels niet meer.
+- **Geen stille fout meer:** vindt de wachtkamer minder vensters dan de gevel er heeft, dan stopt de bouw met een melding.
+- **Zijmuur van het risaliet:** achter de muur ligt een hulpvlak dat met de buitengevel meeschoof, van x 5,18 naar 4,96. Het kwam
+  daardoor vóór de muur (5,045) en vóór de nis van het wapen (4,98) te liggen: het wapen was weg en in de muur zat een naad. Het
+  vlak staat nu vast op 5,18 (`wang_achter_m`).
+- **Tochtportaal:** het stond gerekend vanaf de voorwand en schoof 0,20 m de hal in, omdat het risaliet nu 2,8 m uitsteekt in plaats
+  van 3,0 m. Het staat nu vast op y 0,18, de plaats waar het op F33161, F65731 en F65729 past (B1.8). `zijschot_m` telt daarom
+  vanaf de hallijn. Met de nieuwe voorgevel is het portaal 2,34 m diep; 959-3210 tekent 2,54 m, met het portaal 0,14 m verder de hal in.
+- **Muur boven de zuilen:** de nieuwe zijwand van het risaliet ligt 0,22 m verder naar binnen. De muur stak daar bij het plein en
+  bij het perron 3 cm door naar buiten, tussen z 13,2 en 14,0. Dat stuk ligt boven het gewelf van de zijbeuk en is binnen niet te
+  zien; het stopt nu 5 cm binnen de buitenkant.
+- **Getoetst** met de gevels van nu en met `proef/levering-4` (fbd9c98). Beide bouwen zonder fouten, met 3 en 3 vensters in de
+  wachtkamer. Zuilen, loketten en schilderingen zijn in beide modellen vlak voor vlak gelijk; de andere verschillen zitten bij de
+  vensters en de voorwand. Vanuit zeven punten in de hal zijn 280.000 stralen geschoten om kieren in wanden en gewelf te vinden. Er
+  is er geen. Alleen naast de stijl van het middelste venster komt met de nieuwe gevel een randje van ca. 1 cm van de buitenstijl
+  in beeld; A2.5 maakt dat venster opnieuw.

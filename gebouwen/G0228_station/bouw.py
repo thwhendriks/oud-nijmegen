@@ -167,8 +167,8 @@ def main():
         licht.web = True
         station.bouw_station(licht, g)
         omgeving.bouw_omgeving(licht, g)
-        lichte_delen = ("luifel", "middenbouw", "middenrisaliet", "stoffering",
-                        "douanegebouw", "bestelgoederengebouw", "ketelhuis")
+        lichte_delen = ("luifel", "middenbouw", "middenrisaliet", "traptoren", "linkervleugel", "rechtervleugel", "linkerpaviljoen", "rechterpaviljoen", "perronzijde",
+                        "stoffering", "douanegebouw", "bestelgoederengebouw", "ketelhuis")
         licht.delen = {k: licht.delen[k] for k in lichte_delen if k in licht.delen}
         bomen_licht = objs.pop("beplanting", None)
         if bomen_licht:
@@ -177,6 +177,9 @@ def main():
             o.hide_render = True
         for naam in licht.delen:
             objs[naam].hide_render = True
+        # losse spanten en gordingen van de perronkap: het webmodel bakt per object, dus daar zitten ze in het bouwdeel
+        for naam in [n for n in objs if n.startswith("perronzijde.")]:
+            objs.pop(naam).hide_render = True
         objs.update(render.maak_objecten(licht, betr, klei=a.klei))
         if leien_obs:
             leien.verberg(leien_obs)

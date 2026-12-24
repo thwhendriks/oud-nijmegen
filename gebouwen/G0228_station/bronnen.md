@@ -115,6 +115,8 @@ Bruikbaarheid: ++ hoofdbron, + aanvullend, o alleen omgeving of sfeer, - niet ge
 | F33027 | Plein, dichtbij, laag | Topgevel en traptoren van onderaf; feestversiering 1930 | Redelijk | Mensen | + topgevel, pinakels, leeuw |
 | F93148 | Plein, links van het midden, kijkend naar rechts | Rechterhelft middenbouw, rechtervleugel, rechterpaviljoen met torentje en schoorstenen, fabrieksschoorsteen | Redelijk | Tram, fietsers | ++ enige goede bron rechterpaviljoen |
 | F93501 | Vanuit het Oranjehotel, hoog | Middenbouw en beide vleugels, tramhuisje, tweede kiosk rechts | Matig (raster) | Mensen als stippen | + daken en dwarskap achter de topgevel |
+| [F65727](https://hdl.handle.net/21.12122/224287) | Plein, rechts van het midden, ca. 45 m | Topgevel, risaliet, dakkapellen en traptoren vlak na de bouw (archief: 1892; het gebouw is af, dus 1893-1894) | Zeer scherp | Penanten | ++ hoofdbron topgevel en dierfiguren (#42) |
+| [F65726](https://hdl.handle.net/21.12122/266063) | Van rechts, stadskant | Middenbouw schuin, linker dierfiguur als silhouet, postingang; zelfde reeks als F65727 | Scherp | - | + dierfiguren, rechtervleugel |
 | GN285 | Als F93501, scherper en breder | Zelfde beeld, met hoek linkerpaviljoen | Redelijk (raster) | Mensen, auto's | ++ daken, traveeën van beide vleugels |
 | F93154 | Singel, door de bomen | Middenbouw, linkerpaviljoen, rechts een hoek | Matig | Tram | + silhouet |
 | F33104 | Plein, ver, links | Linkerpaviljoen met toren, linkervleugel, middenbouw, rechtervleugel, rechterpaviljoen: het hele front | Redelijk | Tram, motorfiets | ++ totaalsilhouet |
@@ -135,6 +137,8 @@ Bruikbaarheid: ++ hoofdbron, + aanvullend, o alleen omgeving of sfeer, - niet ge
 | F32504 | Singel, ver | Linkerpaviljoen in de verte | Matig | - | o |
 | F32506 | Singel, ver | Linkerpaviljoen en vleugel in de verte | Matig | - | o |
 | GN11218 | Onder de luifel, op de stoep | Deuren, penanten, glas-in-loodramen en treden van dichtbij; studenten | Zeer scherp | Mensen op de treden | ++ deuren, treden (5), glas in lood |
+| [F40145](https://hdl.handle.net/21.12122/27892473) | Plein, 18-7-1930 | De postingang in de achtergrond, met het wapenbord licht tegen de donkere nis | Matig | Mensen | + wapenbord (A6.4) |
+| [F45951](https://hdl.handle.net/21.12122/364450) | Plein, recht voor de rechtervleugel | De postingang recht van voren met het wapenbord | Matig | - | + wapenbord (A6.4) |
 | GN11219 | Voor de luifel, avond, flitslicht | Luifelrand, klok op de luifel, deuren | Scherp | Mensen | + luifel en klok |
 | GN8179 | Vanuit het Oranjehotel, hoog | Linkerpaviljoen, vleugel, middenbouw, tramhuisje, plein | Scherp, maar ver | Auto, fietsers | + plein en totaalbeeld |
 | GN5833 | Vanaf het station naar de singel | Plein, lichtmast, tram; geen station | Scherp | Tram | o bestrating, lichtmast, rails |

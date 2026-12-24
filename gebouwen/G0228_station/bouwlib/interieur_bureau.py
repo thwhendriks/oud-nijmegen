@@ -16,9 +16,9 @@ def windvang(B, p):
     g = p.data["windvang"]
     vloer, midden = p.z, sum(p.assen)/2
     b, zij = g["middenfront_m"]/2, g["asafstand_m"]/2
-    y = p.v+g["zijschot_m"]
+    y = p.d-g["zijschot_m"]
     neus = y+g["uitbouw_m"]
-    breed = min(p.b-p.kop-midden, midden-p.a-p.kop)
+    breed = p.wangen[1]-midden
     licht, tussen = g["licht_m"], g["roedestijl_m"]
     onder, (glas0, glas1), (roede0, roede1) = g["paneel_m"], g["glas_m"], g["roede_m"]
     boven0, boven1 = g["bovenlicht_m"]

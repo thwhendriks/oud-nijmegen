@@ -441,9 +441,17 @@ def rozet_onder(B, x, y, z):
 
 
 @lru_cache
-def lampmaten():
+def _gegevens():
     with Path(__file__).resolve().parents[1].joinpath("interieur.toml").open("rb") as f:
-        return tomllib.load(f)["lampen"]
+        return tomllib.load(f)
+
+
+def lampmaten():
+    return _gegevens()["lampen"]
+
+
+def kleuren():
+    return _gegevens()["kleur"]
 
 
 def wiel(B, mat, m, r, half, n=14):
@@ -454,6 +462,12 @@ def wiel(B, mat, m, r, half, n=14):
     B.vlak(mat, achter[::-1])
     for i in range(n):
         B.vlak(mat, [achter[i-1], achter[i], voor[i], voor[i-1]])
+
+
+def porselein(B, x, y, z):
+    """Isolator met een groef voor de draad."""
+    draai(B, x, y, z, [(a, w, "room") for a, w in
+          [(-.026, 0), (-.026, .024), (-.009, .022), (0, .013), (.009, .022), (.026, .024), (.026, 0)]], 8)
 
 
 def lamp(B, x, y, z, _r):
@@ -471,8 +485,7 @@ def lamp(B, x, y, z, _r):
         draai(B, x, y+dy, z-m["kruin_m"], [(h, w, mat) for h, w in reeks], n)
 
     def isolator(dy, h, dx=0):
-        draai(B, x+dx, y+dy, z+h-m["kruin_m"], [(a, w, "room") for a, w in
-              [(-.026, 0), (-.026, .024), (-.009, .022), (0, .013), (.009, .022), (.026, .024), (.026, 0)]], 8)
+        porselein(B, x+dx, y+dy, z+h-m["kruin_m"])
 
     def kabel(punten, dikte=.0045):
         buis(B, "ijzer", vloeiend([Vector(punt(*q)) for q in punten], 2), dikte, 4)
@@ -533,8 +546,10 @@ def ophanging(B, m, punt, draaiwerk, isolator, kabel):
                         (gh+.135, .010), (gh+.17, .010), (gh+.175, 0)], 14, gy)
 
 
-def booglamp(B, m, punt, draaiwerk, isolator, kabel):
-    """Melkglazen bol met net, vlakke rand, glimmende bus en dwarsstang met isolatoren (F65729, F65730)."""
+def lamplichaam(B, m, punt, draaiwerk, isolator):
+    """Melkglazen bol met net, vlakke rand, glimmende bus en dwarsstang met isolatoren (F65729, F65730).
+
+    Dezelfde lamp hangt onder de hoge kap van het perron: zie perron/lampen.py."""
     hart, r = m["bol_hart_m"], m["bol_m"]/2
     rand, h = m["rand_m"]/2, m["rand_hoogte_m"]
     onder, boven, bus = *m["bus_m"], m["bus_dikte_m"]/2
@@ -564,7 +579,12 @@ def booglamp(B, m, punt, draaiwerk, isolator, kabel):
     draaiwerk("ijzer", [(stang-.075, 0), (stang-.075, .042), (stang-.060, .034), (stang-.030, .020), (stang+.015, .015),
                         (stang+.025, .021), (stang+.050, .016), (stang+.075, 0)], 10)
     B.staaf("ijzer", punt(0, -half, stang), punt(0, half, stang), .007, 6)
-    # Twee kabels met een lus, zodat de lamp kan zakken: van de ophanging langs de dwarsstang naar de rand.
+
+
+def booglamp(B, m, punt, draaiwerk, isolator, kabel):
+    """De lamp met twee kabels met een lus, zodat hij kan zakken: van de ophanging langs de dwarsstang naar de rand."""
+    lamplichaam(B, m, punt, draaiwerk, isolator)
+    h, stang, half = m["rand_hoogte_m"], m["stang_m"], m["stang_lengte_m"]/2
     arm, h_arm = m["arm_m"]
     laag = m["lus_m"]
     kabel([(0, arm, h_arm), (.05, -.12, stang+.45), (.028, -half, stang), (.02, -.30, h),

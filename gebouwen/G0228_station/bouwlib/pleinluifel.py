@@ -103,8 +103,9 @@ def hangstijl(B, l, x, y, top, fijn):
             rond(B, st, HOUT, s*.104, -.09, .023, .128, 16)
 
 
-def console(B, l, x, y, diepte, fijn):
-    zw, zr = l["hoogte_muur_m"], l["hoogte_rand_m"]
+def console(B, l, x, y, diepte, helling, fijn):
+    zr = l["hoogte_rand_m"]
+    zw = zr+diepte*helling      # hoogte van het dakvlak bij de hangstijl
     voet = zr-.23
     hangstijl(B, l, x, y-.208, voet, fijn)
     B.doos(HOUT, x-.109, y-.316, voet, x+.109, y, zw-.15)
@@ -139,7 +140,7 @@ def console(B, l, x, y, diepte, fijn):
 def luifel(B, D):
     l, m, r = D["luifel"], D["middenbouw"], D["middenrisaliet"]
     xl = m["x_links_m"]
-    xr = D["traptoren"]["x_m"]-D["traptoren"]["straal_m"]
+    xr = l["x_rechts_m"]
     zw, zr = l["hoogte_muur_m"], l["hoogte_rand_m"]
     ml, mr = l["midden_x_links_m"], l["midden_x_rechts_m"]
     a, b = ml-l["uitsteek_zij_midden_m"], mr+l["uitsteek_zij_midden_m"]
@@ -159,8 +160,12 @@ def luifel(B, D):
     for p, q in zip(goot[1:-1], muur[1:-1]):
         B.staaf("zink", p+Z*.02, q+Z*.02, .055, 8)
         B.staaf(HOUT, p-Z*.21, q-Z*.21, .134)
-    for assen, v, uit in (("consoles_midden_m", y, y-voor), ("consoles_links_m", 0, -zij),
-                           ("consoles_rechts_m", 0, -zij)):
+    # De hangstijlen staan tegen de voorkant van de penanten, half in het metselwerk (GH, 3205).
+    def steunvlak(d):
+        return .11 - max(a["uitsteek_m"][0] for a in d["penanten"])
+    ym, yz = y+steunvlak(r), steunvlak(m)
+    for assen, v, goot_y, muur_y in (("consoles_midden_m", ym, voor, y), ("consoles_links_m", yz, zij, 0),
+                                     ("consoles_rechts_m", yz, zij, 0)):
         for x in l[assen]:
-            console(B, l, x, v, uit, fijn)
+            console(B, l, x, v, v-goot_y, (zw-zr)/(muur_y-goot_y), fijn)
     luifelklok(B, l, (ml+mr)/2, voor)

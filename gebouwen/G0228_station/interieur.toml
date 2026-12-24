@@ -16,6 +16,9 @@ lengte_m = 29.66
 diepte_m = 14.24
 kopwand_m = 0.42
 wand_m = 0.64
+# Hulpvlak achter de zijmuur van het risaliet, buiten de zuilenas. De muur zelf (blinde boog, nis van het wapen) staat ervoor. Het vlak
+# mag niet met de buitengevel meeschuiven: dan komt het voor de muur te liggen. Geen maat van een blad.
+wang_achter_m = 0.055
 plafond_vrij_m = 0.12
 
 [wachtkamer]
@@ -24,6 +27,9 @@ methode = "Plattegrond op 59 px/m: binnenwerk x 598–1166, y 2945–3771. De ca
 betrouwbaarheid = "A"
 breedte_m = 9.63
 diepte_m = 14.0
+# Van het voorste gevelvlak tot het binnenvlak aan het plein. 959-3203, 59 px/m: middelste liseen op y 3804,8 en 3806,4, binnenvlak op
+# 3770,5 tot 3772. Het glas ligt daar 0,095 m voor. De kamer wordt zo 13,9 m diep; het gebouwdeel is in het model 0,1 m ondieper dan op het blad.
+pleinwand_m = 0.58
 hoogte_m = 5.87          # kruin van de troggewelfjes, F33162
 zuilen_x_m = [3.262, 6.518]    # F33162; 959-3203 geeft 3,29 en 6,49 (verschil binnen 0,3 mm op het blad)
 zuilen_y_m = [3.873, 10.154]   # F33162; 959-3203 geeft 3,92 en 10,15
@@ -149,16 +155,18 @@ stamvoeg_m = [1.2]
 laag = [[-13.32, 1.50, "deur", 2], [-10.22, 1.68, "deur", 3], [-7.135, 1.49, "raam", 2], [7.135, 1.49, "raam", 2], [10.235, 1.72, "deur", 3], [13.32, 1.50, "raam", 2]]
 hoog = [[-13.37, 1.60], [-10.25, 1.80], [-7.13, 1.60], [7.13, 1.60], [10.25, 1.80], [13.37, 1.60]]
 # dorpel, bovenkant glas, bovenkant tussendorpel, geboorte en kruin; hoogte van de donkere regel
-raam_m = [1.0, 2.985, 3.20, 4.92, 5.115]
+raam_m = [1.0, 2.985, 3.20, 5.00, 5.20]
 kalf_m = 0.11
-deur_m = [2.75, 3.17, 4.92, 5.115]
+deur_m = [2.75, 3.17, 5.00, 5.20]
 # geboorte en kruin van het boogje boven een zijlicht en boven het midden van drie lichten
-koppen_m = { "2" = [[4.86, 4.97], [4.86, 4.97]], "3" = [[4.73, 4.81], [4.90, 5.01]] }
+koppen_m = { "2" = [[4.875, 4.98], [4.875, 4.98]], "3" = [[4.84, 4.92], [5.065, 5.17]] }
 # hart, breedte, diepte vóór het wandvlak
 stammen = [[-11.83, 0.42, 0.225], [-8.63, 0.42, 0.225], [8.63, 0.42, 0.225], [11.83, 0.42, 0.225]]
 muurzuil_m = [5.03, 5.39, 0.535]
 banden_m = [[2.20, 2.38], [3.03, 3.20], [3.78, 3.97], [4.50, 4.68]]
 hoge_banden_m = [[7.10, 7.29], [8.01, 8.21], [8.94, 9.15], [9.83, 10.02]]
+hoge_roeden_m = [7.36, 8.29, 9.20, 9.90]
+hoog_afzaat_m = 0.43
 
 # Voorbogen, in de zijbeuken en onder de middelste gaanderij: een vlak segment op rechte benen. Geboorte en kruin van de hoek;
 # voorvlak achter de rand van de gaanderij, diepte van de dagkant; onderkant been; dagkant uit het hart van de pijler; dagkant en
@@ -192,6 +200,35 @@ knop_m = 0.606
 knop_ribben = 12
 knop_profiel_m = [[3.57, 0.090], [3.545, 0.122], [3.51, 0.144], [3.47, 0.154], [3.43, 0.153], [3.39, 0.142], [3.35, 0.118], [3.32, 0.086], [3.29, 0.052], [3.25, 0.046], [3.215, 0.050], [3.185, 0.040], [3.16, 0.0]]
 
+# De voorwand van het risaliet: drie deuren met drie lichten, de vensters naast de klok, en klok en middenvenster samen in één nis.
+[wandpijlers.risaliet]
+vlak_m = 0
+negge_m = 0.19
+sprong_m = 0.07
+glas_m = 0.17
+deur_glas_m = 0.125
+kozijn_m = 0
+stenen_posten = true
+deurstijl_m = [0.148, 0.06, 0.279]
+hoog_glas_m = 0.28
+hoog_rand_m = [[0.24, 0], [0.156, 0.085], [0.156, 0.167]]
+laag = [[-3.30, 1.71, "deur", 3], [0.0, 1.71, "deur", 3], [3.30, 1.71, "deur", 3]]
+hoog = [[-3.29, 1.83], [3.29, 1.83]]
+deur_m = [2.75, 3.17, 4.87, 5.06]
+koppen_m = { "3" = [[4.84, 4.92], [5.065, 5.17]] }
+# kruin van de nis van een hoog venster, van de voet tot de geboorte, en geboorte en kruin per licht onder die kruin
+hoog_kruin_m = 11.47
+hoog_boog_m = 0.42
+hoog_kop_m = [0.37, 0.20]
+banden_m = [[2.20, 2.38], [3.03, 3.20], [3.78, 3.97], [4.50, 4.68]]
+hoge_banden_m = [[7.24, 7.43], [8.15, 8.35], [9.08, 9.29], [9.97, 10.16], [10.97, 11.17]]
+# hart van de zware roeden, en hoogte van de voet onder het glas: raam_roeden_m en raam_afzaat_m in gebouw.toml, hier boven de vloer
+hoge_roeden_m = [7.40, 8.31, 9.22, 9.93, 10.66]
+hoog_afzaat_m = 0.43
+# klok en middenvenster: halve breedte tussen de punten, de nis (ruimte naast het glas, diepte), glas, stijl, geboorte en kruin van de lichten;
+# het driehoekje glas: buitenkant, onderkant en bovenkant, en de punt; lengte van de blokken in de boog
+klok = { half_m = 0.977, rand_m = [[0.24, 0], [0.156, 0.085], [0.156, 0.14]], glas_m = 0.22, stijl_m = 0.165, koppen_m = [11.30, 11.47], driehoek_m = [[0.985, 11.69, 11.92], [0.86, 11.80]], blok_m = 0.30 }
+
 [wandpijlers.perron]
 vlak_m = -0.05
 negge_m = 0.12
@@ -213,6 +250,8 @@ stammen = [[-11.805, 0.40, 0.34], [-8.605, 0.42, 0.34], [-1.705, 0.42, 0.34], [1
 muurzuil_m = [4.86, 5.40, 0.84]
 banden_m = [[2.18, 2.37], [3.15, 3.345], [3.87, 4.055], [4.60, 4.79]]
 hoge_banden_m = [[7.00, 7.16], [7.93, 8.11], [8.82, 8.99], [9.60, 9.80], [10.65, 10.81]]
+hoge_roeden_m = [8.29, 9.20, 9.90, 10.66, 11.37]
+hoog_afzaat_m = 0.32
 console_m = [4.43, 0.18, 4.655, 3.68, 4.10]
 # stenen blok op de kop van het muurstuk achter de muurzuil: onder, boven, afstand tot de wand
 muurkop_m = [4.055, 4.61, 0.635]
@@ -242,8 +281,15 @@ lijst_muur_m = [5.105, 5.24]
 "negge_m, sprong_m, glas_m, deur_glas_m, hoog_glas_m, hoog_rand_m" = { bron = "HUA 959-3210 en 959-3211", methode = "De wand springt haaks terug, daarna loopt een schuine kant naar het glas. Sprong aan het plein: blad 0,115, F65729 0,10. De voorkant van het deurblad ligt 0,065 achter het wandvlak. Hoge ramen van 959-3211, 472 px/m op de vergroting", betrouwbaarheid = "A" }
 "raamkant_m, voetje_m, kalf_m, kozijn_m, deurstijl_m" = { bron = "HUA 959-3210, F33161 en F65729", methode = "Schuine kant rond elk licht en het voetje boven de dorpel van F33161 (van voren) en F65729; donkere regel van 0,11 m met daaronder een lichte strook. Verdeling van de deurvleugel aan het plein: de randen van de vier ruiten op F65729 op acht hoogten teruggerekend naar het deurvlak, spreiding 0,01 m. Daaruit volgt ook dat de vleugels 0,03 m achter het kozijn liggen en het glas nog 0,04 m dieper. 959-3210 tekent dezelfde indeling met ruiten van 0,19 tot 0,23 m, maar met de vleugels gelijk met het kozijn; daar is de foto gevolgd. Aan het perron de regel en de voetjes naar het plein (C)", betrouwbaarheid = "B" }
 "tegel_m, plint_m, lijst_m, lijstvlak_m, plintkop_m, plint_uit_m, stamplint_m, stamplint_uit_m" = { bron = "F65729 en F33161", methode = "Hoogten rechtgetrokken op het wandvlak. F33161 geeft de hoogten aan het plein 4 tot 6 procent lager; de gevel 959-3205 bevestigt F65729. Plint en tegellijst lopen de hoek om, de nis in. Het voetblok is op beide pijlers van F65729 een blok met een schuine bovenkant en steekt 0,06 uit; 959-3210 tekent 0,08 met een tussenlijn", betrouwbaarheid = "B" }
-"raam_m, deur_m, stijl_m" = { bron = "HUA 959-3205 en F65729 (plein), HUA 959-3206 en F65731 (perron)", methode = "Dorpel, tussendorpel en deurkroon op de gevelbladen, 59 px/m vanaf de vloer, vergeleken met de rechtgetrokken foto's: verschil tot 0,05 m. De bovenkant van de pleinramen zit op 3205 achter de luifel en komt uit F65729. De bogen aan het perron zijn binnen op geen foto te zien en komen van 3206; hun straal (1,35 m) is die van het raam op F33161", betrouwbaarheid = "B" }
-"koppen_m, hoog_boog_m, hoog_kop_m" = { bron = "HUA 959-3205 en 959-3206, F33161", methode = "Elk licht heeft een eigen boogje en bij drie lichten is het middelste hoger. Vorm van F33161 en 3206; hoogten aan het plein uit F65729, aan het perron uit 3206, de hoge ramen uit 3205", betrouwbaarheid = "B" }
+"raam_m, deur_m, stijl_m" = { bron = "HUA 959-3205 en F65729 (plein), HUA 959-3206 en F65731 (perron)", methode = "Dorpel, tussendorpel en deurkroon op de gevelbladen, 59 px/m vanaf de vloer, vergeleken met de rechtgetrokken foto's: verschil tot 0,05 m. De bovenkant van de pleinramen zit op 3205 achter de luifel; zie de regel hieronder. De bogen aan het perron zijn binnen op geen foto te zien en komen van 3206; hun straal (1,35 m) is die van het raam op F33161", betrouwbaarheid = "B" }
+"plein.raam_m, plein.deur_m (geboorte en kruin), plein.koppen_m, risaliet.koppen_m" = { bron = "F33161, met HUA 959-3205, 959-3206 en F65729", methode = "Kruinen gemeten op F33161 met een camera die op de banden van het risaliet is gezet (rest 1,2 px): twee lichten 4,96 tot 4,99, zijlicht 4,89 tot 4,93, midden 5,13 tot 5,19 m. Dezelfde hoogten als buiten ([bouwdeel.onder_luifel]). F65729 geeft 0,15 m lager, onder een scherpe hoek; 959-3206 tekent aan het perron 0,04 tot 0,10 m hoger", betrouwbaarheid = "B" }
+"risaliet.laag, risaliet.negge_m, risaliet.sprong_m, risaliet.glas_m" = { bron = "HUA 959-3210", methode = "Deurnis 2,10 m breed en 1,71 m tussen de posten, 118 px/m, gelijk voor de drie ingangen", betrouwbaarheid = "A" }
+"risaliet.deur_m, risaliet.banden_m" = { bron = "[wandpijlers.plein]", methode = "Overgenomen van de zijwanden. Het tochtportaal en het plaatskaartenbureau staan er op elke foto voor", betrouwbaarheid = "C" }
+"risaliet.hoog, risaliet.hoog_rand_m, risaliet.hoog_glas_m" = { bron = "HUA 959-3211", methode = "Vensters naast de klok 1,83 m tussen de punten op 3,28 m uit het midden; dagkant 0,24 m, raamplaat 0,167 m diep, glas 0,28 m achter de wand", betrouwbaarheid = "A" }
+"risaliet.hoog_kruin_m, risaliet.hoog_boog_m, risaliet.hoog_kop_m, risaliet.hoge_banden_m" = { bron = "F65727, HUA 959-3205 en F33161", methode = "Even hoog als buiten: het glas eindigt op 12,02 m boven het trottoir. Banden op de lagen van de gevel; de onderste drie zijn op F33161 te zien", betrouwbaarheid = "B" }
+"plein.hoge_roeden_m, risaliet.hoge_roeden_m, perron.hoge_roeden_m, hoog_afzaat_m" = { bron = "F65727, F33161, HUA 959-3205 en 959-3206", methode = "Dezelfde hoogten als buiten (raam_roeden_m en raam_afzaat_m in gebouw.toml), gemeten op F65727. F33161 toont van binnen dezelfde ongelijke afstanden: twee keer 0,7 m en daaronder 0,9 m, en glas tot 0,39 m boven de dorpel. Aan het perron zijn de roeden van het plein overgenomen (C)", betrouwbaarheid = "A" }
+"risaliet.klok" = { bron = "HUA 959-3211, 959-3205, F33161 en F65727", methode = "Halve breedte 0,977 en dagkant uit 959-3211. Kruin van de lichten 12,22 m boven het trottoir, als buiten. Dat venster en klok in een nis zitten en dat er licht door de driehoekjes valt, komt van F33161. De driehoekjes zijn daar gemeten met een camera die alleen op de wijzerplaat is gezet; de blokken met de camera van de hele foto (B)", betrouwbaarheid = "A" }
+"hoog_boog_m, hoog_kop_m, perron.koppen_m" = { bron = "HUA 959-3205 en 959-3206, F33161", methode = "Elk licht heeft een eigen boogje en bij drie lichten is het middelste hoger. Vorm van F33161 en 3206; hoogten aan het perron uit 3206, de hoge ramen uit 3205", betrouwbaarheid = "B" }
 "blok_m" = { bron = "F33161", methode = "Vijf donkere blokken in de lichte boog om de lage openingen: kruin, twee op de flanken en twee op de bovenste band", betrouwbaarheid = "B" }
 "plein.banden_m, perron.banden_m" = { bron = "F65729 en HUA 959-3205 (plein), F65731 en HUA 959-3206 (perron)", methode = "Binnen rechtgetrokken op het wandvlak. Aan het perron op de zijmuur bij de muurzuil (x 5,40) en op de wand zelf, met de camera van issue 117; dezelfde hoogte op 1 cm. De bovenste band loopt niet over die zijmuur. De banden op de gevels liggen op dezelfde lagen, verschil tot 0,15 m", betrouwbaarheid = "A" }
 "hoge_banden_m" = { bron = "HUA 959-3205 (plein), HUA 959-3206 (perron), F33161, F65729 en F65730", methode = "Op de foto's rechtgetrokken op het wandvlak, met de camera's van issue 117: F65729 en F33161 voor het plein, F65730 voor het perron (op drie stukken muur). De banden op de gevels 959-3205 en 959-3206 liggen op dezelfde lagen, met de krimp van de afdrukken erbij. De bovenste band van het plein is binnen niet te zien", betrouwbaarheid = "B" }
@@ -651,7 +697,9 @@ betrouwbaarheid = "A"
 asafstand_m = 3.39
 middenfront_m = 1.92
 uitbouw_m = 0.76
-zijschot_m = 2.54
+# plaats van het zijfront, van de hallijn van [hal].wand_m (y 0,64) naar het plein: y 0,18, waar het op F33161, F65731 en F65729 past.
+# Los van de voorgevel. 959-3210 tekent het 0,14 m verder de hal in, 2,54 m voor de binnenkant van de voorwand (dossier B1.8).
+zijschot_m = 0.46
 # stijlen: breedte en dikte; daarna het hart, gemeten vanaf de middenas
 stijl_m = [0.125, 0.18]
 # voorkant van die stijl, gemeten vanaf het glas naar de hal toe

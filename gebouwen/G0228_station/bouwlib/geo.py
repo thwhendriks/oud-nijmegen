@@ -31,10 +31,21 @@ class Bouwer:
         self.v = None
         self.detail = detail  # 0 = volume, 1 = gevel, 2 = alles
         self.na_objecten = []  # wat er nog moet gebeuren als de objecten er zijn, zoals een UV-laag
+        self.vormen = {}       # vormen die vaker voorkomen, zoals een kapspant: één gaas, veel plaatsen
+        self.plaatsen = []     # (naam van het object, vorm, matrix); de naam begint met het bouwdeel en een punt
 
     def kies(self, naam):
         self.v = self.delen.setdefault(naam, [])
         return self
+
+    def vorm(self, naam):
+        """De vlakken hierna horen bij een vorm die met plaats() op zijn plek komt."""
+        self.v = self.vormen.setdefault(naam, [])
+        return self
+
+    def plaats(self, naam, vorm, matrix):
+        """Zet een vorm neer als eigen object met een gedeeld gaas, bijvoorbeeld perronzijde.spant_01."""
+        self.plaatsen.append((naam, vorm, matrix))
 
     def merk(self):
         return len(self.v)
@@ -133,6 +144,141 @@ class Bouwer:
 
 # ---------------------------------------------------------------- gevels
 
+# F8. Speklagen, boogstenen en blokken liggen op F65726, F65727 en F65728 (1893-1894) vlak in het metselwerk: ze werpen nergens een
+# schaduw. Het volle model laat ze een paar millimeter uitsteken, elk met een eigen maat, zodat er geen vlakken samenvallen. Het
+# webmodel houdt de grotere maat van de bouwdelen: de kijker onderscheidt op 100 m afstand geen 6 mm.
+VLAK = {"band": 0.006, "voeg": 0.009, "steen": 0.011, "blok": 0.014}
+
+
+def fijn(B):
+    """Het volle model, niet het webmodel en niet de lagere detailniveaus."""
+    return B.detail == 2 and not getattr(B, "web", False)
+
+
+def voor(B, uit, soort="band"):
+    """Uitsteek van een band of blok voor het metselwerk. Wat meer uitsteekt dan een band of blok (een lijst, een dorpel) blijft."""
+    return VLAK[soort] if fijn(B) and uit <= (0.026 if soort == "band" else 0.051) else uit
+
+
+def boogdeling(a, b, mid, steek):
+    """Aantal staande stenen in het stuk boog van hoek a tot b: oneven, zodat het begint en eindigt met een hele steen."""
+    n = max(1, round((b - a) * mid / steek))
+    return n + (n % 2 == 0) * (1 if n * steek < (b - a) * mid else -1)
+
+
+def boogstenen(B, st, uc, zc, r, dikte, hoeken, blokken, d=0.0, web=0.03, dag=0.0, steek=0.063, steen="rollaag"):
+    """Boog van metselwerk: lichte blokken met daartussen staande bakstenen, om en om een hele steen en twee koppen (F65727).
+
+    De ring loopt om (uc, zc) van straal r tot r + dikte en over de hoeken (van, tot), gerekend vanaf de kruin, rechts positief.
+    blokken: [(van, tot), ...] van de lichte stenen, ook als hoek. d: het vlak waar de boog in ligt. dag: zo diep zijn de blokken ook aan
+    de onderkant van de boog te zien, net als de staande stenen ertussen. steen: het materiaal van die stenen. Het webmodel krijgt alleen de blokken; de muur erachter is daar al van baksteen.
+    """
+    vol, r1 = fijn(B), r + dikte
+
+    def p(a, straal, diep):
+        return st.p(uc + straal * math.sin(a), zc + straal * math.cos(a), d + diep)
+
+    def stuk(mat, a0, a1, uit, einden, r=r):
+        n = max(1, math.ceil((a1 - a0) * r1 / 0.12)) if vol else 1
+        hs = [a0 + (a1 - a0) * i / n for i in range(n + 1)]
+        for h, k in zip(hs, hs[1:]):
+            B.vlak(mat, [p(h, r, uit), p(k, r, uit), p(k, r1, uit), p(h, r1, uit)])
+            B.vlak(mat, [p(h, r, 0), p(k, r, 0), p(k, r, uit), p(h, r, uit)])
+            B.vlak(mat, [p(k, r1, 0), p(h, r1, 0), p(h, r1, uit), p(k, r1, uit)])
+        if einden:
+            B.vlak(mat, [p(a0, r1, 0), p(a0, r, 0), p(a0, r, uit), p(a0, r1, uit)])
+            B.vlak(mat, [p(a1, r, 0), p(a1, r1, 0), p(a1, r1, uit), p(a1, r, uit)])
+
+    blokken = sorted(blokken)
+    for a, b in blokken:
+        stuk("natuursteen", a, b, voor(B, web, "blok"), True, r - 0.009 if vol and dag else r)
+        n = math.ceil((b - a) * r1 / 0.12) if vol and dag else 0
+        for h, k in ((a + (b - a) * i / n, a + (b - a) * (i + 1) / n) for i in range(n)):
+            B.vlak("natuursteen", [p(h, r - 0.009, -dag), p(k, r - 0.009, -dag), p(k, r - 0.009, 0), p(h, r - 0.009, 0)])
+    if not vol:
+        return
+    rand = [hoeken[0], *(h for q in blokken for h in q), hoeken[1]]
+    mid, uit = r + dikte / 2, VLAK["steen"]
+    ri = r - 0.007 if dag else r + 0.004            # met een zichtbare onderkant liggen de stenen net voor de dagkant van de muur
+    for a, b in zip(rand[::2], rand[1::2]):
+        if (b - a) * mid < 0.03:
+            continue
+        stuk("voegwerk", a, b, VLAK["voeg"], False, r - 0.005 if dag else r)
+        n = boogdeling(a, b, mid, steek)
+        breed = (b - a) / n
+        for i in range(n):
+            h, k = a + i * breed + 0.0045 / mid, a + (i + 1) * breed - 0.0045 / mid
+            for q0, q1 in (((ri, r1 - 0.004),) if i % 2 == 0 else ((ri, mid - 0.0045), (mid + 0.0045, r1 - 0.004))):
+                B.vlak(steen, [p(h, q0, uit), p(k, q0, uit), p(k, q1, uit), p(h, q1, uit)])
+            if dag:
+                B.vlak("voegwerk", [p(q, r - 0.005, y) for q, y in ((a + i * breed, -dag), (a + (i + 1) * breed, -dag), (a + (i + 1) * breed, 0), (a + i * breed, 0))])
+                y0, stoot = uit, -(0.105 if i % 2 == 0 else 0.05)           # koppen, per steen half verspringend
+                while y0 > -dag + 0.01:
+                    y1 = max(stoot, -dag)
+                    B.vlak(steen, [p(h, ri, y1), p(k, ri, y1), p(k, ri, y0), p(h, ri, y0)])
+                    y0, stoot = y1 - 0.009, stoot - 0.11
+
+
+def omlijsting(B, st, uc, half, zg, pijl, m, web=0.03, dag=0.0):
+    """Boog met lichte blokken, aanzetblokken en dorpelblokken om een opening; de maten zijn halve breedten uit het hart (3205, 3206).
+
+    m: ring_m, de dikte van de boog; blokken_m [half, [van, tot]], de sluitsteen en de twee blokken in de flanken, op de binnenrand van
+    de boog; aanzet_m [buitenkant, onderkant], het blok onder de aanzet tot aan de boog; dorpel_m [buitenkant, onder, boven].
+    Bij een rechte bovenkant is de boog een strek: strek_m [halve breedte boven, bovenkant] en aanzet_m [binnen, buiten, onder, boven].
+    """
+    uit = voor(B, web, "blok")
+
+    def blok(punten):
+        for s in (-1, 1):
+            q = [(uc + s * u, z) for u, z in punten][::s]
+            B.hex("natuursteen", [st.p(*v) for v in q], [st.p(*v, uit) for v in q], rug=False)
+
+    if pijl > 0:
+        r = (half * half + pijl * pijl) / (2 * pijl)
+        zc, r1, eind = zg + pijl - r, r + m["ring_m"], math.asin(min(1.0, half / r))
+        k0, *flank = m["blokken_m"]
+        lichten = [(-k0, k0)] + [q for a, b in flank for q in ((-b, -a), (a, b))]
+        boogstenen(B, st, uc, zc, r, m["ring_m"], (-eind, eind), [[math.asin(u / r) for u in q] for q in lichten], web=web, dag=dag)
+        if "aanzet_m" in m:
+            buiten, z0 = m["aanzet_m"]
+            u, z = r1 * math.sin(eind), zc + r1 * math.cos(eind)
+            blok([(half, z0), (max(buiten, u), z0), (max(buiten, u), z), *([(u, z)] if buiten > u + 1e-4 else []), (half, zg)])
+    else:
+        (boven, zt), k0 = m["strek_m"], m["blokken_m"][0]
+        f = boven / half
+        B.hex("natuursteen", *[[st.p(uc + u, z, q) for u, z in ((-k0, zg), (k0, zg), (k0 * f, zt), (-k0 * f, zt))] for q in (0, uit)], rug=False)
+        for s in (-1, 1) if fijn(B) else ():
+            B.vlak("voegwerk", [st.p(uc + s * u, z, VLAK["voeg"]) for u, z in ((k0, zg), (half, zg), (boven, zt), (k0 * f, zt))][::s])
+            n = max(1, round((half - k0) / 0.063))
+            for i in range(n):
+                a, b = (k0 + (half - k0) * (i + e) / n for e in (0.08, 0.92))
+                B.vlak("rollaag", [st.p(uc + s * u, z, VLAK["steen"]) for u, z in
+                                   ((a, zg + .004), (b, zg + .004), (b * f, zt - .004), (a * f, zt - .004))][::s])
+        a, b, z0, z1 = m["aanzet_m"]
+        blok([(a, z0), (b, z0), (b, z1), (a, z1)])
+    if "dorpel_m" in m:
+        buiten, z0, z1 = m["dorpel_m"]
+        blok([(half, z0), (buiten, z0), (buiten, z1), (half, z1)])
+
+
+def gedraaid(B, st, u, d, mat, profiel, seg=14):
+    """Rond stuk van een zuiltje, met het hart op (u, d). profiel: [(straal, hoogte), ...] van onder naar boven."""
+    hart = st.p(u, 0, d)
+    for (r0, z0), (r1, z1) in zip(profiel, profiel[1:]):
+        B.ring(mat, hart.x, hart.y, r0, z0, r1, z1, seg)
+
+
+def nisbanden(B, st, nissen, banden):
+    """De speklagen lopen door achter in de nissen (F65727, GN8178)."""
+    if B.detail < 2:
+        return
+    for nis in nissen:
+        w, d = nis["b"] / 2, nis["diepte"]
+        for z, h, _, mat in banden:
+            if z >= nis["z0"] and z + h < nis["z1"]:
+                B.sdoos(st, mat, nis["u"] - w, nis["u"] + w, z, z + h, -d, -d + 0.01)
+
+
 def boogpunten(uc, b, z1, h, n=10):
     """Punten van een segmentboog, van de rechter- naar de linkergeboorte."""
     if h <= 1e-6:
@@ -147,9 +293,10 @@ def boogpunten(uc, b, z1, h, n=10):
 def gevel(B, st, mat, u0, u1, z0, z1, openingen=(), banden=(), diepte=0.28, steen="natuursteen", n_boog=10):
     """Een recht gevelvlak met openingen, dagkanten, kozijnen, blokken en speklagen.
 
-    opening: dict(u, b, z0, z1, boog=0, soort='raam'|'deur'|'blind', glas='glas',
+    opening: dict(u, b, z0, z1, boog=0, soort='raam'|'deur'|'blind'|'gat', glas='glas',
                   delen=1, kalf=[hoogtes], blok=True, dorpel=True)
     band: (z, hoogte, uitsteek, materiaal)
+    De bogen en blokken om een opening staan in omlijsting (zie de functie), of anders in blok, ring en sluit.
     """
     simpel = B.detail == 0
     us = {u0, u1}
@@ -183,7 +330,8 @@ def gevel(B, st, mat, u0, u1, z0, z1, openingen=(), banden=(), diepte=0.28, stee
                     B.vlak(mat, [st.p(ua, start), st.p(ub, start), st.p(ub, eind), st.p(ua, eind)])
                 start = None
     for o in ops:
-        _opening(B, st, mat, o, diepte, steen, n_boog)
+        if o.get("soort") != "gat":         # een gat wordt door de aanroeper gevuld
+            _opening(B, st, mat, o, diepte, steen, n_boog)
     if simpel:
         return
     for zb_, hb, db, mb in banden:
@@ -205,7 +353,15 @@ def gevel(B, st, mat, u0, u1, z0, z1, openingen=(), banden=(), diepte=0.28, stee
             iv = nieuw
         for p, q in iv:
             if q - p > 0.03:
-                B.sdoos(st, mb, p, q, zb_, zb_ + hb, 0, db)
+                B.sdoos(st, mb, p, q, zb_, zb_ + hb, 0, voor(B, db))
+        for o in ops if fijn(B) else ():        # een band is een laag van het metselwerk en loopt de dagkant in (F65727)
+            if o.get("rond") or o.get("soort") == "gat" or "venster" in o or "dagkant" in o or zb_ < o["z0"] or zb_ + hb > o["z1"]:
+                continue
+            d = o.get("diepte", diepte)
+            for s in (-1, 1):
+                u = o["u"] + s * (o["b"] / 2 - 0.002)
+                if u0 < u < u1:
+                    B.vlak(mb, [st.p(u, zb_ + hb * i, -d * j) for i, j in ((0, 0), (1, 0), (1, 1), (0, 1))][::s])
 
 
 def _ronde_opening(B, st, mat, o, d, seg=32):
@@ -226,6 +382,10 @@ def _ronde_opening(B, st, mat, o, d, seg=32):
 
 
 def _opening(B, st, mat, o, diepte, steen, n):
+    if "venster" in o:              # het terugkerende venster van vleugels en hoekgebouwen (F1)
+        from . import vensters
+        vensters.teken(B, st, mat, o)
+        return
     uc, b, za, zb = o["u"], o["b"], o["z0"], o["z1"]
     h = o.get("boog", 0)
     d = o.get("diepte", diepte)
@@ -254,18 +414,19 @@ def _opening(B, st, mat, o, diepte, steen, n):
         koz = o.get("kozijn", "kozijn")
         kb = o.get("kozijnbreedte", 0.07)
         df = -d + 0.05
+        dm, dr = df - 0.002, df - 0.004     # middenstijl en regels iets terug: samenvallende vlakken worden zwarte blokjes
         B.sdoos(st, koz, uL, uL + kb, za, zb, -d, df)
         B.sdoos(st, koz, uR - kb, uR, za, zb, -d, df)
-        B.sdoos(st, koz, uL, uR, za, za + kb, -d, df)
+        B.sdoos(st, koz, uL, uR, za, za + kb, -d, dr)
         delen = o.get("delen", 2 if b > 1.2 else 1)
         zt = top if h == 0 else zb
         for k in range(1, delen):
             um = uL + b * k / delen
             # middenstijl loopt door tot de boog
             ztop = zb if h == 0 else zb + h * (1 - (2 * abs(um - uc) / b) ** 2) * 0.98
-            B.sdoos(st, koz, um - kb * 0.6, um + kb * 0.6, za, ztop, -d, df)
+            B.sdoos(st, koz, um - kb * 0.6, um + kb * 0.6, za, ztop, -d, dm)
         for zk in o.get("kalf", [zb] if h > 0 else []):
-            B.sdoos(st, koz, uL, uR, zk - kb / 2, zk + kb / 2, -d, df)
+            B.sdoos(st, koz, uL, uR, zk - kb / 2, zk + kb / 2, -d, dr)
         if h > 0:
             f = 1 - kb / (b / 2)
             for i in range(nb):
@@ -275,7 +436,7 @@ def _opening(B, st, mat, o, diepte, steen, n):
                 B.hex(koz, [st.p(*pi, -d), st.p(*qi, -d), st.p(*q, -d), st.p(*p, -d)],
                       [st.p(*pi, df), st.p(*qi, df), st.p(*q, df), st.p(*p, df)], rug=False)
         else:
-            B.sdoos(st, koz, uL, uR, zb - kb, zb, -d, df)
+            B.sdoos(st, koz, uL, uR, zb - kb, zb, -d, dr)
         if soort == "deur":
             hd = o.get("deur_h", zb - za)
             B.sdoos(st, o.get("deur", "deur"), uL + kb, uR - kb, za, za + hd, -d, -d + 0.04)
@@ -284,6 +445,9 @@ def _opening(B, st, mat, o, diepte, steen, n):
     # natuursteen: dorpel, blokken langs de dagkant, boogstenen
     if o.get("dorpel", soort == "raam"):
         B.sdoos(st, steen, uL - 0.1, uR + 0.1, za - 0.16, za, 0, 0.09)
+    if "omlijsting" in o:
+        omlijsting(B, st, uc, b / 2, zb, h, o["omlijsting"], dag=d)
+        return
     if o.get("blok", True):
         hb = o.get("blokhoogte", 0.28)
         bb = o.get("blokbreedte", 0.24)
@@ -296,7 +460,9 @@ def _opening(B, st, mat, o, diepte, steen, n):
             z -= hb
             k += 1
     tr = o.get("ring", 0.3)
-    if h > 0:
+    if h > 0 and "sluit" in o:      # een kleine boog: staande stenen met één licht blok op de kruin (F65727)
+        omlijsting(B, st, uc, b / 2, zb, h, {"ring_m": tr, "blokken_m": [o["sluit"]]}, web=0.04, dag=d)
+    elif h > 0:
         cu, cz, R = cirkel
         f = (R + tr) / R
         for i in range(nb):
@@ -424,22 +590,6 @@ def pinakel(B, x, y, z0, b, h, mat="natuursteen", bol=True):
         B.vlak(mat, [c[i], c[(i + 1) % 4], top])
     if bol and B.detail >= 2:
         B.doos(mat, x - 0.07, y - 0.07, z0 + h - 0.05, x + 0.07, y + 0.07, z0 + h + 0.12)
-
-
-def dakkapel(B, x, y, z, n, b=0.85, h=1.0, diep=1.6, mat="lei", wang="lood"):
-    """Kleine dakkapel met puntdak; (x, y, z) = midden onderkant voorvlak, n = kijkrichting."""
-    st = Stelsel((x, y, 0), n)
-    s = b / 2
-    B.sdoos(st, wang, -s, s, z, z + h, -diep, 0, rug=False)
-    if B.detail >= 1:
-        B.vlak("glas", [st.p(-s + 0.12, z + 0.15, 0.01), st.p(s - 0.12, z + 0.15, 0.01), st.p(s - 0.12, z + h - 0.1, 0.01), st.p(-s + 0.12, z + h - 0.1, 0.01)])
-    o = 0.12
-    top = st.p(0, z + h + b * 0.95, -0.25)
-    c = [st.p(-s - o, z + h, o), st.p(s + o, z + h, o), st.p(s + o, z + h, -diep), st.p(-s - o, z + h, -diep)]
-    for i in range(4):
-        B.vlak(mat, [c[i], c[(i + 1) % 4], top])
-    if B.detail >= 2:
-        B.staaf("gietijzer", top, top + Z * 0.5, 0.02)
 
 
 def toren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, **kw):

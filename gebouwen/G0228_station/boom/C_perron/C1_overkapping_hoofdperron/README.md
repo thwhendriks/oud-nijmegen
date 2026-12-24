@@ -32,7 +32,8 @@ op het noorddeel langs de keermuur.
 
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
-| HUA-beeldbank 154648 | 1918-1923 | de hal onder de hoge kap, met lichtband en lage kap links | bevestigt de constructie (WC1-WC5, WC8, WC13) |
+| HUA-beeldbank 154648 | 1918-1923 | de hal onder de hoge kap, met lichtband en lage kap links | bevestigt de constructie; standpunt `HUA154648` (WC1-WC5, WC8, WC13) |
+| RAN F65728, F45949 | 1894, 1895 | de hal in de lengte, vlak na de bouw | standpunten in `gebouw.toml`; zie [0.2.7](../../0_algemeen/0.2.7_perronfotos.md) |
 | HUA-beeldbank 809779 | 1930-1940 | van boven: hoge kap achter het gebouw, lage kap langs het hele perron | lengte (WC11) |
 
 ## Wat we weten
@@ -59,16 +60,12 @@ De andere waarnemingen staan bij de onderdelen.
 
 ## Het model nu
 
-- `bouwlib/station.py`, `perronzijde()`, lus vanaf regel 426; `gebouw.toml` `kappen`, regel 430.
-- Eén segmentboog van y 15,5 tot 28,82 en x −57,9 tot 55,1 (113,0 m), aanzet z 8,5, top z 11,18. Een glasstrook
-  in de vier middelste van de twaalf segmenten; elders dakvlak met een tweede vlak 0,06 m eronder.
-- Palen van 0,22 m (achtkant) op y 28,52 van het perron tot de aanzet, om de 8,07 m (14 velden).
-- Bij detail 2 staven van 0,05 m langs de boog.
-- Wat klopt: de lengte van de hal (0,4 m verschil), de overspanning van de hoge boog, de plaats van rij 1
-  (0,1 m).
-- Wat afwijkt: de hoogte (1,25 m te hoog, zie C1.1), de spantafstand, de kolommen, het glas.
-- Wat ontbreekt: knie, trekstang, hangstangen, gordingen, beschot, lichtband, lage kap, kolomrij 2,
-  luifel, het deel buiten de hal, ornament en verlichting.
+- `bouwlib/perron/`, met een bestand per onderdeel; maten in `gebouw.toml`, `[[bouwdeel.kappen]]` "hoofdperron".
+- De hoge kap is gebouwd naar bestek 1034 (#28, zie [C1.1](C1.1_hoge_kap/)).
+- Lichtband, lage kap en luifel zijn gebouwd (#29, #30; zie [C1.3](C1.3_lichtband.md) en [C1.4](C1.4_lage_kap_en_luifel/)).
+- De 54 kolommen staan er in hun zeven typen, met regenpijpen, neuten en merken (#31, zie [C1.5](C1.5_kolommen.md)).
+- De elf leeuwenkopconsoles, de 57 beugels aan de bovenvoorgoot en drie lampen staan er sinds #27 (zie
+  [C1.2](C1.2_consoles_leeuwenkop.md), [C1.6](C1.6_ornament.md) en [C1.7](C1.7_verlichting.md)).
 
 ## Interpretatie
 
@@ -79,16 +76,15 @@ De andere waarnemingen staan bij de onderdelen.
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| C1.1 | Hoge kap | [dossier](C1.1_hoge_kap/) | wijkt sterk af |
-| C1.2 | Consoles met leeuwenkop | [dossier](C1.2_consoles_leeuwenkop.md) | ontbreekt |
-| C1.3 | Lichtband (langsligger met glasramen) | [dossier](C1.3_lichtband.md) | ontbreekt |
-| C1.4 | Lage kap en luifel | [dossier](C1.4_lage_kap_en_luifel/) | ontbreekt |
-| C1.5 | Kolommen | [dossier](C1.5_kolommen.md) | wijkt af |
-| C1.6 | Ornament | [dossier](C1.6_ornament.md) | ontbreekt |
-| C1.7 | Verlichting | [dossier](C1.7_verlichting.md) | ontbreekt |
+| C1.1 | Hoge kap | [dossier](C1.1_hoge_kap/) | gebouwd |
+| C1.2 | Consoles met leeuwenkop | [dossier](C1.2_consoles_leeuwenkop.md) | gebouwd |
+| C1.3 | Lichtband (langsligger met glasramen) | [dossier](C1.3_lichtband.md) | gebouwd |
+| C1.4 | Lage kap en luifel | [dossier](C1.4_lage_kap_en_luifel/) | gebouwd |
+| C1.5 | Kolommen | [dossier](C1.5_kolommen.md) | gebouwd |
+| C1.6 | Ornament | [dossier](C1.6_ornament.md) | gebouwd |
+| C1.7 | Verlichting | [dossier](C1.7_verlichting.md) | gebouwd; de bol uit de stationshal, besluit van de gebruiker |
 | C1.8 | Kleur van ijzer en beschot | [dossier](C1.8_kleur.md) | aanname |
 
 ## Open vragen
 
-- Hoe sluit de hoge kap aan op de kopgevels van de bijgebouwen (WC8)? Daar is geen blad van bekeken.
-- Waar staat de grens tussen de delen DD, EE en GG precies (lengtes afgemeten, niet als maatcijfer)?
+- De hoge kap eindigt tegen de kopgevels van de bijgebouwen (WC8). De noordelijke valt op HUA 154648; hoe het dak op de muur aansluit, staat op geen bekeken blad.

@@ -3,6 +3,8 @@ import math
 
 from mathutils import Matrix, Vector
 
+from ..hoekgevel import uitsparingen
+
 
 def _links(v):
     return Vector((-v.y, v.x))
@@ -34,6 +36,31 @@ def _dek(B, materiaal, lijn, z):
     """Een vlak dek. Met een lijst hoogten, een per punt, loopt het af."""
     hoogten = z if isinstance(z, list) else [z] * len(lijn)
     B.vlak(materiaal, [(x, y, k) for (x, y), k in zip(lijn, hoogten)])
+
+
+def _dek_met_gaten(B, materiaal, x0, x1, y0, y1, gaten, z):
+    """Een rechthoekig dek met rechthoekige gaten [x van, tot, y van, tot], in stroken langs x."""
+    ys = sorted({y0, y1, *(min(max(q, y0), y1) for g in gaten for q in g[2:])})
+    for ya, yb in zip(ys, ys[1:]):
+        x = x0
+        for a, b in sorted((g[0], g[1]) for g in gaten if g[2] < yb - 1e-6 and g[3] > ya + 1e-6):
+            if a > x:
+                _dek(B, materiaal, [(x, ya), (a, ya), (a, yb), (x, yb)], z)
+            x = max(x, b)
+        _dek(B, materiaal, [(x, ya), (x1, ya), (x1, yb), (x, yb)], z)
+
+
+def _kuil(B, lijn, diep, y_laag, laag):
+    """De grond om de tunnels, linksom vanaf boven gezien: anders kijk je door elke naad onder het model door. Vanaf y_laag ligt de grond op laag."""
+    punten = [Vector(p) for p in lijn]
+    for p, q in zip(punten, punten[1:] + punten[:1]):
+        delen = [p, q]
+        if (p.y - y_laag) * (q.y - y_laag) < -1e-6:
+            delen.insert(1, p.lerp(q, (y_laag - p.y) / (q.y - p.y)))
+        for a, b in zip(delen, delen[1:]):
+            top = laag if (a.y + b.y) / 2 > y_laag + 1e-6 else 0
+            B.vlak("perron", [(*b, diep), (*a, diep), (*a, top), (*b, top)])
+    B.vlak("perron", [(*p, diep) for p in punten])
 
 
 def _opstand(B, p, q, h, weg=0.0, h_eind=None):
@@ -116,15 +143,43 @@ def bouw_plein(B, G):
     halte = _eiland(B, plein["hoeken_m"], breedte, h)
     hoek = _eiland(B, plein["overkant_m"], breedte, h)
     _rijbaan(B, o["plein_rijbaan"]["materiaal"], buiten, halte, hoek, x0, x1, y0, y1)
-    _dek(B, "perron", [(x0, y1), (x1, y1), (x1, y1 + 60), (x0, y1 + 60)], 0)
+    _spoorterrein(B, G, x0, x1, y0, y1)
 
     delen = {d["naam"]: d for d in G["bouwdeel"]}
-    links = delen["linkerpaviljoen"]["x_links_m"]
-    rechts = delen["rechterpaviljoen"]["x_rechts_m"]
+    links = delen["linkerpaviljoen"]["x_links_m"] + 0.4      # tot onder de muur: de eindgevel heeft verdiepte velden
+    rechts = delen["rechterpaviljoen"]["x_rechts_m"] - 0.4
     gevel = delen["linkervleugel"]["y_voorgevel_m"]
     achter = [(rechts, y1), (rechts, gevel), (links, gevel), (links, y1)]
-    _dek(B, "trottoir", binnen + achter, h)
+    # Het trottoir loopt om de keldertrap en de lichtkokers van het zuidelijke hoekgebouw heen (A7.4, A7.5).
+    voor, zij = uitsparingen(delen["linkerpaviljoen"]) if B.detail else ([], [])
+    rand = achter[:2] + ([(voor[0][0], gevel), *voor, (voor[1][0], gevel)] if voor else []) + achter[2:3]
+    for a, b in zij:
+        rand += [(links, a[1]), a, b, (links, b[1])]
+    _dek(B, "trottoir", binnen + rand + achter[3:], h)
     _dek(B, "kassei", achter[::-1], 0)
     # Sluit de twee kopse kanten bij de overgang naar het perron.
     _opstand(B, achter[-1], buiten[0], h)
     _opstand(B, buiten[-1], achter[0], h)
+
+
+def _spoorterrein(B, G, x0, x1, y_voor, y0):
+    """De grond achter het station: ballast onder de sporen, en land tot aan het perron en de keermuur. Het perron is langer
+    dan het plein: ernaast loopt het land aan beide kanten door."""
+    t = G["omgeving"]["spoorterrein"]
+    peil = next(d["peil_z_m"] for d in G["bouwdeel"] if "peil_z_m" in d)
+    laag, achter, midden = peil + t["ballast_op_m"], t["y_achter_m"], t["midden_y_m"]
+    (za, zb), land = t["zuid_x_m"], [(x, y, peil + h) for x, y, h in t["land_m"]]
+    (na, *_), (nb, *_) = land[0], land[-1]
+    for a, b in ((za, x0), (x1, nb)):
+        _dek(B, "perron", [(a, y_voor), (b, y_voor), (b, y0), (a, y0)], 0)
+    _dek(B, "perron", [(za, y0), (zb, y0), (zb, achter), (za, achter)], laag)
+    _dek_met_gaten(B, "perron", zb, na, midden, achter, t["tunnel_m"], laag)
+    _dek(B, "perron", [*((x, y) for x, y, _ in land), (nb, achter), (na, achter)], laag)
+    B.vlak("perron", [(zb, y0, laag), (za, y0, laag), (za, y0, 0), (zb, y0, 0)])
+    _dek_met_gaten(B, "perron", zb, na, y0, midden, t["tunnel_m"], 0)
+    _kuil(B, t["kuil_m"], t["kuil_diep_m"], midden, laag)
+    for (xa, ya, ha), (xb, yb, hb) in zip(land, land[1:]):
+        B.vlak("perron", [(xa, y0, 0), (xb, yb, hb), (xa, ya, ha)])
+        if xb > xa:
+            B.vlak("perron", [(xa, y0, 0), (xb, y0, 0), (xb, yb, hb)])
+        B.vlak("perron", [(xa, ya, ha), (xb, yb, hb), (xb, yb, laag), (xa, ya, laag)])

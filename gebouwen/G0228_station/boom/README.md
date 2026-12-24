@@ -35,7 +35,7 @@ het dossier van het onderdeel.
   - 0.1.4 Peil: is +1,25 op 959-3221 de bovenkant van de spoorstaaf? (3221, 3209)
   - 0.1.5 Laatste as linkervleugel: venster (3203, 3201) of deur (3205)?
   - 0.1.6 Diepte van het risaliet: 3,0 m (kapplan) of 2,3 m (GH)?
-  - 0.1.7 Spantafstand perronkap: 5,00 / 10,00 m (constructiebladen) tegenover 9,9 m (kapplan)
+  - 0.1.7 Spantafstand perronkap: 10,00 m (constructiebladen en foto's; uitgezocht in #28)
   - 0.1.8 Ruimtenamen: 959-3203 en 959-3201 verschillen soms
 - **[0.2 Bronnen](0_algemeen/0.2_bronnen.md)**
   - 0.2.1 `tekeningen.json` en leeswijzer bijwerken: 959-3207 op 80,8 px/m, 959-3201 0,93 graden gedraaid, regel "de tekening is de basis"
@@ -134,15 +134,15 @@ Ruimten volgens 959-3203, van zuid naar noord, daarna de verdieping (namen nog n
 ## [C Perron](C_perron/)
 
 - **[C1 Overkapping hoofdperron](C_perron/C1_overkapping_hoofdperron/)**: hoge kap in de hal, lage kap en luifel over ca. 350 m [3 · H · 3221, 3224-1, 3217]
-  - [C1.1 Hoge kap](C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/): 1,25 m lager, spanten om de 5 m, beschot zonder glas [3 · H]
+  - [C1.1 Hoge kap](C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/): 1,25 m lager, spanten om de 10 m, golfplaat zonder glas [3 · H]
     - [C1.1.1 Kapspant (vakwerkboog)](C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/C1.1.1_kapspant.md)
     - [C1.1.2 Knie en kast](C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/C1.1.2_knie_en_kast.md)
     - [C1.1.3 Trekstang en hangstangen](C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/C1.1.3_trekstang_en_hangstangen.md)
     - [C1.1.4 Gordingen](C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/C1.1.4_gordingen.md)
     - [C1.1.5 Beschot en dakbedekking](C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/C1.1.5_beschot_en_dakbedekking.md)
   - [C1.2 Consoles met leeuwenkop](C_perron/C1_overkapping_hoofdperron/C1.2_consoles_leeuwenkop.md) [3 · M]
-  - [C1.3 Lichtband (langsligger met glasramen)](C_perron/C1_overkapping_hoofdperron/C1.3_lichtband.md) [3 · H]
-  - [C1.4 Lage kap en luifel](C_perron/C1_overkapping_hoofdperron/C1.4_lage_kap_en_luifel/) [3 · H]
+  - [C1.3 Lichtband (langsligger met glasramen)](C_perron/C1_overkapping_hoofdperron/C1.3_lichtband.md): vier ramen per vak, ruiten van 440 mm [3 · H]
+  - [C1.4 Lage kap en luifel](C_perron/C1_overkapping_hoofdperron/C1.4_lage_kap_en_luifel/): 350 m golfplaat zonder spanten, wand van golfplaat aan de noordkant [3 · H]
     - [C1.4.1 Lage boogkap](C_perron/C1_overkapping_hoofdperron/C1.4_lage_kap_en_luifel/C1.4.1_lage_boogkap.md)
     - [C1.4.2 Luifel](C_perron/C1_overkapping_hoofdperron/C1.4_lage_kap_en_luifel/C1.4.2_luifel.md)
     - [C1.4.3 Stijlen noordoostzijde en wandbekleding](C_perron/C1_overkapping_hoofdperron/C1.4_lage_kap_en_luifel/C1.4.3_stijlen_en_wandbekleding.md)
@@ -219,3 +219,4 @@ Ruimten volgens 959-3203, van zuid naar noord, daarna de verdieping (namen nog n
 - [F6 Sierankers](F_terugkerend/F6_sierankers.md)
 - [F7 Ingezwenkte torenspits](F_terugkerend/F7_torenspits.md)
 - [F8 Speklagen, boogstenen en hoekblokken](F_terugkerend/F8_speklagen.md)
+- [F9 Gebeeldhouwde ornamenten](F_terugkerend/F9_ornamenten.md)

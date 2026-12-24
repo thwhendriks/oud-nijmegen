@@ -12,31 +12,39 @@ def leeg_scene():
     return bpy.context.scene
 
 
+def _gaas(naam, vlakken, klei):
+    verts, faces, mats, idx = [], [], [], []
+    for mat, pts in vlakken:
+        if klei:
+            mat = "klei"
+        if mat not in mats:
+            mats.append(mat)
+        i = len(verts)
+        verts.extend(pts)
+        faces.append(list(range(i, i + len(pts))))
+        idx.append(mats.index(mat))
+    me = bpy.data.meshes.new(naam)
+    me.from_pydata(verts, [], faces)
+    for mnaam in mats:
+        me.materials.append(bpy.data.materials[mnaam])
+    me.polygons.foreach_set("material_index", idx)
+    me.update()
+    ruit_uv(me)
+    return me
+
+
 def maak_objecten(B, betrouwbaarheid, klei=False):
-    """Zet de verzamelde vlakken om in één object per bouwdeel."""
+    """Zet de verzamelde vlakken om in één object per bouwdeel. Vormen die vaker voorkomen (Bouwer.plaats) worden
+    losse objecten met een gedeeld gaas; het deel van hun naam voor de punt is het bouwdeel."""
     objs = {}
-    for naam, vlakken in B.delen.items():
-        if not vlakken:
-            continue
-        verts, faces, mats, idx = [], [], [], []
-        for mat, pts in vlakken:
-            if klei:
-                mat = "klei"
-            if mat not in mats:
-                mats.append(mat)
-            i = len(verts)
-            verts.extend(pts)
-            faces.append(list(range(i, i + len(pts))))
-            idx.append(mats.index(mat))
-        me = bpy.data.meshes.new(naam)
-        me.from_pydata(verts, [], faces)
-        for mnaam in mats:
-            me.materials.append(bpy.data.materials[mnaam])
-        me.polygons.foreach_set("material_index", idx)
-        me.update()
-        ruit_uv(me)
+    werk = [(naam, _gaas(naam, vlakken, klei), None) for naam, vlakken in B.delen.items() if vlakken]
+    gazen = {naam: _gaas(naam, vlakken, klei) for naam, vlakken in B.vormen.items() if vlakken}
+    werk += [(naam, gazen[vorm], matrix) for naam, vorm, matrix in B.plaatsen if vorm in gazen]
+    for naam, me, matrix in werk:
         ob = bpy.data.objects.new(naam, me)
-        ob["betrouwbaarheid"] = betrouwbaarheid.get(naam, "omgeving")
+        if matrix is not None:
+            ob.matrix_world = matrix
+        ob["betrouwbaarheid"] = betrouwbaarheid.get(naam.split(".")[0], "omgeving")
         bpy.context.scene.collection.objects.link(ob)
         objs[naam] = ob
     if not klei:
