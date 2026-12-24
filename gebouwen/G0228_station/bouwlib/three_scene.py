@@ -45,6 +45,7 @@ def bouw(g, detail=2, voluit=()):
     scene = render.leeg_scene()
     luifel = next((d for d in g.get("bouwdeel", []) if d["naam"] == "luifel"), None)
     materialen.maak_alle(g.get("kleuren"), g.get("schil"), luifel)
+    station.bouw_station(geo.Bouwer(detail=detail), g)      # alleen voor de materialen: die maken de bestanden zelf, maar niet als ze licht zijn
     B = _bouwer(set(voluit), detail)
     station.bouw_station(B, g)
     omgeving.bouw_omgeving(B, g)

@@ -631,3 +631,13 @@ bogen, ramen raakten hun roeden kwijt en bij de tunneltrap stond een zwarte vlag
 plaats van een percentage hielp niet: bij 30 mm afwijking blijft er al meer dan een miljoen over. Daarom krijgt de
 telefoon een eigen bak (`THREE_TELEFOON=1`, naar `three/uit_telefoon`) met de lichte perronzijde. Die neemt het licht
 van de hal over en heeft buiten een kwart van de monsters nodig, want zijn lichtkaarten gaan daarna naar de halve maat.
+
+De verdeling binnen die grens is op beeld gekozen, uit zeven varianten van 0,62 miljoen driehoeken naast het volle model. Bij één
+deel voor alles verdween het ruitwerk van de lichtband. Kreeg alleen het gietijzer meer, dan verdwenen de stijlen van de
+ramen. Nu houden gietijzer (0,28), baksteen en natuursteen (0,42) en de houten leuningen (0,9) hun vorm; het
+snijwerk in de hal levert in (0,2). De lichtband staat ook op de telefoon voluit, want in het webmodel heeft hij geen glas. Wat
+de telefoon wel mist: de krullen in de hekken op het perron, en de scherpe kanten van de kolommen.
+
+Het gebouw wordt in één keer gebouwd, met per bestand de keuze voluit of licht (`three_scene._bouwer`). Eerst ging de perronzijde er
+achteraf uit en kwam de lichte ervoor in de plaats. Dat brak op de stappen die na de bouw nog lopen: die wijzen naar
+nummers van vlakken en naar objecten die er dan niet meer zijn.

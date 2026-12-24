@@ -169,7 +169,7 @@ voluit = ["perrongevel", "pleinramen", "penanten", "fries", "sierankers", "hoge_
 # De telefoon krijgt een eigen bak (THREE_TELEFOON=1, naar three/uit_telefoon), met de lichte perronzijde. Uit de volle inklappen
 # tot dezelfde grens gaf kromme kolommen en ramen zonder roeden. Het licht van de hal komt uit de bak voor de computer.
 [telefoon.perronzijde]
-voluit = []
+voluit = ["lichtband"]      # anders mist de lichtband boven de luifels zijn glas
 
 [telefoon.licht]
 samples_indirect = 28       # een kwart: de kaarten gaan daarna naar de halve maat, dus vier texels samen
@@ -179,7 +179,9 @@ samples_direct = 12
 # De lichte versie voor telefoons: snijwerk en smeedwerk vereenvoudigd, texturen kleiner.
 inklap_vc = 0.3
 # Het wapenbord boven de postingang is 1 m groot en telt 104.000 driehoeken: op een telefoon is een tiende ruim genoeg.
-inklap_vc_per_materiaal = { "wapen_*" = 0.08 }
+# Gietijzer: bij een tiende verdwijnen het ruitwerk van de lichtband en de spanten. Baksteen, natuursteen en kozijn (ook de leuningen
+# van de hekken): onder een derde verdwijnen de stijlen van de ramen aan het perron. Het snijwerk in de hal levert daarvoor in.
+inklap_vc_per_materiaal = { "wapen_*" = 0.08, gietijzer = 0.28, baksteen = 0.42, natuursteen = 0.42, kozijn = 0.9, snijwerk = 0.2 }
 inklap_vc_groot = 0.1     # van het hele snijwerk; samen met de blokken blijft de telefoon op ongeveer 0,5 miljoen
 # Losse stukken tot zoveel driehoeken blijven heel, anders verdwijnen de stangen van de hekken en blijven de krullen over.
 heel_tot_driehoeken = { ijzer = 40 }
