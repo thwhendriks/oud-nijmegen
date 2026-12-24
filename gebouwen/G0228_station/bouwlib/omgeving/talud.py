@@ -1,0 +1,185 @@
+"""E2. Het talud van de bosstrook, van het plein en de Spoorstraat omlaag naar het erf van de gasfabriek.
+
+Het plein ligt in het model als één vlak op 0 tot aan de rand. Waar het talud ligt, wordt dat vlak weggesneden. Een snede die hoger
+ligt dan de bovenkant van het talud krijgt een opstand, zodat er geen kier overblijft. Maten: [omgeving.talud] in gebouw.toml. De lijn langs de
+muren komt uit [bouwdeel.keermuren.machine], de lijn achter het trottoir uit het bouwblok met `talud = true`.
+"""
+import math
+import random
+
+from mathutils import Vector
+from mathutils.geometry import delaunay_2d_cdt, intersect_point_line
+
+from ..perron.noordpoort import Baan
+from .bestrating import _binnen
+from .plein import _lijn
+
+GROND = ("kassei", "perron", "terrein")      # vlakken die voor het talud wijken
+RAAK = 2e-3
+
+
+def _dichtst(p, lijn):
+    """Afstand van p tot een open lijn, het stuk en de plaats daarop."""
+    beste = None
+    for i, (a, b) in enumerate(zip(lijn, lijn[1:])):
+        q, t = intersect_point_line(p, a, b)
+        t = min(1.0, max(0.0, t))
+        d = (p - a.lerp(b, t)).length
+        if beste is None or d < beste[0]:
+            beste = (d, i, t)
+    return beste
+
+
+def _links_om(q):
+    return q if (q[1].xy - q[0].xy).cross(q[2].xy - q[0].xy) > 0 else q[::-1]
+
+
+class Talud:
+    def __init__(self, G):
+        o = G["omgeving"]
+        t = self.t = o["talud"]
+        m = next(d["keermuren"]["machine"] for d in G["bouwdeel"] if "machine" in d.get("keermuren", {}))
+        blok = next(d for d in o["straten"]["blok"] if d.get("talud"))
+        self.z0, self.z1 = t["boven_z_m"], t["voet_z_m"]
+        (b0, b1), eind = m["bocht_m"], m["eind_m"]
+        muur = Baan(eind, b1, b0, b0).p[::-1]                        # de hartlijn van de gebogen muur, van de poort naar het plein
+        boven = [Vector(p) for p in t["spoorkant_m"]]
+        begin = len(boven)
+        vlak = [*reversed(m["erfmuur"]["punten_m"]), *muur, *t["pleinrand_m"], blok["band_m"][0][:2], *_lijn(blok["rooilijn_m"]), t["oost_m"]]
+        for p in vlak:
+            p = Vector((p[0], p[1], self.z0))
+            if (p.xy - boven[-1].xy).length > 1e-3:
+                boven.append(p)
+        self.boven, self.spoor = boven, begin
+        self.lijn = [p.xy for p in boven]
+        self.voet = [Vector(p) for p in t["voet_m"]]
+        self.rand = self.lijn + [self.voet[-1], self.voet[0]]        # de omtrek van alles wat lager ligt dan het plein
+        self.helling = self.lijn + self.voet[::-1]
+
+    def rand_z(self, p):
+        """De bovenkant van het talud op het dichtstbijzijnde punt van de bovenlijn."""
+        _, i, t = _dichtst(p, self.lijn)
+        return self.boven[i].z + (self.boven[i + 1].z - self.boven[i].z) * t
+
+    def hoogte(self, p):
+        """De hoogte van de grond op p, of niets als p niet op het talud of het erf ligt."""
+        p = Vector(p[:2])
+        if _binnen(p, self.helling):
+            a, b = _dichtst(p, self.lijn)[0], _dichtst(p, self.voet)[0]
+            z = self.rand_z(p)
+            return z + (self.z1 - z) * a / (a + b)
+        return self.z1 if _binnen(p, self.rand) else None
+
+    # --- de grond ---------------------------------------------------------------------------------------------------------
+
+    def bouw(self, B):
+        B.kies("plein")
+        stroken = self._snijd_uit(B)
+        B.kies("plein")
+        for mat, a, b, za, zb in stroken:
+            ta, tb = self.rand_z(a), self.rand_z(b)
+            if max(abs(za - ta), abs(zb - tb)) > RAAK:
+                B.vlak(mat, [(*a, ta), (*b, tb), (*b, zb), (*a, za)])
+        punten = self.helling + self._raster()
+        n = len(self.helling)
+        co, _, drie, bron, _, _ = delaunay_2d_cdt(punten, [(i, (i + 1) % n) for i in range(n)], [list(range(n))], 1, 1e-4)
+        hoog = [p.z for p in self.boven] + [self.z1] * len(self.voet) + [self.hoogte(p) for p in punten[n:]]
+        for f in drie:
+            B.vlak(self.t["mat"], _links_om([Vector((*co[i], hoog[bron[i][0]])) for i in f]))
+        erf = [Vector((*p, self.z1)) for p in self.voet]
+        B.vlak(self.t["mat"], erf if sum(a.xy.cross(b.xy) for a, b in zip(erf, erf[1:] + erf[:1])) > 0 else erf[::-1])
+
+    def _raster(self):
+        """Punten op de helling, zodat de hoogte ook in de hoeken gelijkmatig verloopt."""
+        s = self.t["raster_m"]
+        xs, ys = [p.x for p in self.helling], [p.y for p in self.helling]
+        uit = []
+        for i in range(math.ceil((max(xs) - min(xs)) / s)):
+            for k in range(math.ceil((max(ys) - min(ys)) / s)):
+                p = Vector((min(xs) + (i + 0.5) * s, min(ys) + (k + 0.5) * s))
+                if _binnen(p, self.helling) and min(_dichtst(p, self.lijn)[0], _dichtst(p, self.voet)[0]) > s / 3:
+                    uit.append(p)
+        return uit
+
+    def _snijd_uit(self, B):
+        """Haal het talud uit de vlakken van het plein. Geeft de sneden langs de bovenlijn: (materiaal, van, tot, hoogte van, hoogte tot)."""
+        x0, x1 = min(p.x for p in self.rand), max(p.x for p in self.rand)
+        y0, y1 = min(p.y for p in self.rand), max(p.y for p in self.rand)
+        nieuw, stroken = [], []
+        for mat, pts in B.delen["plein"]:
+            normaal = sum((a.cross(b) for a, b in zip(pts, pts[1:] + pts[:1])), Vector((0, 0, 0)))
+            buiten_kader = (max(p.x for p in pts) < x0 or min(p.x for p in pts) > x1 or max(p.y for p in pts) < y0 or min(p.y for p in pts) > y1)
+            delen = None
+            if mat in GROND and not buiten_kader and abs(normaal.z) > 0.5 * normaal.length:
+                delen = self._buiten(pts, normaal)
+            if delen is None:
+                nieuw.append((mat, pts))
+                continue
+            for q in delen:
+                nieuw.append((mat, q))
+                for a, b in zip(q, q[1:] + q[:1]):
+                    if all(_dichtst(p, self.lijn)[0] < RAAK for p in (a.xy, b.xy, (a.xy + b.xy) / 2)):
+                        stroken.append((self.t["opstand"] if mat == "kassei" else self.t["mat"], a.xy, b.xy, a.z, b.z))
+        B.delen["plein"][:] = nieuw
+        return stroken
+
+    def _buiten(self, pts, normaal):
+        """De driehoeken van een vlak die buiten het talud vallen, of niets als het vlak het talud niet raakt."""
+        vlak = [p.xy for p in (pts if normaal.z > 0 else pts[::-1])]
+        n, r = len(vlak), len(self.rand)
+        randen = [(i, (i + 1) % n) for i in range(n)] + [(n + i, n + (i + 1) % r) for i in range(r)]
+        co, _, drie, _, _, van = delaunay_2d_cdt(vlak + self.rand, randen, [list(range(n)), list(range(n, n + r))], 0, 1e-4)
+        if not any(0 in v and 1 in v for v in van):
+            return None
+        z = lambda p: pts[0].z - ((p.x - pts[0].x) * normaal.x + (p.y - pts[0].y) * normaal.y) / normaal.z
+        uit = [_links_om([Vector((*co[i], z(co[i]))) for i in f]) for f, v in zip(drie, van) if 0 in v and 1 not in v]
+        return [q for q in uit if (q[1].xy - q[0].xy).cross(q[2].xy - q[0].xy) > 1e-7]
+
+    # --- hek en begroeiing ------------------------------------------------------------------------------------------------
+
+    def hek(self, B):
+        """Staanders met een punt en fijne spijlen ertussen; de bovenlijn hangt door (F33337)."""
+        h = self.t["hek"]
+        eerste = next(i for i, p in enumerate(self.lijn) if (p - Vector(self.t["pleinrand_m"][0])).length < 1e-3)
+        straat = next(i for i, p in enumerate(self.lijn) if (p - Vector(self.t["pleinrand_m"][-1])).length < 1e-3) + 1
+        lijn = self.lijn[eerste:-1]
+        weg = [0.0]
+        for a, b in zip(lijn, lijn[1:]):
+            weg.append(weg[-1] + (b - a).length)
+        tot = next((s for p, s in zip(lijn, weg) if p.y < h["tot_y_m"]), weg[-1])
+
+        def op(s):
+            i = max(0, min(len(lijn) - 2, next((k for k, g in enumerate(weg[1:]) if s <= g), len(lijn))))
+            stoep = h["stoep_m"] if eerste + i >= straat else 0.0
+            return lijn[i].lerp(lijn[i + 1], (s - weg[i]) / (weg[i + 1] - weg[i])), stoep
+        n = round(tot / h["vak_m"])
+        web = getattr(B, "web", False)
+        for i in range(n + 1):
+            s = tot * i / n
+            p, z = op(s)
+            B.staaf("gietijzer", (*p, self.z0), (*p, z + h["hoog_m"]), h["stijl_m"] / 2)
+            if i == n:
+                break
+            q, zq = op(tot * (i + 1) / n)
+            for r in h["regel_h_m"]:
+                B.staaf("gietijzer", (*p, z + r), (*q, zq + r), h["regel_m"] / 2, 3)
+            k = round((q - p).length / h["spijl_afstand_m"] / (3 if web or B.detail < 2 else 1))
+            for j in range(1, k):
+                f = j / k
+                v, zv = p.lerp(q, f), z + (zq - z) * f
+                B.staaf("gietijzer", (*v, zv + h["spijl_onder_m"]), (*v, zv + h["hoog_m"] - h["punt_m"] - h["zak_m"] * 4 * f * (1 - f)), h["spijl_m"] / 2, 3)
+
+    def struiken(self):
+        """Vaste plekken voor het struikgewas op de helling: (soort, x, y, hoogte, straal, z). De foto's tonen een dicht dek, geen losse planten (C)."""
+        d = self.t["begroeiing"]
+        r = random.Random("bosstrook")
+        s, uit = d["afstand_m"], []
+        xs, ys = [p.x for p in self.helling], [p.y for p in self.helling]
+        for i in range(math.ceil((max(xs) - min(xs)) / s)):
+            for k in range(math.ceil((max(ys) - min(ys)) / s)):
+                p = Vector((min(xs) + (i + 0.5 * (k % 2) + r.uniform(0.2, 0.8)) * s, min(ys) + (k + r.uniform(0.2, 0.8)) * s))
+                hoog, straal = r.uniform(*d["hoogte_m"]), r.uniform(*d["straal_m"])
+                if p.y < d["vanaf_y_m"] or not _binnen(p, self.helling) or _dichtst(p, self.lijn)[0] < straal * d["vrij"] or _dichtst(p, self.lijn)[1] < self.spoor:
+                    continue
+                uit.append((d["soort"], p.x, p.y, hoog, straal, self.hoogte(p) - d["in_grond_m"]))
+        return uit

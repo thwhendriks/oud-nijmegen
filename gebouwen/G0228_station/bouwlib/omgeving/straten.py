@@ -116,6 +116,13 @@ def _blok(B, o, d, breedte, h):
             if not _op_modelrand(p, q, o):
                 _opstand(B, p, q, h)
 
+    if d.get("talud"):
+        # Achter het trottoir begint het talud (talud.py): alleen de achterkant van het trottoir sluiten.
+        for p, q in zip(rooilijn, rooilijn[1:]):
+            _opstand(B, q, p, h)
+        _opstand(B, binnen[0], buiten[0], h)
+        return
+
     # De rest van de omtrek, waar geen trottoir langs ligt.
     rest = _lijn(d["terrein_m"]) if d.get("terrein_m") else []
     if rooilijn and rest and (rest[-1] - buiten[0]).length < 0.01:

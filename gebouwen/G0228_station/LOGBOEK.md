@@ -3961,16 +3961,25 @@ en de rest van de gevel ca. 4% lager. Nok, topgevel, vleugels en diepte worden e
 
 ### #212 · Hoe lag het terrein van de bosstrook? (Claude Code, 24-12-2026)
 
-Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was-een-helling).
+Onderzoek en voorbereiding. Er is nog niet gebouwd of gerenderd. Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was-een-helling).
 
 **Gevonden**
-- De bosstrook was geen vlak terrein, maar een begroeide helling van de pleinrand naar het erf van de gasfabriek: ca. 11 m breed en 7,5 tot 8,5 m hoog.
+- De bosstrook was geen vlak terrein, maar een begroeide helling van de pleinrand naar het erf van de gasfabriek: ca. 11,5 m breed en 8 m hoog.
   959-3218 tekent hem, F58063, F58064 en 809779 geven de hoogte.
-- De pleinrand ligt in het model in deze hoek 4 tot 5 m te ver naar binnen.
+- De pleinrand lag in het model in deze hoek 4 tot 5,5 m te ver naar binnen, de stoeprand in de bocht naar de Spoorstraat 1,5 tot 2,5 m te
+  dicht bij het hotel. De tramrails kloppen op 0,9 m.
 - Op de rand stond een hek (F58064, F33337).
+
+**Voorbereid**
+- `gebouw.toml`: `[omgeving.talud]` met hek en begroeiing; band, trottoir en elf bomen van de Noordrand verlegd.
+- `bouwlib/omgeving/talud.py`: snijdt het talud uit het plein, legt de helling en het erf, en zet het hek en de struiken. Alleen zonder Blender
+  gecontroleerd: de code is leesbaar, de lijnen kruisen elkaar niet, en bomen en masten staan op de stoep.
 
 **Wat niet lukte**
 - AHN helpt niet: het plein is na de oorlog over deze plek gelegd.
-- De pleinrand op F58063 is links niet te meten, daar staan bomen voor.
+- De eerste uitkomst voor de voet, −7,5 tot −8,4 m naar gelang de gevelhoogte, was een zwakte van de vereffening. Met punten op het plein en de
+  luchtfoto van 1936 erbij is het −8,45 m, los van de gevelhoogte.
 
-**Volgende stap:** de eigenaar kiest in #212 tussen alleen 0,65 m lager en een talud naar de gasfabriek (advies). Daarna bouwen.
+**Nog te doen:** de webversie snijdt het plein af op X 84,4 (`plein_grens_m`) en legt daarbuiten vlakke grond, dus midden door het talud.
+
+**Volgende stap:** bouwen en toetsen. De keuze voor het talud naar de gasfabriek (mogelijkheid 2) staat in #212.

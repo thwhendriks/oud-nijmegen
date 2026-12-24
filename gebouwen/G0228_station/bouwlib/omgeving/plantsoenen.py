@@ -394,7 +394,7 @@ def _oranje_hotel(B, d, stoep, gras):
     _beplant(B, d, z)
 
 
-def bouw_plantsoenen(B, o):
+def bouw_plantsoenen(B, o, talud):
     _materialen()
     d = o["plantsoenen"]
     band, stoep = o["stoepen"]["bandbreedte_m"], o["plein_voorplein"]["hoogte_m"]
@@ -403,7 +403,10 @@ def bouw_plantsoenen(B, o):
     _midden(B, d["midden"], band, stoep, gras)
     _oranje_hotel(B, d["oranje_hotel"], stoep, gras)
     for x, y, h, r, soort in o.get("bomen", []):
-        boom(B, soort, x, y, h, r)
+        z = talud.hoogte((x, y)) or 0.0          # op het talud van de bosstrook staat de voet lager; h is de hoogte van de top boven het plein
+        boom(B, soort, x, y, h - z, r, z)
         dx, dy, hp = o["boomsoorten"][soort].get("steunpaal_m", (0, 0, 0))
         if hp:
             B.staaf("stam", (x + dx, y + dy, stoep), (x + 0.7 * dx, y + 0.7 * dy, stoep + hp), 0.045)
+    for soort, x, y, h, r, z in talud.struiken():
+        _heester(B, soort, x, y, h, r, z)

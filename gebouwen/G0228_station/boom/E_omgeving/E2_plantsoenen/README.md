@@ -72,27 +72,35 @@ dat is circa een halve meter bij de poort.
 
 ### De bosstrook was een helling
 
-*24-12-2026, onderzoek voor [#212](https://github.com/thwhendriks/oud-nijmegen/issues/212). Nog niet gebouwd; de eigenaar kiest eerst.* In het
-model is de bosstrook vlak, op +0,09. In werkelijkheid daalde de grond van de pleinrand naar het erf van de gasfabriek.
+*24-12-2026, [#212](https://github.com/thwhendriks/oud-nijmegen/issues/212). Maten en code staan klaar; nog niet gebouwd en niet getoetst met een
+render.* Tot #212 was de bosstrook in het model vlak, op +0,09. In werkelijkheid daalde de grond van de pleinrand naar het erf van de gasfabriek.
 
 | Gegeven | Waarde (hoogte ten opzichte van het plein) | Bron | Betr. |
 |---|---|---|---|
 | Vorm | hellingslijnen van de gebogen muur, de erfmuur en de tramloods tot het "Open stads riool" | 959-3218; ook 959-3201 | A |
 | Breedte | 10,5 tot 12 m langs het plein en de erfmuur, ca. 16 m langs het spoor | 959-3218 | A |
-| Bovenkant | berm op +0,15 P (−0,40 m); achter de muur gemeten −0,7 m, marge 0,8 m | 959-3218; F58063, F58064 en de luchtfoto van 1936 | B |
-| Voet, bij het bijgebouwtje van de gasfabriek op X 97, Y −30 | −7,5 m bij de gevelhoogte van nu, −8,4 m bij een 4% lagere gevel (#195); marge 0,5 m | F58064 en 809779, vereffend met F58063 | B |
-| Verloop ertussen | recht aangenomen; een punt op ca. 4,4 m uit de rand ligt op −2,1 m, ca. 1 m boven die lijn, marge 0,9 m | F58063, F58064 | C |
-| Pleinrand | langs X 96,8 Y −4,4; 91,0 −10,4; 87,0 −13,1; 82,3 −16,6; 77,0 −20,3, op ca. 1,5 m na | F58064, F58063, luchtfoto 1936; de noordhoek van de tramloods op 3218 valt erop | B |
-| Hek op de pleinrand | staanders met regels; langs de Spoorstraat staanders met een doorhangende bovenlijn | F58064; F33337 | B |
+| Breedte langs de Spoorstraat | 11,5 m aangenomen, zoals langs het plein; de tank hieronder geeft een bovengrens van ca. 17 m | F58063, F58064, 809779 | C |
+| Bovenkant | berm op +0,15 P (−0,40 m); bij de hoek van het hek gemeten −0,6 m, marge 0,2 m | 959-3218; de vier foto's | B |
+| Voet | −8,45 m, marge 0,3 m; hangt niet af van de gevelhoogte (#195) | bijgebouwtje van de gasfabriek op F58063, F58064 en 809779 | B |
+| Controle van de voet | ronde tank op (69,9; −45,3), straal 2,9 m: voet tussen −7,9 en −8,6 m | F58063, F58064, 809779 | B |
+| Verloop ertussen | recht aangenomen; een punt halverwege ligt op −2,2 m, ca. 1 m boven die lijn, marge 0,9 m. **Een bollere helling kan dus ook** | F58063, F58064 | C |
+| Pleinrand | van (96,4; −3,4) over (87,1; −13,3) en (71,5; −26,8) naar (57,0; −37,1), op ca. 1 m na | F58064, F58063, luchtfoto 1936; de noordhoek van de tramloods op 3218 valt erop | B |
+| Stoeprand in de bocht | 1,5 tot 2,5 m verder van het hotel dan in het model tot #212 | 809779, F58063, luchtfoto 1936 | B |
+| Hek op de pleinrand | 1,25 m hoog, fijne spijlen; staanders met een punt en een doorhangende bovenlijn | F58064; F33337 | B |
+| Bomen | op het plein en de stoep, ca. 1,5 m vóór het hek; op de helling dicht struikgewas tot ongeveer stoephoogte | F58064, F58063; F33337 | B |
+| Erf van de gasfabriek | leeg en vlak op de hoogte van de voet, tot de rand van het model | keuze: de gasfabriek hoort niet bij #212 | C |
 
-- In het model ligt de pleinrand daar 4 tot 5 m verder naar binnen. Hij is op 809779 afgelezen, waar de boomkronen eroverheen hangen.
+- In het model lag de pleinrand 4 tot 5,5 m verder naar binnen. Hij was op 809779 afgelezen, waar de boomkronen eroverheen hangen.
+- De tramrails liggen op F58063 en 809779 hoogstens 0,9 m naast het model en blijven liggen. De twee masten aan de oostkant van de
+  Spoorstraat staan met de nieuwe stoeprand allebei 0,65 m achter de band.
 - De toestand van F58063 is die van 809779 en de luchtfoto van 1936, dus van de jaren dertig.
 - RAN F33337 is een prentbriefkaart van de Spoorstraat die het archief op 1938-1940 zet. De opname kan ouder zijn.
-- Naast de gebogen muur loopt een lichte strook schuin omlaag, vermoedelijk een pad (C).
+- Naast de gebogen muur loopt een lichte strook schuin omlaag, vermoedelijk een pad (C). Die is niet gemaakt.
 - AHN is hier niet bruikbaar: na de oorlog is het plein over deze plek gelegd.
 
-De drie luchtfoto's zijn samen opnieuw vereffend op punten van het gebouw en van de gasfabriek (gemiddelde rest 2,3 px). De camera's in `gebouw.toml` zijn niet
-gewijzigd.
+De drie luchtfoto's en die van 1936 zijn samen opnieuw vereffend, op punten van het gebouw, het plein, de straatbomen en de gasfabriek
+(gemiddelde rest 2,3 px; op 1936 hoogstens 0,8 m). De camera's in `gebouw.toml` zijn niet gewijzigd. De voet is één getal: `voet_z_m` onder
+`[omgeving.talud]`.
 
 ## Het model nu
 
