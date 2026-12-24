@@ -3990,8 +3990,13 @@ plaats van de blokken ten opzichte van het glas kloppen. Geen nieuwe samenvallen
 - De middenstijl is anders gebouwd dan getekend: 0,20 m op twee foto's en twee vensters, 0,15 tot 0,185 m op 959-3205 en 959-3211. De opening blijft 1,60 m aan het plein, een licht wordt 0,70 m breed. De foto is gevolgd; aan de gevelkant stond hij al op 0,20 m.
 - De boog aan het perron is gemeten op een foto die er schuin langs kijkt (C). De vensterbank aan het perron en in het risaliet is overgenomen van het plein (C).
 
+**Na de eerste bouw verbeterd**
+- Middenstijl onder de klok: de nieuwe kant lag 1 cm achter het ronde zuiltje van de gevel, dat erdoorheen stak. De kant is daar half zo diep.
+- Vensterbank: achter de raamplaat zat een spleet van 2 cm waar je door naar buiten keek. Dicht.
+- Naad tussen de tegeltjes 0,010 m in plaats van 0,016 m (F65733).
+
 **Hersteld: de rek van oude afdrukken (`hoogteschaal`).** Sinds #117 werkte die niet in elk script gelijk. Nu geldt één afspraak, beschreven in
-`hulp/zoek_camera.py`: de hele foto rekt mee, ook de verschuiving van de lens. Nagerekend op de ijkpunten, zonder Blender; een echte overlay volgt nog.
+`hulp/zoek_camera.py`: de hele foto rekt mee, ook de verschuiving van de lens. Nagerekend op de ijkpunten, en daarna getoetst met echte overlays van beide foto's.
 
 | Foto | Wat er mis was | Fout | Nu |
 |---|---|---|---|

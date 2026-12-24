@@ -140,7 +140,7 @@ hoog_kant_m = [[0.065, 0], [0.055, 0.04], [0.015, 0.04]]
 hoog_voetje_m = [0.14, 0.21]
 # metselwerk onder het glas: hoogte, terug achter de plaat, hoogte van het schuine vlak, tegels per rij, naad, en van elke rij de boven- en
 # onderkant onder het glas
-hoog_dorpel_m = { voet = 0.30, terug = 0.02, schuin = 0.18, aantal = 10, naad = 0.016, rijen = [[0.032, 0.078], [0.114, 0.157]] }
+hoog_dorpel_m = { voet = 0.30, terug = 0.02, schuin = 0.18, aantal = 10, naad = 0.010, rijen = [[0.032, 0.078], [0.114, 0.157]] }
 # kruin van de nis tegen die van het gevelraam; onder de kruin van de nis: geboorte van de nis, en geboorte en kruin per licht.
 # hoog_blokvoet_m: zo ver lopen de onderste blokken van de boog door onder de geboorte; aan het plein is dat tot op de vierde band
 hoog_kruin_m = -0.25
@@ -238,8 +238,9 @@ hoge_banden_m = [[7.02, 7.21], [7.95, 8.155], [8.85, 9.04], [9.68, 9.87], [10.52
 # band boven de nis, vanaf de kruin van de hoek: onderkant en bovenkant
 kroonband_m = [0.55, 0.76]
 # klok en middenvenster: halve breedte tussen de punten, de nis (ruimte naast het glas, diepte), glas, stijl, geboorte en kruin van de lichten;
-# het driehoekje glas: buitenkant, onderkant en bovenkant, en de punt; lengte van de blokken in de boog
-klok = { half_m = 0.977, rand_m = [[0.24, 0], [0.156, 0.085], [0.156, 0.14]], glas_m = 0.22, stijl_m = 0.165, koppen_m = [11.30, 11.47], driehoek_m = [[0.985, 11.69, 11.92], [0.86, 11.80]], blok_m = 0.30 }
+# het driehoekje glas: buitenkant, onderkant en bovenkant, en de punt; lengte van de blokken in de boog. kant_m = hoog_kant_m, maar half zo diep:
+# tussen plaat en glas zit hier 0,062 m, en dieper dan 0,02 m steekt het ronde zuiltje van de gevel erdoor (C)
+klok = { half_m = 0.977, rand_m = [[0.24, 0], [0.156, 0.085], [0.156, 0.14]], glas_m = 0.22, stijl_m = 0.165, kant_m = [[0.065, 0], [0.055, 0.02], [0.015, 0.02]], koppen_m = [11.30, 11.47], driehoek_m = [[0.985, 11.69, 11.92], [0.86, 11.80]], blok_m = 0.30 }
 
 [wandpijlers.perron]
 vlak_m = -0.05
@@ -316,7 +317,7 @@ lijst_muur_m = [5.105, 5.24]
 "hoog_stijl_m" = { bron = "F65733 en F33161; HUA 959-3205 en 959-3211", methode = "Hart op hart van het ijzer langs het glas, op het glasvlak rechtgetrokken: 0,231 m op F65733 (venster x 7,13) en 0,230 m op F33161 (x -7,13). Dezelfde meting op een render met een stijl van 0,14 m gaf 0,168 en 0,167 m, dus de stijl is op beide foto's 0,20 m. De opening van 1,60 m blijft: het ijzer langs een licht ligt op de foto's 0,66 tot 0,67 m uit elkaar, tegen 0,67 m berekend voor een licht van 0,70 m. Zo breed is hij in het model ook aan de gevelkant (tweelicht in pleinramen.py). De bladen tekenen hem smaller: 0,15 tot 0,185 m op 959-3205 (zes vensters) en 0,16 tot 0,17 m op 959-3211. Anders gebouwd dan getekend. Aan het perron overgenomen (C)", betrouwbaarheid = "A" }
 "hoog_voeg_m" = { bron = "F65733 en F65729", methode = "Om de boogstenen loopt een dunne lijn, op F65733 op 10,65 m bij een kruin van 10,35 en met hetzelfde middelpunt; de blokken steken er 0,05 m buiten. F65729 toont dezelfde lijn om de nis met het wapen. Breedte geschat (C). Aan het perron overgenomen (C)", betrouwbaarheid = "B" }
 "hoog_kant_m, hoog_voetje_m" = { bron = "F65733 en F65730", methode = "Profiel van F65733, op vier plaatsen langs het venster x 7,13: een sponning van 0,01 bij 0,04 m, een vlak van 0,04 m evenwijdig aan de wand en een schuine kant naar het glas. F65730 toont hetzelfde profiel aan het perron. De diepte van de sponning volgt uit de breedte van de lichte streep en is geschat (C)", betrouwbaarheid = "B" }
-"hoog_dorpel_m" = { bron = "F65733", methode = "Vensters x 7,13 en links daarvan: onderkant van het glas 6,745, tegels van 6,67 tot 6,714 en van 6,593 tot 6,635, onderkant van de stenen stijl 6,456, negen tot tien tegels per rij; gedeeld door 0,967. 959-3211 tekent onder de lichten een rij van ongeveer negen vakjes. Aan het perron en in het risaliet overgenomen, daar is de dorpel op geen foto te zien (C)", betrouwbaarheid = "B" }
+"hoog_dorpel_m" = { bron = "F65733", methode = "Vensters x 7,13 en links daarvan: onderkant van het glas 6,745, tegels van 6,67 tot 6,714 en van 6,593 tot 6,635, onderkant van de stenen stijl 6,456, negen tot tien tegels per rij; gedeeld door 0,967. De naad volgt uit het deel van de rij dat donker is: 0,78 tot 0,81 op de foto, tegen 0,71 op een render met een naad van 0,016 m. 959-3211 tekent onder de lichten een rij van ongeveer negen vakjes. Aan het perron en in het risaliet overgenomen, daar is de dorpel op geen foto te zien (C)", betrouwbaarheid = "B" }
 "blok_m" = { bron = "F33161 en F65733", methode = "Vijf donkere blokken in de lichte boog om de lage openingen: kruin, twee op de flanken en twee op de bovenste band. Om de hoge vensters dezelfde vijf, met dezelfde lengte (F65733: 0,35 m); ze lopen de nis in tot de raamplaat", betrouwbaarheid = "B" }
 "plein.banden_m, perron.banden_m" = { bron = "F65729 en HUA 959-3205 (plein), F65731 en HUA 959-3206 (perron)", methode = "Binnen rechtgetrokken op het wandvlak. Aan het perron op de zijmuur bij de muurzuil (x 5,40) en op de wand zelf, met de camera van issue 117; dezelfde hoogte op 1 cm. De bovenste band loopt niet over die zijmuur. De banden op de gevels liggen op dezelfde lagen, verschil tot 0,15 m", betrouwbaarheid = "A" }
 "plein.hoge_banden_m" = { bron = "F65733, met HUA 959-3205, F33161 en F65729", methode = "Rechtgetrokken op het wandvlak y 0,72 naast het venster x 7,13. Op dezelfde hoogte als de steenlagen in de bundels ernaast, en een vijfde band boven de nis. De gevel 959-3205 heeft dezelfde lagen", betrouwbaarheid = "B" }

@@ -54,10 +54,10 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Boog van de hoge nis, perron | zijbeuk ca. 10,17 tot 10,55; middenbeuk ca. 10,97 tot 11,35 (foto) | F65730 | C |
 | Nis naast de klok (risaliet) | geboorte 10,91, kruin 11,41, straal 1,585 m (foto); banden op 7,02; 7,95; 8,85; 9,68 en 10,52, gelijk met de zijmuur | F65729 | A |
 | Band boven die nis | onderkant 0,55 m boven de kruin van de nis, 0,21 m hoog | F33161 | B |
-| Middenstijl van een hoog venster | 0,20 m van glas tot glas, gelijk aan de gevelkant. Anders gebouwd dan getekend: de bladen geven 0,15 tot 0,185 m | F65733, F33161, 959-3205, 959-3211 | A |
+| Middenstijl van een hoog venster | 0,20 m van glas tot glas, gelijk aan de gevelkant. Anders gebouwd dan getekend: de bladen geven 0,15 tot 0,185 m. Onder de klok 0,165 m, met een half zo diepe kant: daar zit het zuiltje van de gevel vlak achter | F65733, F33161, 959-3205, 959-3211 | A, onder de klok C |
 | Boven de hoge vensters | lichte boog met vijf donkere blokken van 0,35 m, die de nis in lopen; dunne voeg 0,305 m om de boog | F65733, F65730, F65729 | B |
 | Profiel om een hoog licht | sponning 0,01 bij 0,04 m, vlak 0,04 m, schuine kant naar het glas; voetje 0,14-0,21 m boven de dorpel | F65733, F65730 | B |
-| Vensterbank van de hoge vensters | schuin, met twee rijen van tien donkere tegeltjes; daaronder 0,14 m vlak pleister tot de voet van de stijl | F65733, 959-3211 | B |
+| Vensterbank van de hoge vensters | schuin, met twee rijen van tien donkere tegeltjes en een naad van 0,010 m; daaronder 0,14 m vlak pleister tot de voet van de stijl | F65733, 959-3211 | B |
 | Roeden van de hoge vensters | zwaar op 7,14, 8,015, 8,89 en 9,60, met steeds een dunne ertussen (foto) | F65733 | B |
 | Raam | stenen raamplaat met een schuine kant rond elk licht, voetje van 0,20 m boven de dorpel | F33161, F65729 | B |
 | Deur plein | kozijn 0,065 m achter het wandvlak, vleugels nog 0,03 m dieper; ruiten 0,234 m breed, helder, zonder lood | 959-3210; F65729, F33161 | A |

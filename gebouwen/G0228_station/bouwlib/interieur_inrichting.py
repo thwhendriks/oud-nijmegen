@@ -1056,8 +1056,8 @@ def klokraam(B, st, u, voet, d, m, zk, rk, vloer):
     k, z = m["klok"], vloer
     half, (n, diep) = k["half_m"], k["rand_m"][-1]
     voor, rand, gat = -diep, half+n, rk+.06
-    kop, split = [z+h for h in k["koppen_m"]], z+k["koppen_m"][1]+m["hoog_kant_m"][0][0]+.05
-    raamwerk(B, st, u-half, u+half, n, voet, lambda _: split, d, voor, [kop]*2, {**m, "stijl_m": k["stijl_m"]}, m["hoog_kant_m"], [z+h for h in m["hoge_roeden_m"]],
+    kop, split = [z+h for h in k["koppen_m"]], z+k["koppen_m"][1]+k["kant_m"][0][0]+.05
+    raamwerk(B, st, u-half, u+half, n, voet, lambda _: split, d, voor, [kop]*2, {**m, "stijl_m": k["stijl_m"]}, k["kant_m"], [z+h for h in m["hoge_roeden_m"]],
              m["hoog_voetje_m"], m["hoog_dorpel_m"])
     (a, laag, boven), (punt, mid) = k["driehoek_m"]
     laag, boven, mid = z+laag, z+boven, z+mid
@@ -1327,6 +1327,7 @@ def tegeldorpel(B, st, a, b, onder, glas, voor, d, m):
     """Onder een licht van een hoog venster: vlak pleister, iets achter de raamplaat, en een schuin vlak naar het glas met rijen
     donkere tegeltjes (F65733)."""
     vlak, begin = voor-m["terug"], glas-m["schuin"]
+    B.vlak("kalk", [st.p(a, onder, voor), st.p(b, onder, voor), st.p(b, onder, vlak), st.p(a, onder, vlak)])      # de bank van de nis houdt op bij de raamplaat
     B.vlak("kalk", [st.p(a, onder, vlak), st.p(b, onder, vlak), st.p(b, begin, vlak), st.p(a, begin, vlak)])
     B.vlak("kalk", [st.p(a, begin, vlak), st.p(b, begin, vlak), st.p(b, glas, d), st.p(a, glas, d)])
 
