@@ -4029,8 +4029,10 @@ gemeten. De ingangen blijven dus zoals ze waren. De tabel staat in [0.1.4](boom/
 **Gebouwd en gerenderd** (middag van 24-12)
 - De wachtkamer is voor en na de wijziging gerenderd en naast F33162 gelegd. Zuilen, betimmering, toonbank en plafond zijn als geheel gezakt; de vensters
   staan nu 0,11 m hoger boven de vloer.
-- Kierentoets met stralen langs alle vier de wanden en een raster van 5 cm over de vloer: geen gat. Alleen onder de deur naar de gang zit een spleet van
-  2 mm. Die zat er al. De kruin van het plafond ligt op 6,39 m; dat was 6,50 m.
+- Kierentoets met stralen langs de voet van alle vier de wanden (om de 1 cm, tot 6 cm hoog) en een raster van 5 cm over de vloer. Er is één gat: onder
+  de deur naar de gang zit een spleet van 1,5 cm hoog en 1,1 m breed, met daarachter geen vloer, want de gang is nog niet gebouwd. Vóór deze wijziging was
+  de spleet even groot. De naden hoger in de wanden en langs het plafond zijn niet getoetst.
+- De kruin van het plafond ligt op 6,39 m; dat was 6,50 m.
 
 **Wat nog afwijkt**
 - De drie deuren naar het perron staan binnen niet recht achter de openingen buiten: 0,41, 0,57 en 0,69 m naast elkaar. Daardoor is de helft van hun
