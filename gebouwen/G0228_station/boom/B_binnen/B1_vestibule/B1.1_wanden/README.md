@@ -27,6 +27,7 @@ Werkuitsneden (lokaal, niet in git): `t10_achter_links.jpg`, `t10_achter_rechts.
 |---|---|---|---|
 | F33161 | 1892 | pleinwand zuid van voren, de scherpste foto van deze wand: raam op x -7,1 en deur op x -10,2 | vormen: boogje per licht, vijf donkere boogblokken, afgeschuinde deurruiten, console, banden |
 | F65730 | 1895 | perronwand: bogen onder de gaanderij met een diepe onderzijde | geleding, bogen, hoge banden |
+| F65733 | 1892 | hoog venster van de noordelijke zijbeuk aan het plein, van het perron af | nis, blokken, profiel, vensterbank, roeden en hoge banden |
 | F65731 | 1892 | perronwand naast de muurzuil: vier banden, tegels, console | hoogten aan het perron |
 | GN11218 | 1935 | buitenkant: aan de zuidkant twee deuren en één raam | toestand in het peiljaar |
 | HUA-beeldbank 152535 | 1945-1947 | uitgebrande hal: pijlers en bogen staan nog | bevestigt de vorm tot 1944 |
@@ -48,6 +49,13 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Nis, van de wand naar het glas | haakse sprong van 0,11 m (plein) en 0,135 m (perron), dan een schuine kant naar het glas op 0,25-0,26 m | 959-3210, F65729 | A |
 | Hoek van de nis | schuine kant van 0,045 bij 0,05 m, ook om de boog; loopt ca. 0,2 m boven de tegellijst uit in een rechte hoek | 959-3210, F65729, F33161 | B |
 | Nis op gaanderijhoogte | plein 0,27 m diep, perron 0,30 m | 959-3211 | A |
+| Hoek van de hoge nis | 0,204 m naast het glas, smalle schuine kant van 0,013 m; blad 0,24 m | F65733, 959-3211 | B |
+| Boog van de hoge nis, plein | geboorte 9,92, kruin 10,35, straal 1,38 m (hoogten zoals de foto ze geeft) | F65733 | B |
+| Boog van de hoge nis, perron | zijbeuk ca. 10,17 tot 10,55; middenbeuk ca. 10,97 tot 11,35 (foto) | F65730 | C |
+| Boven de hoge vensters | lichte boog met vijf donkere blokken van 0,35 m, die de nis in lopen; dunne voeg 0,305 m om de boog | F65733, F65730, F65729 | B |
+| Profiel om een hoog licht | sponning 0,01 bij 0,04 m, vlak 0,04 m, schuine kant naar het glas; voetje 0,14-0,21 m boven de dorpel | F65733, F65730 | B |
+| Vensterbank van de hoge vensters | schuin, met twee rijen van tien donkere tegeltjes; daaronder 0,14 m vlak pleister tot de voet van de stijl | F65733, 959-3211 | B |
+| Roeden van de hoge vensters | zwaar op 7,14, 8,015, 8,89 en 9,60, met steeds een dunne ertussen (foto) | F65733 | B |
 | Raam | stenen raamplaat met een schuine kant rond elk licht, voetje van 0,20 m boven de dorpel | F33161, F65729 | B |
 | Deur plein | kozijn 0,065 m achter het wandvlak, vleugels nog 0,03 m dieper; ruiten 0,234 m breed, helder, zonder lood | 959-3210; F65729, F33161 | A |
 | Opening tussen de pijlers | plein 1,49-1,68 m, perron 1,64-1,88 m | 959-3210 | A |
@@ -60,7 +68,7 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Tegels en plint | 1,42 en 0,25; lijst en plint lopen de hoek om, de nis in | F65729, F33161 | B |
 | Donkere banden plein, onder de gaanderij | 2,20-2,38; 3,03-3,20; 3,78-3,97; 4,50-4,68 | F65729, 959-3205 | A |
 | Donkere banden perron, onder de gaanderij | 2,18-2,37; 3,15-3,35; 3,87-4,06; 4,60-4,79 | F65731, 959-3206 | A |
-| Donkere banden boven de gaanderij | plein 7,10; 8,01; 8,94; 9,83; perron 7,00; 7,93; 8,82; 9,60; 10,65 (onderkant) | 959-3205, 959-3206, F33161, F65730 | B |
+| Donkere banden boven de gaanderij | plein 6,96; 7,87; 8,775; 9,53 en boven de nis 10,76; perron 7,00; 7,93; 8,82; 9,60; 10,65 (onderkant); ze lopen de nis in tot de raamplaat | F65733, F65730, 959-3205, 959-3206 | B |
 | Console plein | 0,31 m breed, dekplaat 4,46; daaronder een hol met cannelures, twee blokken, een voluut met hart op 3,92 en een geribde knop van 3,57 tot 3,16 | F65729, F33161 | B |
 | Console perron | 0,5 m hoger opgehangen: voluut hart 4,43, dekplaat 4,66; knop 3,68-4,10 (overgenomen) | F65731 | B |
 | Muurstuk bij de muurzuil, perron | pleister met drie banden, op 4,06-4,61 m een stenen blok | F65731 | B |
@@ -88,12 +96,12 @@ in plaats van vanaf het wandvlak.
 ## Het model nu
 
 - Code: `bouwlib/interieur_inrichting.py`: `nissen` (wandvlak, haakse sprong, neggen, glas), `raamwerk`
-  (stenen raamplaat met schuine kanten, voetjes en boogjes), `pleindeur`, `wandpijlers`, `langewand` (tegels, banden,
+  (stenen raamplaat met schuine kanten of een profiel, voetjes en boogjes), `tegeldorpel` (vensterbank van een hoog venster), `pleindeur`, `wandpijlers`, `langewand` (tegels, banden,
   boogblokken) en `wandwerk`. Aangeroepen uit `bouwlib/interieur.py` (`wand`, `dozen`).
 - Alles onder de gaanderij staat in `bouwlib/interieur_voorbogen.py`: `voorboog`, `gewelfje`, `schot`, `bloklijst`, `console`
   (perron), `voluutconsole` (plein) en `muurconsole`. De drie voorbogen van het middendeel (B1.3) gebruiken dezelfde vormen.
 - Maten in `interieur.toml` [wandpijlers], met [wandpijlers.plein] en [wandpijlers.perron].
-- 19.968 driehoeken voor beide wanden samen (budget 20.000).
+- 43.000 driehoeken voor de lange wanden en de voorwand van het risaliet samen (`wandwerk`, volledig model).
 - Snede op 2,0 m boven de vloer: pijlers, stammen, dagkanten en openingen liggen binnen 0,05 m op 959-3210.
 - Wijkt nog af, hoort bij een ander onderdeel: de kopwanden sluiten bij het plein 0,18 m naast de tekening aan (B1.2).
 
@@ -114,6 +122,13 @@ in plaats van vanaf het wandvlak.
   rechte benen, met vijf blokken en een rol op de hoek. Aan het plein zit er een ander type console onder dan aan het perron.
 - **Perronwand opnieuw gemeten (issue 117).** De camera van F65731 stond eerst te hoog. Daardoor lagen de banden 0,08 tot
   0,10 m te hoog, de console 0,14 m, en leek de voorboog op die van het plein.
+- **Hoge vensters (issue 205).** Alles om het venster is gemeten op F65733 (plein) en F65730 (perron). De vensters staan in de gevel vast, en
+  die is ten opzichte van de hal 3 tot 4 procent hoger dan op de foto's. Daarom liggen boog, blokken en lichten vast tegen de kruin van het
+  gevelraam en schuiven ze mee als de hoofdmaten veranderen. De banden horen bij de wand en volgen de foto. Tot dat is opgelost staat het venster
+  0,2 tot 0,35 m hoger dan op de foto, en houden de onderste twee blokken aan het plein 0,33 m afstand tot de vierde band, waar ze op de foto op
+  staan.
+- Op F65733 ligt onder het venster een donkere strook van 1,7 m op de vloer tegen de wand. Hij steekt over de vloerrand en stopt midden onder de nis:
+  een losse plank uit de bouwtijd. Hij is niet gemodelleerd.
 - De neggen lopen scheef naar het buitenglas, omdat de gebouwde gevel (A1.3) tot 0,3 m naast de plattegrond
   staat.
 

@@ -3795,3 +3795,30 @@ Stralen langs beide hoeken en 80.000 schuine stralen uit de hal: geen enkele gaa
 - Voor de zuidelijke sluitsteen aan de noordkant en het kapiteel in de wachtkamer is er geen scherpe bron.
 
 **Volgende stap:** de gebruiker kiest in #192 welke ornamenten opnieuw gemaakt worden; elk krijgt een eigen issue.
+
+### #205 · B1.1 Raamnissen van de hoge vensters (Claude Code, 24-12-2026)
+
+De nissen om de hoge vensters aan het plein en het perron waren kaal. Op F65733 (1892) is er een van dichtbij te zien, op F65730 de andere kant.
+
+**Gedaan**
+
+| Onderdeel | Was | Nu | Bron |
+|---|---|---|---|
+| Boog boven het venster | glad pleister | vijf donkere blokken die de nis in lopen, met een dunne voeg om de boog | F65733, F65730, F65729 |
+| Vorm van de nis | geboorte en kruin geschat uit 959-3205 | cirkelboog gemeten: straal 1,38 m aan het plein; aan het perron ronder, en in de middenbeuk hoger | F65733, F65730 |
+| Rand om elk licht | één schuine kant | profiel: sponning, vlak, schuine kant naar het glas | F65733 |
+| Vensterbank | vlakke borstwering | schuin, met twee rijen van tien donkere tegeltjes | F65733, 959-3211 |
+| Roeden | alleen de zware | halverwege steeds een dunne | F65733 |
+| Banden op de pleinwand | 0,14 tot 0,30 m hoger dan de steenlagen in de bundels | op dezelfde hoogte, met een band boven de nis; ze lopen de nis in | F65733 |
+
+**Toets.** Venster, nis en banden naast F65733, F65730, F65729 en F33161 gelegd. De vier banden liggen binnen 2 cm op F65733. De boog van de lichten en de
+plaats van de blokken ten opzichte van het glas kloppen. Geen nieuwe samenvallende vlakken in de hal.
+
+**Wat nog afwijkt**
+- Het hele venster staat 0,2 tot 0,35 m hoger dan op de foto's, omdat het vastzit aan de gevel. Dat hangt af van het onderzoek naar de hoofdmaten. De
+  maten van de nis staan ten opzichte van de kruin van het gevelraam en schuiven vanzelf mee.
+- Daardoor blijft er aan het plein 0,33 m ruimte tussen de onderste blokken en de band waar ze op de foto op staan.
+- De boog aan het perron is gemeten op een foto die er schuin langs kijkt (C). De vensterbank aan het perron en in het risaliet is overgenomen van het plein (C).
+
+**Gevonden.** De nis met het wapen in de zijwand van het risaliet (B1.11) heeft op F65729 dezelfde blokken: ze lopen daar de nis in, en er loopt een
+voeg om de boog. In het model staan ze los boven de nis.
