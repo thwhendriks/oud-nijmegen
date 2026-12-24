@@ -4,14 +4,15 @@ Dit volgt de opbouw van bouw.py en interieur.bouw tot het moment dat er objecten
 niets en bakt niets. De bouwmodules zelf blijven ongewijzigd: alles wat hier anders moet, gebeurt na
 afloop op de objecten.
 """
+import sys
 import time
 
 import bpy
 from mathutils import Vector
 
 
-def bouw(g, detail=2):
-    """Geeft (scene, buiten, binnen, plan). buiten en binnen: naam -> object."""
+def bouw(g, detail=2, voluit=()):
+    """Geeft (scene, buiten, binnen, plan). buiten en binnen: naam -> object. voluit: zie perronzijde."""
     from . import geo, station, omgeving, materialen, render
     from . import interieur, interieur_gewelf, interieur_bogen, interieur_inrichting, interieur_materialen
     from . import interieur_detail, interieur_uitvoer, uitvoer, plaatskaartenbureau
@@ -22,7 +23,7 @@ def bouw(g, detail=2):
     materialen.maak_alle(g.get("kleuren"), g.get("schil"), luifel)
     B = geo.Bouwer(detail=detail)
     station.bouw_station(B, g)
-    lichte_perronzijde(B, g, detail)
+    perronzijde(B, g, detail, set(voluit))
     omgeving.bouw_omgeving(B, g)
     betr = {d["naam"]: d["betrouwbaarheid"] for d in g["bouwdeel"]}
     buiten = render.maak_objecten(B, betr)
@@ -55,17 +56,29 @@ def bouw(g, detail=2):
     return scene, buiten, binnen, p, B, Bi
 
 
-def lichte_perronzijde(B, g, detail):
-    """Vervangt de perronzijde door de lichte bouw van het webmodel (Bouwer.web, zie bouw.py): dezelfde maten, zonder klinknagels,
-    losse stenen en beeldhouwwerk. Voluit telt ze ruim vier miljoen driehoeken; de lichte versie van de kijker mag er 0,65 miljoen."""
+def perronzijde(B, g, detail, voluit):
+    """Bouwt de perronzijde opnieuw: de bestanden in voluit met alles erop en eraan, de rest zoals in het webmodel (Bouwer.web,
+    zie bouw.py), met dezelfde maten maar zonder klinknagels en beeldhouwwerk. Welke voluit gaan staat in instellingen.toml."""
     from . import geo, station
-    licht = geo.Bouwer(detail=detail)
-    licht.web = True
+
+    class Gemengd(geo.Bouwer):
+        @property
+        def web(self):          # hangt af van het bestand dat het vraagt; geo.fijn(B) vraagt het voor een ander
+            f = sys._getframe(1)
+            if f.f_code is geo.fijn.__code__ and f.f_back.f_globals["__name__"].split(".")[-1] in voluit:
+                return False
+            return f.f_globals["__name__"].split(".")[-1] not in voluit
+
+    licht = Gemengd(detail=detail)
     station.bouw_station(licht, g)
     B.delen["perronzijde"] = licht.delen["perronzijde"]
+    # de vormen van de perronzijde krijgen een eigen naam: dezelfde vorm kan elders voluit staan
     B.plaatsen = [q for q in B.plaatsen if not q[0].startswith("perronzijde.")]
-    nodig = {vorm for _, vorm, _ in B.plaatsen}
-    B.vormen = {naam: vlakken for naam, vlakken in B.vormen.items() if naam in nodig}
+    B.vormen = {naam: B.vormen[naam] for naam in {vorm for _, vorm, _ in B.plaatsen}}
+    for naam, vorm, matrix in licht.plaatsen:
+        if naam.startswith("perronzijde."):
+            B.plaatsen.append((naam, "perronzijde_" + vorm, matrix))
+            B.vormen["perronzijde_" + vorm] = licht.vormen[vorm]
 
 
 def driehoeken(me):

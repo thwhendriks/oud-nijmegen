@@ -26,6 +26,9 @@ const THREE_MAP = join(HIER, '..');
 // THREE_UIT en THREE_SITE: andere mappen, voor een proef naast de gewone site
 const UIT = process.env.THREE_UIT ? resolve(process.env.THREE_UIT) : join(THREE_MAP, 'uit');
 const SITE = process.env.THREE_SITE ? resolve(process.env.THREE_SITE) : join(THREE_MAP, 'site');
+// De eigen bak voor telefoons (THREE_TELEFOON=1), als die er is; anders komt de lichte versie uit dezelfde bak
+const TELEFOON = process.env.THREE_UIT_TELEFOON ? resolve(process.env.THREE_UIT_TELEFOON) : join(THREE_MAP, 'uit_telefoon');
+const LICHT = existsSync(join(TELEFOON, 'scene.json')) ? TELEFOON : UIT;
 const WEB = join(THREE_MAP, 'web');
 const NM = join(HIER, 'node_modules');
 const alleenWeb = process.argv.includes('--alleen-web');
@@ -68,7 +71,6 @@ async function modellen() {
   const { EXTMeshoptCompression } = await import('@gltf-transform/extensions');
   const { maakNiveaus, bijFout, klaar } = await import('./niveaus.mjs');
   await klaar;
-  const manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), detail = manifest.detail || {};
   const draco3d = (await import('draco3dgltf')).default;
   const { MeshoptEncoder } = await import('meshoptimizer');
   await MeshoptEncoder.ready;
@@ -78,7 +80,9 @@ async function modellen() {
   });
   mkdirSync(join(SITE, 'data'), { recursive: true });
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.glb'))) {
-    const doc = await io.read(join(UIT, f));
+    const map = f.includes('_licht') ? LICHT : UIT;
+    const manifest = JSON.parse(readFileSync(join(map, 'scene.json'), 'utf8')), detail = manifest.detail || {};
+    const doc = await io.read(join(map, f));
     for (const e of doc.getRoot().listExtensionsUsed()) if (e.extensionName === 'KHR_draco_mesh_compression') e.dispose();
     slank(doc, manifest);
     // Zoals meshopt() van gltf-transform, met de blokken ertussen: na het kwantiseren (dan passen ze op de
@@ -88,7 +92,7 @@ async function modellen() {
     niveaus(doc, f, { maakNiveaus, bijFout, detail });
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     await io.write(join(SITE, 'data', f), doc);
-    const a = statSync(join(UIT, f)).size, b = statSync(join(SITE, 'data', f)).size;
+    const a = statSync(join(map, f)).size, b = statSync(join(SITE, 'data', f)).size;
     console.log(`model ${f}: ${(a / 1e6).toFixed(2)} -> ${(b / 1e6).toFixed(2)} MB`);
   }
 }
@@ -205,29 +209,31 @@ function lichteMaat(f, w) {
 }
 
 function texturen(alleen = '') {
-  const bron = join(UIT, 'tex');
   const vol = join(SITE, 'data', 'tex'), licht = join(SITE, 'data', 'tex_licht');
   mkdirSync(vol, { recursive: true });
   mkdirSync(licht, { recursive: true });
-  const lijst = readdirSync(bron).filter((f) => f.endsWith('.png') && f.startsWith(alleen));
+  const beelden = (map) => (existsSync(join(map, 'tex')) ? readdirSync(join(map, 'tex')).filter((f) => f.endsWith('.png') && f.startsWith(alleen)) : []);
+  // de planten staan alleen in three/uit
+  const computer = new Set(beelden(UIT)), telefoon = new Set([...beelden(LICHT), ...beelden(UIT).filter((f) => f.startsWith('planten_'))]);
   // per tegel de kleinste maat zonder zichtbaar verlies (gemeten door three_uitvoer.lichte_tegelmaten)
-  const maten = existsSync(join(UIT, 'tegels_licht.json')) ? JSON.parse(readFileSync(join(UIT, 'tegels_licht.json'), 'utf8')) : {};
-  for (const f of lijst) {
-    const pad = join(bron, f), naam = f.replace(/\.png$/, '.ktx2');
+  const maten = existsSync(join(LICHT, 'tegels_licht.json')) ? JSON.parse(readFileSync(join(LICHT, 'tegels_licht.json'), 'utf8')) : {};
+  for (const f of new Set([...computer, ...telefoon])) {
+    const pad = join(UIT, 'tex', f), klein = f.startsWith('planten_') ? pad : join(LICHT, 'tex', f), naam = f.replace(/\.png$/, '.ktx2');
     const lineair = f.endsWith('_nr.png');
-    const w = breedte(pad);
+    const w = breedte(telefoon.has(f) ? klein : pad), mb = (map) => (existsSync(join(map, naam)) ? (statSync(join(map, naam)).size / 1e6).toFixed(2) : '-');
     // telefoon: alles de helft, hoogstens 1024 voor de tegelvloer van de hal (eigen textuur, 4096 gebakken:
     // 160 px per meter) en 2048 voor de rest
     const uastc = lineair || f.startsWith('lm_binnen_') || f === 'hemel.png';
-    ktx2(pad, join(vol, naam), { lineair, uastc });
+    if (computer.has(f)) ktx2(pad, join(vol, naam), { lineair, uastc });
     // kleine beelden (het loodpatroon, 160 px) blijven zoals ze zijn: halveren levert maten op die geen
     // veelvoud van vier zijn, en dat wil de blokcompressie niet
-    ktx2(pad, join(licht, naam), { lineair, uastc, maat: maten[f] ?? (w <= 256 ? 0 : lichteMaat(f, w)) });
-    console.log(`textuur ${f}: ${w} px, ${(statSync(join(vol, naam)).size / 1e6).toFixed(2)} / ${(statSync(join(licht, naam)).size / 1e6).toFixed(2)} MB`);
+    if (telefoon.has(f)) ktx2(klein, join(licht, naam), { lineair, uastc, maat: maten[f] ?? (w <= 256 ? 0 : lichteMaat(f, w)) });
+    console.log(`textuur ${f}: ${w} px, ${mb(vol)} / ${mb(licht)} MB`);
   }
   if (alleen) return;
   for (const f of readdirSync(UIT).filter((f) => f.endsWith('.hdr') && f.startsWith('spiegel'))) cpSync(join(UIT, f), join(SITE, 'data', f));
   cpSync(join(UIT, 'scene.json'), join(SITE, 'data', 'scene.json'));
+  cpSync(join(LICHT, 'scene.json'), join(SITE, 'data', 'scene_licht.json'));
 }
 
 // De beelden onder de kijker (gereedschap/beelden.sh): PNG uit three/uit/beelden wordt JPEG in site/beelden,

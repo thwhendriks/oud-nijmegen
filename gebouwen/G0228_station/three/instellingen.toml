@@ -159,6 +159,22 @@ fout_px_licht = 1.5
 # Ruimtes die vanuit de hal en van buiten niet te zien zijn.
 binnen = ["wachtkamer", "buffet"]
 
+[perronzijde]
+# Helemaal voluit telt de perronzijde ruim vier miljoen driehoeken. Deze bestanden van bouwlib gaan voluit mee, de rest zoals in
+# het webmodel: zelfde maten, zonder klinknagels en beeldhouwwerk. Gemeten op 24-12-2026, in driehoeken erbij: kolommen 423.000,
+# perrongevel 333.000, hoge kap 220.000, lage kap 164.000, sporen 144.000, de rest samen 125.000. Licht blijven de consoles
+# (1,28 miljoen voor elf stuks), de hekken, de tunnel, het middenperron en de keermuren (samen ruim een miljoen).
+voluit = ["perrongevel", "pleinramen", "penanten", "fries", "sierankers", "geo", "hoge_kap", "lage_kap", "lichtband", "kolommen", "lampen", "perron", "sporen"]
+
+# De telefoon krijgt een eigen bak (THREE_TELEFOON=1, naar three/uit_telefoon), met de lichte perronzijde. Uit de volle inklappen
+# tot dezelfde grens gaf kromme kolommen en ramen zonder roeden. Het licht van de hal komt uit de bak voor de computer.
+[telefoon.perronzijde]
+voluit = []
+
+[telefoon.licht]
+samples_indirect = 28       # een kwart: de kaarten gaan daarna naar de halve maat, dus vier texels samen
+samples_direct = 12
+
 [licht_versie]
 # De lichte versie voor telefoons: snijwerk en smeedwerk vereenvoudigd, texturen kleiner.
 inklap_vc = 0.3
@@ -168,9 +184,10 @@ inklap_vc_groot = 0.1     # van het hele snijwerk; samen met de blokken blijft d
 # Losse stukken tot zoveel driehoeken blijven heel, anders verdwijnen de stangen van de hekken en blijven de krullen over.
 heel_tot_driehoeken = { ijzer = 40 }
 # Alles samen op hoogstens zoveel driehoeken: is het meer, dan klapt al het snijwerk en smeedwerk naar verhouding verder in,
-# tot hoogstens deze factor. Onder de grens van [controle], want inklappen komt een of twee procent hoger uit dan gevraagd.
+# tot inklap_factor_min; blijft er ruimte over, dan minder ver, tot inklap_factor_max. Onder de grens van [controle], want inklappen komt een of twee procent hoger uit dan gevraagd.
 doel_driehoeken_m = 0.62
 inklap_factor_min = 0.6
+inklap_factor_max = 4.0
 # Tegels zijn hoogstens zo groot, en kleiner zolang het verschil onder tegel_fout blijft (in stappen van 0 tot 255, gemiddeld).
 tegel_px = 512
 tegel_px_min = 64

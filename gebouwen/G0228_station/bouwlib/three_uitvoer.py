@@ -42,7 +42,12 @@ def _log(*a):
 def lees_instellingen(hier):
     # THREE_INSTELLINGEN=<pad>: een ander instellingenbestand, voor proeven (bijvoorbeeld meer monsters)
     with open(os.environ.get("THREE_INSTELLINGEN") or os.path.join(hier, "three", "instellingen.toml"), "rb") as f:
-        return tomllib.load(f)
+        cfg = tomllib.load(f)
+    # THREE_TELEFOON=1: de aparte bak voor telefoons, met de afwijkende waarden uit [telefoon]
+    if os.environ.get("THREE_TELEFOON"):
+        for tabel, waarden in cfg["telefoon"].items():
+            cfg[tabel].update(waarden)
+    return cfg
 
 
 # ---------------------------------------------------------------- hulp: numpy en beelden
@@ -1412,8 +1417,8 @@ def inklap_licht(groepen, lv):
             heel[gr["naam"]] = (grens, _klein_deel(gr["ob"].data, grens)[1])
     vast = sum(k for n, k in tel.items() if n not in deel) + sum(tel[n] * h for n, (_, h) in heel.items())
     los = sum(tel[n] * d * (1 - heel.get(n, (0, 0.0))[1]) for n, d in deel.items())
-    factor = min(1.0, max(lv["inklap_factor_min"], (lv["doel_driehoeken_m"] * 1e6 - vast) / max(los, 1.0)))
-    return {n: d * factor for n, d in deel.items()}, {n: g for n, (g, _) in heel.items()}, factor
+    factor = min(lv["inklap_factor_max"], max(lv["inklap_factor_min"], (lv["doel_driehoeken_m"] * 1e6 - vast) / max(los, 1.0)))
+    return {n: min(1.0, d * factor) for n, d in deel.items()}, {n: g for n, (g, _) in heel.items()}, factor
 
 
 def lichte_tegelmaten(map_uit, lv):
@@ -1655,7 +1660,7 @@ def maak(g, a, hier):
     alleen = set(filter(None, os.environ.get("THREE_ALLEEN", "").split(",")))
 
     from . import render
-    scene, buiten, binnen, p, B, Bi = three_scene.bouw(g)
+    scene, buiten, binnen, p, B, Bi = three_scene.bouw(g, voluit=cfg["perronzijde"]["voluit"])
     three_kanten.richt(buiten, binnen, p, cfg.get("achterkant"), set(cfg["glas"]["materialen"]))
     render.cycles(scene, 640, 360, 16)
     render.wereld(scene, g["licht"])
@@ -1716,6 +1721,11 @@ def maak(g, a, hier):
     sleutels = {} if alleen else {
         "buiten": licht_sleutel("buiten", groepen, lc, monsters, g),
         "binnen": licht_sleutel("binnen", groepen, lc, monsters, g, haldoos)}
+    if os.environ.get("THREE_TELEFOON") and sleutels:
+        # de hal is op de telefoon dezelfde als op de computer: neem het licht dat daar het laatst voor gebakken is
+        klaar = [d for d in os.listdir(lichtcache) if d.startswith("binnen_") and os.path.exists(os.path.join(lichtcache, d, "klaar.json"))]
+        if klaar:
+            sleutels["binnen"] = max(klaar, key=lambda d: os.path.getmtime(os.path.join(lichtcache, d)))[len("binnen_"):]
     for zone, s in sleutels.items():
         _log(f"licht {zone}: sleutel {s}, {'bewaard' if os.path.exists(os.path.join(lichtcache, zone + '_' + s, 'klaar.json')) else 'nog niet bewaard'}")
 

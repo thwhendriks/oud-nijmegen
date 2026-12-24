@@ -1192,7 +1192,7 @@ el.addEventListener('webglcontextlost', (e) => {
 async function start() {
   requestAnimationFrame(lus);
   voortgang('Laden');
-  manifest = JSON.parse(new TextDecoder().decode(await haal('data/scene.json')));
+  manifest = JSON.parse(new TextDecoder().decode(await haal(licht ? 'data/scene_licht.json' : 'data/scene.json')));
   const z = manifest.zon;
   zon.color.setRGB(z.kleur[0], z.kleur[1], z.kleur[2]);
   if (manifest.detail) blokken.foutPx = licht ? manifest.detail.fout_px_licht : manifest.detail.fout_px;
