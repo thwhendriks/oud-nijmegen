@@ -12,6 +12,7 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { leesNiveaus, maakBlokken, zonderBundel } from './niveaus.js';
+import { leesPlanten, maakPlanten } from './planten.js';
 
 const $ = (id) => document.getElementById(id);
 const toneel = $('toneel');
@@ -37,6 +38,16 @@ const maxRatio = licht ? 1.5 : 2;
 renderer.setPixelRatio(Math.min(devicePixelRatio, maxRatio));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.AgXToneMapping;
+// De renders gebruiken AgX met de look "Medium High Contrast" (bouwlib/render.py). three.js kent alleen AgX zonder look, en
+// met een lichtere kromme. Dit is de kromme van Blender 5.3 zelf, gemeten op een grijstrap en benaderd met een veelterm:
+// over 3000 kleuren gemiddeld 0,006 verschil met Blender, tegen 0,041 met de kromme van three.js.
+{
+  const oud = 'color = agxDefaultContrastApprox( color );', stuk = THREE.ShaderChunk.tonemapping_pars_fragment;
+  if (!stuk.includes(oud)) console.warn('AgX in three.js is veranderd: het contrast wijkt af van de renders');
+  const c = [-483.66, 1951.6, -3170.2, 2647.9, -1211.2, 302.1, -37.382, 1.9144, -0.022679].map((v) => v.toFixed(6));
+  const som = c.slice(1).reduce((t, k) => `( ${t} * color + ${k} )`, `vec3( ${c[0]} )`);
+  THREE.ShaderChunk.tonemapping_pars_fragment = stuk.replace(oud, `color = clamp( ${som}, 0.0, 1.0 );`);
+}
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;      // in r188 al zacht gefilterd (PCFSoft bestaat niet meer)
 renderer.shadowMap.autoUpdate = false;
@@ -87,13 +98,95 @@ const blokken = { foutPx: licht ? 1.5 : 1, hoogtePx: 1000, schaduwFout: 0.01, aa
 const ZWART = new THREE.DataTexture(new Uint8Array(4), 1, 1);
 ZWART.needsUpdate = true;
 
+// Metselwerk en bestrating steen voor steen (LEG_STENEN). Een tegel herhaalt zich om de anderhalve meter en dat zie je op
+// een lange gevel. Daarom rekent de videokaart per plek uit in welke steen hij zit, en kiest hij daarvoor een willekeurige
+// steen uit dezelfde tegel. In de tegel liggen de stenen recht in het raster (three_uitvoer.losse_stenen); golvende rijen,
+// scheve zijden en ongelijke lengtes komen er hier bij, met de spreiding uit gebouw.toml.
+// Verderop is een steen kleiner dan een pixel en zou los kiezen gaan flikkeren. Daar verschuift de tegel per plek van een
+// paar meter een heel aantal stenen, en loopt het ene stuk in het andere over; de voegen blijven op hun plaats.
+const stenenAan = zoek.get('stenen') !== 'uit';
+const LEG_STENEN = `
+  uniform vec4 uSteen;      // lengte, rijhoogte (m), 1 als de even rijen verspringen, stenen per blok van het keperverband
+  uniform vec4 uTegelMaat;  // maat van de tegel (m), aantal stenen langs en omhoog
+  uniform vec4 uOnrust;     // golf (m), spreiding van rijhoogte, steenlengte en verband (deel van een steen)
+  uniform vec2 uScheef;     // scheve zijden (m), fijnheid van de golf (per m)
+  vec2 lot(vec2 p) {        // twee toevallige getallen per steen, op elk apparaat dezelfde (pcg2d)
+    uvec2 v = uvec2(ivec2(p)) * 1664525u + 1013904223u;
+    v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
+    v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
+    return vec2(v >> 8u) / 16777216.0;
+  }
+  vec2 zacht(vec2 p) {      // vloeiende ruis rond nul, met dezelfde spreiding (0,11) als de ruis van Blender in steenwerk
+    vec2 i = floor(p), f = p - i;
+    f = f * f * (3.0 - 2.0 * f);
+    return (mix(mix(lot(i), lot(i + vec2(1.0, 0.0)), f.x), mix(lot(i + vec2(0.0, 1.0)), lot(i + 1.0), f.x), f.y) - 0.5) * 0.52;
+  }
+  float half_(float rij) { return 0.5 * abs(mod(rij, 2.0) - uSteen.z); }
+  vec2 losseSteen(vec2 m) {
+    if (uScheef.x > 0.0) m += zacht(m * 5.0) * 1.6 * uScheef.x;
+    float L = uSteen.x, H = uSteen.y;
+    if (uSteen.w > 0.0) {   // keperverband: schuiven over hele blokken houdt liggende en staande stenen uit elkaar
+      vec2 h = floor(m / H);
+      float n2 = 2.0 * uSteen.w, q = mod(h.x - h.y, n2);
+      vec2 r = lot(q < uSteen.w - 0.5 ? vec2(h.x - q, h.y) : vec2(h.x + 5000.0, h.y - (n2 - 1.0 - q)));
+      float a = floor(r.x * uTegelMaat.w);
+      return m + H * vec2(a + n2 * floor(r.y * uTegelMaat.z / n2), a);
+    }
+    if (uOnrust.x > 0.0) m.y += zacht(m * uScheef.y).x * uOnrust.x;
+    if (uOnrust.y > 0.0) m.y += zacht(vec2(m.y * 0.6 / H, 11.0)).x * uOnrust.y * H;
+    float rij = floor(m.y / H);
+    float u = m.x / L + half_(rij) + (lot(vec2(rij, 7.0)).x - 0.5) * 2.0 * uOnrust.w;
+    if (uOnrust.z > 0.0) u += zacht(vec2(u * 0.6, rij * 31.0)).x * uOnrust.z;
+    float kol = floor(u);
+    vec2 r = floor(lot(vec2(kol, rij)) * uTegelMaat.zw);
+    return vec2((r.x + u - kol - half_(r.y)) * L, m.y + (r.y - rij) * H);
+  }
+  vec2 schuif(float i) {
+    vec2 r = lot(vec2(i, 9137.0));
+    if (uSteen.w > 0.0) { float a = floor(r.x * uTegelMaat.w); return uSteen.y * vec2(a + 2.0 * uSteen.w * floor(r.y * uTegelMaat.z / (2.0 * uSteen.w)), a); }
+    return vec2(floor(r.x * uTegelMaat.z) * uSteen.x, 2.0 * floor(r.y * uTegelMaat.w * 0.5) * uSteen.y);
+  }
+  vec4 legStenen(out vec4 nr) {
+    // vMapUv loopt in tegels, met v omlaag vanaf 1 m (zo schrijft glTF hem); m is weer de laag in meters
+    vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv), maat = uTegelMaat.xy;
+    vec2 m = vec2(vMapUv.x * maat.x, 1.0 - vMapUv.y * maat.y);
+    vec2 px = max(abs(dx), abs(dy)) * maat / (uSteen.w > 0.0 ? vec2(uSteen.y * 2.0) : uSteen.xy);
+    float dichtbij = 1.0 - smoothstep(0.4, 0.9, max(px.x, px.y));
+    vec4 kleur = vec4(0.0);
+    nr = vec4(0.0);
+    if (dichtbij > 0.0) {
+      vec2 p = losseSteen(m) / maat;
+      p.y = 1.0 - p.y;
+      kleur = textureGrad(map, p, dx, dy) * dichtbij;
+      nr = textureGrad(normalMap, p, dx, dy) * dichtbij;
+    }
+    if (dichtbij < 1.0) {
+      float plek = (zacht(m / 2.6).x + 0.26) * 15.0, i = floor(plek), over = smoothstep(0.25, 0.75, plek - i);
+      vec2 a = (m + schuif(i)) / maat, b = (m + schuif(i + 1.0)) / maat;
+      a.y = 1.0 - a.y; b.y = 1.0 - b.y;
+      kleur += mix(textureGrad(map, a, dx, dy), textureGrad(map, b, dx, dy), over) * (1.0 - dichtbij);
+      nr += textureGrad(normalMap, over < 0.5 ? a : b, dx, dy) * (1.0 - dichtbij);
+    }
+    return kleur;
+  }`;
+function stenenUniforms(t) {
+  const s = t.stenen;
+  return {
+    uSteen: { value: new THREE.Vector4(s.lengte_m, s.rij_m, s.even_rijen ? 1 : 0, s.keper) },
+    uTegelMaat: { value: new THREE.Vector4(...t.maat_m, ...s.stenen) },
+    uOnrust: { value: new THREE.Vector4(2 * s.golf_m, 2 * s.rij_spreiding, 2 * s.lengte_spreiding, s.verband_spreiding) },
+    uScheef: { value: new THREE.Vector2(2 * s.scheef_m, s.golf_schaal) },
+  };
+}
+
 // lagen: het weerkaatste zonlicht staat in een eigen laag (bij licht per hoekpunt als wortel opgeslagen)
-function patch(mat, { vc = false, nat = false, lagen = false, glas = false, specRef = 1 } = {}) {
+function patch(mat, { vc = false, nat = false, lagen = false, glas = false, gras = false, specRef = 1, stenen = null } = {}) {
+  const NR = stenen ? 'nrSteen' : 'texture2D(normalMap, vNormalMapUv)';
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, {
       uVcSchaal: { value: mat.userData.vcSchaal || 1 }, uSpecRef: { value: specRef },
       uZonSchaal: { value: mat.userData.zonSchaal || 0 }, uZonKaart: { value: mat.userData.zonKaart || ZWART },
-    });
+    }, stenen ? stenenUniforms(stenen) : {});
     mat.userData.shader = sh;
     zonderBundel(sh);
     sh.vertexShader = sh.vertexShader
@@ -120,7 +213,13 @@ function patch(mat, { vc = false, nat = false, lagen = false, glas = false, spec
         ${lagen && !vc ? 'uniform sampler2D uZonKaart;' : ''}
         ${vc ? 'varying vec3 vLicht;' : ''}
         ${vc && lagen ? 'varying vec3 vZon;' : ''}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
+      .replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
+        ${stenen ? `#if defined( USE_MAP ) && defined( USE_NORMALMAP )${LEG_STENEN}
+        #endif` : ''}`)
+      .replace('#include <map_fragment>', `${stenen ? `vec4 nrSteen = vec4(0.5, 0.5, 0.5, 1.0);
+        #if defined( USE_MAP ) && defined( USE_NORMALMAP )
+          diffuseColor *= legStenen(nrSteen);
+        #endif` : '#include <map_fragment>'}
         // plassen: in de lichtkaart staat in alfa de ruwheid van de bestrating (laag = water). Nat is
         // de steen donkerder, het water vlak en spiegelend.
         float plas = 0.0;
@@ -130,15 +229,18 @@ function patch(mat, { vc = false, nat = false, lagen = false, glas = false, spec
         #endif` : ''}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         #ifdef USE_NORMALMAP
-          roughnessFactor *= mix(texture2D(normalMap, vNormalMapUv).b * 1.6, 1.0, uBetr);
+          roughnessFactor *= mix(${NR}.b * 1.6, 1.0, uBetr);
         #endif
         roughnessFactor = mix(roughnessFactor, 0.02, plas);
         roughnessFactor = clamp(roughnessFactor, 0.02, 1.0);`)
       .replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
-          vec2 nxy = texture2D(normalMap, vNormalMapUv).xy * 2.0 - 1.0;
+          vec2 nxy = ${NR}.xy * 2.0 - 1.0;
           vec3 mapN = vec3(nxy * normalScale * (1.0 - uBetr) * (1.0 - plas), sqrt(saturate(1.0 - dot(nxy, nxy))));
           normal = normalize(tbn * mapN);
         #endif`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        ${gras ? `// Sprieten staan overeind en kaatsen niet als een vlak: geen veeg licht onder een schuine hoek tegen de zon in.
+        material.specularColor *= 0.15; material.specularColorBlended *= 0.15; material.specularF90 = 0.02;` : ''}`)
       .replace('#include <lights_fragment_maps>', `
         vec3 vanHemel = vec3(0.0), vanZon = vec3(0.0);
         #ifdef USE_LIGHTMAP
@@ -174,7 +276,7 @@ function patch(mat, { vc = false, nat = false, lagen = false, glas = false, spec
       #include <opaque_fragment>`);
     sh.fragmentShader = f;
   };
-  mat.customProgramCacheKey = () => `st-${vc}-${nat}-${lagen}-${glas}`;
+  mat.customProgramCacheKey = () => `st-${vc}-${nat}-${lagen}-${glas}-${gras}-${!!stenen}`;
 }
 
 function glasPatch(mat, { lood = false }) {
@@ -323,7 +425,7 @@ function maakMateriaal(naam, info, zone) {
   mat.userData.zonSchaal = info.vc ? info.vc.zon : info.lm?.zon?.schaal;
   // spiegelingen dempen naar het gebakken licht: buiten bij hemellicht van een open vlak, binnen veel lager
   const specRef = zone === 'binnen' ? 0.06 : 0.5;
-  patch(mat, { vc: info.soort === 'vc', nat: !!info.lm_ruw, lagen: !!mat.userData.zonSchaal, specRef });
+  patch(mat, { vc: info.soort === 'vc', gras: ['gras', 'noord_gras'].includes(info.mat), nat: !!info.lm_ruw, lagen: !!mat.userData.zonSchaal, specRef, stenen: stenenAan && m.tegel?.stenen ? m.tegel : null });
   return mat;
 }
 
@@ -414,6 +516,41 @@ async function ladeTegels(meshes) {
   }));
 }
 
+// ---------------------------------------------------------------- bomen, struiken en gras
+// Tot de echte planten er zijn (of als het laden mislukt) staat de lichte beplanting er. Daarna gaat die uit beeld;
+// voor de botsingen en in het gebakken licht blijft hij meedoen.
+let planten = null;
+async function ladePlanten(meshes) {
+  if (zoek.get('planten') === 'uit') return;
+  voortgang('Bomen en gras');
+  let d;
+  try { d = leesPlanten(await haal(`data/planten${licht ? '_licht' : ''}.bin`)); } catch (e) { console.warn('geen planten, de lichte beplanting blijft:', e.message); return; }
+  const grond = meshes.filter((m) => ['gras', 'noord_gras'].includes(m.userData.info?.mat) && m.userData.info.soort === 'lm' && m.material.lightMap);
+  const p = await maakPlanten({ d, licht, U, manifest, grond, textuur: (naam) => ladeKtx2(`${naam}.png`) });
+  for (const m of meshes) {
+    const mat = m.userData.info?.mat;
+    if (p.verberg.has(mat)) m.visible = false;
+    if (mat === 'stam') zonderStammen(m, p.stamplekken);
+  }
+  scene.add(p.groep);
+  planten = p;
+  renderer.shadowMap.needsUpdate = true;
+  vraagBeeld();
+}
+// De stammen van de lichte bomen zitten in één gaas met de palen van het plantsoen: alleen de stammen eruit.
+function zonderStammen(mesh, plekken) {
+  const p = mesh.geometry.attributes.position, idx = mesh.geometry.index, houd = [], v = new THREE.Vector3();
+  for (let i = 0; i < idx.count; i += 3) {
+    let stam = false;
+    v.set(0, 0, 0);
+    for (let k = 0; k < 3; k++) v.add(new THREE.Vector3().fromBufferAttribute(p, idx.getX(i + k)));
+    v.multiplyScalar(1 / 3).applyMatrix4(mesh.matrixWorld);
+    for (const [x, z, h] of plekken) if (Math.hypot(v.x - x, v.z - z) < 0.028 * h * 1.15 + 0.04) { stam = true; break; }
+    if (!stam) houd.push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
+  }
+  mesh.geometry.setIndex(houd);
+}
+
 // ---------------------------------------------------------------- zon en schaduw
 const zon = new THREE.DirectionalLight(0xffffff, 1);
 zon.castShadow = true;
@@ -445,6 +582,8 @@ function pasSchaduwAan(force = false) {
   c.updateProjectionMatrix();
   // in de schaduwkaart mag een blokje zoveel afwijken als een texel groot is (buiten iets minder dan de texel)
   blokken.schaduwFout = Math.min(0.025, maat / zon.shadow.mapSize.x);
+  // en de grond moet een texel hoger meten, anders valt zijn eigen schaduw er in strepen overheen (telefoon: 7 cm per texel)
+  zon.shadow.normalBias = Math.max(0.04, 1.1 * maat / zon.shadow.mapSize.x);
   renderer.shadowMap.needsUpdate = true;
 }
 
@@ -1002,6 +1141,7 @@ function lus(nu) {
   blokken.hoogtePx = renderer.domElement.height;
   blokken.grover.binnen = isBinnen(camera.position) ? 1 : 3;     // van buiten zie je de hal donker en door glas
   plaatsDoel();
+  planten?.beeld(camera, blokken.hoogtePx);
   renderer.render(scene, camera);
   // meten
   meet.beelden++;
@@ -1054,7 +1194,7 @@ el.addEventListener('webglcontextlost', (e) => {
 async function start() {
   requestAnimationFrame(lus);
   voortgang('Laden');
-  manifest = JSON.parse(new TextDecoder().decode(await haal('data/scene.json')));
+  manifest = JSON.parse(new TextDecoder().decode(await haal(licht ? 'data/scene_licht.json' : 'data/scene.json')));
   const z = manifest.zon;
   zon.color.setRGB(z.kleur[0], z.kleur[1], z.kleur[2]);
   if (manifest.detail) blokken.foutPx = licht ? manifest.detail.fout_px_licht : manifest.detail.fout_px;
@@ -1093,12 +1233,14 @@ async function start() {
   zetWeer(weer);
   renderer.shadowMap.needsUpdate = true;
   await ladeTegels(binnen);
+  await ladePlanten(buiten).catch((e) => console.warn('planten:', e));
   $('bezig').removeAttribute('data-aan');
   $('m-tijd').textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s (eerste beeld na ${(eersteBeeld / 1000).toFixed(1)} s)`;
   toonMeting();
   localStorage.removeItem('station3-vastgelopen');
   setTimeout(() => { if (!$('wenk').hidden) $('wenk').hidden = true; }, 9000);
   window.__station = {
+    get planten() { return planten; },
     scene, renderer, camera, stand, manifest, standpunten, U, meet, blokken, zetWeer, zon, vraagBeeld, vloer, muren, muurAfstand, wijzers, zetWijzers,
     gaNaar: (n) => gaNaar(standpunten.find((s) => s.naam === n), true),
     // Om te vergelijken met de eerste versie: een standpunt zoals model-viewer het schrijft
