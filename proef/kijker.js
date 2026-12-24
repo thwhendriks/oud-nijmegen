@@ -11,8 +11,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { leesNiveaus, maakBlokken, zonderBundel } from './niveaus.js';
-import { leesPlanten, maakPlanten } from './planten.js';
+import { leesNiveaus, maakBlokken, zonderBundel } from './niveaus.js?v=my1jszl4';
+import { leesPlanten, maakPlanten } from './planten.js?v=my1jszl4';
 
 const $ = (id) => document.getElementById(id);
 const toneel = $('toneel');
@@ -27,6 +27,9 @@ if (localStorage.getItem('station3-vastgelopen')) licht = true;   // de vorige k
 if (zoek.has('licht')) licht = true;
 if (zoek.has('vol')) licht = false;
 const STAND = licht ? 'licht' : 'vol';
+// Het versienummer dat pak.mjs aan dit bestand gaf. Alles wat de kijker ophaalt krijgt het mee: anders toont een browser die
+// de pagina al kende tien minuten lang een nieuwe pagina met het oude model erin.
+const VERSIE = new URL(import.meta.url).searchParams.get('v');
 $('stand').textContent = licht ? 'lichte stand' : 'volle stand';
 $('versie').textContent = THREE.REVISION;
 const TEX = licht ? 'data/tex_licht/' : 'data/tex/';
@@ -72,7 +75,7 @@ async function haal(url, pogingen = 4) {
   // GitHub Pages geeft soms even een 503 (bijvoorbeeld tijdens het bijwerken): dan opnieuw proberen
   for (let i = 1; ; i++) {
     try {
-      const r = await oudFetch(url);
+      const r = await oudFetch(VERSIE ? `${url}?v=${VERSIE}` : url);
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
       const b = await r.arrayBuffer();
       opgehaald += b.byteLength;
@@ -889,6 +892,7 @@ function maakStandpunten() {
     { naam: 'Perron', pos: [24.0, 26.0, 2.4], doel: [0, 10, 9], fov: 58 },
     // het standpunt van foto RAN F65728 (1894): onder de hoge kap, naar het noorden
     { naam: 'Onder de kap', pos: [-50.0, 25.5, 2.2], doel: [-10.0, 19.0, 4.6], fov: 52 },
+    { naam: 'Naar de tunnel', pos: [-46.5, 25.6, 2.8], doel: [-22.0, 26.0, -0.6], fov: 56 },
     { naam: 'Van boven', pos: [-75.0, -105.0, 48.0], doel: [0, 4, 4], fov: 40 },
   ];
   const rij = $('punten');
@@ -1195,6 +1199,7 @@ async function start() {
   requestAnimationFrame(lus);
   voortgang('Laden');
   manifest = JSON.parse(new TextDecoder().decode(await haal(licht ? 'data/scene_licht.json' : 'data/scene.json')));
+  if (manifest.gebouwd) $('modelversie').textContent = `Geladen model: gebouwd op ${manifest.gebouwd}.`;
   const z = manifest.zon;
   zon.color.setRGB(z.kleur[0], z.kleur[1], z.kleur[2]);
   if (manifest.detail) blokken.foutPx = licht ? manifest.detail.fout_px_licht : manifest.detail.fout_px;
