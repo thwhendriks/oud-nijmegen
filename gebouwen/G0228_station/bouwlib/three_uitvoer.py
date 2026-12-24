@@ -1681,6 +1681,12 @@ def maak(g, a, hier):
         _log(f"STAP {naam}: {nu - stap_t[0]:.0f} s")
         stap_t[0] = nu
     alleen = set(filter(None, os.environ.get("THREE_ALLEEN", "").split(",")))
+    # THREE_ZONE=binnen: alleen de hal bakken en wegschrijven, met alles buiten er wel omheen. Anders dan bij
+    # THREE_ALLEEN is de zone compleet en gaat het licht de cache in. gereedschap/voeg_zone.py voegt hem samen met
+    # een eerdere bak van de andere zone.
+    een_zone = os.environ.get("THREE_ZONE", "")
+    if een_zone:
+        alleen = {een_zone + "_"}
 
     from . import render
     scene, buiten, binnen, p, B, Bi = three_scene.bouw(g, voluit=cfg["perronzijde"]["voluit"])
@@ -1697,7 +1703,7 @@ def maak(g, a, hier):
     groepen = verdeel(buiten, binnen, cfg, g)
     if alleen:
         for n, gr in list(groepen.items()):
-            if not any(s in n for s in alleen):
+            if not (n.startswith(een_zone + "_") if een_zone else any(s in n for s in alleen)):
                 gr["ob"].hide_render = False
                 gr["weg"] = True
         _log("proef: alleen", sorted(n for n, gr in groepen.items() if not gr.get("weg")))
@@ -1743,10 +1749,10 @@ def maak(g, a, hier):
     os.makedirs(lichtcache, exist_ok=True)
     rand = cc["hal_rand_m"]
     haldoos = ((p.l, p.v - rand, p.z - 0.5), (p.h, p.achter + rand, p.midtop))
-    sleutels = {} if alleen else {
-        "buiten": licht_sleutel("buiten", groepen, lc, monsters, g),
-        "binnen": licht_sleutel("binnen", groepen, lc, monsters, g, haldoos)}
-    if os.environ.get("THREE_TELEFOON") and sleutels:
+    sleutels = {} if alleen and not een_zone else {
+        zone: licht_sleutel(zone, groepen, lc, monsters, g, haldoos if zone == "binnen" else None)
+        for zone in ("buiten", "binnen") if een_zone in ("", zone)}
+    if os.environ.get("THREE_TELEFOON") and "binnen" in sleutels:
         # de hal is op de telefoon dezelfde als op de computer: neem het licht dat daar het laatst voor gebakken is
         klaar = [d for d in os.listdir(lichtcache) if d.startswith("binnen_") and os.path.exists(os.path.join(lichtcache, d, "klaar.json"))]
         if klaar:

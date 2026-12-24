@@ -659,3 +659,13 @@ De telefoon krijgt het papier op 2048 px, zodat de grote letters leesbaar blijve
 De telefoon neemt het licht van de hal over van de computer. Dat kan alleen als de vorm gelijk is, en de deuren
 hebben op de telefoon buiten minder detail, dus ook een andere achterkant in de hal. Bij het bewaarde licht staat nu
 per onderdeel een hash van de vorm. Wat afwijkt, wordt opnieuw gebakken; de rest komt uit de cache.
+
+### Twee keer bouwen gaf niet hetzelfde model
+
+Het bewaarde licht werd na een nieuwe bouw nooit herkend. Twee keer hetzelfde bouwen en punt voor punt vergelijken wees op één
+plek: `beelden/klei.py` laste de beelden van de topgevel en het wapenbord in een willekeurige volgorde aan elkaar.
+De vorm was gelijk, maar de volgorde van de punten niet. Bij licht per hoekpunt had dat de verkeerde punten kunnen
+kleuren. De volgorde ligt nu vast.
+
+`THREE_ZONE=binnen` bakt alleen de hal, met alles buiten er wel omheen. `gereedschap/voeg_zone.py` voegt het resultaat
+samen met een eerdere volledige bak. Zo hoeft een wijziging in de hal het buitenlicht niet opnieuw te kosten.
