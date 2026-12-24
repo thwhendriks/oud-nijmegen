@@ -61,12 +61,12 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Donkere banden plein, onder de gaanderij | 2,20-2,38; 3,03-3,20; 3,78-3,97; 4,50-4,68 | F65729, 959-3205 | A |
 | Donkere banden perron, onder de gaanderij | 2,18-2,37; 3,15-3,35; 3,87-4,06; 4,60-4,79 | F65731, 959-3206 | A |
 | Donkere banden boven de gaanderij | plein 7,10; 8,01; 8,94; 9,83; perron 7,00; 7,93; 8,82; 9,60; 10,65 (onderkant) | 959-3205, 959-3206, F33161, F65730 | B |
-| Console plein | 0,31 m breed; halve knop tegen de stam 3,19-3,64, voluut hart 3,95, dekplaat 4,90 | F65729 | B |
+| Console plein | 0,31 m breed, dekplaat 4,46; daaronder een hol met cannelures, twee blokken, een voluut met hart op 3,92 en een geribde knop van 3,57 tot 3,16 | F65729, F33161 | B |
 | Console perron | 0,5 m hoger opgehangen: voluut hart 4,43, dekplaat 4,66; knop 3,68-4,10 (overgenomen) | F65731 | B |
 | Muurstuk bij de muurzuil, perron | pleister met drie banden, op 4,06-4,61 m een stenen blok | F65731 | B |
-| Lijst onder het gewelfje, perron | baksteen met schuine tanden: middenbeuk 5,25-5,42, zijbeuk 5,10-5,24 m | F65731 | B |
-| Voorboog plein | geboorte 4,91 en kruin 5,55 | F65729 | B |
-| Voorboog perron | vlak segment op rechte benen, geboorte 5,15 en kruin 5,68 | F65731 | B |
+| Lijst onder het gewelfje | baksteen met gepleisterde vakjes van 0,07 m, 0,122 m hart op hart; perron 5,25-5,42 op het schot, 5,105-5,24 op de zijmuur; plein 5,18-5,31 en 4,955-5,10 m | F65731, F65733, F65730, F65729 | B |
+| Voorboog plein | vlak segment op rechte benen, geboorte 5,05 en kruin 5,65, dagkant 0,295 m diep | F65729, F33161 | B |
+| Voorboog perron | vlak segment op rechte benen, geboorte 5,15 en kruin 5,71 | F65731 | B |
 | Boven de lage openingen | lichte boog met vijf donkere blokken | F33161, F65731 | B |
 | Onderkant gaanderij | ca. 6,52 m | 959-3205 en F33161 | B |
 
@@ -88,14 +88,14 @@ in plaats van vanaf het wandvlak.
 ## Het model nu
 
 - Code: `bouwlib/interieur_inrichting.py`: `nissen` (wandvlak, haakse sprong, neggen, glas), `raamwerk`
-  (stenen raamplaat met schuine kanten, voetjes en boogjes), `pleindeur`, `console`, `voorboog` (plein), `vlakke_bogen` (perron), `muizentand`, `wandpijlers`, `langewand` (tegels, banden,
+  (stenen raamplaat met schuine kanten, voetjes en boogjes), `pleindeur`, `wandpijlers`, `langewand` (tegels, banden,
   boogblokken) en `wandwerk`. Aangeroepen uit `bouwlib/interieur.py` (`wand`, `dozen`).
+- Alles onder de gaanderij staat in `bouwlib/interieur_voorbogen.py`: `voorboog`, `gewelfje`, `schot`, `bloklijst`, `console`
+  (perron), `voluutconsole` (plein) en `muurconsole`. De drie voorbogen van het middendeel (B1.3) gebruiken dezelfde vormen.
 - Maten in `interieur.toml` [wandpijlers], met [wandpijlers.plein] en [wandpijlers.perron].
 - 19.968 driehoeken voor beide wanden samen (budget 20.000).
 - Snede op 2,0 m boven de vloer: pijlers, stammen, dagkanten en openingen liggen binnen 0,05 m op 959-3210.
-- Wijkt nog af, hoort bij een ander onderdeel: de gaanderij ligt 1,1 m te hoog (B1.3), waardoor er boven
-  de voorbogen te veel wand zit; de steen is lichter dan op de foto's (B1.12); de kopwanden sluiten bij
-  het plein 0,18 m naast de tekening aan (B1.2).
+- Wijkt nog af, hoort bij een ander onderdeel: de kopwanden sluiten bij het plein 0,18 m naast de tekening aan (B1.2).
 
 ## Interpretatie
 
@@ -109,8 +109,9 @@ in plaats van vanaf het wandvlak.
 - **Uiterst zuidelijke opening aan het plein (x -13,3): een deur.** 959-3210 en 959-3203 tekenen een raam.
   959-3205 en GN11218 (1935) tonen een deur, en de Arnhemsche Courant van 29-3-1894 meldt de wijziging. Het
   model volgt het peiljaar. Dit hangt aan beslispunt 0.1.3.
-- De hangknop aan het perron is op geen foto te zien en overgenomen van het plein (C). Ook de diepte van de
-  voorboog aan het plein (0,30 m) is geschat (C).
+- De hangknop aan het perron is op geen foto te zien en overgenomen van het plein (C).
+- **Voorbogen en consoles aan het plein opnieuw gemeten (issue 117).** Beide wanden hebben hetzelfde type boog: een vlak segment op
+  rechte benen, met vijf blokken en een rol op de hoek. Aan het plein zit er een ander type console onder dan aan het perron.
 - **Perronwand opnieuw gemeten (issue 117).** De camera van F65731 stond eerst te hoog. Daardoor lagen de banden 0,08 tot
   0,10 m te hoog, de console 0,14 m, en leek de voorboog op die van het plein.
 - De neggen lopen scheef naar het buitenglas, omdat de gebouwde gevel (A1.3) tot 0,3 m naast de plattegrond
@@ -128,6 +129,10 @@ in plaats van vanaf het wandvlak.
   onbekend: na te gaan op 152534 en F65730 en in de bestektekst.
 
 - Twee deuren of raam en deur aan de zuidkant van het plein: beslispunt 0.1.3.
+- Voor de buitenkant (A2.1), gezien bij issue 117: de voorwand van het risaliet ligt binnen op y -2,16. 959-3210 tekent hem op -2,255
+  tot -2,29 en F65729 geeft de hoek met de zijmuur op -2,255. Op 959-3210 en 959-3203 ligt ook het buitenvlak ca. 0,1 m verder naar
+  voren dan de 2,8 m van de gevel. Binnen- en buitenvlak moeten dus samen verschuiven; alleen het binnenvlak verzetten brengt het
+  glas voor het betimmerwerk van de vensters.
 - Voor de buitenkant (A1.3), gezien bij het nameten: `bovenlicht_top_m` 4,65 ligt lager dan de bovenlichten
   binnen; achter het bureau heeft de perrongevel deuren op x ±3,35 waar 959-3206 ramen tekent; de lage
   openingen staan 0,1 tot 0,3 m naast de plattegrond.

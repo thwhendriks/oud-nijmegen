@@ -40,7 +40,7 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 | Diepte tot het wandvlak, tussen de zuilenrijen | plein 1,25 m, perron 1,40 m | 959-3211 | A |
 | Zuiltjes | hart x 5,79, 8,63, 11,82 en 14,15; schacht 0,28 m | 959-3211, F65733 | A |
 | Bogen op de zuiltjes | dekplaat 9,16 m, schouder tot een roos op 9,87 m, daarop een halfronde boog met vijf blokken | F65733 | B |
-| Middenbeuk, plein | drie bogen, kruin 11,7 en 12,8 m; onder de rand drie voorbogen, kruin 5,60 m | F33161, F65729 | B |
+| Middenbeuk, plein | drie bogen, kruin 11,7 en 12,8 m; onder de rand drie voorbogen, kruin 5,65 m | F33161, F65729 | B |
 | Gemetselde pijler naast de zuilenmuur | loopt door tot op de rand; aan het plein op y 1,62 | 959-3211, F65731, F65733, F65730 | A |
 | Muurpijlers op de lange wand | achter elk zuiltje, 0,44 m breed en 0,12 tot 0,15 m dik | 959-3211, F33161 | B |
 | Dwarsmuurtjes | van zuiltje naar muurpijler, 0,245 m dik; onderkant onbekend | 959-3211 (rechterhelft) | A (plaats), C (hoogte) |

@@ -1159,3 +1159,29 @@ verloor haar drie vensters aan het plein. Beide versies van de gevel moeten blij
   vensters en de voorwand. Vanuit zeven punten in de hal zijn 280.000 stralen geschoten om kieren in wanden en gewelf te vinden. Er
   is er geen. Alleen naast de stijl van het middelste venster komt met de nieuwe gevel een randje van ca. 1 cm van de buitenstijl
   in beeld; A2.5 maakt dat venster opnieuw.
+
+## 24 december 2026 · Claude (Claude Code) · B1.5 en B1.1 t/m B1.4: alles boven de zuilen op één hoogteschaal (issue 117)
+
+De foto's van de hal waren het boven de zuilen niet eens over de hoogten, tot 0,11 m. Het model stond op het gemiddelde en paste
+daardoor nergens precies.
+
+- **Oorzaak:** de camera van F65731 stond te hoog, en de afdrukken uit 1892 (F65731, F65733) zijn in de hoogte 3 tot 4% verder uitgerekt
+  dan die uit 1895 (F65729, F65730). Camera's en hoogten zijn samen opnieuw gepast. `[camera]` heeft nu per foto een `hoogteschaal`.
+- **F65733 is de andere kant op genomen.** De foto kijkt vanaf de gaanderij aan het perron naar het plein, in de noordelijke zijbeuk, en
+  niet vanaf het plein naar het perron. De doorgang op de foto is dus die van het perron. De muur op de gaanderij aan het plein is nu
+  dicht, zoals 959-3211 en F65729 hem tonen.
+- **Hoogten:** kruin van de zijbogen 6,175 m (was 6,30) en van de middenbogen 7,20 m (7,33), lijst 6,89 en 7,87 m (6,98 en 8,02).
+  Gaanderijbogen, gewelf, bundels en banden zijn meegegaan. Het gewelf van de zijbeuken ligt ca. 0,4 m lager.
+- **Voorbogen onder de gaanderij:** aan beide wanden een vlak segment op rechte benen, met vijf blokken en een rol op de hoek. De bogen
+  aan het plein en onder de middelste gaanderij waren rond en te diep. Daaronder een baksteenlijst met gepleisterde vakjes.
+- **Consoles aan het plein:** hol met cannelures, blokken, voluut en geribde knop, gemeten op twee consoles van F65729. Aan de zijmuur
+  van het risaliet hangt een kortere console onder de buitenste boog.
+- **Middelste gaanderij aan het plein:** 0,15 m terug, met een pijler in de hoek.
+- **Dagkant van de scheibogen:** drie vakken per helft in de zijbogen en vijf in de middenbogen, met een dubbele rand. Het model had er
+  zeven gelijke. Geteld in uitgerolde dagkanten van vijf bogen.
+- **Blinde boog op de zijmuur van het risaliet:** dagkanten op y -1,11 en 1,16, met een groef achter de kraal.
+- **Gestreepte zuiltjes:** elke band apart gemeten, met vijf of zes lagen baksteen per vak.
+- **Niet gedaan:** de voorwand van het risaliet ligt op 959-3210 en F65729 0,1 m verder naar het plein. Het buitenvlak van de gevel ligt
+  op de bladen ook zo veel verder. Dat moet samen met A2.1 (zie B1.1, open vragen).
+- **Open:** de afdrukken uit 1895 zijn zelf in de hoogte ca. 2,2% gekrompen. Alle hoogten kloppen onderling, maar de hal is ca. 2% te
+  laag. Oprekken raakt ook het plaatskaartenbureau en de vensters; dat gaat eerst als voorstel naar de eigenaar.

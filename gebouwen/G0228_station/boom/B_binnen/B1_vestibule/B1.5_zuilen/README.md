@@ -42,6 +42,11 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Bovenkant dekplaat (`kapiteel_m`) | 4,62 m | F65731 4,68, F65729 4,62, F65730 4,54 | B |
 | Kruin zijboog / middenboog | 6,175 / 7,20 m | F65729, F65730, F65731 | B |
 | Onderkant lijst | 6,89 / 7,87 m | F65729, F65730, F65731 | B |
+| Vakken in de dagkant | zijboog drie per helft, middenboog vijf per helft met een roos in de kruin; begin 0,24 m boven de dekplaat, eerste vak 0,615 m lang, de andere 0,555 m, 0,30 m breed, dubbele rand van 0,045 m | F65729, F65730, F65731 | B |
+| Groef naast de kraal | 0,065 m achter het voorvlak | F65729 | B |
+| Blinde boog op de zijmuur van het risaliet | dagkanten y -1,11 en 1,16; achterwand x 5,045; pijler op de hoek vanaf y -1,18 | F65729; 959-3210 | B |
+| Gestreept zuiltje | baksteen en natuursteen om en om: vier hele banden natuursteen aan de zijbeuk, zes aan de middenbeuk | F65729, F65731 | B |
+| Kapiteeltje op het zuiltje | zijbeuk 7,45-7,90 m, middenbeuk 8,28-8,77 m | F65731, F65729, F65730 | B |
 | Steen | Morley-steen | kranten 1894 | A |
 
 Hoogten zijn in meters boven de vloer. `kapiteel_m` is de **bovenkant** van de dekplaat; dit dossier noemde het
@@ -71,8 +76,14 @@ eerder de onderkant.
 - **Trekken van het dier en de sluitsteen:** de foto's tonen de hoofdvorm: brede nek met geschulpte rand, overhangende kop,
   open bek, oorring en krulhaar (B). De voorkant van de kop staat op geen foto (C).
 - **Geen zuiltje aan de zijbeukkant van de muurzuilen:** op F65731 komen daar de bogen van de wanden samen.
-- **Blinde boog op de zijmuur van het risaliet:** staat op F65729, met een pijler onder het andere eind. Geen tekening.
+- **Blinde boog op de zijmuur van het risaliet:** staat op F65729, met een pijler onder het andere eind. 959-3210 tekent
+  de nis en de pijler, geen blad de boog zelf.
 - **Terugliggende zijpijlers van de bundel:** geschat, 7 cm achter de middelste.
+- **Vakken in de dagkant geteld (issue 117).** Het model verdeelde eerst zeven vakken gelijk over elke boog. De dagkanten van vijf bogen
+  zijn uitgerold met de camera van de foto; daarop zijn de vakken geteld en gemeten.
+- **Afdruk en hoogte.** De afdrukken van F65729 en F65730 zijn in de hoogte ca. 2,2% gekrompen, die van F33161 ca. 3%. Dat volgt uit de
+  vorm van de bogen. De hoogten in dit dossier staan nog zoals op de foto's: alles onderling klopt, de hele hal is dan ca. 2% te laag.
+  Of de hal wordt opgerekt, beslist de eigenaar.
 
 ## Onderdelen
 
