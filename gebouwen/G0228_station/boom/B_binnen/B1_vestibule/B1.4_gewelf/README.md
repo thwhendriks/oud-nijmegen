@@ -23,7 +23,7 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
-| F65733 | 1892 | vanaf de gaanderij aan het plein, zuidelijke zijbeuk, richting perron | belangrijkste bron voor kromming, ribben, rozetten en knoppen |
+| F65733 | 1892 | vanaf de gaanderij aan het perron, noordelijke zijbeuk, richting plein | belangrijkste bron voor kromming, ribben, rozetten en knoppen |
 | F33161 | 1892 | schildrib en halve rozet boven de wijzerplaat | hoogte van de middenbeuk |
 | ZN36252 | 1892 (datering onzeker) | aanzet van de middenbeuk op de bundel (archiefbeeld is gespiegeld) | diagonaal middenbeuk |
 | F65731 | 1892 | ribben van donkere baksteen met lichte blokken; geen zichtbare lengterib | ribben, kleur |
@@ -44,8 +44,8 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 | Gordel middenbeuk | onderkant in de kruin 13,72 m | F65731, F65729, F33161, ZN36252 | B |
 | Kap bij de rozet | zijbeuk 13,02 m, middenbeuk 13,98 m | F65733, F65729; F65731 | A; B |
 | Muraalbogen | geboorte 10,64 m, kruin 11,70 en 11,90 m | F65733, F65729, F65730 | A; B |
-| Aan de perronwand | zijbeuk 0,45 m en middenbeuk 0,43 m lager dan in het midden | F65733; F65731 | B |
-| Aan de pleinwand, zijbeuken | gelijk gehouden aan de perronkant | aanname | C |
+| Aan de pleinwand, zijbeuken | 0,45 m lager dan in het midden | F65733 | B |
+| Aan de perronwand | middenbeuk 0,43 m lager dan in het midden; zijbeuken gelijk gehouden aan de pleinkant | F65731 | B; C |
 | Bundels op de kopwanden | kapiteel 7,45-7,90 m | F65729 | B |
 | Bundel bij de ingang | console 8,60-9,05 m, pijler tot op de gaanderij | F65729 | B |
 
@@ -53,9 +53,9 @@ De kranten van 1894 noemen een hal van 30 bij 15 bij 15 m. Een kruin op 15,0 m b
 ligt daar lager, en de foto's geven 14,3 m. Vanaf de straat (0,75 m lager) is het wel ongeveer 15 m, maar het kan
 ook een afgerond getal zijn.
 
-**Tekening en foto verschillen op één plek.** Het blad laat de zijbeuken aan het plein eindigen tegen het wandvlak
-op y 1,64 (3473 op 959-3211). Op F65733 liggen de knop en de diagonalen van dat vak ongeveer 0,1 m dichter bij het
-plein, passend bij een rand op 1,45, de rij van de bundels. Het model volgt hier de foto (B).
+**De zijbeuken eindigen aan het plein op y 1,64**, tegen het wandvlak, zoals het blad tekent (3473 op 959-3211) en F65731 bevestigt.
+Eerst volgde het model hier F65733, maar die foto is van de andere kant genomen dan gedacht (issue 117, zie
+[B1.3](../B1.3_gaanderij/README.md)).
 
 ## Waarnemingen
 
@@ -77,7 +77,7 @@ plein, passend bij een rand op 1,45, de rij van de bundels. Het model volgt hier
 ## Interpretatie
 
 - Het loofwerk van rozetten en knoppen is vereenvoudigd (B voor de hoofdvorm, C voor de bladeren).
-- De eindvakken van de zijbeuken aan het plein (C).
+- De eindvakken van de zijbeuken aan het perron (C).
 - De vlakke zoldering boven de gaanderij aan perron- en pleinkant is een aanname: daar hoorden kleine eigen
   gewelven (W27, zie B1.3).
 
@@ -88,4 +88,4 @@ plein, passend bij een rand op 1,45, de rij van de bundels. Het model volgt hier
 ## Open vragen
 
 - Hoe zagen de kleine gewelven boven de gaanderij eruit (W27)? Dat hoort bij de gaanderij.
-- Hing het gewelf van de zijbeuken aan het plein ook lager, net als aan het perron?
+- Hing het gewelf van de zijbeuken aan het perron ook lager, net als aan het plein?
