@@ -3914,5 +3914,6 @@ Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gew
   nu C. F33007 vervalt als bron voor hoogten.
 - **Voorwand van het risaliet** (zelfde dag, vraag van de review-agent): op 3210 en 3211 steekt het gevelvlak 2,77 m uit, op GH 2,73 m. Voorstel 2,75 m met een wand van 0,61 m. Met alleen de
   factor 0,968 zou de wand binnen 0,07 m te ver naar binnen staan. De ruimte tussen raamplaat en glas onder de klok komt niet door de plaats van de wand maar door de diepte van het glas. Zie 0.1.9.
+  3210 en 3211 spreken elkaar niet tegen: het wandvlak ligt op beide op dezelfde plek en de wand is boven en beneden even dik. De afwijkende aflezingen horen waarschijnlijk bij andere randen.
 
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
