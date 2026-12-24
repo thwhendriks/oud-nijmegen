@@ -222,7 +222,7 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
         B.vlak("baksteen", [st.p(c + s * x, z, -dik) for x, z in ((W, zk1), (W, dak(W)), (W1, dak(W1)), (W1, zk1))][::s])
     B.vlak("baksteen", [st.p(c + x, z, -dik) for x, z in ((tb, dak(tb) - .1), (tb, zt), (-tb, zt), (-tb, dak(tb) - .1))])
 
-    gevelklok(B, sn, c, r["klok_hoogte_m"], r["klok_straal_m"], rm["ring_m"])
+    gevelklok(B, sn, c, r["klok_hoogte_m"], r["klok_straal_m"], rm["ring_m"], rm["glas_m"])
     if B.detail == 0:
         return
 

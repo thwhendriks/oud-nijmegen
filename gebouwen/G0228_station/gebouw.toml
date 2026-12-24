@@ -7725,7 +7725,7 @@ beeld_px = [5317, 4041]
 positie_m = [-12.986, -8.832, 1.213]
 kijk_graden = [80.57, 5.90, 1.77]
 brandpunt_mm = 44.60
-verschuiving = [-0.0311, -0.0274]
+verschuiving = [0.0311, -0.0274]
 
 [[standpunt]]
 naam = "HUA154648"
