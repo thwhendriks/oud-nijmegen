@@ -3157,6 +3157,10 @@ Bij de review van #198 bleek dat de dichte pleindeur vanuit de hal op twee punte
 **Getoetst zonder Blender.** Het kozijn is los opgebouwd en met de camera van F65729 over de foto getekend. De vier donkere voegen in de lijst liggen
 binnen 1 cm. De ruiten van alle dichte deuren wijzen naar de hal en liggen 1 mm voor het glas van de gevel.
 
+**Drie uitvoeringen.** De extra ruiten zijn alleen voor de renders, waar het gevelglas ondoorzichtig is. De webversie van de hal had al eigen bladen met
+doorzichtig glas. In de three.js-kijker is het gevelglas zelf doorzichtig; daar zouden de extra ruiten vanaf het plein oplichten, dus daar staan ze niet.
+De kroonlijst is in alle drie dezelfde.
+
 **Wat afwijkt**
 - De bladen liggen in het model dieper in het kozijn dan op F65729 (1895). Die diepte komt van GN11218 (1935) en blijft zo.
 - Op de foto lopen drie lichte plekken over de bovenrand van de kap. Niet verklaard, dus niet gemaakt.

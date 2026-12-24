@@ -388,9 +388,9 @@ def binnenkozijn(B, st, l, r, z, d, kroonlijst, m, x, y, hoogte):
     """De binnenkant van de deuropening (F65729): het eiken kozijn met de kroonlijst, om de bladen van het buitenmodel heen.
 
     st: het wandvlak van de hal; l en r: de grenzen van de nis; d: de diepte van het kozijn; x en y: de as van de deur en het vlak van de
-    lichten in de gevel. De kijker toont de hal zonder het buitenmodel; daar komen de dichte bladen er hier bij. Anders alleen hun ruiten: het
-    glas van de gevel is ondoorzichtig, dus het daglicht krijgt een eigen ruit aan de kant van de hal, net als bij de vensters. Open bladen
-    staan voorbij de haakse stand en zijn vanuit de hal niet te zien."""
+    lichten in de gevel. De kijker toont de hal zonder het buitenmodel; daar komen de dichte bladen er hier bij. Anders alleen hun ruiten, in de
+    vorm "daglicht": in de renders is het glas van de gevel ondoorzichtig, en dan zet interieur.bouw() die lichte ruiten er aan de kant van de
+    hal voor. Open bladen staan voorbij de haakse stand en zijn vanuit de hal niet te zien."""
     deur = deur_van(m, x)
     q = deurmaten(m, deur["soort"])
     hart, half = (x - st.o.x) * st.u.x, q["deur_half_m"]
@@ -420,4 +420,5 @@ def binnenkozijn(B, st, l, r, z, d, kroonlijst, m, x, y, hoogte):
                 if B.detail == 1:
                     B.vlak(BINNEN[mat], [stand @ p for p in punten])
                 elif mat == "glas":
-                    B.vlak(BINNEN[mat], [stand @ (p + Vector((0, .001, 0))) for p in reversed(punten)])
+                    ruit = [stand @ (p + Vector((0, .001, 0))) for p in reversed(punten)]
+                    B.vormen.setdefault("daglicht", []).append((BINNEN[mat], ruit))

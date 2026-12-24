@@ -264,6 +264,8 @@ def bouw(scene, g, schil, buiten, opties, breed):
         scene.cycles.adaptive_min_samples = 16
         scene.cycles.adaptive_threshold = .042
     dozen(B, schil, p)
+    # Daglicht in de ruiten van de dichte pleindeuren. De three.js-kijker heeft echt doorzichtig glas en slaat dit over.
+    B.delen["betimmering"].extend(B.vormen.pop("daglicht", []))
     interieur_gewelf.gewelf(B, p)
     interieur_bogen.arcaden(B, p)
     interieur_gaanderij.gaanderijen(B, p)
