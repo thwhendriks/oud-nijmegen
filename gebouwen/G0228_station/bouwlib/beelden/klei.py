@@ -161,7 +161,8 @@ def _glad(ob, i0, i1, ribbe=None):
     vl = bm.faces[i0:i1]
     for q in vl:
         q.smooth = True
-    bmesh.ops.remove_doubles(bm, verts=list({p for q in vl for p in q.verts}), dist=1e-5)
+    # elk punt één keer, in vaste volgorde: een verzameling geeft elke bouw een andere volgorde van punten
+    bmesh.ops.remove_doubles(bm, verts=list(dict.fromkeys(p for q in vl for p in q.verts)), dist=1e-5)
     if ribbe:
         for e in {e for q in vl if q.is_valid for e in q.edges}:
             if len(e.link_faces) == 2 and e.calc_face_angle() > math.radians(ribbe):

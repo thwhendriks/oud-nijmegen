@@ -302,7 +302,10 @@ def _zuid(B, d, band, stoep, gras):
     _eiland(B, d["band_m"], band, stoep)
     for g in d["gazons_m"]:
         _plak(B, "gras", _omtrek(g), stoep, gras)
-    B.vlak("grind", [(x, y, stoep + 0.012) for x, y in d["pad_m"]])
+    pad = d["pad_m"]
+    if sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(pad, pad[1:] + pad[:1])) < 0:
+        pad = pad[::-1]                 # tegen de klok in, zodat het vlak naar boven kijkt (de browser tekent alleen de voorkant)
+    B.vlak("grind", [(x, y, stoep + 0.012) for x, y in pad])
     B.vlak("vijverwater", [(*p, gras + 0.01) for p in _omtrek(d["vijver_m"])])
     x, y, r, h = d["pluim_m"]
     _heester(B, "pluim", x, y, h, r, gras)

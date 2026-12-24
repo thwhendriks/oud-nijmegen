@@ -3,7 +3,8 @@
 //   node proefrit.mjs <site> <map voor beelden> [<vorige site>]
 //
 // - lichte stand (telefoonmaat) en volle stand: laadt alles, zonder fouten, meldingen of ontbrekende bestanden?
-// - volle stand: een beeld vanaf elk standpunt in STANDPUNTEN; een leeg (effen) beeld is een fout
+// - volle stand: een beeld vanaf elk standpunt in STANDPUNTEN; een leeg (effen) beeld is een fout. Vanaf het plein en
+//   in de hal ook bij bewolkt weer (de schuif helemaal naar rechts)
 // - met een vorige site erbij: dezelfde standpunten, en per standpunt één beeld met links voor en rechts na
 //
 // Drukt één regel JSON af: { fouten: [...], beelden: [{naam, pad}], tijden: {...} }. Geen npm-pakketten nodig:
@@ -17,6 +18,7 @@ import { homedir, tmpdir } from 'node:os';
 import { extname, join, normalize, sep } from 'node:path';
 
 const STANDPUNTEN = ['Plein', 'Topgevel', 'De hal', 'Loketten', 'Perron', 'Van boven'];
+const BEWOLKT = ['Plein', 'De hal'];
 const LAADTIJD_MS = 180_000;
 const wacht = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
@@ -154,6 +156,12 @@ async function standpunten(p) {
     await p.reken(`__station.gaNaar(${JSON.stringify(naam)})`);
     await wacht(3500);                      // de belichting went in een paar tellen aan binnen of buiten
     uit.set(naam, await p.foto());
+    if (BEWOLKT.includes(naam) && await p.reken('!!__station.zetWeer')) {
+      await p.reken('__station.zetWeer(1)');
+      await wacht(1000);
+      uit.set(`${naam} bewolkt`, await p.foto());
+      await p.reken('__station.zetWeer(0)');
+    }
   }
   return uit;
 }
