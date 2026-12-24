@@ -87,12 +87,14 @@ render.* Tot #212 was de bosstrook in het model vlak, op +0,09. In werkelijkheid
 | Pleinrand | van (96,4; −3,4) over (87,1; −13,3) en (71,5; −26,8) naar (57,0; −37,1), op ca. 1 m na | F58064, F58063, luchtfoto 1936; de noordhoek van de tramloods op 3218 valt erop | B |
 | Stoeprand in de bocht | 1,5 tot 2,5 m verder van het hotel dan in het model tot #212 | 809779, F58063, luchtfoto 1936 | B |
 | Hek op de pleinrand | 1,25 m hoog, fijne spijlen; staanders met een punt en een doorhangende bovenlijn | F58064; F33337 | B |
-| Bomen | op het plein en de stoep, ca. 1,5 m vóór het hek; op de helling dicht struikgewas tot ongeveer stoephoogte | F58064, F58063; F33337 | B |
+| Bomen | op het plein en de stoep, vóór het hek. Zeven stammen gemeten, op ca. 1 m na; de drie andere in de bocht zijn afgeleid (C) | F58064, F58063, 809779 | B |
+| Begroeiing van de helling | dicht struikgewas tot ongeveer stoephoogte | F33337, F58063 | B |
 | Erf van de gasfabriek | leeg en vlak op de hoogte van de voet, tot de rand van het model | keuze: de gasfabriek hoort niet bij #212 | C |
 
 - In het model lag de pleinrand 4 tot 5,5 m verder naar binnen. Hij was op 809779 afgelezen, waar de boomkronen eroverheen hangen.
 - De tramrails liggen op F58063 en 809779 hoogstens 0,9 m naast het model en blijven liggen. De twee masten aan de oostkant van de
   Spoorstraat staan met de nieuwe stoeprand allebei 0,65 m achter de band.
+- Het begin van de stoep, bij Y −45, is op 809779 minstens 1,8 m breed. Het hek ligt daar daarom ca. 1,4 m verder naar buiten dan op F58064 gemeten (C).
 - De toestand van F58063 is die van 809779 en de luchtfoto van 1936, dus van de jaren dertig.
 - RAN F33337 is een prentbriefkaart van de Spoorstraat die het archief op 1938-1940 zet. De opname kan ouder zijn.
 - Naast de gebogen muur loopt een lichte strook schuin omlaag, vermoedelijk een pad (C). Die is niet gemaakt.

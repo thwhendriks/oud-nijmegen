@@ -3973,13 +3973,16 @@ Onderzoek en voorbereiding. Er is nog niet gebouwd of gerenderd. Maten en bronne
 **Voorbereid**
 - `gebouw.toml`: `[omgeving.talud]` met hek en begroeiing; band, trottoir en elf bomen van de Noordrand verlegd.
 - `bouwlib/omgeving/talud.py`: snijdt het talud uit het plein, legt de helling en het erf, en zet het hek en de struiken. Alleen zonder Blender
-  gecontroleerd: de code is leesbaar, de lijnen kruisen elkaar niet, en bomen en masten staan op de stoep.
+  gecontroleerd: de code is leesbaar, de lijnen kruisen elkaar niet, en bomen en masten staan op de stoep, op de boom bij de erfmuur na.
+- Na opmerkingen van de review-agent: de boom die over de rand stond is nagemeten. De stoep begint op 809779 breder dan eerst getekend, en de
+  stammen in de bocht staan 2 tot 3 m zuidelijker dan de toppen. Hek en zes bomen daarop aangepast.
 
 **Wat niet lukte**
 - AHN helpt niet: het plein is na de oorlog over deze plek gelegd.
 - De eerste uitkomst voor de voet, −7,5 tot −8,4 m naar gelang de gevelhoogte, was een zwakte van de vereffening. Met punten op het plein en de
   luchtfoto van 1936 erbij is het −8,45 m, los van de gevelhoogte.
 
-**Nog te doen:** de webversie snijdt het plein af op X 84,4 (`plein_grens_m`) en legt daarbuiten vlakke grond, dus midden door het talud.
+**Nog te doen:** de webversie snijdt het plein af op X 84,4 (`plein_grens_m`) en legt daarbuiten vlakke grond, dus midden door het talud. De
+webversie zet ook een gespiegelde kopie van bomen en gebouwen onder straathoogte: toetsen of die in de kuil niet boven de grond uitsteekt.
 
 **Volgende stap:** bouwen en toetsen. De keuze voor het talud naar de gasfabriek (mogelijkheid 2) staat in #212.

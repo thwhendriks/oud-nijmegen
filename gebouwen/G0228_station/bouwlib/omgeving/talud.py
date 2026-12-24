@@ -45,7 +45,7 @@ class Talud:
         muur = Baan(eind, b1, b0, b0).p[::-1]                        # de hartlijn van de gebogen muur, van de poort naar het plein
         boven = [Vector(p) for p in t["spoorkant_m"]]
         begin = len(boven)
-        vlak = [*reversed(m["erfmuur"]["punten_m"]), *muur, *t["pleinrand_m"], blok["band_m"][0][:2], *_lijn(blok["rooilijn_m"]), t["oost_m"]]
+        vlak = [*reversed(m["erfmuur"]["punten_m"]), *muur, *t["pleinrand_m"], *_lijn(blok["rooilijn_m"]), t["oost_m"]]
         for p in vlak:
             p = Vector((p[0], p[1], self.z0))
             if (p.xy - boven[-1].xy).length > 1e-3:
