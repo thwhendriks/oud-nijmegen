@@ -1056,8 +1056,8 @@ def klokraam(B, st, u, voet, d, m, zk, rk, vloer):
     k, z = m["klok"], vloer
     half, (n, diep) = k["half_m"], k["rand_m"][-1]
     voor, rand, gat = -diep, half+n, rk+.06
-    kop, split = [z+h for h in k["koppen_m"]], z+k["koppen_m"][1]+k["kant_m"][0][0]+.05
-    raamwerk(B, st, u-half, u+half, n, voet, lambda _: split, d, voor, [kop]*2, {**m, "stijl_m": k["stijl_m"]}, k["kant_m"], [z+h for h in m["hoge_roeden_m"]],
+    kop, split = [z+h for h in k["koppen_m"]], z+k["koppen_m"][1]+m["hoog_kant_m"][0][0]+.05
+    raamwerk(B, st, u-half, u+half, n, voet, lambda _: split, d, voor, [kop]*2, {**m, "stijl_m": k["stijl_m"]}, m["hoog_kant_m"], [z+h for h in m["hoge_roeden_m"]],
              m["hoog_voetje_m"], m["hoog_dorpel_m"])
     (a, laag, boven), (punt, mid) = k["driehoek_m"]
     laag, boven, mid = z+laag, z+boven, z+mid
