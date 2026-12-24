@@ -3992,8 +3992,9 @@ plaats van de blokken ten opzichte van het glas kloppen. Geen nieuwe samenvallen
 
 **Na de eerste bouw verbeterd**
 - Middenstijl onder de klok: het ronde zuiltje van de gevel stak door de nieuwe kant heen. De stijl is nu 0,235 m breed in plaats van 0,165 m, gemeten op F33161; daardoor past de kant eromheen.
-- Vensterbank: achter de raamplaat zat een spleet van 2 cm, en de nis om de klok had geen bank. Op beide plaatsen keek je naar buiten. Dicht; alle 18 hoge vensters nagelopen, van binnen en van buiten.
+- Vensterbank: achter de raamplaat zat een spleet van 2 cm, en de nis om de klok had geen bank. Op beide plaatsen keek je naar buiten. Dicht; alle 18 hoge vensters nagelopen, van binnen, van buiten en steil van boven.
 - Nog niet goed: van plaat tot glas is het onder de klok 0,06 m, tegen 0,11 m op 959-3211 en ca. 0,16 m op F33161. Het glas van de gevel ligt er te ver naar binnen; staat bij A2.1.
+  Daardoor steekt ook het kopje van het gevelzuiltje daar nog hoogstens 1,7 cm door de stijl.
 - Naad tussen de tegeltjes 0,010 m in plaats van 0,016 m (F65733).
 
 **Hersteld: de rek van oude afdrukken (`hoogteschaal`).** Sinds #117 werkte die niet in elk script gelijk. Nu geldt één afspraak, beschreven in
