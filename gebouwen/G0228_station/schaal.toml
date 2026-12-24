@@ -87,7 +87,7 @@ sleutels = ["hoogte_vloer_m"]
 deel = ["*"]
 soort = "hoogte"
 blad = "HUA 959-3205"
-sleutels = ["hoogte_goot_m", "hoogte_goot_achter_m", "hoogte_knik_m", "hoogte_band_m", "speklagen_m", "topgevel_speklagen_m", "fries.voet_m", "fries.dambord_m", "fries.hol_m", "fries.goot_m", "fries.rol_m", "fries.bodem_m",
+sleutels = ["hoogte_goot_m", "hoogte_knik_m", "hoogte_band_m", "speklagen_m", "topgevel_speklagen_m", "fries.voet_m", "fries.dambord_m", "fries.hol_m", "fries.goot_m", "fries.rol_m", "fries.bodem_m",
   "fries_dakhuis.voet_m", "sierankers.midden_m", "sierankers.risaliet.midden_m", "sierankers.perron_midden_m", "raam_kruin_m", "raam_dorpel_m", "raam_afzaat_m", "raam_roeden_m", "raam_geboorte_m", "raam_boog_m",
   "topgevel_aanzet_m", "topgevel_schouder_m", "topgevel_hoogte_m", "topgevel_pinakel_m", "topgevel_voet_torentje_m", "topgevel_opening.dorpel_m", "topgevel_opening.boven_m", "topgevel_nissen.*.2",
   "voorgevel.voetband_m", "voorgevel.waterslag_m.0", "voorgevel.waterslag_m.1", "voorgevel.plint.hoogte_m", "voorgevel.plint.schouder_m", "voorgevel.lisenen.*.3", "voorgevel.midden.boven_m",
@@ -122,10 +122,16 @@ sleutels = ["dak_gebouwd"]
 
 [[regel]]
 deel = ["middenbouw"]
+soort = "diepte"
+blad = "HUA 959-3204"               # GH, vanaf het gevelvlak, geeft de noklijnen op 0,07 m gelijk: 3,56 en 11,59 m
+sleutels = ["kapnok_y_m", "zijdakkapellen_y_m", "zakgoot_afvoer.hart_y_m", "zakgoot_roef_y_m"]
+
+[[regel]]
+deel = ["middenbouw"]
 soort = "nagaan"
-reden = "Noklijnen en zakgoot liggen op GH 0,33 m te ver, want ze zijn vanaf de penant gemeten en niet vanaf het gevelvlak. GH zonder factor en 3204 x 0,968 geven allebei ca. 3,45 en 11,65 m achter de gevel (nokken 8,2 m uit elkaar); de modelmaat x 0,968 geeft 3,56 en 11,52 m"
-voorstel = "kapnok en zijdakkapellen [3.45, 11.65]; zakgoot 0,3 m naar voren; helling van de binnenschilden uit de nieuwe nok en de bodem van de goot"
-sleutels = ["kapnok_y_m", "zijdakkapellen_y_m", "zakgoot_afvoer.hart_y_m", "zakgoot_roef_y_m", "binnenschild_graden", "zakgoot_rand_m"]
+reden = "De helling van de binnenschilden volgt uit de nieuwe nok en de bodem van de zakgoot"
+voorstel = "uitrekenen bij de bouw en naast GH leggen"
+sleutels = ["binnenschild_graden", "zakgoot_rand_m"]
 
 [[regel]]
 deel = ["middenbouw"]
@@ -211,13 +217,6 @@ sleutels = ["speklagen_top_m", "schouder_boven_m", "schouderpinakel_top_m", "top
 [[regel]]
 deel = ["middenrisaliet"]
 soort = "nagaan"
-reden = "De plaats van de dakkapellen komt uit GH; niet nagegaan of die daar vanaf de penant of vanaf het gevelvlak is gemeten"
-voorstel = "3204 (1,2 / 5,9 / 10,6 en 8,6) x 0,968 naast GH leggen, daarna een van beide kiezen"
-sleutels = ["dwarsdakkapellen.*.y_m", "dwarskam.stijl_y_m"]
-
-[[regel]]
-deel = ["middenrisaliet"]
-soort = "nagaan"
 reden = "Glas van alle drie de vensters op 0,35 m achter het buitenvlak (959-3211). Het glas naast de klok heeft in gebouw.toml geen eigen maat"
 voorstel = "raam_midden.glas_m 0,15 bij een nis van 0,2 m; het glas naast de klok 0,07 m naar binnen"
 sleutels = ["raam_midden.glas_m"]
@@ -226,7 +225,7 @@ sleutels = ["raam_midden.glas_m"]
 deel = ["middenrisaliet"]
 soort = "diepte"
 blad = "HUA 959-3204"
-sleutels = ["dak_diepte_m"]
+sleutels = ["dak_diepte_m", "dwarsdakkapellen.*.y_m", "dwarskam.stijl_y_m"]
 
 [[regel]]
 deel = ["middenrisaliet"]
@@ -298,13 +297,20 @@ sleutels = ["uitsteek_m", "uitsteek_midden_m", "uitsteek_zij_midden_m", "klok_st
 deel = ["linkervleugel", "rechtervleugel"]
 soort = "hoogte"
 blad = "HUA 959-3209"
-sleutels = ["hoogte_nok_m", "dakvoet_m.1", "dakvoet_achter_m.*.1"]
+sleutels = ["hoogte_nok_m", "dakvoet_m.1", "dakvoet_achter_m.0.1"]
 
 [[regel]]
 deel = ["linkervleugel", "rechtervleugel"]
 soort = "plaats"
 blad = "HUA 959-3203"
-sleutels = ["dakvoet_m.0", "dakvoet_achter_m.*.0", "knik_y_m", "nok_y_m"]
+sleutels = ["dakvoet_m.0", "dakvoet_achter_m.0.0", "knik_y_m", "nok_y_m"]
+
+[[regel]]
+deel = ["linkervleugel", "rechtervleugel"]
+soort = "nagaan"
+reden = "Dakrand boven de goot van de perronkap. De kap blijft staan (goot 7,25 tot 7,42 m); met alleen de factor komt de dakrand op 7,37 m en de muur op 7,19 m, dus onder de rand van die goot"
+voorstel = "laatste punt van het dak op [15.51, 7.44] en de muur tot 7,42 m, zodat het dak in de goot uitkomt zoals op GH"
+sleutels = ["hoogte_goot_achter_m", "dakvoet_achter_m.1"]
 
 [[regel]]
 deel = ["linkervleugel"]
@@ -440,16 +446,9 @@ sleutels = ["perron_hoogte_m", "y_gevel_m", "fries", "sierankers", "deur_hoogte_
 
 [[regel]]
 deel = ["perronzijde"]
-soort = "nagaan"
-reden = "Bovenkant van de lage muur (7,85 m) blijft staan, maar de vensterdorpels erboven zakken van 8,1 naar 7,76 m en vallen dan achter de muur en mogelijk achter de aansluiting van de kap"
-voorstel = "lage muur boven de vleugels op de kap laten aansluiten en bij de hoogbouw tot onder de dorpel (7,6 m) laten lopen; eerst een doorsnede van de kapaansluiting laten zien"
-sleutels = ["wand_hoogte_m"]
-
-[[regel]]
-deel = ["perronzijde"]
 soort = "hoogte"
 blad = "HUA 959-3206"
-sleutels = ["midden_boven.dorpel_m", "midden_boven.afzaat_m", "midden_boven.roeden_m", "midden_boven.geboorte_m", "midden_boven.boog_m", "midden_boven.speklagen_m", "risaliet_boven.dorpel_m", "risaliet_boven.afzaat_m", "risaliet_boven.roeden_m",
+sleutels = ["wand_hoogte_m", "midden_boven.dorpel_m", "midden_boven.afzaat_m", "midden_boven.roeden_m", "midden_boven.geboorte_m", "midden_boven.boog_m", "midden_boven.speklagen_m", "risaliet_boven.dorpel_m", "risaliet_boven.afzaat_m", "risaliet_boven.roeden_m",
   "risaliet_boven.geboorte_m", "risaliet_boven.boog_m", "risaliet_boven.midden.dorpel_m", "risaliet_boven.midden.afzaat_m", "risaliet_boven.midden.roeden_m", "risaliet_boven.midden.geboorte_m", "risaliet_boven.midden.boog_m",
   "risaliet_boven.speklagen_m", "risaliet_boven.topgevel_speklagen_m", "risaliet_boven.band_midden_m", "risaliet_boven.lisenen.x_m.*.2", "risaliet_boven.lisenen.fries_top_m", "paviljoen_boven.speklagen_m", "paviljoen_boven.*.dorpel_m",
   "paviljoen_boven.*.geboorte_m", "paviljoen_boven.*.boog_m", "paviljoen_boven.*.kalf_m", "paviljoen_boven.*.lat_m", "paviljoen_boven.zij.omlijsting.strek_m.1", "paviljoen_boven.zij.omlijsting.aanzet_m.2",

@@ -3921,6 +3921,9 @@ Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gew
 **Schaaltabel klaargezet (Claude Code, 24-12-2026).** `schaal.toml` zegt per maat uit `gebouw.toml` welke factor hij krijgt en van welk blad hij komt; `bouwlib/schaal.py` controleert dat
 en kan omrekenen. Nog niet aangesloten, dus het model is gelijk gebleven. Elke maat valt onder precies één regel; een maat zonder blad, met een onbekend blad of onder twee regels geeft een fout.
 De uitkomst komt overeen met de tabel in 0.1.9. De hoekgebouwen krijgen een eigen dieptefactor (0,980), want met 0,968 kwamen ze op 14,42 m in plaats van 14,6 m. Alle maten die meegaan staan in
-[0.1.9_matenlijst.md](boom/0_algemeen/0.1.9_matenlijst.md), met onderaan tien punten om bij de bouw na te gaan.
+[0.1.9_matenlijst.md](boom/0_algemeen/0.1.9_matenlijst.md), met onderaan de punten om bij de bouw na te gaan.
+
+**Dakkapellen en aansluiting op de perronkap (Claude Code, 24-12-2026).** De dakkapellen en de noklijnen volgen gewoon de factor 0,968; het eerdere voorstel voor de noklijnen (3,45 en 11,65 m) rekende vanaf
+een verkeerd beginpunt en vervalt. De hoogbouw past met de factor boven de goot van de kap. Bij de vleugels komt de dakrand 0,05 m onder de rand van die goot; voorstel is een dakrand op 7,44 m. Zie 0.1.9.
 
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
