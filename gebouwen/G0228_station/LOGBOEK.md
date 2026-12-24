@@ -4178,12 +4178,12 @@ Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was
 - `plein_grens_m` geldt alleen voor deze versie en loopt nu tot X 126 in plaats van X 84,4. De grens snijdt de kuil dan nog op twee plaatsen: langs Y −70,7 (79 m lang) en langs X 126, tot
   8,45 m diep. `talud.webwand` sluit die sneden met een wand, alleen in de webopbouw.
 - Het spiegelbeeld onder het plein vervalt boven de kuil (`uitvoer._spiegelgaas`), anders steken gespiegelde bomen daar boven de grond uit.
-- Minder struiken dan in het volledige model (46 binnen de webgrens), en een lichter hek.
+- Minder beplanting dan in het volledige model (10 eenvoudige bomen en 45 struiken binnen de webgrens), en een lichter hek.
 
 **Kijker (three.js), nog niet aangepast**
 - De kijker heeft sinds pull request 216 een eigen rand: `grens_m` in `three/instellingen.toml`, nu X 110. Die snijdt de kuil ook open. De kijkersessie
   verlegt hem naar ca. X 126; de snede blijft dan open tot ook daar een wand komt, bijvoorbeeld met `talud.webwand` en hun eigen grens.
-- De kijker gebruikt het volledige hek en alle 157 struiken; ze staan alle binnen X 126.
+- De kijker gebruikt het volledige hek en de volledige beplanting: binnen X 126 zijn dat 30 bomen en 353 struiken op de helling.
 - Het hek is langs de straten doorgetrokken tot het einde van de helling (C), zodat een bezoeker daar niet van de rand loopt.
 
 **Gebouwd en getoetst (Claude Code, Opus 5.6)**
@@ -4197,9 +4197,16 @@ Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was
 **Hersteld na de eerste bouw**
 - De voet had bij de bocht van de Spoorstraat een scherpe hoek; dat gaf deuken. Hij loopt nu mee met de stoep, op 11,5 m.
 - Aan de rand van het model stak de bestrating van `[bouwdeel.sporen.ballast]` tot 2 m over de helling, met een kier van 5 cm. De bovenlijn volgt nu die bestrating.
-- Los plukje struiken aan de Van Oldenbarneveltstraat weggehaald (`tot_x_m`).
+
+**Na de review van pull request 226: bomen op de helling (Claude Code, Opus 5.6)**
+- In de eerste ronde stonden er alleen struiken, om het web licht te houden. Dat mag geen reden zijn voor het volledige model (`WERKWIJZE.md`, regel 7).
+- Nu 52 bomen: drie gemeten op F58063 en F58064 samen, elf geschat van een van beide, 38 aangenomen langs de rest van de Spoorstraat en om de hoek.
+  Daar toont de luchtfoto van 1936 een doorlopende donkere strook. Struiken van 157 naar 580.
+- Vanaf het plein staat er nu groen voor de kale overkant van de kuil.
+- Volledig model: 5.500.329 driehoeken. `station_web.glb`: 507.332 driehoeken, 15,7 MB, 15 texturen.
+- De meting op gaten en deksels is herhaald en geeft hetzelfde: 94.903 punten, geen gat; langs de rand dezelfde 22 stralen op de naad.
 
 **Open**
-- Op de foto's is de helling dichter begroeid, met grotere bomen. Hier staan alleen struiken, zodat het web licht blijft (C).
+- Alleen drie bomen op de helling zijn op twee foto's gemeten; de andere 49 zijn geschat of aangenomen (C).
 - Het erf is leeg en het model houdt op X 235 op. Vanuit de bocht is dat einde te zien als een lagere horizon.
 - Twee lichte stroken op F58064, vermoedelijk paden: zie E2.

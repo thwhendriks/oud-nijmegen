@@ -89,7 +89,10 @@ render.* Tot #212 was de bosstrook in het model vlak, op +0,09. In werkelijkheid
 | Hek op de pleinrand | 1,25 m hoog, fijne spijlen; staanders met een punt en een doorhangende bovenlijn | F58064; F33337 | B |
 | Hek, verdere verloop | langs de rest van de Spoorstraat en de Van Oldenbarneveltstraat doorgetrokken tot het einde van de helling | aanname | C |
 | Bomen | op het plein en de stoep, vóór het hek. Zeven stammen gemeten, op ca. 1 m na; de drie andere in de bocht zijn afgeleid (C) | F58064, F58063, 809779 | B |
-| Begroeiing van de helling | dicht struikgewas tot ongeveer stoephoogte | F33337, F58063 | B |
+| Struiken op de helling | dicht struikgewas tot ongeveer stoephoogte; soort en plaatsen zijn een keuze (C) | F33337, F58063 | B |
+| Bomen op de helling, gemeten | drie kronen: (66,0; −39,7), (83,0; −31,7) en (63,1; −67,6), straal 4,1 tot 4,8 m; de kijklijnen lopen hoogstens 1 m langs elkaar | F58063 en F58064 | B |
+| Bomen op de helling, geschat | elf kronen langs de kijklijn van één foto, met een aangenomen hoogte | F58063 of F58064 | C |
+| Bomen verderop | 38 stuks langs de Spoorstraat en om de hoek. Dat de strook daar begroeid was staat op de luchtfoto; plaats, hoogte en soort zijn aangenomen, net als hoe ver het langs de Van Oldenbarneveltstraat doorliep | luchtfoto 1936 | C |
 | Erf van de gasfabriek | leeg en vlak op de hoogte van de voet, tot de rand van het model | keuze: de gasfabriek hoort niet bij #212 | C |
 
 - In het model lag de pleinrand 4 tot 5,5 m verder naar binnen. Hij was op 809779 afgelezen, waar de boomkronen eroverheen hangen.

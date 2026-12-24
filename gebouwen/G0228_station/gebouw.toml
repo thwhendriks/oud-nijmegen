@@ -6927,16 +6927,37 @@ punt_m = 0.08                      # zoveel steken de staanders boven de spijlen
 zak_m = 0.22                       # doorhang in het midden van een vak (C)
 stoep_m = 0.09                     # langs de Spoorstraat staat het hek op het trottoir
 
+[omgeving.talud.bomen]
+bronnen = ["F58063", "F58064", "Gemeente Nijmegen luchtfoto 1936", "F33337"]
+methode = """
+Een kroon die op F58063 en F58064 te herkennen is, is uit beide foto's geplaatst: de twee kijklijnen lopen hoogstens 1 m langs elkaar (B). Van de
+andere kronen is de kijklijn van een foto genomen, met het hart van de kroon 2 m onder het plein, of hoger als hij anders op de stoep zou staan (C).
+Kroonstraal uit de foto. Langs de rest van de Spoorstraat en om de hoek is de strook op de luchtfoto van 1936 donker begroeid, breder dan de helling.
+Daar staan de bomen op vaste afstand (C). Hoe ver dat langs de Van Oldenbarneveltstraat doorliep is niet te zien; het model gaat door tot de rand (C).
+Soort onbekend: plataan en linde door elkaar, zoals elders op het plein (C).
+"""
+betrouwbaarheid = "C"
+# X, Y, hoogte van de top boven het plein, kroonstraal, soort
+gemeten_m = [[66.0, -39.7, 4.1, 4.1, "hoteltuin"], [83.0, -31.7, 2.6, 4.6, "bosstrook"], [63.1, -67.6, 9.4, 4.8, "bosstrook"]]
+geschat_m = [
+  [72.4, -36.3, 1.7, 3.7, "bosstrook"], [78.5, -27.0, 0.6, 2.6, "hoteltuin"], [61.5, -43.1, 1.8, 3.8, "bosstrook"], [59.6, -49.4, 2.0, 3.8, "hoteltuin"],
+  [62.2, -55.1, 2.0, 4.0, "bosstrook"], [51.5, -65.0, 7.4, 4.4, "hoteltuin"], [50.4, -72.8, 3.6, 3.7, "bosstrook"], [57.3, -73.4, 2.4, 4.4, "hoteltuin"],
+  [64.8, -77.5, 2.5, 4.4, "bosstrook"], [58.8, -89.2, 3.0, 4.6, "hoteltuin"], [88.5, -16.2, 1.7, 3.7, "hoteltuin"],
+]
+vul_vanaf_y_m = -95.0              # vanaf hier langs de stoep: afstand tussen de bomen, afstand tot de rand, hoogte van de top en kroonstraal
+vul_stap_m = 6.5
+vul_uit_rand_m = [3.5, 9.0]
+vul_top_m = [2.0, 6.0]
+vul_straal_m = [3.4, 4.8]
+
 [omgeving.talud.begroeiing]        # F33337, F58063 en 1936: een dicht dek tot ongeveer stoephoogte; soort en plaatsen zijn een keuze (C)
 soort = "heester"
-afstand_m = 3.2
+afstand_m = 2.6
 hoogte_m = [1.8, 3.4]
 straal_m = [1.6, 2.4]
 vrij = 0.6                         # deel van de straal dat vrij blijft van de bovenrand
 in_grond_m = 0.3
-vanaf_y_m = -110.0                 # verder langs de Spoorstraat en de Van Oldenbarneveltstraat toont geen foto de helling
-tot_x_m = 130.0
-web_ruimer = 1.45                  # webversie: zoveel verder uit elkaar en breder, dus ongeveer half zoveel struiken
+web_ruimer = 1.8                   # webversie: zoveel verder uit elkaar en breder, dus ruim een kwart van de struiken
 
 # De straat voor de noordelijke poort (C6.2). Het plein ligt in het model vlak op 0; hier loopt het op naar de gevels en de poort en daalt
 # het langs de gebogen muur. Buiten het net blijft het vlak. Hoogten boven het plein: +0,90 (tekeningpeil) is 0,35.

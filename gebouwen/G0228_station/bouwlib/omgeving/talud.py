@@ -200,6 +200,27 @@ class Talud:
                 v, zv = p.lerp(q, f), z + (zq - z) * f
                 B.staaf("gietijzer", (*v, zv + h["spijl_onder_m"]), (*v, zv + h["hoog_m"] - h["punt_m"] - h["zak_m"] * 4 * f * (1 - f)), h["spijl_m"] / 2, 3)
 
+    def bomen(self, web=False):
+        """Bomen op de helling: (soort, x, y, hoogte van de top boven het plein, kroonstraal). In het web alleen die van de foto's."""
+        d = self.t["bomen"]
+        uit = [(s, x, y, h, r) for x, y, h, r, s in d["gemeten_m"] + d["geschat_m"]]
+        if web:
+            return uit
+        g, s, i = random.Random("bosbomen"), 0.0, 0
+        for a, b in zip(self.lijn, self.lijn[1:]):
+            lang = (b - a).length
+            dwars = Vector((-(b - a).y, (b - a).x)) / lang
+            while s < lang:
+                p = a.lerp(b, s / lang)
+                s += d["vul_stap_m"]
+                if p.y < d["vul_vanaf_y_m"] or (p.x > 120 and p.y < self.t["oost_m"][1]):
+                    u = d["vul_uit_rand_m"][i % 2] + g.uniform(-1, 1)
+                    q = min((p + dwars * u, p - dwars * u), key=lambda v: not _binnen(v, self.rand))
+                    uit.append((("bosstrook", "hoteltuin")[g.random() < 0.5], q.x, q.y, g.uniform(*d["vul_top_m"]), g.uniform(*d["vul_straal_m"])))
+                    i += 1
+            s -= lang
+        return uit
+
     def struiken(self, web=False):
         """Vaste plekken voor het struikgewas op de helling: (soort, x, y, hoogte, straal, z). De foto's tonen een dicht dek, geen losse planten (C)."""
         d = self.t["begroeiing"]
@@ -211,7 +232,7 @@ class Talud:
             for k in range(math.ceil((max(ys) - min(ys)) / s)):
                 p = Vector((min(xs) + (i + 0.5 * (k % 2) + r.uniform(0.2, 0.8)) * s, min(ys) + (k + r.uniform(0.2, 0.8)) * s))
                 hoog, straal = r.uniform(*d["hoogte_m"]), r.uniform(*d["straal_m"]) * f
-                if p.y < d["vanaf_y_m"] or p.x > d["tot_x_m"] or not _binnen(p, self.helling) or _dichtst(p, self.lijn)[0] < straal * d["vrij"] or _dichtst(p, self.lijn)[1] < self.spoor:
+                if not _binnen(p, self.helling) or _dichtst(p, self.lijn)[0] < straal * d["vrij"] or _dichtst(p, self.lijn)[1] < self.spoor:
                     continue
                 uit.append((d["soort"], p.x, p.y, hoog, straal, self.hoogte(p) - d["in_grond_m"]))
         return uit

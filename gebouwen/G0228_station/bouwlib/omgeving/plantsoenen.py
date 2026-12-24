@@ -411,5 +411,13 @@ def bouw_plantsoenen(B, o, talud):
         dx, dy, hp = o["boomsoorten"][soort].get("steunpaal_m", (0, 0, 0))
         if hp:
             B.staaf("stam", (x + dx, y + dy, stoep), (x + 0.7 * dx, y + 0.7 * dy, stoep + hp), 0.045)
+    web = getattr(B, "web", False)
+    for soort, x, y, h, r in talud.bomen(web):
+        z = talud.hoogte((x, y))
+        if web:                                  # een kroon uit een stuk
+            B.paal("stam", x, y, z, h - r, 0.2, 5)
+            _plaats(B, "loof", _klont("bol", 10, 6, 0.13, int(_draai(x, y) * 10) % 4), x, y, h - 1.7 * r, r, 1.7 * r, _draai(x, y))
+        else:
+            boom(B, soort, x, y, h - z, r, z)
     for soort, x, y, h, r, z in talud.struiken(getattr(B, "web", False)):
         _heester(B, soort, x, y, h, r, z)
