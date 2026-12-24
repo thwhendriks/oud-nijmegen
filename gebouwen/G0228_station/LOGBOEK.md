@@ -3825,7 +3825,7 @@ ankers en zes dakkapellen van deze vleugel, rest ca. 1 px (0,1 m). De kast, die 
 rechtgezet uit twee scans van dezelfde opname; daarop is ook één naad over de lengte te zien. Het woord is niet te lezen: Coiffeur is een aanname. De zijwang
 loopt van voren bijna vlak naar achter en gaat pas bij de muur omhoog; zo is hij nu ook gebouwd.
 
-**Losse schermen van as 5 tot en met 7** (zelfde pull request). In het model hingen ze 1,1 m naar beneden, zonder strepen, met geschatte maten. Op HUA 809779 zijn ze met
+**Losse schermen van as 5 tot en met 7** (zelfde pull request). Ze zijn opgetrokken: keuze van de gebruiker op 24-12-2026, voor nu. De maten hieronder gelden als je ze opent. In het model hingen ze 1,1 m naar beneden, zonder strepen, met geschatte maten. Op HUA 809779 zijn ze met
 dezelfde camera gemeten: voorrand op 3,3 m, 1,75 m breed, uitval 1,4 m op as 6 en 7 en 1,0 m op as 5, met dichte wangen. F33007 geeft dezelfde bocht. Donkere banen om de
 0,45 m staan op twee scans van de luchtfoto op dezelfde plaats (samenhang 0,93 tot 0,98), dus het zijn geen sporen van de scan. Dossier A5.1 noemde nog een scherm op as 8 en
 vijf treden voor de deur; dat is rechtgezet.

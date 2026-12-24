@@ -975,7 +975,8 @@ dakpijpen = [[-19.95, 7.45, 11.5, 13.1, 0.055], [-19.08, 7.5, 11.5, 12.4, 0.1, 0
 # 1,71 tot 1,79 m breed, uitval 1,0 m op as 5 (voor het risaliet) en 1,4 m op as 6 en 7; op 0,1 m, B. F33007 geeft dezelfde bocht en voor as 6
 # en 7 een uitval van 1,4 tot 1,6 m; de onderkant zit daar achter een bus. banen: donkere strepen om de 0,45 m, op twee scans van de
 # luchtfoto op dezelfde plaats, B. rand_m (schulpen): C. As 8 en 9 hebben samen één breed scherm: [bouwdeel.kapsalon].
-zonneschermen = { assen = [5, 6, 7], stand = "open", boven_m = 5.5, hoog_m = 2.1, uit_m = [1.05, 1.4, 1.4], op_m = 0.5, rand_m = 0.08, banen = 8 }
+# De gebruiker koos op 24-12-2026 voor opgetrokken, voor nu, gelijk met het scherm van de kapper. Zo staan ze ook op GN285 (ca. 1930).
+zonneschermen = { assen = [5, 6, 7], stand = "op", boven_m = 5.5, hoog_m = 2.1, uit_m = [1.05, 1.4, 1.4], op_m = 0.5, rand_m = 0.08, banen = 8 }
 risaliet_voorsprong_m = 0.25       # voor de velden: 959-3203, in twee stappen van 0,12 en 0,13 m. A.
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3209", "HUAbeeldbank-809779", "GN8177", "F33007"]
 methode = """
