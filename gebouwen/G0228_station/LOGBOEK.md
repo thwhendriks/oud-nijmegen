@@ -3975,6 +3975,9 @@ De buitenkant is niet gewijzigd. 232 driehoeken erbij, geen nieuw materiaal.
 ruit raken ging 52% dwars door het huisje, nu 1,0%. Dat zijn geen spleten: die lijnen gaan binnen één vertrek van het hoekraam naar een
 raam ernaast, of andersom. In de eerste versie kwam de tussenwand midden in het hoekraam uit; toen was het 1,9%, vooral van hoekraam naar hoekraam.
 
+**Blender.** Gerenderd uit de proefbouw van het hele station, met het glas alleen voor het beeld helder gemaakt: op drie standpunten geen
+doorkijk of gat, en de buitenkant is gelijk. In de gewone renders is het glas donker en verandert er dus niets.
+
 **Aangenomen (C):** de indeling, het groene hout en de diktes van plint (0,20 m) en tussenwand (0,08 m). Er is geen plattegrond.
 
 **Nog te doen.** De nieuwe vlakken liggen in de zone buiten en staan pas in de kijker na de eerstvolgende bak daarvan.
