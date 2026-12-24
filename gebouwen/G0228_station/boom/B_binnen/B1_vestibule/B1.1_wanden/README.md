@@ -171,10 +171,9 @@ in plaats van vanaf het wandvlak.
   onbekend: na te gaan op 152534 en F65730 en in de bestektekst.
 
 - Twee deuren of raam en deur aan de zuidkant van het plein: beslispunt 0.1.3.
-- Voor de buitenkant (A2.1), gezien bij issue 117: de voorwand van het risaliet ligt binnen op y -2,16. 959-3210 tekent hem op -2,255
-  tot -2,29 en F65729 geeft de hoek met de zijmuur op -2,255. Op 959-3210 en 959-3203 ligt ook het buitenvlak ca. 0,1 m verder naar
-  voren dan de 2,8 m van de gevel. Binnen- en buitenvlak moeten dus samen verschuiven; alleen het binnenvlak verzetten brengt het
-  glas voor het betimmerwerk van de vensters.
+- Voor de buitenkant (A2.1): de voorwand van het risaliet ligt binnen op 2,16 m van de gevel, op 959-3210 en 959-3211 op 2,21 m. De tabel met alle maten
+  staat in [A2.1](../../../A_buitenkant/A2_middenrisaliet/A2.1_diepte_en_penanten.md). Binnenvlak, glas en gevel moeten samen verschuiven; alleen het binnenvlak
+  verzetten brengt het glas voor het betimmerwerk van de vensters. (Hier stond 2,255 tot 2,29 m: dat is de trede bij het deurkozijn.)
 - Voor de buitenkant (A1.3), gezien bij het nameten: `bovenlicht_top_m` 4,65 ligt lager dan de bovenlichten
   binnen; achter het bureau heeft de perrongevel deuren op x ±3,35 waar 959-3206 ramen tekent; de lage
   openingen staan 0,1 tot 0,3 m naast de plattegrond.
