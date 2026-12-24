@@ -608,3 +608,26 @@ per beeld extra. Flikkeren bij langzaam bewegen: hoogstens 4% meer. Niet gemeten
 het adres zet het uit.
 
 Getest met los gebakken texturen in de site van 23 december. De eerste volle bak moet het nog bevestigen.
+
+## 24 december 2026: het nagekeken model van main, en een eigen bak voor de telefoon
+
+De kijker bouwt nu op `main` (cd031a1, na de vier leveringen van de review-agent) in plaats van op de open pull
+requests. Verschil met `main` buiten de kijker: de kijkrichting van het grindpad, en twee regels in `materialen.py`
+die de losse stenen nodig hebben.
+
+### Perronzijde: voluit op de computer, licht op de telefoon
+
+De volle perronzijde telt ruim vier miljoen driehoeken. Thread C had haar daarom in de kijker door het webmodel
+vervangen (0,2 miljoen). Nu kiest `[perronzijde] voluit` in `instellingen.toml` per bestand van `bouwlib`:
+
+| voluit | licht, zoals in het webmodel |
+|---|---|
+| gevel met fries, ramen en sierankers, kappen, kolommen, lampen, perron, sporen | consoles (1,28 miljoen voor elf stuks), hekken, tunnel, middenperron, keermuren |
+
+Samen 3,3 miljoen driehoeken op de computer; de detailniveaus kiezen per beeld wat er getekend wordt.
+
+Voor de telefoon is alles tot 0,65 miljoen ingeklapt. Uit de volle versie werd dat te weinig per onderdeel: kolommen
+bogen, ramen raakten hun roeden kwijt en bij de tunneltrap stond een zwarte vlag. Een vaste foutmaat in
+plaats van een percentage hielp niet: bij 30 mm afwijking blijft er al meer dan een miljoen over. Daarom krijgt de
+telefoon een eigen bak (`THREE_TELEFOON=1`, naar `three/uit_telefoon`) met de lichte perronzijde. Die neemt het licht
+van de hal over en heeft buiten een kwart van de monsters nodig, want zijn lichtkaarten gaan daarna naar de halve maat.
