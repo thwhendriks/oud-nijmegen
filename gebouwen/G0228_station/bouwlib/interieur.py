@@ -20,12 +20,18 @@ class KijkerBouwer(geo.Bouwer):
 
 
 def op_gevelpeil(wanden, hoger):
-    """Vensters, deuren en steenlagen in de lange wanden zitten vast aan de gevel: verandert de vloer, dan houden zij hun plaats.
+    """Vensters en deuren in de lange wanden zitten vast aan de gevel: verandert de vloer, dan houden zij hun plaats.
 
-    hoger: zoveel ligt de vloer onder het peil waarop [wandpijlers] is gemeten. De tegels, consoles, pijlers en bogen staan op de vloer en
-    gaan ermee mee."""
+    hoger: zoveel ligt de vloer onder het peil waarop [wandpijlers] is gemeten. De tegels, steenbanden, consoles, pijlers en bogen horen bij
+    de hal en gaan met de vloer mee."""
     def schuif(v):
-        return {k: schuif(q) for k, q in v.items()} if isinstance(v, dict) else [schuif(q) for q in v] if isinstance(v, list) else v+hoger
+        if isinstance(v, dict):
+            return {k: schuif(q) for k, q in v.items()}
+        if isinstance(v, list):
+            return [schuif(q) for q in v]
+        if v < 0:       # een verschil met een andere gevelmaat: die volgt de gevel al, en zou hier dubbel tellen
+            raise ValueError(f"[wandpijlers] gevelmaten: {v} is geen hoogte boven de vloer")
+        return v+hoger
 
     for naam in ("plein", "risaliet", "perron"):
         wand = wanden[naam]
