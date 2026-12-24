@@ -149,7 +149,7 @@ materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", 
 min_driehoeken = 2000     # kleinere groepen gaan heel mee
 blok = 128                # driehoeken per blokje
 fijnste_fout_mm = 0.4     # het fijnste niveau mag zoveel van het model afwijken: haalt overbodige driehoeken weg
-fijnste_fout_licht_mm = 3.0
+fijnste_fout_licht_mm = 1.0   # bij 3 mm verdwenen er op de telefoon nog kleine stukjes; 1 mm kost 3.000 driehoeken
 fout_px = 1.0             # de kijker tekent zo grof dat de afwijking kleiner blijft dan dit, in pixels van het scherm
 fout_px_licht = 1.5
 
