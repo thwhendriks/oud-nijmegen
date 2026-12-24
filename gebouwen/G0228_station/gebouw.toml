@@ -975,8 +975,12 @@ dakkapellen_perron_x_m = [-39.4, -23.05]
 dakkapel = { onder_m = 8.45, onder_perron_m = 8.27, hoog_m = 1.05, lijf_m = 0.66, dakje_m = 0.93, raam_m = [0.4, 0.74], as_m = 0.06 }
 # Ontluchtingspijpen: x, y, onder, boven, straal en straal van het kapje. Gekruist uit GN8177 en HUA 809779. B.
 dakpijpen = [[-19.95, 7.45, 11.5, 13.1, 0.055], [-19.08, 7.5, 11.5, 12.4, 0.1, 0.16]]
-# Open markiezen op F33007 en F33035 (jaren dertig). Plaats B, maten C. As 8 en 9 hebben samen één breed scherm: [bouwdeel.kapsalon].
-zonneschermen = { assen = [5, 6, 7], stand = "open", boven_m = 5.5, hoog_m = 0.95, uit_m = 0.85, op_m = 0.5, rand_m = 0.18 }
+# Open markiezen. Gemeten op HUA 809779 (archief: 1935), met de camera van [bouwdeel.kapsalon.scherm]: voorrand op 3,25 tot 3,37 m, doek
+# 1,71 tot 1,79 m breed, uitval 1,0 m op as 5 (voor het risaliet) en 1,4 m op as 6 en 7; op 0,1 m, B. F33007 geeft dezelfde bocht en voor as 6
+# en 7 een uitval van 1,4 tot 1,6 m; de onderkant zit daar achter een bus. banen: donkere strepen om de 0,45 m, op twee scans van de
+# luchtfoto op dezelfde plaats, B. rand_m (schulpen): C. As 8 en 9 hebben samen één breed scherm: [bouwdeel.kapsalon].
+# De gebruiker koos op 24-12-2026 voor opgetrokken, voor nu, gelijk met het scherm van de kapper. Zo staan ze ook op GN285 (ca. 1930).
+zonneschermen = { assen = [5, 6, 7], stand = "op", boven_m = 5.5, hoog_m = 2.1, uit_m = [1.05, 1.4, 1.4], op_m = 0.5, rand_m = 0.08, banen = 8 }
 risaliet_voorsprong_m = 0.25       # voor de velden: 959-3203, in twee stappen van 0,12 en 0,13 m. A.
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3209", "HUAbeeldbank-809779", "GN8177", "F33007"]
 methode = """
@@ -1018,7 +1022,7 @@ kelderlicht = { breedte_m = 0.42, dorpel_m = 0.17, geboorte_m = 0.61, boog_m = 0
 # De maten zijn op GN8178 (1940) gelezen met de camera van [[standpunt]] GN8178, op 0,02 m, en hangen in de hoogte aan de speklagen en
 # de dorpel.
 [bouwdeel.kapsalon]
-bron = "GN8178, GN8177, F33007, F33035, GN285; HUA 959-3205"
+bron = "GN8178, GN8177, HUA 809779, F67796, F33007, F33035, GN285; HUA 959-3205"
 betrouwbaarheid = "B"
 assen = [8, 9]
 # Kleuren: alle foto's zijn zwart-wit. Vitrage zo licht als het kozijn op GN8178 (B); de donkere streep van de paal is rood (C).
@@ -1068,22 +1072,44 @@ stukken_m = [["donker", 3.36, 3.54, 0.034], ["wit", 3.08, 3.36, 0.043], ["donker
 strepen_m = [1.67, 2.81, 0.053, 0.31]
 beugels_m = [2.885, 1.565]
 
-# Eén scherm over beide assen, uit een platte kast op de lisenen onder de boogvelden. De kast: GN8178 en GN285, A. Het doek: F33007 en
-# F33035 samen (van rechts en van links), op 0,1 m, B. banen en zak_m (doorzakken tussen de naden): C. stand: "open" (F33007, F33035) of "op" (GN8178, GN285).
+# Eén scherm over beide assen, uit een platte kast op de lisenen onder de boogvelden. De kast: GN8178 en GN285, A. arm_m: hoogte van het
+# scharnier (F33007, B). zak_m (doorzakken tussen de naden): C. stand: "open" of "op" (opgetrokken, zoals op GN8178 en GN285).
+# doek: "1935" of "1930". Het waren twee doeken: de luchtfoto uit het peiljaar toont een ander woordbeeld dan F33007.
 # De gebruiker koos op 24-12-2026 voor opgetrokken, voor nu.
 [bouwdeel.kapsalon.scherm]
 stand = "op"
+doek = "1935"
 kast_u_m = [-21.14, -15.87]
 kast_z_m = [5.45, 5.55]
 kast_uit_m = 0.14
 lijst_m = 0.05
-doek_u_m = [-20.92, -16.1]
+arm_m = 3.3
+zak_m = 0.012
+
+# HUA 809779 en F67796 (één opname, archief: 1935), met een camera op de ankers en dakkapellen van deze vleugel; 0,1 m per pixel, B. uit_m
+# volgt uit de arm van het doek hieronder en de hoogte van de voorrand. Het woord begint en eindigt hoog en is daartussen laag, dus geen
+# kapitalen; te lezen is het niet. De tekst en de vorm van de letters zijn daarom een aanname, C. naden_m: één lijn over de lengte.
+[bouwdeel.kapsalon.scherm.doeken.1935]
+u_m = [-21.04, -15.99]
+uit_m = 1.35
+knik_m = 4.45
+zoom_m = 3.73
+naden_m = [4.97]
+wang_m = [[3.7, 0.5], [3.9, 0.0]]     # onderkant van de zijwang, van voren naar de muur: [hoogte, afstand tot de muur]
+tekst = "Coiffeur"
+letters_m = [3.89, 4.36]
+letters_u_m = [-19.87, -16.97]
+klein_m = 0.3
+streek_m = 0.07
+
+# F33007 en F33035 samen (van rechts en van links; na 1-5-1926, archief: 1930), op 0,1 m. De tekst is te lezen. B.
+[bouwdeel.kapsalon.scherm.doeken.1930]
+u_m = [-20.92, -16.1]
 uit_m = 1.4
 knik_m = 3.62
 zoom_m = 3.0
-arm_m = 3.3
-banen = 6
-zak_m = 0.009
+naden_m = []
+wang_m = [[3.62, 0.0]]
 tekst = "COIFFEUR"
 letters_m = [3.17, 3.6]
 letters_u_m = [-20.85, -16.42]
@@ -7508,6 +7534,11 @@ betrouwbaarheid = "C"
 [kleuren.doek]
 rgb = [0.62, 0.56, 0.42]
 reden = "Ongebleekt linnen voor de zonneschermen, licht op alle foto's."
+betrouwbaarheid = "C"
+
+[kleuren.doek_streep]
+rgb = [0.5, 0.44, 0.32]
+reden = "Donkere banen in de losse zonneschermen van de linkervleugel. Op HUA 809779 iets donkerder dan het doek; welke kleur het was, is op zwart-wit niet te zien."
 betrouwbaarheid = "C"
 
 [kleuren.baksteen_herstel]

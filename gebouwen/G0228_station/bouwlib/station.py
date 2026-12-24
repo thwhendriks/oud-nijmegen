@@ -576,9 +576,10 @@ def vleugel(B, w, naam, vormen):
             schoorsteen(B, x, yv + dp * 0.5, zn - 0.3, zn + 1.6)
     if B.detail >= 2:
         z = w.get("zonneschermen", {})
-        for k in z.get("assen", []):
+        for i, k in enumerate(z.get("assen", [])):
             vlak_ = sg if k - 1 == gi else veld
-            vensters.markies(B, vlak_, assen[k - 1], typen["begane_grond"]["profiel_m"][1][0] - 0.01, z, z["stand"])
+            maat = {**z, "uit_m": z["uit_m"][i]} if isinstance(z["uit_m"], list) else z         # één uitval, of één per as
+            vensters.markies(B, vlak_, assen[k - 1], typen["begane_grond"]["profiel_m"][1][0] - 0.01, maat, z["stand"])
     kapsalon.bouw(B, st, veld, w)
 
 
