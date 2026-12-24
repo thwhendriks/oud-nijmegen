@@ -688,3 +688,14 @@ De buitenkant van de nieuwe bak is alvast ingepakt en bekeken, op computer- en t
 - **Altijd de nieuwste versie:** Tim zag op `/proef/` nog het oude model onder de nieuwe tekst. De modelbestanden heetten hetzelfde, en een browser mag ze van GitHub Pages tien minuten bewaren. Nu krijgt elk bestand het versienummer van `pak.mjs` mee (`?v=`), haalt een bewaarde pagina zichzelf één keer opnieuw op als er een nieuwere online staat (`versie.txt`), en staat onder het beeld wanneer het geladen model is gebouwd.
 - **Beelden op de pagina:** waren renders van 20 tot 22 december. Vervangen door beelden uit de kijker zelf, uit hetzelfde model.
 - **Nieuw standpunt:** "Naar de tunnel", op het hoofdperron boven aan de helling.
+
+### Aandachtspunten voor de volgende proefversie
+
+Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of getest:
+
+- **Talud bij het machinegebouw (#212), zodra het op `main` staat:** `[plein] grens_m` rechts van X 110 naar ca. 126. Op die rand de wand `talud.webwand(B, grens)` aanroepen, anders kijk je in de open kuil.
+- **Hek op de rand van het talud:** nakijken of het als muur meetelt. In de opening bij de gebogen muur, tussen (94,9; -1,1) en (96,4; -3,4), een onzichtbare grens, zodat je niet naar een leeg erf loopt.
+- **Gewicht op de telefoon:** hek en struiken van het talud in de lichte uitvoering (hek 1.672 in plaats van 7.748 driehoeken, 51 in plaats van 247 struiken).
+- **Planten buiten de rand:** `three_planten.py` neemt alles uit de renderscène mee. Wat buiten `grens_m` ligt weglaten; van het talud zijn dat 90 van de 247 struiken. Is de rest te veel voor de telefoon, dan past C het aantal aan in `gebouw.toml`.
+- **Pleindeuren (#211):** de vormen "daglicht" horen niet in de kijker en worden nu al overgeslagen. Nakijken welke deuren open en dicht staan.
+- **Licht:** onder de perronkap en in de tunnel is het te donker.
