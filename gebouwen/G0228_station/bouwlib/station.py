@@ -6,7 +6,7 @@ als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 import math
 from mathutils import Vector
 
-from . import fries, hoekgevel, kammen, kapsalon, middenbouw_dak, noordgevel, penanten, perrongevel, sierankers, vensters
+from . import fries, hoekgevel, kammen, kapsalon, middenbouw_dak, noordgevel, penanten, perronborden, perrongevel, sierankers, vensters
 from .pleinluifel import luifel
 from .pleinramen import halfvenster, onderopening, tweelicht
 from .dakkapel import HOUT, dakkapelletje
@@ -872,6 +872,7 @@ def perronzijde(B, D):
     st = Stelsel((0, ya, 0), ACHTER)   # u = -x
     xa, xb = D["linkerpaviljoen"]["x_links_m"], D["rechterpaviljoen"]["x_rechts_m"]
     laag = perrongevel.bouw(B, D, xa, xb)
+    perronborden.bouw(B, D)
     # Achter de goot van de vleugels houdt de muur op; bij de hoogbouw loopt hij door tot de volgende gevel.
     lv, rv = D["linkervleugel"], D["rechtervleugel"]
     zl, zr = lv["hoogte_goot_achter_m"], rv["hoogte_goot_achter_m"]
