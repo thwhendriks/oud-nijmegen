@@ -3912,5 +3912,7 @@ Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gew
 - **GN11218 opnieuw geijkt op breedten: onbeslist.** De controlebreedte week 2,1% af, meer dan de vooraf gestelde 1%. De verlaging rust op de tekeningen en GN8178. Zie 0.1.9.
 - **Toren en hoekgebouwen nagerekend op GN8178 en GN8177** (zelfde dag): traptoren goot 16,8 m (was 17,1), spits 24,1, top 28,2; nok hoekgebouwen 17,7 m (was 17,6); zuidtoren 15,4 en 22,9 m,
   nu C. F33007 vervalt als bron voor hoogten.
+- **Voorwand van het risaliet** (zelfde dag, vraag van de review-agent): op 3210 en 3211 steekt het gevelvlak 2,77 m uit, op GH 2,73 m. Voorstel 2,75 m met een wand van 0,61 m. Met alleen de
+  factor 0,968 zou de wand binnen 0,07 m te ver naar binnen staan. De ruimte tussen raamplaat en glas onder de klok komt niet door de plaats van de wand maar door de diepte van het glas. Zie 0.1.9.
 
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
