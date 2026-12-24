@@ -61,7 +61,12 @@ function kopieerWeb() {
   // een nieuwe versie van de kijker moet niet uit de cache van de browser komen
   const pagina = join(SITE, 'index.html');
   const v = Date.now().toString(36);
-  writeFileSync(pagina, readFileSync(pagina, 'utf8').replace('src="./kijker.js"', `src="./kijker.js?v=${v}"`).replace('src="./beelden.js"', `src="./beelden.js?v=${v}"`));
+  writeFileSync(pagina, readFileSync(pagina, 'utf8').replace('<html ', `<html data-versie="${v}" `)
+    .replace('src="./kijker.js"', `src="./kijker.js?v=${v}"`).replace('src="./beelden.js"', `src="./beelden.js?v=${v}"`)
+    .replace(/src="(beelden\/[^"?]+)"/g, `src="$1?v=${v}"`));
+  const kijker = join(SITE, 'kijker.js');       // ook de eigen modules; het model en de texturen doet de kijker zelf (VERSIE)
+  writeFileSync(kijker, readFileSync(kijker, 'utf8').replace(/from '(\.\/(?:niveaus|planten)\.js)'/g, `from '$1?v=${v}'`));
+  writeFileSync(join(SITE, 'versie.txt'), v + '\n');
 }
 
 async function modellen() {
