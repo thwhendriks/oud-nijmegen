@@ -1014,7 +1014,7 @@ kelderlicht = { breedte_m = 0.42, dorpel_m = 0.17, geboorte_m = 0.61, boog_m = 0
 # De maten zijn op GN8178 (1940) gelezen met de camera van [[standpunt]] GN8178, op 0,02 m, en hangen in de hoogte aan de speklagen en
 # de dorpel.
 [bouwdeel.kapsalon]
-bron = "GN8178, GN8177, F33007, F33035, GN285; HUA 959-3205"
+bron = "GN8178, GN8177, HUA 809779, F67796, F33007, F33035, GN285; HUA 959-3205"
 betrouwbaarheid = "B"
 assen = [8, 9]
 # Kleuren: alle foto's zijn zwart-wit. Vitrage zo licht als het kozijn op GN8178 (B); de donkere streep van de paal is rood (C).
@@ -1064,21 +1064,41 @@ stukken_m = [["donker", 3.36, 3.54, 0.034], ["wit", 3.08, 3.36, 0.043], ["donker
 strepen_m = [1.67, 2.81, 0.053, 0.31]
 beugels_m = [2.885, 1.565]
 
-# Eén scherm over beide assen, uit een platte kast op de lisenen onder de boogvelden. De kast: GN8178 en GN285, A. Het doek: F33007 en
-# F33035 samen (van rechts en van links), op 0,1 m, B. banen en zak_m (doorzakken tussen de naden): C. stand: "open" (F33007, F33035) of "op" (GN8178, GN285).
+# Eén scherm over beide assen, uit een platte kast op de lisenen onder de boogvelden. De kast: GN8178 en GN285, A. arm_m: hoogte van het
+# scharnier (F33007, B). zak_m (doorzakken tussen de naden): C. stand: "open" of "op" (opgetrokken, zoals op GN8178 en GN285).
+# doek: "1935" of "1930". Het waren twee doeken: de luchtfoto uit het peiljaar toont een ander woordbeeld dan F33007.
 [bouwdeel.kapsalon.scherm]
 stand = "open"
+doek = "1935"
 kast_u_m = [-21.14, -15.87]
 kast_z_m = [5.45, 5.55]
 kast_uit_m = 0.14
 lijst_m = 0.05
-doek_u_m = [-20.92, -16.1]
+arm_m = 3.3
+zak_m = 0.012
+
+# HUA 809779 en F67796 (één opname, archief: 1935), met een camera op de ankers en dakkapellen van deze vleugel; 0,1 m per pixel, B. uit_m
+# volgt uit de arm van het doek hieronder en de hoogte van de voorrand. Het woord begint en eindigt hoog en is daartussen laag, dus geen
+# kapitalen; te lezen is het niet. De tekst en de vorm van de letters zijn daarom een aanname, C. naden_m: één lijn over de lengte.
+[bouwdeel.kapsalon.scherm.doeken.1935]
+u_m = [-21.04, -15.99]
+uit_m = 1.35
+knik_m = 4.45
+zoom_m = 3.73
+naden_m = [4.97]
+tekst = "Coiffeur"
+letters_m = [3.89, 4.36]
+letters_u_m = [-19.87, -16.97]
+klein_m = 0.3
+streek_m = 0.07
+
+# F33007 en F33035 samen (van rechts en van links; na 1-5-1926, archief: 1930), op 0,1 m. De tekst is te lezen. B.
+[bouwdeel.kapsalon.scherm.doeken.1930]
+u_m = [-20.92, -16.1]
 uit_m = 1.4
 knik_m = 3.62
 zoom_m = 3.0
-arm_m = 3.3
-banen = 6
-zak_m = 0.009
+naden_m = []
 tekst = "COIFFEUR"
 letters_m = [3.17, 3.6]
 letters_u_m = [-20.85, -16.42]
