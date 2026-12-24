@@ -5,7 +5,7 @@
 ## Wat het is
 
 De gevel van het hoofdgebouw aan het hoofdperron, over de volle lengte, onder en boven de perronkap. Beneden
-een doorlopende rij deuren op het stramien van de voorgevel (de benedenzone); daarboven het dak van de
+een doorlopende rij deuren tussen lisenen om de 3,33 m (de benedenzone); daarboven het dak van de
 vleugels, de bovenvensters en de topgevel van de middenbouw ([A2.3](../A2_middenrisaliet/A2.3_topgevel_perron.md)),
 de traptoren ([A4](../A4_traptoren/README.md)) en de verdiepingen van de hoekgebouwen. De perronkap zelf is
 [C1](../../C_perron/).
@@ -38,20 +38,29 @@ na het eerste onderzoek van deze gevel.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Perron | 0,7 m boven het trottoir | `gebouw.toml` [perronzijde]; zie beslispunt 0.1.4 | B |
+| Perron | 0,60 m boven het trottoir (getekend: 0,70 m) | F65728, F45949; zie WA27 en beslispunt 0.1.4 | B |
+| Voet van de hoge vensters boven de kap | schuin metselwerk van 0,32 m onder het glas, tussen lichte blokken, zoals aan het plein | 3206 | A |
+| Roeden van die vensters | overgenomen van het plein (F65727); er is geen foto van deze vensters | afgeleid | C |
 | Goot van de vleugels | ca. 7,0 m boven het perron (7,5 m boven het trottoir volgens GH; 7,85 m in het model) | 3206, 3209 | B |
 | Goot middenbouw | gelijk aan de voorgevel (ca. 13,0 m) | 3206 | B |
 | Bovenvensters middenbouw | rondboog met twee lichten, ca. 8,0-11,5 m boven het trottoir | 3206 | B |
 
 ## Waarnemingen
 
--
+| Nr | Wat | Dossier |
+|---|---|---|
+| WA27 | het perron ligt op de foto's 0,1 m lager dan getekend; vanaf het perron kloppen de banden met het blad; boog en fries liggen ca. 0,16 m lager | [A9.1](A9.1_benedenzone.md) |
+| WA28 | siermetselwerk in de boogvelden, per vak een ander patroon | [A9.1](A9.1_benedenzone.md) |
+| WA29 | 959-3206 is in de lengte ruim 1% te kort | [A9.1](A9.1_benedenzone.md) |
+| WA30, WA31 | leiding naar het bord AFGIFTE BAGAGE; paaltje met knop op het perron | [A9.1](A9.1_benedenzone.md) |
+| WA32 | rode sierstenen naast en in de bogen van de vleugels | [A9.1](A9.1_benedenzone.md) |
+| WA33 | de muur is paarsbruin, donkerder en minder rood dan in het model | [A9.1](A9.1_benedenzone.md) |
 
 ## Het model nu
 
-- Code: `perronzijde()` in `bouwlib/station.py` r. 371-455. Sleutels `[perronzijde]` in `gebouw.toml`:
-  `wand_hoogte_m` 7,85, `assen_*`, `opening_*`, `deur_hoogte_m`, `midden_boven`, `risaliet_boven`,
-  `paviljoen_boven`, `kappen`.
+- Code: `perronzijde()` in `bouwlib/station.py`; de benedenzone staat in `bouwlib/perrongevel.py`. Sleutels `[perronzijde]` in
+  `gebouw.toml`: `benedenzone`, `fries`, `sierankers`, `wand_hoogte_m` 7,85, `midden_boven`, `risaliet_boven`, `paviljoen_boven`,
+  `kappen`.
 - Terugkerende elementen: [F2](../../F_terugkerend/F2_dakkapel.md), [F4](../../F_terugkerend/F4_boogjesfries.md),
   [F5](../../F_terugkerend/F5_topgevel.md), [F6](../../F_terugkerend/F6_sierankers.md),
   [F8](../../F_terugkerend/F8_speklagen.md).
@@ -64,7 +73,7 @@ na het eerste onderzoek van deze gevel.
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| A9.1 | Benedenzone | [dossier](A9.1_benedenzone.md) | wijkt af |
+| A9.1 | Benedenzone | [dossier](A9.1_benedenzone.md) | gedaan (#47), wacht op C1.2 |
 
 ## Open vragen
 

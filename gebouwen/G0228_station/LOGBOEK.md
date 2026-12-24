@@ -58,7 +58,6 @@ is er al. Ze zijn gebruikt voor verhoudingen, niet voor de stoffering van het pl
 
 **Werktijd:** ongeveer 50 minuten. **Rekentijd:** bouwen 0,1 s, werkrender 4 s.
 
-
 ## Ronde 2: gevels, plein en tweede standpunt (Claude Fable 5.2, 19-12-2026)
 
 **Gedaan**
@@ -1976,6 +1975,822 @@ F93148 en F33104 zijn de bron.
 - **Aannames (C):** het zuidelijke bord heeft alleen een pijl, want de tekst is niet te lezen. De achterkant van de borden is leeg. De kleuren zijn een keuze.
 - **Omvang:** ca. 1.500 driehoeken.
 
+### #39 · Diepte en penanten van het middenrisaliet (Claude Code, 22-12-2026)
+
+Het risaliet stond als één vlak op 3,0 m voor de middenbouw. Nu ligt het gevelvlak op 2,8 m en steken er vier penanten met
+versnijdingen voor uit, tot 3,25 m. De ingangen liggen terug achter een getrapte dagkant, en de topgevel is een eigen,
+bredere schijf op kraagstenen.
+
+**De 2,3 m uit het onderzoek klopt niet.** Die maat is genomen vanaf de voorkant van de penanten van de middenbouw, niet vanaf
+de muur. Nagemeten op vijf bladen:
+
+| Blad | Gevelvlak | Penanten |
+|---|---|---|
+| 959-3210 (1:50) | 2,77-2,86 m | 3,25 m |
+| 959-3211 (1:50) | 2,80-2,82 m | |
+| 959-3209 GH (1:50, 2 procent gekrompen) | 2,72 m | 3,16 m |
+| 959-3203 (1:100) | 2,55 m | 3,0 m |
+| 959-3204 (1:200, met overstek) | 2,95 m | |
+
+**959-3203 wijkt af.** Dat blad tekent gevelvlak, penanten en bordes ongeveer 0,3 m ondieper dan het model. De treden zijn er
+wel even diep (0,36 m), dus het is geen krimp van het blad. Het model volgt de drie bladen op 1:50, die onderling 0,1 m
+verschillen. De snede op 2 m ligt dus op 959-3210 en niet op 959-3203, anders dan het issue vraagt.
+
+**Ook gevonden en verwerkt**
+- Het venster in de zijwand was een vergissing: 959-3211 tekent daar dichte muur met een nis van 0,12 m.
+- Het dwarsdak heeft een eigen goot op 13,95 m en een knik in de dakvoet (GH). In het model lag de goot op 15,1 m.
+- De schuine zijde van de topgevel loopt onder 62 graden (3205; GN8177 geeft 61), vanaf een vlakke voet. Dat was 49 graden.
+- Hoge vensters, friezen, roosvenster en speklagen lagen 0,1 tot 0,4 m te laag. Ze volgen nu 959-3205.
+- Het roosvenster en het middelste hoge venster liggen samen in één boognis (3205, GN8177, F33027, F33161).
+- De zijbordessen lagen 0,6 m te dicht bij het risaliet. Vloer en treden volgen nu 959-3210 (rechts) en 959-3205 (links).
+- De middenbouw (A1.3) kreeg zijn eigen penanten met versnijding, en speklagen op de gemeten hoogten.
+
+**Camera's.** GN8177 is opnieuw geijkt met zeventien hoeken van de penanten. Die liggen nu op 0,05 tot 0,15 m van de foto. F33007
+is met dezelfde nieuwe maten opnieuw opgelost: gemiddeld 8,5 px op een foto van 1881 px breed.
+
+**Gevolgen buiten de bestanden van het issue**
+- `pleinluifel.py`: de consoles staan nu tegen de voorkant van de penanten, zoals op 959-3205 en GH.
+- `interieur.py`: het hoge gewelf stak door de lagere dakvoet, waardoor de pasproef faalde. Wat boven het dak uitkomt is
+  afgesneden en met een schuin vlak gesloten. F33161 toont dat het echte gewelf aan de zijkant ook laag is. De vorm van het
+  gewelf zelf is niet aangepast; dat hoort bij #13.
+- `ijkpunten.py`: de penanten zijn als ijkpunt toegevoegd.
+
+**Toets.** Vooraanzicht over 959-3205, zijaanzicht over GH, plattegrondsnede op 2 m over 959-3210 en 959-3203, en de modellijnen over GN8177.
+Pasproef van het interieur geslaagd. Station 249.579 driehoeken (was 248.035, dus 1.544 meer). Webversie 167.907 (was 168.131).
+Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Nok, goot en dakkapellen van de middenbouw liggen op GN8177 iets hoger dan in het model. Dat hoort bij #40.
+- De pinakels op GN8177 missen hun kruisbloem; het model volgt 959-3205. Leeuw en dieren zijn nog blokken (#41, #42).
+- De zijvakken van de middenbouw hebben op 959-3210 ook een getrapte dagkant. In het model is dat nog een gewone negge.
+- De segmentboog boven de bovenlichten is op hoogte geschat (C), want op 959-3205 hangt de luifel ervoor.
+
+### #40 · Dakkapellen en dak van de middenbouw (Claude Code, 22-12-2026)
+
+De opdracht was dakkapellen toevoegen. Bij het uitmeten bleek het dak eronder een andere vorm te hebben, dus dat is eerst
+rechtgezet. Alles staat in het nieuwe `bouwlib/middenbouw_dak.py`.
+
+**Het dak is geen schilddak met een plat.** 959-3204, 3205, 3206 en doorsnede GH tekenen twee steile kappen achter elkaar, met
+noklijnen op 3,68 en 11,9 m achter de voorgevel. Ertussen ligt een zinken zakgoot die aan beide koppen open is. De KLM-luchtfoto
+HUA 809779 en F33189 tonen hetzelfde.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Goot | 12,9 m | 13,2 m | 3205; GN8177 en 809779 |
+| Nok van de kappen | 18,5 m (plat) | 18,61 m | 3205, 3206 |
+| Nok van het dwarsdak | 22,3 m | 22,8 m, met panelenrand 23,07 m | GH; 809779 |
+| Dakkapellen op het dwarsdak | geen | acht: per vlak drie kleine en één grote | GH |
+| Dakkapellen op voor- en achterschild | twee, voor | twee voor en twee achter | 3205, 3206, 3204 |
+| Stenen dakkapellen op de zijschilden | piramidedakje | vier fronten met puntgevel, sierankers en zadeldakje | GH |
+
+**Ook gevonden**
+- De "schoorsteen" links op 959-3205 en GN8177 is een stenen dakkapel van opzij. De losse schoorsteen is uit het model gehaald.
+- De spitse dakkapel "tussen" de stenen dakkapellen staat op het dwarsdak, achter de zakgoot.
+- De "rozet" en "consoles" op het stenen front zijn sierankers, zoals op de topgevels.
+- Doorsnede GH ligt ongeveer 0,5 graad scheef op de scan. Zonder correctie kwam de dwarsnok op 22,3 m uit.
+- De dakkapellen op het dwarsdak staan op 959-3204 tot 0,8 m anders dan op GH. De luchtfoto geeft GH gelijk.
+
+**Tekening of foto.** GN8177 en de luchtfoto geven, los van elkaar en samen opgelost, een hoger dak dan de tekening: nok 18,92 m in
+plaats van 18,61 m, stenen fronten 0,42 m hoger en dakkapellen op het voorschild 0,3 tot 0,45 m hoger. De goot klopt wel. Het model
+volgt de tekening. De maten van de foto staan in `gebouw.toml` onder `dak_gebouwd` en gaan aan met `dak_zoals_gebouwd = true`.
+
+**Nieuw standpunt.** `HUA809779` is de camera van de KLM-luchtfoto, opgelost op vijftien punten. Daarmee zijn alle daken te toetsen.
+
+**Gevolgen buiten de bestanden van het issue**
+- `interieur.py`: rekent met de vorm van het nieuwe dak. Het gewelf wordt aan voor- en achterkant iets lager afgesneden (#13).
+- `ijkpunten.py`: de hoeken van de nok komen uit hetzelfde dak.
+
+**Toets.** Modellijnen over 959-3204, 3205, 3206 en GH, en over GN8177 en HUA 809779. Pasproef van het interieur geslaagd. De
+zestien dakkapellen tellen 11.228 driehoeken (budget 15.000). Station 265.837 driehoeken (na #39: 249.579). Webversie
+177.027 (was 167.907). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De goot heeft op 3205 en GH zeshoekige schubben en een boogjesfries (F4).
+- Het dakje tussen de middenbouw en de traptoren ontbreekt nog (#57). De traptoren staat op de luchtfoto ongeveer 0,35 m verder
+  naar links dan in het model.
+- Op 959-3206 heeft de topgevel aan het perron pinakels met krullen, een boog boven het middenvenster en een bekroning. Het model
+  heeft die niet.
+- De kop van de stenen dakkapellen is op GN8177 bol. Het model volgt de vlakke dekplaat van GH.
+
+### #41 · De leeuw en de bekroning van de topgevel (Claude Code, 22-12-2026)
+
+**De tekening heeft al een leeuw.** Issue en dossier gingen uit van een schild met een kroon op 959-3205. Op volle resolutie is het
+een zittende leeuw die een schild vasthoudt. Doorsnede GH (959-3209) tekent hem van opzij op 1:50. Daarmee zijn er twee haakse
+aanzichten en is het beeld op te meten.
+
+**Hoe het beeld is gemaakt.** `bouwlib/beelden/klei.py` boetseert uit tekst: bollen, strengen en platen vloeien samen tot één
+glad net (OpenVDB, zit in Blender). De vorm van de leeuw staat als maten in `bouwlib/beelden/leeuw.py`. #42 kan dit hergebruiken.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Leeuw | tien blokken, 24,8 tot 26,3 m | beeld van 25,0 tot 26,36 m | GH, 3205, GN8178 |
+| Voetstuk | vierkant blokje | achtkante schacht met ring en uitzwenkende voet | GH, 3205 |
+| Blok | vlak, met rond medaillon | hoekstenen met een graat opzij en een gesmeed sieranker | 3205, GH |
+| Pinakels op blok en schouders | kruisbloemen | vier voluten, met spitse of ronde knop | GH, 3205, GN8178 |
+| Rand van de topgevel | vlakke natuurstenen band | ronde lijst met ezelsrug, baksteen met natuurstenen stukken | 3205, GH |
+| Bliksemafleider | geen | staaf achter de leeuw | GN8177, GN8178 |
+
+**Waar de foto voorgaat.** De knop van de pinakels is op zes foto's spits en 0,2 m lager dan getekend. Leeuw, ring en voluten zijn
+slanker dan op 959-3205: het schild is 0,67 m breed in plaats van 0,82 m. Op alle foto's zijn leeuw, voetstuk,
+dekplaat en de pinakels op het blok bijna zwart.
+
+**Vals alarm.** Op GN8177 staan de schouders 0,2 m verder naar buiten dan in het model. GN8178 en F45955, opgelost op de vensters en
+nissen van de gevel, geven de getekende maat (pinakel 2,87 m uit de as). Het is dus een plaatselijke fout van de camera van GN8177.
+Er is niets verschoven.
+
+**Gevolgen buiten de bestanden van het issue**
+- `gebouw.toml`: de hoogten van de bekroning, en nieuw `bliksemafleider_top_m`, `randstenen_onder_m` en `randstenen_boven_m`.
+- `materialen.py`: `steen_zwart`, een effen kleur. In het webmodel kost dat geen extra steentextuur.
+
+**Toets.** Modellijnen over 959-3205, GH en GN8177, en een render naast GN8177. Pasproef van het interieur geslaagd. Detailniveau 0,
+1 en 2 bouwen. De leeuw telt 7.000 driehoeken (budget 8.000), in het webmodel 3.000. Station 280.329 driehoeken (na #40: 265.837).
+Webversie 182.403 (was 177.027). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- 959-3205 zet ring en voet van de leeuw 0,1 tot 0,2 m lager dan GH. Het model volgt GH, omdat GN8178 dat bevestigt. De top is gelijk.
+- De hoekstenen van het blok zijn op de foto donkerder dan in het model.
+- Het hele topje staat op GN8177 ongeveer 0,1 m lager dan het model. Dat is dezelfde camerafout; onderling klopt het.
+- De dieren op de schouders zijn nog blokken (#42) en de sierankers naast de vensters ontbreken (F6).
+
+### #42 · Fabeldieren op de schouders en de breedte van de topgevel (Claude Code, 22-12-2026)
+
+**Geen griffioen te bewijzen.** De eerste versie was een griffioen met snavel. Na een vraag van de eigenaar zijn extra bronnen
+gezocht. Twee foto's van vlak na de bouw, RAN F65727 en F65726, tonen de dieren van dichtbij: vier poten, geribde vleugels, twee
+oren, een stompe kop met open bek en een schild. Een snavel is er niet. Geen bron noemt het dier bij naam. Het beeld is opnieuw
+geboetseerd en heet nu fabeldier.
+
+**De topgevel is breder gebouwd dan getekend.** F65727 is als standpunt opgelost op 20 hoeken van de penanten (gemiddeld 1,8 px).
+Punten die links en rechts voorkomen geven daarna ook hun diepte. De hoek van de gevel ligt 5,70 m uit de as in plaats van 5,56 m,
+de schouderpinakels 3,09 m in plaats van 2,87 m. Nissen, banden, fries en waterlijst zijn mee verplaatst.
+
+**Correctie op #41.** Daar stond dat de afwijking van de schouders op GN8177 een camerafout was. Dat is onjuist: GN8177 had gelijk.
+Met de nieuwe maten vallen hoek, schouders en pinakels ook op GN8177 samen.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Dieren | blokken | beeld van 1,17 m op een voetplaat, donkere steen | F65727, F65726, 3205; kleur GN8177 |
+| Hoek van de topgevel | 5,56 m | 5,70 m | F65727 |
+| Lijst onder de dieren, bovenkant | 15,15 m | 15,42 m | 959-3205; onderkant 15,33 m op F65727 |
+| Schouderpinakels, hart en top | 2,87 en 20,92 m | 3,09 en 21,08 m | F65727 |
+
+**Gewijzigd buiten de bestanden van het issue.** `gebouw.toml` (maten hierboven, `flankfries_x_m`, `waterlijst_x_m`, standpunt
+F65727) en `bouwlib/beelden/bekroning.py` (schouder schuift mee).
+
+**Toets.** Modellijnen over F65727 (links en rechts) en 959-3205, renders naast F65727 en GN8177. Pasproef van het interieur
+geslaagd. Detailniveau 0, 1 en 2 bouwen. Elk dier telt 5.000 driehoeken (budget 5.000), in het webmodel 1.800. Station 290.245
+driehoeken (na #41: 280.329). Webversie 185.919 (was 182.403). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Tenen, ogen, neus en krullen zijn ingevuld: op de foto zijn ze kleiner dan een paar pixels.
+- Op F65727 staat de leeuw van #41 ongeveer 0,15 m hoger en naar links. Dat valt binnen de onzekerheid van deze camera op 26 m
+  hoogte. Er is niets verschoven.
+- Op F65727 zijn sierankers, zuiltjes tussen de nissen, vlechtwerk in de boogvelden en tralies in het middelste venster te zien.
+  Die ontbreken nog.
+
+### #43 · Dak van de linkervleugel (Claude Code, 22-12-2026)
+
+Het dak volgt nu doorsnede GH (959-3209). De steile vlakken zijn van leien, het flauwe deel erboven van zink met roeven.
+
+**De schaal van GH.** Het issue noemt knik 10,5-10,7 m en nok 11,5-11,6 m. Dat is gelezen met 118 px/m. Op deze scan is de schaal
+115,7 px/m: dan klopt de diepte van de vleugel met de plattegrond en de goot van de middenbouw met 959-3205. Knik en nok komen
+dan 0,2 tot 0,3 m hoger uit. Doorsnede PR (959-3208), GN8177 en de luchtfoto HUA 809779 bevestigen dat.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Goot aan het plein | 7,25 m | 7,72 m | GH; 809779 |
+| Goot aan het perron | 7,85 m | 7,5 m | GH |
+| Knik | 10,3 m | 10,87 m | GH; 3208 geeft 10,97 m |
+| Nok | 11,3 m | 11,76 m | GH; 3208 geeft 11,89 m |
+| Bovenste dakvlakken | leien | zink met roeven, ca. 0,92 m hart op hart | 809779 |
+| Kam | zaagtanden | zinken band met gietijzeren kam, alleen aan het plein | GN8177, GN8178, 3205, 3206 |
+| Dakkapellen | zes piramidedakjes | zes aan het plein en twee aan het perron, met ingezwenkt spits | GH, 3204, 3205, 3206 |
+| Pijpen op het dak | geen | twee | GN8177 met 809779 |
+
+**Waar de foto voorgaat.** GH tekent de dakkapellen aan het plein 0,25 m lager dan 959-3205 en iets verder naar achteren. GN8177 en
+de luchtfoto, samen opgelost, geven 959-3205 en het kapplan 959-3204 gelijk: het voorvlak staat op de voet van het dak, met een
+borstwering van leien tot de goot. Ook de wangen zijn van leien. Het ijzeren spitsje is boven de bovenste krullen een dunne pen; GH tekent hem dik.
+
+**Correctie op #40.** De twee dakkapellen op het voor- en achterschild van de middenbouw stonden 0,4 m te laag en 0,24 m te ver
+naar voren. De hoogte was gelezen op 959-3205. GH is op grotere schaal getekend en geeft een dorpel op 14,05 m, net als GN8177
+(14,07 m). Ze volgen nu GH. Het dunnere spitsje geldt voor alle dakkapellen van dit type.
+
+**Gewijzigd buiten de bestanden van het issue.** `bouwlib/middenbouw_dak.py`: `dakkapelletje()` kent nu de plaats van het spits, een
+borstwering, leien wangen en een lichte uitvoering voor het webmodel. De rechtervleugel gebruikt dezelfde code en krijgt al de kam en de dakkapellen,
+maar houdt tot #87 zijn oude maten.
+
+**Toets.** Modellijnen over GH, 3204, 3205, 3206, GN8177 en 809779. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2
+bouwen. Station 301.467 driehoeken (na #42: 290.245). Webversie 187.495 (was 185.919). Linkervleugel en perrongevel tellen samen
+987 driehoeken meer in het webmodel (budget 1.000). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De perronkap raakt de gevel in het model op 8,5 m; GH tekent ca. 7,7 m. Dat hoort bij de perrongevel (#47) en beslispunt 0.1.4.
+- De goot heeft op 3205 en GH een boogjesfries en schubben (F4).
+- Het motief van de kam is op de foto maar een paar pixels groot en dus deels ingevuld.
+
+### #87 · Dak van de rechtervleugel (Claude Code, 22-12-2026)
+
+De rechtervleugel heeft dezelfde kap als de linkervleugel en krijgt dezelfde maten en code (#43).
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Goot plein, goot perron, knik, nok | 7,25 / 7,85 / 10,3 / 11,3 m | 7,72 / 7,5 / 10,87 / 11,76 m | GH en 3208, zie #43 |
+| Dakkapellen aan het plein | x 21,2 / 26,1 / 32,9 / 37,7 / 42,5 m | x 21,45 / 26,4 / 33,2 / 38,05 / 42,8 m | 3205 |
+| Dakkapellen aan het perron | geen | x 23,2 en 36,4 m | 3204, 3206 |
+
+**Tekening en foto.** 959-3205 tekent de dakkapellen op deze vleugel 0,3 tot 0,5 m hoger dan op de linker. GN8177 en de luchtfoto
+geven op beide vleugels dezelfde hoogte. Het model volgt daar de foto's.
+
+**Toets.** Modellijnen over 3204, 3205, 3206, GN8177 en 809779. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen.
+Station 302.791 driehoeken (na #43: 301.467). Webversie 187.787 (was 187.495). De rechtervleugel telt in het webmodel
+859 driehoeken meer dan voor #43 (budget 1.000). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Op GN8177 staan de twee rechter dakkapellen 0,3 en 0,45 m verder naar rechts dan in het model.
+- Op GN8177 is boven de kam een ronde koker met een kapje te zien. Die staat niet op dit dak en is nog niet thuisgebracht.
+
+### #44 · Postingang en brievenbus (Claude Code, 22-12-2026)
+
+De ingang op as 4 van de rechtervleugel is nieuw gebouwd (`bouwlib/postingang.py`), met de brievenbus op de pijler tussen
+as 6 en 7. De tekening (959-3205, 959-3203) is de basis; de uitgevoerde maten zijn gemeten op F65726 en GN8177.
+
+**De camera van GN8177 was rechts in beeld fout.** Een eerste versie lag met zijn randen op de foto, maar het geheel leek er niet
+op. Het standpunt in `gebouw.toml` past rechts in beeld niet: verticale lijnen hellen in de render 6 graden, op de foto 2 tot 3.
+Eén camera voor de hele foto past nergens beter dan 4 tot 7 pixels. Daarom zijn F65726 en GN8177 elk apart geijkt op vensters,
+speklagen en regenpijpen van deze vleugel (rest 0,02 m, grootste afwijking 0,06 en 0,09 m). Wat op beide foto's staat, is gemeten
+door de twee te kruisen.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Voorsprong van het risaliet | 0,22 m | 0,40 m | F65726 x GN8177; 3203 tekent 0,265 m |
+| Speklagen | om de 0,5 m | vijf: 1,96 / 2,80 / 3,63 / 4,56 / 5,50 m | 3205, F65726, GN8177 |
+| Lijst onder het dakhuis | 7,22 m | 6,73 m, met lichte blokken erop | 3205, F65726, GN8177 |
+| Boven de deur | venster met glas | blind drielicht onder een grote boog, met een schild | F65726, GN8177 |
+| Treden | vier, even breed | vier, naar onder toe breder | F65726 x GN8177 |
+| Regenpijpen, sierankers | geen | twee en twee | 3205, F65726, GN8177 |
+| Brievenbus, kastjes, borden | geen | aanwezig | 3205, F65726, GN8177 |
+
+**Waar de foto voor de tekening gaat.** 3205 tekent de grote boog flauwer en 0,14 m hoger, de onderste treden breder en de
+brievenbus met een bredere voet en een langere gleuf. F65726 toont het gebouw vlak na de oplevering: zo is het uitgevoerd.
+
+**Veranderd na de oplevering.** Het schild ontbreekt op F65726 (1893-1894) en GN14963B, en hangt er op GN2935 (ca. 1910), GN44447,
+GN8177 en GN8178 (ca. 1930). De voorstelling is op geen foto te lezen. Het model toont een verweerd vlak zonder figuur.
+
+**Toets.** Modellijnen over 3205, 3203, F65726 en GN8177; tekening, foto's en model op dezelfde schaal naast elkaar. Pasproef van
+het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 313.460 driehoeken (na #87: 302.791). Webversie 190.075 (was
+187.787): 2.288 erbij, budget 4.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De vensters (#49), speklagen (#60), het fries (#53) en de sierankers (#55) in de rest van de vleugel wijken zichtbaar af van
+  tekening en foto's. De plint van de vleugel is op GN8177 metselwerk met een lichte band; het model heeft hardsteen.
+- De goot van deze vleugel ligt op 3205 op ca. 7,35-7,49 m, op doorsnede GH op 7,72 m. Het model volgt GH (#43, #87).
+- Het standpunt GN8177 in `gebouw.toml` is niet aangepast: dat hoort bij geen van deze taken. Metingen rechts in beeld van
+  eerdere rondes steunen erop en moeten opnieuw bekeken worden.
+
+### #45 · Dak en schoorstenen van het zuidelijke hoekgebouw (Claude Code, 23-12-2026)
+
+Het dak is opnieuw gebouwd naar 959-3207, 3208, 3205 en 3204: twee lange dakvlakken van de goot tot de nok, een schild aan plein
+en perron dat halverwege ophoudt, en een nok die doorloopt tot tegen beide topgevels. De code (`hoekdak()`, `kraagschoorsteen()`)
+is ook voor het noordelijke hoekgebouw bedoeld; dat houdt tot #88 zijn oude dak.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Nok | 18,3 m | leien tot 18,0 m, loden afdekking tot 18,25 m | 3207, 3208; F33189 |
+| Lange dakvlakken | 47 graden, over de goot heen | 50 graden, achter een bakgoot | 3205, 3208 |
+| Dakhuis en dak | wangen van baksteen | nok en dakrand (15,9 m) lopen door; wangen van leien | 3207; F33189, 809779 |
+| Schoorsteen zuidkant | recht blok tot 19,5 m | stam, stenen kraag met punten, twee kanalen, top 18,9 m | 3207; GN8177, 809779 |
+| Schoorsteen op de nok | geen | aan de pleinkant, top 20,2 m | 3207; F33189, 809779 |
+| Dakkapellen | zes piramidedakjes, ook een grote aan de vleugelzijde | vijf met ingezwenkt spits; de grote alleen aan de zuidkant | 3204, 3205, 3207 |
+| Kam | zaagtanden | geen | F33189, F91745, GN8177 |
+
+**Nok 18,0 of 18,3 m?** Allebei: de leien eindigen op 18,0 m, de afdekking komt daar 0,25 m boven. Ronde 12 mat de bovenkant op GN8177.
+
+**Waar de foto voorgaat.** 3207 tekent een kam op de nok. Op F33189 (1935), F91745 en, op het noordelijke hoekgebouw, GN8177 is de
+nok glad, terwijl de kam op de vleugels daar wel te zien is. Het model volgt de foto's. De kam is er wel geweest: F65726 (1893-1894)
+toont hem over de hele nok. Hij is dus vóór 1935 weggehaald.
+
+**Groot dakraam, niet gebouwd.** F65726 toont aan de vleugelzijde ook een licht vlak van ca. 1,9 bij 2,1 m, waarschijnlijk een dakraam.
+Het staat op geen tekening. Op luchtfoto 161887 ligt dit dakvlak in de schaduw, dus voor het peiljaar is er geen bewijs.
+
+**Correctie op het issue.** De schoorsteen aan de zuidkant is 18,9 m hoog, niet 18,4-18,5 m. Op 3207 steekt hij 0,88 m boven de leien
+van de nok uit. De luchtfoto geeft ca. 19,2 m.
+
+**Twee fouten van eerder hersteld.** De gevel aan de vleugelzijde stond boven het vleugeldak dubbel. De gootlijsten van de vier
+gevels sloten op de hoeken niet aan; het te grote dak verborg dat.
+
+**Camera's.** HUA 809779 en F33189 zijn op dit hoekgebouw apart geijkt; de rest is meestal ca. 0,15 m en hoogstens ca. 0,3 m. De
+hoogten van de nok, de dakrand, de schoorsteen op de nok en zijn witte band komen op F33189 binnen 0,15 m op de tekening uit. Opzij
+staat die schoorsteen in de overlay ca. 0,2 m links van de foto; dat valt binnen de rest.
+
+**Toets.** Modellijnen over 3204, 3205, 3207, 3208, 809779 en F33189. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2
+bouwen. Station 316.409 driehoeken (na #44: 313.462). Webversie 190.744 (was 190.077): 667 erbij, budget 1.000. Het webmodel in
+`voorbeeld/` is niet opnieuw gebakken.
+
+**Gewijzigd buiten de bestanden van het issue.** `bouwlib/materialen.py`: donker verweerd lood voor de nokafdekking.
+
+**Wat nog niet klopt**
+- De topgevels staan in het model steiler en hoger tegen het dak dan op 3205 en F33189, met een te breed torentje
+  (A7.1, F5). Issue #54 is gesloten, dus hier is nog geen open taak voor.
+- Het leien dakje tussen de toren en dit dak ontbreekt (3204, 3205; #58).
+- De makelaar op de dakkapellen is 0,25 m te hoog en de kleine horen één paar krullen te hebben (F2, #51).
+- Het materiaal van de schoorsteenkop en van de lichte voet op de nok is een aanname (C).
+
+### #88 · Dak en schoorstenen van het noordelijke hoekgebouw (Claude Code, 23-12-2026)
+
+Het noordelijke hoekgebouw heeft nu hetzelfde dak als het zuidelijke (#45), met zijn eigen dakkapellen, dakramen en schoorstenen.
+De oude dakcode van de hoekgebouwen is weg; beide gebruiken `hoekdak()` en `kraagschoorsteen()`.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Nok en dakvlakken | 18,3 m, 47 graden | leien tot 18,0 m, lood tot 18,25 m, 50 graden, bakgoot | 3207, 3208, 3205 |
+| Dakkapellen torenkant | een grote, piramidedakje | een grote, ingezwenkt spits | 3207, 3204 |
+| Dakkapellen vleugelzijde | een grote | een grote en twee kleine | 3208, 3204; 809779, GN8177 |
+| Dakramen vleugelzijde | geen | twee, weerszijden van de hoge schoorsteen | 809779, GN8177 |
+| Schoorsteen op de nok | recht blok op x 52,5 m | vier kanalen, x 49,45 m, top 19,9 m | 3207, 3208; 809779, GN8177 |
+| Hoge schoorsteen vleugelkant | geen | gelijk aan die aan de zuidkant, top 18,9 m | F65726, GN8177, 809779 |
+| Kam | zaagtanden | geen | GN8177, 809779 |
+
+**Waar de foto voorgaat.** 3208 tekent aan de vleugelzijde de grote dakkapel op 7,45 m diepte en de kleine op 5,1 en 9,8 m. De
+foto's geven 8,0, 5,0 en 10,7 m. De nokschoorsteen staat er 0,85 m verder naar het perron dan getekend. Een controle zonder
+camera zegt hetzelfde: op 809779 is de afstand tussen de twee kleine dakkapellen, gemeten langs de goot, ca. 5,8 m; de tekening heeft 4,7 m.
+
+**De hoge schoorsteen is niet later bijgebouwd.** Het dossier vermoedde dat. Hij staat al op F65726 (1893-1894), al tekent geen
+gevelblad hem.
+
+**Camera's.** GN8177, F65726 en 809779 zijn samen vereffend met onbekende dakpunten, zodat geen plaats vooraf is aangenomen. De
+plaats van de hoge schoorsteen is ca. 0,15 m nauwkeurig, die van de dakkapellen en de nokschoorsteen 0,2 tot 0,3 m.
+
+**Toets.** Modellijnen over 3204, 3205, 3207, 3208, GN8177, 809779 en F65726. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station
+319.423 driehoeken (na #45: 316.409). Webversie 191.736 (was 190.744): 992 erbij, budget 1.000. Het webmodel in `voorbeeld/` is
+niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Op F65726 staan de makelaars van de twee zichtbare dakkapellen ca. 0,3 m verder naar het dak toe dan in het model. Op GN8177 en
+  3205 is dat niet zo; het model volgt de tekening.
+- 3205 tekent aan de torenkant een kleine dakkapel; 3207 en 3204 niet. Op luchtfoto 161887 ligt dit vlak in de schaduw en is alleen
+  een lichte raamstijl te zien, op de plek van de grote.
+- De topgevels en hun torentjes wijken nog af (F5, zie #45). Het dakje tussen toren en dak ontbreekt (#59).
+- Het aantal roeden in de dakramen en het materiaal van de voet op de nok zijn aannames (C).
+
+### #46 · Zuidelijke eindgevel, voorgevel van het hoekgebouw en keldertrap (Claude Code, 23-12-2026)
+
+De eindgevel van het zuidelijke hoekgebouw volgt nu 959-3207. Omdat velden, banden en lisenen om de hoek doorlopen, is de voorgevel van het
+hoekgebouw op dezelfde manier opgebouwd (959-3205). De keldertrap met hek en de twee lichtkokers zijn nieuw.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Vensterassen eindgevel | 3,2 / 7,7 / 12,3 m | 2,87 / 7,43 / 12,0 m | 3207 |
+| Vlak van de gevels | een vlak met hoekblokken | lisenen met velden, 0,13 m diep (eindgevel) en 0,12-0,24 m (voorgevel) | 3203, 3205, 3207 |
+| Lijst tussen de bouwlagen | 6,05 m | 6,26 m | 3205, 3207 |
+| Speklagen | elke 0,5 m een laag | tien lagen op de getekende hoogten | 3205, 3207 |
+| Vensters | 1,6 m breed op beide lagen | beneden 1,85 m, boven 1,67 m breed, met blokken bij aanzet en dorpel | 3205, 3207 |
+| Middenvak voorgevel | gelijk aan de andere vakken | vensters in een sponning onder een eigen boog | 3205 |
+| Plint | hardsteen | metselwerk onder een lichte waterslag, met lichte schouderblokken | F33189, F65726 |
+| Kelderlichten | geen | twee in lichtkokers (eindgevel), vier kleine (voorgevel) | 3203, 3205, 3207; 809779 |
+| Regenpijpen | geen | een aan de eindgevel, twee aan de voorgevel | 3205, 3207; 809779 |
+| Keldertrap | geen | negen optreden, bordes, dubbele deur, hek | 3202, 3203, 3205, 3207; F33189 |
+
+**Geen pinakels op de hoeken.** Dossier en issue noemen hoekpijlers die boven de goot doorlopen tot pinakels. Op 3207 zijn dat de topgevels aan
+plein en perron, van opzij gezien. Ze staan precies in het vlak van die gevels, en 809779 toont op de hoeken niets. Ze zijn niet gebouwd.
+
+**De keldertrap was er in het peiljaar nog.** Op 809779 is het open trapgat te zien. Op F33189 (1935) staan links van het tramhuisje spijlen op
+regelmatige afstand; de afstand komt overeen met de 0,2 m van 3205.
+
+**De plint is metselwerk.** Het model had overal een hardstenen plint. Op F33189 (1935) heeft de plint van dit hoekgebouw dezelfde grijswaarde
+als de baksteen (71-76 tegen 79-82), terwijl de waterslag en de schouderblokken op de lisenen licht zijn (155). Op F65726 zijn bij de rechtervleugel
+de lagen in de plint te zien. Eén tegenaanwijzing: op 809779 is de plint van de eindgevel, in de zon, iets lichter dan de
+baksteen (184-209 tegen 174-180); aan de voorgevel loopt het uiteen (90-156 tegen 124-146). Hier aangepast (B); de andere bouwdelen hebben nog hardsteen (WA18, #60).
+
+**De gevelbladen zijn in 1926 bijgewerkt.** Rechtsonder staat op 3207 "Bijgewerkt H.M. 10/9 '26" en op 3206 "8/9 '26"; op 3205 staat dezelfde
+regel, met het jaar buiten het blad. Ze geven dus niet alleen het ontwerp van 1893. Dat weegt mee bij beslispunt 0.1.3 en 0.1.5, waar 3205 meer
+deuren heeft dan de plattegronden.
+
+**Extra: zwarte blokjes in alle vensters.** In `geo._opening` lagen middenstijl en regels in hetzelfde vlak. Op elke kruising gaf dat in Cycles
+een zwart vierkantje, in het hele station. De stijl ligt nu 2 mm en de regels 4 mm terug.
+
+**Toets.** Modellijnen over 3207 en 3205: lisenen, velden, banden, vensteropeningen, kalven, blokken, boogstenen, regenpijpen, kelderlichten,
+lichtkokers, trapdeur en hek liggen op lijndikte. Op F33189 liggen de banden, de waterslag en de vensters binnen 5 tot 10 cm van de tekening. De
+bouw is ook gecontroleerd op vlakken die met hun achterkant naar buiten staan (dan zijn ze in het webmodel onzichtbaar): geen.
+Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 325.404 driehoeken (na #88: 319.423). Webversie 194.603 (was
+191.736): 2.867 erbij, budget 4.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Boogjesfries (F4, #53), sierankers (F6), kozijnvorm, borstwering en druiplijst (F1, #49), maaswerk in het middelste venster van de verdieping
+  (A7.3, #50) en de topgevels (F5).
+- F33189, F91745 en 809779 tonen rechthoekige lichte kozijnen onder een dicht boogveld; het model heeft glas tot in de boog (#49).
+- De grond ligt op de tekeningen en op 809779 bij dit hoekgebouw ca. 0,2 m lager dan het trottoir in het model (WA17). Niet aangepast.
+- F33189 toont in 1935 zonneschermen boven de verdiepingsvensters. Niet gebouwd.
+
+### #89 · Noordelijke eindgevel en voorgevel van het noordelijke hoekgebouw (Claude Code, 23-12-2026)
+
+De noordelijke eindgevel volgt nu 959-3207, met de plaatsen uit 959-3203 en 959-3208. De voorgevel van het noordelijke hoekgebouw heeft dezelfde
+opbouw gekregen als die van het zuidelijke (959-3205), omdat velden, banden en lisenen om de hoek doorlopen.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Assen achter de voorgevel | 1,9 / 8,2 / 12,5 m | 2,04 / 8,67 / 12,62 m | 3203, 3208 |
+| Ingang van de woning | deur van 1,5 m met glas en een bovenlicht | dichte paneeldeur met drie lichten erboven, samen in één sponning, met sluitsteen en twee treden | 3207 |
+| Dubbele deur | als de andere deur | twee bladen met panelen, drie lichten erboven, helling ervoor | 3207 |
+| Verdieping boven de dubbele deur | een gewoon venster | drie lichten, daaronder twee kleine vensters in nissen | 3207, 3208 |
+| Venster aan de perronkant | geboorte 4,95 m | geboorte 5,24 m, met blokken bij aanzet en dorpel | 3207 |
+| Vlak van de gevels, banden, lijst, plint | vlak met hoekblokken, elke 0,5 m een laag, plint van hardsteen | lisenen met velden, tien banden, lijst op 6,26 m, plint van metselwerk (als #46) | 3205, 3207 |
+| Regenpijpen | geen | twee aan de eindgevel | 3207 |
+| Kelderlichten voorgevel | geen | drie met een ruitrooster | 3205 |
+
+**3207 tekent deze gevel te smal.** De noordelijke eindgevel is op het blad horizontaal ongeveer 4% smaller dan op de plattegronden; de hoogten
+kloppen wel. De plattegronden 3203 en 3208 zijn het onderling eens en passen ook bij de zuidelijke eindgevel. In de overlay is het blad daarom
+horizontaal op 77,6 px/m gelezen en verticaal op 80,6 (WA19).
+
+**Beschrijving verbeterd.** Dossier en issue noemden op de verdieping "twee lagen van drie lichten". De onderste laag bestaat uit twee kleine
+vensters, elk in een eigen nis. Op 3208 liggen daarachter de kast en het privaat van de woning. De hoekpinakels uit het dossier zijn ook hier de
+topgevels van opzij gezien (zie #46).
+
+**Helling tegenover stoep.** 3207 (bijgewerkt in 1926) tekent voor de dubbele deur een helling, 3203 een rechthoekige stoep. Het jongste blad gaat
+voor. Hoe ver de helling naar voren loopt (1,2 m) en de keien zijn een aanname (C).
+
+**Eerste foto van deze kant.** Luchtfoto HUA 161887 (KLM 15840) kijkt vanaf de noordoostkant. De eindgevel ligt in de schaduw: deuren en vensters zijn niet
+te herkennen. De hoek, de goot en de plaats van de toren zijn wel te controleren.
+
+**Toets.** Modellijnen over 3207 en 3205: lisenen, velden, sponningen, deuren, lichten, nissen, blokken, boogstenen en regenpijpen liggen op
+lijndikte; de banden liggen bij de eindgevel tot 0,07 m hoger dan op 3207, gelijk met de voorgevel. Op F65726 vallen banden en vensters van de voorgevel op hun plaats.
+Geen vlakken die met hun achterkant naar buiten staan. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Station 329.903 driehoeken (na #46: 325.404). Webversie 198.288 (was 194.603): 3.685 erbij,
+budget 4.000. De richtlijn voor het hele station is 200.000; er is dus nog 1.712 over. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Daarna hersteld: zwarte strepen op de hoeken.** De zijkant van de hoekliseen lag op 0,12 m breedte precies in het vlak van de zijmuur naar de vleugel,
+bij beide hoekgebouwen (x -47,60 en 44,30). Twee vlakken op dezelfde plek geven in de render een zwarte streep. De dubbele zijkant is weg. Hetzelfde
+is gedaan op de hoek met de perrongevel, in de bak van de keldertrap en bij de opstap van de twee deuren. Alle vlakken van het station zijn hierop
+nagelopen; op de hoekgebouwen blijven alleen randjes over bovenop de topgevels en in een schoorsteenpot.
+
+**Wat nog niet klopt**
+- De trapuitbouw en de vorm van de noordtoren (A8.2, #59). De liseen erachter is al gebouwd.
+- Boogjesfries (F4, #53), sierankers (F6), kozijnvorm, borstwering en vlechtwerk in het boogveld (F1, #49), maaswerk in het middelste venster (A7.3,
+  #50) en de topgevels (F5).
+- De grond loopt op 3207 langs deze gevel ca. 0,3 m op naar het perron. In het model is het trottoir hier vlak.
+
+### #57 · Traptoren naast de middenbouw (Claude Code, 23-12-2026)
+
+De toren was rond, had twee rijen spleetramen en een paal met een plat vlak als windvaan. Hij volgt nu 959-3205 (voorgevel), 959-3203 en 959-3210
+(plattegrond) en 959-3204 (doorsnede op klokhoogte), getoetst op vier foto's: RAN F65727, F65726, GN8178 en GN8177.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Plattegrond | rond, 2,30 m, hart op x 16,2 | achtkant, 2,54 m over de vlakken, hart op x 15,9 en y 0,52 | 3203, 3204, 3210 |
+| Speklagen | om de 0,56 m | dertien lagen op de getekende hoogte, gelijk met de middenbouw | 3205 |
+| Trapvensters | twee rijen spleetramen | zes, verspringend met de trap, met blokken en sluitsteen | 3205, 3210, F65726 |
+| Plint | geen | metselwerk met een schuine waterslag | 3205, 3210 |
+| Rand onder de klokverdieping | tandlijst | drie blinde boogjes per vlak op zuiltjes | 3205, F65727 |
+| Klokverdieping | dicht, met spleetramen | open in de vier rechte vlakken, een dichte nis in de vier schuine | 3204, vier foto's |
+| Dakje naar de middenbouw | geen | leien dakje vanaf het noordwestvlak | 3204, 3205, GN8177 |
+| Bekroning | paal met een plat vlak, bol en krans | loden hals met ringen, haken, bol, krans, windvaan met pijl, lelie | 3205, 3206, F65727 |
+
+**Achtkant (beslispunt 0.1.2).** De drie plattegronden, de voorgevel en alle foto's laten een achtkant zien. Zo is hij gebouwd, als voorstel; de keuze is
+aan de eigenaar.
+
+**Bijgestuurd naar de foto's.** De schacht staat op de foto's precies als op 3205 (rest 0,04 m). Daarboven is anders gebouwd dan getekend:
+- De klokverdieping en de dakvoet zitten 0,1 tot 0,15 m hoger. Alle vier de foto's geven dezelfde maat.
+- Het bovenste zuidoostvenster zit een speklaag hoger.
+- De boogjes van de galerij zijn rond; 3205 tekent ze spits.
+- De schuine vlakken van de klokverdieping zijn dicht (WA20). 3204 tekent dat ook zo.
+- De bekroning is ongeveer een derde kleiner. Bol, krans en vaan zitten 0,3 tot 0,4 m lager dan getekend. De top zit 1,0 m lager, op 29,4 m; het
+  model had 29,0 m.
+
+**3205 tekent de toren smaller** (schacht ca. 2,35 m) dan de plattegronden en F65727 (2,54 m). De plattegronden gaan voor.
+
+**Aannames (C).** Het snijwerk in de vaan is op geen bron te lezen; er staan twee krullen als plaatsvervanger. Verder: vloer en plafond van de klokverdieping,
+de diepte van de dichte nissen en de aansluiting van het pannendakje achter de toren. De vaan staat in de richting van GN8177.
+
+**Toets.** Modellijnen over 3205: banden, vensters, plint en voet van de galerij liggen op lijndikte; de klokverdieping ligt 0,1 tot 0,15 m hoger en de
+bekroning lager, zoals hierboven. Naast GN8177 en F65727 komen opbouw, lagen, vensters, doorkijk en silhouet overeen. Pasproef van het interieur
+geslaagd. Detailniveau 0, 1 en 2 bouwen. Webversie van de toren 3.144 driehoeken (budget 12.000 zonder spits); station 341.472, webversie 198.226
+(na #89: 198.288). Op detail 2 telt de toren 14.775 driehoeken. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Ook gewijzigd.** De luifel stopt bij de hoekpenant (`x_rechts_m` 14,95), anders stak hij in de toren. Baksteen op schuine vlakken had geen
+stootvoegen (`materialen.py`). De daken van de dakkapelletjes op alle drie de spitsen stonden achterstevoren en waren in de webversie onzichtbaar
+(`spits.py`). De pasproef rekent de toren pas mee boven het plafond van de hal, want daaronder heeft hij in de middenbouw geen vlakken.
+
+**Wat nog niet klopt**
+- De dakkapelletjes hebben op F65727 een breder, klokvormig dak met een knop halverwege de makelaar. De rand onder de spits is op alle foto's donker, in
+  het model licht zink (F7).
+- Fries en goot van de middenbouw (F4, #53), en de regenpijp met vergaarbak en de getrapte hoekpenant naast de toren.
+- De nok van de middenbouw ligt op de foto's 0,2 tot 0,3 m hoger dan in het model.
+
+### #58 · Zuidtoren met de ingang van de woning (Claude Code, 23-12-2026)
+
+De toren was rond vanaf de grond, met een tandlijst en spleetramen. Hij volgt nu 959-3205 (voorgevel), 959-3206 (perronkant), 959-3203 (begane grond),
+959-3208 (verdieping) en 959-3204 (doorsnede op klokhoogte), getoetst op RAN F65722 en GN2935. Dat zijn twee foto's waarop hij helemaal te zien is.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Plattegrond | rond, 3,0 m | beneden een vierkant blok, op de verdieping een achtkant van 3,28 m, daarboven rond, 3,08 m | 3203, 3208, 3204 |
+| Voorkant | ca. 0,35 m rond uitstekend | vlak blok van 2,94 m breed, tot de lijst op 6,44 m | 3203, 3205 |
+| Ingang van de woning | geen | getrapte rondboog met paneeldeur, gehengen en vier treden | 3205, 3203 |
+| Drielicht | geen | drie lichten met gemetselde kolommetjes in een nis | 3205, F65722, GN2935 |
+| Hoeken | geen | schuine afzaten, met een pinakel op de rechterhoek | 3205, 3208, F65722 |
+| Achtkant naar rond | tandlijst op 14,2 tot 14,7 m | schuinte waar de cilinder boogvormig doorheen steekt, met knoppen op de ribben, 10,83 tot 11,95 m | 3205, 3206, F65722 |
+| Vensters | spleetramen | een hoog venster in de achtkant; op de klokverdieping vier open vensters en vier nissen | 3205, 3204, F65722 |
+| Fries en gootlijst | geen | kruisen met een rond gat, blokjes ertussen en een houten lijst met tandjes | 3205, 3206, F65722 |
+| Dakje naar het hoekgebouw | geen | leien dakje | 3204, 3205, 3206 |
+| Spits | dakvoet 16,0 m, zijkanten naar 24,5 m | dakvoet 15,86 m, zijkanten naar 23,7 m, ronde donkere rand | F65722, GN2935, F33189 |
+| Bekroning | bol en krans naar 3205 | een derde kleiner, met een geringde loden hals | F65722, GN2935 |
+
+**Rond of achtkant (beslispunt 0.1.2).** Beide, en onderin geen van beide: 3203 snijdt het vierkante blok, 3208 de achtkant en 3204 de ronde klokverdieping. De
+voorgevel en de foto's laten alle drie zien. De boogjes op 11 tot 12 m op 3205 zijn geen fries, maar de lijn waar de cilinder door de schuinte steekt.
+
+**Bijgestuurd naar de foto's (WA22).** Tot en met de klokverdieping staat de toren op de foto's zoals op 3205. Daarboven is hij anders gebouwd:
+- De leien houden op bij 15,86 m; het breedste punt van de rand ligt op ca. 15,75 m en is 3,52 m breed. 3205 tekent 15,95 m en 3,68 m.
+- De zijkanten lopen op F65722 en GN2935 naar 23,6 tot 23,75 m (3205: 24,5 m). F33189 laat in 1935 hetzelfde zien. Het profiel past op 2 cm op de
+  gemeten punten van beide foto's.
+- De bol zit op ca. 24,4 m. De foto's lopen hier uiteen: F65722 24,1, F33189 24,35, GN2935 24,45 en F33007 24,65 m. Onder de bol zit een loden hals met ringen.
+- Op geen foto zijn dakkapelletjes te zien; op 3205 ook niet. Het taps toelopende vlakje dat 3205 bij de punt tussen de haken tekent, stond in het model
+  als luikje. Op F65722 zit daar een donker vlekje. Dat past bij de voorste van de vier haken, van voren gezien (B); zo is het nu gebouwd.
+
+Lager zijn er twee verschillen met 3205. De bogen boven de nis en de deur zijn van baksteen met lichte blokken, niet van natuursteen. En het middelste licht
+boven de ingang loopt door tot tegen de boog van de nis (5,71 m in plaats van 5,50 m).
+
+**Aannames (C).** Twee staande roeden per licht van het drielicht. De binnenkant van de klokverdieping, te zien door de open vensters.
+
+**Toets.** Modellijnen over 3205: alles onder de dakvoet ligt op lijndikte. Op 3206 ligt de toren gelijk als je het zuideinde van dat blad 0,3 m
+verschuift; die afwijking zit in het hele zuideinde van het blad. Naast F65722 en GN2935 komen opbouw, vensters, banden, pinakel, dakrand en silhouet
+overeen. De bol zit op F65722 0,3 m lager dan in het model (zie hierboven). Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Webversie
+van de toren 4.420 driehoeken met spits (budget 12.000 zonder); station 353.578, webversie 199.573 (na #57: 341.456 en 198.210). Het webmodel in
+`voorbeeld/` is niet opnieuw gebakken.
+
+**Ook gewijzigd.** `station.py`: de gevel van de linkervleugel begint pas rechts van het blok (`gevel_x_links_m`), en de strook zijmuur van het hoekgebouw
+heeft daar geen plint. `noordtoren.py` neemt dezelfde argumenten aan. `spits.py`: profiel en rand van deze spits; de oude bekroning is eruit.
+`traptoren.py`: `bekroning()` kan ook rond en zonder windvaan. De traptoren zelf is gelijk gebleven.
+
+**Kruiscontrole van #57.** F65722, GN14963B en GN2935 geven de krans van de traptoren op ca. 26,1 m en de bol op ca. 25,0 m; F65727 en GN8177 geven 26,34
+en 25,2 m. Het model houdt de laatste aan. De hoogte van die bekroning staat dus vast op ongeveer 0,2 m.
+
+**Wat nog niet klopt**
+- De grond lag bij de bouw ca. 0,2 m lager dan het trottoir in het model (WA17); er zat nog een trede onder.
+- De plint volgt die van het hoekgebouw (3207) en ligt 0,05 tot 0,1 m hoger dan op 3205 en F65722.
+- De speklagen van de linkervleugel staan in het model om de 0,5 m. Op 3205 en de foto's lopen ze op dezelfde hoogte door als op de toren.
+- De nok van de linkervleugel ligt ca. 0,45 m hoger dan op 3205 en 3206. Dat is een eerdere keuze.
+- Rechts van het blok ontbreekt de regenpijp van de vleugel. Het boogjesfries (F4, #53) en de sierankers (F6) naast de toren ontbreken ook nog.
+- De bekroning en de lichte zinken rand van de noordtoren volgen nog de tekening (A8.2, #59).
+
+### #49 · Vensters van de vleugels en de hoekgebouwen (Claude Code, 23-12-2026)
+
+De vensters van beide vleugels, beide hoekgebouwen en de eindgevels komen nu uit één gedeelde bouwsteen (`bouwlib/vensters.py`) met maten per
+type in `gebouw.toml`. De voorgevels van de vleugels hebben dezelfde opbouw gekregen als die van de hoekgebouwen (#46, #89), omdat vensters,
+velden en banden niet los van elkaar te plaatsen zijn.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Hoogte vleugelvensters | dorpel 1,35 m, geboorte 4,95 m, kruin 5,45 m | kozijn 1,65-5,41 m, geboorte 5,83 m, kruin 6,19 m | 3205, 3209 |
+| Boog | glas tot in de boog, losse blokken met open voegen | dicht boogveld in siermetselwerk; donkere rollaag met drie lichte blokken en aanzetstenen | 3205, 3209, F65726 |
+| Kozijn | twee kalven (vleugels), één kleur | één middenstijl en één kalf; licht kozijn, donkerder ramen | 3205, GN8177 |
+| Dagkant | recht | geprofileerd, in twee tot vijf stappen | 3205, 3203, 3209 |
+| Onder het venster | vlakke dorpel | schuine borstwering in vier donkere lagen, lichte blokken ernaast | 3205, F65726 |
+| Vlak van de vleugels | vlak | lisenen met velden 0,12 m terug, waterslag, plint van metselwerk | 3205, 3203 |
+| Speklagen vleugels | om de 0,5 m | vijf, op de getekende hoogten | 3205, F65726 |
+| Kelderlichten vleugels | geen | onder elk venster, met ruitrooster | 3205 |
+| Deur as 9 | glazen deur | dubbele paneeldeur met glas, lichte tussendorpel, bovenlicht, vijf treden | 3205, GN8177 |
+| Hoekgebouwen | trottoir en gevel op hetzelfde peil als de vleugels | 0,20 m hoger (`peil_m`) | 3205, 3207, F65726, GN8177 |
+| Zonneschermen | links 3, rechts 2 | links 4 open, rechts 5 opgetrokken, zuidelijk hoekgebouw 3 open | F33007, F33035, GN8177, F33189 |
+
+**De hoekgebouwen lagen 0,20 m te laag.** Dat verklaart WA17: niet het trottoir lag te hoog, maar het gebouw te laag. Gevel, dak, schoorstenen
+en hoektorens van beide hoekgebouwen zijn als geheel omhoog gegaan. De ijkpunten zijn mee aangepast.
+
+**Het boogveld is metselwerk, geen glas.** Doorsnede GH (3209) tekent het dicht, en op F65726 zijn de patronen te lezen: ruit, schuin, keper,
+blokken en staand. Links zijn op GN8178 de assen 8 (blokken) en 9 (ruit) te lezen (B); van de andere assen en van het zuidelijke hoekgebouw is
+geen foto leesbaar, daar zijn de patronen van rechts gebruikt (C).
+
+**Nagekeken bij #53.** De liseen tussen de assen 8 en 9 van de linkervleugel stond 0,41 m te ver naar rechts: hij hoort op x -18,60 tot -18,18
+(3205). De buitenste lisenen van die vleugel lopen tot -44,33 en vanaf -15,62.
+
+**Bijgestuurd op de foto.** 3205 tekent de vensters op de assen 5, 6 en 7 rechts 0,1-0,2 m uit het stramien. Plattegrond 3203, F65726 en
+GN8177 volgen het stramien; dat is aangehouden. Het noordelijke hoekgebouw staat op 3205 verticaal 0,9% opgerekt; de overlay is daarop gelezen.
+
+**Hersteld onderweg.** Een kier van 0,12 m tussen de zijmuur van de hoekgebouwen en de vleugels, en een gat in de muur achter de torens.
+
+**Lichte bouw voor de webversie.** `bouw.py` bouwde beide vleugels en hoekgebouwen in de webversie op vol detail. Ze staan nu in de lijst
+`lichte_delen`; anders was de webversie op 242.649 driehoeken gekomen.
+
+**Toets.** Modellijnen over 3205 (vleugels, risaliet, deur, hoekgebouwen beneden en boven) en 3207 (eindgevels, ingangen): binnen 0,03-0,05 m.
+Modellijnen over F65726, GN8177 en F33189: vensters, kalven, banden, blokken en zonneschermen vallen op hun plaats. GN8177 staat als geheel
+ca. 0,14 m verschoven door de camerastand. Pasproef van het interieur gelijk aan daarvoor (79 vlakken). Geen vlakken achterstevoren. Detail 0, 1
+en 2 bouwen. Station 347.551 driehoeken (na #89: 329.903). Webversie 200.605 (was 198.288). Per venster ca. 590, web ca. 250; budget 1.500.
+Een proefbak van het webmodel op lage kwaliteit slaagt. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Boogjesfries (F4, #53) en sierankers (F6, #55). De oude kroonlijst staat er nog en ligt op de foto's te hoog en te ver naar voren.
+- Maaswerk in het middelste venster van de verdieping (A7.3, #50), de topgevels en de torens (#58, #59).
+- De webversie zit nog rond de richtlijn van 200.000 driehoeken.
+- De regenpijpbakken zijn rond; 3205 tekent ze hoekig.
+
+### #53 · Boogjesfries onder de goot (Claude Code, 23-12-2026)
+
+Onder alle goten van middenbouw, risaliet, vleugels, hoekgebouwen en perrongevel zit nu het fries van de tekening, in plaats van rechthoekige
+blokjes met een steek van 0,42 m. Het is één bouwsteen (`bouwlib/fries.py`). De vorm staat in `[boogjesfries]` in `gebouw.toml`, de hoogten en
+aantallen staan bij elk bouwdeel onder `fries`.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Fries | rechthoekige blokjes van natuursteen voor de muur | spitse nissen van 0,12 m diep tussen de lisenen, met dammen die op een kraagje teruglopen en twee schuine stenen boven elke nis | 3205, 3209, F65727 |
+| Boven de nissen | vlakke band | laag met koppen om en om, holle lijst van staande stenen | 3209, F65727, F65728 |
+| Goot | gladde kast | met een ronde rand; op middenbouw en vleugels bekleed met twee rijen zeshoekige leien | 3209, F65727, GN8177, GN8178 |
+| Dossier: bovenkant goot vleugels | 7,25 m | 7,72 m, nissen vanaf 6,67 m (de goot stond in het model al goed) | 3205, 3209 |
+| Uitsteek van de goot | overal 0,30 m | middenbouw en hoekgebouwen 0,28 m (later 0,21 m, zie de aanvulling), risaliet 0,31 m, vleugels 0,16 m, perron 0,12 m | 3205, 3206, 3209 |
+| Lisenen middenbouw bovenaan | 0,05 m uitstekend | 0,12 m, gelijk met de nissen | F65727 |
+| Perrongevel | tandlijst langs de vleugels | fries over de volle lengte in 34 vakken, nissen vanaf 6,49 m, met de lisenen ertussen | 3206, F65728, F45949 |
+| Bogen van de perrongevel | bijna halfrond, kruin 6,40 m | segmentboog, kruin 5,92 m: anders steken ze door het fries | F65728, F45949 |
+| Band onder het fries van de vleugels | geen | lichte band, bovenkant 6,66 m | 3205, F65726 |
+
+**Alles is baksteen.** De open vraag uit het dossier is beantwoord: op F65727 en F65728 lopen lagen en voegen door in nissen, dammen en holle
+lijst. De "druppels" op 3205 zijn de kraagjes onder de dammen, met hun schaduw.
+
+**Bijgestuurd op de foto.**
+- Noordelijk hoekgebouw, voorgevel: zes nissen per vak (F65726); 3205 tekent er zeven.
+- Bovenkant goot van de middenbouw: 13,20 m (3209 en F65727); 3205 tekent 13,26 m.
+- Perrongevel: het fries zit 0,31 m lager dan op 3206 en heeft negen nissen per travee in plaats van acht. F65728 en F45949 zijn met de camera's
+  van de perronkap (#28 tot #36) rechtgezet op het gevelvlak. Ze geven dezelfde hoogten op 0,02 m, en de lagen baksteen op de foto bevestigen
+  de schaal. Op de hoogte van 3206 zou het fries 0,27 m in de goot van de kap steken (959-3221). Er is daar ook geen goot aan de muur: boven het
+  holle profiel ligt een laag strekken.
+- In beide zijkanten van het risaliet zit vlak boven de goot van de middenbouw een losse, smalle opening met spitse kop (F65727). GH tekent hem
+  niet. Vermoedelijk loopt daar het water uit de killen door (C).
+
+**Aannames (C).** De nissen in de zijgevels van de hoekgebouwen aan de kant van de vleugels: geen blad tekent ze. Aan het perron laten
+de foto's x -42 tot 45 zien; bij de hoekgebouwen is dezelfde steek aangehouden.
+
+**Perrongevel, alleen het fries.** De lisenen zijn doorgetrokken tot de plint, omdat het fries erop rust. Consoles, regenpijpen en de rest van
+de benedenzone horen bij A9.1 (#47).
+
+**Lichte bouw voor de webversie.** De perrongevel staat nu ook in `lichte_delen` in `bouw.py`. In de webversie heeft een nis een driehoekige
+kop en vallen kraagjes, voegen en losse leien weg.
+
+**Toets.** Modellijnen over 3205 (vleugels, middenbouw, hoekgebouwen), 3206 (perrongevel: plaats van de vakken), 3207 (eindgevels) en 3209 (GH): nissen, koppen,
+holle lijst en goot liggen op de getekende lijnen, bij vleugels en eindgevels op lijndikte. Bij de middenbouw liggen de nissen tot
+0,17 m naast 3205, omdat de penanten daar de plattegrond (3210) volgen; F65727 bevestigt die plaats. Over F65727, F65726, GN8177, F33189
+en F45949 gelegd vallen de nissen op hun plaats. Geen vlakken achterstevoren. Detail 0, 1 en 2 bouwen. De torens uit #160 en #164 zitten in deze tak; het fries sluit erop
+aan. Station 516.428 driehoeken, waarvan ongeveer 150.000 voor het fries met zijn losse stenen en leien. Webversie 208.176. Het fries zelf is daar
+37 driehoeken per meter; budget 40. Ook getoetst in een proefbouw met de 39 open pull requests samen (23-12-2026, zonder #168), onder de kap uit #163.
+Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De webversie zit 8.176 driehoeken boven de richtlijn van 200.000. De proefbouw met alle open pull requests komt op 421.725, waarvan 214.130 in
+  de perronzijde met de kappen, sporen en hekken.
+- De traveeën aan het perron zijn op de foto's en op 959-3217 3,33 m, in het model 3,29 m. In de zuidvleugel ligt het fries daardoor in de lengte
+  tot 0,5 m naast F65728 (A9.1, #47).
+- Sierankers op de lisenen (F6, #55).
+
+### #55 · Sierankers (Claude Code, 23-12-2026)
+
+Op de lisenen zitten nu de smeedijzeren ankers van de tekening: 41 krulankers aan het plein, op de eindgevels en boven de perronkap, en 16
+lierankers aan het perron. De vorm staat in `bouwlib/sierankers.py`, de maten in `[sieranker]` en de plaatsen bij elk bouwdeel onder `sierankers`.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Vleugels aan het plein | geen; alleen twee eenvoudige ankers bij de postingang | op zes lisenen per vleugel en twee op het risaliet | 3205, F65726, GN8177 |
+| Hoekgebouwen, voorgevel | geen | acht per gebouw, op twee hoogten | 3205, F65726 |
+| Eindgevels | geen | zuid vier, noord een | 3207 |
+| Perron, onder de kap | geen | zestien lierankers | 3206, F65728, F45949 |
+| Hoekgebouwen boven de perronkap | geen | twee per gebouw | 3206 |
+
+**Twee vormen.** Het dossier ging uit van een vorm. 3206 tekent aan het perron een ander anker, en F65728 en F45949 laten het van dichtbij
+zien: een lier met spaken, haken onderaan, een ring en een punt die naar voren omkrult.
+
+**Bijgestuurd op de foto.**
+- Maat: 1,12 m hoog aan het plein (F65726) en 1,15 m aan het perron (F45949). De bladen tekenen 1,32 en 1,45 m.
+- Hoogte aan de vleugels: midden op 6,22 m (F65726, GN8177), 3205 tekent 6,11 m. Op het risaliet 6,09 m.
+- De punt van het perronanker steekt 0,1 m naar voren en lijkt op de foto daardoor hoger dan hij is. Met de punt in het model klopt de overlay.
+
+**Aannames (C).** De lijn van de krullen in de lier, de dikte van het ijzer, de afstand tot de muur en de kleur.
+
+**Toets.** Modellijnen over 3205, 3206, 3207, F65726, F65728 en F45949. Aan het perron vallen punt, voluten, haken en voet op F45949 binnen
+ongeveer 0,01 m. Geen vlakken achterstevoren. Detail 0, 1 en 2 bouwen. De noordtoren (#170) zit in deze tak. Station 588.563 driehoeken, waarvan
+ongeveer 63.000 voor de ankers. Webversie 213.344 (was 208.176): de ankers kosten 4.678, dat is 86 per krulanker en 72 per lieranker; budget 300.
+Ook getoetst in een proefbouw met de 42 open pull requests samen (23-12-2026). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- F65728 ligt in de lengte tot 0,5 m naast het model, door de traveemaat aan het perron (A9.1, #47).
+- De webversie zit 13.344 driehoeken boven de richtlijn van 200.000. De proefbouw met alle open pull requests komt op 426.893.
+
+### #59 · Noordtoren op de trapuitbouw (Claude Code, 23-12-2026)
+
+De toren was rond vanaf de grond, met een tandlijst en spleetramen, en 1,3 m te hoog aan de dakvoet. Hij volgt nu 959-3207 (eindgevel), 959-3205 (voorgevel),
+959-3206 (perronkant), 959-3203 (begane grond), 959-3208 (doorsnede NO) en 959-3204 (kapplan). Alleen RAN F65726 (1893-1894) laat hem helemaal zien. Met een
+camera die op de speklagen van deze toren is geijkt, is die foto op 2 tot 3 cm te meten.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Plaats | x 54,3, y 5,5 | x 54,52, y 5,69 | 3203, 3207, 3208, F65726 |
+| Beneden | rond, 3,1 m | vierkante uitbouw van 3,34 m breed, 1,38 m uit de gevel, tot 6,44 m | 3203, 3207 |
+| Vensters uitbouw | spleetramen | twee lichtspleten en twee smalle vensters | 3207, 3205, 3203, 3208 |
+| Hoeken | geen | gemetselde halve piramiden met een lichte knop | 3205, 3206, 3207, F65726 |
+| Verdieping | rond | achtkant met een smal venster in het voorvlak | 3207, 3208 |
+| Achtkant naar rond | uitkraging op 16,3 m | schuinte met knoppen op de ribben, 10,83 tot 11,95 m | 3205, 3206, 3207 |
+| Klokverdieping | geen | rond, 3,08 m, met drie vensters, twee nissen en een fries van kruisen | 3204, 3205, 3207, F65726 |
+| Dakvoet | 17,2 m | 15,9 m, met een ronde donkere rand | F65726 |
+| Bekroning | bol en krans naar 3207, met een schijf en een staaf | loden hals met ringen, haken, bol op 24,4 m en krans op 25,4 m | F65726 |
+| Achter de toren | niets | leien zadel naar het dak | 3204 |
+
+**De drie keuzes uit het issue.**
+- *Rond of achtkant:* allebei. 3203 snijdt een vierkant blok met rechte hoeken; de "afgeronde hoeken" uit het dossier zijn nissen aan de binnenkant.
+  3207 en 3208 tekenen de achtkant op de verdieping, 3204 de ronde klokverdieping.
+- *Afzaten of uitkraging:* allebei. De afzaten gaan van vierkant naar achtkant (6,4 tot 8,1 m), de schuinte van achtkant naar rond (10,8 tot 12 m).
+  De boogjesring op 3207 is de lijn waar de ronde muur door die schuinte steekt.
+- *Dakvoet:* 15,9 m. De 16,7 en 16,8 m van 3205 waren vanaf een andere grondlijn gemeten. Met de speklagen als maat geven 3205 en 3207 allebei 16,0 m.
+
+**Bijgestuurd naar F65726.**
+- De bekroning zit een meter hoger dan op 3205 en 3207, met een geringde loden hals, zoals bij de zuidtoren (WA25). De leien spits is boven 17,5 m zoals
+  getekend, op 0,04 m na. De dakvoet ligt 0,1 m lager en zwenkt 0,1 m minder uit.
+- De klokverdieping heeft naast het dak geen korte nis (3205 wel). Het pleinvenster is dicht, met een roede op 13,7 m; bij de zuidtoren kijk je er
+  op F65722 doorheen. Naast het venster zit een rond gaatje van ca. 0,1 m, dat ook op 3204 staat (WA24).
+- Het trapsgewijze lood dat 3205 langs het dak tekent, is op de foto niet te zien. Het is weggelaten.
+
+**Niet naar F65726.** Het smalle venster aan de pleinkant van de uitbouw ontbreekt nog op de foto. 3205 tekent het met weggekraste lijnen eronder, en dat blad
+is in september 1926 bijgewerkt. Het hoort dus bij het peiljaar en is gebouwd (WA23).
+
+**Aannames.** De lichtspleet aan de perronkant staat op 3203 en 3208, niet op 3206 (B). Het zadel achter de toren staat op 3204, niet op 3208 (C). De nis
+aan de perronkant naast het dak is weggelaten, omdat die aan de pleinkant ook ontbreekt (C). Glas in de drie klokvensters (C): de foto laat alleen zien dat
+het pleinvenster dicht is.
+
+**Toets.** Modellijnen over 3207 en 3205: van de grond tot de klokverdieping ligt alles op lijndikte, op de bekende rek van de bladen na (tot 0,1 m). De
+plattegrond ligt op 3203. Alleen de boogvormige snijlijn onder de klokverdieping loopt op beide bladen 0,2 tot 0,3 m lager door. Dat past niet bij de
+schuinte die dezelfde bladen in silhouet tekenen; op F65722 (zuidtoren, zelfde vorm) ligt het laagste punt op ca. 11,35 m, in het model op 11,4 m. Op 3206
+valt de toren samen als je het noordeinde van dat blad 0,15 m opzij en 0,1 m omhoog schuift; de speklagen van het hoekgebouw hebben daar dezelfde afwijking.
+Op 3204 (1:200) staat de toren ca. 0,2 m dichter tegen het gebouw; 3203, 3205 en de foto zijn aangehouden. Naast F65726 vallen vensters, banden, fries,
+rand, spits, bol en krans binnen enkele pixels samen. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Vol detail: het station komt op
+363.553 driehoeken (na #58: 353.578).
+
+**Webversie: eerdere cijfers rechtgezet.** De webcijfers in de eerdere rondes van A (tot 199.573) zijn niet met de richtlijn van 200.000 te vergelijken. Ze
+tellen alleen het station, alsof elk bouwdeel licht wordt gebouwd, zonder plein en zonder spiegelbeeld. De richtlijn telt alles op het scherm. Bovendien
+bouwde `bouw.py` alleen luifel, middenbouw, middenrisaliet en stoffering licht; de vleugels, de hoekgebouwen en de traptoren gingen op vol detail mee. Die
+staan nu ook in de lijst (PR #165 heeft dezelfde regel, zonder de traptoren). Gemeten met een proefbak op lage kwaliteit:
+
+| Stand | Driehoeken op het scherm |
+|---|---|
+| `main`, zonder de taken van A | 249.827 |
+| na #58, met de oude lijst | 371.117 |
+| na #59, met de nieuwe lijst | 298.551 |
+
+`main` zat dus al boven de richtlijn, en de taken van A voegen er 48.724 aan toe. De toren zelf telt licht gebouwd 4.016 driehoeken, met spits en bekroning
+(budget 12.000 zonder spits). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Ook gewijzigd.** `zuidtoren.py` en `traptoren.py`: een paar maten zijn instelbaar, zodat de noordtoren dezelfde bouwstenen kan gebruiken. `spits.py`: profiel
+en rand van deze spits, en de oude bekroning is weg. `station.py`: geeft de torens een paar maten van het gebouw mee. Zuid- en traptoren zijn gelijk gebleven,
+op elk detailniveau; dat is vergeleken.
+
+**Wat nog niet klopt**
+- Het kozijn in het pleinvenster van de klokverdieping is op F65726 licht. In het model is het donker, zoals de andere kozijnen.
+- Waar het ronde gaatje voor dient, is niet bekend. Op 3204 zit het 20 graden naast het venster, op de foto 31.
+- Op 3207 loopt rechts naast de toren een smalle strook van de plint tot 14,65 m. Op 3206 en F65726 is die niet te vinden. Niet gebouwd.
+- De plint volgt die van het hoekgebouw en ligt ca. 0,05 m hoger dan op 3207.
+- De goot en het fries van het hoekgebouw (F4, #53) steken op F65726 rechts 0,2 tot 0,3 m minder ver uit dan in het model.
+
+### #50 · Maaswerkvensters van de hoekgebouwen (Claude Code, 23-12-2026)
+
+Het middelste venster op de verdieping was in beide hoekgebouwen een gewoon segmentboogvenster. Het volgt nu 959-3205: een hogere boog, met daarin drie
+kleine rondbogen achter vier kolommetjes. RAN F65726 (1893-1894, noord) en F65722 (zuid, in de zon) laten de uitvoering zien, F33189 de stand van 1935.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Boog | segmentboog met glas tot in de top | 1,74 m breed, geboorte 11,38 m, kruin 11,89 m, met een rollaag van losse stenen en drie lichte blokken | 3205, F65726 |
+| Boven het kozijn | glas | drie dichte lancetten met lichte sluitstenen, vier donkere kolommetjes met voetblok en een taps toelopende lichte steen | 3205, F65726, F65722 |
+| Onder de lancetten | kalf | lichte dorpel op een geprofileerde, donkere latei | 3205, F65726, F33189 |
+| Raam | twee delen met een kalf | vier ruiten, 7,24 tot 9,98 m, in een licht kozijn | 3205, F65726 |
+| Dagkant | recht | in vier stappen; speklagen en boogstenen lopen erin door | 3205, F65726 |
+| Borstwering | sponning | schuin, in zes donkere lagen, met twee lichte blokken boven elkaar | 3205, F65726, F65722 |
+
+**De lancetten zijn blind.** Het issue noemt drie vensters. Op F65722 valt de schaduw van de boog en de kolommetjes op een matte wand vlak erachter, en
+doorsnede NO (3208) legt daar het plafond (10,2 m) en de zoldervloer (10,7 m). Er zit dus metselwerk in, geen glas.
+
+**De boog is geen halve cirkel.** 3205 tekent een flauwe boog, 0,51 m hoog op 1,74 m breed. Alleen de drie kleine bogen zijn rond.
+
+**De diepte komt uit schaduwen.** De verhouding tussen schaduw en diepte is geijkt op de lisenen, die 0,12 m uitsteken: de achterwand ligt 0,35 m achter het
+gevelvlak en 0,16 m achter de kolommetjes. Op F65722 komt de zon van links, op F65726 van rechts; op beide foto's valt de schaduw van elk kolommetje ca.
+0,2 m opzij. In een render met de zon van F65722 ligt die schaduw op 0,03 tot 0,05 m op dezelfde plek (de foto heeft hier ca. 50 px/m).
+
+**Kleuren naar de foto's.** De kolommetjes zijn op beide foto's donkerder dan het metselwerk erachter, ook in de zon; ze hebben de donkere steen van de
+borstwering gekregen. De rollaag is op F65726 donkerder dan de muur (160 tegen 181) en ligt in kleur tussen gevelsteen en borstwering in. De latei is even
+donker als de ramen, ook in 1935 (F33189). De steensoorten zelf zijn niet te lezen (C).
+
+**Een gat met staafjes** onder in het middelste lancet staat niet op 3205, wel op F65726 en F65722, aan beide hoekgebouwen (WA26). Het ligt precies tussen
+plafond en zoldervloer; vermoedelijk is het een ventilatieopening (C).
+
+**Code.** Nieuw is `bouwlib/maaswerk.py`. `bouwlib/vensters.py` (#49) kan nu speklagen door de hele dagkant laten lopen en een boog uit losse stenen bouwen;
+de andere venstertypen zijn op elk detailniveau exact gelijk gebleven, dat is vergeleken. `veldgevel()` in `bouwlib/hoekgevel.py` heeft de losse sponning voor
+dit venster niet meer nodig. Het zonnescherm voor dit venster hangt nu aan het middenvak, dat 0,12 m naar voren ligt. De branch van #49 (PR #165) is in deze
+branch samengevoegd.
+
+**Toets.** Modellijnen over 3205: zuid binnen 0,02-0,03 m. Het noordelijke venster staat op het blad 0,03-0,04 m naar rechts, net als de lisenen ernaast; F65726
+volgt het stramien en het model ook. Naast F65726 en F65722 vallen boog, blokken, lancetten, dorpel en borstwering op hun plaats; die foto's staan 0,2 m lager
+dan de render, omdat hun camera's zijn geijkt voordat de hoekgebouwen omhoog gingen (#49). De camera van F33189 liep hier tot 0,27 m uit de pas. Hij is
+opnieuw geijkt op speklagen, sluitstenen en aanzetstenen van dit hoekgebouw. De voetblokjes van de kolommetjes, die niet meetelden bij het ijken, komen
+daarmee langs de gevel op 0,02 m uit en in de hoogte op 0,1 m (de foto heeft hier ca. 28 px/m). Geen gaten; geen nieuwe dubbele vlakken.
+Pasproef van het interieur gelijk (79 vlakken). Detail 0, 1 en 2 en de webversie bouwen. Per venster ca. 1.850 driehoeken, web 544; budget 3.000.
+Proefbak van het webmodel op lage kwaliteit: 304.575 driehoeken op het scherm (na #59: 298.551; het grootste deel van het verschil komt uit #49). Het
+webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De andere vensters (F1) hebben op F65726 dezelfde donkere rollaag van losse stenen. In het model is die nog zo licht als de muur.
+- De boogjesfries erboven (F4, #53) heeft op 3205 acht boogjes, het model zeven, ca. 0,1 m hoger. Hersteld in de aanvulling op #53.
+- De borstwering heeft in het model alleen liggende naden, zoals op 3205. Op F65722 lijken er in dit venster ook staande naden te zitten, ca. 0,06 m uit
+  elkaar. Dat is op de grens van wat de foto kan tonen (ca. 50 px/m), en bij de vensters ernaast is het niet te zien. Niet gebouwd.
+- Het kalf van het raam staat op 3205 en F65726; op F65722 is het niet te zien. Gebouwd.
+- In het zuiden heeft het venster rond 1892 een lambrekijn met geschulpte rand. Voor het peiljaar is het open zonnescherm van F33189 aangehouden.
+
 ### #28 · Hoge kap van het hoofdperron (Claude Code, 22-12-2026)
 
 De glazen boog op palen is vervangen door de geklonken kap van bestek 1034: elf vakwerkspanten met knie, kast en voet,
@@ -2022,6 +2837,291 @@ paste ook met de verkeerde spanten, op 1,3 px. De eindmuur aan de noordkant is h
 959-3213 tekent hem met vier bogen, 2,91 m hart op hart. Met de camera 10 m verder naar het noorden ligt de muur op 1 px, bij
 de oude telling op 11 px en bij een vak verder op 16 px. Voor F65728 en F45949 klopte de telling. De vensters van de eindmuur zijn
 nu vaste ijkpunten (`kap.eindvenster_1` tot `_4`) voor alle drie de camera's. Aan het model is niets veranderd.
+
+### #60 · Speklagen, boogstenen en blokken (Claude Code, 23-12-2026)
+
+**Gedaan.** Het patroon van baksteen en lichte steen ligt nu op alle gevels zoals op 959-3205 en 959-3206, in het vlak van de muur.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Banden | staken 25 tot 30 mm uit | liggen in het vlak van de gevel en lopen de dagkanten in | F65727, F65728 |
+| Bogen | om en om licht en donker | staande baksteen, steen voor steen, met drie lichte blokken; de stenen zijn donkerder dan de muur | 3205, 3206, F65727, F65726, F65728 |
+| Naast boog en dorpel | blokken om en om langs de hele stijl | een licht blok bij de aanzet en een bij de dorpel | 3205, 3206 |
+| Dakhuizen van vleugels en hoekgebouwen | vaste stap van 0,85 m | zes gemeten banden per dakhuis, ook achter in de nissen | 3205, 3206, F65727 |
+| Perrongevel | vaste stap | vijf gemeten banden, plint van metselwerk met waterslag, lisenen met een brede voet | F65728, F45949, 3206 |
+| Plint middenbouw en perron | effen hardsteen tot 1,0 m | metselwerk met een lichte waterslag tot 1,5 m | 3205, F65727, F65728 |
+| Gekoppelde vensters van de hal | een rondboog met een middenstijl | twee lichten onder een ontlastingsboog, met een gemetseld zuiltje | 3205, F65727 |
+| Vensters boven de perronkap | rondbogen | als aan het plein; bij de hoekgebouwen twee vensters met een strek en een met een boogveld | 3206 |
+| Rand van het ronde venster | hardstenen ringen | rollaag met lichte blokken | F65727 |
+| Zuiltjes in de topgevel | vierkant | rond, met de banden eromheen | F65727 |
+
+**De vraag uit het issue.** De banden liggen niet op een vaste stap. Elk bouwdeel heeft eigen hoogten; de afstand wisselt van 0,63 tot 1,25 m. Alle
+hoogten staan in het dossier. De stap van 0,85 m uit het issue klopt alleen ongeveer als gemiddelde.
+
+**Bijgestuurd naar de foto's.**
+- Onder de perronkap volgen banden en bogen F65728 en F45949. 959-3206 tekent ze 0,12 tot 0,18 m hoger.
+- Boven de perronkap lopen de banden door vanaf de voorgevel. Het blad van de perrongevel ligt 0,15 tot 0,2 m lager dan dat van de voorgevel.
+- De bogen van de dakhuizen op de vleugels blijven op de hoogte van de foto's (A5, A6); 3205 tekent ze hoger.
+
+**Aannames (C).** De steensoort van de lichte steen, de diepte van de stappen in de dagkant van de halvensters (0,07 en 0,14 m), de voorsprong van de
+lisenen op het perronrisaliet (0,12 m) en de vorm van de bladknop onder het ronde venster.
+
+**Samengevoegd met #50 (PR #173).** Het maaswerkvenster had al losse stenen in de boog. Dat venster is gehouden zoals het daar gebouwd is; blokken en stenen
+liggen nu even diep als bij de andere vensters. De donkere kleur `rollaag` van dat venster geldt nu voor alle bogen: op F65727, F65726 en F65728 zijn de
+staande stenen overal donkerder dan de muur ernaast, aan het perron ook aan de onderkant van de boog.
+
+**Twee fouten hersteld die er al zaten.** In `postingang.py` wezen vier onderkanten van bogen naar binnen; de webkijker tekent zulke vlakken niet. De ankers
+van F6 naast het middenvenster boven de perronkap staan nu symmetrisch om het dakhuis, 0,14 tot 0,31 m anders dan op het blad; anders zaten ze half achter
+de lisenen.
+
+**Toets.** Modellijnen over 959-3205 en 959-3206: banden, blokken, bogen en lisenen liggen op lijndikte, op de verschillen hierboven na. Naast F65727, F65726
+en F65728 vallen banden, blokken en zuiltjes samen. Nieuwe vlakken die samenvielen of achterstevoren stonden zijn opgezocht en hersteld; wat overblijft zat
+er al, of zit binnen het metselwerk. Detail 0, 1 en 2 bouwen. Volledig model 641.563 driehoeken (na #55: 588.563; #50 zit nu ook in deze tak). Webversie
+210.998 (na #55: 213.344): F8 voegt daar niets toe. Een proefbak van het webmodel op lage kwaliteit slaagt; die is gemaakt voor het samenvoegen met #50.
+Ook getoetst in een proefbouw met alle open pull requests samen (23-12-2026). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De buitenste penanten van het perronrisaliet verspringen op 959-3206 op ca. 8,0 tot 8,3 m en 11,7 tot 12,3 m. Dat zit niet in het model.
+- De schuine deklijst van de topgevel aan het plein is op F65727 helemaal licht. Het model heeft baksteen met lichte stukken (A2.2).
+- De klimmende nissen in de topgevel lijken op F65727 ondieper dan de 0,2 m van het model.
+- Boogvelden en bovenlichten van de perrondeuren horen bij #47.
+- In de webversie zijn de stenen tussen de blokken gewone muur. Losse stenen of een donkere strook kosten daar te veel driehoeken.
+
+### #47 · Perrongevel, benedenzone (Claude Code, 23-12-2026)
+
+Onder de perronkap staat op `main` een arcade van gelijke openingen met bijna halfronde bogen; #60 maakte daar segmentbogen met blokken van. De gevel volgt nu 959-3206 en de plattegrond van de hal (959-3210),
+met de hoogten en profielen van RAN F65728 (1894) en F45949 (1895). Het dossier kende die foto's nog niet; ze zijn na het eerste onderzoek gevonden.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Vakmaat | 3,29 m | 3,33 m, een derde van de afstand tussen de kapspanten | 959-3224-1, 959-3217, beide foto's |
+| Muur en lisenen | muur waar de voorkant van de lisenen hoort, lisenen er 0,12 m vóór | alles 0,12 m terug: de lisenen sluiten aan op de kapspanten; ze zijn 0,435 m breed | 959-3209 (GH), beide foto's |
+| Deuren in de vleugels | 3,4 m hoog, glas met één kalf | dubbele deur met ruiten in drie rijen en vier panelen, daarboven drie ruiten in een licht kozijn | 959-3206, beide foto's |
+| Bogen | 1,75 m breed, pijl 0,8 m (#60: 0,42 m) | segmentboog van 1,91 m breed, met lichte blokken, staande stenen en een kraal om de opening | 959-3206, beide foto's |
+| Boogvelden | glas | siermetselwerk in vijf patronen | beide foto's |
+| Hal | negen gelijke deuren | zeven deuren met schuine bovenhoeken en twee vensters met een rond rooster, met getoogde lichten van glas-in-lood | 959-3206, 959-3210, F45949 |
+| Plint | twee banden | metselwerk met een schuine natuurstenen kop, die om de lisenen heen loopt | beide foto's |
+| Dorpels | geen | lichte steen onder elke deur | F45949, F65728 |
+| Regenpijpen | geen | vijf, met vergaarbak en kragen | 959-3206, F45949 |
+
+**De hoogten komen van de foto's, en het perron ligt nu op 0,60 m.** In de eerste ronde stonden gevel en perron 0,2 m te dicht bij elkaar. Dat kwam door
+twee dingen. De camera's van F65728 en F45949 waren geijkt op een vroegere versie van de kap; met de camera's uit #27 (PR #181) ligt de hele gevel
+0,06 m (kruin van de boog) tot 0,10 m (plint) hoger. Dat die camera's beter zijn, blijkt uit de natuurstenen plaat onder de kapspanten: 959-3206 tekent
+de onderkant op 3,85 m in het model, met de nieuwe camera's valt hij daar ook, met de oude 0,1 m te laag. En het perron lag op 0,70 m, terwijl beide
+foto's 0,58 en 0,61 m geven. `perron_hoogte_m` is nu 0,60.
+
+| Boven het perron | 959-3206 (gemiddeld) | Model |
+|---|---|---|
+| Laagste band, onderkant | 1,61 m | 1,56 m |
+| Bovenste band, onderkant | 4,89 m | 4,85 m |
+| Kruin van de boog, buitenrand | 5,75 m | 5,59 m |
+| Voet van het fries | 6,16 m | 5,98 m |
+
+De banden kloppen dus met het blad; boog en fries zijn ca. 0,16 m lager gebouwd (WA27). De tekst bij commit cfa7ac4 zegt dat ook de bogen met het blad
+kloppen; dat was een vergelijking van twee verschillende lijnen en is fout. Het model zelf volgt de foto's. Het fries en de sierankers zijn 0,09 en 0,10 m mee omhoog gegaan. Doorsnede GH (959-3209) leek het perron 0,39 m boven het plein te tekenen, maar dat blad ligt
+ruim 1 graad scheef. Rechtgezet geeft het ca. 0,70 m, net als de maatcijfers op 959-3202 en 959-3221 (+1,25). Het bewijs voor een lager perron is dus alleen de
+foto, en daarom is de hoogte B. De perronvloer zelf en de sporen horen bij hoofddeel C.
+
+**959-3206 is ruim 1% te kort.** Het blad meet 3,29 m per vak. De maatcijfers van de kap (10,00 m tussen de spanten), 959-3217 en de lisenen op beide foto's
+geven 3,33 m. Legt men blad en model op het midden van het gebouw, dan loopt het verschil naar de uiteinden op tot 0,6 m; legt men ze op de spanten, dan
+vallen deuren, lisenen en regenpijpen op hun plaats (WA29). De voorgevel staat nog op 3,29 m; daar is in deze taak niets aan veranderd.
+
+**De hal is symmetrisch gemaakt** naar 959-3210. De twee vensters staan op geen foto leesbaar; ze volgen 959-3206, met de hoogten 0,13 m verlaagd zoals bij de
+deur ernaast.
+
+**Rode sierstenen.** In de vleugels zijn de staande stenen van de boog, de kraal en een vertande rand naast de opening van rode steen (WA32). De kleur komt van
+twee kleurenfoto's van het bewaarde deel van deze gevel (Wikimedia Commons: FakirNL 2020, Willem Nabuurs 2011). Op F65728 en F45949 zijn dezelfde stenen
+donkerder dan de muur: de glasplaat van toen zag geen rood. In de hal staat de vertanding niet, want naast de deur op 13,42 heeft de rand op F45949
+dezelfde toon als de muur. De kraal is ronder gemaakt en heeft voegen.
+
+**Siermetselwerk.** Negen vakken zijn op de foto's te lezen; de andere zestien herhalen die reeks (C).
+
+**Code.** Nieuw is `bouwlib/perrongevel.py`; `perronzijde()` roept het aan. Buiten de bestanden van het issue is op twee plaatsen iets veranderd. De
+zijmuren van de middenbouw in `station.py` liepen door tot voor de nieuwe muur en stoppen nu erachter. In `materialen.py` gaf blank glas van dichtbij fijne
+ringen, omdat het ruisveld per ruit verschoof terwijl die waarde vloeiend verloopt; die verschuiving is voor blank glas weg. Dat raakt alle blanke ruiten.
+
+
+**Toets.** Modellijnen over 959-3206, F45949 en F65728, en renders vanaf de camera's van beide foto's ernaast, rechtgezet op het gevelvlak: banden, plint,
+boog, fries en perron vallen binnen 0,02 tot 0,03 m op beide foto's. Pasproef van het interieur geslaagd. Detailniveau 0, 1 en 2 bouwen. Een test met 1,2 miljoen
+stralen vindt op detail 0 geen kieren, op detail 1 en 2 losse treffers (11 en 9), hoogstens twee per opening. De andere bouwdelen zijn gelijk gebleven, op
+`middenbouw` na: de zijmuren (zie Code) hebben nu ook onder de goot de speklaag op 6,98 m, die eerst op de naad wegviel. Het station telt in de
+webversie 273.482 driehoeken (was 264.498; budget 20.000 extra). Een proefbak van de webversie op lage kwaliteit slaagt: 351.399 driehoeken op het
+scherm, met de perronkap (#28) en F8 (#60) erbij. Dat is ruim boven de richtlijn van 200.000, die eerder al was overschreden. Het webmodel in
+`voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De camera's van F65728 en F45949 op deze branch zijn nog de oude; de nieuwe komen mee met PR #181. Tot die is samengevoegd ligt een render vanaf die
+  standpunten 0,06 tot 0,10 m naast de foto.
+- De vloer binnen ligt op 0,75 m, 0,15 m boven het perron. GH en F45949 geven daar ca. 0,04 m. Die vloer hoort bij hoofddeel B en is niet gewijzigd.
+- De muur is op de kleurenfoto's paarsbruin, donkerder en minder rood dan `baksteen` in het model (WA33). Die kleur geldt voor het hele station en is niet
+  gewijzigd.
+- Elke kraagsteen van het boogjesfries is een ander kopje, met rode boogjes (Commons, 2020). Dat hoort bij F4 en is niet gebouwd.
+- De leeuwenconsoles onder de kapspanten ontbreken; die horen bij C1.2 (#27).
+- De borden, de leiding naar het bord AFGIFTE BAGAGE (WA30) en het paaltje op het perron (WA31) zijn niet gebouwd. Alle deuren zijn dicht.
+- De perronvloer is nog een effen vlak en onder de kap is het in de render veel donkerder dan op de foto's.
+- Van deze gevel is geen foto uit 1935-1939 gevonden. Het model laat de toestand van 1894-1895 zien.
+
+**Correctie op #87.** Daar staat dat de twee rechter dakkapellen op GN8177 0,3 en 0,45 m verder naar rechts staan dan in het model. Dat kwam door de camera.
+Met een camera die op de rechtervleugel is geijkt, staat de ene op 0,1 m van het model en de meest rechtse 0,2 m verder naar links, dezelfde kant op als
+op kapplan 959-3204. Het model volgt 959-3205 en blijft zoals het was.
+
+### #167 · Lichten onder de luifel, klok en middenvenster (Claude Code, 23-12-2026)
+
+Van binnen (F33161) steken er boven het tochtportaal drie lichten met boogjes uit, en zitten klok en middenvenster samen in één opening. In het model
+eindigden de openingen onder de luifel op 4,65 m, met blinde muur erboven, en stond er een gemetselde boog tussen klok en venster. Van buiten viel dat niet
+op, want de luifel verbergt juist die hoogte.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Lichten boven de drie ingangen en de deuren op ±10,2 | een laag, recht bovenlicht tot 4,65 m | drie lichten met boogjes, de zijlichten tot 5,67 m en het midden tot 5,92 m | F33161, 959-3205, GN11218 |
+| Lichten in de andere vier openingen | een recht venster | twee lichten tot 5,73 m, bij de vensters ook twee eronder | F33161, 959-3205 |
+| Boog erboven | geen, of te laag | getrapte dagkant met segmentboog, geboorte op 5,74 m | 959-3210, 959-3206 |
+| Dorpel en latei | plat | lichte dorpel die schuin afloopt, holle lijst en een vlakke latei | 959-3205, GN11218 |
+| Deuropening | 2,75 m boven de vloer | 2,87 m, dus 3,62 m boven het trottoir | 959-3205 (3,62), GN11218 (3,60-3,66) |
+| Plaats van de zijopeningen | −13,6 / −10,4 / −7,2 / 7,1 / 10,2 / 13,3 | −13,32 / −10,2 / −7,13 / 7,13 / 10,2 / 13,32 | 959-3210, 959-3205, 959-3211 |
+| Speklagen | niet onder en achter de luifel | ook op 4,83, 5,65 en 6,43 m | 959-3205, GN11218; de bovenste afgeleid |
+| Klok | glas 1,90 m, ring 0,20 m | glas 2,00 m, ring 0,15 m (buitenmaat gelijk) | 959-3205, F65727, F33161 |
+| Middenvenster | eigen boog onder de klok, 0,1 m lager dan de vensters ernaast | sluit met twee boogjes op de ring aan, met een driehoekje glas aan elke kant | 959-3205, F65727, F33161 |
+| Wijzerplaat | cirkels vast aan de ringen, koperen knop, alle cijfers met de voet naar het midden | losse cirkels, open roosje, IIII tot en met VIII met de voet naar de rand | F65727, F33161 |
+| Roeden in de hoge vensters | 18 dunne per licht | vijf zware in het risaliet, vier in de zijvakken | F65727, GN8177 |
+| Voet van de hoge vensters | ijzeren lamellen | schuin metselwerk van zes rijen stenen, 0,43 m hoog, tussen schuine lichte blokken; aan het perron 0,32 m | F65727, 959-3205, 959-3206 |
+| Versnijdingen van de penanten | glad schuin vlak met een stenen plaat | vier of vijf overlappende rijen stenen met een druiprand | F65727, 959-3205, 959-3209 |
+
+**Hoogte van de lichten.** Geen tekening of foto van buiten laat de bovenkant zien. De maat komt van F33161, met een camera die op de banden van het
+risaliet is gezet (rest 1,2 px): 5,71-5,74 m voor het paar, 5,64-5,68 m voor het zijlicht en 5,88-5,94 m voor het midden. 959-3206 tekent dezelfde lichten
+aan het perron 0,04 tot 0,10 m hoger; daar is ook gebleken dat de bogen lager zijn gebouwd dan getekend (WA27). F65729 geeft 0,15 m lager, maar onder een
+scherpe hoek. Betrouwbaarheid B.
+
+**Antwoord op de open vragen van het issue.** De pleinkant ligt dus lager dan de perrontekening, maar niet de hele 0,2 m van F65729. De driehoekjes tussen
+klok en lichten zijn van glas. De bogen van de binnenwand (#9) passen om de nieuwe lichten; ze hoefden 0,08 m omhoog.
+
+**Drie fouten van vóór deze taak.** Naast F65727 bleken ook de roeden, de voet van de hoge vensters en de versnijdingen niet te kloppen. Die vallen in
+dezelfde openingen en zijn daarom meegenomen. De hoogten zijn op de foto gemeten en geijkt op de speklagen van het zuiltje (rest hoogstens 0,015 m). De
+steen in de rijen is 0,061 m breed. Van de hoge vensters aan het perron bestaat geen foto; de roeden zijn daar overgenomen van het plein (C). Van binnen
+staan de roeden en de voet van het glas op dezelfde hoogte; F33161 toont dezelfde ongelijke afstanden.
+
+**WA34 opgelost.** Het verschil bij de klok kwam vooral door de camera. Met een camera die alleen op de wijzerplaat is gezet vallen ringen, cijfers, ster
+en driehoekjes samen. De driehoekjes zijn daarna 0,1 m verlaagd.
+
+**Code.** `onderopening()` en `_onder_de_klok()` in `pleinramen.py` zijn nieuw, `roosvlak()` in `topgevel.py` is herschreven. Het drielicht is gedeeld met de
+perrongevel (`lichtveld()` in `perrongevel.py`). `rijen()` in `penanten.py` maakt de schuine vlakken: losse stenen in het volle model, een vlak per rij in
+de webversie.
+
+**Webversie: vlakken die ten onrechte wegvielen.** De uitvoer laat vlakken weg die geen open lucht zien. Onder de luifel trof dat ook dagkanten,
+boogblokken en stukken muur die je vanaf het plein wel ziet. `_verwijder_binnenkant()` in `uitvoer.py` houdt een vlak nu ook als iemand op ooghoogte op het
+plein het ziet. Van 250.000 blikken onder de luifel vielen er eerst 1.981 door een gat, nu 131. De fout zat er al voor deze taak: op `main` zijn het er
+3.143. Het kost 7.500 driehoeken, met het spiegelbeeld in de plassen erbij 15.000 op het scherm.
+
+**Samenvallende vlakken.** Na een opmerking bij #179: op 818 plekken (20 m2) lagen twee materialen op precies dezelfde plek, wat in de browser flikkert.
+`los_vlakken()` in `station.py` haalt ze uit elkaar met `ontdubbel()` van de bijgebouwen: een bedekt vlak vervalt, een half bedekt vlak komt 3 mm naar voren.
+Er blijft 0,08 m2 over in het volle model en 0,05 m2 in de webversie, daar bijna alleen aan de perronkap. De camera `HUA809779` van deze stapel is verwijderd; die van
+#188 past over de hele foto en komt daarvoor in de plaats.
+
+**Toets.** Aanzicht op schaal onder de lijnen van 959-3205, met en zonder luifel: vensters, deuren, dorpels en banden vallen over de hele breedte samen.
+Renders naast F33161, F65727, GN11218 en GN8177. De gevel zelf telt in de webversie 2.688 driehoeken meer (budget 5.000) en in het volle model 34.427.
+Stralentest op kieren: vijf losse treffers in het volle model, elf in de webversie, van 280.000 stralen per richting. Pasproef van het interieur geslaagd. Proefbak van de webversie op lage kwaliteit: 445.815 driehoeken op
+het scherm (was 351.399). Daarvan komen er 75.000 van de bijgebouwen uit #130, die via `main` zijn meegekomen. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Buiten de bestanden van het issue.** `pleinramen.py`, `perrongevel.py`, `penanten.py`, `uurwerk.py` en `uitvoer.py`. Verder is hersteld dat het interieur
+niet bouwde met #179 en #187 samen (`interieur.py` en `interieur_inrichting.py`).
+
+**Wat nog niet klopt**
+- Onder de perronkap vallen in de webversie om dezelfde reden veel vlakken weg: 14.492 van 250.000 blikken op `main`, en 55.562 met de nieuwe gevel van #47.
+  Dezelfde oplossing werkt daar (nog 1 blik), maar de perronzijde gaat dan van 30.000 naar 80.000 driehoeken. PR #181 laat het spiegelbeeld van de
+  perronzijde weg; daarna is het netto ca. 20.000 extra op het scherm. Dat is een keuze voor de beoordelaar.
+- De vensters naast de klok eindigen op 12,02 m, zoals op F65727. 959-3205 tekent ze 0,1 m hoger.
+- De blokken in de nisbogen binnen zijn 0,34 m breed; op F33161 lijken ze 0,27 m.
+- De speklagen boven de luifel liggen in de zijvakken 0,05 tot 0,13 m lager dan op 959-3205. F65727 geeft de hoogten van het model.
+- 959-3209 tekent vijf rijen in de onderste versnijding van de buitenste penant, F65727 toont er vier. Het model volgt de foto.
+- De blinde nis in de zijwand van het risaliet heeft op 959-3209 ook een schuin gemetselde voet. In het model is die nog vlak.
+- Het zuiltje van het linker hoge venster staat ca. 0,05 m naast 959-3205; het blad is daar bij de vouw vervormd.
+
+### #51 · Dakkapel met spitsdakje (Claude Code, 23-12-2026)
+
+**Gedaan.** Alle houten dakkapellen van het station komen nu uit één module, `bouwlib/dakkapel.py`, met een grote en een kleine uitvoering. De maten staan
+in `gebouw.toml` onder `dakkapel_vorm`, gemeten op doorsnede GH (959-3209, 1:50).
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Dakje | halfrond, met een rib in het midden | een halve achthoek met een plat vlak van voren, ingezwenkt | 3209, 3205, 3207, F65727 |
+| Onder de dakvoet | een plank | een donkere lijst die de achthoek volgt, van onderen dicht | GH van opzij, F65727 |
+| Top van het dakje | leien tot aan de makelaar | een loden kegel, die van voren lager begint dan de nok | 3209, F65727 |
+| Makelaar, groot | dikke schacht, 2,49 m | dunne pen met twee kronen van vier krullen, 2,21 m boven de dakvoet | F65727, GN8177 |
+| Makelaar, klein | als de grote | een kroon, 1,82 m boven de dakvoet | 3209, 3207, F65727 |
+| Voorvlak | alles licht | lichte stijlen op voetstukken, dorpel, daartussen een donker raam | 3209, F65727, HUA 809779 |
+| Kilgoot tegen het schild | brede strook | 0,05 m zink | GN8177 |
+
+**De open vragen.** De wangen zijn van leien (F65727, F65726, GN8177, GN8178). De vensters op de vleugels hebben geen roeden (3205, F65726, GN8177); die op
+de middenbouw en de grote op de hoekgebouwen wel, vier ruitjes (3209, 3207). Het dakje is geen vierkant, maar een halve achthoek.
+
+**Bijgestuurd naar de foto's.**
+- Het hart van het spits staat op GH van opzij ca. 0,06 m achter het voorvlak. Op F65727 (twee dakkapellen, van twee kanten gezien) en GN8177 staat het er
+  ca. 0,08 m voor. Aangehouden: 0,08 m ervoor, voor de middenbouw, het dwarsdak en de vleugels (B). Bij de hoekgebouwen tekent 3205 het zelf al 0,06 m
+  ervoor; dat is overgenomen (was 0,06 tot 0,12 m erachter).
+- De makelaar is op de foto's ca. 0,28 m korter dan GH hem van voren tekent, met kleinere kronen en een dunnere pen (B).
+- Niet bijgestuurd: de twee dakkapellen op het voorschild van de middenbouw staan op F65727 ca. 0,3 m verder naar buiten dan op 3205 (links x -10,4 in
+  plaats van -10,13, rechts 10,3 in plaats van 10,09). GN8177 geeft links hetzelfde, rechts 10,13. In het model staat de tekening; de fotomaat staat in
+  `gebouw.toml` bij `dak_gebouwd`, voor als het hele dak naar de uitvoering gaat.
+- 3205 tekent die twee ca. 0,55 m lager dan GH. GH is groter van schaal en komt overeen met F65727 en GN8177; dat bleef zo.
+
+**Fout hersteld die er al zat.** In de lichte webversie, en bij de borstwering op de vleugels, wezen vlakken naar binnen. De webkijker tekent zulke vlakken
+niet, dus daar keek je door de wang heen.
+
+**Opgeruimd.** `dakkapel()` in `geo.py` (de oude piramide) werd nergens meer gebruikt en is weg.
+
+**Toets.** Modellijnen over GH, 3207 en 3205: dakje, kegel, raam en dorpel op lijndikte; de makelaar bewust lager. Op de foto's F65727 en GN8177 valt de vorm
+samen als de dakkapel op de fotoplaats staat. Driehoeken per dakkapel: groot 936, klein 628, webversie 280 en 216, op de vleugels 89 (budget 600). Volledig
+model 652.399 (na #60: 641.563), webversie 211.118 (na #60: 210.998). Detail 0, 1 en 2 bouwen. Ook getoetst in een proefbouw met alle open pull requests tot
+en met #174. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De dakkapelletjes op de torenspitsen (F7) hebben hun eigen vorm in `torens/spits.py`; die horen bij #58 en #59.
+- Aan het plein staan de dakkapellen op de vleugels volgens GH dieper in het dak en ca. 0,2 m lager. Aangehouden is de hoogte van 3205, met de borstwering van
+  GN8177 en GN8178 (A5.3).
+- De kap van het dwarsdak ligt op F65727 hoger dan getekend; de kleine dakkapellen daarop dus ook.
+- Op GN8177 staat de grote dakkapel op het zuidelijke hoekgebouw ca. 0,25 m dichter bij de goot dan op 3207. De tekening is aangehouden (A7.6).
+- De nokkam erachter is #52.
+
+### #52 · Nokkam met makelaars (Claude Code, 23-12-2026)
+
+**Gedaan.** De kammen, de loden rand eronder en de makelaars komen uit een nieuwe module, `bouwlib/kammen.py`. De maten van GH zijn een gemiddelde over
+47 vakken van de kam; de makelaar staat daar twee keer scherp van opzij.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Kam op middenbouw en dwarsdak | klaverbladen van losse schijfjes, 0,49 m hoog | om en om een grote en een kleine lelie, 0,34 m hoog, met een ronde uitholling ertussen | 3209 GH (1:50), F65727 |
+| Rand onder die kam | een strook lood, op het dwarsdak een blok met panelen | loden rand van 0,26 m die schuin over de nok hangt, met stijltjes, voetjes en krulgaatjes | 3209, F65727 |
+| Kam op de vleugels | dezelfde klavers, ca. 0,3 m te hoog, 0,26 m hart op hart | drielobbige klavers op gebogen poten, op de band van 10,74 tot 10,97 m, 0,50 m van groot tot groot | F65726, F88913, 3205 |
+| Makelaars | obelisk met punt, 0,22 m hoger dan GH | schacht op een kraag, met groef, krullen, klok en bol; bovenkant 20,20 m | 3209, F65727 |
+| Plaats van de makelaars | 13,28 m uit het midden | 13,23 m | 3205, 3206 |
+| Nok van het dwarsdak | 22,8 m | 23,08 m: de bovenkant van de rand. De leien houden op bij 22,83 m | 3209, HUA 809779 |
+
+**De open vraag naar het motief.** Op de middenbouw is het een lelie, op de vleugels een klaverblad. 3205 (1:100) tekent overal klavers, en op de middenbouw
+half zo veel als er staan.
+
+**Bijgestuurd naar de foto's.**
+- De steek op de vleugels is 0,50 m (F65726, 11 bladen); 3205 tekent 0,34 m.
+- De loden rand hangt schuin. Op F65727 hellen de stijltjes aan de linkerkant naar voren, onderaan ca. 0,1 m.
+- `dak_gebouwd` heeft een eigen plaats voor de makelaar gekregen: 13,74 m, gemeten op F65727. Die variant staat uit. Ligt het dak hoger, dan verdwijnt de
+  kraag erin, zoals op de foto. De bol staat in beide gevallen op 20,20 m.
+
+**Verkeerd gelezen maat hersteld.** Het dossier van A5.3 gaf de band op de knik tot 11,27 m. Dat is op GH een staande plank; op 3205 en F65726 staan daar de
+klaverbladen en eindigt de band op 10,97 m.
+
+**Aannames (C).** De dikte van het gietijzer (0,018 m), en lood voor de rand en de schacht. De bladen zijn gaaf, zoals bij de oplevering. Ca. 1930 waren er op de
+vleugels veel afgebroken (GN8177, GN8178).
+
+**Toets.** Modellijnen over GH: kam, rand en makelaar liggen op lijndikte. Op F65726 vallen band en kam op dezelfde hoogte samen; de bladen staan er in de
+lengte tot een half blad naast, want waar de rij begint is niet te meten. Op F65727, met het dak zoals uitgevoerd, vallen makelaars en vakken samen; rechts
+ligt de kam in het model 0,07 m te hoog, links 0,01 m te laag. Dat is de restfout van de fotocamera. Voor- en achterkanten zijn nagelopen, geen nieuwe
+samenvallende vlakken. Detail 0, 1 en 2 bouwen. Een makelaar heeft 1.488 driehoeken (budget 1.500). Volledig model 737.110 (na #51: 652.399), webversie
+211.246 (na #51: 211.118). Ook getoetst in een proefbouw met alle open pull requests tot en met #180. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Het issue vraagt voor het web een textuur met alfa. Zo'n textuur kent de webversie nog niet. Er staan eenvoudige bladen, ongeveer even zwaar als de oude kam.
+- De hoekgebouwen hebben geen kam. Bij de oplevering stond hij er wel (F65726, F88912), in het peiljaar niet meer (F33189, F91745, GN8177).
+- De pinakels en het spitsje op de topgevels van de vleugels zijn eenvoudiger dan op F65726 (A5.2, A6.2).
+- De bijgebouwen gebruiken nog de oude `nokkam()` uit `geo.py`.
 
 ### #29 · Lichtband tussen de hoge en de lage kap (Claude Code, 22-12-2026)
 
@@ -2525,3 +3625,71 @@ deel volgt de lamp in de hal (C). De lampen in de hal zelf zijn niet veranderd: 
 `interieur_materialen.py` en `materialen.py`: de stoffen van de lamp, ook buiten. De vlakke kap van 1944 zit niet meer als keuze in `gebouw.toml`.
 
 **Grootte.** Een lamp telt 3.010 driehoeken (was 1.600), als één gedeelde vorm; in het webmodel 120.
+
+### #53 · Aanvulling: fries onder het dakhuis en de perronkant van de hoekgebouwen (Claude Code, 23-12-2026)
+
+**Aanleiding.** Op F65726 stak de goot van het noordelijke hoekgebouw verder uit dan op de foto, en onder de dakhuizen stond nog het oude ronde friesje.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Fries onder de dakhuizen, plein en perron | ronde boogjes, ca. 0,1 m te hoog, zonder band | zeven spitse nissen vanaf 12,07 m, met de kraagjes van F4, en een lichte band eronder die over de lisenen doorloopt | 3205, 3206, F65726, F65722, F33189 |
+| Goot van de hoekgebouwen | bak 0,17 m, rand 0,28 m voor de lisenen | 0,13 en 0,21 m | 3205, 3207, F65726 |
+| Perronkant boven de kap | alles in één vlak, fries en goot 0,12 m ervoor | dakhuis vooraan, het veld eronder en de hoeklisenen 0,12 m terug, de velden ernaast 0,24 m terug, met een inspringend hoekje aan de vrije kant | 3203, 3206, 3207 |
+| Vakken van dat fries, met de vensters eronder | plaats op het blad | gerekend vanaf het dakhuis, 0,09 tot 0,20 m verschoven | 3206 |
+
+**Zeven of acht nissen.** 3205 en 3206 tekenen er acht, de foto's tonen er zeven: F65726 in het noorden, F65722 en F33189 in het zuiden. De foto's zijn
+aangehouden. Aan het perron laat geen foto het fries zien; daar is het aantal van het plein gebruikt (C).
+
+**3206 is in de lengte gekrompen.** De vakken stonden op de maat van het blad, het dakhuis en de ankers op de as uit 3205. Nu staan ze ten opzichte van elkaar
+zoals getekend. Het noordelijke blok ligt als geheel 0,24 m naast het blad, het zuidelijke valt erop.
+
+**Fouten hersteld die er al zaten.** Onder elk kraagje van F4 ontbrak de onderkant (0,025 m diep). De kop van de goot viel naast het dakhuis samen met de
+wang en gaf daar een donkere vlek.
+
+**Toets.** Modellijnen over 3205, 3206 en 3207: nissen, band, velden en goot liggen op lijndikte, op de punten hieronder na. Naast F65726 en F65722 kloppen aantal
+en vorm van de nissen en de doorlopende band. Voor- en achterkanten zijn nagelopen, geen nieuwe samenvallende vlakken. Detail 0, 1 en 2 bouwen, het
+interieur past. Volledig model 739.132 driehoeken (was 737.110), webversie 210.540 (was 211.246). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- De goot van het noordelijke hoekgebouw ligt aan de vrije kant nog ca. 0,11 m te ver naar buiten. Dat komt door de eindgevel: `x_rechts_m` is 54,80; 3205 geeft
+  54,69, 3206 54,72 en F65726 54,67 tot 54,70. De hoekliseen eindigt op 3205 op 54,57, in het model op 54,67. Dat hoort bij A8.4.
+- In het zuiden tekent 3205 de goot 0,05 tot 0,1 m verder uitstekend dan het gemiddelde dat is aangehouden.
+- Op 3205 en 3206 eindigt het inspringende hoekje bovenaan met een kwartboogje. Dat is er nog niet.
+- De lijst onder de balkondeur loopt op 3205, 3206, F65726 en F65722 alleen tussen de lisenen, in het model over de hele breedte van het dakhuis (A7.1, A8.1).
+
+### #44 · Wapenbord boven de postingang (Claude Opus 5.6, 23-12-2026)
+
+Het lege schild is vervangen door het gietijzeren bord "Post- en Telegraafkantoor" met het rijkswapen
+(`bouwlib/beelden/wapenbord.py`, lijnen in `wapenbord_lijnen.py`). De eigenaar van het project koos het bewaarde bord in Winkel
+als voorbeeld, met tekst en kleuren. De brievenbus, de kastjes en het witte bord zijn niet veranderd.
+
+**Vorm.** In negen ronden overgetrokken: render en foto van Winkel in hetzelfde kader over elkaar, verschil bekeken, bijgesteld.
+De laatste drie ronden gingen over de leeuwenkoppen en de manen. Wat nog afwijkt: de kroon, de kroontjes en de kleine leeuw zijn
+gladder dan in Winkel, en het lint heeft minder plooien. De foto zelf staat niet in git en is niet als textuur gebruikt.
+
+**Verwering.** Op verzoek van de eigenaar, naar de kleurenfoto van het bord in Winkel: 25 roeststrepen op de plaat (plaats, lengte en
+sterkte gemeten op de foto, `STREPEN`), vuil in de kieren, vage vlekken en lichte slijtage op wat uitsteekt. Alles komt uit knopen
+(`materialen.gietverf`), niet uit een beeld. Voor Nijmegen is dit een aanname (C). De acht materialen krijgen in de three.js-uitvoer
+geen eigen textuur (`zonder_tegel`): daar gaat de verwering per hoekpunt mee, zodat het textuurgeheugen op de telefoon gelijk blijft.
+De plaat heeft daar maar weinig hoekpunten, dus de smalle roeststrepen zijn er naar verwachting niet te zien (niet gebakken, niet getest).
+
+**Toets tegen Nijmegen.** Het bord is met de onscherpte van de foto over F40145, F45951 en GN2935 gelegd. Plaats, onscherpte en
+tonen zijn per foto gepast. Verklaard deel van het beeld:
+
+| Wat er over de foto ligt | F40145 | F45951 | GN2935 |
+|---|---|---|---|
+| dit bord | 85 % | 81 % | 89 % |
+| hetzelfde wapen ondersteboven | 78 % | 76 % | 87 % |
+| een donkere vlek zonder vorm | 77 % | 74 % | 85 % |
+| een leeg bord | 47 % | 64 % | 73 % |
+
+**Maat.** Van F45951, met de speklagen, de deur en de sierankers als maatstok: 0,87 x 1,02 m, van 3,95 tot 4,97 m. Het lege
+schild was 0,97 x 1,1 m.
+
+**Driehoeken.** Renderversie 109.700 voor het bord (was 4.200). Webversie ongeveer 1.950 (was 420); samen met de rest van de ingang
+uit de vorige ronde ongeveer 3.800 erbij (opgeteld, niet gebakken), budget 4.000. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet vaststaat**
+- Geen foto of document bewijst dat dit het bord was. Op de drie foto's is geen donkere tekst te vinden.
+- De kleuren zijn die van Winkel. Op foto's van 1933 en 1934 is het bord in Nijmegen donker.
+- Op F65726 en F45951 lijkt het drielicht eerder een venster met glas in lood dan metselwerk. Niet aangepast.

@@ -1,6 +1,6 @@
 # F1 Venster van vleugel en hoekgebouw
 
-*G0228 Station › Terugkerende elementen › Venster van vleugel en hoekgebouw* · issue: nog aan te maken ·
+*G0228 Station › Terugkerende elementen › Venster van vleugel en hoekgebouw* · issue: #49 ·
 [terug naar de terugkerende elementen](README.md)
 
 ## Wat het is
@@ -35,61 +35,65 @@ Werkuitsneden (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`,
 
 | Foto | Jaar | Wat je ziet | Gebruik |
 |---|---|---|---|
-| GN8177 | ca. 1930 | rechtervleugel: segmentbogen met lichte en donkere boogstenen; markiezen (zonneschermen) over het boogveld; donker boogveld | controle van vorm en peiljaar |
+| F65726 (RAN) | 1893-1894 | rechtervleugel en noordelijk hoekgebouw, kort na de bouw en scherp: siermetselwerk in de boogvelden, drie lichte blokken in de boog, aanzetstenen, borstwering in donkere lagen, blokken ernaast | vorm en patronen |
+| GN8177 (uitsnede x 2720-3900, y 1560-2020) | ca. 1930 | rechtervleugel: lichte kozijnen met donkerder ramen, dicht boogveld, zonneschermen op vijf assen | controle van vorm en peiljaar |
 | GN8178 | ca. 1930 | idem, schuiner | idem |
-| F33035 | 1930 | linkervleugel met zonneschermen | zonneschermen |
+| F33007, F33035 | 1930 | linkervleugel met open zonneschermen | zonneschermen |
+| F33189 (uitsnede x 0-340, y 330-660) | 1935 | zuidelijk hoekgebouw: drie open zonneschermen op de verdieping | zonneschermen |
 
 ## Wat we weten
 
-Gemeten op 3205 vanaf de grond in dezelfde uitsnede; afleesfout ongeveer 0,3 m.
+Gemeten op 3205 op het stramien van de plattegrond (59 px/m, rechtgezet; afleesfout 0,02-0,05 m). Hoogten boven het trottoir, breedten
+over de hele opening, diepten achter het gevelveld. De volledige tabellen staan in `gebouw.toml` onder `[venstertype.*]`.
 
-| Gegeven | Waarde | Bron | Betrouwbaarheid |
-|---|---|---|---|
-| Vorm van de boog | segmentboog, pijl ca. 0,5-0,57 m | 3205 | B |
-| Breedte dagopening vleugel | ca. 1,9 m (kozijn ca. 1,8 m) | 3205, x 1420-1720 | B |
-| Onderkant kozijn vleugel | ca. 1,7 m boven het trottoir | 3205 | B |
-| Bovenkant kozijn = geboorte vleugel | ca. 5,5 m | 3205 | B |
-| Top binnenkant boog vleugel | ca. 6,05 m; buitenkant boogstenen ca. 6,35 m | 3205 | B |
-| Plint (sokkel) | tot ca. 1,1 m; daarboven tot het kozijn een borstwering met banden | 3205 | B |
-| Kozijn | één middenstijl en één kalf op ongeveer 40 procent van boven; boogveld boven het kozijn zonder roeden getekend | 3205 | A |
-| Aanzetstenen | blokken die bij de geboorte uit de dagkant steken | 3205 | A |
-| Kelderlicht | klein rondboogje met rooster, in de plint onder elk venster | 3205 | A |
-| Hoekgebouw beneden | geboorte ca. 5,4 m, top ca. 5,8 m | 3205, x 700-1000 | B |
-| Hoekgebouw verdieping | onderkant ca. 7,2 m, geboorte ca. 10,0 m, top ca. 10,3 m | 3205, x 700-1000 | B |
-| Boogstenen om en om licht en donker | | GN8177 | B |
+| Gegeven | Begane grond | Verdieping | Bron | Betrouwbaarheid |
+|---|---|---|---|---|
+| Dagopening | 1,90 m, met een inspringing naar 1,74 m | 1,68 m, naar 1,50 m | 3205, 3203 | A |
+| Boog | segmentboog, geboorte 5,83 m, kruin 6,19 m; ring 0,18 m | geboorte 10,42 m, kruin 10,72 m; ring 0,16 m | 3205 | A |
+| Boogveld | dicht siermetselwerk vanaf 5,60 m, 0,16 m terug | vanaf 10,13 m | 3205, 3209; F65726 | A |
+| Kozijn | 1,60 m breed, onderkant 1,65 m, bovenkant 5,41 m; één middenstijl, één kalf op 3,88-4,06 m | 1,33 m breed, 7,24-9,97 m, kalf 8,89-9,02 m | 3205, 3209 | A |
+| Borstwering | schuin, vier donkere lagen, 1,10-1,56 m | 6,64-7,15 m | 3205, 3209; F65726 | A |
+| Lichte blokken naast de borstwering | 1,30-1,56 m | 6,64-6,90 m | 3205; F65726 | A |
+| Aanzetstenen | 5,65-5,97 m, met een schuine kop | 10,21-10,53 m | 3205; F65726 | A |
+| Boogstenen | drie lichte blokken in een donkere rollaag | idem | F65726, GN8177 | A |
+| Kelderlicht | rondboogje van 0,40 m breed met een ruitrooster, onder elk vleugelvenster; bij het zuidelijke hoekgebouw met spijlen | | 3205 | A |
+| Waterslag van de plint | 0,90-1,10 m, steekt 0,13 m voor het veld uit | | 3205, 3209 | B |
+
+Vensters die afwijken: het middelste venster beneden in de hoekgebouwen (smaller kozijn, een trede meer), de vensters in de noordelijke
+eindgevel (boog en kalf 0,2-0,3 m lager, 3207) en het venster in het risaliet van de linkervleugel (breder en dieper).
+
+**Patronen in de boogvelden, rechtervleugel** (F65726), as 1 tot en met 8 zonder de postingang op as 4: ruit, schuin, fijn, keper, blokken,
+schuin, staand. Noordelijk hoekgebouw: ruit. (B)
 
 ## Waarnemingen
 
 | Nr | Wat | Plek | Waarom | Peiljaar |
 |---|---|---|---|---|
-| WA7 | Zonneschermen (markiezen) hangen over het boogveld van een deel van de vleugelvensters | GN8177, rechtervleugel; F33035, linkervleugel | ze bepalen het beeld van de vleugels vanaf het plein | 1930: bestaand |
+| WA7 | Zonneschermen (markiezen). Rechtervleugel: op de assen 3, 5, 6, 7 en 8, op de foto opgetrokken. Linkervleugel: assen 5 tot en met 8, open. Zuidelijk hoekgebouw: alle drie de vensters van de verdieping, open | GN8177; F33007, F33035; F33189 | ze bepalen het beeld van de vleugels vanaf het plein | 1930 en 1935: bestaand |
 
 ## Het model nu
 
-- Code: `bouwlib/station.py`: `vleugel()`, binnenfunctie `raam()` (r. 214-215); `paviljoen()`, binnenfunctie
-  `ramen()` (r. 285-299). De opening zelf: `gevel()` en `_opening()` in `bouwlib/geo.py`. De boog komt uit
-  `boogpunten()` (`geo.py` r. 135): dat is al een segmentboog.
-- Sleutels in `gebouw.toml`: per vleugel `raam_breedte_m` 1,7, `raam_dorpel_m` 1,35, `raam_geboorte_m` 4,95,
-  `raam_boog_m` 0,5; per hoekgebouw `raam_breedte_m` 1,6 en `raam2_dorpel_m` 6,95, `raam2_geboorte_m` 9,9.
-  Pijl beneden 0,45, verdieping 0,35 (vast in de code).
-- Klopt: segmentboog; hoogten van de hoekgebouwvensters binnen de afleesfout.
-- Wijkt af:
-  - vleugelvensters ongeveer 0,35-0,55 m te laag (onderkant 1,35 tegen ca. 1,7; geboorte 4,95 tegen
-    ca. 5,5 m) en 0,1-0,2 m te smal;
-  - het glas loopt door in de boog, in de vleugels met de middenstijl erin (gezien in het aanzicht). Op de
-    tekening is het kozijn rechthoekig met een boogveld erboven;
-  - in de vleugels twee kalven (op de geboorte en 1,2 m lager); de tekening heeft er één, op ongeveer 40
-    procent van boven. De hoekgebouwen hebben in het model één kalf;
-  - de boogstenen zijn losse blokken met open voegen; op de tekening een gesloten rollaag met aanzetstenen.
-- Ontbreekt: borstwering onder de dorpel, kelderlichten.
-- In een aanzicht van het model lijkt het venster daardoor een rondboogvenster (vergelijk
-  `v_vleugelraam_strook_x2.png` (lokaal, niet in git) met de uitsnede van 3205).
+- Code: `bouwlib/vensters.py` tekent het hele venster; `geo._opening()` roept het aan voor openingen met een `type`. De velden, lisenen,
+  waterslag en kelderlichten van de vleugels komen uit `veldgevel()` in `bouwlib/hoekgevel.py`, net als bij de hoekgebouwen.
+- Sleutels in `gebouw.toml`: `[venstertype.begane_grond]`, `.verdieping`, `.middenvak`, `.eind_noord`, `.risaliet` en `.deur`; per bouwdeel
+  `vensters`, `boogveld(en)` en `zonneschermen`.
+- Klopt: modellijnen over 3205 en 3207 liggen op 0,03-0,05 m. In F65726, GN8177 en F33189 vallen vensters, banden en blokken op hun plaats.
+- Op de assen 5, 6 en 7 van de rechtervleugel tekent 3205 de vensters 0,1-0,2 m uit het stramien. Plattegrond 3203 en de foto's volgen het
+  stramien; het model ook.
+- Per venster ca. 590 driehoeken, in de webversie ca. 250.
+- Ontbreekt nog: boogjesfries ([F4](F4_boogjesfries.md)), sierankers ([F6](F6_sierankers.md)), het maaswerk in het middelste venster van de
+  verdieping ([A7.3](../A_buitenkant/A7_zuidelijk_hoekgebouw/A7.3_maaswerkvenster.md)).
 
 ## Interpretatie
 
-- Het boogveld is op de tekening leeg. Het kan een bovenlicht zonder roeden zijn of een dicht veld; op
-  GN8177 is het donker, wat op glas kan wijzen. (C)
-- De kleur van de boogstenen (licht en donker om en om) komt van de foto; het materiaal is onbekend, zie 0.3. (C)
+- **Het boogveld is dicht.** Doorsnede GH op 3209 tekent boven het kozijn metselwerk, en op F65726 zijn de tegelpatronen te zien. (A)
+- **Het hoogteverschil was een modelfout.** Op het stramien gemeten zaten de vleugelvensters 0,3 m (dorpel) tot 0,7 m (kruin van de boog) te laag en stonden de hoekgebouwen
+  als geheel 0,20 m te laag ten opzichte van het trottoir. Ze hebben daarom `peil_m = 0.2` gekregen. Gevel, dak en schoorstenen gaan mee
+  omhoog, en de hoektorens ook. (A)
+- Patronen in de boogvelden van de linkervleugel: as 8 (blokken in rijen) en as 9 (fijne ruit) zijn te lezen op GN8178, x 200-570, y 1450-1500 (B).
+  Van de andere assen en van het zuidelijke hoekgebouw is geen foto leesbaar; die zijn overgenomen van rechts. (C)
+- Kleur van de borstwering: donkere, geglazuurde steen, naar de grijswaarde op F65726. (B)
+- Uitsteek van de open zonneschermen (0,85-0,90 m): geschat. (C)
 
 ## Onderdelen
 
@@ -97,7 +101,7 @@ Gemeten op 3205 vanaf de grond in dezelfde uitsnede; afleesfout ongeveer 0,3 m.
 
 ## Open vragen
 
-- Glas of dicht boogveld boven het kozijn?
-- Komt het verschil in hoogte (vleugel 0,4-0,6 m) door een fout in het model of door de scheefstand van
-  het blad? Opnieuw meten op het stramien van de plattegrond.
-- Welke vensters hadden in 1935-1939 zonneschermen?
+- Vensters op de verdieping van het zuidelijke hoekgebouw staan op 3205 0,05 m breder getekend dan die van het noordelijke. Het model houdt
+  de noordelijke maat aan.
+- 3203 tekent tussen as 6 en 7 van de rechtervleugel een nis in de gevel, op de plaats van de brievenbus (A6.4).
+- Doorsnede GH tekent de plintmuur onder de waterslag bijna gelijk met de lisenen; op 3205 is dat niet te zien. Niet overgenomen.

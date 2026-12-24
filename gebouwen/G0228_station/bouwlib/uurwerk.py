@@ -1,9 +1,10 @@
 """De klok in het leien dak (GN11219) en het elektrische uurwerk in de gevel (F33161)."""
-from math import cos, sin, pi, hypot
-from .geo import Stelsel
+from math import cos, sin, pi, hypot, radians
+from .geo import Stelsel, boogstenen
 
 IJZER, KOPER = "gietijzer", "uurkoper"
 ROMEINS = ("XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI")
+ONDERSTE_UREN = range(4, 9)     # in de gevel staan IIII tot en met VIII met de voet naar de rand, zodat ze rechtop te lezen zijn (F33161)
 
 
 def vlak(B, st, mat, rand, d):
@@ -166,31 +167,33 @@ def luifelklok(B, l, midden, voor):
     wijzers(B, st, r, .123, l["klok_uren"], l["klok_minuten"], fijn)
 
 
-def gevelklok(B, gevel, x, z, r):
+def gevelklok(B, gevel, x, z, r, ring):
     """Het ronde venster blijft open. Smeedwerk voor het opaalglas, zonder witte schijf."""
     if B.detail == 0:
         return
     st = Stelsel(gevel.p(x, z), gevel.n)
     fijn = B.detail == 2 and not getattr(B, "web", False)
     n = 80 if fijn else 32
-    draai(B, st, "baksteen", 0, 0, [(r, .013), (r+.25, .02)], n)
-    draai(B, st, "hardsteen", 0, 0, [(r-.004, -.095), (r, .035), (r+.074, .063)], n)
-    if fijn:
-        draai(B, st, "natuursteen", 0, 0, [(r+.089, .063), (r+.11, .049)], n)
-        draai(B, st, "hardsteen", 0, 0, [(r+.235, .041), (r+.28, .055)], n)
-    d = -.188
-    for a, b in ((.038, .103), (.512, .538), (.935, .984)):
+    # F8. De rand is een rollaag met lichte blokken; het onderste derde deel is helemaal licht (F65727). A.
+    onder, half = radians(112), radians(7)
+    boogstenen(B, st, 0, 0, r, ring, (-pi, pi), [(-pi, -onder), *((radians(h)-half, radians(h)+half) for h in (-92, -65, -33, 0, 33, 65, 92)), (onder, pi)], dag=.186)
+    # Losse cirkels om de cijfers, spaken tot de rand en een ster die voor de binnenring eindigt: F65727 van buiten, F33161 van binnen. A.
+    d, hart = -.188, .744
+    for a, b in ((.095, .122), (.512, .54), (.945, .967)):
         draai(B, st, IJZER, 0, 0, [(a*r, d), (b*r, d)], n)
     for i, tekst in enumerate(ROMEINS):
         p = uurpunten(i)
         w = .049 if i%2 == 0 else .022
-        vlak(B, st, IJZER, [p(-w*r, .08*r), p(w*r, .08*r), p(0, .52*r)], d)
-        draai(B, st, IJZER, *p(0, .735*r), [(.166*r, d), (.194*r, d)], 28 if fijn else 10)
+        vlak(B, st, IJZER, [p(-w*r, .1*r), p(w*r, .1*r), p(0, .47*r)], d)
+        draai(B, st, IJZER, *p(0, hart*r), [(.139*r, d), (.162*r, d)], 28 if fijn else 10)
+        streek(B, st, IJZER, p(.137*r, .51*r), p(.258*r, .96*r), .03, d)
         if fijn:
-            cijfers(B, st, p, tekst, .735*r, .046*r, .148*r, d+.005, True)
-            streek(B, st, IJZER, p(.137*r, .51*r), p(.258*r, .96*r), .021, d)
+            om = -1 if i in ONDERSTE_UREN else 1
+            cijfers(B, st, lambda x, h, p=p, om=om: p(om*x, hart*r+om*(h-hart*r)), tekst, hart*r, .046*r, .148*r, d+.005, True)
     if fijn:
         for i in range(24):
             p = uurpunten(i/2)
-            streek(B, st, IJZER, p(0, .103*r), p(0, .51*r), .012, d+.003)
-    rond(B, st, KOPER, 0, 0, .071*r, d+.01, 20)
+            streek(B, st, IJZER, p(0, .12*r), p(0, .47*r), .012, d+.003)
+        for i in range(7):                          # de opengewerkte roos in het midden
+            p = uurpunten(2*i)
+            draai(B, st, IJZER, *p(0, .062*r if i else 0), [(.02*r, d+.003), (.033*r, d+.003)], 14)

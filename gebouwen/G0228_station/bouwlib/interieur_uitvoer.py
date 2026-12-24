@@ -129,7 +129,7 @@ def tegenvlak(B, p):
                 continue
             stap = Vector((0, .045 if y > p.hart else -.045, 0))
         elif all(abs(q.x-x) < 1e-5 for q in punten):
-            if min(abs(x-u) for u in (p.l, p.h, p.a+p.kop, p.b-p.kop)) > 1e-5:
+            if min(abs(x-u) for u in (p.l, p.h, *p.wangen)) > 1e-5:
                 continue
             stap = Vector((.045 if x > sum(p.assen)/2 else -.045, 0, 0))
         else:
