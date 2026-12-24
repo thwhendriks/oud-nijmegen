@@ -16,9 +16,6 @@ lengte_m = 29.66
 diepte_m = 14.24
 kopwand_m = 0.42
 wand_m = 0.64
-# Voorwand van het risaliet: de binnenkant ligt op y -2,26. HUA 959-3210 tekent hem op -2,255 tot -2,29, F65729 geeft de hoek met de
-# zijmuur op -2,255 (rechtgetrokken op x 4,835). Hij is dus dunner dan de lange wand. Betrouwbaarheid A.
-risaliet_wand_m = 0.54
 # Hulpvlak achter de zijmuur van het risaliet, buiten de zuilenas. De muur zelf (blinde boog, nis van het wapen) staat ervoor. Het vlak
 # mag niet met de buitengevel meeschuiven: dan komt het voor de muur te liggen. Geen maat van een blad.
 wang_achter_m = 0.055
