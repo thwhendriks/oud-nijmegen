@@ -178,7 +178,7 @@ Metingen en onzekerheden staan in dossier E1.3. Beide prentbriefkaarten van Het 
 | HUA beeldbank 809779 | De leien vlakken knikken om de ingang heen. |
 | GN8177 en GN8178 | De witte cirkel van de stationsklok is beduidend kleiner dan in het ontwerp. Afzonderlijke boogjes in de ramen, bindroeden, deuren en witte dakrand. |
 | GN11219 | De scherpste foto van de twee cijferkransen, de ruitjes, negen ronde versieringen op de huif en de getande onderkant van de lijst. Takken en een vlag dekken een deel van de voet af. |
-| GN11218 | Van dichtbij zijn de gedraaide muursteunen, geribde onderkant, afgeschuinde deurhoeken, open deurbladen en het glas in lood te zien. De tijdelijke borden en de groep op de trap horen bij de gebeurtenis. |
+| GN11218 | Van dichtbij zijn de gedraaide muursteunen, geribde onderkant, afgeschuinde deurhoeken, open deurbladen en het glas in lood te zien. De groep op de trap hoort bij de gebeurtenis. De borden GEEN TOEGANG niet: op een foto uit 1934 hangt er ook een, zie A1.4. |
 | F33007 en F45955 | Controle van de breedte en de kap van de klok vanaf rechts en van de gevel als geheel van voren. |
 
 ## Modellen van derden

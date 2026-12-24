@@ -15,7 +15,7 @@ from .geo import Bouwer, Stelsel, fijn
 STEEN, HOUT, KOZIJN, STAAL, KOPER = "natuursteen", "deur", "kozijn", "gietijzer", "uurkoper"
 WIT, ZWART = "paal_wit", "roet"
 BINNEN = {HOUT: "eiken", KOPER: "messing", STAAL: "ijzer", "glas": "uurglas"}      # dezelfde stoffen in de hal
-LAK = .0005                                     # zo ver liggen de letters voor de plaat
+LAK, WEBLAK = .0005, .002                       # zo ver liggen de letters voor de plaat; in de browser verder, anders flikkeren ze van een afstand
 
 
 # ---------------------------------------------------------------- hulp
@@ -252,15 +252,15 @@ def blad(B, half, m, s, bord=False, kruk=False):
         r1 = W - (breed - over + .003 if s > 0 else .002)
         r0, z1, z0, n = r1 - q["breed_m"], q["boven_m"], q["boven_m"] - q["hoogte_m"], dik + .009
         doos(WIT, r0, r1, dik + .001, n, z0, z1)
-        rm, richting = (r0 + r1) / 2, 1 if s > 0 else -1        # lezen van de binnenkant af
+        rm, richting, lak = (r0 + r1) / 2, 1 if s > 0 else -1, LAK if vol else WEBLAK        # lezen van de binnenkant af
         z = z1 - q["marge_m"] - q["letter_m"] / 2
         for tekst, breed in zip(q["tekst"], q["letter_breed"]):
             for v in regel(tekst, q["letter_m"], breed, .13, breed * 1.32, bochten=3 if vol else 1):
-                p(ZWART, [(rm + richting * u, n + LAK, z + h) for u, h in v], (0, 1, 0))
+                p(ZWART, [(rm + richting * u, n + lak, z + h) for u, h in v], (0, 1, 0))
             z -= q["letter_m"] + q["regel_m"]
         for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1)) if vol else ():       # een spijker in elke hoek
             r, z = r + math.copysign(.025, rm - r), z + math.copysign(.018, z0 + z1 - 2 * z)
-            p(STAAL, [(r + .004 * math.cos(i * math.pi / 4), n + LAK, z + .004 * math.sin(i * math.pi / 4)) for i in range(8)], (0, 1, 0))
+            p(STAAL, [(r + .004 * math.cos(i * math.pi / 4), n + lak, z + .004 * math.sin(i * math.pi / 4)) for i in range(8)], (0, 1, 0))
 
 
 def _stand(st, s, half, vloer, d, graden):
@@ -332,11 +332,11 @@ def bord(B, st, m, hoogte):
     kruisen, aan twee haken onder het kozijn."""
     q, vol = m["bord"], fijn(B)
     (w, h), b, steekt = q["wit_m"], q["lat_m"], q["steekt_m"]
-    top, d = hoogte - q["onder_latei_m"], -q["diepte_m"]
+    top, d, lak = hoogte - q["onder_latei_m"], -q["diepte_m"], LAK if vol else WEBLAK
     onder, half = top - h, w / 2
     B.sdoos(st, WIT, -half - .01, half + .01, onder - .01, top + .01, d - .008, d, rug=True)
     for v in regel(q["tekst"], q["letter_m"], bochten=3 if vol else 1):
-        _richt(B, ZWART, [st.p(u, (top + onder) / 2 + q["letter_op_m"] + z, d + LAK) for u, z in v], st.n)
+        _richt(B, ZWART, [st.p(u, (top + onder) / 2 + q["letter_op_m"] + z, d + lak) for u, z in v], st.n)
 
     def lat(langs, hart, d0, d1):
         """Een lat langs u (langs=True) of z, met aan beide einden een ronde neus."""
