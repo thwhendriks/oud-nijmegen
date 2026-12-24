@@ -3841,7 +3841,7 @@ Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Ta
   4,6 tot 4,8% meer pixels dan in de breedte. Het model gebruikte voor beide 59 (of 118) px/m.
 - **Hoogte:** de gevel van het model is ca. 3,5% te hoog (2 tot 4,5%). Goot middenbouw 12,75 m ± 0,2 in plaats van 13,2 m.
 - **Lengte:** waarschijnlijk 113,9 m ± 0,5 in plaats van 112,9 m, niet zeker. De krant noemt 113 m.
-- **Hal:** waarschijnlijk niet te laag; de gevel waar hij mee vergeleken werd is te hoog.
+- **Hal:** niet beslist. De gevel waar hij mee vergeleken werd is te hoog; de hal zelf kan nog 0 tot 2% te laag zijn.
 
 **Wat niet lukte**
 - De luchtfoto van 1936 ijken op bewaarde panden: de passing gaf geen eenduidige schaal. De middenperronkap is als toets gebruikt.
