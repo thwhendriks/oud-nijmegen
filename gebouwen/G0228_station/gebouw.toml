@@ -6917,6 +6917,7 @@ straal_m = [1.6, 2.4]
 vrij = 0.6                         # deel van de straal dat vrij blijft van de bovenrand
 in_grond_m = 0.3
 vanaf_y_m = -110.0
+web_ruimer = 1.45                  # webversie: zoveel verder uit elkaar en breder, dus ongeveer half zoveel struiken
 
 # De straat voor de noordelijke poort (C6.2). Het plein ligt in het model vlak op 0; hier loopt het op naar de gevels en de poort en daalt
 # het langs de gebogen muur. Buiten het net blijft het vlak. Hoogten boven het plein: +0,90 (tekeningpeil) is 0,35.
@@ -7235,7 +7236,7 @@ bak_belichting = 1.5
 textuur_groot_px = 2048
 textuur_klein_px = 1024
 grote_textuur_vanaf_m2 = 600.0
-plein_grens_m = [-98.0, 84.4, -70.7, 45.6]
+plein_grens_m = [-98.0, 126.0, -70.7, 45.6]      # rechts voorbij de voet van het talud (#212); talud.webwand sluit de snede
 # De effen grond eromheen: ruim voorbij de koppen van de perrons.
 grond_grens_m = [-245.0, 290.0, -180.7, 125.6]
 # Spiegelingen in de kijker: ruiten spiegelen de omgeving (lucht.jpg), de plassen laten het

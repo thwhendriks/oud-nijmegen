@@ -135,6 +135,25 @@ class Talud:
         uit = [_links_om([Vector((*co[i], z(co[i]))) for i in f]) for f, v in zip(drie, van) if 0 in v and 1 not in v]
         return [q for q in uit if (q[1].xy - q[0].xy).cross(q[2].xy - q[0].xy) > 1e-7]
 
+    def in_kuil(self, p, ruim=0.3):
+        """Ligt p boven het talud of het erf, of binnen `ruim` van de rand?"""
+        p = Vector(p[:2])
+        return _binnen(p, self.rand) or _dichtst(p, self.rand + self.rand[:1])[0] < ruim
+
+    def webwand(self, B, grens):
+        """De webversie knipt het plein af op een rechthoek (plein_grens_m), met vlakke grond eromheen. Waar die snede door de kuil
+        loopt, sluit deze wand het gat onder die grond."""
+        x0, x1, y0, y1 = (g + s * 0.01 for g, s in zip(grens, (1, -1, 1, -1)))
+        hoeken = [Vector(p) for p in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        for a, b in zip(hoeken, hoeken[1:] + hoeken[:1]):
+            n = math.ceil((b - a).length)
+            rij = [a.lerp(b, i / n) for i in range(n + 1)]
+            z = [self.hoogte(p) for p in rij]
+            for p, q, zp, zq in zip(rij, rij[1:], z, z[1:]):
+                if zp is not None or zq is not None:
+                    zp, zq = ((self.z0 if v is None else v) - 0.1 for v in (zp, zq))      # iets onder de grond, zodat er geen kier is
+                    B.vlak(self.t["mat"], [(*q, zq), (*p, zp), (*p, 0.0), (*q, 0.0)])
+
     # --- hek en begroeiing ------------------------------------------------------------------------------------------------
 
     def hek(self, B):
@@ -169,16 +188,17 @@ class Talud:
                 v, zv = p.lerp(q, f), z + (zq - z) * f
                 B.staaf("gietijzer", (*v, zv + h["spijl_onder_m"]), (*v, zv + h["hoog_m"] - h["punt_m"] - h["zak_m"] * 4 * f * (1 - f)), h["spijl_m"] / 2, 3)
 
-    def struiken(self):
+    def struiken(self, web=False):
         """Vaste plekken voor het struikgewas op de helling: (soort, x, y, hoogte, straal, z). De foto's tonen een dicht dek, geen losse planten (C)."""
         d = self.t["begroeiing"]
         r = random.Random("bosstrook")
-        s, uit = d["afstand_m"], []
+        f = d["web_ruimer"] if web else 1.0                       # in het web minder en bredere struiken
+        s, uit = d["afstand_m"] * f, []
         xs, ys = [p.x for p in self.helling], [p.y for p in self.helling]
         for i in range(math.ceil((max(xs) - min(xs)) / s)):
             for k in range(math.ceil((max(ys) - min(ys)) / s)):
                 p = Vector((min(xs) + (i + 0.5 * (k % 2) + r.uniform(0.2, 0.8)) * s, min(ys) + (k + r.uniform(0.2, 0.8)) * s))
-                hoog, straal = r.uniform(*d["hoogte_m"]), r.uniform(*d["straal_m"])
+                hoog, straal = r.uniform(*d["hoogte_m"]), r.uniform(*d["straal_m"]) * f
                 if p.y < d["vanaf_y_m"] or not _binnen(p, self.helling) or _dichtst(p, self.lijn)[0] < straal * d["vrij"] or _dichtst(p, self.lijn)[1] < self.spoor:
                     continue
                 uit.append((d["soort"], p.x, p.y, hoog, straal, self.hoogte(p) - d["in_grond_m"]))

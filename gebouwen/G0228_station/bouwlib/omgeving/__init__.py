@@ -28,6 +28,8 @@ def _bouw_delen(B, G):
         return
     B.kies("stoffering")
     talud.hek(B)
+    if getattr(B, "web", False):
+        talud.webwand(B, G["web"]["plein_grens_m"])
     bouw_tramhuisje(B, o)
     bouw_straatmeubilair(B, o)
     bouw_tram(B, o)

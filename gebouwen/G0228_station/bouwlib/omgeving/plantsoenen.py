@@ -408,5 +408,5 @@ def bouw_plantsoenen(B, o, talud):
         dx, dy, hp = o["boomsoorten"][soort].get("steunpaal_m", (0, 0, 0))
         if hp:
             B.staaf("stam", (x + dx, y + dy, stoep), (x + 0.7 * dx, y + 0.7 * dy, stoep + hp), 0.045)
-    for soort, x, y, h, r, z in talud.struiken():
+    for soort, x, y, h, r, z in talud.struiken(getattr(B, "web", False)):
         _heester(B, soort, x, y, h, r, z)
