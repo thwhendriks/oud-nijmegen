@@ -53,6 +53,9 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 | Middenbouw | nissen vanaf 12,09 m, bovenkant goot 13,20 m (3205: 13,26) | 3205, 3209, F65727 | A |
 | Zijkanten van het risaliet | nissen vanaf 13,20 m, bovenkant goot 14,27 m | 3209 | A |
 | Hoekgebouwen | nissen vanaf 11,05 m, bovenkant goot 12,10 m boven het eigen peil | 3205, 3207 | A |
+| Onder het dakhuis van de hoekgebouwen | nissen vanaf 12,07 m boven het eigen peil, zonder goot; een lichte band van 0,19 m eronder; zeven nissen, 0,40 m hart op hart | hoogte en vorm 3205, 3206; aantal F65726, F65722, F33189 (3205 en 3206 tekenen er acht) | A; aantal aan het perron C |
+| Uitsteek van de goot, hoekgebouwen | bak 0,13 m, ronde rand 0,21 m voor het vlak van de lisenen | gemiddelde van beide hoeken op 3205 en 3207 (0,10-0,17 en 0,16-0,29 m) en F65726 (0,13 en 0,18 m) | B |
+| Perronkant van de hoekgebouwen, boven de kap | dezelfde drie vlakken als aan het plein: dakhuis vooraan, veld eronder en hoeklisenen 0,12 m terug, velden ernaast 0,24 m terug | 3203, 3206, 3207 | A |
 | Perron | nissen vanaf 6,58 m, bovenkant 7,245 m; negen nissen per travee, acht in de smallere vakken; 34 vakken, ook langs middenbouw en hoekgebouwen. Vanaf het perron gemeten is dat 5,98 m; 3206 tekent 6,10 tot 6,16 m en acht nissen | F65728, F45949; plaats van de vakken 3206 | A; buiten x -42 tot 45 C |
 | Perron, boven het holle profiel | een laag strekken, geen goot: die hangt aan de kap (onderkant 7,25 m) | F65728, 959-3221 | A |
 | Leien op de goot | zeshoekig, 0,155 m breed, twee rijen | 3209, F65727, GN8177, GN8178 | A |
@@ -67,7 +70,8 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 ## Het model nu
 
 - Code: `goot()` in `bouwlib/fries.py`. Tekent een stuk fries met de goot erboven, met een verstek om de hoeken. Aangeroepen in
-  `station.py` voor middenbouw, risaliet, vleugels, hoekgebouwen en perrongevel.
+  `station.py` voor middenbouw, risaliet, vleugels, hoekgebouwen en perrongevel. `onder_dakhuis()` tekent het fries zonder goot onder
+  de dakhuizen van de hoekgebouwen (sleutel `fries_dakhuis`).
 - Maten: `[boogjesfries]` in `gebouw.toml` heeft de vorm die overal gelijk is; elk bouwdeel heeft onder `fries` de eigen hoogten,
   uitsteken en aantallen nissen.
 - Webversie: nis met driehoekige kop, zonder kraagjes, voegen en losse leien; 37 driehoeken per strekkende meter.
@@ -88,6 +92,7 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 
 ## Open vragen
 
+- Aantal nissen onder de dakhuizen aan het perron: geen foto toont ze. Het model heeft er zeven, zoals aan het plein; 3206 tekent er acht (C).
 - Aantal nissen in de zijgevels van de hoekgebouwen naar de vleugels: geen blad tekent ze, het aantal is afgeleid (C).
 - De traveeën aan het perron zijn op de foto's en op 959-3217 3,33 m lang, in het model 3,29 m (959-3205 en 3206). Daardoor ligt het fries van
   de zuidvleugel op F65728 in de lengte tot 0,5 m naast de foto. Dat hoort bij het stramien (A9.1, #47).

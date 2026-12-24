@@ -44,6 +44,8 @@ class Plan:
         zuil = self.data["zuilen"]
         midden = (self.a+self.b)/2
         self.assen = (midden-zuil["hart_x_m"]/2, midden+zuil["hart_x_m"]/2)
+        achter = self.data["hal"]["wang_achter_m"]
+        self.wangen = (self.assen[0]-achter, self.assen[1]+achter)
         self.voor = d+zuil["eerste_rij_m"]
         self.na = self.voor+zuil["hart_y_m"]
         self.hart = (self.voor+self.na)/2
@@ -55,10 +57,11 @@ class Plan:
         self.front = self.achter-self.data["loketten"]["diepte_m"]
         self.wl = w["x_links_m"]+self.data["hal"]["kopwand_m"]
         self.wr = min(w["x_rechts_m"]-self.kop, self.wl+self.data["wachtkamer"]["breedte_m"])
-        self.wv = w["y_voorgevel_m"]+self.kop
+        self.wv = w["y_voorgevel_m"]+self.data["wachtkamer"]["pleinwand_m"]
         self.wa = w["y_voorgevel_m"]+w["diepte_m"]-self.kop
         self.wz = w["hoogte_vloer_m"]
         self.wtop = self.wz+self.data["peilen"]["verdieping_gh_m"]-.34
+        self.gaten = {}         # openingen per kamer en wand, zoals wand() ze in de gevel vindt
 
     def standpunten(self):
         for naam in ("F65731", "F65730", "ZN36252", "F65729"):
@@ -146,6 +149,7 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None, nissen=None
             d = max(d, st.o.y-kap+.025)
         gaten.append((links, rechts, rand, d))
     if nissen:
+        gaten = interieur_inrichting.openingen(gaten, vloer, "klok" in nissen)
         return interieur_inrichting.nissen(B, st, lengte, vloer, dek, gaten, nissen, grenzen)
 
     def vlak(u, v, laag, hoog):
@@ -204,27 +208,29 @@ def dozen(B, schil, p):
             hoog = p.midtop if naam == "hal" and k in (1, 2, 3) else top
             if deel:
                 lengte = (dx*dx+dy*dy)**.5
-                dikte = p.kop if dx == 0 or naam == "wachtkamer" else p.d
+                dikte = p.b-p.wangen[1] if deel == r and dx == 0 else p.kop if dx == 0 or naam == "wachtkamer" else p.d
                 if naam == "hal" and deel == m and dx == 0:
                     interieur_inrichting.kopwand(B, p, st, hoog)
                     continue
                 achter = p if naam == "hal" and deel == "perronzijde" else None
                 nissen = None
-                if naam == "hal" and dy == 0 and deel != r:
-                    # De lange wanden: het wandvlak van 959-3210, met wandpijlers en nissen.
+                if naam == "hal" and dy == 0:
+                    # De lange wanden: het wandvlak van 959-3210, met wandpijlers en nissen. Het risaliet heeft eigen openingen.
                     nissen = p.data["wandpijlers"]
-                    nissen = {**nissen, **nissen["perron" if achter else "plein"]}
+                    nissen = {**nissen, **nissen["perron" if achter else "risaliet" if deel == r else "plein"]}
                     st = geo.Stelsel(st.p(0, 0, nissen["vlak_m"]), st.n)
                     dikte += nissen["vlak_m"]
                 gaten = wand(B, schil, deel, st, lengte, z, hoog, dikte, achter, nissen)
+                p.gaten[naam, k] = gaten
                 interieur_inrichting.wandwerk(B, p, st, lengte, gaten, naam, nissen)
                 B.kies(naam)
             elif naam != "wachtkamer":    # perronwand en noordwand: zie interieur_inrichting.wachtkamer
                 B.vlak("kalk", [(*b, z), (*a, z), (*a, hoog), (*b, hoog)])
 
     m, r, a = "middenbouw", "middenrisaliet", "perronzijde"
-    kamer("hal", [(p.l, p.d), (p.a+p.kop, p.d), (p.a+p.kop, p.v),
-                  (p.b-p.kop, p.v), (p.b-p.kop, p.d), (p.h, p.d),
+    zuid, noord = p.wangen
+    kamer("hal", [(p.l, p.d), (zuid, p.d), (zuid, p.v),
+                  (noord, p.v), (noord, p.d), (p.h, p.d),
                   (p.h, p.achter), (p.l, p.achter)],
           [m, r, r, r, m, m, a, m], p.z, p.top)
     kamer("wachtkamer", [(p.wl, p.wv), (p.wr, p.wv), (p.wr, p.wa), (p.wl, p.wa)],
@@ -377,6 +383,14 @@ def onder_dak(B, p, marge=.12):
                     else:
                         uit.append(v)
                 vlakken[:] = uit
+            # De muur boven de zuilen is iets breder dan het risaliet. Waar hij boven het hoofddak uitkomt
+            # houdt hij op achter de zijwand van het dwarsdak.
+            muur = p.b-midden
+            naast = [((midden+zijde*(muur-.02), 0, 0), (-zijde, 0, 0)), ((midden+zijde*(muur+.1), 0, 0), (zijde, 0, 0)),
+                     ((0, y0, zm-marge), (0, dy*hm, -1)), ((0, 0, p.m["hoogte_goot_m"]), (0, 0, -1)), ((0, half, 0), (0, dy, 0))]
+            for vlakken in B.delen.values():
+                vlakken[:] = [q for v in vlakken for q in (buiten_volume(v, naast) if max(c.z for c in v[1]) > p.m["hoogte_goot_m"]
+                                                           and raakt(v, naast) else [v])]
             if not geknipt:
                 continue
             B.kies("gewelf")

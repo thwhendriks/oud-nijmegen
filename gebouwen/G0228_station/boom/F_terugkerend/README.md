@@ -12,12 +12,13 @@ Op HUA 959-3207 is de schaal 80-81 pixels per meter, niet 59.
 | Code | Element | Dossier | Komt voor in | Status |
 |---|---|---|---|---|
 | F1 | Venster van vleugel en hoekgebouw: segmentboog, kruiskozijn, borstwering, kelderlicht | [dossier](F1_venster_vleugel_paviljoen.md) | A5, A6, A7, A8 | wijkt af (maat, glas in de boog, kalven) |
-| F2 | Dakkapel met spitsdakje en makelaar | [dossier](F2_dakkapel.md) | A1, A5, A6, A7, A8 | wijkt af (recht piramidedakje); perronzijde en dwarsdak ontbreken |
-| F3 | Nokkam met makelaars | [dossier](F3_nokkam.md) | A1, A5, A6, A7, A8 | wijkt af (zaagtand) |
+| F2 | Dakkapel met spitsdakje en makelaar | [dossier](F2_dakkapel.md) | A1, A5, A6, A7, A8 | gebouwd (#51), in review |
+| F3 | Nokkam met makelaars | [dossier](F3_nokkam.md) | A1, A5, A6 (A7 en A8 alleen bij de oplevering) | gebouwd (#52), in review |
 | F4 | Boogjesfries onder de goot | [dossier](F4_boogjesfries.md) | A1, A5-A9 | wijkt af (tandlijst) |
 | F5 | Topgevel met rechte deklijst | [dossier](F5_topgevel.md) | A1.2, A2.2, A2.3, A5.2, A6.2, A7.1, A8.1 | wijkt af (getrapt, behalve A2.2) |
 | F6 | Sierankers | [dossier](F6_sierankers.md) | A2.2, A5-A9 | gebouwd (#55), in review |
 | F7 | Ingezwenkte torenspits | [dossier](F7_torenspits.md) | A4, A7.2, A8.2 | wijkt af (rechte kegel) |
 | F8 | Speklagen, boogstenen en hoekblokken | [dossier](F8_speklagen.md) | alle | gebouwd (#60), in review; materiaal open |
+| F9 | Gebeeldhouwde ornamenten: kapitelen, sluitstenen, rozetten en snijwerk | [dossier](F9_ornamenten.md) | B1.3, B1.4, B1.5, B1.7, B1.8 | bestaat, vereenvoudigd; eerst per motief de scherpste bron zoeken |
 
-F8 is nieuw ten opzichte van de eerste inhoudsopgave.
+F8 en F9 zijn nieuw ten opzichte van de eerste inhoudsopgave.

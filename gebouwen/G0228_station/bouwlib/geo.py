@@ -293,7 +293,7 @@ def boogpunten(uc, b, z1, h, n=10):
 def gevel(B, st, mat, u0, u1, z0, z1, openingen=(), banden=(), diepte=0.28, steen="natuursteen", n_boog=10):
     """Een recht gevelvlak met openingen, dagkanten, kozijnen, blokken en speklagen.
 
-    opening: dict(u, b, z0, z1, boog=0, soort='raam'|'deur'|'blind', glas='glas',
+    opening: dict(u, b, z0, z1, boog=0, soort='raam'|'deur'|'blind'|'gat', glas='glas',
                   delen=1, kalf=[hoogtes], blok=True, dorpel=True)
     band: (z, hoogte, uitsteek, materiaal)
     De bogen en blokken om een opening staan in omlijsting (zie de functie), of anders in blok, ring en sluit.
@@ -330,7 +330,8 @@ def gevel(B, st, mat, u0, u1, z0, z1, openingen=(), banden=(), diepte=0.28, stee
                     B.vlak(mat, [st.p(ua, start), st.p(ub, start), st.p(ub, eind), st.p(ua, eind)])
                 start = None
     for o in ops:
-        _opening(B, st, mat, o, diepte, steen, n_boog)
+        if o.get("soort") != "gat":         # een gat wordt door de aanroeper gevuld
+            _opening(B, st, mat, o, diepte, steen, n_boog)
     if simpel:
         return
     for zb_, hb, db, mb in banden:
@@ -354,7 +355,7 @@ def gevel(B, st, mat, u0, u1, z0, z1, openingen=(), banden=(), diepte=0.28, stee
             if q - p > 0.03:
                 B.sdoos(st, mb, p, q, zb_, zb_ + hb, 0, voor(B, db))
         for o in ops if fijn(B) else ():        # een band is een laag van het metselwerk en loopt de dagkant in (F65727)
-            if o.get("rond") or "venster" in o or "dagkant" in o or zb_ < o["z0"] or zb_ + hb > o["z1"]:
+            if o.get("rond") or o.get("soort") == "gat" or "venster" in o or "dagkant" in o or zb_ < o["z0"] or zb_ + hb > o["z1"]:
                 continue
             d = o.get("diepte", diepte)
             for s in (-1, 1):
@@ -589,22 +590,6 @@ def pinakel(B, x, y, z0, b, h, mat="natuursteen", bol=True):
         B.vlak(mat, [c[i], c[(i + 1) % 4], top])
     if bol and B.detail >= 2:
         B.doos(mat, x - 0.07, y - 0.07, z0 + h - 0.05, x + 0.07, y + 0.07, z0 + h + 0.12)
-
-
-def dakkapel(B, x, y, z, n, b=0.85, h=1.0, diep=1.6, mat="lei", wang="lood"):
-    """Kleine dakkapel met puntdak; (x, y, z) = midden onderkant voorvlak, n = kijkrichting."""
-    st = Stelsel((x, y, 0), n)
-    s = b / 2
-    B.sdoos(st, wang, -s, s, z, z + h, -diep, 0, rug=False)
-    if B.detail >= 1:
-        B.vlak("glas", [st.p(-s + 0.12, z + 0.15, 0.01), st.p(s - 0.12, z + 0.15, 0.01), st.p(s - 0.12, z + h - 0.1, 0.01), st.p(-s + 0.12, z + h - 0.1, 0.01)])
-    o = 0.12
-    top = st.p(0, z + h + b * 0.95, -0.25)
-    c = [st.p(-s - o, z + h, o), st.p(s + o, z + h, o), st.p(s + o, z + h, -diep), st.p(-s - o, z + h, -diep)]
-    for i in range(4):
-        B.vlak(mat, [c[i], c[(i + 1) % 4], top])
-    if B.detail >= 2:
-        B.staaf("gietijzer", top, top + Z * 0.5, 0.02)
 
 
 def toren(B, cx, cy, r, z_kraag, z_goot, z_spits, z_top, **kw):

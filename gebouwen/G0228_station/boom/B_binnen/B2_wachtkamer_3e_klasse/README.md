@@ -82,6 +82,7 @@ scheiden haar van de restauratie; een gang aan de perronzijde verbindt beide.
 | Deuren naar het perron | drie, in de perrongevel; assen 1,74, 4,92 en 8,09 m vanaf de zuidwand; 1,74 m tussen de stijlen, vleugels tot 2,87 m, bovenlicht tot 4,53 m | F33162; 959-3203 geeft 1,75, 4,93 en 8,13 | A |
 | Deur in de noordwand | bij het perron, 11,96 tot 13,09 m vanaf de pleinwand; naar de gang | 959-3203; F33162 | A |
 | Pleingevel | drie vensters, geen deur | 959-3203, 959-3205 | A |
+| Dikte van de pleingevel | 0,58 m van de middelste liseen tot het binnenvlak; het glas ligt 0,095 m voor het binnenvlak | 959-3203 (liseen y 3804,8 en 3806,4; binnenvlak y 3770,5 tot 3772; glaslijn y 3776 tot 3777,5) | A |
 | Keldertrap met hek | buiten voor de pleingevel, x −53,6 tot −49,2, tot 0,95 m voor de gevel | 959-3203 (x 820-1083, y 3795-3880), 959-3205, 959-3202 | A |
 | Zuidgevel | twee rechthoekjes buiten de muur, y 6,9-8,8 en 2,3-4,1 (betekenis onzeker); 959-3207 geeft beneden drie vensters | 959-3203 (x 545-590, y 3305-3415 en 3580-3690) | B |
 | Kelder | onder de pleinhelft van de zaal, met gewelven; toegang via de keldertrap | 959-3202 (doorsnede A-B) | A |
@@ -112,7 +113,9 @@ Nog geen. De opsomming bij Foto's is een beschrijving, geen waarneming van een w
   - het standpunt "F33162" in `interieur.py` is nog het oude, geschatte standpunt;
   - de drie vensters in de zuidgevel liggen in de buitenschil tot 0,5 m verder naar het perron dan op 959-3203
     (hoort bij A7.5);
-  - de ronde randen onder aan de voorste zuil zijn op de foto iets vlakker dan in het model, tot 10 px.
+  - de ronde randen onder aan de voorste zuil zijn op de foto iets vlakker dan in het model, tot 10 px;
+  - de zaal is 13,9 m diep in plaats van 14,0 m: het hoekgebouw is in de buitenschil 14,9 m diep, op 959-3203 is dat
+    van liseen tot liseen 15,0 m (hoort bij A7).
 - Niet gebouwd: het uitzicht door de deuren (op de foto de perronkap) en een slap hangende draad tussen de
   twee liggers, waarschijnlijk tijdelijk.
 
@@ -122,6 +125,7 @@ Nog geen. De opsomming bij Foto's is een beschrijving, geen waarneming van een w
   zelf is onbekend. Het patroon van de tegelfries komt van de foto, de tekening per tegel is vereenvoudigd.
 - Het snijwerk van de zuilen volgt de omtrek op de foto; de vorm binnen een blad is vrij getekend (C).
 - De pleinwand en de zuidwand staan niet op de foto. De lambrisering loopt er door tot onder de vensters (C).
+  Plaats, breedte en dorpel van die vensters leest `wachtkamer()` uit de gebouwde gevel, niet uit `gebouw.toml`.
 
 ## Onderdelen
 

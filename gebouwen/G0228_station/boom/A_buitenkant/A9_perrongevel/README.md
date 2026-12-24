@@ -39,6 +39,8 @@ na het eerste onderzoek van deze gevel.
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
 | Perron | 0,60 m boven het trottoir (getekend: 0,70 m) | F65728, F45949; zie WA27 en beslispunt 0.1.4 | B |
+| Voet van de hoge vensters boven de kap | schuin metselwerk van 0,32 m onder het glas, tussen lichte blokken, zoals aan het plein | 3206 | A |
+| Roeden van die vensters | overgenomen van het plein (F65727); er is geen foto van deze vensters | afgeleid | C |
 | Goot van de vleugels | ca. 7,0 m boven het perron (7,5 m boven het trottoir volgens GH; 7,85 m in het model) | 3206, 3209 | B |
 | Goot middenbouw | gelijk aan de voorgevel (ca. 13,0 m) | 3206 | B |
 | Bovenvensters middenbouw | rondboog met twee lichten, ca. 8,0-11,5 m boven het trottoir | 3206 | B |

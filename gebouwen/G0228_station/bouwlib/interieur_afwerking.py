@@ -135,7 +135,7 @@ def vloerplan(k, x, y, p):
 
     # Het tochtportaal: drie eigen velden met een rand, en grote platen bij de buitendeuren.
     w = p.data["windvang"]
-    zijfront = p.v+w["zijschot_m"]
+    zijfront = p.d-w["zijschot_m"]
     neus, half, front = zijfront+w["uitbouw_m"], w["asafstand_m"]/2, w["middenfront_m"]/2
     schuin = f("ADD", u, f("MULTIPLY", f("SUBTRACT", y, zijfront), (half-front)/w["uitbouw_m"]))
     # Rond het portaal ligt een strook, evenwijdig aan het hout.

@@ -96,15 +96,16 @@ raamassen_links_m = [-13.3, -10.1, -7.0]
 raamassen_rechts_m = [7.0, 10.1, 13.3]
 raam_breedte_m = 2.2
 raam_dorpel_m = 7.25
+raam_afzaat_m = 0.43                             # schuin metselwerk onder het glas: 0,37 op 959-3205, 0,42-0,43 op F65727, F33161 van binnen 0,39. A.
+raam_roeden_m = [8.11, 9.04, 9.95, 10.65]       # hart van de zware roeden op F65727, geijkt op de speklagen van het zuiltje; elk 0,05 m onder de bovenkant van een speklaag. A.
 raam_geboorte_m = 10.6
 raam_boog_m = 0.9
-# Begane grond onder de luifel: [as, soort]. Links twee deuren en een venster, rechts venster, deur, venster.
-begane_grond_voor = [[-13.6, "deur"], [-10.4, "deur"], [-7.2, "raam"], [7.1, "raam"], [10.2, "deur"], [13.3, "raam"]]
-deur_breedte_m = 1.6
-deur_hoogte_m = 2.75
-bovenlicht_top_m = 4.65
-bg_raam_breedte_m = 1.9
-bg_raam_dorpel_m = 1.55
+# Begane grond onder de luifel: [as, soort, aantal lichten]. Links twee deuren en een venster, rechts venster, deur, venster. Assen uit
+# 959-3210 (-10,20 / -7,12 en midden tussen de penanten), 959-3205 (-13,33 / -10,08 / -7,0 / 7,06 / 10,20 / 13,34) en 959-3211. Lichten uit
+# 959-3205, F33161 en GN11218. De uitvoering staat onder onder_luifel. A.
+begane_grond_voor = [[-13.32, "deur", 2], [-10.2, "deur", 3], [-7.13, "raam", 2], [7.13, "raam", 2], [10.2, "deur", 3], [13.32, "raam", 2]]
+# Van de vloer tot de onderkant van de latei: 959-3205 geeft 3,62 m boven het trottoir, GN11218 3,60-3,66 (gemeten aan de rijen glas in lood). A.
+deur_hoogte_m = 2.87
 # Bordessen (959-3210, 118 px/m): vloer tot y -4,37 tussen de plinten van de buitenste penanten, daarna
 # vier optreden van 0,1875 m met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A.
 # Voor elke zij-ingang een eigen bordes. De bordessen zijn volgens de kranten pas in 1895 gemaakt;
@@ -137,19 +138,30 @@ zakgoot_m = [[0.0, 2.62], [10.5, 2.62], [13.4, 1.5], [14.35, 0.45], [15.19, 0.14
 zakgoot_rand_m = 1.5
 # Afvoeropening bij de dakvoet: [hoogte, breedte] onder en boven (GH). A.
 zakgoot_afvoer = { hart_y_m = 7.74, onder_m = [0.14, 1.71], boven_m = [0.5, 2.33] }
-# Kam op de kappen: hoogte van het grote blad en hart op hart van groot en klein (959-3205). A.
-kam_m = [0.49, 0.355]
+# F3. Kam op de kappen. De nok (hoogte_nok_m) is de bovenkant van de loden rand; de leien houden 0,26 m lager op (959-3205, 3206 en GH: 18,23
+# tot 18,39 m). Rand en kam zijn die van doorsnede GH. steek_m = hart op hart van de stijltjes, van groot blad tot groot blad: F65727 geeft
+# 0,339 en 0,343 over 40 panelen. 959-3205 tekent op de helft van dit aantal bladen. A voor de maten, B voor de vorm van het blad.
+kam = { rand_m = 0.26, steek_m = 0.344 }
 # Roeven op het zink (GH). A.
 zakgoot_roef_y_m = [6.43, 7.3, 8.23, 9.14]
-# Makelaars op de nokeinden (959-3205: 1,76 en 1,81 m boven de nok). A.
-makelaar_m = 1.76
+# F3. Bovenkant van de bol op de makelaars: GH 20,20 (twee keer), 959-3205 20,2 tot 20,3, F65727 20,21 en 20,24. Vorm uit GH. A.
+makelaar_top_m = 20.2
+# As van de makelaar uit het midden: op 959-3205 links 13,39 en rechts 13,11, op 959-3206 links 13,14 en rechts 13,26. Gemiddeld. A.
+makelaar_x_m = 13.23
 # Dakkapellen op het voorschild (959-3205) en op het achterschild aan het perron (959-3206, 3204). A.
 dakkapellen_x_m = [-10.13, 10.09]
 dakkapellen_achter_x_m = [-10.26, 10.13]
-# Onderkant, dakrand en plaats van het spits (0,07 m achter het voorvlak) uit GH; GN8177 geeft 0,87 en 2,03 m. A.
-dakkapel = { onder_m = 0.85, hoog_m = 1.22, lijf_m = 0.78, dakje_m = 1.02, raam_m = [0.44, 0.75], as_m = 0.07, ruitjes = true }
-# Ingezwenkt spits: [hoogte, halve breedte] voor een dakje van 1,05 m, gemeten op de grote dakkapel van GH. A.
-dakkapel_spits_m = [[0.0, 0.525], [0.12, 0.41], [0.3, 0.29], [0.48, 0.215], [0.72, 0.15], [0.97, 0.115]]
+# Onderkant en dakrand uit GH; GN8177 geeft 0,87 en 2,03 m. A. as_m: het hart van het spits staat op GH 0,06 m achter het voorvlak, maar
+# op F65727 bij de linker en de rechter dakkapel, van twee kanten gezien, en op GN8177 0,08 m ervoor. De foto's zijn aangehouden. B.
+dakkapel = { onder_m = 0.85, hoog_m = 1.22, lijf_m = 0.78, dakje_m = 1.04, raam_m = [0.47, 0.81], as_m = -0.08, ruitjes = true }
+# F2. De twee uitvoeringen van het spitsdakje, voor alle dakkapellen van het station. Alles boven de dakvoet en bij een dakje van
+# dakje_m breed; bij een andere breedte gaat het hele spits mee. Gemeten op GH (959-3209, 116 px/m). A.
+# spits_m: [hoogte, halve breedte] van het dakje; het laatste stuk is van voren van lood. kegel_m: [halve breedte, hoogte] van de top van de
+# loden kegel erboven. kronen_m: [hoogte van de ring, uitslag, hele hoogte] per kroon van krullen. top_m: punt van de makelaar.
+# De makelaar volgt de foto (F65727 en GN8177, van opzij ook GH): iets lager, met kleinere kronen (GH: uitslag 0,16 tot 0,21 m) en erboven een
+# dunne pen. GH van voren tekent een dikke schacht met de punt op 2,49 m (groot) en 1,84 m (klein). B.
+dakkapel_vorm.groot = { dakje_m = 1.06, spits_m = [[0.0, 0.53], [0.08, 0.465], [0.17, 0.405], [0.31, 0.335], [0.55, 0.24], [0.81, 0.174], [0.97, 0.15]], kegel_m = [0.085, 1.31], kronen_m = [[1.41, 0.155, 0.24], [1.81, 0.115, 0.15]], top_m = 2.21 }
+dakkapel_vorm.klein = { dakje_m = 0.83, spits_m = [[0.0, 0.415], [0.11, 0.337], [0.2, 0.283], [0.34, 0.217], [0.45, 0.17], [0.67, 0.119], [0.8, 0.103]], kegel_m = [0.07, 1.05], kronen_m = [[1.15, 0.165, 0.25]], top_m = 1.82 }
 # Stenen dakkapellen op de zijschilden, op de noklijn van elke kap. Alles gemeten op GH; dikte en voorvlak uit het
 # zijaanzicht op 959-3205 (dat is de "schoorsteen" links op dat blad en op GN8177). A. Banden met GH en HUA 809779. B.
 zijdakkapellen_y_m = [3.68, 11.9]
@@ -184,7 +196,8 @@ stenen_dakkapel.dakje_half_m = 0.81
 dak_zoals_gebouwd = false
 dak_gebouwd.hoogte_nok_m = 18.92
 dak_gebouwd.kapnok_x_m = 13.75
-dak_gebouwd.dakkapellen_x_m = [-10.4, 10.13]
+dak_gebouwd.makelaar_x_m = 13.74          # F65727: de bol rechts op 13,74 en links op 13,83, de voet rechts op 13,72 (F3). B.
+dak_gebouwd.dakkapellen_x_m = [-10.4, 10.3]
 dak_gebouwd.dakkapel.onder_m = 0.87
 dak_gebouwd.dakkapel.hoog_m = 1.16
 dak_gebouwd.dakkapel.dakje_m = 1.1
@@ -192,7 +205,9 @@ dak_gebouwd.stenen_dakkapel.ophoging_m = 0.42
 
 # Speklagen: bovenkant boven het trottoir, gelezen op 959-3205 (59 px/m). GN8177 geeft met de geijkte
 # camera dezelfde hoogten binnen 0,15 m. A.
-speklagen_m = [2.32, 3.13, 4.02, 7.18, 8.15, 9.08, 10.0, 10.88, 12.09]
+# Onder en achter de luifel: 4,83 staat op 959-3205 onder de rand van de luifel (4,65-4,85) en op GN11218 in de stijlen (4,65-4,83), A.
+# 5,65 is de lichte kop van de stijlen op GN11218 (5,48-5,65) en 6,43 zit achter de luifel; beide zijn de lagen van de traptoren, B.
+speklagen_m = [2.32, 3.13, 4.02, 4.83, 5.65, 6.43, 7.18, 8.15, 9.08, 10.0, 10.88, 12.09]
 speklaag_hoogte_m = 0.2
 # F8. De plint is metselwerk met een lichte waterslag erop: onder- en bovenkant van de waterslag. Hoogte uit 959-3205, het metselwerk van
 # F65727 en F65728 (tot dan stond hier een plint van effen hardsteen tot 1,0 m). A.
@@ -201,16 +216,16 @@ waterslag_m = [1.33, 1.5]
 # een zijarm. Het blok naast het risaliet staat in de hoek van de twee gevels. B. De bovenste schacht springt 0,12 m uit: de dagkant
 # van de liseen en van de nissen is op F65727 even breed, 0,12 tot 0,13 m (F4; tot dan stond hier 0,05 en 0,04). B.
 penanten = [
-  { x = [-15.3, -14.66], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
-  { x = [-12.04, -11.6], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
-  { x = [-8.84, -8.42], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
-  { x = [-5.86, -5.38], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
-  { x = [5.38, 5.86], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
-  { x = [8.42, 8.84], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
-  { x = [11.47, 11.91], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
-  { x = [14.51, 14.99], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.0, 10.6]] },
+  { x = [-15.3, -14.66], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.03, 10.67]] },
+  { x = [-12.04, -11.6], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.03, 10.67]] },
+  { x = [-8.84, -8.42], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.03, 10.67]] },
+  { x = [-5.86, -5.38], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.03, 10.67]] },
+  { x = [5.38, 5.86], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.03, 10.67]] },
+  { x = [8.42, 8.84], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.03, 10.67]] },
+  { x = [11.47, 11.91], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.03, 10.67]] },
+  { x = [14.51, 14.99], uitsteek_m = [0.33, 0.12], versnijding_m = [[10.03, 10.67]] },
 ]
-zijarm_links = { y = [-0.01, 0.67], uitsteek_m = [0.35, 0.12], versnijding_m = [[10.0, 10.6]] }
+zijarm_links = { y = [-0.01, 0.67], uitsteek_m = [0.35, 0.12], versnijding_m = [[10.03, 10.67]] }
 penant_plint = { uitsteek_m = 0.09, hoogte_m = 1.35, schouder_m = 1.52, van = "baksteen", schouder_van = "natuursteen" }
 # F4. Fries en goot. Hoogten uit 959-3205 en doorsnede GH (959-3209), A; bovenkant van de goot 13,2 m volgens GH en F65727 (3205: 13,26); diepte 0,12 m van F65727, B. Het aantal nissen tussen de
 # penanten staat op 3205 en klopt met F65726, F65727 en GN8177; dat van de zijgevels komt uit GH: nissen_zij is [van, tot, aantal]
@@ -227,6 +242,36 @@ De KLM-luchtfoto 809779 (1930-1940) en GN8177 bevestigen de opzet. De vloer ligt
 """
 betrouwbaarheid = "A"
 
+# A2.5 en A1.3. De negen openingen onder de luifel: drie lichten (het middelste hoger) boven de drie ingangen van het risaliet en de deuren
+# op -10,2 en 10,2, twee lichten in de andere vier. 959-3205 tekent ze tot de luifel, die op de tekening de bovenkant bedekt.
+[bouwdeel.onder_luifel]
+# Halve breedte van glas tot glas, gelijk aan de deuropening van 959-3210 (118 px/m) en binnen 0,03 m aan 959-3205. A.
+half_m = { risaliet = 0.855, deur = 0.77, raam = 0.74 }
+# Getrapte dagkant van de zijopeningen: de stappen van het risaliet (959-3210, GN11218). Breedten B.
+dagkant_m = { deur = [[1.165, 0.11], [1.035, 0.18], [0.925, 0.26], [0.845, 0.33]], raam = [[1.135, 0.11], [1.005, 0.18], [0.895, 0.26], [0.815, 0.33]] }
+geboorte_m = 5.74
+boog_m = { deur = 0.45, raam = 0.44 }       # met dezelfde straal als bij het risaliet. B.
+# Kruin en pijl van het glas per licht: het enkele paar, de zijlichten en het midden van drie. F33161 van binnen, met een camera op de
+# banden van het risaliet (rest 1,2 px), geeft 5,71-5,74 / 5,64-5,68 / 5,88-5,94; F65729 op 10,2 geeft 5,56 / 5,76, maar onder een scherpe hoek.
+# 959-3206 tekent aan het perron 5,77 en 6,02 en is daar 0,04 tot 0,10 m lager gebouwd. B.
+kruin_m = { twee = [5.73, 0.105], zij = [5.67, 0.08], midden = [5.92, 0.105] }
+licht_verhouding = 0.93                     # breedte van een zijlicht tegenover het middelste (959-3205). A.
+stijl_m = { twee = 0.22, drie = 0.18 }      # van glas tot glas (959-3205). A.
+# Schuine kant van de stijl en diepte van raam en glas achter de voorkant van de stijl; blokvormige voet en de spitse overgang erboven;
+# dikte van de boogjes. GN11218. B.
+afschuining_m = 0.045
+raam_m = [-0.1, -0.12]
+voet_m = [0.09, 0.13]
+lichtboog_m = 0.13
+roeden_m = [4.01, 0.1933]                   # als aan het perron: eerste rij van het glas in lood en hoogte van een rij (GN11218: 0,195). B.
+# De lichte dorpel loopt schuin van het glas naar de voorrand: hoogte aan het glas, bij de stijl en aan de voorrand, en hoe ver die uitsteekt.
+# 4,02 is de bovenkant van de speklaag (959-3205); de voorrand 3,82-3,87 op 959-3205; de uitsteek uit GN11218. B.
+dorpel_m = [4.02, 3.915, 3.84, 0.07]
+deur_diep_m = 0.22                          # van de stijlen tot de achterkant van de deur: 959-3210 geeft 0,20-0,26. B.
+# Het venster gaat onder de dorpel door tot de borstwering: onderkant van de dorpel, onderkant van het glas, en de schuine rollaag van
+# [hoogte, afstand tot de stijlen] af. 959-3205. A; de treden B.
+venster = { dorpel_onder_m = 3.735, onder_m = 1.745, rollaag_m = [[1.745, -0.1], [1.7, 0.0], [1.665, 0.07], [1.61, 0.15], [1.56, 0.22], [1.5, 0.39]], blok_m = [0.16, 1.68] }
+
 [[bouwdeel]]
 naam = "middenrisaliet"
 omschrijving = "Ingangspartij: springt 2,8 m voor de middenbouw uit tussen penanten met versnijdingen, met het tochtportaal, drie hoge halvensters, de wijzerplaat en de topgevel met leeuw. Erachter loopt een dwarsdak tot de topgevel aan het perron."
@@ -237,20 +282,23 @@ voorsprong_m = 2.8
 # A2.1 Penanten. x, uitsteek en plint uit 959-3210 en 959-3211 (118 px/m); de versnijdingen uit
 # 959-3205 en doorsnede GH. Elke maat geldt gespiegeld om de as. A voor onder, B voor boven.
 penanten = [
-  { x = [4.74, 5.37], uitsteek_m = [0.46, 0.30, 0.05], versnijding_m = [[9.12, 9.66], [10.90, 11.72]] },
-  { x = [1.50, 1.91], uitsteek_m = [0.46, 0.30, 0.05], versnijding_m = [[10.03, 10.59], [11.92, 12.60]] },
+  { x = [4.74, 5.37], uitsteek_m = [0.46, 0.30, 0.05], versnijding_m = [[9.12, 9.66], [10.97, 11.65]] },
+  { x = [1.50, 1.91], uitsteek_m = [0.46, 0.30, 0.05], versnijding_m = [[10.03, 10.59], [11.96, 12.64]] },
 ]
 # De zijarm van de buitenste penant: y van het vlak af naar achteren.
-zijarm = { diepte_m = [0.03, 0.65], uitsteek_m = [0.44, 0.25, 0.04], versnijding_m = [[9.12, 9.66], [10.90, 11.72]] }
+zijarm = { diepte_m = [0.03, 0.65], uitsteek_m = [0.44, 0.25, 0.04], versnijding_m = [[9.12, 9.66], [10.97, 11.65]] }
 penant_plint = { uitsteek_m = 0.09, hoogte_m = 1.35, schouder_m = 1.52, van = "baksteen", schouder_van = "natuursteen" }
-# Getrapte dagkant van de drie ingangen (959-3210): halve breedte en diepte waarop de wang eindigt. B.
-# Bovenaan een segmentboog boven het bovenlicht (F33161, van binnen); hoogte op het oog. C.
-dagkant_m = [[1.25, 0.11], [1.12, 0.18], [1.01, 0.26], [0.93, 0.33], [0.86, 0.39]]
-dagkant_geboorte_m = 5.25
-dagkant_boog_m = 0.5
+# Getrapte dagkant van de drie ingangen (959-3210): halve breedte en diepte waarop de wang eindigt. Achter de laatste stap liggen de
+# lichten en de deur. B.
+# De segmentboog loopt met de stappen mee en eindigt 0,18 m boven het middelste licht (6,10 op de laatste stap), de verhouding van de
+# zelfde boog aan het perron (959-3206). Geboorte 5,74. B.
+dagkant_m = [[1.25, 0.11], [1.12, 0.18], [1.01, 0.26], [0.93, 0.33]]
+dagkant_geboorte_m = 5.74
+dagkant_boog_m = 0.484
 # Speklagen: bovenkant, gelezen op 959-3205; GN8177 geeft 8,1/9,0/9,9/10,8 voor dezelfde lagen. A.
 # Boven 12 m naar F65727: gebouwd liggen de lagen daar 0,03 tot 0,16 m lager dan getekend (13,17 / 14,25 / 15,36 / 16,37 / 17,37 / 18,41). A.
-speklagen_m = [2.34, 3.16, 4.04, 7.27, 8.20, 9.11, 10.02, 10.92, 11.92, 13.01]
+# De drie lagen van 4,83 tot 6,43 onder en achter de luifel als bij de middenbouw. B.
+speklagen_m = [2.34, 3.16, 4.04, 4.83, 5.65, 6.43, 7.27, 8.20, 9.11, 10.02, 10.92, 11.92, 13.01]
 speklagen_top_m = [14.13, 15.28, 16.31, 17.34, 18.38, 20.42, 21.39]
 speklaag_hoogte_m = 0.2
 # De topgevel is breder dan de wand eronder en rust aan de zijkant op een kraagsteen (959-3205). Hij ligt
@@ -279,9 +327,10 @@ bliksemafleider_top_m = 27.5
 # Dwarsdak (doorsnede GH): eigen goot op 13,95, lager dan de voet van de topgevel. De goot loopt 0,55 m
 # achter de voorgevel van de middenbouw door. A voor goot en nok. Een dakvoet die rechtdoor loopt zou boven
 # de topgevel uitsteken; de knik (x, z) volgt daaruit en uit de holle dakvoet van de middenbouw. C.
-hoogte_dwarsnok_m = 22.8
-# Kam op het dwarsdak (GH): een rand met panelen van 0,26 m hoog en 0,345 m breed, met daarop het gietijzer. A.
-dwarskam = { paneel_m = 0.26, vak_m = 0.345, hoog_m = 0.37 }
+# De nok is de bovenkant van de loden rand (GH 23,09; HUA 809779 23,05). De leien houden op bij 22,83, waar de rand 0,17 m uit het hart staat.
+hoogte_dwarsnok_m = 23.08
+# F3. Kam op het dwarsdak, gemeten op GH over 47 panelen. stijl_y_m = plaats van een van de stijltjes. A.
+dwarskam = { rand_m = 0.26, steek_m = 0.3532, stijl_y_m = 14.87 }
 dwarsdak_goot_m = 13.95
 # F4. Fries en goot van de zijwand. Hoogten uit doorsnede GH, A. nissen: [van, tot, aantal] vóór het vlak van de middenbouw. GH tekent er
 # vijf; F65727 toont er vier, de vijfde staat achter de penant. De plaats is van F65727 (de vier toppen vallen op 0,3 pixel in elkaar);
@@ -296,19 +345,23 @@ dwarsgoot_achter_m = 0.55
 # Dakkapellen op elk vlak van het dwarsdak. Hoogten boven de goot van de middenbouw, alles uit GH. Voor de plaats geeft
 # 3204 y 10,6 / 5,9 / 1,2 en 8,6; de luchtfoto HUA 809779 (nagemeten: 9,9 / 5,6 / 1,5 en 8,0) geeft GH gelijk. A.
 dwarsdakkapellen = [
-  { y_m = [1.28, 5.7, 9.8], onder_m = 5.9, hoog_m = 1.0, lijf_m = 0.58, dakje_m = 0.79, raam_m = [0.27, 0.6], as_m = 0.07 },
-  { y_m = [7.8], onder_m = 3.0, hoog_m = 1.26, lijf_m = 0.77, dakje_m = 1.05, raam_m = [0.47, 0.81], as_m = 0.07, ruitjes = true },
+  { y_m = [1.28, 5.7, 9.8], onder_m = 5.9, hoog_m = 1.0, lijf_m = 0.6, dakje_m = 0.83, raam_m = [0.29, 0.6], as_m = -0.08, vorm = "klein" },
+  { y_m = [7.8], onder_m = 3.0, hoog_m = 1.26, lijf_m = 0.77, dakje_m = 1.05, raam_m = [0.47, 0.81], as_m = -0.08, ruitjes = true },
 ]
 raamassen_m = [-3.3, 0.0, 3.3]
 raam_breedte_m = 2.25
 raam_dorpel_m = 7.25
+raam_afzaat_m = 0.43                                   # als bij de middenbouw
+raam_roeden_m = [8.15, 9.06, 9.97, 10.68, 11.41]        # als bij de middenbouw; zes lichten op F65727, onderling hoogstens 0,03 m verschil. A.
 raam_geboorte_m = 11.4
 raam_boog_m = 1.0
-raam_midden_lager_m = 0.1
-deur_breedte_m = 1.6
-bovenlicht_breedte_m = 1.6
-bovenlicht_dorpel_m = 3.9
-bovenlicht_top_m = 4.65
+# Het middelste venster sluit zonder metselwerk op de ring van de klok aan. Halve breedte tot de buitenste stap, breedte van een stap, halve
+# breedte van het zuiltje; kruin en pijl van het glas; dikte van de rollaag en van de lichte rand om elk boogje; van het hart tot de stap
+# waar de lichte aanzetblokken eindigen; en de plaats vanaf waar er glas zit tussen de ring, de boogjes en de dagkant.
+# 959-3205: glas tot +/- 1,0, kruin 12,18-12,22 (de vensters ernaast 12,12), 1,31-1,35 m onder het hart van de klok. F65727: glas tot +/- 0,97,
+# 1,26-1,29 m onder het hart; glas_m (achter het vlak van de nis) is op 959-3211 gelijk met de vensters ernaast; boogje 0,16, rand 0,075, glas naast de ring vanaf 0,55. Van binnen op F33161. A; de pijl en de blokken B.
+raam_midden = { half_m = 1.15, stap_m = 0.085, stijl_m = 0.1, glas_m = 0.215, kruin_m = 12.22, boog_m = 0.18, rollaag_m = 0.155, rand_m = 0.08, aanzet_m = 12.32, glas_vanaf_m = 0.55, ring_m = 0.15 }
+deur_breedte_m = 1.71        # tussen de posten, 959-3210. A. De lichten erboven staan bij de middenbouw onder onder_luifel.
 # Het ronde venster is de wijzerplaat van een elektrische klok (kranten 1894; F33161 van binnen).
 klok_hoogte_m = 13.55
 # Middelste venster en roosvenster in één hoge nis: 959-3205 (halve breedte 1,23, geboorte 14,29, kruin 14,83),
@@ -316,7 +369,8 @@ klok_hoogte_m = 13.55
 # F8. De boog erboven: dikte, halve breedte van de sluitsteen en plaats van de twee blokken in de flanken op de binnenrand, en het aanzetblok
 # [buitenkant uit de as, onderkant]. 959-3205 en F65727. A.
 roosnis = { breedte_m = 2.46, geboorte_m = 14.29, boog_m = 0.54, diepte_m = 0.2, omlijsting = { ring_m = 0.2, blokken_m = [0.15, [0.62, 0.92]], aanzet_m = [1.42, 14.0] } }
-klok_straal_m = 0.95
+# Straal van het glas. 959-3205: 0,99 (breedte) tot 1,02 (hoogte), met de ring erbij 1,10 tot 1,14; F65727 en F33161 geven ook 1,0. A.
+klok_straal_m = 1.0
 # Blinde nis in elke zijwand (doorsnede GH; 959-3211 tekent hier een dichte muur met een nis van 0,12 m).
 # hart_m is de afstand voor de voorgevel van de middenbouw. A.
 zijnis = { hart_m = 1.08, breedte_m = 1.21, dorpel_m = 7.07, geboorte_m = 11.75, boog_m = 0.45, diepte_m = 0.125 }
@@ -768,8 +822,9 @@ nok_y_m = 8.46
 dakvoet_achter_m = [[15.28, 7.95], [15.48, 7.69]]
 # Roeven op het zink: [x van een roef, hart op hart], uit de luchtfoto HUA 809779. B.
 roeven_x_m = [-31.6, 0.915]
-# Kam op de knik: hoogte van de band (GH), hoogte van de kam en hart op hart (GN8177; 959-3205 tekent 0,34 m). B.
-knikkam_m = [0.4, 0.3, 0.26]
+# F3. Kam op de knik. band_m = onder- en bovenkant van de zinken band: F65726 10,75 en 10,96; 959-3205 tekent de bovenkant op 10,91 tot 10,98.
+# steek_m = van groot blad tot groot blad: F65726 en GN8177 geven 0,50; 959-3205 tekent 0,34 en is daarin niet gevolgd. A.
+knikkam = { band_m = [10.74, 10.965], steek_m = 0.5 }
 traveeen = 9
 # F1. Hart van de openingen op 959-3205; 959-3203 geeft dezelfde plaatsen op 0,05 m. De deur staat 0,25 m naast het stramien. A.
 assen_m = [-42.82, -39.55, -36.25, -32.9, -29.6, -26.4, -23.1, -19.9, -16.8]
@@ -801,7 +856,7 @@ dakkapellen_perron_x_m = [-39.4, -23.05]
 # Vorm uit GH, venster uit GN8177. Aan het plein staat het voorvlak op de voet van het dak, met een borstwering van
 # leien tot de goot (959-3204, GN8177, GN8178). GN8177 en HUA 809779 kruisen elkaar daar op z 8,5 m, gelijk aan 959-3205 (8,49 m);
 # GH tekent 8,27 m. Aan het perron geven GH en 959-3206 allebei 8,27 m, recht op het dakvlak. A, het voorvlak B.
-dakkapel = { onder_m = 8.5, onder_perron_m = 8.27, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06 }
+dakkapel = { onder_m = 8.45, onder_perron_m = 8.27, hoog_m = 1.05, lijf_m = 0.66, dakje_m = 0.93, raam_m = [0.4, 0.74], as_m = 0.06 }
 # Ontluchtingspijpen: x, y, onder, boven, straal en straal van het kapje. Gekruist uit GN8177 en HUA 809779. B.
 dakpijpen = [[-19.95, 7.45, 11.5, 13.1, 0.055], [-19.08, 7.5, 11.5, 12.4, 0.1, 0.16]]
 # Open markiezen op F33007 en F33035 (jaren dertig). Plaats B, maten C.
@@ -891,10 +946,10 @@ raam_kruin_m = 6.19
 speklagen_m = [2.13, 2.95, 3.79, 4.7, 5.61, 6.66]
 speklaag_hoogte_m = 0.19
 boogvelden = ["ruit", "schuin", "fijn", "ruit", "keper", "blokken", "schuin", "staand"]
-knikkam_m = [0.4, 0.3, 0.26]
+knikkam = { band_m = [10.74, 10.965], steek_m = 0.5 }
 # Dakkapellen aan het plein uit 959-3205; GN8177 met HUA 809779 geeft 21,5 / 26,3 / 33,1 / 38,2 / 43,0. 959-3205 tekent ze
 # 0,3 tot 0,5 m hoger dan op de linkervleugel, de foto's geven dezelfde 8,5 m. Aan het perron uit 959-3204 en 959-3206. A.
-dakkapel = { onder_m = 8.5, onder_perron_m = 8.27, hoog_m = 0.97, lijf_m = 0.66, dakje_m = 0.92, raam_m = [0.4, 0.72], as_m = 0.06 }
+dakkapel = { onder_m = 8.45, onder_perron_m = 8.27, hoog_m = 1.05, lijf_m = 0.66, dakje_m = 0.93, raam_m = [0.4, 0.74], as_m = 0.06 }
 dakkapellen_x_m = [21.45, 26.4, 33.2, 38.05, 42.8]
 dakkapellen_perron_x_m = [23.2, 36.4]
 # Opgetrokken markiezen op GN8177. Plaats en hoogte A, vouwen C.
@@ -939,9 +994,15 @@ speklagen_m = [1.93, 2.75, 3.59, 4.5, 5.41, 7.35, 8.21, 9.13, 10.0, 11.05]
 speklaag_hoogte_m = 0.19
 hoogte_goot_m = 12.0
 # F4. Fries en goot, in de eigen hoogten van dit deel (zonder peil_m). Hoogten uit 959-3205, 959-3206 en 959-3207, A. nissen_voor: 3205 en F33189.
-# nissen_eind: per vak van voor naar achter, uit 3207. nissen_perron: [van, tot, aantal] uit 3206. nissen_vleugel, aan de kant van
+# nissen_eind: per vak van voor naar achter, uit 3207. nissen_perron: [van, tot, aantal] uit 3206, gerekend vanaf de as van het dakhuis omdat het
+# blad in de lengte gekrompen is. uit_m en rol_uit_m: gemiddelde van beide hoeken op 3205 en 3207 (0,10-0,17 en 0,16-0,29 m) en F65726
+# (0,13 en 0,18 m), B. nissen_vleugel, aan de kant van
 # het midden, staat op geen tekening: verondersteld als aan de zijgevels van de middenbouw, [van, tot, aantal] achter de voorgevel. C.
-fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.17, rol_m = [12.02, 12.1], rol_uit_m = 0.28, bodem_m = 11.88, nissen_voor = [[-57.42, -54.97, 7], [-50.75, -48.33, 7]], nissen_eind = [11, 11, 11], nissen_perron = [[-57.1, -54.84, 7], [-50.44, -48.1, 7]], nissen_vleugel = [1.0, 13.9, 34] }
+fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.13, rol_m = [12.02, 12.1], rol_uit_m = 0.21, bodem_m = 11.88, nissen_voor = [[-57.42, -54.97, 7], [-50.75, -48.33, 7]], nissen_eind = [11, 11, 11], nissen_perron = [[-57.21, -54.93, 7], [-50.55, -48.23, 7]], nissen_vleugel = [1.0, 13.9, 34] }
+# F4. Fries onder het dakhuis, zonder goot, met een lichte band eronder. Zeven nissen: F65726 (noord), F65722 en F33189 (zuid); 959-3205 en 959-3206
+# tekenen er acht, op dezelfde hoogte. Het veld ligt vooraan tussen de lisenen van de voorgevel. perron_half_m: halve breedte van het veld aan het
+# perron (959-3206, B); het aantal is daar gelijk gehouden aan het plein (C).
+fries_dakhuis = { voet_m = 12.07, diep_m = 0.12, nissen = 7, perron_half_m = 1.4 }
 # F6. Twee rijen ankers op de lisenen van de voorgevel: 959-3205 en F65726 (hoogte van het midden, zonder peil_m), A. eind: op welke
 # liseen van de eindgevel, en in welke rij (0 = onder, 1 = boven), uit 959-3207. perron: x en midden van de ankers boven de perronkap, uit 959-3206. B.
 # F8: perron_x_m staat symmetrisch om de as van het dakhuis, vrij van de lisenen ernaast. Op het blad: [-54.43, -51.04]; daar is het dakhuis 0,1 m breder en ligt het iets anders.
@@ -960,10 +1021,11 @@ assen_zij_diepte_m = [2.87, 7.43, 12.0]
 eind_begane_grond = ["raam", "raam", "raam"]
 eind_verdieping = ["blind", true, "blind"]
 # Dakkapellen: breedte en raam 959-3207, hoogte 3207 en 3205, voorsprong uit het dak 3205 (bevestigd op 3208). B.
+# as_m: 3205 tekent het hart van het spits van opzij 0,06 m voor het voorvlak; GN8177 past daarbij. B.
 # De grote staat alleen aan de zuidkant, de kleine aan beide kanten (3204, 3205). diepte_m: hart achter de voorgevel, aan de
 # vrije eindgevel ("eind") en aan de kant van de vleugel.
-dakkapel_groot = { diepte_m = { eind = [7.5] }, onder_m = 12.69, hoog_m = 1.22, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
-dakkapel_klein = { diepte_m = { eind = [5.25, 9.9], vleugel = [5.25, 9.9] }, onder_m = 15.28, hoog_m = 0.98, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15 }
+dakkapel_groot = { diepte_m = { eind = [7.5] }, onder_m = 12.69, hoog_m = 1.26, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = -0.06, voor_m = 0.15, ruitjes = true }
+dakkapel_klein = { diepte_m = { eind = [5.25, 9.9], vleugel = [5.25, 9.9] }, onder_m = 15.28, hoog_m = 1.04, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = -0.06, voor_m = 0.15, vorm = "klein" }
 traveeen_voor = 3
 traveeen_zij = 3
 # Alleen nog voor het glazen front in de wachtkamer (interieur_inrichting.py); de gevels staan in [bouwdeel.vensters].
@@ -1020,8 +1082,8 @@ boven_midden = "maaswerkvenster"
 [bouwdeel.voorgevel]
 veld_m = 0.24
 hoek_m = 0.12
-lisenen = [[-57.97, -57.42, 0.12, 11.05], [-54.74, -54.21, 0.24, 11.9], [-51.52, -50.98, 0.24, 11.9], [-48.33, -47.6, 0.12, 11.05]]
-dicht = [[-54.74, -50.98, 0.24, 11.9, 12.0]]
+lisenen = [[-57.97, -57.42, 0.12, 11.05], [-54.74, -54.21, 0.24, 12.0], [-51.52, -50.98, 0.24, 12.0], [-48.33, -47.6, 0.12, 11.05]]
+dicht = []
 waterslag_m = [0.7, 0.9, 0.1]
 plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }
 ramen_x_m = [-56.14, -52.85, -49.47]      # hart van de vensters; het dakhuis houdt zijn eigen as (assen_voor_m)
@@ -1034,7 +1096,7 @@ kelderlicht = { x_m = [-56.54, -55.73, -49.9, -49.09], breedte_m = 0.46, dorpel_
 van_m = -54.97
 tot_m = -50.75
 voor_m = 0.12
-boven_m = 12.0
+boven_m = 12.07
 
 # A7.5. Drielichten in de plint van de eindgevel, half onder de grond, elk in een gemetselde lichtkoker. Onder het voorste en het
 # middelste venster. Hoogten en breedten 959-3207, uitsteek 959-3203; vensters en open kokers zijn te zien op HUA 809779. A.
@@ -1194,9 +1256,15 @@ speklaag_hoogte_m = 0.19
 hoogte_goot_m = 12.0
 # F4. Fries en goot, in de eigen hoogten van dit deel (zonder peil_m). Hoogten uit 959-3205, 959-3206 en 959-3207, A. nissen_voor: F65726 toont er zes per
 # vak, 3205 tekent er zeven; de foto is aangehouden.
-# nissen_eind: per vak van voor naar achter, uit 3207. nissen_perron: [van, tot, aantal] uit 3206. nissen_vleugel, aan de kant van
+# nissen_eind: per vak van voor naar achter, uit 3207. nissen_perron: [van, tot, aantal] uit 3206, gerekend vanaf de as van het dakhuis omdat het
+# blad in de lengte gekrompen is. uit_m en rol_uit_m: gemiddelde van beide hoeken op 3205 en 3207 (0,10-0,17 en 0,16-0,29 m) en F65726
+# (0,13 en 0,18 m), B. nissen_vleugel, aan de kant van
 # het midden, staat op geen tekening: verondersteld als aan de zijgevels van de middenbouw, [van, tot, aantal] achter de voorgevel. C.
-fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.17, rol_m = [12.02, 12.1], rol_uit_m = 0.28, bodem_m = 11.88, nissen_voor = [[44.93, 47.35, 6], [51.59, 53.91, 6]], nissen_eind = [6, 9, 9], nissen_perron = [[44.8, 47.1, 7], [51.42, 53.73, 7]], nissen_vleugel = [1.0, 13.9, 34] }
+fries = { voet_m = 11.05, diep_m = 0.12, dambord_m = [11.47, 11.57], hol_m = [11.59, 11.73], goot_m = [11.81, 12.1], uit_m = 0.13, rol_m = [12.02, 12.1], rol_uit_m = 0.21, bodem_m = 11.88, nissen_voor = [[44.93, 47.35, 6], [51.59, 53.91, 6]], nissen_eind = [6, 9, 9], nissen_perron = [[44.95, 47.3, 7], [51.6, 53.91, 7]], nissen_vleugel = [1.0, 13.9, 34] }
+# F4. Fries onder het dakhuis, zonder goot, met een lichte band eronder. Zeven nissen: F65726 (noord), F65722 en F33189 (zuid); 959-3205 en 959-3206
+# tekenen er acht, op dezelfde hoogte. Het veld ligt vooraan tussen de lisenen van de voorgevel. perron_half_m: halve breedte van het veld aan het
+# perron (959-3206, B); het aantal is daar gelijk gehouden aan het plein (C).
+fries_dakhuis = { voet_m = 12.07, diep_m = 0.12, nissen = 7, perron_half_m = 1.4 }
 # F6. Twee rijen ankers op de lisenen van de voorgevel: 959-3205 en F65726 (hoogte van het midden, zonder peil_m), A. eind: op welke
 # liseen van de eindgevel, en in welke rij (0 = onder, 1 = boven), uit 959-3207. perron: x en midden van de ankers boven de perronkap, uit 959-3206. B.
 # F8: perron_x_m staat symmetrisch om de as van het dakhuis, vrij van de lisenen ernaast. Op het blad: [47.6, 50.85]; daar is het dakhuis 0,1 m breder en ligt het iets anders.
@@ -1215,8 +1283,8 @@ eind_verdieping = [false, false, "blind"]
 # A8.5. Dakkapellen: vorm, maat en hoogte als zuid. Aan de torenkant alleen een grote (3207, 3204; HUA 161887 toont er een). B.
 # Aan de vleugelkant tekent 959-3208 de grote op 7,45 en de kleine op 5,1 en 9,8 m. HUA 809779 en GN8177 geven samen 8,0,
 # 5,0 en 10,7 m (0,2 tot 0,3 m nauwkeurig): twee van de drie zijn anders uitgevoerd dan getekend. De foto's zijn aangehouden. B.
-dakkapel_groot = { diepte_m = { eind = [8.5], vleugel = [8.0] }, onder_m = 12.69, hoog_m = 1.22, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = 0.12, voor_m = 0.15, ruitjes = true }
-dakkapel_klein = { diepte_m = { vleugel = [5.0, 10.7] }, onder_m = 15.28, hoog_m = 0.98, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = 0.06, voor_m = 0.15 }
+dakkapel_groot = { diepte_m = { eind = [8.5], vleugel = [8.0] }, onder_m = 12.69, hoog_m = 1.26, lijf_m = 0.76, dakje_m = 1.09, raam_m = [0.44, 0.8], as_m = -0.06, voor_m = 0.15, ruitjes = true }
+dakkapel_klein = { diepte_m = { vleugel = [5.0, 10.7] }, onder_m = 15.28, hoog_m = 1.04, lijf_m = 0.58, dakje_m = 0.88, raam_m = [0.36, 0.66], as_m = -0.06, voor_m = 0.15, vorm = "klein" }
 # Twee dakramen weerszijden van de hoge schoorsteen, niet op de tekeningen: HUA 809779 en GN8177 (B). Het aantal roeden: C.
 dakraam = { diepte_m = { vleugel = [2.3, 5.55] }, onder_m = 12.35, breedte_m = 0.95, lengte_m = 0.95, kozijn_m = 0.1, roeden = 3 }
 traveeen_voor = 3
@@ -1268,8 +1336,8 @@ eind = "eind_noord"
 [bouwdeel.voorgevel]
 veld_m = 0.24
 hoek_m = 0.12
-lisenen = [[44.3, 44.93, 0.12, 11.05], [47.56, 48.09, 0.24, 11.9], [50.79, 51.37, 0.24, 11.9], [53.91, 54.67, 0.12, 11.05]]
-dicht = [[47.56, 51.37, 0.24, 11.9, 12.0]]
+lisenen = [[44.3, 44.93, 0.12, 11.05], [47.56, 48.09, 0.24, 12.0], [50.79, 51.37, 0.24, 12.0], [53.91, 54.67, 0.12, 11.05]]
+dicht = []
 waterslag_m = [0.7, 0.9, 0.1]
 plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }
 ramen_x_m = [46.14, 49.43, 52.77]
@@ -1279,7 +1347,7 @@ kelderlicht = { x_m = [46.17, 49.43, 52.8], breedte_m = 0.4, dorpel_m = -0.03, g
 van_m = 47.35
 tot_m = 51.59
 voor_m = 0.12
-boven_m = 12.0
+boven_m = 12.07
 
 # A8.4. Ingangen: deur en vensters samen in één verdiepte sponning onder een segmentboog. Plaats, breedte en diepte uit 959-3203 en
 # 959-3208, hoogten en vorm uit 959-3207. Maten naast het hart staan als afstand uit het hart. B.
@@ -1583,6 +1651,8 @@ letter = { hoogte_m = 0.17, twee_regels_m = [0.125, 0.105], regelwit_m = 0.04, b
 assen_m = [-13.27, -10.2, -7.06, 7.06, 10.2, 13.27]
 breedte_m = 1.9
 dorpel_m = 8.1
+afzaat_m = 0.32                 # schuin metselwerk onder het glas, 959-3206. A.
+roeden_m = [9.04, 9.95, 10.65]  # overgenomen van het plein: geen foto. C.
 geboorte_m = 11.07
 boog_m = 0.4
 speklagen_m = [9.08, 10.0, 10.88]
@@ -1591,9 +1661,11 @@ speklagen_m = [9.08, 10.0, 10.88]
 assen_m = [-3.28, 3.28]
 breedte_m = 2.3
 dorpel_m = 8.1
+afzaat_m = 0.32
+roeden_m = [9.06, 9.97, 10.68, 11.41, 12.12]
 geboorte_m = 12.0
 boog_m = 0.55
-midden = { breedte_m = 2.36, dorpel_m = 8.1, geboorte_m = 12.97, boog_m = 0.56 }
+midden = { breedte_m = 2.36, dorpel_m = 8.1, afzaat_m = 0.32, roeden_m = [9.06, 9.97, 10.68, 11.41, 12.12], geboorte_m = 12.97, boog_m = 0.56 }
 speklagen_m = [9.08, 10.0, 10.88, 11.92, 13.01]
 topgevel_speklagen_m = [14.86, 16.1, 17.14, 18.19, 19.21, 20.19, 21.13]
 # De band onder het middelste fries loopt alleen tussen de lisenen: onder- en bovenkant.
@@ -7234,6 +7306,61 @@ rgb = [0.31, 0.09, 0.052]
 reden = "De rode sierstenen van de perrongevel: boog, kraal en vertanding. Gemeten op twee kleurenfoto's van het bewaarde deel van de gevel (Wikimedia Commons: FakirNL 2020, Willem Nabuurs 2011), als verhouding tot de natuursteen ernaast: 1,05, 0,35 en 0,25 voor rood, groen en blauw. Daarna een derde donkerder om roet van veertig jaar. De verhouding tussen de kleuren is gemeten, de roetlaag is een aanname."
 betrouwbaarheid = "B"
 
+[kleuren.wapen_grond]
+rgb = [0.65, 0.44, 0.22]
+reden = "Plaat van het wapenbord: crème, gemeten op een kleurenfoto van het bewaarde bord in Winkel. Op F40145 (18 juli 1930), F45951 en GN2935 is de plaat ook in Nijmegen licht; op F40341 (1933), F40452 (1934), GN8177 en GN8178 is het bord donker (overgeschilderd, vuil of in de schaduw: niet te zien). Keuze van de eigenaar van het project, 23-12-2026."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_rand]
+rgb = [0.17, 0.084, 0.041]
+reden = "Krullende lijst van het wapenbord: bruin, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_letter]
+rgb = [0.107, 0.023, 0.034]
+reden = "Tekst POST- EN TELEGRAAF-KANTOOR. op het wapenbord: paarsrood, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_leeuw]
+rgb = [0.37, 0.17, 0.025]
+reden = "De twee schildhouders: okergeel, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_blauw]
+rgb = [0.008, 0.028, 0.125]
+reden = "Schild en lint van het wapenbord: blauw, als het bord in Winkel en in het rijkswapen."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_goud]
+rgb = [0.34, 0.275, 0.14]
+reden = "Kroon, blokjes, kleine leeuw en spreuk: grijzig goud, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_rood]
+rgb = [0.22, 0.01, 0.017]
+reden = "Voering en stenen van de kroon: rood, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_wit]
+rgb = [0.7, 0.68, 0.62]
+reden = "Parels, nagels en tanden: wit, als het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_vuil]
+rgb = [0.05, 0.022, 0.008]
+reden = "Vuil in de kieren van de lijst van het wapenbord: donkerbruin, gemeten op de donkerste delen van het bord in Winkel."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_vlek]
+rgb = [0.5, 0.25, 0.075]
+reden = "Lichte roestaanslag op de plaat van het wapenbord, gemeten op de vage strepen in Winkel. De verwering is een aanname voor Nijmegen: op geen stationsfoto te zien. Keuze van de eigenaar van het project, 23-12-2026."
+betrouwbaarheid = "C"
+
+[kleuren.wapen_roest]
+rgb = [0.42, 0.17, 0.032]
+reden = "Roeststrepen op de plaat van het wapenbord, gemeten op de sterkste strepen in Winkel. De plaats van de strepen staat in bouwlib/beelden/wapenbord.py (STREPEN)."
+betrouwbaarheid = "C"
+
 [kleuren.doek]
 rgb = [0.62, 0.56, 0.42]
 reden = "Ongebleekt linnen voor de zonneschermen, licht op alle foto's."
@@ -7333,15 +7460,6 @@ positie_m = [18.65, -45.99, 1.71]
 kijk_graden = [111.34, 5.45, -0.10]
 brandpunt_mm = 53.51
 verschuiving = [0.0477, 0.2397]
-
-[[standpunt]]
-naam = "HUA809779"
-opmerking = "KLM-luchtfoto uit de jaren dertig (Het Utrechts Archief, beeldbank 809779), vanuit het zuidwesten. Voor de daken: kappen, zakgoot en dakkapellen. Opgelost op vijftien punten (hoeken van goten en voeten, luifel, torenspitsen); resten meest 0 tot 5 pixels. Een pixel is ongeveer 8 cm."
-foto = "tekeningen/6_fotos/HUAbeeldbank-809779_KLM-luchtfoto-1930-1940"
-beeld_px = [3771, 2754]
-positie_m = [-231.29, -258.02, 186.76]
-kijk_graden = [55.85, -27.59, -1.95]
-brandpunt_mm = 47.84
 
 [[standpunt]]
 naam = "HUA154648"

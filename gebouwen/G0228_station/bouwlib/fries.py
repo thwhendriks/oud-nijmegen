@@ -46,6 +46,17 @@ def _spits(half, z0, z1, n):
     return links + [(-u, z) for u, z in links[-2::-1]]
 
 
+def _voorbij(vorm, grens):
+    """Het deel van een veelhoek [(z, d), ...] met d groter dan grens."""
+    uit = []
+    for (z0, d0), (z1, d1) in zip(vorm, [*vorm[1:], vorm[0]]):
+        if d0 > grens:
+            uit.append((z0, d0))
+        if (d0 > grens) != (d1 > grens):
+            uit.append((z0 + (z1 - z0) * (grens - d0) / (d1 - d0), grens))
+    return uit
+
+
 class _Loop:
     """Een stuk fries van u0 tot u1. Aan een uitwendige hoek ("hoek") loopt het profiel in verstek door."""
 
@@ -70,10 +81,13 @@ class _Loop:
                 self.B.vlak(mat, pts)
 
     def kop(self, mat, vorm):
-        """Sluit een recht eind met het profiel [(z, d), ...], tegen de klok in gezien van rechts."""
+        """Sluit een recht eind met het profiel [(z, d), ...], tegen de klok in gezien van rechts. Tegen een blok alleen het deel
+        dat ervoor uitsteekt: twee vlakken op dezelfde plek geven een donkere vlek."""
         for u, e, om in ((self.u0, self.eind[0], -1), (self.u1, self.eind[1], 1)):
-            if e == "recht":
-                self.B.vlak(mat, [self.st.p(u, z, d) for z, d in vorm][::om])
+            if e == "recht" or not isinstance(e, str):
+                rij = vorm if e == "recht" else _voorbij(vorm, e)
+                if len(rij) > 2:
+                    self.B.vlak(mat, [self.st.p(u, z, d) for z, d in rij][::om])
 
 
 def _nissen(L, v, a, b, n, k, t, diep, rug):
@@ -101,6 +115,8 @@ def _nissen(L, v, a, b, n, k, t, diep, rug):
             B.vlak(STEEN, [p(ur, kraag[-1][0]), p(ur + dam, kraag[-1][0]), p(ur + dam, t), p(ur, t)])
             for (z0, d0), (z1, d1) in zip(kraag, kraag[1:]):
                 B.vlak(STEEN, [p(ur, z0, d0), p(ur + dam, z0, d0), p(ur + dam, z1, d1), p(ur, z1, d1)])
+            if vol:             # de onderkant van het kraagje
+                B.vlak(STEEN, [p(ur, k, -diep), p(ur + dam, k, -diep), p(ur + dam, k, kraag[0][1]), p(ur, k, kraag[0][1])])
         if vol:
             _ring(B, p, v, uc, s / 2, half, boog, k, za)
 
@@ -185,11 +201,41 @@ def _doorlaat(L, v, a, b, k, zo, t, diep):
     B.vlak("roet", [p(u, z, -diep) for u, z in omtrek[::-1]])
 
 
+def gat_dakhuis(B, m, vak, z0):
+    """De uitsparing voor het fries in de voorgevel van een dakhuis, als opening voor gevel(). Alleen als de nissen getekend worden."""
+    a, b = vak
+    top = m["voet_m"] + B.friesvorm["ring_top_m"] + 0.03
+    return [dict(u=(a + b) / 2, b=b - a, z0=z0, z1=top, soort="gat")] if B.detail >= 2 else []
+
+
+def onder_dakhuis(B, st, m, vak, rand, z0):
+    """Fries zonder goot onder het dakhuis van een hoekgebouw, boven een verdiept veld.
+
+    st ligt in het vlak van het dakhuis, het veld diep_m erachter. vak: [van, tot] van het veld, rand: [van, tot] van het dakhuis
+    met de lisenen. z0: hier begint de voorgevel van het dakhuis; daaronder staan de lisenen al. Onder de nissen loopt een lichte
+    band over veld en lisenen.
+    """
+    if B.detail == 0:
+        return
+    (a, b), v, p, diep, k = vak, B.friesvorm, st.p, m["diep_m"], m["voet_m"]
+    if B.detail >= 2:
+        _nissen(_Loop(B, st, a, b, ("recht", "recht")), v, a, b, m["nissen"], k, k + v["ring_top_m"] + 0.03, diep, True)
+        for u, om in ((a, 1), (b, -1)):
+            B.vlak(STEEN, [p(u, z0, -diep), p(u, k, -diep), p(u, k), p(u, z0)][::om])
+    else:
+        B.vlak(STEEN, [p(a, z0, -diep), p(b, z0, -diep), p(b, z0), p(a, z0)])
+    uit = voor(B, 0.025)
+    B.sdoos(st, "natuursteen", a, b, k - v["band_m"], k, -diep, -diep + uit)
+    for ua, ub in ((rand[0], a + 0.6 * uit), (b - 0.6 * uit, rand[1])):
+        B.sdoos(st, "natuursteen", ua, ub, k - v["band_m"], k, 0, uit)
+
+
 def goot(B, st, u0, u1, m, vakken=(), eind=("recht", "recht"), rand=None, dz=0.0, rug=True, vlak=False, leeg=(), band=False):
     """Fries en goot van u0 tot u1; st ligt in het vlak van de lisenen.
 
     m: de hoogten en uitsteken van het bouwdeel (fries in gebouw.toml). vakken: [van, tot, aantal nissen].
-    eind: links en rechts "hoek" (verstek), "recht" (dichte kop) of "muur" (stoot tegen een muur). rand: hier sluit de bodem van de
+    eind: links en rechts "hoek" (verstek), "recht" (dichte kop), "muur" (stoot tegen een muur) of een maat (stoot tegen een blok
+    waarvan de voorkant zo ver voor st ligt). rand: hier sluit de bodem van de
     goot aan. rug: teken de achterkant van de nissen; niet nodig waar het veld doorloopt. vlak: de muur eronder ligt in het vlak van
     de voorplaat, de nissen zijn erin uitgespaard. leeg: [van, tot] waar al een muur in het vlak van de voorplaat staat.
     band: teken ook de lichte band onder het fries.
@@ -219,7 +265,8 @@ def goot(B, st, u0, u1, m, vakken=(), eind=("recht", "recht"), rand=None, dz=0.0
             x = gb
         B.vlak(STEEN, [st.p(x, k), st.p(b, k), st.p(b, t), st.p(x, t)])
         if not vlak:
-            B.vlak(STEEN, [st.p(a, k, -diep), st.p(b, k, -diep), st.p(b, k), st.p(a, k)])
+            ra, rb = L.rand(a, b, -diep)        # op een hoek in verstek met het fries om de hoek
+            B.vlak(STEEN, [st.p(ra, k, -diep), st.p(rb, k, -diep), st.p(b, k), st.p(a, k)])
     for a, b, n in vakken:
         _nissen(L, v, a, b, n, k, t, diep, rug)
         if vlak:
