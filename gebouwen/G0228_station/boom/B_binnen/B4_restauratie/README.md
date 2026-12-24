@@ -1,6 +1,6 @@
 # B4 Restauratie
 
-*G0228 Station › Binnen › Restauratie* · issue: nog aan te maken · [terug naar Binnen](../README.md)
+*G0228 Station › Binnen › Restauratie* · issue: [#76](https://github.com/thwhendriks/oud-nijmegen/issues/76) · [terug naar Binnen](../README.md)
 
 ## Wat het is
 
@@ -25,7 +25,16 @@ I-K loopt door deze zaal.
 
 ## Foto's
 
-Geen gevonden. Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6).
+Van binnen geen gevonden, ook niet bij de tweede zoektocht van 23-12-2026 (waar gezocht is: [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md)). F33215
+"Stationsrestauratie" is van 1955 en toont het nieuwe station.
+
+Van buiten, het terras aan het plein:
+
+| Foto | Datum | Wat je ziet | Gebruik |
+|---|---|---|---|
+| [F67796](https://hdl.handle.net/21.12122/297358) (zelfde opname als HUA 809779) | archief: 1935 | voor de eerste vier assen van de linkervleugel (x ca. −43 tot −33): tafels met witte kleden, een laag schot eromheen, een groot gestreept zonnescherm | plaats en omvang van het terras; x 1290-1520, y 1080-1230 |
+| [F58063](https://hdl.handle.net/21.12122/4004) (zelfde opname als HUA 161887) | zelfde vlucht als F67796 | hetzelfde terras van de andere kant | controle; x 1400-1510, y 790-880 |
+| [F33035](https://hdl.handle.net/21.12122/115240) | archief: 1930 | assen 2, 3 en 4 van de restauratie: gewone vensters met vitrage in de onder- en bovenruiten, tot op borstwering; een los zonnescherm op as 1; geen terras | vensters van deze zaal; x 280-840, y 130-340 |
 
 ## Wat we weten
 
@@ -49,7 +58,17 @@ hooguit ter vergelijking.
 
 ## Waarnemingen
 
-Nog geen.
+Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_het_station_in_gebruik.md).
+
+| Code | Waarneming | Bron | Betrouwbaarheid |
+|---|---|---|---|
+| W1 | aan het plein ligt voor de restauratie een **terras** met gedekte tafels, een laag schot en één groot gestreept zonnescherm over ongeveer vier assen | F67796, F58063 | A dat het er is; de maat B |
+| W2 | aan het plein drie vensters met vitrage, geen deur (as 2, 3 en 4) | F33035 | A; onscherp |
+| W3 | de zaal heet in 1901 "restauratiezaal 1ste en 2de klasse"; er is toen een keldertje gemetseld | jaarverslag 1901 | A; de plek onbekend |
+| W4 | sinds 1912 elektrische gloeilampen in de zaal | jaarverslag 1912 | A; aantal en vorm onbekend |
+| W5 | in 1896 zijn "de wachtkamers 1ste en 2de klasse" behangen. Of de restauratie daarbij hoort, staat er niet | jaarverslag 1896 | C voor deze zaal |
+| W6 | in 1895 hing boven de perrondeur het bord RESTAURATIE 1E EN 2E KLASSE (x −38,3) | F65728 | A voor 1895, C voor het peiljaar |
+| W7 | in gebruik in het peiljaar: lunch voor de vorstinnen in juni 1936, koffie voor de vroege treinen in april 1938 | Twentsche Courant 16-6-1936; De Maasbode 11-4-1938 | B |
 
 ## Het model nu
 
@@ -57,7 +76,8 @@ Geen interieur. De zaal valt binnen de schil van de linkervleugel.
 
 ## Interpretatie
 
-Geen.
+- F33035 toont drie vensters aan het plein en geen deur, zoals 959-3203 en 959-3205. Op de luchtfoto's met het terras gaat de
+  gevel schuil achter het scherm. Hoe de bediening van het terras liep, is dus niet te zien (C).
 
 ## Onderdelen
 
@@ -70,8 +90,8 @@ Geen.
 
 ## Open vragen
 
-- Hoe zag de zaal eruit? Zoeken: foto's of prentbriefkaarten van de restauratie (Regionaal Archief
-  Nijmegen, Spoorwegmuseum), advertenties en beschrijvingen van de restaurateur in de kranten
-  1894-1939, en de bestektekst (zie 0.2).
-- Kwam er na de klacht van 1894 een deur naar de straat?
+- Hoe zag de zaal eruit? De kranten in Delpher en de online beelden zijn doorzocht: geen beschrijving en geen foto.
+  Over: het Regionaal Archief ter plaatse, het Spoorwegmuseum, *De Gelderlander* en de bestektekst (zie 0.2).
+- Kwam er na de klacht van 1894 een deur naar de straat? Op F33035 (archief: 1930) niet: daar zijn het drie vensters. Of er
+  voor het terras later een deur kwam, is niet te zien.
 - Wat stellen de gestippelde lijnen voor?

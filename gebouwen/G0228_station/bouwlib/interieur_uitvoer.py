@@ -13,6 +13,11 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
     reliëfs = [ob for k, ob in binnen.items() if k not in B.delen]
     kaart = naam == "betrouwbaarheid"
     entree = naam == "ingang"
+    if naam == "doorsnede" or kaart:
+        # Losse leien, bomen en gras staan niet in de lijsten hieronder en zouden vóór de snede zweven.
+        eigen = {*buiten.values(), *binnen.values()}
+        verborgen.extend(ob for ob in bpy.context.scene.objects
+                         if ob.type not in ("CAMERA", "LIGHT") and ob not in eigen and not ob.hide_render)
 
     if naam == "doorsnede":
         verborgen.extend([*buiten.values(), *binnen.values()])
@@ -124,7 +129,7 @@ def tegenvlak(B, p):
                 continue
             stap = Vector((0, .045 if y > p.hart else -.045, 0))
         elif all(abs(q.x-x) < 1e-5 for q in punten):
-            if min(abs(x-u) for u in (p.l, p.h, p.a+p.kop, p.b-p.kop)) > 1e-5:
+            if min(abs(x-u) for u in (p.l, p.h, *p.wangen)) > 1e-5:
                 continue
             stap = Vector((.045 if x > sum(p.assen)/2 else -.045, 0, 0))
         else:

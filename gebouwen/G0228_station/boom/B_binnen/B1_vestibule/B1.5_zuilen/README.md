@@ -1,11 +1,12 @@
 # B1.5 Zuilen en kapitelen
 
-*G0228 Station › Binnen › Vestibule › Zuilen* · issue: nog aan te maken · [terug naar de vestibule](../README.md)
+*G0228 Station › Binnen › Vestibule › Zuilen* · issue: [#117](https://github.com/thwhendriks/oud-nijmegen/issues/117) · [terug naar de vestibule](../README.md)
 
 ## Wat het is
 
-De vier vrijstaande zuilen van de vestibule, met twee muurresponds per zuillijn. Volgens de kranten van
-1894 van Morley-steen. De kapitelen dragen leeuwenkoppen en voluten.
+De vier vrijstaande zuilen van de vestibule, met twee muurzuilen (responds) per zuillijn, en de bogen die erop staan. Volgens de kranten van
+1894 van Morley-steen. Elk kapiteel draagt twee dieren met open bek, onder de bogen, en
+twee consoles met voluten onder de gestreepte zuiltjes.
 
 ## Tekeningen
 
@@ -18,25 +19,33 @@ De vier vrijstaande zuilen van de vestibule, met twee muurresponds per zuillijn.
 
 | Foto | Jaar | Wat | Gebruik |
 |---|---|---|---|
-| F65730 | 1895 | tweetraps achtkante voet met korrelige steen; kapiteel met leeuwenkop naast de loketten | voet, kapiteel |
-| F65731 | 1892 | zuil en sluitsteen | kapiteel, schaal |
+| F65730 | 1895 | tweetraps achtkante voet met korrelige steen; kapiteel met leeuwenkop naast de loketten | voet, naden, kapiteel, dekplaat |
+| F65731 | 1892 | de hele zuilrij met bogen, sluitsteen, gestreepte zuiltjes en bundels | hoogten, bogen, kapiteel |
+| F65729 | 1895 | zuil aan de pleinkant, bogen aan de kant van de middenbeuk, zijmuur van het risaliet | hoogten, casementen, blinde boog |
 | F65733 | 1892 | open muil van een masker | kapiteel |
 | HUA-beeldbank 152535 | 1945-1947 | zuil gestut; kapitelen en leeuwenkoppen op de sluitstenen van de bogen nog aanwezig | toestand tot 1944 |
 
 ## Wat we weten
 
-`interieur.toml` [zuilen] (A) en [peilen]:
+`interieur.toml` [zuilen], [bogen] en [peilen]:
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
 | Hart op hart in de lengte | 10,25 m | 959-3210 | A |
 | Hart op hart in de diepte | 5,76 m | 959-3210 | A |
 | Eerste rij vanaf de pleinwand | 4,03 m | 959-3210 | A |
-| Diameter schacht | 0,55 m | 959-3210 | A |
-| Voet (achthoek) | 0,81 m | 959-3210 | A |
-| Responds | 0,89 en 1,14 m | 959-3210 | A |
-| Onderkant kapiteel | ca. 5,52 m | verhouding tot de hoge ramen op 959-3205, F33161, F65731 | C |
+| Diameter schacht | 0,55 m, onder de halsring 0,50 m | 959-3210; F65729, F65730, F65731 | A |
+| Voet (achtkant, twee treden) | 0,77 en 0,70 m | 959-3210, F65730 | A |
+| Muurzuilen, hart | y 1,53 en 13,72 m | 959-3210 | A |
+| Muur achter de muurzuil aan het perron | tot 0,78 m uit de wand, daarna een nek van 0,34 m | 959-3210 | A |
+| Halsring | 4,0 m | F65731 4,06, F65730 3,94, F65729 4,02 | B |
+| Bovenkant dekplaat (`kapiteel_m`) | 4,62 m | F65731 4,68, F65729 4,62, F65730 4,54 | B |
+| Kruin zijboog / middenboog | 6,30 / 7,33 m | F65729, F65730, F65731 | B |
+| Onderkant lijst | 6,98 / 8,02 m | F65729, F65730, F65731 | B |
 | Steen | Morley-steen | kranten 1894 | A |
+
+Hoogten zijn in meters boven de vloer. `kapiteel_m` is de **bovenkant** van de dekplaat; dit dossier noemde het
+eerder de onderkant.
 
 ## Waarnemingen
 
@@ -44,22 +53,37 @@ De vier vrijstaande zuilen van de vestibule, met twee muurresponds per zuillijn.
 
 ## Het model nu
 
-- Code: `bouwlib/interieur_bogen.py` (`zuil`, `draai`), `bouwlib/interieur_detail.py` (`beeldhouwwerk`).
-  Maten in `interieur.toml` [zuilen].
-- Plaats, schacht en voet kloppen met de tekening (onderzoek 21-12-2026).
+- Code: `bouwlib/interieur_bogen.py` (`hoofdzuil`, `dekplaat`, `scheiboog`, `schalk`, `bundel`, `muurstukken`, `arcaden`)
+  en `bouwlib/interieur_detail.py` (`kapiteel`, `sluitsteen`, `kapiteeltje`, `beeldhouwwerk`).
+  Maten in `interieur.toml` [zuilen] en [bogen], per maat verantwoord.
+- Zuilharten en schachten liggen op 959-3210 binnen 0,02 m, muurzuilen en muurstukken ook.
+- Halsring, dekplaat, bogen en lijsten liggen binnen 0,11 m van elke meting op F65731, F65730 en F65729.
+- Het beeldhouwwerk zijn drie vormen als instantie: 8 kapitelen (8.784 driehoeken), 4 sluitstenen (5.162) en 18
+  kapiteeltjes (1.376). Samen 116.000 driehoeken, eerst ruim een miljoen.
 
 ## Interpretatie
 
-- Zie de onderdelen.
+- **Twee dieren per kapiteel, niet vier koppen op de hoeken (B):** op F65731 staat bij de schuin geziene zuil (y 10,43) links
+  van de console maar een kop, in profiel. Bij koppen op de hoeken zou daar een kop naar de camera toe staan. Nagerekend
+  over twee zuilen, elk met de best passende afstand: twee dieren langs de bogen wijken hooguit 6 px af (ca. 3 cm), vier op
+  de hoeken 15 px (ca. 7 cm). Op F65730 en F65729 staan de dieren ook in profiel naast de console.
+- **Trekken van het dier en de sluitsteen:** de foto's tonen de hoofdvorm: brede nek met geschulpte rand, overhangende kop,
+  open bek, oorring en krulhaar (B). De voorkant van de kop staat op geen foto (C).
+- **Geen zuiltje aan de zijbeukkant van de muurzuilen:** op F65731 komen daar de bogen van de wanden samen.
+- **Blinde boog op de zijmuur van het risaliet:** staat op F65729, met een pijler onder het andere eind. Geen tekening.
+- **Terugliggende zijpijlers van de bundel:** geschat, 7 cm achter de middelste.
 
 ## Onderdelen
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| B1.5.1 | Voet en schacht | [dossier](B1.5.1_voet_en_schacht.md) | grotendeels gedaan |
-| B1.5.2 | Kapitelen: leeuwenkoppen en voluten | [dossier](B1.5.2_kapitelen.md) | gedaan; webversie te zwaar |
+| B1.5.1 | Voet en schacht | [dossier](B1.5.1_voet_en_schacht.md) | gedaan (#117) |
+| B1.5.2 | Kapitelen: leeuwenkoppen en voluten | [dossier](B1.5.2_kapitelen.md) | gedaan (#117); de tekst daar noemt nog vier hoekmaskers |
 
 ## Open vragen
 
 - Waaruit bestond Morley-steen precies, en welke kleur had die? Zie 0.3. Het Rotterdamsch Nieuwsblad van
   2-5-1894 noemt de vier vrijstaande zuilen "grijsgeel" (zie 0.2.8).
+- De muurzuilen staan op de foto's op y 1,39 en 13,81 m, op de tekening op 1,53 en 13,72 m. Het model volgt de tekening.
+- De kapitelen verschilden onderling: op F65730 en F65731 hangt aan de console van de zuil bij het plaatskaartenbureau
+  (x 5,13; y 10,43) een bladmasker met een slinger, op de zuil aan de pleinkant een rij parels. Het model heeft overal parels.

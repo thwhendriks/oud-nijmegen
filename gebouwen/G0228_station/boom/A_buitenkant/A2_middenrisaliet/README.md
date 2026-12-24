@@ -65,8 +65,8 @@ Zie [A2.2](A2.2_topgevel_plein/README.md) (WA1) en [A2.2.1](A2.2_topgevel_plein/
 | A2.2.1 | Bekroning | [dossier](A2.2_topgevel_plein/A2.2.1_bekroning.md) | leeuw als blokken |
 | A2.2.2 | Dierfiguren op de schouders | [dossier](A2.2_topgevel_plein/A2.2.2_dierfiguren.md) | als blokken |
 | A2.3 | Topgevel aan het perron | [dossier](A2.3_topgevel_perron.md) | wijkt af (getrapt) |
-| A2.4 | Rond venster met wijzerplaat | [dossier](A2.4_rond_venster.md) | gedaan (ronde 19) |
-| A2.5 | Tochtportaal, deuren en bordessen | [dossier](A2.5_tochtportaal_en_bordessen.md) | gedaan (ronde 19); zie 0.1.3 |
+| A2.4 | Rond venster met wijzerplaat | [dossier](A2.4_rond_venster.md) | gedaan (ronde 19, #167) |
+| A2.5 | Tochtportaal, deuren en bordessen | [dossier](A2.5_tochtportaal_en_bordessen.md) | gedaan (ronde 19, #167); zie 0.1.3 |
 
 ## Open vragen
 

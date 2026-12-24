@@ -1,6 +1,6 @@
 # B2 Wachtkamer 3e klasse
 
-*G0228 Station › Binnen › Wachtkamer 3e klasse* · issue: nog aan te maken · [terug naar Binnen](../README.md)
+*G0228 Station › Binnen › Wachtkamer 3e klasse* · issue: [#75](https://github.com/thwhendriks/oud-nijmegen/issues/75) · [terug naar Binnen](../README.md)
 
 ## Wat het is
 
@@ -35,7 +35,8 @@ buffetten en de restauratie, maar dat blad is niet gescand.
 | F33162 (Regionaal Archief Nijmegen) | 1892 | de lege zaal, schuin naar de noordwand; zie hieronder | zuilen, plafond, deuren, toonbank, lambrisering |
 | SteenhuisMeurs 2012, p. 31 | | reproductie "wachtkamer 3e klasse" [RAN]; vermoedelijk dezelfde opname, niet vergeleken | bevestiging van de naam |
 
-**Welke wachtkamer staat op F33162?** De wachtkamer derde klasse (betrouwbaarheid B). Redenen: alleen
+**Welke wachtkamer staat op F33162?** De wachtkamer derde klasse (betrouwbaarheid A sinds #75: de camera
+past op 959-3203, zie "Standpunt van F33162"). Redenen: alleen
 deze zaal heeft op 959-3203 en 959-3201 vier vrijstaande zuilen; de wachtkamer 1e en 2e klasse en de
 restauratie hebben er geen. De toonbank voor een nis met buffetkast, de gebogen wand rechts daarvan en de
 drie glazen deuren links passen op de plattegrond: kijkrichting noord, perron links, de gebogen wand is
@@ -55,7 +56,14 @@ Wat F33162 laat zien (plek in pixels van de scan, 2787 x 2069):
 - een vloer van planken, een bank rechts vooraan.
 
 **Peiljaar:** er is geen latere foto. F33162 is volgens de RAN van 1892, maar waarschijnlijk van ca. 1894-1895.
-Bij de zoektocht van 21-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6). De toestand in 1935-1939 is een aanname (C).
+Bij de zoektochten van 21-12-2026 en 23-12-2026 is geen foto van binnen uit 1895-1944 gevonden (zie 0.2.6). De toestand in 1935-1939 is een aanname (C).
+
+**Standpunt van F33162** (#75, 23-12-2026). De camera is opgelost uit de plattegrond: 81 vergelijkingen
+(zuilen, deuren, balken, buffet, ronde wand), alle binnen 5 px op een foto van 2787 px, ongeveer 3 cm in de
+zaal. De fotograaf stond in de hoek bij het plein, 1,23 m van de zuidwand en 0,66 m van de pleinwand, met de
+lens op 1,59 m boven de vloer, kijkrichting 43,8 graden vanaf de zuid-noordlijn naar het perron, lens
+16,6 mm op 36 mm breed, het beeld 0,148 van de breedte naar boven geschoven. De waarden staan in
+`interieur.toml` [wachtkamer] `camera_f33162`. Daarna zijn de wanden rechtgetrokken en de maten afgelezen.
 
 ## Wat we weten
 
@@ -66,18 +74,22 @@ scheiden haar van de restauratie; een gang aan de perronzijde verbindt beide.
 |---|---|---|---|
 | Binnenwerk | x −57,4 tot −47,7; y 0,9 tot 14,9; 9,63 x 14,0 m | 959-3203 (x 598-1166, y 2945-3771) | A |
 | Buitenvlakken | zuidgevel x −57,7; pleingevel y 0,49 (0,83 m vóór de vleugel); perrongevel y 15,3 | 959-3203 | A |
-| Zuilen, hart op hart | x −54,1 en −50,9 (3,2 m); y 11,0 en 4,8 (6,19 m); in het midden van de zaal | 959-3203 (x 793/982, y 3176/3541), `interieur.toml` [wachtkamer] | A |
-| Toonbank | x −49,5 tot −48,4; y 5,3 tot 10,6; ca. 1,1 x 5,3 m, ronde einden, ca. 0,6 m voor de noordwand | 959-3203 (x 1065-1130, y 3200-3510) | A |
-| Opening naar de buffetten (B3) | in de noordwand achter de toonbank, ca. y 6,0 tot 9,7 | 959-3203 | B |
-| Wenteltrapje | in de noordoosthoek, x −48,4 tot −46,8, y 4,3 tot 6,0; vermoedelijk naar de kelder | 959-3203 (x 1130-1220, y 3470-3570) | B |
-| Deuren naar het perron | drie, ca. 1,7-1,9 m breed, tussen de wandpijlers | 959-3203; F33162 | A |
+| Zuilen, hart | 3,26 en 6,52 m vanaf de zuidwand; 3,87 en 10,15 m vanaf de pleinwand | F33162; 959-3203 geeft 3,29/6,49 en 3,92/10,15 | A |
+| Toonbank | voorkant 1,74 m voor de noordwand, 1,02 m diep, 5,26 m lang, 1,00 m hoog; ronde hoeken bij het perron, schuine hoek bij het plein | 959-3203 (x 1065-1130, y 3200-3510); F33162. Op de foto staat ze 0,25 m dichter bij het plein dan op de tekening | A |
+| Opening naar de buffetten (B3) | 5,27 tot 8,71 m vanaf de pleinwand, 3,00 m hoog, kader tot 3,36 m | F33162; 959-3203 geeft 5,18 tot 8,83 | A |
+| Boog en venster boven de opening | straal 2,20 m, kruin 5,52 m; venster 0,49 breed, 3,62 tot 5,00 m hoog | F33162 | A |
+| Wenteltrapje | ronde wand in de noordwand, hart 3,94 m vanaf de pleinwand en 0,47 m achter de wand, straal 1,13 m, met een smal venster op 2,78 tot 4,17 m; vermoedelijk naar de kelder | 959-3203 (x 1130-1220, y 3470-3570); F33162 | A |
+| Deuren naar het perron | drie, in de perrongevel; assen 1,74, 4,92 en 8,09 m vanaf de zuidwand; 1,74 m tussen de stijlen, vleugels tot 2,87 m, bovenlicht tot 4,53 m | F33162; 959-3203 geeft 1,75, 4,93 en 8,13 | A |
+| Deur in de noordwand | bij het perron, 11,96 tot 13,09 m vanaf de pleinwand; naar de gang | 959-3203; F33162 | A |
 | Pleingevel | drie vensters, geen deur | 959-3203, 959-3205 | A |
+| Dikte van de pleingevel | 0,58 m van de middelste liseen tot het binnenvlak; het glas ligt 0,095 m voor het binnenvlak | 959-3203 (liseen y 3804,8 en 3806,4; binnenvlak y 3770,5 tot 3772; glaslijn y 3776 tot 3777,5) | A |
 | Keldertrap met hek | buiten voor de pleingevel, x −53,6 tot −49,2, tot 0,95 m voor de gevel | 959-3203 (x 820-1083, y 3795-3880), 959-3205, 959-3202 | A |
 | Zuidgevel | twee rechthoekjes buiten de muur, y 6,9-8,8 en 2,3-4,1 (betekenis onzeker); 959-3207 geeft beneden drie vensters | 959-3203 (x 545-590, y 3305-3415 en 3580-3690) | B |
 | Kelder | onder de pleinhelft van de zaal, met gewelven; toegang via de keldertrap | 959-3202 (doorsnede A-B) | A |
-| Hoogte van de zaal | geen doorsnede; de verdiepingsband aan de gevel ligt op 6,05 m boven het trottoir | 959-3205 via `gebouw.toml` | B |
-| Plafond | ijzeren onderslagen op de zuilen, balklaag | F33162 | B |
-| Lambrisering | hout, met een tegelfries erboven | F33162 | B |
+| Hoogte van de zaal | 5,87 m boven de vloer (kruin van de gewelfjes); onderkant balken 5,75, onderkant liggers 5,43 | F33162. Er is geen doorsnede. De verdiepingsband buiten ligt op 5,30 m boven de vloer, dus het plafond ligt erboven | A |
+| Plafond | twee geklonken liggers op de zuilen, daarover 25 ijzeren balken om de 0,54 m met troggewelfjes ertussen | F33162 (balken geteld en gemeten op de noordwand) | A |
+| Lambrisering | houten schroten tot 1,22 m, lijst tot 1,30, tegelfries tot 1,79 met een rij klavers en een rij lelies om de 0,1185 m | F33162 | A |
+| Muurpijlers | onder de vier einden van de liggers, 0,35 m breed, 0,09 m diep, met een donker kapiteel | F33162 (perronwand), 959-3203 (beide wanden) | A |
 | Vloer | planken | F33162 | B |
 
 ## Waarnemingen
@@ -90,45 +102,50 @@ Nog geen. De opsomming bij Foto's is een beschrijving, geen waarneming van een w
   toonbank, lambrisering, banken).
 - Code: `bouwlib/interieur.py` (functie `dozen`, de kamer "wachtkamer"; standpunt "F33162") en
   `bouwlib/interieur_inrichting.py` (functie `wachtkamer`).
-- Maten: `interieur.toml` [wachtkamer] (breedte 9,63, diepte 14,0, assen 3,2 en 6,19; A) en [buffet]
-  (uit F33162; B). Kijkpunt F33162 in [camera] (C).
-- Klopt: ligging in het zuidelijke hoekgebouw, maten van de zaal, plaats van de zuilen.
-- Wijkt af van de tekening:
-  - de drie glazen deuren staan als binnenpui 1,1 m vóór de perrongevel (`LOGBOEK_INTERIEUR.md`); op
-    959-3203 zitten ze in de perrongevel zelf;
-  - de toonbank staat tegen de noordwand van ongeveer y 9,5 tot 13,7 (berekend uit de code); op 959-3203
-    staat ze vrij, van y 5,3 tot 10,6;
-  - de plafondhoogte (5,77 m boven de vloer) komt uit de doorsnede GH van de vleugel, niet uit het
-    hoekgebouw.
-- Ontbreekt: de opening naar de buffetten met de buffetkast in de nis, de gebogen wand van het
-  wenteltrapje, de twee hoge vensters in de noordwand.
+- Maten: `interieur.toml` [wachtkamer] en [buffet], met per onderdeel bron, methode en betrouwbaarheid.
+- Klopt met 959-3203 en F33162: zuilen, liggers, balklaag, drie deuren in de perrongevel, deur naar de gang,
+  opening met kader, boog en venster, ronde wand met venster, vrije toonbank, lambrisering, bank.
+- Wijkt af:
+  - de buffetkast staat 0,43 m achter de wand in plaats van in een nis van 1,74 m diep. Die nis hoort bij B3
+    (#76); `controleer()` in `interieur.py` laat nu niets toe voorbij x −47,6;
+  - de drie openingen in de buitenschil liggen tot 0,14 m zuidelijker of noordelijker dan de deuren binnen
+    (schil naar 959-3206, deuren naar F33162 en 959-3203);
+  - het standpunt "F33162" in `interieur.py` is nog het oude, geschatte standpunt;
+  - de drie vensters in de zuidgevel liggen in de buitenschil tot 0,5 m verder naar het perron dan op 959-3203
+    (hoort bij A7.5);
+  - de ronde randen onder aan de voorste zuil zijn op de foto iets vlakker dan in het model, tot 10 px;
+  - de zaal is 13,9 m diep in plaats van 14,0 m: het hoekgebouw is in de buitenschil 14,9 m diep, op 959-3203 is dat
+    van liseen tot liseen 15,0 m (hoort bij A7).
+- Niet gebouwd: het uitzicht door de deuren (op de foto de perronkap) en een slap hangende draad tussen de
+  twee liggers, waarschijnlijk tijdelijk.
 
 ## Interpretatie
 
-- De kijkrichting van F33162 (noord, perron links) volgt uit de plattegrond; ze is niet door een
-  camerapassing bevestigd (C).
-- Kleuren, het motief van de tegelfries en de houtsoort: C.
+- Kleuren en houtsoort: C. Liggers, balken en kapitelen zijn donker geverfd: op de foto zijn ze bijna zwart, de tint
+  zelf is onbekend. Het patroon van de tegelfries komt van de foto, de tekening per tegel is vereenvoudigd.
+- Het snijwerk van de zuilen volgt de omtrek op de foto; de vorm binnen een blad is vrij getekend (C).
+- De pleinwand en de zuidwand staan niet op de foto. De lambrisering loopt er door tot onder de vensters (C).
+  Plaats, breedte en dorpel van die vensters leest `wachtkamer()` uit de gebouwde gevel, niet uit `gebouw.toml`.
 
 ## Onderdelen
 
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
-| B2.1 | Zuilen met kapiteel, ring en voet | - | in het model |
-| B2.2 | Plafond: onderslagen en balklaag | - | in het model, vereenvoudigd |
-| B2.3 | Toonbank en buffetnis | - | wijkt af |
-| B2.4 | Deuren naar het perron | - | wijkt af |
-| B2.5 | Lambrisering en tegelfries | - | deels in het model |
-| B2.6 | Hoek met het wenteltrapje | - | ontbreekt |
-| B2.7 | Banken en inrichting | - | deels in het model |
+| B2.1 | Zuilen met kapiteel, ring en voet | - | in het model (#75) |
+| B2.2 | Plafond: onderslagen en balklaag | - | in het model (#75) |
+| B2.3 | Toonbank en buffetnis | - | toonbank in het model; nis te ondiep, zie B3 |
+| B2.4 | Deuren naar het perron | - | in het model (#75) |
+| B2.5 | Lambrisering en tegelfries | - | in het model (#75) |
+| B2.6 | Hoek met het wenteltrapje | - | ronde wand in het model; de trap zelf niet |
+| B2.7 | Banken en inrichting | - | één bank in het model (F33162) |
 | B2.8 | Kelder met keldertrap (buiten: zie A7.4) | - | niet zichtbaar, niet in het model |
 
 ## Open vragen
 
-- Hoe hoog was de zaal? Ligt het plafond op de hoogte van de verdiepingsband (ca. 5,3 m boven de vloer)
-  of hoger?
+- Beantwoord: het plafond ligt op 5,87 m boven de vloer, 0,57 m boven de verdiepingsband (F33162).
 - Kreeg de zaal na de klacht van 1894 een deur naar de straat? (De Koning vroeg "de ramen der wachtkamers
   aan de straat in deuren te veranderen", Arnhemsche Courant 29-3-1894; zie 0.1.3.)
 - Wat zijn de twee rechthoekjes buiten de zuidgevel op 959-3203: lichtschachten van de kelder, stoepen of
   iets anders?
-- Bestaan er foto's van deze zaal van na 1892, bijvoorbeeld bij het Regionaal Archief Nijmegen of het
+- Bestaan er foto's van deze zaal van na 1895, bijvoorbeeld bij het Regionaal Archief Nijmegen of het
   Spoorwegmuseum?
