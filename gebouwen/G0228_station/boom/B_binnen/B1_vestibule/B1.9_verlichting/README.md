@@ -34,7 +34,7 @@ Hoogten zijn boven de vloer.
 | Rand boven de bol | vlak, 0,47 m, op 5,51 m | F65729, F65730 | B |
 | Glimmende bus | 0,138 m dik, van 5,60 tot 6,10 m | F65729, F65730 | B |
 | Dwarsstang met isolatoren | 0,57 m lang, op 6,22 m | F65729 | B |
-| Halve beugel | 0,956 m breed, laagste punt op 6,82 m | gemiddelde van F65729 en F65731 | B |
+| Halve beugel | 0,956 m breed, laagste punt op 6,75 m | F65729, F65731 | B |
 | Zijkatrol tegen de boog | 1,955 m uit het hart naar het perron, op 6,17 m | F65730 | B |
 | Contragewicht | naast de voet van de perronzuil, onderkant op 0,55 m | F65730; ook op 152534 aan de loketkant | B |
 | Losse kabels | lus tot 3,51 m | F65730 | B, verloop C |

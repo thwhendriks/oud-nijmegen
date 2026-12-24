@@ -40,8 +40,15 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Muur achter de muurzuil aan het perron | tot 0,78 m uit de wand, daarna een nek van 0,34 m | 959-3210 | A |
 | Halsring | 4,0 m | F65731 4,06, F65730 3,94, F65729 4,02 | B |
 | Bovenkant dekplaat (`kapiteel_m`) | 4,62 m | F65731 4,68, F65729 4,62, F65730 4,54 | B |
-| Kruin zijboog / middenboog | 6,30 / 7,33 m | F65729, F65730, F65731 | B |
-| Onderkant lijst | 6,98 / 8,02 m | F65729, F65730, F65731 | B |
+| Kruin zijboog / middenboog | 6,175 / 7,20 m | F65729, F65730, F65731 | B |
+| Onderkant lijst | 6,89 / 7,87 m | F65729, F65730, F65731 | B |
+| Vakken in de dagkant | zijboog drie per helft, middenboog vijf per helft met een roos in de kruin; begin 0,24 m boven de dekplaat, eerste vak 0,615 m lang, de andere 0,555 m, 0,30 m breed, dubbele rand van 0,045 m | F65729, F65730, F65731 | B |
+| Groef naast de kraal | 0,065 m achter het voorvlak | F65729 | B |
+| Blinde boog op de zijmuur van het risaliet | dagkanten y -1,11 en 1,16; achterwand x 5,045; pijler op de hoek vanaf y -1,18 | F65729; 959-3210 | B |
+| Gestreept zuiltje | baksteen en natuursteen om en om: vier hele banden natuursteen aan de zijbeuk, zes aan de middenbeuk | F65729, F65731 | B |
+| Kapiteeltje op het zuiltje | zijbeuk 7,45-7,90 m, middenbeuk 8,28-8,77 m | F65731, F65729, F65730 | B |
+| Kapiteeltje boven de sluitsteen | 8,345-8,755 m, met drie lagen baksteen op een hogere voet | F65729 | B |
+| Bundel op het kapiteeltje | drie pijlers strak tegen elkaar, samen 0,69 m; de middelste 0,275 m breed met twee schuine kanten, de zijpijlers 0,205 m en 0,14 m terug. Steenlaag op 8,75-8,95 m (zijbeuk) en 9,585-9,78 m (middenbeuk), bij alle drie gelijk | 959-3211 (gewelfplan); F65729, F65730, F65731, F65733 | A (plaats), B (lagen) |
 | Steen | Morley-steen | kranten 1894 | A |
 
 Hoogten zijn in meters boven de vloer. `kapiteel_m` is de **bovenkant** van de dekplaat; dit dossier noemde het
@@ -57,7 +64,8 @@ eerder de onderkant.
   en `bouwlib/interieur_detail.py` (`kapiteel`, `sluitsteen`, `kapiteeltje`, `beeldhouwwerk`).
   Maten in `interieur.toml` [zuilen] en [bogen], per maat verantwoord.
 - Zuilharten en schachten liggen op 959-3210 binnen 0,02 m, muurzuilen en muurstukken ook.
-- Halsring, dekplaat, bogen en lijsten liggen binnen 0,11 m van elke meting op F65731, F65730 en F65729.
+- Halsring, dekplaat, bogen en lijsten vallen op F65731, F65730 en F65729 binnen 0,03 m. Eerst was dat 0,11 m: de camera van
+  F65731 stond te hoog, en de maten boven de zuilen waren een gemiddelde. De drie camera's zijn samen opnieuw gepast.
 - Het beeldhouwwerk zijn drie vormen als instantie: 8 kapitelen (8.784 driehoeken), 4 sluitstenen (5.162) en 18
   kapiteeltjes (1.376). Samen 116.000 driehoeken, eerst ruim een miljoen.
 
@@ -70,8 +78,15 @@ eerder de onderkant.
 - **Trekken van het dier en de sluitsteen:** de foto's tonen de hoofdvorm: brede nek met geschulpte rand, overhangende kop,
   open bek, oorring en krulhaar (B). De voorkant van de kop staat op geen foto (C).
 - **Geen zuiltje aan de zijbeukkant van de muurzuilen:** op F65731 komen daar de bogen van de wanden samen.
-- **Blinde boog op de zijmuur van het risaliet:** staat op F65729, met een pijler onder het andere eind. Geen tekening.
-- **Terugliggende zijpijlers van de bundel:** geschat, 7 cm achter de middelste.
+- **Blinde boog op de zijmuur van het risaliet:** staat op F65729, met een pijler onder het andere eind. 959-3210 tekent
+  de nis en de pijler, geen blad de boog zelf.
+- **Terugliggende zijpijlers van de bundel:** 0,14 m achter de middelste. Het gewelfplan van 959-3211 en F65733 geven
+  dezelfde voorkant, 0,373 m uit de zuilas.
+- **Vakken in de dagkant geteld (issue 117).** Het model verdeelde eerst zeven vakken gelijk over elke boog. De dagkanten van vijf bogen
+  zijn uitgerold met de camera van de foto; daarop zijn de vakken geteld en gemeten.
+- **Afdruk en hoogte.** De afdrukken van F65729 en F65730 zijn in de hoogte ca. 2,2% gekrompen, die van F33161 ca. 3%. Dat volgt uit de
+  vorm van de bogen. De hoogten in dit dossier staan nog zoals op de foto's: alles onderling klopt, de hele hal is dan ca. 2% te laag.
+  Of de hal wordt opgerekt, beslist de eigenaar.
 
 ## Onderdelen
 
