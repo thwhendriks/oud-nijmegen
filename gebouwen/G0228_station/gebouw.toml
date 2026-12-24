@@ -89,7 +89,10 @@ omschrijving = "Middenbouw met de vestibule: hoge halvensters boven de luifel, t
 x_links_m = -15.3
 x_rechts_m = 15.3
 diepte_m = 15.5
-hoogte_vloer_m = 0.75
+# De vloer van de hal, met de stoep, de drempels van de pleindeuren en alles wat in de hal op de vloer staat. Dit is het enige getal ervoor.
+# 0,64 m is de keuze van de eigenaar (#206): treden van 0,15-0,16 m op GN11218 en een drempel van ca. 0,04 m boven het perron (F45949, 959-3209).
+# 959-3205 tekent 0,75 m, F33161 geeft 0,70 m; die twee rekenen met de gevelhoogten, die ca. 4 procent te hoog zijn (#207). B.
+hoogte_vloer_m = 0.64
 hoogte_goot_m = 13.2
 hoogte_nok_m = 18.61
 raamassen_links_m = [-13.3, -10.1, -7.0]
@@ -104,11 +107,11 @@ raam_boog_m = 0.9
 # 959-3210 (-10,20 / -7,12 en midden tussen de penanten), 959-3205 (-13,33 / -10,08 / -7,0 / 7,06 / 10,20 / 13,34) en 959-3211. Lichten uit
 # 959-3205, F33161 en GN11218. De uitvoering staat onder onder_luifel. A.
 begane_grond_voor = [[-13.32, "deur", 2], [-10.2, "deur_breed", 3], [-7.13, "raam", 2], [7.13, "raam", 2], [10.2, "deur_breed", 3], [13.32, "raam", 2]]
-# Van de vloer tot de onderkant van de latei: 959-3205 geeft 3,62 m boven het trottoir. GN11218 geeft 3,57-3,60, maar
-# die camera is mede op de trap geijkt en telt voor hoogten dus niet als eigen bewijs. A.
-deur_hoogte_m = 2.85
+# Onderkant van de latei boven het trottoir, een gevelhoogte zoals de dorpels en vensters: 959-3205 geeft 3,62 m. GN11218 geeft 3,57-3,60,
+# maar die camera is mede op de trap geijkt en telt voor hoogten dus niet als eigen bewijs. A.
+latei_m = 3.6
 # Bordessen (959-3210, 118 px/m): vloer tot y -4,37 tussen de plinten van de buitenste penanten, daarna
-# vier optreden van 0,1875 m met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A. De hoogte van de optreden is B: GN11218 geeft
+# vier gelijke optreden met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A. De hoogte van de optreden is B: GN11218 geeft
 # 0,15-0,16 m voor de bovenste drie en 0,09 m zichtbaar voor de onderste (logboek #198).
 # Voor elke zij-ingang een eigen bordes. De bordessen zijn volgens de kranten pas in 1895 gemaakt;
 # ze staan al op de plattegrond.
@@ -281,7 +284,8 @@ venster = { dorpel_onder_m = 3.735, onder_m = 1.745, rollaag_m = [[1.745, -0.1],
 # De bladen draaien in 1935 naar buiten en liggen dicht 0,1 m verder naar voren dan op 959-3210, dat ze naar binnen laat draaien. A.
 [bouwdeel.onder_luifel.deurblad]
 dik_m = 0.062                               # dikte van het blad: de kopse kant is op beide deuren te zien. A.
-hoogte_m = 2.843                            # boven de vloer. A.
+hoogte_m = 2.843                            # het blad waarop de indeling hieronder is gemeten. In het model vult het blad de opening en rekt de indeling mee. A.
+naad_boven_m = 0.007                        # tussen blad en latei. C.
 speling_m = 0.003                           # tussen blad en omlijsting, en de helft van de naad. C.
 as_diep_m = 0.104                           # het hart van de scharnieren. B.
 scharnier_uit_m = 0.008                     # zo ver ligt het voor de buitenkant van het blad. B.
@@ -301,6 +305,11 @@ scharnieren_m = [0.38, 1.49, 2.4]           # onderkant van de drie scharnieren.
 diepte_m = [0.094, 0.175, 0.265]            # voorvlak gelijk op 959-3210 en GN11218. A; het hout B.
 kozijn_voor_m = 0.01                        # het hout springt iets voor de steen. B.
 lijst_dik_m = 0.028                         # de lip onder de dorpel van de lichten. A.
+# De kroonlijst boven de deur aan de kant van de hal, van boven naar beneden: [uitsteek voor het kozijn, afstand onder de bovenkant].
+# Een kap, een vlakke band en twee smalle ribben, tot vlak boven de bladen. Hoogten: F65729 (1895), rechtgetrokken op het wandvlak. B.
+# Uitsteek: niet te meten, want de lijst is nergens van opzij te zien. Zo gekozen dat hij in de zijbeuken binnen de nis blijft. C. De deuren in
+# het risaliet staan op geen foto van binnen (op F33161 staat het tochtportaal ervoor) en krijgen dezelfde lijst. C.
+binnenlijst_m = [[0.060, 0.0], [0.060, 0.018], [0.055, 0.024], [0.053, 0.040], [0.044, 0.058], [0.030, 0.072], [0.026, 0.090], [0.018, 0.094], [0.018, 0.110], [0.024, 0.112], [0.024, 0.174], [0.006, 0.180], [0.006, 0.211], [0.016, 0.215], [0.019, 0.224], [0.016, 0.234], [0.005, 0.238], [0.005, 0.251], [0.013, 0.255], [0.017, 0.270], [0.013, 0.285], [0.0, 0.290]]
 
 # Wat per soort opening afwijkt. deur_half_m: van het midden tot de scharnieren. De dorpel boven de zijdeuren ligt op GN11218 0,15 tot 0,18 m
 # lager dan op 959-3205 en boven het venster op -7,13; F65729 bevestigt het van binnen (het glas begint op 3,92). De voet van de stijlen op

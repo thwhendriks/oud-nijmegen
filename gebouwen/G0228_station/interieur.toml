@@ -110,6 +110,11 @@ gewelf_m = 15.0
 bron = "HUA 959-3210 (snede) en 959-3211 (gaanderijplan), gevels 959-3205 en 959-3206, F33161, F65729, F65730, F65731 en GN11218"
 methode = "Afgeleid uit de schaal, 118 px/m. Blad 3210 op de vier zuilassen gelegd, restfout 0,5 px. Breedten zijn het gemiddelde van de zuidelijke en de noordelijke helft, die op het blad tot 0,05 m verschillen. Hoogten en consoles uit de foto's, rechtgetrokken met de camera's van #116. Per maat zie [wandpijlers.verantwoording]"
 betrouwbaarheid = "A"
+# Vensters en deuren horen bij de gevel en bewegen niet mee met de vloer. De hoogten onder deze namen, en die van de klok, zijn gerekend vanaf
+# gevelpeil_m boven het trottoir (de vloer van 959-3205); de code telt het verschil met hoogte_vloer_m in gebouw.toml erbij. De andere hoogten
+# zijn boven de vloer zelf, ook die van de steenbanden: die lopen door op de bundels en op de zijmuur van het risaliet (F65733, #206).
+gevelpeil_m = 0.75
+gevelmaten = ["raam_m", "deur_m", "koppen_m", "hoge_roeden_m", "hoog_kruin_m"]
 tegel_m = 1.42
 plint_m = 0.25
 lijst_m = 0.05

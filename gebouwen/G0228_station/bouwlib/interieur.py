@@ -19,6 +19,30 @@ class KijkerBouwer(geo.Bouwer):
         super().staaf(mat, p, q, r, min(seg, 4 if r < .04 else 7))
 
 
+def op_gevelpeil(wanden, hoger):
+    """Vensters en deuren in de lange wanden zitten vast aan de gevel: verandert de vloer, dan houden zij hun plaats.
+
+    hoger: zoveel ligt de vloer onder het peil waarop [wandpijlers] is gemeten. De tegels, steenbanden, consoles, pijlers en bogen horen bij
+    de hal en gaan met de vloer mee."""
+    def schuif(v):
+        if isinstance(v, dict):
+            return {k: schuif(q) for k, q in v.items()}
+        if isinstance(v, list):
+            return [schuif(q) for q in v]
+        if v < 0:       # een verschil met een andere gevelmaat: die volgt de gevel al, en zou hier dubbel tellen
+            raise ValueError(f"[wandpijlers] gevelmaten: {v} is geen hoogte boven de vloer")
+        return v+hoger
+
+    for naam in ("plein", "risaliet", "perron"):
+        wand = wanden[naam]
+        for sleutel in wanden["gevelmaten"]:
+            if sleutel in wand:
+                wand[sleutel] = schuif(wand[sleutel])
+    klok = wanden["risaliet"]["klok"]
+    klok["koppen_m"] = schuif(klok["koppen_m"])
+    klok["driehoek_m"] = [[x, *schuif(z)] for x, *z in klok["driehoek_m"]]      # het eerste getal is een breedte
+
+
 class Plan:
     def __init__(self, g):
         with Path(__file__).resolve().parents[1].joinpath("interieur.toml").open("rb") as f:
@@ -41,6 +65,7 @@ class Plan:
         self.z, self.top = m["hoogte_vloer_m"], m["hoogte_goot_m"] - vrij
         # De middelste strook ligt onder het dwarsdak van het risaliet en loopt hoger op (F33161).
         self.midtop = self.z + self.data["peilen"]["gewelf_m"]
+        op_gevelpeil(self.data["wandpijlers"], self.data["wandpijlers"]["gevelpeil_m"]-self.z)
         zuil = self.data["zuilen"]
         midden = (self.a+self.b)/2
         self.assen = (midden-zuil["hart_x_m"]/2, midden+zuil["hart_x_m"]/2)
@@ -264,6 +289,8 @@ def bouw(scene, g, schil, buiten, opties, breed):
         scene.cycles.adaptive_min_samples = 16
         scene.cycles.adaptive_threshold = .042
     dozen(B, schil, p)
+    # Daglicht in de ruiten van de dichte pleindeuren. De three.js-kijker heeft echt doorzichtig glas en slaat dit over.
+    B.delen["betimmering"].extend(B.vormen.pop("daglicht", []))
     interieur_gewelf.gewelf(B, p)
     interieur_bogen.arcaden(B, p)
     interieur_gaanderij.gaanderijen(B, p)

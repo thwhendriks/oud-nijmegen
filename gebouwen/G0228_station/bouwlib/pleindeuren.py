@@ -14,7 +14,7 @@ from .geo import Bouwer, Stelsel, fijn
 
 STEEN, HOUT, KOZIJN, STAAL, KOPER = "natuursteen", "deur", "kozijn", "gietijzer", "uurkoper"
 WIT, ZWART = "paal_wit", "roet"
-BINNEN = {HOUT: "eiken", KOPER: "messing", STAAL: "ijzer", "glas": "uurglas"}      # dezelfde stoffen in de hal
+BINNEN = {HOUT: HOUT, KOPER: "messing", STAAL: "ijzer", "glas": "uurglas"}      # dezelfde stoffen in de hal
 LAK, WEBLAK = .001, .002                        # zo ver liggen de letters voor de plaat; in de browser verder, anders flikkeren ze van een afstand
 
 
@@ -148,21 +148,23 @@ def _veld(p, mat, poly, profiel, basis, naar):
         p(mat, vorige, (0, naar, 0))
 
 
-def blad(B, half, m, s, bord=False, kruk=False):
+def blad(B, half, m, s, hoogte, bord=False, kruk=False):
     """Eén deurblad in de stand dicht, met de scharnieras op de oorsprong. s: -1 voor het linker blad (van buiten gezien), 1 voor het rechter.
 
-    half: afstand van het scharnier tot het midden van de deur. bord: het kleine witte bord op de binnenkant (GN11218). kruk: de kruk aan
-    de binnenkant (F65729)."""
+    half: afstand van het scharnier tot het midden van de deur. hoogte: van de vloer tot de latei; de regels rekken mee. bord: het kleine
+    witte bord op de binnenkant (GN11218). kruk: de kruk aan de binnenkant (F65729)."""
     k, vol = m["deurblad"], fijn(B)
     dik, uit, los = k["dik_m"], k["scharnier_uit_m"], k["speling_m"]
-    W, H = half - los, k["hoogte_m"]
+    W, H = half - los, hoogte - k["naad_boven_m"]
+    rek = H / k["hoogte_m"]
     cx, cz = k["hoek_m"]
     px, pz = k["ruithoek_m"]
     a, mid, vrij = k["scharnierstijl_m"], k["middenstijl_m"], m["vrije_stijl_m"]
     e = W - vrij
     b, c = (a + e - mid) / 2, (a + e + mid) / 2
-    regels = [*k["regels_m"], [k["boven_m"], H]]
-    zo = regels[0][0]                           # de onderkant blijft vrij van de vloer
+    zo = k["regels_m"][0][0]                    # de onderkant blijft vrij van de vloer
+    regels = [*([z * rek for z in regel] for regel in k["regels_m"]), [k["boven_m"] * rek, H]]
+    regels[0][0] = zo
 
     def punt(r, n, z):
         return -s * r, uit + n, z
@@ -250,7 +252,7 @@ def blad(B, half, m, s, bord=False, kruk=False):
     if bord:
         q = m["bladbord"]
         r1 = W - (breed - over + .003 if s > 0 else .002)
-        r0, z1, z0, n = r1 - q["breed_m"], q["boven_m"], q["boven_m"] - q["hoogte_m"], dik + .009
+        r0, z1, z0, n = r1 - q["breed_m"], q["boven_m"] * rek, q["boven_m"] * rek - q["hoogte_m"], dik + .009
         doos(WIT, r0, r1, dik + .001, n, z0, z1)
         rm, richting, lak = (r0 + r1) / 2, 1 if s > 0 else -1, LAK if vol else WEBLAK        # lezen van de binnenkant af
         z = z1 - q["marge_m"] - q["letter_m"] / 2
@@ -269,15 +271,16 @@ def _stand(st, s, half, vloer, d, graden):
     return Matrix.Translation(st.p(s * half, vloer, d)) @ basis @ Matrix.Rotation(math.radians(s * graden), 4, "Z")
 
 
-def plaats(B, st, deel, x, m, half, vloer, d):
-    """Zet de twee bladen van de deur op as x neer, in de stand uit gebouw.toml. st: het gevelvlak; d: de diepte van de scharnieren."""
+def plaats(B, st, deel, x, m, half, vloer, d, hoogte):
+    """Zet de twee bladen van de deur op as x neer, in de stand uit gebouw.toml. st: het gevelvlak; d: de diepte van de scharnieren;
+    hoogte: van de vloer tot de latei."""
     deur = deur_van(m, x)
     oud = B.v
     for s, graden in zip((-1, 1), deur["stand_graden"]):
         kant, borden = "links" if s < 0 else "rechts", bool(deur.get("borden"))
         vorm = f"deurblad_{kant}_{deur['soort']}" + "_bord" * borden
         if vorm not in B.vormen:
-            blad(B.vorm(vorm), half, m, s, borden, st.u.x * s > 0)
+            blad(B.vorm(vorm), half, m, s, hoogte, borden, st.u.x * s > 0)
         B.plaats(f"{deel}.deurblad_{deur['naam']}_{kant}", vorm, _stand(st, s, half, vloer, d, graden))
     B.v = oud
 
@@ -375,7 +378,7 @@ def deur(B, sp, deel, x, m, naad, vloer, hoogte):
     """De hele ingang onder de lichten: omlijsting, bladen en zo nodig het bord. sp: het vlak van de lichten met u = 0 op de as."""
     half = m["deur_half_m"]
     omlijsting(B, sp, half + m["deurblad"]["speling_m"], naad, vloer, hoogte, m, m["dorpel_m"][2], m["dorpel_m"][3])
-    plaats(B, sp, deel, x, m, half, vloer, -m["deurblad"]["as_diep_m"])
+    plaats(B, sp, deel, x, m, half, vloer, -m["deurblad"]["as_diep_m"], hoogte)
     if deur_van(m, x).get("borden"):
         oud = B.v
         if "deurbord" not in B.vormen:
@@ -385,33 +388,41 @@ def deur(B, sp, deel, x, m, naad, vloer, hoogte):
 
 
 def binnenkozijn(B, st, l, r, z, d, kroonlijst, m, x, y, hoogte):
-    """De binnenkant van de deuropening (F65729): het eiken kozijn met de kroonlijst, om de bladen van het buitenmodel heen.
+    """De binnenkant van de deuropening (F65729): het houten kozijn met de kroonlijst, om de bladen van het buitenmodel heen.
+    Kozijn, lijst en bladen zijn van hetzelfde donkere hout: op F65729 hebben ze dezelfde toon.
 
     st: het wandvlak van de hal; l en r: de grenzen van de nis; d: de diepte van het kozijn; x en y: de as van de deur en het vlak van de
-    lichten in de gevel. De kijker toont de hal zonder het buitenmodel; daar komen de dichte bladen er hier bij. Open bladen staan
-    voorbij de haakse stand en zijn vanuit de hal niet te zien."""
+    lichten in de gevel. De kijker toont de hal zonder het buitenmodel; daar komen de dichte bladen er hier bij. Anders alleen hun ruiten, in de
+    vorm "daglicht": in de renders is het glas van de gevel ondoorzichtig, en dan zet interieur.bouw() die lichte ruiten er aan de kant van de
+    hal voor. Open bladen staan voorbij de haakse stand en zijn vanuit de hal niet te zien."""
     deur = deur_van(m, x)
     q = deurmaten(m, deur["soort"])
     hart, half = (x - st.o.x) * st.u.x, q["deur_half_m"]
     lijn = [(hart + u, v) for u, v in contour(half + q["deurblad"]["speling_m"], hoogte, q["deurblad"]["hoek_m"], z)]
-    voor, achter, top = max(d + .06, y + q["deurkozijn"]["diepte_m"][-1] + .004 - st.o.y), d - .005, z + kroonlijst - .14
+    voor, achter, top = max(d + .06, y + q["deurkozijn"]["diepte_m"][-1] + .004 - st.o.y), d - .005, z + kroonlijst - q["deurkozijn"]["binnenlijst_m"][-1][1]
     for (u0, z0), (u1, z1) in zip(lijn, lijn[1:]):
         naar = Vector(st.u) * (z1 - z0) + Vector((0, 0, 1)) * (u0 - u1)
-        _richt(B, "eiken", [st.p(u0, z0, voor), st.p(u1, z1, voor), st.p(u1, z1, achter), st.p(u0, z0, achter)], naar)
+        _richt(B, HOUT, [st.p(u0, z0, voor), st.p(u1, z1, voor), st.p(u1, z1, achter), st.p(u0, z0, achter)], naar)
     for w, (e, f, g) in ((l, lijn[:3]), (r, lijn[:2:-1])):
         if abs(w - e[0]) > .002:
-            _richt(B, "eiken", [st.p(w, z, voor), st.p(*e, voor), st.p(*f, voor), st.p(w, f[1], voor)], st.n)
-        _richt(B, "eiken", [st.p(w, f[1], voor), st.p(*f, voor), st.p(*g, voor), st.p(g[0], top, voor), st.p(w, top, voor)], st.n)
-    _richt(B, "eiken", [st.p(*lijn[2], voor), st.p(*lijn[3], voor), st.p(lijn[3][0], top, voor), st.p(lijn[2][0], top, voor)], st.n)
-    B.sdoos(st, "lijst", l, r, top - .01, top + .08, d, voor + .005)
-    B.sdoos(st, "eiken", l, r, top + .08, top + .14, d, voor + .01)
-    if B.detail != 1:
-        return
+            _richt(B, HOUT, [st.p(w, z, voor), st.p(*e, voor), st.p(*f, voor), st.p(w, f[1], voor)], st.n)
+        _richt(B, HOUT, [st.p(w, f[1], voor), st.p(*f, voor), st.p(*g, voor), st.p(g[0], top, voor), st.p(w, top, voor)], st.n)
+    _richt(B, HOUT, [st.p(*lijn[2], voor), st.p(*lijn[3], voor), st.p(lijn[3][0], top, voor), st.p(lijn[2][0], top, voor)], st.n)
+    profiel = [(voor + uit, z + kroonlijst - onder) for uit, onder in q["deurkozijn"]["binnenlijst_m"]]
+    for (d0, z0), (d1, z1) in zip([(d, z + kroonlijst), *profiel], profiel):
+        _richt(B, HOUT, [st.p(l, z0, d0), st.p(r, z0, d0), st.p(r, z1, d1), st.p(l, z1, d1)], Vector(st.n) * (z0 - z1) + Vector((0, 0, 1)) * (d1 - d0))
+    for (d0, z0), (d1, z1) in zip(profiel, profiel[1:]):         # de kopse kanten: in het risaliet steekt de lijst net voor de wand uit
+        for u, naar in ((l, -st.u), (r, st.u)):
+            _richt(B, HOUT, [st.p(u, z0, voor), st.p(u, z0, d0), st.p(u, z1, d1), st.p(u, z1, voor)][:3 if d1 == voor else 4], naar)
     gevel = Stelsel((x, y, 0), -st.n)
     for s, graden in zip((-1, 1), deur["stand_graden"]):
         if graden < 90:
             mal = Bouwer(detail=1)
-            blad(mal.vorm("blad"), half, q, s, False, gevel.u.x * s > 0)
+            blad(mal.vorm("blad"), half, q, s, hoogte, False, gevel.u.x * s > 0)
             stand = _stand(gevel, s, half, z, -q["deurblad"]["as_diep_m"], graden)
             for mat, punten in mal.vormen["blad"]:
-                B.vlak(BINNEN[mat], [stand @ p for p in punten])
+                if B.detail == 1:
+                    B.vlak(BINNEN[mat], [stand @ p for p in punten])
+                elif mat == "glas":
+                    ruit = [stand @ (p + Vector((0, .001, 0))) for p in reversed(punten)]
+                    B.vormen.setdefault("daglicht", []).append((BINNEN[mat], ruit))

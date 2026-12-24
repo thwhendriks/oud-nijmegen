@@ -3144,6 +3144,36 @@ een glasvlak over de hele nis en de tegelvloer viel samen met de stenen drempel;
   ook de hal en de deuren aan het perron.
 - In de hal staat vóór de perrondeuren een ruit over de volle hoogte. Dat was al zo en hoort bij B1.1.
 
+### #198 · A1.4 Vervolg: de pleindeur vanuit de hal (Claude Code, 24-12-2026)
+
+Bij de review van #198 bleek dat de dichte pleindeur vanuit de hal op twee punten niet meer klopte met F65729.
+
+| Wat | Was | Nu | Bron | Betrouwbaarheid |
+|---|---|---|---|---|
+| Ruiten van dichte bladen, vanuit de hal | donker: het ondoorzichtige glas van de gevel | licht, met hetzelfde glas als de klok | F65729 | B |
+| Kroonlijst boven de deur | twee vlakke planken die 0,5 en 1 cm uitstaken | kap, vlakke band en twee smalle ribben, samen 0,29 m hoog | F65729 | B |
+| Uitsteek van de lijst | 1 cm | 6 cm | gekozen, binnen de nis | C |
+
+**Getoetst zonder Blender.** Het kozijn is los opgebouwd en met de camera van F65729 over de foto getekend. De vier donkere voegen in de lijst liggen
+binnen 1 cm. De ruiten van alle dichte deuren wijzen naar de hal en liggen 1 mm voor het glas van de gevel.
+
+**Drie uitvoeringen.** De extra ruiten zijn alleen voor de renders, waar het gevelglas ondoorzichtig is. De webversie van de hal had al eigen bladen met
+doorzichtig glas. In de three.js-kijker is het gevelglas zelf doorzichtig; daar zouden de extra ruiten vanaf het plein oplichten, dus daar staan ze niet.
+De kroonlijst is in alle drie dezelfde.
+
+**Wat afwijkt**
+- De bladen liggen in het model dieper in het kozijn dan op F65729 (1895). Die diepte komt van GN11218 (1935) en blijft zo.
+- Op de foto lopen drie lichte plekken over de bovenrand van de kap. Niet verklaard, dus niet gemaakt.
+- De kleur van het hout is een keuze (C). Op F65729 hebben kozijn en bladen dezelfde toon, maar platen uit die tijd waren meestal weinig gevoelig voor rood:
+  roodbruin hout kan er even donker op staan als donkerbruin.
+
+**Eén kleur hout** (keuze van de eigenaar, 24-12). Kozijn en kroonlijst aan de kant van de hal waren roodbruin, zoals het andere hout in de hal, en de bladen
+donkerbruin. Nu zijn ze alle drie van het donkere hout van de bladen, ook in de webversie van de hal; daar waren ook de bladen roodbruin.
+
+**Gebouwd en gerenderd** (middag van 24-12). De hal bouwt zonder fouten. Naast F65729 zijn de ruiten licht en heeft de kroonlijst dezelfde kap en ribben op
+dezelfde hoogte. Vanaf het plein lichten de ruiten niet op. Daarna is de hal nog eens gebouwd en gerenderd met het donkere kozijn: kozijn, lijst en bladen
+hebben nu dezelfde kleur. De webversie en de three.js-kijker zijn nog niet gebouwd.
+
 ### #51 · Dakkapel met spitsdakje (Claude Code, 23-12-2026)
 
 **Gedaan.** Alle houten dakkapellen van het station komen nu uit één module, `bouwlib/dakkapel.py`, met een grote en een kleine uitvoering. De maten staan
@@ -3958,6 +3988,52 @@ Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Ta
 
 **Keuze van de eigenaar:** de lengte blijft voorlopig 112,9 m; de goot van de middenbouw komt op 12,65 m
 en de rest van de gevel ca. 4% lager. Nok, topgevel, vleugels en diepte worden eerst nagemeten. Uitvoeren gebeurt in een eigen taak; het model is hier niet gewijzigd.
+
+### #206 · A2.5 Vloer van de hal, stoep en pleindeuren op 0,64 m (Claude Code, 24-12-2026)
+
+De stoep was te hoog en vanuit de hal stapte je 15 cm omlaag naar het perron. De eigenaar koos op 24-12-2026 voor 0,64 m boven het trottoir.
+
+| Onderdeel | Was | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Vloer van de hal, stoep, zijstoepen, drempels | 0,75 m | 0,64 m, één getal: `hoogte_vloer_m` | GN11218, F45949, 3209 | B |
+| Optreden | 4 × 0,19 m | 4 × 0,16 m | GN11218 | B |
+| Stap van de hal naar het perron | 0,15 m | 0,04 m | F45949, 3209 | B |
+| Latei boven de pleindeuren | 2,85 m boven de vloer | 3,60 m boven het trottoir (`latei_m`), zelfde plek | 3205 | A |
+| Deurblad | 2,84 m | 2,95 m: vult de opening, de indeling rekt mee | gevolg van de vaste latei | C |
+| Vensters en deuren in de hal | boven de vloer | op hun plek in de gevel (`gevelpeil_m`), dus 0,11 m hoger boven de vloer | 3205, 3210 | B |
+| Steenbanden in de hal | boven de vloer | zakken met de vloer mee | F65733 | B |
+
+**Afwijking van de tekening.** 959-3205 tekent de stoep op 0,75 m. De foto en de drempel aan het perron geven een lagere vloer. De hele afweging staat in
+[A2.5](boom/A_buitenkant/A2_middenrisaliet/A2.5_tochtportaal_en_bordessen.md).
+
+**Wat GN11218 wel en niet bewijst.** Met een camera op de gevel, waarin de verticale schaal en de hoogte van de trap vrij zijn, liggen de randen van
+de vier treden 0 tot 4 cm van de foto (met 0,75 m was dat tot 11 cm). Die oplossing zet de gevel 6 procent lager dan het model. Met het vaste standpunt
+`GN11218` uit `gebouw.toml` is het andersom: daar ligt de nieuwe trap 4 tot 8 cm te laag en paste de oude tot op 3 cm. Dat standpunt is mede op de
+oude trap geijkt en is dus geen eigen bewijs. Het moet opnieuw worden geijkt als de gevel lager wordt (0.1.9).
+
+**De banden horen bij de hal.** De opdracht legde ze eerst vast aan de gevel. Ze lopen door op de bundels en op de zijmuur van het risaliet, dus daar
+zou dan een sprong van 0,11 m in zitten. Met de gevel op 95,8 procent en meezakkende banden liggen de roeden van de hoge vensters op hoogstens 4 cm na
+zoals op F65733 (rekening in #206). Bij de lage vensters blijft dan een verschil van 6 tot 9 cm over tussen tussendorpel en band; dat is voor 0.1.9.
+
+**Ook gedicht.** Onder de twee lage perronramen op x ±3,3 m hield de vloer van de hal op bij het wandvlak. In de nis keek je langs de plint tot op het
+terrein. Dat gat zat er al. De vloer loopt nu door tot onder de borstwering.
+
+**Toets**
+- Stoep op GN11218, voorgevel op schaal bij 959-3205, hal bij F33161 en F65729, en een doorsnede van plein tot perron, steeds voor en na.
+- Kierentoets met stralen langs de rand van de vloer: 0 gaten (voor de wijziging 540 treffers, allemaal bij de twee lage perronramen).
+- Detail 0, 1 en 2 bouwen zonder fouten (5.414.647 driehoeken op detail 2, met interieur). De webversie van buiten en van binnen bakt zonder fouten,
+  op lage kwaliteit als proef; `voorbeeld/` is niet vernieuwd.
+
+- **Nog niet gebouwd of gerenderd:** de banden zijn na deze bouwen omgezet. Alleen de rekenstap is los van Blender getoetst: vensters, deuren en klok
+  schuiven 0,11 m, de banden niet.
+
+**Wat nog afwijkt**
+- Het deurblad is 0,11 m hoger dan op GN11218 en de vensters in de hal liggen 0,11 m te hoog boven de vloer, ook ten opzichte van de banden. Dat lost
+  grotendeels op als de gevel ca. 4 procent lager wordt (0.1.9).
+- De vleugels, hoekgebouwen en toren liggen nog op 0,75 m. De deuren tussen hal en vleugels zijn dichte panelen, dus het verschil is nu niet te zien.
+  Voorstel: ook 0,64 m (0.1.4).
+
+**Buiten de lijst van het issue gewijzigd:** de dossiers A1.3 en A1.4, omdat `deur_hoogte_m` daar bij naam staat en het deurblad van maat verandert.
 
 ### #218 · E4.2 Tramhuisje van binnen dicht (Claude Code, Opus 5.6, 24-12-2026)
 
