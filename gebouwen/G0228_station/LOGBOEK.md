@@ -4091,3 +4091,26 @@ terrein. Dat gat zat er al. De vloer loopt nu door tot onder de borstwering.
   Voorstel: ook 0,64 m (0.1.4).
 
 **Buiten de lijst van het issue gewijzigd:** de dossiers A1.3 en A1.4, omdat `deur_hoogte_m` daar bij naam staat en het deurblad van maat verandert.
+
+### #218 · E4.2 Tramhuisje van binnen dicht (Claude Code, Opus 5.6, 24-12-2026)
+
+In de kijker keek je dwars door het tramhuisje heen: van binnen was het leeg, en de kijker tekent alleen de voorkant van een vlak.
+
+**Bronnen.** Op GN8177, GN8179, F93148 en GN1169-A is er nergens een doorkijk. GN8177 toont in de zuidhoek een etalage met waar.
+Het lichte vlak op de noordoosthoek van GN1169-A leek eerst metselwerk. Dat klopt niet: het patroon is korrel van de scan en zit ook in
+de lucht en het houtwerk. De hoek blijft daarom glas.
+
+**Gedaan.** `_binnen()` in `bouwlib/omgeving/tramhuisje.py`: plafond, binnenkanten van plint, stijlen, deuren en portalen, de schoorsteen
+tot de vloer en vier tussenwanden van de schoorsteen naar de rand van elk hoekraam. Alle maten volgen uit `[omgeving.tramhuisje]`.
+De buitenkant is niet gewijzigd. 232 driehoeken erbij, geen nieuw materiaal.
+
+**Toets.** 40.000 willekeurige kijklijnen rond het huisje, van ooghoogte en van 6 m hoog, op 6,5 tot 25 m van het midden. Van de lijnen die een
+ruit raken ging 52% dwars door het huisje, nu 1,0%. Dat zijn geen spleten: die lijnen gaan binnen één vertrek van het hoekraam naar een
+raam ernaast, of andersom. In de eerste versie kwam de tussenwand midden in het hoekraam uit; toen was het 1,9%, vooral van hoekraam naar hoekraam.
+
+**Blender.** Gerenderd uit de proefbouw van het hele station, met het glas alleen voor het beeld helder gemaakt: op drie standpunten geen
+doorkijk of gat, en de buitenkant is gelijk. In de gewone renders is het glas donker en verandert er dus niets.
+
+**Aangenomen (C):** de indeling, het groene hout en de diktes van plint (0,20 m) en tussenwand (0,08 m). Er is geen plattegrond.
+
+**Nog te doen.** De nieuwe vlakken liggen in de zone buiten en staan pas in de kijker na de eerstvolgende bak daarvan.
