@@ -3686,3 +3686,28 @@ uit de vorige ronde ongeveer 3.800 erbij (opgeteld, niet gebakken), budget 4.000
 - Geen foto of document bewijst dat dit het bord was. Op de drie foto's is geen donkere tekst te vinden.
 - De kleuren zijn die van Winkel. Op foto's van 1933 en 1934 is het bord in Nijmegen donker.
 - Op F65726 en F45951 lijkt het drielicht eerder een venster met glas in lood dan metselwerk. Niet aangepast.
+
+### #192 · F9 Per ornament de scherpste bron (Claude Code, 24-12-2026)
+
+**Gedaan**
+- Alle gebeeldhouwde motieven in de hal, de wachtkamer 3e klasse en aan de gevels op een rij gezet in
+  [F9](boom/F_terugkerend/F9_ornamenten.md), met per motief de scherpste uitsnede en de andere aanzichten.
+- De plek van elk kapiteel en elke sluitsteen is met de gepaste camera's op alle foto's geprojecteerd. Zo kwamen er scherpere plekken boven dan die
+  in het dossier stonden: het kapiteel van de grote zuil is op F65730 ruim anderhalf keer zo groot als op F65731.
+- Nieuwe bron: HUA 152772 (ca. 1945), 155204 en 155205, de gevel na de brand.
+- Het model is niet gewijzigd.
+
+**Gevonden**
+- De zuiltjes onder de luifel zijn van natuursteen; het model maakt ze van hout.
+- De vier sluitstenen van de middenbogen verschillen: bladwerk aan de noordelijke rij, een leeuw en een kop aan de zuidelijke.
+- De kapitelen van de gaanderij en de kapiteeltjes onder de ribben zijn maskers met een open muil.
+- De kraagstenen van het boogjesfries aan het plein zijn kopjes.
+- F65733 kijkt vanaf het perron naar het plein, in de noordelijke zijbeuk. Tot nu toe is hij gelezen als zuidelijke zijbeuk, vanaf het plein. Bij het
+  passen van de camera op beide kanten was de restfout gelijk (mediaan 6 px op 1578 px breed), want de hal is bijna draaisymmetrisch. De
+  onderdelen die per kant verschillen beslisten: sluitsteen, vensterdorpel, doorgang en muur.
+
+**Wat nog niet klopt**
+- De doorgang op de gaanderij aan het plein en de lagere schildrib berusten op de verkeerde kant van F65733. Dat hoort bij B1.3 en B1.4.
+- Voor de zuidelijke sluitsteen aan de noordkant en het kapiteel in de wachtkamer is er geen scherpe bron.
+
+**Volgende stap:** de gebruiker kiest in #192 welke ornamenten opnieuw gemaakt worden; elk krijgt een eigen issue.

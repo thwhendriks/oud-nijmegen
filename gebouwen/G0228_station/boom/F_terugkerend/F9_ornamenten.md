@@ -5,37 +5,133 @@
 
 ## Wat het is
 
-De kapitelen, sluitstenen, rozetten en het snijwerk die op veel plekken in het station terugkomen. Op enkele foto's van
-de hal staan ze in heel hoog detail. Hier komt per motief de scherpste bron te staan, zodat het één keer goed gemaakt kan
-worden en daarna overal bruikbaar is.
+De kapitelen, sluitstenen, rozetten en het snijwerk die op veel plekken in het station terugkomen. Op enkele foto's staan ze
+in heel hoog detail. Hier staat per motief de scherpste bron, met de andere aanzichten erbij, zodat het één keer goed gemaakt
+kan worden en daarna overal bruikbaar is.
 
-Komt voor in: [B1.3 gaanderij](../B_binnen/B1_vestibule/B1.3_gaanderij/README.md),
-[B1.4 gewelf](../B_binnen/B1_vestibule/B1.4_gewelf/README.md), [B1.5 zuilen](../B_binnen/B1_vestibule/B1.5_zuilen/README.md),
-[B1.7 plaatskaartenbureau](../B_binnen/B1_vestibule/B1.7_plaatskaartenbureau/README.md) en
-[B1.8 tochtportaal](../B_binnen/B1_vestibule/B1.8_tochtportaal/README.md). De wachtkamer en de gevels zijn nog niet bekeken.
+Komt voor in: [A1.3 zijvakken](../A_buitenkant/A1_middenbouw/A1.3_zijvakken_voorgevel.md), [A3 luifel](../A_buitenkant/A3_luifel/README.md),
+[B1.3 gaanderij](../B_binnen/B1_vestibule/B1.3_gaanderij/README.md), [B1.4 gewelf](../B_binnen/B1_vestibule/B1.4_gewelf/README.md),
+[B1.5 zuilen](../B_binnen/B1_vestibule/B1.5_zuilen/README.md), [B1.7 plaatskaartenbureau](../B_binnen/B1_vestibule/B1.7_plaatskaartenbureau/README.md),
+[B1.8 tochtportaal](../B_binnen/B1_vestibule/B1.8_tochtportaal/README.md),
+[B2 wachtkamer 3e klasse](../B_binnen/B2_wachtkamer_3e_klasse/README.md) en [F4 boogjesfries](F4_boogjesfries.md).
 
 ## Scherpste bron per motief
 
-Uitsneden in pixels van de scans van het Regionaal Archief Nijmegen.
+Uitsneden in pixels van de scan van het archief: x van-tot, y van-tot. De eerste regel is steeds de scherpste.
+
+### In de hal
 
 | Motief | Komt voor | Foto | Uitsnede | Wat je ziet |
 |---|---|---|---|---|
-| Kapiteel op een zuiltje van de gaanderij | 32 keer, B1.3 | F65733 (1892) | x 1900-2640, y 560-1300 | een kop met opengesperde muil, bladwerk op de hoeken |
-| Kapiteel op een grote zuil | elke zuil, B1.5 | F65731 (1892) | x 900-1230, y 1390-1720; x 100-480, y 1180-1700 | dierenkoppen op de hoeken, voluten met een rij parels, een hangend trosje |
-| Sluitsteen van een grote boog | B1.5 | F65729 (1895) | x 330-610, y 590-870 | cartouche met krullen, een schelprand en bladwerk |
-| Hangende rozet in het gewelf | waar de ribben samenkomen, B1.4 | F65733 (1892) | x 300-700, y 360-760 | bladschalen onder elkaar, met een bol onderaan |
-| Rozet onder een boogje van de gaanderij | aan beide kanten van elk boogje, B1.3 | F65733 (1892) | x 2560-2760, y 920-1120 | rond, ongeveer 20 blaadjes om een knopje, met een rolletje erboven |
-| Kapiteeltje onder een bundel | B1.4 en B1.5 | F65730 (1895) | x 560-810, y 790-1040 | twee voluten met een kop ertussen |
+| Kapiteel op een zuiltje van de gaanderij | 32 keer, B1.3 | F65733 (1892) | x 1900-2640, y 560-1300 | van onderen: een kop met opengesperde muil waarin twee knoppen, oren op de hoeken, bladwerk opzij, gekruiste banden onderaan |
+| | | F65733 | x 2580-2800, y 1440-1760 | hetzelfde kapiteel recht van voren |
+| Kapiteel op een grote zuil | 8 keer, B1.5 | F65730 (1895) | x 820-1360, y 430-1050 | schild met voluten boven en onder, gaatjesrij in het schild, een masker als hangend trosje, hangers langs de schacht |
+| | | F65730 | x 2690-3160, y 650-1230 | de dierenkop op de hoek, met open bek, en de hanger eronder |
+| | | F65731 (1892) | x 2130-2440, y 1530-1870 | zelfde kapiteel in fel licht: het reliëf van kop en bladwerk |
+| | | F65729 (1895) | x 900-1170, y 1420-1740 | van opzij |
+| | | HUA 152534 (vóór 1913) | x 490-690, y 340-500 | het schild recht van voren |
+| Sluitsteen noordelijke middenboog, noordkant | 1 keer, B1.5 | F65731 (1892) | x 1560-1880, y 620-980 | palmet tussen twee voluten, twee C-voluten, bladwerk |
+| | | F65733 (1892) | x 1250-1500, y 2070-2310 | dezelfde steen schuin van opzij: geeft de diepte |
+| Sluitsteen noordelijke middenboog, zuidkant | 1 keer, B1.5 | F65729 (1895) | x 310-630, y 540-870 | hetzelfde bladwerk |
+| Sluitsteen zuidelijke middenboog, zuidkant | 1 keer, B1.5 | HUA 152535 (1945-1947) | x 90-300, y 10-235 | leeuwenkop met manen |
+| | | ZN36252 | x 580-790, y 0-205 | dezelfde kop: open bek met ondertanden |
+| | | HUA 152534 | x 225-355, y 0-125 | idem, met de krullende banden van het kader |
+| Sluitsteen zuidelijke middenboog, noordkant | 1 keer, B1.5 | F65731 | x 1420-1620, y 1400-1600 | een kop met krulhaar; zwak, er is niets scherpers |
+| Kapiteeltje onder een ribbenbundel | 18 keer, B1.4 en B1.5 | HUA 152535 | x 600-810, y 0-150 | van voren: masker met open muil tussen twee voluten met bladwerk |
+| | | F65731 | x 920-1160, y 640-880; x 2200-2430, y 730-960 | het masker met een lange baard of tong tot over de ring |
+| | | F65733 | x 1790-2030, y 2060-2300 | van opzij: hoe ver het masker uitsteekt |
+| | | F65730 | x 560-810, y 790-1040 | de voluten |
+| Grote hangende knop in het gewelf | midden van elk gewelfvak, B1.4 | F65733 | x 1000-1300, y 150-480 | twee geribde schalen onder elkaar, onderaan een kommetje |
+| | | F65733 | x 300-700, y 360-760 | een tweede, in de schaduw |
+| Rozet onder een boogje van de gaanderij | aan beide kanten van elk boogje, B1.3 | F65733 | x 2560-2760, y 920-1120 | rond, ongeveer 20 blaadjes om een knopje, een rolletje erboven |
 | Snijwerk in hout | B1.7.4, B1.7.5 en B1.8 | F65730 (1895) | zie die dossiers | al uitgewerkt; hetzelfde snijwerk zit in het bureau en het tochtportaal |
+
+### In de wachtkamer 3e klasse (B2)
+
+Er is één foto, F33162. Iets beters is niet gevonden.
+
+| Motief | Uitsnede | Wat je ziet |
+|---|---|---|
+| Kapiteel van de gietijzeren zuil | x 1040-1340, y 190-650; tweede zuil x 1640-1970, y 560-950 | donker; alleen de onderste krans is te lezen: spitse blaadjes met ringen eraan |
+| Ring om de schacht | x 1060-1320, y 970-1190 | band met bladornament, daaronder een geribde bol met een masker of palmet in het midden |
+| Voet van de zuil | x 1040-1340, y 1580-1830 | heel scherp: ribben, een parelrank en bladkrullen |
+| Geschilderd fries boven de lambrisering | x 2080-2420, y 1400-1550 | een rij vogel- of lelievormen boven een rij klaverbladen |
+| Toonbank | x 1300-1630, y 1490-1680 | tandlijst met een lambrekijn eronder |
+| Deurstijl | x 360-500, y 950-1320 | bekroning met knop, blok met rozet |
+
+### Aan de gevels
+
+| Motief | Komt voor | Foto | Uitsnede | Wat je ziet |
+|---|---|---|---|---|
+| Zuiltje onder de luifel | 12 keer, A3 | GN11218 (1935) | x 2130-2500, y 0-900; x 4260-4640, y 0-1060 | vierkante dekplaat, kapiteel met krullen op de hoeken en blad ertussen, gladde schacht, geribde halve bol met een bladkrans. Het is **natuursteen**, geen hout |
+| | | HUA 152772 (ca. 1945) | x 1590-1770, y 2350-2760; nog vier op dezelfde foto | hetzelfde zuiltje schuin van opzij, na de brand: de houten luifel is weg, de zuiltjes staan er nog |
+| Korbeel boven het zuiltje | 12 keer, A3 | GN11218 | x 4370-4560, y 0-300 | hout, met een achtbladige rozet |
+| Kapiteeltje op het zuiltje in een dubbel venster | verdiepingsvensters, A1.3 en A2 | HUA 152772 | x 1000-1420, y 480-1000; x 1660-2020, y 760-1180 | lichte steen, rondom krullend blad |
+| | | F65727 (1893-1894) | x 1560-1740, y 1820-2060 | van voren, met het zuiltje en zijn lichte banden |
+| Kopjes in het boogjesfries | onder elke dam tussen twee nissen, F4 | HUA 152772 | x 1120-1600, y 230-500; x 1650-2170, y 440-760 | aan het plein: elke kraagsteen is anders gebeeldhouwd |
+| | | [FakirNL, 2020](https://commons.wikimedia.org/wiki/File:Leeuw,_Emil_Bourgonjon,_Station_Nijmegen.jpg) | x 290-540, y 360-720; x 1840-2070, y 430-730; x 2310-2560, y 400-730 | aan het perron, in rode steen: een dier, een man met hoed, een vrouw met kap |
+
+Deze motieven horen bij een eigen dossier. Daar staat de bron, hier alleen de verwijzing:
+
+| Motief | Dossier |
+|---|---|
+| Leeuw op de topgevel | [A2.2.1](../A_buitenkant/A2_middenrisaliet/A2.2_topgevel_plein/A2.2.1_bekroning.md) |
+| Fabeldieren op de schouders | [A2.2.2](../A_buitenkant/A2_middenrisaliet/A2.2_topgevel_plein/A2.2.2_dierfiguren.md) |
+| Rond venster en wijzerplaat | [A2.4](../A_buitenkant/A2_middenrisaliet/A2.4_rond_venster.md) |
+| Wapenbord en reliëf bij de post | [A6.4](../A_buitenkant/A6_rechtervleugel/A6.4_postingang.md) en [A6.5](../A_buitenkant/A6_rechtervleugel/A6.5_brievenbus.md) |
+| Maaswerkvenster | [A7.3](../A_buitenkant/A7_zuidelijk_hoekgebouw/A7.3_maaswerkvenster.md) |
+| Leeuwen onder de kap van het perron | [C1.2](../C_perron/C1_overkapping_hoofdperron/C1.2_consoles_leeuwenkop.md) |
+| Nokkam en makelaars, sierankers | [F3](F3_nokkam.md) en [F6](F6_sierankers.md) |
+
+## Wat we weten
+
+- **De vier sluitstenen van de middenbogen verschillen.** Het kader is gelijk: een dekplaat en krullende banden opzij. Aan de
+  noordelijke zuilenrij zit er bladwerk in, aan de zuidelijke een kop. (A; de noordkant van de zuidelijke is B.)
+- **F65733 is genomen in de noordelijke zijbeuk, vanaf de gaanderij aan het perron, en kijkt naar het plein.** Eerst stond er: de zuidelijke
+  zijbeuk, vanaf het plein. Vier dingen laten zien dat het andersom is: de sluitsteen heeft de palmet van de noordelijke rij; het
+  venster links heeft de lage dorpel van het plein; rechts kijk je door een doorgang de hele gaanderij langs, zoals 959-3211 die alleen
+  aan het perron tekent; en de muur die aan het plein vlak naast de camera zou staan, ontbreekt. Gevolg voor B1.3 en B1.4: zie Open vragen.
+- **De zuiltjes onder de luifel zijn van steen.** De luifel is in 1944 verbrand, de zuiltjes zitten op HUA 152772 nog aan de muur.
+- **De leeuwen aan het perron staan er nog** en zijn van beeldhouwer Emil Bourgonjon. De open bek met ondertanden is dezelfde als op de zuidelijke
+  sluitsteen in de hal. Van wie de sluitstenen zijn, staat in geen bron.
+- **De kopjes in het fries zijn vooroorlogs aan het plein** (HUA 152772). Aan het perron is dat waarschijnlijk, maar niet bewezen: op F65728 (1894)
+  zijn de kraagstenen te donker om er een kop in te zien, en de nissen hebben daar een spitse kop terwijl de boogjes in 2020 rond zijn.
+
+## Waar gezocht is
+
+| Wat | Uitkomst |
+|---|---|
+| Grotere scans van F65729, F65730, F65731, F65733 en GN11218 | Niet online: het archief geeft dezelfde afmeting als onze scans, en het beeld is sterk samengeperst. Een onbewerkte scan is alleen bij het Regionaal Archief op te vragen |
+| Detailtekeningen in toegang 959 | Geen van beeldhouwwerk. 959-3197 heeft smeedijzeren deurroosters op ware grootte, 959-3224-1 en 959-3348-1 gaan over de kappen |
+| Andere foto's | Groepsfoto's op glasplaat voor het station zijn het scherpst. Nieuw: HUA 152772, 155204 en 155205 (na de brand). Bekeken en niet scherper: 21 foto's van het Regionaal Archief, waaronder F40145, F40453-F40455, F51916, F52464, F71013 en GN11634 |
+| Hoofdpostkantoor Amsterdam (Peters, 1895-1899) | Vijf foto's bekeken: een vergelijkbare hal, maar met eenvoudige blokkapitelen. Geen van deze motieven gezien. Een ornament van daar blijft dus C |
 
 ## Het model nu
 
-De meeste ornamenten zijn naar de foto vereenvoudigd. [Issue 191](https://github.com/thwhendriks/oud-nijmegen/issues/191)
-loopt na waar dat meer kan zijn.
+Stand op `main`, 24 december 2026.
+
+| Motief | Nu in het model | Voorstel |
+|---|---|---|
+| Kapiteel op een zuiltje van de gaanderij | gladde lobben, geen kop | opnieuw maken |
+| Zuiltje onder de luifel | hout, met ronde schijven als kapiteel (`hangstijl()` in `bouwlib/pleinluifel.py`) | opnieuw maken, in steen |
+| Sluitstenen | vier keer hetzelfde masker met een snor | opnieuw maken: bladwerk, leeuw en kop in één kader |
+| Kapiteeltje onder een ribbenbundel | voluten met gladde lobben, geen kop | opnieuw maken |
+| Grote hangende knop in het gewelf | grove schaal met één ring | opnieuw maken |
+| Rozet onder een boogje van de gaanderij | zeven bolletjes | opnieuw maken |
+| Kopjes in het boogjesfries | gladde kraagstenen | een handvol verschillende koppen maken en afwisselen |
+| Kapiteel op een grote zuil | opbouw klopt; bladwerk, masker en hangers zijn grof | bijwerken |
+| Kapiteeltje op het zuiltje in een dubbel venster | gladde kelk met een dekblok | bijwerken: bladkrans |
+| Gietijzeren zuil in de wachtkamer | opbouw klopt; ring en kapiteel zijn te simpel | bijwerken |
+| Geschilderd fries in de wachtkamer | tulpen en ruiten | bijwerken |
+| Toonbank en deurstijl in de wachtkamer | klopt met wat er te zien is | zo laten |
+| Snijwerk in hout | uitgewerkt | zo laten |
+
+De gebruiker kiest in [issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192). Elk ornament dat opnieuw wordt gemaakt, krijgt een eigen issue.
 
 ## Open vragen
 
-- Zijn er grotere scans van F65729, F65730, F65731, F65733 en F33161?
-- Bestaan er detailtekeningen van het beeldhouwwerk (toegang 959 of de nalatenschap van C.H. Peters)?
-- Gebruikte Peters dezelfde motieven in andere gebouwen die er nog staan? Dat is een vermoeden; zonder foto uit Nijmegen
-  blijft zo'n vorm C.
+- Welke ornamenten worden opnieuw gemaakt?
+- Is er bij het Regionaal Archief een onbewerkte scan van F65729, F65730, F65731, F65733 en GN11218?
+- Doordat F65733 naar het plein kijkt, moeten twee dingen in het model worden nagelopen: de doorgang op de gaanderij aan het plein (op 959-3211
+  een dichte muur, op F65729 ook dicht) en de schildrib die lager hangt (hoort bij de pleinwand).
+- Hoe ver de kopjes in het fries doorlopen: ook onder de goot van de hoekgebouwen en aan de eindgevels?
