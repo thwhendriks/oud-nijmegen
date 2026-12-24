@@ -15,47 +15,82 @@ from .perron.staal import Kader, _normalen, zet
 
 IJZER, WIT, ZWART = "gietijzer", "paal_wit", "roet"
 
-# Hoekige kapitalen als gebroken lijnen in een vak van 1 bij 1; S is de afgeschuinde hoek. Een lijn die eindigt waar hij begint is gesloten.
-S = 0.17
-_C = [(1, 1 - S), (0.72, 1), (0.28, 1), (0, 1 - S), (0, S), (0.28, 0), (0.72, 0), (1, S)]
-_KOP = [(0, 0.47), (0, 1), (0.72, 1), (1, 1 - S), (1, 0.47 + S), (0.72, 0.47), (0, 0.47)]
-LETTERS = {
-    "A": [[(0, 0), (0, 1 - S), (0.28, 1), (0.72, 1), (1, 1 - S), (1, 0)], [(0, 0.4), (1, 0.4)]],
-    "B": [[(0, 0), (0, 1), (0.72, 1), (1, 1 - S), (1, 0.52 + S / 2), (0.8, 0.52), (1, 0.52 - S / 2), (1, S), (0.72, 0), (0, 0)], [(0, 0.52), (0.8, 0.52)]],
-    "C": [_C],
-    "D": [[(0, 0), (0, 1), (0.72, 1), (1, 1 - S), (1, S), (0.72, 0), (0, 0)]],
-    "E": [[(1, 1), (0, 1), (0, 0), (1, 0)], [(0, 0.52), (0.8, 0.52)]],
-    "F": [[(1, 1), (0, 1), (0, 0)], [(0, 0.52), (0.8, 0.52)]],
-    "G": [[*_C, (1, 0.47), (0.55, 0.47)]],
-    "H": [[(0, 0), (0, 1)], [(1, 0), (1, 1)], [(0, 0.5), (1, 0.5)]],
-    "I": [[(0, 0), (0, 1)]],
-    "K": [[(0, 0), (0, 1)], [(1, 1), (0, 0.42)], [(0.32, 0.61), (1, 0)]],
-    "L": [[(0, 1), (0, 0), (1, 0)]],
-    "M": [[(0, 0), (0, 1), (0.5, 0.4), (1, 1), (1, 0)]],
-    "N": [[(0, 0), (0, 1), (1, 0), (1, 1)]],
-    "O": [[*_C[::-1], _C[-1]]],
-    "R": [[(0, 0), (0, 0.47)], _KOP, [(0.5, 0.47), (1, 0)]],
-    "S": [[(1, 1 - S), (0.72, 1), (0.28, 1), (0, 1 - S), (0, 0.52 + S), (0.28, 0.52), (0.72, 0.52), (1, 0.52 - S), (1, S), (0.72, 0), (0.28, 0), (0, S)]],
-    "T": [[(0, 1), (1, 1)], [(0.5, 1), (0.5, 0)]],
-    "U": [[(0, 1), (0, S), (0.28, 0), (0.72, 0), (1, S), (1, 1)]],
-    "W": [[(0, 1), (0.2, 0), (0.5, 0.65), (0.8, 0), (1, 1)]],
-}
+# Smalle kapitalen als gebroken lijnen in een vak van 1 bij 1, naar GEEN TOEGANG op GN11218 (1935): bijna rechte hoeken, een spitse A en een korte
+# middenbalk in de E. S en Q zijn de hoogte en de breedte van de kleine schuine hoek, in de
+# webversie 0. Schuine streken (A, M, N, W) zijn losse lijnen, anders worden ze in de scherpe hoek te dun. Een lijn die eindigt waar hij begint is gesloten.
+def _letters(S, Q):
+    """De lijnen per letter, met schuine hoeken van S hoog en Q breed."""
+    _C = [(1, 1 - S), (1 - Q, 1), (Q, 1), (0, 1 - S), (0, S), (Q, 0), (1 - Q, 0), (1, S)]
+    _KOP = [(0, 0.47), (0, 1), (1 - Q, 1), (1, 1 - S), (1, 0.47 + S), (1 - Q, 0.47), (0, 0.47)]
+    taille = [(1, 0.52 + S), (0.8, 0.52), (1, 0.52 - S)] if S else []
+    letters = {
+        "1": [[(0, 0.8), (0.6, 1), (0.6, 0)]],
+        "2": [[(0, 0.8), (0, 1 - S), (Q, 1), (1 - Q, 1), (1, 1 - S), (1, 0.62), (0, 0), (1, 0)]],
+        "A": [[(0, 0), (0.5, 1)], [(0.5, 1), (1, 0)], [(0.15, 0.2), (0.85, 0.2)]],
+        "B": [[(0, 0), (0, 1), (1 - Q, 1), (1, 1 - S), *taille, (1, S), (1 - Q, 0), (0, 0)], [(0, 0.52), (0.8 if S else 1, 0.52)]],
+        "C": [_C],
+        "D": [[(0, 0), (0, 1), (1 - Q, 1), (1, 1 - S), (1, S), (1 - Q, 0), (0, 0)]],
+        "E": [[(1, 1), (0, 1), (0, 0), (1, 0)], [(0, 0.5), (0.6, 0.5)]],
+        "F": [[(1, 1), (0, 1), (0, 0)], [(0, 0.5), (0.6, 0.5)]],
+        "G": [[*_C, (1, 0.52), (0.5, 0.52)]],
+        "H": [[(0, 0), (0, 1)], [(1, 0), (1, 1)], [(0, 0.5), (1, 0.5)]],
+        "I": [[(0, 0), (0, 1)]],
+        "K": [[(0, 0), (0, 1)], [(1, 1), (0, 0.42)], [(0.32, 0.61), (1, 0)]],
+        "L": [[(0, 1), (0, 0), (1, 0)]],
+        "M": [[(0, 0), (0, 1)], [(0, 1), (0.5, 0.4)], [(0.5, 0.4), (1, 1)], [(1, 1), (1, 0)]],
+        "N": [[(0, 0), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (1, 1)]],
+        "O": [[*_C[::-1], _C[-1]]],
+        "R": [[(0, 0), (0, 0.47)], _KOP, [(0.5, 0.47), (1, 0)]],
+        "S": [[(1, 0.8), (1, 1 - S), (1 - Q, 1), (Q, 1), (0, 1 - S), (0, 0.52 + S), (Q, 0.52), (1 - Q, 0.52), (1, 0.52 - S), (1, S), (1 - Q, 0), (Q, 0), (0, S), (0, 0.2)]],
+        "T": [[(0, 1), (1, 1)], [(0.5, 1), (0.5, 0)]],
+        "U": [[(0, 1), (0, S), (Q, 0), (1 - Q, 0), (1, S), (1, 1)]],
+        "W": [[(0, 1), (0.2, 0)], [(0.2, 0), (0.5, 0.65)], [(0.5, 0.65), (0.8, 0)], [(0.8, 0), (1, 1)]],
+    }
+    return {t: [[p for i, p in enumerate(lijn) if i == 0 or p != lijn[i - 1]] for lijn in lijnen] for t, lijnen in letters.items()}
 
 
-def _tekst(tekst, m):
-    """De vierhoeken van een opschrift, om het hart van de plaat: [(u, v) x 4, ...], u naar rechts."""
-    n = sum(t != "I" for t in tekst)
-    ruimte, dikte = m["tussenruimte"], m["streek"]
-    # breedte van een letter: n letters, de I als enkele streek, en de tussenruimten, samen hoogstens max_m
-    b = min(m["breedte_m"], m["max_m"] / (n + (len(tekst) - n) * dikte + (len(tekst) - 1) * ruimte))
-    d, h = b * dikte, m["hoogte_m"]
-    totaal = n * b + (len(tekst) - n) * d + (len(tekst) - 1) * b * ruimte
+LETTERS, LETTERS_WEB = _letters(0.05, 0.16), _letters(0.0, 0.0)
+
+
+def _opschrift(tekst, m, letters):
+    """De vlakken van een opschrift om het hart van de plaat. Een tekst is een regel, een lijst zijn twee regels onder elkaar."""
+    if isinstance(tekst, str):
+        return _tekst(tekst, m, letters, m["hoogte_m"], 0.0)
+    (h1, h2), wit = m["twee_regels_m"], m["regelwit_m"]
+    boven = (h1 + wit + h2) / 2
+    return _tekst(tekst[0], m, letters, h1, boven - h1 / 2) + _tekst(tekst[1], m, letters, h2, h2 / 2 - boven)
+
+
+def _tussen_lijnen(vlak, onder, boven):
+    """Snijd een vlak af op de onder- en bovenlijn van de regel: de punten van A, N en W zijn vlak."""
+    for grens, s in ((onder, 1), (boven, -1)):
+        uit = []
+        for p, q in zip(vlak, (*vlak[1:], vlak[0])):
+            a, b = s * (p[1] - grens), s * (q[1] - grens)
+            if a >= -1e-9:
+                uit.append(p)
+            if (a > 1e-9 and b < -1e-9) or (a < -1e-9 and b > 1e-9):
+                f = a / (a - b)
+                uit.append((p[0] + (q[0] - p[0]) * f, grens))
+        vlak = uit
+    return vlak
+
+
+def _tekst(tekst, m, letters, h, hart):
+    """De vlakken van een regel, met het midden op hoogte hart: [(u, v) x 4, ...], u naar rechts. Een spatie telt als een smalle letter."""
+    ruimte = m["tussenruimte"]
+    n = sum(m["spatie"] if t == " " else t != "I" for t in tekst)
+    smal = tekst.count("I")
+    d = h * m["streek"]         # de streek volgt de hoogte, dus alle opschriften zijn even zwaar
+    # breedte van een letter: n letters (een spatie telt mee als deel), de I als enkele streek, en de tussenruimten, samen hoogstens max_m
+    b = min(m["breedte"] * h, (m["max_m"] - smal * d) / (n + (len(tekst) - 1) * ruimte))
+    totaal = n * b + smal * d + (len(tekst) - 1) * b * ruimte
     uit, u = [], -totaal / 2
     for t in tekst:
-        breed = d if t == "I" else b
-        for lijn in LETTERS[t]:
+        breed = d if t == "I" else b * m["spatie"] if t == " " else b
+        for lijn in letters.get(t, ()):
             dicht = lijn[0] == lijn[-1]
-            punten = [(u + d / 2 + x * (breed - d), -h / 2 + d / 2 + y * (h - d)) for x, y in (lijn[:-1] if dicht else lijn)]
+            punten = [(u + d / 2 + x * (breed - d), hart - h / 2 + d / 2 + y * (h - d)) for x, y in (lijn[:-1] if dicht else lijn)]
             if not dicht:           # de einden lopen door tot de rand van het lettervak
                 for i, j in ((0, 1), (-1, -2)):
                     p, q = punten[i], punten[j]
@@ -63,7 +98,7 @@ def _tekst(tekst, m):
                     punten[i] = (p[0] + (p[0] - q[0]) * e, p[1] + (p[1] - q[1]) * e)
             rand = [((p[0] + a * d / 2, p[1] + c * d / 2), (p[0] - a * d / 2, p[1] - c * d / 2)) for p, (a, c) in zip(punten, _normalen(punten, dicht))]
             paren = list(zip(rand, rand[1:])) + ([(rand[-1], rand[0])] if dicht else [])
-            uit += [(r1, q1, q0, r0) for (r0, r1), (q0, q1) in paren]
+            uit += [_tussen_lijnen((r1, q1, q0, r0), hart - h / 2, hart + h / 2) for (r0, r1), (q0, q1) in paren]
         u += breed + b * ruimte
     return uit
 
@@ -134,7 +169,8 @@ def _raam(k, m):
     n, steek, breed = m["gaten"]
     gaten = [(hart + (i - (n - 1) / 2) * steek - breed / 2, hart + (i - (n - 1) / 2) * steek + breed / 2) for i in range(n)]
     kolom, r = m["kolom_m"], m["gaatjes"][2] / 2
-    gaten = [(kolom - breed / 3, kolom + breed / 3), *gaten, (2 * hart - kolom - breed / 3, 2 * hart - kolom + breed / 3)]
+    if vol:                                                     # een smalle opening boven en onder elke kolom gaatjes
+        gaten = [(kolom - breed / 3, kolom + breed / 3), *gaten, (2 * hart - kolom - breed / 3, 2 * hart - kolom + breed / 3)]
     for b0, g0, g1, b1 in m["regels_m"]:
         for q0, q1 in ((b0, g0), (g1, b1)):                     # de koppen zitten tegen de stijlen
             k.plaat([(a0, q0), (a1, q0), (a1, q1), (a0, q1)], -half, half, rand=lambda p, q: abs(p[1] - q[1]) < 1e-9)
@@ -166,9 +202,9 @@ def _bord(B, ya, m, tekst):
     k.plaat([(p0, z0), (p1, z0), (p1, z1), (p0, z1)], -half, half, WIT, rand=False)
     hart, mid = (p0 + p1) / 2, (z0 + z1) / 2
     voor = half + 0.002
-    for vier in _tekst(tekst, m["letter"]):
-        k.vlak([(hart + u, mid + v, voor) for u, v in vier], ZWART)         # van het noorden af gezien loopt de tekst van de gevel af
-        k.vlak([(hart - u, mid + v, -voor) for u, v in vier], ZWART)        # en van het zuiden af naar de gevel toe
+    for vlak in _opschrift(tekst, m["letter"], LETTERS if fijn(B) else LETTERS_WEB):
+        k.vlak([(hart + u, mid + v, voor) for u, v in vlak], ZWART)         # van het noorden af gezien loopt de tekst van de gevel af
+        k.vlak([(hart - u, mid + v, -voor) for u, v in vlak], ZWART)        # en van het zuiden af naar de gevel toe
 
 
 def bouw(B, D):

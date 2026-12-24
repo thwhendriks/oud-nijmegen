@@ -2944,6 +2944,20 @@ dus de vorm is daar een aanname (C). DAMESSALON en UITGANG zijn niet gebouwd.
 **Webversie.** Zes borden tellen 2.992 driehoeken (budget 3.000). Daarvoor vervallen in de webversie de gaatjes en de knoppen. Het volle model houdt die.
 De telling van 2.636 hierboven gold voor vier borden.
 
+### Derde ronde: nagemeten, nieuwe letters en de zuidkant (Claude Opus 5.6, 24-12-2026)
+
+**Correctie.** Op HUA 154648 zijn drie van de vier platen leeg (11,94, 18,33 en 28,33), en op de vierde (38,33) staan twee korte regels die niet te lezen
+zijn. De eerdere rondes noemden alles "onleesbaar"; dat was te zwak. De tekst op de noordelijke borden wijkt dus af van de foto. Die keuze ligt bij de gebruiker.
+
+**Letters.** Vorm en verhouding volgen nu GEEN TOEGANG op GN11218 (1935), de scherpste bron uit het peiljaar. De streek hangt aan de hoogte van de letter en niet
+meer aan de breedte. Daardoor zijn korte en lange woorden even zwaar.
+
+**Zuidkant.** De gebruiker koos de vorm van 1918-1923. RESTAURATIE en WACHTKAMER hebben nu de tweede regel van 1894, 1E EN 2E KLASSE, en UITGANG is erbij gekomen
+op -11,94. Voor de plaats van de uitgang: PGNC 20-9-1939 en de borden GEEN TOEGANG in de pleindeuren aan dezelfde kant (0.2.8).
+
+**Webversie.** Zeven borden tellen 3.280 driehoeken, 280 boven het budget van 3.000 dat voor minder tekst was bedoeld. De hele perronzijde telt er ruim 229.000. In de
+webversie vervallen ook de schuine hoekjes van de letters en de smalle openingen boven de gaatjes.
+
 ### #124 en #125 · Bronnenonderzoek naar de tram (Claude Code, 22-12-2026)
 
 Alleen onderzoek, het model is niet veranderd. Uitkomst in [E4.3](boom/E_omgeving/E4_tram/E4.3_remise_stoomtram.md) en het nieuwe dossier

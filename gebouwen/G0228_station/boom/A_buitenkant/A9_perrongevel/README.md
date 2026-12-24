@@ -72,7 +72,7 @@ na het eerste onderzoek van deze gevel.
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | A9.1 | Benedenzone | [dossier](A9.1_benedenzone.md) | gedaan (#47), wacht op C1.2 |
-| A9.2 | Borden | [dossier](A9.2_borden.md) | gedaan (#184): vier aan de noordkant, twee aan de zuidkant; opschriften aangenomen |
+| A9.2 | Borden | [dossier](A9.2_borden.md) | gedaan (#184): vier aan de noordkant, drie aan de zuidkant; opschriften aangenomen |
 
 ## Open vragen
 

@@ -1558,20 +1558,23 @@ stijl_hoogte_m = [3.98, 4.925] # recht stuk; onder B, boven gespiegeld C
 punt_m = [3.91, 4.995]         # onder B, boven gespiegeld C
 knop_m = [0.078, 0.075, 0.04]  # breedte, afstand van het eind van het rechte stuk, hoogte. B, boven C
 nopje_m = [1.121, 0.03, 0.018] # nopje onder de onderregel: hart, breedte, hoogte. B; het tweede aan de gevelkant C
-# Opschriften naar het gebruik van de kamer achter het bord (959-3203 en 0.2.8). Op de foto zijn ze niet te lezen. C.
-# De twee aan de zuidkant staan op geen foto na 1894: plaats en ruimte volgen F65728 en 959-3203, dat ze dezelfde vorm hebben als de noordelijke
-# is aangenomen (C; keuze van de gebruiker in #184). Restauratie en wachtkamer waren in 1936 en 1939 in gebruik (0.2.8).
+# Opschriften naar het gebruik van de kamer achter het bord (959-3203 en 0.2.8), C. Op 154648 zijn de platen op 11,94, 18,33 en 28,33 leeg; op 38,33 staan
+# twee korte regels die niet te lezen zijn. De keuze voor de tekst ligt bij de gebruiker (#184).
+# De drie aan de zuidkant staan op geen foto na 1894: plaats en ruimte volgen F65728 en 959-3203, dat ze dezelfde vorm hebben als de noordelijke
+# is aangenomen (C). De gebruiker koos op 24-12-2026 de vorm van 1918-1923; de tekst is die van 1894. Restauratie en wachtkamer waren in 1936 en 1939 in gebruik (0.2.8).
 borden = [
-  { x_m = -38.33, tekst = "RESTAURATIE" },         # 1894 RESTAURATIE / 1E EN 2E KLASSE
-  { x_m = -28.33, tekst = "WACHTKAMER" },          # 1894 WACHTKAMER / 1E EN 2E KLASSE
+  { x_m = -38.33, tekst = ["RESTAURATIE", "1E EN 2E KLASSE"] },
+  { x_m = -28.33, tekst = ["WACHTKAMER", "1E EN 2E KLASSE"] },   # in 1939 "1e en 2e klasse wachtkamer 'niet rooken'" (Het Vaderland 22-2-1939)
+  { x_m = -11.94, tekst = "UITGANG" },             # in 1939 lag de uitgang binnenkomend links (PGNC 20-9-1939)
   { x_m = 11.94, tekst = "BAGAGE" },               # 1895 AFGIFTE BAGAGE; sinds 1923 een bagagedepot op het eerste perron (PGNC 9-8-1923)
   { x_m = 18.33, tekst = "TELEGRAAF" },            # zoals in 1895; kamer Telegrafie
   { x_m = 28.33, tekst = "STATIONSCHEF" },         # zoals in 1895; kamer Souschefs
   { x_m = 38.33, tekst = "CONDUCTEURS" },          # kamer Conducteurs
 ]
-# Hoekige zwarte kapitalen zoals op TOILETTEN (GN166, 1944) en GEEN TOEGANG (1934). hoogte en breedte van een letter, langste regel, en
-# streekdikte en tussenruimte als deel van de breedte. C.
-letter = { hoogte_m = 0.17, breedte_m = 0.1, max_m = 0.8, streek = 0.27, tussenruimte = 0.32 }
+# Smalle zwarte kapitalen naar GEEN TOEGANG op GN11218 (1935), linkerbord: letters 98 px hoog en 38 px breed (0,39), streek 11-12 px (0,115 van de hoogte),
+# tussenruimte ca. 0,3 van de letterbreedte. Verhoudingen B; dat ze ook op deze borden stonden, en de hoogte, C. Lange woorden worden smaller tot max_m.
+# breedte en streek zijn een deel van de hoogte, spatie en tussenruimte van de breedte. Bij twee regels: hoogte per regel en het wit ertussen, C.
+letter = { hoogte_m = 0.17, twee_regels_m = [0.125, 0.105], regelwit_m = 0.04, breedte = 0.39, max_m = 0.8, streek = 0.115, tussenruimte = 0.3, spatie = 0.5 }
 
 # F8. Boven de kap (959-3206). De speklagen van hal en risaliet lopen vanaf de voorgevel door; het blad van de perrongevel ligt 0,15 tot 0,2 m
 # lager dan dat van de voorgevel, en de vensters schuiven met die lagen mee. Twee lichten onder een ontlastingsboog, zoals aan het plein:
