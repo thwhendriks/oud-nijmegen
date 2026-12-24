@@ -3850,5 +3850,5 @@ Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Ta
 - Een kadastrale kaart van na 1894 is niet online gevonden. De andere kaarten zijn te grof of hebben geen toetsbare schaal. AHN is van na de sloop.
 - Topgevel en vleugels zijn niet apart gemeten.
 
-**Keuze van de eigenaar:** de lengte blijft voorlopig 112,9 m; de gevel wordt lager. Akkoord was 12,75 m voor de goot. Bij een lengte van
-112,9 m past 12,65 m beter, want de foto's krijgen hun meters uit de breedte. Dat getal wordt nog voorgelegd. Uitvoeren gebeurt in een eigen taak; het model is hier niet gewijzigd.
+**Keuze van de eigenaar:** de lengte blijft voorlopig 112,9 m; de goot van de middenbouw komt op 12,65 m
+en de rest van de gevel ca. 4% lager. Nok, topgevel, vleugels en diepte worden eerst nagemeten. Uitvoeren gebeurt in een eigen taak; het model is hier niet gewijzigd.
