@@ -22,6 +22,7 @@ gebouwen/G0228_station/
 ├── LOGBOEK.md            wat er per ronde is gedaan, en wat niet lukte
 ├── LOGBOEK_INTERIEUR.md  hetzelfde voor het interieur
 ├── referenties/          de tekeningen en foto's zelf, alleen op je eigen computer (niet in git)
+├── three/                de kijker voor de browser: pagina, instellingen, inpakken en publiceren, met een eigen logboek
 └── voorbeeld/            renders (PNG), de modellen (GLB) en de demopagina
 ```
 
@@ -49,6 +50,19 @@ rekentijden in het logboek). Voor een snelle ronde:
 
 Met `--render geen` bouw je alleen het model, in een paar seconden. De andere opties staan
 bovenaan in `bouw.py`.
+
+## De kijker voor de browser
+
+De kijker in `three/` laat het plein, de hal en het perron als één ruimte zien. Hij gebruikt hetzelfde model, maar
+wordt apart gebouwd:
+
+1. `bouw.py -- --three` bakt kleur en licht (enkele uren), met `THREE_TELEFOON=1` voor de telefoonversie
+   (ongeveer een half uur). `bouw.py -- --three-planten` maakt de bomen, struiken en het gras.
+2. `node three/gereedschap/pak.mjs` pakt alles in tot een website in `three/site/`.
+3. `three/gereedschap/publiceer.sh` zet die online. Doe dat alleen na akkoord van de beheerder.
+
+Alle keuzes voor licht, detail en de grenzen voor telefoons staan in `three/instellingen.toml`; wat er per ronde is
+gedaan staat in `three/LOGBOEK_THREE.md`.
 
 ## Toetsen
 
