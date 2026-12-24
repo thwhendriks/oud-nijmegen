@@ -3012,6 +3012,14 @@ op -11,94. Voor de plaats van de uitgang: PGNC 20-9-1939 en de borden GEEN TOEGA
 **Webversie.** Zeven borden tellen 3.280 driehoeken, 280 boven het budget van 3.000 dat voor minder tekst was bedoeld. De hele perronzijde telt er ruim 229.000. In de
 webversie vervallen ook de schuine hoekjes van de letters en de smalle openingen boven de gaatjes.
 
+### Vierde ronde: de teksten aan de noordkant (Claude Opus 5.6, 24-12-2026)
+
+De gebruiker koos: AFGIFTE / BAGAGE, TELEGRAAF en STATIONSCHEF, zoals op de borden van 1895 (F45949), en een lege plaat op 38,33. CONDUCTEURS is vervallen: in
+1895 hing daar geen bord, en op HUA 154648 staan er twee korte regels die niet te lezen zijn. De tekst op de eerste drie wijkt af van die foto, waar ze leeg
+zijn (C). Een lege tekst in `borden` geeft voortaan een lege plaat.
+
+Toets: detail 0, 1 en 2 bouwen, en de vier borden zijn gerenderd vanaf het zuiden. De zeven borden tellen nu 9.698 driehoeken, in de webversie 3.198.
+
 ### #167 · Lichten onder de luifel, klok en middenvenster (Claude Code, 23-12-2026)
 
 Van binnen (F33161) steken er boven het tochtportaal drie lichten met boogjes uit, en zitten klok en middenvenster samen in één opening. In het model

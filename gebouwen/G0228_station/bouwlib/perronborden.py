@@ -53,7 +53,9 @@ LETTERS, LETTERS_WEB = _letters(0.05, 0.16), _letters(0.0, 0.0)
 
 
 def _opschrift(tekst, m, letters):
-    """De vlakken van een opschrift om het hart van de plaat. Een tekst is een regel, een lijst zijn twee regels onder elkaar."""
+    """De vlakken van een opschrift om het hart van de plaat. Een tekst is een regel, een lijst zijn twee regels onder elkaar. Een lege tekst laat de plaat leeg."""
+    if not tekst:
+        return []
     if isinstance(tekst, str):
         return _tekst(tekst, m, letters, m["hoogte_m"], 0.0)
     (h1, h2), wit = m["twee_regels_m"], m["regelwit_m"]
