@@ -1182,7 +1182,7 @@ uitsnede = { heel = [5360, 4360, 120, 230] }
 
 # ---- middenperron (C5), bestek 1014. d = uit het hart van de kolom naar het spoor, u = langs het perron vanaf het spant.
 
-[[blad]]                                # poort, gebogen muur en erfmuur bij het machinegebouw, in de toestand "tekening"
+[[blad]]                                # poort, gebogen muur en erfmuur bij het machinegebouw
 naam = "machine_3218"
 scan = "3_perrons-kappen-tunnels/HUA959-3218_blad3_situatie-riolering-perrons.jpg"
 object = ["perronzijde.keermuren", "perronzijde.poort_"]
