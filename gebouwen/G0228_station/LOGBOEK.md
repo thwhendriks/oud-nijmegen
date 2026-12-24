@@ -3958,3 +3958,22 @@ Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Ta
 
 **Keuze van de eigenaar:** de lengte blijft voorlopig 112,9 m; de goot van de middenbouw komt op 12,65 m
 en de rest van de gevel ca. 4% lager. Nok, topgevel, vleugels en diepte worden eerst nagemeten. Uitvoeren gebeurt in een eigen taak; het model is hier niet gewijzigd.
+
+### #218 · E4.2 Tramhuisje van binnen dicht (Claude Code, Opus 5.6, 24-12-2026)
+
+In de kijker keek je dwars door het tramhuisje heen: van binnen was het leeg, en de kijker tekent alleen de voorkant van een vlak.
+
+**Bronnen.** Op GN8177, GN8179, F93148 en GN1169-A is er nergens een doorkijk. GN8177 toont in de zuidhoek een etalage met waar.
+Het lichte vlak op de noordoosthoek van GN1169-A leek eerst metselwerk. Dat klopt niet: het patroon is korrel van de scan en zit ook in
+de lucht en het houtwerk. De hoek blijft daarom glas.
+
+**Gedaan.** `_binnen()` in `bouwlib/omgeving/tramhuisje.py`: plafond, binnenkanten van plint, stijlen, deuren en portalen, de schoorsteen
+tot de vloer en vier tussenwanden van de schoorsteen naar een stijl van elk hoekraam. Alle maten volgen uit `[omgeving.tramhuisje]`.
+De buitenkant is niet gewijzigd. 232 driehoeken erbij, geen nieuw materiaal.
+
+**Toets.** 6.000 willekeurige kijklijnen rond het huisje, op ooghoogte en 6,5 tot 25 m van het midden: van de lijnen die een ruit raken ging 60%
+dwars door het huisje, nu 1,7%. Wat overblijft gaat vlak naast een hoek schuin door twee ruiten.
+
+**Aangenomen (C):** de indeling, het groene hout en de diktes van plint (0,20 m) en tussenwand (0,08 m). Er is geen plattegrond.
+
+**Nog te doen.** De nieuwe vlakken liggen in de zone buiten en staan pas in de kijker na de eerstvolgende bak daarvan.
