@@ -3795,3 +3795,39 @@ Stralen langs beide hoeken en 80.000 schuine stralen uit de hal: geen enkele gaa
 - Voor de zuidelijke sluitsteen aan de noordkant en het kapiteel in de wachtkamer is er geen scherpe bron.
 
 **Volgende stap:** de gebruiker kiest in #192 welke ornamenten opnieuw gemaakt worden; elk krijgt een eigen issue.
+
+### #196 · A5.4 Kapsalon in de linkervleugel (Claude Code, 24-12-2026)
+
+In de laatste twee assen van de linkervleugel zat sinds 1926 een kapper. De buitenkant staat er nu: `bouwlib/kapsalon.py`, met de maten in
+`[bouwdeel.kapsalon]`. Dossier: [A5.4](boom/A_buitenkant/A5_linkervleugel/A5.4_kapsalon.md).
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Venster as 8 | als de andere vensters | ruiten 1,50 m breed, lichte tussenregel, vitrage boven en onder, witte letters COIF en FEUR | GN8178 |
+| Tussen as 8 en 9 | leeg | gestreepte kapperspaal met bol, aan twee beugels | GN8178, GN8177 |
+| Zonnescherm | los scherm op as 8 | platte kast over beide assen, met één breed scherm en COIFFEUR erop; open, op te trekken met `stand` | kast GN8178 en GN285, scherm F33007 en F33035 |
+| Deur as 9 | naar 959-3205 | bredere ruiten, ronde bovenhoeken, vitrage in de buitenste ruiten en het bovenlicht | GN8178, GN8177 |
+| Stoep | treden van 0,15 m, de onderste 0,06 m boven het plein | vier treden met een neus op 0,72 / 0,56 / 0,40 / 0,24 m | GN8178; 959-3205 bevestigt de vorm |
+
+**Tekening en foto.** De verbouwing is van na 959-3205, dus de foto gaat hier voor. De indeling van de deurbladen is op beide gelijk en komt van het blad.
+
+**Standpunt GN8178.** Nieuw in `gebouw.toml`, met 23 punten en 6 speklaagranden. Rest 4 px op 3993 px, mediaan 2 px (0,03 m). Dat lukt alleen met
+`hoogteschaal` 0,949: op deze foto is de voorgevel ca. 5% lager ten opzichte van zijn breedte dan in het model. Los daarvan kwam uit GN8177 0,960 en uit
+F33007 0,967. Aan de tekening ligt het niet: op 959-3205 liggen de speklagen van de linkervleugel op 59,8 px per meter, tegen 59 in de breedte. De
+oorzaak is niet gevonden. De hoogten van de kapsalon hangen daarom aan de speklagen en de dorpel.
+
+**Uitval van het scherm: eerst fout, nu 1,4 m.** Uit F33007 alleen kwam 0,9 m; een smaller doek dichter bij de muur geeft daar hetzelfde beeld. Met
+F33035 erbij, dat van de andere kant kijkt, past alleen ca. 1,4 m.
+
+**Toets.** Modellijnen over GN8178 (scherm opgetrokken) en F33007 (scherm open), en een aanzicht op schaal naast 959-3205. Volledige bouw op
+detail 0, 1 en 2 zonder fouten. Renderversie van de linkervleugel: 7.400 driehoeken erbij. Webversie: 726 erbij, budget 1.500; de twee nieuwe
+materialen krijgen in de three.js-uitvoer geen eigen textuur (`zonder_tegel`). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet vaststaat**
+- Afstand van de paal tot de muur en de beugels (C): ook GN8177 geeft geen uitsluitsel.
+- Kleuren van de paal, het scherm en de letters (C): alle foto's zijn zwart-wit.
+- Naden in het doek (C): zes banen, niet op een foto te zien.
+
+**Gezien, niet gewijzigd**
+- De losse schermen van as 5 tot en met 7 hangen op F33007 en F33035 ca. 2 m naar beneden; in het model 1,1 m. Op F33035 hangt ook een open scherm bij as 1.
+- Dossier A5.1 noemt nog een scherm op as 8 en vijf treden voor de deur.

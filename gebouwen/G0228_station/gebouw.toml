@@ -1010,7 +1010,7 @@ lijst_m = [6.7, 6.92, 0.08]
 kelderlicht = { breedte_m = 0.42, dorpel_m = 0.17, geboorte_m = 0.61, boog_m = 0.115, lichten = 1, stijl_m = 0.02, ruit_m = 0.11, van = "gietijzer", ring_m = 0.145 }
 
 # A5.4. De kapsalon van de verbouwing in 1926, achter as 8 (venster) en as 9 (deur). De tekening uit 1892 heeft hier een gewoon venster en
-# de deur van de damessalon; de foto gaat dus voor. x-maten in het stelsel van het gebouw, u-maten uit het hart van de as, z boven peil.
+# een deur; de foto gaat dus voor. x-maten in het stelsel van het gebouw, u-maten uit het hart van de as, z idem (dorpel 0,75).
 # De maten zijn op GN8178 (1940) gelezen met de camera van [[standpunt]] GN8178, op 0,02 m, en hangen in de hoogte aan de speklagen en
 # de dorpel.
 [bouwdeel.kapsalon]
@@ -1018,7 +1018,7 @@ bron = "GN8178, GN8177, F33007, F33035, GN285; HUA 959-3205"
 betrouwbaarheid = "B"
 assen = [8, 9]
 # Kleuren: alle foto's zijn zwart-wit. Vitrage zo licht als het kozijn op GN8178 (B); de donkere streep van de paal is rood (C).
-kleuren = { vitrage = [0.62, 0.60, 0.54], rood = [0.33, 0.025, 0.02] }
+kleuren = { vitrage = [0.50, 0.48, 0.42], rood = [0.33, 0.025, 0.02] }
 
 # Wat op de foto anders is dan op 959-3205; de rest van de maten komt uit [venstertype.*].
 [bouwdeel.kapsalon.openingen]
@@ -1036,6 +1036,7 @@ tekst = ["COIF", "FEUR"]
 letters_m = [2.8, 3.055]
 letters_u_m = [[-0.54, -0.065], [0.06, 0.62]]
 streek_m = 0.05
+letter_rond = 0.36
 
 # Vitrage in het bovenlicht en in de buitenste ruiten van de deur; de opening heeft ronde bovenhoeken (GN8178, GN8177). A, de straal B.
 [bouwdeel.kapsalon.deur]
@@ -1064,7 +1065,7 @@ strepen_m = [1.67, 2.81, 0.053, 0.31]
 beugels_m = [2.885, 1.565]
 
 # Eén scherm over beide assen, uit een platte kast op de lisenen onder de boogvelden. De kast: GN8178 en GN285, A. Het doek: F33007 en
-# F33035 samen (van rechts en van links), op 0,1 m, B. stand: "open" (F33007, F33035) of "op" (GN8178, GN285).
+# F33035 samen (van rechts en van links), op 0,1 m, B. banen en zak_m (doorzakken tussen de naden): C. stand: "open" (F33007, F33035) of "op" (GN8178, GN285).
 [bouwdeel.kapsalon.scherm]
 stand = "open"
 kast_u_m = [-21.14, -15.87]
@@ -1076,10 +1077,13 @@ uit_m = 1.4
 knik_m = 3.62
 zoom_m = 3.0
 arm_m = 3.3
+banen = 6
+zak_m = 0.009
 tekst = "COIFFEUR"
 letters_m = [3.17, 3.6]
-letters_u_m = [-20.82, -16.42]
-streek_m = 0.085
+letters_u_m = [-20.85, -16.42]
+streek_m = 0.07
+letter_rond = 0.2
 
 [[bouwdeel]]
 naam = "rechtervleugel"
@@ -7568,7 +7572,7 @@ ijkpunten = [
 
 [[standpunt]]
 naam = "GN8178"
-opmerking = "Platencamera op het plein, 1940. Met alleen positie, richting en brandpunt blijft een rest van 14 px over (zo'n 0,2 m) die met de hoogte oploopt: op deze foto is de voorgevel ongeveer 5% lager ten opzichte van zijn breedte dan in het model. De ronde klok is op de foto wel rond (hoogte/breedte 1,005), dus het papier is niet gekrompen. `hoogteschaal` vangt dat verschil hier op; de oorzaak is nog niet gevonden. Daarmee blijft 4 px over (mediaan 2 px, 0,03 m). Hoogten van de kapsalon zijn daarom gemeten tussen de speklagen en de dorpel, niet uit de camera."
+opmerking = "Platencamera op het plein, 1940. Met alleen positie, richting en brandpunt blijft een rest van 14 px over (zo'n 0,2 m) die met de hoogte oploopt: op deze foto is de voorgevel ongeveer 5% lager ten opzichte van zijn breedte dan in het model. De ronde klok is op de foto wel rond (hoogte/breedte 1,005), dus het papier is niet gekrompen, en blad 959-3205 heeft dezelfde verhouding als het model. `hoogteschaal` vangt dat verschil hier op; de oorzaak is nog niet gevonden. Daarmee blijft 4 px over (mediaan 2 px, 0,03 m). Hoogten van de kapsalon zijn daarom gemeten tussen de speklagen en de dorpel, niet uit de camera."
 foto = "GN8178"
 beeld_px = [3993, 2671]
 positie_m = [-6.94, -55.96, 1.69]

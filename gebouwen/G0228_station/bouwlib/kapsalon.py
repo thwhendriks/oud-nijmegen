@@ -1,8 +1,8 @@
 """A5.4. De kapsalon in de linkervleugel, achter as 8 (venster) en as 9 (deur): letters op het raam, vitrage, kapperspaal, breed
 zonnescherm en stoep.
 
-De tekening uit 1892 (959-3205) heeft hier een gewoon venster en een deur van de damessalon. De inrichting als kapsalon is van later;
-de maten komen daarom van de foto's GN8178, GN8177 (1940) en F33007 (jaren dertig). Ze staan in gebouw.toml onder
+De tekening uit 1892 (959-3205) heeft hier een gewoon venster en een deur. De inrichting als kapsalon is van later;
+de maten komen daarom van de foto's GN8178, GN8177 (1940), F33007 en F33035 (archief: 1930). Ze staan in gebouw.toml onder
 [bouwdeel.kapsalon] bij de linkervleugel. Dat blok vervangt ook de maten van het venster en de deur die op de foto anders zijn dan op
 de tekening: zie maten().
 
@@ -10,6 +10,7 @@ u loopt langs de gevel (u = x), z is de hoogte, d de afstand voor het vlak van h
 veld 0,12 m daarachter, in het vlak van de vensters.
 """
 import math
+import random
 
 from .geo import fijn
 
@@ -22,8 +23,8 @@ def _stoffen(k):
     import bpy
     from .materialen import effen
     if VITRAGE not in bpy.data.materials:
-        effen(VITRAGE, (*k["vitrage"], 1), 0.85, vuil=0.1)
-        effen(ROOD, (*k["rood"], 1), 0.35, vuil=0.15)
+        for m in (effen(VITRAGE, (*k["vitrage"], 1), 0.85, vuil=0.1), effen(ROOD, (*k["rood"], 1), 0.35, vuil=0.15)):
+            m["zonder_tegel"] = True                    # in de kijker geen eigen textuur: dat spaart geheugen op de telefoon
 
 
 def maten(w, k, t):
@@ -70,9 +71,9 @@ BREED = {"C": 0.8, "O": 0.85, "F": 0.7, "E": 0.72, "U": 0.8, "R": 0.85}       # 
 TUSSEN = 0.2
 
 
-def _letter(ch, b, h, s, n):
-    """Veelhoeken van een schreefloze letter van b bij h met streekdikte s; n = stukken per ronde hoek. De stukken raken elkaar, maar
-    liggen niet over elkaar."""
+def _letter(ch, b, h, s, n, rond):
+    """Veelhoeken van een schreefloze letter van b bij h met streekdikte s; n = stukken per ronde hoek, rond = straal van die
+    hoek als deel van de kleinste maat. De stukken raken elkaar, maar liggen niet over elkaar."""
     def blok(x0, x1, y0, y1):
         return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
@@ -85,7 +86,7 @@ def _letter(ch, b, h, s, n):
         return [((cx + r * math.cos(a), cy + r * math.sin(a)), (cx + ri * math.cos(a), cy + ri * math.sin(a)))
                 for a in (math.radians(van + (tot - van) * i / n) for i in range(n + 1))]
 
-    r = min(max(0.36 * min(b, h), 1.15 * s), 0.48 * b)
+    r = min(max(rond * min(b, h), 1.15 * s), 0.48 * b)
     lb, rb, lo, ro = (lambda v, t: hoek(r, h - r, r, v, t)), (lambda v, t: hoek(b - r, h - r, r, v, t)), \
         (lambda v, t: hoek(r, r, r, v, t)), (lambda v, t: hoek(b - r, r, r, v, t))
     if ch == "I":
@@ -110,7 +111,7 @@ def _letter(ch, b, h, s, n):
     raise ValueError(f"geen vorm voor de letter {ch}")
 
 
-def woord(B, st, mat, tekst, u0, u1, z0, h, s, d):
+def woord(B, st, mat, tekst, u0, u1, z0, h, s, d, rond):
     """Tekst van u0 tot u1, met de voet op z0."""
     n = 5 if fijn(B) else 2
     vast = s * tekst.count("I")
@@ -118,7 +119,7 @@ def woord(B, st, mat, tekst, u0, u1, z0, h, s, d):
     u = u0
     for ch in tekst:
         b = s if ch == "I" else BREED[ch] * maat
-        for poly in _letter(ch, b, h, s, n):
+        for poly in _letter(ch, b, h, s, n, rond):
             _plat(B, st, mat, [(u + x, z0 + y) for x, y in poly], d)
         u += b + TUSSEN * maat
 
@@ -130,10 +131,17 @@ def _gordijn(B, st, u0, u1, z0, z1, d, plooi):
     if not fijn(B):
         _rechthoek(B, st, VITRAGE, u0, u1, z0, z1, d)
         return
-    n = max(8, round((u1 - u0) / plooi) * 6)
-    rij = [(u0 + (u1 - u0) * i / n, d + 0.006 * (1 + math.sin(2 * math.pi * i / 6 + 0.9 * math.sin(i / 7)))) for i in range(n + 1)]
-    for (ua, da), (ub, db) in zip(rij, rij[1:]):
-        B.vlak(VITRAGE, [st.p(ua, z0, da), st.p(ub, z0, db), st.p(ub, z1, db), st.p(ua, z1, da)])
+    los = random.Random(round(1000 * (u0 + z0)))         # elke baan valt anders, maar bij elke bouw hetzelfde
+    rij, u = [(0.0, 0.0)], 0.0
+    while u < u1 - u0:
+        breed, diep = plooi * los.uniform(0.5, 1.6), los.uniform(0.003, 0.014)
+        rij += [(u + breed * k / 6, diep * (0.5 - 0.5 * math.cos(math.pi * k / 3))) for k in range(1, 7)]
+        u += breed
+    f = (u1 - u0) / u
+    onder = [(u0 + f * x + 0.006 * math.sin(math.pi * f * x / (u1 - u0)) * math.sin(23 * x), d + 1.15 * y) for x, y in rij]
+    boven = [(u0 + f * x, d + 0.8 * y) for x, y in rij]
+    for (ua, da), (ub, db), (uc, dc), (ud, dd) in zip(onder, onder[1:], boven[1:], boven):
+        B.vlak(VITRAGE, [st.p(ua, z0, da), st.p(ub, z0, db), st.p(uc, z1, dc), st.p(ud, z1, dd)])
 
 
 def _raam(B, veld, uc, t, m):
@@ -154,7 +162,7 @@ def _raam(B, veld, uc, t, m):
         _rechthoek(B, veld, KOZIJN, uc - g, uc + g, r0, r1, -t["kozijn_diep_m"] + 0.004)
     z0, z1 = m["letters_m"]
     for tekst, (p, q) in zip(m["tekst"], m["letters_u_m"]):
-        woord(B, veld, WIT, tekst, uc + p, uc + q, z0, z1 - z0, m["streek_m"], d)
+        woord(B, veld, WIT, tekst, uc + p, uc + q, z0, z1 - z0, m["streek_m"], d, m["letter_rond"])
 
 
 def _deur(B, veld, uc, t, m):
@@ -189,11 +197,11 @@ def _stoep(B, veld, uc, m):
 
 def _paal(B, st, m):
     """Kapperspaal: bol, hals, effen stuk, ringen en een deel met schuine strepen, aan twee beugels voor de liseen."""
-    n = 24 if fijn(B) else 8
+    n = 40 if fijn(B) else 8
     c = st.p(m["x_m"], 0, m["voor_m"])
     x, y = c.x, c.y
     z, r = m["bol_m"]
-    lagen = 10 if fijn(B) else 4
+    lagen = 20 if fijn(B) else 4
     hoek = [math.pi * i / lagen - math.pi / 2 for i in range(lagen + 1)]
     for a, b in zip(hoek, hoek[1:]):
         ra, rb = r * math.cos(a), r * math.cos(b)
@@ -233,14 +241,20 @@ def _scherm(B, st, m, stand):
     if stand == "op":
         B.sdoos(st, DOEK, L, R, z0 - m["lijst_m"], z0, uit - 0.055, uit - 0.02, rug=True)       # de voorlijst hangt net onder de kast
         return
-    d0, n = uit * 0.5, 10 if vol else 4
+    d0, n = uit * 0.5, 28 if vol else 4
     hoog, diep = z0 - m["knik_m"], m["uit_m"] - d0
     prof = [(z0 - hoog * (1 - math.cos(math.pi / 2 * i / n)), d0 + diep * math.sin(math.pi / 2 * i / n)) for i in range(n + 1)]
     prof.append((m["zoom_m"], m["uit_m"]))
-    for (za, da), (zb, db) in zip(prof, prof[1:]):      # bovenkant, en de onderkant die je vanaf de stoep ziet
-        q = [st.p(L, zb, db), st.p(R, zb, db), st.p(R, za, da), st.p(L, za, da)]
-        B.vlak(DOEK, q)
-        B.vlak(DOEK, [p - st.n * 0.004 for p in reversed(q)])
+    # het doek is van banen genaaid: tussen de naden zakt het in het volle model een paar millimeter door
+    kol = 8 * m["banen"] if vol else 1
+    zak = [m["zak_m"] * min(1.0, 3 * k / n, 0.3 + 3 * (len(prof) - 1 - k) / n) for k in range(len(prof))]
+    u = [L + (R - L) * i / kol for i in range(kol + 1)]
+    golf = [math.sin(math.pi * (i % 8) / 8) if vol else 0.0 for i in range(kol + 1)]
+    for k, ((za, da), (zb, db)) in enumerate(zip(prof, prof[1:])):
+        for i in range(kol):
+            B.vlak(DOEK, [st.p(u[i], zb, db - zak[k + 1] * golf[i]), st.p(u[i + 1], zb, db - zak[k + 1] * golf[i + 1]),
+                          st.p(u[i + 1], za, da - zak[k] * golf[i + 1]), st.p(u[i], za, da - zak[k] * golf[i])])
+        B.vlak(DOEK, [p - st.n * (0.014 if vol else 0.004) for p in (st.p(L, za, da), st.p(R, za, da), st.p(R, zb, db), st.p(L, zb, db))])
     for u, s in ((L, -1), (R, 1)):                      # de wangen
         w = [st.p(u, z, d) for z, d in prof] + [st.p(u, m["knik_m"], 0.0), st.p(u, z0, 0.0)]
         B.vlak(DOEK, w[::-1] if s < 0 else w)
@@ -248,7 +262,7 @@ def _scherm(B, st, m, stand):
         B.staaf(IJZER, st.p(u, m["zoom_m"] + 0.02, m["uit_m"] - 0.015), st.p(u, m["arm_m"], 0.0), 0.014, 6 if vol else 3)
     B.staaf(IJZER, st.p(L, m["zoom_m"] + 0.02, m["uit_m"] - 0.02), st.p(R, m["zoom_m"] + 0.02, m["uit_m"] - 0.02), 0.014, 6 if vol else 3)
     (a, b), (p, q) = m["letters_m"], m["letters_u_m"]
-    woord(B, st, DONKER, m["tekst"], p, q, a, b - a, m["streek_m"], m["uit_m"] + (0.003 if vol else 0.008))
+    woord(B, st, DONKER, m["tekst"], p, q, a, b - a, m["streek_m"], m["uit_m"] + (0.003 if vol else 0.008), m["letter_rond"])
 
 
 def bouw(B, st, veld, w):

@@ -65,6 +65,7 @@ Zie [F1](../../F_terugkerend/F1_venster_vleugel_paviljoen.md) (WA7, zonnescherme
 | A5.1 | Vensters en deur | [dossier](A5.1_vensters.md) | wijkt af → F1 |
 | A5.2 | Vleugelrisaliet met topgeveltje | [dossier](A5.2_vleugelrisaliet.md) | wijkt af (getrapt) → F5 |
 | A5.3 | Dak | [dossier](A5.3_dak.md) | kleine afwijkingen; dakkapellen aan het perron ontbreken |
+| A5.4 | Kapsalon (as 8 en 9) | [dossier](A5.4_kapsalon.md) | gebouwd naar GN8178, F33007 en F33035 (#196) |
 
 ## Open vragen
 
