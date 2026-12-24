@@ -3908,15 +3908,22 @@ De nissen om de hoge vensters aan het plein en het perron waren kaal. Op F65733 
 | Rand om elk licht | één schuine kant | profiel: sponning, vlak, schuine kant naar het glas | F65733 |
 | Vensterbank | vlakke borstwering | schuin, met twee rijen van tien donkere tegeltjes | F65733, 959-3211 |
 | Roeden | alleen de zware | halverwege steeds een dunne | F65733 |
+| Middenstijl | 0,14 m | 0,20 m van glas tot glas | F65733, F33161 |
+| Nis naast de klok | boog 0,15 m te laag aangezet, banden 0,20 tot 0,45 m te hoog | boog met een cirkel gemeten; banden gelijk met de zijmuur van het risaliet, ook op de penanten naast de klok; band boven de nis | F65729, F33161 |
 | Banden op de pleinwand | 0,14 tot 0,30 m hoger dan de steenlagen in de bundels | op dezelfde hoogte, met een band boven de nis; ze lopen de nis in | F65733 |
 
-**Toets.** Venster, nis en banden naast F65733, F65730, F65729 en F33161 gelegd. De vier banden liggen binnen 2 cm op F65733. De boog van de lichten en de
+**Toets.** Venster, nis en banden naast F65733, F65730, F65729 en F33161 gelegd. De vier banden liggen binnen 2 cm op F65733. F65729 geeft voor de roeden van een ander venster dezelfde
+hoogten als F65733 (9,58 en 8,88 tegen 9,60 en 8,89 m): twee foto's bevestigen elkaar. De boog van de lichten en de
 plaats van de blokken ten opzichte van het glas kloppen. Geen nieuwe samenvallende vlakken in de hal.
 
 **Wat nog afwijkt**
-- Het hele venster staat 0,2 tot 0,35 m hoger dan op de foto's, omdat het vastzit aan de gevel. Dat hangt af van het onderzoek naar de hoofdmaten. De
-  maten van de nis staan ten opzichte van de kruin van het gevelraam en schuiven vanzelf mee.
-- Daardoor blijft er aan het plein 0,33 m ruimte tussen de onderste blokken en de band waar ze op de foto op staan.
+- Het hele venster staat 0,2 tot 0,35 m hoger dan op de foto's, omdat het vastzit aan de gevel. De gevel wordt in een eigen taak verlaagd (goot 12,65 m,
+  beslispunt 0.1.9). Roeden en voet komen nu rechtstreeks uit `gebouw.toml` (`gevelmaten`), en de nis staat ten opzichte van de kruin van het gevelraam:
+  die schuiven dan vanzelf mee. `raam_m`, `deur_m`, `koppen_m` en de hoogten van het klokvenster zijn vaste getallen en moeten met de hand mee.
+- Doorgerekend met die goot en een vloer op 0,64 m (#206): zakt de hele hal met de vloer mee, dan komen de roeden binnen 0,04 m van F65733. Blijven de wanden
+  staan, dan komen ze 0,10 tot 0,14 m te laag. Zwakke toets: 1% in de hoogte van de hal is 0,08 m.
+- Zolang het venster te hoog staat, blijft er aan het plein 0,33 m ruimte tussen de onderste blokken en de band waar ze op de foto op staan.
+- De middenstijl is anders gebouwd dan getekend: 0,20 m op twee foto's en twee vensters, 0,15 tot 0,185 m op 959-3205 en 959-3211. De opening blijft 1,60 m aan het plein, een licht wordt 0,70 m breed. De foto is gevolgd; aan de gevelkant stond hij al op 0,20 m.
 - De boog aan het perron is gemeten op een foto die er schuin langs kijkt (C). De vensterbank aan het perron en in het risaliet is overgenomen van het plein (C).
 
 **Gevonden.** De nis met het wapen in de zijwand van het risaliet (B1.11) heeft op F65729 dezelfde blokken: ze lopen daar de nis in, en er loopt een

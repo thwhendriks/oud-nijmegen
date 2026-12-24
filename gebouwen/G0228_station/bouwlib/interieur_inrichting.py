@@ -1005,6 +1005,15 @@ def nisrand(m, soort):
     return m["hoog_rand_m"] if soort == "hoog" else [[n, 0], [n, m["sprong_m"]]]
 
 
+def gevelmaten(p, wand):
+    """Zware roeden (boven de vloer) en voet van de hoge vensters. Ze volgen de gevel in gebouw.toml, want het is hetzelfde venster."""
+    plein, risaliet = p.m["raam_roeden_m"], p.r["raam_roeden_m"]
+    if wand == "perron":        # niet te zien: de roeden van het plein, en daarboven die van het risaliet
+        return {"hoge_roeden_m": [h-p.z for h in (*plein[1:], risaliet[-1], 2*risaliet[-1]-risaliet[-2])]}
+    deel = p.r if wand == "risaliet" else p.m
+    return {"hoge_roeden_m": [h-p.z for h in deel["raam_roeden_m"]], "hoog_afzaat_m": deel["raam_afzaat_m"]}
+
+
 def hoogmaten(m, x):
     """De maten van een hoog venster. Aan het perron zijn de vensters in de middenbeuk hoger dan die in de zijbeuken."""
     return {**m, **m["hoog_midden"]} if "hoog_midden" in m and abs(x) < 4.5 else m
@@ -1232,7 +1241,7 @@ def nissen(B, st, lengte, vloer, dek, gaten, m, grenzen):
     return [o[:6] for o in uit]
 
 
-def raamwerk(B, st, l, r, n, voet, boog, d, voor, koppen, m, kant, stap, voetje=None, dorpel=None):
+def raamwerk(B, st, l, r, n, voet, boog, d, voor, koppen, m, kant, stap, voetje=None, dorpel=None, stijl=None):
     """Stenen plaat in de nis, met per licht een opening met een geprofileerde kant en een eigen boogje.
 
     n = plaat naast het glas, voor en d = diepte van plaat en glas, boog = geboorte en kruin van
@@ -1240,12 +1249,12 @@ def raamwerk(B, st, l, r, n, voet, boog, d, voor, koppen, m, kant, stap, voetje=
     kant = de kant om het licht, van de plaat naar het glas: [ruimte naast het glas, diepte achter de plaat]; de laatste stap eindigt op het glas.
     Met een voetje eindigt die kant boven de dorpel op een blokje (F33161, F65729, F65733): hoogte van het blokje, en waar de kant vol is.
     stap = afstand van de roeden, of de hoogten van de zware; dan zit er halverwege steeds een dunne tussen.
-    dorpel = het metselwerk onder het glas van een hoog venster, zie tegeldorpel.
+    dorpel = het metselwerk onder het glas van een hoog venster, zie tegeldorpel. stijl = breedte tussen twee lichten, van glas tot glas.
     """
     onder = voet
     if dorpel:
         voet += dorpel["voet"]
-    stijl, aantal = m["stijl_m"], len(koppen)
+    stijl, aantal = stijl or m["stijl_m"], len(koppen)
     breed = (r-l-(aantal-1)*stijl)/aantal
     vakken = [(l+i*(breed+stijl), l+i*(breed+stijl)+breed) for i in range(aantal)]
     if isinstance(boog, tuple):
@@ -1582,7 +1591,8 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
                 strip("eiken", l-n, r+n, z+kroonlijst-.05, z+kroonlijst+.004, voor+.02, d, blad)
             raamwerk(B, st, l, r, ruim, z+kroonlijst, (aanzet, top), d, voor, koppen, m, laagkant, .39, voetje)
         else:
-            raamwerk(B, st, l, r, ruim, voet, (aanzet, top), d, voor, koppen, m, m["hoog_kant_m"], [z+h for h in m["hoge_roeden_m"]], m["hoog_voetje_m"], m["hoog_dorpel_m"])
+            raamwerk(B, st, l, r, ruim, voet, (aanzet, top), d, voor, koppen, m, m["hoog_kant_m"], [z+h for h in m["hoge_roeden_m"]],
+                     m["hoog_voetje_m"], m["hoog_dorpel_m"], m["hoog_stijl_m"])
 
     def dammen(rij, soort):
         """De wand tussen de openingen: begin, eind en of daar een opening begint."""
@@ -1631,6 +1641,12 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
                     q = x-s*(randen[0][0]-k+.006)
                     B.vlak("steen", [st.p(q, z+a, -diep), st.p(p, z+a, y), st.p(p, z+b, y), st.p(q, z+b, -diep)][::s])
                     p, y = q, -diep
+    if "kroonband_m" in m:
+        # De band boven de nissen, tot de blokken om de klok (F33161).
+        a, b = (kruin+h for h in m["kroonband_m"])
+        vrij = [(l-randen[0][0]-m["klok"]["blok_m"], r+randen[0][0]+m["klok"]["blok_m"]) for l, r, _, _, soort, _ in hoog if soort == "klok"]
+        for u, v in zip([0, *(r for _, r in vrij)], [*(l for l, _ in vrij), lengte]):
+            B.vlak("steen", [st.p(u, a, .006), st.p(v, a, .006), st.p(v, b, .006), st.p(u, b, .006)])
     lijstje, vlak = z+tegel-m["lijst_m"], m["lijstvlak_m"]
     for u, v, links, rechts in laagste:
         omloop("voet", u, v, links, rechts, z, z+plint-kop, uit)

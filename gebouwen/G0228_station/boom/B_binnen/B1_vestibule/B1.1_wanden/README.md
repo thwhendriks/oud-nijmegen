@@ -52,6 +52,9 @@ in `interieur.toml` [wandpijlers] en [wandpijlers.verantwoording].
 | Hoek van de hoge nis | 0,204 m naast het glas, smalle schuine kant van 0,013 m; blad 0,24 m | F65733, 959-3211 | B |
 | Boog van de hoge nis, plein | geboorte 9,92, kruin 10,35, straal 1,38 m (hoogten zoals de foto ze geeft) | F65733 | B |
 | Boog van de hoge nis, perron | zijbeuk ca. 10,17 tot 10,55; middenbeuk ca. 10,97 tot 11,35 (foto) | F65730 | C |
+| Nis naast de klok (risaliet) | geboorte 10,91, kruin 11,41, straal 1,585 m (foto); banden op 7,02; 7,95; 8,85; 9,68 en 10,52, gelijk met de zijmuur | F65729 | A |
+| Band boven die nis | onderkant 0,55 m boven de kruin van de nis, 0,21 m hoog | F33161 | B |
+| Middenstijl van een hoog venster | 0,20 m van glas tot glas, gelijk aan de gevelkant. Anders gebouwd dan getekend: de bladen geven 0,15 tot 0,185 m | F65733, F33161, 959-3205, 959-3211 | A |
 | Boven de hoge vensters | lichte boog met vijf donkere blokken van 0,35 m, die de nis in lopen; dunne voeg 0,305 m om de boog | F65733, F65730, F65729 | B |
 | Profiel om een hoog licht | sponning 0,01 bij 0,04 m, vlak 0,04 m, schuine kant naar het glas; voetje 0,14-0,21 m boven de dorpel | F65733, F65730 | B |
 | Vensterbank van de hoge vensters | schuin, met twee rijen van tien donkere tegeltjes; daaronder 0,14 m vlak pleister tot de voet van de stijl | F65733, 959-3211 | B |
@@ -124,9 +127,30 @@ in plaats van vanaf het wandvlak.
   0,10 m te hoog, de console 0,14 m, en leek de voorboog op die van het plein.
 - **Hoge vensters (issue 205).** Alles om het venster is gemeten op F65733 (plein) en F65730 (perron). De vensters staan in de gevel vast, en
   die is ten opzichte van de hal 3 tot 4 procent hoger dan op de foto's. Daarom liggen boog, blokken en lichten vast tegen de kruin van het
-  gevelraam en schuiven ze mee als de hoofdmaten veranderen. De banden horen bij de wand en volgen de foto. Tot dat is opgelost staat het venster
+  gevelraam, en komen roeden en voet rechtstreeks uit `gebouw.toml` (functie `gevelmaten`). Ze schuiven mee als de hoofdmaten veranderen. De banden horen bij de wand en volgen de foto. Tot de gevel is verlaagd staat het venster
   0,2 tot 0,35 m hoger dan op de foto, en houden de onderste twee blokken aan het plein 0,33 m afstand tot de vierde band, waar ze op de foto op
   staan.
+- **Mee te nemen in de ronde met de hoofdmaten.** In `interieur.toml`, onder `[wandpijlers]` tenzij anders genoemd; hoogten boven de vloer:
+
+  | Wat | Bij een lagere gevel |
+  |---|---|
+  | roeden, voet, nis, boogblokken, lichten en band boven de hoge vensters | schuiven vanzelf mee |
+  | `raam_m`, `deur_m` en `koppen_m` (plein, risaliet en perron); `koppen_m` en `driehoek_m` in `klok` | met de hand verlagen: dit zijn vaste getallen |
+  | `banden_m`, `hoge_banden_m` en `banden_m` in `[schilderingen.wang]` | blijven staan: gemeten op foto's, ze horen bij de hal |
+
+- **Roeden en banden liggen op de foto bijna gelijk.** Op F65733 liggen de zware roeden op 7,14, 8,015, 8,89 en 9,60 m, en het hart van de banden op dezelfde
+  wand (plein) op 7,05, 7,96, 8,865 en 9,63 m. De twee lopen dus niet precies gelijk: het verschil gaat van 9 cm onderaan naar -3 cm bovenaan. Aan het perron
+  liggen de vier banden 3 tot 7 cm hoger dan aan het plein.
+- **Wat de gekozen hoogten hier doen** (goot 12,65 m, beslispunt 0.1.9; vloer 0,64 m, issue 206). Berekend met de vier zware roeden op F65733, niet gebouwd:
+
+  | Stand | Roeden ten opzichte van de foto |
+  |---|---|
+  | nu | 0,22 tot 0,31 m te hoog |
+  | gevel lager, wanden van de hal blijven op hun plek | 0,10 tot 0,14 m te laag |
+  | gevel lager, de hele hal zakt met de vloer 0,11 m mee | van 0,03 m te laag tot 0,01 m te hoog |
+
+  Dat past dus alleen als banden, zuilen en gaanderij meezakken met de vloer. Het is een zwakke toets: is de hal 1% hoger dan nu in het model, dan verschuift de
+  uitkomst 0,08 m.
 - Op F65733 ligt onder het venster een donkere strook van 1,7 m op de vloer tegen de wand. Hij steekt over de vloerrand en stopt midden onder de nis:
   een losse plank uit de bouwtijd. Hij is niet gemodelleerd.
 - De neggen lopen scheef naar het buitenglas, omdat de gebouwde gevel (A1.3) tot 0,3 m naast de plattegrond

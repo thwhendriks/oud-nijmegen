@@ -218,7 +218,8 @@ def dozen(B, schil, p):
                 if naam == "hal" and dy == 0:
                     # De lange wanden: het wandvlak van 959-3210, met wandpijlers en nissen. Het risaliet heeft eigen openingen.
                     nissen = p.data["wandpijlers"]
-                    nissen = {**nissen, **nissen["perron" if achter else "risaliet" if deel == r else "plein"]}
+                    zijde = "perron" if achter else "risaliet" if deel == r else "plein"
+                    nissen = {**nissen, **nissen[zijde], **interieur_inrichting.gevelmaten(p, zijde)}
                     st = geo.Stelsel(st.p(0, 0, nissen["vlak_m"]), st.n)
                     if not achter:
                         # De pleindeuren horen bij de gevel: het vlak van de lichten daar, en het einde van de stenen drempel.
