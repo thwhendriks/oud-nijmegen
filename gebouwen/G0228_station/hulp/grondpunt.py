@@ -10,6 +10,8 @@ import sys
 import tomllib
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HIER)
+from bouwlib.schaal import schaal  # noqa: E402
 
 
 def straal(sp, px, py):
@@ -28,7 +30,7 @@ def straal(sp, px, py):
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     with open(os.path.join(HIER, "gebouw.toml"), "rb") as fh:
-        g = tomllib.load(fh)
+        g = schaal(tomllib.load(fh))
     sp = next(s for s in g["standpunt"] if s["naam"] == args[0])
     c = sp["positie_m"]
     for a in args[1:]:

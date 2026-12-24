@@ -26,6 +26,11 @@ def lees(pad=None):
     return regels
 
 
+def gevelfactor():
+    """Factor van 959-3205, voor hoogten die als vaste getallen in de code van een onderdeel staan."""
+    return lees()["blad"]["HUA 959-3205"]["hoogte"]
+
+
 def controleer_regels(s):
     for i, r in enumerate(s["regel"], 1):
         naam = f"regel {i} ({', '.join(r['deel'])}: {r['sleutels'][0]} ...)"
@@ -135,6 +140,41 @@ def schaal(g, s=None):
         x[int(pad[-1]) if isinstance(x, list) else pad[-1]] = n
     g[MERK] = True
     return g
+
+
+def hal(data, s, y_gevel):
+    """Zet de plaatsen tussen plein en perron in interieur.toml (data) om naar de gebouwde hal. Geeft de nieuwe hallijnen (plein, perron).
+
+    Een sleutel uit schaal.toml [hal] die niet bestaat, of een getal dat twee keer aan de beurt komt, is een fout."""
+    h = s["hal"]
+    f, (oud, nieuw_) = s["blad"][h["blad"]]["diepte"], h["perronvlak_m"]
+    d0, a0 = h["hallijn_m"]
+    wand = data["wandpijlers"]
+
+    def y(v):
+        return nieuw_ - (oud - v) * f
+    d1, a1 = y(d0 + wand["plein"]["vlak_m"]) - wand["plein"]["vlak_m"], nieuw_ + wand["perron"]["vlak_m"]
+    if not y_gevel < d1 < a1 < s["vast_y_m"]:
+        raise Schaalfout(f"de hal ({d1:.2f} tot {a1:.2f}) past niet tussen de gevels ({y_gevel:.2f} en {s['vast_y_m']:.2f})")
+    soorten = {"plaats": y, "tegengesteld": lambda v: -y(-v), "lengte": lambda v: v * f, "vanaf_plein": lambda v: y(d0 + v) - d1,
+               "voor_plein": lambda v: d1 - y(d0 - v), "vanaf_perron": lambda v: a1 - y(a0 - v)}
+    maten, klaar = list(bladeren(data)), set()
+    for soort, reken in soorten.items():
+        for patroon in h[soort]:
+            raak = [(pad, w) for pad, w in maten if past(patroon, pad)]
+            if not raak:
+                raise Schaalfout(f"[hal] {patroon} staat niet in interieur.toml")
+            for pad, w in raak:
+                if pad in klaar:
+                    raise Schaalfout(f"[hal] {'.'.join(pad)} wordt twee keer omgerekend")
+                klaar.add(pad)
+                x = data
+                for k in pad[:-1]:
+                    x = x[int(k)] if isinstance(x, list) else x[k]
+                x[int(pad[-1]) if isinstance(x, list) else pad[-1]] = round(reken(w), 4)
+    m = data["lampen"]      # de lamp hangt aan de middenboog: die is nu iets smaller
+    m["boogstraal_m"] = round(data["zuilen"]["hart_y_m"] / 2 - data["bogen"]["aanzet_m"], 4)
+    return round(d1, 4), round(a1, 4)
 
 
 def getal(x):

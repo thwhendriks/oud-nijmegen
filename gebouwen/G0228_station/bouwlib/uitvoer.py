@@ -433,7 +433,8 @@ def _halgrens(g):
     """De ruimte van de hal in het model: (x0, x1, y0, y1, z1). Ruiten daarbinnen kijken op de hal uit."""
     delen = {d["naam"]: d for d in g["bouwdeel"]}
     m, r = delen["middenbouw"], delen["middenrisaliet"]
-    return (m["x_links_m"] - 0.3, m["x_rechts_m"] + 0.3, -r["voorsprong_m"] - 0.4, m["diepte_m"] + r["achter"]["voorsprong_m"] + 0.4, m["hoogte_goot_m"])
+    y0 = m["y_voorgevel_m"]
+    return (m["x_links_m"] - 0.3, m["x_rechts_m"] + 0.3, y0 - r["voorsprong_m"] - 0.4, y0 + m["diepte_m"] + r["achter"]["voorsprong_m"] + 0.4, m["hoogte_goot_m"])
 
 
 def _alleen_grote_delen(me, min_opp):

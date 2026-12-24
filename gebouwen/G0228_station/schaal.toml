@@ -48,6 +48,34 @@ hoort_bij = "maten die rechtstreeks zijn afgelezen met 118 px/m (118 / 121), nie
 diepte = 0.975
 hoort_bij = "als 3210"
 
+# ---------------------------------------------------------------- de hal (interieur.toml), alle plaatsen tussen plein en perron
+# De hal staat op 3210 en 3211. y wordt gerekend vanaf het wandvlak aan het perron: op het blad y 14,91, gebouwd y 14,97 (perrongevel 15,5 min
+# een wand van 0,53 m). Hoogten boven de vloer en breedten blijven; die zijn op de foto's en op de plattegrond gemeten.
+[hal]
+blad = "HUA 959-3210"
+perronvlak_m = [14.91, 14.97]
+# de hallijnen waarvan sommige maten in interieur.toml zijn afgelezen: plein en perron, op het blad
+hallijn_m = [0.64, 14.86]
+# dikte van de voorwand van het risaliet: 73,6 px op 3210 en 74,3 px op 3211, met de rek eruit (0.1.9). B.
+risalietwand_m = 0.61
+# plaats: y in het model. tegengesteld: hetzelfde, opgeschreven zonder minteken. lengte: afstand of breedte tussen plein en perron
+plaats = ["camera.*.diepte_m", "gewelf.ingang_y_m", "gewelf.zij_plein_y_m", "gewelf.camera_*.y_m", "bogen.wang_boog_m",
+  "kopwanden.hoekliseen_m", "kopwanden.hoekconsole_m", "kopwanden.nissen_m.*.0", "kopwanden.deuren.noord.*.0",
+  "gaanderij.plein.rand_m", "gaanderij.plein.hart_m", "gaanderij.plein.muurpijler_m", "gaanderij.perron.rand_m", "gaanderij.perron.hart_m", "gaanderij.perron.muurpijler_m",
+  "gaanderij.perron.doorgang_m", "gaanderij.midden.rand_m", "gaanderij.midden.hart_m", "gaanderij.midden.muurpijler_m",
+  "gaanderij.midden_perron.rand_m", "gaanderij.midden_perron.hart_m", "gaanderij.midden_perron.muurpijler_m", "gaanderij.vakken.openingen_m",
+  "tegels.vloer.zij_rij_m.*.0", "tegels.vloer.zij_rij_m.*.1", "tegels.vloer.midden_rij_m.*.0", "tegels.vloer.midden_rij_m.*.1", "tegels.vloer.baan_rij_m.*.0", "tegels.vloer.baan_rij_m.*.1",
+  "tegels.vloer.zuilvoet_m", "tegels.vloer.bies_voeg_m", "tegels.vloer.dwarsband_m", "tegels.vloer.rand_m", "tegels.vloer.portaal_rij_m.*.0", "tegels.vloer.portaal_rij_m.*.1",
+  "tegels.vloer.portaal_zij_m", "tegels.vloer.portaalstrook_tot_m", "borden.zuid.*.1", "borden.zuid.*.2", "borden.noord.*.1", "borden.noord.*.2",
+  "borden.opschrift.noord.*.1", "borden.opschrift.noord.*.2", "borden.vrijstaand.bord.*.palen_m.*.1",
+  "schilderingen.wang.opening_m", "schilderingen.wang.rug_m", "schilderingen.wang.eind_m", "schilderingen.wang.beeld_m.0"]
+tegengesteld = ["bogen.wang_m"]
+lengte = ["zuilen.hart_y_m", "zuilen.muurstuk_nek_m.1", "kopwanden.liseen_m", "kopwanden.nissen_m.*.1", "kopwanden.deuren.noord.*.1", "windvang.schotstijlen_m",
+  "lampen.haak_y_m", "lampen.zijkatrol_m.0", "lampen.gewicht_m.0", "schilderingen.wang.beeld_m.1"]
+vanaf_plein = ["zuilen.eerste_rij_m", "zuilen.responds_voor_m", "gaanderij.voor_m"]
+voor_plein = ["windvang.zijschot_m"]
+vanaf_perron = ["zuilen.responds_achter_m", "gaanderij.achter_m", "loketten.diepte_m"]
+
 # ---------------------------------------------------------------- algemeen: wat overal hetzelfde blijft
 [[regel]]
 deel = ["*"]

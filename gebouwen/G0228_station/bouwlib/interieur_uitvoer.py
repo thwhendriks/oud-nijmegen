@@ -25,7 +25,7 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
         selectie.kies("snede")
         for deel in ("middenbouw", "middenrisaliet", "luifel", "perronzijde"):
             for mat, punten in schil.delen[deel]:
-                if deel == "perronzijde" and min(q.y for q in punten) > p.diep+.31:
+                if deel == "perronzijde" and min(q.y for q in punten) > p.y1+.31:
                     continue
                 selectie.vlak(mat, punten)
         for k, vorm, plek in schil.plaatsen:
@@ -35,16 +35,16 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
             selectie.v.extend(vlakken)
         selectie.knip(0, (.23, 0, 0), (1, 0, 0))
         selectie.knip(0, (p.l-.5, 0, 0), (-1, 0, 0))
-        selectie.doos("voet", p.l, -p.m["stoep_diepte_m"], -.03, .23, p.diep, p.z-.003)
+        selectie.doos("voet", p.l, p.y0-p.m["stoep_diepte_m"], -.03, .23, p.y1, p.z-.003)
         # Vul de gezaagde wand tussen de twee bladen alleen in deze snede.
         # De begrenzingen komen uit het glas dat de snijlijn kruist.
         openingen = sorted((min(q.z for q in punten), max(q.z for q in punten))
                            for mat, punten in B.delen["hal"]
-                           if mat in ("matglas", "uurglas") and max(q.y for q in punten) < 0
+                           if mat in ("matglas", "uurglas") and max(q.y for q in punten) < p.y0
                            and min(q.x for q in punten) < .23 < max(q.x for q in punten))
         for i, (_, onder) in enumerate(openingen):
             boven = openingen[i+1][0] if i+1 < len(openingen) else p.midtop
-            selectie.doos("steen", .23, -p.r["voorsprong_m"], onder, .234, p.v, boven)
+            selectie.doos("steen", .23, p.gevel, onder, .234, p.v, boven)
     elif kaart:
         verborgen.extend([*buiten.values(), *binnen.values()])
         # Opengewerkte maquette. Laat de achterste gewelfstrook staan.
@@ -65,7 +65,7 @@ def opname(p, B, schil, binnen, buiten, naam, klei):
     else:
         def deuropening(punten):
             return all(abs(q.x-p.r["raamassen_m"][1]) <= p.r["deur_breedte_m"]/2+.002
-                       and q.z < p.m["latei_m"]+.5 and q.y < 0 for q in punten)
+                       and q.z < p.m["latei_m"]+.5 and q.y < p.y0 for q in punten)
 
         verborgen.append(buiten["middenrisaliet"])
         selectie.kies("opname")
@@ -315,7 +315,7 @@ def legenda(scene, camera, naam, p):
         lamp.energy, lamp.size = 2800, 15
         invul = bpy.data.objects.new("Invullicht", lamp)
         scene.collection.objects.link(invul)
-        invul.location = (10, p.diep/2, p.top)
+        invul.location = (10, p.hart, p.top)
         invul.rotation_euler[1] = 1.570796
     scene.world = omgeving
     kleur = {"inkt": (.028, .038, .046, 1), "grijs": (.084, .092, .098, 1),
@@ -366,11 +366,11 @@ def legenda(scene, camera, naam, p):
         letter(-.47, .077, "Middenrisaliet", .018)
         roos, dorpel = p.r["klok_hoogte_m"], p.r["raam_dorpel_m"]
         luifel = p.luifel["hoogte_rand_m"]
-        peil(roos, -p.r["voorsprong_m"], f"Hart wijzerplaat    +{roos:.2f} m")
+        peil(roos, p.gevel, f"Hart wijzerplaat    +{roos:.2f} m")
         peil(dorpel, p.v, f"Raamdorpel    +{dorpel:.2f} m")
-        peil(luifel, -p.r["voorsprong_m"]-p.luifel["uitsteek_midden_m"],
+        peil(luifel, p.gevel-p.luifel["uitsteek_midden_m"],
              f"Luifelrand    +{luifel:.2f} m")
-        peil(0, -p.m["stoep_diepte_m"], "Stationsplein    0,00 m")
+        peil(0, p.y0-p.m["stoep_diepte_m"], "Stationsplein    0,00 m")
         letter(.28, .042, "Hal en loketten", .018)
         letter(.28, .019, f'Zuilen tot kapiteel    {p.kapiteel-p.z:.2f} m'.replace(".", ","))
         letter(.28, -.004, f'Balie boven vloer     {p.data["loketten"]["blad_m"]:.2f} m'.replace(".", ","))

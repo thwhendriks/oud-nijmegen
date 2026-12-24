@@ -154,7 +154,7 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
     naast = [raam for raam in ramen if abs(raam["u"] - c) >= 0.01]
     ops += naast
     for raam in naast:
-        tweelicht(B, st, raam, band_onder[2:])
+        tweelicht(B, st, {**raam, "glas_m": rn["diepte_m"] + r["raam_midden"]["glas_m"]}, band_onder[2:])     # drie vensters met het glas op één lijn (3211)
     rm = r["raam_midden"]
     tweelicht(B, sn, dict(u=c, b=2 * rm["half_m"], z0=r["raam_dorpel_m"], z1=zk, boog=1, roeden=r["raam_roeden_m"], afzaat=r["raam_afzaat_m"], roos={**rm, "klok": [zk, rk], "voet_m": r["raam_dorpel_m"]}), band_onder[2:])
     ops.append(dict(u=c, b=rn["breedte_m"], z0=r["raam_dorpel_m"], z1=rn["geboorte_m"], boog=rn["boog_m"], soort="blind", vulling="weg",

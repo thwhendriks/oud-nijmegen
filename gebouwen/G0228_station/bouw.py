@@ -31,8 +31,10 @@ sys.path.insert(0, HIER)
 
 
 def lees_gebouw():
+    """De afgelezen maten van gebouw.toml, omgerekend naar de gebouwde maten (schaal.toml, beslispunt 0.1.9)."""
+    from bouwlib.schaal import schaal
     with open(os.path.join(HIER, "gebouw.toml"), "rb") as f:
-        return tomllib.load(f)
+        return schaal(tomllib.load(f))
 
 
 def opties():

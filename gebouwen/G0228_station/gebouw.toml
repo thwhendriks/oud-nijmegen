@@ -88,6 +88,8 @@ naam = "middenbouw"
 omschrijving = "Middenbouw met de vestibule: hoge halvensters boven de luifel, twee steile leien kappen achter elkaar met een zinken zakgoot ertussen."
 x_links_m = -15.3
 x_rechts_m = 15.3
+# De pleingevel. Op de bladen is hier y 0; bij het omrekenen (schaal.toml) blijft de perrongevel op y 15,5 en komt de pleingevel op y 0,5.
+y_voorgevel_m = 0.0
 diepte_m = 15.5
 # De vloer van de hal, met de stoep, de drempels van de pleindeuren en alles wat in de hal op de vloer staat. Dit is het enige getal ervoor.
 # 0,64 m is de keuze van de eigenaar (#206): treden van 0,15-0,16 m op GN11218 en een drempel van ca. 0,04 m boven het perron (F45949, 959-3209).
