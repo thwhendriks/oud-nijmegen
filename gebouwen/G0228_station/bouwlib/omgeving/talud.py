@@ -30,6 +30,15 @@ def _dichtst(p, lijn):
     return beste
 
 
+def _verdeel(lijn, stap):
+    """Dezelfde lijn, met punten hoogstens `stap` uit elkaar."""
+    uit = []
+    for a, b in zip(lijn, lijn[1:]):
+        n = max(1, math.ceil((b - a).length / stap))
+        uit += [a.lerp(b, i / n) for i in range(n)]
+    return uit + [lijn[-1]]
+
+
 def _links_om(q):
     return q if (q[1].xy - q[0].xy).cross(q[2].xy - q[0].xy) > 0 else q[::-1]
 
@@ -80,25 +89,28 @@ class Talud:
             ta, tb = self.rand_z(a), self.rand_z(b)
             if max(abs(za - ta), abs(zb - tb)) > RAAK:
                 B.vlak(mat, [(*a, ta), (*b, tb), (*b, zb), (*a, za)])
-        punten = self.helling + self._raster()
-        n = len(self.helling)
+        voet = _verdeel(self.voet, self.t["raster_m"])
+        omtrek = self.lijn + voet[::-1]
+        punten = omtrek + self._raster()
+        n = len(omtrek)
         co, _, drie, bron, _, _ = delaunay_2d_cdt(punten, [(i, (i + 1) % n) for i in range(n)], [list(range(n))], 1, 1e-4)
-        hoog = [p.z for p in self.boven] + [self.z1] * len(self.voet) + [self.hoogte(p) for p in punten[n:]]
+        hoog = [p.z for p in self.boven] + [self.z1] * len(voet) + [self.hoogte(p) for p in punten[n:]]
         for f in drie:
             B.vlak(self.t["mat"], _links_om([Vector((*co[i], hoog[bron[i][0]])) for i in f]))
-        erf = [Vector((*p, self.z1)) for p in self.voet]
+        erf = [Vector((*p, self.z1)) for p in voet]
         B.vlak(self.t["mat"], erf if sum(a.xy.cross(b.xy) for a, b in zip(erf, erf[1:] + erf[:1])) > 0 else erf[::-1])
 
     def _raster(self):
-        """Punten op de helling, zodat de hoogte ook in de hoeken gelijkmatig verloopt."""
-        s = self.t["raster_m"]
-        xs, ys = [p.x for p in self.helling], [p.y for p in self.helling]
-        uit = []
-        for i in range(math.ceil((max(xs) - min(xs)) / s)):
-            for k in range(math.ceil((max(ys) - min(ys)) / s)):
-                p = Vector((min(xs) + (i + 0.5) * s, min(ys) + (k + 0.5) * s))
-                if _binnen(p, self.helling) and min(_dichtst(p, self.lijn)[0], _dichtst(p, self.voet)[0]) > s / 3:
-                    uit.append(p)
+        """Punten op de helling, op rechte lijnen van de rand naar de voet, zodat het vlak ook in de bochten gelijkmatig verloopt."""
+        s, uit = self.t["raster_m"], []
+        for van, naar in ((self.lijn, self.voet), (self.voet, self.lijn)):
+            for p in _verdeel(van, s):
+                _, i, t = _dichtst(p, naar)
+                q = naar[i].lerp(naar[i + 1], t)
+                for f in (1 / 3, 2 / 3):
+                    m = p.lerp(q, f)
+                    if _binnen(m, self.helling) and all((m - u).length > s / 4 for u in uit):
+                        uit.append(m)
         return uit
 
     def _snijd_uit(self, B):
@@ -143,7 +155,7 @@ class Talud:
     def webwand(self, B, grens):
         """De webversie knipt het plein af op een rechthoek (plein_grens_m), met vlakke grond eromheen. Waar die snede door de kuil
         loopt, sluit deze wand het gat onder die grond."""
-        x0, x1, y0, y1 = (g + s * 0.01 for g, s in zip(grens, (1, -1, 1, -1)))
+        x0, x1, y0, y1 = (g + s * 0.001 for g, s in zip(grens, (1, -1, 1, -1)))
         hoeken = [Vector(p) for p in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
         for a, b in zip(hoeken, hoeken[1:] + hoeken[:1]):
             n = math.ceil((b - a).length)
@@ -199,7 +211,7 @@ class Talud:
             for k in range(math.ceil((max(ys) - min(ys)) / s)):
                 p = Vector((min(xs) + (i + 0.5 * (k % 2) + r.uniform(0.2, 0.8)) * s, min(ys) + (k + r.uniform(0.2, 0.8)) * s))
                 hoog, straal = r.uniform(*d["hoogte_m"]), r.uniform(*d["straal_m"]) * f
-                if p.y < d["vanaf_y_m"] or not _binnen(p, self.helling) or _dichtst(p, self.lijn)[0] < straal * d["vrij"] or _dichtst(p, self.lijn)[1] < self.spoor:
+                if p.y < d["vanaf_y_m"] or p.x > d["tot_x_m"] or not _binnen(p, self.helling) or _dichtst(p, self.lijn)[0] < straal * d["vrij"] or _dichtst(p, self.lijn)[1] < self.spoor:
                     continue
                 uit.append((d["soort"], p.x, p.y, hoog, straal, self.hoogte(p) - d["in_grond_m"]))
         return uit

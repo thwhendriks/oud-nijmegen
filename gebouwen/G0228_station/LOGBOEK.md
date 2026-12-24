@@ -4153,7 +4153,7 @@ doorkijk of gat, en de buitenkant is gelijk. In de gewone renders is het glas do
 
 ### #212 · Hoe lag het terrein van de bosstrook? (Claude Code, 24-12-2026)
 
-Onderzoek en voorbereiding. Er is nog niet gebouwd of gerenderd. Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was-een-helling).
+Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was-een-helling).
 
 **Gevonden**
 - De bosstrook was geen vlak terrein, maar een begroeide helling van de pleinrand naar het erf van de gasfabriek: ca. 11,5 m breed en 8 m hoog.
@@ -4174,23 +4174,32 @@ Onderzoek en voorbereiding. Er is nog niet gebouwd of gerenderd. Maten en bronne
 - De eerste uitkomst voor de voet, −7,5 tot −8,4 m naar gelang de gevelhoogte, was een zwakte van de vereffening. Met punten op het plein en de
   luchtfoto van 1936 erbij is het −8,45 m, los van de gevelhoogte.
 
-**Eerste webversie (`station_web.glb`), voorbereid**
+**Eerste webversie (`station_web.glb`)**
 - `plein_grens_m` geldt alleen voor deze versie en loopt nu tot X 126 in plaats van X 84,4. De grens snijdt de kuil dan nog op twee plaatsen: langs Y −70,7 (79 m lang) en langs X 126, tot
   8,45 m diep. `talud.webwand` sluit die sneden met een wand, alleen in de webopbouw.
 - Het spiegelbeeld onder het plein vervalt boven de kuil (`uitvoer._spiegelgaas`), anders steken gespiegelde bomen daar boven de grond uit.
-- Ongeveer half zoveel struiken als in het volledige model, en een lichter hek. Geteld zonder Blender, binnen de webgrens: hek 1.692 en wand 350 driehoeken, 51 struiken.
+- Minder struiken dan in het volledige model (46 binnen de webgrens), en een lichter hek.
 
 **Kijker (three.js), nog niet aangepast**
 - De kijker heeft sinds pull request 216 een eigen rand: `grens_m` in `three/instellingen.toml`, nu X 110. Die snijdt de kuil ook open. De kijkersessie
   verlegt hem naar ca. X 126; de snede blijft dan open tot ook daar een wand komt, bijvoorbeeld met `talud.webwand` en hun eigen grens.
-- De kijker gebruikt het volledige hek en alle 247 struiken; 90 daarvan staan voorbij X 126.
+- De kijker gebruikt het volledige hek en alle 157 struiken; ze staan alle binnen X 126.
 - Het hek is langs de straten doorgetrokken tot het einde van de helling (C), zodat een bezoeker daar niet van de rand loopt.
 
-**Te toetsen zodra er gebouwd mag worden**
-- Blijft er geen deksel van keien boven de kuil liggen (`bouw_plein` legt het vlak tot de rand van het model)?
-- Is er vanaf het plein en de brug geen rand of gat te zien, en klopt het spiegelbeeld?
-- Het hek heeft een opening van 2,8 m bij het einde van de gebogen muur, waar op F58064 een lichte strook begint, vermoedelijk een pad. Die blijft open. Of
-  er in de kijker een onzichtbare grens komt, beslist de kijkersessie.
-- `main` met de kijker (pull request 216) is ingevoegd. Meet bij de bouw de grootte van `station_web.glb` en het aantal driehoeken, voor en na; het web moet lichter worden (nu 506.000).
+**Gebouwd en getoetst (Claude Code, Opus 5.6)**
+- Over 959-3218 vallen de muren en de voet samen met de getekende muren en het open riool. Op F58063, F58064 en 809779 vallen stoeprand, bomen en hek samen.
+- 94.903 meetpunten op de helling en het erf: geen gat en geen deksel. Alle elf bomen staan op de grond. Langs de rand geen kier van een centimeter of meer;
+  22 van 46.341 meetstralen precies op de naad raken niets, dat is afronding.
+- Het hek loopt door op de rand, met de opening bij de gebogen muur. Op F58064 houdt het hek daar ook op.
+- Volledig model: van 5.424.586 naar 5.452.984 driehoeken. `station_web.glb`: van 506.537 naar 506.858, 15,8 MB voor en na, 15 texturen. Die grens wordt deels
+  gehaald doordat het web andere delen iets verder inklapt: perronzijde 120.697 naar 119.996, bestelgoederengebouw 29.803 naar 28.603.
 
-**Volgende stap:** bouwen en toetsen. De keuze voor het talud naar de gasfabriek (mogelijkheid 2) staat in #212.
+**Hersteld na de eerste bouw**
+- De voet had bij de bocht van de Spoorstraat een scherpe hoek; dat gaf deuken. Hij loopt nu mee met de stoep, op 11,5 m.
+- Aan de rand van het model stak de bestrating van `[bouwdeel.sporen.ballast]` tot 2 m over de helling, met een kier van 5 cm. De bovenlijn volgt nu die bestrating.
+- Los plukje struiken aan de Van Oldenbarneveltstraat weggehaald (`tot_x_m`).
+
+**Open**
+- Op de foto's is de helling dichter begroeid, met grotere bomen. Hier staan alleen struiken, zodat het web licht blijft (C).
+- Het erf is leeg en het model houdt op X 235 op. Vanuit de bocht is dat einde te zien als een lagere horizon.
+- Twee lichte stroken op F58064, vermoedelijk paden: zie E2.

@@ -245,5 +245,7 @@ Allemaal betrouwbaarheid C:
   Voor de jaren dertig is dit niet meer van belang: er is dan geen rand te zien. De betekenis in 1892 blijft open.
 - Is het donkere vlak in het zuidplantsoen een vijver? Een foto vanaf de grond zou dit beslissen.
 - F93152 toont het zuidplantsoen van dichtbij met een andere aanleg. Deze foto is ouder en is niet gevolgd.
-- Wat is de lichte strook die op F58064 naast de gebogen muur schuin langs de helling omlaag loopt? Vermoedelijk een pad naar de gasfabriek (C). Hij is
-  niet gemaakt. Het hek laat daar een opening van 2,8 m, tussen (94,9; −1,1) en (96,4; −3,4), omdat het op F58064 pas voorbij de strook begint.
+- Wat zijn de twee lichte stroken op de helling op F58064? Vermoedelijk paden (C). Ze zijn niet gemaakt.
+  - De ene begint bij het einde van de gebogen muur en loopt langs die muur omlaag. Het hek houdt daar op; het model laat een opening van 2,8 m, tussen
+    (94,9; −1,1) en (96,4; −3,4).
+  - De andere loopt steil omlaag naar het erf, vanaf de rand bij ongeveer (81,7; −19,9). Het hek lijkt daar door te lopen.

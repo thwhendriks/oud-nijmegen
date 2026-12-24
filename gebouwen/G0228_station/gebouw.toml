@@ -6898,18 +6898,20 @@ opstand = "bandvoet"               # rand van het plein boven de helling; steens
 boven_z_m = -0.40
 voet_z_m = -8.45
 raster_m = 4.0
-# Langs het spoor, van oost naar west: x, y, hoogte. 3218 geeft de knik van de berm op (123,2; 23,1); verder naar het oosten langs de keermuur (C)
-spoorkant_m = [[235.0, 33.9, -0.60], [205.15, 31.34, -0.60], [193.75, 30.37, -0.30], [185.0, 28.85, -0.15], [165.7, 28.5, -0.10], [123.2, 23.1, -0.04]]
+# Langs het spoor, van oost naar west: x, y, hoogte. 3218 geeft de knik van de berm op (123,2; 23,1); verder naar het oosten langs de keermuur (C),
+# en vanaf X 205 langs de rand van de ballast en de bestrating in [bouwdeel.sporen.ballast]
+spoorkant_m = [[235.0, 31.6, -0.56], [210.75, 31.6, -0.56], [205.2, 31.6, -0.575], [205.15, 31.34, -0.60], [193.75, 30.37, -0.30], [185.0, 28.85, -0.15], [165.7, 28.5, -0.10], [123.2, 23.1, -0.04]]
 # Van de gebogen muur langs het plein tot het begin van het trottoir
 pleinrand_m = [
   [96.4, -3.4], [94.1, -7.1], [90.4, -10.7], [87.1, -13.3], [83.6, -15.9], [80.4, -18.5], [76.4, -22.6], [71.5, -26.8], [66.9, -30.5],
   [62.7, -33.7], [57.0, -37.1],
 ]
 oost_m = [235.0, -55.4]            # de rooilijn van de Van Oldenbarneveltstraat, doorgetrokken tot de rand van het model
-# De eerste punten na de modelrand zijn het open riool op 3218, de rest ligt 11,5 m uit de bovenlijn
+# De eerste punten na de modelrand zijn het open riool op 3218, de rest ligt 11,5 m uit de bovenlijn, ook rond de hoek van de Spoorstraat
 voet_m = [
   [235.0, 22.2], [165.68, 12.69], [125.75, 7.22], [107.19, -8.93], [103.1, -14.3], [90.5, -25.1], [78.9, -35.7], [63.5, -46.8], [61.0, -51.8],
-  [59.2, -58.6], [58.1, -65.7], [58.4, -71.8], [62.0, -78.6], [101.9, -137.2], [124.4, -140.7], [235.0, -40.0],
+  [59.2, -58.6], [58.1, -65.7], [58.4, -71.8], [62.0, -78.6], [105.23, -142.12], [106.9, -144.02], [108.97, -145.46], [111.32, -146.35],
+  [113.82, -146.64], [116.31, -146.32], [118.65, -145.41], [120.72, -143.94], [235.0, -40.0],
 ]
 
 [omgeving.talud.hek]               # F58064: 1,25 m hoog, fijne spijlen; F33337: staanders met een punt en een doorhangende bovenlijn. Voorbij F33337 doorgetrokken tot het einde van de helling (C)
@@ -6932,7 +6934,8 @@ hoogte_m = [1.8, 3.4]
 straal_m = [1.6, 2.4]
 vrij = 0.6                         # deel van de straal dat vrij blijft van de bovenrand
 in_grond_m = 0.3
-vanaf_y_m = -110.0
+vanaf_y_m = -110.0                 # verder langs de Spoorstraat en de Van Oldenbarneveltstraat toont geen foto de helling
+tot_x_m = 130.0
 web_ruimer = 1.45                  # webversie: zoveel verder uit elkaar en breder, dus ongeveer half zoveel struiken
 
 # De straat voor de noordelijke poort (C6.2). Het plein ligt in het model vlak op 0; hier loopt het op naar de gevels en de poort en daalt
