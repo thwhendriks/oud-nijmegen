@@ -1059,7 +1059,8 @@ schoorstenen = [
 # De hoeklisenen beginnen bij het veld van de andere gevel: zo heeft de hoek de inkeping van 959-3203. B.
 # De plint is metselwerk onder een lichte waterslag, met lichte schouderblokken op de lisenen: F33189 (1935) geeft plint en baksteen
 # dezelfde grijswaarde, F65726 toont bij de rechtervleugel de lagen. B.
-eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [4.87, 5.42, 0.13, 11.05], [9.53, 10.07, 0.13, 11.05], [14.07, 14.9, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [9.03], dik_m = 0.15, hart_m = 0.13, bak_breedte_m = 0.43, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
+# De laatste liseen loopt onder de perronkap 0,21 m voorbij de perrongevel (14,9), tot de hoekliseen van het douanegebouw op Y 15,71 (959-3203). A.
+eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [4.87, 5.42, 0.13, 11.05], [9.53, 10.07, 0.13, 11.05], [14.07, 15.11, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [9.03], dik_m = 0.15, hart_m = 0.13, bak_breedte_m = 0.43, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3208", "HUAbeeldbank-809779", "F33007"]
 methode = """
 Afgeleid uit de schaal. Omtrek uit de plattegrond: 10,5 m breed, 14,9 m diep, 0,85 m voor de vleugel.
@@ -1312,7 +1313,8 @@ schoorstenen = [
   { x_m = 49.45, y_m = 10.7, voet_m = 17.3, stam_van = "natuursteen", stam_m = [0.94, 1.03], schacht_m = [0.84, 0.93], kanalen = [2, 2], kraag_m = [17.97, 17.97], punten_m = 0.22, kop_m = [19.55, 19.9], banden_m = [18.7], band_hoogte_m = 0.18 },
 ]
 # A8.4. Lisenen met verdiepte velden, als het zuidelijke hoekgebouw. De tweede liseen is de muur achter de trapuitbouw (issue 59). B.
-eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [3.18, 6.98, 0.13, 11.05], [10.32, 10.89, 0.13, 11.05], [14.27, 14.9, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [3.03, 14.11], dik_m = 0.13, hart_m = 0.12, bak_breedte_m = 0.4, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
+# De laatste liseen loopt onder de perronkap door tot de hoekliseen van het bestelgoederengebouw, als bij het zuidelijke hoekgebouw (959-3203). A.
+eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [3.18, 6.98, 0.13, 11.05], [10.32, 10.89, 0.13, 11.05], [14.27, 15.11, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [3.03, 14.11], dik_m = 0.13, hart_m = 0.12, bak_breedte_m = 0.4, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3204", "HUA 959-3208", "HUAbeeldbank-809779", "HUAbeeldbank-161887", "GN8177", "F65726"]
 methode = """
 Afgeleid uit de schaal, als het zuidelijke hoekgebouw. De plaats van dakkapellen, dakramen en schoorstenen aan de kant van de
@@ -4916,6 +4918,11 @@ regels_m = [0.70, 1.28, 1.41, 1.69, 2.96, 3.11]
 
 [bouwdeel.noordkop]                # eindgevel onder de hoge kap van het hoofdperron
 hart_m = 22.175
+# De hoekpenant aan het plein loopt door tot tegen de perrongevel: de kopgevel en de eindgevel van het hoekgebouw zijn een muur, de perrongevel
+# stopt ertegen (plattegronden 959-3203, 3213 en 3214). Beneden tot de voorkant van de lisenen (y_gevel_m), boven de perronkap tot het veld van
+# het hoekgebouw (veld_m 0,24 erachter). Van de zaal (Y 15,71) tot de perrongevel is dat 0,21 m. A.
+tot_y_m = [15.50, 15.26]
+eindgevel_x_m = -58.10             # het vlak van de eindgevel van het hoekgebouw (x_links_m); verder steekt het verlengde stuk van de pinakel niet uit
 velden_m = [-4.345, -1.42, 1.555, 4.47]     # hart van de vier velden, vanaf het hart van de gevel; op het blad staan ze 0,06 m naar het perron
 soorten = ["dubbel", "dubbel", "open", "dubbel"]   # het bestek tekent in het vierde veld een venster met drie lichten; op GN166 (25-2-1944) zit daar een deur met boog
 veld_m = [2.51, 6.05, 0.48, 0.27]  # breedte, geboorte, boog, ring
@@ -5312,6 +5319,10 @@ trap_m = 0.50                      # lengte van de trapjes aan beide einden
 
 [bouwdeel.zuidkop]                 # eindgevel onder de hoge kap; u = hart - Y, links het perron
 hart_m = 22.175
+# Loopt door tot tegen de perrongevel, als de noordkop van het douanegebouw (959-3203, 3213). Op F45949 (1895) loopt de hoekpenant van Y 16,23
+# tot 15,58 (0,65 m; 959-3213 geeft 0,67 m in de plattegrond en 0,69 m in de opstand); in het model wordt hij 0,78 m. A.
+tot_y_m = [15.50, 15.26]
+eindgevel_x_m = 54.80              # als bij de noordkop: x_rechts_m van het noordelijke hoekgebouw
 velden_m = [-4.43, -1.48, 1.45, 4.42]
 soorten = ["venster", "open", "dubbel", "dubbel"]
 veld_m = [2.51, 6.02, 0.48, 0.24]
