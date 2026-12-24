@@ -701,6 +701,38 @@ De buitenkant van de nieuwe bak is alvast ingepakt en bekeken, op computer- en t
 - **Nog open: kieren tussen steenbanden en metselwerk op de telefoon.** Zelfde oorzaak. Ook die banden heel laten kost een zesde van
   het ijzerwerk van de kap, en past maar net. Eerst na de bak bekijken.
 
+### De bak van `be50f8a2` (24 december, Claude Opus 5.6)
+
+Gebouwd met `alles.sh`, van 15:16 tot 19:25, alle stappen zonder fouten: computer 200 minuten, telefoon 33, planten 3, inpakken 7 en
+controles 6. Nog niet gepubliceerd. De bouw is niet onderbroken, dus het verdergaan na een onderbreking is nog steeds niet in Blender zelf getest.
+
+De telefoon blijft net binnen de grenzen: 51,9 van de 52 miljoen texels en 0,61 van de 0,65 miljoen driehoeken. De download is 35 MB.
+Een nieuw materiaal of een nieuwe textuur past er dus niet meer bij zonder dat er iets anders kleiner wordt.
+
+Bekeken op computer- en telefoonmaat, naast de versie op `/proef/` (uit `20e0d5c`). Goed zijn de open deuren aan het plein, de nissen in de
+hal, de vloeren op 0,64 m, het dichte tramhuisje, de kapsalon, de zonneschermen, de borden aan het perron (op de computer, op de letters
+na) en de perrondeuren op de telefoon.
+
+**Fouten in deze bak**
+
+| Fout | Waar | Oorzaak | Herstel |
+|---|---|---|---|
+| Letters weg op de perronborden en op GEEN TOEGANG | telefoon | `buiten_roet_vc` klapt in tot een vijfde, en een letter bestaat uit losse vlakjes van een paar centimeter | getest: heel laten, en `roet` overslaan bij de eerste vereenvoudiging in `niveaus.mjs` (3 mm op de telefoon) |
+| Letters missen stukken ("GLEN IOEGANG") | computer | de eerste vereenvoudiging in `niveaus.mjs` (`fijnste_fout_mm = 0.4`); in `uit/buiten.glb` zijn ze heel | getest: `roet` overslaan |
+| Kieren langs de rondbogen in de hal | telefoon | `binnen_kalk_vc` kwam boven de 2.000 vlakken en klapt daardoor voor het eerst in | getest: heel laten |
+| Zwevende driehoeken van 2 tot 3 m bij de kolommen | telefoon | ingeklapte regenpijpen in `buiten_zink_vc`; op het eilandperron zaten er in de vorige versie al een paar | getest: heel laten |
+| Zuilen, gewelf en hout in de hal glimmen als metaal | beide | `spiegel_binnen.hdr` ziet de zon in de open deur: gemiddeld 0,047 tegen 0,009 in de vorige versie, met pieken tot 112 | getest: pieken aftoppen op 1 |
+| Zwarte streep van 4 cm op de vloer in zes deuropeningen naar het plein | beide | het tegelstrookje in `interieur_inrichting.py` is door de nieuwe deuren smaller dan 5 cm. Het krijgt licht per hoekpunt, en die hoeken liggen in de dagkanten | niet getest, vraagt een wijziging in het model en een nieuwe bak |
+| Vlak voor de zijdeuren wordt alles buiten bijna wit | beide | `binnenheid` in `kijker.js` begint 7,5 m voor die gevel en is er 3 m voor al helemaal binnen. Dat was al zo, maar valt op nu de deuren open staan | niet getest, kan zonder bak |
+| De beelden onder de kijker tonen de vorige versie | pagina | `alles.sh` neemt ze over uit `three/uit/beelden` | opnieuw maken voor het publiceren |
+
+"Getest" is hier: in een kopie buiten het project, met `roet`, `zink` en `kalk` uit de volle telefoonbak teruggezet. Dat komt op 0,637
+miljoen driehoeken, binnen de grenzen, en de proefrit geeft geen fouten. Voor het echte herstel moet `doel_driehoeken_m` mee naar
+ongeveer 0,64, anders klapt de rest verder in. Het licht hoeft er niet opnieuw voor gebakken te worden: de sleutel van het bewaarde
+licht hangt niet af van `[licht_versie]`.
+
+Nog uit te zoeken: Blender meldt bij de export van 17 groepen "Mesh ... is not valid". Een zichtbaar gevolg is niet gevonden.
+
 ### Aandachtspunten voor de volgende proefversie
 
 Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of getest:
@@ -709,8 +741,8 @@ Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of 
 - **Hek op de rand van het talud:** nakijken of het als muur meetelt. In de opening bij de gebogen muur, tussen (94,9; -1,1) en (96,4; -3,4), een onzichtbare grens, zodat je niet naar een leeg erf loopt.
 - **Gewicht op de telefoon:** hek en struiken van het talud in de lichte uitvoering (hek 1.672 in plaats van 7.748 driehoeken, 51 in plaats van 247 struiken).
 - **Planten buiten de rand:** `three_planten.py` neemt alles uit de renderscène mee. Wat buiten `grens_m` ligt weglaten; van het talud zijn dat 90 van de 247 struiken. Is de rest te veel voor de telefoon, dan past C het aantal aan in `gebouw.toml`.
-- **Pleindeuren (#211):** de vormen "daglicht" horen niet in de kijker en worden nu al overgeslagen. Nakijken welke deuren open en dicht staan.
+- **Pleindeuren (#211):** de vormen "daglicht" horen niet in de kijker en worden nu al overgeslagen. Nakijken welke deuren open en dicht staan. Nagekeken na de bak van 24 december: de twee deuren links van de hoofdingang staan open, met borden.
 - **Licht:** onder de perronkap en in de tunnel is het te donker.
 - **Wapennis:** op `main` (e1694926) stopte `three_scene.bouw` op `schildering_wapen`: de achterwand was sinds 69cd324d (#117) 2 cm breder dan het beeld. Hersteld in het model in pull request 217; de grens van 1% in `three_beelden.bundel` blijft staan.
-- **Perrondeuren op de telefoon:** opgelost in de instellingen (zie hierboven), nakijken na de bak.
+- **Perrondeuren op de telefoon:** opgelost in de instellingen (zie hierboven), nakijken na de bak. Nagekeken: ze zijn heel.
 - **Lege kamers:** `[weglaten] binnen` laat de wachtkamer 3e klasse en het buffet weg omdat je ze van buiten niet zou zien. Dat klopt niet: ze liggen achter de ramen van het zuidelijke hoekgebouw. Hangt af van de oplossing die Tim kiest.
