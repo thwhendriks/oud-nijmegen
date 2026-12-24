@@ -1508,6 +1508,12 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
             raamwerk(B, st, l, r, ruim, boven, (aanzet, top), d, voor, koppen, m, laagkant, .39)
             a, b = l-n, r+n
             strip("steen", a, b, onder, boven, voor+.015, d, voor)
+            if m["vlak_m"] < 0:
+                # Aan het perron houdt de vloer van de hal op bij het wandvlak. In de nis loopt hij door tot onder de borstwering.
+                e = nisrand(m, soort)[0][0]
+                B.kies("tegels")
+                B.vlak("tegel", [st.p(l-e, z+.001, voor), st.p(l-e, z+.001), st.p(r+e, z+.001), st.p(r+e, z+.001, voor)])
+                B.kies("betimmering")
             # Borstwering met tegels in de nis, gelijk met de raamplaat.
             strip("voet", a, b, z, z+plint-kop, voor+uit, voor)
             strip("voet", a, b, z+plint-kop, z+plint, voor+uit+.015, voor)

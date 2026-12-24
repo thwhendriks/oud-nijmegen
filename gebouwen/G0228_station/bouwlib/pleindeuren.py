@@ -151,8 +151,8 @@ def _veld(p, mat, poly, profiel, basis, naar):
 def blad(B, half, m, s, hoogte, bord=False, kruk=False):
     """Eén deurblad in de stand dicht, met de scharnieras op de oorsprong. s: -1 voor het linker blad (van buiten gezien), 1 voor het rechter.
 
-    half: afstand van het scharnier tot het midden van de deur. hoogte: van de vloer tot de latei; de regels rekken mee. bord: het kleine witte bord op de binnenkant (GN11218). kruk: de kruk aan
-    de binnenkant (F65729)."""
+    half: afstand van het scharnier tot het midden van de deur. hoogte: van de vloer tot de latei; de regels rekken mee. bord: het kleine
+    witte bord op de binnenkant (GN11218). kruk: de kruk aan de binnenkant (F65729)."""
     k, vol = m["deurblad"], fijn(B)
     dik, uit, los = k["dik_m"], k["scharnier_uit_m"], k["speling_m"]
     W, H = half - los, hoogte - k["naad_boven_m"]
