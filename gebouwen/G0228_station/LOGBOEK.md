@@ -3903,4 +3903,8 @@ Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gew
 - **Hoogte:** nok middenbouw 18,3 m, topgevel 21,4 m, nok dwarskap 22,05 m; vleugels goot 7,4, knik 10,5 en nok 11,2 m.
 - Geen van de maten wijkt duidelijk af van wat de eigenaar heeft gekozen (goot 12,65 m, rest ca. 4% lager).
 
+- **Aanvulling na de review:** hoekgebouwen 14,6 m diep (was 14,9), nok 17,6 m; torens en luifel nagelopen. De perrongevel blijft staan en de
+  pleingevel schuift 0,5 m op, want bijgebouwen, kap en sporen liggen aan de perrongevel vast (959-3201). De borden en de perrongevel onder de kap
+  houden hun hoogte. In 0.1.9 staat de lijst van wat wel en niet meeschaalt.
+
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
