@@ -3832,7 +3832,7 @@ materialen krijgen in de three.js-uitvoer geen eigen textuur (`zonder_tegel`). H
 - De losse schermen van as 5 tot en met 7 hangen op F33007 en F33035 ca. 2 m naar beneden; in het model 1,1 m. Op F33035 hangt ook een open scherm bij as 1.
 - Dossier A5.1 noemt nog een scherm op as 8 en vijf treden voor de deur.
 
-### #195 · Hoofdmaten: hoe lang en hoe hoog was het hoofdgebouw? (Claude Code, Claude Opus, 24-12-2026)
+### #195 · Hoofdmaten: hoe lang en hoe hoog was het hoofdgebouw? (Claude Code, 24-12-2026)
 
 Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Tabellen en marges: [0.1.1 en 0.1.9](boom/0_algemeen/0.1_beslispunten.md).
 
