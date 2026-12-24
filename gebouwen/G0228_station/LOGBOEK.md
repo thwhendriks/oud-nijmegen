@@ -3855,7 +3855,14 @@ gehouden. F58064 spreekt dat tegen. Wat de vlekken wel zijn, is niet bekend.
 De twee standen `tekening` en `peiljaar` van deze poort zijn samengevoegd tot een. De schakelaar `toestand` in `[bouwdeel.keermuren]` gaat nu alleen
 nog over de zuidelijke muur.
 
-TOETS
+Onder het stootblok was de kopse kant van de vloersteen open. Dat viel op nu de straat daar lager ligt. Hij is dicht, ook bij de zuidelijke poort.
+
+**Toets**
+- `hulp/over_scan.py`, blad `machine_3218`: poort, muur, deksteensprongen en alle vakken van de erfmuur liggen op de lijnen van de tekening.
+- `hulp/over_foto.py` op F58064: de linker poortstijl, de stijlen van het lage hek en de deksteensprong in de bocht vallen samen, 0,05 tot 0,13 m.
+- 186.000 stralen van boven op een raster van 3 cm rond de poort en het erf: geen gaten in straat of terrein.
+- Detail 0, 1 en 2 bouwen zonder fouten. De poort kost 3.700 driehoeken meer: het lage hek is twee vakken langer.
+
 **Wat nog afwijkt**
 - Het hek langs het erf ligt op F58064 lager en dichter bij de bosstrook dan in het model. Op de plek van 3218 is het verschil 0,65 m in hoogte.
   Het terrein van de bosstrook zou daarvoor mee omlaag moeten (deel E).
