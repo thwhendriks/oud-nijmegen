@@ -228,12 +228,8 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None, nissen=None
 
 def dozen(B, schil, p):
     def kamer(naam, omtrek, delen, z, top):
-        B.kies("tegels" if naam == "hal" else naam)
-        # Aan het perron ligt het wandvlak van 959-3210 iets dieper dan de omtrek; de vloer loopt tot dat vlak.
-        perron = p.achter-p.data["wandpijlers"]["perron"]["vlak_m"]
-        B.vlak("tegel" if naam == "hal" else "planken",
-               [(x, perron if naam == "hal" and y == p.achter else y, z+.001) for x, y in omtrek])
         B.kies(naam)
+        inhammen = []       # van de vloer, in de deuropeningen aan het plein
         if naam == "wachtkamer":
             B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])
         for k, (a, b, deel) in enumerate(zip(omtrek, omtrek[1:]+omtrek[:1], delen)):
@@ -253,7 +249,7 @@ def dozen(B, schil, p):
                     # De lange wanden: het wandvlak van 959-3210, met wandpijlers en nissen. Het risaliet heeft eigen openingen.
                     nissen = p.data["wandpijlers"]
                     zijde = "perron" if achter else "risaliet" if deel == r else "plein"
-                    nissen = {**nissen, **nissen[zijde], **interieur_inrichting.gevelmaten(p, zijde)}
+                    nissen = {**nissen, **nissen[zijde], **interieur_inrichting.gevelmaten(p, zijde), "vloerinhammen": inhammen}
                     st = geo.Stelsel(st.p(0, 0, nissen["vlak_m"]), st.n)
                     if not achter:
                         # De pleindeuren horen bij de gevel: het vlak van de lichten daar, en het einde van de stenen drempel.
@@ -267,6 +263,22 @@ def dozen(B, schil, p):
                 B.kies(naam)
             elif naam != "wachtkamer":    # perronwand en noordwand: zie interieur_inrichting.wachtkamer
                 B.vlak("kalk", [(*b, z), (*a, z), (*a, hoog), (*b, hoog)])
+        # Aan het perron ligt het wandvlak van 959-3210 iets dieper dan de omtrek; de vloer loopt tot dat vlak.
+        perron = p.achter-p.data["wandpijlers"]["perron"]["vlak_m"]
+        vloer = []
+        for a, b in zip(omtrek, omtrek[1:]+omtrek[:1]):
+            vloer.append((a[0], perron if naam == "hal" and a[1] == p.achter else a[1]))
+            hier = [i if (i[-1].x-i[0].x)*(b[0]-a[0]) > 0 else i[::-1] for i in inhammen
+                    if a[1] == b[1] and abs(i[0].y-a[1]) < .001 and min(a[0], b[0]) < i[0].x < max(a[0], b[0])]
+            for i in sorted(hier, key=lambda i: abs(i[0].x-a[0])):
+                vloer += [(q.x, q.y) for q in i]
+        if len(vloer) != len(omtrek)+4*len(inhammen):
+            raise ValueError(f"vloer van {naam}: een deuropening sluit niet aan op de omtrek")
+        if inhammen:
+            print(f"Vloer {naam}: {len(inhammen)} deuropeningen aan het plein, {', '.join(f'{(i[0]-i[1]).length:.3f}' for i in inhammen)} m diep")
+        B.kies("tegels" if naam == "hal" else naam)
+        B.vlak("tegel" if naam == "hal" else "planken", [(x, y, z+.001) for x, y in vloer])
+        B.kies(naam)
 
     m, r, a = "middenbouw", "middenrisaliet", "perronzijde"
     zuid, noord = p.wangen

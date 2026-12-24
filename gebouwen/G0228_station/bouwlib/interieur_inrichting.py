@@ -1222,10 +1222,16 @@ def nissen(B, st, lengte, vloer, dek, gaten, m, grenzen):
         if soort == "deur":
             a, b = ringen[0][0][12][0], ringen[0][0][13][0]
             # De vloerplaten van 959-3210 lopen door tot de deur (issue 14).
-            B.kies("tegels")
             eind = diep if m["kozijn_m"] else m["drempel_m"]
-            B.vlak("tegel", [st.p(a, vloer, eind), st.p(a, vloer, -m["vlak_m"]), st.p(b, vloer, -m["vlak_m"]), st.p(b, vloer, eind)])
-            B.kies("hal")
+            strookje = [st.p(a, vloer, -m["vlak_m"]), st.p(a, vloer, eind), st.p(b, vloer, eind), st.p(b, vloer, -m["vlak_m"])]
+            if m["kozijn_m"]:
+                B.kies("tegels")
+                B.vlak("tegel", [strookje[1], strookje[0], strookje[3], strookje[2]])
+                B.kies("hal")
+            else:
+                # Aan het plein is dit maar 4 cm. Als los vlak kreeg het in de kijker licht per hoekpunt en werd het zwart (#224);
+                # interieur.dozen maakt er een inham van de vloer van, met dezelfde lichtkaart.
+                m["vloerinhammen"].append(strookje)
         plein = soort == "deur" and not m["kozijn_m"]
         strook(ruit, diep, buiten, d, ("kalk", "voet"), not plein)
         if plein:
