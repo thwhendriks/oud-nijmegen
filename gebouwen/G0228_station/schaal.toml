@@ -266,7 +266,7 @@ rek_m = [18.37, 22.2, 0.132]
 sleutels = ["speklagen_top_m", "schouder_boven_m", "schouderpinakel_top_m", "topnis_voet_m", "topnissen.*.1", "randstenen_onder_m", "randstenen_boven_m", "gevelraam_geboorte_m"]
 
 [[regel]]
-# Het glas naast de klok staat als 0,28 m in pleinramen.py (gedeeld met de middenbouw) en moet bij de bouw met de hand naar 0,35 m.
+# Het glas naast de klok staat als 0,28 m in pleinramen.py (gedeeld met de middenbouw); topgevel.py geeft voor deze vensters 0,35 m mee.
 deel = ["middenrisaliet"]
 soort = "eigen"
 bron = "959-3211: glas 0,35 m achter het buitenvlak, min de nis van 0,2 m; 0.1.9. B"
@@ -587,7 +587,7 @@ nu = "bij de proefbouw van dichtbij laten zien"
 [[open_punt]]
 waar = "kap van de middenbouw"
 punt = "De buitenste dakvlakken worden 63 en 64 graden, tegen 60 en 61 op de tekening, omdat de nok van 18,3 m van de foto's komt en de goot en de diepte van de tekening"
-nu = "bij de proefbouw naast GN8177 leggen, met een alternatief op de helling van de tekening erbij"
+nu = "nagekeken op GN8177: de foto steunt de nok van 18,3 m (0.1.9). De keuze ligt bij de eigenaar"
 
 [[open_punt]]
 waar = "bovenste banden van de topgevel"
@@ -597,4 +597,4 @@ nu = "bij de proefbouw naast GN8178 leggen"
 [[open_punt]]
 waar = "met de hand, niet in gebouw.toml"
 punt = "De hele postingang (vaste hoogten in postingang.py), het glas naast de klok, de aansluiting van de zuidtoren op het vleugeldak en de maten van de hal"
-nu = "bij de bouw, volgens de handlijst in 0.1.9"
+nu = "gedaan, zie de handlijst in 0.1.9"
