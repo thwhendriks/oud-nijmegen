@@ -80,8 +80,8 @@ class Plan:
         # F33161: vanuit het zuidelijke zijveld schuin naar de voorwand, wijzerplaat links van de zuil
         yield dict(naam="F33161", positie_m=(self.assen[0]-.83, self.hart+1.39, self.z+1.72),
                    kijk_graden=(-79, 0, 0), brandpunt_mm=13.72, verschuiving=(0, .151), beeld_px=(16, 9))
-        yield dict(naam="F65733", positie_m=(self.l+1.33, self.d+1.64, self.kapiteel+1.45),
-                   kijk_graden=(34, 20, 0), brandpunt_mm=22.5, beeld_px=(16, 9))
+        yield dict(naam="F65733", positie_m=(self.h-1.33, self.achter-1.64, self.kapiteel+1.45),
+                   kijk_graden=(214, 20, 0), brandpunt_mm=22.5, beeld_px=(16, 9))
         yield dict(naam="wijzerplaat", positie_m=(.18, self.hart+.285, self.z+2.55),
                    kijk_graden=(-91, 42, 0), brandpunt_mm=26, beeld_px=(16, 9))
         yield dict(naam="kapiteel", positie_m=(self.assen[1]-1.6, self.voor+1.95, self.kapiteel-.845),

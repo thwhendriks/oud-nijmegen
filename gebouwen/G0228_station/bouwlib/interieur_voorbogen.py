@@ -104,6 +104,76 @@ def console(B, st, u, b, z, stam, eind, maten):
             B.vlak("steen", [st.p(u+w*cos(g), z+laag+v*h, stam+w*sin(g)) for g, w, v in ((e, p, x), (a, p, x), (a, q, y), (e, q, y))])
 
 
+def rol(B, st, u, half, hart, d, straal, top):
+    """Rol van een voluut om de as (hoogte hart, diepte d), van onderen tot tegen het blok erboven, met een bies en een spiraal opzij."""
+    fijn = B.detail > 1
+    n = 16 if fijn else 7
+    maat = min(1, straal/.215)                    # bies, spiraal en oog krimpen mee met een kleine rol
+    eind = asin((top-hart)/straal) if top-hart < straal else pi/2
+    hoeken = [-pi/2+(eind+pi/2)*i/n for i in range(n+1)]
+    bies = [(-half, 0), (-half+.03*maat, 0), (-half+.045*maat, -.012*maat), (half-.045*maat, -.012*maat), (half-.03*maat, 0), (half, 0)] if fijn else [(-half, 0), (half, 0)]
+    for a, b in zip(hoeken, hoeken[1:]):
+        def punt(g, x, r):
+            return st.p(u+x, hart+(straal+r)*sin(g), d+(straal+r)*cos(g))
+        for (x, r), (y, w) in zip(bies, bies[1:]):
+            naar(B, "steen", [punt(a, x, r), punt(a, y, w), punt(b, y, w), punt(b, x, r)], st.n*cos((a+b)/2)+OP*sin((a+b)/2))
+        for s in (-1, 1):
+            naar(B, "steen", [st.p(u+s*half, hart, d), punt(a, s*half, 0), punt(b, s*half, 0)], st.u*s)
+    for s in (-1, 1):
+        naar(B, "steen", [st.p(u+s*half, hart, d), punt(eind, s*half, 0), st.p(u+s*half, top, d)], st.u*s)
+        # De spiraal ligt op het zijvlak en wordt naar het oog toe smaller.
+        n, winding, dik = (40, 1.9, .013) if fijn else (12, 1.25, .013)
+        lijn = []
+        for i in range(n+1):
+            t = i/n
+            a, r, w = eind-2*pi*winding*t, (straal-.018*maat)*(1-t)**.85+.035*maat*t, (.017*(1-t)+.009*t)*maat
+            lijn.append([(d+(r+e)*cos(a), hart+(r+e)*sin(a)) for e in (w, -w)])
+        for i, ((a, b), (c, e)) in enumerate(zip(lijn, lijn[1:])):
+            naar(B, "steen", [st.p(u+s*(half+dik), h, x) for x, h in (a, b, e, c)], st.u*s)
+            for p0, p1, k in ((a, c, 1), (b, e, -1)):
+                buiten = (st.n*((p0[0]+p1[0])/2-d)+OP*((p0[1]+p1[1])/2-hart))*k
+                naar(B, "steen", [st.p(u+s*half, p0[1], p0[0]), st.p(u+s*half, p1[1], p1[0]),
+                                  st.p(u+s*(half+dik), p1[1], p1[0]), st.p(u+s*(half+dik), p0[1], p0[0])], buiten)
+        n = 12 if fijn else 6
+        oog = [(d+.038*maat*cos(2*pi*i/n), hart+.038*maat*sin(2*pi*i/n)) for i in range(n)]
+        naar(B, "steen", [st.p(u+s*(half+dik+.006), h, x) for x, h in oog], st.u*s)
+        for (x, h), (y, k) in zip(oog, oog[1:]+oog[:1]):
+            naar(B, "steen", [st.p(u+s*half, h, x), st.p(u+s*half, k, y), st.p(u+s*(half+dik+.006), k, y), st.p(u+s*(half+dik+.006), h, x)],
+                 st.n*((x+y)/2-d)+OP*((h+k)/2-hart))
+
+
+def muurconsole(B, st, y, top, m):
+    """Console aan de zijmuur van het risaliet, waar de voorboog op rust: dekplaat, blok, voluut, geribd blok en een staart (F65729).
+
+    Hoogten in de maten zijn gerekend vanaf de bovenkant van het kapiteel ernaast; d loopt van de muur de hal in.
+    """
+    u, blokken = st.u.y*y, m["blokken_m"]
+    for onder, boven, uit, half in blokken:
+        B.sdoos(st, "steen", u-half, u+half, top+onder, top+boven, -.01, uit, rug=True)
+    hart, straal, diep = m["voluut_m"]
+    half = blokken[-2][3]
+    B.sdoos(st, "steen", u-half, u+half, top+hart-straal, top+blokken[-2][0], -.01, diep, rug=True)
+    rol(B, st, u, half, top+hart, diep, straal, top+blokken[-2][0])
+    onder, boven, uit, half = blokken[-1]
+    if B.detail > 1:
+        # Staande ribben op het voorvlak van het onderste blok.
+        n, stap = m["ribben"], 2*half/m["ribben"]
+        for i in range(n):
+            a = u-half+(i+.5)*stap
+            lijn = [(a+.36*stap*sin(pi*(k/6-.5)), uit+.018*cos(pi*(k/6-.5))) for k in range(7)]
+            for (x, d), (w, e) in zip(lijn, lijn[1:]):
+                naar(B, "steen", [st.p(x, top+onder+.02, d), st.p(w, top+onder+.02, e), st.p(w, top+boven, e), st.p(x, top+boven, d)],
+                     st.n+st.u*((x+w)/2-a)/stap)
+            naar(B, "steen", [st.p(x, top+onder+.02, d) for x, d in lijn], -OP)
+    # De staart loopt in een holle lijn terug naar de muur.
+    n, eind = 6 if B.detail > 1 else 3, m["staart_m"]
+    pad = [(onder+(eind-onder)*i/n, 1-sin(pi/2*i/n)) for i in range(n+1)]
+    for (h, r), (l, w) in zip(pad, pad[1:]):
+        hoek = [[st.p(u+s*half*(.35+.65*q), top+k, d) for s, d in ((-1, 0), (-1, uit*q), (1, uit*q), (1, 0))] for k, q in ((h, r), (l, w))]
+        for i, kant in enumerate((-st.u, st.n, st.u)):
+            naar(B, "steen", [hoek[0][i], hoek[0][i+1], hoek[1][i+1], hoek[1][i]], kant-OP*.1)
+
+
 def voluutconsole(B, st, u, z, stam, voor, m):
     """Console aan het plein (F65729, F33161): hol met drie cannelures, twee blokken, voluut, twee treden en een meloenknop.
 
@@ -141,39 +211,7 @@ def voluutconsole(B, st, u, z, stam, voor, m):
     B.sdoos(st, "steen", u-half, u+half, z+hart-straal, z+top, stam-.01, d, rug=True)
     for laag, hoog, e in m["treden_m"]:
         B.sdoos(st, "steen", u-half, u+half, z+laag, z+hoog, stam-.01, voor-e, rug=True)
-    # Rol van de voluut, van onderen tot tegen het smalle blok, met een bies aan elke kant.
-    n = 16 if fijn else 7
-    eind = sin((top-hart)/straal) if top-hart < straal else pi/2
-    hoeken = [-pi/2+(eind+pi/2)*i/n for i in range(n+1)]
-    bies = [(-half, 0), (-half+.03, 0), (-half+.045, -.012), (half-.045, -.012), (half-.03, 0), (half, 0)] if fijn else [(-half, 0), (half, 0)]
-    for a, b in zip(hoeken, hoeken[1:]):
-        def punt(g, x, r):
-            return st.p(u+x, z+hart+(straal+r)*sin(g), d+(straal+r)*cos(g))
-        for (x, r), (y, w) in zip(bies, bies[1:]):
-            naar(B, "steen", [punt(a, x, r), punt(a, y, w), punt(b, y, w), punt(b, x, r)], st.n*cos((a+b)/2)+OP*sin((a+b)/2))
-        for s in (-1, 1):
-            naar(B, "steen", [st.p(u+s*half, z+hart, d), punt(a, s*half, 0), punt(b, s*half, 0)], st.u*s)
-    for s in (-1, 1):
-        naar(B, "steen", [st.p(u+s*half, z+hart, d), punt(eind, s*half, 0), st.p(u+s*half, z+top, d)], st.u*s)
-        # De spiraal ligt op het zijvlak en wordt naar het oog toe smaller.
-        n, winding, dik = (40, 1.9, .013) if fijn else (12, 1.25, .013)
-        lijn = []
-        for i in range(n+1):
-            t = i/n
-            a, r, w = eind-2*pi*winding*t, (straal-.018)*(1-t)**.85+.035*t, .017*(1-t)+.009*t
-            lijn.append([(d+(r+e)*cos(a), z+hart+(r+e)*sin(a)) for e in (w, -w)])
-        for i, ((a, b), (c, e)) in enumerate(zip(lijn, lijn[1:])):
-            naar(B, "steen", [st.p(u+s*(half+dik), h, x) for x, h in (a, b, e, c)], st.u*s)
-            for p0, p1, k in ((a, c, 1), (b, e, -1)):
-                buiten = (st.n*((p0[0]+p1[0])/2-d)+OP*((p0[1]+p1[1])/2-z-hart))*k
-                naar(B, "steen", [st.p(u+s*half, p0[1], p0[0]), st.p(u+s*half, p1[1], p1[0]),
-                                  st.p(u+s*(half+dik), p1[1], p1[0]), st.p(u+s*(half+dik), p0[1], p0[0])], buiten)
-        n = 12 if fijn else 6
-        oog = [(d+.038*cos(2*pi*i/n), z+hart+.038*sin(2*pi*i/n)) for i in range(n)]
-        naar(B, "steen", [st.p(u+s*(half+dik+.006), h, x) for x, h in oog], st.u*s)
-        for (x, h), (y, k) in zip(oog, oog[1:]+oog[:1]):
-            naar(B, "steen", [st.p(u+s*half, h, x), st.p(u+s*half, k, y), st.p(u+s*(half+dik+.006), k, y), st.p(u+s*(half+dik+.006), h, x)],
-                 st.n*((x+y)/2-d)+OP*((h+k)/2-z-hart))
+    rol(B, st, u, half, z+hart, d, straal, z+top)
     # De knop: een meloen met ribben, een hals en een punt. Wat in de stam valt, vervalt.
     e, ribben, profiel = m["knop_m"], m["knop_ribben"], m["knop_profiel_m"]
     e, k = voor-e, 4 if fijn else 2

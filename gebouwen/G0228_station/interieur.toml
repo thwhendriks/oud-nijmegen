@@ -3,7 +3,7 @@
 [foto]
 F65731 = "1892, hal in afbouw. Langs de gevel naar links (−X), windvang links, loket rechts. Vier zuilvoeten en kapitelen geven schaal en perspectief."
 F65730 = "1895, hal vanaf de pleinzijde schuin naar de loketten (−X, +Y). Mannen bij de balie, tegelrijen en zuilen."
-F65733 = "1892, hoog in de hal schuin langs de gewelven naar de vensterwand, zijde onzeker. Tweelichten en breedte van de scheibogen."
+F65733 = "1892, noordelijke zijbeuk, vanaf de gaanderij aan het perron schuin langs de gewelven naar het plein. Tweelichten en breedte van de scheibogen."
 F33161 = "1892, vanuit de hal naar het plein (−Y), middeningang links. Drie assen onder het roosvenster, deurbladen en zuilvoet."
 F33162 = "1892, wachtkamer diagonaal naar drie glasdeuren, buffet rechts. Schaal uit deurbladen en bank. Oriëntatie onbekend, naar de perronzijde in het zuidelijke hoekgebouw."
 ZN36252 = "Archiefjaar 1892, langs de loketten naar +X, met de noordwand achterin. De afdruk van het archief is gespiegeld: teruggespiegeld is de schildering achterin die van de noordwand op F65729. Reizigster, lessenaar bij het linker hoekloket, hekken en deuren achterin. Datering onzeker."
@@ -466,9 +466,9 @@ hoekpijler_m = [6.57, 6.98]
 ingangsbundel_m = [8.60, 9.05, 10.95]
 # alleen nog gebruikt in interieur_bogen.py, voor de bovenkant van de bundels
 inzet_m = 1.50
-# standpunt van F65733, voor wie het beeld wil natrekken; interieur.py gebruikt nog een geschat standpunt
+# standpunt van F65733, voor wie het beeld wil natrekken: noordelijke zijbeuk, vanaf de gaanderij aan het perron
 # opnieuw gepast bij issue 117; de afdruk is in de hoogte 3 procent verder uitgerekt dan F65729 en F65730, net als F65731 (ook 1892)
-camera_f65733 = { x_m = -13.877, y_m = 1.105, oog_m = 7.866, richting = 31.725, helling = -0.634, rol = -0.385, lens_mm = 23.718, verschuiving = [-0.0047, 0.2727], beeld_px = [3156, 2520], hoogteschaal = 1.0335 }
+camera_f65733 = { x_m = 14.008, y_m = 14.099, oog_m = 7.831, richting = 211.731, helling = -0.866, rol = -0.324, lens_mm = 24.149, verschuiving = [-0.0047, 0.2779], beeld_px = [3156, 2520], hoogteschaal = 1.0301 }
 # F33161 opnieuw opgelost met de klok en de hoge vensters van 959-3205 als vaste punten; restfout 10 van 2600 pixels
 # Let op: die vaste punten zijn ca. 0,28 m te laag ingemeten (nul op y 3994 in plaats van 4010). Met de juiste nul komt het gewelf op
 # F33161 ca. 0,4 m hoger uit. De hoogten hieronder komen daarom vooral van F65729 en ZN36252, die elkaar bevestigen. Marge ca. 0,2 m, B.
@@ -485,7 +485,7 @@ muraal_m = [10.64, 11.70]
 kap_m = 13.02
 aanzet_m = 9.56
 knop_m = [9.30, 9.70]
-# de schildribben aan de lange wanden liggen iets lager
+# de schildribben aan de lange wanden liggen iets lager; gemeten aan het plein
 voor = { gordel = [8.42, 4.60, 3.88, 2.2], kap_m = 12.57 }
 achter = { gordel = [8.42, 4.60, 3.88, 2.2], kap_m = 12.57 }
 
@@ -502,14 +502,14 @@ achter = { gordel = [9.92, 4.60, 3.38, 2.05], kap_m = 13.55 }
 
 [gewelf.verantwoording]
 "kolommen, rijen, rijen_px, kruin_x_m, ingang_y_m" = { bron = "HUA 959-3211", methode = "Rechtstreeks van het blad, 118 px/m. De zijbeuken eindigen aan het plein niet op de zuilenrij van 1,45 maar verder in de hal, zie zij_plein_y_m", betrouwbaarheid = "A" }
-"zij_plein_y_m" = { bron = "HUA 959-3211 en F65731", methode = "Het blad tekent de gemetselde pijler tot 0,05 m voor de rand (hart 1,60) en het gewelf tot 1,64; F65731 geeft 1,62. Eerst stond hier 1,45 naar F65733. Aan de rechterrand van die foto komt alles 0,15 tot 0,2 m te dicht bij het plein uit, ook onderdelen die op F65729 en F65731 kloppen", betrouwbaarheid = "A" }
+"zij_plein_y_m" = { bron = "HUA 959-3211 en F65731", methode = "Het blad tekent de gemetselde pijler tot 0,05 m voor de rand (hart 1,60) en het gewelf tot 1,64; F65731 geeft 1,62. Eerst stond hier 1,45 naar F65733, maar die foto kijkt naar het plein (issue 117)", betrouwbaarheid = "A" }
 "muraalrib_m, rib_m, gordel_m, sluitstenen" = { bron = "HUA 959-3211", methode = "Breedte tussen de buitenste lijnen: rib 18 px, gordel 31 px, ringen 46 en 73 px. F65733 bevestigt rib en gordel", betrouwbaarheid = "A" }
 "zij.gordel, zij.diagonaal, zij.muraal_m, zij.kap_m" = { bron = "F65733, F65729, F65730 en F65731", methode = "Onderkant van elke rib gesneden met zijn vlak op het plan, daarna een kromme gepast. Hoogten van F65733 en daarna op de schaal van F65729 en F65730 gezet (issue 117): 0,13 m lager op 8 m, 0,38 m lager in de kruin. De render valt op F65729, F65730 en F65731 binnen 3 cm", betrouwbaarheid = "A" }
 "midden.gordel, midden.muraal_m" = { bron = "F33161, F65729, F65731 en ZN36252", methode = "Vorm van de schildrib boven de wijzerplaat op 19 punten van F33161 en F65729. Hoogten van F65731 en F65729 (issue 117): de render valt daar binnen 4 cm, langs het plein binnen 10 cm", betrouwbaarheid = "B" }
 "midden.diagonaal, midden.kap_m" = { bron = "F33161, ZN36252 en F65731", methode = "Rib van de rozet boven de ingang naar de zuil en de aanzet op de bundel (F33161, ZN36252), op hoogte gezet met F65731 (issue 117)", betrouwbaarheid = "B" }
 "midden.achter" = { bron = "F65731", methode = "Schildrib tegen het perron hangt 0,43 m lager dan de gordels, zoals in de zijbeuk (issue 117). De bovenkant valt net binnen de foto", betrouwbaarheid = "B" }
-"zij.achter, afloop_m" = { bron = "F65733", methode = "Schildrib tegen de perronwand in de zuidelijke zijbeuk hangt 0,45 m lager dan de gordels", betrouwbaarheid = "B" }
-"zij.voor" = { bron = "geen", methode = "Gelijk gehouden aan de perronkant", betrouwbaarheid = "C" }
+"zij.voor, afloop_m" = { bron = "F65733", methode = "Schildrib tegen de pleinwand in de noordelijke zijbeuk hangt 0,45 m lager dan de gordels", betrouwbaarheid = "B" }
+"zij.achter" = { bron = "F65731", methode = "Gelijk gehouden aan de pleinkant. In de middenbeuk hangt de schildrib aan het perron net zo ver lager, zie midden.achter", betrouwbaarheid = "C" }
 "steek_m, bol_m" = { bron = "F65733", methode = "Zichtbare zijkant van gordel en rib onder de kap; de bolling is geschat", betrouwbaarheid = "C" }
 "gordel_laag_m, rib_laag_m, muraal_laag_m, gordelsteen_m, ribsteen_m" = { bron = "F65733", methode = "Blokken langs de ribben geteld en gemeten", betrouwbaarheid = "B" }
 "bundel, naast_m, knop_m, aanzet_m" = { bron = "F65733 en F65729", methode = "Pijlers en consoles onder de ribben, met de camera gesneden met hun vlak", betrouwbaarheid = "B" }
@@ -551,7 +551,7 @@ doorgang_m = [8.15, 8.265, 8.575]
 
 # Per gaanderij: voorkant van de rand; hart van de zuiltjes en hun plaats van buiten naar binnen; dekplaat, begin en eind van
 # het kwartboogje, hart van de boog en bovenkant van het natuursteen; van het hart van het zuiltje tot de boog; graden van de
-# blokken uit de kruin; achterkant van de muurpijler; doorgang van en tot;
+# blokken uit de kruin; achterkant van de muurpijler; doorgang van en tot (alleen aan het perron);
 # breedte en uitstek van de ondiepe muurpijler op de lange wand achter een zuiltje (penant). pijler = de gemetselde pijler van de bundel naast de
 # zuilenmuur: console onder de zijpijler (onder, boven, bovenkant zijpijler) en lagen (blok, vak en steenlaag van de pijler,
 # dezelfde van de zijpijler, begin baksteen en eerste steenlaag).
@@ -565,7 +565,6 @@ boog_m = [9.155, 9.565, 9.87, 10.27, 10.225]
 schouder_m = 0.585
 blokken = [0, 30, 60]
 muurpijler_m = 1.27
-doorgang_m = [0.74, 1.24]
 pijler = { console_m = [7.565, 8.08, 10.35], lagen_m = [[0.21, 0.705, 0.19], [0.19, 0.67, 0.19], [6.55, 7.00]] }
 
 [gaanderij.perron]
@@ -635,19 +634,19 @@ zuiltje_voet_m = [0.32, 0.62, 0.86, 0.96]
 kapiteel_m = [10.12, 10.375]
 
 [gaanderij.verantwoording]
-"rand_m (plaats), hart_m, zuiltjes_m, muurpijler_m" = { bron = "HUA 959-3211, F65729, F65730, F65731 en F65733", methode = "Van het blad. F65730 en F65733 (perron) en F65729 en F65731 (plein) geven dezelfde plaats op 5 cm. Aan de rechterrand van F65733 staan de zuiltjes aan het plein 0,15 m dichter bij de gevel; daar klopt de camera niet, zie zij_plein_y_m bij het gewelf. In de hoek met de kopwand tekent het blad het zuiltje op x 14,33. Daar staat in het model (en op F65730) de gemetselde pijler van het gewelf, het zuiltje schuift 0,17 m en staat er nu vlak naast", betrouwbaarheid = "A" }
+"rand_m (plaats), hart_m, zuiltjes_m, muurpijler_m" = { bron = "HUA 959-3211, F65729, F65730, F65731 en F65733", methode = "Van het blad. F65730 (perron) en F65729, F65731 en F65733 (plein) geven dezelfde plaats op 5 cm. In de hoek met de kopwand tekent het blad het zuiltje op x 14,33. Daar staat in het model (en op F65730) de gemetselde pijler van het gewelf, het zuiltje schuift 0,17 m en staat er nu vlak naast", betrouwbaarheid = "A" }
 "dwars_m" = { bron = "HUA 959-3211, rechterhelft", methode = "Dikte en plaats van het blad. De onderkant staat op geen tekening. In de middenbeuk is de muurpijler op F33161 tot 11,6 m vrij te zien, dus het muurtje begint daarboven; in de zijbeuken op de geboorte van de grote boog, omdat F65733 daaronder niets toont (C)", betrouwbaarheid = "C" }
 "penant_m" = { bron = "HUA 959-3211", methode = "Breedte en uitstek van het blad, het hart op dat van het zuiltje. Op F33161 is het voorvlak te zien van het loopvlak tot 11,6 m, met de steenbanden eromheen. Daarboven doorgetrokken tot de zoldering (C)", betrouwbaarheid = "B" }
 "blok_uit_m" = { bron = "HUA 959-3211", methode = "18 en 34 px op schaal 2 voor de rand, aan het perron en aan het plein gelijk", betrouwbaarheid = "A" }
 "rand_m (hoogte), blok_m, tand_m" = { bron = "F65730, F65733, F65729 en F33161", methode = "Bovenkant 6,25 (F65730 en F65733) en 6,27 m (F65729). F33161 geeft 6,15, maar daar staat de hele wand 0,1 m te laag. Een doorlopende hoogte op alle wanden. Rand en tandlijst lopen om de blokken heen, met twee treden onder een zuiltje en drie onder een gemetselde pijler (F65730, F65733)", betrouwbaarheid = "A" }
 "zuiltje_m, zuiltje_voet_m, kapiteel_hoog_m" = { bron = "F65733, F65730 en F33161", methode = "Schacht 0,27 tot 0,30 m, vierkant blok, taille en ring; kapiteel met bladwerk, een kop en een vierkante dekplaat. Het beeldhouwwerk is naar de foto vereenvoudigd", betrouwbaarheid = "B" }
-"plein en perron: boog_m, schouder_m, blokken; ring_m, muur_m" = { bron = "F65733", methode = "Vak x -8,63 tot -5,79 aan het perron, rechtgetrokken op y 13,687: kwartboog van het kapiteel naar een roos, daarop een halfronde boog met vijf blokken. Dikte van de zichtbare dagkant 0,27 m. De andere vakken met dezelfde schouder; F33161 toont die vorm ook aan het plein", betrouwbaarheid = "B" }
+"plein en perron: boog_m, schouder_m, blokken; ring_m, muur_m" = { bron = "F65733", methode = "Vak x 5,79 tot 8,63 aan het plein, rechtgetrokken op het voorvlak: kwartboog van het kapiteel naar een roos, daarop een halfronde boog met vijf blokken. Dikte van de zichtbare dagkant 0,27 m. De andere vakken met dezelfde schouder; F65730 toont die vorm ook aan het perron", betrouwbaarheid = "B" }
 "midden: boog_m, schouder_m, blokken" = { bron = "F33161", methode = "Rechtgetrokken op y -1,33: kruin om de wijzerplaat 12,8 m, zijvakken 11,7 m, na het gelijkzetten van de hoogten (issue 117)", betrouwbaarheid = "B" }
 "midden_perron: boog_m, schouder_m, blokken, zoldering_m" = { bron = "F65730; middelste vak F65731", methode = "Zijvak: dekplaat 9,7 m, kwartboog tot 10,25 m en de roos op x -3,6, rechtgetrokken op y 13,56. De bovenkant valt buiten de foto. Middelste vak naar het plein, op F65731 0,37 m lager (B). Vlakke zoldering erboven zonder bron, hoog genoeg voor het raam (12,45 m)", betrouwbaarheid = "C" }
 "pijler" = { bron = "HUA 959-3211, F65733 en F65731 (zijbeuk), F65730 (middenbeuk)", methode = "De middelste pijler van de bundel loopt langs het zuiltje door tot een blok op de rand, de zijpijler aan de kant van de hal staat op een vierkante console. Rechtgetrokken op zijn voorvlak. Aan het plein dezelfde hoogten; F65731 toont daar dezelfde vorm", betrouwbaarheid = "A" }
 "midden: voorboog_m, console_m, stam_m" = { bron = "F33161 en F65729", methode = "Drie bogen onder de rand, rechtgetrokken op y -1,15, met dezelfde 0,1 m erbij als de rand. Vorm van de console van F65729 (zijbeuk)", betrouwbaarheid = "B" }
 "hek_m" = { bron = "F33161, F65729 en F65730", methode = "Alleen een bovenregel, stijlen los in de rand. Middenvak 12, breed zijvak 11 en smal zijvak 10 tussenruimten van 0,222 tot 0,235 m, zijvak in de middenbeuk 9. Bovenregel op 7,02 m (gemiddelde van drie foto's), met een krul en een staafje aan het zuiltje; naast de eindstijl een schoor, vlak onder de regel een bandje om elke stijl. Op F65731 en F65733 (1892) staat het hek er nog niet", betrouwbaarheid = "A" }
-"doorgang_m" = { bron = "HUA 959-3211 en F65730 (perron), F65733 (plein)", methode = "Aan het perron getekend en op F65730 te zien. Aan het plein tekent het blad een dichte muur, maar F65733 (1892) toont een doorgang met segmentboog en sluitsteen, 0,51 m breed. Op F65729 (1895) is de muur aan de kant van de middenbeuk dicht en hangt er het doek met de adelaar; de doorgang is daarom alleen aan de zijbeuk open. De plaats is met 0,2 m gecorrigeerd voor de afwijking aan de rand van F65733", betrouwbaarheid = "B" }
+"doorgang_m" = { bron = "HUA 959-3211 en F65730", methode = "Alleen aan het perron: zo tekent het blad het en zo staat het op F65730. Aan het plein tekent het blad een dichte muur en is hij op F65729 dicht. De doorgang op F65733 is die van het perron; de foto is vanaf die kant genomen (issue 117)", betrouwbaarheid = "A" }
 "vakken" = { bron = "HUA 959-3211, F65729, F65731 en F65733", methode = "Plaats en breedte van het blad, gecontroleerd op beide foto's (3 cm). Hoogten rechtgetrokken op het voorvlak van de muur (x 5,415 en 4,835) en op de schaal van F65729 en F65730 gezet (issue 117): binnen 2 cm op F65729, F65730 en F65731", betrouwbaarheid = "A" }
 "vakken.top_m" = { bron = "geen", methode = "Bovenkant van de muur, verborgen boven de aansluiting van de gewelven", betrouwbaarheid = "C" }
 "hoogten boven 7 m" = { bron = "F65729, F65730, F65731 en F65733", methode = "Eerst gemeten op F65733 en F65731, elk met een eigen schaal in de hoogte. Bij issue 117 zijn ze samen op één schaal gezet: op 8 m 0,13 m lager en per meter hoger nog 0,046 m. Gecontroleerd door de render punt voor punt met de foto's te vergelijken", betrouwbaarheid = "A" }
