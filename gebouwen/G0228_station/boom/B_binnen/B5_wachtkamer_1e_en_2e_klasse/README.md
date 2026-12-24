@@ -41,7 +41,7 @@ De vleugel is 13,50 m breed.
 | Deuren in de noordwand | twee: naar het damessalon (y 8,9 tot 10,4) en naar het portaaltje van de toiletten (y 6,4 tot 7,9); opening ca. 1,45 m, deurblad ca. 2,1 m, met een spitse kap tot ca. 2,9 m boven de vloer | 959-3209 (x 3460-3630 en 3750-3925, y 4510-4850); 959-3203 | A |
 | Perronzijde | drie openingen tussen wandpijlers | 959-3203 | A |
 | Pleinzijde | drie vensters | 959-3203, 959-3205 | A |
-| Vloer | 0,62 m boven het trottoir aan het plein en 0,2 m boven het perron, zoals getekend op GH | 959-3209 (Y 4850 tegen 4923 en 4877) | B (zie 0.1.4) |
+| Vloer | gelijk met het perron, op 1 cm na (GH, na het rechtzetten van de scan). In het model 0,64 m boven het trottoir, keuze van de eigenaar (#214). Eerder stond hier 0,62 m en 0,2 m boven het perron: die maten waren op de scheve scan afgelezen | 959-3209 | B (zie 0.1.4) |
 | Plafond | onderkant balklaag ca. 5,65 m boven de vloer; bovenkant zolderbalklaag 6,11 m | 959-3209; `interieur.toml` [peilen] verdieping_gh | A |
 | Kroonlijst | ca. 5,3 tot 5,7 m boven de vloer | 959-3209 | B |
 | Lambrisering | houten paneelwerk met vierkante vakken, ca. 1,06 m hoog | 959-3209 (Y 4725-4850) | A |
@@ -64,8 +64,8 @@ Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_h
 
 ## Het model nu
 
-Geen interieur. De zaal valt binnen de schil van de linkervleugel. De vloerhoogte van het model (0,75 m,
-`gebouw.toml` [linkervleugel]) ligt 0,13 m hoger dan GH aangeeft.
+Geen interieur. De zaal valt binnen de schil van de linkervleugel. De vloerhoogte van het model is 0,64 m
+(`gebouw.toml`, linkervleugel, #214): 0,04 m boven het perron, waar GH hem gelijk met het perron tekent.
 
 ## Interpretatie
 

@@ -3144,6 +3144,36 @@ een glasvlak over de hele nis en de tegelvloer viel samen met de stenen drempel;
   ook de hal en de deuren aan het perron.
 - In de hal staat vóór de perrondeuren een ruit over de volle hoogte. Dat was al zo en hoort bij B1.1.
 
+### #198 · A1.4 Vervolg: de pleindeur vanuit de hal (Claude Code, 24-12-2026)
+
+Bij de review van #198 bleek dat de dichte pleindeur vanuit de hal op twee punten niet meer klopte met F65729.
+
+| Wat | Was | Nu | Bron | Betrouwbaarheid |
+|---|---|---|---|---|
+| Ruiten van dichte bladen, vanuit de hal | donker: het ondoorzichtige glas van de gevel | licht, met hetzelfde glas als de klok | F65729 | B |
+| Kroonlijst boven de deur | twee vlakke planken die 0,5 en 1 cm uitstaken | kap, vlakke band en twee smalle ribben, samen 0,29 m hoog | F65729 | B |
+| Uitsteek van de lijst | 1 cm | 6 cm | gekozen, binnen de nis | C |
+
+**Getoetst zonder Blender.** Het kozijn is los opgebouwd en met de camera van F65729 over de foto getekend. De vier donkere voegen in de lijst liggen
+binnen 1 cm. De ruiten van alle dichte deuren wijzen naar de hal en liggen 1 mm voor het glas van de gevel.
+
+**Drie uitvoeringen.** De extra ruiten zijn alleen voor de renders, waar het gevelglas ondoorzichtig is. De webversie van de hal had al eigen bladen met
+doorzichtig glas. In de three.js-kijker is het gevelglas zelf doorzichtig; daar zouden de extra ruiten vanaf het plein oplichten, dus daar staan ze niet.
+De kroonlijst is in alle drie dezelfde.
+
+**Wat afwijkt**
+- De bladen liggen in het model dieper in het kozijn dan op F65729 (1895). Die diepte komt van GN11218 (1935) en blijft zo.
+- Op de foto lopen drie lichte plekken over de bovenrand van de kap. Niet verklaard, dus niet gemaakt.
+- De kleur van het hout is een keuze (C). Op F65729 hebben kozijn en bladen dezelfde toon, maar platen uit die tijd waren meestal weinig gevoelig voor rood:
+  roodbruin hout kan er even donker op staan als donkerbruin.
+
+**Eén kleur hout** (keuze van de eigenaar, 24-12). Kozijn en kroonlijst aan de kant van de hal waren roodbruin, zoals het andere hout in de hal, en de bladen
+donkerbruin. Nu zijn ze alle drie van het donkere hout van de bladen, ook in de webversie van de hal; daar waren ook de bladen roodbruin.
+
+**Gebouwd en gerenderd** (middag van 24-12). De hal bouwt zonder fouten. Naast F65729 zijn de ruiten licht en heeft de kroonlijst dezelfde kap en ribben op
+dezelfde hoogte. Vanaf het plein lichten de ruiten niet op. Daarna is de hal nog eens gebouwd en gerenderd met het donkere kozijn: kozijn, lijst en bladen
+hebben nu dezelfde kleur. De webversie en de three.js-kijker zijn nog niet gebouwd.
+
 ### #51 · Dakkapel met spitsdakje (Claude Code, 23-12-2026)
 
 **Gedaan.** Alle houten dakkapellen van het station komen nu uit één module, `bouwlib/dakkapel.py`, met een grote en een kleine uitvoering. De maten staan
@@ -3958,6 +3988,168 @@ Alleen onderzoek. `gebouw.toml`, `bouw.py` en `bouwlib/` zijn niet gewijzigd. Ta
 
 **Keuze van de eigenaar:** de lengte blijft voorlopig 112,9 m; de goot van de middenbouw komt op 12,65 m
 en de rest van de gevel ca. 4% lager. Nok, topgevel, vleugels en diepte worden eerst nagemeten. Uitvoeren gebeurt in een eigen taak; het model is hier niet gewijzigd.
+
+### #205 · B1.1 Raamnissen van de hoge vensters (Claude Code, 24-12-2026)
+
+De nissen om de hoge vensters aan het plein en het perron waren kaal. Op F65733 (1892) is er een van dichtbij te zien, op F65730 de andere kant.
+
+**Gedaan**
+
+| Onderdeel | Was | Nu | Bron |
+|---|---|---|---|
+| Boog boven het venster | glad pleister | vijf donkere blokken die de nis in lopen, met een dunne voeg om de boog | F65733, F65730, F65729 |
+| Vorm van de nis | geboorte en kruin geschat uit 959-3205 | cirkelboog gemeten: straal 1,38 m aan het plein; aan het perron ronder, en in de middenbeuk hoger | F65733, F65730 |
+| Rand om elk licht | één schuine kant | profiel: sponning, vlak, schuine kant naar het glas | F65733 |
+| Vensterbank | vlakke borstwering | schuin, met twee rijen van tien donkere tegeltjes | F65733, 959-3211 |
+| Roeden | alleen de zware | halverwege steeds een dunne | F65733 |
+| Middenstijl | 0,14 m | 0,20 m van glas tot glas | F65733, F33161 |
+| Nis naast de klok | boog 0,15 m te laag aangezet, banden 0,20 tot 0,45 m te hoog | boog met een cirkel gemeten; banden gelijk met de zijmuur van het risaliet, ook op de penanten naast de klok; band boven de nis | F65729, F33161 |
+| Banden op de pleinwand | 0,14 tot 0,30 m hoger dan de steenlagen in de bundels | op dezelfde hoogte, met een band boven de nis; ze lopen de nis in | F65733 |
+
+**Toets.** Venster, nis en banden naast F65733, F65730, F65729 en F33161 gelegd. De vier banden liggen binnen 2 cm op F65733. F65729 geeft voor de roeden van een ander venster dezelfde
+hoogten als F65733 (9,58 en 8,88 tegen 9,60 en 8,89 m): twee foto's bevestigen elkaar. De boog van de lichten en de
+plaats van de blokken ten opzichte van het glas kloppen. Geen nieuwe samenvallende vlakken in de hal.
+
+**Wat nog afwijkt**
+- Het hele venster staat 0,2 tot 0,35 m hoger dan op de foto's, omdat het vastzit aan de gevel. De gevel wordt in een eigen taak verlaagd (goot 12,65 m,
+  beslispunt 0.1.9). Roeden en voet komen nu rechtstreeks uit `gebouw.toml` (`gevelmaten`), en de nis staat ten opzichte van de kruin van het gevelraam:
+  die schuiven dan vanzelf mee. `raam_m`, `deur_m`, `koppen_m` en de hoogten van het klokvenster zijn vaste getallen en moeten met de hand mee.
+- Doorgerekend met die goot en een vloer op 0,64 m (#206): zakt de hele hal met de vloer mee, dan komen de roeden binnen 0,04 m van F65733. Blijven de wanden
+  staan, dan komen ze 0,10 tot 0,14 m te laag. Zwakke toets: 1% in de hoogte van de hal is 0,08 m.
+- Zolang het venster te hoog staat, blijft er aan het plein 0,33 m ruimte tussen de onderste blokken en de band waar ze op de foto op staan.
+- De middenstijl is anders gebouwd dan getekend: 0,20 m op twee foto's en twee vensters, 0,15 tot 0,185 m op 959-3205 en 959-3211. De opening blijft 1,60 m aan het plein, een licht wordt 0,70 m breed. De foto is gevolgd; aan de gevelkant stond hij al op 0,20 m.
+- De boog aan het perron is gemeten op een foto die er schuin langs kijkt (C). De vensterbank aan het perron en in het risaliet is overgenomen van het plein (C).
+
+**Na de eerste bouw verbeterd**
+- Middenstijl onder de klok: het ronde zuiltje van de gevel stak door de nieuwe kant heen. De stijl is nu 0,235 m breed in plaats van 0,165 m, gemeten op F33161; daardoor past de kant eromheen.
+- Vensterbank: achter de raamplaat zat een spleet van 2 cm, en de nis om de klok had geen bank. Op beide plaatsen keek je naar buiten. Dicht; alle 18 hoge vensters nagelopen, van binnen, van buiten en steil van boven.
+- Nog niet goed: van plaat tot glas is het onder de klok 0,06 m, tegen 0,11 m op 959-3211 en ca. 0,16 m op F33161. Het glas van de gevel ligt er te ver naar binnen; staat bij A2.1.
+  Daardoor steekt ook het kopje van het gevelzuiltje daar nog hoogstens 1,7 cm door de stijl.
+- Naad tussen de tegeltjes 0,010 m in plaats van 0,016 m (F65733).
+
+**Hersteld: de rek van oude afdrukken (`hoogteschaal`).** Sinds #117 werkte die niet in elk script gelijk. Nu geldt één afspraak, beschreven in
+`hulp/zoek_camera.py`: de hele foto rekt mee, ook de verschuiving van de lens. Nagerekend op de ijkpunten, en daarna getoetst met echte overlays van beide foto's.
+
+| Foto | Wat er mis was | Fout | Nu |
+|---|---|---|---|
+| GN8178 | `over_foto.py` telde de rek dubbel | 5 px omhoog tot 70 px omlaag | hoogstens 0,2 px |
+| GN8178 | `render.py` rekte de verschuiving niet mee | 8 px | 0 px |
+| RAN 2167896695 | `over_foto.py` telde de rek dubbel | 7 tot 25 px omhoog | hoogstens 0,2 px |
+| F65731, F65733 | gepast met de verschuiving los van de rek | 32 en 26 px tussen `render.py` en `zoek_camera.py` | verschuiving in `interieur.toml` omgerekend, beeld gelijk (0,02 px) |
+
+De maten in het model veranderen hierdoor niet.
+
+**Hersteld: het geschilderde wapen naast de voorgevel (#11).** Sinds #117 (69cd324d) liep het geschilderde vlak door tot in de hoek van de nis, 2 cm voorbij zijn beeld,
+en daar stopte de kijker op. Op F65729 houdt de geschilderde rand op bij y -0,73 en ligt de hoek op -0,78, met kale muur ertussen. Een geschilderd vlak houdt nu altijd op bij
+de rand van zijn beeld. Nagerekend voor alle negen schilderingen: geen enkele steekt er nog buiten; de acht op de kopwanden zijn gelijk gebleven.
+
+**Gevonden.** De nis met het wapen in de zijwand van het risaliet (B1.11) heeft op F65729 dezelfde blokken: ze lopen daar de nis in, en er loopt een
+voeg om de boog. In het model staan ze los boven de nis.
+
+### #206 · A2.5 Vloer van de hal, stoep en pleindeuren op 0,64 m (Claude Code, 24-12-2026)
+
+De stoep was te hoog en vanuit de hal stapte je 15 cm omlaag naar het perron. De eigenaar koos op 24-12-2026 voor 0,64 m boven het trottoir.
+
+| Onderdeel | Was | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Vloer van de hal, stoep, zijstoepen, drempels | 0,75 m | 0,64 m, één getal: `hoogte_vloer_m` | GN11218, F45949, 3209 | B |
+| Optreden | 4 × 0,19 m | 4 × 0,16 m | GN11218 | B |
+| Stap van de hal naar het perron | 0,15 m | 0,04 m | F45949, 3209 | B |
+| Latei boven de pleindeuren | 2,85 m boven de vloer | 3,60 m boven het trottoir (`latei_m`), zelfde plek | 3205 | A |
+| Deurblad | 2,84 m | 2,95 m: vult de opening, de indeling rekt mee | gevolg van de vaste latei | C |
+| Vensters en deuren in de hal | boven de vloer | op hun plek in de gevel (`gevelpeil_m`), dus 0,11 m hoger boven de vloer | 3205, 3210 | B |
+| Steenbanden in de hal | boven de vloer | zakken met de vloer mee | F65733 | B |
+
+**Afwijking van de tekening.** 959-3205 tekent de stoep op 0,75 m. De foto en de drempel aan het perron geven een lagere vloer. De hele afweging staat in
+[A2.5](boom/A_buitenkant/A2_middenrisaliet/A2.5_tochtportaal_en_bordessen.md).
+
+**Wat GN11218 wel en niet bewijst.** Met een camera op de gevel, waarin de verticale schaal en de hoogte van de trap vrij zijn, liggen de randen van
+de vier treden 0 tot 4 cm van de foto (met 0,75 m was dat tot 11 cm). Die oplossing zet de gevel 6 procent lager dan het model. Met het vaste standpunt
+`GN11218` uit `gebouw.toml` is het andersom: daar ligt de nieuwe trap 4 tot 8 cm te laag en paste de oude tot op 3 cm. Dat standpunt is mede op de
+oude trap geijkt en is dus geen eigen bewijs. Het moet opnieuw worden geijkt als de gevel lager wordt (0.1.9).
+
+**De banden horen bij de hal.** De opdracht legde ze eerst vast aan de gevel. Ze lopen door op de bundels en op de zijmuur van het risaliet, dus daar
+zou dan een sprong van 0,11 m in zitten. Met de gevel op 95,8 procent en meezakkende banden liggen de roeden van de hoge vensters op hoogstens 4 cm na
+zoals op F65733 (rekening in #206). Bij de lage vensters blijft dan een verschil van 6 tot 9 cm over tussen tussendorpel en band; dat is voor 0.1.9.
+
+**Ook gedicht.** Onder de twee lage perronramen op x ±3,3 m hield de vloer van de hal op bij het wandvlak. In de nis keek je langs de plint tot op het
+terrein. Dat gat zat er al. De vloer loopt nu door tot onder de borstwering.
+
+**Toets**
+- Stoep op GN11218, voorgevel op schaal bij 959-3205, hal bij F33161 en F65729, en een doorsnede van plein tot perron, steeds voor en na.
+- Kierentoets met stralen langs de rand van de vloer: 0 gaten (voor de wijziging 540 treffers, allemaal bij de twee lage perronramen).
+- Detail 0, 1 en 2 bouwen zonder fouten (5.414.647 driehoeken op detail 2, met interieur). De webversie van buiten en van binnen bakt zonder fouten,
+  op lage kwaliteit als proef; `voorbeeld/` is niet vernieuwd.
+
+- **Nog niet gebouwd of gerenderd:** de banden zijn na deze bouwen omgezet. Alleen de rekenstap is los van Blender getoetst: vensters, deuren en klok
+  schuiven 0,11 m, de banden niet.
+
+**Wat nog afwijkt**
+- Het deurblad is 0,11 m hoger dan op GN11218 en de vensters in de hal liggen 0,11 m te hoog boven de vloer, ook ten opzichte van de banden. Dat lost
+  grotendeels op als de gevel ca. 4 procent lager wordt (0.1.9).
+- De vleugels, hoekgebouwen en toren liggen nog op 0,75 m. De deuren tussen hal en vleugels zijn dichte panelen, dus het verschil is nu niet te zien.
+  Voorstel: ook 0,64 m (0.1.4).
+
+**Buiten de lijst van het issue gewijzigd:** de dossiers A1.3 en A1.4, omdat `deur_hoogte_m` daar bij naam staat en het deurblad van maat verandert.
+
+### #214 · 0.1.4 Vloer van de vleugels en hoekgebouwen op 0,64 m (Claude Code, 24-12-2026)
+
+De eigenaar koos op 24-12-2026 om de vloer overal gelijk te maken met de hal (#206).
+
+| Onderdeel | Was | Nu | Bron | Betr. |
+|---|---|---|---|---|
+| Vloer van beide vleugels en beide hoekgebouwen | 0,75 m | 0,64 m (`hoogte_vloer_m`) | 959-3209: gelijk met het perron | B |
+| Wachtkamer 3e klasse: vloer, zuilen, betimmering, plafond, perrondeuren | boven de vloer | zakken 0,11 m mee | F33162 | A, ten opzichte van de vloer |
+| Vensters van de wachtkamer | in de gevel | zelfde plek, dus 0,11 m hoger boven de vloer | 959-3205, 959-3207 | A |
+
+Dit getal wordt nu alleen in de wachtkamer 3e klasse gebruikt. In de andere ruimten is nog niets gebouwd.
+
+**De drempels aan het plein zijn niet verlaagd.** Het plan was om de ingangen van de kapsalon, de post en de zuidtoren mee te laten zakken. De foto's
+spreken dat tegen. De drempel van de postingang ligt op GN8177 op 0,78 m en op F65726 op 0,76 m, met camera's die op de vijf speklagen van dat risaliet
+zijn geijkt (rest gemiddeld 0 en 1 px). Met 0,64 m zou hij op GN8177 7 px te laag liggen. De bovenste trede van de kapsalon is op GN8178 al op 0,72 m
+gemeten. De ingangen blijven dus zoals ze waren. De tabel staat in [0.1.4](boom/0_algemeen/0.1_beslispunten.md).
+
+**Toets, zonder Blender**
+- De ruiten van de wachtkamer komen tot hoogstens 5,52 m, de onderkant van de liggers ligt nu op 6,07 m: geen venster valt achter het plafond.
+- De vloer begint op het binnenvlak van de wanden, en de wanden beginnen op de vloer. Beide gebruiken hetzelfde getal.
+
+**Gebouwd en gerenderd** (middag van 24-12)
+- De wachtkamer is voor en na de wijziging gerenderd en naast F33162 gelegd. Zuilen, betimmering, toonbank en plafond zijn als geheel gezakt; de vensters
+  staan nu 0,11 m hoger boven de vloer.
+- Kierentoets met stralen langs de voet van alle vier de wanden (om de 1 cm, tot 6 cm hoog) en een raster van 5 cm over de vloer. Er is één gat: onder
+  de deur naar de gang zit een spleet van 1,5 cm hoog en 1,1 m breed, met daarachter geen vloer, want de gang is nog niet gebouwd. Vóór deze wijziging was
+  de spleet even groot. De naden hoger in de wanden en langs het plafond zijn niet getoetst.
+- De kruin van het plafond ligt op 6,39 m; dat was 6,50 m.
+
+**Wat nog afwijkt**
+- De drie deuren naar het perron staan binnen niet recht achter de openingen buiten: 0,41, 0,57 en 0,69 m naast elkaar. Daardoor is de helft van hun
+  ruiten donker. Dat was al zo sinds #47: buiten volgen de vakken de pijlers op F65728 en F45949, binnen staan de deuren nog op 959-3203. Oplossen kan
+  pas als de lengte van het gebouw vaststaat (0.1.9).
+- De drempels liggen 0,08 tot 0,15 m boven de vloer binnen. Dat is nu nergens te zien, maar moet zijn opgelost voordat de kapsalon, het postkantoor of
+  het trappenhuis van de zuidtoren wordt gebouwd.
+
+### #218 · E4.2 Tramhuisje van binnen dicht (Claude Code, Opus 5.6, 24-12-2026)
+
+In de kijker keek je dwars door het tramhuisje heen: van binnen was het leeg, en de kijker tekent alleen de voorkant van een vlak.
+
+**Bronnen.** Op GN8177, GN8179, F93148 en GN1169-A is er nergens een doorkijk. GN8177 toont in de zuidhoek een etalage met waar.
+Het lichte vlak op de noordoosthoek van GN1169-A leek eerst metselwerk. Dat klopt niet: het patroon is korrel van de scan en zit ook in
+de lucht en het houtwerk. De hoek blijft daarom glas.
+
+**Gedaan.** `_binnen()` in `bouwlib/omgeving/tramhuisje.py`: plafond, binnenkanten van plint, stijlen, deuren en portalen, de schoorsteen
+tot de vloer en vier tussenwanden van de schoorsteen naar de rand van elk hoekraam. Alle maten volgen uit `[omgeving.tramhuisje]`.
+De buitenkant is niet gewijzigd. 232 driehoeken erbij, geen nieuw materiaal.
+
+**Toets.** 40.000 willekeurige kijklijnen rond het huisje, van ooghoogte en van 6 m hoog, op 6,5 tot 25 m van het midden. Van de lijnen die een
+ruit raken ging 52% dwars door het huisje, nu 1,0%. Dat zijn geen spleten: die lijnen gaan binnen één vertrek van het hoekraam naar een
+raam ernaast, of andersom. In de eerste versie kwam de tussenwand midden in het hoekraam uit; toen was het 1,9%, vooral van hoekraam naar hoekraam.
+
+**Blender.** Gerenderd uit de proefbouw van het hele station, met het glas alleen voor het beeld helder gemaakt: op drie standpunten geen
+doorkijk of gat, en de buitenkant is gelijk. In de gewone renders is het glas donker en verandert er dus niets.
+
+**Aangenomen (C):** de indeling, het groene hout en de diktes van plint (0,20 m) en tussenwand (0,08 m). Er is geen plattegrond.
+
+**Nog te doen.** De nieuwe vlakken liggen in de zone buiten en staan pas in de kijker na de eerstvolgende bak daarvan.
 
 ### #212 · Hoe lag het terrein van de bosstrook? (Claude Code, 24-12-2026)
 

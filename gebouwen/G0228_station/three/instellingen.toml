@@ -188,7 +188,8 @@ inklap_vc = 0.3
 inklap_vc_per_materiaal = { "wapen_*" = 0.08, gietijzer = 0.28, baksteen = 0.42, natuursteen = 0.42, kozijn = 0.9, snijwerk = 0.2 }
 inklap_vc_groot = 0.1     # van het hele snijwerk; samen met de blokken blijft de telefoon op ongeveer 0,5 miljoen
 # Losse stukken tot zoveel driehoeken blijven heel, anders verdwijnen de stangen van de hekken en blijven de krullen over.
-heel_tot_driehoeken = { ijzer = 40 }
+# Deuren: anders blijven van de perrondeuren losse scherven over (24-12-2026). Alles heel kost 15.000 driehoeken, de rest klapt 4% verder in.
+heel_tot_driehoeken = { ijzer = 40, deur = 100 }
 # Alles samen op hoogstens zoveel driehoeken: is het meer, dan klapt al het snijwerk en smeedwerk naar verhouding verder in,
 # tot inklap_factor_min; blijft er ruimte over, dan minder ver, tot inklap_factor_max. Onder de grens van [controle], want inklappen komt een of twee procent hoger uit dan gevraagd.
 doel_driehoeken_m = 0.62

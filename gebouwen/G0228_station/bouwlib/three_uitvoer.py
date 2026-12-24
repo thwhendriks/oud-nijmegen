@@ -31,6 +31,7 @@ from mathutils import Matrix, Vector
 
 from . import three_kanten, three_scene
 from .materialen import steenwerk
+from .three_tussen import Tussen
 
 BETR_CODE = {"A": 0.0, "B": 1.0, "C": 2.0, "omgeving": 3.0}
 
@@ -974,12 +975,13 @@ def _samenvoegen(groepen):
     return ob, lees[0], lees[1]
 
 
-def bak_licht(scene, bakker, groepen, lc, monsters, lamp):
+def bak_licht(scene, bakker, groepen, lc, monsters, lamp, tussen=None):
     """Bakt kleur en licht van groepen uit één zone en van één soort (lm of vc), elk deel in één opdracht.
     Fase A met de zonnelamp: het weerkaatste licht en de kleur. Fase B zonder: het directe hemellicht.
     Met lichtlagen ([licht] lagen): "zon" is alleen het weerkaatste zonlicht, "hemel" al het licht zonder de
     zon, direct en weerkaatst. Licht telt op, dus samen zijn ze gelijk aan fase A plus fase B.
-    Geeft per groep de ruwe bakken; bij lm alleen de bedekte texels (de rest wordt later opgevuld)."""
+    Geeft per groep de ruwe bakken; bij lm alleen de bedekte texels (de rest wordt later opgevuld).
+    tussen (three_tussen.Tussen): bewaart elke gang meteen, en slaat over wat van een afgebroken bak al klaar is."""
     eerste = groepen[0]
     lm = eerste["soort"] == "lm"
     ob, groep, nummer = _samenvoegen(groepen)
@@ -989,6 +991,12 @@ def bak_licht(scene, bakker, groepen, lc, monsters, lamp):
 
     def bak(sleutel, soort, passen, samples, **kw):
         tb = time.time()
+        oud = tussen and tussen.lees(eerste["soort"], sleutel, list(uit))
+        if oud:
+            for naam, d in oud.items():
+                uit[naam].update(d)
+            tijden.append(f"{sleutel} bewaard")
+            return
         if lm:
             delen = [(gr["naam"], bpy.data.materials[gr["mat"]], gr["lm_px"]) for gr in groepen]
             for naam, a in bakker.beelden(ob, delen, soort, passen, samples, **kw).items():
@@ -1007,6 +1015,9 @@ def bak_licht(scene, bakker, groepen, lc, monsters, lamp):
                 deel[nummer[sel]] = a[sel]
                 uit[gr["naam"]][sleutel] = deel
         tijden.append(f"{sleutel} {time.time() - tb:.0f} s")
+        if tussen:
+            tussen.schrijf(eerste["soort"], sleutel, list(uit), {n: {k: d[k] for k in (sleutel, *(("masker",) if sleutel == "kleur" else ())) if k in d} for n, d in uit.items()})
+            _log(f"bak {eerste['zone']} {eerste['soort']}: {tijden[-1]}, bewaard")
 
     try:
         lagen = eerste["zone"] in lc.get("lagen", [])
@@ -1836,12 +1847,15 @@ def maak(g, a, hier):
         over = [gr for gr in delen if gr["naam"] not in licht]
         if licht:
             _log(f"licht {zone}: uit de cache ({len(licht)} groepen)" + (f", andere vorm en dus opnieuw: {', '.join(gr['naam'] for gr in over)}" if over else ""))
+        tussen_licht = Tussen(lichtcache, zone, sleutels[zone], vormen) if zone in sleutels and over else None
         for soort in ("lm", "vc"):
             stel = [gr for gr in over if gr["soort"] == soort]
             if stel:
-                licht.update(bak_licht(scene, bakker, stel, lc, monsters, lamp))
+                licht.update(bak_licht(scene, bakker, stel, lc, monsters, lamp, tussen_licht))
         if zone in sleutels and delen and len(over) == len(delen):      # nooit een halve zone over een hele heen
             licht_in_cache(lichtcache, zone, sleutels[zone], licht, vormen, cc["licht_versies"])
+        if tussen_licht:
+            tussen_licht.klaar()
         tussen.update(licht)
 
     stap("licht bakken")
