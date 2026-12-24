@@ -376,9 +376,9 @@ def _lijst_dakhuis(B, st, uc, half):
 def _gebouwd(B, i0):
     """De hoogten in dit bestand zijn afgelezen op 3205 en op foto's die op de speklagen van dat blad zijn geijkt. Breng wat er vanaf merk i0
     bij kwam naar de gebouwde hoogte (#195, beslispunt 0.1.9)."""
-    for _, punten in B.v[i0:]:
-        for p in punten:
-            p.z *= FACTOR
+    # Vlakken van beeldhouwwerk delen hun hoekpunten: elk punt telt één keer.
+    for p in {id(p): p for _, punten in B.v[i0:] for p in punten}.values():
+        p.z *= FACTOR
 
 
 def trechterpijp(B, x, y):
