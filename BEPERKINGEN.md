@@ -173,7 +173,8 @@ Stand van 24 december 2026. De dossiers in `gebouwen/G0228_station/boom/` geven 
 **30. De gevel staat ongeveer 4 procent te hoog.** De scans van de bouwtekeningen zijn in de hoogte uitgerekt, en het
 model rekende in beide richtingen met dezelfde schaal. De goot van de middenbouw gaat van 13,2 naar 12,65 m; de
 metingen lopen van 12,4 tot 12,9 m. Nok, topgevel, vleugels en diepte worden eerst nagemeten. Tot die tijd staan ook
-de hoge vensters in de hal 20 tot 30 cm te hoog (beslispunt 0.1.9).
+de hoge vensters in de hal 20 tot 30 cm te hoog (beslispunt 0.1.9). Of de hal zelf ook nog 0 tot 2 procent te laag is,
+is niet beslist: de foto's spreken elkaar tegen.
 
 **31. De lengte van het hoofdgebouw is niet zeker.** Het model is 112,9 m. De tekeningen wijzen op 113,9 m, een krant
 uit 1894 noemt 113 m en een kaart uit 1946 geeft 111,7 m. De lengte blijft voorlopig 112,9 m. Daardoor staan de spanten
@@ -210,3 +211,15 @@ computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatti
 
 **40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
 rekentijd. Welke versie online staat, staat in `README.md`.
+
+**41. De vloer sluit niet overal aan op de deuren aan het plein.** De vloer van de hal, de vleugels en de hoekgebouwen
+ligt sinds 24 december 0,64 m boven het trottoir. Dat is een keuze: de foto's en tekeningen geven geen eenduidige hoogte.
+De drempels van de postingang (0,79 m), de zuidtoren (0,74 m) en de kapsalon (0,72 m) liggen hoger, zoals op de foto's
+en tekeningen. Of daar binnen een trede of een helling zat, laat geen bron zien (beslispunt 0.1.4).
+
+**42. De perrondeuren van de wachtkamer 3e klasse staan binnen niet recht achter de deuren buiten.** Het verschil is 40
+tot 70 cm. De zuidelijke eindmuur ligt in het model ongeveer 66 cm te dicht bij de laatste deur
+([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
+
+**43. Het tramhuisje is van binnen een aanname.** Er is geen plattegrond gevonden. Het plafond, de tussenwanden en de
+schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.

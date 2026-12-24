@@ -61,6 +61,9 @@ wordt apart gebouwd:
 2. `node three/gereedschap/pak.mjs` pakt alles in tot een website in `three/site/`.
 3. `three/gereedschap/publiceer.sh` zet die online. Doe dat alleen na akkoord van de beheerder.
 
+Stap 1 en 2 gaan ook in één keer, met controles erbij: `three/gereedschap/alles.sh <commit>`. Stopt dat onderweg, dan gaat
+dezelfde opdracht verder waar hij was. Het script publiceert niets.
+
 Alle keuzes voor licht, detail en de grenzen voor telefoons staan in `three/instellingen.toml`; wat er per ronde is
 gedaan staat in `three/LOGBOEK_THREE.md`.
 
