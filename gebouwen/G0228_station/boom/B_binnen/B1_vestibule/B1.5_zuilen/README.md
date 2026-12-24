@@ -48,7 +48,7 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Gestreept zuiltje | baksteen en natuursteen om en om: vier hele banden natuursteen aan de zijbeuk, zes aan de middenbeuk | F65729, F65731 | B |
 | Kapiteeltje op het zuiltje | zijbeuk 7,45-7,90 m, middenbeuk 8,28-8,77 m | F65731, F65729, F65730 | B |
 | Kapiteeltje boven de sluitsteen | 8,345-8,755 m, met drie lagen baksteen op een hogere voet | F65729 | B |
-| Bundel op het kapiteeltje | blok, 0,56 tot 0,69 m baksteen en 0,19 m natuursteen; de lagen van de drie pijlers liggen gelijk | F65729, F65730, F65731, F65733 | B |
+| Bundel op het kapiteeltje | drie pijlers strak tegen elkaar, samen 0,69 m; de middelste 0,275 m breed met twee schuine kanten, de zijpijlers 0,205 m en 0,14 m terug. Steenlaag op 8,75-8,95 m (zijbeuk) en 9,585-9,78 m (middenbeuk), bij alle drie gelijk | 959-3211 (gewelfplan); F65729, F65730, F65731, F65733 | A (plaats), B (lagen) |
 | Steen | Morley-steen | kranten 1894 | A |
 
 Hoogten zijn in meters boven de vloer. `kapiteel_m` is de **bovenkant** van de dekplaat; dit dossier noemde het
@@ -80,7 +80,8 @@ eerder de onderkant.
 - **Geen zuiltje aan de zijbeukkant van de muurzuilen:** op F65731 komen daar de bogen van de wanden samen.
 - **Blinde boog op de zijmuur van het risaliet:** staat op F65729, met een pijler onder het andere eind. 959-3210 tekent
   de nis en de pijler, geen blad de boog zelf.
-- **Terugliggende zijpijlers van de bundel:** geschat, 7 cm achter de middelste.
+- **Terugliggende zijpijlers van de bundel:** 0,14 m achter de middelste. Het gewelfplan van 959-3211 en F65733 geven
+  dezelfde voorkant, 0,373 m uit de zuilas.
 - **Vakken in de dagkant geteld (issue 117).** Het model verdeelde eerst zeven vakken gelijk over elke boog. De dagkanten van vijf bogen
   zijn uitgerold met de camera van de foto; daarop zijn de vakken geteld en gemeten.
 - **Afdruk en hoogte.** De afdrukken van F65729 en F65730 zijn in de hoogte ca. 2,2% gekrompen, die van F33161 ca. 3%. Dat volgt uit de

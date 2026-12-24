@@ -1185,6 +1185,11 @@ daardoor nergens precies.
   10 cm te hoog); het zuiltje boven de sluitsteen heeft een hogere voet, drie lagen baksteen en een korter kapiteel; de console onder een
   hoekbundel is een blok van 0,3 m zonder dekplaat (was 0,5 m); onderaan een muurdam ligt alleen naast de opening een blok natuursteen; de
   rozetten van het gewelf hangen 8 cm minder diep en de kleine knoppen 12 cm.
+- **Bundels en gordels, met de lijnen uit de code over F65733, F65731 en F65729:** de drie pijlers van een bundel waren regelmatige
+  achtkanten met donkere kieren ertussen. Nu staan ze strak tegen elkaar, met smalle schuine kanten, en liggen de zijpijlers 0,14 m terug.
+  De middelste pijler buigt met de gordel mee en gaat in een stenen blok over in drie staven met smalle groeven, de buitenste schuin op de hoek.
+  De gordels zijn onderaan tot 0,1 m verschoven en de staande voegen lopen door in de pijlers. De knoppen onder de diagonalen hebben een
+  achtkante kraag en een geribde bol, en zijn van onderen dicht.
 - **Niet gedaan:** de voorwand van het risaliet ligt op 959-3210 en F65729 0,1 m verder naar het plein. Het buitenvlak van de gevel ligt
   op de bladen ook zo veel verder. Dat moet samen met A2.1 (zie B1.1, open vragen).
 - **Open:** de afdrukken uit 1895 zijn zelf in de hoogte ca. 2,2% gekrompen. Alle hoogten kloppen onderling, maar de hal is ca. 2% te

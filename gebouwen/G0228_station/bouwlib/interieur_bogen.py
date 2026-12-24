@@ -3,6 +3,7 @@ from math import asin, cos, pi, radians, sin
 from mathutils import Vector
 from .geo import Stelsel
 from .interieur_detail import buis, metsel, op_gaanderij, vloeiend
+from .interieur_gewelf import pijler
 from functools import lru_cache
 from pathlib import Path
 from mathutils import Vector
@@ -298,35 +299,21 @@ def gestreept(B, x, y, z, vakken, r, lagen, n=24):
             v.uv = [(a, b/top*aantal/8) for a, b in v.uv]
 
 
-def pijler(B, x, y, dek, einde, breed, vakken):
-    """Achtkante pijler van de bundel: een stenen blok, daarna lange vakken baksteen met een laag steen ertussen."""
-    blok_, vak, steen = vakken
-    r = breed/2/cos(pi/8)
-    # Het onderste blok loopt van vierkant naar achtkant.
-    n = 8
-    onder = [(x+breed/2*max(-1, min(1, 1.6*cos(a))), y+breed/2*max(-1, min(1, 1.6*sin(a))), dek)
-             for a in [pi/8+i*pi/4 for i in range(n)]]
-    boven = [(x+r*cos(a), y+r*sin(a), dek+blok_) for a in [pi/8+i*pi/4 for i in range(n)]]
-    midden = [(a[0], a[1], dek+blok_*.55) for a in onder]
-    for a, b in ((onder, midden), (midden, boven)):
-        for i in range(n):
-            B.vlak("steen", [a[i-1], a[i], b[i], b[i-1]])
-    z = dek+blok_
-    punten, stof = [(x, y, z)], []
-    while z < einde-.001:
-        z = min(einde, z+(steen if len(stof) % 2 else vak))
-        punten.append((x, y, z))
-        stof.append("steen" if len(stof) % 2 else "rib")
-    metsel(B, punten, r, stof, n, pi/8, "pijler")
+def bundelvoor(p):
+    """Afstand van de zuilas tot de voorkant van de middelste pijler."""
+    return p.data["gewelf"]["muraalrib_m"][0]+p.data["gewelf"]["bundel_voor_m"]
 
 
-def bundel(B, p, x, y, s, dek, einde):
-    """Drie achtkante pijlers op het kapiteeltje: de middelste naar voren, twee smallere ernaast (F65731)."""
-    g = p.data["bogen"]
-    (breed, smal), (uit, terug), opzij = g["bundel_m"], g["bundel_hart_m"], g["bundel_opzij_m"]
-    pijler(B, x+s*uit, y, dek, einde, breed, g["bundel_vak_m"][0])
+def bundel(B, p, x, y, s, dek, zij):
+    """Drie gemetselde pijlers op het kapiteeltje: de middelste naar voren tot het begin van de gordel, ernaast twee smallere (F65733)."""
+    g = p.data["gewelf"]
+    m, diep, schuin = g["midden" if zij else "zij"], .13, g["schuin_m"]
+    uit = bundelvoor(p)-diep
+    midden, naast = ([dek, *(p.z+h for h in m[naam][1:])] for naam in ("pijler_lagen_m", "zijpijler_lagen_m"))
+    einde = p.midtop-g["inzet_m"]-.10 if zij else p.top-1.40
+    pijler(B, x+s*diep, s, y, g["pijler_m"], uit, midden, schuin)
     for k in (-1, 1):
-        pijler(B, x+s*terug, y+k*opzij, dek, einde+.02, smal, g["bundel_vak_m"][1])
+        pijler(B, x+s*diep, s, y+k*g["bundel_opzij_m"], g["zijpijler_m"], uit-g["terug_m"][0], [*naast, einde], schuin, (k < 0, k > 0))
 
 
 def schalk(B, p, x, y, zij, onder):
@@ -384,9 +371,12 @@ def arcaden(B, p):
                 dek = p.z+(g["hartzuiltje"]["kapiteel_m"] if zij and y == p.hart else g["kapiteeltje_m"][zij])[1]
                 if op_gaanderij(zuilen, y, zij):
                     continue            # deze bundels staan op de rand van de gaanderij (interieur_gaanderij)
-                bundel(B, p, x, y, s, dek, p.midtop-p.data["gewelf"]["inzet_m"]-.12 if zij else p.top-1.42)
+                bundel(B, p, x, y, s, dek, zij)
                 if y == p.hart and not zij:
-                    continue            # hier draagt de sluitsteen de bundel zelf
+                    # Hier draagt de sluitsteen de bundel zelf, met een dun plaatje onder de middelste pijler (F65731, F65733).
+                    half, voor = p.data["gewelf"]["pijler_m"]/2+.025, bundelvoor(p)+.03
+                    B.doos("steen", x+s*(d-.05), y-half, p.z+g["sluitsteen_m"][1]-.02, x+s*voor, y+half, dek)
+                    continue
                 schalk(B, p, x+s*g["zuiltje_hart_m"], y, zij,
                        p.z+g["sluitsteen_m"][1] if y == p.hart else p.kapiteel)
         B.kies("lampen")

@@ -37,19 +37,21 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
 | Indeling | 6 kolommen, 4 rijen, middenbeuk een halve rij langer tot de ingang (y -1,24) | 959-3211 | A |
-| Diagonale rib | 0,155 m | 959-3211 (18 px), F65733 | A |
-| Gordel | 0,263 m, drie staven naast elkaar | 959-3211 (31 px), F65733 | A |
+| Diagonale rib | 0,145 m | 959-3211 (17 tot 18 px), F65733 | A |
+| Gordel | 0,263 m, drie staven met smalle groeven: de middelste voorop, de andere schuin op de hoeken | 959-3211 (31 px), F65733 | A |
+| Begin van de gordel | de middelste pijler van de bundel buigt al met de kromme mee, vanaf 8,95 m (zijbeuk) en 9,78 m (middenbeuk); een stenen blok op 9,59-9,88 en 10,54-10,86 m gaat over in de drie staven | F65733, F65731, F65729 | B |
+| Verdeling van een gordel | acht vakken baksteen tussen het blok en de rozet | F65733, drie gordels geteld | A |
 | Sluitringen | 0,39 en 0,62 m | 959-3211 (46 en 73 px) | A |
 | Grote rozet | hangt 0,745 m onder de gordel | F65733, twee rozetten | B |
 | Kleine knop | hangt 0,42 m onder de kruising van de ribben | F65733, twee knoppen; F65729 | B |
 | Gordel zijbeuk | onderkant in de kruin 12,75 m | F65733, F65729, F65730 | A |
 | Gordel middenbeuk | onderkant in de kruin 13,72 m | F65731, F65729, F33161, ZN36252 | B |
-| Kap bij de rozet | zijbeuk 13,02 m, middenbeuk 13,98 m | F65733, F65729; F65731 | A; B |
+| Kap bij de rozet | zijbeuk 12,96 m, middenbeuk 13,98 m | F65733, F65729; F65731 | A; B |
 | Muraalbogen | geboorte 10,64 m, kruin 11,70 en 11,90 m | F65733, F65729, F65730 | A; B |
 | Aan de pleinwand, zijbeuken | 0,45 m lager dan in het midden | F65733 | B |
 | Aan de perronwand | middenbeuk 0,43 m lager dan in het midden; zijbeuken gelijk gehouden aan de pleinkant | F65731 | B; C |
-| Bundels op de kopwanden | kapiteel 7,45-7,90 m | F65729 | B |
-| Bundel bij de ingang | console 8,60-9,05 m, pijler tot op de gaanderij | F65729 | B |
+| Bundels op de kopwanden | kapiteel 7,325-7,885 m, daarboven dezelfde lagen als bij de zuilen | F65729, F65730 | A |
+| Bundel bij de ingang | console 8,43-8,82 m, pijler tot op de gaanderij | F65729 | B |
 
 De kranten van 1894 noemen een hal van 30 bij 15 bij 15 m. Een kruin op 15,0 m boven de vloer past niet: het dak
 ligt daar lager, en de foto's geven 14,3 m. Vanaf de straat (0,75 m lager) is het wel ongeveer 15 m, maar het kan
@@ -68,8 +70,8 @@ Eerst volgde het model hier F65733, maar die foto is van de andere kant genomen 
 
 ## Het model nu
 
-- Code: `bouwlib/interieur_gewelf.py` (`Beuk`, `vak`, `ribben`, `rozet`, `knop_klein`, `wandbundel`,
-  `ingangsbundel`, `gewelf`). Maten in `interieur.toml` [gewelf].
+- Code: `bouwlib/interieur_gewelf.py` (`Beuk`, `vak`, `ribben`, `gordelvorm`, `pijler`, `rozet`, `knop_klein`,
+  `wandbundel`, `hoekbundel`, `gewelf`). Maten in `interieur.toml` [gewelf].
 - De rib in de lengte is weg. Het aanzicht van onderen ligt op het gewelfplan van 959-3211.
 - Het oude gewelf stond verkeerd om: de kleine knoppen waren het hoogste punt, en de middenbeuk stak door het dak.
   Nu liggen de rozetten in de kruin en blijft het hele gewelf onder het dak.

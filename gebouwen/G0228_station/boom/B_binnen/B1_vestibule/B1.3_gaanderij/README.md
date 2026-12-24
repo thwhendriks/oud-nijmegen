@@ -42,7 +42,7 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 | Bogen op de zuiltjes | dekplaat 9,16 m, schouder tot een roos op 9,87 m, daarop een halfronde boog met vijf blokken | F65733 | B |
 | Middenbeuk, plein | drie bogen, kruin 11,7 en 12,8 m; onder de rand drie voorbogen, kruin 5,65 m | F33161, F65729 | B |
 | Gemetselde pijler naast de zuilenmuur | loopt door tot op de rand; aan het plein op y 1,62 | 959-3211, F65731, F65733, F65730 | A |
-| Console van de zijpijler | gebeeldhouwd blok van ca. 0,3 m, gelijk met de pijler: zijbeuk 7,57-7,84 m, middenbeuk 8,41-8,74 m. De steenlagen erboven liggen in beide op 7,88 en 8,775 m | F65731, F65730 | A |
+| Console van de zijpijler | gebeeldhouwd blok van ca. 0,3 m, gelijk met de pijler: zijbeuk 7,57-7,84 m, middenbeuk 8,41-8,74 m. De steenlagen van de middelste pijler liggen in beide op 7,88 en 8,75 m | F65731, F65730 | A |
 | Muurpijlers op de lange wand | achter elk zuiltje, 0,44 m breed en 0,12 tot 0,15 m dik | 959-3211, F33161 | B |
 | Dwarsmuurtjes | van zuiltje naar muurpijler, 0,245 m dik; onderkant onbekend | 959-3211 (rechterhelft) | A (plaats), C (hoogte) |
 | Hek | 0,77 m hoog; 9 tot 12 tussenruimten van 0,22 tot 0,24 m | F33161, F65729, F65730 | A |

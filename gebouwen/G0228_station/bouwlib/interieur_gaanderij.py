@@ -7,7 +7,7 @@ import bpy
 from mathutils import Matrix, Vector
 from . import geo
 from .geo import Stelsel
-from .interieur_bogen import draai
+from .interieur_bogen import bundelvoor, draai
 from .interieur_detail import buis, gebeeld, huid, knop, mof
 from .interieur_gewelf import beuken, hoekbundel, kaplijn
 from .interieur_voorbogen import bloklijst, gewelfje, muurconsole, naar, schot, voluutconsole, voorboog
@@ -203,7 +203,7 @@ def gaanderijen(B, p):
             zuiltje(B, q.x, q.y, top, dek, g["zuiltje_m"], g["zuiltje_voet_m"], g["kapiteel_hoog_m"])
 
     # voorkant van de gemetselde pijler naast de zuilenmuur, uit de zuilas
-    bundel = p.data["bogen"]["bundel_hart_m"][0]+p.data["bogen"]["bundel_m"][0]/2
+    bundel, terug = bundelvoor(p), p.data["gewelf"]["terug_m"][0]
     for naam, n in (("plein", 1), ("perron", -1)):
         m = g[naam]
         rij = west.rijen[0 if n > 0 else -1]
@@ -226,7 +226,7 @@ def gaanderijen(B, p):
                        [(z+a, z+b) for a, b in wand[naam]["hoge_banden_m"]])
                 dwarsmuur(B, s*x, m["hart_m"], wand_y, {**g["dwars"], **m["dwars"]}, wand["bloklijst_m"], z, dek, vloer)
             # Naast het laatste zuiltje loopt de middelste pijler van de bundel door tot op de rand (F65731, F65733).
-            hoekbundel(B, p, s*(as_+muur-.01), s, rij, n, bundel-muur+.01, c["console_m"], p.top-1.42-z, c["lagen_m"])
+            hoekbundel(B, p, s*(as_+muur-.01), s, rij, n, bundel-muur+.01, terug, c["console_m"], c["lagen_m"])
             binnen, buiten = as_+bundel-.03, zij[0]+.18
             muurpijler(B, s*(as_+muur-.02), s*binnen, y0, y1, top, vloer, s)
             muurpijler(B, s*(kop+.02), s*buiten, y0, y1, top, vloer, -s)
@@ -260,8 +260,7 @@ def gaanderijen(B, p):
         for s in (-1, 1):
             if n < 0:
                 c = m["pijler"]
-                hoekbundel(B, p, s*(as_-muur+.01), -s, rij, n, bundel-muur+.01, c["console_m"],
-                           p.midtop-gew["inzet_m"]-.12-z, c["lagen_m"])
+                hoekbundel(B, p, s*(as_-muur+.01), -s, rij, n, bundel-muur+.01, terug, c["console_m"], c["lagen_m"])
             muurpijler(B, s*(pijler+.03), s*(muren+.02), y0, y1, top, einde, -s)
             dichte_kop(B, st, z, *sorted((s*buiten, s*(pijler+.03))), z+delen[0]["boog_m"][0], boven, t)
     voorbogen(B, p, g)
