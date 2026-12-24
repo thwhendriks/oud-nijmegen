@@ -4186,5 +4186,8 @@ krijgt geen factor en blijft 2,85 m boven de vloer. Zie 0.1.9.
 **Perrondeuren wachtkamer 3e klasse (Claude Code, 24-12-2026):** open punt. De binnendeuren naar de gevel schuiven past niet: ze botsen dan met de muurpijlers. De oorzaak zit in de zuidelijke eindmuur,
 die in het model 0,66 m te dicht bij de laatste deur ligt. Zie 0.1.9.
 
+**Main binnengehaald en de schaaltabel afgemaakt (Claude Opus 5.6, 24-12-2026).** De 80 nieuwe maten uit #205 en PR 210 tot 221 hebben een regel, en alle punten op "nagaan" zijn ingevuld (0.1.9).
+Hellingen, volgorde van hoogten en deuren onder hun bovenlicht zijn nagerekend zonder Blender. De tabel is nog niet aangesloten: het model is gelijk aan main.
+
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
 

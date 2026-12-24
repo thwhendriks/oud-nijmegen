@@ -5,7 +5,7 @@
 # fout. Een maat krijgt zo nooit twee factoren, en een nieuwe maat zonder regel of blad kan er niet stil doorheen.
 #
 # soort:
-#   hoogte  hoogte boven het trottoir, of een verschil in hoogte: x blad.hoogte (plus_m erbij, als dat er staat)
+#   hoogte  hoogte boven het trottoir, of een verschil in hoogte: x blad.hoogte (plus_m erbij, als dat er staat; rek_m = [van, tot, meer] laat er boven "van" gelijkmatig iets bij komen)
 #   diepte  afstand achter de eigen voorgevel: x blad.diepte
 #   plaats  y in het model: vanaf de perrongevel (vast_y_m) x blad.diepte
 #   eigen   gemeten waarde, geen factor. Opnieuw uitrekenen als de factor verandert
@@ -127,20 +127,35 @@ blad = "HUA 959-3204"               # GH, vanaf het gevelvlak, geeft de noklijne
 sleutels = ["kapnok_y_m", "zijdakkapellen_y_m", "zakgoot_afvoer.hart_y_m", "zakgoot_roef_y_m"]
 
 [[regel]]
+# Kil van de zakgoot op dezelfde plaats (x 0,968), nok 5,65 en bodem 2,51 m boven de goot: 3,14 m hoog over 1,52 en 1,70 m.
 deel = ["middenbouw"]
-soort = "nagaan"
-reden = "De helling van de binnenschilden volgt uit de nieuwe nok en de bodem van de zakgoot"
-voorstel = "uitrekenen bij de bouw en naast GH leggen"
-sleutels = ["binnenschild_graden", "zakgoot_rand_m"]
+soort = "eigen"
+bron = "volgt uit de nok van 18,3 m en de zakgoot uit GH en 3204. Op het blad 60,6 graden; de buitenschilden gaan van 60,5 en 61,3 naar 63,2 en 64,0 graden"
+waarde = 64.1
+sleutels = ["binnenschild_graden.0"]
 
 [[regel]]
 deel = ["middenbouw"]
-soort = "nagaan"
-reden = "Hoogten boven de goot, terwijl de nok een eigen maat heeft: tussen goot en nok zit straks 5,65 m, met de factor 5,18 m. De onderdelen op het dak moeten op het nieuwe vlak passen"
-voorstel = "x 0,958, en daarna op de doorsnede controleren of dakkapellen en makelaars op het vlak staan. De makelaar 1,59 m boven de nok houden, dus 19,9 m"
-sleutels = ["dakvoet_m.*.0", "zakgoot_m.*.1", "zakgoot_afvoer.onder_m", "zakgoot_afvoer.boven_m", "makelaar_top_m", "dakkapel.onder_m", "stenen_dakkapel.ophoging_m", "stenen_dakkapel.kraag_m", "stenen_dakkapel.lijf_top_m",
+soort = "eigen"
+bron = "als het voorste binnenschild. Op het blad 57,8 graden"
+waarde = 61.6
+sleutels = ["binnenschild_graden.1"]
+
+[[regel]]
+# Hoogten boven de goot. Tussen goot en nok zit 5,65 m; de dakvoet, de zakgoot en de dakkapellen houden hun hoogte op het blad.
+deel = ["middenbouw"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["dakvoet_m.*.0", "zakgoot_m.*.1", "zakgoot_afvoer.onder_m", "zakgoot_afvoer.boven_m", "zakgoot_rand_m", "dakkapel.onder_m", "stenen_dakkapel.ophoging_m", "stenen_dakkapel.kraag_m", "stenen_dakkapel.lijf_top_m",
   "stenen_dakkapel.schouder_m", "stenen_dakkapel.krul_m", "stenen_dakkapel.schacht_top_m", "stenen_dakkapel.dekplaat_m", "stenen_dakkapel.raam_onder_m", "stenen_dakkapel.raam_kalf_m", "stenen_dakkapel.raam_boven_m",
   "stenen_dakkapel.boog_kruin_m", "stenen_dakkapel.banden_m", "stenen_dakkapel.banden_top_m", "stenen_dakkapel.sierankers_m.*.1", "stenen_dakkapel.dakje_nok_m", "stenen_dakkapel.dakje_voet_m"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "eigen"
+bron = "1,59 m boven de nok, als op GH (20,20 bij een nok van 18,61 m)"
+waarde = 19.89
+sleutels = ["makelaar_top_m"]
 
 [[regel]]
 deel = ["middenbouw"]
@@ -156,7 +171,7 @@ sleutels = ["raamassen_links_m", "raamassen_rechts_m", "begane_grond_voor", "dak
 [[regel]]
 deel = ["middenbouw"]
 soort = "eigen"
-bron = "hangt aan de vloer: 0,64 + 2,85 m. Open punt, zie 0.1.9. De sleutel komt met PR 210"
+bron = "hangt aan de vloer: 0,64 + 2,85 m. Open punt, zie 0.1.9"
 waarde = 3.49
 sleutels = ["latei_m"]
 
@@ -215,17 +230,19 @@ plus_m = 0.13                    # wat op de topgevel staat gaat mee met de eige
 sleutels = ["hoogte_blok_m", "kruisbloem_top_m", "hoogte_bekroning_m", "hoogte_leeuw_m", "bliksemafleider_top_m"]
 
 [[regel]]
+# rek_m: boven de schouder (18,37 m) loopt het verschil met de eigen maat van de punt gelijkmatig op tot 0,132 m bij 22,2 m.
 deel = ["middenrisaliet"]
-soort = "nagaan"
-reden = "Bovenste banden, nissen en randstenen van de topgevel: met de factor ligt de punt 0,13 m lager dan de eigen maat van 21,4 m"
-voorstel = "tussen de schouder (18,37 m) en de punt gelijkmatig uitrekken, tot 0,13 m extra bij de punt"
+soort = "hoogte"
+blad = "HUA 959-3205"
+rek_m = [18.37, 22.2, 0.132]
 sleutels = ["speklagen_top_m", "schouder_boven_m", "schouderpinakel_top_m", "topnis_voet_m", "topnissen.*.1", "randstenen_onder_m", "randstenen_boven_m", "gevelraam_geboorte_m"]
 
 [[regel]]
+# Het glas naast de klok staat als 0,28 m in pleinramen.py (gedeeld met de middenbouw) en moet bij de bouw met de hand naar 0,35 m.
 deel = ["middenrisaliet"]
-soort = "nagaan"
-reden = "Glas van alle drie de vensters op 0,35 m achter het buitenvlak (959-3211). Het glas naast de klok heeft in gebouw.toml geen eigen maat"
-voorstel = "raam_midden.glas_m 0,15 bij een nis van 0,2 m; het glas naast de klok 0,07 m naar binnen"
+soort = "eigen"
+bron = "959-3211: glas 0,35 m achter het buitenvlak, min de nis van 0,2 m; 0.1.9. B"
+waarde = 0.15
 sleutels = ["raam_midden.glas_m"]
 
 [[regel]]
@@ -356,14 +373,20 @@ deel = ["linkervleugel"]
 soort = "hoogte"
 blad = "HUA 959-3205"
 sleutels = ["risaliet.plint.hoogte_m", "risaliet.plint.schouder_m", "risaliet.waterslag_m.0", "risaliet.waterslag_m.1", "risaliet.lijst_m.0", "risaliet.lijst_m.1", "kapsalon.openingen.as_8.ruiten_m", "kapsalon.openingen.as_9.deur.bovenlicht_m",
-  "kapsalon.raam.regel_m", "kapsalon.raam.vitrage_top_m", "kapsalon.raam.letters_m", "kapsalon.scherm.kast_z_m", "kapsalon.scherm.knik_m", "kapsalon.scherm.zoom_m", "kapsalon.scherm.arm_m", "kapsalon.scherm.letters_m"]
+  "kapsalon.raam.regel_m", "kapsalon.raam.vitrage_top_m", "kapsalon.raam.letters_m", "kapsalon.scherm.kast_z_m", "kapsalon.scherm.arm_m"]
+
+[[regel]]
+# De drempels aan het plein volgen de gevel, niet de vloer van 0,64 m (0.1.4).
+deel = ["linkervleugel"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["kapsalon.deur.vitrage_m", "kapsalon.stoep.treden_m", "kapsalon.paal.bol_m.0", "kapsalon.paal.stukken_m.*.1", "kapsalon.paal.stukken_m.*.2", "kapsalon.paal.strepen_m.0", "kapsalon.paal.strepen_m.1", "kapsalon.paal.beugels_m", "zonneschermen.hoog_m", "kapsalon.scherm.doeken.*.knik_m", "kapsalon.scherm.doeken.*.zoom_m", "kapsalon.scherm.doeken.*.naden_m", "kapsalon.scherm.doeken.*.wang_m.*.0", "kapsalon.scherm.doeken.*.letters_m"]
 
 [[regel]]
 deel = ["linkervleugel"]
-soort = "nagaan"
-reden = "Deur, stoep en kapperspaal hangen ook aan de vloer (PR 215) en komen van foto's"
-voorstel = "stoep en deur volgen de vloer; de paal x 0,958"
-sleutels = ["kapsalon.deur", "kapsalon.stoep", "kapsalon.paal"]
+soort = "blijft"
+reden = "breedte, dikte, diepte, aantal of verhouding"
+sleutels = ["kapsalon.deur.plooi_m", "kapsalon.deur.hoek_m", "kapsalon.stoep.half_m", "kapsalon.stoep.aantrede_m", "kapsalon.stoep.plaat_m", "kapsalon.stoep.neus_m", "kapsalon.stoep.zijkant_m", "kapsalon.paal.x_m", "kapsalon.paal.voor_m", "kapsalon.paal.bol_m.1", "kapsalon.paal.stukken_m.*.3", "kapsalon.paal.strepen_m.2", "kapsalon.paal.strepen_m.3", "zonneschermen.banen", "kapsalon.scherm.doeken.*.u_m", "kapsalon.scherm.doeken.*.uit_m", "kapsalon.scherm.doeken.*.wang_m.*.1", "kapsalon.scherm.doeken.*.letters_u_m", "kapsalon.scherm.doeken.*.klein_m", "kapsalon.scherm.doeken.*.streek_m", "kapsalon.scherm.doeken.*.letter_rond"]
 
 [[regel]]
 deel = ["linkervleugel"]
@@ -371,7 +394,7 @@ soort = "blijft"
 reden = "breedte, dikte, kleur of kelderlicht"
 sleutels = ["risaliet.voetblok_binnen_m", "risaliet.plint.uitsteek_m", "risaliet.waterslag_m.2", "risaliet.lijst_m.2", "risaliet.kelderlicht", "kapsalon.assen", "kapsalon.kleuren", "kapsalon.openingen.*.glas_m", "kapsalon.openingen.*.stijl_m",
   "kapsalon.openingen.as_9.deur.vak_m", "kapsalon.openingen.as_9.deur.treden", "kapsalon.raam.plooi_m", "kapsalon.raam.letters_u_m", "kapsalon.raam.streek_m", "kapsalon.raam.letter_rond", "kapsalon.scherm.kast_u_m",
-  "kapsalon.scherm.kast_uit_m", "kapsalon.scherm.lijst_m", "kapsalon.scherm.doek_u_m", "kapsalon.scherm.uit_m", "kapsalon.scherm.banen", "kapsalon.scherm.zak_m", "kapsalon.scherm.letters_u_m", "kapsalon.scherm.streek_m", "kapsalon.scherm.letter_rond"]
+  "kapsalon.scherm.kast_uit_m", "kapsalon.scherm.lijst_m", "kapsalon.scherm.zak_m"]
 
 # ---------------------------------------------------------------- hoekgebouwen. Alles staat op peil_m (0,2 m), dat dezelfde factor krijgt.
 [[regel]]
@@ -415,17 +438,22 @@ sleutels = ["y_voorgevel_m", "schoorstenen.*.y_m", "toren.y_m"]
 
 [[regel]]
 deel = ["linkerpaviljoen", "rechterpaviljoen"]
-soort = "nagaan"
-reden = "De nok heeft een eigen maat en de kap wordt 4% hoger dan met de factor; de helling volgt daar niet vanzelf uit"
-voorstel = "helling uitrekenen uit goot, nok en de voet van het dak; knik op 3207 controleren"
+soort = "blijft"
+reden = "van goot tot nok blijft 6,0 m (was 6,0), dus de helling en de knik van 3207 blijven gelden"
 sleutels = ["dakhelling_graden", "dak.voet_half_m", "dak.voet_diepte_m", "dak.knik_diepte_m"]
 
 [[regel]]
+# Drempels en treden volgen de gevel (0.1.4); de grond ligt op -peil_m, dat dezelfde factor krijgt.
 deel = ["linkerpaviljoen", "rechterpaviljoen"]
-soort = "nagaan"
-reden = "Deur, treden en helling bij de ingangen hangen aan de vloer en de grond (PR 215)"
-voorstel = "volgen de vloer; bovenkant van de deur x 0,958 zolang hij onder het drielicht past"
-sleutels = ["ingang.*.deur", "ingang.*.treden_m", "ingang.*.helling", "toren.ingang"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["ingang.*.deur.onder_m", "ingang.*.deur.geboorte_m", "ingang.*.deur.boog_m", "ingang.*.deur.rijen_m", "ingang.*.deur.koppen_m", "ingang.*.treden_m.*.1", "toren.ingang.dagkant_m.*.1", "toren.ingang.dagkant_m.*.2", "toren.ingang.neut_m.0", "toren.ingang.neut_m.1", "toren.ingang.treden_m.*.0", "toren.ingang.deur.boven_m", "toren.ingang.deur.panelen_m", "toren.ingang.deur.gehengen_m"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "blijft"
+reden = "breedte, dikte of uitsteek"
+sleutels = ["ingang.*.deur.breedte_m", "ingang.*.deur.blad_m", "ingang.*.deur.ring_m", "ingang.*.deur.diepte_m", "ingang.*.deur.kolommen_m", "ingang.*.deur.naald_m", "ingang.*.treden_m.*.0", "ingang.*.treden_m.*.2", "ingang.*.helling", "toren.ingang.dagkant_m.*.0", "toren.ingang.dagkant_m.*.3", "toren.ingang.ring_m", "toren.ingang.sluitsteen_m", "toren.ingang.neut_m.2", "toren.ingang.treden_m.*.1", "toren.ingang.treden_m.*.2", "toren.ingang.deur.half_m"]
 
 [[regel]]
 deel = ["linkerpaviljoen", "rechterpaviljoen"]
@@ -493,10 +521,21 @@ sleutels = ["*.profiel_m.*.1", "*.profiel_m.*.2", "*.aanzet_m.*.1", "*.veld_m", 
 
 [[regel]]
 deel = ["venstertype"]
-soort = "nagaan"
-reden = "Deur in de vleugel: onderkant is de vloer (PR 215), bovenkant de gevel"
-voorstel = "onderkant volgt de vloer, kalf en bovenlicht x 0,958, regels ertussen naar verhouding"
-sleutels = ["deur.deur"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["deur.deur.onder_m", "deur.deur.bovenlicht_m", "deur.deur.kalf_m", "deur.deur.regels_m"]
+
+[[regel]]
+deel = ["venstertype"]
+soort = "blijft"
+reden = "breedte, dikte of aantal"
+sleutels = ["deur.deur.naald_m", "deur.deur.vak_m", "deur.deur.roede_m", "deur.deur.treden", "deur.deur.trede_half_m", "deur.deur.aantrede_m"]
+
+[[regel]]
+deel = ["perronzijde"]
+soort = "blijft"
+reden = "borden onder de perronkap; de perrongevel houdt daar zijn hoogte"
+sleutels = ["perronborden"]
 
 [[regel]]
 deel = ["venstertype"]
@@ -516,3 +555,18 @@ nu = "niet meenemen in deze ronde; zie 0.1.9"
 waar = "latei van de pleindeuren"
 punt = "2,85 m boven de vloer aangehouden; de halfoto's wijzen op ca. 2,9 m. Boven de zijdeuren blijft 0,016 m over voor een lijst van 0,028 m"
 nu = "bij de proefbouw van dichtbij laten zien"
+
+[[open_punt]]
+waar = "kap van de middenbouw"
+punt = "De buitenste dakvlakken worden 63 en 64 graden, tegen 60 en 61 op de tekening, omdat de nok van 18,3 m van de foto's komt en de goot en de diepte van de tekening"
+nu = "bij de proefbouw naast GN8177 leggen"
+
+[[open_punt]]
+waar = "bovenste banden van de topgevel"
+punt = "Boven de schouder gelijkmatig uitgerekt, tot 0,13 m bij de punt"
+nu = "bij de proefbouw naast GN8178 leggen"
+
+[[open_punt]]
+waar = "met de hand, niet in gebouw.toml"
+punt = "Glas naast de klok (0,28 m in pleinramen.py, gedeeld met de middenbouw) naar 0,35 m; klok.glas_m in interieur.toml naar 0,26 m tegen de nieuwe plaats controleren; de vaste maten van de hal (0.1.9)"
+nu = "bij de bouw"

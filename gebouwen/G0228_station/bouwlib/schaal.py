@@ -90,7 +90,9 @@ def nieuw(s, r, waarde):
     if soort == "eigen":
         return r["waarde"]
     if soort == "hoogte":
-        return round(waarde * s["blad"][r["blad"]]["hoogte"] + r.get("plus_m", 0.0), 4)
+        van, tot, meer = r.get("rek_m", (0.0, 1.0, 0.0))
+        rek = meer * min(1.0, max(0.0, (waarde - van) / (tot - van)))
+        return round(waarde * s["blad"][r["blad"]]["hoogte"] + r.get("plus_m", 0.0) + rek, 4)
     if soort == "diepte":
         return round(waarde * s["blad"][r["blad"]]["diepte"], 4)
     if soort == "plaats":
@@ -143,7 +145,7 @@ def lijst(rijen, open_punten=()):
     """Markdown: per bouwdeel elke maat die verandert, en wat nog nagegaan moet worden. Getallen onder dezelfde sleutel staan bij elkaar."""
     uit = ["# Maten die meegaan in de hoofdmatenronde (#195)", "",
            "Gemaakt met `python3 bouwlib/schaal.py lijst.md` uit `gebouw.toml` en `schaal.toml`. Niet met de hand wijzigen.", "",
-           "Opgezocht op de stand van vóór #205 en PR 210, 211 en 215; na het binnenhalen van main opnieuw maken.", ""]
+           "Gemaakt op de stand van main met #205 en PR 210, 211, 215, 217 en 221.", ""]
     vragen = []
     for deel in dict.fromkeys(r[0] for r in rijen):
         eigen = [r for r in rijen if r[0] == deel]
@@ -162,7 +164,7 @@ def lijst(rijen, open_punten=()):
                 vragen.append(r)
             uit.append(f"| `{sleutel}` | {' / '.join(oud)} | {'**nagaan**' if na else ' / '.join(nw)} | {r['soort']} | {r.get('blad') or r.get('bron') or f'zie punt {vragen.index(r) + 1}'} |")
         uit.append("")
-    uit += ["## Nog na te gaan bij de bouw", ""] + [f"{i}. **{', '.join(r['deel'])}.** {r['reden']}. *Voorstel:* {r['voorstel']}." for i, r in enumerate(vragen, 1)]
+    uit += ["## Nog na te gaan bij de bouw", ""] + ([] if vragen else ["Niets; alle maten hebben een regel."]) + [f"{i}. **{', '.join(r['deel'])}.** {r['reden']}. *Voorstel:* {r['voorstel']}." for i, r in enumerate(vragen, 1)]
     uit += ["", "## Open punten", ""] + [f"- **{r['waar']}.** {r['punt']}. *Nu:* {r['nu']}." for r in open_punten]
     return "\n".join(uit)
 
