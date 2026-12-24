@@ -14,6 +14,13 @@
   addEventListener('pointerdown', () => { document.documentElement.dataset.aanwijzer = ''; }, true);
   addEventListener('keydown', (e) => { if (e.key === 'Tab') delete document.documentElement.dataset.aanwijzer; }, true);
   document.addEventListener('touchstart', () => {}, { passive: true });
+  // Kwam deze pagina uit de cache en staat er al een nieuwere online? Dan één keer de nieuwe ophalen.
+  fetch(`versie.txt?t=${Date.now()}`, { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((v) => {
+    const nieuw = v.trim(), mijn = document.documentElement.dataset.versie, u = new URL(location);
+    if (!nieuw || !mijn || nieuw === mijn || u.searchParams.get('v') === nieuw) return;
+    u.searchParams.set('v', nieuw);
+    location.replace(u);
+  }).catch(() => {});
 </script>
 <style>
   /* Dezelfde vormtaal als de eerste versie: lichtgrijs blad, dunne schreefloze letters, kleine kapitalen, haarlijnen. */
@@ -39,6 +46,7 @@
   .meta .jaar { margin-left: auto; }
   h1 { margin: 0 0 2px; font-size: 2rem; line-height: 1.1; font-weight: 300; letter-spacing: .005em; }
   .onder { margin: 0; color: var(--grijs); }
+  .proef { margin-top: 6px; font-size: .86rem; }
 
   button { font: inherit; color: inherit; margin: 0; border-radius: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   :focus-visible { outline: 2px solid var(--inkt); outline-offset: 3px; }
@@ -73,11 +81,17 @@
   .groot .dicht, .toneel.vol .groot .open { display: none; }
   .toneel.vol .groot .dicht { display: block; }
 
-  .paneel { position: absolute; left: 10px; bottom: 10px; right: 10px; max-width: 350px; pointer-events: none; }
+  .paneel { position: absolute; left: 10px; bottom: 10px; right: 10px; max-width: 470px; pointer-events: none; }
+  .paneel .legenda { max-width: 350px; }
   .paneel > * { pointer-events: auto; }
   .knop { min-height: 44px; padding: 0 16px; border: 1px solid var(--inkt); background: rgba(214, 213, 208, .94); color: var(--inkt); font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; transition: transform 120ms var(--ease-out), background-color 150ms ease, color 150ms ease; }
   .knop:active { transform: scale(.97); }
   .knop[aria-pressed="true"] { background: var(--inkt); color: var(--blad); }
+  .knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
+  .weer { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1px solid var(--inkt); background: rgba(214, 213, 208, .94); font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; }
+  .weer input { appearance: none; -webkit-appearance: none; width: 96px; height: 42px; margin: 0; background: linear-gradient(var(--inkt), var(--inkt)) center / 100% 1px no-repeat; cursor: pointer; touch-action: none; }
+  .weer input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
+  .weer input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
   .legenda { list-style: none; margin: 0 0 8px; padding: 10px 12px 11px; background: rgba(214, 213, 208, .96); border: 1px solid var(--lijn); font-size: .84rem; line-height: 1.35; transform-origin: 0 100%; opacity: 0; transform: translateY(6px) scale(.98); visibility: hidden; transition: opacity 130ms ease, transform 130ms var(--ease-out), visibility 0s 130ms; }
   .legenda[data-open] { opacity: 1; transform: none; visibility: visible; transition: opacity 200ms ease, transform 200ms var(--ease-out), visibility 0s; }
   .legenda li { display: flex; gap: 8px; align-items: baseline; }
@@ -193,7 +207,8 @@
 <header class="kop">
   <p class="meta"><span>Nijmegen</span><span>/</span><span>G0228</span><span>/</span><span>three.js</span><span class="jaar">1894</span></p>
   <h1>Stationsgebouw</h1>
-  <p class="onder">Van het plein onder de luifel door naar de hal. Eén ruimte, met de zon zoals op de renders.</p>
+  <p class="onder">Van het plein onder de luifel door naar de hal en het perron. Met de schuif gaat het weer van zonnig naar bewolkt.</p>
+  <p class="onder proef">Proefversie van 24 december 2026, gebouwd uit het nagekeken model (<a href="https://github.com/thwhendriks/oud-nijmegen/commit/20e0d5c">main, 20e0d5c</a>). Nieuw: echte bomen en struiken, en metselwerk en bestrating steen voor steen.</p>
 </header>
 
 <div class="toneel" id="toneel">
@@ -213,59 +228,52 @@
       <li><span class="vlak" style="background:var(--c)"></span><span><b>C</b> afgeleid uit kaart, stijl en buurdelen</span></li>
       <li><span class="vlak" style="background:var(--o)"></span><span>omgeving: plein, bestrating, bomen</span></li>
     </ul>
-    <button class="knop" id="betr" type="button" aria-pressed="false">Betrouwbaarheid</button>
+    <div class="knoppen">
+      <label class="weer"><span>Zonnig</span><input type="range" id="weer" min="0" max="100" step="1" value="0" aria-label="Weer, van zonnig naar bewolkt"><span>Bewolkt</span></label>
+      <button class="knop" id="betr" type="button" aria-pressed="false">Betrouwbaarheid</button>
+    </div>
   </div>
 </div>
-<p class="hulp"><span class="vinger">Veeg opzij om rond te kijken, tik op de grond om erheen te lopen. In volledig scherm kijk je ook omhoog en knijp je om in te zoomen.</span><span class="muis">Sleep om rond te kijken, klik op de grond om erheen te lopen, scrol om in te zoomen. Pijltjes of WASD lopen ook.</span></p>
+<p class="hulp"><span class="vinger">Veeg opzij om rond te kijken, tik op de grond om erheen te lopen. In volledig scherm kijk je ook omhoog en knijp je om in te zoomen.</span><span class="muis">Sleep om rond te kijken, klik op de grond om erheen te lopen, scrol om in te zoomen. Pijltjes of WASD lopen ook.</span> <span id="modelversie"></span></p>
 
 <main>
   <section>
     <h2 class="maat" data-toon><span>De hal van binnen</span><span class="waarde">foto's 1892–1895</span></h2>
     <p data-toon>Van de hal bestaan zes foto's: het gewelf op zuilen, de loketten, de wachtkamer. Daaruit is het interieur opgebouwd, binnen de muren van het model van buiten.</p>
-    <p class="klein" data-toon>Alle beelden hieronder zijn opnieuw gerenderd uit het model van 21 december 2026, met de nieuwe topgevels, de torenspitsen met leien en het Stationsplein.</p>
-    <figure class="breed" data-toon><img src="beelden/foto_hal.jpg" width="1920" height="1080" alt="De stationshal in ochtendlicht: zuilen met kapitelen, het gewelf met bakstenen ribben en rechts het houten loket" loading="lazy">
-      <figcaption>De hal in ochtendlicht, schuin vanaf de ingang. Het licht komt door de ruiten.</figcaption></figure>
+    <p class="klein" data-toon>De beelden hieronder komen uit deze kijker zelf, uit hetzelfde model van 24 december 2026.</p>
+    <figure class="breed" data-toon><img src="beelden/kijker_hal.jpg" width="1920" height="1080" alt="De stationshal: zuilen met kapitelen, het gewelf met bakstenen ribben en rechts het houten loket" loading="lazy">
+      <figcaption>De hal, schuin vanaf de ingang.</figcaption></figure>
     <div class="strook" data-teller="tellerHal">
-      <figure><img src="beelden/foto_kapiteel.jpg" width="1920" height="1080" alt="Kapiteel van een zuil met een leeuwenkop, scherp tegen een onscherpe hal" loading="lazy"><figcaption>Kapiteel met leeuwenkop, lange lens. De koppen zijn een interpretatie.</figcaption></figure>
-      <figure><img src="beelden/foto_loket.jpg" width="1920" height="1080" alt="Langs de loketten: een lessenaar scherp op de voorgrond, de afzethekken onscherp" loading="lazy"><figcaption>Langs de loketten.</figcaption></figure>
-      <figure><img src="beelden/foto_hanglamp.jpg" width="1920" height="1080" alt="Hanglamp met een bol van opaalglas, de gaanderij onscherp erachter" loading="lazy"><figcaption>Een hanglamp onder het gewelf.</figcaption></figure>
-      <figure><img src="beelden/foto_vloer.jpg" width="1920" height="1080" alt="De tegelvloer van dichtbij met zonlicht, een zuilvoet en het loket onscherp" loading="lazy"><figcaption>Zonlicht op de tegelvloer.</figcaption></figure>
-      <figure><img src="beelden/foto_voorwand.jpg" width="1920" height="1080" alt="Omhoog gezien naar de voorwand: drie hoge vensters, de ronde wijzerplaat en het gewelf" loading="lazy"><figcaption>Omhoog naar de voorwand met de wijzerplaat.</figcaption></figure>
-      <figure><img src="beelden/foto_glas.jpg" width="1920" height="1080" alt="Glas-in-lood van dichtbij, met het plein onscherp erachter" loading="lazy"><figcaption>Glas-in-lood van dichtbij.</figcaption></figure>
-      <figure><img src="beelden/interieur_vergelijking_F33161.jpg" width="1920" height="1080" alt="De hal vanaf het standpunt van archieffoto F33161" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F33161 (1892).</figcaption></figure>
-      <figure><img src="beelden/interieur_vergelijking_F65731.jpg" width="1920" height="1080" alt="De hal vanaf het standpunt van archieffoto F65731" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F65731 (1892).</figcaption></figure>
-      <figure><img src="beelden/interieur_vergelijking_F65730.jpg" width="1920" height="1080" alt="De loketten vanaf het standpunt van archieffoto F65730" loading="lazy"><figcaption>Zelfde standpunt als archieffoto F65730 (1895).</figcaption></figure>
-      <figure><img src="beelden/interieur_vergelijking_F33162.jpg" width="1920" height="1080" alt="De wachtkamer vanaf het standpunt van archieffoto F33162" loading="lazy"><figcaption>De wachtkamer, standpunt van F33162. De plaats van de wachtkamer is een aanname.</figcaption></figure>
-      <figure><img src="beelden/interieur_doorsnede.jpg" width="1920" height="1080" alt="Doorsnede van de hal van het plein naar het perron, met maten" loading="lazy"><figcaption>Doorsnede van plein naar perron.</figcaption></figure>
+      <figure><img src="beelden/kijker_loketten.jpg" width="1920" height="1080" alt="Langs de loketten naar de noordwand met affiches en schilderingen" loading="lazy"><figcaption>Langs de loketten.</figcaption></figure>
+      <figure><img src="beelden/kijker_noordwand.jpg" width="1920" height="1080" alt="De noordwand met schilderingen, affiches en de deuren naar post en bagage" loading="lazy"><figcaption>De noordwand, met schilderingen in de nissen en affiches.</figcaption></figure>
+      <figure><img src="beelden/kijker_zuidwand.jpg" width="1920" height="1080" alt="De zuidwand met dienstregelingen, affiches en een los aanplakbord" loading="lazy"><figcaption>De zuidwand, met dienstregelingen en affiches.</figcaption></figure>
+      <figure><img src="beelden/kijker_voorwand.jpg" width="1920" height="1080" alt="Omhoog gezien naar de voorwand: drie hoge vensters, de ronde wijzerplaat en het gewelf" loading="lazy"><figcaption>Omhoog naar de voorwand met de wijzerplaat.</figcaption></figure>
+      <figure><img src="beelden/kijker_gaanderij.jpg" width="1920" height="1080" alt="De gaanderij met hek en de vensters boven het houten loket" loading="lazy"><figcaption>De gaanderij boven de loketten.</figcaption></figure>
     </div>
     <p class="teller" id="tellerHal" aria-hidden="true"></p>
   </section>
 
   <section>
     <h2 class="maat" data-toon><span>Vanaf het Stationsplein</span><span class="waarde">rond 1935</span></h2>
-    <p data-toon>Een ochtend na regen.</p>
-    <figure class="breed" data-toon><img src="beelden/eindrender.jpg" width="1920" height="1080" alt="Het stationsgebouw vanaf het natte Stationsplein, met topgevel, traptoren en luifel" loading="lazy">
+    <figure class="breed" data-toon><img src="beelden/kijker_plein.jpg" width="1920" height="1080" alt="Het stationsgebouw vanaf het Stationsplein, met topgevel, traptoren en luifel" loading="lazy">
       <figcaption>Gezien op ooghoogte vanaf het plein.</figcaption></figure>
     <div class="strook" data-teller="tellerPlein">
-      <figure><img src="beelden/foto_mast.jpg" width="1920" height="1080" alt="De vakwerkmast van de tram scherp op de voorgrond, de gevel met de klok onscherp erachter" loading="lazy"><figcaption>De vakwerkmast van de tram, het station erachter.</figcaption></figure>
-      <figure><img src="beelden/foto_luifel.jpg" width="1920" height="1080" alt="De drie deuren met bovenlichten, de luifelklok en het ronde venster hoger in de gevel" loading="lazy"><figcaption>De ingang onder de leien luifel.</figcaption></figure>
-      <figure><img src="beelden/foto_stationsklok.jpg" width="1920" height="1080" alt="De stationsklok met Romeinse uren, een tweede cijferkrans en negen rozetten" loading="lazy"><figcaption>Het uurwerk boven de middelste deur.</figcaption></figure>
-      <figure><img src="beelden/foto_console.jpg" width="1920" height="1080" alt="Hangstijlen met geribde knoppen tussen de paneeldeuren" loading="lazy"><figcaption>Onder de luifel, langs de muursteunen.</figcaption></figure>
-      <figure><img src="beelden/foto_topgevel.jpg" width="1920" height="1080" alt="De topgevel met de wijzerplaat, met de lantaarn van het plein ervoor" loading="lazy"><figcaption>De topgevel met een lange lens; de lantaarn van het plein ervoor.</figcaption></figure>
-      <figure><img src="beelden/foto_plas.jpg" width="1920" height="1080" alt="Het station laag vanaf de natte keien gezien" loading="lazy"><figcaption>Laag vanaf de natte keien, met een ultragroothoek.</figcaption></figure>
-      <figure><img src="beelden/vergelijking_GN8177.jpg" width="1920" height="1300" alt="Het model vanaf het standpunt van archieffoto GN8177" loading="lazy"><figcaption>Zelfde standpunt als archieffoto GN8177.</figcaption></figure>
-      <figure><img src="beelden/vergelijking_F33007.jpg" width="1920" height="1342" alt="Het model vanaf het standpunt van archieffoto F33007" loading="lazy"><figcaption>Zelfde standpunt als F33007, van rechts gezien.</figcaption></figure>
-      <figure><img src="beelden/vergelijking_GN44447.jpg" width="1920" height="1398" alt="Het model vanaf het standpunt van archieffoto GN44447" loading="lazy"><figcaption>Zelfde standpunt als GN44447, recht van voren.</figcaption></figure>
-      <figure><img src="beelden/betrouwbaarheid.jpg" width="1920" height="1080" alt="Het model in drie kleuren: groen zeker, geel deels afgeleid, rood afgeleid" loading="lazy"><figcaption>Groen: uit meerdere foto's. Geel: deels afgeleid. Rood: afgeleid uit kaart en stijl.</figcaption></figure>
+      <figure><img src="beelden/kijker_topgevel.jpg" width="1920" height="1080" alt="De topgevel met de wijzerplaat en de traptoren" loading="lazy"><figcaption>De topgevel met een lange lens.</figcaption></figure>
+      <figure><img src="beelden/kijker_plantsoen.jpg" width="1920" height="1080" alt="Het plantsoen met gras, struiken en bomen, het station erachter" loading="lazy"><figcaption>Vanuit het plantsoen.</figcaption></figure>
+      <figure><img src="beelden/kijker_van_boven.jpg" width="1920" height="1080" alt="Het station en het plein van boven gezien" loading="lazy"><figcaption>Van boven.</figcaption></figure>
+      <figure><img src="beelden/kijker_perron.jpg" width="1920" height="1080" alt="De gevel aan het perron met deuren en siermetselwerk, onder de hoge kap" loading="lazy"><figcaption>Het hoofdperron, onder de hoge kap.</figcaption></figure>
+      <figure><img src="beelden/kijker_tunnel.jpg" width="1920" height="1080" alt="De helling naar de tunnel, met hekken aan weerszijden, op het hoofdperron" loading="lazy"><figcaption>De helling naar de tunnel onder de sporen.</figcaption></figure>
     </div>
     <p class="teller" id="tellerPlein" aria-hidden="true"></p>
   </section>
 
   <section>
     <h2 class="maat">Wat je ziet <span class="waarde">tweede versie, three.js</span></h2>
-    <p>Hetzelfde model als de eerste versie, uit dezelfde bouwcode en maten. De zon staat waar ze op de renders staat en werpt echte schaduwen, ook door de ramen op de tegelvloer van de hal. Het licht dat de hemel geeft en dat van muren en bestrating terugkaatst, is vooraf in Blender uitgerekend. Baksteen, natuursteen, leien en hout hebben hun eigen fijne reliëf en glans, uit dezelfde procedurele materialen als de renders.</p>
+    <p>Hetzelfde model als de eerste versie, uit dezelfde bouwcode en maten. De zon staat waar ze op de renders staat en werpt echte schaduwen, ook door de ramen op de tegelvloer van de hal. Het licht dat de hemel geeft en het zonlicht dat van muren en bestrating terugkaatst, zijn vooraf in Blender uitgerekend, elk apart. Daardoor kan de schuif onder het beeld van een zonnige naar een bewolkte ochtend, ook in de hal. Bij bewolking kloppen de hoeveelheid en de kleur van het licht, volgens standaardformules voor daglicht; de verdeling over de lucht blijft die van de heldere ochtend. Baksteen, natuursteen, leien en hout hebben hun eigen fijne reliëf en glans, uit dezelfde procedurele materialen als de renders.</p>
     <p>De klok op de luifel loopt op de tijd in Nijmegen; de minuutwijzer verspringt elke minuut, zoals een stationsklok. In het model staan de wijzers op één uur.</p>
-    <p>De wachtkamer en het buffet zijn weggelaten: ze zijn van buiten en vanuit de hal niet te zien. Het snijwerk en de kapitelen van de hal zijn vereenvoudigd, op telefoons meer dan op een computer.</p>
+    <p>De wachtkamer en het buffet zijn weggelaten: ze zijn van buiten en vanuit de hal niet te zien. Het snijwerk en de kapitelen van de hal zitten er op een computer helemaal in. De kijker tekent ze in blokjes, dichtbij fijn en veraf grof, zodat het verschil op het scherm niet te zien is. Op telefoons zijn ze vooraf vereenvoudigd.</p>
+    <p>De bomen, de struiken en het gras zijn dezelfde als in de renders. Elk blad is een los blaadje, elke grasspriet een los sprietje. Dichtbij zie je de vorm van het blad; verderop tekent de kijker er minder, maar grotere, zodat een kroon even vol blijft. Losse sprieten staan alleen rond de plek waar je loopt. Op telefoons zijn het er minder. De plaats en de hoogte van de bomen komen van foto's en luchtfoto's; de soorten zijn afgeleid.</p>
+    <p class="klein">Bomen en struiken naar modellen van <a href="https://vinish.dev/free-3d-models/">vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl">CC BY 4.0</a>: “Elm Tree”, “Lime Tree”, “Plane Tree”, “Ash Tree”, “Lombardy Poplar”, “Juniper”, “Yew Tree”, “Berry Bush” en “Tall Privet Hedge”. Aangepast voor dit model: stam en takken op maat gebracht en vervormd, vlakke bladkaarten vervangen door losse bladeren, kleuren gedempt, en alles vereenvoudigd voor de browser.</p>
     <p class="klein">Niets is mooier of rijker gemaakt dan de bronnen toelaten: de knop <i>Betrouwbaarheid</i> kleurt elk deel naar hoe zeker het is.</p>
   </section>
   <section>

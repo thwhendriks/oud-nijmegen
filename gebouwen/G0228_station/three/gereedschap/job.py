@@ -31,6 +31,7 @@ import fcntl
 import glob
 import hashlib
 import json
+import math
 import os
 import plistlib
 import re
@@ -290,7 +291,8 @@ def driehoeken(pad):
             raise ValueError("geen GLB")
         j = json.loads(f.read(struct.unpack("<I", kop[12:16])[0]))
     acc = j["accessors"]
-    per = [sum(acc[p["indices"] if "indices" in p else p["attributes"]["POSITION"]]["count"] // 3 for p in m["primitives"]) for m in j["meshes"]]
+    # Met detailniveaus (niveaus.mjs) staan alle niveaus in één lijst; "fijnst" is wat er hoogstens in beeld komt.
+    per = [sum((p.get("extras") or {}).get("fijnst") or acc[p["indices"] if "indices" in p else p["attributes"]["POSITION"]]["count"] // 3 for p in m["primitives"]) for m in j["meshes"]]
     return sum(per[n["mesh"]] for n in j["nodes"] if "mesh" in n)
 
 
@@ -307,17 +309,19 @@ def controleer(site, grens):
         return p
 
     for f in ("index.html", "kijker.js", "beelden.js", "lib/three/build/three.module.js", "lib/three/LICENSE",
-              "data/binnen.glb", "data/buiten.glb", "data/binnen_licht.glb", "data/buiten_licht.glb"):
+              "data/binnen.glb", "data/buiten.glb", "data/binnen_licht.glb", "data/buiten_licht.glb", "niveaus.js",
+              "data/binnen.niveaus.bin", "data/buiten.niveaus.bin", "data/binnen_licht.niveaus.bin", "data/buiten_licht.niveaus.bin"):
         moet(f)
     if not glob.glob(os.path.join(site, "beelden", "*.jpg")):
         fouten.append("de foto's onder de kijker ontbreken")
     p = moet("data/scene.json")
     if not p:
         return fouten, {}
-    with open(p) as f:
-        scene = json.load(f)
+    tel = moet("data/scene_licht.json")
+    if not tel:
+        return fouten, {}
 
-    # elk bestand dat scene.json noemt moet er zijn, in beide maten
+    # elk bestand dat scene.json noemt moet er zijn; scene_licht.json is die van de telefoon
     def noemt(o):
         if isinstance(o, dict):
             for v in o.values():
@@ -327,12 +331,11 @@ def controleer(site, grens):
                 yield from noemt(v)
         elif isinstance(o, str) and re.fullmatch(r"[\w.-]+\.(png|hdr)", o):
             yield o
-    for naam in sorted(set(noemt([scene.get("materialen"), scene.get("groepen"), scene.get("omgeving")])) | {"hemel.png"}):
-        if naam.endswith(".hdr"):
-            moet("data/" + naam)
-        else:
-            for m in ("tex", "tex_licht"):
-                moet(f"data/{m}/{naam[:-4]}.ktx2")
+    for pad, m in ((p, "tex"), (tel, "tex_licht")):
+        with open(pad) as f:
+            scene = json.load(f)
+        for naam in sorted(set(noemt([scene.get("materialen"), scene.get("groepen"), scene.get("omgeving")])) | {"hemel.png"}):
+            moet("data/" + naam if naam.endswith(".hdr") else f"data/{m}/{naam[:-4]}.ktx2")
     if fouten:
         return fouten, {}
 
@@ -341,12 +344,12 @@ def controleer(site, grens):
         "licht_texels_m": sum(w * h for w, h in maten) * 4 / 3 / 1e6,
         "licht_textuur_px": max(max(wh) for wh in maten),
         "licht_driehoeken_m": sum(driehoeken(os.path.join(data, f"{z}_licht.glb")) for z in ("binnen", "buiten")) / 1e6,
-        "licht_download_mb": sum(os.path.getsize(f) for g in ("*_licht.glb", "tex_licht/*", "*.hdr", "scene.json") for f in glob.glob(os.path.join(data, g))) / 1e6,
+        "licht_download_mb": sum(os.path.getsize(f) for g in ("*_licht.glb", "*_licht.niveaus.bin", "tex_licht/*", "*.hdr", "scene_licht.json") for f in glob.glob(os.path.join(data, g))) / 1e6,
     }
     namen = {"licht_texels_m": "miljoen texels textuur", "licht_textuur_px": "px voor een textuur",
              "licht_driehoeken_m": "miljoen driehoeken", "licht_download_mb": "MB download"}
-    for k, v in m.items():
-        if v > grens[k]:
+    for k, v in m.items():                      # zonder grens in instellingen.toml: alleen melden
+        if v > grens.get(k, math.inf):
             fouten.append(f"te zwaar voor de telefoon: {v:.4g} {namen[k]}, de grens is {grens[k]:g}")
     return fouten, m
 
@@ -366,7 +369,7 @@ def staat_online(site, minuten=12):
     def som(b):
         return hashlib.sha256(b).hexdigest()
     lokaal = {}
-    for f in ("index.html", "data/scene.json"):
+    for f in ("index.html", "data/scene.json", "data/scene_licht.json"):
         with open(os.path.join(site, f), "rb") as h:
             lokaal[f] = som(h.read())
     einde = time.time() + minuten * 60
