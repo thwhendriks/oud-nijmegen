@@ -3049,7 +3049,9 @@ draaien. De twee deuren links van het risaliet staan open zoals in 1935, met in 
 | Borden in de opening | wit, 0,83 x 0,385 m, lijst van latten die elkaar op de hoeken kruisen, letters 0,141 m | GN11218 | A |
 | Borden op de bladen | wit, 0,71 m breed; GEEN is gelezen, TOEGANG op de tweede regel is afgeleid | GN11218 | B / C |
 
-**Standpunt.** `GN11218` staat als camera in `gebouw.toml`, geijkt op de luifel, de gevel en de deuren (rest 0,85 px op een foto van 5317 px breed).
+**Standpunt.** `GN11218` staat als camera in `gebouw.toml`, geijkt op 33 punten van de lichten, de penanten, de latei en de trap (foto van 5317 px breed). De
+middelste afwijking is 1,7 px en 20 punten vallen binnen 5 px. De rest wijkt meer af, tot 61 px: de rand van de dorpel, de derde speklaag en de treden.
+Die punten telden licht mee. Voor de deuren is de camera nagekeken met een render over de foto; voor hoogten van de trap is hij niet bruikbaar.
 
 **Tekening en foto.**
 - 959-3210 tekent de deuren naar binnen draaiend. In 1935 draaien ze naar buiten (WA37). Ze liggen daarbij 0,44 m achter het gevelvlak; het blad tekent 0,53 m.
@@ -3081,7 +3083,11 @@ een glasvlak over de hele nis en de tegelvloer viel samen met de stenen drempel;
 - Van buiten zie je in de webversie door de open deuren de vereenvoudigde hal. Achterin, naast de perronvensters, laat die op twee plekken een kier van één tot
   twee pixels zien.
 - De onderkant van de derde speklaag ligt op GN11218 op 3,75 m; het model heeft 3,82 m.
-- De optreden van de stoep zijn op GN11218 0,187 tot 0,189 m. Dat past bij een vloer op ca. 0,75 m, zoals het model nu heeft.
+- De stoep klopt niet met GN11218. Eerst stond hier dat de foto optreden van 0,187 tot 0,189 m geeft; dat was een kring, want de trap zat met vier gelijke
+  treden in de ijking. Opnieuw gemeten met een camera op alleen de gevel: de bovenste drie optreden zijn 0,15 tot 0,16 m en van de onderste is 0,09 m te zien,
+  samen 0,53 tot 0,57 m boven de klinkers. Het model heeft vier optreden van 0,1875 m. De hoogte van de vloer ten opzichte van de gevel is op deze foto
+  onzeker (0,64 tot 0,83 m, naar gelang de aannames). De foto steunt de vloer op 0,75 m dus niet. Vloer en stoep zijn hier niet veranderd: die keuze raakt
+  ook de hal en de deuren aan het perron.
 - In de hal staat vóór de perrondeuren een ruit over de volle hoogte. Dat was al zo en hoort bij B1.1.
 
 ### #51 · Dakkapel met spitsdakje (Claude Code, 23-12-2026)

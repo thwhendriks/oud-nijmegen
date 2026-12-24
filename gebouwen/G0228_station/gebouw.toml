@@ -104,11 +104,12 @@ raam_boog_m = 0.9
 # 959-3210 (-10,20 / -7,12 en midden tussen de penanten), 959-3205 (-13,33 / -10,08 / -7,0 / 7,06 / 10,20 / 13,34) en 959-3211. Lichten uit
 # 959-3205, F33161 en GN11218. De uitvoering staat onder onder_luifel. A.
 begane_grond_voor = [[-13.32, "deur", 2], [-10.2, "deur_breed", 3], [-7.13, "raam", 2], [7.13, "raam", 2], [10.2, "deur_breed", 3], [13.32, "raam", 2]]
-# Van de vloer tot de onderkant van de latei: 959-3205 geeft 3,62 m boven het trottoir, GN11218 3,57-3,60 met de camera op de trap en de
-# penanten geijkt (standpunt GN11218). A.
+# Van de vloer tot de onderkant van de latei: 959-3205 geeft 3,62 m boven het trottoir. GN11218 geeft 3,57-3,60, maar
+# die camera is mede op de trap geijkt en telt voor hoogten dus niet als eigen bewijs. A.
 deur_hoogte_m = 2.85
 # Bordessen (959-3210, 118 px/m): vloer tot y -4,37 tussen de plinten van de buitenste penanten, daarna
-# vier optreden van 0,1875 m met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A.
+# vier optreden van 0,1875 m met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A. De hoogte van de optreden is B: GN11218 geeft
+# 0,15-0,16 m voor de bovenste drie en 0,09 m zichtbaar voor de onderste (logboek #198).
 # Voor elke zij-ingang een eigen bordes. De bordessen zijn volgens de kranten pas in 1895 gemaakt;
 # ze staan al op de plattegrond.
 stoep_diepte_m = 4.37
@@ -274,7 +275,7 @@ dorpel_m = [4.02, 3.915, 3.84, 0.07]
 # [hoogte, afstand tot de stijlen] af. 959-3205. A; de treden B.
 venster = { dorpel_onder_m = 3.735, onder_m = 1.745, rollaag_m = [[1.745, -0.1], [1.7, 0.0], [1.665, 0.07], [1.61, 0.15], [1.56, 0.22], [1.5, 0.39]], blok_m = [0.16, 1.68] }
 
-# A1.4. De dubbele deuren. Alles gemeten op GN11218 (standpunt GN11218, rest 0,85 pixel op 24 punten van trap en penanten) en gecontroleerd
+# A1.4. De dubbele deuren. Alles gemeten op GN11218 (standpunt GN11218, middelste afwijking 1,7 pixel) en gecontroleerd
 # aan 959-3205 (aanzicht), 959-3210 (doorsnede op ooghoogte) en F65729 (van binnen). Diepten vanaf het vlak van de lichten naar binnen.
 #
 # De bladen draaien in 1935 naar buiten en liggen dicht 0,1 m verder naar voren dan op 959-3210, dat ze naar binnen laat draaien. A.
@@ -7524,7 +7525,7 @@ verschuiving = [0.0477, 0.2397]
 
 [[standpunt]]
 naam = "GN11218"
-opmerking = "De trap voor de twee linker zij-ingangen, van dichtbij (RAN GN11218, 1935). Enige foto met de deuren open: beste bron voor de bladen, de stenen omlijsting, de borden GEEN TOEGANG en het glas in lood onder de luifel. Opgelost op 24 punten van de penanten, de plinten en de traptreden (rest 0,85 pixel); de optrede van de trap is daarbij vrij gelaten en komt op 0,187 tot 0,189 m. De camera hangt iets scheef."
+opmerking = "De trap voor de twee linker zij-ingangen, van dichtbij (RAN GN11218, 1935). Enige foto met de deuren open: beste bron voor de bladen, de stenen omlijsting, de borden GEEN TOEGANG en het glas in lood onder de luifel. Opgelost op 33 punten van de lichten, de penanten, de latei en de trap: middelste afwijking 1,7 pixel, 20 punten binnen 5 pixel, uitschieters tot 61 pixel (dorpelrand, derde speklaag, treden). Goed voor de deuren, niet voor de hoogte van de trap: die zat als vier gelijke treden in de ijking. De camera hangt iets scheef."
 foto = "GN11218"
 beeld_px = [5317, 4041]
 positie_m = [-13.077, -9.655, 1.589]
