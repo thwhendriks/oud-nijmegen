@@ -3906,5 +3906,7 @@ Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gew
 - **Aanvulling na de review:** hoekgebouwen 14,6 m diep (was 14,9), nok 17,6 m; torens en luifel nagelopen. De perrongevel blijft staan en de
   pleingevel schuift 0,5 m op, want bijgebouwen, kap en sporen liggen aan de perrongevel vast (959-3201). De borden en de perrongevel onder de kap
   houden hun hoogte. In 0.1.9 staat de lijst van wat wel en niet meeschaalt.
+- **Hal:** de hoogten binnen blijven. De roeden van de hoge vensters op F65733 (meting van sessie B, vergelijking van de review-agent) kloppen op
+  0,04 m met de lagere gevel. Een ondiepere hal verandert dat niet, en verklaart ook het meeste van de rek op de foto's uit 1892.
 
 **Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
