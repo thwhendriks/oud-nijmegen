@@ -5,8 +5,8 @@ from .beelden.klei import zet
 from .geo import boogstenen, fijn, gedraaid, omlijsting, voor
 from .penanten import dagkant, rijen
 from .perrongevel import _Boog, _dagkant_recht, _lagen, _rij, lichtveld
+from .pleindeuren import deur, deurmaten
 from .postingang import loofwerk
-from .uurwerk import vlak, rond
 
 STEEN = "natuursteen"
 STAAL = "gietijzer"
@@ -210,11 +210,12 @@ def onderopening(B, st, x, soort, aantal, m, stappen, zg, pijl, lagen, vloer, de
     """Een ingang of venster onder de luifel (A2.5, A1.3): de getrapte dagkant met de boog erboven, de lichten met elk een eigen boogje, en
     daaronder de deur of het onderste deel van het venster.
 
-    st: het gevelvlak. soort: risaliet, deur of raam. aantal: twee of drie lichten naast elkaar. m: onder_luifel in gebouw.toml.
+    st: het gevelvlak. soort: risaliet, deur, deur_breed of raam. aantal: twee of drie lichten naast elkaar. m: onder_luifel in gebouw.toml.
     stappen, zg en pijl: de dagkant en de geboorte en pijl van de buitenste boog. lagen: de waterslag en daarna de speklagen.
     """
     if B.detail == 0:
         return
+    m = deurmaten(m, soort)
     vol, buiten, raam = fijn(B), stappen[0][0], soort == "raam"
     v = m["venster"]
     onder = v["rollaag_m"][-1][0] if raam else vloer
@@ -250,11 +251,18 @@ def onderopening(B, st, x, soort, aantal, m, stappen, zg, pijl, lagen, vloer, de
     ruit = _Boog.licht(half + .03, g + .02, boog.z(0) - .1 - g - .02)
     B.vlak("glas_lood", [sp.p(u, z, glas) for u, z in ruit.omtrek(0.0, zl - .05, 8)])
     if not raam:
-        B.vlak(STEEN, [sp.p(-naad, zr, uit), sp.p(naad, zr, uit), sp.p(naad, zv, 0), sp.p(-naad, zv, 0)])
-        B.vlak("hardsteen", [sp.p(-buiten, vloer, stappen[-1][1]), sp.p(buiten, vloer, stappen[-1][1]),
-                             sp.p(buiten, vloer, -m["deur_diep_m"]), sp.p(-buiten, vloer, -m["deur_diep_m"])])
-        portaal(B, sp, dict(u=0, b=2 * half, z0=vloer), deur_h, naad - half, zr, uit)
-        B.vlak("glas", [sp.p(u, z, -.15) for u, z in ((-half, vloer), (half, vloer), (half, vloer + deur_h), (-half, vloer + deur_h))])
+        if m.get("dorpel_hol"):                     # de voorkant van de dorpel is een grote holle lijst (GN11218)
+            n = 6 if vol else 2
+            rand = [(zv - (zv - zr) * math.sin(math.pi / 2 * i / n), uit * (1 - math.cos(math.pi / 2 * i / n))) for i in range(n + 1)]
+        else:
+            rand = [(zv, 0), (zr, uit)]
+        for (z0, d0), (z1, d1) in zip(rand, rand[1:]):
+            B.vlak(STEEN, [sp.p(-naad, z1, d1), sp.p(naad, z1, d1), sp.p(naad, z0, d0), sp.p(-naad, z0, d0)])
+        for q in lichten if "onderregel_m" in m else ():
+            B.sdoos(sp, STAAL, q.u - q.half + af, q.u + q.half - af, zl, zl + m["onderregel_m"], glas, draam + .004)
+        diep = m["deurkozijn"]["diepte_m"][-1]
+        B.vlak("hardsteen", [sp.p(-buiten, vloer, stappen[-1][1]), sp.p(buiten, vloer, stappen[-1][1]), sp.p(buiten, vloer, -diep), sp.p(-buiten, vloer, -diep)])
+        deur(B, sp, "middenrisaliet" if soort == "risaliet" else "middenbouw", x, m, naad, vloer, deur_h)
         return
     # het onderste deel van het venster: twee rechte lichten onder de lichte dorpel, op een schuine rollaag (3205, GN11218)
     za, zo = v["dorpel_onder_m"], v["onder_m"]
@@ -298,56 +306,3 @@ def onderopening(B, st, x, soort, aantal, m, stappen, zg, pijl, lagen, vloer, de
         for s in (-1, 1):
             a, b = sorted((s * buiten, s * (buiten + breed)))
             B.sdoos(sp, STEEN, a, b, onder, top, stappen[-1][1], stappen[-1][1] + voor(B, .03, "blok"))
-
-
-def portaal(B, st, o, hoogte, post, lijst, uit):
-    """Dubbele paneeldeur onder het afgeschuinde kalf van lichte steen. GN11218 toont de bladen open.
-
-    post: breedte van de posten naast de deur. lijst en uit: bovenkant en uitsteek van de lijst onder de dorpel van de lichten."""
-    if B.detail == 0:
-        return
-    x, h, z = o["u"], o["b"]/2, o["z0"]
-    top = z+hoogte
-    vol = fijn(B)
-    for s in (-1, 1):
-        u = x+s*h
-        B.sdoos(st, "hardsteen", u, u+s*post, z, top+.06, -.045, .05)
-        B.sdoos(st, "kozijn", u, u-s*.077, z, top, -.188, -.035)
-        rand = [(u, top-.256), (u, top), (u-s*.206, top)]
-        vlak(B, st, STEEN, rand[::s], .046)
-        if vol:
-            B.staaf(STEEN, st.p(*rand[0], .05), st.p(*rand[2], .05), .026, 8)
-            B.staaf(STEEN, st.p(u+s*post*.7, z, .05), st.p(u+s*post*.7, top, .05), .022, 8)
-        m = x+s*h/2
-        a, b = m-h/2+.011, m+h/2-.011
-        # Twee kleine ruiten boven twee lange. Onder het glas twee geprofileerde panelen.
-        for p, q in ((a, a+.086), (b-.086, b), (m-.029, m+.029)):
-            B.sdoos(st, "deur", p, q, z, top, -.17, -.081)
-        for t, ht in ((z, .172), (z+.607, .075), (z+.87, .154), (top-.483, .067), (top-.115, .112)):
-            B.sdoos(st, "deur", a, b, t, t+ht, -.167, -.078)
-        B.sdoos(st, "deur", a, b, z+.15, z+.9, -.198, -.128)
-        if not vol:
-            continue
-        for p, q in ((a+.084, m-.029), (m+.029, b-.084)):
-            for v, w in ((z+.171, z+.608), (z+.681, z+.872), (z+1.024, top-.483), (top-.416, top-.115)):
-                lus = [(p, v), (q, v), (q, w), (p, w)]
-                for va, vb in zip(lus, lus[1:]+lus[:1]):
-                    B.staaf("deur", st.p(*va, -.08), st.p(*vb, -.08), .02, 8)
-            B.sdoos(st, "deur", p+.032, q-.032, z+.201, z+.58, -.128, -.1)
-            B.sdoos(st, "deur", p+.032, q-.032, z+.709, z+.845, -.128, -.1)
-        for v in (z+.38, z+1.49, top-.25):
-            B.staaf(STAAL, st.p(u-s*.077, v, -.043), st.p(u-s*.077, v+.16, -.043), .022, 10)
-        greep = x+s*.072
-        B.sdoos(st, "uurkoper", greep-.025, greep+.025, z+.89, z+1.32, -.081, -.066)
-        for v in (z+.958, z+1.26):
-            rond(B, st, "uurkoper", greep, v, .032, -.063, 12)
-            B.staaf("uurkoper", st.p(greep, v, -.072), st.p(greep, v, .008), .016, 10)
-        B.staaf("uurkoper", st.p(greep, z+.949, .008), st.p(greep, z+1.269, .008), .019, 12)
-        B.sdoos(st, "uurkoper", a+.019, b-.019, z+.036, z+.086, -.078, -.072)
-    # Van onder naar boven: een lijst, de vlakke latei en een holle lijst onder de rand van de dorpel (GN11218).
-    w, zh = h+post, lijst-.02
-    B.sdoos(st, STEEN, x-w, x+w, top, top+.06, -.177, .062)
-    B.sdoos(st, STEEN, x-w, x+w, top+.06, zh-.085, -.177, .045)
-    hol = [(zh-.085+.085*math.sin(a), .05+(uit-.05)*(1-math.cos(a))) for a in (math.pi/2*i/(5 if vol else 1) for i in range(6 if vol else 2))]
-    for (z0, d0), (z1, d1) in zip([(zh-.085, .045), *hol], [*hol, (lijst, uit)]):
-        B.vlak(STEEN, [st.p(x-w, z0, d0), st.p(x+w, z0, d0), st.p(x+w, z1, d1), st.p(x-w, z1, d1)])
