@@ -74,7 +74,7 @@ async function modellen() {
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
   const { dedup, prune, quantize, reorder } = await import('@gltf-transform/functions');
   const { EXTMeshoptCompression } = await import('@gltf-transform/extensions');
-  const { maakNiveaus, bijFout, klaar } = await import('./niveaus.mjs');
+  const { maakNiveaus, bijFout, klaar, zelfdePlek, losseStukken } = await import('./niveaus.mjs');
   await klaar;
   const draco3d = (await import('draco3dgltf')).default;
   const { MeshoptEncoder } = await import('meshoptimizer');
@@ -90,6 +90,7 @@ async function modellen() {
     const doc = await io.read(join(map, f));
     for (const e of doc.getRoot().listExtensionsUsed()) if (e.extensionName === 'KHR_draco_mesh_compression') e.dispose();
     slank(doc, manifest);
+    letters(doc, manifest, { zelfdePlek, losseStukken });
     // Zoals meshopt() van gltf-transform, met de blokken ertussen: na het kwantiseren (dan passen ze op de
     // hoekpunten zoals de kijker ze krijgt) en zonder daarna nog te herschikken.
     await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }),
@@ -113,6 +114,25 @@ function slank(doc, manifest) {
       if (!uv) continue;
       if (info.soort === 'vc' && !manifest.materialen[info.mat]?.tegel) p.setAttribute('TEXCOORD_0', null);
       else if (uv.getArray() instanceof Float32Array) uv.setArray(uv.getArray().map((x) => Math.round(x * 2048) / 2048));
+    }
+  }
+}
+
+// De letters op de borden (materiaal roet) liggen maar 2 mm voor hun bord. De modellen ronden plaatsen af op 16 bits: in een
+// onderdeel van 370 m lang zijn dat stappen van 5,6 mm, en op de rechterdeuren aan het plein viel de tekst zo achter de plaat
+// (25-12-2026). Daarom gaat elk plat los stukje roet 8 mm naar voren.
+function letters(doc, manifest, { zelfdePlek, losseStukken }) {
+  for (const node of doc.getRoot().listNodes()) {
+    const info = manifest.groepen[node.getName()];
+    if (!node.getMesh() || info?.mat !== 'roet' || info.soort !== 'vc') continue;
+    for (const p of node.getMesh().listPrimitives()) {
+      const P = p.getAttribute('POSITION'), pos = new Float32Array(P.getArray()), norm = p.getAttribute('NORMAL').getArray();
+      const langs = (i, j) => norm[i * 3] * norm[j * 3] + norm[i * 3 + 1] * norm[j * 3 + 1] + norm[i * 3 + 2] * norm[j * 3 + 2];
+      for (const stuk of losseStukken(p.getIndices().getArray(), zelfdePlek(pos))) {
+        if (stuk.some((i) => langs(i, stuk[0]) < 0.999)) continue;
+        for (const i of new Set(stuk)) for (let k = 0; k < 3; k++) pos[i * 3 + k] += 0.008 * norm[i * 3 + k];
+      }
+      P.setArray(pos);
     }
   }
 }
