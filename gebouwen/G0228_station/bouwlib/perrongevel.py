@@ -921,7 +921,11 @@ def bouw(B, D, xa, xb):
         d0 = (hal["raam_d_m"] if a == midden["x_links_m"] else vl["kozijn_d_m"]) - 0.08
         B.vlak("perron", [st.p(-b, hp, terug), st.p(-a, hp, terug), st.p(-a, hp, d0), st.p(-b, hp, d0)])
 
+    i = B.merk()
     fries.goot(B, st0, -xb, -xa, f, friesvakken(lisenen), rug=False, band=True)
+    # aan beide einden stopt het fries tegen de doorlopende muur van hoekgebouw en bijgebouw (959-3203): zonder kopvlak, want twee vlakken
+    # op dezelfde plek geven een zwarte streep
+    B.v[i:] = [(mat, p) for mat, p in B.v[i:] if not any(all(abs(q.x - x) < 1e-4 for q in p) for x in (xa, xb))]
     a = p["sierankers"]
     sierankers.rij(B, st0, [-x for x in a["x_m"]], [a["midden_m"]], "perron")
     return ztop

@@ -76,8 +76,9 @@ onderzoeker van de kap `z_kap_midden.jpg`, `3209_c1_x2450_y1900.jpg`, `3209_c2_x
 | A1.1 | Dwarsdak met dakkapellen | [dossier](A1.1_dwarsdak_dakkapellen.md) | gebouwd (#40) |
 | A1.2 | Zijschilden: stenen dakkapellen met puntfront | [dossier](A1.2_zijschilden_dakkapellen.md) | gebouwd (#40) |
 | A1.3 | Zijvakken van de voorgevel: halvensters en benedenzone | [dossier](A1.3_zijvakken_voorgevel.md) | gedaan (#167); zie 0.1.3 |
+| A1.4 | Pleindeuren, met de borden GEEN TOEGANG | [dossier](A1.4_pleindeuren.md) | wacht op review (#198) |
 
-A1.3 is nieuw ten opzichte van de eerste inhoudsopgave.
+A1.3 en A1.4 zijn nieuw ten opzichte van de eerste inhoudsopgave.
 
 ## Open vragen
 
