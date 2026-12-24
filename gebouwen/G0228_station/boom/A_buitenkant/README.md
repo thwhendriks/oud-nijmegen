@@ -31,6 +31,7 @@ wiens bevindingen hier zijn verwerkt en als zodanig zijn aangeduid).
 | A1.1 | Dwarsdak met dakkapellen | [dossier](A1_middenbouw/A1.1_dwarsdak_dakkapellen.md) | dakkapellen ontbreken |
 | A1.2 | Zijschilden: stenen dakkapellen met puntfront | [dossier](A1_middenbouw/A1.2_zijschilden_dakkapellen.md) | vereenvoudigd |
 | A1.3 | Zijvakken van de voorgevel (nieuw) | [dossier](A1_middenbouw/A1.3_zijvakken_voorgevel.md) | gedaan (#167); 0.1.3 |
+| A1.4 | Pleindeuren (nieuw) | [dossier](A1_middenbouw/A1.4_pleindeuren.md) | wacht op review (#198) |
 | A2 | Middenrisaliet (ingangspartij) | [dossier](A2_middenrisaliet/README.md) | deels gedaan |
 | A2.1 | Diepte en penanten | [dossier](A2_middenrisaliet/A2.1_diepte_en_penanten.md) | wijkt af (0,7-0,8 m) |
 | A2.2 | Topgevel aan het plein | [dossier](A2_middenrisaliet/A2.2_topgevel_plein/README.md) | grotendeels gedaan |
@@ -105,6 +106,7 @@ Elke waarneming staat in het dossier waar ze bij hoort. Waargenomen door Claude 
 | WA27-WA31 | perrongevel: perron op de foto's lager dan in het model, siermetselwerk per vak anders, het blad ruim 1% te kort | [A9.1](A9_perrongevel/A9.1_benedenzone.md) |
 | WA34 | van binnen is om de klok meer van de nisboog te zien dan in het model | [A2.4](A2_middenrisaliet/A2.4_rond_venster.md) |
 | WA35, WA36 | lichten boven de deuren lager gebouwd dan getekend; lichte kop op de stijlen | [A2.5](A2_middenrisaliet/A2.5_tochtportaal_en_bordessen.md) |
+| WA37-WA39 | de pleindeuren draaien naar buiten; dorpel van de zijdeuren lager dan getekend; borden GEEN TOEGANG in 1934 en 1935 | [A1.4](A1_middenbouw/A1.4_pleindeuren.md) |
 
 ## Model
 

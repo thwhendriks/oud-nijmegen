@@ -3036,6 +3036,60 @@ niet bouwde met #179 en #187 samen (`interieur.py` en `interieur_inrichting.py`)
 - De blinde nis in de zijwand van het risaliet heeft op 959-3209 ook een schuin gemetselde voet. In het model is die nog vlak.
 - Het zuiltje van het linker hoge venster staat ca. 0,05 m naast 959-3205; het blad is daar bij de vouw vervormd.
 
+### #198 · Pleindeuren die open kunnen, met de borden GEEN TOEGANG (Claude Code, 24-12-2026)
+
+Dossier: [A1.4](boom/A_buitenkant/A1_middenbouw/A1.4_pleindeuren.md). De zes dubbele deuren aan het plein zijn losse bladen geworden die om hun scharnieren
+draaien. De twee deuren links van het risaliet staan open zoals in 1935, met in elke opening een bord GEEN TOEGANG en op de bladen een kleiner bord.
+
+| Wat | Uitkomst | Bron | Betr. |
+|---|---|---|---|
+| Blad | 2,843 m hoog, 0,062 m dik; halve opening 0,705 m (±13,32), 0,785 m (±10,2) en 0,855 m (risaliet) | GN11218, 959-3210 | A |
+| Indeling | twee panelen onder, daarboven twee lage, twee hoge en twee korte ruiten; bovenhoeken afgeschuind | 959-3205, GN11218, F65729 | A |
+| Stand in 1935 | 112 en 104 graden, 111 en 106 graden, naar buiten | GN11218 | A |
+| Borden in de opening | wit, 0,83 x 0,385 m, lijst van latten die elkaar op de hoeken kruisen, letters 0,141 m | GN11218 | A |
+| Borden op de bladen | wit, 0,71 m breed; GEEN is gelezen, TOEGANG op de tweede regel is afgeleid | GN11218 | B / C |
+
+**Standpunt.** `GN11218` staat als camera in `gebouw.toml`, geijkt op 33 punten van de lichten, de penanten, de latei en de trap (foto van 5317 px breed). De
+middelste afwijking is 1,7 px en 20 punten vallen binnen 5 px. De rest wijkt meer af, tot 61 px: de rand van de dorpel, de derde speklaag en de treden.
+Die punten telden licht mee. Voor de deuren is de camera nagekeken met een render over de foto; voor hoogten van de trap is hij niet bruikbaar.
+
+**Tekening en foto.**
+- 959-3210 tekent de deuren naar binnen draaiend. In 1935 draaien ze naar buiten (WA37). Ze liggen daarbij 0,44 m achter het gevelvlak; het blad tekent 0,53 m.
+- De dorpel onder de lichten boven de zijdeuren ligt op de foto 0,15 tot 0,18 m lager dan op 959-3205 (WA38). Het hout van de deur is daardoor niet hoger;
+  de lichten erboven zijn langer.
+- De opening op ±10,2 is op de foto breder dan die op ±13,32. 959-3205 tekent ze bijna even breed.
+- 959-3210 tekent op −13,32 een venster. 959-3205 en GN11218 geven er een deur.
+
+**De borden.** Ze hangen er ook op een foto van 23 juli 1934. In `bronnen.md` stond dat ze bij de gebeurtenis van 1935 hoorden; dat is verbeterd (WA39).
+
+**Binnen.** De hal kreeg de binnenkant van dezelfde deuren: het kozijn met de kroonlijst staat vast, de bladen zijn die van de gevel. Achter de deuren stond nog
+een glasvlak over de hele nis en de tegelvloer viel samen met de stenen drempel; beide zijn hersteld.
+
+**Toets.**
+- Render vanaf het geijkte standpunt over GN11218: bladen, ruiten, kozijnen, lijsten en letters vallen op enkele pixels na samen. Bij het linker bord staan
+  enkele letters een paar pixels naast de foto; de borden waren niet helemaal gelijk.
+- Dichte deur op schaal onder 959-3205: regels, roeden, panelen en latei liggen op dezelfde hoogte. Plattegrond naast 959-3210.
+- Dicht en open, van buiten en van binnen: geen zichtbare kieren, en de open bladen draaien vrij langs de dagkanten. In de stralentest gaat per dichte deur één
+  straal door de naad van 3 mm boven de naald. Pasproef van het interieur geslaagd.
+- Proefbak van de webversie: elk blad en elk bord is een eigen onderdeel, samen 3.852 driehoeken (budget 5.000). De letters staan daar 2 mm voor de plaat
+  en in het volle model 1 mm; bij een halve millimeter flikkeren ze in de browser vanaf ongeveer 30 m. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Buiten de bestanden van het issue.** `bouw.py`, `interieur.py` en `interieur_uitvoer.py`, voor de aansluiting van de hal op de open deuren.
+
+**Wat nog niet klopt**
+- De achterkant van de borden is blanco; vanuit de hal zijn ze nooit gefotografeerd. Greep, schopplaat en scharnieren zijn overgenomen van het vorige blad (C).
+- Het licht op de bladen is in de webversie gebakken in de stand van 1935. Sluit de kijker ze later, dan blijft de buitenkant donker. Daar moet dan een tweede
+  textuur voor komen.
+- Van buiten zie je in de webversie door de open deuren de vereenvoudigde hal. Achterin, naast de perronvensters, laat die op twee plekken een kier van één tot
+  twee pixels zien.
+- De onderkant van de derde speklaag ligt op GN11218 op 3,75 m; het model heeft 3,82 m.
+- De stoep klopt niet met GN11218. Eerst stond hier dat de foto optreden van 0,187 tot 0,189 m geeft; dat was een kring, want de trap zat met vier gelijke
+  treden in de ijking. Opnieuw gemeten met een camera op alleen de gevel: de bovenste drie optreden zijn 0,15 tot 0,16 m en van de onderste is 0,09 m te zien,
+  samen 0,53 tot 0,57 m boven de klinkers. Het model heeft vier optreden van 0,1875 m. De hoogte van de vloer ten opzichte van de gevel is op deze foto
+  onzeker (0,64 tot 0,83 m, naar gelang de aannames). De foto steunt de vloer op 0,75 m dus niet. Vloer en stoep zijn hier niet veranderd: die keuze raakt
+  ook de hal en de deuren aan het perron.
+- In de hal staat vóór de perrondeuren een ruit over de volle hoogte. Dat was al zo en hoort bij B1.1.
+
 ### #51 · Dakkapel met spitsdakje (Claude Code, 23-12-2026)
 
 **Gedaan.** Alle houten dakkapellen van het station komen nu uit één module, `bouwlib/dakkapel.py`, met een grote en een kleine uitvoering. De maten staan
