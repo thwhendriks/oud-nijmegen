@@ -1,14 +1,18 @@
 // Kijker voor het station van Nijmegen (G0228): buitenkant en hal als één ruimte, in three.js.
 // Gebouwd uit de uitvoer van bouw.py -- --three (zie three/LOGBOEK_THREE.md).
 //
-// Licht: de zon live met schaduw (DirectionalLight), hemellicht en weerkaatst licht uit Blender
-// (lichtkaart of licht per hoekpunt), glans uit een rondom-beeld per ruimte.
+// Licht: de zon live met schaduw (DirectionalLight), hemellicht en weerkaatst zonlicht uit Blender, elk in een
+// eigen laag (lichtkaart of licht per hoekpunt), glans uit een rondom-beeld per ruimte. Licht telt op, dus de
+// schuif van zonnig naar bewolkt mengt die lagen opnieuw (zetWeer).
+// Vorm: grote gazen in blokjes met detailniveaus, elk beeld zo grof als het scherm toelaat (niveaus.js).
 // Materiaal: herhalende detailtexturen (kleur, reliëf en ruwheid), gebakken uit de procedurele materialen.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { leesNiveaus, maakBlokken, zonderBundel } from './niveaus.js';
+import { leesPlanten, maakPlanten } from './planten.js';
 
 const $ = (id) => document.getElementById(id);
 const toneel = $('toneel');
@@ -23,6 +27,9 @@ if (localStorage.getItem('station3-vastgelopen')) licht = true;   // de vorige k
 if (zoek.has('licht')) licht = true;
 if (zoek.has('vol')) licht = false;
 const STAND = licht ? 'licht' : 'vol';
+// Het versienummer dat pak.mjs aan dit bestand gaf. Alles wat de kijker ophaalt krijgt het mee: anders toont een browser die
+// de pagina al kende tien minuten lang een nieuwe pagina met het oude model erin.
+const VERSIE = new URL(import.meta.url).searchParams.get('v');
 $('stand').textContent = licht ? 'lichte stand' : 'volle stand';
 $('versie').textContent = THREE.REVISION;
 const TEX = licht ? 'data/tex_licht/' : 'data/tex/';
@@ -34,6 +41,16 @@ const maxRatio = licht ? 1.5 : 2;
 renderer.setPixelRatio(Math.min(devicePixelRatio, maxRatio));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.AgXToneMapping;
+// De renders gebruiken AgX met de look "Medium High Contrast" (bouwlib/render.py). three.js kent alleen AgX zonder look, en
+// met een lichtere kromme. Dit is de kromme van Blender 5.3 zelf, gemeten op een grijstrap en benaderd met een veelterm:
+// over 3000 kleuren gemiddeld 0,006 verschil met Blender, tegen 0,041 met de kromme van three.js.
+{
+  const oud = 'color = agxDefaultContrastApprox( color );', stuk = THREE.ShaderChunk.tonemapping_pars_fragment;
+  if (!stuk.includes(oud)) console.warn('AgX in three.js is veranderd: het contrast wijkt af van de renders');
+  const c = [-483.66, 1951.6, -3170.2, 2647.9, -1211.2, 302.1, -37.382, 1.9144, -0.022679].map((v) => v.toFixed(6));
+  const som = c.slice(1).reduce((t, k) => `( ${t} * color + ${k} )`, `vec3( ${c[0]} )`);
+  THREE.ShaderChunk.tonemapping_pars_fragment = stuk.replace(oud, `color = clamp( ${som}, 0.0, 1.0 );`);
+}
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;      // in r188 al zacht gefilterd (PCFSoft bestaat niet meer)
 renderer.shadowMap.autoUpdate = false;
@@ -58,7 +75,7 @@ async function haal(url, pogingen = 4) {
   // GitHub Pages geeft soms even een 503 (bijvoorbeeld tijdens het bijwerken): dan opnieuw proberen
   for (let i = 1; ; i++) {
     try {
-      const r = await oudFetch(url);
+      const r = await oudFetch(VERSIE ? `${url}?v=${VERSIE}` : url);
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
       const b = await r.arrayBuffer();
       opgehaald += b.byteLength;
@@ -74,21 +91,117 @@ async function haal(url, pogingen = 4) {
 const U = {
   uBetr: { value: 0 },
   uBetrKleur: { value: ['#3f8f43', '#c99512', '#b93b2b', '#83837f'].map((c) => new THREE.Color(c)) },
-  uZonBinnen: { value: 0.8 },
+  // het weer: hoeveel van elke lichtlaag, en hoe grijs de spiegelingen
+  uHemelDeel: { value: new THREE.Color(1, 1, 1) },
+  uZonDeel: { value: 1 },
+  uGrijs: { value: 0 },
+  uGlans: { value: 1 },
 };
+const blokken = { foutPx: licht ? 1.5 : 1, hoogtePx: 1000, schaduwFout: 0.01, aan: zoek.get('blokken') !== 'uit', grover: { binnen: 1 } };
+const ZWART = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+ZWART.needsUpdate = true;
 
-function patch(mat, { vc = false, nat = false, zone = 'buiten', glas = false, specRef = 1 } = {}) {
+// Metselwerk en bestrating steen voor steen (LEG_STENEN). Een tegel herhaalt zich om de anderhalve meter en dat zie je op
+// een lange gevel. Daarom rekent de videokaart per plek uit in welke steen hij zit, en kiest hij daarvoor een willekeurige
+// steen uit dezelfde tegel. In de tegel liggen de stenen recht in het raster (three_uitvoer.losse_stenen); golvende rijen,
+// scheve zijden en ongelijke lengtes komen er hier bij, met de spreiding uit gebouw.toml.
+// Verderop is een steen kleiner dan een pixel en zou los kiezen gaan flikkeren. Daar verschuift de tegel per plek van een
+// paar meter een heel aantal stenen, en loopt het ene stuk in het andere over; de voegen blijven op hun plaats.
+const stenenAan = zoek.get('stenen') !== 'uit';
+const LEG_STENEN = `
+  uniform vec4 uSteen;      // lengte, rijhoogte (m), 1 als de even rijen verspringen, stenen per blok van het keperverband
+  uniform vec4 uTegelMaat;  // maat van de tegel (m), aantal stenen langs en omhoog
+  uniform vec4 uOnrust;     // golf (m), spreiding van rijhoogte, steenlengte en verband (deel van een steen)
+  uniform vec2 uScheef;     // scheve zijden (m), fijnheid van de golf (per m)
+  vec2 lot(vec2 p) {        // twee toevallige getallen per steen, op elk apparaat dezelfde (pcg2d)
+    uvec2 v = uvec2(ivec2(p)) * 1664525u + 1013904223u;
+    v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
+    v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> 16u;
+    return vec2(v >> 8u) / 16777216.0;
+  }
+  vec2 zacht(vec2 p) {      // vloeiende ruis rond nul, met dezelfde spreiding (0,11) als de ruis van Blender in steenwerk
+    vec2 i = floor(p), f = p - i;
+    f = f * f * (3.0 - 2.0 * f);
+    return (mix(mix(lot(i), lot(i + vec2(1.0, 0.0)), f.x), mix(lot(i + vec2(0.0, 1.0)), lot(i + 1.0), f.x), f.y) - 0.5) * 0.52;
+  }
+  float half_(float rij) { return 0.5 * abs(mod(rij, 2.0) - uSteen.z); }
+  vec2 losseSteen(vec2 m) {
+    if (uScheef.x > 0.0) m += zacht(m * 5.0) * 1.6 * uScheef.x;
+    float L = uSteen.x, H = uSteen.y;
+    if (uSteen.w > 0.0) {   // keperverband: schuiven over hele blokken houdt liggende en staande stenen uit elkaar
+      vec2 h = floor(m / H);
+      float n2 = 2.0 * uSteen.w, q = mod(h.x - h.y, n2);
+      vec2 r = lot(q < uSteen.w - 0.5 ? vec2(h.x - q, h.y) : vec2(h.x + 5000.0, h.y - (n2 - 1.0 - q)));
+      float a = floor(r.x * uTegelMaat.w);
+      return m + H * vec2(a + n2 * floor(r.y * uTegelMaat.z / n2), a);
+    }
+    if (uOnrust.x > 0.0) m.y += zacht(m * uScheef.y).x * uOnrust.x;
+    if (uOnrust.y > 0.0) m.y += zacht(vec2(m.y * 0.6 / H, 11.0)).x * uOnrust.y * H;
+    float rij = floor(m.y / H);
+    float u = m.x / L + half_(rij) + (lot(vec2(rij, 7.0)).x - 0.5) * 2.0 * uOnrust.w;
+    if (uOnrust.z > 0.0) u += zacht(vec2(u * 0.6, rij * 31.0)).x * uOnrust.z;
+    float kol = floor(u);
+    vec2 r = floor(lot(vec2(kol, rij)) * uTegelMaat.zw);
+    return vec2((r.x + u - kol - half_(r.y)) * L, m.y + (r.y - rij) * H);
+  }
+  vec2 schuif(float i) {
+    vec2 r = lot(vec2(i, 9137.0));
+    if (uSteen.w > 0.0) { float a = floor(r.x * uTegelMaat.w); return uSteen.y * vec2(a + 2.0 * uSteen.w * floor(r.y * uTegelMaat.z / (2.0 * uSteen.w)), a); }
+    return vec2(floor(r.x * uTegelMaat.z) * uSteen.x, 2.0 * floor(r.y * uTegelMaat.w * 0.5) * uSteen.y);
+  }
+  vec4 legStenen(out vec4 nr) {
+    // vMapUv loopt in tegels, met v omlaag vanaf 1 m (zo schrijft glTF hem); m is weer de laag in meters
+    vec2 dx = dFdx(vMapUv), dy = dFdy(vMapUv), maat = uTegelMaat.xy;
+    vec2 m = vec2(vMapUv.x * maat.x, 1.0 - vMapUv.y * maat.y);
+    vec2 px = max(abs(dx), abs(dy)) * maat / (uSteen.w > 0.0 ? vec2(uSteen.y * 2.0) : uSteen.xy);
+    float dichtbij = 1.0 - smoothstep(0.4, 0.9, max(px.x, px.y));
+    vec4 kleur = vec4(0.0);
+    nr = vec4(0.0);
+    if (dichtbij > 0.0) {
+      vec2 p = losseSteen(m) / maat;
+      p.y = 1.0 - p.y;
+      kleur = textureGrad(map, p, dx, dy) * dichtbij;
+      nr = textureGrad(normalMap, p, dx, dy) * dichtbij;
+    }
+    if (dichtbij < 1.0) {
+      float plek = (zacht(m / 2.6).x + 0.26) * 15.0, i = floor(plek), over = smoothstep(0.25, 0.75, plek - i);
+      vec2 a = (m + schuif(i)) / maat, b = (m + schuif(i + 1.0)) / maat;
+      a.y = 1.0 - a.y; b.y = 1.0 - b.y;
+      kleur += mix(textureGrad(map, a, dx, dy), textureGrad(map, b, dx, dy), over) * (1.0 - dichtbij);
+      nr += textureGrad(normalMap, over < 0.5 ? a : b, dx, dy) * (1.0 - dichtbij);
+    }
+    return kleur;
+  }`;
+function stenenUniforms(t) {
+  const s = t.stenen;
+  return {
+    uSteen: { value: new THREE.Vector4(s.lengte_m, s.rij_m, s.even_rijen ? 1 : 0, s.keper) },
+    uTegelMaat: { value: new THREE.Vector4(...t.maat_m, ...s.stenen) },
+    uOnrust: { value: new THREE.Vector4(2 * s.golf_m, 2 * s.rij_spreiding, 2 * s.lengte_spreiding, s.verband_spreiding) },
+    uScheef: { value: new THREE.Vector2(2 * s.scheef_m, s.golf_schaal) },
+  };
+}
+
+// lagen: het weerkaatste zonlicht staat in een eigen laag (bij licht per hoekpunt als wortel opgeslagen)
+function patch(mat, { vc = false, nat = false, lagen = false, glas = false, gras = false, specRef = 1, stenen = null } = {}) {
+  const NR = stenen ? 'nrSteen' : 'texture2D(normalMap, vNormalMapUv)';
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U, { uVcSchaal: { value: mat.userData.vcSchaal || 1 }, uSpecRef: { value: specRef } });
+    Object.assign(sh.uniforms, U, {
+      uVcSchaal: { value: mat.userData.vcSchaal || 1 }, uSpecRef: { value: specRef },
+      uZonSchaal: { value: mat.userData.zonSchaal || 0 }, uZonKaart: { value: mat.userData.zonKaart || ZWART },
+    }, stenen ? stenenUniforms(stenen) : {});
     mat.userData.shader = sh;
+    zonderBundel(sh);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float _betr;
         varying float vBetr;
-        ${vc ? 'attribute vec4 color; varying vec3 vLicht;' : ''}`)
+        ${vc ? 'attribute vec4 color; varying vec3 vLicht;' : ''}
+        ${vc && lagen ? 'attribute vec3 _zon; varying vec3 vZon;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vBetr = _betr;
-        ${vc ? 'vLicht = color.rgb;' : ''}`);
+        ${vc ? 'vLicht = color.rgb;' : ''}
+        ${vc && lagen ? 'vZon = _zon * _zon;' : ''}`);
     let f = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         varying float vBetr;
@@ -96,8 +209,20 @@ function patch(mat, { vc = false, nat = false, zone = 'buiten', glas = false, sp
         uniform vec3 uBetrKleur[4];
         uniform float uVcSchaal;
         uniform float uSpecRef;
-        ${vc ? 'varying vec3 vLicht;' : ''}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
+        uniform vec3 uHemelDeel;
+        uniform float uZonDeel;
+        uniform float uGrijs;
+        uniform float uZonSchaal;
+        ${lagen && !vc ? 'uniform sampler2D uZonKaart;' : ''}
+        ${vc ? 'varying vec3 vLicht;' : ''}
+        ${vc && lagen ? 'varying vec3 vZon;' : ''}`)
+      .replace('#include <normalmap_pars_fragment>', `#include <normalmap_pars_fragment>
+        ${stenen ? `#if defined( USE_MAP ) && defined( USE_NORMALMAP )${LEG_STENEN}
+        #endif` : ''}`)
+      .replace('#include <map_fragment>', `${stenen ? `vec4 nrSteen = vec4(0.5, 0.5, 0.5, 1.0);
+        #if defined( USE_MAP ) && defined( USE_NORMALMAP )
+          diffuseColor *= legStenen(nrSteen);
+        #endif` : '#include <map_fragment>'}
         // plassen: in de lichtkaart staat in alfa de ruwheid van de bestrating (laag = water). Nat is
         // de steen donkerder, het water vlak en spiegelend.
         float plas = 0.0;
@@ -107,29 +232,41 @@ function patch(mat, { vc = false, nat = false, zone = 'buiten', glas = false, sp
         #endif` : ''}`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness;
         #ifdef USE_NORMALMAP
-          roughnessFactor *= mix(texture2D(normalMap, vNormalMapUv).b * 1.6, 1.0, uBetr);
+          roughnessFactor *= mix(${NR}.b * 1.6, 1.0, uBetr);
         #endif
         roughnessFactor = mix(roughnessFactor, 0.02, plas);
         roughnessFactor = clamp(roughnessFactor, 0.02, 1.0);`)
       .replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
-          vec2 nxy = texture2D(normalMap, vNormalMapUv).xy * 2.0 - 1.0;
+          vec2 nxy = ${NR}.xy * 2.0 - 1.0;
           vec3 mapN = vec3(nxy * normalScale * (1.0 - uBetr) * (1.0 - plas), sqrt(saturate(1.0 - dot(nxy, nxy))));
           normal = normalize(tbn * mapN);
         #endif`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        ${gras ? `// Sprieten staan overeind en kaatsen niet als een vlak: geen veeg licht onder een schuine hoek tegen de zon in.
+        material.specularColor *= 0.15; material.specularColorBlended *= 0.15; material.specularF90 = 0.02;` : ''}`)
       .replace('#include <lights_fragment_maps>', `
-        vec3 gebakken = vec3(0.0);
+        vec3 vanHemel = vec3(0.0), vanZon = vec3(0.0);
         #ifdef USE_LIGHTMAP
-          gebakken = texture2D(lightMap, vLightMapUv).rgb * lightMapIntensity;
+          vanHemel = texture2D(lightMap, vLightMapUv).rgb * lightMapIntensity;
+          ${lagen && !vc ? 'vanZon = texture2D(uZonKaart, vLightMapUv).rgb * uZonSchaal;' : ''}
         #endif
-        ${vc ? 'gebakken = vLicht * uVcSchaal;' : ''}
+        ${vc ? 'vanHemel = vLicht * uVcSchaal;' : ''}
+        ${vc && lagen ? 'vanZon = vZon * uZonSchaal;' : ''}
+        vec3 gebakken = vanHemel * uHemelDeel + vanZon * uZonDeel;
         #if defined( RE_IndirectDiffuse )
           irradiance += gebakken;
         #endif
         #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
           // glans uit het rondom-beeld, gedempt waar weinig hemel komt (hoeken, onder lijsten, binnen)
-          float afscherming = clamp(dot(gebakken, vec3(0.2126, 0.7152, 0.0722)) / uSpecRef, 0.0, 1.0);
+          const vec3 helder = vec3(0.2126, 0.7152, 0.0722);
+          float zonnig = dot(vanHemel + vanZon, helder);
+          float afscherming = clamp(zonnig / uSpecRef, 0.0, 1.0);
           afscherming = max(afscherming, plas);      // in een plas is het water licht, niet de natte steen
-          radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * afscherming;
+          // Het rondom-beeld hoort bij zonnig weer. Bij bewolking wordt het grijzer, en zoveel donkerder als het
+          // gebakken licht op deze plek donkerder wordt.
+          vec3 spiegel = getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );
+          spiegel = mix(spiegel, vec3(dot(spiegel, helder)), uGrijs * 0.85);
+          radiance += spiegel * afscherming * dot(gebakken, helder) / max(zonnig, 1e-5);
         #endif`);
     // Betrouwbaarheid: de klasse als vlakke kleur, alleen zacht gearceerd naar de kijkhoek, en los van de
     // belichting (binnen staat die ruim vier stops hoger), zodat de kleuren binnen en buiten gelijk zijn.
@@ -142,7 +279,7 @@ function patch(mat, { vc = false, nat = false, zone = 'buiten', glas = false, sp
       #include <opaque_fragment>`);
     sh.fragmentShader = f;
   };
-  mat.customProgramCacheKey = () => `st-${vc}-${nat}-${glas}`;
+  mat.customProgramCacheKey = () => `st-${vc}-${nat}-${lagen}-${glas}-${gras}-${!!stenen}`;
 }
 
 function glasPatch(mat, { lood = false }) {
@@ -156,7 +293,7 @@ function glasPatch(mat, { lood = false }) {
   mat.depthWrite = false;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
-    sh.fragmentShader = sh.fragmentShader
+    sh.fragmentShader = 'uniform float uGlans;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `#ifdef USE_MAP
           vec4 pat = texture2D(map, vMapUv);
           float lood = 1.0 - smoothstep(0.08, 0.2, dot(pat.rgb, vec3(0.333)));
@@ -166,7 +303,7 @@ function glasPatch(mat, { lood = false }) {
       .replace('#include <opaque_fragment>', `
         float fr = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 5.0);
         float a = diffuseColor.a + (1.0 - diffuseColor.a) * fr * 0.0;
-        gl_FragColor = vec4(totalDiffuse * a + totalSpecular, a);`);
+        gl_FragColor = vec4(totalDiffuse * a + totalSpecular * uGlans, a);`);
   };
   mat.customProgramCacheKey = () => `glas-${lood}`;
 }
@@ -177,19 +314,24 @@ function glasPatch(mat, { lood = false }) {
 const DRAAI = new THREE.Euler(0, Math.PI / 2, 0);
 // De lucht als koepel met een eigen shader: werkt ook met een gecomprimeerde textuur (KTX2).
 const koepel = new THREE.Mesh(new THREE.SphereGeometry(1000, 48, 24), new THREE.ShaderMaterial({
-  uniforms: { uHemel: { value: null }, uSchaal: { value: 1 } },
+  uniforms: { uHemel: { value: null }, uSchaal: { value: 1 }, uGrijs: U.uGrijs, uDeel: { value: 1 }, uTop: { value: 1 }, uGemiddeld: { value: 1 } },
   vertexShader: `varying vec3 vRichting;
     void main() {
       vRichting = position;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       gl_Position.z = gl_Position.w;
     }`,
-  fragmentShader: `uniform sampler2D uHemel; uniform float uSchaal; varying vec3 vRichting;
+  fragmentShader: `uniform sampler2D uHemel; uniform float uSchaal, uGrijs, uDeel, uTop, uGemiddeld; varying vec3 vRichting;
     void main() {
       vec3 d = normalize(vRichting);
       vec3 b = vec3(-d.z, d.y, d.x);
       vec2 uv = vec2(atan(b.z, b.x) * 0.15915494 + 0.5, 0.5 - asin(clamp(b.y, -1.0, 1.0)) * 0.31830989);
-      gl_FragColor = vec4(texture2DLodEXT(uHemel, uv, 0.0).rgb * uSchaal, 1.0);
+      vec3 lucht = texture2DLodEXT(uHemel, uv, 0.0).rgb * uSchaal;
+      // Bewolkt: de verdeling van een geheel bewolkte hemel (CIE: bovenin drie keer zo helder als aan de
+      // horizon), met een zwakke tekening uit de wolken van het hemelbeeld.
+      float tekening = clamp(pow(max(dot(lucht, vec3(0.2126, 0.7152, 0.0722)) / uGemiddeld, 1e-4), 0.25), 0.75, 1.2);
+      vec3 grijs = vec3(0.97, 1.0, 1.05) * uTop * (1.0 + 2.0 * max(d.y, 0.0)) / 3.0 * tekening;
+      gl_FragColor = vec4(mix(lucht * uDeel, grijs, uGrijs), 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
@@ -265,7 +407,10 @@ function maakMateriaal(naam, info, zone) {
     const mat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(0.8, 0.84, 0.82), roughness: kap ? 0.35 : 0.05, metalness: 0, envMap: env, envMapRotation: DRAAI, opacity: kap ? 0.55 : 0.1, side: THREE.DoubleSide,
     });
-    if (info.mat === 'uurglas') { mat.emissive = new THREE.Color(0.93, 0.91, 0.81); mat.emissiveIntensity = 2.1; mat.opacity = 0.9; }
+    // Helder glas in de hal (loketten, tochtportaal): het stof erop mag niet zo zwaar tellen als buiten, anders wordt
+    // de ruit een grijs vlak. De kijker staat binnen ruim vijf stops lichter.
+    if (zone === 'binnen' && !lood && info.mat !== 'uurglas') { mat.color.multiplyScalar(0.2); mat.opacity = 0.06; }
+    if (info.mat === 'uurglas') { mat.emissive = new THREE.Color(0.93, 0.91, 0.81); mat.emissiveIntensity = 2.1; mat.opacity = 0.9; daglichtGlas.push(mat); }
     glasPatch(mat, { lood });
     if (lood && omgeving.patroon) { mat.map = omgeving.patroon; }
     return mat;
@@ -280,16 +425,18 @@ function maakMateriaal(naam, info, zone) {
     mat.emissiveIntensity = 1;
   }
   mat.userData.vcSchaal = info.vc ? info.vc.schaal : 1;
+  mat.userData.zonSchaal = info.vc ? info.vc.zon : info.lm?.zon?.schaal;
   // spiegelingen dempen naar het gebakken licht: buiten bij hemellicht van een open vlak, binnen veel lager
   const specRef = zone === 'binnen' ? 0.06 : 0.5;
-  patch(mat, { vc: info.soort === 'vc', nat: !!info.lm_ruw, zone, specRef });
+  patch(mat, { vc: info.soort === 'vc', gras: ['gras', 'noord_gras'].includes(info.mat), nat: !!info.lm_ruw, lagen: !!mat.userData.zonSchaal, specRef, stenen: stenenAan && m.tegel?.stenen ? m.tegel : null });
   return mat;
 }
 
 async function ladeZone(zone) {
-  const gltf = await new Promise(async (ok, mis) => {
-    try { gltfLader.parse(await haal(MODEL(zone)), './', ok, mis); } catch (e) { mis(e); }
-  });
+  const [gltf, niveaus] = await Promise.all([
+    haal(MODEL(zone)).then((b) => new Promise((ok, mis) => gltfLader.parse(b, './', ok, mis))),
+    haal(MODEL(zone).replace('.glb', '.niveaus.bin')).then(leesNiveaus),
+  ]);
   geladen++;
   const meshes = [];
   gltf.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
@@ -305,6 +452,7 @@ async function ladeZone(zone) {
     mesh.userData.info = info;
     mesh.matrixAutoUpdate = false;
     mesh.updateMatrix();
+    if (info.soort === 'glas') mesh.receiveShadow = zone === 'binnen';     // geen zon op een ruit achter een muur
     if (info.soort !== 'glas') {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -312,8 +460,20 @@ async function ladeZone(zone) {
       // alleen de achterkant. Dan valt de zon door het dak en geeft lichte lijntjes langs ribben en bogen.
       mat.shadowSide = THREE.DoubleSide;
     }
+    if (naam === 'buiten_lei_lm') {
+      // De binnenkant van het leien dak, donker als een zolder. Zonder die kant zie je door een kier tussen gewelf en
+      // muur de lucht in plaats van de kap.
+      const rug = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide }));
+      rug.matrixAutoUpdate = false;
+      rug.matrix.copy(mesh.matrix);
+      mesh.parent.add(rug);
+    }
+    const d = niveaus.get(naam);
+    if (d) maakBlokken(mesh, d, blokken, zone);
     if (info.lm) {
-      lms.push(ladeKtx2(info.lm.bestand).catch((e) => { console.warn('lichtkaart niet geladen:', info.lm.bestand, e.message); return null; }).then((t) => {
+      const kaart = (bestand) => ladeKtx2(bestand).catch((e) => { console.warn('lichtkaart niet geladen:', bestand, e.message); return null; });
+      lms.push(Promise.all([kaart(info.lm.bestand), info.lm.zon ? kaart(info.lm.zon.bestand) : null]).then(([t, tz]) => {
+        if (tz) { tz.colorSpace = THREE.SRGBColorSpace; tz.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); mat.userData.zonKaart = tz; }
         if (!t) { mat.lightMapIntensity = 0; return; }
         t.channel = 1;
         t.colorSpace = THREE.SRGBColorSpace;
@@ -359,6 +519,41 @@ async function ladeTegels(meshes) {
   }));
 }
 
+// ---------------------------------------------------------------- bomen, struiken en gras
+// Tot de echte planten er zijn (of als het laden mislukt) staat de lichte beplanting er. Daarna gaat die uit beeld;
+// voor de botsingen en in het gebakken licht blijft hij meedoen.
+let planten = null;
+async function ladePlanten(meshes) {
+  if (zoek.get('planten') === 'uit') return;
+  voortgang('Bomen en gras');
+  let d;
+  try { d = leesPlanten(await haal(`data/planten${licht ? '_licht' : ''}.bin`)); } catch (e) { console.warn('geen planten, de lichte beplanting blijft:', e.message); return; }
+  const grond = meshes.filter((m) => ['gras', 'noord_gras'].includes(m.userData.info?.mat) && m.userData.info.soort === 'lm' && m.material.lightMap);
+  const p = await maakPlanten({ d, licht, U, manifest, grond, textuur: (naam) => ladeKtx2(`${naam}.png`) });
+  for (const m of meshes) {
+    const mat = m.userData.info?.mat;
+    if (p.verberg.has(mat)) m.visible = false;
+    if (mat === 'stam') zonderStammen(m, p.stamplekken);
+  }
+  scene.add(p.groep);
+  planten = p;
+  renderer.shadowMap.needsUpdate = true;
+  vraagBeeld();
+}
+// De stammen van de lichte bomen zitten in één gaas met de palen van het plantsoen: alleen de stammen eruit.
+function zonderStammen(mesh, plekken) {
+  const p = mesh.geometry.attributes.position, idx = mesh.geometry.index, houd = [], v = new THREE.Vector3();
+  for (let i = 0; i < idx.count; i += 3) {
+    let stam = false;
+    v.set(0, 0, 0);
+    for (let k = 0; k < 3; k++) v.add(new THREE.Vector3().fromBufferAttribute(p, idx.getX(i + k)));
+    v.multiplyScalar(1 / 3).applyMatrix4(mesh.matrixWorld);
+    for (const [x, z, h] of plekken) if (Math.hypot(v.x - x, v.z - z) < 0.028 * h * 1.15 + 0.04) { stam = true; break; }
+    if (!stam) houd.push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
+  }
+  mesh.geometry.setIndex(houd);
+}
+
 // ---------------------------------------------------------------- zon en schaduw
 const zon = new THREE.DirectionalLight(0xffffff, 1);
 zon.castShadow = true;
@@ -388,8 +583,57 @@ function pasSchaduwAan(force = false) {
   c.left = -maat / 2; c.right = maat / 2; c.top = maat / 2; c.bottom = -maat / 2;
   c.near = 200; c.far = 420;
   c.updateProjectionMatrix();
+  // in de schaduwkaart mag een blokje zoveel afwijken als een texel groot is (buiten iets minder dan de texel)
+  blokken.schaduwFout = Math.min(0.025, maat / zon.shadow.mapSize.x);
+  // en de grond moet een texel hoger meten, anders valt zijn eigen schaduw er in strepen overheen (telefoon: 7 cm per texel)
+  zon.shadow.normalBias = Math.max(0.04, 1.1 * maat / zon.shadow.mapSize.x);
   renderer.shadowMap.needsUpdate = true;
 }
+
+// ---------------------------------------------------------------- het weer
+// w = 0: de zonnige ochtend van de renders, 1: geheel bewolkt. Hoeveel licht zon en hemel dan geven volgt uit de
+// daglichtformules van de IES voor een heldere, half bewolkte en bewolkte lucht, bij de zonshoogte van het model:
+// hemel op een liggend vlak = a + b * sin(h)^c klx, zon = 127,5 * exp(-d / sin(h)) klx.
+// Benadering: de gebakken hemel is die van een heldere ochtend. Bij bewolking krijgt hij de goede hoeveelheid en
+// kleur, maar niet de andere verdeling over de lucht. De zon zelf blijft staan waar hij staat.
+const HELDER = new THREE.Vector3(0.2126, 0.7152, 0.0722);
+let weer = THREE.MathUtils.clamp(Number(zoek.get('weer')) || 0, 0, 1);
+let weerStops = { buiten: 0, binnen: 0 };
+function zetWeer(w) {
+  weer = w;
+  const h = new THREE.Vector3().fromArray(manifest.hemel_vlak || [1.09, 1.49, 2.22]);
+  const sin = new THREE.Vector3().fromArray(manifest.zon.richting).normalize().y;
+  const hemel = [0.8 + 15.5 * Math.sqrt(sin), 0.3 + 45 * sin, 0.3 + 21 * sin];
+  const direct = [Math.exp(-0.21 / sin), Math.exp(-0.8 / sin)];
+  // door de drie toestanden: helder (w = 0), half bewolkt (0,5) en bewolkt (1)
+  const half = hemel[1] / hemel[0], vol = hemel[2] / hemel[0];
+  const deel = 1 + (4 * half - vol - 3) * w + (2 * vol + 2 - 4 * half) * w * w;
+  const zonDeel = w >= 1 ? 0 : Math.pow(1 - w, Math.log(direct[1] / direct[0]) / Math.log(0.5));
+  const grijs = THREE.MathUtils.smoothstep(w, 0, 1);
+  const E0 = h.dot(HELDER), E = E0 * deel;
+  const tint = [0.97, 1.0, 1.05].map((t, k) => THREE.MathUtils.lerp(deel, (E * t) / h.getComponent(k), grijs));
+  U.uHemelDeel.value.setRGB(...tint);
+  U.uZonDeel.value = zonDeel;
+  U.uGrijs.value = grijs;
+  U.uGlans.value = deel;
+  const k = koepel.material.uniforms;
+  k.uDeel.value = deel;
+  k.uTop.value = (9 * E) / (7 * Math.PI);
+  k.uGemiddeld.value = E0 / Math.PI;
+  zon.intensity = manifest.zon.sterkte * zonDeel;
+  zon.shadow.radius = 1 + 3 * w;                       // door de sluier heen wordt de schaduw zachter
+  for (const m of daglichtGlas) m.emissiveIntensity = 2.1 * (deel * E0 + zonDeel) / (E0 + 1);
+  // het oog went voor het grootste deel aan het donkerder weer, maar niet helemaal
+  const zonVlak = new THREE.Vector3().fromArray(manifest.zon.kleur).dot(HELDER) * manifest.zon.sterkte * sin;
+  const WENNEN = 0.7;
+  weerStops.buiten = WENNEN * Math.log2((E0 + zonVlak) / (E + zonVlak * zonDeel));
+  const l = manifest.licht_lagen?.binnen;
+  weerStops.binnen = l ? WENNEN * Math.log2((l.hemel + l.zon) / (l.hemel * deel + l.zon * zonDeel)) : weerStops.buiten;
+  vraagBeeld();
+}
+const daglichtGlas = [];
+$('weer').value = String(Math.round(weer * 100));
+$('weer').addEventListener('input', (e) => zetWeer(Number(e.target.value) / 100));
 
 // ---------------------------------------------------------------- binnen of buiten
 function isBinnen(p) {
@@ -405,23 +649,28 @@ function binnenheid(p) {
   const d = Math.min(p.z - zmin, zmax - p.z);
   return THREE.MathUtils.smoothstep(d, -1.5, 3.0);
 }
-// Onder de perronkappen is het donkerder dan op het plein: ook daar went het oog (three/instellingen.toml, [[oog]]). In stops.
-function onderKap(p) {
-  let s = 0;
-  for (const o of manifest.oog ?? []) {
-    const d = Math.min(p.x - o.min[0], o.max[0] - p.x, p.z - o.min[2], o.max[2] - p.z, o.max[1] - p.y);
-    s = Math.max(s, o.stops * THREE.MathUtils.smoothstep(d, -o.rand, o.rand));
-  }
-  return s;
+
+// Onder de perronkap is het een paar stops donkerder dan op het plein: een dichte kap met alleen een lichtband.
+// Geeft 0 (open lucht) tot 1 (onder de kap), met een zachte overgang naar de open kanten.
+function kapheid(p) {
+  const k = manifest.kap_three;
+  if (!k || p.y > k.max[1]) return 0;
+  const zacht = (v, lo, hi, r) => THREE.MathUtils.smoothstep(v, lo - r, lo + r) * (1 - THREE.MathUtils.smoothstep(v, hi - r, hi + r));
+  return zacht(p.x, k.min[0], k.max[0], 4) * zacht(p.z, k.min[2], k.max[2], 3);
 }
 
 // ---------------------------------------------------------------- de vloer: waar je kunt staan
 // Alle vlakken die omhoog kijken, in een raster van 2 m: de hoogte onder een punt is snel te vinden.
 const vloer = { cel: 2, vakken: new Map() };
+// Ook de muren tot kniehoogte staan in zo'n raster: een stap toetst alleen de vlakken in de buurt en niet alle
+// 200.000 driehoeken van het model (dat kostte in de hal 20 tot 35 ms per beeld).
+const muren = { cel: 2, hoog: 3, vakken: new Map(), drie: new Float32Array(0) };
 function bouwVloer(meshes) {
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+  const wand = [];
   for (const mesh of meshes) {
     const g = mesh.geometry, pos = g.attributes.position, idx = g.index;
+    const vast = !doorloop.has(mesh.userData.info?.mat);
     const tel = idx ? idx.count : pos.count;
     for (let i = 0; i < tel; i += 3) {
       const ia = idx ? idx.getX(i) : i, ib = idx ? idx.getX(i + 1) : i + 1, ic = idx ? idx.getX(i + 2) : i + 2;
@@ -430,7 +679,11 @@ function bouwVloer(meshes) {
       c.fromBufferAttribute(pos, ic).applyMatrix4(mesh.matrixWorld);
       n.subVectors(b, a).cross(c.clone().sub(a));
       const opp = n.length();
-      if (opp < 1e-6 || n.y / opp < 0.75) continue;
+      if (opp < 1e-6) continue;
+      if (n.y / opp < 0.75) {
+        if (vast && n.y / opp > -0.75 && Math.min(a.y, b.y, c.y) < muren.hoog && Math.max(a.y, b.y, c.y) > -1) wand.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+        continue;
+      }
       const tri = [a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z];
       const x0 = Math.floor(Math.min(a.x, b.x, c.x) / vloer.cel), x1 = Math.floor(Math.max(a.x, b.x, c.x) / vloer.cel);
       const z0 = Math.floor(Math.min(a.z, b.z, c.z) / vloer.cel), z1 = Math.floor(Math.max(a.z, b.z, c.z) / vloer.cel);
@@ -442,6 +695,51 @@ function bouwVloer(meshes) {
       }
     }
   }
+  bouwMuren(wand);
+}
+function bouwMuren(wand) {
+  const van = muren.drie.length / 9, drie = new Float32Array(muren.drie.length + wand.length);
+  drie.set(muren.drie);
+  drie.set(wand, muren.drie.length);
+  muren.drie = drie;
+  for (let i = van; i < drie.length / 9; i++) {
+    const o = i * 9, deel = (v) => Math.floor(v / muren.cel);
+    const x0 = deel(Math.min(drie[o], drie[o + 3], drie[o + 6])), x1 = deel(Math.max(drie[o], drie[o + 3], drie[o + 6]));
+    const z0 = deel(Math.min(drie[o + 2], drie[o + 5], drie[o + 8])), z1 = deel(Math.max(drie[o + 2], drie[o + 5], drie[o + 8]));
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+      const k = x * 100003 + z;
+      if (!muren.vakken.has(k)) muren.vakken.set(k, []);
+      muren.vakken.get(k).push(i);
+    }
+  }
+}
+// Afstand tot de eerste muur vanaf o in de (vlakke) richting r, of Infinity. Alleen de voorkant telt, zodat je
+// nooit vast komt te zitten in een muur.
+function muurAfstand(o, r, ver) {
+  const gezien = new Set(), d = muren.drie;
+  let beste = Infinity;
+  for (let t = 0; ; t += 0.25) {
+    const s = Math.min(t, ver), k = Math.floor((o.x + r.x * s) / muren.cel) * 100003 + Math.floor((o.z + r.z * s) / muren.cel);
+    if (!gezien.has(k)) {
+      gezien.add(k);
+      for (const i of muren.vakken.get(k) || []) {
+        // Moller-Trumbore met r.y = 0
+        const q = i * 9, ax = d[q], ay = d[q + 1], az = d[q + 2];
+        const e1x = d[q + 3] - ax, e1y = d[q + 4] - ay, e1z = d[q + 5] - az, e2x = d[q + 6] - ax, e2y = d[q + 7] - ay, e2z = d[q + 8] - az;
+        const px = -r.z * e2y, py = r.z * e2x - r.x * e2z, pz = r.x * e2y;
+        const det = e1x * px + e1y * py + e1z * pz;
+        if (det < 1e-9) continue;
+        const sx = o.x - ax, sy = o.y - ay, sz = o.z - az, u = (sx * px + sy * py + sz * pz) / det;
+        if (u < 0 || u > 1) continue;
+        const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, w = (r.x * qx + r.z * qz) / det;
+        if (w < 0 || u + w > 1) continue;
+        const a = (e2x * qx + e2y * qy + e2z * qz) / det;
+        if (a >= 0 && a <= ver && a < beste) beste = a;
+      }
+    }
+    if (t >= ver || beste <= t - muren.cel) break;
+  }
+  return beste;
 }
 function hoogteOnder(x, z, tot) {
   const k = Math.floor(x / vloer.cel) * 100003 + Math.floor(z / vloer.cel);
@@ -592,6 +890,9 @@ function maakStandpunten() {
     { naam: 'Loketten', pos: [-9.5, 8.0, zv + 1.35], doel: [4.0, 9.3, 2.3], fov: 50, binnen: true },
     { naam: 'Voorwand', pos: [0.2, 8.6, zv + 1.65], doel: [0.0, 0.64, 11.0], fov: 64, binnen: true },
     { naam: 'Perron', pos: [24.0, 26.0, 2.4], doel: [0, 10, 9], fov: 58 },
+    // het standpunt van foto RAN F65728 (1894): onder de hoge kap, naar het noorden
+    { naam: 'Onder de kap', pos: [-50.0, 25.5, 2.2], doel: [-10.0, 19.0, 4.6], fov: 52 },
+    { naam: 'Naar de tunnel', pos: [-46.5, 25.6, 2.8], doel: [-22.0, 26.0, -0.6], fov: 56 },
     { naam: 'Van boven', pos: [-75.0, -105.0, 48.0], doel: [0, 4, 4], fov: 40 },
   ];
   const rij = $('punten');
@@ -721,10 +1022,7 @@ function geblokkeerd(van, naar) {
   const r = new THREE.Vector3().subVectors(naar, van).setY(0);
   const l = r.length();
   if (l < 1e-3) return false;
-  ray.set(knie, r.normalize());
-  ray.far = l + 0.35;
-  const raak = ray.intersectObjects(loopbaar, false).find((h) => !doorloop.has(h.object.userData.info.mat));
-  return !!raak;
+  return muurAfstand(knie, r.normalize(), l + 0.35) < Infinity;
 }
 
 function tik(e) {
@@ -749,11 +1047,10 @@ function tik(e) {
   const richting = new THREE.Vector3().subVectors(oog, stand.pos).setY(0);
   if (richting.length() > 60) oog.copy(stand.pos).addScaledVector(richting.normalize(), 60);
   const knie = new THREE.Vector3(stand.pos.x, stand.pos.y - OOG + 0.55, stand.pos.z);
-  ray.set(knie, new THREE.Vector3().subVectors(oog, stand.pos).setY(0).normalize());
-  ray.far = new THREE.Vector3().subVectors(oog, stand.pos).setY(0).length();
-  const muur = ray.intersectObjects(loopbaar, false).find((h) => !doorloop.has(h.object.userData.info.mat));
-  if (muur) {
-    const terug = muur.distance - 0.6;
+  const heen = new THREE.Vector3().subVectors(oog, stand.pos).setY(0), ver = heen.length();
+  const muur = muurAfstand(knie, heen.normalize(), ver);
+  if (muur < Infinity) {
+    const terug = muur - 0.6;
     if (terug < 0.3) { toonDoel(raak.point, true); return; }
     oog.copy(stand.pos).addScaledVector(new THREE.Vector3().subVectors(oog, stand.pos).setY(0).normalize(), terug);
   }
@@ -831,10 +1128,13 @@ function lus(nu) {
     vaart.yaw *= demp; vaart.pitch *= demp;
     bezig = true;
   }
-  // belichting: binnen is het ruim drie stops donkerder; het oog went in ongeveer een seconde
-  const doelB = Math.max(binnenheid(stand.pos) * (manifest.belichting_binnen ?? 4.8), onderKap(stand.pos));
+  // belichting: in de hal is het vijf stops donkerder en onder de perronkap een paar; het oog went in ongeveer een seconde
+  const inHal = binnenheid(stand.pos), onderKap = kapheid(stand.pos) * (1 - inHal);
+  const doelB = inHal * (manifest.belichting_binnen ?? 4.8) + onderKap * (manifest.belichting_kap ?? 0);
   if (Math.abs(doelB - belichting) > 0.005) { belichting += (doelB - belichting) * (1 - Math.exp(-dt * 2.2)); bezig = true; }
-  renderer.toneMappingExposure = Math.pow(2, manifest.belichting + belichting);
+  // onder de kap komt het licht net als in de hal vooral van de hemel
+  const weerB = THREE.MathUtils.lerp(weerStops.buiten, weerStops.binnen, Math.max(inHal, onderKap));
+  renderer.toneMappingExposure = Math.pow(2, manifest.belichting + belichting + weerB);
   // betrouwbaarheid in- en uitfaden
   if (Math.abs(U.uBetr.value - betrDoel) > 1e-3) { U.uBetr.value += (betrDoel - U.uBetr.value) * (1 - Math.exp(-dt * 10)); bezig = true; }
   else U.uBetr.value = betrDoel;
@@ -842,7 +1142,10 @@ function lus(nu) {
   beeldNodig = false;
   zetCamera();
   pasSchaduwAan();
+  blokken.hoogtePx = renderer.domElement.height;
+  blokken.grover.binnen = isBinnen(camera.position) ? 1 : 3;     // van buiten zie je de hal donker en door glas
   plaatsDoel();
+  planten?.beeld(camera, blokken.hoogtePx);
   renderer.render(scene, camera);
   // meten
   meet.beelden++;
@@ -874,8 +1177,8 @@ function schatGpu() {
     if (!o.isMesh) return;
     for (const a of Object.values(o.geometry.attributes)) if (!gezien.has(a)) { gezien.add(a); n += a.array.byteLength; }
     if (o.geometry.index && !gezien.has(o.geometry.index)) { gezien.add(o.geometry.index); n += o.geometry.index.array.byteLength; }
-    for (const k of ['map', 'normalMap', 'lightMap']) {
-      const t = o.material[k];
+    for (const k of ['map', 'normalMap', 'lightMap', 'zonKaart']) {
+      const t = o.material[k] || o.material.userData?.[k];
       if (t && !gezien.has(t)) { gezien.add(t); const i = t.image || (t.mipmaps && t.mipmaps[0]); if (i?.width) n += i.width * i.height * (t.isCompressedTexture ? 1 : 4) * 1.33; }
     }
   });
@@ -895,10 +1198,12 @@ el.addEventListener('webglcontextlost', (e) => {
 async function start() {
   requestAnimationFrame(lus);
   voortgang('Laden');
-  manifest = JSON.parse(new TextDecoder().decode(await haal('data/scene.json')));
+  manifest = JSON.parse(new TextDecoder().decode(await haal(licht ? 'data/scene_licht.json' : 'data/scene.json')));
+  if (manifest.gebouwd) $('modelversie').textContent = `Geladen model: gebouwd op ${manifest.gebouwd}.`;
   const z = manifest.zon;
   zon.color.setRGB(z.kleur[0], z.kleur[1], z.kleur[2]);
-  zon.intensity = z.sterkte;
+  if (manifest.detail) blokken.foutPx = licht ? manifest.detail.fout_px_licht : manifest.detail.fout_px;
+  zetWeer(weer);
   maakStandpunten();
   gaNaar(standpunten[0], true);
   zetCamera();
@@ -930,15 +1235,18 @@ async function start() {
   await ladeTegels(buiten);
   voortgang('De hal');
   const binnen = await ladeZone('binnen');
+  zetWeer(weer);
   renderer.shadowMap.needsUpdate = true;
   await ladeTegels(binnen);
+  await ladePlanten(buiten).catch((e) => console.warn('planten:', e));
   $('bezig').removeAttribute('data-aan');
   $('m-tijd').textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s (eerste beeld na ${(eersteBeeld / 1000).toFixed(1)} s)`;
   toonMeting();
   localStorage.removeItem('station3-vastgelopen');
   setTimeout(() => { if (!$('wenk').hidden) $('wenk').hidden = true; }, 9000);
   window.__station = {
-    scene, renderer, camera, stand, manifest, standpunten, U, meet, vraagBeeld, vloer, wijzers, zetWijzers,
+    get planten() { return planten; },
+    scene, renderer, camera, stand, manifest, standpunten, U, meet, blokken, zetWeer, zon, vraagBeeld, vloer, muren, muurAfstand, wijzers, zetWijzers,
     gaNaar: (n) => gaNaar(standpunten.find((s) => s.naam === n), true),
     // Om te vergelijken met de eerste versie: een standpunt zoals model-viewer het schrijft
     // (doel in meters, baan = horizontale hoek, hoek vanaf boven, afstand; beeldhoek verticaal).
