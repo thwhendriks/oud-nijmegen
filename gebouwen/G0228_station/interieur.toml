@@ -115,7 +115,8 @@ betrouwbaarheid = "A"
 # gevelpeil_m boven het trottoir (de vloer van 959-3205); de code telt het verschil met hoogte_vloer_m in gebouw.toml erbij. De andere hoogten
 # zijn boven de vloer zelf, ook die van de steenbanden: die lopen door op de bundels en op de zijmuur van het risaliet (F65733, #206).
 gevelpeil_m = 0.75
-gevelmaten = ["raam_m", "deur_m", "koppen_m", "hoge_roeden_m", "hoog_kruin_m"]
+# De hoge vensters staan er niet bij: die volgen de gevel in gebouw.toml al zelf (gevelmaten() in interieur_inrichting.py).
+gevelmaten = ["raam_m", "deur_m", "koppen_m"]
 tegel_m = 1.42
 plint_m = 0.25
 lijst_m = 0.05
