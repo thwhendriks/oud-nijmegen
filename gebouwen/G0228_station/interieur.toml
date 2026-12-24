@@ -764,7 +764,7 @@ asafstand_m = 3.39
 middenfront_m = 1.92
 uitbouw_m = 0.76
 # plaats van het zijfront, van de hallijn van [hal].wand_m (y 0,64) naar het plein: y 0,18, waar het op F33161, F65731 en F65729 past.
-# Los van de voorgevel. 959-3210 tekent het 0,14 m verder de hal in, 2,54 m voor de binnenkant van de voorwand (dossier B1.8).
+# Dit zijn bladmaten: bij het bouwen gaat het portaal met de hal mee naar y 0,61 (schaal.toml, #195). 959-3210 tekent het 0,14 m verder de hal in, 2,54 m voor de binnenkant van de voorwand (dossier B1.8).
 zijschot_m = 0.46
 # stijlen: breedte en dikte; daarna het hart, gemeten vanaf de middenas
 stijl_m = [0.125, 0.18]

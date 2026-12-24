@@ -4190,5 +4190,32 @@ die in het model 0,66 m te dicht bij de laatste deur ligt. Zie 0.1.9.
 Hellingen, volgorde van hoogten en deuren onder hun bovenlicht zijn nagerekend zonder Blender. De tabel is nog niet aangesloten: het model is gelijk aan main.
 De postingang bleek geheel uit vaste maten in de code te bestaan en viel daardoor buiten de tabel. Alles wat met de hand moet, staat als handlijst in 0.1.9.
 
-**Volgende stap:** bouwen in één ronde, samen met de vloer van de hal op 0,64 m (#206), na het startsein van de review-agent.
+### #195 · Hoofdmaten gebouwd (Claude Opus 5.6, 24-12-2026)
+
+**Wat er is veranderd.** `schaal()` rekent de bladmaten bij het inlezen om naar de gebouwde maten. De getallen in `gebouw.toml` en `interieur.toml` blijven dus wat er op het blad staat.
+
+| | Was | Is |
+|---|---|---|
+| goot middenbouw | 13,2 m | 12,65 m |
+| nok middenbouw | 18,61 m | 18,3 m |
+| punt topgevel | 22,2 m | 21,4 m |
+| vleugels goot / nok | 7,72 / 11,76 m | 7,4 / 11,2 m |
+| hoekgebouwen goot / nok | 12,2 / 18,2 m | 11,7 / 17,7 m |
+| diepte middenbouw / vleugels / hoekgebouwen | 15,5 / 14,05 / 14,9 m | 15,0 / 13,6 / 14,6 m |
+
+De perrongevel blijft staan, de pleingevel schuift op. De hal is minder diep, houdt zijn hoogten en ligt 0,64 m boven het trottoir. Bijgebouwen, perrons en kap zijn niet gewijzigd.
+
+**Toets.**
+
+- **Tekening:** aanzicht op schaal over 959-3205, met 58 px/m in de breedte en 61,6 px/m in de hoogte. Goten, vensters, luifel en torens vallen op de lijnen. De nok van de middenbouw ligt
+  hoger dan getekend; die hoogte komt van GN8177 en GN8178. Het blad is ook de bron, dus dit toetst de bouw en niet de maat.
+- **GN8178** past nu zonder de hoogteschaal van 0,949 die de camera eerst nodig had. De foto telde mee bij de keuze van de hoogte en is dus geen los bewijs.
+- **F33161:** de wijzerplaat valt nu deels achter de boog, zoals op de foto.
+- **GN11218** kan over de hoogte niet beslissen (0.1.9).
+- **Pasproef hal:** geen botsing met de schil. Tussen gewelf en dakvlak blijft bij de goot 0,46 m over.
+
+**Fouten onderweg hersteld.** Het maaswerk van de gevelklok lag achter het glas. Het ornament boven de postingang werd uitgerekt, omdat gedeelde hoekpunten meer dan eens werden omgerekend.
+
+**Open.** De dakvlakken van de middenbouw zijn 63 en 64 graden, tegen 60 en 61 op de tekening. De latei van de pleindeuren blijft 2,85 m boven de vloer. De kijkerscène is niet gebouwd; dat hoort bij de
+toets van de review-agent.
 
