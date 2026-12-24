@@ -15,6 +15,9 @@ lm_min_px = 64
 # smeedwerk, roeden) krijgen het licht per hoekpunt, wat bij duizenden kleine vlakken scherper is.
 lm_min_opp_m2 = 0.02
 lm_min_breedte_m = 0.05
+# De perronzijde is ruim 280 m lang: rails, gootranden en ijzerwerk zouden elk een eigen kaart van 2048 vragen.
+lm_min_breedte_perron_m = 0.30
+lm_px_per_m_perron = 2.0           # grover dan de pleingevels: ver van het plein, en het zonlicht komt live
 samples_indirect = 112
 samples_direct = 48
 # Binnen komt bijna al het licht via weerkaatsingen: meer monsters, en daarna de denoiser van Blender
@@ -58,6 +61,8 @@ lei_spits = [2.0, 1.98]
 luifeldak = [2.08, 1.92]
 dakpan = [1.76, 1.8]
 kassei = [1.52, 1.5]
+# Golfplaat van de perronkap: twee platen van 0,638 m naast elkaar, dus veertien hele golven (materialen.golfplaat).
+kapdak = [1.276, 1.5]
 trottoir = [1.8, 1.8]
 zink = [1.95, 2.0]
 natuursteen = [1.6, 1.6]
@@ -81,6 +86,24 @@ tegel = 160.0
 # een herhalende tegel zou de rijen laten verspringen. Op het dak zelf gebakken.
 luifeldak = 120.0
 
+# Onder de perronkappen is het donkerder dan op het plein. De kijker laat het oog daar wennen: zoveel stops lichter, met een overgang
+# van rand_m aan weerszijden van de grens. De vakken volgen de kappen in gebouw.toml.
+[[oog]]
+naam = "hoge kap"
+x_m = [-58.0, 54.5]
+y_m = [15.5, 28.5]
+top_m = 7.0
+stops = 2.4
+rand_m = 1.5
+
+[[oog]]
+naam = "lage kap"
+x_m = [-167.0, 185.0]
+y_m = [26.0, 36.0]
+top_m = 5.0
+stops = 1.4
+rand_m = 1.5
+
 [glas]
 materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", "kapglas"]
 
@@ -98,7 +121,14 @@ binnen = ["wachtkamer", "buffet"]
 # De lichte versie voor telefoons: snijwerk en smeedwerk vereenvoudigd, texturen kleiner.
 inklap_vc = 0.35
 inklap_vc_groot = 0.2
+# Alles samen op hoogstens zoveel driehoeken: is het meer, dan klapt al het snijwerk en smeedwerk naar verhouding verder in,
+# tot hoogstens deze factor. Onder de grens van [controle], want inklappen komt een of twee procent hoger uit dan gevraagd.
+doel_driehoeken_m = 0.62
+inklap_factor_min = 0.6
+# Tegels zijn hoogstens zo groot, en kleiner zolang het verschil onder tegel_fout blijft (in stappen van 0 tot 255, gemiddeld).
 tegel_px = 512
+tegel_px_min = 64
+tegel_fout = 0.5
 lm_deel = 2
 
 [omgeving]

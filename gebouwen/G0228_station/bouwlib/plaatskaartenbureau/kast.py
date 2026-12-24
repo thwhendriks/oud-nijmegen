@@ -37,7 +37,6 @@ def bouw(B, h):
     for s in (-1, 1):
         zijschot(B, h, s, fijn)
         dwarsschot(B, h, s)
-    muurstuk(B, h)
 
 
 def indeling(h):
@@ -341,14 +340,3 @@ def dwarsschot(B, h, s):
     doos(HOUT, 4.49, 4.63, 0, REGEL, -.13, -.05)
     doos("glas_loket", 4.49, 4.63, REGEL, KOP, -.093, -.087)
     doos(HOUT, 4.49, 4.63, KOP, KROON, -.15, -.03)
-
-
-def muurstuk(B, h):
-    """Muur tussen de respond en de perronwand (959-3210, F65731), tot boven de kap.
-
-    Hoort bij de bogen (B1.5). Staat hier zolang die het stuk niet maken: anders kijk je het bureau in.
-    """
-    for s, x in zip((-1, 1), h.assen):
-        muur = Stelsel((x-s*.035, h.zij[1]+h.straal, 0), (s, 0, 0))
-        B.sdoos(muur, "kalk", *sorted((0, s*(h.achter+.025-h.zij[1]-h.straal))), h.z,
-                h.lijst+h.g["kap_m"]+.25, -.3, .3, True)
