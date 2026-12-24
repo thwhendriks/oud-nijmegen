@@ -110,8 +110,9 @@ Nog geen. De opsomming bij Foto's is een beschrijving, geen waarneming van een w
 - Wijkt af:
   - de buffetkast staat 0,43 m achter de wand in plaats van in een nis van 1,74 m diep. Die nis hoort bij B3
     (#76); `controleer()` in `interieur.py` laat nu niets toe voorbij x −47,6;
-  - de drie openingen in de buitenschil liggen tot 0,14 m zuidelijker of noordelijker dan de deuren binnen
-    (schil naar 959-3206, deuren naar F33162 en 959-3203);
+  - de drie openingen in de buitenschil liggen 0,41, 0,57 en 0,69 m zuidelijker dan de deuren binnen (hart buiten op
+    x −50,00, −53,33 en −56,63, binnen op −49,59, −52,76 en −55,94). Het was 0,14 m; sinds #47 volgt de schil de
+    pijlers op F65728 en F45949. Op de renders is daardoor de helft van de ruiten donker. Hangt aan 0.1.9;
   - het standpunt "F33162" in `interieur.py` is nog het oude, geschatte standpunt;
   - de drie vensters in de zuidgevel liggen in de buitenschil tot 0,5 m verder naar het perron dan op 959-3203
     (hoort bij A7.5);

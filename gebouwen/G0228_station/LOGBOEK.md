@@ -4026,8 +4026,15 @@ gemeten. De ingangen blijven dus zoals ze waren. De tabel staat in [0.1.4](boom/
 - De ruiten van de wachtkamer komen tot hoogstens 5,52 m, de onderkant van de liggers ligt nu op 6,07 m: geen venster valt achter het plafond.
 - De vloer begint op het binnenvlak van de wanden, en de wanden beginnen op de vloer. Beide gebruiken hetzelfde getal.
 
-- **Nog niet gebouwd of gerenderd.** De render naast F33162 en de kierentoets volgen.
+**Gebouwd en gerenderd** (middag van 24-12)
+- De wachtkamer is voor en na de wijziging gerenderd en naast F33162 gelegd. Zuilen, betimmering, toonbank en plafond zijn als geheel gezakt; de vensters
+  staan nu 0,11 m hoger boven de vloer.
+- Kierentoets met stralen langs alle vier de wanden en een raster van 5 cm over de vloer: geen gat. Alleen onder de deur naar de gang zit een spleet van
+  2 mm. Die zat er al. De kruin van het plafond ligt op 6,39 m; dat was 6,50 m.
 
 **Wat nog afwijkt**
+- De drie deuren naar het perron staan binnen niet recht achter de openingen buiten: 0,41, 0,57 en 0,69 m naast elkaar. Daardoor is de helft van hun
+  ruiten donker. Dat was al zo sinds #47: buiten volgen de vakken de pijlers op F65728 en F45949, binnen staan de deuren nog op 959-3203. Oplossen kan
+  pas als de lengte van het gebouw vaststaat (0.1.9).
 - De drempels liggen 0,08 tot 0,15 m boven de vloer binnen. Dat is nu nergens te zien, maar moet zijn opgelost voordat de kapsalon, het postkantoor of
   het trappenhuis van de zuidtoren wordt gebouwd.
