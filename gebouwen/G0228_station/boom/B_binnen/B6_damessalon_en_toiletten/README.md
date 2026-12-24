@@ -66,11 +66,12 @@ Gelezen op 23-12-2026; alle bronnen met link in [0.2.8](../../0_algemeen/0.2.8_h
 | W4 | de damessalon is in 1896 behangen | jaarverslag 1896 | A voor 1896 |
 | W5 | in 1909 zijn "de privaten bij de wachtkamers" toegankelijk gemaakt vanaf het vrije perron. Welke dat zijn, staat er niet | jaarverslag 1909 | A; de plek C |
 | W6 | in 1895 hing boven de perrondeur het bord DAMESSALON (x −18,4) | F65728 | A voor 1895, C voor het peiljaar |
+| W7 | P.W. v.d. Meer was in mei 1936 verhuisd naar Van Welderenstraat 116; de salon bleef, want op 24-9-1942 heet hij "Stationskapsalon". Wie hem na 1936 had, is niet gevonden | PGNC 8-5-1936 en 29-9-1942 | A; de opvolger onbekend |
 
 ## Het model nu
 
-Geen interieur. De voorgevel heeft in de laatste as van de linkervleugel een deur (`gebouw.toml`
-[linkervleugel] as_soort, as −16,55), naar 959-3205.
+Geen interieur. De buitenkant van de kapsalon (venster, deur, kapperspaal, zonnescherm en stoep) staat in
+[A5.4](../../A_buitenkant/A5_linkervleugel/A5.4_kapsalon.md).
 
 ## Interpretatie
 

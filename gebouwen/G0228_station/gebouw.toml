@@ -971,8 +971,8 @@ dakkapellen_perron_x_m = [-39.4, -23.05]
 dakkapel = { onder_m = 8.45, onder_perron_m = 8.27, hoog_m = 1.05, lijf_m = 0.66, dakje_m = 0.93, raam_m = [0.4, 0.74], as_m = 0.06 }
 # Ontluchtingspijpen: x, y, onder, boven, straal en straal van het kapje. Gekruist uit GN8177 en HUA 809779. B.
 dakpijpen = [[-19.95, 7.45, 11.5, 13.1, 0.055], [-19.08, 7.5, 11.5, 12.4, 0.1, 0.16]]
-# Open markiezen op F33007 en F33035 (jaren dertig). Plaats B, maten C.
-zonneschermen = { assen = [5, 6, 7, 8], stand = "open", boven_m = 5.5, hoog_m = 0.95, uit_m = 0.85, op_m = 0.5, rand_m = 0.18 }
+# Open markiezen op F33007 en F33035 (jaren dertig). Plaats B, maten C. As 8 en 9 hebben samen één breed scherm: [bouwdeel.kapsalon].
+zonneschermen = { assen = [5, 6, 7], stand = "open", boven_m = 5.5, hoog_m = 0.95, uit_m = 0.85, op_m = 0.5, rand_m = 0.18 }
 risaliet_voorsprong_m = 0.25       # voor de velden: 959-3203, in twee stappen van 0,12 en 0,13 m. A.
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3209", "HUAbeeldbank-809779", "GN8177", "F33007"]
 methode = """
@@ -1008,6 +1008,83 @@ plint = { uitsteek_m = 0.07, hoogte_m = 1.17, schouder_m = 1.33 }
 waterslag_m = [0.93, 1.12, 0.05]
 lijst_m = [6.7, 6.92, 0.08]
 kelderlicht = { breedte_m = 0.42, dorpel_m = 0.17, geboorte_m = 0.61, boog_m = 0.115, lichten = 1, stijl_m = 0.02, ruit_m = 0.11, van = "gietijzer", ring_m = 0.145 }
+
+# A5.4. De kapsalon van de verbouwing in 1926, achter as 8 (venster) en as 9 (deur). De tekening uit 1892 heeft hier een gewoon venster en
+# een deur; de foto gaat dus voor. x-maten in het stelsel van het gebouw, u-maten uit het hart van de as, z idem (dorpel 0,75).
+# De maten zijn op GN8178 (1940) gelezen met de camera van [[standpunt]] GN8178, op 0,02 m, en hangen in de hoogte aan de speklagen en
+# de dorpel.
+[bouwdeel.kapsalon]
+bron = "GN8178, GN8177, F33007, F33035, GN285; HUA 959-3205"
+betrouwbaarheid = "B"
+assen = [8, 9]
+# Kleuren: alle foto's zijn zwart-wit. Vitrage zo licht als het kozijn op GN8178 (B); de donkere streep van de paal is rood (C).
+kleuren = { vitrage = [0.50, 0.48, 0.42], rood = [0.33, 0.025, 0.02] }
+
+# Wat op de foto anders is dan op 959-3205; de rest van de maten komt uit [venstertype.*].
+[bouwdeel.kapsalon.openingen]
+# As 8: de ruiten lopen tot aan het kozijn (1,50 m breed; de vensters van de rechtervleugel 1,39 m op dezelfde foto). A.
+as_8 = { glas_m = 0.75, stijl_m = 0.08, ruiten_m = [[1.78, 3.93], [4.02, 5.33]] }
+# As 9: bredere ruiten in deur en bovenlicht dan op de tekening. De stoep tekent [bouwdeel.kapsalon.stoep]. A.
+as_9 = { glas_m = 0.72, deur = { bovenlicht_m = [4.06, 5.34], vak_m = [0.18, 0.7], treden = 1 } }
+
+# Vitrage in de bovenruiten en onder in de benedenruiten, een lichte tussenregel, en witte letters op de donkere ruit. A; de plooi C.
+[bouwdeel.kapsalon.raam]
+regel_m = [3.93, 4.02]
+vitrage_top_m = 2.67
+plooi_m = 0.075
+tekst = ["COIF", "FEUR"]
+letters_m = [2.8, 3.055]
+letters_u_m = [[-0.54, -0.065], [0.06, 0.62]]
+streek_m = 0.05
+letter_rond = 0.36
+
+# Vitrage in het bovenlicht en in de buitenste ruiten van de deur; de opening heeft ronde bovenhoeken (GN8178, GN8177). A, de straal B.
+[bouwdeel.kapsalon.deur]
+vitrage_m = [1.62, 2.63]
+plooi_m = 0.06
+hoek_m = 0.14
+
+# Vier treden. Bovenkanten: GN8178 0,72 / 0,56 / 0,40 / 0,24 m; 959-3205 0,69 / 0,52 / 0,34 / 0,19 m, met dezelfde neus van 0,08 m en
+# een smallere onderbouw. De foto gaat voor. A; de overstek B.
+[bouwdeel.kapsalon.stoep]
+treden_m = [0.72, 0.56, 0.4, 0.24]
+half_m = 0.88
+aantrede_m = 0.26
+plaat_m = 0.09
+neus_m = 0.05
+zijkant_m = 0.07
+
+# Kapperspaal voor de liseen tussen as 8 en 9. bol_m = [hart, straal]; stukken_m = [kleur, onder, boven, straal]; strepen_m = [onder, boven,
+# straal, spoed]. Hoogten, dikten en spoed A (GN8178 en GN8177), de afstand tot de muur en de beugels C.
+[bouwdeel.kapsalon.paal]
+x_m = -18.38
+voor_m = 0.2
+bol_m = [3.6, 0.075]
+stukken_m = [["donker", 3.36, 3.54, 0.034], ["wit", 3.08, 3.36, 0.043], ["donker", 3.02, 3.08, 0.05], ["wit", 2.96, 3.02, 0.055], ["donker", 2.81, 2.96, 0.05], ["donker", 1.46, 1.67, 0.05]]
+strepen_m = [1.67, 2.81, 0.053, 0.31]
+beugels_m = [2.885, 1.565]
+
+# Eén scherm over beide assen, uit een platte kast op de lisenen onder de boogvelden. De kast: GN8178 en GN285, A. Het doek: F33007 en
+# F33035 samen (van rechts en van links), op 0,1 m, B. banen en zak_m (doorzakken tussen de naden): C. stand: "open" (F33007, F33035) of "op" (GN8178, GN285).
+# De gebruiker koos op 24-12-2026 voor opgetrokken, voor nu.
+[bouwdeel.kapsalon.scherm]
+stand = "op"
+kast_u_m = [-21.14, -15.87]
+kast_z_m = [5.45, 5.55]
+kast_uit_m = 0.14
+lijst_m = 0.05
+doek_u_m = [-20.92, -16.1]
+uit_m = 1.4
+knik_m = 3.62
+zoom_m = 3.0
+arm_m = 3.3
+banen = 6
+zak_m = 0.009
+tekst = "COIFFEUR"
+letters_m = [3.17, 3.6]
+letters_u_m = [-20.85, -16.42]
+streek_m = 0.07
+letter_rond = 0.2
 
 [[bouwdeel]]
 naam = "rechtervleugel"
@@ -4587,7 +4664,7 @@ Vorm, hoogten en lengten van de muren: maatcijfers op 959-3222. Ligging: maatcij
 krullen en bladen nagetekend van de rechtgezette scan (restfout 2 tot 4 px, circa 3 mm).
 """
 betrouwbaarheid = "A"
-# De luchtfoto's van 1936 en 1930-1940 laten zien wat er toen nog stond. toestand = "tekening" zet alles neer zoals ontworpen.
+# De luchtfoto's van 1936 en 1930-1940 laten zien wat er toen nog stond. toestand = "tekening" zet de zuidelijke muur neer zoals ontworpen.
 toestand = "peiljaar"
 
 [bouwdeel.keermuren.zuid]          # 959-3222: van het perron naar het plein, met treden van 0,18 m
@@ -4819,12 +4896,15 @@ beer_schouder_m = [0.50, 0.66]
 
 # --- poort, muur en erf bij het machinegebouw (C6.2) ---
 # Plattegrond: 959-3218 (1:200), nagemeten in de assen van het model, en 959-3201 (1:200). De vormen zijn die van de zuidelijke muur
-# en poort (3223, 3224) en van het noordelijke spijlenhek (3222). HUA 809779 en RAN F58063 (HUA 161887) laten zien wat er in de jaren
-# dertig stond: de gebogen muur met het lage hek en de poort, die 1,9 m dichter bij het plein staat dan op de tekening.
+# en poort (3223, 3224) en van het noordelijke spijlenhek (3222). Op RAN F58064 (ca. 1927-1930) staan poort, muur en laag hek op de plek van
+# 3218. HUA 809779 en RAN F58063 (HUA 161887) laten zien dat de gebogen muur met het hek er in de jaren dertig stond.
 [bouwdeel.keermuren.machine]
-bronnen = ["HUA 959-3218", "HUA 959-3201", "HUA 959-3223", "HUA 959-3224", "HUA 959-3222", "HUAbeeldbank-809779", "RAN F58063", "Gemeente Nijmegen luchtfoto 1936"]
+bronnen = ["HUA 959-3218", "HUA 959-3201", "HUA 959-3223", "HUA 959-3224", "HUA 959-3222", "HUAbeeldbank-809779", "RAN F58063", "RAN F58064", "Gemeente Nijmegen luchtfoto 1936"]
 betrouwbaarheid = "B"
 hart_x_m = 98.05                   # hart van het hek; het muurwerk valt samen met de liseen van het machinegebouw (3215: 98,04 tot 98,45)
+poort_y_m = 6.08                   # hart van de poort (3218 en 3201)
+grond_m = 0.80                     # bestrating in de poort: het maaiveld aan de gevel (3215)
+grond_tot_y_m = 7.90               # tot hier ligt de grond achter de poort zo hoog als in de poort; het punt in [omgeving.glooiing] ligt op dezelfde plek
 gevel_y_m = 8.77                   # voorgevel van het machinegebouw
 muurtje_y_m = 8.044                # hier begint op 3218 het stootblok van de poort
 muurtje_h_m = 1.16                 # 0,36 boven de grond, als bij de zuidelijke poort (1,26 bij 0,90)
@@ -4832,29 +4912,15 @@ bocht_m = [[98.05, 3.07], [96.806, 0.601]]       # 3218: begin en einde van de b
 eind_m = [94.856, -1.109]          # hart van de laatste stijl; de deksteen steekt er 0,122 m voorbij (op twee luchtfoto's teruggerekend 0,09 m)
 blok_m = 0.03                      # van het stootblok tot het hart van de eerste stijl (C)
 erf_h_m = 0.80                     # maaiveld aan de gevel (3215)
-opvul_rand_m = 0.12
-opvul_c_m = -0.16
 
 # Treden van de deksteen vanaf het plein: [bovenkant, aantal hekvakken]. +0,54 aan het einde volgt uit de foto's, de rest uit de treden van 0,18 (C).
-[bouwdeel.keermuren.machine.tekening]
-poort_y_m = 6.08
-grond_m = 0.80
-grond_tot_y_m = 7.90               # tot hier ligt de grond achter de poort zo hoog als in de poort; verder loopt hij op naar het erf (C)
+# De sprong aan het begin van de bocht en de plaats van de stijlen zijn op RAN F58064 te zien (B).
+[bouwdeel.keermuren.machine.treden]
 eind = [[0.54, 2]]
 bocht = [[0.72, 3]]
 recht = [[0.90, 1]]
-opvulling = false
 
-[bouwdeel.keermuren.machine.peiljaar]
-poort_y_m = 4.20                   # de witte schampstenen op 809779, teruggerekend op +0,95: Y 5,61 en 2,86
-grond_m = 0.70                     # teruggerekend 0,72 +/- 0,1
-grond_tot_y_m = 5.80               # als het punt in [omgeving.glooiing], dan sluiten erf en straat op elkaar aan
-eind = [[0.54, 2]]
-bocht = [[0.72, 1], [0.90, 1]]
-recht = []
-opvulling = true                   # tussen het muurtje en de poort staat op 809779 een donkere afscheiding; hier het spijlenhek (C)
-
-[bouwdeel.keermuren.machine.erfmuur]     # 3218: rollaag van twee stenen breed met hardstenen koppen, langs de bosstrook. Schuift in het peiljaar mee met de poort (C)
+[bouwdeel.keermuren.machine.erfmuur]     # 3218: rollaag van twee stenen breed met hardstenen koppen, langs de bosstrook
 punten_m = [[98.25, 3.63], [105.55, 3.63], [109.62, 7.11], [111.83, 13.45], [115.46, 16.76]]
 kop_m = [[1.65, 3.05, 4.48, 5.90, 6.87], [2.01, 3.44], [1.93, 3.37, 4.82], [2.09, 3.46, 4.77]]      # het eerste stuk vanaf de knik, de andere vanaf het begin
 vrij_m = 0.35                      # geen kop zo dicht tegen de poortmuur
@@ -6732,15 +6798,16 @@ terrein_m = [
 # De straat voor de noordelijke poort (C6.2). Het plein ligt in het model vlak op 0; hier loopt het op naar de gevels en de poort en daalt
 # het langs de gebogen muur. Buiten het net blijft het vlak. Hoogten boven het plein: +0,90 (tekeningpeil) is 0,35.
 [omgeving.glooiing]
-bronnen = ["HUA 959-3213", "HUA 959-3215", "HUA 959-3201", "HUAbeeldbank-809779", "RAN F58063"]
+bronnen = ["HUA 959-3213", "HUA 959-3215", "HUA 959-3201", "HUAbeeldbank-809779", "RAN F58063", "HUA 959-3218"]
 methode = """
 Aan de gevels: maaiveldlijn op 3213 (+0,90 bij het bestelgoederengebouw) en 3215 (+0,88 tot +0,80 langs het ketel- en machinegebouw).
-Bij de poort +0,70, teruggerekend op 809779. Bij het einde van de muur +0,35: 3201 geeft die hoogte bij de tramloods, en op de foto's
-ligt de deksteen er vrij boven de straat. De punten ertussen en de lengte van de glooiing zijn aangenomen (C).
+In de poort +0,80, gelijk met de gevel ernaast (3215). Voorbij de poort daalt de straat langs de muur, zodat de deksteen er vrij boven
+ligt (C). Bij het einde van de muur +0,35: 3201 geeft die hoogte bij de tramloods, en op de foto's ligt de deksteen er vrij boven de
+straat. De punten ertussen en de lengte van de glooiing zijn aangenomen (C).
 """
 betrouwbaarheid = "C"
 punten_m = [
-  [87.3, 8.80, 0.0], [89.31, 8.80, 0.35], [93.0, 8.80, 0.33], [98.17, 8.80, 0.25], [98.17, 5.8, 0.15], [98.17, 2.6, 0.15], [98.17, 2.0, 0.07],
+  [87.3, 8.80, 0.0], [89.31, 8.80, 0.35], [93.0, 8.80, 0.33], [98.17, 8.80, 0.25], [98.17, 7.90, 0.25], [98.17, 4.5, 0.25], [98.17, 3.07, 0.02],
   [97.1, 0.7, -0.15], [95.0, -1.2, -0.20], [91.0, -4.5, 0.0], [88.0, 0.5, 0.0], [87.0, 5.0, 0.0], [93.2, 4.6, 0.07],
   [93.4, -6.2, 0.0], [98.0, -3.4, 0.0], [100.5, 0.4, 0.0], [95.2, 15.5, 0.413], [98.17, 15.5, 0.25],
 ]
@@ -7495,6 +7562,34 @@ ijkpunten = [
 ]
 
 [[standpunt]]
+naam = "GN8178"
+opmerking = "Platencamera op het plein, 1940. Met alleen positie, richting en brandpunt blijft een rest van 14 px over (zo'n 0,2 m) die met de hoogte oploopt: op deze foto is de voorgevel ongeveer 5% lager ten opzichte van zijn breedte dan in het model. De ronde klok is op de foto wel rond (hoogte/breedte 1,005), dus het papier is niet gekrompen, en blad 959-3205 heeft dezelfde verhouding als het model. `hoogteschaal` vangt dat verschil hier op; de oorzaak is nog niet gevonden. Daarmee blijft 4 px over (mediaan 2 px, 0,03 m). Hoogten van de kapsalon zijn daarom gemeten tussen de speklagen en de dorpel, niet uit de camera."
+foto = "GN8178"
+beeld_px = [3993, 2671]
+positie_m = [-6.94, -55.96, 1.69]
+kijk_graden = [78.11, 4.93, 1.71]
+brandpunt_mm = 34.14
+verschuiving = [0.0, 0.041]
+hoogteschaal = 0.949
+ijkpunten = [
+  [851, 1212, "penant2.l"], [884, 1213, "penant2.r"], [1080, 1224, "penant3.l"], [1112, 1226, "penant3.r"],
+  [1334, 1147, "risaliet.penant1.links2b"], [1382, 1149, "risaliet.penant1.links2a"], [1328, 1269, "risaliet.penant1.links1b"], [1376, 1272, "risaliet.penant1.links1a"],
+  [1586, 1098, "risaliet.penant2.links2b"], [1616, 1098, "risaliet.penant2.links2a"], [1580, 1223, "risaliet.penant2.links1b"], [1612, 1224, "risaliet.penant2.links1a"],
+  [2041, 1190, "risaliet.penant1.rechts2a"], [2086, 1192, "risaliet.penant1.rechts2b"], [2431, 1298, "penant7.l"], [2456, 1299, "penant7.r"],
+  [2872, 1565, "rv.raam1"], [3055, 1573, "rv.raam2"], [3237, 1580, "rv.raam3"], [273, 1455, "lv.raam8"],
+  [501, 1464, "lv.raam9"], [1744, 181, "top.leeuw"], [2686, 453, "toren.spits"],
+]
+# bovenkanten van de speklagen op het veld tussen as 8 en 9
+ijklijnen = [
+  [395, 1725, -17.95, 1.57, 2.13, "speklaag 2.13"],
+  [400, 1664, -17.95, 1.57, 2.95, "speklaag 2.95"],
+  [404, 1610, -17.95, 1.57, 3.79, "speklaag 3.79"],
+  [410, 1546, -17.95, 1.57, 4.7, "speklaag 4.70"],
+  [415, 1488, -17.95, 1.57, 5.61, "speklaag 5.61"],
+  [420, 1424, -17.95, 1.57, 6.66, "speklaag 6.66"],
+]
+
+[[standpunt]]
 naam = "F33007"
 foto = "F33007"
 beeld_px = [1881, 1315]
@@ -7612,6 +7707,21 @@ ijkpunten = [
   [2645, 1099, "toren.spits"], [2641, 1186, "toren.goot"], [2334, 1350, "midden.goot_links"],
   [2460, 1452, "luifel.hoek_links"], [2629, 1383, "luifel.hoek_rechts"],
   [2896, 1148, "rp.goot_links"], [2762, 1190, "rv.pinakel"], [2518, 1162, "top.leeuw"],
+]
+
+[[standpunt]]
+naam = "F58064"
+foto = "F58064"
+opmerking = "KLM-luchtfoto vanaf de pleinkant, schuin uit het noorden (RAN F58064), in het archief gedateerd 1930, elders 1927. Voor de poort, de muur en het hek bij het machinegebouw (C6.4). Geijkt op de twaalf punten hieronder en, om de kleine kant bij het machinegebouw goed te krijgen, op punten van dat gebouw. Op de twaalf punten gemiddeld 3,6 px, hoogstens 0,5 m. De oplossing van zoek_camera.py zonder het machinegebouw geeft 3,1 px, hoogstens 0,36 m."
+beeld_px = [2706, 2009]
+positie_m = [219.9, -251.4, 186.8]
+kijk_graden = [130.49, -27.75, -1.71]
+brandpunt_mm = 69.59
+ijkpunten = [
+  [1472.4, 887, "toren.spits"], [1470, 990, "toren.goot"], [1138.8, 926, "midden.goot_links"],
+  [1330.8, 1152, "luifel.hoek_rechts"], [1150, 1082, "luifel.hoek_links"], [1428, 1163, "luifel.rand_rechts"],
+  [1636.8, 1084, "rv.pinakel"], [1976.7, 1040, "rp.spits"], [1801.7, 1173, "rp.goot_links"], [1935, 1215, "rp.goot_rechts"],
+  [1800, 1329, "rp.voet_links"], [1928.3, 1378.3, "rp.voet_rechts"],
 ]
 
 [[standpunt]]

@@ -528,6 +528,7 @@ class Poort(Smeedwerk):
         z((va, vh - f, v0), (va, vh - f, v1), (va + f, vh, v1 - f), (va + f, vh, v0))
         z((va, onder, v0), (va, onder, v1), (va, vh - f, v1), (va, vh - f, v0))
         z((a1, onder, v0), (va, onder, v0), (va, vh - f, v0), (va + f, vh, v0), (a1, vh, v0))
+        z((a1, onder, v1), (a1, onder, v0), (a1, vh, v0), (a1, vh, v1 - f), (a1, vh - f, v1))
         p, o = ((a0, c1), (a1, c1), (a1, c0), (a0, c0)), ((a0 + a1) / 2, top, (c0 + c1) / 2)
         for (ax, cx), (ay, cy) in zip(p, p[1:] + p[:1]):
             z((ax, onder, cx), (ay, onder, cy), (ay, h, cy), (ax, h, cx))
