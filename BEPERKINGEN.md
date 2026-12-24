@@ -3,16 +3,18 @@
 Dit document is bewust uitgebreid. Het hoort bij de bron van waarheid.
 Elk punt heeft een nummer, zodat je er in een issue naar kunt verwijzen.
 
-Laatst bijgewerkt: 21 december 2026.
+Laatst bijgewerkt: 24 december 2026.
 
 ## A. Het project zelf
 
 **1. (Deels opgelost op 19-12-2026.)** Er is één 3D-model: het station van 1894 (G0228),
-in Blender gebouwd uit tekst, met renders, een webmodel en een demo in de browser.
+in Blender gebouwd uit tekst, met renders, een webmodel en een kijker in de browser. Wat daar nog niet klopt,
+staat in hoofdstuk I.
 Rest: de rest van de stad heeft nog geen model. De opdracht in PROMPT.md is nog niet uitgevoerd.
 
 **2. Niemand heeft de inhoud gecontroleerd.** De opzet is in één sessie gemaakt
-met een AI-assistent. Het station bouwen AI-agents; de beheerder beoordeelt hun werk.
+met een AI-assistent. Het station bouwen AI-agents. Een aparte review-agent controleert of het geheel klopt en voegt
+samen; de beheerder beslist over de belangrijke keuzes en bekijkt niet elke wijziging zelf.
 Geen historicus, archivaris of bouwhistoricus heeft meegelezen.
 
 **3. Niemand heeft de foto's bekeken.** De keuze voor het peiljaar rust op
@@ -83,12 +85,14 @@ Rest: het script is op één testgeval gecontroleerd, niet in de praktijk.
 **14. De online beeldbank is niet doorzocht.** Een bot-controle hield de
 AI-assistent tegen. Alle cijfers komen uit het open-databestand. Voor het station is
 de collectie van het Regionaal Archief op 21-12-2026 via Europeana doorzocht, met Het
-Utrechts Archief, Open Beelden en Delpher (`gebouwen/G0228_station/boom/0_algemeen/0.2_bronnen.md`).
+Utrechts Archief, Open Beelden en Delpher (`gebouwen/G0228_station/boom/0_algemeen/0.2_bronnen.md`). Op 23-12-2026
+is verder gezocht in kranten, jaarverslagen en vakbladen (`0.2.8_het_station_in_gebruik.md`, in dezelfde map).
 
 ## D. Feiten die niet zijn opgezocht
 
 **15.** Deze beweringen komen uit de kennis van de AI-assistent. Controleer ze:
-- de route van tramlijn 1 is niet gecontroleerd op een kaart van het peiljaar
+- de route van tramlijn 1 is niet gecontroleerd op een kaart van het peiljaar. Dat lijn 1 in 1935-1939 over het
+  Stationsplein reed, is wel nagezocht (`gebouwen/G0228_station/boom/E_omgeving/E4_tram/E4.4_tramlijnen_en_halte.md`)
 - de Valkhofburcht is gesloopt in 1796-1797
 - tramlijn 1 reed over de Grote Markt (afgeleid uit de straten ervoor en erna)
 - rond 1870 bestaan geen film en geen luchtfoto's van Nijmegen
@@ -121,8 +125,8 @@ klopt dat niet met 1939.
 
 **21. (Deels opgelost.)** De repository staat sinds 19-12-2026 openbaar op GitHub,
 voor de demo op GitHub Pages. De automatische controle werkt en de labels staan erin.
-Rest: Discussions en de bescherming van `main` zijn nog niet ingesteld, en de formulieren
-zijn niet door anderen getest (zie 23). Zie GITHUB-INSTELLEN.md.
+`main` is beschermd: wijzigen kan alleen via een pull request.
+Rest: Discussions staat nog uit, en de formulieren zijn niet door anderen getest (zie 23). Zie GITHUB-INSTELLEN.md.
 
 **22. Er is één beheerder en nog geen tweede controleur.** Statusstap 6 kan nu
 niemand uitvoeren.
@@ -161,3 +165,48 @@ februari 1944 beschadigd en in oktober 1944 uitgebrand. De kolom staat daarom op
 alleen op de computer van wie bouwt (`referenties/`, niet in git), met de schaal per blad
 in `tekeningen.json` en een leeswijzer, die ook niet in git staan. Wie mee wil bouwen, haalt
 ze zelf bij het archief; het issue of het dossier noemt per tekening en foto de link.
+
+## I. Het station: model en kijker
+
+Stand van 24 december 2026. De dossiers in `gebouwen/G0228_station/boom/` geven per onderdeel meer.
+
+**30. De gevel staat ongeveer 4 procent te hoog.** De scans van de bouwtekeningen zijn in de hoogte uitgerekt, en het
+model rekende in beide richtingen met dezelfde schaal. De goot van de middenbouw gaat van 13,2 naar 12,65 m; de
+metingen lopen van 12,4 tot 12,9 m. Nok, topgevel, vleugels en diepte worden eerst nagemeten. Tot die tijd staan ook
+de hoge vensters in de hal 20 tot 30 cm te hoog (beslispunt 0.1.9).
+
+**31. De lengte van het hoofdgebouw is niet zeker.** Het model is 112,9 m. De tekeningen wijzen op 113,9 m, een krant
+uit 1894 noemt 113 m en een kaart uit 1946 geeft 111,7 m. De lengte blijft voorlopig 112,9 m. Daardoor staan de spanten
+van de perronkap niet precies op de muurpijlers, terwijl foto's laten zien dat ze daar wel stonden. Een meting van het
+kadaster van rond 1894 kan het beslissen; of die bestaat, is niet bekend (beslispunt 0.1.1).
+
+**32. Een groot deel van het model is afgeleid.** `gebouw.toml` bevat 133 oordelen over betrouwbaarheid: 22 keer A,
+57 keer B en 54 keer C.
+
+**33. Van de meeste kamers is geen foto van vóór 1945 gevonden.** Dat geldt voor de restauratie, de wachtkamer 1e en
+2e klasse, het postkantoor, de dienstruimten en de woningen. Van hun inrichting is alleen iets bekend uit de tekeningen,
+kranten en jaarverslagen. Deze kamers zijn nog niet gebouwd.
+
+**34. Je kijkt op veel plekken door het gebouw heen.** Dat komt door de lege kamers van punt 33. De kijker laat
+ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten.
+
+**35. De omgeving is nog niet als geheel getoetst.** Buiten het gebouw valt niet alles samen met de luchtfoto's
+([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)). Het terrein bij het machinegebouw is te vlak
+([issue 212](https://github.com/thwhendriks/oud-nijmegen/issues/212)), en het terras van de restauratie ontbreekt
+([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)).
+
+**36. Beeldhouwwerk en ornamenten zijn deels vereenvoudigd**
+([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)).
+
+**37. De kijker toont minder dan het model.** Het model heeft geen maximum aan detail, de kijker wel. Aan de
+perronzijde zijn onder meer de consoles, de hekken en de tunnel lichter gemaakt. De telefoon krijgt een eigen, nog
+lichtere uitvoering.
+
+**38. Het licht in de kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
+stil. Onder de perronkap en in de tunnel is het te donker.
+
+**39. De kijker is niet op een echte telefoon gemeten.** Hij is alleen getest op telefoonformaat in een browser op de
+computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting.
+
+**40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
+rekentijd. Welke versie online staat, staat in `README.md`.
