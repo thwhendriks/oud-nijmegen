@@ -388,13 +388,14 @@ def binnenkozijn(B, st, l, r, z, d, kroonlijst, m, x, y, hoogte):
     """De binnenkant van de deuropening (F65729): het eiken kozijn met de kroonlijst, om de bladen van het buitenmodel heen.
 
     st: het wandvlak van de hal; l en r: de grenzen van de nis; d: de diepte van het kozijn; x en y: de as van de deur en het vlak van de
-    lichten in de gevel. De kijker toont de hal zonder het buitenmodel; daar komen de dichte bladen er hier bij. Open bladen staan
-    voorbij de haakse stand en zijn vanuit de hal niet te zien."""
+    lichten in de gevel. De kijker toont de hal zonder het buitenmodel; daar komen de dichte bladen er hier bij. Anders alleen hun ruiten: het
+    glas van de gevel is ondoorzichtig, dus het daglicht krijgt een eigen ruit aan de kant van de hal, net als bij de vensters. Open bladen
+    staan voorbij de haakse stand en zijn vanuit de hal niet te zien."""
     deur = deur_van(m, x)
     q = deurmaten(m, deur["soort"])
     hart, half = (x - st.o.x) * st.u.x, q["deur_half_m"]
     lijn = [(hart + u, v) for u, v in contour(half + q["deurblad"]["speling_m"], hoogte, q["deurblad"]["hoek_m"], z)]
-    voor, achter, top = max(d + .06, y + q["deurkozijn"]["diepte_m"][-1] + .004 - st.o.y), d - .005, z + kroonlijst - .14
+    voor, achter, top = max(d + .06, y + q["deurkozijn"]["diepte_m"][-1] + .004 - st.o.y), d - .005, z + kroonlijst - q["deurkozijn"]["binnenlijst_m"][-1][1]
     for (u0, z0), (u1, z1) in zip(lijn, lijn[1:]):
         naar = Vector(st.u) * (z1 - z0) + Vector((0, 0, 1)) * (u0 - u1)
         _richt(B, "eiken", [st.p(u0, z0, voor), st.p(u1, z1, voor), st.p(u1, z1, achter), st.p(u0, z0, achter)], naar)
@@ -403,10 +404,12 @@ def binnenkozijn(B, st, l, r, z, d, kroonlijst, m, x, y, hoogte):
             _richt(B, "eiken", [st.p(w, z, voor), st.p(*e, voor), st.p(*f, voor), st.p(w, f[1], voor)], st.n)
         _richt(B, "eiken", [st.p(w, f[1], voor), st.p(*f, voor), st.p(*g, voor), st.p(g[0], top, voor), st.p(w, top, voor)], st.n)
     _richt(B, "eiken", [st.p(*lijn[2], voor), st.p(*lijn[3], voor), st.p(lijn[3][0], top, voor), st.p(lijn[2][0], top, voor)], st.n)
-    B.sdoos(st, "lijst", l, r, top - .01, top + .08, d, voor + .005)
-    B.sdoos(st, "eiken", l, r, top + .08, top + .14, d, voor + .01)
-    if B.detail != 1:
-        return
+    profiel = [(voor + uit, z + kroonlijst - onder) for uit, onder in q["deurkozijn"]["binnenlijst_m"]]
+    for (d0, z0), (d1, z1) in zip([(d, z + kroonlijst), *profiel], profiel):
+        _richt(B, "eiken", [st.p(l, z0, d0), st.p(r, z0, d0), st.p(r, z1, d1), st.p(l, z1, d1)], Vector(st.n) * (z0 - z1) + Vector((0, 0, 1)) * (d1 - d0))
+    for (d0, z0), (d1, z1) in zip(profiel, profiel[1:]):         # de kopse kanten: in het risaliet steekt de lijst net voor de wand uit
+        for u, naar in ((l, -st.u), (r, st.u)):
+            _richt(B, "eiken", [st.p(u, z0, voor), st.p(u, z0, d0), st.p(u, z1, d1), st.p(u, z1, voor)][:3 if d1 == voor else 4], naar)
     gevel = Stelsel((x, y, 0), -st.n)
     for s, graden in zip((-1, 1), deur["stand_graden"]):
         if graden < 90:
@@ -414,4 +417,7 @@ def binnenkozijn(B, st, l, r, z, d, kroonlijst, m, x, y, hoogte):
             blad(mal.vorm("blad"), half, q, s, False, gevel.u.x * s > 0)
             stand = _stand(gevel, s, half, z, -q["deurblad"]["as_diep_m"], graden)
             for mat, punten in mal.vormen["blad"]:
-                B.vlak(BINNEN[mat], [stand @ p for p in punten])
+                if B.detail == 1:
+                    B.vlak(BINNEN[mat], [stand @ p for p in punten])
+                elif mat == "glas":
+                    B.vlak(BINNEN[mat], [stand @ (p + Vector((0, .001, 0))) for p in reversed(punten)])

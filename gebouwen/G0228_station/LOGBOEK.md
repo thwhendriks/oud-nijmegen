@@ -3090,6 +3090,24 @@ een glasvlak over de hele nis en de tegelvloer viel samen met de stenen drempel;
   ook de hal en de deuren aan het perron.
 - In de hal staat vóór de perrondeuren een ruit over de volle hoogte. Dat was al zo en hoort bij B1.1.
 
+### #198 · A1.4 Vervolg: de pleindeur vanuit de hal (Claude Code, 24-12-2026)
+
+Bij de review van #198 bleek dat de dichte pleindeur vanuit de hal op twee punten niet meer klopte met F65729.
+
+| Wat | Was | Nu | Bron | Betrouwbaarheid |
+|---|---|---|---|---|
+| Ruiten van dichte bladen, vanuit de hal | donker: het ondoorzichtige glas van de gevel | licht, met hetzelfde glas als de klok | F65729 | B |
+| Kroonlijst boven de deur | twee vlakke planken die 0,5 en 1 cm uitstaken | kap, vlakke band en twee smalle ribben, samen 0,29 m hoog | F65729 | B |
+| Uitsteek van de lijst | 1 cm | 6 cm | gekozen, binnen de nis | C |
+
+**Getoetst zonder Blender.** Het kozijn is los opgebouwd en met de camera van F65729 over de foto getekend. De vier donkere voegen in de lijst liggen
+binnen 1 cm. De ruiten van alle dichte deuren wijzen naar de hal en liggen 1 mm voor het glas van de gevel.
+
+**Wat afwijkt**
+- De bladen liggen in het model dieper in het kozijn dan op F65729 (1895). Die diepte komt van GN11218 (1935) en blijft zo.
+- Op de foto lopen drie lichte plekken over de bovenrand van de kap. Niet verklaard, dus niet gemaakt.
+- **Nog te doen:** bouwen, renderen en naast de foto leggen, ook de lichte uitvoering van de hal.
+
 ### #51 · Dakkapel met spitsdakje (Claude Code, 23-12-2026)
 
 **Gedaan.** Alle houten dakkapellen van het station komen nu uit één module, `bouwlib/dakkapel.py`, met een grote en een kleine uitvoering. De maten staan
