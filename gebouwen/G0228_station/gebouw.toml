@@ -917,7 +917,9 @@ travee_x_links_m = -44.51
 travee_x_rechts_m = -14.9
 y_voorgevel_m = 1.45
 diepte_m = 14.05
-hoogte_vloer_m = 0.75
+# 0,64 m, gelijk met de hal: keuze van de eigenaar (#214). 959-3209 (doorsnede GH) tekent de vloer van de vleugel gelijk met het perron, dat op
+# 0,60 m ligt (0.1.4). De drempels aan het plein liggen hoger en staan los van dit getal: ze zijn op de foto's gemeten. B.
+hoogte_vloer_m = 0.64
 # A5.3 · Dak. Doorsnede GH (HUA 959-3209) met de geijkte schaal van 115,7 px/m: de vleugel is daarmee 13,9 m diep
 # (plattegrond 14,05) en de goot van de middenbouw 13,2 m hoog (959-3205). Met de nominale 118 px/m komen knik en nok
 # 0,3 m lager uit. Doorsnede PR (959-3208) geeft knik 10,97 en nok 11,89 m; op GN8177 loopt de band op de knik van 11,0
@@ -1125,7 +1127,7 @@ travee_x_links_m = 18.195
 travee_x_rechts_m = 44.515
 y_voorgevel_m = 1.45
 diepte_m = 14.05
-hoogte_vloer_m = 0.75
+hoogte_vloer_m = 0.64              # als de linkervleugel. B.
 # A6.3 · Dak. Zelfde kap als de linkervleugel (doorsnede GH, HUA 959-3209); zie daar voor de toelichting. A.
 hoogte_goot_m = 7.72               # bovenrand van de goot
 hoogte_goot_achter_m = 7.5
@@ -1204,7 +1206,7 @@ x_links_m = -58.1
 x_rechts_m = -47.6
 y_voorgevel_m = 0.6
 diepte_m = 14.9
-hoogte_vloer_m = 0.75
+hoogte_vloer_m = 0.64              # als de linkervleugel. B.
 # A7.5. Lijst tussen de bouwlagen en speklagen (bovenkanten): 959-3205, 59 px/m. 959-3207 geeft dezelfde hoogten, het verschil is
 # hoogstens 0,09 m. De banden lopen om de hoek door (809779). A.
 hoogte_band_m = 6.26
@@ -1466,7 +1468,7 @@ x_links_m = 44.3
 x_rechts_m = 54.8
 y_voorgevel_m = 0.6
 diepte_m = 14.9
-hoogte_vloer_m = 0.75
+hoogte_vloer_m = 0.64              # als de linkervleugel. B.
 # A8.4. Lijst en speklagen als het zuidelijke hoekgebouw: 959-3205 en 959-3207 geven hier dezelfde hoogten, het verschil is hoogstens
 # 0,07 m. A.
 hoogte_band_m = 6.26

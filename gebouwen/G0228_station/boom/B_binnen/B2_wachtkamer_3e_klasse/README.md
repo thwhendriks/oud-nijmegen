@@ -103,6 +103,8 @@ Nog geen. De opsomming bij Foto's is een beschrijving, geen waarneming van een w
 - Code: `bouwlib/interieur.py` (functie `dozen`, de kamer "wachtkamer"; standpunt "F33162") en
   `bouwlib/interieur_inrichting.py` (functie `wachtkamer`).
 - Maten: `interieur.toml` [wachtkamer] en [buffet], met per onderdeel bron, methode en betrouwbaarheid.
+- De vloer ligt op 0,64 m boven het trottoir (`hoogte_vloer_m` van het linkerpaviljoen in `gebouw.toml`, #214; was 0,75 m). Alles wat in dit dossier
+  boven de vloer is gemeten, zakt mee. De vensters horen bij de gevel en blijven staan: ze liggen nu 0,11 m hoger boven de vloer.
 - Klopt met 959-3203 en F33162: zuilen, liggers, balklaag, drie deuren in de perrongevel, deur naar de gang,
   opening met kader, boog en venster, ronde wand met venster, vrije toonbank, lambrisering, bank.
 - Wijkt af:
