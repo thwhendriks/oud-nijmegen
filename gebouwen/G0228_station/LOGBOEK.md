@@ -58,7 +58,6 @@ is er al. Ze zijn gebruikt voor verhoudingen, niet voor de stoffering van het pl
 
 **Werktijd:** ongeveer 50 minuten. **Rekentijd:** bouwen 0,1 s, werkrender 4 s.
 
-
 ## Ronde 2: gevels, plein en tweede standpunt (Claude Fable 5.2, 19-12-2026)
 
 **Gedaan**
@@ -3091,6 +3090,60 @@ niet bouwde met #179 en #187 samen (`interieur.py` en `interieur_inrichting.py`)
 - De blinde nis in de zijwand van het risaliet heeft op 959-3209 ook een schuin gemetselde voet. In het model is die nog vlak.
 - Het zuiltje van het linker hoge venster staat ca. 0,05 m naast 959-3205; het blad is daar bij de vouw vervormd.
 
+### #198 · Pleindeuren die open kunnen, met de borden GEEN TOEGANG (Claude Code, 24-12-2026)
+
+Dossier: [A1.4](boom/A_buitenkant/A1_middenbouw/A1.4_pleindeuren.md). De zes dubbele deuren aan het plein zijn losse bladen geworden die om hun scharnieren
+draaien. De twee deuren links van het risaliet staan open zoals in 1935, met in elke opening een bord GEEN TOEGANG en op de bladen een kleiner bord.
+
+| Wat | Uitkomst | Bron | Betr. |
+|---|---|---|---|
+| Blad | 2,843 m hoog, 0,062 m dik; halve opening 0,705 m (±13,32), 0,785 m (±10,2) en 0,855 m (risaliet) | GN11218, 959-3210 | A |
+| Indeling | twee panelen onder, daarboven twee lage, twee hoge en twee korte ruiten; bovenhoeken afgeschuind | 959-3205, GN11218, F65729 | A |
+| Stand in 1935 | 112 en 104 graden, 111 en 106 graden, naar buiten | GN11218 | A |
+| Borden in de opening | wit, 0,83 x 0,385 m, lijst van latten die elkaar op de hoeken kruisen, letters 0,141 m | GN11218 | A |
+| Borden op de bladen | wit, 0,71 m breed; GEEN is gelezen, TOEGANG op de tweede regel is afgeleid | GN11218 | B / C |
+
+**Standpunt.** `GN11218` staat als camera in `gebouw.toml`, geijkt op 33 punten van de lichten, de penanten, de latei en de trap (foto van 5317 px breed). De
+middelste afwijking is 1,7 px en 20 punten vallen binnen 5 px. De rest wijkt meer af, tot 61 px: de rand van de dorpel, de derde speklaag en de treden.
+Die punten telden licht mee. Voor de deuren is de camera nagekeken met een render over de foto; voor hoogten van de trap is hij niet bruikbaar.
+
+**Tekening en foto.**
+- 959-3210 tekent de deuren naar binnen draaiend. In 1935 draaien ze naar buiten (WA37). Ze liggen daarbij 0,44 m achter het gevelvlak; het blad tekent 0,53 m.
+- De dorpel onder de lichten boven de zijdeuren ligt op de foto 0,15 tot 0,18 m lager dan op 959-3205 (WA38). Het hout van de deur is daardoor niet hoger;
+  de lichten erboven zijn langer.
+- De opening op ±10,2 is op de foto breder dan die op ±13,32. 959-3205 tekent ze bijna even breed.
+- 959-3210 tekent op −13,32 een venster. 959-3205 en GN11218 geven er een deur.
+
+**De borden.** Ze hangen er ook op een foto van 23 juli 1934. In `bronnen.md` stond dat ze bij de gebeurtenis van 1935 hoorden; dat is verbeterd (WA39).
+
+**Binnen.** De hal kreeg de binnenkant van dezelfde deuren: het kozijn met de kroonlijst staat vast, de bladen zijn die van de gevel. Achter de deuren stond nog
+een glasvlak over de hele nis en de tegelvloer viel samen met de stenen drempel; beide zijn hersteld.
+
+**Toets.**
+- Render vanaf het geijkte standpunt over GN11218: bladen, ruiten, kozijnen, lijsten en letters vallen op enkele pixels na samen. Bij het linker bord staan
+  enkele letters een paar pixels naast de foto; de borden waren niet helemaal gelijk.
+- Dichte deur op schaal onder 959-3205: regels, roeden, panelen en latei liggen op dezelfde hoogte. Plattegrond naast 959-3210.
+- Dicht en open, van buiten en van binnen: geen zichtbare kieren, en de open bladen draaien vrij langs de dagkanten. In de stralentest gaat per dichte deur één
+  straal door de naad van 3 mm boven de naald. Pasproef van het interieur geslaagd.
+- Proefbak van de webversie: elk blad en elk bord is een eigen onderdeel, samen 3.852 driehoeken (budget 5.000). De letters staan daar 2 mm voor de plaat
+  en in het volle model 1 mm; bij een halve millimeter flikkeren ze in de browser vanaf ongeveer 30 m. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Buiten de bestanden van het issue.** `bouw.py`, `interieur.py` en `interieur_uitvoer.py`, voor de aansluiting van de hal op de open deuren.
+
+**Wat nog niet klopt**
+- De achterkant van de borden is blanco; vanuit de hal zijn ze nooit gefotografeerd. Greep, schopplaat en scharnieren zijn overgenomen van het vorige blad (C).
+- Het licht op de bladen is in de webversie gebakken in de stand van 1935. Sluit de kijker ze later, dan blijft de buitenkant donker. Daar moet dan een tweede
+  textuur voor komen.
+- Van buiten zie je in de webversie door de open deuren de vereenvoudigde hal. Achterin, naast de perronvensters, laat die op twee plekken een kier van één tot
+  twee pixels zien.
+- De onderkant van de derde speklaag ligt op GN11218 op 3,75 m; het model heeft 3,82 m.
+- De stoep klopt niet met GN11218. Eerst stond hier dat de foto optreden van 0,187 tot 0,189 m geeft; dat was een kring, want de trap zat met vier gelijke
+  treden in de ijking. Opnieuw gemeten met een camera op alleen de gevel: de bovenste drie optreden zijn 0,15 tot 0,16 m en van de onderste is 0,09 m te zien,
+  samen 0,53 tot 0,57 m boven de klinkers. Het model heeft vier optreden van 0,1875 m. De hoogte van de vloer ten opzichte van de gevel is op deze foto
+  onzeker (0,64 tot 0,83 m, naar gelang de aannames). De foto steunt de vloer op 0,75 m dus niet. Vloer en stoep zijn hier niet veranderd: die keuze raakt
+  ook de hal en de deuren aan het perron.
+- In de hal staat vóór de perrondeuren een ruit over de volle hoogte. Dat was al zo en hoort bij B1.1.
+
 ### #51 · Dakkapel met spitsdakje (Claude Code, 23-12-2026)
 
 **Gedaan.** Alle houten dakkapellen van het station komen nu uit één module, `bouwlib/dakkapel.py`, met een grote en een kleine uitvoering. De maten staan
@@ -3139,15 +3192,44 @@ en met #174. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
 
 ### #52 · Nokkam met makelaars (Claude Code, 23-12-2026)
 
-- **Paal en bord:** paal van 2,9 m met een liggende trommel en een bord van 0,51 bij 0,70 m. Op het noordelijke bord staat de tekst van GN5835, met de regels
-  op de gemeten plaats. De letters zijn vlakken, geen foto.
-- **Zuiltje:** 1,6 m hoog, 0,38 m dik, met een ring op 1,17 m.
-- **Bijgestuurd:** het dossier gaf 2,7 tot 3,2 m voor de palen. De lengte van zes mensen op GN5834 en de afstand op GN5835 brengen beide foto's op 2,9 m.
-  Het bord wordt daardoor kleiner dan eerst gemeten (0,56 bij 0,78 m).
-- **Toets:** naast GN5835 en GN5834 gelegd. De noordelijke paal staat op GN5835 0,1 m naast en 0,15 m onder de paal op de foto: het model neemt het
-  midden tussen de ligging op de foto's en de afstand tot de punt van het eilandje. Afstand van de palen tot het hart van het dichtstbijzijnde spoor: 1,69 en 1,91 m.
-- **Aannames (C):** het zuidelijke bord heeft alleen een pijl, want de tekst is niet te lezen. De achterkant van de borden is leeg. De kleuren zijn een keuze.
-- **Omvang:** ca. 1.500 driehoeken.
+**Gedaan.** De kammen, de loden rand eronder en de makelaars komen uit een nieuwe module, `bouwlib/kammen.py`. De maten van GH zijn een gemiddelde over
+47 vakken van de kam; de makelaar staat daar twee keer scherp van opzij.
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Kam op middenbouw en dwarsdak | klaverbladen van losse schijfjes, 0,49 m hoog | om en om een grote en een kleine lelie, 0,34 m hoog, met een ronde uitholling ertussen | 3209 GH (1:50), F65727 |
+| Rand onder die kam | een strook lood, op het dwarsdak een blok met panelen | loden rand van 0,26 m die schuin over de nok hangt, met stijltjes, voetjes en krulgaatjes | 3209, F65727 |
+| Kam op de vleugels | dezelfde klavers, ca. 0,3 m te hoog, 0,26 m hart op hart | drielobbige klavers op gebogen poten, op de band van 10,74 tot 10,97 m, 0,50 m van groot tot groot | F65726, F88913, 3205 |
+| Makelaars | obelisk met punt, 0,22 m hoger dan GH | schacht op een kraag, met groef, krullen, klok en bol; bovenkant 20,20 m | 3209, F65727 |
+| Plaats van de makelaars | 13,28 m uit het midden | 13,23 m | 3205, 3206 |
+| Nok van het dwarsdak | 22,8 m | 23,08 m: de bovenkant van de rand. De leien houden op bij 22,83 m | 3209, HUA 809779 |
+
+**De open vraag naar het motief.** Op de middenbouw is het een lelie, op de vleugels een klaverblad. 3205 (1:100) tekent overal klavers, en op de middenbouw
+half zo veel als er staan.
+
+**Bijgestuurd naar de foto's.**
+- De steek op de vleugels is 0,50 m (F65726, 11 bladen); 3205 tekent 0,34 m.
+- De loden rand hangt schuin. Op F65727 hellen de stijltjes aan de linkerkant naar voren, onderaan ca. 0,1 m.
+- `dak_gebouwd` heeft een eigen plaats voor de makelaar gekregen: 13,74 m, gemeten op F65727. Die variant staat uit. Ligt het dak hoger, dan verdwijnt de
+  kraag erin, zoals op de foto. De bol staat in beide gevallen op 20,20 m.
+
+**Verkeerd gelezen maat hersteld.** Het dossier van A5.3 gaf de band op de knik tot 11,27 m. Dat is op GH een staande plank; op 3205 en F65726 staan daar de
+klaverbladen en eindigt de band op 10,97 m.
+
+**Aannames (C).** De dikte van het gietijzer (0,018 m), en lood voor de rand en de schacht. De bladen zijn gaaf, zoals bij de oplevering. Ca. 1930 waren er op de
+vleugels veel afgebroken (GN8177, GN8178).
+
+**Toets.** Modellijnen over GH: kam, rand en makelaar liggen op lijndikte. Op F65726 vallen band en kam op dezelfde hoogte samen; de bladen staan er in de
+lengte tot een half blad naast, want waar de rij begint is niet te meten. Op F65727, met het dak zoals uitgevoerd, vallen makelaars en vakken samen; rechts
+ligt de kam in het model 0,07 m te hoog, links 0,01 m te laag. Dat is de restfout van de fotocamera. Voor- en achterkanten zijn nagelopen, geen nieuwe
+samenvallende vlakken. Detail 0, 1 en 2 bouwen. Een makelaar heeft 1.488 driehoeken (budget 1.500). Volledig model 737.110 (na #51: 652.399), webversie
+211.246 (na #51: 211.118). Ook getoetst in een proefbouw met alle open pull requests tot en met #180. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet klopt**
+- Het issue vraagt voor het web een textuur met alfa. Zo'n textuur kent de webversie nog niet. Er staan eenvoudige bladen, ongeveer even zwaar als de oude kam.
+- De hoekgebouwen hebben geen kam. Bij de oplevering stond hij er wel (F65726, F88912), in het peiljaar niet meer (F33189, F91745, GN8177).
+- De pinakels en het spitsje op de topgevels van de vleugels zijn eenvoudiger dan op F65726 (A5.2, A6.2).
+- De bijgebouwen gebruiken nog de oude `nokkam()` uit `geo.py`.
 
 ### #29 · Lichtband tussen de hoge en de lage kap (Claude Code, 22-12-2026)
 
@@ -3634,44 +3716,23 @@ voegt er 3.679 aan toe.
 bestelgoederengebouw. De deuren liggen daar iets terug, en tussen de vloer en de dorpels zat een kier van ongeveer 10 cm. In de open doorgang van beide
 gevels lag de bakstenen drempel op precies dezelfde hoogte als de perronvloer; hij ligt nu 2 cm lager, gelijk met de vloer van het portaal erachter.
 
-**Gedaan.** De kammen, de loden rand eronder en de makelaars komen uit een nieuwe module, `bouwlib/kammen.py`. De maten van GH zijn een gemiddelde over
-47 vakken van de kam; de makelaar staat daar twee keer scherp van opzij.
+### #27 en #34 · Twee besluiten: de lamp uit de hal, geen reclamebord (Claude Code, 24-12-2026)
 
-| Onderdeel | Was | Is | Bron |
-|---|---|---|---|
-| Kam op middenbouw en dwarsdak | klaverbladen van losse schijfjes, 0,49 m hoog | om en om een grote en een kleine lelie, 0,34 m hoog, met een ronde uitholling ertussen | 3209 GH (1:50), F65727 |
-| Rand onder die kam | een strook lood, op het dwarsdak een blok met panelen | loden rand van 0,26 m die schuin over de nok hangt, met stijltjes, voetjes en krulgaatjes | 3209, F65727 |
-| Kam op de vleugels | dezelfde klavers, ca. 0,3 m te hoog, 0,26 m hart op hart | drielobbige klavers op gebogen poten, op de band van 10,74 tot 10,97 m, 0,50 m van groot tot groot | F65726, F88913, 3205 |
-| Makelaars | obelisk met punt, 0,22 m hoger dan GH | schacht op een kraag, met groef, krullen, klok en bol; bovenkant 20,20 m | 3209, F65727 |
-| Plaats van de makelaars | 13,28 m uit het midden | 13,23 m | 3205, 3206 |
-| Nok van het dwarsdak | 22,8 m | 23,08 m: de bovenkant van de rand. De leien houden op bij 22,83 m | 3209, HUA 809779 |
+De gebruiker koos op 23-12-2026 uit beelden met de mogelijkheden naast elkaar.
 
-**De open vraag naar het motief.** Op de middenbouw is het een lelie, op de vleugels een klaverblad. 3205 (1:100) tekent overal klavers, en op de middenbouw
-half zo veel als er staan.
+| Vraag | Besluit | In het model |
+|---|---|---|
+| Lampen onder de hoge kap (#27, C1.7) | dezelfde bol als in de stationshal | drie booglampen uit de code van de hal: bol met draadnet, bronzen dop en rand, stalen bus, dwarsstang met isolatoren, twee kabellussen |
+| Reclamebord van Driessen boven de trap (#34, WC6) | niet plaatsen | ongewijzigd; het bord stond niet in het model |
 
-**Bijgestuurd naar de foto's.**
-- De steek op de vleugels is 0,50 m (F65726, 11 bladen); 3205 tekent 0,34 m.
-- De loden rand hangt schuin. Op F65727 hellen de stijltjes aan de linkerkant naar voren, onderaan ca. 0,1 m.
-- `dak_gebouwd` heeft een eigen plaats voor de makelaar gekregen: 13,74 m, gemeten op F65727. Die variant staat uit. Ligt het dak hoger, dan verdwijnt de
-  kraag erin, zoals op de foto. De bol staat in beide gevallen op 20,20 m.
+**Toets.** Op HUA 154648 (1918-1923) meet de lamp in de perronhal bol 0,42 en rand 0,47 m; de lamp in de hal, gemeten op F65729 en F65730, 0,405 en
+0,47 m. Bol, net, rand en de twee lussen vallen op de foto. Boven de bus is op de foto geen dwarsstang te onderscheiden, en de bus lijkt er smaller: dat
+deel volgt de lamp in de hal (C). De lampen in de hal zelf zijn niet veranderd: voor en na zijn alle 4.756 vlakken gelijk.
 
-**Verkeerd gelezen maat hersteld.** Het dossier van A5.3 gaf de band op de knik tot 11,27 m. Dat is op GH een staande plank; op 3205 en F65726 staan daar de
-klaverbladen en eindigt de band op 10,97 m.
+**Andere bestanden.** `interieur_bogen.py`: het lamplichaam en de isolator zijn eigen functies, zodat hal en perron dezelfde code gebruiken.
+`interieur_materialen.py` en `materialen.py`: de stoffen van de lamp, ook buiten. De vlakke kap van 1944 zit niet meer als keuze in `gebouw.toml`.
 
-**Aannames (C).** De dikte van het gietijzer (0,018 m), en lood voor de rand en de schacht. De bladen zijn gaaf, zoals bij de oplevering. Ca. 1930 waren er op de
-vleugels veel afgebroken (GN8177, GN8178).
-
-**Toets.** Modellijnen over GH: kam, rand en makelaar liggen op lijndikte. Op F65726 vallen band en kam op dezelfde hoogte samen; de bladen staan er in de
-lengte tot een half blad naast, want waar de rij begint is niet te meten. Op F65727, met het dak zoals uitgevoerd, vallen makelaars en vakken samen; rechts
-ligt de kam in het model 0,07 m te hoog, links 0,01 m te laag. Dat is de restfout van de fotocamera. Voor- en achterkanten zijn nagelopen, geen nieuwe
-samenvallende vlakken. Detail 0, 1 en 2 bouwen. Een makelaar heeft 1.488 driehoeken (budget 1.500). Volledig model 737.110 (na #51: 652.399), webversie
-211.246 (na #51: 211.118). Ook getoetst in een proefbouw met alle open pull requests tot en met #180. Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
-
-**Wat nog niet klopt**
-- Het issue vraagt voor het web een textuur met alfa. Zo'n textuur kent de webversie nog niet. Er staan eenvoudige bladen, ongeveer even zwaar als de oude kam.
-- De hoekgebouwen hebben geen kam. Bij de oplevering stond hij er wel (F65726, F88912), in het peiljaar niet meer (F33189, F91745, GN8177).
-- De pinakels en het spitsje op de topgevels van de vleugels zijn eenvoudiger dan op F65726 (A5.2, A6.2).
-- De bijgebouwen gebruiken nog de oude `nokkam()` uit `geo.py`.
+**Grootte.** Een lamp telt 3.010 driehoeken (was 1.600), als één gedeelde vorm; in het webmodel 120.
 
 ### #53 · Aanvulling: fries onder het dakhuis en de perronkant van de hoekgebouwen (Claude Code, 23-12-2026)
 
@@ -3740,3 +3801,87 @@ uit de vorige ronde ongeveer 3.800 erbij (opgeteld, niet gebakken), budget 4.000
 - Geen foto of document bewijst dat dit het bord was. Op de drie foto's is geen donkere tekst te vinden.
 - De kleuren zijn die van Winkel. Op foto's van 1933 en 1934 is het bord in Nijmegen donker.
 - Op F65726 en F45951 lijkt het drielicht eerder een venster met glas in lood dan metselwerk. Niet aangepast.
+
+### #27, #63 en #64 · De hoeken van de perronhal dicht (Claude Code, 24-12-2026)
+
+In beide hoeken van de perronhal stond tussen de perrongevel en de kopgevel van het bijgebouw een kier open, 0,2 m breed en van ruim 1 m
+hoogte tot de kap (gevonden bij het nakijken van #188). Vanaf F45949 zag je er daglicht door.
+
+**Welke muur loopt door.** De plattegronden 959-3203, 3213 en 3214 tekenen de kopgevel van het bijgebouw en de eindgevel van het hoekgebouw als
+één muur. De perrongevel stopt ertegen. De voorgevels van 3213 en 3214 tekenen diezelfde muur in doorsnede.
+
+| Onderdeel | Was | Nu | Bron |
+|---|---|---|---|
+| Kopgevel van beide bijgebouwen | hield op bij de zaal, Y 15,71 | loopt door tot de lisenen van de perrongevel, Y 15,50 | 3203, 3213, 3214 |
+| Pinakel boven de perronkap | hield op bij Y 15,71, met 0,45 m lucht tot het hoekgebouw | loopt door tot het veld van het hoekgebouw, Y 15,26, vlak met de eindgevel | noordgevel 3214, zuidgevel en voorgevel 3213 |
+| Laatste liseen van de eindgevels, onder de kap | hield op bij de perrongevel | loopt aan het plein door tot de hoekliseen van het bijgebouw | 3203 |
+| Fries van de perrongevel | kopvlak precies in het vlak van de eindgevel: een zwarte streep van 0,1 bij 0,7 m onder de goot | geen kopvlak | - |
+
+**Toets.** Doorsnede van het model op 2,6 m over 959-3203: de hoek is aan beide kanten gesloten. Render naast F45949 vanaf dezelfde camera: geen kier.
+Stralen langs beide hoeken en 80.000 schuine stralen uit de hal: geen enkele gaat er nog doorheen (was een kwart tot een derde van de stralen die de hoek raken).
+
+**Wat nog afwijkt**
+- De hoekpenant aan het plein is 0,78 m (noord) en 0,87 m (zuid) breed. F45949 geeft 0,65 m, de bladen 0,56 tot 0,71 m.
+- Dat komt doordat de bijgebouwen in het model ongeveer 0,15 m verder naar achteren staan dan op 959-3203. In de lengte staan ze ongeveer 0,35 m
+  (noord) en 0,55 m (zuid) verder van het hoofdgebouw dan op dat blad. Ze zijn niet verschoven: dat raakt ook de kap en hoort bij D1 en D2.
+
+### #192 · F9 Per ornament de scherpste bron (Claude Code, 24-12-2026)
+
+**Gedaan**
+- Alle gebeeldhouwde motieven in de hal, de wachtkamer 3e klasse en aan de gevels op een rij gezet in
+  [F9](boom/F_terugkerend/F9_ornamenten.md), met per motief de scherpste uitsnede en de andere aanzichten.
+- De plek van elk kapiteel en elke sluitsteen is met de gepaste camera's op alle foto's geprojecteerd. Zo kwamen er scherpere plekken boven dan die
+  in het dossier stonden: het kapiteel van de grote zuil is op F65730 ruim anderhalf keer zo groot als op F65731.
+- Nieuwe bron: HUA 152772 (ca. 1945), 155204 en 155205, de gevel na de brand.
+- Het model is niet gewijzigd.
+
+**Gevonden**
+- De zuiltjes onder de luifel zijn van natuursteen; het model maakt ze van hout.
+- De vier sluitstenen van de middenbogen verschillen: bladwerk aan de noordelijke rij, een leeuw en een kop aan de zuidelijke.
+- De kapitelen van de gaanderij en de kapiteeltjes onder de ribben zijn maskers met een open muil.
+- De kraagstenen van het boogjesfries aan het plein zijn kopjes.
+- F65733 kijkt vanaf het perron naar het plein, in de noordelijke zijbeuk. Tot nu toe is hij gelezen als zuidelijke zijbeuk, vanaf het plein. Bij het
+  passen van de camera op beide kanten was de restfout gelijk (mediaan 6 px op 1578 px breed), want de hal is bijna draaisymmetrisch. De
+  onderdelen die per kant verschillen beslisten: sluitsteen, vensterdorpel, doorgang en muur.
+
+**Wat nog niet klopt**
+- De doorgang op de gaanderij aan het plein en de lagere schildrib berusten op de verkeerde kant van F65733. Dat hoort bij B1.3 en B1.4.
+- Voor de zuidelijke sluitsteen aan de noordkant en het kapiteel in de wachtkamer is er geen scherpe bron.
+
+**Volgende stap:** de gebruiker kiest in #192 welke ornamenten opnieuw gemaakt worden; elk krijgt een eigen issue.
+
+### #196 · A5.4 Kapsalon in de linkervleugel (Claude Code, 24-12-2026)
+
+In de laatste twee assen van de linkervleugel zat sinds 1926 een kapper. De buitenkant staat er nu: `bouwlib/kapsalon.py`, met de maten in
+`[bouwdeel.kapsalon]`. Dossier: [A5.4](boom/A_buitenkant/A5_linkervleugel/A5.4_kapsalon.md).
+
+| Onderdeel | Was | Is | Bron |
+|---|---|---|---|
+| Venster as 8 | als de andere vensters | ruiten 1,50 m breed, lichte tussenregel, vitrage boven en onder, witte letters COIF en FEUR | GN8178 |
+| Tussen as 8 en 9 | leeg | gestreepte kapperspaal met bol, aan twee beugels | GN8178, GN8177 |
+| Zonnescherm | los scherm op as 8 | platte kast over beide assen, met één breed scherm en COIFFEUR erop; opgetrokken (keuze van de gebruiker op 24-12-2026, voor nu), te openen met `stand` | kast GN8178 en GN285, scherm F33007 en F33035 |
+| Deur as 9 | naar 959-3205 | bredere ruiten, ronde bovenhoeken, vitrage in de buitenste ruiten en het bovenlicht | GN8178, GN8177 |
+| Stoep | treden van 0,15 m, de onderste 0,06 m boven het plein | vier treden met een neus op 0,72 / 0,56 / 0,40 / 0,24 m | GN8178; 959-3205 bevestigt de vorm |
+
+**Tekening en foto.** De verbouwing is van na 959-3205, dus de foto gaat hier voor. De indeling van de deurbladen is op beide gelijk en komt van het blad.
+
+**Standpunt GN8178.** Nieuw in `gebouw.toml`, met 23 punten en 6 speklaagranden. Rest 4 px op 3993 px, mediaan 2 px (0,03 m). Dat lukt alleen met
+`hoogteschaal` 0,949: op deze foto is de voorgevel ca. 5% lager ten opzichte van zijn breedte dan in het model. Los daarvan kwam uit GN8177 0,960 en uit
+F33007 0,967. Aan de tekening ligt het niet: op 959-3205 liggen de speklagen van de linkervleugel op 59,8 px per meter, tegen 59 in de breedte. De
+oorzaak is niet gevonden. De hoogten van de kapsalon hangen daarom aan de speklagen en de dorpel.
+
+**Uitval van het scherm: eerst fout, nu 1,4 m.** Uit F33007 alleen kwam 0,9 m; een smaller doek dichter bij de muur geeft daar hetzelfde beeld. Met
+F33035 erbij, dat van de andere kant kijkt, past alleen ca. 1,4 m.
+
+**Toets.** Modellijnen over GN8178 (scherm opgetrokken) en F33007 (scherm open), en een aanzicht op schaal naast 959-3205. Volledige bouw op
+detail 0, 1 en 2 zonder fouten. Renderversie van de linkervleugel: 7.400 driehoeken erbij. Webversie: 726 erbij, budget 1.500; de twee nieuwe
+materialen krijgen in de three.js-uitvoer geen eigen textuur (`zonder_tegel`). Het webmodel in `voorbeeld/` is niet opnieuw gebakken.
+
+**Wat nog niet vaststaat**
+- Afstand van de paal tot de muur en de beugels (C): ook GN8177 geeft geen uitsluitsel.
+- Kleuren van de paal, het scherm en de letters (C): alle foto's zijn zwart-wit.
+- Naden in het doek (C): zes banen, niet op een foto te zien.
+
+**Gezien, niet gewijzigd**
+- De losse schermen van as 5 tot en met 7 hangen op F33007 en F33035 ca. 2 m naar beneden; in het model 1,1 m. Op F33035 hangt ook een open scherm bij as 1.
+- Dossier A5.1 noemt nog een scherm op as 8 en vijf treden voor de deur.

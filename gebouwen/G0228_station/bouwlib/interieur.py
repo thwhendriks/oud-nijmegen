@@ -219,6 +219,11 @@ def dozen(B, schil, p):
                     nissen = p.data["wandpijlers"]
                     nissen = {**nissen, **nissen["perron" if achter else "risaliet" if deel == r else "plein"]}
                     st = geo.Stelsel(st.p(0, 0, nissen["vlak_m"]), st.n)
+                    if not achter:
+                        # De pleindeuren horen bij de gevel: het vlak van de lichten daar, en het einde van de stenen drempel.
+                        q = p.m["onder_luifel"]
+                        nissen["lichtvlak_y_m"] = p.r["dagkant_m"][-1][1]-p.r["voorsprong_m"] if deel == r else q["dagkant_m"]["deur"][-1][1]
+                        nissen["drempel_m"] = nissen["lichtvlak_y_m"]+q["deurkozijn"]["diepte_m"][-1]-st.o.y
                     dikte += nissen["vlak_m"]
                 gaten = wand(B, schil, deel, st, lengte, z, hoog, dikte, achter, nissen)
                 p.gaten[naam, k] = gaten

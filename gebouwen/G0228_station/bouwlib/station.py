@@ -6,7 +6,7 @@ als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 import math
 from mathutils import Vector
 
-from . import fries, hoekgevel, kammen, middenbouw_dak, noordgevel, penanten, perronborden, perrongevel, sierankers, vensters
+from . import fries, hoekgevel, kammen, kapsalon, middenbouw_dak, noordgevel, penanten, perronborden, perrongevel, sierankers, vensters
 from .pleinluifel import luifel
 from .pleinramen import halfvenster, onderopening, tweelicht
 from .dakkapel import HOUT, dakkapelletje
@@ -342,7 +342,7 @@ def middenbouw(B, D):
                 continue
             q = m["onder_luifel"]
             stappen, zg_, pijl = q["dagkant_m"][soort], q["geboorte_m"], q["boog_m"][soort]
-            z0 = vl if soort == "deur" else q["venster"]["rollaag_m"][-1][0]
+            z0 = vl if soort != "raam" else q["venster"]["rollaag_m"][-1][0]
             o.append(dict(u=a, b=2 * stappen[0][0], z0=z0, z1=zg_, boog=pijl, soort="blind", vulling="weg", dagkant="weg", sier=False))
             onderopening(B, st, a, soort, aantal, q, stappen, zg_, pijl, banden[1:], vl, m["deur_hoogte_m"])
         return o
@@ -507,9 +507,9 @@ def vleugel(B, w, naam, vormen):
     voetband = [(m["voetband_m"][0], m["voetband_m"][1] - m["voetband_m"][0], 0.025, "natuursteen")]
     patroon = dict(zip(assen, w["boogvelden"]))
     ops = []
-    for a, s in zip(assen, soort):
+    for k, (a, s) in enumerate(zip(assen, soort), 1):
         if s in ("raam", "deur"):
-            ops.append(vensters.opening(a, typen["deur" if s == "deur" else "begane_grond"], boogveld=patroon[a]))
+            ops.append(vensters.opening(a, kapsalon.maten(w, k, typen["deur" if s == "deur" else "begane_grond"]), boogveld=patroon[a]))
         if s == "raam":
             ops.append(hoekgevel.kelderlicht(a, m["kelderlicht"]))
     xg = w.get("gevel_x_links_m", x0)       # links van dit punt staat de zuidtoren voor de vleugel
@@ -579,6 +579,7 @@ def vleugel(B, w, naam, vormen):
         for k in z.get("assen", []):
             vlak_ = sg if k - 1 == gi else veld
             vensters.markies(B, vlak_, assen[k - 1], typen["begane_grond"]["profiel_m"][1][0] - 0.01, z, z["stand"])
+    kapsalon.bouw(B, st, veld, w)
 
 
 def dakraam(B, o, n, helling, maat):

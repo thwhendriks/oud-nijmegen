@@ -103,11 +103,13 @@ raam_boog_m = 0.9
 # Begane grond onder de luifel: [as, soort, aantal lichten]. Links twee deuren en een venster, rechts venster, deur, venster. Assen uit
 # 959-3210 (-10,20 / -7,12 en midden tussen de penanten), 959-3205 (-13,33 / -10,08 / -7,0 / 7,06 / 10,20 / 13,34) en 959-3211. Lichten uit
 # 959-3205, F33161 en GN11218. De uitvoering staat onder onder_luifel. A.
-begane_grond_voor = [[-13.32, "deur", 2], [-10.2, "deur", 3], [-7.13, "raam", 2], [7.13, "raam", 2], [10.2, "deur", 3], [13.32, "raam", 2]]
-# Van de vloer tot de onderkant van de latei: 959-3205 geeft 3,62 m boven het trottoir, GN11218 3,60-3,66 (gemeten aan de rijen glas in lood). A.
-deur_hoogte_m = 2.87
+begane_grond_voor = [[-13.32, "deur", 2], [-10.2, "deur_breed", 3], [-7.13, "raam", 2], [7.13, "raam", 2], [10.2, "deur_breed", 3], [13.32, "raam", 2]]
+# Van de vloer tot de onderkant van de latei: 959-3205 geeft 3,62 m boven het trottoir. GN11218 geeft 3,57-3,60, maar
+# die camera is mede op de trap geijkt en telt voor hoogten dus niet als eigen bewijs. A.
+deur_hoogte_m = 2.85
 # Bordessen (959-3210, 118 px/m): vloer tot y -4,37 tussen de plinten van de buitenste penanten, daarna
-# vier optreden van 0,1875 m met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A.
+# vier optreden van 0,1875 m met 0,36 m aantrede en ronde hoeken; op GN11218 en 959-3205 ook vier. A. De hoogte van de optreden is B: GN11218 geeft
+# 0,15-0,16 m voor de bovenste drie en 0,09 m zichtbaar voor de onderste (logboek #198).
 # Voor elke zij-ingang een eigen bordes. De bordessen zijn volgens de kranten pas in 1895 gemaakt;
 # ze staan al op de plattegrond.
 stoep_diepte_m = 4.37
@@ -246,11 +248,13 @@ betrouwbaarheid = "A"
 # op -10,2 en 10,2, twee lichten in de andere vier. 959-3205 tekent ze tot de luifel, die op de tekening de bovenkant bedekt.
 [bouwdeel.onder_luifel]
 # Halve breedte van glas tot glas, gelijk aan de deuropening van 959-3210 (118 px/m) en binnen 0,03 m aan 959-3205. A.
-half_m = { risaliet = 0.855, deur = 0.77, raam = 0.74 }
+# De ingangen op -13,32 en -10,2 zijn niet even breed: GN11218 geeft 0,745 en 0,82, en F65729 van binnen hetzelfde verschil. 959-3210 en
+# 959-3205 tekenen beide op 0,77. De ingang op 10,2 is gelijk gehouden aan die op -10,2 (gespiegeld getekend). A links, B rechts.
+half_m = { risaliet = 0.855, deur = 0.745, deur_breed = 0.82, raam = 0.74 }
 # Getrapte dagkant van de zijopeningen: de stappen van het risaliet (959-3210, GN11218). Breedten B.
-dagkant_m = { deur = [[1.165, 0.11], [1.035, 0.18], [0.925, 0.26], [0.845, 0.33]], raam = [[1.135, 0.11], [1.005, 0.18], [0.895, 0.26], [0.815, 0.33]] }
+dagkant_m = { deur = [[1.165, 0.11], [1.035, 0.18], [0.925, 0.26], [0.845, 0.33]], deur_breed = [[1.229, 0.11], [1.099, 0.18], [0.989, 0.26], [0.909, 0.33]], raam = [[1.135, 0.11], [1.005, 0.18], [0.895, 0.26], [0.815, 0.33]] }
 geboorte_m = 5.74
-boog_m = { deur = 0.45, raam = 0.44 }       # met dezelfde straal als bij het risaliet. B.
+boog_m = { deur = 0.45, deur_breed = 0.475, raam = 0.44 }       # met dezelfde straal als bij het risaliet. B.
 # Kruin en pijl van het glas per licht: het enkele paar, de zijlichten en het midden van drie. F33161 van binnen, met een camera op de
 # banden van het risaliet (rest 1,2 px), geeft 5,71-5,74 / 5,64-5,68 / 5,88-5,94; F65729 op 10,2 geeft 5,56 / 5,76, maar onder een scherpe hoek.
 # 959-3206 tekent aan het perron 5,77 en 6,02 en is daar 0,04 tot 0,10 m lager gebouwd. B.
@@ -267,10 +271,118 @@ roeden_m = [4.01, 0.1933]                   # als aan het perron: eerste rij van
 # De lichte dorpel loopt schuin van het glas naar de voorrand: hoogte aan het glas, bij de stijl en aan de voorrand, en hoe ver die uitsteekt.
 # 4,02 is de bovenkant van de speklaag (959-3205); de voorrand 3,82-3,87 op 959-3205; de uitsteek uit GN11218. B.
 dorpel_m = [4.02, 3.915, 3.84, 0.07]
-deur_diep_m = 0.22                          # van de stijlen tot de achterkant van de deur: 959-3210 geeft 0,20-0,26. B.
 # Het venster gaat onder de dorpel door tot de borstwering: onderkant van de dorpel, onderkant van het glas, en de schuine rollaag van
 # [hoogte, afstand tot de stijlen] af. 959-3205. A; de treden B.
 venster = { dorpel_onder_m = 3.735, onder_m = 1.745, rollaag_m = [[1.745, -0.1], [1.7, 0.0], [1.665, 0.07], [1.61, 0.15], [1.56, 0.22], [1.5, 0.39]], blok_m = [0.16, 1.68] }
+
+# A1.4. De dubbele deuren. Alles gemeten op GN11218 (standpunt GN11218, middelste afwijking 1,7 pixel) en gecontroleerd
+# aan 959-3205 (aanzicht), 959-3210 (doorsnede op ooghoogte) en F65729 (van binnen). Diepten vanaf het vlak van de lichten naar binnen.
+#
+# De bladen draaien in 1935 naar buiten en liggen dicht 0,1 m verder naar voren dan op 959-3210, dat ze naar binnen laat draaien. A.
+[bouwdeel.onder_luifel.deurblad]
+dik_m = 0.062                               # dikte van het blad: de kopse kant is op beide deuren te zien. A.
+hoogte_m = 2.843                            # boven de vloer. A.
+speling_m = 0.003                           # tussen blad en omlijsting, en de helft van de naad. C.
+as_diep_m = 0.104                           # het hart van de scharnieren. B.
+scharnier_uit_m = 0.008                     # zo ver ligt het voor de buitenkant van het blad. B.
+hoek_m = [0.155, 0.2]                       # afgeschuinde bovenhoek aan de scharnierkant: breedte en hoogte (959-3205 0,135 x 0,19). A.
+ruithoek_m = [0.1, 0.131]                   # dezelfde schuinte in de bovenste ruit. A.
+scharnierstijl_m = 0.115                    # A.
+middenstijl_m = 0.046                       # A.
+# De regels van onder naar boven, [onder, boven] boven de vloer: twee panelen, een lage ruit, een hoge ruit en een bovenruit. De bovenste
+# roede uit GN11218; wat daar achter de mensen staat uit 959-3205 en F65729. A.
+regels_m = [[0.01, 0.25], [0.75, 0.9], [1.17, 1.25], [2.34, 2.395]]
+boven_m = 2.72                              # onderkant van de bovenregel. A.
+naald_m = [0.042, 0.022, 0.03]              # de lat over de naad: breedte, dikte en hoe ver hij over de rand steekt. B.
+scharnieren_m = [0.38, 1.49, 2.4]           # onderkant van de drie scharnieren. C.
+
+# De lichte stenen omlijsting en het houten kozijn erachter: diepte van het voorvlak, van de achterkant van de steen en van die van het hout.
+[bouwdeel.onder_luifel.deurkozijn]
+diepte_m = [0.094, 0.175, 0.265]            # voorvlak gelijk op 959-3210 en GN11218. A; het hout B.
+kozijn_voor_m = 0.01                        # het hout springt iets voor de steen. B.
+lijst_dik_m = 0.028                         # de lip onder de dorpel van de lichten. A.
+
+# Wat per soort opening afwijkt. deur_half_m: van het midden tot de scharnieren. De dorpel boven de zijdeuren ligt op GN11218 0,15 tot 0,18 m
+# lager dan op 959-3205 en boven het venster op -7,13; F65729 bevestigt het van binnen (het glas begint op 3,92). De voet van de stijlen op
+# 3,80-3,81, vier keer gemeten. A.
+[bouwdeel.onder_luifel.soort.risaliet]
+deur_half_m = 0.855                         # 959-3210. A.
+vrije_stijl_m = 0.115                       # als de scharnierstijl. C.
+[bouwdeel.onder_luifel.soort.deur]
+deur_half_m = 0.705
+vrije_stijl_m = 0.132
+dorpel_m = [3.83, 3.805, 3.66, 0.07]
+dorpel_hol = true
+roeden_m = [3.925, 0.187]
+onderregel_m = 0.075                        # brede onderregel van het raam; het glas in lood begint op 3,905
+voet_m = [0.072, 0.11]
+[bouwdeel.onder_luifel.soort.deur_breed]
+deur_half_m = 0.785
+vrije_stijl_m = 0.092
+dorpel_m = [3.87, 3.805, 3.66, 0.07]
+dorpel_hol = true
+roeden_m = [3.925, 0.187]
+voet_m = [0.0, 0.17]                        # hier loopt de spitse voet door tot op de dorpel
+
+# De deuren van links naar rechts, gezien vanaf het plein. stand_graden: linker en rechter blad, 0 is dicht en 90 haaks op de gevel naar
+# buiten. De twee linker deuren staan open zoals op GN11218 (112,0 / 104,2 en 111,2 / 106,0, op 1 tot 2 graden); de andere zijn dicht. borden:
+# het bord GEEN TOEGANG in de opening en de kleine witte borden op de bladen.
+[[bouwdeel.onder_luifel.deur]]
+naam = "links_1"
+x_m = -13.32
+soort = "deur"
+stand_graden = [112.0, 104.2]
+borden = true
+[[bouwdeel.onder_luifel.deur]]
+naam = "links_2"
+x_m = -10.2
+soort = "deur_breed"
+stand_graden = [111.2, 106.0]
+borden = true
+[[bouwdeel.onder_luifel.deur]]
+naam = "midden_1"
+x_m = -3.3
+soort = "risaliet"
+stand_graden = [0, 0]
+[[bouwdeel.onder_luifel.deur]]
+naam = "midden_2"
+x_m = 0.0
+soort = "risaliet"
+stand_graden = [0, 0]
+[[bouwdeel.onder_luifel.deur]]
+naam = "midden_3"
+x_m = 3.3
+soort = "risaliet"
+stand_graden = [0, 0]
+[[bouwdeel.onder_luifel.deur]]
+naam = "rechts_1"
+x_m = 10.2
+soort = "deur_breed"
+stand_graden = [0, 0]
+
+# Het bord GEEN TOEGANG (GN11218, 1935): een witte plaat in een lijst van geribde latten, aan twee haken onder het kozijn. Twee gelijke borden,
+# de maten verschillen onderling 0,01 m. A.
+[bouwdeel.onder_luifel.bord]
+tekst = "GEEN TOEGANG"
+wit_m = [0.83, 0.385]
+lat_m = 0.07
+steekt_m = 0.05                             # zo ver steken de latten op de hoeken over elkaar heen
+letter_op_m = 0.003                         # zo ver staat de regel boven het midden
+onder_latei_m = 0.18                        # van de onderkant van de latei tot de witte plaat
+diepte_m = 0.21                             # achter het vlak van de lichten: onder het houten kozijn. B.
+haken_m = 0.325                             # uit het midden
+letter_m = 0.141
+# Het kleine witte bord op de binnenkant van elk open blad. Bovenkant, breedte en het woord GEEN zijn te meten (B). Van de tweede regel zijn
+# alleen een A en een poot van de letter erna te zien: TOEGANG is afgeleid van de grote borden, net als de hoogte van het bord (C).
+[bouwdeel.onder_luifel.bladbord]
+tekst = ["GEEN", "TOEGANG"]
+breed_m = 0.71
+boven_m = 1.734                             # boven de vloer
+hoogte_m = 0.385
+marge_m = 0.037
+letter_m = 0.14
+letter_breed = [0.54, 0.45]                 # breedte van een letter tegenover de hoogte, per regel
+regel_m = 0.03
 
 [[bouwdeel]]
 naam = "middenrisaliet"
@@ -859,8 +971,8 @@ dakkapellen_perron_x_m = [-39.4, -23.05]
 dakkapel = { onder_m = 8.45, onder_perron_m = 8.27, hoog_m = 1.05, lijf_m = 0.66, dakje_m = 0.93, raam_m = [0.4, 0.74], as_m = 0.06 }
 # Ontluchtingspijpen: x, y, onder, boven, straal en straal van het kapje. Gekruist uit GN8177 en HUA 809779. B.
 dakpijpen = [[-19.95, 7.45, 11.5, 13.1, 0.055], [-19.08, 7.5, 11.5, 12.4, 0.1, 0.16]]
-# Open markiezen op F33007 en F33035 (jaren dertig). Plaats B, maten C.
-zonneschermen = { assen = [5, 6, 7, 8], stand = "open", boven_m = 5.5, hoog_m = 0.95, uit_m = 0.85, op_m = 0.5, rand_m = 0.18 }
+# Open markiezen op F33007 en F33035 (jaren dertig). Plaats B, maten C. As 8 en 9 hebben samen één breed scherm: [bouwdeel.kapsalon].
+zonneschermen = { assen = [5, 6, 7], stand = "open", boven_m = 5.5, hoog_m = 0.95, uit_m = 0.85, op_m = 0.5, rand_m = 0.18 }
 risaliet_voorsprong_m = 0.25       # voor de velden: 959-3203, in twee stappen van 0,12 en 0,13 m. A.
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3209", "HUAbeeldbank-809779", "GN8177", "F33007"]
 methode = """
@@ -896,6 +1008,83 @@ plint = { uitsteek_m = 0.07, hoogte_m = 1.17, schouder_m = 1.33 }
 waterslag_m = [0.93, 1.12, 0.05]
 lijst_m = [6.7, 6.92, 0.08]
 kelderlicht = { breedte_m = 0.42, dorpel_m = 0.17, geboorte_m = 0.61, boog_m = 0.115, lichten = 1, stijl_m = 0.02, ruit_m = 0.11, van = "gietijzer", ring_m = 0.145 }
+
+# A5.4. De kapsalon van de verbouwing in 1926, achter as 8 (venster) en as 9 (deur). De tekening uit 1892 heeft hier een gewoon venster en
+# een deur; de foto gaat dus voor. x-maten in het stelsel van het gebouw, u-maten uit het hart van de as, z idem (dorpel 0,75).
+# De maten zijn op GN8178 (1940) gelezen met de camera van [[standpunt]] GN8178, op 0,02 m, en hangen in de hoogte aan de speklagen en
+# de dorpel.
+[bouwdeel.kapsalon]
+bron = "GN8178, GN8177, F33007, F33035, GN285; HUA 959-3205"
+betrouwbaarheid = "B"
+assen = [8, 9]
+# Kleuren: alle foto's zijn zwart-wit. Vitrage zo licht als het kozijn op GN8178 (B); de donkere streep van de paal is rood (C).
+kleuren = { vitrage = [0.50, 0.48, 0.42], rood = [0.33, 0.025, 0.02] }
+
+# Wat op de foto anders is dan op 959-3205; de rest van de maten komt uit [venstertype.*].
+[bouwdeel.kapsalon.openingen]
+# As 8: de ruiten lopen tot aan het kozijn (1,50 m breed; de vensters van de rechtervleugel 1,39 m op dezelfde foto). A.
+as_8 = { glas_m = 0.75, stijl_m = 0.08, ruiten_m = [[1.78, 3.93], [4.02, 5.33]] }
+# As 9: bredere ruiten in deur en bovenlicht dan op de tekening. De stoep tekent [bouwdeel.kapsalon.stoep]. A.
+as_9 = { glas_m = 0.72, deur = { bovenlicht_m = [4.06, 5.34], vak_m = [0.18, 0.7], treden = 1 } }
+
+# Vitrage in de bovenruiten en onder in de benedenruiten, een lichte tussenregel, en witte letters op de donkere ruit. A; de plooi C.
+[bouwdeel.kapsalon.raam]
+regel_m = [3.93, 4.02]
+vitrage_top_m = 2.67
+plooi_m = 0.075
+tekst = ["COIF", "FEUR"]
+letters_m = [2.8, 3.055]
+letters_u_m = [[-0.54, -0.065], [0.06, 0.62]]
+streek_m = 0.05
+letter_rond = 0.36
+
+# Vitrage in het bovenlicht en in de buitenste ruiten van de deur; de opening heeft ronde bovenhoeken (GN8178, GN8177). A, de straal B.
+[bouwdeel.kapsalon.deur]
+vitrage_m = [1.62, 2.63]
+plooi_m = 0.06
+hoek_m = 0.14
+
+# Vier treden. Bovenkanten: GN8178 0,72 / 0,56 / 0,40 / 0,24 m; 959-3205 0,69 / 0,52 / 0,34 / 0,19 m, met dezelfde neus van 0,08 m en
+# een smallere onderbouw. De foto gaat voor. A; de overstek B.
+[bouwdeel.kapsalon.stoep]
+treden_m = [0.72, 0.56, 0.4, 0.24]
+half_m = 0.88
+aantrede_m = 0.26
+plaat_m = 0.09
+neus_m = 0.05
+zijkant_m = 0.07
+
+# Kapperspaal voor de liseen tussen as 8 en 9. bol_m = [hart, straal]; stukken_m = [kleur, onder, boven, straal]; strepen_m = [onder, boven,
+# straal, spoed]. Hoogten, dikten en spoed A (GN8178 en GN8177), de afstand tot de muur en de beugels C.
+[bouwdeel.kapsalon.paal]
+x_m = -18.38
+voor_m = 0.2
+bol_m = [3.6, 0.075]
+stukken_m = [["donker", 3.36, 3.54, 0.034], ["wit", 3.08, 3.36, 0.043], ["donker", 3.02, 3.08, 0.05], ["wit", 2.96, 3.02, 0.055], ["donker", 2.81, 2.96, 0.05], ["donker", 1.46, 1.67, 0.05]]
+strepen_m = [1.67, 2.81, 0.053, 0.31]
+beugels_m = [2.885, 1.565]
+
+# Eén scherm over beide assen, uit een platte kast op de lisenen onder de boogvelden. De kast: GN8178 en GN285, A. Het doek: F33007 en
+# F33035 samen (van rechts en van links), op 0,1 m, B. banen en zak_m (doorzakken tussen de naden): C. stand: "open" (F33007, F33035) of "op" (GN8178, GN285).
+# De gebruiker koos op 24-12-2026 voor opgetrokken, voor nu.
+[bouwdeel.kapsalon.scherm]
+stand = "op"
+kast_u_m = [-21.14, -15.87]
+kast_z_m = [5.45, 5.55]
+kast_uit_m = 0.14
+lijst_m = 0.05
+doek_u_m = [-20.92, -16.1]
+uit_m = 1.4
+knik_m = 3.62
+zoom_m = 3.0
+arm_m = 3.3
+banen = 6
+zak_m = 0.009
+tekst = "COIFFEUR"
+letters_m = [3.17, 3.6]
+letters_u_m = [-20.85, -16.42]
+streek_m = 0.07
+letter_rond = 0.2
 
 [[bouwdeel]]
 naam = "rechtervleugel"
@@ -1059,7 +1248,8 @@ schoorstenen = [
 # De hoeklisenen beginnen bij het veld van de andere gevel: zo heeft de hoek de inkeping van 959-3203. B.
 # De plint is metselwerk onder een lichte waterslag, met lichte schouderblokken op de lisenen: F33189 (1935) geeft plint en baksteen
 # dezelfde grijswaarde, F65726 toont bij de rechtervleugel de lagen. B.
-eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [4.87, 5.42, 0.13, 11.05], [9.53, 10.07, 0.13, 11.05], [14.07, 14.9, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [9.03], dik_m = 0.15, hart_m = 0.13, bak_breedte_m = 0.43, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
+# De laatste liseen loopt onder de perronkap 0,21 m voorbij de perrongevel (14,9), tot de hoekliseen van het douanegebouw op Y 15,71 (959-3203). A.
+eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [4.87, 5.42, 0.13, 11.05], [9.53, 10.07, 0.13, 11.05], [14.07, 15.11, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [9.03], dik_m = 0.15, hart_m = 0.13, bak_breedte_m = 0.43, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3208", "HUAbeeldbank-809779", "F33007"]
 methode = """
 Afgeleid uit de schaal. Omtrek uit de plattegrond: 10,5 m breed, 14,9 m diep, 0,85 m voor de vleugel.
@@ -1312,7 +1502,8 @@ schoorstenen = [
   { x_m = 49.45, y_m = 10.7, voet_m = 17.3, stam_van = "natuursteen", stam_m = [0.94, 1.03], schacht_m = [0.84, 0.93], kanalen = [2, 2], kraag_m = [17.97, 17.97], punten_m = 0.22, kop_m = [19.55, 19.9], banden_m = [18.7], band_hoogte_m = 0.18 },
 ]
 # A8.4. Lisenen met verdiepte velden, als het zuidelijke hoekgebouw. De tweede liseen is de muur achter de trapuitbouw (issue 59). B.
-eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [3.18, 6.98, 0.13, 11.05], [10.32, 10.89, 0.13, 11.05], [14.27, 14.9, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [3.03, 14.11], dik_m = 0.13, hart_m = 0.12, bak_breedte_m = 0.4, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
+# De laatste liseen loopt onder de perronkap door tot de hoekliseen van het bestelgoederengebouw, als bij het zuidelijke hoekgebouw (959-3203). A.
+eindgevel = { veld_m = 0.13, lisenen = [[0.24, 0.9, 0.13, 11.05], [3.18, 6.98, 0.13, 11.05], [10.32, 10.89, 0.13, 11.05], [14.27, 15.11, 0.13, 11.05]], dicht = [], waterslag_m = [0.7, 0.9, 0.1], plint = { uitsteek_m = 0.1, hoogte_m = 0.95, schouder_m = 1.12, van = "baksteen", schouder_van = "natuursteen" }, regenpijp = { diepte_m = [3.03, 14.11], dik_m = 0.13, hart_m = 0.12, bak_breedte_m = 0.4, bak_hoogte_m = [10.63, 10.98], boven_m = 11.7 } }
 bronnen = ["HUA 959-3203", "HUA 959-3205", "HUA 959-3206", "HUA 959-3207", "HUA 959-3204", "HUA 959-3208", "HUAbeeldbank-809779", "HUAbeeldbank-161887", "GN8177", "F65726"]
 methode = """
 Afgeleid uit de schaal, als het zuidelijke hoekgebouw. De plaats van dakkapellen, dakramen en schoorstenen aan de kant van de
@@ -1970,36 +2161,25 @@ grof = [                       # webmodel: halve breedte, diepte, h
   [0.172, 0.437, 5.224], [0.166, 0.408, 5.086], [0.140, 0.330, 5.080], [0.180, 0.250, 4.880], [0.164, 0.248, 4.650], [0.140, 0.212, 4.573], [0.050, 0.076, 4.446],
 ]
 
-# Lampen in de hal (C1.7). Geen tekening. Met de geijkte camera van HUA 154648 (1918-1923) hangen er twee: bij x ca. 5 en 45, met
-# niets ertussen: om de vier spanten (40 m). De derde bij x -35 volgt dat ritme (C). In 1894 (RAN F65728) hingen er meer, met kleinere
-# bollen: bij x ca. -45, -35, -12 en 7. De plek in de breedte volgt uit de aanname dat ze aan een spant hangen; de hoogte is per lamp
-# gemeten, want ze gingen op en neer aan een draad. Plaats en vorm B, draad en haak C. Voor 1935-1939 is geen foto: in 1944 (RAN GN166) hangt er een vlakke
-# geëmailleerde kap aan een stang. Zet soort op "kap" voor die lamp; maten daarvan zijn een schatting (C, beschadigde hal).
+# Lampen onder de hoge kap (C1.7): dezelfde booglamp als in de stationshal. Vorm en maten staan in interieur.toml, [lampen]. Op HUA 154648
+# (1918-1923) zijn het draadnet over de bol, de rand, de bus en de twee kabellussen te zien. Geen tekening. Met de geijkte camera van die
+# foto hangen er twee: bij x ca. 5 en 45, met niets ertussen: om de vier spanten (40 m). De derde bij x -35 volgt dat ritme (C). In 1894
+# (RAN F65728) hingen er meer, met kleinere bollen: bij x ca. -45, -35, -12 en 7. De plek in de breedte volgt uit de aanname dat ze aan een
+# spant hangen; de hoogte is per lamp gemeten, want ze gingen op en neer. Plaats B, ophanging aan het spant C.
 [bouwdeel.kappen.lamp]
-soort = "bol"
 naast_spant_m = 0.10           # naast de trekstang, die in het vlak van het spant ligt
 plaats_m = [[-35.0, 21.83, 6.20], [5.0, 21.33, 6.21], [45.0, 21.57, 7.02]]    # x, y, hart van de bol boven peil
-bronnen = ["HUAbeeldbank-154648", "F65728", "F45949", "GN166"]
+draad_m = 0.012                # van het katrolblok boven de lamp naar het spant (C)
+# De twee kabels vanaf het hart van de bol: x, y, h, van de isolator omlaag, door de lus en terug naar de rand. y en h onder de bol zijn
+# nagetrokken van HUA 154648 op de schaal van de bol (B); x, de bodem van de linker lus en het deel achter de bol zijn aangenomen (C).
+kabels_m = [
+  [[0.0, 0.285, 0.93], [0.02, 0.28, 0.22], [0.04, 0.25, -0.35], [0.04, 0.22, -0.90], [0.04, 0.30, -1.20], [0.04, 0.385, -1.50], [0.03, 0.395, -1.67],
+   [0.02, 0.35, -1.82], [0.0, 0.27, -1.91], [-0.01, 0.18, -1.91], [-0.03, 0.10, -1.82], [-0.03, 0.065, -1.68], [-0.04, 0.13, -1.25], [-0.05, 0.19, -0.82], [-0.06, 0.20, -0.42], [-0.08, 0.205, -0.05], [-0.11, 0.17, 0.22]],
+  [[0.0, -0.285, 0.93], [-0.03, -0.28, 0.22], [-0.05, -0.26, -0.35], [-0.05, -0.255, -0.71], [-0.05, -0.235, -1.03], [-0.05, -0.19, -1.31], [-0.05, -0.128, -1.65],
+   [-0.05, -0.142, -1.76], [-0.06, -0.168, -1.82], [-0.07, -0.202, -1.82], [-0.08, -0.232, -1.76], [-0.08, -0.245, -1.67], [-0.09, -0.225, -1.54], [-0.12, -0.17, -1.14], [-0.15, -0.15, -0.71], [-0.17, -0.15, -0.15], [-0.15, -0.155, 0.22]],
+]
+bronnen = ["HUAbeeldbank-154648", "F65728", "F45949", "F65729", "F65730"]
 betrouwbaarheid = "B"
-
-[bouwdeel.kappen.lamp.bol]     # HUA 154648: bol 47 px, schijf 54 px, huis 7 px breed en 53 px hoog; r en z vanaf het hart van de bol
-top_m = 0.71
-draad_m = 0.012
-delen = [
-  { mat = "gietijzer", rz = [[0, 0.715], [0.022, 0.715], [0.032, 0.70], [0.032, 0.335], [0.052, 0.325], [0.052, 0.275], [0.044, 0.265], [0.044, 0.225]], web = [[0, 0.715], [0.035, 0.70], [0.035, 0.22]] },
-  { mat = "gietijzer", rz = [[0.044, 0.238], [0.205, 0.226], [0.235, 0.214], [0.235, 0.206], [0.060, 0.206]], web = [[0.035, 0.235], [0.235, 0.21], [0.05, 0.205]] },
-  { mat = "lamp", rz = [[0.0787, 0.1993], [0.1174, 0.1782], [0.1511, 0.1494], [0.1781, 0.1139], [0.1973, 0.0735], [0.208, 0.0299], [0.2095, -0.015], [0.2019, -0.0593], [0.1854, -0.1009], [0.1609, -0.1382], [0.1293, -0.1694], [0.0921, -0.1932]], web = [[0.0787, 0.1993], [0.1781, 0.1139], [0.208, 0.0299], [0.2019, -0.0593], [0.1609, -0.1382], [0, -0.1932]] },
-  { mat = "gietijzer", klein = true, rz = [[0.0921, -0.1892], [0.1041, -0.1932], [0.1001, -0.2052], [0.012, -0.2092], [0, -0.2232]] },
-]
-
-[bouwdeel.kappen.lamp.kap]     # RAN GN166: kap 565, hals en huls 155 breed op de uitsnede; breedte van de kap aangenomen op 0,55 m (C)
-top_m = 0.10
-draad_m = 0.030
-delen = [
-  { mat = "gietijzer", rz = [[0, 0.10], [0.028, 0.10], [0.034, 0.07], [0.060, 0.055], [0.080, 0.045]] },
-  { mat = "lamp", open = true, rz = [[0.080, 0.045], [0.150, 0.030], [0.230, 0.005], [0.275, -0.020]], web = [[0.03, 0.05], [0.275, -0.02]] },
-  { mat = "lamp", rz = [[0.040, 0.030], [0.060, -0.020], [0.070, -0.060], [0.055, -0.105], [0, -0.125]], web = [[0.05, 0.03], [0.07, -0.06], [0, -0.125]] },
-]
 
 # Muurpijler onder elk spant: 446 mm breed, 110 mm voor de gevel, met lagen baksteen en natuursteen (scan 19, FF).
 [bouwdeel.kappen.muurpijler]
@@ -4955,6 +5135,11 @@ regels_m = [0.70, 1.28, 1.41, 1.69, 2.96, 3.11]
 
 [bouwdeel.noordkop]                # eindgevel onder de hoge kap van het hoofdperron
 hart_m = 22.175
+# De hoekpenant aan het plein loopt door tot tegen de perrongevel: de kopgevel en de eindgevel van het hoekgebouw zijn een muur, de perrongevel
+# stopt ertegen (plattegronden 959-3203, 3213 en 3214). Beneden tot de voorkant van de lisenen (y_gevel_m), boven de perronkap tot het veld van
+# het hoekgebouw (veld_m 0,24 erachter). Van de zaal (Y 15,71) tot de perrongevel is dat 0,21 m. A.
+tot_y_m = [15.50, 15.26]
+eindgevel_x_m = -58.10             # het vlak van de eindgevel van het hoekgebouw (x_links_m); verder steekt het verlengde stuk van de pinakel niet uit
 velden_m = [-4.345, -1.42, 1.555, 4.47]     # hart van de vier velden, vanaf het hart van de gevel; op het blad staan ze 0,06 m naar het perron
 soorten = ["dubbel", "dubbel", "open", "dubbel"]   # het bestek tekent in het vierde veld een venster met drie lichten; op GN166 (25-2-1944) zit daar een deur met boog
 veld_m = [2.51, 6.05, 0.48, 0.27]  # breedte, geboorte, boog, ring
@@ -5351,6 +5536,10 @@ trap_m = 0.50                      # lengte van de trapjes aan beide einden
 
 [bouwdeel.zuidkop]                 # eindgevel onder de hoge kap; u = hart - Y, links het perron
 hart_m = 22.175
+# Loopt door tot tegen de perrongevel, als de noordkop van het douanegebouw (959-3203, 3213). Op F45949 (1895) loopt de hoekpenant van Y 16,23
+# tot 15,58 (0,65 m; 959-3213 geeft 0,67 m in de plattegrond en 0,69 m in de opstand); in het model wordt hij 0,78 m. A.
+tot_y_m = [15.50, 15.26]
+eindgevel_x_m = 54.80              # als bij de noordkop: x_rechts_m van het noordelijke hoekgebouw
 velden_m = [-4.43, -1.48, 1.45, 4.42]
 soorten = ["venster", "open", "dubbel", "dubbel"]
 veld_m = [2.51, 6.02, 0.48, 0.24]
@@ -7422,6 +7611,34 @@ ijkpunten = [
 ]
 
 [[standpunt]]
+naam = "GN8178"
+opmerking = "Platencamera op het plein, 1940. Met alleen positie, richting en brandpunt blijft een rest van 14 px over (zo'n 0,2 m) die met de hoogte oploopt: op deze foto is de voorgevel ongeveer 5% lager ten opzichte van zijn breedte dan in het model. De ronde klok is op de foto wel rond (hoogte/breedte 1,005), dus het papier is niet gekrompen, en blad 959-3205 heeft dezelfde verhouding als het model. `hoogteschaal` vangt dat verschil hier op; de oorzaak is nog niet gevonden. Daarmee blijft 4 px over (mediaan 2 px, 0,03 m). Hoogten van de kapsalon zijn daarom gemeten tussen de speklagen en de dorpel, niet uit de camera."
+foto = "GN8178"
+beeld_px = [3993, 2671]
+positie_m = [-6.94, -55.96, 1.69]
+kijk_graden = [78.11, 4.93, 1.71]
+brandpunt_mm = 34.14
+verschuiving = [0.0, 0.041]
+hoogteschaal = 0.949
+ijkpunten = [
+  [851, 1212, "penant2.l"], [884, 1213, "penant2.r"], [1080, 1224, "penant3.l"], [1112, 1226, "penant3.r"],
+  [1334, 1147, "risaliet.penant1.links2b"], [1382, 1149, "risaliet.penant1.links2a"], [1328, 1269, "risaliet.penant1.links1b"], [1376, 1272, "risaliet.penant1.links1a"],
+  [1586, 1098, "risaliet.penant2.links2b"], [1616, 1098, "risaliet.penant2.links2a"], [1580, 1223, "risaliet.penant2.links1b"], [1612, 1224, "risaliet.penant2.links1a"],
+  [2041, 1190, "risaliet.penant1.rechts2a"], [2086, 1192, "risaliet.penant1.rechts2b"], [2431, 1298, "penant7.l"], [2456, 1299, "penant7.r"],
+  [2872, 1565, "rv.raam1"], [3055, 1573, "rv.raam2"], [3237, 1580, "rv.raam3"], [273, 1455, "lv.raam8"],
+  [501, 1464, "lv.raam9"], [1744, 181, "top.leeuw"], [2686, 453, "toren.spits"],
+]
+# bovenkanten van de speklagen op het veld tussen as 8 en 9
+ijklijnen = [
+  [395, 1725, -17.95, 1.57, 2.13, "speklaag 2.13"],
+  [400, 1664, -17.95, 1.57, 2.95, "speklaag 2.95"],
+  [404, 1610, -17.95, 1.57, 3.79, "speklaag 3.79"],
+  [410, 1546, -17.95, 1.57, 4.7, "speklaag 4.70"],
+  [415, 1488, -17.95, 1.57, 5.61, "speklaag 5.61"],
+  [420, 1424, -17.95, 1.57, 6.66, "speklaag 6.66"],
+]
+
+[[standpunt]]
 naam = "F33007"
 foto = "F33007"
 beeld_px = [1881, 1315]
@@ -7460,6 +7677,16 @@ positie_m = [18.65, -45.99, 1.71]
 kijk_graden = [111.34, 5.45, -0.10]
 brandpunt_mm = 53.51
 verschuiving = [0.0477, 0.2397]
+
+[[standpunt]]
+naam = "GN11218"
+opmerking = "De trap voor de twee linker zij-ingangen, van dichtbij (RAN GN11218, 1935). Enige foto met de deuren open: beste bron voor de bladen, de stenen omlijsting, de borden GEEN TOEGANG en het glas in lood onder de luifel. Opgelost op 33 punten van de lichten, de penanten, de latei en de trap: middelste afwijking 1,7 pixel, 20 punten binnen 5 pixel, uitschieters tot 61 pixel (dorpelrand, derde speklaag, treden). Goed voor de deuren, niet voor de hoogte van de trap: die zat als vier gelijke treden in de ijking. De camera hangt iets scheef."
+foto = "GN11218"
+beeld_px = [5317, 4041]
+positie_m = [-13.077, -9.655, 1.589]
+kijk_graden = [79.31, 3.229, 2.272]
+brandpunt_mm = 45.83
+verschuiving = [0.0106, -0.0068]
 
 [[standpunt]]
 naam = "HUA154648"

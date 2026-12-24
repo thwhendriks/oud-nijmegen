@@ -291,6 +291,7 @@ def kopgevel(B, d, q, st):
     """De eindgevel onder de hoge kap. Het bestelgoederengebouw (D2) heeft dezelfde, met de kijkrichting andersom.
 
     q: de maten van de kop; st: gevelvlak met de oorsprong op het hart van de gevel."""
+    i0 = B.merk()
     half = (d["zaal"]["y_m"][1] - d["zaal"]["y_m"][0]) / 2
     banden = d["banden_hoog_m"][:5]
     l0, l1 = q["lijst_m"]
@@ -322,9 +323,58 @@ def kopgevel(B, d, q, st):
     # de top
     t = q["trapgevel"]
     k = q["kapboog"]
+    i1 = B.merk()
     gw.trapgevel(B, st, 0.0, t, [lambda v: _kapveld(v, q, k)] + [lambda v, u=u: _topvenster(v, t["venster_m"], u) for u in t.get("vensters_du", (0.0,))], 0.0, t["banden_m"])
-    if B.detail < 1:
-        return
+    i2 = B.merk()
+    if B.detail >= 1:
+        _kopwerk(B, d, q, st, half)
+    y0, (y_onder, y_boven) = d["zaal"]["y_m"][0], q["tot_y_m"]
+    _doortrekken(B, i0, i1, y0, y_onder)
+    _doortrekken(B, i2, B.merk(), y0, y_onder)
+    _pinakel_doortrekken(B, i1, i2, y0, y_boven, q["eindgevel_x_m"], st.n.x)
+
+
+def _doortrekken(B, i0, i1, y0, y1):
+    """Trekt de kant van de hoekpenant aan het plein (op y0) door tot tegen de perrongevel (y1), met alles wat daar om de hoek steekt."""
+    for _, p in B.v[i0:i1]:
+        for v in p:
+            if v.y < y0 + 0.02:
+                v.y += y1 - y0
+
+
+def _pinakel_doortrekken(B, i0, i1, y0, y1, x, naar_hal):
+    """Als _doortrekken, voor de trapgevel: die is dikker dan de muur eronder. Het verlengde stuk houdt aan de pleinkant op bij het vlak
+    van de eindgevel (x), zodat er niets boven het plein zweeft; op de voorgevels van 959-3213 en 3214 blijft de pinakel ook binnen de muur."""
+    kop = [(mat, [Vector((v.x, y0, v.z)) for v in p]) for mat, p in B.v[i0:i1] if all(v.y < y0 + 0.02 for v in p)]
+    _doortrekken(B, i0, i1, y0, y1)
+    heel, na = B.v[i0:i1], B.v[i1:]
+    del B.v[i0:]
+    B.v += [(mat, [v.copy() for v in p]) for mat, p in heel]
+    B.knip(i0, (0, y0, 0), (0, -1, 0))                     # het stuk boven de zaal, met een nieuwe kop
+    B.v += [(mat, p) for mat, p in kop if _oppervlak(p) > 1e-6]
+    i = B.merk()
+    B.v += heel
+    B.knip(i, (0, y0, 0), (0, 1, 0))                       # het verlengde stuk
+    rand = x + 0.002 * naar_hal
+    for _, p in B.v[i:]:
+        for v in p:
+            if (v.x - rand) * naar_hal < 0:
+                v.x = rand
+    B.v[i:] = [(mat, p) for mat, p in B.v[i:] if _oppervlak(p) > 1e-6]
+    B.v += na
+
+
+def _oppervlak(p):
+    return sum(((p[i] - p[0]).cross(p[i + 1] - p[0]) for i in range(1, len(p) - 1)), Vector()).length / 2
+
+
+def _kopwerk(B, d, q, st, half):
+    """Lijst, voeten van de lisenen, krulconsoles en pomp van de kopgevel."""
+    k, (l0, l1) = q["kapboog"], q["lijst_m"]
+    vb = q["veld_m"][0]
+    hp, terug = q["hoekpenant_m"]
+    hu = q.get("hoekpenant_du_m", 0.0)
+    mt = gw.verdiept(st, terug)
     w = k["breedte_m"] / 2 + 0.04
     ku = k.get("du_m", 0.0)
     B.sdoos(st, STEEN, ku - w, ku + w, l0 + 0.08, l1 - 0.03, 0, 0.12)
