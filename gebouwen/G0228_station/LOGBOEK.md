@@ -3164,8 +3164,11 @@ De kroonlijst is in alle drie dezelfde.
 **Wat afwijkt**
 - De bladen liggen in het model dieper in het kozijn dan op F65729 (1895). Die diepte komt van GN11218 (1935) en blijft zo.
 - Op de foto lopen drie lichte plekken over de bovenrand van de kap. Niet verklaard, dus niet gemaakt.
-- Kozijn en bladen zijn op de foto even donker. In het model is het kozijn roodbruin eiken, zoals het andere hout in de hal, en het blad donkerbruin, zoals
-  aan de pleinkant. Beide kleuren zijn gekozen (C). Voorgelegd aan de eigenaar.
+- De kleur van het hout is een keuze (C). Op F65729 hebben kozijn en bladen dezelfde toon, maar platen uit die tijd waren meestal weinig gevoelig voor rood:
+  roodbruin hout kan er even donker op staan als donkerbruin.
+
+**Eén kleur hout** (keuze van de eigenaar, 24-12). Kozijn en kroonlijst aan de kant van de hal waren roodbruin, zoals het andere hout in de hal, en de bladen
+donkerbruin. Nu zijn ze alle drie van het donkere hout van de bladen, ook in de webversie van de hal; daar waren ook de bladen roodbruin.
 
 **Gebouwd en gerenderd** (middag van 24-12). De hal bouwt zonder fouten. Naast F65729 zijn de ruiten licht en heeft de kroonlijst dezelfde kap en ribben op
 dezelfde hoogte. Vanaf het plein lichten de ruiten niet op. De webversie en de three.js-kijker zijn nog niet gebouwd.
