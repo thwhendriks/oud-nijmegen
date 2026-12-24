@@ -43,6 +43,8 @@ samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwe
 - **De gevel staat ongeveer 4 procent te hoog.** De scans van de bouwtekeningen zijn in de hoogte uitgerekt. De
   gevel wordt verlaagd en het hoofdgebouw iets ondieper. Tot die tijd staan ook de hoge vensters in de hal 20 tot
   30 cm te hoog ([beslispunt 0.1.9](gebouwen/G0228_station/boom/0_algemeen/0.1_beslispunten.md)).
+- **De perrondeuren van de wachtkamer 3e klasse staan binnen niet recht achter de deuren buiten.** Het verschil is 40
+  tot 70 cm.
 - **Buiten het gebouw valt nog niet alles samen met de luchtfoto's.** Het hele model wordt later getoetst met een
   vaste set foto's ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
 - **Het terrein bij het machinegebouw is te vlak.** Daar liep een helling naar de gasfabriek
@@ -61,10 +63,10 @@ samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwe
   controleren en sturen bij. Het eerste model was uit foto's afgeleid en bleek 13 procent te klein.
   Daarom is het op 20 december opnieuw opgezet volgens de tekeningen.
 - **Het werk is opgedeeld in een boom.** Elk onderdeel van het station heeft een dossier
-  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 78 zijn afgerond op 24 december.
+  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 82 zijn afgerond op 24 december.
 - **AI-agents bouwen en controleren, een mens beslist.** Claude en Codex werken elk aan één taak op een eigen
   branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
-  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 104 pull requests samengevoegd.
+  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 112 pull requests samengevoegd.
 - **Het model heeft geen maximum aan detail.** Alleen de versies voor het web worden lichter gemaakt.
 - **Uitvoer:** renders, een GLB-model, twee kijkers voor de browser en een fotoreeks.
 
