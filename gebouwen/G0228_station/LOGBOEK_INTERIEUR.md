@@ -1138,4 +1138,8 @@ verloor haar drie vensters aan het plein. Beide versies van de gevel moeten blij
 - **Muur boven de zuilen:** de nieuwe zijwand van het risaliet ligt 0,22 m verder naar binnen. De muur stak daar bij het plein en
   bij het perron 3 cm door naar buiten, tussen z 13,2 en 14,0. Dat stuk ligt boven het gewelf van de zijbeuk en is binnen niet te
   zien; het stopt nu 5 cm binnen de buitenkant.
-- **Getoetst** met de gevels van nu en met `proef/levering-4` (fbd9c98): beide bouwen zonder fouten, met dezelfde hal.
+- **Getoetst** met de gevels van nu en met `proef/levering-4` (fbd9c98). Beide bouwen zonder fouten, met 3 en 3 vensters in de
+  wachtkamer. Zuilen, loketten en schilderingen zijn in beide modellen vlak voor vlak gelijk; de andere verschillen zitten bij de
+  vensters en de voorwand. Vanuit zeven punten in de hal zijn 280.000 stralen geschoten om kieren in wanden en gewelf te vinden. Er
+  is er geen. Alleen naast de stijl van het middelste venster komt met de nieuwe gevel een randje van ca. 1 cm van de buitenstijl
+  in beeld; A2.5 maakt dat venster opnieuw.
