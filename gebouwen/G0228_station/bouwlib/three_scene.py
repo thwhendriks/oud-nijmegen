@@ -11,8 +11,32 @@ import bpy
 from mathutils import Vector
 
 
+HULP = {"geo", "staal"}          # tekenen voor een ander bestand: dat beslist
+
+
+def _bouwer(voluit, detail):
+    """Een Bouwer die de perronzijde per bestand voluit of licht bouwt. Licht is zoals in het webmodel (Bouwer.web, zie bouw.py):
+    dezelfde maten, zonder klinknagels en beeldhouwwerk. De rest van het gebouw is altijd voluit. Alles gaat in één keer, zodat wat
+    de bestanden voor later klaarzetten (B.na_objecten, met nummers van vlakken) bij dezelfde vlakken hoort."""
+    from . import geo, station
+    perronzijde = station.perronzijde.__code__
+
+    class Bouwer(geo.Bouwer):
+        @property
+        def web(self):
+            f, wie = sys._getframe(1), None
+            while f is not None and f.f_code is not perronzijde:
+                naam = f.f_globals["__name__"].split(".")[-1]
+                if wie is None and naam not in HULP:
+                    wie = naam
+                f = f.f_back
+            return f is not None and wie is not None and wie not in voluit
+
+    return Bouwer(detail=detail)
+
+
 def bouw(g, detail=2, voluit=()):
-    """Geeft (scene, buiten, binnen, plan). buiten en binnen: naam -> object. voluit: zie perronzijde."""
+    """Geeft (scene, buiten, binnen, plan). buiten en binnen: naam -> object. voluit: zie _bouwer."""
     from . import geo, station, omgeving, materialen, render
     from . import interieur, interieur_gewelf, interieur_bogen, interieur_inrichting, interieur_materialen
     from . import interieur_detail, interieur_uitvoer, uitvoer, plaatskaartenbureau
@@ -21,9 +45,8 @@ def bouw(g, detail=2, voluit=()):
     scene = render.leeg_scene()
     luifel = next((d for d in g.get("bouwdeel", []) if d["naam"] == "luifel"), None)
     materialen.maak_alle(g.get("kleuren"), g.get("schil"), luifel)
-    B = geo.Bouwer(detail=detail)
+    B = _bouwer(set(voluit), detail)
     station.bouw_station(B, g)
-    perronzijde(B, g, detail, set(voluit))
     omgeving.bouw_omgeving(B, g)
     betr = {d["naam"]: d["betrouwbaarheid"] for d in g["bouwdeel"]}
     buiten = render.maak_objecten(B, betr)
@@ -54,31 +77,6 @@ def bouw(g, detail=2, voluit=()):
     uitvoer.maak_ramen_doorlatend()
     print(f"THREE: scène gebouwd in {time.time() - t0:.0f} s: {len(buiten)} delen buiten, {len(binnen)} binnen", flush=True)
     return scene, buiten, binnen, p, B, Bi
-
-
-def perronzijde(B, g, detail, voluit):
-    """Bouwt de perronzijde opnieuw: de bestanden in voluit met alles erop en eraan, de rest zoals in het webmodel (Bouwer.web,
-    zie bouw.py), met dezelfde maten maar zonder klinknagels en beeldhouwwerk. Welke voluit gaan staat in instellingen.toml."""
-    from . import geo, station
-
-    class Gemengd(geo.Bouwer):
-        @property
-        def web(self):          # hangt af van het bestand dat het vraagt; geo.fijn(B) vraagt het voor een ander
-            f = sys._getframe(1)
-            if f.f_code is geo.fijn.__code__ and f.f_back.f_globals["__name__"].split(".")[-1] in voluit:
-                return False
-            return f.f_globals["__name__"].split(".")[-1] not in voluit
-
-    licht = Gemengd(detail=detail)
-    station.bouw_station(licht, g)
-    B.delen["perronzijde"] = licht.delen["perronzijde"]
-    # de vormen van de perronzijde krijgen een eigen naam: dezelfde vorm kan elders voluit staan
-    B.plaatsen = [q for q in B.plaatsen if not q[0].startswith("perronzijde.")]
-    B.vormen = {naam: B.vormen[naam] for naam in {vorm for _, vorm, _ in B.plaatsen}}
-    for naam, vorm, matrix in licht.plaatsen:
-        if naam.startswith("perronzijde."):
-            B.plaatsen.append((naam, "perronzijde_" + vorm, matrix))
-            B.vormen["perronzijde_" + vorm] = licht.vormen[vorm]
 
 
 def driehoeken(me):

@@ -164,7 +164,7 @@ binnen = ["wachtkamer", "buffet"]
 # het webmodel: zelfde maten, zonder klinknagels en beeldhouwwerk. Gemeten op 24-12-2026, in driehoeken erbij: kolommen 423.000,
 # perrongevel 333.000, hoge kap 220.000, lage kap 164.000, sporen 144.000, de rest samen 125.000. Licht blijven de consoles
 # (1,28 miljoen voor elf stuks), de hekken, de tunnel, het middenperron en de keermuren (samen ruim een miljoen).
-voluit = ["perrongevel", "pleinramen", "penanten", "fries", "sierankers", "geo", "hoge_kap", "lage_kap", "lichtband", "kolommen", "lampen", "perron", "sporen"]
+voluit = ["perrongevel", "pleinramen", "penanten", "fries", "sierankers", "hoge_kap", "lage_kap", "lichtband", "kolommen", "lampen", "perron", "sporen"]
 
 # De telefoon krijgt een eigen bak (THREE_TELEFOON=1, naar three/uit_telefoon), met de lichte perronzijde. Uit de volle inklappen
 # tot dezelfde grens gaf kromme kolommen en ramen zonder roeden. Het licht van de hal komt uit de bak voor de computer.
