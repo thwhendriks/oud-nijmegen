@@ -880,30 +880,29 @@ elkaar terwijl je loopt, zonder schaduwkaart erbij.
 
 | Venster 1280 × 800 | Huidige kijker | Proef, 67% | Proef, 100% |
 |---|---|---|---|
-| Plein | 9,3 | 5,5 | 6,2 |
-| De hal | 10,7 | 5,9 | 6,5 |
-| Perron | 10,5 | 5,3 | 5,8 |
-| Van boven | 12,4 | 6,2 | 7,1 |
-| Onder de luifel | 9,3 | 5,8 | 6,5 |
+| Plein | 9,7 | 5,4 | 6,2 |
+| De hal | 10,8 | 5,6 | 6,3 |
+| Perron | 9,9 | 5,2 | 5,7 |
+| Van boven | 10,7 | 5,8 | 6,9 |
+| Onder de luifel | 9,2 | 5,7 | 6,6 |
 
 | Venster 2400 × 1500 | Huidige kijker | Proef, 67% | Proef, 100% |
 |---|---|---|---|
-| Plein | 15,7 | 10,7 | 13,2 |
-| De hal | 16,6 | 10,8 | 12,5 |
-| Perron | 15,6 | 9,9 | 11,5 |
-| Van boven | 19,8 | 12,1 | 15,1 |
-| Onder de luifel | 15,5 | 10,9 | 13,3 |
+| Plein | 15,1 | 10,5 | 13,0 |
+| De hal | 16,9 | 10,3 | 12,0 |
+| Perron | 17,6 | 10,1 | 11,6 |
+| Van boven | 20,2 | 12,3 | 15,9 |
+| Onder de luifel | 15,9 | 11,2 | 13,7 |
 
-Beide kijkers tekenen dan 1,1 tot 1,9 miljoen driehoeken. De eerste tabel is het gemiddelde van twee rondes om en om. Er liep steeds ander werk
-op de machine, dus een verschil van een halve milliseconde zegt niets. De tabellen zijn van vóór de dozen. Daarna opnieuw gemeten op 1280 × 800:
-5,7 tot 7,0 ms op volle scherpte, dus gelijk.
+Beide kijkers tekenen dan 1,0 tot 1,9 miljoen driehoeken. De eerste tabel is het gemiddelde van twee rondes om en om, de tweede is één ronde.
+Alleen metingen zonder Blender op de videokaart tellen mee. Een verschil van een halve milliseconde zegt niets.
 
 **Laden** over een nagebootste verbinding, met een lege cache:
 
 | | Telefoonstand, 100 Mbit/s | Computer, 50 Mbit/s |
 |---|---|---|
-| Eerste beeld | 2,9 s | 4,0 s |
-| Zo fijn als het op die plek hoort | 9 s | 18 s |
+| Eerste beeld | 2,2 s | 3,8 s |
+| Zo fijn als het op die plek hoort | 8,5 s | 16 s |
 
 **Een vast rondje** van een halve minuut langs negen standpunten (in het paneel: "Rondje meten"), op dezelfde Mac:
 
@@ -911,8 +910,9 @@ op de machine, dus een verschil van een halve milliseconde zegt niets. De tabell
 |---|---|---|
 | Beelden per seconde, gemiddeld | 60 | 60 |
 | Beelden per seconde, traagste 5% | 54 | 54 |
-| Videokaart per beeld | 6,7 ms | 8,5 ms |
-| Scherpte | 97% | 98% |
+| Videokaart per beeld | 6,8 ms | 8,4 ms |
+| Scherpte | 97% | 99% |
+| Geheugen voor vorm en texturen, op het eind | 241 MB | 523 MB |
 
 Rekent er tegelijk iets anders op de videokaart, zoals Blender, dan zakt dat rondje naar 40 tot 53 beelden per seconde.
 
