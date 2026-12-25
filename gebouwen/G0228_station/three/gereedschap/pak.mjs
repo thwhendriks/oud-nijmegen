@@ -91,6 +91,7 @@ async function modellen() {
     for (const e of doc.getRoot().listExtensionsUsed()) if (e.extensionName === 'KHR_draco_mesh_compression') e.dispose();
     slank(doc, manifest);
     letters(doc, manifest, { zelfdePlek, losseStukken });
+    if (f.startsWith('binnen')) zwarteHoeken(doc, manifest);
     // Zoals meshopt() van gltf-transform, met de blokken ertussen: na het kwantiseren (dan passen ze op de
     // hoekpunten zoals de kijker ze krijgt) en zonder daarna nog te herschikken.
     await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }),
@@ -133,6 +134,49 @@ function letters(doc, manifest, { zelfdePlek, losseStukken }) {
         for (const i of new Set(stuk)) for (let k = 0; k < 3; k++) pos[i * 3 + k] += 0.008 * norm[i * 3 + k];
       }
       P.setArray(pos);
+    }
+  }
+}
+
+// Licht per hoekpunt wordt gebakken op het hoekpunt zelf. Steekt dat in een ander onderdeel, dan is het daar pikdonker, en een vlak
+// met alleen zulke hoekpunten wordt in zijn geheel zwart: zo hadden de waterlijsten in de hal, 3 tot 6 m lang met alleen hoekpunten
+// in de pijlers, een zwarte onderkant (25-12-2026). Een hoekpunt zonder enig licht krijgt daarom het licht van hetzelfde materiaal
+// binnen 2 m, van hoekpunten die ongeveer dezelfde kant op kijken. Bij de volgende bak hoort dit al bij het bakken te gebeuren.
+function zwarteHoeken(doc, manifest) {
+  const VER = 2, VAK = 0.5, licht = (a, i) => Math.max(a[i * 4], a[i * 4 + 1], a[i * 4 + 2]);
+  for (const node of doc.getRoot().listNodes()) {
+    const info = manifest.groepen[node.getName()];
+    if (!node.getMesh() || info?.soort !== 'vc') continue;
+    for (const p of node.getMesh().listPrimitives()) {
+      const P = p.getAttribute('POSITION').getArray(), N = p.getAttribute('NORMAL').getArray(), C = p.getAttribute('COLOR_0'), Z = p.getAttribute('_ZON');
+      const kleur = C.getArray(), zon = Z?.getArray(), n = C.getCount(), vakken = new Map(), zwart = [];
+      if (C.getElementSize() !== 4) continue;
+      const vak = (x, y, z) => `${Math.floor(x / VAK)},${Math.floor(y / VAK)},${Math.floor(z / VAK)}`;
+      for (let i = 0; i < n; i++) {
+        if (!licht(kleur, i)) { zwart.push(i); continue; }
+        const s = vak(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+        (vakken.get(s) ?? vakken.set(s, []).get(s)).push(i);
+      }
+      const nieuw = [], r = Math.ceil(VER / VAK) * VAK;
+      for (const i of zwart) {
+        const [x, y, z] = P.subarray(i * 3, i * 3 + 3), buur = [];
+        for (let a = -r; a <= r; a += VAK) for (let b = -r; b <= r; b += VAK) for (let c = -r; c <= r; c += VAK) {
+          for (const j of vakken.get(vak(x + a, y + b, z + c)) ?? []) {
+            const d = Math.hypot(P[j * 3] - x, P[j * 3 + 1] - y, P[j * 3 + 2] - z);
+            const kant = N[i * 3] * N[j * 3] + N[i * 3 + 1] * N[j * 3 + 1] + N[i * 3 + 2] * N[j * 3 + 2];
+            if (d < VER && kant > 0.5) buur.push([j, kant / (d + 0.1)]);
+          }
+        }
+        if (!buur.length) continue;
+        // hoekpunten die zelf half in het donker zitten tellen niet mee: alleen wat minstens half zo licht is als het gemiddelde
+        const gemiddeld = (lijst, waarde) => lijst.reduce((s, [j, w]) => s + w * waarde(j), 0) / lijst.reduce((s, [, w]) => s + w, 0);
+        const midden = gemiddeld(buur, (j) => licht(kleur, j)), goed = buur.filter(([j]) => licht(kleur, j) >= midden / 2);
+        nieuw.push([i, [0, 1, 2].map((k) => gemiddeld(goed, (j) => kleur[j * 4 + k])), zon && [0, 1, 2].map((k) => Math.sqrt(gemiddeld(goed, (j) => zon[j * 3 + k] ** 2)))]);
+      }
+      for (const [i, k, q] of nieuw) { kleur.set(k, i * 4); if (q && !Math.max(zon[i * 3], zon[i * 3 + 1], zon[i * 3 + 2])) zon.set(q, i * 3); }
+      C.setArray(kleur);
+      if (zon) Z.setArray(zon);
+      if (nieuw.length) console.log(`  ${node.getName()}: ${nieuw.length} van de ${zwart.length} hoekpunten zonder licht gevuld (${n} in totaal)`);
     }
   }
 }
