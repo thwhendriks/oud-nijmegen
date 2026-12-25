@@ -26,7 +26,7 @@ vrij() { df -k /System/Volumes/Data | awk 'END{print int($4/1048576)}'; }
 for p in node basisu swiftc caffeinate; do whence -p $p > /dev/null || stop "$p is niet gevonden"; done
 [ -d "$G/node_modules/meshoptimizer" ] || stop "npm ci in three/gereedschap is nog niet gedaan"
 [ -n "${PY[1]:-}" ] || stop "het Python van Blender is niet gevonden"
-[ "$(vrij)" -ge 6 ] || eis "nog maar $(vrij) GB vrij, er is 6 GB nodig"
+[ "$(vrij)" -ge 4 ] || eis "nog maar $(vrij) GB vrij, er is 4 GB nodig"
 if [ ! -f "$BAK/planten.klaar" ] && pgrep -x Blender > /dev/null; then eis "er draait al een Blender"; fi
 
 stap() {  # stap <naam> <opdracht...>: slaat over wat klaar is; het log per stap in $LOG

@@ -21,7 +21,7 @@ lm_min_breedte_m = 0.05
 # IJzer van de perronkappen: 17.000 strookjes van spanten, gordingen en hangers. Op een kaart gaat bijna alle ruimte
 # naar de marges (5% gevuld bij 2048 px); smaller dan dit krijgt het licht per hoekpunt.
 lm_min_breedte_per_materiaal_m = { gietijzer = 0.2 }
-# De lichte bomen en struiken staan er alleen tot de echte er zijn (bouwlib/three_planten.py): een kleine kaart is genoeg. Het terrein is effen.
+# De lichte bomen en struiken staan er alleen tot de echte er zijn (bouwlib/three_planten.py): een kleine kaart is genoeg. Het terrein is groot en vlak.
 lm_px_per_m_per_materiaal = { loof = 2.0, heester = 2.0, naaldgroen = 2.0, stam = 2.0, noord_loof = 2.0, noord_naald = 2.0, terrein = 2.0, trottoirband = 4.0, kamerwand = 4.0, kamerhout = 4.0, kamervloer = 4.0, kamerplafond = 3.0, vitrage = 4.0, zolderhout = 3.0 }
 # De perronzijde is ruim 280 m lang: rails, gootranden en ijzerwerk zouden elk een eigen kaart van 2048 vragen.
 lm_min_breedte_perron_m = 0.30
@@ -210,6 +210,10 @@ aan = true
 
 [volledig.perronzijde]
 voluit = ["*"]                      # ook de tunnel: licht heeft die gladde wanden en een grijze vloer, zonder tegels en klinkers
+
+[volledig.omgeving]
+# Onder de perronkap en in de tunnel spiegelt niet de open hemel van het plein, maar wat daar te zien is: x, y, hoogte van het rondom-beeld.
+spiegel_extra_m = { perron = [10.0, 22.0, 2.6], tunnel = [2.0, 36.0, -1.2] }
 
 [volledig.licht]
 lm_px_per_m_vloer_buiten = 3.5      # 1,2 gaf een plek licht per meter: lichte vegen op het perron en in de kap

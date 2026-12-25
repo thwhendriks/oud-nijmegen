@@ -1749,6 +1749,10 @@ def maak(g, a, hier):
             glas_uv(gr)
             continue
         detail_uv(gr, coords.get(gr["mat"], "gevel"))
+        rand = gr["ob"].data.attributes.get("Slijtrand")
+        if rand and gr["soort"] == "vc":
+            # Hoekpunten liggen precies op de rand. Met de slijtage van de rand op elk punt werd de hele plank zo licht als kaal hout.
+            rand.data.foreach_set("vector", np.zeros(len(rand.data) * 3, dtype=np.float32))
         if gr["soort"] == "lm":
             vloer = gr["zone"] == "buiten" and gr["mat"] in ("kassei", "trottoir", "perron", "kapdak", "kapglas", "ballast", "ballast_spoor")
             dicht = lc["lm_px_per_m_vloer_buiten"] if vloer else lc["lm_px_per_m_" + gr["zone"]]
@@ -1988,6 +1992,8 @@ def maak(g, a, hier):
     rondom(scene, plein_m, os.path.join(uit, "spiegel_plein.hdr"), oc["spiegel_px"], zichtbaar=None, samples=64)
     halmidden = ((p.a + p.b) / 2, p.hart, p.z + 2.6)
     rondom(scene, halmidden, os.path.join(uit, "spiegel_binnen.hdr"), oc["spiegel_px"], zichtbaar=None, samples=256)
+    for naam, plek in oc.get("spiegel_extra_m", {}).items():        # plekken met een eigen omgeving: onder de kap, in de tunnel
+        rondom(scene, tuple(plek), os.path.join(uit, f"spiegel_{naam}.hdr"), oc["spiegel_px"], zichtbaar=None, samples=256)
 
     # het zeskantige glas-in-lood (gemaakt in interieur_materialen.tegelbeeld, geen foto)
     patroon_png(tex)
@@ -2049,7 +2055,8 @@ def maak(g, a, hier):
         "groepen": {gr["naam"]: {k: v for k, v in gr.items() if k in ("zone", "mat", "soort", "lm", "vc", "lm_ruw", "wijzer")} for gr in actief},
         "standpunten_blender": {k: {kk: vv for kk, vv in v.items() if isinstance(vv, (int, float, list, str))} for k, v in standpunten.items()},
         "omgeving": {"hemel": "hemel.png", "hemel_schaal": hemel_schaal, "spiegel_buiten": "spiegel_buiten.hdr", "spiegel_binnen": "spiegel_binnen.hdr", "spiegel_plein": "spiegel_plein.hdr",
-                     "spiegel_buiten_m": _naar_three(oc["spiegel_buiten_m"]), "spiegel_binnen_m": _naar_three(halmidden)},
+                     "spiegel_buiten_m": _naar_three(oc["spiegel_buiten_m"]), "spiegel_binnen_m": _naar_three(halmidden),
+                     "spiegel_extra_m": {naam: _naar_three(plek) for naam, plek in oc.get("spiegel_extra_m", {}).items()}},
     }
     with open(os.path.join(uit, "scene.json"), "w") as f:
         json.dump(manifest, f, indent=1, ensure_ascii=False)

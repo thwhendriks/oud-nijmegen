@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt, intersect_point_line, intersect_point_tri_2d
 
-from ..materialen import effen
+from .plantsoenen import _groen
 from .plein import _band, _dek, _eiland, _lijn, _opstand
 
 
@@ -131,7 +131,9 @@ def bouw_straten(B, o):
     s = o["straten"]
     breedte, h = o["stoepen"]["bandbreedte_m"], o["plein_voorplein"]["hoogte_m"]
     if "terrein" not in bpy.data.materials:
-        effen("terrein", (*s["terrein_kleur"], 1), ruw=0.95)
+        # kale grond: lichte en donkere plekken om de kleur uit gebouw.toml heen, met een korrel
+        _groen("terrein", *((*(f * c for c in s["terrein_kleur"]), 1) for f in (0.68, 1.32)), 0.3, 30.0, 0.012)
+        bpy.data.materials["terrein"].diffuse_color = (*s["terrein_kleur"], 1)
     for d in s["blok"]:
         _blok(B, o, d, breedte, h)
     for d in s["eiland"]:

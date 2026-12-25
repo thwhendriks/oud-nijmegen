@@ -100,7 +100,7 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   const gras = legGras(leesPlanten(join(SITE, 'data', 'planten.bin')).gras, grond);
   writeFileSync(join(DELEN, 'gras.bin'), deflateRawSync(gras.buf, { level: 9 }));
 
-  for (const f of ['spiegel_buiten.hdr', 'spiegel_binnen.hdr', 'spiegel_plein.hdr']) writeFileSync(join(DELEN, f.replace('.hdr', '.bin')), readFileSync(join(UIT, f)));
+  for (const n of ['buiten', 'binnen', 'plein', ...Object.keys(manifest.omgeving.spiegel_extra_m || {})]) writeFileSync(join(DELEN, `spiegel_${n}.bin`), readFileSync(join(UIT, `spiegel_${n}.hdr`)));
   // De kijker zet de versie achter elke naam: zo komen nooit oude en nieuwe stukken door elkaar uit de cache van de browser.
   const h = createHash('sha256');
   for (const f of readdirSync(DELEN).sort()) if (f.endsWith('.bin')) h.update(f).update(readFileSync(join(DELEN, f)));

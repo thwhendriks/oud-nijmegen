@@ -256,17 +256,22 @@ def zolders(buiten, binnen, p):
             continue
         if p.l - .7 < m.x < p.h + .7 and -1 < m.y < 15.7 and p.z < m.z < 13.5:      # de hal
             continue
-        st = geo.Stelsel((m.x, m.y, 0), n)
-        us, zs, ds = [(q - st.o).dot(st.u) for q in punten], [q.z for q in punten], [(q - st.o).dot(st.n) for q in punten]
+        # opzij, langs het glas omhoog en naar buiten: ook goed voor een dakraam, dat schuin ligt
+        opzij = Vector((0, 0, 1)).cross(n).normalized()
+        op = n.cross(opzij)
+
+        def p3(a, b, c):
+            return m + opzij * a + op * b + n * c
+        us, zs, ds = ([(q - m).dot(as_) for q in punten] for as_ in (opzij, op, n))
         u0, u1, z0, z1, d = min(us), max(us), min(zs), max(zs), min(ds) - .012
         if (u1 - u0) * (z1 - z0) < .08:
             continue
         slecht, tal = 0, 0
         for i in range(5):
             for j in range(12):
-                o = st.p(u0 + (u1 - u0) * (.15 + .7 * i / 4), z0 + (z1 - z0) * (.15 + .7 * (i * 2 % 5) / 4), d)
+                o = p3(u0 + (u1 - u0) * (.15 + .7 * i / 4), z0 + (z1 - z0) * (.15 + .7 * (i * 2 % 5) / 4), d)
                 a, h = j * 2.399963, math.radians(8 + 42 * j / 11)
-                r = (-st.n * math.cos(h) + (st.u * math.cos(a) + Vector((0, 0, 1)) * math.sin(a)) * math.sin(h)).normalized()
+                r = (-n * math.cos(h) + (opzij * math.cos(a) + op * math.sin(a)) * math.sin(h)).normalized()
                 plek, nor, _, _ = boom.ray_cast(o, r, 40)
                 tal += 1
                 slecht += plek is None or nor.dot(r) > 0
@@ -275,8 +280,8 @@ def zolders(buiten, binnen, p):
         vrij = 99.0
         for u in (.08, .5, .92):
             for z in (.08, .5, .92):
-                o = st.p(u0 + (u1 - u0) * u, z0 + (z1 - z0) * z, d)
-                plek, _, _, ver = boom.ray_cast(o, -st.n, 40)
+                o = p3(u0 + (u1 - u0) * u, z0 + (z1 - z0) * z, d)
+                plek, _, _, ver = boom.ray_cast(o, -n, 40)
                 vrij = min(vrij, ver if plek is not None else 99)
         diep = min(diepst, vrij * .45 if vrij < 3 else vrij - .3)       # torens: ook de overkant krijgt er een
         if diep < minst:
@@ -284,8 +289,8 @@ def zolders(buiten, binnen, p):
             continue
         e = d - diep
         for (a, b), (c, f) in (((u0, z0), (u1, z0)), ((u1, z0), (u1, z1)), ((u1, z1), (u0, z1)), ((u0, z1), (u0, z0))):
-            B.vlak("zolderhout", [st.p(a, b, d), st.p(c, f, d), st.p(c, f, e), st.p(a, b, e)])
-        B.vlak("zolderhout", [st.p(u0, z0, e), st.p(u1, z0, e), st.p(u1, z1, e), st.p(u0, z1, e)])
+            B.vlak("zolderhout", [p3(a, b, d), p3(c, f, d), p3(c, f, e), p3(a, b, e)])
+        B.vlak("zolderhout", [p3(u0, z0, e), p3(u1, z0, e), p3(u1, z1, e), p3(u0, z1, e)])
         gemaakt += 1
     if B.v:
         me = bpy.data.meshes.new("zolders")
