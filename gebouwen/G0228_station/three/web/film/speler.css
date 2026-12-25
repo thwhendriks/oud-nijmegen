@@ -56,12 +56,12 @@ html[data-film] #filminfo { display: grid; }
 .film-los .film-regel { color: #fff; text-shadow: 0 0 34px rgba(0, 0, 0, .55), 0 3px 8px rgba(0, 0, 0, .55); }
 
 /* over de film: op een telefoon een blad van onderen, op een breed scherm een strook rechts */
-.film-blad { position: fixed; inset: auto 0 0; box-sizing: border-box; width: auto; max-width: none; max-height: 82vh; max-height: 82dvh; margin: 0; padding: 18px var(--rand-r) max(18px, env(safe-area-inset-bottom, 0px)) var(--rand);
+.film-blad { position: fixed; inset: auto 0 0; box-sizing: border-box; width: auto; max-width: none; max-height: 82vh; max-height: 82dvh; margin: 0; padding: 0 var(--rand-r) max(18px, env(safe-area-inset-bottom, 0px)) var(--rand);
   border: 0; border-top: 1px solid var(--lijn); background: var(--blad); color: var(--inkt); overflow-y: auto; overscroll-behavior: contain; --van: translateY(100%); }
 .film-blad::backdrop { background: rgba(24, 28, 31, .45); }
 .film-blad .maat { margin-top: 26px; }
-.film-blad .maat:first-of-type { margin-top: 0; }
-.film-blad > .rond { position: sticky; float: right; top: 0; z-index: 1; margin: -6px 0 0 12px; }
+.film-blad .maat:first-of-type { position: sticky; top: 0; z-index: 1; margin-top: 0; padding: 18px 56px 10px 0; background: var(--blad); }   /* de kop blijft staan, de tekst schuift eronderdoor */
+.film-blad > .rond { position: sticky; float: right; top: 7px; z-index: 2; margin: 7px 0 -51px; }   /* neemt geen plaats in: de lijn onder de kop loopt door */
 @media (min-width: 700px) {
   .film-blad { inset: 0 0 0 auto; width: 420px; height: 100vh; height: 100dvh; max-height: none; border-top: 0; border-left: 1px solid var(--lijn); --van: translateX(100%); }
 }

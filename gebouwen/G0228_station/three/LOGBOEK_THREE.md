@@ -1035,7 +1035,7 @@ met een kortere lens geeft bijna hetzelfde beeld. Op het plein zie je het wel. `
 | Plaats (X; Y; hoogte, m) | −11,68; −48,16; 1,70 | −15,52; −54,05; 0,74 |
 | Brandpunt | 28,7 mm | 32,9 mm |
 | Afwijking gevel, gemiddeld op 3.972 beeldpunten | 14 | 18 |
-| Lichtmast, top en voet | staat ernaast | binnen 9 beeldpunten |
+| Lichtmast, top en voet | 235 en 255 beeldpunten ernaast | binnen 9 beeldpunten |
 
 Ook de telefooncel, de trammast en de stoeprand vallen nu samen. De telefooncel past het best als hij 0,9 m dichter bij de gevel staat dan in het model; dat valt
 binnen de 1 tot 2 m waarin de foto's op het plein verschillen, dus hij blijft staan.
