@@ -13,6 +13,7 @@ import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { leesNiveaus, maakBlokken, zonderBundel } from './niveaus.js';
 import { leesPlanten, maakPlanten } from './planten.js';
+import { film } from './film/speler.js';
 
 const $ = (id) => document.getElementById(id);
 const toneel = $('toneel');
@@ -23,7 +24,8 @@ const aanraak = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoi
 const klein = Math.min(screen.width, screen.height) < 900;
 const weinig = (navigator.deviceMemory || 8) <= 4;
 let licht = (aanraak && klein) || weinig;
-if (localStorage.getItem('station3-vastgelopen')) licht = true;   // de vorige keer liep de pagina vast
+const onthoud = { lees(k) { try { return localStorage.getItem(k); } catch { return null; } }, zet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* geen opslag */ } } };
+if (onthoud.lees('station3-vastgelopen')) licht = true;   // de vorige keer liep de pagina vast
 if (zoek.has('licht')) licht = true;
 if (zoek.has('vol')) licht = false;
 const STAND = licht ? 'licht' : 'vol';
@@ -71,13 +73,13 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 let opgehaald = 0;
 const t0 = performance.now();
 const oudFetch = window.fetch;
-async function haal(url, pogingen = 4) {
+async function haal(url, pogingen = 4, tussenstand = null) {
   // GitHub Pages geeft soms even een 503 (bijvoorbeeld tijdens het bijwerken): dan opnieuw proberen
   for (let i = 1; ; i++) {
     try {
       const r = await oudFetch(VERSIE ? `${url}?v=${VERSIE}` : url);
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
-      const b = await r.arrayBuffer();
+      const b = tussenstand ? await metTussenstand(r, tussenstand) : await r.arrayBuffer();
       opgehaald += b.byteLength;
       return b;
     } catch (e) {
@@ -85,6 +87,23 @@ async function haal(url, pogingen = 4) {
       await new Promise((ok) => setTimeout(ok, 600 * i * i));
     }
   }
+}
+// het grootste bestand duurt het langst: dan is te zien dat er iets gebeurt
+async function metTussenstand(r, tussenstand) {
+  const groot = r.headers.get('content-encoding') ? 0 : Number(r.headers.get('content-length'));
+  if (!groot || !r.body) return r.arrayBuffer();
+  const b = new Uint8Array(groot), lezer = r.body.getReader();
+  let n = 0;
+  for (;;) {
+    const { done, value } = await lezer.read();
+    if (done) break;
+    if (n + value.length > groot) throw new Error('bestand is langer dan opgegeven');
+    b.set(value, n);
+    n += value.length;
+    tussenstand(n / groot);
+  }
+  if (n !== groot) throw new Error('bestand is niet compleet');
+  return b.buffer;
 }
 
 // ---------------------------------------------------------------- gedeelde uniforms
@@ -432,9 +451,14 @@ function maakMateriaal(naam, info, zone) {
   return mat;
 }
 
+// De film toont hoe ver het laden is. De delen volgen het aantal bytes: omgeving 8%, dan per zone het model, het licht en de
+// materialen (begin en aandeel); de laatste 2% is het klaarzetten.
+const DEEL = { buiten: { model: [.08, .46], licht: [.54, .07], tegels: [.61, .08] }, binnen: { model: [.69, .18], licht: [.87, .07], tegels: [.94, .04] } };
+const meld = (zone, wat, d) => film.voortgang(DEEL[zone][wat][0] + DEEL[zone][wat][1] * d);
+
 async function ladeZone(zone) {
   const [gltf, niveaus] = await Promise.all([
-    haal(MODEL(zone)).then((b) => new Promise((ok, mis) => gltfLader.parse(b, './', ok, mis))),
+    haal(MODEL(zone), 4, (d) => meld(zone, 'model', d)).then((b) => new Promise((ok, mis) => gltfLader.parse(b, './', ok, mis))),
     haal(MODEL(zone).replace('.glb', '.niveaus.bin')).then(leesNiveaus),
   ]);
   geladen++;
@@ -489,7 +513,8 @@ async function ladeZone(zone) {
     if (info.soort === 'lm') loopbaar.push(mesh);
   }
   teLaden += lms.length;
-  for (const p of lms) p.then(() => { geladen++; voortgang(zone === 'buiten' ? 'Gevels en licht' : 'De hal'); });
+  let licht1 = 0;
+  for (const p of lms) p.then(() => { geladen++; voortgang(zone === 'buiten' ? 'Gevels en licht' : 'De hal'); meld(zone, 'licht', ++licht1 / lms.length); });
   await Promise.all(lms);
   zones[zone].add(gltf.scene);
   gltf.scene.updateMatrixWorld(true);
@@ -498,14 +523,16 @@ async function ladeZone(zone) {
   return meshes;
 }
 
-async function ladeTegels(meshes) {
+async function ladeTegels(meshes, zone) {
   const nodig = new Set(meshes.map((m) => m.userData.info?.mat).filter((m) => manifest.materialen[m]?.tegel));
   teLaden += nodig.size;
+  let tegels1 = 0;
   await Promise.all([...nodig].map(async (matNaam) => {
     let t;
     try { t = await tegel(matNaam); } catch (e) { console.warn('textuur niet geladen, gemiddelde kleur blijft:', matNaam, e.message); geladen++; return; }
     geladen++;
     voortgang('Baksteen, steen en hout');
+    meld(zone, 'tegels', ++tegels1 / nodig.size);
     for (const mesh of meshes) {
       if (mesh.userData.info?.mat !== matNaam) continue;
       const mat = mesh.material;
@@ -781,13 +808,18 @@ function hoogteOnder(x, z, tot) {
 
 // ---------------------------------------------------------------- de camera: kijken en lopen
 const OOG = 1.62;
-const stand = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, fov: 55 };
+// rol en schuif zijn er alleen voor de overgang van de film naar het model: een foto hangt nooit helemaal recht, en haar midden
+// ligt niet midden op het scherm (schuif in beeldpunten). Bij de eerstvolgende beweging lopen ze terug naar nul.
+const stand = { pos: new THREE.Vector3(), yaw: 0, pitch: 0, fov: 55, rol: 0, schuif: [0, 0] };
 let vlucht = null;           // lopende beweging
 let vaart = { yaw: 0, pitch: 0 };
 
 function zetCamera() {
   camera.position.copy(stand.pos);
-  camera.rotation.set(stand.pitch, stand.yaw, 0);
+  camera.rotation.set(stand.pitch, stand.yaw, stand.rol);
+  const [sx, sy] = stand.schuif;
+  if (sx || sy) camera.setViewOffset(el.clientWidth, el.clientHeight, sx, sy, el.clientWidth, el.clientHeight);
+  else if (camera.view?.enabled) camera.clearViewOffset();
   if (camera.fov !== stand.fov) { camera.fov = stand.fov; camera.updateProjectionMatrix(); }
 }
 
@@ -802,7 +834,7 @@ const zacht = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
 // Een beweging is een reeks punten (bij binnen naar buiten door de voordeur), met kijkrichting en brandpunt.
 function vlieg(punten, doelKijk, fov, duur) {
-  const start = { pos: stand.pos.clone(), yaw: stand.yaw, pitch: stand.pitch, fov: stand.fov };
+  const start = { pos: stand.pos.clone(), yaw: stand.yaw, pitch: stand.pitch, fov: stand.fov, rol: stand.rol, schuif: stand.schuif };
   const pad = [start.pos, ...punten];
   let lengte = 0;
   const stukken = [];
@@ -879,6 +911,8 @@ function stapVlucht(dt) {
   while (i < v.stukken.length - 1 && afstand > v.stukken[i]) { afstand -= v.stukken[i]; i++; }
   const a = v.pad[i], b = v.pad[i + 1];
   stand.pos.lerpVectors(a, b, v.stukken[i] > 0 ? Math.min(1, afstand / v.stukken[i]) : 1);
+  stand.rol = v.start.rol * (1 - s);
+  stand.schuif = v.start.schuif.map((x) => x * (1 - s));
   if (v.lopen) {
     // lopen: de ogen volgen de vloer (treden, stoep, de vloer van de hal ligt hoger)
     const h = hoogteOnder(stand.pos.x, stand.pos.z, stand.pos.y - 0.6);
@@ -935,16 +969,16 @@ function deurRoute(van, naar) {
   return a ? [binnenkant, drempel, buiten, naar] : [buiten, drempel, binnenkant, naar];
 }
 
-function gaNaar(sp, direct = false) {
+function gaNaar(sp, direct = false, duur) {
   for (const s of standpunten) s.knop.setAttribute('aria-pressed', String(s === sp));
   const pos = b2t(sp.pos), doel = b2t(sp.doel);
   const kijk = kijkNaar(pos, doel);
   if (direct) {
-    stand.pos.copy(pos); stand.yaw = kijk.yaw; stand.pitch = kijk.pitch; stand.fov = sp.fov;
+    stand.pos.copy(pos); stand.yaw = kijk.yaw; stand.pitch = kijk.pitch; stand.fov = sp.fov; stand.rol = 0; stand.schuif = [0, 0];
     vraagBeeld();
     return;
   }
-  vlieg(deurRoute(stand.pos, pos), kijk, sp.fov);
+  vlieg(deurRoute(stand.pos, pos), kijk, sp.fov, duur);
 }
 
 // ---------------------------------------------------------------- bediening
@@ -1095,14 +1129,35 @@ function plaatsDoel() {
 }
 function wenkWeg() { $('wenk').hidden = true; }
 
+// ---------------------------------------------------------------- van de film naar het model (film/speler.js)
+const voorFilm = {
+  doek: el,
+  weer(w) {                    // zonder getal: hoe het weer nu is
+    if (w === undefined) return weer;
+    $('weer').value = String(Math.round(w * 100));
+    zetWeer(w);
+  },
+  // de plek van een fotograaf: plaats in de maten van het model (Blender), hoeken in graden
+  zet({ pos, yaw, pitch, rol, fov, schuif }) {
+    const r = THREE.MathUtils.degToRad;
+    vlucht = null; vaart = { yaw: 0, pitch: 0 };
+    stand.pos.copy(b2t(pos));
+    stand.yaw = r(yaw); stand.pitch = r(pitch); stand.rol = r(rol); stand.fov = fov; stand.schuif = schuif;
+    nietLangerGekozen();
+    vraagBeeld();
+  },
+  naarBegin(ms) { gaNaar(standpunten[0], false, ms / 1000); },
+};
+
 // volledig scherm (als vlak over de pagina: werkt ook op de iPhone)
 $('groot').addEventListener('click', () => {
-  const vol = toneel.classList.toggle('vol');
-  document.documentElement.classList.toggle('vast', vol);
-  $('groot').setAttribute('aria-label', vol ? 'Volledig scherm sluiten' : 'Volledig scherm');
-  maatAan();
+  document.documentElement.classList.toggle('vast', toneel.classList.toggle('vol'));
 });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && toneel.classList.contains('vol')) $('groot').click(); });
+// ook de film kan het scherm vullen: de knop zegt altijd wat hij gaat doen
+function volgScherm() { $('groot').setAttribute('aria-label', toneel.classList.contains('vol') ? 'Volledig scherm sluiten' : 'Volledig scherm'); }
+new MutationObserver(volgScherm).observe(toneel, { attributeFilter: ['class'] });
+volgScherm();
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && toneel.classList.contains('vol') && !('film' in document.documentElement.dataset)) $('groot').click(); });      // met een film is de pagina alleen de kijker
 
 // betrouwbaarheid
 let betrDoel = 0;
@@ -1131,6 +1186,15 @@ let belichting = 0;      // in stops, boven op de belichting van de renders
 const meet = { beelden: 0, tijd: 0, fps: 0, laatst: performance.now(), drie: 0, teken: 0 };
 let vorige = performance.now();
 let zichtbaar = true;
+let achterFilm = 0;
+// Shaders vertalen houdt de pagina op: op een telefoon staat de film dan een tel stil. Achter de film gebeurt het daarom vooraf en
+// buiten de hoofddraad om, en wordt er tot die tijd niets getekend.
+let warm = false;
+async function warmOp(wat = scene) {
+  if (film.bedekt) await renderer.compileAsync(wat, camera, scene);
+  warm = true;
+  vraagBeeld();
+}
 new IntersectionObserver(([i]) => { zichtbaar = i.isIntersecting; if (zichtbaar) vraagBeeld(); }).observe(toneel);
 
 function lus(nu) {
@@ -1138,6 +1202,8 @@ function lus(nu) {
   const dt = Math.min(0.1, (nu - vorige) / 1000);
   vorige = nu;
   if (!manifest || !zichtbaar) return;
+  // achter de film is het model niet te zien: dan hoogstens één beeld per seconde, zodat de texturen vast op de videokaart staan
+  if (film.bedekt) { if (!warm || nu - achterFilm < 1000) return; achterFilm = nu; }
   let bezig = stapVlucht(dt) | stapToetsen(dt) | stapKlok(dt);
   if (!sleep && (Math.abs(vaart.yaw) > 1e-4 || Math.abs(vaart.pitch) > 1e-4)) {
     stand.yaw += vaart.yaw * dt * 60;
@@ -1206,13 +1272,40 @@ function schatGpu() {
 // ---------------------------------------------------------------- vastlopen opvangen
 el.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
-  localStorage.setItem('station3-vastgelopen', '1');
+  onthoud.zet('station3-vastgelopen', '1');
   $('ladentekst').textContent = 'De videokaart gaf het op. Opnieuw in de lichte stand…';
   toneel.classList.remove('klaar');
   setTimeout(() => location.reload(), 1200);
 });
 
 // ---------------------------------------------------------------- start
+// Tot de hal er is, kijk je door ramen en deuren in een donkere ruimte, en niet dwars door het gebouw naar de lucht erachter.
+function donkereHal() {
+  const { min, max } = manifest.hal_three, groep = new THREE.Group();
+  const zwart = new THREE.MeshBasicMaterial({ color: 0x0b0a09, side: THREE.BackSide });
+  // halve breedte, bovenkant en voorkant (m): de hal tot onder de goot, en het deel achter het portaal, dat hoger is en verder naar voren springt
+  for (const [half, top, voor] of [[max[0] - 0.3, max[1] - 2.8, max[2] - 6], [4.6, max[1], max[2] - 3.4]]) {
+    const doos = new THREE.Mesh(new THREE.BoxGeometry(2 * half, top - min[1], voor - min[2]), zwart);
+    doos.position.set(0, (min[1] + top) / 2, (min[2] + voor) / 2);
+    groep.add(doos);
+  }
+  scene.add(groep);
+  return groep;
+}
+
+async function ladeHal(donker) {
+  voortgang('De hal');
+  zones.binnen.visible = !film.bedekt;       // achter de film komt de hal er in één keer bij, als alles er is
+  const binnen = await ladeZone('binnen');
+  zetWeer(weer);
+  renderer.shadowMap.needsUpdate = true;
+  if (zones.binnen.visible) scene.remove(donker);
+  await film.rust();                         // loopt de overgang al, dan wacht de rest: uitpakken geeft haperingen
+  await ladeTegels(binnen, 'binnen');
+  await film.rust();
+  if (!zones.binnen.visible) { await warmOp(zones.binnen); await film.rust(); zones.binnen.visible = true; renderer.shadowMap.needsUpdate = true; scene.remove(donker); vraagBeeld(); }
+}
+
 async function start() {
   requestAnimationFrame(lus);
   voortgang('Laden');
@@ -1225,15 +1318,17 @@ async function start() {
   maakStandpunten();
   gaNaar(standpunten[0], true);
   zetCamera();
+  await film.magLaden;             // speelt er een film, dan krijgt die eerst zijn voorraad
   // omgeving: lucht als achtergrond, rondom-beelden voor de spiegelingen
   teLaden = 5;
+  let om1 = 0;
   const [hemel, sb, sbi, spl, patroon] = await Promise.all([
     ladeKtx2('hemel.png'),
     ladeHdr(manifest.omgeving.spiegel_buiten),
     ladeHdr(manifest.omgeving.spiegel_binnen),
     manifest.omgeving.spiegel_plein ? ladeHdr(manifest.omgeving.spiegel_plein) : null,
     ladeKtx2('patroon_matglas.png').catch(() => null),
-  ]);
+  ].map((p) => { p?.then(() => film.voortgang(0.016 * ++om1), () => {}); return p; }));
   geladen += 5;
   hemel.colorSpace = THREE.SRGBColorSpace;
   hemel.wrapS = THREE.RepeatWrapping;
@@ -1254,18 +1349,21 @@ async function start() {
   pasSchaduwAan(true);
   toneel.classList.add('klaar');
   $('bezig').setAttribute('data-aan', '');
-  await ladeTegels(buiten);
-  voortgang('De hal');
-  const binnen = await ladeZone('binnen');
-  zetWeer(weer);
-  renderer.shadowMap.needsUpdate = true;
-  await ladeTegels(binnen);
+  const donker = donkereHal();
+  await ladeTegels(buiten, 'buiten');
+  await warmOp();
+  const hal = ladeHal(donker);
+  // De film gaat over in het model als ook de hal er is: die zie je door de ramen. Op een trage verbinding duurt dat te lang; dan
+  // is het achter de ramen eerst donker.
+  if (film.bedekt) await Promise.race([hal, new Promise((ok) => setTimeout(ok, 12000))]);
+  film.klaar(voorFilm);
+  await hal;
   await ladePlanten(buiten).catch((e) => console.warn('planten:', e));
   $('bezig').removeAttribute('data-aan');
   $('m-tijd').textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s (eerste beeld na ${(eersteBeeld / 1000).toFixed(1)} s)`;
   toonMeting();
-  localStorage.removeItem('station3-vastgelopen');
-  setTimeout(() => { if (!$('wenk').hidden) $('wenk').hidden = true; }, 9000);
+  onthoud.zet('station3-vastgelopen');
+  film.voorbij.then(() => setTimeout(() => { if (!$('wenk').hidden) $('wenk').hidden = true; }, 9000));
   window.__station = {
     get planten() { return planten; },
     scene, renderer, camera, stand, manifest, standpunten, U, meet, blokken, zetWeer, zon, vraagBeeld, vloer, muren, muurAfstand, wijzers, zetWijzers,
@@ -1286,4 +1384,5 @@ new MutationObserver(() => { if (toneel.classList.contains('klaar') && !eersteBe
 start().catch((e) => {
   console.error(e);
   $('ladentekst').textContent = 'Laden mislukt: ' + e.message;
+  film.mislukt(e.message);
 });
