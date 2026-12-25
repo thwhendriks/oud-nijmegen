@@ -69,7 +69,7 @@ async function haal(url, van, tot, rustig) {
 // ---------------------------------------------------------------- toestand
 if (zoek.has('kaal')) toneel.classList.add('kaal');          // alleen het beeld, om te vergelijken
 let inhoud, motor, model, stroom, texturen, loper, vloer, punten = [], klaar = false;
-const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, blokjes: false, gewicht: 0, rust: false };
+const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, blokjes: false, gewicht: 0, rust: false };
 const meet = { t: [], fps: 0, gpu: 0, gpuRij: [], laatst: 0 };
 const onrustig = (n = 10) => { S.onrust = Math.max(S.onrust, n); S.rust = false; };
 

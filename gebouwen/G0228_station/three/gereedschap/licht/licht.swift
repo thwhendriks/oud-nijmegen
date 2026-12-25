@@ -119,18 +119,23 @@ final class Model {
   func pijp(_ naam: String) -> MTLComputePipelineState { do { return try dev.makeComputePipelineState(function: lib.makeFunction(name: naam)!) } catch { stop("\(naam): \(error)") } }
 
   /// Draait een programma over n plekken. De gedeelde tabellen staan altijd op dezelfde nummers.
+  /// Loopt een ander programma op de videokaart vast, dan breekt macOS ook deze opdrachten af ("innocent victim"): dan nog eens.
   func draai(_ p: MTLComputePipelineState, _ n: Int, _ r: Regel, _ extra: [(Int, MTLBuffer)], vlak: Bool = false) {
-    let c = rij.makeCommandBuffer()!, e = c.makeComputeCommandEncoder()!
-    var q = r
-    e.setComputePipelineState(p); e.setBytes(&q, length: MemoryLayout<Regel>.stride, index: 0)
-    for (i, b) in [(1, bG), (2, bP), (3, bN), (4, bU), (5, bI), (10, bDG)] { e.setBuffer(b, offset: 0, index: i) }
-    for (i, b) in extra { e.setBuffer(b, offset: 0, index: i) }
-    e.setAccelerationStructure(dicht, bufferIndex: 11); e.setAccelerationStructure(glas, bufferIndex: 12); e.setTexture(hemel, index: 0)
-    if vlak { e.dispatchThreads(MTLSize(width: n, height: n, depth: 1), threadsPerThreadgroup: MTLSize(width: 8, height: 8, depth: 1)) }
-    else { e.dispatchThreads(MTLSize(width: n, height: 1, depth: 1), threadsPerThreadgroup: MTLSize(width: min(64, p.maxTotalThreadsPerThreadgroup), height: 1, depth: 1)) }
-    e.endEncoding(); c.commit(); c.waitUntilCompleted()
-    if let f = c.error { stop("\(f)") }
-    gpu += c.gpuEndTime - c.gpuStartTime
+    for poging in 1...6 {
+      let c = rij.makeCommandBuffer()!, e = c.makeComputeCommandEncoder()!
+      var q = r
+      e.setComputePipelineState(p); e.setBytes(&q, length: MemoryLayout<Regel>.stride, index: 0)
+      for (i, b) in [(1, bG), (2, bP), (3, bN), (4, bU), (5, bI), (10, bDG)] { e.setBuffer(b, offset: 0, index: i) }
+      for (i, b) in extra { e.setBuffer(b, offset: 0, index: i) }
+      e.setAccelerationStructure(dicht, bufferIndex: 11); e.setAccelerationStructure(glas, bufferIndex: 12); e.setTexture(hemel, index: 0)
+      if vlak { e.dispatchThreads(MTLSize(width: n, height: n, depth: 1), threadsPerThreadgroup: MTLSize(width: 8, height: 8, depth: 1)) }
+      else { e.dispatchThreads(MTLSize(width: n, height: 1, depth: 1), threadsPerThreadgroup: MTLSize(width: min(64, p.maxTotalThreadsPerThreadgroup), height: 1, depth: 1)) }
+      e.endEncoding(); c.commit(); c.waitUntilCompleted()
+      guard let f = c.error else { gpu += c.gpuEndTime - c.gpuStartTime; return }
+      if poging == 6 { stop("\(f)") }
+      meld("videokaart: \(f.localizedDescription); nog eens (\(poging + 1))")
+      Thread.sleep(forTimeInterval: Double(poging) * 2)
+    }
   }
   func buf<T>(_ a: [T]) -> MTLBuffer { a.withUnsafeBytes { dev.makeBuffer(bytes: $0.baseAddress!, length: max(16, $0.count), options: .storageModeShared)! } }
   func leeg(_ n: Int) -> MTLBuffer { dev.makeBuffer(length: max(16, n), options: .storageModeShared)! }

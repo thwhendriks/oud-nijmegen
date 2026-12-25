@@ -846,6 +846,12 @@ def _uv_dekking(me):
 
 # ---------------------------------------------------------------- bakken
 
+def _pixels(im, px):
+    a = np.empty(px * px * 4, dtype=np.float32)
+    im.pixels.foreach_get(a)
+    return np.nan_to_num(a.reshape(px, px, 4), nan=0.0, posinf=0.0, neginf=0.0)
+
+
 class Bakker:
     """Houdt per materiaal een beeldknoop als bakdoel bij."""
 
@@ -865,6 +871,17 @@ class Bakker:
         n.select = True
         mat.node_tree.nodes.active = n
 
+    @staticmethod
+    def _bak(kw, kleuren):
+        """Bakt. kleuren() geeft daarna een voor een de gebakken tabellen. Valt de videokaart tijdens het bakken uit, dan staat
+        dat alleen in het log van Blender en is alles zonder foutmelding zwart: dan nog eens."""
+        for poging in range(3):
+            bpy.ops.object.bake(**kw)
+            if kw.get("pass_filter") != {"COLOR"} or any(a[..., :3].any() for a in kleuren()):
+                return
+            _log(f"LET OP: de gebakken kleur is helemaal zwart (poging {poging + 1})")
+        raise RuntimeError("de gebakken kleur blijft zwart: is er iets met de videokaart?")
+
     def beeld(self, ob, soort, passen, px, uv, samples, marge=4, alfa=False, normaal=False, ruimte="TANGENT"):
         im = bpy.data.images.new("three_bak", px, px, alpha=alfa, float_buffer=True)
         im.colorspace_settings.name = "Non-Color" if normaal else "Linear Rec.709"
@@ -879,11 +896,10 @@ class Bakker:
             kw["pass_filter"] = set(passen)
         if normaal:
             kw["normal_space"] = ruimte
-        bpy.ops.object.bake(**kw)
-        a = np.empty(px * px * 4, dtype=np.float32)
-        im.pixels.foreach_get(a)
+        self._bak(kw, lambda: [_pixels(im, px)])
+        a = _pixels(im, px)
         bpy.data.images.remove(im)
-        return np.nan_to_num(a.reshape(px, px, 4), nan=0.0, posinf=0.0, neginf=0.0)
+        return a
 
     @staticmethod
     def laag(me):
@@ -904,10 +920,13 @@ class Bakker:
         kw = dict(type=soort, margin=0, use_clear=True, target="VERTEX_COLORS")
         if passen:
             kw["pass_filter"] = set(passen)
-        bpy.ops.object.bake(**kw)
-        a = np.empty(len(me.vertices) * 4, dtype=np.float32)
-        at.data.foreach_get("color", a)
-        return np.nan_to_num(a.reshape(-1, 4), nan=0.0)
+
+        def lees():
+            a = np.empty(len(me.vertices) * 4, dtype=np.float32)
+            at.data.foreach_get("color", a)
+            return np.nan_to_num(a.reshape(-1, 4), nan=0.0)
+        self._bak(kw, lambda: [lees()])
+        return lees()
 
     def beelden(self, ob, delen, soort, passen, samples, marge=2, alfa=False, normaal=False):
         """Als beeld(), maar voor alle groepen van een samengevoegd object in één opdracht: elk materiaal
@@ -927,13 +946,11 @@ class Bakker:
             kw["pass_filter"] = set(passen)
         if normaal:
             kw["normal_space"] = "OBJECT"
-        bpy.ops.object.bake(**kw)
+        self._bak(kw, lambda: (_pixels(ims[naam], px) for naam, mat, px in delen))
         uit = {}
-        for naam, mat, px in delen:
-            a = np.empty(px * px * 4, dtype=np.float32)
-            ims[naam].pixels.foreach_get(a)
+        for naam, mat, px in delen:         # een voor een opgeruimd: samen zijn het gigabytes
+            uit[naam] = _pixels(ims[naam], px)
             bpy.data.images.remove(ims[naam])
-            uit[naam] = np.nan_to_num(a.reshape(px, px, 4), nan=0.0, posinf=0.0, neginf=0.0)
         return uit
 
     def opruimen(self):
@@ -1530,7 +1547,7 @@ def bak_uniek(scene, bakker, gr, ppm, map_uit, samples):
     n = nor * 2 - 1
     _bewaar(basis + "_kleur.png", _naar_srgb(kleur[..., :3]))
     _bewaar(basis + "_nr.png", np.concatenate([n[..., :2] * 0.5 + 0.5, ruw], axis=2))
-    gem = kleur[..., :3].reshape(-1, 3)[kleur[..., 3].ravel() > 0.5].mean(axis=0) if (kleur[..., 3] > 0.5).any() else np.array([0.5, 0.5, 0.5])
+    gem = kleur[..., :3][kleur[..., :3].any(axis=2)].mean(axis=0)       # zonder de lege hoeken van het vel
     return {"kleur": os.path.basename(basis + "_kleur.png"), "nr": os.path.basename(basis + "_nr.png"), "px": px,
             "gemiddeld": [float(x) for x in gem], "ruw_gemiddeld": float(ruw.mean()), "coord": "lm"}
 
