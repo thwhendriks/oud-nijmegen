@@ -22,7 +22,7 @@ lm_min_breedte_m = 0.05
 # naar de marges (5% gevuld bij 2048 px); smaller dan dit krijgt het licht per hoekpunt.
 lm_min_breedte_per_materiaal_m = { gietijzer = 0.2 }
 # De lichte bomen en struiken staan er alleen tot de echte er zijn (bouwlib/three_planten.py): een kleine kaart is genoeg. Het terrein is effen.
-lm_px_per_m_per_materiaal = { loof = 2.0, heester = 2.0, naaldgroen = 2.0, stam = 2.0, noord_loof = 2.0, noord_naald = 2.0, terrein = 2.0, trottoirband = 4.0 }
+lm_px_per_m_per_materiaal = { loof = 2.0, heester = 2.0, naaldgroen = 2.0, stam = 2.0, noord_loof = 2.0, noord_naald = 2.0, terrein = 2.0, trottoirband = 4.0, kamerwand = 4.0, kamerhout = 4.0, kamervloer = 4.0, kamerplafond = 3.0, vitrage = 4.0, zolderhout = 3.0 }
 # De perronzijde is ruim 280 m lang: rails, gootranden en ijzerwerk zouden elk een eigen kaart van 2048 vragen.
 lm_min_breedte_perron_m = 0.30
 lm_px_per_m_perron = 2.0           # grover dan de pleingevels: ver van het plein, en het zonlicht komt live
@@ -93,6 +93,11 @@ perron_goot_kei = [1.722, 1.62]
 perron_goot_strek = [1.68, 1.68]
 perron_tegel = [1.98, 1.938]
 perron_rollaag = [1.6, 1.76]
+perron_helling = [1.68, 1.68]
+# De wanden van de tunnel ([bouwdeel.tunnel.tegel] in gebouw.toml): hele tegels, schuin gelegd, langs de rand en liggend.
+wandtegel_ruit = [1.2416795, 1.2416795]
+wandtegel_rand = [1.24, 1.04]
+wandtegel_steen = [1.695, 1.67]
 zink = [1.95, 2.0]
 natuursteen = [1.6, 1.6]
 hardsteen = [1.6, 1.6]
@@ -104,7 +109,7 @@ luifelhout = [1.0, 1.0]
 luifelrand = [1.0, 1.0]
 
 [tegel.coord]
-# Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters), "patroon" (het verband) of "steen" (de laag
+# Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters), "patroon" (het verband om een rib of zuiltje) of "steen" (de laag
 # van de bestrating, die per vak de rijrichting volgt) of "langs" (alleen x: de golfplaat van de perronkap).
 rib = "patroon"
 kapdak = "langs"
@@ -119,6 +124,14 @@ perron_goot_kei = "steen"
 perron_goot_strek = "steen"
 perron_tegel = "steen"
 perron_rollaag = "steen"
+perron_helling = "steen"
+wandtegel_ruit = "steen"
+wandtegel_rand = "steen"
+wandtegel_steen = "steen"
+
+[tegel.zelfde]
+# Dezelfde stof op een andere plek deelt de tegel: de ribben en zuiltjes in de hal zijn van de steen van de gevel.
+rib = "baksteen"
 
 [tegel.losse_stenen]
 # Metselwerk en bestrating legt de kijker steen voor steen: op elke plek een willekeurige steen uit de tegel, zodat
@@ -161,6 +174,12 @@ fout_px_licht = 1.5
 [weglaten]
 # Ruimtes die vanuit de hal en van buiten niet te zien zijn.
 binnen = ["wachtkamer", "buffet"]
+stoffen_binnen = []                 # materialen van de hal die niet meegaan
+
+[kamers]
+# Eenvoudige kamers met vitrage achter de ramen van vleugels en hoekgebouwen (bouwlib/kamers.py, maten in interieur.toml), zodat je niet
+# dwars door het gebouw kijkt. In de gewone kijker nog uit: dat vraagt een nieuwe bak van het licht en meer geheugen op de telefoon.
+aan = false
 
 [perronzijde]
 # Helemaal voluit telt de perronzijde ruim vier miljoen driehoeken. Deze bestanden van bouwlib gaan voluit mee, de rest zoals in
@@ -178,6 +197,22 @@ voluit = ["lichtband", "perron"]
 [telefoon.licht]
 samples_indirect = 28       # een kwart: de kaarten gaan daarna naar de halve maat, dus vier texels samen
 samples_direct = 12
+
+# Het hele model voor de proefkijker in web/volledig (THREE_VOLLEDIG=1, naar three/uit_volledig). Zijn licht rekent gereedschap/licht uit.
+[volledig.weglaten]
+binnen = []                         # ook de wachtkamer derde klasse en het buffet
+# De hal heeft eigen glas-in-lood, 2 tot 31 cm voor dat van de gevel. Twee keer hetzelfde ruitjespatroon achter elkaar flikkert zodra je
+# loopt. In het echt zit er één ruit, dus hier blijft alleen die van de gevel (van 276,6 m2 glas in de hal ligt 96,7% daar precies achter).
+stoffen_binnen = ["matglas"]
+
+[volledig.kamers]
+aan = true
+
+[volledig.perronzijde]
+voluit = ["*"]                      # ook de tunnel: licht heeft die gladde wanden en een grijze vloer, zonder tegels en klinkers
+
+[volledig.licht]
+lm_px_per_m_vloer_buiten = 3.5      # 1,2 gaf een plek licht per meter: lichte vegen op het perron en in de kap
 
 [licht_versie]
 # De lichte versie voor telefoons: snijwerk en smeedwerk vereenvoudigd, texturen kleiner.

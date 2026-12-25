@@ -199,7 +199,7 @@ export class Stroom {
 
   async pakUit(i, stuk) {
     const { paginas, nd } = this.model, q = paginas[i];
-    const r = await this.werkers.doe({ taak: 'pagina', data: stuk, tel: q.slice(6, 10), lengte: q.slice(10, 14), nd: nd.slice(q[3], q[3] + q[4]) }, this.voorraad ? [] : [stuk]);
+    const r = await this.werkers.doe({ taak: 'pagina', data: stuk, tel: q.slice(6, 9), lengte: q.slice(9, 12), nd: nd.slice(q[3], q[3] + q[4]) }, this.voorraad ? [] : [stuk]);
     this.binnen.push([i, r.uit]);
   }
 

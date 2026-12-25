@@ -9,24 +9,34 @@ import { closeSync, existsSync, openSync, readdirSync, readFileSync, rmSync, wri
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 
-const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
+export const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
 
 export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) {
-  const manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), vorm = JSON.parse(readFileSync(join(DELEN, 'vorm.json'), 'utf8'));
+  const manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), licht = JSON.parse(readFileSync(join(UIT, 'licht', 'licht.json'), 'utf8')), vorm = JSON.parse(readFileSync(join(DELEN, 'vorm.json'), 'utf8'));
   for (const f of readdirSync(DELEN)) if (/^(beeld|planten)_.*\.bin$/.test(f)) rmSync(join(DELEN, f));
+
+  // het licht per groep: het bereik van de opslag, de kleur van het weerkaatste zonlicht en de namen van de lichtkaarten
+  for (const [naam, info] of Object.entries(manifest.groepen)) {
+    const l = licht.groepen[naam];
+    if (!l) continue;
+    const { laag, hoog, zonkleur, nat } = l;
+    info.licht = { laag, hoog, zonkleur, ...(info.soort === 'lm' ? { kaart: `lm_${naam}.png`, zon: `zon_${naam}.png`, ...(nat ? { nat } : {}) } : {}) };
+    if (licht.rang[naam]) info.rang = licht.rang[naam];
+    for (const k of ['lm', 'vc', 'lm_ruw']) delete info[k];
+  }
 
   // welke texturen de kijker gebruikt
   const nodig = new Set(['hemel.png', 'patroon_matglas.png']);
   for (const g of vorm.groepen) {
     const info = manifest.groepen[g.naam], m = manifest.materialen[info.mat];
     if (info.soort !== 'glas' && m?.tegel) { nodig.add(m.tegel.kleur); nodig.add(m.tegel.nr); }
-    if (info.lm) { nodig.add(info.lm.bestand); if (info.lm.zon) nodig.add(info.lm.zon.bestand); }
+    if (info.licht?.kaart) { nodig.add(info.licht.kaart); nodig.add(info.licht.zon); }
   }
   const map = join(SITE, 'data', 'tex');
   for (const f of readdirSync(map)) if (f.startsWith('planten_')) nodig.add(f.replace('.ktx2', '.png'));
 
   // de lucht en de lichtkaarten van buiten vooraan: die bepalen het eerste beeld; de hal achteraan
-  const rang = (n) => (n === 'hemel.png' ? 0 : n.startsWith('lm_buiten') ? 1 : /^tegel_.*_kleur/.test(n) ? 2 : n.startsWith('tegel') ? 3 : n.startsWith('planten') ? 4 : 5);
+  const rang = (n) => (n === 'hemel.png' ? 0 : /^(lm|zon)_buiten/.test(n) ? 1 : /^tegel_.*_kleur/.test(n) ? 2 : n.startsWith('tegel') ? 3 : n.startsWith('planten') ? 4 : 5);
   const namen = [...nodig].sort((a, b) => rang(a) - rang(b) || (a < b ? -1 : 1)), texturen = {};
   const begin = openSync(join(DELEN, 'beeld_begin.bin'), 'w');
   let nr = -1, vol = Infinity, fd = 0, plekB = 0, som = 0;
@@ -59,7 +69,7 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   }
 
   // de vlakken met een lichtkaart: vloeren om op te staan en muren om tegen te stoten, in stappen van 1/128 m
-  const vloer = [], muur = [], S = 128, dicht = {}, halVoor = {}, grond = [];
+  const vloer = [], muur = [], S = 128, dicht = {}, grond = [];
   for (const g of vorm.groepen) {
     const info = manifest.groepen[g.naam];
     if (info.soort !== 'lm') continue;
@@ -77,7 +87,7 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
         som += l; somUv += Math.abs((w[1][0] - w[0][0]) * (w[2][1] - w[0][1]) - (w[2][0] - w[0][0]) * (w[1][1] - w[0][1]));
         if (l < 1e-6) continue;
         const y = [a[1], b[1], c[1]], hoek = n[1] / l, uit = [...a, ...b, ...c].map((x) => Math.round(x * S));
-        if (hoek >= 0.75) { vloer.push(...uit); if (info.mat === 'tegel') meetHalVoor(halVoor, [...a, ...b, ...c]); }
+        if (hoek >= 0.75) vloer.push(...uit);
         else if (vast && hoek > -0.75 && Math.min(...y) < 3 && Math.max(...y) > -1) muur.push(...uit);
       }
     }
@@ -95,15 +105,7 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   const h = createHash('sha256');
   for (const f of readdirSync(DELEN).sort()) if (f.endsWith('.bin')) h.update(f).update(readFileSync(join(DELEN, f)));
   const versie = h.digest('hex').slice(0, 10), { standpunten_blender, groepen, ...rest } = manifest;
-  writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, groepen, vorm, texturen, planten, dicht, halVoor, gras: gras.kop }));
-}
-
-// Waar de hal aan de pleinkant begint, per halve meter afgelezen uit de tegelvloer: het middendeel springt bijna drie meter naar voren.
-function meetHalVoor(uit, d) {
-  for (let i = Math.floor(Math.min(d[0], d[3], d[6]) * 2); i <= Math.max(d[0], d[3], d[6]) * 2; i++) for (const [p, q] of [[0, 3], [3, 6], [6, 0]]) {
-    const deel = (i / 2 + 0.25 - d[p]) / (d[q] - d[p]);
-    if (deel >= 0 && deel <= 1) uit[i] = Math.max(uit[i] ?? -Infinity, Math.round((d[p + 2] + deel * (d[q + 2] - d[p + 2])) * 1000) / 1000);
-  }
+  writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, groepen, vorm, texturen, planten, dicht, gras: gras.kop }));
 }
 
 // Gras staat in tegels van een meter. Per tegel: waar ligt hij in de lichtkaart van de grond eronder? De lichtkaart loopt over een

@@ -97,12 +97,12 @@ export function losseStukken(idx, plek) {
 // Zo raakten letters op de borden stukken kwijt, en natuursteen, baksteen en gietijzer ook (25-12-2026).
 // Platte driehoeken (twee hoeken op één plek, of drie op een lijn) gaan er eerst uit: je ziet ze niet, maar ze verbergen
 // waar de rand van een vlak loopt, en dan verdwijnt er alsnog een stuk.
-export function fijnsteNiveau(alles, pos, attr, nAttr, gewichten, plek, fout) {
+export function fijnsteNiveau(alles, pos, attr, nAttr, gewichten, plek, fout, los = () => false) {
   const idx = alles.filter((_, i) => !plat(alles, i - (i % 3), pos));
   const uit = new Uint32Array(idx.length);
   let n = 0;
   for (const stuk of losseStukken(idx, plek)) {
-    const over = stuk.length > 6 ? vereenvoudig(uitsnede(stuk, pos, attr, nAttr, () => false), nAttr, gewichten, 0, fout)[0] : stuk;
+    const over = stuk.length > 6 ? vereenvoudig(uitsnede(stuk, pos, attr, nAttr, los), nAttr, gewichten, 0, fout)[0] : stuk;
     uit.set(over, n);
     n += over.length;
   }
@@ -249,17 +249,19 @@ function groepeer(blokjes, plek) {
 /**
  * indices, pos (meters, wereld), attr (nAttr getallen per hoekpunt, de normaal eerst), gewichten (meters per eenheid).
  * fijnsteFout: zoveel meter mag het fijnste niveau al van het origineel afwijken.
+ * rand: hoekpunten die moeten blijven staan (1 per hoekpunt), zie maakPerVak.
  * Geeft { indices, blokjes: [{ start, tel, bol, kegel, zelf, ouder }], groepen: [[x, y, z, r, fout]], fijnst }.
  */
-export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, fijnsteFout = 0 }) {
+export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, fijnsteFout = 0, rand = null }) {
   const plek = zelfdePlek(pos);
-  const begin = fijnsteFout > 0 ? fijnsteNiveau(indices, pos, attr, nAttr, gewichten, plek, fijnsteFout) : indices;
+  const vast = new Uint8Array(pos.length / 3);          // plekken van opgegeven blokjes: die rand blijft staan
+  if (rand) for (let i = 0; i < rand.length; i++) if (rand[i]) vast[plek[i]] = 1;
+  const begin = fijnsteFout > 0 ? fijnsteNiveau(indices, pos, attr, nAttr, gewichten, plek, fijnsteFout, (v) => vast[plek[v]] === 1) : indices;
   const groepen = [[0, 0, 0, 0, 0]];         // groep 0: het fijnste niveau, zonder fout
   const maakBlokje = (idx, zelf) => ({ idx, zelf, pogingen: 0, ...omhulling(idx, pos) });
   let wacht = inBlokjes(begin, pos, blok, plek).map((d) => maakBlokje(d, 0));
   const uit = [];
   const eigenaar = new Int32Array(pos.length / 3);
-  const vast = new Uint8Array(pos.length / 3);          // plekken van opgegeven blokjes: die rand blijft staan
   while (wacht.length > 1) {
     const stel = groepeer(wacht, plek);
     eigenaar.fill(-1);
@@ -299,6 +301,35 @@ export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, 
   let start = 0;
   const blokjes = uit.map((b) => { lijst.set(b.idx, start); const r = { start, tel: b.idx.length, bol: b.bol, kegel: b.kegel, zelf: b.zelf, ouder: b.ouder }; start += b.idx.length; return r; });
   return { indices: lijst, blokjes, groepen, fijnst: begin.length / 3 };
+}
+
+/**
+ * Als maakNiveaus, maar dan per vak van `vak` meter, en op de grens van twee vakken blijft elk punt staan. Een nok van 112 m wordt anders op
+ * de grovere niveaus een paar driehoeken over de hele lengte: die moeten dan in één keer opgehaald en getekend worden, ook als je maar een
+ * stuk ervan ziet, en ze passen niet in de fijne opslag van de proefkijker (delen.mjs).
+ */
+export function maakPerVak({ indices, pos, attr, nAttr, vak, ...rest }) {
+  const plek = zelfdePlek(pos), van = new Int32Array(pos.length / 3).fill(-1), rand = new Uint8Array(pos.length / 3), vakken = new Map();
+  for (let t = 0; t < indices.length; t += 3) {
+    const h = [indices[t], indices[t + 1], indices[t + 2]], s = [0, 1, 2].map((k) => Math.floor((pos[h[0] * 3 + k] + pos[h[1] * 3 + k] + pos[h[2] * 3 + k]) / 3 / vak)).join();
+    let v = vakken.get(s);
+    if (!v) vakken.set(s, v = { nr: vakken.size, hoeken: [] });
+    v.hoeken.push(...h);
+    for (const i of h) { const p = plek[i]; if (van[p] === -1) van[p] = v.nr; else if (van[p] !== v.nr) rand[p] = 1; }
+  }
+  const stukken = [], blokjes = [], groepen = [[0, 0, 0, 0, 0]];
+  let start = 0, fijnst = 0;
+  for (const { hoeken } of vakken.values()) {
+    const u = uitsnede(hoeken, pos, attr, nAttr, (v) => rand[plek[v]] === 1), r = maakNiveaus({ indices: u.lokaal, pos: u.p, attr: u.a, nAttr, rand: u.slot, ...rest }), basis = groepen.length - 1;
+    for (const b of r.blokjes) blokjes.push({ ...b, start: b.start + start, zelf: b.zelf ? b.zelf + basis : 0, ouder: b.ouder < 0 ? -1 : b.ouder + basis });
+    for (const g of r.groepen.slice(1)) groepen.push(g);
+    stukken.push(r.indices.map((i) => u.terug[i]));
+    start += r.indices.length; fijnst += r.fijnst;
+  }
+  const lijst = new Uint32Array(start);
+  let o = 0;
+  for (const s of stukken) { lijst.set(s, o); o += s.length; }
+  return { indices: lijst, blokjes, groepen, fijnst };
 }
 
 /** Hoeveel driehoeken er getekend worden als overal dezelfde fout (in meters) mag. Voor het log. */

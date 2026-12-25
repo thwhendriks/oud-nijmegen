@@ -118,17 +118,31 @@ def _uitloging(k, vec):
     return k.ramp(_ruis(k, schaal, 1.0, 4.0, 0.6), 0.62, 0.8)
 
 
+STEEN_M = (0.22, 0.0625)                 # lengte van een steen en hoogte van een laag, met voeg
+VERBAND_STENEN, VERBAND_LAGEN = 4, 8     # in één eenheid van de UV-laag "Verband"
+VERBAND_M = (VERBAND_STENEN * STEEN_M[0], VERBAND_LAGEN * STEEN_M[1])
+
+
 def baksteen(naam="baksteen", k1=(0.30, 0.085, 0.05, 1), k2=(0.40, 0.13, 0.075, 1), voeg=(0.22, 0.2, 0.17, 1), roet=0.55,
-             herstel=(0.42, 0.15, 0.085, 1), alg=(0.07, 0.10, 0.045, 1)):
+             herstel=(0.42, 0.15, 0.085, 1), alg=(0.07, 0.10, 0.045, 1), verband=None):
     """Handvormsteen: elke steen een eigen tint en glans, bakplekken, golvende lagen, ongelijke voegen,
-    een enkele beschadigde hoek en plekken die met een andere steen zijn hersteld."""
+    een enkele beschadigde hoek en plekken die met een andere steen zijn hersteld.
+
+    Met verband (de naam van een UV-laag) ligt dezelfde steen om een vorm binnen, zoals de ribben van het gewelf in de
+    hal. Eén eenheid van die laag is VERBAND_STENEN stenen breed en VERBAND_LAGEN lagen hoog (interieur_detail.metsel).
+    Regen, groene aanslag en herstelde lappen zijn er dan niet."""
     m, k, b = _basis(naam)
     vec, s = _gevelcoord(k)
-    # de lagen golven een fractie
-    uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
-    golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 0.4, 2.0), 0.5), 0.014)
-    golf.node.name = "golf"          # de three.js-kijker zet hem op nul en golft zelf (three_uitvoer.losse_stenen)
-    v2 = k.n("ShaderNodeCombineXYZ", ins={0: uv.outputs[0], 1: k.math("ADD", uv.outputs[1], golf), 2: 0.0}).outputs[0]
+    if verband:
+        # in de UV-laag verspringen de oneven lagen, in het steenpatroon van Blender de even: een halve steen opzij
+        v2 = k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY_ADD"},
+                 {0: k.n("ShaderNodeUVMap", {"uv_map": verband}).outputs[0], 1: (VERBAND_M[0], VERBAND_M[1], 1.0), 2: (STEEN_M[0] / 2, 0.0, 0.0)}).outputs[0]
+    else:
+        # de lagen golven een fractie
+        uv = k.n("ShaderNodeSeparateXYZ", ins={0: vec})
+        golf = k.math("MULTIPLY", k.math("SUBTRACT", _ruis(k, vec, 0.4, 2.0), 0.5), 0.014)
+        golf.node.name = "golf"          # de three.js-kijker zet hem op nul en golft zelf (three_uitvoer.losse_stenen)
+        v2 = k.n("ShaderNodeCombineXYZ", ins={0: uv.outputs[0], 1: k.math("ADD", uv.outputs[1], golf), 2: 0.0}).outputs[0]
     # de voeg is niet overal even breed
     voegmaat = k.math("ADD", 0.0042, k.math("MULTIPLY", _ruis(k, vec, 2.6, 2.0), 0.0045))
     t = k.n("ShaderNodeTexBrick", {"offset": 0.5}, {"Vector": v2, "Color1": k1, "Color2": k2, "Mortar": voeg, "Scale": 1.0,
@@ -148,7 +162,7 @@ def baksteen(naam="baksteen", k1=(0.30, 0.085, 0.05, 1), k2=(0.40, 0.13, 0.075, 
     partij = _ruis(k, vec, 0.18, 3.0, 0.6)
     kleur = k.mix(k.math("MULTIPLY", k.ramp(partij, 0.35, 0.75), 0.32), kleur, (0.09, 0.03, 0.022, 1))
     # herstelde plekken: een lap van een paar meter in een iets andere, schonere steen
-    lap = k.ramp(_ruis(k, vec, 0.11, 1.0, 0.4, 0.6), 0.665, 0.685)
+    lap = 0.0 if verband else k.ramp(_ruis(k, vec, 0.11, 1.0, 0.4, 0.6), 0.665, 0.685)
     kleur = k.mix(k.math("MULTIPLY", lap, 0.6), kleur, k.mix(r, herstel, tuple(x * 0.8 for x in herstel[:3]) + (1,)))
     # beschadigde hoeken: schaars, een lichtere breuk
     cel = k.n("ShaderNodeTexVoronoi", {"feature": "F1"}, {"Vector": v2, "Scale": 9.0}).outputs["Distance"]
@@ -161,10 +175,12 @@ def baksteen(naam="baksteen", k1=(0.30, 0.085, 0.05, 1), k2=(0.40, 0.13, 0.075, 
     kleur = k.mix(t.outputs[1], kleur, voegkleur)
     # vuil waar de regen niet komt, schoon waar het afspoelt, groen aan de noordkant en bij de plint
     v = _vuil(k, vec, s, roet)
-    schoon = k.math("MULTIPLY", _uitloging(k, vec), 0.55)
-    v = k.math("MULTIPLY", v, k.math("SUBTRACT", 1.0, schoon))
+    if not verband:
+        schoon = k.math("MULTIPLY", _uitloging(k, vec), 0.55)
+        v = k.math("MULTIPLY", v, k.math("SUBTRACT", 1.0, schoon))
     kleur = k.mix(v, kleur, (0.035, 0.03, 0.028, 1))
-    kleur = k.mix(k.math("MULTIPLY", _alg(k, vec, s), 0.5), kleur, alg)
+    if not verband:
+        kleur = k.mix(k.math("MULTIPLY", _alg(k, vec, s), 0.5), kleur, alg)
     k.nt.links.new(kleur, b.inputs["Base Color"])
     ruw = k.math("SUBTRACT", k.math("ADD", 0.7, k.math("MULTIPLY", r, 0.22)), k.math("MULTIPLY", hard, 0.3))
     k.nt.links.new(ruw, b.inputs["Roughness"])
@@ -891,8 +907,10 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
         v = kl.get(naam, {}).get("rgb", standaard)
         return tuple(v[:3]) + (1,)
 
-    baksteen("baksteen", c("baksteen_donker", (0.30, 0.085, 0.05)), c("baksteen_licht", (0.40, 0.13, 0.075)),
-             herstel=c("baksteen_herstel", (0.42, 0.15, 0.085)), alg=c("aanslag", (0.07, 0.10, 0.045)))
+    tinten = dict(k1=c("baksteen_donker", (0.30, 0.085, 0.05)), k2=c("baksteen_licht", (0.40, 0.13, 0.075)),
+                  herstel=c("baksteen_herstel", (0.42, 0.15, 0.085)), alg=c("aanslag", (0.07, 0.10, 0.045)))
+    baksteen("baksteen", **tinten)
+    baksteen("rib", **tinten, verband="Verband")      # de ribben en zuiltjes in de hal zijn van dezelfde steen als de gevel
     natuursteen("natuursteen", c("natuursteen", (0.60, 0.54, 0.43)), alg=c("aanslag", (0.07, 0.10, 0.045)))
     natuursteen("hardsteen", c("hardsteen", (0.20, 0.21, 0.22)), roet=0.4, ruw=0.5, alg=c("aanslag", (0.07, 0.10, 0.045)))
     # beeldhouwwerk dat op alle foto's zwart verweerd is (leeuw en pinakels op de topgevel); effen, dus zonder textuur in het web

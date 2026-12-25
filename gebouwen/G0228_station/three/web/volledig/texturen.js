@@ -37,7 +37,7 @@ export class Texturen {
 
   zet(t, van, r) {
     // een nieuwe textuur met de fijnere maten erbij; de grovere worden op de videokaart overgezet
-    const { device } = this.motor, srgb = !/_nr\.png$/.test(t.naam), formaat = r.formaat + (srgb ? '-srgb' : ''), blok = /astc|etc2|bc/.test(formaat) ? 4 : 1, per = /etc2-rgb8unorm|bc1/.test(formaat) ? 8 : blok === 4 ? 16 : 4;
+    const { device } = this.motor, srgb = !/_nr\.png$|^(lm|zon)_/.test(t.naam), formaat = r.formaat + (srgb ? '-srgb' : ''), blok = /astc|etc2|bc/.test(formaat) ? 4 : 1, per = /etc2-rgb8unorm|bc1/.test(formaat) ? 8 : blok === 4 ? 16 : 4;
     const b = Math.max(1, t.b >> van), h = Math.max(1, t.h >> van), n = r.aantal - van;
     const tex = device.createTexture({ size: [b, h], format: formaat, mipLevelCount: n, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC });
     r.uit.forEach(([mb, mh, d], k) => {

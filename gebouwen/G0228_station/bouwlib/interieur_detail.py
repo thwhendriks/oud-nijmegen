@@ -1,5 +1,6 @@
 """Draaiwerk, gebogen profielen en in steen gehouwen maskers van de hal."""
 from math import cos, sin, pi
+from random import Random
 import bmesh
 import bpy
 from mathutils import Vector, Matrix
@@ -401,6 +402,16 @@ def beeldhouwwerk(binnen, p, klei):
 
 class Steenlaag(list):
     """Vlak met voegcoördinaten, ook na een ongeknipte kopie in een doorsnede."""
+
+
+VOEGVRIJ = (.0125, .1125)       # een strook binnen een halve steen: in geen enkele laag een staande voeg
+
+
+def verspring(plek):
+    """Waar een vak baksteen in het verband begint, uit zijn plek: hele stenen opzij en een even aantal lagen hoger. De
+    voegen blijven dan liggen en toch hebben geen twee vakken dezelfde stenen."""
+    lot = Random(" ".join(f"{q+0:.2f}" for q in plek))
+    return lot.randrange(8)/4, lot.randrange(32)/4
 
 
 def metsel(B, pad, r, materialen, n, begin=0, soort=None):

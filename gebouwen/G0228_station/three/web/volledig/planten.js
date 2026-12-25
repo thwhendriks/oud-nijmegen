@@ -126,7 +126,7 @@ const GRAS = ({ hoeken, cel, kleur }) => BEELD + NAAR(true) + /* wgsl */`
 @group(1) @binding(5) var tLm: texture_2d<f32>;
 @group(1) @binding(6) var tLmZon: texture_2d<f32>;
 @group(1) @binding(7) var lin: sampler;
-@group(1) @binding(8) var<uniform> lmSchaal: vec4f;
+@group(1) @binding(8) var<uniform> lmSchaal: array<vec4f, 2>;      // donkerste waarde en bereik (stops); kleur van het weerkaatste zonlicht
 @vertex fn vs(@builtin(vertex_index) vi: u32, @builtin(instance_index) ii: u32) -> Naar {
   let e = lijst[ii + vi / ${hoeken}u]; let hoek = vi % ${hoeken}u; let k = e & 0x3fffu;
   let l0 = opdracht[(e >> 14u) * 2u]; let l1 = opdracht[(e >> 14u) * 2u + 1u]; let i = u32(l0.x);
@@ -161,7 +161,8 @@ const GRAS = ({ hoeken, cel, kleur }) => BEELD + NAAR(true) + /* wgsl */`
   let schemer = mix(mix(0.15, 0.75, sqrt(t)), 0.95, l1.w);
   uit.kleur = select(mix(K[1], K[2], min(1.0, (tint - 0.86) / 0.11)), mix(K[0], K[1], tint / 0.86), tint < 0.86) * schemer;
   let uvl = t1.xy + v.x * t2.xy - v.y * t2.zw;
-  uit.licht = textureSampleLevel(tLm, lin, uvl, 0.0).rgb * lmSchaal.x; uit.zon = textureSampleLevel(tLmZon, lin, uvl, 0.0).rgb * lmSchaal.y;
+  let bak = exp2(lmSchaal[0].x + textureSampleLevel(tLm, lin, uvl, 0.0).rgb * lmSchaal[0].y);
+  uit.zon = lmSchaal[1].rgb * (dot(bak, vec3f(0.2126, 0.7152, 0.0722)) * textureSampleLevel(tLmZon, lin, uvl, 0.0).r); uit.licht = max(bak - uit.zon, vec3f(0.0));
   uit.hemel = vec3f(0.7 * schemer, 0.0, 1.0);
   return uit;
 }
@@ -277,7 +278,7 @@ export class Planten {
     const blad = Math.ceil(st.driehoeken * 0.56);
     this.L = [new Opdrachten(motor, 6000, blad + Math.ceil(st.gras.driehoeken * 1.15)), new Opdrachten(motor, 2200, blad)];
     this.bytes += this.L[0].bytes + this.L[1].bytes;
-    this.texturen = ['planten_blad.png', ...this.hout.filter((h) => h.schors).map((h) => `planten_schors_${h.schors}.png`), ...this.grond.flatMap((g) => { const i = inhoud.groepen[g.naam].lm; return [i.bestand, i.zon?.bestand].filter(Boolean); })];
+    this.texturen = ['planten_blad.png', ...this.hout.filter((h) => h.schors).map((h) => `planten_schors_${h.schors}.png`), ...this.grond.flatMap((g) => { const i = inhoud.groepen[g.naam].licht; return [i.kaart, i.zon]; })];
   }
 
   async maak() {
@@ -310,7 +311,7 @@ export class Planten {
     ]);
     this.p = { ver, vier, acht, naald, hout, houtT, grasNabij, grasVer, verS, houtS, lijst };
     this.uvBuf = this.hout.map((h) => { const u = motor.buffer(16, G.UNIFORM | G.COPY_DST); device.queue.writeBuffer(u, 0, Float32Array.of(h.uvMax, 0, 0, 0)); return u; });
-    this.lmBuf = this.grond.map((g) => { const i = this.inhoud.groepen[g.naam].lm, u = motor.buffer(16, G.UNIFORM | G.COPY_DST); device.queue.writeBuffer(u, 0, Float32Array.of(i.schaal, i.zon?.schaal || 0, 0, 0)); return u; });
+    this.lmBuf = this.grond.map((g) => { const i = this.inhoud.groepen[g.naam].licht, u = motor.buffer(32, G.UNIFORM | G.COPY_DST); device.queue.writeBuffer(u, 0, Float32Array.of(i.laag, i.hoog - i.laag, 0, 0, ...i.zonkleur, 0)); return u; });
     this.gBlad = this.L.map((o) => groep(l.blad, this.bladBuffers(o)));
     this.gHout = this.wie.map((w) => this.hout.map((_, k) => groep(l.hout, { 0: w, 1: this.uvBuf[k], 3: this.b.plant, 4: this.b.tabel })));
   }
@@ -320,7 +321,7 @@ export class Planten {
     const { groep, l, motor: m } = this, z = (n, anders) => (n && T.zicht(n)) || anders;
     this.gBladT = groep(l.bladT, { ...this.bladBuffers(this.L[0]), 5: z('planten_blad.png', m.leeg1) });
     this.gHoutT = this.hout.map((h, k) => (h.schors ? groep(l.houtT, { 0: this.wie[0], 1: this.uvBuf[k], 3: this.b.plant, 4: this.b.tabel, 5: z(`planten_schors_${h.schors}.png`, m.leeg1) }) : null));
-    this.gGras = this.grond.map((g, k) => { const i = this.inhoud.groepen[g.naam].lm; return groep(l.gras, { 0: this.L[0].lijst, 1: this.L[0].opdracht, 2: this.b.spriet, 3: this.b.tegel, 4: this.b.masker, 5: z(i.bestand, m.leegLm), 6: z(i.zon?.bestand, m.leegZwart), 7: m.lin, 8: this.lmBuf[k] }); });
+    this.gGras = this.grond.map((g, k) => { const i = this.inhoud.groepen[g.naam].licht; return groep(l.gras, { 0: this.L[0].lijst, 1: this.L[0].opdracht, 2: this.b.spriet, 3: this.b.tegel, 4: this.b.masker, 5: z(i.kaart, m.leegLm), 6: z(i.zon, m.leegZon), 7: m.lin, 8: this.lmBuf[k] }); });
   }
 
   // ---------------------------------------------------------------- wat er in beeld komt

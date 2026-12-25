@@ -7,7 +7,7 @@ Er loopt geen rib in de lengte door de rozetten. Hoogten in [gewelf] zijn meters
 """
 from math import atan2, cos, hypot, pi, sin, sqrt
 from mathutils import Vector
-from .interieur_detail import Steenlaag
+from .interieur_detail import VOEGVRIJ, Steenlaag, verspring
 
 LAAG = .067                                 # hoogte van een laag baksteen met voeg; het voegbeeld telt er acht
 
@@ -197,13 +197,14 @@ def rib(B, pad, dwars, profiel, blokken, diep, stukken, rug=(0, 0, 1), voegen=No
         n = deel[0] if deel else max(1, round(stukken*lengte/.5)) if mat == "rib" else 1
         rijen = max(1, round(lengte/LAAG))/8    # elk vak begint en eindigt met een hele laag
         naden = vorm(s+lengte/2)[1]
+        du, dv = verspring(op(s+lengte/2)[0])
         for i in range(n):
             nu = rand(s+lengte*(i+1)/n)
             v0, v1 = rijen*i/n, rijen*(i+1)/n
             for j in range(len(nu)-1):
                 pts = [vorige[j], vorige[j+1], nu[j+1], nu[j]]
-                a, b = naden[j] if naden else (.05, .075)
-                uv = [(a, v0), (b, v0), (b, v1), (a, v1)]
+                a, b = (q+du for q in (naden[j] if naden else VOEGVRIJ))
+                uv = [(a, v0+dv), (b, v0+dv), (b, v1+dv), (a, v1+dv)]
                 vlak = Steenlaag(pts[::teken])
                 vlak.uv = uv[::teken]
                 B.v.append((mat, vlak))

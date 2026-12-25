@@ -16,7 +16,7 @@
 //   - three.js 0.188.0 uit node_modules, alleen de bestanden die de kijker gebruikt
 //   - de beelden onder de kijker (three/uit/beelden, van gereedschap/beelden.sh) als JPEG in site/beelden
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planten } from './planten.mjs';
@@ -123,7 +123,7 @@ function slank(doc, manifest) {
 // De letters op de borden (materiaal roet) liggen maar 2 mm voor hun bord. De modellen ronden plaatsen af op 16 bits: in een
 // onderdeel van 370 m lang zijn dat stappen van 5,6 mm, en op de rechterdeuren aan het plein viel de tekst zo achter de plaat
 // (25-12-2026). Daarom gaat elk plat los stukje roet 8 mm naar voren.
-export function letters(doc, manifest, { zelfdePlek, losseStukken }) {
+function letters(doc, manifest, { zelfdePlek, losseStukken }) {
   for (const node of doc.getRoot().listNodes()) {
     const info = manifest.groepen[node.getName()];
     if (!node.getMesh() || info?.mat !== 'roet' || info.soort !== 'vc') continue;
@@ -143,7 +143,7 @@ export function letters(doc, manifest, { zelfdePlek, losseStukken }) {
 // met alleen zulke hoekpunten wordt in zijn geheel zwart: zo hadden de waterlijsten in de hal, 3 tot 6 m lang met alleen hoekpunten
 // in de pijlers, een zwarte onderkant (25-12-2026). Een hoekpunt zonder enig licht krijgt daarom het licht van hetzelfde materiaal
 // binnen 2 m, van hoekpunten die ongeveer dezelfde kant op kijken. Bij de volgende bak hoort dit al bij het bakken te gebeuren.
-export function zwarteHoeken(doc, manifest) {
+function zwarteHoeken(doc, manifest) {
   const VER = 2, VAK = 0.5, licht = (a, i) => Math.max(a[i * 4], a[i * 4 + 1], a[i * 4 + 2]);
   for (const node of doc.getRoot().listNodes()) {
     const info = manifest.groepen[node.getName()];
@@ -333,10 +333,9 @@ function omvang(map) {
   return n;
 }
 
-async function alles() {
-  kopieerWeb();
-  beelden();
-  if (alleenWeb) return;
+kopieerWeb();
+beelden();
+if (!alleenWeb) {
   if (!existsSync(join(UIT, 'scene.json'))) throw new Error('Geen three/uit/scene.json: draai eerst bouw.py -- --three');
   const alleenPlanten = process.argv.includes('--alleen-planten');
   const alleenModellen = process.argv.includes('--alleen-modellen');
@@ -345,8 +344,4 @@ async function alles() {
   await planten(UIT, SITE);
   if (!alleenModellen) texturen(alleenPlanten ? 'planten_' : '');
 }
-// delen.mjs gebruikt letters en zwarteHoeken ook: dan niet meteen alles inpakken
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await alles();
-  console.log(`site: ${(omvang(SITE) / 1e6).toFixed(1)} MB in ${SITE}`);
-}
+console.log(`site: ${(omvang(SITE) / 1e6).toFixed(1)} MB in ${SITE}`);

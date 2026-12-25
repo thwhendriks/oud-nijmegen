@@ -1,5 +1,5 @@
 // Rondkijken en lopen: dezelfde bediening, standpunten en botsingen als in de gewone kijker (kijker.js).
-import { eenheid, glad, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js';
+import { eenheid, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js';
 
 export const OOG = 1.62;
 const DOEL_FPS = 60, sleutel = (x, z) => x * 100003 + z;
@@ -9,7 +9,7 @@ export class Vloer {
   constructor(buf, manifest) {
     const [nV, nM, S] = new Uint32Array(buf, 0, 3), d = Float32Array.from(new Int16Array(buf, 12), (x) => x / S);
     this.vloer = d.subarray(0, nV * 9); this.muur = d.subarray(nV * 9, (nV + nM) * 9);
-    this.cel = 2; this.vakV = new Map(); this.vakM = new Map(); this.h = manifest.hal_three; this.k = manifest.kap_three;
+    this.cel = 2; this.vakV = new Map(); this.vakM = new Map(); this.h = manifest.hal_three;
     const leg = (bron, vakken, hoogstens) => {
       for (let i = 0; i < bron.length / 9; i++) {
         const o = i * 9, deel = (v) => Math.floor(v / this.cel), g = (f, k) => deel(f(bron[o + k], bron[o + 3 + k], bron[o + 6 + k]));
@@ -59,19 +59,6 @@ export class Vloer {
     return beste;
   }
   isBinnen([x, y, z]) { const h = this.h; return x > h.min[0] && x < h.max[0] && y > h.min[1] && y < h.max[1] && z > Math.min(h.min[2], h.max[2]) && z < Math.max(h.min[2], h.max[2]); }
-  /** 0 buiten, 1 in de hal: het oog went in een paar tellen aan het donker. */
-  binnenheid([x, y, z]) {
-    const h = this.h;
-    if (!(x > h.min[0] && x < h.max[0] && y < h.max[1])) return 0;
-    return glad(Math.min(z - Math.min(h.min[2], h.max[2]), Math.max(h.min[2], h.max[2]) - z), -1.5, 3);
-  }
-  /** 0 open lucht, 1 onder de perronkap. */
-  kapheid([x, y, z]) {
-    const k = this.k;
-    if (!k || y > k.max[1]) return 0;
-    const zacht = (v, a, b, r) => glad(v, a - r, a + r) * (1 - glad(v, b - r, b + r));
-    return zacht(x, k.min[0], k.max[0], 4) * zacht(z, k.min[2], k.max[2], 3);
-  }
 }
 
 export const b2t = (v) => [v[0], v[2], -v[1]];          // Blender (z omhoog) naar de browser (y omhoog)

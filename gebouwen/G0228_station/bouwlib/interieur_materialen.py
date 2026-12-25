@@ -26,7 +26,6 @@ def maak(p):
     mat.diffuse_color = (.21, .111, .049, 1)
     afwerking.eiken(k, bs, k.n("ShaderNodeNewGeometry").outputs["Position"], mat.diffuse_color[:3], p)
     verband("matglas")
-    verband("rib")
     melkglas()
     m.effen("uurglas", (.934, .913, .812, 1), .28, gloed=2.1)
     getrokken_glas("glas_loket", .0036)
@@ -36,7 +35,7 @@ def maak(p):
     for naam, stof in METAAL.items():
         m.effen(naam, *stof)
     for naam, rgb in p.data["kleur"].items():
-        if not isinstance(rgb, list) or naam == "rib":
+        if not isinstance(rgb, list):
             continue
         hout = naam in ("lijst", "eiken", "kap", "eiken_bureau")
         if naam in ("brons", "messing", "ruit", "papier", "inkt"):
@@ -53,7 +52,7 @@ def maak(p):
 
 
 def tegelbeeld(naam):
-    """Naadloze kleurtegels voor Cycles én GLB. Alle pixels komen uit het verband."""
+    """Naadloze kleurtegels: het glas voor Cycles én GLB, de baksteen (rib) alleen voor de GLB. Alle pixels komen uit het verband."""
     import numpy as np
     rng = np.random.default_rng(1894)
     w, h = (384, 288) if naam == "rib" else (160, 384)
@@ -67,8 +66,8 @@ def tegelbeeld(naam):
         ruis = rng.normal(0, .057, (h, w))+ader
         voeg = np.minimum((.5-abs(x%1-.5))*184, (.5-abs(y%1-.5))*67)
         factor = np.clip((6-voeg+ruis*13)/2.5, 0, 1)
-        kleur = (tint+ruis)[:, :, None]*[.22, .1, .066]
-        rand = [.36, .322, .252]
+        kleur = (tint+ruis)[:, :, None]*np.array(bpy.data.materials["rib"].diffuse_color[:3])     # de steen van de gevel
+        rand = [.176, .16, .136]
     else:
         y *= 4
         dx, dy = abs(x-np.round(x)), abs(y-np.round(y))*2.55
@@ -92,29 +91,22 @@ def tegelbeeld(naam):
 
 def verband(naam):
     mat, k, bs = m._basis(naam)
-    glas = naam == "matglas"
-    mat.diffuse_color = (.8, .83, .87, 1) if glas else (.2, .08, .054, 1)
+    mat.diffuse_color = (.8, .83, .87, 1)
     vec = k.n("ShaderNodeNewGeometry").outputs["Position"]
     kleur = k.n("ShaderNodeTexImage", {"image": tegelbeeld(naam)}, {0: k.n("ShaderNodeUVMap", {"uv_map": "Verband"}).outputs[0]}).outputs[0]
     fijn = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 83, "Detail": 5}).outputs[0]
     grof = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 2.4, "Detail": 5}).outputs[0]
-    if glas:
-        hoogte = k.n("ShaderNodeSeparateXYZ", ins={0: vec}).outputs[2]
-        licht = k.math("ADD", k.math("MULTIPLY", k.ramp(hoogte, 2, 10), 1.49),
-                       k.math("ADD", .56, k.math("MULTIPLY", grof, 1.47)))
-        k.nt.links.new(kleur, bs.inputs["Emission Color"])
-        k.nt.links.new(licht, bs.inputs["Emission Strength"])
-        bs.inputs["Roughness"].default_value = .185
-        bs.inputs["Coat Weight"].default_value = .45
-        golf = afwerking.ruis(k, afwerking.rek(k, vec, (1, 1, .48)), 9, 3)
-        relief = k.math("ADD", golf, k.math("MULTIPLY", fijn, .043))
-    else:
-        kleur = k.mix(k.math("MULTIPLY", grof, .43), kleur, (.039, .017, .011, 1))
-        relief = k.math("SUBTRACT", k.math("MULTIPLY", fijn, .142), kleur)
-        bs.inputs["Roughness"].default_value = .82
+    hoogte = k.n("ShaderNodeSeparateXYZ", ins={0: vec}).outputs[2]
+    licht = k.math("ADD", k.math("MULTIPLY", k.ramp(hoogte, 2, 10), 1.49),
+                   k.math("ADD", .56, k.math("MULTIPLY", grof, 1.47)))
+    k.nt.links.new(kleur, bs.inputs["Emission Color"])
+    k.nt.links.new(licht, bs.inputs["Emission Strength"])
+    bs.inputs["Roughness"].default_value = .185
+    bs.inputs["Coat Weight"].default_value = .45
+    golf = afwerking.ruis(k, afwerking.rek(k, vec, (1, 1, .48)), 9, 3)
+    relief = k.math("ADD", golf, k.math("MULTIPLY", fijn, .043))
     k.nt.links.new(kleur, bs.inputs["Base Color"])
-    bump = k.n("ShaderNodeBump", ins={"Height": relief, "Distance": .004 if glas else .017,
-                                      "Strength": .39 if glas else .69})
+    bump = k.n("ShaderNodeBump", ins={"Height": relief, "Distance": .004, "Strength": .39})
     k.nt.links.new(bump.outputs[0], bs.inputs["Normal"])
 
 

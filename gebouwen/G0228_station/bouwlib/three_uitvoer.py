@@ -30,7 +30,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 from . import three_kanten, three_scene
-from .materialen import steenwerk
+from .materialen import STEEN_M, VERBAND_LAGEN, VERBAND_M, VERBAND_STENEN, steenwerk
 from .three_tussen import Tussen
 
 BETR_CODE = {"A": 0.0, "B": 1.0, "C": 2.0, "omgeving": 3.0}
@@ -45,9 +45,11 @@ def lees_instellingen(hier):
     with open(os.environ.get("THREE_INSTELLINGEN") or os.path.join(hier, "three", "instellingen.toml"), "rb") as f:
         cfg = tomllib.load(f)
     # THREE_TELEFOON=1: de aparte bak voor telefoons, met de afwijkende waarden uit [telefoon]
-    if os.environ.get("THREE_TELEFOON"):
-        for tabel, waarden in cfg["telefoon"].items():
-            cfg[tabel].update(waarden)
+    # THREE_VOLLEDIG=1: het hele model voor de kijker in web/volledig, met de afwijkende waarden uit [volledig]
+    for soort in ("telefoon", "volledig"):
+        if os.environ.get("THREE_" + soort.upper()):
+            for tabel, waarden in cfg[soort].items():
+                cfg[tabel].update(waarden)
     return cfg
 
 
@@ -386,6 +388,7 @@ def verdeel(buiten, binnen, cfg, g):
     lc = cfg["licht"]
     glas = set(cfg["glas"]["materialen"])
     weg = set(cfg["weglaten"]["binnen"])
+    stoffen = {"binnen": set(cfg["weglaten"].get("stoffen_binnen", []))}
     stukken = {}       # sleutel -> [objecten]
     bronnen = [("buiten", n, o) for n, o in buiten.items()] + [("binnen", n, o) for n, o in binnen.items() if n.split(".")[0] not in weg]
     vooraf = cfg.get("inklap_vol", {})
@@ -421,6 +424,8 @@ def verdeel(buiten, binnen, cfg, g):
         sleutels = {}
         for f in bm.faces:
             mat = namen[f.material_index]
+            if mat in stoffen.get(zone, ()):
+                continue
             if mat in glas:
                 soort = "glas"
             else:
@@ -573,7 +578,7 @@ PLAT = 0.7     # |nz| daarboven: vlak ligt (vloer, dakvlak plat): u = x, v = y
 
 def detail_uv(gr, coord):
     """UV-laag 'Detail' in meters, zoals de procedurele materialen hun patroon leggen: u = x + y, v = z
-    (gevels, ook schuine daken), of u = x, v = y (wat plat ligt). Voor 'patroon': het verband zelf; voor
+    (gevels, ook schuine daken), of u = x, v = y (wat plat ligt). Voor 'patroon': het verband om de vorm; voor
     'steen': de laag van de bestrating (omgeving/bestrating.py); voor 'langs': u = x, ook op een boog. Buiten, op
     een vlak dat schuin op de assen staat, loopt u langs het vlak zelf, precies als in materialen._gevelcoord."""
     me = gr["ob"].data
@@ -588,9 +593,16 @@ def detail_uv(gr, coord):
         me.uv_layers["Detail"].data.foreach_set("uv", uv)
         return
     if coord == "patroon" and "Patroon" in me.attributes:
+        # het verband in meters, precies zoals materialen.baksteen het legt
         co = np.empty(n * 3, dtype=np.float32)
         me.attributes["Patroon"].data.foreach_get("vector", co)
-        laag.data.foreach_set("uv", np.ascontiguousarray(co.reshape(-1, 3)[:, :2]).ravel())
+        co = co.reshape(-1, 3)
+        laag.data.foreach_set("uv", np.ascontiguousarray(co[:, :2] * VERBAND_M + (STEEN_M[0] / 2, 0.0), dtype=np.float32).ravel())
+        if gr["soort"] == "vc":
+            # De hoekpunten liggen op de voegen. Voor de kleur per punt schuift het verband een kwart steen en een halve laag
+            # op, anders krijgt elk punt de kleur van de voeg en wordt de steen ertussen veel te bleek.
+            co[:, :2] += (0.25 / VERBAND_STENEN, 0.5 / VERBAND_LAGEN)
+            me.attributes["Patroon"].data.foreach_set("vector", np.ascontiguousarray(co).ravel())
         return
     vi = np.empty(n, dtype=np.int32)
     me.loops.foreach_get("vertex_index", vi)
@@ -975,13 +987,14 @@ def _samenvoegen(groepen):
     return ob, lees[0], lees[1]
 
 
-def bak_licht(scene, bakker, groepen, lc, monsters, lamp, tussen=None):
+def bak_licht(scene, bakker, groepen, lc, monsters, lamp, tussen=None, alleen_kleur=False):
     """Bakt kleur en licht van groepen uit één zone en van één soort (lm of vc), elk deel in één opdracht.
     Fase A met de zonnelamp: het weerkaatste licht en de kleur. Fase B zonder: het directe hemellicht.
     Met lichtlagen ([licht] lagen): "zon" is alleen het weerkaatste zonlicht, "hemel" al het licht zonder de
     zon, direct en weerkaatst. Licht telt op, dus samen zijn ze gelijk aan fase A plus fase B.
     Geeft per groep de ruwe bakken; bij lm alleen de bedekte texels (de rest wordt later opgevuld).
-    tussen (three_tussen.Tussen): bewaart elke gang meteen, en slaat over wat van een afgebroken bak al klaar is."""
+    tussen (three_tussen.Tussen): bewaart elke gang meteen, en slaat over wat van een afgebroken bak al klaar is.
+    alleen_kleur: niet het licht, alleen de kleur en de ruwheid (voor gereedschap/licht, dat het licht zelf uitrekent)."""
     eerste = groepen[0]
     lm = eerste["soort"] == "lm"
     ob, groep, nummer = _samenvoegen(groepen)
@@ -1023,6 +1036,10 @@ def bak_licht(scene, bakker, groepen, lc, monsters, lamp, tussen=None):
         lagen = eerste["zone"] in lc.get("lagen", [])
         lamp.hide_render = False
         bak("kleur", "DIFFUSE", ("COLOR",), lc["samples_kleur"], **({"marge": 0, "alfa": True} if lm else {}))
+        if alleen_kleur:
+            if lm and nat:
+                bak("ruw", "ROUGHNESS", None, 1)
+            return uit
         if lagen:
             with AlleenZon():
                 bak("zon", "DIFFUSE", ("INDIRECT",), monsters(eerste, "indirect"))
@@ -1592,7 +1609,9 @@ def hemel_png(pad, tex):
 
 # ---------------------------------------------------------------- export
 
-def _exporteer(obs, pad, kleuren):
+def _exporteer(obs, pad, kleuren, heel=False):
+    """heel: zonder inpakken. Draco rondt elk punt af op een 65.536e deel van de groep: 6,5 mm voor de baksteen, die over 428 m
+    loopt. Natuursteen steekt maar 3,6 tot 6 mm uit, dus dan vallen de vlakken samen en flikkeren ze."""
     for o in bpy.context.view_layer.objects:
         o.select_set(False)
     for o in obs:
@@ -1603,7 +1622,7 @@ def _exporteer(obs, pad, kleuren):
     kw = dict(filepath=pad, export_format="GLB", use_selection=True, export_apply=False, export_yup=True,
               export_extras=True, export_cameras=False, export_lights=False, export_animations=False,
               export_attributes=True, export_normals=True, export_texcoords=True, export_materials="EXPORT",
-              export_image_format="NONE", export_draco_mesh_compression_enable=True,
+              export_image_format="NONE", export_draco_mesh_compression_enable=not heel,
               export_draco_mesh_compression_level=6, export_draco_position_quantization=16,
               export_draco_normal_quantization=10, export_draco_texcoord_quantization=14,
               export_draco_color_quantization=10, export_draco_generic_quantization=10)
@@ -1676,7 +1695,8 @@ def maak(g, a, hier):
     t0 = time.time()
     cfg = lees_instellingen(hier)
     lc = cfg["licht"]
-    uit = a.uit if a.uit and not a.uit.endswith("voorbeeld") else os.path.join(hier, "three", "uit")
+    volledig = bool(os.environ.get("THREE_VOLLEDIG"))        # het licht rekent gereedschap/licht uit, zie gereedschap/volledig.sh
+    uit = a.uit if a.uit and not a.uit.endswith("voorbeeld") else os.path.join(hier, "three", "uit_volledig" if volledig else "uit")
     tex = os.path.join(uit, "tex")
     os.makedirs(tex, exist_ok=True)
     tijdelijk = tempfile.mkdtemp(prefix="three_")
@@ -1700,7 +1720,7 @@ def maak(g, a, hier):
         alleen = {een_zone + "_"}
 
     from . import render
-    scene, buiten, binnen, p, B, Bi = three_scene.bouw(g, voluit=cfg["perronzijde"]["voluit"])
+    scene, buiten, binnen, p, B, Bi = three_scene.bouw(g, voluit=cfg["perronzijde"]["voluit"], weglaten=cfg["weglaten"]["binnen"], met_kamers=cfg["kamers"]["aan"])
     three_kanten.richt(buiten, binnen, p, cfg.get("achterkant"), set(cfg["glas"]["materialen"]))
     render.cycles(scene, 640, 360, 16)
     render.wereld(scene, g["licht"])
@@ -1760,7 +1780,7 @@ def maak(g, a, hier):
     os.makedirs(lichtcache, exist_ok=True)
     rand = cc["hal_rand_m"]
     haldoos = ((p.l, p.v - rand, p.z - 0.5), (p.h, p.achter + rand, p.midtop))
-    sleutels = {} if alleen and not een_zone else {
+    sleutels = {} if volledig or alleen and not een_zone else {
         zone: licht_sleutel(zone, groepen, lc, monsters, g, haldoos if zone == "binnen" else None)
         for zone in ("buiten", "binnen") if een_zone in ("", zone)}
     if os.environ.get("THREE_TELEFOON") and "binnen" in sleutels:
@@ -1798,10 +1818,16 @@ def maak(g, a, hier):
             bakmat = mat
             if gr["mat"].startswith("lei_spits_") and "lei_spits" in bpy.data.materials:
                 bakmat = bpy.data.materials["lei_spits"]
+            # dezelfde stof op een andere plek deelt de tegel: de ribben in de hal zijn van de steen van de gevel
+            zelfde = tc.get("zelfde", {}).get(gr["mat"])
+            if zelfde:
+                bakmat = bpy.data.materials[zelfde]
             maat = tc["maat_m"].get(bakmat.name, tc["standaard_m"])
             bakmat, stenen = losse_stenen(bakmat, maat, cfg)
+            if zelfde and stenen:
+                stenen["golf_m"] = 0.0          # om een rib of zuiltje liggen de lagen recht
             plat = gr["mat"] in ("kassei", "trottoir", "trottoirband", "zink", "tegel", "perron", "ballast", "ballast_spoor", "overpad") or gr["mat"].startswith("perron_")
-            coord = coords.get(gr["mat"], "gevel")
+            coord = coords.get(zelfde or gr["mat"], "gevel")
             # Tegels veranderen zelden: bewaard in three/cache/tegels (niet in git), met als sleutel een hash
             # van de knopen van het materiaal en de bakinstellingen. THREE_TEGELS_OPNIEUW=1 bakt alles opnieuw.
             sleutel = _vingerafdruk(bakmat, (list(maat), coord, tc["px"], tc["samples"], plat))
@@ -1839,8 +1865,27 @@ def maak(g, a, hier):
     stap("tegels")
     # 2. licht: per zone uit de cache, of per soort in één keer bakken (bak_licht)
     lamp = bpy.data.objects["zon"]
+    if volledig:
+        os.makedirs(os.path.join(uit, "kleur"), exist_ok=True)
+        for zone, soort in (("binnen", "lm"), ("binnen", "vc"), ("buiten", "lm"), ("buiten", "vc")):
+            stel = [gr for gr in actief if (gr["zone"], gr["soort"]) == (zone, soort)]
+            kleuren = bak_licht(scene, bakker, stel, lc, monsters, lamp, alleen_kleur=True) if stel else {}
+            for gr in stel:
+                t = kleuren[gr["naam"]]
+                if soort == "lm":
+                    np.savez_compressed(os.path.join(uit, "kleur", gr["naam"] + ".npz"), **t)
+                    gr["lm"] = {"px": gr["lm_px"]}
+                    if "ruw" in t:
+                        gr["lm_ruw"] = True
+                else:       # met het gaas mee: bij het wegschrijven krijgen punten op een scherpe rand er een nummer bij
+                    k = np.concatenate([np.clip(t["kleur"].astype(np.float32), 0, 1), np.ones((len(t["kleur"]), 1), dtype=np.float32)], axis=1)
+                    laag = bakker.laag(gr["ob"].data)
+                    laag.data.foreach_set("color", np.ascontiguousarray(k, dtype=np.float32).ravel())
+                    gr["ob"].data.color_attributes.active_color = laag
+                    gr["vc"] = {}
+        stap("kleur per plek")
     tussen = {}
-    for zone in ("binnen", "buiten"):
+    for zone in () if volledig else ("binnen", "buiten"):
         delen = [gr for gr in actief if gr["zone"] == zone and gr["soort"] != "glas"]
         vormen = {gr["naam"]: _gaas_hash(gr["ob"].data) for gr in delen}
         licht = licht_uit_cache(lichtcache, zone, sleutels[zone], vormen) if zone in sleutels else {}
@@ -1862,7 +1907,7 @@ def maak(g, a, hier):
     # 3. lichtkaarten en hoekpuntkleuren samenstellen
     eenheid = zon["eenheid"]
     for gr in actief:
-        if gr["soort"] == "glas":
+        if gr["soort"] == "glas" or volledig:
             continue
         t = tussen.pop(gr["naam"])
         t = uitpakken(t) if gr["soort"] == "lm" else {k: a_.astype(np.float32) for k, a_ in t.items()}
@@ -1954,13 +1999,13 @@ def maak(g, a, hier):
     for zone in ("buiten", "binnen"):
         obs = [gr["ob"] for gr in actief if gr["zone"] == zone]
         if obs:
-            _exporteer(obs, os.path.join(uit, f"{zone}.glb"), kleuren=True)
+            _exporteer(obs, os.path.join(uit, f"{zone}.glb"), kleuren=True, heel=volledig)
             _log(f"{zone}.glb: {os.path.getsize(os.path.join(uit, zone + '.glb')) / 1e6:.1f} MB, {sum(sum(len(p_.vertices) - 2 for p_ in o.data.polygons) for o in obs)} driehoeken")
     # lichte versie: het snijwerk en smeedwerk ingeklapt (de kleuren per hoekpunt gaan mee)
     lv = cfg["licht_versie"]
-    deel, heel, schaal = inklap_licht(actief, lv)
+    deel, heel, schaal = ({}, {}, 0.0) if volledig else inklap_licht(actief, lv)
     _log(f"lichte versie: inklappen met factor {schaal:.2f}")
-    for zone in ("buiten", "binnen"):
+    for zone in () if volledig else ("buiten", "binnen"):
         obs = []
         for gr in actief:
             if gr["zone"] != zone:
@@ -1991,6 +2036,7 @@ def maak(g, a, hier):
                             for (zz, a), lijst in gem_licht.items() if zz == z} for z in lc.get("lagen", [])},
         "detail": cfg.get("detail", {}),
         "belichting": g["licht"].get("belichting", 0.0),
+        "eenheid": eenheid,                         # delen door dit getal geeft licht in de eenheid van de zon in de kijker
         # binnen zoals de gebakken hal van de demopagina: [web] bak_belichting_interieur_stops, ten opzichte van buiten
         # met daarbij wat de hal donkerder werd sinds de dichte perronkap ([belichting] in three/instellingen.toml)
         "belichting_binnen": g.get("web", {}).get("bak_belichting_interieur_stops", 4.3) - g["licht"].get("belichting", 0.0) + cfg.get("belichting", {}).get("hal_erbij_stops", 0.0),

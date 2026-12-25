@@ -24,6 +24,7 @@ ACHTER = (0, 1, 0)
 ONDER = 0.45            # tot hier loopt het werk door onder de perronvloer
 LAAG = 0.0625           # laagmaat van het metselwerk, dezelfde als in het materiaal baksteen
 STEEK = 0.06            # steek van de staande stenen in de boog
+DIK = 0.045             # dikte van een deurblad; bij de deuren van de hal zit het glas halverwege
 
 
 # ------------------------------------------------------------ indeling
@@ -406,12 +407,13 @@ def _paneel(B, st, a, b, z0, z1, d):
     B.hex(DEUR, achter, voor_, rug=False)
 
 
-def _deur(B, st, stijlen, regels, d, top, hoek=None, ruithoek=None):
+def _deur(B, st, stijlen, regels, d, top, hoek=None, ruithoek=None, diep=None, binnen=False):
     """Dubbele deur met per vleugel acht vakken: drie rijen van twee ruiten en onderin twee panelen.
 
     stijlen: [van, tot] uit het hart; regels: [onder, boven]. hoek en ruithoek: [breedte, hoogte] van de schuine bovenhoek van de vleugel
-    en van zijn buitenste ruit (de deuren van de hal)."""
-    vol, diep = fijn(B), d - 0.045
+    en van zijn buitenste ruit (de deuren van de hal). diep: waar het glas zit; zonder is dat de achterkant van het blad. binnen: de andere kant
+    van dezelfde deur, dus zonder hengsels en met de kruk op dezelfde vleugel."""
+    vol, diep = fijn(B), d - DIK if diep is None else diep
     ub = stijlen[-1][1]
     for s in (-1, 1):
         def sp(a, b):
@@ -452,21 +454,22 @@ def _deur(B, st, stijlen, regels, d, top, hoek=None, ruithoek=None):
                 elif vol:           # boven- en onderkant van de ruit
                     B.vlak(DEUR, [st.p(u0, z0, d), st.p(u1, z0, d), st.p(u1, z0, diep), st.p(u0, z0, diep)])
                     B.vlak(DEUR, [st.p(u0, z1, diep), st.p(u1, z1, diep), st.p(u1, z1, d), st.p(u0, z1, d)])
-        if vol:                     # hengsels
+        if vol and not binnen:      # hengsels
             for z in (0.95, 2.05, 3.15):
                 u0, u1 = sp(ub - 0.012, ub + 0.012)
                 B.sdoos(st, IJZER, u0, u1, z - 0.06, z + 0.06, d, d + 0.012)
-    # de naald op de sluiting, en de kruk op de linkervleugel
+    # de naald op de sluiting, en de kruk op de linkervleugel (van het perron af gezien)
     a, z0 = stijlen[0][0], regels[0][0]
     _doos(B, st, DEUR, -a - 0.002, a + 0.002, z0, top, d, d + (0.015 if vol else 0.035))
     if vol:
         q = [(-a, 0.015), (a, 0.015), (a - 0.012, 0.04), (-a + 0.012, 0.04)]
         for (ua, da), (ub_, db) in ((q[0], q[3]), (q[3], q[2]), (q[2], q[1])):
             B.vlak(DEUR, [st.p(ua, z0, d + da), st.p(ub_, z0, d + db), st.p(ub_, top - 0.01, d + db), st.p(ua, top - 0.01, d + da)])
-        u = -(a + 0.055)
-        B.sdoos(st, IJZER, u - 0.02, u + 0.02, 1.5, 1.7, d, d + 0.006)
-        B.staaf(IJZER, st.p(u, 1.6, d), st.p(u, 1.6, d + 0.055), 0.009, 6)
-        B.staaf(IJZER, st.p(u + 0.01, 1.6, d + 0.05), st.p(u - 0.11, 1.595, d + 0.05), 0.009, 6)
+        s, mat = (1, "messing") if binnen else (-1, IJZER)
+        u = s * (a + 0.055)
+        B.sdoos(st, mat, u - 0.02, u + 0.02, 1.5, 1.7, d, d + 0.006)
+        B.staaf(mat, st.p(u, 1.6, d), st.p(u, 1.6, d + 0.055), 0.009, 6)
+        B.staaf(mat, st.p(u - s * 0.01, 1.6, d + 0.05), st.p(u + s * 0.11, 1.595, d + 0.05), 0.009, 6)
 
 
 # ------------------------------------------------------------ vleugels en hoekgebouwen
@@ -753,10 +756,38 @@ def _haldeur(B, st, m, banden, jamb, half, naad, voor_, la):
     w = half - hb
     _plat(B, st, DEUR, [(-w, top), (w, top), (w, la), (-w, la)], draam)
     B.vlak(DEUR, [st.p(-w, top, d - 0.02), st.p(w, top, d - 0.02), st.p(w, top, draam), st.p(-w, top, draam)])
+    _deur(B, st, _halstijlen(q, half), q["regels_m"], d, top, q["hoek_m"], q["ruithoek_m"], d - DIK / 2)
+
+
+def _halstijlen(q, half):
+    """De stijlen van één vleugel van een haldeur, als [van, tot] uit het hart: aan de sluiting, in het midden en aan de hengsels."""
     naald, binnen, midden, buiten = q["stijlen_m"]
     ruit = (half - binnen - midden - buiten) / 2
-    stijlen = [(naald, binnen), (binnen + ruit, binnen + ruit + midden), (half - buiten, half)]
-    _deur(B, st, stijlen, q["regels_m"], d, top, q["hoek_m"], q["ruithoek_m"])
+    return [(naald, binnen), (binnen + ruit, binnen + ruit + midden), (half - buiten, half)]
+
+
+def haldeur_van_binnen(B, p, x, vloer):
+    """De kant van de hal van een deur naar het perron: hetzelfde blad als aan het perron (_haldeur), met dezelfde stijlen, regels, schuine hoeken
+    en verf. Geen foto toont deze kant. C.
+
+    p: het bouwdeel perronzijde; x: ongeveer het hart (de plattegrond van de hal wijkt tot 0,08 m af van de gevel); vloer: de vloer van de hal.
+    Geeft terug: het gevelvlak met u = 0 op het hart van de deur en de normaal naar de hal, de halve breedte, de voorkant van het blad en de
+    ruiten als veelhoeken, net voor het glas van de gevel."""
+    m = p["benedenzone"]["hal"]
+    q = m["deur"]
+    as_, _, half = min((o for o in m["openingen_m"] if o[2]), key=lambda o: abs(o[0] - abs(x)))
+    st = Stelsel((math.copysign(as_, x), p["y_gevel_m"] - p["benedenzone"]["muur_terug_m"], 0), (0, -1, 0))
+    stijlen, regels = _halstijlen(q, half), [[max(vloer, a), b] for a, b in q["regels_m"]]
+    d, glas = DIK - q["d_m"], DIK / 2 - q["d_m"]
+    _deur(B, st, stijlen, regels, d, q["top_m"], q["hoek_m"], q["ruithoek_m"], glas, binnen=True)
+    rb, rh = q["ruithoek_m"]
+    ruiten = []
+    for s in (-1, 1):
+        for (_, z0), (z1, _) in zip(regels[1:], regels[2:]):
+            for (_, a), (b, _) in zip(stijlen, stijlen[1:]):
+                hoek = [(b, z1 - rh), (b - rb, z1)] if z1 == regels[-1][0] and b == stijlen[-1][0] else [(b, z1)]
+                ruiten.append([st.p(s * u, z, glas + 0.001) for u, z in [(a, z0), (b, z0), *hoek, (a, z1)][::s]])
+    return st, half, d, ruiten
 
 
 def _venster_onder(B, st, m, steen, lichten, naad, jamb, la, lv, onder, glas_d):
@@ -879,7 +910,8 @@ def bouw(B, D, xa, xb):
     B.kies("perronzijde")
     assert B.v is deel
 
-    # het glas: één vlak per opening, achter kozijn en deur. Het interieur leest hieruit zijn openingen.
+    # Het glas, achter kozijn en deur. Bij een deur van de hal zit het onderste deel in het blad: daar kijk je van twee kanten tegenaan. Het
+    # interieur leest hieruit zijn openingen, dus samen beslaan de twee vlakken de hele opening.
     for i, (x, soort, wat) in enumerate(vakken):
         plaats = Matrix.Translation((x, 0, 0))
         if soort == "vleugel":
@@ -896,7 +928,10 @@ def bouw(B, D, xa, xb):
             if B.detail and wat[1]:
                 _dorpel(B, st, -x, b.half, hp, m, dg)
             ruit = _Boog.licht(h, 5.5, b.z(0, 0.05) - 5.5, -x)
-            _plat(B, st, "glas" if fijn(B) else "glas_lood", ruit.omtrek(0.0, hp if wat[1] else hal["venster"]["onderdorpel_m"], 8), dg)
+            onder = hal["latei_m"][0] if wat[1] else hal["venster"]["onderdorpel_m"]
+            _plat(B, st, "glas" if fijn(B) else "glas_lood", ruit.omtrek(0.0, onder, 8), dg)
+            if wat[1]:
+                _plat(B, st, "glas", [(-x - h, hp), (-x + h, hp), (-x + h, onder), (-x - h, onder)], hal["deur"]["d_m"] - DIK / 2)
 
     # de muur tussen de lisenen; zonder fries iets hoger, zodat hij achter de muur erboven doorloopt
     zmuur = ztop + (0.0 if B.detail else 0.2)
