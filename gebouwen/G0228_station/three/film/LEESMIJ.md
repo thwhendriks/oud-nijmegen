@@ -16,7 +16,7 @@ Dat haalt de foto's op, knipt ze uit, neemt de film twee keer op (liggend en sta
 THREE_FILM=1 node gebouwen/G0228_station/three/gereedschap/pak.mjs --alleen-web
 ```
 
-Zonder `THREE_FILM=1` komt er geen film in de site en laadt de kijker zoals altijd. Ook `publiceer.sh` weigert een site met een film erin, tenzij je `THREE_FILM=1` meegeeft. Dat is met opzet: de film bestaat uit archieffoto's, en **of die openbaar online gaan, beslist de gebruiker**. Om dezelfde reden staan de foto's en de film niet in git.
+Zonder `THREE_FILM=1` komt er geen film in de site en laadt de kijker zoals altijd. Ook `publiceer.sh` weigert een site met een film erin, tenzij je `THREE_FILM=1` meegeeft. Dat is met opzet: de film bestaat uit archieffoto's, en **of die openbaar online gaan, beslist de gebruiker**. Voor de openbare pagina `proef/` is dat akkoord er sinds 25 december 2026. In git komen de foto's en de film nooit.
 
 Eenmalig nodig:
 

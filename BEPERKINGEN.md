@@ -210,7 +210,8 @@ stil. Onder de perronkap en in de tunnel is het te donker. Een deel van de oorza
 vlakken is alleen op hun hoeken berekend. De planken van de kap zijn in het model 112 m lang en hun hoeken zitten tegen
 de eindmuren aan, waar bijna geen licht komt. Dat kan pas beter als het licht opnieuw wordt berekend.
 
-**39. De kijker is niet op een echte telefoon gemeten.** Hij is alleen getest op telefoonformaat in een browser op de
+**39. De kijker is niet op een echte telefoon gemeten.** De proefversie van 25 december liep goed op de telefoon van de
+beheerder, maar dat is één toestel. Snelheid en geheugen zijn alleen gemeten op telefoonformaat, in een browser op de
 computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting. Dat geldt ook voor de proef uit punt 37.
 
 **40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
@@ -228,7 +229,7 @@ tot 70 cm. De zuidelijke eindmuur ligt in het model ongeveer 66 cm te dicht bij 
 **43. Het tramhuisje is van binnen een aanname.** Er is geen plattegrond gevonden. Het plafond, de tussenwanden en de
 schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 
-**44. De film tijdens het laden vertelt het kort, en niet alles erin is zeker.** Hij staat nog niet online
+**44. De film tijdens het laden vertelt het kort, en niet alles erin is zeker**
 ([issue 233](https://github.com/thwhendriks/oud-nijmegen/issues/233)).
 
 - De laatste foto (GN8177) dateert het archief omstreeks 1930. In de film staat er 1940 bij: de versiering op het plein past
