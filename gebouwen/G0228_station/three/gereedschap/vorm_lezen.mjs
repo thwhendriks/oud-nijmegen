@@ -24,7 +24,7 @@ export function verdeel(vorm, naam, rand = /^binnen_(?!vitrage)/.test(naam) ? RA
     return Math.hypot(plek(a, 0) - plek(b, 0), plek(a, 1) - plek(b, 1), plek(a, 2) - plek(b, 2)) / (grens + VERDER * buiten);
   };
   const tussen = (a, b) => {
-    const s = a < b ? a * 4194304 + b : b * 4194304 + a;
+    const s = a < b ? a * 67108864 + b : b * 67108864 + a;
     let m = midden.get(s);
     if (m === undefined) { m = n0 + extra.length; midden.set(s, m); extra.push([0, 1, 2].map((k) => Math.fround((plek(a, k) + plek(b, k)) / 2))); van.push([a, b]); }
     return m;

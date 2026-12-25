@@ -37,7 +37,8 @@ if (telefoon) {
 const pauze = (ms) => new Promise((ok) => setTimeout(ok, ms)), STIL = 40000;
 let opgehaald = 0, versie = '';            // van inhoud.json: komt achter de naam van elk bestand in data/
 const heel = new Map();                    // bestanden van een server die geen stukken geeft
-async function haal(url, van, tot, rustig) {
+/** naar: hier komt het bestand in, in plaats van in een eigen stuk geheugen. */
+async function haal(url, van, tot, rustig, naar) {
   for (let i = 1; ; i++) {
     // valt de verbinding stil, dan geeft een telefoon uit zichzelf geen fout: komt er te lang niets binnen, dan opnieuw vragen
     const stop = new AbortController();
@@ -51,9 +52,10 @@ async function haal(url, van, tot, rustig) {
       const lees = async () => {
         const stukken = [], lezer = r.body.getReader();
         let n = 0, p = 0;
-        for (let s; !(s = await lezer.read()).done; ) { tik(); stukken.push(s.value); n += s.value.length; }
+        for (let s; !(s = await lezer.read()).done; ) { tik(); if (naar) naar.set(s.value, n); else stukken.push(s.value); n += s.value.length; }
         clearTimeout(klok);
         opgehaald += n;
+        if (naar) { if (n !== naar.length) throw new Error(`${url}: ${n} van ${naar.length} bytes`); return naar; }
         const b = new Uint8Array(n);
         for (const s of stukken) { b.set(s, p); p += s.length; }
         return b.buffer;
@@ -96,6 +98,7 @@ function zetWeer(w) {
 // Het licht waar de zon niet komt gaat een eind naar wit (witter: 0 zoals gemeten, 1 helemaal), zie wen in shaders.js.
 const LICHT = { witter: 0.7, nul: 0, deel: 0.85, laagst: -1.5, hoogst: 9, plaatselijk: [0.45, 2.6, 0.3, 1.6] };
 function gemeten(licht, belichting) {
+  if (S.betrDoel || S.betr > 0.01) return;               // de klassekleuren trekken zich niets van de belichting aan
   S.doel = klem(LICHT.nul - LICHT.deel * (licht - Math.log2(belichting)), LICHT.laagst, LICHT.hoogst);
   if (S.direct) { S.direct--; S.stops = S.doel; onrustig(4); } else if (Math.abs(S.doel - S.stops) > 0.08) S.rust = false;
 }
@@ -236,7 +239,7 @@ function lus(nu) {
     return;
   }
   if (ms < 200) { meet.t.push(ms); if (meet.t.length > 60) meet.t.shift(); }
-  if (rondje?.aan) { rondje.t.push(ms); rondje.maat.push(motor.inMaat[0] / motor.uit[0]); rondje.gpu.push(motor.meting.gpu); rondje.drie = Math.max(rondje.drie, motor.meting.driehoeken); }
+  if (rondje?.aan && ms < 1000) { rondje.t.push(ms); rondje.maat.push(motor.inMaat[0] / motor.uit[0]); rondje.gpu.push(motor.meting.gpu); rondje.drie = Math.max(rondje.drie, motor.meting.driehoeken); }
 
   const stil = S.stil > 2;
   if (!stil) regel(nu);
@@ -369,7 +372,7 @@ async function start() {
   bediening(); maatAan();
   const eerste = punten.find((q) => q.naam === zoek.get('plek')) || punten[0];
   loper.zet(eerste); kiesPunt(eerste);
-  await Promise.all([bouw.then(koppel), stroom.wortels(() => {}), texturen.begin(() => {})]);
+  await Promise.all([bouw.then(zichtbaar).then(koppel), stroom.wortels(() => {}), texturen.begin(() => {})]);
   deel.stap(0, 1, 1);
   klaar = true;
   stip('grove vorm en texturen');
@@ -384,9 +387,10 @@ async function start() {
 // Bomen, struiken en gras komen als het gebouw er in het klein en in het groot staat: ze zijn samen 35 MB.
 async function ladePlanten() {
   for (let i = 0; i < 80 && (i < 4 || stroom.tekort > 40); i++) await pauze(250);
-  const stukken = await Promise.all([...inhoud.planten[KEUZE.plantenSoort].map(([n]) => haal(`data/${n}`, undefined, undefined, true)), haal('data/gras.bin').then(pakUit)]), gras = stukken.pop();
-  const heel = new Uint8Array(stukken.reduce((s, b) => s + b.byteLength, 0));
-  stukken.reduce((p, b) => { heel.set(new Uint8Array(b), p); return p + b.byteLength; }, 0);
+  // meteen op hun plek in één stuk geheugen: samen 35 MB, en een telefoon heeft geen ruimte om dat twee keer vast te houden
+  const delen = inhoud.planten[KEUZE.plantenSoort], heel = new Uint8Array(delen.reduce((s, [, maat]) => s + maat, 0));
+  let plek = 0;
+  const [gras] = await Promise.all([haal('data/gras.bin').then(pakUit), ...delen.map(([n, maat]) => haal(`data/${n}`, undefined, undefined, true, heel.subarray(plek, (plek += maat))))]);
   await zichtbaar();
   const p = new Planten(motor, inhoud, leesPlanten(heel.buffer), gras, KEUZE.planten);
   await p.maak();

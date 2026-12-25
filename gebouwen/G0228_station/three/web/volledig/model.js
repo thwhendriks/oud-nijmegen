@@ -6,6 +6,7 @@
 // grovere niveau staan tot de fijne er is.
 import { vlakkenVan, bedekt, muurVan, NIETS } from './wiskunde.js';
 
+const KLEIN = 0.25;              // van een wortel: is zijn straal minder dan dit deel van de drempel, dan zie je hem niet
 const SOORT = { Float32Array, Uint32Array, Int32Array, Int16Array, Uint16Array, Uint8Array };
 /** Wacht tot de pagina in beeld is. Een iPhone laat werk vallen dat vanuit de achtergrond naar de videokaart gaat, zonder dat te melden. */
 export const zichtbaar = () => (document.hidden ? new Promise((ok) => { document.addEventListener('visibilitychange', () => ok(zichtbaar()), { once: true }); }) : Promise.resolve());
@@ -94,26 +95,28 @@ export class Model {
     }
     telB.fill(0); telH.fill(0); dichtst.fill(Infinity);
     let n = 0;
-    const neem = (i) => {
+    const neem = (i, wortel) => {
       const s = zelf[i], g = groep[i];
       if ((s && !goed[s]) || verborgen[g]) return;
       const o = i * 4, x = bol[o], y = bol[o + 1], zz = bol[o + 2], r = bol[o + 3];
       for (let q = 0; q < nv; q += 4) if (v[q] * x + v[q + 1] * y + v[q + 2] * zz + v[q + 3] < -r) return;
       if (z.oog) {
         const dx = x - X, dy = y - Y, dz = zz - Z, l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        // Een wortel heeft geen grover niveau. Hij valt weg als hij kleiner is dan een beeldpunt: zo past de lijst op den duur altijd.
+        if (wortel && r * z.perRad < KLEIN * z.drempel * l) return;
         // van achteren: alle driehoeken van het blokje kijken van je af
         if (!tweekantig[g] && dx * kegel[o] + dy * kegel[o + 1] + dz * kegel[o + 2] >= kegel[o + 3] * l + r * 32767) return;
         if (bedekt(z.dek, x, y, zz, r)) return;
         if (l - r < dichtst[g]) dichtst[g] = l - r;
-      }
+      } else if (wortel && r < z.fout) return;
       nr[n++] = i; telB[g]++; telH[g] += (nd[i] + 1) * 3;
     };
     const { wortels, eenB, eenN, straal } = this;
-    for (let i = 0; i < wortels.length; i++) neem(wortels[i]);
+    for (let i = 0; i < wortels.length; i++) neem(wortels[i], true);
     for (let g = 1; g < G; g++) {
       const o = g * 7;
       if (goed[g] || buitenBeeld(v, nv, dag, o) || (z.oog && bedekt(z.dek, dag[o], dag[o + 1], dag[o + 2], straal[g]))) continue;
-      for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i);
+      for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i, false);
     }
     // op volgorde van materiaal: per materiaal een aaneengesloten stuk van de hoekenlijst
     const plekB = uit.plekB, plekH = uit.plekH, trek = uit.trek;

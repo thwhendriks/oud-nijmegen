@@ -5,6 +5,7 @@
 // vlieger van twee driehoeken (vier punten), van dichtbij krijgt het de omtrek en de textuur van de soort.
 //
 // Modellen: vinish.dev, CC BY 4.0.
+import { zichtbaar } from './model.js';
 import { BEELD, KLASSEKLEUR, SCHADUW, zonSchaduw } from './shaders.js';
 import { glad, vlakkenVan, bedekt, NIETS } from './wiskunde.js';
 
@@ -309,6 +310,7 @@ export class Planten {
       bouw(l.blad, BLAD({ hoeken: 4, begin: VER, diep: true, ...plek })), bouw(l.hout, HOUT({ diep: true }), null, houtPunten),
       device.createComputePipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [l0c] }), compute: { module: device.createShaderModule({ code: LIJST }), entryPoint: 'cs' } }),
     ]);
+    await zichtbaar();
     this.p = { ver, vier, acht, naald, hout, houtT, grasNabij, grasVer, verS, houtS, lijst };
     this.uvBuf = this.hout.map((h) => { const u = motor.buffer(16, G.UNIFORM | G.COPY_DST); device.queue.writeBuffer(u, 0, Float32Array.of(h.uvMax, 0, 0, 0)); return u; });
     this.lmBuf = this.grond.map((g) => { const i = this.inhoud.groepen[g.naam].licht, u = motor.buffer(32, G.UNIFORM | G.COPY_DST); device.queue.writeBuffer(u, 0, Float32Array.of(i.laag, i.hoog - i.laag, 0, 0, ...i.zonkleur, 0)); return u; });

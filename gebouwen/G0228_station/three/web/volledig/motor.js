@@ -8,6 +8,7 @@
 //   4. stapelen met de vorige beelden tot een scherp beeld op ware grootte
 //   5. kleurkromme van de renders, en naar het scherm
 import * as S from './shaders.js';
+import { zichtbaar } from './model.js';
 import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan } from './wiskunde.js';
 
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
@@ -86,11 +87,13 @@ export class Motor {
     this.blokBuf = this.buffer(model.B * 32, G.STORAGE | G.COPY_DST);
     const MB = 20000, MS = 16000;           // hoogstens zoveel blokjes in beeld en per schaduwkaart
     this.zichtBuf = this.buffer((MB + MS) * 8, G.STORAGE | G.COPY_DST);
-    this.lijstBuf = this.buffer(this.keuze.hoeken * 4, G.STORAGE | G.INDEX);
-    this.lijstSchaduw = this.buffer(this.keuze.hoekenSchaduw * 4, G.STORAGE | G.INDEX);
+    // De wortels (blokjes zonder grover niveau) kunnen alleen wegvallen als ze klein zijn: de lijsten zijn minstens zo lang als die samen.
+    const minst = Math.ceil(1.05 * model.wortels.reduce((s, i) => s + (model.nd[i] + 1) * 3, 0)), hoeken = Math.max(this.keuze.hoeken, minst), hoekenS = Math.max(this.keuze.hoekenSchaduw, minst);
+    this.lijstBuf = this.buffer(hoeken * 4, G.STORAGE | G.INDEX);
+    this.lijstSchaduw = this.buffer(hoekenS * 4, G.STORAGE | G.INDEX);
     const lijst = new Uint32Array((MB + MS) * 2);
-    this.keus = { beginB: 0, beginH: 0, maxH: this.keuze.hoeken, plekB: new Uint32Array(nG), plekH: new Uint32Array(nG), trek: [], lijst, MB };
-    this.keusS = { beginB: MB, beginH: 0, maxH: this.keuze.hoekenSchaduw, plekB: new Uint32Array(nG), plekH: new Uint32Array(nG), trek: [], lijst, MB: MS };
+    this.keus = { beginB: 0, beginH: 0, maxH: hoeken, plekB: new Uint32Array(nG), plekH: new Uint32Array(nG), trek: [], lijst, MB };
+    this.keusS = { beginB: MB, beginH: 0, maxH: hoekenS, plekB: new Uint32Array(nG), plekH: new Uint32Array(nG), trek: [], lijst, MB: MS };
     this.deel = [this.buffer(16, G.UNIFORM | G.COPY_DST), this.buffer(16, G.UNIFORM | G.COPY_DST)];
     device.queue.writeBuffer(this.deel[1], 0, Uint32Array.of(MB, 0, 0, 0));
 
@@ -222,6 +225,7 @@ export class Motor {
     const kubus = (N, maten, lagen = 6) => device.createTexture({ size: [N, N, lagen], format: formaat, mipLevelCount: maten, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT });
     const uit = this.rondom = kubus(256, 6, 6 * S.RONDOM.length);
     this.scherp = kubus(512, 1);                      // in de ruiten aan het perron zie je de kap en de overkant
+    await zichtbaar();
     for (const [laag, naam] of S.RONDOM.entries()) {
       const { breed, hoog, data, plafond } = bronnen[naam] || bronnen.buiten, N = breed > 1024 ? 512 : 256;
       const bron = device.createTexture({ size: [breed, hoog], format: 'rgb9e5ufloat', usage: F.TEXTURE_BINDING | F.COPY_DST });
@@ -294,6 +298,11 @@ export class Motor {
   }
 
   // ---------------------------------------------------------------- een beeld
+  /** Kiest de blokjes. Past de lijst niet, dan telkens een slag grover; lukt het nooit, dan blijft hij leeg in plaats van dat de pagina vastloopt. */
+  kiesPassend(k, keus, grover) {
+    for (let i = 0; i < 60; i++) { if (this.model.kies(k, keus)) return; grover(); }
+    keus.nB = keus.nH = keus.trek.length = 0;
+  }
   /** z: { oog, yaw, pitch, fov, schaal, belichting, plaatselijk, licht, stil, hoogstens, grens, scherpte, schaduwKaart, kies } */
   teken(z) {
     const { device, model } = this, q = device.queue, [B, H] = this.uit, D = this.beeldData;
@@ -313,7 +322,7 @@ export class Motor {
     if (!lijstKlaar) {
       this.dek = dekVan(model, z.oog);
       const k = { vp, oog: z.oog, perRad, drempel: z.drempel, grover: z.grover, dek: this.dek };
-      while (!model.kies(k, this.keus)) k.drempel *= 1.25;
+      this.kiesPassend(k, this.keus, () => { k.drempel *= 1.25; });
       this.drempelNu = k.drempel;
       if (this.keus.nB) q.writeBuffer(this.zichtBuf, 0, this.keus.lijst, 0, this.keus.nB * 2);
       this.lijstNieuw = false;
@@ -321,7 +330,7 @@ export class Motor {
     const kS = z.schaduwKaart;
     if (kS >= 0) {
       const c = this.kaskades[kS], k = { vp: this.schaduwVp(kS), fout: (c.maat / S.SCHADUW) * (kS ? 0.5 : 0.8) };
-      while (!model.kies(k, this.keusS)) k.fout *= 1.4;
+      this.kiesPassend(k, this.keusS, () => { k.fout *= 1.4; });
       if (this.keusS.nB) q.writeBuffer(this.zichtBuf, this.keusS.beginB * 8, this.keusS.lijst, this.keusS.beginB * 2, this.keusS.nB * 2);
       c.vers = true; c.nr = this.nr;
     }

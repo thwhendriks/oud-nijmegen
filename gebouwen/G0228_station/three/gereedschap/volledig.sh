@@ -34,6 +34,8 @@ stap() {  # stap <naam> <opdracht...>: slaat over wat klaar is; het log per stap
   local naam="$1"; shift
   if [ -f "$BAK/$naam.klaar" ]; then zeg "$naam: was al klaar"; return; fi
   if [ "$DROOG" = "--droog" ]; then zeg "$naam: moet nog"; return; fi
+  # elke stap leest zijn eigen scripts: is daar intussen iets aan veranderd, dan hoort de uitkomst niet meer bij deze commit
+  git diff --quiet "$COMMIT" -- . ':(exclude)*.md' ':(exclude)three/web' && git diff --quiet "$COMMIT" -- three/web/volledig/lopen.js || stop "de bouwcode of het gereedschap is veranderd sinds ${COMMIT[1,8]}"
   mkdir -p "$LOG"
   local t=$SECONDS
   zeg "$naam: begint ($(vrij) GB vrij)"

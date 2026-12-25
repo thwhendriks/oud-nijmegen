@@ -202,7 +202,7 @@ function stenenUniforms(t) {
 }
 
 // lagen: het weerkaatste zonlicht staat in een eigen laag (bij licht per hoekpunt als wortel opgeslagen)
-function patch(mat, { vc = false, nat = false, lagen = false, glas = false, gras = false, specRef = 1, stenen = null } = {}) {
+function patch(mat, { vc = false, nat = false, lagen = false, glas = false, gras = false, dof = 0, specRef = 1, stenen = null } = {}) {
   const NR = stenen ? 'nrSteen' : 'texture2D(normalMap, vNormalMapUv)';
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, {
@@ -253,6 +253,7 @@ function patch(mat, { vc = false, nat = false, lagen = false, glas = false, gras
         #ifdef USE_NORMALMAP
           roughnessFactor *= mix(${NR}.b * 1.6, 1.0, uBetr);
         #endif
+        ${dof ? `roughnessFactor = mix(roughnessFactor, 1.0, ${dof.toFixed(3)});` : ''}
         roughnessFactor = mix(roughnessFactor, 0.02, plas);
         roughnessFactor = clamp(roughnessFactor, 0.02, 1.0);`)
       .replace('#include <normal_fragment_maps>', `#ifdef USE_NORMALMAP_TANGENTSPACE
@@ -262,7 +263,9 @@ function patch(mat, { vc = false, nat = false, lagen = false, glas = false, gras
         #endif`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         ${gras ? `// Sprieten staan overeind en kaatsen niet als een vlak: geen veeg licht onder een schuine hoek tegen de zon in.
-        material.specularColor *= 0.15; material.specularColorBlended *= 0.15; material.specularF90 = 0.02;` : ''}`)
+        material.specularColor *= 0.15; material.specularColorBlended *= 0.15; material.specularF90 = 0.02;` : ''}
+        ${dof ? `// Verweerd vernis glanst nauwelijks: zoals in web/volledig/shaders.js.
+        material.specularColor *= ${(1 - 0.85 * dof).toFixed(3)}; material.specularColorBlended *= ${(1 - 0.85 * dof).toFixed(3)}; material.specularF90 = ${(1 - 0.98 * dof).toFixed(3)};` : ''}`)
       .replace('#include <lights_fragment_maps>', `
         vec3 vanHemel = vec3(0.0), vanZon = vec3(0.0);
         #ifdef USE_LIGHTMAP
@@ -298,7 +301,7 @@ function patch(mat, { vc = false, nat = false, lagen = false, glas = false, gras
       #include <opaque_fragment>`);
     sh.fragmentShader = f;
   };
-  mat.customProgramCacheKey = () => `st-${vc}-${nat}-${lagen}-${glas}-${gras}-${!!stenen}`;
+  mat.customProgramCacheKey = () => `st-${vc}-${nat}-${lagen}-${glas}-${gras}-${!!stenen}-${dof}`;
 }
 
 function glasPatch(mat, { lood = false }) {
@@ -434,11 +437,13 @@ function maakMateriaal(naam, info, zone) {
     if (lood && omgeving.patroon) { mat.map = omgeving.patroon; }
     return mat;
   }
-  const kleur = new THREE.Color().fromArray(m.kleur);
+  // Een deur is aan de buitenkant donkerder en doffer dan zijn tegel, aan de kant van de hal niet (zie [kleuren.deur] in gebouw.toml).
+  const verweerd = zone === 'buiten' ? { tint: m.tint ?? 1, dof: m.dof ?? 0 } : { tint: 1, dof: 0 };
+  const kleur = new THREE.Color().fromArray(m.kleur).multiplyScalar(verweerd.tint / (m.tint ?? 1));      // tot de textuur er is: de gemiddelde kleur
   const mat = new THREE.MeshStandardMaterial({
-    color: m.tegel ? new THREE.Color().setScalar(m.tint ?? 1) : kleur, roughness: m.ruw ?? 0.6, metalness: m.metaal ?? 0, envMap: env, envMapRotation: DRAAI,
+    color: kleur, roughness: m.ruw ?? 0.6, metalness: m.metaal ?? 0, envMap: env, envMapRotation: DRAAI,
   });
-  if (m.tegel) mat.color.copy(kleur);      // tot de textuur er is: de gemiddelde kleur
+  mat.userData.tint = verweerd.tint;
   if (m.gloed && (m.gloed[0] + m.gloed[1] + m.gloed[2]) > 0) {
     mat.emissive = new THREE.Color().fromArray(m.gloed);
     mat.emissiveIntensity = 1;
@@ -447,7 +452,7 @@ function maakMateriaal(naam, info, zone) {
   mat.userData.zonSchaal = info.vc ? info.vc.zon : info.lm?.zon?.schaal;
   // spiegelingen dempen naar het gebakken licht: buiten bij hemellicht van een open vlak, binnen veel lager
   const specRef = zone === 'binnen' ? 0.06 : 0.5;
-  patch(mat, { vc: info.soort === 'vc', gras: ['gras', 'noord_gras'].includes(info.mat), nat: !!info.lm_ruw, lagen: !!mat.userData.zonSchaal, specRef, stenen: stenenAan && m.tegel?.stenen ? m.tegel : null });
+  patch(mat, { vc: info.soort === 'vc', gras: ['gras', 'noord_gras'].includes(info.mat), dof: verweerd.dof, nat: !!info.lm_ruw, lagen: !!mat.userData.zonSchaal, specRef, stenen: stenenAan && m.tegel?.stenen ? m.tegel : null });
   return mat;
 }
 
@@ -539,7 +544,7 @@ async function ladeTegels(meshes, zone) {
       mat.map = t.k;
       mat.normalMap = t.nr;
       mat.normalScale.set(1, -1);
-      mat.color.set(1, 1, 1);
+      mat.color.setScalar(mat.userData.tint);
       mat.needsUpdate = true;
     }
     vraagBeeld();

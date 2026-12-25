@@ -94,10 +94,7 @@ def aanvullen(g, totaal, zon, goed):
 
 def groep(g, gegevens):
     naam = g["naam"]
-    pad = os.path.join(LICHT, f"licht_{naam}.bin")
-    if not os.path.exists(pad):
-        return None
-    a = np.fromfile(pad, dtype=np.float16).astype(np.float32).reshape(-1, 8)
+    a = np.fromfile(os.path.join(LICHT, f"licht_{naam}.bin"), dtype=np.float16).astype(np.float32).reshape(-1, 8)
     goed = a[:, 3] > 0
     if not goed.any():
         a[:] = (0.01, 0.01, 0.01, 1, 0, 0, 0, 0)
@@ -165,13 +162,14 @@ def rangen(vorm):
 
 os.makedirs(NAAR, exist_ok=True)
 vorm = json.load(open(os.path.join(LICHT, "vorm.json")))
+weg = [g["naam"] for g in vorm["groepen"] if g["soort"] != "glas" and not os.path.exists(os.path.join(LICHT, f"licht_{g['naam']}.bin"))]
+if weg:
+    sys.exit(f"geen licht voor {len(weg)} groepen ({', '.join(weg[:3])}): laat het lichtprogramma opnieuw rekenen")
 alles = {}
 for g in vorm["groepen"]:
     if g["soort"] == "glas":
         continue
-    r = groep(g, vorm)
-    if r:
-        alles[g["naam"]] = r
+    alles[g["naam"]] = groep(g, vorm)
 rang = rangen(vorm)
 json.dump({"kleur_hoog": KLEUR_HOOG, "groepen": alles, "rang": rang}, open(os.path.join(NAAR, "licht.json"), "w"), indent=1)
 lm = [r for r in alles.values() if "px" in r]

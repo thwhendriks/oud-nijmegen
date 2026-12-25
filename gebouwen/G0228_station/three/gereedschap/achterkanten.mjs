@@ -93,7 +93,7 @@ async function maak() {
     const m = manifest.materialen[info.mat], eigen = m?.tegel?.coord === 'lm', mat = eigen ? `rug_${info.mat}` : info.mat, doel = `${zone}_${mat}_vc`;
     if (eigen) manifest.materialen[mat] = { metaal: 0, ruw: 0.9, gloed: [0, 0, 0], kleur: m.kleur, effen: true, achterkant: true };
     if (!manifest.groepen[doel]) manifest.groepen[doel] = { zone, mat, soort: 'vc', vc: {}, achterkant: true };
-    const d = nieuw.get(doel) || nieuw.set(doel, { zone, pos: [], nor: [], uv: [], kleur: [], betr: [], idx: [] }).get(doel), nr = new Map(), gem = m?.kleur || [0.5, 0.5, 0.5];
+    const d = nieuw.get(doel) || nieuw.set(doel, { zone, pos: [], nor: [], uv: [], kleur: [], betr: [], idx: [] }).get(doel), nr = new Map(), gem = (m?.kleur || [0.5, 0.5, 0.5]).map((x) => (m?.tegel ? x : x * (1 - (m?.metaal ?? 0))));      // zoals in licht_vorm.mjs
     for (let t = 0; t < aantal; t++) if (uit[t]) for (const k of [0, 2, 1]) {
       const i = idx[t * 3 + k];
       let j = nr.get(i);

@@ -91,7 +91,7 @@ async function modellen() {
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
   const { dedup, prune, quantize, reorder } = await import('@gltf-transform/functions');
   const { EXTMeshoptCompression } = await import('@gltf-transform/extensions');
-  const { maakNiveaus, bijFout, klaar, zelfdePlek, losseStukken } = await import('./niveaus.mjs');
+  const { maakNiveaus, metErbij, bijFout, klaar, zelfdePlek, losseStukken } = await import('./niveaus.mjs');
   await klaar;
   const draco3d = (await import('draco3dgltf')).default;
   const { MeshoptEncoder } = await import('meshoptimizer');
@@ -113,7 +113,7 @@ async function modellen() {
     // hoekpunten zoals de kijker ze krijgt) en zonder daarna nog te herschikken.
     await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }),
       quantize({ pattern: /.*/, patternTargets: /.*/, quantizePosition: 16, quantizeTexcoord: 16, quantizeNormal: 10, quantizeColor: 10, quantizeGeneric: 12 }));
-    niveaus(doc, f, { maakNiveaus, bijFout, detail });
+    niveaus(doc, f, { maakNiveaus, metErbij, bijFout, detail });
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     await io.write(join(SITE, 'data', f), doc);
     const a = statSync(join(map, f)).size, b = statSync(join(SITE, 'data', f)).size;
@@ -200,7 +200,7 @@ function zwarteHoeken(doc, manifest) {
 
 // Detailniveaus voor de groepen met licht per hoekpunt. Vervangt de driehoeken van het model door die van alle
 // niveaus en schrijft <model>.niveaus.bin: een kop in JSON, dan per gaas de blokjes en groepen (web/niveaus.js).
-function niveaus(doc, bestand, { maakNiveaus, bijFout, detail }) {
+function niveaus(doc, bestand, { maakNiveaus, metErbij, bijFout, detail }) {
   const min = detail.min_driehoeken ?? 2000, blok = detail.blok ?? 128;
   const fijnsteFout = (bestand.includes('_licht') ? detail.fijnste_fout_licht_mm ?? 3 : detail.fijnste_fout_mm ?? 0.4) / 1000;
   const kop = [], delen = [];
@@ -225,10 +225,10 @@ function niveaus(doc, bestand, { maakNiveaus, bijFout, detail }) {
     }
     const r = maakNiveaus({ indices: new Uint32Array(I.getArray()), pos, attr, nAttr: 6, gewichten: [0.006, 0.006, 0.006, 0.02, 0.02, 0.02], blok, fijnsteFout });
     // de hoekpunten in de volgorde waarin de blokjes ze gebruiken: dat pakt kleiner in, en overtollige vallen weg
-    const nieuw = new Int32Array(n).fill(-1), oud = [];
+    const nieuw = new Int32Array(n + r.erbij.length).fill(-1), oud = [];
     for (let i = 0; i < r.indices.length; i++) { const q = r.indices[i]; if (nieuw[q] < 0) { nieuw[q] = oud.length; oud.push(q); } r.indices[i] = nieuw[q]; }
     for (const naam of p.listSemantics()) {
-      const a = p.getAttribute(naam), e = a.getElementSize(), van = a.getArray(), naar = new van.constructor(oud.length * e);
+      const a = p.getAttribute(naam), e = a.getElementSize(), van = metErbij(a.getArray(), e, r.erbij, naam === 'POSITION'), naar = new van.constructor(oud.length * e);
       for (let i = 0; i < oud.length; i++) for (let k = 0; k < e; k++) naar[i * e + k] = van[oud[i] * e + k];
       p.setAttribute(naam, a.clone().setArray(naar));
       if (!a.listParents().some((x) => x.propertyType === 'Primitive')) a.dispose();

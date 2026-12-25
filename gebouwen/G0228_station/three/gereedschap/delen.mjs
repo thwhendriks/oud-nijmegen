@@ -58,7 +58,7 @@ const macht2 = (x) => 2 ** Math.ceil(Math.log2(x));
 // ---------------------------------------------------------------- vorm: blokjes en niveaus per groep
 async function vorm(zone) {
   const { MeshoptClusterizer } = await import('meshoptimizer');
-  const { maakPerVak, bijFout, klaar } = await import('./niveaus.mjs'), { leesZone } = await import('./vorm_lezen.mjs');
+  const { maakPerVak, metErbij, bijFout, klaar } = await import('./niveaus.mjs'), { leesZone } = await import('./vorm_lezen.mjs');
   await klaar;
   const manifest = manifestVan(), detail = manifest.detail || {}, licht = JSON.parse(readFileSync(join(UIT, 'licht', 'licht.json'), 'utf8'));
   mkdirSync(TUSSEN, { recursive: true });
@@ -91,14 +91,14 @@ async function vorm(zone) {
     }
 
     // de blokjes: met niveaus voor de grote groepen met licht per punt, anders alleen in stukken
-    let blokjes, groepen = [[0, 0, 0, 0, 0]], lijst = idx, fijnst = idx.length / 3;
+    let blokjes, groepen = [[0, 0, 0, 0, 0]], lijst = idx, fijnst = idx.length / 3, erbij = [];
     const wijzer = /_wijzer_/.test(naam);
     if (vc && !wijzer && !detail.heel?.includes(info.mat) && idx.length / 3 >= (detail.min_driehoeken ?? 2000)) {
       // een hoekpunt mag weg als het licht er ongeveer hetzelfde is: 4 mm afwijking per stop licht, 1 cm voor alles of niets aan zon
       const attr = new Float32Array(n * 5), stops = licht.groepen[naam].hoog - licht.groepen[naam].laag;
       for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) attr[i * 5 + k] = nor[i * 3 + k]; attr[i * 5 + 3] = ((vc[i] & 511) / 511) * stops; attr[i * 5 + 4] = ((vc[i] >>> 23) & 127) / 127; }
       const r = maakPerVak({ indices: idx, pos, attr, nAttr: 5, vak: VAK, gewichten: [0.006, 0.006, 0.006, 0.004, 0.01], blok: MAX_DRIE, fijnsteFout: (detail.fijnste_fout_mm ?? 0.4) / 1000, verlies: detail.verlies ?? 0, open: detail.open ?? 0 });
-      groepen = r.groepen; lijst = r.indices; fijnst = r.fijnst;
+      groepen = r.groepen; lijst = r.indices; fijnst = r.fijnst; erbij = r.erbij;
       blokjes = r.blokjes.map((b) => ({ hoeken: lijst.subarray(b.start, b.start + b.tel), zelf: b.zelf, ouder: b.ouder }));
       console.log(`  ${naam}: ${idx.length / 3} driehoeken, fijnst ${r.fijnst}, bij 10/30/100 mm ${[0.01, 0.03, 0.1].map((x) => bijFout(r, x)).join('/')}`);
     } else {
@@ -110,7 +110,8 @@ async function vorm(zone) {
         blokjes.push({ hoeken: h, zelf: 0, ouder: -1 });
       }
     }
-    writeFileSync(doel, JSON.stringify(schrijfGroep({ naam, zone, info, tegel, pos, nor, uv, uv1, vc, betr, blokjes, groepen, fijnst, bounds: (h, p) => MeshoptClusterizer.computeClusterBounds(h, p, 3) })));
+    const met = (l, maat) => metErbij(l, maat, erbij);
+    writeFileSync(doel, JSON.stringify(schrijfGroep({ naam, zone, info, tegel, pos: metErbij(pos, 3, erbij, true), nor: met(nor, 3), uv: met(uv, 2), uv1: met(uv1, 2), vc: met(vc, 1), betr: met(betr, 1), blokjes, groepen, fijnst, bounds: (h, p) => MeshoptClusterizer.computeClusterBounds(h, p, 3) })));
     console.log(`${naam}: ${blokjes.length} blokjes, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   }
 }
