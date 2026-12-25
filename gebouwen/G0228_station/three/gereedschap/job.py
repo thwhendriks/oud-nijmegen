@@ -344,7 +344,7 @@ def controleer(site, grens):
         "licht_texels_m": sum(w * h for w, h in maten) * 4 / 3 / 1e6,
         "licht_textuur_px": max(max(wh) for wh in maten),
         "licht_driehoeken_m": sum(driehoeken(os.path.join(data, f"{z}_licht.glb")) for z in ("binnen", "buiten")) / 1e6,
-        "licht_download_mb": sum(os.path.getsize(f) for g in ("*_licht.glb", "*_licht.niveaus.bin", "tex_licht/*", "*.hdr", "scene_licht.json") for f in glob.glob(os.path.join(data, g))) / 1e6,
+        "licht_download_mb": sum(os.path.getsize(f) for g in ("*_licht.glb", "*_licht.niveaus.bin", "planten_licht.bin", "tex_licht/*", "*.hdr", "scene_licht.json") for f in glob.glob(os.path.join(data, g))) / 1e6,
     }
     namen = {"licht_texels_m": "miljoen texels textuur", "licht_textuur_px": "px voor een textuur",
              "licht_driehoeken_m": "miljoen driehoeken", "licht_download_mb": "MB download"}

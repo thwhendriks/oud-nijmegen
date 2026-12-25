@@ -706,7 +706,8 @@ De buitenkant van de nieuwe bak is alvast ingepakt en bekeken, op computer- en t
 Gebouwd met `alles.sh`, van 15:16 tot 19:25, alle stappen zonder fouten: computer 200 minuten, telefoon 33, planten 3, inpakken 7 en
 controles 6. Nog niet gepubliceerd. De bouw is niet onderbroken, dus het verdergaan na een onderbreking is nog steeds niet in Blender zelf getest.
 
-De telefoon blijft net binnen de grenzen: 51,9 van de 52 miljoen texels en 0,61 van de 0,65 miljoen driehoeken. De download is 35 MB.
+De telefoon blijft net binnen de grenzen: 51,9 van de 52 miljoen texels en 0,61 van de 0,65 miljoen driehoeken. De download is 35 MB
+zonder de planten, en met de planten 48 MB.
 Een nieuw materiaal of een nieuwe textuur past er dus niet meer bij zonder dat er iets anders kleiner wordt.
 
 Bekeken op computer- en telefoonmaat, naast de versie op `/proef/` (uit `20e0d5c`). Goed zijn de open deuren aan het plein, de nissen in de
@@ -760,7 +761,8 @@ telefoonversie is opnieuw gemaakt, met het bewaarde licht (21 minuten), en daarn
 | telefoon, hal | 115 (3 mm) | 1 (1 mm) |
 
 **Uitkomst.** Alle stappen van `alles.sh` zijn zonder fouten. De telefoon blijft binnen de grenzen: 0,64 van de 0,65 miljoen
-driehoeken, 51,9 van de 52 miljoen texels, en 36 MB aan download. De snelheid is op beide maten gelijk aan die van de vorige bouw.
+driehoeken en 51,9 van de 52 miljoen texels. Een telefoon haalt 49 MB op, net als bij de vorige twee versies; `job.py` meldde steeds 13 MB
+te weinig, omdat hij de planten niet meetelde. De snelheid is op beide maten gelijk aan die van de vorige bouw.
 Naast de bouw van `be50f8a2` gelegd op 62 standpunten op computermaat (7 bewolkt) en 23 op telefoonmaat: de fouten uit de tabel zijn weg.
 Buiten en op het perron is er, op de plek voor de zijdeuren na, vrijwel niets veranderd: gemiddeld hoogstens 2,4 van de 255 per beeld.
 Op een echte telefoon is hij nog niet getest.
