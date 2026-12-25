@@ -438,7 +438,7 @@ export class Motor {
 
   /** Bytes op de videokaart die deze motor zelf vasthoudt (zonder texturen van het model). */
   get bytes() {
-    return { vorm: this.paginaBuf.size, lijsten: this.blokBuf.size + this.zichtBuf.size + this.lijstBuf.size + this.lijstSchaduw.size, schaduw: S.SCHADUW ** 2 * 2 * S.KASKADES, beeld: this.doelBytes, rondom: 6 * (S.RONDOM.length * 256 * 256 * 1.33 + 512 * 512) * (this.formaat === 'rgba16float' ? 8 : 4) };
+    return { vorm: this.paginaBuf.size, lijsten: this.blokBuf.size + this.zichtBuf.size + this.lijstBuf.size + this.lijstSchaduw.size, schaduw: S.SCHADUW ** 2 * 2 * S.KASKADES, beeld: this.doelBytes, lucht: this.luchtBytes || 0, rondom: 6 * (S.RONDOM.length * 256 * 256 * 1.33 + 512 * 512) * (this.formaat === 'rgba16float' ? 8 : 4) };
   }
 }
 
