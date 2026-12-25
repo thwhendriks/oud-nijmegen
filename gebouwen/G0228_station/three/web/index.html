@@ -103,6 +103,11 @@
   .doel[data-aan] { opacity: .9; transition-duration: 0ms; }
   .wenk { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); padding: 6px 10px; color: #fff; font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, .85); pointer-events: none; transition: opacity 400ms ease; }
   .wenk[hidden] { display: block; opacity: 0; }
+  .toneel.vol .wenk { bottom: calc(56px + max(10px, env(safe-area-inset-bottom, 0px))); }
+  @media (max-width: 480px) {      /* op een telefoon staan de knoppen in twee rijen */
+    .wenk { bottom: 118px; }
+    .toneel.vol .wenk { bottom: calc(108px + max(10px, env(safe-area-inset-bottom, 0px))); }
+  }
 
   .toneel.vol { position: fixed; inset: 0; z-index: 10; height: 100vh; height: 100dvh; max-height: none; border: 0; }
   .toneel.vol .punten { padding-top: max(10px, env(safe-area-inset-top, 0px)); padding-left: max(10px, env(safe-area-inset-left, 0px)); }
@@ -127,7 +132,7 @@
   dl { margin: 0 0 16px; }
   .rij { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 0 6px; }
   .rij dt { font-size: .95rem; }
-  .rij dd { margin: 0; flex: none; color: var(--grijs); }
+  .rij dd { margin: 0; flex: 0 1 auto; text-align: right; color: var(--grijs); }
   .klein { font-size: .86rem; color: var(--grijs); }
   footer { padding: 30px var(--rand-r) max(30px, env(safe-area-inset-bottom, 0px)) var(--rand); font-size: .8rem; color: var(--grijs); max-width: 1100px; margin: 0 auto; }
 
@@ -201,6 +206,7 @@
     .strook figure { flex-basis: 46%; }
   }
 </style>
+<link rel="stylesheet" href="./film/speler.css">
 </head>
 <body>
 <a class="vorige" href="../">← De eerste versie (model-viewer), om te vergelijken</a>
@@ -208,15 +214,43 @@
   <p class="meta"><span>Nijmegen</span><span>/</span><span>G0228</span><span>/</span><span>three.js</span><span class="jaar">1894</span></p>
   <h1>Stationsgebouw</h1>
   <p class="onder">Van het plein onder de luifel door naar de hal en het perron. Met de schuif gaat het weer van zonnig naar bewolkt.</p>
-  <p class="onder proef">Proefversie van 24 december 2026, gebouwd uit het nagekeken model (<a href="https://github.com/thwhendriks/oud-nijmegen/commit/20e0d5c">main, 20e0d5c</a>). Nieuw: echte bomen en struiken, en metselwerk en bestrating steen voor steen.</p>
+  <p class="onder proef">Proefversie van 25 december 2026, gebouwd uit het nagekeken model (<a href="https://github.com/thwhendriks/oud-nijmegen/commit/be50f8a2">main, be50f8a</a>), met <a href="https://github.com/thwhendriks/oud-nijmegen/pull/227">fouten in de kijker hersteld</a>. Nieuw: open deuren aan het plein, de kapsalon, de zonneschermen, een tramhuisje waar je niet meer doorheen kijkt en de borden op het perron.</p>
 </header>
 
 <div class="toneel" id="toneel">
+  <script>
+    // Hoort er een film bij deze versie (data-film, van pak.mjs), dan is de pagina alleen de kijker, over het hele scherm: de film
+    // staat er vóór het eerste beeld en gaat over in het model. Wie hem al zag, minder beweging wil of data spaart, krijgt alleen
+    // het slot: de foto die overgaat in het model. Zie film/speler.js. Achter het adres: ?film=nu, ?film=kort of ?film=uit
+    (() => {
+      const h = document.documentElement, wil = new URLSearchParams(location.search).get('film');
+      if (!('film' in h.dataset)) return;
+      const t = document.getElementById('toneel');
+      t.classList.add('vol'); h.classList.add('vast');
+      let gezien = null;
+      try { gezien = localStorage.getItem('station3-film') || localStorage.getItem('station3-vastgelopen'); } catch { /* geen opslag */ }
+      const kort = wil === 'kort' || (wil !== 'nu' && (gezien || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData));
+      h.dataset.film = wil === 'uit' ? 'uit' : kort ? 'kort' : 'heel';
+      if (wil === 'uit') return;
+      t.classList.add('film-aan');
+      if (kort) return;
+      // de video hier al laten beginnen: vóór de code van de kijker, die hem anders op een trage verbinding seconden ophoudt
+      const v = document.createElement('video'), m = innerWidth < innerHeight ? 'staand' : 'liggend', q = h.dataset.versie ? `?v=${h.dataset.versie}` : '';
+      v.className = 'film-video'; v.muted = v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.poster = `film/begin_${m}.webp${q}`; v.src = `film/${m}.mp4${q}`; v.dataset.maat = m;
+      t.append(v);
+      v.play().catch(() => {});
+    })();
+  </script>
   <div class="laden" id="laden"><span id="ladentekst">Laden</span><span class="balk"><i id="ladenbalk"></i></span></div>
   <div class="punten" id="punten" role="group" aria-label="Standpunt"></div>
   <button class="rond groot" id="groot" type="button" aria-label="Volledig scherm">
     <svg class="open" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     <svg class="dicht" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+  </button>
+  <button class="rond groot" id="filminfo" type="button" aria-label="Over de film en de foto's">
+    <svg viewBox="0 0 24 24"><path d="M12 11v7M12 6.6v.01"/></svg>
   </button>
   <div class="doel" id="doel"></div>
   <div class="wenk" id="wenk">Tik op de grond om te lopen</div>
@@ -240,7 +274,7 @@
   <section>
     <h2 class="maat" data-toon><span>De hal van binnen</span><span class="waarde">foto's 1892–1895</span></h2>
     <p data-toon>Van de hal bestaan zes foto's: het gewelf op zuilen, de loketten, de wachtkamer. Daaruit is het interieur opgebouwd, binnen de muren van het model van buiten.</p>
-    <p class="klein" data-toon>De beelden hieronder komen uit deze kijker zelf, uit hetzelfde model van 24 december 2026.</p>
+    <p class="klein" data-toon>De beelden hieronder komen uit deze kijker zelf, uit dezelfde proefversie.</p>
     <figure class="breed" data-toon><img src="beelden/kijker_hal.jpg" width="1920" height="1080" alt="De stationshal: zuilen met kapitelen, het gewelf met bakstenen ribben en rechts het houten loket" loading="lazy">
       <figcaption>De hal, schuin vanaf de ingang.</figcaption></figure>
     <div class="strook" data-teller="tellerHal">
@@ -271,9 +305,9 @@
     <h2 class="maat">Wat je ziet <span class="waarde">tweede versie, three.js</span></h2>
     <p>Hetzelfde model als de eerste versie, uit dezelfde bouwcode en maten. De zon staat waar ze op de renders staat en werpt echte schaduwen, ook door de ramen op de tegelvloer van de hal. Het licht dat de hemel geeft en het zonlicht dat van muren en bestrating terugkaatst, zijn vooraf in Blender uitgerekend, elk apart. Daardoor kan de schuif onder het beeld van een zonnige naar een bewolkte ochtend, ook in de hal. Bij bewolking kloppen de hoeveelheid en de kleur van het licht, volgens standaardformules voor daglicht; de verdeling over de lucht blijft die van de heldere ochtend. Baksteen, natuursteen, leien en hout hebben hun eigen fijne reliëf en glans, uit dezelfde procedurele materialen als de renders.</p>
     <p>De klok op de luifel loopt op de tijd in Nijmegen; de minuutwijzer verspringt elke minuut, zoals een stationsklok. In het model staan de wijzers op één uur.</p>
-    <p>De wachtkamer en het buffet zijn weggelaten: ze zijn van buiten en vanuit de hal niet te zien. Het snijwerk en de kapitelen van de hal zitten er op een computer helemaal in. De kijker tekent ze in blokjes, dichtbij fijn en veraf grof, zodat het verschil op het scherm niet te zien is. Op telefoons zijn ze vooraf vereenvoudigd.</p>
+    <p>De wachtkamer, het buffet en de meeste andere kamers zitten nog niet in de kijker. Achter sommige ramen kijk je daardoor dwars door het gebouw heen. Het snijwerk en de kapitelen van de hal zitten er op een computer helemaal in. De kijker tekent ze in blokjes, dichtbij fijn en veraf grof, zodat het verschil op het scherm niet te zien is. Op telefoons zijn ze vooraf vereenvoudigd.</p>
     <p>De bomen, de struiken en het gras zijn dezelfde als in de renders. Elk blad is een los blaadje, elke grasspriet een los sprietje. Dichtbij zie je de vorm van het blad; verderop tekent de kijker er minder, maar grotere, zodat een kroon even vol blijft. Losse sprieten staan alleen rond de plek waar je loopt. Op telefoons zijn het er minder. De plaats en de hoogte van de bomen komen van foto's en luchtfoto's; de soorten zijn afgeleid.</p>
-    <p class="klein">Bomen en struiken naar modellen van <a href="https://vinish.dev/free-3d-models/">vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl">CC BY 4.0</a>: “Elm Tree”, “Lime Tree”, “Plane Tree”, “Ash Tree”, “Lombardy Poplar”, “Juniper”, “Yew Tree”, “Berry Bush” en “Tall Privet Hedge”. Aangepast voor dit model: stam en takken op maat gebracht en vervormd, vlakke bladkaarten vervangen door losse bladeren, kleuren gedempt, en alles vereenvoudigd voor de browser.</p>
+    <p class="klein" id="bron-bomen">Bomen en struiken naar modellen van <a href="https://vinish.dev/free-3d-models/">vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl">CC BY 4.0</a>: “Elm Tree”, “Lime Tree”, “Plane Tree”, “Ash Tree”, “Lombardy Poplar”, “Juniper”, “Yew Tree”, “Berry Bush” en “Tall Privet Hedge”. Aangepast voor dit model: stam en takken op maat gebracht en vervormd, vlakke bladkaarten vervangen door losse bladeren, kleuren gedempt, en alles vereenvoudigd voor de browser.</p>
     <p class="klein">Niets is mooier of rijker gemaakt dan de bronnen toelaten: de knop <i>Betrouwbaarheid</i> kleurt elk deel naar hoe zeker het is.</p>
   </section>
   <section>
@@ -299,7 +333,19 @@
   <button class="kijk-knop rond kijk-volgende" id="kijkVolgende" type="button" aria-label="Volgend beeld"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3l6 6-6 6"/></svg></button>
 </dialog>
 
+<dialog class="film-blad" id="filmblad" aria-labelledby="filmkop">
+  <button class="rond" type="button" autofocus aria-label="Sluiten"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+  <h2 class="maat" id="filmkop">De film</h2>
+  <p><button class="knop" type="button">Bekijk de film</button></p>
+  <h2 class="maat">Van wie de foto's zijn</h2>
+  <ul class="film-bronnen"></ul>
+  <p class="klein">De luchten zijn weggeknipt en de foto's zijn op dezelfde plek gelegd. Verder is er niets aan veranderd, behalve waar het erbij staat.</p>
+  <h2 class="maat">Het model</h2>
+  <p class="klein">Bron en werkwijze: <a href="https://github.com/thwhendriks/oud-nijmegen">github.com/thwhendriks/oud-nijmegen</a>.</p>
+</dialog>
+
 <footer>Bron en werkwijze: <a href="https://github.com/thwhendriks/oud-nijmegen">github.com/thwhendriks/oud-nijmegen</a>, map gebouwen/G0228_station/three. three.js <span id="versie"></span>.</footer>
+<script type="module" src="./film/speler.js"></script>
 <script type="module" src="./kijker.js"></script>
 <script type="module" src="./beelden.js"></script>
 </body>

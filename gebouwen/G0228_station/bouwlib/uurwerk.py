@@ -167,8 +167,8 @@ def luifelklok(B, l, midden, voor):
     wijzers(B, st, r, .123, l["klok_uren"], l["klok_minuten"], fijn)
 
 
-def gevelklok(B, gevel, x, z, r, ring):
-    """Het ronde venster blijft open. Smeedwerk voor het opaalglas, zonder witte schijf."""
+def gevelklok(B, gevel, x, z, r, ring, glas):
+    """Het ronde venster blijft open. Smeedwerk voor het opaalglas, zonder witte schijf. glas: diepte van het glas achter het vlak."""
     if B.detail == 0:
         return
     st = Stelsel(gevel.p(x, z), gevel.n)
@@ -176,9 +176,9 @@ def gevelklok(B, gevel, x, z, r, ring):
     n = 80 if fijn else 32
     # F8. De rand is een rollaag met lichte blokken; het onderste derde deel is helemaal licht (F65727). A.
     onder, half = radians(112), radians(7)
-    boogstenen(B, st, 0, 0, r, ring, (-pi, pi), [(-pi, -onder), *((radians(h)-half, radians(h)+half) for h in (-92, -65, -33, 0, 33, 65, 92)), (onder, pi)], dag=.186)
+    boogstenen(B, st, 0, 0, r, ring, (-pi, pi), [(-pi, -onder), *((radians(h)-half, radians(h)+half) for h in (-92, -65, -33, 0, 33, 65, 92)), (onder, pi)], dag=glas-.029)
     # Losse cirkels om de cijfers, spaken tot de rand en een ster die voor de binnenring eindigt: F65727 van buiten, F33161 van binnen. A.
-    d, hart = -.188, .744
+    d, hart = .027-glas, .744
     for a, b in ((.095, .122), (.512, .54), (.945, .967)):
         draai(B, st, IJZER, 0, 0, [(a*r, d), (b*r, d)], n)
     for i, tekst in enumerate(ROMEINS):

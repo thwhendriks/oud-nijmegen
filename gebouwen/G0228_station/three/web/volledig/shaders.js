@@ -1,0 +1,544 @@
+// De programma's voor de videokaart (WGSL). De kleuring volgt die van de gewone kijker (three.js r188 met de aanpassingen in
+// kijker.js), zodat beide hetzelfde station laten zien.
+import { keer } from './wiskunde.js';
+
+export const KASKADES = 3;
+export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
+export const BEELD_MAAT = 176;             // getallen in Beeld
+
+const srgb = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+const v3 = (a) => `vec3f(${a.map((x) => x.toFixed(6)).join(', ')})`;
+const KLASSE = ['#3f8f43', '#c99512', '#b93b2b', '#83837f'].map(srgb);
+
+export const BEELD = /* wgsl */`
+struct Beeld {
+  vp: mat4x4f,                    // wereld naar scherm, met de verschuiving van dit beeld
+  richting: mat4x4f,              // scherm naar kijkrichting
+  wijzers: array<mat4x4f, 2>,
+  schaduw: array<mat4x4f, 3>,     // wereld naar plek in de schaduwkaart (0..1)
+  schaduwMaat: array<vec4f, 3>,   // breedte (m), schuif langs de normaal (m), diepte (m), zoekstraal (deel van de kaart)
+  oog: vec4f,                     // w: belichting
+  zon: vec4f,                     // richting; w: deel van het zonlicht
+  zonKleur: vec4f,                // w: hoe zacht de schaduwrand is
+  hemelDeel: vec4f,               // w: grijs weer
+  hemelVlak: vec4f,               // w: betrouwbaarheid tonen
+  zonVlak: vec4f,
+  lucht: vec4f,                   // schaal, deel, top, gemiddeld
+  scherm: vec4f,                  // breedte, hoogte, scherpte van de texturen, nummer van het beeld
+  rest: vec4f,                    // glans, beeldpunten per meter op 1 m
+};
+@group(0) @binding(0) var<uniform> b: Beeld;
+`;
+
+const VORM = /* wgsl */`
+struct Blok { o: vec3f, punt: u32, u: vec2f, hoek: u32, rest: u32 };
+struct Vorm { stap: vec3f, woorden: u32, stapUv: vec2f, wijzer: u32, vlag: u32 };
+@group(0) @binding(1) var<storage, read> paginas: array<u32>;
+@group(0) @binding(2) var<storage, read> blokken: array<Blok>;
+@group(0) @binding(3) var<storage, read> zicht: array<vec2u>;
+@group(0) @binding(4) var<storage, read> vormen: array<Vorm>;
+fn uitOct(o: u32) -> vec3f {
+  let e = vec2f(f32(o & 255u), f32((o >> 8u) & 255u)) / 127.0 - 1.0;
+  var v = vec3f(e, 1.0 - abs(e.x) - abs(e.y));
+  if (v.z < 0.0) { v = vec3f((1.0 - abs(e.yx)) * select(vec2f(-1.0), vec2f(1.0), e >= vec2f(0.0)), v.z); }
+  return normalize(v);
+}
+fn plekVan(o: vec3f, w0: u32, w1: u32, stap: vec3f) -> vec3f {
+  return o + vec3f(f32(w0 & 0xffffu), f32(w0 >> 16u), f32(w1 & 0xffffu)) * stap;
+}
+`;
+
+// Maakt van de zichtbare blokjes een gewone hoekenlijst. Een hoek is (nummer in de zichtlijst, nummer van het punt), dus
+// de videokaart rekent een gedeeld punt maar een keer uit.
+export const HOEKEN = /* wgsl */`
+struct Blok { o: vec3f, punt: u32, u: vec2f, hoek: u32, rest: u32 };
+@group(0) @binding(0) var<storage, read> paginas: array<u32>;
+@group(0) @binding(1) var<storage, read> blokken: array<Blok>;
+@group(0) @binding(2) var<storage, read> zicht: array<vec2u>;
+@group(0) @binding(3) var<storage, read_write> lijst: array<u32>;
+@group(0) @binding(4) var<uniform> deel: vec4u;
+@compute @workgroup_size(64)
+fn cs(@builtin(workgroup_id) w: vec3u, @builtin(local_invocation_index) i: u32) {
+  let zi = deel.x + w.x;
+  let z = zicht[zi];
+  let hoek = blokken[z.x].hoek;
+  let n = ((blokken[z.x].rest & 255u) + 1u) * 3u;
+  for (var k = i; k < n; k += 64u) {
+    lijst[z.y + k] = (zi << 8u) | ((paginas[hoek + (k >> 2u)] >> ((k & 3u) * 8u)) & 255u);
+  }
+}
+`;
+
+export const SCHADUW_VORM = BEELD + VORM + /* wgsl */`
+@group(0) @binding(5) var<uniform> kaskade: vec4u;
+@vertex fn vs(@builtin(vertex_index) vi: u32) -> @builtin(position) vec4f {
+  let k = blokken[zicht[vi >> 8u].x];
+  let s = vormen[k.rest >> 16u];
+  let p = k.punt + (vi & 255u) * s.woorden;
+  var plek = vec4f(plekVan(k.o, paginas[p], paginas[p + 1u], s.stap), 1.0);
+  if (s.wijzer > 0u) { plek = b.wijzers[s.wijzer - 1u] * plek; }
+  let q = (b.schaduw[kaskade.x] * plek).xyz;
+  return vec4f(q.x * 2.0 - 1.0, 1.0 - q.y * 2.0, max(q.z, 0.0), 1.0);
+}
+`;
+
+export const RUIS = /* wgsl */`
+fn ign(p: vec2f) -> f32 { return fract(52.9829189 * fract(dot(p, vec2f(0.06711056, 0.00583715)))); }
+fn vogel(i: u32, n: u32, draai: f32) -> vec2f {
+  let r = sqrt((f32(i) + 0.5) / f32(n)); let a = f32(i) * 2.39996323 + draai * 6.2831853;
+  return vec2f(cos(a), sin(a)) * r;
+}
+`;
+
+// De schaduw van de zon. De rand is scherp waar het voorwerp dichtbij is en zachter naarmate het verder weg is, zoals bij de
+// echte zon (die een halve graad breed is): eerst zoeken hoe ver weg het voorwerp is, dan over die breedte middelen. De
+// leespunten draaien per beeldpunt en per beeld; het opstapelen van beelden maakt daar een gladde rand van.
+export const zonSchaduw = ({ zoek, lees }) => RUIS + /* wgsl */`
+@group(0) @binding(5) var schaduwKaart: texture_depth_2d_array;
+@group(0) @binding(6) var vergelijk: sampler_comparison;
+fn zonZicht(plek: vec3f, n: vec3f, scherm: vec2f, schuif: f32) -> f32 {
+  let draai = ign(scherm + 5.588238 * (b.scherm.w % 64.0));
+  let nl = max(dot(n, b.zon.xyz), 0.06);
+  for (var k = 0u; k < ${KASKADES}u; k++) {
+    let maat = b.schaduwMaat[k];
+    if (maat.x <= 0.0) { continue; }
+    let M = b.schaduw[k];
+    let s = (M * vec4f(plek + n * maat.y * schuif + b.zon.xyz * maat.y * (1.0 - schuif), 1.0)).xyz;
+    let rand = min(min(s.x, 1.0 - s.x), min(s.y, 1.0 - s.y));
+    if (rand < select(0.004, 0.02 + 0.06 * draai, k + 1u < ${KASKADES}u) || s.z >= 1.0) { continue; }
+    // de helling van het vlak in de schaduwkaart: zo valt een schuin vlak niet in zijn eigen schaduw. Scheert de zon er vrijwel
+    // langs, dan telt de helling niet mee: onder een gewelf zou het doorgetrokken vlak buiten het dak uitkomen, in de zon.
+    let helling = clamp(vec2f(dot(n, vec3f(M[0][0], M[1][0], M[2][0])), dot(n, vec3f(M[0][1], M[1][1], M[2][1]))) * maat.x * maat.x / (nl * maat.z), vec2f(-9.0), vec2f(9.0)) * schuif * smoothstep(0.08, 0.22, nl);
+    let marge = 0.012 / maat.z;
+    var som = 0.0; var tel = 0.0;
+    for (var i = 0u; i < ${zoek}u; i++) {
+      // het eerste punt ligt midden in: anders glipt licht langs een vlak dat vlak naast de zonnestraal ligt
+      let o = vogel(i, ${zoek}u, draai) * select(maat.w, 0.0, i == 0u);
+      let d = textureLoad(schaduwKaart, vec2i((s.xy + o) * ${SCHADUW}.0), k, 0);
+      let z = s.z + dot(o, helling) - marge;
+      if (d < z) { som += z - d; tel += 1.0; }
+    }
+    if (tel < 0.5) { return 1.0; }
+    let straal = clamp(som / tel * maat.z * 0.0047 * b.zonKleur.w / maat.x, 1.1 / ${SCHADUW}.0, maat.w);
+    var licht = 0.0;
+    for (var i = 0u; i < ${lees}u; i++) {
+      let o = vogel(i, ${lees}u, draai + 0.37) * straal;
+      licht += textureSampleCompareLevel(schaduwKaart, vergelijk, s.xy + o, k, s.z + dot(o, helling) - marge);
+    }
+    return licht / ${lees}.0;
+  }
+  return 1.0;
+}
+`;
+
+// de kleur van de betrouwbaarheid: A, B, C of omgeving
+export const KLASSEKLEUR = /* wgsl */`
+fn klasseKleur(betr: f32, N: vec3f, V: vec3f) -> vec3f {
+  let k = i32(clamp(betr + 0.5, 0.0, 3.0));
+  let c = select(select(select(${v3(KLASSE[3])}, ${v3(KLASSE[2])}, k == 2), ${v3(KLASSE[1])}, k == 1), ${v3(KLASSE[0])}, k == 0);
+  return c * ((0.45 + 0.55 * abs(dot(N, V))) * 0.9);
+}
+`;
+
+const LICHT = KLASSEKLEUR + /* wgsl */`
+const HELDER = vec3f(0.2126, 0.7152, 0.0722);
+struct Stof { kleur: vec3f, ruw: f32, metaal: f32, spec: f32, f90: f32 };
+struct Licht { diffuus: vec3f, glans: vec3f };
+fn schlick(f0: vec3f, f90: f32, vh: f32) -> vec3f { let f = exp2((-5.55473 * vh - 6.98316) * vh); return f0 * (1.0 - f) + f90 * f; }
+fn verstrooid(f0: vec3f, f90: f32, dfg: vec2f) -> vec3f {
+  let een = f0 * dfg.x + f90 * dfg.y; let rest = 1.0 - dfg.x - dfg.y; let gem = f0 + (1.0 - f0) * 0.047619;
+  return een + een * gem / (1.0 - rest * gem) * rest;
+}
+fn beschijn(s: Stof, N: vec3f, V: vec3f, gebakken: vec3f, spiegel: vec3f, zonlicht: f32, dfg: vec2f) -> Licht {
+  let dof = vec3f(s.spec);
+  let f0 = mix(dof, s.kleur, s.metaal);
+  let mat = s.kleur * (1.0 - s.metaal) * 0.31830989;
+  let vd = verstrooid(dof, s.f90, dfg);
+  var uit = Licht(gebakken * mat * (1.0 - vd), spiegel * mix(vd, verstrooid(s.kleur, s.f90, dfg), s.metaal));
+  let L = b.zon.xyz; let nl = clamp(dot(N, L), 0.0, 1.0);
+  if (nl * zonlicht > 0.0) {
+    let H = normalize(L + V); let nh = clamp(dot(N, H), 0.0, 1.0); let vh = clamp(dot(V, H), 0.0, 1.0); let nv = clamp(dot(N, V), 0.0, 1.0);
+    let E = b.zonKleur.rgb * (nl * zonlicht);
+    let a = s.ruw * s.ruw; let a2 = a * a;
+    let zicht_ = 0.5 / max(nl * sqrt(a2 + (1.0 - a2) * nv * nv) + nv * sqrt(a2 + (1.0 - a2) * nl * nl), 1e-6);
+    let n1 = nh * nh * (a2 - 1.0) + 1.0;
+    uit.glans += E * schlick(f0, s.f90, vh) * (zicht_ * 0.31830989 * a2 / (n1 * n1)) * (1.0 + f0 * (1.0 / (dfg.x + dfg.y) - 1.0));
+    uit.diffuus += E * mat * (1.0 - schlick(dof, s.f90, vh));
+  }
+  return uit;
+}
+`;
+
+const GROEP = /* wgsl */`
+struct Groep {
+  kleur: vec4f,       // w: ruwheid
+  gloed: vec4f,       // w: metaal
+  schaal: vec4f,      // hemel, zon, ijk voor de spiegeling, textuur aanwezig
+  maat: vec4f,        // tegel (m), aantal stenen langs en omhoog
+  steen: vec4f,       // lengte, rijhoogte (m), even rijen, stenen per blok keperverband
+  onrust: vec4f,      // golf (m), spreiding van rijhoogte, steenlengte en verband
+  scheef: vec4f,      // scheve zijden (m), fijnheid van de golf (per m), gras (kaatst niet als een vlak)
+};
+@group(1) @binding(0) var<uniform> g: Groep;
+@group(1) @binding(1) var tKleur: texture_2d<f32>;
+@group(1) @binding(2) var tNr: texture_2d<f32>;
+@group(1) @binding(3) var tLm: texture_2d<f32>;
+@group(1) @binding(4) var tLmZon: texture_2d<f32>;
+@group(1) @binding(5) var rondom: texture_cube<f32>;
+@group(0) @binding(7) var tDfg: texture_2d<f32>;
+@group(0) @binding(8) var herhaal: sampler;
+@group(0) @binding(9) var klem: sampler;
+fn spiegeling(V: vec3f, N: vec3f, ruw: f32) -> vec3f {
+  let r = normalize(mix(reflect(-V, N), N, ruw * ruw * ruw * ruw));
+  return textureSampleLevel(rondom, klem, r, 5.0 * ruw * (2.0 - ruw)).rgb;
+}
+`;
+
+const VERVOER = (extra) => /* wgsl */`
+struct Naar {
+  @builtin(position) pos: vec4f,
+  @location(0) plek: vec3f,
+  @location(1) n: vec3f,
+  @location(2) uv: vec2f,
+  @location(3) a: vec4f,          // lichtkaart: plek in xy; licht per punt: hemel in rgb; w: betrouwbaarheid
+  @location(4) c: vec3f,          // licht per punt: weerkaatst zonlicht
+};
+@vertex fn vs(@builtin(vertex_index) vi: u32) -> Naar {
+  let k = blokken[zicht[vi >> 8u].x];
+  let s = vormen[k.rest >> 16u];
+  let p = k.punt + (vi & 255u) * s.woorden;
+  let w0 = paginas[p]; let w1 = paginas[p + 1u];
+  var uit: Naar;
+  var plek = vec4f(plekVan(k.o, w0, w1, s.stap), 1.0); var n = uitOct(w1 >> 16u);
+  ${extra.wijzer ? 'let M = b.wijzers[s.wijzer - 1u]; plek = M * plek; n = (M * vec4f(n, 0.0)).xyz;' : ''}
+  uit.pos = b.vp * plek; uit.plek = plek.xyz; uit.n = n;
+  ${extra.uv ? 'let wu = paginas[p + 2u]; uit.uv = k.u + vec2f(f32(wu & 0xffffu), f32(wu >> 16u)) * s.stapUv;' : ''}
+  ${extra.lm || extra.vc ? `let wa = paginas[p + ${extra.uv ? 3 : 2}u]; let betr = f32(wa >> 30u);` : ''}
+  ${extra.lm ? 'uit.a = vec4f(f32(wa & 0x7fffu) / 32767.0, f32((wa >> 15u) & 0x7fffu) / 32767.0, 0.0, betr);' : ''}
+  ${extra.vc ? `let wb = paginas[p + ${extra.uv ? 4 : 3}u];
+  uit.a = vec4f(vec3f(f32(wa & 1023u), f32((wa >> 10u) & 1023u), f32((wa >> 20u) & 1023u)) / 1023.0 * g.schaal.x, betr);
+  let z = vec3f(f32(wb & 1023u), f32((wb >> 10u) & 1023u), f32((wb >> 20u) & 1023u)) / 1023.0; uit.c = z * z * g.schaal.y;` : ''}
+  return uit;
+}
+`;
+
+// Metselwerk en bestrating steen voor steen: zie LEG_STENEN in kijker.js.
+const STENEN = /* wgsl */`
+fn modu(x: f32, y: f32) -> f32 { return x - y * floor(x / y); }
+fn lot(p: vec2f) -> vec2f {
+  var v = vec2u(vec2i(p)) * 1664525u + 1013904223u;
+  v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> vec2u(16u);
+  v.x += v.y * 1664525u; v.y += v.x * 1664525u; v ^= v >> vec2u(16u);
+  return vec2f(v >> vec2u(8u)) / 16777216.0;
+}
+fn zacht(p: vec2f) -> vec2f {
+  let i = floor(p); var f = p - i;
+  f = f * f * (3.0 - 2.0 * f);
+  return (mix(mix(lot(i), lot(i + vec2f(1.0, 0.0)), f.x), mix(lot(i + vec2f(0.0, 1.0)), lot(i + 1.0), f.x), f.y) - 0.5) * 0.52;
+}
+fn halve(rij: f32) -> f32 { return 0.5 * abs(modu(rij, 2.0) - g.steen.z); }
+fn losseSteen(m0: vec2f) -> vec2f {
+  var m = m0;
+  if (g.scheef.x > 0.0) { m += zacht(m * 5.0) * 1.6 * g.scheef.x; }
+  let L = g.steen.x; let H = g.steen.y;
+  if (g.steen.w > 0.0) {
+    let h = floor(m / H); let n2 = 2.0 * g.steen.w; let q = modu(h.x - h.y, n2);
+    let r = lot(select(vec2f(h.x + 5000.0, h.y - (n2 - 1.0 - q)), vec2f(h.x - q, h.y), q < g.steen.w - 0.5));
+    let a = floor(r.x * g.maat.w);
+    return m + H * vec2f(a + n2 * floor(r.y * g.maat.z / n2), a);
+  }
+  if (g.onrust.x > 0.0) { m.y += zacht(m * g.scheef.y).x * g.onrust.x; }
+  if (g.onrust.y > 0.0) { m.y += zacht(vec2f(m.y * 0.6 / H, 11.0)).x * g.onrust.y * H; }
+  let rij = floor(m.y / H);
+  var u = m.x / L + halve(rij) + (lot(vec2f(rij, 7.0)).x - 0.5) * 2.0 * g.onrust.w;
+  if (g.onrust.z > 0.0) { u += zacht(vec2f(u * 0.6, rij * 31.0)).x * g.onrust.z; }
+  let kol = floor(u);
+  let r = floor(lot(vec2f(kol, rij)) * g.maat.zw);
+  return vec2f((r.x + u - kol - halve(r.y)) * L, m.y + (r.y - rij) * H);
+}
+fn schuif(i: f32) -> vec2f {
+  let r = lot(vec2f(i, 9137.0));
+  if (g.steen.w > 0.0) { let a = floor(r.x * g.maat.w); return g.steen.y * vec2f(a + 2.0 * g.steen.w * floor(r.y * g.maat.z / (2.0 * g.steen.w)), a); }
+  return vec2f(floor(r.x * g.maat.z) * g.steen.x, 2.0 * floor(r.y * g.maat.w * 0.5) * g.steen.y);
+}
+struct Steen { kleur: vec3f, nr: vec3f };
+fn legStenen(t: vec2f, dx: vec2f, dy: vec2f, mip: f32) -> Steen {
+  let maat = g.maat.xy;
+  let m = vec2f(t.x * maat.x, 1.0 - t.y * maat.y);
+  let px = max(abs(dx), abs(dy)) * maat / select(g.steen.xy, vec2f(g.steen.y * 2.0), g.steen.w > 0.0);
+  let dichtbij = 1.0 - smoothstep(0.4, 0.9, max(px.x, px.y));
+  var uit = Steen(vec3f(0.0), vec3f(0.0));
+  let sx = dx * mip; let sy = dy * mip;
+  if (dichtbij > 0.0) {
+    var p = losseSteen(m) / maat; p.y = 1.0 - p.y;
+    uit.kleur = textureSampleGrad(tKleur, herhaal, p, sx, sy).rgb * dichtbij;
+    uit.nr = textureSampleGrad(tNr, herhaal, p, sx, sy).rgb * dichtbij;
+  }
+  if (dichtbij < 1.0) {
+    let plek = (zacht(m / 2.6).x + 0.26) * 15.0; let i = floor(plek); let over = smoothstep(0.25, 0.75, plek - i);
+    var p = (m + schuif(i)) / maat; var q = (m + schuif(i + 1.0)) / maat;
+    p.y = 1.0 - p.y; q.y = 1.0 - q.y;
+    uit.kleur += mix(textureSampleGrad(tKleur, herhaal, p, sx, sy).rgb, textureSampleGrad(tKleur, herhaal, q, sx, sy).rgb, over) * (1.0 - dichtbij);
+    uit.nr += textureSampleGrad(tNr, herhaal, select(q, p, over < 0.5), sx, sy).rgb * (1.0 - dichtbij);
+  }
+  return uit;
+}
+`;
+
+/** Een ondoorzichtig materiaal. s: { vc, lm, uv, tegel: '' | 'uv' | 'lm', stenen, nat, rug, wijzer } */
+export function vast(s, kwaliteit) {
+  const t = !!s.tegel;
+  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + /* wgsl */`
+@fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
+  let V = normalize(b.oog.xyz - v.plek);
+  let Nv = normalize(v.n);
+  let d1 = abs(dpdx(Nv)); let d2 = abs(dpdy(Nv)); let dn = max(d1, d2);
+  let mip = b.scherm.z; let betr = b.hemelVlak.w;
+  ${t ? `let tu = ${s.tegel === 'lm' ? 'v.a.xy' : 'v.uv / g.maat.xy'};
+  let tx = dpdx(tu); let ty = dpdy(tu);
+  let q0 = dpdx(v.plek); let q1 = -dpdy(v.plek);` : ''}
+  ${s.lm ? 'let lx = dpdx(v.a.xy) * mip; let ly = dpdy(v.a.xy) * mip;' : ''}
+  ${s.rug ? 'if (!voor) { return vec4f(0.0, 0.0, 0.0, 1.0); }' : ''}
+  var kleur = g.kleur.rgb; var ruw = g.kleur.w; var N = Nv; var plas = 0.0;
+  ${s.lm ? 'let lm = textureSampleGrad(tLm, klem, v.a.xy, lx, ly); let vanHemel = lm.rgb * g.schaal.x; let vanZon = textureSampleGrad(tLmZon, klem, v.a.xy, lx, ly).rgb * g.schaal.y;' : ''}
+  ${s.vc ? 'let vanHemel = v.a.rgb; let vanZon = v.c;' : ''}
+  ${s.nat ? 'plas = (1.0 - smoothstep(0.2, 0.6, lm.a * 1.5)) * (1.0 - betr) * g.schaal.w;' : ''}
+  ${t ? `var nr = vec3f(0.5, 0.5, 0.625);
+  if (g.schaal.w > 0.5) {
+    ${s.stenen ? 'let st = legStenen(tu, tx, ty, mip); kleur = st.kleur; nr = st.nr;' : `
+    kleur = textureSampleGrad(tKleur, ${s.tegel === 'lm' ? 'klem' : 'herhaal'}, tu, tx * mip, ty * mip).rgb;
+    nr = textureSampleGrad(tNr, ${s.tegel === 'lm' ? 'klem' : 'herhaal'}, tu, tx * mip, ty * mip).rgb;`}
+  }
+  ruw *= mix(nr.b * 1.6, 1.0, betr);
+  let nxy = nr.xy * 2.0 - 1.0;
+  let q1p = cross(q1, Nv); let q0p = cross(Nv, q0);
+  let T = q1p * tx.x - q0p * ty.x; let B = q1p * tx.y - q0p * ty.y;
+  let det = max(dot(T, T), dot(B, B));
+  let schaal = select(inverseSqrt(det), 0.0, det == 0.0) * (1.0 - betr) * (1.0 - plas);
+  N = normalize(T * (nxy.x * schaal) - B * (nxy.y * schaal) + Nv * sqrt(clamp(1.0 - dot(nxy, nxy), 0.0, 1.0)));` : ''}
+  ${s.nat ? 'kleur *= mix(1.0, 0.35, plas);' : ''}
+  ruw = clamp(mix(ruw, 0.02, plas), 0.02, 1.0);
+  ruw = min(max(ruw, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
+  let gebakken = vanHemel * b.hemelDeel.rgb + vanZon * b.zon.w;
+  // glans uit het rondom-beeld, gedempt waar weinig hemel komt (hoeken, onder lijsten, binnen)
+  let zonnig = dot(vanHemel + vanZon, HELDER);
+  var spiegel = spiegeling(V, N, ruw);
+  spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85);
+  spiegel *= max(clamp(zonnig / g.schaal.z, 0.0, 1.0), plas) * dot(gebakken, HELDER) / max(zonnig, 1e-5);
+  var zonlicht = 0.0;
+  if (dot(N, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0); }
+  let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
+  let l = beschijn(Stof(kleur, ruw, g.gloed.w, mix(0.04, 0.006, g.scheef.z), mix(1.0, 0.02, g.scheef.z)), N, V, gebakken, spiegel, zonlicht, dfg);
+  let uit = (l.diffuus + l.glans + g.gloed.rgb) * b.oog.w;
+  return vec4f(mix(uit, klasseKleur(v.a.w, N, V), betr), 1.0);
+}
+`;
+}
+
+/** Glas: recht van voren bijna doorzichtig, met een spiegeling die niet door de doorzichtigheid wordt gedempt. */
+export function glas({ uv, schaduw: binnen }, kwaliteit) {
+  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER({ uv }) + /* wgsl */`
+@fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
+  let V = normalize(b.oog.xyz - v.plek);
+  let Nr = normalize(v.n);
+  let dn = max(abs(dpdx(Nr)), abs(dpdy(Nr)));
+  ${uv ? 'let tx = dpdx(v.uv) * b.scherm.z; let ty = dpdy(v.uv) * b.scherm.z;' : ''}
+  let N = select(-Nr, Nr, voor);
+  var kleur = g.kleur.rgb; var a = g.gloed.w;
+  ${uv ? `if (g.schaal.w > 0.5) {
+    let pat = textureSampleGrad(tKleur, herhaal, v.uv, tx, ty).rgb;
+    let lood = 1.0 - smoothstep(0.08, 0.2, dot(pat, vec3f(0.333)));
+    kleur *= mix(pat * 1.1, vec3f(0.06), lood); a = mix(a, 1.0, lood);
+  }` : ''}
+  let ruw = min(max(g.kleur.w, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
+  let hemel = textureSampleLevel(rondom, klem, N, 5.0).rgb * 3.14159265;
+  var zonlicht = 1.0;
+  ${binnen ? 'if (dot(N, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, N, v.pos.xy, 1.0); }' : ''}
+  let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
+  let l = beschijn(Stof(kleur, ruw, 0.0, 0.04, 1.0), N, V, hemel, spiegeling(V, N, ruw), zonlicht, dfg);
+  // De gewone kijker mengt glas na de kleurkromme en telt de doorzichtigheid daarbij twee keer. Dit geeft voor de kromme hetzelfde:
+  // hoe fel de spiegeling ook is, een heldere ruit blijft doorzichtig.
+  let s = (l.diffuus * a + l.glans * b.rest.x) * b.oog.w;
+  return vec4f(s * a / (1.0 + 4.0 * (1.0 - a) * min(1.0, 3.0 * (1.0 - a)) * s), a);
+}
+`;
+}
+
+const VLAK = /* wgsl */`
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.0, 1.0); }
+`;
+
+// Het rondom-beeld uit Blender kijkt naar +Y (in de browser -Z): de middelste kolom van het beeld ligt in die richting.
+const RONDOM_UV = /* wgsl */`
+fn rondomUv(d: vec3f) -> vec2f { return vec2f(atan2(d.x, -d.z) * 0.15915494 + 0.5, 0.5 - asin(clamp(d.y, -1.0, 1.0)) * 0.31830989); }
+`;
+
+export const LUCHT = BEELD + VLAK + RONDOM_UV + /* wgsl */`
+@group(1) @binding(0) var hemel: texture_2d<f32>;
+@group(1) @binding(1) var lin: sampler;
+@fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  let q = b.richting * vec4f(p.x / b.scherm.x * 2.0 - 1.0, 1.0 - p.y / b.scherm.y * 2.0, 0.0, 1.0);
+  let d = normalize(q.xyz);
+  let lucht = textureSampleLevel(hemel, lin, rondomUv(d), 0.0).rgb * b.lucht.x;
+  // Bewolkt: de verdeling van een geheel bewolkte hemel (CIE), met een zwakke tekening uit de wolken van het hemelbeeld.
+  let tekening = clamp(pow(max(dot(lucht, vec3f(0.2126, 0.7152, 0.0722)) / b.lucht.w, 1e-4), 0.25), 0.75, 1.2);
+  let grijs = vec3f(0.97, 1.0, 1.05) * b.lucht.z * (1.0 + 2.0 * max(d.y, 0.0)) / 3.0 * tekening;
+  return vec4f(mix(lucht * b.lucht.y, grijs, b.hemelDeel.w) * b.oog.w, 1.0);
+}
+`;
+
+// Rondom-beeld naar een kubus met zes standen, van spiegelglad naar ruw (GGX, zoals de voorfiltering van three.js).
+export const KUBUS = VLAK + RONDOM_UV + /* wgsl */`
+struct Vlak { kant: u32, ruw: f32, maat: f32, plafond: f32 };
+@group(0) @binding(0) var<uniform> u: Vlak;
+@group(0) @binding(1) var bron: texture_2d<f32>;
+@group(0) @binding(2) var lin: sampler;
+@group(0) @binding(3) var grof: texture_cube<f32>;
+fn richting(uv: vec2f) -> vec3f {
+  let a = uv.x * 2.0 - 1.0; let c = 1.0 - uv.y * 2.0;
+  switch (u.kant) {
+    case 0u: { return vec3f(1.0, c, -a); } case 1u: { return vec3f(-1.0, c, a); }
+    case 2u: { return vec3f(a, 1.0, -c); } case 3u: { return vec3f(a, -1.0, c); }
+    case 4u: { return vec3f(a, c, 1.0); } default: { return vec3f(-a, c, -1.0); }
+  }
+}
+@fragment fn glad(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  let d = normalize(richting(p.xy / u.maat));
+  return vec4f(min(textureSampleLevel(bron, lin, rondomUv(d), 0.0).rgb, vec3f(u.plafond)), 1.0);
+}
+@fragment fn halveer(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  var som = vec3f(0.0);
+  for (var i = 0u; i < 4u; i++) { som += textureSampleLevel(grof, lin, normalize(richting((p.xy + vec2f(f32(i & 1u), f32(i >> 1u)) * 0.5 - 0.25) / u.maat)), 0.0).rgb; }
+  return vec4f(som * 0.25, 1.0);
+}
+@fragment fn ruwer(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  let N = normalize(richting(p.xy / u.maat));
+  let op = select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(N.z) > 0.9);
+  let T = normalize(cross(op, N)); let B = cross(N, T);
+  let a = u.ruw * u.ruw; let a2 = a * a;
+  var som = vec3f(0.0); var gew = 0.0;
+  const n = 96u;
+  for (var i = 0u; i < n; i++) {
+    var h = i; h = (h << 16u) | (h >> 16u); h = ((h & 0x55555555u) << 1u) | ((h & 0xaaaaaaaau) >> 1u); h = ((h & 0x33333333u) << 2u) | ((h & 0xccccccccu) >> 2u);
+    h = ((h & 0x0f0f0f0fu) << 4u) | ((h & 0xf0f0f0f0u) >> 4u); h = ((h & 0x00ff00ffu) << 8u) | ((h & 0xff00ff00u) >> 8u);
+    let x = vec2f((f32(i) + 0.5) / f32(n), f32(h) * 2.3283064365386963e-10);
+    let ct = sqrt((1.0 - x.x) / (1.0 + (a2 - 1.0) * x.x)); let st = sqrt(1.0 - ct * ct); let phi = 6.2831853 * x.y;
+    let H = T * (st * cos(phi)) + B * (st * sin(phi)) + N * ct;
+    let L = 2.0 * ct * H - N; let nl = dot(N, L);
+    if (nl <= 0.0) { continue; }
+    let d = ct * ct * (a2 - 1.0) + 1.0; let pdf = a2 / (3.14159265 * d * d) * 0.25;
+    let lod = 0.5 * log2(1.0 / (f32(n) * pdf) / (12.56637 / (6.0 * 256.0 * 256.0))) + 0.5;
+    som += textureSampleLevel(grof, lin, L, clamp(lod, 0.0, 8.0)).rgb * nl; gew += nl;
+  }
+  return vec4f(som / max(gew, 1e-4), 1.0);
+}
+`;
+
+// Beeld opbouwen over een reeks beelden (TAAU). Elk beeld is een stukje kleiner dan het scherm en telkens een fractie van een
+// punt verschoven; hier komen ze samen in een groter, scherp beeld. In beweging wordt het vorige beeld meegeschoven en
+// begrensd door wat er nu te zien is; sta je stil, dan telt alles gewoon op en wordt het beeld steeds fijner.
+export const STAPEL = VLAK + /* wgsl */`
+struct Stapel { vorige: mat4x4f, maatIn: vec2f, maatUit: vec2f, schuif: vec2f, texIn: vec2f, hoogstens: f32, grens: f32, belicht: f32, leeg: f32 };
+@group(0) @binding(0) var<uniform> t: Stapel;
+@group(0) @binding(1) var nu: texture_2d<f32>;
+@group(0) @binding(2) var diepte: texture_depth_2d;
+@group(0) @binding(3) var oud: texture_2d<f32>;
+@group(0) @binding(4) var lin: sampler;
+// felle punten wegen minder: anders flikkert een glimp zon
+fn naar(c: vec3f) -> vec3f { let k = c / (1.0 + max(c.r, max(c.g, c.b))); return vec3f(dot(k, vec3f(0.25, 0.5, 0.25)), dot(k, vec3f(0.5, 0.0, -0.5)), dot(k, vec3f(-0.25, 0.5, -0.25))); }
+fn terug(y: vec3f) -> vec3f { let k = max(vec3f(y.x + y.y - y.z, y.x + y.z, y.x - y.y - y.z), vec3f(0.0)); return k / max(1.0 - max(k.r, max(k.g, k.b)), 1.0 / 4096.0); }
+fn oudBeeld(uv: vec2f) -> vec4f {
+  // Catmull-Rom in vijf keer lezen: het oude beeld wordt niet elke keer een beetje waziger
+  let maat = t.maatUit; let p = uv * maat; let c = floor(p - 0.5) + 0.5; let f = p - c;
+  let w0 = f * (-0.5 + f * (1.0 - 0.5 * f)); let w1 = 1.0 + f * f * (-2.5 + 1.5 * f); let w2 = f * (0.5 + f * (2.0 - 1.5 * f)); let w3 = f * f * (-0.5 + 0.5 * f);
+  let w12 = w1 + w2; let p0 = (c - 1.0) / maat; let p3 = (c + 2.0) / maat; let p12 = (c + w2 / w12) / maat;
+  let m = textureSampleLevel(oud, lin, p12, 0.0);
+  var som = naar(m.rgb * t.belicht) * (w12.x * w12.y); var gew = w12.x * w12.y;
+  som += naar(textureSampleLevel(oud, lin, vec2f(p12.x, p0.y), 0.0).rgb * t.belicht) * (w12.x * w0.y); gew += w12.x * w0.y;
+  som += naar(textureSampleLevel(oud, lin, vec2f(p0.x, p12.y), 0.0).rgb * t.belicht) * (w0.x * w12.y); gew += w0.x * w12.y;
+  som += naar(textureSampleLevel(oud, lin, vec2f(p3.x, p12.y), 0.0).rgb * t.belicht) * (w3.x * w12.y); gew += w3.x * w12.y;
+  som += naar(textureSampleLevel(oud, lin, vec2f(p12.x, p3.y), 0.0).rgb * t.belicht) * (w12.x * w3.y); gew += w12.x * w3.y;
+  return vec4f(som / gew, textureLoad(oud, clamp(vec2i(p), vec2i(0), vec2i(maat) - 1), 0).a);
+}
+@fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  let uv = p.xy / t.maatUit; let q = uv * t.maatIn; let i = floor(q + t.schuif); let schaal = t.maatUit / t.maatIn; let eind = vec2i(t.maatIn) - 1;
+  var som = vec3f(0.0); var gew = 0.0; var m1 = vec3f(0.0); var m2 = vec3f(0.0); var dichtst = -1.0; var waar = vec2i(0);
+  for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) {
+    let c = clamp(vec2i(i) + vec2i(x, y), vec2i(0), eind);
+    let k = naar(textureLoad(nu, c, 0).rgb);
+    let d = (vec2f(c) + 0.5 - t.schuif - q) * schaal; let w = exp(-1.9 * dot(d, d));
+    som += k * w; gew += w; m1 += k; m2 += k * k;
+    let z = textureLoad(diepte, c, 0);
+    if (z > dichtst) { dichtst = z; waar = c; }
+  } }
+  let vers = som / max(gew, 1e-6);
+  // waar was dit punt in het vorige beeld? De diepte van de voorste buur, zodat randen meebewegen met wat ervoor staat.
+  let pu = (vec2f(waar) + 0.5 - t.schuif) / t.maatIn;
+  let v = t.vorige * vec4f(pu.x * 2.0 - 1.0, 1.0 - pu.y * 2.0, dichtst, 1.0);
+  let was = uv + vec2f(v.x / v.w * 0.5 + 0.5, 0.5 - v.y / v.w * 0.5) - pu;
+  if (t.leeg > 0.5 || any(was < vec2f(0.0)) || any(was > vec2f(1.0)) || v.w <= 0.0) { return vec4f(terug(vers), min(gew, 1.0) * 0.5); }
+  let h = oudBeeld(was); var k = h.rgb; var tel = min(h.a, t.hoogstens);
+  if (t.grens > 0.0) {
+    let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * t.grens + 0.0015;
+    let af = k - gem; let r = abs(af / spr); let verst = max(r.x, max(r.y, r.z));
+    if (verst > 1.0) { k = gem + af / verst; tel *= mix(1.0, 0.55, clamp(verst - 1.0, 0.0, 1.0)); }
+  }
+  let a = gew / (tel + gew);
+  return vec4f(terug(mix(k, vers, a)), tel + gew);
+}
+`;
+
+// AgX zoals in de renders: de kromme van Blender 5.3, gemeten in kijker.js.
+const rijen = (r) => Float64Array.of(...r[0], 0, ...r[1], 0, ...r[2], 0, 0, 0, 0, 1);
+const m3 = (m) => `mat3x3f(${[0, 1, 2].map((k) => v3([m[k * 4], m[k * 4 + 1], m[k * 4 + 2]])).join(', ')})`;
+const HEEN = keer(rijen([[0.856627153315983, 0.137318972929847, 0.11189821299995], [0.0951212405381588, 0.761241990602591, 0.0767994186031903], [0.0482516061458583, 0.101439036467562, 0.811302368396859]]), rijen([[0.6274, 0.0691, 0.0164], [0.3293, 0.9195, 0.088], [0.0433, 0.0113, 0.8956]]));
+const WEER = rijen([[1.1271005818144368, -0.1413297634984383, -0.14132976349843826], [-0.11060664309660323, 1.157823702216272, -0.11060664309660294], [-0.016493938717834573, -0.016493938717834257, 1.2519364065950405]]);
+const NAAR_SRGB = rijen([[1.6605, -0.1246, -0.0182], [-0.5876, 1.1329, -0.1006], [-0.0728, -0.0083, 1.1187]]);
+const KROMME = [-483.66, 1951.6, -3170.2, 2647.9, -1211.2, 302.1, -37.382, 1.9144, -0.022679];
+export const EIND = VLAK + /* wgsl */`
+struct Eind { maat: vec2f, scherpte: f32, nr: f32 };
+@group(0) @binding(0) var<uniform> e: Eind;
+@group(0) @binding(1) var beeld: texture_2d<f32>;
+fn agx(c0: vec3f) -> vec3f {
+  let x = clamp((log2(max(${m3(HEEN)} * c0, vec3f(1e-10))) + 12.47393) / 16.499999, vec3f(0.0), vec3f(1.0));
+  let y = clamp(${KROMME.slice(1).reduce((t, k) => `(${t} * x + ${k})`, `vec3f(${KROMME[0]})`)}, vec3f(0.0), vec3f(1.0));
+  return clamp(${m3(NAAR_SRGB)} * pow(max(${m3(WEER)} * y, vec3f(0.0)), vec3f(2.2)), vec3f(0.0), vec3f(1.0));
+}
+fn lees(p: vec2i) -> vec3f { return textureLoad(beeld, clamp(p, vec2i(0), vec2i(e.maat) - 1), 0).rgb; }
+fn klein(c: vec3f) -> vec3f { return c / (1.0 + max(c.r, max(c.g, c.b))); }
+@fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  let q = vec2i(p.xy);
+  var c = lees(q);
+  if (e.scherpte > 0.0) {
+    // licht verscherpen, begrensd door de buren: geen randjes
+    let m = klein(c); let n = klein(lees(q + vec2i(0, -1))); let z = klein(lees(q + vec2i(0, 1))); let o = klein(lees(q + vec2i(1, 0))); let w = klein(lees(q + vec2i(-1, 0)));
+    let laag = min(m, min(min(n, z), min(o, w))); let hoog = max(m, max(max(n, z), max(o, w)));
+    let k = clamp(m + (m - (n + z + o + w) * 0.25) * e.scherpte, laag, hoog);
+    c = k / max(1.0 - max(k.r, max(k.g, k.b)), 1.0 / 4096.0);
+  }
+  let l = agx(c);
+  let s = select(1.055 * pow(l, vec3f(1.0 / 2.4)) - 0.055, l * 12.92, l <= vec3f(0.0031308));
+  let r = fract(52.9829189 * fract(dot(p.xy, vec2f(0.06711056, 0.00583715)))) - 0.5;
+  return vec4f(s + r / 255.0, 1.0);
+}
+`;
+
+/** De tabel voor glans op een ruw vlak (aandeel dat de ondergrond kleurt, en het randdeel): 16 x 16, over ruwheid en kijkhoek. */
+export function dfgTabel(n = 16, monsters = 512) {
+  const uit = new Float32Array(n * n * 2);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const nv = Math.max(1e-3, (y + 0.5) / n), r = (x + 0.5) / n, a = Math.max(1e-3, r * r), a2 = a * a, V = [Math.sqrt(1 - nv * nv), 0, nv];
+    let A = 0, B = 0;
+    for (let i = 0; i < monsters; i++) {
+      let h = i, q = 0;
+      for (let k = 0.5; h; h >>= 1, k /= 2) if (h & 1) q += k;
+      const u = (i + 0.5) / monsters, ct = Math.sqrt((1 - u) / (1 + (a2 - 1) * u)), st = Math.sqrt(1 - ct * ct), phi = 2 * Math.PI * q;
+      const H = [st * Math.cos(phi), st * Math.sin(phi), ct], vh = Math.max(0, V[0] * H[0] + V[2] * H[2]), nl = 2 * vh * H[2] - V[2];
+      if (nl <= 0) continue;
+      const vis = 0.5 / (nl * Math.sqrt(a2 + (1 - a2) * nv * nv) + nv * Math.sqrt(a2 + (1 - a2) * nl * nl)), g = (vis * 4 * nl * vh) / Math.max(1e-6, ct), f = (1 - vh) ** 5;
+      A += (1 - f) * g; B += f * g;
+    }
+    uit[(y * n + x) * 2] = A / monsters; uit[(y * n + x) * 2 + 1] = B / monsters;
+  }
+  return uit;
+}

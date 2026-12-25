@@ -18,6 +18,12 @@ case "$MAP" in
 esac
 case "$MAP" in *[!a-z0-9-]*) echo "Alleen kleine letters, cijfers en streepjes: $MAP"; exit 1 ;; esac
 [ -f "$SITE/index.html" ] || { echo "Geen $SITE/index.html: draai eerst pak.mjs"; exit 1; }
+# De film tijdens het laden bestaat uit archieffoto's. Die gaan alleen online als je dat met THREE_FILM=1 zegt.
+if ls "$SITE"/film/*.mp4 >/dev/null 2>&1 && [ "${THREE_FILM:-}" != 1 ]; then
+  echo "In $SITE zit de film met archieffoto's. Of die openbaar online gaat, beslist de gebruiker."
+  echo "Wel online: zet THREE_FILM=1 voor deze opdracht. Niet online: draai eerst pak.mjs --alleen-web, dan is de film eruit."
+  exit 1
+fi
 REPO="$(git -C "$HIER" rev-parse --show-toplevel)"
 WERK="$(mktemp -d)/gh-pages"
 BRON="$(git -C "$REPO" rev-parse --short HEAD)"

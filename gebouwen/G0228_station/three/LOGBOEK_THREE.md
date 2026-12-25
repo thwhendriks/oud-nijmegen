@@ -706,14 +706,15 @@ De buitenkant van de nieuwe bak is alvast ingepakt en bekeken, op computer- en t
 Gebouwd met `alles.sh`, van 15:16 tot 19:25, alle stappen zonder fouten: computer 200 minuten, telefoon 33, planten 3, inpakken 7 en
 controles 6. Nog niet gepubliceerd. De bouw is niet onderbroken, dus het verdergaan na een onderbreking is nog steeds niet in Blender zelf getest.
 
-De telefoon blijft net binnen de grenzen: 51,9 van de 52 miljoen texels en 0,61 van de 0,65 miljoen driehoeken. De download is 35 MB.
+De telefoon blijft net binnen de grenzen: 51,9 van de 52 miljoen texels en 0,61 van de 0,65 miljoen driehoeken. De download is 35 MB
+zonder de planten, en met de planten 48 MB.
 Een nieuw materiaal of een nieuwe textuur past er dus niet meer bij zonder dat er iets anders kleiner wordt.
 
 Bekeken op computer- en telefoonmaat, naast de versie op `/proef/` (uit `20e0d5c`). Goed zijn de open deuren aan het plein, de nissen in de
 hal, de vloeren op 0,64 m, het dichte tramhuisje, de kapsalon, de zonneschermen, de borden aan het perron (op de computer, op de letters
 na) en de perrondeuren op de telefoon.
 
-**Fouten in deze bak**
+**Fouten in deze bak** (op 25 december hersteld, op de zwarte streep na; zie "Het herstel" hieronder)
 
 | Fout | Waar | Oorzaak | Herstel |
 |---|---|---|---|
@@ -734,6 +735,61 @@ licht hangt niet af van `[licht_versie]`.
 Blender meldt bij de export van 17 groepen "Mesh ... is not valid". Volgens de sessie die de kijker maakte gaf de vorige bak die melding ook, 16 keer:
 de export controleert elk gaas en meldt het als hij iets heeft hersteld. Een zichtbaar gevolg is niet gevonden.
 
+### Het herstel (25 december, Claude Opus 5.6)
+
+Tim koos ervoor om de fouten hierboven eerst te herstellen. De nieuwe bouw is `992e972f`, op de branch `claude/g0228-kijker-herstel`.
+Aan het gebouw is niets veranderd. Het model voor de computer, het licht en de planten komen uit de bak van `be50f8a2`. Alleen de
+telefoonversie is opnieuw gemaakt, met het bewaarde licht (21 minuten), en daarna is alles opnieuw ingepakt.
+
+| Fout | Waar | Oorzaak | Wat er veranderde |
+|---|---|---|---|
+| Letters weg op de borden, kieren langs de rondbogen, zwevende stukken regenpijp | telefoon | `roet`, `kalk` en `zink` klapten te ver in | die drie blijven heel (`heel_tot_driehoeken`); het fijnste niveau mag 1 mm afwijken in plaats van 3. Langs de bovenkant van de bogen blijft een haarlijn van 1 à 2 cm over, zie "Voor de volgende bak" |
+| Letters missen stukken | computer | de eerste vereenvoudiging keek naar alle stukken tegelijk. Kleine losse stukjes verdwenen, en platte driehoeken verborgen de rand | `fijnsteNiveau` in `niveaus.mjs`: platte driehoeken eruit, dan elk los stuk apart |
+| Tekst weg op de twee rechterdeuren aan het plein en op de achterkant van perronborden (nieuw gevonden) | beide | de letters liggen 2 mm voor hun bord (`WEBLAK`), en de plaatsen worden afgerond op stappen van 5,6 mm | `letters` in `pak.mjs` zet ze 8 mm naar voren |
+| Zuilen, gewelf en hout in de hal glimmen als metaal | beide | het spiegelbeeld van de hal ziet de zon in de open deur | `kijker.js` topt de pieken af op 1 |
+| Zwarte banden onder de waterlijsten in de hal (nieuw gevonden) | beide | het licht van smalle vlakken wordt op de hoekpunten gebakken. De lijsten zijn 3 tot 6 m lang en hebben alleen hoekpunten in de pijlers, waar het donker is | `zwarteHoeken` in `pak.mjs`: een hoekpunt zonder enig licht krijgt dat van hetzelfde materiaal in de buurt |
+| Buiten bijna wit voor de zijdeuren | beide | de overgang van buiten naar binnen begon 7,5 m voor die gevel | `binnenheid` in `kijker.js` begint daar nu 1,5 m voor de drempel, en houdt rekening met de kant die je op kijkt. De hoofdingang is gelijk gebleven |
+| Beelden onder de kijker van de vorige versie | pagina | overgenomen uit `three/uit/beelden` | twaalf nieuwe beelden, zie hieronder |
+
+**Stukken die uit een plat vlak vielen**, geteld op de modellen van `be50f8a2` met de oude en de nieuwe vereenvoudiging:
+
+| Model | Oud | Nieuw |
+|---|---|---|
+| computer, buiten (0,4 mm) | 6.884 | 0 |
+| computer, hal (0,4 mm) | 43 | 0 |
+| telefoon, buiten | 879 (3 mm) | 4 (1 mm) |
+| telefoon, hal | 115 (3 mm) | 1 (1 mm) |
+
+**Uitkomst.** Alle stappen van `alles.sh` zijn zonder fouten. De telefoon blijft binnen de grenzen: 0,64 van de 0,65 miljoen
+driehoeken en 51,9 van de 52 miljoen texels. Een telefoon haalt 49 MB op, net als bij de vorige twee versies; `job.py` meldde steeds 13 MB
+te weinig, omdat hij de planten niet meetelde. De snelheid is op beide maten gelijk aan die van de vorige bouw.
+Naast de bouw van `be50f8a2` gelegd op 62 standpunten op computermaat (7 bewolkt) en 23 op telefoonmaat: de fouten uit de tabel zijn weg.
+Buiten en op het perron is er, op de plek voor de zijdeuren na, vrijwel niets veranderd: gemiddeld hoogstens 2,4 van de 255 per beeld.
+Op een echte telefoon is hij nog niet getest.
+
+**De beelden onder de kijker** zijn op 1920 bij 1080 gemaakt met `three/cache/proeven/plant.mjs` en staan als PNG in `uit/beelden` van de bak.
+Hal, loketten, voorwand, plein, topgevel, van boven, perron en tunnel zijn de vaste standpunten met die naam. De andere vier
+(van, naar, in meters, en de beeldhoek): noordwand 7,5/3,2/-7,5 naar 12,39/4,24/-7,5 (67,4 graden), zuidwand -7,5/2,4/-7,5 naar
+-12,49/2,75/-7,5 (67,4), gaanderij 0/3/-5 naar 0/5,35/-9,41 (61,9) en plantsoen -20/1,75/130 naar -8/6/0.
+
+**Voor de volgende bak**
+
+- **Licht op lange vlakken.** Onder de perronkap is het vooral zo donker doordat de planken van `buiten_kapdak_vc` van eindmuur tot eindmuur
+  lopen, 112,56 m, met alleen hoekpunten aan de uiteinden. 814 m² heeft precies nul licht; met bijna nul erbij is het 1.472 m². Ook
+  gietijzer (439 m²) en baksteen (224 m²) hebben zulke vlakken. Lange vlakken met licht per hoekpunt moeten dus voor het bakken
+  in stukken, en een hoekpunt dat in een ander onderdeel steekt moet zijn licht van de buren krijgen. Dan kan `zwarteHoeken` weg.
+- **De zwarte streep van 4 cm in zes deuropeningen** heeft dezelfde oorzaak en is nog niet hersteld: `binnen_tegel_vc` bestaat alleen uit
+  die strookjes, dus er is geen verlicht hoekpunt van hetzelfde materiaal.
+- **Fijnere plaatsen.** De export uit Blender rondt de plaatsen af op 16 bits. In `buiten_roet_vc`, 370 m lang, zijn dat stappen van 5,6 mm.
+  Kleine letters vervormen daardoor: aan één kant van het bord AFGIFTE BAGAGE kruisen de poten van de A in BAGAGE. Dat zit al in
+  `uit/buiten.glb`, dus bij het inpakken is het niet te herstellen. Oplossing: 20 bits bij de export, en `roet` ook in `pak.mjs`
+  niet op 16 bits afronden. Dan kan `letters` in `pak.mjs` waarschijnlijk weg.
+- **Smalle steenranden op de telefoon.** `binnen_steen_vc` wordt voor de telefoon nog wel ingeklapt, van 134.000 naar 26.000 driehoeken. Daardoor
+  wijken de randjes langs de rondbogen tot 24 mm af en zie je een haarlijn langs de bovenkant. Zulke stukken (tot 60 driehoeken) heel laten
+  kost ongeveer 20.000 driehoeken. Ook de wijzers van de klok op het tramhuisje zijn op de telefoon weg; dat was in `be50f8a2` ook zo.
+- **De telefoon zit dicht tegen de grens** van 0,65 miljoen driehoeken: er is ruimte voor nog 12.000. De steenranden en het talud (#212)
+  passen er alleen bij als er iets anders lichter wordt.
+
 ### Aandachtspunten voor de volgende proefversie
 
 Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of getest:
@@ -743,7 +799,302 @@ Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of 
 - **Gewicht op de telefoon:** hek en struiken van het talud in de lichte uitvoering (hek 1.672 in plaats van 7.748 driehoeken, 51 in plaats van 247 struiken).
 - **Planten buiten de rand:** `three_planten.py` neemt alles uit de renderscène mee. Wat buiten `grens_m` ligt weglaten; van het talud zijn dat 90 van de 247 struiken. Is de rest te veel voor de telefoon, dan past C het aantal aan in `gebouw.toml`.
 - **Pleindeuren (#211):** de vormen "daglicht" horen niet in de kijker en worden nu al overgeslagen. Nakijken welke deuren open en dicht staan. Nagekeken na de bak van 24 december: de twee deuren links van de hoofdingang staan open, met borden.
-- **Licht:** onder de perronkap en in de tunnel is het te donker.
+- **Licht:** onder de perronkap en in de tunnel is het te donker. Een deel van de oorzaak is gevonden, zie "Voor de volgende bak" hierboven.
 - **Wapennis:** op `main` (e1694926) stopte `three_scene.bouw` op `schildering_wapen`: de achterwand was sinds 69cd324d (#117) 2 cm breder dan het beeld. Hersteld in het model in pull request 217; de grens van 1% in `three_beelden.bundel` blijft staan.
 - **Perrondeuren op de telefoon:** opgelost in de instellingen (zie hierboven), nakijken na de bak. Nagekeken: ze zijn heel.
 - **Lege kamers:** `[weglaten] binnen` laat de wachtkamer 3e klasse en het buffet weg omdat je ze van buiten niet zou zien. Dat klopt niet: ze liggen achter de ramen van het zuidelijke hoekgebouw. Hangt af van de oplossing die Tim kiest.
+
+## 25 december 2026: proef met het volledige model, in delen geladen (#230, Claude Opus 5.6)
+
+Tim vroeg om een versie die het volledige model toont, ook op de telefoon, met technieken van [bikenyc.netlify.app](https://bikenyc.netlify.app/):
+een hele stad die vloeiend in de browser draait. Dat werd een tweede kijker naast de bestaande, in `web/volledig/`. Aan `kijker.js` is niets
+veranderd. Aan het gebouw, het licht en de texturen ook niet: de proef gebruikt de herstelde bouw `992e972f`. Hij staat niet op de openbare demo.
+
+### Hoe het werkt
+
+**Het model in blokjes** (`gereedschap/delen.mjs`). De bestaande niveaus (`niveaus.mjs`) worden verdeeld in blokjes van hoogstens 128 driehoeken,
+en die gaan in pagina's van 128 kB. Wat bij dezelfde vereenvoudiging hoort zit altijd in één pagina. Is een pagina er nog niet, dan blijft
+het grovere niveau staan en zie je geen gat.
+
+| | |
+|---|---|
+| Driehoeken, fijnste niveau | 3.355.545 |
+| Blokjes over alle niveaus | 61.411 |
+| Pagina's | 2.012, waarvan 62 altijd aanwezig (3,8 MB) |
+| Vorm | 227 MB op de videokaart, 124 MB op te halen |
+| Texturen | 438: 7 MB voor het eerste beeld, 59 MB voor alles |
+| Beplanting | 35 MB, komt als het gebouw er staat |
+
+Een hoekpunt kost 12 tot 20 bytes, in de gewone kijker 28 tot 36. De plaatsen zijn op hoogstens 2 mm afgerond (gewone kijker: tot 5,6 mm).
+Onderdelen langer dan 60 m gaan daarvoor in stukken, op een manier die geen kieren geeft. `letters` en `zwarteHoeken` uit `pak.mjs` worden
+ook hier toegepast.
+
+**Een beeld** (`motor.js`, `shaders.js`; geen three.js):
+
+1. De processor kiest de blokjes: wat in beeld is, en zo fijn dat de afwijking onder ongeveer 1 beeldpunt blijft. Hoe dichtbij iets is, volgt
+   uit een doos om elke groep blokjes. De videokaart maakt van de keuze zelf de lijst met hoekpunten.
+2. Drie schaduwkaarten blijven staan. Alleen als je ver genoeg loopt wordt er een vernieuwd, hoogstens één per beeld.
+3. Het beeld wordt kleiner getekend dan het scherm (50 tot 100 procent per as), elke keer een fractie verschoven.
+4. De laatste beelden worden samengevoegd tot één scherp beeld op ware grootte. Sta je stil, dan stapelt hij door tot het beeld af is. Daarna
+   tekent hij niet meer: dat spaart de batterij.
+5. Een regelaar maakt het beeld kleiner zodra beelden te laat komen, en weer groter als er ruimte is.
+
+**Geheugen.** De telefoon heeft plek voor 1.000 pagina's (131 MB) en 110 MB aan texturen, geen enkele groter dan 2048. Is het vol, dan gaat
+eerst weg wat het minst telt voor de ruimte die het inneemt. Lichtkaarten tellen vier keer zo zwaar als materialen: op een kleine maat loopt
+het licht van het ene vlak door in het andere, en dan staan er witte randen onder de deuren. Wat aan de andere kant van de gevel staat mag 2,5
+tot 3 keer zo grof, want dat zie je alleen door een deur of een raam. Zonder die regel ging in de hal meer dan de helft van het
+textuurgeheugen naar materialen achter de muur.
+
+**Niet dubbel ophalen.** De telefoon heeft plek voor de helft van de pagina's en wisselt dus veel. Eerst vroeg hij er meer aan dan hij kwijt kon:
+een derde kwam binnen en ging meteen weer weg. Nu vraagt hij een pagina alleen aan als er iets staat wat duidelijk minder nodig is. Wat hij
+weggooit blijft bovendien ingepakt in een voorraad van 40 MB in het gewone geheugen; terughalen kost dan geen internet.
+
+| Rondje in telefoonstand | Eerst | Nu |
+|---|---|---|
+| Opgehaald, met het laden erbij | 344 MB | 231 MB |
+| Over 50 Mbit/s: grootste afwijking, de helft van de tijd hoogstens | 3,0 beeldpunt | 1,4 |
+| Over 50 Mbit/s: negen tiende van de tijd hoogstens | 28 beeldpunt | 9 |
+
+**Noodstand.** Sluit de telefoon de pagina omdat het geheugen op is, dan begint de kijker de volgende keer met 800 pagina's, 60 MB aan
+texturen, een kleinere voorraad en een iets kleiner beeld. Dat geldt een dag; in het paneel is het om te zetten (Geheugen: ruim of zuinig). Raakt de telefoon de
+videokaart twee keer binnen een minuut kwijt, dan gebeurt hetzelfde.
+
+**Een haperende verbinding.** Komt er 40 seconden niets binnen, dan vraagt de kijker het stuk opnieuw. Mislukt er iets, dan komt het later
+alsnog. Alleen zonder de grove vorm (3,8 MB) begint hij niet, en dan staat er wat je kunt doen.
+
+**Op de achtergrond.** Een iPhone laat werk vallen dat vanuit de achtergrond naar de videokaart gaat, zonder dat te melden. Alles wat daarheen
+moet, wacht daarom tot de pagina weer in beeld is, en dan wordt het beeld helemaal opnieuw getekend.
+
+**Dozen in plaats van bollen.** Eerst zat er om elke groep blokjes een bol, zoals dat meestal gaat. Om een lange gevel is een bol veel te ruim:
+je staat er al gauw in, en dan moet alles op zijn fijnst. Met een doos zijn er 10 tot 20 procent minder pagina's nodig, en als het geheugen vol
+is klopt de keuze beter. De grootste afwijking, in beeldpunten van een beeld van 1.688 hoog:
+
+| | Met bollen | Met dozen |
+|---|---|---|
+| Telefoon (1.000 pagina's), de tien standpunten | 7,4 | 1,4 |
+| Telefoon, ergste van 160 willekeurige plekken | 7,2 | 1,3 |
+| Noodstand (800 pagina's), de tien standpunten | 79 | 4,7 |
+| Noodstand, ergste van 160 willekeurige plekken | 89 | 4,5 |
+
+### Van bikenyc
+
+Dat project gebruikt ook geen game-engine, maar three.js met een eigen tekenmotor op WebGPU. Overgenomen als idee, zelf geschreven: blokjes van 128
+driehoeken, kleiner tekenen en opbouwen over meerdere beelden, doorstapelen bij stilstand, bewaarde schaduwkaarten, een regelaar, een budget
+per apparaat en programma's vooraf bouwen. Niet overgenomen: licht per beeldpunt achteraf berekenen (ons licht is al gebakken), tussenbeelden
+verzinnen, en spiegelingen berekenen.
+
+### Gemeten
+
+Mac mini M1, Safari's motor, zelfde bouw, zelfde plekken. Tijd per beeld in milliseconden, processor en videokaart samen: 60 beelden achter
+elkaar terwijl je loopt, zonder schaduwkaart erbij.
+
+| Venster 1280 × 800 | Huidige kijker | Proef, 67% | Proef, 100% |
+|---|---|---|---|
+| Plein | 9,7 | 5,4 | 6,2 |
+| De hal | 10,8 | 5,6 | 6,3 |
+| Perron | 9,9 | 5,2 | 5,7 |
+| Van boven | 10,7 | 5,8 | 6,9 |
+| Onder de luifel | 9,2 | 5,7 | 6,6 |
+
+| Venster 2400 × 1500 | Huidige kijker | Proef, 67% | Proef, 100% |
+|---|---|---|---|
+| Plein | 15,1 | 10,5 | 13,0 |
+| De hal | 16,9 | 10,3 | 12,0 |
+| Perron | 17,6 | 10,1 | 11,6 |
+| Van boven | 20,2 | 12,3 | 15,9 |
+| Onder de luifel | 15,9 | 11,2 | 13,7 |
+
+Beide kijkers tekenen dan 1,0 tot 1,9 miljoen driehoeken. De eerste tabel is het gemiddelde van twee rondes om en om, de tweede is één ronde.
+Alleen metingen zonder Blender op de videokaart tellen mee. Een verschil van een halve milliseconde zegt niets.
+
+**Laden** over een nagebootste verbinding, met een lege cache:
+
+| | Telefoonstand, 100 Mbit/s | Computer, 50 Mbit/s |
+|---|---|---|
+| Eerste beeld | 2,2 s | 3,8 s |
+| Zo fijn als het op die plek hoort | 8,5 s | 16 s |
+
+**Een vast rondje** van een halve minuut langs negen standpunten (in het paneel: "Rondje meten"), op dezelfde Mac:
+
+| | Telefoonstand, 780 × 1688 | Computer, 1920 × 1080 |
+|---|---|---|
+| Beelden per seconde, gemiddeld | 60 | 60 |
+| Beelden per seconde, traagste 5% | 54 | 54 |
+| Videokaart per beeld | 6,8 ms | 8,4 ms |
+| Scherpte | 97% | 99% |
+| Geheugen voor vorm en texturen, op het eind | 241 MB | 523 MB |
+| Voorraad ingepakte pagina's | 40 MB | geen |
+
+Rekent er tegelijk iets anders op de videokaart, zoals Blender, dan zakt dat rondje naar 40 tot 53 beelden per seconde.
+
+### Getoetst
+
+- Uitpakken teruggerekend: 652 blokjes, geen fouten.
+- Geen gaten of dubbele vlakken: 85.308 beelden nagespeeld vanaf willekeurige plekken, met willekeurig ontbrekende pagina's. Overal precies
+  één laag.
+- Naast de huidige kijker gelegd op de vaste standpunten, op de plekken van het herstel en bewolkt: gemiddeld 2 tot 4 van de 255 verschil per vakje.
+- Op telefoonformaat: knijpen, tikken, draaien, snel heen en weer, een trage verbinding, en een server die geen delen van bestanden geeft.
+- In beweging, op 67 procent scherpte: draaien met 45 graden per seconde en lopen met 2,5 tot 3 m/s. Geen sporen en geen kartels, wel iets
+  zachter metselwerk dan bij stilstand. Snoeren dunner dan een beeldpunt, zoals van de lampen in de hal, lijken dan even gestippeld.
+- In Safari's motor binnen een afgeschermd venster van een ander adres, zoals op claude.ai. De textuur-uitpakker heeft daar `'unsafe-eval'` nodig,
+  net als in de gewone kijker.
+- Vijftig keer willekeurig verspringen, ook over een haperende server: daarna staat alles er, geen pagina dubbel en geen plek kwijt.
+- Storingen nagespeeld: verzoeken die niet antwoorden, halverwege stilvallen of een fout geven, laden terwijl de pagina op de achtergrond staat,
+  en drie keer de videokaart kwijtraken. Alles komt daarna goed, of er staat een melding.
+- `pak.mjs` geeft voor de bestaande kijker dezelfde bestanden als ervoor.
+- **Niet op een echte telefoon.** Of het geheugen daar genoeg is, moet blijken. De noodstand is het vangnet.
+
+### Wat niet loonde
+
+- **Herhaalde onderdelen één keer opslaan.** Ongeveer 60 procent van de driehoeken is een herhaling, maar elk exemplaar heeft zijn eigen gebakken
+  licht. Alleen de vorm delen scheelt 8 MB, zo'n 5 procent van het geheugen voor de vorm op de telefoon. Voor bomen, struiken en gras gebeurt het al.
+- **Een andere verdeling over pagina's.** Veertien manieren doorgerekend, toen nog met bollen: de beste had 1.006 pagina's per standpunt nodig,
+  de huidige 1.026.
+
+### Nog open
+
+- **Alleen met WebGPU:** Safari vanaf iOS 26 of macOS 26, en recente Chrome en Edge. Andere browsers krijgen een verwijzing naar de gewone kijker.
+- **Op de telefoon past net niet overal alles.** In de hal, bij de loketten, onder de luifel en op het perron missen 80 tot 110 van de ongeveer
+  1.100 pagina's die daar nodig zijn. De afwijking is dan hoogstens 1,6 beeldpunt, meestal 1. Dat zie je niet.
+- **In de noodstand** is de vloer van de hal waziger en kan een stijl van de loketten te veel zon krijgen.
+- **Een stijl in het plaatskaartenbureau is blokkerig grijs** (`binnen_eiken_bureau_vc`, rond X 0,2, Y 9,4, hoogte 3 m). Dat is in de gewone
+  kijker ook zo, dus het zit in de bouw. Voor de volgende bak.
+- **Het licht blijft vooraf berekend.** Onder de perronkap is het dus net zo donker als in de gewone kijker.
+
+### Vaste plekken
+
+Alleen de tien standpunten staan vast, in `volledig/lopen.js`, met dezelfde getallen als in `kijker.js`. Het meetrondje gebruikt die ook. Verander je
+er een, doe het dan op beide plekken. De deur waar je doorheen loopt, het begin van de hal, de kap en de klok komen uit de data.
+
+Nagerekend voor de nieuwe hoofdmaten (#195), waarbij de pleingevel een halve meter opschuift: alle standpunten blijven vrij. Het krapst wordt het in
+De hal, van 1,3 naar 0,8 m tot de dichtstbijzijnde muur.
+
+### Zelf maken
+
+Na `pak.mjs`, met dezelfde `THREE_UIT` en `THREE_SITE`:
+
+```
+node gereedschap/delen.mjs alles     # alle data, naar delen/
+node gereedschap/delen.mjs site      # de pagina met die data erbij, in site/volledig/
+```
+
+**Zet de tweede stap niet in een site die online gaat zolang Tim daar niet over heeft beslist:** `publiceer.sh` neemt alles mee wat in `site/`
+staat. De eerste stap duurt ongeveer anderhalve minuut, vraagt 3 GB werkgeheugen en tijdelijk 460 MB schijf; er blijft 231 MB over. De tweede
+kost op een Mac geen extra schijfruimte. Nagekeken: opnieuw gemaakt uit dezelfde bak is elk bestand byte voor byte gelijk.
+
+De server moet delen van bestanden kunnen geven (HTTP Range); GitHub Pages kan dat. Achter het
+adres kun je `#telefoon`, `#computer`, `#zuinig`, `#ruim`, `#kaal` of `#plek=De hal` zetten, met `&` ertussen.
+
+## 25 december 2026: een film tijdens het laden, die overgaat in het model (#233, Claude Opus 5.6)
+
+Mensen die het model voor het eerst zagen, vroegen waar ze naar keken: een mooi oud gebouw, maar welk? En het laden duurt steeds langer.
+Tim vroeg daarom om een korte film voor tijdens het wachten: van het station van nu, langs de verbouwingen en het bombardement, terug naar
+1939. De laatste foto gaat over in het geladen model, en vanaf daar loop je zelf rond. Het verhaal, de foto's en hoe je de film maakt staan
+in [film/LEESMIJ.md](film/LEESMIJ.md).
+
+### Waarmee
+
+Claude Motion was niet beschikbaar. Tim vroeg om een bekende, betrouwbare dependency van GitHub die goed werkt met Claude. Stand van
+25 december 2026:
+
+| | Sterren | Licentie | Laatste wijziging | |
+|---|---|---|---|---|
+| **HyperFrames** (heygen-com) | 113.629 | Apache-2.0 | 25 december | een webpagina wordt een video; gemaakt voor AI-agents, met een plug-in voor Claude Code |
+| Remotion | 81.446 | eigen, gratis tot en met 3 medewerkers | 25 december | hetzelfde idee, alleen met React |
+| Anime.js | 76.479 | MIT | 16 december | beweging in de browser, geen video |
+| Motion | 37.376 | MIT | 25 december | beweging in de browser, geen video |
+| **GSAP** | 33.008 | eigen, gratis | 4 november | tijdlijnen; officiële skills voor agents |
+| Motion Canvas | 21.643 | MIT | 2 juli | |
+| Theatre.js | 13.439 | Apache-2.0 | augustus 2024 | stilgevallen |
+
+Gekozen: HyperFrames voor de opname, GSAP voor de tijdlijn. Repositories die zich alleen op video met Claude richten hebben hooguit
+rond de duizend sterren. HyperFrames bestaat pas sinds maart 2026; daarom staat de versie vast (0.10.71) en is de film zelf gewone HTML. Gebruiksmetingen en
+automatisch bijwerken staan uit.
+
+### Keuzes
+
+- **Een gewone video, geen bewegende HTML.** Een video loopt buiten de code van de pagina om en hapert dus niet als het model wordt uitgepakt.
+  Hij kost ook weinig en voorspelbaar geheugen. Liggend en staand, H.264, 3,9 en 3,4 MB, zonder geluid.
+- **Het slot is wel live.** Het laatste beeld van de film staat in de pagina nog eens als losse lagen: papier, jaartal, foto, tekst. Die
+  verdwijnen één voor één boven het model, dat er in de grijzen van de foto achter staat.
+- **Eerst de film ophalen, dan het model.** Anders pakt het model op een trage verbinding alle ruimte en staat de film stil.
+- **Shaders vooraf vertalen**, achter de film en buiten de hoofddraad. Eerst stond de film daar even op stil.
+- **Tot de hal er is, is het achter de ramen donker.** De overgang wacht hoogstens 12 seconden op de hal.
+- **Met een film is de pagina alleen de kijker**, over het hele scherm; de teksten eromheen staan uit (vraag van Tim). De makers van de foto's
+  en van de bomen staan achter het knopje met de i.
+- **De archieffoto's gaan niet per ongeluk online.** Zonder `THREE_FILM=1` komt er geen film in de site, en `publiceer.sh` weigert een
+  site met een film erin zolang je die vlag niet ook daar meegeeft.
+
+### De lichtmast en de camera van GN8177
+
+In de overgang stond de lichtmast eerst dubbel: die van het model naast die van de foto. De mast staat goed. De camera waarmee de foto over
+het model ligt stond zes meter te dichtbij, want in `gebouw.toml` is hij alleen op de gevel gepast. Aan een vlakke gevel zie je dat niet: dichterbij
+met een kortere lens geeft bijna hetzelfde beeld. Op het plein zie je het wel. `film/camera.py` past hem op de gevel en het plein samen:
+
+| | alleen de gevel | gevel en plein |
+|---|---|---|
+| Plaats (X; Y; hoogte, m) | −11,68; −48,16; 1,70 | −15,52; −54,05; 0,74 |
+| Brandpunt | 28,7 mm | 32,9 mm |
+| Afwijking gevel, gemiddeld op 3.972 beeldpunten | 14 | 18 |
+| Lichtmast, top en voet | 235 en 255 beeldpunten ernaast | binnen 9 beeldpunten |
+
+Ook de telefooncel, de trammast en de stoeprand vallen nu samen. De telefooncel past het best als hij 0,9 m dichter bij de gevel staat dan in het model; dat valt
+binnen de 1 tot 2 m waarin de foto's op het plein verschillen, dus hij blijft staan.
+
+**Voor de nieuwe hoofdmaten (#229).** Met de maten uit die pull request klopt het beter: de camera komt op normale hoogte (1,28 m), en mag de mast vrij
+bewegen, dan komt hij binnen 7 cm van zijn plek uit de luchtfoto's uit. Dat steunt dus zowel die maten als de plek van de mast. Is het model in de
+kijker met die maten gebouwd, draai dan `camera.py` en `maak.sh` opnieuw. Dezelfde manier van passen is ook iets voor `[[standpunt]] GN8177`
+in `gebouw.toml`.
+
+### Gemeten
+
+Op de Mac mini M1, met de testsite achter een begrensde verbinding:
+
+| | Telefoonformaat, lichte versie | Computer, volle versie |
+|---|---|---|
+| Beelden van de film die op tijd kwamen, terwijl alles laadt | 912 van 912 | 909 van 912 |
+| Langste hapering | 0,1 s | 0,2 s |
+| Model klaar | 36,5 s bij 9 Mbit/s | 8,7 s zonder grens |
+
+Bij 4 Mbit/s begint de film meteen en staat hij niet stil.
+
+### Getoetst
+
+- Chromium op 390 × 844, 844 × 390, 820 × 1180, 960 × 900, 1211 × 908, 1280 × 760, 1440 × 900 en 2560 × 1080, en WebKit (de motor van
+  Safari) op een telefoon- en een computerformaat.
+- In een venster van 4 bij 3, zoals een liggende tablet, viel eerst de 1 van 1945, 1940 en 1939 buiten beeld. De cijfers staan nu dichter om
+  de topgevel en passen in elk venster.
+- De kleur van de rand en van de tekst onderin loopt gelijk met de film: 0 van 433 beelden verkeerd. Eerst waren dat er 17 en 21.
+- De telefoon draaien: tijdens de film, midden in de overgang en erna.
+- Overslaan, versneld doorgaan met een tik tijdens de overgang, de film nog eens bekijken, Escape, en minder beweging.
+- Een film die niet laadt, een model dat niet laadt, een hal die laat komt, een browser zonder opslag.
+- De controle van HyperFrames: geen fouten, en alle teksten hebben genoeg contrast.
+- Zonder film naast `main` gelegd: op een computer hetzelfde beeld. Op een telefoon was de pagina 439 beeldpunten breed op een scherm van 390, nu
+  past ze. De aanwijzing "Tik op de grond om te lopen" stond er achter de schuif van het weer.
+- **Op een echte telefoon** bekeek Tim de besloten proefpagina op 25 december; die liep goed. Gemeten is daar niets. In de
+  iPhone-simulator is niet getest: Xcode staat niet op de Mac.
+
+### Online (25 december 2026)
+
+Tim gaf akkoord ("zet maar live") toen de proefpagina op de telefoon goed liep. Daarna is `/proef/` bijgewerkt: commit `66080430`
+op `gh-pages`. Alleen die map is veranderd.
+
+- **Wat er staat:** de kijker van `main` (`659ba0d2`), het model van de herstelde bouw `992e972f` en de film. Dat is dezelfde combinatie als
+  op de proefpagina. De proefkijker met het volledige model zit er niet bij.
+- **Wat er niet meer staat:** met de film is de pagina alleen de kijker. De teksten, de beelden en de datum van de bouw onder de kijker zijn
+  daar nu niet te zien.
+- **Teruggaan:** de vorige versie, van 24 december, is commit `167c3ab1` op `gh-pages`.
+
+Nagekeken op het openbare adres, vanaf de Mac:
+
+| | Telefoonformaat, lichte versie | Computer, volle versie |
+|---|---|---|
+| Eerste bezoek | de hele film, model klaar na 6 s | de hele film, model klaar na 14 s |
+| Fouten bij het laden | 0 | 0 |
+
+Bij een tweede bezoek speelt alleen het slot; het model is er dan na 3 s (telefoonformaat). Achter de i staan de 23 foto's met
+maker, bron en licentie; bij twee is de maker onbekend. De server geeft de video ook in delen, wat Safari nodig heeft. In WebKit loopt de film: 2 van 485 beelden gemist.
+
+### Nog open
+
+- De letter van de teksten is Jost. Kiest Tim de eigen letter van het project, dan kan die erin (zie LEESMIJ).

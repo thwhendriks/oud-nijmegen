@@ -4151,6 +4151,76 @@ doorkijk of gat, en de buitenkant is gelijk. In de gewone renders is het glas do
 
 **Nog te doen.** De nieuwe vlakken liggen in de zone buiten en staan pas in de kijker na de eerstvolgende bak daarvan.
 
+### #195 · Nameting van nok, topgevel, vleugels en diepte (Claude Code, 24-12-2026)
+
+Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gewijzigd. Tabel met bronnen en marges: [0.1.9](boom/0_algemeen/0.1_beslispunten.md).
+
+- **Diepte:** middenbouw 15,0 m (was 15,5), vleugels 13,6 m (was 14,05). 959-3201 is geijkt op 35,70 m aan geschreven maten van 3217.
+- **Hoogte:** nok middenbouw 18,3 m, topgevel 21,4 m, nok dwarskap 22,05 m; vleugels goot 7,4, knik 10,5 en nok 11,2 m.
+- Geen van de maten wijkt duidelijk af van wat de eigenaar heeft gekozen (goot 12,65 m, rest ca. 4% lager).
+
+- **Aanvulling na de review:** hoekgebouwen 14,6 m diep (was 14,9), nok 17,6 m; torens en luifel nagelopen. De perrongevel blijft staan en de
+  pleingevel schuift 0,5 m op, want bijgebouwen, kap en sporen liggen aan de perrongevel vast (959-3201). De borden en de perrongevel onder de kap
+  houden hun hoogte. In 0.1.9 staat de lijst van wat wel en niet meeschaalt.
+- **Hal:** de hoogten binnen blijven. De roeden van de hoge vensters op F65733 (meting van sessie B, vergelijking van de review-agent) kloppen op
+  0,04 m met de lagere gevel. Een ondiepere hal verandert dat niet, en verklaart ook het meeste van de rek op de foto's uit 1892.
+- **Halfoto's tellen niet als bewijs** (bijgewerkt, zelfde dag): zij kunnen rek van de afdruk en hoogte van de hal niet uit elkaar houden. De hoogten in de hal blijven als keuze, marge ca. 3%.
+- **GN11218 opnieuw geijkt op breedten: onbeslist.** De controlebreedte week 2,1% af, meer dan de vooraf gestelde 1%. De verlaging rust op de tekeningen en GN8178. Zie 0.1.9.
+- **Toren en hoekgebouwen nagerekend op GN8178 en GN8177** (zelfde dag): traptoren goot 16,8 m (was 17,1), spits 24,1, top 28,2; nok hoekgebouwen 17,7 m (was 17,6); zuidtoren 15,4 en 22,9 m,
+  nu C. F33007 vervalt als bron voor hoogten.
+- **Voorwand van het risaliet** (zelfde dag, vraag van de review-agent): op 3210 en 3211 steekt het gevelvlak 2,77 m uit, op GH 2,73 m. Voorstel 2,75 m met een wand van 0,61 m. Met alleen de
+  factor 0,968 zou de wand binnen 0,07 m te ver naar binnen staan. De ruimte tussen raamplaat en glas onder de klok komt niet door de plaats van de wand maar door de diepte van het glas. Zie 0.1.9.
+  3210 en 3211 spreken elkaar niet tegen: het wandvlak ligt op beide op dezelfde plek en de wand is boven en beneden even dik. De afwijkende aflezingen horen waarschijnlijk bij andere randen.
+
+**Keuze van de eigenaar (24-12-2026):** hij volgt het advies voor de gevelhoogte: goot middenbouw 12,65 m, de rest van de gevel x 0,958, met de eigen waarden uit 0.1.9.
+
+**Schaaltabel klaargezet (Claude Code, 24-12-2026).** `schaal.toml` zegt per maat uit `gebouw.toml` welke factor hij krijgt en van welk blad hij komt; `bouwlib/schaal.py` controleert dat
+en kan omrekenen. Nog niet aangesloten, dus het model is gelijk gebleven. Elke maat valt onder precies één regel; een maat zonder blad, met een onbekend blad of onder twee regels geeft een fout.
+De uitkomst komt overeen met de tabel in 0.1.9. De hoekgebouwen krijgen een eigen dieptefactor (0,980), want met 0,968 kwamen ze op 14,42 m in plaats van 14,6 m. Alle maten die meegaan staan in
+[0.1.9_matenlijst.md](boom/0_algemeen/0.1.9_matenlijst.md), met onderaan de punten om bij de bouw na te gaan.
+
+**Dakkapellen en aansluiting op de perronkap (Claude Code, 24-12-2026).** De dakkapellen en de noklijnen volgen gewoon de factor 0,968; het eerdere voorstel voor de noklijnen (3,45 en 11,65 m) rekende vanaf
+een verkeerd beginpunt en vervalt. De hoogbouw past met de factor boven de goot van de kap. Bij de vleugels komt de dakrand 0,05 m onder de rand van die goot; daar komt de dakrand op 7,44 m (akkoord review-agent). De latei van de pleindeuren
+krijgt geen factor en blijft 2,85 m boven de vloer. Zie 0.1.9.
+
+**Perrondeuren wachtkamer 3e klasse (Claude Code, 24-12-2026):** open punt. De binnendeuren naar de gevel schuiven past niet: ze botsen dan met de muurpijlers. De oorzaak zit in de zuidelijke eindmuur,
+die in het model 0,66 m te dicht bij de laatste deur ligt. Zie 0.1.9.
+
+**Main binnengehaald en de schaaltabel afgemaakt (Claude Opus 5.6, 24-12-2026).** De 80 nieuwe maten uit #205 en PR 210 tot 221 hebben een regel, en alle punten op "nagaan" zijn ingevuld (0.1.9).
+Hellingen, volgorde van hoogten en deuren onder hun bovenlicht zijn nagerekend zonder Blender. De tabel is nog niet aangesloten: het model is gelijk aan main.
+De postingang bleek geheel uit vaste maten in de code te bestaan en viel daardoor buiten de tabel. Alles wat met de hand moet, staat als handlijst in 0.1.9.
+
+### #195 · Hoofdmaten gebouwd (Claude Opus 5.6, 24-12-2026)
+
+**Wat er is veranderd.** `schaal()` rekent de bladmaten bij het inlezen om naar de gebouwde maten. De getallen in `gebouw.toml` en `interieur.toml` blijven dus wat er op het blad staat.
+
+| | Was | Is |
+|---|---|---|
+| goot middenbouw | 13,2 m | 12,65 m |
+| nok middenbouw | 18,61 m | 18,3 m |
+| punt topgevel | 22,2 m | 21,4 m |
+| vleugels goot / nok | 7,72 / 11,76 m | 7,4 / 11,2 m |
+| hoekgebouwen goot / nok | 12,2 / 18,2 m | 11,7 / 17,7 m |
+| diepte middenbouw / vleugels / hoekgebouwen | 15,5 / 14,05 / 14,9 m | 15,0 / 13,6 / 14,6 m |
+
+De perrongevel blijft staan, de pleingevel schuift op. De hal is minder diep, houdt zijn hoogten en ligt 0,64 m boven het trottoir. Bijgebouwen, perrons en kap zijn niet gewijzigd.
+
+**Toets.**
+
+- **Tekening:** aanzicht op schaal over 959-3205, met 58 px/m in de breedte en 61,6 px/m in de hoogte. Goten, vensters, luifel en torens vallen op de lijnen. De nok van de middenbouw ligt
+  hoger dan getekend; die hoogte komt van GN8177 en GN8178. Het blad is ook de bron, dus dit toetst de bouw en niet de maat.
+- **GN8178** past nu zonder de hoogteschaal van 0,949 die de camera eerst nodig had. De foto telde mee bij de keuze van de hoogte en is dus geen los bewijs.
+- **F33161:** de wijzerplaat valt nu deels achter de boog, zoals op de foto.
+- **GN11218** kan over de hoogte niet beslissen (0.1.9).
+- **Pasproef hal:** geen botsing met de schil. Tussen gewelf en dakvlak blijft bij de goot 0,46 m over.
+- **F65730 en F65731:** zuilen, bogen en loketten staan op dezelfde plaats als op de foto. Links vooraan op F65731 staat in het model het vrijstaande bord van 1895; op de foto van 1892 stond het er nog niet.
+- **Niet te toetsen:** F65729 (foto niet in `referenties/`), en F65733 en F33162 (de render heeft een ander standpunt dan de foto).
+
+**Fouten onderweg hersteld.** Het maaswerk van de gevelklok lag achter het glas. Het ornament boven de postingang werd uitgerekt, omdat gedeelde hoekpunten meer dan eens werden omgerekend.
+
+**Open.** De dakvlakken van de middenbouw zijn 63 en 64 graden, tegen 60 en 61 op de tekening. De latei van de pleindeuren blijft 2,85 m boven de vloer. De kijkerscène is niet gebouwd; dat hoort bij de
+toets van de review-agent.
+
 ### #212 · Hoe lag het terrein van de bosstrook? (Claude Code, 24-12-2026)
 
 Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was-een-helling).

@@ -1,0 +1,10 @@
+{
+  "foto": "RAN GN8177",
+  "bron": "gebouw.toml: 30 ijkpunten op de voorgevel, de lichtmast en de telefooncel op het plein",
+  "methode": "kleinste kwadraten op gevel en plein samen, zie camera.py",
+  "betrouwbaarheid": "B",
+  "beeld_px": [3972, 2688],
+  "positie_m": [-15.52, -54.05, 0.74],
+  "kijk_graden": [70.39, 10.11, -0.27],
+  "brandpunt_mm": 32.9
+}

@@ -16,10 +16,11 @@ export const klaar = Promise.all([MeshoptClusterizer.ready, MeshoptSimplifier.re
 const GROEP = 8;                // blokjes per groep
 const VASTGELOPEN = 0.85;       // houdt een groep meer dan dit deel van zijn driehoeken, dan is er niets gewonnen
 const NADEN = 0.6;              // blijft er meer dan dit deel over, probeer het dan zonder naden (zie zonderNaden)
+const PLAT = 1e-9;              // m2: een driehoek met minder oppervlak dan dit is een streep
 const POGINGEN = 3;             // zo vaak mag een vastgelopen blokje het in een andere groep nog eens proberen
 
 // Hoekpunten op dezelfde plek (met een andere normaal of UV) krijgen hetzelfde nummer.
-function zelfdePlek(pos) {
+export function zelfdePlek(pos) {
   const n = pos.length / 3, bits = new Int32Array(pos.buffer, pos.byteOffset, pos.length);
   let maat = 1;
   while (maat < n * 2) maat *= 2;
@@ -65,6 +66,47 @@ function vereenvoudig(u, nAttr, gewichten, doel, fout, opties = ['ErrorAbsolute'
   const uit = new Uint32Array(res.length);
   for (let i = 0; i < res.length; i++) uit[i] = u.terug[res[i]];
   return [uit, err];
+}
+
+function plat(idx, t, pos) {
+  const [a, b, c] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3];
+  const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+  const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+  return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) < PLAT;
+}
+
+// De driehoeken per los stuk: alles wat via gedeelde plekken aan elkaar vastzit.
+export function losseStukken(idx, plek) {
+  const ouder = Int32Array.from({ length: plek.length }, (_, i) => i);
+  const top = (i) => { while (ouder[i] !== i) { ouder[i] = ouder[ouder[i]]; i = ouder[i]; } return i; };
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = top(plek[idx[i]]);
+    ouder[top(plek[idx[i + 1]])] = a;
+    ouder[top(plek[idx[i + 2]])] = top(a);
+  }
+  const stukken = new Map();
+  for (let i = 0; i < idx.length; i += 3) {
+    const k = top(plek[idx[i]]), l = stukken.get(k);
+    if (l) l.push(idx[i], idx[i + 1], idx[i + 2]); else stukken.set(k, [idx[i], idx[i + 1], idx[i + 2]]);
+  }
+  return [...stukken.values()];
+}
+
+// Het fijnste niveau, voor elk los stuk apart. meshoptimizer rekent met enkele precisie over de hele omvang van wat het
+// krijgt: in een onderdeel van 400 m lang valt een vlakje van een paar centimeter onder de afronding en verdwijnt het half.
+// Zo raakten letters op de borden stukken kwijt, en natuursteen, baksteen en gietijzer ook (25-12-2026).
+// Platte driehoeken (twee hoeken op één plek, of drie op een lijn) gaan er eerst uit: je ziet ze niet, maar ze verbergen
+// waar de rand van een vlak loopt, en dan verdwijnt er alsnog een stuk.
+export function fijnsteNiveau(alles, pos, attr, nAttr, gewichten, plek, fout) {
+  const idx = alles.filter((_, i) => !plat(alles, i - (i % 3), pos));
+  const uit = new Uint32Array(idx.length);
+  let n = 0;
+  for (const stuk of losseStukken(idx, plek)) {
+    const over = stuk.length > 6 ? vereenvoudig(uitsnede(stuk, pos, attr, nAttr, () => false), nAttr, gewichten, 0, fout)[0] : stuk;
+    uit.set(over, n);
+    n += over.length;
+  }
+  return uit.slice(0, n);
 }
 
 // Een plek waar drie of meer hoekpunten met een andere normaal of UV samenkomen zet meshoptimizer vast, en het
@@ -211,10 +253,7 @@ function groepeer(blokjes, plek) {
  */
 export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, fijnsteFout = 0 }) {
   const plek = zelfdePlek(pos);
-  let begin = indices;
-  if (fijnsteFout > 0) {
-    [begin] = vereenvoudig(uitsnede(indices, pos, attr, nAttr, () => false), nAttr, gewichten, 0, fijnsteFout);
-  }
+  const begin = fijnsteFout > 0 ? fijnsteNiveau(indices, pos, attr, nAttr, gewichten, plek, fijnsteFout) : indices;
   const groepen = [[0, 0, 0, 0, 0]];         // groep 0: het fijnste niveau, zonder fout
   const maakBlokje = (idx, zelf) => ({ idx, zelf, pogingen: 0, ...omhulling(idx, pos) });
   let wacht = inBlokjes(begin, pos, blok, plek).map((d) => maakBlokje(d, 0));

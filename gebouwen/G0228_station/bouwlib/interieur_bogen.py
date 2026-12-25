@@ -380,7 +380,7 @@ def arcaden(B, p):
                 schalk(B, p, x+s*g["zuiltje_hart_m"], y, zij,
                        p.z+g["sluitsteen_m"][1] if y == p.hart else p.kapiteel)
         B.kies("lampen")
-        lamp(B, x, p.hart, p.z+g["kruin_m"][1], p.straal)
+        lamp(B, x, p.hart, p.z+g["kruin_m"][1], p.data["lampen"])
 
 
 def muurstukken(B, p, x, zuilen, naar_midden):
@@ -478,13 +478,12 @@ def porselein(B, x, y, z):
           [(-.026, 0), (-.026, .024), (-.009, .022), (0, .013), (.009, .022), (.026, .024), (.026, 0)]], 8)
 
 
-def lamp(B, x, y, z, _r):
+def lamp(B, x, y, z, m):
     """Booglamp onder de middenboog, met katrol en contragewicht, en de haken in de bogen ernaast.
 
     z = onderkant van de middenboog. Alle hoogten in [lampen] zijn boven de vloer, bij een kruin op
-    kruin_m; zo hangt de lamp altijd aan de boog. _r = schachtstraal, hier niet meer nodig.
+    kruin_m; zo hangt de lamp altijd aan de boog. m = [lampen], omgerekend naar de gebouwde hal.
     """
-    m = lampmaten()
 
     def punt(dx, dy, h):
         return x+dx, y+dy, z+h-m["kruin_m"]

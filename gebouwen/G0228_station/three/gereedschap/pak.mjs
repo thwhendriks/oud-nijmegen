@@ -15,8 +15,10 @@
 //     weerkaatst licht zonder scherpe randen: die gaat voor telefoons nog eens half zo groot (textuurgeheugen)
 //   - three.js 0.188.0 uit node_modules, alleen de bestanden die de kijker gebruikt
 //   - de beelden onder de kijker (three/uit/beelden, van gereedschap/beelden.sh) als JPEG in site/beelden
+//   - met THREE_FILM=1: de film die speelt tijdens het laden, uit three/uit/film (van film/maak.sh). Zonder die vlag komt er geen
+//     film in de site: er zitten archieffoto's in, en of die openbaar online gaan beslist de gebruiker
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planten } from './planten.mjs';
@@ -35,7 +37,9 @@ const alleenWeb = process.argv.includes('--alleen-web');
 
 function kopieerWeb() {
   mkdirSync(SITE, { recursive: true });
-  for (const f of readdirSync(WEB)) cpSync(join(WEB, f), join(SITE, f), { recursive: true });
+  rmSync(join(SITE, 'film'), { recursive: true, force: true });      // een film van een vorige keer blijft niet ongemerkt staan
+  // volledig/ is een eigen pagina met eigen data: die zet delen.mjs erbij
+  for (const f of readdirSync(WEB)) if (f !== 'volledig') cpSync(join(WEB, f), join(SITE, f), { recursive: true });
   // three.js: vaste versie uit package.json
   const T = join(NM, 'three');
   const L = join(SITE, 'lib', 'three');
@@ -63,10 +67,23 @@ function kopieerWeb() {
   const v = Date.now().toString(36);
   writeFileSync(pagina, readFileSync(pagina, 'utf8').replace('<html ', `<html data-versie="${v}" `)
     .replace('src="./kijker.js"', `src="./kijker.js?v=${v}"`).replace('src="./beelden.js"', `src="./beelden.js?v=${v}"`)
-    .replace(/src="(beelden\/[^"?]+)"/g, `src="$1?v=${v}"`));
+    .replace(/src="(beelden\/[^"?]+)"/g, `src="$1?v=${v}"`)
+    .replace('src="./film/speler.js"', `src="./film/speler.js?v=${v}"`).replace('href="./film/speler.css"', `href="./film/speler.css?v=${v}"`)
+    .replace('<html ', film() ? '<html data-film ' : '<html '));
+  const speler = join(SITE, 'film', 'speler.js');
+  writeFileSync(speler, readFileSync(speler, 'utf8').replace("from './gegevens.js'", `from './gegevens.js?v=${v}'`));
   const kijker = join(SITE, 'kijker.js');       // ook de eigen modules; het model en de texturen doet de kijker zelf (VERSIE)
-  writeFileSync(kijker, readFileSync(kijker, 'utf8').replace(/from '(\.\/(?:niveaus|planten)\.js)'/g, `from '$1?v=${v}'`));
+  writeFileSync(kijker, readFileSync(kijker, 'utf8').replace(/from '(\.\/(?:niveaus|planten|film\/speler)\.js)'/g, `from '$1?v=${v}'`));
   writeFileSync(join(SITE, 'versie.txt'), v + '\n');
+}
+
+// De film (film/maak.sh zet hem in three/uit/film): video's, foto, letters en gegevens. Geeft terug of hij erbij zit.
+function film() {
+  if (process.env.THREE_FILM !== '1') return false;
+  const bron = process.env.THREE_FILM_UIT ? resolve(process.env.THREE_FILM_UIT) : join(THREE_MAP, 'uit', 'film');
+  if (!existsSync(join(bron, 'gegevens.js'))) throw new Error(`THREE_FILM=1, maar er staat geen film in ${bron}: draai eerst film/maak.sh`);
+  cpSync(bron, join(SITE, 'film'), { recursive: true });
+  return true;
 }
 
 async function modellen() {
@@ -74,7 +91,7 @@ async function modellen() {
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
   const { dedup, prune, quantize, reorder } = await import('@gltf-transform/functions');
   const { EXTMeshoptCompression } = await import('@gltf-transform/extensions');
-  const { maakNiveaus, bijFout, klaar } = await import('./niveaus.mjs');
+  const { maakNiveaus, bijFout, klaar, zelfdePlek, losseStukken } = await import('./niveaus.mjs');
   await klaar;
   const draco3d = (await import('draco3dgltf')).default;
   const { MeshoptEncoder } = await import('meshoptimizer');
@@ -90,6 +107,8 @@ async function modellen() {
     const doc = await io.read(join(map, f));
     for (const e of doc.getRoot().listExtensionsUsed()) if (e.extensionName === 'KHR_draco_mesh_compression') e.dispose();
     slank(doc, manifest);
+    letters(doc, manifest, { zelfdePlek, losseStukken });
+    if (f.startsWith('binnen')) zwarteHoeken(doc, manifest);
     // Zoals meshopt() van gltf-transform, met de blokken ertussen: na het kwantiseren (dan passen ze op de
     // hoekpunten zoals de kijker ze krijgt) en zonder daarna nog te herschikken.
     await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }),
@@ -113,6 +132,68 @@ function slank(doc, manifest) {
       if (!uv) continue;
       if (info.soort === 'vc' && !manifest.materialen[info.mat]?.tegel) p.setAttribute('TEXCOORD_0', null);
       else if (uv.getArray() instanceof Float32Array) uv.setArray(uv.getArray().map((x) => Math.round(x * 2048) / 2048));
+    }
+  }
+}
+
+// De letters op de borden (materiaal roet) liggen maar 2 mm voor hun bord. De modellen ronden plaatsen af op 16 bits: in een
+// onderdeel van 370 m lang zijn dat stappen van 5,6 mm, en op de rechterdeuren aan het plein viel de tekst zo achter de plaat
+// (25-12-2026). Daarom gaat elk plat los stukje roet 8 mm naar voren.
+export function letters(doc, manifest, { zelfdePlek, losseStukken }) {
+  for (const node of doc.getRoot().listNodes()) {
+    const info = manifest.groepen[node.getName()];
+    if (!node.getMesh() || info?.mat !== 'roet' || info.soort !== 'vc') continue;
+    for (const p of node.getMesh().listPrimitives()) {
+      const P = p.getAttribute('POSITION'), pos = new Float32Array(P.getArray()), norm = p.getAttribute('NORMAL').getArray();
+      const langs = (i, j) => norm[i * 3] * norm[j * 3] + norm[i * 3 + 1] * norm[j * 3 + 1] + norm[i * 3 + 2] * norm[j * 3 + 2];
+      for (const stuk of losseStukken(p.getIndices().getArray(), zelfdePlek(pos))) {
+        if (stuk.some((i) => langs(i, stuk[0]) < 0.999)) continue;
+        for (const i of new Set(stuk)) for (let k = 0; k < 3; k++) pos[i * 3 + k] += 0.008 * norm[i * 3 + k];
+      }
+      P.setArray(pos);
+    }
+  }
+}
+
+// Licht per hoekpunt wordt gebakken op het hoekpunt zelf. Steekt dat in een ander onderdeel, dan is het daar pikdonker, en een vlak
+// met alleen zulke hoekpunten wordt in zijn geheel zwart: zo hadden de waterlijsten in de hal, 3 tot 6 m lang met alleen hoekpunten
+// in de pijlers, een zwarte onderkant (25-12-2026). Een hoekpunt zonder enig licht krijgt daarom het licht van hetzelfde materiaal
+// binnen 2 m, van hoekpunten die ongeveer dezelfde kant op kijken. Bij de volgende bak hoort dit al bij het bakken te gebeuren.
+export function zwarteHoeken(doc, manifest) {
+  const VER = 2, VAK = 0.5, licht = (a, i) => Math.max(a[i * 4], a[i * 4 + 1], a[i * 4 + 2]);
+  for (const node of doc.getRoot().listNodes()) {
+    const info = manifest.groepen[node.getName()];
+    if (!node.getMesh() || info?.soort !== 'vc') continue;
+    for (const p of node.getMesh().listPrimitives()) {
+      const P = p.getAttribute('POSITION').getArray(), N = p.getAttribute('NORMAL').getArray(), C = p.getAttribute('COLOR_0'), Z = p.getAttribute('_ZON');
+      const kleur = C.getArray(), zon = Z?.getArray(), n = C.getCount(), vakken = new Map(), zwart = [];
+      if (C.getElementSize() !== 4) continue;
+      const vak = (x, y, z) => `${Math.floor(x / VAK)},${Math.floor(y / VAK)},${Math.floor(z / VAK)}`;
+      for (let i = 0; i < n; i++) {
+        if (!licht(kleur, i)) { zwart.push(i); continue; }
+        const s = vak(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]);
+        (vakken.get(s) ?? vakken.set(s, []).get(s)).push(i);
+      }
+      const nieuw = [], r = Math.ceil(VER / VAK) * VAK;
+      for (const i of zwart) {
+        const [x, y, z] = P.subarray(i * 3, i * 3 + 3), buur = [];
+        for (let a = -r; a <= r; a += VAK) for (let b = -r; b <= r; b += VAK) for (let c = -r; c <= r; c += VAK) {
+          for (const j of vakken.get(vak(x + a, y + b, z + c)) ?? []) {
+            const d = Math.hypot(P[j * 3] - x, P[j * 3 + 1] - y, P[j * 3 + 2] - z);
+            const kant = N[i * 3] * N[j * 3] + N[i * 3 + 1] * N[j * 3 + 1] + N[i * 3 + 2] * N[j * 3 + 2];
+            if (d < VER && kant > 0.5) buur.push([j, kant / (d + 0.1)]);
+          }
+        }
+        if (!buur.length) continue;
+        // hoekpunten die zelf half in het donker zitten tellen niet mee: alleen wat minstens half zo licht is als het gemiddelde
+        const gemiddeld = (lijst, waarde) => lijst.reduce((s, [j, w]) => s + w * waarde(j), 0) / lijst.reduce((s, [, w]) => s + w, 0);
+        const midden = gemiddeld(buur, (j) => licht(kleur, j)), goed = buur.filter(([j]) => licht(kleur, j) >= midden / 2);
+        nieuw.push([i, [0, 1, 2].map((k) => gemiddeld(goed, (j) => kleur[j * 4 + k])), zon && [0, 1, 2].map((k) => Math.sqrt(gemiddeld(goed, (j) => zon[j * 3 + k] ** 2)))]);
+      }
+      for (const [i, k, q] of nieuw) { kleur.set(k, i * 4); if (q && !Math.max(zon[i * 3], zon[i * 3 + 1], zon[i * 3 + 2])) zon.set(q, i * 3); }
+      C.setArray(kleur);
+      if (zon) Z.setArray(zon);
+      if (nieuw.length) console.log(`  ${node.getName()}: ${nieuw.length} van de ${zwart.length} hoekpunten zonder licht gevuld (${n} in totaal)`);
     }
   }
 }
@@ -268,9 +349,10 @@ function omvang(map) {
   return n;
 }
 
-kopieerWeb();
-beelden();
-if (!alleenWeb) {
+async function alles() {
+  kopieerWeb();
+  beelden();
+  if (alleenWeb) return;
   if (!existsSync(join(UIT, 'scene.json'))) throw new Error('Geen three/uit/scene.json: draai eerst bouw.py -- --three');
   const alleenPlanten = process.argv.includes('--alleen-planten');
   const alleenModellen = process.argv.includes('--alleen-modellen');
@@ -279,4 +361,8 @@ if (!alleenWeb) {
   await planten(UIT, SITE);
   if (!alleenModellen) texturen(alleenPlanten ? 'planten_' : '');
 }
-console.log(`site: ${(omvang(SITE) / 1e6).toFixed(1)} MB in ${SITE}`);
+// delen.mjs gebruikt letters en zwarteHoeken ook: dan niet meteen alles inpakken
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await alles();
+  console.log(`site: ${(omvang(SITE) / 1e6).toFixed(1)} MB in ${SITE}`);
+}
