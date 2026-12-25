@@ -76,6 +76,16 @@ vanaf_plein = ["zuilen.eerste_rij_m", "zuilen.responds_voor_m", "gaanderij.voor_
 voor_plein = ["windvang.zijschot_m"]
 vanaf_perron = ["zuilen.responds_achter_m", "gaanderij.achter_m", "loketten.diepte_m"]
 
+# ---------------------------------------------------------------- de eenvoudige kamers achter de ramen (interieur.toml, [kamers])
+# De plaatsen zijn afgelezen op 3203 en gaan mee met de gevel van hun gebouwdeel. De hoogten komen van 3208 en 3209, afgelezen met 59 en 118 px/m, en
+# gaan mee met de gevels. De vloer van de begane grond is die van de hal en blijft. Betrouwbaarheid C, zoals de kamers zelf.
+[kamers]
+diepte = "HUA 959-3203"
+diepte_hoekgebouw = "HUA 959-3203 hoekgebouwen"
+hoogte = "HUA 959-3209"
+# links van het eerste en rechts van het tweede getal staat een hoekgebouw
+vleugels_x_m = [-47.6, 44.3]
+
 # ---------------------------------------------------------------- algemeen: wat overal hetzelfde blijft
 [[regel]]
 deel = ["*"]

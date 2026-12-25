@@ -75,6 +75,7 @@ class Plan:
         # De middelste strook ligt onder het dwarsdak van het risaliet en loopt hoger op (F33161).
         self.midtop = self.z + self.data["peilen"]["gewelf_m"]
         op_gevelpeil(self.data["wandpijlers"], self.z, tabel["blad"]["HUA 959-3205"]["hoogte"])
+        schaal.kamers(self.data, tabel, self.z)
         zuil = self.data["zuilen"]
         midden = (self.a+self.b)/2
         self.assen = (midden-zuil["hart_x_m"]/2, midden+zuil["hart_x_m"]/2)
