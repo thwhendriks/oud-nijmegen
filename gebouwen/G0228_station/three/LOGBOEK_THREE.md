@@ -961,13 +961,26 @@ Rekent er tegelijk iets anders op de videokaart, zoals Blender, dan zakt dat ron
   kijker ook zo, dus het zit in de bouw. Voor de volgende bak.
 - **Het licht blijft vooraf berekend.** Onder de perronkap is het dus net zo donker als in de gewone kijker.
 
+### Vaste plekken
+
+Alleen de tien standpunten staan vast, in `volledig/lopen.js`, met dezelfde getallen als in `kijker.js`. Het meetrondje gebruikt die ook. Verander je
+er een, doe het dan op beide plekken. De deur waar je doorheen loopt, het begin van de hal, de kap en de klok komen uit de data.
+
+Nagerekend voor de nieuwe hoofdmaten (#195), waarbij de pleingevel een halve meter opschuift: alle standpunten blijven vrij. Het krapst wordt het in
+De hal, van 1,3 naar 0,8 m tot de dichtstbijzijnde muur.
+
 ### Zelf maken
 
 Na `pak.mjs`, met dezelfde `THREE_UIT` en `THREE_SITE`:
 
 ```
-node gereedschap/delen.mjs alles
+node gereedschap/delen.mjs alles     # alle data, naar delen/
+node gereedschap/delen.mjs site      # de pagina met die data erbij, in site/volledig/
 ```
 
-Dat zet de pagina met data in `site/volledig/`. De server moet delen van bestanden kunnen geven (HTTP Range); GitHub Pages kan dat. Achter het
+**Zet de tweede stap niet in een site die online gaat zolang Tim daar niet over heeft beslist:** `publiceer.sh` neemt alles mee wat in `site/`
+staat. De eerste stap duurt ongeveer anderhalve minuut, vraagt 3 GB werkgeheugen en tijdelijk 460 MB schijf; er blijft 231 MB over. De tweede
+kost op een Mac geen extra schijfruimte. Nagekeken: opnieuw gemaakt uit dezelfde bak is elk bestand byte voor byte gelijk.
+
+De server moet delen van bestanden kunnen geven (HTTP Range); GitHub Pages kan dat. Achter het
 adres kun je `#telefoon`, `#computer`, `#zuinig`, `#ruim`, `#kaal` of `#plek=De hal` zetten, met `&` ertussen.

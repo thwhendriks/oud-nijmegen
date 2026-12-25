@@ -1,10 +1,11 @@
 // Pakt het volledige model in delen in, voor de kijker met WebGPU (web/volledig/).
 //
-//   node delen.mjs alles             alles hieronder achter elkaar, na pak.mjs (samen ongeveer een minuut)
+//   node delen.mjs alles             maakt alle data, na pak.mjs: de drie stappen hieronder (samen ongeveer een minuut)
 //   node delen.mjs vorm buiten       rekent de blokjes en hun niveaus uit; ook voor "vorm binnen" (3 GB werkgeheugen)
 //   node delen.mjs pagina            verdeelt ze over pagina's en schrijft vorm_*.bin en blokjes.bin
 //   node delen.mjs texturen          bundelt de KTX2-texturen, de planten en de rondom-beelden, en schrijft inhoud.json
-//   node delen.mjs site              zet de pagina met alles wat hij nodig heeft in THREE_SITE/volledig
+//   node delen.mjs site              zet de pagina met die data in THREE_SITE/volledig. Los van "alles", want publiceer.sh zet
+//                                    alles wat in die map staat online
 //
 // In:  THREE_UIT (scene.json, *.glb met Draco) en THREE_SITE/data (KTX2, planten.bin van pak.mjs)
 // Uit: THREE_DELEN (standaard three/delen) en THREE_SITE/volledig
@@ -390,6 +391,8 @@ async function pagina() {
 }
 
 // ---------------------------------------------------------------- de pagina met alles erbij
+/** Op een Mac (APFS) kost een kopie met cp -c geen schijfruimte. Elders is het een gewone kopie. */
+function kloon(van, naar) { try { execFileSync('cp', ['-c', van, naar], { stdio: 'ignore' }); } catch { copyFileSync(van, naar); } }
 function site() {
   const web = join(THREE_MAP, 'web', 'volledig'), naar = join(SITE, 'volledig'), NM = join(HIER, 'node_modules'), v = Date.now().toString(36);
   rmSync(naar, { recursive: true, force: true });
@@ -397,7 +400,7 @@ function site() {
   // een nieuwe versie van de code moet niet uit de cache van de browser komen; de data heeft zijn eigen versie (inhoud.json)
   for (const f of readdirSync(web)) writeFileSync(join(naar, f), readFileSync(join(web, f), 'utf8').replace(/(from '\.\/\w+\.js|src="pagina\.js|'werker\.js)/g, `$1?v=${v}`));
   for (const f of ['three/examples/jsm/libs/basis/basis_transcoder.js', 'three/examples/jsm/libs/basis/basis_transcoder.wasm', 'meshoptimizer/meshopt_decoder.js']) copyFileSync(join(NM, f), join(naar, 'lib', f.split('/').pop()));
-  for (const f of readdirSync(DELEN)) if (f.endsWith('.bin') || f === 'inhoud.json') copyFileSync(join(DELEN, f), join(naar, 'data', f));
+  for (const f of readdirSync(DELEN)) if (f.endsWith('.bin') || f === 'inhoud.json') kloon(join(DELEN, f), join(naar, 'data', f));
   console.log(`site: ${naar}`);
 }
 
@@ -408,6 +411,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   else if (taak === 'texturen') await (await import('./delen_beeld.mjs')).default({ UIT, SITE, DELEN, BESTAND, leesPlanten });
   else if (taak === 'site') site();
   // elk in een eigen proces: het rekenen aan de buitenkant vraagt veel werkgeheugen
-  else if (taak === 'alles') for (const t of ['vorm binnen --opnieuw', 'vorm buiten --opnieuw', 'pagina', 'texturen', 'site']) execFileSync(process.execPath, ['--max-old-space-size=3000', fileURLToPath(import.meta.url), ...t.split(' ')], { stdio: 'inherit' });
+  else if (taak === 'alles') {
+    for (const t of ['vorm binnen --opnieuw', 'vorm buiten --opnieuw', 'pagina', 'texturen']) execFileSync(process.execPath, ['--max-old-space-size=3000', fileURLToPath(import.meta.url), ...t.split(' ')], { stdio: 'inherit' });
+    rmSync(TUSSEN, { recursive: true, force: true });   // net zo groot als het resultaat
+  }
   else console.log('gebruik: node delen.mjs alles | vorm buiten | vorm binnen | pagina | texturen | site');
 }
