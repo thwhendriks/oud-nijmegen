@@ -14,9 +14,10 @@ const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
 
 export async function vraagApparaat() {
-  if (!navigator.gpu) throw new Error('Deze browser heeft geen WebGPU.');
+  const geen = (tekst) => Object.assign(new Error(tekst), { webgpu: true });
+  if (!navigator.gpu) throw geen('Deze browser heeft geen WebGPU.');
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
-  if (!adapter) throw new Error('WebGPU staat uit of vindt geen videokaart.');
+  if (!adapter) throw geen('WebGPU staat uit of vindt geen videokaart.');
   const wil = ['texture-compression-astc', 'texture-compression-etc2', 'texture-compression-bc', 'timestamp-query', 'rg11b10ufloat-renderable'].filter((f) => adapter.features.has(f));
   const l = adapter.limits, grens = {};
   for (const [k, v] of Object.entries({ maxBufferSize: 512 * 2 ** 20, maxStorageBufferBindingSize: 512 * 2 ** 20 })) grens[k] = Math.min(v, l[k]);

@@ -1,6 +1,6 @@
 // De pagina rond de motor: laden, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
 import { Loper, Vloer, standpunten } from './lopen.js';
-import { Model, Stroom, Werkers, pakUit } from './model.js';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js';
 import { Motor, leesHdr, vraagApparaat } from './motor.js';
 import { Planten, leesPlanten } from './planten.js';
 import { Texturen } from './texturen.js';
@@ -19,12 +19,13 @@ const KEUZE = telefoon
 
 // Een telefoon sluit een pagina die te veel geheugen vraagt, en opent hem meteen opnieuw. Dan begint hij zuiniger. Daarvoor houdt de
 // pagina bij tot wanneer hij nog leefde; wie hem gewoon sluit, wist dat spoor. Vastgelopen is: binnen tien tellen terug, of twee
-// keer achter elkaar binnen veertig tellen verdwenen. In het paneel is het om te zetten.
-const onthoud = { lees(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, zet(k, v) { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch { /* mag hier niet */ } } };
+// keer achter elkaar binnen veertig tellen verdwenen. Dat geldt een dag; in het paneel is het om te zetten.
+const onthoud = { lees(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, zet(k, v) { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); return true; } catch { return false; } } };
+const zuinigVandaag = () => onthoud.zet('volledig-geheugen', Date.now() + 864e5), bewaard = () => onthoud.lees('volledig-geheugen');
 const spoor = telefoon ? onthoud.lees('volledig-spoor') : null, begonnen = Date.now(), vastgelopen = !!spoor && (begonnen - spoor.laatst < 10000 || spoor.keer >= 2);
-if (vastgelopen) onthoud.zet('volledig-geheugen', 'zuinig');
-const ZUINIG = !zoek.has('ruim') && (zoek.has('zuinig') || onthoud.lees('volledig-geheugen') === 'zuinig');
-if (ZUINIG) Object.assign(KEUZE, telefoon ? { punten: 0.95e6, paginas: 640, textuur: 60e6, grootsteTextuur: 1024, hoekenSchaduw: 1.2e6, plantenSoort: 'l' } : { punten: 2.2e6, paginas: 1300, textuur: 200e6, grootsteTextuur: 2048, plantenSoort: 'l', vooruit: false });
+if (vastgelopen) zuinigVandaag();
+const ZUINIG = !zoek.has('ruim') && (zoek.has('zuinig') || bewaard() === 'zuinig' || bewaard() > Date.now());
+if (ZUINIG) Object.assign(KEUZE, telefoon ? { punten: 0.95e6, paginas: 800, textuur: 60e6, hoekenSchaduw: 1.2e6, plantenSoort: 'l' } : { punten: 2.2e6, paginas: 1300, textuur: 200e6, grootsteTextuur: 2048, plantenSoort: 'l', vooruit: false });
 if (telefoon) {
   const leeft = () => onthoud.zet('volledig-spoor', document.hidden ? null : { laatst: Date.now(), keer: Date.now() - begonnen > 40000 ? 0 : vastgelopen ? 1 : (spoor?.keer || 0) + 1 });
   leeft(); setInterval(leeft, 2000);
@@ -33,20 +34,35 @@ if (telefoon) {
 }
 
 // ---------------------------------------------------------------- ophalen
+const pauze = (ms) => new Promise((ok) => setTimeout(ok, ms)), STIL = 40000;
 let opgehaald = 0, versie = '';            // van inhoud.json: komt achter de naam van elk bestand in data/
 const heel = new Map();                    // bestanden van een server die geen stukken geeft
 async function haal(url, van, tot, rustig) {
-  if (heel.has(url)) return (await heel.get(url)).slice(van, tot);
   for (let i = 1; ; i++) {
+    // valt de verbinding stil, dan geeft een telefoon uit zichzelf geen fout: komt er te lang niets binnen, dan opnieuw vragen
+    const stop = new AbortController();
+    let klok = 0;
+    const tik = () => { clearTimeout(klok); klok = setTimeout(() => stop.abort(), STIL); };
     try {
-      const r = await fetch(url.startsWith('data/') ? url + versie : url, { ...(van === undefined ? {} : { headers: { Range: `bytes=${van}-${tot - 1}` } }), ...(rustig ? { priority: 'low' } : {}), ...(url.endsWith('.json') ? { cache: 'no-cache' } : {}) });
+      if (heel.has(url)) return (await heel.get(url)).slice(van, tot);
+      tik();
+      const r = await fetch(url.startsWith('data/') ? url + versie : url, { signal: stop.signal, ...(van === undefined ? {} : { headers: { Range: `bytes=${van}-${tot - 1}` } }), ...(rustig ? { priority: 'low' } : {}), ...(url.endsWith('.json') ? { cache: 'no-cache' } : {}) });
       if (!r.ok) throw new Error(`${url}: ${r.status}`);
-      const lees = () => r.arrayBuffer().then((b) => { opgehaald += b.byteLength; return b; });
+      const lees = async () => {
+        const stukken = [], lezer = r.body.getReader();
+        let n = 0, p = 0;
+        for (let s; !(s = await lezer.read()).done; ) { tik(); stukken.push(s.value); n += s.value.length; }
+        clearTimeout(klok);
+        opgehaald += n;
+        const b = new Uint8Array(n);
+        for (const s of stukken) { b.set(s, p); p += s.length; }
+        return b.buffer;
+      };
       if (van === undefined || r.status === 206) return await lees();
       // het hele bestand in plaats van een stuk: dat komt één keer binnen, en elk ander verzoek neemt daar zijn deel van
-      if (heel.has(url)) r.body?.cancel(); else heel.set(url, lees().catch((e) => { heel.delete(url); throw e; }));
+      if (heel.has(url)) { clearTimeout(klok); r.body.cancel(); } else heel.set(url, lees().catch((e) => { heel.delete(url); throw e; }));
       return (await heel.get(url)).slice(van, tot);
-    } catch (e) { if (i >= 4) throw e; await new Promise((ok) => setTimeout(ok, 500 * i * i)); }
+    } catch (e) { clearTimeout(klok); if (i >= 4) throw e; await pauze(500 * i * i); }
   }
 }
 
@@ -147,7 +163,8 @@ function texturenNodig() {
     if (!motor.keus.telB[g]) return;
     const t = s.m?.tegel, l = inhoud.dicht[s.naam] || 0;
     if (s.kleur && t) for (const n of [s.kleur, s.nr]) { const x = texturen.t.get(n); if (x) vraag(n, t.coord === 'lm' ? l * x.b : x.b / t.maat_m[0], d, telt); }
-    if (s.lm) for (const n of [s.lm, s.lmZon]) { const x = texturen.t.get(n); if (x) vraag(n, l * x.b, d, telt); }
+    // licht telt zwaarder: op een kleine maat loopt het licht van het ene vlak door in het andere
+    if (s.lm) for (const n of [s.lm, s.lmZon]) { const x = texturen.t.get(n); if (x) vraag(n, l * x.b, d, telt * 4); }
     if (s.glas && s.kleur) nodig.set(s.kleur, [0, 0.1]);
   });
   nodig.set('hemel.png', [0, 10]);
@@ -169,7 +186,7 @@ function regel(nu) {
   if (laat || g > 15.5) {
     if (!R.voor) { R.voor = S.schaal; R.voorTijd = f; }
     if (S.schaal > KEUZE.laagst * 1.01) { S.schaal *= g > 13 ? klem(Math.sqrt(12.5 / g), 0.8, 0.95) : 0.92; R.plafond = S.schaal; R.plafondTot = nu + 8000; }
-    else if (laat && R.voor > KEUZE.laagst * 1.15 && f > R.voorTijd * 0.92) { R.raster = f; S.schaal = R.voor; R.voor = 0; R.plafondTot = 0; }
+    else if (laat && ((R.voor > KEUZE.laagst * 1.15 && f > R.voorTijd * 0.92) || (g && g < 12) || R.grover >= 2.5)) { R.raster = f; S.schaal = R.voor; R.voor = 0; R.plafondTot = 0; }
     else if (laat) R.grover = Math.min(2.5, R.grover * 1.15);
   } else {
     R.voor = 0;
@@ -184,14 +201,14 @@ function regel(nu) {
 let rondje = null;
 async function meetRondje() {
   if (rondje) return;
-  const wacht = (ms) => new Promise((ok) => setTimeout(ok, ms)), knop = $('rondje'), bij = Object.fromEntries(punten.map((p) => [p.naam, p]));
+  const knop = $('rondje'), bij = Object.fromEntries(punten.map((p) => [p.naam, p]));
   rondje = { t: [], gpu: [], maat: [], drie: 0 };
   knop.disabled = true; knop.textContent = 'bezig…'; $('m-rondje').textContent = '';
   for (const stuk of [['Van boven', 'Plein', 'Onder de luifel', 'De hal', 'Loketten', 'Voorwand'], ['Naar de tunnel', 'Onder de kap', 'Perron']]) {
     loper.zet(bij[stuk[0]]); belicht(0, true); onrustig(12);
-    await wacht(1500);
+    await pauze(1500);
     rondje.aan = true;
-    for (const n of stuk.slice(1)) { kiesPunt(bij[n]); loper.ga(bij[n]); while (loper.vlucht) await wacht(60); }
+    for (const n of stuk.slice(1)) { kiesPunt(bij[n]); loper.ga(bij[n]); while (loper.vlucht) await pauze(60); }
     rondje.aan = false;
   }
   const { t, gpu, maat, drie } = rondje, r = [...t].sort((x, y) => x - y), gem = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
@@ -208,6 +225,7 @@ function lus(nu) {
   const dt = Math.min(0.1, (nu - vorige) / 1000), ms = nu - vorige;
   vorige = nu;
   if (!klaar || document.hidden) return;
+  if (maatNieuw) { maatNieuw = false; maatAan(); }
   const beweegt = loper.stap(dt), went = belicht(dt), klok = stapKlok(dt, nu);
   if (Math.abs(S.betr - S.betrDoel) > 1e-3) { S.betr += (S.betrDoel - S.betr) * (1 - Math.exp(-dt * 10)); onrustig(4); } else S.betr = S.betrDoel;
   const nieuw = stroom.leeg(KEUZE.perBeeld);
@@ -217,7 +235,7 @@ function lus(nu) {
   if (went || klok) onrustig(3);
   if (S.rust) {
     meet.t.length = 0;
-    if (nu - nodigLaatst > 160) { nodigLaatst = nu; stroom.vraag(stroom.drempel, true); }
+    if (nu - nodigLaatst > 160) { nodigLaatst = nu; stroom.vraag(stroom.drempel, true); texturenNodig(); }
     if (nu - meet.laatst > 500) { meet.laatst = nu; toonMeting(); }
     return;
   }
@@ -244,9 +262,10 @@ function lus(nu) {
     nodigLaatst = nu;
     model.weeg(motor.vp); stroom.vraag(drempel, stil); texturenNodig();
   }
-  // Blijft er iets te wensen over (het geheugen is vol), dan is wat er staat het beste wat gaat.
-  const komtNog = stroom.tekort > 0 && (stroom.onderweg > 0 || stroom.binnen.length > 0);
-  S.rust = stil && !druk && aan && S.gewicht > 150 && !komtNog && !texturen.onderweg && motor.kaskades.every((c) => c.vers || !licht.zonDeel);
+  // Blijft er iets te wensen over (het geheugen is vol), dan is wat er staat het beste wat gaat. Komt er een tijd niets binnen, dan
+  // hoeft er ook niet getekend te worden: wat later komt maakt hem weer wakker.
+  const komtNog = texturen.onderweg > 0 || (stroom.tekort > 0 && (stroom.onderweg > 0 || stroom.binnen.length > 0));
+  S.rust = stil && !druk && aan && S.gewicht > (komtNog ? 400 : 150) && motor.kaskades.every((c) => c.vers || !licht.zonDeel);
   if (nu - meet.laatst > 500) { meet.laatst = nu; toonMeting(); }
 }
 
@@ -260,7 +279,7 @@ function toonMeting() {
   if (!klaar) return;
   const s = stand();
   const komt = s.tekort > 10 && stroom.onderweg ? ' · wordt nog scherper' : '', spaar = ZUINIG ? ' · zuinig' : '';
-  $('m-kort').textContent = S.rust ? `stil: beeld af · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`;
+  $('m-kort').textContent = S.rust ? `stil${komt ? '' : ': beeld af'} · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`;
   if (!$('meer').open) return;
   const zet = (id, t) => { $(id).textContent = t; };
   zet('m-fps', S.rust ? 'stil: er hoeft niets getekend te worden' : `${getal(s.fps)} per seconde`);
@@ -272,6 +291,7 @@ function toonMeting() {
   zet('m-mb', mb(s.opgehaald));
 }
 
+let maatNieuw = false;
 function maatAan() {
   const b = toneel.clientWidth, h = toneel.clientHeight, dpr = Math.min(devicePixelRatio || 1, 3), k = Math.min(dpr, Math.sqrt(KEUZE.punten / Math.max(1, b * h)));
   if (!motor || !b || !h) return;
@@ -305,9 +325,11 @@ function bediening() {
   $('geheugen').value = ZUINIG ? 'zuinig' : 'ruim';
   $('geheugen').addEventListener('change', (e) => { onthoud.zet('volledig-geheugen', e.target.value); onthoud.zet('volledig-spoor', null); for (const k of ['ruim', 'zuinig']) zoek.delete(k); location.hash = String(zoek); location.reload(); });
   $('stapelen').addEventListener('change', (e) => { S.stapelen = e.target.checked; onrustig(4); S.stil = 0; });
-  new ResizeObserver(maatAan).observe(toneel);
-  // terug van een ander tabblad kan het beeld leeg zijn: teken het opnieuw, ook als het af was
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) onrustig(4); });
+  // pas in de lus, vlak voor het tekenen: een andere maat maakt het doek leeg
+  new ResizeObserver(() => { maatNieuw = true; }).observe(toneel);
+  // Terug van een ander tabblad of een andere app: teken alles opnieuw, ook als het beeld af was. Een iPhone laat werk vallen dat
+  // vanuit de achtergrond naar de videokaart gaat.
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !klaar) return; motor.lijstNieuw = true; for (const c of motor.kaskades) c.vers = false; onrustig(20); });
 }
 function kiesPunt(p) { for (const q of punten) q.knop?.setAttribute('aria-pressed', String(q === p)); }
 
@@ -315,13 +337,15 @@ function kiesPunt(p) { for (const q of punten) q.knop?.setAttribute('aria-presse
 const deel = { klaar: 0, stap(van, tot, f) { this.klaar = Math.max(this.klaar, van + (tot - van) * f); $('ladenbalk').style.width = `${Math.round(this.klaar * 100)}%`; } };
 const tijden = [], stip = (naam) => tijden.push([naam, Math.round(performance.now() - t0)]);
 async function start() {
+  await zichtbaar();
   const apparaat = await vraagApparaat();
   stip('apparaat');
   apparaat.device.lost.then((i) => {
-    // een telefoon neemt de videokaart soms af als de pagina op de achtergrond staat: dan opnieuw laden, hoogstens eens per minuut
-    let laatst = 0;
-    try { laatst = +sessionStorage.getItem('opnieuw') || 0; sessionStorage.setItem('opnieuw', String(Date.now())); } catch { laatst = Date.now(); }
-    if (Date.now() - laatst > 60000) location.reload(); else fout(new Error(`De videokaart gaf het op (${i.message || i.reason}).`));
+    // Een telefoon neemt de videokaart soms af als de pagina op de achtergrond staat: dan opnieuw laden. Gebeurt het binnen een
+    // minuut nog eens, dan met minder geheugen, en daarna houdt het op.
+    let laatst = Date.now();
+    try { laatst = +sessionStorage.getItem('opnieuw') || 0; sessionStorage.setItem('opnieuw', String(Date.now())); } catch { /* dan liever niet blijven herladen */ }
+    if (Date.now() - laatst > 60000 || (telefoon && !ZUINIG && !zoek.has('ruim') && zuinigVandaag())) location.reload(); else fout(new Error(`De videokaart gaf het op (${i.message || i.reason}).`));
   });
   motor = new Motor(apparaat, canvas, KEUZE);
   motor.bijGpuTijd = (g) => { meet.gpuRij.push(g); if (meet.gpuRij.length > 30) meet.gpuRij.shift(); };
@@ -338,6 +362,7 @@ async function start() {
   // Programma's bouwen, de grove vorm en de kleine texturen: alles tegelijk.
   // De zon staat door de open deuren ook in het spiegelbeeld van de hal, duizenden keren zo fel als de rest: aftoppen.
   const [b, i, p] = hdr.map(leesHdr), koppel = () => { motor.gebouwd = true; motor.stof.forEach((_, g) => motor.koppel(g, texturen)); if (texturen.zicht('hemel.png')) motor.zetLucht(texturen.zicht('hemel.png')); stip('programma\'s'); };
+  await zichtbaar();
   const bouw = Promise.all([motor.zetModel(model, inhoud, plekken, (f) => deel.stap(0.2, 0.9, f)), motor.maakKubussen({ buiten: b, binnen: { ...i, plafond: 1 }, plein: p })]);
   stroom = new Stroom({ model, plekken, haal, werkers, zet: (...a) => motor.zetPagina(...a), tegelijk: telefoon ? 10 : 16, alles: !!KEUZE.vooruit && plekken >= model.paginas.length });
   texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (naam) => { if (!motor.gebouwd) return; if (naam === 'hemel.png') motor.zetLucht(texturen.zicht(naam)); for (const g of texturen.gebruikers.get(naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(naam)) motor.planten.koppel(texturen); onrustig(6); } });
@@ -355,14 +380,16 @@ async function start() {
   $('m-tijd').textContent = `eerste beeld na ${getal((performance.now() - t0) / 1000, 1)} s`;
   $('m-kaart').textContent = `${motor.kaart || 'onbekend'} · stand ${KEUZE.naam}${ZUINIG ? ', zuinig met geheugen' : ''}`;
   setTimeout(() => { $('wenk').hidden = true; }, 9000);
-  if (zoek.get('planten') !== 'uit') await ladePlanten().catch((e) => console.error('planten:', e));
+  if (zoek.get('planten') === 'uit') return;
+  for (let i = 1; !motor.planten && i < 8; i++) await ladePlanten().catch((e) => { console.warn('planten:', e.message); return pauze(15000 * i); });
 }
 // Bomen, struiken en gras komen als het gebouw er in het klein en in het groot staat: ze zijn samen 35 MB.
 async function ladePlanten() {
-  for (let i = 0; i < 80 && (i < 4 || stroom.tekort > 40); i++) await new Promise((ok) => setTimeout(ok, 250));
+  for (let i = 0; i < 80 && (i < 4 || stroom.tekort > 40); i++) await pauze(250);
   const stukken = await Promise.all([...inhoud.planten[KEUZE.plantenSoort].map(([n]) => haal(`data/${n}`, undefined, undefined, true)), haal('data/gras.bin').then(pakUit)]), gras = stukken.pop();
   const heel = new Uint8Array(stukken.reduce((s, b) => s + b.byteLength, 0));
   stukken.reduce((p, b) => { heel.set(new Uint8Array(b), p); return p + b.byteLength; }, 0);
+  await zichtbaar();
   const p = new Planten(motor, inhoud, leesPlanten(heel.buffer), gras, KEUZE.planten);
   await p.maak();
   p.koppel(texturen);
@@ -373,8 +400,9 @@ async function ladePlanten() {
 }
 function fout(e) {
   console.error(e);
-  toneel.classList.remove('klaar'); toneel.classList.add('mis');
-  $('ladentekst').textContent = e.message;
+  klaar = false;
+  toneel.classList.remove('klaar'); toneel.classList.add('mis', ...(e.webgpu ? ['geen'] : []));
+  $('ladentekst').textContent = e.webgpu ? e.message : `Dat lukte niet: ${e.message}`;
 }
 window.__station = { get motor() { return motor; }, get model() { return model; }, get stroom() { return stroom; }, get texturen() { return texturen; }, get loper() { return loper; }, get inhoud() { return inhoud; }, get klaar() { return klaar; }, S, R, KEUZE, meet, tijden, stand, zetWeer, onrustig, meetRondje, ga: (n) => { loper.zet(punten.find((p) => p.naam === n)); belicht(0, true); onrustig(12); S.gewicht = 0; } };
 start().catch(fout);

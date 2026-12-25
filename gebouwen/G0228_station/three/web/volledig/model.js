@@ -7,7 +7,18 @@
 import { vlakkenVan } from './wiskunde.js';
 
 const SOORT = { Float32Array, Uint32Array, Int32Array, Int16Array, Uint16Array, Uint8Array };
+/** Wacht tot de pagina in beeld is. Een iPhone laat werk vallen dat vanuit de achtergrond naar de videokaart gaat, zonder dat te melden. */
+export const zichtbaar = () => (document.hidden ? new Promise((ok) => { document.addEventListener('visibilitychange', () => ok(zichtbaar()), { once: true }); }) : Promise.resolve());
 export async function pakUit(data) { return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); }
+
+/** Staat de doos op plek o van d (midden en halve maat) helemaal buiten een van de vlakken v? */
+function buitenBeeld(v, nv, d, o) {
+  for (let q = 0; q < nv; q += 4) {
+    const a = v[q], b = v[q + 1], c = v[q + 2], reik = (a < 0 ? -a : a) * d[o + 3] + (b < 0 ? -b : b) * d[o + 4] + (c < 0 ? -c : c) * d[o + 5];
+    if (a * d[o] + b * d[o + 1] + c * d[o + 2] + v[q + 3] < -reik) return true;
+  }
+  return false;
+}
 
 export class Model {
   constructor(inhoud, buf) {
@@ -65,12 +76,14 @@ export class Model {
     const { G, dag, goed, open, px, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig } = this, nG = this.groepen.length;
     const telB = (uit.telB ||= new Uint32Array(nG)), telH = (uit.telH ||= new Uint32Array(nG)), dichtst = (uit.dichtst ||= new Float32Array(nG));
     const v = vlakkenVan(z.vp, !!z.fout), nv = v.length, [X, Y, Z] = z.oog || [0, 0, 0];
-    if (z.fout) for (let g = 1; g < G; g++) goed[g] = dag[g * 5 + 4] <= z.fout || !open[g] ? 1 : 0;
+    if (z.fout) for (let g = 1; g < G; g++) goed[g] = dag[g * 7 + 6] <= z.fout || !open[g] ? 1 : 0;
     else {
       const kB = z.perRad / z.grover[0], kH = z.perRad / z.grover[1];
-      for (let g = 1, o = 5; g < G; g++, o += 5) {
-        const dx = dag[o] - X, dy = dag[o + 1] - Y, dz = dag[o + 2] - Z, d = Math.sqrt(dx * dx + dy * dy + dz * dz) - dag[o + 3];
-        const p = (dag[o + 4] * (zoneG[g] ? kH : kB)) / (d > 0.25 ? d : 0.25);
+      for (let g = 1, o = 7; g < G; g++, o += 7) {
+        // de afstand tot de doos: het midden (3), de halve maat (3) en de fout
+        let dx = Math.abs(dag[o] - X) - dag[o + 3], dy = Math.abs(dag[o + 1] - Y) - dag[o + 4], dz = Math.abs(dag[o + 2] - Z) - dag[o + 5];
+        if (dx < 0) dx = 0; if (dy < 0) dy = 0; if (dz < 0) dz = 0;
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz), p = (dag[o + 6] * (zoneG[g] ? kH : kB)) / (d > 0.25 ? d : 0.25);
         px[g] = p;
         goed[g] = p <= z.drempel || !open[g] ? 1 : 0;
       }
@@ -92,11 +105,8 @@ export class Model {
     };
     const { wortels, eenB, eenN } = this;
     for (let i = 0; i < wortels.length; i++) neem(wortels[i]);
-    for (let g = 1, o = 5; g < G; g++, o += 5) {
-      if (goed[g]) continue;
-      let buiten = false;
-      for (let q = 0; q < nv && !buiten; q += 4) buiten = v[q] * dag[o] + v[q + 1] * dag[o + 1] + v[q + 2] * dag[o + 2] + v[q + 3] < -dag[o + 3];
-      if (buiten) continue;
+    for (let g = 1; g < G; g++) {
+      if (goed[g] || buitenBeeld(v, nv, dag, g * 7)) continue;
       for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i);
     }
     // op volgorde van materiaal: per materiaal een aaneengesloten stuk van de hoekenlijst
@@ -126,11 +136,11 @@ export class Model {
   weeg(vp) {
     const { G, dag, px, eenP, eenN, belang } = this, v = vlakkenVan(vp);
     belang.fill(0);
-    for (let g = 1, o = 5; g < G; g++, o += 5) {
+    for (let g = 1; g < G; g++) {
       if (!eenN[g]) continue;
       let p = px[g];
       if (p <= belang[eenP[g]]) continue;
-      for (let q = 0; q < 16; q += 4) if (v[q] * dag[o] + v[q + 1] * dag[o + 1] + v[q + 2] * dag[o + 2] + v[q + 3] < -dag[o + 3]) { p *= 0.1; break; }
+      if (buitenBeeld(v, 16, dag, g * 7)) p *= 0.1;
       if (p > belang[eenP[g]]) belang[eenP[g]] = p;
     }
     return belang;
@@ -164,7 +174,7 @@ export class Stroom {
       if (l && l.klasse === q[5] && l.bestand === q[0] && l.tot - l.van + q[2] < 1e6) { l.tot = q[1] + q[2]; l.p.push(p); } else rij.push({ klasse: q[5], bestand: q[0], van: q[1], tot: q[1] + q[2], p: [p] });
     }
     let klaar = 0;
-    await Promise.all(rij.map(async (r) => { await this.neemOp(r); klaar += r.p.length; this.leeg(Infinity); voortgang?.(klaar / this.vast); }));
+    await Promise.all(rij.map(async (r) => { await this.neemOp(r); await zichtbaar(); klaar += r.p.length; this.leeg(Infinity); voortgang?.(klaar / this.vast); }));
   }
 
   async neemOp({ bestand, van, tot, p, rustig }) {
@@ -179,7 +189,11 @@ export class Stroom {
         const r = await this.werkers.doe({ taak: 'pagina', data: stuk, tel: q.slice(6, 10), lengte: q.slice(10, 14), nd: nd.slice(q[3], q[3] + q[4]) }, [stuk]);
         this.binnen.push([i, r.uit]);
       }));
-    } catch (e) { console.warn('pagina:', e.message || e); for (const i of p) this.bezig[i] = 0; } finally { this.onderweg--; }
+    } catch (e) {
+      console.warn('pagina:', e.message || e);
+      for (const i of p) this.bezig[i] = 0;
+      if (p[0] < this.vast) throw e;                       // zonder de grove vorm kan er niets getekend worden
+    } finally { this.onderweg--; }
   }
 
   /** Zet wat er uitgepakt klaarligt op de videokaart, hoogstens zoveel per beeld. Geeft terug: 0 niets, 1 alleen vooruit geladen, 2 iets wat nu in beeld hoort. */
@@ -196,7 +210,7 @@ export class Stroom {
         let laagst = -1, w = model.belang[i] / 1.2;
         for (let q = this.vast; q < this.plek.length; q++) if (this.plek[q] >= 0 && model.belang[q] < w) { w = model.belang[q]; laagst = q; }
         if (laagst < 0) continue;
-        s = this.plek[laagst]; this.plek[laagst] = -1; model.aanwezig[laagst] = 0; this.gewisseld++;
+        s = this.plek[laagst]; this.plek[laagst] = -1; model.aanwezig[laagst] = 0; this.gewisseld++; soort = 2;      // misschien stond hij nog in beeld
       }
       this.plek[i] = s;
       this.zet(i, s, data);

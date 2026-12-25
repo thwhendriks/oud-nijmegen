@@ -1,5 +1,7 @@
 // De texturen: eerst van alles een kleine maat (7 MB samen), daarna alleen wat je van dichtbij ziet in de volle maat.
-// Een vast budget houdt het geheugen van een telefoon in de hand: is dat vol, dan gaat eerst terug wat ver weg is.
+// Een vast budget houdt het geheugen van een telefoon in de hand: is dat vol, dan gaat eerst terug wat het minst telt voor zijn omvang.
+import { zichtbaar } from './model.js';
+
 export class Texturen {
   constructor({ motor, inhoud, haal, werkers, budget, grootst = 0, bijNieuw }) {
     Object.assign(this, { motor, haal, werkers, budget, bijNieuw });
@@ -26,7 +28,7 @@ export class Texturen {
       this.opgehaald += s.tot - s.van;
       await Promise.all(s.t.map(async (t) => {
         t.klein = b.slice(t.plekB - s.van, t.plekB - s.van + t.eind);
-        try { const r = await this.werkers.doe({ taak: 'textuur', stukken: [[0, t.klein]], bytes: t.bytes, van: t.k0, tot: this.aantal(t), soort: this.soort }); this.zet(t, t.k0, r); } catch (e) { console.warn('textuur:', t.naam, e.message); }
+        try { const r = await this.werkers.doe({ taak: 'textuur', stukken: [[0, t.klein]], bytes: t.bytes, van: t.k0, tot: this.aantal(t), soort: this.soort }); await zichtbaar(); this.zet(t, t.k0, r); } catch (e) { console.warn('textuur:', t.naam, e.message); }
         klaar++; voortgang?.(klaar / alle.length);
       }));
     }));
@@ -59,7 +61,11 @@ export class Texturen {
     this.som += t.groot;
     this.bijNieuw?.(t.naam);
   }
-  omvang(t, k0) { let s = 0; for (let k = k0; k < t.aantalMaten; k++) s += Math.ceil(Math.max(1, t.b >> k) / t.blok) * Math.ceil(Math.max(1, t.h >> k) / t.blok) * t.per; return s; }
+  /** Bytes op de videokaart vanaf maat k0. */
+  omvang(t, k0) {
+    if (!t.omvang) { t.omvang = [0]; for (let k = t.aantalMaten - 1; k >= 0; k--) t.omvang.unshift(t.omvang[0] + Math.ceil(Math.max(1, t.b >> k) / t.blok) * Math.ceil(Math.max(1, t.h >> k) / t.blok) * t.per); }
+    return t.omvang[k0];
+  }
 
   /** Welke maat is er nu nodig? nodig: Map van naam naar [maat (0 = vol), belang]. Haalt op wat ontbreekt en ruimt op wat te veel is. */
   stap(nodig, tegelijk = 4) {
@@ -68,13 +74,24 @@ export class Texturen {
     let som = 0;
     for (const t of er) {
       const n = nodig.get(t.naam);
-      t.wil = n ? Math.max(t.ruim, Math.min(t.k0, n[0])) : t.k0; t.belang = n ? n[1] : 0;
+      t.wil = n ? Math.max(t.ruim, Math.min(t.k0, n[0])) : t.k0; t.belang = n ? n[1] : 0; t.af = 0;
       som += this.omvang(t, t.wil);
     }
-    // past het samen niet, dan gaat er een maat af van wat het minst telt, en zo nodig nog een
-    if (som > this.budget) er.sort((a, b) => a.belang - b.belang);
-    for (let ronde = 0; som > this.budget && ronde < 8; ronde++) for (const t of er) if (som > this.budget && t.wil < t.k0) som -= this.omvang(t, t.wil) - this.omvang(t, ++t.wil);
-    for (const t of er) if (t.wil < t.nu) { this.tekort++; if (!t.bezig) wil.push(t); }
+    // Past het samen niet, dan gaat er telkens een maat af van wat het minst telt voor zijn omvang. Elke maat minder is twee keer zo
+    // wazig, en telt dus dubbel. Wat er al staat blijft iets eerder staan: dat scheelt heen en weer halen.
+    const kan = som > this.budget ? er.filter((t) => t.wil < t.k0) : [];
+    while (som > this.budget) {
+      let wie = null, laagst = Infinity;
+      for (const t of kan) {
+        if (t.wil >= t.k0) continue;
+        const w = (t.belang * 2 ** t.af * (t.nu <= t.wil ? 1.3 : 1)) / (this.omvang(t, t.wil) - this.omvang(t, t.wil + 1));
+        if (w < laagst) { laagst = w; wie = t; }
+      }
+      if (!wie) break;
+      som -= this.omvang(wie, wie.wil) - this.omvang(wie, ++wie.wil); wie.af++;
+    }
+    const nu = performance.now();
+    for (const t of er) if (t.wil < t.nu) { this.tekort++; if (!t.bezig && !(t.later > nu)) wil.push(t); }
     wil.sort((a, b) => b.belang * (b.nu - b.wil) - a.belang * (a.nu - a.wil));
     for (const t of wil) {
       if (this.onderweg >= tegelijk) break;
@@ -102,7 +119,9 @@ export class Texturen {
       const d = await this.haal(`data/beeld_${t.bestand}.bin`, t.plek + van, t.plek + tot);
       this.opgehaald += tot - van;
       const r = await this.werkers.doe({ taak: 'textuur', stukken: [[0, t.klein], [van, d]], bytes: t.bytes, van: k, tot: eind, soort: this.soort }, [d]);
+      await zichtbaar();
       this.zet(t, k, r);
-    } catch (e) { console.warn('textuur:', t.naam, e.message); t.ruim = t.nu; } finally { t.bezig = false; t.beloofd = 0; this.onderweg--; }
+      t.mis = 0;
+    } catch (e) { console.warn('textuur:', t.naam, e.message); t.mis = (t.mis || 0) + 1; t.later = performance.now() + 5000 * t.mis; } finally { t.bezig = false; t.beloofd = 0; this.onderweg--; }
   }
 }

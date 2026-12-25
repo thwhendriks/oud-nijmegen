@@ -24,7 +24,7 @@
   .laden .balk i { display: block; height: 100%; width: 0; background: var(--inkt); transition: width 200ms ease; }
   .klaar .laden { opacity: 0; pointer-events: none; }
   .laden .anders { display: none; letter-spacing: 0; text-transform: none; font-size: .95rem; }
-  .mis .laden .balk { display: none; } .mis .laden .anders { display: block; }
+  .mis .laden .balk { display: none; } .mis.geen .laden .webgpu, .mis:not(.geen) .laden .later { display: block; }
   .punten { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 6px; padding: var(--t) var(--r) 10px var(--l); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
   .punten::-webkit-scrollbar { display: none; }
   .punt { position: relative; flex: none; min-height: 38px; padding: 0 12px; border: 1px solid transparent; background: rgba(214, 213, 208, .9); font-size: .7rem; letter-spacing: .13em; text-transform: uppercase; transition: transform 140ms ease; }
@@ -67,7 +67,7 @@
 <body>
 <main class="toneel" id="toneel">
   <canvas id="beeld" tabindex="0" aria-label="Driedimensionaal beeld van het station. Pijltjes of WASD om te lopen."></canvas>
-  <div class="laden" role="status"><span id="ladentekst">Laden</span><span class="balk"><i id="ladenbalk"></i></span><span class="anders">Deze proef heeft WebGPU nodig: Safari op iOS 26 of nieuwer, of een recente Chrome of Edge. <a href="../">De gewone kijker</a> werkt overal.</span></div>
+  <div class="laden" role="status"><span id="ladentekst">Laden</span><span class="balk"><i id="ladenbalk"></i></span><span class="anders webgpu">Deze proef heeft WebGPU nodig: Safari op iOS 26 of nieuwer, of een recente Chrome of Edge. <a href="../">De gewone kijker</a> werkt overal.</span><span class="anders later">Laad de pagina opnieuw. Lukt het dan nog niet, bekijk dan <a href="../">de gewone kijker</a>.</span></div>
   <div class="doel" id="doel" aria-hidden="true"></div>
   <p class="wenk" id="wenk">Sleep om te kijken, tik om te lopen</p>
   <nav class="punten" id="punten" aria-label="Standpunten"></nav>

@@ -831,8 +831,8 @@ ook hier toegepast.
 
 **Een beeld** (`motor.js`, `shaders.js`; geen three.js):
 
-1. De processor kiest de blokjes: wat in beeld is, en zo fijn dat de afwijking onder ongeveer 1 beeldpunt blijft. De videokaart maakt daar zelf
-   de lijst met hoekpunten van.
+1. De processor kiest de blokjes: wat in beeld is, en zo fijn dat de afwijking onder ongeveer 1 beeldpunt blijft. Hoe dichtbij iets is, volgt
+   uit een doos om elke groep blokjes. De videokaart maakt van de keuze zelf de lijst met hoekpunten.
 2. Drie schaduwkaarten blijven staan. Alleen als je ver genoeg loopt wordt er een vernieuwd, hoogstens één per beeld.
 3. Het beeld wordt kleiner getekend dan het scherm (50 tot 100 procent per as), elke keer een fractie verschoven.
 4. De laatste beelden worden samengevoegd tot één scherp beeld op ware grootte. Sta je stil, dan stapelt hij door tot het beeld af is. Daarna
@@ -840,8 +840,31 @@ ook hier toegepast.
 5. Een regelaar maakt het beeld kleiner zodra beelden te laat komen, en weer groter als er ruimte is.
 
 **Geheugen.** De telefoon heeft plek voor 1.000 pagina's (131 MB) en 110 MB aan texturen, geen enkele groter dan 2048. Is het vol, dan gaat
-eerst weg wat het minst telt. Wat aan de andere kant van de gevel staat mag 2,5 tot 3 keer zo grof, want dat zie je alleen door een deur of
-een raam. Zonder die regel ging in de hal meer dan de helft van het textuurgeheugen naar materialen achter de muur.
+eerst weg wat het minst telt voor de ruimte die het inneemt. Lichtkaarten tellen vier keer zo zwaar als materialen: op een kleine maat loopt
+het licht van het ene vlak door in het andere, en dan staan er witte randen onder de deuren. Wat aan de andere kant van de gevel staat mag 2,5
+tot 3 keer zo grof, want dat zie je alleen door een deur of een raam. Zonder die regel ging in de hal meer dan de helft van het
+textuurgeheugen naar materialen achter de muur.
+
+**Noodstand.** Sluit de telefoon de pagina omdat het geheugen op is, dan begint de kijker de volgende keer met 800 pagina's, 60 MB aan
+texturen en een iets kleiner beeld. Dat geldt een dag; in het paneel is het om te zetten (Geheugen: ruim of zuinig). Raakt de telefoon de
+videokaart twee keer binnen een minuut kwijt, dan gebeurt hetzelfde.
+
+**Een haperende verbinding.** Komt er 40 seconden niets binnen, dan vraagt de kijker het stuk opnieuw. Mislukt er iets, dan komt het later
+alsnog. Alleen zonder de grove vorm (3,8 MB) begint hij niet, en dan staat er wat je kunt doen.
+
+**Op de achtergrond.** Een iPhone laat werk vallen dat vanuit de achtergrond naar de videokaart gaat, zonder dat te melden. Alles wat daarheen
+moet, wacht daarom tot de pagina weer in beeld is, en dan wordt het beeld helemaal opnieuw getekend.
+
+**Dozen in plaats van bollen.** Eerst zat er om elke groep blokjes een bol, zoals dat meestal gaat. Om een lange gevel is een bol veel te ruim:
+je staat er al gauw in, en dan moet alles op zijn fijnst. Met een doos zijn er 10 tot 20 procent minder pagina's nodig, en als het geheugen vol
+is klopt de keuze beter. De grootste afwijking, in beeldpunten van een beeld van 1.688 hoog:
+
+| | Met bollen | Met dozen |
+|---|---|---|
+| Telefoon (1.000 pagina's), de tien standpunten | 7,4 | 1,4 |
+| Telefoon, ergste van 160 willekeurige plekken | 7,2 | 1,3 |
+| Noodstand (800 pagina's), de tien standpunten | 79 | 4,7 |
+| Noodstand, ergste van 160 willekeurige plekken | 89 | 4,5 |
 
 ### Van bikenyc
 
@@ -895,23 +918,28 @@ Rekent er tegelijk iets anders op de videokaart, zoals Blender, dan zakt dat ron
 ### Getoetst
 
 - Uitpakken teruggerekend: 652 blokjes, geen fouten.
+- Geen gaten of dubbele vlakken: 85.308 beelden nagespeeld vanaf willekeurige plekken, met willekeurig ontbrekende pagina's. Overal precies
+  één laag.
 - Naast de huidige kijker gelegd op de vaste standpunten, op de plekken van het herstel en bewolkt: gemiddeld 2 tot 4 van de 255 verschil per vakje.
 - Op telefoonformaat: knijpen, tikken, draaien, snel heen en weer, een trage verbinding, en een server die geen delen van bestanden geeft.
+- Storingen nagespeeld: verzoeken die niet antwoorden, halverwege stilvallen of een fout geven, laden terwijl de pagina op de achtergrond staat,
+  en drie keer de videokaart kwijtraken. Alles komt daarna goed, of er staat een melding.
 - `pak.mjs` geeft voor de bestaande kijker dezelfde bestanden als ervoor.
-- **Niet op een echte telefoon.** Of het geheugen daar genoeg is, moet blijken. Sluit de telefoon de pagina, dan begint hij de volgende keer
-  met de zuinige stand; in het paneel is dat terug te zetten.
+- **Niet op een echte telefoon.** Of het geheugen daar genoeg is, moet blijken. De noodstand is het vangnet.
 
 ### Wat niet loonde
 
 - **Herhaalde onderdelen één keer opslaan.** Ongeveer 60 procent van de driehoeken is een herhaling, maar elk exemplaar heeft zijn eigen gebakken
   licht. Alleen de vorm delen scheelt 8 MB, zo'n 5 procent van het geheugen voor de vorm op de telefoon. Voor bomen, struiken en gras gebeurt het al.
-- **Een andere verdeling over pagina's.** Veertien manieren doorgerekend: de beste had 1.006 pagina's per standpunt nodig, de huidige 1.026.
+- **Een andere verdeling over pagina's.** Veertien manieren doorgerekend, toen nog met bollen: de beste had 1.006 pagina's per standpunt nodig,
+  de huidige 1.026.
 
 ### Nog open
 
 - **Alleen met WebGPU:** Safari vanaf iOS 26 of macOS 26, en recente Chrome en Edge. Andere browsers krijgen een verwijzing naar de gewone kijker.
-- **Op de telefoon past niet overal alles.** In de hal, onder de luifel en op het perron missen 70 tot 170 van de ongeveer 1.100 pagina's die
-  daar nodig zijn. De afwijking is dan hoogstens 4 beeldpunten in een beeld van 1.688 hoog, meestal ruim 1.
+- **Op de telefoon past net niet overal alles.** In de hal, bij de loketten, onder de luifel en op het perron missen 80 tot 110 van de ongeveer
+  1.100 pagina's die daar nodig zijn. De afwijking is dan hoogstens 1,6 beeldpunt, meestal 1. Dat zie je niet.
+- **In de noodstand** is de vloer van de hal waziger en kan een stijl van de loketten te veel zon krijgen.
 - **Een stijl in het plaatskaartenbureau is blokkerig grijs** (`binnen_eiken_bureau_vc`, rond X 0,2, Y 9,4, hoogte 3 m). Dat is in de gewone
   kijker ook zo, dus het zit in de bouw. Voor de volgende bak.
 - **Het licht blijft vooraf berekend.** Onder de perronkap is het dus net zo donker als in de gewone kijker.

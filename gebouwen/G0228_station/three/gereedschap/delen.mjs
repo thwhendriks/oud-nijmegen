@@ -283,6 +283,20 @@ function schrijfGroep({ naam, zone, info, tegel, groepen, fijnst, bounds, ...in_
 const spreid = (v) => { let x = v & 1023; x = (x | (x << 16)) & 0x30000ff; x = (x | (x << 8)) & 0x300f00f; x = (x | (x << 4)) & 0x30c30c3; return (x | (x << 2)) & 0x9249249; };
 const morton = (x, y, z) => spreid(Math.max(0, Math.min(1023, (x + 256) * 2))) | (spreid(Math.max(0, Math.min(1023, (y + 16) * 8))) << 1) | (spreid(Math.max(0, Math.min(1023, (z + 256) * 2))) << 2);
 
+/** De doos om alles wat bij een vereenvoudiging hoort, met de dozen van de fijnere niveaus erin. Een doos past veel beter om een lange
+ *  gevel dan een bol: daarmee weet de kijker hoe ver je er echt vandaan staat. Elke doos is iets ruimer dan wat erin zit. */
+function dozen(g, bytes, basis, doos) {
+  for (let i = 1; i < g.groepen.length; i++) doos.push([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+  for (const b of [...g.blokjes].sort((p, q) => p[5] - q[5])) {           // op ouder: van fijn naar grof
+    const [p, np, , , zelf, ouder] = b, stap = g.woorden * 4;
+    if (ouder < 0) continue;
+    const d = doos[ouder + basis], hoogst = [0, 0, 0];
+    for (let i = 0; i < np; i++) for (let k = 0; k < 3; k++) hoogst[k] = Math.max(hoogst[k], bytes.readUInt16LE(p + i * stap + k * 2));
+    for (let k = 0; k < 3; k++) { d[k] = Math.min(d[k], b[6 + k] - 1e-3); d[k + 3] = Math.max(d[k + 3], b[6 + k] + hoogst[k] * g.stap[k] + 1e-3); }
+    if (zelf) { const e = doos[zelf + basis]; for (let k = 0; k < 3; k++) { d[k] = Math.min(d[k], e[k] - 1e-3); d[k + 3] = Math.max(d[k + 3], e[k + 3] + 1e-3); } }
+  }
+}
+
 async function pagina() {
   const { MeshoptEncoder } = await import('meshoptimizer');
   await MeshoptEncoder.ready;
@@ -290,12 +304,13 @@ async function pagina() {
   const namen = readdirSync(TUSSEN).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
   // in de volgorde van het manifest: buiten eerst, dan de hal
   const volgorde = Object.keys(manifest.groepen).filter((n) => namen.includes(n));
-  const groepen = [], eenheden = [], dag = [0, 0, 0, 0, 0], data = [];
+  const groepen = [], eenheden = [], dag = [0, 0, 0, 0, 0], doos = [[]], data = [];
   volgorde.forEach((naam, gi) => {
     const g = JSON.parse(readFileSync(join(TUSSEN, `${naam}.json`), 'utf8'));
     const basis = dag.length / 5 - 1;                       // groep 0 (het fijnste niveau) delen ze
     for (const q of g.groepen.slice(1)) dag.push(...q);
     data.push(readFileSync(join(TUSSEN, `${naam}.bin`)));
+    dozen(g, data.at(-1), basis, doos);
     groepen.push({ naam, zone: g.zone, woorden: g.woorden, stap: g.stap, stapUv: g.stapUv, uv: g.uv, fijnst: g.fijnst, bytesP: g.bytesP });
     const per = new Map();
     for (const b of g.blokjes) {
@@ -357,9 +372,12 @@ async function pagina() {
     vol += code.length;
   }
   closeSync(fd);
-  const kop = { B, G: dag.length / 5, velden: {} }, stukken = [];
+  // per vereenvoudiging: het midden en de halve maat van de doos, en de fout (m)
+  const niveau = new Float32Array(doos.length * 7);
+  doos.forEach((d, g) => { if (g) { for (let k = 0; k < 3; k++) { niveau[g * 7 + k] = (d[k] + d[k + 3]) / 2; niveau[g * 7 + 3 + k] = (d[k + 3] - d[k]) / 2; } niveau[g * 7 + 6] = dag[g * 5 + 4]; } });
+  const kop = { B, G: doos.length, velden: {} }, stukken = [];
   let plaats = 0;
-  for (const [k, a] of [...Object.entries(kol), ['dag', new Float32Array(dag)]]) { kop.velden[k] = [a.constructor.name, plaats, a.length]; stukken.push(Buffer.from(a.buffer, a.byteOffset, a.byteLength)); const rest = (4 - (a.byteLength % 4)) % 4; if (rest) stukken.push(Buffer.alloc(rest)); plaats += a.byteLength + rest; }
+  for (const [k, a] of [...Object.entries(kol), ['dag', niveau]]) { kop.velden[k] = [a.constructor.name, plaats, a.length]; stukken.push(Buffer.from(a.buffer, a.byteOffset, a.byteLength)); const rest = (4 - (a.byteLength % 4)) % 4; if (rest) stukken.push(Buffer.alloc(rest)); plaats += a.byteLength + rest; }
   const blokjesBin = deflateRawSync(Buffer.concat(stukken), { level: 9 });
   writeFileSync(join(DELEN, 'blokjes.bin'), blokjesBin);
   kop.bytes = plaats;
