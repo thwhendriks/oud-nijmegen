@@ -26,9 +26,12 @@ struct Beeld {
   zonVlak: vec4f,
   lucht: vec4f,                   // schaal, deel, top, gemiddeld
   scherm: vec4f,                  // breedte, hoogte, scherpte van de texturen, nummer van het beeld
-  rest: vec4f,                    // glans, beeldpunten per meter op 1 m
+  rest: vec4f,                    // glans, beeldpunten per meter op 1 m, witter
 };
 @group(0) @binding(0) var<uniform> b: Beeld;
+// Waar de zon niet komt is het licht blauw van de hemel. Je oog went daaraan, een beeld niet: baksteen en hout onder de perronkap worden
+// dan paars. Daarom gaat het licht op elke plek een eind naar wit; hoe licht het is blijft gelijk.
+fn wen(E: vec3f) -> vec3f { return mix(E, vec3f(dot(E, vec3f(0.2126, 0.7152, 0.0722))), b.rest.z); }
 `;
 
 const VORM = /* wgsl */`
@@ -170,11 +173,16 @@ fn beschijn(s: Stof, N: vec3f, V: vec3f, gebakken: vec3f, spiegel: vec3f, zonlic
 }
 `;
 
+// Overdekte plekken in de kijker (m): x van, z van, x tot, z tot. De hoge kap (tot midden in het gebouw), de lage kap langs het spoor, de kap
+// van het middenperron en de tunnel; zie [bouwdeel.kappen], [bouwdeel.middenperron] en [bouwdeel.tunnel] in gebouw.toml.
+const OVERDEKT = { hoog: [-58, -35.7, 54.6, -13.9], laag: [-165, -35.7, 185, -28], midden: [-155, -64.5, 185, -50.5], tunnel: [-41.3, -57, 12.3, -18.7] };
+const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
+
 const GROEP = /* wgsl */`
 struct Groep {
   kleur: vec4f,       // w: ruwheid
   gloed: vec4f,       // w: metaal
-  schaal: vec4f,      // opslag van het licht: donkerste waarde en bereik (stops); ijk voor de spiegeling, textuur aanwezig
+  schaal: vec4f,      // opslag van het licht: donkerste waarde en bereik (stops); buiten (1) of in de hal (0), textuur aanwezig
   maat: vec4f,        // tegel (m), aantal stenen langs en omhoog
   steen: vec4f,       // lengte, rijhoogte (m), even rijen, stenen per blok keperverband
   onrust: vec4f,      // golf (m), spreiding van rijhoogte, steenlengte en verband
@@ -190,6 +198,8 @@ struct Groep {
 @group(0) @binding(7) var tDfg: texture_2d<f32>;
 @group(0) @binding(8) var herhaal: sampler;
 @group(0) @binding(9) var klem: sampler;
+@group(0) @binding(10) var rondomPerron: texture_cube<f32>;
+@group(0) @binding(11) var rondomTunnel: texture_cube<f32>;
 // Het berekende licht is opgeslagen als logaritme: in een donkere hoek is een stap dan even fijn als in de zon. Erbij staat welk deel
 // weerkaatst zonlicht is, want dat verdwijnt als het bewolkt raakt.
 struct Bak { hemel: vec3f, zon: vec3f };
@@ -199,9 +209,25 @@ fn uitPunt(v: vec3f, deelZon: f32) -> Bak {      // helderheid, en het deel rood
   let k = vec3f(v.yz, max(1.0 - v.y - v.z, 0.0));
   return splits(k * (exp2(g.schaal.x + v.x * g.schaal.y) / max(dot(k, HELDER), 1e-3)), deelZon);
 }
-fn spiegeling(V: vec3f, N: vec3f, ruw: f32) -> vec3f {
-  let r = normalize(mix(reflect(-V, N), N, ruw * ruw * ruw * ruw));
-  return textureSampleLevel(rondom, klem, r, 5.0 * ruw * (2.0 - ruw)).rgb;
+/** 1 in het vak (x van, z van, x tot, z tot), 0 erbuiten, met een zachte rand. */
+fn vak(p: vec2f, v: vec4f, rand: f32) -> f32 { let d = min(p - v.xy, v.zw - p); return smoothstep(-rand, rand, min(d.x, d.y)); }
+/** Hoeveel van deze plek onder een perronkap ligt, en hoeveel in de tunnel: daar spiegelt niet de open hemel van het plein. */
+fn overdekt(plek: vec3f, N: vec3f) -> vec2f {
+  if (g.schaal.z < 0.5) { return vec2f(0.0); }
+  let p = plek.xz; let bovenop = smoothstep(0.1, 0.5, N.y) * smoothstep(3.0, 4.0, plek.y);
+  let kap = max(vak(p, ${vak4('hoog')}, 1.5), max(vak(p, ${vak4('laag')}, 1.5), vak(p, ${vak4('midden')}, 1.5))) * (1.0 - smoothstep(8.0, 9.5, plek.y)) * (1.0 - bovenop);
+  let tunnel = vak(p, ${vak4('tunnel')}, 1.0) * (1.0 - smoothstep(-0.6, 0.6, plek.y));
+  return vec2f(kap * (1.0 - tunnel), tunnel);
+}
+fn rond(r: vec3f, wazig: f32, deel: vec2f) -> vec3f {
+  var uit = vec3f(0.0); let open = 1.0 - deel.x - deel.y;
+  if (open > 0.0) { uit += open * textureSampleLevel(rondom, klem, r, wazig).rgb; }
+  if (deel.x > 0.0) { uit += deel.x * textureSampleLevel(rondomPerron, klem, r, wazig).rgb; }
+  if (deel.y > 0.0) { uit += deel.y * textureSampleLevel(rondomTunnel, klem, r, wazig).rgb; }
+  return uit;
+}
+fn spiegeling(V: vec3f, N: vec3f, ruw: f32, deel: vec2f) -> vec3f {
+  return rond(normalize(mix(reflect(-V, N), N, ruw * ruw * ruw * ruw)), 5.0 * ruw * (2.0 - ruw), deel);
 }
 `;
 
@@ -332,12 +358,13 @@ export function vast(s, kwaliteit) {
   ${s.nat ? 'kleur *= mix(1.0, 0.35, plas);' : ''}
   ruw = clamp(mix(ruw, 0.02, plas), 0.02, 1.0);
   ruw = min(max(ruw, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
-  let gebakken = bak.hemel * b.hemelDeel.rgb + bak.zon * b.zon.w;
-  // glans uit het rondom-beeld, gedempt waar weinig hemel komt (hoeken, onder lijsten, binnen)
-  let zonnig = dot(bak.hemel + bak.zon, HELDER);
-  var spiegel = spiegeling(V, N, ruw);
+  let gebakken = wen(bak.hemel * b.hemelDeel.rgb + bak.zon * b.zon.w);
+  // Glans uit het rondom-beeld. Dat is op een vaste plek gemaakt; valt er hier minder licht op het vlak dan daar (een hoek, onder een
+  // lijst), dan is er ook minder te spiegelen.
+  let deel = overdekt(v.plek, Nv);
+  let hier = min(dot(gebakken, HELDER) / max(dot(rond(N, 5.0, deel), HELDER) * 3.14159265, 1e-4), 2.0);
+  var spiegel = spiegeling(V, N, ruw, deel) * mix(hier, b.rest.x, plas);
   spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85);
-  spiegel *= max(clamp(zonnig / g.schaal.z, 0.0, 1.0), plas) * dot(gebakken, HELDER) / max(zonnig, 1e-5);
   var zonlicht = 0.0;
   if (dot(N, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0); }
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
@@ -364,11 +391,12 @@ export function glas({ uv, schaduw: binnen }, kwaliteit) {
     kleur *= mix(pat * 1.1, vec3f(0.06), lood); a = mix(a, 1.0, lood);
   }` : ''}
   let ruw = min(max(g.kleur.w, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
-  let hemel = textureSampleLevel(rondom, klem, N, 5.0).rgb * 3.14159265;
+  let deel = overdekt(v.plek, N);
+  let hemel = rond(N, 5.0, deel) * 3.14159265;
   var zonlicht = 1.0;
   ${binnen ? 'if (dot(N, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, N, v.pos.xy, 1.0); }' : ''}
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
-  let l = beschijn(Stof(kleur, ruw, 0.0, 0.04, 1.0), N, V, hemel, spiegeling(V, N, ruw), zonlicht, dfg);
+  let l = beschijn(Stof(kleur, ruw, 0.0, 0.04, 1.0), N, V, hemel, spiegeling(V, N, ruw, deel), zonlicht, dfg);
   // De gewone kijker mengt glas na de kleurkromme en telt de doorzichtigheid daarbij twee keer. Dit geeft voor de kromme hetzelfde:
   // hoe fel de spiegeling ook is, een heldere ruit blijft doorzichtig.
   let s = (l.diffuus * a + l.glans * b.rest.x) * b.oog.w;

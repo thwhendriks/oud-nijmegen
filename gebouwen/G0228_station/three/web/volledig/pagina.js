@@ -93,15 +93,18 @@ function zetWeer(w) {
 // Gemeten in het beeld zelf (MEET in shaders.js), zoals een camera en je oog dat doen: waar je ook staat is er genoeg te zien. Niet
 // helemaal: in de hal blijft het iets donkerder dan op het plein. Binnen een beeld krijgt elke plek daarna nog zijn eigen belichting:
 // schaduw omhoog en fel licht omlaag, als [deel dat eraf gaat, hoogstens zoveel stops].
-const LICHT = { nul: 0, deel: 0.85, laagst: -1.5, hoogst: 9, plaatselijk: [0.45, 2.6, 0.3, 1.6] };
+// Het licht waar de zon niet komt gaat een eind naar wit (witter: 0 zoals gemeten, 1 helemaal), zie wen in shaders.js.
+const LICHT = { witter: 0.7, nul: 0, deel: 0.85, laagst: -1.5, hoogst: 9, plaatselijk: [0.45, 2.6, 0.3, 1.6] };
 function gemeten(licht, belichting) {
   S.doel = klem(LICHT.nul - LICHT.deel * (licht - Math.log2(belichting)), LICHT.laagst, LICHT.hoogst);
-  if (S.direct) { S.direct--; S.stops = S.doel; onrustig(4); } else if (Math.abs(S.doel - S.stops) > 0.04) S.rust = false;
+  if (S.direct) { S.direct--; S.stops = S.doel; onrustig(4); } else if (Math.abs(S.doel - S.stops) > 0.08) S.rust = false;
 }
 function belicht(dt) {
-  if (Math.abs(S.doel - S.stops) < 0.04) return false;
-  S.stops += (S.doel - S.stops) * (1 - Math.exp(-dt * 2.5));
-  return true;
+  // Beginnen bij een duidelijk verschil en dan doorgaan tot het klopt. Met een en dezelfde grens blijft hij daar omheen schommelen, want
+  // de meting varieert van beeld tot beeld een beetje.
+  S.went = Math.abs(S.doel - S.stops) > (S.went ? 0.01 : 0.08);
+  if (S.went) S.stops += (S.doel - S.stops) * (1 - Math.exp(-dt * 2.5));
+  return S.went;
 }
 
 // ---------------------------------------------------------------- de klok op de luifel loopt op de tijd in Nijmegen
@@ -159,7 +162,7 @@ function texturenNodig() {
     if (s.kleur && t) for (const n of [s.kleur, s.nr]) { const x = texturen.t.get(n); if (x) vraag(n, t.coord === 'lm' ? l * x.b : x.b / t.maat_m[0], d, telt); }
     // licht telt zwaarder: op een kleine maat loopt het licht van het ene vlak door in het andere
     if (s.lm) for (const n of [s.lm, s.lmZon]) { const x = texturen.t.get(n); if (x) vraag(n, l * x.b, d, telt * 4); }
-    if (s.glas && s.kleur) nodig.set(s.kleur, [0, 0.1]);
+    if (s.glas && s.kleur) nodig.set(s.kleur, [0, 5]);      // het patroon van het glas in lood is klein en zie je overal
   });
   nodig.set('hemel.png', [0, 10]);
   motor.planten?.texturen?.forEach((n) => nodig.set(n, [0, 1]));
@@ -247,7 +250,7 @@ function lus(nu) {
   const aan = S.stapelen;
   motor.teken({
     oog: loper.pos, yaw: loper.yaw, pitch: loper.pitch, fov: loper.fov, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
-    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt, schaduwKaart: kaart,
+    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk, witter: LICHT.witter, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt, schaduwKaart: kaart,
     hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, scherpte: stil ? 0.25 : 0.45, blokjes: S.blokjes,
   });
   S.gewicht++;
@@ -346,7 +349,8 @@ async function start() {
   motor.bijGpuTijd = (g) => { meet.gpuRij.push(g); if (meet.gpuRij.length > 30) meet.gpuRij.shift(); };
   $('ladentekst').textContent = 'Het hele station, in delen';
   const lijst = haal('data/inhoud.json').then((b) => { inhoud = JSON.parse(new TextDecoder().decode(b)); if (inhoud.versie) versie = `?v=${inhoud.versie}`; });
-  const [werkers, blokjes, botsen, ...hdr] = await Promise.all([Werkers.open(KEUZE.werkers, haal), ...['blokjes', 'botsen', 'spiegel_buiten', 'spiegel_binnen', 'spiegel_plein'].map((n) => lijst.then(() => haal(`data/${n}.bin`)))]);
+  const [werkers, blokjes, botsen, rondom] = await Promise.all([Werkers.open(KEUZE.werkers, haal), ...['blokjes', 'botsen'].map((n) => lijst.then(() => haal(`data/${n}.bin`))),
+    lijst.then(() => Promise.all(['buiten', 'binnen', 'plein', ...Object.keys(inhoud.omgeving.spiegel_extra_m || {})].map(async (n) => [n, leesHdr(await haal(`data/spiegel_${n}.bin`))])))]);
   stip('eerste bestanden');
   deel.stap(0, 0.2, 1);
   model = new Model(inhoud, await pakUit(blokjes));
@@ -356,9 +360,9 @@ async function start() {
   const plekken = Math.min(KEUZE.paginas, model.paginas.length, Math.floor(Math.min(apparaat.device.limits.maxStorageBufferBindingSize, apparaat.device.limits.maxBufferSize) / model.paginaBytes));
   // Programma's bouwen, de grove vorm en de kleine texturen: alles tegelijk.
   // De zon staat door de open deuren ook in het spiegelbeeld van de hal, duizenden keren zo fel als de rest: aftoppen.
-  const [b, i, p] = hdr.map(leesHdr), koppel = () => { motor.gebouwd = true; motor.stof.forEach((_, g) => motor.koppel(g, texturen)); if (texturen.zicht('hemel.png')) motor.zetLucht(texturen.zicht('hemel.png')); stip('programma\'s'); };
+  const bronnen = Object.fromEntries(rondom), koppel = () => { motor.gebouwd = true; motor.stof.forEach((_, g) => motor.koppel(g, texturen)); if (texturen.zicht('hemel.png')) motor.zetLucht(texturen.zicht('hemel.png')); stip('programma\'s'); };
   await zichtbaar();
-  const bouw = Promise.all([motor.zetModel(model, inhoud, plekken, (f) => deel.stap(0.2, 0.9, f)), motor.maakKubussen({ buiten: b, binnen: { ...i, plafond: 1 }, plein: p })]);
+  const bouw = Promise.all([motor.zetModel(model, inhoud, plekken, (f) => deel.stap(0.2, 0.9, f)), motor.maakKubussen({ ...bronnen, binnen: { ...bronnen.binnen, plafond: 1 } })]);
   stroom = new Stroom({ model, plekken, haal, werkers, zet: (...a) => motor.zetPagina(...a), tegelijk: telefoon ? 10 : 16, alles: !!KEUZE.vooruit && plekken >= model.paginas.length, voorraad: plekken < model.paginas.length ? KEUZE.voorraad : 0 });
   texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (naam) => { if (!motor.gebouwd) return; if (naam === 'hemel.png') motor.zetLucht(texturen.zicht(naam)); for (const g of texturen.gebruikers.get(naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(naam)) motor.planten.koppel(texturen); onrustig(6); } });
   punten = standpunten(inhoud.hal);

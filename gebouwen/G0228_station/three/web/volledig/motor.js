@@ -108,6 +108,7 @@ export class Motor {
       if (isGlas) {
         const lood = ['glas_lood', 'matglas'].includes(info.mat), kap = info.mat === 'kapglas', helder = g.zone === 'binnen' && !lood && info.mat !== 'uurglas' ? 0.2 : 1;
         zet(0, 0.8 * helder, 0.84 * helder, 0.82 * helder, kap ? 0.35 : 0.05);
+        zet(10, g.zone === 'binnen' ? 0 : 1);
         zet(4, 0, 0, 0, info.mat === 'uurglas' ? 0.9 : kap ? 0.55 : helder < 1 ? 0.06 : 0.1);
         s.kleur = g.uv && lood ? 'patroon_matglas.png' : null;
         s.soort = { glas: true, uv: g.uv, schaduw: g.zone === 'binnen' };
@@ -116,7 +117,7 @@ export class Motor {
         zet(0, ...m.kleur, m.ruw ?? 0.6);
         zet(4, ...(m.gloed || [0, 0, 0]), m.metaal ?? 0);
         const l = info.licht;
-        zet(8, l.laag, l.hoog - l.laag, g.zone === 'binnen' ? 0.06 : 0.5, 0); zet(28, ...l.zonkleur);
+        zet(8, l.laag, l.hoog - l.laag, g.zone === 'binnen' ? 0 : 1, 0); zet(28, ...l.zonkleur);
         zet(12, ...(t?.maat_m || [1, 1]), ...(t?.stenen?.stenen || [1, 1]));
         if (t?.stenen) { const q = t.stenen; zet(16, q.lengte_m, q.rij_m, q.even_rijen ? 1 : 0, q.keper); zet(20, 2 * q.golf_m, 2 * q.rij_spreiding, 2 * q.lengte_spreiding, q.verband_spreiding); zet(24, 2 * q.scheef_m, q.golf_schaal, 0, 0); }
         if (['gras', 'noord_gras'].includes(info.mat)) gd[o + 26] = 1;
@@ -135,11 +136,11 @@ export class Motor {
     // indelingen
     const buf = (binding, visibility, type) => ({ binding, visibility, buffer: { type } }), tex = (binding, viewDimension = '2d', sampleType = 'float') => ({ binding, visibility: L.FRAGMENT, texture: { sampleType, viewDimension } });
     const opslag = [1, 2, 3, 4].map((i) => buf(i, L.VERTEX, 'read-only-storage'));
-    this.laag0 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), ...opslag, tex(5, '2d-array', 'depth'), { binding: 6, visibility: L.FRAGMENT, sampler: { type: 'comparison' } }, tex(7), { binding: 8, visibility: L.FRAGMENT, sampler: {} }, { binding: 9, visibility: L.FRAGMENT, sampler: {} }] });
+    this.laag0 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), ...opslag, tex(5, '2d-array', 'depth'), { binding: 6, visibility: L.FRAGMENT, sampler: { type: 'comparison' } }, tex(7), { binding: 8, visibility: L.FRAGMENT, sampler: {} }, { binding: 9, visibility: L.FRAGMENT, sampler: {} }, tex(10, 'cube'), tex(11, 'cube')] });
     this.laag1 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), tex(1), tex(2), tex(3), tex(4), tex(5, 'cube')] });
     this.laagS = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX, 'uniform'), ...opslag, buf(5, L.VERTEX, 'uniform')] });
     const opslag0 = [this.paginaBuf, this.blokBuf, this.zichtBuf, this.vormBuf].map((buffer, i) => ({ binding: i + 1, resource: { buffer } }));
-    this.groep0 = device.createBindGroup({ layout: this.laag0, entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }, ...opslag0, { binding: 5, resource: this.schaduwTex.createView({ dimension: '2d-array' }) }, { binding: 6, resource: this.vergelijk }, { binding: 7, resource: this.dfg.createView() }, { binding: 8, resource: this.herhaal }, { binding: 9, resource: this.klem }] });
+    this.maakGroep0 = () => device.createBindGroup({ layout: this.laag0, entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }, ...opslag0, { binding: 5, resource: this.schaduwTex.createView({ dimension: '2d-array' }) }, { binding: 6, resource: this.vergelijk }, { binding: 7, resource: this.dfg.createView() }, { binding: 8, resource: this.herhaal }, { binding: 9, resource: this.klem }, ...['perron', 'tunnel'].map((n, i) => ({ binding: 10 + i, resource: this.kubussen[n] || this.kubussen.buiten }))] });
     this.kaskadeU = this.kaskades.map((_, k) => { const b = this.buffer(16, G.UNIFORM | G.COPY_DST); device.queue.writeBuffer(b, 0, Uint32Array.of(k, 0, 0, 0)); return b; });
     this.groepS = this.kaskadeU.map((b) => device.createBindGroup({ layout: this.laagS, entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }, ...opslag0, { binding: 5, resource: { buffer: b } }] }));
 
@@ -236,6 +237,7 @@ export class Motor {
       device.queue.onSubmittedWorkDone().then(() => weg.forEach((x) => x.destroy()));
       this.kubussen[naam] = uit.createView({ dimension: 'cube' });
     }
+    this.groep0 = null;
   }
 
   // ---------------------------------------------------------------- maten
@@ -320,7 +322,7 @@ export class Motor {
     D.set([...z.oog, z.belichting], 124); D.set([...L.zon, L.zonDeel], 128); D.set([...L.zonKleur, L.zacht], 132); D.set([...L.hemelDeel, L.grijs], 136); D.set([...L.hemelVlak, z.betr], 140);
     D.set([...L.zonVlak, 0], 144); D.set(L.lucht, 148);
     const verh = w / B;
-    D.set([w, h, Math.min(1, verh) * (z.stil ? 0.7 : 0.8), this.nr % 4096], 152); D.set([L.glans, perRad, 0, 0], 156);
+    D.set([w, h, Math.min(1, verh) * (z.stil ? 0.7 : 0.8), this.nr % 4096], 152); D.set([L.glans, perRad, z.witter, 0], 156);
     q.writeBuffer(this.beeldBuf, 0, D);
 
     const enc = device.createCommandEncoder(), T = this.vragen && this.tijdLees.find((t) => t.vrij);
@@ -347,7 +349,7 @@ export class Motor {
     // 3. het beeld
     const p = enc.beginRenderPass({ colorAttachments: [{ view: this.kleur.createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'store' }], depthStencilAttachment: { view: this.diepte.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' }, ...tijd(2) });
     p.setViewport(0, 0, w, h, 0, 1); p.setScissorRect(0, 0, w, h);
-    p.setBindGroup(0, this.groep0); p.setIndexBuffer(this.lijstBuf, 'uint32');
+    p.setBindGroup(0, this.groep0 ||= this.maakGroep0()); p.setIndexBuffer(this.lijstBuf, 'uint32');
     const t = this.keus.trek, ruiten = [];
     let prog = null, opdrachten = 0;
     const doe = (i) => { const s = this.stof[t[i]]; if (!s.p.p || !s.groep) return; if (prog !== s.p.p) { prog = s.p.p; p.setPipeline(prog); } p.setBindGroup(1, s.groep); p.drawIndexed(t[i + 2], 1, t[i + 1]); opdrachten++; };

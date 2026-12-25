@@ -186,7 +186,7 @@ fn glansDeel(nk: f32) -> f32 { let l = 1.0 - nk; let l2 = l * l; return ${glans}
     uit += E * kleur * (clamp(nl, 0.0, 1.0) * KAATST + clamp(-nl, 0.0, 1.0) * VLIES * GEEL);
     uit += E * (clamp(nl, 0.0, 1.0) * pow(clamp(dot(n, normalize(L + V)), 0.0, 1.0), 10.0) * 2.25 * glansDeel(nk));
   }
-  ${gras ? 'let hemel = v.licht * b.hemelDeel.rgb + v.zon * b.zon.w; let grond = 0.08 * (hemel + b.zonVlak.rgb * b.zon.w);' : 'let vlak = b.hemelVlak.rgb * b.hemelDeel.rgb; let hemel = vlak * v.hemel.x; let grond = 0.10 * v.hemel.y * (vlak + b.zonVlak.rgb * b.zon.w);'}
+  ${gras ? 'let hemel = wen(v.licht * b.hemelDeel.rgb + v.zon * b.zon.w); let grond = 0.08 * (hemel + b.zonVlak.rgb * b.zon.w);' : 'let vlak = wen(b.hemelVlak.rgb * b.hemelDeel.rgb); let hemel = vlak * v.hemel.x; let grond = 0.10 * v.hemel.y * (vlak + b.zonVlak.rgb * b.zon.w);'}
   let boven = mix(grond, hemel, 0.5 + 0.5 * n.y); let onder = mix(grond, hemel, 0.5 - 0.5 * n.y);
   uit += (boven * KAATST + onder * VLIES * GEEL) * kleur * 0.31830989;
   uit += mix(grond, hemel, 0.5 + 0.5 * reflect(-V, n).y) * (0.31830989 * glansDeel(nk)${gras ? ' * v.hemel.x' : ''});
