@@ -78,7 +78,7 @@ export class Model {
   /** Kiest de blokjes voor een beeld (z.oog, z.perRad, z.drempel in beeldpunten, z.grover voor [buiten, binnen], z.dek: wat achter een gebouw
    *  schuilgaat) of voor een schaduwkaart (z.fout in meters). */
   kies(z, uit) {
-    const { G, dag, goed, open, px, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig } = this, nG = this.groepen.length;
+    const { G, dag, goed, open, px, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig, donker } = this, nG = this.groepen.length;
     const telB = (uit.telB ||= new Uint32Array(nG)), telH = (uit.telH ||= new Uint32Array(nG)), dichtst = (uit.dichtst ||= new Float32Array(nG));
     const v = vlakkenVan(z.vp, !!z.fout), nv = v.length, [X, Y, Z] = z.oog || [0, 0, 0];
     if (z.fout) for (let g = 1; g < G; g++) goed[g] = dag[g * 7 + 6] <= z.fout || !open[g] ? 1 : 0;
@@ -108,7 +108,7 @@ export class Model {
         if (!tweekantig[g] && dx * kegel[o] + dy * kegel[o + 1] + dz * kegel[o + 2] >= kegel[o + 3] * l + r * 32767) return;
         if (bedekt(z.dek, x, y, zz, r)) return;
         if (l - r < dichtst[g]) dichtst[g] = l - r;
-      } else if (wortel && r < z.fout) return;
+      } else if (donker[i] || (wortel && r < z.fout)) return;       // donker: de zon ziet het niet, of er ligt niets achter (zonkant.mjs)
       nr[n++] = i; telB[g]++; telH[g] += (nd[i] + 1) * 3;
     };
     const { wortels, eenB, eenN, straal } = this;

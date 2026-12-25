@@ -284,6 +284,7 @@ function dozen(g, bytes, basis, doos) {
 async function pagina() {
   const { MeshoptEncoder } = await import('meshoptimizer');
   await MeshoptEncoder.ready;
+  const { zonkant } = await import('./zonkant.mjs');
   const manifest = manifestVan();
   const namen = readdirSync(TUSSEN).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
   // in de volgorde van het manifest: buiten eerst, dan de hal
@@ -305,6 +306,11 @@ async function pagina() {
     }
     for (const [ouder, l] of per) eenheden.push({ klasse: 100 - Math.round(Math.log2(dag[ouder * 5 + 4] * 1000) * 1), blokken: l, bytes: l.reduce((s, b) => s + b.bytes, 0), m: morton(dag[ouder * 5], dag[ouder * 5 + 1], dag[ouder * 5 + 2]) });
   });
+  // wat voor de schaduw van de zon niets uitmaakt, slaat de kijker over in zijn schaduwkaarten
+  const blokken = eenheden.flatMap((e) => e.blokken), t0 = Date.now();
+  const foto = zonkant({ blokken, data, zon: manifest.zon.richting, fout: Float32Array.from({ length: dag.length / 5 }, (_, g) => dag[g * 5 + 4]), groepen: groepen.map((g) => ({ ...g, dicht: manifest.groepen[g.naam].soort !== 'glas' })) });
+  const deel = (l) => Math.round((100 * l.reduce((q, b) => q + (b.donker ? b.nd : 0), 0)) / l.reduce((q, b) => q + b.nd, 0));
+  console.log(`zon: ${deel(blokken.filter((b) => !b.zelf))}% van de driehoeken telt niet mee voor de schaduw (${deel(blokken)}% over alle niveaus); foto van ${foto.B} bij ${foto.H} op ${(foto.maat * 100).toFixed(1)} cm, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   // een eenheid die niet in een pagina past (een paar heel grove, met lange randen in stukken) staat altijd klaar en mag over pagina's heen
   for (const e of eenheden) if (e.bytes > PAGINA) e.klasse = groepen[e.blokken[0].gi].zone === 'buiten' ? -2 : -1;
   // eerst wat er altijd is, dan van grof naar fijn; binnen een klasse wat dicht bij elkaar ligt bij elkaar
@@ -321,7 +327,7 @@ async function pagina() {
 
   for (const f of readdirSync(DELEN)) if (/^vorm_\d+\.bin$/.test(f)) rmSync(join(DELEN, f));
   const B = paginas.reduce((s, p) => s + p.blokken.length, 0);
-  const kol = { bol: new Float32Array(B * 4), o: new Float32Array(B * 3), u: new Float32Array(B * 2), zelf: new Uint32Array(B), ouder: new Int32Array(B), kegel: new Int16Array(B * 4), punt: new Uint16Array(B), hoek: new Uint16Array(B), groep: new Uint16Array(B), np: new Uint8Array(B), nd: new Uint8Array(B) };
+  const kol = { bol: new Float32Array(B * 4), o: new Float32Array(B * 3), u: new Float32Array(B * 2), zelf: new Uint32Array(B), ouder: new Int32Array(B), kegel: new Int16Array(B * 4), punt: new Uint16Array(B), hoek: new Uint16Array(B), groep: new Uint16Array(B), np: new Uint8Array(B), nd: new Uint8Array(B), donker: new Uint8Array(B) };
   const lijst = [];
   let nr = 0, bestand = -1, vol = Infinity, fd = 0, gecodeerd = 0, ruw = 0;
   for (const p of paginas) {
@@ -352,7 +358,7 @@ async function pagina() {
       kol.bol.set(b.bol, i * 4); kol.o.set(b.o, i * 3); kol.u.set(b.u, i * 2); kol.zelf[i] = b.zelf; kol.ouder[i] = b.ouder;
       for (let k = 0; k < 3; k++) kol.kegel[i * 4 + k] = Math.round(b.kegel[k] * 32767);
       kol.kegel[i * 4 + 3] = Math.min(32767, Math.ceil((b.kegel[3] + 0.002) * 32767));
-      kol.punt[i] = b.plekP; kol.hoek[i] = b.plekH; kol.groep[i] = b.gi; kol.np[i] = b.np - 1; kol.nd[i] = b.nd - 1;
+      kol.punt[i] = b.plekP; kol.hoek[i] = b.plekH; kol.groep[i] = b.gi; kol.np[i] = b.np - 1; kol.nd[i] = b.nd - 1; kol.donker[i] = b.donker;
     }
     if (vol + code.length > BESTAND) { if (fd) closeSync(fd); fd = openSync(join(DELEN, `vorm_${++bestand}.bin`), 'w'); vol = 0; }
     writeSync(fd, code);
