@@ -1757,7 +1757,7 @@ def kopzuiltje(B, st, u, z, m):
 
 
 def kopdeur(B, st, z, hart, breed, vorm, m):
-    """Deur in de noordwand met een stenen omlijsting (F65729, HUA 152534), van hetzelfde donkere hout als de deuren in de gevels."""
+    """Deur in de noordwand met een stenen omlijsting (F65729, HUA 152534), van het hout van de ingangen en het loket."""
     blad, geboorte, kruin, geboorte2, kruin2 = (z+h for h in m["hoogte_m"])
     rand, extra, uit = m["omlijsting_m"]
     diep, achter, veld = m["diepte_m"]
@@ -1783,24 +1783,24 @@ def kopdeur(B, st, z, hart, breed, vorm, m):
         dek = max(h for u, h in binnen)
         rand = [(a, z), *binnen, (b, z)]
         buitenrand = [(l, z), *segment(l, r, geboorte, kruin, 8)[::-1], (r, z)]
-        kolommen(B, st, "deur", binnen, z, paneel)
-        kolommen(B, st, "deur", binnen, regels[2][0], -achter)
+        kolommen(B, st, "eiken_bureau", binnen, z, paneel)
+        kolommen(B, st, "eiken_bureau", binnen, regels[2][0], -achter)
         regels = regels[:2]
         top = m["regels_m"][2][0]+z
     else:
         dek = top = blad-k
         rand = [(a, z), (a, dek), (b, dek), (b, z)]
         buitenrand = [(l, z), (l, blad), (r, blad), (r, z)]
-        B.vlak("deur", [st.p(a, z, paneel), st.p(b, z, paneel), st.p(b, dek, paneel), st.p(a, dek, paneel)])
+        B.vlak("eiken_bureau", [st.p(a, z, paneel), st.p(b, z, paneel), st.p(b, dek, paneel), st.p(a, dek, paneel)])
         kolommen(B, st, "steen", [(l, geboorte)]+opening[2:-2]+[(r, geboorte)], blad, -veld)
         B.vlak("steen", [st.p(l, blad, -diep), st.p(r, blad, -diep), st.p(r, blad, -veld), st.p(l, blad, -veld)])
-    strook(B, st, "deur", buitenrand, -diep, rand, -diep)
-    strook(B, st, "deur", rand, -diep, rand, paneel)
+    strook(B, st, "eiken_bureau", buitenrand, -diep, rand, -diep)
+    strook(B, st, "eiken_bureau", rand, -diep, rand, paneel)
     stijl, midden = m["stijl_m"]
     for u, v in ((a, a+stijl), (hart-midden/2, hart+midden/2), (b-stijl, b)):
-        B.sdoos(st, "deur", u, v, z, top, paneel, -achter)
+        B.sdoos(st, "eiken_bureau", u, v, z, top, paneel, -achter)
     for h, h1 in regels:
-        B.sdoos(st, "deur", a+stijl, b-stijl, h, h1, paneel, -achter-.001)
+        B.sdoos(st, "eiken_bureau", a+stijl, b-stijl, h, h1, paneel, -achter-.001)
     u, h = b-stijl/2, z+m["kruk_m"]
     B.staaf("messing", st.p(u, h, -achter), st.p(u, h, -achter+.05), .011, 4)
     B.staaf("messing", st.p(u+.01, h, -achter+.05), st.p(u-.11, h, -achter+.05), .011, 4)

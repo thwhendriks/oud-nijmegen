@@ -899,8 +899,8 @@ def maak_wapenbord(c):
 BETROUWBAARHEID = {"A": (0.10, 0.50, 0.12, 1), "B": (0.85, 0.65, 0.05, 1), "C": (0.70, 0.07, 0.05, 1), "omgeving": (0.35, 0.35, 0.35, 1)}
 
 
-def maak_alle(kleuren=None, schil=None, luifel=None):
-    """Maakt alle materialen. kleuren: tabel [kleuren] uit gebouw.toml (lineair RGB)."""
+def maak_alle(kleuren=None, schil=None, luifel=None, vloer=0.0):
+    """Maakt alle materialen. kleuren: tabel [kleuren] uit gebouw.toml (lineair RGB). vloer: hoogte van de vloer van de hal (m)."""
     kl = kleuren or {}
 
     def c(naam, standaard):
@@ -953,7 +953,6 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     losse_steen("rode_steen", c("rode_steen", (0.31, 0.085, 0.055)), 0.8, vuil=0.4)
     effen("rode_profielsteen", c("rode_steen", (0.31, 0.085, 0.055)), 0.8, vuil=0.4)
     effen("rollaag", c("rollaag", (0.11, 0.045, 0.034)), 0.8, vuil=0.4)
-    verf("deur", c("deur", (0.07, 0.04, 0.022)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.6, ruw=0.38)
     verf("luifelhout", c("luifelhout", (0.06, 0.07, 0.05)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.15, ruw=0.5)
     verf("luifelrand", c("luifelrand", (0.78, 0.713, 0.562)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.5)
     verf("windveer", c("windveer", (0.26, 0.205, 0.135)), ondergrond=c("kaal_hout", (0.17, 0.12, 0.075)), slijtage=0.2, ruw=0.55)
@@ -973,8 +972,11 @@ def maak_alle(kleuren=None, schil=None, luifel=None):
     effen("mast", (0.05, 0.06, 0.055, 1), 0.5, 0.3)
     effen("paal_wit", (0.7, 0.7, 0.66, 1), 0.4, vuil=0.2)
     effen("lamp", (0.9, 0.88, 0.8, 1), 0.2, gloed=0.6)
-    from . import interieur_bogen, interieur_materialen             # de booglamp van de hal hangt ook op het perron
+    # uit de hal: de booglamp hangt ook op het perron, en de deuren zijn van het hout van de ingangen en het loket
+    from . import interieur_bogen, interieur_materialen
     interieur_materialen.lampstoffen(interieur_bogen.kleuren())
+    deur = kl.get("deur", {})
+    interieur_materialen.hout("deur", interieur_bogen.kleuren()[deur.get("hout", "eiken_bureau")], vloer, deur.get("dof", 0), deur.get("donker", 1))
     effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)
     effen("houtwerk_licht", (0.55, 0.52, 0.42, 1), 0.5, vuil=0.2)
     effen("vloerhout", (0.20, 0.165, 0.125, 1), 0.85, vuil=0.35)      # ongeverfd laadplankier: op HUA 809779 zo grijs als de keien (tint: C)

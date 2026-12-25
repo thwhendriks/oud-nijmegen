@@ -417,7 +417,7 @@ function maakMateriaal(naam, info, zone) {
   }
   const kleur = new THREE.Color().fromArray(m.kleur);
   const mat = new THREE.MeshStandardMaterial({
-    color: m.tegel ? new THREE.Color(1, 1, 1) : kleur, roughness: m.ruw ?? 0.6, metalness: m.metaal ?? 0, envMap: env, envMapRotation: DRAAI,
+    color: m.tegel ? new THREE.Color().setScalar(m.tint ?? 1) : kleur, roughness: m.ruw ?? 0.6, metalness: m.metaal ?? 0, envMap: env, envMapRotation: DRAAI,
   });
   if (m.tegel) mat.color.copy(kleur);      // tot de textuur er is: de gemiddelde kleur
   if (m.gloed && (m.gloed[0] + m.gloed[1] + m.gloed[2]) > 0) {
