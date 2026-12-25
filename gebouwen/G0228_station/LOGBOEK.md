@@ -4213,6 +4213,8 @@ De perrongevel blijft staan, de pleingevel schuift op. De hal is minder diep, ho
 - **F33161:** de wijzerplaat valt nu deels achter de boog, zoals op de foto.
 - **GN11218** kan over de hoogte niet beslissen (0.1.9).
 - **Pasproef hal:** geen botsing met de schil. Tussen gewelf en dakvlak blijft bij de goot 0,46 m over.
+- **F65730 en F65731:** zuilen, bogen en loketten staan op dezelfde plaats als op de foto. Links vooraan op F65731 staat in het model het vrijstaande bord van 1895; op de foto van 1892 stond het er nog niet.
+- **Niet te toetsen:** F65729 (foto niet in `referenties/`), en F65733 en F33162 (de render heeft een ander standpunt dan de foto).
 
 **Fouten onderweg hersteld.** Het maaswerk van de gevelklok lag achter het glas. Het ornament boven de postingang werd uitgerekt, omdat gedeelde hoekpunten meer dan eens werden omgerekend.
 
