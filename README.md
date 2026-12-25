@@ -39,7 +39,8 @@ samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwe
 **Wat nog niet klopt of ontbreekt**
 
 - **De meeste kamers zijn leeg.** Achter de ramen van de vleugels en hoekgebouwen is nog niets gebouwd, en de
-  kijker laat de wachtkamer en het buffet weg. Daardoor kijk je er dwars door het gebouw heen.
+  kijker laat de wachtkamer en het buffet weg. Daardoor kijk je er dwars door het gebouw heen. In de proef met het
+  volledige model (hieronder) staan er eenvoudige kamers met vitrage; hun inrichting is een aanname.
 - **De gevel staat ongeveer 4 procent te hoog.** De scans van de bouwtekeningen zijn in de hoogte uitgerekt. De
   gevel wordt verlaagd en het hoofdgebouw iets ondieper. Tot die tijd staan ook de hoge vensters in de hal 20 tot
   30 cm te hoog ([beslispunt 0.1.9](gebouwen/G0228_station/boom/0_algemeen/0.1_beslispunten.md)).
@@ -54,10 +55,11 @@ samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwe
 - **Het terras van de restauratie aan het plein ontbreekt**
   ([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)).
 - **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
-- **Onder de perronkap en in de tunnel is het te donker** in de kijker.
+- **Onder de perronkap en in de tunnel is het te donker** in de kijker. In de proef is dat opgelost.
 - **De kijker is niet op een echte telefoon gemeten**, alleen op telefoonformaat in een browser op de computer.
 - **De kijker toont minder dan het model**, vooral op de telefoon. Een proef die het volledige model in delen laadt
-  is klaar om te testen, maar staat nog niet online ([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230)).
+  is klaar om te testen, maar staat nog niet online ([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230),
+  [issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)).
 
 **Hoe het gemaakt wordt**
 

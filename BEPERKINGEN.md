@@ -3,7 +3,7 @@
 Dit document is bewust uitgebreid. Het hoort bij de bron van waarheid.
 Elk punt heeft een nummer, zodat je er in een issue naar kunt verwijzen.
 
-Laatst bijgewerkt: 24 december 2026.
+Laatst bijgewerkt: 25 december 2026.
 
 ## A. Het project zelf
 
@@ -168,7 +168,7 @@ ze zelf bij het archief; het issue of het dossier noemt per tekening en foto de 
 
 ## I. Het station: model en kijker
 
-Stand van 24 december 2026. De dossiers in `gebouwen/G0228_station/boom/` geven per onderdeel meer.
+Stand van 25 december 2026. De dossiers in `gebouwen/G0228_station/boom/` geven per onderdeel meer.
 
 **30. De gevel staat ongeveer 4 procent te hoog.** De scans van de bouwtekeningen zijn in de hoogte uitgerekt, en het
 model rekende in beide richtingen met dezelfde schaal. De goot van de middenbouw gaat van 13,2 naar 12,65 m; de
@@ -186,10 +186,14 @@ kadaster van rond 1894 kan het beslissen; of die bestaat, is niet bekend (beslis
 
 **33. Van de meeste kamers is geen foto van vóór 1945 gevonden.** Dat geldt voor de restauratie, de wachtkamer 1e en
 2e klasse, het postkantoor, de dienstruimten en de woningen. Van hun inrichting is alleen iets bekend uit de tekeningen,
-kranten en jaarverslagen. Deze kamers zijn nog niet gebouwd.
+kranten en jaarverslagen. In de proef uit punt 37 staan er sinds 25 december eenvoudige kamers: vloer, wanden, plafond,
+een paar deuren en vitrage. De indeling volgt waar het kan de plattegrond, de rest is een aanname. In de gewone kijker en
+in de renders zijn deze kamers nog leeg.
 
-**34. Je kijkt op veel plekken door het gebouw heen.** Dat komt door de lege kamers van punt 33. De kijker laat
-ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten.
+**34. In de gewone kijker kijk je op veel plekken door het gebouw heen.** Dat komt door de lege kamers van punt 33. De
+kijker laat ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten. In de proef uit punt 37 is dit
+opgelost ([issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)). De gewone kijker krijgt de kamers pas als
+hij opnieuw wordt gebouwd.
 
 **35. De omgeving is nog niet als geheel getoetst.** Buiten het gebouw valt niet alles samen met de luchtfoto's
 ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)). Het terrein bij het machinegebouw is te vlak
@@ -206,9 +210,10 @@ lichtere uitvoering. Sinds 25 december is er een proef die het volledige model i
 WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge.
 
 **38. Het licht in de kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
-stil. Onder de perronkap en in de tunnel is het te donker. Een deel van de oorzaak is bekend: het licht van lange, smalle
-vlakken is alleen op hun hoeken berekend. De planken van de kap zijn in het model 112 m lang en hun hoeken zitten tegen
-de eindmuren aan, waar bijna geen licht komt. Dat kan pas beter als het licht opnieuw wordt berekend.
+stil. In de gewone kijker is het onder de perronkap en in de tunnel te donker. Een deel van de oorzaak is bekend: het
+licht van lange, smalle vlakken is alleen op hun hoeken berekend. De planken van de kap zijn in het model 112 m lang en hun
+hoeken zitten tegen de eindmuren aan, waar bijna geen licht komt. De proef uit punt 37 heeft eigen licht, uitgerekend op het
+volledige model, en past de belichting per plek aan. Daar is dit opgelost.
 
 **39. De kijker is niet op een echte telefoon gemeten.** Hij is alleen getest op telefoonformaat in een browser op de
 computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting. Dat geldt ook voor de proef uit punt 37.
