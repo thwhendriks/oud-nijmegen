@@ -88,6 +88,7 @@ De film valt net als de andere beelden van het project onder CC BY-SA 4.0. Dat p
 | een andere foto | een regel in `fotos.json`, de knipmaten in `knipsels.json` (uitleg in `knip.py`) en de foto in `TOREN`. Kijk de rand na in `three/cache/film/controle/`. De foto's uit de eerste versie die nu niet meedoen, staan met hun knipmaten in de geschiedenis van git (voor issue 236) |
 | de letter van de teksten | `Lopend` in `film.css`, plus de regels met `jost` in `maak.sh` en `web/film/speler.css` |
 | de overgang naar het model | `web/film/speler.js` |
+| wie de film al zag, een nieuwe versie één keer helemaal laten zien | het nummer bij `station3-film` in `web/index.html` en `web/film/speler.js`, nu 2 |
 
 Alles in de film hangt van de tijd af, zodat elk beeld precies terug te vinden is. Gebruik dus geen `Math.random()`, geen klok en geen CSS-animaties. Kijk vooraf met `npx hyperframes preview` in `three/cache/film/liggend/` of `staand/`.
 

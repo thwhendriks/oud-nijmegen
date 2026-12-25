@@ -1133,6 +1133,7 @@ houdt het idee en de foto's, en krijgt een nieuwe regie. Het verhaal en de regel
 - **De knop "Naar het station" is een rand geworden** in plaats van een gevuld vlak. Die trok meer aandacht dan de film.
 - **Drie kleine dingen in de pagina die onrust gaven.** De eerste zin versprong een paar beeldpunten zodra de code binnen was. Wie de telefoon draaide, zag
   even het gele beginbeeld. En de afspeelknop, voor een telefoon in de spaarstand, zou over de zin staan; hij staat er nu onder.
+- **Wie de eerste versie al zag, krijgt deze één keer helemaal.** De pagina onthoudt nu welke versie je zag.
 - **Weg uit de film:** de foto's van 2025, 2019, 2008, 2006, 2004, 1986, 1983, 1981, 1970, 1960, 1953 en 1950. Ze staan met hun knipmaten in de geschiedenis van git.
 
 ### Gemeten

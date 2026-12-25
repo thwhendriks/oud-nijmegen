@@ -265,7 +265,7 @@ async function naarSlot() {
   if (!uit) zeg(gegevens.wasregel);                    // overgeslagen: dan eerst wat je ziet
   toonLagen(true);
   toonStand();
-  bewaar('station3-film', '1');
+  bewaar('station3-film', '2');                        // het nummer van de film, zie index.html
   await opVoorraad();
   if (ik !== beurt || !lagen) return;
   kleur(gegevens[maat].grond.at(-1).slice(1, 3));
