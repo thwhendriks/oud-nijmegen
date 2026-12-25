@@ -204,7 +204,9 @@ perronzijde zijn onder meer de consoles, de hekken en de tunnel lichter gemaakt.
 lichtere uitvoering.
 
 **38. Het licht in de kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
-stil. Onder de perronkap en in de tunnel is het te donker.
+stil. Onder de perronkap en in de tunnel is het te donker. Een deel van de oorzaak is bekend: het licht van lange, smalle
+vlakken is alleen op hun hoeken berekend. De planken van de kap zijn in het model 112 m lang en hun hoeken zitten tegen
+de eindmuren aan, waar bijna geen licht komt. Dat kan pas beter als het licht opnieuw wordt berekend.
 
 **39. De kijker is niet op een echte telefoon gemeten.** Hij is alleen getest op telefoonformaat in een browser op de
 computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting.

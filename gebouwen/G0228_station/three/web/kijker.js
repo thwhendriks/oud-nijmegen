@@ -640,14 +640,31 @@ function isBinnen(p) {
   const h = manifest.hal_three;
   return p.x > h.min[0] && p.x < h.max[0] && p.y > h.min[1] && p.y < h.max[1] && p.z > Math.min(h.min[2], h.max[2]) && p.z < Math.max(h.min[2], h.max[2]);
 }
+// Waar de hal aan de pleinkant begint, per halve meter afgelezen uit de tegelvloer: het middendeel springt bijna drie meter
+// naar voren. d: de hoeken van een driehoek van de vloer.
+const halVoor = new Map();
+function meetHalVoor(d) {
+  for (let i = Math.floor(Math.min(d[0], d[3], d[6]) * 2); i <= Math.max(d[0], d[3], d[6]) * 2; i++) {
+    for (const [p, q] of [[0, 3], [3, 6], [6, 0]]) {
+      const deel = (i / 2 + 0.25 - d[p]) / (d[q] - d[p]);
+      if (deel >= 0 && deel <= 1) halVoor.set(i, Math.max(halVoor.get(i) ?? -Infinity, d[p + 2] + deel * (d[q + 2] - d[p + 2])));
+    }
+  }
+}
 // hoe ver je binnen bent (0 buiten, 1 midden in de hal), voor de belichting: het oog went in een paar tellen
-function binnenheid(p) {
+function binnenheid(p, yaw) {
   const h = manifest.hal_three;
-  const zmin = Math.min(h.min[2], h.max[2]), zmax = Math.max(h.min[2], h.max[2]);
   if (!(p.x > h.min[0] && p.x < h.max[0] && p.y < h.max[1])) return 0;
-  // door de voordeur: de overgang loopt over de laatste meters voor de hal
-  const d = Math.min(p.z - zmin, zmax - p.z);
-  return THREE.MathUtils.smoothstep(d, -1.5, 3.0);
+  const achter = Math.min(h.min[2], h.max[2]), portaal = Math.max(h.min[2], h.max[2]), voor = halVoor.get(Math.floor(p.x * 2)) ?? portaal - 3.2;
+  const aan = (z, binnen, buiten) => 1 - THREE.MathUtils.smoothstep(z, binnen, buiten);
+  const perron = 1 - aan(p.z, achter - 1.5, achter + 3.0);
+  // Door de hoofdingang loopt de overgang door het diepe portaal.
+  if (voor > portaal - 3.3) return Math.min(perron, aan(p.z, portaal - 3.0, portaal + 1.5));
+  // Bij de zijdeuren pas op de laatste anderhalve meter voor de drempel: die staan open, en met de belichting van de hal is
+  // alles buiten wit. Kijk je naar het gebouw, dan begint hij iets eerder, anders is de hal vanuit de deuropening zwart, en
+  // komt er onder de luifel al een derde bij: de gevel ligt daar diep in de schaduw. In de hal zelf is het overal licht.
+  const naarGevel = Math.max(0, Math.cos(yaw));
+  return Math.min(perron, Math.max(aan(p.z, voor - 0.3 + 1.2 * naarGevel, voor + 1.5 + 1.2 * naarGevel), 0.3 * naarGevel * aan(p.z, portaal - 2.0, portaal + 1.5)));
 }
 
 // Onder de perronkap is het een paar stops donkerder dan op het plein: een dichte kap met alleen een lichtband.
@@ -685,6 +702,7 @@ function bouwVloer(meshes) {
         continue;
       }
       const tri = [a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z];
+      if (mesh.userData.info?.mat === 'tegel') meetHalVoor(tri);
       const x0 = Math.floor(Math.min(a.x, b.x, c.x) / vloer.cel), x1 = Math.floor(Math.max(a.x, b.x, c.x) / vloer.cel);
       const z0 = Math.floor(Math.min(a.z, b.z, c.z) / vloer.cel), z1 = Math.floor(Math.max(a.z, b.z, c.z) / vloer.cel);
       if ((x1 - x0 + 1) * (z1 - z0 + 1) > 40000) continue;
@@ -1129,7 +1147,7 @@ function lus(nu) {
     bezig = true;
   }
   // belichting: in de hal is het vijf stops donkerder en onder de perronkap een paar; het oog went in ongeveer een seconde
-  const inHal = binnenheid(stand.pos), onderKap = kapheid(stand.pos) * (1 - inHal);
+  const inHal = binnenheid(stand.pos, stand.yaw), onderKap = kapheid(stand.pos) * (1 - inHal);
   const doelB = inHal * (manifest.belichting_binnen ?? 4.8) + onderKap * (manifest.belichting_kap ?? 0);
   if (Math.abs(doelB - belichting) > 0.005) { belichting += (doelB - belichting) * (1 - Math.exp(-dt * 2.2)); bezig = true; }
   // onder de kap komt het licht net als in de hal vooral van de hemel
@@ -1222,6 +1240,10 @@ async function start() {
   koepel.material.uniforms.uHemel.value = hemel;
   koepel.material.uniforms.uSchaal.value = manifest.omgeving.hemel_schaal;
   scene.add(koepel);
+  // De zon schijnt live in de kijker. Door de open deuren staat hij ook in het spiegelbeeld van de hal, duizenden keren zo fel als
+  // de rest: dan glimmen zuilen, gewelf en hout als metaal. Wat hier feller is dan 1, is altijd zon of buitenlucht.
+  const EEN = THREE.DataUtils.toHalfFloat(1), punten = sbi.image.data;
+  for (let i = 0; i < punten.length; i++) if (punten[i] > EEN) punten[i] = EEN;
   omgeving.buiten = pmrem.fromEquirectangular(sb).texture;
   omgeving.binnen = pmrem.fromEquirectangular(sbi).texture;
   if (spl) { omgeving.plein = pmrem.fromEquirectangular(spl).texture; spl.dispose(); }

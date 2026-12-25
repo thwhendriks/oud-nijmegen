@@ -149,7 +149,7 @@ materialen = ["glas", "glas_lood", "matglas", "uurglas", "portaalglas", "ruit", 
 min_driehoeken = 2000     # kleinere groepen gaan heel mee
 blok = 128                # driehoeken per blokje
 fijnste_fout_mm = 0.4     # het fijnste niveau mag zoveel van het model afwijken: haalt overbodige driehoeken weg
-fijnste_fout_licht_mm = 3.0
+fijnste_fout_licht_mm = 1.0   # bij 3 mm verdwenen er op de telefoon nog kleine stukjes; 1 mm kost 3.000 driehoeken
 fout_px = 1.0             # de kijker tekent zo grof dat de afwijking kleiner blijft dan dit, in pixels van het scherm
 fout_px_licht = 1.5
 
@@ -189,10 +189,12 @@ inklap_vc_per_materiaal = { "wapen_*" = 0.08, gietijzer = 0.28, baksteen = 0.42,
 inklap_vc_groot = 0.1     # van het hele snijwerk; samen met de blokken blijft de telefoon op ongeveer 0,5 miljoen
 # Losse stukken tot zoveel driehoeken blijven heel, anders verdwijnen de stangen van de hekken en blijven de krullen over.
 # Deuren: anders blijven van de perrondeuren losse scherven over (24-12-2026). Alles heel kost 15.000 driehoeken, de rest klapt 4% verder in.
-heel_tot_driehoeken = { ijzer = 40, deur = 100 }
+# Roet (de letters op de borden), zink (goten en regenpijpen) en kalk (de rondbogen in de hal) blijven helemaal heel. Ingeklapt tot een
+# vijfde waren de letters weg, zweefden er scherven van 2 tot 3 m bij de kolommen en zaten er kieren langs de bogen. Kost samen 26.000 driehoeken (25-12-2026).
+heel_tot_driehoeken = { ijzer = 40, deur = 100, roet = 20000, zink = 20000, kalk = 20000 }
 # Alles samen op hoogstens zoveel driehoeken: is het meer, dan klapt al het snijwerk en smeedwerk naar verhouding verder in,
 # tot inklap_factor_min; blijft er ruimte over, dan minder ver, tot inklap_factor_max. Onder de grens van [controle], want inklappen komt een of twee procent hoger uit dan gevraagd.
-doel_driehoeken_m = 0.62
+doel_driehoeken_m = 0.645
 inklap_factor_min = 0.6
 inklap_factor_max = 4.0
 # Tegels zijn hoogstens zo groot, en kleiner zolang het verschil onder tegel_fout blijft (in stappen van 0 tot 255, gemiddeld).

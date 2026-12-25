@@ -713,7 +713,7 @@ Bekeken op computer- en telefoonmaat, naast de versie op `/proef/` (uit `20e0d5c
 hal, de vloeren op 0,64 m, het dichte tramhuisje, de kapsalon, de zonneschermen, de borden aan het perron (op de computer, op de letters
 na) en de perrondeuren op de telefoon.
 
-**Fouten in deze bak**
+**Fouten in deze bak** (op 25 december hersteld, op de zwarte streep na; zie "Het herstel" hieronder)
 
 | Fout | Waar | Oorzaak | Herstel |
 |---|---|---|---|
@@ -734,6 +734,60 @@ licht hangt niet af van `[licht_versie]`.
 Blender meldt bij de export van 17 groepen "Mesh ... is not valid". Volgens de sessie die de kijker maakte gaf de vorige bak die melding ook, 16 keer:
 de export controleert elk gaas en meldt het als hij iets heeft hersteld. Een zichtbaar gevolg is niet gevonden.
 
+### Het herstel (25 december, Claude Opus 5.6)
+
+Tim koos ervoor om de fouten hierboven eerst te herstellen. De nieuwe bouw is `992e972f`, op de branch `claude/g0228-kijker-herstel`.
+Aan het gebouw is niets veranderd. Het model voor de computer, het licht en de planten komen uit de bak van `be50f8a2`. Alleen de
+telefoonversie is opnieuw gemaakt, met het bewaarde licht (21 minuten), en daarna is alles opnieuw ingepakt.
+
+| Fout | Waar | Oorzaak | Wat er veranderde |
+|---|---|---|---|
+| Letters weg op de borden, kieren langs de rondbogen, zwevende stukken regenpijp | telefoon | `roet`, `kalk` en `zink` klapten te ver in | die drie blijven heel (`heel_tot_driehoeken`); het fijnste niveau mag 1 mm afwijken in plaats van 3. Langs de bovenkant van de bogen blijft een haarlijn van 1 à 2 cm over, zie "Voor de volgende bak" |
+| Letters missen stukken | computer | de eerste vereenvoudiging keek naar alle stukken tegelijk. Kleine losse stukjes verdwenen, en platte driehoeken verborgen de rand | `fijnsteNiveau` in `niveaus.mjs`: platte driehoeken eruit, dan elk los stuk apart |
+| Tekst weg op de twee rechterdeuren aan het plein en op de achterkant van perronborden (nieuw gevonden) | beide | de letters liggen 2 mm voor hun bord (`WEBLAK`), en de plaatsen worden afgerond op stappen van 5,6 mm | `letters` in `pak.mjs` zet ze 8 mm naar voren |
+| Zuilen, gewelf en hout in de hal glimmen als metaal | beide | het spiegelbeeld van de hal ziet de zon in de open deur | `kijker.js` topt de pieken af op 1 |
+| Zwarte banden onder de waterlijsten in de hal (nieuw gevonden) | beide | het licht van smalle vlakken wordt op de hoekpunten gebakken. De lijsten zijn 3 tot 6 m lang en hebben alleen hoekpunten in de pijlers, waar het donker is | `zwarteHoeken` in `pak.mjs`: een hoekpunt zonder enig licht krijgt dat van hetzelfde materiaal in de buurt |
+| Buiten bijna wit voor de zijdeuren | beide | de overgang van buiten naar binnen begon 7,5 m voor die gevel | `binnenheid` in `kijker.js` begint daar nu 1,5 m voor de drempel, en houdt rekening met de kant die je op kijkt. De hoofdingang is gelijk gebleven |
+| Beelden onder de kijker van de vorige versie | pagina | overgenomen uit `three/uit/beelden` | twaalf nieuwe beelden, zie hieronder |
+
+**Stukken die uit een plat vlak vielen**, geteld op de modellen van `be50f8a2` met de oude en de nieuwe vereenvoudiging:
+
+| Model | Oud | Nieuw |
+|---|---|---|
+| computer, buiten (0,4 mm) | 6.884 | 0 |
+| computer, hal (0,4 mm) | 43 | 0 |
+| telefoon, buiten | 879 (3 mm) | 4 (1 mm) |
+| telefoon, hal | 115 (3 mm) | 1 (1 mm) |
+
+**Uitkomst.** Alle stappen van `alles.sh` zijn zonder fouten. De telefoon blijft binnen de grenzen: 0,64 van de 0,65 miljoen
+driehoeken, 51,9 van de 52 miljoen texels, en 36 MB aan download. De snelheid is op beide maten gelijk aan die van de vorige bouw.
+Naast de bouw van `be50f8a2` gelegd op 62 standpunten op computermaat (7 bewolkt) en 23 op telefoonmaat: de fouten uit de tabel zijn weg.
+Buiten en op het perron is er, op de plek voor de zijdeuren na, vrijwel niets veranderd: gemiddeld hoogstens 2,4 van de 255 per beeld.
+Op een echte telefoon is hij nog niet getest.
+
+**De beelden onder de kijker** zijn op 1920 bij 1080 gemaakt met `three/cache/proeven/plant.mjs` en staan als PNG in `uit/beelden` van de bak.
+Hal, loketten, voorwand, plein, topgevel, van boven, perron en tunnel zijn de vaste standpunten met die naam. De andere vier
+(van, naar, in meters, en de beeldhoek): noordwand 7,5/3,2/-7,5 naar 12,39/4,24/-7,5 (67,4 graden), zuidwand -7,5/2,4/-7,5 naar
+-12,49/2,75/-7,5 (67,4), gaanderij 0/3/-5 naar 0/5,35/-9,41 (61,9) en plantsoen -20/1,75/130 naar -8/6/0.
+
+**Voor de volgende bak**
+
+- **Licht op lange vlakken.** Onder de perronkap is het vooral zo donker doordat de planken van `buiten_kapdak_vc` van eindmuur tot eindmuur
+  lopen, 112,56 m, met alleen hoekpunten aan de uiteinden. 814 m² heeft precies nul licht; met bijna nul erbij is het 1.472 m². Ook
+  gietijzer (439 m²) en baksteen (224 m²) hebben zulke vlakken. Lange vlakken met licht per hoekpunt moeten dus voor het bakken
+  in stukken, en een hoekpunt dat in een ander onderdeel steekt moet zijn licht van de buren krijgen. Dan kan `zwarteHoeken` weg.
+- **De zwarte streep van 4 cm in zes deuropeningen** heeft dezelfde oorzaak en is nog niet hersteld: `binnen_tegel_vc` bestaat alleen uit
+  die strookjes, dus er is geen verlicht hoekpunt van hetzelfde materiaal.
+- **Fijnere plaatsen.** De export uit Blender rondt de plaatsen af op 16 bits. In `buiten_roet_vc`, 370 m lang, zijn dat stappen van 5,6 mm.
+  Kleine letters vervormen daardoor: aan één kant van het bord AFGIFTE BAGAGE kruisen de poten van de A in BAGAGE. Dat zit al in
+  `uit/buiten.glb`, dus bij het inpakken is het niet te herstellen. Oplossing: 20 bits bij de export, en `roet` ook in `pak.mjs`
+  niet op 16 bits afronden. Dan kan `letters` in `pak.mjs` waarschijnlijk weg.
+- **Smalle steenranden op de telefoon.** `binnen_steen_vc` wordt voor de telefoon nog wel ingeklapt, van 134.000 naar 26.000 driehoeken. Daardoor
+  wijken de randjes langs de rondbogen tot 24 mm af en zie je een haarlijn langs de bovenkant. Zulke stukken (tot 60 driehoeken) heel laten
+  kost ongeveer 20.000 driehoeken. Ook de wijzers van de klok op het tramhuisje zijn op de telefoon weg; dat was in `be50f8a2` ook zo.
+- **De telefoon zit dicht tegen de grens** van 0,65 miljoen driehoeken: er is ruimte voor nog 12.000. De steenranden en het talud (#212)
+  passen er alleen bij als er iets anders lichter wordt.
+
 ### Aandachtspunten voor de volgende proefversie
 
 Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of getest:
@@ -743,7 +797,7 @@ Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of 
 - **Gewicht op de telefoon:** hek en struiken van het talud in de lichte uitvoering (hek 1.672 in plaats van 7.748 driehoeken, 51 in plaats van 247 struiken).
 - **Planten buiten de rand:** `three_planten.py` neemt alles uit de renderscène mee. Wat buiten `grens_m` ligt weglaten; van het talud zijn dat 90 van de 247 struiken. Is de rest te veel voor de telefoon, dan past C het aantal aan in `gebouw.toml`.
 - **Pleindeuren (#211):** de vormen "daglicht" horen niet in de kijker en worden nu al overgeslagen. Nakijken welke deuren open en dicht staan. Nagekeken na de bak van 24 december: de twee deuren links van de hoofdingang staan open, met borden.
-- **Licht:** onder de perronkap en in de tunnel is het te donker.
+- **Licht:** onder de perronkap en in de tunnel is het te donker. Een deel van de oorzaak is gevonden, zie "Voor de volgende bak" hierboven.
 - **Wapennis:** op `main` (e1694926) stopte `three_scene.bouw` op `schildering_wapen`: de achterwand was sinds 69cd324d (#117) 2 cm breder dan het beeld. Hersteld in het model in pull request 217; de grens van 1% in `three_beelden.bundel` blijft staan.
 - **Perrondeuren op de telefoon:** opgelost in de instellingen (zie hierboven), nakijken na de bak. Nagekeken: ze zijn heel.
 - **Lege kamers:** `[weglaten] binnen` laat de wachtkamer 3e klasse en het buffet weg omdat je ze van buiten niet zou zien. Dat klopt niet: ze liggen achter de ramen van het zuidelijke hoekgebouw. Hangt af van de oplossing die Tim kiest.
