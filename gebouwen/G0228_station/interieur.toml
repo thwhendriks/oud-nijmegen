@@ -1362,6 +1362,7 @@ lambrisering_m = 1.06            # GH: houten paneelwerk in de wachtkamer eerste
 plint_m = 0.15                   # op de verdieping geen lambrisering maar een plint. C.
 kroonlijst_m = 0.18
 deur_m = [2.25, 0.09]            # hoogte en breedte van de stijl. GH: deuren van 2,1 m met een kap tot 2,9 m.
+gevels_m = { plein = 1.5, perron = 15.1, west = -57.7, oost = 54.4 }     # ongeveer: glas binnen 0,8 m hiervan hoort bij die gevel. Geen maat van een blad.
 
 [kamers.kleur]
 bron = "aangenomen: licht behang (jaarverslag 1896: de wachtkamers en de kamers van de chef zijn behangen), bruin houtwerk, wit plafond, tule voor de ramen"

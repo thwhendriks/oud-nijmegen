@@ -27,7 +27,7 @@ def hout(naam, rgb, vloer, dof=0, donker=1):
     de kijker rekent met dezelfde waarden, maar alleen aan de buitenkant.
     """
     mat, k, bs = m._basis(naam)
-    mat.diffuse_color = (*rgb, 1)
+    mat.diffuse_color = (*(x*donker for x in rgb), 1)
     afwerking.eiken(k, bs, k.n("ShaderNodeNewGeometry").outputs["Position"], rgb, SimpleNamespace(z=vloer))
     if dof:
         ruw = bs.inputs["Roughness"]

@@ -410,4 +410,4 @@ def bouw_plantsoenen(B, o):
         boom(B, soort, x, y, h, r)
         dx, dy, hp = o["boomsoorten"][soort].get("steunpaal_m", (0, 0, 0))
         if hp:
-            B.staaf("stam", (x + dx, y + dy, stoep), (x + 0.7 * dx, y + 0.7 * dy, stoep + hp), 0.045)
+            B.staaf("steunpaal", (x + dx, y + dy, stoep), (x + 0.7 * dx, y + 0.7 * dy, stoep + hp), 0.045)

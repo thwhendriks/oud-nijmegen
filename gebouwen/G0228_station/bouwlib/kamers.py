@@ -14,6 +14,7 @@ from mathutils.bvhtree import BVHTree
 
 from . import geo
 
+KOPS = .3            # zo ver mag een raam voorbij een tussenwand steken; boven het plafond twee keer zo ver
 WANDEN = {"plein": (0, -1), "oost": (1, 0), "perron": (0, 1), "west": (-1, 0)}     # welke kant de wand op wijst, van de kamer af
 
 
@@ -61,7 +62,7 @@ class Kamer:
         los = {"plein": y[0], "perron": y[1], "west": x[0], "oost": x[1]}
         self.maat = {w: v for w, v in los.items() if not isinstance(v, str)}
         self.gevels = [w for w, v in los.items() if isinstance(v, str)]
-        midden = {"plein": 1.5, "perron": 15.1, "west": -57.7, "oost": 54.4}         # waar de gevels ongeveer staan, om het glas te vinden
+        midden = k["gevels_m"]
         for w in self.gevels:
             as_ = "y" if w in ("plein", "perron") else "x"
             a, b = (los["west"], los["oost"]) if as_ == "y" else (los["plein"], los["perron"])
@@ -123,13 +124,19 @@ def _kamer(B, k, c):
         gaten = []
         for g in c.gaten[w]:
             u0, u1 = c.langs(w, g[2], g[3])
-            u0, u1 = max(u0 - .02, 0), min(u1 + .02, lengte)
-            a, b = max(g[4] - .02, z0), min(g[5] + .02, z1 - .02)
+            s0, s1, r1 = max(u0 - .02, -KOPS), min(u1 + .02, lengte + KOPS), min(g[5] + .02, z1 + 2 * KOPS)
+            u0, u1 = max(s0, 0), min(s1, lengte)
+            a, b = max(g[4] - .02, z0), min(r1, z1 - .02)
             if g[4] < z0 + .3:
                 a = z0
             if u1 - u0 < .1 or b - a < .1:
                 continue
             gaten.append((u0, u1, a, b))
+            # Steekt het raam een stukje voorbij de tussenwand of het plafond, dan zit daar de kopse kant van die wand of vloer
+            for e, f, o, t in ((s0, 0, a, r1), (lengte, s1, a, r1), (max(s0, 0), min(s1, lengte), z1 - .02, r1)):
+                if f - e > .001 and t - o > .001:
+                    B.vlak("kamerwand", [st.p(f, o), st.p(e, o), st.p(e, t), st.p(f, t)])
+            u0, u1, b = min(u0, s0), max(u1, s1), max(b, r1)
             d = .012 - c.glasdiepte(w, g)                    # de dagkant, tot vlak voor het glas
             for p, q in (((u0, a), (u1, a)), ((u1, a), (u1, b)), ((u1, b), (u0, b)), ((u0, b), (u0, a))):
                 mat = "kamerhout" if p[1] == q[1] == a else "kamerwand"

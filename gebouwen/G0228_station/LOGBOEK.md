@@ -4150,3 +4150,50 @@ doorkijk of gat, en de buitenkant is gelijk. In de gewone renders is het glas do
 **Aangenomen (C):** de indeling, het groene hout en de diktes van plint (0,20 m) en tussenwand (0,08 m). Er is geen plattegrond.
 
 **Nog te doen.** De nieuwe vlakken liggen in de zone buiten en staan pas in de kijker na de eerstvolgende bak daarvan.
+
+### #232 · Kamers achter de ramen, hout op alle deuren, de baksteen van de gevel in de hal (Claude Code, Opus 5.6, 25-12-2026)
+
+Tim bekeek de proefkijker met het volledige model en zag drie dingen aan het gebouw: je kijkt van het perron dwars door de vleugels naar het plein, de
+baksteen in de hal heeft een andere kleur dan buiten, en de deuren ook. De kijker zelf en het licht staan in een eigen pull request.
+
+**Kamers (B3 tot B11, C).** `bouwlib/kamers.py` zet achter de ramen van de vleugels en de hoekgebouwen 29 eenvoudige kamers: vloer, wanden, plafond,
+lambrisering, kroonlijst, deuren en vitrage, verder leeg. Tim koos deze oplossing (C) op 24-12-2026 uit het voorstel.
+
+| Onderdeel | Bron | Betr. |
+|---|---|---|
+| Indeling en binnenmaten | plattegrond 959-3203, op 0,1 m, via de dossiers B3 tot B11 | C |
+| Hoogte van vloer en plafond | doorsneden 959-3208 (PR en NO) en 959-3209 (GH) | B |
+| Kleur, profielen, plaats van een deel van de deuren, vitrage | aangenomen | C |
+
+- Aan een gevel loopt een kamer tot 10 cm achter het glas dat er gebouwd is. Verandert de gevel (#195), dan schuift die wand vanzelf mee.
+- Op zeven plekken steekt een raam voorbij een tussenwand (tot 19 cm) of boven het plafond (53 cm). Daar staat nu de kopse kant van die wand of vloer achter
+  het glas. Boven het plafond verdwijnt dat vrijwel als de hoekgebouwen 4% lager worden.
+- Achter 19 dakramen en torenvensters staat een ondiepe bergruimte. Een straaltoets wijst aan welke ramen er een nodig hebben (`zolders()`).
+- Een uitgewerkte kamer komt later in de plaats van een regel in `interieur.toml`, `[[kamers.kamer]]`. De wachtkamer derde klasse is er al een.
+- De kamers staan standaard uit. Alleen het volledige model van de proefkijker neemt ze mee; renders, webmodel en gewone kijker blijven zoals ze waren.
+
+**Baksteen in de hal.** Ribben, bogen en zuiltjes hadden een eigen steen, met andere tinten en lichte voegen. Ze gebruiken nu het materiaal van de gevel
+(`materialen.baksteen`), met de lagen om de vorm heen. Regen, groene aanslag en herstelde plekken zijn er binnen niet.
+
+**Deuren.** Alle deuren waren effen bruin geverfd, en binnen een andere kleur dan buiten. `[kleuren.deur]` in `gebouw.toml` wijst nu naar het gelakte eiken
+van de ingang en het loket (`eiken_bureau`), met nerf.
+
+- Aan het perron was dat eerst te licht, zag Tim. Op HUA 154648 (1918-1923) zijn de deuren daar bijna zwart, zonder weerschijn van het felle licht naast
+  de kap. Aan de buitenkant kaatst het hout daarom half zoveel licht terug (`donker`) en glanst het nauwelijks (`dof`). De nerf blijft gelijk.
+- In de hal is het precies het hout van het loket. Op GN8177 en GN11218 zijn de deuren ook donker, maar een nerf is er niet op te zien: hout en kleur blijven C.
+- De halkant van de perrondeuren en de pleindeuren heeft nu hetzelfde paneelwerk als de buitenkant (`perrongevel.haldeur_van_binnen`). Geen foto toont die kant
+  van de perrondeuren.
+
+**Korrel in kale grond.** Terrein, grindpad en het bitumen van de platte daken hadden één effen kleur. Ze hebben nu een korrel met vage vlekken, om dezelfde
+gemiddelde kleur heen.
+
+**Getoetst.**
+
+- De gewone bouw op detail 1, en met `--interieur --render geen`, loopt zonder fouten.
+- Kijklijnen door 80 ramen van de vleugels en de hoekgebouwen, vanaf ooghoogte op 7 m, in het volledige model: van 72.100 lijnen door het glas komt er geen
+  enkele aan de andere kant weer uit. 52 gaan schuin door een hoekkamer met ramen aan twee kanten, en dat hoort zo.
+- Twee kleine ramen aan het plein (x −46,3 en 29,7 m, boven in de kap) kijken in de kale kapruimte. De dakkapellen zien bij 2% van de lijnen hun eigen dak.
+- Samen gebouwd met de nieuwe hoofdmaten van pull request 229 geeft dezelfde toets hetzelfde beeld. De kamers hebben daar een eigen regel in `schaal.toml`
+  voor nodig; die staat klaar.
+
+**Nog te doen.** De gewone kijker laat hout en baksteen pas zien na een nieuwe bak. De kamers staan daar uit.
