@@ -845,8 +845,18 @@ het licht van het ene vlak door in het andere, en dan staan er witte randen onde
 tot 3 keer zo grof, want dat zie je alleen door een deur of een raam. Zonder die regel ging in de hal meer dan de helft van het
 textuurgeheugen naar materialen achter de muur.
 
+**Niet dubbel ophalen.** De telefoon heeft plek voor de helft van de pagina's en wisselt dus veel. Eerst vroeg hij er meer aan dan hij kwijt kon:
+een derde kwam binnen en ging meteen weer weg. Nu vraagt hij een pagina alleen aan als er iets staat wat duidelijk minder nodig is. Wat hij
+weggooit blijft bovendien ingepakt in een voorraad van 40 MB in het gewone geheugen; terughalen kost dan geen internet.
+
+| Rondje in telefoonstand | Eerst | Nu |
+|---|---|---|
+| Opgehaald, met het laden erbij | 344 MB | 231 MB |
+| Over 50 Mbit/s: grootste afwijking, de helft van de tijd hoogstens | 3,0 beeldpunt | 1,4 |
+| Over 50 Mbit/s: negen tiende van de tijd hoogstens | 28 beeldpunt | 9 |
+
 **Noodstand.** Sluit de telefoon de pagina omdat het geheugen op is, dan begint de kijker de volgende keer met 800 pagina's, 60 MB aan
-texturen en een iets kleiner beeld. Dat geldt een dag; in het paneel is het om te zetten (Geheugen: ruim of zuinig). Raakt de telefoon de
+texturen, een kleinere voorraad en een iets kleiner beeld. Dat geldt een dag; in het paneel is het om te zetten (Geheugen: ruim of zuinig). Raakt de telefoon de
 videokaart twee keer binnen een minuut kwijt, dan gebeurt hetzelfde.
 
 **Een haperende verbinding.** Komt er 40 seconden niets binnen, dan vraagt de kijker het stuk opnieuw. Mislukt er iets, dan komt het later
@@ -913,6 +923,7 @@ Alleen metingen zonder Blender op de videokaart tellen mee. Een verschil van een
 | Videokaart per beeld | 6,8 ms | 8,4 ms |
 | Scherpte | 97% | 99% |
 | Geheugen voor vorm en texturen, op het eind | 241 MB | 523 MB |
+| Voorraad ingepakte pagina's | 40 MB | geen |
 
 Rekent er tegelijk iets anders op de videokaart, zoals Blender, dan zakt dat rondje naar 40 tot 53 beelden per seconde.
 
@@ -927,6 +938,7 @@ Rekent er tegelijk iets anders op de videokaart, zoals Blender, dan zakt dat ron
   zachter metselwerk dan bij stilstand. Snoeren dunner dan een beeldpunt, zoals van de lampen in de hal, lijken dan even gestippeld.
 - In Safari's motor binnen een afgeschermd venster van een ander adres, zoals op claude.ai. De textuur-uitpakker heeft daar `'unsafe-eval'` nodig,
   net als in de gewone kijker.
+- Vijftig keer willekeurig verspringen, ook over een haperende server: daarna staat alles er, geen pagina dubbel en geen plek kwijt.
 - Storingen nagespeeld: verzoeken die niet antwoorden, halverwege stilvallen of een fout geven, laden terwijl de pagina op de achtergrond staat,
   en drie keer de videokaart kwijtraken. Alles komt daarna goed, of er staat een melding.
 - `pak.mjs` geeft voor de bestaande kijker dezelfde bestanden als ervoor.

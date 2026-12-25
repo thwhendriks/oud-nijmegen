@@ -149,18 +149,20 @@ export class Model {
 
 /** Haalt pagina's op naar behoefte, met een vast aantal plekken op de videokaart. */
 export class Stroom {
-  /** alles: er is plek voor het hele model, dus de rest mag alvast mee als het rustig is. */
-  constructor({ model, plekken, haal, werkers, zet, tegelijk = 6, alles = false }) {
-    Object.assign(this, { model, plekken, haal, werkers, zet, tegelijk, alles });
+  /** alles: er is plek voor het hele model, dus de rest mag alvast mee als het rustig is. voorraad: bytes voor ingepakte pagina's. */
+  constructor({ model, plekken, haal, werkers, zet, tegelijk = 6, alles = false, voorraad = 0 }) {
+    Object.assign(this, { model, plekken, haal, werkers, zet, tegelijk, alles, voorraad });
     const n = model.paginas.length;
     this.plek = new Int32Array(n).fill(-1);
     this.bezig = new Uint8Array(n);
     this.vrij = Array.from({ length: plekken }, (_, i) => plekken - 1 - i);
     this.binnen = [];               // uitgepakt, wacht op zijn beurt om naar de videokaart te gaan
     this.drempel = 0; this.tekort = 0;
-    this.onderweg = 0;
+    this.onderweg = 0;               // verzoeken die lopen
+    this.komt = 0;                   // pagina's die eraan komen: opgehaald, uitgepakt of wachtend in binnen
     this.opgehaald = 0;
     this.gewisseld = 0;
+    this.kast = new Map(); this.inKast = 0;
     this.vast = model.paginas.filter((p) => p[5] < 0).length;
   }
 
@@ -178,23 +180,37 @@ export class Stroom {
   }
 
   async neemOp({ bestand, van, tot, p, rustig }) {
-    const { paginas, nd } = this.model;
-    for (const i of p) this.bezig[i] = 1;
+    const { paginas } = this.model;
+    for (const i of p) this.begin(i);
     this.onderweg++;
     try {
       const b = await this.haal(`data/vorm_${bestand}.bin`, van, tot, rustig);
       this.opgehaald += tot - van;
-      await Promise.all(p.map(async (i) => {
-        const q = paginas[i], stuk = b.slice(q[1] - van, q[1] - van + q[2]);
-        const r = await this.werkers.doe({ taak: 'pagina', data: stuk, tel: q.slice(6, 10), lengte: q.slice(10, 14), nd: nd.slice(q[3], q[3] + q[4]) }, [stuk]);
-        this.binnen.push([i, r.uit]);
-      }));
+      await Promise.all(p.map((i) => { const q = paginas[i], stuk = b.slice(q[1] - van, q[1] - van + q[2]); this.bewaar(i, stuk); return this.pakUit(i, stuk); }));
     } catch (e) {
       console.warn('pagina:', e.message || e);
-      for (const i of p) this.bezig[i] = 0;
+      const er = new Set(this.binnen.map((x) => x[0]));
+      for (const i of p) if (!er.has(i)) this.klaar(i);
       if (p[0] < this.vast) throw e;                       // zonder de grove vorm kan er niets getekend worden
     } finally { this.onderweg--; }
   }
+  begin(i) { if (!this.bezig[i]) { this.bezig[i] = 1; this.komt++; } }
+  klaar(i) { if (this.bezig[i]) { this.bezig[i] = 0; this.komt--; } }
+
+  async pakUit(i, stuk) {
+    const { paginas, nd } = this.model, q = paginas[i];
+    const r = await this.werkers.doe({ taak: 'pagina', data: stuk, tel: q.slice(6, 10), lengte: q.slice(10, 14), nd: nd.slice(q[3], q[3] + q[4]) }, this.voorraad ? [] : [stuk]);
+    this.binnen.push([i, r.uit]);
+  }
+
+  /** Is er niet voor alles plek, dan blijft wat kort geleden is opgehaald ingepakt bewaard: terughalen kost dan geen internet. */
+  bewaar(i, stuk) {
+    if (!this.voorraad || i < this.vast) return;
+    this.uitKast(i);
+    this.kast.set(i, stuk); this.inKast += stuk.byteLength;
+    for (const [q, s] of this.kast) { if (this.inKast <= this.voorraad) break; this.kast.delete(q); this.inKast -= s.byteLength; }
+  }
+  uitKast(i) { const s = this.kast.get(i); if (s) { this.kast.delete(i); this.inKast -= s.byteLength; } return s; }
 
   /** Zet wat er uitgepakt klaarligt op de videokaart, hoogstens zoveel per beeld. Geeft terug: 0 niets, 1 alleen vooruit geladen, 2 iets wat nu in beeld hoort. */
   leeg(hoogstens) {
@@ -202,7 +218,7 @@ export class Stroom {
     let n = 0, soort = 0;
     while (this.binnen.length && n < hoogstens) {
       const [i, data] = this.binnen.shift();
-      this.bezig[i] = 0;
+      this.klaar(i);
       if (this.plek[i] >= 0) continue;
       let s = this.vrij.pop();
       if (s === undefined) {
@@ -211,6 +227,8 @@ export class Stroom {
         for (let q = this.vast; q < this.plek.length; q++) if (this.plek[q] >= 0 && model.belang[q] < w) { w = model.belang[q]; laagst = q; }
         if (laagst < 0) continue;
         s = this.plek[laagst]; this.plek[laagst] = -1; model.aanwezig[laagst] = 0; this.gewisseld++; soort = 2;      // misschien stond hij nog in beeld
+        const oud = this.uitKast(laagst);
+        if (oud) this.bewaar(laagst, oud);                 // grote kans dat die zo weer nodig is
       }
       this.plek[i] = s;
       this.zet(i, s, data);
@@ -227,17 +245,35 @@ export class Stroom {
     const { model } = this, { belang, paginas } = model;
     let { tegelijk } = this;
     this.tekort = 0; this.drempel = drempel;
-    let slechtst = 0;
-    if (this.vrij.length <= this.binnen.length) { slechtst = Infinity; for (let q = this.vast; q < this.plek.length; q++) if (this.plek[q] >= 0 && belang[q] < slechtst) slechtst = belang[q]; }
     const wil = [];
-    for (let p = this.vast; p < paginas.length; p++) if (belang[p] > drempel && this.plek[p] < 0) { this.tekort++; if (!this.bezig[p] && belang[p] > slechtst * 1.2) wil.push(p); }
+    for (let p = this.vast; p < paginas.length; p++) if (belang[p] > drempel && this.plek[p] < 0) { this.tekort++; if (!this.bezig[p]) wil.push(p); }
+    wil.sort((a, b) => belang[b] - belang[a]);
+    // Is alles bezet, dan moet de zoveelste op dit lijstje het winnen van de zoveelste die weg kan. Anders komt hij voor niets.
+    const over = this.vrij.length - this.komt;
+    if (over < wil.length) {
+      const weg = [];
+      for (let q = this.vast; q < this.plek.length; q++) if (this.plek[q] >= 0) weg.push(belang[q]);
+      weg.sort((a, b) => a - b);
+      let n = Math.max(0, over);
+      while (n < wil.length && n - over < weg.length && belang[wil[n]] > weg[n - over] * 1.2) n++;
+      wil.length = n;
+    }
+    // wat nog in de voorraad ligt hoeft alleen uitgepakt te worden
+    let uit = 0;
+    for (const p of wil) {
+      if (uit >= 24) break;
+      const s = this.uitKast(p);
+      if (!s) continue;
+      uit++; this.begin(p); this.bewaar(p, s);
+      this.pakUit(p, s).catch((e) => { console.warn('pagina:', e.message || e); this.uitKast(p); this.klaar(p); });
+    }
+    if (uit) for (let k = wil.length - 1; k >= 0; k--) if (this.bezig[wil[k]] || this.kast.has(wil[k])) wil.splice(k, 1);
     const extra = !wil.length;
     if (extra && this.alles && rustig) {
       tegelijk = 4;
       if (this.onderweg < tegelijk && this.vrij.length > this.binnen.length + 24) for (let p = this.vast; p < paginas.length; p++) if (this.plek[p] < 0 && !this.bezig[p]) wil.push(p);
     }
     if (this.onderweg >= tegelijk || !wil.length) return;
-    wil.sort((a, b) => belang[b] - belang[a]);
     const rest = new Set(wil);
     for (const p of wil) {
       if (this.onderweg >= tegelijk) break;
