@@ -42,7 +42,8 @@ export function zelfdePlek(pos) {
 }
 
 // De hoekpunten van een stuk gaas apart: meshoptimizer kopieert anders bij elke groep het hele gaas.
-function uitsnede(idx, pos, attr, nAttr, los) {
+// echt(v, k): het hoekpunt in pos (k = 0) en in attr (k = 1), voor lijsten waar er hoekpunten bij kwamen.
+function uitsnede(idx, pos, attr, nAttr, los, echt = (v) => v) {
   const kaart = new Map(), lokaal = new Uint32Array(idx.length), terug = [];
   for (let i = 0; i < idx.length; i++) {
     let k = kaart.get(idx[i]);
@@ -52,9 +53,9 @@ function uitsnede(idx, pos, attr, nAttr, los) {
   const n = terug.length, p = new Float32Array(n * 3), a = attr ? new Float32Array(n * nAttr) : null;
   const slot = los ? new Uint8Array(n) : null;
   for (let i = 0; i < n; i++) {
-    const v = terug[i];
-    p[i * 3] = pos[v * 3]; p[i * 3 + 1] = pos[v * 3 + 1]; p[i * 3 + 2] = pos[v * 3 + 2];
-    if (a) for (let k = 0; k < nAttr; k++) a[i * nAttr + k] = attr[v * nAttr + k];
+    const v = terug[i], q = echt(v, 0), w = echt(v, 1);
+    p[i * 3] = pos[q * 3]; p[i * 3 + 1] = pos[q * 3 + 1]; p[i * 3 + 2] = pos[q * 3 + 2];
+    if (a) for (let k = 0; k < nAttr; k++) a[i * nAttr + k] = attr[w * nAttr + k];
     if (slot) slot[i] = los(v) ? 1 : 0;
   }
   return { lokaal, terug, p, a, slot };
@@ -310,10 +311,11 @@ function gat(voor, na, pos, plek) {
  * verlies: zoveel keer telt de fout extra mee als alles wat er te zien was wegvalt. Een spijl van een hek is 15 mm dik. Valt hij weg, dan is
  * de fout ook 15 mm, op 20 m minder dan een beeldpunt, en toch wordt een hek een kale leuning (25-12-2026).
  * open: zo zwaar telt een stuk dat uit een los onderdeel wegvalt, als deel van zijn breedte (zie gat).
+ * stand: { blokken, groepen }: ga verder met blokjes die al een niveau hebben, in plaats van met indices (zie maakPerVak).
  * Geeft { indices, blokjes: [{ start, tel, bol, kegel, zelf, ouder }], groepen: [[x, y, z, r, fout]], fijnst, erbij }.
  * erbij: de hoekpunten na de laatste van pos, elk [hoekpunt met de plek, hoekpunt met de rest] (zie metErbij).
  */
-export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, fijnsteFout = 0, rand = null, verlies = 0, open = 0 }) {
+export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, fijnsteFout = 0, rand = null, verlies = 0, open = 0, stand = null }) {
   let plek = zelfdePlek(pos);
   const n = pos.length / 3, bron = [], paren = new Map();
   const erbij = (p, a) => {
@@ -335,11 +337,11 @@ export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, 
   };
   const vast = new Uint8Array(n);          // plekken van opgegeven blokjes: die rand blijft staan
   if (rand) for (let i = 0; i < rand.length; i++) if (rand[i]) vast[plek[i]] = 1;
-  const begin = fijnsteFout > 0 ? fijnsteNiveau(indices, pos, attr, nAttr, gewichten, plek, fijnsteFout, (v) => vast[plek[v]] === 1) : indices;
-  const groepen = [[0, 0, 0, 0, 0]];         // groep 0: het fijnste niveau, zonder fout
+  const begin = stand ? [] : fijnsteFout > 0 ? fijnsteNiveau(indices, pos, attr, nAttr, gewichten, plek, fijnsteFout, (v) => vast[plek[v]] === 1) : indices;
+  const groepen = stand ? [...stand.groepen] : [[0, 0, 0, 0, 0]];         // groep 0: het fijnste niveau, zonder fout
   // heel: het aanzicht van het origineel op de plek van dit blokje
   const maakBlokje = (idx, zelf, deel = null) => ({ idx, zelf, pogingen: 0, ...omhulling(idx, pos), heel: verlies ? aanzicht(idx, pos).map((x, k) => (deel ? x * deel[k] : x)) : null });
-  let wacht = inBlokjes(begin, pos, blok, plek).map((d) => maakBlokje(d, 0));
+  let wacht = stand ? stand.blokken.map((b) => ({ ...b, pogingen: 0 })) : inBlokjes(begin, pos, blok, plek).map((d) => maakBlokje(d, 0));
   const uit = [];
   const eigenaar = new Int32Array(n);
   while (wacht.length > 1) {
@@ -386,7 +388,7 @@ export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, 
   for (const b of wacht) uit.push({ ...b, ouder: -1 });
   const lijst = new Uint32Array(uit.reduce((n, b) => n + b.idx.length, 0));
   let start = 0;
-  const blokjes = uit.map((b) => { lijst.set(b.idx, start); const r = { start, tel: b.idx.length, bol: b.bol, kegel: b.kegel, zelf: b.zelf, ouder: b.ouder }; start += b.idx.length; return r; });
+  const blokjes = uit.map((b) => { lijst.set(b.idx, start); const r = { start, tel: b.idx.length, bol: b.bol, kegel: b.kegel, zelf: b.zelf, ouder: b.ouder, heel: b.heel }; start += b.idx.length; return r; });
   return { indices: lijst, blokjes, groepen, fijnst: begin.length / 3, erbij: bron };
 }
 
@@ -400,34 +402,64 @@ export function metErbij(lijst, maat, erbij, plaats = false) {
 }
 
 /**
- * Als maakNiveaus, maar dan per vak van `vak` meter, en op de grens van twee vakken blijft elk punt staan. Een nok van 112 m wordt anders op
- * de grovere niveaus een paar driehoeken over de hele lengte: die moeten dan in één keer opgehaald en getekend worden, ook als je maar een
- * stuk ervan ziet, en ze passen niet in de fijne opslag van de proefkijker (delen.mjs).
+ * Als maakNiveaus, maar dan per vak, en op de grens van twee vakken blijft elk punt staan. Een nok van 112 m wordt anders op de grovere niveaus
+ * een paar driehoeken over de hele lengte: die moeten dan in één keer opgehaald en getekend worden, ook als je maar een stuk ervan ziet, en ze
+ * passen niet in de fijne opslag van de proefkijker (delen.mjs).
+ * vakken: de maten (m). Wat in een vak van de eerste maat overblijft gaat verder in vakken van de tweede, en zo door. Zonder dat hield elk van de
+ * duizenden vakjes zijn eigen laatste blokje, en die moeten altijd klaarstaan: samen was dat meer dan er op een telefoon aan schaduw past.
  */
-export function maakPerVak({ indices, pos, attr, nAttr, vak, ...rest }) {
-  const plek = zelfdePlek(pos), van = new Int32Array(pos.length / 3).fill(-1), rand = new Uint8Array(pos.length / 3), vakken = new Map();
+export function maakPerVak({ indices, pos, attr, nAttr, vakken, ...rest }) {
+  const plek = zelfdePlek(pos), n = pos.length / 3, klaar = [], groepen = [[0, 0, 0, 0, 0]], erbij = [], echt = (v, k) => (v < n ? v : erbij[v - n][k]);
+  const heel = (l) => { const h = new Uint32Array(l.reduce((s, b) => s + b.length, 0)); let o = 0; for (const b of l) { h.set(b, o); o += b.length; } return h; };
+  // blokjes en groepen van een vak terug naar de nummers van het geheel; geeft de blokjes zonder grover niveau
+  const neem = (r, terug, basis) => {
+    const m = terug.length, eerste = n + erbij.length - m, open = [], nr = (g) => (g < basis.length ? basis[g] : g - basis.length + eersteGroep), eersteGroep = groepen.length;
+    for (const g of r.groepen.slice(basis.length)) groepen.push(g);
+    for (const [p, a] of r.erbij) erbij.push([echt(terug[p], 0), echt(terug[a], 1)]);
+    for (const b of r.blokjes) {
+      const q = { ...b, idx: r.indices.slice(b.start, b.start + b.tel).map((i) => (i < m ? terug[i] : i + eerste)), zelf: nr(b.zelf), ouder: b.ouder < 0 ? -1 : nr(b.ouder) };
+      (q.ouder < 0 ? open : klaar).push(q);
+    }
+    return open;
+  };
+  // de eerste ronde: de driehoeken zelf
+  const van = new Int32Array(n).fill(-1), rand = new Uint8Array(n), per = new Map();
   for (let t = 0; t < indices.length; t += 3) {
-    const h = [indices[t], indices[t + 1], indices[t + 2]], s = [0, 1, 2].map((k) => Math.floor((pos[h[0] * 3 + k] + pos[h[1] * 3 + k] + pos[h[2] * 3 + k]) / 3 / vak)).join();
-    let v = vakken.get(s);
-    if (!v) vakken.set(s, v = { nr: vakken.size, hoeken: [] });
+    const h = [indices[t], indices[t + 1], indices[t + 2]], s = [0, 1, 2].map((k) => Math.floor((pos[h[0] * 3 + k] + pos[h[1] * 3 + k] + pos[h[2] * 3 + k]) / 3 / vakken[0])).join();
+    let v = per.get(s);
+    if (!v) per.set(s, v = { nr: per.size, hoeken: [] });
     v.hoeken.push(...h);
     for (const i of h) { const p = plek[i]; if (van[p] === -1) van[p] = v.nr; else if (van[p] !== v.nr) rand[p] = 1; }
   }
-  const stukken = [], blokjes = [], groepen = [[0, 0, 0, 0, 0]], erbij = [], n = pos.length / 3;
-  let start = 0, fijnst = 0;
-  for (const { hoeken } of vakken.values()) {
-    const u = uitsnede(hoeken, pos, attr, nAttr, (v) => rand[plek[v]] === 1), r = maakNiveaus({ indices: u.lokaal, pos: u.p, attr: u.a, nAttr, rand: u.slot, ...rest }), basis = groepen.length - 1;
-    for (const b of r.blokjes) blokjes.push({ ...b, start: b.start + start, zelf: b.zelf ? b.zelf + basis : 0, ouder: b.ouder < 0 ? -1 : b.ouder + basis });
-    for (const g of r.groepen.slice(1)) groepen.push(g);
-    const m = u.terug.length, basisErbij = n + erbij.length - m;
-    stukken.push(r.indices.map((i) => (i < m ? u.terug[i] : i + basisErbij)));
-    for (const [p, a] of r.erbij) erbij.push([u.terug[p], u.terug[a]]);
-    start += r.indices.length; fijnst += r.fijnst;
+  let top = [], fijnst = 0;
+  for (const { hoeken } of per.values()) {
+    const u = uitsnede(hoeken, pos, attr, nAttr, (v) => rand[plek[v]] === 1), r = maakNiveaus({ indices: u.lokaal, pos: u.p, attr: u.a, nAttr, rand: u.slot, ...rest });
+    for (const b of neem(r, u.terug, [0])) top.push(b);
+    fijnst += r.fijnst;
   }
-  const lijst = new Uint32Array(start);
-  let o = 0;
-  for (const s of stukken) { lijst.set(s, o); o += s.length; }
-  return { indices: lijst, blokjes, groepen, fijnst, erbij };
+  // daarna: wat er overbleef, per groter vak
+  for (const maat of vakken.slice(1)) {
+    if (top.length < 2) break;
+    const U = uitsnede(heel(top.map((b) => b.idx)), pos, attr, nAttr, null, echt), waar = zelfdePlek(U.p), wie = new Int32Array(waar.length).fill(-1), vast = new Uint8Array(waar.length), stel = new Map();
+    let o = 0;
+    for (const b of top) {
+      const s = b.bol.slice(0, 3).map((x) => Math.floor(x / maat)).join(), lokaal = U.lokaal.subarray(o, o += b.idx.length);
+      let v = stel.get(s);
+      if (!v) stel.set(s, v = { nr: stel.size, blokken: [] });
+      v.blokken.push({ ...b, idx: lokaal });
+      for (const i of lokaal) { const p = waar[i]; if (wie[p] === -1) wie[p] = v.nr; else if (wie[p] !== v.nr) vast[p] = 1; }
+    }
+    top = [];
+    for (const { blokken } of stel.values()) {
+      const u = uitsnede(heel(blokken.map((b) => b.idx)), U.p, U.a, nAttr, (v) => vast[waar[v]] === 1), basis = [...new Set([0, ...blokken.map((b) => b.zelf)])];
+      let q = 0;
+      const stand = { groepen: basis.map((g) => groepen[g]), blokken: blokken.map((b) => ({ ...b, idx: u.lokaal.slice(q, q += b.idx.length), zelf: basis.indexOf(b.zelf) })) };
+      for (const b of neem(maakNiveaus({ pos: u.p, attr: u.a, nAttr, rand: u.slot, stand, ...rest }), u.terug.map((i) => U.terug[i]), basis)) top.push(b);
+    }
+  }
+  const alle = [...klaar, ...top];
+  let start = 0;
+  return { indices: heel(alle.map((b) => b.idx)), blokjes: alle.map((b) => { const r = { start, tel: b.idx.length, bol: b.bol, kegel: b.kegel, zelf: b.zelf, ouder: b.ouder }; start += r.tel; return r; }), groepen, fijnst, erbij };
 }
 
 /** Hoeveel driehoeken er getekend worden als overal dezelfde fout (in meters) mag. Voor het log. */

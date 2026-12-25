@@ -40,7 +40,7 @@ const BESTAND = 30e6;                           // geen bestand groter dan dit (
 const STAP = 1 / 4096, STAP_UV = 1 / 2048;      // m: fijnste raster voor plek en textuur
 const MAX_PUNTEN = 256, MAX_DRIE = 128;
 const LANG = 15.8;                              // m: langere driehoeken en blokjes gaan in stukken, dan past het fijnste raster overal in 16 bits
-const VAK = 12;                                 // m: de niveaus worden per vak gemaakt
+const VAKKEN = [12, 36, 108, Infinity];         // m: de niveaus worden per vak gemaakt, en wat overblijft in steeds grotere vakken
 
 const manifestVan = () => JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8'));
 /** planten.bin: een kop in JSON met daarachter de tabellen (zie bouwlib/three_planten.py). */
@@ -97,7 +97,7 @@ async function vorm(zone) {
       // een hoekpunt mag weg als het licht er ongeveer hetzelfde is: 4 mm afwijking per stop licht, 1 cm voor alles of niets aan zon
       const attr = new Float32Array(n * 5), stops = licht.groepen[naam].hoog - licht.groepen[naam].laag;
       for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) attr[i * 5 + k] = nor[i * 3 + k]; attr[i * 5 + 3] = ((vc[i] & 511) / 511) * stops; attr[i * 5 + 4] = ((vc[i] >>> 23) & 127) / 127; }
-      const r = maakPerVak({ indices: idx, pos, attr, nAttr: 5, vak: VAK, gewichten: [0.006, 0.006, 0.006, 0.004, 0.01], blok: MAX_DRIE, fijnsteFout: (detail.fijnste_fout_mm ?? 0.4) / 1000, verlies: detail.verlies ?? 0, open: detail.open ?? 0 });
+      const r = maakPerVak({ indices: idx, pos, attr, nAttr: 5, vakken: VAKKEN, gewichten: [0.006, 0.006, 0.006, 0.004, 0.01], blok: MAX_DRIE, fijnsteFout: (detail.fijnste_fout_mm ?? 0.4) / 1000, verlies: detail.verlies ?? 0, open: detail.open ?? 0 });
       groepen = r.groepen; lijst = r.indices; fijnst = r.fijnst; erbij = r.erbij;
       blokjes = r.blokjes.map((b) => ({ hoeken: lijst.subarray(b.start, b.start + b.tel), zelf: b.zelf, ouder: b.ouder }));
       console.log(`  ${naam}: ${idx.length / 3} driehoeken, fijnst ${r.fijnst}, bij 10/30/100 mm ${[0.01, 0.03, 0.1].map((x) => bijFout(r, x)).join('/')}`);
