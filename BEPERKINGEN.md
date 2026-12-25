@@ -201,7 +201,9 @@ ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten.
 
 **37. De kijker toont minder dan het model.** Het model heeft geen maximum aan detail, de kijker wel. Aan de
 perronzijde zijn onder meer de consoles, de hekken en de tunnel lichter gemaakt. De telefoon krijgt een eigen, nog
-lichtere uitvoering.
+lichtere uitvoering. Sinds 25 december is er een proef die het volledige model in delen laadt, ook op de telefoon
+([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230)). Die staat nog niet online en werkt alleen in browsers met
+WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge.
 
 **38. Het licht in de kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
 stil. Onder de perronkap en in de tunnel is het te donker. Een deel van de oorzaak is bekend: het licht van lange, smalle
@@ -209,7 +211,7 @@ vlakken is alleen op hun hoeken berekend. De planken van de kap zijn in het mode
 de eindmuren aan, waar bijna geen licht komt. Dat kan pas beter als het licht opnieuw wordt berekend.
 
 **39. De kijker is niet op een echte telefoon gemeten.** Hij is alleen getest op telefoonformaat in een browser op de
-computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting.
+computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting. Dat geldt ook voor de proef uit punt 37.
 
 **40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
 rekentijd. Welke versie online staat, staat in `README.md`.

@@ -37,7 +37,7 @@ export const PAGINA = 128 * 1024;               // bytes op de videokaart
 const BESTAND = 30e6;                           // geen bestand groter dan dit (de besloten proefpagina staat 32 MB toe)
 const STAP = 1 / 4096, STAP_UV = 1 / 2048;      // m: fijnste raster voor plek en textuur
 const MAX_PUNTEN = 256, MAX_DRIE = 128;
-const LANG = 60;                                // m: langere driehoeken en blokjes gaan in stukken, dan is het raster hoogstens 1 mm
+const LANG = 60;                                // m: langere driehoeken en blokjes gaan in stukken, dan is het raster hoogstens 2 mm
 
 const manifestVan = () => JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8'));
 /** planten.bin: een kop in JSON met daarachter de tabellen (zie bouwlib/three_planten.py). */

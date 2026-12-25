@@ -803,3 +803,126 @@ Doorgegeven door de review-agent en thread C op 24-12-2026, nog niet gebouwd of 
 - **Wapennis:** op `main` (e1694926) stopte `three_scene.bouw` op `schildering_wapen`: de achterwand was sinds 69cd324d (#117) 2 cm breder dan het beeld. Hersteld in het model in pull request 217; de grens van 1% in `three_beelden.bundel` blijft staan.
 - **Perrondeuren op de telefoon:** opgelost in de instellingen (zie hierboven), nakijken na de bak. Nagekeken: ze zijn heel.
 - **Lege kamers:** `[weglaten] binnen` laat de wachtkamer 3e klasse en het buffet weg omdat je ze van buiten niet zou zien. Dat klopt niet: ze liggen achter de ramen van het zuidelijke hoekgebouw. Hangt af van de oplossing die Tim kiest.
+
+## 25 december 2026: proef met het volledige model, in delen geladen (#230, Claude Opus 5.6)
+
+Tim vroeg om een versie die het volledige model toont, ook op de telefoon, met technieken van [bikenyc.netlify.app](https://bikenyc.netlify.app/):
+een hele stad die vloeiend in de browser draait. Dat werd een tweede kijker naast de bestaande, in `web/volledig/`. Aan `kijker.js` is niets
+veranderd. Aan het gebouw, het licht en de texturen ook niet: de proef gebruikt de herstelde bouw `992e972f`. Hij staat niet op de openbare demo.
+
+### Hoe het werkt
+
+**Het model in blokjes** (`gereedschap/delen.mjs`). De bestaande niveaus (`niveaus.mjs`) worden verdeeld in blokjes van hoogstens 128 driehoeken,
+en die gaan in pagina's van 128 kB. Wat bij dezelfde vereenvoudiging hoort zit altijd in één pagina. Is een pagina er nog niet, dan blijft
+het grovere niveau staan en zie je geen gat.
+
+| | |
+|---|---|
+| Driehoeken, fijnste niveau | 3.355.545 |
+| Blokjes over alle niveaus | 61.411 |
+| Pagina's | 2.012, waarvan 62 altijd aanwezig (3,8 MB) |
+| Vorm | 227 MB op de videokaart, 124 MB op te halen |
+| Texturen | 438: 7 MB voor het eerste beeld, 59 MB voor alles |
+| Beplanting | 35 MB, komt als het gebouw er staat |
+
+Een hoekpunt kost 12 tot 20 bytes, in de gewone kijker 28 tot 36. De plaatsen zijn op hoogstens 2 mm afgerond (gewone kijker: tot 5,6 mm).
+Onderdelen langer dan 60 m gaan daarvoor in stukken, op een manier die geen kieren geeft. `letters` en `zwarteHoeken` uit `pak.mjs` worden
+ook hier toegepast.
+
+**Een beeld** (`motor.js`, `shaders.js`; geen three.js):
+
+1. De processor kiest de blokjes: wat in beeld is, en zo fijn dat de afwijking onder ongeveer 1 beeldpunt blijft. De videokaart maakt daar zelf
+   de lijst met hoekpunten van.
+2. Drie schaduwkaarten blijven staan. Alleen als je ver genoeg loopt wordt er een vernieuwd, hoogstens één per beeld.
+3. Het beeld wordt kleiner getekend dan het scherm (50 tot 100 procent per as), elke keer een fractie verschoven.
+4. De laatste beelden worden samengevoegd tot één scherp beeld op ware grootte. Sta je stil, dan stapelt hij door tot het beeld af is. Daarna
+   tekent hij niet meer: dat spaart de batterij.
+5. Een regelaar maakt het beeld kleiner zodra beelden te laat komen, en weer groter als er ruimte is.
+
+**Geheugen.** De telefoon heeft plek voor 1.000 pagina's (131 MB) en 110 MB aan texturen, geen enkele groter dan 2048. Is het vol, dan gaat
+eerst weg wat het minst telt. Wat aan de andere kant van de gevel staat mag 2,5 tot 3 keer zo grof, want dat zie je alleen door een deur of
+een raam. Zonder die regel ging in de hal meer dan de helft van het textuurgeheugen naar materialen achter de muur.
+
+### Van bikenyc
+
+Dat project gebruikt ook geen game-engine, maar three.js met een eigen tekenmotor op WebGPU. Overgenomen als idee, zelf geschreven: blokjes van 128
+driehoeken, kleiner tekenen en opbouwen over meerdere beelden, doorstapelen bij stilstand, bewaarde schaduwkaarten, een regelaar, een budget
+per apparaat en programma's vooraf bouwen. Niet overgenomen: licht per beeldpunt achteraf berekenen (ons licht is al gebakken), tussenbeelden
+verzinnen, en spiegelingen berekenen.
+
+### Gemeten
+
+Mac mini M1, Safari's motor, zelfde bouw, zelfde plekken. Tijd per beeld in milliseconden, processor en videokaart samen: 60 beelden achter
+elkaar terwijl je loopt, zonder schaduwkaart erbij.
+
+| Venster 1280 × 800 | Huidige kijker | Proef, 67% | Proef, 100% |
+|---|---|---|---|
+| Plein | 9,3 | 5,5 | 6,2 |
+| De hal | 10,7 | 5,9 | 6,5 |
+| Perron | 10,5 | 5,3 | 5,8 |
+| Van boven | 12,4 | 6,2 | 7,1 |
+| Onder de luifel | 9,3 | 5,8 | 6,5 |
+
+| Venster 2400 × 1500 | Huidige kijker | Proef, 67% | Proef, 100% |
+|---|---|---|---|
+| Plein | 15,7 | 10,7 | 13,2 |
+| De hal | 16,6 | 10,8 | 12,5 |
+| Perron | 15,6 | 9,9 | 11,5 |
+| Van boven | 19,8 | 12,1 | 15,1 |
+| Onder de luifel | 15,5 | 10,9 | 13,3 |
+
+Beide kijkers tekenen dan 1,1 tot 1,9 miljoen driehoeken. De eerste tabel is het gemiddelde van twee rondes om en om. Er liep steeds ander werk
+op de machine, dus een verschil van een halve milliseconde zegt niets.
+
+**Laden** over een nagebootste verbinding, met een lege cache:
+
+| | Telefoonstand, 100 Mbit/s | Computer, 50 Mbit/s |
+|---|---|---|
+| Eerste beeld | 2,9 s | 4,0 s |
+| Zo fijn als het op die plek hoort | 9 s | 18 s |
+
+**Een vast rondje** van een halve minuut langs negen standpunten (in het paneel: "Rondje meten"), op dezelfde Mac:
+
+| | Telefoonstand, 780 × 1688 | Computer, 1920 × 1080 |
+|---|---|---|
+| Beelden per seconde, gemiddeld | 60 | 60 |
+| Beelden per seconde, traagste 5% | 54 | 54 |
+| Videokaart per beeld | 6,7 ms | 8,5 ms |
+| Scherpte | 97% | 98% |
+
+Rekent er tegelijk iets anders op de videokaart, zoals Blender, dan zakt dat rondje naar 40 tot 53 beelden per seconde.
+
+### Getoetst
+
+- Uitpakken teruggerekend: 652 blokjes, geen fouten.
+- Naast de huidige kijker gelegd op de vaste standpunten, op de plekken van het herstel en bewolkt: gemiddeld 2 tot 4 van de 255 verschil per vakje.
+- Op telefoonformaat: knijpen, tikken, draaien, snel heen en weer, een trage verbinding, en een server die geen delen van bestanden geeft.
+- `pak.mjs` geeft voor de bestaande kijker dezelfde bestanden als ervoor.
+- **Niet op een echte telefoon.** Of het geheugen daar genoeg is, moet blijken. Sluit de telefoon de pagina, dan begint hij de volgende keer
+  met de zuinige stand; in het paneel is dat terug te zetten.
+
+### Wat niet loonde
+
+- **Herhaalde onderdelen één keer opslaan.** Ongeveer 60 procent van de driehoeken is een herhaling, maar elk exemplaar heeft zijn eigen gebakken
+  licht. Alleen de vorm delen scheelt 8 MB, zo'n 5 procent van het geheugen voor de vorm op de telefoon. Voor bomen, struiken en gras gebeurt het al.
+- **Een andere verdeling over pagina's.** Veertien manieren doorgerekend: de beste had 1.006 pagina's per standpunt nodig, de huidige 1.026.
+
+### Nog open
+
+- **Alleen met WebGPU:** Safari vanaf iOS 26 of macOS 26, en recente Chrome en Edge. Andere browsers krijgen een verwijzing naar de gewone kijker.
+- **Op de telefoon past niet overal alles.** In de hal, onder de luifel en op het perron missen 70 tot 170 van de ongeveer 1.100 pagina's die
+  daar nodig zijn. De afwijking is dan hoogstens 4 beeldpunten in een beeld van 1.688 hoog, meestal ruim 1.
+- **Een stijl in het plaatskaartenbureau is blokkerig grijs** (`binnen_eiken_bureau_vc`, rond X 0,2, Y 9,4, hoogte 3 m). Dat is in de gewone
+  kijker ook zo, dus het zit in de bouw. Voor de volgende bak.
+- **Het licht blijft vooraf berekend.** Onder de perronkap is het dus net zo donker als in de gewone kijker.
+
+### Zelf maken
+
+Na `pak.mjs`, met dezelfde `THREE_UIT` en `THREE_SITE`:
+
+```
+node gereedschap/delen.mjs alles
+```
+
+Dat zet de pagina met data in `site/volledig/`. De server moet delen van bestanden kunnen geven (HTTP Range); GitHub Pages kan dat. Achter het
+adres kun je `#telefoon`, `#computer`, `#zuinig`, `#ruim`, `#kaal` of `#plek=De hal` zetten, met `&` ertussen.

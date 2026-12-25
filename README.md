@@ -56,6 +56,8 @@ samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwe
 - **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
 - **Onder de perronkap en in de tunnel is het te donker** in de kijker.
 - **De kijker is niet op een echte telefoon gemeten**, alleen op telefoonformaat in een browser op de computer.
+- **De kijker toont minder dan het model**, vooral op de telefoon. Een proef die het volledige model in delen laadt
+  is klaar om te testen, maar staat nog niet online ([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230)).
 
 **Hoe het gemaakt wordt**
 
@@ -68,7 +70,7 @@ samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwe
   branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
   en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 112 pull requests samengevoegd.
 - **Het model heeft geen maximum aan detail.** Alleen de versies voor het web worden lichter gemaakt.
-- **Uitvoer:** renders, een GLB-model, twee kijkers voor de browser en een fotoreeks.
+- **Uitvoer:** renders, een GLB-model, twee kijkers voor de browser, een proef met een derde, en een fotoreeks.
 
 Voor de rest van de stad is er nog alleen de voorbereiding:
 
@@ -128,7 +130,7 @@ architectuur in de stad.
 | `CODE_OF_CONDUCT.md` | Omgangsregels |
 | `LICENSE.md` | Licenties |
 | `gebouwen/` | Eén map per gebouw, en `_sjabloon/` voor een nieuw gebouw |
-| `gebouwen/G0228_station/` | Het station: `gebouw.toml`, `bouw.py` en `bouwlib/`, de boom met dossiers, logboeken, `three/` (de kijker voor de browser) en `voorbeeld/` (renders, modellen, de eerste demopagina) |
+| `gebouwen/G0228_station/` | Het station: `gebouw.toml`, `bouw.py` en `bouwlib/`, de boom met dossiers, logboeken, `three/` (de kijker voor de browser, met in `web/volledig/` de proef met het volledige model) en `voorbeeld/` (renders, modellen, de eerste demopagina) |
 | `inventaris/` | De werklijst: gebieden, straten en gebouwen met status; route van tramlijn 1 |
 | `data/afgeleid/` | Lijsten met archiefrecords per gebied (links naar het archief) |
 | `data/bron/` | Plek voor het bronbestand van het archief (niet in git) |
