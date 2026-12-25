@@ -20,6 +20,7 @@ struct Regel {
   uint aantalDrie, vast, extra0, extra1;
 };
 struct Licht { packed_half3 hemel; half geldig; packed_half3 zon; half rest; };
+struct Lamp { packed_float3 p; float r; packed_float3 gloed; float rest; };      // een brandende lampbol
 struct Som { packed_float3 hemel; float n; packed_float3 zon; float weg; float h2, z2; };      // h2, z2: kwadraten per setje, voor de ruis
 
 typedef primitive_acceleration_structure Boom;
@@ -150,6 +151,24 @@ static Plek plek(device const Groep *G, device const packed_float3 *P, device co
   return r;
 }
 
+// Het licht dat recht van de lampbollen komt: naar elke bol één straal, ergens binnen de rand.
+static float3 vanLampen(thread const Wereld &w, device const Lamp *K, uint aantal, float3 p, float3 n, thread uint &toeval) {
+  intersector<triangle_data> z; z.assume_geometry_type(geometry_type::triangle); z.accept_any_intersection(true);
+  float3 E = 0;
+  for (uint i = 0; i < aantal; i++) {
+    float3 naar = float3(K[i].p) - p, L = float3(K[i].gloed); float d2 = length_squared(naar), r2 = K[i].r * K[i].r, s2 = min(r2 / d2, 0.98);
+    if (max3(L.x, L.y, L.z) * s2 < 5e-5) continue;               // zo ver weg telt hij niet meer mee
+    float2 q = los(toeval); float smal = sqrt(1 - s2), c = mix(smal, 1.0, q.x), s = sqrt(max(0.0, 1 - c * c)), h = TWEEPI * q.y;
+    float3 t, b; assen(naar / sqrt(d2), t, b);
+    float3 d = normalize(naar / sqrt(d2) * c + (t * cos(h) + b * sin(h)) * s);
+    float co = dot(n, d); if (co <= 0) continue;
+    float langs = dot(naar, d), ver = langs - sqrt(max(0.0, langs * langs - d2 + r2)) - 0.03;       // tot net voor het glas en het net eromheen
+    if (ver > 0.002 && z.intersect(ray(p, d, 0.001, ver), w.dicht).type != intersection_type::none) continue;
+    E += L * (co * TWEEPI * (1 - smal)) * (ver > 0.002 ? doorGlas(w, p, d, ver, false) : float3(1.0));
+  }
+  return E;
+}
+
 // Volgt een straal: uit de lucht komt hemellicht, van een vlak het licht dat daar al bekend is. Alleen van een achterkant is
 // niets bekend; dan gaat de straal van daar verder.
 static bool volg(thread const Wereld &w, float3 o, float3 d, thread uint &toeval, thread float3 &H, thread float3 &Z) {
@@ -197,7 +216,8 @@ kernel void bak(uint id [[thread_position_in_grid]], constant Regel &R [[buffer(
                 device const packed_float3 *P [[buffer(2)]], device const packed_float3 *N [[buffer(3)]], device const float2 *U [[buffer(4)]],
                 device const uint *I [[buffer(5)]], device const Cel *C [[buffer(6)]], device const Punt *Q [[buffer(7)]],
                 device Licht *L [[buffer(8)]], device Som *S [[buffer(9)]], device const uint *DG [[buffer(10)]],
-                Boom dicht [[buffer(11)]], Boom glas [[buffer(12)]], device const packed_half3 *D [[buffer(13)]], texture2d<float> hemel [[texture(0)]]) {
+                Boom dicht [[buffer(11)]], Boom glas [[buffer(12)]], device const packed_half3 *D [[buffer(13)]], device const Lamp *K [[buffer(14)]],
+                texture2d<float> hemel [[texture(0)]]) {
   Cel c = C[R.van + id];
   if (c.aantal == 0) return;
   Wereld w = { dicht, glas, G, P, N, U, I, L, hemel, R };
@@ -217,6 +237,8 @@ kernel void bak(uint id [[thread_position_in_grid]], constant Regel &R [[buffer(
     }
     if (achter >= 6) { weg += 8; continue; }                     // het punt zit in een ander stuk van het gebouw: telt niet mee
     h *= pi; z *= pi;                                            // gemiddelde straling maal pi: het licht op het vlak
+    h += 8 * (1 - t) * vanLampen(w, K, R.extra0, q.p + q.vlak * 0.002, q.n, toeval);
+    if (t > 0) h += 8 * t * vanLampen(w, K, R.extra0, q.p - q.vlak * 0.004, -q.n, toeval);
     // de zon door het blad heen rekent de kijker niet uit: die komt bij het weerkaatste licht
     if (R.laatste && t > 0) z += 8 * t * zonOp(w, q.p - q.vlak * 0.004, -q.n, reeks(nr, zaad)) * step(0.0, -dot(q.vlak, float3(R.zon)));
     H += h; Z += z; n += 8;

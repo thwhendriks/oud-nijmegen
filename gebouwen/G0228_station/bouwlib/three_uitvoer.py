@@ -237,6 +237,15 @@ def _bewaar(pad, a, formaat="PNG"):
     bpy.data.images.remove(im)
 
 
+def _effen_klein(a, vol=None):
+    """Een beeld waarin niets te zien is (vlakke verf, papier) op 8 x 8 pixels: op ware grootte kost het de telefoon evenveel
+    geheugen als een beeld vol reliëf. vol: welke pixels meetellen; de lege hoeken van een vel zijn nooit te zien."""
+    b = a.reshape(-1, a.shape[2]) if vol is None else a[vol]
+    if not len(b) or (b.max(axis=0) - b.min(axis=0)).max() > 1.01 / 255:
+        return a
+    return np.broadcast_to(b.mean(axis=0, dtype=np.float64).astype(np.float32), (8, 8, a.shape[2]))
+
+
 def _pow2(n, lo, hi):
     p = 2 ** int(round(math.log2(max(1, n))))
     return int(min(hi, max(lo, p)))
@@ -358,6 +367,21 @@ class AlleenZon:
             inv.default_value = waarde
             if bron is not None:
                 mat.node_tree.links.new(bron, inv)
+
+
+class Verborgen:
+    """Zolang dit blok loopt ziet Cycles niets van de scène, alleen wat er in het blok bij komt."""
+
+    def __init__(self, scene):
+        self.obs = [o for o in scene.objects if not o.hide_render]
+
+    def __enter__(self):
+        for o in self.obs:
+            o.hide_render = True
+
+    def __exit__(self, *fout):
+        for o in self.obs:
+            o.hide_render = False
 
 
 # ---------------------------------------------------------------- verdelen in groepen
@@ -1217,8 +1241,13 @@ def eigenschappen(mat):
     uit["metaal"] = float(b.inputs["Metallic"].default_value)
     uit["ruw"] = float(b.inputs["Roughness"].default_value)
     s = float(b.inputs["Emission Strength"].default_value)
-    if s > 0:
+    if "gloed" in mat:                  # hangt af van de kijkhoek: zie interieur_materialen.melkglas
+        uit["gloed"], uit["gloed_rand"] = [float(x) for x in mat["gloed"]], float(mat["gloed_rand"])
+    elif s > 0:
         uit["gloed"] = [float(c) * s for c in b.inputs["Emission Color"].default_value[:3]]
+    for k in ("dof", "tint"):           # verweerd vernis: zelfde tegel, minder glans en donkerder. Zie interieur_materialen.hout
+        if k in mat:
+            uit[k] = float(mat[k])
     kleur = b.inputs["Base Color"]
     if not kleur.is_linked:
         uit["kleur"] = [float(c) for c in kleur.default_value[:3]]
@@ -1382,16 +1411,22 @@ def tegel_in_cache(mat, sleutel, cache, map_uit, d):
         json.dump(d, f, indent=1)
 
 
+# Hoe ver het bakvlak van de oorsprong ligt (m). Reliëf is het verschil in hoogte over een tiende pixel (0,15 mm), en ver weg is een
+# plek daar te grof voor: op 3.000 m is de kleinste stap 0,24 mm. Dan verdwijnt alles wat overdwars loopt: de nerf van hout, de
+# stootvoegen, de golven van het perrondak (#232).
+BAKVLAK_M = 20.0
+
+
 def bak_tegel(scene, bakker, mat, maat, coord, px, samples, plat, map_uit):
-    """Bakt kleur, ruwheid en reliëf van één materiaal op een vlak van 2 x 2 tegels, ver weg van alles,
+    """Bakt kleur, ruwheid en reliëf van één materiaal op een vlak van 2 x 2 tegels in een verder lege scène (Verborgen),
     en maakt er een naadloze tegel van. Geeft bestanden en gemiddelden."""
     W, H = maat
     me = bpy.data.meshes.new("tegelvlak")
     if plat:
-        z0, x0, y0 = 3.0, -3000.0, -3000.0
+        z0, x0, y0 = 3.0, -BAKVLAK_M, -BAKVLAK_M
         v = [(x0, y0, z0), (x0 + 2 * W, y0, z0), (x0 + 2 * W, y0 + 2 * H, z0), (x0, y0 + 2 * H, z0)]
     else:
-        y0, z0 = -3000.0, 8.0
+        y0, z0 = -BAKVLAK_M, 8.0
         x0 = -y0     # u = x + y begint dan bij 0
         v = [(x0, y0, z0), (x0 + 2 * W, y0, z0), (x0 + 2 * W, y0, z0 + 2 * H), (x0, y0, z0 + 2 * H)]
     me.from_pydata(v, [], [(0, 1, 2, 3)])
@@ -1425,7 +1460,7 @@ def bak_tegel(scene, bakker, mat, maat, coord, px, samples, plat, map_uit):
     basis = os.path.join(map_uit, f"tegel_{mat.name}")
     _bewaar(basis + "_kleur.png", _naar_srgb(k))
     # reliëf (xy) en ruwheid in één beeld: R, G = normaal, B = ruwheid
-    _bewaar(basis + "_nr.png", np.concatenate([n[..., :2] * 0.5 + 0.5, r], axis=2))
+    _bewaar(basis + "_nr.png", _effen_klein(np.concatenate([n[..., :2] * 0.5 + 0.5, r], axis=2)))
     return {"kleur": os.path.basename(basis + "_kleur.png"), "nr": os.path.basename(basis + "_nr.png"),
             "gemiddeld": [float(x) for x in gem], "ruw_gemiddeld": gem_r, "maat_m": [W, H], "coord": coord}
 
@@ -1544,12 +1579,13 @@ def bak_uniek(scene, bakker, gr, ppm, map_uit, samples):
         ruw = bakker.beeld(ob, "ROUGHNESS", None, px, "LM", 1, marge=8)[..., :1]
         nor = bakker.beeld(ob, "NORMAL", None, px, "LM", samples, marge=8, normaal=True)[..., :3]
     basis = os.path.join(map_uit, f"uniek_{gr['naam']}")
-    n = nor * 2 - 1
+    vol = kleur[..., :3].any(axis=2)                                    # zonder de lege hoeken van het vel
+    deel = vol if vol.shape == ruw.shape[:2] else np.ones(ruw.shape[:2], dtype=bool)
     _bewaar(basis + "_kleur.png", _naar_srgb(kleur[..., :3]))
-    _bewaar(basis + "_nr.png", np.concatenate([n[..., :2] * 0.5 + 0.5, ruw], axis=2))
-    gem = kleur[..., :3][kleur[..., :3].any(axis=2)].mean(axis=0)       # zonder de lege hoeken van het vel
+    _bewaar(basis + "_nr.png", _effen_klein(np.concatenate([nor[..., :2], ruw], axis=2), deel))
+    gem = kleur[..., :3][vol].mean(axis=0)
     return {"kleur": os.path.basename(basis + "_kleur.png"), "nr": os.path.basename(basis + "_nr.png"), "px": px,
-            "gemiddeld": [float(x) for x in gem], "ruw_gemiddeld": float(ruw.mean()), "coord": "lm"}
+            "gemiddeld": [float(x) for x in gem], "ruw_gemiddeld": float(ruw[deel].mean()), "coord": "lm"}
 
 
 # ---------------------------------------------------------------- rondom-beelden
@@ -1875,16 +1911,17 @@ def maak(g, a, hier):
             coord = coords.get(zelfde or gr["mat"], "gevel")
             # Tegels veranderen zelden: bewaard in three/cache/tegels (niet in git), met als sleutel een hash
             # van de knopen van het materiaal en de bakinstellingen. THREE_TEGELS_OPNIEUW=1 bakt alles opnieuw.
-            sleutel = _vingerafdruk(bakmat, (list(maat), coord, tc["px"], tc["samples"], plat))
+            sleutel = _vingerafdruk(bakmat, (list(maat), coord, tc["px"], tc["samples"], plat, BAKVLAK_M))
             e["tegel"] = tegel_uit_cache(bakmat, sleutel, tegelcache, tex)
             bron = "cache"
             if e["tegel"] is None:
-                e["tegel"] = bak_tegel(scene, bakker, bakmat, maat, coord, tc["px"], tc["samples"], plat, tex)
+                with Verborgen(scene):
+                    e["tegel"] = bak_tegel(scene, bakker, bakmat, maat, coord, tc["px"], tc["samples"], plat, tex)
                 tegel_in_cache(bakmat, sleutel, tegelcache, tex, e["tegel"])
                 bron = "gebakken"
             if stenen:
                 e["tegel"]["stenen"] = stenen
-            e["kleur"] = e["tegel"]["gemiddeld"]
+            e["kleur"] = [x * e.get("tint", 1) for x in e["tegel"]["gemiddeld"]]
             _log(f"tegel {gr['mat']} ({bron}): {time.time() - tb:.1f} s, gemiddeld {[round(x, 3) for x in e['kleur']]}")
         materialen[gr["mat"]] = e
     for gr in actief:
@@ -2032,9 +2069,12 @@ def maak(g, a, hier):
     plein_m = (oc["spiegel_buiten_m"][0], oc["spiegel_buiten_m"][1], 0.3)
     rondom(scene, plein_m, os.path.join(uit, "spiegel_plein.hdr"), oc["spiegel_px"], zichtbaar=None, samples=64)
     halmidden = ((p.a + p.b) / 2, p.hart, p.z + 2.6)
-    rondom(scene, halmidden, os.path.join(uit, "spiegel_binnen.hdr"), oc["spiegel_px"], zichtbaar=None, samples=256)
+    # een groter beeld krijgt per punt minder stralen: de ruis gaat er daarna uit (zie ontruis_rondom)
+    monsters = lambda px: max(48, 256 * 512 // px * 512 // px)
+    rondom(scene, halmidden, os.path.join(uit, "spiegel_binnen.hdr"), oc["spiegel_px"], zichtbaar=None, samples=monsters(oc["spiegel_px"]))
     for naam, plek in oc.get("spiegel_extra_m", {}).items():        # plekken met een eigen omgeving: onder de kap, in de tunnel
-        rondom(scene, tuple(plek), os.path.join(uit, f"spiegel_{naam}.hdr"), oc["spiegel_px"], zichtbaar=None, samples=256)
+        px = oc.get("spiegel_px_extra", {}).get(naam, oc["spiegel_px"])
+        rondom(scene, tuple(plek), os.path.join(uit, f"spiegel_{naam}.hdr"), px, zichtbaar=None, samples=monsters(px))
 
     # het zeskantige glas-in-lood (gemaakt in interieur_materialen.tegelbeeld, geen foto)
     patroon_png(tex)

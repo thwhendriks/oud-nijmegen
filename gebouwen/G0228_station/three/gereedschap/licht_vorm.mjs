@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, openSync, closeSync, readFileSync, writeFileSync
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
+import { leesHdr } from './hdr.mjs';
 import { leesZone } from './vorm_lezen.mjs';
 
 const HIER = dirname(fileURLToPath(import.meta.url)), THREE_MAP = join(HIER, '..');
@@ -67,24 +68,6 @@ for (const zone of ['buiten', 'binnen']) for (const { naam, info, pos, nor, uv1,
 }
 closeSync(fd);
 
-/** Leest een Radiance-HDR (RGBE, met de gewone inpakking per regel). */
-function leesHdr(pad) {
-  const b = readFileSync(pad);
-  let i = 0, regel = '';
-  const lijn = () => { const e = b.indexOf(10, i), s = b.toString('latin1', i, e); i = e + 1; return s; };
-  do regel = lijn(); while (regel !== '');
-  const [, h, w] = lijn().match(/-Y (\d+) \+X (\d+)/).map(Number), uit = new Float32Array(w * h * 3), rij = Buffer.alloc(w * 4);
-  for (let y = 0; y < h; y++) {
-    if (b[i] !== 2 || b[i + 1] !== 2) throw new Error('onbekende HDR-regel');
-    i += 4;
-    for (let k = 0; k < 4; k++) for (let x = 0; x < w;) {
-      const n = b[i++];
-      if (n > 128) { const v = b[i++]; for (let j = n - 128; j; j--) rij[x++ * 4 + k] = v; } else for (let j = n; j; j--) rij[x++ * 4 + k] = b[i++];
-    }
-    for (let x = 0; x < w; x++) { const f = rij[x * 4 + 3] ? 2 ** (rij[x * 4 + 3] - 136) : 0; for (let k = 0; k < 3; k++) uit[(y * w + x) * 3 + k] = rij[x * 4 + k] * f; }
-  }
-  return { w, h, uit };
-}
 {
   const { w, h, uit } = leesHdr(join(UIT, 'hemel.hdr')), W = 1024, H = 512, sx = w / W, sy = h / H, klein = new Float32Array(W * H * 4);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

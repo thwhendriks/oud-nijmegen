@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
+import { lucht, rondom } from './hdr.mjs';
 
 export const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
 
@@ -25,18 +26,25 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
     for (const k of ['lm', 'vc', 'lm_ruw']) delete info[k];
   }
 
+  // Precies dezelfde beelden maar één keer: de nerf van alle soorten eikenhout, het reliëf van alle soorten zandsteen, alles wat effen is.
+  const map = join(SITE, 'data', 'tex'), eerste = new Map(), inhoudVan = (f) => { const p = join(map, f.replace('.png', '.ktx2')); return existsSync(p) ? createHash('sha256').update(readFileSync(p)).digest('hex') : f; };
+  let dubbel = 0;
+  for (const m of Object.values(manifest.materialen)) for (const k of ['kleur', 'nr']) if (m.tegel?.[k]) {
+    const h = k + inhoudVan(m.tegel[k]);
+    if (!eerste.has(h)) eerste.set(h, m.tegel[k]); else if (eerste.get(h) !== m.tegel[k]) { m.tegel[k] = eerste.get(h); dubbel++; }
+  }
+
   // welke texturen de kijker gebruikt
-  const nodig = new Set(['hemel.png', 'patroon_matglas.png']);
+  const nodig = new Set(['patroon_matglas.png']);
   for (const g of vorm.groepen) {
     const info = manifest.groepen[g.naam], m = manifest.materialen[info.mat];
     if (info.soort !== 'glas' && m?.tegel) { nodig.add(m.tegel.kleur); nodig.add(m.tegel.nr); }
     if (info.licht?.kaart) { nodig.add(info.licht.kaart); nodig.add(info.licht.zon); }
   }
-  const map = join(SITE, 'data', 'tex');
   for (const f of readdirSync(map)) if (f.startsWith('planten_')) nodig.add(f.replace('.ktx2', '.png'));
 
-  // de lucht en de lichtkaarten van buiten vooraan: die bepalen het eerste beeld; de hal achteraan
-  const rang = (n) => (n === 'hemel.png' ? 0 : /^(lm|zon)_buiten/.test(n) ? 1 : /^tegel_.*_kleur/.test(n) ? 2 : n.startsWith('tegel') ? 3 : n.startsWith('planten') ? 4 : 5);
+  // de lichtkaarten van buiten vooraan: die bepalen het eerste beeld; de hal achteraan
+  const rang = (n) => (/^(lm|zon)_buiten/.test(n) ? 1 : /^tegel_.*_kleur/.test(n) ? 2 : n.startsWith('tegel') ? 3 : n.startsWith('planten') ? 4 : 5);
   const namen = [...nodig].sort((a, b) => rang(a) - rang(b) || (a < b ? -1 : 1)), texturen = {};
   const begin = openSync(join(DELEN, 'beeld_begin.bin'), 'w');
   let nr = -1, vol = Infinity, fd = 0, plekB = 0, som = 0;
@@ -58,7 +66,7 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
     vol += b.length; som += b.length; plekB += eind;
   }
   closeSync(fd); closeSync(begin);
-  console.log(`${namen.length} texturen: ${(plekB / 1e6).toFixed(1)} MB voor het eerste beeld, ${(som / 1e6).toFixed(1)} MB in ${nr + 1} bestanden`);
+  console.log(`${namen.length} texturen (${dubbel} keer hetzelfde beeld gedeeld): ${(plekB / 1e6).toFixed(1)} MB voor het eerste beeld, ${(som / 1e6).toFixed(1)} MB in ${nr + 1} bestanden`);
 
   // planten: hoogstens BESTAND per stuk
   const planten = {};
@@ -100,7 +108,10 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   const gras = legGras(leesPlanten(join(SITE, 'data', 'planten.bin')).gras, grond);
   writeFileSync(join(DELEN, 'gras.bin'), deflateRawSync(gras.buf, { level: 9 }));
 
-  for (const n of ['buiten', 'binnen', 'plein', ...Object.keys(manifest.omgeving.spiegel_extra_m || {})]) writeFileSync(join(DELEN, `spiegel_${n}.bin`), readFileSync(join(UIT, `spiegel_${n}.hdr`)));
+  for (const n of ['buiten', 'binnen', 'plein', ...Object.keys(manifest.omgeving.spiegel_extra_m || {})]) writeFileSync(join(DELEN, `spiegel_${n}.bin`), rondom(join(UIT, `spiegel_${n}.hdr`)));
+  const hemel = lucht(join(UIT, 'hemel.hdr'));
+  writeFileSync(join(DELEN, 'lucht.bin'), hemel);
+  console.log(`lucht: ${(hemel.length / 1e6).toFixed(2)} MB`);
   // De kijker zet de versie achter elke naam: zo komen nooit oude en nieuwe stukken door elkaar uit de cache van de browser.
   const h = createHash('sha256');
   for (const f of readdirSync(DELEN).sort()) if (f.endsWith('.bin')) h.update(f).update(readFileSync(join(DELEN, f)));

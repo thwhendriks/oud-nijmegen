@@ -26,6 +26,7 @@ struct Regel {
 }
 struct Cel { var eerste: UInt32, aantal: UInt32, nummer: UInt32 }
 struct Punt { var drie: UInt32, u: Float, v: Float }
+struct Lamp { var p: (Float, Float, Float), r: Float, gloed: (Float, Float, Float), rest: Float = 0 }
 struct Som { var hemel: (Float, Float, Float), n: Float, zon: (Float, Float, Float), weg: Float, h2: Float, z2: Float }
 struct Veeg { var hemel: (Float, Float, Float) = (0, 0, 0), vh: Float = -1, zon: (Float, Float, Float) = (0, 0, 0), vz: Float = 0 }
 struct Info { let naam, zone, mat, soort: String; let px, nv, ni: Int; let pos, nor, uv, idx, kl: Int; let kleur, gloed: [Float] }
@@ -329,7 +330,28 @@ func gladPunten(_ m: Model, _ k: Int, _ A: UnsafeMutablePointer<Veeg>, straal: F
   memcpy(A, uit, g.nv * MemoryLayout<Veeg>.stride); uit.deallocate()
 }
 
+/// De brandende lampbollen. Een toevallige straal raakt zo'n bol maar zelden, en dat geeft vlekken: daarom gaat er van elke plek naar elke bol
+/// een eigen straal, en tellen ze niet meer mee als een straal ze raakt. Wat licht geeft en geen bol is, telt wel zo mee.
+func lampen(_ m: Model) -> [Lamp] {
+  var uit: [Lamp] = []
+  for (k, g) in m.info.enumerated() where k < m.vast && g.gloed.contains(where: { $0 > 0 }) {
+    var doos: [(SIMD3<Float>, SIMD3<Float>)] = []
+    for i in 0..<g.nv {
+      let p = m.punt(Int(m.G[k].punt0) + i)
+      if let j = doos.firstIndex(where: { simd_distance(($0.0 + $0.1) / 2, p) < 1 }) { doos[j] = (simd_min(doos[j].0, p), simd_max(doos[j].1, p)) } else { doos.append((p, p)) }
+    }
+    let bol = doos.allSatisfy { let d = $0.1 - $0.0; return d.max() < 1 && d.min() > 0.6 * d.max() }
+    meld("\(g.naam) geeft licht: " + (bol ? "\(doos.count) lampbollen, elk met een eigen straal" : "geen bol, telt mee als een straal het raakt"))
+    if !bol { continue }
+    for d in doos { let c = (d.0 + d.1) / 2, r = (d.1 - d.0).max() / 2; uit.append(Lamp(p: (c.x, c.y, c.z), r: r, gloed: drie(g.gloed))) }
+    m.G[k].gloed = (0, 0, 0)
+  }
+  memcpy(m.bG.contents(), m.G, m.G.count * MemoryLayout<Groep>.stride)
+  return uit
+}
+
 func bak(_ m: Model, hoogst: Int, rondes: Int, alleen: String?) {
+  let lijst = lampen(m), bK = m.buf(lijst)
   // Korte opdrachten van hoogstens een kwart seconde: de videokaart moet intussen ook het scherm blijven tekenen.
   let p = m.pijp("bak"), blok = 65_536
   let L = m.leeg(m.nCel * 16), D = m.leeg(m.nCel * 6); memset(L.contents(), 0, m.nCel * 16); memset(D.contents(), 0, m.nCel * 6)
@@ -351,8 +373,8 @@ func bak(_ m: Model, hoogst: Int, rondes: Int, alleen: String?) {
   meld("zon op elke plek; videokaart \(Int(m.gpu)) s")
   for ronde in 0..<rondes {
     for van in stride(from: 0, to: nC, by: ruim) {
-      var r = m.regel; r.van = UInt32(van); r.groepjes = 2; r.zaad = UInt32(ronde + 1)
-      m.draai(p, min(ruim, nC - van), r, [(6, bC), (7, bQ), (8, L), (9, S), (13, D)])
+      var r = m.regel; r.van = UInt32(van); r.groepjes = 2; r.zaad = UInt32(ronde + 1); r.extra0 = UInt32(lijst.count)
+      m.draai(p, min(ruim, nC - van), r, [(6, bC), (7, bQ), (8, L), (9, S), (13, D), (14, bK)])
     }
     meld("ronde \(ronde + 1): 16 stralen per plek; videokaart \(Int(m.gpu)) s")
   }
@@ -373,8 +395,8 @@ func bak(_ m: Model, hoogst: Int, rondes: Int, alleen: String?) {
       memset(S.contents(), 0, n * MemoryLayout<Som>.stride)
       var s = 0
       while s < hoogst / 8 {
-        var r = m.regel; r.van = UInt32(van); r.start = UInt32(s); r.groepjes = 8; r.zaad = 1000; r.laatste = 1
-        m.draai(p, n, r, [(6, bC), (7, bQ), (8, L), (9, S), (13, D)])
+        var r = m.regel; r.van = UInt32(van); r.start = UInt32(s); r.groepjes = 8; r.zaad = 1000; r.laatste = 1; r.extra0 = UInt32(lijst.count)
+        m.draai(p, n, r, [(6, bC), (7, bQ), (8, L), (9, S), (13, D), (14, bK)])
         s += 8; stralen += n * 64
         if s < 16 { continue }
         var slecht = 0
