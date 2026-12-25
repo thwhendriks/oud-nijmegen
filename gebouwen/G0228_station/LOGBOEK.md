@@ -4311,13 +4311,17 @@ lambrisering, kroonlijst, deuren en vitrage, verder leeg. Tim koos deze oplossin
 van de ingang en het loket (`eiken_bureau`), met nerf.
 
 - Aan het perron was dat eerst te licht, zag Tim. Op HUA 154648 (1918-1923) zijn de deuren daar bijna zwart, zonder weerschijn van het felle licht naast
-  de kap. Aan de buitenkant kaatst het hout daarom half zoveel licht terug (`donker`) en glanst het nauwelijks (`dof`). De nerf blijft gelijk.
+  de kap. Aan de buitenkant kaatst het hout daarom een derde van het licht terug (`donker`) en glanst het nauwelijks (`dof`). De nerf blijft gelijk.
+  De waarde is gekozen uit vier proeven (0,5, 0,4, 0,33 en 0,25) naast die foto.
 - In de hal is het precies het hout van het loket. Op GN8177 en GN11218 zijn de deuren ook donker, maar een nerf is er niet op te zien: hout en kleur blijven C.
 - De halkant van de perrondeuren en de pleindeuren heeft nu hetzelfde paneelwerk als de buitenkant (`perrongevel.haldeur_van_binnen`). Geen foto toont die kant
   van de perrondeuren.
 
 **Korrel in kale grond.** Terrein, grindpad en het bitumen van de platte daken hadden één effen kleur. Ze hebben nu een korrel met vage vlekken, om dezelfde
 gemiddelde kleur heen.
+
+**Lucht rond de zon.** Om de zon vrij te houden sneed `render.wereld` een rondje van 7 tot 20 graden uit de wolken. Vanaf het plein was dat te zien als
+een ronde vlek. De wolken trekken er nu open in hun eigen vorm (`wolken_gat_graden` en `wolken_gat_diepte` in `gebouw.toml`, `[licht]`).
 
 **Steunpalen.** De palen naast de jonge straatbomen hebben een eigen materiaal gekregen (`steunpaal`), met dezelfde kleur. Zo kan de kijker de grove stammen
 van de lichte uitvoering weglaten zonder de palen te raken.

@@ -7248,7 +7248,9 @@ zon_doorlating = 0.8
 zon_zachtheid_graden = 1.2
 lucht_aerosol = 1.0
 lucht_stof = 1.0
-wolken_gat_graden = [7.0, 20.0]
+# De wolken trekken open rond de zon: volledig binnen de eerste hoek, niet meer voorbij de tweede. De diepte zegt hoe ver de ruis er omlaag gaat.
+wolken_gat_graden = [4.0, 30.0]
+wolken_gat_diepte = 0.25
 # Alleen gebruikt zonder zon_uit_hemel: de zon als losse lamp.
 zon_sterkte = 8.0
 bewolking = 0.66
@@ -7534,7 +7536,7 @@ betrouwbaarheid = "C"
 
 [kleuren.deur]
 hout = "eiken_bureau"          # [kleur] in interieur.toml: hetzelfde gevernist eiken, met nerf, als de ingangen en het loket in de hal
-donker = 0.5                   # aan de buitenkant: zoveel licht kaatst het terug ten opzichte van het hout in de hal
+donker = 0.33                  # aan de buitenkant: zoveel licht kaatst het terug ten opzichte van het hout in de hal
 dof = 0.7                      # aan de buitenkant: 0 = glanst als het vernis in de hal, 1 = spiegelt niet
 reden = "Donker eiken, naar de donkere deuren op GN8177 en GN11218. Keuze van de eigenaar (25-12-2026, #232): dezelfde houttextuur als de ingangen en het loket, en aan het perron donkerder. Op HUA 154648 (1918-1923) zijn de deuren daar bijna zwart, zonder weerschijn van het felle licht naast de kap. Aan de halkant is het hout gelijk aan dat van het loket."
 betrouwbaarheid = "C"

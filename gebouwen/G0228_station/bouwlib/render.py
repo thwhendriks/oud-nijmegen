@@ -275,22 +275,24 @@ def wereld(scene, licht):
     nt.links.new(rng2.outputs[0], wolk.inputs[7])
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
-    dekking = rng.outputs[0]
     if uit_hemel:
-        # een opening in het wolkendek rond de zon, anders dekt een wolk de schijf af
-        binnen, buiten = licht.get("wolken_gat_graden", (7.0, 20.0))
+        # Het wolkendek trekt open rond de zon, anders dekt een wolk de schijf af. De ruis gaat daar omlaag, in plaats van dat er een rondje uit
+        # de wolken wordt gesneden: zo volgt de opening de vorm van de wolken.
+        binnen, buiten = licht.get("wolken_gat_graden", (4.0, 30.0))
         gat = nt.nodes.new("ShaderNodeMapRange")
+        gat.interpolation_type = "SMOOTHSTEP"
         gat.inputs[1].default_value = math.cos(math.radians(buiten))
         gat.inputs[2].default_value = math.cos(math.radians(binnen))
-        gat.inputs[3].default_value = 1.0
-        gat.inputs[4].default_value = 0.0
+        gat.inputs[3].default_value = 0.0
+        gat.inputs[4].default_value = 1.0
         nt.links.new(richting.outputs["Value"], gat.inputs[0])
-        maal = nt.nodes.new("ShaderNodeMath")
-        maal.operation = "MULTIPLY"
-        nt.links.new(rng.outputs[0], maal.inputs[0])
-        nt.links.new(gat.outputs[0], maal.inputs[1])
-        dekking = maal.outputs[0]
-    nt.links.new(dekking, mix.inputs[0])
+        dunner = nt.nodes.new("ShaderNodeMath")
+        dunner.operation = "MULTIPLY_ADD"
+        nt.links.new(gat.outputs[0], dunner.inputs[0])
+        dunner.inputs[1].default_value = -licht.get("wolken_gat_diepte", 0.25)
+        nt.links.new(noise.outputs[0], dunner.inputs[2])
+        nt.links.new(dunner.outputs[0], rng.inputs[0])
+    nt.links.new(rng.outputs[0], mix.inputs[0])
     nt.links.new(sky.outputs[0], mix.inputs[6])
     nt.links.new(wolk.outputs[2], mix.inputs[7])
     # nevel aan de horizon: de lucht loopt naar beneden uit in lichtgrijs
