@@ -417,6 +417,9 @@ def verdeel(buiten, binnen, cfg, g):
     bronnen = [("buiten", n, o) for n, o in buiten.items()] + [("binnen", n, o) for n, o in binnen.items() if n.split(".")[0] not in weg]
     vooraf = cfg.get("inklap_vol", {})
     mallen = {}
+    # Een materiaal met een eigen beeld ([uniek]) leest dat op de plaatsen van de lichtkaart. Ook zijn smalle vlakken horen dus daarop; zonder die
+    # plaatsen kregen de drempels in de hal en de randen van de leien op de luifel een willekeurig stukje van het beeld.
+    uniek = {m.name for m in bpy.data.materials if any(fnmatch.fnmatch(m.name, k) for k in cfg.get("uniek", {}))}
     for zone, naam, ob in bronnen:
         basis = naam.split(".")[0]
         if basis in vooraf:
@@ -457,7 +460,7 @@ def verdeel(buiten, binnen, cfg, g):
                 lang = max((e.calc_length() for e in f.edges), default=0.0)
                 breed = opp / lang if lang > 0 else 0.0
                 smalst = lc.get("lm_min_breedte_per_materiaal_m", {}).get(mat, smal)
-                soort = "lm" if (opp >= lc["lm_min_opp_m2"] and breed >= smalst) else "vc"
+                soort = "lm" if (opp >= lc["lm_min_opp_m2"] and breed >= smalst) or (mat in uniek and opp > 0) else "vc"
             sleutels.setdefault((zone, mat, soort), []).append(f.index)
         for sleutel, idx in sleutels.items():
             houd = set(idx)

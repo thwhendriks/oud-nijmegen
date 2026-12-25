@@ -47,8 +47,9 @@ vervaag_kleur = 2.5
 
 [plein]
 # Het plein, de plantsoenen en de straten tot de rand van het model (gebouw.toml, [omgeving]), zodat het hele
-# middenplantsoen er staat. Links en rechts: tot voorbij de verste bomen. x links, x rechts, y voor, y achter.
-grens_m = [-125.0, 110.0, -182.4, 45.6]
+# middenplantsoen er staat. Links: tot voorbij de verste bomen. Rechts: tot het einde van het model, zodat de rand niet dwars door de helling bij
+# het machinegebouw snijdt ([omgeving.talud], #212). x links, x rechts, y voor, y achter.
+grens_m = [-125.0, 235.1, -182.4, 45.6]
 # Verder van het station dan deze lijn is het licht vlak: daar krijgt de lichtkaart een derde van de pixels per meter.
 ver_vanaf_y_m = -70.7
 ver_deel = 0.33
@@ -217,7 +218,7 @@ verlies = 1.5
 open = 0.5                 # valt er een stuk uit een los blok, dan telt dat voor de helft van zijn breedte als fout (zie gat in niveaus.mjs)
 # Door de vleugels en de hoekgebouwen kijk je niet heen: achter elk raam zit een kamer. Wat voor het oog helemaal achter zo'n vlak en voorbij de
 # gevel ligt, tekent de kijker niet. Een vlak staat midden in het gebouw, onder de nok: x van, x tot, y, hoogte, en de halve diepte (m).
-dekkers = [[-57.0, -15.6, 8.4, 10.8, 7.2], [15.6, 53.5, 8.4, 10.8, 7.2]]
+dekkers = [[-57.0, -15.6, 8.6, 10.3, 7.0], [15.6, 53.5, 8.6, 10.3, 7.0]]
 # De hal is een doos van muren met openingen. Wat achter zo'n muur ligt en niet door een raam of een deur te zien is, tekent de kijker ook niet:
 # van buiten het grootste deel van de hal, en in de hal het grootste deel van buiten. Waar de muren open zijn meet gereedschap/openingen.mjs
 # bij het inpakken na in het model. as: de muur staat haaks op x, y of z; plek en halve dikte (m); vlak: [van, tot, van, tot] langs de andere twee
@@ -225,34 +226,34 @@ dekkers = [[-57.0, -15.6, 8.4, 10.8, 7.2], [15.6, 53.5, 8.4, 10.8, 7.2]]
 vloer = 0.6                # m: de vloer van de hal; daaronder kijk je door geen van de muren heen
 [[volledig.detail.muren]]           # de voorgevel; het midden is open naar het portaal
 as = "y"
-plek = 0.35
+plek = 0.85
 half = 0.6
-vlak = [-14.9, 14.9, -3.0, 12.9]
+vlak = [-14.9, 14.9, -3.0, 12.3]
 [[volledig.detail.muren]]           # het portaal, met het roosvenster
 as = "y"
-plek = -2.45
+plek = -1.95
 half = 0.6
-vlak = [-5.25, 5.25, -3.0, 14.9]
+vlak = [-5.25, 5.25, -3.0, 14.2]
 [[volledig.detail.muren]]           # de gevel aan het perron
 as = "y"
 plek = 15.2
 half = 0.6
-vlak = [-14.9, 14.9, -3.0, 12.9]
+vlak = [-14.9, 14.9, -3.0, 12.3]
 [[volledig.detail.muren]]
 as = "x"
 plek = -15.0
 half = 0.6
-vlak = [0.4, 15.1, -3.0, 12.9]
+vlak = [0.9, 15.1, -3.0, 12.3]
 [[volledig.detail.muren]]
 as = "x"
 plek = 15.0
 half = 0.6
-vlak = [0.4, 15.1, -3.0, 12.9]
+vlak = [0.9, 15.1, -3.0, 12.3]
 [[volledig.detail.muren]]           # het gewelf, met daarboven het dak
 as = "z"
 plek = 14.5
 half = 1.7
-vlak = [-14.9, 14.9, 0.4, 15.1]
+vlak = [-14.9, 14.9, 0.9, 15.1]
 binnen = true
 
 [volledig.perronzijde]
