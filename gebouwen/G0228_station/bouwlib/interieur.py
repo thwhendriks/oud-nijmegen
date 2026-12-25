@@ -6,7 +6,7 @@ import bpy
 from mathutils import Vector
 from . import interieur_detail, interieur_gaanderij, interieur_gewelf
 from . import geo, render, interieur_bogen, interieur_borden, interieur_inrichting, interieur_materialen, interieur_schilderingen, interieur_uitvoer
-from . import plaatskaartenbureau
+from . import plaatskaartenbureau, schaal
 from .middenbouw_dak import Dak
 
 
@@ -19,25 +19,31 @@ class KijkerBouwer(geo.Bouwer):
         super().staaf(mat, p, q, r, min(seg, 4 if r < .04 else 7))
 
 
-def op_gevelpeil(wanden, hoger):
+def op_gevelpeil(wanden, vloer, factor):
     """Vensters en deuren in de lange wanden zitten vast aan de gevel: verandert de vloer, dan houden zij hun plaats.
 
-    hoger: zoveel ligt de vloer onder het peil waarop [wandpijlers] is gemeten. De tegels, steenbanden, consoles, pijlers en bogen horen bij
-    de hal en gaan met de vloer mee."""
-    def schuif(v):
+    vloer: hoogte van de vloer. factor: die van de pleingevel (959-3205), want deze maten zijn met dezelfde schaal afgelezen. De perrongevel
+    onder de kap heeft geen factor. Het deurblad (eerste getal van deur_m) staat op de vloer en houdt zijn hoogte. De tegels, steenbanden,
+    consoles, pijlers en bogen horen bij de hal en gaan met de vloer mee."""
+    peil = wanden["gevelpeil_m"]
+
+    def schuif(v, f=factor):
         if isinstance(v, dict):
-            return {k: schuif(q) for k, q in v.items()}
+            return {k: schuif(q, f) for k, q in v.items()}
         if isinstance(v, list):
-            return [schuif(q) for q in v]
+            return [schuif(q, f) for q in v]
         if v < 0:       # een verschil met een andere gevelmaat: die volgt de gevel al, en zou hier dubbel tellen
             raise ValueError(f"[wandpijlers] gevelmaten: {v} is geen hoogte boven de vloer")
-        return v+hoger
+        return round((v+peil)*f-vloer, 4)
 
     for naam in ("plein", "risaliet", "perron"):
         wand = wanden[naam]
         for sleutel in wanden["gevelmaten"]:
             if sleutel in wand:
-                wand[sleutel] = schuif(wand[sleutel])
+                oud = wand[sleutel]
+                wand[sleutel] = schuif(oud, 1 if naam == "perron" else factor)
+                if sleutel == "deur_m" and naam != "perron":
+                    wand[sleutel][0] = oud[0]
     klok = wanden["risaliet"]["klok"]
     klok["koppen_m"] = schuif(klok["koppen_m"])
     klok["driehoek_m"] = [[x, *schuif(z)] for x, *z in klok["driehoek_m"]]      # het eerste getal is een breedte
@@ -53,19 +59,23 @@ class Plan:
         w = self.w = delen["linkerpaviljoen"]
         self.luifel = delen["luifel"]
         self.t = t = delen["traptoren"]
-        self.d = d = self.data["hal"]["wand_m"]
+        tabel = schaal.lees()
+        # gevelvlak aan het plein, van het risaliet, en aan het perron; daarna de hallijnen erachter
+        self.y0, self.y1 = m["y_voorgevel_m"], m["y_voorgevel_m"]+m["diepte_m"]
+        self.gevel = self.y0-r["voorsprong_m"]
+        self.d, self.achter = schaal.hal(self.data, tabel, self.y0)
+        d, self.voorwand = self.d, tabel["hal"]["risalietwand_m"]
         vrij = self.data["hal"]["plafond_vrij_m"]
         self.kop = self.data["hal"]["kopwand_m"]
         self.l, self.h = m["x_links_m"]+self.kop, m["x_rechts_m"]-self.kop
         self.perron = delen["perronzijde"]
         self.a, self.b = r["x_links_m"], r["x_rechts_m"]
-        self.v = d - r["voorsprong_m"]
-        self.diep = m["diepte_m"]
-        self.achter = self.diep - d
+        self.v = self.gevel+self.voorwand
         self.z, self.top = m["hoogte_vloer_m"], m["hoogte_goot_m"] - vrij
         # De middelste strook ligt onder het dwarsdak van het risaliet en loopt hoger op (F33161).
         self.midtop = self.z + self.data["peilen"]["gewelf_m"]
-        op_gevelpeil(self.data["wandpijlers"], self.data["wandpijlers"]["gevelpeil_m"]-self.z)
+        op_gevelpeil(self.data["wandpijlers"], self.z, tabel["blad"]["HUA 959-3205"]["hoogte"])
+        schaal.kamers(self.data, tabel, self.z)
         zuil = self.data["zuilen"]
         midden = (self.a+self.b)/2
         self.assen = (midden-zuil["hart_x_m"]/2, midden+zuil["hart_x_m"]/2)
@@ -95,7 +105,7 @@ class Plan:
                        kijk_graden=(c["richting"], 0, c["rol"]), brandpunt_mm=c["lens_mm"],
                        verschuiving=c["verschuiving"], beeld_px=c["beeld_px"], vrij_m=c["vrij_m"],
                        hoogteschaal=c.get("hoogteschaal", 1))
-        yield dict(naam="eindrender", positie_m=(self.h-1.6, self.diep*.265, self.z+1.68),
+        yield dict(naam="eindrender", positie_m=(self.h-1.6, self.d+3.05, self.z+1.68),
                    kijk_graden=(160, 0, 0), brandpunt_mm=16.5,
                    verschuiving=(.045, .153), beeld_px=(16, 9))
         yield dict(naam="F33162", positie_m=(self.wl+.5, self.wv+.35, self.wz+1.6),
@@ -120,13 +130,13 @@ class Plan:
                                              self.r["raam_dorpel_m"]+.42),
                    kijk_graden=(-112, 14, 0), brandpunt_mm=20, beeld_px=(16, 9))
         yield dict(naam="ingang", positie_m=(self.r["raamassen_m"][1],
-                                            -self.m["stoep_diepte_m"]+.33, self.z+1.57),
+                                            self.y0-self.m["stoep_diepte_m"]+.33, self.z+1.57),
                    kijk_graden=(90, 0, 0), brandpunt_mm=20,
                    verschuiving=(0, .045), beeld_px=(16, 9))
-        yield dict(naam="doorsnede", positie_m=(self.h+30, self.diep*.32, self.r["hoogte_leeuw_m"]*.48),
+        yield dict(naam="doorsnede", positie_m=(self.h+30, self.y1*.32, self.r["hoogte_leeuw_m"]*.48),
                    kijk_graden=(180, 0, 0), brandpunt_mm=40, schaal=self.r["hoogte_leeuw_m"]*2.08,
                    beeld_px=(16, 9))
-        yield dict(naam="betrouwbaarheid", positie_m=((self.wl+self.h)/2+9, self.diep/2-32, 37),
+        yield dict(naam="betrouwbaarheid", positie_m=((self.wl+self.h)/2+9, (self.y0+self.y1)/2-32, 37),
                    kijk_graden=(105.7, -45, 0), brandpunt_mm=40, schaal=(self.h-self.wl)*1.32,
                    beeld_px=(16, 9))
 
@@ -234,7 +244,7 @@ def dozen(B, schil, p):
             hoog = p.midtop if naam == "hal" and k in (1, 2, 3) else top
             if deel:
                 lengte = (dx*dx+dy*dy)**.5
-                dikte = p.b-p.wangen[1] if deel == r and dx == 0 else p.kop if dx == 0 or naam == "wachtkamer" else p.d
+                dikte = p.b-p.wangen[1] if deel == r and dx == 0 else p.kop if dx == 0 or naam == "wachtkamer" else p.voorwand if deel == r else p.y1-p.achter if deel == a else p.d-p.y0
                 if naam == "hal" and deel == m and dx == 0:
                     interieur_inrichting.kopwand(B, p, st, hoog)
                     continue
@@ -249,7 +259,7 @@ def dozen(B, schil, p):
                     if not achter:
                         # De pleindeuren horen bij de gevel: het vlak van de lichten daar, en het einde van de stenen drempel.
                         q = p.m["onder_luifel"]
-                        nissen["lichtvlak_y_m"] = p.r["dagkant_m"][-1][1]-p.r["voorsprong_m"] if deel == r else q["dagkant_m"]["deur"][-1][1]
+                        nissen["lichtvlak_y_m"] = p.gevel+p.r["dagkant_m"][-1][1] if deel == r else p.y0+q["dagkant_m"]["deur"][-1][1]
                         nissen["drempel_m"] = nissen["lichtvlak_y_m"]+q["deurkozijn"]["diepte_m"][-1]-st.o.y
                     dikte += nissen["vlak_m"]
                 gaten = wand(B, schil, deel, st, lengte, z, hoog, dikte, achter, nissen)
@@ -329,7 +339,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
     echt = bool(fotoreeks or (getattr(opties, "web", False) and g.get("web", {}).get("ramen_doorzichtig")))
     if not echt:
         koel = (.775, .876, 1)
-        licht((0, p.diep/2, p.top+.35), (0, 0, -1), 435, 7, koel)
+        licht((0, p.hart, p.top+.35), (0, 0, -1), 435, 7, koel)
         # Weerkaatst raamlicht op de onderste vlakken van de kalkgewelven.
         for x in (p.l, p.h):
             licht((x*.74, p.hart, p.kapiteel+1.1), (-x*.04, 0, 1), 181, 5, (1, .906, .789))
@@ -339,7 +349,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
             h = p.kapiteel+(p.na-p.voor)/2-.23-9.83*p.straal
             licht((x, p.hart, h), (0, 0, -1), 47, .54, (1, .624, .309))
         licht((0, p.voor+.68, p.kapiteel-.48), (.15, 1, -.41), 403, 5, (.975, .897, .79))
-        licht((p.h-1, p.diep/2, p.kapiteel+1), (-1, -.21, -.47), 385, 4, koel)
+        licht((p.h-1, p.hart, p.kapiteel+1), (-1, -.21, -.47), 385, 4, koel)
         for x in p.r["raamassen_m"]:
             licht((x, p.v+.64, p.r["raam_dorpel_m"]+1.35), (.38, 1, -.67), 145, 2.45)
         licht((0, p.v+.5, p.r["klok_hoogte_m"]), (.1, 1, -.55), 70, 1.7)   # licht door de wijzerplaat
@@ -351,7 +361,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
         licht(((p.wl+p.wr)/2, p.wv+1, p.wtop-1.6), (0, 1, -.36), 348, 3, koel)
         licht((p.wl+1.04, p.wv+1.23, p.wz+2.55), (1, .84, -.04), 250, 3)
         licht(((p.wl+p.wr)/2, p.wa-.49, p.wz+2.8), (0, -1, -.22), 310, 5, koel)
-        licht((-2, -p.m["stoep_diepte_m"]-1, p.z+2.7), (.75, 1, -.4), 340, 3)
+        licht((-2, p.y0-p.m["stoep_diepte_m"]-1, p.z+2.7), (.75, 1, -.4), 340, 3)
     print(f"INTERIEUR {time.time()-t:.2f} s, hal y={p.v:.3f}..{p.achter:.3f}, vloer {p.z:.3f}")
     if fotoreeks:
         # de fotoreeks (bouwlib/fotos.py): buiten met donker glas, daarna binnen met daglicht door de ruiten
@@ -399,10 +409,10 @@ def onder_dak(B, p, marge=.12):
     Bij de voorgevel en bij het perron begint het hoofddak nog laag. Daar ligt de zijkant van de middenstrook
     onder de dakvoet van het dwarsdak (959-3209, goot op 13,95 m), lager dan de kruin van het gewelf."""
     d = dakvlakken(p)
-    midden, half = (p.a+p.b)/2, p.diep/2
+    midden, half = (p.a+p.b)/2, (p.y0+p.y1)/2
     (z1, h1), (z2, h2) = d["steil"], d["flauw"]
     for zijde in (-1, 1):
-        for y0, dy, eind in ((0, 1, p.v), (p.diep, -1, p.achter)):
+        for y0, dy, eind in ((p.y0, 1, p.v), (p.y1, -1, p.achter)):
             zm, hm = d["hoofd"][dy]
             # Normaal naar buiten van het stuk boven het dak: naar beneden, dus de dakvlakken omgekeerd.
             boven = [((midden, 0, z1-marge), (-zijde*h1, 0, -1)), ((midden, 0, z2-marge), (-zijde*h2, 0, -1)),
@@ -481,7 +491,7 @@ def controleer(B, p):
                               and w["y_voorgevel_m"] < y < w["y_voorgevel_m"]+w["diepte_m"]
                               and 0 < z < w["hoogte_goot_m"])
                 else:
-                    voor = -p.r["voorsprong_m"] if p.a < x < p.b else 0
+                    voor = p.gevel if p.a < x < p.b else p.y0
                     dak = hoofddak.hoogte(x, y)
                     if p.a-.01 <= x <= p.b+.01:
                         # onder het dwarsdak van het risaliet: doorlopend tot de topgevel aan het perron
@@ -489,7 +499,7 @@ def controleer(B, p):
                     achter = p.r["achter"]
                     uit = achter["voorsprong_m"] if (achter["x_links_m"] < x < achter["x_rechts_m"]
                           and z >= p.perron["wand_hoogte_m"]) else 0
-                    binnen = (m["x_links_m"] < x < m["x_rechts_m"] and voor < y < p.diep+uit
+                    binnen = (m["x_links_m"] < x < m["x_rechts_m"] and voor < y < p.y1+uit
                               and 0 < z < max(dak, m["hoogte_goot_m"])
                               and (z < t["dakrand_m"] or (x-t["x_m"])**2+(y-t["y_m"])**2 > t["straal_m"]**2))
                 if not binnen:

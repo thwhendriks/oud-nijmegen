@@ -1,0 +1,610 @@
+# Hoofdmatenronde (#195): welke maat uit gebouw.toml krijgt welke factor, en van welk blad komt hij.
+# Uitleg, bronnen en marges: boom/0_algemeen/0.1_beslispunten.md, 0.1.9. Ingelezen door bouwlib/schaal.py.
+#
+# De maten in gebouw.toml blijven staan zoals ze op het blad of de foto zijn afgelezen. Elke maat valt onder precies een regel; anders volgt een
+# fout. Een maat krijgt zo nooit twee factoren, en een nieuwe maat zonder regel of blad kan er niet stil doorheen.
+#
+# soort:
+#   hoogte  hoogte boven het trottoir, of een verschil in hoogte: x blad.hoogte (plus_m erbij, als dat er staat; rek_m = [van, tot, meer] laat er boven "van" gelijkmatig iets bij komen)
+#   diepte  afstand achter de eigen voorgevel: x blad.diepte
+#   plaats  y in het model: vanaf de perrongevel (vast_y_m) x blad.diepte
+#   eigen   gemeten waarde, geen factor. Opnieuw uitrekenen als de factor verandert
+#   blijft  geen factor, met de reden
+#   nagaan  nog te beslissen bij de bouw. Zolang er zo'n regel is, weigert schaal.py te schalen
+#
+# sleutels: pad met punten; * is elke sleutel of elk volgnummer (vanaf 0). Een regel geldt voor alles onder het pad. deel = ["*"] is een
+# algemene regel; een regel voor een genoemd deel gaat voor.
+
+vast_y_m = 15.5
+delen = ["middenbouw", "middenrisaliet", "traptoren", "luifel", "linkervleugel", "rechtervleugel", "linkerpaviljoen", "rechterpaviljoen", "perronzijde", "venstertype"]
+# Geen maten van het hoofdgebouw, of los van de hoogte van de gevels. Een onderdeel dat hier en in delen niet staat, geeft een fout.
+buiten = { douanegebouw = "bijgebouw, blijft staan", bestelgoederengebouw = "bijgebouw, blijft staan", ketelhuis = "bijgebouw, blijft staan" }
+
+[blad."HUA 959-3205"]
+hoogte = 0.958
+hoort_bij = "modelmaten, afgelezen met 59 px/m; ook foto's die op de banden van dit blad zijn geijkt. 12,65 / 13,2"
+[blad."HUA 959-3206"]
+hoogte = 0.958
+hoort_bij = "modelmaten boven de perronkap, afgelezen met 59 px/m"
+[blad."HUA 959-3207"]
+hoogte = 0.958
+hoort_bij = "modelmaten van de eindgevels, 59 px/m. Geen factor voor de diepte: die ligt in de breedte van de scan"
+[blad."HUA 959-3209"]
+hoogte = 0.958
+hoort_bij = "doorsnede GH, modelmaten, afgelezen met 116 tot 118 px/m. Geen factor voor de diepte"
+[blad."HUA 959-3203"]
+diepte = 0.968
+hoort_bij = "de modelmaten 15,5 en 14,05 m, en wat daarop is ingepast"
+[blad."HUA 959-3203 hoekgebouwen"]
+diepte = 0.980
+hoort_bij = "de modelmaat 14,9 m van de hoekgebouwen, die op 14,6 m is gemeten (3201, 3203 en 3207; 0,15 m marge)"
+[blad."HUA 959-3204"]
+diepte = 0.968
+hoort_bij = "als 3203"
+[blad."HUA 959-3210"]
+diepte = 0.975
+hoort_bij = "maten die rechtstreeks zijn afgelezen met 118 px/m (118 / 121), niet de 15,5 m"
+[blad."HUA 959-3211"]
+diepte = 0.975
+hoort_bij = "als 3210"
+
+# ---------------------------------------------------------------- de hal (interieur.toml), alle plaatsen tussen plein en perron
+# De hal staat op 3210 en 3211. y wordt gerekend vanaf het wandvlak aan het perron: op het blad y 14,91, gebouwd y 14,97 (perrongevel 15,5 min
+# een wand van 0,53 m). Hoogten boven de vloer en breedten blijven; die zijn op de foto's en op de plattegrond gemeten.
+[hal]
+blad = "HUA 959-3210"
+perronvlak_m = [14.91, 14.97]
+# de hallijnen waarvan sommige maten in interieur.toml zijn afgelezen: plein en perron, op het blad
+hallijn_m = [0.64, 14.86]
+# dikte van de voorwand van het risaliet: 73,6 px op 3210 en 74,3 px op 3211, met de rek eruit (0.1.9). B.
+risalietwand_m = 0.61
+# plaats: y in het model. tegengesteld: hetzelfde, opgeschreven zonder minteken. lengte: afstand of breedte tussen plein en perron
+plaats = ["camera.*.diepte_m", "gewelf.ingang_y_m", "gewelf.zij_plein_y_m", "gewelf.camera_*.y_m", "bogen.wang_boog_m",
+  "kopwanden.hoekliseen_m", "kopwanden.hoekconsole_m", "kopwanden.nissen_m.*.0", "kopwanden.deuren.noord.*.0",
+  "gaanderij.plein.rand_m", "gaanderij.plein.hart_m", "gaanderij.plein.muurpijler_m", "gaanderij.perron.rand_m", "gaanderij.perron.hart_m", "gaanderij.perron.muurpijler_m",
+  "gaanderij.perron.doorgang_m", "gaanderij.midden.rand_m", "gaanderij.midden.hart_m", "gaanderij.midden.muurpijler_m",
+  "gaanderij.midden_perron.rand_m", "gaanderij.midden_perron.hart_m", "gaanderij.midden_perron.muurpijler_m", "gaanderij.vakken.openingen_m",
+  "tegels.vloer.zij_rij_m.*.0", "tegels.vloer.zij_rij_m.*.1", "tegels.vloer.midden_rij_m.*.0", "tegels.vloer.midden_rij_m.*.1", "tegels.vloer.baan_rij_m.*.0", "tegels.vloer.baan_rij_m.*.1",
+  "tegels.vloer.zuilvoet_m", "tegels.vloer.bies_voeg_m", "tegels.vloer.dwarsband_m", "tegels.vloer.rand_m", "tegels.vloer.portaal_rij_m.*.0", "tegels.vloer.portaal_rij_m.*.1",
+  "tegels.vloer.portaal_zij_m", "tegels.vloer.portaalstrook_tot_m", "borden.zuid.*.1", "borden.zuid.*.2", "borden.noord.*.1", "borden.noord.*.2",
+  "borden.opschrift.noord.*.1", "borden.opschrift.noord.*.2", "borden.vrijstaand.bord.*.palen_m.*.1",
+  "schilderingen.wang.opening_m", "schilderingen.wang.rug_m", "schilderingen.wang.eind_m", "schilderingen.wang.beeld_m.0"]
+tegengesteld = ["bogen.wang_m"]
+lengte = ["zuilen.hart_y_m", "zuilen.muurstuk_nek_m.1", "kopwanden.liseen_m", "kopwanden.nissen_m.*.1", "kopwanden.deuren.noord.*.1", "windvang.schotstijlen_m",
+  "lampen.haak_y_m", "lampen.zijkatrol_m.0", "lampen.gewicht_m.0", "schilderingen.wang.beeld_m.1"]
+vanaf_plein = ["zuilen.eerste_rij_m", "zuilen.responds_voor_m", "gaanderij.voor_m"]
+voor_plein = ["windvang.zijschot_m"]
+vanaf_perron = ["zuilen.responds_achter_m", "gaanderij.achter_m", "loketten.diepte_m"]
+
+# ---------------------------------------------------------------- de eenvoudige kamers achter de ramen (interieur.toml, [kamers])
+# De plaatsen zijn afgelezen op 3203 en gaan mee met de gevel van hun gebouwdeel. De hoogten komen van 3208 en 3209, afgelezen met 59 en 118 px/m, en
+# gaan mee met de gevels. De vloer van de begane grond is die van de hal en blijft. Betrouwbaarheid C, zoals de kamers zelf.
+[kamers]
+diepte = "HUA 959-3203"
+diepte_hoekgebouw = "HUA 959-3203 hoekgebouwen"
+hoogte = "HUA 959-3209"
+# links van het eerste en rechts van het tweede getal staat een hoekgebouw
+vleugels_x_m = [-47.6, 44.3]
+
+# ---------------------------------------------------------------- algemeen: wat overal hetzelfde blijft
+[[regel]]
+deel = ["*"]
+soort = "blijft"
+reden = "breedte of plaats langs de gevel; de lengte blijft 112,9 m"
+sleutels = ["x_m", "*_x_m", "x_links_m", "x_rechts_m", "*_x_links_m", "*_x_rechts_m", "assen_m", "*_breedte_m", "breedte_m", "nissen_links", "nissen_rechts",
+  "roeven_x_m", "traveeen*", "topgevel_travee", "topgevel_deur", "assen_voor_m", "voorgevel.lisenen.*.0", "voorgevel.lisenen.*.1", "voorgevel.kelderlicht.x_m", "voorgevel.regenpijp.x_m",
+  "voorgevel.midden.van_m", "voorgevel.midden.tot_m", "voorgevel.ramen_x_m", "voorgevel.regenpijp_x_m", "sierankers.x_m", "sierankers.risaliet.u_m", "sierankers.eind", "sierankers.perron_x_m",
+  "fries.nissen_links", "fries.nissen_rechts", "fries.nissen_perron", "fries.nissen_voor", "fries.nissen_eind", "eind_begane_grond", "eind_verdieping",
+  "zonneschermen.assen", "voorgevel.zonneschermen.x_m", "voorgevel.zonneschermen.half_m", "topgevel_nissen.*.0", "topgevel_nissen.*.1", "topgevel_opening.breedte_m", "knikkam.steek_m"]
+
+[[regel]]
+deel = ["*"]
+soort = "blijft"
+reden = "dikte, profiel, uitsteek of rond onderdeel; alleen de plaats schuift"
+sleutels = ["speklaag_hoogte_m", "topgevel_speklaag_hoogte_m", "band_dikte_m", "straal_m", "straal_boven_m", "fries.diep_m", "fries.uit_m", "fries.rol_uit_m", "fries_dakhuis.diep_m",
+  "fries_dakhuis.nissen", "fries_dakhuis.perron_half_m", "voorgevel.veld_m", "voorgevel.hoek_m", "voorgevel.voet_uit_m", "voorgevel.lisenen.*.2", "voorgevel.midden.voor_m", "voorgevel.waterslag_m.2",
+  "voorgevel.plint.uitsteek_m", "voorgevel.regenpijp.dik_m", "voorgevel.regenpijp.hart_m", "voorgevel.regenpijp.bak_breedte_m", "eindgevel.veld_m", "eindgevel.lisenen.*.2", "eindgevel.waterslag_m.2",
+  "eindgevel.plint.uitsteek_m", "eindgevel.regenpijp.dik_m", "eindgevel.regenpijp.hart_m", "eindgevel.regenpijp.bak_breedte_m", "penant_plint.uitsteek_m", "risaliet_voorsprong_m", "dak.nokafdekking_m",
+  "zonneschermen.hoog_m", "zonneschermen.uit_m", "zonneschermen.op_m", "zonneschermen.rand_m", "voorgevel.zonneschermen.hoog_m", "voorgevel.zonneschermen.uit_m", "voorgevel.zonneschermen.rand_m", "schoorstenen.*.x_m", "schoorstenen.*.stam_m", "schoorstenen.*.schacht_m", "schoorstenen.*.kanalen",
+  "schoorstenen.*.punten_m", "schoorstenen.*.band_hoogte_m", "dakkapel*.hoog_m", "dakkapel*.lijf_m", "dakkapel*.dakje_m", "dakkapel*.raam_m", "dakkapel*.as_m", "dakkapel*.voor_m"]
+
+[[regel]]
+deel = ["*"]
+soort = "blijft"
+reden = "kelderlichten en trap bij de grond; 4% is daar hoogstens 0,03 m"
+sleutels = ["voorgevel.kelderlicht.breedte_m", "voorgevel.kelderlicht.dorpel_m", "voorgevel.kelderlicht.geboorte_m", "voorgevel.kelderlicht.boog_m", "voorgevel.kelderlicht.lichten", "voorgevel.kelderlicht.stijl_m",
+  "voorgevel.kelderlicht.ruit_m", "voorgevel.kelderlicht.ring_m", "keldertrap", "lichtkoker.breedte_m", "lichtkoker.muur_m", "lichtkoker.uitsteek_m", "lichtkoker.bodem_m", "lichtkoker.rand_m", "lichtkoker.kelderlicht"]
+
+[[regel]]
+deel = ["*"]
+soort = "blijft"
+reden = "de vloer heeft een eigen maat (#206, 0.1.4)"
+sleutels = ["hoogte_vloer_m"]
+
+[[regel]]
+deel = ["*"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["hoogte_goot_m", "hoogte_knik_m", "hoogte_band_m", "speklagen_m", "topgevel_speklagen_m", "fries.voet_m", "fries.dambord_m", "fries.hol_m", "fries.goot_m", "fries.rol_m", "fries.bodem_m",
+  "fries_dakhuis.voet_m", "sierankers.midden_m", "sierankers.risaliet.midden_m", "sierankers.perron_midden_m", "raam_kruin_m", "raam_dorpel_m", "raam_afzaat_m", "raam_roeden_m", "raam_geboorte_m", "raam_boog_m",
+  "topgevel_aanzet_m", "topgevel_schouder_m", "topgevel_hoogte_m", "topgevel_pinakel_m", "topgevel_voet_torentje_m", "topgevel_opening.dorpel_m", "topgevel_opening.boven_m", "topgevel_nissen.*.2",
+  "voorgevel.voetband_m", "voorgevel.waterslag_m.0", "voorgevel.waterslag_m.1", "voorgevel.plint.hoogte_m", "voorgevel.plint.schouder_m", "voorgevel.lisenen.*.3", "voorgevel.midden.boven_m",
+  "voorgevel.regenpijp.bak_hoogte_m", "voorgevel.regenpijp.boven_m", "penant_plint.hoogte_m", "penant_plint.schouder_m", "knikkam.band_m", "zonneschermen.boven_m", "voorgevel.zonneschermen.boven_m", "dakkapel*.onder_m", "dakkapel*.onder_perron_m",
+  "schoorstenen.*.voet_m", "schoorstenen.*.kraag_m", "schoorstenen.*.kop_m", "schoorstenen.*.banden_m"]
+
+[[regel]]
+deel = ["*"]
+soort = "plaats"
+blad = "HUA 959-3203"
+sleutels = ["y_voorgevel_m"]
+
+[[regel]]
+deel = ["*"]
+soort = "diepte"
+blad = "HUA 959-3203"
+sleutels = ["diepte_m"]
+
+# ---------------------------------------------------------------- middenbouw
+[[regel]]
+deel = ["middenbouw"]
+soort = "eigen"
+bron = "GN8177 en GN8178; bovenkant van de loden rand, zoals gebouwd. De 18,61 m is getekend en geeft x 0,958 17,8 m"
+waarde = 18.3
+sleutels = ["hoogte_nok_m"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "blijft"
+reden = "uitgezet alternatief (dak_zoals_gebouwd = false); mag met de nieuwe nok niet meer aan"
+sleutels = ["dak_gebouwd"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "diepte"
+blad = "HUA 959-3204"               # GH, vanaf het gevelvlak, geeft de noklijnen op 0,07 m gelijk: 3,56 en 11,59 m
+sleutels = ["kapnok_y_m", "zijdakkapellen_y_m", "zakgoot_afvoer.hart_y_m", "zakgoot_roef_y_m"]
+
+[[regel]]
+# Kil van de zakgoot op dezelfde plaats (x 0,968), nok 5,65 en bodem 2,51 m boven de goot: 3,14 m hoog over 1,52 en 1,70 m.
+deel = ["middenbouw"]
+soort = "eigen"
+bron = "volgt uit de nok van 18,3 m en de zakgoot uit GH en 3204. Op het blad 60,6 graden; de buitenschilden gaan van 60,5 en 61,3 naar 63,2 en 64,0 graden"
+waarde = 64.1
+sleutels = ["binnenschild_graden.0"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "eigen"
+bron = "als het voorste binnenschild. Op het blad 57,8 graden"
+waarde = 61.6
+sleutels = ["binnenschild_graden.1"]
+
+[[regel]]
+# Hoogten boven de goot. Tussen goot en nok zit 5,65 m; de dakvoet, de zakgoot en de dakkapellen houden hun hoogte op het blad.
+deel = ["middenbouw"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["dakvoet_m.*.0", "zakgoot_m.*.1", "zakgoot_afvoer.onder_m", "zakgoot_afvoer.boven_m", "zakgoot_rand_m", "dakkapel.onder_m", "stenen_dakkapel.ophoging_m", "stenen_dakkapel.kraag_m", "stenen_dakkapel.lijf_top_m",
+  "stenen_dakkapel.schouder_m", "stenen_dakkapel.krul_m", "stenen_dakkapel.schacht_top_m", "stenen_dakkapel.dekplaat_m", "stenen_dakkapel.raam_onder_m", "stenen_dakkapel.raam_kalf_m", "stenen_dakkapel.raam_boven_m",
+  "stenen_dakkapel.boog_kruin_m", "stenen_dakkapel.banden_m", "stenen_dakkapel.banden_top_m", "stenen_dakkapel.sierankers_m.*.1", "stenen_dakkapel.dakje_nok_m", "stenen_dakkapel.dakje_voet_m"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "eigen"
+bron = "1,59 m boven de nok, als op GH (20,20 bij een nok van 18,61 m)"
+waarde = 19.89
+sleutels = ["makelaar_top_m"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "blijft"
+reden = "breedte, dikte of profiel"
+sleutels = ["raamassen_links_m", "raamassen_rechts_m", "begane_grond_voor", "dakvoet_m.*.1", "dakvoet_m.*.2", "zakgoot_m.*.0", "kam", "dakkapel_vorm", "stenen_dakkapel.voorvlak_x_m", "stenen_dakkapel.dikte_m",
+  "stenen_dakkapel.onderstuk_m", "stenen_dakkapel.lijf_m", "stenen_dakkapel.bovenstuk_m", "stenen_dakkapel.schacht_m", "stenen_dakkapel.deklijst_m", "stenen_dakkapel.raam_breedte_m", "stenen_dakkapel.sierankers_m.*.0",
+  "stenen_dakkapel.sierankers_m.*.2", "stenen_dakkapel.dakje_half_m", "penanten.*.x", "penanten.*.uitsteek_m", "zijarm_links.uitsteek_m", "zijarm_links.y", "onder_luifel.half_m", "onder_luifel.dagkant_m",
+  "onder_luifel.licht_verhouding", "onder_luifel.stijl_m", "onder_luifel.afschuining_m", "onder_luifel.raam_m", "onder_luifel.voet_m", "onder_luifel.lichtboog_m", "onder_luifel.roeden_m.1", "onder_luifel.dorpel_m.3",
+  "onder_luifel.venster.rollaag_m.*.1", "onder_luifel.venster.blok_m.0", "onder_luifel.deurkozijn", "onder_luifel.soort.*.deur_half_m", "onder_luifel.soort.*.vrije_stijl_m", "onder_luifel.soort.*.dorpel_m.3",
+  "onder_luifel.soort.*.roeden_m.1", "onder_luifel.soort.*.onderregel_m", "onder_luifel.soort.*.voet_m", "onder_luifel.deur"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "eigen"
+bron = "hangt aan de vloer: 0,64 + 2,85 m. Open punt, zie 0.1.9"
+waarde = 3.49
+sleutels = ["latei_m"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "blijft"
+reden = "deur, bord, stoep en treden horen bij de vloer"
+sleutels = ["deur_hoogte_m", "onder_luifel.deurblad", "onder_luifel.bord", "onder_luifel.bladbord", "treden", "stoep_x_m", "aantrede_m", "zijstoep_aantrede_opzij_m", "zijstoepen_x_m", "zijstoep_diepte_m", "waterslag_m"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "diepte"
+blad = "HUA 959-3210"
+sleutels = ["stoep_diepte_m"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "diepte"
+blad = "HUA 959-3203"
+sleutels = ["fries.nissen_zij.0", "fries.nissen_zij.1"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "blijft"
+reden = "aantal"
+sleutels = ["fries.nissen_zij.2"]
+
+[[regel]]
+deel = ["middenbouw"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["penanten.*.versnijding_m", "zijarm_links.versnijding_m", "onder_luifel.geboorte_m", "onder_luifel.boog_m", "onder_luifel.kruin_m", "onder_luifel.roeden_m.0", "onder_luifel.dorpel_m.0", "onder_luifel.dorpel_m.1",
+  "onder_luifel.dorpel_m.2", "onder_luifel.venster.dorpel_onder_m", "onder_luifel.venster.onder_m", "onder_luifel.venster.rollaag_m.*.0", "onder_luifel.venster.blok_m.1", "onder_luifel.soort.*.dorpel_m.0",
+  "onder_luifel.soort.*.dorpel_m.1", "onder_luifel.soort.*.dorpel_m.2", "onder_luifel.soort.*.roeden_m.0"]
+
+# ---------------------------------------------------------------- middenrisaliet
+[[regel]]
+deel = ["middenrisaliet"]
+soort = "eigen"
+bron = "3210, 3211 en GH, rek eruit; 0.1.9, voorwand van het risaliet. Hoort bij een wand van 0,61 m"
+waarde = 2.75
+sleutels = ["voorsprong_m"]
+
+[[regel]]
+deel = ["middenrisaliet"]
+soort = "eigen"
+bron = "GN8178 en GN8177, via de leeuw; ± 0,25 m"
+waarde = 21.4
+sleutels = ["hoogte_top_m"]
+
+[[regel]]
+deel = ["middenrisaliet"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+plus_m = 0.13                    # wat op de topgevel staat gaat mee met de eigen maat: 21,4 - 22,2 x 0,958
+sleutels = ["hoogte_blok_m", "kruisbloem_top_m", "hoogte_bekroning_m", "hoogte_leeuw_m", "bliksemafleider_top_m"]
+
+[[regel]]
+# rek_m: boven de schouder (18,37 m) loopt het verschil met de eigen maat van de punt gelijkmatig op tot 0,132 m bij 22,2 m.
+deel = ["middenrisaliet"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+rek_m = [18.37, 22.2, 0.132]
+sleutels = ["speklagen_top_m", "schouder_boven_m", "schouderpinakel_top_m", "topnis_voet_m", "topnissen.*.1", "randstenen_onder_m", "randstenen_boven_m", "gevelraam_geboorte_m"]
+
+[[regel]]
+# Het glas naast de klok staat als 0,28 m in pleinramen.py (gedeeld met de middenbouw); topgevel.py geeft voor deze vensters 0,35 m mee.
+deel = ["middenrisaliet"]
+soort = "eigen"
+bron = "959-3211: glas 0,35 m achter het buitenvlak, min de nis van 0,2 m; 0.1.9. B"
+waarde = 0.15
+sleutels = ["raam_midden.glas_m"]
+
+[[regel]]
+deel = ["middenrisaliet"]
+soort = "diepte"
+blad = "HUA 959-3204"
+sleutels = ["dak_diepte_m", "dwarsdakkapellen.*.y_m", "dwarskam.stijl_y_m"]
+
+[[regel]]
+deel = ["middenrisaliet"]
+soort = "hoogte"
+blad = "HUA 959-3209"
+sleutels = ["hoogte_dwarsnok_m", "dwarsdak_goot_m", "dwarsdak_knik_m.1", "dwarsdakkapellen.*.onder_m", "fries.doorlaat.2", "zijnis.dorpel_m", "zijnis.geboorte_m", "zijnis.boog_m"]
+
+[[regel]]
+deel = ["middenrisaliet"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["penanten.*.versnijding_m", "zijarm.versnijding_m", "dagkant_geboorte_m", "dagkant_boog_m", "kraag_m", "hoogte_lijst_m", "raam_midden.kruin_m", "raam_midden.boog_m", "raam_midden.aanzet_m", "klok_hoogte_m",
+  "roosnis.geboorte_m", "roosnis.boog_m", "roosnis.omlijsting.aanzet_m.1", "fries_onder_top_m", "waterlijst_m", "fries_boven_top_m", "balkonlijst_m", "gevelraam_dorpel_m", "nis_voet_m", "nissen.*.1", "schouder_onder_m"]
+
+[[regel]]
+deel = ["middenrisaliet"]
+soort = "hoogte"
+blad = "HUA 959-3206"
+sleutels = ["achter.hoogte_lijst_m", "achter.hoogte_top_m", "achter.hoogte_pinakel_m", "achter.raam_dorpel_m", "achter.raam_geboorte_m", "achter.nis_voet_m", "achter.zijnis.2", "achter.nissen.*.2", "achter.schouder_onder_m",
+  "achter.schouder_boven_m", "achter.schouderpinakel_top_m", "achter.hoekpinakel_voet_m", "achter.hoekpinakel_top_m"]
+
+[[regel]]
+deel = ["middenrisaliet"]
+soort = "blijft"
+reden = "breedte, dikte, profiel of rond onderdeel"
+sleutels = ["penanten.*.x", "penanten.*.uitsteek_m", "zijarm.diepte_m", "zijarm.uitsteek_m", "dagkant_m", "topgevel_voor_m", "topgevel_dik_m", "dwarskam.rand_m", "dwarskam.steek_m", "fries.nissen", "fries.doorlaat.0", "fries.doorlaat.1",
+  "dwarsdak_half_m", "dwarsdak_knik_m.0", "dwarsgoot_achter_m", "dwarsdakkapellen.*.hoog_m", "dwarsdakkapellen.*.lijf_m", "dwarsdakkapellen.*.dakje_m", "dwarsdakkapellen.*.raam_m", "dwarsdakkapellen.*.as_m", "raamassen_m",
+  "raam_midden.half_m", "raam_midden.stap_m", "raam_midden.stijl_m", "raam_midden.rollaag_m", "raam_midden.rand_m", "raam_midden.glas_vanaf_m", "raam_midden.ring_m", "roosnis.breedte_m", "roosnis.diepte_m",
+  "roosnis.omlijsting.ring_m", "roosnis.omlijsting.blokken_m", "roosnis.omlijsting.aanzet_m.0", "klok_straal_m", "zijnis.hart_m", "zijnis.breedte_m", "zijnis.diepte_m", "nissen.*.0", "topnissen.*.0",
+  "achter.x_links_m", "achter.x_rechts_m", "achter.voorsprong_m", "achter.raam_breedte_m", "achter.zijnis.0", "achter.zijnis.1", "achter.nissen.*.0", "achter.nissen.*.1", "achter.schouder_x_m", "achter.schouder_binnen_x_m", "achter.hoekpinakel_binnen_x_m"]
+
+# ---------------------------------------------------------------- traptoren
+[[regel]]
+deel = ["traptoren"]
+soort = "plaats"
+blad = "HUA 959-3203"
+sleutels = ["y_m", "muurhoek.y_m"]
+
+[[regel]]
+deel = ["traptoren"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["hoogte_kraag_m", "hoogte_spits_m", "hoogte_top_m", "plint.onder_m", "plint.hoogte_m", "plint.schouder_m", "trapvensters.*.1", "trapvensters.*.2", "muurhoek.onder_m", "muurhoek.boven_m", "dakrand_m", "galerij.voet_m",
+  "galerij.geboorte_m", "galerij.kruin_m", "galerij.lijst_m", "klok.speklagen_m", "klok.dorpel_m", "klok.kruin_m", "klok.lijst_m", "dakje.nok_m", "dakje.goot_m", "bekroning.einde_lei_m", "bekroning.ringen_m.*.0",
+  "bekroning.hals_m.0", "bekroning.bol_m.0", "bekroning.mastringen_m", "bekroning.krans_m.0", "bekroning.vaanring_m", "bekroning.vaan_m.0", "bekroning.vaan_m.1", "bekroning.lelie_m"]
+
+[[regel]]
+deel = ["traptoren"]
+soort = "blijft"
+reden = "breedte, dikte, profiel of rond onderdeel"
+sleutels = ["plint.uitsteek_m", "trapvenster", "muurhoek.x_m", "muurhoek.oversteek_m", "galerij.lijst_uit_m", "galerij.boogjes", "galerij.boogje_m", "galerij.zuil_voor_m", "klok.breedte_m", "klok.muur_m", "klok.kozijn_diep_m", "klok.nis_m",
+  "dakje.half_m", "bekroning.ringen_m.*.1", "bekroning.hals_m.1", "bekroning.bol_m.1", "bekroning.bol_m.2", "bekroning.krans_m.1", "bekroning.krans_m.2", "bekroning.vaan_m.2", "bekroning.pijl_m", "bekroning.vaan_richting_graden"]
+
+# ---------------------------------------------------------------- luifel
+[[regel]]
+deel = ["luifel"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["hoogte_muur_m", "hoogte_rand_m", "klok_hoogte_m", "console_voet_m"]
+
+[[regel]]
+deel = ["luifel"]
+soort = "blijft"
+reden = "uitsteek uit GH, breedte, dikte of rond onderdeel"
+sleutels = ["uitsteek_m", "uitsteek_midden_m", "uitsteek_zij_midden_m", "klok_straal_m", "klok_uren", "klok_minuten", "leirijen", "rand_stap_m", "rand_hoogte_m", "consoles_midden_m", "consoles_links_m", "consoles_rechts_m", "spoorafstand_m"]
+
+# ---------------------------------------------------------------- vleugels
+[[regel]]
+deel = ["linkervleugel", "rechtervleugel"]
+soort = "hoogte"
+blad = "HUA 959-3209"
+sleutels = ["hoogte_nok_m", "dakvoet_m.1", "dakvoet_achter_m.0.1"]
+
+[[regel]]
+deel = ["linkervleugel", "rechtervleugel"]
+soort = "plaats"
+blad = "HUA 959-3203"
+sleutels = ["dakvoet_m.0", "dakvoet_achter_m.0.0", "knik_y_m", "nok_y_m"]
+
+[[regel]]
+deel = ["linkervleugel", "rechtervleugel"]
+soort = "eigen"
+bron = "GH en 959-3221 FF: het dak komt uit in de goot van de perronkap (7,25 tot 7,42 m), die blijft staan; 0.1.9. B"
+waarde = 7.42
+sleutels = ["hoogte_goot_achter_m"]
+
+[[regel]]
+deel = ["linkervleugel", "rechtervleugel"]
+soort = "eigen"
+bron = "GH en 959-3221 FF: het dak komt uit in de goot van de perronkap (7,25 tot 7,42 m), die blijft staan; 0.1.9. B"
+waarde = 15.51
+sleutels = ["dakvoet_achter_m.1.0"]
+
+[[regel]]
+deel = ["linkervleugel", "rechtervleugel"]
+soort = "eigen"
+bron = "GH en 959-3221 FF: het dak komt uit in de goot van de perronkap (7,25 tot 7,42 m), die blijft staan; 0.1.9. B"
+waarde = 7.44
+sleutels = ["dakvoet_achter_m.1.1"]
+
+[[regel]]
+deel = ["linkervleugel"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["dakpijpen.*.2", "dakpijpen.*.3"]
+
+[[regel]]
+deel = ["linkervleugel"]
+soort = "plaats"
+blad = "HUA 959-3203"
+sleutels = ["dakpijpen.*.1"]
+
+[[regel]]
+deel = ["linkervleugel"]
+soort = "blijft"
+reden = "plaats langs de gevel en straal"
+sleutels = ["dakpijpen.*.0", "dakpijpen.*.4", "dakpijpen.*.5"]
+
+[[regel]]
+deel = ["linkervleugel"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["risaliet.plint.hoogte_m", "risaliet.plint.schouder_m", "risaliet.waterslag_m.0", "risaliet.waterslag_m.1", "risaliet.lijst_m.0", "risaliet.lijst_m.1", "kapsalon.openingen.as_8.ruiten_m", "kapsalon.openingen.as_9.deur.bovenlicht_m",
+  "kapsalon.raam.regel_m", "kapsalon.raam.vitrage_top_m", "kapsalon.raam.letters_m", "kapsalon.scherm.kast_z_m", "kapsalon.scherm.arm_m"]
+
+[[regel]]
+# De drempels aan het plein volgen de gevel, niet de vloer van 0,64 m (0.1.4).
+deel = ["linkervleugel"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["kapsalon.deur.vitrage_m", "kapsalon.stoep.treden_m", "kapsalon.paal.bol_m.0", "kapsalon.paal.stukken_m.*.1", "kapsalon.paal.stukken_m.*.2", "kapsalon.paal.strepen_m.0", "kapsalon.paal.strepen_m.1", "kapsalon.paal.beugels_m", "zonneschermen.hoog_m", "kapsalon.scherm.doeken.*.knik_m", "kapsalon.scherm.doeken.*.zoom_m", "kapsalon.scherm.doeken.*.naden_m", "kapsalon.scherm.doeken.*.wang_m.*.0", "kapsalon.scherm.doeken.*.letters_m"]
+
+[[regel]]
+deel = ["linkervleugel"]
+soort = "blijft"
+reden = "breedte, dikte, diepte, aantal of verhouding"
+sleutels = ["kapsalon.deur.plooi_m", "kapsalon.deur.hoek_m", "kapsalon.stoep.half_m", "kapsalon.stoep.aantrede_m", "kapsalon.stoep.plaat_m", "kapsalon.stoep.neus_m", "kapsalon.stoep.zijkant_m", "kapsalon.paal.x_m", "kapsalon.paal.voor_m", "kapsalon.paal.bol_m.1", "kapsalon.paal.stukken_m.*.3", "kapsalon.paal.strepen_m.2", "kapsalon.paal.strepen_m.3", "zonneschermen.banen", "kapsalon.scherm.doeken.*.u_m", "kapsalon.scherm.doeken.*.uit_m", "kapsalon.scherm.doeken.*.wang_m.*.1", "kapsalon.scherm.doeken.*.letters_u_m", "kapsalon.scherm.doeken.*.klein_m", "kapsalon.scherm.doeken.*.streek_m", "kapsalon.scherm.doeken.*.letter_rond"]
+
+[[regel]]
+deel = ["linkervleugel"]
+soort = "blijft"
+reden = "breedte, dikte, kleur of kelderlicht"
+sleutels = ["risaliet.voetblok_binnen_m", "risaliet.plint.uitsteek_m", "risaliet.waterslag_m.2", "risaliet.lijst_m.2", "risaliet.kelderlicht", "kapsalon.assen", "kapsalon.kleuren", "kapsalon.openingen.*.glas_m", "kapsalon.openingen.*.stijl_m",
+  "kapsalon.openingen.as_9.deur.vak_m", "kapsalon.openingen.as_9.deur.treden", "kapsalon.raam.plooi_m", "kapsalon.raam.letters_u_m", "kapsalon.raam.streek_m", "kapsalon.raam.letter_rond", "kapsalon.scherm.kast_u_m",
+  "kapsalon.scherm.kast_uit_m", "kapsalon.scherm.lijst_m", "kapsalon.scherm.zak_m"]
+
+# ---------------------------------------------------------------- hoekgebouwen. Alles staat op peil_m (0,2 m), dat dezelfde factor krijgt.
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "eigen"
+bron = "GN8177 en GN8178: 17,7 m boven het trottoir, min peil_m x 0,958; ± 0,25 m"
+waarde = 17.508
+sleutels = ["hoogte_nok_m"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["peil_m", "dak.voet_hoogte_m", "dakraam.onder_m", "ingang.*.drielicht.onder_m", "ingang.*.drielicht.dorpel_m", "ingang.*.drielicht.blokken_m", "ingang.*.drielicht.zij_m.1", "ingang.*.drielicht.midden_m.1"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "hoogte"
+blad = "HUA 959-3207"
+sleutels = ["eindgevel.lisenen.*.3", "eindgevel.waterslag_m.0", "eindgevel.waterslag_m.1", "eindgevel.plint.hoogte_m", "eindgevel.plint.schouder_m", "eindgevel.regenpijp.bak_hoogte_m", "eindgevel.regenpijp.boven_m",
+  "ingang.*.geboorte_m", "ingang.*.boog_m", "ingang.*.aanzet_m.0", "ingang.*.aanzet_m.1", "ingang.*.sluitsteen_m.1", "ingang.*.voetblok_m.0", "ingang.*.voetblok_m.1", "ingang.*.nissen.onder_m", "ingang.*.nissen.geboorte_m",
+  "ingang.*.nissen.boog_m", "ingang.*.nissen.venster.onder_m", "ingang.*.nissen.venster.geboorte_m", "ingang.*.nissen.venster.boog_m", "ingang.*.nissen.venster.glas_m", "ingang.*.onder_m"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "diepte"
+blad = "HUA 959-3203 hoekgebouwen"
+sleutels = ["diepte_m", "eindgevel.lisenen.*.0", "eindgevel.lisenen.*.1", "eindgevel.regenpijp.diepte_m", "assen_zij_diepte_m", "ingang.*.diepte_m", "lichtkoker.diepte_m", "fries.nissen_vleugel.0", "fries.nissen_vleugel.1"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "diepte"
+blad = "HUA 959-3203 hoekgebouwen"
+sleutels = ["dakkapel_groot.diepte_m", "dakkapel_klein.diepte_m", "dakraam.diepte_m"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "plaats"
+blad = "HUA 959-3203 hoekgebouwen"
+sleutels = ["y_voorgevel_m", "schoorstenen.*.y_m", "toren.y_m"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "blijft"
+reden = "van goot tot nok blijft 6,0 m (was 6,0), dus de helling en de knik van 3207 blijven gelden"
+sleutels = ["dakhelling_graden", "dak.voet_half_m", "dak.voet_diepte_m", "dak.knik_diepte_m"]
+
+[[regel]]
+# Drempels en treden volgen de gevel (0.1.4); de grond ligt op -peil_m, dat dezelfde factor krijgt.
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["ingang.*.deur.onder_m", "ingang.*.deur.geboorte_m", "ingang.*.deur.boog_m", "ingang.*.deur.rijen_m", "ingang.*.deur.koppen_m", "ingang.*.treden_m.*.1", "toren.ingang.dagkant_m.*.1", "toren.ingang.dagkant_m.*.2", "toren.ingang.neut_m.0", "toren.ingang.neut_m.1", "toren.ingang.treden_m.*.0", "toren.ingang.deur.boven_m", "toren.ingang.deur.panelen_m", "toren.ingang.deur.gehengen_m"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "blijft"
+reden = "breedte, dikte of uitsteek"
+sleutels = ["ingang.*.deur.breedte_m", "ingang.*.deur.blad_m", "ingang.*.deur.ring_m", "ingang.*.deur.diepte_m", "ingang.*.deur.kolommen_m", "ingang.*.deur.naald_m", "ingang.*.treden_m.*.0", "ingang.*.treden_m.*.2", "ingang.*.helling", "toren.ingang.dagkant_m.*.0", "toren.ingang.dagkant_m.*.3", "toren.ingang.ring_m", "toren.ingang.sluitsteen_m", "toren.ingang.neut_m.2", "toren.ingang.treden_m.*.1", "toren.ingang.treden_m.*.2", "toren.ingang.deur.half_m"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "blijft"
+reden = "breedte, dikte, aantal of profiel"
+sleutels = ["dakraam.breedte_m", "dakraam.lengte_m", "dakraam.kozijn_m", "dakraam.roeden", "fries.nissen_vleugel.2", "eindgevel.dicht", "voorgevel.dicht", "ingang.*.breedte_m", "ingang.*.diep_m", "ingang.*.ring_m", "ingang.*.aanzet_m.2", "ingang.*.sluitsteen_m.0",
+  "ingang.*.voetblok_m.2", "ingang.*.drielicht.hart_m", "ingang.*.drielicht.zij_m.0", "ingang.*.drielicht.zij_m.2", "ingang.*.drielicht.midden_m.0", "ingang.*.drielicht.midden_m.2", "ingang.*.drielicht.dorpel_uit_m", "ingang.*.drielicht.ring_m",
+  "ingang.*.drielicht.diepte_m", "ingang.*.nissen.hart_m", "ingang.*.nissen.breedte_m", "ingang.*.nissen.ring_m", "ingang.*.nissen.diep_m", "ingang.*.nissen.venster.breedte_m", "ingang.*.nissen.venster.ring_m", "ingang.*.nissen.venster.diepte_m"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["toren.hoogte_kraag_m", "toren.hoogte_goot_m", "toren.hoogte_spits_m", "toren.hoogte_top_m", "toren.*.boven_m", "toren.*.onderband_m", "toren.blok.nis.geboorte_m", "toren.blok.nis.boog_m", "toren.blok.nis.aanzet_m.0", "toren.blok.nis.aanzet_m.1",
+  "toren.drielicht.dorpel_m", "toren.drielicht.lichten_m.*.2", "toren.drielicht.lichten_m.*.3", "toren.drielicht.blokken_m", "toren.achtkant.afzaat_top_m", "toren.achtkant.knop_m", "toren.achtkant.pinakel.dekplaat_m", "toren.achtkant.pinakel.spits_m",
+  "toren.achtkant.pinakel.knop_m", "toren.overgang.lijst_m.0", "toren.overgang.lijst_m.1", "toren.overgang.ribtop_m", "toren.overgang.knop_m", "toren.venster.*.onder_m", "toren.venster.*.dorpel_m", "toren.venster.*.geboorte_m",
+  "toren.venster.*.aanzet_onder_m", "toren.klok.speklagen_m", "toren.klok.kruis.hart_m", "toren.klok.lijst_m", "toren.klok.rond_gat.1", "toren.dakje.nok_m", "toren.dakje.goot_m", "toren.zadel.nok_m", "toren.bekroning.einde_lei_m", "toren.bekroning.haken_m",
+  "toren.bekroning.ringen_m.*.0", "toren.bekroning.hals_m.0", "toren.bekroning.bol_m.0", "toren.bekroning.mastringen_m", "toren.bekroning.krans_m.0", "toren.bekroning.lelie_m",
+  "toren.uitbouw.vensters.*.onder_m", "toren.uitbouw.vensters.*.dorpel_m", "toren.uitbouw.vensters.*.geboorte_m", "toren.uitbouw.vensters.*.boog_m", "toren.uitbouw.vensters.*.aanzet_onder_m", "toren.uitbouw.vensters.*.dorpelblok_onder_m", "toren.uitbouw.vensters.*.tot_m"]
+
+[[regel]]
+deel = ["linkerpaviljoen", "rechterpaviljoen"]
+soort = "blijft"
+reden = "breedte, dikte, profiel of rond onderdeel van de toren"
+sleutels = ["toren.x_m", "toren.straal_m", "toren.straal_boven_m", "toren.blok.x_links_m", "toren.blok.diep_m", "toren.blok.nis.breedte_m", "toren.blok.nis.diep_m", "toren.blok.nis.ring_m", "toren.blok.nis.blokken_m", "toren.blok.nis.aanzet_m.2",
+  "toren.drielicht.lichten_m.*.0", "toren.drielicht.lichten_m.*.1", "toren.drielicht.roede_m", "toren.achtkant.pinakel.breedte_m", "toren.achtkant.pinakel.diepte_m", "toren.overgang.lijst_m.2", "toren.venster.breedte_m", "toren.venster.boog_m",
+  "toren.venster.sprong_m", "toren.venster.diep_m", "toren.venster.aanzet_m", "toren.venster.dorpelblok_m", "toren.venster.sluitsteen_m", "toren.venster.rollaag_m", "toren.venster.roede_m", "toren.venster.achtkant.boog_m", "toren.venster.achtkant.aanzet_m",
+  "toren.venster.achtkant.dorpelblok_m", "toren.venster.achtkant.sluitsteen_m", "toren.venster.achtkant.rollaag_m", "toren.venster.rond.roede_m", "toren.klok.speklaag_hoogte_m", "toren.klok.muur_m", "toren.klok.kruis.hoog_m", "toren.klok.kruis.breed_m",
+  "toren.klok.kruis.arm_m", "toren.klok.kruis.gat_m", "toren.klok.kruis.blokje_m", "toren.klok.rond_gat.0", "toren.klok.rond_gat.2", "toren.dakje.half_m", "toren.dakje.oversteek_m", "toren.bekroning.ringen_m.*.1", "toren.bekroning.hals_m.1",
+  "toren.bekroning.bol_m.1", "toren.bekroning.bol_m.2", "toren.bekroning.krans_m.1", "toren.bekroning.krans_m.2", "toren.uitbouw.gevel_x_m", "toren.uitbouw.vensters.*.u_m", "toren.uitbouw.vensters.*.breedte_m", "toren.uitbouw.vensters.*.latei_m",
+  "toren.uitbouw.vensters.*.sprong_m", "toren.uitbouw.vensters.*.diep_m", "toren.uitbouw.vensters.*.roede_m", "toren.uitbouw.vensters.*.aanzet_m", "toren.uitbouw.vensters.*.dorpelblok_m", "toren.uitbouw.vensters.*.sluitsteen_m", "toren.uitbouw.vensters.*.rollaag_m"]
+
+# ---------------------------------------------------------------- perronzijde
+[[regel]]
+deel = ["perronzijde"]
+soort = "blijft"
+reden = "perrongevel onder de kap, kap, perron, sporen en tunnel: geschreven maten of daarop geijkt. De perrongevel staat vast"
+sleutels = ["perron_hoogte_m", "y_gevel_m", "fries", "sierankers", "deur_hoogte_m", "peil_z_m", "benedenzone", "kappen", "perron", "tunnel", "middenperron", "sporen", "keermuren"]
+
+[[regel]]
+deel = ["perronzijde"]
+soort = "hoogte"
+blad = "HUA 959-3206"
+sleutels = ["wand_hoogte_m", "midden_boven.dorpel_m", "midden_boven.afzaat_m", "midden_boven.roeden_m", "midden_boven.geboorte_m", "midden_boven.boog_m", "midden_boven.speklagen_m", "risaliet_boven.dorpel_m", "risaliet_boven.afzaat_m", "risaliet_boven.roeden_m",
+  "risaliet_boven.geboorte_m", "risaliet_boven.boog_m", "risaliet_boven.midden.dorpel_m", "risaliet_boven.midden.afzaat_m", "risaliet_boven.midden.roeden_m", "risaliet_boven.midden.geboorte_m", "risaliet_boven.midden.boog_m",
+  "risaliet_boven.speklagen_m", "risaliet_boven.topgevel_speklagen_m", "risaliet_boven.band_midden_m", "risaliet_boven.lisenen.x_m.*.2", "risaliet_boven.lisenen.fries_top_m", "paviljoen_boven.speklagen_m", "paviljoen_boven.*.dorpel_m",
+  "paviljoen_boven.*.geboorte_m", "paviljoen_boven.*.boog_m", "paviljoen_boven.*.kalf_m", "paviljoen_boven.*.lat_m", "paviljoen_boven.zij.omlijsting.strek_m.1", "paviljoen_boven.zij.omlijsting.aanzet_m.2",
+  "paviljoen_boven.zij.omlijsting.aanzet_m.3", "paviljoen_boven.midden.omlijsting.aanzet_m.1", "paviljoen_boven.*.omlijsting.dorpel_m.1", "paviljoen_boven.*.omlijsting.dorpel_m.2"]
+
+[[regel]]
+deel = ["perronzijde"]
+soort = "blijft"
+reden = "breedte of dikte"
+sleutels = ["midden_boven.assen_m", "midden_boven.breedte_m", "risaliet_boven.assen_m", "risaliet_boven.breedte_m", "risaliet_boven.midden.breedte_m", "risaliet_boven.lisenen.x_m.*.0", "risaliet_boven.lisenen.x_m.*.1", "risaliet_boven.lisenen.voor_m",
+  "paviljoen_boven.*.breedte_m", "paviljoen_boven.zij.omlijsting.strek_m.0", "paviljoen_boven.zij.omlijsting.aanzet_m.0", "paviljoen_boven.zij.omlijsting.aanzet_m.1", "paviljoen_boven.*.omlijsting.blokken_m", "paviljoen_boven.*.omlijsting.ring_m",
+  "paviljoen_boven.midden.omlijsting.aanzet_m.0", "paviljoen_boven.*.omlijsting.dorpel_m.0"]
+
+# ---------------------------------------------------------------- venstertypen (halve breedten, hoogten boven het trottoir, diepten achter het vlak)
+[[regel]]
+deel = ["venstertype"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["*.profiel_m.*.1", "*.profiel_m.*.2", "*.aanzet_m.*.1", "*.veld_m", "*.lat_m", "*.raam_m", "*.ruiten_m", "*.lekdorpel_m", "*.borst_m", "*.blok_m", "*.blok_binnen_m", "*.nis_borst_m", "*.nis_blok_m", "*.maaswerk.bogen_m.*.2",
+  "*.maaswerk.voet_m", "*.maaswerk.kapiteel_m", "*.maaswerk.steen_boven_m", "*.maaswerk.dorpel_m", "*.maaswerk.latei_m.*.0", "*.maaswerk.rooster_m"]
+
+[[regel]]
+deel = ["venstertype"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+sleutels = ["deur.deur.onder_m", "deur.deur.bovenlicht_m", "deur.deur.kalf_m", "deur.deur.regels_m"]
+
+[[regel]]
+deel = ["venstertype"]
+soort = "blijft"
+reden = "breedte, dikte of aantal"
+sleutels = ["deur.deur.naald_m", "deur.deur.vak_m", "deur.deur.roede_m", "deur.deur.treden", "deur.deur.trede_half_m", "deur.deur.aantrede_m"]
+
+[[regel]]
+deel = ["perronzijde"]
+soort = "blijft"
+reden = "borden onder de perronkap; de perrongevel houdt daar zijn hoogte"
+sleutels = ["perronborden"]
+
+[[regel]]
+deel = ["venstertype"]
+soort = "blijft"
+reden = "breedte, diepte, dikte of aantal"
+sleutels = ["*.profiel_m.*.0", "*.profiel_m.*.3", "*.ring_m", "*.boogblokken_m", "*.aanzet_m.*.0", "*.veld_diep_m", "*.kozijn_m", "*.kozijn_diep_m", "*.raam_diep_m", "*.glas_m", "*.glas_diep_m", "*.stijl_m", "*.borst_diep_m", "*.borst_lagen",
+  "*.blok_buiten_m", "*.nis_lagen", "*.rollaag_m", "*.maaswerk.bogen_m.*.0", "*.maaswerk.bogen_m.*.1", "*.maaswerk.orde_m", "*.maaswerk.wand_diep_m", "*.maaswerk.orde_diep_m", "*.maaswerk.sluitsteen_m", "*.maaswerk.kolommen_m", "*.maaswerk.kolom_straal_m",
+  "*.maaswerk.kolom_diep_m", "*.maaswerk.blok_half_m", "*.maaswerk.steen_half_m", "*.maaswerk.zijsteen_m", "*.maaswerk.dorpel_diep_m", "*.maaswerk.latei_m.*.1", "*.maaswerk.rooster_half_m"]
+
+# ---------------------------------------------------------------- open punten buiten gebouw.toml. Ze komen onderaan de matenlijst en houden het rekenen niet tegen.
+[[open_punt]]
+waar = "wachtkamer 3e klasse, perrondeuren (interieur.toml)"
+punt = "De drie binnendeuren staan 0,41, 0,57 en 0,69 m noordelijker dan hun opening buiten. Alleen de deuren verplaatsen past niet: het kader botst dan 0,15 en 0,07 m met de muurpijlers onder de liggers en raakt de zuidwand"
+nu = "niet meenemen in deze ronde; zie 0.1.9"
+
+[[open_punt]]
+waar = "latei van de pleindeuren"
+punt = "2,85 m boven de vloer aangehouden; de halfoto's wijzen op ca. 2,9 m. Boven de zijdeuren blijft 0,016 m over voor een lijst van 0,028 m"
+nu = "bij de proefbouw van dichtbij laten zien"
+
+[[open_punt]]
+waar = "kap van de middenbouw"
+punt = "De buitenste dakvlakken worden 63 en 64 graden, tegen 60 en 61 op de tekening, omdat de nok van 18,3 m van de foto's komt en de goot en de diepte van de tekening"
+nu = "nagekeken op GN8177: de foto steunt de nok van 18,3 m (0.1.9). De keuze ligt bij de eigenaar"
+
+[[open_punt]]
+waar = "bovenste banden van de topgevel"
+punt = "Boven de schouder gelijkmatig uitgerekt, tot 0,13 m bij de punt"
+nu = "bij de proefbouw naast GN8178 leggen"
+
+[[open_punt]]
+waar = "met de hand, niet in gebouw.toml"
+punt = "De hele postingang (vaste hoogten in postingang.py), het glas naast de klok, de aansluiting van de zuidtoren op het vleugeldak en de maten van de hal"
+nu = "gedaan, zie de handlijst in 0.1.9"

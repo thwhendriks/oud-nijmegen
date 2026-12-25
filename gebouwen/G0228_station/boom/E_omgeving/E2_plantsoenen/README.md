@@ -70,6 +70,43 @@ station. De camera is achteraf gepast op 18 punten van het gebouwde plantsoen. H
 16,7 m hoogte, dus voor de middenbouw. De punten wijken gemiddeld 29 px af op een beeld van 5407 px breed,
 dat is circa een halve meter bij de poort.
 
+### De bosstrook was een helling
+
+*24-12-2026, [#212](https://github.com/thwhendriks/oud-nijmegen/issues/212). Maten en code staan klaar; nog niet gebouwd en niet getoetst met een
+render.* Tot #212 was de bosstrook in het model vlak, op +0,09. In werkelijkheid daalde de grond van de pleinrand naar het erf van de gasfabriek.
+
+| Gegeven | Waarde (hoogte ten opzichte van het plein) | Bron | Betr. |
+|---|---|---|---|
+| Vorm | hellingslijnen van de gebogen muur, de erfmuur en de tramloods tot het "Open stads riool" | 959-3218; ook 959-3201 | A |
+| Breedte | 10,5 tot 12 m langs het plein en de erfmuur, ca. 16 m langs het spoor | 959-3218 | A |
+| Breedte langs de Spoorstraat | 11,5 m aangenomen, zoals langs het plein; de tank hieronder geeft een bovengrens van ca. 17 m | F58063, F58064, 809779 | C |
+| Bovenkant | berm op +0,15 P (−0,40 m); bij de hoek van het hek gemeten −0,6 m, marge 0,2 m | 959-3218; de vier foto's | B |
+| Voet | −8,45 m, marge 0,3 m; hangt niet af van de gevelhoogte (#195) | bijgebouwtje van de gasfabriek op F58063, F58064 en 809779 | B |
+| Controle van de voet | ronde tank op (69,9; −45,3), straal 2,9 m: voet tussen −7,9 en −8,6 m | F58063, F58064, 809779 | B |
+| Verloop ertussen | recht aangenomen; een punt halverwege ligt op −2,2 m, ca. 1 m boven die lijn, marge 0,9 m. **Een bollere helling kan dus ook** | F58063, F58064 | C |
+| Pleinrand | van (96,4; −3,4) over (87,1; −13,3) en (71,5; −26,8) naar (57,0; −37,1), op ca. 1 m na | F58064, F58063, luchtfoto 1936; de noordhoek van de tramloods op 3218 valt erop | B |
+| Stoeprand in de bocht | 1,5 tot 2,5 m verder van het hotel dan in het model tot #212 | 809779, F58063, luchtfoto 1936 | B |
+| Hek op de pleinrand | 1,25 m hoog, fijne spijlen; staanders met een punt en een doorhangende bovenlijn | F58064; F33337 | B |
+| Hek, verdere verloop | langs de rest van de Spoorstraat en de Van Oldenbarneveltstraat doorgetrokken tot het einde van de helling | aanname | C |
+| Bomen | op het plein en de stoep, vóór het hek. Zeven stammen gemeten, op ca. 1 m na; de drie andere in de bocht zijn afgeleid (C) | F58064, F58063, 809779 | B |
+| Struiken op de helling | dicht struikgewas tot ongeveer stoephoogte; soort en plaatsen zijn een keuze (C) | F33337, F58063 | B |
+| Bomen op de helling, gemeten | drie kronen: (66,0; −39,7), (83,0; −31,7) en (63,1; −67,6), straal 4,1 tot 4,8 m; de kijklijnen lopen hoogstens 1 m langs elkaar | F58063 en F58064 | B |
+| Bomen op de helling, geschat | elf kronen langs de kijklijn van één foto, met een aangenomen hoogte | F58063 of F58064 | C |
+| Bomen verderop | 38 stuks langs de Spoorstraat en om de hoek. Dat de strook daar begroeid was staat op de luchtfoto; plaats, hoogte en soort zijn aangenomen, net als hoe ver het langs de Van Oldenbarneveltstraat doorliep | luchtfoto 1936 | C |
+| Erf van de gasfabriek | leeg en vlak op de hoogte van de voet, tot de rand van het model | keuze: de gasfabriek hoort niet bij #212 | C |
+
+- In het model lag de pleinrand 4 tot 5,5 m verder naar binnen. Hij was op 809779 afgelezen, waar de boomkronen eroverheen hangen.
+- De tramrails liggen op F58063 en 809779 hoogstens 0,9 m naast het model en blijven liggen. De twee masten aan de oostkant van de
+  Spoorstraat staan met de nieuwe stoeprand allebei 0,65 m achter de band.
+- Het begin van de stoep, bij Y −45, is op 809779 minstens 1,8 m breed. Het hek ligt daar daarom ca. 1,4 m verder naar buiten dan op F58064 gemeten (C).
+- De toestand van F58063 is die van 809779 en de luchtfoto van 1936, dus van de jaren dertig.
+- RAN F33337 is een prentbriefkaart van de Spoorstraat die het archief op 1938-1940 zet. De opname kan ouder zijn.
+- AHN is hier niet bruikbaar: na de oorlog is het plein over deze plek gelegd.
+
+De drie luchtfoto's en die van 1936 zijn samen opnieuw vereffend, op punten van het gebouw, het plein, de straatbomen en de gasfabriek
+(gemiddelde rest 2,3 px; op 1936 hoogstens 0,8 m). De camera's in `gebouw.toml` zijn niet gewijzigd. De voet is één getal: `voet_z_m` onder
+`[omgeving.talud]`.
+
 ## Het model nu
 
 Gebouwd in #69: `bouwlib/omgeving/plantsoenen.py`, maten in `gebouw.toml` onder `[omgeving.plantsoenen]`.
@@ -211,3 +248,7 @@ Allemaal betrouwbaarheid C:
   Voor de jaren dertig is dit niet meer van belang: er is dan geen rand te zien. De betekenis in 1892 blijft open.
 - Is het donkere vlak in het zuidplantsoen een vijver? Een foto vanaf de grond zou dit beslissen.
 - F93152 toont het zuidplantsoen van dichtbij met een andere aanleg. Deze foto is ouder en is niet gevolgd.
+- Wat zijn de twee lichte stroken op de helling op F58064? Vermoedelijk paden (C). Ze zijn niet gemaakt.
+  - De ene begint bij het einde van de gebogen muur en loopt langs die muur omlaag. Het hek houdt daar op; het model laat een opening van 2,8 m, tussen
+    (94,9; −1,1) en (96,4; −3,4).
+  - De andere loopt steil omlaag naar het erf, vanaf de rand bij ongeveer (81,7; −19,9). Het hek lijkt daar door te lopen.

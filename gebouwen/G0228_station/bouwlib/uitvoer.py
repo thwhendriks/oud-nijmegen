@@ -433,7 +433,8 @@ def _halgrens(g):
     """De ruimte van de hal in het model: (x0, x1, y0, y1, z1). Ruiten daarbinnen kijken op de hal uit."""
     delen = {d["naam"]: d for d in g["bouwdeel"]}
     m, r = delen["middenbouw"], delen["middenrisaliet"]
-    return (m["x_links_m"] - 0.3, m["x_rechts_m"] + 0.3, -r["voorsprong_m"] - 0.4, m["diepte_m"] + r["achter"]["voorsprong_m"] + 0.4, m["hoogte_goot_m"])
+    y0 = m["y_voorgevel_m"]
+    return (m["x_links_m"] - 0.3, m["x_rechts_m"] + 0.3, y0 - r["voorsprong_m"] - 0.4, y0 + m["diepte_m"] + r["achter"]["voorsprong_m"] + 0.4, m["hoogte_goot_m"])
 
 
 def _alleen_grote_delen(me, min_opp):
@@ -714,6 +715,27 @@ def _principled(naam):
     return m, m.node_tree, b
 
 
+def _spiegelgaas(ob, talud, planten=False):
+    """Het gaas voor het spiegelbeeld. Onder het plein is het alleen door de plassen te zien, maar in de kuil van de bosstrook (#212)
+    zou het boven de grond uitkomen. Daar vervallen de vlakken. planten: ook die van een struik die onder de pleinrand doorsteekt; een muur
+    met de voet onder straatpeil blijft heel. Raakt niets de kuil, dan blijft het gaas gedeeld."""
+    xs, ys = [p.x for p in talud.rand], [p.y for p in talud.rand]
+    kader = (min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1)
+    binnen = []
+    for v in ob.data.vertices:
+        p = ob.matrix_world @ v.co
+        binnen.append(kader[0] < p.x < kader[1] and kader[2] < p.y < kader[3] and (planten and p.z < -0.1 or talud.in_kuil(p)))
+    if not any(binnen):
+        return ob.data
+    me = ob.data.copy()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(binnen[v.index] for v in f.verts)], context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    return me
+
+
 def _grondring(g, binnen, buiten):
     """Vlakken rond het uitgesneden plein: op straathoogte, en achter het station op de hoogte van de ballast."""
     (x0, x1, y0, y1), (gx0, gx1, gy0, gy1) = binnen, buiten
@@ -983,10 +1005,12 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
     uitvoer = list(werk.values())
     if spiegel:
         # het spiegelbeeld: hetzelfde gaas nog eens, omgekeerd onder het plein
+        from .omgeving.talud import Talud
+        talud = Talud(g)
         for naam, k in werk.items():
             if naam in ("plein", "perronzijde"):     # de perronzijde staat achter het gebouw, met delen onder straathoogte
                 continue
-            sp = bpy.data.objects.new(naam + "_spiegel", k.data)
+            sp = bpy.data.objects.new(naam + "_spiegel", _spiegelgaas(k, talud, naam == "stoffering"))
             sp["betrouwbaarheid"] = k.get("betrouwbaarheid", "omgeving")
             sp.matrix_world = Matrix.Scale(-1, 4, (0, 0, 1)) @ k.matrix_world
             scene.collection.objects.link(sp)
