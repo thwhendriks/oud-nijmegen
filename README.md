@@ -14,6 +14,10 @@ in the browser. Documentation is in Dutch.*
   krijgt vanzelf een lichtere uitvoering. Onder het beeld staat wanneer het model is gebouwd.
 - [De vorige versie van deze kijker](https://thwhendriks.github.io/oud-nijmegen/three/) en
   [de eerste demo](https://thwhendriks.github.io/oud-nijmegen/), om te vergelijken.
+- **Nog niet online:** een film van een halve minuut die speelt terwijl het model laadt. Hij gaat van het station
+  van nu terug naar het station van voor de oorlog, en de laatste foto gaat over in het model
+  ([issue 233](https://github.com/thwhendriks/oud-nijmegen/issues/233)). Er zitten archieffoto's in; of die op de
+  website komen, wordt nog beslist.
 
 De pagina's worden met de hand bijgewerkt en lopen achter op `main`. De proefversie is
 gebouwd uit [`main` van 24 december, 03:10](https://github.com/thwhendriks/oud-nijmegen/commit/20e0d5c); wat later is
@@ -70,7 +74,8 @@ samengevoegd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwe
   branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
   en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 112 pull requests samengevoegd.
 - **Het model heeft geen maximum aan detail.** Alleen de versies voor het web worden lichter gemaakt.
-- **Uitvoer:** renders, een GLB-model, twee kijkers voor de browser, een proef met een derde, en een fotoreeks.
+- **Uitvoer:** renders, een GLB-model, twee kijkers voor de browser, een proef met een derde, een film voor tijdens het
+  laden, en een fotoreeks.
 
 Voor de rest van de stad is er nog alleen de voorbereiding:
 
@@ -130,7 +135,7 @@ architectuur in de stad.
 | `CODE_OF_CONDUCT.md` | Omgangsregels |
 | `LICENSE.md` | Licenties |
 | `gebouwen/` | Eén map per gebouw, en `_sjabloon/` voor een nieuw gebouw |
-| `gebouwen/G0228_station/` | Het station: `gebouw.toml`, `bouw.py` en `bouwlib/`, de boom met dossiers, logboeken, `three/` (de kijker voor de browser, met in `web/volledig/` de proef met het volledige model) en `voorbeeld/` (renders, modellen, de eerste demopagina) |
+| `gebouwen/G0228_station/` | Het station: `gebouw.toml`, `bouw.py` en `bouwlib/`, de boom met dossiers, logboeken, `three/` (de kijker voor de browser, met in `film/` de film voor tijdens het laden en in `web/volledig/` de proef met het volledige model) en `voorbeeld/` (renders, modellen, de eerste demopagina) |
 | `inventaris/` | De werklijst: gebieden, straten en gebouwen met status; route van tramlijn 1 |
 | `data/afgeleid/` | Lijsten met archiefrecords per gebied (links naar het archief) |
 | `data/bron/` | Plek voor het bronbestand van het archief (niet in git) |

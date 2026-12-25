@@ -24,6 +24,12 @@ Eenmalig nodig:
 - een browser: de headless Chromium van Playwright of Google Chrome;
 - Python met `opencv-python-headless` en `numpy`. Staan die niet in je gewone Python, maak dan een eigen omgeving en geef die mee met `PYTHON=/pad/naar/python3`.
 
+Eerst op een echte telefoon proberen kan met een besloten pagina, bijvoorbeeld op claude.ai. Dit zet er alles voor in een map:
+
+```bash
+node gebouwen/G0228_station/three/gereedschap/proefpagina.mjs <map>
+```
+
 ## Het verhaal
 
 | Tijd (s) | Beeld | Tekst |

@@ -984,3 +984,91 @@ kost op een Mac geen extra schijfruimte. Nagekeken: opnieuw gemaakt uit dezelfde
 
 De server moet delen van bestanden kunnen geven (HTTP Range); GitHub Pages kan dat. Achter het
 adres kun je `#telefoon`, `#computer`, `#zuinig`, `#ruim`, `#kaal` of `#plek=De hal` zetten, met `&` ertussen.
+
+## 25 december 2026: een film tijdens het laden, die overgaat in het model (#233, Claude Opus 5.6)
+
+Mensen die het model voor het eerst zagen, vroegen waar ze naar keken: een mooi oud gebouw, maar welk? En het laden duurt steeds langer.
+Tim vroeg daarom om een korte film voor tijdens het wachten: van het station van nu, langs de verbouwingen en het bombardement, terug naar
+1939. De laatste foto gaat over in het geladen model, en vanaf daar loop je zelf rond. Het verhaal, de foto's en hoe je de film maakt staan
+in [film/LEESMIJ.md](film/LEESMIJ.md).
+
+### Waarmee
+
+Claude Motion was niet beschikbaar. Tim vroeg om een bekende, betrouwbare dependency van GitHub die goed werkt met Claude. Stand van
+25 december 2026:
+
+| | Sterren | Licentie | Laatste wijziging | |
+|---|---|---|---|---|
+| **HyperFrames** (heygen-com) | 113.629 | Apache-2.0 | 25 december | een webpagina wordt een video; gemaakt voor AI-agents, met een plug-in voor Claude Code |
+| Remotion | 81.446 | eigen, gratis tot en met 3 medewerkers | 25 december | hetzelfde idee, alleen met React |
+| Anime.js | 76.479 | MIT | 16 december | beweging in de browser, geen video |
+| Motion | 37.376 | MIT | 25 december | beweging in de browser, geen video |
+| **GSAP** | 33.008 | eigen, gratis | 4 november | tijdlijnen; officiële skills voor agents |
+| Motion Canvas | 21.643 | MIT | 2 juli | |
+| Theatre.js | 13.439 | Apache-2.0 | augustus 2024 | stilgevallen |
+
+Gekozen: HyperFrames voor de opname, GSAP voor de tijdlijn. Repositories die zich alleen op video met Claude richten hebben hooguit
+rond de duizend sterren. HyperFrames bestaat pas sinds maart 2026; daarom staat de versie vast (0.10.71) en is de film zelf gewone HTML. Gebruiksmetingen en
+automatisch bijwerken staan uit.
+
+### Keuzes
+
+- **Een gewone video, geen bewegende HTML.** Een video loopt buiten de code van de pagina om en hapert dus niet als het model wordt uitgepakt.
+  Hij kost ook weinig en voorspelbaar geheugen. Liggend en staand, H.264, 3,9 en 3,4 MB, zonder geluid.
+- **Het slot is wel live.** Het laatste beeld van de film staat in de pagina nog eens als losse lagen: papier, jaartal, foto, tekst. Die
+  verdwijnen één voor één boven het model, dat er in de grijzen van de foto achter staat.
+- **Eerst de film ophalen, dan het model.** Anders pakt het model op een trage verbinding alle ruimte en staat de film stil.
+- **Shaders vooraf vertalen**, achter de film en buiten de hoofddraad. Eerst stond de film daar even op stil.
+- **Tot de hal er is, is het achter de ramen donker.** De overgang wacht hoogstens 12 seconden op de hal.
+- **Met een film is de pagina alleen de kijker**, over het hele scherm; de teksten eromheen staan uit (vraag van Tim). De makers van de foto's
+  en van de bomen staan achter het knopje met de i.
+- **Zonder `THREE_FILM=1` komt er geen film in de site.** `publiceer.sh` kan de archieffoto's dus niet per ongeluk online zetten.
+
+### De lichtmast en de camera van GN8177
+
+In de overgang stond de lichtmast eerst dubbel: die van het model naast die van de foto. De mast staat goed. De camera waarmee de foto over
+het model ligt stond zes meter te dichtbij, want in `gebouw.toml` is hij alleen op de gevel gepast. Aan een vlakke gevel zie je dat niet: dichterbij
+met een kortere lens geeft bijna hetzelfde beeld. Op het plein zie je het wel. `film/camera.py` past hem op de gevel en het plein samen:
+
+| | alleen de gevel | gevel en plein |
+|---|---|---|
+| Plaats (X; Y; hoogte, m) | −11,68; −48,16; 1,70 | −15,52; −54,05; 0,74 |
+| Brandpunt | 28,7 mm | 32,9 mm |
+| Afwijking gevel, gemiddeld op 3.972 beeldpunten | 14 | 18 |
+| Lichtmast, top en voet | staat ernaast | binnen 9 beeldpunten |
+
+Ook de telefooncel, de trammast en de stoeprand vallen nu samen. De telefooncel past het best als hij 0,9 m dichter bij de gevel staat dan in het model; dat valt
+binnen de 1 tot 2 m waarin de foto's op het plein verschillen, dus hij blijft staan.
+
+**Voor de nieuwe hoofdmaten (#229).** Met de maten uit die pull request klopt het beter: de camera komt op normale hoogte (1,28 m), en mag de mast vrij
+bewegen, dan komt hij binnen 7 cm van zijn plek uit de luchtfoto's uit. Dat steunt dus zowel die maten als de plek van de mast. Is het model in de
+kijker met die maten gebouwd, draai dan `camera.py` en `maak.sh` opnieuw. Dezelfde manier van passen is ook iets voor `[[standpunt]] GN8177`
+in `gebouw.toml`.
+
+### Gemeten
+
+Op de Mac mini M1, met de testsite achter een begrensde verbinding:
+
+| | Telefoonformaat, lichte versie | Computer, volle versie |
+|---|---|---|
+| Beelden van de film die op tijd kwamen, terwijl alles laadt | 912 van 912 | 909 van 912 |
+| Langste hapering | 0,1 s | 0,2 s |
+| Model klaar | 36,5 s bij 9 Mbit/s | 8,7 s zonder grens |
+
+Bij 4 Mbit/s begint de film meteen en staat hij niet stil.
+
+### Getoetst
+
+- Chromium en WebKit (de motor van Safari), op 390 × 844, 844 × 390, 820 × 1180, 1280 × 760, 1440 × 900 en 2560 × 1080.
+- De telefoon draaien: tijdens de film, midden in de overgang en erna.
+- Overslaan, versneld doorgaan met een tik tijdens de overgang, de film nog eens bekijken, Escape, en minder beweging.
+- Een film die niet laadt, een model dat niet laadt, een hal die laat komt, een browser zonder opslag.
+- De controle van HyperFrames: geen fouten, en alle teksten hebben genoeg contrast.
+- Zonder film naast `main` gelegd: op een computer hetzelfde beeld. Op een telefoon was de pagina 439 beeldpunten breed op een scherm van 390, nu
+  past ze. De aanwijzing "Tik op de grond om te lopen" stond er achter de schuif van het weer.
+- **Niet op een echte telefoon**, en ook niet in de iPhone-simulator: Xcode staat niet op de Mac.
+
+### Nog open
+
+- Of de foto's en de film op de openbare website komen, beslist Tim.
+- De letter van de teksten is Jost. Kiest Tim de eigen letter van het project, dan kan die erin (zie LEESMIJ).

@@ -176,7 +176,8 @@ function speel() {
   pas();
   if (v.dataset.maat !== maat) zetBron(v);
   v.addEventListener('ended', () => ik === beurt && naarSlot());
-  v.addEventListener('error', () => { laden.los(); if (ik === beurt) naarSlot(); });
+  const stuk = () => { laden.los(); if (ik === beurt) naarSlot(); };
+  v.addEventListener('error', stuk);
   // Het model pas ophalen als de film helemaal binnen is. 'canplaythrough' is te vroeg: de browser rekent dan niet op alles wat er
   // daarna tegelijk wordt opgehaald, en op een trage verbinding staat de film stil. Het kost niets: de verbinding is toch al vol.
   const binnen = () => {
@@ -192,6 +193,7 @@ function speel() {
   start();
   volg(ik);
   bewaak(ik);
+  if (v.error) stuk();                                 // mislukt voordat deze code er was
 }
 function toonLagen(aan) { for (const e of [lagen.jaar, lagen.foto, lagen.regel]) if (e.hidden === aan) e.hidden = !aan; }
 function zetBron(v) { v.dataset.maat = maat; v.poster = bij(`begin_${maat}.webp`); v.src = bij(`${maat}.mp4`); }
