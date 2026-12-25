@@ -65,10 +65,7 @@ async function vorm(zone) {
   await klaar;
   const manifest = manifestVan(), detail = manifest.detail || {}, licht = JSON.parse(readFileSync(join(UIT, 'licht', 'licht.json'), 'utf8'));
   mkdirSync(TUSSEN, { recursive: true });
-  // De echte bomen en struiken komen uit planten.bin; de lichte beplanting uit het model gaat eruit, net als de stammen ervan
-  // (die zitten in één gaas met de palen van het plantsoen).
-  const pl = leesPlanten(join(SITE, 'data', 'planten.bin')), P0 = pl.planten;
-  const stammen = Array.from({ length: P0.length / 16 }, (_, i) => [P0[i * 16 + 3], P0[i * 16 + 11], pl.vormen[P0[i * 16 + 12]].hoogte]).filter((q) => q[2] > 2);
+  const pl = leesPlanten(join(SITE, 'data', 'planten.bin'));      // de echte bomen en struiken; de lichte beplanting uit het model gaat eruit
   for (const g of await leesZone(UIT, zone, manifest)) {
     const { naam, info, pos, nor, uv1, betr } = g, n = pos.length / 3, doel = join(TUSSEN, `${naam}.json`);
     if (pl.verberg.includes(info.mat)) { rmSync(doel, { force: true }); rmSync(doel.replace('.json', '.bin'), { force: true }); continue; }
@@ -82,16 +79,7 @@ async function vorm(zone) {
       vc = new Uint32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
       if (vc.length !== n) throw new Error(`${naam}: het licht hoort bij een andere vorm`);
     }
-    let idx = g.idx;
-    if (info.mat === 'stam') {
-      const houd = [];
-      for (let i = 0; i < idx.length; i += 3) {
-        const [x, z] = [0, 2].map((k) => (pos[idx[i] * 3 + k] + pos[idx[i + 1] * 3 + k] + pos[idx[i + 2] * 3 + k]) / 3);
-        if (!stammen.some(([sx, sz, h]) => Math.hypot(x - sx, z - sz) < 0.028 * h * 1.15 + 0.04)) houd.push(idx[i], idx[i + 1], idx[i + 2]);
-      }
-      console.log(`${naam}: ${(idx.length - houd.length) / 3} van ${idx.length / 3} driehoeken zijn stam`);
-      idx = new Uint32Array(houd);
-    }
+    const idx = g.idx;
 
     // de blokjes: met niveaus voor de grote groepen met licht per punt, anders alleen in stukken
     let blokjes, groepen = [[0, 0, 0, 0, 0]], lijst = idx, fijnst = idx.length / 3, erbij = [];

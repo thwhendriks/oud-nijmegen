@@ -565,25 +565,11 @@ async function ladePlanten(meshes) {
   for (const m of meshes) {
     const mat = m.userData.info?.mat;
     if (p.verberg.has(mat)) m.visible = false;
-    if (mat === 'stam') zonderStammen(m, p.stamplekken);
   }
   scene.add(p.groep);
   planten = p;
   renderer.shadowMap.needsUpdate = true;
   vraagBeeld();
-}
-// De stammen van de lichte bomen zitten in één gaas met de palen van het plantsoen: alleen de stammen eruit.
-function zonderStammen(mesh, plekken) {
-  const p = mesh.geometry.attributes.position, idx = mesh.geometry.index, houd = [], v = new THREE.Vector3();
-  for (let i = 0; i < idx.count; i += 3) {
-    let stam = false;
-    v.set(0, 0, 0);
-    for (let k = 0; k < 3; k++) v.add(new THREE.Vector3().fromBufferAttribute(p, idx.getX(i + k)));
-    v.multiplyScalar(1 / 3).applyMatrix4(mesh.matrixWorld);
-    for (const [x, z, h] of plekken) if (Math.hypot(v.x - x, v.z - z) < 0.028 * h * 1.15 + 0.04) { stam = true; break; }
-    if (!stam) houd.push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
-  }
-  mesh.geometry.setIndex(houd);
 }
 
 // ---------------------------------------------------------------- zon en schaduw
