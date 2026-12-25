@@ -6,7 +6,7 @@
 # Haalt de foto's op die er nog niet zijn, knipt ze uit, neemt beide films op en zet alles klaar in three/uit/film/. Daarna zet
 #   THREE_FILM=1 node three/gereedschap/pak.mjs --alleen-web
 # de film in three/site/. Werkbestanden staan in three/cache/film/. Die mappen komen niet in git: er zitten archieffoto's in.
-# Duur op de Mac mini M1: ongeveer drie minuten. Wat er nodig is en hoe je iets verandert, staat in LEESMIJ.md.
+# Duur op de Mac mini M1: ongeveer anderhalve minuut. Wat er nodig is en hoe je iets verandert, staat in LEESMIJ.md.
 set -eu
 zmodload zsh/mathfunc
 FILM="${0:A:h}"; THREE="${FILM:h}"

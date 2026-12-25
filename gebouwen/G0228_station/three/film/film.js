@@ -18,10 +18,11 @@ window.FILM = (() => {
   };
   const g = (id, stijl = '', html = '') => { const e = document.createElement('div'); e.id = id; e.style.cssText = stijl; e.innerHTML = html; return e; };
   // Eén rasterlijn (x = 355 liggend, 90 staand) voor toren, tekst, documenten en de hoek van de voorgevel.
-  // voor: plaats van de voorgevelplaat (2000 px breed) op het toneel; cijfers van het slot: middens, bovenkant, hoogte.
+  // voor: plaats van de voorgevelplaat (2000 px breed) op het toneel; cijfers van het slot: middens, bovenkant, hoogte. Die blijven binnen
+  // veilig (het deel van het doek dat in elk venster te zien is), anders valt op een tablet de 1 van 1940 weg.
   const MAAT = {
     liggend: { W: 2240, H: 1170, ox: 160, oy: 0, veilig: [460, 20, 2010, 1062], b: 1920, h: 1080, T: [437, 215], B: [437, 800], cijfer: { x: 620, b: 1210, onder: 706, max: 520 }, regel: { x: 355, y: 964, fs: 76 }, regels: 1,
-      voor: { s: 0.96, x: 0, y: -141.6 }, slot: { m: [172, 522, 1110, 1532], top: 46, h: 432 }, tijd: { x: 700, b: 1130, onder: 700 }, datum: { x: 688, y: 756, fs: 132 }, uur: 330, min: 545,
+      voor: { s: 0.96, x: 0, y: -141.6 }, slot: { m: [416, 688, 1106, 1524], top: 46, h: 374 }, tijd: { x: 700, b: 1130, onder: 700 }, datum: { x: 688, y: 756, fs: 132 }, uur: 330, min: 545,
       doc: [[355, 95, 1270, 850], [355, 95, 1194, 850], [243, 95, 1209, 866]], onder: 945 },
     staand: { W: 1080, H: 2200, ox: 0, oy: 140, veilig: [40, 240, 1040, 1885], b: 1080, h: 1920, T: [292, 600], B: [292, 1312], cijfer: { x: 90, b: 900, onder: 672, max: 470 }, regel: { x: 90, y: 1532, fs: 95 }, regels: 2,
       voor: { s: 1.0216, x: -393.3, y: 284.4 }, slot: { m: [150, 392, 641, 902], top: 122, h: 290 }, tijd: { x: 90, b: 900, onder: 420 }, datum: { fs: 150, y: 1350 }, uur: 330, min: 545,

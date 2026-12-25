@@ -39,10 +39,11 @@ html[data-film] #filminfo { display: grid; }
 .film-lijn i { position: absolute; inset: 0; background: var(--film-inkt, #2c3338); transform: scaleX(0); transform-origin: 0 0; transition: transform 400ms cubic-bezier(.23, 1, .32, 1); }
 .film-tekst { margin: 0; font-variant-numeric: tabular-nums; }
 .film-knop { position: relative; flex: none; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 22px; font: inherit; color: inherit; background: none; cursor: pointer; touch-action: manipulation;
-  transition: transform 140ms cubic-bezier(.23, 1, .32, 1), background-color 200ms ease, color 200ms ease; }
+  transition: transform 140ms cubic-bezier(.23, 1, .32, 1); }          /* de kleur wisselt meteen, met de film mee */
 .film-knop:first-of-type { margin-right: -16px; }
 .film-knop:active { transform: scale(.97); }
-.film-knop[data-klaar] { margin-right: 0; background: var(--film-inkt, #2c3338); color: var(--film-grond, #d6d5d0); }
+.film-knop[data-klaar] { margin-right: 0; background: var(--film-inkt, #2c3338); color: var(--film-grond, #d6d5d0); animation: film-klaar 240ms cubic-bezier(.23, 1, .32, 1); }
+@keyframes film-klaar { from { opacity: 0; transform: scale(.96); } }
 .film :focus-visible { outline: 2px solid var(--film-inkt, #2c3338); outline-offset: 2px; }
 .film-start { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; padding: 0; border: 0; border-radius: 50%; background: #f3f1ea; color: #0b0b0b; display: grid; place-items: center; cursor: pointer;
   box-shadow: 0 7px 13px rgba(20, 16, 8, .30); transition: transform 140ms cubic-bezier(.23, 1, .32, 1); }

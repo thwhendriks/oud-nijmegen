@@ -214,14 +214,15 @@ async function start() {
   }
 }
 // de randen, de regel onderin en de balk van de telefoon nemen de kleur van het moment over
-function volg(ik) {
+function volg(ik, beeld) {
   if (fase !== 'film' || ik !== beurt) return;
-  const { video } = lagen, t = video.currentTime + .01, g = gegevens[maat].grond;
-  let i = g.length - 1;
-  while (i > 0 && g[i][0] > t) i--;
-  kleur(g[i][1], g[i][2]);
+  const { video } = lagen, t = (beeld ? beeld.mediaTime : video.currentTime) + .001, g = gegevens[maat].grond;
+  const bij = (u) => { let i = g.length - 1; while (i > 0 && g[i][0] > u) i--; return g[i]; }, nu = bij(t), straks = bij(t + 1 / 30);
+  kleur(nu[1], nu[2]);
+  // wisselt het volgende beeld van jaar, dan de kleur vast klaarzetten: anders loopt de rand een beeld achter
+  if (beeld && straks !== nu) requestAnimationFrame(() => { if (fase === 'film' && ik === beurt) kleur(straks[1], straks[2]); });
   if (t > gegevens[maat].duur - 2.5) toonLagen(true);            // achter de video vast klaarzetten: de wissel mag geen beeld kosten
-  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(() => volg(ik)); else requestAnimationFrame(() => volg(ik));
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback((_, b) => volg(ik, b)); else requestAnimationFrame(() => volg(ik));
 }
 // blijft de film steken terwijl het model er al staat, dan niet langer wachten
 async function bewaak(ik) {

@@ -1060,7 +1060,11 @@ Bij 4 Mbit/s begint de film meteen en staat hij niet stil.
 
 ### Getoetst
 
-- Chromium en WebKit (de motor van Safari), op 390 × 844, 844 × 390, 820 × 1180, 1280 × 760, 1440 × 900 en 2560 × 1080.
+- Chromium op 390 × 844, 844 × 390, 820 × 1180, 960 × 900, 1211 × 908, 1280 × 760, 1440 × 900 en 2560 × 1080, en WebKit (de motor van
+  Safari) op een telefoon- en een computerformaat.
+- In een venster van 4 bij 3, zoals een liggende tablet, viel eerst de 1 van 1945, 1940 en 1939 buiten beeld. De cijfers staan nu dichter om
+  de topgevel en passen in elk venster.
+- De kleur van de rand en van de tekst onderin loopt gelijk met de film: 0 van 433 beelden verkeerd. Eerst waren dat er 17 en 21.
 - De telefoon draaien: tijdens de film, midden in de overgang en erna.
 - Overslaan, versneld doorgaan met een tik tijdens de overgang, de film nog eens bekijken, Escape, en minder beweging.
 - Een film die niet laadt, een model dat niet laadt, een hal die laat komt, een browser zonder opslag.
