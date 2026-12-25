@@ -17,8 +17,11 @@ HULP = {"geo", "staal"}          # tekenen voor een ander bestand: dat beslist
 def _bouwer(voluit, detail):
     """Een Bouwer die de perronzijde per bestand voluit of licht bouwt. Licht is zoals in het webmodel (Bouwer.web, zie bouw.py):
     dezelfde maten, zonder klinknagels en beeldhouwwerk. De rest van het gebouw is altijd voluit. Alles gaat in één keer, zodat wat
-    de bestanden voor later klaarzetten (B.na_objecten, met nummers van vlakken) bij dezelfde vlakken hoort."""
+    de bestanden voor later klaarzetten (B.na_objecten, met nummers van vlakken) bij dezelfde vlakken hoort. Staat er "*" in
+    voluit, dan is alles voluit."""
     from . import geo, station
+    if "*" in voluit:
+        return geo.Bouwer(detail=detail)
     perronzijde = station.perronzijde.__code__
 
     class Bouwer(geo.Bouwer):
@@ -35,17 +38,19 @@ def _bouwer(voluit, detail):
     return Bouwer(detail=detail)
 
 
-def bouw(g, detail=2, voluit=()):
-    """Geeft (scene, buiten, binnen, plan). buiten en binnen: naam -> object. voluit: zie _bouwer."""
+def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):
+    """Geeft (scene, buiten, binnen, plan). buiten en binnen: naam -> object. voluit: zie _bouwer.
+    met_kamers: zet eenvoudige kamers achter de ramen van vleugels en hoekgebouwen (kamers.py). weglaten: ruimten die straks
+    niet meegaan (three/instellingen.toml, [weglaten]); een eenvoudige kamer neemt dan hun plaats in."""
     from . import geo, station, omgeving, materialen, render
     from . import interieur, interieur_gewelf, interieur_bogen, interieur_inrichting, interieur_materialen
     from . import interieur_borden, interieur_detail, interieur_gaanderij, interieur_schilderingen, interieur_uitvoer
-    from . import uitvoer, plaatskaartenbureau, three_beelden
+    from . import uitvoer, plaatskaartenbureau, three_beelden, kamers
 
     t0 = time.time()
     scene = render.leeg_scene()
     luifel = next((d for d in g.get("bouwdeel", []) if d["naam"] == "luifel"), None)
-    materialen.maak_alle(g.get("kleuren"), g.get("schil"), luifel)
+    materialen.maak_alle(g.get("kleuren"), g.get("schil"), luifel, vloer=next(d["hoogte_vloer_m"] for d in g["bouwdeel"] if d["naam"] == "middenbouw"))
     station.bouw_station(geo.Bouwer(detail=detail), g)      # alleen voor de materialen: die maken de bestanden zelf, maar niet als ze licht zijn
     B = _bouwer(set(voluit), detail)
     station.bouw_station(B, g)
@@ -68,6 +73,8 @@ def bouw(g, detail=2, voluit=()):
     interieur_inrichting.wachtkamer(Bi, p)
     interieur.onder_dak(Bi, p)                          # het gewelf onder de lagere dakvoet van de middenbouw
     interieur.controleer(Bi, p)
+    if met_kamers:
+        kamers.kamers(Bi, B, p, weglaten)
     binnen = render.maak_objecten(Bi, {k: p.data[k]["betrouwbaarheid"] for k in Bi.delen})
     for naam, ob in binnen.items():
         interieur_detail.bekleed(ob.data, Bi.delen[naam])
@@ -79,6 +86,8 @@ def bouw(g, detail=2, voluit=()):
     bpy.context.view_layer.update()
     three_beelden.bundel(binnen, "bord_*", "papier_hal", 4096, p.data["kleur"])
     three_beelden.bundel(binnen, "schildering_*", "schildering_hal", 2048, p.data["kleur"])
+    if met_kamers:
+        kamers.zolders(buiten, binnen, p)
     # het patroon van tegels en lood uit de UV-laag 'Verband' naar een eigen attribuut (zoals bij --web)
     interieur_uitvoer.proefdruk(binnen)
     # de hal krijgt haar licht door echt glas

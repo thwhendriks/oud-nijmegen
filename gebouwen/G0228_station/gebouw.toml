@@ -7449,8 +7449,10 @@ reden = "Op de foto's zijn kozijnen en roeden donker. Donkerbruin gekozen; groen
 betrouwbaarheid = "C"
 
 [kleuren.deur]
-rgb = [0.07, 0.04, 0.022]
-reden = "Donker eiken, naar de donkere deuren op GN8177 en GN11218."
+hout = "eiken_bureau"          # [kleur] in interieur.toml: hetzelfde gevernist eiken, met nerf, als de ingangen en het loket in de hal
+donker = 0.5                   # aan de buitenkant: zoveel licht kaatst het terug ten opzichte van het hout in de hal
+dof = 0.7                      # aan de buitenkant: 0 = glanst als het vernis in de hal, 1 = spiegelt niet
+reden = "Donker eiken, naar de donkere deuren op GN8177 en GN11218. Keuze van de eigenaar (25-12-2026, #232): dezelfde houttextuur als de ingangen en het loket, en aan het perron donkerder. Op HUA 154648 (1918-1923) zijn de deuren daar bijna zwart, zonder weerschijn van het felle licht naast de kap. Aan de halkant is het hout gelijk aan dat van het loket."
 betrouwbaarheid = "C"
 
 [kleuren.luifelhout]

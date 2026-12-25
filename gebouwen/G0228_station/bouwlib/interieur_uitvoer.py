@@ -2,7 +2,7 @@
 from contextlib import contextmanager
 from pathlib import Path
 import bpy
-from . import geo, render, uitvoer, interieur_detail
+from . import geo, render, uitvoer, interieur_detail, interieur_materialen
 
 
 @contextmanager
@@ -195,7 +195,7 @@ def exporteer(binnen, pad):
                 e = uitvoer._effen_materiaal(mat)
                 if mat.name in ("rib", "matglas") and not any(n.type == "TEX_IMAGE" for n in e.node_tree.nodes):
                     t = e.node_tree.nodes.new("ShaderNodeTexImage")
-                    t.image = bpy.data.images["Patroon_"+mat.name]
+                    t.image = bpy.data.images.get("Patroon_"+mat.name) or interieur_materialen.tegelbeeld(mat.name)
                     bs = next(n for n in e.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
                     e.node_tree.links.new(t.outputs[0], bs.inputs["Base Color"])
                 k.data.materials[i] = e

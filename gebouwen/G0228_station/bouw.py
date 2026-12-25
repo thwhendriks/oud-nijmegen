@@ -82,7 +82,8 @@ def main():
         return three_uitvoer.maak(g, a, HIER)
     t0 = time.time()
     scene = render.leeg_scene()
-    materialen.maak_alle(g.get("kleuren"), g.get("schil"), next(d for d in delen if d["naam"] == "luifel"))
+    materialen.maak_alle(g.get("kleuren"), g.get("schil"), next(d for d in delen if d["naam"] == "luifel"),
+                         vloer=next(d["hoogte_vloer_m"] for d in delen if d["naam"] == "middenbouw"))
     B = geo.Bouwer(detail=a.detail)
     station.bouw_station(B, g)
     omgeving.bouw_omgeving(B, g)

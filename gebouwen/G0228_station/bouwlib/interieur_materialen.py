@@ -1,6 +1,7 @@
 """Procedurele afwerking. Kleurkeuzes zijn interpretaties van toonwaarden."""
 from math import cos, radians, sin
 from pathlib import Path
+from types import SimpleNamespace
 import bpy
 from . import materialen as m
 from . import interieur_afwerking as afwerking
@@ -19,14 +20,31 @@ def lampstoffen(kleur):
         m.effen("lamp_"+naam, *stof)
 
 
+def hout(naam, rgb, vloer, dof=0, donker=1):
+    """Gevernist eiken met nerf. vloer: hoogte van de vloer waar je staat (m); rond handhoogte is het hout lichter gesleten.
+
+    dof: 0 glanst als vers vernis, 1 spiegelt niet meer. donker: zoveel licht kaatst het terug ten opzichte van rgb. De nerf blijft gelijk;
+    de kijker rekent met dezelfde waarden, maar alleen aan de buitenkant.
+    """
+    mat, k, bs = m._basis(naam)
+    mat.diffuse_color = (*(x*donker for x in rgb), 1)
+    afwerking.eiken(k, bs, k.n("ShaderNodeNewGeometry").outputs["Position"], rgb, SimpleNamespace(z=vloer))
+    if dof:
+        ruw = bs.inputs["Roughness"]
+        k.nt.links.new(k.math("SUBTRACT", 1, k.math("MULTIPLY", 1-dof, k.math("SUBTRACT", 1, ruw.links[0].from_socket))), ruw)
+        bs.inputs["Specular IOR Level"].default_value *= 1-.85*dof
+        mat["dof"] = float(dof)
+    if donker != 1:
+        kleur = bs.inputs["Base Color"]
+        k.nt.links.new(k.mix(1, kleur.links[0].from_socket, (donker, donker, donker, 1), "MULTIPLY"), kleur)
+        mat["tint"] = float(donker)
+
+
 def maak(p):
     afwerking.raster(p, False)
     afwerking.raster(p, True)
-    mat, k, bs = m._basis("planken")
-    mat.diffuse_color = (.21, .111, .049, 1)
-    afwerking.eiken(k, bs, k.n("ShaderNodeNewGeometry").outputs["Position"], mat.diffuse_color[:3], p)
+    hout("planken", (.21, .111, .049), p.z)
     verband("matglas")
-    verband("rib")
     melkglas()
     m.effen("uurglas", (.934, .913, .812, 1), .28, gloed=2.1)
     getrokken_glas("glas_loket", .0036)
@@ -36,24 +54,22 @@ def maak(p):
     for naam, stof in METAAL.items():
         m.effen(naam, *stof)
     for naam, rgb in p.data["kleur"].items():
-        if not isinstance(rgb, list) or naam == "rib":
+        if not isinstance(rgb, list):
             continue
-        hout = naam in ("lijst", "eiken", "kap", "eiken_bureau")
+        if naam in ("lijst", "eiken", "kap", "eiken_bureau"):
+            hout(naam, rgb, p.z)
+            continue
         if naam in ("brons", "messing", "ruit", "papier", "inkt"):
             m.effen(naam, (*rgb, 1), .14 if naam == "ruit" else .36,
                     .72 if naam in ("brons", "messing") else 0)
             continue
         mat, k, bs = m._basis(naam)
         mat.diffuse_color = (*rgb, 1)
-        vec = k.n("ShaderNodeNewGeometry").outputs["Position"]
-        if hout:
-            afwerking.eiken(k, bs, vec, rgb, p)
-        else:
-            afwerking.steen(k, bs, vec, rgb, p, naam)
+        afwerking.steen(k, bs, k.n("ShaderNodeNewGeometry").outputs["Position"], rgb, p, naam)
 
 
 def tegelbeeld(naam):
-    """Naadloze kleurtegels voor Cycles én GLB. Alle pixels komen uit het verband."""
+    """Naadloze kleurtegels: het glas voor Cycles én GLB, de baksteen (rib) alleen voor de GLB. Alle pixels komen uit het verband."""
     import numpy as np
     rng = np.random.default_rng(1894)
     w, h = (384, 288) if naam == "rib" else (160, 384)
@@ -67,8 +83,8 @@ def tegelbeeld(naam):
         ruis = rng.normal(0, .057, (h, w))+ader
         voeg = np.minimum((.5-abs(x%1-.5))*184, (.5-abs(y%1-.5))*67)
         factor = np.clip((6-voeg+ruis*13)/2.5, 0, 1)
-        kleur = (tint+ruis)[:, :, None]*[.22, .1, .066]
-        rand = [.36, .322, .252]
+        kleur = (tint+ruis)[:, :, None]*np.array(bpy.data.materials["rib"].diffuse_color[:3])     # de steen van de gevel
+        rand = [.176, .16, .136]
     else:
         y *= 4
         dx, dy = abs(x-np.round(x)), abs(y-np.round(y))*2.55
@@ -92,29 +108,22 @@ def tegelbeeld(naam):
 
 def verband(naam):
     mat, k, bs = m._basis(naam)
-    glas = naam == "matglas"
-    mat.diffuse_color = (.8, .83, .87, 1) if glas else (.2, .08, .054, 1)
+    mat.diffuse_color = (.8, .83, .87, 1)
     vec = k.n("ShaderNodeNewGeometry").outputs["Position"]
     kleur = k.n("ShaderNodeTexImage", {"image": tegelbeeld(naam)}, {0: k.n("ShaderNodeUVMap", {"uv_map": "Verband"}).outputs[0]}).outputs[0]
     fijn = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 83, "Detail": 5}).outputs[0]
     grof = k.n("ShaderNodeTexNoise", ins={"Vector": vec, "Scale": 2.4, "Detail": 5}).outputs[0]
-    if glas:
-        hoogte = k.n("ShaderNodeSeparateXYZ", ins={0: vec}).outputs[2]
-        licht = k.math("ADD", k.math("MULTIPLY", k.ramp(hoogte, 2, 10), 1.49),
-                       k.math("ADD", .56, k.math("MULTIPLY", grof, 1.47)))
-        k.nt.links.new(kleur, bs.inputs["Emission Color"])
-        k.nt.links.new(licht, bs.inputs["Emission Strength"])
-        bs.inputs["Roughness"].default_value = .185
-        bs.inputs["Coat Weight"].default_value = .45
-        golf = afwerking.ruis(k, afwerking.rek(k, vec, (1, 1, .48)), 9, 3)
-        relief = k.math("ADD", golf, k.math("MULTIPLY", fijn, .043))
-    else:
-        kleur = k.mix(k.math("MULTIPLY", grof, .43), kleur, (.039, .017, .011, 1))
-        relief = k.math("SUBTRACT", k.math("MULTIPLY", fijn, .142), kleur)
-        bs.inputs["Roughness"].default_value = .82
+    hoogte = k.n("ShaderNodeSeparateXYZ", ins={0: vec}).outputs[2]
+    licht = k.math("ADD", k.math("MULTIPLY", k.ramp(hoogte, 2, 10), 1.49),
+                   k.math("ADD", .56, k.math("MULTIPLY", grof, 1.47)))
+    k.nt.links.new(kleur, bs.inputs["Emission Color"])
+    k.nt.links.new(licht, bs.inputs["Emission Strength"])
+    bs.inputs["Roughness"].default_value = .185
+    bs.inputs["Coat Weight"].default_value = .45
+    golf = afwerking.ruis(k, afwerking.rek(k, vec, (1, 1, .48)), 9, 3)
+    relief = k.math("ADD", golf, k.math("MULTIPLY", fijn, .043))
     k.nt.links.new(kleur, bs.inputs["Base Color"])
-    bump = k.n("ShaderNodeBump", ins={"Height": relief, "Distance": .004 if glas else .017,
-                                      "Strength": .39 if glas else .69})
+    bump = k.n("ShaderNodeBump", ins={"Height": relief, "Distance": .004, "Strength": .39})
     k.nt.links.new(bump.outputs[0], bs.inputs["Normal"])
 
 
@@ -181,14 +190,19 @@ def marmer_legblad(p):
 
 
 def melkglas(naam="opaal"):
+    """Brandend melkglas: recht van voren het helderst, naar de rand van de bol donkerder. De kijker krijgt het gemiddelde over
+    de bol en welk deel daarvan er aan de rand over is (three_uitvoer.eigenschappen)."""
+    midden, rand, licht = 1.36, .12, (1, .725, .395)
+    gem = rand+(midden-rand)*2/3
     mat, k, bs = m._basis(naam)
+    mat["gloed"], mat["gloed_rand"] = [gem*c for c in licht], rand/gem
     mat.diffuse_color = (.97, .824, .645, 1)
     bs.inputs["Base Color"].default_value = mat.diffuse_color
     bs.inputs["Roughness"].default_value = .22
     bs.inputs["Coat Weight"].default_value = .34
-    bs.inputs["Emission Color"].default_value = (1, .725, .395, 1)
+    bs.inputs["Emission Color"].default_value = (*licht, 1)
     hoek = k.n("ShaderNodeLayerWeight").outputs["Facing"]
-    k.nt.links.new(k.mix(hoek, (1.36, 1.36, 1.36, 1), (.12, .12, .12, 1)),
+    k.nt.links.new(k.mix(hoek, (midden, midden, midden, 1), (rand, rand, rand, 1)),
                    bs.inputs["Emission Strength"])
 
 
