@@ -49,9 +49,9 @@ node gebouwen/G0228_station/three/gereedschap/proefpagina.mjs <map>
 
 Waar het op steunt:
 
-- Op 22 februari 1944 om 13.28 uur vielen Amerikaanse bommen op de stad. Officieel zijn er 773 doden, waarschijnlijk meer dan 800. Dat getal geldt voor de hele stad.
-- Het station was daarna zwaar beschadigd, maar het stond er nog. In het najaar van 1944 brandde de rest uit. De film zegt dus niet dat één bombardement het hele gebouw heeft verwoest.
-- Het station van nu is van Sybold van Ravesteyn en ging open in 1954. De toren staat er sinds die tijd. Daarom ligt elke foto met de toren op dezelfde plek.
+- Op 22 februari 1944 om 13.28 uur vielen Amerikaanse bommen op de stad. Officieel zijn er 773 doden, waarschijnlijk meer dan 800. Dat getal geldt voor de hele stad. ([Wikipedia over het bombardement](https://nl.wikipedia.org/wiki/Bombardement_op_Nijmegen_%2822_februari_1944%29), [Historiek](https://historiek.net/het-bombardement-op-nijmegen-1944/1845/))
+- Het station was daarna zwaar beschadigd, maar het stond er nog. In het najaar van 1944 brandde de rest uit, na een Duits bombardement. De film zegt dus niet dat één bombardement het hele gebouw heeft verwoest. Nederlandse bronnen noemen oktober, de Engelse Wikipedia september; daarom staat er "later dat jaar". ([Wikipedia over het station](https://nl.wikipedia.org/wiki/Station_Nijmegen), [Nijmegen Online](https://www.nijmegenonline.nl/station-nijmegen/))
+- Het station van nu is van Sybold van Ravesteyn en ging open in 1954. Daarna is het diverse malen verbouwd; de laatste grote werkzaamheden lopen sinds 2019. ([Wikipedia over het station](https://nl.wikipedia.org/wiki/Station_Nijmegen)) De toren staat er sinds 1954. Daarom ligt elke foto met de toren op dezelfde plek.
 - De laatste foto, RAN GN8177, dateert het archief omstreeks 1930. De versiering op het plein past bij het feest voor de eerste elektrische trein, rond 1 april 1940 (`boom/0_algemeen/0.2.8_het_station_in_gebruik.md`). Daarom staat er 1940 bij, en pas bij het model 1939.
 
 ## Foto's
