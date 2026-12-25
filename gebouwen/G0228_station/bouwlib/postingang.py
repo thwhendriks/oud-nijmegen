@@ -12,10 +12,12 @@ from .beelden.klei import Klei, zet
 from .beelden.wapenbord import wapenbord
 from .geo import Stelsel, boogstenen, fijn, gevel, voor
 from .materialen import plaats_bord
+from .schaal import gevelfactor
 
 STEEN = "natuursteen"
 LICHT_HOUT = "luifelrand"                              # licht geschilderd kozijn (F65726, GN8177); de kleur is C
 GRAUW = "perron"                                       # effen grijs voor de kastjes; de kleur is C
+FACTOR = gevelfactor()
 # Speklagen van dit risaliet: onderkant, hoogte. 3205, F65726 en GN8177 geven dezelfde vijf, op 0,03 m. A.
 LAGEN = [(1.96, .21), (2.80, .20), (3.63, .21), (4.56, .21), (5.50, .22)]
 # Plint: metselwerk met een lichte band en een schuine afzaat (3205; de lagen baksteen zijn op GN8177 te tellen). B.
@@ -371,7 +373,22 @@ def _lijst_dakhuis(B, st, uc, half):
             B.sdoos(st, STEEN, u0, u1, LIJST_Z + .17, top, 0, .025)
 
 
+def _gebouwd(B, i0):
+    """De hoogten in dit bestand zijn afgelezen op 3205 en op foto's die op de speklagen van dat blad zijn geijkt. Breng wat er vanaf merk i0
+    bij kwam naar de gebouwde hoogte (#195, beslispunt 0.1.9)."""
+    # Vlakken van beeldhouwwerk delen hun hoekpunten: elk punt telt één keer.
+    for p in {id(p): p for _, punten in B.v[i0:] for p in punten}.values():
+        p.z *= FACTOR
+
+
 def trechterpijp(B, x, y):
+    """Regenpijp op de gebouwde hoogte."""
+    i0 = B.merk()
+    _trechterpijp(B, x, y)
+    _gebouwd(B, i0)
+
+
+def _trechterpijp(B, x, y):
     """Ronde regenpijp van de vleugels, met een trechter op 6,36 m."""
     seg = 10 if fijn(B) else 6
     B.paal("gietijzer", x, y, 0, 5.95, .085, seg)
@@ -386,10 +403,26 @@ def trechterpijp(B, x, y):
 def _regenpijpen(B, st, uc, diep):
     """Twee regenpijpen naast het risaliet. In 1893-1894 al aanwezig, rond 1930 nog. Maten A."""
     for s in (-1, 1):
-        trechterpijp(B, *st.p(uc + s * PIJP_U, 0, -diep + .13)[:2])
+        _trechterpijp(B, *st.p(uc + s * PIJP_U, 0, -diep + .13)[:2])
 
 
 def ingang(B, st, uc, breed, top, diep):
+    """De postingang op de gebouwde hoogte, met het wapenbord. top: gebouwde hoogte van de voet van het dakhuis."""
+    i0 = B.merk()
+    _ingang(B, st, uc, breed, top / FACTOR, diep)
+    _gebouwd(B, i0)
+    if B.detail < 2:
+        return
+    # Het schild hing er nog niet in 1893-1894 (F65726) en wel vanaf ongeveer 1910 (GN2935, GN44447, GN8177, GN8178).
+    # De punt valt over de dorpel van het drielicht. Hoogte van F45951: 3,95 tot 4,97 m, met de speklagen als maatstok. B.
+    # Het bord houdt zijn eigen maat; alleen de plaats zakt mee.
+    bord_st = Stelsel(st.p(uc, 3.95 * FACTOR, -ACHTER + .06), st.n)
+    B.na_objecten.append(lambda objs: plaats_bord(bord_st.p(0, 0, 0)))
+    for net, mat in wapenbord(fijn(B)):
+        zet(B, bord_st, mat, net, ribbe=50)
+
+
+def _ingang(B, st, uc, breed, top, diep):
     """Het muurvlak van het risaliet op de as van de postingang, van het trottoir tot de voet van het dakhuis."""
     half = breed / 2
     for s in (-1, 1):               # de zijkanten van het risaliet
@@ -413,12 +446,6 @@ def ingang(B, st, uc, breed, top, diep):
     _regenpijpen(B, st, uc, diep)
     if B.detail < 2:
         return
-    # Het schild hing er nog niet in 1893-1894 (F65726) en wel vanaf ongeveer 1910 (GN2935, GN44447, GN8177, GN8178).
-    # De punt valt over de dorpel van het drielicht. Hoogte van F45951: 3,95 tot 4,97 m, met de speklagen als maatstok. B.
-    bord_st = Stelsel(st.p(uc, 3.95, -ACHTER + .06), st.n)
-    B.na_objecten.append(lambda objs: plaats_bord(bord_st.p(0, 0, 0)))
-    for net, mat in wapenbord(fijn(B)):
-        zet(B, bord_st, mat, net, ribbe=50)
     # Wat er omstreeks 1930 bij hing (GN8177): twee kastjes, een wit bord met ronde bovenkant en een plaatje op de deur. B.
     for s in (-1, 1):
         _kastje(B, st, uc + s * 1.39 + .03, .92, 1.75)
@@ -428,6 +455,13 @@ def ingang(B, st, uc, breed, top, diep):
 
 
 def brievenbus(B, st, u):
+    """De brievenbus en het kastje ernaast op de gebouwde hoogte."""
+    i0 = B.merk()
+    _brievenbus(B, st, u)
+    _gebouwd(B, i0)
+
+
+def _brievenbus(B, st, u):
     """A6.5 De natuurstenen brievenbus op de pijler tussen as 6 en 7 (3205, F65726; GN8177 en 809779: rond 1930 nog aanwezig).
 
     Hoogten van 3205 (59 px/m), breedten van 3205 en F65726: B. Waar de twee verschillen is de foto gevolgd: de voet is

@@ -26,6 +26,7 @@ import numpy as np
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HIER)
 from bouwlib.ijkpunten import punten  # noqa: E402
+from bouwlib.schaal import schaal  # noqa: E402
 
 
 def projecteer(par, P, w, h):
@@ -95,7 +96,7 @@ def main():
     index = {"x": 0, "y": 1, "z": 2, "richting": 3, "helling": 4, "rol": 5, "brandpunt": 6,
              "schuif_x": 7, "schuif_y": 8, "vertekening": 9}
     with open(os.path.join(HIER, "gebouw.toml"), "rb") as fh:
-        g = tomllib.load(fh)
+        g = schaal(tomllib.load(fh))
     D = {d["naam"]: d for d in g["bouwdeel"]}
     N = punten(D)
     sp = next(s for s in g["standpunt"] if s["naam"] == naam)

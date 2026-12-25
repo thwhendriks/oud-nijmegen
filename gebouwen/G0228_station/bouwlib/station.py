@@ -318,7 +318,7 @@ def knip_buiten(B, i0, vlakken):
 
 def middenbouw(B, D):
     m, r, t = D["middenbouw"], D["middenrisaliet"], D["traptoren"]
-    xl, xr, dp = m["x_links_m"], m["x_rechts_m"], m["diepte_m"]
+    xl, xr, y0, dp = m["x_links_m"], m["x_rechts_m"], m["y_voorgevel_m"], m["diepte_m"]
     vl, zg, zn = m["hoogte_vloer_m"], m["hoogte_goot_m"], m["hoogte_nok_m"]
     rl, rr, rv = r["x_links_m"], r["x_rechts_m"], r["voorsprong_m"]
     zr, zt = r["hoogte_lijst_m"], r["hoogte_top_m"]
@@ -327,7 +327,7 @@ def middenbouw(B, D):
     ach = r.get("achter", {})
 
     B.kies("middenbouw")
-    st = Stelsel((0, 0, 0), VOOR)
+    st = Stelsel((0, y0, 0), VOOR)
     lagen = penanten.banden(m["speklagen_m"], m["speklaag_hoogte_m"])
     plint = plintbanden(m)
     banden = plint + lagen
@@ -360,7 +360,7 @@ def middenbouw(B, D):
         penanten.arm(B, st, *a["x"], a["uitsteek_m"], a["versnijding_m"], zf, lagen, m["penant_plint"])
 
     # zijgevels: beneden de scheidingsmuur met de vleugel, erboven de vrije kopgevel
-    sl = Stelsel((xl, dp, 0), LINKS)   # u = -y, van achter naar voren
+    sl = Stelsel((xl, y0 + dp, 0), LINKS)   # u = -y, van achter naar voren
     # onder de goot aan het perron ligt de achtergevel iets terug (A9.1); de zijmuren houden daar op tegen de achterkant ervan
     pz = D["perronzijde"]
     terug, zp = pz["benedenzone"]["muur_terug_m"] + 0.02, pz["fries"]["goot_m"][0]
@@ -370,7 +370,7 @@ def middenbouw(B, D):
     fries.goot(B, fries.naar_voren(sl, d), -d, dp + d, f, [(dp - zb_, dp - za_, n_)], ("hoek", "hoek"))
     a = m["zijarm_links"]
     penanten.arm(B, sl, dp - a["y"][1], dp - a["y"][0], a["uitsteek_m"], a["versnijding_m"], zf, lagen, m["penant_plint"])
-    sr_ = Stelsel((xr, 0, 0), RECHTS)
+    sr_ = Stelsel((xr, y0, 0), RECHTS)
     gevel(B, sr_, "baksteen", 0, dp - terug, 0, zp, [], banden)
     gevel(B, sr_, "baksteen", 0, dp, zp, zf, [], banden)
     fries.goot(B, fries.naar_voren(sr_, d), -d, dp + d, f, [(za_, zb_, n_)], ("hoek", "hoek"))
@@ -386,14 +386,14 @@ def middenbouw(B, D):
         n, aan = m["treden"], m["aantrede_m"]
         p = max(a["uitsteek_m"][0] for a in r["penanten"]) + r["penant_plint"]["uitsteek_m"]
         # De vloer loopt tussen de penanten door tot de muur; in de openingen ligt de drempel (pleinramen.onderopening).
-        penanten.bordes(B, xm - m["stoep_x_m"], xm + m["stoep_x_m"], -rv, -m["stoep_diepte_m"], vl, n, aan, y_treden=-rv - p)
+        penanten.bordes(B, xm - m["stoep_x_m"], xm + m["stoep_x_m"], y0 - rv, y0 - m["stoep_diepte_m"], vl, n, aan, y_treden=y0 - rv - p)
         for (x0, x1) in m.get("zijstoepen_x_m", []):
-            penanten.bordes(B, x0, x1, 0, -m["zijstoep_diepte_m"], vl, n, aan,
+            penanten.bordes(B, x0, x1, y0, y0 - m["zijstoep_diepte_m"], vl, n, aan,
                             opzij=m["zijstoep_aantrede_opzij_m"])
 
     # ---- risaliet met topgevel
     B.kies("middenrisaliet")
-    sr = Stelsel((0, -rv, 0), VOOR)
+    sr = Stelsel((0, y0 - rv, 0), VOOR)
     lagen = penanten.banden(r["speklagen_m"], r["speklaag_hoogte_m"])
     risalietgevel(B, sr, r, vl, m["latei_m"] - vl, plint + lagen, m["onder_luifel"])
     for s in (-1, 1):
@@ -403,7 +403,7 @@ def middenbouw(B, D):
     # zijwanden van het uitspringende deel: dicht, met een blinde nis en een eigen goot
     zn_, za = r["zijnis"], r["zijarm"]
     ug = r["dwarsgoot_achter_m"]
-    for s2, richt in ((Stelsel((rl, 0, 0), LINKS), -1), (Stelsel((rr, 0, 0), RECHTS), 1)):
+    for s2, richt in ((Stelsel((rl, y0, 0), LINKS), -1), (Stelsel((rr, y0, 0), RECHTS), 1)):
         # u = 0 in het vlak van de voorgevel van de middenbouw; links loopt u naar het plein, rechts ervandaan
         def uu(a, b):
             return (a, b) if richt < 0 else (-b, -a)
@@ -418,7 +418,7 @@ def middenbouw(B, D):
                    ("recht", "muur")[::-richt], rand=hw + rl - f["diep_m"], band=True)
         penanten.arm(B, s2, *uu(rv - za["diepte_m"][1], rv - za["diepte_m"][0]), za["uitsteek_m"], za["versnijding_m"],
                      r["kraag_m"][0], lagen, r["penant_plint"])
-    # dwarsdak van de topgevel aan het plein tot die aan het perron, tot aan de kappen
+    # dwarsdak van de topgevel aan het plein tot die aan het perron, tot aan de kappen; y telt hier vanaf de voorgevel
     ya = dp + ach.get("voorsprong_m", 0.0)
     middenbouw_dak.dwarskap(B, dak, -rv + r["topgevel_dik_m"], ya, ug, -rv + 0.4, ya - 0.4)
 
