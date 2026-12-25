@@ -1,0 +1,27 @@
+/* De film. De letters komen uit de npm-pakketten @fontsource; maak.sh zet ze in assets/letters. */
+@font-face { font-family: "Lopend"; src: url(letters/jost-600.woff2) format("woff2"); font-weight: 600; }
+/* de jaartallen: elke tijd zijn eigen letter */
+@font-face { font-family: "C-nu"; src: url(letters/figtree-900.woff2) format("woff2"); }
+@font-face { font-family: "C-2000"; src: url(letters/fira-sans-900.woff2) format("woff2"); }
+@font-face { font-family: "C-90"; src: url(letters/fira-sans-900i.woff2) format("woff2"); }
+@font-face { font-family: "C-80"; src: url(letters/archivo-black-400.woff2) format("woff2"); }
+@font-face { font-family: "C-70"; src: url(letters/caprasimo-400.woff2) format("woff2"); }
+@font-face { font-family: "C-60"; src: url(letters/bevan-400.woff2) format("woff2"); }
+@font-face { font-family: "C-50"; src: url(letters/abril-fatface-400.woff2) format("woff2"); }
+@font-face { font-family: "C-bouw"; src: url(letters/stardos-stencil-700.woff2) format("woff2"); }
+@font-face { font-family: "C-39"; src: url(letters/jost-800.woff2) format("woff2"); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { overflow: hidden; background: #000; }
+#root { position: relative; overflow: hidden; font-family: "Lopend", sans-serif; }
+#root > *, #toneel > * { position: absolute; }
+#toneel > .vol, #toneel > .print, #toneel > .cijfers, #ruine, #heel, .stuk { left: 0; top: 0; }
+.vol { width: 100%; height: 100%; }
+.cijfers { white-space: nowrap; line-height: 1; transform-origin: 0 0; }
+.print img { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: block; max-width: none; }
+.regel { white-space: nowrap; font-weight: 600; letter-spacing: -.018em; line-height: 1.04; }
+/* elk woord schuift omhoog achter een eigen snijlijn */
+.hok { display: inline-block; overflow: hidden; vertical-align: top; padding: .02em .03em .2em; margin: -.02em -.03em -.2em; }
+.w { display: inline-block; }
+/* papier ligt net boven de ondergrond */
+.print img, #ruine, #heel { filter: drop-shadow(0 7px 13px rgba(20, 16, 8, .30)); }
