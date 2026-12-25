@@ -987,7 +987,8 @@ def maak_alle(kleuren=None, schil=None, luifel=None, vloer=0.0):
     effen("tram_dak", (0.25, 0.25, 0.24, 1), 0.5)
     effen("tram_onder", (0.03, 0.03, 0.03, 1), 0.6)
     effen("blad", (0.012, 0.02, 0.01, 1), 0.8)
-    effen("stam", (0.05, 0.04, 0.03, 1), 0.8)
+    effen("stam", (0.05, 0.04, 0.03, 1), 0.8)                    # van de lichte beplanting; de kijkers verbergen die zodra de echte bomen er staan
+    effen("steunpaal", (0.05, 0.04, 0.03, 1), 0.8)               # de paal naast een jonge straatboom
     dakpan("dakpan")
     for k_, v in BETROUWBAARHEID.items():
         effen("betr_" + k_, v, 0.7)
