@@ -4,7 +4,7 @@
 // Een blokje is goed genoeg als zijn eigen fout op het scherm kleiner is dan de drempel en die van de ouder niet. Dat geeft
 // overal precies een laag, zonder gaten. Een pagina die nog niet binnen is telt als "nog niet mogelijk": dan blijft het
 // grovere niveau staan tot de fijne er is.
-import { vlakkenVan } from './wiskunde.js';
+import { vlakkenVan, bedekt, muurVan, NIETS } from './wiskunde.js';
 
 const SOORT = { Float32Array, Uint32Array, Int32Array, Int16Array, Uint16Array, Uint8Array };
 /** Wacht tot de pagina in beeld is. Een iPhone laat werk vallen dat vanuit de achtergrond naar de videokaart gaat, zonder dat te melden. */
@@ -29,6 +29,9 @@ export class Model {
     this.binnen = Uint8Array.from(groepen, (g) => (g.zone === 'binnen' ? 1 : 0));
     this.tweekantig = Uint8Array.from(groepen, (g) => (inhoud.groepen[g.naam].soort === 'glas' || g.naam === 'buiten_lei_lm' || inhoud.groepen[g.naam].wijzer ? 1 : 0));
     this.verborgen = new Uint8Array(nG);
+    this.dekkers = (inhoud.detail?.dekkers || []).map(([x0, x1, y, hoog, half]) => [x0, x1, -5, hoog, -y, half]);      // van tekenmaten naar de kijker: Y omhoog
+    this.muren = (inhoud.detail?.muren || []).map(muurVan);
+    this.straal = Float32Array.from({ length: G }, (_, g) => Math.hypot(this.dag[g * 7 + 3], this.dag[g * 7 + 4], this.dag[g * 7 + 5]));
     // per vereenvoudiging: de blokjes die erin opgaan (samen een eenheid, achter elkaar in een pagina)
     this.eenB = new Uint32Array(G); this.eenN = new Uint32Array(G); this.eenP = new Uint32Array(G); this.zoneG = new Uint8Array(G);
     this.paginaVan = new Uint32Array(B);
@@ -71,7 +74,8 @@ export class Model {
     }
   }
 
-  /** Kiest de blokjes voor een beeld (z.oog, z.perRad, z.drempel in beeldpunten, z.grover voor [buiten, binnen]) of voor een schaduwkaart (z.fout in meters). */
+  /** Kiest de blokjes voor een beeld (z.oog, z.perRad, z.drempel in beeldpunten, z.grover voor [buiten, binnen], z.dek: wat achter een gebouw
+   *  schuilgaat) of voor een schaduwkaart (z.fout in meters). */
   kies(z, uit) {
     const { G, dag, goed, open, px, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig } = this, nG = this.groepen.length;
     const telB = (uit.telB ||= new Uint32Array(nG)), telH = (uit.telH ||= new Uint32Array(nG)), dichtst = (uit.dichtst ||= new Float32Array(nG));
@@ -99,14 +103,16 @@ export class Model {
         const dx = x - X, dy = y - Y, dz = zz - Z, l = Math.sqrt(dx * dx + dy * dy + dz * dz);
         // van achteren: alle driehoeken van het blokje kijken van je af
         if (!tweekantig[g] && dx * kegel[o] + dy * kegel[o + 1] + dz * kegel[o + 2] >= kegel[o + 3] * l + r * 32767) return;
+        if (bedekt(z.dek, x, y, zz, r)) return;
         if (l - r < dichtst[g]) dichtst[g] = l - r;
       }
       nr[n++] = i; telB[g]++; telH[g] += (nd[i] + 1) * 3;
     };
-    const { wortels, eenB, eenN } = this;
+    const { wortels, eenB, eenN, straal } = this;
     for (let i = 0; i < wortels.length; i++) neem(wortels[i]);
     for (let g = 1; g < G; g++) {
-      if (goed[g] || buitenBeeld(v, nv, dag, g * 7)) continue;
+      const o = g * 7;
+      if (goed[g] || buitenBeeld(v, nv, dag, o) || (z.oog && bedekt(z.dek, dag[o], dag[o + 1], dag[o + 2], straal[g]))) continue;
       for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i);
     }
     // op volgorde van materiaal: per materiaal een aaneengesloten stuk van de hoekenlijst
@@ -132,15 +138,16 @@ export class Model {
     return true;
   }
 
-  /** Hoe hard is elke pagina nodig? In beeldpunten fout; buiten beeld telt een tiende. Na kies() voor het beeld. */
-  weeg(vp) {
-    const { G, dag, px, eenP, eenN, belang } = this, v = vlakkenVan(vp);
+  /** Hoe hard is elke pagina nodig? In beeldpunten fout; buiten beeld of achter een gebouw telt een tiende. Na kies() voor het beeld. */
+  weeg(vp, dek = NIETS) {
+    const { G, dag, px, eenP, eenN, belang, straal } = this, v = vlakkenVan(vp);
     belang.fill(0);
     for (let g = 1; g < G; g++) {
       if (!eenN[g]) continue;
       let p = px[g];
       if (p <= belang[eenP[g]]) continue;
-      if (buitenBeeld(v, 16, dag, g * 7)) p *= 0.1;
+      const o = g * 7;
+      if (buitenBeeld(v, 16, dag, o) || bedekt(dek, dag[o], dag[o + 1], dag[o + 2], straal[g])) p *= 0.1;
       if (p > belang[eenP[g]]) belang[eenP[g]] = p;
     }
     return belang;

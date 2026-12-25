@@ -1,7 +1,7 @@
 // De pagina rond de motor: laden, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
 import { Loper, Vloer, standpunten } from './lopen.js';
 import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js';
-import { Motor, leesHdr, vraagApparaat } from './motor.js';
+import { Motor, leesLicht, vraagApparaat } from './motor.js';
 import { Planten, leesPlanten } from './planten.js';
 import { Texturen } from './texturen.js';
 import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, schuif, vooruit } from './wiskunde.js';
@@ -12,7 +12,7 @@ const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
 // ---------------------------------------------------------------- telefoon of computer
 const telefoon = zoek.has('telefoon') || (!zoek.has('computer') && (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1) && Math.min(screen.width, screen.height) < 900);
 const KEUZE = telefoon
-  ? { naam: 'telefoon', punten: 1.35e6, begin: 0.67, laagst: 0.5, grootst: 1, drempel: 1.1, stilDrempel: 0.8, hoeken: 2.4e6, hoekenSchaduw: 1.8e6, paginas: 1000, voorraad: 40e6, textuur: 110e6, grootsteTextuur: 2048, anisotropie: 4, stenen: true, schaduw: { zoek: 4, lees: 4 }, werkers: 2, perBeeld: 8, plantenSoort: 'v',
+  ? { naam: 'telefoon', punten: 1.35e6, begin: 0.67, laagst: 0.5, grootst: 1, drempel: 1.1, stilDrempel: 0.8, hoeken: 3e6, hoekenSchaduw: 1.8e6, paginas: 1000, voorraad: 40e6, textuur: 110e6, grootsteTextuur: 2048, anisotropie: 4, stenen: true, schaduw: { zoek: 4, lees: 4 }, werkers: 2, perBeeld: 8, plantenSoort: 'v',
     planten: { bladPx: 4.2, omtrekPx: 22, naaldPx: 7, driehoeken: 3.2e5, schaduwPx: 5, houtPx: 2, gras: { ver: 16, dichtbij: 2.4, px: 1.4, dun: 3, omtrekM: 2.5, driehoeken: 1.3e5 } } }
   : { naam: 'computer', punten: 3.7e6, begin: 0.75, laagst: 0.5, grootst: 1, drempel: 0.9, stilDrempel: 0.6, hoeken: 5.4e6, hoekenSchaduw: 3e6, paginas: 2048, voorraad: 64e6, textuur: 420e6, grootsteTextuur: 0, anisotropie: 8, stenen: true, schaduw: { zoek: 5, lees: 6 }, werkers: 4, perBeeld: 12, plantenSoort: 'v', vooruit: !navigator.connection?.saveData,
     planten: { bladPx: 3.2, omtrekPx: 15, naaldPx: 5, driehoeken: 1.1e6, schaduwPx: 4.5, houtPx: 1.5, gras: { ver: 26, dichtbij: 3.2, px: 1.15, dun: 5, omtrekM: 4.5, driehoeken: 5e5 } } };
@@ -84,7 +84,7 @@ function zetWeer(w) {
   licht = {
     zon: r, zonDeel, zonKleur: m.zon.kleur.map((k) => k * m.zon.sterkte * zonDeel), zacht: 1 + 5 * w, grijs, glans: deel,
     hemelDeel: [0.97, 1, 1.05].map((t, k) => meng(deel, (E * t) / h[k], grijs)), hemelVlak: h, zonVlak: m.zon.kleur.map((k) => k * m.zon.sterkte * sin),
-    lucht: [m.omgeving.hemel_schaal, deel, (9 * E) / (7 * Math.PI), E0 / Math.PI],
+    lucht: [0, deel, (9 * E) / (7 * Math.PI), E0 / Math.PI],
   };
   onrustig(16);
 }
@@ -164,7 +164,6 @@ function texturenNodig() {
     if (s.lm) for (const n of [s.lm, s.lmZon]) { const x = texturen.t.get(n); if (x) vraag(n, l * x.b, d, telt * 4); }
     if (s.glas && s.kleur) nodig.set(s.kleur, [0, 5]);      // het patroon van het glas in lood is klein en zie je overal
   });
-  nodig.set('hemel.png', [0, 10]);
   motor.planten?.texturen?.forEach((n) => nodig.set(n, [0, 1]));
   texturen.stap(nodig, telefoon ? 5 : 8);
 }
@@ -250,14 +249,14 @@ function lus(nu) {
   const aan = S.stapelen;
   motor.teken({
     oog: loper.pos, yaw: loper.yaw, pitch: loper.pitch, fov: loper.fov, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
-    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk, witter: LICHT.witter, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt, schaduwKaart: kaart,
+    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk, witter: LICHT.witter, meteen: S.direct > 0, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt, schaduwKaart: kaart,
     hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, scherpte: stil ? 0.25 : 0.45, blokjes: S.blokjes,
   });
   S.gewicht++;
   // sta je stil en is alles binnen, dan is het beeld na een tijdje af: niet meer tekenen spaart de batterij
   if (nu - nodigLaatst > (stroom.tekort && stroom.onderweg < stroom.tegelijk ? 45 : 160)) {
     nodigLaatst = nu;
-    model.weeg(motor.vp); stroom.vraag(drempel, stil); texturenNodig();
+    model.weeg(motor.vp, motor.dek); stroom.vraag(drempel, stil); texturenNodig();
   }
   // Blijft er iets te wensen over (het geheugen is vol), dan is wat er staat het beste wat gaat. Komt er een tijd niets binnen, dan
   // hoeft er ook niet getekend te worden: wat later komt maakt hem weer wakker.
@@ -349,8 +348,8 @@ async function start() {
   motor.bijGpuTijd = (g) => { meet.gpuRij.push(g); if (meet.gpuRij.length > 30) meet.gpuRij.shift(); };
   $('ladentekst').textContent = 'Het hele station, in delen';
   const lijst = haal('data/inhoud.json').then((b) => { inhoud = JSON.parse(new TextDecoder().decode(b)); if (inhoud.versie) versie = `?v=${inhoud.versie}`; });
-  const [werkers, blokjes, botsen, rondom] = await Promise.all([Werkers.open(KEUZE.werkers, haal), ...['blokjes', 'botsen'].map((n) => lijst.then(() => haal(`data/${n}.bin`))),
-    lijst.then(() => Promise.all(['buiten', 'binnen', 'plein', ...Object.keys(inhoud.omgeving.spiegel_extra_m || {})].map(async (n) => [n, leesHdr(await haal(`data/spiegel_${n}.bin`))])))]);
+  const [werkers, blokjes, botsen, lucht, rondom] = await Promise.all([Werkers.open(KEUZE.werkers, haal), ...['blokjes', 'botsen', 'lucht'].map((n) => lijst.then(() => haal(`data/${n}.bin`))),
+    lijst.then(() => Promise.all(['buiten', 'binnen', 'plein', ...Object.keys(inhoud.omgeving.spiegel_extra_m || {})].map(async (n) => [n, leesLicht(new Uint8Array(await pakUit(await haal(`data/spiegel_${n}.bin`))))])))]);
   stip('eerste bestanden');
   deel.stap(0, 0.2, 1);
   model = new Model(inhoud, await pakUit(blokjes));
@@ -360,11 +359,11 @@ async function start() {
   const plekken = Math.min(KEUZE.paginas, model.paginas.length, Math.floor(Math.min(apparaat.device.limits.maxStorageBufferBindingSize, apparaat.device.limits.maxBufferSize) / model.paginaBytes));
   // Programma's bouwen, de grove vorm en de kleine texturen: alles tegelijk.
   // De zon staat door de open deuren ook in het spiegelbeeld van de hal, duizenden keren zo fel als de rest: aftoppen.
-  const bronnen = Object.fromEntries(rondom), koppel = () => { motor.gebouwd = true; motor.stof.forEach((_, g) => motor.koppel(g, texturen)); if (texturen.zicht('hemel.png')) motor.zetLucht(texturen.zicht('hemel.png')); stip('programma\'s'); };
+  const hemel = leesLicht(new Uint8Array(await pakUit(lucht))), bronnen = Object.fromEntries(rondom), koppel = () => { motor.gebouwd = true; motor.stof.forEach((_, g) => motor.koppel(g, texturen)); motor.zetLucht(hemel); stip('programma\'s'); };
   await zichtbaar();
   const bouw = Promise.all([motor.zetModel(model, inhoud, plekken, (f) => deel.stap(0.2, 0.9, f)), motor.maakKubussen({ ...bronnen, binnen: { ...bronnen.binnen, plafond: 1 } })]);
   stroom = new Stroom({ model, plekken, haal, werkers, zet: (...a) => motor.zetPagina(...a), tegelijk: telefoon ? 10 : 16, alles: !!KEUZE.vooruit && plekken >= model.paginas.length, voorraad: plekken < model.paginas.length ? KEUZE.voorraad : 0 });
-  texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (naam) => { if (!motor.gebouwd) return; if (naam === 'hemel.png') motor.zetLucht(texturen.zicht(naam)); for (const g of texturen.gebruikers.get(naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(naam)) motor.planten.koppel(texturen); onrustig(6); } });
+  texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (naam) => { if (!motor.gebouwd) return; for (const g of texturen.gebruikers.get(naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(naam)) motor.planten.koppel(texturen); onrustig(6); } });
   punten = standpunten(inhoud.hal);
   loper = new Loper({ el: canvas, vloer, hal: inhoud.hal, plekOp: (x, y) => motor.plekOp(x, y), bijTik: (q) => { doelPlek = q; $('doel').toggleAttribute('data-aan', !!q); if (q) $('wenk').hidden = true; }, bijZelf: () => kiesPunt(null) });
   bediening(); maatAan();

@@ -6,7 +6,7 @@
 //
 // Modellen: vinish.dev, CC BY 4.0.
 import { BEELD, KLASSEKLEUR, SCHADUW, zonSchaduw } from './shaders.js';
-import { glad, vlakkenVan } from './wiskunde.js';
+import { glad, vlakkenVan, bedekt, NIETS } from './wiskunde.js';
 
 const VER = 24, RIJ = VER + 5, STUK = 256, VIER = 16384;
 const SOORT = { Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Float32Array };
@@ -325,9 +325,9 @@ export class Planten {
   }
 
   // ---------------------------------------------------------------- wat er in beeld komt
-  kiesBlad(o, vlak, oog, perM, schaduw) {
+  kiesBlad(o, vlak, oog, perM, schaduw, dek = NIETS) {
     const { I, nI, st } = this, nv = vlak.length, zicht = [], HOEK = [4, 8, 4];
-    const inBeeld = (x, y, z, r) => { for (let v = 0; v < nv; v += 4) if (vlak[v] * x + vlak[v + 1] * y + vlak[v + 2] * z + vlak[v + 3] < -r) return false; return true; };
+    const inBeeld = (x, y, z, r) => { for (let v = 0; v < nv; v += 4) if (vlak[v] * x + vlak[v + 1] * y + vlak[v + 2] * z + vlak[v + 3] < -r) return false; return !bedekt(dek, x, y, z, r); };
     for (let i = 0, p = 0; i < nI; i++, p += 11) {
       if (!inBeeld(I[p], I[p + 1], I[p + 2], I[p + 3])) continue;
       const a = schaduw ? 1 : Math.max(0.4, Math.hypot(I[p] - oog[0], I[p + 1] - oog[1], I[p + 2] - oog[2]) - I[p + 3]);
@@ -400,12 +400,12 @@ export class Planten {
   }
 
   // ---------------------------------------------------------------- aangeroepen door de motor
-  kies(z, { vp, perRad, nieuw }, schaduwVp, maat) {
+  kies(z, { vp, perRad, dek, nieuw }, schaduwVp, maat) {
     this.reken_ = [0, 0];
     if (nieuw || this.vers !== true) {
       const o = this.L[0], vlak = vlakkenVan(vp);
       o.begin();
-      const { som, inBeeld } = this.kiesBlad(o, vlak, z.oog, perRad, false);
+      const { som, inBeeld } = this.kiesBlad(o, vlak, z.oog, perRad, false, dek);
       this.meting.blad = som; this.meting.hout = this.kiesHout(0, inBeeld, z.oog, perRad, false); this.meting.gras = this.kiesGras(o, inBeeld, z.oog, perRad);
       this.meting.driehoeken = som + this.meting.hout + this.meting.gras;
       o.klaar(); this.reken_[0] = o.s; this.vers = true;
