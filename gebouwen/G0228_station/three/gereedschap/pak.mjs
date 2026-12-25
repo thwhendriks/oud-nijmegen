@@ -15,6 +15,8 @@
 //     weerkaatst licht zonder scherpe randen: die gaat voor telefoons nog eens half zo groot (textuurgeheugen)
 //   - three.js 0.188.0 uit node_modules, alleen de bestanden die de kijker gebruikt
 //   - de beelden onder de kijker (three/uit/beelden, van gereedschap/beelden.sh) als JPEG in site/beelden
+//   - met THREE_FILM=1: de film die speelt tijdens het laden, uit three/uit/film (van film/maak.sh). Zonder die vlag komt er geen
+//     film in de site: er zitten archieffoto's in, en of die openbaar online gaan beslist de gebruiker
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -35,6 +37,7 @@ const alleenWeb = process.argv.includes('--alleen-web');
 
 function kopieerWeb() {
   mkdirSync(SITE, { recursive: true });
+  rmSync(join(SITE, 'film'), { recursive: true, force: true });      // een film van een vorige keer blijft niet ongemerkt staan
   // volledig/ is een eigen pagina met eigen data: die zet delen.mjs erbij
   for (const f of readdirSync(WEB)) if (f !== 'volledig') cpSync(join(WEB, f), join(SITE, f), { recursive: true });
   // three.js: vaste versie uit package.json
@@ -64,10 +67,23 @@ function kopieerWeb() {
   const v = Date.now().toString(36);
   writeFileSync(pagina, readFileSync(pagina, 'utf8').replace('<html ', `<html data-versie="${v}" `)
     .replace('src="./kijker.js"', `src="./kijker.js?v=${v}"`).replace('src="./beelden.js"', `src="./beelden.js?v=${v}"`)
-    .replace(/src="(beelden\/[^"?]+)"/g, `src="$1?v=${v}"`));
+    .replace(/src="(beelden\/[^"?]+)"/g, `src="$1?v=${v}"`)
+    .replace('src="./film/speler.js"', `src="./film/speler.js?v=${v}"`).replace('href="./film/speler.css"', `href="./film/speler.css?v=${v}"`)
+    .replace('<html ', film() ? '<html data-film ' : '<html '));
+  const speler = join(SITE, 'film', 'speler.js');
+  writeFileSync(speler, readFileSync(speler, 'utf8').replace("from './gegevens.js'", `from './gegevens.js?v=${v}'`));
   const kijker = join(SITE, 'kijker.js');       // ook de eigen modules; het model en de texturen doet de kijker zelf (VERSIE)
-  writeFileSync(kijker, readFileSync(kijker, 'utf8').replace(/from '(\.\/(?:niveaus|planten)\.js)'/g, `from '$1?v=${v}'`));
+  writeFileSync(kijker, readFileSync(kijker, 'utf8').replace(/from '(\.\/(?:niveaus|planten|film\/speler)\.js)'/g, `from '$1?v=${v}'`));
   writeFileSync(join(SITE, 'versie.txt'), v + '\n');
+}
+
+// De film (film/maak.sh zet hem in three/uit/film): video's, foto, letters en gegevens. Geeft terug of hij erbij zit.
+function film() {
+  if (process.env.THREE_FILM !== '1') return false;
+  const bron = process.env.THREE_FILM_UIT ? resolve(process.env.THREE_FILM_UIT) : join(THREE_MAP, 'uit', 'film');
+  if (!existsSync(join(bron, 'gegevens.js'))) throw new Error(`THREE_FILM=1, maar er staat geen film in ${bron}: draai eerst film/maak.sh`);
+  cpSync(bron, join(SITE, 'film'), { recursive: true });
+  return true;
 }
 
 async function modellen() {

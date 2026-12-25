@@ -1,0 +1,17 @@
+{
+  "name": "station-film",
+  "private": true,
+  "description": "Maakt de film die speelt terwijl de kijker van het station (G0228) laadt. Zie LEESMIJ.md",
+  "dependencies": {
+    "@fontsource/abril-fatface": "5.3.1",
+    "@fontsource/archivo-black": "5.3.1",
+    "@fontsource/bevan": "5.3.1",
+    "@fontsource/caprasimo": "5.3.1",
+    "@fontsource/figtree": "5.3.1",
+    "@fontsource/fira-sans": "5.3.1",
+    "@fontsource/jost": "5.3.1",
+    "@fontsource/stardos-stencil": "5.3.1",
+    "gsap": "3.15.1",
+    "hyperframes": "0.10.71"
+  }
+}
