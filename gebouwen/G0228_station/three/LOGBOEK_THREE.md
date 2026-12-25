@@ -895,7 +895,8 @@ elkaar terwijl je loopt, zonder schaduwkaart erbij.
 | Onder de luifel | 15,5 | 10,9 | 13,3 |
 
 Beide kijkers tekenen dan 1,1 tot 1,9 miljoen driehoeken. De eerste tabel is het gemiddelde van twee rondes om en om. Er liep steeds ander werk
-op de machine, dus een verschil van een halve milliseconde zegt niets.
+op de machine, dus een verschil van een halve milliseconde zegt niets. De tabellen zijn van vóór de dozen. Daarna opnieuw gemeten op 1280 × 800:
+5,7 tot 7,0 ms op volle scherpte, dus gelijk.
 
 **Laden** over een nagebootste verbinding, met een lege cache:
 
@@ -922,6 +923,10 @@ Rekent er tegelijk iets anders op de videokaart, zoals Blender, dan zakt dat ron
   één laag.
 - Naast de huidige kijker gelegd op de vaste standpunten, op de plekken van het herstel en bewolkt: gemiddeld 2 tot 4 van de 255 verschil per vakje.
 - Op telefoonformaat: knijpen, tikken, draaien, snel heen en weer, een trage verbinding, en een server die geen delen van bestanden geeft.
+- In beweging, op 67 procent scherpte: draaien met 45 graden per seconde en lopen met 2,5 tot 3 m/s. Geen sporen en geen kartels, wel iets
+  zachter metselwerk dan bij stilstand. Snoeren dunner dan een beeldpunt, zoals van de lampen in de hal, lijken dan even gestippeld.
+- In Safari's motor binnen een afgeschermd venster van een ander adres, zoals op claude.ai. De textuur-uitpakker heeft daar `'unsafe-eval'` nodig,
+  net als in de gewone kijker.
 - Storingen nagespeeld: verzoeken die niet antwoorden, halverwege stilvallen of een fout geven, laden terwijl de pagina op de achtergrond staat,
   en drie keer de videokaart kwijtraken. Alles komt daarna goed, of er staat een melding.
 - `pak.mjs` geeft voor de bestaande kijker dezelfde bestanden als ervoor.
