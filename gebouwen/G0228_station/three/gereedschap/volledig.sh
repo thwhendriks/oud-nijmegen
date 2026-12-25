@@ -43,10 +43,8 @@ stap() {  # stap <naam> <opdracht...>: slaat over wat klaar is; het log per stap
 
 blender() { mkdir -p "$UIT"; caffeinate -i ../../scripts/blender.sh --background --python-exit-code 1 --python bouw.py -- "$@" --uit "$UIT"; }
 bouw() { THREE_VOLLEDIG=1 blender --three && [ -s "$UIT/scene.json" ]; }
-planten() {
-  blender --three-planten && [ -s "$UIT/planten.json" ] || return 1
-  THREE_UIT="$UIT" THREE_SITE="$SITE" node "$G/pak.mjs" --alleen-planten
-}
+planten() { blender --three-planten && [ -s "$UIT/planten.json" ]; }
+planten_in() { THREE_UIT="$UIT" THREE_SITE="$SITE" node "$G/pak.mjs" --alleen-planten; }
 programma() {
   # Op sommige Macs staat dezelfde module twee keer in de Command Line Tools ("redefinition of module 'SwiftBridging'"): dan de ene overslaan.
   swiftc -O -o "$BAK/lichtprog" "$G/licht/licht.swift" -framework Metal && return 0
@@ -57,7 +55,7 @@ programma() {
 }
 achterkant() {   # vlakken die je van achteren ziet krijgen een achterkant; daarna de vorm opnieuw, nu met die achterkanten
   export THREE_UIT="$UIT" THREE_LICHT="$LICHT" LICHT_METAL="$G/licht/licht.metal"
-  rm -f "$UIT"/achterkant.*
+  rm -f "$UIT"/achterkant.{bin,json}
   node "$G/licht_vorm.mjs" && node "$G/achterkanten.mjs" ogen && "$BAK/lichtprog" kanten "$LICHT" "$LICHT/ogen.json" 262144 && node "$G/achterkanten.mjs" maak && node "$G/licht_vorm.mjs"
 }
 licht() { export LICHT_METAL="$G/licht/licht.metal"; "$BAK/lichtprog" dubbel "$LICHT" 1.5 100 && caffeinate -i "$BAK/lichtprog" bak "$LICHT" 1024 6; }
@@ -67,6 +65,7 @@ delen() { THREE_UIT="$UIT" THREE_SITE="$SITE" THREE_DELEN="$DELEN" caffeinate -i
 zeg "volledig model van versie ${COMMIT[1,8]}, uitvoer in $BAK"
 stap bouw bouw
 stap planten planten
+stap planten_in planten_in
 stap programma programma
 stap achterkant achterkant
 stap licht licht
