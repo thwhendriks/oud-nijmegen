@@ -112,6 +112,10 @@ export function fijnsteNiveau(alles, pos, attr, nAttr, gewichten, plek, fout, lo
 // Een plek waar drie of meer hoekpunten met een andere normaal of UV samenkomen zet meshoptimizer vast, en het
 // snijwerk zit daar vol mee. Daarom hier: de hoekpunten op één plek samen als één punt vereenvoudigen, en daarna
 // per hoek het originele hoekpunt terugzoeken waarvan de normaal het best bij de nieuwe driehoek past.
+// Soms is er op die plek geen: de voorkant van een blok in een boog vouwt dan tot op het randje in de muur, en daar zitten alleen hoekpunten
+// die opzij kijken, zonder licht. Het blok werd dan half zwart (25-12-2026). Daarom gaat zo'n hoek naar het dichtstbijzijnde hoekpunt dat wel
+// dezelfde kant op kijkt; dat ligt dichterbij dan de fout van dit niveau.
+const SCHEEF = 0.5, PAST = 0.8;
 function zonderNaden(idx, pos, attr, nAttr, gewichten, plek, los, doel, opties) {
   const punten = new Map();                                   // plek -> de hoekpunten die hier samenkomen
   for (const v of idx) {
@@ -140,6 +144,16 @@ function zonderNaden(idx, pos, attr, nAttr, gewichten, plek, los, doel, opties) 
       for (const v of gelast[res[t + h]]) {
         const d = attr[v * nAttr] * nx + attr[v * nAttr + 1] * ny + attr[v * nAttr + 2] * nz;
         if (d > w) { w = d; beste = v; }
+      }
+      const lang = Math.hypot(nx, ny, nz);
+      if (w < SCHEEF * lang && lang > 0) {
+        const q = gelast[res[t + h]][0] * 3;
+        let ver = Math.max(0.02, 3 * err) ** 2;
+        for (const l of gelast) for (const v of l) {
+          if (attr[v * nAttr] * nx + attr[v * nAttr + 1] * ny + attr[v * nAttr + 2] * nz < PAST * lang) continue;
+          const d = (pos[v * 3] - pos[q]) ** 2 + (pos[v * 3 + 1] - pos[q + 1]) ** 2 + (pos[v * 3 + 2] - pos[q + 2]) ** 2;
+          if (d < ver) { ver = d; beste = v; }
+        }
       }
       uit.push(beste);
     }
@@ -246,19 +260,64 @@ function groepeer(blokjes, plek) {
   return groepen;
 }
 
+// Hoe groot iets eruitziet vanuit zes richtingen (m2), zonder te kijken wat ervoor staat. Een bobbelig vlak dat glad wordt houdt van voren
+// hetzelfde aanzicht; letters, spijlen en takken die wegvallen niet.
+function aanzicht(idx, pos) {
+  const uit = new Float64Array(6);
+  for (let t = 0; t < idx.length; t += 3) {
+    const [a, b, c] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3];
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+    const n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    for (let k = 0; k < 3; k++) uit[k * 2 + (n[k] < 0 ? 1 : 0)] += Math.abs(n[k]) / 2;
+  }
+  return uit;
+}
+
+// Hoe groot het grootste stuk is dat uit een los onderdeel van deze groep wegvalt (m). Een natuurstenen blok van 25 x 25 cm steekt maar 2 cm uit
+// de muur. Klapt zijn voorkant dicht, dan is de fout ook 2 cm, en toch kijk je dan in een zwart gat (25-12-2026). Alleen voor eenvoudige
+// onderdelen: van een kapiteel vol bladeren telt het aanzicht ook wat achter een ander blad zit.
+const EENVOUDIG = 128;          // driehoeken
+function gat(voor, na, pos, plek) {
+  const nr = new Map(), ouder = [], stukken = new Map();
+  const id = (v) => { const p = plek[v]; let k = nr.get(p); if (k === undefined) { k = ouder.length; nr.set(p, k); ouder.push(k); } return k; };
+  const top = (i) => { while (ouder[i] !== i) { ouder[i] = ouder[ouder[i]]; i = ouder[i]; } return i; };
+  for (let i = 0; i < voor.length; i += 3) { const a = top(id(voor[i])); ouder[top(id(voor[i + 1]))] = a; ouder[top(id(voor[i + 2]))] = a; }
+  for (const [idx, w] of [[voor, 0], [na, 1]]) for (let i = 0; i < idx.length; i += 3) {
+    const k = top(id(idx[i])); let s = stukken.get(k);
+    if (!s) stukken.set(k, s = [[], []]);
+    s[w].push(idx[i], idx[i + 1], idx[i + 2]);
+  }
+  let ergst = 0;
+  for (const [a, b] of stukken.values()) {
+    if (a.length > EENVOUDIG * 3) continue;
+    const heel = aanzicht(a, pos), nu = b.length ? aanzicht(b, pos) : new Float64Array(6);
+    if (!heel.some((x, k) => 0.95 * x > nu[k])) continue;
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (const v of a) for (let h = 0; h < 3; h++) { lo[h] = Math.min(lo[h], pos[v * 3 + h]); hi[h] = Math.max(hi[h], pos[v * 3 + h]); }
+    const lang = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], 1e-6);
+    // elke kant telt, niet alleen de grootste: van zo'n blok zit de grootste kant in de muur
+    for (let k = 0; k < 6; k++) ergst = Math.max(ergst, Math.min(Math.sqrt(Math.max(0, 0.95 * heel[k] - nu[k])), heel[k] / lang));
+  }
+  return ergst;
+}
+
 /**
  * indices, pos (meters, wereld), attr (nAttr getallen per hoekpunt, de normaal eerst), gewichten (meters per eenheid).
  * fijnsteFout: zoveel meter mag het fijnste niveau al van het origineel afwijken.
  * rand: hoekpunten die moeten blijven staan (1 per hoekpunt), zie maakPerVak.
+ * verlies: zoveel keer telt de fout extra mee als alles wat er te zien was wegvalt. Een spijl van een hek is 15 mm dik. Valt hij weg, dan is
+ * de fout ook 15 mm, op 20 m minder dan een beeldpunt, en toch wordt een hek een kale leuning (25-12-2026).
+ * open: zo zwaar telt een stuk dat uit een los onderdeel wegvalt, als deel van zijn breedte (zie gat).
  * Geeft { indices, blokjes: [{ start, tel, bol, kegel, zelf, ouder }], groepen: [[x, y, z, r, fout]], fijnst }.
  */
-export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, fijnsteFout = 0, rand = null }) {
+export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, fijnsteFout = 0, rand = null, verlies = 0, open = 0 }) {
   const plek = zelfdePlek(pos);
   const vast = new Uint8Array(pos.length / 3);          // plekken van opgegeven blokjes: die rand blijft staan
   if (rand) for (let i = 0; i < rand.length; i++) if (rand[i]) vast[plek[i]] = 1;
   const begin = fijnsteFout > 0 ? fijnsteNiveau(indices, pos, attr, nAttr, gewichten, plek, fijnsteFout, (v) => vast[plek[v]] === 1) : indices;
   const groepen = [[0, 0, 0, 0, 0]];         // groep 0: het fijnste niveau, zonder fout
-  const maakBlokje = (idx, zelf) => ({ idx, zelf, pogingen: 0, ...omhulling(idx, pos) });
+  // heel: het aanzicht van het origineel op de plek van dit blokje
+  const maakBlokje = (idx, zelf, deel = null) => ({ idx, zelf, pogingen: 0, ...omhulling(idx, pos), heel: verlies ? aanzicht(idx, pos).map((x, k) => (deel ? x * deel[k] : x)) : null });
   let wacht = inBlokjes(begin, pos, blok, plek).map((d) => maakBlokje(d, 0));
   const uit = [];
   const eigenaar = new Int32Array(pos.length / 3);
@@ -287,11 +346,18 @@ export function maakNiveaus({ indices, pos, attr, nAttr, gewichten, blok = 128, 
         continue;
       }
       verder = true;
+      let deel = null;
+      if (verlies) {
+        const heel = leden.reduce((s, b) => s.map((x, k) => x + b.heel[k]), new Float64Array(6)), nu = aanzicht(res, pos), k = heel.indexOf(Math.max(...heel));
+        err *= 1 + verlies * Math.max(0, 1 - nu[k] / heel[k] - 0.05);
+        deel = heel.map((x, i) => (nu[i] > 0 ? x / nu[i] : 1));
+      }
+      if (open) err = Math.max(err, open * gat(samen, res, pos, plek));
       const fout = Math.max(err, ...leden.map((b) => groepen[b.zelf][4]));
       const nr = groepen.length;
       groepen.push([...samenBol(leden.flatMap((b) => (b.zelf ? [b.bol, groepen[b.zelf]] : [b.bol]))), fout]);
       for (const b of leden.sort((a, c) => a.zelf - c.zelf)) uit.push({ ...b, ouder: nr });
-      for (const d of inBlokjes(res, pos, blok, plek)) nieuw.push(maakBlokje(d, nr));
+      for (const d of inBlokjes(res, pos, blok, plek)) nieuw.push(maakBlokje(d, nr, deel));
     }
     wacht = nieuw;
     if (!verder && wacht.every((b) => b.pogingen >= POGINGEN - 1)) break;

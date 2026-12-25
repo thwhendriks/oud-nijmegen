@@ -93,11 +93,11 @@ async function vorm(zone) {
     // de blokjes: met niveaus voor de grote groepen met licht per punt, anders alleen in stukken
     let blokjes, groepen = [[0, 0, 0, 0, 0]], lijst = idx, fijnst = idx.length / 3;
     const wijzer = /_wijzer_/.test(naam);
-    if (vc && !wijzer && idx.length / 3 >= (detail.min_driehoeken ?? 2000)) {
+    if (vc && !wijzer && !detail.heel?.includes(info.mat) && idx.length / 3 >= (detail.min_driehoeken ?? 2000)) {
       // een hoekpunt mag weg als het licht er ongeveer hetzelfde is: 4 mm afwijking per stop licht, 1 cm voor alles of niets aan zon
       const attr = new Float32Array(n * 5), stops = licht.groepen[naam].hoog - licht.groepen[naam].laag;
       for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) attr[i * 5 + k] = nor[i * 3 + k]; attr[i * 5 + 3] = ((vc[i] & 511) / 511) * stops; attr[i * 5 + 4] = ((vc[i] >>> 23) & 127) / 127; }
-      const r = maakPerVak({ indices: idx, pos, attr, nAttr: 5, vak: VAK, gewichten: [0.006, 0.006, 0.006, 0.004, 0.01], blok: MAX_DRIE, fijnsteFout: (detail.fijnste_fout_mm ?? 0.4) / 1000 });
+      const r = maakPerVak({ indices: idx, pos, attr, nAttr: 5, vak: VAK, gewichten: [0.006, 0.006, 0.006, 0.004, 0.01], blok: MAX_DRIE, fijnsteFout: (detail.fijnste_fout_mm ?? 0.4) / 1000, verlies: detail.verlies ?? 0, open: detail.open ?? 0 });
       groepen = r.groepen; lijst = r.indices; fijnst = r.fijnst;
       blokjes = r.blokjes.map((b) => ({ hoeken: lijst.subarray(b.start, b.start + b.tel), zelf: b.zelf, ouder: b.ouder }));
       console.log(`  ${naam}: ${idx.length / 3} driehoeken, fijnst ${r.fijnst}, bij 10/30/100 mm ${[0.01, 0.03, 0.1].map((x) => bijFout(r, x)).join('/')}`);

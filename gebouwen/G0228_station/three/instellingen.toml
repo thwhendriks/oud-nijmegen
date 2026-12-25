@@ -104,7 +104,6 @@ hardsteen = [1.6, 1.6]
 ruitjes = [0.763675, 0.763675]   # 4 x 0,135 x wortel 2: het ruitmotief draait 45 graden
 gietijzer = [1.0, 1.0]
 kozijn = [1.0, 1.0]
-deur = [1.0, 1.0]
 luifelhout = [1.0, 1.0]
 luifelrand = [1.0, 1.0]
 
@@ -130,8 +129,10 @@ wandtegel_rand = "steen"
 wandtegel_steen = "steen"
 
 [tegel.zelfde]
-# Dezelfde stof op een andere plek deelt de tegel: de ribben en zuiltjes in de hal zijn van de steen van de gevel.
+# Dezelfde stof op een andere plek deelt de tegel: de ribben en zuiltjes in de hal zijn van de steen van de gevel, en de deuren van het
+# hout van de ingangen en het loket ([kleuren.deur] in gebouw.toml).
 rib = "baksteen"
+deur = "eiken_bureau"
 
 [tegel.losse_stenen]
 # Metselwerk en bestrating legt de kijker steen voor steen: op elke plek een willekeurige steen uit de tegel, zodat
@@ -208,12 +209,63 @@ stoffen_binnen = ["matglas"]
 [volledig.kamers]
 aan = true
 
+[volledig.detail]
+heel = ["roet"]            # de letters op de borden: vereenvoudigd vallen ze uit elkaar
+# Vallen spijlen of takken weg, dan telt de fout zwaarder: zoveel keer erbij als er niets meer te zien is. Bij 8 bleef er op 100 m nog een
+# miljoen driehoeken ijzerwerk staan; dan paste het niet meer en werd al het andere grof, met zwarte gaatjes bij bogen en ramen.
+verlies = 1.5
+open = 0.5                 # valt er een stuk uit een los blok, dan telt dat voor de helft van zijn breedte als fout (zie gat in niveaus.mjs)
+# Door de vleugels en de hoekgebouwen kijk je niet heen: achter elk raam zit een kamer. Wat voor het oog helemaal achter zo'n vlak en voorbij de
+# gevel ligt, tekent de kijker niet. Een vlak staat midden in het gebouw, onder de nok: x van, x tot, y, hoogte, en de halve diepte (m).
+dekkers = [[-57.0, -15.6, 8.4, 10.8, 7.2], [15.6, 53.5, 8.4, 10.8, 7.2]]
+# De hal is een doos van muren met openingen. Wat achter zo'n muur ligt en niet door een raam of een deur te zien is, tekent de kijker ook niet:
+# van buiten het grootste deel van de hal, en in de hal het grootste deel van buiten. De openingen zijn nagemeten in het model (alles wat in het
+# vlak van de muur open is of van glas, per 5 cm) en 10 cm ruimer genomen. as: de muur staat haaks op x, y of z; plek en halve dikte (m); vlak en
+# openingen: [van, tot, van, tot] langs de andere twee assen, in de volgorde x, y, z. binnen: telt alleen voor wie in de hal staat.
+[[volledig.detail.muren]]           # de voorgevel; het hele midden is open naar het portaal
+as = "y"
+plek = 0.35
+half = 0.6
+vlak = [-14.9, 14.9, -3.0, 12.9]
+openingen = [[-14.25, -12.5, 0.5, 6.0], [-11.1, -9.3, 0.5, 6.0], [-7.95, -6.25, 0.5, 6.0], [6.25, 7.95, 0.5, 6.0], [9.3, 11.1, 0.5, 6.0], [12.5, 14.25, 0.5, 6.0], [-14.25, -12.5, 7.6, 11.1], [-11.1, -9.3, 7.6, 11.1], [-7.95, -6.25, 7.6, 11.1], [6.25, 7.95, 7.6, 11.1], [9.3, 11.1, 7.6, 11.1], [12.5, 14.25, 7.6, 11.1], [-5.5, 5.5, -3.0, 13.0]]
+[[volledig.detail.muren]]           # het portaal, met het roosvenster
+as = "y"
+plek = -2.45
+half = 0.6
+vlak = [-5.25, 5.25, -3.0, 14.9]
+openingen = [[-4.3, -2.3, 1.4, 6.0], [-1.1, 1.1, 1.4, 6.0], [2.3, 4.3, 1.4, 6.0], [-4.3, -2.3, 7.6, 12.1], [-1.1, 1.1, 7.6, 14.8], [2.3, 4.3, 7.6, 12.1]]
+[[volledig.detail.muren]]           # de gevel aan het perron
+as = "y"
+plek = 15.2
+half = 0.6
+vlak = [-14.9, 14.9, -3.0, 12.9]
+openingen = [[-14.2, -12.5, 1.4, 5.95], [-11.2, -9.2, 1.4, 5.95], [-8.0, -6.25, 1.4, 5.95], [-4.3, -2.3, 2.4, 5.95], [-1.0, 1.0, 1.4, 5.95], [2.3, 4.3, 2.4, 5.95], [6.25, 8.0, 1.4, 5.95], [9.2, 11.2, 1.4, 5.95], [12.5, 14.2, 1.4, 5.95], [-14.2, -12.5, 8.35, 11.25], [-11.2, -9.2, 8.35, 11.25], [-8.0, -6.25, 8.35, 11.25], [-4.3, -2.3, 8.35, 12.2], [-1.0, 1.0, 8.35, 13.0], [2.3, 4.3, 8.35, 12.2], [6.25, 8.0, 8.35, 11.25], [9.2, 11.2, 8.35, 11.25], [12.5, 14.2, 8.35, 11.25]]
+[[volledig.detail.muren]]
+as = "x"
+plek = -15.0
+half = 0.6
+vlak = [0.4, 15.1, -3.0, 12.9]
+[[volledig.detail.muren]]
+as = "x"
+plek = 15.0
+half = 0.6
+vlak = [0.4, 15.1, -3.0, 12.9]
+[[volledig.detail.muren]]           # het gewelf, met daarboven het dak
+as = "z"
+plek = 14.5
+half = 1.7
+vlak = [-14.9, 14.9, 0.4, 15.1]
+binnen = true
+
 [volledig.perronzijde]
 voluit = ["*"]                      # ook de tunnel: licht heeft die gladde wanden en een grijze vloer, zonder tegels en klinkers
 
 [volledig.omgeving]
 # Onder de perronkap en in de tunnel spiegelt niet de open hemel van het plein, maar wat daar te zien is: x, y, hoogte van het rondom-beeld.
 spiegel_extra_m = { perron = [10.0, 22.0, 2.6], tunnel = [2.0, 36.0, -1.2] }
+# In de ruiten aan het perron zie je de kap en de overkant. Met 512 punten rondom leken ze melkglas.
+spiegel_px = 1024
+spiegel_px_extra = { perron = 2048 }
 
 [volledig.licht]
 lm_px_per_m_vloer_buiten = 3.5      # 1,2 gaf een plek licht per meter: lichte vegen op het perron en in de kap

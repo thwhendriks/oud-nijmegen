@@ -26,7 +26,7 @@ vrij() { df -k /System/Volumes/Data | awk 'END{print int($4/1048576)}'; }
 for p in node basisu swiftc caffeinate; do whence -p $p > /dev/null || stop "$p is niet gevonden"; done
 [ -d "$G/node_modules/meshoptimizer" ] || stop "npm ci in three/gereedschap is nog niet gedaan"
 [ -n "${PY[1]:-}" ] || stop "het Python van Blender is niet gevonden"
-NODIG=4; [ -f "$BAK/bouw.klaar" ] && NODIG=2           # na de bouw vragen het licht en het inpakken samen nog bijna 2 GB
+NODIG=4; [ -f "$UIT/scene.json" ] && NODIG=2           # staat de bouw er al, dan vragen het licht en het inpakken samen nog bijna 2 GB
 [ "$(vrij)" -ge $NODIG ] || eis "nog maar $(vrij) GB vrij, er is $NODIG GB nodig"
 if [ ! -f "$BAK/planten.klaar" ] && pgrep -x Blender > /dev/null; then eis "er draait al een Blender"; fi
 
@@ -60,7 +60,7 @@ achterkant() {   # vlakken die je van achteren ziet krijgen een achterkant; daar
   node "$G/licht_vorm.mjs" && node "$G/achterkanten.mjs" ogen && "$BAK/lichtprog" kanten "$LICHT" "$LICHT/ogen.json" 262144 && node "$G/achterkanten.mjs" maak && node "$G/licht_vorm.mjs"
 }
 licht() { export LICHT_METAL="$G/licht/licht.metal"; "$BAK/lichtprog" dubbel "$LICHT" 1.5 100 && caffeinate -i "$BAK/lichtprog" bak "$LICHT" 1024 6; }
-opslag() { "${PY[1]}" -W ignore "$G/licht_opslag.py" "$LICHT" "$UIT" && rm -f "$LICHT"/licht_*.bin; }
+opslag() { "${PY[1]}" -W ignore "$G/licht_opslag.py" "$LICHT" "$UIT" && rm -f "$LICHT"/licht_*.bin "$LICHT/vorm.bin"; }     # licht_vorm.mjs maakt de vorm in 10 s opnieuw
 delen() { THREE_UIT="$UIT" THREE_SITE="$SITE" THREE_DELEN="$DELEN" caffeinate -i node "$G/delen.mjs" alles; }
 
 zeg "volledig model van versie ${COMMIT[1,8]}, uitvoer in $BAK"
