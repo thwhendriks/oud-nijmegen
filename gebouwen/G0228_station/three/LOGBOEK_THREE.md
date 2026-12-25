@@ -1071,9 +1071,30 @@ Bij 4 Mbit/s begint de film meteen en staat hij niet stil.
 - De controle van HyperFrames: geen fouten, en alle teksten hebben genoeg contrast.
 - Zonder film naast `main` gelegd: op een computer hetzelfde beeld. Op een telefoon was de pagina 439 beeldpunten breed op een scherm van 390, nu
   past ze. De aanwijzing "Tik op de grond om te lopen" stond er achter de schuif van het weer.
-- **Niet op een echte telefoon**, en ook niet in de iPhone-simulator: Xcode staat niet op de Mac.
+- **Op een echte telefoon** bekeek Tim de besloten proefpagina op 25 december; die liep goed. Gemeten is daar niets. In de
+  iPhone-simulator is niet getest: Xcode staat niet op de Mac.
+
+### Online (25 december 2026)
+
+Tim gaf akkoord ("zet maar live") toen de proefpagina op de telefoon goed liep. Daarna is `/proef/` bijgewerkt: commit `66080430`
+op `gh-pages`. Alleen die map is veranderd.
+
+- **Wat er staat:** de kijker van `main` (`659ba0d2`), het model van de herstelde bouw `992e972f` en de film. Dat is dezelfde combinatie als
+  op de proefpagina. De proefkijker met het volledige model zit er niet bij.
+- **Wat er niet meer staat:** met de film is de pagina alleen de kijker. De teksten, de beelden en de datum van de bouw onder de kijker zijn
+  daar nu niet te zien.
+- **Teruggaan:** de vorige versie, van 24 december, is commit `167c3ab1` op `gh-pages`.
+
+Nagekeken op het openbare adres, vanaf de Mac:
+
+| | Telefoonformaat, lichte versie | Computer, volle versie |
+|---|---|---|
+| Eerste bezoek | de hele film, model klaar na 6 s | de hele film, model klaar na 14 s |
+| Fouten bij het laden | 0 | 0 |
+
+Bij een tweede bezoek speelt alleen het slot; het model is er dan na 3 s (telefoonformaat). Achter de i staan de 23 foto's met
+maker, bron en licentie; bij twee is de maker onbekend. De server geeft de video ook in delen, wat Safari nodig heeft. In WebKit loopt de film: 2 van 485 beelden gemist.
 
 ### Nog open
 
-- Of de foto's en de film op de openbare website komen, beslist Tim.
 - De letter van de teksten is Jost. Kiest Tim de eigen letter van het project, dan kan die erin (zie LEESMIJ).
