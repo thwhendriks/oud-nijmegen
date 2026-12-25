@@ -27,7 +27,7 @@ bron = "Toelichting beschermd stadsgezicht (RCE); nl.wikipedia.org"
 betrouwbaarheid = "B"
 
 [ligging]
-referentiepunt = "midden van de voorgevel van de middenbouw, op het maaiveld van het Stationsplein (de oorsprong van het model)"
+referentiepunt = "as van de middenbouw, op het maaiveld van het Stationsplein (de oorsprong van het model). Dit was het vlak van de voorgevel; sinds #195 is de middenbouw minder diep en ligt de voorgevel 0,50 m erachter (y 0,496). De perrongevel is op zijn plaats gebleven"
 rd_x_m = 187116.4
 rd_y_m = 428401.1
 rd_midden_gebouw_x_m = 187109
@@ -88,6 +88,8 @@ naam = "middenbouw"
 omschrijving = "Middenbouw met de vestibule: hoge halvensters boven de luifel, twee steile leien kappen achter elkaar met een zinken zakgoot ertussen."
 x_links_m = -15.3
 x_rechts_m = 15.3
+# De pleingevel. Op de bladen is hier y 0; bij het omrekenen (schaal.toml) blijft de perrongevel op y 15,5 en komt de pleingevel op y 0,5.
+y_voorgevel_m = 0.0
 diepte_m = 15.5
 # De vloer van de hal, met de stoep, de drempels van de pleindeuren en alles wat in de hal op de vloer staat. Dit is het enige getal ervoor.
 # 0,64 m is de keuze van de eigenaar (#206): treden van 0,15-0,16 m op GN11218 en een drempel van ca. 0,04 m boven het perron (F45949, 959-3209).
@@ -7630,9 +7632,9 @@ betrouwbaarheid = "C"
 naam = "GN8177"
 foto = "GN8177"
 beeld_px = [3972, 2688]
-positie_m = [-11.68, -48.16, 1.70]
-kijk_graden = [72.34, 10.34, -0.25]   # richting (90 = recht op de gevel), helling, rol
-brandpunt_mm = 28.66               # bij een beeldbreedte van 36 mm
+positie_m = [-13.06, -48.47, 1.70]
+kijk_graden = [71.17, 9.58, -0.30]   # richting (90 = recht op de gevel), helling, rol
+brandpunt_mm = 29.64               # bij een beeldbreedte van 36 mm
 ijkpunten = [
   [1815, 355, "top.leeuw"], [735, 1140, "midden.goot_links"], [1807, 1130, "klok.midden"],
   [2640, 630, "toren.spits"], [2646, 1012, "toren.goot"], [2640, 420, "toren.top"], [1876, 1597, "luifel.klok"],
@@ -7650,14 +7652,13 @@ ijkpunten = [
 
 [[standpunt]]
 naam = "GN8178"
-opmerking = "Platencamera op het plein, 1940. Met alleen positie, richting en brandpunt blijft een rest van 14 px over (zo'n 0,2 m) die met de hoogte oploopt: op deze foto is de voorgevel ongeveer 5% lager ten opzichte van zijn breedte dan in het model. De ronde klok is op de foto wel rond (hoogte/breedte 1,005), dus het papier is niet gekrompen, en blad 959-3205 heeft dezelfde verhouding als het model. `hoogteschaal` vangt dat verschil hier op; de oorzaak is nog niet gevonden. Daarmee blijft 4 px over (mediaan 2 px, 0,03 m). Hoogten van de kapsalon zijn daarom gemeten tussen de speklagen en de dorpel, niet uit de camera."
+opmerking = "Platencamera op het plein, 1940. Opnieuw geijkt na de hoofdmaten (#195), op 23 punten en zes speklagen: gemiddeld 4,2 px, grootste afwijking 0,13 m (vast=z,schuif_x). Tot #195 was hier een hoogteschaal van 0,949 nodig, omdat de gevel in het model te hoog was; die is vervallen. De foto is ook gebruikt bij de keuze van de gevelhoogte (beslispunt 0.1.9), dus de goede passing is geen onafhankelijk bewijs. De hoogten van de speklagen staan boven peil (trottoir + 0,55 m); tot #195 stonden ze er boven het trottoir."
 foto = "GN8178"
 beeld_px = [3993, 2671]
-positie_m = [-6.94, -55.96, 1.69]
-kijk_graden = [78.11, 4.93, 1.71]
-brandpunt_mm = 34.14
-verschuiving = [0.0, 0.041]
-hoogteschaal = 0.949
+positie_m = [-6.71, -55.32, 1.69]
+kijk_graden = [78.34, 6.14, 1.73]
+brandpunt_mm = 33.93
+verschuiving = [0.0, 0.015]
 ijkpunten = [
   [851, 1212, "penant2.l"], [884, 1213, "penant2.r"], [1080, 1224, "penant3.l"], [1112, 1226, "penant3.r"],
   [1334, 1147, "risaliet.penant1.links2b"], [1382, 1149, "risaliet.penant1.links2a"], [1328, 1269, "risaliet.penant1.links1b"], [1376, 1272, "risaliet.penant1.links1a"],
@@ -7668,21 +7669,21 @@ ijkpunten = [
 ]
 # bovenkanten van de speklagen op het veld tussen as 8 en 9
 ijklijnen = [
-  [395, 1725, -17.95, 1.57, 2.13, "speklaag 2.13"],
-  [400, 1664, -17.95, 1.57, 2.95, "speklaag 2.95"],
-  [404, 1610, -17.95, 1.57, 3.79, "speklaag 3.79"],
-  [410, 1546, -17.95, 1.57, 4.7, "speklaag 4.70"],
-  [415, 1488, -17.95, 1.57, 5.61, "speklaag 5.61"],
-  [420, 1424, -17.95, 1.57, 6.66, "speklaag 6.66"],
+  [395, 1725, -17.95, 2.02, 2.59, "speklaag 2.13"],
+  [400, 1664, -17.95, 2.02, 3.38, "speklaag 2.95"],
+  [404, 1610, -17.95, 2.02, 4.18, "speklaag 3.79"],
+  [410, 1546, -17.95, 2.02, 5.05, "speklaag 4.70"],
+  [415, 1488, -17.95, 2.02, 5.92, "speklaag 5.61"],
+  [420, 1424, -17.95, 2.02, 6.93, "speklaag 6.66"],
 ]
 
 [[standpunt]]
 naam = "F33007"
 foto = "F33007"
 beeld_px = [1881, 1315]
-positie_m = [26.74, -73.31, 1.70]
-kijk_graden = [114.25, 4.64, 0.00]
-brandpunt_mm = 36.19
+positie_m = [37.84, -83.52, 1.70]
+kijk_graden = [117.81, 3.67, 0.00]
+brandpunt_mm = 43.89
 ijkpunten = [
   [1046, 202, "top.leeuw"], [1046, 300, "top.punt"], [1471, 200, "toren.spits"], [1471, 105, "toren.top"],
   [1476, 385, "toren.goot"], [1478, 490, "toren.kraag"], [765, 560, "midden.goot_links"],
@@ -7697,8 +7698,8 @@ naam = "GN44447"
 opmerking = "Bijna recht van voren: afstand en brandpunt zijn dan niet los van elkaar te bepalen. Het brandpunt is daarom vastgezet op 40 mm (aanname); alleen plaats en richting zijn gezocht. De pinakel van het topgeveltje op de rechtervleugel (pixel 4996, 1216) is als ijkpunt vervallen: op deze oudere foto zit hij 1,0 m hoger dan in het model en past hij bij de 14,3 m van de tekening; op GN8177 en F33007 (jaren dertig) is hij 13,7 m. Het model volgt het peiljaar."
 foto = "GN44447"
 beeld_px = [5376, 3913]
-positie_m = [-19.14, -76.49, 1.70]
-kijk_graden = [78.74, 1.75, 0.00]
+positie_m = [-19.21, -74.62, 1.70]
+kijk_graden = [78.86, 1.57, -1.42]
 brandpunt_mm = 40.00
 ijkpunten = [
   [3041, 228, "top.leeuw"], [3041, 504, "top.punt"], [4106, 470, "toren.spits"], [4099, 202, "toren.top"],
@@ -7711,20 +7712,20 @@ naam = "F65727"
 opmerking = "Het hoofdgebouw kort voor of na de oplevering, van dichtbij en zonder roet (RAN F65727; het archief dateert op 1892, maar het gebouw is af: 1893-1894). Scherpste bron voor de topgevel en het beeldhouwwerk; een steenlaag is te tellen. Technische camera met verschoven lens, vandaar de verschuiving. Opgelost op 20 hoeken van de penanten (gemiddeld 1,8 pixel, ongeveer 3 cm op de gevel) en zes symmetrische paren van de topgevel. Voor luifel, plein en kleur geldt deze foto niet: die zijn van voor het peiljaar."
 foto = "F65727"
 beeld_px = [2640, 3252]
-positie_m = [18.65, -45.99, 1.71]
-kijk_graden = [111.34, 5.45, -0.10]
-brandpunt_mm = 53.51
-verschuiving = [0.0477, 0.2397]
+positie_m = [17.74, -42.24, 1.71]
+kijk_graden = [109.50, 1.71, -0.27]
+brandpunt_mm = 49.56
+verschuiving = [-0.0076, 0.3268]
 
 [[standpunt]]
 naam = "GN11218"
-opmerking = "De trap voor de twee linker zij-ingangen, van dichtbij (RAN GN11218, 1935). Enige foto met de deuren open: beste bron voor de bladen, de stenen omlijsting, de borden GEEN TOEGANG en het glas in lood onder de luifel. Opgelost op 33 punten van de lichten, de penanten, de latei en de trap: middelste afwijking 1,7 pixel, 20 punten binnen 5 pixel, uitschieters tot 61 pixel (dorpelrand, derde speklaag, treden). Goed voor de deuren, niet voor de hoogte van de trap: die zat als vier gelijke treden in de ijking. De camera hangt iets scheef."
+opmerking = "De trap voor de twee linker zij-ingangen, van dichtbij (RAN GN11218, 1935). Enige foto met de deuren open: beste bron voor de bladen, de stenen omlijsting, de borden GEEN TOEGANG en het glas in lood onder de luifel. Opnieuw geijkt na de hoofdmaten (#195) op de randen van drie penanten, met de hoogte van de camera uit vier speklagen (x 0,958). Alleen bedoeld om het model naast de foto te leggen: de foto legt de hoogten niet vast (uitkomst onbeslist, zie 0.1.9)."
 foto = "GN11218"
 beeld_px = [5317, 4041]
-positie_m = [-13.077, -9.655, 1.589]
-kijk_graden = [79.31, 3.229, 2.272]
-brandpunt_mm = 45.83
-verschuiving = [0.0106, -0.0068]
+positie_m = [-12.986, -8.832, 1.213]
+kijk_graden = [80.57, 5.90, 1.77]
+brandpunt_mm = 44.60
+verschuiving = [0.0311, -0.0274]
 
 [[standpunt]]
 naam = "HUA154648"

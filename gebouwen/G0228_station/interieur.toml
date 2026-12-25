@@ -245,7 +245,7 @@ hoge_banden_m = [[7.02, 7.21], [7.95, 8.155], [8.85, 9.04], [9.68, 9.87], [10.52
 kroonband_m = [0.55, 0.76]
 # klok en middenvenster: halve breedte tussen de punten, de nis (ruimte naast het glas, diepte), glas, stijl, geboorte en kruin van de lichten;
 # het driehoekje glas: buitenkant, onderkant en bovenkant, en de punt; lengte van de blokken in de boog
-klok = { half_m = 0.977, rand_m = [[0.24, 0], [0.156, 0.085], [0.156, 0.14]], glas_m = 0.22, stijl_m = 0.235, koppen_m = [11.30, 11.47], driehoek_m = [[0.985, 11.69, 11.92], [0.86, 11.80]], blok_m = 0.30 }
+klok = { half_m = 0.977, rand_m = [[0.24, 0], [0.156, 0.085], [0.156, 0.14]], glas_m = 0.26, stijl_m = 0.235, koppen_m = [11.30, 11.47], driehoek_m = [[0.985, 11.69, 11.92], [0.86, 11.80]], blok_m = 0.30 }
 
 [wandpijlers.perron]
 vlak_m = -0.05
@@ -764,7 +764,7 @@ asafstand_m = 3.39
 middenfront_m = 1.92
 uitbouw_m = 0.76
 # plaats van het zijfront, van de hallijn van [hal].wand_m (y 0,64) naar het plein: y 0,18, waar het op F33161, F65731 en F65729 past.
-# Los van de voorgevel. 959-3210 tekent het 0,14 m verder de hal in, 2,54 m voor de binnenkant van de voorwand (dossier B1.8).
+# Dit zijn bladmaten: bij het bouwen gaat het portaal met de hal mee naar y 0,61 (schaal.toml, #195). 959-3210 tekent het 0,14 m verder de hal in, 2,54 m voor de binnenkant van de voorwand (dossier B1.8).
 zijschot_m = 0.46
 # stijlen: breedte en dikte; daarna het hart, gemeten vanaf de middenas
 stijl_m = [0.125, 0.18]

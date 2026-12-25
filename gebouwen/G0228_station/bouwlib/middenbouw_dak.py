@@ -34,14 +34,14 @@ def _normaal(a, b, c, omhoog=True):
 
 
 class Dak:
-    """De dakvlakken als functie van de hoogte h boven de goot."""
+    """De dakvlakken als functie van de hoogte h boven de goot. y telt hier vanaf de voorgevel; p() en hoogte() werken met de y van het model."""
 
     def __init__(self, m, r):
         if m.get("dak_zoals_gebouwd"):
             m = m | {k: m[k] | v if isinstance(v, dict) else v for k, v in m["dak_gebouwd"].items()}
         self.m, self.r = m, r
         self.g, self.n = m["hoogte_goot_m"], m["hoogte_nok_m"] - m["hoogte_goot_m"]
-        self.dp = m["diepte_m"]
+        self.dp, self.y0 = m["diepte_m"], m["y_voorgevel_m"]
         self.xm = (r["x_links_m"] + r["x_rechts_m"]) / 2
         self.half = (m["x_rechts_m"] - m["x_links_m"]) / 2
         self.nok = m["kapnok_y_m"]
@@ -98,6 +98,8 @@ class Dak:
 
     def hoogte(self, x, y):
         """Hoogte van het hoofddak boven (x, y), zonder dwarsdak."""
+        y -= self.y0
+
         def h_van(rijen, d):
             if d <= rijen[0][1]:
                 return 0.0
@@ -111,7 +113,7 @@ class Dak:
 
     def p(self, s, a, y, h):
         """Punt op afstand a van de as aan kant s (-1 links, 1 rechts)."""
-        return Vector((self.xm + s * a, y, self.g + h))
+        return Vector((self.xm + s * a, self.y0 + y, self.g + h))
 
 
 def _dakvlak(B, mat, pts, buiten=None):
@@ -310,7 +312,7 @@ def stenen_dakkapel(B, dak, y, s):
         return
     a = dak.m["stenen_dakkapel"]
     g = dak.g + a["ophoging_m"]
-    st = Stelsel((dak.xm + s * a["voorvlak_x_m"], y, 0), (s, 0, 0))
+    st = Stelsel((dak.xm + s * a["voorvlak_x_m"], dak.y0 + y, 0), (s, 0, 0))
     dik = a["dikte_m"]
     onder, lijf, boven = (q / 2 for q in (a["onderstuk_m"], a["lijf_m"], a["bovenstuk_m"]))
     hk0, hk1 = a["kraag_m"]
@@ -419,7 +421,7 @@ def hoofddak(B, dak):
     (_, tv), (_, ta) = dak.steil()
     for xs, y, n, t in ((m["dakkapellen_x_m"], dak.voor(h), (0, -1, 0), tv), (m["dakkapellen_achter_x_m"], dak.achter(h), (0, 1, 0), ta)):
         for x in xs:
-            dakkapelletje(B, (x, y, dak.g + h), n, t, a, vormen)
+            dakkapelletje(B, (x, dak.y0 + y, dak.g + h), n, t, a, vormen)
     for y in m["zijdakkapellen_y_m"]:
         for s in (-1, 1):
             stenen_dakkapel(B, dak, y, s)
