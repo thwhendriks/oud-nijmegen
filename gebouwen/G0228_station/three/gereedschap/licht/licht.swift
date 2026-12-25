@@ -17,6 +17,7 @@ struct Groep {
   var door: (Float, Float, Float) = (1, 1, 1), strooi: Float = 0
   var gloed: (Float, Float, Float) = (0, 0, 0), eerste: UInt32 = 0
   var cel: UInt32 = 0, px: UInt32 = 0, punt0: UInt32 = 0, vlag: UInt32 = 0
+  var glans: (Float, Float, Float) = (0, 0, 0), ruw: Float = 1
 }
 struct Regel {
   var zon: (Float, Float, Float) = (0, 1, 0), zonHoek: Float = 0
@@ -29,7 +30,7 @@ struct Punt { var drie: UInt32, u: Float, v: Float }
 struct Lamp { var p: (Float, Float, Float), r: Float, gloed: (Float, Float, Float), rest: Float = 0 }
 struct Som { var hemel: (Float, Float, Float), n: Float, zon: (Float, Float, Float), weg: Float, h2: Float, z2: Float }
 struct Veeg { var hemel: (Float, Float, Float) = (0, 0, 0), vh: Float = -1, zon: (Float, Float, Float) = (0, 0, 0), vz: Float = 0 }
-struct Info { let naam, zone, mat, soort: String; let px, nv, ni: Int; let pos, nor, uv, idx, kl: Int; let kleur, gloed: [Float] }
+struct Info { let naam, zone, mat, soort: String; let px, nv, ni: Int; let pos, nor, uv, idx, kl: Int; let kleur, echt, glans, gloed: [Float]; let ruw: Float }
 
 func stop(_ s: String) -> Never { FileHandle.standardError.write((s + "\n").data(using: .utf8)!); exit(1) }
 func drie(_ a: [Float]) -> (Float, Float, Float) { (a[0], a[1], a[2]) }
@@ -40,7 +41,7 @@ func meld(_ s: String) { print(String(format: "%6.1f s  ", Date().timeIntervalSi
 // Het tweede getal is het deel dat verstrooid wordt en dus geen rechte zonnestraal meer is.
 let GLAS: [String: ([Float], Float)] = [
   "glas": ([0.84, 0.86, 0.86], 0), "glas_lood": ([0.73, 0.76, 0.71], 0), "uurglas": ([0.84, 0.86, 0.82], 0), "matglas": ([0.55, 0.55, 0.45], 0),
-  "portaalglas": ([0.8, 0.82, 0.8], 0), "glas_loket": ([0.84, 0.86, 0.86], 0), "ruit": ([0.8, 0.82, 0.8], 0), "kapglas": ([0.52, 0.57, 0.55], 0.46)]
+  "portaalglas": ([0.8, 0.82, 0.8], 0), "glas_loket": ([0.84, 0.86, 0.86], 0), "ruit": ([0.8, 0.82, 0.8], 0), "kapglas": ([0.644, 0.68, 0.668], 0.38)]
 let BLAD: Set<String> = ["loof", "heester", "naaldgroen", "noord_loof", "noord_naald"]
 // Wat licht van de achterkant doorlaat: het deel daarvan, in achtsten. Een blad kaatst iets meer terug dan het doorlaat; dunne tule laat
 // ongeveer de helft door.
@@ -66,7 +67,7 @@ final class Model {
     let j = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: map + "/vorm.json"))) as! [String: Any]
     let lijst = (j["groepen"] as! [[String: Any]]).map { d -> Info in
       let g = { (k: String) in (d[k] as! NSNumber).intValue }, f = { (k: String) in (d[k] as! [NSNumber]).map { $0.floatValue } }
-      return Info(naam: d["naam"] as! String, zone: d["zone"] as! String, mat: d["mat"] as! String, soort: d["soort"] as! String, px: g("px"), nv: g("nv"), ni: g("ni"), pos: g("pos"), nor: g("nor"), uv: g("uv"), idx: g("idx"), kl: g("kl"), kleur: f("kleur"), gloed: f("gloed"))
+      return Info(naam: d["naam"] as! String, zone: d["zone"] as! String, mat: d["mat"] as! String, soort: d["soort"] as! String, px: g("px"), nv: g("nv"), ni: g("ni"), pos: g("pos"), nor: g("nor"), uv: g("uv"), idx: g("idx"), kl: g("kl"), kleur: f("kleur"), echt: f("echt"), glans: f("glans"), gloed: f("gloed"), ruw: (d["ruw"] as! NSNumber).floatValue)
     }
     info = lijst.filter { $0.soort != "glas" } + lijst.filter { $0.soort == "glas" }
     vast = lijst.filter { $0.soort != "glas" }.count
@@ -82,7 +83,7 @@ final class Model {
         let i = (ruw.baseAddress! + g.idx).assumingMemoryBound(to: UInt32.self)
         for q in 0..<g.ni { I[d0 * 3 + q] = i[q] + UInt32(v0) }
         for q in 0..<g.ni / 3 { DG[d0 + q] = UInt32(k) }
-        var q = Groep(); q.kleur = drie(g.kleur); q.gloed = drie(g.gloed); q.eerste = UInt32(d0); q.punt0 = UInt32(v0); q.cel = UInt32(nCel)
+        var q = Groep(); q.kleur = drie(g.echt); q.glans = drie(g.glans); q.ruw = g.ruw; q.gloed = drie(g.gloed); q.eerste = UInt32(d0); q.punt0 = UInt32(v0); q.cel = UInt32(nCel)
         q.soort = g.soort == "lm" ? 1 : g.soort == "glas" ? 2 : 0; q.px = UInt32(g.px); q.vlag = BLAD.contains(g.mat) ? 1 : 0
         if let x = GLAS[g.mat], q.soort == 2 { q.door = drie(x.0); q.strooi = x.1 } else if q.soort == 2 { meld("onbekend glas \(g.mat)") }
         if q.soort != 2 { q.strooi = DOOR[g.mat] ?? 0 }
@@ -340,7 +341,7 @@ func lampen(_ m: Model) -> [Lamp] {
       let p = m.punt(Int(m.G[k].punt0) + i)
       if let j = doos.firstIndex(where: { simd_distance(($0.0 + $0.1) / 2, p) < 1 }) { doos[j] = (simd_min(doos[j].0, p), simd_max(doos[j].1, p)) } else { doos.append((p, p)) }
     }
-    let bol = doos.allSatisfy { let d = $0.1 - $0.0; return d.max() < 1 && d.min() > 0.6 * d.max() }
+    let bol = g.nv >= 48 * doos.count && doos.allSatisfy { let d = $0.1 - $0.0; return d.max() < 1 && d.min() > 0.6 * d.max() }
     meld("\(g.naam) geeft licht: " + (bol ? "\(doos.count) lampbollen, elk met een eigen straal" : "geen bol, telt mee als een straal het raakt"))
     if !bol { continue }
     for d in doos { let c = (d.0 + d.1) / 2, r = (d.1 - d.0).max() / 2; uit.append(Lamp(p: (c.x, c.y, c.z), r: r, gloed: drie(g.gloed))) }
@@ -377,6 +378,14 @@ func bak(_ m: Model, hoogst: Int, rondes: Int, alleen: String?) {
       m.draai(p, min(ruim, nC - van), r, [(6, bC), (7, bQ), (8, L), (9, S), (13, D), (14, bK)])
     }
     meld("ronde \(ronde + 1): 16 stralen per plek; videokaart \(Int(m.gpu)) s")
+  }
+  // Een plek die feller is dan de zon zelf op een wit vlak kan niet: dat is een rekenfout, en die verlicht de hele omgeving.
+  let licht = L.contents().assumingMemoryBound(to: Float16.self), felst: Float16 = 60
+  for k in 0..<m.vast {
+    let n = m.info[k].soort == "lm" ? m.info[k].px * m.info[k].px : m.info[k].nv, c = Int(m.G[k].cel)
+    var fout = 0
+    for i in c..<(c + n) where licht[i * 8 + 3] > 0 { for j in 0..<3 where !(licht[i * 8 + j] < felst) { fout += 1; break } }
+    if fout > 0 { meld("LET OP: \(m.info[k].naam) heeft \(fout) plekken die onmogelijk fel zijn") }
   }
   // De laatste ronde, per groep weggeschreven. Een blok krijgt stralen tot de ruis klein genoeg is: in het daglicht is dat gauw, in de
   // hal en de tunnel duurt het langer.

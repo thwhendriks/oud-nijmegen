@@ -10,6 +10,7 @@ struct Groep {
                                           // het licht dat van de achterkant komt, in achtsten
   packed_float3 gloed; uint eerste;       // eerste: plek van de eerste driehoek
   uint cel, px, punt0, vlag;              // cel: eerste cel van het licht; vlag 1: van twee kanten te zien (blad)
+  packed_float3 glans; float ruw;         // wat het vlak recht van voren spiegelt, en de ruwheid
 };
 struct Cel { uint eerste; uint aantal; uint nummer; };          // welke monsterpunten, en in welke cel het licht komt
 struct Punt { uint drie; float u, v; };                         // driehoek en plek daarin
@@ -53,7 +54,7 @@ static float3 bol(float3 n, float2 r) {                          // cosinus-verd
 struct Wereld {
   Boom dicht, glas;
   device const Groep *G; device const packed_float3 *P; device const packed_float3 *N; device const float2 *U; device const uint *I;
-  device const Licht *L; texture2d<float> hemel; constant Regel &R;
+  device const Licht *L; device const packed_half3 *D; texture2d<float> hemel; constant Regel &R;
 };
 
 static float3 lucht(thread const Wereld &w, float3 d) {
@@ -101,10 +102,9 @@ static Raak raak(thread const Wereld &w, float3 o, float3 d, uint g, uint prim, 
 }
 
 // Het licht dat al bekend is op de geraakte plek. Eén van de vier texels of drie hoekpunten, met de kans die bij de plek hoort.
-static bool bekend(thread const Wereld &w, thread const Raak &r, float2 q, thread float3 &h, thread float3 &z) {
+static bool bekend(thread const Wereld &w, thread const Raak &r, float2 q, thread float3 &h, thread float3 &z, thread uint &c) {
   device const Groep &g = w.G[r.g];
   uint3 i = uint3(w.I[r.drie * 3], w.I[r.drie * 3 + 1], w.I[r.drie * 3 + 2]);
-  uint c;
   if (g.soort == 1) {
     float2 uv = w.U[i.x] * (1 - r.uv.x - r.uv.y) + w.U[i.y] * r.uv.x + w.U[i.z] * r.uv.y;
     int2 x = clamp(int2(floor(uv * g.px - 0.5 + q)), int2(0), int2(g.px - 1));
@@ -119,7 +119,9 @@ static bool bekend(thread const Wereld &w, thread const Raak &r, float2 q, threa
   return true;
 }
 
-// Een monsterpunt van een cel: ergens binnen de texel, of dicht bij het hoekpunt op een van zijn driehoeken.
+// Een monsterpunt van een cel: ergens binnen de texel, of op een van de driehoeken rond het hoekpunt. De kijker vult het licht tussen de
+// hoekpunten in. Daarom telt elke plek mee met het gewicht dat het hoekpunt daar heeft: bij het punt zelf helemaal, aan de overkant niet.
+// Alleen vlak bij het punt kijken gaat fout als daar een spant zit of een hoek: dan wordt de hele plaat ertussen te donker.
 struct Plek { float3 p, vlak, n; };
 static Plek plek(device const Groep *G, device const packed_float3 *P, device const packed_float3 *N, device const float2 *U, device const uint *I, device const uint *DG, Punt q, float2 j) {
   uint3 i = uint3(I[q.drie * 3], I[q.drie * 3 + 1], I[q.drie * 3 + 2]);
@@ -134,21 +136,36 @@ static Plek plek(device const Groep *G, device const packed_float3 *P, device co
       if (m.x >= 0 && m.y >= 0 && m.x + m.y <= 1) uv = m;
     }
     nm = float3(N[i.x]) * (1 - uv.x - uv.y) + float3(N[i.y]) * uv.x + float3(N[i.z]) * uv.y;
-  } else {                                                       // vanaf het hoekpunt naar binnen, hoogstens een kwart meter
+  } else {                                                       // vanaf het hoekpunt (l = 1) naar de overkant (l = 0), met kans l (1 - l)
     float3 w = float3(1 - uv.x - uv.y, uv.x, uv.y);
     nm = float3(N[w.x > 0.5 ? i.x : w.y > 0.5 ? i.y : i.z]);
     float2 over = w.x > 0.5 ? float2(j.y, 1 - j.y) : w.y > 0.5 ? float2(0, 1 - j.y) : float2(j.y, 0);
-    float3 hoek = pa * w.x + pb * w.y + pc * w.z, ver = pa * (1 - over.x - over.y) + pb * over.x + pc * over.y;
-    uv = mix(uv, over, min(0.45, 0.25 / (distance(hoek, ver) + 1e-6)) * (0.06 + 0.94 * j.x));
+    uv = mix(over, uv, clamp(0.5 - sin(asin(clamp(1 - 2 * j.x, -1.0, 1.0)) / 3), 0.004, 0.996));
   }
   Plek r;
-  r.p = pa * (1 - uv.x - uv.y) + pb * uv.x + pc * uv.y; r.vlak = normalize(cross(pb - pa, pc - pa));
-  float3 m = float3(N[i.x]) + float3(N[i.y]) + float3(N[i.z]);
+  float3 m = float3(N[i.x]) + float3(N[i.y]) + float3(N[i.z]), k = cross(pb - pa, pc - pa); float groot = length(k);
+  // Een driehoek zonder oppervlak heeft zelf geen richting: dan telt die van zijn hoekpunten. Zonder deze regel komt er "geen getal" uit,
+  // en dat wordt een plek die duizenden keren te fel is en zijn omgeving verlicht.
+  r.p = pa * (1 - uv.x - uv.y) + pb * uv.x + pc * uv.y; r.vlak = groot > 1e-12 ? k / groot : length_squared(m) > 1e-6 ? normalize(m) : float3(0, 1, 0);
   if (dot(m, r.vlak) < 0) r.vlak = -r.vlak;
   nm = length_squared(nm) > 1e-6 ? normalize(nm) : r.vlak;
-  if (dot(nm, r.vlak) < 0.2) nm = normalize(nm + r.vlak);
+  if (dot(nm, r.vlak) < 0.2) { nm += r.vlak; nm = length_squared(nm) > 1e-4 ? normalize(nm) : r.vlak; }
   r.n = nm;
   return r;
+}
+
+// Welk monsterpunt van een cel nu aan de beurt is. Rond een hoekpunt telt een grote driehoek zwaarder dan een kleine.
+static uint kiesPunt(device const Groep *G, device const packed_float3 *P, device const uint *I, device const uint *DG, device const Punt *Q, Cel c, float r) {
+  uint n = min(c.aantal, 8u);
+  if (n < 2 || G[DG[Q[c.eerste].drie]].soort == 1) return c.eerste + min(c.aantal - 1, uint(r * c.aantal));
+  float O[8], som = 0;
+  for (uint k = 0; k < n; k++) {
+    uint d = Q[c.eerste + k].drie * 3; float3 a = P[I[d]];
+    som += O[k] = length(cross(float3(P[I[d + 1]]) - a, float3(P[I[d + 2]]) - a));
+  }
+  r *= som;
+  for (uint k = 0; k < n; k++) { r -= O[k]; if (r <= 0) return c.eerste + k; }
+  return c.eerste + n - 1;
 }
 
 // Het licht dat recht van de lampbollen komt: naar elke bol één straal, ergens binnen de rand.
@@ -156,11 +173,11 @@ static float3 vanLampen(thread const Wereld &w, device const Lamp *K, uint aanta
   intersector<triangle_data> z; z.assume_geometry_type(geometry_type::triangle); z.accept_any_intersection(true);
   float3 E = 0;
   for (uint i = 0; i < aantal; i++) {
-    float3 naar = float3(K[i].p) - p, L = float3(K[i].gloed); float d2 = length_squared(naar), r2 = K[i].r * K[i].r, s2 = min(r2 / d2, 0.98);
+    float3 naar = float3(K[i].p) - p, L = float3(K[i].gloed); float d2 = length_squared(naar), r2 = K[i].r * K[i].r, s2 = min(r2 / max(d2, 1e-6), 0.98);
     if (max3(L.x, L.y, L.z) * s2 < 5e-5) continue;               // zo ver weg telt hij niet meer mee
     float2 q = los(toeval); float smal = sqrt(1 - s2), c = mix(smal, 1.0, q.x), s = sqrt(max(0.0, 1 - c * c)), h = TWEEPI * q.y;
-    float3 t, b; assen(naar / sqrt(d2), t, b);
-    float3 d = normalize(naar / sqrt(d2) * c + (t * cos(h) + b * sin(h)) * s);
+    float3 as = naar / sqrt(max(d2, 1e-6)), t, b; assen(as, t, b);
+    float3 d = normalize(as * c + (t * cos(h) + b * sin(h)) * s);
     float co = dot(n, d); if (co <= 0) continue;
     float langs = dot(naar, d), ver = langs - sqrt(max(0.0, langs * langs - d2 + r2)) - 0.03;       // tot net voor het glas en het net eromheen
     if (ver > 0.002 && z.intersect(ray(p, d, 0.001, ver), w.dicht).type != intersection_type::none) continue;
@@ -169,22 +186,78 @@ static float3 vanLampen(thread const Wereld &w, device const Lamp *K, uint aanta
   return E;
 }
 
-// Volgt een straal: uit de lucht komt hemellicht, van een vlak het licht dat daar al bekend is. Alleen van een achterkant is
-// niets bekend; dan gaat de straal van daar verder.
+// Welk deel een vlak spiegelt als je er onder deze hoek op kijkt (benadering van Karis, 2014).
+static float3 spiegelt(float3 f0, float ruw, float mu) {
+  float4 r = ruw * float4(-1.0, -0.0275, -0.572, 0.022) + float4(1.0, 0.0425, 1.04, -0.04);
+  float a = min(r.x * r.x, exp2(-9.28 * mu)) * r.x + r.y;
+  return f0 * (r.z - 1.04 * a) + min(1.0, 25.0 * f0.y) * (r.w + 1.04 * a);
+}
+// Een richting waarin een ruw vlak de blik v terugkaatst (GGX; Dupuy en Benyoub 2023).
+static float3 kaats(float3 v, float3 n, float a, float2 r) {
+  float3 t, b; assen(n, t, b);
+  float3 w = float3(dot(v, t), dot(v, b), dot(v, n)), s = normalize(float3(w.xy * a, w.z));
+  float h = TWEEPI * r.x, z = (1 - r.y) * (1 + s.z) - s.z, q = sqrt(max(0.0, 1 - z * z));
+  float3 m = float3(q * cos(h), q * sin(h), z) + s; m = normalize(float3(m.xy * a, m.z));
+  float3 d = 2 * dot(w, m) * m - w;
+  return t * d.x + b * d.y + n * d.z;
+}
+// De weerschijn van de zon zelf op een ruw vlak: deel per steradiaal, naar v.
+static float zonGlans(float f0, float ruw, float3 n, float3 v, float3 l) {
+  float nl = dot(n, l), nv = dot(n, v); if (nl < 0.02 || nv < 0.02) return 0;
+  float3 h = normalize(l + v); float nh = saturate(dot(n, h)), a = max(ruw, 0.3), a2 = a * a * a * a, q = nh * nh * (a2 - 1) + 1;
+  return (f0 + (1 - f0) * pow(1 - saturate(dot(v, h)), 5.0) * min(1.0, 25 * f0)) * a2 / (3.14159265359 * q * q) * 0.5 / (nl * sqrt(a2 + (1 - a2) * nv * nv) + nv * sqrt(a2 + (1 - a2) * nl * nl));
+}
+
+// Glas onderweg, tot de eerste dichte treffer. Matglas (de strook tussen de perronkappen) licht zelf op: een deel van de stralen gaat daar niet
+// rechtdoor maar begint opnieuw, aan de andere kant van de ruit en alle kanten op, en daar telt ook de zon die op het glas schijnt.
+static bool langsGlas(thread const Wereld &w, thread float3 &o, thread float3 &d, float ver, thread uint &toeval, thread float3 &kracht, thread float3 &Z) {
+  float van = 0.001;
+  intersector<triangle_data> z; z.assume_geometry_type(geometry_type::triangle);
+  for (int k = 0; k < 6 && van < ver; k++) {
+    auto x = z.intersect(ray(o, d, van, ver), w.glas);
+    if (x.type == intersection_type::none) break;
+    uint nr = w.R.vast + x.geometry_id; device const Groep &g = w.G[nr];
+    kracht *= float3(g.door);
+    if (g.strooi > 0 && los(toeval).x < g.strooi) {
+      Raak r = raak(w, o, d, nr, x.primitive_id, x.triangle_barycentric_coord, x.distance);
+      float3 n = r.voor ? -r.n : r.n;
+      o = r.p + n * 0.006; Z += kracht * zonOp(w, o, n, los(toeval)) / 3.14159265359; d = bol(n, los(toeval));
+      return true;
+    }
+    van = x.distance + 0.004;                                    // een ruit heeft soms een voor- en een achterkant: tel hem één keer
+  }
+  return false;
+}
+
+// Volgt een straal: uit de lucht komt hemellicht, van een vlak het licht dat daar al bekend is. Van een achterkant is niets bekend; dan gaat de
+// straal van daar verder. Dat doet ook het deel dat een vlak spiegelt: zo komt het licht van buiten via de perronvloer onder de kap.
 static bool volg(thread const Wereld &w, float3 o, float3 d, thread uint &toeval, thread float3 &H, thread float3 &Z) {
   intersector<triangle_data> zoek; zoek.assume_geometry_type(geometry_type::triangle);
   float3 kracht = 1.0; bool achter = false;
-  for (int stap = 0; stap < 4; stap++) {
+  for (int stap = 0; stap < 5; stap++) {
     auto x = zoek.intersect(ray(o, d, 0.0005, 1000.0), w.dicht);
     bool mis = x.type == intersection_type::none;
-    kracht *= doorGlas(w, o, d, mis ? 1000.0 : x.distance, false);
+    if (langsGlas(w, o, d, mis ? 1000.0 : x.distance, toeval, kracht, Z)) continue;
     if (mis) { H += kracht * lucht(w, d); return achter; }
     Raak r = raak(w, o, d, x.geometry_id, x.primitive_id, x.triangle_barycentric_coord, x.distance);
     device const Groep &g = w.G[r.g];
     H += kracht * float3(g.gloed);
+    float3 h, z; uint c;
+    if (r.voor || (g.vlag & 1)) {
+      if (!bekend(w, r, los(toeval), h, z, c)) return achter;
+      if (!(g.vlag & 1)) {
+        float3 f = spiegelt(float3(g.glans), g.ruw, -dot(r.n, d)); float deel = f.y;
+        Z += kracht * float3(half3(w.D[c])) * zonGlans(g.glans.y, g.ruw, r.n, -d, float3(w.R.zon));
+        if (los(toeval).x < deel) {
+          kracht *= f / deel; d = kaats(-d, r.n, g.ruw * g.ruw, los(toeval)); o = r.p + r.n * 0.002;
+          if (dot(d, r.n) <= 0) return achter;
+          continue;
+        }
+      }
+      kracht *= float3(g.kleur); H += kracht * h / 3.14159265359; Z += kracht * z / 3.14159265359;
+      return achter;
+    }
     kracht *= float3(g.kleur);
-    float3 h, z;
-    if (r.voor || (g.vlag & 1)) { if (bekend(w, r, los(toeval), h, z)) { H += kracht * h / 3.14159265359; Z += kracht * z / 3.14159265359; } return achter; }
     if (stap == 0) achter = true;
     if (max3(kracht.x, kracht.y, kracht.z) < 0.004) return achter;
     o = r.p - r.n * 0.002; d = bol(-r.n, los(toeval));
@@ -200,10 +273,10 @@ kernel void zonop(uint id [[thread_position_in_grid]], constant Regel &R [[buffe
                   Boom dicht [[buffer(11)]], Boom glas [[buffer(12)]], texture2d<float> hemel [[texture(0)]]) {
   Cel c = C[R.van + id];
   if (c.aantal == 0) return;
-  Wereld w = { dicht, glas, G, P, N, U, I, L, hemel, R };
+  Wereld w = { dicht, glas, G, P, N, U, I, L, D, hemel, R };
   uint zaad = hak2(c.nummer, 5u), toeval = zaad; float3 Z = 0;
   for (uint a = 0; a < R.groepjes; a++) {
-    Plek q = plek(G, P, N, U, I, DG, Q[c.eerste + min(c.aantal - 1, uint(los(toeval).x * c.aantal))], reeks(a, hak2(zaad, 11)));
+    Plek q = plek(G, P, N, U, I, DG, Q[kiesPunt(G, P, I, DG, Q, c, los(toeval).x)], reeks(a, hak2(zaad, 11)));
     float t = G[DG[Q[c.eerste].drie]].strooi;
     Z += (1 - t) * zonOp(w, q.p + q.vlak * 0.002, q.n, reeks(a, zaad)) * step(0.0, dot(q.vlak, float3(R.zon)));
     if (t > 0) Z += t * zonOp(w, q.p - q.vlak * 0.004, -q.n, reeks(a, zaad)) * step(0.0, -dot(q.vlak, float3(R.zon)));
@@ -220,7 +293,7 @@ kernel void bak(uint id [[thread_position_in_grid]], constant Regel &R [[buffer(
                 texture2d<float> hemel [[texture(0)]]) {
   Cel c = C[R.van + id];
   if (c.aantal == 0) return;
-  Wereld w = { dicht, glas, G, P, N, U, I, L, hemel, R };
+  Wereld w = { dicht, glas, G, P, N, U, I, L, D, hemel, R };
   uint zaad = hak2(c.nummer, R.zaad), toeval = hak2(zaad, R.start + 77u);
   float3 H = 0, Z = 0; float n = 0, weg = 0, h2 = 0, z2 = 0, pi = 3.14159265359;
   // Blad en vitrage laten licht door: zoveel van de acht stralen gaan naar de achterkant. De vitrage is twee vellen op 2 mm van
@@ -228,7 +301,7 @@ kernel void bak(uint id [[thread_position_in_grid]], constant Regel &R [[buffer(
   float t = G[DG[Q[c.eerste].drie]].strooi; uint terug = uint(t * 8 + 0.5);
   for (uint a = 0; a < R.groepjes; a++) {
     uint nr = R.start + a;
-    Plek q = plek(G, P, N, U, I, DG, Q[c.eerste + min(c.aantal - 1, uint(los(toeval).x * c.aantal))], reeks(nr, hak2(zaad, 11)));
+    Plek q = plek(G, P, N, U, I, DG, Q[kiesPunt(G, P, I, DG, Q, c, los(toeval).x)], reeks(nr, hak2(zaad, 11)));
     float3 h = 0, z = 0; uint achter = 0;
     for (uint k = 0; k < 8; k++) {
       float om = k < terug ? -1 : 1; float3 v = q.vlak * om, d = bol(q.n * om, reeks(nr * 8 + k, zaad));

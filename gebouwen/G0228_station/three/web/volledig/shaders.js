@@ -181,6 +181,8 @@ fn beschijn(s: Stof, N: vec3f, V: vec3f, gebakken: vec3f, spiegel: vec3f, zonlic
 const OVERDEKT = { hoog: [-58, -35.7, 54.6, -13.9], laag: [-165, -35.7, 185, -28], midden: [-155, -64.5, 185, -50.5], tunnel: [-41.3, -57, 12.3, -18.7], hal: [-14.95, -15.1, 14.95, -0.47], portaal: [-5.8, -0.6, 5.8, 2.33] };
 // De gevel aan het perron, en waar vandaan de rondom-beelden van het perron en de hal zijn gemaakt: zie [omgeving] in instellingen.toml.
 const GEVEL = '-15.5', HART = { perron: ['10.0', '2.6', '-22.0'], hal: ['0.0', '3.24', '-7.55'] };
+// De muren van de perrons aan weerszijden van het spoor (z), en hoe diep de tunnel daar begint: de rails en het ballastbed liggen erboven.
+const SPOOR = { van: -49.95, tot: -36.95, tunnel: -1.5 };
 const BOOG = { top: '9.93', hart: '(-22.16)', kromming: '0.0537' };
 const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
 
@@ -195,6 +197,7 @@ struct Groep {
   onrust: vec4f,      // golf (m), spreiding van rijhoogte, steenlengte en verband
   scheef: vec4f,      // scheve zijden (m), fijnheid van de golf (per m), dof (0: glanst als gebakken, 1: kaatst niet als een vlak, zoals gras), gloed aan de rand van een lampbol
   zon: vec4f,         // kleur van het weerkaatste zonlicht, bij helderheid 1; w: zoveel van de kleur van zijn tegel houdt een verweerd vlak over
+  extra: vec4f,       // 1 / het deel van de kleur dat vuil en roet gemiddeld overlaten; van matte kleur naar hele kleur (metaal); matglas: deel dat erdoorheen schijnt
 };
 @group(1) @binding(0) var<uniform> g: Groep;
 @group(1) @binding(1) var tKleur: texture_2d<f32>;
@@ -222,14 +225,14 @@ fn vak(p: vec2f, v: vec4f, rand: f32) -> f32 { let d = min(p - v.xy, v.zw - p); 
  *  het plein. Een deur of ruit tussen hal en buiten hoort bij de kant vanwaar je hem ziet: kijk dus een stukje voor het vlak. Aan de rand van
  *  een kap kiest elk beeldpunt met ruis; het opstapelen van beelden maakt daar een verloop van. */
 fn omgeving(plek: vec3f, N: vec3f, V: vec3f, ruis: f32) -> i32 {
-  let eigen = i32(g.schaal.z); let p = plek.xz;
+  let eigen = i32(g.schaal.z); let p = plek.xz; let voor = plek + N * 0.4 + V * 0.3;
   if (eigen == HAL) { return HAL; }
   if (abs(p.x) < 15.7 && p.y > -15.9 && p.y < 3.1) {
-    let voor = plek + N * 0.4 + V * 0.3;
     if (voor.y > 0.1 && voor.y < 11.9 && max(vak(voor.xz, ${vak4('hal')}, 0.02), vak(voor.xz, ${vak4('portaal')}, 0.02)) > 0.5) { return HAL; }
   }
   if (p.y > ${(OVERDEKT.hoog[3] + 1.5).toFixed(1)}) { return eigen; }       // de hele voorkant
-  if (vak(p, ${vak4('tunnel')}, 1.0) * (1.0 - smoothstep(-0.6, 0.6, plek.y)) > ruis) { return TUNNEL; }
+  let dek = select(0.0, ${SPOOR.tunnel.toFixed(1)}, voor.z > ${SPOOR.van} && voor.z < ${SPOOR.tot});
+  if (vak(p, ${vak4('tunnel')}, 1.0) * (1.0 - smoothstep(dek - 0.6, dek + 0.6, plek.y)) > ruis) { return TUNNEL; }
   let boog = max(${BOOG.top} - ${BOOG.kromming} * (p.y - ${BOOG.hart}) * (p.y - ${BOOG.hart}), 7.4);      // onderkant van de hoge kap: rond, van muur tot spoor
   let laag = max(vak(p, ${vak4('laag')}, 1.5), vak(p, ${vak4('midden')}, 1.5)) * (1.0 - smoothstep(8.0, 9.5, plek.y));
   let kap = max(vak(p, ${vak4('hoog')}, 1.5) * (1.0 - smoothstep(boog + 0.15, boog + 0.6, plek.y)), laag) * (1.0 - smoothstep(0.1, 0.5, N.y) * smoothstep(3.0, 4.0, plek.y));
@@ -369,6 +372,7 @@ export function vast(s, kwaliteit) {
     kleur = textureSampleGrad(tKleur, ${s.tegel === 'lm' ? 'klem' : 'herhaal'}, tu, tx * mip, ty * mip).rgb;
     nr = textureSampleGrad(tNr, ${s.tegel === 'lm' ? 'klem' : 'herhaal'}, tu, tx * mip, ty * mip).rgb;`}
   }
+  if (g.schaal.w > 0.5) { kleur *= g.extra.y; }
   ruw = mix(nr.b, ruw, betr);
   let nxy = nr.xy * 2.0 - 1.0;
   let q1p = cross(q1, Nv); let q0p = cross(Nv, q0);
@@ -384,9 +388,9 @@ export function vast(s, kwaliteit) {
   ruw = min(max(ruw, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
   var gebakken = wen(bak.hemel * b.hemelDeel.rgb + bak.zon * b.zon.w);
   // Glans uit het rondom-beeld. Dat is op een vaste plek gemaakt; valt er hier minder licht op het vlak dan daar (een hoek, onder een
-  // lijst), dan is er ook minder te spiegelen.
+  // lijst), dan is er ook minder te spiegelen. In het gebakken licht zit ook het vuil; dat maakt de kleur donkerder, niet de spiegeling.
   let recht = rond(Nv, 5.0, waar);
-  let hier = min(dot(gebakken, HELDER) / max(dot(recht, HELDER) * 3.14159265, 1e-4), 2.0);
+  let hier = min(dot(gebakken, HELDER) * g.extra.x / max(dot(recht, HELDER) * 3.14159265, 1e-4), 2.0);
   ${t ? `// Het berekende licht hoort bij het vlak zonder reliëf. Hoeveel meer of minder een schuin kantje van een voeg of golfplaat vangt, volgt
   // uit hetzelfde rondom-beeld: zo is het reliëf ook in de schaduw te zien.
   gebakken *= clamp(rond(N, 5.0, waar) / max(recht, vec3f(1e-6)), vec3f(0.3), vec3f(3.0));` : ''}
@@ -427,7 +431,19 @@ export function glas({ uv }, kwaliteit) {
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
   let l = beschijn(Stof(mix(vec3f(0.15), g.kleur.rgb, heel), ruw, 0.0, 0.04, 1.0), N, V, rond(N, 5.0, waar) * 3.14159265, spiegel * select(b.rest.x, 1.0, waar == HAL), zonlicht, dfg);
   let F = 0.04 * dfg.x + dfg.y; let tweemaal = 2.0 / (1.0 + F);
-  let s = (l.diffuus * mix(1.0, g.gloed.w, heel) + l.glans * tweemaal * heel) * b.oog.w;
+  var uitGlas = l.diffuus * mix(1.0, g.gloed.w, heel);
+  if (g.extra.z > 0.0) {
+    // Matglas in de strook langs een kap: het licht op door wat er aan de andere kant op valt. Van onder de kap gezien is dat de lucht en de zon
+    // (deel van het licht op een vrij liggend vlak: gemeten met het lichtprogramma), van buiten gezien het donker onder de kap.
+    let hart = select(-57.5, -22.0, v.plek.z > -40.0); let schuin = -dot(N, b.zon.xyz);
+    var over = rond(-N, 5.0, PERRON) * 3.14159265;
+    if (N.z * (hart - v.plek.z) > 0.0) {
+      over = b.hemelVlak.rgb * b.hemelDeel.rgb * 0.55;
+      if (schuin > 0.0 && b.zon.w > 0.0) { over += b.zonVlak.rgb * (0.13 * b.zon.w) + b.zonKleur.rgb * (schuin * zonZicht(v.plek, -N, v.pos.xy, 1.0)); }
+    }
+    uitGlas += wen(over) * g.kleur.rgb * (g.extra.z * 0.31830989);
+  }
+  let s = (uitGlas + l.glans * tweemaal * heel) * b.oog.w;
   return vec4f(s / (1.0 + max(s.r, max(s.g, s.b)) * 0.05), 1.0 - g.gloed.x * heel * (1.0 - F * tweemaal));
 }
 `;

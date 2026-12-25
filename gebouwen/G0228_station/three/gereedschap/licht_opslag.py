@@ -9,7 +9,8 @@ Naar <uitvoermap>/licht:
                    Op halve grootte, behalve voor natte bestrating.
 - vc_<groep>.bin   per hoekpunt één getal: helderheid als logaritme (9 bits), kleur (2 x 7) en deel zon (7). De bovenste twee zijn
                    voor de betrouwbaarheid (delen.mjs).
-- licht.json       laag, hoog en de kleur van het weerkaatste zonlicht per groep, en de rang van groepen die in hetzelfde vlak liggen."""
+- licht.json       per groep: laag, hoog, de kleur van het weerkaatste zonlicht en het vuil (welk deel van de kleur van het materiaal gemiddeld
+                   overblijft); en de rang van groepen die in hetzelfde vlak liggen."""
 import json
 import os
 import struct
@@ -88,7 +89,7 @@ def groep(g, gegevens):
     deel = np.where(lt > 1e-9, lz / np.maximum(lt, 1e-9), 0)
     zk = zon[goed].sum(0)
     zk = zk / max(float(zk @ LUM), 1e-9) if zk.max() > 0 else np.ones(3)
-    uit = {"laag": round(laag, 4), "hoog": round(hoog, 4), "zonkleur": [round(float(x), 4) for x in zk], "hemel": float((hemel[goed] @ LUM).mean()), "zon": float(lz[goed].mean())}
+    uit = {"laag": round(laag, 4), "hoog": round(hoog, 4), "vuil": round(float(LUM @ g["echt"]) / max(float(LUM @ g["kleur"]), 1e-4), 4), "zonkleur": [round(float(x), 4) for x in zk], "hemel": float((hemel[goed] @ LUM).mean()), "zon": float(lz[goed].mean())}
     if g["soort"] == "lm":
         px = g["px"]
         m = goed.reshape(px, px)

@@ -4,6 +4,8 @@
 //
 // Per groep: plek en normaal per hoekpunt (3 x f32), de lichtkaart-indeling (2 x f32, alleen soort lm), de driehoeken (u32) en de
 // gebakken kleur per texel of per hoekpunt (4 x u8, sRGB; de laatste is 0 waar niets gebakken is).
+// In vorm.json per groep: kleur (het matte deel van de kleur van het materiaal, zoals in de tegel), echt (wat er gemiddeld werkelijk gebakken
+// is, met vuil en roet: daarmee kaatst het licht verder), glans en ruw (wat het vlak spiegelt).
 // hemel.bin: het hemelbeeld van de bak (hemel.hdr), verkleind tot 1024 x 512, 4 x f32 per pixel.
 import { existsSync, mkdirSync, openSync, closeSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -32,6 +34,7 @@ function leesNpz(pad) {
 }
 const vanHalf = (h) => { const m = h & 1023, x = (h >> 10) & 31, w = x ? (1 + m / 1024) * 2 ** (x - 15) : m * 2 ** -24; return h & 32768 ? -w : w; };
 const srgb8 = (x) => Math.round(255 * Math.min(1, Math.max(0, x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055)));
+const LIN = Float32Array.from({ length: 256 }, (_, c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
 const TABEL = Uint8Array.from({ length: 65536 }, (_, h) => srgb8(vanHalf(h)));
 
 /** De gebakken kleur, met de bovenste rij eerst. De tabellen van Blender beginnen onderaan. */
@@ -60,11 +63,17 @@ for (const zone of ['buiten', 'binnen']) for (const { naam, info, pos, nor, uv1,
   if (info.soort === 'lm' && mat?.tegel?.coord !== 'lm') kl = kleurkaart(naam, info.lm.px);
   if (kleur) { kl = new Uint8Array(n * 4).fill(255); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) kl[i * 4 + k] = srgb8(kleur[i * 3 + k]); }
   let opp = 0;                              // m2
+  const som = [0, 0, 0, 0], tel = (i, w) => { for (let k = 0; k < 3; k++) som[k] += w * LIN[kl[i * 4 + k]]; som[3] += w; };
+  if (kl && !kleur) for (let i = 0; i < kl.length / 4; i++) if (kl[i * 4 + 3]) tel(i, 1);
   for (let t = 0; t < idx.length; t += 3) {
     const [a, b, c] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3], u = [0, 1, 2].map((k) => pos[b + k] - pos[a + k]), v = [0, 1, 2].map((k) => pos[c + k] - pos[a + k]);
-    opp += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+    const deel = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+    opp += deel; if (kleur) for (let k = 0; k < 3; k++) tel(idx[t + k], deel);
   }
-  groepen.push({ naam, zone, opp: Math.round(opp * 100) / 100, mat: info.mat, soort: info.soort, px: info.lm?.px ?? 0, nv: n, ni: idx.length, pos: schrijf(pos), nor: schrijf(nor), uv: uv1 ? schrijf(uv1) : -1, idx: schrijf(idx), kl: kl ? schrijf(kl) : -1, kleur: mat?.kleur ?? [0.5, 0.5, 0.5], gloed: mat?.gloed ?? [0, 0, 0] });
+  // De bak geeft van een metaal alleen het matte deel van de kleur. In een tegel zit dat al zo, in een vaste kleur nog niet.
+  const vast = mat?.kleur ?? [0.5, 0.5, 0.5], metaal = mat?.metaal ?? 0, mats = mat?.tegel ? vast : vast.map((x) => x * (1 - metaal)), dof = /gras$/.test(info.mat) ? 1 : mat?.dof ?? 0;
+  const echt = som[3] ? som.slice(0, 3).map((x) => x / som[3]) : mats, glans = mats.map((x) => 0.04 * (1 - dof) * (1 - metaal) + (x / (1 - metaal)) * metaal);
+  groepen.push({ naam, zone, opp: Math.round(opp * 100) / 100, mat: info.mat, soort: info.soort, px: info.lm?.px ?? 0, nv: n, ni: idx.length, pos: schrijf(pos), nor: schrijf(nor), uv: uv1 ? schrijf(uv1) : -1, idx: schrijf(idx), kl: kl ? schrijf(kl) : -1, kleur: mats, echt, glans, ruw: mat?.tegel?.ruw_gemiddeld ?? mat?.ruw ?? 0.6, gloed: mat?.gloed ?? [0, 0, 0] });
 }
 closeSync(fd);
 

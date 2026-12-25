@@ -7,15 +7,16 @@ const { NodeIO } = await import('@gltf-transform/core');
 const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
 
 // Licht per hoekpunt loopt tussen twee hoekpunten recht door. Een plank van 112 m onder de kap met alleen hoekpunten aan de uiteinden
-// kreeg zo over zijn hele lengte het licht van buiten. Daarom krijgt elke lange rand punten ertussen: om de twee meter bij het
+// kreeg zo over zijn hele lengte het licht van buiten. Daarom krijgt elke lange rand punten ertussen: om de meter bij het
 // station, verder weg steeds minder. Waar het licht toch gelijkmatig verloopt haalt niveaus.mjs ze er weer uit.
 const DOOS = [-64, 64, -72, 32];          // m: het station met de perrons (x van, tot, z van, tot)
-const RAND = 2, SPOOR = 6, VERDER = 0.2;  // m; voor rails, dwarsliggers en draad; per meter buiten de doos
+const RAND = 1, RAND_BINNEN = 0.25;       // m; in de hal hangt loofwerk vlak voor een zuil, en een schaduw loopt uit tot het volgende punt
+const SPOOR = 6, VERDER = 0.2;            // m; voor rails, dwarsliggers en draad; per meter buiten de doos
 const LANGS_SPOOR = /rail|dwarsligger|ballast|draad|grind/;
 
 /** Deelt lange randen op. Of en waar een rand wordt gedeeld hangt alleen af van zijn twee eindpunten, dus buren sluiten aan. */
-export function verdeel(vorm, naam) {
-  const { pos, idx } = vorm, n0 = pos.length / 3, extra = [], van = [], midden = new Map(), grens = LANGS_SPOOR.test(naam) ? SPOOR : RAND;
+export function verdeel(vorm, naam, rand = /^binnen_(?!vitrage)/.test(naam) ? RAND_BINNEN : RAND) {
+  const { pos, idx } = vorm, n0 = pos.length / 3, extra = [], van = [], midden = new Map(), grens = LANGS_SPOOR.test(naam) ? SPOOR : rand;
   const plek = (i, k) => (i < n0 ? pos[i * 3 + k] : extra[i - n0][k]);
   const lengte = (a, b) => {               // boven de 1: te lang
     const x = (plek(a, 0) + plek(b, 0)) / 2, z = (plek(a, 2) + plek(b, 2)) / 2;

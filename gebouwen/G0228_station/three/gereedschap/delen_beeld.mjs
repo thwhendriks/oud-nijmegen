@@ -20,8 +20,8 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   for (const [naam, info] of Object.entries(manifest.groepen)) {
     const l = licht.groepen[naam];
     if (!l) continue;
-    const { laag, hoog, zonkleur, nat } = l;
-    info.licht = { laag, hoog, zonkleur, ...(info.soort === 'lm' ? { kaart: `lm_${naam}.png`, zon: `zon_${naam}.png`, ...(nat ? { nat } : {}) } : {}) };
+    const { laag, hoog, zonkleur, vuil, nat } = l;
+    info.licht = { laag, hoog, zonkleur, vuil, ...(info.soort === 'lm' ? { kaart: `lm_${naam}.png`, zon: `zon_${naam}.png`, ...(nat ? { nat } : {}) } : {}) };
     if (licht.rang[naam]) info.rang = licht.rang[naam];
     for (const k of ['lm', 'vc', 'lm_ruw']) delete info[k];
   }

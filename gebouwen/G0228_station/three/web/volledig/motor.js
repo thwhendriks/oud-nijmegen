@@ -108,15 +108,17 @@ export class Motor {
       if (isGlas) {
         const lood = ['glas_lood', 'matglas'].includes(info.mat), kap = info.mat === 'kapglas';
         const uur = info.mat === 'uurglas';                // de wijzerplaat van melkglas
-        zet(0, 0.8, 0.84, 0.82, kap ? 0.35 : 0.05);
-        zet(4, uur ? 0.1 : kap ? 0.45 : 0.94, 0, 0, uur ? 0.8 : kap ? 0.35 : 0.015);      // wat het glas doorlaat, en wat het zelf verstrooit
+        zet(0, ...(kap ? [0.62, 0.68, 0.66] : [0.8, 0.84, 0.82]), kap ? 0.35 : 0.05);
+        zet(4, uur ? 0.1 : kap ? 0.42 : 0.94, 0, 0, uur ? 0.8 : kap ? 0.08 : 0.015);      // wat het glas doorlaat, en wat het zelf verstrooit
+        zet(32, 1, 1, kap ? 0.385 : 0);        // zie lichtdoorlatend in bouwlib/materialen.py: matglas licht op door wat er aan de andere kant op valt
         s.kleur = g.uv && lood ? 'patroon_matglas.png' : null;
         s.soort = { glas: true, uv: g.uv };
       } else {
-        const t = m.tegel;
-        zet(0, ...m.kleur, t?.ruw_gemiddeld ?? m.ruw ?? 0.6);
+        const t = m.tegel, heel = t ? 1 / (1 - (m.metaal ?? 0)) : 1;        // in een tegel zit van een metaal alleen het matte deel van de kleur
+        zet(0, ...m.kleur.map((x) => x * heel), t?.ruw_gemiddeld ?? m.ruw ?? 0.6);
         zet(4, ...(m.gloed || [0, 0, 0]), m.metaal ?? 0);
         const l = info.licht;
+        zet(32, 1 / (l.vuil ?? 1), heel);
         zet(8, l.laag, l.hoog - l.laag); zet(28, ...l.zonkleur, m.tint ?? 1);
         zet(12, ...(t?.maat_m || [1, 1]), ...(t?.stenen?.stenen || [1, 1]));
         if (t?.stenen) { const q = t.stenen; zet(16, q.lengte_m, q.rij_m, q.even_rijen ? 1 : 0, q.keper); zet(20, 2 * q.golf_m, 2 * q.rij_spreiding, 2 * q.lengte_spreiding, q.verband_spreiding); zet(24, 2 * q.scheef_m, q.golf_schaal, 0, 0); }
