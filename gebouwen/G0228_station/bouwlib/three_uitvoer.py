@@ -1595,6 +1595,30 @@ def rondom(scene, standpunt, pad, breed, zichtbaar=None, samples=64, hdr=True):
     scene.camera = oud_cam
     bpy.data.objects.remove(cam)
     bpy.data.cameras.remove(cam_d)
+    if hdr and zichtbaar != []:          # de open lucht heeft geen ruis
+        ontruis_rondom(pad)
+
+
+def ontruis_rondom(pad):
+    """Haalt de ruis uit een rondom-beeld (.hdr). In een ruit zie je dat beeld bijna scherp gespiegeld: korrels in een donkere kap
+    verschuiven dan met elke stap. Links en rechts sluiten op elkaar aan, dus gaat er aan beide kanten een strook van de overkant mee."""
+    im = bpy.data.images.load(pad)
+    b, h = im.size
+    a = np.empty(b * h * 4, dtype=np.float32)
+    im.pixels.foreach_get(a)
+    bpy.data.images.remove(im)
+    a, r = a.reshape(h, b, 4)[..., :3], b // 8
+    a = _ontruis(np.concatenate([a[:, -r:], a, a[:, :r]], axis=1), np.ones((h, b + 2 * r), dtype=bool), os.path.dirname(pad))[:, r:r + b]
+    uit = bpy.data.images.new("rondom_schoon", b, h, float_buffer=True, alpha=False)
+    uit.colorspace_settings.name = "Linear Rec.709"
+    uit.pixels.foreach_set(np.concatenate([a, np.ones((h, b, 1), dtype=np.float32)], axis=2).ravel())
+    # Image.save() zou de getallen omzetten naar sRGB; zoals een render bewaard blijven ze lineair
+    vorm = _ONTRUIS["scene"].render.image_settings
+    oud, vorm.file_format = vorm.file_format, "HDR"
+    uit.save_render(pad, scene=_ONTRUIS["scene"])
+    vorm.file_format = oud
+    vorm.color_depth = "32"
+    bpy.data.images.remove(uit)
 
 
 def patroon_png(tex):
