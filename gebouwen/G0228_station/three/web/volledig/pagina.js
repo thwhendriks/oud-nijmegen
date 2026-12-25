@@ -283,10 +283,10 @@ function toonMeting() {
   if (!$('meer').open) return;
   const zet = (id, t) => { $(id).textContent = t; };
   zet('m-fps', S.rust ? 'stil: er hoeft niets getekend te worden' : `${getal(s.fps)} per seconde`);
-  zet('m-gpu', s.gpu ? `${getal(s.gpu, 1)} ms (beeld ${getal(s.delen.beeld, 1)}, opbouwen ${getal(s.delen.stapel + s.delen.eind, 1)}, hoekenlijst ${getal(s.delen.hoeken, 1)})` : 'deze browser geeft dat niet');
+  zet('m-gpu', s.gpu ? `${getal(s.gpu, 1)} van de 16,7 ms die er bij 60 beelden/s zijn` : 'deze browser geeft dat niet');
   zet('m-maat', `${s.inMaat.join(' × ')} → ${s.uit.join(' × ')} (${getal(s.schaal * 100)}%)`);
   zet('m-drie', `${getal(s.driehoeken)} van ${getal(model.driehoeken)}, in ${getal(s.blokjes)} blokjes`);
-  zet('m-delen', `${getal(s.paginas)} van ${getal(model.paginas.length)} delen${s.tekort ? `, ${getal(s.tekort)} onderweg` : ''}`);
+  zet('m-delen', `${getal(s.paginas)} van ${getal(model.paginas.length)} delen${s.tekort ? `, ${getal(s.tekort)} ${stroom.komt ? 'onderweg' : 'passen er niet bij'}` : ''}`);
   zet('m-geheugen', `${mb(s.vorm + s.textuur + s.rest)} (vorm ${mb(s.vorm)}, texturen ${mb(s.textuur)}, rest ${mb(s.rest)})`);
   zet('m-mb', mb(s.opgehaald));
 }
