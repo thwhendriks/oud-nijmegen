@@ -61,6 +61,9 @@ wordt apart gebouwd:
 2. `node three/gereedschap/pak.mjs` pakt alles in tot een website in `three/site/`.
 3. `three/gereedschap/publiceer.sh` zet die online. Doe dat alleen na akkoord van de beheerder.
 
+Op de openbare pagina `proef/` speelt een film tijdens het laden. Die komt alleen mee als je stap 2 en 3 met `THREE_FILM=1` draait en
+de film in `three/uit/film/` staat (hij staat niet in git, `three/film/maak.sh` maakt hem). Vergeet je dat, dan verdwijnt hij van de website.
+
 Stap 1 en 2 gaan ook in één keer, met controles erbij: `three/gereedschap/alles.sh <commit>`. Stopt dat onderweg, dan gaat
 dezelfde opdracht verder waar hij was. Het script publiceert niets.
 
