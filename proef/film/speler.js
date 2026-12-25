@@ -1,0 +1,426 @@
+// De film die speelt terwijl het model laadt, en de overgang van de laatste foto naar het model.
+//
+// De film is een gewone video zonder geluid (hoe hij gemaakt wordt: ../../film/LEESMIJ.md). Een video loopt buiten de
+// hoofddraad om, dus hij blijft vloeiend terwijl de kijker modellen uitpakt. Het laatste beeld staat hier nog eens als
+// losse lagen: papier, jaartal, foto van de voorgevel, tekst. Precies op dezelfde plek, dus de wissel is niet te zien.
+// Daarachter staat het model, gezien vanaf de plek van de fotograaf (RAN GN8177). Zo kan laag na laag verdwijnen:
+// foto, dan het model in grijs onder een grijze lucht, dan kleur en zon.
+//
+// Wie de film al zag, minder beweging wil of data spaart, krijgt alleen het slot ('kort'). Zonder gegevens (de film is
+// niet meegepakt, zie gereedschap/pak.mjs) doet deze module niets en laadt de kijker zoals altijd.
+import gegevens from './gegevens.js?v=my3579r9';
+
+const html = document.documentElement, toneel = document.getElementById('toneel');
+const VERSIE = new URL(import.meta.url).searchParams.get('v');
+const bij = (f) => new URL(VERSIE ? `${f}?v=${VERSIE}` : f, import.meta.url).href;
+const rustig = matchMedia('(prefers-reduced-motion: reduce)');
+const wacht = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const belofte = () => { let los; const p = new Promise((ok) => { los = ok; }); return { p, los }; };
+const zacht = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const maak = (naam, klas, ouder, tekst) => { const e = document.createElement(naam); e.className = klas; if (tekst) e.textContent = tekst; ouder?.append(e); return e; };
+const beeld = () => new Promise((ok) => requestAnimationFrame(ok));
+// Het model in de grijzen van de foto. Gemeten op dak, gevel, zijvleugel en straat: grijs van de foto = 1,02 x grijs van het model + 0,235.
+// In deze volgorde loopt er onderweg niets vol: Safari en Chrome geven dan dezelfde lucht.
+const GRIJS = 'grayscale(1) contrast(.685) brightness(1.49)', KLEUR = 'grayscale(0) contrast(1) brightness(1)';
+
+let fase = 'uit';             // film → wacht (het laatste beeld staat stil) → over (naar het model) → uit
+let soort = null;             // heel (met de film) of kort (alleen het slot)
+let maat = null, vak = null;  // liggend of staand, en hoe het doek op het scherm ligt
+let lagen = null;             // de elementen
+let zin = null, in1939 = false;       // wat er op het doek staat: dat blijft zo als de telefoon draait
+let kijker = null;            // wat kijker.js geeft zodra het model in beeld kan
+let deel = 0, fout = null, beurt = 0;
+const VAST = .12;             // het deel van het laden dat de film zelf is
+const laden = belofte(), voorbij = belofte();
+let overgang = belofte();
+
+// ---------------------------------------------------------------- de lagen
+function bouw() {
+  zin = gegevens.slotregel; in1939 = false;
+  const film = maak('div', 'film', null);
+  film.setAttribute('role', 'region');
+  film.setAttribute('aria-label', 'Film: van station Nijmegen nu terug naar 1939');
+  const verteld = maak('p', 'film-verteld', film, gegevens.verteld);
+  const grond = maak('div', 'film-grond', film), doek = maak('div', 'film-doek', film);
+  const jaar = maak('div', 'film-jaar', doek), foto = maak('img', 'film-foto', doek), regel = maak('p', 'film-regel', doek);
+  jaar.setAttribute('aria-hidden', 'true');
+  foto.alt = ''; foto.fetchPriority = 'low'; foto.draggable = false; foto.src = bij('voor.webp');
+  const stand = maak('div', 'film-stand', film), tekst = maak('p', 'film-tekst', stand), knop = maak('button', 'film-knop', stand);
+  knop.type = 'button';
+  const lijn = maak('i', '', maak('div', 'film-lijn', film));
+  lagen = { film, verteld, grond, doek, jaar, foto, regel, stand, tekst, knop, lijn, video: null, start: null };
+  knop.addEventListener('click', () => {
+    if (fout) location.reload();
+    else if (fase === 'film') naarSlot();
+    else if (fase === 'wacht' && !kijker) speel();
+  });
+  document.fonts?.load('800 40px "Lopend"', '1940').catch(() => {});
+  document.fonts?.load('600 40px "Lopend"', 'Dit').catch(() => {});
+}
+
+// Het doek is ruimer dan wat er te zien moet zijn. Het vult het scherm, en in de lengte of breedte valt er wat af; alleen
+// als er anders tekst of jaartal buiten beeld raakt wordt het kleiner en loopt de achtergrond door.
+function pas() {
+  if (!lagen) return;
+  const B = toneel.clientWidth, H = toneel.clientHeight;
+  if (!B || !H) return;
+  const nieuw = B / H < 1 ? 'staand' : 'liggend';
+  if (nieuw !== maat) zetMaat(nieuw);
+  const m = gegevens[maat], [x0, y0, x1, y1] = m.veilig;
+  // staand komt de stand van het laden onder de tekst, liggend ernaast; de tekst blijft vrij van de streep onderin een telefoon zonder knop
+  const rand = parseFloat(getComputedStyle(lagen.stand).paddingBottom) || 10, voet = maat === 'staand' ? 46 + rand : rand - 10;
+  const k = Math.min(Math.max(B / m.W, H / m.H), B / (x1 - x0), (H - voet) / (y1 - y0));
+  const leg = (ruim, vol, a, b) => {                // begin van het zichtbare stuk, in maten van het doek
+    const midden = (vol - ruim) / 2;
+    return Math.min(a, Math.max(b - ruim, midden));
+  };
+  vak = { k, x: -k * leg(B / k, m.W, x0, x1), y: -k * leg(H / k, m.H, y0, y1 + voet / k), B, H };
+  lagen.doek.style.transform = `translate(${vak.x}px, ${vak.y}px) scale(${k})`;
+  zetRegel();
+  if (kijker && fase !== 'uit' && !los) kijker.zet(fotocamera());
+}
+
+function zetMaat(nieuw) {
+  maat = nieuw;
+  const m = gegevens[maat], { doek, foto, regel, video } = lagen;
+  doek.style.width = `${m.W}px`; doek.style.height = `${m.H}px`;
+  zetJaar();
+  foto.style.transform = `translate(${m.ox + m.foto.x}px, ${m.oy + m.foto.y}px) scale(${m.foto.s})`;
+  regel.style.fontSize = `${m.regel.fs}px`;
+  zeg(zin);
+  if (video && fase === 'film' && video.dataset.maat !== maat) {                   // telefoon gedraaid: de andere film, op hetzelfde moment
+    const t = video.currentTime;
+    zetBron(video);
+    video.addEventListener('loadedmetadata', () => { video.currentTime = t; }, { once: true });
+    start();
+  }
+}
+function zetJaar() {
+  const { cijfers: [een, negen, ...rest], los: c } = gegevens[maat];
+  lagen.jaar.replaceChildren(...[een, negen, ...(in1939 ? [c['3'], c['9']] : rest)].map(cijfer));
+}
+function cijfer({ t, x, y }) {
+  const m = gegevens[maat], b = document.createElement('b');
+  b.textContent = t;
+  b.style.transform = `translate(${m.ox + x}px, ${m.oy + y}px) scale(${m.schaal})`;
+  return b;
+}
+function zeg(regels) {
+  const { regel } = lagen;
+  zin = regels;
+  regel.replaceChildren();
+  if (gegevens[maat].regels > 1) regels.forEach((r, i) => { if (i) regel.append(document.createElement('br')); regel.append(r); });
+  else regel.append(regels.join(' '));
+}
+
+// de regel staat op de plek van de filmtekst, of daarboven als er na de overgang knoppen staan
+function zetRegel() {
+  const { regel, film } = lagen, { regel: r, ox, oy } = gegevens[maat];
+  const zet = (hoger) => { regel.style.transform = `translate(${ox + r.x}px, ${oy + r.y - hoger}px)`; };
+  zet(0);
+  if (!film.classList.contains('film-los')) return;
+  const over = regel.getBoundingClientRect().bottom + 16 - toneel.querySelector('.knoppen').getBoundingClientRect().top;
+  if (over > 0) zet(over / vak.k);
+}
+
+// de plek van de fotograaf, met het model precies achter de foto, ook als het midden daarvan niet midden op het scherm ligt
+function fotocamera() {
+  const { lens } = gegevens[maat], f = vak.k * lens.f;
+  return { ...gegevens.plek, fov: 2 * Math.atan(vak.H / 2 / f) * 180 / Math.PI, schuif: [vak.B / 2 - (vak.x + vak.k * lens.x), vak.H / 2 - (vak.y + vak.k * lens.y)] };
+}
+
+// ---------------------------------------------------------------- kleuren en de stand van het laden
+const balk = document.querySelector('meta[name=theme-color]'), balkEerst = balk?.content;
+let grondNu = '';
+function kleur(grond, inkt) {
+  if (grond === grondNu) return;
+  grondNu = grond;
+  lagen.grond.style.background = grond;
+  lagen.film.style.setProperty('--film-grond', grond);
+  lagen.film.style.setProperty('--film-inkt', inkt);
+  if (balk) { balk.content = grond; html.style.background = grond; }   // ook de balk van de telefoon kleurt mee
+}
+function vooruit(d) { if (d > deel) { deel = Math.min(1, d); toonStand(); } }
+function toonStand() {
+  if (!lagen) return;
+  const { tekst, knop, lijn } = lagen, klaar = !!kijker;
+  lijn.style.transform = `scaleX(${klaar ? 1 : deel})`;
+  tekst.textContent = fout ? 'Het laden is mislukt' : klaar ? 'Het station staat klaar' : `Station laadt ${Math.round(deel * 100)}%`;
+  knop.textContent = fout ? 'Probeer opnieuw' : fase === 'film' ? (klaar ? 'Naar het station' : 'Overslaan') : 'Bekijk de film';
+  knop.toggleAttribute('data-klaar', !!fout || (klaar && fase === 'film'));
+  knop.hidden = !fout && fase === 'wacht' && klaar;
+}
+
+// ---------------------------------------------------------------- de film
+function speel() {
+  soort = 'heel';
+  los = false;
+  fase = 'film';
+  const ik = ++beurt;
+  toneel.classList.add('film-aan');
+  html.dataset.film = 'heel';
+  if (!lagen) { bouw(); toneel.append(lagen.film); }
+  bedien(false);
+  const m = gegevens[toneel.clientWidth / toneel.clientHeight < 1 ? 'staand' : 'liggend'];
+  kleur(m.grond[0][1], m.grond[0][2]);
+  const v = toneel.querySelector(':scope > .film-video') || document.createElement('video');      // index.html begon er al mee
+  v.className = 'film-video';
+  v.muted = v.playsInline = v.disableRemotePlayback = v.disablePictureInPicture = true;
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+  v.tabIndex = -1;
+  v.preload = 'auto';
+  lagen.video?.remove();
+  lagen.video = v;
+  toonLagen(false);                                    // die staan al in de film
+  lagen.doek.append(v);
+  pas();
+  if (v.dataset.maat !== maat) zetBron(v);
+  v.addEventListener('ended', () => ik === beurt && naarSlot());
+  const stuk = () => { laden.los(); if (ik === beurt) naarSlot(); };
+  v.addEventListener('error', stuk);
+  // Het model pas ophalen als de film helemaal binnen is. 'canplaythrough' is te vroeg: de browser rekent dan niet op alles wat er
+  // daarna tegelijk wordt opgehaald, en op een trage verbinding staat de film stil. Het kost niets: de verbinding is toch al vol.
+  const binnen = () => {
+    const d = v.duration && v.buffered.length ? v.buffered.end(v.buffered.length - 1) / v.duration : 0;
+    if (ik === beurt) vooruit(VAST * d);
+    if (d > .98) laden.los();
+  };
+  v.addEventListener('progress', binnen);
+  v.addEventListener('suspend', () => { if (v.readyState > 2) laden.los(); });         // de browser haalt uit zichzelf niet meer op
+  binnen();
+  setTimeout(laden.los, 12000);
+  toonStand();
+  start();
+  volg(ik);
+  bewaak(ik);
+  if (v.error) stuk();                                 // mislukt voordat deze code er was
+}
+function toonLagen(aan) { for (const e of [lagen.jaar, lagen.foto, lagen.regel]) if (e.hidden === aan) e.hidden = !aan; }
+function zetBron(v) { v.dataset.maat = maat; v.poster = bij(`begin_${maat}.webp`); v.src = bij(`${maat}.mp4`); }
+async function start() {
+  const { video, doek } = lagen;
+  try {
+    await video.play();
+    lagen.start?.remove(); lagen.start = null;
+  } catch (e) {
+    // een telefoon in de spaarstand speelt niets uit zichzelf af: dan een knop
+    if (e.name !== 'NotAllowedError' || lagen?.start || fase !== 'film') return;
+    laden.los();
+    const k = lagen.start = maak('button', 'film-start', lagen.film);
+    k.type = 'button';
+    k.setAttribute('aria-label', 'Speel de film');
+    k.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 3.5v17L20 12z"/></svg>';
+    k.addEventListener('click', start);
+  }
+}
+// de randen, de regel onderin en de balk van de telefoon nemen de kleur van het moment over
+function volg(ik, beeld) {
+  if (fase !== 'film' || ik !== beurt) return;
+  const { video } = lagen, t = (beeld ? beeld.mediaTime : video.currentTime) + .001, g = gegevens[maat].grond;
+  const bij = (u) => { let i = g.length - 1; while (i > 0 && g[i][0] > u) i--; return g[i]; }, nu = bij(t), straks = bij(t + 1 / 30);
+  kleur(nu[1], nu[2]);
+  // wisselt het volgende beeld van jaar, dan de kleur vast klaarzetten: anders loopt de rand een beeld achter
+  if (beeld && straks !== nu) requestAnimationFrame(() => { if (fase === 'film' && ik === beurt) kleur(straks[1], straks[2]); });
+  if (t > gegevens[maat].duur - 2.5) toonLagen(true);            // achter de video vast klaarzetten: de wissel mag geen beeld kosten
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback((_, b) => volg(ik, b)); else requestAnimationFrame(() => volg(ik));
+}
+// blijft de film steken terwijl het model er al staat, dan niet langer wachten
+async function bewaak(ik) {
+  let t = -1, stil = 0;
+  while (fase === 'film' && ik === beurt) {
+    await wacht(1000);
+    const v = lagen?.video;
+    if (!v || document.hidden || lagen.start) { stil = 0; continue; }
+    stil = v.currentTime === t ? stil + 1 : 0;
+    t = v.currentTime;
+    if (stil > 5 && kijker && ik === beurt) naarSlot();
+  }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && fase === 'film' && lagen.video?.paused && !lagen.start) start(); });
+
+// ---------------------------------------------------------------- het laatste beeld
+async function naarSlot() {
+  if (fase !== 'film') return;
+  fase = 'wacht';
+  const { video } = lagen, ik = beurt, uit = video?.ended;
+  lagen.start?.remove(); lagen.start = null;
+  toonLagen(true);
+  toonStand();
+  bewaar('station3-film', '1');
+  await opVoorraad();
+  if (ik !== beurt || !lagen) return;
+  const m = gegevens[maat].grond.at(-1);
+  kleur(m[1], m[2]);
+  if (video) {
+    video.pause();
+    if (!video.error) await video.animate([{ opacity: 1 }, { opacity: 0 }], { duration: uit ? 200 : 450, easing: 'ease', fill: 'both' }).finished.catch(() => {});
+    // het geheugen van de video meteen vrijgeven: het model kan het gebruiken
+    video.removeAttribute('src'); video.load(); video.remove();
+    if (lagen?.video === video) lagen.video = null;
+  }
+  if (ik !== beurt || fase !== 'wacht') return;
+  slotTot = performance.now() + (uit ? 0 : 1200);                          // wie overslaat, moet het laatste beeld wel kunnen lezen
+  probeerOver();
+}
+let slotTot = 0;
+const opVoorraad = () => Promise.race([Promise.all([lagen.foto.decode().catch(() => {}), document.fonts?.load('800 40px "Lopend"', '1940'), document.fonts?.load('600 40px "Lopend"', 'Dit')]).catch(() => {}), wacht(2500)]);
+
+function toonKort() {
+  soort = 'kort';
+  fase = 'wacht';
+  bouw();
+  bedien(false);
+  toneel.append(lagen.film);
+  pas();
+  const m = gegevens[maat].grond.at(-1);
+  kleur(m[1], m[2]);
+  toonStand();
+  laden.los();
+  // eerst de letters en de foto, dan pas in beeld: zo verspringt er niets
+  slotTot = performance.now() + 1800;
+  const { doek } = lagen;
+  doek.style.opacity = 0;
+  opVoorraad().then(() => { doek.style.opacity = ''; doek.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease' }); });
+}
+
+// ---------------------------------------------------------------- van de foto naar het model
+// Alles loopt op één klok. De lagen vervagen buiten de hoofddraad om, dus ook als het model een beeld laat vallen blijft dat
+// vloeiend. Tikt iemand onderweg, dan gaat de klok sneller lopen: niemand hoeft hierop te wachten.
+let los = false;               // de camera is van de bezoeker
+let klok = null, tempo = 1, lopend = [];
+function laat(e, beelden, wachten, duur, ease = 'ease-in-out') {
+  const a = e.animate(beelden, { delay: wachten, duration: duur, easing: ease, fill: 'both' });
+  a.playbackRate = tempo;
+  lopend.push(a);
+  return a;
+}
+const weg = (e, wachten, duur) => laat(e, [{ opacity: 1 }, { opacity: 0 }], wachten, duur);
+const tijd = () => Number(klok.currentTime) || 0;
+async function tot(ms, ik) { while (ik === beurt && tijd() < ms) await beeld(); return ik === beurt; }
+function haast() {
+  if (fase !== 'over' || los) return;
+  tempo = 5;
+  for (const a of lopend) if (a.playState === 'running') a.updatePlaybackRate(tempo);
+}
+
+async function probeerOver() {
+  if (!kijker || fase !== 'wacht' || lagen.video) return;
+  fase = 'over';
+  los = false;
+  overgang = belofte();
+  const ik = beurt;
+  await opVoorraad();
+  await wacht(slotTot - performance.now());
+  if (ik !== beurt) return;
+  const { film, grond, jaar, foto, regel, stand, lijn } = lagen, { doek } = kijker, zon = kijker.weer();
+  pas();
+  kijker.weer(1);
+  doek.style.filter = GRIJS;
+  kijker.zet(fotocamera());
+  for (let i = 0; i < 3; i++) await beeld();                               // het model staat klaar achter het papier
+  if (ik !== beurt) return;
+  lopend = [];
+  tempo = soort === 'kort' ? 1.6 : 1;
+  klok = laat(film, [], 0, 12000);
+  weg(stand, 0, 250); weg(lijn.parentElement, 0, 250); weg(regel, 0, 300);
+  weg(grond, 1100, 1300);
+  weg(jaar, 1200, 800);
+  weg(foto, 2000, 2200);
+  const kleurt = laat(doek, [{ filter: GRIJS }, { filter: KLEUR }], 3600, 2200);
+  klaart(3200, 3400, zon, ik);
+  // het laatste jaar: 1940 wordt 1939
+  if (!await tot(180, ik)) return;
+  in1939 = true;
+  zetJaar();
+  if (!await tot(3300, ik)) return;
+  // de foto gaat open: de camera loopt van de plek van de fotograaf naar het gewone begin van de kijker
+  los = true;
+  film.style.pointerEvents = 'none';
+  if (!rustig.matches) kijker.naarBegin(5200 / tempo);
+  if (!await tot(4000, ik)) return;
+  // de bediening komt op, met één regel op de plek van de filmtekst, of daarboven als er knoppen staan
+  zeg(gegevens.losregel);
+  film.classList.add('film-los');
+  toneel.classList.remove('film-aan');
+  toneel.classList.add('film-na');
+  zetRegel();
+  regel.getAnimations().forEach((a) => a.cancel());
+  laat(regel, [{ opacity: 0 }, { opacity: 1 }], 0, 600);
+  bedien(true);
+  if (balk) balk.content = balkEerst;
+  html.style.background = '';
+  if (!await tot(6700, ik)) return;
+  kleurt.cancel(); doek.style.filter = '';
+  overgang.los();
+  await Promise.race([wacht(2600), new Promise((ok) => doek.addEventListener('pointerdown', ok, { once: true }))]);
+  if (ik !== beurt) return;
+  await weg(regel, 0, 500).finished.catch(() => {});
+  if (ik !== beurt) return;
+  toneel.classList.remove('film-na');
+  film.remove(); lagen = null; maat = null; grondNu = '';
+  fase = 'uit';
+  voorbij.los();
+}
+// het klaart op: van bewolkt naar het weer dat de bezoeker had
+async function klaart(wachten, duur, zon, ik) {
+  for (let t = 0; t < 1;) {
+    await beeld();
+    if (ik !== beurt) return;
+    t = Math.min(1, Math.max(0, (tijd() - wachten) / duur));
+    if (t) kijker.weer(1 + (zon - 1) * zacht(t));
+  }
+}
+
+function bedien(aan) {
+  for (const e of toneel.querySelectorAll(':scope > .punten, :scope > .groot, :scope > .paneel')) e.inert = !aan;
+}
+function bewaar(k, v) { try { localStorage.setItem(k, v); } catch { /* geen opslag: de film speelt dan de volgende keer weer */ } }
+
+// ---------------------------------------------------------------- het blad achter het knopje: nog eens kijken, en van wie de foto's zijn
+function vulBlad() {
+  const blad = document.getElementById('filmblad'), [sluit, nog] = blad.querySelectorAll('button'), lijst = blad.querySelector('ul');
+  document.getElementById('filminfo').addEventListener('click', () => { blad.showModal(); blad.scrollTop = 0; });
+  sluit.addEventListener('click', () => blad.close());
+  blad.addEventListener('click', (e) => { if (e.target !== blad) return; const r = blad.getBoundingClientRect(); if (e.clientX < r.left || e.clientY < r.top) blad.close(); });      // ernaast getikt
+  nog.addEventListener('click', () => { blad.close(); if (fase === 'uit') speel(); });
+  const bomen = document.getElementById('bron-bomen');                                            // die tekst staat op de pagina, en die is nu uit
+  if (bomen) blad.append(bomen);
+  for (const f of gegevens.fotos) {
+    const li = maak('li', '', lijst);
+    maak('b', '', li, f.jaar);
+    const p = maak('span', '', li);
+    const koppel = (tekst, url) => { const a = maak('a', '', p, tekst); a.href = url; };
+    p.append(`${f.maker}, `); koppel(f.bron, f.link); p.append(', '); koppel(f.licentie, f.licentielink);
+    if (f.noot) p.append(`. ${f.noot}`);
+  }
+}
+
+// ---------------------------------------------------------------- wat kijker.js gebruikt
+export const film = {
+  magLaden: laden.p,                                  // het zware laden mag beginnen
+  voorbij: voorbij.p,                                 // de bezoeker heeft het model in handen
+  get bedekt() { return fase === 'film' || fase === 'wacht'; },
+  rust: () => (fase === 'over' ? overgang.p : Promise.resolve()),        // tijdens de overgang even niets uitpakken
+  voortgang(d) { vooruit(soort === 'heel' ? VAST + (1 - VAST) * d : d); },
+  klaar(k) {
+    kijker = k;
+    if (fase === 'uit') return;
+    if (vak) k.zet(fotocamera());
+    toonStand();
+    probeerOver();
+  },
+  mislukt(reden) { fout = reden || 'onbekend'; toonStand(); },
+};
+
+if (gegevens && toneel && (html.dataset.film === 'heel' || html.dataset.film === 'kort')) {
+  if (html.dataset.film === 'heel') speel(); else toonKort();
+  new ResizeObserver(pas).observe(toneel);
+  toneel.addEventListener('pointerdown', haast, true);
+  addEventListener('keydown', (e) => { if (e.key !== 'Escape' || (fase !== 'film' && (fase !== 'over' || los))) return; e.stopImmediatePropagation(); if (fase === 'film') naarSlot(); else haast(); }, true);
+  // komt de kijker zelf niet op gang (geen WebGL, een bestand dat ontbreekt), dan niet eeuwig blijven wachten
+  addEventListener('error', (e) => { if (!kijker && !deel && /kijker|three/.test(e.filename || e.target?.src || '')) film.mislukt(e.message); }, true);
+} else {
+  laden.los();
+  voorbij.los();
+}
+if (gegevens && toneel) vulBlad();
