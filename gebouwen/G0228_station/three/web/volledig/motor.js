@@ -1,0 +1,438 @@
+// Tekent het station met WebGPU. Geen three.js: bij deze manier van tekenen (alles in een paar grote buffers, de videokaart
+// stelt zelf de hoekenlijst samen) zou die alleen in de weg zitten.
+//
+// Een beeld bestaat uit deze stappen:
+//   1. hoekenlijst maken voor de gekozen blokjes (compute)
+//   2. hoogstens een schaduwkaart bijwerken; de andere blijven staan zolang je in de buurt bent
+//   3. het beeld zelf, kleiner dan het scherm en elke keer een fractie verschoven
+//   4. stapelen met de vorige beelden tot een scherp beeld op ware grootte
+//   5. kleurkromme van de renders, en naar het scherm
+import * as S from './shaders.js';
+import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod } from './wiskunde.js';
+
+const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
+export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
+
+export async function vraagApparaat() {
+  const geen = (tekst) => Object.assign(new Error(tekst), { webgpu: true });
+  if (!navigator.gpu) throw geen('Deze browser heeft geen WebGPU.');
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+  if (!adapter) throw geen('WebGPU staat uit of vindt geen videokaart.');
+  const wil = ['texture-compression-astc', 'texture-compression-etc2', 'texture-compression-bc', 'timestamp-query', 'rg11b10ufloat-renderable'].filter((f) => adapter.features.has(f));
+  const l = adapter.limits, grens = {};
+  for (const [k, v] of Object.entries({ maxBufferSize: 512 * 2 ** 20, maxStorageBufferBindingSize: 512 * 2 ** 20 })) grens[k] = Math.min(v, l[k]);
+  const device = await adapter.requestDevice({ requiredFeatures: wil, requiredLimits: grens });
+  return { adapter, device };
+}
+
+export class Motor {
+  constructor({ device, adapter }, canvas, keuze) {
+    this.device = device; this.canvas = canvas; this.keuze = keuze;
+    this.kan = new Set(device.features);
+    this.kaart = [adapter.info?.vendor, adapter.info?.architecture, adapter.info?.description].filter(Boolean).join(' ');
+    this.context = canvas.getContext('webgpu');
+    this.schermFormaat = navigator.gpu.getPreferredCanvasFormat();
+    this.context.configure({ device, format: this.schermFormaat, alphaMode: 'opaque' });
+    this.formaat = this.kan.has('rg11b10ufloat-renderable') ? 'rg11b10ufloat' : 'rgba16float';
+    this.fouten = [];
+    device.addEventListener?.('uncapturederror', (e) => { if (this.fouten.length < 20) { this.fouten.push(e.error.message); console.error('WebGPU:', e.error.message); } });
+    const G = GPUBufferUsage;
+    this.beeldData = new Float32Array(S.BEELD_MAAT);
+    this.beeldBuf = this.buffer(S.BEELD_MAAT * 4, G.UNIFORM | G.COPY_DST);
+    this.stapelBuf = this.buffer(128, G.UNIFORM | G.COPY_DST);
+    this.eindBuf = this.buffer(16, G.UNIFORM | G.COPY_DST);
+    const f = { magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear' };
+    this.herhaal = device.createSampler({ ...f, addressModeU: 'repeat', addressModeV: 'repeat', maxAnisotropy: keuze.anisotropie });
+    this.klem = device.createSampler({ ...f, maxAnisotropy: keuze.anisotropie });
+    this.lin = device.createSampler(f);
+    this.luchtKlem = device.createSampler({ ...f, addressModeU: 'repeat' });
+    this.vergelijk = device.createSampler({ magFilter: 'linear', minFilter: 'linear', compare: 'less-equal' });
+    this.nr = 0; this.tel = 0; this.wijzers = [een(), een()];
+    this.vorig = null; this.lijstNieuw = true;
+    this.kaskades = Array.from({ length: S.KASKADES }, () => ({ maat: 0, m: een(), vers: false, nr: -1 }));
+    this.meting = { gpu: 0, delen: {} };
+    this.leeg1 = this.effen([255, 255, 255, 255]);
+    this.leegLm = this.effen([118, 118, 118, 255]);
+    this.leegZwart = this.effen([0, 0, 0, 255]);
+    this.leegNr = this.effen([128, 128, 160, 255]);
+    this.schaduwTex = device.createTexture({ size: [S.SCHADUW, S.SCHADUW, S.KASKADES], format: 'depth16unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
+    this.schaduwLagen = this.kaskades.map((_, k) => this.schaduwTex.createView({ dimension: '2d', baseArrayLayer: k, arrayLayerCount: 1 }));
+    // de glanstabel
+    const d = S.dfgTabel(), half = new Uint16Array(d.length);
+    d.forEach((x, i) => { half[i] = naarHalf(x); });
+    this.dfg = device.createTexture({ size: [16, 16], format: 'rg16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+    device.queue.writeTexture({ texture: this.dfg }, half, { bytesPerRow: 64 }, [16, 16]);
+    if (this.kan.has('timestamp-query')) {
+      this.vragen = device.createQuerySet({ type: 'timestamp', count: 12 });
+      this.tijdBuf = this.buffer(96, G.QUERY_RESOLVE | G.COPY_SRC);
+      this.tijdLees = Array.from({ length: 4 }, () => ({ b: this.buffer(96, G.MAP_READ | G.COPY_DST), vrij: true }));
+    }
+  }
+
+  buffer(size, usage) { return this.device.createBuffer({ size: Math.ceil(size / 16) * 16, usage }); }
+  effen(rgba) {
+    const t = this.device.createTexture({ size: [1, 1], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+    this.device.queue.writeTexture({ texture: t }, new Uint8Array(rgba), { bytesPerRow: 4 }, [1, 1]);
+    return t.createView();
+  }
+
+  // ---------------------------------------------------------------- opbouw: buffers, materialen en programma's
+  async zetModel(model, inhoud, plekken, voortgang) {
+    const { device } = this, G = GPUBufferUsage, L = GPUShaderStage, nG = model.groepen.length;
+    this.model = model; this.inhoud = inhoud;
+    this.paginaBuf = this.buffer(plekken * model.paginaBytes, G.STORAGE | G.COPY_DST);
+    this.blokBuf = this.buffer(model.B * 32, G.STORAGE | G.COPY_DST);
+    const MB = 20000, MS = 16000;           // hoogstens zoveel blokjes in beeld en per schaduwkaart
+    this.zichtBuf = this.buffer((MB + MS) * 8, G.STORAGE | G.COPY_DST);
+    this.lijstBuf = this.buffer(this.keuze.hoeken * 4, G.STORAGE | G.INDEX);
+    this.lijstSchaduw = this.buffer(this.keuze.hoekenSchaduw * 4, G.STORAGE | G.INDEX);
+    const lijst = new Uint32Array((MB + MS) * 2);
+    this.keus = { beginB: 0, beginH: 0, maxH: this.keuze.hoeken, plekB: new Uint32Array(nG), plekH: new Uint32Array(nG), trek: [], lijst, MB };
+    this.keusS = { beginB: MB, beginH: 0, maxH: this.keuze.hoekenSchaduw, plekB: new Uint32Array(nG), plekH: new Uint32Array(nG), trek: [], lijst, MB: MS };
+    this.deel = [this.buffer(16, G.UNIFORM | G.COPY_DST), this.buffer(16, G.UNIFORM | G.COPY_DST)];
+    device.queue.writeBuffer(this.deel[1], 0, Uint32Array.of(MB, 0, 0, 0));
+
+    // per groep de vorm (raster van de punten) en het materiaal
+    const vorm = new ArrayBuffer(nG * 32), vf = new Float32Array(vorm), vu = new Uint32Array(vorm), gd = new Float32Array(nG * 64);
+    this.groepBuf = this.buffer(nG * 256, G.UNIFORM | G.COPY_DST);
+    let wijzerNr = 0;
+    this.wijzerInfo = [];
+    this.stof = model.groepen.map((g, i) => {
+      const info = inhoud.groepen[g.naam], m = inhoud.materialen[info.mat] || { kleur: [0.5, 0.5, 0.5], ruw: 0.6, metaal: 0 }, isGlas = info.soort === 'glas';
+      vf.set(g.stap, i * 8); vu[i * 8 + 3] = g.woorden; vf.set(g.stapUv, i * 8 + 4);
+      if (info.wijzer) { vu[i * 8 + 6] = ++wijzerNr; this.wijzerInfo.push(info.wijzer); }
+      const o = i * 64, zet = (p, ...w) => gd.set(w, o + p);
+      const s = { naam: g.naam, info, m, zone: g.zone, glas: isGlas };
+      if (isGlas) {
+        const lood = ['glas_lood', 'matglas'].includes(info.mat), kap = info.mat === 'kapglas', helder = g.zone === 'binnen' && !lood && info.mat !== 'uurglas' ? 0.2 : 1;
+        zet(0, 0.8 * helder, 0.84 * helder, 0.82 * helder, kap ? 0.35 : 0.05);
+        zet(4, 0, 0, 0, info.mat === 'uurglas' ? 0.9 : kap ? 0.55 : helder < 1 ? 0.06 : 0.1);
+        s.kleur = g.uv && lood ? 'patroon_matglas.png' : null;
+        s.soort = { glas: true, uv: g.uv, schaduw: g.zone === 'binnen' };
+      } else {
+        const t = m.tegel;
+        zet(0, ...m.kleur, m.ruw ?? 0.6);
+        zet(4, ...(m.gloed || [0, 0, 0]), m.metaal ?? 0);
+        zet(8, info.vc ? info.vc.schaal : info.lm.schaal, (info.vc ? info.vc.zon : info.lm.zon?.schaal) || 0, g.zone === 'binnen' ? 0.06 : 0.5, 0);
+        zet(12, ...(t?.maat_m || [1, 1]), ...(t?.stenen?.stenen || [1, 1]));
+        if (t?.stenen) { const q = t.stenen; zet(16, q.lengte_m, q.rij_m, q.even_rijen ? 1 : 0, q.keper); zet(20, 2 * q.golf_m, 2 * q.rij_spreiding, 2 * q.lengte_spreiding, q.verband_spreiding); zet(24, 2 * q.scheef_m, q.golf_schaal, 0, 0); }
+        if (['gras', 'noord_gras'].includes(info.mat)) gd[o + 26] = 1;
+        if (t) { s.kleur = t.kleur; s.nr = t.nr; }
+        if (info.lm) { s.lm = info.lm.bestand; s.lmZon = info.lm.zon?.bestand; }
+        s.soort = { vc: info.soort === 'vc', lm: info.soort === 'lm', uv: g.uv, tegel: t ? (t.coord === 'lm' ? 'lm' : 'uv') : '', stenen: !!t?.stenen && this.keuze.stenen, nat: !!info.lm_ruw, rug: g.naam === 'buiten_lei_lm', wijzer: !!info.wijzer };
+      }
+      s.rondom = g.zone === 'binnen' ? 'binnen' : !isGlas && ['kassei', 'trottoir'].includes(info.mat) && inhoud.omgeving.spiegel_plein ? 'plein' : 'buiten';
+      return s;
+    });
+    this.groepData = gd;
+    this.vormBuf = this.buffer(vorm.byteLength, G.STORAGE | G.COPY_DST);
+    device.queue.writeBuffer(this.vormBuf, 0, vorm);
+    device.queue.writeBuffer(this.groepBuf, 0, gd);
+
+    // indelingen
+    const buf = (binding, visibility, type) => ({ binding, visibility, buffer: { type } }), tex = (binding, viewDimension = '2d', sampleType = 'float') => ({ binding, visibility: L.FRAGMENT, texture: { sampleType, viewDimension } });
+    const opslag = [1, 2, 3, 4].map((i) => buf(i, L.VERTEX, 'read-only-storage'));
+    this.laag0 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), ...opslag, tex(5, '2d-array', 'depth'), { binding: 6, visibility: L.FRAGMENT, sampler: { type: 'comparison' } }, tex(7), { binding: 8, visibility: L.FRAGMENT, sampler: {} }, { binding: 9, visibility: L.FRAGMENT, sampler: {} }] });
+    this.laag1 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), tex(1), tex(2), tex(3), tex(4), tex(5, 'cube')] });
+    this.laagS = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX, 'uniform'), ...opslag, buf(5, L.VERTEX, 'uniform')] });
+    const opslag0 = [this.paginaBuf, this.blokBuf, this.zichtBuf, this.vormBuf].map((buffer, i) => ({ binding: i + 1, resource: { buffer } }));
+    this.groep0 = device.createBindGroup({ layout: this.laag0, entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }, ...opslag0, { binding: 5, resource: this.schaduwTex.createView({ dimension: '2d-array' }) }, { binding: 6, resource: this.vergelijk }, { binding: 7, resource: this.dfg.createView() }, { binding: 8, resource: this.herhaal }, { binding: 9, resource: this.klem }] });
+    this.kaskadeU = this.kaskades.map((_, k) => { const b = this.buffer(16, G.UNIFORM | G.COPY_DST); device.queue.writeBuffer(b, 0, Uint32Array.of(k, 0, 0, 0)); return b; });
+    this.groepS = this.kaskadeU.map((b) => device.createBindGroup({ layout: this.laagS, entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }, ...opslag0, { binding: 5, resource: { buffer: b } }] }));
+
+    // programma's, naast elkaar gebouwd
+    const cache = new Map(), taken = [], indeling = device.createPipelineLayout({ bindGroupLayouts: [this.laag0, this.laag1] });
+    const kleurDoel = (blend) => [{ format: this.formaat, ...(blend ? { blend } : {}) }];
+    const DOOR = { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' } };
+    for (const s of this.stof) {
+      const sleutel = JSON.stringify(s.soort);
+      if (!cache.has(sleutel)) {
+        const p = {};
+        cache.set(sleutel, p);
+        const module = device.createShaderModule({ code: s.glas ? S.glas(s.soort, this.keuze.schaduw) : S.vast(s.soort, this.keuze.schaduw) });
+        taken.push(device.createRenderPipelineAsync({
+          layout: indeling, vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: kleurDoel(s.glas && DOOR) },
+          primitive: { topology: 'triangle-list', cullMode: s.glas || s.soort.rug ? 'none' : 'back' },
+          depthStencil: { format: 'depth32float', depthWriteEnabled: !s.glas, depthCompare: 'greater-equal' },
+        }).then((x) => { p.p = x; }));
+      }
+      s.p = cache.get(sleutel);
+    }
+    const mH = device.createShaderModule({ code: S.HOEKEN });
+    taken.push(device.createComputePipelineAsync({ layout: 'auto', compute: { module: mH, entryPoint: 'cs' } }).then((p) => {
+      this.hoekenP = p;
+      const maak = (lijst, deel) => device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [this.paginaBuf, this.blokBuf, this.zichtBuf, lijst, deel].map((buffer, i) => ({ binding: i, resource: { buffer } })) });
+      this.hoekenG = [maak(this.lijstBuf, this.deel[0]), maak(this.lijstSchaduw, this.deel[1])];
+    }));
+    const mS = device.createShaderModule({ code: S.SCHADUW_VORM });
+    taken.push(device.createRenderPipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [this.laagS] }), vertex: { module: mS, entryPoint: 'vs' }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: { format: 'depth16unorm', depthWriteEnabled: true, depthCompare: 'less-equal' } }).then((p) => { this.schaduwP = p; }));
+    const vol = (code, targets, extra = {}) => { const module = device.createShaderModule({ code }); return device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets }, primitive: { topology: 'triangle-list' }, ...extra }); };
+    this.laagLucht = null;
+    taken.push(vol(S.LUCHT, kleurDoel(), { depthStencil: { format: 'depth32float', depthWriteEnabled: false, depthCompare: 'equal' } }).then((p) => { this.luchtP = p; this.luchtG0 = device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }] }); }));
+    taken.push(vol(S.STAPEL, [{ format: 'rgba16float' }]).then((p) => { this.stapelP = p; }));
+    taken.push(vol(S.EIND, [{ format: this.schermFormaat }]).then((p) => { this.eindP = p; }));
+    this.programmas = cache.size + 5;
+    let klaar = 0;
+    for (const t of taken) t.then(() => { klaar++; voortgang?.(klaar / taken.length); });
+    await Promise.all(taken);
+  }
+
+  zetPagina(i, plek, data) {
+    const { model: m, device } = this, [, , , eerste, aantal] = m.paginas[i], woord = (plek * m.paginaBytes) / 4;
+    device.queue.writeBuffer(this.paginaBuf, plek * m.paginaBytes, data);
+    const r = new ArrayBuffer(aantal * 32), f = new Float32Array(r), u = new Uint32Array(r);
+    for (let k = 0; k < aantal; k++) {
+      const b = eerste + k, o = k * 8;
+      f[o] = m.o[b * 3]; f[o + 1] = m.o[b * 3 + 1]; f[o + 2] = m.o[b * 3 + 2]; u[o + 3] = woord + m.punt[b];
+      f[o + 4] = m.u[b * 2]; f[o + 5] = m.u[b * 2 + 1]; u[o + 6] = woord + m.hoek[b]; u[o + 7] = m.nd[b] | (m.groep[b] << 16);
+    }
+    device.queue.writeBuffer(this.blokBuf, eerste * 32, r);
+  }
+
+  /** Koppelt de texturen van een materiaal; opnieuw als er een andere maat van een textuur binnenkomt. */
+  koppel(i, T) {
+    const s = this.stof[i], z = (naam, anders) => (naam && T.zicht(naam)) || anders, { device } = this;
+    const heeft = s.kleur && T.zicht(s.kleur) && (!s.nr || T.zicht(s.nr)) ? 1 : 0;
+    if (this.groepData[i * 64 + 11] !== heeft) { this.groepData[i * 64 + 11] = heeft; device.queue.writeBuffer(this.groepBuf, (i * 64 + 11) * 4, Float32Array.of(heeft)); }
+    s.groep = device.createBindGroup({ layout: this.laag1, entries: [{ binding: 0, resource: { buffer: this.groepBuf, offset: i * 256, size: 256 } }, { binding: 1, resource: z(s.kleur, this.leeg1) }, { binding: 2, resource: z(s.nr, this.leegNr) }, { binding: 3, resource: z(s.lm, this.leegLm) }, { binding: 4, resource: z(s.lmZon, this.leegZwart) }, { binding: 5, resource: this.kubussen[s.rondom] }] });
+  }
+  zetLucht(zicht) { this.luchtG1 = this.device.createBindGroup({ layout: this.luchtP.getBindGroupLayout(1), entries: [{ binding: 0, resource: zicht }, { binding: 1, resource: this.luchtKlem }] }); }
+
+  // ---------------------------------------------------------------- rondom-beelden: van glad naar ruw
+  async maakKubussen(bronnen) {
+    const { device } = this, F = GPUTextureUsage, module = device.createShaderModule({ code: S.KUBUS }), N = 256, formaat = this.formaat;
+    const p = Object.fromEntries(await Promise.all(['glad', 'halveer', 'ruwer'].map(async (n) => [n, await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: n, targets: [{ format: formaat }] }, primitive: { topology: 'triangle-list' } })])));
+    this.kubussen = {};
+    for (const [naam, { breed, hoog, data, plafond }] of Object.entries(bronnen)) {
+      const bron = device.createTexture({ size: [breed, hoog], format: 'rgb9e5ufloat', usage: F.TEXTURE_BINDING | F.COPY_DST });
+      device.queue.writeTexture({ texture: bron }, data, { bytesPerRow: breed * 4 }, [breed, hoog]);
+      const kubus = (maten) => device.createTexture({ size: [N, N, 6], format: formaat, mipLevelCount: maten, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT });
+      const glad = kubus(9), uit = kubus(6), enc = device.createCommandEncoder(), weg = [bron, glad];
+      const teken = (prog, doel, mip, ruw, bindt) => {
+        for (let kant = 0; kant < 6; kant++) {
+          const u = this.buffer(16, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST), d = new ArrayBuffer(16);
+          weg.push(u);
+          new Uint32Array(d)[0] = kant; new Float32Array(d).set([ruw, N >> mip, plafond ?? 60000], 1);
+          device.queue.writeBuffer(u, 0, d);
+          const q = enc.beginRenderPass({ colorAttachments: [{ view: doel.createView({ dimension: '2d', baseArrayLayer: kant, arrayLayerCount: 1, baseMipLevel: mip, mipLevelCount: 1 }), loadOp: 'clear', storeOp: 'store' }] });
+          q.setPipeline(p[prog]);
+          q.setBindGroup(0, device.createBindGroup({ layout: p[prog].getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: u } }, { binding: 2, resource: this.luchtKlem }, bindt] }));
+          q.draw(3); q.end();
+        }
+      };
+      const los = (mip) => ({ binding: 3, resource: glad.createView({ dimension: 'cube', baseMipLevel: mip, mipLevelCount: 1 }) });
+      teken('glad', glad, 0, 0, { binding: 1, resource: bron.createView() });
+      for (let mip = 1; mip < 9; mip++) teken('halveer', glad, mip, 0, los(mip - 1));
+      teken('glad', uit, 0, 0, { binding: 1, resource: bron.createView() });
+      for (let mip = 1; mip < 6; mip++) teken('ruwer', uit, mip, 1 - Math.sqrt(1 - mip / 5), { binding: 3, resource: glad.createView({ dimension: 'cube' }) });
+      device.queue.submit([enc.finish()]);
+      device.queue.onSubmittedWorkDone().then(() => weg.forEach((x) => x.destroy()));
+      this.kubussen[naam] = uit.createView({ dimension: 'cube' });
+    }
+  }
+
+  // ---------------------------------------------------------------- maten
+  zetMaat(b, h) {
+    const { device, canvas } = this, F = GPUTextureUsage;
+    if (this.uit?.[0] === b && this.uit?.[1] === h) return;
+    canvas.width = b; canvas.height = h;
+    this.uit = [b, h];
+    for (const t of this.doelen || []) t.destroy();
+    const groot = [Math.ceil(b * this.keuze.grootst), Math.ceil(h * this.keuze.grootst)];
+    this.kleur = device.createTexture({ size: groot, format: this.formaat, usage: F.RENDER_ATTACHMENT | F.TEXTURE_BINDING });
+    this.diepte = device.createTexture({ size: groot, format: 'depth32float', usage: F.RENDER_ATTACHMENT | F.TEXTURE_BINDING });
+    this.stapel = [0, 1].map(() => device.createTexture({ size: [b, h], format: 'rgba16float', usage: F.RENDER_ATTACHMENT | F.TEXTURE_BINDING }));
+    this.doelen = [this.kleur, this.diepte, ...this.stapel];
+    this.groot = groot;
+    this.stapelG = null; this.eindG = null; this.vorig = null;
+    this.doelBytes = groot[0] * groot[1] * ((this.formaat === 'rgba16float' ? 8 : 4) + 4) + b * h * 16;
+  }
+  maakStapel() {
+    const { device } = this;
+    this.stapelG = [0, 1].map((k) => device.createBindGroup({ layout: this.stapelP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.stapelBuf } }, { binding: 1, resource: this.kleur.createView() }, { binding: 2, resource: this.diepte.createView() }, { binding: 3, resource: this.stapel[1 - k].createView() }, { binding: 4, resource: this.lin }] }));
+    this.eindG = [0, 1].map((k) => device.createBindGroup({ layout: this.eindP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.eindBuf } }, { binding: 1, resource: this.stapel[k].createView() }] }));
+  }
+
+  // ---------------------------------------------------------------- de schaduwkaarten
+  /** Zet kaart k over een vierkant van maat bij maat rond een punt, op hele beeldpunten zodat de rand niet zwemt. */
+  richtSchaduw(k, midden, maat, zon) {
+    const ver = 340, op = [0, 1, 0], U = uitprod(op, zon), l = Math.hypot(...U), u = U.map((x) => x / l), w = uitprod(zon, u), px = maat / S.SCHADUW;
+    const x = Math.round(inprod(u, midden) / px) * px, y = Math.round(inprod(w, midden) / px) * px, z = inprod(zon, midden);
+    // rijen: naar rechts, omlaag en van de zon af
+    this.kaskades[k] = { ...this.kaskades[k], maat, midden, ver, vers: false, m: Float64Array.of(u[0] / maat, -w[0] / maat, -zon[0] / ver, 0, u[1] / maat, -w[1] / maat, -zon[1] / ver, 0, u[2] / maat, -w[2] / maat, -zon[2] / ver, 0, 0.5 - x / maat, 0.5 + y / maat, 0.5 + z / ver, 1) };
+  }
+  schaduwVp(k) {       // dezelfde kaart als schermmatrix, voor het kiezen van de blokjes
+    const m = this.kaskades[k].m, r = Float64Array.from(m);
+    for (let i = 0; i < 4; i++) { r[i * 4] = 2 * m[i * 4] - m[i * 4 + 3]; r[i * 4 + 1] = m[i * 4 + 3] - 2 * m[i * 4 + 1]; }
+    // wat verder naar de zon staat dan de kaart diep is telt mee: de shader drukt het plat op de kaart
+    for (let i = 0; i < 4; i++) r[i * 4 + 2] = m[i * 4 + 3] - (m[i * 4 + 3] - m[i * 4 + 2]) * 0.2;
+    return r;
+  }
+
+  // ---------------------------------------------------------------- een beeld
+  /** z: { oog, yaw, pitch, fov, schaal, belichting, licht, stil, hoogstens, grens, scherpte, schaduwKaart, kies } */
+  teken(z) {
+    const { device, model } = this, q = device.queue, [B, H] = this.uit, D = this.beeldData;
+    if (!this.stapelG) this.maakStapel();
+    const w = Math.min(this.groot[0], Math.max(64, Math.round(B * z.schaal))), h = Math.min(this.groot[1], Math.max(64, Math.round(H * z.schaal)));
+    const P = perspectief(z.fov, B / H, DICHTBIJ), V = kijk(z.oog, z.yaw, z.pitch), vp = keer(P, V);
+    this.nr++;
+    const jx = halton((this.nr % 1024) + 1, 2) - 0.5, jy = halton((this.nr % 1024) + 1, 3) - 0.5;
+    const J = een(); J[12] = (2 * jx) / w; J[13] = (-2 * jy) / h;
+    const vpJ = keer(J, vp), terug = omgekeerd(keer(J, keer(P, kijk([0, 0, 0], z.yaw, z.pitch))));
+    this.vp = vp; this.inMaat = [w, h];
+
+    // welke blokjes?
+    const perRad = H / 2 / Math.tan((z.fov * Math.PI) / 360);
+    this.perRad = perRad;
+    let lijstKlaar = !z.kies && !this.lijstNieuw;
+    if (!lijstKlaar) {
+      const k = { vp, oog: z.oog, perRad, drempel: z.drempel, grover: z.grover };
+      while (!model.kies(k, this.keus)) k.drempel *= 1.25;
+      this.drempelNu = k.drempel;
+      if (this.keus.nB) q.writeBuffer(this.zichtBuf, 0, this.keus.lijst, 0, this.keus.nB * 2);
+      this.lijstNieuw = false;
+    }
+    const kS = z.schaduwKaart;
+    if (kS >= 0) {
+      const c = this.kaskades[kS], k = { vp: this.schaduwVp(kS), fout: (c.maat / S.SCHADUW) * (kS ? 0.5 : 0.8) };
+      while (!model.kies(k, this.keusS)) k.fout *= 1.4;
+      if (this.keusS.nB) q.writeBuffer(this.zichtBuf, this.keusS.beginB * 8, this.keusS.lijst, this.keusS.beginB * 2, this.keusS.nB * 2);
+      c.vers = true; c.nr = this.nr;
+    }
+    this.planten?.kies(z, { vp, perRad, nieuw: !lijstKlaar }, kS >= 0 && this.schaduwVp(kS), kS >= 0 && this.kaskades[kS].maat);
+
+    // de gegevens van dit beeld
+    const L = z.licht;
+    D.set(vpJ, 0); D.set(terug, 16); D.set(this.wijzers[0], 32); D.set(this.wijzers[1], 48);
+    this.kaskades.forEach((c, k) => { D.set(c.m, 64 + k * 16); D.set([c.nr >= 0 ? c.maat : 0, (c.maat / S.SCHADUW) * 1.4 + 0.004, c.ver || 1, Math.min(0.02, 0.35 / (c.maat || 1))], 112 + k * 4); });
+    D.set([...z.oog, z.belichting], 124); D.set([...L.zon, L.zonDeel], 128); D.set([...L.zonKleur, L.zacht], 132); D.set([...L.hemelDeel, L.grijs], 136); D.set([...L.hemelVlak, z.betr], 140);
+    D.set([...L.zonVlak, 0], 144); D.set(L.lucht, 148);
+    const verh = w / B;
+    D.set([w, h, Math.min(1, verh) * (z.stil ? 0.7 : 0.8), this.nr % 4096], 152); D.set([L.glans, perRad, 0, 0], 156);
+    q.writeBuffer(this.beeldBuf, 0, D);
+
+    const enc = device.createCommandEncoder(), T = this.vragen && this.tijdLees.find((t) => t.vrij);
+    const tijd = (i) => (T ? { timestampWrites: { querySet: this.vragen, beginningOfPassWriteIndex: i * 2, endOfPassWriteIndex: i * 2 + 1 } } : {});
+    // 1. hoekenlijsten
+    const c = enc.beginComputePass(tijd(0));
+    c.setPipeline(this.hoekenP);
+    if (!lijstKlaar && this.keus.nB) { c.setBindGroup(0, this.hoekenG[0]); c.dispatchWorkgroups(this.keus.nB); }
+    if (kS >= 0 && this.keusS.nB) { c.setBindGroup(0, this.hoekenG[1]); c.dispatchWorkgroups(this.keusS.nB); }
+    this.planten?.reken(c);
+    c.end();
+    // 2. schaduw
+    if (kS >= 0) {
+      const s = enc.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: this.schaduwLagen[kS], depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' }, ...tijd(1) });
+      s.setPipeline(this.schaduwP); s.setBindGroup(0, this.groepS[kS]); s.setIndexBuffer(this.lijstSchaduw, 'uint32');
+      const t = this.keusS.trek;
+      let van = -1, tel = 0;
+      const ga = () => { if (tel) s.drawIndexed(tel, 1, van); tel = 0; };
+      for (let i = 0; i < t.length; i += 3) { if (this.stof[t[i]].glas) { ga(); continue; } if (!tel) van = t[i + 1]; tel += t[i + 2]; }
+      ga();
+      this.planten?.tekenSchaduw(s, kS);
+      s.end();
+    }
+    // 3. het beeld
+    const p = enc.beginRenderPass({ colorAttachments: [{ view: this.kleur.createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'store' }], depthStencilAttachment: { view: this.diepte.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' }, ...tijd(2) });
+    p.setViewport(0, 0, w, h, 0, 1); p.setScissorRect(0, 0, w, h);
+    p.setBindGroup(0, this.groep0); p.setIndexBuffer(this.lijstBuf, 'uint32');
+    const t = this.keus.trek, ruiten = [];
+    let prog = null, opdrachten = 0;
+    const doe = (i) => { const s = this.stof[t[i]]; if (!s.p.p || !s.groep) return; if (prog !== s.p.p) { prog = s.p.p; p.setPipeline(prog); } p.setBindGroup(1, s.groep); p.drawIndexed(t[i + 2], 1, t[i + 1]); opdrachten++; };
+    for (let i = 0; i < t.length; i += 3) if (this.stof[t[i]].glas) ruiten.push(i); else doe(i);
+    if (this.planten) { opdrachten += this.planten.teken(p); prog = null; }
+    if (this.luchtG1) { p.setPipeline(this.luchtP); p.setBindGroup(0, this.luchtG0); p.setBindGroup(1, this.luchtG1); p.draw(3); }
+    p.setBindGroup(0, this.groep0); p.setIndexBuffer(this.lijstBuf, 'uint32'); prog = null;
+    for (let i = ruiten.length - 1; i >= 0; i--) doe(ruiten[i]);
+    p.end();
+    // 4. stapelen
+    const SD = new Float32Array(28), leeg = !this.vorig || z.opnieuw;
+    SD.set(leeg ? een() : keer(this.vorig.vp, omgekeerd(vp)), 0);
+    SD.set([w, h, B, H, jx, jy, ...this.groot, z.hoogstens, z.grens, leeg ? 1 : z.belichting / this.vorig.belichting, leeg ? 1 : 0], 16);
+    q.writeBuffer(this.stapelBuf, 0, SD);
+    this.tel = 1 - this.tel;
+    const st = enc.beginRenderPass({ colorAttachments: [{ view: this.stapel[this.tel].createView(), loadOp: 'clear', storeOp: 'store' }], ...tijd(3) });
+    st.setPipeline(this.stapelP); st.setBindGroup(0, this.stapelG[this.tel]); st.draw(3); st.end();
+    this.vorig = { vp, belichting: z.belichting };
+    // 5. naar het scherm
+    q.writeBuffer(this.eindBuf, 0, Float32Array.of(B, H, z.scherpte, this.nr % 64));
+    const e = enc.beginRenderPass({ colorAttachments: [{ view: this.context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }], ...tijd(4) });
+    e.setPipeline(this.eindP); e.setBindGroup(0, this.eindG[this.tel]); e.draw(3); e.end();
+    if (T) { enc.resolveQuerySet(this.vragen, 0, 10, this.tijdBuf, 0); enc.copyBufferToBuffer(this.tijdBuf, 0, T.b, 0, 96); T.vrij = false; }
+    q.submit([enc.finish()]);
+    if (T) this.leesTijd(T, kS >= 0, !lijstKlaar);
+    this.meting.opdrachten = opdrachten;
+    this.meting.driehoeken = this.keus.nH / 3 + (this.planten?.meting.driehoeken || 0);
+    this.meting.blokjes = this.keus.nB;
+  }
+
+  leesTijd(T, metSchaduw, metHoeken) {
+    T.b.mapAsync(GPUMapMode.READ).then(() => {
+      const t = new BigUint64Array(T.b.getMappedRange()), ms = (i) => Number(t[i * 2 + 1] - t[i * 2]) / 1e6;
+      // van het begin van de eerste tot het eind van de laatste stap: op een telefoon en een Mac lopen de stappen door elkaar heen
+      const d = { hoeken: ms(0), schaduw: metSchaduw ? ms(1) : 0, beeld: ms(2), stapel: ms(3), eind: ms(4) }, getal = (i) => Number(t[i] - t[4]) / 1e6, heel = Math.max(getal(5), getal(7), getal(9)) - Math.min(0, getal(6), metHoeken ? getal(0) : 0);
+      if (heel > 0 && heel < 1000) { this.meting.delen = d; if (!metSchaduw) { this.meting.gpu = heel; this.bijGpuTijd?.(heel); } }
+      T.b.unmap(); T.vrij = true;
+    }).catch(() => { T.vrij = true; });
+  }
+
+  /** De plek in de wereld onder een punt van het scherm (0..1, vanaf linksboven), of null in de lucht. */
+  async plekOp(x, y) {
+    const { device } = this, G = GPUBufferUsage;
+    if (!this.plekP) this.plekP = await device.createComputePipelineAsync({ layout: 'auto', compute: { module: device.createShaderModule({ code: '@group(0) @binding(0) var d: texture_depth_2d; @group(0) @binding(1) var<storage, read_write> u: array<f32>; @group(0) @binding(2) var<uniform> p: vec4f; @compute @workgroup_size(1) fn cs() { u[0] = textureLoad(d, vec2i(p.xy), 0); }' }), entryPoint: 'cs' } });
+    const uit = this.buffer(16, G.STORAGE | G.COPY_SRC), lees = this.buffer(16, G.MAP_READ | G.COPY_DST), u = this.buffer(16, G.UNIFORM | G.COPY_DST), terug = omgekeerd(this.vp), [w, h] = this.inMaat;
+    device.queue.writeBuffer(u, 0, Float32Array.of(Math.floor(x * w), Math.floor(y * h), 0, 0));
+    const enc = device.createCommandEncoder(), c = enc.beginComputePass();
+    c.setPipeline(this.plekP); c.setBindGroup(0, device.createBindGroup({ layout: this.plekP.getBindGroupLayout(0), entries: [{ binding: 0, resource: this.diepte.createView() }, { binding: 1, resource: { buffer: uit } }, { binding: 2, resource: { buffer: u } }] })); c.dispatchWorkgroups(1); c.end();
+    enc.copyBufferToBuffer(uit, 0, lees, 0, 16);
+    device.queue.submit([enc.finish()]);
+    await lees.mapAsync(GPUMapMode.READ);
+    const d = new Float32Array(lees.getMappedRange())[0];
+    lees.unmap(); for (const b of [uit, lees, u]) b.destroy();
+    if (d <= 0) return null;
+    const p = keerPunt(terug, [x * 2 - 1, 1 - y * 2, d]);
+    return [p[0] / p[3], p[1] / p[3], p[2] / p[3]];
+  }
+
+  /** Bytes op de videokaart die deze motor zelf vasthoudt (zonder texturen van het model). */
+  get bytes() {
+    return { vorm: this.paginaBuf.size, lijsten: this.blokBuf.size + this.zichtBuf.size + this.lijstBuf.size + this.lijstSchaduw.size, schaduw: S.SCHADUW ** 2 * 2 * S.KASKADES, beeld: this.doelBytes, rondom: 3 * 6 * 256 * 256 * 1.33 * (this.formaat === 'rgba16float' ? 8 : 4) };
+  }
+}
+
+function naarHalf(x) {
+  if (x < 6e-5) return 0;
+  const e = Math.floor(Math.log2(x));
+  return ((e + 15) << 10) | Math.min(1023, Math.round((x / 2 ** e - 1) * 1024));
+}
+
+/** Radiance HDR (RGBE, gecomprimeerd per regel) naar het deelexponentformaat van de videokaart. */
+export function leesHdr(buf) {
+  const b = new Uint8Array(buf);
+  let p = 0, regel = '', breed = 0, hoog = 0;
+  for (;;) {
+    regel = '';
+    while (b[p] !== 10) regel += String.fromCharCode(b[p++]);
+    p++;
+    const m = /^-Y (\d+) \+X (\d+)$/.exec(regel);
+    if (m) { hoog = +m[1]; breed = +m[2]; break; }
+  }
+  const uit = new Uint32Array(breed * hoog), rij = new Uint8Array(breed * 4);
+  for (let y = 0; y < hoog; y++) {
+    if (b[p] === 2 && b[p + 1] === 2 && ((b[p + 2] << 8) | b[p + 3]) === breed) {
+      p += 4;
+      for (let k = 0; k < 4; k++) for (let x = 0; x < breed;) { let n = b[p++]; if (n > 128) { n -= 128; const v = b[p++]; while (n--) rij[k * breed + x++] = v; } else while (n--) rij[k * breed + x++] = b[p++]; }
+    } else for (let x = 0; x < breed; x++) for (let k = 0; k < 4; k++) rij[k * breed + x] = b[p++];
+    for (let x = 0; x < breed; x++) {
+      const e = rij[3 * breed + x];
+      if (!e) continue;
+      // RGBE: mantisse / 256 * 2^(e - 128); RGB9E5: mantisse / 512 * 2^(E - 15)
+      let E = e - 128 + 15, s = 2;
+      if (E < 0) { s *= 2 ** E; E = 0; }
+      const m = (k) => Math.min(511, Math.round((rij[k * breed + x] + 0.5) * s));
+      uit[y * breed + x] = E > 31 ? 0xffffffff : (m(0) | (m(1) << 9) | (m(2) << 18) | (E << 27)) >>> 0;
+    }
+  }
+  return { breed, hoog, data: uit };
+}

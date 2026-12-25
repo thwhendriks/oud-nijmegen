@@ -1,0 +1,144 @@
+// Bundelt wat de kijker met WebGPU naast de vorm nodig heeft: texturen, planten, rondom-beelden en de vlakken om op te lopen.
+// Aangeroepen door delen.mjs (taak "texturen"), na de taak "pagina".
+//
+// Een KTX2-bestand bewaart zijn maten van klein naar groot. Daar maakt de kijker gebruik van: beeld_begin.bin heeft van elke
+// textuur alleen de maten tot 256 beeldpunten, voor het eerste beeld. De grote maten staan in beeld_*.bin (de hele bestanden
+// achter elkaar) en die vraagt de browser er los uit (HTTP Range), alleen voor wat je van dichtbij ziet.
+import { createHash } from 'node:crypto';
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs';
+import { join } from 'node:path';
+import { deflateRawSync } from 'node:zlib';
+
+const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
+
+export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) {
+  const manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), vorm = JSON.parse(readFileSync(join(DELEN, 'vorm.json'), 'utf8'));
+  for (const f of readdirSync(DELEN)) if (/^(beeld|planten)_.*\.bin$/.test(f)) rmSync(join(DELEN, f));
+
+  // welke texturen de kijker gebruikt
+  const nodig = new Set(['hemel.png', 'patroon_matglas.png']);
+  for (const g of vorm.groepen) {
+    const info = manifest.groepen[g.naam], m = manifest.materialen[info.mat];
+    if (info.soort !== 'glas' && m?.tegel) { nodig.add(m.tegel.kleur); nodig.add(m.tegel.nr); }
+    if (info.lm) { nodig.add(info.lm.bestand); if (info.lm.zon) nodig.add(info.lm.zon.bestand); }
+  }
+  const map = join(SITE, 'data', 'tex');
+  for (const f of readdirSync(map)) if (f.startsWith('planten_')) nodig.add(f.replace('.ktx2', '.png'));
+
+  // de lucht en de lichtkaarten van buiten vooraan: die bepalen het eerste beeld; de hal achteraan
+  const rang = (n) => (n === 'hemel.png' ? 0 : n.startsWith('lm_buiten') ? 1 : /^tegel_.*_kleur/.test(n) ? 2 : n.startsWith('tegel') ? 3 : n.startsWith('planten') ? 4 : 5);
+  const namen = [...nodig].sort((a, b) => rang(a) - rang(b) || (a < b ? -1 : 1)), texturen = {};
+  const begin = openSync(join(DELEN, 'beeld_begin.bin'), 'w');
+  let nr = -1, vol = Infinity, fd = 0, plekB = 0, som = 0;
+  for (const naam of namen) {
+    const pad = join(map, naam.replace('.png', '.ktx2'));
+    if (!existsSync(pad)) { console.warn('ontbreekt:', naam); continue; }
+    const b = readFileSync(pad), w = b.readUInt32LE(20), h = b.readUInt32LE(24), maten = b.readUInt32LE(40), getal = (o) => Number(b.readBigUInt64LE(o));
+    const plek = Array.from({ length: maten }, (_, k) => [getal(80 + k * 24), getal(88 + k * 24)]);
+    for (let k = 1; k < maten; k++) if (plek[k][0] + plek[k][1] > plek[k - 1][0]) throw new Error(`${naam}: maten staan niet van klein naar groot`);
+    let k0 = 0;
+    while (k0 < maten - 1 && Math.max(w, h) >> k0 > 256 && (w >> k0 + 1) % 4 === 0 && (h >> k0 + 1) % 4 === 0) k0++;
+    if (vol + b.length > BESTAND) { if (fd) closeSync(fd); fd = openSync(join(DELEN, `beeld_${++nr}.bin`), 'w'); vol = 0; }
+    writeSync(fd, b);
+    const eind = plek[k0][0] + plek[k0][1];
+    writeSync(begin, b.subarray(0, eind));
+    // [breedte, hoogte, 1 = UASTC (anders ETC1S), bytes, plek in begin, bytes in begin, kleinste maat die daar ontbreekt, bestand, plek, einde van de kop, [plek, bytes] per maat]
+    const kop = Math.max(80 + maten * 24, b.readUInt32LE(48) + b.readUInt32LE(52), b.readUInt32LE(56) + b.readUInt32LE(60), getal(64) + getal(72));
+    texturen[naam] = [w, h, b.readUInt32LE(44) === 1 ? 0 : 1, b.length, plekB, eind, k0, nr, vol, kop, plek.slice(0, k0)];
+    vol += b.length; som += b.length; plekB += eind;
+  }
+  closeSync(fd); closeSync(begin);
+  console.log(`${namen.length} texturen: ${(plekB / 1e6).toFixed(1)} MB voor het eerste beeld, ${(som / 1e6).toFixed(1)} MB in ${nr + 1} bestanden`);
+
+  // planten: hoogstens BESTAND per stuk
+  const planten = {};
+  for (const [soort, f] of [['l', 'planten_licht.bin'], ['v', 'planten.bin']]) {
+    const b = readFileSync(join(SITE, 'data', f)), stuk = Math.floor(BESTAND / 4) * 4;
+    planten[soort] = [];
+    for (let i = 0; i * stuk < b.length; i++) { const d = b.subarray(i * stuk, (i + 1) * stuk), n = `planten_${soort}_${i}.bin`; writeFileSync(join(DELEN, n), d); planten[soort].push([n, d.length]); }
+  }
+
+  // de vlakken met een lichtkaart: vloeren om op te staan en muren om tegen te stoten, in stappen van 1/128 m
+  const vloer = [], muur = [], S = 128, dicht = {}, halVoor = {}, grond = [];
+  for (const g of vorm.groepen) {
+    const info = manifest.groepen[g.naam];
+    if (info.soort !== 'lm') continue;
+    const t = JSON.parse(readFileSync(join(DELEN, 'tussen', `${g.naam}.json`), 'utf8')), d = readFileSync(join(DELEN, 'tussen', `${g.naam}.bin`)), vast = !DOORLOOP.has(info.mat), lm = t.woorden - 1;
+    const gras = ['gras', 'noord_gras'].includes(info.mat) ? { naam: g.naam, d: [] } : null;
+    if (gras) grond.push(gras);
+    let som = 0, somUv = 0;
+    for (const [p, , h, nd, , , ox, oy, oz] of t.blokjes) {
+      const punt = (i) => { const o = p + d[t.bytesP + h + i] * t.woorden * 4; return [ox + d.readUInt16LE(o) * t.stap[0], oy + d.readUInt16LE(o + 2) * t.stap[1], oz + d.readUInt16LE(o + 4) * t.stap[2]]; };
+      for (let i = 0; i < nd * 3; i += 3) {
+        const a = punt(i), b = punt(i + 1), c = punt(i + 2);
+        const u = b.map((x, k) => x - a[k]), v = c.map((x, k) => x - a[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n);
+        const w = [0, 1, 2].map((k) => { const x = d.readUInt32LE(p + (d[t.bytesP + h + i + k] * t.woorden + lm) * 4); return [(x & 32767) / 32767, ((x >>> 15) & 32767) / 32767]; });
+        gras?.d.push([a, b, c].flatMap((x, k) => [x[0], x[2], ...w[k], x[1]]));
+        som += l; somUv += Math.abs((w[1][0] - w[0][0]) * (w[2][1] - w[0][1]) - (w[2][0] - w[0][0]) * (w[1][1] - w[0][1]));
+        if (l < 1e-6) continue;
+        const y = [a[1], b[1], c[1]], hoek = n[1] / l, uit = [...a, ...b, ...c].map((x) => Math.round(x * S));
+        if (hoek >= 0.75) { vloer.push(...uit); if (info.mat === 'tegel') meetHalVoor(halVoor, [...a, ...b, ...c]); }
+        else if (vast && hoek > -0.75 && Math.min(...y) < 3 && Math.max(...y) > -1) muur.push(...uit);
+      }
+    }
+    dicht[g.naam] = Math.round(Math.sqrt(somUv / Math.max(som, 1e-9)) * 1e5) / 1e5;       // deel van de lichtkaart per meter
+  }
+  const bots = Buffer.concat([Buffer.from(new Uint32Array([vloer.length / 9, muur.length / 9, S]).buffer), Buffer.from(new Int16Array([...vloer, ...muur].map((x) => Math.max(-32768, Math.min(32767, x)))).buffer)]);
+  writeFileSync(join(DELEN, 'botsen.bin'), deflateRawSync(bots, { level: 9 }));
+  console.log(`botsen: ${vloer.length / 9} vlakken om op te staan, ${muur.length / 9} van muren`);
+
+  const gras = legGras(leesPlanten(join(SITE, 'data', 'planten.bin')).gras, grond);
+  writeFileSync(join(DELEN, 'gras.bin'), deflateRawSync(gras.buf, { level: 9 }));
+
+  for (const f of ['spiegel_buiten.hdr', 'spiegel_binnen.hdr', 'spiegel_plein.hdr']) writeFileSync(join(DELEN, f.replace('.hdr', '.bin')), readFileSync(join(UIT, f)));
+  // De kijker zet de versie achter elke naam: zo komen nooit oude en nieuwe stukken door elkaar uit de cache van de browser.
+  const h = createHash('sha256');
+  for (const f of readdirSync(DELEN).sort()) if (f.endsWith('.bin')) h.update(f).update(readFileSync(join(DELEN, f)));
+  const versie = h.digest('hex').slice(0, 10), { standpunten_blender, groepen, ...rest } = manifest;
+  writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, groepen, vorm, texturen, planten, dicht, halVoor, gras: gras.kop }));
+}
+
+// Waar de hal aan de pleinkant begint, per halve meter afgelezen uit de tegelvloer: het middendeel springt bijna drie meter naar voren.
+function meetHalVoor(uit, d) {
+  for (let i = Math.floor(Math.min(d[0], d[3], d[6]) * 2); i <= Math.max(d[0], d[3], d[6]) * 2; i++) for (const [p, q] of [[0, 3], [3, 6], [6, 0]]) {
+    const deel = (i / 2 + 0.25 - d[p]) / (d[q] - d[p]);
+    if (deel >= 0 && deel <= 1) uit[i] = Math.max(uit[i] ?? -Infinity, Math.round((d[p + 2] + deel * (d[q + 2] - d[p + 2])) * 1000) / 1000);
+  }
+}
+
+// Gras staat in tegels van een meter. Per tegel: waar ligt hij in de lichtkaart van de grond eronder? De lichtkaart loopt over een
+// vlak gelijkmatig door, dus een beginpunt en twee hellingen zijn genoeg.
+// Uit: 12 getallen per tegel (plek, hoek, plek in de lichtkaart, maat, kwartslag of -1, hellingen), dan per grondgroep paren (tegel, zode).
+function legGras(g, grond) {
+  const T = g.tegels, nT = T.length / 8, rij = new Float32Array(nT * 12), stel = grond.map(() => []), vak = new Map(), CEL = 4;
+  const totLijn = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, f = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(x - ax - f * dx, z - az - f * dz); };
+  grond.forEach(({ d: vlakken }, q) => {
+    for (const [x0, z0, u0, v0, y0, x1, z1, u1, v1, y1, x2, z2, u2, v2, y2] of vlakken) {
+      const det = (x1 - x0) * (z2 - z0) - (x2 - x0) * (z1 - z0);
+      if (Math.abs(det) < 1e-6 || Math.max(y0, y1, y2) - Math.min(y0, y1, y2) > 0.02) continue;
+      const h = (a0, a1, a2) => [((a1 - a0) * (z2 - z0) - (a2 - a0) * (z1 - z0)) / det, ((a2 - a0) * (x1 - x0) - (a1 - a0) * (x2 - x0)) / det], [ux, uz] = h(u0, u1, u2), [vx, vz] = h(v0, v1, v2);
+      const dr = { q, y: y0, x0, z0, u0, v0, x1, z1, x2, z2, det, ux, uz, vx, vz }, deel = (f, a, b, c) => Math.floor(f(a, b, c) / CEL);
+      for (let x = deel(Math.min, x0, x1, x2); x <= deel(Math.max, x0, x1, x2); x++) for (let z = deel(Math.min, z0, z1, z2); z <= deel(Math.max, z0, z1, z2); z++) { const s = x * 100003 + z; (vak.get(s) || vak.set(s, []).get(s)).push(dr); }
+    }
+  });
+  let zonder = 0;
+  for (let i = 0; i < nT; i++) {
+    const [x, y, z, hoek, kwart, soort, variant] = T.subarray(i * 8, i * 8 + 8);
+    let best = null, af = Infinity;
+    for (const d of vak.get(Math.floor(x / CEL) * 100003 + Math.floor(z / CEL)) || []) {
+      const s = ((x - d.x0) * (d.z2 - d.z0) - (d.x2 - d.x0) * (z - d.z0)) / d.det, t = ((d.x1 - d.x0) * (z - d.z0) - (x - d.x0) * (d.z1 - d.z0)) / d.det;
+      const rand = s >= 0 && t >= 0 && s + t <= 1 ? 0 : Math.min(totLijn(x, z, d.x0, d.z0, d.x1, d.z1), totLijn(x, z, d.x1, d.z1, d.x2, d.z2), totLijn(x, z, d.x2, d.z2, d.x0, d.z0));
+      const buiten = rand + 5 * Math.abs(d.y - y);
+      if (buiten < af) { af = buiten; best = d; }
+    }
+    if (!best || af > 1.5) { zonder++; continue; }
+    const zode = g.zoden.findIndex((q) => q.soort === soort && q.variant === variant), dx = x - best.x0, dz = z - best.z0;
+    rij.set([x, y, z, hoek, best.u0 + best.ux * dx + best.uz * dz, best.v0 + best.vx * dx + best.vz * dz, g.zoden[zode].maat, soort === 2 ? -1 : kwart, best.ux, best.vx, best.uz, best.vz], i * 12);
+    stel[best.q].push(i, zode);
+  }
+  const delen = [];
+  let plek = nT * 48;
+  grond.forEach(({ naam }, q) => { if (stel[q].length) { delen.push([naam, plek, stel[q].length / 2]); plek += stel[q].length * 2; } });
+  console.log(`gras: ${nT - zonder} tegels op ${delen.length} grondgroepen${zonder ? `, ${zonder} zonder grond` : ''}`);
+  return { kop: { tegels: nT, delen }, buf: Buffer.concat([Buffer.from(rij.buffer), ...grond.map((_, q) => Buffer.from(new Uint16Array(stel[q]).buffer))]) };
+}
