@@ -30,7 +30,7 @@ function pak({ w, h, uit }, stap, ruis = () => 0) {
   const n = w * h, l = new Int16Array(n * 3), lg = (x) => Math.log2(Math.max(x, 2 ** -14)) * stap;
   let laag = 0;
   for (let i = 0; i < n; i++) {
-    const g = lg(uit[i * 3 + 1]), v = Math.round(g + ruis()), r = Math.round(lg(uit[i * 3]) - g), b = Math.round(lg(uit[i * 3 + 2]) - g);
+    const g = lg(uit[i * 3 + 1]), v = Math.round(g + ruis(i)), r = Math.round(lg(uit[i * 3]) - g), b = Math.round(lg(uit[i * 3 + 2]) - g);
     l[i] = r; l[n + i] = v; l[2 * n + i] = b; laag = Math.min(laag, v, v + r, v + b);
   }
   const b = Buffer.alloc(16 + n * 6);
@@ -42,7 +42,7 @@ function pak({ w, h, uit }, stap, ruis = () => 0) {
   return deflateRawSync(b, { level: 9 });
 }
 
-/** De lucht: alleen de hemel, met een randje onder de horizon; daaronder is het hemelbeeld van Blender effen. */
+/** De lucht: alleen de hemel, met een randje onder de horizon; daaronder is het hemelbeeld van Blender effen. De kijker laat de onderste rij doorlopen. */
 export function lucht(pad, breed = 2048, rand = 8) {
   const { w, uit } = leesHdr(pad), f = w / breed, hoog = breed / 2 / 2 + rand, a = new Float32Array(breed * hoog * 3);
   for (let y = 0; y < hoog; y++) for (let x = 0; x < breed; x++) for (let k = 0; k < 3; k++) {
@@ -51,7 +51,8 @@ export function lucht(pad, breed = 2048, rand = 8) {
     a[(y * breed + x) * 3 + k] = som / (f * f);
   }
   let toeval = 1936;
-  return pak({ w: breed, h: hoog, uit: a }, 128, () => { toeval = (Math.imul(toeval, 1664525) + 1013904223) >>> 0; return toeval / 4294967296 - 0.5; });
+  // geen ruis in de onderste rij: die loopt door tot onder je voeten, en dan werd elke afwijking een streep van boven naar beneden
+  return pak({ w: breed, h: hoog, uit: a }, 128, (i) => { if (i >= breed * (hoog - 1)) return 0; toeval = (Math.imul(toeval, 1664525) + 1013904223) >>> 0; return toeval / 4294967296 - 0.5; });
 }
 
 /** Een rondom-beeld voor de spiegeling: stappen van 1/16 stop zie je in een ruit niet. */
