@@ -4221,3 +4221,64 @@ De perrongevel blijft staan, de pleingevel schuift op. De hal is minder diep, ho
 **Open.** De dakvlakken van de middenbouw zijn 63 en 64 graden, tegen 60 en 61 op de tekening. De latei van de pleindeuren blijft 2,85 m boven de vloer. De kijkerscène is niet gebouwd; dat hoort bij de
 toets van de review-agent.
 
+### #212 · Hoe lag het terrein van de bosstrook? (Claude Code, 24-12-2026)
+
+Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was-een-helling).
+
+**Gevonden**
+- De bosstrook was geen vlak terrein, maar een begroeide helling van de pleinrand naar het erf van de gasfabriek: ca. 11,5 m breed en 8 m hoog.
+  959-3218 tekent hem, F58063, F58064 en 809779 geven de hoogte.
+- De pleinrand lag in het model in deze hoek 4 tot 5,5 m te ver naar binnen, de stoeprand in de bocht naar de Spoorstraat 1,5 tot 2,5 m te
+  dicht bij het hotel. De tramrails kloppen op 0,9 m.
+- Op de rand stond een hek (F58064, F33337).
+
+**Voorbereid**
+- `gebouw.toml`: `[omgeving.talud]` met hek en begroeiing; band, trottoir en elf bomen van de Noordrand verlegd.
+- `bouwlib/omgeving/talud.py`: snijdt het talud uit het plein, legt de helling en het erf, en zet het hek en de struiken. Alleen zonder Blender
+  gecontroleerd: de code is leesbaar, de lijnen kruisen elkaar niet, en bomen en masten staan op de stoep, op de boom bij de erfmuur na.
+- Na opmerkingen van de review-agent: de boom die over de rand stond is nagemeten. De stoep begint op 809779 breder dan eerst getekend, en de
+  stammen in de bocht staan 2 tot 3 m zuidelijker dan de toppen. Hek en zes bomen daarop aangepast.
+
+**Wat niet lukte**
+- AHN helpt niet: het plein is na de oorlog over deze plek gelegd.
+- De eerste uitkomst voor de voet, −7,5 tot −8,4 m naar gelang de gevelhoogte, was een zwakte van de vereffening. Met punten op het plein en de
+  luchtfoto van 1936 erbij is het −8,45 m, los van de gevelhoogte.
+
+**Eerste webversie (`station_web.glb`)**
+- `plein_grens_m` geldt alleen voor deze versie en loopt nu tot X 126 in plaats van X 84,4. De grens snijdt de kuil dan nog op twee plaatsen: langs Y −70,7 (79 m lang) en langs X 126, tot
+  8,45 m diep. `talud.webwand` sluit die sneden met een wand, alleen in de webopbouw.
+- Het spiegelbeeld onder het plein vervalt boven de kuil (`uitvoer._spiegelgaas`), anders steken gespiegelde bomen daar boven de grond uit.
+- Minder beplanting dan in het volledige model (9 eenvoudige bomen en 45 struiken, alleen planten die heel binnen de webgrens staan), en een lichter hek.
+
+**Kijker (three.js), nog niet aangepast**
+- De kijker heeft sinds pull request 216 een eigen rand: `grens_m` in `three/instellingen.toml`, nu X 110. Die snijdt de kuil ook open. De kijkersessie
+  verlegt hem naar ca. X 126; de snede blijft dan open tot ook daar een wand komt, bijvoorbeeld met `talud.webwand` en hun eigen grens.
+- De kijker gebruikt het volledige hek en de volledige beplanting: binnen X 126 zijn dat 30 bomen en 353 struiken op de helling.
+- Het hek is langs de straten doorgetrokken tot het einde van de helling (C), zodat een bezoeker daar niet van de rand loopt.
+
+**Gebouwd en getoetst (Claude Code, Opus 5.6)**
+- Over 959-3218 vallen de muren en de voet samen met de getekende muren en het open riool. Op F58063, F58064 en 809779 vallen stoeprand, bomen en hek samen.
+- 94.903 meetpunten op de helling en het erf: geen gat en geen deksel. Alle elf bomen staan op de grond. Langs de rand geen kier van een centimeter of meer;
+  22 van 46.341 meetstralen precies op de naad raken niets, dat is afronding.
+- Het hek loopt door op de rand, met de opening bij de gebogen muur. Op F58064 houdt het hek daar ook op.
+- Volledig model: van 5.424.586 naar 5.452.984 driehoeken. `station_web.glb`: van 506.537 naar 506.858, 15,8 MB voor en na, 15 texturen. Die grens wordt deels
+  gehaald doordat het web andere delen iets verder inklapt: perronzijde 120.697 naar 119.996, bestelgoederengebouw 29.803 naar 28.603.
+
+**Hersteld na de eerste bouw**
+- De voet had bij de bocht van de Spoorstraat een scherpe hoek; dat gaf deuken. Hij loopt nu mee met de stoep, op 11,5 m.
+- Aan de rand van het model stak de bestrating van `[bouwdeel.sporen.ballast]` tot 2 m over de helling, met een kier van 5 cm. De bovenlijn volgt nu die bestrating.
+
+**Na de review van pull request 226: bomen op de helling (Claude Code, Opus 5.6)**
+- In de eerste ronde stonden er alleen struiken, om het web licht te houden. Dat mag geen reden zijn voor het volledige model (`WERKWIJZE.md`, regel 7).
+- Nu 52 bomen: drie gemeten op F58063 en F58064 samen, elf geschat van een van beide, 38 aangenomen langs de rest van de Spoorstraat en om de hoek.
+  Daar toont de luchtfoto van 1936 een doorlopende donkere strook. Struiken van 157 naar 580.
+- Vanaf het plein staat er nu groen voor de kale overkant van de kuil.
+- Volledig model: 5.500.329 driehoeken. `station_web.glb`: ca. 507.080 driehoeken, ongeveer 16 MB, 15 texturen.
+- Op de beelden van de webversie hersteld: bomen op de knipgrens werden opengesneden, en het spiegelbeeld van een struik onder de pleinrand zweefde
+  boven de keien. De laatste aanpassing daaraan (muren blijven heel in het spiegelbeeld) is getoetst op het gebouwde bestand, zonder nieuwe webbouw
+- De meting op gaten en deksels is herhaald en geeft hetzelfde: 94.903 punten, geen gat; langs de rand dezelfde 22 stralen op de naad.
+
+**Open**
+- Alleen drie bomen op de helling zijn op twee foto's gemeten; de andere 49 zijn geschat of aangenomen (C).
+- Het erf is leeg en het model houdt op X 235 op. Vanuit de bocht is dat einde te zien als een lagere horizon.
+- Twee lichte stroken op F58064, vermoedelijk paden: zie E2.

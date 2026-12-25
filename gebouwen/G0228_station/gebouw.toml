@@ -6083,12 +6083,14 @@ rijdraad_hoogte_m = 5.9  # GN8177 met de pleincamera uit E1: 5,83 tot 6,09 m op 
 trams = []
 # Bomen langs de straten: [X, Y, hoogte, kroonstraal, soort]. Zie [omgeving.plantsoenen] voor de meting en dossier E2 voor de vervallen bomen uit ronde 11.
 bomen = [
-  # Bosstrook: één rij langs de stoep. Toppen getrianguleerd uit F58063 en 809779, voet uit de stammen op beide foto's (circa 2 m)
-  [43.5, -70.5, 12.5, 4.5, "bosstrook"], [43.0, -64.6, 12.5, 4.0, "bosstrook"], [44.3, -58.5, 14.5, 4.1, "bosstrook"], [45.8, -53.6, 14.0, 4.0, "bosstrook"],
-  [48.8, -48.6, 15.5, 4.6, "bosstrook"], [53.2, -43.0, 15.5, 4.4, "bosstrook"], [57.8, -37.8, 15.5, 4.2, "bosstrook"], [62.0, -32.3, 15.5, 4.2, "bosstrook"],
-  [66.4, -27.0, 15.5, 4.2, "bosstrook"], [71.8, -24.2, 14.0, 4.2, "bosstrook"],
+  # Bosstrook: één rij langs de stoep. Toppen getrianguleerd uit F58063 en 809779. In de bocht zijn drie stammen te zien, bij
+  # Y -74,5 (F58064), -58,8 (809779) en -52,6 (F58063 en F58064), circa 1 m. Ze staan 2 tot 3 m zuidelijker dan hun top; de drie bomen
+  # ertussen zijn even ver verschoven (C). Langs het plein vier stammen op F58064, voor het hek. Staat een voet op het talud, dan is de hoogte die van de top boven het plein
+  [46.4, -74.5, 12.5, 4.5, "bosstrook"], [45.3, -68.9, 12.5, 4.0, "bosstrook"], [45.6, -62.8, 14.5, 4.1, "bosstrook"], [45.9, -58.8, 14.0, 4.0, "bosstrook"],
+  [47.7, -52.6, 15.5, 4.6, "bosstrook"], [51.6, -44.8, 15.5, 4.4, "bosstrook"], [56.3, -37.0, 15.5, 4.2, "bosstrook"], [60.5, -33.1, 15.5, 4.2, "bosstrook"],
+  [65.3, -29.4, 15.5, 4.2, "bosstrook"], [70.1, -26.0, 14.0, 4.2, "bosstrook"],
   # Losse boom naast het bestelgoederengebouw, op dezelfde manier bepaald
-  [100.5, 2.3, 7.5, 3.8, "bosstrook"],
+  [100.5, -0.4, 7.5, 3.8, "bosstrook"],
   # Spoorstraat, westelijke stoep: voet uit F58063, op één lijn met de masten van E4.1 zoals op GN5834. Hoogte per boom
   # uit 809779, F58063 en GN5834, kroonstraal uit GN5834. De vierde en vijfde boom staan op dezelfde lijn en onderlinge afstand (C)
   [21.6, -74.4, 5.8, 1.55, "spoorstraat"], [28.7, -84.7, 7.5, 1.5, "spoorstraat"], [35.8, -95.6, 8.0, 1.5, "spoorstraat"], [42.9, -106.2, 7.0, 1.3, "spoorstraat"],
@@ -6725,7 +6727,7 @@ methode = "Rijen evenwijdig aan de gevel op GN5835, gemeten voor X 0 tot 6 en Y 
 betrouwbaarheid = "B"
 geldt_voor = ["kassei"]
 hoek_graden = 0.0
-omtrek_m = [[-7.0, -40.6], [-7.0, -39.0], [5.9, -39.0], [24.0, -39.0], [45.0, -56.4], [24.2, -70.6], [22.0, -64.7], [18.0, -59.5], [14.0, -55.4], [10.0, -52.0], [6.0, -49.3], [-2.0, -43.9]]
+omtrek_m = [[-7.0, -40.6], [-7.0, -39.0], [5.9, -39.0], [24.0, -39.0], [46.7, -55.3], [24.2, -70.6], [22.0, -64.7], [18.0, -59.5], [14.0, -55.4], [10.0, -52.0], [6.0, -49.3], [-2.0, -43.9]]
 
 [[omgeving.bestrating.vak]]
 naam = "Spoorstraat"
@@ -6734,7 +6736,7 @@ methode = "Rijen haaks op de as van de straat (-55,8 graden uit de band van E6),
 betrouwbaarheid = "C"
 geldt_voor = ["kassei", "trottoir"]
 hoek_graden = 34.2
-omtrek_m = [[9.0, -81.0], [45.0, -56.4], [135.0, -188.7], [20.0, -188.7]]
+omtrek_m = [[9.0, -81.0], [46.7, -55.3], [135.0, -188.7], [20.0, -188.7]]
 
 [[omgeving.bestrating.vak]]
 naam = "Singel"
@@ -6859,25 +6861,105 @@ terrein_m = [[-182.4, -45.9, 0], [-100.1, -45.9, 0], [-100.1, 4.0, 0], [-182.4, 
 naam = "Noordrand met de bosstrook en de rand van het emplacement"
 code = "E6.3"
 methode = """
-De band langs de bosstrook is op 809779 punt voor punt afgelezen. Spoorstraat: band 9,4 m uit het buitenste
+De band langs de bosstrook is op 809779 punt voor punt afgelezen en met F58063 en de luchtfoto van 1936 samen vereffend (#212); in de
+bocht ligt hij 1,5 tot 2,5 m verder van het hotel dan eerst. De twee masten aan deze kant staan nu allebei 0,65 m achter de band. De
+tramrails liggen op beide foto's hoogstens 0,9 m naast het model en zijn niet verschoven. Het trottoir in de bocht is 2,7 m breed, naar
+de rand van het groen op F58063 (C). Aan het begin, bij Y -45, is op 809779 minstens 1,8 m stoep te zien. Spoorstraat: band 9,4 m uit het buitenste
 tramspoor op F58063, rooilijn 14,6 m op 1936 (over 100 m gelijk op 0,3 m). In 1892 lag de rand van het
 emplacement op 959-3201 tot 20 m dichter bij het plein. Ten noorden van Y -42 is geen band
-te zien; daar volgt de lijn de rand van het groen, gemiddeld over 809779 en 1936. Hoek en zijde langs
+te zien; daar volgt de lijn het hek langs het talud. Hoek en zijde langs
 de Van Oldenbarneveltstraat: rand van het groen op 1936, breedte van het trottoir als in de Spoorstraat (C).
 """
 betrouwbaarheid = "B"
 band_m = [
-  [50.4, -41.4, 0], [48.0, -45.6, 0], [46.2, -49.2, 0], [43.8, -55.0, 0], [42.2, -61.0, 0], [41.4, -67.0, 0],
-  [41.3, -73.0, 0], [42.3, -79.0, 0], [49.55, -90.0, 0], [108.92, -177.28, 27.0], [182.40, -110.33, 0],
+  [51.8, -42.0, 0], [47.9, -49.3, 0], [45.6, -55.4, 0], [44.3, -61.4, 0], [43.9, -65.1, 0], [43.9, -70.8, 0],
+  [44.1, -75.2, 0], [45.0, -78.7, 0], [46.5, -83.4, 0], [51.59, -93.0, 0], [108.92, -177.28, 27.0], [182.40, -110.33, 0],
 ]
 rooilijn_m = [
-  [48.9, -46.5, 0], [47.6, -49.5, 0], [45.2, -55.5, 0], [43.7, -61.3, 0], [42.9, -67.0, 0], [43.2, -72.0, 0],
-  [44.5, -75.5, 0], [47.38, -77.5, 0], [109.87, -169.38, 21.8], [182.40, -103.30, 0],
+  [52.9, -42.0, 0], [52.2, -45.6, 0], [50.35, -50.4, 0], [48.2, -56.2, 0], [46.95, -61.9, 0], [46.6, -65.2, 0], [46.6, -72.2, 0], [47.1, -75.1, 0],
+  [48.9, -79.4, 0], [52.41, -84.9, 0], [109.87, -169.38, 21.8], [182.40, -103.30, 0],
 ]
-terrein_m = [
-  [182.4, 15.5, 0], [98.17, 15.5, 0], [98.17, 2.0, 0], [97.1, 0.7, 0], [95.0, -1.2, 0], [91.0, -4.5, 0], [78.5, -12.5, 0], [67.5, -20.0, 0],
-  [60.5, -28.5, 0], [53.0, -37.0, 0], [50.4, -41.4, 0],
+talud = true                       # achter het trottoir en de pleinrand begint het talud, zie [omgeving.talud]
+
+# E2. De bosstrook was een begroeide helling van het plein naar het erf van de gasfabriek (#212). Hoogten boven het plein.
+[omgeving.talud]
+bronnen = ["HUA 959-3218", "HUA 959-3201", "F58064", "F58063", "HUAbeeldbank-809779", "Gemeente Nijmegen luchtfoto 1936", "F33337"]
+methode = """
+Vorm en breedte: hellingslijnen op 959-3218, 10,5 tot 12 m langs de muren en 16 m langs het spoor (A). Bovenkant: de berm van
+3218 op +0,15 boven peil; op de foto's -0,6 m, marge 0,2 m (B). Voet: de drie luchtfoto's en die van 1936 samen vereffend, met het bijgebouwtje van de gasfabriek
+als meetpunt. De uitkomst verandert minder dan 0,1 m als het station 3% lager wordt gerekend. Een ronde tank op (69,9; -45,3) staat met
+zijn voet op -7,9 tot -8,6 m en bevestigt dat (B). Pleinrand: het hek op F58064 en de rand op F58063, op 1936 omgezet naar de
+assen van het model, op ca. 1 m na (B); het eerste punt is de noordhoek van de tramloods op 3218.
+Het verloop tussen boven en onder is recht genomen (C); een meting halverwege ligt 1 m hoger, marge 0,9 m, dus een bollere helling
+kan ook. Langs de Spoorstraat is de breedte van 11,5 m doorgetrokken: de tank geeft daar alleen een bovengrens van ca. 17 m (C).
+Het erf onderaan is leeg en vlak, omdat de gasfabriek hier niet bij hoort. De kant van de Van Oldenbarneveltstraat is aangenomen (C).
+"""
+betrouwbaarheid = "B"
+mat = "terrein"
+opstand = "bandvoet"               # rand van het plein boven de helling; steensoort onbekend (C)
+boven_z_m = -0.40
+voet_z_m = -8.45
+raster_m = 4.0
+# Langs het spoor, van oost naar west: x, y, hoogte. 3218 geeft de knik van de berm op (123,2; 23,1); verder naar het oosten langs de keermuur (C),
+# en vanaf X 205 langs de rand van de ballast en de bestrating in [bouwdeel.sporen.ballast]
+spoorkant_m = [[235.0, 31.6, -0.56], [210.75, 31.6, -0.56], [205.2, 31.6, -0.575], [205.15, 31.34, -0.60], [193.75, 30.37, -0.30], [185.0, 28.85, -0.15], [165.7, 28.5, -0.10], [123.2, 23.1, -0.04]]
+# Van de gebogen muur langs het plein tot het begin van het trottoir
+pleinrand_m = [
+  [96.4, -3.4], [94.1, -7.1], [90.4, -10.7], [87.1, -13.3], [83.6, -15.9], [80.4, -18.5], [76.4, -22.6], [71.5, -26.8], [66.9, -30.5],
+  [62.7, -33.7], [57.0, -37.1],
 ]
+oost_m = [235.0, -55.4]            # de rooilijn van de Van Oldenbarneveltstraat, doorgetrokken tot de rand van het model
+# De eerste punten na de modelrand zijn het open riool op 3218, de rest ligt 11,5 m uit de bovenlijn, ook rond de hoek van de Spoorstraat
+voet_m = [
+  [235.0, 22.2], [165.68, 12.69], [125.75, 7.22], [107.19, -8.93], [103.1, -14.3], [90.5, -25.1], [78.9, -35.7], [63.5, -46.8], [61.0, -51.8],
+  [59.2, -58.6], [58.1, -65.7], [58.4, -71.8], [62.0, -78.6], [105.23, -142.12], [106.9, -144.02], [108.97, -145.46], [111.32, -146.35],
+  [113.82, -146.64], [116.31, -146.32], [118.65, -145.41], [120.72, -143.94], [235.0, -40.0],
+]
+
+[omgeving.talud.hek]               # F58064: 1,25 m hoog, fijne spijlen; F33337: staanders met een punt en een doorhangende bovenlijn. Voorbij F33337 doorgetrokken tot het einde van de helling (C)
+hoog_m = 1.25
+vak_m = 2.0                        # afstand van de staanders (C)
+stijl_m = 0.05
+regel_m = 0.025
+regel_h_m = [0.20, 0.85]
+spijl_m = 0.014
+spijl_afstand_m = 0.17             # geteld op F58064, ca. 0,03 m onzeker (C)
+spijl_onder_m = 0.10
+punt_m = 0.08                      # zoveel steken de staanders boven de spijlen uit (C)
+zak_m = 0.22                       # doorhang in het midden van een vak (C)
+stoep_m = 0.09                     # langs de Spoorstraat staat het hek op het trottoir
+
+[omgeving.talud.bomen]
+bronnen = ["F58063", "F58064", "Gemeente Nijmegen luchtfoto 1936", "F33337"]
+methode = """
+Een kroon die op F58063 en F58064 te herkennen is, is uit beide foto's geplaatst: de twee kijklijnen lopen hoogstens 1 m langs elkaar (B). Van de
+andere kronen is de kijklijn van een foto genomen, met het hart van de kroon 2 m onder het plein, of hoger als hij anders op de stoep zou staan (C).
+Kroonstraal uit de foto. Langs de rest van de Spoorstraat en om de hoek is de strook op de luchtfoto van 1936 donker begroeid, breder dan de helling.
+Daar staan de bomen op vaste afstand (C). Hoe ver dat langs de Van Oldenbarneveltstraat doorliep is niet te zien; het model gaat door tot de rand (C).
+Soort onbekend: plataan en linde door elkaar, zoals elders op het plein (C).
+"""
+betrouwbaarheid = "C"
+# X, Y, hoogte van de top boven het plein, kroonstraal, soort
+gemeten_m = [[66.0, -39.7, 4.1, 4.1, "hoteltuin"], [83.0, -31.7, 2.6, 4.6, "bosstrook"], [63.1, -67.6, 9.4, 4.8, "bosstrook"]]
+geschat_m = [
+  [72.4, -36.3, 1.7, 3.7, "bosstrook"], [78.5, -27.0, 0.6, 2.6, "hoteltuin"], [61.5, -43.1, 1.8, 3.8, "bosstrook"], [59.6, -49.4, 2.0, 3.8, "hoteltuin"],
+  [62.2, -55.1, 2.0, 4.0, "bosstrook"], [51.5, -65.0, 7.4, 4.4, "hoteltuin"], [50.4, -72.8, 3.6, 3.7, "bosstrook"], [57.3, -73.4, 2.4, 4.4, "hoteltuin"],
+  [64.8, -77.5, 2.5, 4.4, "bosstrook"], [58.8, -89.2, 3.0, 4.6, "hoteltuin"], [88.5, -16.2, 1.7, 3.7, "hoteltuin"],
+]
+vul_vanaf_y_m = -95.0              # vanaf hier langs de stoep: afstand tussen de bomen, afstand tot de rand, hoogte van de top en kroonstraal
+vul_stap_m = 6.5
+vul_uit_rand_m = [3.5, 9.0]
+vul_top_m = [2.0, 6.0]
+vul_straal_m = [3.4, 4.8]
+
+[omgeving.talud.begroeiing]        # F33337, F58063 en 1936: een dicht dek tot ongeveer stoephoogte; soort en plaatsen zijn een keuze (C)
+soort = "heester"
+afstand_m = 2.6
+hoogte_m = [1.8, 3.4]
+straal_m = [1.6, 2.4]
+vrij = 0.6                         # deel van de straal dat vrij blijft van de bovenrand
+in_grond_m = 0.3
+web_ruimer = 1.8                   # webversie: zoveel verder uit elkaar en breder, dus ruim een kwart van de struiken
 
 # De straat voor de noordelijke poort (C6.2). Het plein ligt in het model vlak op 0; hier loopt het op naar de gevels en de poort en daalt
 # het langs de gebogen muur. Buiten het net blijft het vlak. Hoogten boven het plein: +0,90 (tekeningpeil) is 0,35.
@@ -7196,7 +7278,7 @@ bak_belichting = 1.5
 textuur_groot_px = 2048
 textuur_klein_px = 1024
 grote_textuur_vanaf_m2 = 600.0
-plein_grens_m = [-98.0, 84.4, -70.7, 45.6]
+plein_grens_m = [-98.0, 126.0, -70.7, 45.6]      # alleen station_web.glb; rechts voorbij de voet van het talud (#212), talud.webwand sluit de snede
 # De effen grond eromheen: ruim voorbij de koppen van de perrons.
 grond_grens_m = [-245.0, 290.0, -180.7, 125.6]
 # Spiegelingen in de kijker: ruiten spiegelen de omgeving (lucht.jpg), de plassen laten het

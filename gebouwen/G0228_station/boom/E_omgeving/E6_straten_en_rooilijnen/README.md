@@ -52,7 +52,8 @@ helderheid dwars op elke straat gemeten, om de 0,5 m, met de mediaan over de len
 | E6.4 Bottendaal west, uit de as | band 2,1 m | rand van de schaduw 6,9 m | daken bedekken de stoep | 5,6 en 9,7 m | C |
 | E6.4 westrand | band X −97,6, stippellijn X −100,1 | rand van de loods X −101,3 | 809779: hek bij X −100,5 tussen Y −5 en 4 | X −97,6 en −100,1 | B |
 
-- De band langs de bosstrook is op 809779 over 45 m als witte lijn te volgen (B). Ten noorden van Y −42 is geen
+- De band langs de bosstrook is op 809779 over 45 m als witte lijn te volgen (B). Voor #212 is hij met F58063 en de luchtfoto van 1936 samen
+  vereffend; in de bocht ligt hij daardoor 1,5 tot 2,5 m verder van het hotel. Ten noorden van Y −42 is geen
   band te zien.
 - De band ten westen van Bottendaal ligt op 809779 op Y −55,1 en is zichtbaar tot X −118. Oostelijk daarvan
   ligt hij achter een huis (C).
