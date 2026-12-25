@@ -37,6 +37,7 @@ const alleenWeb = process.argv.includes('--alleen-web');
 
 function kopieerWeb() {
   mkdirSync(SITE, { recursive: true });
+  rmSync(join(SITE, 'film'), { recursive: true, force: true });      // een film van een vorige keer blijft niet ongemerkt staan
   // volledig/ is een eigen pagina met eigen data: die zet delen.mjs erbij
   for (const f of readdirSync(WEB)) if (f !== 'volledig') cpSync(join(WEB, f), join(SITE, f), { recursive: true });
   // three.js: vaste versie uit package.json

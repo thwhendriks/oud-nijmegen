@@ -1022,7 +1022,8 @@ automatisch bijwerken staan uit.
 - **Tot de hal er is, is het achter de ramen donker.** De overgang wacht hoogstens 12 seconden op de hal.
 - **Met een film is de pagina alleen de kijker**, over het hele scherm; de teksten eromheen staan uit (vraag van Tim). De makers van de foto's
   en van de bomen staan achter het knopje met de i.
-- **Zonder `THREE_FILM=1` komt er geen film in de site.** `publiceer.sh` kan de archieffoto's dus niet per ongeluk online zetten.
+- **De archieffoto's gaan niet per ongeluk online.** Zonder `THREE_FILM=1` komt er geen film in de site, en `publiceer.sh` weigert een
+  site met een film erin zolang je die vlag niet ook daar meegeeft.
 
 ### De lichtmast en de camera van GN8177
 
