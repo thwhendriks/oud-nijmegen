@@ -180,13 +180,18 @@ fn beschijn(s: Stof, N: vec3f, V: vec3f, gebakken: vec3f, spiegel: vec3f, zonlic
 // portaal lopen tot het vlak van de deuren en de ruiten: de ene kant daarvan hoort bij de hal, de andere bij buiten.
 const OVERDEKT = { hoog: [-58, -35.7, 54.6, -13.9], laag: [-165, -35.7, 185, -28], midden: [-155, -64.5, 185, -50.5], tunnel: [-41.3, -57, 12.3, -18.7], hal: [-14.95, -15.1, 14.95, -0.47], portaal: [-5.8, -0.6, 5.8, 2.33] };
 // De gevel aan het perron, en waar vandaan de rondom-beelden van het perron en de hal zijn gemaakt: zie [omgeving] in instellingen.toml.
-const GEVEL = '-15.5', HART = { perron: ['10.0', '2.6', '-22.0'], hal: ['0.0', '3.24', '-7.55'] };
+const GEVEL = '-15.5', HART = { perron: ['10.0', '2.6', '-22.0'], hal: ['0.0', '3.24', '-7.55'], tunnel: ['2.0', '-2.0', '-32.5'] };
 // De muren van de perrons aan weerszijden van het spoor (z), en hoe diep de tunnel daar begint: de rails en het ballastbed liggen erboven.
 const SPOOR = { van: -49.95, tot: -36.95, tunnel: -1.5 };
+// Het deel van de tunnel onder het eerste perron, van muur tot muur (m): x, y, z van en tot. Onder het middenperron is het hetzelfde in spiegelbeeld,
+// met de muren van de perrons (SPOOR) als spiegel; daartussen ligt het spoor erboven.
+const TUNNELVAK = { van: '-0.5, -4.0, -36.95', tot: '4.5, -0.05, -28.0' };
+// Het staande glas langs de kap van het middenperron (z), van onder- tot bovenkant (y), en welk deel van de zon erdoor komt: zie kapglas in licht.swift.
+const KAPGLAS = { z: ['-51.04', '-63.96'], van: '4.51', tot: '5.91', deel: '0.41' };
 const BOOG = { top: '9.93', hart: '(-22.16)', kromming: '0.0537' };
 const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
 
-export const RONDOM = ['buiten', 'plein', 'binnen', 'perron', 'tunnel'];
+export const RONDOM = ['buiten', 'plein', 'binnen', 'perron', 'tunnel', 'helling'];
 const GROEP = /* wgsl */`
 struct Groep {
   kleur: vec4f,       // w: ruwheid
@@ -209,7 +214,7 @@ struct Groep {
 @group(0) @binding(9) var klem: sampler;
 @group(0) @binding(10) var rondom: texture_cube_array<f32>;      // in de volgorde van RONDOM
 @group(0) @binding(11) var rondomScherp: texture_cube<f32>;       // het perron nog eens, scherper: voor de ruiten
-const HAL = ${RONDOM.indexOf('binnen')}; const PERRON = ${RONDOM.indexOf('perron')}; const TUNNEL = ${RONDOM.indexOf('tunnel')};
+const HAL = ${RONDOM.indexOf('binnen')}; const PERRON = ${RONDOM.indexOf('perron')}; const TUNNEL = ${RONDOM.indexOf('tunnel')}; const HELLING = ${RONDOM.indexOf('helling')};
 // Het berekende licht is opgeslagen als logaritme: in een donkere hoek is een stap dan even fijn als in de zon. Erbij staat welk deel
 // weerkaatst zonlicht is, want dat verdwijnt als het bewolkt raakt.
 struct Bak { hemel: vec3f, zon: vec3f };
@@ -232,16 +237,24 @@ fn omgeving(plek: vec3f, N: vec3f, V: vec3f, ruis: f32) -> i32 {
   }
   if (p.y > ${(OVERDEKT.hoog[3] + 1.5).toFixed(1)}) { return eigen; }       // de hele voorkant
   let dek = select(0.0, ${SPOOR.tunnel.toFixed(1)}, voor.z > ${SPOOR.van} && voor.z < ${SPOOR.tot});
-  if (vak(p, ${vak4('tunnel')}, 1.0) * (1.0 - smoothstep(dek - 0.6, dek + 0.6, plek.y)) > ruis) { return TUNNEL; }
+  if (vak(p, ${vak4('tunnel')}, 1.0) * (1.0 - smoothstep(dek - 0.6, dek + 0.6, plek.y)) > ruis) { return select(TUNNEL, HELLING, p.x < 2.0 * ruis - 3.0 && !(voor.z > ${SPOOR.van} && voor.z < ${SPOOR.tot})); }      // de hellingen naar het daglicht liggen links
   let boog = max(${BOOG.top} - ${BOOG.kromming} * (p.y - ${BOOG.hart}) * (p.y - ${BOOG.hart}), 7.4);      // onderkant van de hoge kap: rond, van muur tot spoor
   let laag = max(vak(p, ${vak4('laag')}, 1.5), vak(p, ${vak4('midden')}, 1.5)) * (1.0 - smoothstep(8.0, 9.5, plek.y));
   let kap = max(vak(p, ${vak4('hoog')}, 1.5) * (1.0 - smoothstep(boog + 0.15, boog + 0.6, plek.y)), laag) * (1.0 - smoothstep(0.1, 0.5, N.y) * smoothstep(3.0, 4.0, plek.y));
   return select(eigen, PERRON, kap > ruis);
 }
 fn rond(r: vec3f, wazig: f32, waar: i32) -> vec3f { return textureSampleLevel(rondom, klem, r, waar, wazig).rgb; }
+/** Onder het middenperron is de tunnel het spiegelbeeld van het deel onder het eerste perron, waar de beelden van de tunnel en de helling zijn gemaakt. */
+fn omgekeerd(plek: vec3f, waar: i32) -> vec3f { return vec3f(1.0, 1.0, select(1.0, -1.0, waar >= TUNNEL && plek.z < ${((SPOOR.van + SPOOR.tot) / 2).toFixed(2)})); }
 /** Een rondom-beeld is op één plek gemaakt (hart). Vanaf een andere plek zie je de rand van de kap of de overkant van de hal onder een andere hoek:
  *  volg de straal tot de doos om die ruimte (van, tot), en kijk vanuit het hart naar dat punt. */
 fn vanuit(plek: vec3f, r: vec3f, waar: i32) -> vec3f {
+  if (waar == TUNNEL) {
+    let van = vec3f(${TUNNELVAK.van}); let tot = vec3f(${TUNNELVAK.tot});
+    let hier = clamp(vec3f(plek.xy, select(plek.z, ${(SPOOR.van + SPOOR.tot).toFixed(2)} - plek.z, omgekeerd(plek, waar).z < 0.0)), van + 0.05, tot - 0.05);
+    let q = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4)); let t = (select(van, tot, q > vec3f(0.0)) - hier) / q;
+    return hier + r * max(min(t.x, min(t.y, t.z)), 0.3) - vec3f(${HART.tunnel.join(', ')});
+  }
   if (waar != HAL && (waar != PERRON || plek.z < ${vak4('laag')}.y)) { return r; }
   // langs het perron is overal hetzelfde te zien, dus daar telt alleen de afstand tot de gevel, het spoor, de vloer en het dak
   let p = waar == PERRON; let hart = select(vec3f(${HART.hal.join(', ')}), vec3f(plek.x, ${HART.perron.slice(1).join(', ')}), p);
@@ -251,7 +264,21 @@ fn vanuit(plek: vec3f, r: vec3f, waar: i32) -> vec3f {
   return plek + r * max(min(t.x, min(t.y, t.z)), 0.3) - hart;
 }
 fn spiegeling(plek: vec3f, V: vec3f, N: vec3f, ruw: f32, waar: i32) -> vec3f {
-  return rond(vanuit(plek, normalize(mix(reflect(-V, N), N, ruw * ruw * ruw * ruw)), waar), 5.0 * ruw * (2.0 - ruw), waar);
+  let r = normalize(mix(reflect(-V, N), N, ruw * ruw)) * omgekeerd(plek, waar);
+  // Een dof vlak vangt licht uit een brede bundel. Die in zijn geheel verschuiven naar één punt op de rand van de ruimte legt hem te vaak op de
+  // open lucht aan de horizon: onder de kappen en tegen het plafond van de tunnel glansde het dan tot acht keer te sterk (gemeten tegen Blender).
+  return rond(normalize(mix(normalize(vanuit(plek, r, waar)), r, smoothstep(0.2, 0.5, ruw))), 5.0 * ruw * (2.0 - ruw), waar);
+}
+/** Licht van achter het eigen vlak telt niet mee, ook als het reliëf een kantje daarheen draait. */
+fn horizon(V: vec3f, N: vec3f, Nv: vec3f) -> f32 { let h = clamp(1.0 + dot(reflect(-V, N), Nv), 0.0, 1.0); return h * h; }
+/** De schaduwkaart kent alleen open of dicht. Glas houdt een deel van de zon tegen: het glas-in-lood van de hal, en de ruiten langs de middenkap. */
+fn doorGlas(plek: vec3f, waar: i32) -> f32 {
+  var deel = select(1.0, 0.74, waar == HAL);
+  for (var i = 0; i < 2; i++) {
+    let t = (select(${KAPGLAS.z[0]}, ${KAPGLAS.z[1]}, i == 1) - plek.z) / b.zon.z; let y = plek.y + t * b.zon.y;
+    if (t > 0.03 && y > ${KAPGLAS.van} && y < ${KAPGLAS.tot}) { deel *= ${KAPGLAS.deel}; }
+  }
+  return deel;
 }
 `;
 
@@ -389,16 +416,16 @@ export function vast(s, kwaliteit) {
   var gebakken = wen(bak.hemel * b.hemelDeel.rgb + bak.zon * b.zon.w);
   // Glans uit het rondom-beeld. Dat is op een vaste plek gemaakt; valt er hier minder licht op het vlak dan daar (een hoek, onder een
   // lijst), dan is er ook minder te spiegelen. In het gebakken licht zit ook het vuil; dat maakt de kleur donkerder, niet de spiegeling.
-  let recht = rond(Nv, 5.0, waar);
+  let om = omgekeerd(v.plek, waar); let recht = rond(Nv * om, 5.0, waar);
   let hier = min(dot(gebakken, HELDER) * g.extra.x / max(dot(recht, HELDER) * 3.14159265, 1e-4), 2.0);
   ${t ? `// Het berekende licht hoort bij het vlak zonder reliëf. Hoeveel meer of minder een schuin kantje van een voeg of golfplaat vangt, volgt
   // uit hetzelfde rondom-beeld: zo is het reliëf ook in de schaduw te zien.
-  gebakken *= clamp(rond(N, 5.0, waar) / max(recht, vec3f(1e-6)), vec3f(0.3), vec3f(3.0));` : ''}
-  var spiegel = spiegeling(v.plek, V, N, ruw, waar) * mix(hier, b.rest.x, plas);
+  gebakken *= clamp(rond(N * om, 5.0, waar) / max(recht, vec3f(1e-6)), vec3f(0.3), vec3f(3.0));` : ''}
+  var spiegel = spiegeling(v.plek, V, N, ruw, waar) * mix(hier * horizon(V, N, Nv), b.rest.x, plas);
   spiegel = mix(spiegel, wen(spiegel), ruw);        // een ruit spiegelt de blauwe lucht zelf; dof ijzer kleurt alleen mee met het licht
   spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85);
   var zonlicht = 0.0;
-  if (dot(N, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0); }
+  if (dot(N, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0) * doorGlas(v.plek, waar); }
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
   let l = beschijn(Stof(kleur, ruw, g.gloed.w, mix(0.04, 0.006, dof), mix(1.0, 0.02, dof)), N, V, gebakken, spiegel, zonlicht, dfg);
   let gloed = g.gloed.rgb * (g.scheef.w + 1.5 * (1.0 - g.scheef.w) * clamp(dot(N, V), 0.0, 1.0));      // over de hele bol gemiddeld precies g.gloed

@@ -9,6 +9,8 @@ import { closeSync, existsSync, openSync, readdirSync, readFileSync, rmSync, wri
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { lucht, rondom } from './hdr.mjs';
+import { doorzichtig, Muren } from './openingen.mjs';
+import { leesZone } from './vorm_lezen.mjs';
 
 export const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
 
@@ -105,6 +107,12 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   writeFileSync(join(DELEN, 'botsen.bin'), deflateRawSync(bots, { level: 9 }));
   console.log(`botsen: ${vloer.length / 9} vlakken om op te staan, ${muur.length / 9} van muren`);
 
+  // waar de muren van de hal open zijn
+  const hal = new Muren(manifest.detail?.muren, manifest.detail?.vloer);
+  for (const zone of ['binnen', 'buiten']) for (const { info, pos, idx } of await leesZone(UIT, zone, manifest, false)) if (!doorzichtig(info)) hal.teken(pos, idx);
+  const muren = hal.metOpeningen();
+  console.log(`openingen in de muren van de hal: ${muren.map((w) => `${w.as} ${w.plek}: ${w.openingen.length}`).join(', ')}`);
+
   const gras = legGras(leesPlanten(join(SITE, 'data', 'planten.bin')).gras, grond);
   writeFileSync(join(DELEN, 'gras.bin'), deflateRawSync(gras.buf, { level: 9 }));
 
@@ -116,7 +124,7 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   const h = createHash('sha256');
   for (const f of readdirSync(DELEN).sort()) if (f.endsWith('.bin')) h.update(f).update(readFileSync(join(DELEN, f)));
   const versie = h.digest('hex').slice(0, 10), { standpunten_blender, groepen, ...rest } = manifest;
-  writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, groepen, vorm, texturen, planten, dicht, gras: gras.kop }));
+  writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, detail: { ...rest.detail, muren }, groepen, vorm, texturen, planten, dicht, gras: gras.kop }));
 }
 
 // Gras staat in tegels van een meter. Per tegel: waar ligt hij in de lichtkaart van de grond eronder? De lichtkaart loopt over een

@@ -19,6 +19,7 @@ struct Regel {
   packed_float3 zonKleur; uint van;       // licht op een vlak recht naar de zon
   uint start, groepjes, zaad, laatste;    // welke monsters nu; laatste: tel op in som in plaats van direct in licht
   uint aantalDrie, vast, extra0, extra1;
+  float bx0, bx1, bz0, bz1, diep, leeg0, leeg1, leeg2;      // het grondvlak van het model en de diepste vloer: daaronder is aarde
 };
 struct Licht { packed_half3 hemel; half geldig; packed_half3 zon; half rest; };
 struct Lamp { packed_float3 p; float r; packed_float3 gloed; float rest; };      // een brandende lampbol
@@ -105,18 +106,23 @@ static Raak raak(thread const Wereld &w, float3 o, float3 d, uint g, uint prim, 
 static bool bekend(thread const Wereld &w, thread const Raak &r, float2 q, thread float3 &h, thread float3 &z, thread uint &c) {
   device const Groep &g = w.G[r.g];
   uint3 i = uint3(w.I[r.drie * 3], w.I[r.drie * 3 + 1], w.I[r.drie * 3 + 2]);
-  if (g.soort == 1) {
-    float2 uv = w.U[i.x] * (1 - r.uv.x - r.uv.y) + w.U[i.y] * r.uv.x + w.U[i.z] * r.uv.y;
-    int2 x = clamp(int2(floor(uv * g.px - 0.5 + q)), int2(0), int2(g.px - 1));
-    c = g.cel + x.y * g.px + x.x;
-  } else {
-    float a = 1 - r.uv.x - r.uv.y;
-    c = g.cel + (q.x < a ? i.x : q.x < a + r.uv.x ? i.y : i.z) - g.punt0;
+  float a = 1 - r.uv.x - r.uv.y;
+  float2 uv = w.U[i.x] * a + w.U[i.y] * r.uv.x + w.U[i.z] * r.uv.y, x = uv * g.px - 0.5;
+  uint eerst = q.x < a ? 0 : q.x < a + r.uv.x ? 1 : 2;
+  // Valt de keus op een plek zonder licht (net naast het stuk op de lichtkaart, of een hoekpunt onder de vloer), neem dan een buur. Anders
+  // kaatst elke rand zwart terug.
+  for (uint k = 0; k < 4; k++) {
+    if (g.soort == 1) {
+      bool2 op = (fract(x) + q >= 1.0) != bool2(k & 1, k & 2);
+      int2 t = clamp(int2(floor(x)) + int2(op), int2(0), int2(g.px - 1));
+      c = g.cel + t.y * g.px + t.x;
+    } else c = g.cel + i[(eerst + k) % 3] - g.punt0;
+    device const Licht &l = w.L[c];
+    if (l.geldig <= 0) continue;
+    h = float3(half3(l.hemel)); z = float3(half3(l.zon));
+    return true;
   }
-  device const Licht &l = w.L[c];
-  if (l.geldig <= 0) return false;
-  h = float3(half3(l.hemel)); z = float3(half3(l.zon));
-  return true;
+  return false;
 }
 
 // Een monsterpunt van een cel: ergens binnen de texel, of op een van de driehoeken rond het hoekpunt. De kijker vult het licht tussen de
@@ -238,7 +244,10 @@ static bool volg(thread const Wereld &w, float3 o, float3 d, thread uint &toeval
     auto x = zoek.intersect(ray(o, d, 0.0005, 1000.0), w.dicht);
     bool mis = x.type == intersection_type::none;
     if (langsGlas(w, o, d, mis ? 1000.0 : x.distance, toeval, kracht, Z)) continue;
-    if (mis) { H += kracht * lucht(w, d); return achter; }
+    if (mis) {                                                   // onder het model is aarde, geen lucht
+      if (d.y < 0) { float3 q = o + d * ((w.R.diep - o.y) / d.y); if (q.x > w.R.bx0 && q.x < w.R.bx1 && q.z > w.R.bz0 && q.z < w.R.bz1) return achter || stap == 0; }
+      H += kracht * lucht(w, d); return achter;
+    }
     Raak r = raak(w, o, d, x.geometry_id, x.primitive_id, x.triangle_barycentric_coord, x.distance);
     device const Groep &g = w.G[r.g];
     H += kracht * float3(g.gloed);
@@ -302,13 +311,16 @@ kernel void bak(uint id [[thread_position_in_grid]], constant Regel &R [[buffer(
   for (uint a = 0; a < R.groepjes; a++) {
     uint nr = R.start + a;
     Plek q = plek(G, P, N, U, I, DG, Q[kiesPunt(G, P, I, DG, Q, c, los(toeval).x)], reeks(nr, hak2(zaad, 11)));
-    float3 h = 0, z = 0; uint achter = 0;
+    float3 h = 0, z = 0; uint achter = 0, omhoog = 0, dak = 0;
     for (uint k = 0; k < 8; k++) {
       float om = k < terug ? -1 : 1; float3 v = q.vlak * om, d = bol(q.n * om, reeks(nr * 8 + k, zaad));
       if (dot(d, v) < 0.004) d = normalize(d + v * (0.01 - dot(d, v)));
-      achter += volg(w, q.p + v * (om < 0 ? 0.004 : 0.002), d, toeval, h, z);
+      bool mis = volg(w, q.p + v * (om < 0 ? 0.004 : 0.002), d, toeval, h, z);
+      achter += mis; if (d.y > 0.05) { omhoog++; dak += mis; }
     }
-    if (achter >= 6) { weg += 8; continue; }                     // het punt zit in een ander stuk van het gebouw: telt niet mee
+    // Het punt zit in een ander stuk van het gebouw, of (bij een muur) onder de vloer: telt niet mee. De voet van een muur loopt vaak een
+    // stuk door in de grond, en wat het hoekpunt daar ziet zou de kijker omhoog trekken.
+    if (achter >= 6 || (abs(q.vlak.y) < 0.7 && omhoog > 1 && dak * 4 >= omhoog * 3)) { weg += 8; continue; }
     h *= pi; z *= pi;                                            // gemiddelde straling maal pi: het licht op het vlak
     h += 8 * (1 - t) * vanLampen(w, K, R.extra0, q.p + q.vlak * 0.002, q.n, toeval);
     if (t > 0) h += 8 * t * vanLampen(w, K, R.extra0, q.p - q.vlak * 0.004, -q.n, toeval);
@@ -323,7 +335,7 @@ kernel void bak(uint id [[thread_position_in_grid]], constant Regel &R [[buffer(
   } else {
     device Licht &l = L[c.nummer];
     if (n > 0) { l.hemel = packed_half3(half3(min(H / n, 6e4))); l.zon = packed_half3(half3(min(Z / n + float3(half3(D[c.nummer])), 6e4))); l.geldig = 1; }
-    else l.geldig = 0;
+    else if (R.zaad == 1) l.geldig = 0;                          // later: laat staan wat een vorige ronde vond
   }
 }
 

@@ -24,6 +24,7 @@ struct Regel {
   var zonKleur: (Float, Float, Float) = (0, 0, 0), van: UInt32 = 0
   var start: UInt32 = 0, groepjes: UInt32 = 8, zaad: UInt32 = 0, laatste: UInt32 = 0
   var aantalDrie: UInt32 = 0, vast: UInt32 = 0, extra0: UInt32 = 0, extra1: UInt32 = 0
+  var bodem: (Float, Float, Float, Float) = (0, 0, 0, 0), diep: Float = 0, leeg: (Float, Float, Float) = (0, 0, 0)
 }
 struct Cel { var eerste: UInt32, aantal: UInt32, nummer: UInt32 }
 struct Punt { var drie: UInt32, u: Float, v: Float }
@@ -96,6 +97,10 @@ final class Model {
     let zon = j["zon"] as! [String: Any], r = (zon["richting"] as! [NSNumber]).map { $0.floatValue }, k = (zon["kleur"] as! [NSNumber]).map { $0.floatValue }, s = (zon["sterkte"] as! NSNumber).floatValue
     let n = simd_normalize(SIMD3(r[0], r[1], r[2]))
     regel.zon = (n.x, n.y, n.z); regel.zonKleur = (k[0] * s, k[1] * s, k[2] * s); regel.zonHoek = 0.6 * .pi / 180; regel.vast = UInt32(vast); regel.aantalDrie = UInt32(nD)
+    // Het grondvlak: alles wat laag bij de grond ligt. Een straal die daaronder uit het model valt, valt in de aarde.
+    var van = SIMD3<Float>(repeating: 1e9), tot = -van
+    for i in 0..<nV { let p = punt(i); if p.y < 1 { van = simd_min(van, p); tot = simd_max(tot, p) } }
+    regel.bodem = (van.x, tot.x, van.z, tot.z); regel.diep = van.y - 0.1
     let td = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba32Float, width: 1024, height: 512, mipmapped: false); td.usage = .shaderRead; td.storageMode = .shared
     hemel = dev.makeTexture(descriptor: td)!
     let lucht = try! Data(contentsOf: URL(fileURLWithPath: map + "/hemel.bin"))

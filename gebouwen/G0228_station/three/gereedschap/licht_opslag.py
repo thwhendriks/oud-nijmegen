@@ -23,6 +23,7 @@ LICHT, UIT = sys.argv[1:3]
 NAAR = os.path.join(UIT, "licht")
 LUM = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 SAMEN = 0.0006                   # m: dichter bij elkaar dan dit is hetzelfde vlak
+DONKERST = -10.5                 # stops: in het pikdonker (de bagagetunnel) blijft overal evenveel over, anders is de ene muur zwart en de andere niet
 KLEUR_HOOG = 0.7                 # het aandeel rood of groen in de kleur van een hoekpunt loopt van 0 tot dit
 
 
@@ -61,13 +62,34 @@ def vul(a, m):
 def bereik(t):
     """Van en tot, in stops. Wat donkerder is dan de donkerste halve procent telt niet mee; meer dan 11 stops is nooit nodig."""
     laag, hoog = np.percentile(t.min(1), 0.4), np.percentile(t.max(1), 99.95)
-    hoog = float(np.log2(max(hoog, 2 ** -14)) + 0.02)
-    return max(float(np.log2(max(laag, 2 ** -16))), hoog - 11.0), hoog
+    hoog = max(float(np.log2(max(hoog, 2 ** -16)) + 0.02), DONKERST + 0.5)
+    return max(float(np.log2(max(laag, 2 ** -16))), hoog - 11.0, DONKERST), hoog
 
 
 def dobbel(vorm, zaad=1944):
     """Ruis van een halve stap: maakt van een trapje in een zacht verloop een vloeiende overgang."""
     return np.random.default_rng(zaad).random(vorm, dtype=np.float32)
+
+
+def aanvullen(g, totaal, zon, goed):
+    """Een hoekpunt zonder licht zit onder de vloer of in een muur. De driehoek die eraan vastzit kan wel te zien zijn, dus het krijgt het
+    gemiddelde (als logaritme, zo vult de kijker het ook in) van de hoekpunten waar het aan vastzit. Wat dan nog leeg is ziet niemand."""
+    drie = np.memmap(os.path.join(LICHT, "vorm.bin"), np.uint32, "r", g["idx"], (g["ni"] // 3, 3))
+    ribbe = np.concatenate([drie[:, [0, 1]], drie[:, [1, 2]], drie[:, [2, 0]], drie[:, [1, 0]], drie[:, [2, 1]], drie[:, [0, 2]]])
+    w = np.concatenate([np.log2(np.maximum(totaal, 2.0 ** -20)), zon / np.maximum(totaal, 1e-9)], 1)
+    for _ in range(16):
+        ribbe = ribbe[~goed[ribbe[:, 1]]]
+        van, naar = ribbe[goed[ribbe[:, 0]]].T
+        if not len(naar):
+            break
+        tel = np.bincount(naar, minlength=len(goed))
+        nieuw = tel > 0
+        for k in range(6):
+            w[nieuw, k] = np.bincount(naar, w[van, k], len(goed))[nieuw] / tel[nieuw]
+        goed = goed | nieuw
+    w[~goed] = np.median(w[goed], 0)
+    totaal = np.exp2(w[:, :3]).astype(np.float32)
+    return totaal, totaal * w[:, 3:].astype(np.float32)
 
 
 def groep(g, gegevens):
@@ -83,7 +105,7 @@ def groep(g, gegevens):
     hemel, zon = a[:, :3], a[:, 4:7]
     totaal = hemel + zon
     if g["soort"] != "lm" and not goed.all():
-        totaal[~goed], zon[~goed] = np.median(totaal[goed], 0), 0
+        totaal, zon = aanvullen(g, totaal, zon, goed)
     laag, hoog = bereik(totaal[goed])
     lt, lz = totaal @ LUM, zon @ LUM
     deel = np.where(lt > 1e-9, lz / np.maximum(lt, 1e-9), 0)

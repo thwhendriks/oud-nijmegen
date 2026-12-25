@@ -26,7 +26,7 @@ vrij() { df -k /System/Volumes/Data | awk 'END{print int($4/1048576)}'; }
 for p in node basisu swiftc caffeinate; do whence -p $p > /dev/null || stop "$p is niet gevonden"; done
 [ -d "$G/node_modules/meshoptimizer" ] || stop "npm ci in three/gereedschap is nog niet gedaan"
 [ -n "${PY[1]:-}" ] || stop "het Python van Blender is niet gevonden"
-NODIG=4; [ -f "$UIT/scene.json" ] && NODIG=2           # staat de bouw er al, dan vragen het licht en het inpakken samen nog bijna 2 GB
+NODIG=3; [ -f "$UIT/scene.json" ] && NODIG=2           # een hele ronde vraagt onderweg ruim 2 GB (de pagina's, de vorm en het losse licht)
 [ "$(vrij)" -ge $NODIG ] || eis "nog maar $(vrij) GB vrij, er is $NODIG GB nodig"
 if [ ! -f "$BAK/planten.klaar" ] && pgrep -x Blender > /dev/null; then eis "er draait al een Blender"; fi
 
@@ -43,7 +43,8 @@ stap() {  # stap <naam> <opdracht...>: slaat over wat klaar is; het log per stap
 }
 
 blender() { mkdir -p "$UIT"; caffeinate -i ../../scripts/blender.sh --background --python-exit-code 1 --python bouw.py -- "$@" --uit "$UIT"; }
-bouw() { THREE_VOLLEDIG=1 blender --three && [ -s "$UIT/scene.json" ]; }
+krimp() { ditto --noclone --hfsCompression "$1" "$1.klein" && mv -f "$1.klein" "$1"; }      # gecomprimeerd op schijf, voor elk programma gewoon te lezen
+bouw() { THREE_VOLLEDIG=1 blender --three && [ -s "$UIT/scene.json" ] && krimp "$UIT/buiten.glb" && krimp "$UIT/binnen.glb"; }      # samen 570 MB, wordt 180
 planten() { blender --three-planten && [ -s "$UIT/planten.json" ]; }
 planten_in() { THREE_UIT="$UIT" THREE_SITE="$SITE" node "$G/pak.mjs" --alleen-planten; }
 programma() {

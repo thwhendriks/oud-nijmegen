@@ -85,7 +85,7 @@ export function dekVan({ dekkers, muren }, oog) {
   const binnen = hal.length && [0, 2].every((as) => { const p = hal.filter((w) => w.as === as).map((w) => w.plek); return oog[as] > Math.min(...p) && oog[as] < Math.max(...p); }) && oog[1] < Math.max(...hal.map((w) => w.vlak[3]));
   for (const { as, plek, half, vlak: [u0, u1, v0, v1], gaten, binnen: alleen } of muren) {
     const h = Math.abs(plek - oog[as]), kant = Math.sign(plek - oog[as]);
-    if (h > half + 0.1 && (!alleen || binnen)) m.push({ as, kant, begin: oog[as] * kant, h, tot: h + half, eu: oog[as === 0 ? 2 : 0], ev: oog[as === 1 ? 2 : 1], u0, u1, v0, v1, gaten });
+    if (h > half + 0.1 && (!alleen || binnen)) m.push({ as, kant, begin: oog[as] * kant, h, tot: h + half, schuin: half / h, eu: oog[as === 0 ? 2 : 0], ev: oog[as === 1 ? 2 : 1], u0, u1, v0, v1, gaten });
   }
   for (const [x0, x1, y0, y1, z, half] of dekkers) {
     if (Math.abs(z - oog[2]) < half && oog[0] > x0 - 1 && oog[0] < x1 + 1 || Math.abs(z - oog[2]) < 0.5) continue;
@@ -105,11 +105,12 @@ export function bedekt({ v: d, m }, x, y, z, r) {
     if (D - r < w.tot) continue;
     // de bol, vanuit het oog op de muur geprojecteerd
     const a = (as === 0 ? z : x) - w.eu, b = (as === 1 ? z : y) - w.ev, q = D * D - r * r, k = w.h / q;
-    let s = r * Math.sqrt(a * a + q);
-    const u0 = w.eu + k * (a * D - s), u1 = w.eu + k * (a * D + s);
+    let s = r * Math.sqrt(a * a + q), van = k * (a * D - s), tot = k * (a * D + s);
+    const u0 = w.eu + van - Math.abs(van) * w.schuin, u1 = w.eu + tot + Math.abs(tot) * w.schuin;      // waar in de dikte van de muur het raam zit telt niet
     if (u0 < w.u0 || u1 > w.u1) continue;
     s = r * Math.sqrt(b * b + q);
-    const v0 = w.ev + k * (b * D - s), v1 = w.ev + k * (b * D + s);
+    van = k * (b * D - s); tot = k * (b * D + s);
+    const v0 = w.ev + van - Math.abs(van) * w.schuin, v1 = w.ev + tot + Math.abs(tot) * w.schuin;
     if (v0 < w.v0 || v1 > w.v1) continue;
     const g = w.gaten;
     let o = 0;

@@ -691,6 +691,22 @@ def vlak_uv(gr, px):
     return px
 
 
+def _beeld_past(ob, deel=0.8):
+    """Heeft bijna elk vlak een eigen plek op het vel? Een groep krijgt de laag al als één onderdeel hem heeft, zoals de omlijsting van een
+    schildering. Dan stond de rest van het hout van de hal (het plafond van het portaal, 116 van de 128 m2) op één punt van de lichtkaart."""
+    me = ob.data
+    me.calc_loop_triangles()
+    lus, opp = np.empty(len(me.loop_triangles) * 3, dtype=np.int32), np.empty(len(me.loop_triangles), dtype=np.float32)
+    me.loop_triangles.foreach_get("loops", lus)
+    me.loop_triangles.foreach_get("area", opp)
+    uv = np.empty(len(me.loops) * 2, dtype=np.float32)
+    me.uv_layers["Beeld"].data.foreach_get("uv", uv)
+    a, b, c = uv.reshape(-1, 2)[lus.reshape(-1, 3)].transpose(1, 0, 2)
+    vak = np.abs((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])) / 2
+    op_vel = (vak > 1e-9) & (np.minimum(np.minimum(a, b), c).min(axis=1) > -0.01) & (np.maximum(np.maximum(a, b), c).max(axis=1) < 1.01)
+    return opp[op_vel].sum() >= deel * opp.sum()
+
+
 def beeld_uv(gr, px):
     """De indeling van het vel (three_beelden) is meteen die van de lichtkaart: elke plek heeft er een eigen vak op."""
     me = gr["ob"].data
@@ -1836,7 +1852,7 @@ def maak(g, a, hier):
             if gr["zone"] == "buiten" and gr["mat"] in ("kassei", "trottoir"):
                 dicht = lc.get("lm_px_per_m_plein", dicht)      # fijn genoeg voor de plassen
             dicht = lc.get("lm_px_per_m_per_materiaal", {}).get(gr["mat"], dicht)
-            if "Beeld" in gr["ob"].data.uv_layers:       # papieren en schilderingen: het vel is al ingedeeld (three_beelden)
+            if "Beeld" in gr["ob"].data.uv_layers and _beeld_past(gr["ob"]):       # papieren en schilderingen: het vel is al ingedeeld (three_beelden)
                 beeld_uv(gr, 1024)
             elif gr["mat"] in uniek:
                 opp = sum(p.area for p in gr["ob"].data.polygons)
