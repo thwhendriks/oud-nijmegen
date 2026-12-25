@@ -714,15 +714,16 @@ def _principled(naam):
     return m, m.node_tree, b
 
 
-def _spiegelgaas(ob, talud):
+def _spiegelgaas(ob, talud, planten=False):
     """Het gaas voor het spiegelbeeld. Onder het plein is het alleen door de plassen te zien, maar in de kuil van de bosstrook (#212)
-    zou het boven de grond uitkomen. Daar vervallen de vlakken; raakt niets de kuil, dan blijft het gaas gedeeld."""
+    zou het boven de grond uitkomen. Daar vervallen de vlakken. planten: ook die van een struik die onder de pleinrand doorsteekt; een muur
+    met de voet onder straatpeil blijft heel. Raakt niets de kuil, dan blijft het gaas gedeeld."""
     xs, ys = [p.x for p in talud.rand], [p.y for p in talud.rand]
     kader = (min(xs) - 1, max(xs) + 1, min(ys) - 1, max(ys) + 1)
     binnen = []
     for v in ob.data.vertices:
         p = ob.matrix_world @ v.co
-        binnen.append(kader[0] < p.x < kader[1] and kader[2] < p.y < kader[3] and talud.in_kuil(p))
+        binnen.append(kader[0] < p.x < kader[1] and kader[2] < p.y < kader[3] and (planten and p.z < -0.1 or talud.in_kuil(p)))
     if not any(binnen):
         return ob.data
     me = ob.data.copy()
@@ -1008,7 +1009,7 @@ def bak_en_schrijf_web(scene, objs, g, pad, samples=None, schaal=1.0):
         for naam, k in werk.items():
             if naam in ("plein", "perronzijde"):     # de perronzijde staat achter het gebouw, met delen onder straathoogte
                 continue
-            sp = bpy.data.objects.new(naam + "_spiegel", _spiegelgaas(k, talud))
+            sp = bpy.data.objects.new(naam + "_spiegel", _spiegelgaas(k, talud, naam == "stoffering"))
             sp["betrouwbaarheid"] = k.get("betrouwbaarheid", "omgeving")
             sp.matrix_world = Matrix.Scale(-1, 4, (0, 0, 1)) @ k.matrix_world
             scene.collection.objects.link(sp)

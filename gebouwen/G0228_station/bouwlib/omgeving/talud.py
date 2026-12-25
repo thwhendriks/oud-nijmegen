@@ -47,6 +47,7 @@ class Talud:
     def __init__(self, G):
         o = G["omgeving"]
         t = self.t = o["talud"]
+        self.webgrens = G["web"]["plein_grens_m"]
         m = next(d["keermuren"]["machine"] for d in G["bouwdeel"] if "machine" in d.get("keermuren", {}))
         blok = next(d for d in o["straten"]["blok"] if d.get("talud"))
         self.z0, self.z1 = t["boven_z_m"], t["voet_z_m"]
@@ -200,12 +201,18 @@ class Talud:
                 v, zv = p.lerp(q, f), z + (zq - z) * f
                 B.staaf("gietijzer", (*v, zv + h["spijl_onder_m"]), (*v, zv + h["hoog_m"] - h["punt_m"] - h["zak_m"] * 4 * f * (1 - f)), h["spijl_m"] / 2, 3)
 
-    def bomen(self, web=False):
-        """Bomen op de helling: (soort, x, y, hoogte van de top boven het plein, kroonstraal). In het web alleen die van de foto's."""
+    def _heel(self, x, y, r, grens):
+        """Staat een plant helemaal binnen de rand van het web? Anders snijdt de rand hem open en kijk je erin."""
+        x0, x1, y0, y1 = grens or self.webgrens
+        return x0 + r < x < x1 - r and y0 + r < y < y1 - r
+
+    def bomen(self, web=False, grens=None):
+        """Bomen op de helling: (soort, x, y, hoogte van de top boven het plein, kroonstraal). In het web alleen die van de foto's,
+        en alleen als ze heel binnen de rand staan (grens: x0, x1, y0, y1; zonder grens die van station_web.glb)."""
         d = self.t["bomen"]
         uit = [(s, x, y, h, r) for x, y, h, r, s in d["gemeten_m"] + d["geschat_m"]]
         if web:
-            return uit
+            return [b for b in uit if self._heel(b[1], b[2], 1.15 * b[4], grens)]
         g, s, i = random.Random("bosbomen"), 0.0, 0
         for a, b in zip(self.lijn, self.lijn[1:]):
             lang = (b - a).length
@@ -221,7 +228,7 @@ class Talud:
             s -= lang
         return uit
 
-    def struiken(self, web=False):
+    def struiken(self, web=False, grens=None):
         """Vaste plekken voor het struikgewas op de helling: (soort, x, y, hoogte, straal, z). De foto's tonen een dicht dek, geen losse planten (C)."""
         d = self.t["begroeiing"]
         r = random.Random("bosstrook")
@@ -233,6 +240,8 @@ class Talud:
                 p = Vector((min(xs) + (i + 0.5 * (k % 2) + r.uniform(0.2, 0.8)) * s, min(ys) + (k + r.uniform(0.2, 0.8)) * s))
                 hoog, straal = r.uniform(*d["hoogte_m"]), r.uniform(*d["straal_m"]) * f
                 if not _binnen(p, self.helling) or _dichtst(p, self.lijn)[0] < straal * d["vrij"] or _dichtst(p, self.lijn)[1] < self.spoor:
+                    continue
+                if web and not self._heel(p.x, p.y, 1.2 * straal, grens):
                     continue
                 uit.append((d["soort"], p.x, p.y, hoog, straal, self.hoogte(p) - d["in_grond_m"]))
         return uit

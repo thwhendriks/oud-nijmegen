@@ -4178,7 +4178,7 @@ Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was
 - `plein_grens_m` geldt alleen voor deze versie en loopt nu tot X 126 in plaats van X 84,4. De grens snijdt de kuil dan nog op twee plaatsen: langs Y −70,7 (79 m lang) en langs X 126, tot
   8,45 m diep. `talud.webwand` sluit die sneden met een wand, alleen in de webopbouw.
 - Het spiegelbeeld onder het plein vervalt boven de kuil (`uitvoer._spiegelgaas`), anders steken gespiegelde bomen daar boven de grond uit.
-- Minder beplanting dan in het volledige model (10 eenvoudige bomen en 45 struiken binnen de webgrens), en een lichter hek.
+- Minder beplanting dan in het volledige model (9 eenvoudige bomen en 45 struiken, alleen planten die heel binnen de webgrens staan), en een lichter hek.
 
 **Kijker (three.js), nog niet aangepast**
 - De kijker heeft sinds pull request 216 een eigen rand: `grens_m` in `three/instellingen.toml`, nu X 110. Die snijdt de kuil ook open. De kijkersessie
@@ -4203,7 +4203,9 @@ Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was
 - Nu 52 bomen: drie gemeten op F58063 en F58064 samen, elf geschat van een van beide, 38 aangenomen langs de rest van de Spoorstraat en om de hoek.
   Daar toont de luchtfoto van 1936 een doorlopende donkere strook. Struiken van 157 naar 580.
 - Vanaf het plein staat er nu groen voor de kale overkant van de kuil.
-- Volledig model: 5.500.329 driehoeken. `station_web.glb`: 507.332 driehoeken, 15,7 MB, 15 texturen.
+- Volledig model: 5.500.329 driehoeken. `station_web.glb`: ca. 507.080 driehoeken, ongeveer 16 MB, 15 texturen.
+- Op de beelden van de webversie hersteld: bomen op de knipgrens werden opengesneden, en het spiegelbeeld van een struik onder de pleinrand zweefde
+  boven de keien. De laatste aanpassing daaraan (muren blijven heel in het spiegelbeeld) is getoetst op het gebouwde bestand, zonder nieuwe webbouw
 - De meting op gaten en deksels is herhaald en geeft hetzelfde: 94.903 punten, geen gat; langs de rand dezelfde 22 stralen op de naad.
 
 **Open**
