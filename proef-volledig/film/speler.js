@@ -8,7 +8,7 @@
 //
 // Wie de film al zag, minder beweging wil of data spaart, krijgt alleen het slot ('kort'). Zonder gegevens (de film is
 // niet meegepakt, zie gereedschap/pak.mjs) doet deze module niets en laadt de kijker zoals altijd.
-import gegevens from './gegevens.js?v=my4bo9id';
+import gegevens from './gegevens.js?v=my4ena8s';
 
 const html = document.documentElement, toneel = document.getElementById('toneel');
 const VERSIE = new URL(import.meta.url).searchParams.get('v');
@@ -30,7 +30,7 @@ let lagen = null;             // de elementen
 let zin = null;               // wat er op het doek staat: dat blijft zo als de telefoon draait
 let vanaf = 0;                // draait de telefoon, dan gaat de andere film op dit moment verder
 let kijker = null;            // wat kijker.js geeft zodra het model in beeld kan
-let deel = 0, fout = null, beurt = 0;
+let deel = 0, fout = null, zonder = false, beurt = 0;
 const VAST = .12;             // het deel van het laden dat de film zelf is
 const laden = belofte(), voorbij = belofte();
 let overgang = belofte();
@@ -163,7 +163,7 @@ function toonStand() {
   if (!lagen) return;
   const { tekst, knop, lijn } = lagen, klaar = !!kijker;
   lijn.style.transform = `scaleX(${klaar ? 1 : deel})`;
-  tekst.textContent = fout ? 'Het laden is mislukt' : klaar ? '' : `Laden ${Math.round(deel * 100)}%`;
+  tekst.textContent = fout ? 'Het laden is mislukt' : klaar ? '' : zonder ? 'Geen verbinding' : `Laden ${Math.round(deel * 100)}%`;
   knop.textContent = fout ? 'Probeer opnieuw' : fase === 'film' ? (klaar ? 'Naar het station' : 'Overslaan') : 'Bekijk de film';
   knop.toggleAttribute('data-fout', !!fout);
   knop.toggleAttribute('data-klaar', klaar && fase === 'film');
@@ -447,6 +447,7 @@ export const film = {
     toonStand();
     probeerOver();
   },
+  verbinding(er) { zonder = !er; toonStand(); },          // even geen internet: het laden gaat vanzelf verder
   mislukt(reden) { fout = reden || 'onbekend'; toonStand(); },
 };
 
