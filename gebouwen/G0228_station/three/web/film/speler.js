@@ -27,7 +27,7 @@ let fase = 'uit';             // film â†’ wacht (het laatste beeld staat stil) â
 let soort = null;             // heel (met de film) of kort (alleen het slot)
 let maat = null, vak = null;  // liggend of staand, en hoe het doek op het scherm ligt
 let lagen = null;             // de elementen
-let zin = null, in1939 = false;       // wat er op het doek staat: dat blijft zo als de telefoon draait
+let zin = null;               // wat er op het doek staat: dat blijft zo als de telefoon draait
 let vanaf = 0;                // draait de telefoon, dan gaat de andere film op dit moment verder
 let kijker = null;            // wat kijker.js geeft zodra het model in beeld kan
 let deel = 0, fout = null, beurt = 0;
@@ -37,7 +37,7 @@ let overgang = belofte();
 
 // ---------------------------------------------------------------- de lagen
 function bouw() {
-  zin = soort === 'kort' ? gegevens.wasregel : gegevens.slotregel; in1939 = false;
+  zin = soort === 'kort' ? gegevens.wasregel : gegevens.slotregel;
   const film = maak('div', 'film', null);
   film.setAttribute('role', 'region');
   film.setAttribute('aria-label', 'Film: station Nijmegen nu, terug naar 1894, en vooruit tot vlak voor de oorlog');
@@ -88,7 +88,12 @@ function zetMaat(nieuw) {
   maat = nieuw;
   const m = gegevens[maat], { doek, foto, regel, video } = lagen;
   doek.style.width = `${m.W}px`; doek.style.height = `${m.H}px`;
-  zetJaar();
+  lagen.jaar.replaceChildren(...m.cijfers.map(({ t, x, y }) => {
+    const b = document.createElement('b');
+    b.textContent = t;
+    b.style.transform = `translate(${m.ox + x}px, ${m.oy + y}px) scale(${m.schaal})`;
+    return b;
+  }));
   foto.style.transform = `translate(${m.ox + m.foto.x}px, ${m.oy + m.foto.y}px) scale(${m.foto.s})`;
   regel.style.width = `${m.b}px`; regel.style.fontSize = `${m.regel.fs}px`;
   zeg(zin);
@@ -99,16 +104,6 @@ function zetMaat(nieuw) {
     video.addEventListener('loadedmetadata', () => { video.currentTime = vanaf; }, { once: true });
     start();
   }
-}
-function zetJaar() {
-  const { cijfers: [een, negen, ...rest], los: c } = gegevens[maat];
-  lagen.jaar.replaceChildren(...[een, negen, ...(in1939 ? [c['3'], c['9']] : rest)].map(cijfer));
-}
-function cijfer({ t, x, y }) {
-  const m = gegevens[maat], b = document.createElement('b');
-  b.textContent = t;
-  b.style.transform = `translate(${m.ox + x}px, ${m.oy + y}px) scale(${m.schaal})`;
-  return b;
 }
 function zeg(regels) {
   const { regel } = lagen;
@@ -137,7 +132,7 @@ function fotocamera() {
 // ---------------------------------------------------------------- kleuren en de stand van het laden
 const balk = document.querySelector('meta[name=theme-color]'), balkEerst = balk?.content;
 let verfNu = '';
-// De randen naast het doek, de tekst en de lijn bovenin, en de balk van de telefoon. Tijdens een schuif ligt er op x een grens: links en
+// De randen naast het doek, de tekst en de lijn bovenin, en de balk van de telefoon. In de strook van 1944 ligt er op x een grens: links en
 // rechts daarvan een andere [grond, inkt], en elk onderdeel neemt de kleuren van de kant waar het staat.
 function kleur(links, rechts = links, x = 0) {
   const verf = `${links} ${rechts} ${x}`;
@@ -152,15 +147,14 @@ function kleur(links, rechts = links, x = 0) {
   const midden = bij(B / 2)[0];
   if (balk && midden[0] === '#' && balk.content !== midden) { balk.content = midden; html.style.background = midden; }
 }
-// Hetzelfde verloop als in film/film.js: 'rechts' is de schuif, 'links' de strook, en 'over' vloeit in elkaar over.
+// Hetzelfde verloop als in film/film.js: 'links' is de strook van 1944 naar 1945, en 'over' vloeit in elkaar over.
 function kleurOp(t) {
   const m = gegevens[maat], g = m.grond, i = Math.max(0, g.findLastIndex(([van]) => van <= t)), [van, , , duur, hoe] = g[i];
   const p = duur ? Math.min(1, (t - van) / duur) : 1, nieuw = g[i].slice(1, 3);
   if (p === 1) return kleur(nieuw);
   const oud = g[i - 1].slice(1, 3), e = (1 - Math.cos(Math.PI * p)) / 2;
   if (hoe === 'over') return kleur([`color-mix(in srgb, ${oud[0]}, ${nieuw[0]} ${(100 * e).toFixed(1)}%)`, (e < .5 ? oud : nieuw)[1]]);
-  const lijn = e * (m.W + 2 * m.buiten) - m.buiten, x = +(vak.x + vak.k * (hoe === 'rechts' ? lijn : m.W - lijn)).toFixed(1);
-  if (hoe === 'rechts') kleur(nieuw, oud, x); else kleur(oud, nieuw, x);
+  kleur(oud, nieuw, +(vak.x + vak.k * (m.W - e * (m.W + 2 * m.buiten) + m.buiten)).toFixed(1));
 }
 function vooruit(d) { if (d > deel) { deel = Math.min(1, d); toonStand(); } }
 function toonStand() {
@@ -349,10 +343,6 @@ async function probeerOver() {
   weg(foto, 2000, 2200);
   const kleurt = laat(doek, [{ filter: GRIJS }, { filter: KLEUR }], 3600, 2200);
   klaart(3200, 3400, zon, ik);
-  // het laatste jaar: 1940 wordt 1939
-  if (!await tot(180, ik)) return;
-  in1939 = true;
-  zetJaar();
   if (!await tot(3300, ik)) return;
   // de foto gaat open: de camera loopt van de plek van de fotograaf naar het gewone begin van de kijker
   los = true;

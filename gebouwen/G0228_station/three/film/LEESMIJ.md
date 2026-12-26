@@ -1,6 +1,6 @@
 # De film tijdens het laden
 
-Wie de kijker opent, ziet eerst een film van bijna anderhalve minuut. Die begint bij het station van nu en vraagt of het er altijd zo uitzag. Dan gaat hij jaar voor jaar terug, langs 1954 en het bombardement van 1944, tot het oude station er in 1894 nieuw bij staat. Je hoort wie het ontwierp, en daarna gaat het vooruit tot vlak voor de oorlog. Onderin loopt een tijdlijn mee. Ondertussen laadt het model, en bovenin zie je hoe ver dat is. De laatste foto gaat over in het model, precies op dezelfde plek. Vanaf daar loop je zelf rond.
+Wie de kijker opent, ziet eerst een film van bijna anderhalve minuut. Die begint bij het station van nu en vraagt of het er altijd zo uitzag. Dan gaat hij jaar voor jaar terug, langs 1954 en het bombardement van 1944, tot het oude station er in 1894 nieuw bij staat. Je leest wie het ontwierp, en daarna gaat het vooruit tot vlak voor de oorlog. Onderin loopt een tijdlijn mee. Ondertussen laadt het model, en bovenin zie je hoe ver dat is. De laatste foto gaat over in het model, precies op dezelfde plek. Vanaf daar loop je zelf rond.
 
 Zo weet je waar je naar kijkt voordat je begint: mensen die het model voor het eerst zagen, herkenden het oude station niet.
 
@@ -10,7 +10,7 @@ Zo weet je waar je naar kijkt voordat je begint: mensen die het model voor het e
 gebouwen/G0228_station/three/film/maak.sh
 ```
 
-Dat haalt de foto's op, knipt ze uit, neemt de film twee keer op (liggend en staand) en zet alles klaar in `three/uit/film/`. Op de Mac mini M1 duurt het ongeveer vier minuten. `maak.sh klaar` stopt voor de opname; dan kun je de film al bekijken. Daarna zet deze opdracht de film in `three/site/`:
+Dat haalt de foto's op, knipt ze uit, neemt de film twee keer op (liggend en staand) en zet alles klaar in `three/uit/film/`. Op de Mac mini M1 duurt het ruim zes minuten. `maak.sh klaar` stopt voor de opname; dan kun je de film al bekijken. Daarna zet deze opdracht de film in `three/site/`:
 
 ```bash
 THREE_FILM=1 node gebouwen/G0228_station/three/gereedschap/pak.mjs --alleen-web
@@ -61,7 +61,7 @@ node gebouwen/G0228_station/three/gereedschap/proefpagina.mjs <map>
 | 72 - 75 | 1940 | Zo stond het er vlak voor de oorlog. |
 | 75 - 78 | de tijdlijn zoomt uit tot alles erop past: het oude station van 1894 tot 1944, het station van nu vanaf 1954 | |
 | 78 - 83 | de hele voorgevel | Tot nu toe kende je het alleen van oude foto's. |
-| daarna, in de pagina | 1940 wordt 1939; de foto wordt het model, eerst in grijs, dan in kleur | Nu loop je er voor het eerst zelf doorheen. |
+| daarna, in de pagina | De foto wordt het model, eerst in grijs, dan in kleur | Nu loop je er voor het eerst zelf doorheen. |
 
 Wie de film overslaat of al kent, ziet als laatste beeld "Dit was station Nijmegen." Wie terugkomt, leest daarna "Loop er zelf rond."
 

@@ -348,9 +348,8 @@ window.FILM = (() => {
     doek.querySelectorAll('.cijfers, .blad, .print, .plaat, .patroon, #strook > div, #lijn, #lijn *').forEach((e) => { e.setAttribute('data-layout-allow-occlusion', ''); e.setAttribute('data-layout-allow-overflow', ''); });
     // wat de pagina nodig heeft om het laatste beeld zelf op te bouwen en om de randen mee te kleuren
     const cijfer = (e) => ({ t: e.textContent, x: +gsap.getProperty(e, 'x').toFixed(2), y: +gsap.getProperty(e, 'y').toFixed(2) });
-    const losse = Object.fromEntries(['3', '9'].map((c, i) => { const e = plek(root, 'x' + c, c, ROOD, M.slot, 2 + i), q = cijfer(e); e.remove(); return [c, q]; }));
     const slot = { W: M.W, H: M.H, ox: M.ox, oy: M.oy, b: M.b, veilig: M.veilig, buiten: M.buiten, duur: +eind.toFixed(3), grond: verloop.map(([q, ...r]) => [+q.toFixed(3), ...r]),
-      schaal: +gsap.getProperty(rode[0], 'scale').toFixed(5), cijfers: rode.map(cijfer), los: losse, regel: M.regel, regels: M.regels, foto: M.voor,
+      schaal: +gsap.getProperty(rode[0], 'scale').toFixed(5), cijfers: rode.map(cijfer), regel: M.regel, regels: M.regels, foto: M.voor,
       tekst: { slot: T.slot, was: T.was, los: T.los, weer: T.weer, verteld: T.verteld },
       lens: { x: +(M.ox + M.voor.x + PLAAT.b / 2 * M.voor.s).toFixed(1), y: +(M.oy + M.voor.y + PLAAT.midden * M.voor.s).toFixed(1), breed: +(PLAAT.b * M.voor.s).toFixed(1) } };
     return { tl, slot };
