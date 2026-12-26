@@ -1,6 +1,6 @@
 // Rondkijken en lopen: dezelfde bediening, standpunten en botsingen als in de gewone kijker (kijker.js).
-import { Lijn, Rit, fovVan, lens } from './beweging.js';
-import { eenheid, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js';
+import { LENS, Lijn, Rit, fovVan, lens } from './beweging.js';
+import { eenheid, inprod, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js';
 
 export const OOG = 1.62;
 const DEUR_X = 10.25;                      // m: de deuren naast de loketten, gemeten in het model (botsen.bin)
@@ -8,6 +8,9 @@ const RUIM = 0.35, KRAP = 0.2;             // m: zo ver blijf je overal vandaan 
 const PAS = 0.2;                           // m: om de zoveel kijkt een wandeling hoe hoog de vloer is en of er een muur staat
 const LOOP = 3.2, DRAAI = 1.4;              // m/s en rad/s: lopen en draaien met de toetsen
 const GLIJ = 0.3;                          // s: zo lang glijdt het beeld door na een veeg
+const KIER = 0.3;                          // m: zo ver opzij zoekt hij vloer als er onder je niets ligt
+const VAART = 0.14;                        // s: zo snel kom je met de toetsen op gang en tot stilstand
+const ZOOM = 0.09;                         // s: zo snel volgt de lens het scrollwiel
 const sleutel = (x, z) => x * 100003 + z;
 
 /** Waar je kunt staan en waar je tegenaan loopt. d: botsen.bin (vlakken die omhoog kijken, daarna muren, daarna waar je wel doorheen loopt maar
@@ -162,9 +165,11 @@ export class Loper {
       ...(tot === 1 ? [[klem(-aY, voor + 0.4 + Math.min(n, 1), h.y[0] + 4), oog]] : [[achter, oog, true], [klem(-aY, achter + 1 + Math.min(n, 4.4), h.y[1] + 5.6), oog]]),
     ];
     if (a > b) deur.reverse();
+    // van de tunneltrap of het spoor gaat de camera eerst omhoog, tot ooghoogte op het perron, en dan pas ergens heen
+    const zakt = a === 2 && this.pos[1] < oog - 0.5 ? this.pos[1] - oog : 0, [bx, , bz] = this.pos;
     // m/s: over het plein het hardst, dan het perron, en in de hal en bij de deuren rustig; hoog in de lucht mag het sneller
-    const hard = (_, y, z) => (-z < h.y[0] - 6 ? 25 : -z < h.y[1] + 1.5 ? 9 : 16) * (1 + Math.max(0, y - 3) / 30);
-    this.vlieg([...deur.map(([y, z]) => b2t([x, y, z])), s.oog], s, { duur, hard, dichtst: (p, ver) => this.vloer.dichtst(p, ver, false), ruim: 16, vast: deur.flatMap((d, i) => (d[2] ? [i + 1] : [])), vooruit: deur.length > 0 });
+    const hard = (x, y, z) => Math.min((-z < h.y[0] - 6 ? 25 : -z < h.y[1] + 1.5 ? 9 : 16) * (1 + Math.max(0, y - 3) / 30), zakt ? 0.35 + 3 * Math.max(0, Math.hypot(x - bx, z - bz) - 0.35) : 99);
+    this.vlieg([...deur.map(([y, z]) => b2t([x, y, z])), s.oog], s, { duur, hard, zakt, dichtst: (p, ver) => this.vloer.dichtst(p, ver, false), ruim: 16, vast: deur.flatMap((d, i) => (d[2] ? [i + 1] : [])), vooruit: deur.length > 0 });
   }
   /** Lopen in een rechte lijn. hoog: de hoogte van je ogen onderweg, uit baan(). */
   wandel(naar, hoog = [this.pos[1], naar[1]]) {
@@ -173,24 +178,30 @@ export class Loper {
   }
   /** Langs punten naar het laatste. naar: waar je daar naar kijkt, of niets als je loopt en zelf rondkijkt. De rest: zie Lijn en Rit. */
   vlieg(punten, naar, { zakt = 0, duur, vooruit, ...lijn } = {}) {
-    const v = this.tempo, vlak = Math.hypot(v.pos[0], v.pos[2]), pad = [[this.pos[0], this.pos[1] - zakt, this.pos[2]], ...punten];
-    const ruimte = vlak > 0.1 ? Math.max(0, this.vloer.muurAfstand([this.pos[0], this.pos[1] - OOG + 0.55, this.pos[2]], [v.pos[0] / vlak, 0, v.pos[2] / vlak], 9) - RUIM) : 9;
+    const v = this.tempo, pad = [[this.pos[0], this.pos[1] - zakt, this.pos[2]], ...punten];
+    const raakt = (p, [x, , z]) => { const ver = Math.hypot(x, z); return ver > 0.02 && this.vloer.muurAfstand([p[0], p[1] - OOG + 0.55, p[2]], [x / ver, 0, z / ver], ver + RUIM) < Infinity; };
     // een klein stukje loop je rustig, een lange weg gaat sneller
     lijn.hard ??= () => 2 + 2.1 * Math.sqrt(lengte(min(punten.at(-1), pad[0])));
-    const rit = new Rit(new Lijn(pad, lijn), { yaw: this.yaw, pitch: this.pitch, fov: this.fov }, naar, v, { duur, vooruit, zakt, ruimte: Math.min(9, ruimte) });
+    const rit = new Rit(new Lijn(pad, lijn), { yaw: this.yaw, pitch: this.pitch, fov: this.fov }, naar, v, { duur, vooruit, raakt, zakt });
     // blik en lens: stuurt de vlucht ze nog, of heeft de bezoeker ze overgenomen
     this.vlucht = { rit, pad, t: 0, lopen: !naar, blik: !!naar, lens: !!naar, yaw: rit.yaw ?? this.yaw, pitch: (naar || this).pitch, fov: (naar || this).fov, rol: this.rol, schuif: this.schuif };
-    this.vaart = naar ? { yaw: 0, pitch: 0 } : { yaw: v.yaw, pitch: v.pitch };
-    this.gang = [0, 0, 0]; this.stijg = this.zwaai = 0; this.liep = null; if (naar) this.zoom = null; this.wakker = true;
+    this.vaart = naar ? { yaw: 0, pitch: 0 } : { yaw: v.yaw - this.zwaai, pitch: v.pitch };
+    this.gang = [0, 0, 0]; this.stijg = 0; this.liep = null; if (naar) { this.zwaai = 0; this.zoom = null; } this.wakker = true;
   }
   stap(dt) {
     const was = { pos: this.pos, yaw: this.yaw, pitch: this.pitch, lens: lens(this.fov) }, T = this.toetsen, heeft = (...k) => (k.some((x) => T.has(x)) ? 1 : 0);
     const voor = heeft('ArrowUp', 'w') - heeft('ArrowDown', 's'), opzij = heeft('d') - heeft('a'), draai = heeft('ArrowLeft', 'q') - heeft('ArrowRight', 'e'), q = this.vaart;
     let beweegt = false, v = this.vlucht;
     if (T.size) {
-      // met de toetsen neem je het over: de snelheid van de vlucht loopt over in die van jezelf
-      if (v && (voor || opzij)) { this.gang = [this.tempo.pos[0], 0, this.tempo.pos[2]]; this.stijg = this.tempo.pos[1]; this.vlucht = v = null; this.bijTik?.(null); }
-      if (draai && (q.yaw || v?.blik)) { this.zwaai = this.tempo.yaw; q.yaw = q.pitch = 0; if (v) v.blik = false; }
+      // met de toetsen neem je het over: de snelheid van de vlucht loopt over in die van jezelf, en de blik en de lens lopen uit
+      const { pos, yaw, pitch, lens: l } = this.tempo;
+      if (v && (voor || opzij)) {
+        this.gang = [pos[0], 0, pos[2]]; this.stijg = pos[1];
+        if (v.blik) Object.assign(q, { yaw, pitch });
+        if (v.lens && Math.abs(l) > 0.01) this.zoom = klem(was.lens + l * ZOOM, ...LENS.map(lens));
+        this.vlucht = v = null; this.bijTik?.(null);
+      }
+      if (draai && (q.yaw || v?.blik)) { this.zwaai = yaw; q.yaw = q.pitch = 0; if (v) v.blik = false; }
       this.bijZelf?.(); this.zelf = beweegt = true;
     }
     if (v) {
@@ -214,7 +225,7 @@ export class Loper {
       if (Math.hypot(q.yaw, q.pitch) < 0.01) q.yaw = q.pitch = 0;
     }
     if (this.zoom !== null) {
-      const l = meng(was.lens, this.zoom, deel(dt, 0.09)), klaar = Math.abs(this.zoom - l) < 5e-4;
+      const l = meng(was.lens, this.zoom, deel(dt, ZOOM)), klaar = Math.abs(this.zoom - l) < 5e-4;
       this.fov = fovVan(klaar ? this.zoom : l); if (klaar) this.zoom = null; beweegt = true;
     }
     if (this.wakker) { this.wakker = false; beweegt = true; }
@@ -227,29 +238,42 @@ export class Loper {
   }
   /** Een stap met de toetsen. Je komt in een paar tienden van een seconde op gang, en rolt na het loslaten nog een halve meter uit. */
   loop(voor, opzij, dt) {
-    const g = this.gang, wil = voor || opzij ? eenheid([-Math.sin(this.yaw) * voor + Math.cos(this.yaw) * opzij, 0, -Math.cos(this.yaw) * voor - Math.sin(this.yaw) * opzij]) : null, mee = deel(dt, 0.14);
-    for (const k of [0, 2]) g[k] += ((wil ? wil[k] * LOOP : 0) - g[k]) * mee;
-    const hard = lengte(g), r = eenheid(g), weg = hard * dt, knie = [this.pos[0], this.pos[1] - OOG + 0.55, this.pos[2]];
-    this.liep ||= r;
-    let doel = this.vloer.hoogte(this.pos[0], this.pos[2], this.pos[1] - 0.6) + OOG;
-    if (hard > 0.03) {
-      if (this.vloer.muurAfstand(knie, r, weg + RUIM) === Infinity) {
-        const naar = plus(this.pos, r, weg), h = this.vloer.hoogte(naar[0], naar[2], this.pos[1] - 0.6), vrij = h > -1e8 && this.vloer.vrij([naar[0], h + OOG, naar[2]], this.pos, KRAP, false);        // langs een muur schuif je mee
-        if (vrij) { this.pos = [vrij[0], this.pos[1], vrij[2]]; doel = vrij[1]; this.liep = r; } else g[0] = g[2] = 0;
-      } else g[0] = g[2] = 0;
-    }
+    const g = this.gang, wil = voor || opzij ? eenheid([-Math.sin(this.yaw) * voor + Math.cos(this.yaw) * opzij, 0, -Math.cos(this.yaw) * voor - Math.sin(this.yaw) * opzij]) : null;
+    for (const k of [0, 2]) g[k] += ((wil ? wil[k] * LOOP : 0) - g[k]) * deel(dt, VAART);
+    const uit = this.uitrol(g);
+    for (const k of [0, 2]) g[k] = (uit[k] - this.pos[k]) / VAART;
+    const v = lengte(g), hard = v * Math.min(1, v / 0.2);         // het laatste beetje nog trager: zo sta je in een hoek stil in plaats van te trillen
+    const rolt = hard > 0.03;
+    this.liep = rolt ? eenheid(g) : this.liep || wil;
+    if (rolt) this.pos = plus(this.pos, this.liep, hard * dt);
+    const doel = this.grond(this.pos) + OOG;
     // je ogen gaan mee met de vloer, zonder schok bij elke tree, en vanuit de lucht hoogstens 10 m per seconde
     if (doel > -1e8) {
       const w = 12, x = klem(this.pos[1] - doel, -20 / w, 20 / w), c = (this.stijg + w * x) * dt, e = Math.exp(-w * dt), y = this.pos[1] - x;
       this.stijg = (this.stijg - w * c) * e; this.pos[1] = y + (x + c) * e;
-      if (wil || hard > 0.03 || Math.abs(this.pos[1] - doel) > 2e-3) return true;
+      if (wil || rolt || Math.abs(this.pos[1] - doel) > 2e-3) return true;
       this.pos[1] = doel;
-    }
+    } else if (wil || rolt) return true;                          // boven een gat in de vloer
     // uitgerold. Is dat in een deur, of vlak naast een muur of zuil, dan nog een stap opzij
     const hier = [...this.pos], vrij = doel > -1e8 && this.vloer.vrij(hier, plus(this.pos, this.liep, -1));
     this.liep = null; g[0] = g[2] = this.stijg = 0;
-    if (vrij && vrij !== hier) this.wandel(vrij);
+    if (vrij && lengte(min(vrij, hier)) > 0.01) this.wandel(vrij);
     return true;
+  }
+  /** Waar je met deze snelheid uitrolt als je nu loslaat. Die plek is altijd vrij, en er ligt vloer. Daardoor kom je vlak voor een muur of aan de rand van het
+   *  perron vanzelf rustig tot stilstand, en schuif je langs een muur waar je schuin tegenaan loopt. */
+  uitrol(g) {
+    const r = eenheid(g), ver = lengte(g) * VAART, muur = this.vloer.muurAfstand([this.pos[0], this.pos[1] - OOG + 0.55, this.pos[2]], r, ver);
+    for (let v = Math.min(ver, muur - RUIM); v > 0; v -= 0.05) {
+      const p = plus(this.pos, r, v), h = this.grond(p), vrij = h > -1e8 && this.vloer.vrij([p[0], h + OOG, p[2]], this.pos, RUIM, false);
+      if (vrij && inprod(min(vrij, this.pos), r) > 0) return vrij;
+    }
+    return this.pos;
+  }
+  /** De vloer onder een oog. Een kier telt niet, zoals de groef langs een tramrail: daar stap je overheen. */
+  grond([x, y, z]) {
+    const h = (a, b) => this.vloer.hoogte(x + a, z + b, y - 0.6), hier = h(0, 0);
+    return hier > -1e8 ? hier : Math.max(h(KIER, 0), h(-KIER, 0), h(0, KIER), h(0, -KIER));
   }
   /** Omhoog of omlaag kijken. Bij het uiterste gaat het steeds zwaarder, in plaats van dat het ineens stopt. */
   kantel(d) { const ver = klem((Math.abs(this.pitch) - 1.15) / 0.3, 0, 1); this.pitch = klem(this.pitch + (d * this.pitch > 0 ? d * (1 - ver * ver) : d), -1.45, 1.45); }
@@ -280,7 +304,7 @@ export class Loper {
       if (knijp && vingers.size === 2) {
         const nu = midden(), l = lens(this.fov) + Math.log(knijp.d / nu.d);
         if (this.vlucht) this.vlucht.blik = this.vlucht.lens = false;
-        this.sleur(knijp.plek, nu.plek, klem(fovVan(l), 14, 80)); knijp = nu;
+        this.sleur(knijp.plek, nu.plek, klem(fovVan(l), ...LENS)); knijp = nu;
         return;
       }
       const s = this.sleep;
@@ -311,7 +335,7 @@ export class Loper {
     el.addEventListener('wheel', (e) => {
       // met twee vingers knijpen op een trackpad komt binnen als scrollen met Ctrl, in veel kleinere stapjes
       e.preventDefault(); if (this.vlucht) this.vlucht.lens = false;
-      this.zoom = klem((this.zoom ?? lens(this.fov)) + e.deltaY * (e.deltaMode ? 33 : 1) * (e.ctrlKey ? 0.01 : 0.0012), lens(14), lens(80));
+      this.zoom = klem((this.zoom ?? lens(this.fov)) + e.deltaY * (e.deltaMode ? 33 : 1) * (e.ctrlKey ? 0.01 : 0.0012), ...LENS.map(lens));
     }, { passive: false });
     const KIES = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'q', 'e'], naam = (k) => (k.length === 1 ? k.toLowerCase() : k);
     addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return; if (KIES.includes(naam(e.key))) { this.toetsen.add(naam(e.key)); e.preventDefault(); } });
