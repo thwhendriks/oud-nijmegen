@@ -1987,6 +1987,8 @@ model (`web/volledig/`). De review-agent las het issue vooraf en gaf vijf aanpas
 - **Net te vroeg of te laat telt nog:** 0,12 s voor het landen, en 0,1 s nadat je over een rand liep.
 - **Bij het landen veer je door:** de vaart van de landing gaat over in de vering die er al was voor traptreden.
 - **Letters gaan op hun plek op het toetsenbord,** het vraagteken op het teken zelf.
+- **Geen bibliotheek erbij.** Rapier is 4,3 MB, tegen 0,28 MB voor alle code van deze kijker, en laat springen en optrekken aan jezelf over. three-mesh-bvh heeft
+  three.js nodig, en rekentijd is hier geen probleem: 99% van de stappen duurt minder dan 0,2 ms. Allebei op papier vergeleken, niet ingebouwd.
 - **Het gewone lopen is niet veranderd.** Zonder de nieuwe toetsen is elke stap tot op het laatste cijfer gelijk aan die van #249.
 
 ### Getoetst, met de botsingen van het echte model
