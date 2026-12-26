@@ -16,9 +16,12 @@ in the browser. Documentation is in Dutch.*
   gaat erin over ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/240)). Wie de foto's maakte, staat achter de knop met de i.
   - Het eerste bezoek haalt ongeveer 295 MB op met een telefoon en 385 MB met een computer. Doe dat dus op wifi. De browser bewaart het,
     zodat een volgend bezoek snel begint.
+  - Sleep om rond te kijken en tik om ergens heen te lopen. Op een computer kan lopen ook met de pijltjes of met W, A, S en D.
+    Kies je bovenaan een plek, dan vliegt de camera erheen: door de deuren, en om muren, palen en gebouwtjes heen
+    ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). Onderweg kun je altijd iets anders doen.
   - Onder "Meer" kies je hoeveel motion blur je ziet als je beweegt, van 0 (uit) tot 10
-    ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)). Hij begint op 3. Vraagt je toestel om minder beweging, dan
-    begint hij op 0.
+    ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)). Hij begint op 3.
+  - Vraagt je toestel om minder beweging, dan begint de motion blur op 0 en springt de camera naar een plek in plaats van te vliegen.
   - Er is een recente browser voor nodig: Safari vanaf iOS 26 of macOS 26, of een nieuwe Chrome of Edge. Een andere browser krijgt
     vanzelf [de gewone kijker](https://thwhendriks.github.io/oud-nijmegen/proef/?gewoon), met een lichtere uitvoering van het model.
 - [De vorige versie van die gewone kijker](https://thwhendriks.github.io/oud-nijmegen/three/) en
@@ -77,10 +80,10 @@ bouwen kost anderhalf tot enkele uren.
   controleren en sturen bij. Het eerste model was uit foto's afgeleid en bleek 13 procent te klein.
   Daarom is het op 20 december opnieuw opgezet volgens de tekeningen.
 - **Het werk is opgedeeld in een boom.** Elk onderdeel van het station heeft een dossier
-  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 88 zijn afgerond op 26 december.
+  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 89 zijn afgerond op 26 december.
 - **AI-agents bouwen en controleren, een mens beslist.** Claude en Codex werken elk aan één taak op een eigen
   branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
-  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 131 pull requests samengevoegd.
+  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 133 pull requests samengevoegd.
 - **Het model heeft geen maximum aan detail.** Alleen de versies voor het web worden lichter gemaakt.
 - **Uitvoer:** renders, een GLB-model, drie kijkers voor de browser, waarvan de nieuwste het volledige model laat zien, een film voor
   tijdens het laden, en een fotoreeks.
