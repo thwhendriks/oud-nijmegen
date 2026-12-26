@@ -144,7 +144,7 @@ async function ophalen(url, { rustig, naar, weg, vers }) {
       for (const s of stukken) { b.set(s, p); p += s.length; }
       return b.buffer;
     } catch (e) { mis = e; } finally { clearTimeout(klok); meetNet(); net.lopend--; net.laatst = performance.now(); }
-    // Geen antwoord, en er komt ook niets anders binnen: dan ligt het niet aan dit bestand. Vijf minuten lang blijven proberen.
+    // Geen antwoord, en er komt ook niets anders binnen: dan ligt het niet aan dit bestand. Zeker vijf minuten blijven proberen.
     const zonder = ['TypeError', 'AbortError'].includes(mis.name) && net.kreeg < begon;
     if (zonder && i > 1) verbinding(false);
     if (i >= (zonder ? 60 : mis.wacht ? 8 : 4)) throw mis;

@@ -1549,11 +1549,14 @@ daarheen.
 - **Eerst de plek waar je begint**, alle kanten op, dan de andere standpunten in de volgorde van de rij bovenaan, dan de rest (`vooruit.js`). Een computer zet
   alles meteen op de videokaart: 456 MB vorm en 342 MB textuur. Een telefoon heeft daar geen geheugen voor. Die haalt 290 MB naar de voorraad van de browser,
   op de schijf, en pakt er steeds uit wat hij nodig heeft.
-- **De film gaat voor.** Chrome haalt van een video maar 10 tot 30 seconden vooruit binnen. Het model laadt door zolang er vier seconden film klaarligt.
+- **De film gaat voor.** Chrome haalt van een video maar 10 tot 30 seconden vooruit binnen. Het model laadt door zolang er vier seconden film klaarligt; hoe trager
+  de verbinding, hoe meer, tot twaalf seconden.
   Hoeveel er tegelijk gevraagd wordt, volgt de gemeten snelheid: 3 tot 24 bestanden.
 - **Op mobiel internet of met databesparing** laadt Chrome op Android alleen wat je ziet. Safari vertelt een pagina niets over de verbinding, dus een iPhone
   haalt altijd alles op.
 - **Niet klaar als de film stopt?** Dan wacht de laatste foto hoogstens vier seconden, als er geen gaten meer in beeld zijn. De rest komt daarna.
+- **Valt het internet weg?** Dan staat er "Geen verbinding", en gaat het laden vanzelf verder zodra het kan. Pas als dat zeker vijf minuten niet lukt, komt er een
+  knop om het opnieuw te proberen.
 - **Uitwegen.** Zonder WebGPU ga je naar de gewone kijker. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger. Loopt hij dan weer vast,
   dan krijgt hij een dag lang de gewone kijker. Zelf kiezen kan met `/proef/?gewoon`.
 
@@ -1576,6 +1579,9 @@ daarheen.
 | Verzoeken, en weigeringen van GitHub | 673, 0 | 887, 0 |
 | Gemiste filmbeelden | 0 van 3.122 | 1 van 575, in de eerste tien seconden |
 | Overgang begint na | 55 en 56 s | 56 s |
+
+Dit was met de tweede versie van de film. Met de derde, die 83 seconden duurt, haalt een telefoonformaat 294 MB op en een computer 383 MB. GitHub weigerde weer niets, en de
+overgang begint na 83 seconden.
 
 Bij de rit van 35 seconden gaf GitHub 11 MB per seconde, bij de andere 27 tot 37. Bij een derde rit op telefoonformaat haperde GitHub op één bestand, en was na
 een minuut nog niet alles binnen. Dat is daarna hersteld (zie "Wat onderweg misging").
@@ -1612,6 +1618,17 @@ geen verschil.
 - Een server die hapert: een 503 op één databestand, op een script, op het stijlblad, en willekeurig op 5 procent van de bestanden. Alles komt binnen. Blijft een
   script weg, dan staat er "Het laden is mislukt" met een knop om het opnieuw te proberen.
 - `loopproef.mjs`: dezelfde uitkomst als `main`.
+- Een verbinding die helemaal wegvalt: 41 seconden lang in het begin, 38 seconden terwijl de rest laadt, en 96 seconden, tot na de film. Alles komt daarna binnen, zonder de
+  pagina opnieuw te laden.
+- Een server die 36 seconden wegblijft terwijl de film nog binnenkomt. Verbreekt hij de verbinding, dan staat na de laatste klaarliggende film het laatste beeld er, met "Geen
+  verbinding", en gaat het laden daarna door. Zwijgt hij alleen, dan staat de film stil en speelt hij daarna vanzelf verder.
+- De derde versie van de film op een trage verbinding, telefoonformaat, met een server die eerlijk verdeelt:
+
+  | Verbinding | De film loopt achter, eerst | Nu | Het model is klaar om te bekijken na |
+  |---|---|---|---|
+  | 6 Mbit/s | niet | niet | 54 s |
+  | 3 Mbit/s | 3 s | niet | 107 s |
+  | 2 Mbit/s | 35 s | 1 s | 161 s |
 
 ### Wat onderweg misging
 
@@ -1646,6 +1663,13 @@ geen verschil.
   fout in dat gemiddelde over. Hoe meer zon, hoe meer het hemellicht nu de kleur krijgt die het gemiddeld heeft (`splits` in `shaders.js`). Nagerekend met een korte ronde van
   het lichtprogramma over 18 onderdelen: de kleur zit er gemiddeld nog 2 procent naast, eerst 6, en op de slechtste plekken (één op de twintig) 6 procent, eerst 24. De data blijft
   gelijk en bij zon verandert er niets zichtbaars: geen beeldpunt scheelt meer dan 12 van de 255.
+- **Opgeven zonder internet.** Viel de verbinding in het begin langer dan zeven tellen weg, dan stond er "Het laden is mislukt", ook als het internet daarna terugkwam en de
+  film nog liep. Onderweg met een telefoon gebeurt dat zo. Nu telt een verzoek zonder antwoord niet meer als mislukt, zolang er ook niets anders binnenkomt.
+- **De film stokte op een trage verbinding.** Om de vijf tellen begon er toch een nieuw bestand, ook als er bijna geen film meer klaarlag. Nu gebeurt dat pas als er vijf
+  tellen niets liep.
+- **Een grijs vlak achter het station.** Van boven kijk je over de rand van het model heen, en in het luchtbeeld van Blender is alles onder de horizon één grijs. De review-agent
+  zag dat. Nu ligt daar land in de ochtendnevel, in de kleur van de lucht vlak boven de horizon (`VERTE` in `shaders.js`, `nevel` in `motor.js`). Het is geen weergave van
+  wat er lag. Van boven is ook iets hoger gericht, zodat er lucht te zien is. De gewone kijker heeft het grijze vlak nog.
 - **Een klein verschil dat ik eerst over het hoofd zag.** Op een klein beeld leek de foto goed te liggen. Pas op 1600 beeldpunten breed was te zien dat de nok een
   procent te laag zat.
 
@@ -1653,7 +1677,6 @@ geen verschil.
 
 - **Niet op een echte telefoon gemeten.** Dat kan alleen Tim.
 - **100 GB verkeer per maand** is waar GitHub Pages voor bedoeld is: ongeveer 300 eerste bezoeken. Voor meer bezoekers is de andere hosting nodig.
-- **De film krijgt een derde versie** (#236). Die komt erin met opnieuw inpakken en plaatsen; de data van het model verandert dan niet.
 
 ### Online zetten
 

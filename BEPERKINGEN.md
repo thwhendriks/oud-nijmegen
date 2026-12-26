@@ -200,7 +200,8 @@ hij opnieuw wordt gebouwd.
 ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)). Het terras van de restauratie ontbreekt
 ([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)). Naast het machinegebouw ligt sinds 25 december de
 helling naar het erf van de gasfabriek. De meeste bomen en struiken daarop zijn aangenomen, het erf is leeg, en het model
-houdt daar op. In de gewone kijker is het terrein er nog vlak.
+houdt daar op. In de gewone kijker is het terrein er nog vlak. Voorbij de rand van het model toont het volledige model
+nevel. Wat daar in het echt lag, staat er niet in.
 
 **36. Beeldhouwwerk en ornamenten zijn deels vereenvoudigd**
 ([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)).
@@ -210,7 +211,7 @@ openbare pagina ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/
 - Het werkt alleen in browsers met WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge. Andere browsers
   krijgen de gewone kijker. Die toont minder dan het model: aan de perronzijde zijn onder meer de consoles, de hekken en de tunnel
   lichter gemaakt, en een telefoon krijgt een nog lichtere uitvoering.
-- Een eerste bezoek haalt ongeveer 290 MB op met een telefoon en 370 MB met een computer. Chrome op Android laadt op mobiel
+- Een eerste bezoek haalt ongeveer 295 MB op met een telefoon en 385 MB met een computer. Chrome op Android laadt op mobiel
   internet alleen wat je ziet. Een iPhone vertelt de pagina niet of hij op wifi zit, en haalt dus altijd alles op.
 - De browser bewaart de bestanden. Heeft het toestel weinig vrije ruimte, dan lukt dat niet en komt alles de volgende keer opnieuw.
 - GitHub Pages is bedoeld voor hoogstens 100 GB verkeer per maand. Dat zijn ongeveer 300 eerste bezoeken. Voor meer bezoekers is een
