@@ -198,6 +198,10 @@ const KAPGLAS = { z: ['-51.04', '-63.96'], van: '4.51', tot: '5.91', deel: '0.41
 const BOOG = { top: '9.93', hart: '(-22.16)', kromming: '0.0537' };
 // De rozet boven het middelste venster aan het plein, met de driehoekjes glas onder de ring: vanaf deze hoogte, en zo ver uit het midden (m, in het model gemeten).
 const ROZET = { van: '11.77', half: '1.05' };
+// De wijzerplaat in de rozet staat er twee keer: aan de gevel en, zeven centimeter erachter, aan de kant van de hal. In het echt was er een (RAN F65727
+// en F33161). De kijker tekent die aan de kant waar je staat; anders zie je door het glas een tweede ster, met witte glinsteringen als de zon schijnt.
+// Het hart op het glas, en hoe ver het ijzer hoogstens van het hart en van het glas ligt (m, in het model gemeten).
+const PLAAT = { hart: '0.0, 12.98', glas: '1.89', straal: '1.1', diep: '0.1' };
 // De kleur van hemellicht dat al tegen muren en vloeren kaatste, bij helderheid 1: het gemiddelde uit het lichtprogramma (licht.swift).
 const HEMELKLEUR = '0.861, 1.023, 1.177';
 const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
@@ -213,7 +217,7 @@ struct Groep {
   onrust: vec4f,      // golf (m), spreiding van rijhoogte, steenlengte en verband
   scheef: vec4f,      // scheve zijden (m), fijnheid van de golf (per m), dof (0: glanst als gebakken, 1: kaatst niet als een vlak, zoals gras), gloed aan de rand van een lampbol
   zon: vec4f,         // kleur van het weerkaatste zonlicht, bij helderheid 1; w: zoveel van de kleur van zijn tegel houdt een verweerd vlak over
-  extra: vec4f,       // 1 / het deel van de kleur dat vuil en roet gemiddeld overlaten; van matte kleur naar hele kleur (metaal); matglas: deel dat erdoorheen schijnt; 1: tweede ruit
+  extra: vec4f,       // 1 / het deel van de kleur dat vuil en roet gemiddeld overlaten; van matte kleur naar hele kleur (metaal); matglas: deel dat erdoorheen schijnt; bij glas 1: tweede ruit, bij ijzer 1 of 2: hier zit de wijzerplaat van de rozet bij, die van de hal of die van de gevel
 };
 @group(1) @binding(0) var<uniform> g: Groep;
 @group(1) @binding(1) var tKleur: texture_2d<f32>;
@@ -322,6 +326,8 @@ struct Naar {
   let voor = f32((k.rest >> 8u) & 255u) * 0.0005;
   if (voor > 0.0) { let r = b.oog.xyz - plek.xyz; let l = length(r); plek += vec4f(r / l * min(voor / max(abs(dot(n, r)) / l, 0.08), l * 0.5), 0.0); }
   uit.pos = b.vp * plek;
+  ${extra.glas ? '' : `// alle hoeken op een punt buiten beeld: dan blijft er niets te tekenen over
+  if (g.extra.w > 0.5 && (g.extra.w > 1.5) != (b.oog.z > ${PLAAT.glas}) && abs(uit.plek.z - ${PLAAT.glas}) < ${PLAAT.diep} && distance(uit.plek.xy, vec2f(${PLAAT.hart})) < ${PLAAT.straal}) { uit.pos = vec4f(2.0, 2.0, 0.0, 1.0); }`}
   ${extra.uv ? 'let wu = paginas[p + 2u]; uit.uv = k.u + vec2f(f32(wu & 0xffffu), f32(wu >> 16u)) * s.stapUv;' : ''}
   ${extra.lm || extra.vc ? `let wa = paginas[p + ${extra.uv ? 3 : 2}u]; let betr = f32(wa >> 30u);` : ''}
   ${extra.lm ? 'uit.a = vec4f(f32(wa & 0x7fffu) / 32767.0, f32((wa >> 15u) & 0x7fffu) / 32767.0, 0.0, betr);' : ''}
@@ -455,7 +461,7 @@ export function vast(s, kwaliteit) {
 
 /** Glas. Er gaat licht doorheen, een deel kaatst terug (aan de voorkant en aan de achterkant van de ruit), en aanslag of melkglas licht zelf op. */
 export function glas({ uv }, kwaliteit) {
-  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER({ uv }) + /* wgsl */`
+  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER({ uv, glas: true }) + /* wgsl */`
 @fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
   let V = normalize(b.oog.xyz - v.plek);
   let Nr = normalize(v.n);

@@ -219,6 +219,8 @@ open = 0.5                 # valt er een stuk uit een los blok, dan telt dat voo
 # Door de vleugels en de hoekgebouwen kijk je niet heen: achter elk raam zit een kamer. Wat voor het oog helemaal achter zo'n vlak en voorbij de
 # gevel ligt, tekent de kijker niet. Een vlak staat midden in het gebouw, onder de nok: x van, x tot, y, hoogte, en de halve diepte (m).
 dekkers = [[-57.0, -15.6, 8.6, 10.3, 7.0], [15.6, 53.5, 8.6, 10.3, 7.0]]
+# Verschuift de gevel, meet dan ook de vaste plekken in web/volledig/shaders.js opnieuw: ROZET en PLAAT (het ronde venster met zijn twee
+# wijzerplaten), en in de functie glas de grens van de wachtkamer derde klasse (x -40, z -15,1).
 # De hal is een doos van muren met openingen. Wat achter zo'n muur ligt en niet door een raam of een deur te zien is, tekent de kijker ook niet:
 # van buiten het grootste deel van de hal, en in de hal het grootste deel van buiten. Waar de muren open zijn meet gereedschap/openingen.mjs
 # bij het inpakken na in het model. as: de muur staat haaks op x, y of z; plek en halve dikte (m); vlak: [van, tot, van, tot] langs de andere twee
