@@ -209,7 +209,8 @@ houdt daar op. In de online versie is het terrein er nog vlak.
 perronzijde zijn onder meer de consoles, de hekken en de tunnel lichter gemaakt. De telefoon krijgt een eigen, nog
 lichtere uitvoering. Sinds 25 december is er een proef die het volledige model in delen laadt, ook op de telefoon
 ([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230)). Die staat nog niet online en werkt alleen in browsers met
-WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge.
+WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge. De proef haalt veel op: 28 MB voor het
+eerste beeld, en op telefoonformaat ongeveer 345 MB voor een rondje langs alle plekken. Dat gaat beter op wifi.
 
 **38. Het licht in de kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
 stil. In de gewone kijker is het onder de perronkap en in de tunnel te donker. Een deel van de oorzaak is bekend: het

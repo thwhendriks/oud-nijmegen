@@ -1098,3 +1098,370 @@ maker, bron en licentie; bij twee is de maker onbekend. De server geeft de video
 ### Nog open
 
 - De letter van de teksten is Jost. Kiest Tim de eigen letter van het project, dan kan die erin (zie LEESMIJ).
+
+
+## 25 en 26 december 2026: texturen, licht en doorkijk in de proef met het volledige model (#232, Claude Opus 5.6)
+
+Tim over de proef van #230: vloeiend, maar op veel plekken flikkeren texturen of hebben ze een rare kleur, je kijkt nog door het gebouw heen, en
+het licht klopt vaak niet. Later op de dag: de baksteen binnen moet de kleuren van buiten krijgen, met hetzelfde materiaal, alle deuren
+hetzelfde hout als de ingang en het loket, en de deuren aan het perron waren nog te licht.
+
+### Oorzaken
+
+| Wat je zag | Oorzaak | Opgelost door |
+|---|---|---|
+| Flikkeren van vlakken | De bouw rondde de vorm af op enkele millimeters (Draco). Vlakken die 1 tot 5 mm voor elkaar lagen vielen samen of door elkaar | De bouw voor deze kijker rondt niet af. Waar twee vlakken in het model zelf op dezelfde plek liggen, staat per stukje vast welk bovenop hoort (`voorrang.py`) |
+| Flikkeren van glas in de hal | De hal heeft eigen glas in lood, 2 tot 31 cm voor dat van de gevel: twee keer hetzelfde patroon achter elkaar | `[volledig.weglaten] stoffen_binnen`: alleen de ruit van de gevel blijft |
+| Flikkeren van ruiten aan het perron | Het spiegelbeeld van het perron zat vol korrels. Die verschoven met elke stap | De ruis gaat eruit met dezelfde denoiser als bij de lichtkaarten |
+| Ruiten als melkglas | Dat spiegelbeeld was 512 punten rondom, en gemaakt vanaf één plek | 2.048 punten, en gespiegeld vanaf de plek van de ruit zelf: je ziet nu de glazen strook van de kap en het middenperron |
+| Kleurvlekken in het donker | Licht was opgeslagen in 255 gewone stappen. Onder de kap bleven daar een paar van over | Opslag als logaritme, gelijke stappen in licht en donker |
+| Strepen en vlekken licht | Lange vlakken kregen alleen licht op hun hoeken; kleine kaarten met te weinig stralen | Een eigen lichtprogramma op de videokaart, op de vorm die de browser krijgt |
+| Een te donker dak boven het perron | Drie dingen. Het licht op een hoekpunt werd alleen vlak bij dat punt gemeten, waar vaak een spant zit. Het matglas tussen de hoge en de lage kap liet alleen licht recht door, terwijl het zelf oplicht. En het licht kaatste verder zonder glans | Zie "Het licht" hieronder. De onderkant van de hoge kap kreeg de helft van wat Blender geeft |
+| Lichte strepen aan de binnenkant van het perrondak | De zon scheert langs de kap. De zachte rand van de schaduw was breder dan de ruimte onder het dak, en las de zon erboven | De rand blijft binnen die ruimte |
+| Paarse baksteen onder kap en luifel | Daar valt alleen blauw hemellicht | Het licht gaat op elke plek een eind naar wit, zoals je oog went. Hoe licht het is blijft gelijk |
+| Te oranje hout | Bij licht per hoekpunt telde de slijtage van de rand voor de hele plank | Slijtage alleen waar de textuur haar tekent |
+| Witte strepen op deuren en stijlen | Spiegeling van de open hemel, ook waar je die niet kunt zien | Eigen rondom-beelden voor het perron en de tunnel, en zo licht als het daar werkelijk is |
+| Een glad golfdak, vlakke stootvoegen, vlak hout, gestreept grind en gras | Elke stof wordt gebakken op een proefvlak, en dat lag 3.000 m van het gebouw. Zo ver weg telt Blender in stappen van 0,24 mm, te grof voor reliëf dat over 0,15 mm wordt gemeten. Alles wat overdwars loopt viel weg: de golven van het perrondak, stootvoegen, houtnerf | Het proefvlak ligt op 20 m, met de rest van het model verborgen (`BAKVLAK_M` in `three_uitvoer.py`) |
+| Glanzend hout, goudkleurig in de zon | De kijker maakte de ruwheid van een stof 20 tot 60 procent te laag | De ruwheid uit de textuur telt zoals in Blender |
+| Blokjes in gelakt hout, van dichtbij | De compressie maakt het bestand kleiner door blokjes van 4 x 4 punten te hergebruiken | Volle kwaliteit voor gladde stoffen |
+| Een blauwe deur in de hal | De binnenkant van een buitendeur weerspiegelde de lucht boven het plein | Een eigen rondom-beeld voor de hal; welk beeld telt, hangt af van de kant waar je staat |
+| Blauwig ijzerwerk | Een dof vlak weerspiegelde de blauwe lucht, terwijl het licht erop al naar wit ging | Hoe doffer het vlak, hoe meer zijn spiegeling meekleurt met het licht |
+| Blokjes in de lucht | De lucht was een gewoon beeld met 255 stappen, en daarna gecomprimeerd | De lucht staat er als logaritme in, zonder compressie van de videokaart |
+| Zwarte rails en dof ijzer | De kleur van metaal werd twee keer verzwakt, en vuil maakte ook de spiegeling zwakker: tot tien keer te weinig. De rails boven de tunnel weerspiegelden bovendien de tunnel, omdat ze lager liggen dan het perron | Vuil telt voor de kleur en niet voor de spiegeling, metaal houdt zijn hele kleur, en onder het spoor begint de tunnel lager |
+| Het lage perrondak en het plafond van de tunnel te licht | De spiegeling werd verschoven naar de plek van het vlak. Voor een ruit klopt dat. Een dof vlak vangt licht uit een brede bundel, en die schoof in zijn geheel naar de felle lucht aan de horizon: tot acht keer te veel glans | Hoe doffer het vlak, hoe minder verschuiving. Licht van achter het eigen vlak telt niet mee |
+| Lichte banen langs de voet van de tunnelwanden | De plint loopt een stuk door onder de vloer. Dat hoekpunt keek onder het model door de lucht in, en de kijker trok dat licht omhoog | Het lichtprogramma kent de aarde onder het model. Een plek onder een vloer of in een muur krijgt het licht van zijn buren |
+| Vlekkerig licht op de tegelwanden van de tunnel en op het spoorbed | De perronzijde kreeg twee punten licht per meter, bedoeld voor de telefoonversie van de gewone kijker. 778 m² tegelwand paste op 64 bij 64 punten | 6,5 punten per meter. Alle lichtkaarten samen tellen nu 42,3 miljoen punten |
+| Vlak licht op het houten plafond van het ingangsportaal | 116 van de 128 m² eikenhout stond op één punt van de lichtkaart. De omlijsting van een schildering heeft een eigen indeling, en die gold voor de hele groep | Zo'n indeling telt alleen als bijna elk vlak erop past (`_beeld_past`). **Dit raakt ook de gewone kijker** |
+| Een tunnel die nergens op leek te reageren | Het rondom-beeld van de tunnel hing in de lichtschacht, een meter van het raam | Een beeld midden in de tunnel en een voor de helling. Onder het middenperron geldt het spiegelbeeld |
+| Te felle zonvlekken onder de middenkap en in de hal | De schaduwkaart kent alleen open of dicht, geen glas | De zon wordt gedempt door het glas waar hij doorheen gaat: 41 procent langs de middenkap, 74 procent door het glas in lood |
+| Lampen die niet branden | De gloed van melkglas hangt in Blender af van de kijkhoek, en die kwam niet mee | De lampbollen geven licht, met een eigen straal per bol in het lichtprogramma |
+| Letters op de perronborden vallen op afstand uit elkaar | De streken zijn 12 mm dik. Bij het vereenvoudigen telde alleen hoe ver een punt verschoof, niet dat daarmee 71 procent van het zwart verdween | De letters worden niet vereenvoudigd (`heel` in `[volledig.detail]`) |
+| Zwarte gaatjes en blokken bij bogen en ramen | Bij het vereenvoudigen klapte de hoek van een los blok natuursteen naar het donkere randje in de muur erachter. En met te veel ijzerwerk op afstand paste het geheel niet meer, en werd al het andere grof | Een hoek mag niet meer naar een ander vlak springen (`zonderNaden`), een stuk uit een blok telt als fout (`open`), en ijzerwerk mag eerder grover worden (`verlies`). Blokken natuursteen die meer dan twee keer zoveel afwijken als bedoeld: van 121 naar 10 |
+| Randen die van dichtbij en ver weg niet op elkaar passen | Bij het vereenvoudigen schoof een hoek soms naar een punt ernaast, ook op de rand tussen twee groepen blokjes. Daar kwam dan een kier: in het ijzerwerk van de hal tot 500 m aan open rand per standpunt | De hoek houdt zijn plek en leent van dat punt alleen de normaal, het licht en de textuur (`erbij` in `niveaus.mjs`). **Dit raakt ook de gewone kijker** |
+| Zonvlekken onder de perronkap op de telefoon, grove schaduwen | Een schaduwkaart onthoudt alleen het voorste vlak vanaf de zon. Toch gingen ook het ijzerwerk onder de kap en het interieur mee. De lijst liep over, en de kijker maakte alles grover tot het paste: het dak week tot 27 cm af en de zon scheen erdoorheen | Bij het inpakken kijkt `zonkant.mjs` vanaf de zon naar het hele model, op 2,5 cm. Wat de zon niet ziet of nergens een schaduw op werpt telt niet mee: 67 procent van de driehoeken |
+| Op afstand te veel driehoeken | De niveaus werden per vak van 12 m gemaakt, en elk vakje hield een laatste blokje over dat altijd meetelt | Niveaus in rondes, met steeds grotere vakken en een oplopende grens (`RONDES` in `delen.mjs`). Bij een afwijking van 30 cm zijn er buiten nog 1,1 miljoen driehoeken, dat waren er 3,2 miljoen |
+| Een grove koker om de stam van een boom | De grove stammen van de lichte bomen horen weg te gaan zodra de echte er staan. Dat ging op afstand tot een boom, en langs de straat bleven er staan | Ze gaan op materiaal weg. De steunpalen hebben daarvoor een eigen materiaal (`steunpaal`). **Dit raakt ook de gewone kijker:** met data van voor die wijziging ontbreken daar een paar steunpalen, tot de volgende bak |
+| Strepen in de lucht als je van boven kijkt | De ruis tegen banden zat ook in de onderste rij van het luchtbeeld, en die loopt door tot recht naar beneden | Geen ruis in die rij (`hdr.mjs`) |
+| Een ronde vlek om de zon | De bouw sneed een rondje uit de wolken om de zon vrij te houden | De wolken trekken open in hun eigen vorm (`render.wereld`). **Dit raakt ook de gewone kijker en de renders** |
+| Scherven met een verkeerde kleur op de drempels van de hal en de randen van de luifelleien | Die stoffen hebben één eigen beeld voor het hele vlak, gelezen op de plaatsen van de lichtkaart. Smalle vlakken hadden daar geen plaats, en lazen een willekeurig stukje | Alle vlakken van zo'n stof staan op de lichtkaart (`verdeel` in `three_uitvoer.py`). **Dit raakt ook de gewone kijker** |
+| Flikkerende drempels bij de bijgebouwen aan het perron, en een schutting bij de kolenbergplaats | Een vlak van het ene bouwdeel lag precies op dat van een ander: samen 12,3 m² | In het gebouw uit elkaar gehaald (`onder_de_vloer` in `ontdubbel.py`); er is nog 0,16 m² over |
+| Een verkeerde helderheid met Betrouwbaarheid aan | De belichting bleef staan op de plek waar je de stand aanzette | Met die stand aan geldt één vaste belichting, als overdag op het plein |
+| Door het hek de helling af lopen | De helling naar de gasfabriek is nieuw (#212). Een gietijzeren hek is te fijn om als muur mee te tellen | De helling en het erf zijn geen vloer, en op de bovenrand staat een onzichtbare wand, ook in de opening bij de gebogen muur (`randVan` in `delen_beeld.mjs`) |
+| Een donkere veeg onder de kapitelen | De schacht van een zuil kreeg daar maar op twee ringen licht, en de schaduw van het kapiteel liep ertussen uit | Binnen krijgt een groot vlak om de 25 cm licht, buiten om de meter |
+| Kale vlakken | Terrein, grindpad en plat dak hadden geen textuur | Een korrel met vage vlekken, om dezelfde kleur heen |
+| Deuren aan het perron te licht | Het hout van het loket is vers gelakt; op HUA 154648 (1918-1923) zijn de deuren aan het perron bijna zwart, zonder weerschijn | Dezelfde nerf, maar aan de buitenkant een derde van het licht terug en bijna geen glans (`donker` en `dof` in `[kleuren.deur]`) |
+| Dwars door het gebouw kijken | Lege kamers, en de wachtkamer 3e klasse en het buffet waren weggelaten | 29 eenvoudige kamers met vitrage, 19 bergruimtes achter dakramen; de wachtkamer en het buffet doen mee |
+| Door dingen heen kijken | De browser tekent alleen de voorkant van een vlak. Borden, lijsten en kasten hebben er vaak maar één | Een vlak dat een bezoeker van achteren kan zien krijgt een achterkant |
+| Een grijze waas over de perrondeuren, vanuit de hal | De ruit van de gevel liep vóór het hout en de stenen raamplaat langs. De perronwand is in het model 0,12 m dunner dan op 959-3210, en daar paste de nis van het blad niet in | De nis is aan die kant ondieper (`nisdiepte`, zie [LOGBOEK.md](../LOGBOEK.md)) |
+| Door een muur of deur kijken als je er vlak voor staat | Een tik op de stoep aan de voet van een muur zette het oog op 4 mm van die muur, en dan valt de muur buiten het beeld | Het oog blijft 35 cm van muren, deuren, ruiten en zuilen, in een nauwe doorgang 20 cm (`RUIM` en `KRAP` in `lopen.js`) |
+| Onder het station terechtkomen | Bij de tunneltrappen ontbrak een strook loopvloer: steen met licht per hoekpunt telde niet mee | Losse stukken steen tellen als vloer en als muur, en de bodem van de bouwkuil is geen vloer meer |
+| Struiken langs de helling kaal, met zwarte grond eronder, en een boom die op 45 m opeens vlak lichtgroen wordt | Er pasten 6.000 blokken bladeren in een beeld en 2.200 in een schaduwkaart. Met de beplanting langs de helling zijn het er 21.463. Wat er niet bij paste viel zonder melding weg, de planten vlakbij het eerst | Zie "Beplanting" hieronder |
+| Scherven en gaten als je op een andere plek aankomt | De kijker haalde onderweg op wat voorbijkwam, en pas bij aankomst wat je daar ziet | Zie "Laden en vliegen" hieronder |
+| Een onscherp beeld dat onscherp blijft, op de computer | Na één zwaar beeld gold de lagere scherpte tot vijftien seconden lang | De bovengrens geldt alleen zolang het beeld even zwaar blijft |
+| Een beeld dat niet tot rust komt | De belichting schommelde rond haar eigen drempel | Een ruimere grens om te beginnen dan om te stoppen |
+
+### Het licht
+
+Een eigen programma (`gereedschap/licht/`, Swift en Metal) rekent het licht uit op precies de driehoeken die de browser krijgt: 1.024 stralen per
+plek en zes weerkaatsingen, hemellicht en weerkaatst zonlicht apart. Zo'n plek is een beeldpunt van een lichtkaart of een hoekpunt.
+
+- **Lange randen** krijgen vooraf extra hoekpunten: buiten om de meter, in de hal om de 25 cm.
+- **Een hoekpunt** staat voor een heel stuk van de vlakken eromheen, want de kijker vult het licht ertussen in. Daarom telt elke plek op die vlakken
+  mee, met het gewicht dat het hoekpunt daar heeft. Alleen vlak bij het punt kijken ging fout waar een spant zit: dan werd de hele plaat ertussen te
+  donker. Vergeleken met 84.000 losse plekken klopt het op de kap, ballast, ijzer en baksteen nu binnen 0,02 stop; dat was tot 0,6 stop te donker.
+  Kalk en de wanden van de kamers zitten er nog 0,2 en 0,5 stop onder.
+- **Matglas** licht zelf op. Een deel van de stralen begint daar opnieuw, alle kanten op, en telt de zon mee die op het glas schijnt.
+- **Glans.** Elk vlak kaatst een deel terug als een spiegel, naar ruwheid en kijkhoek. Vooral de vloer van het perron brengt zo daglicht onder de
+  kap. De rest kaatst verder met de kleur die er echt zit, met vuil en roet, en niet met de schone kleur van de tegel.
+- **Lampen** krijgen een eigen straal per bol: ze zijn te klein om op toeval te raken. Drie onder de kap, twee in de hal.
+- **Controle.** Een plek die feller is dan de zon op een wit vlak kan niet. Dat gebeurde bij driehoeken zonder oppervlak, en zo'n plek verlicht zijn
+  hele omgeving. Dat is hersteld, en het programma meldt het nu.
+
+Getoetst met Cycles, de renderer van Blender, op dezelfde driehoeken met dezelfde kleuren en ruwheid. Voor vier plekken is het hele beeld rondom
+berekend en het gemiddelde vergeleken, in stops (één stop is twee keer zoveel licht):
+
+| Plek | recht omhoog | schuin omhoog | schuin omlaag | recht omlaag |
+|---|---|---|---|---|
+| Perron, ooghoogte | −0,50 | −0,26 | −0,23 | −0,12 |
+| Hal | −0,11 | −0,05 | −0,30 | 0,00 |
+| Tunnel | −0,06 | −0,06 | −0,50 | +0,69 |
+| Vlak onder de hoge kap | +0,73 | +0,30 | −0,17 | −0,20 |
+
+Dat was met 64 stralen per plek; de grote getallen zitten op heel donkere vlakken, waar dan nog ruis in zit.
+
+Daarna is het beeld van de kijker zelf vergeleken met Blender: hetzelfde standpunt, dezelfde vormen, kleuren en zon, zonder nabewerking. Per blokje van
+24 bij 24 beeldpunten, in stops. Zo'n beeld laat zien wáár het misgaat; de gemiddelden rondom verborgen dat. Het verschil gemiddeld over het beeld, op vijftien
+standpunten (gemeten op de maten van voor #195; het lichtprogramma is sindsdien niet veranderd):
+
+| Plek | Stops | Plek | Stops |
+|---|---|---|---|
+| Plein | 0,31 | Tunnel, naar de trap | 0,68 |
+| Hal | 0,34 | Helling naar de tunnel | 0,68 |
+| Kap | 0,45 | Perrondeur | 0,72 |
+| Loketten | 0,48 | Zuil op het perron | 0,89 |
+| Hek op het perron | 0,52 | Middenperron | 0,90 |
+| Tunnel, terug | 0,56 | Bagagetunnel | 2,31 |
+
+De bagagetunnel is in Blender vrijwel zwart; daar trekt de kijker de schaduw met opzet omhoog.
+
+De kijker meet hoe licht het beeld is en stelt daar de belichting op in, ook binnen één beeld: schaduw omhoog, fel licht omlaag. De vaste
+stappen voor de hal en de kap uit de gewone kijker zijn hier niet meer nodig.
+
+### Kamers, steen en deuren
+
+Wat er aan het gebouw veranderde staat in [LOGBOEK.md](../LOGBOEK.md), onder #232: eenvoudige kamers achter de ramen, hetzelfde hout op alle deuren, en de
+baksteen van de gevel in de hal. Voor de kijker betekent dat:
+
+- De kamers gaan alleen mee in deze proef (`[volledig.kamers] aan`). De gewone kijker heeft er een nieuwe bak voor nodig.
+- Een stof die op twee plekken zit deelt zijn tegel (`[tegel.zelfde]`): de ribben in de hal met de gevel, de deuren met het hout van het loket.
+- Een deur heeft twee kanten. Aan de buitenkant kaatst het hout een derde van het licht terug (`donker`, in de kijker `tint`) en glanst het nauwelijks (`dof`); aan de
+  kant van de hal is het precies het hout van het loket. De kijker kiest per vlak.
+
+### Reliëf
+
+Bijna elke stof miste het reliëf dat overdwars loopt. Hoe schuin het oppervlak in die richting staat, spreiding in graden:
+
+| Stof | Was | Nu |
+|---|---|---|
+| Golfplaat van de perronkap | 0,0 | 35,3 |
+| Pannen van het tramhuisje | 0,8 | 16,2 |
+| Grind | 1,1 | 11,2 |
+| Gras | 0,5 | 7,5 |
+| Baksteen | 0,9 | 3,4 |
+| Hout van loket en deuren | 0,2 | 1,4 |
+| Natuursteen | 0,2 | 1,4 |
+
+De renders uit Blender hadden dit niet: die gebruiken geen texturen. **De gewone kijker heeft het nog wel**, tot de volgende bak.
+
+### Geheugen voor texturen
+
+Van 55 structuurbeelden was de inhoud helemaal effen, maar ze stonden wel op volle grootte: samen tot 65 MB op de videokaart, en een telefoon heeft
+er 110. Die zijn nu 8 x 8 punten. Precies gelijke beelden, zoals de nerf van alle soorten eiken, gaan nog maar één keer mee. De ruimte gaat naar
+texturen waar wel iets op te zien is.
+
+### Van achteren gezien
+
+Een browser tekent alleen de voorkant van een vlak. Het lichtprogramma kijkt daarom vanaf 3.306 plekken waar een bezoeker kan staan alle kanten
+op (866 miljoen kijklijnen) en telt per driehoek hoe vaak hij van achteren in beeld komt. Alleen die krijgen een achterkant: 340.077
+driehoeken, 4,1 procent erbij. Alles aan twee kanten tekenen zou het dubbele kosten.
+
+Daarna nog eens nageteld: vanaf het perron ziet 0,06 procent van de kijklijnen een achterkant, dat was 3,8 tot 5,0 procent. Vanaf het
+plein is het 0,02 procent, in de hal 0,05 procent (was 1,0). Wat overblijft zijn randen van enkele millimeters, met het vlak
+waar ze op zitten er direct achter. Meetpunten die in een muur, een zuil of een dicht gebouwtje staan tellen niet mee; dat zijn er negen, één voor één
+bekeken.
+
+### Niet tekenen wat je niet kunt zien
+
+De kamers en achterkanten maken het model zwaarder. Daar staat tegenover:
+
+- **Dekkers.** Door de vleugels en de hoekgebouwen kijk je niet meer heen. Midden in elk staat een denkbeeldig vlak; wat daar voor het oog helemaal
+  achter ligt en voorbij de gevel, wordt overgeslagen (`dekkers` in `[volledig.detail]`). De kamer achter het raam waar je voor staat hoort daar
+  niet bij: die viel eerst weg.
+- **Muren met openingen.** De hal is een doos van zes vlakken met ramen en deuren erin (`[[volledig.detail.muren]]`). Waar de openingen zitten meet
+  het inpakken zelf na, in het model (`gereedschap/openingen.mjs`). Verandert de gevel, dan gaat dat vanzelf mee. Van buiten blijft alleen over wat door
+  een opening te zien is.
+- **Minder werk per beeldpunt.** De spiegelbeelden staan in één reeks met een keuze per beeldpunt, de zonschaduw leest op vaste plekken, en de
+  plaatselijke belichting is een rekenstap.
+
+- **De zonkant.** Zie de tabel hierboven: wat de zon niet ziet gaat niet mee in de schaduwkaarten.
+
+Op 27 standpunten vergeleken met alles tekenen: er valt nergens iets weg. Het grootste verschil van een blokje van 24 beeldpunten is 13 van de 255, en dat is
+scherpte. In de hal scheelt het 26 procent van de driehoeken, op het plein 19 tot 39 procent, met een dichte muur voor je 64 procent.
+
+### Beplanting
+
+Er staan 1.619 planten in het model. De 583 heesters langs de helling zijn elk verdeeld in 32 blokken bladeren, samen goed voor 18.656 van de 21.463 blokken.
+
+- **Van ver is een plant één stuk:** een zestiende van zijn bladeren, om de beurt uit elk blok, dus uit de hele kroon. Dat gebeurt pas als vier keer zo grote
+  bladeren op die afstand nog niet opvallen.
+- **De lijsten zijn zo lang als nodig.** Is er toch een grens (het aantal driehoeken per beeld), dan worden alle bladeren iets groter en minder in getal. Er valt
+  geen plant meer weg.
+- **Dichtbij gaat voor.** De lijst begint bij de bladeren die het grootst in beeld zijn.
+
+Geteld op tien standpunten: eerst vielen er tot 6.022 blokken weg in beeld en tot 19.263 in de schaduw, nu nergens een. Een boom heeft nu van 22, 45 en 90 m
+dezelfde kleur als met alle bladeren getekend. Op de computer kost het op de twee drukste plekken 3 ms per beeld meer, omdat de struiken er nu echt
+staan; op telefoonformaat is het gelijk of sneller.
+
+### Laden en vliegen
+
+Nagespeeld op telefoonformaat, met een verbinding van 3 MB per seconde en 60 ms vertraging.
+
+- **De plek van aankomst eerst.** Tijdens een vlucht telt al mee wat je aan het eind ziet. Wat alleen onderweg voorbijkomt telt minder zwaar.
+- **Hoogstens een seconde vooruit.** De kijker meet hoe snel de verbinding is, en vraagt niet meer dan daar in een seconde doorheen past. Anders sluit wat je
+  nu nodig hebt achter in de rij aan.
+- **Vorm voor scherpte.** Scherpe texturen en beplanting wachten zolang er nog grote stukken van de vorm ontbreken.
+- **Door de deuren.** Van het plein naar het perron vloog de camera dwars door de muren. Hij gaat nu door de deuren naast de loketten, en kijkt waar hij heen gaat.
+- **Scherp aan de andere kant van de deur.** Wat achter de gevel staat krijgt grovere texturen en vormen, want je ziet er maar een stukje van. Dat gold ook met je neus voor een open deur.
+  Nu loopt het af met de afstand: op 3 m van de gevel is het gelijk aan de kant waar je staat.
+- **De laadbalk** stond na een derde van de tijd op 90 procent. Hij loopt nu mee met wat er is opgehaald.
+
+Stukken van de vorm die nog ontbreken en groter zijn dan 25 beeldpunten, na een tik op een plek:
+
+| | 4 s | 6 s | 8 s | 10 s |
+|---|---|---|---|---|
+| De hal, eerst | 73 | 59 | 24 | 2 |
+| De hal, nu | 52 | 17 | 0 | 0 |
+| Perron, eerst | 60 | 40 | 17 | 0 |
+| Perron, nu | 28 | 0 | 0 | 0 |
+
+### Lopen
+
+Nagespeeld met de botsingen van het model zelf: vanaf een willekeurige plek een tik op wat je daar ziet, 7.249 keer.
+
+| Hoe het afloopt | Was (#230) | Nu |
+|---|---|---|
+| Geen vloer onder je voeten, dus onder het station of ernaast | 160 | 0 |
+| Op een andere hoogte dan waar de ring stond | 717 | 0 |
+| Onderweg door een muur | 146 | 14 |
+| Het oog dichter dan 11 cm bij een muur, deur of ruit | 294 | 1 |
+
+- **Een tik rekent eerst de hele looplijn uit** (`baan()` in `lopen.js`): elke 20 cm hoe hoog de vloer is en of er een muur staat. Eerst keek hij alleen
+  rechtuit vanaf de plek waar je stond. Ging de lijn over een trapgat, dan viel je erin en kwam je er niet meer uit.
+- **De houten plateaus van de twee bagageliften** telden niet als vloer. Je zag ze liggen en zakte erdoorheen. Alleen steen telde mee, omdat je anders op
+  banken en balies klimt; `overpad` telt nu ook.
+- **Langs het loket** wipte de camera tot 1,2 m omhoog, over de balie, en weer terug: bij 250 van de 3.141 wandelingen in en om de hal. Over iets laags heen
+  blijven je ogen nu op hun hoogte.
+- **Vanuit de lucht** (Van boven) viel je na een tik recht naar beneden en gleed je daarna over de grond, door de huizen heen. Nu vlieg je recht naar de plek toe.
+- Met de toetsen: van 9.000 keer stilstaan was het oog 306 keer te dicht bij een vlak, nu 16.
+- Langs de rand van de helling liepen 6.000 wandelaars en zijn 3.801 tikken gedaan: niemand komt beneden uit.
+- **Wie vlak voor de voordeur staat, staat buiten.** De hal telde door tot ruim drie meter voor de gevel. Daardoor werd de gevel 2,5 keer zo grof getekend
+  terwijl je er met je neus bovenop stond, en vloog de camera vanaf daar door de muur in plaats van door de deur.
+
+`node gereedschap/loopproef.mjs <map met delen>` loopt deze wandelingen in enkele seconden na, en stopt met een fout als iemand zonder vloer eindigt.
+
+### Flikkeren gemeten
+
+De oude meting liet de camera een millimeter trillen. Die zag geen verschil tussen flikkeren en gewoon bewegen. Nu loopt de camera een stukje, en
+elk beeld wordt vergeleken met het vorige op de plek waar dat punt toen was. Wat dan nog verspringt is flikkeren. Percentage van het beeld dat met meer
+dan 10 van de 255 verspringt:
+
+| Plek | telefoon was | telefoon nu | stil | computer was | computer nu | stil |
+|---|---|---|---|---|---|---|
+| Perron, langs de gevel | 1,63 | 0,02 | 0,01 | 1,06 | 0,04 | 0,08 |
+| Perron, schuin | 1,27 | 0,09 | 0,32 | 2,37 | 0,17 | 0,23 |
+| Onder de kap | 0,65 | 0,20 | 0,42 | 2,15 | 0,74 | 0,77 |
+| Plein | 0,03 | 0,01 | 0,46 | 0,12 | 0,04 | 0,34 |
+| Plein, links | 1,03 | 0,18 | 0,27 | 0,91 | 0,16 | 0,18 |
+| Torens | 0,13 | 0,06 | 0,28 | 0,24 | 0,08 | 0,71 |
+| Hal | 1,56 | 2,41 | 3,29 | 1,30 | 1,55 | 1,83 |
+| Tunnel | 1,06 | 0,08 | 0,07 | 0,44 | 0,05 | 0,09 |
+| Bomen | 3,29 | 2,12 | 2,61 | 1,04 | 0,60 | 0,77 |
+
+De kolom "stil" is de ondergrens van de meting: hetzelfde stukje lopen, maar met elk beeld helemaal uitgerekend. Zo'n beeld flikkert niet, en toch verspringt er iets, want
+door de ramen van de hal en tussen de takken schuift buiten langs wat dichtbij staat. Op bijna elke plek zit de kijker nu op of onder die ondergrens. Het getal voor de
+hal ligt hoger dan bij #230, maar ook daar onder de ondergrens: door de ruiten, die nu helder zijn, zie je meer van buiten langsschuiven. Een strook van één beeldlijn, beeld na beeld onder elkaar, laat
+hetzelfde zien: gespikkelde strepen in de oude versie, gladde lijnen in de nieuwe.
+
+Twee proeven hielpen niet genoeg en zijn er weer uit. Het lood in de ramen op zijn eigen diepte tekenen scheelde in de hal op een telefoon 2,41 tegen 2,29 procent, voor een extra
+tekenronde. Fijn reliëf laten meetellen als ruwheid gaf 0,83 tegen 0,80 procent bij de loketten, en maakte de lak dof en grijs.
+
+Meer vorige beelden op elkaar stapelen tijdens het lopen hielp niet: dan wordt het beeld waziger, en springt het niet minder.
+
+### Scherpte tijdens het lopen, op de computer
+
+Terwijl je beweegt tekent de kijker het beeld kleiner als dat nodig is voor 60 beelden per seconde. Sta je stil, dan is het beeld weer helemaal scherp. In het vaste rondje
+is dat in een venster van 1920 bij 1080 gemiddeld 97 tot 99 procent van de volle maat, net als bij #230. In een groter venster, 2434 bij 1520, is het 80 procent; daar was
+het 93, met minder in beeld (kamers, struiken, spiegelende ruiten). Van de 13 ms per beeld hangt daar maar een derde van de maat af, dus een klein beetje extra werk kost
+veel scherpte.
+
+Drie proeven in dat grote venster leverden niets op, elk twee keer gemeten: dichter naar de grens van 16,7 ms gaan (80 en 81 procent, tegen 81 en 79 nu), ook grovere vormen naar de kleinere maat
+(71 en 79), en ook grotere bladeren (75 en 84). De verschillen zijn even groot als die tussen twee keer meten. Er is niets van overgenomen.
+
+### Gemeten
+
+**Een vast rondje** van een halve minuut langs negen standpunten, op dezelfde Mac, met de definitieve gegevens:
+
+| | Telefoon, 780 × 1688: #230 | nu | Computer, 1920 × 1080: #230 | nu |
+|---|---|---|---|---|
+| Beelden per seconde, gemiddeld | 60 | 60 | 60 | 60 |
+| Beelden per seconde, traagste 5% | 54 | 55 | 54 | 52 tot 54 |
+| Videokaart per beeld | 6,8 ms | 7,1 ms | 8,4 ms | 9,9 ms |
+| Scherpte | 97% | 99% | 99% | 97 tot 99% |
+| Geheugen voor vorm en texturen, op het eind | 241 MB | 239 MB | 523 MB | 533 MB |
+
+In een venster van 2434 bij 1520 is het ook 60 beelden per seconde (traagste 5%: 55), met 13,0 ms per beeld en 80 procent scherpte.
+
+**Laden** over een nagebootste verbinding, met een lege cache:
+
+| | Telefoon, 100 Mbit/s: #230 | nu | Computer, 50 Mbit/s: #230 | nu |
+|---|---|---|---|---|
+| Eerste beeld | 2,2 s | 2,8 s | 3,8 s | 5,2 s |
+| Zo fijn als het op die plek hoort | 8,5 s | 9,3 s | 16 s | 19,7 s |
+
+Het laden duurt dus langer. Er is meer op te halen:
+
+| | #230 | nu |
+|---|---|---|
+| Blokjes, over alle niveaus | 61.411 | 149.357 |
+| Pagina's van 128 kB | 2.012 | 3.482 |
+| Vorm op te halen, het hele model | 124 MB | 214 MB |
+| Texturen voor het eerste beeld | 7 MB | 10,5 MB |
+| Texturen, de scherpe versies | 59 MB | 120 MB |
+
+Een bezoeker haalt alleen op wat hij ziet. Op telefoonformaat is na het hele rondje 345 MB binnengekomen, waarvan 64 MB voor de tweede keer: het geheugen van een
+telefoon houdt niet alles tegelijk vast.
+
+### Getoetst
+
+- **Controleronde.** 40 plekken in en om het station, elk tot het beeld stilstaat: geen meldingen van de videokaart, niets wat blijft laden, alle texturen in
+  de maat die ze op die plek nodig hebben. Op telefoonformaat en op computerformaat, samen tachtig beelden.
+- **Blender naast de kijker**, op vijftien standpunten, per blokje in stops (zie "Het licht").
+- **Openingen in de muren van de hal**: 27 standpunten met en zonder het overslaan van wat erachter ligt. Er valt nergens iets weg.
+- **Lopen.** Duizenden wandelingen nagespeeld met `loopproef.mjs` (zie "Lopen").
+- **Kijklijnen.** Door geen raam van de vleugels en de hoekgebouwen kom je nog aan de andere kant van het gebouw uit. Vanaf het perron gaat door de
+  glazen deuren van de hal nog 0,06 tot 0,75 procent van de kijklijnen naar het plein: dat is echt glas, met de hal ertussen.
+- **Archieffoto's.** De beelden op de standpunten van HUA 154648 (perron) en RAN F65730 (hal) liggen naast de foto in de pull request.
+- **De gewone bouw** loopt nog zonder fout, met detail 1 en met het interieur erbij. Met gewoon detail zijn het 5,5 miljoen driehoeken in ruim twee minuten.
+
+### Wat onderweg misging
+
+- **Een vergelijking die niet alles mat.** De eerste toets van het licht keek naar gemiddelden rondom vier plekken. Die klopten, terwijl de onderkant van het
+  lage dak drie keer te licht was en de vloer iets te donker. Pas het verschil per beeldpunt liet dat zien.
+- **Overhaast oordelen over het donkere dak.** Eerst wees alles naar het licht op de hoekpunten, daarna naar vuil dat dubbel zou tellen. Pas een
+  berekening van Cycles op precies dezelfde vormen liet zien dat het matglas de oorzaak was. Dat is nu de vaste toets.
+- **Een storing van de videokaart** tijdens een eerdere bouw. Blender ging gewoon door, maar de kleur van de halvloer kwam geheel zwart uit de bak en er stond
+  geen fout in het log. De bouw kijkt nu of een gebakken kleur niet leeg is, en probeert het tot drie keer opnieuw. Het lichtprogramma herhaalt een
+  opdracht die mislukt.
+- **Een telefoon die kon vastlopen.** Paste de lijst met schaduwen niet, dan zocht de kijker steeds een slag grover. Van blokjes zonder grover niveau werd hij
+  daar nooit kleiner van, en dan stopte het zoeken niet meer. Gevonden bij het nalezen, voor het online ging. Zo'n blokje valt nu weg als het kleiner is
+  dan een beeldpunt, de lijst is altijd lang genoeg voor alle vaste blokjes samen, en na zestig keer proberen houdt het op.
+- **Een heel materiaal naar voren halen.** Zo loste ik eerst het flikkeren op waar twee vlakken samenvallen. Elders lag er bewust iets een millimeter
+  bovenop, en dat verdween erachter: de rode stenen in de bogen boven de perronramen, de voegen op de ronde hoekstenen, het profiel van de kroonlijst. Samen 72 m².
+  De voorrang geldt nu per stukje vlak, alleen waar twee vlakken echt samenvallen (19 m²), en wat daar bovenop ligt gaat mee. Er verdwijnt nog 0,04 m².
+- **Een grens die niets meldt.** De beplanting paste niet meer in de lijst van de kijker, en dat was alleen aan het beeld te zien. De kijker
+  telt het nu (`bladWeg` in `stand()`), en de controleronde kijkt of dat nul is.
+- **Een toets die het vertrek bekeek en niet de aankomst.** Mijn proef met het lopen keek waar een tik je naartoe stuurt. Of je daar ook aankomt, speelde hij
+  niet na. Een onafhankelijke lezer deed dat wel: van de 130 tikken vanaf het standpunt Perron eindigden er 21 onder de vloer. De proef loopt nu elke
+  wandeling helemaal uit.
+- **Opnieuw vragen zonder einde.** Staat er een nieuwe versie online terwijl iemand de pagina open heeft, dan zijn de stukken van de vorm niet meer uit te
+  pakken. De kijker vroeg ze dan meteen opnieuw, tot 146 MB in een minuut. Ook dat vond de lezer. Hij wacht nu steeds langer voor hij een kapot stuk weer
+  vraagt, en ziet hij een andere versie, dan laadt hij de pagina opnieuw.
+- **Vaste plekken in de code.** Waar de hal ophoudt stond als getal in de shader. Met de nieuwe hoofdmaten (#195) schoof de gevel een halve meter op, en schuin
+  gezien zouden de deuren aan het plein te licht en glanzend zijn geworden. Een onafhankelijke lezer vond het voor er een beeld van was. Het inpakken meet
+  die plek nu in het model (`deur_z` in `inhoud.json`).
+- **Draai geen kijker terwijl Blender of het lichtprogramma op de videokaart rekent.** Dat gaf de storing.
+
+### Nog open
+
+- **De gewone kijker** (de openbare demo) verandert pas na een nieuwe bak. Wat hij dan vanzelf meekrijgt: alle stoffen met hun volle reliëf, hetzelfde
+  hout op de deuren, de baksteen van de gevel in de hal, en een gewone lichtkaart voor het eikenhout (`_beeld_past`). Wat er nog aan moet gebeuren:
+  de kamers staan er uit (`[kamers] aan`), het glas in lood van de hal staat er dubbel in, `kijker.js` vermenigvuldigt de ruwheid nog met 1,6 (in `patch`), en vlakken met alleen
+  een voorkant hebben er geen achterkant.
+- **Tikken vlak voor een muur** gaat in de gewone kijker nog net zo mis als hier eerst: `tik()` in `kijker.js` houdt alleen afstand van een muur op de weg
+  ernaartoe, niet van een muur vlak achter de aangetikte plek. Gezien in de code, niet nagespeeld.
+- **De vorm van de gewone kijker** wordt nog afgerond door Draco. Vlakken die 1 tot 5 mm voor elkaar liggen vallen daar samen.
+- **De helling bij het machinegebouw in de gewone kijker.** Het webmodel zit daar met 0,64 van 0,65 miljoen driehoeken en 51,9 van 52 miljoen texels aan zijn
+  grens. Voor de telefoon vraagt de helling een lichter hek en lichtere beplanting.
+- **Alleen op deze Mac getoetst.** Hoe lang een telefoon het volhoudt, ook met een warme telefoon, kan alleen op een echte telefoon blijken.
+- **De inrichting van de kamers** is een aanname. Een uitgewerkte kamer komt in de plaats van een regel in `[[kamers.kamer]]`.
+
+### Zelf maken
+
+```
+gereedschap/volledig.sh <commit>     # bouw, achterkanten, licht en indeling; stopt hij onderweg, geef dan dezelfde opdracht nog eens
+```
+
+De uitvoer staat in `cache/volledig/<commit>/`, de data voor de pagina in de map `delen` daarin. Op de Mac mini M1 kost het bijna anderhalf uur, waarvan
+het licht 46 minuten. Er is 3 GB schijf nodig. Het licht vraagt `swiftc` (Command Line Tools van Apple) en een videokaart met Metal die stralen
+kan volgen. Publiceren doet de opdracht niet.
+
