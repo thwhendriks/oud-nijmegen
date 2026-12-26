@@ -196,6 +196,10 @@ const TUNNELVAK = { van: '-0.5, -4.0, -36.95', tot: '4.5, -0.05, -28.0' };
 // Het staande glas langs de kap van het middenperron (z), van onder- tot bovenkant (y), en welk deel van de zon erdoor komt: zie kapglas in licht.swift.
 const KAPGLAS = { z: ['-51.04', '-63.96'], van: '4.51', tot: '5.91', deel: '0.41' };
 const BOOG = { top: '9.93', hart: '(-22.16)', kromming: '0.0537' };
+// De rozet boven het middelste venster aan het plein, met de driehoekjes glas onder de ring: vanaf deze hoogte, en zo ver uit het midden (m, in het model gemeten).
+const ROZET = { van: '11.77', half: '1.05' };
+// De kleur van hemellicht dat al tegen muren en vloeren kaatste, bij helderheid 1: het gemiddelde uit het lichtprogramma (licht.swift).
+const HEMELKLEUR = '0.861, 1.023, 1.177';
 const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
 
 export const RONDOM = ['buiten', 'plein', 'binnen', 'perron', 'tunnel', 'helling'];
@@ -209,7 +213,7 @@ struct Groep {
   onrust: vec4f,      // golf (m), spreiding van rijhoogte, steenlengte en verband
   scheef: vec4f,      // scheve zijden (m), fijnheid van de golf (per m), dof (0: glanst als gebakken, 1: kaatst niet als een vlak, zoals gras), gloed aan de rand van een lampbol
   zon: vec4f,         // kleur van het weerkaatste zonlicht, bij helderheid 1; w: zoveel van de kleur van zijn tegel houdt een verweerd vlak over
-  extra: vec4f,       // 1 / het deel van de kleur dat vuil en roet gemiddeld overlaten; van matte kleur naar hele kleur (metaal); matglas: deel dat erdoorheen schijnt
+  extra: vec4f,       // 1 / het deel van de kleur dat vuil en roet gemiddeld overlaten; van matte kleur naar hele kleur (metaal); matglas: deel dat erdoorheen schijnt; 1: tweede ruit
 };
 @group(1) @binding(0) var<uniform> g: Groep;
 @group(1) @binding(1) var tKleur: texture_2d<f32>;
@@ -223,9 +227,15 @@ struct Groep {
 @group(0) @binding(11) var rondomScherp: texture_cube<f32>;       // het perron nog eens, scherper: voor de ruiten
 const HAL = ${RONDOM.indexOf('binnen')}; const PERRON = ${RONDOM.indexOf('perron')}; const TUNNEL = ${RONDOM.indexOf('tunnel')}; const HELLING = ${RONDOM.indexOf('helling')};
 // Het berekende licht is opgeslagen als logaritme: in een donkere hoek is een stap dan even fijn als in de zon. Erbij staat welk deel
-// weerkaatst zonlicht is, want dat verdwijnt als het bewolkt raakt.
+// weerkaatst zonlicht is, want dat verdwijnt als het bewolkt raakt. De kleur van dat zonlicht is een gemiddelde per onderdeel. Komt bijna al
+// het licht van de zon, dan is wat er na aftrek overblijft vooral de fout in dat gemiddelde: witte muren werden bij bewolkt weer groenblauw.
+// Hoe meer zon, hoe meer het hemellicht daarom de kleur krijgt die het gemiddeld heeft. Bij elkaar blijven hemel en zon het berekende licht.
 struct Bak { hemel: vec3f, zon: vec3f };
-fn splits(totaal: vec3f, deelZon: f32) -> Bak { let z = g.zon.rgb * (dot(totaal, HELDER) * deelZon); return Bak(max(totaal - z, vec3f(0.0)), z); }
+fn splits(totaal: vec3f, deelZon: f32) -> Bak {
+  let l = dot(totaal, HELDER); let niet = 1.0 - deelZon; let zeker = niet * niet / (niet * niet + 0.5 * deelZon * deelZon);
+  let hemel = min(mix(vec3f(${HEMELKLEUR}) * (l * niet), max(totaal - g.zon.rgb * (l * deelZon), vec3f(0.0)), zeker), totaal);
+  return Bak(hemel, totaal - hemel);
+}
 fn uitKaart(v: vec3f, deelZon: f32) -> Bak { return splits(exp2(g.schaal.x + v * g.schaal.y), deelZon); }
 fn uitPunt(v: vec3f, deelZon: f32) -> Bak {      // helderheid, en het deel rood en groen van de kleur
   let k = vec3f(v.yz, max(1.0 - v.y - v.z, 0.0));
@@ -452,16 +462,30 @@ export function glas({ uv }, kwaliteit) {
   let dn = max(abs(dpdx(Nr)), abs(dpdy(Nr)));
   ${uv ? 'let tx = dpdx(v.uv) * b.scherm.z; let ty = dpdy(v.uv) * b.scherm.z;' : ''}
   let N = select(-Nr, Nr, voor);
+  // Deze ruiten zitten binnen, vlak achter een ruit van de gevel. In het echt is er één: die van de gevel. Alleen in de wachtkamer tellen ze, van binnen
+  // gezien: in het model staat er een muur of hout achter, en op F33162 valt er licht door.
+  if (g.extra.w > 0.5 && (v.plek.x > -40.0 || b.oog.z < -15.1)) { return vec4f(0.0); }
   var heel = 1.0; var lood = 0.0;
   ${uv ? `// Lood houdt alles tegen en is dof grijs, elk ruitje laat een deel door. Het gemiddelde van een stuk glas laat door wat zijn delen
-  // samen doorlaten: dat klopt op elke afstand, ook als een loodstrip dunner is dan een beeldpunt. Een ruitje laat in de tegel gemiddeld 0,66 door,
-  // dus wat daaraan ontbreekt is lood. Alleen dat is dof: getint glas licht zelf niet op, en van buiten is het overdag donker (RAN GN8177).
-  if (g.schaal.w > 0.5) { let r = dot(textureSampleGrad(tKleur, herhaal, v.uv, tx, ty).rgb, vec3f(0.3333)); heel = min(r * 1.15, 1.0); lood = clamp(1.0 - r / 0.66, 0.0, 1.0); }` : ''}
+  // samen doorlaten: dat klopt op elke afstand, ook als een loodstrip dunner is dan een beeldpunt. Alleen het lood is dof: getint glas licht zelf niet
+  // op. Van buiten zijn de ruitjes overdag dus donker, met lichte lijnen ertussen (RAN GN11218). Lood is wat bijna niets doorlaat. Hoe verder weg, hoe
+  // meer ervan opgaat in de ruitjes: samen blijft het 13,3 procent van de tegel (nagerekend). In de rozet zit geen lood (RAN F65727 en F33161).
+  if (g.schaal.w > 0.5 && !(v.plek.z > 0.0 && v.plek.y > ${ROZET.van} && abs(v.plek.x) < ${ROZET.half})) {
+    let maat = vec2f(textureDimensions(tKleur)); let r = dot(textureSampleGrad(tKleur, herhaal, v.uv, tx, ty).rgb, vec3f(0.3333));
+    heel = min(r * 1.15, 1.0); let klein = log2(max(length(tx * maat), length(ty * maat)));
+    lood = min(clamp((0.44 - r) / 0.42, 0.0, 1.0) + 0.133 * smoothstep(0.4, 4.2, klein), 1.0);
+  }` : ''}
   let ruw = min(max(g.kleur.w, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
   let waar = omgeving(v.plek, N, V, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0)));
   var spiegel = vec3f(0.0);
   if (waar == PERRON && ruw < 0.1) { spiegel = textureSampleLevel(rondomScherp, klem, vanuit(v.plek, reflect(-V, N), waar), 0.0).rgb; } else { spiegel = spiegeling(v.plek, V, N, ruw - 0.045, waar); }
-  if (waar != HAL) { spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85); }      // bij grijs weer is er geen blauwe lucht te spiegelen
+  if (waar != HAL) {
+    // Bij grijs weer spiegelt een ruit geen blauwe lucht en felle wolken, maar hoogstens een geheel bewolkte hemel (CIE: laag boven de grond een derde
+    // van recht boven) of de grond, die 0,3 van het licht terugkaatst.
+    let fel = dot(spiegel, HELDER); let r = reflect(-V, N).y;
+    let grijs = b.lucht.z / b.rest.x * mix(0.245, (1.0 + 2.0 * max(r, 0.0)) / 3.0, smoothstep(-0.05, 0.05, r));
+    spiegel = mix(spiegel, mix(spiegel, vec3f(fel), 0.85) * min(1.0, grijs / max(fel, 1e-4)), b.hemelDeel.w);
+  }
   // de zon telt op melkglas, en waar een ruit hem weerspiegelt
   var zonlicht = 0.0;
   if (b.zon.w > 0.0 && dot(N, b.zon.xyz) > 0.0 && (g.gloed.w > 0.2 || lood > 0.1 || dot(reflect(-V, N), b.zon.xyz) > 0.93)) { zonlicht = zonZicht(v.plek, N, v.pos.xy, 1.0); }
@@ -480,7 +504,7 @@ export function glas({ uv }, kwaliteit) {
     }
     uitGlas += wen(over) * g.kleur.rgb * (g.extra.z * 0.31830989);
   }
-  let s = (uitGlas + l.glans * tweemaal * heel) * b.oog.w;
+  let s = (uitGlas + l.glans * tweemaal * (1.0 - lood)) * b.oog.w;
   return vec4f(s / (1.0 + max(s.r, max(s.g, s.b)) * 0.05), 1.0 - g.gloed.x * heel * (1.0 - F * tweemaal));
 }
 `;
