@@ -66,6 +66,45 @@ class Klei:
         if wijk is not None:
             self._meng(wijk, afstand(P), k, weg)
 
+    def langs(self, lijn, normaal, vorm, ver, k=0.01, weg=False):
+        """Vorm langs een kromme, zoals een blad of een band. normaal = per punt de richting waarin het blad naar je toe ligt.
+        vorm(t, w, h) geeft de afstand tot het oppervlak: t = weg langs de lijn (m), w = opzij, h = van het blad af; ver = zo ver reikt hij."""
+        L, N = np.array(lijn, float), np.array(normaal, float)
+        wijk, P = self._deel(L.min(axis=0) - ver - k, L.max(axis=0) + ver + k)
+        if wijk is None:
+            return
+        dichtst = np.full(P.shape[:-1], np.inf)
+        t, w, h, over = (np.zeros(P.shape[:-1]) for _ in range(4))
+        af = 0.0
+        for i, (p, q) in enumerate(zip(L, L[1:])):
+            u = q - p
+            lang = np.linalg.norm(u)
+            if lang < 1e-9:
+                continue
+            u = u / lang
+            s = (P - p) @ u
+            r = np.clip(s, 0, lang)
+            D = P - p - r[..., None] * u
+            d2 = np.einsum("...i,...i", D, D)
+            nu = d2 < dichtst
+            if nu.any():
+                n = N[i] + (r[nu] / lang)[:, None] * (N[i + 1] - N[i])
+                n = n - (n @ u)[:, None] * u
+                n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+                dichtst[nu] = d2[nu]
+                t[nu], h[nu], w[nu] = af + r[nu], np.einsum("ij,ij->i", D[nu], n), np.einsum("ij,ij->i", D[nu], np.cross(u, n))
+                over[nu] = np.abs(s[nu] - r[nu]) if i in (0, len(L) - 2) else 0
+            af += lang
+        d = vorm(t, w, h)
+        self._meng(wijk, np.where(over > 0, np.hypot(np.maximum(d, 0), over), d), k, weg)
+
+    def vierkant(self):
+        """Van een kwart (a en g vanaf 0, gespiegeld gekneed om de diagonaal) naar een stuk dat om vier hoeken gelijk is."""
+        kwart = np.minimum(self.f, self.f.transpose(1, 0, 2))
+        self.f = np.concatenate([kwart[:, :0:-1], kwart], axis=1)
+        self.o[1] -= self.stap * (self.n[1] - 1)
+        self.n[1] = self.f.shape[1]
+
     def voeg(self, ander, k=0.01):
         """Voeg een ander stuk klei met dezelfde stap toe; de roosters moeten op elkaar passen."""
         f, o = ander.heel()

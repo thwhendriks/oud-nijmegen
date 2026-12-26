@@ -4350,3 +4350,25 @@ B1.1). Met de sprong van het blad (0,135 m) staan plaat en kozijn dan achter de 
 - De kamers gaan mee met de nieuwe hoofdmaten (#195): `schaal.toml`, `[kamers]`, omgezet in `schaal.kamers`. Daarmee geeft dezelfde toets hetzelfde beeld.
 
 **Nog te doen.** De gewone kijker laat hout en baksteen pas zien na een nieuwe bak. De kamers staan daar uit.
+
+## 26-12-2026: beeldhouwwerk en ornamenten rijker, ronde 1 (#192, Claude Opus 5.6)
+
+Tim koos bij #192 "alles volgens voorstel". Elk ornament heeft een eigen taak onder #192 (#251 tot #260) en de beelden op de topgevel staan in #261.
+
+**Hoe een ornament ontstaat.** Elk stuk is tekst: een module in `bouwlib/beelden/` met de vorm in maten. `snijwerk.py` heeft het gereedschap (blad, krul,
+draaiwerk, gezaagd profiel) bovenop de klei uit `perron/beeldhouw.py`, die er twee functies bij kreeg: een vorm langs een kromme, en een stuk dat om vier hoeken
+gelijk is. Een foto is alleen voorbeeld; er zit geen beeld in het model. Een herhaald ornament is één vorm met veel plaatsen.
+
+- Een gemaakte vorm blijft bewaard in `cache/beelden/` (niet in git), met de tekst en de maten als sleutel. Een volgende bouw is er dan niets aan kwijt.
+- `Bouwer.rijk` is uit voor de lichte kijker: die krijgt een eenvoudige uitvoering met een tiende van de driehoeken. Het webmodel houdt wat het had.
+
+**Zuiltjes onder de luifel (#251).** Het houten zuiltje met schijven is vervangen door een natuurstenen zuiltje met bladkapiteel, hoekkrullen en een geribde bol.
+
+- **Veertien in plaats van twaalf, in twee soorten.** HUA 152772 toont er ook een op elke zijmuur van de ingangspartij, met daarboven de resten van een stijl in
+  het metselwerk. De vier aan de voorkant van de ingang hebben onder de schacht een vaasvorm en een kussen (HUA 155204).
+- **Afwijking van de tekening: korter.** 959-3205 en 959-3209 tekenen 1,30 en 1,27 m, met de bol onder de speklaag. Op GN11218 loopt het zuiltje over precies
+  zestien steenlagen en hangt de bol ter hoogte van de speklaag: 1,04 m in tekenmaat, 1,00 m gebouwd. De ingangszuiltjes zijn 0,1 m langer.
+- **Houten stijl smaller.** Het model had 0,22 m; GN11218 geeft 0,15 m breed en 0,17 m diep, en doorsnede GH dezelfde diepte.
+- **Korbeel volgens de tekening.** GH tekent een S-vorm met een grote en een kleine voluut; het model had een boog. Op GN11218 is de voorkant gesneden, met een
+  bloem op de stijl eronder. Dat blad is op de foto maar half te zien: C.
+- Volledig model 0,64 miljoen driehoeken erbij, lichte kijker 13.000 en webmodel 88 (de twee extra stijlen).

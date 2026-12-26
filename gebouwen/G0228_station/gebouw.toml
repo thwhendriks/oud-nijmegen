@@ -671,18 +671,19 @@ rand_hoogte_m = 0.265
 consoles_midden_m = [-5.05, -1.7, 1.7, 5.05]
 consoles_links_m = [-14.98, -11.82, -8.63, -5.62]
 consoles_rechts_m = [5.62, 8.63, 11.69, 14.75]
-console_voet_m = 3.64
-console_breedte_m = 0.21
 spoorafstand_m = 0.46
-bronnen = ["HUA 959-3205", "HUA 959-3209", "HUA 959-3210", "HUAbeeldbank-809779", "GN11218", "GN11219", "GN8177", "GN8178", "F33007", "F45955"]
+stijl_m = [0.148, 0.166]   # houten stijl op het zuiltje: breedte en uitsteek voor de penant. GN11218: 0,143 en 0,152 breed, 0,166 diep; GH 0,167. A.
+trekregel_m = 5.46         # onderkant van de liggende regel, waar het korbeel onder zit (GH: 0,63 m boven de speklaag van 4,83). B.
+roosje_m = [0.06, 0.085]   # gesneden bloem op de stijl: straal, en hoogte van het hart boven het zuiltje (GN11218, op twee stijlen). B.
+bronnen = ["HUA 959-3205", "HUA 959-3209", "HUA 959-3210", "HUAbeeldbank-809779", "HUA 152772", "GN11218", "GN11219", "GN8177", "GN8178", "F33007", "F45955"]
 methode = """
 Afgeleid uit de schaal. 959-3205, 59 px/m, in de uitsnede vanaf (2930,2950) maaiveld y 1060,
 aanzet y 654, onderrand y 776, hart uurwerk y 700. De dakrand op 5,05 betreft de goot.
 959-3209 GH, 118 px/m, vanaf (4530,3890) muur x 150, goot x 528, buitenhoek x 905,
 dakrand y 420–461. Uitsprong en schildbreedte gecontroleerd met de plattegrond en de luchtfoto.
 De steunen zitten aan de penanten. Assen uit 3205 x 254/447/636/821 en 847/1041/1240/1433
-om de as x 1138, op de dammen van de schil gelegd. Brede voet van de hangstijl ca. 25 px op GH,
-onderzijde y 615, straat y 1040. Plaatsing van sporen geschat op de zichtbare balkkoppen (C).
+om de as x 1138, op de dammen van de schil gelegd. De zuiltjes eronder staan in [bouwdeel.zuiltje].
+Plaatsing van sporen geschat op de zichtbare balkkoppen (C).
 Leidekking geschat op 23 rijen naar het detail rechts van het uurwerk op GN11219 (C).
 Witte wijzerplaat op GN8177 ca. 62 px bij 74 px/m op het vlak van de klok, op F33007
 ca. 24 px bij 26,3 px/m. Gekozen diameter 0,87 m, hart op 5,90 m naar de twee foto's
@@ -690,6 +691,32 @@ ca. 24 px bij 26,3 px/m. Gekozen diameter 0,87 m, hart op 5,90 m naar de twee fo
 en 8 à 9 tandsteken per wijzerplaatbreedte. De rand is circa 2,4 steken hoog. Uurstand vrij
 naar GN8177. Amerikaans grenen met leien naar de kranten van 1894. Profielen en kleuren C.
 """
+betrouwbaarheid = "B"
+
+# A3, F9 (#251). De natuurstenen zuiltjes waar de houten stijlen op staan: veertien, in twee soorten met hetzelfde kapiteel. 'vleugel': de
+# acht aan de zijvakken en de twee op de zijmuren van de ingangspartij; 'ingang': de vier aan de voorkant daarvan (HUA 152772 en 155204).
+# Hoogte: op GN11218 loopt het zuiltje van de bovenkant van de speklaag 4,83 tot 0,03 m onder de onderkant van die op 4,02, samen zestien
+# lagen baksteen (1,03 m). HUA 152772 geeft 1,05 m aan de zijvakken, 1,10 m op de zijmuur en 1,15 m aan de voorkant van de ingang, HUA 155204
+# daar 1,18 m. De tekeningen geven 1,30 m (959-3205) en 1,27 m (959-3209 GH), met de bol onder de speklaag: gebouwd is korter.
+# Stralen: het gemiddelde van GN11218 en HUA 152772; ze schelen hoogstens 0,01 m. Alles is gemeten met de speklagen van 959-3205 als maat en
+# gaat dus mee met de factor van dat blad (schaal.toml): gebouwd is het zuiltje 1,00 m en dat van de ingang 1,10 m. De camera van GN11218,
+# die op gebouwde breedten staat, geeft 1,00 tot 1,05 m.
+# GH tekent draaiende ribben op de bol; op de foto's lopen ze recht omlaag. A; de voet van 'ingang' is op de foto's minder scherp: B.
+[bouwdeel.zuiltje]
+boven_m = 4.86                              # bovenkant dekplaat, boven het trottoir
+dekplaat_m = [0.106, 0.045]                 # halve breedte en dikte
+kapiteel_m = 0.188                          # van de halsring tot de dekplaat
+schacht_m = 0.0725                          # straal
+ring_m = [0.086, 0.010]                     # straal en halve dikte van de halsring
+bol_m = [0.118, 0.104]                      # straal en bovenkant van de geribde bol
+torus_m = [0.118, 0.154, 0.014]             # straal, hoogte en halve dikte van de wrong boven de bladpunten
+ribben = 16                                 # op de bol: geteld op GN11218 (stap 21 tot 22 graden)
+bladpunten = 8                              # over de holte tussen wrong en bol (HUA 152772)
+# Profiel van de voet boven de wrong: [straal, hoogte] vanaf de onderkant.
+vleugel = { hoog_m = 1.04, voet_m = [[0.1145, 0.169], [0.1125, 0.209], [0.1085, 0.212], [0.1085, 0.216], [0.112, 0.219], [0.108, 0.232], [0.094, 0.242], [0.082, 0.248], [0.077, 0.258], [0.0755, 0.266]], ringen_m = [0.277] }
+ingang = { hoog_m = 1.15, voet_m = [[0.1095, 0.169], [0.1095, 0.172], [0.1125, 0.176], [0.113, 0.190], [0.107, 0.212], [0.094, 0.236], [0.077, 0.252], [0.070, 0.256], [0.070, 0.268], [0.094, 0.270], [0.0975, 0.274], [0.0975, 0.286], [0.094, 0.290], [0.080, 0.296], [0.071, 0.315], [0.068, 0.340], [0.070, 0.372], [0.077, 0.405], [0.090, 0.432], [0.0985, 0.447], [0.0985, 0.458], [0.092, 0.468], [0.080, 0.473], [0.0755, 0.475]], ringen_m = [0.487, 0.514] }
+bronnen = ["GN11218", "HUA 152772", "HUA 155204", "HUA 959-3205", "HUA 959-3209"]
+methode = "Gemeten op de foto's, met de speklagen en de steenlagen als maat. De plaats komt van de tekening (959-3205, 959-3210)."
 betrouwbaarheid = "B"
 
 # ---------------------------------------------------------------------------

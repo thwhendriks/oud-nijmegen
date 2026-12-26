@@ -1,10 +1,19 @@
-"""De uitkragende kap aan het Stationsplein, naar bestek 1034 en GN11218/19."""
-from math import cos, sin, pi
-from mathutils import Vector
+"""De uitkragende kap aan het Stationsplein, naar bestek 1034 en GN11218/19.
+
+De houten stijlen staan op natuurstenen zuiltjes (beelden/luifelzuil.py): acht aan de zijvakken, vier aan de voorkant van de
+ingangspartij en twee op de zijmuren ervan."""
+from math import cos, sin, pi, radians
+
+import bmesh
+from mathutils import Matrix, Vector
+from .beelden import luifelzuil
 from .geo import Stelsel, Z
+from .perron.staal import zet
+from .schaal import gevelfactor
 from .uurwerk import luifelklok, rond, vlak
 
 HOUT = "luifelhout"
+STEEN = "natuursteen"
 RAND = "luifelrand"
 IJZER = "gietijzer"
 
@@ -73,68 +82,75 @@ def windveer(B, l, p, q, fijn):
                     st.p(*punt(u-.5*stap, -h*.15), .046), .0025)
 
 
-def hangstijl(B, l, x, y, top, fijn):
-    """Geribde vrucht, geprofileerde hals en omgekruld kapiteel, detail GN11218."""
-    z = l["console_voet_m"]
-    r = l["console_breedte_m"]/2
-    if not fijn:
-        B.paal(HOUT, x, y, z, top, r, 6)
-        B.ring(HOUT, x, y, 0, z-.04, r*1.52, z+.15, 6)
+def beeld(B, mat, naam, maak):
+    """Maakt een vorm één keer; daarna komt hij met zet() overal waar hij hoort."""
+    if naam in B.vormen:
         return
-    prof = [(0, z), (.48, z+.016), (.55, z+.039), (.92, z+.057), (1.34, z+.103),
-            (1.51, z+.16), (1.48, z+.207), (1.57, z+.22), (1.51, z+.248),
-            (1.35, z+.254), (1.31, z+.29), (1.17, z+.304), (.95, z+.318),
-            (1.08, z+.333), (1.04, z+.36), (.93, z+.365), (.93, top-.22),
-            (1.13, top-.20), (1.14, top-.174), (1.05, top-.164), (1.34, top-.045),
-            (1.57, top-.031), (1.57, top)]
-    for (a, lo), (b, hi) in zip(prof, prof[1:]):
-        B.ring(HOUT, x, y, a*r, lo, b*r, hi, 32)
-    for i in range(20):
-        e = Vector((cos(i*pi/10), sin(i*pi/10), 0))
-        pad = [Vector((x, y, h))+e*a*r for a, h in prof[2:7]]
-        for a, b in zip(pad, pad[1:]):
-            B.staaf(HOUT, a, b, .014, 6)
-    B.doos(HOUT, x-1.6*r, y-1.6*r, top-.03, x+1.6*r, y+1.6*r, top+.09)
-    for i in range(4):
-        st = Stelsel((x, y, top), (cos(i*pi/2), sin(i*pi/2), 0))
-        for s in (-1, 1):
-            rond(B, st, HOUT, s*.104, -.09, .052, .123, 16)
-            rond(B, st, IJZER, s*.104, -.09, .036, .124, 16)
-            rond(B, st, HOUT, s*.104, -.09, .023, .128, 16)
+    hier = B.v
+    P, V = maak()
+    B.vorm(naam)
+    for q in V:
+        B.vlak(mat, [P[i] for i in q])
+    B.v = hier
 
 
-def console(B, l, x, y, diepte, helling, fijn):
+def zuiltje(B, m, nr, soort, x, y):
+    """Een natuurstenen zuiltje met de as op (x, y). Het webmodel krijgt een paaltje met een knop, de lichte kijker een vereenvoudigd
+    zuiltje; elk zuiltje is een afdruk van dezelfde vorm."""
+    voet = m["boven_m"]-m[soort]["hoog_m"]
+    if B.detail < 2 or getattr(B, "web", False):
+        r, (rb, zb) = m["schacht_m"], m["bol_m"]
+        B.paal(STEEN, x, y, voet+.02, m["boven_m"], r, 6)
+        B.ring(STEEN, x, y, 0, voet, rb, voet+zb, 6)
+        return
+    beeld(B, STEEN, f"luifelzuil_{soort}", lambda: luifelzuil.zuiltje(m, soort, licht=not B.rijk))
+    zet(B, f"luifel.zuiltje_{nr:02d}", f"luifelzuil_{soort}", Matrix.Translation((x, y, voet)))
+
+
+def _glad(objs):
+    for me in {ob.data for n, ob in objs.items() if n.startswith("luifel.")}:
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00005)
+        bm.to_mesh(me)
+        bm.free()
+        me.shade_smooth()
+        me.set_sharp_from_angle(angle=radians(48))
+
+
+def console(B, l, M, nr, soort, diepte, helling, fijn):
+    """Een zuiltje met daarop de houten stijl, schoor, trekregel en korbeel. M zet hem op zijn plek: in de eigen assen wijst -y uit de
+    muur en ligt de voorkant van de penant op y = -.11."""
+    m, i0 = l["zuiltje"], B.merk()
+    zuiltje(B, m, nr, soort, *(M @ Vector((0, -.208, 0))).xy)
     zr = l["hoogte_rand_m"]
-    zw = zr+diepte*helling      # hoogte van het dakvlak bij de hangstijl
-    voet = zr-.23
-    hangstijl(B, l, x, y-.208, voet, fijn)
-    B.doos(HOUT, x-.109, y-.316, voet, x+.109, y, zw-.15)
-    A = Vector((x, y-.21, zw-.32))
-    C = Vector((x, y-diepte+.15, zr-.233))
+    zw = zr+diepte*helling      # hoogte van het dakvlak bij de stijl
+    half, diep = l["stijl_m"][0]/2, .11+l["stijl_m"][1]
+    B.doos(HOUT, -half, -diep, m["boven_m"], half, 0, zw-.15)
+    A = Vector((0, -.21, zw-.32))
+    C = Vector((0, -diepte+.15, zr-.233))
     B.staaf(HOUT, A, C, .14)
-    if not fijn:
-        return
-    # Trekregel, schoor, gezaagd korbeel en ijzeren verbindingsplaten (GH).
-    K = A.lerp(C, .52)
-    P = Vector((x, y-.21, K.z))
-    B.staaf(HOUT, P, K, .103)
-    B.staaf(HOUT, P.lerp(K, .19), A.lerp(C, .26), .094)
-    for s in (-1, 1):
-        st = Stelsel((x, y-.21, K.z), (s, 0, 0))
-        bocht = [(s*(-.51+.46*cos(t*pi/24)), -.53+.46*sin(t*pi/24)) for t in range(13)]
-        contour = [(0, 0), (0, -.54)] + bocht + [(-s*.55, 0)]
-        vlak(B, st, HOUT, contour, .087)
-        for a, b in zip(bocht, bocht[1:]):
-            B.staaf(HOUT, st.p(*a, .085), st.p(*b, .085), .027, 6)
-        for u, h in ((-.37, -.08), (-.12, -.3)):
-            rond(B, st, HOUT, s*u, h, .065, .093, 16)
-            rond(B, st, IJZER, s*u, h, .036, .094, 12)
-        for a in (A, K, A.lerp(C, .26), A.lerp(C, .83), P):
-            B.staaf(IJZER, a, a+Vector((s*.15, 0, 0)), .029, 8)
-    for i in range(9):
-        p = A.lerp(C, .55+.048*i)
-        B.staaf(HOUT, p-Z*.077, p-Z*.114, .087, 10)
-    B.staaf(IJZER, C-Z*.08, C+Z*.12, .092, 8)
+    if fijn:
+        # Trekregel, schoor, korbeel en ijzeren verbindingsplaten (GH); de bloem op de stijl van GN11218.
+        onder = l["trekregel_m"]
+        K = A.lerp(C, (A.z-onder-.073)/(A.z-C.z))
+        P = Vector((0, -.21, K.z))
+        B.staaf(HOUT, P, K, .103)
+        B.staaf(HOUT, P.lerp(K, .19), A.lerp(C, .26), .094)
+        beeld(B, HOUT, "luifelkorbeel", lambda: luifelzuil.korbeel(half, gevelfactor(), licht=not B.rijk))
+        zet(B, f"luifel.korbeel_{nr:02d}", "luifelkorbeel", M @ Matrix.Translation((0, -diep, onder)))
+        if B.rijk:
+            r, op = l["roosje_m"]
+            beeld(B, HOUT, "luifelroosje", lambda: luifelzuil.roosje(r))
+            zet(B, f"luifel.roosje_{nr:02d}", "luifelroosje", M @ Matrix.Translation((0, -diep, m["boven_m"]+op)))
+        for s in (-1, 1):
+            for a in (A, K, A.lerp(C, .26), A.lerp(C, .83), P):
+                B.staaf(IJZER, a, a+Vector((s*.15, 0, 0)), .029, 8)
+        for i in range(9):
+            p = A.lerp(C, .55+.048*i)
+            B.staaf(HOUT, p-Z*.077, p-Z*.114, .087, 10)
+        B.staaf(IJZER, C-Z*.08, C+Z*.12, .092, 8)
+    B.v[i0:] = [(mat, [M @ p for p in pts]) for mat, pts in B.v[i0:]]
 
 
 def luifel(B, D):
@@ -161,12 +177,17 @@ def luifel(B, D):
     for p, q in zip(goot[1:-1], muur[1:-1]):
         B.staaf("zink", p+Z*.02, q+Z*.02, .055, 8)
         B.staaf(HOUT, p-Z*.21, q-Z*.21, .134)
-    # De hangstijlen staan tegen de voorkant van de penanten, half in het metselwerk (GH, 3205).
-    def steunvlak(d):
-        return .11 - max(a["uitsteek_m"][0] for a in d["penanten"])
-    ym, yz = y+steunvlak(r), y0+steunvlak(m)
-    for assen, v, goot_y, muur_y in (("consoles_midden_m", ym, voor, y), ("consoles_links_m", yz, zij, y0),
-                                     ("consoles_rechts_m", yz, zij, y0)):
-        for x in l[assen]:
-            console(B, l, x, v, v-goot_y, (zw-zr)/(muur_y-goot_y), fijn)
+    # De zuiltjes staan met hun dekplaat tegen de voorkant van de penanten (GH, 3205); .208 van de stijl tot het hart.
+    uit = {d["naam"]: max(a["uitsteek_m"][0] for a in d["penanten"])-.11 for d in (m, r)}
+    ym, yz = y-uit["middenrisaliet"], y0-uit["middenbouw"]
+    plekken = [(soort, Matrix.Translation((x, v, 0)), v-goot_y, muur_y-goot_y)
+               for assen, soort, v, goot_y, muur_y in (("consoles_midden_m", "ingang", ym, voor, y), ("consoles_links_m", "vleugel", yz, zij, y0),
+                                                       ("consoles_rechts_m", "vleugel", yz, zij, y0)) for x in l[assen]]
+    # Op de zijmuren van de ingangspartij staat er ook een, midden op de zijarm van de penant (HUA 152772).
+    arm, breed = r["zijarm"], l["uitsteek_zij_midden_m"]
+    uit, v = arm["uitsteek_m"][0]-.11, y+sum(arm["diepte_m"])/2
+    plekken += [("vleugel", Matrix.Translation((x+s*uit, v, 0)) @ Matrix.Rotation(s*pi/2, 4, "Z"), breed-uit, breed) for s, x in ((-1, ml), (1, mr))]
+    for nr, (soort, M, diepte, schild) in enumerate(plekken, 1):
+        console(B, l, M, nr, soort, diepte, (zw-zr)/schild, fijn)
+    B.na_objecten.append(_glad)
     luifelklok(B, l, (ml+mr)/2, voor)

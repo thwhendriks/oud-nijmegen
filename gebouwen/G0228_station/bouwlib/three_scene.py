@@ -35,7 +35,9 @@ def _bouwer(voluit, detail):
                 f = f.f_back
             return f is not None and wie is not None and wie not in voluit
 
-    return Bouwer(detail=detail)
+    b = Bouwer(detail=detail)
+    b.rijk = False          # de lichte kijker zit aan zijn grens: beeldhouwwerk dat zich herhaalt gaat er in de eenvoudige uitvoering in
+    return b
 
 
 def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):

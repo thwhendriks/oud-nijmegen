@@ -185,8 +185,8 @@ def main():
             o.hide_render = True
         for naam in [*licht.delen, *(n for n, _, _ in licht.plaatsen)]:
             objs[naam].hide_render = True
-        # losse spanten en gordingen van de perronkap: het webmodel bakt per object, dus daar zitten ze in het bouwdeel
-        for naam in [n for n in objs if n.startswith("perronzijde.")]:
+        # losse stukken, zoals de spanten van de perronkap en de zuiltjes van de luifel: het webmodel bakt per object, dus daar zitten ze in het bouwdeel
+        for naam in [n for n in objs if "." in n and n.split(".")[0] in lichte_delen]:
             objs.pop(naam).hide_render = True
         objs.update(render.maak_objecten(licht, betr, klei=a.klei))
         if leien_obs:
