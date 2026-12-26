@@ -1,13 +1,15 @@
-// Loopt duizenden wandelingen na in de kijker met het volledige model, zonder videokaart: vanaf een willekeurige plek een tik op wat je daar ziet.
-//   node gereedschap/loopproef.mjs <map met delen> [aantal]
-// Stopt met een fout als iemand eindigt zonder vloer onder zijn voeten, of ergens anders dan waar de ring stond.
+// Loopt duizenden wandelingen en vluchten na in de kijker met het volledige model, zonder videokaart. Een wandeling: vanaf een willekeurige plek een tik op
+// wat je daar ziet. Een vlucht: van elk standpunt naar elk ander, en van willekeurige plekken naar een standpunt.
+//   node gereedschap/loopproef.mjs <map met delen> [aantal wandelingen] [aantal vluchten]
+// Stopt met een fout als iemand eindigt zonder vloer onder zijn voeten of ergens anders dan waar de ring stond, en als een vlucht tussen twee standpunten
+// door een muur gaat, een sprong maakt of verkeerd uitkomt.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 
 globalThis.addEventListener ??= () => {};
 const { Vloer, Loper, OOG, standpunten } = await import('../web/volledig/lopen.js');
-const [DELEN, aantal = '9000'] = process.argv.slice(2), inhoud = JSON.parse(readFileSync(join(DELEN, 'inhoud.json'), 'utf8')), bots = inflateRawSync(readFileSync(join(DELEN, 'botsen.bin')));
+const [DELEN, aantal = '9000', vluchten = '1500'] = process.argv.slice(2), inhoud = JSON.parse(readFileSync(join(DELEN, 'inhoud.json'), 'utf8')), bots = inflateRawSync(readFileSync(join(DELEN, 'botsen.bin')));
 const V = new Vloer(bots.buffer.slice(bots.byteOffset, bots.byteOffset + bots.length), inhoud), CEL = V.cel, sleutel = (x, z) => x * 100003 + z;
 let tikt = null, ring = null, zaad = 7;
 const kans = () => (zaad = (zaad * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
@@ -60,4 +62,31 @@ for (let n = 0; n < +aantal; n++) {
   if (V.dichtst(e, 0.35, true)[0] < 0.11) mis('dichter dan 11 cm bij een muur, deur of ruit');
 }
 console.log(`${start.length} beginplekken`); for (const [k, n] of Object.entries(tel)) console.log(`${String(n).padStart(6)}  ${k}${eerste[k] ? `  (${eerste[k]})` : ''}`);
-if (tel['geen vloer aan het eind'] || tel['niet waar de ring stond']) process.exit(1);
+
+// De vluchten. Een sprong is een verschil in snelheid van meer dan 1 m/s tussen twee beelden, van 1/60 s. Staat iemand in een ruimte zonder open deur, dan
+// is er geen weg, en gaat de vlucht rechtdoor. Vanaf een willekeurige plek mag een bocht krapper zijn, dus daar telt een sprong niet.
+let dicht = false; const omweg = V.omweg; V.omweg = function (...a) { const weg = omweg.apply(this, a); dicht ||= !weg; return weg; };
+const P = standpunten(inhoud.hal), hoogste = { sprong: 0, draai: 0, reken: 0 };
+function vlieg(van, naar) {
+  const mis = new Set(); dicht = false; L.zet(van);
+  const t = performance.now(); L.ga(naar); hoogste.reken = Math.max(hoogste.reken, performance.now() - t);
+  for (let s = 0, was = L.pos, v = [0, 0, 0], yaw = L.yaw; L.vlucht && s < 1200; s++) {
+    L.stap(1 / 60);
+    const nu = L.pos.map((x, k) => (x - was[k]) * 60), sprong = Math.hypot(...nu.map((x, k) => x - v[k]));
+    if (V.muurTussen(was, L.pos)) mis.add('door een muur');
+    if (sprong > 1) mis.add('maakt een sprong');
+    if (van.naam) { hoogste.sprong = Math.max(hoogste.sprong, sprong); hoogste.draai = Math.max(hoogste.draai, (Math.abs(L.yaw - yaw) * 60 * 180) / Math.PI); }
+    was = L.pos; v = nu; yaw = L.yaw;
+  }
+  if (L.vlucht || Math.hypot(...L.pos.map((x, k) => x - naar.oog[k])) > 0.01) mis.add('komt verkeerd uit');
+  return dicht ? ['geen weg'] : [...mis];
+}
+const soorten = { 'tussen twee standpunten': P.flatMap((a) => P.filter((b) => b !== a).map((b) => [a, b])), 'van een willekeurige plek': Array.from({ length: +vluchten }, () => [{ oog: start[Math.floor(kans() * start.length)], yaw: kans() * 6, pitch: 0, fov: 55 }, P[Math.floor(kans() * P.length)]]) };
+let fout = tel['geen vloer aan het eind'] + tel['niet waar de ring stond'];
+for (const [soort, ritten] of Object.entries(soorten)) {
+  const n = { 'geen weg': 0, 'door een muur': 0, 'maakt een sprong': 0, 'komt verkeerd uit': 0 }, voorbeeld = {};
+  for (const [a, b] of ritten) for (const k of vlieg(a, b)) { n[k]++; voorbeeld[k] ??= `${a.naam || a.oog.map((x) => x.toFixed(2))} naar ${b.naam}`; if (a.naam) fout++; }
+  console.log(`${String(ritten.length).padStart(6)}  vluchten ${soort}`); for (const [k, q] of Object.entries(n)) console.log(`${String(q).padStart(6)}  ${k}${voorbeeld[k] ? `  (${voorbeeld[k]})` : ''}`);
+}
+console.log(`tussen de standpunten: sprong hoogstens ${hoogste.sprong.toFixed(2)} m/s per beeld, draaien hoogstens ${hoogste.draai.toFixed(0)} graden per seconde; rekenen bij het vertrek hoogstens ${hoogste.reken.toFixed(0)} ms`);
+if (fout) process.exit(1);

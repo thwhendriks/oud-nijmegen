@@ -74,8 +74,8 @@ export class Vloer {
     let beste = [ver, x, z, 0, 0];
     for (const [d, vakken] of alles ? [[this.muur, this.vakM], [this.los, this.vakR]] : [[this.muur, this.vakM]]) {
       for (let vx = deel(x - ver); vx <= deel(x + ver); vx++) for (let vz = deel(z - ver); vz <= deel(z + ver); vz++) for (const i of vakken.get(sleutel(vx, vz)) || []) {
-        const q = i * 9, naast = (k, v) => Math.min(d[q + k], d[q + k + 3], d[q + k + 6]) > v + ver || Math.max(d[q + k], d[q + k + 3], d[q + k + 6]) < v - ver;
-        if (naast(0, x) || naast(2, z)) continue;
+        const q = i * 9, naast = (k, a, b) => Math.min(d[q + k], d[q + k + 3], d[q + k + 6]) > b || Math.max(d[q + k], d[q + k + 3], d[q + k + 6]) < a;
+        if (naast(0, x - ver, x + ver) || naast(2, z - ver, z + ver) || naast(1, laag, hoog)) continue;
         const v = knip(knip([0, 3, 6].map((k) => [d[q + k], d[q + k + 1], d[q + k + 2]]), laag, 1), hoog, -1);
         v.forEach(([ax, , az], k) => {
           const [bx, , bz] = v[(k + 1) % v.length], ex = bx - ax, ez = bz - az, t = klem(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), a = Math.hypot(x - ax - ex * t, z - az - ez * t);
@@ -133,11 +133,17 @@ export class Vloer {
     const weg = [b], tot = [0], over = [a];
     for (let k = laatste; k !== null; k = uit.get(k)) weg.unshift(punt(k));
     weg.unshift(a);
-    const recht = (p, q) => { const ver = lengte(min(q, p)), n = Math.ceil(ver / 0.25) || 1; let som = 0; for (let i = 0; i < n; i++) som += prijs(tussen(p, q, (i + 0.5) / n)); return (som / n) * ver; };
+    const recht = (p, q, hoogstens = Infinity) => {
+      const ver = lengte(min(q, p)), n = Math.ceil(ver / 0.25) || 1; let som = n;
+      for (let i = 0; i < n && som * ver <= hoogstens * n; i++) som += prijs(tussen(p, q, (i + 0.5) / n)) - 1;
+      return (som / n) * ver;
+    };
     for (let i = 1; i < weg.length; i++) { const w = recht(weg[i - 1], weg[i]); tot[i] = tot[i - 1] + (w < Infinity ? w : lengte(min(weg[i], weg[i - 1]))); }
+    const kan = (i, j) => { const hoogstens = tot[j] - tot[i] + 0.1; return recht(weg[i], weg[j], hoogstens) <= hoogstens; };
     for (let i = 0, j; i < weg.length - 1; i = j) {
-      j = weg.length - 1;
-      while (j > i + 1 && recht(weg[i], weg[j]) > tot[j] - tot[i] + 0.1) j--;
+      // het verste punt waar hij rechtuit heen kan, door te halveren
+      let ver = weg.length - 1; j = kan(i, ver) ? ver : i + 1;
+      while (j < ver - 1) { const m = (j + ver) >> 1; if (kan(i, m)) j = m; else ver = m; }
       over.push(j < weg.length - 1 ? [...weg[j], 1 / prijs(weg[j])] : b);
     }
     return over;
@@ -202,7 +208,7 @@ export class Loper {
     // Voor en na een deur gaat het recht vooruit. Sta je er al dichtbij, dan hoeft de camera daar niet eerst voor terug. v: aan de kant van het plein, a: erachter
     const v = Math.abs(vV - x), n = Math.abs(aV - x), voor = h.y[0] + 2.54, achter = h.y[1] + 0.2, van = Math.min(a, b), tot = Math.max(a, b);
     const deur = a === b ? [] : [
-      ...(van ? [[v < 2 ? klem(-vY, h.y[0] + 9.6, achter - 1 - v) : h.y[0] + 9.6, oog]] : [[klem(-vY, -12, voor - 2 - Math.min(v, 4)), 1.7], [voor, oog, true]]),
+      ...(van ? [[v < 4.7 ? klem(-vY, h.y[0] + 9.6, achter - 1 - Math.min(v, 2)) : h.y[0] + 9.6, oog]] : [[klem(-vY, -12, voor - 2 - Math.min(v, 4)), 1.7], [voor, oog, true]]),
       ...(tot === 1 ? [[klem(-aY, voor + 0.4 + Math.min(n, 1), h.y[0] + 4), oog]] : [[achter, oog, true], [klem(-aY, achter + 1 + Math.min(n, 4.4), h.y[1] + 5.6), oog]]),
     ];
     if (a > b) deur.reverse();
@@ -231,7 +237,7 @@ export class Loper {
     let l = new Lijn(pad, hoe);
     if (!this.dwars(l)) return l;
     const om = pad.flatMap((p, i) => { const q = pad[i + 1], weg = q && this.dwars(new Lijn([p, q], hoe)) && this.vloer.omweg(p, q); return weg ? [p, ...weg.slice(1, -1)] : [p]; });
-    for (const ruim of [hoe.ruim, 6, 3, 1.5]) if (!this.dwars(l = new Lijn(om.map(([x, y, z, r]) => [x, y, z, r * ruim]), { ...hoe, ruim }))) break;
+    for (const ruim of [hoe.ruim, 6, 3, 1.5]) if (!this.dwars(l = new Lijn(om.map(([x, y, z, r]) => [x, y, z, r > 0 ? Math.max(1, r * ruim) : r]), { ...hoe, ruim }))) break;
     return l;
   }
   /** Langs punten naar het laatste. naar: waar je daar naar kijkt, of niets als je loopt en zelf rondkijkt. De rest: zie Lijn en Rit. */

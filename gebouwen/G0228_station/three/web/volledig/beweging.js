@@ -3,7 +3,8 @@
 import { eenheid, inprod, klem, lengte, meng, min, plus, rad } from './wiskunde.js';
 
 const OP = 11, REM = 9, ZIJ = 13;          // m/s²: zo hard mag hij optrekken, remmen en door een bocht gaan
-const LANGST = (weg) => 6 + weg / 60;      // s: langer duurt een rit van zoveel meter niet; dan gaat alles naar verhouding sneller
+const LANGST = (weg) => 6 + weg / 60;      // s: duurt een rit van zoveel meter langer, dan gaat alles naar verhouding sneller,
+const HAAST = 1.4;                         // maar hoogstens zoveel keer zo snel als rustig. Anders zwiept hij door de bochten
 const TIK = 1 / 60, tikken = (s) => () => s / 3 / TIK;
 export const LENS = [14, 80];              // graden: zo ver kun je in- en uitzoomen
 /** De lens als getal waarin gelijke stappen er even groot uitzien. Van 60 naar 50 graden is een kleine stap, van 26 naar 16 een grote. */
@@ -26,15 +27,17 @@ function verloop(t, op = 0.36, af = 0.46) {
 
 /** Leest een rij getallen tussen twee nummers in. */
 const lees = (rij, i) => { const a = klem(Math.floor(i), 0, rij.length - 1); return a + 1 < rij.length ? meng(rij[a], rij[a + 1], i - a) : rij[a]; };
-/** Maakt van elk getal het gemiddelde van zijn buren, tot straal(i) plekken terug en vooruit, drie keer achter elkaar. Dan is elke knik weg. Begin en eind
- *  blijven precies waar ze zijn, en wat al recht was blijft recht. De straal hoeft geen heel getal te zijn: afronden geeft een bocht vol kleine knikjes. */
-function strijk(rij, straal) {
-  const n = rij.length, som = new Float64Array(n + 1);
-  for (let keer = 0; keer < 3; keer++) {
+/** De kleinste van een paar afstanden, maar dan zonder knik waar de ene de andere aflost. */
+const kleinste = (...r) => r.reduce((som, x) => som + x ** -4, 0) ** -0.25;
+/** Maakt in elke rij van elk getal het gemiddelde van zijn buren, tot straal(i) plekken terug en vooruit, drie keer achter elkaar. Dan is elke knik weg. Begin
+ *  en eind blijven precies waar ze zijn, en wat al recht was blijft recht. De straal is geen heel getal en verloopt zelf ook vloeiend: anders komt er op de
+ *  plek waar hij van groeien naar krimpen gaat een knikje in de lijn. */
+function strijk(rijen, straal) {
+  const n = rijen[0].length, som = new Float64Array(n + 1), r = Float64Array.from(som.subarray(1), (_, i) => kleinste(straal(i), i, n - 1 - i) + 0.5);
+  for (const rij of rijen) for (let keer = 0; keer < 3; keer++) {
     for (let i = 0; i < n; i++) som[i + 1] = som[i] + rij[i];
-    for (let i = 0; i < n; i++) { const r = Math.min(straal(i), i, n - 1 - i) + 0.5; rij[i] = (lees(som, i + 0.5 + r) - lees(som, i + 0.5 - r)) / (2 * r); }
+    for (let i = 0; i < n; i++) rij[i] = (lees(som, i + 0.5 + r[i]) - lees(som, i + 0.5 - r[i])) / (2 * r[i]);
   }
-  return rij;
 }
 
 /** Een vloeiende lijn langs punten: [x, y, z], en als vierde getal hoeveel meter ruimte er voor de bocht is. Door een deur (0) gaat hij recht en precies, en
@@ -51,7 +54,9 @@ export class Lijn {
       as.forEach((a, k) => { a[i] = meng(punten[j][k], punten[j + 1][k], t); });
     }
     const vast = punten.flatMap((p, j) => (p[3] >= 0 ? [[op[j], p[3]]] : [])), door = vast.filter((v) => !v[1]);
-    if (stap) for (const a of as) strijk(a, (i) => Math.min(ruim, ...vast.map(([v, r]) => Math.abs(v - i * stap) + r)) / (3 * stap));
+    // de hoogte hoeft niet precies door een punt: ook in een deur houdt het stijgen of dalen rustig op
+    const straal = (minst) => (i) => kleinste(ruim, ...vast.map(([v, r]) => Math.hypot(v - i * stap, Math.max(r, minst)))) / (3 * stap);
+    if (stap) { strijk([as[0], as[2]], straal(0)); strijk([as[1]], straal(2)); }
     // zonder deur is de laatste hoek het punt waar je eerst heen kijkt, als de lijn echt omloopt
     const deuren = (door.length ? door : lang > 1.15 * lengte(min(punten.at(-1), punten[0])) ? vast.slice(-1) : []).map(([v]) => Math.round(v / stap));
     Object.assign(this, { x: as[0], y: as[1], z: as[2], n, stap, deuren });
@@ -84,7 +89,7 @@ export class Rit {
   constructor(lijn, van, naar, vaart, { duur, raakt = () => false, zakt = 0 } = {}) {
     Object.assign(this, { lijn, van, naar, vaart, zakt, kijk: null });
     const vooruit = !!naar && lijn.deuren.length > 0, r = lijn.richting(0), mee = Math.max(0, inprod(r, vaart.pos)), draai = naar && !vooruit ? draaitijd(kortste(van.yaw, naar.yaw) - van.yaw) : 0, gewoon = lijn.tijden(mee, 1).duur;
-    const f = gewoon / (duur || Math.max(Math.min(gewoon, LANGST(lijn.n * lijn.stap)), draai)) || 1, plan = () => { const p = lijn.tijden(mee, f); this.v0 = p.v0; this.deel(p, draai, 0.5 / Math.max(1, f)); if (vooruit) this.richt(); };
+    const f = gewoon / (duur || Math.max(Math.min(gewoon, Math.max(LANGST(lijn.n * lijn.stap), gewoon / HAAST)), draai)) || 1, plan = () => { const p = lijn.tijden(mee, f); this.v0 = p.v0; this.deel(p, draai, 0.5 / Math.max(1, f)); if (vooruit) this.richt(); };
     this.tijdEind = Infinity; plan();
     if (!vooruit) { this.tijdEind = this.duur; if (naar) this.yaw = kortste(van.yaw, naar.yaw); }
     // Eerst draaien, dan pas door de deur. En na de laatste deur blijft er genoeg tijd over om rustig te draaien naar wat er te zien is.
@@ -100,7 +105,7 @@ export class Rit {
     const n = Math.ceil(this.duur / TIK) + 1, plek = this.plek = new Float64Array(n);
     this.tik = this.duur / (n - 1);
     for (let k = 1, i = 1; k < n; k++) { while (i < tijd.length - 1 && tijd[i] < k * this.tik) i++; plek[k] = i - 1 + klem((k * this.tik - tijd[i - 1]) / (tijd[i] - tijd[i - 1] || 1), 0, 1); }
-    plek[n - 1] = tijd.length - 1; strijk(plek, tikken(zacht));
+    plek[n - 1] = tijd.length - 1; strijk([plek], tikken(zacht));
   }
   /** Wanneer de blik draait: eerst naar waar je heen gaat, en na de laatste deur naar wat er straks te zien is. Is er dan nog een heel eind te gaan, dan kijkt
    *  de camera daar eerst nog vooruit, behalve als hij daarvoor te veel heen en weer moet draaien. haast: hoeveel te kort de tijd is voor en na de deuren. */
@@ -126,7 +131,8 @@ export class Rit {
       const d = min(op(Math.max(plek[k] + (2.5 + hard) / lijn.stap, deur + 3 / lijn.stap)), op(plek[k]));
       was = yaw[k] = kortste(was, Math.atan2(-d[0], -d[2])); pitch[k] = Math.atan2(d[1], Math.hypot(d[0], d[2]));
     }
-    return { yaw: strijk(yaw, tikken(0.6)), pitch: strijk(pitch, tikken(0.6)) };
+    strijk([yaw, pitch], tikken(0.6));
+    return { yaw, pitch };
   }
   /** Waar op zijn lijn de camera na t seconden is. */
   plaats(t) { return this.lijn.op(lees(this.plek, t / this.tik)); }
