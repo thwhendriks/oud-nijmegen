@@ -14,7 +14,7 @@ from ..geo import Stelsel
 from . import dakwerk as dk
 from . import gevelwerk as gw
 from .gevelwerk import BAK, DEUR, HARD, HOUT, IJZER, LOOD, STEEN, ZINK, Vlak, gat, plaat
-from .ontdubbel import ontdubbel
+from .ontdubbel import onder_de_vloer, ontdubbel
 
 VOOR, ACHTER, LINKS, RECHTS = (0, -1, 0), (0, 1, 0), (-1, 0, 0), (1, 0, 0)
 
@@ -42,6 +42,7 @@ def douanegebouw(B, d):
     zaaldak(B, d)
     gw.rek(B, i0, d["lengte"])
     ontdubbel(B)
+    onder_de_vloer(B, d["perron_m"])
 
 
 # ---------------------------------------------------------------- D1.1 visitatiezaal
