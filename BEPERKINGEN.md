@@ -226,7 +226,8 @@ en past de belichting per plek aan. Daar is dit opgelost.
 **39. De kijkers zijn niet op een echte telefoon gemeten.** De gewone kijker van 25 december liep goed op de telefoon van de
 beheerder, maar dat is één toestel. Snelheid en geheugen zijn alleen gemeten op telefoonformaat, in browsers op de
 computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting. Dat geldt ook voor het volledige model uit
-punt 37 en voor de motion blur daarin ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)). Het volledige model
+punt 37, voor de motion blur daarin ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)) en voor de
+camerabewegingen ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). Het volledige model
 vraagt op telefoonformaat 0,6 tot 0,95 GB geheugen. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en gaat
 het nog eens mis, dan komt de gewone kijker.
 

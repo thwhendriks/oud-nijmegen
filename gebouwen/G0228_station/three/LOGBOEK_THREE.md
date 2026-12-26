@@ -1865,3 +1865,100 @@ gelijk gebleven. Teruggaan: 7c1ca528.
 ### Nog open
 
 - **Niet op een echte telefoon bekeken of gemeten.** Dat kan alleen Tim.
+
+## 26 december 2026: natuurlijkere camerabewegingen (#249, Claude Opus 5.6)
+
+Tim vroeg of de camerabewegingen nog iets natuurlijker konden. Dit gaat over de kijker met het volledige model (`web/volledig/`). De gewone kijker is niet
+veranderd. Alles hieronder is nagespeeld met de botsingen van het echte model, 60 beelden per seconde.
+
+### Wat er niet natuurlijk aan was
+
+| Beweging | Eerst | Nu |
+|---|---|---|
+| Vliegen tussen twee standpunten: grootste verschil in snelheid tussen twee beelden | 59,8 m/s | 0,8 m/s |
+| Zo hard draaide de blik daarbij hoogstens | 192 graden per seconde | 90 |
+| De topsnelheid, gemiddeld over alle 90 vluchten | 38 m/s | 24 m/s |
+| Duur van een vlucht, gemiddeld | 4,8 s | 7,0 s |
+| Lopen met de toetsen | in één beeld op volle snelheid, en in één beeld stil | in een halve seconde op gang, en in een halve seconde uitgerold |
+| Met de toetsen tegen muren, zuilen en in hoeken: grootste verschil in snelheid tussen twee beelden | 10,5 m/s | 0,9 m/s |
+| Met de toetsen over het plein, 189 wandelingen van 2 seconden | 74 blijven steken achter een tramrail | 1 |
+| Scrollen om in te zoomen: grootste stap in één beeld | 13,5 procent | 2,0 procent |
+
+Bij de deuren was het verschil het grootst. De camera vloog langs een lijn met scherpe hoeken, en ging daar met volle snelheid de hoek om.
+
+### Hoe het werkt
+
+- **Een vlucht ligt vast voordat hij begint** (`Lijn` en `Rit` in `beweging.js`, nieuw). Eerst de lijn: door de deuren, met vloeiende bochten ertussen. Dan de
+  snelheid: zacht op gang, op tijd remmen voor een bocht of een deur, en uitrollen. Dan de blik.
+- **De blik gaat eerst naar de deur waar je heen gaat,** en na de laatste deur naar wat er te zien is. Zo draait hij nooit langs een muur vlak voor je neus.
+- **Hij zoekt zelf een weg om alles heen** (`omweg` in `lopen.js`): zuilen, lichtmasten, de gebouwtjes op het plein. Daarna krijgt elke hoek zo'n ruime bocht als er past.
+  Van een trap van de tunnel gaat hij eerst omhoog, en dan pas ergens heen.
+- **Iets anders doen mag altijd,** ook halverwege. Druk je op een andere knop, veeg je of pak je een toets, dan loopt de beweging die er was over in de nieuwe.
+- **Een veeg glijdt uit met de snelheid van de laatste tiende seconde,** niet met die van de laatste meting. Een trilling van je vinger bij het loslaten telt dus niet
+  meer mee. Hield je je vinger stil, dan glijdt er niets.
+- **Wat onder je vinger ligt, blijft eronder,** ook aan de rand van het beeld en tijdens het knijpen.
+- **Met de toetsen loop je nooit harder dan dat je nog kunt uitrollen** (`uitrol`). Daardoor sta je vanzelf rustig stil voor een muur, en schuif je erlangs als je er
+  schuin op afloopt.
+- **Een kiertje in de vloer telt niet** (`grond`). De groef langs een tramrail is in de botsingen een gat, en daar bleef je achter steken.
+- **Vraagt een toestel om minder beweging,** dan springt de camera naar een standpunt in plaats van te vliegen.
+
+### Keuzes
+
+- **Een vlucht duurt ruim twee seconden langer.** Een korte is na 2 seconden klaar, de langste na 10. Je kunt er altijd doorheen drukken.
+- **Niet gedaan:** wiegen als je stilstaat, want dan blijft de videokaart werken en loopt een telefoon warm en leeg. Ook geen op en neer deinen bij het lopen, en geen
+  bogen door de lucht.
+- **De overgang van de film naar het model** duurt even lang als eerst: die moet gelijk lopen met de foto die verdwijnt.
+
+### Gemeten
+
+Op een Mac mini M1, motion blur op 3, alle data binnen: dezelfde zeven vluchten.
+
+| | Beelden per seconde, eerst | Nu | Langste beeld nu |
+|---|---|---|---|
+| Telefoonformaat | 60 | 60 | 20 ms |
+| Computerformaat | 58 | 59 | 38 ms |
+
+Draaien met de vinger en lopen met een tik, op telefoonformaat: allebei 60. Op computerformaat met de muis 55 en 59, net als eerst (#246).
+
+De hele vlucht wordt bij het vertrek uitgerekend. Op dezelfde Mac duurt dat in de helft van de gevallen 2 ms, en vanaf 9 van de 10 plekken minder dan 8 ms. Het
+langst is 43 ms, in het hok achter de loketten. Met een nagebootste processor die vier keer zo traag is, duurt het tussen de standpunten 6 tot 28 ms. De beelden per
+seconde zijn dan net zoveel als eerst.
+
+### Getoetst
+
+- **Alle 90 vluchten tussen de tien standpunten.** Geen enkele gaat door een muur of komt dichter dan 60 cm bij iets. Eerst kwamen er acht dichterbij dan 45 cm.
+- **Bijna 6.000 vluchten vanaf willekeurige plekken** waar je kunt komen: 2 gaan door een muur. Eerst waren dat er ongeveer 1.400, bijna een kwart. Nog eens 32 begonnen in
+  een kamer zonder deur, en die gaan rechtdoor.
+- **1.390 vluchten vanaf de trappen van de tunnel:** 8 komen langs of door een vloer. Eerst waren dat er 1.131.
+- **Grillige bezoekers:** 1.600 keer 25 seconden vegen, tikken, knijpen, scrollen, knoppen en toetsen door elkaar. Het grootste verschil in snelheid tussen twee beelden dat
+  niet door een vinger of toets komt, is 5,6 m/s. Eerst kon dat 1.600 m/s zijn: dan was je in één beeld ergens anders.
+- **De 4.000 wandelingen van `loopproef.mjs`** zijn nog even goed: 4 gaan door een muur, eerst 5.
+- **In de echte kijker, met echte aanrakingen:** onderweg een andere knop, vegen, knijpen, tikken, een toets en scrollen, op telefoon- en computerformaat. Het loopt steeds
+  over zonder schok, en daarna komt het beeld tot rust.
+- **De motor van Safari** op telefoonformaat: zes vluchten, 60 beelden per seconde, geen fouten.
+- **De overgang van de film naar het model:** geen dubbel beeld, en 60 beelden per seconde.
+
+`node gereedschap/loopproef.mjs <map met delen>` kijkt nu ook de vluchten na, en stopt met een fout als er een door een muur gaat, een sprong maakt of verkeerd uitkomt.
+Komt er later een muur of een paal bij die in de weg staat, dan zie je dat daar.
+
+### Wat onderweg misging
+
+- **Knikjes in elke bocht.** De straal van een bocht werd eerst afgerond op hele stapjes, en daarna wisselde hij op één punt abrupt van groeien naar krimpen. Beide keren
+  was dat te zien als een schokje in precies één beeld. De straal verloopt nu zelf ook vloeiend.
+- **Uitwijken naar de verkeerde kant.** Een paal kreeg eerst een los bochtje. Stonden er twee naast elkaar, dan koos de camera soms de kant van de andere. Nu zoekt hij de
+  hele weg.
+- **Het station schoof uit beeld** op weg naar de deur, omdat de blik de lijn volgde in plaats van de deur.
+- **Trillen tegen een muur,** in een tussenversie: tot 67 keer heen en weer in drie seconden. Vaker wegduwen per beeld hielp niet. Vooraf uitrekenen waar je uitrolt wel.
+- **Door de zijmuur van het portaal.** Wie daar stond telde als binnen, en vloog recht op de deur in de hal af. Nu gaat het naar voren, naar buiten.
+
+### Online
+
+Na de review gaat alleen `proef-volledig/` opnieuw online. De data van het model en de film blijven gelijk. Er komt één script bij, en twee veranderen.
+
+### Nog open
+
+- **Niet op een echte telefoon bekeken.** Dat kan alleen Tim.
+- **In het overdekte deel van de tunnel** gaat de camera nog door het plafond omhoog. Onder die gang is geen weg naar een standpunt die niet eerst terug naar de trap gaat.
+- **De kamers in de vleugels** hebben nog geen deur waar je door kunt. Zodra die er zijn, vindt de camera ze vanzelf.
+- **Een enkele keer kom je klem te zitten** of sta je boven niets, vooral in de tunnel: bij hoogstens 2 op de 100 grillige bezoekers. Dat was eerst ook zo. De knoppen bovenaan
+  halen je er weg.
