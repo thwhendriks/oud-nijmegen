@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-film data-versie="my48n617" lang="nl">
+<html data-film data-versie="my48wonk" lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,6 +9,16 @@
 <script>
   // op de website (data-film, van delen_site.mjs) staat de gewone kijker hiernaast, voor wie dit model niet aankan: zie ook naarGewoon in pagina.js
   if ('film' in document.documentElement.dataset && !navigator.gpu) location.replace('../proef/?gewoon');
+
+  /** Opnieuw laden, hoogstens eens per minuut: anders blijft een pagina daar soms in hangen. Kan het niet, dan geeft hij false. Dit staat hier en niet in
+   *  pagina.js, want het is ook nodig als de server een van de scripts niet geeft (onerror hieronder). */
+  function herlaad() {
+    let laatst = Date.now();
+    try { laatst = +sessionStorage.getItem('opnieuw') || 0; sessionStorage.setItem('opnieuw', String(Date.now())); } catch { /* dan liever niet blijven herladen */ }
+    if (Date.now() - laatst <= 60000) return false;
+    location.reload();
+    return true;
+  }
 </script>
 <style>
   :root { --blad: #d6d5d0; --blad-licht: #e3e2de; --inkt: #2c3338; --grijs: #5b6166; --lijn: #868b8e; --a: #3f8f43; --b: #c99512; --c: #b93b2b; --o: #83837f;
@@ -76,7 +86,7 @@
   .kaal > :not(canvas) { display: none !important; }
   .wenk[hidden] { display: block; opacity: 0; } .toneel:not(.klaar) .wenk { opacity: 0; }
 </style>
-<link rel="stylesheet" href="film/speler.css?v=my48n617">
+<link rel="stylesheet" href="film/speler.css?v=my48wonk" onerror="herlaad()">
 </head>
 <body>
 <main class="toneel" id="toneel">
@@ -141,7 +151,7 @@
   <h2 class="maat">Het model</h2>
   <p class="klein">Bron en werkwijze: <a href="https://github.com/thwhendriks/oud-nijmegen">github.com/thwhendriks/oud-nijmegen</a>.</p>
 </dialog>
-<script type="module" src="film/speler.js?v=my48n617"></script>
-<script type="module" src="pagina.js?v=my48n617"></script>
+<script type="module" src="film/speler.js?v=my48wonk"></script>
+<script type="module" src="pagina.js?v=my48wonk" onerror="herlaad() || document.getElementById('toneel').classList.add('mis')"></script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film } from './film/speler.js?v=my48n617';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my48n617';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my48n617';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my48n617';
-import { Planten, leesPlanten } from './planten.js?v=my48n617';
-import { Texturen } from './texturen.js?v=my48n617';
-import { Vooruit } from './vooruit.js?v=my48n617';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my48n617';
+import { film } from './film/speler.js?v=my48wonk';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my48wonk';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my48wonk';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my48wonk';
+import { Planten, leesPlanten } from './planten.js?v=my48wonk';
+import { Texturen } from './texturen.js?v=my48wonk';
+import { Vooruit } from './vooruit.js?v=my48wonk';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my48wonk';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
@@ -50,7 +50,18 @@ if (telefoon) {
 const pauze = (ms) => new Promise((ok) => setTimeout(ok, ms)), STIL = 40000;
 let opgehaald = 0, versie = '';            // van inhoud.json: komt achter de naam van elk bestand in data/
 // Hoe snel komt het binnen? De kijker vraagt niet meer dan een seconde vooruit: ga je ergens anders heen, dan is wat je daar ziet meteen aan de beurt.
-const net = { bytes: 0, bezig: 0, sinds: 0, vaart: 0, lopend: 0, laatst: 0, rust: 0 };      // rust: tot dan wil de server niets horen
+// rust: tot dan wil de server niets horen. kalm: tot dan gaat het met weinig tegelijk. nee: hoe vaak dat al nodig was.
+const net = { bytes: 0, bezig: 0, sinds: 0, vaart: 0, lopend: 0, laatst: 0, rust: 0, kalm: 0, nee: 0 };
+const kalm = () => performance.now() < net.kalm;
+/** De server weigert. 429: het ging te snel, en dan is alles even stil. 503: er hapert iets aan zijn kant, en dan wacht alleen dit bestand. Daarna gaat
+ *  het een tijdje kalm aan, en gebeurt het dan nog eens, twee keer zo lang. Geeft hoe lang dit bestand wacht (ms). */
+function geweigerd(status, ms) {
+  const nu = performance.now(), teSnel = status === 429;
+  if (!kalm()) net.nee++;
+  if (teSnel) net.rust = Math.max(net.rust, nu + ms);
+  net.kalm = Math.max(net.kalm, nu + ms + (teSnel ? 10000 : 2000) * 2 ** net.nee);
+  return ms;
+}
 function meetNet() {
   const nu = performance.now();
   net.bezig += nu - net.sinds; net.sinds = nu;             // alleen de tijd dat er iets onderweg is telt mee
@@ -62,24 +73,16 @@ function meetNet() {
 }
 /** Een film die speelt gaat voor: die krijgt eerst een voorsprong, en slinkt die, dan begint er niets nieuws. Ook lopen er dan niet meer verzoeken
  *  tegelijk dan er in anderhalve tel binnen zijn, want wat loopt is niet meer te stoppen. Houdt een browser niet bij hoeveel film er klaarligt,
- *  dan gaat er om de vijf tellen toch één door. Vindt de server dat het te snel gaat, dan is het even stil, en daarna gaat het met zes tegelijk. */
+ *  dan gaat er om de vijf tellen toch één door. */
 async function beurt() {
   for (;;) {
     const gereed = film.voorraad, nu = performance.now(), [nodig, uiterlijk] = net.laatst ? [4, 5000] : [8, 12000];
-    const tegelijk = Math.min(net.rust ? 6 : Infinity, gereed === Infinity ? Infinity : klem(net.vaart / 3e5, 3, 24));
+    const tegelijk = Math.min(kalm() ? 6 : Infinity, gereed === Infinity ? Infinity : klem(net.vaart / 3e5, 3, 24));
     if (nu > net.rust && net.lopend < tegelijk && (gereed > nodig || nu - net.laatst > uiterlijk)) break;
     await pauze(50);
   }
   net.laatst = performance.now();
   if (!net.lopend++) net.sinds = net.laatst;
-}
-/** Opnieuw laden, hoogstens eens per minuut: anders blijft een pagina daar soms in hangen. Kan het niet, dan geeft hij false. */
-function herlaad() {
-  let laatst = Date.now();
-  try { laatst = +sessionStorage.getItem('opnieuw') || 0; sessionStorage.setItem('opnieuw', String(Date.now())); } catch { /* dan liever niet blijven herladen */ }
-  if (Date.now() - laatst <= 60000) return false;
-  location.reload();
-  return true;
 }
 // Is een stuk van de vorm niet uit te pakken, dan is er meestal een nieuwe versie neergezet terwijl deze pagina openstond, en passen de lijst
 // en de bestanden niet meer bij elkaar.
@@ -100,20 +103,20 @@ async function haal(url, keuze = {}) {
 }
 async function ophalen(url, { rustig, naar, weg, vers }) {
   const lijst = url.endsWith('.json'), data = !lijst && url.startsWith('data/');
-  for (let i = 1; ; i++) {
+  for (let i = 1, mis; ; i++) {
     // valt de verbinding stil, dan geeft een telefoon uit zichzelf geen fout: komt er te lang niets binnen, dan opnieuw vragen
     const stop = new AbortController();
-    let klok = 0, mis;
+    let klok = 0;
     const tik = () => { clearTimeout(klok); klok = setTimeout(() => stop.abort(), STIL); };
     await beurt();
     try {
       tik();
-      // Een bestand met een versie in zijn naam verandert nooit. De browser hoeft dan ook niet na te vragen of dat zo is.
-      const r = await fetch(data ? url + versie : url, { signal: stop.signal, priority: rustig || film.bedekt ? 'low' : 'auto', cache: lijst ? 'no-cache' : vers || i > 2 ? 'reload' : data ? 'force-cache' : 'default' });
+      // Een bestand met een versie in zijn naam verandert nooit. De browser hoeft dan ook niet na te vragen of dat zo is. Weigerde de server het net,
+      // dan mag het niet uit de voorraad komen: daar staat dan die weigering in.
+      const r = await fetch(data ? url + versie : url, { signal: stop.signal, priority: rustig || film.bedekt ? 'low' : 'auto', cache: lijst ? 'no-cache' : vers || mis?.wacht || i > 2 ? 'reload' : data ? 'force-cache' : 'default' });
       if (!r.ok) {
-        const rust = r.status === 429 || r.status === 503 ? klem(Number(r.headers.get('retry-after')) || 2 ** i, 1, 60) * 1000 : 0;
-        if (rust) net.rust = Math.max(net.rust, performance.now() + rust);
-        throw Object.assign(new Error(`${url}: ${r.status}`), { rust });
+        const wacht = r.status === 429 || r.status === 503 ? geweigerd(r.status, klem(Number(r.headers.get('retry-after')) || 2 ** i, 1, 60) * 1000) : 0;
+        throw Object.assign(new Error(`${url}: ${r.status}`), { wacht });
       }
       const stukken = [], lezer = r.body.getReader();
       let n = 0, p = 0;
@@ -129,8 +132,8 @@ async function ophalen(url, { rustig, naar, weg, vers }) {
       for (const s of stukken) { b.set(s, p); p += s.length; }
       return b.buffer;
     } catch (e) { mis = e; } finally { clearTimeout(klok); meetNet(); net.lopend--; }
-    if (i >= (mis.rust ? 8 : 4)) throw mis;
-    if (!mis.rust) await pauze(500 * i * i);
+    if (i >= (mis.wacht ? 8 : 4)) throw mis;
+    await pauze(mis.wacht || 500 * i * i);
   }
 }
 
@@ -545,7 +548,7 @@ async function laadVooruit() {
     model, stroom, texturen, haal, punten: [begin, ...punten.filter((p) => p !== begin)], drempel: KEUZE.stilDrempel, gehad: (url) => gehad.has(url),
     rond: (p) => model.rondom(bij(p)), scherp: (dichtst, p) => texturenBij(dichtst, grover(p.oog), motor.perRadBij(p.fov)),
     // Wat je nu ziet gaat voor, en de overgang van de film mag niet haperen. Achter de film mag het hard, daarna rustiger.
-    mag: (baan) => !document.hidden && performance.now() > net.rust && !stroom.onderweg && !(texturen.tekort && texturen.onderweg) && stroom.binnen.length < 24 && !overgang() && baan < (net.rust ? 3 : film.bedekt ? 12 : 4),
+    mag: (baan) => !document.hidden && performance.now() > net.rust && !stroom.onderweg && !(texturen.tekort && texturen.onderweg) && stroom.binnen.length < 24 && !overgang() && baan < (kalm() ? 3 : film.bedekt ? 12 : 4),
   });
   await vooraf.start();
   stip('alles');
