@@ -105,6 +105,12 @@ class Klei:
         self.o[1] -= self.stap * (self.n[1] - 1)
         self.n[1] = self.f.shape[1]
 
+    def ook_g(self):
+        """Spiegel ook om g = 0: van een kwart (a en g vanaf 0) naar een stuk met twee gelijke voorkanten en twee gelijke zijkanten."""
+        self.f = np.concatenate([self.f[:, :0:-1], self.f], axis=1)
+        self.o[1] -= self.stap * (self.n[1] - 1)
+        self.n[1] = self.f.shape[1]
+
     def voeg(self, ander, k=0.01):
         """Voeg een ander stuk klei met dezelfde stap toe; de roosters moeten op elkaar passen."""
         f, o = ander.heel()
@@ -138,6 +144,29 @@ class Klei:
             f[0] = f[2]
         buur = (f[:-2, 1:-1, 1:-1] + f[2:, 1:-1, 1:-1] + f[1:-1, :-2, 1:-1] + f[1:-1, 2:, 1:-1] + f[1:-1, 1:-1, :-2] + f[1:-1, 1:-1, 2:]) / 6
         self.f = (1 - sterk) * self.f + sterk * buur
+
+    def dicht(self, n=0):
+        """Maak het oppervlak eenduidig, zodat het gaas ver terug te brengen is: vul plekken waar twee stukken klei elkaar alleen met een
+        rand raken. Met n worden ook gaatjes en kieren tot 2n cellen breed dichtgesmeerd, voor een lichte uitvoering."""
+        for kies in (np.minimum, np.maximum):                 # eerst n cellen uitdijen, dan weer krimpen
+            for _ in range(n):
+                f = np.pad(self.f, 1, mode="edge")
+                if self.spiegel:
+                    f[0] = f[2]
+                self.f = kies.reduce([self.f, f[:-2, 1:-1, 1:-1], f[2:, 1:-1, 1:-1], f[1:-1, :-2, 1:-1], f[1:-1, 2:, 1:-1], f[1:-1, 1:-1, :-2], f[1:-1, 1:-1, 2:]])
+        for _ in range(n):
+            self.strijk(0.6)
+        for _ in range(20):
+            gevuld = 0
+            for as_ in range(3):
+                f = np.moveaxis(self.f, as_, 2)               # f blijft een blik op self.f
+                a, b, c, d = f[:-1, :-1], f[1:, :-1], f[1:, 1:], f[:-1, 1:]
+                for (p, q), (r, s) in (((a, c), (b, d)), ((b, d), (a, c))):
+                    scheef = (p < 0) & (q < 0) & (r >= 0) & (s >= 0)
+                    r[scheef] = -0.02 * self.stap
+                    gevuld += scheef.sum()
+            if not gevuld:
+                break
 
     def gaas(self, doel=None):
         """(punten, vlakken) van de hele vorm, met de normalen naar buiten; doel = zoveel driehoeken mogen er overblijven."""

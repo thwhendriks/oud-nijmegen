@@ -1,5 +1,5 @@
 """Draaiwerk, gebogen profielen en in steen gehouwen maskers van de hal."""
-from math import cos, sin, pi
+from math import cos, pi, radians, sin
 from random import Random
 import bmesh
 import bpy
@@ -354,6 +354,23 @@ def gebeeld(naam, vorm, korrel, driehoeken, betrouwbaarheid, klei):
         bpy.ops.object.join()
     delen[0].name = delen[0].data.name = naam
     return delen[0]
+
+
+def afdruk(naam, vorm, betrouwbaarheid, klei, stof="snijwerk"):
+    """Origineel uit (punten, vlakken) van bouwlib/beelden: glad, met scherpe randen waar de steen een hoek maakt."""
+    B = geo.Bouwer().kies(naam)
+    punten = [Vector(q) for q in vorm[0]]
+    for v in vorm[1]:
+        B.vlak(stof, [punten[i] for i in v])
+    ob = render.maak_objecten(B, {naam: betrouwbaarheid}, klei)[naam]
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00005)
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.shade_smooth()
+    ob.data.set_sharp_from_angle(angle=radians(50))
+    return ob
 
 
 def op_gaanderij(zuilen, y, midden):

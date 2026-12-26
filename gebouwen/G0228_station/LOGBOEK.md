@@ -4372,3 +4372,17 @@ gelijk is. Een foto is alleen voorbeeld; er zit geen beeld in het model. Een her
 - **Korbeel volgens de tekening.** GH tekent een S-vorm met een grote en een kleine voluut; het model had een boog. Op GN11218 is de voorkant gesneden, met een
   bloem op de stijl eronder. Dat blad is op de foto maar half te zien: C.
 - Volledig model 0,64 miljoen driehoeken erbij, lichte kijker 13.000 en webmodel 88 (de twee extra stijlen).
+
+**Kapiteel op de zuiltjes van de gaanderij (#252).** De gladde lobben zijn vervangen door het masker van F65733 (1892), de enige foto waarop het van dichtbij staat.
+
+- **Maten uit de foto teruggerekend.** Twee kapitelen op F65733 samen gepast, met de zuiltjes op hun plaats in het plan: 1 tot 5 beeldpunten fout. De dekplaat
+  is geen vierkant van 0,37 m maar 0,508 bij 0,296 m, en de schacht is 0,245 in plaats van 0,28 m.
+- **De muur erboven klopte ook niet.** Hij is 0,255 m dik en heeft aan beide kanten een schuine rand, die op 9,31 m begint. Het model had 0,21 m, met alleen aan
+  de halzijde een rand die op de dekplaat stond.
+- **Voet opnieuw.** F65731, F65729 en F65730 tonen een vierkant blok met een groef en een schuine bovenrand, een achtkant met op elke hoek een spits en een
+  knopje, en een dunne en een dikke ring. Eén functie (`zuilvoet`) voor de grote zuiltjes en voor de kleine in de open vakken van de zuilenmuur.
+- **Zelfde kapiteel, kleiner, op de acht zuiltjes in de open vakken.** Op de foto's zijn die te klein om te lezen: C.
+- **Lichte uitvoeringen zijn niet teruggerekend maar apart gemaakt.** Ver terugbrengen maakte er een verfrommeld geheel van. `Klei.dicht()` smeert eerst kieren
+  dicht; het webmodel krijgt een klok met de juiste omtrek. Webmodel: 26.600 driehoeken voor muur en kapitelen, eerst 29.500. Lichte kijker: gelijk. Volledig
+  model: 29.000 per kapiteel, 32 keer dezelfde vorm.
+- Wat afwijkt: de roos naast het kapiteel is in het model nog een te breed blok (#257), en de achterrand van de boog ligt op de foto 1 tot 2 cm verder naar binnen.

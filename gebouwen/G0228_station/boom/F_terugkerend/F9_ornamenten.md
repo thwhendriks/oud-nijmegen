@@ -108,12 +108,12 @@ Deze motieven horen bij een eigen dossier. Daar staat de bron, hier alleen de ve
 
 ## Het model nu
 
-Stand op `main`, 24 december 2026.
+Stand op 24 december 2026, met in de laatste kolom wat er sindsdien is gedaan.
 
-| Motief | Nu in het model | Voorstel |
+| Motief | In het model op 24 december | Voorstel en stand |
 |---|---|---|
-| Kapiteel op een zuiltje van de gaanderij | gladde lobben, geen kop | opnieuw maken |
-| Zuiltje onder de luifel | hout, met ronde schijven als kapiteel (`hangstijl()` in `bouwlib/pleinluifel.py`) | opnieuw maken, in steen |
+| Kapiteel op een zuiltje van de gaanderij | gladde lobben, geen kop | **gemaakt** (#252): masker naar F65733, zie [B1.3](../B_binnen/B1_vestibule/B1.3_gaanderij/README.md) |
+| Zuiltje onder de luifel | hout, met ronde schijven als kapiteel | **gemaakt** (#251): steen, met bladkapiteel, zie [A3](../A_buitenkant/A3_luifel/README.md) |
 | Sluitstenen | vier keer hetzelfde masker met een snor | opnieuw maken: bladwerk, leeuw en kop in één kader |
 | Kapiteeltje onder een ribbenbundel | voluten met gladde lobben, geen kop | opnieuw maken |
 | Grote hangende knop in het gewelf | grove schaal met één ring | opnieuw maken |

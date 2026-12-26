@@ -38,9 +38,11 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 | Loopvlak | 6,25 m; rand met tandlijst 0,13 m hoog | F65730, F65733 en F65729 | A |
 | Diepte tot het wandvlak, zijbeuken | plein 0,97 m, perron 1,40 m (vanaf de voorkant van de rand) | 959-3211 | A |
 | Diepte tot het wandvlak, tussen de zuilenrijen | plein 1,25 m, perron 1,40 m | 959-3211 | A |
-| Zuiltjes | hart x 5,79, 8,63, 11,82 en 14,15; schacht 0,28 m | 959-3211, F65733 | A |
+| Zuiltjes | hart x 5,79, 8,63, 11,82 en 14,15; schacht 0,245 m | 959-3211, F65733 | A |
+| Voet van een zuiltje | vierkant blok met groef en schuine bovenrand, achtkant met op elke hoek een spits en een knopje, dunne en dikke ring. In de open vakken van de zuilenmuur dezelfde voet, met een schacht van 0,215 m | F65731, F65729, F65730 | A (hoogte van het grote blok B: de rand zit ervoor) |
+| Kapiteel van een zuiltje | 0,38 m hoog; dekplaat 0,508 m langs de muur en 0,296 m dwars erop. Aan de korte kant een masker: spitse oren onder de dekplaat, brede neus, wijd open muil met daarin twee ogen op krullen | F65733 | A (maten), B (korte kant), C (lange kant) |
 | Bogen op de zuiltjes | dekplaat 9,14 m, schouder tot een roos op 9,87 m, daarop een boog met straal 0,80 m, hart 10,19 m en vijf blokken; onder het hart knijpt hij iets in | F65733 (plein), F65730 (perron) | A |
-| Muur op de zuiltjes | 0,21 m dik: een dagkant van 0,16 m en een schuine rand van 0,05 m | F65730, F65733, F33161 | B |
+| Muur op de zuiltjes | 0,255 m dik: een dagkant van 0,155 m en aan beide kanten een schuine rand van 0,05 m, die op 9,31 m begint | F65730, F65733, F33161; 959-3211 | A |
 | Middenbeuk, plein | drie bogen, dekplaat 9,98 m, kruin 11,84 en 13,01 m; onder de rand drie voorbogen, kruin 5,65 m | F33161, F65729 | B |
 | Gemetselde pijler naast de zuilenmuur | loopt door tot op de rand; aan het plein op y 1,62 | 959-3211, F65731, F65733, F65730 | A |
 | Console van de zijpijler | gebeeldhouwd blok van ca. 0,3 m, gelijk met de pijler: zijbeuk 7,57-7,84 m, middenbeuk 8,43-8,77 m. De steenlagen van de middelste pijler liggen in beide op 7,88 en 8,75 m | F65731, F65730 | A |
@@ -79,7 +81,8 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 - Middelste boog en zoldering boven het perron tussen de zuilenrijen: geen bron, gelijk aan het plein (C).
 - Onderkant van de dwarsmuurtjes achter de zuiltjes. Het blad geeft alleen de plaats. In de middenbeuk is de muurpijler op F33161 tot
   11,6 m vrij te zien, dus het muurtje begint daarboven. In de zijbeuken staat het op 10,25 m (C).
-- Het beeldhouwwerk van de kapitelen is naar F65733 vereenvoudigd (B).
+- De lange kant van het kapiteel staat op F65733 alleen heel schuin: de voluut, de palmet en het hangende blad daar zijn aangevuld (C).
+- De kleine kapitelen in de open vakken van de zuilenmuur zijn op geen foto te lezen. Ze hebben de vorm van het grote, met het masker naar de hal (C).
 
 ## Onderdelen
 
