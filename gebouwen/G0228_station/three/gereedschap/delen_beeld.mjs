@@ -40,7 +40,6 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
     if (!l) continue;
     const { laag, hoog, zonkleur, vuil, nat } = l;
     info.licht = { laag, hoog, zonkleur, vuil, ...(info.soort === 'lm' ? { kaart: `lm_${naam}.png`, zon: `zon_${naam}.png`, ...(nat ? { nat } : {}) } : {}) };
-    if (licht.rang[naam]) info.rang = licht.rang[naam];
     for (const k of ['lm', 'vc', 'lm_ruw']) delete info[k];
   }
 

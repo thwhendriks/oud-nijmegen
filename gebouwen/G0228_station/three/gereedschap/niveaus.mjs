@@ -409,8 +409,9 @@ export function metErbij(lijst, maat, erbij, plaats = false) {
  * rondes: per ronde [de maat van een vak, hoeveel een niveau hoogstens mag afwijken] in m. Wat in een ronde overblijft gaat verder in de volgende, met
  * een ruimere grens of een groter vak. Zonder grotere vakken hield elk van de duizenden vakjes zijn eigen laatste blokje, en die moeten altijd
  * klaarstaan: samen was dat meer dan er op een telefoon aan schaduw past.
+ * houd: hoekpunten die op elk niveau blijven staan (1 per hoekpunt), omdat er iets op aansluit wat niet meedoet.
  */
-export function maakPerVak({ indices, pos, attr, nAttr, rondes, ...rest }) {
+export function maakPerVak({ indices, pos, attr, nAttr, rondes, houd = null, ...rest }) {
   const plek = zelfdePlek(pos), n = pos.length / 3, klaar = [], groepen = [[0, 0, 0, 0, 0]], erbij = [], echt = (v, k) => (v < n ? v : erbij[v - n][k]);
   const heel = (l) => { const h = new Uint32Array(l.reduce((s, b) => s + b.length, 0)); let o = 0; for (const b of l) { h.set(b, o); o += b.length; } return h; };
   // blokjes en groepen van een vak terug naar de nummers van het geheel; geeft de blokjes zonder grover niveau
@@ -425,7 +426,9 @@ export function maakPerVak({ indices, pos, attr, nAttr, rondes, ...rest }) {
     return open;
   };
   // de eerste ronde: de driehoeken zelf
-  const van = new Int32Array(n).fill(-1), rand = new Uint8Array(n), per = new Map();
+  const altijd = new Uint8Array(n);
+  if (houd) for (let i = 0; i < n; i++) if (houd[i]) altijd[plek[i]] = 1;
+  const van = new Int32Array(n).fill(-1), rand = altijd.slice(), per = new Map();
   for (let t = 0; t < indices.length; t += 3) {
     const h = [indices[t], indices[t + 1], indices[t + 2]], s = [0, 1, 2].map((k) => Math.floor((pos[h[0] * 3 + k] + pos[h[1] * 3 + k] + pos[h[2] * 3 + k]) / 3 / rondes[0][0])).join();
     let v = per.get(s);
@@ -449,7 +452,7 @@ export function maakPerVak({ indices, pos, attr, nAttr, rondes, ...rest }) {
       let v = stel.get(s);
       if (!v) stel.set(s, v = { nr: stel.size, blokken: [] });
       v.blokken.push({ ...b, idx: lokaal });
-      for (const i of lokaal) { const p = waar[i]; if (wie[p] === -1) wie[p] = v.nr; else if (wie[p] !== v.nr) vast[p] = 1; }
+      for (const i of lokaal) { const p = waar[i]; if (wie[p] === -1) wie[p] = v.nr; else if (wie[p] !== v.nr) vast[p] = 1; if (altijd[plek[echt(U.terug[i], 0)]]) vast[p] = 1; }
     }
     top = [];
     for (const { blokken } of stel.values()) {

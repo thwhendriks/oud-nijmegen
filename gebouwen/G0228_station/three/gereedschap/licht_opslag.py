@@ -10,7 +10,7 @@ Naar <uitvoermap>/licht:
 - vc_<groep>.bin   per hoekpunt één getal: helderheid als logaritme (9 bits), kleur (2 x 7) en deel zon (7). De bovenste twee zijn
                    voor de betrouwbaarheid (delen.mjs).
 - licht.json       per groep: laag, hoog, de kleur van het weerkaatste zonlicht en het vuil (welk deel van de kleur van het materiaal gemiddeld
-                   overblijft); en de rang van groepen die in hetzelfde vlak liggen."""
+                   overblijft)."""
 import json
 import os
 import struct
@@ -22,7 +22,6 @@ import numpy as np
 LICHT, UIT = sys.argv[1:3]
 NAAR = os.path.join(UIT, "licht")
 LUM = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
-SAMEN = 0.0006                   # m: dichter bij elkaar dan dit is hetzelfde vlak
 DONKERST = -10.5                 # stops: in het pikdonker (de bagagetunnel) blijft overal evenveel over, anders is de ene muur zwart en de andere niet
 KLEUR_HOOG = 0.7                 # het aandeel rood of groen in de kleur van een hoekpunt loopt van 0 tot dit
 
@@ -142,24 +141,6 @@ def groep(g, gegevens):
     return uit
 
 
-def rangen(vorm):
-    """Liggen twee groepen in hetzelfde vlak, dan flikkeren ze door elkaar. De kleinste hoort bovenop (een plint op de muur, een naad op
-    het zink) en krijgt een hogere rang: de kijker tekent hem per rang een millimeter dichterbij. Uit dubbel.json van het lichtprogramma."""
-    pad = os.path.join(LICHT, "dubbel.json")
-    if not os.path.exists(pad):
-        return {}
-    soort, maat, samen = {x["naam"]: x["soort"] for x in vorm["groepen"]}, {x["naam"]: x["opp"] for x in vorm["groepen"]}, {}
-    for q in json.load(open(pad)):
-        s = tuple(sorted((q["a"], q["b"])))
-        if s[0] != s[1] and abs(q["d"]) < SAMEN and "glas" not in (soort[s[0]], soort[s[1]]):
-            samen[s] = samen.get(s, 0) + q["o"]
-    rang = {}
-    for naam in sorted({n for s, o in samen.items() if o > 0.02 for n in s}, key=lambda n: -maat[n]):
-        eronder = [rang[m] for s, o in samen.items() if o > 0.02 and naam in s for m in s if m in rang]
-        rang[naam] = max(eronder, default=-1) + 1
-    return {n: r for n, r in rang.items() if r}
-
-
 os.makedirs(NAAR, exist_ok=True)
 vorm = json.load(open(os.path.join(LICHT, "vorm.json")))
 weg = [g["naam"] for g in vorm["groepen"] if g["soort"] != "glas" and not os.path.exists(os.path.join(LICHT, f"licht_{g['naam']}.bin"))]
@@ -170,7 +151,6 @@ for g in vorm["groepen"]:
     if g["soort"] == "glas":
         continue
     alles[g["naam"]] = groep(g, vorm)
-rang = rangen(vorm)
-json.dump({"kleur_hoog": KLEUR_HOOG, "groepen": alles, "rang": rang}, open(os.path.join(NAAR, "licht.json"), "w"), indent=1)
+json.dump({"kleur_hoog": KLEUR_HOOG, "groepen": alles}, open(os.path.join(NAAR, "licht.json"), "w"), indent=1)
 lm = [r for r in alles.values() if "px" in r]
-print(f"{len(alles)} groepen, {sum(r['px'] ** 2 for r in lm) / 1e6:.1f} miljoen texels; bereik gemiddeld {np.mean([r['hoog'] - r['laag'] for r in alles.values()]):.1f} stops; {len(rang)} groepen met een rang, hoogste {max(rang.values(), default=0)}")
+print(f"{len(alles)} groepen, {sum(r['px'] ** 2 for r in lm) / 1e6:.1f} miljoen texels; bereik gemiddeld {np.mean([r['hoog'] - r['laag'] for r in alles.values()]):.1f} stops")

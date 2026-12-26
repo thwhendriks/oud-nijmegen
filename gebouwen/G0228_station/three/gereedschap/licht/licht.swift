@@ -150,7 +150,10 @@ final class Model {
 }
 
 // ---------------------------------------------------------------- dubbele vlakken
-struct Dubbel { var g: UInt32, afstand: Float, p: SIMD3<Float>, zicht: UInt32 }
+struct Dubbel { var g: UInt32, afstand: Float, p: SIMD3<Float>, zicht: UInt32, ander: UInt32 }
+/// Een plek waar twee vlakken binnen de marge van elkaar liggen (voor voorrang.py): twee driehoeken en hoe ver de andere erachter ligt (m).
+struct Paar { var drie: UInt32, ander: UInt32, afstand: Float, zicht: UInt32, opp: Float, x: Float, y: Float, z: Float }
+let ZELFDE: Float = 0.00025                          // m: dichter bij elkaar is hetzelfde vlak
 func dubbel(_ m: Model, marge: Float, dichtheid: Float) {
   let I = m.bI.contents().assumingMemoryBound(to: UInt32.self), DG = m.bDG.contents().assumingMemoryBound(to: UInt32.self)
   var toeval = SystemRandomNumberGenerator()
@@ -158,8 +161,8 @@ func dubbel(_ m: Model, marge: Float, dichtheid: Float) {
   for d in 0..<Int(m.G[m.vast - 1].eerste) + m.info[m.vast - 1].ni / 3 {
     let a = m.punt(Int(I[d * 3])), b = m.punt(Int(I[d * 3 + 1])), c = m.punt(Int(I[d * 3 + 2])), o = simd_length(simd_cross(b - a, c - a)) / 2
     if BLAD.contains(m.info[Int(DG[d])].mat) { continue }
-    let wil = o * dichtheid, n = Int(wil) + (Float.random(in: 0..<1, using: &toeval) < wil - Float(Int(wil)) ? 1 : 0)
-    for _ in 0..<min(n, 4000) { var u = Float.random(in: 0..<1, using: &toeval), v = Float.random(in: 0..<1, using: &toeval); if u + v > 1 { u = 1 - u; v = 1 - v }; Q.append(Punt(drie: UInt32(d), u: u, v: v)); opp.append(max(1 / dichtheid, o / Float(4000))) }
+    let n = max(1, Int(o * dichtheid + Float.random(in: 0..<1, using: &toeval)))          // elke driehoek minstens een keer
+    for _ in 0..<min(n, 4000) { var u = Float.random(in: 0..<1, using: &toeval), v = Float.random(in: 0..<1, using: &toeval); if u + v > 1 { u = 1 - u; v = 1 - v }; Q.append(Punt(drie: UInt32(d), u: u, v: v)); opp.append(o / Float(min(n, 4000))) }
   }
   meld("\(Q.count) monsterpunten")
   let p = m.pijp("dubbel"), uit = m.leeg(Q.count * MemoryLayout<Dubbel>.stride), bQ = m.buf(Q)
@@ -172,21 +175,22 @@ func dubbel(_ m: Model, marge: Float, dichtheid: Float) {
   }
   let R = uit.contents().assumingMemoryBound(to: Dubbel.self)
   var som: [String: (Float, Int, [String: Float], Float, Float)] = [:]
-  var lijst: [[String: Any]] = []
-  for i in 0..<Q.count where R[i].g != ~0 && R[i].zicht > 3 {
+  var lijst: [Paar] = []
+  for i in 0..<Q.count where R[i].g != ~0 {
+    lijst.append(Paar(drie: Q[i].drie, ander: R[i].ander, afstand: R[i].afstand, zicht: R[i].zicht, opp: opp[i], x: R[i].p.x, y: R[i].p.y, z: R[i].p.z))
+    if R[i].zicht < 4 || abs(R[i].afstand) > ZELFDE { continue }
     let a = m.info[Int(DG[Int(Q[i].drie)])].naam, b = m.info[Int(R[i].g)].naam, s = a < b ? a + " + " + b : b + " + " + a
     let k = String(format: "%.0f/%.0f/%.0f", R[i].p.x / 4, R[i].p.y / 4, R[i].p.z / 4)
     var t = som[s] ?? (0, 0, [:], 1, -1)
     t.0 += opp[i]; t.1 += 1; t.2[k, default: 0] += opp[i]; let v = a < b ? R[i].afstand : -R[i].afstand; t.3 = min(t.3, v); t.4 = max(t.4, v)
     som[s] = t
-    lijst.append(["a": a, "b": b, "p": [R[i].p.x, R[i].p.y, R[i].p.z], "d": R[i].afstand, "o": opp[i]])
   }
   print("  m2    aantal  afstand (mm)     groepen                                   waar (x, hoogte, z naar het plein; blokken van 4 m)")
   for (s, t) in som.sorted(by: { $0.value.0 > $1.value.0 }).prefix(60) {
     let waar = t.2.sorted { $0.value > $1.value }.prefix(4).map { k, v in "(" + k.split(separator: "/").map { String(Int($0)! * 4) }.joined(separator: ", ") + String(format: "): %.1f", v) }.joined(separator: "  ")
     print(String(format: "%7.2f %6d  %5.2f..%5.2f   ", t.0, t.1, t.3 * 1000, t.4 * 1000) + s.padding(toLength: 58, withPad: " ", startingAt: 0) + waar)
   }
-  try! JSONSerialization.data(withJSONObject: lijst).write(to: URL(fileURLWithPath: m.map + "/dubbel.json"))
+  lijst.withUnsafeBytes { FileManager.default.createFile(atPath: m.map + "/dubbel.bin", contents: Data($0)) }
 }
 
 // ---------------------------------------------------------------- kijklijnen
@@ -469,7 +473,7 @@ if a.count < 3 { stop("gebruik: licht dubbel|kijk|kanten|bak <map> ...") }
 let bron = ProcessInfo.processInfo.environment["LICHT_METAL"] ?? URL(fileURLWithPath: a[0]).resolvingSymlinksInPath().deletingLastPathComponent().path + "/licht.metal"
 let m = Model(a[2], bron)
 switch a[1] {
-case "dubbel": dubbel(m, marge: (a.count > 3 ? Float(a[3])! : 1.5) / 1000, dichtheid: a.count > 4 ? Float(a[4])! : 100)
+case "dubbel": dubbel(m, marge: (a.count > 3 ? Float(a[3])! : 5) / 1000, dichtheid: a.count > 4 ? Float(a[4])! : 400)
 case "kijk": kijk(m, a[3])
 case "kanten": kanten(m, a[3], stralen: a.count > 4 ? Int(a[4])! : 65536)
 case "bak": bak(m, hoogst: a.count > 3 ? Int(a[3])! : 1024, rondes: a.count > 4 ? Int(a[4])! : 6, alleen: a.count > 5 ? a[5] : nil)

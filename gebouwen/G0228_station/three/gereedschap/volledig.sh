@@ -62,7 +62,7 @@ achterkant() {   # vlakken die je van achteren ziet krijgen een achterkant; daar
   rm -f "$UIT"/achterkant.{bin,json}
   node "$G/licht_vorm.mjs" && node "$G/achterkanten.mjs" ogen && "$BAK/lichtprog" kanten "$LICHT" "$LICHT/ogen.json" 262144 && node "$G/achterkanten.mjs" maak && node "$G/licht_vorm.mjs"
 }
-licht() { export LICHT_METAL="$G/licht/licht.metal"; "$BAK/lichtprog" dubbel "$LICHT" 1.5 100 && caffeinate -i "$BAK/lichtprog" bak "$LICHT" 1024 6; }
+licht() { export LICHT_METAL="$G/licht/licht.metal"; "$BAK/lichtprog" dubbel "$LICHT" && "${PY[1]}" -W ignore "$G/voorrang.py" "$LICHT" "$UIT" && caffeinate -i "$BAK/lichtprog" bak "$LICHT" 1024 6; }
 opslag() { "${PY[1]}" -W ignore "$G/licht_opslag.py" "$LICHT" "$UIT" && rm -f "$LICHT"/licht_*.bin "$LICHT/vorm.bin"; }     # licht_vorm.mjs maakt de vorm in 10 s opnieuw
 delen() { THREE_UIT="$UIT" THREE_SITE="$SITE" THREE_DELEN="$DELEN" caffeinate -i node "$G/delen.mjs" alles; }
 

@@ -79,28 +79,33 @@ async function vorm(zone) {
       vc = new Uint32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
       if (vc.length !== n) throw new Error(`${naam}: het licht hoort bij een andere vorm`);
     }
-    const idx = g.idx;
+    // wat op zijn plek bovenop een ander vlak hoort (voorrang.py): in eigen blokjes, zonder niveaus
+    const pad = join(UIT, 'licht', `voor_${naam}.bin`), voor = existsSync(pad) ? readFileSync(pad) : null, apart = new Map(), houd = voor && new Uint8Array(n);
+    if (voor && voor.length !== g.idx.length / 3) throw new Error(`${naam}: de voorrang hoort bij een andere vorm`);
+    if (voor) g.idx.forEach((v, i) => { const k = voor[(i / 3) | 0]; if (k) { houd[v] = 1; if (apart.has(k)) apart.get(k).push(v); else apart.set(k, [v]); } });
+    const idx = voor ? g.idx.filter((_, i) => !voor[(i / 3) | 0]) : g.idx;
 
     // de blokjes: met niveaus voor de grote groepen met licht per punt, anders alleen in stukken
-    let blokjes, groepen = [[0, 0, 0, 0, 0]], lijst = idx, fijnst = idx.length / 3, erbij = [];
+    let blokjes = [], groepen = [[0, 0, 0, 0, 0]], lijst = idx, fijnst = idx.length / 3, erbij = [];
+    const inStukken = (l, voor) => {
+      const b = MeshoptClusterizer.buildMeshlets(l, pos, 3, 255, MAX_DRIE, 0.25);
+      for (let m = 0; m < b.meshletCount; m++) {
+        const [vo, to, , nt] = b.meshlets.subarray(m * 4, m * 4 + 4), h = new Uint32Array(nt * 3);
+        for (let i = 0; i < nt * 3; i++) h[i] = b.vertices[vo + b.triangles[to + i]];
+        blokjes.push({ hoeken: h, zelf: 0, ouder: -1, voor });
+      }
+    };
     const wijzer = /_wijzer_/.test(naam);
     if (vc && !wijzer && !detail.heel?.includes(info.mat) && idx.length / 3 >= (detail.min_driehoeken ?? 2000)) {
       // een hoekpunt mag weg als het licht er ongeveer hetzelfde is: 4 mm afwijking per stop licht, 1 cm voor alles of niets aan zon
       const attr = new Float32Array(n * 5), stops = licht.groepen[naam].hoog - licht.groepen[naam].laag;
       for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) attr[i * 5 + k] = nor[i * 3 + k]; attr[i * 5 + 3] = ((vc[i] & 511) / 511) * stops; attr[i * 5 + 4] = ((vc[i] >>> 23) & 127) / 127; }
-      const r = maakPerVak({ indices: idx, pos, attr, nAttr: 5, rondes: RONDES, gewichten: [0.006, 0.006, 0.006, 0.004, 0.01], blok: MAX_DRIE, fijnsteFout: (detail.fijnste_fout_mm ?? 0.4) / 1000, verlies: detail.verlies ?? 0, open: detail.open ?? 0 });
+      const r = maakPerVak({ indices: idx, pos, attr, nAttr: 5, rondes: RONDES, gewichten: [0.006, 0.006, 0.006, 0.004, 0.01], blok: MAX_DRIE, fijnsteFout: (detail.fijnste_fout_mm ?? 0.4) / 1000, verlies: detail.verlies ?? 0, open: detail.open ?? 0, houd });
       groepen = r.groepen; lijst = r.indices; fijnst = r.fijnst; erbij = r.erbij;
-      blokjes = r.blokjes.map((b) => ({ hoeken: lijst.subarray(b.start, b.start + b.tel), zelf: b.zelf, ouder: b.ouder }));
+      blokjes = r.blokjes.map((b) => ({ hoeken: lijst.subarray(b.start, b.start + b.tel), zelf: b.zelf, ouder: b.ouder, voor: 0 }));
       console.log(`  ${naam}: ${idx.length / 3} driehoeken, fijnst ${r.fijnst}, bij 10/30/100 mm ${[0.01, 0.03, 0.1].map((x) => bijFout(r, x)).join('/')}`);
-    } else {
-      const b = MeshoptClusterizer.buildMeshlets(idx, pos, 3, 255, MAX_DRIE, 0.25);
-      blokjes = [];
-      for (let m = 0; m < b.meshletCount; m++) {
-        const [vo, to, , nt] = b.meshlets.subarray(m * 4, m * 4 + 4), h = new Uint32Array(nt * 3);
-        for (let i = 0; i < nt * 3; i++) h[i] = b.vertices[vo + b.triangles[to + i]];
-        blokjes.push({ hoeken: h, zelf: 0, ouder: -1 });
-      }
-    }
+    } else if (idx.length) inStukken(idx, 0);
+    for (const [k, l] of apart) { inStukken(Uint32Array.from(l), k); fijnst += l.length / 3; }
     const met = (l, maat) => metErbij(l, maat, erbij);
     writeFileSync(doel, JSON.stringify(schrijfGroep({ naam, zone, info, tegel, pos: metErbij(pos, 3, erbij, true), nor: met(nor, 3), uv: met(uv, 2), uv1: met(uv1, 2), vc: met(vc, 1), betr: met(betr, 1), blokjes, groepen, fijnst, bounds: (h, p) => MeshoptClusterizer.computeClusterBounds(h, p, 3) })));
     console.log(`${naam}: ${blokjes.length} blokjes, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
@@ -218,7 +223,7 @@ function schrijfGroep({ naam, zone, info, tegel, groepen, fijnst, bounds, ...in_
 
   const P = [], H = [], uit = [];
   let plekP = 0, plekH = 0;
-  const schrijf = (hoeken, zelf, ouder) => {
+  const schrijf = (hoeken, zelf, ouder, voor) => {
     const nr = new Map(), punten = [], drie = [];
     for (let t = 0; t < hoeken.length; t += 3) {
       const [a, b, c] = [een[hoeken[t]], een[hoeken[t + 1]], een[hoeken[t + 2]]];
@@ -231,7 +236,7 @@ function schrijfGroep({ naam, zone, info, tegel, groepen, fijnst, bounds, ...in_
     if (!drie.length) return;
     if (punten.length > MAX_PUNTEN) {        // te veel losse randen: in tweeën, met dezelfde plaats in de niveaus
       const half = Math.ceil(drie.length / 6) * 3;
-      schrijf(drie.slice(0, half), zelf, ouder); schrijf(drie.slice(half), zelf, ouder);
+      schrijf(drie.slice(0, half), zelf, ouder, voor); schrijf(drie.slice(half), zelf, ouder, voor);
       return;
     }
     const lo = [Infinity, Infinity, Infinity], loU = [Infinity, Infinity], p = new Float32Array(punten.length * 3);
@@ -251,15 +256,15 @@ function schrijfGroep({ naam, zone, info, tegel, groepen, fijnst, bounds, ...in_
     const h = new Uint8Array(Math.ceil(drie.length / 4) * 4);
     h.set(lokaal);
     P.push(Buffer.from(w.buffer)); H.push(Buffer.from(h.buffer));
-    uit.push({ p: plekP, np: punten.length, h: plekH, nd: drie.length / 3, zelf, ouder, o: lo.map((x, k) => x * stap[k]), u: RU ? loU.map((x, k) => x * stapUv[k]) : [0, 0], bol: [bd.centerX, bd.centerY, bd.centerZ, bd.radius], kegel: [bd.coneAxisX, bd.coneAxisY, bd.coneAxisZ, bd.coneCutoff] });
+    uit.push({ p: plekP, np: punten.length, h: plekH, nd: drie.length / 3, zelf, ouder, o: lo.map((x, k) => x * stap[k]), u: RU ? loU.map((x, k) => x * stapUv[k]) : [0, 0], bol: [bd.centerX, bd.centerY, bd.centerZ, bd.radius], kegel: [bd.coneAxisX, bd.coneAxisY, bd.coneAxisZ, bd.coneCutoff], voor });
     plekP += w.byteLength; plekH += h.byteLength;
   };
-  for (const b of blokjes) schrijf(b.hoeken, b.zelf, b.ouder);
+  for (const b of blokjes) schrijf(b.hoeken, b.zelf, b.ouder, b.voor);
   writeFileSync(join(TUSSEN, `${naam}.bin`), Buffer.concat([...P, ...H]));
   const rond = (x) => Math.round(x * 1e5) / 1e5;
   return {
     naam, zone, woorden, stap, stapUv, uv: !!uv, fijnst, bytesP: plekP, bytesH: plekH, groepen: groepen.map((g) => g.map(rond)),
-    blokjes: uit.map((b) => [b.p, b.np, b.h, b.nd, b.zelf, b.ouder, ...b.o, ...b.u, ...b.bol.map(rond), ...b.kegel.map(rond)]),
+    blokjes: uit.map((b) => [b.p, b.np, b.h, b.nd, b.zelf, b.ouder, ...b.o, ...b.u, ...b.bol.map(rond), ...b.kegel.map(rond), b.voor]),
   };
 }
 
@@ -300,7 +305,7 @@ async function pagina() {
     const per = new Map();
     for (const b of g.blokjes) {
       const [p, np, h, nd, zelf, ouder] = b;
-      const blok = { gi, p, np, h, nd, zelf: zelf ? zelf + basis : 0, ouder: ouder >= 0 ? ouder + basis : -1, o: b.slice(6, 9), u: b.slice(9, 11), bol: b.slice(11, 15), kegel: b.slice(15, 19), bytes: np * g.woorden * 4 + Math.ceil(nd * 3 / 4) * 4 };
+      const blok = { gi, p, np, h, nd, zelf: zelf ? zelf + basis : 0, ouder: ouder >= 0 ? ouder + basis : -1, o: b.slice(6, 9), u: b.slice(9, 11), bol: b.slice(11, 15), kegel: b.slice(15, 19), voor: b[19], bytes: np * g.woorden * 4 + Math.ceil(nd * 3 / 4) * 4 };
       if (blok.ouder < 0) eenheden.push({ klasse: g.zone === 'buiten' ? -2 : -1, blokken: [blok], bytes: blok.bytes, m: morton(...blok.bol) });
       else { const l = per.get(blok.ouder); if (l) l.push(blok); else per.set(blok.ouder, [blok]); }
     }
@@ -327,7 +332,7 @@ async function pagina() {
 
   for (const f of readdirSync(DELEN)) if (/^vorm_\d+\.bin$/.test(f)) rmSync(join(DELEN, f));
   const B = paginas.reduce((s, p) => s + p.blokken.length, 0);
-  const kol = { bol: new Float32Array(B * 4), o: new Float32Array(B * 3), u: new Float32Array(B * 2), zelf: new Uint32Array(B), ouder: new Int32Array(B), kegel: new Int16Array(B * 4), punt: new Uint16Array(B), hoek: new Uint16Array(B), groep: new Uint16Array(B), np: new Uint8Array(B), nd: new Uint8Array(B), donker: new Uint8Array(B) };
+  const kol = { bol: new Float32Array(B * 4), o: new Float32Array(B * 3), u: new Float32Array(B * 2), zelf: new Uint32Array(B), ouder: new Int32Array(B), kegel: new Int16Array(B * 4), punt: new Uint16Array(B), hoek: new Uint16Array(B), groep: new Uint16Array(B), np: new Uint8Array(B), nd: new Uint8Array(B), donker: new Uint8Array(B), voor: new Uint8Array(B) };
   const lijst = [];
   let nr = 0, bestand = -1, vol = Infinity, fd = 0, gecodeerd = 0, ruw = 0;
   for (const p of paginas) {
@@ -358,7 +363,7 @@ async function pagina() {
       kol.bol.set(b.bol, i * 4); kol.o.set(b.o, i * 3); kol.u.set(b.u, i * 2); kol.zelf[i] = b.zelf; kol.ouder[i] = b.ouder;
       for (let k = 0; k < 3; k++) kol.kegel[i * 4 + k] = Math.round(b.kegel[k] * 32767);
       kol.kegel[i * 4 + 3] = Math.min(32767, Math.ceil((b.kegel[3] + 0.002) * 32767));
-      kol.punt[i] = b.plekP; kol.hoek[i] = b.plekH; kol.groep[i] = b.gi; kol.np[i] = b.np - 1; kol.nd[i] = b.nd - 1; kol.donker[i] = b.donker;
+      kol.punt[i] = b.plekP; kol.hoek[i] = b.plekH; kol.groep[i] = b.gi; kol.np[i] = b.np - 1; kol.nd[i] = b.nd - 1; kol.donker[i] = b.donker; kol.voor[i] = b.voor;
     }
     if (vol + code.length > BESTAND) { if (fd) closeSync(fd); fd = openSync(join(DELEN, `vorm_${++bestand}.bin`), 'w'); vol = 0; }
     writeSync(fd, code);

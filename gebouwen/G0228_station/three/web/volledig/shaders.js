@@ -36,7 +36,7 @@ fn wen(E: vec3f) -> vec3f { return mix(E, vec3f(dot(E, vec3f(0.2126, 0.7152, 0.0
 
 const VORM = /* wgsl */`
 struct Blok { o: vec3f, punt: u32, u: vec2f, hoek: u32, rest: u32 };
-struct Vorm { stap: vec3f, woorden: u32, stapUv: vec2f, wijzer: u32, naarVoren: f32 };
+struct Vorm { stap: vec3f, woorden: u32, stapUv: vec2f, wijzer: u32, leeg: u32 };
 @group(0) @binding(1) var<storage, read> paginas: array<u32>;
 @group(0) @binding(2) var<storage, read> blokken: array<Blok>;
 @group(0) @binding(3) var<storage, read> zicht: array<vec2u>;
@@ -307,9 +307,10 @@ struct Naar {
   var plek = vec4f(plekVan(k.o, w0, w1, s.stap), 1.0); var n = uitOct(w1 >> 16u);
   ${extra.wijzer ? 'let M = b.wijzers[s.wijzer - 1u]; plek = M * plek; n = (M * vec4f(n, 0.0)).xyz;' : ''}
   uit.plek = plek.xyz; uit.n = n;
-  // Liggen twee onderdelen in hetzelfde vlak, dan komt het bovenste iets naar de kijker toe, langs de kijklijn: het blijft op dezelfde plek
-  // in beeld, en ze flikkeren niet meer door elkaar.
-  if (s.naarVoren > 0.0) { let r = b.oog.xyz - plek.xyz; let l = length(r); plek += vec4f(r / l * min(s.naarVoren / max(abs(dot(n, r)) / l, 0.08), l * 0.5), 0.0); }
+  // Liggen op deze plek twee onderdelen in hetzelfde vlak, dan komt het bovenste iets naar de kijker toe, langs de kijklijn: het blijft op
+  // dezelfde plek in beeld, en ze flikkeren niet meer door elkaar. Welk blokje hoeveel stappen van 0,5 mm: zie voorrang.py.
+  let voor = f32((k.rest >> 8u) & 255u) * 0.0005;
+  if (voor > 0.0) { let r = b.oog.xyz - plek.xyz; let l = length(r); plek += vec4f(r / l * min(voor / max(abs(dot(n, r)) / l, 0.08), l * 0.5), 0.0); }
   uit.pos = b.vp * plek;
   ${extra.uv ? 'let wu = paginas[p + 2u]; uit.uv = k.u + vec2f(f32(wu & 0xffffu), f32(wu >> 16u)) * s.stapUv;' : ''}
   ${extra.lm || extra.vc ? `let wa = paginas[p + ${extra.uv ? 3 : 2}u]; let betr = f32(wa >> 30u);` : ''}

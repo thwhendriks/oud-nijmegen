@@ -389,7 +389,7 @@ kernel void veeg(uint2 x [[thread_position_in_grid]], constant Regel &R [[buffer
 }
 
 // ---------------------------------------------------------------- controles
-struct Dubbel { uint g; float afstand; float3 p; uint zicht; };
+struct Dubbel { uint g; float afstand; float3 p; uint zicht, ander; };
 struct Steek { uint drie; float u, v; };
 
 // Ligt er op (bijna) dezelfde plek een ander vlak dat dezelfde kant op kijkt? Dan vechten die twee om elke pixel.
@@ -401,7 +401,7 @@ kernel void dubbel(uint id [[thread_position_in_grid]], constant Regel &R [[buff
   float3 a = P[i.x], b = P[i.y], c = P[i.z], n = normalize(cross(b - a, c - a)), m = float3(N[i.x]) + float3(N[i.y]) + float3(N[i.z]);
   if (dot(m, n) < 0) n = -n;
   float3 p = a * (1 - q.u - q.v) + b * q.u + c * q.v;
-  Dubbel r; r.g = ~0u; r.afstand = 1; r.p = p; r.zicht = 0;
+  Dubbel r; r.g = ~0u; r.afstand = 1; r.p = p; r.zicht = 0; r.ander = 0;
   float marge = as_type<float>(R.extra0);
   intersection_params ip; ip.force_opacity(forced_opacity::non_opaque); ip.assume_geometry_type(geometry_type::triangle);
   intersection_query<triangle_data> z(ray(p + n * marge, -n, 0.0, 2 * marge), dicht, ip);
@@ -415,8 +415,8 @@ kernel void dubbel(uint id [[thread_position_in_grid]], constant Regel &R [[buff
     f /= l; if (dot(f, float3(N[e.x]) + float3(N[e.y]) + float3(N[e.z])) < 0) f = -f;
     if (dot(f, n) < 0.999) continue;
     float t = z.get_candidate_triangle_distance() - marge;        // > 0: het andere vlak ligt erachter
-    if (g == eigen && abs(t) < 2e-5) { if (r.g == ~0u) { r.g = g; r.afstand = t; } continue; }
-    if (abs(t) < abs(r.afstand) || r.g == eigen) { r.g = g; r.afstand = t; }
+    if (g == eigen && abs(t) < 2e-5) { if (r.g == ~0u) { r.g = g; r.afstand = t; r.ander = d; } continue; }
+    if (abs(t) < abs(r.afstand) || (r.g == eigen && abs(r.afstand) < 2e-5)) { r.g = g; r.afstand = t; r.ander = d; }
   }
   if (r.g != ~0u) {                                              // alleen erg als je er ook bij kunt kijken
     intersector<triangle_data> k; k.assume_geometry_type(geometry_type::triangle);

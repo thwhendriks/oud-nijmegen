@@ -104,7 +104,7 @@ export class Motor {
     this.wijzerInfo = [];
     this.stof = model.groepen.map((g, i) => {
       const info = inhoud.groepen[g.naam], m = inhoud.materialen[info.mat] || { kleur: [0.5, 0.5, 0.5], ruw: 0.6, metaal: 0 }, isGlas = info.soort === 'glas';
-      vf.set(g.stap, i * 8); vu[i * 8 + 3] = g.woorden; vf.set(g.stapUv, i * 8 + 4); vf[i * 8 + 7] = (info.rang || 0) * 0.001;
+      vf.set(g.stap, i * 8); vu[i * 8 + 3] = g.woorden; vf.set(g.stapUv, i * 8 + 4);
       if (info.wijzer) { vu[i * 8 + 6] = ++wijzerNr; this.wijzerInfo.push(info.wijzer); }
       const o = i * 64, zet = (p, ...w) => gd.set(w, o + p);
       const s = { naam: g.naam, info, m, zone: g.zone, glas: isGlas };
@@ -197,7 +197,7 @@ export class Motor {
     for (let k = 0; k < aantal; k++) {
       const b = eerste + k, o = k * 8;
       f[o] = m.o[b * 3]; f[o + 1] = m.o[b * 3 + 1]; f[o + 2] = m.o[b * 3 + 2]; u[o + 3] = woord + m.punt[b];
-      f[o + 4] = m.u[b * 2]; f[o + 5] = m.u[b * 2 + 1]; u[o + 6] = woord + m.hoek[b]; u[o + 7] = m.nd[b] | (m.groep[b] << 16);
+      f[o + 4] = m.u[b * 2]; f[o + 5] = m.u[b * 2 + 1]; u[o + 6] = woord + m.hoek[b]; u[o + 7] = m.nd[b] | (m.voor[b] << 8) | (m.groep[b] << 16);
     }
     device.queue.writeBuffer(this.blokBuf, eerste * 32, r);
   }
