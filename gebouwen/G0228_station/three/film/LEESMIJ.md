@@ -24,7 +24,7 @@ THREE_DELEN=<cache/volledig/<commit>/delen> THREE_SITE=<map> THREE_FILM=1 node g
 
 Daarna plaatst `publiceer.sh` hem (zie `LOGBOEK_THREE.md`, #240). Het model verandert daar niet van, dus dat is snel klaar.
 
-Zonder `THREE_FILM=1` komt er geen film in de site en laadt de kijker zoals altijd. Ook `publiceer.sh` weigert een site met een film erin, tenzij je `THREE_FILM=1` meegeeft. Dat is met opzet: de film bestaat uit archieffoto's, en **of die openbaar online gaan, beslist de gebruiker**. Voor de openbare pagina `proef/` is dat akkoord er sinds 25 december 2026, en voor `proef-volledig/` sinds 26 december 2026. In git komen de foto's en de film nooit.
+Zonder `THREE_FILM=1` komt er geen film in de site en laadt de kijker zoals altijd. Ook `publiceer.sh` weigert een site met een film erin, tenzij je `THREE_FILM=1` meegeeft. Dat is met opzet: de film bestaat uit archieffoto's, en **of die openbaar online gaan, beslist de gebruiker**. Een nieuwe versie van de film ziet hij eerst. Voor de openbare pagina `proef/` is dat akkoord er sinds 25 december 2026, en voor `proef-volledig/` sinds 26 december 2026. In git komen de foto's en de film nooit.
 
 Eenmalig nodig:
 

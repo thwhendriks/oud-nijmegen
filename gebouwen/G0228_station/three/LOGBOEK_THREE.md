@@ -1645,3 +1645,84 @@ gereedschap/publiceer.sh "<bericht>" proef alleen-doorsturen     # eenmalig, of 
 De eerste keer uploaden van 400 MB duurde 43 seconden, en het opbouwen bij GitHub ruim twee minuten. Is de data gelijk gebleven, dan is opnieuw plaatsen in twaalf
 seconden klaar. De site is samen ongeveer 820 MB; GitHub Pages staat 1 GB toe. Een nieuw model vervangt dus het oude, het kan er niet naast. Teruggaan: haal het
 stukje tussen `doorsturen: begin` en `doorsturen: eind` uit `proef/index.html` op `gh-pages`.
+
+## 26 december 2026: de film met alle jaren, een tijdlijn en de architect (#236, Claude Opus 5.6)
+
+Tim bekeek de tweede versie samen met iemand anders. Het einde en de klok vonden ze goed. Tussen de jaren was hij te traag, en de beweging uit de
+eerste versie misten ze. Deze derde versie neemt van allebei het beste over, en vertelt iets meer. Het verhaal, de regie en alle bronnen staan in
+[film/LEESMIJ.md](film/LEESMIJ.md).
+
+### Wat Tim zei, en wat er nu gebeurt
+
+| Opmerking | Nu |
+|---|---|
+| Het schakelen tussen de jaren duurt te lang; de animaties van de eerste versie waren leuker | De foto's vallen weer op hun plek, en het grote jaartal achter het station rolt snel door |
+| Rustig beginnen, dan sneller, dan vertragen naar 1954 | De eerste foto staat 1,4 tel, halverwege is dat 0,7, en naar 1954 loopt het op tot 1. Daarna gaat het iets vlotter door naar 1944 |
+| Even stilstaan bij het gebouw van nu | 1954 staat drie tellen stil, en de tijdlijn zoomt in: "Het station van nu is van 1954." |
+| Elk jaar voorbij laten komen, zonder grote sprongen | Het jaartal telt elk jaar mee. Van nu tot 1954 zijn er 23 foto's in plaats van 6. De grootste stap is elf jaar |
+| Een tijdlijn onderin, niet te klein | Een spoorlijn met elk jaar erop, die meeloopt met het jaartal. 1894, 1944, 1954 en nu hebben een stip. Aan het eind past de hele lijn in beeld: het oude station van 1894 tot 1944, het station van nu vanaf 1954 |
+| Eén logische vraag die de reis in gang zet, en een hint wat er wacht | "Zo kennen we het nu." "Maar zag het er altijd zo uit?" "In 1894 noemde een krant het station een paleis." |
+| Elke periode een eigen stijl | Kleuren, cijfers en patroon horen bij de tijd van de foto, ook voor de jaren van 1900 tot 1935 |
+| Vertel wie het heeft gemaakt, maar houd het klein | Na de ruïne staat het station van 1894 er weer. "De architect was Cornelis Peters." "Zijn leermeester ontwierp Amsterdam Centraal." Zes tellen samen |
+| Daarna snel vooruit tot vlak voor het bombardement | Negen foto's van 1900 tot 1935 in zes tellen, en dan 1940 |
+| Controleer of het klopt | Nagezocht in kranten uit 1892, 1894, 1940 en 1954. Zie hieronder |
+
+### Nagezocht
+
+- **Het paleis is een citaat.** Het Algemeen Handelsblad schreef op 8 augustus 1894 over "dit paleis". De belofte in de film is dus niet van ons.
+- **Het station ging open op 8 juli 1894**, niet in 1892. In 1892 begon de bouw.
+- **Peters is niet de architect van de Bijenkorf.** Hij tekende het postkantoor in Amsterdam dat nu Magna Plaza heet. Zijn leermeester Pierre Cuypers
+  ontwierp Amsterdam Centraal, samen met Dolf van Gendt.
+- **Het hoofdgebouw brandde uit in september 1944**, volgens twee kranten uit 1954. Jongere bronnen noemen oktober. De film zegt "later dat jaar".
+- **De laatste foto (GN8177) is van het voorjaar van 1940.** Het archief dateert hem omstreeks 1930. De witte zuil op het plein is de verkeerszuil van
+  Charles Estourgie voor het Spoorwegfeest, en die beschrijven de kranten van eind maart 1940. Tot nu toe was 1940 een afleiding.
+- **"Alleen in zwart-wit" klopte niet.** Er zijn ingekleurde ansichtkaarten van het oude station. De zin is nu: "Tot nu toe kende je het alleen van oude
+  foto's."
+- **Eén foto had een verkeerd jaar.** Op Wikimedia Commons staat bij C2007 een opnamedatum in 2018, maar hij is geüpload in 2007.
+
+### Keuzes
+
+- **Elke beweging betekent één ding.** Vallen is een ander jaar, erin is naar 13.28 uur, naar links is 1944 en 1945, omhoog is het station dat er weer
+  staat. De lijn onderin is de tijd.
+- **Peters staat niet op de tijdlijn, en Amsterdam ook niet.** Amsterdam Centraal is vijf jaar ouder dan het station in Nijmegen. De lijn trekt daar even
+  weg, zodat er geen verkeerd jaar onder staat.
+- **De ruïne, het nieuwe station en de laatste foto liggen precies op elkaar.** Ze zijn van bijna dezelfde plek genomen. `voorgevel.py` rekent uit hoe.
+- **Het jaartal blijft 1940 terwijl de foto het model wordt.** In de vorige versies sprong het daar nog naar 1939, want het verhaal telde terug. Nu loopt de
+  tijd er vooruit, en dan leest die sprong als een fout. Dat het model 1935 tot 1939 toont, staat in het blad achter de i.
+- **De stand van het laden staat nu bovenin.** Onderin is voor de tijdlijn. Staand staat hij boven het beeld, liggend in de hoeken ernaast.
+- **Wie de film overslaat, begint meteen met het laden van het model.** Eerst wachtte de pagina tot de film binnen was, ook als er niemand meer keek.
+- **Wie bij de laatste zin al rondkijkt, is die zin sneller kwijt.** Een tik telt nu vanaf het moment dat de zin verschijnt, en niet pas als het model
+  helemaal in kleur staat. De zin blijft dan nog ruim twee tellen staan.
+- **Het laatste beeld van de film is het vangnet.** In één van de ritten in WebKit stond er aan het eind een jaartal zonder station: het werkgeheugen van
+  de Mac zat vol, en het uitpakken van de foto bleef hangen. Op een telefoon kan dat ook. Nu blijft in dat geval het laatste filmbeeld staan, dat er precies
+  zo uitziet, en gaat dat over in het model.
+- **Wie de tweede versie al zag, krijgt deze één keer helemaal.**
+
+### Gemeten
+
+| | Uitkomst |
+|---|---|
+| Lengte | 82,6 s, 60 beelden per seconde |
+| Grootte | liggend 13,3 MB, staand 11,4 MB (de tweede versie: 6,6 en 5,8 MB) |
+| Verbinding die hem bijhoudt | liggend vanaf 1,9 Mbit/s, staand vanaf 1,3 Mbit/s |
+| Traag, gewone kijker (nagespeeld) | staand bij 4, 3 en 2 Mbit/s: de film begint na 0,2, 0,4 en 2,0 s en loopt door; liggend bij 3 Mbit/s na 0,3 s |
+| Traag, volledig model in WebKit (nagespeeld, staand) | 6 Mbit/s: loopt door, model klaar na 53 s. 3 Mbit/s: één hapering van samen 1,6 s rond 70 s; aan het eind van de film is het model voor een derde binnen |
+| Vloeiend in WebKit, op deze Mac | 83 tot 87 van de 100 beelden, en de tweede versie 87. De pagina met het volledige model laadt er intussen naast |
+
+### Getoetst
+
+- **De film:** beide formaten zijn per seconde op vellen bekeken. De controle van HyperFrames geeft geen fouten.
+- **In de pagina:** Chromium in 15 vensters, van telefoon tot 2560 breed, op twaalf momenten. Elke zin, elk jaartal en de tijdlijn staan binnen beeld en vrij van de knoppen.
+- **De overgang naar het model** op een telefoon (staand, liggend en heel laag), twee tablets, een computer en een heel breed scherm. Ook met tikken, Escape, draaien vóór en tijdens de overgang, minder beweging, en een tweede bezoek.
+- **WebKit**, de motor van Safari, op telefoon- en computerformaat, met het volledige model en met de gewone kijker. De film loopt door tot in het model. WebKit laat 83 tot 87 van de 100 beelden zien; bij de tweede versie waren het er 87.
+- **Trage verbinding, gewone kijker:** bij 3 en 4 Mbit/s begint de film binnen een halve tel en loopt hij door. Bij 2 Mbit/s begint hij twee tellen later en loopt hij ook door.
+- **Trage verbinding, volledig model:** bij 6 Mbit/s loopt de film door. Bij 3 Mbit/s hapert hij één keer anderhalve tel, en is het model aan het eind nog niet binnen. De laatste foto blijft dan staan tot het zover is.
+- **Als er iets misgaat:** ontbreekt de film, dan komt meteen het model. Ontbreekt het model, dan komt er een knop om het opnieuw te proberen. Speelt een telefoon in de spaarstand niets uit zichzelf af, dan komt er een startknop. Komt de laatste foto nooit klaar, dan gaat het laatste filmbeeld over in het model, ook als de telefoon op dat moment draait.
+- **Niet getoetst:** een echte telefoon.
+
+### Nog open
+
+- Tim ziet deze versie eerst op de besloten proefpagina. Op de openbare pagina staat de tweede versie, tot hij akkoord geeft. Daarna is `proef-volledig/film/`
+  vervangen genoeg (LEESMIJ, "Maken").
+- Van 2020 tot 2024 is geen foto met een open licentie gevonden waarop de toren goed te zien is, en van de jaren negentig maar één (1996). Het jaartal telt die
+  jaren wel mee.
