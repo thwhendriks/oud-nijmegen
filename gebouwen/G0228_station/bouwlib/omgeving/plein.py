@@ -183,3 +183,6 @@ def _spoorterrein(B, G, x0, x1, y_voor, y0):
         if xb > xa:
             B.vlak("perron", [(xa, y0, 0), (xb, y0, 0), (xb, yb, hb)])
         B.vlak("perron", [(xa, ya, ha), (xb, yb, hb), (xb, yb, laag), (xa, ya, laag)])
+    # Links van de eerste snede ligt de grond op 0, het land ernaast loopt daar af: een opstand sluit de sprong naast de schutting.
+    _, ya, ha = land[0]
+    B.vlak("perron", [(na, y0, 0), (na, midden, ha * (midden - y0) / (ya - y0)), (na, midden, 0)])
