@@ -10,8 +10,9 @@ in the browser. Documentation is in Dutch.*
 ## Bekijk het station
 
 - **[Nieuwste versie](https://thwhendriks.github.io/oud-nijmegen/proef/)** (26 december): het volledige model. Loop over het
-  Stationsplein, door de hal en over het perron, en zet het weer van zonnig naar bewolkt. Eerst speelt een film van bijna een
-  minuut, van het station van nu terug naar het station van voor de oorlog. Intussen laadt het hele model, en de laatste foto
+  Stationsplein, door de hal en over het perron, en zet het weer van zonnig naar bewolkt. Eerst speelt een film van bijna
+  anderhalve minuut: van het station van nu jaar voor jaar terug tot 1894, en dan vooruit tot vlak voor de oorlog
+  ([issue 236](https://github.com/thwhendriks/oud-nijmegen/issues/236)). Intussen laadt het hele model, en de laatste foto
   gaat erin over ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/240)). Wie de foto's maakte, staat achter de knop met de i.
   - Het eerste bezoek haalt ongeveer 290 MB op met een telefoon en 370 MB met een computer. Doe dat dus op wifi. De browser bewaart het,
     zodat een volgend bezoek snel begint.

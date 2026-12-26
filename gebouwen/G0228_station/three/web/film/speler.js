@@ -27,7 +27,7 @@ let fase = 'uit';             // film â†’ wacht (het laatste beeld staat stil) â
 let soort = null;             // heel (met de film) of kort (alleen het slot)
 let maat = null, vak = null;  // liggend of staand, en hoe het doek op het scherm ligt
 let lagen = null;             // de elementen
-let zin = null, in1939 = false;       // wat er op het doek staat: dat blijft zo als de telefoon draait
+let zin = null;               // wat er op het doek staat: dat blijft zo als de telefoon draait
 let vanaf = 0;                // draait de telefoon, dan gaat de andere film op dit moment verder
 let kijker = null;            // wat kijker.js geeft zodra het model in beeld kan
 let deel = 0, fout = null, beurt = 0;
@@ -37,10 +37,10 @@ let overgang = belofte();
 
 // ---------------------------------------------------------------- de lagen
 function bouw() {
-  zin = soort === 'kort' ? gegevens.wasregel : gegevens.slotregel; in1939 = false;
+  zin = soort === 'kort' ? gegevens.wasregel : gegevens.slotregel;
   const film = maak('div', 'film', null);
   film.setAttribute('role', 'region');
-  film.setAttribute('aria-label', 'Film: van station Nijmegen nu terug naar 1939');
+  film.setAttribute('aria-label', 'Film: station Nijmegen nu, terug naar 1894, en vooruit tot vlak voor de oorlog');
   const verteld = maak('p', 'film-verteld', film, gegevens.verteld);
   const grond = maak('div', 'film-grond', film), doek = maak('div', 'film-doek', film);
   const jaar = maak('div', 'film-jaar', doek), foto = maak('img', 'film-foto', doek), regel = maak('p', 'film-regel', doek);
@@ -49,7 +49,7 @@ function bouw() {
   const stand = maak('div', 'film-stand', film), tekst = maak('p', 'film-tekst', stand), knop = maak('button', 'film-knop', stand);
   knop.type = 'button';
   const lijn = maak('i', '', maak('div', 'film-lijn', film));
-  lagen = { film, verteld, grond, doek, jaar, foto, regel, stand, tekst, knop, lijn, video: null, start: null };
+  lagen = { film, verteld, grond, doek, jaar, foto, regel, stand, tekst, knop, lijn, video: null, rest: null, start: null };
   knop.addEventListener('click', () => {
     if (fout) location.reload();
     else if (fase === 'film') naarSlot();
@@ -68,14 +68,17 @@ function pas() {
   const nieuw = B / H < 1 ? 'staand' : 'liggend';
   if (nieuw !== maat) zetMaat(nieuw);
   const m = gegevens[maat], [x0, y0, x1, y1] = m.veilig;
-  // staand komt de stand van het laden onder de tekst, liggend ernaast; de tekst blijft vrij van de streep onderin een telefoon zonder knop
-  const rand = parseFloat(getComputedStyle(lagen.stand).paddingBottom) || 10, voet = maat === 'staand' ? 46 + rand : rand;
-  const k = Math.min(Math.max(B / m.W, H / m.H), B / (x1 - x0), (H - voet) / (y1 - y0));
+  // de stand van het laden staat bovenin: staand boven het beeld, liggend in de hoeken ernaast. Onderin loopt de tijdlijn van de film, vrij van
+  // de streep onderin een telefoon zonder knop
+  const rand = getComputedStyle(lagen.film), kop = maat === 'staand' ? 48 + (parseFloat(rand.paddingTop) || 0) : 0, voet = parseFloat(rand.paddingBottom) || 10;
+  const k = Math.min(Math.max(B / m.W, H / m.H), B / (x1 - x0), (H - kop - voet) / (y1 - y0));
+  // op een liggende tablet reikt het jaartal tot onder de knop: daar zakt het beeld, zover er ruimte is
+  const vrij = maat === 'liggend' && B / H < 1.5 ? Math.max(0, Math.min(48, H - voet - k * (y1 - y0))) : kop;
   const leg = (ruim, vol, a, b) => {                // begin van het zichtbare stuk, in maten van het doek
     const midden = (vol - ruim) / 2;
     return Math.min(a, Math.max(b - ruim, midden));
   };
-  vak = { k, x: -k * leg(B / k, m.W, x0, x1), y: -k * leg(H / k, m.H, y0, y1 + voet / k), B, H };
+  vak = { k, x: -k * leg(B / k, m.W, x0, x1), y: -k * leg(H / k, m.H, y0 - vrij / k, y1 + voet / k), B, H };
   lagen.doek.style.transform = `translate(${vak.x}px, ${vak.y}px) scale(${k})`;
   zetRegel();
   if (kijker && fase !== 'uit' && !los) kijker.zet(fotocamera());
@@ -85,27 +88,24 @@ function zetMaat(nieuw) {
   maat = nieuw;
   const m = gegevens[maat], { doek, foto, regel, video } = lagen;
   doek.style.width = `${m.W}px`; doek.style.height = `${m.H}px`;
-  zetJaar();
+  lagen.jaar.replaceChildren(...m.cijfers.map(({ t, x, y }) => {
+    const b = document.createElement('b');
+    b.textContent = t;
+    b.style.transform = `translate(${m.ox + x}px, ${m.oy + y}px) scale(${m.schaal})`;
+    return b;
+  }));
   foto.style.transform = `translate(${m.ox + m.foto.x}px, ${m.oy + m.foto.y}px) scale(${m.foto.s})`;
   regel.style.width = `${m.b}px`; regel.style.fontSize = `${m.regel.fs}px`;
   zeg(zin);
-  if (video && fase === 'film' && video.dataset.maat !== maat) {                   // telefoon gedraaid: de andere film, op hetzelfde moment
+  zonderRest();                                        // telefoon gedraaid: het laatste beeld van de film past niet meer
+  if (video && fase === 'wacht') video.hidden = true;
+  if (video && fase === 'film' && video.dataset.maat !== maat) {                   // en onderweg: de andere film, op hetzelfde moment
     vanaf = Math.max(vanaf, video.currentTime);
     zetBron(video);
     video.removeAttribute('poster');                   // liever even alleen de kleur van dit moment dan het beginbeeld
     video.addEventListener('loadedmetadata', () => { video.currentTime = vanaf; }, { once: true });
     start();
   }
-}
-function zetJaar() {
-  const { cijfers: [een, negen, ...rest], los: c } = gegevens[maat];
-  lagen.jaar.replaceChildren(...[een, negen, ...(in1939 ? [c['3'], c['9']] : rest)].map(cijfer));
-}
-function cijfer({ t, x, y }) {
-  const m = gegevens[maat], b = document.createElement('b');
-  b.textContent = t;
-  b.style.transform = `translate(${m.ox + x}px, ${m.oy + y}px) scale(${m.schaal})`;
-  return b;
 }
 function zeg(regels) {
   const { regel } = lagen;
@@ -134,7 +134,7 @@ function fotocamera() {
 // ---------------------------------------------------------------- kleuren en de stand van het laden
 const balk = document.querySelector('meta[name=theme-color]'), balkEerst = balk?.content;
 let verfNu = '';
-// De randen naast het doek, de tekst en de lijn onderin, en de balk van de telefoon. Tijdens een schuif ligt er op x een grens: links en
+// De randen naast het doek, de tekst en de lijn bovenin, en de balk van de telefoon. In de strook van 1944 ligt er op x een grens: links en
 // rechts daarvan een andere [grond, inkt], en elk onderdeel neemt de kleuren van de kant waar het staat.
 function kleur(links, rechts = links, x = 0) {
   const verf = `${links} ${rechts} ${x}`;
@@ -149,15 +149,14 @@ function kleur(links, rechts = links, x = 0) {
   const midden = bij(B / 2)[0];
   if (balk && midden[0] === '#' && balk.content !== midden) { balk.content = midden; html.style.background = midden; }
 }
-// Hetzelfde verloop als in film/film.js: 'rechts' is de schuif, 'links' de strook, en 'over' vloeit in elkaar over.
+// Hetzelfde verloop als in film/film.js: 'links' is de strook van 1944 naar 1945, en 'over' vloeit in elkaar over.
 function kleurOp(t) {
   const m = gegevens[maat], g = m.grond, i = Math.max(0, g.findLastIndex(([van]) => van <= t)), [van, , , duur, hoe] = g[i];
   const p = duur ? Math.min(1, (t - van) / duur) : 1, nieuw = g[i].slice(1, 3);
   if (p === 1) return kleur(nieuw);
   const oud = g[i - 1].slice(1, 3), e = (1 - Math.cos(Math.PI * p)) / 2;
   if (hoe === 'over') return kleur([`color-mix(in srgb, ${oud[0]}, ${nieuw[0]} ${(100 * e).toFixed(1)}%)`, (e < .5 ? oud : nieuw)[1]]);
-  const lijn = e * (m.W + 2 * m.buiten) - m.buiten, x = +(vak.x + vak.k * (hoe === 'rechts' ? lijn : m.W - lijn)).toFixed(1);
-  if (hoe === 'rechts') kleur(nieuw, oud, x); else kleur(oud, nieuw, x);
+  kleur(oud, nieuw, +(vak.x + vak.k * (m.W - e * (m.W + 2 * m.buiten) + m.buiten)).toFixed(1));
 }
 function vooruit(d) { if (d > deel) { deel = Math.min(1, d); toonStand(); } }
 function toonStand() {
@@ -181,6 +180,7 @@ function speel() {
   toneel.classList.add('film-aan');
   html.dataset.film = 'heel';
   if (!lagen) { bouw(); toneel.append(lagen.film); }
+  zonderRest();
   bedien(false);
   const m = gegevens[toneel.clientWidth / toneel.clientHeight < 1 ? 'staand' : 'liggend'];
   kleur(m.grond[0].slice(1, 3));
@@ -209,7 +209,7 @@ function speel() {
   v.addEventListener('progress', binnen);
   v.addEventListener('suspend', () => { if (v.readyState > 2) laden.los(); });         // de browser haalt uit zichzelf niet meer op
   binnen();
-  setTimeout(laden.los, 12000);
+  setTimeout(laden.los, 30000);
   toonStand();
   start();
   volg(ik);
@@ -234,7 +234,7 @@ async function start() {
     k.addEventListener('click', start);
   }
 }
-// de randen en de tekst onderin lopen met elk beeld van de film mee
+// de randen en de tekst bovenin lopen met elk beeld van de film mee
 function volg(ik, beeld) {
   if (fase !== 'film' || ik !== beurt) return;
   const { video } = lagen, t = Math.max(vanaf, beeld ? beeld.mediaTime : video.currentTime);
@@ -262,18 +262,22 @@ async function naarSlot() {
   fase = 'wacht';
   const { video } = lagen, ik = beurt, uit = video?.ended;
   lagen.start?.remove(); lagen.start = null;
+  laden.los();                                         // wie overslaat, wacht nu op het model
   if (!uit) zeg(gegevens.wasregel);                    // overgeslagen: dan eerst wat je ziet
   toonLagen(true);
   toonStand();
-  bewaar('station3-film', '2');                        // het nummer van de film, zie index.html
-  await opVoorraad();
+  bewaar('station3-film', '3');                        // het nummer van de film, zie index.html
+  const klaar = await opVoorraad();
   if (ik !== beurt || !lagen) return;
   kleur(gegevens[maat].grond.at(-1).slice(1, 3));
   if (video) {
     video.pause();
-    if (!video.error) await video.animate([{ opacity: 1 }, { opacity: 0 }], { duration: uit ? 200 : 450, easing: 'ease', fill: 'both' }).finished.catch(() => {});
-    // het geheugen van de video meteen vrijgeven: het model kan het gebruiken
-    video.removeAttribute('src'); video.load(); video.remove();
+    // Met weinig geheugen kan het uitpakken van de foto blijven hangen. Het laatste beeld van de film is precies gelijk: dat blijft dan staan
+    if (uit && !klaar && !video.hidden) lagen.rest = video;
+    else {
+      if (!video.error) await video.animate([{ opacity: 1 }, { opacity: 0 }], { duration: uit ? 200 : 450, easing: 'ease', fill: 'both' }).finished.catch(() => {});
+      geefVrij(video);
+    }
     if (lagen?.video === video) lagen.video = null;
   }
   if (ik !== beurt || fase !== 'wacht') return;
@@ -281,7 +285,14 @@ async function naarSlot() {
   probeerOver();
 }
 let slotTot = 0;
-const opVoorraad = () => Promise.race([Promise.all([lagen.foto.decode().catch(() => {}), document.fonts?.load('800 40px "Lopend"', '1940'), document.fonts?.load('600 40px "Lopend"', 'Dit')]).catch(() => {}), wacht(2500)]);
+// staan de foto en de letters klaar? Na twee en een halve tel gaat het zonder verder
+const opVoorraad = () => Promise.race([
+  Promise.all([lagen.foto.decode().then(() => true, () => false), document.fonts?.load('800 40px "Lopend"', '1940'), document.fonts?.load('600 40px "Lopend"', 'Dit')]).then(([foto]) => foto, () => false),
+  wacht(2500),
+]);
+// het geheugen van de video meteen vrijgeven: het model kan het gebruiken
+function geefVrij(video) { video.removeAttribute('src'); video.load(); video.remove(); }
+function zonderRest() { if (lagen.rest) geefVrij(lagen.rest); lagen.rest = null; }
 
 function toonKort() {
   soort = 'kort';
@@ -326,10 +337,10 @@ async function probeerOver() {
   los = false;
   overgang = belofte();
   const ik = beurt;
-  await opVoorraad();
+  if (!lagen.rest) await opVoorraad();
   await wacht(slotTot - performance.now());
   if (ik !== beurt) return;
-  const { film, grond, jaar, foto, regel, stand, lijn } = lagen, { doek } = kijker, zon = kijker.weer();
+  const { film, grond, jaar, foto, regel, stand, lijn, rest } = lagen, { doek } = kijker, zon = kijker.weer();
   pas();
   kijker.weer(1);
   doek.style.filter = GRIJS;
@@ -340,15 +351,12 @@ async function probeerOver() {
   tempo = soort === 'kort' ? 1.6 : 1;
   klok = laat(film, [], 0, 12000);
   weg(stand, 0, 250); weg(lijn.parentElement, 0, 250); weg(regel, 0, 300);
-  weg(grond, 1100, 1300);
+  if (rest) weg(grond, 2000, 2200); else weg(grond, 1100, 1300);
   weg(jaar, 1200, 800);
   weg(foto, 2000, 2200);
+  if (rest) weg(rest, 2000, 2200);
   const kleurt = laat(doek, [{ filter: GRIJS }, { filter: KLEUR }], 3600, 2200);
   klaart(3200, 3400, zon, ik);
-  // het laatste jaar: 1940 wordt 1939
-  if (!await tot(180, ik)) return;
-  in1939 = true;
-  zetJaar();
   if (!await tot(3300, ik)) return;
   // de foto gaat open: de camera loopt van de plek van de fotograaf naar het gewone begin van de kijker
   los = true;
@@ -363,13 +371,16 @@ async function probeerOver() {
   zetRegel();
   regel.getAnimations().forEach((a) => a.cancel());
   laat(regel, [{ opacity: 0 }, { opacity: 1 }], 0, 600);
+  // wie nu al rondkijkt, hoeft de zin niet uit te zitten
+  const kijktRond = new Promise((ok) => doek.addEventListener('pointerdown', ok, { once: true }));
   bedien(true);
   if (balk) balk.content = balkEerst;
   html.style.background = '';
   if (!await tot(6700, ik)) return;
   kleurt.cancel(); doek.style.filter = '';
+  zonderRest();
   overgang.los();
-  await Promise.race([wacht(2600), new Promise((ok) => doek.addEventListener('pointerdown', ok, { once: true }))]);
+  await Promise.race([wacht(2600), kijktRond]);
   if (ik !== beurt) return;
   await weg(regel, 0, 500).finished.catch(() => {});
   if (ik !== beurt) return;
