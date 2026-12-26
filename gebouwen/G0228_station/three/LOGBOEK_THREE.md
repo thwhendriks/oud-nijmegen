@@ -1100,6 +1100,78 @@ maker, bron en licentie; bij twee is de maker onbekend. De server geeft de video
 - De letter van de teksten is Jost. Kiest Tim de eigen letter van het project, dan kan die erin (zie LEESMIJ).
 
 
+## 25 december 2026: de film rustiger, met de klok terug naar 13.28 uur (#236, Claude Opus 5.6)
+
+Tim vond de eerste versie van de film een goed idee, maar te druk: hij loopt te snel, en er is te veel tegelijk om naar te kijken. Deze versie
+houdt het idee en de foto's, en krijgt een nieuwe regie. Het verhaal en de regels staan in [film/LEESMIJ.md](film/LEESMIJ.md).
+
+### Wat Tim zei, en wat er nu gebeurt
+
+| Opmerking | Nu |
+|---|---|
+| Het loopt te snel | 54 in plaats van 30 seconden. Een zin van tien woorden blijft drie en een halve tel staan |
+| Er is te veel tegelijk om naar te kijken | Eerst staat het beeld, dan komt de zin; nooit twee nieuwe dingen tegelijk |
+| Begin met de tekst in het midden | De film begint met alleen een zin, midden in beeld. Ook daarna staat elke zin in het midden, niet meer linksonder |
+| Het jaartal achter het station is mooi, maar gaat te snel | Gebleven. Zes jaren in plaats van achttien, en twee tellen per jaar in plaats van een halve |
+| De wissel tussen de jaren | Geen harde wissel meer: het oudere beeld schuift van links over het vorige. De toren blijft op zijn plek |
+| Laat de klok draaien naar het bombardement | De camera duikt in de torenklok van 1954. De wijzers draaien terug naar 13.28 uur en het jaartal telt mee naar 1944 |
+| "800 mensen sterven" kan anders | "Bijna 800 mensen kwamen om het leven." Ook de andere zinnen over 1944 staan nu in de verleden tijd |
+| Harde wissels bij het bombardement | De foto's glijden als één strook van rechts naar links. Alleen de middelste is licht |
+| Meer spanning | "Zo kennen we het nu." "Maar hoe zag het er vroeger uit?" En aan het eind: "Tot nu toe zag je het alleen in zwart-wit." Dan gaat de foto open: "Nu loop je er voor het eerst zelf doorheen." |
+| De kleuren van NS | Gebleven, ook bij de vraag |
+
+### Keuzes
+
+- **Elke beweging betekent één ding.** Van links naar rechts is terug in de tijd, van rechts naar links is vooruit, erin is naar het moment van
+  13.28 uur, en omhoog is het station dat weer heel wordt. Zo weet je oog steeds waar het nieuwe beeld vandaan komt.
+- **De klok is de torenklok op HUA 150563.** Dat is de enige foto waarop hij recht van voren hangt. Midden en straal zijn op de uitsnede gemeten, dus de
+  getekende klok ligt precies op de echte. De wijzers draaien 3 uur en 28 minuten terug, in de goede verhouding tot elkaar. De klok hoort bij het station
+  van na de oorlog; of er in 1944 een klok stil bleef staan, is niet bekend. Dat staat ook in BEPERKINGEN, punt 44.
+- **60 beelden per seconde in plaats van 30.** Een beeld dat langzaam over het hele scherm schuift, hapert bij 30.
+- **De randen lopen mee.** Op een heel breed scherm kleurt de pagina het deel naast de film. Dat krijgt nu dezelfde lijn als de schuif in de film, op
+  dezelfde plek. De knop en de tekst onderin nemen de kleuren van de kant waar ze staan.
+- **De knop "Naar het station" is een rand geworden** in plaats van een gevuld vlak. Die trok meer aandacht dan de film.
+- **Drie kleine dingen in de pagina die onrust gaven.** De eerste zin versprong een paar beeldpunten zodra de code binnen was. Wie de telefoon draaide, zag
+  even het gele beginbeeld. En de afspeelknop, voor een telefoon in de spaarstand, zou over de zin staan; hij staat er nu onder.
+- **Wie de eerste versie al zag, krijgt deze één keer helemaal.** De pagina onthoudt nu welke versie je zag.
+- **Weg uit de film:** de foto's van 2025, 2019, 2008, 2006, 2004, 1986, 1983, 1981, 1970, 1960, 1953 en 1950. Ze staan met hun knipmaten in de geschiedenis van git.
+
+### Gemeten
+
+Op de Mac mini M1. De eerste twee ritten gaan over een begrensde verbinding. WebKit draaide buiten beeld; een kale pagina met alleen de video haalt
+in die opstelling 53 beelden per seconde, dus het laden kost er 1 of 2.
+
+| | Uitkomst |
+|---|---|
+| Lengte | 54 s, 60 beelden per seconde |
+| Grootte | liggend 6,6 MB, staand 5,8 MB (de eerste versie: 4,0 en 3,6 MB) |
+| Telefoonformaat bij 4 Mbit/s | de film begint na 0,3 s en loopt tot het eind gelijk met de klok; het model is er dan nog niet |
+| Telefoonformaat bij 9 Mbit/s | de film begint na 0,3 s; het model is er na 40 s |
+| WebKit, telefoonformaat, terwijl alles laadt | 51 beelden per seconde, in de eerste twee seconden 41 en 45; langste hapering 0,1 s |
+| WebKit, computer, terwijl alles laadt | 52 beelden per seconde; langste hapering 0,25 s, in de tweede seconde |
+
+### Getoetst
+
+- Chromium op 390 × 844, 820 × 1180, 844 × 340, 844 × 390, 960 × 900, 1024 × 768, 1440 × 900 en 2560 × 1080, en WebKit (de motor van
+  Safari) op 390 × 844 en 1280 × 760. Van alle ritten zijn de beelden nagekeken: elke zin staat binnen beeld en vrij van de knoppen.
+- **Op een lage, liggende telefoon viel de zin buiten beeld.** De kijker werd daar minstens 400 beeldpunten hoog, ook als het scherm lager is. Dat gold
+  ook voor de eerste versie, die nu online staat. Nu vult hij precies het scherm.
+- De wissel van de film naar de lagen in de pagina: de zin verschuift 0,2 (telefoon) en 0,4 beeldpunt (computer), en is niet te zien.
+- De plek van de video voordat de code er is: in 16 vensters binnen 0,02 beeldpunt gelijk aan de plek erna.
+- De telefoon draaien: tijdens de film, in beide richtingen, en midden in de overgang.
+- Overslaan met de knop en met Escape, een tik tijdens de overgang, minder beweging, een tweede bezoek, en de film nog eens bekijken.
+- Achter de i staan de 11 foto's die nu in de film zitten.
+- Een film die niet laadt, een model dat niet laadt, en een browser die de film niet uit zichzelf start.
+- De controle van HyperFrames: geen fouten. In de proef vond hij drie zinnen die te kort in beeld stonden; die staan nu een tel langer.
+
+### Nog open
+
+- Tim ziet deze versie eerst op de besloten proefpagina. De openbare pagina `proef/` houdt de eerste versie tot hij akkoord geeft.
+- De hoofdmaten van #229 staan in `main`, maar het webmodel is nog van daarvoor. Bij een nieuw webmodel moeten `camera.py` en `maak.sh` opnieuw
+  draaien, anders verspringt de gevel in de overgang.
+- Twee kleine dingen in een venster dat bijna vierkant is of op een tablet rechtop. In de strook kan de rand naast de film een half beeld voor- of
+  achterlopen. En op een tablet rechtop houdt een foto recht op aan de rand van het doek, met een baan kleur ernaast.
+
 ## 25 en 26 december 2026: texturen, licht en doorkijk in de proef met het volledige model (#232, Claude Opus 5.6)
 
 Tim over de proef van #230: vloeiend, maar op veel plekken flikkeren texturen of hebben ze een rare kleur, je kijkt nog door het gebouw heen, en
@@ -1464,4 +1536,3 @@ gereedschap/volledig.sh <commit>     # bouw, achterkanten, licht en indeling; st
 De uitvoer staat in `cache/volledig/<commit>/`, de data voor de pagina in de map `delen` daarin. Op de Mac mini M1 kost het bijna anderhalf uur, waarvan
 het licht 46 minuten. Er is 3 GB schijf nodig. Het licht vraagt `swiftc` (Command Line Tools van Apple) en een videokaart met Metal die stralen
 kan volgen. Publiceren doet de opdracht niet.
-

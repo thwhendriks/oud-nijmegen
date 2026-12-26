@@ -1,6 +1,6 @@
 # De film tijdens het laden
 
-Wie de kijker opent, ziet eerst een film van een halve minuut. Die begint bij het station van nu, gaat in stappen terug in de tijd en eindigt bij het station van voor de oorlog. Ondertussen laadt het model, en onderin zie je hoe ver dat is. De laatste foto gaat over in het model, precies op dezelfde plek. Vanaf daar loop je zelf rond.
+Wie de kijker opent, ziet eerst een film van bijna een minuut. Die begint bij het station van nu, vraagt hoe het er vroeger uitzag, gaat in stappen terug in de tijd en eindigt bij het station van voor de oorlog. Ondertussen laadt het model, en onderin zie je hoe ver dat is. De laatste foto gaat over in het model, precies op dezelfde plek. Vanaf daar loop je zelf rond.
 
 Zo weet je waar je naar kijkt voordat je begint: mensen die het model voor het eerst zagen, herkenden het oude station niet.
 
@@ -10,7 +10,7 @@ Zo weet je waar je naar kijkt voordat je begint: mensen die het model voor het e
 gebouwen/G0228_station/three/film/maak.sh
 ```
 
-Dat haalt de foto's op, knipt ze uit, neemt de film twee keer op (liggend en staand) en zet alles klaar in `three/uit/film/`. Op de Mac mini M1 duurt het ongeveer anderhalve minuut. Daarna zet deze opdracht de film in `three/site/`:
+Dat haalt de foto's op, knipt ze uit, neemt de film twee keer op (liggend en staand) en zet alles klaar in `three/uit/film/`. Op de Mac mini M1 duurt het ongeveer vier minuten. `maak.sh klaar` stopt voor de opname; dan kun je de film al bekijken. Daarna zet deze opdracht de film in `three/site/`:
 
 ```bash
 THREE_FILM=1 node gebouwen/G0228_station/three/gereedschap/pak.mjs --alleen-web
@@ -34,18 +34,30 @@ node gebouwen/G0228_station/three/gereedschap/proefpagina.mjs <map>
 
 | Tijd (s) | Beeld | Tekst |
 |---|---|---|
-| 0 - 3,1 | 2026 | Dit is station Nijmegen. |
-| 3,1 - 9,8 | terug langs 2025, 2019, 2013, 2008, 2006, 2004, 1996, 1986, 1983, 1981, 1975, 1970, 1960 en 1957 | Het werd vaak verbouwd. |
-| 9,8 - 12,4 | 1954 | Het gebouw is van 1954. |
-| 12,4 - 14,6 | 1953 in aanbouw, het noodstation rond 1950 | En daarvoor? |
-| 14,6 - 16,9 | zwart; de klok staat stil | 13.28, 22 februari 1944 |
-| 16,9 - 19,0 | de verwoeste zuidvleugel | Bommen vallen op Nijmegen. |
-| 19,0 - 21,2 | de verwoeste zuidvleugel | Bijna 800 mensen sterven. |
-| 21,2 - 23,9 | het uitgebrande station | Later dat jaar brandt de rest uit. |
-| 23,9 - 25,9 | de ruïne in 1945 | Dit bleef over. |
-| 25,9 - 27,9 | stuk voor stuk komt de gevel van voor de oorlog terug | (het jaartal telt terug tot 1940) |
-| 27,9 - 30,4 | de hele voorgevel | Dit was station Nijmegen. |
-| daarna, in de pagina | 1940 wordt 1939; de foto wordt het model, eerst in grijs, dan in kleur | Loop er zelf rond. |
+| 0 - 2 | alleen de zin, midden in beeld | Dit is station Nijmegen. |
+| 2 - 6 | het station komt op, en daarachter 2026 | Zo kennen we het nu. |
+| 6 - 9 | alleen de zin | Maar hoe zag het er vroeger uit? |
+| 9 - 17 | terug langs 2013, 1996, 1975 en 1957, elk twee tellen | |
+| 17 - 20 | 1954 | Dit gebouw staat er pas sinds 1954. |
+| 20 - 26 | de torenklok in; de wijzers draaien terug en het jaartal telt mee, van 1954 naar 1944 | |
+| 26 - 28 | de klok staat stil | 22 februari 1944 om 13.28 uur |
+| 28 - 33 | de verwoeste zuidvleugel | Er vielen bommen op de stad en op het station. |
+| 33 - 37 | de verwoeste zuidvleugel | Bijna 800 mensen kwamen om het leven. |
+| 37 - 42 | het uitgebrande station | Later dat jaar brandde de rest van het station uit. |
+| 42 - 46 | de ruïne in 1945 | Dit bleef ervan over. |
+| 46 - 51 | van de straat naar de torenspits wordt alles weer heel; 1945 wordt 1940 | Dit was station Nijmegen. |
+| 51 - 54 | de hele voorgevel | Tot nu toe zag je het alleen in zwart-wit. |
+| daarna, in de pagina | 1940 wordt 1939; de foto wordt het model, eerst in grijs, dan in kleur | Nu loop je er voor het eerst zelf doorheen. |
+
+Wie de film overslaat of al kent, ziet als laatste beeld "Dit was station Nijmegen." Wie terugkomt, leest daarna "Loop er zelf rond."
+
+Zo is hij geregisseerd, na de reacties op de eerste versie (die was te snel en er was te veel tegelijk te zien):
+
+- **Nooit twee nieuwe dingen tegelijk.** Eerst staat het beeld, dan komt de zin. Een zin staat altijd in het midden.
+- **Tijd om te lezen.** Een zin van tien woorden blijft drie en een halve tel staan. De controle van HyperFrames (`npx hyperframes check`) meldt een zin die te kort staat.
+- **Elke beweging betekent één ding.** Van links schuift een ouder beeld over het vorige: terug in de tijd. De toren blijft daarbij op zijn plek, dus je ziet eerst het gebouw veranderen en dan cijfer voor cijfer het jaar. Naar rechts loopt de tijd vooruit: de foto's van 1944 en 1945 glijden als één strook voorbij. Omhoog wordt het station weer heel.
+- **Eén plek om naar te kijken.** In de strook is alleen de foto in het midden licht.
+- **De klok draait terug naar het bombardement.** Het is de torenklok op de foto van 1954: de camera duikt erin, en de getekende klok ligt precies op de echte. De wijzers draaien drie en een half uur terug in de goede verhouding, vertragen, en verspringen op het eind één minuut, zoals een stationsklok.
 
 Waar het op steunt:
 
@@ -70,11 +82,13 @@ De film valt net als de andere beelden van het project onder CC BY-SA 4.0. Dat p
 | Wat | Waar |
 |---|---|
 | een tekst | `TEKST` bovenin `film.js`: ook die van het slot in de pagina en die voor schermlezers |
-| volgorde, tempo, kleur of letter per jaartal | `TOREN` in `film.js` |
+| volgorde, kleur of letter per jaartal | `TOREN` in `film.js` |
+| het tempo | `SCHUIF` en `MAATSLAG` (de jaren), `DRAAI` (de klok), `STAP` en `rust` (de strook) in `film.js` |
 | plaats en grootte | `MAAT` in `film.js`: liggend en staand apart |
-| een andere foto | een regel in `fotos.json`, de knipmaten in `knipsels.json` (uitleg in `knip.py`) en de foto in `TOREN`. Kijk de rand na in `three/cache/film/controle/` |
+| een andere foto | een regel in `fotos.json`, de knipmaten in `knipsels.json` (uitleg in `knip.py`) en de foto in `TOREN`. Kijk de rand na in `three/cache/film/controle/`. De foto's uit de eerste versie die nu niet meedoen, staan met hun knipmaten in de geschiedenis van git (voor issue 236) |
 | de letter van de teksten | `Lopend` in `film.css`, plus de regels met `jost` in `maak.sh` en `web/film/speler.css` |
 | de overgang naar het model | `web/film/speler.js` |
+| wie de film al zag, een nieuwe versie één keer helemaal laten zien | het nummer bij `station3-film` in `web/index.html` en `web/film/speler.js`, nu 2 |
 
 Alles in de film hangt van de tijd af, zodat elk beeld precies terug te vinden is. Gebruik dus geen `Math.random()`, geen klok en geen CSS-animaties. Kijk vooraf met `npx hyperframes preview` in `three/cache/film/liggend/` of `staand/`.
 
@@ -86,6 +100,6 @@ De kijker zet zijn camera precies achter de laatste foto. Waar die stond, staat 
 
 - [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0) maakt van een webpagina een video, beeld voor beeld. `maak.sh` zet de gebruiksmetingen en het automatisch bijwerken uit.
 - [GSAP](https://github.com/greensock/GSAP) (gratis licentie, ook voor commercieel gebruik) regelt de tijdlijn. Het zit alleen in het maken, niet in de site.
-- De letters zijn Jost, Figtree, Fira Sans, Archivo Black, Caprasimo, Bevan, Abril Fatface en Stardos Stencil, allemaal onder de SIL Open Font License, via [Fontsource](https://fontsource.org).
+- De letters zijn Jost, Figtree, Fira Sans, Archivo Black, Caprasimo, Bevan en Abril Fatface, allemaal onder de SIL Open Font License, via [Fontsource](https://fontsource.org).
 
 Een video in plaats van bewegende HTML, omdat de browser een video buiten de code van de pagina om afspeelt. Hij blijft daardoor vloeiend terwijl het model wordt uitgepakt.

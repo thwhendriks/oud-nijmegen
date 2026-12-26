@@ -11,7 +11,7 @@ in the browser. Documentation is in Dutch.*
 
 - **[Nieuwste versie](https://thwhendriks.github.io/oud-nijmegen/proef/)** (proefversie van 25 december): loop
   over het Stationsplein, door de hal en over het perron, en zet het weer van zonnig naar bewolkt. Een telefoon
-  krijgt vanzelf een lichtere uitvoering. Terwijl het model laadt, speelt een film van een halve minuut. Die gaat van
+  krijgt vanzelf een lichtere uitvoering. Terwijl het model laadt, speelt een korte film. Die gaat van
   het station van nu terug naar het station van voor de oorlog, en de laatste foto gaat over in het model
   ([issue 233](https://github.com/thwhendriks/oud-nijmegen/issues/233)). Wie de foto's maakte, staat achter de knop met de i.
 - [De vorige versie van deze kijker](https://thwhendriks.github.io/oud-nijmegen/three/) en

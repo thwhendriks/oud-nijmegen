@@ -238,11 +238,13 @@ tot 70 cm. De zuidelijke eindmuur ligt in het model ongeveer 66 cm te dicht bij 
 schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 
 **44. De film tijdens het laden vertelt het kort, en niet alles erin is zeker**
-([issue 233](https://github.com/thwhendriks/oud-nijmegen/issues/233)).
+([issue 233](https://github.com/thwhendriks/oud-nijmegen/issues/233), [issue 236](https://github.com/thwhendriks/oud-nijmegen/issues/236)).
 
+- De klok die terugdraait naar 13.28 uur is de torenklok van het station van 1954. Ze laat zien wanneer de bommen vielen. Of er toen
+  op het oude station een klok stil bleef staan, is niet bekend.
 - De laatste foto (GN8177) dateert het archief omstreeks 1930. In de film staat er 1940 bij: de versiering op het plein past
   bij het feest voor de eerste elektrische trein, rond 1 april 1940. Dat is een afleiding.
-- "Bijna 800 mensen sterven" gaat over de hele stad. Officieel zijn het er 773, waarschijnlijk meer dan 800. Hoeveel het er bij
+- "Bijna 800 mensen kwamen om het leven" gaat over de hele stad. Officieel zijn het er 773, waarschijnlijk meer dan 800. Hoeveel het er bij
   het station waren, is niet gevonden.
 - Foto en model vallen niet overal precies samen. De voorgevel wijkt gemiddeld 0,4 procent van de breedte van de foto af, het
   meest bij de nok. Dat komt voor een deel door punt 30.

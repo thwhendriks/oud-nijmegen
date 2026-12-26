@@ -109,7 +109,7 @@
     .toneel.vol .wenk { bottom: calc(108px + max(10px, env(safe-area-inset-bottom, 0px))); }
   }
 
-  .toneel.vol { position: fixed; inset: 0; z-index: 10; height: 100vh; height: 100dvh; max-height: none; border: 0; }
+  .toneel.vol { position: fixed; inset: 0; z-index: 10; height: 100vh; height: 100dvh; min-height: 0; max-height: none; border: 0; }
   .toneel.vol .punten { padding-top: max(10px, env(safe-area-inset-top, 0px)); padding-left: max(10px, env(safe-area-inset-left, 0px)); }
   .toneel.vol .groot { top: max(10px, env(safe-area-inset-top, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); }
   .toneel.vol .paneel { left: max(10px, env(safe-area-inset-left, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
@@ -228,7 +228,8 @@
       const t = document.getElementById('toneel');
       t.classList.add('vol'); h.classList.add('vast');
       let gezien = null;
-      try { gezien = localStorage.getItem('station3-film') || localStorage.getItem('station3-vastgelopen'); } catch { /* geen opslag */ }
+      // '2' is de tweede versie van de film (speler.js schrijft het op): wie alleen de eerste zag, krijgt de nieuwe één keer helemaal
+      try { gezien = localStorage.getItem('station3-film') === '2' || localStorage.getItem('station3-vastgelopen'); } catch { /* geen opslag */ }
       const kort = wil === 'kort' || (wil !== 'nu' && (gezien || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData));
       h.dataset.film = wil === 'uit' ? 'uit' : kort ? 'kort' : 'heel';
       if (wil === 'uit') return;

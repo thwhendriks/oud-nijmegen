@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const SITE = process.env.THREE_SITE ? resolve(process.env.THREE_SITE) : join(dirname(fileURLToPath(import.meta.url)), '..', 'site');
 const PAKKET = 1.6e6;            // een pakket is ongeveer zo groot (bytes)
 const TITEL = 'Station Nijmegen: film tijdens het laden (proef)';
-const OVER = 'Een film van een halve minuut die speelt terwijl een 3D-model laadt: van station Nijmegen nu, in papieren fotocollages terug in de tijd, naar het oude station van 1894. '
+const OVER = 'Een korte film die speelt terwijl een 3D-model laadt: van station Nijmegen nu, in papieren fotocollages terug in de tijd, naar het oude station van 1894. '
   + 'De laatste foto gaat over in het model, en daarna loop je zelf rond over het plein en door de hal. Proefpagina, lichte versie voor de telefoon.';
 if (!process.argv[2]) throw new Error('geef een map op');
 const uit = resolve(process.argv[2]);
