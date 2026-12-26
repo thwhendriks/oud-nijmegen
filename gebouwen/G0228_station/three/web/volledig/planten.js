@@ -206,10 +206,10 @@ class Opdrachten {
     this.lijst = motor.buffer(maxLijst * 4, G.STORAGE); this.deel = motor.buffer(16, G.UNIFORM | G.COPY_DST);
     this.bytes = this.D.byteLength + this.S.byteLength + maxLijst * 4;
   }
-  begin() { this.n = 0; this.s = 0; this.plek = 0; this.delen = {}; }
+  begin() { this.n = 0; this.s = 0; this.plek = 0; this.weg = 0; this.delen = {}; }
   deelBegin(naam) { this.nu = this.delen[naam] = [this.plek, 0]; }
   voeg(a, b, eerste, tel, e, f, g, h) {
-    if (this.n >= this.maxOpdracht || this.plek + tel > this.maxLijst) return;
+    if (this.n >= this.maxOpdracht || this.plek + tel > this.maxLijst) { this.weg += tel; return; }      // hoort nooit voor te komen; stand() telt het
     const { D, S } = this, o = this.n * 8;
     D[o] = a; D[o + 1] = b; D[o + 2] = eerste; D[o + 3] = tel; D[o + 4] = e; D[o + 5] = f; D[o + 6] = g; D[o + 7] = h;
     for (let k = 0; k < tel; k += STUK) { const p = this.s++ * 4, n = Math.min(STUK, tel - k); S[p] = (this.n << 14) | k; S[p + 1] = this.plek; S[p + 2] = n; this.plek += n; }

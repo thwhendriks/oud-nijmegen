@@ -173,11 +173,12 @@ export class Model {
 /** Haalt pagina's op naar behoefte, met een vast aantal plekken op de videokaart. */
 export class Stroom {
   /** alles: er is plek voor het hele model, dus de rest mag alvast mee als het rustig is. voorraad: bytes voor ingepakte pagina's. */
-  constructor({ model, plekken, haal, werkers, zet, tegelijk = 6, alles = false, voorraad = 0 }) {
-    Object.assign(this, { model, plekken, haal, werkers, zet, tegelijk, alles, voorraad });
+  constructor({ model, plekken, haal, werkers, zet, tegelijk = 6, alles = false, voorraad = 0, bijKapot }) {
+    Object.assign(this, { model, plekken, haal, werkers, zet, tegelijk, alles, voorraad, bijKapot });
     const n = model.paginas.length;
     this.plek = new Int32Array(n).fill(-1);
     this.bezig = new Uint8Array(n);
+    this.mis = new Uint8Array(n); this.later = new Float64Array(n);      // zo vaak was hij niet uit te pakken, en tot dan vraagt hij hem niet weer
     this.vrij = Array.from({ length: plekken }, (_, i) => plekken - 1 - i);
     this.binnen = [];               // uitgepakt, wacht op zijn beurt om naar de videokaart te gaan
     this.drempel = 0; this.tekort = 0;
@@ -225,7 +226,10 @@ export class Stroom {
 
   async pakUit(i, stuk) {
     const { paginas, nd } = this.model, q = paginas[i];
-    const r = await this.werkers.doe({ taak: 'pagina', data: stuk, tel: q.slice(6, 9), lengte: q.slice(9, 12), nd: nd.slice(q[3], q[3] + q[4]) }, this.voorraad ? [] : [stuk]);
+    const r = await this.werkers.doe({ taak: 'pagina', data: stuk, tel: q.slice(6, 9), lengte: q.slice(9, 12), nd: nd.slice(q[3], q[3] + q[4]) }, this.voorraad ? [] : [stuk]).catch((e) => {
+      this.uitKast(i); this.later[i] = performance.now() + 30000 * 4 ** Math.min(4, this.mis[i]++); this.bijKapot?.();
+      throw e;
+    });
     this.binnen.push([i, r.uit]);
   }
 
@@ -271,8 +275,8 @@ export class Stroom {
     const { model } = this, { belang, paginas } = model;
     let { tegelijk } = this;
     this.tekort = 0; this.grof = 0; this.drempel = drempel;
-    const wil = [];
-    for (let p = this.vast; p < paginas.length; p++) if (belang[p] > drempel && this.plek[p] < 0) { this.tekort++; if (belang[p] > GROF) this.grof++; if (!this.bezig[p]) wil.push(p); }
+    const wil = [], nu = performance.now();
+    for (let p = this.vast; p < paginas.length; p++) if (belang[p] > drempel && this.plek[p] < 0 && this.later[p] <= nu) { this.tekort++; if (belang[p] > GROF) this.grof++; if (!this.bezig[p]) wil.push(p); }
     wil.sort((a, b) => belang[b] - belang[a]);
     // Is alles bezet, dan moet de zoveelste op dit lijstje het winnen van de zoveelste die weg kan. Anders komt hij voor niets.
     const over = this.vrij.length - this.komt;
@@ -291,13 +295,13 @@ export class Stroom {
       const s = this.uitKast(p);
       if (!s) continue;
       uit++; this.begin(p); this.bewaar(p, s);
-      this.pakUit(p, s).catch((e) => { console.warn('pagina:', e.message || e); this.uitKast(p); this.klaar(p); });
+      this.pakUit(p, s).catch((e) => { console.warn('pagina:', e.message || e); this.klaar(p); });
     }
     if (uit) for (let k = wil.length - 1; k >= 0; k--) if (this.bezig[wil[k]] || this.kast.has(wil[k])) wil.splice(k, 1);
     const extra = !wil.length;
     if (extra && this.alles && rustig) {
       tegelijk = 4;
-      if (this.onderweg < tegelijk && this.vrij.length > this.binnen.length + 24) for (let p = this.vast; p < paginas.length; p++) if (this.plek[p] < 0 && !this.bezig[p]) wil.push(p);
+      if (this.onderweg < tegelijk && this.vrij.length > this.binnen.length + 24) for (let p = this.vast; p < paginas.length; p++) if (this.plek[p] < 0 && !this.bezig[p] && this.later[p] <= nu) wil.push(p);
     }
     if (this.onderweg >= tegelijk || this.bytes > this.ruimte || !wil.length) return;
     const rest = new Set(wil);
@@ -306,7 +310,7 @@ export class Stroom {
       if (!rest.delete(p)) continue;
       // buren die ook nodig zijn gaan mee, in een verzoek van hoogstens acht pagina's achter elkaar; is er plek voor het hele
       // model, dan gaat ook mee wat daar tussen ligt: minder verzoeken, en het komt later toch
-      const kan = (q) => q >= this.vast && q < paginas.length && paginas[q][0] === paginas[p][0] && this.plek[q] < 0 && !this.bezig[q];
+      const kan = (q) => q >= this.vast && q < paginas.length && paginas[q][0] === paginas[p][0] && this.plek[q] < 0 && !this.bezig[q] && this.later[q] <= nu;
       const reik = (q, d) => { for (let k = 1; k <= (this.alles ? 3 : 1); k++) { if (!kan(q + k * d)) return 0; if (rest.has(q + k * d)) return k; } return 0; };
       let a = p, b = p;
       for (let k; b - a < 7 && (k = reik(b, 1)); ) { b += k; rest.delete(b); }
