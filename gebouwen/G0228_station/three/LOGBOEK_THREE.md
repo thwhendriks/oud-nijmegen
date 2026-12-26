@@ -1622,6 +1622,9 @@ geen verschil.
   poging kreeg de 503 bovendien terug uit de voorraad van de browser. En was het een script geweest, dan was de pagina op "Laden" blijven staan. Nu wacht alleen
   dat ene bestand, en laadt de pagina zichzelf zo nodig één keer opnieuw. Een nagebootste 503 kost nog ruim een seconde.
 - **Blauwe ramen bij grijs weer.** Glas bleef de blauwe lucht spiegelen als het bewolkt was, het duidelijkst in de topgevel. Steen, dak en hout deden dat al goed.
+- **Vensters als melkglas.** De vensters van de hal lichtten in de overgang op. De fout kwam uit de ronde van #232: de kijker telde lood en ruitjes verkeerd bij elkaar
+  op, en daardoor kaatste het glas in lood ruim zeven keer te veel licht terug. Nu is alleen het lood dof. Het verschil met het metselwerk ernaast ging van 72
+  naar 27 van de 255 grijstinten; op GN8177 is het 14. Van binnen verandert er niets.
 - **Een klein verschil dat ik eerst over het hoofd zag.** Op een klein beeld leek de foto goed te liggen. Pas op 1600 beeldpunten breed was te zien dat de nok een
   procent te laag zat.
 
@@ -1629,7 +1632,6 @@ geen verschil.
 
 - **Niet op een echte telefoon gemeten.** Dat kan alleen Tim.
 - **100 GB verkeer per maand** is waar GitHub Pages voor bedoeld is: ongeveer 300 eerste bezoeken. Voor meer bezoekers is de andere hosting nodig.
-- **De vensters met glas in lood** zijn in grijs lichter dan op de foto. In de overgang zie je ze oplichten.
 - **De film krijgt een derde versie** (#236). Die komt erin met opnieuw inpakken en plaatsen; de data van het model verandert dan niet.
 
 ### Online zetten

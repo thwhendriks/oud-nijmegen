@@ -452,10 +452,11 @@ export function glas({ uv }, kwaliteit) {
   let dn = max(abs(dpdx(Nr)), abs(dpdy(Nr)));
   ${uv ? 'let tx = dpdx(v.uv) * b.scherm.z; let ty = dpdy(v.uv) * b.scherm.z;' : ''}
   let N = select(-Nr, Nr, voor);
-  var heel = 1.0;
+  var heel = 1.0; var lood = 0.0;
   ${uv ? `// Lood houdt alles tegen en is dof grijs, elk ruitje laat een deel door. Het gemiddelde van een stuk glas laat door wat zijn delen
-  // samen doorlaten: dat klopt op elke afstand, ook als een loodstrip dunner is dan een beeldpunt.
-  if (g.schaal.w > 0.5) { heel = min(dot(textureSampleGrad(tKleur, herhaal, v.uv, tx, ty).rgb, vec3f(0.3333)) * 1.15, 1.0); }` : ''}
+  // samen doorlaten: dat klopt op elke afstand, ook als een loodstrip dunner is dan een beeldpunt. Een ruitje laat in de tegel gemiddeld 0,66 door,
+  // dus wat daaraan ontbreekt is lood. Alleen dat is dof: getint glas licht zelf niet op, en van buiten is het overdag donker (RAN GN8177).
+  if (g.schaal.w > 0.5) { let r = dot(textureSampleGrad(tKleur, herhaal, v.uv, tx, ty).rgb, vec3f(0.3333)); heel = min(r * 1.15, 1.0); lood = clamp(1.0 - r / 0.66, 0.0, 1.0); }` : ''}
   let ruw = min(max(g.kleur.w, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
   let waar = omgeving(v.plek, N, V, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0)));
   var spiegel = vec3f(0.0);
@@ -463,11 +464,11 @@ export function glas({ uv }, kwaliteit) {
   if (waar != HAL) { spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85); }      // bij grijs weer is er geen blauwe lucht te spiegelen
   // de zon telt op melkglas, en waar een ruit hem weerspiegelt
   var zonlicht = 0.0;
-  if (b.zon.w > 0.0 && dot(N, b.zon.xyz) > 0.0 && (g.gloed.w > 0.2 || heel < 0.9 || dot(reflect(-V, N), b.zon.xyz) > 0.93)) { zonlicht = zonZicht(v.plek, N, v.pos.xy, 1.0); }
+  if (b.zon.w > 0.0 && dot(N, b.zon.xyz) > 0.0 && (g.gloed.w > 0.2 || lood > 0.1 || dot(reflect(-V, N), b.zon.xyz) > 0.93)) { zonlicht = zonZicht(v.plek, N, v.pos.xy, 1.0); }
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
-  let l = beschijn(Stof(mix(vec3f(0.15), g.kleur.rgb, heel), ruw, 0.0, 0.04, 1.0), N, V, rond(N, 5.0, waar) * 3.14159265, spiegel * select(b.rest.x, 1.0, waar == HAL), zonlicht, dfg);
+  let l = beschijn(Stof(mix(g.kleur.rgb * g.gloed.w, vec3f(0.15), lood), ruw, 0.0, 0.04, 1.0), N, V, rond(N, 5.0, waar) * 3.14159265, spiegel * select(b.rest.x, 1.0, waar == HAL), zonlicht, dfg);
   let F = 0.04 * dfg.x + dfg.y; let tweemaal = 2.0 / (1.0 + F);
-  var uitGlas = l.diffuus * mix(1.0, g.gloed.w, heel);
+  var uitGlas = l.diffuus;
   if (g.extra.z > 0.0) {
     // Matglas in de strook langs een kap: het licht op door wat er aan de andere kant op valt. Van onder de kap gezien is dat de lucht en de zon
     // (deel van het licht op een vrij liggend vlak: gemeten met het lichtprogramma), van buiten gezien het donker onder de kap.
