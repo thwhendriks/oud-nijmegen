@@ -1,0 +1,147 @@
+<!doctype html>
+<html data-film data-versie="my47xmz4" lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Station Nijmegen, volledig model (proef)</title>
+<meta name="description" content="Proef: het volledige model van het station van Nijmegen (1894) in de browser, in delen geladen en getekend met WebGPU.">
+<meta name="theme-color" content="#a9b0b5">
+<script>
+  // op de website (data-film, van delen_site.mjs) staat de gewone kijker hiernaast, voor wie dit model niet aankan: zie ook naarGewoon in pagina.js
+  if ('film' in document.documentElement.dataset && !navigator.gpu) location.replace('../proef/?gewoon');
+</script>
+<style>
+  :root { --blad: #d6d5d0; --blad-licht: #e3e2de; --inkt: #2c3338; --grijs: #5b6166; --lijn: #868b8e; --a: #3f8f43; --b: #c99512; --c: #b93b2b; --o: #83837f;
+    --schrift: "Gill Sans", "Gill Sans Nova", "Gill Sans MT", "Segoe UI", Candara, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-blad: cubic-bezier(.32, .72, 0, 1); --rand: max(18px, env(safe-area-inset-left, 0px)); --rand-r: max(18px, env(safe-area-inset-right, 0px));
+    --l: max(10px, env(safe-area-inset-left, 0px)); --r: max(10px, env(safe-area-inset-right, 0px)); --t: max(10px, env(safe-area-inset-top, 0px)); --bo: max(10px, env(safe-area-inset-bottom, 0px)); }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--blad); color: var(--inkt); font: 400 16px/1.45 var(--schrift); font-variant-numeric: tabular-nums; }
+  button, select, summary, input { font: inherit; color: inherit; }
+  button { margin: 0; border-radius: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  :focus-visible { outline: 2px solid var(--inkt); outline-offset: 2px; }
+  .toneel { position: fixed; inset: 0; background: linear-gradient(#a9b0b5, #c9cccb 60%, #b9b6ae); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity 400ms ease; outline: none; }
+  .klaar canvas { opacity: 1; }
+  .laden { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(80vw, 420px); display: grid; justify-items: center; gap: 12px; font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; text-align: center; transition: opacity 300ms ease; }
+  .laden .balk { width: 180px; height: 2px; background: rgba(44, 51, 56, .2); }
+  .laden .balk i { display: block; height: 100%; width: 0; background: var(--inkt); transition: width 200ms ease; }
+  .klaar .laden { opacity: 0; pointer-events: none; }
+  .laden .anders { display: none; letter-spacing: 0; text-transform: none; font-size: .95rem; }
+  .mis .laden .balk { display: none; } .mis.geen .laden .webgpu, .mis:not(.geen) .laden .later { display: block; }
+  .punten { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 6px; padding: var(--t) var(--r) 10px var(--l); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .punten::-webkit-scrollbar { display: none; }
+  .punt { position: relative; flex: none; min-height: 38px; padding: 0 12px; border: 1px solid transparent; background: rgba(214, 213, 208, .9); font-size: .7rem; letter-spacing: .13em; text-transform: uppercase; transition: transform 140ms ease; }
+  .punt::before { content: ""; position: absolute; inset: -4px 0; }
+  .punt:active { transform: scale(.97); }
+  .punt[aria-pressed="true"] { border-color: var(--inkt); }
+  .punt .binnen { display: inline-block; width: 5px; height: 5px; margin: 0 0 1px 6px; border-radius: 50%; background: var(--inkt); opacity: .5; vertical-align: middle; }
+  .rond { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: #f3f2ee; background: rgba(24, 28, 31, .52); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 1px 3px rgba(0, 0, 0, .18); transition: transform 140ms var(--ease-out); }
+  .rond:active { transform: scale(.92); }
+  .rond svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .groot { position: absolute; top: calc(var(--t) - 3px); right: var(--r); }
+  html[data-film] .punten { right: calc(var(--r) + 50px); padding-right: 24px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+  .onder { position: absolute; left: var(--l); right: var(--r); bottom: var(--bo); max-width: 480px; display: grid; gap: 8px; pointer-events: none; opacity: 0; transition: opacity 300ms ease; }
+  .klaar .onder, .klaar .punten { opacity: 1; } .punten { opacity: 0; transition: opacity 300ms ease; }
+  .onder > * { pointer-events: auto; }
+  .knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
+  .knop, .weer { min-height: 44px; padding: 0 14px; border: 1px solid var(--inkt); background: rgba(214, 213, 208, .94); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; }
+  .knop[aria-pressed="true"] { background: var(--inkt); color: var(--blad); }
+  .weer { display: flex; align-items: center; gap: 10px; }
+  .weer input { appearance: none; -webkit-appearance: none; width: 92px; height: 42px; margin: 0; background: linear-gradient(var(--inkt), var(--inkt)) center / 100% 1px no-repeat; touch-action: none; }
+  .weer input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
+  .weer input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
+  details { background: rgba(214, 213, 208, .95); border: 1px solid var(--lijn); font-size: .86rem; }
+  summary { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 40px; padding: 0 12px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "meer"; color: var(--grijs); font-size: .7rem; letter-spacing: .13em; text-transform: uppercase; }
+  details[open] summary::after { content: "minder"; }
+  .meer { max-height: 52vh; overflow-y: auto; padding: 0 12px 12px; overscroll-behavior: contain; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0 0 10px; } dt { color: var(--grijs); } dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+  .keuzes { display: grid; gap: 6px; border-top: 1px solid var(--lijn); padding-top: 10px; }
+  .keuzes label { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 34px; }
+  .keuzes select { border: 1px solid var(--lijn); border-radius: 0; background: var(--blad-licht); padding: 5px 8px; font-size: 16px; }
+  .keuzes input { width: 20px; height: 20px; accent-color: var(--inkt); }
+  .rit { display: flex; align-items: center; gap: 12px; } .rit .knop { flex: none; } .rit .knop:disabled { opacity: .5; }
+  .bron { margin: 10px 0 0; font-size: .8rem; color: var(--grijs); } .bron a, .film-blad a { color: inherit; }
+  .maat { position: relative; margin: 0 0 12px; padding-bottom: 7px; font-size: 1.3rem; line-height: 1.2; font-weight: 300; } .maat::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--lijn); }
+  .klein { font-size: .86rem; color: var(--grijs); }
+  .legenda { display: none; list-style: none; margin: 0; padding: 9px 12px; background: rgba(214, 213, 208, .96); border: 1px solid var(--lijn); font-size: .84rem; }
+  .legenda[data-open] { display: block; } .legenda li { display: flex; gap: 8px; align-items: baseline; } .vlak { flex: none; width: 11px; height: 11px; transform: translateY(1px); }
+  .doel { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 2px solid rgba(255, 255, 255, .95); border-radius: 50%; box-shadow: 0 0 0 1px rgba(44, 51, 56, .6); pointer-events: none; opacity: 0; transition: opacity 240ms ease; }
+  .doel[data-aan] { opacity: .9; transition-duration: 0ms; }
+  .wenk { position: absolute; left: 50%; top: calc(var(--t) + 54px); transform: translateX(-50%); margin: 0; color: #fff; font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; transition: opacity 400ms ease; }
+  .kaal > :not(canvas) { display: none !important; }
+  .wenk[hidden] { display: block; opacity: 0; } .toneel:not(.klaar) .wenk { opacity: 0; }
+</style>
+<link rel="stylesheet" href="film/speler.css?v=my47xmz4">
+</head>
+<body>
+<main class="toneel" id="toneel">
+  <script>
+    // Hoort er een film bij deze versie (data-film, van pak.mjs), dan is de pagina alleen de kijker, over het hele scherm: de film
+    // staat er vóór het eerste beeld en gaat over in het model. Wie hem al zag, minder beweging wil of data spaart, krijgt alleen
+    // het slot: de foto die overgaat in het model. Zie film/speler.js. Achter het adres: ?film=nu, ?film=kort of ?film=uit
+    (() => {
+      const h = document.documentElement, wil = new URLSearchParams(location.search).get('film');
+      if (!('film' in h.dataset)) return;
+      const t = document.getElementById('toneel');
+      t.classList.add('vol'); h.classList.add('vast');
+      let gezien = null;
+      // '2' is de tweede versie van de film (speler.js schrijft het op): wie alleen de eerste zag, krijgt de nieuwe één keer helemaal
+      try { gezien = localStorage.getItem('station3-film') === '2' || localStorage.getItem('volledig-spoor'); } catch { /* geen opslag */ }
+      const kort = wil === 'kort' || (wil !== 'nu' && (gezien || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData));
+      h.dataset.film = wil === 'uit' ? 'uit' : kort ? 'kort' : 'heel';
+      if (wil === 'uit') return;
+      t.classList.add('film-aan');
+      if (kort) return;
+      // de video hier al laten beginnen: vóór de code van de kijker, die hem anders op een trage verbinding seconden ophoudt
+      const v = document.createElement('video'), m = innerWidth < innerHeight ? 'staand' : 'liggend', q = h.dataset.versie ? `?v=${h.dataset.versie}` : '';
+      v.className = 'film-video'; v.muted = v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.poster = `film/begin_${m}.webp${q}`; v.src = `film/${m}.mp4${q}`; v.dataset.maat = m;
+      t.append(v);
+      v.play().catch(() => {});
+    })();
+  </script>
+  <canvas id="beeld" tabindex="0" aria-label="Driedimensionaal beeld van het station. Pijltjes of WASD om te lopen."></canvas>
+  <div class="laden" role="status"><span id="ladentekst">Laden</span><span class="balk"><i id="ladenbalk"></i></span><span class="anders webgpu">Deze proef heeft WebGPU nodig: Safari op iOS 26 of nieuwer, of een recente Chrome of Edge. <a href="../proef/?gewoon">De gewone kijker</a> werkt overal.</span><span class="anders later">Laad de pagina opnieuw. Lukt het dan nog niet, bekijk dan <a href="../proef/?gewoon">de gewone kijker</a>.</span></div>
+  <div class="doel" id="doel" aria-hidden="true"></div>
+  <p class="wenk" id="wenk">Sleep om te kijken, tik om te lopen</p>
+  <nav class="punten" id="punten" aria-label="Standpunten"></nav>
+  <button class="rond groot" id="filminfo" type="button" aria-label="Over de film en de foto's"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7M12 6.6v.01"/></svg></button>
+  <div class="onder paneel">
+    <ul class="legenda" id="legenda"><li><span class="vlak" style="background:var(--a)"></span>Tekening of meerdere foto's</li><li><span class="vlak" style="background:var(--b)"></span>Deels afgeleid</li><li><span class="vlak" style="background:var(--c)"></span>Aanname</li><li><span class="vlak" style="background:var(--o)"></span>Omgeving, schematisch</li></ul>
+    <div class="knoppen"><button class="knop" id="betr" type="button" aria-pressed="false">Betrouwbaarheid</button><label class="weer">Bewolkt<input id="weer" type="range" min="0" max="100" value="0" aria-label="Weer, van zonnig naar bewolkt"></label></div>
+    <details id="meer"><summary><span id="m-kort">meten…</span></summary>
+      <div class="meer">
+        <dl><dt>Beelden</dt><dd id="m-fps"></dd><dt>Videokaart per beeld</dt><dd id="m-gpu"></dd><dt>Beeldpunten</dt><dd id="m-maat"></dd><dt>Driehoeken</dt><dd id="m-drie"></dd><dt>Model binnen</dt><dd id="m-delen"></dd><dt>Geheugen</dt><dd id="m-geheugen"></dd><dt>Opgehaald</dt><dd id="m-mb"></dd><dt>Laden</dt><dd id="m-tijd"></dd><dt>Apparaat</dt><dd id="m-kaart"></dd></dl>
+        <div class="keuzes">
+          <div class="rit"><button class="knop" id="rondje" type="button">Rondje meten</button><span id="m-rondje">Vliegt in een halve minuut langs plein, hal en perron.</span></div>
+          <label>Scherpte<select id="scherpte"><option value="0">regelt zichzelf</option><option value="0.5">50%</option><option value="0.67">67%</option><option value="0.8">80%</option><option value="1">100%</option></select></label>
+          <label>Detail van het model<select id="fijnheid"><option value="0">zo fijn als je kunt zien</option><option value="0.4">nog fijner</option><option value="2">grover</option><option value="5">veel grover</option></select></label>
+          <label>Geheugen (laadt opnieuw)<select id="geheugen"><option value="ruim">ruim: het volledige model</option><option value="zuinig">zuinig</option></select></label>
+          <label>Beeld opbouwen over meerdere beelden<input id="stapelen" type="checkbox" checked></label>
+        </div>
+        <p class="bron">Loopt dit niet goed op jouw apparaat? <a href="../proef/?gewoon">De gewone kijker</a> is lichter.</p>
+        <p class="bron">Bomen en struiken naar modellen van <a href="https://vinish.dev/free-3d-models/">vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.nl">CC BY 4.0</a>: “Elm Tree”, “Lime Tree”, “Plane Tree”, “Ash Tree”, “Lombardy Poplar”, “Juniper”, “Yew Tree”, “Berry Bush” en “Tall Privet Hedge”. Aangepast voor dit model: stam en takken op maat gebracht en vervormd, vlakke bladkaarten vervangen door losse bladeren, kleuren gedempt, en alles vereenvoudigd voor de browser.</p>
+      </div>
+    </details>
+  </div>
+</main>
+<dialog class="film-blad" id="filmblad" aria-labelledby="filmkop">
+  <button class="rond" type="button" autofocus aria-label="Sluiten"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+  <h2 class="maat" id="filmkop">De film</h2>
+  <p><button class="knop" type="button">Bekijk de film</button></p>
+  <h2 class="maat">Van wie de foto's zijn</h2>
+  <ul class="film-bronnen"></ul>
+  <p class="klein">De luchten zijn weggeknipt en de foto's zijn op dezelfde plek gelegd. Verder is er niets aan veranderd, behalve waar het erbij staat.</p>
+  <h2 class="maat">Het model</h2>
+  <p class="klein">Bron en werkwijze: <a href="https://github.com/thwhendriks/oud-nijmegen">github.com/thwhendriks/oud-nijmegen</a>.</p>
+</dialog>
+<script type="module" src="film/speler.js?v=my47xmz4"></script>
+<script type="module" src="pagina.js?v=my47xmz4"></script>
+</body>
+</html>
