@@ -174,7 +174,8 @@ Stand van 26 december 2026. De dossiers in `gebouwen/G0228_station/boom/` geven 
 bouwtekeningen in de hoogte zijn uitgerekt. De goot van de middenbouw ligt nu op 12,65 m; de metingen lopen van 12,4 tot
 12,9 m. Het hoofdgebouw is een halve meter minder diep (beslispunt 0.1.9).
 Rest: de online versie heeft nog de oude hoogte. De nok van 18,3 m komt van foto's; met de helling van de tekening zou hij
-op 17,8 m liggen. Of de hal nog 0 tot 2 procent te laag is, is niet beslist: de foto's spreken elkaar tegen.
+op 17,8 m liggen. Of de hal nog 0 tot 2 procent te laag is, is niet beslist: de foto's spreken elkaar tegen. De muur
+tussen de hal en het perron is in het model 0,41 m dik, op de tekening 0,54 m.
 
 **31. De lengte van het hoofdgebouw is niet zeker.** Het model is 112,9 m. De tekeningen wijzen op 113,9 m, een krant
 uit 1894 noemt 113 m en een kaart uit 1946 geeft 111,7 m. De lengte blijft voorlopig 112,9 m. Daardoor staan de spanten
