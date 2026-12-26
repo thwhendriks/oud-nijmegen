@@ -525,15 +525,25 @@ const RONDOM_UV = /* wgsl */`
 fn rondomUv(d: vec3f) -> vec2f { return vec2f(atan2(d.x, -d.z) * 0.15915494 + 0.5, 0.5 - asin(clamp(d.y, -1.0, 1.0)) * 0.31830989); }
 `;
 
+// Het model houdt ergens op, en van boven kijk je daar overheen. Onder de horizon ligt daar het land in de ochtendnevel: hoe verder weg, hoe meer het
+// de kleur krijgt van de lucht vlak boven de horizon. hoogte: de sinus van de hoek waar die kleur vandaan komt (4,5 graad). land: velden en stad,
+// naast een nevel van 1. zicht: over zoveel meter blijft een derde van het land over.
+export const VERTE = { hoogte: 0.078, land: [0.62, 0.6, 0.52], zicht: 900 };
 export const LUCHT = BEELD + VLAK + RONDOM_UV + /* wgsl */`
 @group(1) @binding(0) var hemel: texture_2d<f32>;
 @group(1) @binding(1) var lin: sampler;
 @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = b.richting * vec4f(p.x / b.scherm.x * 2.0 - 1.0, 1.0 - p.y / b.scherm.y * 2.0, 0.0, 1.0);
   let d = normalize(q.xyz);
-  // het beeld bevat alleen de hemel en een randje onder de horizon; de onderste rij loopt door
-  let maat = vec2f(textureDimensions(hemel));
-  let lucht = textureSampleLevel(hemel, lin, rondomUv(d) * vec2f(1.0, 0.5 * maat.x / maat.y), 0.0).rgb;
+  // het beeld bevat alleen de hemel en een randje onder de horizon; in de onderste rij staat de nevel (zetLucht in motor.js)
+  let maat = vec2f(textureDimensions(hemel)); let uv = rondomUv(d);
+  var lucht = textureSampleLevel(hemel, lin, uv * vec2f(1.0, 0.5 * maat.x / maat.y), 0.0).rgb;
+  if (d.y < ${VERTE.hoogte}) {
+    let nevel = textureSampleLevel(hemel, lin, vec2f(uv.x, 1.0), 0.0).rgb;
+    let ver = max(b.oog.y, 2.0) / max(-d.y, 1e-5);       // zoveel meter verderop raakt deze blik de grond
+    let land = nevel * mix(vec3f(1.0), vec3f(${VERTE.land.join(', ')}), exp(-ver / ${VERTE.zicht.toFixed(1)}));
+    lucht = select(land, mix(nevel, lucht, smoothstep(0.0, ${VERTE.hoogte}, d.y)), d.y > 0.0);
+  }
   // Bewolkt: de verdeling van een geheel bewolkte hemel (CIE), met een zwakke tekening uit de wolken van het hemelbeeld.
   let tekening = clamp(pow(max(dot(lucht, vec3f(0.2126, 0.7152, 0.0722)) / b.lucht.w, 1e-4), 0.25), 0.75, 1.2);
   let grijs = vec3f(0.97, 1.0, 1.05) * b.lucht.z * (1.0 + 2.0 * max(d.y, 0.0)) / 3.0 * tekening;

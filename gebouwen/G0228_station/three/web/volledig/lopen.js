@@ -125,7 +125,7 @@ export function standpunten(hal) {
     { naam: 'Perron', pos: [24, 26, 2.4], doel: [0, 10, 9], fov: 58 },
     { naam: 'Onder de kap', pos: [-50, 25.5, 2.2], doel: [-10, 19, 4.6], fov: 52 },
     { naam: 'Naar de tunnel', pos: [-46.5, 25.6, 2.8], doel: [-22, 26, -0.6], fov: 56 },
-    { naam: 'Van boven', pos: [-75, -105, 48], doel: [0, 4, 4], fov: 40 },
+    { naam: 'Van boven', pos: [-75, -105, 48], doel: [0, 4, 11], fov: 40 },
   ].map((s) => ({ ...s, oog: b2t(s.pos), ...kijkNaar(b2t(s.pos), b2t(s.doel)) }));
 }
 

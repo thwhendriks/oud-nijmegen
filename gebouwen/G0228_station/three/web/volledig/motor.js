@@ -221,6 +221,7 @@ export class Motor {
   }
   /** De lucht, als beeld uit leesLicht. Ongecomprimeerd: in het zachte verloop zie je de blokjes van elke compressie. */
   zetLucht({ breed, hoog, data }) {
+    nevel(data, breed, hoog, S.VERTE.hoogte);
     const { device } = this, t = device.createTexture({ size: [breed, hoog], format: 'rgb9e5ufloat', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     device.queue.writeTexture({ texture: t }, data, { bytesPerRow: breed * 4 }, [breed, hoog]);
     this.luchtBytes = breed * hoog * 4;
@@ -462,6 +463,22 @@ function naarHalf(x) {
   if (x < 6e-5) return 0;
   const e = Math.floor(Math.log2(x));
   return ((e + 15) << 10) | Math.min(1023, Math.round((x / 2 ** e - 1) * 1024));
+}
+
+/** De nevel aan de horizon: de kleur van de lucht vlak erboven, als gemiddelde met twee golven rondom, zodat er geen wolk meer in te zien is.
+ *  Komt in de onderste rij van het luchtbeeld. hoogte: de sinus van de hoek boven de horizon waar de kleur vandaan komt. */
+function nevel(data, breed, hoog, hoogte) {
+  const golven = (x) => { const a = (2 * Math.PI * x) / breed; return [1, Math.cos(a), Math.sin(a), Math.cos(2 * a), Math.sin(2 * a)]; };
+  const midden = Math.round(breed / 4 - (Math.asin(hoogte) / Math.PI) * (breed / 2)), rijen = 9, deel = [0, 1, 2].map(() => [0, 0, 0, 0, 0]);
+  for (let x = 0; x < breed; x++) for (let y = midden - 4, g = golven(x); y < midden - 4 + rijen; y++) {
+    const v = data[y * breed + x], f = 2 ** ((v >>> 27) - 24);
+    for (let k = 0; k < 3; k++) for (let j = 0; j < 5; j++) deel[k][j] += (((v >>> (9 * k)) & 511) * f * g[j] * (j ? 2 : 1)) / (breed * rijen);
+  }
+  for (let x = 0; x < breed; x++) {
+    const g = golven(x), kleur = deel.map((d) => Math.max(1e-3, d.reduce((som, w, j) => som + w * g[j], 0))), E = Math.floor(Math.log2(Math.max(...kleur))) + 16;
+    const [r, gr, b] = kleur.map((w) => Math.min(511, Math.round(w * 2 ** (24 - E))));
+    data[(hoog - 1) * breed + x] = (r | (gr << 9) | (b << 18) | (E << 27)) >>> 0;
+  }
 }
 
 /** De lucht en de rondom-beelden uit hdr.mjs: de logaritme van groen, met rood en blauw als verschil daarmee, en alles als verschil met het punt
