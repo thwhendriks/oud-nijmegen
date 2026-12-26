@@ -72,10 +72,10 @@ gebouw is veranderd zit er nog niet in. Het licht is vooraf berekend, dus opnieu
   controleren en sturen bij. Het eerste model was uit foto's afgeleid en bleek 13 procent te klein.
   Daarom is het op 20 december opnieuw opgezet volgens de tekeningen.
 - **Het werk is opgedeeld in een boom.** Elk onderdeel van het station heeft een dossier
-  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 82 zijn afgerond op 24 december.
+  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 84 zijn afgerond op 26 december.
 - **AI-agents bouwen en controleren, een mens beslist.** Claude en Codex werken elk aan één taak op een eigen
   branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
-  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 112 pull requests samengevoegd.
+  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 122 pull requests samengevoegd.
 - **Het model heeft geen maximum aan detail.** Alleen de versies voor het web worden lichter gemaakt.
 - **Uitvoer:** renders, een GLB-model, twee kijkers voor de browser, een proef met een derde, een film voor tijdens het
   laden, en een fotoreeks.

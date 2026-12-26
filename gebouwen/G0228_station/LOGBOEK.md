@@ -4334,12 +4334,19 @@ tegen de grond erachter. De drempels liggen nu een halve centimeter lager, de on
 onder de grond keek, en ook de laatste 42 cm tot de perronmuur waren open. Een opstand sluit de spleet, en de grond loopt nu door tot onder de muur
 (`midden_y_m`).
 
+**Ruit voor het hout.** In de hal liep aan de kant van het perron de ruit van de gevel vóór het kozijn en de stenen raamplaat langs, bij alle zeven deuren
+en beide vensters. Op 959-3210 ligt het glas daar 0,26 m achter het wandvlak, in het model 0,10 m: de muur is in het model 0,12 m te dun (zie de open vraag in
+B1.1). Met de sprong van het blad (0,135 m) staan plaat en kozijn dan achter de ruit. `nisdiepte` maakt de sprong kleiner waar dat nodig is, aan het perron
+0,057 m. De andere wanden houden de maat van het blad.
+
 **Getoetst.**
 
 - De gewone bouw op detail 1, en met `--interieur --render geen`, loopt zonder fouten.
 - Kijklijnen door 80 ramen van de vleugels en de hoekgebouwen, vanaf ooghoogte op 7 m, in het volledige model: van 72.100 lijnen door het glas komt er geen
   enkele aan de andere kant weer uit. 52 gaan schuin door een hoekkamer met ramen aan twee kanten, en dat hoort zo.
 - Twee kleine ramen aan het plein (x −46,3 en 29,7 m, boven in de kap) kijken in de kale kapruimte. De dakkapellen zien bij 2% van de lijnen hun eigen dak.
+- Kijklijnen vanuit de hal door de negen lage openingen aan het perron, op de gebouwde scène: hout en steen staan nu overal vóór de ruit van de gevel. Eerst
+  lag er 15 m² vlak achter.
 - De kamers gaan mee met de nieuwe hoofdmaten (#195): `schaal.toml`, `[kamers]`, omgezet in `schaal.kamers`. Daarmee geeft dezelfde toets hetzelfde beeld.
 
 **Nog te doen.** De gewone kijker laat hout en baksteen pas zien na een nieuwe bak. De kamers staan daar uit.

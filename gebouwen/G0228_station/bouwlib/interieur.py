@@ -186,6 +186,7 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None, nissen=None
         gaten.append((links, rechts, rand, d))
     if nissen:
         gaten = interieur_inrichting.openingen(gaten, vloer, "klok" in nissen)
+        nissen.update(interieur_inrichting.nisdiepte(nissen, gaten, vloer))         # ook voor wandwerk(), dat dezelfde maten krijgt
         return interieur_inrichting.nissen(B, st, lengte, vloer, dek, gaten, nissen, grenzen)
 
     def vlak(u, v, laag, hoog):

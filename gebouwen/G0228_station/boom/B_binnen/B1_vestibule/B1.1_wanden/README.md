@@ -170,6 +170,12 @@ in plaats van vanaf het wandvlak.
 
 ## Open vragen
 
+- **De perronwand is in het model 0,12 m te dun.** 959-3210 tekent hem 0,54 m dik, van het wandvlak in de hal tot de muur aan het perron, met de lisenen
+  er nog 0,12 m vóór (twee deuren, 354 px/m op de vergroting: 0,537 en 0,554 m; met de rek van het blad 0,53 m). In het model is dat 0,41 m, omdat de
+  0,53 m bij de hoofdmaten (0.1.9) vanaf de lisenen is geteld. De gevel zelf klopt: het blad van een deur ligt 0,26 m achter de muur, getekend 0,25 m.
+  Wat ontbreekt gaat dus van de nis in de hal af: het deurblad ligt daar 0,10 m achter het wandvlak in plaats van 0,23 m. De sprong van de
+  nis is daarom 0,057 m in plaats van 0,135, zodat plaat en kozijn vóór de ruit staan (`nisdiepte`). Helemaal goed komt het pas als de hal 0,12 m ondieper
+  wordt of de perrongevel opschuift. Dat raakt alle hoofdmaten en is hier niet gedaan.
 - Het Algemeen Handelsblad van 8-8-1894 schrijft, direct na de loketten in de hal: "het beneden gedeelte
   der wanden is met geschilderde tegels bekleed", met een gekroonde W, het zinnebeeld van de stoomdienst en
   een oranjeappel; de tegels kwamen uit Makkum (zie 0.2.8). Waar dat tegelwerk zat en hoe hoog het liep, is
