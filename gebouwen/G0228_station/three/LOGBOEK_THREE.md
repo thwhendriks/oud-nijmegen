@@ -1636,7 +1636,7 @@ geen verschil.
   | Hoge vensters | +18 | +83 | +22 |
 
   Dezelfde binnenruiten zitten in de deuren van de wachtkamer derde klasse. Van het perron af waren die half wit; nu zie je de gordijnen erachter. Van binnen blijven ze licht,
-  zoals op F33162: in het model staan de binnendeuren niet recht achter de buitendeuren, dus door helder glas keek je tegen baksteen aan. In de gewone kijker was de rozet
+  zoals op F33162: in het model staan de binnendeuren niet recht achter de buitendeuren (zie 0.1.9), dus door helder glas keek je tegen baksteen aan. In de gewone kijker was de rozet
   in de zon ook wit; dat is met één regel in `kijker.js` hersteld.
 - **Groenblauwe muren bij bewolkt weer.** In de wachtkamer derde klasse en naast de vensters van de hal werden witte muren groenblauw. Het licht is opgeslagen als één kleur,
   met het aandeel weerkaatst zonlicht erbij, en de kleur van dat zonlicht is een gemiddelde per onderdeel. Waar bijna al het licht van de zon komt, bleef na aftrek vooral de
