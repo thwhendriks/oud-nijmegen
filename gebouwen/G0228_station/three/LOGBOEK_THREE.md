@@ -2009,6 +2009,7 @@ model (`web/volledig/`). De review-agent las het issue vooraf en gaf vijf aanpas
 
 ### Nog open
 
-- **Nog niet in de echte kijker bekeken.** Alles hierboven is nagespeeld zonder videokaart. Het beeld, de uitleg en de beelden per seconde volgen nog.
+- **De beelden per seconde bij rennen zijn nog niet gemeten.** Dat moet met het venster op de voorgrond. De review-agent bekeek deze versie wel in de echte kijker
+  (1280 x 800): lopen 3,2 m/s, rennen 6,4 m/s, sprong 0,80 m, bukken, de uitleg en een cijfer werken, zonder meldingen. De videokaart had 7 tot 12 ms per beeld nodig.
 - **Plafonds** zitten niet in de botsingen.
 - **Rondkijken met een vastgezette muis,** zoals in veel games, is niet gedaan. Dat verandert het slepen en tikken, en is een eigen keuze.
