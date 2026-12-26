@@ -12,6 +12,7 @@ import { lucht, rondom } from './hdr.mjs';
 import { doorzichtig, Muren } from './openingen.mjs';
 import { leesZone } from './vorm_lezen.mjs';
 
+const DIEP = -1;             // m: terrein dat lager ligt hoort bij de helling naast het station
 export const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
 
 export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) {
@@ -79,7 +80,7 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   }
 
   // de vlakken met een lichtkaart: vloeren om op te staan en muren om tegen te stoten, in stappen van 1/128 m
-  const vloer = [], muur = [], S = 128, dicht = {}, grond = [];
+  const vloer = [], muur = [], kuil = [], S = 128, dicht = {}, grond = [];
   for (const g of vorm.groepen) {
     const info = manifest.groepen[g.naam];
     if (info.soort !== 'lm') continue;
@@ -97,15 +98,17 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
         som += l; somUv += Math.abs((w[1][0] - w[0][0]) * (w[2][1] - w[0][1]) - (w[2][0] - w[0][0]) * (w[1][1] - w[0][1]));
         if (l < 1e-6) continue;
         const y = [a[1], b[1], c[1]], hoek = n[1] / l, uit = [...a, ...b, ...c].map((x) => Math.round(x * S));
-        if (hoek >= 0.75) vloer.push(...uit);
+        if (info.mat === 'terrein' && hoek > 0 && Math.min(...y) < DIEP) kuil.push([a, b, c]);
+        else if (hoek >= 0.75) vloer.push(...uit);
         else if (vast && hoek > -0.75 && Math.min(...y) < 3 && Math.max(...y) > -1) muur.push(...uit);
       }
     }
     dicht[g.naam] = Math.round(Math.sqrt(somUv / Math.max(som, 1e-9)) * 1e5) / 1e5;       // deel van de lichtkaart per meter
   }
+  muur.push(...randVan(kuil).map((x) => Math.round(x * S)));
   const bots = Buffer.concat([Buffer.from(new Uint32Array([vloer.length / 9, muur.length / 9, S]).buffer), Buffer.from(new Int16Array([...vloer, ...muur].map((x) => Math.max(-32768, Math.min(32767, x)))).buffer)]);
   writeFileSync(join(DELEN, 'botsen.bin'), deflateRawSync(bots, { level: 9 }));
-  console.log(`botsen: ${vloer.length / 9} vlakken om op te staan, ${muur.length / 9} van muren`);
+  console.log(`botsen: ${vloer.length / 9} vlakken om op te staan, ${muur.length / 9} van muren; ${kuil.length} van de helling, daar loop je niet`);
 
   // waar de muren van de hal open zijn
   const hal = new Muren(manifest.detail?.muren, manifest.detail?.vloer);
@@ -125,6 +128,22 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   for (const f of readdirSync(DELEN).sort()) if (f.endsWith('.bin')) h.update(f).update(readFileSync(join(DELEN, f)));
   const versie = h.digest('hex').slice(0, 10), { standpunten_blender, groepen, ...rest } = manifest;
   writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, detail: { ...rest.detail, muren }, groepen, vorm, texturen, planten, dicht, gras: gras.kop }));
+}
+
+// De helling naast het station en het erf onderaan zijn geen vloer: in het echt stond er een hek voor. Dat hek is te fijn om als muur mee te tellen, dus
+// komt er een onzichtbare wand op de bovenrand. Die staat er ook waar geen hek is: langs het spoor en in de opening bij de gebogen muur.
+function randVan(kuil) {
+  const naam = (p) => p.map((x) => Math.round(x * 100)).join(), randen = new Map(), uit = [];
+  for (const d of kuil) for (let k = 0; k < 3; k++) {
+    const a = d[k], b = d[(k + 1) % 3], s = [naam(a), naam(b)].sort().join('|');
+    if (randen.has(s)) randen.set(s, null); else randen.set(s, [a, b]);
+  }
+  // De driehoeken lopen linksom, van boven gezien. Rechts van een rand is dus buiten: daar komt de bezoeker vandaan, en die kant telt.
+  for (const r of randen.values()) if (r && Math.min(r[0][1], r[1][1]) > DIEP) {
+    const [[ax, , az], [bx, , bz]] = r, onder = DIEP - 1, boven = 2;
+    uit.push(ax, onder, az, bx, onder, bz, bx, boven, bz, ax, onder, az, bx, boven, bz, ax, boven, az);
+  }
+  return uit;
 }
 
 // Gras staat in tegels van een meter. Per tegel: waar ligt hij in de lichtkaart van de grond eronder? De lichtkaart loopt over een

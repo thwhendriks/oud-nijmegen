@@ -70,9 +70,9 @@ export function standpunten(hal) {
   const zv = hal.z[0];
   return [
     { naam: 'Plein', pos: [-15, -58, 1.7], doel: [0, 0, 8.5], fov: 50 },
-    { naam: 'Onder de luifel', pos: [-10.5, -8.6, 1.6], doel: [-2, -4.2, 3.3], fov: 62 },
-    { naam: 'Topgevel', pos: [-30.5, -88, 1.7], doel: [0.5, -3, 16.8], fov: 16 },
-    { naam: 'De hal', pos: [11.5, 2.2, zv + 1.6], doel: [-4, 9, 5.2], fov: 62, binnen: true },
+    { naam: 'Onder de luifel', pos: [-10.5, -8.2, 1.6], doel: [-2, -3.8, 3.2], fov: 62 },
+    { naam: 'Topgevel', pos: [-30.5, -88, 1.7], doel: [0.5, -2.6, 16.1], fov: 16 },
+    { naam: 'De hal', pos: [11.5, 2.6, zv + 1.6], doel: [-4, 9.1, 5.2], fov: 62, binnen: true },
     { naam: 'Loketten', pos: [-9.5, 8, zv + 1.35], doel: [4, 9.3, 2.3], fov: 50, binnen: true },
     { naam: 'Voorwand', pos: [0.2, 8.6, zv + 1.65], doel: [0, 0.64, 11], fov: 64, binnen: true },
     { naam: 'Perron', pos: [24, 26, 2.4], doel: [0, 10, 9], fov: 58 },
