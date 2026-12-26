@@ -14,7 +14,7 @@ in the browser. Documentation is in Dutch.*
   anderhalve minuut: van het station van nu jaar voor jaar terug tot 1894, en dan vooruit tot vlak voor de oorlog
   ([issue 236](https://github.com/thwhendriks/oud-nijmegen/issues/236)). Intussen laadt het hele model, en de laatste foto
   gaat erin over ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/240)). Wie de foto's maakte, staat achter de knop met de i.
-  - Het eerste bezoek haalt ongeveer 290 MB op met een telefoon en 370 MB met een computer. Doe dat dus op wifi. De browser bewaart het,
+  - Het eerste bezoek haalt ongeveer 295 MB op met een telefoon en 385 MB met een computer. Doe dat dus op wifi. De browser bewaart het,
     zodat een volgend bezoek snel begint.
   - Er is een recente browser voor nodig: Safari vanaf iOS 26 of macOS 26, of een nieuwe Chrome of Edge. Een andere browser krijgt
     vanzelf [de gewone kijker](https://thwhendriks.github.io/oud-nijmegen/proef/?gewoon), met een lichtere uitvoering van het model.

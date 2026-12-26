@@ -47,11 +47,12 @@ if (telefoon) {
 }
 
 // ---------------------------------------------------------------- ophalen
-const pauze = (ms) => new Promise((ok) => setTimeout(ok, ms)), STIL = 40000;
+const pauze = (ms) => new Promise((ok) => setTimeout(ok, ms)), STIL = 40000, LADEN = 'Het hele station, in delen';
 let opgehaald = 0, versie = '';            // van inhoud.json: komt achter de naam van elk bestand in data/
 // Hoe snel komt het binnen? De kijker vraagt niet meer dan een seconde vooruit: ga je ergens anders heen, dan is wat je daar ziet meteen aan de beurt.
-// rust: tot dan wil de server niets horen. kalm: tot dan gaat het met weinig tegelijk. nee: hoe vaak dat al nodig was.
-const net = { bytes: 0, bezig: 0, sinds: 0, vaart: 0, lopend: 0, laatst: 0, rust: 0, kalm: 0, nee: 0 };
+// rust: tot dan wil de server niets horen. kalm: tot dan gaat het met weinig tegelijk. nee: hoe vaak dat al nodig was. kreeg: wanneer er voor
+// het laatst iets binnenkwam. zonder: er is geen verbinding.
+const net = { bytes: 0, bezig: 0, sinds: 0, vaart: 0, lopend: 0, laatst: 0, rust: 0, kalm: 0, nee: 0, kreeg: 0, zonder: false };
 const kalm = () => performance.now() < net.kalm;
 /** De server weigert. 429: het ging te snel, en dan is alles even stil. 503: er hapert iets aan zijn kant, en dan wacht alleen dit bestand. Daarna gaat
  *  het een tijdje kalm aan, en gebeurt het dan nog eens, twee keer zo lang. Geeft hoe lang dit bestand wacht (ms). */
@@ -71,19 +72,30 @@ function meetNet() {
   net.bytes = net.bezig = 0;
   if (stroom) stroom.ruimte = film.bedekt ? klem(net.vaart * 2, 1e6, 12e6) : klem(net.vaart, 1e6, 8e6);
 }
-/** Een film die speelt gaat voor: die krijgt eerst een voorsprong, en slinkt die, dan begint er niets nieuws. Ook lopen er dan niet meer verzoeken
- *  tegelijk dan er in anderhalve tel binnen zijn, want wat loopt is niet meer te stoppen. Houdt een browser niet bij hoeveel film er klaarligt,
- *  dan gaat er om de vijf tellen toch één door. */
+/** Een film die speelt gaat voor: die krijgt eerst een voorsprong, en slinkt die, dan begint er niets nieuws. Hoe trager de verbinding, hoe groter
+ *  die voorsprong, want wat loopt is niet meer te stoppen en duurt dan langer. Daarom lopen er ook niet meer verzoeken tegelijk dan er in anderhalve
+ *  tel binnen zijn. Houdt een browser niet bij hoeveel film er klaarligt, of haalt hij uit zichzelf niet zo ver vooruit, dan komt er toch steeds een
+ *  bestand door: als er vijf tellen niets liep. */
 async function beurt() {
   for (;;) {
-    const gereed = film.voorraad, nu = performance.now(), [nodig, uiterlijk] = net.laatst ? [4, 5000] : [8, 12000];
+    const gereed = film.voorraad, nu = performance.now(), [nodig, uiterlijk] = net.laatst ? [klem(3e6 / (net.vaart || 3e6), 4, 12), 5000] : [8, 12000];
     const tegelijk = Math.min(kalm() ? 6 : Infinity, gereed === Infinity ? Infinity : klem(net.vaart / 3e5, 3, 24));
-    if (nu > net.rust && net.lopend < tegelijk && (gereed > nodig || nu - net.laatst > uiterlijk)) break;
+    if (nu > net.rust && net.lopend < tegelijk && (gereed > nodig || (!net.lopend && nu - net.laatst > uiterlijk))) break;
     await pauze(50);
   }
   net.laatst = performance.now();
   if (!net.lopend++) net.sinds = net.laatst;
 }
+/** Een telefoon is zo even zonder internet. Dan staat dat er, en gaat het laden verder zodra het kan: de film loopt intussen meestal gewoon door. */
+function verbinding(er) {
+  if (net.zonder === !er) return;
+  net.zonder = !er;
+  $('ladentekst').textContent = er ? LADEN : 'Geen verbinding, het laden gaat zo verder';
+  film.verbinding(er);
+}
+function ietsBinnen() { net.kreeg = performance.now(); verbinding(true); }
+let online = null;
+const weerOnline = () => (online ??= new Promise((ok) => { addEventListener('online', () => { online = null; ok(); }, { once: true }); }));
 // Is een stuk van de vorm niet uit te pakken, dan is er meestal een nieuwe versie neergezet terwijl deze pagina openstond, en passen de lijst
 // en de bestanden niet meer bij elkaar.
 let nagekeken = -1e9;
@@ -103,25 +115,28 @@ async function haal(url, keuze = {}) {
 }
 async function ophalen(url, { rustig, naar, weg, vers }) {
   const lijst = url.endsWith('.json'), data = !lijst && url.startsWith('data/');
-  for (let i = 1, mis; ; i++) {
+  // i: de poging. zonder: hoe vaak achter elkaar de verbinding wegviel, en dat telt niet als poging. nieuw: niet uit de voorraad van de browser
+  for (let i = 1, zonder = 0, nieuw = vers, mis; ; ) {
     // valt de verbinding stil, dan geeft een telefoon uit zichzelf geen fout: komt er te lang niets binnen, dan opnieuw vragen
     const stop = new AbortController();
-    let klok = 0;
+    let klok = 0, n = 0;
     const tik = () => { clearTimeout(klok); klok = setTimeout(() => stop.abort(), STIL); };
     await beurt();
+    const begon = performance.now();
     try {
       tik();
-      // Een bestand met een versie in zijn naam verandert nooit. De browser hoeft dan ook niet na te vragen of dat zo is. Weigerde de server het net,
-      // dan mag het niet uit de voorraad komen: daar staat dan die weigering in.
-      const r = await fetch(data ? url + versie : url, { signal: stop.signal, priority: rustig || film.bedekt ? 'low' : 'auto', cache: lijst ? 'no-cache' : vers || mis?.wacht || i > 2 ? 'reload' : data ? 'force-cache' : 'default' });
+      // Een bestand met een versie in zijn naam verandert nooit. De browser hoeft dan ook niet na te vragen of dat zo is. Viel de verbinding weg, dan kan
+      // hij verder waar hij was; om de drie keer begint hij toch opnieuw, voor als er in de voorraad iets niet goed staat.
+      const r = await fetch(data ? url + versie : url, { signal: stop.signal, priority: rustig || film.bedekt ? 'low' : 'auto', cache: lijst ? 'no-cache' : nieuw || zonder % 3 === 2 ? 'reload' : data ? 'force-cache' : 'default' });
       if (!r.ok) {
+        ietsBinnen();
         const wacht = r.status === 429 || r.status === 503 ? geweigerd(r.status, klem(Number(r.headers.get('retry-after')) || 2 ** i, 1, 60) * 1000) : 0;
         throw Object.assign(new Error(`${url}: ${r.status}`), { wacht });
       }
       const stukken = [], lezer = r.body.getReader();
-      let n = 0, p = 0;
+      let p = 0;
       for (let s; !(s = await lezer.read()).done; ) {
-        tik(); if (naar) naar.set(s.value, n); else if (!weg) stukken.push(s.value); n += s.value.length; net.bytes += s.value.length; meetNet();
+        tik(); if (naar) naar.set(s.value, n); else if (!weg) stukken.push(s.value); n += s.value.length; net.bytes += s.value.length; ietsBinnen(); meetNet();
         while (naar && stroom?.grof > 3 && !document.hidden) { tik(); await pauze(60); }        // eerst de vorm waar je staat
       }
       clearTimeout(klok);
@@ -131,9 +146,19 @@ async function ophalen(url, { rustig, naar, weg, vers }) {
       const b = new Uint8Array(n);
       for (const s of stukken) { b.set(s, p); p += s.length; }
       return b.buffer;
-    } catch (e) { mis = e; } finally { clearTimeout(klok); meetNet(); net.lopend--; }
+    } catch (e) { mis = e; } finally { clearTimeout(klok); meetNet(); net.lopend--; net.laatst = performance.now(); }
+    // Halverwege afgebroken, of geen antwoord terwijl er ook niets anders binnenkomt: dan ligt het aan de verbinding en niet aan dit bestand. Dan blijft
+    // hij het zeker vijf minuten proberen. Weigert de server daarna, dan heeft dit bestand al zijn kansen nog.
+    const stil = net.kreeg < begon;
+    if (['TypeError', 'AbortError'].includes(mis.name) && (n || stil)) {
+      if (++zonder > 60) throw mis;
+      if (stil && zonder > 1) verbinding(false);
+      await Promise.race([pauze(Math.min(500 * zonder * zonder, 5000)), weerOnline()]);
+      continue;
+    }
     if (i >= (mis.wacht ? 8 : 4)) throw mis;
     await pauze(mis.wacht || 500 * i * i);
+    i++; zonder = 0; nieuw = true;               // in de voorraad kan nu die weigering staan
   }
 }
 
@@ -474,7 +499,7 @@ async function start() {
   motor = new Motor(apparaat, canvas, KEUZE);
   motor.bijLicht = gemeten;
   motor.bijGpuTijd = (g) => { meet.gpuRij.push(g); if (meet.gpuRij.length > 30) meet.gpuRij.shift(); };
-  $('ladentekst').textContent = 'Het hele station, in delen';
+  $('ladentekst').textContent = LADEN;
   const lijst = haal('data/inhoud.json').then((b) => { inhoud = JSON.parse(new TextDecoder().decode(b)); if (inhoud.versie) versie = `?v=${inhoud.versie}`; });
   let binnen = 0;
   const tel = (deel, belofte) => belofte.then((r) => { binnen += deel; balk.stap('bestanden', 0.35, binnen); return r; });
