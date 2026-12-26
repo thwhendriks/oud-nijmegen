@@ -4,9 +4,7 @@ import { eenheid, inprod, klem, lengte, meng, min, plus, rad } from './wiskunde.
 
 const OP = 11, REM = 9, ZIJ = 13;          // m/s²: zo hard mag hij optrekken, remmen en door een bocht gaan
 const LANGST = (weg) => 6 + weg / 60;      // s: langer duurt een rit van zoveel meter niet; dan gaat alles naar verhouding sneller
-const WEG = 0.9;                           // m: zo ver blijft hij van een paal
 const TIK = 1 / 60, tikken = (s) => () => s / 3 / TIK;
-
 export const LENS = [14, 80];              // graden: zo ver kun je in- en uitzoomen
 /** De lens als getal waarin gelijke stappen er even groot uitzien. Van 60 naar 50 graden is een kleine stap, van 26 naar 16 een grote. */
 export const lens = (fov) => Math.log(Math.tan(rad(fov) / 2)), fovVan = (l) => (Math.atan(Math.exp(l)) * 360) / Math.PI;
@@ -39,11 +37,11 @@ function strijk(rij, straal) {
   return rij;
 }
 
-/** Een vloeiende lijn langs punten. ruim: zoveel meter voor een knik mag de bocht al beginnen. vast: de nummers van de punten waar hij recht en precies
- *  doorheen moet, zoals een deur; hoe dichterbij, hoe krapper de bocht. hard(x, y, z): hoeveel m/s het daar hoogstens gaat. dichtst(p, ver): wat er binnen
- *  ver meter staat, als [afstand, x, z]. */
+/** Een vloeiende lijn langs punten: [x, y, z], en als vierde getal hoeveel meter ruimte er voor de bocht is. Door een deur (0) gaat hij recht en precies, en
+ *  om de hoek van een muur met een krappe bocht. Verder begint een bocht hoogstens `ruim` meter voor een knik. hard(x, y, z): hoeveel m/s het daar hoogstens
+ *  gaat. */
 export class Lijn {
-  constructor(punten, { ruim = 1, vast = [], hard, dichtst }) {
+  constructor(punten, { ruim = 1, hard }) {
     const op = [0];
     punten.slice(1).forEach((p, i) => op.push(op[i] + lengte(min(p, punten[i]))));
     const lang = op.at(-1), n = Math.max(9, Math.ceil(lang / Math.max(0.05, lang / 1500)) + 1), stap = lang / (n - 1), as = [0, 1, 2].map(() => new Float64Array(n));
@@ -52,10 +50,11 @@ export class Lijn {
       const t = klem((i * stap - op[j]) / (op[j + 1] - op[j] || 1), 0, 1);
       as.forEach((a, k) => { a[i] = meng(punten[j][k], punten[j + 1][k], t); });
     }
-    if (stap) for (const a of as) strijk(a, (i) => Math.min(ruim, ...vast.map((j) => Math.abs(op[j] - i * stap))) / (3 * stap));
-    const deuren = vast.map((j) => Math.round(op[j] / stap));
+    const vast = punten.flatMap((p, j) => (p[3] >= 0 ? [[op[j], p[3]]] : [])), door = vast.filter((v) => !v[1]);
+    if (stap) for (const a of as) strijk(a, (i) => Math.min(ruim, ...vast.map(([v, r]) => Math.abs(v - i * stap) + r)) / (3 * stap));
+    // zonder deur is de laatste hoek het punt waar je eerst heen kijkt, als de lijn echt omloopt
+    const deuren = (door.length ? door : lang > 1.15 * lengte(min(punten.at(-1), punten[0])) ? vast.slice(-1) : []).map(([v]) => Math.round(v / stap));
     Object.assign(this, { x: as[0], y: as[1], z: as[2], n, stap, deuren });
-    if (dichtst && stap) this.wijkUit(dichtst, [0, ...deuren, n - 1]);
     const m = stap && Math.round(0.5 / stap);
     this.hard = this.x.map((x, i) => {
       // hoe scherp de bocht hier is, gemeten over een halve meter terug en vooruit
@@ -64,18 +63,6 @@ export class Lijn {
     });
   }
   op(i) { return [lees(this.x, i), lees(this.y, i), lees(this.z, i)]; }
-  /** Staat er een paal in de weg, dan gaat de lijn er met een flauwe bocht omheen. Niet vlak bij een deur, of bij het begin of het eind. */
-  wijkUit(dichtst, vast) {
-    const palen = [];
-    for (let i = 0, was = null; i < this.n; i += Math.ceil(0.3 / this.stap)) {
-      const vrij = Math.min(...vast.map((v) => Math.abs(v - i))) * this.stap, p = this.op(i), [a, x, z] = vrij > 4 ? dichtst(p, WEG) : [WEG];
-      if (a >= WEG) was = null; else if (!was) palen.push(was = { a, i, vrij, opzij: [p[0] - x, p[2] - z] }); else if (a < was.a) Object.assign(was, { a, i, vrij, opzij: [p[0] - x, p[2] - z] });
-    }
-    for (const { i, vrij, opzij } of palen) {
-      const r = this.richting(i), d = opzij[1] * r[0] - opzij[0] * r[2], uit = (d < 0 ? -1 : 1) * WEG - d, lang = Math.min(10, vrij) / this.stap;
-      for (let k = Math.ceil(i - lang); k < i + lang; k++) { const deel = (1 - ((k - i) / lang) ** 2) ** 3; this.x[k] -= r[2] * uit * deel; this.z[k] += r[0] * uit * deel; }
-    }
-  }
   richting(i) { const k = klem(Math.round(i), 1, this.n - 1); return eenheid(min(this.op(k), this.op(Math.max(0, k - 5)))); }
   /** Hoe laat de camera op elke plek is, als hij met v0 begint en stil eindigt. Hij komt zacht op gang, remt op tijd voor een deur of een bocht, en rolt uit.
    *  f: zoveel keer zo snel als normaal. */
@@ -91,12 +78,12 @@ export class Lijn {
 }
 
 /** Eén keer ergens heen. van: hoe de camera nu staat. naar: waar je straks naar kijkt, of niets als je onderweg zelf rondkijkt. vaart: hoe snel hij nu beweegt
- *  en draait, per seconde. vooruit: kijk onderweg waar je heen gaat. raakt(p, d): staat er een muur als hij op p zoveel opzij schuift. zakt: zoveel hoger
- *  begint hij dan de lijn. */
+ *  en draait, per seconde. Zit er een deur of een hoek in de lijn, dan kijkt hij onderweg waar hij heen gaat. raakt(p, d): staat er een muur als hij op p
+ *  zoveel opzij schuift. zakt: zoveel hoger begint hij dan de lijn. */
 export class Rit {
-  constructor(lijn, van, naar, vaart, { duur, vooruit = false, raakt = () => false, zakt = 0 } = {}) {
+  constructor(lijn, van, naar, vaart, { duur, raakt = () => false, zakt = 0 } = {}) {
     Object.assign(this, { lijn, van, naar, vaart, zakt, kijk: null });
-    const r = lijn.richting(0), mee = Math.max(0, inprod(r, vaart.pos)), draai = naar && !vooruit ? draaitijd(kortste(van.yaw, naar.yaw) - van.yaw) : 0, gewoon = lijn.tijden(mee, 1).duur;
+    const vooruit = !!naar && lijn.deuren.length > 0, r = lijn.richting(0), mee = Math.max(0, inprod(r, vaart.pos)), draai = naar && !vooruit ? draaitijd(kortste(van.yaw, naar.yaw) - van.yaw) : 0, gewoon = lijn.tijden(mee, 1).duur;
     const f = gewoon / (duur || Math.max(Math.min(gewoon, LANGST(lijn.n * lijn.stap)), draai)) || 1, plan = () => { const p = lijn.tijden(mee, f); this.v0 = p.v0; this.deel(p, draai, 0.5 / Math.max(1, f)); if (vooruit) this.richt(); };
     this.tijdEind = Infinity; plan();
     if (!vooruit) { this.tijdEind = this.duur; if (naar) this.yaw = kortste(van.yaw, naar.yaw); }
