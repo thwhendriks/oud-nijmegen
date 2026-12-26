@@ -432,7 +432,8 @@ function maakMateriaal(naam, info, zone) {
     // Helder glas in de hal (loketten, tochtportaal): het stof erop mag niet zo zwaar tellen als buiten, anders wordt
     // de ruit een grijs vlak. De kijker staat binnen ruim vijf stops lichter.
     if (zone === 'binnen' && !lood && info.mat !== 'uurglas') { mat.color.multiplyScalar(0.2); mat.opacity = 0.06; }
-    if (info.mat === 'uurglas') { mat.emissive = new THREE.Color(0.93, 0.91, 0.81); mat.emissiveIntensity = 2.1; mat.opacity = 0.9; daglichtGlas.push(mat); }
+    // Van binnen valt hier daglicht door (F33161). Zelf kaatst dit glas bijna niets terug: van buiten is de rozet overdag donker (GN8177), ook met de zon erop.
+    if (info.mat === 'uurglas') { mat.color.multiplyScalar(0.05); mat.emissive = new THREE.Color(0.93, 0.91, 0.81); mat.emissiveIntensity = 2.1; mat.opacity = 0.9; daglichtGlas.push(mat); }
     glasPatch(mat, { lood });
     if (lood && omgeving.patroon) { mat.map = omgeving.patroon; }
     return mat;
