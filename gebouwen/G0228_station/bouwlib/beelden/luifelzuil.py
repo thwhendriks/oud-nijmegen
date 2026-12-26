@@ -118,7 +118,7 @@ def kapiteel(H=KAPITEEL, stap=0.0013, doel=20000):
     kl.bol((0, 0.1000, 0.147), (0.0062, 0.0062, 0.0062), k=0.001)
     kl.strijk(0.4)
     kl.vierkant()
-    return kl.gaas(doel)
+    return kl.gaas(doel, gelijk=False)
 
 
 def dekplaat(z0, half, dik):
@@ -171,7 +171,7 @@ def roosje(r, blaadjes=8):
     n = 24
     kl.worst([(0.27 * r * math.cos(2 * math.pi * i / n), 0.10 * r, 0.27 * r * math.sin(2 * math.pi * i / n)) for i in range(n + 1)], [0.085 * r] * (n + 1), k=0.02 * r)
     kl.bol((0, 0.03 * r, 0), (0.13 * r, 0.13 * r, 0.13 * r), k=0.02 * r)
-    P, V = kl.gaas(2600)
+    P, V = kl.gaas(2600, gelijk=False)
     houd = [q for q in V if sum(P[i][1] for i in q) / len(q) > 0.0002]          # de achterkant ligt tegen het hout
     return [(x, -y, z) for x, y, z in P], [q[::-1] for q in houd]
 
@@ -202,5 +202,5 @@ def korbeel(half, hoogte, licht=False):
     sn.blad(kl, voor, [(0, 1, 0.3), (0, 1, 0), (0, 0.85, -0.5), (0, 0.77, -0.64), (0, 0.8, -0.6), (0, 0.9, -0.4)],
             [(0, 0.030), (0.25, half * 0.80), (0.55, half * 0.72), (0.85, half * 0.42), (1, 0.006)], dik=0.011, onder=0.02, bol=0.05, nerf=0.006, steek=0.062,
             schuin=0.9, lob=0.32, diep=0.006, k=0.003, tip=0.004)
-    P, V = kl.gaas(700 if licht else 7000)
+    P, V = kl.gaas(700 if licht else 7000, gelijk=licht)
     return [(x, -y, z) for x, y, z in P], [q[::-1] for q in V]

@@ -4386,3 +4386,20 @@ gelijk is. Een foto is alleen voorbeeld; er zit geen beeld in het model. Een her
   dicht; het webmodel krijgt een klok met de juiste omtrek. Webmodel: 26.600 driehoeken voor muur en kapitelen, eerst 29.500. Lichte kijker: gelijk. Volledig
   model: 29.000 per kapiteel, 32 keer dezelfde vorm.
 - Wat afwijkt: de roos naast het kapiteel is in het model nog een te breed blok (#257), en de achterrand van de boog ligt op de foto 1 tot 2 cm verder naar binnen.
+
+**Sluitstenen van de middenbogen (#253).** Het model had vier keer dezelfde kop met een snor. De foto's tonen één kader met drie vullingen: bladwerk aan beide
+kanten van de noordelijke rij, een brullende leeuw aan de zijbeuk en een kop met krulhaar aan de middenbeuk van de zuidelijke rij.
+
+- **Diepte gemeten.** F65731 en F65733 tonen dezelfde steen van links en van rechts. Zestien punten gesneden: de steen hangt voorover, van 0,02 m voor de muur
+  onderaan tot 0,35 m bovenaan, met de krullen tot 0,39 m. Het model had 0,25 m. De dekplaat is een halve cirkel met een straal van 0,30 m. Het plaatje onder
+  de pijler erboven staat daarom 0,29 m voor de muur, was 0,25 m.
+- **Bladwerk twee keer gemaakt.** De eerste versie bestond uit losse bladvingers en leek naast de foto op buisjes. Nu ligt er eerst een vol blad, met
+  daarop lobben met een getande rand die half over elkaar liggen, en boorgaten in de oksels. Zo is het ook gehakt.
+- **De leeuw staat op twee foto's.** ZN36252 is een gespiegelde afdruk van HUA 152534; dat stond al in `interieur.toml`, het ornamentendossier zag er nog een
+  derde opname in. Met HUA 152535 is de indeling af te lezen, de diepte niet. Het gezicht gebruikt de kop van de perronleeuw (`perron/leeuw.py`, `aangezicht`),
+  iets breder: de ogen staan op HUA 152535 0,16 m uit elkaar.
+- **De kop met krulhaar is C.** Hij is op F65731 90 beeldpunten hoog. Er is niets scherpers.
+- **Dezelfde steen als de bogen.** Het snijwerk is op de foto's 0,8 tot 1,0 keer zo licht als de boogsteen ernaast. In het model was dat 1,7 tot 2,0 keer.
+- **Scheurtjes in gladde vlakken** kwamen van de spiegelstand bij het uitdunnen van het gaas: die vouwt driehoeken om. Voor de nieuwe ornamenten staat hij uit, ook
+  bij #251 en #252. De consoles aan het perron zijn niet veranderd: de leeuwenkop is punt voor punt dezelfde.
+- Volledig model 36.300 driehoeken per steen, was 5.162. Lichte kijker 5.140 en webmodel 1.700: allebei lichter dan het was.

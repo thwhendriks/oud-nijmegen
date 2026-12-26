@@ -375,7 +375,7 @@ def arcaden(B, p):
                 bundel(B, p, x, y, s, dek, zij)
                 if y == p.hart and not zij:
                     # Hier draagt de sluitsteen de bundel zelf, met een dun plaatje onder de middelste pijler (F65731, F65733).
-                    half, voor = p.data["gewelf"]["pijler_m"]/2+.025, bundelvoor(p)+.03
+                    half, voor = p.data["gewelf"]["pijler_m"]/2+.025, bundelvoor(p)+.07
                     B.doos("steen", x+s*(d-.05), y-half, p.z+g["sluitsteen_m"][1]-.02, x+s*voor, y+half, dek)
                     continue
                 schalk(B, p, x+s*g["zuiltje_hart_m"], y, zij,

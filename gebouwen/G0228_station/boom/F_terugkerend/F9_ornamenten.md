@@ -34,8 +34,8 @@ Uitsneden in pixels van de scan van het archief: x van-tot, y van-tot. De eerste
 | | | F65733 (1892) | x 1250-1500, y 2070-2310 | dezelfde steen schuin van opzij: geeft de diepte |
 | Sluitsteen noordelijke middenboog, zuidkant | 1 keer, B1.5 | F65729 (1895) | x 310-630, y 540-870 | hetzelfde bladwerk |
 | Sluitsteen zuidelijke middenboog, zuidkant | 1 keer, B1.5 | HUA 152535 (1945-1947) | x 90-300, y 10-235 | leeuwenkop met manen |
-| | | ZN36252 | x 580-790, y 0-205 | dezelfde kop: open bek met ondertanden |
-| | | HUA 152534 | x 225-355, y 0-125 | idem, met de krullende banden van het kader |
+| | | HUA 152534 (vóór 1913) | x 225-355, y 0-125 | dezelfde kop: open bek met ondertanden, met de krullende banden van het kader |
+| | | ZN36252 | x 580-790, y 0-205 | een **gespiegelde** afdruk van HUA 152534, scherper; eerst spiegelen, dan meten |
 | Sluitsteen zuidelijke middenboog, noordkant | 1 keer, B1.5 | F65731 | x 1420-1620, y 1400-1600 | een kop met krulhaar; zwak, er is niets scherpers |
 | Kapiteeltje onder een ribbenbundel | 18 keer, B1.4 en B1.5 | HUA 152535 | x 600-810, y 0-150 | van voren: masker met open muil tussen twee voluten met bladwerk |
 | | | F65731 | x 920-1160, y 640-880; x 2200-2430, y 730-960 | het masker met een lange baard of tong tot over de ring |
@@ -63,9 +63,9 @@ Er is één foto, F33162. Iets beters is niet gevonden.
 
 | Motief | Komt voor | Foto | Uitsnede | Wat je ziet |
 |---|---|---|---|---|
-| Zuiltje onder de luifel | 12 keer, A3 | GN11218 (1935) | x 2130-2500, y 0-900; x 4260-4640, y 0-1060 | vierkante dekplaat, kapiteel met krullen op de hoeken en blad ertussen, gladde schacht, geribde halve bol met een bladkrans. Het is **natuursteen**, geen hout |
+| Zuiltje onder de luifel | 14 keer, A3 | GN11218 (1935) | x 2130-2500, y 0-900; x 4260-4640, y 0-1060 | vierkante dekplaat, kapiteel met krullen op de hoeken en blad ertussen, gladde schacht, geribde halve bol met een bladkrans. Het is **natuursteen**, geen hout |
 | | | HUA 152772 (ca. 1945) | x 1590-1770, y 2350-2760; nog vier op dezelfde foto | hetzelfde zuiltje schuin van opzij, na de brand: de houten luifel is weg, de zuiltjes staan er nog |
-| Korbeel boven het zuiltje | 12 keer, A3 | GN11218 | x 4370-4560, y 0-300 | hout, met een achtbladige rozet |
+| Korbeel boven het zuiltje | 14 keer, A3 | GN11218 | x 4370-4560, y 0-300 | hout, met een achtbladige rozet |
 | Kapiteeltje op het zuiltje in een dubbel venster | verdiepingsvensters, A1.3 en A2 | HUA 152772 | x 1000-1420, y 480-1000; x 1660-2020, y 760-1180 | lichte steen, rondom krullend blad |
 | | | F65727 (1893-1894) | x 1560-1740, y 1820-2060 | van voren, met het zuiltje en zijn lichte banden |
 | Kopjes in het boogjesfries | onder elke dam tussen twee nissen, F4 | HUA 152772 | x 1120-1600, y 230-500; x 1650-2170, y 440-760 | aan het plein: elke kraagsteen is anders gebeeldhouwd |
@@ -114,7 +114,7 @@ Stand op 24 december 2026, met in de laatste kolom wat er sindsdien is gedaan.
 |---|---|---|
 | Kapiteel op een zuiltje van de gaanderij | gladde lobben, geen kop | **gemaakt** (#252): masker naar F65733, zie [B1.3](../B_binnen/B1_vestibule/B1.3_gaanderij/README.md) |
 | Zuiltje onder de luifel | hout, met ronde schijven als kapiteel | **gemaakt** (#251): steen, met bladkapiteel, zie [A3](../A_buitenkant/A3_luifel/README.md) |
-| Sluitstenen | vier keer hetzelfde masker met een snor | opnieuw maken: bladwerk, leeuw en kop in één kader |
+| Sluitstenen | vier keer hetzelfde masker met een snor | **gemaakt** (#253): één kader met bladwerk (2x), een brullende leeuw en een kop met krulhaar, zie [B1.5](../B_binnen/B1_vestibule/B1.5_zuilen/README.md) |
 | Kapiteeltje onder een ribbenbundel | voluten met gladde lobben, geen kop | opnieuw maken |
 | Grote hangende knop in het gewelf | grove schaal met één ring | opnieuw maken |
 | Rozet onder een boogje van de gaanderij | zeven bolletjes | opnieuw maken |
@@ -126,11 +126,11 @@ Stand op 24 december 2026, met in de laatste kolom wat er sindsdien is gedaan.
 | Toonbank en deurstijl in de wachtkamer | klopt met wat er te zien is | zo laten |
 | Snijwerk in hout | uitgewerkt | zo laten |
 
-De gebruiker kiest in [issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192). Elk ornament dat opnieuw wordt gemaakt, krijgt een eigen issue.
+De gebruiker koos in [issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192) alles volgens voorstel. Elk ornament heeft een eigen issue: #251 tot #260, en
+#261 voor de beelden op de topgevel.
 
 ## Open vragen
 
-- Welke ornamenten worden opnieuw gemaakt?
 - Is er bij het Regionaal Archief een onbewerkte scan van F65729, F65730, F65731, F65733 en GN11218?
 - Doordat F65733 naar het plein kijkt, moeten twee dingen in het model worden nagelopen: de doorgang op de gaanderij aan het plein (op 959-3211
   een dichte muur, op F65729 ook dicht) en de schildrib die lager hangt (hoort bij de pleinwand).

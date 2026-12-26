@@ -221,59 +221,6 @@ def kapiteel(zacht, strak):
             knop(zacht, x, s*.277, z, r)
 
 
-def sluitsteen(zacht, strak):
-    """Kussenvormige sluitsteen met een masker. x uit het muurvlak, y langs, z = 0 onder de lijst (F65731, F65729)."""
-    randen = []
-    for z, half, uit, bol in ((-.70, .235, .0, .01), (-.685, .245, .028, .012), (-.63, .25, .05, .02), (-.57, .255, .075, .035),
-                              (-.45, .275, .105, .06), (-.30, .30, .14, .075), (-.17, .315, .165, .07), (-.115, .32, .175, .055),
-                              (-.105, .325, .215, .04), (-.075, .33, .245, .04), (-.04, .325, .25, .04), (-.012, .305, .235, .04),
-                              (0, .28, .205, .035)):
-        rol = z > -.11
-        b = .035
-        rand = [(-.06, -half), (uit-.02, -half), (uit+.022, -half+.012), (uit+.022, -half+b-.006),
-                (uit+(.02 if rol else -.004), -half+b)]
-        rand += [(uit+(.02 if rol else -.004)+bol*(1-(i/3)**2), (half-b)*i/3) for i in (-2, -1, 0, 1, 2)]
-        rand += [(x, -y) for x, y in rand[4::-1]]
-        randen.append([(x, y, z) for x, y in rand])
-    huid(strak, randen)
-    for k in (-1, 1):
-        # Bovenaan rolt de rand naar binnen, onderaan zwaait hij naar buiten over de kraal.
-        krul(strak, (.225, k*.272, -.14), (0, k, 0), .04, .05, .013, 1.3, 0, 1, (), 12)
-        krul(strak, (.08, k*.292, -.615), (0, k, 0), .04, .08, .014, 1.3, pi, 1,
-             [(.13, k*.262, -.47), (.105, k*.25, -.55)], 12)
-        # Twee paar voluten naast het masker, de onderste het grootst.
-        krul(strak, (.235, k*.135, -.18), (.12, k, 0), .056, .06, .018, 1.35, pi, -1,
-             [(.215, k*.055, -.31), (.228, k*.07, -.24)], 12)
-        krul(strak, (.195, k*.185, -.405), (.12, k, 0), .078, .07, .02, 1.45, pi*.62, -1,
-             [(.215, k*.065, -.315), (.215, k*.105, -.315)], 12)
-
-    def streng(pad, dikte):
-        buis(zacht, "snijwerk", pad, dikte, 8)
-
-    # Masker: lang gezicht met zware wenkbrauwen en een open bek boven het blad.
-    knop(zacht, .195, 0, -.32, .075, .08, .11, 12)
-    streng([(.245, 0, -.225), (.28, 0, -.285), (.30, 0, -.355)], [.022, .026, .032])
-    knop(zacht, .20, 0, -.475, .06, .055, .024)
-    for k in (-1, 1):
-        streng([(.262, k*.006, -.243), (.265, k*.052, -.218), (.225, k*.10, -.25)], [.02, .026, .015])
-        knop(zacht, .24, k*.058, -.34, .036, .031, .038)
-        streng([(.29, k*.014, -.375), (.27, k*.052, -.40), (.235, k*.07, -.455)], [.018, .025, .014])
-        # Voorhoofdsblad, met een tweede blad tussen de krullen en de lijst.
-        streng([(.24, k*.02, -.215), (.268, k*.035, -.165), (.285, k*.065, -.12), (.278, k*.085, -.14)], [.025, .032, .025, .012])
-        streng([(.21, k*.17, -.27), (.21, k*.215, -.24), (.215, k*.245, -.20), (.21, k*.24, -.18)], [.02, .028, .022, .01])
-        streng([(.19, k*.21, -.30), (.185, k*.25, -.29), (.18, k*.265, -.32)], [.018, .024, .01])
-        for y, z, r in ((.20, -.225, .02), (.255, -.255, .018), (.262, -.37, .018), (.255, -.46, .018), (.11, -.27, .018)):
-            knop(zacht, .215+z*.09, k*y, z, r)
-        # Acanthus onder de kin: per kant een grote nerf met lobben, tot over de kraal.
-        nerf = [(.20, k*.03, -.49), (.185, k*.085, -.54), (.155, k*.15, -.58), (.13, k*.21, -.585)]
-        streng(nerf, [.036, .042, .038, .018])
-        for (x, y, z), dy, dz in ((nerf[1], .035, -.085), (nerf[1], .00, -.095), (nerf[2], .045, -.075), (nerf[2], .01, -.085),
-                                  (nerf[2], .055, .03), (nerf[1], .05, .035)):
-            streng([(x, y, z), (x-.01, y+k*dy*.6, z+dz*.6), (x-.025, y+k*dy, z+dz)], [.032, .03, .013])
-        streng([(.19, k*.014, -.51), (.17, k*.024, -.59), (.13, k*.034, -.675)], [.03, .032, .013])
-    streng([(.24, 0, -.215), (.278, 0, -.16), (.30, 0, -.108), (.30, 0, -.078)], [.028, .037, .034, .015])
-
-
 def kapiteeltje(zacht, strak):
     """Klein kapiteel van een gestreept zuiltje. x uit de muur (0 = hart zuiltje), y langs, z = 0 bovenkant.
 
@@ -378,17 +325,21 @@ def op_gaanderij(zuilen, y, midden):
     return y == zuilen[-1] or (y == zuilen[0] and not midden)
 
 
-def beeldhouwwerk(binnen, p, klei):
-    """Snij één origineel per soort. De afdrukken delen hun mesh, ook in de GLB."""
+def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
+    """Snij één origineel per soort. De afdrukken delen hun mesh, ook in de GLB. licht = webmodel, rijk = False: lichte kijker."""
+    from .beelden import sluitsteen          # pas hier: het gereedschap staat bij het perron, en dat haalt zijn lampen weer uit de hal
     g, w = p.data["bogen"], p.data["zuilen"]
+    fijn = 0 if licht else 2 if rijk else 1
     zuilen = [p.d+w["responds_voor_m"], p.voor, p.na, p.achter-w["responds_achter_m"]]
     half = g["dikte_m"]/2
-    plaatsen = {"kapiteel": [(x, y, p.kapiteel, 0) for x in p.assen for y in zuilen], "sluitsteen": [], "kapiteeltje": []}
+    plaatsen = {"kapiteel": [(x, y, p.kapiteel, 0) for x in p.assen for y in zuilen], "kapiteeltje": []}
+    vulling = p.data["sluitsteen"]["vulling"]
     for x in p.assen:
         midden = -1 if x > 0 else 1
         for s in (-1, 1):
             hoek = 0 if s > 0 else pi
-            plaatsen["sluitsteen"].append((x+s*half, p.hart, p.z+g["sluitsteen_m"][1], hoek))
+            plaatsen.setdefault("sluitsteen_"+vulling["noord" if x > 0 else "zuid"]["midden" if s == midden else "zij"], []).append(
+                (x+s*half, p.hart, p.z+g["sluitsteen_m"][1], hoek))
             top = p.z+g["kapiteeltje_m"][1 if s == midden else 0][1]
             for y in zuilen+([p.hart] if s == midden else []):
                 if op_gaanderij(zuilen, y, s == midden):
@@ -402,10 +353,14 @@ def beeldhouwwerk(binnen, p, klei):
         for y in (p.voor, p.hart, p.na):
             plaatsen["kapiteeltje"].append((x+s*(k["vlak_m"]+k["voor_m"]+k["zuiltje_m"][0]), y, p.z+p.data["gewelf"]["kopbundel_m"][1], 0 if s > 0 else pi))
     # driehoeken = alleen het zachte snijwerk; het strakke werk komt erbij.
-    for naam, vorm, korrel, driehoeken, bron in (("kapiteel", kapiteel, .006, 5000, "masker"),
-                                                 ("sluitsteen", sluitsteen, .0055, 3000, "masker"),
-                                                 ("kapiteeltje", kapiteeltje, .007, 600, "voluut")):
-        ob = gebeeld(naam, vorm, korrel, driehoeken, p.data[bron]["betrouwbaarheid"], klei)
+    kneed = {"kapiteel": (kapiteel, .006, 5000, "masker"), "kapiteeltje": (kapiteeltje, .007, 600, "voluut")}
+    for naam in plaatsen:
+        if naam in kneed:
+            vorm, korrel, driehoeken, bron = kneed[naam]
+            ob = gebeeld(naam, vorm, korrel, driehoeken, p.data[bron]["betrouwbaarheid"], klei)
+        else:
+            soort = naam.split("_")[1]
+            ob = afdruk(naam, sluitsteen.steen(soort, fijn), p.data["sluitsteen"]["zekerheid"][soort], klei, "steen")      # zo donker als de bogen
         if naam == "kapiteeltje" and not klei:      # op F65730 en F65729 zo donker als de bogen
             for i in range(len(ob.data.materials)):
                 ob.data.materials[i] = bpy.data.materials["steen"]

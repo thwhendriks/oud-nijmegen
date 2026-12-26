@@ -198,7 +198,7 @@ def beeldwerk(stap=0.0013, doel=28000, dicht=0):
     kl.strijk(0.45)
     kl.ook_g()
     kl.dicht(dicht)
-    P, V = kl.gaas(doel)
+    P, V = kl.gaas(doel, gelijk=dicht > 0)
     return [(g, a, h) for a, g, h in P], [tuple(reversed(q)) for q in V]
 
 

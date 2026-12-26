@@ -83,7 +83,7 @@ def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):
         interieur_detail.bekleed(ob.data, Bi.delen[naam])
         if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
             interieur_detail.polijst(ob.data)
-    interieur_detail.beeldhouwwerk(binnen, p, False)
+    interieur_detail.beeldhouwwerk(binnen, p, False, False, B.rijk)
     interieur_gaanderij.afdrukken(binnen, p, False, False, B.rijk)      # hekken en kapitelen
     plaatskaartenbureau.snijwerk(binnen, p, False)      # wachtrijhekken en kuif: losse stukken die zich herhalen
     bpy.context.view_layer.update()

@@ -18,15 +18,29 @@ HIER = Path(__file__).resolve().parent
 KLAAR = HIER.parents[1] / "cache" / "beelden"          # staat niet in git
 
 
+def _bronnen(maak):
+    """De bestanden waar een vorm uit ontstaat: dat van de vorm zelf, het gereedschap, en wat hij van andere modules uit bouwlib gebruikt."""
+    uit = {Path(inspect.getfile(maak)).resolve(), HIER / "snijwerk.py", HIER / "klei.py", HIER.parent / "perron" / "beeldhouw.py"}
+    for q in maak.__globals__.values():
+        if inspect.ismodule(q) or inspect.isfunction(q) or inspect.isclass(q):
+            try:
+                pad = Path(inspect.getfile(q)).resolve()
+            except (TypeError, OSError):                       # ingebouwd in Python of Blender
+                continue
+            if HIER.parent in pad.parents:
+                uit.add(pad)
+    return sorted(uit)
+
+
 def bewaar(maak):
     """Onthoudt een gemaakte vorm (punten, vlakken) in cache/beelden/, zodat een volgende bouw hem niet opnieuw hoeft te boetseren. De
-    sleutel is de tekst van het bestand waar de vorm in staat, die van het gereedschap, en de maten: verandert daar iets, dan wordt de vorm
-    opnieuw gemaakt. De map mag altijd leeg."""
+    sleutel is de tekst van de bestanden waar de vorm uit ontstaat (_bronnen) en de maten: verandert daar iets, dan wordt de vorm opnieuw
+    gemaakt. De map mag altijd leeg."""
     @functools.wraps(maak)
     def met(*maten, **opties):
         som = hashlib.sha256(repr((maak.__qualname__, maten, sorted(opties.items()))).encode())
-        for pad in (inspect.getfile(maak), HIER / "snijwerk.py", HIER / "klei.py", HIER.parent / "perron" / "beeldhouw.py"):
-            som.update(Path(pad).read_bytes())
+        for pad in _bronnen(maak):
+            som.update(pad.read_bytes())
         pad = KLAAR / f"{maak.__name__}_{som.hexdigest()[:20]}.npz"
         if not pad.exists():
             P, V = maak(*maten, **opties)
@@ -58,12 +72,12 @@ def spiraal(hart, r0, r1, hoek, slagen, n=48, macht=1.0):
     return uit
 
 
-def blad(klei, punten, normaal, breedte, dik=0.005, onder=None, bol=0.0, nerf=0.003, steek=0.03, schuin=0.6, lob=0.3, diep=0.003, k=0.003, n=6, fase=0.0, tip=0.0):
+def blad(klei, punten, normaal, breedte, dik=0.005, onder=None, bol=0.0, nerf=0.003, steek=0.03, schuin=0.6, lob=0.3, diep=0.003, k=0.003, n=6, fase=0.0, tip=0.0, wijd=0.09):
     """Gelobd blad langs een kromme, met een hoofdnerf en per lob een bolling met een groef ernaast.
     breedte = [(deel van de lengte, halve breedte)]; dik = dikte boven de kromme, onder = eronder (getal, of [(deel, dikte)]): diep genoeg
     en het blad groeit vast aan wat erachter zit; bol > 0: de randen buigen naar achteren; nerf = hoogte van de hoofdnerf; steek = lengte
     van een lob, schuin = hoeveel de lobben naar voren wijzen, lob = insnijding (getal of [(deel, insnijding)]), diep = groef tussen twee
-    lobben, fase = verschuiving van de lobben, tip = hoeveel de punten van de lobben naar voren komen."""
+    lobben, fase = verschuiving van de lobben, tip = hoeveel de punten van de lobben naar voren komen, wijd = breedte van de hoofdnerf (deel)."""
     L, _ = kromme(punten, n)
     N = np.array(vloeiend(normaal, n), float) if np.ndim(normaal) > 1 else np.repeat([normaal], len(L), axis=0)
     lang = np.linalg.norm(np.diff(L, axis=0), axis=1).sum()
@@ -81,13 +95,28 @@ def blad(klei, punten, normaal, breedte, dik=0.005, onder=None, bol=0.0, nerf=0.
         diepte = np.interp(f, lt, lw)
         rand = b * (1 - diepte * (1 - (1 - np.abs(q) ** 2.4) ** (1 / 2.4)))
         mee = np.clip((rel - 0.12) * 3, 0, 1)                                     # bij de hoofdnerf is er nog geen groef
-        voor = dik - bol * b * rel ** 2 + nerf * (np.exp(-(x / (0.09 * b + 0.0012)) ** 2) - 0.45 * np.exp(-((x - 0.24 * b) / (0.08 * b + 0.001)) ** 2)) \
+        voor = dik - bol * b * rel ** 2 + nerf * (np.exp(-(x / (wijd * b + 0.0012)) ** 2) - 0.45 * np.exp(-((x - 0.24 * b) / (0.08 * b + 0.001)) ** 2)) \
             - diep * mee * np.exp(-((1 - np.abs(q)) / 0.24) ** 2) + 0.35 * diep * mee * (1 - q * q) + tip * rel ** 3 * (1 - q * q) \
             - 0.5 * dik * np.clip(rel, 0, 1) ** 6
         achter = -np.interp(f, ot, ow) - bol * b * rel ** 2
         return np.maximum(np.maximum(h - voor, achter - h), (x - rand) * 0.85) * 0.85
 
     klei.langs(L, N, vorm, ver, k)
+
+
+def lint(klei, punten, normaal, dik, diep, k=0.002, n=5):
+    """Lint op zijn kant: de rand van dik x 2 breed kijkt naar normaal, het lint zelf loopt diep de steen in. diep = getal of per punt."""
+    L, _ = kromme(punten, n)
+    N = np.array(vloeiend(normaal, n), float)
+    weg = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))])
+    D = np.interp(np.linspace(0, 1, len(L)), np.linspace(0, 1, np.size(diep)), np.atleast_1d(diep)) if np.ndim(diep) else np.full(len(L), diep)
+    r = 0.004
+
+    def vorm(t, w, h):
+        d = np.interp(t, weg, D)
+        q = np.stack([np.abs(w) - dik + r, np.abs(h + d / 2) - d / 2 + r])
+        return np.hypot(np.maximum(q[0], 0), np.maximum(q[1], 0)) + np.minimum(np.maximum(q[0], q[1]), 0) - r
+    klei.langs(L, N, vorm, max(D.max(), dik) + 0.006, k)
 
 
 def veelhoek(x, y, punten):

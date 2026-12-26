@@ -23,7 +23,8 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | F65731 | 1892 | de hele zuilrij met bogen, sluitsteen, gestreepte zuiltjes en bundels | hoogten, bogen, kapiteel |
 | F65729 | 1895 | zuil aan de pleinkant, bogen aan de kant van de middenbeuk, zijmuur van het risaliet | hoogten, casementen, blinde boog |
 | F65733 | 1892 | open muil van een masker | kapiteel |
-| HUA-beeldbank 152535 | 1945-1947 | zuil gestut; kapitelen en leeuwenkoppen op de sluitstenen van de bogen nog aanwezig | toestand tot 1944 |
+| HUA-beeldbank 152535 | 1945-1947 | zuil gestut; kapitelen en de sluitsteen met de leeuwenkop nog aanwezig | toestand tot 1944; sluitsteen |
+| HUA-beeldbank 152534 | uiterlijk 1913 | dezelfde sluitsteen van de andere kant (ZN36252 is een gespiegelde afdruk) | sluitsteen met de leeuw |
 
 ## Wat we weten
 
@@ -46,6 +47,8 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Groef naast de kraal | 0,065 m achter het voorvlak | F65729 | B |
 | Blinde boog op de zijmuur van het risaliet | dagkanten y -1,11 en 1,16; achterwand x 5,045; pijler op de hoek vanaf y -1,18 | F65729; 959-3210 | B |
 | Gestreept zuiltje | baksteen en natuursteen om en om: vier hele banden natuursteen aan de zijbeuk, zes aan de middenbeuk | F65729, F65731 | B |
+| Sluitsteen van de middenboog | 7,17-7,85 m; halfronde dekplaat met straal 0,30 m; kader 0,60 m breed, met de oren 0,67 m; hangt voorover van 0,02 m (onder) tot 0,35 m (boven) voor de muur | F65731 en F65733 (gesneden), F65729 | B |
+| Vulling van de sluitstenen | noordelijke rij: aan beide kanten bladwerk; zuidelijke rij: brullende leeuw aan de zijbeuk, kop met krulhaar aan de middenbeuk | F65731, F65733, F65729; HUA 152534 en 152535 | B; de kop met krulhaar C |
 | Kapiteeltje op het zuiltje | zijbeuk 7,45-7,90 m, middenbeuk 8,28-8,77 m | F65731, F65729, F65730 | B |
 | Kapiteeltje boven de sluitsteen | 8,345-8,755 m, met drie lagen baksteen op een hogere voet | F65729 | B |
 | Bundel op het kapiteeltje | drie pijlers strak tegen elkaar, samen 0,69 m; de middelste 0,275 m breed met twee schuine kanten, de zijpijlers 0,205 m en 0,14 m terug. Steenlaag op 8,75-8,95 m (zijbeuk) en 9,585-9,78 m (middenbeuk), bij alle drie gelijk | 959-3211 (gewelfplan); F65729, F65730, F65731, F65733 | A (plaats), B (lagen) |
@@ -61,13 +64,13 @@ eerder de onderkant.
 ## Het model nu
 
 - Code: `bouwlib/interieur_bogen.py` (`hoofdzuil`, `dekplaat`, `scheiboog`, `schalk`, `bundel`, `muurstukken`, `arcaden`)
-  en `bouwlib/interieur_detail.py` (`kapiteel`, `sluitsteen`, `kapiteeltje`, `beeldhouwwerk`).
+  en `bouwlib/interieur_detail.py` (`kapiteel`, `kapiteeltje`, `beeldhouwwerk`). De sluitstenen staan in `bouwlib/beelden/sluitsteen.py`.
   Maten in `interieur.toml` [zuilen] en [bogen], per maat verantwoord.
 - Zuilharten en schachten liggen op 959-3210 binnen 0,02 m, muurzuilen en muurstukken ook.
 - Halsring, dekplaat, bogen en lijsten vallen op F65731, F65730 en F65729 binnen 0,03 m. Eerst was dat 0,11 m: de camera van
   F65731 stond te hoog, en de maten boven de zuilen waren een gemiddelde. De drie camera's zijn samen opnieuw gepast.
-- Het beeldhouwwerk zijn drie vormen als instantie: 8 kapitelen (8.784 driehoeken), 4 sluitstenen (5.162) en 18
-  kapiteeltjes (1.376). Samen 116.000 driehoeken, eerst ruim een miljoen.
+- Het beeldhouwwerk staat er als instantie: 8 kapitelen (8.784 driehoeken), 18 kapiteeltjes (1.376) en 4 sluitstenen in drie
+  vormen (36.300; in de lichte kijker 5.140 en in het webmodel 1.700).
 
 ## Interpretatie
 
@@ -75,8 +78,11 @@ eerder de onderkant.
   van de console maar een kop, in profiel. Bij koppen op de hoeken zou daar een kop naar de camera toe staan. Nagerekend
   over twee zuilen, elk met de best passende afstand: twee dieren langs de bogen wijken hooguit 6 px af (ca. 3 cm), vier op
   de hoeken 15 px (ca. 7 cm). Op F65730 en F65729 staan de dieren ook in profiel naast de console.
-- **Trekken van het dier en de sluitsteen:** de foto's tonen de hoofdvorm: brede nek met geschulpte rand, overhangende kop,
+- **Trekken van het dier op het kapiteel:** de foto's tonen de hoofdvorm: brede nek met geschulpte rand, overhangende kop,
   open bek, oorring en krulhaar (B). De voorkant van de kop staat op geen foto (C).
+- **Koppen op de zuidelijke sluitstenen.** De leeuw staat op twee foto's; de indeling is daarvan afgelezen (B). De fijne vorm van zijn
+  gezicht komt van de leeuwen aan het perron, die van dichtbij te fotograferen zijn (C). De kop aan de middenbeuk is op F65731 maar 90
+  beeldpunten hoog: een ronde open mond, een lichte band op het voorhoofd en krulhaar (C).
 - **Geen zuiltje aan de zijbeukkant van de muurzuilen:** op F65731 komen daar de bogen van de wanden samen.
 - **Blinde boog op de zijmuur van het risaliet:** staat op F65729, met een pijler onder het andere eind. 959-3210 tekent
   de nis en de pijler, geen blad de boog zelf.
