@@ -1,12 +1,12 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film } from './film/speler.js?v=my4g5n5y';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my4g5n5y';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my4g5n5y';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my4g5n5y';
-import { Planten, leesPlanten } from './planten.js?v=my4g5n5y';
-import { Texturen } from './texturen.js?v=my4g5n5y';
-import { Vooruit } from './vooruit.js?v=my4g5n5y';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my4g5n5y';
+import { film } from './film/speler.js?v=my4l66cl';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my4l66cl';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my4l66cl';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my4l66cl';
+import { Planten, leesPlanten } from './planten.js?v=my4l66cl';
+import { Texturen } from './texturen.js?v=my4l66cl';
+import { Vooruit } from './vooruit.js?v=my4l66cl';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my4l66cl';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
@@ -167,9 +167,10 @@ if (zoek.has('kaal')) toneel.classList.add('kaal');          // alleen het beeld
 let inhoud, motor, model, stroom, texturen, loper, vloer, vooraf, punten = [], begin, klaar = false;
 const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, gewicht: 0, rust: false };
 const meet = { t: [], fps: 0, gpu: 0, gpuRij: [], laatst: 0 };
+const minder = matchMedia('(prefers-reduced-motion: reduce)');        // vraagt iemand op zijn apparaat om minder beweging
 const onrustig = (n = 10) => { S.onrust = Math.max(S.onrust, n); S.rust = false; };
 // Motion blur, van 0 (uit) tot 10: dan staat de sluiter 1/48 seconde open, zoals bij film. Wie op zijn apparaat om minder beweging vraagt, begint op 0.
-S.blur = klem(Math.round(Number(zoek.get('blur') ?? onthoud.lees('volledig-blur') ?? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3))) || 0, 0, 10);
+S.blur = klem(Math.round(Number(zoek.get('blur') ?? onthoud.lees('volledig-blur') ?? (minder.matches ? 0 : 3))) || 0, 0, 10);
 
 // ---------------------------------------------------------------- het weer (zie zetWeer in kijker.js)
 let licht;
@@ -311,7 +312,7 @@ async function meetRondje() {
   rondje = { t: [], gpu: [], maat: [], drie: 0 };
   knop.disabled = true; knop.textContent = 'bezig…'; $('m-rondje').textContent = '';
   for (const stuk of [['Van boven', 'Plein', 'Onder de luifel', 'De hal', 'Loketten', 'Voorwand'], ['Naar de tunnel', 'Onder de kap', 'Perron']]) {
-    loper.zet(bij[stuk[0]]); S.direct = 4; onrustig(12);
+    spring(bij[stuk[0]]);
     await pauze(1500);
     rondje.aan = true;
     for (const n of stuk.slice(1)) { kiesPunt(bij[n]); loper.ga(bij[n]); while (loper.vlucht) await pauze(60); }
@@ -427,7 +428,7 @@ function bediening() {
   for (const p of punten) {
     const k = Object.assign(document.createElement('button'), { type: 'button', className: 'punt', textContent: p.naam });
     if (p.binnen) k.append(Object.assign(document.createElement('i'), { className: 'binnen', title: 'binnen' }));
-    k.addEventListener('click', () => { kiesPunt(p); loper.ga(p); });
+    k.addEventListener('click', () => { kiesPunt(p); if (minder.matches) spring(p); else loper.ga(p); });
     p.knop = k; rij.append(k);
   }
   $('weer').addEventListener('input', (e) => zetWeer(+e.target.value / 100));
@@ -448,6 +449,8 @@ function bediening() {
   // vanuit de achtergrond naar de videokaart gaat.
   document.addEventListener('visibilitychange', () => { if (document.hidden || !klaar) return; motor.lijstNieuw = true; for (const c of motor.kaskades) c.vers = false; onrustig(20); });
 }
+/** Ergens anders staan zonder ernaartoe te vliegen. */
+function spring(s) { loper.zet(s); S.direct = 4; S.gewogen = false; motor.lijstNieuw = true; onrustig(12); }
 function kiesPunt(p) { for (const q of punten) q.knop?.setAttribute('aria-pressed', String(q === p)); }
 
 // ---------------------------------------------------------------- van de film naar het model (film/speler.js)
@@ -460,8 +463,7 @@ const voorFilm = {
   },
   /** De plek van een fotograaf: plaats in de maten van het model (Blender), hoeken in graden, schuif in beeldpunten van het scherm. */
   zet({ pos, yaw, pitch, rol, fov, schuif: [x, y] }) {
-    loper.zet({ oog: b2t(pos), yaw: rad(yaw), pitch: rad(pitch), rol: rad(rol), fov, schuif: [x / toneel.clientWidth, y / toneel.clientHeight] });
-    kiesPunt(null); S.direct = 4; S.gewogen = false; motor.lijstNieuw = true; onrustig(12);
+    spring({ oog: b2t(pos), yaw: rad(yaw), pitch: rad(pitch), rol: rad(rol), fov, schuif: [x / toneel.clientWidth, y / toneel.clientHeight] }); kiesPunt(null);
   },
   naarBegin(ms) { kiesPunt(begin); loper.ga(begin, ms / 1000); },
 };
@@ -592,6 +594,6 @@ function fout(e) {
   $('ladentekst').textContent = e.webgpu ? e.message : `Dat lukte niet: ${e.message}`;
   film.mislukt(e.message);
 }
-window.__station = { get motor() { return motor; }, get model() { return model; }, get stroom() { return stroom; }, get texturen() { return texturen; }, get loper() { return loper; }, get inhoud() { return inhoud; }, get klaar() { return klaar; }, get vooraf() { return vooraf; }, film, voorFilm, net, gehad, planten, S, R, KEUZE, LICHT, meet, tijden, stand, zetWeer, onrustig, meetRondje, ga: (n) => { loper.zet(punten.find((p) => p.naam === n)); S.direct = 4; onrustig(12); S.gewicht = 0; } };
+window.__station = { get motor() { return motor; }, get model() { return model; }, get stroom() { return stroom; }, get texturen() { return texturen; }, get loper() { return loper; }, get inhoud() { return inhoud; }, get klaar() { return klaar; }, get vooraf() { return vooraf; }, film, voorFilm, net, gehad, planten, S, R, KEUZE, LICHT, meet, tijden, stand, zetWeer, onrustig, meetRondje, ga: (n) => spring(punten.find((p) => p.naam === n)) };
 // een telefoon die ook in de zuinige stand vastliep, kan dit model niet aan
 if (!(vastgelopen && alZuinig && naarGewoon())) start().catch(fout);
