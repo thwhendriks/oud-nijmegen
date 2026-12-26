@@ -10,6 +10,46 @@
     "px": [4272, 2848]
   },
   {
+    "naam": "C2025-3",
+    "jaar": "2025",
+    "maker": "Sneeuwvlakte",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:Station_Nijmegen_(2025)-3.jpg",
+    "licentie": "CC BY-SA 4.0",
+    "beeld": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Station_Nijmegen_%282025%29-3.jpg",
+    "px": [4272, 2848]
+  },
+  {
+    "naam": "C2019-1",
+    "jaar": "2019",
+    "maker": "Fantaglobe11",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:2019-03-08_Station_Nijmegen_voorzijde_(1).jpg",
+    "licentie": "CC BY-SA 4.0",
+    "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/2019-03-08_Station_Nijmegen_voorzijde_%281%29.jpg/1920px-2019-03-08_Station_Nijmegen_voorzijde_%281%29.jpg",
+    "px": [1920, 1442]
+  },
+  {
+    "naam": "C2016",
+    "jaar": "2016",
+    "maker": "Michielverbeek",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:Nijmegen,_het_centrale_treinstation_foto5_2016-05-05_19.57.jpg",
+    "licentie": "CC BY-SA 4.0",
+    "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Nijmegen%2C_het_centrale_treinstation_foto5_2016-05-05_19.57.jpg/1920px-Nijmegen%2C_het_centrale_treinstation_foto5_2016-05-05_19.57.jpg",
+    "px": [1920, 1303]
+  },
+  {
+    "naam": "C2014",
+    "jaar": "2014",
+    "maker": "Leonard J. DeFrancisci",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:Nijmegen_railway_station_(Netherlands)_001.jpg",
+    "licentie": "CC BY-SA 4.0",
+    "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Nijmegen_railway_station_%28Netherlands%29_001.jpg/1920px-Nijmegen_railway_station_%28Netherlands%29_001.jpg",
+    "px": [1920, 1434]
+  },
+  {
     "naam": "C2013",
     "jaar": "2013",
     "maker": "Metro Centric",
@@ -18,6 +58,57 @@
     "licentie": "CC BY 2.0",
     "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Nijmegen_station_%289883452794%29.jpg/1920px-Nijmegen_station_%289883452794%29.jpg",
     "px": [1920, 1280]
+  },
+  {
+    "naam": "C2008",
+    "jaar": "2008",
+    "maker": "Sjaak Kempe",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:20080628_Station_Nijmegen.jpg",
+    "licentie": "CC BY 2.0",
+    "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/20080628_Station_Nijmegen.jpg/1920px-20080628_Station_Nijmegen.jpg",
+    "px": [1920, 1440]
+  },
+  {
+    "naam": "C2007",
+    "jaar": "2007",
+    "maker": "Stefan Flöper",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:Nijmegen_Centraal_Station.jpg",
+    "licentie": "CC BY-SA 4.0",
+    "noot": "De maker dateert de foto 10 juli 2007, de dag waarop die op Wikimedia Commons kwam. De datum 19 mei 2018 op die pagina komt uit het bestand en kan niet kloppen",
+    "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Nijmegen_Centraal_Station.jpg/1920px-Nijmegen_Centraal_Station.jpg",
+    "px": [1920, 1412]
+  },
+  {
+    "naam": "C2006",
+    "jaar": "2006",
+    "maker": "Michielverbeek",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:Nijmegen,_NS_station_2006-08-23_10.07.JPG",
+    "licentie": "CC BY-SA 3.0",
+    "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Nijmegen%2C_NS_station_2006-08-23_10.07.JPG/1920px-Nijmegen%2C_NS_station_2006-08-23_10.07.JPG",
+    "px": [1920, 1440]
+  },
+  {
+    "naam": "DF5053",
+    "jaar": "2004",
+    "maker": "Jacques van Dinteren",
+    "bron": "RAN DF5053",
+    "link": "https://hdl.handle.net/21.12122/2462740875",
+    "licentie": "CC BY-SA 4.0",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2463048595",
+    "px": [2272, 1515]
+  },
+  {
+    "naam": "C2003",
+    "jaar": "2003",
+    "maker": "IJsbrand Heins, Rijksdienst voor het Cultureel Erfgoed",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:Overzicht._Gezicht_op_toren_met_de_fietsenstalling_op_de_voorgrond_-_Nijmegen_-_20337478_-_RCE.jpg",
+    "licentie": "CC BY-SA 4.0",
+    "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Overzicht._Gezicht_op_toren_met_de_fietsenstalling_op_de_voorgrond_-_Nijmegen_-_20337478_-_RCE.jpg/1920px-Overzicht._Gezicht_op_toren_met_de_fietsenstalling_op_de_voorgrond_-_Nijmegen_-_20337478_-_RCE.jpg",
+    "px": [1920, 1939]
   },
   {
     "naam": "F24321",
@@ -30,15 +121,84 @@
     "px": [1744, 1227]
   },
   {
+    "naam": "ZN35912-A",
+    "jaar": "1989",
+    "maker": "Ber van Haren",
+    "bron": "RAN ZN35912-A",
+    "link": "https://hdl.handle.net/21.12122/2325306494",
+    "licentie": "CC0",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2325445597",
+    "px": [2574, 1945]
+  },
+  {
+    "naam": "KN14358-9",
+    "jaar": "1986",
+    "maker": "Ber van Haren",
+    "bron": "RAN KN14358-9",
+    "link": "https://hdl.handle.net/21.12122/39709",
+    "licentie": "CC0",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2460111267",
+    "px": [1708, 1138]
+  },
+  {
+    "naam": "ZN34628-B",
+    "jaar": "1983",
+    "maker": "Ber van Haren",
+    "bron": "RAN ZN34628-B",
+    "link": "https://hdl.handle.net/21.12122/2304000017",
+    "licentie": "CC0",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2304014784",
+    "px": [2608, 2616]
+  },
+  {
+    "naam": "KN13406-30",
+    "jaar": "1981",
+    "maker": "Ber van Haren",
+    "bron": "RAN KN13406-30",
+    "link": "https://hdl.handle.net/21.12122/77185",
+    "licentie": "CC0",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2418799032",
+    "px": [1707, 1124]
+  },
+  {
+    "naam": "F32934",
+    "jaar": "1977",
+    "maker": "Theo Hendriks",
+    "bron": "RAN F32934",
+    "link": "https://hdl.handle.net/21.12122/159751",
+    "licentie": "CC0",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13862497",
+    "px": [2036, 1381]
+  },
+  {
     "naam": "HUA150572",
     "jaar": "1975",
     "maker": "Nederlandse Spoorwegen",
     "bron": "Het Utrechts Archief 150572",
     "link": "https://commons.wikimedia.org/wiki/File:HUA-150572-Gezicht_op_parkeerplaatsen_en_de_toegang_tot_het_NS_station_Nijmegen_te_Nijmegen.jpg",
     "licentie": "CC0",
-    "noot": "Het archief dateert de foto tussen 1975 en 1977",
     "beeld": "https://upload.wikimedia.org/wikipedia/commons/5/58/HUA-150572-Gezicht_op_parkeerplaatsen_en_de_toegang_tot_het_NS_station_Nijmegen_te_Nijmegen.jpg",
     "px": [1749, 1234]
+  },
+  {
+    "naam": "HUA150570",
+    "jaar": "1971",
+    "maker": "Nederlandse Spoorwegen",
+    "bron": "Het Utrechts Archief 150570",
+    "link": "https://commons.wikimedia.org/wiki/File:HUA-150570-Gezicht_vanaf_de_taxistandplaats_op_de_toegang_tot_het_N.S.-station_Nijmegen_te_Nijmegen.jpg",
+    "licentie": "CC0",
+    "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/HUA-150570-Gezicht_vanaf_de_taxistandplaats_op_de_toegang_tot_het_N.S.-station_Nijmegen_te_Nijmegen.jpg/1920px-HUA-150570-Gezicht_vanaf_de_taxistandplaats_op_de_toegang_tot_het_N.S.-station_Nijmegen_te_Nijmegen.jpg",
+    "px": [1920, 1370]
+  },
+  {
+    "naam": "F33209",
+    "jaar": "1960",
+    "maker": "A.A. van der Borg",
+    "bron": "RAN F33209",
+    "link": "https://hdl.handle.net/21.12122/262496",
+    "licentie": "CC BY-SA 4.0",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13997551",
+    "px": [1439, 967]
   },
   {
     "naam": "HUA150569",
@@ -49,6 +209,16 @@
     "licentie": "CC0",
     "beeld": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/HUA-150569-Afbeelding_van_wachtende_mensen_op_het_busstation_aan_het_Stationsplein_te_Nijmegen._Op_de_achtergrond_het_N.S.-station_Nijmegen.jpg/1920px-HUA-150569-Afbeelding_van_wachtende_mensen_op_het_busstation_aan_het_Stationsplein_te_Nijmegen._Op_de_achtergrond_het_N.S.-station_Nijmegen.jpg",
     "px": [1920, 1920]
+  },
+  {
+    "naam": "D1035",
+    "jaar": "1956",
+    "maker": "Jeroen van Lith",
+    "bron": "RAN D1035",
+    "link": "https://hdl.handle.net/21.12122/2275746144",
+    "licentie": "CC0",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2275746150",
+    "px": [1067, 1626]
   },
   {
     "naam": "HUA150563",
@@ -105,13 +275,139 @@
     "px": [2129, 1410]
   },
   {
+    "naam": "F21806",
+    "jaar": "1894",
+    "maker": "Maker onbekend",
+    "bron": "RAN F21806",
+    "link": "https://hdl.handle.net/21.12122/160263",
+    "licentie": "Publiek domein",
+    "noot": "Het station was nog niet in gebruik. Rechtgetrokken, zodat de gevel op die van 1940 past",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13863065",
+    "px": [2344, 1412]
+  },
+  {
+    "naam": "PETERS",
+    "jaar": "1927",
+    "maker": "Maker onbekend",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:Cornelis_Hendrik_Peters_(1847-1932),_architect.jpg",
+    "licentie": "Publiek domein",
+    "noot": "Portret van de architect, van 4 januari 1927",
+    "beeld": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Cornelis_Hendrik_Peters_%281847-1932%29%2C_architect.jpg",
+    "px": [529, 600]
+  },
+  {
+    "naam": "ACS",
+    "jaar": "tussen 1890 en 1905",
+    "maker": "Maker onbekend, uitgave Detroit Publishing Co.",
+    "bron": "Wikimedia Commons",
+    "link": "https://commons.wikimedia.org/wiki/File:Amsterdam_Centraal_Station2.jpg",
+    "licentie": "Publiek domein",
+    "noot": "Amsterdam Centraal, van Pierre Cuypers en Dolf van Gendt. Ingekleurde foto uit de Library of Congress",
+    "beeld": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Amsterdam_Centraal_Station2.jpg",
+    "px": [3252, 2364]
+  },
+  {
+    "naam": "F91732",
+    "jaar": "1900",
+    "maker": "Jos. Nuss",
+    "bron": "RAN F91732",
+    "link": "https://hdl.handle.net/21.12122/2529068615",
+    "licentie": "Publiek domein",
+    "noot": "Het archief dateert de foto tussen 1898 en 1902",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528331434",
+    "px": [1643, 1061]
+  },
+  {
+    "naam": "F33128",
+    "jaar": "1906",
+    "maker": "I.I. Glaser, Nijmegen",
+    "bron": "RAN F33128",
+    "link": "https://hdl.handle.net/21.12122/339475",
+    "licentie": "Publiek domein",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14097791",
+    "px": [1641, 1064]
+  },
+  {
+    "naam": "F33125",
+    "jaar": "1908",
+    "maker": "Dr. Trenkler Co., Leipzig",
+    "bron": "RAN F33125",
+    "link": "https://hdl.handle.net/21.12122/339455",
+    "licentie": "Publiek domein",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14097767",
+    "px": [1621, 1036]
+  },
+  {
+    "naam": "F33142",
+    "jaar": "1912",
+    "maker": "Maker onbekend",
+    "bron": "RAN F33142",
+    "link": "https://hdl.handle.net/21.12122/65708",
+    "licentie": "Publiek domein",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13741198",
+    "px": [1617, 1028]
+  },
+  {
+    "naam": "F91735",
+    "jaar": "1915",
+    "maker": "Maker onbekend",
+    "bron": "RAN F91735",
+    "link": "https://hdl.handle.net/21.12122/2529068737",
+    "licentie": "Publiek domein",
+    "noot": "Het archief dateert de foto tussen 1914 en 1916",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=2528331437",
+    "px": [1588, 1005]
+  },
+  {
+    "naam": "F62819",
+    "jaar": "1920",
+    "maker": "Jacob Krapohl, Mönchengladbach",
+    "bron": "RAN F62819",
+    "link": "https://hdl.handle.net/21.12122/290749",
+    "licentie": "Publiek domein",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=14034687",
+    "px": [1582, 1041]
+  },
+  {
+    "naam": "GN355-B",
+    "jaar": "1927",
+    "maker": "Maker onbekend",
+    "bron": "RAN GN355-B",
+    "link": "https://hdl.handle.net/21.12122/98129",
+    "licentie": "Publiek domein",
+    "noot": "Het archief dateert de foto tussen 1925 en 1930",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13784182",
+    "px": [2976, 1831]
+  },
+  {
+    "naam": "F63728",
+    "jaar": "1931",
+    "maker": "A.A. van der Borg",
+    "bron": "RAN F63728",
+    "link": "https://hdl.handle.net/21.12122/58231",
+    "licentie": "CC BY-SA 4.0",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13731566",
+    "px": [1638, 1048]
+  },
+  {
+    "naam": "F33189",
+    "jaar": "1935",
+    "maker": "A.S.B. Utrecht",
+    "bron": "RAN F33189",
+    "link": "https://hdl.handle.net/21.12122/224280",
+    "licentie": "Publiek domein",
+    "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13949385",
+    "px": [1626, 1034]
+  },
+  {
     "naam": "GN8177",
     "jaar": "1940",
     "maker": "Maker onbekend",
     "bron": "RAN GN8177",
     "link": "https://hdl.handle.net/21.12122/17740",
     "licentie": "Publiek domein",
-    "noot": "Het archief dateert de foto omstreeks 1930. De zuil met wielen en bliksems past bij het feest voor de eerste elektrische trein, rond 1 april 1940. Een zwarte vlek op het negatief is bijgewerkt. Het model toont het gebouw zoals het tussen 1935 en 1939 was",
+    "noot": "Het archief dateert de foto omstreeks 1930. De witte zuil met wielen is de verkeerszuil van Charles Estourgie voor het Spoorwegfeest, toen op 30 maart 1940 de eerste elektrische trein reed. Een zwarte vlek op het negatief is bijgewerkt. Het model toont het gebouw zoals het tussen 1935 en 1939 was",
     "beeld": "https://studiezaal.nijmegen.nl/HttpHandler/icoon.ico?file=13678974",
     "px": [3972, 2688]
   }

@@ -3,7 +3,7 @@
 Gebruik:  python3 haal.py <werkmap>
 
 Eerst kijkt hij in referenties/ van het gebouw. Wat daar niet staat, komt van het adres in het veld "beeld": het Regionaal Archief
-Nijmegen (studiezaal.nijmegen.nl) of Wikimedia Commons. Eén voor één en met een pauze ertussen. Klopt de maat van een foto niet met
+Nijmegen (studiezaal.nijmegen.nl) of Wikimedia Commons. Eén voor één en met een pauze van vier tellen ertussen: Commons weigert wie sneller vraagt. Klopt de maat van een foto niet met
 fotos.json, dan stopt hij: de knipmaten in knipsels.json horen bij precies deze foto's.
 """
 import json
@@ -45,7 +45,7 @@ def main():
             vraag = urllib.request.Request(foto["beeld"], headers={"User-Agent": "foto-haler/1.0"})
             with urllib.request.urlopen(vraag, timeout=90) as antwoord:
                 data = antwoord.read(40_000_000)
-            time.sleep(1)
+            time.sleep(4)
         if maat(data) != foto["px"]:
             sys.exit(f"{foto['naam']}: kreeg {maat(data)} in plaats van {foto['px']} van {foto['beeld']}")
         with open(pad, "wb") as bestand:

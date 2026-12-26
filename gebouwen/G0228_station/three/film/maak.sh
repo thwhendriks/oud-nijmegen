@@ -8,7 +8,7 @@
 # Haalt de foto's op die er nog niet zijn, knipt ze uit, neemt beide films op en zet alles klaar in three/uit/film/. Daarna zet
 #   THREE_FILM=1 node three/gereedschap/pak.mjs --alleen-web
 # de film in three/site/. Werkbestanden staan in three/cache/film/. Die mappen komen niet in git: er zitten archieffoto's in.
-# Duur op de Mac mini M1: ongeveer vier minuten. Wat er nodig is en hoe je iets verandert, staat in LEESMIJ.md.
+# Duur op de Mac mini M1: ruim zes minuten. Wat er nodig is en hoe je iets verandert, staat in LEESMIJ.md.
 set -eu
 zmodload zsh/mathfunc
 FILM="${0:A:h}"; THREE="${FILM:h}"
@@ -40,7 +40,7 @@ echo "1/5 foto's ophalen"
 $PY "$FILM/haal.py" "$WERK"
 
 echo "2/5 foto's knippen"
-$PY -c 'import json, sys; print("\n".join(n for n, m in json.load(open(sys.argv[1])).items() if "toren_top" in m))' "$FILM/knipsels.json" \
+$PY -c 'import json, sys; print("\n".join(n for n, m in json.load(open(sys.argv[1])).items() if "snee" in m))' "$FILM/knipsels.json" \
   | xargs -P 4 -n 1 $PY "$FILM/knip.py" "$WERK" & knip=$!
 $PY "$FILM/voorgevel.py" "$WERK" & gevel=$!
 wait $knip; wait $gevel
@@ -57,7 +57,7 @@ for m in liggend staand; do
   rm -rf "$A"; mkdir -p "$A/letters" "$A/papier"
   cp "$FILM/film.js" "$FILM/film.css" "$WERK/maten.js" "$NM/gsap/dist/gsap.min.js" "$A/"
   cp "$WERK"/papier/*.webp "$A/papier/"
-  for l in jost/600 jost/800 figtree/900 fira-sans/900 archivo-black/400 caprasimo/400 bevan/400 abril-fatface/400; do
+  for l in jost/600 jost/800 figtree/900 fira-sans/900 archivo-black/400 caprasimo/400 bevan/400 abril-fatface/400 limelight/400 amarante/400 gravitas-one/400; do
     cp "$NM/@fontsource/${l%/*}/files/${l%/*}-latin-${l#*/}-normal.woff2" "$A/letters/${l%/*}-${l#*/}.woff2"
   done
   cp "$NM/@fontsource/fira-sans/files/fira-sans-latin-900-italic.woff2" "$A/letters/fira-sans-900i.woff2"

@@ -1,20 +1,21 @@
-"""Maakt de platen voor het slot van de film: de voorgevel van voor de oorlog en dezelfde gevel als ruïne, precies op elkaar.
+"""Maakt drie platen van dezelfde voorgevel, precies op elkaar: van voor de oorlog, als ruïne, en toen hij net klaar was.
 En de drie foto's van 1944, die niet geknipt worden.
 
 Gebruik:  python3 voorgevel.py <werkmap>
 
 Uit:  papier/voor-heel.webp    RAN GN8177. Hiermee gaat de film over in het model
       papier/voor-ruine.webp   HUA 155205, rechtgetrokken op GN8177
+      papier/voor-nieuw.webp   RAN F21806 uit 1894, rechtgetrokken op GN8177
       papier/d-<naam>.webp     F33020, F64265 en F26984
 
-Beide platen zijn 2000 x 1354 beeldpunten. De veelhoeken hieronder zijn aangewezen op de plaat van 1600 breed.
+De platen zijn 2000 x 1354 beeldpunten. De veelhoeken hieronder zijn aangewezen op de plaat van 1600 breed.
 """
 import sys
 
 import cv2
 import numpy as np
 
-from knip import KNIPSELS, lees, schrijf, snijrand, toon, vul
+from knip import KNIPSELS, lees, masker, schrijf, snijrand, toon, vul
 
 W, H = 2000, 1354
 K = W / 1600
@@ -65,12 +66,8 @@ def zonder_vlek(foto):
     return foto * (1 - vlek) + vulling * vlek
 
 
-def heel(werk):
-    kleur, _, masker = lees(werk, "GN8177")
-    foto = cv2.imread(f"{werk}/foto/GN8177.jpg", cv2.IMREAD_GRAYSCALE)
-    dekt = cv2.resize(masker, (W, H), interpolation=cv2.INTER_CUBIC)
-    dekt = np.minimum(np.minimum(dekt, 255 - plaat(DOORKIJK)), ONDER)
-    # de omtrek als knipsel: iets ruimer en recht geknipt, met de gaten erin
+def omtrek(dekt):
+    """De omtrek als knipsel: iets ruimer en recht geknipt, met de gaten erin."""
     vorm = cv2.dilate((dekt > 110).astype("uint8"), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
     randen, boom = cv2.findContours(vorm, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
     groot = np.zeros((H * 3, W * 3), "uint8")
@@ -78,11 +75,31 @@ def heel(werk):
         if cv2.contourArea(rand) >= 60:
             recht = cv2.approxPolyDP(rand, 1.3, True)[:, 0]
             cv2.fillPoly(groot, [np.int32(np.round((recht + 0.5) * 3 * 16))], 255 if ouder < 0 else 0, cv2.LINE_AA, 4)
-    dekt = np.minimum(cv2.resize(groot, (W, H), interpolation=cv2.INTER_AREA), ONDER)
+    return np.minimum(cv2.resize(groot, (W, H), interpolation=cv2.INTER_AREA), ONDER)
+
+
+def heel(werk):
+    kleur, _, masker = lees(werk, "GN8177")
+    foto = cv2.imread(f"{werk}/foto/GN8177.jpg", cv2.IMREAD_GRAYSCALE)
+    dekt = cv2.resize(masker, (W, H), interpolation=cv2.INTER_CUBIC)
+    dekt = omtrek(np.minimum(np.minimum(dekt, 255 - plaat(DOORKIJK)), ONDER))
     glad = cv2.GaussianBlur(zonder_vlek(foto), (0, 0), 0.75)
     beeld = cv2.warpAffine(glad, np.float64([[W / foto.shape[1], 0, 0], [0, H / foto.shape[0], 0]]), (W, H), flags=cv2.INTER_CUBIC)[..., None] / 255
     schrijf(f"{werk}/papier/voor-heel.webp", snijrand(toon(beeld, dekt, 0.80), dekt), dekt, 86)
     return kleur.shape[1]
+
+
+def nieuw(werk):
+    """De gevel in 1894. Eén rechte verdraaiing is genoeg: op het gebouw is er in 46 jaar niets verschoven."""
+    maten = KNIPSELS["F21806"]
+    foto = cv2.imread(f"{werk}/foto/F21806.jpg", cv2.IMREAD_GRAYSCALE)
+    punten = np.float32(maten["gevel"])                             # [x, y] op F21806, [x, y] op GN8177, allebei op 1600 breed
+    h, _ = cv2.findHomography(punten[:, :2], punten[:, 2:])
+    s = 1600 / foto.shape[1]
+    recht = cv2.warpPerspective(foto, np.diag([K, K, 1.0]) @ h @ np.diag([s, s, 1.0]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    klein = cv2.cvtColor(cv2.resize(recht, (1600, 1083), interpolation=cv2.INTER_AREA), cv2.COLOR_GRAY2BGR)
+    dekt = omtrek(np.minimum(cv2.resize(masker(klein, maten), (W, H), interpolation=cv2.INTER_CUBIC), ONDER))
+    schrijf(f"{werk}/papier/voor-nieuw.webp", snijrand(toon(recht.astype("float32")[..., None] / 255, dekt, maten["gamma"]), dekt), dekt, 86)
 
 
 def lege_vensters(grijs, vakken):
@@ -139,5 +156,6 @@ def document(werk, naam, breed):
 if __name__ == "__main__":
     _werk = sys.argv[1]
     ruine(_werk, heel(_werk))
+    nieuw(_werk)
     for _naam, _breed in (("F33020", 1400), ("F64265", 1400), ("F26984", 1269)):
         document(_werk, _naam, _breed)

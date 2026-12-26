@@ -248,8 +248,12 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 
 - De klok die terugdraait naar 13.28 uur is de torenklok van het station van 1954. Ze laat zien wanneer de bommen vielen. Of er toen
   op het oude station een klok stil bleef staan, is niet bekend.
-- De laatste foto (GN8177) dateert het archief omstreeks 1930. In de film staat er 1940 bij: de versiering op het plein past
-  bij het feest voor de eerste elektrische trein, rond 1 april 1940. Dat is een afleiding.
+- De laatste foto (GN8177) dateert het archief omstreeks 1930. In de film staat er 1940 bij: op het plein staat de witte verkeerszuil
+  van het Spoorwegfeest, en kranten van eind maart 1940 beschrijven die.
+- Bij drie ansichtkaarten geeft het archief een periode. In de film staat het midden daarvan: 1900 (1898-1902), 1915 (1914-1916) en
+  1927 (1925-1930).
+- Het jaartal telt elk jaar mee, maar niet van elk jaar is er een foto. De grootste stap is van 1971 naar 1960.
+- "Een paleis" is het woord van één krant, het Algemeen Handelsblad, bij het openingsfeest van augustus 1894.
 - "Bijna 800 mensen kwamen om het leven" gaat over de hele stad. Officieel zijn het er 773, waarschijnlijk meer dan 800. Hoeveel het er bij
   het station waren, is niet gevonden.
 - Foto en model vallen niet overal precies samen. De voorgevel wijkt gemiddeld 0,45 procent van de breedte van de foto af, het
