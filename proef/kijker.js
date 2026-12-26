@@ -11,9 +11,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { leesNiveaus, maakBlokken, zonderBundel } from './niveaus.js?v=my4acfwk';
-import { leesPlanten, maakPlanten } from './planten.js?v=my4acfwk';
-import { film } from './film/speler.js?v=my4acfwk';
+import { leesNiveaus, maakBlokken, zonderBundel } from './niveaus.js?v=my4btdmc';
+import { leesPlanten, maakPlanten } from './planten.js?v=my4btdmc';
+import { film } from './film/speler.js?v=my4btdmc';
 
 const $ = (id) => document.getElementById(id);
 const toneel = $('toneel');

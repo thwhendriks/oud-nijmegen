@@ -4,16 +4,26 @@
 @font-face { font-family: "Lopend"; src: url(jost-800.woff2) format("woff2"); font-weight: 800; font-display: block; }
 
 .film { position: absolute; inset: 0; z-index: 5; overflow: hidden; color: #2c3338; font: 600 15px/1.2 "Lopend", "Gill Sans", "Segoe UI", sans-serif; letter-spacing: 0;
-  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  padding: env(safe-area-inset-top, 0px) 0 max(10px, env(safe-area-inset-bottom, 0px)); }          /* verschuift niets: speler.js leest hier de vrije randen van de telefoon */
 .film-grond { position: absolute; inset: 0; background: #d6d5d0; }
 .film-doek { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .film-doek > * { position: absolute; left: 0; top: 0; margin: 0; max-width: none; }
 .film-jaar { color: #b4412c; font-weight: 800; font-size: 400px; line-height: 1; }
 .film-jaar b { position: absolute; left: 0; top: 0; font-weight: 800; white-space: nowrap; transform-origin: 0 0; }
 .film-foto { width: 2000px; height: 1354px; transform-origin: 0 0; filter: drop-shadow(0 7px 13px rgba(20, 16, 8, .30)); }
-.film-regel { font-weight: 600; letter-spacing: -.018em; line-height: 1.04; white-space: nowrap; }
+.film-regel { text-align: center; font-weight: 600; letter-spacing: -.018em; line-height: 1.04; white-space: nowrap; }
 .film-video { width: 100%; height: 100%; object-fit: fill; background: none; }
-.toneel > .film-video { position: absolute; inset: 0; z-index: 5; object-fit: cover; }        /* tot speler.js hem op het doek legt */
+/* Tot speler.js de video op het doek legt: dezelfde plek die pas() daar uitrekent, anders verspringt de eerste zin. W, H en veilig (x0, x1,
+   y0, y1) zijn die uit MAAT in film/film.js. */
+.toneel > .film-video { --W: 2240; --H: 1170; --x0: 345; --x1: 1895; --y0: 20; --y1: 1050; --hoog: 100vh; --kop: 0px; --vrij: var(--kop); --voet: max(10px, env(safe-area-inset-bottom, 0px));
+  --k: min(max(100vw / var(--W), var(--hoog) / var(--H)), 100vw / (var(--x1) - var(--x0)), (var(--hoog) - var(--kop) - var(--voet)) / (var(--y1) - var(--y0)));
+  position: absolute; z-index: 5; max-width: none; width: calc(var(--k) * var(--W)); height: calc(var(--k) * var(--H));
+  left: calc(-1 * min(var(--k) * var(--x0), max(var(--k) * var(--x1) - 100vw, (var(--k) * var(--W) - 100vw) / 2)));
+  top: calc(-1 * min(var(--k) * var(--y0) - var(--vrij), max(var(--k) * var(--y1) + var(--voet) - var(--hoog), (var(--k) * var(--H) - var(--hoog)) / 2))); }
+@supports (height: 100dvh) { .toneel > .film-video { --hoog: 100dvh; } }
+@media (max-aspect-ratio: 999/1000) { .toneel > .film-video { --W: 1080; --H: 2200; --x0: 40; --x1: 1040; --y0: 240; --y1: 1885; --kop: calc(48px + env(safe-area-inset-top, 0px)); } }
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 1499/1000) { .toneel > .film-video { --vrij: max(0px, min(48px, var(--hoog) - var(--voet) - var(--k) * (var(--y1) - var(--y0)))); } }
 .film-video::-webkit-media-controls { display: none !important; }
 .film-video::-webkit-media-controls-start-playback-button { display: none !important; }
 
@@ -22,7 +32,7 @@
 .toneel.film-aan { background: #d6d5d0; }
 html[data-film="heel"] .toneel.film-aan { background: #ffc917; }
 .toneel.film-aan > .punten, .toneel.film-aan > .groot, .toneel.film-aan > .paneel, .toneel.film-aan > .wenk, .toneel.film-aan > .laden, .toneel.film-aan > .bezig { opacity: 0; pointer-events: none; }
-.toneel.film-na > .wenk { opacity: 0; }                /* eerst 'Loop er zelf rond.', dan pas de aanwijzing hoe */
+.toneel.film-na > .wenk { opacity: 0; }                /* eerst de laatste regel van het verhaal, dan pas de aanwijzing hoe je loopt */
 .toneel.film-aan canvas { opacity: 1; transition: none; }
 
 /* Met een film is de pagina alleen de kijker, over het hele scherm. De teksten eromheen staan uit; wat de licenties vragen
@@ -31,26 +41,30 @@ html[data-film] body > :not(.toneel, dialog, script) { display: none; }
 #filminfo, html[data-film] #groot { display: none; }
 html[data-film] #filminfo { display: grid; }
 
-/* de stand van het laden: een lijn onderin en een regel in de kleuren van de film */
-.film-stand { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; box-sizing: content-box; min-height: 44px;
-  padding: 0 max(18px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); color: var(--film-inkt, #2c3338); }
-.film-lijn { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; overflow: hidden; }
+/* de stand van het laden: een lijn langs de bovenrand en een regel eronder, in de kleuren van de film. Onderin loopt de tijdlijn van de film zelf */
+.film-stand { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; box-sizing: content-box; min-height: 44px;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px)); }
+.film-lijn { position: absolute; left: 0; right: 0; top: 0; height: 4px; overflow: hidden; }
 .film-lijn::before { content: ""; position: absolute; inset: 0; background: var(--film-inkt, #2c3338); opacity: .2; }
 .film-lijn i { position: absolute; inset: 0; background: var(--film-inkt, #2c3338); transform: scaleX(0); transform-origin: 0 0; transition: transform 400ms cubic-bezier(.23, 1, .32, 1); }
-.film-tekst { margin: 0; font-variant-numeric: tabular-nums; }
-.film-knop { position: relative; flex: none; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 22px; font: inherit; color: inherit; background: none; cursor: pointer; touch-action: manipulation;
+.film-tekst { margin: 0; color: var(--film-inkt, #2c3338); font-variant-numeric: tabular-nums; }
+.film-tekst, .film-knop { text-shadow: 0 0 2px var(--film-grond, #d6d5d0), 0 0 5px var(--film-grond, #d6d5d0), 0 0 9px var(--film-grond, #d6d5d0); }          /* een foto kan tot in de hoek komen */
+.film-knop { position: relative; flex: none; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 22px; font: inherit; color: var(--film-inkt, #2c3338); background: none; cursor: pointer; touch-action: manipulation;
   transition: transform 140ms cubic-bezier(.23, 1, .32, 1); }          /* de kleur wisselt meteen, met de film mee */
 .film-knop:first-of-type { margin-right: -16px; }
 .film-knop:active { transform: scale(.97); }
-.film-knop[data-klaar] { margin-right: 0; background: var(--film-inkt, #2c3338); color: var(--film-grond, #d6d5d0); animation: film-klaar 240ms cubic-bezier(.23, 1, .32, 1); }
-@keyframes film-klaar { from { opacity: 0; transform: scale(.96); } }
+/* staat het model klaar, dan alleen een rand om de knop: de film blijft het belangrijkste in beeld */
+.film-knop[data-klaar] { margin-right: 0; }
+.film-knop[data-klaar]::before { content: ""; position: absolute; inset: 5px 0; border-radius: 17px; box-shadow: inset 0 0 0 2px var(--film-inkt, #2c3338); }
+.film-knop[data-fout] { margin-right: 0; background: var(--film-inkt, #2c3338); color: var(--film-grond, #d6d5d0); text-shadow: none; }
 .film :focus-visible { outline: 2px solid var(--film-inkt, #2c3338); outline-offset: 2px; }
-.film-start { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; padding: 0; border: 0; border-radius: 50%; background: #f3f1ea; color: #0b0b0b; display: grid; place-items: center; cursor: pointer;
+.film-start { position: absolute; left: 50%; top: 74%; width: 84px; height: 84px; margin: -42px 0 0 -42px; padding: 0; border: 0; border-radius: 50%; background: #f3f1ea; color: #0b0b0b; display: grid; place-items: center; cursor: pointer;
   box-shadow: 0 7px 13px rgba(20, 16, 8, .30); transition: transform 140ms cubic-bezier(.23, 1, .32, 1); }
 .film-start:active { transform: scale(.95); }
 .film-start svg { width: 34px; height: 34px; margin-left: 5px; fill: currentColor; }
 .film [hidden] { display: none; }
-@media (hover: hover) and (pointer: fine) { .film-knop:not([data-klaar]):hover { text-decoration: underline; text-underline-offset: 4px; } }
+@media (max-height: 420px) { .film-stand { font-size: 13px; } .film-knop { padding: 0 12px; } .film-knop:first-of-type { margin-right: -12px; } .film-knop:is([data-klaar], [data-fout]) { margin-right: 0; } }     /* een liggende telefoon */
+@media (hover: hover) and (pointer: fine) { .film-knop:not([data-klaar], [data-fout]):hover { text-decoration: underline; text-underline-offset: 4px; } }
 
 /* na de overgang: één regel over het model, op de plek van de filmtekst */
 .film-los { pointer-events: none; }
