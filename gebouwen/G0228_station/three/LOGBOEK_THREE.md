@@ -1812,7 +1812,8 @@ gewone kijker heeft hem niet.
 - **Hij begint op 3.** Tim vroeg om iets subtiels. Bij een snelle draai, 89 graden per seconde, is de veeg op telefoonformaat dan 15 beeldpunten lang van de 1714 in de
   hoogte. Op 10 zijn het er 48.
 - **Vraagt een toestel om minder beweging, dan begint hij op 0.**
-- **De keuze wordt onthouden,** ook 0. `?blur=0` tot en met `?blur=10` in het adres gaat voor. Dat is handig om te vergelijken.
+- **De keuze wordt onthouden,** ook 0. `?blur=0` tot en met `?blur=10` achter `/proef-volledig/` gaat voor. Dat is handig om te vergelijken. Achter `/proef/` werkt
+  het niet: met een andere instelling dan `?film=` stuurt die pagina niet door.
 - **Alleen de beweging van de camera telt.** De wijzers van de klokken draaien te langzaam om een veeg te geven.
 
 ### Gemeten
