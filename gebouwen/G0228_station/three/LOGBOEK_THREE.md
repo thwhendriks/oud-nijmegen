@@ -1812,7 +1812,8 @@ gewone kijker heeft hem niet.
 - **Hij begint op 3.** Tim vroeg om iets subtiels. Bij een snelle draai, 89 graden per seconde, is de veeg op telefoonformaat dan 15 beeldpunten lang van de 1714 in de
   hoogte. Op 10 zijn het er 48.
 - **Vraagt een toestel om minder beweging, dan begint hij op 0.**
-- **De keuze wordt onthouden,** ook 0. `?blur=0` tot en met `?blur=10` in het adres gaat voor. Dat is handig om te vergelijken.
+- **De keuze wordt onthouden,** ook 0. `?blur=0` tot en met `?blur=10` achter `/proef-volledig/` gaat voor. Dat is handig om te vergelijken. Achter `/proef/` werkt
+  het niet: met een andere instelling dan `?film=` stuurt die pagina niet door.
 - **Alleen de beweging van de camera telt.** De wijzers van de klokken draaien te langzaam om een veeg te geven.
 
 ### Gemeten
@@ -1832,8 +1833,8 @@ Op een Mac mini M1. Eerst de laatste stap op de videokaart, los gemeten bij draa
 | Computerformaat: lopen, in dezelfde ritten | 58 tot 60 | 50 tot 60 | 60 |
 | Computerformaat: van de film naar het model, drie keer | 59 tot 60 | 59 tot 60 | niet gemeten |
 
-Op computerformaat vielen in vijf van de achttien ritten kort beelden weg: twee keer op 0, drie keer op 3 en nooit op 10. Aan de motion blur ligt dat dus niet. Op de
-Mac draaide intussen ander werk.
+Op computerformaat vielen in vijf van de achttien ritten kort beelden weg: twee keer op 0, drie keer op 3 en nooit op 10. Er is dus geen aanwijzing dat het aan de motion
+blur ligt, maar zo weinig ritten sluiten het ook niet uit. Op de Mac draaide intussen ander werk.
 
 ### Getoetst
 
@@ -1855,6 +1856,11 @@ Mac draaide intussen ander werk.
   en die van het dichtste punt in de buurt, in plaats van met een hele matrix.
 - **Drie gelijke beelden.** Bij het nalopen leken 0, 3 en 10 ineens hetzelfde. Het proefscript gaf de stand nog onder een oude naam door, dus alles stond op 3. De kijker
   zelf was goed.
+
+### Online
+
+Sinds 26 december 2026, 14.25 uur: `gh-pages` 5796ee3a, gebouwd uit 54e11b31 (in `main` met d73a977b). Alleen `proef-volledig/` is vervangen; het model en de film zijn
+gelijk gebleven. Teruggaan: 7c1ca528.
 
 ### Nog open
 
