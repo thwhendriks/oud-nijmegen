@@ -16,7 +16,15 @@ Dat haalt de foto's op, knipt ze uit, neemt de film twee keer op (liggend en sta
 THREE_FILM=1 node gebouwen/G0228_station/three/gereedschap/pak.mjs --alleen-web
 ```
 
-Zonder `THREE_FILM=1` komt er geen film in de site en laadt de kijker zoals altijd. Ook `publiceer.sh` weigert een site met een film erin, tenzij je `THREE_FILM=1` meegeeft. Dat is met opzet: de film bestaat uit archieffoto's, en **of die openbaar online gaan, beslist de gebruiker**. Voor de openbare pagina `proef/` is dat akkoord er sinds 25 december 2026. In git komen de foto's en de film nooit.
+Dat is de gewone kijker. De film die bezoekers meestal zien, staat voor het volledige model, in `proef-volledig/`. Zo komt hij daar:
+
+```bash
+THREE_DELEN=<cache/volledig/<commit>/delen> THREE_SITE=<map> THREE_FILM=1 node gebouwen/G0228_station/three/gereedschap/delen.mjs site
+```
+
+Daarna plaatst `publiceer.sh` hem (zie `LOGBOEK_THREE.md`, #240). Het model verandert daar niet van, dus dat is snel klaar.
+
+Zonder `THREE_FILM=1` komt er geen film in de site en laadt de kijker zoals altijd. Ook `publiceer.sh` weigert een site met een film erin, tenzij je `THREE_FILM=1` meegeeft. Dat is met opzet: de film bestaat uit archieffoto's, en **of die openbaar online gaan, beslist de gebruiker**. Voor de openbare pagina `proef/` is dat akkoord er sinds 25 december 2026, en voor `proef-volledig/` sinds 26 december 2026. In git komen de foto's en de film nooit.
 
 Eenmalig nodig:
 
@@ -111,7 +119,9 @@ Alles in de film hangt van de tijd af, zodat elk beeld precies terug te vinden i
 
 ## De plek van de fotograaf
 
-De kijker zet zijn camera precies achter de laatste foto. Waar die stond, staat in `camera.json`; `camera.py` rekent het uit op de voorgevel, de lichtmast en de telefooncel samen. **Verandert het model in de kijker van maat, draai `camera.py` dan opnieuw**, en daarna `maak.sh`. Anders verspringen de gevel en de mast in de overgang.
+De kijker zet zijn camera precies achter de laatste foto. Waar die stond, staat in `camera.json`; `camera.py` rekent het uit op de voorgevel, de lichtmast en de telefooncel samen. **Verandert het model in de kijker van maat, draai `camera.py` dan opnieuw**, en daarna `maak.sh`. Anders verspringen de gevel en de mast in de overgang. De film zelf verandert daar niet van: alleen `gegevens.js` moet mee.
+
+Sinds 26 december 2026 hoort `camera.json` bij het volledige model, met de nieuwe gevelhoogte (#195). De gewone kijker op `proef/` heeft nog het oudere, hogere model, en zijn eigen `gegevens.js` met de camera die daarbij hoort. Zet die niet over elkaar heen zolang dat model niet opnieuw is gebouwd.
 
 ## Waarmee
 

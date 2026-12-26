@@ -173,7 +173,7 @@ Stand van 26 december 2026. De dossiers in `gebouwen/G0228_station/boom/` geven 
 **30. (Grotendeels opgelost op 25-12-2026.)** De gevel stond ongeveer 4 procent te hoog, doordat de scans van de
 bouwtekeningen in de hoogte zijn uitgerekt. De goot van de middenbouw ligt nu op 12,65 m; de metingen lopen van 12,4 tot
 12,9 m. Het hoofdgebouw is een halve meter minder diep (beslispunt 0.1.9).
-Rest: de online versie heeft nog de oude hoogte. De nok van 18,3 m komt van foto's; met de helling van de tekening zou hij
+Rest: de gewone kijker (punt 37) heeft nog de oude hoogte. De nok van 18,3 m komt van foto's; met de helling van de tekening zou hij
 op 17,8 m liggen. Of de hal nog 0 tot 2 procent te laag is, is niet beslist: de foto's spreken elkaar tegen. De muur
 tussen de hal en het perron is in het model 0,41 m dik, op de tekening 0,54 m.
 
@@ -187,12 +187,12 @@ kadaster van rond 1894 kan het beslissen; of die bestaat, is niet bekend (beslis
 
 **33. Van de meeste kamers is geen foto van vóór 1945 gevonden.** Dat geldt voor de restauratie, de wachtkamer 1e en
 2e klasse, het postkantoor, de dienstruimten en de woningen. Van hun inrichting is alleen iets bekend uit de tekeningen,
-kranten en jaarverslagen. In de proef uit punt 37 staan er sinds 25 december eenvoudige kamers: vloer, wanden, plafond,
+kranten en jaarverslagen. In het volledige model (punt 37) staan er sinds 25 december eenvoudige kamers: vloer, wanden, plafond,
 een paar deuren en vitrage. De indeling volgt waar het kan de plattegrond, de rest is een aanname. In de gewone kijker en
 in de renders zijn deze kamers nog leeg.
 
 **34. In de gewone kijker kijk je op veel plekken door het gebouw heen.** Dat komt door de lege kamers van punt 33. De
-kijker laat ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten. In de proef uit punt 37 is dit
+kijker laat ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten. In het volledige model (punt 37) is dit
 opgelost ([issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)). De gewone kijker krijgt de kamers pas als
 hij opnieuw wordt gebouwd.
 
@@ -200,27 +200,33 @@ hij opnieuw wordt gebouwd.
 ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)). Het terras van de restauratie ontbreekt
 ([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)). Naast het machinegebouw ligt sinds 25 december de
 helling naar het erf van de gasfabriek. De meeste bomen en struiken daarop zijn aangenomen, het erf is leeg, en het model
-houdt daar op. In de online versie is het terrein er nog vlak.
+houdt daar op. In de gewone kijker is het terrein er nog vlak.
 
 **36. Beeldhouwwerk en ornamenten zijn deels vereenvoudigd**
 ([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)).
 
-**37. De kijker toont minder dan het model.** Het model heeft geen maximum aan detail, de kijker wel. Aan de
-perronzijde zijn onder meer de consoles, de hekken en de tunnel lichter gemaakt. De telefoon krijgt een eigen, nog
-lichtere uitvoering. Sinds 25 december is er een proef die het volledige model in delen laadt, ook op de telefoon
-([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230)). Die staat nog niet online en werkt alleen in browsers met
-WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge. De proef haalt veel op: 28 MB voor het
-eerste beeld, en op telefoonformaat ongeveer 345 MB voor een rondje langs alle plekken. Dat gaat beter op wifi.
+**37. Het volledige model online vraagt een recente browser en veel data.** Sinds 26 december staat het volledige model op de
+openbare pagina ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/240)). Het laadt in delen, terwijl de film speelt.
+- Het werkt alleen in browsers met WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge. Andere browsers
+  krijgen de gewone kijker. Die toont minder dan het model: aan de perronzijde zijn onder meer de consoles, de hekken en de tunnel
+  lichter gemaakt, en een telefoon krijgt een nog lichtere uitvoering.
+- Een eerste bezoek haalt ongeveer 290 MB op met een telefoon en 370 MB met een computer. Chrome op Android laadt op mobiel
+  internet alleen wat je ziet. Een iPhone vertelt de pagina niet of hij op wifi zit, en haalt dus altijd alles op.
+- De browser bewaart de bestanden. Heeft het toestel weinig vrije ruimte, dan lukt dat niet en komt alles de volgende keer opnieuw.
+- GitHub Pages is bedoeld voor hoogstens 100 GB verkeer per maand. Dat zijn ongeveer 300 eerste bezoeken. Voor meer bezoekers is een
+  andere hosting nodig.
 
 **38. Het licht in de kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
 stil. In de gewone kijker is het onder de perronkap en in de tunnel te donker. Een deel van de oorzaak is bekend: het
 licht van lange, smalle vlakken is alleen op hun hoeken berekend. De planken van de kap zijn in het model 112 m lang en hun
-hoeken zitten tegen de eindmuren aan, waar bijna geen licht komt. De proef uit punt 37 heeft eigen licht, uitgerekend op het
-volledige model, en past de belichting per plek aan. Daar is dit opgelost.
+hoeken zitten tegen de eindmuren aan, waar bijna geen licht komt. Het volledige model (punt 37) heeft eigen licht
+en past de belichting per plek aan. Daar is dit opgelost.
 
-**39. De kijker is niet op een echte telefoon gemeten.** De proefversie van 25 december liep goed op de telefoon van de
-beheerder, maar dat is één toestel. Snelheid en geheugen zijn alleen gemeten op telefoonformaat, in een browser op de
-computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting. Dat geldt ook voor de proef uit punt 37.
+**39. De kijkers zijn niet op een echte telefoon gemeten.** De gewone kijker van 25 december liep goed op de telefoon van de
+beheerder, maar dat is één toestel. Snelheid en geheugen zijn alleen gemeten op telefoonformaat, in browsers op de
+computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting. Dat geldt ook voor het volledige model uit
+punt 37. Het vraagt op telefoonformaat 0,6 tot 0,95 GB geheugen. Loopt een telefoon vast, dan begint de pagina de volgende keer
+zuiniger, en gaat het nog eens mis, dan komt de gewone kijker.
 
 **40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
 rekentijd. Welke versie online staat, staat in `README.md`.
@@ -250,5 +256,5 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 - "Een paleis" is het woord van één krant, het Algemeen Handelsblad, bij het openingsfeest van augustus 1894.
 - "Bijna 800 mensen kwamen om het leven" gaat over de hele stad. Officieel zijn het er 773, waarschijnlijk meer dan 800. Hoeveel het er bij
   het station waren, is niet gevonden.
-- Foto en model vallen niet overal precies samen. De voorgevel wijkt gemiddeld 0,4 procent van de breedte van de foto af, het
-  meest bij de nok. Dat komt voor een deel door punt 30.
+- Foto en model vallen niet overal precies samen. De voorgevel wijkt gemiddeld 0,45 procent van de breedte van de foto af, het
+  meest bij de achterste nok van het rechter hoekgebouw (2 procent).

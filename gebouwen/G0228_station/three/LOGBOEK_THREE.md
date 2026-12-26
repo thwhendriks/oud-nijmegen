@@ -978,8 +978,7 @@ node gereedschap/delen.mjs alles     # alle data, naar delen/
 node gereedschap/delen.mjs site      # de pagina met die data erbij, in site/volledig/
 ```
 
-**Zet de tweede stap niet in een site die online gaat zolang Tim daar niet over heeft beslist:** `publiceer.sh` neemt alles mee wat in `site/`
-staat. De eerste stap duurt ongeveer anderhalve minuut, vraagt 3 GB werkgeheugen en tijdelijk 460 MB schijf; er blijft 231 MB over. De tweede
+Hoe de tweede stap sinds 26 december online komt, staat bij #240. De eerste stap duurt ongeveer anderhalve minuut, vraagt 3 GB werkgeheugen en tijdelijk 460 MB schijf; er blijft 231 MB over. De tweede
 kost op een Mac geen extra schijfruimte. Nagekeken: opnieuw gemaakt uit dezelfde bak is elk bestand byte voor byte gelijk.
 
 De server moet delen van bestanden kunnen geven (HTTP Range); GitHub Pages kan dat. Achter het
@@ -1536,3 +1535,111 @@ gereedschap/volledig.sh <commit>     # bouw, achterkanten, licht en indeling; st
 De uitvoer staat in `cache/volledig/<commit>/`, de data voor de pagina in de map `delen` daarin. Op de Mac mini M1 kost het bijna anderhalf uur, waarvan
 het licht 46 minuten. Er is 3 GB schijf nodig. Het licht vraagt `swiftc` (Command Line Tools van Apple) en een videokaart met Metal die stralen
 kan volgen. Publiceren doet de opdracht niet.
+
+## 26 december 2026: het volledige model online, met de film ervoor (#240, Claude Opus 5.6)
+
+Tim koos voorlopig voor GitHub Pages; een andere hosting komt later. Eerst speelt de film, en in die minuut laadt het hele model op de
+achtergrond, zo volledig mogelijk. Het staat op `/proef-volledig/`. Het bekende adres `/proef/` stuurt een browser die het aankan
+daarheen.
+
+### Hoe het werkt
+
+- **Losse bestanden.** De data van 400 MB is geknipt in ruim 860 bestanden van hoogstens 8,6 MB (`delen_site.mjs`). Safari bewaart niets boven 10 MB, en
+  een webserver die geen stukken uit een bestand geeft kan het nu ook aan.
+- **Eerst de plek waar je begint**, alle kanten op, dan de andere standpunten in de volgorde van de rij bovenaan, dan de rest (`vooruit.js`). Een computer zet
+  alles meteen op de videokaart: 456 MB vorm en 342 MB textuur. Een telefoon heeft daar geen geheugen voor. Die haalt 290 MB naar de voorraad van de browser,
+  op de schijf, en pakt er steeds uit wat hij nodig heeft.
+- **De film gaat voor.** Chrome haalt van een video maar 10 tot 30 seconden vooruit binnen. Het model laadt door zolang er vier seconden film klaarligt.
+  Hoeveel er tegelijk gevraagd wordt, volgt de gemeten snelheid: 3 tot 24 bestanden.
+- **Op mobiel internet of met databesparing** laadt Chrome op Android alleen wat je ziet. Safari vertelt een pagina niets over de verbinding, dus een iPhone
+  haalt altijd alles op.
+- **Niet klaar als de film stopt?** Dan wacht de laatste foto hoogstens vier seconden, als er geen gaten meer in beeld zijn. De rest komt daarna.
+- **Uitwegen.** Zonder WebGPU ga je naar de gewone kijker. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger. Loopt hij dan weer vast,
+  dan krijgt hij een dag lang de gewone kijker. Zelf kiezen kan met `/proef/?gewoon`.
+
+### De foto precies op het model
+
+- **De camera van de film rekende met de oude hoogte.** `camera.py` las `gebouw.toml` zonder de omrekening naar de gebouwde maten (#195). De nok en het torentje
+  kwamen daardoor een procent te laag uit. Nu leest hij dezelfde maten als `bouw.py`. De voorgevel ligt nog gemiddeld 0,45 procent van de fotobreedte
+  naast GN8177; dat was 1,08 procent. De fotograaf staat op 1,28 m hoogte in plaats van 0,74 m.
+- De film zelf hoefde niet over. De plek van de camera staat in `gegevens.js`, los van de video.
+- De gewone kijker heeft nog het model van voor de nieuwe hoogte. Daar hoort de oude camera bij, en die staat er ook nog.
+
+### Gemeten
+
+**Op het echte adres**, vanaf de Mac mini, met een lege voorraad, twee ritten per formaat:
+
+| | Telefoonformaat | Computer |
+|---|---|---|
+| Alles binnen na | 16 en 35 s | 17 en 22 s |
+| Opgehaald | 288 MB | 370 MB |
+| Verzoeken, en weigeringen van GitHub | 673, 0 | 887, 0 |
+| Gemiste filmbeelden | 0 van 3.122 | 1 van 575, in de eerste tien seconden |
+| Overgang begint na | 55 en 56 s | 56 s |
+
+Bij de rit van 35 seconden gaf GitHub 11 MB per seconde, bij de andere 27 tot 37. Bij een derde rit op telefoonformaat haperde GitHub op één bestand, en was na
+een minuut nog niet alles binnen. Dat is daarna hersteld (zie "Wat onderweg misging").
+
+**Over een nagebootste verbinding:**
+
+| | Alles binnen na | De film |
+|---|---|---|
+| Telefoonformaat, 50 Mbit/s | 49,8 s | loopt nergens achter |
+| Computer, 10 Mbit/s | niet binnen de film: 733 van de 3.482 delen kwamen erna | loopt nergens achter; geen gaten bij de overgang |
+
+**Een tweede bezoek** komt uit de voorraad van de browser: het model staat er na 2,7 s (computer) en 3,4 s (telefoonformaat). In de motor van Safari werden
+nog 2 bestanden opgehaald, samen 16 kB. Dat lukt alleen als het toestel genoeg vrije ruimte heeft: met een voorraad van 75 MB kwam bijna alles opnieuw.
+
+**Rondlopen met alles geladen**, het vaste rondje van een halve minuut:
+
+| | Telefoon, 402 × 874 (3×) | Computer, 1440 × 900 (2×) |
+|---|---|---|
+| Beelden per seconde, gemiddeld en traagste 5% | 60 en 60 | 60 en 56 |
+| Scherpte | 99% | 88% |
+| Driehoeken, hoogste | 1,09 miljoen | 2,90 miljoen |
+
+**Geheugen** in de motor van Safari, op telefoonformaat: 0,6 tot 0,67 GB, met een piek van 0,72 GB op 50 Mbit/s en 0,95 GB op volle snelheid. De film maakt daarin
+geen verschil.
+
+### Getoetst
+
+- De hele film met de overgang, liggend en staand, in de motoren van Chrome en Safari (WebKit op macOS 27.3).
+- De telefoon draaien tijdens de film en midden in de overgang. Overslaan. De film nog eens bekijken via de i. Minder beweging. Een telefoon in de spaarstand,
+  die een film niet uit zichzelf start.
+- Op het echte adres: het bekende adres met telefoon en computer, `?gewoon`, een browser zonder WebGPU, een toestel dat eerder vastliep, en de twee oude pagina's.
+- Een server die weigert boven 120 verzoeken per tien seconden: de kijker is dan even stil en gaat daarna verder. Er blijft niets weg: alles is binnen na 78 s
+  (telefoonformaat) en 89 s (computer).
+- Een server die hapert: een 503 op één databestand, op een script, op het stijlblad, en willekeurig op 5 procent van de bestanden. Alles komt binnen. Blijft een
+  script weg, dan staat er "Het laden is mislukt" met een knop om het opnieuw te proberen.
+- `loopproef.mjs`: dezelfde uitkomst als `main`.
+
+### Wat onderweg misging
+
+- **Het model stond te laag achter de foto.** De overgang gaf de kanteling en de verschuiving van de foto niet door aan de motor.
+- **Wachten tot de hele film binnen was** kostte tot 12 seconden. Chrome haalt een video nooit helemaal vooruit binnen. Nu telt wat er klaarligt.
+- **Doorvragen na een weigering.** De nagebootste server moest 510 keer weigeren. Nu houdt de kijker zich even stil: 59 tot 99 keer.
+- **Een hapering van GitHub.** Bij één rit gaf GitHub op één bestand een 503. De kijker haalde het alsnog op, maar deed daarna het hele bezoek rustig aan. De tweede
+  poging kreeg de 503 bovendien terug uit de voorraad van de browser. En was het een script geweest, dan was de pagina op "Laden" blijven staan. Nu wacht alleen
+  dat ene bestand, en laadt de pagina zichzelf zo nodig één keer opnieuw. Een nagebootste 503 kost nog ruim een seconde.
+- **Blauwe ramen bij grijs weer.** Glas bleef de blauwe lucht spiegelen als het bewolkt was, het duidelijkst in de topgevel. Steen, dak en hout deden dat al goed.
+- **Een klein verschil dat ik eerst over het hoofd zag.** Op een klein beeld leek de foto goed te liggen. Pas op 1600 beeldpunten breed was te zien dat de nok een
+  procent te laag zat.
+
+### Nog open
+
+- **Niet op een echte telefoon gemeten.** Dat kan alleen Tim.
+- **100 GB verkeer per maand** is waar GitHub Pages voor bedoeld is: ongeveer 300 eerste bezoeken. Voor meer bezoekers is de andere hosting nodig.
+- **De vensters met glas in lood** zijn in grijs lichter dan op de foto. In de overgang zie je ze oplichten.
+- **De film krijgt een derde versie** (#236). Die komt erin met opnieuw inpakken en plaatsen; de data van het model verandert dan niet.
+
+### Online zetten
+
+```
+THREE_DELEN=<cache/volledig/<commit>/delen> THREE_SITE=<map> THREE_FILM=1 node gereedschap/delen.mjs site
+THREE_BRON=<map>/volledig THREE_FILM=1 gereedschap/publiceer.sh "<bericht>" proef-volledig
+gereedschap/publiceer.sh "<bericht>" proef alleen-doorsturen     # eenmalig, of als proef/ is vervangen zonder het stukje dat doorstuurt
+```
+
+De eerste keer uploaden van 400 MB duurde 43 seconden, en het opbouwen bij GitHub ruim twee minuten. Is de data gelijk gebleven, dan is opnieuw plaatsen in twaalf
+seconden klaar. De site is samen ongeveer 820 MB; GitHub Pages staat 1 GB toe. Een nieuw model vervangt dus het oude, het kan er niet naast. Teruggaan: haal het
+stukje tussen `doorsturen: begin` en `doorsturen: eind` uit `proef/index.html` op `gh-pages`.

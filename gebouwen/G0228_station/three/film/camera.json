@@ -4,7 +4,7 @@
   "methode": "kleinste kwadraten op gevel en plein samen, zie camera.py",
   "betrouwbaarheid": "B",
   "beeld_px": [3972, 2688],
-  "positie_m": [-15.52, -54.05, 0.74],
-  "kijk_graden": [70.39, 10.11, -0.27],
-  "brandpunt_mm": 32.9
+  "positie_m": [-15.55, -54.54, 1.28],
+  "kijk_graden": [70.69, 8.93, 0.01],
+  "brandpunt_mm": 33.4
 }

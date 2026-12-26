@@ -45,15 +45,17 @@ export function draaiOm(as, hoek) {
   const [x, y, z] = eenheid(as), c = Math.cos(hoek), s = Math.sin(hoek), t = 1 - c;
   return Float64Array.of(t * x * x + c, t * x * y + s * z, t * x * z - s * y, 0, t * x * y - s * z, t * y * y + c, t * y * z + s * x, 0, t * x * z + s * y, t * y * z - s * x, t * z * z + c, 0, 0, 0, 0, 1);
 }
-/** Perspectief zonder verre grens, met omgekeerde diepte: 1 vlakbij, 0 oneindig ver. Zo blijft de diepte ook ver weg nauwkeurig. */
-export function perspectief(fov, verhouding, dichtbij) {
+/** Perspectief zonder verre grens, met omgekeerde diepte: 1 vlakbij, 0 oneindig ver. Zo blijft de diepte ook ver weg nauwkeurig.
+ *  schuif: het beeld ligt zoveel naar rechts en omlaag naast het midden, als deel van de breedte en de hoogte. */
+export function perspectief(fov, verhouding, dichtbij, [opzij, omlaag] = [0, 0]) {
   const f = 1 / Math.tan(rad(fov) / 2);
-  return Float64Array.of(f / verhouding, 0, 0, 0, 0, f, 0, 0, 0, 0, 0, -1, 0, 0, dichtbij, 0);
+  return Float64Array.of(f / verhouding, 0, 0, 0, 0, f, 0, 0, 2 * opzij, -2 * omlaag, 0, -1, 0, 0, dichtbij, 0);
 }
-/** Van de wereld naar de camera, die eerst om de verticale as draait en dan omhoog of omlaag kijkt. */
-export function kijk(pos, yaw, pitch) {
-  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-  const x = [cy, 0, -sy], y = [sy * sp, cp, cy * sp], z = [sy * cp, -sp, cy * cp];
+/** Van de wereld naar de camera, die eerst om de verticale as draait, dan omhoog of omlaag kijkt en dan opzij kantelt. */
+export function kijk(pos, yaw, pitch, rol = 0) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(rol), sr = Math.sin(rol);
+  const recht = [cy, 0, -sy], op = [sy * sp, cp, cy * sp], z = [sy * cp, -sp, cy * cp];
+  const x = recht.map((v, i) => cr * v + sr * op[i]), y = op.map((v, i) => cr * v - sr * recht[i]);
   return Float64Array.of(x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -inprod(x, pos), -inprod(y, pos), -inprod(z, pos), 1);
 }
 export const vooruit = (yaw, pitch = 0) => [-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
