@@ -187,10 +187,14 @@ kadaster van rond 1894 kan het beslissen; of die bestaat, is niet bekend (beslis
 
 **33. Van de meeste kamers is geen foto van vóór 1945 gevonden.** Dat geldt voor de restauratie, de wachtkamer 1e en
 2e klasse, het postkantoor, de dienstruimten en de woningen. Van hun inrichting is alleen iets bekend uit de tekeningen,
-kranten en jaarverslagen. Deze kamers zijn nog niet gebouwd.
+kranten en jaarverslagen. In de proef uit punt 37 staan er sinds 25 december eenvoudige kamers: vloer, wanden, plafond,
+een paar deuren en vitrage. De indeling volgt waar het kan de plattegrond, de rest is een aanname. In de gewone kijker en
+in de renders zijn deze kamers nog leeg.
 
-**34. Je kijkt op veel plekken door het gebouw heen.** Dat komt door de lege kamers van punt 33. De kijker laat
-ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten.
+**34. In de gewone kijker kijk je op veel plekken door het gebouw heen.** Dat komt door de lege kamers van punt 33. De
+kijker laat ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten. In de proef uit punt 37 is dit
+opgelost ([issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)). De gewone kijker krijgt de kamers pas als
+hij opnieuw wordt gebouwd.
 
 **35. De omgeving is nog niet als geheel getoetst.** Buiten het gebouw valt niet alles samen met de luchtfoto's
 ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)). Het terras van de restauratie ontbreekt
@@ -205,12 +209,14 @@ houdt daar op. In de online versie is het terrein er nog vlak.
 perronzijde zijn onder meer de consoles, de hekken en de tunnel lichter gemaakt. De telefoon krijgt een eigen, nog
 lichtere uitvoering. Sinds 25 december is er een proef die het volledige model in delen laadt, ook op de telefoon
 ([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230)). Die staat nog niet online en werkt alleen in browsers met
-WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge.
+WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge. De proef haalt veel op: 28 MB voor het
+eerste beeld, en op telefoonformaat ongeveer 345 MB voor een rondje langs alle plekken. Dat gaat beter op wifi.
 
 **38. Het licht in de kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
-stil. Onder de perronkap en in de tunnel is het te donker. Een deel van de oorzaak is bekend: het licht van lange, smalle
-vlakken is alleen op hun hoeken berekend. De planken van de kap zijn in het model 112 m lang en hun hoeken zitten tegen
-de eindmuren aan, waar bijna geen licht komt. Dat kan pas beter als het licht opnieuw wordt berekend.
+stil. In de gewone kijker is het onder de perronkap en in de tunnel te donker. Een deel van de oorzaak is bekend: het
+licht van lange, smalle vlakken is alleen op hun hoeken berekend. De planken van de kap zijn in het model 112 m lang en hun
+hoeken zitten tegen de eindmuren aan, waar bijna geen licht komt. De proef uit punt 37 heeft eigen licht, uitgerekend op het
+volledige model, en past de belichting per plek aan. Daar is dit opgelost.
 
 **39. De kijker is niet op een echte telefoon gemeten.** De proefversie van 25 december liep goed op de telefoon van de
 beheerder, maar dat is één toestel. Snelheid en geheugen zijn alleen gemeten op telefoonformaat, in een browser op de

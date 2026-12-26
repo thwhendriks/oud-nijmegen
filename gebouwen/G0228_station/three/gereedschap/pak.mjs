@@ -18,7 +18,7 @@
 //   - met THREE_FILM=1: de film die speelt tijdens het laden, uit three/uit/film (van film/maak.sh). Zonder die vlag komt er geen
 //     film in de site: er zitten archieffoto's in, en of die openbaar online gaan beslist de gebruiker
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planten } from './planten.mjs';
@@ -91,7 +91,7 @@ async function modellen() {
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
   const { dedup, prune, quantize, reorder } = await import('@gltf-transform/functions');
   const { EXTMeshoptCompression } = await import('@gltf-transform/extensions');
-  const { maakNiveaus, bijFout, klaar, zelfdePlek, losseStukken } = await import('./niveaus.mjs');
+  const { maakNiveaus, metErbij, bijFout, klaar, zelfdePlek, losseStukken } = await import('./niveaus.mjs');
   await klaar;
   const draco3d = (await import('draco3dgltf')).default;
   const { MeshoptEncoder } = await import('meshoptimizer');
@@ -113,7 +113,7 @@ async function modellen() {
     // hoekpunten zoals de kijker ze krijgt) en zonder daarna nog te herschikken.
     await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), reorder({ encoder: MeshoptEncoder, target: 'size' }),
       quantize({ pattern: /.*/, patternTargets: /.*/, quantizePosition: 16, quantizeTexcoord: 16, quantizeNormal: 10, quantizeColor: 10, quantizeGeneric: 12 }));
-    niveaus(doc, f, { maakNiveaus, bijFout, detail });
+    niveaus(doc, f, { maakNiveaus, metErbij, bijFout, detail });
     doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
     await io.write(join(SITE, 'data', f), doc);
     const a = statSync(join(map, f)).size, b = statSync(join(SITE, 'data', f)).size;
@@ -139,7 +139,7 @@ function slank(doc, manifest) {
 // De letters op de borden (materiaal roet) liggen maar 2 mm voor hun bord. De modellen ronden plaatsen af op 16 bits: in een
 // onderdeel van 370 m lang zijn dat stappen van 5,6 mm, en op de rechterdeuren aan het plein viel de tekst zo achter de plaat
 // (25-12-2026). Daarom gaat elk plat los stukje roet 8 mm naar voren.
-export function letters(doc, manifest, { zelfdePlek, losseStukken }) {
+function letters(doc, manifest, { zelfdePlek, losseStukken }) {
   for (const node of doc.getRoot().listNodes()) {
     const info = manifest.groepen[node.getName()];
     if (!node.getMesh() || info?.mat !== 'roet' || info.soort !== 'vc') continue;
@@ -159,7 +159,7 @@ export function letters(doc, manifest, { zelfdePlek, losseStukken }) {
 // met alleen zulke hoekpunten wordt in zijn geheel zwart: zo hadden de waterlijsten in de hal, 3 tot 6 m lang met alleen hoekpunten
 // in de pijlers, een zwarte onderkant (25-12-2026). Een hoekpunt zonder enig licht krijgt daarom het licht van hetzelfde materiaal
 // binnen 2 m, van hoekpunten die ongeveer dezelfde kant op kijken. Bij de volgende bak hoort dit al bij het bakken te gebeuren.
-export function zwarteHoeken(doc, manifest) {
+function zwarteHoeken(doc, manifest) {
   const VER = 2, VAK = 0.5, licht = (a, i) => Math.max(a[i * 4], a[i * 4 + 1], a[i * 4 + 2]);
   for (const node of doc.getRoot().listNodes()) {
     const info = manifest.groepen[node.getName()];
@@ -200,7 +200,7 @@ export function zwarteHoeken(doc, manifest) {
 
 // Detailniveaus voor de groepen met licht per hoekpunt. Vervangt de driehoeken van het model door die van alle
 // niveaus en schrijft <model>.niveaus.bin: een kop in JSON, dan per gaas de blokjes en groepen (web/niveaus.js).
-function niveaus(doc, bestand, { maakNiveaus, bijFout, detail }) {
+function niveaus(doc, bestand, { maakNiveaus, metErbij, bijFout, detail }) {
   const min = detail.min_driehoeken ?? 2000, blok = detail.blok ?? 128;
   const fijnsteFout = (bestand.includes('_licht') ? detail.fijnste_fout_licht_mm ?? 3 : detail.fijnste_fout_mm ?? 0.4) / 1000;
   const kop = [], delen = [];
@@ -225,10 +225,10 @@ function niveaus(doc, bestand, { maakNiveaus, bijFout, detail }) {
     }
     const r = maakNiveaus({ indices: new Uint32Array(I.getArray()), pos, attr, nAttr: 6, gewichten: [0.006, 0.006, 0.006, 0.02, 0.02, 0.02], blok, fijnsteFout });
     // de hoekpunten in de volgorde waarin de blokjes ze gebruiken: dat pakt kleiner in, en overtollige vallen weg
-    const nieuw = new Int32Array(n).fill(-1), oud = [];
+    const nieuw = new Int32Array(n + r.erbij.length).fill(-1), oud = [];
     for (let i = 0; i < r.indices.length; i++) { const q = r.indices[i]; if (nieuw[q] < 0) { nieuw[q] = oud.length; oud.push(q); } r.indices[i] = nieuw[q]; }
     for (const naam of p.listSemantics()) {
-      const a = p.getAttribute(naam), e = a.getElementSize(), van = a.getArray(), naar = new van.constructor(oud.length * e);
+      const a = p.getAttribute(naam), e = a.getElementSize(), van = metErbij(a.getArray(), e, r.erbij, naam === 'POSITION'), naar = new van.constructor(oud.length * e);
       for (let i = 0; i < oud.length; i++) for (let k = 0; k < e; k++) naar[i * e + k] = van[oud[i] * e + k];
       p.setAttribute(naam, a.clone().setArray(naar));
       if (!a.listParents().some((x) => x.propertyType === 'Primitive')) a.dispose();
@@ -349,10 +349,9 @@ function omvang(map) {
   return n;
 }
 
-async function alles() {
-  kopieerWeb();
-  beelden();
-  if (alleenWeb) return;
+kopieerWeb();
+beelden();
+if (!alleenWeb) {
   if (!existsSync(join(UIT, 'scene.json'))) throw new Error('Geen three/uit/scene.json: draai eerst bouw.py -- --three');
   const alleenPlanten = process.argv.includes('--alleen-planten');
   const alleenModellen = process.argv.includes('--alleen-modellen');
@@ -361,8 +360,4 @@ async function alles() {
   await planten(UIT, SITE);
   if (!alleenModellen) texturen(alleenPlanten ? 'planten_' : '');
 }
-// delen.mjs gebruikt letters en zwarteHoeken ook: dan niet meteen alles inpakken
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await alles();
-  console.log(`site: ${(omvang(SITE) / 1e6).toFixed(1)} MB in ${SITE}`);
-}
+console.log(`site: ${(omvang(SITE) / 1e6).toFixed(1)} MB in ${SITE}`);

@@ -1,7 +1,7 @@
 // De pagina rond de motor: laden, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
 import { Loper, Vloer, standpunten } from './lopen.js';
 import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js';
-import { Motor, leesHdr, vraagApparaat } from './motor.js';
+import { Motor, leesLicht, vraagApparaat } from './motor.js';
 import { Planten, leesPlanten } from './planten.js';
 import { Texturen } from './texturen.js';
 import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, schuif, vooruit } from './wiskunde.js';
@@ -12,7 +12,7 @@ const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
 // ---------------------------------------------------------------- telefoon of computer
 const telefoon = zoek.has('telefoon') || (!zoek.has('computer') && (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1) && Math.min(screen.width, screen.height) < 900);
 const KEUZE = telefoon
-  ? { naam: 'telefoon', punten: 1.35e6, begin: 0.67, laagst: 0.5, grootst: 1, drempel: 1.1, stilDrempel: 0.8, hoeken: 2.4e6, hoekenSchaduw: 1.8e6, paginas: 1000, voorraad: 40e6, textuur: 110e6, grootsteTextuur: 2048, anisotropie: 4, stenen: true, schaduw: { zoek: 4, lees: 4 }, werkers: 2, perBeeld: 8, plantenSoort: 'v',
+  ? { naam: 'telefoon', punten: 1.35e6, begin: 0.67, laagst: 0.5, grootst: 1, drempel: 1.1, stilDrempel: 0.8, hoeken: 3e6, hoekenSchaduw: 1.8e6, paginas: 1000, voorraad: 40e6, textuur: 110e6, grootsteTextuur: 2048, anisotropie: 4, stenen: true, schaduw: { zoek: 4, lees: 4 }, werkers: 2, perBeeld: 8, plantenSoort: 'v',
     planten: { bladPx: 4.2, omtrekPx: 22, naaldPx: 7, driehoeken: 3.2e5, schaduwPx: 5, houtPx: 2, gras: { ver: 16, dichtbij: 2.4, px: 1.4, dun: 3, omtrekM: 2.5, driehoeken: 1.3e5 } } }
   : { naam: 'computer', punten: 3.7e6, begin: 0.75, laagst: 0.5, grootst: 1, drempel: 0.9, stilDrempel: 0.6, hoeken: 5.4e6, hoekenSchaduw: 3e6, paginas: 2048, voorraad: 64e6, textuur: 420e6, grootsteTextuur: 0, anisotropie: 8, stenen: true, schaduw: { zoek: 5, lees: 6 }, werkers: 4, perBeeld: 12, plantenSoort: 'v', vooruit: !navigator.connection?.saveData,
     planten: { bladPx: 3.2, omtrekPx: 15, naaldPx: 5, driehoeken: 1.1e6, schaduwPx: 4.5, houtPx: 1.5, gras: { ver: 26, dichtbij: 3.2, px: 1.15, dun: 5, omtrekM: 4.5, driehoeken: 5e5 } } };
@@ -36,8 +36,35 @@ if (telefoon) {
 // ---------------------------------------------------------------- ophalen
 const pauze = (ms) => new Promise((ok) => setTimeout(ok, ms)), STIL = 40000;
 let opgehaald = 0, versie = '';            // van inhoud.json: komt achter de naam van elk bestand in data/
+// Hoe snel komt het binnen? De kijker vraagt niet meer dan een seconde vooruit: ga je ergens anders heen, dan is wat je daar ziet meteen aan de beurt.
+const net = { bytes: 0, t: 0, vaart: 0 };
+function meetNet(nu) {
+  if (nu - net.t < 300) return;
+  const v = (net.bytes / (nu - net.t)) * 1000;
+  if (stroom.onderweg) net.vaart = Math.max(v, net.vaart * 0.85 + v * 0.15);
+  net.bytes = 0; net.t = nu;
+  stroom.ruimte = klem(net.vaart, 1e6, 8e6);
+}
+/** Opnieuw laden, hoogstens eens per minuut: anders blijft een pagina daar soms in hangen. Kan het niet, dan geeft hij false. */
+function herlaad() {
+  let laatst = Date.now();
+  try { laatst = +sessionStorage.getItem('opnieuw') || 0; sessionStorage.setItem('opnieuw', String(Date.now())); } catch { /* dan liever niet blijven herladen */ }
+  if (Date.now() - laatst <= 60000) return false;
+  location.reload();
+  return true;
+}
+// Is een stuk van de vorm niet uit te pakken, dan is er meestal een nieuwe versie neergezet terwijl deze pagina openstond, en passen de lijst
+// en de bestanden niet meer bij elkaar.
+let nagekeken = -1e9;
+async function andereVersie() {
+  if (performance.now() - nagekeken < 60000) return;
+  nagekeken = performance.now();
+  const nu = JSON.parse(new TextDecoder().decode(await haal('data/inhoud.json'))).versie;
+  if (nu && nu !== inhoud.versie) herlaad();
+}
 const heel = new Map();                    // bestanden van een server die geen stukken geeft
-async function haal(url, van, tot, rustig) {
+/** naar: hier komt het bestand in, in plaats van in een eigen stuk geheugen. */
+async function haal(url, van, tot, rustig, naar) {
   for (let i = 1; ; i++) {
     // valt de verbinding stil, dan geeft een telefoon uit zichzelf geen fout: komt er te lang niets binnen, dan opnieuw vragen
     const stop = new AbortController();
@@ -51,9 +78,13 @@ async function haal(url, van, tot, rustig) {
       const lees = async () => {
         const stukken = [], lezer = r.body.getReader();
         let n = 0, p = 0;
-        for (let s; !(s = await lezer.read()).done; ) { tik(); stukken.push(s.value); n += s.value.length; }
+        for (let s; !(s = await lezer.read()).done; ) {
+          tik(); if (naar) naar.set(s.value, n); else stukken.push(s.value); n += s.value.length; net.bytes += s.value.length;
+          while (rustig && naar && stroom?.grof > 3 && !document.hidden) { tik(); await pauze(60); }        // eerst de vorm waar je staat
+        }
         clearTimeout(klok);
         opgehaald += n;
+        if (naar) { if (n !== naar.length) throw new Error(`${url}: ${n} van ${naar.length} bytes`); return naar; }
         const b = new Uint8Array(n);
         for (const s of stukken) { b.set(s, p); p += s.length; }
         return b.buffer;
@@ -69,12 +100,12 @@ async function haal(url, van, tot, rustig) {
 // ---------------------------------------------------------------- toestand
 if (zoek.has('kaal')) toneel.classList.add('kaal');          // alleen het beeld, om te vergelijken
 let inhoud, motor, model, stroom, texturen, loper, vloer, punten = [], klaar = false;
-const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, belichting: 0, weer: 0, betr: 0, betrDoel: 0, stapelen: true, blokjes: false, gewicht: 0, rust: false };
+const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, gewicht: 0, rust: false };
 const meet = { t: [], fps: 0, gpu: 0, gpuRij: [], laatst: 0 };
 const onrustig = (n = 10) => { S.onrust = Math.max(S.onrust, n); S.rust = false; };
 
 // ---------------------------------------------------------------- het weer (zie zetWeer in kijker.js)
-let licht, weerStops = { buiten: 0, binnen: 0 };
+let licht;
 function zetWeer(w) {
   S.weer = w;
   const m = inhoud, h = m.hemel_vlak || [1.09, 1.49, 2.22], r = eenheid(m.zon.richting), sin = r[1];
@@ -84,30 +115,28 @@ function zetWeer(w) {
   licht = {
     zon: r, zonDeel, zonKleur: m.zon.kleur.map((k) => k * m.zon.sterkte * zonDeel), zacht: 1 + 5 * w, grijs, glans: deel,
     hemelDeel: [0.97, 1, 1.05].map((t, k) => meng(deel, (E * t) / h[k], grijs)), hemelVlak: h, zonVlak: m.zon.kleur.map((k) => k * m.zon.sterkte * sin),
-    lucht: [m.omgeving.hemel_schaal, deel, (9 * E) / (7 * Math.PI), E0 / Math.PI],
+    lucht: [0, deel, (9 * E) / (7 * Math.PI), E0 / Math.PI],
   };
-  const zonVlak = inprod(m.zon.kleur, HELDER) * m.zon.sterkte * sin, WENNEN = 0.7, l = m.licht_lagen?.binnen;
-  weerStops.buiten = WENNEN * Math.log2((E0 + zonVlak) / (E + zonVlak * zonDeel));
-  weerStops.binnen = l ? WENNEN * Math.log2((l.hemel + l.zon) / (l.hemel * deel + l.zon * zonDeel)) : weerStops.buiten;
   onrustig(16);
 }
 
-/** Hoe ver je binnen bent, voor de belichting: bij de zijdeuren pas op de drempel (zie binnenheid in kijker.js). */
-function binnenheid(p, yaw) {
-  const h = inhoud.hal_three, voor = inhoud.halVoor?.[Math.floor(p[0] * 2)];
-  if (voor === undefined) return vloer.binnenheid(p);
-  if (!(p[0] > h.min[0] && p[0] < h.max[0] && p[1] < h.max[1])) return 0;
-  const achter = Math.min(h.min[2], h.max[2]), portaal = Math.max(h.min[2], h.max[2]), aan = (z, a, b) => 1 - glad(z, a, b), perron = 1 - aan(p[2], achter - 1.5, achter + 3);
-  if (voor > portaal - 3.3) return Math.min(perron, aan(p[2], portaal - 3, portaal + 1.5));
-  const n = Math.max(0, Math.cos(yaw));
-  return Math.min(perron, Math.max(aan(p[2], voor - 0.3 + 1.2 * n, voor + 1.5 + 1.2 * n), 0.3 * n * aan(p[2], portaal - 2, portaal + 1.5)));
+// ---------------------------------------------------------------- belichting
+// Gemeten in het beeld zelf (MEET in shaders.js), zoals een camera en je oog dat doen: waar je ook staat is er genoeg te zien. Niet
+// helemaal: in de hal blijft het iets donkerder dan op het plein. Binnen een beeld krijgt elke plek daarna nog zijn eigen belichting:
+// schaduw omhoog en fel licht omlaag, als [deel dat eraf gaat, hoogstens zoveel stops].
+// Het licht waar de zon niet komt gaat een eind naar wit (witter: 0 zoals gemeten, 1 helemaal), zie wen in shaders.js.
+const OVERDAG = -0.5, LICHT = { witter: 0.7, nul: 0, deel: 0.85, laagst: -1.5, hoogst: 9, plaatselijk: [0.45, 2.6, 0.3, 1.6] };
+function gemeten(licht, belichting) {
+  // De klassekleuren trekken zich niets van de belichting aan en zeggen er dus ook niets over. De lucht en de ruiten krijgen dan die van overdag.
+  S.doel = S.betrDoel || S.betr > 0.01 ? OVERDAG : klem(LICHT.nul - LICHT.deel * (licht - Math.log2(belichting)), LICHT.laagst, LICHT.hoogst);
+  if (S.direct) { S.direct--; S.stops = S.doel; onrustig(4); } else if (Math.abs(S.doel - S.stops) > 0.08) S.rust = false;
 }
-function belicht(dt, direct = false) {
-  const hal = binnenheid(loper.pos, loper.yaw), kap = vloer.kapheid(loper.pos) * (1 - hal), doel = hal * inhoud.belichting_binnen + kap * inhoud.belichting_kap;
-  const was = S.belichting;
-  S.belichting = direct || Math.abs(doel - was) < 0.004 ? doel : was + (doel - was) * (1 - Math.exp(-dt * 2.2));
-  S.stops = inhoud.belichting + S.belichting + meng(weerStops.buiten, weerStops.binnen, Math.max(hal, kap));
-  return S.belichting !== was;
+function belicht(dt) {
+  // Beginnen bij een duidelijk verschil en dan doorgaan tot het klopt. Met een en dezelfde grens blijft hij daar omheen schommelen, want
+  // de meting varieert van beeld tot beeld een beetje.
+  S.went = Math.abs(S.doel - S.stops) > (S.went ? 0.01 : 0.08);
+  if (S.went) S.stops += (S.doel - S.stops) * (1 - Math.exp(-dt * 2.5));
+  return S.went;
 }
 
 // ---------------------------------------------------------------- de klok op de luifel loopt op de tijd in Nijmegen
@@ -148,8 +177,13 @@ function kiesSchaduw(nu) {
 
 // ---------------------------------------------------------------- welke texturen van dichtbij te zien zijn
 let nodigLaatst = 0;
-/** Hoeveel grover het mag zijn, [buiten, binnen]: wat aan de andere kant van de gevel staat zie je alleen door een deur of een raam. */
-const grover = () => (vloer.isBinnen(loper.pos) ? [2.5, 1] : [1, 3]);
+/** Hoeveel grover het mag zijn, [buiten, binnen]: wat aan de andere kant van de gevel staat zie je alleen door een deur of een raam. Sta je daar
+ *  vlak voor, dan is het even scherp als wat er aan jouw kant staat. */
+function grover([x, y, z] = loper.pos) {
+  const [voor, achter] = inhoud.hal.y, binnen = vloer.isBinnen([x, y, z]);        // y in Blender is -z hier
+  const f = klem(1 + ((binnen ? Math.min(-voor - z, z + achter) : Math.max(z + voor, -achter - z, Math.abs(x) - 56)) - 3) / 6, 1, 3);
+  return binnen ? [f, 1] : [1, f];
+}
 function texturenNodig() {
   // hoe dichterbij hoe belangrijker, en wat achter de gevel staat komt daarna
   const f = grover(), nodig = new Map(), vraag = (naam, perMeter, d, telt) => {
@@ -159,23 +193,22 @@ function texturenNodig() {
     nodig.set(naam, [Math.max(0, Math.min(maat, oud ? oud[0] : 99)), Math.max(telt, oud ? oud[1] : 0)]);
   };
   motor.stof.forEach((s, g) => {
-    const d = Math.max(motor.keus.dichtst[g], 0.6) * f[model.binnen[g]], telt = (f[model.binnen[g]] > 1 ? 0.1 : 1) / Math.max(d, 1);
+    const d = Math.max(motor.keus.dichtst[g], 0.6) * f[model.binnen[g]], telt = 1 / f[model.binnen[g]] ** 2 / Math.max(d, 1);
     if (!motor.keus.telB[g]) return;
     const t = s.m?.tegel, l = inhoud.dicht[s.naam] || 0;
     if (s.kleur && t) for (const n of [s.kleur, s.nr]) { const x = texturen.t.get(n); if (x) vraag(n, t.coord === 'lm' ? l * x.b : x.b / t.maat_m[0], d, telt); }
     // licht telt zwaarder: op een kleine maat loopt het licht van het ene vlak door in het andere
     if (s.lm) for (const n of [s.lm, s.lmZon]) { const x = texturen.t.get(n); if (x) vraag(n, l * x.b, d, telt * 4); }
-    if (s.glas && s.kleur) nodig.set(s.kleur, [0, 0.1]);
+    if (s.glas && s.kleur) nodig.set(s.kleur, [0, 5]);      // het patroon van het glas in lood is klein en zie je overal
   });
-  nodig.set('hemel.png', [0, 10]);
   motor.planten?.texturen?.forEach((n) => nodig.set(n, [0, 1]));
-  texturen.stap(nodig, telefoon ? 5 : 8);
+  texturen.stap(nodig, stroom.grof > 3 ? 1 : telefoon ? 5 : 8);        // op een vorm met gaten heb je niets aan een scherpe textuur
 }
 
 // ---------------------------------------------------------------- de regelaar: zo scherp als vloeiend gaat
-// Omlaag zodra beelden te laat komen, en langzaam omhoog zolang er ruimte is. Kan het scherm zelf niet sneller (een telefoon in de
+// Omlaag zodra beelden te laat komen, en omhoog zolang er ruimte is: hoe meer de videokaart overhoudt, hoe sneller. Kan het scherm zelf niet sneller (een telefoon in de
 // spaarstand geeft 30 beelden per seconde), dan helpt kleiner tekenen niet en gaat de scherpte terug.
-const R = { laatst: 0, plafond: 1, plafondTot: 0, raster: 16.7, voor: 0, voorTijd: 0, grover: 1 };
+const R = { laatst: 0, plafond: 1, plafondTot: 0, plafondDrie: 0, raster: 16.7, voor: 0, voorTijd: 0, grover: 1 };
 const middelste = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
 function regel(nu) {
   if (S.vast) { S.schaal = S.vast; return; }
@@ -185,13 +218,14 @@ function regel(nu) {
   meet.gpuRij.length = 0;
   if (laat || g > 15.5) {
     if (!R.voor) { R.voor = S.schaal; R.voorTijd = f; }
-    if (S.schaal > KEUZE.laagst * 1.01) { S.schaal *= g > 13 ? klem(Math.sqrt(12.5 / g), 0.8, 0.95) : 0.92; R.plafond = S.schaal; R.plafondTot = nu + 8000; }
+    if (S.schaal > KEUZE.laagst * 1.01) { S.schaal *= g > 13 ? klem(Math.sqrt(12.5 / g), 0.8, 0.95) : 0.92; R.plafond = S.schaal; R.plafondTot = nu + 8000; R.plafondDrie = motor.meting.driehoeken; }
     else if (laat && ((R.voor > KEUZE.laagst * 1.15 && f > R.voorTijd * 0.92) || (g && g < 12) || R.grover >= 2.5)) { R.raster = f; S.schaal = R.voor; R.voor = 0; R.plafondTot = 0; }
     else if (laat) R.grover = Math.min(2.5, R.grover * 1.15);
   } else {
     R.voor = 0;
     if (f < R.raster * 0.8) R.raster = Math.max(16.7, f);
-    if (!g || g < 12) S.schaal = Math.min(S.schaal * (g ? 1.04 : 1.02), nu < R.plafondTot ? R.plafond : KEUZE.grootst);
+    const zwaar = nu < R.plafondTot && motor.meting.driehoeken > R.plafondDrie * 0.8;         // het plafond geldt zolang het beeld even zwaar is
+    if (!g || g < 12.5) S.schaal = Math.min(S.schaal * (g ? klem(Math.sqrt(13.5 / g), 1.04, 1.15) : 1.03), zwaar ? R.plafond : KEUZE.grootst);
     if (S.schaal > KEUZE.begin * 0.9) R.grover = Math.max(1, R.grover * 0.95);
   }
   S.schaal = klem(S.schaal, KEUZE.laagst, KEUZE.grootst);
@@ -205,7 +239,7 @@ async function meetRondje() {
   rondje = { t: [], gpu: [], maat: [], drie: 0 };
   knop.disabled = true; knop.textContent = 'bezig…'; $('m-rondje').textContent = '';
   for (const stuk of [['Van boven', 'Plein', 'Onder de luifel', 'De hal', 'Loketten', 'Voorwand'], ['Naar de tunnel', 'Onder de kap', 'Perron']]) {
-    loper.zet(bij[stuk[0]]); belicht(0, true); onrustig(12);
+    loper.zet(bij[stuk[0]]); S.direct = 4; onrustig(12);
     await pauze(1500);
     rondje.aan = true;
     for (const n of stuk.slice(1)) { kiesPunt(bij[n]); loper.ga(bij[n]); while (loper.vlucht) await pauze(60); }
@@ -240,7 +274,7 @@ function lus(nu) {
     return;
   }
   if (ms < 200) { meet.t.push(ms); if (meet.t.length > 60) meet.t.shift(); }
-  if (rondje?.aan) { rondje.t.push(ms); rondje.maat.push(motor.inMaat[0] / motor.uit[0]); rondje.gpu.push(motor.meting.gpu); rondje.drie = Math.max(rondje.drie, motor.meting.driehoeken); }
+  if (rondje?.aan && ms < 1000) { rondje.t.push(ms); rondje.maat.push(motor.inMaat[0] / motor.uit[0]); rondje.gpu.push(motor.meting.gpu); rondje.drie = Math.max(rondje.drie, motor.meting.driehoeken); }
 
   const stil = S.stil > 2;
   if (!stil) regel(nu);
@@ -253,14 +287,16 @@ function lus(nu) {
   const aan = S.stapelen;
   motor.teken({
     oog: loper.pos, yaw: loper.yaw, pitch: loper.pitch, fov: loper.fov, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
-    belichting: 2 ** S.stops, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt, schaduwKaart: kaart,
-    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, scherpte: stil ? 0.25 : 0.45, blokjes: S.blokjes,
+    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter, meteen: S.direct > 0, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt, schaduwKaart: kaart,
+    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, scherpte: stil ? 0.25 : 0.45,
   });
   S.gewicht++;
   // sta je stil en is alles binnen, dan is het beeld na een tijdje af: niet meer tekenen spaart de batterij
   if (nu - nodigLaatst > (stroom.tekort && stroom.onderweg < stroom.tegelijk ? 45 : 160)) {
     nodigLaatst = nu;
-    model.weeg(motor.vp); stroom.vraag(drempel, stil); texturenNodig();
+    // Onderweg telt vooral waar je aankomt: dan staat het daar al als je er bent.
+    const v = loper.vlucht, eind = v?.pad.at(-1), straks = v && { ...motor.beeldVan({ oog: eind, yaw: v.yaw, pitch: v.pitch, fov: v.fov }), grover: grover(eind), telt: v.lopen ? 1 : 0.4 };
+    meetNet(nu); model.weeg(motor.vp, motor.dek, straks); stroom.vraag(drempel, stil); texturenNodig();
   }
   // Blijft er iets te wensen over (het geheugen is vol), dan is wat er staat het beste wat gaat. Komt er een tijd niets binnen, dan
   // hoeft er ook niet getekend te worden: wat later komt maakt hem weer wakker.
@@ -273,7 +309,7 @@ function lus(nu) {
 const getal = (x, d = 0) => x.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d }), mb = (x) => `${getal(x / 1e6)} MB`;
 export function stand() {
   const b = motor.bytes, rij = meet.t.slice(-40), gem = rij.reduce((a, x) => a + x, 0) / (rij.length || 1);
-  return { fps: gem ? 1000 / gem : 0, gpu: motor.meting.gpu, delen: motor.meting.delen, schaal: motor.inMaat[0] / motor.uit[0], uit: motor.uit, inMaat: motor.inMaat, driehoeken: motor.meting.driehoeken, blokjes: motor.meting.blokjes, opdrachten: motor.meting.opdrachten, drempel: motor.drempelNu, paginas: stroom.aantal, plekken: stroom.plekken, tekort: stroom.tekort, vorm: b.vorm, textuur: texturen.som, rest: b.lijsten + b.schaduw + b.beeld + b.rondom + (motor.planten?.bytes || 0) + stroom.inKast, opgehaald, rust: S.rust };
+  return { fps: gem ? 1000 / gem : 0, gpu: motor.meting.gpu, delen: motor.meting.delen, schaal: motor.inMaat[0] / motor.uit[0], uit: motor.uit, inMaat: motor.inMaat, driehoeken: motor.meting.driehoeken, blokjes: motor.meting.blokjes, opdrachten: motor.meting.opdrachten, drempel: motor.drempelNu, bladWeg: (motor.planten?.L || []).reduce((n, o) => n + (o.weg || 0), 0), paginas: stroom.aantal, plekken: stroom.plekken, tekort: stroom.tekort, vorm: b.vorm, textuur: texturen.som, rest: b.lijsten + b.schaduw + b.beeld + b.rondom + b.lucht + (motor.planten?.bytes || 0) + stroom.inKast, opgehaald, rust: S.rust };
 }
 function toonMeting() {
   if (!klaar) return;
@@ -334,7 +370,8 @@ function bediening() {
 function kiesPunt(p) { for (const q of punten) q.knop?.setAttribute('aria-pressed', String(q === p)); }
 
 // ---------------------------------------------------------------- start
-const deel = { klaar: 0, stap(van, tot, f) { this.klaar = Math.max(this.klaar, van + (tot - van) * f); $('ladenbalk').style.width = `${Math.round(this.klaar * 100)}%`; } };
+// De laadbalk: elk onderdeel telt mee voor zijn aandeel in het ophalen, zodat hij gelijkmatig doorloopt.
+const balk = { deel: {}, stap(naam, aandeel, f) { this.deel[naam] = aandeel * f; $('ladenbalk').style.width = `${Math.round(100 * Object.values(this.deel).reduce((a, b) => a + b))}%`; } };
 const tijden = [], stip = (naam) => tijden.push([naam, Math.round(performance.now() - t0)]);
 async function start() {
   await zichtbaar();
@@ -343,17 +380,19 @@ async function start() {
   apparaat.device.lost.then((i) => {
     // Een telefoon neemt de videokaart soms af als de pagina op de achtergrond staat: dan opnieuw laden. Gebeurt het binnen een
     // minuut nog eens, dan met minder geheugen, en daarna houdt het op.
-    let laatst = Date.now();
-    try { laatst = +sessionStorage.getItem('opnieuw') || 0; sessionStorage.setItem('opnieuw', String(Date.now())); } catch { /* dan liever niet blijven herladen */ }
-    if (Date.now() - laatst > 60000 || (telefoon && !ZUINIG && !zoek.has('ruim') && zuinigVandaag())) location.reload(); else fout(new Error(`De videokaart gaf het op (${i.message || i.reason}).`));
+    if (herlaad()) return;
+    if (telefoon && !ZUINIG && !zoek.has('ruim') && zuinigVandaag()) location.reload(); else fout(new Error(`De videokaart gaf het op (${i.message || i.reason}).`));
   });
   motor = new Motor(apparaat, canvas, KEUZE);
+  motor.bijLicht = gemeten;
   motor.bijGpuTijd = (g) => { meet.gpuRij.push(g); if (meet.gpuRij.length > 30) meet.gpuRij.shift(); };
   $('ladentekst').textContent = 'Het hele station, in delen';
   const lijst = haal('data/inhoud.json').then((b) => { inhoud = JSON.parse(new TextDecoder().decode(b)); if (inhoud.versie) versie = `?v=${inhoud.versie}`; });
-  const [werkers, blokjes, botsen, ...hdr] = await Promise.all([Werkers.open(KEUZE.werkers, haal), ...['blokjes', 'botsen', 'spiegel_buiten', 'spiegel_binnen', 'spiegel_plein'].map((n) => lijst.then(() => haal(`data/${n}.bin`)))]);
+  let binnen = 0;
+  const tel = (deel, belofte) => belofte.then((r) => { binnen += deel; balk.stap('bestanden', 0.35, binnen); return r; });
+  const [werkers, blokjes, botsen, lucht, rondom] = await Promise.all([tel(0.1, Werkers.open(KEUZE.werkers, haal)), ...[['blokjes', 0.45], ['botsen', 0.1], ['lucht', 0.1]].map(([n, deel]) => tel(deel, lijst.then(() => haal(`data/${n}.bin`)))),
+    tel(0.25, lijst.then(() => Promise.all(['buiten', 'binnen', 'plein', ...Object.keys(inhoud.omgeving.spiegel_extra_m || {})].map(async (n) => [n, leesLicht(new Uint8Array(await pakUit(await haal(`data/spiegel_${n}.bin`))))]))))]);
   stip('eerste bestanden');
-  deel.stap(0, 0.2, 1);
   model = new Model(inhoud, await pakUit(blokjes));
   vloer = new Vloer(await pakUit(botsen), inhoud);
   zetWeer(klem(Number(zoek.get('weer')) || 0, 0, 1));
@@ -361,18 +400,17 @@ async function start() {
   const plekken = Math.min(KEUZE.paginas, model.paginas.length, Math.floor(Math.min(apparaat.device.limits.maxStorageBufferBindingSize, apparaat.device.limits.maxBufferSize) / model.paginaBytes));
   // Programma's bouwen, de grove vorm en de kleine texturen: alles tegelijk.
   // De zon staat door de open deuren ook in het spiegelbeeld van de hal, duizenden keren zo fel als de rest: aftoppen.
-  const [b, i, p] = hdr.map(leesHdr), koppel = () => { motor.gebouwd = true; motor.stof.forEach((_, g) => motor.koppel(g, texturen)); if (texturen.zicht('hemel.png')) motor.zetLucht(texturen.zicht('hemel.png')); stip('programma\'s'); };
+  const hemel = leesLicht(new Uint8Array(await pakUit(lucht))), bronnen = Object.fromEntries(rondom), koppel = () => { motor.gebouwd = true; motor.stof.forEach((_, g) => motor.koppel(g, texturen)); motor.zetLucht(hemel); stip('programma\'s'); };
   await zichtbaar();
-  const bouw = Promise.all([motor.zetModel(model, inhoud, plekken, (f) => deel.stap(0.2, 0.9, f)), motor.maakKubussen({ buiten: b, binnen: { ...i, plafond: 1 }, plein: p })]);
-  stroom = new Stroom({ model, plekken, haal, werkers, zet: (...a) => motor.zetPagina(...a), tegelijk: telefoon ? 10 : 16, alles: !!KEUZE.vooruit && plekken >= model.paginas.length, voorraad: plekken < model.paginas.length ? KEUZE.voorraad : 0 });
-  texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (naam) => { if (!motor.gebouwd) return; if (naam === 'hemel.png') motor.zetLucht(texturen.zicht(naam)); for (const g of texturen.gebruikers.get(naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(naam)) motor.planten.koppel(texturen); onrustig(6); } });
+  const bouw = Promise.all([motor.zetModel(model, inhoud, plekken, (f) => balk.stap('programma', 0.1, f)), motor.maakKubussen({ ...bronnen, binnen: { ...bronnen.binnen, plafond: 1 } })]);
+  stroom = new Stroom({ model, plekken, haal, werkers, zet: (...a) => motor.zetPagina(...a), tegelijk: telefoon ? 10 : 16, alles: !!KEUZE.vooruit && plekken >= model.paginas.length, voorraad: plekken < model.paginas.length ? KEUZE.voorraad : 0, bijKapot: () => andereVersie().catch(() => {}) });
+  texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (naam) => { if (!motor.gebouwd) return; for (const g of texturen.gebruikers.get(naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(naam)) motor.planten.koppel(texturen); onrustig(6); } });
   punten = standpunten(inhoud.hal);
   loper = new Loper({ el: canvas, vloer, hal: inhoud.hal, plekOp: (x, y) => motor.plekOp(x, y), bijTik: (q) => { doelPlek = q; $('doel').toggleAttribute('data-aan', !!q); if (q) $('wenk').hidden = true; }, bijZelf: () => kiesPunt(null) });
   bediening(); maatAan();
   const eerste = punten.find((q) => q.naam === zoek.get('plek')) || punten[0];
-  loper.zet(eerste); kiesPunt(eerste); belicht(0, true);
-  await Promise.all([bouw.then(koppel), stroom.wortels(() => {}), texturen.begin(() => {})]);
-  deel.stap(0, 1, 1);
+  loper.zet(eerste); kiesPunt(eerste);
+  await Promise.all([bouw.then(zichtbaar).then(koppel), stroom.wortels((f) => balk.stap('vorm', 0.22, f)), texturen.begin((f) => balk.stap('texturen', 0.33, f))]);
   klaar = true;
   stip('grove vorm en texturen');
   requestAnimationFrame(lus); requestAnimationFrame(plaatsDoel);
@@ -386,9 +424,10 @@ async function start() {
 // Bomen, struiken en gras komen als het gebouw er in het klein en in het groot staat: ze zijn samen 35 MB.
 async function ladePlanten() {
   for (let i = 0; i < 80 && (i < 4 || stroom.tekort > 40); i++) await pauze(250);
-  const stukken = await Promise.all([...inhoud.planten[KEUZE.plantenSoort].map(([n]) => haal(`data/${n}`, undefined, undefined, true)), haal('data/gras.bin').then(pakUit)]), gras = stukken.pop();
-  const heel = new Uint8Array(stukken.reduce((s, b) => s + b.byteLength, 0));
-  stukken.reduce((p, b) => { heel.set(new Uint8Array(b), p); return p + b.byteLength; }, 0);
+  // meteen op hun plek in één stuk geheugen: samen 35 MB, en een telefoon heeft geen ruimte om dat twee keer vast te houden
+  const delen = inhoud.planten[KEUZE.plantenSoort], heel = new Uint8Array(delen.reduce((s, [, maat]) => s + maat, 0));
+  let plek = 0;
+  const [gras] = await Promise.all([haal('data/gras.bin').then(pakUit), ...delen.map(([n, maat]) => haal(`data/${n}`, undefined, undefined, true, heel.subarray(plek, (plek += maat))))]);
   await zichtbaar();
   const p = new Planten(motor, inhoud, leesPlanten(heel.buffer), gras, KEUZE.planten);
   await p.maak();
@@ -404,5 +443,5 @@ function fout(e) {
   toneel.classList.remove('klaar'); toneel.classList.add('mis', ...(e.webgpu ? ['geen'] : []));
   $('ladentekst').textContent = e.webgpu ? e.message : `Dat lukte niet: ${e.message}`;
 }
-window.__station = { get motor() { return motor; }, get model() { return model; }, get stroom() { return stroom; }, get texturen() { return texturen; }, get loper() { return loper; }, get inhoud() { return inhoud; }, get klaar() { return klaar; }, S, R, KEUZE, meet, tijden, stand, zetWeer, onrustig, meetRondje, ga: (n) => { loper.zet(punten.find((p) => p.naam === n)); belicht(0, true); onrustig(12); S.gewicht = 0; } };
+window.__station = { get motor() { return motor; }, get model() { return model; }, get stroom() { return stroom; }, get texturen() { return texturen; }, get loper() { return loper; }, get inhoud() { return inhoud; }, get klaar() { return klaar; }, S, R, KEUZE, LICHT, meet, tijden, stand, zetWeer, onrustig, meetRondje, ga: (n) => { loper.zet(punten.find((p) => p.naam === n)); S.direct = 4; onrustig(12); S.gewicht = 0; } };
 start().catch(fout);

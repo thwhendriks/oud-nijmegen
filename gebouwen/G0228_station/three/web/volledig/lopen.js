@@ -1,15 +1,19 @@
 // Rondkijken en lopen: dezelfde bediening, standpunten en botsingen als in de gewone kijker (kijker.js).
-import { eenheid, glad, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js';
+import { eenheid, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js';
 
 export const OOG = 1.62;
+const DEUR_X = 10.25;                      // m: de deuren naast de loketten, gemeten in het model (botsen.bin)
+const RUIM = 0.35, KRAP = 0.2;             // m: zo ver blijf je overal vandaan als je stilstaat, en van een muur onder het lopen. Dichterbij snijdt het beeld door de muur of deur heen
+const PAS = 0.2;                           // m: om de zoveel kijkt een wandeling hoe hoog de vloer is en of er een muur staat
 const DOEL_FPS = 60, sleutel = (x, z) => x * 100003 + z;
 
-/** Waar je kunt staan en waar je tegenaan loopt. d: botsen.bin (vlakken die omhoog kijken, daarna muren, in 1/S m). */
+/** Waar je kunt staan en waar je tegenaan loopt. d: botsen.bin (vlakken die omhoog kijken, daarna muren, daarna waar je wel doorheen loopt maar
+ *  niet in blijft staan, zoals deuren en ruiten; in 1/S m). */
 export class Vloer {
   constructor(buf, manifest) {
     const [nV, nM, S] = new Uint32Array(buf, 0, 3), d = Float32Array.from(new Int16Array(buf, 12), (x) => x / S);
-    this.vloer = d.subarray(0, nV * 9); this.muur = d.subarray(nV * 9, (nV + nM) * 9);
-    this.cel = 2; this.vakV = new Map(); this.vakM = new Map(); this.h = manifest.hal_three; this.k = manifest.kap_three;
+    this.vloer = d.subarray(0, nV * 9); this.muur = d.subarray(nV * 9, (nV + nM) * 9); this.los = d.subarray((nV + nM) * 9);
+    this.cel = 2; this.vakV = new Map(); this.vakM = new Map(); this.vakR = new Map(); this.h = manifest.hal_three; this.deurZ = manifest.hal.deur_z;
     const leg = (bron, vakken, hoogstens) => {
       for (let i = 0; i < bron.length / 9; i++) {
         const o = i * 9, deel = (v) => Math.floor(v / this.cel), g = (f, k) => deel(f(bron[o + k], bron[o + 3 + k], bron[o + 6 + k]));
@@ -18,7 +22,7 @@ export class Vloer {
         for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const s = sleutel(x, z); (vakken.get(s) || vakken.set(s, []).get(s)).push(i); }
       }
     };
-    leg(this.vloer, this.vakV, 40000); leg(this.muur, this.vakM, 1e9);
+    leg(this.vloer, this.vakV, 40000); leg(this.muur, this.vakM, 1e9); leg(this.los, this.vakR, 1e9);
   }
   hoogte(x, z, tot) {
     const lijst = this.vakV.get(sleutel(Math.floor(x / this.cel), Math.floor(z / this.cel))), t = this.vloer;
@@ -58,34 +62,64 @@ export class Vloer {
     }
     return beste;
   }
-  isBinnen([x, y, z]) { const h = this.h; return x > h.min[0] && x < h.max[0] && y > h.min[1] && y < h.max[1] && z > Math.min(h.min[2], h.max[2]) && z < Math.max(h.min[2], h.max[2]); }
-  /** 0 buiten, 1 in de hal: het oog went in een paar tellen aan het donker. */
-  binnenheid([x, y, z]) {
-    const h = this.h;
-    if (!(x > h.min[0] && x < h.max[0] && y < h.max[1])) return 0;
-    return glad(Math.min(z - Math.min(h.min[2], h.max[2]), Math.max(h.min[2], h.max[2]) - z), -1.5, 3);
+  /** Wat er op lijfhoogte het dichtst bij een oog staat, gemeten in het platte vlak: [afstand, x, z, richting van het vlak]. Verder dan ver telt niet. */
+  dichtst([x, y, z], ver, alles) {
+    const laag = y - OOG + 0.5, hoog = y + 0.2, deel = (v) => Math.floor(v / this.cel);
+    let beste = [ver, x, z, 0, 0];
+    for (const [d, vakken] of alles ? [[this.muur, this.vakM], [this.los, this.vakR]] : [[this.muur, this.vakM]]) {
+      for (let vx = deel(x - ver); vx <= deel(x + ver); vx++) for (let vz = deel(z - ver); vz <= deel(z + ver); vz++) for (const i of vakken.get(sleutel(vx, vz)) || []) {
+        const q = i * 9, naast = (k, v) => Math.min(d[q + k], d[q + k + 3], d[q + k + 6]) > v + ver || Math.max(d[q + k], d[q + k + 3], d[q + k + 6]) < v - ver;
+        if (naast(0, x) || naast(2, z)) continue;
+        const v = knip(knip([0, 3, 6].map((k) => [d[q + k], d[q + k + 1], d[q + k + 2]]), laag, 1), hoog, -1);
+        v.forEach(([ax, , az], k) => {
+          const [bx, , bz] = v[(k + 1) % v.length], ex = bx - ax, ez = bz - az, t = klem(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), a = Math.hypot(x - ax - ex * t, z - az - ez * t);
+          if (a < beste[0]) beste = [a, ax + ex * t, az + ez * t, (d[q + 4] - d[q + 1]) * (d[q + 8] - d[q + 2]) - (d[q + 5] - d[q + 2]) * (d[q + 7] - d[q + 1]), (d[q + 3] - d[q]) * (d[q + 7] - d[q + 1]) - (d[q + 4] - d[q + 1]) * (d[q + 6] - d[q])];
+        });
+      }
+    }
+    return beste;
   }
-  /** 0 open lucht, 1 onder de perronkap. */
-  kapheid([x, y, z]) {
-    const k = this.k;
-    if (!k || y > k.max[1]) return 0;
-    const zacht = (v, a, b, r) => glad(v, a - r, a + r) * (1 - glad(v, b - r, b + r));
-    return zacht(x, k.min[0], k.max[0], 4) * zacht(z, k.min[2], k.max[2], 3);
+  /** Schuift een oog weg van wat er te dichtbij staat, naar de kant van het punt `van`. Geeft null waar geen ruimte of geen vloer is. */
+  vrij(oog, van, ruim = RUIM, alles = true) {
+    let p = oog;
+    for (let keer = 0; ; keer++) {
+      let [a, x, z, nx, nz] = this.dichtst(p, ruim, alles);
+      if (a > ruim - 0.005 || (keer > 11 && a > KRAP - 0.05)) break;
+      if (keer > 11) return null;
+      let r = [p[0] - x, p[2] - z];
+      if (a < 0.06) { r = Math.hypot(nx, nz) > 1e-9 ? [nx, nz] : [van[0] - x, van[2] - z]; if (r[0] * (van[0] - x) + r[1] * (van[2] - z) < 0) r = [-r[0], -r[1]]; }      // erin of ertegenaan
+      const l = Math.hypot(...r) || 1;
+      p = [x + (r[0] / l) * ruim, p[1], z + (r[1] / l) * ruim];
+    }
+    if (p === oog) return oog;
+    const h = this.hoogte(p[0], p[2], p[1] - 0.6);
+    return Math.abs(h + OOG - p[1]) < 0.6 ? [p[0], h + OOG, p[2]] : null;
   }
+  /** In de hal of het portaal, dus voorbij de deuren aan het plein: die staan in het portaal verder naar voren dan ernaast (halMaten in shaders.js). */
+  isBinnen([x, y, z]) { const h = this.h; return x > h.min[0] && x < h.max[0] && y > h.min[1] && y < h.max[1] && z > h.min[2] && z < this.deurZ[Math.abs(x) < 5.8 ? 1 : 0]; }
+}
+
+/** Het deel van een veelhoek boven (kant 1) of onder (kant -1) een hoogte. */
+function knip(punten, hoogte, kant) {
+  return punten.flatMap((a, i) => {
+    const b = punten[(i + 1) % punten.length], p = (a[1] - hoogte) * kant, q = (b[1] - hoogte) * kant;
+    return [...(p >= 0 ? [a] : []), ...(p * q < 0 ? [tussen(a, b, p / (p - q))] : [])];
+  });
 }
 
 export const b2t = (v) => [v[0], v[2], -v[1]];          // Blender (z omhoog) naar de browser (y omhoog)
 export function kijkNaar(van, naar) { const d = min(naar, van); return { yaw: Math.atan2(-d[0], -d[2]), pitch: Math.atan2(d[1], Math.hypot(d[0], d[2])) }; }
 const kortste = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return a + d; };
 const zacht = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const gelijk = (t) => (t < 0.3 ? t * t / 0.42 : t > 0.7 ? 1 - (1 - t) ** 2 / 0.42 : (t - 0.15) / 0.7);       // optrekken, gelijkmatig, afremmen
 
 export function standpunten(hal) {
   const zv = hal.z[0];
   return [
     { naam: 'Plein', pos: [-15, -58, 1.7], doel: [0, 0, 8.5], fov: 50 },
-    { naam: 'Onder de luifel', pos: [-10.5, -8.6, 1.6], doel: [-2, -4.2, 3.3], fov: 62 },
-    { naam: 'Topgevel', pos: [-30.5, -88, 1.7], doel: [0.5, -3, 16.8], fov: 16 },
-    { naam: 'De hal', pos: [11.5, 2.2, zv + 1.6], doel: [-4, 9, 5.2], fov: 62, binnen: true },
+    { naam: 'Onder de luifel', pos: [-10.5, -8.2, 1.6], doel: [-2, -3.8, 3.2], fov: 62 },
+    { naam: 'Topgevel', pos: [-30.5, -88, 1.7], doel: [0.5, -2.6, 16.1], fov: 16 },
+    { naam: 'De hal', pos: [11.5, 2.6, zv + 1.6], doel: [-4, 9.1, 5.2], fov: 62, binnen: true },
     { naam: 'Loketten', pos: [-9.5, 8, zv + 1.35], doel: [4, 9.3, 2.3], fov: 50, binnen: true },
     { naam: 'Voorwand', pos: [0.2, 8.6, zv + 1.65], doel: [0, 0.64, 11], fov: 64, binnen: true },
     { naam: 'Perron', pos: [24, 26, 2.4], doel: [0, 10, 9], fov: 58 },
@@ -105,32 +139,47 @@ export class Loper {
   }
   zet(s) { this.pos = [...s.oog]; this.yaw = s.yaw; this.pitch = s.pitch; this.fov = s.fov; this.vlucht = null; this.vaart = { yaw: 0, pitch: 0 }; this.wakker = true; }
   ga(s) {
-    // van buiten naar binnen (of terug) loopt de beweging door de middelste deur, niet door de muur
-    const h = this.hal, deur = [b2t([0, -12, 1.7]), b2t([0, h.y[0] - 3.4, h.z[0] + 1.62]), b2t([0, h.y[0] + 2, h.z[0] + 1.62])], a = this.vloer.isBinnen(this.pos), b = this.vloer.isBinnen(s.oog);
-    this.vlieg([...(a === b ? [] : a ? [...deur].reverse() : deur), s.oog], s);
+    // Van het plein (0) naar de hal (1) of het perron (2), of terug, gaat het door de deuren en niet door de muur. Aan weerszijden van de
+    // loketten liggen die van het plein en van het perron op één lijn; naar het midden van de hal gaat het voor de loketten langs.
+    const h = this.hal, waar = (p) => (this.vloer.isBinnen(p) ? 1 : -p[2] > h.y[1] ? 2 : 0), a = waar(this.pos), b = waar(s.oog), oog = h.z[0] + OOG;
+    const x = (a === 1 || (a === 2 && !b) ? this.pos : s.oog)[0] < 0 ? -DEUR_X : DEUR_X, rij = [[x, -12, 1.7], [x, h.y[0] - 3.4, oog], [x, h.y[0] + 4, oog], [x, h.y[0] + 9.6, oog], [x, h.y[1] + 3.6, oog]].map(b2t);
+    const deur = a === b ? [] : rij.slice(Math.min(a, b) ? 3 : 0, Math.max(a, b) > 1 ? 5 : 3), pad = [...(a > b ? deur.reverse() : deur), s.oog];
+    this.vlieg(pad, s, deur.length ? pad.map((_, i) => ((i ? (i < pad.length - 1 ? 1 : b) : a) ? 3 : 1)) : null);
   }
-  vlieg(punten, kijk) {
-    const pad = [[...this.pos], ...punten], stukken = pad.slice(1).map((p, i) => lengte(min(p, pad[i]))), som = stukken.reduce((a, b) => a + b, 0);
-    const start = { yaw: this.yaw, pitch: this.pitch, fov: this.fov };
-    this.vlucht = { start, pad, stukken, som, t: 0, duur: klem(som / 6 + 0.6, 0.8, 4.5), lopen: !kijk, yaw: kijk ? kortste(start.yaw, kijk.yaw) : start.yaw, pitch: kijk?.pitch ?? start.pitch, fov: kijk?.fov ?? start.fov };
-    this.vaart = { yaw: 0, pitch: 0 }; this.wakker = true;
+  /** deuren: gaat het door de deuren, dan staat hier per stuk hoeveel langzamer het gaat dan over het plein. Je kijkt dan waar je heen gaat.
+   *  hoog: loop je, dan de hoogtes van baan(). */
+  vlieg(punten, kijk, deuren = null, hoog = null) {
+    const pad = [[...this.pos], ...punten], stukken = pad.slice(1).map((p, i) => lengte(min(p, pad[i])) * (deuren?.[i] ?? 1)), som = stukken.reduce((a, b) => a + b, 0);
+    const start = { yaw: this.yaw, pitch: this.pitch, fov: this.fov }, v = { start, pad, stukken, som, t: 0, duur: klem(som / 6 + 0.6, 0.8, deuren?.length > 4 ? 6 : 4.5), lopen: !kijk, hoog, deur: null, pitch: kijk?.pitch ?? start.pitch, fov: kijk?.fov ?? start.fov };
+    if (deuren) {
+      const d = min(pad.at(-2), pad[1]);
+      v.deur = kortste(start.yaw, Math.atan2(-d[0], -d[2]));
+      for (v.draai = 0.98; gelijk(v.draai) > 1 - stukken.at(-1) / som; ) v.draai -= 0.01;        // bij de laatste deur begint het draaien naar waar je straks naar kijkt
+      v.draai = Math.max(0.3, v.draai - 0.12);
+    }
+    v.yaw = kijk ? kortste(v.deur ?? start.yaw, kijk.yaw) : start.yaw;
+    this.vlucht = v; this.vaart = { yaw: 0, pitch: 0 }; this.wakker = true;
   }
   stap(dt) {
     let beweegt = false;
+    const T = this.toetsen;
+    if (T.size && this.vlucht?.lopen) { this.vlucht = null; this.bijTik?.(null); }
     const v = this.vlucht;
     if (v) {
       v.t = Math.min(1, v.t + dt / v.duur);
-      const s = zacht(v.t);
+      const s = (v.deur === null ? zacht : gelijk)(v.t);
       let a = s * v.som, i = 0;
       while (i < v.stukken.length - 1 && a > v.stukken[i]) a -= v.stukken[i++];
       const y = this.pos[1];
       this.pos = tussen(v.pad[i], v.pad[i + 1], v.stukken[i] > 0 ? Math.min(1, a / v.stukken[i]) : 1);
-      if (v.lopen) { const h = this.vloer.hoogte(this.pos[0], this.pos[2], y - 0.6); this.pos[1] = h > -1e8 ? meng(y, h + OOG, 1 - 0.65 ** (dt * DOEL_FPS)) : y; }
-      else { this.yaw = meng(v.start.yaw, v.yaw, s); this.pitch = meng(v.start.pitch, v.pitch, s); this.fov = meng(v.start.fov, v.fov, s); }
+      if (v.hoog) this.pos[1] = meng(y, v.hoog[Math.round(s * (v.hoog.length - 1))], 1 - 0.65 ** (dt * DOEL_FPS));
+      if (!v.lopen) {
+        const heen = v.deur === null ? 0 : gelijk(Math.min(1, v.t / 0.3)), eind = v.deur === null ? s : gelijk(klem((v.t - v.draai) / (1 - v.draai), 0, 1));
+        this.yaw = meng(meng(v.start.yaw, v.deur ?? 0, heen), v.yaw, eind); this.pitch = meng(v.start.pitch * (1 - heen), v.pitch, eind); this.fov = meng(v.start.fov, v.fov, s);
+      }
       if (v.t >= 1) { this.vlucht = null; this.bijTik?.(null); }
       beweegt = true;
     }
-    const T = this.toetsen;
     if (T.size) {
       const heeft = (...k) => (k.some((x) => T.has(x)) ? 1 : 0), voor = heeft('ArrowUp', 'w') - heeft('ArrowDown', 's'), opzij = heeft('d') - heeft('a');
       this.yaw += (heeft('ArrowLeft', 'q') - heeft('ArrowRight', 'e')) * dt * 1.4;
@@ -139,10 +188,18 @@ export class Loper {
         const knie = [this.pos[0], this.pos[1] - OOG + 0.55, this.pos[2]];
         if (this.vloer.muurAfstand(knie, r, dt * 3.2 + 0.35) === Infinity) {
           const h = this.vloer.hoogte(naar[0], naar[2], this.pos[1] - 0.6);
-          if (h > -1e8) { naar[1] = meng(this.pos[1], h + OOG, 1 - 0.7 ** (dt * DOEL_FPS)); this.pos = naar; }
+          if (h > -1e8) {
+            const vrij = this.vloer.vrij([naar[0], h + OOG, naar[2]], this.pos, KRAP, false);        // langs een muur schuif je mee
+            if (vrij) { this.pos = [vrij[0], meng(this.pos[1], vrij[1], 1 - 0.7 ** (dt * DOEL_FPS)), vrij[2]]; this.liep = r; }
+          }
         }
       }
       this.bijZelf?.(); beweegt = true;
+    } else if (this.liep) {
+      // losgelaten in een deur, of vlak naast een muur of zuil: een stap opzij
+      const h = this.vloer.hoogte(this.pos[0], this.pos[2], this.pos[1] - 0.6), hier = [this.pos[0], h + OOG, this.pos[2]], vrij = h > -1e8 && this.vloer.vrij(hier, plus(this.pos, this.liep, -1));
+      this.liep = null;
+      if (vrij && vrij !== hier) { this.vlieg([vrij]); beweegt = true; }
     }
     const q = this.vaart;
     if (!this.sleep && (Math.abs(q.yaw) > 1e-4 || Math.abs(q.pitch) > 1e-4)) {
@@ -196,23 +253,62 @@ export class Loper {
     addEventListener('blur', () => this.toetsen.clear());
   }
 
+  /** Loopt in gedachten in een rechte lijn naar een plek, tot de eerste muur, en geeft per stap van ver / n meter hoe hoog je ogen zijn: de vloer
+   *  volgt, maar niet onder laagst. Zo val je onderweg niet in een trapgat, en is vooraf bekend waar je uitkomt. Over iets laags heen, zoals een
+   *  bank of de balie van een loket, blijven je ogen op hun hoogte. */
+  baan(naar, laagst) {
+    const d = [naar[0] - this.pos[0], 0, naar[2] - this.pos[2]], ver = lengte(d), n = Math.ceil(ver / PAS) || 1, r = eenheid(d), hoog = [this.pos[1]];
+    for (let i = 0; i < n; i++) {
+      const y = hoog[i], a = this.vloer.muurAfstand([this.pos[0] + d[0] * i / n, y - OOG + 0.55, this.pos[2] + d[2] * i / n], r, ver / n);
+      if (a < Infinity) return { hoog, tot: (i / n) * ver + a - 0.6, ver, n };
+      const h = this.vloer.hoogte(this.pos[0] + d[0] * (i + 1) / n, this.pos[2] + d[2] * (i + 1) / n, y - 0.6) + OOG;
+      hoog.push(h > laagst ? h : y);
+      if (h < y - 0.3) for (let k = i; k > 0 && k > i - 20; k--) if (Math.abs(hoog[k - 1] - h) < 0.3) { hoog.fill(h, k, i + 1); break; }
+    }
+    return { hoog, tot: ver, ver, n };
+  }
+
+  /** Vanuit de lucht: recht naar de aangetikte plek, en onderweg de blik omhoog. Is dat een dak of een muur, dan naar de grond ervoor. */
+  daal(p, richting) {
+    for (let t = 0; t < 60; t += 0.3) {
+      const q = plus(p, richting, -t), h = this.vloer.hoogte(q[0], q[2], t ? this.pos[1] : p[1] + 0.25), oog = h > -5 && h < 1.2 && this.vloer.vrij([q[0], h + OOG, q[2]], this.pos);
+      if (!oog) continue;
+      this.bijTik?.([oog[0], oog[1] - OOG, oog[2]]);
+      this.vlieg([oog], { yaw: this.yaw, pitch: Math.max(this.pitch, -0.05), fov: this.fov }); this.bijZelf?.();
+      return;
+    }
+  }
+
   /** Tikken om ergens heen te lopen: de plek komt uit de diepte van het beeld. */
   async tik(e) {
     const r = this.el.getBoundingClientRect(), p = await this.plekOp((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     if (!p) return;
+    const voet = this.pos[1] - OOG;
     let doel = p, h = this.vloer.hoogte(p[0], p[2], p[1] + 0.25);
-    if (!(Math.abs(h - p[1]) < 0.3)) {
+    const muur = !(Math.abs(h - p[1]) < 0.3), hoogst = muur ? Infinity : Math.max(voet, h) + OOG + 0.5;
+    if (muur) {
       // een muur of zuil: loop tot vlak ervoor
       doel = plus(p, eenheid([this.pos[0] - p[0], 0, this.pos[2] - p[2]]), 1.4);
-      h = this.vloer.hoogte(doel[0], doel[2], Math.max(p[1] + 0.2, this.pos[1]));
-      if (h < -1e8) return;
+      h = this.vloer.hoogte(doel[0], doel[2], p[1] < voet - 0.5 ? p[1] + 0.2 : Math.max(p[1] + 0.2, this.pos[1]));
+      if (h < -1e8) h = Math.min(voet, p[1]);
     }
-    let oog = [doel[0], h + OOG, doel[2]];
-    const heen = [oog[0] - this.pos[0], 0, oog[2] - this.pos[2]], ver = Math.min(60, lengte(heen)), richting = eenheid(heen);
-    const muur = this.vloer.muurAfstand([this.pos[0], this.pos[1] - OOG + 0.55, this.pos[2]], richting, ver), tot = muur < Infinity ? muur - 0.6 : ver;
-    if (tot < 0.3) return;
-    if (tot < lengte(heen)) { const q = plus(this.pos, richting, tot); oog = [q[0], oog[1], q[2]]; }
+    const heen = [doel[0] - this.pos[0], 0, doel[2] - this.pos[2]], richting = eenheid(heen), laagst = Math.min(voet, h) + OOG - 1;
+    if (voet - this.vloer.hoogte(this.pos[0], this.pos[2], this.pos[1]) > 1.2) return this.daal(p, richting);
+    const { hoog, tot, ver, n } = this.baan(plus(this.pos, richting, Math.min(60, lengte(heen))), laagst);
+    // niet in een deur en niet vlak voor een muur of zuil: daar kijk je erdoorheen. Is er geen ruimte of geen vloer, of is het een bank of een balie,
+    // dan een eind eerder op de lijn
+    const op = (t) => hoog[klem(Math.round((t / ver) * n), 0, hoog.length - 1)];
+    let oog = null, weg;
+    for (let t = tot; t >= 0.3 && !oog; t -= 0.3) {
+      const q = plus(this.pos, richting, t), y = op(t), g = this.vloer.hoogte(q[0], q[2], y - 0.6) + OOG;
+      if (Math.abs(g - y) > 0.3 || y > hoogst || y - op(t - 0.6) > 0.45) continue;
+      const v = this.vloer.vrij([q[0], g, q[2]], this.pos);
+      if (!v) continue;
+      weg = this.baan(v, laagst);
+      if (weg.tot === weg.ver && Math.abs(weg.hoog.at(-1) - v[1]) < 0.3) { oog = v; weg.hoog[weg.n] = v[1]; }
+    }
+    if (!oog || lengte(min(oog, this.pos)) < 0.05) return;
     this.bijTik?.([oog[0], oog[1] - OOG, oog[2]]);
-    this.vlieg([oog]); this.bijZelf?.();
+    this.vlieg([oog], null, null, weg.hoog); this.bijZelf?.();
   }
 }

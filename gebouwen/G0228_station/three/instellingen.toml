@@ -21,8 +21,8 @@ lm_min_breedte_m = 0.05
 # IJzer van de perronkappen: 17.000 strookjes van spanten, gordingen en hangers. Op een kaart gaat bijna alle ruimte
 # naar de marges (5% gevuld bij 2048 px); smaller dan dit krijgt het licht per hoekpunt.
 lm_min_breedte_per_materiaal_m = { gietijzer = 0.2 }
-# De lichte bomen en struiken staan er alleen tot de echte er zijn (bouwlib/three_planten.py): een kleine kaart is genoeg. Het terrein is effen.
-lm_px_per_m_per_materiaal = { loof = 2.0, heester = 2.0, naaldgroen = 2.0, stam = 2.0, noord_loof = 2.0, noord_naald = 2.0, terrein = 2.0, trottoirband = 4.0 }
+# De lichte bomen en struiken staan er alleen tot de echte er zijn (bouwlib/three_planten.py): een kleine kaart is genoeg. Het terrein is groot en vlak.
+lm_px_per_m_per_materiaal = { loof = 2.0, heester = 2.0, naaldgroen = 2.0, stam = 2.0, noord_loof = 2.0, noord_naald = 2.0, terrein = 2.0, trottoirband = 4.0, kamerwand = 4.0, kamerhout = 4.0, kamervloer = 4.0, kamerplafond = 3.0, vitrage = 4.0, zolderhout = 3.0 }
 # De perronzijde is ruim 280 m lang: rails, gootranden en ijzerwerk zouden elk een eigen kaart van 2048 vragen.
 lm_min_breedte_perron_m = 0.30
 lm_px_per_m_perron = 2.0           # grover dan de pleingevels: ver van het plein, en het zonlicht komt live
@@ -47,8 +47,9 @@ vervaag_kleur = 2.5
 
 [plein]
 # Het plein, de plantsoenen en de straten tot de rand van het model (gebouw.toml, [omgeving]), zodat het hele
-# middenplantsoen er staat. Links en rechts: tot voorbij de verste bomen. x links, x rechts, y voor, y achter.
-grens_m = [-125.0, 110.0, -182.4, 45.6]
+# middenplantsoen er staat. Links: tot voorbij de verste bomen. Rechts: tot het einde van het model, zodat de rand niet dwars door de helling bij
+# het machinegebouw snijdt ([omgeving.talud], #212). x links, x rechts, y voor, y achter.
+grens_m = [-125.0, 235.1, -182.4, 45.6]
 # Verder van het station dan deze lijn is het licht vlak: daar krijgt de lichtkaart een derde van de pixels per meter.
 ver_vanaf_y_m = -70.7
 ver_deel = 0.33
@@ -93,18 +94,22 @@ perron_goot_kei = [1.722, 1.62]
 perron_goot_strek = [1.68, 1.68]
 perron_tegel = [1.98, 1.938]
 perron_rollaag = [1.6, 1.76]
+perron_helling = [1.68, 1.68]
+# De wanden van de tunnel ([bouwdeel.tunnel.tegel] in gebouw.toml): hele tegels, schuin gelegd, langs de rand en liggend.
+wandtegel_ruit = [1.2416795, 1.2416795]
+wandtegel_rand = [1.24, 1.04]
+wandtegel_steen = [1.695, 1.67]
 zink = [1.95, 2.0]
 natuursteen = [1.6, 1.6]
 hardsteen = [1.6, 1.6]
 ruitjes = [0.763675, 0.763675]   # 4 x 0,135 x wortel 2: het ruitmotief draait 45 graden
 gietijzer = [1.0, 1.0]
 kozijn = [1.0, 1.0]
-deur = [1.0, 1.0]
 luifelhout = [1.0, 1.0]
 luifelrand = [1.0, 1.0]
 
 [tegel.coord]
-# Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters), "patroon" (het verband) of "steen" (de laag
+# Waar het materiaal zijn patroon vandaan haalt: "gevel" (meters), "patroon" (het verband om een rib of zuiltje) of "steen" (de laag
 # van de bestrating, die per vak de rijrichting volgt) of "langs" (alleen x: de golfplaat van de perronkap).
 rib = "patroon"
 kapdak = "langs"
@@ -119,6 +124,16 @@ perron_goot_kei = "steen"
 perron_goot_strek = "steen"
 perron_tegel = "steen"
 perron_rollaag = "steen"
+perron_helling = "steen"
+wandtegel_ruit = "steen"
+wandtegel_rand = "steen"
+wandtegel_steen = "steen"
+
+[tegel.zelfde]
+# Dezelfde stof op een andere plek deelt de tegel: de ribben en zuiltjes in de hal zijn van de steen van de gevel, en de deuren van het
+# hout van de ingangen en het loket ([kleuren.deur] in gebouw.toml).
+rib = "baksteen"
+deur = "eiken_bureau"
 
 [tegel.losse_stenen]
 # Metselwerk en bestrating legt de kijker steen voor steen: op elke plek een willekeurige steen uit de tegel, zodat
@@ -161,6 +176,12 @@ fout_px_licht = 1.5
 [weglaten]
 # Ruimtes die vanuit de hal en van buiten niet te zien zijn.
 binnen = ["wachtkamer", "buffet"]
+stoffen_binnen = []                 # materialen van de hal die niet meegaan
+
+[kamers]
+# Eenvoudige kamers met vitrage achter de ramen van vleugels en hoekgebouwen (bouwlib/kamers.py, maten in interieur.toml), zodat je niet
+# dwars door het gebouw kijkt. In de gewone kijker nog uit: dat vraagt een nieuwe bak van het licht en meer geheugen op de telefoon.
+aan = false
 
 [perronzijde]
 # Helemaal voluit telt de perronzijde ruim vier miljoen driehoeken. Deze bestanden van bouwlib gaan voluit mee, de rest zoals in
@@ -178,6 +199,77 @@ voluit = ["lichtband", "perron"]
 [telefoon.licht]
 samples_indirect = 28       # een kwart: de kaarten gaan daarna naar de halve maat, dus vier texels samen
 samples_direct = 12
+
+# Het hele model voor de proefkijker in web/volledig (THREE_VOLLEDIG=1, naar three/uit_volledig). Zijn licht rekent gereedschap/licht uit.
+[volledig.weglaten]
+binnen = []                         # ook de wachtkamer derde klasse en het buffet
+# De hal heeft eigen glas-in-lood, 2 tot 31 cm voor dat van de gevel. Twee keer hetzelfde ruitjespatroon achter elkaar flikkert zodra je
+# loopt. In het echt zit er één ruit, dus hier blijft alleen die van de gevel (van 276,6 m2 glas in de hal ligt 96,7% daar precies achter).
+stoffen_binnen = ["matglas"]
+
+[volledig.kamers]
+aan = true
+
+[volledig.detail]
+heel = ["roet"]            # de letters op de borden: vereenvoudigd vallen ze uit elkaar
+# Vallen spijlen of takken weg, dan telt de fout zwaarder: zoveel keer erbij als er niets meer te zien is. Bij 8 bleef er op 100 m nog een
+# miljoen driehoeken ijzerwerk staan; dan paste het niet meer en werd al het andere grof, met zwarte gaatjes bij bogen en ramen.
+verlies = 1.5
+open = 0.5                 # valt er een stuk uit een los blok, dan telt dat voor de helft van zijn breedte als fout (zie gat in niveaus.mjs)
+# Door de vleugels en de hoekgebouwen kijk je niet heen: achter elk raam zit een kamer. Wat voor het oog helemaal achter zo'n vlak en voorbij de
+# gevel ligt, tekent de kijker niet. Een vlak staat midden in het gebouw, onder de nok: x van, x tot, y, hoogte, en de halve diepte (m).
+dekkers = [[-57.0, -15.6, 8.6, 10.3, 7.0], [15.6, 53.5, 8.6, 10.3, 7.0]]
+# De hal is een doos van muren met openingen. Wat achter zo'n muur ligt en niet door een raam of een deur te zien is, tekent de kijker ook niet:
+# van buiten het grootste deel van de hal, en in de hal het grootste deel van buiten. Waar de muren open zijn meet gereedschap/openingen.mjs
+# bij het inpakken na in het model. as: de muur staat haaks op x, y of z; plek en halve dikte (m); vlak: [van, tot, van, tot] langs de andere twee
+# assen, in de volgorde x, y, z. binnen: telt alleen voor wie in de hal staat, en is overal dicht.
+vloer = 0.6                # m: de vloer van de hal; daaronder kijk je door geen van de muren heen
+[[volledig.detail.muren]]           # de voorgevel; het midden is open naar het portaal
+as = "y"
+plek = 0.85
+half = 0.6
+vlak = [-14.9, 14.9, -3.0, 12.3]
+[[volledig.detail.muren]]           # het portaal, met het roosvenster
+as = "y"
+plek = -1.95
+half = 0.6
+vlak = [-5.25, 5.25, -3.0, 14.2]
+[[volledig.detail.muren]]           # de gevel aan het perron
+as = "y"
+plek = 15.2
+half = 0.6
+vlak = [-14.9, 14.9, -3.0, 12.3]
+[[volledig.detail.muren]]
+as = "x"
+plek = -15.0
+half = 0.6
+vlak = [0.9, 15.1, -3.0, 12.3]
+[[volledig.detail.muren]]
+as = "x"
+plek = 15.0
+half = 0.6
+vlak = [0.9, 15.1, -3.0, 12.3]
+[[volledig.detail.muren]]           # het gewelf, met daarboven het dak
+as = "z"
+plek = 14.5
+half = 1.7
+vlak = [-14.9, 14.9, 0.9, 15.1]
+binnen = true
+
+[volledig.perronzijde]
+voluit = ["*"]                      # ook de tunnel: licht heeft die gladde wanden en een grijze vloer, zonder tegels en klinkers
+
+[volledig.omgeving]
+# Onder de perronkap en in de tunnel spiegelt niet de open hemel van het plein, maar wat daar te zien is: x, y, hoogte van het rondom-beeld.
+# In de tunnel en op de helling is het licht zo verschillend dat elk een eigen beeld heeft; onder het middenperron geldt het spiegelbeeld ervan.
+spiegel_extra_m = { perron = [10.0, 22.0, 2.6], tunnel = [2.0, 32.5, -2.0], helling = [-8.0, 26.0, -1.3] }
+# In de ruiten aan het perron zie je de kap en de overkant. Met 512 punten rondom leken ze melkglas.
+spiegel_px = 1024
+spiegel_px_extra = { perron = 2048 }
+
+[volledig.licht]
+lm_px_per_m_vloer_buiten = 6.5      # 1,2 gaf een plek licht per meter: lichte vegen op het perron en in de kap
+lm_px_per_m_perron = 6.5            # met 2,0 kreeg 778 m2 tegelwand in de tunnel een kaart van 64 bij 64 punten; samen 8% meer punten
 
 [licht_versie]
 # De lichte versie voor telefoons: snijwerk en smeedwerk vereenvoudigd, texturen kleiner.

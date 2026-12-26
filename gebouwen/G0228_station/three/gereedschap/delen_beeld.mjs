@@ -8,25 +8,62 @@ import { createHash } from 'node:crypto';
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateRawSync } from 'node:zlib';
+import { lucht, rondom } from './hdr.mjs';
+import { doorzichtig, Muren } from './openingen.mjs';
+import { leesZone } from './vorm_lezen.mjs';
 
+const DIEP = -1, BODEM = -4.6;             // m: terrein dat lager ligt hoort bij de helling naast het station; onder de tunnel ligt alleen nog de bodem van de bouwkuil
 const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
+// Van wat licht per hoekpunt heeft tellen de grotere stukken mee (GROOT, m2). Alleen steen houdt je tegen en draagt je, en overpad: de planken over
+// het spoor en de plateaus van de bagageliften. Andere vlakken van hout niet, anders klim je op banken en balies.
+const STEEN = /steen|tegel|wand|kalk|voet|perron|overpad/, GROOT = 0.02;
+
+const GROF = 0.03;           // m: zoveel mag een ding hier afwijken van zijn fijnste vorm
+
+/** Wat is een driehoek voor een bezoeker? vloer, muur, los (een deur, ruit of zuil: je loopt erdoorheen, maar blijft er niet in staan), helling
+ *  (het terrein naast het station, daar kom je niet) of niets. kaart: heeft het een lichtkaart; y: de drie hoogtes; hoek: hoe ver hij omhoog kijkt. */
+export function loopsoort(mat, kaart, y, hoek, m2) {
+  const laag = Math.min(...y), hoog = Math.max(...y);
+  if (kaart && mat === 'terrein' && hoek > 0 && laag < DIEP) return 'helling';
+  if (hoog < BODEM || (!kaart && m2 < GROOT)) return null;
+  if (hoek >= 0.75) return kaart || STEEN.test(mat) ? 'vloer' : null;
+  if (hoek <= -0.75 || laag > 3) return null;
+  if (kaart ? !DOORLOOP.has(mat) : STEEN.test(mat)) return 'muur';
+  return m2 >= GROOT && (hoog > 0.5 || laag < DIEP) ? 'los' : null;           // op lijfhoogte
+}
 
 export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) {
-  const manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), vorm = JSON.parse(readFileSync(join(DELEN, 'vorm.json'), 'utf8'));
+  const manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), licht = JSON.parse(readFileSync(join(UIT, 'licht', 'licht.json'), 'utf8')), vorm = JSON.parse(readFileSync(join(DELEN, 'vorm.json'), 'utf8'));
   for (const f of readdirSync(DELEN)) if (/^(beeld|planten)_.*\.bin$/.test(f)) rmSync(join(DELEN, f));
 
+  // het licht per groep: het bereik van de opslag, de kleur van het weerkaatste zonlicht en de namen van de lichtkaarten
+  for (const [naam, info] of Object.entries(manifest.groepen)) {
+    const l = licht.groepen[naam];
+    if (!l) continue;
+    const { laag, hoog, zonkleur, vuil, nat } = l;
+    info.licht = { laag, hoog, zonkleur, vuil, ...(info.soort === 'lm' ? { kaart: `lm_${naam}.png`, zon: `zon_${naam}.png`, ...(nat ? { nat } : {}) } : {}) };
+    for (const k of ['lm', 'vc', 'lm_ruw']) delete info[k];
+  }
+
+  // Precies dezelfde beelden maar één keer: de nerf van alle soorten eikenhout, het reliëf van alle soorten zandsteen, alles wat effen is.
+  const map = join(SITE, 'data', 'tex'), eerste = new Map(), inhoudVan = (f) => { const p = join(map, f.replace('.png', '.ktx2')); return existsSync(p) ? createHash('sha256').update(readFileSync(p)).digest('hex') : f; };
+  let dubbel = 0;
+  for (const m of Object.values(manifest.materialen)) for (const k of ['kleur', 'nr']) if (m.tegel?.[k]) {
+    const h = k + inhoudVan(m.tegel[k]);
+    if (!eerste.has(h)) eerste.set(h, m.tegel[k]); else if (eerste.get(h) !== m.tegel[k]) { m.tegel[k] = eerste.get(h); dubbel++; }
+  }
+
   // welke texturen de kijker gebruikt
-  const nodig = new Set(['hemel.png', 'patroon_matglas.png']);
+  const nodig = new Set(['patroon_matglas.png']);
   for (const g of vorm.groepen) {
     const info = manifest.groepen[g.naam], m = manifest.materialen[info.mat];
     if (info.soort !== 'glas' && m?.tegel) { nodig.add(m.tegel.kleur); nodig.add(m.tegel.nr); }
-    if (info.lm) { nodig.add(info.lm.bestand); if (info.lm.zon) nodig.add(info.lm.zon.bestand); }
+    if (info.licht?.kaart) { nodig.add(info.licht.kaart); nodig.add(info.licht.zon); }
   }
-  const map = join(SITE, 'data', 'tex');
   for (const f of readdirSync(map)) if (f.startsWith('planten_')) nodig.add(f.replace('.ktx2', '.png'));
 
-  // de lucht en de lichtkaarten van buiten vooraan: die bepalen het eerste beeld; de hal achteraan
-  const rang = (n) => (n === 'hemel.png' ? 0 : n.startsWith('lm_buiten') ? 1 : /^tegel_.*_kleur/.test(n) ? 2 : n.startsWith('tegel') ? 3 : n.startsWith('planten') ? 4 : 5);
+  // de lichtkaarten van buiten vooraan: die bepalen het eerste beeld; de hal achteraan
+  const rang = (n) => (/^(lm|zon)_buiten/.test(n) ? 1 : /^tegel_.*_kleur/.test(n) ? 2 : n.startsWith('tegel') ? 3 : n.startsWith('planten') ? 4 : 5);
   const namen = [...nodig].sort((a, b) => rang(a) - rang(b) || (a < b ? -1 : 1)), texturen = {};
   const begin = openSync(join(DELEN, 'beeld_begin.bin'), 'w');
   let nr = -1, vol = Infinity, fd = 0, plekB = 0, som = 0;
@@ -48,7 +85,7 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
     vol += b.length; som += b.length; plekB += eind;
   }
   closeSync(fd); closeSync(begin);
-  console.log(`${namen.length} texturen: ${(plekB / 1e6).toFixed(1)} MB voor het eerste beeld, ${(som / 1e6).toFixed(1)} MB in ${nr + 1} bestanden`);
+  console.log(`${namen.length} texturen (${dubbel} keer hetzelfde beeld gedeeld): ${(plekB / 1e6).toFixed(1)} MB voor het eerste beeld, ${(som / 1e6).toFixed(1)} MB in ${nr + 1} bestanden`);
 
   // planten: hoogstens BESTAND per stuk
   const planten = {};
@@ -58,52 +95,85 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
     for (let i = 0; i * stuk < b.length; i++) { const d = b.subarray(i * stuk, (i + 1) * stuk), n = `planten_${soort}_${i}.bin`; writeFileSync(join(DELEN, n), d); planten[soort].push([n, d.length]); }
   }
 
-  // de vlakken met een lichtkaart: vloeren om op te staan en muren om tegen te stoten, in stappen van 1/128 m
-  const vloer = [], muur = [], S = 128, dicht = {}, halVoor = {}, grond = [];
+  // waar je op staat, waar je tegenaan loopt en waar je niet in blijft staan, in stappen van 1/128 m
+  const soort = { vloer: [], muur: [], los: [] }, { vloer, muur, los } = soort, kuil = [], S = 128, dicht = {}, grond = [];
   for (const g of vorm.groepen) {
-    const info = manifest.groepen[g.naam];
-    if (info.soort !== 'lm') continue;
-    const t = JSON.parse(readFileSync(join(DELEN, 'tussen', `${g.naam}.json`), 'utf8')), d = readFileSync(join(DELEN, 'tussen', `${g.naam}.bin`)), vast = !DOORLOOP.has(info.mat), lm = t.woorden - 1;
+    const info = manifest.groepen[g.naam], kaart = info.soort === 'lm';
+    const t = JSON.parse(readFileSync(join(DELEN, 'tussen', `${g.naam}.json`), 'utf8')), d = readFileSync(join(DELEN, 'tussen', `${g.naam}.bin`)), lm = t.woorden - 1;
     const gras = ['gras', 'noord_gras'].includes(info.mat) ? { naam: g.naam, d: [] } : null;
     if (gras) grond.push(gras);
     let som = 0, somUv = 0;
-    for (const [p, , h, nd, , , ox, oy, oz] of t.blokjes) {
+    const fout = (i) => (i < 0 ? Infinity : t.groepen[i][4]);
+    for (const [p, , h, nd, zelf, ouder, ox, oy, oz, , , , by, , br] of t.blokjes) {
+      if (fout(zelf) > GROF || fout(ouder) <= GROF || (!kaart && (by - br > 3 || by + br < BODEM))) continue;       // een ander niveau, of te hoog of te laag
       const punt = (i) => { const o = p + d[t.bytesP + h + i] * t.woorden * 4; return [ox + d.readUInt16LE(o) * t.stap[0], oy + d.readUInt16LE(o + 2) * t.stap[1], oz + d.readUInt16LE(o + 4) * t.stap[2]]; };
       for (let i = 0; i < nd * 3; i += 3) {
         const a = punt(i), b = punt(i + 1), c = punt(i + 2);
         const u = b.map((x, k) => x - a[k]), v = c.map((x, k) => x - a[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n);
+        const s = l > 1e-6 && loopsoort(info.mat, kaart, [a[1], b[1], c[1]], n[1] / l, l / 2);
+        if (s === 'helling') kuil.push([a, b, c]); else if (s) soort[s].push(...[...a, ...b, ...c].map((x) => Math.round(x * S)));
+        if (!kaart) continue;
         const w = [0, 1, 2].map((k) => { const x = d.readUInt32LE(p + (d[t.bytesP + h + i + k] * t.woorden + lm) * 4); return [(x & 32767) / 32767, ((x >>> 15) & 32767) / 32767]; });
         gras?.d.push([a, b, c].flatMap((x, k) => [x[0], x[2], ...w[k], x[1]]));
         som += l; somUv += Math.abs((w[1][0] - w[0][0]) * (w[2][1] - w[0][1]) - (w[2][0] - w[0][0]) * (w[1][1] - w[0][1]));
-        if (l < 1e-6) continue;
-        const y = [a[1], b[1], c[1]], hoek = n[1] / l, uit = [...a, ...b, ...c].map((x) => Math.round(x * S));
-        if (hoek >= 0.75) { vloer.push(...uit); if (info.mat === 'tegel') meetHalVoor(halVoor, [...a, ...b, ...c]); }
-        else if (vast && hoek > -0.75 && Math.min(...y) < 3 && Math.max(...y) > -1) muur.push(...uit);
       }
     }
-    dicht[g.naam] = Math.round(Math.sqrt(somUv / Math.max(som, 1e-9)) * 1e5) / 1e5;       // deel van de lichtkaart per meter
+    if (kaart) dicht[g.naam] = Math.round(Math.sqrt(somUv / Math.max(som, 1e-9)) * 1e5) / 1e5;       // deel van de lichtkaart per meter
   }
-  const bots = Buffer.concat([Buffer.from(new Uint32Array([vloer.length / 9, muur.length / 9, S]).buffer), Buffer.from(new Int16Array([...vloer, ...muur].map((x) => Math.max(-32768, Math.min(32767, x)))).buffer)]);
+  muur.push(...randVan(kuil).map((x) => Math.round(x * S)));
+  const bots = Buffer.concat([Buffer.from(new Uint32Array([vloer.length / 9, muur.length / 9, S]).buffer), Buffer.from(new Int16Array([...vloer, ...muur, ...los].map((x) => Math.max(-32768, Math.min(32767, x)))).buffer)]);
   writeFileSync(join(DELEN, 'botsen.bin'), deflateRawSync(bots, { level: 9 }));
-  console.log(`botsen: ${vloer.length / 9} vlakken om op te staan, ${muur.length / 9} van muren`);
+  console.log(`botsen: ${vloer.length / 9} vlakken om op te staan, ${muur.length / 9} van muren, ${los.length / 9} van deuren, ruiten en losse dingen; ${kuil.length} van de helling, daar loop je niet`);
+
+  // waar de muren van de hal open zijn, en op welke diepte de deuren aan het plein staan: aan die kant ervan is het buiten
+  const hal = new Muren(manifest.detail?.muren, manifest.detail?.vloer), deuren = [new Map(), new Map()];
+  for (const zone of ['binnen', 'buiten']) for (const { info, pos, idx } of await leesZone(UIT, zone, manifest, false)) {
+    if (!doorzichtig(info)) hal.teken(pos, idx);
+    if (zone === 'buiten' && info.mat === 'deur') deurvlak(pos, idx, manifest.hal, deuren);
+  }
+  const muren = hal.metOpeningen(), deur_z = deuren.map((m) => +[...m].reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
+  console.log(`deuren van de hal aan het plein: z ${deur_z[0]} naast het portaal, z ${deur_z[1]} in het portaal`);
+  console.log(`openingen in de muren van de hal: ${muren.map((w) => `${w.as} ${w.plek}: ${w.openingen.length}`).join(', ')}`);
 
   const gras = legGras(leesPlanten(join(SITE, 'data', 'planten.bin')).gras, grond);
   writeFileSync(join(DELEN, 'gras.bin'), deflateRawSync(gras.buf, { level: 9 }));
 
-  for (const f of ['spiegel_buiten.hdr', 'spiegel_binnen.hdr', 'spiegel_plein.hdr']) writeFileSync(join(DELEN, f.replace('.hdr', '.bin')), readFileSync(join(UIT, f)));
+  for (const n of ['buiten', 'binnen', 'plein', ...Object.keys(manifest.omgeving.spiegel_extra_m || {})]) writeFileSync(join(DELEN, `spiegel_${n}.bin`), rondom(join(UIT, `spiegel_${n}.hdr`)));
+  const hemel = lucht(join(UIT, 'hemel.hdr'));
+  writeFileSync(join(DELEN, 'lucht.bin'), hemel);
+  console.log(`lucht: ${(hemel.length / 1e6).toFixed(2)} MB`);
   // De kijker zet de versie achter elke naam: zo komen nooit oude en nieuwe stukken door elkaar uit de cache van de browser.
   const h = createHash('sha256');
   for (const f of readdirSync(DELEN).sort()) if (f.endsWith('.bin')) h.update(f).update(readFileSync(join(DELEN, f)));
   const versie = h.digest('hex').slice(0, 10), { standpunten_blender, groepen, ...rest } = manifest;
-  writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, groepen, vorm, texturen, planten, dicht, halVoor, gras: gras.kop }));
+  writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, hal: { ...rest.hal, deur_z }, detail: { ...rest.detail, muren }, groepen, vorm, texturen, planten, dicht, gras: gras.kop }));
 }
 
-// Waar de hal aan de pleinkant begint, per halve meter afgelezen uit de tegelvloer: het middendeel springt bijna drie meter naar voren.
-function meetHalVoor(uit, d) {
-  for (let i = Math.floor(Math.min(d[0], d[3], d[6]) * 2); i <= Math.max(d[0], d[3], d[6]) * 2; i++) for (const [p, q] of [[0, 3], [3, 6], [6, 0]]) {
-    const deel = (i / 2 + 0.25 - d[p]) / (d[q] - d[p]);
-    if (deel >= 0 && deel <= 1) uit[i] = Math.max(uit[i] ?? -Infinity, Math.round((d[p + 2] + deel * (d[q + 2] - d[p + 2])) * 1000) / 1000);
+// Telt per diepte (z, op de millimeter) hoeveel deur er naar het plein kijkt: naast het portaal, en in het portaal dat vooruitsteekt.
+function deurvlak(pos, idx, hal, uit) {
+  const voor = -hal.y[0];
+  for (let i = 0; i < idx.length; i += 3) {
+    const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3], x = (pos[a] + pos[b] + pos[c]) / 3, z = pos[a + 2];
+    if (x < hal.x[0] || x > hal.x[1] || Math.abs(z - voor + 1) > 2 || Math.max(Math.abs(pos[b + 2] - z), Math.abs(pos[c + 2] - z)) > 1e-3) continue;
+    const m = ((pos[b] - pos[a]) * (pos[c + 1] - pos[a + 1]) - (pos[b + 1] - pos[a + 1]) * (pos[c] - pos[a])) / 2, k = z.toFixed(3), waar = uit[Math.abs(x) < 6 ? 1 : 0];
+    if (m > 0) waar.set(k, (waar.get(k) || 0) + m);
   }
+}
+
+// De helling naast het station en het erf onderaan zijn geen vloer: in het echt stond er een hek voor. Dat hek is te fijn om als muur mee te tellen, dus
+// komt er een onzichtbare wand op de bovenrand. Die staat er ook waar geen hek is: langs het spoor en in de opening bij de gebogen muur.
+function randVan(kuil) {
+  const naam = (p) => p.map((x) => Math.round(x * 100)).join(), randen = new Map(), uit = [];
+  for (const d of kuil) for (let k = 0; k < 3; k++) {
+    const a = d[k], b = d[(k + 1) % 3], s = [naam(a), naam(b)].sort().join('|');
+    if (randen.has(s)) randen.set(s, null); else randen.set(s, [a, b]);
+  }
+  // De driehoeken lopen linksom, van boven gezien. Rechts van een rand is dus buiten: daar komt de bezoeker vandaan, en die kant telt.
+  for (const r of randen.values()) if (r && Math.min(r[0][1], r[1][1]) > DIEP) {
+    const [[ax, , az], [bx, , bz]] = r, onder = DIEP - 1, boven = 2;
+    uit.push(ax, onder, az, bx, onder, bz, bx, boven, bz, ax, onder, az, bx, boven, bz, ax, boven, az);
+  }
+  return uit;
 }
 
 // Gras staat in tegels van een meter. Per tegel: waar ligt hij in de lichtkaart van de grond eronder? De lichtkaart loopt over een

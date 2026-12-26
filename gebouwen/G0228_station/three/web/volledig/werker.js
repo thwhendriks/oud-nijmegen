@@ -9,7 +9,7 @@ let basis = null;
 const klaarMetBasis = () => basis;
 
 async function pagina({ data, tel, lengte, nd }) {
-  // tel: aantal punten van 2, 3, 4 en 5 woorden; lengte: de bytes van die vier stromen; nd: driehoeken per blokje (min 1)
+  // tel: aantal punten van 2, 3 en 4 woorden; lengte: de bytes van die drie stromen; nd: driehoeken per blokje (min 1)
   await klaarMetMeshopt;
   const in_ = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   let hoeken = 0;
