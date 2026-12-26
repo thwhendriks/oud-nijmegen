@@ -1,0 +1,14 @@
+<!-- doorsturen: begin -->
+<script>
+  // Hiernaast staat het volledige model. Kan deze browser dat aan (WebGPU), dan gaat hij daarheen. ?gewoon houdt je hier, en wie daar vastliep
+  // blijft een dag hier (naarGewoon in volledig/pagina.js). publiceer.sh zet dit stukje in de pagina.
+  (() => {
+    const q = new URLSearchParams(location.search);
+    let hier = 0;
+    try { hier = +localStorage.getItem('volledig-niet') || 0; } catch { /* geen opslag */ }
+    if (!navigator.gpu || hier > Date.now() || [...q.keys()].some((k) => !['v', 'film'].includes(k))) return;
+    q.delete('v');
+    location.replace(`../proef-volledig/${`${q}` && `?${q}`}${location.hash}`);
+  })();
+</script>
+<!-- doorsturen: eind -->

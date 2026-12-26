@@ -62,11 +62,12 @@ function meetNet() {
 }
 /** Een film die speelt gaat voor: die krijgt eerst een voorsprong, en slinkt die, dan begint er niets nieuws. Ook lopen er dan niet meer verzoeken
  *  tegelijk dan er in anderhalve tel binnen zijn, want wat loopt is niet meer te stoppen. Houdt een browser niet bij hoeveel film er klaarligt,
- *  dan gaat er om de vijf tellen toch één door. */
+ *  dan gaat er om de vijf tellen toch één door. Vindt de server dat het te snel gaat, dan is het even stil, en daarna gaat het met zes tegelijk. */
 async function beurt() {
   for (;;) {
-    const gereed = film.voorraad, [nodig, uiterlijk] = net.laatst ? [4, 5000] : [8, 12000];
-    if (gereed === Infinity || (net.lopend < klem(net.vaart / 3e5, 3, 24) && (gereed > nodig || performance.now() - net.laatst > uiterlijk))) break;
+    const gereed = film.voorraad, nu = performance.now(), [nodig, uiterlijk] = net.laatst ? [4, 5000] : [8, 12000];
+    const tegelijk = Math.min(net.rust ? 6 : Infinity, gereed === Infinity ? Infinity : klem(net.vaart / 3e5, 3, 24));
+    if (nu > net.rust && net.lopend < tegelijk && (gereed > nodig || nu - net.laatst > uiterlijk)) break;
     await pauze(50);
   }
   net.laatst = performance.now();
@@ -110,9 +111,8 @@ async function ophalen(url, { rustig, naar, weg, vers }) {
       // Een bestand met een versie in zijn naam verandert nooit. De browser hoeft dan ook niet na te vragen of dat zo is.
       const r = await fetch(data ? url + versie : url, { signal: stop.signal, priority: rustig || film.bedekt ? 'low' : 'auto', cache: lijst ? 'no-cache' : vers || i > 2 ? 'reload' : data ? 'force-cache' : 'default' });
       if (!r.ok) {
-        // vindt de server dat het te snel gaat, dan even niets vragen, en daarna kalmer aan
         const rust = r.status === 429 || r.status === 503 ? klem(Number(r.headers.get('retry-after')) || 2 ** i, 1, 60) * 1000 : 0;
-        if (rust) net.rust = performance.now() + rust;
+        if (rust) net.rust = Math.max(net.rust, performance.now() + rust);
         throw Object.assign(new Error(`${url}: ${r.status}`), { rust });
       }
       const stukken = [], lezer = r.body.getReader();
@@ -130,7 +130,7 @@ async function ophalen(url, { rustig, naar, weg, vers }) {
       return b.buffer;
     } catch (e) { mis = e; } finally { clearTimeout(klok); meetNet(); net.lopend--; }
     if (i >= (mis.rust ? 8 : 4)) throw mis;
-    await pauze(mis.rust || 500 * i * i);
+    if (!mis.rust) await pauze(500 * i * i);
   }
 }
 
@@ -449,7 +449,7 @@ async function wachtOpBegin() {
     film.voortgang(balk.basis + (1 - balk.basis) * (1 - nog / meest));
     goed = S.gewogen && !komt ? goed + 1 : 0;
     if (film.wacht) lang += 150;
-    if (S.gewogen && !stroom.grof && lang > (stroom.tekort || texturen.tekort ? 8000 : planten.nog ? 5000 : 600)) return;
+    if (S.gewogen && !stroom.grof && lang > (stroom.tekort || texturen.tekort || planten.nog ? 4000 : 600)) return;
   }
 }
 
@@ -526,8 +526,8 @@ async function ladePlanten() {
   const heel = new Uint8Array(maat);
   let plek = 0;
   const [gras] = await Promise.all([haal('data/gras.bin').then(pakUit), ...delen.map(([f, n]) => haal(`data/${f}`, { rustig: true, naar: heel.subarray(plek, (plek += n)) }).then(() => { planten.nog -= n; }))]);
-  await zichtbaar();
-  planten.nog = 1;                         // nu nog uitpakken
+  planten.nog = 1;                         // nu nog uitpakken, maar niet midden in de overgang
+  do await zichtbaar(); while (overgang() && await pauze(200) === undefined);
   const p = new Planten(motor, inhoud, leesPlanten(heel.buffer), gras, KEUZE.planten);
   await p.maak();
   p.koppel(texturen);
