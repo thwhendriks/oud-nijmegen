@@ -4328,7 +4328,11 @@ van de lichte uitvoering weglaten zonder de palen te raken.
 
 **Dubbele vlakken.** Liggen twee vlakken op precies dezelfde plek, dan flikkert het beeld in de browser. Elk bouwdeel ruimt dat zelf op, maar tussen de
 bouwdelen lag er nog 12,3 m²: de drempels van het douanegebouw en het bestelgoederengebouw op de hoogte van het perron, en de schutting om de kolenbergplaats
-tegen de grond erachter. De drempels liggen nu een halve centimeter lager, de onderste plank van de schutting 1 cm naar voren. Over is 0,15 m².
+tegen de grond erachter. De drempels liggen nu een halve centimeter lager, de onderste plank van de schutting 1 cm naar voren. Over is 0,16 m².
+
+**Gat naast de schutting.** Naast de schutting (x 112,2) springt de grond van 0 naar het aflopende land van het spoorterrein. Daar zat een spleet waar je
+onder de grond keek, en ook de laatste 42 cm tot de perronmuur waren open. Een opstand sluit de spleet, en de grond loopt nu door tot onder de muur
+(`midden_y_m`).
 
 **Getoetst.**
 
