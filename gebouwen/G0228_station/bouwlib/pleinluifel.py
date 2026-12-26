@@ -144,14 +144,15 @@ def luifel(B, D):
     zw, zr = l["hoogte_muur_m"], l["hoogte_rand_m"]
     ml, mr = l["midden_x_links_m"], l["midden_x_rechts_m"]
     a, b = ml-l["uitsteek_zij_midden_m"], mr+l["uitsteek_zij_midden_m"]
-    y = -r["voorsprong_m"]
-    zij, voor = -l["uitsteek_m"], y-l["uitsteek_midden_m"]
+    y0 = m["y_voorgevel_m"]
+    y = y0-r["voorsprong_m"]
+    zij, voor = y0-l["uitsteek_m"], y-l["uitsteek_midden_m"]
     B.kies("luifel")
     fijn = B.detail == 2 and not getattr(B, "web", False)
     goot = [Vector((x, v, zr)) for x, v in
             ((xl, zij), (a, zij), (a, voor), (b, voor), (b, zij), (xr, zij))]
     muur = [Vector((x, v, zw)) for x, v in
-            ((xl, 0), (ml, 0), (ml, y), (mr, y), (mr, 0), (xr, 0))]
+            ((xl, y0), (ml, y0), (ml, y), (mr, y), (mr, y0), (xr, y0))]
     for i in range(5):
         dakschild(B, l, [goot[i], goot[i+1], muur[i+1], muur[i]], fijn)
         windveer(B, l, goot[i], goot[i+1], fijn)
@@ -163,9 +164,9 @@ def luifel(B, D):
     # De hangstijlen staan tegen de voorkant van de penanten, half in het metselwerk (GH, 3205).
     def steunvlak(d):
         return .11 - max(a["uitsteek_m"][0] for a in d["penanten"])
-    ym, yz = y+steunvlak(r), steunvlak(m)
-    for assen, v, goot_y, muur_y in (("consoles_midden_m", ym, voor, y), ("consoles_links_m", yz, zij, 0),
-                                     ("consoles_rechts_m", yz, zij, 0)):
+    ym, yz = y+steunvlak(r), y0+steunvlak(m)
+    for assen, v, goot_y, muur_y in (("consoles_midden_m", ym, voor, y), ("consoles_links_m", yz, zij, y0),
+                                     ("consoles_rechts_m", yz, zij, y0)):
         for x in l[assen]:
             console(B, l, x, v, v-goot_y, (zw-zr)/(muur_y-goot_y), fijn)
     luifelklok(B, l, (ml+mr)/2, voor)

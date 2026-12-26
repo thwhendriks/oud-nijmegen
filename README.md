@@ -21,7 +21,7 @@ De pagina's worden met de hand bijgewerkt en lopen achter op `main`. Het model i
 gebouwd uit [`main` van 24 december, 15:06](https://github.com/thwhendriks/oud-nijmegen/commit/be50f8a2); wat later aan het
 gebouw is veranderd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwen kost enkele uren.
 
-## Stand van zaken (24 december 2026)
+## Stand van zaken (26 december 2026)
 
 **Het eerste gebouw staat: het station van 1894 (G0228)**, ontworpen door C.H. Peters, in
 `gebouwen/G0228_station/`. Het is een proef voor de werkwijze van het hele project.
@@ -36,31 +36,35 @@ gebouw is veranderd zit er nog niet in. Het licht is vooraf berekend, dus opnieu
   met zijn toegang.
 - **Bijgebouwen:** het douanegebouw, het bestelgoederengebouw en het ketelhuis met schoorsteen.
 - **Omgeving:** het Stationsplein met bestrating, plantsoenen en bomen, de tramsporen met bovenleiding en
-  tramhuisje, de kiosken, lichtmast en telefooncel, en de straten rond het plein.
+  tramhuisje, de kiosken, lichtmast en telefooncel, de straten rond het plein, en de begroeide helling bij het
+  machinegebouw.
 
 **Wat nog niet klopt of ontbreekt**
 
 - **De meeste kamers zijn leeg.** Achter de ramen van de vleugels en hoekgebouwen is nog niets gebouwd, en de
-  kijker laat de wachtkamer en het buffet weg. Daardoor kijk je er dwars door het gebouw heen.
-- **De gevel staat ongeveer 4 procent te hoog.** De scans van de bouwtekeningen zijn in de hoogte uitgerekt. De
-  gevel wordt verlaagd en het hoofdgebouw iets ondieper. Tot die tijd staan ook de hoge vensters in de hal 20 tot
-  30 cm te hoog ([beslispunt 0.1.9](gebouwen/G0228_station/boom/0_algemeen/0.1_beslispunten.md)).
+  kijker laat de wachtkamer en het buffet weg. Daardoor kijk je er dwars door het gebouw heen. In de proef met het
+  volledige model (hieronder) staan er eenvoudige kamers met vitrage; hun inrichting is een aanname.
+- **In de online versie is de gevel nog ongeveer 4 procent te hoog, en het terrein bij het machinegebouw te vlak.** Op
+  `main` is dat hersteld: de scans van de bouwtekeningen bleken in de hoogte uitgerekt
+  ([beslispunt 0.1.9](gebouwen/G0228_station/boom/0_algemeen/0.1_beslispunten.md)), en naast het machinegebouw ligt nu de
+  helling naar het erf van de gasfabriek. Online zie je het pas als daar een nieuwe versie staat.
 - **De perrondeuren van de wachtkamer 3e klasse staan binnen niet recht achter de deuren buiten.** Het verschil is 40
   tot 70 cm.
 - **Buiten het gebouw valt nog niet alles samen met de luchtfoto's.** Het hele model wordt later getoetst met een
   vaste set foto's ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
-- **Het terrein bij het machinegebouw is te vlak.** Daar liep een helling naar de gasfabriek
-  ([issue 212](https://github.com/thwhendriks/oud-nijmegen/issues/212)).
+- **De gasfabriek ontbreekt.** Onder aan de helling ligt een leeg erf, en daar houdt het model op. De meeste bomen en
+  struiken op de helling zijn een aanname.
 - **Beeldhouwwerk en ornamenten zijn deels vereenvoudigd**
   ([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)).
 - **Het terras van de restauratie aan het plein ontbreekt**
   ([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)).
 - **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
-- **Onder de perronkap en in de tunnel is het te donker** in de kijker.
+- **Onder de perronkap en in de tunnel is het te donker** in de kijker. In de proef is dat opgelost.
 - **De kijker is niet op een echte telefoon gemeten.** De proefversie van 25 december liep goed op de telefoon van de
   beheerder. De snelheid en het geheugen zijn alleen op telefoonformaat gemeten, in een browser op de computer.
 - **De kijker toont minder dan het model**, vooral op de telefoon. Een proef die het volledige model in delen laadt
-  is klaar om te testen, maar staat nog niet online ([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230)).
+  is klaar om te testen, maar staat nog niet online ([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230),
+  [issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)).
 
 **Hoe het gemaakt wordt**
 
@@ -68,10 +72,10 @@ gebouw is veranderd zit er nog niet in. Het licht is vooraf berekend, dus opnieu
   controleren en sturen bij. Het eerste model was uit foto's afgeleid en bleek 13 procent te klein.
   Daarom is het op 20 december opnieuw opgezet volgens de tekeningen.
 - **Het werk is opgedeeld in een boom.** Elk onderdeel van het station heeft een dossier
-  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 82 zijn afgerond op 24 december.
+  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 84 zijn afgerond op 26 december.
 - **AI-agents bouwen en controleren, een mens beslist.** Claude en Codex werken elk aan één taak op een eigen
   branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
-  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 112 pull requests samengevoegd.
+  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 122 pull requests samengevoegd.
 - **Het model heeft geen maximum aan detail.** Alleen de versies voor het web worden lichter gemaakt.
 - **Uitvoer:** renders, een GLB-model, twee kijkers voor de browser, een proef met een derde, een film voor tijdens het
   laden, en een fotoreeks.

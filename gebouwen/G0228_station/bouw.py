@@ -31,8 +31,10 @@ sys.path.insert(0, HIER)
 
 
 def lees_gebouw():
+    """De afgelezen maten van gebouw.toml, omgerekend naar de gebouwde maten (schaal.toml, beslispunt 0.1.9)."""
+    from bouwlib.schaal import schaal
     with open(os.path.join(HIER, "gebouw.toml"), "rb") as f:
-        return tomllib.load(f)
+        return schaal(tomllib.load(f))
 
 
 def opties():
@@ -82,7 +84,8 @@ def main():
         return three_uitvoer.maak(g, a, HIER)
     t0 = time.time()
     scene = render.leeg_scene()
-    materialen.maak_alle(g.get("kleuren"), g.get("schil"), next(d for d in delen if d["naam"] == "luifel"))
+    materialen.maak_alle(g.get("kleuren"), g.get("schil"), next(d for d in delen if d["naam"] == "luifel"),
+                         vloer=next(d["hoogte_vloer_m"] for d in delen if d["naam"] == "middenbouw"))
     B = geo.Bouwer(detail=a.detail)
     station.bouw_station(B, g)
     omgeving.bouw_omgeving(B, g)

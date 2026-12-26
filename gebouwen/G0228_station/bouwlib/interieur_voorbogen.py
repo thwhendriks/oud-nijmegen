@@ -6,7 +6,7 @@ In een Stelsel loopt u langs de wand en d van de wand de hal in. Detail 1 is de 
 """
 from math import asin, cos, pi, sin, sqrt
 from mathutils import Vector
-from .interieur_detail import Steenlaag
+from .interieur_detail import VOEGVRIJ, Steenlaag, verspring
 
 OP = Vector((0, 0, 1))
 
@@ -20,9 +20,10 @@ def naar(B, mat, pts, kant):
 
 def baksteen(B, pts, kant, lang=None, lagen=1):
     """Vierhoek van baksteen (onder, onder, boven, boven) op de schaal van het verband op de ribben; zonder lang is hij voegvrij."""
-    u0, u1 = lang or (.05, .075)
     v = Steenlaag([Vector(q) for q in pts])
-    v.uv = [(u0, .012), (u1, .012), (u1, .125*lagen-.015), (u0, .125*lagen-.015)]
+    du, dv = verspring(sum(v, Vector())/len(v))
+    u0, u1 = (q+du for q in lang or VOEGVRIJ)
+    v.uv = [(u0, dv+.012), (u1, dv+.012), (u1, dv+.125*lagen-.015), (u0, dv+.125*lagen-.015)]
     if (v[1]-v[0]).cross(v[2]-v[0]).dot(kant) < 0:
         uv = v.uv[::-1]
         v = Steenlaag(v[::-1])

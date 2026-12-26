@@ -444,7 +444,7 @@ def dakje(B, s, a, d, kap):
         return punt(u, (kap.x(z - kap.g) - c.x - dwars.x * u) / langs.x, z)
 
     def keper(z):
-        return Vector((kap.x(z - kap.g), kap.voor(z - kap.g), z))
+        return Vector((kap.x(z - kap.g), kap.y0 + kap.voor(z - kap.g), z))
 
     def boven(z):
         """Hoe ver de keper op hoogte z boven het voorvlak van het dakje ligt."""

@@ -524,7 +524,8 @@ def maak(g, a, hier):
     os.makedirs(tex, exist_ok=True)
     render.leeg_scene()
     delen = g["bouwdeel"]
-    materialen.maak_alle(g.get("kleuren"), g.get("schil"), next((d for d in delen if d["naam"] == "luifel"), None))
+    materialen.maak_alle(g.get("kleuren"), g.get("schil"), next((d for d in delen if d["naam"] == "luifel"), None),
+                         vloer=next(d["hoogte_vloer_m"] for d in delen if d["naam"] == "middenbouw"))
     B = geo.Bouwer(detail=2)
     station.bouw_station(B, g)
     omgeving.bouw_omgeving(B, g)

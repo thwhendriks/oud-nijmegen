@@ -4150,3 +4150,203 @@ doorkijk of gat, en de buitenkant is gelijk. In de gewone renders is het glas do
 **Aangenomen (C):** de indeling, het groene hout en de diktes van plint (0,20 m) en tussenwand (0,08 m). Er is geen plattegrond.
 
 **Nog te doen.** De nieuwe vlakken liggen in de zone buiten en staan pas in de kijker na de eerstvolgende bak daarvan.
+
+### #195 · Nameting van nok, topgevel, vleugels en diepte (Claude Code, 24-12-2026)
+
+Voorbereiding op het aanpassen van de hoofdmaten; aan het model is nog niets gewijzigd. Tabel met bronnen en marges: [0.1.9](boom/0_algemeen/0.1_beslispunten.md).
+
+- **Diepte:** middenbouw 15,0 m (was 15,5), vleugels 13,6 m (was 14,05). 959-3201 is geijkt op 35,70 m aan geschreven maten van 3217.
+- **Hoogte:** nok middenbouw 18,3 m, topgevel 21,4 m, nok dwarskap 22,05 m; vleugels goot 7,4, knik 10,5 en nok 11,2 m.
+- Geen van de maten wijkt duidelijk af van wat de eigenaar heeft gekozen (goot 12,65 m, rest ca. 4% lager).
+
+- **Aanvulling na de review:** hoekgebouwen 14,6 m diep (was 14,9), nok 17,6 m; torens en luifel nagelopen. De perrongevel blijft staan en de
+  pleingevel schuift 0,5 m op, want bijgebouwen, kap en sporen liggen aan de perrongevel vast (959-3201). De borden en de perrongevel onder de kap
+  houden hun hoogte. In 0.1.9 staat de lijst van wat wel en niet meeschaalt.
+- **Hal:** de hoogten binnen blijven. De roeden van de hoge vensters op F65733 (meting van sessie B, vergelijking van de review-agent) kloppen op
+  0,04 m met de lagere gevel. Een ondiepere hal verandert dat niet, en verklaart ook het meeste van de rek op de foto's uit 1892.
+- **Halfoto's tellen niet als bewijs** (bijgewerkt, zelfde dag): zij kunnen rek van de afdruk en hoogte van de hal niet uit elkaar houden. De hoogten in de hal blijven als keuze, marge ca. 3%.
+- **GN11218 opnieuw geijkt op breedten: onbeslist.** De controlebreedte week 2,1% af, meer dan de vooraf gestelde 1%. De verlaging rust op de tekeningen en GN8178. Zie 0.1.9.
+- **Toren en hoekgebouwen nagerekend op GN8178 en GN8177** (zelfde dag): traptoren goot 16,8 m (was 17,1), spits 24,1, top 28,2; nok hoekgebouwen 17,7 m (was 17,6); zuidtoren 15,4 en 22,9 m,
+  nu C. F33007 vervalt als bron voor hoogten.
+- **Voorwand van het risaliet** (zelfde dag, vraag van de review-agent): op 3210 en 3211 steekt het gevelvlak 2,77 m uit, op GH 2,73 m. Voorstel 2,75 m met een wand van 0,61 m. Met alleen de
+  factor 0,968 zou de wand binnen 0,07 m te ver naar binnen staan. De ruimte tussen raamplaat en glas onder de klok komt niet door de plaats van de wand maar door de diepte van het glas. Zie 0.1.9.
+  3210 en 3211 spreken elkaar niet tegen: het wandvlak ligt op beide op dezelfde plek en de wand is boven en beneden even dik. De afwijkende aflezingen horen waarschijnlijk bij andere randen.
+
+**Keuze van de eigenaar (24-12-2026):** hij volgt het advies voor de gevelhoogte: goot middenbouw 12,65 m, de rest van de gevel x 0,958, met de eigen waarden uit 0.1.9.
+
+**Schaaltabel klaargezet (Claude Code, 24-12-2026).** `schaal.toml` zegt per maat uit `gebouw.toml` welke factor hij krijgt en van welk blad hij komt; `bouwlib/schaal.py` controleert dat
+en kan omrekenen. Nog niet aangesloten, dus het model is gelijk gebleven. Elke maat valt onder precies één regel; een maat zonder blad, met een onbekend blad of onder twee regels geeft een fout.
+De uitkomst komt overeen met de tabel in 0.1.9. De hoekgebouwen krijgen een eigen dieptefactor (0,980), want met 0,968 kwamen ze op 14,42 m in plaats van 14,6 m. Alle maten die meegaan staan in
+[0.1.9_matenlijst.md](boom/0_algemeen/0.1.9_matenlijst.md), met onderaan de punten om bij de bouw na te gaan.
+
+**Dakkapellen en aansluiting op de perronkap (Claude Code, 24-12-2026).** De dakkapellen en de noklijnen volgen gewoon de factor 0,968; het eerdere voorstel voor de noklijnen (3,45 en 11,65 m) rekende vanaf
+een verkeerd beginpunt en vervalt. De hoogbouw past met de factor boven de goot van de kap. Bij de vleugels komt de dakrand 0,05 m onder de rand van die goot; daar komt de dakrand op 7,44 m (akkoord review-agent). De latei van de pleindeuren
+krijgt geen factor en blijft 2,85 m boven de vloer. Zie 0.1.9.
+
+**Perrondeuren wachtkamer 3e klasse (Claude Code, 24-12-2026):** open punt. De binnendeuren naar de gevel schuiven past niet: ze botsen dan met de muurpijlers. De oorzaak zit in de zuidelijke eindmuur,
+die in het model 0,66 m te dicht bij de laatste deur ligt. Zie 0.1.9.
+
+**Main binnengehaald en de schaaltabel afgemaakt (Claude Opus 5.6, 24-12-2026).** De 80 nieuwe maten uit #205 en PR 210 tot 221 hebben een regel, en alle punten op "nagaan" zijn ingevuld (0.1.9).
+Hellingen, volgorde van hoogten en deuren onder hun bovenlicht zijn nagerekend zonder Blender. De tabel is nog niet aangesloten: het model is gelijk aan main.
+De postingang bleek geheel uit vaste maten in de code te bestaan en viel daardoor buiten de tabel. Alles wat met de hand moet, staat als handlijst in 0.1.9.
+
+### #195 · Hoofdmaten gebouwd (Claude Opus 5.6, 24-12-2026)
+
+**Wat er is veranderd.** `schaal()` rekent de bladmaten bij het inlezen om naar de gebouwde maten. De getallen in `gebouw.toml` en `interieur.toml` blijven dus wat er op het blad staat.
+
+| | Was | Is |
+|---|---|---|
+| goot middenbouw | 13,2 m | 12,65 m |
+| nok middenbouw | 18,61 m | 18,3 m |
+| punt topgevel | 22,2 m | 21,4 m |
+| vleugels goot / nok | 7,72 / 11,76 m | 7,4 / 11,2 m |
+| hoekgebouwen goot / nok | 12,2 / 18,2 m | 11,7 / 17,7 m |
+| diepte middenbouw / vleugels / hoekgebouwen | 15,5 / 14,05 / 14,9 m | 15,0 / 13,6 / 14,6 m |
+
+De perrongevel blijft staan, de pleingevel schuift op. De hal is minder diep, houdt zijn hoogten en ligt 0,64 m boven het trottoir. Bijgebouwen, perrons en kap zijn niet gewijzigd.
+
+**Toets.**
+
+- **Tekening:** aanzicht op schaal over 959-3205, met 58 px/m in de breedte en 61,6 px/m in de hoogte. Goten, vensters, luifel en torens vallen op de lijnen. De nok van de middenbouw ligt
+  hoger dan getekend; die hoogte komt van GN8177 en GN8178. Het blad is ook de bron, dus dit toetst de bouw en niet de maat.
+- **GN8178** past nu zonder de hoogteschaal van 0,949 die de camera eerst nodig had. De foto telde mee bij de keuze van de hoogte en is dus geen los bewijs.
+- **F33161:** de wijzerplaat valt nu deels achter de boog, zoals op de foto.
+- **GN11218** kan over de hoogte niet beslissen (0.1.9).
+- **Pasproef hal:** geen botsing met de schil. Tussen gewelf en dakvlak blijft bij de goot 0,46 m over.
+- **F65730 en F65731:** zuilen, bogen en loketten staan op dezelfde plaats als op de foto. Links vooraan op F65731 staat in het model het vrijstaande bord van 1895; op de foto van 1892 stond het er nog niet.
+- **Niet te toetsen:** F65729 (foto niet in `referenties/`), en F65733 en F33162 (de render heeft een ander standpunt dan de foto).
+
+**Fouten onderweg hersteld.** Het maaswerk van de gevelklok lag achter het glas. Het ornament boven de postingang werd uitgerekt, omdat gedeelde hoekpunten meer dan eens werden omgerekend.
+
+**Open.** De dakvlakken van de middenbouw zijn 63 en 64 graden, tegen 60 en 61 op de tekening. De latei van de pleindeuren blijft 2,85 m boven de vloer. De kijkerscène is niet gebouwd; dat hoort bij de
+toets van de review-agent.
+
+### #212 · Hoe lag het terrein van de bosstrook? (Claude Code, 24-12-2026)
+
+Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was-een-helling).
+
+**Gevonden**
+- De bosstrook was geen vlak terrein, maar een begroeide helling van de pleinrand naar het erf van de gasfabriek: ca. 11,5 m breed en 8 m hoog.
+  959-3218 tekent hem, F58063, F58064 en 809779 geven de hoogte.
+- De pleinrand lag in het model in deze hoek 4 tot 5,5 m te ver naar binnen, de stoeprand in de bocht naar de Spoorstraat 1,5 tot 2,5 m te
+  dicht bij het hotel. De tramrails kloppen op 0,9 m.
+- Op de rand stond een hek (F58064, F33337).
+
+**Voorbereid**
+- `gebouw.toml`: `[omgeving.talud]` met hek en begroeiing; band, trottoir en elf bomen van de Noordrand verlegd.
+- `bouwlib/omgeving/talud.py`: snijdt het talud uit het plein, legt de helling en het erf, en zet het hek en de struiken. Alleen zonder Blender
+  gecontroleerd: de code is leesbaar, de lijnen kruisen elkaar niet, en bomen en masten staan op de stoep, op de boom bij de erfmuur na.
+- Na opmerkingen van de review-agent: de boom die over de rand stond is nagemeten. De stoep begint op 809779 breder dan eerst getekend, en de
+  stammen in de bocht staan 2 tot 3 m zuidelijker dan de toppen. Hek en zes bomen daarop aangepast.
+
+**Wat niet lukte**
+- AHN helpt niet: het plein is na de oorlog over deze plek gelegd.
+- De eerste uitkomst voor de voet, −7,5 tot −8,4 m naar gelang de gevelhoogte, was een zwakte van de vereffening. Met punten op het plein en de
+  luchtfoto van 1936 erbij is het −8,45 m, los van de gevelhoogte.
+
+**Eerste webversie (`station_web.glb`)**
+- `plein_grens_m` geldt alleen voor deze versie en loopt nu tot X 126 in plaats van X 84,4. De grens snijdt de kuil dan nog op twee plaatsen: langs Y −70,7 (79 m lang) en langs X 126, tot
+  8,45 m diep. `talud.webwand` sluit die sneden met een wand, alleen in de webopbouw.
+- Het spiegelbeeld onder het plein vervalt boven de kuil (`uitvoer._spiegelgaas`), anders steken gespiegelde bomen daar boven de grond uit.
+- Minder beplanting dan in het volledige model (9 eenvoudige bomen en 45 struiken, alleen planten die heel binnen de webgrens staan), en een lichter hek.
+
+**Kijker (three.js), nog niet aangepast**
+- De kijker heeft sinds pull request 216 een eigen rand: `grens_m` in `three/instellingen.toml`, nu X 110. Die snijdt de kuil ook open. De kijkersessie
+  verlegt hem naar ca. X 126; de snede blijft dan open tot ook daar een wand komt, bijvoorbeeld met `talud.webwand` en hun eigen grens.
+- De kijker gebruikt het volledige hek en de volledige beplanting: binnen X 126 zijn dat 30 bomen en 353 struiken op de helling.
+- Het hek is langs de straten doorgetrokken tot het einde van de helling (C), zodat een bezoeker daar niet van de rand loopt.
+
+**Gebouwd en getoetst (Claude Code, Opus 5.6)**
+- Over 959-3218 vallen de muren en de voet samen met de getekende muren en het open riool. Op F58063, F58064 en 809779 vallen stoeprand, bomen en hek samen.
+- 94.903 meetpunten op de helling en het erf: geen gat en geen deksel. Alle elf bomen staan op de grond. Langs de rand geen kier van een centimeter of meer;
+  22 van 46.341 meetstralen precies op de naad raken niets, dat is afronding.
+- Het hek loopt door op de rand, met de opening bij de gebogen muur. Op F58064 houdt het hek daar ook op.
+- Volledig model: van 5.424.586 naar 5.452.984 driehoeken. `station_web.glb`: van 506.537 naar 506.858, 15,8 MB voor en na, 15 texturen. Die grens wordt deels
+  gehaald doordat het web andere delen iets verder inklapt: perronzijde 120.697 naar 119.996, bestelgoederengebouw 29.803 naar 28.603.
+
+**Hersteld na de eerste bouw**
+- De voet had bij de bocht van de Spoorstraat een scherpe hoek; dat gaf deuken. Hij loopt nu mee met de stoep, op 11,5 m.
+- Aan de rand van het model stak de bestrating van `[bouwdeel.sporen.ballast]` tot 2 m over de helling, met een kier van 5 cm. De bovenlijn volgt nu die bestrating.
+
+**Na de review van pull request 226: bomen op de helling (Claude Code, Opus 5.6)**
+- In de eerste ronde stonden er alleen struiken, om het web licht te houden. Dat mag geen reden zijn voor het volledige model (`WERKWIJZE.md`, regel 7).
+- Nu 52 bomen: drie gemeten op F58063 en F58064 samen, elf geschat van een van beide, 38 aangenomen langs de rest van de Spoorstraat en om de hoek.
+  Daar toont de luchtfoto van 1936 een doorlopende donkere strook. Struiken van 157 naar 580.
+- Vanaf het plein staat er nu groen voor de kale overkant van de kuil.
+- Volledig model: 5.500.329 driehoeken. `station_web.glb`: ca. 507.080 driehoeken, ongeveer 16 MB, 15 texturen.
+- Op de beelden van de webversie hersteld: bomen op de knipgrens werden opengesneden, en het spiegelbeeld van een struik onder de pleinrand zweefde
+  boven de keien. De laatste aanpassing daaraan (muren blijven heel in het spiegelbeeld) is getoetst op het gebouwde bestand, zonder nieuwe webbouw
+- De meting op gaten en deksels is herhaald en geeft hetzelfde: 94.903 punten, geen gat; langs de rand dezelfde 22 stralen op de naad.
+
+**Open**
+- Alleen drie bomen op de helling zijn op twee foto's gemeten; de andere 49 zijn geschat of aangenomen (C).
+- Het erf is leeg en het model houdt op X 235 op. Vanuit de bocht is dat einde te zien als een lagere horizon.
+- Twee lichte stroken op F58064, vermoedelijk paden: zie E2.
+
+### #232 · Kamers achter de ramen, hout op alle deuren, de baksteen van de gevel in de hal (Claude Code, Opus 5.6, 25-12-2026)
+
+Tim bekeek de proefkijker met het volledige model en zag drie dingen aan het gebouw: je kijkt van het perron dwars door de vleugels naar het plein, de
+baksteen in de hal heeft een andere kleur dan buiten, en de deuren ook. De kijker zelf en het licht staan in een eigen pull request.
+
+**Kamers (B3 tot B11, C).** `bouwlib/kamers.py` zet achter de ramen van de vleugels en de hoekgebouwen 29 eenvoudige kamers: vloer, wanden, plafond,
+lambrisering, kroonlijst, deuren en vitrage, verder leeg. Tim koos deze oplossing (C) op 24-12-2026 uit het voorstel.
+
+| Onderdeel | Bron | Betr. |
+|---|---|---|
+| Indeling en binnenmaten | plattegrond 959-3203, op 0,1 m, via de dossiers B3 tot B11 | C |
+| Hoogte van vloer en plafond | doorsneden 959-3208 (PR en NO) en 959-3209 (GH) | B |
+| Kleur, profielen, plaats van een deel van de deuren, vitrage | aangenomen | C |
+
+- Aan een gevel loopt een kamer tot 10 cm achter het glas dat er gebouwd is. Verandert de gevel (#195), dan schuift die wand vanzelf mee.
+- Op zeven plekken steekt een raam voorbij een tussenwand (tot 23 cm) of boven het plafond (51 cm). Daar staat nu de kopse kant van die wand of vloer achter
+  het glas. Nagemeten op de nieuwe hoofdmaten.
+- Achter 19 dakramen en torenvensters staat een ondiepe bergruimte. Een straaltoets wijst aan welke ramen er een nodig hebben (`zolders()`).
+- Een uitgewerkte kamer komt later in de plaats van een regel in `interieur.toml`, `[[kamers.kamer]]`. De wachtkamer derde klasse is er al een.
+- De kamers staan standaard uit. Alleen het volledige model van de proefkijker neemt ze mee; renders, webmodel en gewone kijker blijven zoals ze waren.
+
+**Baksteen in de hal.** Ribben, bogen en zuiltjes hadden een eigen steen, met andere tinten en lichte voegen. Ze gebruiken nu het materiaal van de gevel
+(`materialen.baksteen`), met de lagen om de vorm heen. Regen, groene aanslag en herstelde plekken zijn er binnen niet.
+
+**Deuren.** Alle deuren waren effen bruin geverfd, en binnen een andere kleur dan buiten. `[kleuren.deur]` in `gebouw.toml` wijst nu naar het gelakte eiken
+van de ingang en het loket (`eiken_bureau`), met nerf.
+
+- Aan het perron was dat eerst te licht, zag Tim. Op HUA 154648 (1918-1923) zijn de deuren daar bijna zwart, zonder weerschijn van het felle licht naast
+  de kap. Aan de buitenkant kaatst het hout daarom een derde van het licht terug (`donker`) en glanst het nauwelijks (`dof`). De nerf blijft gelijk.
+  De waarde is gekozen uit vier proeven (0,5, 0,4, 0,33 en 0,25) naast die foto.
+- In de hal is het precies het hout van het loket. Op GN8177 en GN11218 zijn de deuren ook donker, maar een nerf is er niet op te zien: hout en kleur blijven C.
+- De halkant van de perrondeuren en de pleindeuren heeft nu hetzelfde paneelwerk als de buitenkant (`perrongevel.haldeur_van_binnen`). Geen foto toont die kant
+  van de perrondeuren.
+
+**Korrel in kale grond.** Terrein, grindpad en het bitumen van de platte daken hadden één effen kleur. Ze hebben nu een korrel met vage vlekken, om dezelfde
+gemiddelde kleur heen.
+
+**Lucht rond de zon.** Om de zon vrij te houden sneed `render.wereld` een rondje van 7 tot 20 graden uit de wolken. Vanaf het plein was dat te zien als
+een ronde vlek. De wolken trekken er nu open in hun eigen vorm (`wolken_gat_graden` en `wolken_gat_diepte` in `gebouw.toml`, `[licht]`).
+
+**Steunpalen.** De palen naast de jonge straatbomen hebben een eigen materiaal gekregen (`steunpaal`), met dezelfde kleur. Zo kan de kijker de grove stammen
+van de lichte uitvoering weglaten zonder de palen te raken.
+
+**Dubbele vlakken.** Liggen twee vlakken op precies dezelfde plek, dan flikkert het beeld in de browser. Elk bouwdeel ruimt dat zelf op, maar tussen de
+bouwdelen lag er nog 12,3 m²: de drempels van het douanegebouw en het bestelgoederengebouw op de hoogte van het perron, en de schutting om de kolenbergplaats
+tegen de grond erachter. De drempels liggen nu een halve centimeter lager, de onderste plank van de schutting 1 cm naar voren. Over is 0,16 m².
+
+**Gat naast de schutting.** Naast de schutting (x 112,2) springt de grond van 0 naar het aflopende land van het spoorterrein. Daar zat een spleet waar je
+onder de grond keek, en ook de laatste 42 cm tot de perronmuur waren open. Een opstand sluit de spleet, en de grond loopt nu door tot onder de muur
+(`midden_y_m`).
+
+**Ruit voor het hout.** In de hal liep aan de kant van het perron de ruit van de gevel vóór het kozijn en de stenen raamplaat langs, bij alle zeven deuren
+en beide vensters. Op 959-3210 ligt het glas daar 0,26 m achter het wandvlak, in het model 0,10 m: de muur is in het model 0,12 m te dun (zie de open vraag in
+B1.1). Met de sprong van het blad (0,135 m) staan plaat en kozijn dan achter de ruit. `nisdiepte` maakt de sprong kleiner waar dat nodig is, aan het perron
+0,057 m. De andere wanden houden de maat van het blad.
+
+**Getoetst.**
+
+- De gewone bouw op detail 1, en met `--interieur --render geen`, loopt zonder fouten.
+- Kijklijnen door 80 ramen van de vleugels en de hoekgebouwen, vanaf ooghoogte op 7 m, in het volledige model: van 72.100 lijnen door het glas komt er geen
+  enkele aan de andere kant weer uit. 52 gaan schuin door een hoekkamer met ramen aan twee kanten, en dat hoort zo.
+- Twee kleine ramen aan het plein (x −46,3 en 29,7 m, boven in de kap) kijken in de kale kapruimte. De dakkapellen zien bij 2% van de lijnen hun eigen dak.
+- Kijklijnen vanuit de hal door de negen lage openingen aan het perron, op de gebouwde scène: hout en steen staan nu overal vóór de ruit van de gevel. Eerst
+  lag er 15 m² vlak achter.
+- De kamers gaan mee met de nieuwe hoofdmaten (#195): `schaal.toml`, `[kamers]`, omgezet in `schaal.kamers`. Daarmee geeft dezelfde toets hetzelfde beeld.
+
+**Nog te doen.** De gewone kijker laat hout en baksteen pas zien na een nieuwe bak. De kamers staan daar uit.

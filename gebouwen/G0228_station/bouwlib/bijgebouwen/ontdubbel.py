@@ -52,6 +52,15 @@ def _knip(q, rand):
     return _opp(q)
 
 
+def onder_de_vloer(B, z, i0=0):
+    """Legt de drempels van dit deel op hoogte z een halve centimeter lager. Het perron loopt daar door tot in de deuropening, en dat is een ander
+    bouwdeel: ontdubbel() ziet het niet."""
+    for _, p in B.v[i0:]:
+        if all(abs(q.z - z) < 1e-4 for q in p):
+            for q in p:
+                q.z -= 0.005
+
+
 def ontdubbel(B, i0=0):
     """Werkt op de vlakken van het gekozen deel vanaf index i0. Geeft (weggelaten, verschoven) terug."""
     vlakken = B.v[i0:]

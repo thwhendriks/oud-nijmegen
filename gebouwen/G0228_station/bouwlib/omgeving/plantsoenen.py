@@ -32,7 +32,8 @@ def _materialen():
     _groen("loof", (0.007, 0.013, 0.005, 1), (0.046, 0.066, 0.022, 1), 0.9, 4.5, 0.35)
     _groen("heester", (0.006, 0.011, 0.005, 1), (0.034, 0.052, 0.020, 1), 1.2, 6.0, 0.22)
     _groen("naaldgroen", (0.005, 0.010, 0.006, 1), (0.020, 0.036, 0.018, 1), 1.5, 8.0, 0.12)
-    effen("grind", (0.27, 0.24, 0.19, 1), 0.95)
+    _groen("grind", (0.185, 0.164, 0.130, 1), (0.355, 0.316, 0.250, 1), 0.7, 62.0, 0.010)
+    bpy.data.materials["grind"].diffuse_color = (0.27, 0.24, 0.19, 1)
     _groen("perkaarde", (0.020, 0.014, 0.010, 1), (0.062, 0.046, 0.033, 1), 1.1, 26.0, 0.03)
     effen("vijverwater", (0.008, 0.011, 0.010, 1), 0.08)
 
@@ -397,7 +398,7 @@ def _oranje_hotel(B, d, stoep, gras):
     _beplant(B, d, z)
 
 
-def bouw_plantsoenen(B, o):
+def bouw_plantsoenen(B, o, talud):
     _materialen()
     d = o["plantsoenen"]
     band, stoep = o["stoepen"]["bandbreedte_m"], o["plein_voorplein"]["hoogte_m"]
@@ -406,7 +407,18 @@ def bouw_plantsoenen(B, o):
     _midden(B, d["midden"], band, stoep, gras)
     _oranje_hotel(B, d["oranje_hotel"], stoep, gras)
     for x, y, h, r, soort in o.get("bomen", []):
-        boom(B, soort, x, y, h, r)
+        z = talud.hoogte((x, y)) or 0.0          # op het talud van de bosstrook staat de voet lager; h is de hoogte van de top boven het plein
+        boom(B, soort, x, y, h - z, r, z)
         dx, dy, hp = o["boomsoorten"][soort].get("steunpaal_m", (0, 0, 0))
         if hp:
-            B.staaf("stam", (x + dx, y + dy, stoep), (x + 0.7 * dx, y + 0.7 * dy, stoep + hp), 0.045)
+            B.staaf("steunpaal", (x + dx, y + dy, stoep), (x + 0.7 * dx, y + 0.7 * dy, stoep + hp), 0.045)
+    web = getattr(B, "web", False)
+    for soort, x, y, h, r in talud.bomen(web):
+        z = talud.hoogte((x, y))
+        if web:                                  # een kroon uit een stuk
+            B.paal("stam", x, y, z, h - r, 0.2, 5)
+            _plaats(B, "loof", _klont("bol", 10, 6, 0.13, int(_draai(x, y) * 10) % 4), x, y, h - 1.7 * r, r, 1.7 * r, _draai(x, y))
+        else:
+            boom(B, soort, x, y, h - z, r, z)
+    for soort, x, y, h, r, z in talud.struiken(getattr(B, "web", False)):
+        _heester(B, soort, x, y, h, r, z)

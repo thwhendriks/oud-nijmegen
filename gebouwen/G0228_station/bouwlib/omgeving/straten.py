@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 from mathutils.geometry import delaunay_2d_cdt, intersect_point_line, intersect_point_tri_2d
 
-from ..materialen import effen
+from .plantsoenen import _groen
 from .plein import _band, _dek, _eiland, _lijn, _opstand
 
 
@@ -116,6 +116,13 @@ def _blok(B, o, d, breedte, h):
             if not _op_modelrand(p, q, o):
                 _opstand(B, p, q, h)
 
+    if d.get("talud"):
+        # Achter het trottoir begint het talud (talud.py): alleen de achterkant van het trottoir sluiten.
+        for p, q in zip(rooilijn, rooilijn[1:]):
+            _opstand(B, q, p, h)
+        _opstand(B, binnen[0], buiten[0], h)
+        return
+
     # De rest van de omtrek, waar geen trottoir langs ligt.
     rest = _lijn(d["terrein_m"]) if d.get("terrein_m") else []
     if rooilijn and rest and (rest[-1] - buiten[0]).length < 0.01:
@@ -131,7 +138,9 @@ def bouw_straten(B, o):
     s = o["straten"]
     breedte, h = o["stoepen"]["bandbreedte_m"], o["plein_voorplein"]["hoogte_m"]
     if "terrein" not in bpy.data.materials:
-        effen("terrein", (*s["terrein_kleur"], 1), ruw=0.95)
+        # kale grond: lichte en donkere plekken om de kleur uit gebouw.toml heen, met een korrel
+        _groen("terrein", *((*(f * c for c in s["terrein_kleur"]), 1) for f in (0.68, 1.32)), 0.3, 30.0, 0.012)
+        bpy.data.materials["terrein"].diffuse_color = (*s["terrein_kleur"], 1)
     for d in s["blok"]:
         _blok(B, o, d, breedte, h)
     for d in s["eiland"]:

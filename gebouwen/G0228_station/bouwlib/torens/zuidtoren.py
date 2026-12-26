@@ -14,6 +14,7 @@ from mathutils import Vector
 
 from ..geo import Stelsel, boogpunten
 from ..penanten import fijn
+from ..schaal import gevelfactor
 from .spits import spits
 from .traptoren import MUUR, STEEN, T, VLAKKEN, _blok, _boog, _dagkant, _rond, _versiering, bekroning
 
@@ -375,8 +376,9 @@ def achtkant(B, st, a, m):
     """De achtkant boven het blok, met het venster in het voorvlak, de afzaten op de hoeken en de pinakel."""
     z0, z1, v = m["blok"]["boven_m"], m["overgang"]["lijst_m"][0], m["venster"]
     h = a * T
+    f = gevelfactor()       # de hoogten op het dak van de vleugel zijn afgelezen op 3205
     # onderkant per vlak: O en NO staan in het dak van de vleugel, W en NW in het hoekgebouw
-    onder = {"Z": z0, "ZO": z0, "ZW": z0, "O": 7.5, "NO": z1 - .4, "N": z1 - .4, "NW": z1 - .4}
+    onder = {"Z": z0, "ZO": z0, "ZW": z0, "O": 7.5 * f, "NO": z1 - .4, "N": z1 - .4, "NW": z1 - .4}
     lagen = [b for b in m["lagen"] if b[0] > z0]
     for k, z in onder.items():
         s = st[k]
@@ -396,7 +398,7 @@ def achtkant(B, st, a, m):
     # het hoekje tussen de pinakel en het dak van de vleugel: de kopse kant van dat dak
     p = m["achtkant"]["pinakel"]
     e = a - p["diepte_m"]
-    B.vlak(MUUR, [s.p(a - .004, z0, e), s.p(a - .004, z0, h), s.p(a - .004, 8.4, h), s.p(a - .004, 7.62, e)])
+    B.vlak(MUUR, [s.p(a - .004, z0, e), s.p(a - .004, z0, h), s.p(a - .004, 8.4 * f, h), s.p(a - .004, 7.62 * f, e)])
 
 
 def _hoekafzaat(B, s, a, kant, z0, top):

@@ -32,9 +32,11 @@ def _materialen():
     _groen("noord_grond", (0.19, 0.165, 0.125, 1), (0.33, 0.295, 0.23, 1), 0.8, 30.0, 0.01)
     _groen("noord_loof", (0.007, 0.013, 0.005, 1), (0.046, 0.066, 0.022, 1), 0.9, 4.5, 0.35)
     _groen("noord_naald", (0.005, 0.010, 0.006, 1), (0.020, 0.036, 0.018, 1), 1.5, 8.0, 0.12)
-    for naam, kleur, ruw in (("venster_wit", (0.60, 0.59, 0.53, 1), 0.35), ("dakleer", (0.085, 0.080, 0.072, 1), 0.9)):
-        if naam not in bpy.data.materials:
-            effen(naam, kleur, ruw)
+    if "venster_wit" not in bpy.data.materials:
+        effen("venster_wit", (0.60, 0.59, 0.53, 1), 0.35)
+    if "dakleer" not in bpy.data.materials:        # bitumen met een korrel en vage vlekken
+        _groen("dakleer", (0.058, 0.055, 0.050, 1), (0.112, 0.105, 0.094, 1), 0.6, 85.0, 0.003)
+        bpy.data.materials["dakleer"].diffuse_color = (0.085, 0.080, 0.072, 1)
 
 
 # ------------------------------------------------------------- beplanting

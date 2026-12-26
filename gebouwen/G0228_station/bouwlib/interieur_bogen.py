@@ -2,7 +2,7 @@
 from math import asin, cos, pi, radians, sin
 from mathutils import Vector
 from .geo import Stelsel
-from .interieur_detail import buis, metsel, op_gaanderij, vloeiend
+from .interieur_detail import buis, metsel, op_gaanderij, verspring, vloeiend
 from .interieur_gewelf import pijler
 from functools import lru_cache
 from pathlib import Path
@@ -293,10 +293,11 @@ def gestreept(B, x, y, z, vakken, r, lagen, n=24):
     metsel(B, [(x, y, z+h) for h in vakken], r, ["snijwerk" if k % 2 else "rib" for k in range(len(vakken)-1)], n, 0, "ring")
     n = min(n, 12) if B.detail == 1 else n
     vlakken = iter(v for mat, v in B.v[begin:] if mat == "rib")
-    for aantal in lagen[:len(vakken)//2]:
+    for i, aantal in enumerate(lagen[:len(vakken)//2]):
+        du, dv = verspring((x, y, z+vakken[2*i]))
         for v in [next(vlakken) for _ in range(n)]:
             top = max(b for a, b in v.uv)
-            v.uv = [(a, b/top*aantal/8) for a, b in v.uv]
+            v.uv = [(a+du, b/top*aantal/8+dv) for a, b in v.uv]
 
 
 def bundelvoor(p):
@@ -380,7 +381,7 @@ def arcaden(B, p):
                 schalk(B, p, x+s*g["zuiltje_hart_m"], y, zij,
                        p.z+g["sluitsteen_m"][1] if y == p.hart else p.kapiteel)
         B.kies("lampen")
-        lamp(B, x, p.hart, p.z+g["kruin_m"][1], p.straal)
+        lamp(B, x, p.hart, p.z+g["kruin_m"][1], p.data["lampen"])
 
 
 def muurstukken(B, p, x, zuilen, naar_midden):
@@ -478,13 +479,12 @@ def porselein(B, x, y, z):
           [(-.026, 0), (-.026, .024), (-.009, .022), (0, .013), (.009, .022), (.026, .024), (.026, 0)]], 8)
 
 
-def lamp(B, x, y, z, _r):
+def lamp(B, x, y, z, m):
     """Booglamp onder de middenboog, met katrol en contragewicht, en de haken in de bogen ernaast.
 
     z = onderkant van de middenboog. Alle hoogten in [lampen] zijn boven de vloer, bij een kruin op
-    kruin_m; zo hangt de lamp altijd aan de boog. _r = schachtstraal, hier niet meer nodig.
+    kruin_m; zo hangt de lamp altijd aan de boog. m = [lampen], omgerekend naar de gebouwde hal.
     """
-    m = lampmaten()
 
     def punt(dx, dy, h):
         return x+dx, y+dy, z+h-m["kruin_m"]

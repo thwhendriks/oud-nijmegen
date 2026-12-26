@@ -69,3 +69,58 @@ export function vlakkenVan(m, diep = false) {
   }
   return uit;
 }
+
+/** Een muur met openingen, van tekenmaten (zie [volledig.detail] in instellingen.toml) naar de kijker: as 0, 1 of 2 (x, omhoog, naar het plein). */
+export function muurVan({ as, plek, half, vlak, openingen = [], binnen = false }) {
+  const om = ([a, b, c, d]) => (as === 'y' ? [a, b, c, d] : as === 'x' ? [-b, -a, c, d] : [a, b, -d, -c]);      // de tweede as van de tekening loopt andersom
+  return { as: { x: 0, z: 1, y: 2 }[as], plek: as === 'y' ? -plek : plek, half, vlak: om(vlak), gaten: Float64Array.from(openingen.flatMap(om)), binnen };
+}
+/** Wat gaat schuil voor dit oog? Een dekker is een rechtop vlak midden in een gebouw: [x0, x1, y0, y1, z, halve diepte van het gebouw].
+ *  Geeft per dekker vijf vlakken: wat daar helemaal binnen ligt, ziet het oog niet. Het vijfde is de achtergevel: door een raam zie je de wand
+ *  van de kamer erachter, dus alles in het gebouw zelf blijft staan. Sta je zelf in het gebouw, dan telt de dekker niet.
+ *  Bij een muur met openingen telt wat door zo'n opening te zien is wel mee. */
+export function dekVan({ dekkers, muren }, oog) {
+  const uit = [], m = [], hal = muren.filter((w) => !w.binnen);
+  // in de hal: aan de binnenkant van alle muren die er omheen staan
+  const binnen = hal.length && [0, 2].every((as) => { const p = hal.filter((w) => w.as === as).map((w) => w.plek); return oog[as] > Math.min(...p) && oog[as] < Math.max(...p); }) && oog[1] < Math.max(...hal.map((w) => w.vlak[3]));
+  for (const { as, plek, half, vlak: [u0, u1, v0, v1], gaten, binnen: alleen } of muren) {
+    const h = Math.abs(plek - oog[as]), kant = Math.sign(plek - oog[as]);
+    if (h > half + 0.1 && (!alleen || binnen)) m.push({ as, kant, begin: oog[as] * kant, h, tot: h + half, schuin: half / h, eu: oog[as === 0 ? 2 : 0], ev: oog[as === 1 ? 2 : 1], u0, u1, v0, v1, gaten });
+  }
+  for (const [x0, x1, y0, y1, z, half] of dekkers) {
+    if (Math.abs(z - oog[2]) < half && oog[0] > x0 - 1 && oog[0] < x1 + 1 || Math.abs(z - oog[2]) < 0.5) continue;
+    const h = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([x, y]) => [x - oog[0], y - oog[1], z - oog[2]]), midden = [0, 1, 2].map((k) => (h[0][k] + h[2][k]) / 2);
+    const vlak = (n) => { const l = Math.hypot(...n) * Math.sign(n[0] * midden[0] + n[1] * midden[1] + n[2] * midden[2]) || 1, e = n.map((v) => v / l); uit.push(...e, -(e[0] * oog[0] + e[1] * oog[1] + e[2] * oog[2])); };
+    h.forEach((a, i) => { const b = h[(i + 1) % 4]; vlak([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]); });
+    const kant = Math.sign(z - oog[2]);
+    uit.push(0, 0, kant, -kant * z - half);
+  }
+  return { v: Float64Array.from(uit), m };
+}
+export const NIETS = { v: [], m: [] };
+/** Ligt de bol helemaal achter een van de dekkers, of achter een muur zonder dat er een opening voor zit? */
+export function bedekt({ v: d, m }, x, y, z, r) {
+  for (let i = 0; i < m.length; i++) {
+    const w = m[i], as = w.as, D = (as === 0 ? x : as === 1 ? y : z) * w.kant - w.begin;      // hoe ver voorbij het oog, haaks op de muur
+    if (D - r < w.tot) continue;
+    // de bol, vanuit het oog op de muur geprojecteerd
+    const a = (as === 0 ? z : x) - w.eu, b = (as === 1 ? z : y) - w.ev, q = D * D - r * r, k = w.h / q;
+    let s = r * Math.sqrt(a * a + q), van = k * (a * D - s), tot = k * (a * D + s);
+    const u0 = w.eu + van - Math.abs(van) * w.schuin, u1 = w.eu + tot + Math.abs(tot) * w.schuin;      // waar in de dikte van de muur het raam zit telt niet
+    if (u0 < w.u0 || u1 > w.u1) continue;
+    s = r * Math.sqrt(b * b + q);
+    van = k * (b * D - s); tot = k * (b * D + s);
+    const v0 = w.ev + van - Math.abs(van) * w.schuin, v1 = w.ev + tot + Math.abs(tot) * w.schuin;
+    if (v0 < w.v0 || v1 > w.v1) continue;
+    const g = w.gaten;
+    let o = 0;
+    while (o < g.length && (u1 < g[o] || u0 > g[o + 1] || v1 < g[o + 2] || v0 > g[o + 3])) o += 4;
+    if (o === g.length) return true;
+  }
+  for (let q = 0; q < d.length; q += 20) {
+    let k = q;
+    while (k < q + 20 && d[k] * x + d[k + 1] * y + d[k + 2] * z + d[k + 3] >= r) k += 4;
+    if (k === q + 20) return true;
+  }
+  return false;
+}

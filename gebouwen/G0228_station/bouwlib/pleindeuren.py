@@ -387,6 +387,30 @@ def deur(B, sp, deel, x, m, naad, vloer, hoogte):
         B.v = oud
 
 
+def halkozijn(B, st, l, r, z, lijn, voor, achter, d, kroon, lijst):
+    """Het houten kozijn van een deur aan de kant van de hal, om de contour van de bladen heen, met de kroonlijst erboven (F65729).
+
+    st: het wandvlak van de hal; l en r: de grenzen van de nis; z: de vloer; lijn: de contour van de bladen (contour); voor en achter: de voorkant van
+    het kozijn en hoe ver de dagkant naar de bladen loopt; d: tot waar de bovenkant van de lijst naar achteren loopt; kroon: de hoogte daarvan;
+    lijst: het profiel (binnenlijst_m). Past het profiel niet boven de bladen, dan wordt het lager."""
+    krimp = min(1, (kroon - lijn[2][1] - .012) / lijst[-1][1])
+    top = kroon - krimp * lijst[-1][1]
+    for (u0, z0), (u1, z1) in zip(lijn, lijn[1:]):
+        naar = Vector(st.u) * (z1 - z0) + Vector((0, 0, 1)) * (u0 - u1)
+        _richt(B, HOUT, [st.p(u0, z0, voor), st.p(u1, z1, voor), st.p(u1, z1, achter), st.p(u0, z0, achter)], naar)
+    for w, (e, f, g) in ((l, lijn[:3]), (r, lijn[:2:-1])):
+        if abs(w - e[0]) > .002:
+            _richt(B, HOUT, [st.p(w, z, voor), st.p(*e, voor), st.p(*f, voor), st.p(w, f[1], voor)], st.n)
+        _richt(B, HOUT, [st.p(w, f[1], voor), st.p(*f, voor), st.p(*g, voor), st.p(g[0], top, voor), st.p(w, top, voor)], st.n)
+    _richt(B, HOUT, [st.p(*lijn[2], voor), st.p(*lijn[3], voor), st.p(lijn[3][0], top, voor), st.p(lijn[2][0], top, voor)], st.n)
+    profiel = [(voor + uit, kroon - krimp * onder) for uit, onder in lijst]
+    for (d0, z0), (d1, z1) in zip([(d, kroon), *profiel], profiel):
+        _richt(B, HOUT, [st.p(l, z0, d0), st.p(r, z0, d0), st.p(r, z1, d1), st.p(l, z1, d1)], Vector(st.n) * (z0 - z1) + Vector((0, 0, 1)) * (d1 - d0))
+    for (d0, z0), (d1, z1) in zip(profiel, profiel[1:]):         # de kopse kanten: in het risaliet steekt de lijst net voor de wand uit
+        for u, naar in ((l, -st.u), (r, st.u)):
+            _richt(B, HOUT, [st.p(u, z0, voor), st.p(u, z0, d0), st.p(u, z1, d1), st.p(u, z1, voor)][:3 if d1 == voor else 4], naar)
+
+
 def binnenkozijn(B, st, l, r, z, d, kroonlijst, m, x, y, hoogte):
     """De binnenkant van de deuropening (F65729): het houten kozijn met de kroonlijst, om de bladen van het buitenmodel heen.
     Kozijn, lijst en bladen zijn van hetzelfde donkere hout: op F65729 hebben ze dezelfde toon.
@@ -399,21 +423,8 @@ def binnenkozijn(B, st, l, r, z, d, kroonlijst, m, x, y, hoogte):
     q = deurmaten(m, deur["soort"])
     hart, half = (x - st.o.x) * st.u.x, q["deur_half_m"]
     lijn = [(hart + u, v) for u, v in contour(half + q["deurblad"]["speling_m"], hoogte, q["deurblad"]["hoek_m"], z)]
-    voor, achter, top = max(d + .06, y + q["deurkozijn"]["diepte_m"][-1] + .004 - st.o.y), d - .005, z + kroonlijst - q["deurkozijn"]["binnenlijst_m"][-1][1]
-    for (u0, z0), (u1, z1) in zip(lijn, lijn[1:]):
-        naar = Vector(st.u) * (z1 - z0) + Vector((0, 0, 1)) * (u0 - u1)
-        _richt(B, HOUT, [st.p(u0, z0, voor), st.p(u1, z1, voor), st.p(u1, z1, achter), st.p(u0, z0, achter)], naar)
-    for w, (e, f, g) in ((l, lijn[:3]), (r, lijn[:2:-1])):
-        if abs(w - e[0]) > .002:
-            _richt(B, HOUT, [st.p(w, z, voor), st.p(*e, voor), st.p(*f, voor), st.p(w, f[1], voor)], st.n)
-        _richt(B, HOUT, [st.p(w, f[1], voor), st.p(*f, voor), st.p(*g, voor), st.p(g[0], top, voor), st.p(w, top, voor)], st.n)
-    _richt(B, HOUT, [st.p(*lijn[2], voor), st.p(*lijn[3], voor), st.p(lijn[3][0], top, voor), st.p(lijn[2][0], top, voor)], st.n)
-    profiel = [(voor + uit, z + kroonlijst - onder) for uit, onder in q["deurkozijn"]["binnenlijst_m"]]
-    for (d0, z0), (d1, z1) in zip([(d, z + kroonlijst), *profiel], profiel):
-        _richt(B, HOUT, [st.p(l, z0, d0), st.p(r, z0, d0), st.p(r, z1, d1), st.p(l, z1, d1)], Vector(st.n) * (z0 - z1) + Vector((0, 0, 1)) * (d1 - d0))
-    for (d0, z0), (d1, z1) in zip(profiel, profiel[1:]):         # de kopse kanten: in het risaliet steekt de lijst net voor de wand uit
-        for u, naar in ((l, -st.u), (r, st.u)):
-            _richt(B, HOUT, [st.p(u, z0, voor), st.p(u, z0, d0), st.p(u, z1, d1), st.p(u, z1, voor)][:3 if d1 == voor else 4], naar)
+    voor = max(d + .06, y + q["deurkozijn"]["diepte_m"][-1] + .004 - st.o.y)
+    halkozijn(B, st, l, r, z, lijn, voor, d - .005, d, z + kroonlijst, q["deurkozijn"]["binnenlijst_m"])
     gevel = Stelsel((x, y, 0), -st.n)
     for s, graden in zip((-1, 1), deur["stand_graden"]):
         if graden < 90:

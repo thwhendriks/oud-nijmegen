@@ -3,7 +3,7 @@
 //   - blad en gras gaan over zoals ze zijn; de telefoon krijgt van elk blok alleen het begin van de rij
 //   - het hout krijgt per vorm enkele detailniveaus op dezelfde hoekpunten
 // Indeling van het bestand: lengte van de kop (uint32), kop in JSON, dan de getallen; plaatsen in bytes na de kop.
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MeshoptSimplifier } from 'meshoptimizer';
 
@@ -14,6 +14,7 @@ const LICHT = { blad: 0.3, gras: 0.2, minBlad: 48, houtVanaf: 1 };
 export async function planten(uit, site) {
   if (!existsSync(join(uit, 'planten.json'))) { console.log('geen three/uit/planten.json: de kijker houdt de lichte beplanting (draai bouw.py -- --three-planten)'); return; }
   await MeshoptSimplifier.ready;
+  mkdirSync(join(site, 'data'), { recursive: true });
   const d = JSON.parse(readFileSync(join(uit, 'planten.json'), 'utf8'));
   const ruw = readFileSync(join(uit, 'planten.raw'));
   const lees = (o) => new SOORT[o.soort](ruw.buffer.slice(ruw.byteOffset + o.plaats, ruw.byteOffset + o.plaats + o.aantal * 4));

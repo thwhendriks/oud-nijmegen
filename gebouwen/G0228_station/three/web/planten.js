@@ -515,7 +515,6 @@ export async function maakPlanten({ d, licht, textuur, U, manifest, grond }) {
   }
   return {
     groep, meting, verberg: new Set(d.verberg),
-    stamplekken: Array.from({ length: nP }, (_, i) => [P[i * 16 + 3], P[i * 16 + 11], d.vormen[P[i * 16 + 12]].hoogte]).filter((p) => p[2] > 2),
     /** Voor elk beeld: kiest wat er getekend wordt. */
     beeld(camera, hoogtePx) {
       camera.updateMatrixWorld();

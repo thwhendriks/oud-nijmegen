@@ -1,11 +1,13 @@
-// Het model als ruim 60.000 blokjes: wat staat er in de buurt, op welk niveau, en welke pagina's moeten daarvoor binnen zijn.
+// Het model als ruim 150.000 blokjes: wat staat er in de buurt, op welk niveau, en welke pagina's moeten daarvoor binnen zijn.
 //
 // Elk blokje hoort bij twee vereenvoudigingen: "zelf" (waaruit het ontstond, met zijn fout) en "ouder" (waarin het opgaat).
 // Een blokje is goed genoeg als zijn eigen fout op het scherm kleiner is dan de drempel en die van de ouder niet. Dat geeft
 // overal precies een laag, zonder gaten. Een pagina die nog niet binnen is telt als "nog niet mogelijk": dan blijft het
 // grovere niveau staan tot de fijne er is.
-import { vlakkenVan } from './wiskunde.js';
+import { vlakkenVan, bedekt, muurVan, NIETS } from './wiskunde.js';
 
+const KLEIN = 0.25;              // van een wortel: is zijn straal minder dan dit deel van de drempel, dan zie je hem niet
+const GROF = 24;                 // beeldpunten: zolang iets zover naast zijn plek staat, zie je gaten en scherven
 const SOORT = { Float32Array, Uint32Array, Int32Array, Int16Array, Uint16Array, Uint8Array };
 /** Wacht tot de pagina in beeld is. Een iPhone laat werk vallen dat vanuit de achtergrond naar de videokaart gaat, zonder dat te melden. */
 export const zichtbaar = () => (document.hidden ? new Promise((ok) => { document.addEventListener('visibilitychange', () => ok(zichtbaar()), { once: true }); }) : Promise.resolve());
@@ -29,6 +31,9 @@ export class Model {
     this.binnen = Uint8Array.from(groepen, (g) => (g.zone === 'binnen' ? 1 : 0));
     this.tweekantig = Uint8Array.from(groepen, (g) => (inhoud.groepen[g.naam].soort === 'glas' || g.naam === 'buiten_lei_lm' || inhoud.groepen[g.naam].wijzer ? 1 : 0));
     this.verborgen = new Uint8Array(nG);
+    this.dekkers = (inhoud.detail?.dekkers || []).map(([x0, x1, y, hoog, half]) => [x0, x1, -5, hoog, -y, half]);      // van tekenmaten naar de kijker: Y omhoog
+    this.muren = (inhoud.detail?.muren || []).map(muurVan);
+    this.straal = Float32Array.from({ length: G }, (_, g) => Math.hypot(this.dag[g * 7 + 3], this.dag[g * 7 + 4], this.dag[g * 7 + 5]));
     // per vereenvoudiging: de blokjes die erin opgaan (samen een eenheid, achter elkaar in een pagina)
     this.eenB = new Uint32Array(G); this.eenN = new Uint32Array(G); this.eenP = new Uint32Array(G); this.zoneG = new Uint8Array(G);
     this.paginaVan = new Uint32Array(B);
@@ -71,9 +76,10 @@ export class Model {
     }
   }
 
-  /** Kiest de blokjes voor een beeld (z.oog, z.perRad, z.drempel in beeldpunten, z.grover voor [buiten, binnen]) of voor een schaduwkaart (z.fout in meters). */
+  /** Kiest de blokjes voor een beeld (z.oog, z.perRad, z.drempel in beeldpunten, z.grover voor [buiten, binnen], z.dek: wat achter een gebouw
+   *  schuilgaat) of voor een schaduwkaart (z.fout in meters). */
   kies(z, uit) {
-    const { G, dag, goed, open, px, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig } = this, nG = this.groepen.length;
+    const { G, dag, goed, open, px, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig, donker } = this, nG = this.groepen.length;
     const telB = (uit.telB ||= new Uint32Array(nG)), telH = (uit.telH ||= new Uint32Array(nG)), dichtst = (uit.dichtst ||= new Float32Array(nG));
     const v = vlakkenVan(z.vp, !!z.fout), nv = v.length, [X, Y, Z] = z.oog || [0, 0, 0];
     if (z.fout) for (let g = 1; g < G; g++) goed[g] = dag[g * 7 + 6] <= z.fout || !open[g] ? 1 : 0;
@@ -90,24 +96,28 @@ export class Model {
     }
     telB.fill(0); telH.fill(0); dichtst.fill(Infinity);
     let n = 0;
-    const neem = (i) => {
+    const neem = (i, wortel) => {
       const s = zelf[i], g = groep[i];
       if ((s && !goed[s]) || verborgen[g]) return;
       const o = i * 4, x = bol[o], y = bol[o + 1], zz = bol[o + 2], r = bol[o + 3];
       for (let q = 0; q < nv; q += 4) if (v[q] * x + v[q + 1] * y + v[q + 2] * zz + v[q + 3] < -r) return;
       if (z.oog) {
         const dx = x - X, dy = y - Y, dz = zz - Z, l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        // Een wortel heeft geen grover niveau. Hij valt weg als hij kleiner is dan een beeldpunt: zo past de lijst op den duur altijd.
+        if (wortel && r * z.perRad < KLEIN * z.drempel * l) return;
         // van achteren: alle driehoeken van het blokje kijken van je af
         if (!tweekantig[g] && dx * kegel[o] + dy * kegel[o + 1] + dz * kegel[o + 2] >= kegel[o + 3] * l + r * 32767) return;
+        if (bedekt(z.dek, x, y, zz, r)) return;
         if (l - r < dichtst[g]) dichtst[g] = l - r;
-      }
+      } else if (donker[i] || (wortel && r < z.fout)) return;       // donker: de zon ziet het niet, of er ligt niets achter (zonkant.mjs)
       nr[n++] = i; telB[g]++; telH[g] += (nd[i] + 1) * 3;
     };
-    const { wortels, eenB, eenN } = this;
-    for (let i = 0; i < wortels.length; i++) neem(wortels[i]);
+    const { wortels, eenB, eenN, straal } = this;
+    for (let i = 0; i < wortels.length; i++) neem(wortels[i], true);
     for (let g = 1; g < G; g++) {
-      if (goed[g] || buitenBeeld(v, nv, dag, g * 7)) continue;
-      for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i);
+      const o = g * 7;
+      if (goed[g] || buitenBeeld(v, nv, dag, o) || (z.oog && bedekt(z.dek, dag[o], dag[o + 1], dag[o + 2], straal[g]))) continue;
+      for (let i = eenB[g], e = i + eenN[g]; i < e; i++) neem(i, false);
     }
     // op volgorde van materiaal: per materiaal een aaneengesloten stuk van de hoekenlijst
     const plekB = uit.plekB, plekH = uit.plekH, trek = uit.trek;
@@ -132,16 +142,29 @@ export class Model {
     return true;
   }
 
-  /** Hoe hard is elke pagina nodig? In beeldpunten fout; buiten beeld telt een tiende. Na kies() voor het beeld. */
-  weeg(vp) {
-    const { G, dag, px, eenP, eenN, belang } = this, v = vlakkenVan(vp);
+  /** Hoe hard is elke pagina nodig? In beeldpunten fout; buiten beeld of achter een gebouw telt een tiende. Na kies() voor het beeld.
+   *  straks: ben je onderweg, dan het beeld op de plek waar je aankomt ({ vp, oog, perRad, grover }). Dat gaat voor wat je onderweg ziet. */
+  weeg(vp, dek = NIETS, straks = null) {
+    const { G, dag, px, eenP, eenN, belang, straal } = this, v = vlakkenVan(vp), nu = straks?.telt ?? 1;
     belang.fill(0);
     for (let g = 1; g < G; g++) {
       if (!eenN[g]) continue;
-      let p = px[g];
+      let p = px[g] * nu;
       if (p <= belang[eenP[g]]) continue;
-      if (buitenBeeld(v, 16, dag, g * 7)) p *= 0.1;
+      const o = g * 7;
+      if (buitenBeeld(v, 16, dag, o) || bedekt(dek, dag[o], dag[o + 1], dag[o + 2], straal[g])) p *= 0.1;
       if (p > belang[eenP[g]]) belang[eenP[g]] = p;
+    }
+    if (straks) {
+      const w = vlakkenVan(straks.vp), [X, Y, Z] = straks.oog, k = straks.grover.map((f) => straks.perRad / f);
+      for (let g = 1; g < G; g++) {
+        if (!eenN[g]) continue;
+        const o = g * 7, dx = Math.max(0, Math.abs(dag[o] - X) - dag[o + 3]), dy = Math.max(0, Math.abs(dag[o + 1] - Y) - dag[o + 4]), dz = Math.max(0, Math.abs(dag[o + 2] - Z) - dag[o + 5]);
+        let p = (dag[o + 6] * k[this.zoneG[g]]) / Math.max(0.25, Math.hypot(dx, dy, dz));
+        if (p <= belang[eenP[g]]) continue;
+        if (buitenBeeld(w, 16, dag, o)) p *= 0.1;
+        if (p > belang[eenP[g]]) belang[eenP[g]] = p;
+      }
     }
     return belang;
   }
@@ -150,15 +173,19 @@ export class Model {
 /** Haalt pagina's op naar behoefte, met een vast aantal plekken op de videokaart. */
 export class Stroom {
   /** alles: er is plek voor het hele model, dus de rest mag alvast mee als het rustig is. voorraad: bytes voor ingepakte pagina's. */
-  constructor({ model, plekken, haal, werkers, zet, tegelijk = 6, alles = false, voorraad = 0 }) {
-    Object.assign(this, { model, plekken, haal, werkers, zet, tegelijk, alles, voorraad });
+  constructor({ model, plekken, haal, werkers, zet, tegelijk = 6, alles = false, voorraad = 0, bijKapot }) {
+    Object.assign(this, { model, plekken, haal, werkers, zet, tegelijk, alles, voorraad, bijKapot });
     const n = model.paginas.length;
     this.plek = new Int32Array(n).fill(-1);
     this.bezig = new Uint8Array(n);
+    this.mis = new Uint8Array(n); this.later = new Float64Array(n);      // zo vaak was hij niet uit te pakken, en tot dan vraagt hij hem niet weer
     this.vrij = Array.from({ length: plekken }, (_, i) => plekken - 1 - i);
     this.binnen = [];               // uitgepakt, wacht op zijn beurt om naar de videokaart te gaan
     this.drempel = 0; this.tekort = 0;
     this.onderweg = 0;               // verzoeken die lopen
+    this.bytes = 0;                  // wat die samen nog moeten ophalen
+    this.ruimte = Infinity;          // meer dan dit vraagt hij niet tegelijk (meetNet in pagina.js)
+    this.grof = 0;                   // pagina's die ontbreken terwijl je dat ziet als gaten of scherven
     this.komt = 0;                   // pagina's die eraan komen: opgehaald, uitgepakt of wachtend in binnen
     this.opgehaald = 0;
     this.gewisseld = 0;
@@ -182,7 +209,7 @@ export class Stroom {
   async neemOp({ bestand, van, tot, p, rustig }) {
     const { paginas } = this.model;
     for (const i of p) this.begin(i);
-    this.onderweg++;
+    this.onderweg++; this.bytes += tot - van;
     try {
       const b = await this.haal(`data/vorm_${bestand}.bin`, van, tot, rustig);
       this.opgehaald += tot - van;
@@ -192,14 +219,17 @@ export class Stroom {
       const er = new Set(this.binnen.map((x) => x[0]));
       for (const i of p) if (!er.has(i)) this.klaar(i);
       if (p[0] < this.vast) throw e;                       // zonder de grove vorm kan er niets getekend worden
-    } finally { this.onderweg--; }
+    } finally { this.onderweg--; this.bytes -= tot - van; }
   }
   begin(i) { if (!this.bezig[i]) { this.bezig[i] = 1; this.komt++; } }
   klaar(i) { if (this.bezig[i]) { this.bezig[i] = 0; this.komt--; } }
 
   async pakUit(i, stuk) {
     const { paginas, nd } = this.model, q = paginas[i];
-    const r = await this.werkers.doe({ taak: 'pagina', data: stuk, tel: q.slice(6, 10), lengte: q.slice(10, 14), nd: nd.slice(q[3], q[3] + q[4]) }, this.voorraad ? [] : [stuk]);
+    const r = await this.werkers.doe({ taak: 'pagina', data: stuk, tel: q.slice(6, 9), lengte: q.slice(9, 12), nd: nd.slice(q[3], q[3] + q[4]) }, this.voorraad ? [] : [stuk]).catch((e) => {
+      this.uitKast(i); this.later[i] = performance.now() + 30000 * 4 ** Math.min(4, this.mis[i]++); this.bijKapot?.();
+      throw e;
+    });
     this.binnen.push([i, r.uit]);
   }
 
@@ -244,9 +274,9 @@ export class Stroom {
   vraag(drempel, rustig = false) {
     const { model } = this, { belang, paginas } = model;
     let { tegelijk } = this;
-    this.tekort = 0; this.drempel = drempel;
-    const wil = [];
-    for (let p = this.vast; p < paginas.length; p++) if (belang[p] > drempel && this.plek[p] < 0) { this.tekort++; if (!this.bezig[p]) wil.push(p); }
+    this.tekort = 0; this.grof = 0; this.drempel = drempel;
+    const wil = [], nu = performance.now();
+    for (let p = this.vast; p < paginas.length; p++) if (belang[p] > drempel && this.plek[p] < 0 && this.later[p] <= nu) { this.tekort++; if (belang[p] > GROF) this.grof++; if (!this.bezig[p]) wil.push(p); }
     wil.sort((a, b) => belang[b] - belang[a]);
     // Is alles bezet, dan moet de zoveelste op dit lijstje het winnen van de zoveelste die weg kan. Anders komt hij voor niets.
     const over = this.vrij.length - this.komt;
@@ -265,22 +295,22 @@ export class Stroom {
       const s = this.uitKast(p);
       if (!s) continue;
       uit++; this.begin(p); this.bewaar(p, s);
-      this.pakUit(p, s).catch((e) => { console.warn('pagina:', e.message || e); this.uitKast(p); this.klaar(p); });
+      this.pakUit(p, s).catch((e) => { console.warn('pagina:', e.message || e); this.klaar(p); });
     }
     if (uit) for (let k = wil.length - 1; k >= 0; k--) if (this.bezig[wil[k]] || this.kast.has(wil[k])) wil.splice(k, 1);
     const extra = !wil.length;
     if (extra && this.alles && rustig) {
       tegelijk = 4;
-      if (this.onderweg < tegelijk && this.vrij.length > this.binnen.length + 24) for (let p = this.vast; p < paginas.length; p++) if (this.plek[p] < 0 && !this.bezig[p]) wil.push(p);
+      if (this.onderweg < tegelijk && this.vrij.length > this.binnen.length + 24) for (let p = this.vast; p < paginas.length; p++) if (this.plek[p] < 0 && !this.bezig[p] && this.later[p] <= nu) wil.push(p);
     }
-    if (this.onderweg >= tegelijk || !wil.length) return;
+    if (this.onderweg >= tegelijk || this.bytes > this.ruimte || !wil.length) return;
     const rest = new Set(wil);
     for (const p of wil) {
-      if (this.onderweg >= tegelijk) break;
+      if (this.onderweg >= tegelijk || this.bytes > this.ruimte) break;
       if (!rest.delete(p)) continue;
       // buren die ook nodig zijn gaan mee, in een verzoek van hoogstens acht pagina's achter elkaar; is er plek voor het hele
       // model, dan gaat ook mee wat daar tussen ligt: minder verzoeken, en het komt later toch
-      const kan = (q) => q >= this.vast && q < paginas.length && paginas[q][0] === paginas[p][0] && this.plek[q] < 0 && !this.bezig[q];
+      const kan = (q) => q >= this.vast && q < paginas.length && paginas[q][0] === paginas[p][0] && this.plek[q] < 0 && !this.bezig[q] && this.later[q] <= nu;
       const reik = (q, d) => { for (let k = 1; k <= (this.alles ? 3 : 1); k++) { if (!kan(q + k * d)) return 0; if (rest.has(q + k * d)) return k; } return 0; };
       let a = p, b = p;
       for (let k; b - a < 7 && (k = reik(b, 1)); ) { b += k; rest.delete(b); }

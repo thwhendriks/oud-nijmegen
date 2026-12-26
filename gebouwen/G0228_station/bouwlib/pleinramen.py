@@ -26,6 +26,7 @@ def tweelicht(B, st, o, lagen=()):
     o: de opening voor gevel(), met de segmentboog als bovenkant. lagen: de speklagen, die om dagkant en zuiltje heen lopen.
     o["afzaat"]: hoogte van het schuine metselwerk onder het glas.
     o["roeden"]: de hoogten van de zware roeden.
+    o["glas_m"]: diepte van het glas achter het vlak, als die anders is dan 0,28 m.
     o["roos"]: het venster onder het ronde venster (raam_midden in gebouw.toml, met klok = [hoogte, straal]). Daar is geen ontlastingsboog:
     de boogjes sluiten op de ring van de klok aan.
     """
@@ -37,7 +38,7 @@ def tweelicht(B, st, o, lagen=()):
     straal = (half * half + pijl * pijl) / (2 * pijl)
     zc = zs + pijl - straal
     vlakken = (-.07, -.14) if vol else (-.1, -.1)   # diepte van de stappen, op het oog van F65727 (C)
-    glas = -roos["glas_m"] if roos else -.28
+    glas = -roos["glas_m"] if roos else -o.get("glas_m", .28)
     licht = (half - 2 * stap - stijl) / 2           # halve breedte van een licht
     basis, rijs = (roos["kruin_m"] - roos["boog_m"], roos["boog_m"]) if roos else (zs - .302 * pijl, .49 * pijl)
     voetblok = voet + o["afzaat"]
