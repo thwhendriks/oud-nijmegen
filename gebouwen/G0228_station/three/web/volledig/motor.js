@@ -131,7 +131,7 @@ export class Motor {
         zet(0, ...m.kleur.map((x) => x * heel), t?.ruw_gemiddeld ?? m.ruw ?? 0.6);
         zet(4, ...(m.gloed || [0, 0, 0]), m.metaal ?? 0);
         const l = info.licht;
-        zet(32, 1 / (l.vuil ?? 1), heel);
+        zet(32, 1 / (l.vuil ?? 1), heel, 0, { binnen_ijzer_vc: 1, buiten_gietijzer_vc: 2, buiten_wijzerplaat_vc: 2 }[g.naam] ?? 0);      // de wijzerplaten van de rozet, zie PLAAT in shaders.js
         zet(8, l.laag, l.hoog - l.laag); zet(28, ...l.zonkleur, m.tint ?? 1);
         zet(12, ...(t?.maat_m || [1, 1]), ...(t?.stenen?.stenen || [1, 1]));
         if (t?.stenen) { const q = t.stenen; zet(16, q.lengte_m, q.rij_m, q.even_rijen ? 1 : 0, q.keper); zet(20, 2 * q.golf_m, 2 * q.rij_spreiding, 2 * q.lengte_spreiding, q.verband_spreiding); zet(24, 2 * q.scheef_m, q.golf_schaal, 0, 0); }

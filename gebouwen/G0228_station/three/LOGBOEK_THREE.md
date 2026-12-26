@@ -1623,21 +1623,24 @@ geen verschil.
   dat ene bestand, en laadt de pagina zichzelf zo nodig één keer opnieuw. Een nagebootste 503 kost nog ruim een seconde.
 - **Blauwe ramen bij grijs weer.** Glas bleef de blauwe lucht spiegelen als het bewolkt was, het duidelijkst in de topgevel. Steen, dak en hout deden dat al goed.
 - **Vensters en rozet als melkglas.** De vensters van de hal lichtten in de overgang op, en Tim zag dat ook de rozet te licht was. Op GN8177, F65727 en F33007 is al dit
-  glas van buiten ongeveer zo donker als de baksteen, en van binnen valt er licht door (F33161). Er waren vijf oorzaken, en het herstel zit in de functie `glas`:
+  glas van buiten ongeveer zo donker als de baksteen, en van binnen valt er licht door (F33161). Er waren vijf oorzaken, en het herstel zit in de functie `glas`; met het glas doorzichtig kwam er een zesde tevoorschijn:
   - Lood en ruitjes werden verkeerd bij elkaar opgeteld (uit de ronde van #232). Nu is alleen het lood dof. Van buiten geeft dat lichte lijnen op donkere ruitjes, zoals op GN11218.
   - De binnenruit van de rozet stond ingesteld als melkglas. Dat was een aanname, en de foto's spreken haar tegen.
   - In de rozet zitten twee ruiten achter elkaar, die van de gevel en die van de hal. In het echt is het er één, dus de kijker tekent alleen die van de gevel.
   - De rozet kreeg het loodpatroon van de vensters. Op F65727 en F33161 zit er gewoon glas tussen de spaken.
   - Bij grijs weer spiegelden alle ruiten nog de felle wolken van een zonnige dag. Nu hoogstens een geheel bewolkte hemel.
+  - Ook de wijzerplaat staat er in het model twee keer: aan de gevel en, 7 cm erachter, aan de kant van de hal. Van buiten zag je door het glas een tweede ster, met witte strepen
+    waar de zon op het ijzer glinstert; van binnen stond er een blauwe achter de zwarte. De kijker tekent nu alleen de plaat aan de kant waar je staat (`PLAAT` in `shaders.js`).
 
   | Grijstint ten opzichte van de baksteen ernaast (0 tot 255) | Foto GN8177 | Voor het herstel | Nu |
   |---|---|---|---|
-  | Rozet | -6 | +67 | +6 |
+  | Rozet | -6 | +67 | +5 |
   | Hoge vensters | +18 | +83 | +22 |
 
   Dezelfde binnenruiten zitten in de deuren van de wachtkamer derde klasse. Van het perron af waren die half wit; nu zie je de gordijnen erachter. Van binnen blijven ze licht,
   zoals op F33162: in het model staan de binnendeuren niet recht achter de buitendeuren (zie 0.1.9), dus door helder glas keek je tegen baksteen aan. In de gewone kijker was de rozet
-  in de zon ook wit; dat is met één regel in `kijker.js` hersteld.
+  in de zon ook wit; dat is met één regel in `kijker.js` hersteld. De plaats van de rozet en van de wachtkamer staat als vast getal in `shaders.js`. Verschuift de gevel, dan
+  moeten die mee: zie de regel bij `dekkers` in `instellingen.toml`.
 - **Groenblauwe muren bij bewolkt weer.** In de wachtkamer derde klasse en naast de vensters van de hal werden witte muren groenblauw. Het licht is opgeslagen als één kleur,
   met het aandeel weerkaatst zonlicht erbij, en de kleur van dat zonlicht is een gemiddelde per onderdeel. Waar bijna al het licht van de zon komt, bleef na aftrek vooral de
   fout in dat gemiddelde over. Hoe meer zon, hoe meer het hemellicht nu de kleur krijgt die het gemiddeld heeft (`splits` in `shaders.js`). Nagerekend met een korte ronde van
