@@ -1567,15 +1567,17 @@ daarheen.
 
 ### Gemeten
 
-**Op het echte adres**, vanaf de Mac mini, met een lege voorraad:
+**Op het echte adres**, vanaf de Mac mini, met een lege voorraad, twee ritten per formaat:
 
 | | Telefoonformaat | Computer |
 |---|---|---|
-| Alles binnen na | 15,6 s | 21,5 s |
-| Opgehaald | 282 MB | 370 MB |
-| Verzoeken, en weigeringen van GitHub | 668, 0 | 887, 0 |
+| Alles binnen na | 16 en 35 s | 17 en 22 s |
+| Opgehaald | 288 MB | 370 MB |
+| Verzoeken, en weigeringen van GitHub | 673, 0 | 887, 0 |
 | Gemiste filmbeelden | 0 van 3.122 | 1 van 575, in de eerste tien seconden |
-| Overgang begint na | 54,7 s | 55,8 s |
+| Overgang begint na | 55 en 56 s | 56 s |
+
+Bij de rit van 35 seconden gaf GitHub 11 MB per seconde, bij de andere 27 tot 37.
 
 **Over een nagebootste verbinding:**
 
@@ -1612,6 +1614,7 @@ geen verschil.
 - **Het model stond te laag achter de foto.** De overgang gaf de kanteling en de verschuiving van de foto niet door aan de motor.
 - **Wachten tot de hele film binnen was** kostte tot 12 seconden. Chrome haalt een video nooit helemaal vooruit binnen. Nu telt wat er klaarligt.
 - **Doorvragen na een weigering.** De nagebootste server moest 510 keer weigeren. Nu houdt de kijker zich even stil: 47 keer.
+- **Blauwe ramen bij grijs weer.** Glas bleef de blauwe lucht spiegelen als het bewolkt was, het duidelijkst in de topgevel. Steen, dak en hout deden dat al goed.
 - **Een klein verschil dat ik eerst over het hoofd zag.** Op een klein beeld leek de foto goed te liggen. Pas op 1600 beeldpunten breed was te zien dat de nok een
   procent te laag zat.
 
