@@ -1006,6 +1006,19 @@ def nisrand(m, soort):
     return m["hoog_rand_m"] if soort == "hoog" else [[n, 0], [n, m["sprong_m"]]]
 
 
+def nisdiepte(m, gaten, vloer):
+    """De maten van een lange wand, met lage nissen die vóór het glas van de gevel blijven.
+
+    Op 959-3210 staan het wandvlak, de stenen plaat met het kozijn, het blad en het glas achter elkaar. De plaat en het kozijn horen hier bij de hal, het
+    blad en het glas bij de gevel. Aan het perron ligt het glas maar 0,10 m achter het wandvlak, tegen 0,26 m op het blad (glas_m in interieur.toml):
+    met de sprong van het blad stonden plaat en kozijn daar achter de ruit. De sprong wordt dan kleiner, en de schuine hoek van de nis gaat mee.
+    Vóór het glas blijft 0,04 m over voor het ijzeren raam van raamwerk()."""
+    vrij = min((-d for _, _, rand, d in gaten if min(z for _, z in rand) < vloer+2), default=1)-.04
+    f = min(1, vrij/m["sprong_m"])
+    schuin, terug, *hoogten = m["nishoek_m"]
+    return {**m, "sprong_m": m["sprong_m"]*f, "nishoek_m": [schuin, terug*f, *hoogten]}
+
+
 def gevelmaten(p, wand):
     """Zware roeden (boven de vloer) en voet van de hoge vensters. Ze volgen de gevel in gebouw.toml, want het is hetzelfde venster."""
     plein, risaliet = p.m["raam_roeden_m"], p.r["raam_roeden_m"]
