@@ -1,6 +1,6 @@
 // De programma's voor de videokaart (WGSL). De kleuring volgt die van de gewone kijker (three.js r188 met de aanpassingen in
 // kijker.js), zodat beide hetzelfde station laten zien.
-import { keer } from './wiskunde.js?v=my4bhzno';
+import { keer } from './wiskunde.js?v=my4bo9id';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
