@@ -1,7 +1,7 @@
 """De uitkragende kap aan het Stationsplein, naar bestek 1034 en GN11218/19.
 
 De houten stijlen staan op natuurstenen zuiltjes (beelden/luifelzuil.py): acht aan de zijvakken, vier aan de voorkant van de
-ingangspartij en twee op de zijmuren ervan."""
+ingangspartij en twee op de zijkanten daarvan."""
 from math import cos, sin, pi, radians
 
 import bmesh
@@ -183,10 +183,10 @@ def luifel(B, D):
     plekken = [(soort, Matrix.Translation((x, v, 0)), v-goot_y, muur_y-goot_y)
                for assen, soort, v, goot_y, muur_y in (("consoles_midden_m", "ingang", ym, voor, y), ("consoles_links_m", "vleugel", yz, zij, y0),
                                                        ("consoles_rechts_m", "vleugel", yz, zij, y0)) for x in l[assen]]
-    # Op de zijmuren van de ingangspartij staat er ook een, midden op de zijarm van de penant (HUA 152772).
-    arm, breed = r["zijarm"], l["uitsteek_zij_midden_m"]
-    uit, v = arm["uitsteek_m"][0]-.11, y+sum(arm["diepte_m"])/2
-    plekken += [("vleugel", Matrix.Translation((x+s*uit, v, 0)) @ Matrix.Rotation(s*pi/2, 4, "Z"), breed-uit, breed) for s, x in ((-1, ml), (1, mr))]
+    # Ook op de zijkant van de twee hoekpenanten van de ingangspartij staat er een, midden op het stuk voor de gevel (HUA 152772, 959-3210).
+    hoek, breed = max(r["penanten"], key=lambda q: q["x"][1]), l["uitsteek_zij_midden_m"]
+    uit, v = hoek["x"][1]-.11, y-hoek["uitsteek_m"][0]/2
+    plekken += [("vleugel", Matrix.Translation((s*uit, v, 0)) @ Matrix.Rotation(s*pi/2, 4, "Z"), breed+abs(x)-uit, breed) for s, x in ((-1, ml), (1, mr))]
     for nr, (soort, M, diepte, schild) in enumerate(plekken, 1):
         console(B, l, M, nr, soort, diepte, (zw-zr)/schild, fijn)
     B.na_objecten.append(_glad)

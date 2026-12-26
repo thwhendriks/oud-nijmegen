@@ -22,7 +22,7 @@ Werkuitsneden (lokaal, niet in git): `vg_midden.jpg`, `gh_luifel_gevelprofiel.jp
 | Foto | Jaar | Wat je ziet | Gebruik |
 |---|---|---|---|
 | GN11218 | 1935 | twee zuiltjes aan het linker zijvak van dichtbij: bladkapiteel met hoekkrullen, geribde bol; houten stijl met een gesneden bloem en een gesneden korbeel | beste bron voor vleugelzuiltje, stijl en korbeel (#251) |
-| HUA 152772 | ca. 1945 | de zuiltjes na de brand, zonder luifel: vier aan het zijvak, een op de zijmuur en twee aan de voorkant van de ingangspartij | aantal, plaats en de twee soorten (#251) |
+| HUA 152772 | ca. 1945 | de zuiltjes na de brand, zonder luifel: vier aan het zijvak, een op de zijkant van de hoekpenant en twee aan de voorkant van de ingangspartij | aantal, plaats en de twee soorten (#251) |
 | HUA 155204 | ca. 1945 | voorkant van de ingangspartij | voet van het ingangszuiltje (#251) |
 | GN11219 | 1935 | klok op de luifel, gezaagde punten, schulpen | gebruikt in ronde 19 |
 | GN8177, F33007 | ca. 1930 | luifel en klok | controle |
@@ -35,10 +35,10 @@ Werkuitsneden (lokaal, niet in git): `vg_midden.jpg`, `gh_luifel_gevelprofiel.jp
 | Aanzet aan de muur | 6,75-6,8 m | 3205 | B |
 | Dakrand (goot) | 4,8-5,05 m | 3205 | B |
 | Uitsprong | 3,8 m | 3209 | B |
-| Stijlen en zuiltjes | assen uit 3205; op de zijmuren van de ingangspartij midden op de penant (959-3210) | 3205 (`gebouw.toml` [luifel]) | B |
-| Aantal zuiltjes | 14: acht aan de zijvakken, vier aan de voorkant van de ingangspartij en twee op de zijmuren ervan | HUA 152772, 155204; F65727 | A |
+| Stijlen en zuiltjes | assen uit 3205; op de zijkant van de hoekpenanten midden op het stuk dat voor de gevel uitsteekt, 0,23 m voor het gevelvlak | 3205 (`gebouw.toml` [luifel]); GH, HUA 152772 | B |
+| Aantal zuiltjes | 14: acht aan de zijvakken, vier aan de voorkant van de ingangspartij en twee op de zijkant van de hoekpenanten | HUA 152772, 155204; GH; F65727 | A |
 | Materiaal | natuursteen: licht als de speklagen, en na de brand blijven ze staan als de luifel weg is | HUA 152772 | A |
-| Zuiltje aan zijvak en zijmuur | 1,00 m lang, schacht 0,14 m dik, bol 0,23 m (gebouwde maat) | GN11218, HUA 152772 | A |
+| Zuiltje aan zijvak en zijkant | 1,00 m lang, schacht 0,14 m dik, bol 0,23 m (gebouwde maat) | GN11218, HUA 152772 | A |
 | Zuiltje aan de ingang | 1,10 m lang, met een vaasvorm en een kussen onder de schacht | HUA 155204, 152772 | B |
 | Houten stijl | 0,15 m breed, 0,17 m voor de penant; bloem met acht blaadjes vlak boven het zuiltje | GN11218; GH 0,167 m | A |
 | Korbeel | S-vorm met een grote en een kleine voluut op de zijkant, gesneden voorkant | GH; GN11218 | A vorm, B het blad op de voorkant |
@@ -51,8 +51,10 @@ Werkuitsneden (lokaal, niet in git): `vg_midden.jpg`, `gh_luifel_gevelprofiel.jp
   onder de speklaag van 4,02. Op GN11218 hangt de bol ter hoogte van die speklaag: het zuiltje is zestien steenlagen lang, 1,04 m in
   tekenmaat en 1,00 m gebouwd. De ingangszuiltjes zijn ongeveer 0,1 m langer (#251).
 - **GH tekent draaiende ribben op de bol**; op de foto's lopen ze recht omlaag.
-- Boven het zuiltje op de zijmuur zijn op HUA 152772 de resten van de stijl in het metselwerk te zien. Daar stond dus ook een
-  stijl met een schoor, die het zijschild van de luifel droeg.
+- **Het zuiltje opzij van de ingang staat op de voorste penant, niet op de zijarm.** Doorsnede GH tekent het daar. Een camera op HUA 152772,
+  gepast op de andere zuiltjes (4 tot 15 beeldpunten fout), legt het 0,22 m voor het gevelvlak: midden op de zijkant van de penant. Erboven
+  zitten op die foto de resten van de stijl in het metselwerk. Daar stond dus ook een stijl met een schoor, die het zijschild van de luifel
+  droeg. De foto en GH tonen de linkerkant; rechts is gespiegeld.
 
 ## Het model nu
 
@@ -73,6 +75,6 @@ Werkuitsneden (lokaal, niet in git): `vg_midden.jpg`, `gh_luifel_gevelprofiel.jp
 ## Open vragen
 
 - Kleur van hout en schulprand: zie 0.3.
-- Onder het zuiltje op de zijmuur zit op HUA 152772 een lichte plek van ca. 0,25 m, met de schaduw van de bol erop. Een steen, of
+- Onder het zuiltje op de hoekpenant zit op HUA 152772 een lichte plek van ca. 0,25 m, met de schaduw van de bol erop. Een steen, of
   een reparatie? Niet gemodelleerd.
 - Het blad op de voorkant van het korbeel: op GN11218 is een hangende vorm met een rand eromheen te zien, de rest valt buiten beeld. C.

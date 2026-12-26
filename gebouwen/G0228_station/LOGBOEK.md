@@ -4364,8 +4364,8 @@ gelijk is. Een foto is alleen voorbeeld; er zit geen beeld in het model. Een her
 
 **Zuiltjes onder de luifel (#251).** Het houten zuiltje met schijven is vervangen door een natuurstenen zuiltje met bladkapiteel, hoekkrullen en een geribde bol.
 
-- **Veertien in plaats van twaalf, in twee soorten.** HUA 152772 toont er ook een op elke zijmuur van de ingangspartij, met daarboven de resten van een stijl in
-  het metselwerk. De vier aan de voorkant van de ingang hebben onder de schacht een vaasvorm en een kussen (HUA 155204).
+- **Veertien in plaats van twaalf, in twee soorten.** HUA 152772 toont er ook een op de zijkant van de hoekpenant van de ingangspartij, met daarboven de resten van
+  een stijl in het metselwerk. Doorsnede GH tekent het daar ook. De vier aan de voorkant van de ingang hebben onder de schacht een vaasvorm en een kussen (HUA 155204).
 - **Afwijking van de tekening: korter.** 959-3205 en 959-3209 tekenen 1,30 en 1,27 m, met de bol onder de speklaag. Op GN11218 loopt het zuiltje over precies
   zestien steenlagen en hangt de bol ter hoogte van de speklaag: 1,04 m in tekenmaat, 1,00 m gebouwd. De ingangszuiltjes zijn 0,1 m langer.
 - **Houten stijl smaller.** Het model had 0,22 m; GN11218 geeft 0,15 m breed en 0,17 m diep, en doorsnede GH dezelfde diepte.

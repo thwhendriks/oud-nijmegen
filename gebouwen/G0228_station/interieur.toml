@@ -519,7 +519,7 @@ zijpijler_m = 0.205
 schuin_m = 0.058
 terug_m = [0.137, 0.105]
 naast_m = 0.15
-# bundels aan de kopwanden: onderkant en bovenkant kapiteel, bovenkant zijpijlers; bovenkant van het onderste blok (middelste, zij)
+# bundels aan de kopwanden: bovenkant kapiteel en bovenkant zijpijlers; bovenkant van het onderste blok (middelste, zij)
 kopbundel_m = [7.885, 10.95]
 kopblok_m = [8.19, 8.03]
 # voorkant van de middelste pijler tot de muraalrib. De bundel staat op een vrij zuiltje en komt daar verder naar voren dan bij de zuilen
