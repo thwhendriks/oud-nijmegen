@@ -81,6 +81,10 @@
   .klein { font-size: .86rem; color: var(--grijs); }
   .legenda { display: none; list-style: none; margin: 0; padding: 9px 12px; background: rgba(214, 213, 208, .96); border: 1px solid var(--lijn); font-size: .84rem; }
   .legenda[data-open] { display: block; } .legenda li { display: flex; gap: 8px; align-items: baseline; } .vlak { flex: none; width: 11px; height: 11px; transform: translateY(1px); }
+  .toetsen { display: none; margin: 0; padding: 12px; background: rgba(214, 213, 208, .96); border: 1px solid var(--lijn); font-size: .84rem; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: center; }
+  .toetsen[data-open] { display: grid; } .toetsen dt { display: flex; gap: 4px; color: var(--inkt); } .toetsen dd { text-align: left; }
+  kbd { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border: 1px solid var(--inkt); background: var(--blad-licht); font: inherit; font-size: .76rem; }
+  #toetsknop { display: none; } @media (hover: hover) and (pointer: fine) { #toetsknop { display: block; } }
   .doel { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 2px solid rgba(255, 255, 255, .95); border-radius: 50%; box-shadow: 0 0 0 1px rgba(44, 51, 56, .6); pointer-events: none; opacity: 0; transition: opacity 240ms ease; }
   .doel[data-aan] { opacity: .9; transition-duration: 0ms; }
   .wenk { position: absolute; left: 50%; top: calc(var(--t) + 54px); transform: translateX(-50%); margin: 0; color: #fff; font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; transition: opacity 400ms ease; }
@@ -92,7 +96,7 @@
 <body>
 <main class="toneel" id="toneel">
   <!-- film: begin -->
-  <canvas id="beeld" tabindex="0" aria-label="Driedimensionaal beeld van het station. Pijltjes of WASD om te lopen."></canvas>
+  <canvas id="beeld" tabindex="0" aria-label="Driedimensionaal beeld van het station. Pijltjes of WASD om te lopen, Shift om te rennen, spatie om te springen, H voor alle toetsen."></canvas>
   <div class="laden" role="status"><span id="ladentekst">Laden</span><span class="balk"><i id="ladenbalk"></i></span><span class="anders webgpu">Deze proef heeft WebGPU nodig: Safari op iOS 26 of nieuwer, of een recente Chrome of Edge. <a href="../proef/?gewoon">De gewone kijker</a> werkt overal.</span><span class="anders later">Laad de pagina opnieuw. Lukt het dan nog niet, bekijk dan <a href="../proef/?gewoon">de gewone kijker</a>.</span></div>
   <div class="doel" id="doel" aria-hidden="true"></div>
   <p class="wenk" id="wenk">Sleep om te kijken, tik om te lopen</p>
@@ -100,7 +104,17 @@
   <button class="rond groot" id="filminfo" type="button" aria-label="Over de film en de foto's"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7M12 6.6v.01"/></svg></button>
   <div class="onder paneel">
     <ul class="legenda" id="legenda"><li><span class="vlak" style="background:var(--a)"></span>Tekening of meerdere foto's</li><li><span class="vlak" style="background:var(--b)"></span>Deels afgeleid</li><li><span class="vlak" style="background:var(--c)"></span>Aanname</li><li><span class="vlak" style="background:var(--o)"></span>Omgeving, schematisch</li></ul>
-    <div class="knoppen"><button class="knop" id="betr" type="button" aria-pressed="false">Betrouwbaarheid</button><label class="weer">Bewolkt<input id="weer" type="range" min="0" max="100" value="0" aria-label="Weer, van zonnig naar bewolkt"></label></div>
+    <dl class="toetsen" id="toetsen">
+      <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>lopen (of ↑ en ↓)</dd>
+      <dt><kbd>Shift</kbd></dt><dd>vasthouden: rennen</dd>
+      <dt><kbd>Spatie</kbd></dt><dd>springen, en optrekken aan een rand</dd>
+      <dt><kbd>C</kbd></dt><dd>vasthouden: bukken</dd>
+      <dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>draaien (of ← en →)</dd>
+      <dt><kbd>R</kbd><kbd>F</kbd></dt><dd>omhoog en omlaag kijken</dd>
+      <dt><kbd>1</kbd>–<kbd>0</kbd></dt><dd>naar de plekken bovenaan</dd>
+      <dt><kbd>H</kbd></dt><dd>deze uitleg</dd>
+    </dl>
+    <div class="knoppen"><button class="knop" id="toetsknop" type="button" aria-pressed="false" aria-controls="toetsen">Toetsen</button><button class="knop" id="betr" type="button" aria-pressed="false">Betrouwbaarheid</button><label class="weer">Bewolkt<input id="weer" type="range" min="0" max="100" value="0" aria-label="Weer, van zonnig naar bewolkt"></label></div>
     <details id="meer"><summary><span id="m-kort">meten…</span></summary>
       <div class="meer">
         <dl><dt>Beelden</dt><dd id="m-fps"></dd><dt>Videokaart per beeld</dt><dd id="m-gpu"></dd><dt>Beeldpunten</dt><dd id="m-maat"></dd><dt>Driehoeken</dt><dd id="m-drie"></dd><dt>Model binnen</dt><dd id="m-delen"></dd><dt>Geheugen</dt><dd id="m-geheugen"></dd><dt>Opgehaald</dt><dd id="m-mb"></dd><dt>Laden</dt><dd id="m-tijd"></dd><dt>Apparaat</dt><dd id="m-kaart"></dd></dl>
