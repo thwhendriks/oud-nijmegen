@@ -14,7 +14,9 @@ import { leesZone } from './vorm_lezen.mjs';
 
 const DIEP = -1, BODEM = -4.6;             // m: terrein dat lager ligt hoort bij de helling naast het station; onder de tunnel ligt alleen nog de bodem van de bouwkuil
 const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
-const STEEN = /steen|tegel|wand|kalk|voet|perron/, GROOT = 0.02;      // m2: van wat licht per hoekpunt heeft tellen de grotere stukken mee, en alleen steen houdt je tegen
+// Van wat licht per hoekpunt heeft tellen de grotere stukken mee (GROOT, m2). Alleen steen houdt je tegen en draagt je, en overpad: de planken over
+// het spoor en de plateaus van de bagageliften. Andere vlakken van hout niet, anders klim je op banken en balies.
+const STEEN = /steen|tegel|wand|kalk|voet|perron|overpad/, GROOT = 0.02;
 
 const GROF = 0.03;           // m: zoveel mag een ding hier afwijken van zijn fijnste vorm
 
