@@ -60,9 +60,9 @@
   .knop, .weer { min-height: 44px; padding: 0 14px; border: 1px solid var(--inkt); background: rgba(214, 213, 208, .94); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; }
   .knop[aria-pressed="true"] { background: var(--inkt); color: var(--blad); }
   .weer { display: flex; align-items: center; gap: 10px; }
-  .weer input { appearance: none; -webkit-appearance: none; width: 92px; height: 42px; margin: 0; background: linear-gradient(var(--inkt), var(--inkt)) center / 100% 1px no-repeat; touch-action: none; }
-  .weer input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
-  .weer input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
+  input[type="range"] { appearance: none; -webkit-appearance: none; width: 92px; height: 42px; margin: 0; background: linear-gradient(var(--inkt), var(--inkt)) center / 100% 1px no-repeat; touch-action: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
+  input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--inkt); background: var(--blad-licht); }
   details { background: rgba(214, 213, 208, .95); border: 1px solid var(--lijn); font-size: .86rem; }
   summary { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 40px; padding: 0 12px; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
@@ -73,7 +73,8 @@
   .keuzes { display: grid; gap: 6px; border-top: 1px solid var(--lijn); padding-top: 10px; }
   .keuzes label { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 34px; }
   .keuzes select { border: 1px solid var(--lijn); border-radius: 0; background: var(--blad-licht); padding: 5px 8px; font-size: 16px; }
-  .keuzes input { width: 20px; height: 20px; accent-color: var(--inkt); }
+  .keuzes input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--inkt); }
+  .schuif { display: flex; align-items: center; gap: 12px; } .schuif input { width: 150px; } .schuif output { width: 1.6em; text-align: right; }
   .rit { display: flex; align-items: center; gap: 12px; } .rit .knop { flex: none; } .rit .knop:disabled { opacity: .5; }
   .bron { margin: 10px 0 0; font-size: .8rem; color: var(--grijs); } .bron a, .film-blad a { color: inherit; }
   .maat { position: relative; margin: 0 0 12px; padding-bottom: 7px; font-size: 1.3rem; line-height: 1.2; font-weight: 300; } .maat::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--lijn); }
@@ -105,6 +106,7 @@
         <dl><dt>Beelden</dt><dd id="m-fps"></dd><dt>Videokaart per beeld</dt><dd id="m-gpu"></dd><dt>Beeldpunten</dt><dd id="m-maat"></dd><dt>Driehoeken</dt><dd id="m-drie"></dd><dt>Model binnen</dt><dd id="m-delen"></dd><dt>Geheugen</dt><dd id="m-geheugen"></dd><dt>Opgehaald</dt><dd id="m-mb"></dd><dt>Laden</dt><dd id="m-tijd"></dd><dt>Apparaat</dt><dd id="m-kaart"></dd></dl>
         <div class="keuzes">
           <div class="rit"><button class="knop" id="rondje" type="button">Rondje meten</button><span id="m-rondje">Vliegt in een halve minuut langs plein, hal en perron.</span></div>
+          <label>Motion blur (als je beweegt)<span class="schuif"><input id="blur" type="range" min="0" max="10" step="1" aria-label="Motion blur, van 0 (uit) tot 10"><output id="blur-stand" for="blur"></output></span></label>
           <label>Scherpte<select id="scherpte"><option value="0">regelt zichzelf</option><option value="0.5">50%</option><option value="0.67">67%</option><option value="0.8">80%</option><option value="1">100%</option></select></label>
           <label>Detail van het model<select id="fijnheid"><option value="0">zo fijn als je kunt zien</option><option value="0.4">nog fijner</option><option value="2">grover</option><option value="5">veel grover</option></select></label>
           <label>Geheugen (laadt opnieuw)<select id="geheugen"><option value="ruim">ruim: het volledige model</option><option value="zuinig">zuinig</option></select></label>
