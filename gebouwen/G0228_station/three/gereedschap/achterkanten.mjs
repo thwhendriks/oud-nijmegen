@@ -15,21 +15,17 @@ const HIER = dirname(fileURLToPath(import.meta.url)), THREE_MAP = join(HIER, '..
 const UIT = resolve(process.env.THREE_UIT || join(THREE_MAP, 'uit')), LICHT = resolve(process.env.THREE_LICHT || join(THREE_MAP, 'licht'));
 const lees = (pad) => JSON.parse(readFileSync(pad, 'utf8'));
 
-// Waar je doorheen loopt; de rest houdt je tegen (zelfde lijst als in delen_beeld.mjs).
-const { DOORLOOP } = await import('./delen_beeld.mjs');
-
 /** De ogen: te voet overal waar je vanaf de vaste standpunten kunt komen, en onderweg op de vluchten tussen die standpunten. */
 async function ogen() {
-  const { Vloer, standpunten, OOG } = await import('../web/volledig/lopen.js');
+  const { Vloer, standpunten, OOG } = await import('../web/volledig/lopen.js'), { loopsoort } = await import('./delen_beeld.mjs');
   const manifest = lees(join(UIT, 'scene.json')), vorm = lees(join(LICHT, 'vorm.json')), bin = readFileSync(join(LICHT, 'vorm.bin')), S = 128, vloer = [], muur = [];
   for (const g of vorm.groepen) {
-    if (g.soort !== 'lm') continue;
-    const deel = (T, van, n) => new T(bin.buffer.slice(bin.byteOffset + van, bin.byteOffset + van + n * 4)), pos = deel(Float32Array, g.pos, g.nv * 3), idx = deel(Uint32Array, g.idx, g.ni), vast = !DOORLOOP.has(g.mat);
+    if (!['lm', 'vc'].includes(g.soort)) continue;
+    const deel = (T, van, n) => new T(bin.buffer.slice(bin.byteOffset + van, bin.byteOffset + van + n * 4)), pos = deel(Float32Array, g.pos, g.nv * 3), idx = deel(Uint32Array, g.idx, g.ni);
     for (let i = 0; i < idx.length; i += 3) {
       const [a, b, c] = [0, 1, 2].map((k) => pos.subarray(idx[i + k] * 3, idx[i + k] * 3 + 3)), u = [0, 1, 2].map((k) => b[k] - a[k]), v = [0, 1, 2].map((k) => c[k] - a[k]);
-      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n), hoek = n[1] / l, uit = [...a, ...b, ...c].map((x) => Math.max(-32768, Math.min(32767, Math.round(x * S))));
-      if (l < 1e-6) continue;
-      if (hoek >= 0.75) vloer.push(...uit); else if (vast && hoek > -0.75 && Math.min(a[1], b[1], c[1]) < 3 && Math.max(a[1], b[1], c[1]) > -1) muur.push(...uit);
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n), s = l > 1e-6 && loopsoort(g.mat, g.soort === 'lm', [a[1], b[1], c[1]], n[1] / l, l / 2);
+      if (s === 'vloer' || s === 'muur') (s === 'vloer' ? vloer : muur).push(...[...a, ...b, ...c].map((x) => Math.max(-32768, Math.min(32767, Math.round(x * S)))));
     }
   }
   const buf = new ArrayBuffer(12 + (vloer.length + muur.length) * 2);

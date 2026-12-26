@@ -2,14 +2,16 @@
 import { eenheid, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js';
 
 export const OOG = 1.62;
+const RUIM = 0.35, KRAP = 0.2;             // m: zo ver blijf je overal vandaan als je stilstaat, en van een muur onder het lopen. Dichterbij snijdt het beeld door de muur of deur heen
 const DOEL_FPS = 60, sleutel = (x, z) => x * 100003 + z;
 
-/** Waar je kunt staan en waar je tegenaan loopt. d: botsen.bin (vlakken die omhoog kijken, daarna muren, in 1/S m). */
+/** Waar je kunt staan en waar je tegenaan loopt. d: botsen.bin (vlakken die omhoog kijken, daarna muren, daarna waar je wel doorheen loopt maar
+ *  niet in blijft staan, zoals deuren en ruiten; in 1/S m). */
 export class Vloer {
   constructor(buf, manifest) {
     const [nV, nM, S] = new Uint32Array(buf, 0, 3), d = Float32Array.from(new Int16Array(buf, 12), (x) => x / S);
-    this.vloer = d.subarray(0, nV * 9); this.muur = d.subarray(nV * 9, (nV + nM) * 9);
-    this.cel = 2; this.vakV = new Map(); this.vakM = new Map(); this.h = manifest.hal_three;
+    this.vloer = d.subarray(0, nV * 9); this.muur = d.subarray(nV * 9, (nV + nM) * 9); this.los = d.subarray((nV + nM) * 9);
+    this.cel = 2; this.vakV = new Map(); this.vakM = new Map(); this.vakR = new Map(); this.h = manifest.hal_three;
     const leg = (bron, vakken, hoogstens) => {
       for (let i = 0; i < bron.length / 9; i++) {
         const o = i * 9, deel = (v) => Math.floor(v / this.cel), g = (f, k) => deel(f(bron[o + k], bron[o + 3 + k], bron[o + 6 + k]));
@@ -18,7 +20,7 @@ export class Vloer {
         for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) { const s = sleutel(x, z); (vakken.get(s) || vakken.set(s, []).get(s)).push(i); }
       }
     };
-    leg(this.vloer, this.vakV, 40000); leg(this.muur, this.vakM, 1e9);
+    leg(this.vloer, this.vakV, 40000); leg(this.muur, this.vakM, 1e9); leg(this.los, this.vakR, 1e9);
   }
   hoogte(x, z, tot) {
     const lijst = this.vakV.get(sleutel(Math.floor(x / this.cel), Math.floor(z / this.cel))), t = this.vloer;
@@ -58,7 +60,48 @@ export class Vloer {
     }
     return beste;
   }
+  /** Wat er op lijfhoogte het dichtst bij een oog staat, gemeten in het platte vlak: [afstand, x, z, richting van het vlak]. Verder dan ver telt niet. */
+  dichtst([x, y, z], ver, alles) {
+    const laag = y - OOG + 0.5, hoog = y + 0.2, deel = (v) => Math.floor(v / this.cel);
+    let beste = [ver, x, z, 0, 0];
+    for (const [d, vakken] of alles ? [[this.muur, this.vakM], [this.los, this.vakR]] : [[this.muur, this.vakM]]) {
+      for (let vx = deel(x - ver); vx <= deel(x + ver); vx++) for (let vz = deel(z - ver); vz <= deel(z + ver); vz++) for (const i of vakken.get(sleutel(vx, vz)) || []) {
+        const q = i * 9, naast = (k, v) => Math.min(d[q + k], d[q + k + 3], d[q + k + 6]) > v + ver || Math.max(d[q + k], d[q + k + 3], d[q + k + 6]) < v - ver;
+        if (naast(0, x) || naast(2, z)) continue;
+        const v = knip(knip([0, 3, 6].map((k) => [d[q + k], d[q + k + 1], d[q + k + 2]]), laag, 1), hoog, -1);
+        v.forEach(([ax, , az], k) => {
+          const [bx, , bz] = v[(k + 1) % v.length], ex = bx - ax, ez = bz - az, t = klem(((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1), 0, 1), a = Math.hypot(x - ax - ex * t, z - az - ez * t);
+          if (a < beste[0]) beste = [a, ax + ex * t, az + ez * t, (d[q + 4] - d[q + 1]) * (d[q + 8] - d[q + 2]) - (d[q + 5] - d[q + 2]) * (d[q + 7] - d[q + 1]), (d[q + 3] - d[q]) * (d[q + 7] - d[q + 1]) - (d[q + 4] - d[q + 1]) * (d[q + 6] - d[q])];
+        });
+      }
+    }
+    return beste;
+  }
+  /** Schuift een oog weg van wat er te dichtbij staat, naar de kant van het punt `van`. Geeft null waar geen ruimte of geen vloer is. */
+  vrij(oog, van, ruim = RUIM, alles = true) {
+    let p = oog;
+    for (let keer = 0; ; keer++) {
+      let [a, x, z, nx, nz] = this.dichtst(p, ruim, alles);
+      if (a > ruim - 0.005 || (keer > 11 && a > KRAP - 0.05)) break;
+      if (keer > 11) return null;
+      let r = [p[0] - x, p[2] - z];
+      if (a < 0.06) { r = Math.hypot(nx, nz) > 1e-9 ? [nx, nz] : [van[0] - x, van[2] - z]; if (r[0] * (van[0] - x) + r[1] * (van[2] - z) < 0) r = [-r[0], -r[1]]; }      // erin of ertegenaan
+      const l = Math.hypot(...r) || 1;
+      p = [x + (r[0] / l) * ruim, p[1], z + (r[1] / l) * ruim];
+    }
+    if (p === oog) return oog;
+    const h = this.hoogte(p[0], p[2], p[1] - 0.6);
+    return Math.abs(h + OOG - p[1]) < 0.6 ? [p[0], h + OOG, p[2]] : null;
+  }
   isBinnen([x, y, z]) { const h = this.h; return x > h.min[0] && x < h.max[0] && y > h.min[1] && y < h.max[1] && z > Math.min(h.min[2], h.max[2]) && z < Math.max(h.min[2], h.max[2]); }
+}
+
+/** Het deel van een veelhoek boven (kant 1) of onder (kant -1) een hoogte. */
+function knip(punten, hoogte, kant) {
+  return punten.flatMap((a, i) => {
+    const b = punten[(i + 1) % punten.length], p = (a[1] - hoogte) * kant, q = (b[1] - hoogte) * kant;
+    return [...(p >= 0 ? [a] : []), ...(p * q < 0 ? [tussen(a, b, p / (p - q))] : [])];
+  });
 }
 
 export const b2t = (v) => [v[0], v[2], -v[1]];          // Blender (z omhoog) naar de browser (y omhoog)
@@ -104,6 +147,8 @@ export class Loper {
   }
   stap(dt) {
     let beweegt = false;
+    const T = this.toetsen;
+    if (T.size && this.vlucht?.lopen) this.vlucht = null;
     const v = this.vlucht;
     if (v) {
       v.t = Math.min(1, v.t + dt / v.duur);
@@ -117,7 +162,6 @@ export class Loper {
       if (v.t >= 1) { this.vlucht = null; this.bijTik?.(null); }
       beweegt = true;
     }
-    const T = this.toetsen;
     if (T.size) {
       const heeft = (...k) => (k.some((x) => T.has(x)) ? 1 : 0), voor = heeft('ArrowUp', 'w') - heeft('ArrowDown', 's'), opzij = heeft('d') - heeft('a');
       this.yaw += (heeft('ArrowLeft', 'q') - heeft('ArrowRight', 'e')) * dt * 1.4;
@@ -126,10 +170,18 @@ export class Loper {
         const knie = [this.pos[0], this.pos[1] - OOG + 0.55, this.pos[2]];
         if (this.vloer.muurAfstand(knie, r, dt * 3.2 + 0.35) === Infinity) {
           const h = this.vloer.hoogte(naar[0], naar[2], this.pos[1] - 0.6);
-          if (h > -1e8) { naar[1] = meng(this.pos[1], h + OOG, 1 - 0.7 ** (dt * DOEL_FPS)); this.pos = naar; }
+          if (h > -1e8) {
+            const vrij = this.vloer.vrij([naar[0], h + OOG, naar[2]], this.pos, KRAP, false);        // langs een muur schuif je mee
+            if (vrij) { this.pos = [vrij[0], meng(this.pos[1], vrij[1], 1 - 0.7 ** (dt * DOEL_FPS)), vrij[2]]; this.liep = r; }
+          }
         }
       }
       this.bijZelf?.(); beweegt = true;
+    } else if (this.liep) {
+      // losgelaten in een deur, of vlak naast een muur of zuil: een stap opzij
+      const h = this.vloer.hoogte(this.pos[0], this.pos[2], this.pos[1] - 0.6), hier = [this.pos[0], h + OOG, this.pos[2]], vrij = h > -1e8 && this.vloer.vrij(hier, plus(this.pos, this.liep, -1));
+      this.liep = null;
+      if (vrij && vrij !== hier) { this.vlieg([vrij]); beweegt = true; }
     }
     const q = this.vaart;
     if (!this.sleep && (Math.abs(q.yaw) > 1e-4 || Math.abs(q.pitch) > 1e-4)) {
@@ -194,11 +246,15 @@ export class Loper {
       h = this.vloer.hoogte(doel[0], doel[2], Math.max(p[1] + 0.2, this.pos[1]));
       if (h < -1e8) return;
     }
-    let oog = [doel[0], h + OOG, doel[2]];
-    const heen = [oog[0] - this.pos[0], 0, oog[2] - this.pos[2]], ver = Math.min(60, lengte(heen)), richting = eenheid(heen);
+    const heen = [doel[0] - this.pos[0], 0, doel[2] - this.pos[2]], ver = Math.min(60, lengte(heen)), richting = eenheid(heen);
     const muur = this.vloer.muurAfstand([this.pos[0], this.pos[1] - OOG + 0.55, this.pos[2]], richting, ver), tot = muur < Infinity ? muur - 0.6 : ver;
-    if (tot < 0.3) return;
-    if (tot < lengte(heen)) { const q = plus(this.pos, richting, tot); oog = [q[0], oog[1], q[2]]; }
+    // niet in een deur en niet vlak voor een muur of zuil: daar kijk je erdoorheen. Is er geen ruimte, dan een eind eerder op de lijn
+    let oog = null;
+    for (let t = tot; t >= 0.3 && !oog; t -= 0.3) {
+      const q = plus(this.pos, richting, t), g = this.vloer.hoogte(q[0], q[2], t === ver ? h + 0.01 : Math.max(h, Math.min(this.pos[1] - OOG, h + 3)) + 0.25);
+      if (g > -1e8) oog = this.vloer.vrij([q[0], g + OOG, q[2]], this.pos);
+    }
+    if (!oog || lengte(min(oog, this.pos)) < 0.05) return;
     this.bijTik?.([oog[0], oog[1] - OOG, oog[2]]);
     this.vlieg([oog]); this.bijZelf?.();
   }

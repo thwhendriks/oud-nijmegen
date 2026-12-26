@@ -12,8 +12,23 @@ import { lucht, rondom } from './hdr.mjs';
 import { doorzichtig, Muren } from './openingen.mjs';
 import { leesZone } from './vorm_lezen.mjs';
 
-const DIEP = -1;             // m: terrein dat lager ligt hoort bij de helling naast het station
-export const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
+const DIEP = -1, BODEM = -4.6;             // m: terrein dat lager ligt hoort bij de helling naast het station; onder de tunnel ligt alleen nog de bodem van de bouwkuil
+const DOORLOOP = new Set(['deur', 'glas', 'glas_lood', 'matglas', 'portaalglas', 'ruit', 'uurglas', 'doek', 'kozijn', 'lijst', 'eiken']);
+const STEEN = /steen|tegel|wand|kalk|voet|perron/, GROOT = 0.02;      // m2: van wat licht per hoekpunt heeft tellen de grotere stukken mee, en alleen steen houdt je tegen
+
+const GROF = 0.03;           // m: zoveel mag een ding hier afwijken van zijn fijnste vorm
+
+/** Wat is een driehoek voor een bezoeker? vloer, muur, los (een deur, ruit of zuil: je loopt erdoorheen, maar blijft er niet in staan), helling
+ *  (het terrein naast het station, daar kom je niet) of niets. kaart: heeft het een lichtkaart; y: de drie hoogtes; hoek: hoe ver hij omhoog kijkt. */
+export function loopsoort(mat, kaart, y, hoek, m2) {
+  const laag = Math.min(...y), hoog = Math.max(...y);
+  if (kaart && mat === 'terrein' && hoek > 0 && laag < DIEP) return 'helling';
+  if (hoog < BODEM || (!kaart && m2 < GROOT)) return null;
+  if (hoek >= 0.75) return kaart || STEEN.test(mat) ? 'vloer' : null;
+  if (hoek <= -0.75 || laag > 3) return null;
+  if (kaart ? !DOORLOOP.has(mat) : STEEN.test(mat)) return 'muur';
+  return m2 >= GROOT && (hoog > 0.5 || laag < DIEP) ? 'los' : null;           // op lijfhoogte
+}
 
 export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) {
   const manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), licht = JSON.parse(readFileSync(join(UIT, 'licht', 'licht.json'), 'utf8')), vorm = JSON.parse(readFileSync(join(DELEN, 'vorm.json'), 'utf8'));
@@ -79,36 +94,35 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
     for (let i = 0; i * stuk < b.length; i++) { const d = b.subarray(i * stuk, (i + 1) * stuk), n = `planten_${soort}_${i}.bin`; writeFileSync(join(DELEN, n), d); planten[soort].push([n, d.length]); }
   }
 
-  // de vlakken met een lichtkaart: vloeren om op te staan en muren om tegen te stoten, in stappen van 1/128 m
-  const vloer = [], muur = [], kuil = [], S = 128, dicht = {}, grond = [];
+  // waar je op staat, waar je tegenaan loopt en waar je niet in blijft staan, in stappen van 1/128 m
+  const soort = { vloer: [], muur: [], los: [] }, { vloer, muur, los } = soort, kuil = [], S = 128, dicht = {}, grond = [];
   for (const g of vorm.groepen) {
-    const info = manifest.groepen[g.naam];
-    if (info.soort !== 'lm') continue;
-    const t = JSON.parse(readFileSync(join(DELEN, 'tussen', `${g.naam}.json`), 'utf8')), d = readFileSync(join(DELEN, 'tussen', `${g.naam}.bin`)), vast = !DOORLOOP.has(info.mat), lm = t.woorden - 1;
+    const info = manifest.groepen[g.naam], kaart = info.soort === 'lm';
+    const t = JSON.parse(readFileSync(join(DELEN, 'tussen', `${g.naam}.json`), 'utf8')), d = readFileSync(join(DELEN, 'tussen', `${g.naam}.bin`)), lm = t.woorden - 1;
     const gras = ['gras', 'noord_gras'].includes(info.mat) ? { naam: g.naam, d: [] } : null;
     if (gras) grond.push(gras);
     let som = 0, somUv = 0;
-    for (const [p, , h, nd, , , ox, oy, oz] of t.blokjes) {
+    const fout = (i) => (i < 0 ? Infinity : t.groepen[i][4]);
+    for (const [p, , h, nd, zelf, ouder, ox, oy, oz, , , , by, , br] of t.blokjes) {
+      if (fout(zelf) > GROF || fout(ouder) <= GROF || (!kaart && (by - br > 3 || by + br < BODEM))) continue;       // een ander niveau, of te hoog of te laag
       const punt = (i) => { const o = p + d[t.bytesP + h + i] * t.woorden * 4; return [ox + d.readUInt16LE(o) * t.stap[0], oy + d.readUInt16LE(o + 2) * t.stap[1], oz + d.readUInt16LE(o + 4) * t.stap[2]]; };
       for (let i = 0; i < nd * 3; i += 3) {
         const a = punt(i), b = punt(i + 1), c = punt(i + 2);
         const u = b.map((x, k) => x - a[k]), v = c.map((x, k) => x - a[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n);
+        const s = l > 1e-6 && loopsoort(info.mat, kaart, [a[1], b[1], c[1]], n[1] / l, l / 2);
+        if (s === 'helling') kuil.push([a, b, c]); else if (s) soort[s].push(...[...a, ...b, ...c].map((x) => Math.round(x * S)));
+        if (!kaart) continue;
         const w = [0, 1, 2].map((k) => { const x = d.readUInt32LE(p + (d[t.bytesP + h + i + k] * t.woorden + lm) * 4); return [(x & 32767) / 32767, ((x >>> 15) & 32767) / 32767]; });
         gras?.d.push([a, b, c].flatMap((x, k) => [x[0], x[2], ...w[k], x[1]]));
         som += l; somUv += Math.abs((w[1][0] - w[0][0]) * (w[2][1] - w[0][1]) - (w[2][0] - w[0][0]) * (w[1][1] - w[0][1]));
-        if (l < 1e-6) continue;
-        const y = [a[1], b[1], c[1]], hoek = n[1] / l, uit = [...a, ...b, ...c].map((x) => Math.round(x * S));
-        if (info.mat === 'terrein' && hoek > 0 && Math.min(...y) < DIEP) kuil.push([a, b, c]);
-        else if (hoek >= 0.75) vloer.push(...uit);
-        else if (vast && hoek > -0.75 && Math.min(...y) < 3 && Math.max(...y) > -1) muur.push(...uit);
       }
     }
-    dicht[g.naam] = Math.round(Math.sqrt(somUv / Math.max(som, 1e-9)) * 1e5) / 1e5;       // deel van de lichtkaart per meter
+    if (kaart) dicht[g.naam] = Math.round(Math.sqrt(somUv / Math.max(som, 1e-9)) * 1e5) / 1e5;       // deel van de lichtkaart per meter
   }
   muur.push(...randVan(kuil).map((x) => Math.round(x * S)));
-  const bots = Buffer.concat([Buffer.from(new Uint32Array([vloer.length / 9, muur.length / 9, S]).buffer), Buffer.from(new Int16Array([...vloer, ...muur].map((x) => Math.max(-32768, Math.min(32767, x)))).buffer)]);
+  const bots = Buffer.concat([Buffer.from(new Uint32Array([vloer.length / 9, muur.length / 9, S]).buffer), Buffer.from(new Int16Array([...vloer, ...muur, ...los].map((x) => Math.max(-32768, Math.min(32767, x)))).buffer)]);
   writeFileSync(join(DELEN, 'botsen.bin'), deflateRawSync(bots, { level: 9 }));
-  console.log(`botsen: ${vloer.length / 9} vlakken om op te staan, ${muur.length / 9} van muren; ${kuil.length} van de helling, daar loop je niet`);
+  console.log(`botsen: ${vloer.length / 9} vlakken om op te staan, ${muur.length / 9} van muren, ${los.length / 9} van deuren, ruiten en losse dingen; ${kuil.length} van de helling, daar loop je niet`);
 
   // waar de muren van de hal open zijn, en op welke diepte de deuren aan het plein staan: aan die kant ervan is het buiten
   const hal = new Muren(manifest.detail?.muren, manifest.detail?.vloer), deuren = [new Map(), new Map()];
