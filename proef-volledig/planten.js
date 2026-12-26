@@ -5,9 +5,9 @@
 // vlieger van twee driehoeken (vier punten), van dichtbij krijgt het de omtrek en de textuur van de soort.
 //
 // Modellen: vinish.dev, CC BY 4.0.
-import { zichtbaar } from './model.js?v=my48wonk';
-import { BEELD, KLASSEKLEUR, SCHADUW, zonSchaduw } from './shaders.js?v=my48wonk';
-import { glad, vlakkenVan, bedekt, NIETS } from './wiskunde.js?v=my48wonk';
+import { zichtbaar } from './model.js?v=my49cgte';
+import { BEELD, KLASSEKLEUR, SCHADUW, zonSchaduw } from './shaders.js?v=my49cgte';
+import { glad, vlakkenVan, bedekt, NIETS } from './wiskunde.js?v=my49cgte';
 
 const VER = 24, RIJ = VER + 5, STUK = 256, VIER = 16384;
 const HEEL = 16, RB = 12;            // van ver is een plant één stuk met een zestiende van zijn bladeren; getallen per stuk in I
