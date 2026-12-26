@@ -110,10 +110,14 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   writeFileSync(join(DELEN, 'botsen.bin'), deflateRawSync(bots, { level: 9 }));
   console.log(`botsen: ${vloer.length / 9} vlakken om op te staan, ${muur.length / 9} van muren; ${kuil.length} van de helling, daar loop je niet`);
 
-  // waar de muren van de hal open zijn
-  const hal = new Muren(manifest.detail?.muren, manifest.detail?.vloer);
-  for (const zone of ['binnen', 'buiten']) for (const { info, pos, idx } of await leesZone(UIT, zone, manifest, false)) if (!doorzichtig(info)) hal.teken(pos, idx);
-  const muren = hal.metOpeningen();
+  // waar de muren van de hal open zijn, en op welke diepte de deuren aan het plein staan: aan die kant ervan is het buiten
+  const hal = new Muren(manifest.detail?.muren, manifest.detail?.vloer), deuren = [new Map(), new Map()];
+  for (const zone of ['binnen', 'buiten']) for (const { info, pos, idx } of await leesZone(UIT, zone, manifest, false)) {
+    if (!doorzichtig(info)) hal.teken(pos, idx);
+    if (zone === 'buiten' && info.mat === 'deur') deurvlak(pos, idx, manifest.hal, deuren);
+  }
+  const muren = hal.metOpeningen(), deur_z = deuren.map((m) => +[...m].reduce((a, b) => (b[1] > a[1] ? b : a))[0]);
+  console.log(`deuren van de hal aan het plein: z ${deur_z[0]} naast het portaal, z ${deur_z[1]} in het portaal`);
   console.log(`openingen in de muren van de hal: ${muren.map((w) => `${w.as} ${w.plek}: ${w.openingen.length}`).join(', ')}`);
 
   const gras = legGras(leesPlanten(join(SITE, 'data', 'planten.bin')).gras, grond);
@@ -127,7 +131,18 @@ export default async function beeld({ SITE, UIT, DELEN, BESTAND, leesPlanten }) 
   const h = createHash('sha256');
   for (const f of readdirSync(DELEN).sort()) if (f.endsWith('.bin')) h.update(f).update(readFileSync(join(DELEN, f)));
   const versie = h.digest('hex').slice(0, 10), { standpunten_blender, groepen, ...rest } = manifest;
-  writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, detail: { ...rest.detail, muren }, groepen, vorm, texturen, planten, dicht, gras: gras.kop }));
+  writeFileSync(join(DELEN, 'inhoud.json'), JSON.stringify({ versie, ...rest, hal: { ...rest.hal, deur_z }, detail: { ...rest.detail, muren }, groepen, vorm, texturen, planten, dicht, gras: gras.kop }));
+}
+
+// Telt per diepte (z, op de millimeter) hoeveel deur er naar het plein kijkt: naast het portaal, en in het portaal dat vooruitsteekt.
+function deurvlak(pos, idx, hal, uit) {
+  const voor = -hal.y[0];
+  for (let i = 0; i < idx.length; i += 3) {
+    const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3], x = (pos[a] + pos[b] + pos[c]) / 3, z = pos[a + 2];
+    if (x < hal.x[0] || x > hal.x[1] || Math.abs(z - voor + 1) > 2 || Math.max(Math.abs(pos[b + 2] - z), Math.abs(pos[c + 2] - z)) > 1e-3) continue;
+    const m = ((pos[b] - pos[a]) * (pos[c + 1] - pos[a + 1]) - (pos[b + 1] - pos[a + 1]) * (pos[c] - pos[a])) / 2, k = z.toFixed(3), waar = uit[Math.abs(x) < 6 ? 1 : 0];
+    if (m > 0) waar.set(k, (waar.get(k) || 0) + m);
+  }
 }
 
 // De helling naast het station en het erf onderaan zijn geen vloer: in het echt stond er een hek voor. Dat hek is te fijn om als muur mee te tellen, dus

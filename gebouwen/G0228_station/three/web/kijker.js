@@ -564,7 +564,7 @@ async function ladePlanten(meshes) {
   const p = await maakPlanten({ d, licht, U, manifest, grond, textuur: (naam) => ladeKtx2(`${naam}.png`) });
   for (const m of meshes) {
     const mat = m.userData.info?.mat;
-    if (p.verberg.has(mat)) m.visible = false;
+    if (p.verberg.has(mat) || mat === 'stam') m.visible = false;       // in gegevens van voor 26-12-2026 staan de stammen niet in de lijst
   }
   scene.add(p.groep);
   planten = p;

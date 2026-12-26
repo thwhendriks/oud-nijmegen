@@ -176,11 +176,18 @@ fn beschijn(s: Stof, N: vec3f, V: vec3f, gebakken: vec3f, spiegel: vec3f, zonlic
 `;
 
 // Overdekte plekken in de kijker (m): x van, z van, x tot, z tot. De hoge kap (tot midden in het gebouw), de lage kap langs het spoor, de kap
-// van het middenperron en de tunnel; zie [bouwdeel.kappen], [bouwdeel.middenperron] en [bouwdeel.tunnel] in gebouw.toml. De hal en het
-// portaal lopen tot het vlak van de deuren en de ruiten: de ene kant daarvan hoort bij de hal, de andere bij buiten.
-const OVERDEKT = { hoog: [-58, -35.7, 54.6, -13.9], laag: [-165, -35.7, 185, -28], midden: [-155, -64.5, 185, -50.5], tunnel: [-41.3, -57, 12.3, -18.7], hal: [-14.95, -15.1, 14.95, -0.47], portaal: [-5.8, -0.6, 5.8, 2.33] };
-// De gevel aan het perron, en waar vandaan de rondom-beelden van het perron en de hal zijn gemaakt: zie [omgeving] in instellingen.toml.
-const GEVEL = '-15.5', HART = { perron: ['10.0', '2.6', '-22.0'], hal: ['0.0', '3.24', '-7.55'], tunnel: ['2.0', '-2.0', '-32.5'] };
+// van het middenperron en de tunnel; zie [bouwdeel.kappen], [bouwdeel.middenperron] en [bouwdeel.tunnel] in gebouw.toml.
+const OVERDEKT = { hoog: [-58, -35.7, 54.6, -13.9], laag: [-165, -35.7, 185, -28], midden: [-155, -64.5, 185, -50.5], tunnel: [-41.3, -57, 12.3, -18.7] };
+// De gevel aan het perron, en waar vandaan de rondom-beelden van het perron en de tunnel zijn gemaakt: zie [omgeving] in instellingen.toml.
+const GEVEL = '-15.5', HART = { perron: ['10.0', '2.6', '-22.0'], tunnel: ['2.0', '-2.0', '-32.5'] };
+/** De hal en het portaal, uit inhoud.json. Ze lopen tot het vlak van de deuren en de ruiten aan het plein (deur_z, gemeten in het model): de ene
+ *  kant daarvan hoort bij de hal, de andere bij buiten. Als vaste getallen gingen ze mis zodra de gevel verschoof (hoofdmaten, #195). */
+export function halMaten({ hal, omgeving }) {
+  const [naast, portaal] = hal.deur_z.map((z) => z - 0.03), x = hal.x[1] + 0.07, f = (...a) => a.map((v) => v.toFixed(3)).join(', ');
+  return `const HAL_VAK = vec4f(${f(-x, -15.1, x, naast)}); const PORTAAL_VAK = vec4f(${f(-5.8, naast - 0.13, 5.8, portaal)});
+const HAL_HART = vec3f(${f(...omgeving.spiegel_binnen_m)}); const HAL_VAN = vec3f(${f(-x, hal.z[0], -15.1)}); const HAL_TOT = vec3f(${f(x, hal.z[1], -hal.y[0])});
+`;
+}
 // De muren van de perrons aan weerszijden van het spoor (z), en hoe diep de tunnel daar begint: de rails en het ballastbed liggen erboven.
 const SPOOR = { van: -49.95, tot: -36.95, tunnel: -1.5 };
 // Het deel van de tunnel onder het eerste perron, van muur tot muur (m): x, y, z van en tot. Onder het middenperron is het hetzelfde in spiegelbeeld,
@@ -233,7 +240,7 @@ fn omgeving(plek: vec3f, N: vec3f, V: vec3f, ruis: f32) -> i32 {
   let eigen = i32(g.schaal.z); let p = plek.xz; let voor = plek + N * 0.4 + V * 0.3;
   if (eigen == HAL) { return HAL; }
   if (abs(p.x) < 15.7 && p.y > -15.9 && p.y < 3.1) {
-    if (voor.y > 0.1 && voor.y < 11.9 && max(vak(voor.xz, ${vak4('hal')}, 0.02), vak(voor.xz, ${vak4('portaal')}, 0.02)) > 0.5) { return HAL; }
+    if (voor.y > 0.1 && voor.y < 11.9 && max(vak(voor.xz, HAL_VAK, 0.02), vak(voor.xz, PORTAAL_VAK, 0.02)) > 0.5) { return HAL; }
   }
   if (p.y > ${(OVERDEKT.hoog[3] + 1.5).toFixed(1)}) { return eigen; }       // de hele voorkant
   let dek = select(0.0, ${SPOOR.tunnel.toFixed(1)}, voor.z > ${SPOOR.van} && voor.z < ${SPOOR.tot});
@@ -257,9 +264,9 @@ fn vanuit(plek: vec3f, r: vec3f, waar: i32) -> vec3f {
   }
   if (waar != HAL && (waar != PERRON || plek.z < ${vak4('laag')}.y)) { return r; }
   // langs het perron is overal hetzelfde te zien, dus daar telt alleen de afstand tot de gevel, het spoor, de vloer en het dak
-  let p = waar == PERRON; let hart = select(vec3f(${HART.hal.join(', ')}), vec3f(plek.x, ${HART.perron.slice(1).join(', ')}), p);
-  let van = select(vec3f(${vak4('hal')}.x, 0.64, ${vak4('hal')}.y), vec3f(plek.x - 1e4, 0.0, ${vak4('laag')}.y), p);
-  let tot = select(vec3f(${vak4('hal')}.z, 15.64, 2.16), vec3f(plek.x + 1e4, 9.0, ${GEVEL}), p);
+  let p = waar == PERRON; let hart = select(HAL_HART, vec3f(plek.x, ${HART.perron.slice(1).join(', ')}), p);
+  let van = select(HAL_VAN, vec3f(plek.x - 1e4, 0.0, ${vak4('laag')}.y), p);
+  let tot = select(HAL_TOT, vec3f(plek.x + 1e4, 9.0, ${GEVEL}), p);
   let q = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4)); let t = (select(van, tot, q > vec3f(0.0)) - plek) / q;
   return plek + r * max(min(t.x, min(t.y, t.z)), 0.3) - hart;
 }

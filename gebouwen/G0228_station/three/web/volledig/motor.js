@@ -159,7 +159,7 @@ export class Motor {
       if (!cache.has(sleutel)) {
         const p = {};
         cache.set(sleutel, p);
-        const module = device.createShaderModule({ code: s.glas ? S.glas(s.soort, this.keuze.schaduw) : S.vast(s.soort, this.keuze.schaduw) });
+        const module = device.createShaderModule({ code: S.halMaten(inhoud) + (s.glas ? S.glas : S.vast)(s.soort, this.keuze.schaduw) });
         taken.push(device.createRenderPipelineAsync({
           layout: indeling, vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: kleurDoel(s.glas && DOOR) },
           primitive: { topology: 'triangle-list', cullMode: s.glas || s.soort.rug ? 'none' : 'back' },
@@ -177,7 +177,6 @@ export class Motor {
     const mS = device.createShaderModule({ code: S.SCHADUW_VORM });
     taken.push(device.createRenderPipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [this.laagS] }), vertex: { module: mS, entryPoint: 'vs' }, primitive: { topology: 'triangle-list', cullMode: 'none' }, depthStencil: { format: 'depth16unorm', depthWriteEnabled: true, depthCompare: 'less-equal' } }).then((p) => { this.schaduwP = p; }));
     const vol = (code, targets, extra = {}) => { const module = device.createShaderModule({ code }); return device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets }, primitive: { topology: 'triangle-list' }, ...extra }); };
-    this.laagLucht = null;
     taken.push(vol(S.LUCHT, kleurDoel(), { depthStencil: { format: 'depth32float', depthWriteEnabled: false, depthCompare: 'equal' } }).then((p) => { this.luchtP = p; this.luchtG0 = device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }] }); }));
     taken.push(vol(S.STAPEL, [{ format: 'rgba16float' }]).then((p) => { this.stapelP = p; }));
     taken.push(vol(S.EIND, [{ format: this.schermFormaat }]).then((p) => { this.eindP = p; }));
@@ -250,7 +249,8 @@ export class Motor {
       if (naam === 'perron') teken('glad', this.scherp, 0, 0, { binding: 1, resource: bron.createView() });
       for (let mip = 1; mip < 6; mip++) teken('ruwer', uit, mip, 1 - Math.sqrt(1 - mip / 5), { binding: 3, resource: glad.createView({ dimension: 'cube' }) });
       device.queue.submit([enc.finish()]);
-      device.queue.onSubmittedWorkDone().then(() => weg.forEach((x) => x.destroy()));
+      await device.queue.onSubmittedWorkDone();           // een voor een: anders staan er even 50 MB aan tussenbeelden naast elkaar
+      weg.forEach((x) => x.destroy());
     }
     this.groep0 = null;
   }
@@ -381,7 +381,7 @@ export class Motor {
     for (let i = ruiten.length - 1; i >= 0; i--) doe(ruiten[i]);
     p.end();
     // 4. stapelen
-    const SD = new Float32Array(28), leeg = !this.vorig || z.opnieuw;
+    const SD = new Float32Array(28), leeg = !this.vorig;
     SD.set(leeg ? een() : keer(this.vorig.vp, omgekeerd(vp)), 0);
     SD.set([w, h, B, H, jx, jy, ...this.groot, z.hoogstens, z.grens, leeg ? 1 : z.belichting / this.vorig.belichting, leeg ? 1 : 0], 16);
     q.writeBuffer(this.stapelBuf, 0, SD);

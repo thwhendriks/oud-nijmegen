@@ -42,7 +42,7 @@ export default async function ktx({ UIT, SITE, CACHE }) {
   const t0 = Date.now(), doe = async ([f, pad]) => {
     const wat = opdracht(f, ruw[f] || licht[f.replace(/^(lm|zon)_|\.png$/g, '')]), bewaard = join(CACHE, `${sleutel(pad, wat)}.ktx2`), doel = join(naar, f.replace('.png', '.ktx2'));
     if (!existsSync(bewaard)) {
-      const half = `${bewaard}.half.ktx2`;
+      const half = `${bewaard}.${f}.half.ktx2`;        // met de naam erbij: hetzelfde beeld kan onder twee namen tegelijk aan de beurt zijn
       await draai('basisu', [pad, ...wat, '-mipmap', '-ktx2', '-output_file', half]);
       renameSync(half, bewaard);
       nieuw++;

@@ -71,7 +71,7 @@ async function haal(url, van, tot, rustig, naar) {
 // ---------------------------------------------------------------- toestand
 if (zoek.has('kaal')) toneel.classList.add('kaal');          // alleen het beeld, om te vergelijken
 let inhoud, motor, model, stroom, texturen, loper, vloer, punten = [], klaar = false;
-const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, blokjes: false, gewicht: 0, rust: false };
+const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, gewicht: 0, rust: false };
 const meet = { t: [], fps: 0, gpu: 0, gpuRij: [], laatst: 0 };
 const onrustig = (n = 10) => { S.onrust = Math.max(S.onrust, n); S.rust = false; };
 
@@ -96,10 +96,10 @@ function zetWeer(w) {
 // helemaal: in de hal blijft het iets donkerder dan op het plein. Binnen een beeld krijgt elke plek daarna nog zijn eigen belichting:
 // schaduw omhoog en fel licht omlaag, als [deel dat eraf gaat, hoogstens zoveel stops].
 // Het licht waar de zon niet komt gaat een eind naar wit (witter: 0 zoals gemeten, 1 helemaal), zie wen in shaders.js.
-const LICHT = { witter: 0.7, nul: 0, deel: 0.85, laagst: -1.5, hoogst: 9, plaatselijk: [0.45, 2.6, 0.3, 1.6] };
+const OVERDAG = -0.5, LICHT = { witter: 0.7, nul: 0, deel: 0.85, laagst: -1.5, hoogst: 9, plaatselijk: [0.45, 2.6, 0.3, 1.6] };
 function gemeten(licht, belichting) {
-  if (S.betrDoel || S.betr > 0.01) return;               // de klassekleuren trekken zich niets van de belichting aan
-  S.doel = klem(LICHT.nul - LICHT.deel * (licht - Math.log2(belichting)), LICHT.laagst, LICHT.hoogst);
+  // De klassekleuren trekken zich niets van de belichting aan en zeggen er dus ook niets over. De lucht en de ruiten krijgen dan die van overdag.
+  S.doel = S.betrDoel || S.betr > 0.01 ? OVERDAG : klem(LICHT.nul - LICHT.deel * (licht - Math.log2(belichting)), LICHT.laagst, LICHT.hoogst);
   if (S.direct) { S.direct--; S.stops = S.doel; onrustig(4); } else if (Math.abs(S.doel - S.stops) > 0.08) S.rust = false;
 }
 function belicht(dt) {
@@ -252,8 +252,8 @@ function lus(nu) {
   const aan = S.stapelen;
   motor.teken({
     oog: loper.pos, yaw: loper.yaw, pitch: loper.pitch, fov: loper.fov, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
-    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk, witter: LICHT.witter, meteen: S.direct > 0, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt, schaduwKaart: kaart,
-    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, scherpte: stil ? 0.25 : 0.45, blokjes: S.blokjes,
+    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter, meteen: S.direct > 0, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt, schaduwKaart: kaart,
+    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, scherpte: stil ? 0.25 : 0.45,
   });
   S.gewicht++;
   // sta je stil en is alles binnen, dan is het beeld na een tijdje af: niet meer tekenen spaart de batterij
