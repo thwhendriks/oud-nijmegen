@@ -8,7 +8,7 @@
 //
 // Wie de film al zag, minder beweging wil of data spaart, krijgt alleen het slot ('kort'). Zonder gegevens (de film is
 // niet meegepakt, zie gereedschap/pak.mjs) doet deze module niets en laadt de kijker zoals altijd.
-import gegevens from './gegevens.js?v=my47xmz4';
+import gegevens from './gegevens.js?v=my48dv69';
 
 const html = document.documentElement, toneel = document.getElementById('toneel');
 const VERSIE = new URL(import.meta.url).searchParams.get('v');

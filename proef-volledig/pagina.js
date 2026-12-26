@@ -1,12 +1,12 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film } from './film/speler.js?v=my47xmz4';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my47xmz4';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my47xmz4';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my47xmz4';
-import { Planten, leesPlanten } from './planten.js?v=my47xmz4';
-import { Texturen } from './texturen.js?v=my47xmz4';
-import { Vooruit } from './vooruit.js?v=my47xmz4';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my47xmz4';
+import { film } from './film/speler.js?v=my48dv69';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my48dv69';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my48dv69';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my48dv69';
+import { Planten, leesPlanten } from './planten.js?v=my48dv69';
+import { Texturen } from './texturen.js?v=my48dv69';
+import { Vooruit } from './vooruit.js?v=my48dv69';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my48dv69';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
