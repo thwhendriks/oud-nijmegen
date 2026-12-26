@@ -40,7 +40,7 @@ echo "1/5 foto's ophalen"
 $PY "$FILM/haal.py" "$WERK"
 
 echo "2/5 foto's knippen"
-$PY -c 'import json, sys; print("\n".join(n for n, m in json.load(open(sys.argv[1])).items() if "toren_top" in m))' "$FILM/knipsels.json" \
+$PY -c 'import json, sys; print("\n".join(n for n, m in json.load(open(sys.argv[1])).items() if "snee" in m))' "$FILM/knipsels.json" \
   | xargs -P 4 -n 1 $PY "$FILM/knip.py" "$WERK" & knip=$!
 $PY "$FILM/voorgevel.py" "$WERK" & gevel=$!
 wait $knip; wait $gevel
@@ -57,7 +57,7 @@ for m in liggend staand; do
   rm -rf "$A"; mkdir -p "$A/letters" "$A/papier"
   cp "$FILM/film.js" "$FILM/film.css" "$WERK/maten.js" "$NM/gsap/dist/gsap.min.js" "$A/"
   cp "$WERK"/papier/*.webp "$A/papier/"
-  for l in jost/600 jost/800 figtree/900 fira-sans/900 archivo-black/400 caprasimo/400 bevan/400 abril-fatface/400; do
+  for l in jost/600 jost/800 figtree/900 fira-sans/900 archivo-black/400 caprasimo/400 bevan/400 abril-fatface/400 limelight/400 amarante/400 gravitas-one/400; do
     cp "$NM/@fontsource/${l%/*}/files/${l%/*}-latin-${l#*/}-normal.woff2" "$A/letters/${l%/*}-${l#*/}.woff2"
   done
   cp "$NM/@fontsource/fira-sans/files/fira-sans-latin-900-italic.woff2" "$A/letters/fira-sans-900i.woff2"
