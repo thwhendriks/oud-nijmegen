@@ -1,5 +1,5 @@
 // Rondkijken en lopen: dezelfde bediening, standpunten en botsingen als in de gewone kijker (kijker.js).
-import { eenheid, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js?v=my4avivl';
+import { eenheid, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js?v=my4bhzno';
 
 export const OOG = 1.62;
 const DEUR_X = 10.25;                      // m: de deuren naast de loketten, gemeten in het model (botsen.bin)
