@@ -1,12 +1,14 @@
 #!/bin/zsh
 # Maakt de film die speelt terwijl het model laadt, liggend en staand, met alles wat de speler (web/film/speler.js) nodig heeft.
 #
-#   three/film/maak.sh
+#   three/film/maak.sh [klaar]
+#
+# Met 'klaar' stopt het voor de opname: de film staat dan als webpagina in three/cache/film/liggend/ en staand/, om vooraf te bekijken.
 #
 # Haalt de foto's op die er nog niet zijn, knipt ze uit, neemt beide films op en zet alles klaar in three/uit/film/. Daarna zet
 #   THREE_FILM=1 node three/gereedschap/pak.mjs --alleen-web
 # de film in three/site/. Werkbestanden staan in three/cache/film/. Die mappen komen niet in git: er zitten archieffoto's in.
-# Duur op de Mac mini M1: ongeveer anderhalve minuut. Wat er nodig is en hoe je iets verandert, staat in LEESMIJ.md.
+# Duur op de Mac mini M1: ongeveer vier minuten. Wat er nodig is en hoe je iets verandert, staat in LEESMIJ.md.
 set -eu
 zmodload zsh/mathfunc
 FILM="${0:A:h}"; THREE="${FILM:h}"
@@ -55,7 +57,7 @@ for m in liggend staand; do
   rm -rf "$A"; mkdir -p "$A/letters" "$A/papier"
   cp "$FILM/film.js" "$FILM/film.css" "$WERK/maten.js" "$NM/gsap/dist/gsap.min.js" "$A/"
   cp "$WERK"/papier/*.webp "$A/papier/"
-  for l in jost/600 jost/800 figtree/900 fira-sans/900 archivo-black/400 caprasimo/400 bevan/400 abril-fatface/400 stardos-stencil/700; do
+  for l in jost/600 jost/800 figtree/900 fira-sans/900 archivo-black/400 caprasimo/400 bevan/400 abril-fatface/400; do
     cp "$NM/@fontsource/${l%/*}/files/${l%/*}-latin-${l#*/}-normal.woff2" "$A/letters/${l%/*}-${l#*/}.woff2"
   done
   cp "$NM/@fontsource/fira-sans/files/fira-sans-latin-900-italic.woff2" "$A/letters/fira-sans-900i.woff2"
@@ -67,17 +69,19 @@ for m in liggend staand; do
   pagina $m "$(printf '%.1f' $(( int(duur * 10) / 10.0 )))"
 done
 
+if [ "${1:-}" = klaar ]; then echo "klaar om te bekijken: $WERK/liggend en $WERK/staand"; exit 0; fi
+
 echo "4/5 opnemen"
 for m in liggend staand; do
-  (cd "$WERK/$m" && node "$NM/hyperframes/bin/hyperframes.mjs" render -o "$WERK/$m.mp4" --quality looks --fps 30 --workers 3 --quiet) > "$WERK/opname_$m.log" 2>&1 \
+  (cd "$WERK/$m" && node "$NM/hyperframes/bin/hyperframes.mjs" render -o "$WERK/$m.mp4" --quality looks --fps 60 --workers 3 --quiet) > "$WERK/opname_$m.log" 2>&1 \
     || { tail -5 "$WERK/opname_$m.log"; stop "de opname ($m) mislukte, zie $WERK/opname_$m.log" }
 done
 
 echo "5/5 inpakken"
-# H.264, want dat kan elke telefoon. De kleurcurve heet hier sRGB: dan geeft Safari de video dezelfde kleur als de pagina
+# H.264, want dat kan elke telefoon. 60 beelden per seconde, want de beelden schuiven over het hele scherm. De kleurcurve heet hier sRGB: dan geeft Safari de video dezelfde kleur als de pagina
 inpakken() {
-  ffmpeg -v error -y -i "$WERK/$1.mp4" -vf "scale=${WEB[$1]}:flags=lanczos,setparams=color_trc=iec61966-2-1" -an -c:v libx264 -profile:v high -level 4.0 \
-    -pix_fmt yuv420p -color_primaries bt709 -color_trc iec61966-2-1 -colorspace bt709 -preset slow -tune animation -crf 24 -g 60 -movflags +faststart "$UIT/$1.mp4"
+  ffmpeg -v error -y -i "$WERK/$1.mp4" -vf "scale=${WEB[$1]}:flags=lanczos,setparams=color_trc=iec61966-2-1" -an -c:v libx264 -profile:v high -level 4.2 \
+    -pix_fmt yuv420p -color_primaries bt709 -color_trc iec61966-2-1 -colorspace bt709 -preset slow -tune animation -crf 24 -g 120 -movflags +faststart "$UIT/$1.mp4"
   ffmpeg -v error -y -i "$UIT/$1.mp4" -frames:v 1 "$WERK/begin_$1.png"
   $PY -c 'import cv2, sys; cv2.imwrite(sys.argv[2], cv2.imread(sys.argv[1]), [cv2.IMWRITE_WEBP_QUALITY, 74])' "$WERK/begin_$1.png" "$UIT/begin_$1.webp"
 }

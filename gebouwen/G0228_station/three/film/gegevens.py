@@ -36,7 +36,7 @@ def main():
         m["lens"]["f"] = round(camera["brandpunt_mm"] / 36 * m["lens"].pop("breed"), 1)
     yaw, pitch, rol = camera["kijk_graden"]
     d["plek"] = {"pos": camera["positie_m"], "yaw": round(yaw - 90, 2), "pitch": pitch, "rol": rol}
-    for sleutel, regel in (("slotregel", "slot"), ("losregel", "los")):
+    for sleutel, regel in (("slotregel", "slot"), ("wasregel", "was"), ("losregel", "los"), ("weerregel", "weer")):
         d[sleutel] = [r.strip() for r in tekst[regel].split("|")]
     d["verteld"] = tekst["verteld"]
     d["fotos"] = [{k: f[k] for k in ("jaar", "maker", "bron", "link", "licentie", "noot") if k in f}

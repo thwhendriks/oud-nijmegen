@@ -23,6 +23,7 @@ GEBOUW = os.path.dirname(os.path.dirname(HIER))
 sys.dont_write_bytecode = True
 sys.path[:0] = [GEBOUW, os.path.join(GEBOUW, "hulp")]
 from bouwlib.ijkpunten import punten  # noqa: E402
+from bouwlib.schaal import schaal  # noqa: E402
 from zoek_camera import projecteer  # noqa: E402
 
 GROND = 0.09                    # het trottoir bij de mast en de cel
@@ -51,7 +52,7 @@ def plein(g, dx, dy):
 
 def main():
     with open(os.path.join(GEBOUW, "gebouw.toml"), "rb") as bestand:
-        g = tomllib.load(bestand)
+        g = schaal(tomllib.load(bestand))      # de gebouwde maten, net als bouw.py (#195)
     foto = next(s for s in g["standpunt"] if s["naam"] == "GN8177")
     w, h = foto["beeld_px"]
     plek = punten({d["naam"]: d for d in g["bouwdeel"]})

@@ -9,17 +9,21 @@ in the browser. Documentation is in Dutch.*
 
 ## Bekijk het station
 
-- **[Nieuwste versie](https://thwhendriks.github.io/oud-nijmegen/proef/)** (proefversie van 25 december): loop
-  over het Stationsplein, door de hal en over het perron, en zet het weer van zonnig naar bewolkt. Een telefoon
-  krijgt vanzelf een lichtere uitvoering. Terwijl het model laadt, speelt een film van een halve minuut. Die gaat van
-  het station van nu terug naar het station van voor de oorlog, en de laatste foto gaat over in het model
-  ([issue 233](https://github.com/thwhendriks/oud-nijmegen/issues/233)). Wie de foto's maakte, staat achter de knop met de i.
-- [De vorige versie van deze kijker](https://thwhendriks.github.io/oud-nijmegen/three/) en
+- **[Nieuwste versie](https://thwhendriks.github.io/oud-nijmegen/proef/)** (26 december): het volledige model. Loop over het
+  Stationsplein, door de hal en over het perron, en zet het weer van zonnig naar bewolkt. Eerst speelt een film van bijna een
+  minuut, van het station van nu terug naar het station van voor de oorlog. Intussen laadt het hele model, en de laatste foto
+  gaat erin over ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/240)). Wie de foto's maakte, staat achter de knop met de i.
+  - Het eerste bezoek haalt ongeveer 290 MB op met een telefoon en 370 MB met een computer. Doe dat dus op wifi. De browser bewaart het,
+    zodat een volgend bezoek snel begint.
+  - Er is een recente browser voor nodig: Safari vanaf iOS 26 of macOS 26, of een nieuwe Chrome of Edge. Een andere browser krijgt
+    vanzelf [de gewone kijker](https://thwhendriks.github.io/oud-nijmegen/proef/?gewoon), met een lichtere uitvoering van het model.
+- [De vorige versie van die gewone kijker](https://thwhendriks.github.io/oud-nijmegen/three/) en
   [de eerste demo](https://thwhendriks.github.io/oud-nijmegen/), om te vergelijken.
 
-De pagina's worden met de hand bijgewerkt en lopen achter op `main`. Het model in de proefversie is
-gebouwd uit [`main` van 24 december, 15:06](https://github.com/thwhendriks/oud-nijmegen/commit/be50f8a2); wat later aan het
-gebouw is veranderd zit er nog niet in. Het licht is vooraf berekend, dus opnieuw bouwen kost enkele uren.
+De pagina's worden met de hand bijgewerkt en lopen achter op `main`. Het volledige model is van 26 december
+([`c2dcf4f7`](https://github.com/thwhendriks/oud-nijmegen/commit/c2dcf4f7)). Het model in de gewone kijker is ouder: dat van
+[24 december, 15:06](https://github.com/thwhendriks/oud-nijmegen/commit/be50f8a2). Het licht is vooraf berekend, dus opnieuw
+bouwen kost anderhalf tot enkele uren.
 
 ## Stand van zaken (26 december 2026)
 
@@ -41,13 +45,13 @@ gebouw is veranderd zit er nog niet in. Het licht is vooraf berekend, dus opnieu
 
 **Wat nog niet klopt of ontbreekt**
 
-- **De meeste kamers zijn leeg.** Achter de ramen van de vleugels en hoekgebouwen is nog niets gebouwd, en de
-  kijker laat de wachtkamer en het buffet weg. Daardoor kijk je er dwars door het gebouw heen. In de proef met het
-  volledige model (hieronder) staan er eenvoudige kamers met vitrage; hun inrichting is een aanname.
-- **In de online versie is de gevel nog ongeveer 4 procent te hoog, en het terrein bij het machinegebouw te vlak.** Op
-  `main` is dat hersteld: de scans van de bouwtekeningen bleken in de hoogte uitgerekt
+- **De meeste kamers zijn een aanname.** Achter de ramen van de vleugels en hoekgebouwen staan in het volledige model eenvoudige
+  kamers met vitrage, zodat je niet door het gebouw heen kijkt. Van de meeste is geen foto gevonden. In de gewone kijker zijn die
+  kamers nog leeg.
+- **De gewone kijker loopt achter.** De gevel is er nog ongeveer 4 procent te hoog en het terrein bij het machinegebouw te vlak. In
+  het volledige model is dat hersteld: de scans van de bouwtekeningen bleken in de hoogte uitgerekt
   ([beslispunt 0.1.9](gebouwen/G0228_station/boom/0_algemeen/0.1_beslispunten.md)), en naast het machinegebouw ligt nu de
-  helling naar het erf van de gasfabriek. Online zie je het pas als daar een nieuwe versie staat.
+  helling naar het erf van de gasfabriek.
 - **De perrondeuren van de wachtkamer 3e klasse staan binnen niet recht achter de deuren buiten.** Het verschil is 40
   tot 70 cm.
 - **Buiten het gebouw valt nog niet alles samen met de luchtfoto's.** Het hele model wordt later getoetst met een
@@ -59,12 +63,9 @@ gebouw is veranderd zit er nog niet in. Het licht is vooraf berekend, dus opnieu
 - **Het terras van de restauratie aan het plein ontbreekt**
   ([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)).
 - **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
-- **Onder de perronkap en in de tunnel is het te donker** in de kijker. In de proef is dat opgelost.
-- **De kijker is niet op een echte telefoon gemeten.** De proefversie van 25 december liep goed op de telefoon van de
-  beheerder. De snelheid en het geheugen zijn alleen op telefoonformaat gemeten, in een browser op de computer.
-- **De kijker toont minder dan het model**, vooral op de telefoon. Een proef die het volledige model in delen laadt
-  is klaar om te testen, maar staat nog niet online ([issue 230](https://github.com/thwhendriks/oud-nijmegen/issues/230),
-  [issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)).
+- **Onder de perronkap en in de tunnel is het te donker** in de gewone kijker. In het volledige model is dat opgelost.
+- **De kijkers zijn niet op een echte telefoon gemeten.** De snelheid en het geheugen zijn alleen op telefoonformaat gemeten, in
+  browsers op de computer. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en daarna met de gewone kijker.
 
 **Hoe het gemaakt wordt**
 
@@ -72,13 +73,13 @@ gebouw is veranderd zit er nog niet in. Het licht is vooraf berekend, dus opnieu
   controleren en sturen bij. Het eerste model was uit foto's afgeleid en bleek 13 procent te klein.
   Daarom is het op 20 december opnieuw opgezet volgens de tekeningen.
 - **Het werk is opgedeeld in een boom.** Elk onderdeel van het station heeft een dossier
-  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 84 zijn afgerond op 26 december.
+  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 85 zijn afgerond op 26 december.
 - **AI-agents bouwen en controleren, een mens beslist.** Claude en Codex werken elk aan één taak op een eigen
   branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
-  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 122 pull requests samengevoegd.
+  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 124 pull requests samengevoegd.
 - **Het model heeft geen maximum aan detail.** Alleen de versies voor het web worden lichter gemaakt.
-- **Uitvoer:** renders, een GLB-model, twee kijkers voor de browser, een proef met een derde, een film voor tijdens het
-  laden, en een fotoreeks.
+- **Uitvoer:** renders, een GLB-model, drie kijkers voor de browser, waarvan de nieuwste het volledige model laat zien, een film voor
+  tijdens het laden, en een fotoreeks.
 
 Voor de rest van de stad is er nog alleen de voorbereiding:
 
@@ -138,7 +139,7 @@ architectuur in de stad.
 | `CODE_OF_CONDUCT.md` | Omgangsregels |
 | `LICENSE.md` | Licenties |
 | `gebouwen/` | Eén map per gebouw, en `_sjabloon/` voor een nieuw gebouw |
-| `gebouwen/G0228_station/` | Het station: `gebouw.toml`, `bouw.py` en `bouwlib/`, de boom met dossiers, logboeken, `three/` (de kijker voor de browser, met in `film/` de film voor tijdens het laden en in `web/volledig/` de proef met het volledige model) en `voorbeeld/` (renders, modellen, de eerste demopagina) |
+| `gebouwen/G0228_station/` | Het station: `gebouw.toml`, `bouw.py` en `bouwlib/`, de boom met dossiers, logboeken, `three/` (de kijker voor de browser, met in `film/` de film voor tijdens het laden en in `web/volledig/` de kijker voor het volledige model) en `voorbeeld/` (renders, modellen, de eerste demopagina) |
 | `inventaris/` | De werklijst: gebieden, straten en gebouwen met status; route van tramlijn 1 |
 | `data/afgeleid/` | Lijsten met archiefrecords per gebied (links naar het archief) |
 | `data/bron/` | Plek voor het bronbestand van het archief (niet in git) |

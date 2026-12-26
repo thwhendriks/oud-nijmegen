@@ -460,6 +460,7 @@ export function glas({ uv }, kwaliteit) {
   let waar = omgeving(v.plek, N, V, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0)));
   var spiegel = vec3f(0.0);
   if (waar == PERRON && ruw < 0.1) { spiegel = textureSampleLevel(rondomScherp, klem, vanuit(v.plek, reflect(-V, N), waar), 0.0).rgb; } else { spiegel = spiegeling(v.plek, V, N, ruw - 0.045, waar); }
+  if (waar != HAL) { spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85); }      // bij grijs weer is er geen blauwe lucht te spiegelen
   // de zon telt op melkglas, en waar een ruit hem weerspiegelt
   var zonlicht = 0.0;
   if (b.zon.w > 0.0 && dot(N, b.zon.xyz) > 0.0 && (g.gloed.w > 0.2 || heel < 0.9 || dot(reflect(-V, N), b.zon.xyz) > 0.93)) { zonlicht = zonZicht(v.plek, N, v.pos.xy, 1.0); }

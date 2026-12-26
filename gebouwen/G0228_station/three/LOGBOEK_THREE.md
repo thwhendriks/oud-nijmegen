@@ -978,8 +978,7 @@ node gereedschap/delen.mjs alles     # alle data, naar delen/
 node gereedschap/delen.mjs site      # de pagina met die data erbij, in site/volledig/
 ```
 
-**Zet de tweede stap niet in een site die online gaat zolang Tim daar niet over heeft beslist:** `publiceer.sh` neemt alles mee wat in `site/`
-staat. De eerste stap duurt ongeveer anderhalve minuut, vraagt 3 GB werkgeheugen en tijdelijk 460 MB schijf; er blijft 231 MB over. De tweede
+Hoe de tweede stap sinds 26 december online komt, staat bij #240. De eerste stap duurt ongeveer anderhalve minuut, vraagt 3 GB werkgeheugen en tijdelijk 460 MB schijf; er blijft 231 MB over. De tweede
 kost op een Mac geen extra schijfruimte. Nagekeken: opnieuw gemaakt uit dezelfde bak is elk bestand byte voor byte gelijk.
 
 De server moet delen van bestanden kunnen geven (HTTP Range); GitHub Pages kan dat. Achter het
@@ -1099,6 +1098,78 @@ maker, bron en licentie; bij twee is de maker onbekend. De server geeft de video
 
 - De letter van de teksten is Jost. Kiest Tim de eigen letter van het project, dan kan die erin (zie LEESMIJ).
 
+
+## 25 december 2026: de film rustiger, met de klok terug naar 13.28 uur (#236, Claude Opus 5.6)
+
+Tim vond de eerste versie van de film een goed idee, maar te druk: hij loopt te snel, en er is te veel tegelijk om naar te kijken. Deze versie
+houdt het idee en de foto's, en krijgt een nieuwe regie. Het verhaal en de regels staan in [film/LEESMIJ.md](film/LEESMIJ.md).
+
+### Wat Tim zei, en wat er nu gebeurt
+
+| Opmerking | Nu |
+|---|---|
+| Het loopt te snel | 54 in plaats van 30 seconden. Een zin van tien woorden blijft drie en een halve tel staan |
+| Er is te veel tegelijk om naar te kijken | Eerst staat het beeld, dan komt de zin; nooit twee nieuwe dingen tegelijk |
+| Begin met de tekst in het midden | De film begint met alleen een zin, midden in beeld. Ook daarna staat elke zin in het midden, niet meer linksonder |
+| Het jaartal achter het station is mooi, maar gaat te snel | Gebleven. Zes jaren in plaats van achttien, en twee tellen per jaar in plaats van een halve |
+| De wissel tussen de jaren | Geen harde wissel meer: het oudere beeld schuift van links over het vorige. De toren blijft op zijn plek |
+| Laat de klok draaien naar het bombardement | De camera duikt in de torenklok van 1954. De wijzers draaien terug naar 13.28 uur en het jaartal telt mee naar 1944 |
+| "800 mensen sterven" kan anders | "Bijna 800 mensen kwamen om het leven." Ook de andere zinnen over 1944 staan nu in de verleden tijd |
+| Harde wissels bij het bombardement | De foto's glijden als één strook van rechts naar links. Alleen de middelste is licht |
+| Meer spanning | "Zo kennen we het nu." "Maar hoe zag het er vroeger uit?" En aan het eind: "Tot nu toe zag je het alleen in zwart-wit." Dan gaat de foto open: "Nu loop je er voor het eerst zelf doorheen." |
+| De kleuren van NS | Gebleven, ook bij de vraag |
+
+### Keuzes
+
+- **Elke beweging betekent één ding.** Van links naar rechts is terug in de tijd, van rechts naar links is vooruit, erin is naar het moment van
+  13.28 uur, en omhoog is het station dat weer heel wordt. Zo weet je oog steeds waar het nieuwe beeld vandaan komt.
+- **De klok is de torenklok op HUA 150563.** Dat is de enige foto waarop hij recht van voren hangt. Midden en straal zijn op de uitsnede gemeten, dus de
+  getekende klok ligt precies op de echte. De wijzers draaien 3 uur en 28 minuten terug, in de goede verhouding tot elkaar. De klok hoort bij het station
+  van na de oorlog; of er in 1944 een klok stil bleef staan, is niet bekend. Dat staat ook in BEPERKINGEN, punt 44.
+- **60 beelden per seconde in plaats van 30.** Een beeld dat langzaam over het hele scherm schuift, hapert bij 30.
+- **De randen lopen mee.** Op een heel breed scherm kleurt de pagina het deel naast de film. Dat krijgt nu dezelfde lijn als de schuif in de film, op
+  dezelfde plek. De knop en de tekst onderin nemen de kleuren van de kant waar ze staan.
+- **De knop "Naar het station" is een rand geworden** in plaats van een gevuld vlak. Die trok meer aandacht dan de film.
+- **Drie kleine dingen in de pagina die onrust gaven.** De eerste zin versprong een paar beeldpunten zodra de code binnen was. Wie de telefoon draaide, zag
+  even het gele beginbeeld. En de afspeelknop, voor een telefoon in de spaarstand, zou over de zin staan; hij staat er nu onder.
+- **Wie de eerste versie al zag, krijgt deze één keer helemaal.** De pagina onthoudt nu welke versie je zag.
+- **Weg uit de film:** de foto's van 2025, 2019, 2008, 2006, 2004, 1986, 1983, 1981, 1970, 1960, 1953 en 1950. Ze staan met hun knipmaten in de geschiedenis van git.
+
+### Gemeten
+
+Op de Mac mini M1. De eerste twee ritten gaan over een begrensde verbinding. WebKit draaide buiten beeld; een kale pagina met alleen de video haalt
+in die opstelling 53 beelden per seconde, dus het laden kost er 1 of 2.
+
+| | Uitkomst |
+|---|---|
+| Lengte | 54 s, 60 beelden per seconde |
+| Grootte | liggend 6,6 MB, staand 5,8 MB (de eerste versie: 4,0 en 3,6 MB) |
+| Telefoonformaat bij 4 Mbit/s | de film begint na 0,3 s en loopt tot het eind gelijk met de klok; het model is er dan nog niet |
+| Telefoonformaat bij 9 Mbit/s | de film begint na 0,3 s; het model is er na 40 s |
+| WebKit, telefoonformaat, terwijl alles laadt | 51 beelden per seconde, in de eerste twee seconden 41 en 45; langste hapering 0,1 s |
+| WebKit, computer, terwijl alles laadt | 52 beelden per seconde; langste hapering 0,25 s, in de tweede seconde |
+
+### Getoetst
+
+- Chromium op 390 × 844, 820 × 1180, 844 × 340, 844 × 390, 960 × 900, 1024 × 768, 1440 × 900 en 2560 × 1080, en WebKit (de motor van
+  Safari) op 390 × 844 en 1280 × 760. Van alle ritten zijn de beelden nagekeken: elke zin staat binnen beeld en vrij van de knoppen.
+- **Op een lage, liggende telefoon viel de zin buiten beeld.** De kijker werd daar minstens 400 beeldpunten hoog, ook als het scherm lager is. Dat gold
+  ook voor de eerste versie, die nu online staat. Nu vult hij precies het scherm.
+- De wissel van de film naar de lagen in de pagina: de zin verschuift 0,2 (telefoon) en 0,4 beeldpunt (computer), en is niet te zien.
+- De plek van de video voordat de code er is: in 16 vensters binnen 0,02 beeldpunt gelijk aan de plek erna.
+- De telefoon draaien: tijdens de film, in beide richtingen, en midden in de overgang.
+- Overslaan met de knop en met Escape, een tik tijdens de overgang, minder beweging, een tweede bezoek, en de film nog eens bekijken.
+- Achter de i staan de 11 foto's die nu in de film zitten.
+- Een film die niet laadt, een model dat niet laadt, en een browser die de film niet uit zichzelf start.
+- De controle van HyperFrames: geen fouten. In de proef vond hij drie zinnen die te kort in beeld stonden; die staan nu een tel langer.
+
+### Nog open
+
+- Tim ziet deze versie eerst op de besloten proefpagina. De openbare pagina `proef/` houdt de eerste versie tot hij akkoord geeft.
+- De hoofdmaten van #229 staan in `main`, maar het webmodel is nog van daarvoor. Bij een nieuw webmodel moeten `camera.py` en `maak.sh` opnieuw
+  draaien, anders verspringt de gevel in de overgang.
+- Twee kleine dingen in een venster dat bijna vierkant is of op een tablet rechtop. In de strook kan de rand naast de film een half beeld voor- of
+  achterlopen. En op een tablet rechtop houdt een foto recht op aan de rand van het doek, met een baan kleur ernaast.
 
 ## 25 en 26 december 2026: texturen, licht en doorkijk in de proef met het volledige model (#232, Claude Opus 5.6)
 
@@ -1465,3 +1536,110 @@ De uitvoer staat in `cache/volledig/<commit>/`, de data voor de pagina in de map
 het licht 46 minuten. Er is 3 GB schijf nodig. Het licht vraagt `swiftc` (Command Line Tools van Apple) en een videokaart met Metal die stralen
 kan volgen. Publiceren doet de opdracht niet.
 
+## 26 december 2026: het volledige model online, met de film ervoor (#240, Claude Opus 5.6)
+
+Tim koos voorlopig voor GitHub Pages; een andere hosting komt later. Eerst speelt de film, en in die minuut laadt het hele model op de
+achtergrond, zo volledig mogelijk. Het staat op `/proef-volledig/`. Het bekende adres `/proef/` stuurt een browser die het aankan
+daarheen.
+
+### Hoe het werkt
+
+- **Losse bestanden.** De data van 400 MB is geknipt in ruim 860 bestanden van hoogstens 8,6 MB (`delen_site.mjs`). Safari bewaart niets boven 10 MB, en
+  een webserver die geen stukken uit een bestand geeft kan het nu ook aan.
+- **Eerst de plek waar je begint**, alle kanten op, dan de andere standpunten in de volgorde van de rij bovenaan, dan de rest (`vooruit.js`). Een computer zet
+  alles meteen op de videokaart: 456 MB vorm en 342 MB textuur. Een telefoon heeft daar geen geheugen voor. Die haalt 290 MB naar de voorraad van de browser,
+  op de schijf, en pakt er steeds uit wat hij nodig heeft.
+- **De film gaat voor.** Chrome haalt van een video maar 10 tot 30 seconden vooruit binnen. Het model laadt door zolang er vier seconden film klaarligt.
+  Hoeveel er tegelijk gevraagd wordt, volgt de gemeten snelheid: 3 tot 24 bestanden.
+- **Op mobiel internet of met databesparing** laadt Chrome op Android alleen wat je ziet. Safari vertelt een pagina niets over de verbinding, dus een iPhone
+  haalt altijd alles op.
+- **Niet klaar als de film stopt?** Dan wacht de laatste foto hoogstens vier seconden, als er geen gaten meer in beeld zijn. De rest komt daarna.
+- **Uitwegen.** Zonder WebGPU ga je naar de gewone kijker. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger. Loopt hij dan weer vast,
+  dan krijgt hij een dag lang de gewone kijker. Zelf kiezen kan met `/proef/?gewoon`.
+
+### De foto precies op het model
+
+- **De camera van de film rekende met de oude hoogte.** `camera.py` las `gebouw.toml` zonder de omrekening naar de gebouwde maten (#195). De nok en het torentje
+  kwamen daardoor een procent te laag uit. Nu leest hij dezelfde maten als `bouw.py`. De voorgevel ligt nog gemiddeld 0,45 procent van de fotobreedte
+  naast GN8177; dat was 1,08 procent. De fotograaf staat op 1,28 m hoogte in plaats van 0,74 m.
+- De film zelf hoefde niet over. De plek van de camera staat in `gegevens.js`, los van de video.
+- De gewone kijker heeft nog het model van voor de nieuwe hoogte. Daar hoort de oude camera bij, en die staat er ook nog.
+
+### Gemeten
+
+**Op het echte adres**, vanaf de Mac mini, met een lege voorraad, twee ritten per formaat:
+
+| | Telefoonformaat | Computer |
+|---|---|---|
+| Alles binnen na | 16 en 35 s | 17 en 22 s |
+| Opgehaald | 288 MB | 370 MB |
+| Verzoeken, en weigeringen van GitHub | 673, 0 | 887, 0 |
+| Gemiste filmbeelden | 0 van 3.122 | 1 van 575, in de eerste tien seconden |
+| Overgang begint na | 55 en 56 s | 56 s |
+
+Bij de rit van 35 seconden gaf GitHub 11 MB per seconde, bij de andere 27 tot 37. Bij een derde rit op telefoonformaat haperde GitHub op één bestand, en was na
+een minuut nog niet alles binnen. Dat is daarna hersteld (zie "Wat onderweg misging").
+
+**Over een nagebootste verbinding:**
+
+| | Alles binnen na | De film |
+|---|---|---|
+| Telefoonformaat, 50 Mbit/s | 49,8 s | loopt nergens achter |
+| Computer, 10 Mbit/s | niet binnen de film: 733 van de 3.482 delen kwamen erna | loopt nergens achter; geen gaten bij de overgang |
+
+**Een tweede bezoek** komt uit de voorraad van de browser: het model staat er na 2,7 s (computer) en 3,4 s (telefoonformaat). In de motor van Safari werden
+nog 2 bestanden opgehaald, samen 16 kB. Dat lukt alleen als het toestel genoeg vrije ruimte heeft: met een voorraad van 75 MB kwam bijna alles opnieuw.
+
+**Rondlopen met alles geladen**, het vaste rondje van een halve minuut:
+
+| | Telefoon, 402 × 874 (3×) | Computer, 1440 × 900 (2×) |
+|---|---|---|
+| Beelden per seconde, gemiddeld en traagste 5% | 60 en 60 | 60 en 56 |
+| Scherpte | 99% | 88% |
+| Driehoeken, hoogste | 1,09 miljoen | 2,90 miljoen |
+
+**Geheugen** in de motor van Safari, op telefoonformaat: 0,6 tot 0,67 GB, met een piek van 0,72 GB op 50 Mbit/s en 0,95 GB op volle snelheid. De film maakt daarin
+geen verschil.
+
+### Getoetst
+
+- De hele film met de overgang, liggend en staand, in de motoren van Chrome en Safari (WebKit op macOS 27.3).
+- De telefoon draaien tijdens de film en midden in de overgang. Overslaan. De film nog eens bekijken via de i. Minder beweging. Een telefoon in de spaarstand,
+  die een film niet uit zichzelf start.
+- Op het echte adres: het bekende adres met telefoon en computer, `?gewoon`, een browser zonder WebGPU, een toestel dat eerder vastliep, en de twee oude pagina's.
+- Een server die weigert boven 120 verzoeken per tien seconden: de kijker is dan even stil en gaat daarna verder. Er blijft niets weg: alles is binnen na 78 s
+  (telefoonformaat) en 89 s (computer).
+- Een server die hapert: een 503 op één databestand, op een script, op het stijlblad, en willekeurig op 5 procent van de bestanden. Alles komt binnen. Blijft een
+  script weg, dan staat er "Het laden is mislukt" met een knop om het opnieuw te proberen.
+- `loopproef.mjs`: dezelfde uitkomst als `main`.
+
+### Wat onderweg misging
+
+- **Het model stond te laag achter de foto.** De overgang gaf de kanteling en de verschuiving van de foto niet door aan de motor.
+- **Wachten tot de hele film binnen was** kostte tot 12 seconden. Chrome haalt een video nooit helemaal vooruit binnen. Nu telt wat er klaarligt.
+- **Doorvragen na een weigering.** De nagebootste server moest 510 keer weigeren. Nu houdt de kijker zich even stil: 59 tot 99 keer.
+- **Een hapering van GitHub.** Bij één rit gaf GitHub op één bestand een 503. De kijker haalde het alsnog op, maar deed daarna het hele bezoek rustig aan. De tweede
+  poging kreeg de 503 bovendien terug uit de voorraad van de browser. En was het een script geweest, dan was de pagina op "Laden" blijven staan. Nu wacht alleen
+  dat ene bestand, en laadt de pagina zichzelf zo nodig één keer opnieuw. Een nagebootste 503 kost nog ruim een seconde.
+- **Blauwe ramen bij grijs weer.** Glas bleef de blauwe lucht spiegelen als het bewolkt was, het duidelijkst in de topgevel. Steen, dak en hout deden dat al goed.
+- **Een klein verschil dat ik eerst over het hoofd zag.** Op een klein beeld leek de foto goed te liggen. Pas op 1600 beeldpunten breed was te zien dat de nok een
+  procent te laag zat.
+
+### Nog open
+
+- **Niet op een echte telefoon gemeten.** Dat kan alleen Tim.
+- **100 GB verkeer per maand** is waar GitHub Pages voor bedoeld is: ongeveer 300 eerste bezoeken. Voor meer bezoekers is de andere hosting nodig.
+- **De vensters met glas in lood** zijn in grijs lichter dan op de foto. In de overgang zie je ze oplichten.
+- **De film krijgt een derde versie** (#236). Die komt erin met opnieuw inpakken en plaatsen; de data van het model verandert dan niet.
+
+### Online zetten
+
+```
+THREE_DELEN=<cache/volledig/<commit>/delen> THREE_SITE=<map> THREE_FILM=1 node gereedschap/delen.mjs site
+THREE_BRON=<map>/volledig THREE_FILM=1 gereedschap/publiceer.sh "<bericht>" proef-volledig
+gereedschap/publiceer.sh "<bericht>" proef alleen-doorsturen     # eenmalig, of als proef/ is vervangen zonder het stukje dat doorstuurt
+```
+
+De eerste keer uploaden van 400 MB duurde 43 seconden, en het opbouwen bij GitHub ruim twee minuten. Is de data gelijk gebleven, dan is opnieuw plaatsen in twaalf
+seconden klaar. De site is samen ongeveer 820 MB; GitHub Pages staat 1 GB toe. Een nieuw model vervangt dus het oude, het kan er niet naast. Teruggaan: haal het
+stukje tussen `doorsturen: begin` en `doorsturen: eind` uit `proef/index.html` op `gh-pages`.
