@@ -1,5 +1,6 @@
-// De texturen: eerst van alles een kleine maat (10 MB samen), daarna alleen wat je van dichtbij ziet in de volle maat.
-// Een vast budget houdt het geheugen van een telefoon in de hand: is dat vol, dan gaat eerst terug wat het minst telt voor zijn omvang.
+// De texturen: eerst van alles een kleine maat (10 MB samen), daarna wat je van dichtbij ziet in de volle maat. Elke maat is een eigen bestand.
+// Een vast budget houdt het geheugen van een telefoon in de hand: is dat vol, dan gaat eerst terug wat het minst telt voor zijn omvang. Past alles
+// erin, zoals op een computer, dan komt daarna ook de rest.
 import { zichtbaar } from './model.js';
 
 export class Texturen {
@@ -11,23 +12,25 @@ export class Texturen {
       etc1s: kan.has('texture-compression-etc2') ? soort([0, 1], 'etc2-rgb8unorm', 'etc2-rgba8unorm') : kan.has('texture-compression-bc') ? soort([2, 3], 'bc1-rgba-unorm', 'bc3-rgba-unorm') : soort([13, 13], 'rgba8unorm'),
       uastc: kan.has('texture-compression-astc') ? soort([10, 10], 'astc-4x4-unorm') : kan.has('texture-compression-bc') ? soort([7, 7], 'bc7-rgba-unorm') : soort([13, 13], 'rgba8unorm'),
     };
-    this.t = new Map(Object.entries(inhoud.texturen).map(([naam, [b, h, u, bytes, plekB, eind, k0, bestand, plek, kop, maten]]) => [naam, { naam, b, h, bytes, plekB, eind, k0, bestand, plek, kop, maten, nu: -1, wil: k0, belang: 0, bezig: false, gebruikt: 0, ruim: grootst ? Math.max(0, Math.ceil(Math.log2(Math.max(b, h) / grootst))) : 0 }]));
+    this.t = new Map(Object.entries(inhoud.texturen).map(([naam, [b, h, u, bytes, begin, plekB, eind, k0, nr, maten]]) => [naam, { naam, b, h, bytes, begin, plekB, eind, k0, nr, maten, nu: -1, wil: k0, belang: 0, bezig: false, gebruikt: 0, ruim: grootst ? Math.max(0, Math.ceil(Math.log2(Math.max(b, h) / grootst))) : 0 }]));
     this.gebruikers = new Map();
     motor.stof.forEach((s, i) => { for (const n of [s.kleur, s.nr, s.lm, s.lmZon]) if (n) { if (!this.gebruikers.has(n)) this.gebruikers.set(n, []); this.gebruikers.get(n).push(i); } });
-    this.som = 0; this.onderweg = 0; this.opgehaald = 0; this.wachtrij = [];
+    this.som = 0; this.onderweg = 0; this.opgehaald = 0;
+    this.alles = false;              // haal ook op wat je nu niet ziet (vooruit.js)
+    this.tekort = 0; this.nog = 0;   // hoeveel texturen in beeld scherper moeten, en hoeveel bytes dat nog is
   }
   zicht(naam) { return this.t.get(naam)?.zicht; }
 
-  /** De kleine maten van alle texturen, in stukken: de lucht en het licht buiten komen als eerste. */
+  /** De kleine maten van alle texturen, een paar bestanden: de lucht en het licht buiten komen als eerste. */
   async begin(voortgang) {
-    const alle = [...this.t.values()].sort((a, b) => a.plekB - b.plekB), stukken = [];
-    for (const t of alle) { const l = stukken.at(-1); if (l && t.plekB + t.eind - l.van < 1.2e6) { l.tot = t.plekB + t.eind; l.t.push(t); } else stukken.push({ van: t.plekB, tot: t.plekB + t.eind, t: [t] }); }
+    const alle = [...this.t.values()], stukken = [];
+    for (const t of alle) (stukken[t.begin] ||= []).push(t);
     let klaar = 0;
-    await Promise.all(stukken.map(async (s) => {
-      const b = await this.haal('data/beeld_begin.bin', s.van, s.tot);
-      this.opgehaald += s.tot - s.van;
-      await Promise.all(s.t.map(async (t) => {
-        t.klein = b.slice(t.plekB - s.van, t.plekB - s.van + t.eind);
+    await Promise.all(stukken.map(async (s, i) => {
+      const b = await this.haal(`data/begin_${i}.bin`);
+      this.opgehaald += b.byteLength;
+      await Promise.all(s.map(async (t) => {
+        t.klein = b.slice(t.plekB, t.plekB + t.eind);
         try { const r = await this.werkers.doe({ taak: 'textuur', stukken: [[0, t.klein]], bytes: t.bytes, van: t.k0, tot: this.aantal(t), soort: this.soort }); await zichtbaar(); this.zet(t, t.k0, r); } catch (e) { console.warn('textuur:', t.naam, e.message); }
         klaar++; voortgang?.(klaar / alle.length);
       }));
@@ -59,8 +62,11 @@ export class Texturen {
     for (let k = van; k < aantal; k++) t.groot += Math.ceil(Math.max(1, t.b >> k) / blok) * Math.ceil(Math.max(1, t.h >> k) / blok) * per;
     Object.assign(t, { tex, nu: van, formaat, blok, per, aantalMaten: aantal, zicht: tex.createView() });
     this.som += t.groot;
-    this.bijNieuw?.(t.naam);
+    this.bijNieuw?.(t);
   }
+  naam(t, k) { return `data/beeld_${t.nr}_${k}.bin`; }
+  /** Past alles op zijn scherpst in het budget? Na begin(). */
+  past() { let s = 0; for (const t of this.t.values()) if (t.nu >= 0) s += this.omvang(t, Math.min(t.k0, t.ruim)); return s < this.budget; }
   /** Bytes op de videokaart vanaf maat k0. */
   omvang(t, k0) {
     if (!t.omvang) { t.omvang = [0]; for (let k = t.aantalMaten - 1; k >= 0; k--) t.omvang.unshift(t.omvang[0] + Math.ceil(Math.max(1, t.b >> k) / t.blok) * Math.ceil(Math.max(1, t.h >> k) / t.blok) * t.per); }
@@ -69,12 +75,12 @@ export class Texturen {
 
   /** Welke maat is er nu nodig? nodig: Map van naam naar [maat (0 = vol), belang]. Haalt op wat ontbreekt en ruimt op wat te veel is. */
   stap(nodig, tegelijk = 4) {
-    this.tekort = 0;
+    this.tekort = this.nog = 0;
     const er = [...this.t.values()].filter((t) => t.nu >= 0), wil = [];
     let som = 0;
     for (const t of er) {
       const n = nodig.get(t.naam);
-      t.wil = n ? Math.max(t.ruim, Math.min(t.k0, n[0])) : t.k0; t.belang = n ? n[1] : 0; t.af = 0;
+      t.wil = this.alles ? Math.min(t.k0, t.ruim) : n ? Math.max(t.ruim, Math.min(t.k0, n[0])) : t.k0; t.belang = n ? n[1] : 0; t.af = 0;
       som += this.omvang(t, t.wil);
     }
     // Past het samen niet, dan gaat er telkens een maat af van wat het minst telt voor zijn omvang. Elke maat minder is twee keer zo
@@ -91,10 +97,15 @@ export class Texturen {
       som -= this.omvang(wie, wie.wil) - this.omvang(wie, ++wie.wil); wie.af++;
     }
     const nu = performance.now();
-    for (const t of er) if (t.wil < t.nu) { this.tekort++; if (!t.bezig && !(t.later > nu)) wil.push(t); }
+    for (const t of er) {
+      if (t.wil >= t.nu || t.later > nu) continue;
+      const maat = nodig.has(t.naam) ? Math.max(t.wil, nodig.get(t.naam)[0]) : t.nu;
+      if (maat < t.nu) { this.tekort++; for (let k = maat; k < t.nu; k++) this.nog += t.maten[k][1]; }
+      if (!t.bezig) wil.push(t);
+    }
     wil.sort((a, b) => b.belang * (b.nu - b.wil) - a.belang * (a.nu - a.wil));
     for (const t of wil) {
-      if (this.onderweg >= tegelijk) break;
+      if (this.onderweg >= (t.belang ? tegelijk : Math.min(4, tegelijk - 1))) break;
       let k = t.wil, bij = this.omvang(t, k) - t.groot;
       while (k < t.nu && this.som + this.beloofd() + bij > this.budget && !this.ruimOp(bij, t)) { k++; bij = this.omvang(t, k) - t.groot; }
       if (k < t.nu) this.haalOp(t, k, bij);
@@ -115,10 +126,9 @@ export class Texturen {
   async haalOp(t, k, bij) {
     t.bezig = true; t.beloofd = bij; this.onderweg++;
     try {
-      const van = t.maten[t.nu - 1][0], tot = t.maten[k][0] + t.maten[k][1], eind = t.nu;
-      const d = await this.haal(`data/beeld_${t.bestand}.bin`, t.plek + van, t.plek + tot);
-      this.opgehaald += tot - van;
-      const r = await this.werkers.doe({ taak: 'textuur', stukken: [[0, t.klein], [van, d]], bytes: t.bytes, van: k, tot: eind, soort: this.soort }, [d]);
+      const eind = t.nu, stukken = await Promise.all(t.maten.slice(k, eind).map(async ([plek], i) => [plek, await this.haal(this.naam(t, k + i), { rustig: !t.belang, vers: !!t.mis })]));
+      this.opgehaald += stukken.reduce((s, [, d]) => s + d.byteLength, 0);
+      const r = await this.werkers.doe({ taak: 'textuur', stukken: [[0, t.klein], ...stukken], bytes: t.bytes, van: k, tot: eind, soort: this.soort }, stukken.map(([, d]) => d));
       await zichtbaar();
       this.zet(t, k, r);
       t.mis = 0;

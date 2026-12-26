@@ -80,10 +80,20 @@ export class Motor {
   }
 
   // ---------------------------------------------------------------- opbouw: buffers, materialen en programma's
-  async zetModel(model, inhoud, plekken, voortgang) {
+  /** Maakt ruimte voor de pagina's van het model. Weigert de videokaart zo'n groot stuk geheugen, dan een kleiner. Geeft terug hoeveel erin passen. */
+  async maakRuimte(plekken, paginaBytes) {
+    const { limits } = this.device;
+    for (let n = Math.min(plekken, Math.floor(Math.min(limits.maxStorageBufferBindingSize, limits.maxBufferSize) / paginaBytes)); ; n = Math.floor(n * 0.6)) {
+      this.device.pushErrorScope('out-of-memory');
+      const b = this.buffer(n * paginaBytes, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST), vol = await this.device.popErrorScope();
+      if (!vol) { this.paginaBuf = b; return n; }
+      b.destroy();
+      if (n < 400) throw new Error('de videokaart heeft te weinig geheugen vrij');
+    }
+  }
+  async zetModel(model, inhoud, voortgang) {
     const { device } = this, G = GPUBufferUsage, L = GPUShaderStage, nG = model.groepen.length;
     this.model = model; this.inhoud = inhoud;
-    this.paginaBuf = this.buffer(plekken * model.paginaBytes, G.STORAGE | G.COPY_DST);
     this.blokBuf = this.buffer(model.B * 32, G.STORAGE | G.COPY_DST);
     const MB = 20000, MS = 16000;           // hoogstens zoveel blokjes in beeld en per schaduwkaart
     this.zichtBuf = this.buffer((MB + MS) * 8, G.STORAGE | G.COPY_DST);
@@ -303,26 +313,27 @@ export class Motor {
     for (let i = 0; i < 60; i++) { if (this.model.kies(k, keus)) return; grover(); }
     keus.nB = keus.nH = keus.trek.length = 0;
   }
+  /** Beeldpunten per radiaal bij deze kijkhoek (graden). */
+  perRadBij(fov) { return this.uit[1] / 2 / Math.tan((fov * Math.PI) / 360); }
   /** Het beeld vanaf een andere plek, om vast op te halen wat daar nodig is (weeg in model.js). */
   beeldVan({ oog, yaw, pitch, fov }) {
     const [B, H] = this.uit;
-    return { oog, vp: keer(perspectief(fov, B / H, DICHTBIJ), kijk(oog, yaw, pitch)), perRad: H / 2 / Math.tan((fov * Math.PI) / 360) };
+    return { oog, vp: keer(perspectief(fov, B / H, DICHTBIJ), kijk(oog, yaw, pitch)), perRad: this.perRadBij(fov) };
   }
-  /** z: { oog, yaw, pitch, fov, schaal, belichting, plaatselijk, licht, stil, hoogstens, grens, scherpte, schaduwKaart, kies } */
+  /** z: { oog, yaw, pitch, rol, schuif, fov, schaal, belichting, plaatselijk, licht, stil, hoogstens, grens, scherpte, schaduwKaart, kies } */
   teken(z) {
     const { device, model } = this, q = device.queue, [B, H] = this.uit, D = this.beeldData;
     if (!this.stapelG) this.maakStapel();
     const w = Math.min(this.groot[0], Math.max(64, Math.round(B * z.schaal))), h = Math.min(this.groot[1], Math.max(64, Math.round(H * z.schaal)));
-    const P = perspectief(z.fov, B / H, DICHTBIJ), V = kijk(z.oog, z.yaw, z.pitch), vp = keer(P, V);
+    const P = perspectief(z.fov, B / H, DICHTBIJ, z.schuif), V = kijk(z.oog, z.yaw, z.pitch, z.rol), vp = keer(P, V);
     this.nr++;
     const jx = halton((this.nr % 1024) + 1, 2) - 0.5, jy = halton((this.nr % 1024) + 1, 3) - 0.5;
     const J = een(); J[12] = (2 * jx) / w; J[13] = (-2 * jy) / h;
-    const vpJ = keer(J, vp), terug = omgekeerd(keer(J, keer(P, kijk([0, 0, 0], z.yaw, z.pitch))));
+    const vpJ = keer(J, vp), terug = omgekeerd(keer(J, keer(P, kijk([0, 0, 0], z.yaw, z.pitch, z.rol))));
     this.vp = vp; this.inMaat = [w, h];
 
     // welke blokjes?
-    const perRad = H / 2 / Math.tan((z.fov * Math.PI) / 360);
-    this.perRad = perRad;
+    const perRad = (this.perRad = this.perRadBij(z.fov));
     let lijstKlaar = !z.kies && !this.lijstNieuw;
     if (!lijstKlaar) {
       this.dek = dekVan(model, z.oog);

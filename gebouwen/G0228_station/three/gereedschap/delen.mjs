@@ -5,8 +5,7 @@
 //   node delen.mjs pagina            verdeelt ze over pagina's en schrijft vorm_*.bin en blokjes.bin
 //   node delen.mjs ktx               zet de beelden om naar KTX2, voor de videokaart; wat niet veranderd is komt uit three/cache/ktx2
 //   node delen.mjs texturen          bundelt die beelden, de planten en de rondom-beelden, en schrijft inhoud.json
-//   node delen.mjs site              zet de pagina met die data in THREE_SITE/volledig. Los van "alles", want publiceer.sh zet
-//                                    alles wat in die map staat online
+//   node delen.mjs site              zet de pagina met die data in THREE_SITE/volledig, geknipt in kleine bestanden (delen_site.mjs)
 //
 // In:  THREE_UIT (de volledige bouw: scene.json, *.glb, tex/ en licht/ van licht_opslag.py) en THREE_SITE/data (planten.bin van pak.mjs)
 // Uit: THREE_DELEN (standaard three/delen) en THREE_SITE/volledig
@@ -23,7 +22,7 @@
 //   dan       lichtkaart: 2 x 15 bits; of licht per punt: helderheid als logaritme (9 bits), kleur (2 x 7) en deel zon (7).
 //             De bovenste twee bits zijn de betrouwbaarheid
 import { execFileSync } from 'node:child_process';
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync, writeSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
@@ -388,27 +387,13 @@ async function pagina() {
   console.log(`${driehoeken} driehoeken en ${punten} punten over alle niveaus; per blokje ${(driehoeken / B).toFixed(0)} en ${(punten / B).toFixed(0)}`);
 }
 
-// ---------------------------------------------------------------- de pagina met alles erbij
-/** Op een Mac (APFS) kost een kopie met cp -c geen schijfruimte. Elders is het een gewone kopie. */
-function kloon(van, naar) { try { execFileSync('cp', ['-c', van, naar], { stdio: 'ignore' }); } catch { copyFileSync(van, naar); } }
-function site() {
-  const web = join(THREE_MAP, 'web', 'volledig'), naar = join(SITE, 'volledig'), NM = join(HIER, 'node_modules'), v = Date.now().toString(36);
-  rmSync(naar, { recursive: true, force: true });
-  for (const m of ['lib', 'data']) mkdirSync(join(naar, m), { recursive: true });
-  // een nieuwe versie van de code moet niet uit de cache van de browser komen; de data heeft zijn eigen versie (inhoud.json)
-  for (const f of readdirSync(web)) writeFileSync(join(naar, f), readFileSync(join(web, f), 'utf8').replace(/(from '\.\/\w+\.js|src="pagina\.js|'werker\.js)/g, `$1?v=${v}`));
-  for (const f of ['three/examples/jsm/libs/basis/basis_transcoder.js', 'three/examples/jsm/libs/basis/basis_transcoder.wasm', 'meshoptimizer/meshopt_decoder.js']) copyFileSync(join(NM, f), join(naar, 'lib', f.split('/').pop()));
-  for (const f of readdirSync(DELEN)) if (f.endsWith('.bin') || f === 'inhoud.json') kloon(join(DELEN, f), join(naar, 'data', f));
-  console.log(`site: ${naar}`);
-}
-
 const [taak, wat] = process.argv.slice(2);
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (taak === 'vorm') await vorm(wat);
   else if (taak === 'pagina') await pagina();
   else if (taak === 'ktx') await (await import('./delen_ktx2.mjs')).default({ UIT, SITE, CACHE: join(THREE_MAP, 'cache', 'ktx2') });
   else if (taak === 'texturen') await (await import('./delen_beeld.mjs')).default({ UIT, SITE, DELEN, BESTAND, leesPlanten });
-  else if (taak === 'site') site();
+  else if (taak === 'site') (await import('./delen_site.mjs')).default({ DELEN, SITE, THREE_MAP, NM: join(HIER, 'node_modules') });
   // elk in een eigen proces: het rekenen aan de buitenkant vraagt veel werkgeheugen
   else if (taak === 'alles') {
     for (const t of ['vorm binnen --opnieuw', 'vorm buiten --opnieuw', 'pagina', 'ktx', 'texturen']) execFileSync(process.execPath, ['--max-old-space-size=3000', fileURLToPath(import.meta.url), ...t.split(' ')], { stdio: 'inherit' });

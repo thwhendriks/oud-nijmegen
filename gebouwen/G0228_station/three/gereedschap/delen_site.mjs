@@ -1,0 +1,91 @@
+// Zet de pagina met het volledige model klaar voor een gewone webserver, zoals GitHub Pages: alleen losse bestanden, geen programma erachter.
+// Aangeroepen door delen.mjs (taak "site").
+//
+// De bak schrijft een paar grote bestanden. Hier worden die geknipt in stukken die de kijker in één keer nodig heeft: een paar pagina's van de
+// vorm die bij elkaar horen, of één maat van een textuur. Drie redenen:
+//   - de browser bewaart ze. Safari bewaart niets boven 10 MB, dus grote bestanden kwamen elke keer opnieuw van internet
+//   - het werkt overal. Niet elke webserver geeft een stuk uit een groot bestand (HTTP Range)
+//   - het blijven er niet te veel: een webserver weigert wie te vaak achter elkaar iets vraagt
+//
+// Met THREE_FILM=1 komt de film ervoor, uit three/uit/film of THREE_FILM_UIT (van film/maak.sh). Er zitten archieffoto's in: of die openbaar
+// online gaan beslist de gebruiker.
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const SAMEN = 8;                 // pagina's per bestand: 16% meer op te halen dan met losse pagina's, en bijna zeven keer minder verzoeken
+const EERST = 1e6, KLEIN = 1.2e6, PLANTEN = 4e6;      // bytes: de vorm die er altijd is, de kleine maten van de texturen, de beplanting
+const LIB = ['three/examples/jsm/libs/basis/basis_transcoder.js', 'three/examples/jsm/libs/basis/basis_transcoder.wasm', 'meshoptimizer/meshopt_decoder.js'];
+
+export default function site({ DELEN, SITE, THREE_MAP, NM }) {
+  const naar = join(SITE, 'volledig'), web = join(THREE_MAP, 'web');
+  rmSync(naar, { recursive: true, force: true });
+  for (const m of ['lib', 'data', 'film']) mkdirSync(join(naar, m), { recursive: true });
+  for (const f of LIB) cpSync(join(NM, f), join(naar, 'lib', f.split('/').pop()));
+  knip(DELEN, join(naar, 'data'));
+  pagina(web, naar, film(web, naar, THREE_MAP));
+  const maten = readdirSync(naar, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => statSync(join(f.parentPath, f.name)).size);
+  console.log(`site: ${maten.length} bestanden, ${(maten.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB, het grootste ${(Math.max(...maten) / 1e6).toFixed(1)} MB, in ${naar}`);
+}
+
+function knip(DELEN, data) {
+  const inhoud = JSON.parse(readFileSync(join(DELEN, 'inhoud.json'), 'utf8')), schrijf = (naam, d) => writeFileSync(join(data, naam), d);
+  let open = '', bytes = null;
+  const uit = (naam) => { if (open !== naam) { open = naam; bytes = readFileSync(join(DELEN, naam)); } return bytes; };       // hoogstens één groot bestand tegelijk in het geheugen
+
+  // de vorm: pagina's die in de bak achter elkaar staan horen bij elkaar. In inhoud.json: [bestand, plek daarin, bytes, ...]
+  const { paginas } = inhoud.vorm;
+  let nr = -1, stuk = null;
+  const sluit = () => { if (stuk) schrijf(`vorm_${nr}.bin`, uit(`vorm_${stuk.bron}.bin`).subarray(stuk.van, stuk.tot)); };
+  inhoud.vorm.paginas = paginas.map(([bron, plek, maat, eerste, aantal, klasse, ...rest]) => {
+    const vast = klasse < 0;
+    if (!stuk || stuk.bron !== bron || stuk.vast !== vast || stuk.tot !== plek || (vast ? stuk.klasse !== klasse || plek + maat - stuk.van > EERST : stuk.n === SAMEN)) { sluit(); nr++; stuk = { bron, vast, klasse, van: plek, tot: plek, n: 0 }; }
+    stuk.tot = plek + maat; stuk.n++;
+    return [nr, plek - stuk.van, maat, eerste, aantal, klasse, ...rest];
+  });
+  sluit();
+
+  // de texturen: alle kleine maten samen in begin_*.bin, en elke scherpe maat apart. In inhoud.json: [breed, hoog, uastc, bytes, begin, plek
+  // daarin, bytes daarin, eerste kleine maat, nummer, [plek in de textuur, bytes] per scherpe maat]
+  const rij = Object.entries(inhoud.texturen).sort((a, b) => a[1][4] - b[1][4]), klein = [];
+  for (const [, t] of rij) { const l = klein.at(-1), eind = t[4] + t[5]; if (l && eind - l[0] < KLEIN) l[1] = eind; else klein.push([t[4], eind]); t.begin = klein.length - 1; }
+  klein.forEach(([van, tot], i) => schrijf(`begin_${i}.bin`, uit('beeld_begin.bin').subarray(van, tot)));
+  rij.forEach(([, t], i) => { t.nr = i; });
+  for (const [, t] of [...rij].sort((a, b) => a[1][7] - b[1][7])) t[10].forEach(([plek, maat], k) => schrijf(`beeld_${t.nr}_${k}.bin`, uit(`beeld_${t[7]}.bin`).subarray(t[8] + plek, t[8] + plek + maat)));
+  inhoud.texturen = Object.fromEntries(Object.entries(inhoud.texturen).map(([naam, t]) => { const [b, h, uastc, heel, plekB, eind, k0, , , , maten] = t; return [naam, [b, h, uastc, heel, t.begin, plekB - klein[t.begin][0], eind, k0, t.nr, maten]]; }));
+
+  for (const [soort, delen] of Object.entries(inhoud.planten)) {
+    const d = Buffer.concat(delen.map(([f]) => readFileSync(join(DELEN, f)))), n = Math.ceil(d.length / PLANTEN);
+    inhoud.planten[soort] = Array.from({ length: n }, (_, i) => { const s = d.subarray(i * PLANTEN, (i + 1) * PLANTEN), f = `planten_${soort}_${i}.bin`; schrijf(f, s); return [f, s.length]; });
+  }
+  for (const f of readdirSync(DELEN)) if (/^(blokjes|botsen|gras|lucht|spiegel_\w+)\.bin$/.test(f)) cpSync(join(DELEN, f), join(data, f));
+  // de kijker zet de versie achter elke naam, en de browser haalt een naam die hij al heeft nooit opnieuw op
+  inhoud.versie = createHash('sha1').update(JSON.stringify(inhoud)).digest('hex').slice(0, 10);
+  schrijf('inhoud.json', JSON.stringify(inhoud));
+}
+
+/** Zet de speler neer, en de film als die erbij hoort. Zonder film doet de speler niets. */
+function film(web, naar, THREE_MAP) {
+  const bron = resolve(process.env.THREE_FILM_UIT || join(THREE_MAP, 'uit', 'film')), erbij = process.env.THREE_FILM === '1';
+  if (erbij && !existsSync(join(bron, 'gegevens.js'))) throw new Error(`THREE_FILM=1, maar er staat geen film in ${bron}: draai eerst film/maak.sh`);
+  cpSync(join(web, 'film'), join(naar, 'film'), { recursive: true });
+  if (erbij) cpSync(bron, join(naar, 'film'), { recursive: true });
+  return erbij;
+}
+
+function pagina(web, naar, metFilm) {
+  const v = Date.now().toString(36), bron = join(web, 'volledig'), gewoon = readFileSync(join(web, 'index.html'), 'utf8');
+  // een nieuwe versie van de code moet niet uit de cache van de browser komen; de data heeft zijn eigen versie (inhoud.json)
+  const vers = (f) => writeFileSync(join(naar, f), readFileSync(join(naar, f), 'utf8').replace(/(from '\.\/[\w/]+\.js|(?:src|href)="[\w/]+\.(?:js|css)|'werker\.js)/g, `$1?v=${v}`));
+  for (const f of readdirSync(bron)) { cpSync(join(bron, f), join(naar, f)); vers(f); }
+  vers('film/speler.js');
+  // het begin van de film en het blad met de makers staan in de gewone kijker: hier dezelfde
+  const neem = (wat, patroon) => { const g = gewoon.match(patroon); if (!g) throw new Error(`${wat} staat niet in web/index.html`); return g[0]; };
+  const vast = "'station3-vastgelopen'", script = neem('het begin van de film', /<script>\s*\/\/ Hoort er een film bij[\s\S]*?<\/script>/);
+  if (script.split(vast).length !== 2) throw new Error(`${vast} hoort één keer in het begin van de film te staan`);
+  // liep deze pagina net vast, dan niet nog eens de hele film: daarvoor houdt pagina.js zijn eigen spoor bij
+  const stukken = { 'film: begin': script.replace(vast, "'volledig-spoor'"), 'film: blad': neem('het blad van de film', /<dialog class="film-blad"[\s\S]*?<\/dialog>/) };
+  let html = readFileSync(join(naar, 'index.html'), 'utf8');
+  for (const [merk, tekst] of Object.entries(stukken)) { if (html.split(`<!-- ${merk} -->`).length !== 2) throw new Error(`<!-- ${merk} --> hoort één keer in volledig/index.html te staan`); html = html.replace(`<!-- ${merk} -->`, () => tekst); }
+  writeFileSync(join(naar, 'index.html'), html.replace('<html ', `<html ${metFilm ? 'data-film ' : ''}data-versie="${v}" `));
+}

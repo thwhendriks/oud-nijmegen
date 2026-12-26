@@ -134,23 +134,26 @@ export class Loper {
   constructor({ el, vloer, hal, plekOp, bijTik, bijZelf }) {
     Object.assign(this, { el, vloer, hal, plekOp, bijTik, bijZelf });
     this.pos = [0, 2, 0]; this.yaw = 0; this.pitch = 0; this.fov = 55;
+    // alleen voor de overgang van de film naar het model: een foto hangt nooit helemaal recht (rol), en haar midden ligt niet midden op het
+    // scherm (schuif, zie perspectief in wiskunde.js). Beweegt de bezoeker zelf, dan lopen ze terug naar nul
+    this.rol = 0; this.schuif = [0, 0]; this.zelf = false;
     this.vlucht = null; this.vaart = { yaw: 0, pitch: 0 }; this.sleep = null; this.toetsen = new Set(); this.wakker = true;
     this.luister();
   }
-  zet(s) { this.pos = [...s.oog]; this.yaw = s.yaw; this.pitch = s.pitch; this.fov = s.fov; this.vlucht = null; this.vaart = { yaw: 0, pitch: 0 }; this.wakker = true; }
-  ga(s) {
+  zet(s) { this.pos = [...s.oog]; this.yaw = s.yaw; this.pitch = s.pitch; this.fov = s.fov; this.rol = s.rol || 0; this.schuif = s.schuif || [0, 0]; this.zelf = false; this.vlucht = null; this.vaart = { yaw: 0, pitch: 0 }; this.wakker = true; }
+  ga(s, duur) {
     // Van het plein (0) naar de hal (1) of het perron (2), of terug, gaat het door de deuren en niet door de muur. Aan weerszijden van de
     // loketten liggen die van het plein en van het perron op één lijn; naar het midden van de hal gaat het voor de loketten langs.
     const h = this.hal, waar = (p) => (this.vloer.isBinnen(p) ? 1 : -p[2] > h.y[1] ? 2 : 0), a = waar(this.pos), b = waar(s.oog), oog = h.z[0] + OOG;
     const x = (a === 1 || (a === 2 && !b) ? this.pos : s.oog)[0] < 0 ? -DEUR_X : DEUR_X, rij = [[x, -12, 1.7], [x, h.y[0] - 3.4, oog], [x, h.y[0] + 4, oog], [x, h.y[0] + 9.6, oog], [x, h.y[1] + 3.6, oog]].map(b2t);
     const deur = a === b ? [] : rij.slice(Math.min(a, b) ? 3 : 0, Math.max(a, b) > 1 ? 5 : 3), pad = [...(a > b ? deur.reverse() : deur), s.oog];
-    this.vlieg(pad, s, deur.length ? pad.map((_, i) => ((i ? (i < pad.length - 1 ? 1 : b) : a) ? 3 : 1)) : null);
+    this.vlieg(pad, s, deur.length ? pad.map((_, i) => ((i ? (i < pad.length - 1 ? 1 : b) : a) ? 3 : 1)) : null, null, duur);
   }
   /** deuren: gaat het door de deuren, dan staat hier per stuk hoeveel langzamer het gaat dan over het plein. Je kijkt dan waar je heen gaat.
-   *  hoog: loop je, dan de hoogtes van baan(). */
-  vlieg(punten, kijk, deuren = null, hoog = null) {
+   *  hoog: loop je, dan de hoogtes van baan(). duur in seconden; zonder dat hangt hij af van de afstand. */
+  vlieg(punten, kijk, deuren = null, hoog = null, duur = null) {
     const pad = [[...this.pos], ...punten], stukken = pad.slice(1).map((p, i) => lengte(min(p, pad[i])) * (deuren?.[i] ?? 1)), som = stukken.reduce((a, b) => a + b, 0);
-    const start = { yaw: this.yaw, pitch: this.pitch, fov: this.fov }, v = { start, pad, stukken, som, t: 0, duur: klem(som / 6 + 0.6, 0.8, deuren?.length > 4 ? 6 : 4.5), lopen: !kijk, hoog, deur: null, pitch: kijk?.pitch ?? start.pitch, fov: kijk?.fov ?? start.fov };
+    const start = { yaw: this.yaw, pitch: this.pitch, fov: this.fov, rol: this.rol, schuif: this.schuif }, v = { start, pad, stukken, som, t: 0, duur: duur ?? klem(som / 6 + 0.6, 0.8, deuren?.length > 4 ? 6 : 4.5), lopen: !kijk, hoog, deur: null, pitch: kijk?.pitch ?? start.pitch, fov: kijk?.fov ?? start.fov };
     if (deuren) {
       const d = min(pad.at(-2), pad[1]);
       v.deur = kortste(start.yaw, Math.atan2(-d[0], -d[2]));
@@ -172,6 +175,7 @@ export class Loper {
       while (i < v.stukken.length - 1 && a > v.stukken[i]) a -= v.stukken[i++];
       const y = this.pos[1];
       this.pos = tussen(v.pad[i], v.pad[i + 1], v.stukken[i] > 0 ? Math.min(1, a / v.stukken[i]) : 1);
+      this.rol = v.start.rol * (1 - s); this.schuif = v.start.schuif.map((x) => x * (1 - s));
       if (v.hoog) this.pos[1] = meng(y, v.hoog[Math.round(s * (v.hoog.length - 1))], 1 - 0.65 ** (dt * DOEL_FPS));
       if (!v.lopen) {
         const heen = v.deur === null ? 0 : gelijk(Math.min(1, v.t / 0.3)), eind = v.deur === null ? s : gelijk(klem((v.t - v.draai) / (1 - v.draai), 0, 1));
@@ -194,7 +198,7 @@ export class Loper {
           }
         }
       }
-      this.bijZelf?.(); beweegt = true;
+      this.bijZelf?.(); this.zelf = beweegt = true;
     } else if (this.liep) {
       // losgelaten in een deur, of vlak naast een muur of zuil: een stap opzij
       const h = this.vloer.hoogte(this.pos[0], this.pos[2], this.pos[1] - 0.6), hier = [this.pos[0], h + OOG, this.pos[2]], vrij = h > -1e8 && this.vloer.vrij(hier, plus(this.pos, this.liep, -1));
@@ -208,6 +212,10 @@ export class Loper {
       q.yaw *= demp; q.pitch *= demp; beweegt = true;
     }
     if (this.wakker) { this.wakker = false; beweegt = true; }
+    if (this.zelf && !this.vlucht && (this.rol || this.schuif[0] || this.schuif[1])) {
+      const deel = Math.max(Math.abs(this.rol), ...this.schuif.map(Math.abs)) < 1e-4 ? 0 : 0.01 ** dt;
+      this.rol *= deel; this.schuif = this.schuif.map((x) => x * deel); beweegt = true;
+    }
     return beweegt;
   }
 
@@ -231,7 +239,7 @@ export class Loper {
       if (!s.bewogen) return;
       // het beeld volgt de vinger
       const perPx = rad(this.fov) / el.clientHeight, dx = (e.clientX - s.lx) * perPx, dy = (e.clientY - s.ly) * perPx, nu = performance.now(), dt = Math.max(8, nu - s.lt);
-      this.yaw += dx; this.pitch = klem(this.pitch + dy, -1.45, 1.45);
+      this.yaw += dx; this.pitch = klem(this.pitch + dy, -1.45, 1.45); this.zelf = true;
       this.vaart = { yaw: (dx / dt) * 16, pitch: (dy / dt) * 16 };
       s.lx = e.clientX; s.ly = e.clientY; s.lt = nu;
       if (this.vlucht && !this.vlucht.lopen) this.vlucht = null;

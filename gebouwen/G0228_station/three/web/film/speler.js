@@ -412,11 +412,21 @@ function vulBlad() {
   }
 }
 
-// ---------------------------------------------------------------- wat kijker.js gebruikt
+// ---------------------------------------------------------------- wat de kijkers gebruiken: kijker.js en volledig/pagina.js
 export const film = {
   magLaden: laden.p,                                  // het zware laden mag beginnen
   voorbij: voorbij.p,                                 // de bezoeker heeft het model in handen
   get bedekt() { return fase === 'film' || fase === 'wacht'; },
+  get wacht() { return fase === 'wacht'; },           // de film is voorbij of overgeslagen: de bezoeker wacht op het model
+  /** Zoveel seconden film liggen er nog klaar. Oneindig als er niets speelt, of als de rest helemaal binnen is. Wie er veel bij ophaalt, let hierop. */
+  get voorraad() {
+    const v = lagen?.video;
+    if (fase !== 'film' || !v || v.paused || v.ended || v.error) return Infinity;
+    const t = Math.max(vanaf, v.currentTime), b = v.buffered;
+    for (let i = 0; i < b.length; i++) if (b.start(i) <= t + .2 && b.end(i) > t) return b.end(i) > v.duration - .5 ? Infinity : b.end(i) - t;
+    return 0;
+  },
+  camera: () => (fase !== 'uit' && vak ? fotocamera() : null),          // de plek van de fotograaf, zoals klaar() hem straks vraagt
   rust: () => (fase === 'over' ? overgang.p : Promise.resolve()),        // tijdens de overgang even niets uitpakken
   voortgang(d) { vooruit(soort === 'heel' ? VAST + (1 - VAST) * d : d); },
   klaar(k) {
@@ -435,7 +445,7 @@ if (gegevens && toneel && (html.dataset.film === 'heel' || html.dataset.film ===
   toneel.addEventListener('pointerdown', haast, true);
   addEventListener('keydown', (e) => { if (e.key !== 'Escape' || (fase !== 'film' && (fase !== 'over' || los))) return; e.stopImmediatePropagation(); if (fase === 'film') naarSlot(); else haast(); }, true);
   // komt de kijker zelf niet op gang (geen WebGL, een bestand dat ontbreekt), dan niet eeuwig blijven wachten
-  addEventListener('error', (e) => { if (!kijker && !deel && /kijker|three/.test(e.filename || e.target?.src || '')) film.mislukt(e.message); }, true);
+  addEventListener('error', (e) => { if (!kijker && !deel && /kijker|three|pagina/.test(e.filename || e.target?.src || '')) film.mislukt(e.message); }, true);
 } else {
   laden.los();
   voorbij.los();
