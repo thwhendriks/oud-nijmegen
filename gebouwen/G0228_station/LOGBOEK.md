@@ -4326,6 +4326,10 @@ een ronde vlek. De wolken trekken er nu open in hun eigen vorm (`wolken_gat_grad
 **Steunpalen.** De palen naast de jonge straatbomen hebben een eigen materiaal gekregen (`steunpaal`), met dezelfde kleur. Zo kan de kijker de grove stammen
 van de lichte uitvoering weglaten zonder de palen te raken.
 
+**Dubbele vlakken.** Liggen twee vlakken op precies dezelfde plek, dan flikkert het beeld in de browser. Elk bouwdeel ruimt dat zelf op, maar tussen de
+bouwdelen lag er nog 12,3 m²: de drempels van het douanegebouw en het bestelgoederengebouw op de hoogte van het perron, en de schutting om de kolenbergplaats
+tegen de grond erachter. De drempels liggen nu een halve centimeter lager, de onderste plank van de schutting 1 cm naar voren. Over is 0,15 m².
+
 **Getoetst.**
 
 - De gewone bouw op detail 1, en met `--interieur --render geen`, loopt zonder fouten.

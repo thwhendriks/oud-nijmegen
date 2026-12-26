@@ -860,7 +860,7 @@ def _schutting(B, r):
     for st, u0, u1, stijlen in ((Stelsel((0, ya, 0), VOOR), xa, xb, r["stijlen_x_m"]), (Stelsel((xb, 0, 0), RECHTS), ya, yb, r["stijlen_y_m"])):
         n = round((z1 - z0) / r["plank_m"]) if gw.fijn(B) else 1
         h = (z1 - z0) / n
-        plaat(B, st, HEK, u0, u1, 0.0, z0 if n > 1 else z1, 0.0)
+        plaat(B, st, HEK, u0, u1, 0.0, z0 if n > 1 else z1, 0.01)      # de grond van de bergplaats houdt op het vlak van de schutting op
         for i in range(n):                             # elke plank hangt aan de binnenkant over de plank eronder
             z = z0 + i * h
             e = 0.055 if n > 1 else 0.03
