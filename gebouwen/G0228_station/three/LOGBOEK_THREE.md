@@ -1622,6 +1622,8 @@ geen verschil.
   pagina opnieuw te laden.
 - Een server die 36 seconden wegblijft terwijl de film nog binnenkomt. Verbreekt hij de verbinding, dan staat na de laatste klaarliggende film het laatste beeld er, met "Geen
   verbinding", en gaat het laden daarna door. Zwijgt hij alleen, dan staat de film stil en speelt hij daarna vanzelf verder.
+- Een storing en daarna weigeringen: 25 seconden weg en dan 3 seconden een 429 of een 503, 40 seconden weg midden in het laden en dan 15 seconden weigeren, en twee storingen
+  achter elkaar. Ook 25 seconden weigeren vanaf het eerste bestand, en een verbinding die van elke 9 seconden er 3 wegvalt. Het model komt elke keer in beeld en het laden gaat door.
 - De derde versie van de film op een trage verbinding, telefoonformaat, met een server die eerlijk verdeelt:
 
   | Verbinding | De film loopt achter, eerst | Nu | Het model is klaar om te bekijken na |
@@ -1664,7 +1666,9 @@ geen verschil.
   het lichtprogramma over 18 onderdelen: de kleur zit er gemiddeld nog 2 procent naast, eerst 6, en op de slechtste plekken (één op de twintig) 6 procent, eerst 24. De data blijft
   gelijk en bij zon verandert er niets zichtbaars: geen beeldpunt scheelt meer dan 12 van de 255.
 - **Opgeven zonder internet.** Viel de verbinding in het begin langer dan zeven tellen weg, dan stond er "Het laden is mislukt", ook als het internet daarna terugkwam en de
-  film nog liep. Onderweg met een telefoon gebeurt dat zo. Nu telt een verzoek zonder antwoord niet meer als mislukt, zolang er ook niets anders binnenkomt.
+  film nog liep. Onderweg met een telefoon gebeurt dat zo. Nu telt een poging niet mee als de verbinding wegviel: als een bestand halverwege afbreekt, of als er geen antwoord
+  komt en er ook niets anders binnenkomt. De eerste versie van dat herstel telde ze nog wel mee voor de grens bij een weigering. De review-agent vond dat de eerste 429 of 503
+  na een storing het laden dan alsnog afbrak.
 - **De film stokte op een trage verbinding.** Om de vijf tellen begon er toch een nieuw bestand, ook als er bijna geen film meer klaarlag. Nu gebeurt dat pas als er vijf
   tellen niets liep.
 - **Een grijs vlak achter het station.** Van boven kijk je over de rand van het model heen, en in het luchtbeeld van Blender is alles onder de horizon één grijs. De review-agent

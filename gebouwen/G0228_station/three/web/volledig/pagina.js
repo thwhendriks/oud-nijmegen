@@ -93,6 +93,7 @@ function verbinding(er) {
   $('ladentekst').textContent = er ? LADEN : 'Geen verbinding, het laden gaat zo verder';
   film.verbinding(er);
 }
+function ietsBinnen() { net.kreeg = performance.now(); verbinding(true); }
 let online = null;
 const weerOnline = () => (online ??= new Promise((ok) => { addEventListener('online', () => { online = null; ok(); }, { once: true }); }));
 // Is een stuk van de vorm niet uit te pakken, dan is er meestal een nieuwe versie neergezet terwijl deze pagina openstond, en passen de lijst
@@ -114,26 +115,28 @@ async function haal(url, keuze = {}) {
 }
 async function ophalen(url, { rustig, naar, weg, vers }) {
   const lijst = url.endsWith('.json'), data = !lijst && url.startsWith('data/');
-  for (let i = 1, mis; ; i++) {
+  // i: de poging. zonder: hoe vaak achter elkaar de verbinding wegviel, en dat telt niet als poging. nieuw: niet uit de voorraad van de browser
+  for (let i = 1, zonder = 0, nieuw = vers, mis; ; ) {
     // valt de verbinding stil, dan geeft een telefoon uit zichzelf geen fout: komt er te lang niets binnen, dan opnieuw vragen
     const stop = new AbortController();
-    let klok = 0;
+    let klok = 0, n = 0;
     const tik = () => { clearTimeout(klok); klok = setTimeout(() => stop.abort(), STIL); };
     await beurt();
     const begon = performance.now();
     try {
       tik();
-      // Een bestand met een versie in zijn naam verandert nooit. De browser hoeft dan ook niet na te vragen of dat zo is. Weigerde de server het net,
-      // dan mag het niet uit de voorraad komen: daar staat dan die weigering in.
-      const r = await fetch(data ? url + versie : url, { signal: stop.signal, priority: rustig || film.bedekt ? 'low' : 'auto', cache: lijst ? 'no-cache' : vers || mis?.wacht || i > 2 ? 'reload' : data ? 'force-cache' : 'default' });
+      // Een bestand met een versie in zijn naam verandert nooit. De browser hoeft dan ook niet na te vragen of dat zo is. Viel de verbinding weg, dan kan
+      // hij verder waar hij was; om de drie keer begint hij toch opnieuw, voor als er in de voorraad iets niet goed staat.
+      const r = await fetch(data ? url + versie : url, { signal: stop.signal, priority: rustig || film.bedekt ? 'low' : 'auto', cache: lijst ? 'no-cache' : nieuw || zonder % 3 === 2 ? 'reload' : data ? 'force-cache' : 'default' });
       if (!r.ok) {
+        ietsBinnen();
         const wacht = r.status === 429 || r.status === 503 ? geweigerd(r.status, klem(Number(r.headers.get('retry-after')) || 2 ** i, 1, 60) * 1000) : 0;
         throw Object.assign(new Error(`${url}: ${r.status}`), { wacht });
       }
       const stukken = [], lezer = r.body.getReader();
-      let n = 0, p = 0;
+      let p = 0;
       for (let s; !(s = await lezer.read()).done; ) {
-        tik(); if (naar) naar.set(s.value, n); else if (!weg) stukken.push(s.value); n += s.value.length; net.bytes += s.value.length; net.kreeg = performance.now(); verbinding(true); meetNet();
+        tik(); if (naar) naar.set(s.value, n); else if (!weg) stukken.push(s.value); n += s.value.length; net.bytes += s.value.length; ietsBinnen(); meetNet();
         while (naar && stroom?.grof > 3 && !document.hidden) { tik(); await pauze(60); }        // eerst de vorm waar je staat
       }
       clearTimeout(klok);
@@ -144,11 +147,18 @@ async function ophalen(url, { rustig, naar, weg, vers }) {
       for (const s of stukken) { b.set(s, p); p += s.length; }
       return b.buffer;
     } catch (e) { mis = e; } finally { clearTimeout(klok); meetNet(); net.lopend--; net.laatst = performance.now(); }
-    // Geen antwoord, en er komt ook niets anders binnen: dan ligt het niet aan dit bestand. Zeker vijf minuten blijven proberen.
-    const zonder = ['TypeError', 'AbortError'].includes(mis.name) && net.kreeg < begon;
-    if (zonder && i > 1) verbinding(false);
-    if (i >= (zonder ? 60 : mis.wacht ? 8 : 4)) throw mis;
-    await (zonder ? Promise.race([pauze(Math.min(500 * i * i, 5000)), weerOnline()]) : pauze(mis.wacht || 500 * i * i));
+    // Halverwege afgebroken, of geen antwoord terwijl er ook niets anders binnenkomt: dan ligt het aan de verbinding en niet aan dit bestand. Dan blijft
+    // hij het zeker vijf minuten proberen. Weigert de server daarna, dan heeft dit bestand al zijn kansen nog.
+    const stil = net.kreeg < begon;
+    if (['TypeError', 'AbortError'].includes(mis.name) && (n || stil)) {
+      if (++zonder > 60) throw mis;
+      if (stil && zonder > 1) verbinding(false);
+      await Promise.race([pauze(Math.min(500 * zonder * zonder, 5000)), weerOnline()]);
+      continue;
+    }
+    if (i >= (mis.wacht ? 8 : 4)) throw mis;
+    await pauze(mis.wacht || 500 * i * i);
+    i++; zonder = 0; nieuw = true;               // in de voorraad kan nu die weigering staan
   }
 }
 
