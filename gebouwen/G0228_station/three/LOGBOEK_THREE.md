@@ -1577,7 +1577,8 @@ daarheen.
 | Gemiste filmbeelden | 0 van 3.122 | 1 van 575, in de eerste tien seconden |
 | Overgang begint na | 55 en 56 s | 56 s |
 
-Bij de rit van 35 seconden gaf GitHub 11 MB per seconde, bij de andere 27 tot 37.
+Bij de rit van 35 seconden gaf GitHub 11 MB per seconde, bij de andere 27 tot 37. Bij een derde rit op telefoonformaat haperde GitHub op één bestand, en was na
+een minuut nog niet alles binnen. Dat is daarna hersteld (zie "Wat onderweg misging").
 
 **Over een nagebootste verbinding:**
 
@@ -1606,14 +1607,20 @@ geen verschil.
 - De telefoon draaien tijdens de film en midden in de overgang. Overslaan. De film nog eens bekijken via de i. Minder beweging. Een telefoon in de spaarstand,
   die een film niet uit zichzelf start.
 - Op het echte adres: het bekende adres met telefoon en computer, `?gewoon`, een browser zonder WebGPU, een toestel dat eerder vastliep, en de twee oude pagina's.
-- Een server die weigert boven 120 verzoeken per tien seconden: de kijker is dan even stil en gaat daarna verder. Er blijft niets weg.
+- Een server die weigert boven 120 verzoeken per tien seconden: de kijker is dan even stil en gaat daarna verder. Er blijft niets weg: alles is binnen na 78 s
+  (telefoonformaat) en 89 s (computer).
+- Een server die hapert: een 503 op één databestand, op een script, op het stijlblad, en willekeurig op 5 procent van de bestanden. Alles komt binnen. Blijft een
+  script weg, dan staat er "Het laden is mislukt" met een knop om het opnieuw te proberen.
 - `loopproef.mjs`: dezelfde uitkomst als `main`.
 
 ### Wat onderweg misging
 
 - **Het model stond te laag achter de foto.** De overgang gaf de kanteling en de verschuiving van de foto niet door aan de motor.
 - **Wachten tot de hele film binnen was** kostte tot 12 seconden. Chrome haalt een video nooit helemaal vooruit binnen. Nu telt wat er klaarligt.
-- **Doorvragen na een weigering.** De nagebootste server moest 510 keer weigeren. Nu houdt de kijker zich even stil: 47 keer.
+- **Doorvragen na een weigering.** De nagebootste server moest 510 keer weigeren. Nu houdt de kijker zich even stil: 59 tot 99 keer.
+- **Een hapering van GitHub.** Bij één rit gaf GitHub op één bestand een 503. De kijker haalde het alsnog op, maar deed daarna het hele bezoek rustig aan. De tweede
+  poging kreeg de 503 bovendien terug uit de voorraad van de browser. En was het een script geweest, dan was de pagina op "Laden" blijven staan. Nu wacht alleen
+  dat ene bestand, en laadt de pagina zichzelf zo nodig één keer opnieuw. Een nagebootste 503 kost nog ruim een seconde.
 - **Blauwe ramen bij grijs weer.** Glas bleef de blauwe lucht spiegelen als het bewolkt was, het duidelijkst in de topgevel. Steen, dak en hout deden dat al goed.
 - **Een klein verschil dat ik eerst over het hoofd zag.** Op een klein beeld leek de foto goed te liggen. Pas op 1600 beeldpunten breed was te zien dat de nok een
   procent te laag zat.
