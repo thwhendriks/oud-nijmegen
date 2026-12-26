@@ -7,9 +7,9 @@
 //   3. het beeld zelf, kleiner dan het scherm en elke keer een fractie verschoven
 //   4. stapelen met de vorige beelden tot een scherp beeld op ware grootte
 //   5. kleurkromme van de renders, en naar het scherm
-import * as S from './shaders.js?v=my4ena8s';
-import { zichtbaar } from './model.js?v=my4ena8s';
-import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan } from './wiskunde.js?v=my4ena8s';
+import * as S from './shaders.js?v=my4g5n5y';
+import { zichtbaar } from './model.js?v=my4g5n5y';
+import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan } from './wiskunde.js?v=my4g5n5y';
 
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
@@ -41,7 +41,7 @@ export class Motor {
     this.beeldData = new Float32Array(S.BEELD_MAAT);
     this.beeldBuf = this.buffer(S.BEELD_MAAT * 4, G.UNIFORM | G.COPY_DST);
     this.stapelBuf = this.buffer(128, G.UNIFORM | G.COPY_DST);
-    this.eindBuf = this.buffer(32, G.UNIFORM | G.COPY_DST);
+    this.eindBuf = this.buffer(112, G.UNIFORM | G.COPY_DST);
     this.meetBuf = this.buffer(16, G.STORAGE | G.COPY_SRC);
     this.meetLees = Array.from({ length: 3 }, () => ({ b: this.buffer(16, G.MAP_READ | G.COPY_DST), vrij: true }));
     const f = { magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear' };
@@ -194,7 +194,8 @@ export class Motor {
     this.gidsP = [];
     ['klein', 'volg', 'zacht'].forEach((entryPoint, i) => taken.push(device.createComputePipelineAsync({ layout: 'auto', compute: { module: mG, entryPoint } }).then((p) => { this.gidsP[i] = p; })));
     taken.push(device.createComputePipelineAsync({ layout: 'auto', compute: { module: device.createShaderModule({ code: S.MEET }), entryPoint: 'meet' } }).then((p) => { this.meetP = p; }));
-    this.programmas = cache.size + 9;
+    taken.push(device.createComputePipelineAsync({ layout: 'auto', compute: { module: device.createShaderModule({ code: S.DICHTST }), entryPoint: 'cs' } }).then((p) => { this.dichtstP = p; }));
+    this.programmas = cache.size + 10;
     let klaar = 0;
     for (const t of taken) t.then(() => { klaar++; voortgang?.(klaar / taken.length); });
     await Promise.all(taken);
@@ -278,7 +279,8 @@ export class Motor {
     this.diepte = device.createTexture({ size: groot, format: 'depth32float', usage: F.RENDER_ATTACHMENT | F.TEXTURE_BINDING });
     this.stapel = [0, 1].map(() => device.createTexture({ size: [b, h], format: 'rgba16float', usage: F.RENDER_ATTACHMENT | F.TEXTURE_BINDING }));
     this.gids = [0, 1, 2].map(() => device.createTexture({ size: [Math.ceil(b / S.GIDS_DEEL), Math.ceil(h / S.GIDS_DEEL)], format: 'rgba16float', usage: F.STORAGE_BINDING | F.TEXTURE_BINDING }));
-    this.doelen = [this.kleur, this.diepte, ...this.stapel, ...this.gids];
+    this.vakken = device.createTexture({ size: [Math.max(1, Math.round((S.VAKKEN * b) / h)), S.VAKKEN], format: 'r32float', usage: F.STORAGE_BINDING | F.TEXTURE_BINDING });
+    this.doelen = [this.kleur, this.diepte, ...this.stapel, ...this.gids, this.vakken];
     this.groot = groot;
     this.stapelG = null; this.eindG = null; this.vorig = null;
     this.doelBytes = groot[0] * groot[1] * ((this.formaat === 'rgba16float' ? 8 : 4) + 4) + b * h * 16;
@@ -286,7 +288,8 @@ export class Motor {
   maakStapel() {
     const { device } = this;
     this.stapelG = [0, 1].map((k) => device.createBindGroup({ layout: this.stapelP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.stapelBuf } }, { binding: 1, resource: this.kleur.createView() }, { binding: 2, resource: this.diepte.createView() }, { binding: 3, resource: this.stapel[1 - k].createView() }, { binding: 4, resource: this.lin }] }));
-    this.eindG = [0, 1].map((k) => device.createBindGroup({ layout: this.eindP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.eindBuf } }, { binding: 1, resource: this.stapel[k].createView() }, { binding: 2, resource: this.gids[2].createView() }, { binding: 3, resource: this.lin }] }));
+    this.eindG = [0, 1].map((k) => device.createBindGroup({ layout: this.eindP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.eindBuf } }, { binding: 1, resource: this.stapel[k].createView() }, { binding: 2, resource: this.gids[2].createView() }, { binding: 3, resource: this.lin }, { binding: 4, resource: this.diepte.createView() }, { binding: 5, resource: this.vakken.createView() }] }));
+    this.dichtstG = device.createBindGroup({ layout: this.dichtstP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.eindBuf } }, { binding: 1, resource: this.diepte.createView() }, { binding: 2, resource: this.vakken.createView() }] });
     const gids = (i, bron) => device.createBindGroup({ layout: this.gidsP[i].getBindGroupLayout(0), entries: [{ binding: 0, resource: bron.createView() }, { binding: 1, resource: this.lin }, { binding: 2, resource: this.gids[i].createView() }] });
     this.gidsG = [0, 1].map((k) => [gids(0, this.stapel[k]), gids(1, this.gids[0]), gids(2, this.gids[1])]);
     this.meetG = device.createBindGroup({ layout: this.meetP.getBindGroupLayout(0), entries: [{ binding: 0, resource: this.gids[0].createView() }, { binding: 1, resource: { buffer: this.meetBuf } }] });
@@ -410,10 +413,12 @@ export class Motor {
     const M = (z.meteen || this.nr % 4 === 0) && this.meetLees.find((x) => x.vrij), g = enc.beginComputePass();
     this.gidsP.forEach((p, i) => { g.setPipeline(p); g.setBindGroup(0, this.gidsG[this.tel][i]); g.dispatchWorkgroups(Math.ceil(this.gids[i].width / 8), Math.ceil(this.gids[i].height / 8)); });
     if (M) { g.setPipeline(this.meetP); g.setBindGroup(0, this.meetG); g.dispatchWorkgroups(1); }
+    const sluiter = leeg ? 0 : z.sluiter;
+    if (sluiter) { g.setPipeline(this.dichtstP); g.setBindGroup(0, this.dichtstG); g.dispatchWorkgroups(Math.ceil(this.vakken.width / 8), Math.ceil(S.VAKKEN / 8)); }
     g.end();
     if (M) { enc.copyBufferToBuffer(this.meetBuf, 0, M.b, 0, 16); M.vrij = false; }
     // 6. naar het scherm
-    q.writeBuffer(this.eindBuf, 0, Float32Array.of(B, H, z.scherpte, this.nr % 64, ...z.plaatselijk));
+    q.writeBuffer(this.eindBuf, 0, Float32Array.of(B, H, z.scherpte, this.nr % 64, ...z.plaatselijk, ...SD.subarray(0, 16), w, h, sluiter, (2 * H) / S.VAKKEN));
     const e = enc.beginRenderPass({ colorAttachments: [{ view: this.context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }], ...tijd(4) });
     e.setPipeline(this.eindP); e.setBindGroup(0, this.eindG[this.tel]); e.draw(3); e.end();
     if (T) { enc.resolveQuerySet(this.vragen, 0, 10, this.tijdBuf, 0); enc.copyBufferToBuffer(this.tijdBuf, 0, T.b, 0, 96); T.vrij = false; }

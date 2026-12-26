@@ -1,12 +1,12 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film } from './film/speler.js?v=my4ena8s';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my4ena8s';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my4ena8s';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my4ena8s';
-import { Planten, leesPlanten } from './planten.js?v=my4ena8s';
-import { Texturen } from './texturen.js?v=my4ena8s';
-import { Vooruit } from './vooruit.js?v=my4ena8s';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my4ena8s';
+import { film } from './film/speler.js?v=my4g5n5y';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my4g5n5y';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my4g5n5y';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my4g5n5y';
+import { Planten, leesPlanten } from './planten.js?v=my4g5n5y';
+import { Texturen } from './texturen.js?v=my4g5n5y';
+import { Vooruit } from './vooruit.js?v=my4g5n5y';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my4g5n5y';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
@@ -168,6 +168,8 @@ let inhoud, motor, model, stroom, texturen, loper, vloer, vooraf, punten = [], b
 const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, gewicht: 0, rust: false };
 const meet = { t: [], fps: 0, gpu: 0, gpuRij: [], laatst: 0 };
 const onrustig = (n = 10) => { S.onrust = Math.max(S.onrust, n); S.rust = false; };
+// Motion blur, van 0 (uit) tot 10: dan staat de sluiter 1/48 seconde open, zoals bij film. Wie op zijn apparaat om minder beweging vraagt, begint op 0.
+S.blur = klem(Math.round(Number(zoek.get('blur') ?? onthoud.lees('volledig-blur') ?? (matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3))) || 0, 0, 10);
 
 // ---------------------------------------------------------------- het weer (zie zetWeer in kijker.js)
 let licht;
@@ -363,6 +365,7 @@ function lus(nu) {
     oog: loper.pos, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.fov, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
     belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter, meteen: S.direct > 0, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
     hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, scherpte: stil ? 0.25 : 0.45,
+    sluiter: beweegt && !S.direct ? S.blur / 480 / Math.max(dt, 1 / 240) : 0,        // in beelden: zo waait het bij 30 beelden per seconde even ver uit als bij 120
   });
   S.gewicht++;
   // sta je stil en is alles binnen, dan is het beeld na een tijdje af: niet meer tekenen spaart de batterij
@@ -430,6 +433,9 @@ function bediening() {
   $('weer').addEventListener('input', (e) => zetWeer(+e.target.value / 100));
   $('betr').addEventListener('click', () => { S.betrDoel = S.betrDoel ? 0 : 1; $('betr').setAttribute('aria-pressed', String(!!S.betrDoel)); $('legenda').toggleAttribute('data-open', !!S.betrDoel); onrustig(20); });
   $('meer').addEventListener('toggle', toonMeting);
+  const blur = $('blur'), toonBlur = () => { $('blur-stand').textContent = S.blur || 'uit'; };
+  blur.value = S.blur; toonBlur();
+  blur.addEventListener('input', () => { S.blur = +blur.value; toonBlur(); onthoud.zet('volledig-blur', String(S.blur)); });
   $('scherpte').addEventListener('change', (e) => { S.vast = +e.target.value; onrustig(10); S.stil = 0; });
   $('fijnheid').addEventListener('change', (e) => { S.drempel = +e.target.value || KEUZE.drempel; KEUZE.stilDrempel = +e.target.value ? S.drempel : telefoon ? 0.8 : 0.6; motor.lijstNieuw = true; onrustig(10); });
   $('rondje').addEventListener('click', meetRondje);

@@ -1,6 +1,6 @@
 // De programma's voor de videokaart (WGSL). De kleuring volgt die van de gewone kijker (three.js r188 met de aanpassingen in
 // kijker.js), zodat beide hetzelfde station laten zien.
-import { keer } from './wiskunde.js?v=my4ena8s';
+import { keer } from './wiskunde.js?v=my4g5n5y';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
@@ -700,12 +700,38 @@ const HEEN = keer(rijen([[0.856627153315983, 0.137318972929847, 0.11189821299995
 const WEER = rijen([[1.1271005818144368, -0.1413297634984383, -0.14132976349843826], [-0.11060664309660323, 1.157823702216272, -0.11060664309660294], [-0.016493938717834573, -0.016493938717834257, 1.2519364065950405]]);
 const NAAR_SRGB = rijen([[1.6605, -0.1246, -0.0182], [-0.5876, 1.1329, -0.1006], [-0.0728, -0.0083, 1.1187]]);
 const KROMME = [-483.66, 1951.6, -3170.2, 2647.9, -1211.2, 302.1, -37.382, 1.9144, -0.022679];
-export const EIND = VLAK + /* wgsl */`
-struct Eind { maat: vec2f, scherpte: f32, nr: f32, schaduw: vec2f, licht: vec2f };      // schaduw en licht: deel dat eraf gaat, en hoogstens zoveel stops
+const EIND_GEGEVENS = /* wgsl */`
+struct Eind { maat: vec2f, scherpte: f32, nr: f32, schaduw: vec2f, licht: vec2f,         // schaduw en licht: deel dat eraf gaat, en hoogstens zoveel stops
+  vorige: mat4x4f, maatIn: vec2f, sluiter: f32, langst: f32 };                           // sluiter: zoveel beelden lang staat hij open. langst: de langste veeg
 @group(0) @binding(0) var<uniform> e: Eind;
+`;
+
+// Motion blur. Zolang de sluiter van een camera openstaat schuift het beeld door, en dichtbij harder dan ver weg. EIND rekent per beeldpunt uit waar het
+// in het vorige beeld stond, en middelt langs dat stuk. Wat vlak voor de camera langs schiet, waait ook uit over wat erachter staat. Om dat te zien
+// aankomen staat hier per vak van het scherm hoe dichtbij het dichtste punt is, in dat vak en de acht eromheen. Een vak is half zo hoog als de langste
+// veeg lang is, dus verder dan het vak ernaast komt een veeg niet.
+export const VAKKEN = 40;                        // over de hoogte van het scherm
+export const DICHTST = EIND_GEGEVENS + /* wgsl */`
+@group(0) @binding(1) var diepte: texture_depth_2d;
+@group(0) @binding(2) var uit: texture_storage_2d<r32float, write>;
+@compute @workgroup_size(8, 8) fn cs(@builtin(global_invocation_id) id: vec3u) {
+  let n = textureDimensions(uit); if (any(id.xy >= n)) { return; }
+  let vak = e.maatIn / vec2f(n); var z = 0.0;
+  // 16 x 16 keer lezen, en elke rij verspringt: zo valt een smalle paal er niet tussendoor
+  for (var y = 0.5; y < 16.0; y += 1.0) { for (var x = fract(y * 0.618); x < 16.0; x += 1.0) {
+    let p = vec2i((vec2f(id.xy) - 1.0 + vec2f(x, y) * 3.0 / 16.0) * vak);
+    z = max(z, textureLoad(diepte, clamp(p, vec2i(0), vec2i(e.maatIn) - 1), 0));
+  } }
+  textureStore(uit, id.xy, vec4f(z));
+}
+`;
+
+export const EIND = VLAK + EIND_GEGEVENS + /* wgsl */`
 @group(0) @binding(1) var beeld: texture_2d<f32>;
 @group(0) @binding(2) var gids: texture_2d<f32>;
 @group(0) @binding(3) var klem: sampler;
+@group(0) @binding(4) var diepte: texture_depth_2d;
+@group(0) @binding(5) var dichtst: texture_2d<f32>;
 fn agx(c0: vec3f) -> vec3f {
   let x = clamp((log2(max(${m3(HEEN)} * c0, vec3f(1e-10))) + 12.47393) / 16.499999, vec3f(0.0), vec3f(1.0));
   let y = clamp(${KROMME.slice(1).reduce((t, k) => `(${t} * x + ${k})`, `vec3f(${KROMME[0]})`)}, vec3f(0.0), vec3f(1.0));
@@ -713,18 +739,62 @@ fn agx(c0: vec3f) -> vec3f {
 }
 fn lees(p: vec2i) -> vec3f { return textureLoad(beeld, clamp(p, vec2i(0), vec2i(e.maat) - 1), 0).rgb; }
 fn klein(c: vec3f) -> vec3f { return c / (1.0 + max(c.r, max(c.g, c.b))); }
+fn groot(k: vec3f) -> vec3f { return k / max(1.0 - max(k.r, max(k.g, k.b)), 1.0 / 4096.0); }
+fn diep(p: vec2f) -> f32 { return textureLoad(diepte, clamp(vec2i(p / e.maat * e.maatIn), vec2i(0), vec2i(e.maatIn) - 1), 0); }
+// Zoveel beeldpunten schuift iets op deze plek en op deze diepte door zolang de sluiter openstaat.
+fn weg(p: vec2f, z: f32) -> vec2f {
+  let u = p / e.maat; let v = e.vorige * vec4f(u.x * 2.0 - 1.0, 1.0 - u.y * 2.0, z, 1.0);
+  if (v.w <= 0.0) { return vec2f(0.0); }
+  return (u - vec2f(v.x / v.w * 0.5 + 0.5, 0.5 - v.y / v.w * 0.5)) * e.maat * e.sluiter;
+}
+// Het punt zelf (diepte z, weg v) en het dichtste punt in de buurt: zoveel verder of een andere kant op gaat dat, per stap in de diepte. Wat ertussenin
+// staat, gaat zo goed als recht ertussenin.
+struct Punt { z: f32, v: vec2f, per: vec2f };
+// Hoe zeker schiet wat op plek s staat voor dit punt langs (x), en hoe lang is zijn veeg (y)?
+fn langs(s: vec2f, a: Punt) -> vec2f {
+  let d = a.per * max(diep(s) - a.z, 0.0); let l = length(a.v + d);
+  return vec2f(smoothstep(0.15, 0.4, length(d) / max(max(l, length(a.v)), 1.0)), min(l, e.langst));
+}
+fn keren(l: f32) -> f32 { return clamp(ceil(l * 0.5), 3.0, 12.0); }        // om de twee beeldpunten: ertussen middelt het lezen zelf
+fn lees2(p: vec2f) -> vec3f { return klein(textureSampleLevel(beeld, klem, p / e.maat, 0.0).rgb); }
 @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = vec2i(p.xy);
-  var c = lees(q);
-  if (e.scherpte > 0.0) {
+  let hierNu = lees(q); var c = hierNu; var licht = hierNu;
+  var a: Punt; var l0 = 0.0; var v1 = vec2f(0.0); var l1 = 0.0; var anders = false;        // 0: dit punt, 1: het dichtste in de buurt
+  if (e.sluiter > 0.0) {
+    let z1 = textureLoad(dichtst, vec2i(p.xy / e.maat * vec2f(textureDimensions(dichtst))), 0).r;
+    a.z = diep(p.xy); a.v = weg(p.xy, a.z); v1 = weg(p.xy, z1); a.per = (v1 - a.v) / max(z1 - a.z, 1e-9);
+    l0 = min(length(a.v), e.langst); l1 = min(length(v1), e.langst); anders = z1 > a.z && length(v1 - a.v) > 0.2 * max(l0, l1);
+  }
+  if (e.scherpte > 0.0 && l0 < 3.0) {
     // licht verscherpen, begrensd door de buren: geen randjes
     let m = klein(c); let n = klein(lees(q + vec2i(0, -1))); let z = klein(lees(q + vec2i(0, 1))); let o = klein(lees(q + vec2i(1, 0))); let w = klein(lees(q + vec2i(-1, 0)));
     let laag = min(m, min(min(n, z), min(o, w))); let hoog = max(m, max(max(n, z), max(o, w)));
     let k = clamp(m + (m - (n + z + o + w) * 0.25) * e.scherpte, laag, hoog);
-    c = k / max(1.0 - max(k.r, max(k.g, k.b)), 1.0 / 4096.0);
+    c = groot(k);
+  }
+  if (max(l0, l1) > 1.0) {
+    let ruis = fract(52.9829189 * fract(dot(p.xy + 5.588238 * e.nr, vec2f(0.06711056, 0.00583715)))) - 0.5;        // alleen bij grote stappen
+    if (l0 > 1.0) {
+      // langs de eigen weg. Wat daar toevallig voor staat, telt niet mee
+      let n = keren(l0); let stap = normalize(a.v) * (l0 / n); var s = p.xy + stap * (0.5 + ruis * clamp(l0 / n - 2.0, 0.0, 1.0) - n * 0.5);
+      var som = vec3f(0.0); var gew = 0.0;
+      for (var k = 0.0; k < n; k += 1.0) { var w = 1.0; if (anders) { w -= langs(s, a).x; } som += lees2(s) * w; gew += w; s += stap; }
+      if (gew > 0.0) { let veeg = groot(som / gew); let deel = smoothstep(1.0, 3.0, l0); c = mix(c, veeg, deel); licht = mix(licht, veeg, deel); }
+    }
+    if (anders && l1 > 1.0) {
+      // en wat er voor langs schiet: dat dekt dit punt een deel van de tijd af
+      let n = keren(l1); let stap = normalize(v1) * (l1 / n); let begin = 0.5 + ruis * clamp(l1 / n - 2.0, 0.0, 1.0) - n * 0.5;
+      var som = vec3f(0.0); var gew = 0.0;
+      for (var k = 0.0; k < n; k += 1.0) {
+        let s = stap * (k + begin); let b = langs(p.xy + s, a); let w = b.x * clamp(b.y * 0.5 - length(s) + 1.0, 0.0, 1.0);
+        if (w > 0.0) { som += lees2(p.xy + s) * w; gew += w; }
+      }
+      if (gew > 0.0) { let veeg = som / gew; c = groot(mix(klein(c), veeg, gew / n)); licht = groot(mix(klein(licht), veeg, gew / n)); }
+    }
   }
   let ab = textureSampleLevel(gids, klem, p.xy / (vec2f(textureDimensions(gids)) * ${GIDS_DEEL}.0), 0.0).rg;
-  let hier = ab.x * clamp(log2(max(dot(lees(q), vec3f(0.2126, 0.7152, 0.0722)), 1e-6)) - ${MIDDEN}, -9.0, 9.0) + ab.y;
+  let hier = ab.x * clamp(log2(max(dot(licht, vec3f(0.2126, 0.7152, 0.0722)), 1e-6)) - ${MIDDEN}, -9.0, 9.0) + ab.y;
   let bij = select(-e.licht.y * (1.0 - exp(-hier * e.licht.x / e.licht.y)), e.schaduw.y * (1.0 - exp(hier * e.schaduw.x / e.schaduw.y)), hier < 0.0);
   let l = agx(c * exp2(bij));
   let s = select(1.055 * pow(l, vec3f(1.0 / 2.4)) - 0.055, l * 12.92, l <= vec3f(0.0031308));
