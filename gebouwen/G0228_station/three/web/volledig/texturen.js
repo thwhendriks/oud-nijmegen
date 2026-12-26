@@ -1,4 +1,4 @@
-// De texturen: eerst van alles een kleine maat (7 MB samen), daarna alleen wat je van dichtbij ziet in de volle maat.
+// De texturen: eerst van alles een kleine maat (10 MB samen), daarna alleen wat je van dichtbij ziet in de volle maat.
 // Een vast budget houdt het geheugen van een telefoon in de hand: is dat vol, dan gaat eerst terug wat het minst telt voor zijn omvang.
 import { zichtbaar } from './model.js';
 

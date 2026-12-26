@@ -1,4 +1,4 @@
-// Het model als ruim 60.000 blokjes: wat staat er in de buurt, op welk niveau, en welke pagina's moeten daarvoor binnen zijn.
+// Het model als ruim 150.000 blokjes: wat staat er in de buurt, op welk niveau, en welke pagina's moeten daarvoor binnen zijn.
 //
 // Elk blokje hoort bij twee vereenvoudigingen: "zelf" (waaruit het ontstond, met zijn fout) en "ouder" (waarin het opgaat).
 // Een blokje is goed genoeg als zijn eigen fout op het scherm kleiner is dan de drempel en die van de ouder niet. Dat geeft
@@ -7,6 +7,7 @@
 import { vlakkenVan, bedekt, muurVan, NIETS } from './wiskunde.js';
 
 const KLEIN = 0.25;              // van een wortel: is zijn straal minder dan dit deel van de drempel, dan zie je hem niet
+const GROF = 24;                 // beeldpunten: zolang iets zover naast zijn plek staat, zie je gaten en scherven
 const SOORT = { Float32Array, Uint32Array, Int32Array, Int16Array, Uint16Array, Uint8Array };
 /** Wacht tot de pagina in beeld is. Een iPhone laat werk vallen dat vanuit de achtergrond naar de videokaart gaat, zonder dat te melden. */
 export const zichtbaar = () => (document.hidden ? new Promise((ok) => { document.addEventListener('visibilitychange', () => ok(zichtbaar()), { once: true }); }) : Promise.resolve());
@@ -141,17 +142,29 @@ export class Model {
     return true;
   }
 
-  /** Hoe hard is elke pagina nodig? In beeldpunten fout; buiten beeld of achter een gebouw telt een tiende. Na kies() voor het beeld. */
-  weeg(vp, dek = NIETS) {
-    const { G, dag, px, eenP, eenN, belang, straal } = this, v = vlakkenVan(vp);
+  /** Hoe hard is elke pagina nodig? In beeldpunten fout; buiten beeld of achter een gebouw telt een tiende. Na kies() voor het beeld.
+   *  straks: ben je onderweg, dan het beeld op de plek waar je aankomt ({ vp, oog, perRad, grover }). Dat gaat voor wat je onderweg ziet. */
+  weeg(vp, dek = NIETS, straks = null) {
+    const { G, dag, px, eenP, eenN, belang, straal } = this, v = vlakkenVan(vp), nu = straks?.telt ?? 1;
     belang.fill(0);
     for (let g = 1; g < G; g++) {
       if (!eenN[g]) continue;
-      let p = px[g];
+      let p = px[g] * nu;
       if (p <= belang[eenP[g]]) continue;
       const o = g * 7;
       if (buitenBeeld(v, 16, dag, o) || bedekt(dek, dag[o], dag[o + 1], dag[o + 2], straal[g])) p *= 0.1;
       if (p > belang[eenP[g]]) belang[eenP[g]] = p;
+    }
+    if (straks) {
+      const w = vlakkenVan(straks.vp), [X, Y, Z] = straks.oog, k = straks.grover.map((f) => straks.perRad / f);
+      for (let g = 1; g < G; g++) {
+        if (!eenN[g]) continue;
+        const o = g * 7, dx = Math.max(0, Math.abs(dag[o] - X) - dag[o + 3]), dy = Math.max(0, Math.abs(dag[o + 1] - Y) - dag[o + 4]), dz = Math.max(0, Math.abs(dag[o + 2] - Z) - dag[o + 5]);
+        let p = (dag[o + 6] * k[this.zoneG[g]]) / Math.max(0.25, Math.hypot(dx, dy, dz));
+        if (p <= belang[eenP[g]]) continue;
+        if (buitenBeeld(w, 16, dag, o)) p *= 0.1;
+        if (p > belang[eenP[g]]) belang[eenP[g]] = p;
+      }
     }
     return belang;
   }
@@ -169,6 +182,9 @@ export class Stroom {
     this.binnen = [];               // uitgepakt, wacht op zijn beurt om naar de videokaart te gaan
     this.drempel = 0; this.tekort = 0;
     this.onderweg = 0;               // verzoeken die lopen
+    this.bytes = 0;                  // wat die samen nog moeten ophalen
+    this.ruimte = Infinity;          // meer dan dit vraagt hij niet tegelijk (meetNet in pagina.js)
+    this.grof = 0;                   // pagina's die ontbreken terwijl je dat ziet als gaten of scherven
     this.komt = 0;                   // pagina's die eraan komen: opgehaald, uitgepakt of wachtend in binnen
     this.opgehaald = 0;
     this.gewisseld = 0;
@@ -192,7 +208,7 @@ export class Stroom {
   async neemOp({ bestand, van, tot, p, rustig }) {
     const { paginas } = this.model;
     for (const i of p) this.begin(i);
-    this.onderweg++;
+    this.onderweg++; this.bytes += tot - van;
     try {
       const b = await this.haal(`data/vorm_${bestand}.bin`, van, tot, rustig);
       this.opgehaald += tot - van;
@@ -202,7 +218,7 @@ export class Stroom {
       const er = new Set(this.binnen.map((x) => x[0]));
       for (const i of p) if (!er.has(i)) this.klaar(i);
       if (p[0] < this.vast) throw e;                       // zonder de grove vorm kan er niets getekend worden
-    } finally { this.onderweg--; }
+    } finally { this.onderweg--; this.bytes -= tot - van; }
   }
   begin(i) { if (!this.bezig[i]) { this.bezig[i] = 1; this.komt++; } }
   klaar(i) { if (this.bezig[i]) { this.bezig[i] = 0; this.komt--; } }
@@ -254,9 +270,9 @@ export class Stroom {
   vraag(drempel, rustig = false) {
     const { model } = this, { belang, paginas } = model;
     let { tegelijk } = this;
-    this.tekort = 0; this.drempel = drempel;
+    this.tekort = 0; this.grof = 0; this.drempel = drempel;
     const wil = [];
-    for (let p = this.vast; p < paginas.length; p++) if (belang[p] > drempel && this.plek[p] < 0) { this.tekort++; if (!this.bezig[p]) wil.push(p); }
+    for (let p = this.vast; p < paginas.length; p++) if (belang[p] > drempel && this.plek[p] < 0) { this.tekort++; if (belang[p] > GROF) this.grof++; if (!this.bezig[p]) wil.push(p); }
     wil.sort((a, b) => belang[b] - belang[a]);
     // Is alles bezet, dan moet de zoveelste op dit lijstje het winnen van de zoveelste die weg kan. Anders komt hij voor niets.
     const over = this.vrij.length - this.komt;
@@ -283,10 +299,10 @@ export class Stroom {
       tegelijk = 4;
       if (this.onderweg < tegelijk && this.vrij.length > this.binnen.length + 24) for (let p = this.vast; p < paginas.length; p++) if (this.plek[p] < 0 && !this.bezig[p]) wil.push(p);
     }
-    if (this.onderweg >= tegelijk || !wil.length) return;
+    if (this.onderweg >= tegelijk || this.bytes > this.ruimte || !wil.length) return;
     const rest = new Set(wil);
     for (const p of wil) {
-      if (this.onderweg >= tegelijk) break;
+      if (this.onderweg >= tegelijk || this.bytes > this.ruimte) break;
       if (!rest.delete(p)) continue;
       // buren die ook nodig zijn gaan mee, in een verzoek van hoogstens acht pagina's achter elkaar; is er plek voor het hele
       // model, dan gaat ook mee wat daar tussen ligt: minder verzoeken, en het komt later toch

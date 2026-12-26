@@ -36,6 +36,15 @@ if (telefoon) {
 // ---------------------------------------------------------------- ophalen
 const pauze = (ms) => new Promise((ok) => setTimeout(ok, ms)), STIL = 40000;
 let opgehaald = 0, versie = '';            // van inhoud.json: komt achter de naam van elk bestand in data/
+// Hoe snel komt het binnen? De kijker vraagt niet meer dan een seconde vooruit: ga je ergens anders heen, dan is wat je daar ziet meteen aan de beurt.
+const net = { bytes: 0, t: 0, vaart: 0 };
+function meetNet(nu) {
+  if (nu - net.t < 300) return;
+  const v = (net.bytes / (nu - net.t)) * 1000;
+  if (stroom.onderweg) net.vaart = Math.max(v, net.vaart * 0.85 + v * 0.15);
+  net.bytes = 0; net.t = nu;
+  stroom.ruimte = klem(net.vaart, 1e6, 8e6);
+}
 const heel = new Map();                    // bestanden van een server die geen stukken geeft
 /** naar: hier komt het bestand in, in plaats van in een eigen stuk geheugen. */
 async function haal(url, van, tot, rustig, naar) {
@@ -52,7 +61,10 @@ async function haal(url, van, tot, rustig, naar) {
       const lees = async () => {
         const stukken = [], lezer = r.body.getReader();
         let n = 0, p = 0;
-        for (let s; !(s = await lezer.read()).done; ) { tik(); if (naar) naar.set(s.value, n); else stukken.push(s.value); n += s.value.length; }
+        for (let s; !(s = await lezer.read()).done; ) {
+          tik(); if (naar) naar.set(s.value, n); else stukken.push(s.value); n += s.value.length; net.bytes += s.value.length;
+          while (rustig && stroom?.grof > 3 && !document.hidden) { tik(); await pauze(60); }        // eerst de vorm waar je staat
+        }
         clearTimeout(klok);
         opgehaald += n;
         if (naar) { if (n !== naar.length) throw new Error(`${url}: ${n} van ${naar.length} bytes`); return naar; }
@@ -149,7 +161,7 @@ function kiesSchaduw(nu) {
 // ---------------------------------------------------------------- welke texturen van dichtbij te zien zijn
 let nodigLaatst = 0;
 /** Hoeveel grover het mag zijn, [buiten, binnen]: wat aan de andere kant van de gevel staat zie je alleen door een deur of een raam. */
-const grover = () => (vloer.isBinnen(loper.pos) ? [2.5, 1] : [1, 3]);
+const grover = (plek = loper.pos) => (vloer.isBinnen(plek) ? [2.5, 1] : [1, 3]);
 function texturenNodig() {
   // hoe dichterbij hoe belangrijker, en wat achter de gevel staat komt daarna
   const f = grover(), nodig = new Map(), vraag = (naam, perMeter, d, telt) => {
@@ -168,7 +180,7 @@ function texturenNodig() {
     if (s.glas && s.kleur) nodig.set(s.kleur, [0, 5]);      // het patroon van het glas in lood is klein en zie je overal
   });
   motor.planten?.texturen?.forEach((n) => nodig.set(n, [0, 1]));
-  texturen.stap(nodig, telefoon ? 5 : 8);
+  texturen.stap(nodig, stroom.grof > 3 ? 1 : telefoon ? 5 : 8);        // op een vorm met gaten heb je niets aan een scherpe textuur
 }
 
 // ---------------------------------------------------------------- de regelaar: zo scherp als vloeiend gaat
@@ -260,7 +272,9 @@ function lus(nu) {
   // sta je stil en is alles binnen, dan is het beeld na een tijdje af: niet meer tekenen spaart de batterij
   if (nu - nodigLaatst > (stroom.tekort && stroom.onderweg < stroom.tegelijk ? 45 : 160)) {
     nodigLaatst = nu;
-    model.weeg(motor.vp, motor.dek); stroom.vraag(drempel, stil); texturenNodig();
+    // Onderweg telt vooral waar je aankomt: dan staat het daar al als je er bent.
+    const v = loper.vlucht, eind = v?.pad.at(-1), straks = v && { ...motor.beeldVan({ oog: eind, yaw: v.yaw, pitch: v.pitch, fov: v.fov }), grover: grover(eind), telt: v.lopen ? 1 : 0.4 };
+    meetNet(nu); model.weeg(motor.vp, motor.dek, straks); stroom.vraag(drempel, stil); texturenNodig();
   }
   // Blijft er iets te wensen over (het geheugen is vol), dan is wat er staat het beste wat gaat. Komt er een tijd niets binnen, dan
   // hoeft er ook niet getekend te worden: wat later komt maakt hem weer wakker.
@@ -334,7 +348,8 @@ function bediening() {
 function kiesPunt(p) { for (const q of punten) q.knop?.setAttribute('aria-pressed', String(q === p)); }
 
 // ---------------------------------------------------------------- start
-const deel = { klaar: 0, stap(van, tot, f) { this.klaar = Math.max(this.klaar, van + (tot - van) * f); $('ladenbalk').style.width = `${Math.round(this.klaar * 100)}%`; } };
+// De laadbalk: elk onderdeel telt mee voor zijn aandeel in het ophalen, zodat hij gelijkmatig doorloopt.
+const balk = { deel: {}, stap(naam, aandeel, f) { this.deel[naam] = aandeel * f; $('ladenbalk').style.width = `${Math.round(100 * Object.values(this.deel).reduce((a, b) => a + b))}%`; } };
 const tijden = [], stip = (naam) => tijden.push([naam, Math.round(performance.now() - t0)]);
 async function start() {
   await zichtbaar();
@@ -352,10 +367,11 @@ async function start() {
   motor.bijGpuTijd = (g) => { meet.gpuRij.push(g); if (meet.gpuRij.length > 30) meet.gpuRij.shift(); };
   $('ladentekst').textContent = 'Het hele station, in delen';
   const lijst = haal('data/inhoud.json').then((b) => { inhoud = JSON.parse(new TextDecoder().decode(b)); if (inhoud.versie) versie = `?v=${inhoud.versie}`; });
-  const [werkers, blokjes, botsen, lucht, rondom] = await Promise.all([Werkers.open(KEUZE.werkers, haal), ...['blokjes', 'botsen', 'lucht'].map((n) => lijst.then(() => haal(`data/${n}.bin`))),
-    lijst.then(() => Promise.all(['buiten', 'binnen', 'plein', ...Object.keys(inhoud.omgeving.spiegel_extra_m || {})].map(async (n) => [n, leesLicht(new Uint8Array(await pakUit(await haal(`data/spiegel_${n}.bin`))))])))]);
+  let binnen = 0;
+  const tel = (deel, belofte) => belofte.then((r) => { binnen += deel; balk.stap('bestanden', 0.35, binnen); return r; });
+  const [werkers, blokjes, botsen, lucht, rondom] = await Promise.all([tel(0.1, Werkers.open(KEUZE.werkers, haal)), ...[['blokjes', 0.45], ['botsen', 0.1], ['lucht', 0.1]].map(([n, deel]) => tel(deel, lijst.then(() => haal(`data/${n}.bin`)))),
+    tel(0.25, lijst.then(() => Promise.all(['buiten', 'binnen', 'plein', ...Object.keys(inhoud.omgeving.spiegel_extra_m || {})].map(async (n) => [n, leesLicht(new Uint8Array(await pakUit(await haal(`data/spiegel_${n}.bin`))))]))))]);
   stip('eerste bestanden');
-  deel.stap(0, 0.2, 1);
   model = new Model(inhoud, await pakUit(blokjes));
   vloer = new Vloer(await pakUit(botsen), inhoud);
   zetWeer(klem(Number(zoek.get('weer')) || 0, 0, 1));
@@ -365,7 +381,7 @@ async function start() {
   // De zon staat door de open deuren ook in het spiegelbeeld van de hal, duizenden keren zo fel als de rest: aftoppen.
   const hemel = leesLicht(new Uint8Array(await pakUit(lucht))), bronnen = Object.fromEntries(rondom), koppel = () => { motor.gebouwd = true; motor.stof.forEach((_, g) => motor.koppel(g, texturen)); motor.zetLucht(hemel); stip('programma\'s'); };
   await zichtbaar();
-  const bouw = Promise.all([motor.zetModel(model, inhoud, plekken, (f) => deel.stap(0.2, 0.9, f)), motor.maakKubussen({ ...bronnen, binnen: { ...bronnen.binnen, plafond: 1 } })]);
+  const bouw = Promise.all([motor.zetModel(model, inhoud, plekken, (f) => balk.stap('programma', 0.1, f)), motor.maakKubussen({ ...bronnen, binnen: { ...bronnen.binnen, plafond: 1 } })]);
   stroom = new Stroom({ model, plekken, haal, werkers, zet: (...a) => motor.zetPagina(...a), tegelijk: telefoon ? 10 : 16, alles: !!KEUZE.vooruit && plekken >= model.paginas.length, voorraad: plekken < model.paginas.length ? KEUZE.voorraad : 0 });
   texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (naam) => { if (!motor.gebouwd) return; for (const g of texturen.gebruikers.get(naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(naam)) motor.planten.koppel(texturen); onrustig(6); } });
   punten = standpunten(inhoud.hal);
@@ -373,8 +389,7 @@ async function start() {
   bediening(); maatAan();
   const eerste = punten.find((q) => q.naam === zoek.get('plek')) || punten[0];
   loper.zet(eerste); kiesPunt(eerste);
-  await Promise.all([bouw.then(zichtbaar).then(koppel), stroom.wortels(() => {}), texturen.begin(() => {})]);
-  deel.stap(0, 1, 1);
+  await Promise.all([bouw.then(zichtbaar).then(koppel), stroom.wortels((f) => balk.stap('vorm', 0.22, f)), texturen.begin((f) => balk.stap('texturen', 0.33, f))]);
   klaar = true;
   stip('grove vorm en texturen');
   requestAnimationFrame(lus); requestAnimationFrame(plaatsDoel);

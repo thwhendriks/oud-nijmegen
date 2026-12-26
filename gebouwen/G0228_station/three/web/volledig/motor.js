@@ -303,6 +303,11 @@ export class Motor {
     for (let i = 0; i < 60; i++) { if (this.model.kies(k, keus)) return; grover(); }
     keus.nB = keus.nH = keus.trek.length = 0;
   }
+  /** Het beeld vanaf een andere plek, om vast op te halen wat daar nodig is (weeg in model.js). */
+  beeldVan({ oog, yaw, pitch, fov }) {
+    const [B, H] = this.uit;
+    return { oog, vp: keer(perspectief(fov, B / H, DICHTBIJ), kijk(oog, yaw, pitch)), perRad: H / 2 / Math.tan((fov * Math.PI) / 360) };
+  }
   /** z: { oog, yaw, pitch, fov, schaal, belichting, plaatselijk, licht, stil, hoogstens, grens, scherpte, schaduwKaart, kies } */
   teken(z) {
     const { device, model } = this, q = device.queue, [B, H] = this.uit, D = this.beeldData;
