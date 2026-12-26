@@ -172,9 +172,9 @@ function texturenNodig() {
 }
 
 // ---------------------------------------------------------------- de regelaar: zo scherp als vloeiend gaat
-// Omlaag zodra beelden te laat komen, en langzaam omhoog zolang er ruimte is. Kan het scherm zelf niet sneller (een telefoon in de
+// Omlaag zodra beelden te laat komen, en omhoog zolang er ruimte is: hoe meer de videokaart overhoudt, hoe sneller. Kan het scherm zelf niet sneller (een telefoon in de
 // spaarstand geeft 30 beelden per seconde), dan helpt kleiner tekenen niet en gaat de scherpte terug.
-const R = { laatst: 0, plafond: 1, plafondTot: 0, raster: 16.7, voor: 0, voorTijd: 0, grover: 1 };
+const R = { laatst: 0, plafond: 1, plafondTot: 0, plafondDrie: 0, raster: 16.7, voor: 0, voorTijd: 0, grover: 1 };
 const middelste = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
 function regel(nu) {
   if (S.vast) { S.schaal = S.vast; return; }
@@ -184,13 +184,14 @@ function regel(nu) {
   meet.gpuRij.length = 0;
   if (laat || g > 15.5) {
     if (!R.voor) { R.voor = S.schaal; R.voorTijd = f; }
-    if (S.schaal > KEUZE.laagst * 1.01) { S.schaal *= g > 13 ? klem(Math.sqrt(12.5 / g), 0.8, 0.95) : 0.92; R.plafond = S.schaal; R.plafondTot = nu + 8000; }
+    if (S.schaal > KEUZE.laagst * 1.01) { S.schaal *= g > 13 ? klem(Math.sqrt(12.5 / g), 0.8, 0.95) : 0.92; R.plafond = S.schaal; R.plafondTot = nu + 8000; R.plafondDrie = motor.meting.driehoeken; }
     else if (laat && ((R.voor > KEUZE.laagst * 1.15 && f > R.voorTijd * 0.92) || (g && g < 12) || R.grover >= 2.5)) { R.raster = f; S.schaal = R.voor; R.voor = 0; R.plafondTot = 0; }
     else if (laat) R.grover = Math.min(2.5, R.grover * 1.15);
   } else {
     R.voor = 0;
     if (f < R.raster * 0.8) R.raster = Math.max(16.7, f);
-    if (!g || g < 12) S.schaal = Math.min(S.schaal * (g ? 1.04 : 1.02), nu < R.plafondTot ? R.plafond : KEUZE.grootst);
+    const zwaar = nu < R.plafondTot && motor.meting.driehoeken > R.plafondDrie * 0.8;         // het plafond geldt zolang het beeld even zwaar is
+    if (!g || g < 12.5) S.schaal = Math.min(S.schaal * (g ? klem(Math.sqrt(13.5 / g), 1.04, 1.15) : 1.03), zwaar ? R.plafond : KEUZE.grootst);
     if (S.schaal > KEUZE.begin * 0.9) R.grover = Math.max(1, R.grover * 0.95);
   }
   S.schaal = klem(S.schaal, KEUZE.laagst, KEUZE.grootst);
