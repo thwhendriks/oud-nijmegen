@@ -177,6 +177,26 @@ def hal(data, s, y_gevel):
     return round(d1, 4), round(a1, 4)
 
 
+def kamers(data, s, z_vloer):
+    """Zet de eenvoudige kamers van interieur.toml, [kamers], om naar de gebouwde maten: plaatsen tussen plein en perron en hoogten."""
+    k, r = data["kamers"], s["kamers"]
+    vast, hoogte, (west, oost) = s["vast_y_m"], s["blad"][r["hoogte"]]["hoogte"], r["vleugels_x_m"]
+    vleugel, hoekgebouw = (s["blad"][r[n]]["diepte"] for n in ("diepte", "diepte_hoekgebouw"))
+
+    def y(v, f):
+        return v if isinstance(v, str) else round(vast - (vast - v) * f, 4)
+    for d in k["kamer"]:
+        x0, x1 = d["x_m"]
+        f = hoekgebouw if "eind" in (x0, x1) or x0 < west or x1 > oost else vleugel
+        d["y_m"] = [y(v, f) for v in d["y_m"]]
+        for naam, om in (("balken_y_m", lambda v: y(v, f)), ("deuren", lambda q: [q[0], *(y(v, f) if q[0] in ("west", "oost") else v for v in q[1:])]),
+                         ("meubels", lambda q: [*q[:2], y(q[2], f), y(q[3], f), q[4]])):
+            if naam in d:
+                d[naam] = [om(q) for q in d[naam]]
+    k["gevels_m"]["plein"] = y(k["gevels_m"]["plein"], vleugel)
+    k["lagen"] = {n: [z if z == z_vloer else round(z * hoogte, 4) for z in peilen] for n, peilen in k["lagen"].items()}
+
+
 def getal(x):
     return f"{x:.3f}".rstrip("0").rstrip(".").replace(".", ",")
 

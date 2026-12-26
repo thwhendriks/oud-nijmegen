@@ -2,7 +2,7 @@
 from math import asin, cos, pi, radians, sin
 from mathutils import Vector
 from .geo import Stelsel
-from .interieur_detail import buis, metsel, op_gaanderij, vloeiend
+from .interieur_detail import buis, metsel, op_gaanderij, verspring, vloeiend
 from .interieur_gewelf import pijler
 from functools import lru_cache
 from pathlib import Path
@@ -293,10 +293,11 @@ def gestreept(B, x, y, z, vakken, r, lagen, n=24):
     metsel(B, [(x, y, z+h) for h in vakken], r, ["snijwerk" if k % 2 else "rib" for k in range(len(vakken)-1)], n, 0, "ring")
     n = min(n, 12) if B.detail == 1 else n
     vlakken = iter(v for mat, v in B.v[begin:] if mat == "rib")
-    for aantal in lagen[:len(vakken)//2]:
+    for i, aantal in enumerate(lagen[:len(vakken)//2]):
+        du, dv = verspring((x, y, z+vakken[2*i]))
         for v in [next(vlakken) for _ in range(n)]:
             top = max(b for a, b in v.uv)
-            v.uv = [(a, b/top*aantal/8) for a, b in v.uv]
+            v.uv = [(a+du, b/top*aantal/8+dv) for a, b in v.uv]
 
 
 def bundelvoor(p):

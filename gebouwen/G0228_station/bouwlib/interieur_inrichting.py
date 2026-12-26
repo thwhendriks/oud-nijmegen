@@ -8,7 +8,8 @@ from .interieur_bureau import windvang, loketten
 from .interieur_ramen import tweelicht
 from .interieur_voorbogen import bogenrij, console, voluutconsole
 from .interieur_bogen import draai, gestreept
-from .pleindeuren import binnenkozijn, deur_van
+from .perrongevel import haldeur_van_binnen
+from .pleindeuren import binnenkozijn, contour, deur_van, halkozijn
 from .uurwerk import ONDERSTE_UREN
 from mathutils import Vector
 
@@ -1005,6 +1006,19 @@ def nisrand(m, soort):
     return m["hoog_rand_m"] if soort == "hoog" else [[n, 0], [n, m["sprong_m"]]]
 
 
+def nisdiepte(m, gaten, vloer):
+    """De maten van een lange wand, met lage nissen die vóór het glas van de gevel blijven.
+
+    Op 959-3210 staan het wandvlak, de stenen plaat met het kozijn, het blad en het glas achter elkaar. De plaat en het kozijn horen hier bij de hal, het
+    blad en het glas bij de gevel. Aan het perron ligt het glas maar 0,10 m achter het wandvlak, tegen 0,26 m op het blad (glas_m in interieur.toml):
+    met de sprong van het blad stonden plaat en kozijn daar achter de ruit. De sprong wordt dan kleiner, en de schuine hoek van de nis gaat mee.
+    Vóór het glas blijft 0,04 m over voor het ijzeren raam van raamwerk()."""
+    vrij = min((-d for _, _, rand, d in gaten if min(z for _, z in rand) < vloer+2), default=1)-.04
+    f = min(1, vrij/m["sprong_m"])
+    schuin, terug, *hoogten = m["nishoek_m"]
+    return {**m, "sprong_m": m["sprong_m"]*f, "nishoek_m": [schuin, terug*f, *hoogten]}
+
+
 def gevelmaten(p, wand):
     """Zware roeden (boven de vloer) en voet van de hoge vensters. Ze volgen de gevel in gebouw.toml, want het is hetzelfde venster."""
     plein, risaliet = p.m["raam_roeden_m"], p.r["raam_roeden_m"]
@@ -1221,18 +1235,21 @@ def nissen(B, st, lengte, vloer, dek, gaten, m, grenzen):
             strook(a, da, b, db, ("kalk", "voet" if soort != "hoog" else "kalk"), soort == "hoog")
         if soort == "deur":
             a, b = ringen[0][0][12][0], ringen[0][0][13][0]
-            # De vloerplaten van 959-3210 lopen door tot de deur (issue 14).
+            # De vloerplaten van 959-3210 lopen door tot de deur (issue 14). Aan het perron is dat het blad, een centimeter achter het glas erboven.
             B.kies("tegels")
-            eind = diep if m["kozijn_m"] else m["drempel_m"]
+            eind = m.get("drempel_m", d-.01)
             B.vlak("tegel", [st.p(a, vloer, eind), st.p(a, vloer, -m["vlak_m"]), st.p(b, vloer, -m["vlak_m"]), st.p(b, vloer, eind)])
             B.kies("hal")
-        plein = soort == "deur" and not m["kozijn_m"]
+        plein = soort == "deur" and "drempel_m" in m
+        # Het glas in lood zit alleen boven de kroonlijst; daaronder draaien de deuren (pleindeuren en perrongevel), met hun eigen ruiten.
+        onder = vloer+m["deur_m"][1]-.1 if soort == "deur" else None
+        if soort == "deur" and not plein:       # de bladen van de gevel staan niet recht achter de nis: de negge ook alleen boven de kroonlijst
+            ruit, buiten = (rand[:11]+[(u, onder) for u, _ in rand[11:]] for rand in (ruit, buiten))
         strook(ruit, diep, buiten, d, ("kalk", "voet"), not plein)
         if plein:
-            # Aan het plein zit het glas in lood alleen boven de kroonlijst; daaronder draaien de deuren (pleindeuren). De stenen drempel
-            # hoort bij de gevel. Hier ligt er een vlak net onder, voor de kijker die de hal zonder de gevel toont.
-            onder = vloer+m["deur_m"][1]-.1
+            # De stenen drempel hoort bij de gevel. Hier ligt er een vlak net onder, voor de kijker die de hal zonder de gevel toont.
             B.vlak("voet", [st.p(a, vloer-.003, d), st.p(a, vloer-.003, eind), st.p(b, vloer-.003, eind), st.p(b, vloer-.003, d)])
+        if soort == "deur":
             ruit = [q for q in ruit if q[1] > onder]+[(ruit[12][0], onder), (ruit[13][0], onder)]
         B.vlak("matglas", [st.p(*q, diep) for q in ruit])
     # Sluit de sprong naar de wang van het risaliet of naar de kopwand: die eindigen op de wanddikte van [hal].
@@ -1345,40 +1362,22 @@ def tegeldorpel(B, st, a, b, onder, glas, voor, d, m):
             B.vlak("dorpeltegel", [st.p(u, z, op(z)), st.p(v, z, op(z)), st.p(v, w, op(w)), st.p(u, w, op(w))])
 
 
-def haldeur(B, st, l, r, z, d, hoog, kroonlijst, stijlen):
-    """Dubbele deur naar het perron, met per vleugel twee smalle ruiten van 0,9 m tot onder de kroon. De deuren aan het plein staan in
-    pleindeuren."""
-    st = Stelsel(st.p(0, 0, d), st.n)
-    hart, vleugel = (l+r)/2, (r-l)/2
-    midden, roede, buiten = stijlen
-    ruit = (vleugel-midden-roede-buiten)/2
-    voor, glas = .06, 0
+def haldeur(B, p, st, l, r, z, voor, d, kroonlijst):
+    """Een deur naar het perron, van de hal uit gezien: het blad van de gevel (perrongevel.haldeur_van_binnen) met het kozijn en de kroonlijst van de
+    pleindeuren eromheen. Zo zijn de deuren van binnen en van buiten gelijk, ook van kleur. l en r: de grenzen van de nis; voor: de voorkant
+    van de stenen plaat erboven; d: de diepte van het glas daarin.
 
-    def lat(a, b, laag, boven, d, kanten):
-        """Stijl of regel: de voorkant en de kanten die je ziet (links, rechts, onder, boven)."""
-        B.vlak("eiken", [st.p(a, laag, d), st.p(b, laag, d), st.p(b, boven, d), st.p(a, boven, d)])
-        for kant, (u, x), (v, y) in (("l", (a, boven), (a, laag)), ("r", (b, laag), (b, boven)),
-                                     ("o", (a, laag), (b, laag)), ("b", (b, boven), (a, boven))):
-            if kant in kanten:
-                B.vlak("eiken", [st.p(u, x, glas), st.p(v, y, glas), st.p(v, y, d), st.p(u, x, d)])
-
-    lat(l, r, z, z+.9, voor, "b")
-    for a, b in ((1.17, 1.25), (hoog-.4, hoog-.33), (hoog-.05, hoog+.02)):
-        lat(l, r, z+a, z+b, voor-.005, "ob")
-    for s in (-1, 1):
-        for u, b in ((midden/2, midden), (midden+ruit+roede/2, roede), (vleugel-buiten/2, buiten)):
-            u = hart+s*u
-            lat(u-b/2, u+b/2, z+.9, z+hoog, voor, "lr")
-        for k in (midden+ruit/2, midden+roede+ruit*1.5):
-            u = hart+s*k
-            B.sdoos(st, "lijst", u-ruit/2, u+ruit/2, z+.2, z+.78, voor, voor+.018)
-        # De buitenste bovenruit heeft een afgeschuinde hoek (F33161, 959-3205).
-        u, x = hart+s*(vleugel-buiten), z+hoog-.05
-        B.vlak("eiken", [st.p(u, x, voor-.01), st.p(u-s*.1, x, voor-.01), st.p(u, x-.1, voor-.01)][::s])
-        B.staaf("messing", st.p(hart+s*.07, z+.98, .1), st.p(hart+s*.07, z+1.22, .1), .016, 4)
-    lat(l, r, z+hoog, z+kroonlijst-.14, .065, "o")
-    B.sdoos(st, "lijst", l, r, z+kroonlijst-.15, z+kroonlijst-.06, 0, .08)
-    B.sdoos(st, "eiken", l, r, z+kroonlijst-.06, z+kroonlijst, 0, .09)
+    De ruiten van de gevel zijn in de Blender-renders ondoorzichtig. Daarvoor komen er lichte ruiten voor, net als bij de pleindeuren."""
+    gevel, half, blad, ruiten = haldeur_van_binnen(B, p.perron, st.p((l+r)/2, 0).x, z)
+    hart, diep = (gevel.o.x-st.o.x)*st.u.x, (gevel.p(0, 0, blad)-st.o).dot(st.n)
+    q = p.perron["benedenzone"]["hal"]["deur"]
+    lijn = [(hart+u, v) for u, v in contour(half, q["top_m"]-z, q["hoek_m"], z)]
+    halkozijn(B, st, l, r, z, lijn, voor, diep-.005, d, z+kroonlijst, p.m["onder_luifel"]["deurkozijn"]["binnenlijst_m"])
+    if B.detail == 1:           # de kijker toont de hal zonder de gevel
+        for ruit in ruiten:
+            B.vlak("uurglas", ruit)
+    else:
+        B.vormen.setdefault("daglicht", []).extend(("uurglas", ruit) for ruit in ruiten)
 
 
 def wandpijlers(B, p, st, lengte, gaten, m, lijst, rand):
@@ -1582,23 +1581,17 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
             strip("steen", a, b, voet-.18, voet-.055, voor+.012, voor)
             strip("voet", a, b, voet-.055, voet, voor+.04, d)
         elif soort == "deur":
-            hoogte, kroonlijst = m["deur_m"][:2]
-            kozijn, blad = m["kozijn_m"], -m["deur_glas_m"]
-            if kozijn:
-                for a, b in ((l-n, l+kozijn), (r-kozijn, r+n)):
-                    B.sdoos(st, "eiken", a, b, z, z+kroonlijst, blad, voor)
-            ruimte = -kozijn if kozijn else 0 if m.get("stenen_posten") else n
-            if m.get("stenen_posten"):
-                for a, b in ((l-n, l), (r, r+n)):
-                    B.sdoos(st, "snijwerk", a, b, z, z+kroonlijst, blad, voor)
-            if kozijn:
-                haldeur(B, st, l-ruimte, r+ruimte, z, blad, hoogte, kroonlijst, m["deurstijl_m"])
-            else:
+            kroonlijst = m["deur_m"][1]
+            if "drempel_m" in m:                # aan het plein
+                blad, ruimte = -m["deur_glas_m"], 0 if m.get("stenen_posten") else n
+                if m.get("stenen_posten"):
+                    for a, b in ((l-n, l), (r, r+n)):
+                        B.sdoos(st, "snijwerk", a, b, z, z+kroonlijst, blad, voor)
                 q = p.m["onder_luifel"]
                 x = deur_van(q, st.p((l+r)/2, 0).x)["x_m"]
                 binnenkozijn(B, st, l-ruimte, r+ruimte, z, blad, kroonlijst, q, x, m["lichtvlak_y_m"], p.m["latei_m"]-z)
-            if kozijn:
-                strip("eiken", l-n, r+n, z+kroonlijst-.05, z+kroonlijst+.004, voor+.02, d, blad)
+            else:
+                haldeur(B, p, st, l-n, r+n, z, voor, d, kroonlijst)
             raamwerk(B, st, l, r, ruim, z+kroonlijst, (aanzet, top), d, voor, koppen, m, laagkant, .39, voetje)
         else:
             raamwerk(B, st, l, r, ruim, voet, (aanzet, top), d, voor, koppen, m, m["hoog_kant_m"], [z+h for h in m["hoge_roeden_m"]],
@@ -1777,7 +1770,7 @@ def kopzuiltje(B, st, u, z, m):
 
 
 def kopdeur(B, st, z, hart, breed, vorm, m):
-    """Deur in de noordwand met een stenen omlijsting (F65729, HUA 152534)."""
+    """Deur in de noordwand met een stenen omlijsting (F65729, HUA 152534), van het hout van de ingangen en het loket."""
     blad, geboorte, kruin, geboorte2, kruin2 = (z+h for h in m["hoogte_m"])
     rand, extra, uit = m["omlijsting_m"]
     diep, achter, veld = m["diepte_m"]
@@ -1803,24 +1796,24 @@ def kopdeur(B, st, z, hart, breed, vorm, m):
         dek = max(h for u, h in binnen)
         rand = [(a, z), *binnen, (b, z)]
         buitenrand = [(l, z), *segment(l, r, geboorte, kruin, 8)[::-1], (r, z)]
-        kolommen(B, st, "eiken", binnen, z, paneel)
-        kolommen(B, st, "eiken", binnen, regels[2][0], -achter)
+        kolommen(B, st, "eiken_bureau", binnen, z, paneel)
+        kolommen(B, st, "eiken_bureau", binnen, regels[2][0], -achter)
         regels = regels[:2]
         top = m["regels_m"][2][0]+z
     else:
         dek = top = blad-k
         rand = [(a, z), (a, dek), (b, dek), (b, z)]
         buitenrand = [(l, z), (l, blad), (r, blad), (r, z)]
-        B.vlak("eiken", [st.p(a, z, paneel), st.p(b, z, paneel), st.p(b, dek, paneel), st.p(a, dek, paneel)])
+        B.vlak("eiken_bureau", [st.p(a, z, paneel), st.p(b, z, paneel), st.p(b, dek, paneel), st.p(a, dek, paneel)])
         kolommen(B, st, "steen", [(l, geboorte)]+opening[2:-2]+[(r, geboorte)], blad, -veld)
         B.vlak("steen", [st.p(l, blad, -diep), st.p(r, blad, -diep), st.p(r, blad, -veld), st.p(l, blad, -veld)])
-    strook(B, st, "eiken", buitenrand, -diep, rand, -diep)
-    strook(B, st, "eiken", rand, -diep, rand, paneel)
+    strook(B, st, "eiken_bureau", buitenrand, -diep, rand, -diep)
+    strook(B, st, "eiken_bureau", rand, -diep, rand, paneel)
     stijl, midden = m["stijl_m"]
     for u, v in ((a, a+stijl), (hart-midden/2, hart+midden/2), (b-stijl, b)):
-        B.sdoos(st, "eiken", u, v, z, top, paneel, -achter)
+        B.sdoos(st, "eiken_bureau", u, v, z, top, paneel, -achter)
     for h, h1 in regels:
-        B.sdoos(st, "eiken", a+stijl, b-stijl, h, h1, paneel, -achter-.001)
+        B.sdoos(st, "eiken_bureau", a+stijl, b-stijl, h, h1, paneel, -achter-.001)
     u, h = b-stijl/2, z+m["kruk_m"]
     B.staaf("messing", st.p(u, h, -achter), st.p(u, h, -achter+.05), .011, 4)
     B.staaf("messing", st.p(u+.01, h, -achter+.05), st.p(u-.11, h, -achter+.05), .011, 4)

@@ -4282,3 +4282,71 @@ Maten en bronnen: [E2](boom/E_omgeving/E2_plantsoenen/README.md#de-bosstrook-was
 - Alleen drie bomen op de helling zijn op twee foto's gemeten; de andere 49 zijn geschat of aangenomen (C).
 - Het erf is leeg en het model houdt op X 235 op. Vanuit de bocht is dat einde te zien als een lagere horizon.
 - Twee lichte stroken op F58064, vermoedelijk paden: zie E2.
+
+### #232 · Kamers achter de ramen, hout op alle deuren, de baksteen van de gevel in de hal (Claude Code, Opus 5.6, 25-12-2026)
+
+Tim bekeek de proefkijker met het volledige model en zag drie dingen aan het gebouw: je kijkt van het perron dwars door de vleugels naar het plein, de
+baksteen in de hal heeft een andere kleur dan buiten, en de deuren ook. De kijker zelf en het licht staan in een eigen pull request.
+
+**Kamers (B3 tot B11, C).** `bouwlib/kamers.py` zet achter de ramen van de vleugels en de hoekgebouwen 29 eenvoudige kamers: vloer, wanden, plafond,
+lambrisering, kroonlijst, deuren en vitrage, verder leeg. Tim koos deze oplossing (C) op 24-12-2026 uit het voorstel.
+
+| Onderdeel | Bron | Betr. |
+|---|---|---|
+| Indeling en binnenmaten | plattegrond 959-3203, op 0,1 m, via de dossiers B3 tot B11 | C |
+| Hoogte van vloer en plafond | doorsneden 959-3208 (PR en NO) en 959-3209 (GH) | B |
+| Kleur, profielen, plaats van een deel van de deuren, vitrage | aangenomen | C |
+
+- Aan een gevel loopt een kamer tot 10 cm achter het glas dat er gebouwd is. Verandert de gevel (#195), dan schuift die wand vanzelf mee.
+- Op zeven plekken steekt een raam voorbij een tussenwand (tot 23 cm) of boven het plafond (51 cm). Daar staat nu de kopse kant van die wand of vloer achter
+  het glas. Nagemeten op de nieuwe hoofdmaten.
+- Achter 19 dakramen en torenvensters staat een ondiepe bergruimte. Een straaltoets wijst aan welke ramen er een nodig hebben (`zolders()`).
+- Een uitgewerkte kamer komt later in de plaats van een regel in `interieur.toml`, `[[kamers.kamer]]`. De wachtkamer derde klasse is er al een.
+- De kamers staan standaard uit. Alleen het volledige model van de proefkijker neemt ze mee; renders, webmodel en gewone kijker blijven zoals ze waren.
+
+**Baksteen in de hal.** Ribben, bogen en zuiltjes hadden een eigen steen, met andere tinten en lichte voegen. Ze gebruiken nu het materiaal van de gevel
+(`materialen.baksteen`), met de lagen om de vorm heen. Regen, groene aanslag en herstelde plekken zijn er binnen niet.
+
+**Deuren.** Alle deuren waren effen bruin geverfd, en binnen een andere kleur dan buiten. `[kleuren.deur]` in `gebouw.toml` wijst nu naar het gelakte eiken
+van de ingang en het loket (`eiken_bureau`), met nerf.
+
+- Aan het perron was dat eerst te licht, zag Tim. Op HUA 154648 (1918-1923) zijn de deuren daar bijna zwart, zonder weerschijn van het felle licht naast
+  de kap. Aan de buitenkant kaatst het hout daarom een derde van het licht terug (`donker`) en glanst het nauwelijks (`dof`). De nerf blijft gelijk.
+  De waarde is gekozen uit vier proeven (0,5, 0,4, 0,33 en 0,25) naast die foto.
+- In de hal is het precies het hout van het loket. Op GN8177 en GN11218 zijn de deuren ook donker, maar een nerf is er niet op te zien: hout en kleur blijven C.
+- De halkant van de perrondeuren en de pleindeuren heeft nu hetzelfde paneelwerk als de buitenkant (`perrongevel.haldeur_van_binnen`). Geen foto toont die kant
+  van de perrondeuren.
+
+**Korrel in kale grond.** Terrein, grindpad en het bitumen van de platte daken hadden één effen kleur. Ze hebben nu een korrel met vage vlekken, om dezelfde
+gemiddelde kleur heen.
+
+**Lucht rond de zon.** Om de zon vrij te houden sneed `render.wereld` een rondje van 7 tot 20 graden uit de wolken. Vanaf het plein was dat te zien als
+een ronde vlek. De wolken trekken er nu open in hun eigen vorm (`wolken_gat_graden` en `wolken_gat_diepte` in `gebouw.toml`, `[licht]`).
+
+**Steunpalen.** De palen naast de jonge straatbomen hebben een eigen materiaal gekregen (`steunpaal`), met dezelfde kleur. Zo kan de kijker de grove stammen
+van de lichte uitvoering weglaten zonder de palen te raken.
+
+**Dubbele vlakken.** Liggen twee vlakken op precies dezelfde plek, dan flikkert het beeld in de browser. Elk bouwdeel ruimt dat zelf op, maar tussen de
+bouwdelen lag er nog 12,3 m²: de drempels van het douanegebouw en het bestelgoederengebouw op de hoogte van het perron, en de schutting om de kolenbergplaats
+tegen de grond erachter. De drempels liggen nu een halve centimeter lager, de onderste plank van de schutting 1 cm naar voren. Over is 0,16 m².
+
+**Gat naast de schutting.** Naast de schutting (x 112,2) springt de grond van 0 naar het aflopende land van het spoorterrein. Daar zat een spleet waar je
+onder de grond keek, en ook de laatste 42 cm tot de perronmuur waren open. Een opstand sluit de spleet, en de grond loopt nu door tot onder de muur
+(`midden_y_m`).
+
+**Ruit voor het hout.** In de hal liep aan de kant van het perron de ruit van de gevel vóór het kozijn en de stenen raamplaat langs, bij alle zeven deuren
+en beide vensters. Op 959-3210 ligt het glas daar 0,26 m achter het wandvlak, in het model 0,10 m: de muur is in het model 0,12 m te dun (zie de open vraag in
+B1.1). Met de sprong van het blad (0,135 m) staan plaat en kozijn dan achter de ruit. `nisdiepte` maakt de sprong kleiner waar dat nodig is, aan het perron
+0,057 m. De andere wanden houden de maat van het blad.
+
+**Getoetst.**
+
+- De gewone bouw op detail 1, en met `--interieur --render geen`, loopt zonder fouten.
+- Kijklijnen door 80 ramen van de vleugels en de hoekgebouwen, vanaf ooghoogte op 7 m, in het volledige model: van 72.100 lijnen door het glas komt er geen
+  enkele aan de andere kant weer uit. 52 gaan schuin door een hoekkamer met ramen aan twee kanten, en dat hoort zo.
+- Twee kleine ramen aan het plein (x −46,3 en 29,7 m, boven in de kap) kijken in de kale kapruimte. De dakkapellen zien bij 2% van de lijnen hun eigen dak.
+- Kijklijnen vanuit de hal door de negen lage openingen aan het perron, op de gebouwde scène: hout en steen staan nu overal vóór de ruit van de gevel. Eerst
+  lag er 15 m² vlak achter.
+- De kamers gaan mee met de nieuwe hoofdmaten (#195): `schaal.toml`, `[kamers]`, omgezet in `schaal.kamers`. Daarmee geeft dezelfde toets hetzelfde beeld.
+
+**Nog te doen.** De gewone kijker laat hout en baksteen pas zien na een nieuwe bak. De kamers staan daar uit.

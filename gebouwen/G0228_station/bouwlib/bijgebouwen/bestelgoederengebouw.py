@@ -17,7 +17,7 @@ from . import douanegebouw as dg
 from . import gevelwerk as gw
 from .douanegebouw import ACHTER, LINKS, RECHTS, VOOR
 from .gevelwerk import BAK, DEUR, HARD, HOUT, IJZER, LOOD, STEEN, VLAK_BIJ, ZINK, Vlak, gat, plaat
-from .ontdubbel import ontdubbel
+from .ontdubbel import onder_de_vloer, ontdubbel
 
 VERF, PLANK, VLOER = "luifelrand", "houtwerk_licht", "vloerhout"
 ANKER = 0.43            # het hart van de muurankers ligt overal zoveel onder de bovenkant van het fries
@@ -43,6 +43,7 @@ def bestelgoederengebouw(B, d):
     uitbouw(B, d)
     gw.rek(B, i0, d["lengte"])
     ontdubbel(B)
+    onder_de_vloer(B, d["perron_m"])
 
 
 def _x(d, u):

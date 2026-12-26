@@ -164,8 +164,7 @@ negge_m = 0.095
 sprong_m = 0.11
 glas_m = 0.25
 deur_glas_m = 0.125
-# breedte van het kozijn vóór de deur, en de stijlen van een deurvleugel: midden, roede, buitenkant
-kozijn_m = 0
+# de stijlen van een deurvleugel: midden, roede, buitenkant
 deurstijl_m = [0.148, 0.06, 0.279]
 hoog_glas_m = 0.27
 # hoge ramen: ruimte naast het glas en diepte achter de wand, van de hoek tot de raamplaat
@@ -225,7 +224,6 @@ negge_m = 0.19
 sprong_m = 0.07
 glas_m = 0.17
 deur_glas_m = 0.125
-kozijn_m = 0
 stenen_posten = true
 deurstijl_m = [0.148, 0.06, 0.279]
 hoog_glas_m = 0.28
@@ -252,9 +250,6 @@ vlak_m = -0.05
 negge_m = 0.12
 sprong_m = 0.135
 glas_m = 0.26
-deur_glas_m = 0.26
-kozijn_m = 0.09
-deurstijl_m = [0.12, 0.07, 0.12]
 hoog_glas_m = 0.30
 hoog_rand_m = [[0.21, 0], [0.197, 0.04], [0.15, 0.17]]
 # de vensters in de zijbeuken, en wat in de middenbeuk anders is
@@ -301,9 +296,10 @@ lijst_muur_m = [5.105, 5.24]
 "laag, stammen, muurzuil_m" = { bron = "HUA 959-3210", methode = "Afgelezen op beide helften en gemiddeld, 118 px/m. De noordelijke deurnis aan het plein is apart afgelezen (x 9,28 tot 11,19), omdat F65729 daar dezelfde hoek geeft. Lichten per opening uit 959-3205 (plein) en 959-3206 (perron), gecontroleerd op F33161 en F65729", betrouwbaarheid = "A" }
 "plein.laag[0]" = { bron = "GN11218 (1935) en HUA 959-3205", methode = "Uiterst zuidelijke opening is in het peiljaar een deur; 959-3210 en 959-3203 tekenen een raam. Zie beslispunt 0.1.3", betrouwbaarheid = "B" }
 "hoog" = { bron = "HUA 959-3211", methode = "Breedte tussen de punten van de dagkant op gaanderijhoogte, 118 px/m. Hoogten komen uit de gebouwde gevel", betrouwbaarheid = "A" }
-"negge_m, sprong_m, glas_m, deur_glas_m, hoog_glas_m" = { bron = "HUA 959-3210 en 959-3211", methode = "De wand springt haaks terug, daarna loopt een schuine kant naar het glas. Sprong aan het plein: blad 0,115, F65729 0,10. De voorkant van het deurblad ligt 0,065 achter het wandvlak. Hoge ramen van 959-3211, 472 px/m op de vergroting", betrouwbaarheid = "A" }
+"negge_m, sprong_m, glas_m, deur_glas_m, hoog_glas_m" = { bron = "HUA 959-3210 en 959-3211", methode = "De wand springt haaks terug, daarna loopt een schuine kant naar het glas. Sprong aan het plein: blad 0,115, F65729 0,10. De voorkant van het deurblad ligt 0,065 achter het wandvlak. Hoge ramen van 959-3211, 472 px/m op de vergroting. Aan het perron ligt het glas van de gevel in het model 0,16 m dichter achter het wandvlak dan op het blad: de sprong van de lage nissen is daar 0,057 m in plaats van 0,135, anders staan plaat en kozijn achter de ruit (nisdiepte in interieur_inrichting.py)", betrouwbaarheid = "A" }
 "plein.hoog_rand_m, perron.hoog_rand_m" = { bron = "HUA 959-3211 en F65733", methode = "Breedte van de dagkant (0,165 aan het plein, 0,15 aan het perron) en diepte van de raamplaat uit 959-3211. De hoek van de nis ligt op F65733 op 0,204 m naast het glas, met een lichte schuine kant van 0,013 m breed; het blad tekent 0,24. Het perron heeft op F65730 dezelfde smalle lijn langs de hoek; daar is de breedte van het blad gehouden en de schuine kant overgenomen (C)", betrouwbaarheid = "B" }
-"raamkant_m, voetje_m, kalf_m, kozijn_m, deurstijl_m" = { bron = "HUA 959-3210, F33161 en F65729", methode = "Lage openingen: schuine kant rond elk licht en het voetje boven de dorpel van F33161 (van voren) en F65729; donkere regel van 0,11 m met daaronder een lichte strook. Verdeling van de deurvleugel aan het plein: de randen van de vier ruiten op F65729 op acht hoogten teruggerekend naar het deurvlak, spreiding 0,01 m. Daaruit volgt ook dat de vleugels 0,03 m achter het kozijn liggen en het glas nog 0,04 m dieper. 959-3210 tekent dezelfde indeling met ruiten van 0,19 tot 0,23 m, maar met de vleugels gelijk met het kozijn; daar is de foto gevolgd. Aan het perron de regel en de voetjes naar het plein (C)", betrouwbaarheid = "B" }
+"raamkant_m, voetje_m, kalf_m, deurstijl_m" = { bron = "HUA 959-3210, F33161 en F65729", methode = "Lage openingen: schuine kant rond elk licht en het voetje boven de dorpel van F33161 (van voren) en F65729; donkere regel van 0,11 m met daaronder een lichte strook. Verdeling van de deurvleugel aan het plein: de randen van de vier ruiten op F65729 op acht hoogten teruggerekend naar het deurvlak, spreiding 0,01 m. Daaruit volgt ook dat de vleugels 0,03 m achter het kozijn liggen en het glas nog 0,04 m dieper. 959-3210 tekent dezelfde indeling met ruiten van 0,19 tot 0,23 m, maar met de vleugels gelijk met het kozijn; daar is de foto gevolgd. Aan het perron de regel en de voetjes naar het plein (C)", betrouwbaarheid = "B" }
+"perrondeuren (maten uit gebouw.toml, [bouwdeel.perrongevel])" = { bron = "HUA 959-3206 en 959-3210, F45949 (1895)", methode = "De halkant is dezelfde deur als aan het perron, van achteren gezien: zelfde blad, zelfde ruiten, zelfde donkere hout, zonder hengsels en met de kruk op dezelfde vleugel. Kozijn en kroonlijst zijn die van de pleindeuren (pleindeuren.halkozijn), op de breedte van de opening. Van deze kant is geen foto; het kozijn is dus aangenomen", betrouwbaarheid = "C" }
 "tegel_m, plint_m, lijst_m, lijstvlak_m, plintkop_m, plint_uit_m, stamplint_m, stamplint_uit_m" = { bron = "F65729 en F33161", methode = "Hoogten rechtgetrokken op het wandvlak. F33161 geeft de hoogten aan het plein 4 tot 6 procent lager; de gevel 959-3205 bevestigt F65729. Plint en tegellijst lopen de hoek om, de nis in. Het voetblok is op beide pijlers van F65729 een blok met een schuine bovenkant en steekt 0,06 uit; 959-3210 tekent 0,08 met een tussenlijn", betrouwbaarheid = "B" }
 "raam_m, deur_m, stijl_m" = { bron = "HUA 959-3205 en F65729 (plein), HUA 959-3206 en F65731 (perron)", methode = "Dorpel, tussendorpel en deurkroon op de gevelbladen, 59 px/m vanaf de vloer, vergeleken met de rechtgetrokken foto's: verschil tot 0,05 m. De bovenkant van de pleinramen zit op 3205 achter de luifel; zie de regel hieronder. De bogen aan het perron zijn binnen op geen foto te zien en komen van 3206; hun straal (1,35 m) is die van het raam op F33161", betrouwbaarheid = "B" }
 "plein.raam_m, plein.deur_m (geboorte en kruin), plein.koppen_m, risaliet.koppen_m" = { bron = "F33161, met HUA 959-3205, 959-3206 en F65729", methode = "Kruinen gemeten op F33161 met een camera die op de banden van het risaliet is gezet (rest 1,2 px): twee lichten 4,96 tot 4,99, zijlicht 4,89 tot 4,93, midden 5,13 tot 5,19 m. Dezelfde hoogten als buiten ([bouwdeel.onder_luifel]). F65729 geeft 0,15 m lager, onder een scherpe hoek; 959-3206 tekent aan het perron 0,04 tot 0,10 m hoger", betrouwbaarheid = "B" }
@@ -409,7 +405,7 @@ kruk_m = 1.12
 "deuren.noord[2]" = { bron = "ZN36252 en HUA beeldbank 152534 (uiterlijk 1913)", methode = "Later gemaakt: niet op 959-3210 en op F65729 (1895) hangen er affiches. Boven de deur staat op 152534 Post en Telegraaf. Hart, breedte en kruin (2,69) gemeten met de camera van ZN36252, die de drie lisenen op 3 px goed voorspelt. Of de deur er in 1935-1939 nog was staat op geen foto", betrouwbaarheid = "B" }
 "deuren.hoogte_m, omlijsting_m" = { bron = "F65729 en HUA 959-3210", methode = "Hoogten en breedte van F65729, uitsteek 37 van 836 px per meter op een uitvergroting van 3210", betrouwbaarheid = "A" }
 "deuren.diepte_m, kozijn_m" = { bron = "HUA 959-3210", methode = "Beide deuropeningen: aanslag op 0,14 m, blad op 0,225 m achter het wandvlak, dag 0,86 m", betrouwbaarheid = "A" }
-"deuren.regels_m, stijl_m, kruk_m" = { bron = "F65729", methode = "De donkere deur het verst van het plein, opgehelderd: lichtranden van de panelen op 0,35, 0,84, 1,00 en 2,07 m hoog en op 0,16 en 0,54 m uit de dagkant, kruk op 1,12. De andere twee deuren gelijk gehouden", betrouwbaarheid = "B" }
+"deuren.regels_m, stijl_m, kruk_m" = { bron = "F65729", methode = "De donkere deur het verst van het plein, opgehelderd: lichtranden van de panelen op 0,35, 0,84, 1,00 en 2,07 m hoog en op 0,16 en 0,54 m uit de dagkant, kruk op 1,12. De andere twee deuren gelijk gehouden. Het hout is dat van de deuren in de gevels, zoals op deze foto donker", betrouwbaarheid = "B" }
 
 [bogen]
 bron = "F65729, F65730 en F65731; HUA 959-3211"
@@ -1069,7 +1065,7 @@ petroleum_schijf_m = "F65730. Op F65729 is de rand onscherp, 0,41 m of meer (B).
 
 [kleur]
 bron = "Tonen van F65730, F65729 en F33162; kleur van de zuilen: Rotterdamsch Nieuwsblad 2-5-1894 (grijsgeel); verder kleurinterpretatie C"
-methode = "Licht kalkpleister, donkere grijze steen voor banden en bogen, grijsgele zuilen, lichte steen voor de ringen van de zuiltjes en roomwit schilderwerk. Licht en donker van steen en baksteen zijn gemeten ten opzichte van de pleister ernaast op F65730 en F65729, met het model omgerekend naar een plaat die rood niet ziet. Warme bruine beits naar de donkere kozijnen in gebouw.toml. Bruinrood voor de baksteen, gepatineerd metaal, melkglas en okerkleurig papier. Wit marmer ivoor, blauwe steen koel grijsblauw. Makkumer vierpas in gedempt groen, oker en roomwit, enkele blekere vervanging. Bruine vernis met honingkleurige slijtranden. Gewelf lichter dan wand met grijsbruin vuil. Glas licht grijsgroen met warmer en koeler gekleurde ruitjes. Kleuren, verwering en motieven zijn invulling C. Lineair RGB."
+methode = "Licht kalkpleister, donkere grijze steen voor banden en bogen, grijsgele zuilen, lichte steen voor de ringen van de zuiltjes en roomwit schilderwerk. Licht en donker van de steen zijn gemeten ten opzichte van de pleister ernaast op F65730 en F65729, met het model omgerekend naar een plaat die rood niet ziet. De baksteen is sinds 25-12-2026 op verzoek van de gebruiker precies die van de buitenkant: zelfde kleuren, zelfde stenen, zelfde vuil (materialen.baksteen met verband). Op F65731 staan de ribben ook heel donker tegen de pleister. Warme bruine beits naar de donkere kozijnen in gebouw.toml. Gepatineerd metaal, melkglas en okerkleurig papier. Wit marmer ivoor, blauwe steen koel grijsblauw. Makkumer vierpas in gedempt groen, oker en roomwit, enkele blekere vervanging. Bruine vernis met honingkleurige slijtranden. Gewelf lichter dan wand met grijsbruin vuil. Glas licht grijsgroen met warmer en koeler gekleurde ruitjes. Kleuren, verwering en motieven zijn invulling C. Lineair RGB."
 betrouwbaarheid = "C"
 gewelfkalk = [0.68, 0.617, 0.514]
 kalk = [0.615, 0.552, 0.455]
@@ -1082,7 +1078,7 @@ voet = [0.24, 0.21, 0.18]
 # tegeltjes onder de hoge vensters: op F65733 drie keer zo donker als het pleister (lineair 0,106 tegen 0,31), donkerder dan de banden (0,17)
 dorpeltegel = [0.19, 0.166, 0.140]
 voeg = [0.50, 0.45, 0.37]
-rib = [0.22, 0.1, 0.066]
+# De baksteen van de ribben, pijlers en zuiltjes staat hier niet: dat is de steen van de gevel, [kleuren.baksteen_*] in gebouw.toml.
 room = [0.66, 0.56, 0.40]
 brons = [0.052, 0.04, 0.021]
 eiken = [0.105, 0.037, 0.012]
@@ -1353,3 +1349,272 @@ beeld_m = [0.033, 1.577, 7.18, 11.43]
 # Technische vereenvoudiging van alleen de webkopieën op een telefoon.
 [web]
 inklap = { betimmering = 0.23, bogen = 0.41, zuilen = 0.48, lampen = 0.44, gewelf = 0.43, loketten = 0.78, windvang = 0.94, gaanderij = 0.65 }
+
+# De kamers achter de ramen van de vleugels en de hoekgebouwen (#232): vloer, wanden, plafond, lambrisering, kroonlijst, deuren en vitrage,
+# verder leeg. Zonder die kamers keek je dwars door het gebouw heen. Een uitgewerkte kamer komt in de plaats van een regel hieronder; de
+# wachtkamer derde klasse (interieur_inrichting.wachtkamer) is er al een. Gebouwd door bouwlib/kamers.py.
+[kamers]
+bron = "HUA 959-3203 (plattegrond), 959-3208 (verdieping, doorsneden PR en NO), 959-3209 (doorsnede GH)"
+methode = "Binnenmaten van de plattegrond uit de dossiers B3 tot B11 in boom/B_binnen, op 0,1 m. Aan een gevel loopt een kamer tot vlak achter het gebouwde glas. Hoogten uit de doorsneden. Kleuren, profielen en de vorm van de deuren zijn aangenomen (C): er is geen foto van binnen."
+betrouwbaarheid = "C"
+achter_glas_m = 0.10             # van het glas tot het binnenvlak van de gevelmuur; 959-3203 geeft 0,095 in de wachtkamer derde klasse
+lambrisering_m = 1.06            # GH: houten paneelwerk in de wachtkamer eerste en tweede klasse. Overal aangehouden.
+plint_m = 0.15                   # op de verdieping geen lambrisering maar een plint. C.
+kroonlijst_m = 0.18
+deur_m = [2.25, 0.09]            # hoogte en breedte van de stijl. GH: deuren van 2,1 m met een kap tot 2,9 m.
+gevels_m = { plein = 1.5, perron = 15.1, west = -57.7, oost = 54.4 }     # ongeveer: glas binnen 0,8 m hiervan hoort bij die gevel. Geen maat van een blad.
+
+[kamers.kleur]
+bron = "aangenomen: licht behang (jaarverslag 1896: de wachtkamers en de kamers van de chef zijn behangen), bruin houtwerk, wit plafond, tule voor de ramen"
+methode = "Kleurinterpretatie."
+betrouwbaarheid = "C"
+kamerwand = [0.47, 0.41, 0.30]
+kamerhout = [0.13, 0.065, 0.030]
+kamervloer = [0.21, 0.111, 0.049]
+kamerplafond = [0.62, 0.57, 0.48]
+vitrage = [0.72, 0.69, 0.62]
+zolderhout = [0.145, 0.095, 0.058]
+
+# Hoogte van vloer en plafond boven het trottoir. Begane grond: plafond 5,65 m boven de vloer (GH; PR geeft 5,83). Verdieping: vloer 6,2 en
+# plafond 10,7 m boven de grondlijn van NO; de gevels staan in het model 0,2 m hoger dan op dat blad ([linkerpaviljoen] peil_m). B.
+[kamers.lagen]
+begane_grond = [0.64, 6.29]
+verdieping = [6.40, 10.95]
+
+# x_m en y_m: binnenmaat. "plein" en "perron": tot achter het glas van die gevel, "eind": idem voor de korte gevels. deuren: [wand, van, tot], met
+# west, oost (x) en plein, perron (y) als wand. balken_y_m: onderslagen onder het plafond. meubels: [x, x, y, y, hoogte], een toonbank of balie.
+[[kamers.kamer]]
+naam = "wachtkamer derde klasse"          # alleen als de uitgewerkte wachtkamer niet meegaat
+in_plaats_van = "wachtkamer"
+laag = "begane_grond"
+x_m = ["eind", -47.7]
+y_m = ["plein", "perron"]
+
+[[kamers.kamer]]
+naam = "kamer aan het plein"
+laag = "begane_grond"
+x_m = [-44.4, -41.1]
+y_m = ["plein", 4.3]
+deuren = [["perron", -43.4, -42.4]]
+
+[[kamers.kamer]]
+naam = "buffetkamer"
+laag = "begane_grond"
+x_m = [-47.3, -41.1]
+y_m = [11.4, "perron"]
+deuren = [["plein", -44.8, -43.8]]
+
+[[kamers.kamer]]
+naam = "restauratie"
+laag = "begane_grond"
+x_m = [-40.7, -31.2]
+y_m = ["plein", "perron"]
+deuren = [["oost", 7.2, 9.4]]
+balken_y_m = [5.2, 11.7]
+meubels = [[-39.9, -39.0, 4.8, 13.2, 1.0]]
+
+[[kamers.kamer]]
+naam = "wachtkamer eerste en tweede klasse"
+laag = "begane_grond"
+x_m = [-30.9, -21.5]
+y_m = ["plein", "perron"]
+deuren = [["west", 7.2, 9.4], ["oost", 6.4, 7.9], ["oost", 8.9, 10.4]]
+balken_y_m = [5.5, 11.9]
+
+[[kamers.kamer]]
+naam = "damessalon"
+laag = "begane_grond"
+x_m = [-21.1, -15.5]
+y_m = [8.7, "perron"]
+deuren = [["west", 8.9, 10.1]]
+
+[[kamers.kamer]]
+naam = "toilet west"
+laag = "begane_grond"
+x_m = [-21.1, -18.4]
+y_m = ["plein", 6.0]
+deuren = [["perron", -20.6, -19.7]]
+
+[[kamers.kamer]]
+naam = "toilet oost"                      # in het peiljaar de kapsalon (GN8178)
+laag = "begane_grond"
+x_m = [-18.2, -15.5]
+y_m = ["plein", 6.0]
+deuren = [["perron", -17.0, -16.1]]
+
+[[kamers.kamer]]
+naam = "gang"
+laag = "begane_grond"
+x_m = [15.6, 21.6]
+y_m = ["plein", 3.6]
+deuren = [["oost", 2.2, 3.2]]
+
+[[kamers.kamer]]
+naam = "chef"
+laag = "begane_grond"
+x_m = [21.8, 27.8]
+y_m = ["plein", 7.6]
+deuren = [["west", 2.2, 3.2]]
+
+# De postvestibule (x 28,1 tot 31,0) heeft geen raam: achter de dichte deur is niets te zien.
+[[kamers.kamer]]
+naam = "wachtkamer post"
+laag = "begane_grond"
+x_m = [31.1, 34.4]
+y_m = ["plein", 7.6]
+deuren = [["west", 5.6, 6.6]]
+
+[[kamers.kamer]]
+naam = "bijkantoor"
+laag = "begane_grond"
+x_m = [34.6, 44.0]
+y_m = ["plein", 7.6]
+deuren = [["oost", 5.4, 6.8]]
+meubels = [[36.0, 36.7, 2.6, 7.0, 1.05]]
+
+[[kamers.kamer]]
+naam = "telegrafie"
+laag = "begane_grond"
+x_m = [15.6, 24.8]
+y_m = [7.9, "perron"]
+
+[[kamers.kamer]]
+naam = "gang naar het perron"
+laag = "begane_grond"
+x_m = [24.9, 27.7]
+y_m = [7.9, "perron"]
+deuren = [["west", 9.4, 10.4], ["oost", 9.6, 10.6]]
+
+[[kamers.kamer]]
+naam = "souschefs"
+laag = "begane_grond"
+x_m = [27.9, 31.1]
+y_m = [9.0, "perron"]
+deuren = [["west", 9.6, 10.6]]
+
+[[kamers.kamer]]
+naam = "conducteurs"
+laag = "begane_grond"
+x_m = [31.4, 40.8]
+y_m = [9.0, "perron"]
+
+[[kamers.kamer]]
+naam = "treinsmid"
+laag = "begane_grond"
+x_m = [41.0, 44.0]
+y_m = [9.0, "perron"]
+
+[[kamers.kamer]]
+naam = "sorteerlokaal"
+laag = "begane_grond"
+x_m = [44.4, 50.7]
+y_m = ["plein", "perron"]
+deuren = [["oost", 8.0, 9.2], ["west", 5.4, 6.8]]
+
+[[kamers.kamer]]
+naam = "portaal van de woning noord"
+laag = "begane_grond"
+x_m = [51.0, "eind"]
+y_m = ["plein", 3.6]
+
+[[kamers.kamer]]
+naam = "portaal noord"
+laag = "begane_grond"
+x_m = [51.0, "eind"]
+y_m = [7.2, 10.2]                         # 959-3203 geeft 9,8; het venster in de gevel loopt tot 10,13
+deuren = [["west", 8.0, 9.2]]
+
+[[kamers.kamer]]
+naam = "postconducteurs"
+laag = "begane_grond"
+x_m = [51.0, "eind"]
+y_m = [10.4, "perron"]
+
+[[kamers.kamer]]
+naam = "kamer zuidwest"
+laag = "verdieping"
+x_m = ["eind", -51.4]
+y_m = ["plein", 5.3]
+deuren = [["perron", -53.0, -52.1]]
+
+[[kamers.kamer]]
+naam = "kamer zuidoost"
+laag = "verdieping"
+x_m = [-50.7, -47.9]
+y_m = ["plein", 5.3]
+deuren = [["perron", -50.2, -49.3]]
+
+[[kamers.kamer]]
+naam = "kamer in het midden"
+laag = "verdieping"
+x_m = ["eind", -52.4]
+y_m = [5.6, 9.1]
+deuren = [["oost", 7.0, 7.9]]
+
+[[kamers.kamer]]
+naam = "keuken zuid"
+laag = "verdieping"
+x_m = ["eind", -47.9]
+y_m = [9.3, "perron"]
+deuren = [["plein", -51.6, -50.7]]
+
+[[kamers.kamer]]
+naam = "kamer noordwest"
+laag = "verdieping"
+x_m = [44.7, 50.5]
+y_m = ["plein", 6.5]
+deuren = [["perron", 49.2, 50.1]]
+
+[[kamers.kamer]]
+naam = "kamer noordoost"
+laag = "verdieping"
+x_m = [50.9, "eind"]
+y_m = ["plein", 3.3]
+deuren = [["perron", 51.2, 52.1]]
+
+[[kamers.kamer]]
+naam = "portaal en kast"
+laag = "verdieping"
+x_m = [48.5, "eind"]
+y_m = [6.7, 10.1]
+
+[[kamers.kamer]]
+naam = "kamer aan het perron"
+laag = "verdieping"
+x_m = [44.7, 50.5]
+y_m = [10.0, "perron"]
+deuren = [["plein", 48.6, 49.5]]
+
+[[kamers.kamer]]
+naam = "keuken noord"
+laag = "verdieping"
+x_m = [50.9, "eind"]
+y_m = [10.3, "perron"]
+deuren = [["plein", 51.2, 52.1]]
+
+# Vitrage en gordijnen achter het glas. Een soort is een lijst delen [van, tot, onder, boven], elk als deel van het raam (0 = links en onder).
+# ramen: [hart van het raam, laag, soort], aan het plein. Aan het perron hangt in een kamer die van gevel tot gevel loopt overal vitrage: anders
+# kijk je van het perron door twee ramen naar het plein, en dat wil de gebruiker niet (24 en 25-12-2026). Dat laatste staat op geen foto. C.
+[kamers.vitrage]
+bron = "F33189 (1935): zuidelijk hoekgebouw, beneden lichte vitrage onderin, boven gordijnen opzij; F33035 (1930): restauratie, vitrage onder en boven; GN8178 en GN8177 (1940): kapsalon, vitrage onder en boven, en bij de gang en de chef witte onderste ruiten"
+methode = "Soort en plaats van de foto's, hoogte op het oog. De assen zonder foto zijn gelijk aan hun buren (C)."
+betrouwbaarheid = "C"
+plooi_m = [0.126, 0.012]         # breedte en diepte van een plooi. C.
+delen = { onder = [[0, 1, 0, 0.27]], onder_en_boven = [[0, 1, 0, 0.30], [0, 1, 0.64, 1]], opzij = [[0, 0.2, 0, 1], [0.8, 1, 0, 1]], heel = [[0, 1, 0, 1]] }
+ramen = [
+  [-56.14, "begane_grond", "onder"], [-52.85, "begane_grond", "onder"], [-49.47, "begane_grond", "onder"],
+  [-56.14, "verdieping", "opzij"], [-52.85, "verdieping", "opzij"], [-49.47, "verdieping", "opzij"],
+  [-42.82, "begane_grond", "onder"],
+  [-39.55, "begane_grond", "onder_en_boven"], [-36.25, "begane_grond", "onder_en_boven"], [-32.9, "begane_grond", "onder_en_boven"],
+  [-29.6, "begane_grond", "onder"], [-26.4, "begane_grond", "onder"], [-23.1, "begane_grond", "onder"],
+  [-19.9, "begane_grond", "onder_en_boven"],
+  [19.84, "begane_grond", "onder"], [23.13, "begane_grond", "onder"],
+  [46.14, "verdieping", "opzij"], [49.43, "verdieping", "opzij"], [52.77, "verdieping", "opzij"],
+]
+
+# Ramen waar geen kamer achter ligt (dakkapellen, torens, kelderlichten, de zolder van de middenbouw): een ondiepe bergruimte van planken. C.
+[kamers.zolder]
+bron = "aangenomen"
+methode = "Zo diep als er ruimte is, hoogstens de eerste maat. Te weinig: onder deze hoogte blijft het raam zoals het is."
+betrouwbaarheid = "C"
+diep_m = [2.2, 0.12]
