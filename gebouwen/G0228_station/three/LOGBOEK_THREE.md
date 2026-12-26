@@ -1694,6 +1694,9 @@ De eerste keer uploaden van 400 MB duurde 43 seconden, en het opbouwen bij GitHu
 seconden klaar. De site is samen ongeveer 820 MB; GitHub Pages staat 1 GB toe. Een nieuw model vervangt dus het oude, het kan er niet naast. Teruggaan: haal het
 stukje tussen `doorsturen: begin` en `doorsturen: eind` uit `proef/index.html` op `gh-pages`.
 
+De versie met de nevel en het laden bij een trage of weggevallen verbinding staat online sinds 26 december 2026, 13.40 uur: `gh-pages` 7c1ca528, gebouwd uit
+`main` ea433e5d. Teruggaan: 2240ee9d.
+
 ## 26 december 2026: de film met alle jaren, een tijdlijn en de architect (#236, Claude Opus 5.6)
 
 Tim bekeek de tweede versie samen met iemand anders. Het einde en de klok vonden ze goed. Tussen de jaren was hij te traag, en de beweging uit de
@@ -1786,3 +1789,73 @@ Tim keurde deze versie goed op 26 december 2026. Hij staat op twee plekken. Op b
 
 - Van 2020 tot 2024 is geen foto met een open licentie gevonden waarop de toren goed te zien is, en van de jaren negentig maar één (1996). Het jaartal telt die
   jaren wel mee.
+
+## 26 december 2026: motion blur, instelbaar van 0 tot 10 (#246, Claude Opus 5.6)
+
+Tim vroeg om een subtiele motion blur, met een schuif van 0 tot 10. Hij zit in de kijker met het volledige model (`web/volledig/`), in het paneel "Meer". De
+gewone kijker heeft hem niet.
+
+### Hoe het werkt
+
+- **De schuif is de sluitertijd van een camera.** Op 10 staat de sluiter 1/48 seconde open, zoals bij film. Op 3, waar hij begint, is dat 1/160 seconde. Het beeld
+  waait dus bij 30 beelden per seconde even ver uit als bij 60 of 120.
+- **Elk beeldpunt heeft zijn eigen weg.** Die volgt uit de diepte, en uit waar de camera in het vorige beeld stond. Loop je langs een muur, dan waait de muur uit en
+  blijft het plein erachter scherp.
+- **Wat ervoor langs schiet, waait ook uit over wat erachter staat.** Een klein rekenstapje (`DICHTST`) zoekt per vak van het scherm, 40 over de hoogte, het
+  dichtste punt in dat vak en in de acht eromheen. Zo weet een punt op de gevel dat er een paal langskomt.
+- **Hij komt pas in de laatste stap,** na het stapelen van de beelden. In het opgebouwde beeld zelf zit hij dus niet.
+- **Sta je stil, dan is hij er niet,** en vlak na een sprong naar een andere plek ook niet. Op 0 wordt er niets extra gerekend.
+- **Er is een grens.** Langs een veeg wordt hoogstens twaalf keer gelezen, en een veeg is hoogstens 5 procent van de hoogte van het beeld.
+
+### Keuzes
+
+- **Hij begint op 3.** Tim vroeg om iets subtiels. Bij een snelle draai, 89 graden per seconde, is de veeg op telefoonformaat dan 15 beeldpunten lang van de 1714 in de
+  hoogte. Op 10 zijn het er 48.
+- **Vraagt een toestel om minder beweging, dan begint hij op 0.**
+- **De keuze wordt onthouden,** ook 0. `?blur=0` tot en met `?blur=10` in het adres gaat voor. Dat is handig om te vergelijken.
+- **Alleen de beweging van de camera telt.** De wijzers van de klokken draaien te langzaam om een veeg te geven.
+
+### Gemeten
+
+Op een Mac mini M1. Eerst de laatste stap op de videokaart, los gemeten bij draaien, opzij gaan en lopen. Het zoekstapje komt er bij 1 tot en met 10 nog bij.
+
+| Milliseconden per beeld | 0 | 3 | 10 | zoekstapje |
+|---|---|---|---|---|
+| Telefoonformaat | 0,4 tot 0,5 | 0,8 tot 1,8 | 1,3 | 0,1 |
+| Computerformaat, 2434 × 1520 | 1,2 tot 2,4 | 2,4 tot 2,9 | 3,1 tot 3,5 | 0,2 tot 0,4 |
+
+| Beelden per seconde | 0 | 3 | 10 |
+|---|---|---|---|
+| Telefoonformaat: zeven vluchten, draaien en lopen met de vinger | 60 | 60 | 60 |
+| Computerformaat: dezelfde zeven vluchten | 59 en 60 | 58 | 59 |
+| Computerformaat: draaien met de muis, vijf tot zeven ritten | 55 tot 60 | 53 tot 60 | 60 |
+| Computerformaat: lopen, in dezelfde ritten | 58 tot 60 | 50 tot 60 | 60 |
+| Computerformaat: van de film naar het model, drie keer | 59 tot 60 | 59 tot 60 | niet gemeten |
+
+Op computerformaat vielen in vijf van de achttien ritten kort beelden weg: twee keer op 0, drie keer op 3 en nooit op 10. Aan de motion blur ligt dat dus niet. Op de
+Mac draaide intussen ander werk.
+
+### Getoetst
+
+- **Dezelfde beweging op 0, 3 en 10,** steeds vanaf precies dezelfde plek: draaien, opzij langs de lichtmast en de telefooncel, en vlak langs een muur. De randen zijn
+  zacht, zonder kartels. Daarna een vlucht van het plein door de hal naar het perron en terug op stand 10, 49 beelden onderweg. Bij de langste vegen op 10 zie je op
+  een stilgezet beeld, sterk vergroot, nog een fijn patroon. Dat verspringt elk beeld.
+- **Stilstaand** is het beeld op elke stand gelijk aan de versie zonder motion blur. Op drie plekken is het verschil gemiddeld 0,1 tot 0,4 van de 255, ongeveer net
+  zo groot als tussen twee keer dezelfde versie.
+- **De schuif,** met de vinger en met de muis, op telefoon- en computerformaat. De stand is er na opnieuw laden nog, ook 0. Ook `?blur=10` en een toestel dat om
+  minder beweging vraagt.
+- **WebKit, de motor van Safari,** op telefoonformaat op 3 en 10: 59 tot 60 beelden per seconde, geen fouten.
+- **De overgang van de film naar het model** op telefoon- en computerformaat.
+
+### Wat onderweg misging
+
+- **Korrel langs de randen.** De eerste versie begon per beeldpunt op een willekeurige plek langs de veeg. Nu ligt de stap vast op twee beeldpunten, en middelt het
+  lezen zelf ertussen. Alleen als een veeg langer is dan 24 beeldpunten worden de stappen groter, en dan verspringt het begin elk beeld een beetje.
+- **Te duur.** Op computerformaat kostte het 2 tot 3 milliseconden extra. Nu wordt half zo vaak gelezen, en rekent elke stap zijn snelheid uit tussen die van het punt zelf
+  en die van het dichtste punt in de buurt, in plaats van met een hele matrix.
+- **Drie gelijke beelden.** Bij het nalopen leken 0, 3 en 10 ineens hetzelfde. Het proefscript gaf de stand nog onder een oude naam door, dus alles stond op 3. De kijker
+  zelf was goed.
+
+### Nog open
+
+- **Niet op een echte telefoon bekeken of gemeten.** Dat kan alleen Tim.
