@@ -1738,9 +1738,21 @@ eerste versie misten ze. Deze derde versie neemt van allebei het beste over, en 
 - **Als er iets misgaat:** ontbreekt de film, dan komt meteen het model. Ontbreekt het model, dan komt er een knop om het opnieuw te proberen. Speelt een telefoon in de spaarstand niets uit zichzelf af, dan komt er een startknop. Komt de laatste foto nooit klaar, dan gaat het laatste filmbeeld over in het model, ook als de telefoon op dat moment draait.
 - **Niet getoetst:** een echte telefoon.
 
+### Online
+
+Tim keurde deze versie goed op 26 december 2026. Hij staat op twee plekken. Op beide is alleen de film veranderd.
+
+| Map | `gh-pages` | Teruggaan |
+|---|---|---|
+| `proef-volledig/` | 1f4920b9, gebouwd met 0ae38af7 (één wijzerplaat in de rozet) erin | 7e7e50ee |
+| `proef/`, voor browsers die het volledige model niet aankunnen | 2240ee9d, de map zoals hij online stond, met de nieuwe film erin | 1f4920b9 |
+
+- **De gewone kijker heeft een eigen camera.** Het webmodel op `proef/` is van vóór #240. In `film/gegevens.js` staat daar de plek pos [-15.52, -54.05, 0.74],
+  yaw -19.61, pitch 10.11, rol -0.27. Met de `film/camera.json` van nu liggen foto en model daar niet op elkaar, tot er een nieuw webmodel staat.
+- **"Bijna 800" blijft staan.** Officieel zijn er 773 doden, en waarschijnlijk waren het er meer dan 800. Voorgesteld was "Ongeveer 800". Tim hield de zin
+  zoals hij was.
+
 ### Nog open
 
-- Tim ziet deze versie eerst op de besloten proefpagina. Op de openbare pagina staat de tweede versie, tot hij akkoord geeft. Daarna is `proef-volledig/film/`
-  vervangen genoeg (LEESMIJ, "Maken").
 - Van 2020 tot 2024 is geen foto met een open licentie gevonden waarop de toren goed te zien is, en van de jaren negentig maar één (1996). Het jaartal telt die
   jaren wel mee.
