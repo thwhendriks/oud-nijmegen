@@ -4298,8 +4298,8 @@ lambrisering, kroonlijst, deuren en vitrage, verder leeg. Tim koos deze oplossin
 | Kleur, profielen, plaats van een deel van de deuren, vitrage | aangenomen | C |
 
 - Aan een gevel loopt een kamer tot 10 cm achter het glas dat er gebouwd is. Verandert de gevel (#195), dan schuift die wand vanzelf mee.
-- Op zeven plekken steekt een raam voorbij een tussenwand (tot 19 cm) of boven het plafond (53 cm). Daar staat nu de kopse kant van die wand of vloer achter
-  het glas. Boven het plafond verdwijnt dat vrijwel als de hoekgebouwen 4% lager worden.
+- Op zeven plekken steekt een raam voorbij een tussenwand (tot 23 cm) of boven het plafond (51 cm). Daar staat nu de kopse kant van die wand of vloer achter
+  het glas. Nagemeten op de nieuwe hoofdmaten.
 - Achter 19 dakramen en torenvensters staat een ondiepe bergruimte. Een straaltoets wijst aan welke ramen er een nodig hebben (`zolders()`).
 - Een uitgewerkte kamer komt later in de plaats van een regel in `interieur.toml`, `[[kamers.kamer]]`. De wachtkamer derde klasse is er al een.
 - De kamers staan standaard uit. Alleen het volledige model van de proefkijker neemt ze mee; renders, webmodel en gewone kijker blijven zoals ze waren.
