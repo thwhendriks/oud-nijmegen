@@ -1,7 +1,7 @@
 // De texturen: eerst van alles een kleine maat (10 MB samen), daarna wat je van dichtbij ziet in de volle maat. Elke maat is een eigen bestand.
 // Een vast budget houdt het geheugen van een telefoon in de hand: is dat vol, dan gaat eerst terug wat het minst telt voor zijn omvang. Past alles
 // erin, zoals op een computer, dan komt daarna ook de rest.
-import { zichtbaar } from './model.js?v=my49cgte';
+import { zichtbaar } from './model.js?v=my4a1ly2';
 
 export class Texturen {
   constructor({ motor, inhoud, haal, werkers, budget, grootst = 0, bijNieuw }) {

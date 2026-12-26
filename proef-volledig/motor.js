@@ -7,9 +7,9 @@
 //   3. het beeld zelf, kleiner dan het scherm en elke keer een fractie verschoven
 //   4. stapelen met de vorige beelden tot een scherp beeld op ware grootte
 //   5. kleurkromme van de renders, en naar het scherm
-import * as S from './shaders.js?v=my49cgte';
-import { zichtbaar } from './model.js?v=my49cgte';
-import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan } from './wiskunde.js?v=my49cgte';
+import * as S from './shaders.js?v=my4a1ly2';
+import { zichtbaar } from './model.js?v=my4a1ly2';
+import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan } from './wiskunde.js?v=my4a1ly2';
 
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
@@ -120,10 +120,10 @@ export class Motor {
       const s = { naam: g.naam, info, m, zone: g.zone, glas: isGlas };
       if (isGlas) {
         const lood = ['glas_lood', 'matglas'].includes(info.mat), kap = info.mat === 'kapglas';
-        const uur = info.mat === 'uurglas';                // de wijzerplaat van melkglas
+        const uur = info.mat === 'uurglas';                // ruiten in de wachtkamer en achter de rozet, zie glas in shaders.js
         zet(0, ...(kap ? [0.62, 0.68, 0.66] : [0.8, 0.84, 0.82]), kap ? 0.35 : 0.05);
         zet(4, uur ? 0.1 : kap ? 0.42 : 0.94, 0, 0, uur ? 0.8 : kap ? 0.08 : 0.015);      // wat het glas doorlaat, en wat het zelf verstrooit
-        zet(32, 1, 1, kap ? 0.385 : 0);        // zie lichtdoorlatend in bouwlib/materialen.py: matglas licht op door wat er aan de andere kant op valt
+        zet(32, 1, 1, kap ? 0.385 : 0, uur ? 1 : 0);        // zie lichtdoorlatend in bouwlib/materialen.py: matglas licht op door wat er aan de andere kant op valt
         s.kleur = g.uv && lood ? 'patroon_matglas.png' : null;
         s.soort = { glas: true, uv: g.uv };
       } else {
