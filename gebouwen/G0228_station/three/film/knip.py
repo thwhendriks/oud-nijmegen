@@ -8,12 +8,18 @@ Uit:  <werkmap>/papier/<naam>.webp      het knipsel, met doorzicht
       <werkmap>/controle/<naam>.jpg     de foto met geel waar de lucht zat, om de rand na te kijken
 
 Alle maten in knipsels.json gelden voor de foto op 1600 beeldpunten breed:
-  toren_top, toren_voet   de toren van 1954. Daarop legt de film alle foto's precies op dezelfde plek
+  toren_top, toren_voet   de toren van 1954. Daarop legt de film alle foto's van het nieuwe station op dezelfde plek
+  gevel_top, gevel_voet   het beeld op de middengevel en de drempel eronder. Hetzelfde voor het oude station
+  los_top, los_voet       twee punten boven elkaar in een los knipsel; 'hoog' zegt hoe ver die in het knipsel uit elkaar komen
   snee                    hoogte van de onderste snee, links en rechts
   breedte                 welk stuk van de foto meedoet, van links naar rechts
   gamma                   lichter (onder 1) of donkerder (boven 1)
   vorm                    de omtrek, met de hand aangewezen, als de lucht te veel op het gebouw lijkt
+  ruw                     een grove omtrek, een stukje ruimer dan het gebouw: alleen daarbinnen wordt de lucht weggehaald.
+                          Zo blijven spitsen, beelden en schoorstenen staan en doen draden, bomen en opschriften niet mee
+  drempel                 bij ruw: hoeveel een beeldpunt van de lucht ernaast moet verschillen om bij het gebouw te horen
   bij, bij_na             vlakken die zeker bij het gebouw horen, vóór en na het verfijnen van de rand
+  weg                     bij ruw: lucht die door iets anders wordt ingesloten en toch weg moet
 """
 import json
 import os
@@ -26,7 +32,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HIER, "knipsels.json"), encoding="utf-8") as _bestand:
     KNIPSELS = json.load(_bestand)
 BREED = 1600
-TOREN = 870.0      # zo hoog wordt de toren in een knipsel, tenzij de foto daar te klein voor is
+HOOG = {"toren": 870.0, "gevel": 800.0}     # zo hoog worden die in een knipsel, tenzij de foto daar te klein voor is
 GEEL = np.uint8([23, 201, 255])
 
 
@@ -43,6 +49,39 @@ def zonder_gaten(masker):
     return (~np.isin(nummers, boven[boven > 0])).astype("uint8")
 
 
+def langs_ruw(foto, maten):
+    """Binnen de grove omtrek is alles gebouw wat afwijkt van de lucht er vlak buiten."""
+    h, w = foto.shape[:2]
+    ruim = np.zeros((h, w), "uint8")
+    for vlak in maten["ruw"]:
+        cv2.fillPoly(ruim, [np.int32(vlak)], 1)
+    glad = cv2.GaussianBlur(foto, (0, 0), 0.9).astype("float32")
+    effen = cv2.medianBlur(foto, 21).astype("float32")
+    buiten = (cv2.dilate(ruim, np.ones((7, 7), "uint8")) == 0).astype("float32")
+    # de lucht binnen de omtrek: het gewogen gemiddelde van de lucht erbuiten, van zo dichtbij als er genoeg van is
+    lucht, gewicht = np.zeros_like(glad), np.zeros((h, w), "float32")
+    for sigma in (10, 24, 60, 150):
+        g = cv2.GaussianBlur(buiten, (0, 0), sigma)
+        deel = np.clip(g * 12, 0, 1) * (1 - gewicht)
+        lucht += cv2.GaussianBlur(effen * buiten[..., None], (0, 0), sigma) / np.maximum(g, 1e-4)[..., None] * deel[..., None]
+        gewicht += deel
+    lucht /= np.maximum(gewicht, 1e-4)[..., None]
+    anders = np.sqrt(((glad - lucht) ** 2).mean(2))
+    drempel = maten.get("drempel", 20)
+    wel = ((anders > drempel) & (ruim > 0)).astype("uint8")
+    wel = cv2.morphologyEx(wel, cv2.MORPH_CLOSE, np.ones((3, 3), "uint8"))
+    dun = cv2.morphologyEx(wel, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    for vlak in maten.get("bij", []):
+        cv2.fillPoly(dun, [np.int32(vlak)], 1)
+    # gaten vullen: alles wat niet met de lucht buiten de omtrek verbonden is
+    _, nummers = cv2.connectedComponents(1 - dun)
+    open_lucht = np.unique(nummers[(ruim == 0) & (dun == 0)])
+    dicht = (~np.isin(nummers, open_lucht[open_lucht > 0])).astype("uint8")
+    for vlak in maten.get("weg", []):
+        cv2.fillPoly(dicht, [np.int32(vlak)], 0)
+    return cv2.GaussianBlur((grootste(dicht) * 255).astype("uint8"), (0, 0), 0.9)
+
+
 def masker(foto, maten):
     """Waar op de foto (1600 breed) het gebouw staat, 0 tot 255."""
     h, w = foto.shape[:2]
@@ -51,6 +90,8 @@ def masker(foto, maten):
         for vlak in maten["vorm"]:
             cv2.fillPoly(dubbel, [np.int32(np.float32(vlak) * 2)], 255, cv2.LINE_AA)
         return cv2.resize(dubbel, (w, h), interpolation=cv2.INTER_AREA)
+    if "ruw" in maten:
+        return langs_ruw(foto, maten)
     # In het blauw is het verschil tussen lucht en gebouw het grootst. Dunne palen en draden eerst weg.
     blauw = foto[..., 0].astype("float32")
     blauw = cv2.morphologyEx(blauw, cv2.MORPH_CLOSE, np.ones((3, 27)))
@@ -131,9 +172,10 @@ def knipsel(werk, naam):
     maten = KNIPSELS[naam]
     foto, _, m = lees(werk, naam)
     h, w = m.shape
-    top, voet = np.float64(maten["toren_top"]), np.float64(maten["toren_voet"])
+    wat = next(w for w in ("toren", "gevel", "los") if w + "_top" in maten)
+    top, voet = np.float64(maten[wat + "_top"]), np.float64(maten[wat + "_voet"])
     bron = foto.shape[1] / w
-    k = min(TOREN / np.linalg.norm(voet - top), bron * 1.35)
+    k = min(maten.get("hoog", HOOG.get(wat, 1000.0)) / np.linalg.norm(voet - top), bron * 1.35)
     # Onder de snee en buiten de breedte valt alles weg. De omtrek wordt iets ruimer en daarna recht geknipt.
     (y0, y1), (x0, x1) = maten["snee"], maten["breedte"]
     snede = np.zeros_like(m)
