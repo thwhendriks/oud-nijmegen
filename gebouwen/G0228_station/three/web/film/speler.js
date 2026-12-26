@@ -49,7 +49,7 @@ function bouw() {
   const stand = maak('div', 'film-stand', film), tekst = maak('p', 'film-tekst', stand), knop = maak('button', 'film-knop', stand);
   knop.type = 'button';
   const lijn = maak('i', '', maak('div', 'film-lijn', film));
-  lagen = { film, verteld, grond, doek, jaar, foto, regel, stand, tekst, knop, lijn, video: null, start: null };
+  lagen = { film, verteld, grond, doek, jaar, foto, regel, stand, tekst, knop, lijn, video: null, rest: null, start: null };
   knop.addEventListener('click', () => {
     if (fout) location.reload();
     else if (fase === 'film') naarSlot();
@@ -97,7 +97,9 @@ function zetMaat(nieuw) {
   foto.style.transform = `translate(${m.ox + m.foto.x}px, ${m.oy + m.foto.y}px) scale(${m.foto.s})`;
   regel.style.width = `${m.b}px`; regel.style.fontSize = `${m.regel.fs}px`;
   zeg(zin);
-  if (video && fase === 'film' && video.dataset.maat !== maat) {                   // telefoon gedraaid: de andere film, op hetzelfde moment
+  zonderRest();                                        // telefoon gedraaid: het laatste beeld van de film past niet meer
+  if (video && fase === 'wacht') video.hidden = true;
+  if (video && fase === 'film' && video.dataset.maat !== maat) {                   // en onderweg: de andere film, op hetzelfde moment
     vanaf = Math.max(vanaf, video.currentTime);
     zetBron(video);
     video.removeAttribute('poster');                   // liever even alleen de kleur van dit moment dan het beginbeeld
@@ -178,6 +180,7 @@ function speel() {
   toneel.classList.add('film-aan');
   html.dataset.film = 'heel';
   if (!lagen) { bouw(); toneel.append(lagen.film); }
+  zonderRest();
   bedien(false);
   const m = gegevens[toneel.clientWidth / toneel.clientHeight < 1 ? 'staand' : 'liggend'];
   kleur(m.grond[0].slice(1, 3));
@@ -264,14 +267,17 @@ async function naarSlot() {
   toonLagen(true);
   toonStand();
   bewaar('station3-film', '3');                        // het nummer van de film, zie index.html
-  await opVoorraad();
+  const klaar = await opVoorraad();
   if (ik !== beurt || !lagen) return;
   kleur(gegevens[maat].grond.at(-1).slice(1, 3));
   if (video) {
     video.pause();
-    if (!video.error) await video.animate([{ opacity: 1 }, { opacity: 0 }], { duration: uit ? 200 : 450, easing: 'ease', fill: 'both' }).finished.catch(() => {});
-    // het geheugen van de video meteen vrijgeven: het model kan het gebruiken
-    video.removeAttribute('src'); video.load(); video.remove();
+    // Met weinig geheugen kan het uitpakken van de foto blijven hangen. Het laatste beeld van de film is precies gelijk: dat blijft dan staan
+    if (uit && !klaar && !video.hidden) lagen.rest = video;
+    else {
+      if (!video.error) await video.animate([{ opacity: 1 }, { opacity: 0 }], { duration: uit ? 200 : 450, easing: 'ease', fill: 'both' }).finished.catch(() => {});
+      geefVrij(video);
+    }
     if (lagen?.video === video) lagen.video = null;
   }
   if (ik !== beurt || fase !== 'wacht') return;
@@ -279,7 +285,14 @@ async function naarSlot() {
   probeerOver();
 }
 let slotTot = 0;
-const opVoorraad = () => Promise.race([Promise.all([lagen.foto.decode().catch(() => {}), document.fonts?.load('800 40px "Lopend"', '1940'), document.fonts?.load('600 40px "Lopend"', 'Dit')]).catch(() => {}), wacht(2500)]);
+// staan de foto en de letters klaar? Na twee en een halve tel gaat het zonder verder
+const opVoorraad = () => Promise.race([
+  Promise.all([lagen.foto.decode().then(() => true, () => false), document.fonts?.load('800 40px "Lopend"', '1940'), document.fonts?.load('600 40px "Lopend"', 'Dit')]).then(([foto]) => foto, () => false),
+  wacht(2500),
+]);
+// het geheugen van de video meteen vrijgeven: het model kan het gebruiken
+function geefVrij(video) { video.removeAttribute('src'); video.load(); video.remove(); }
+function zonderRest() { if (lagen.rest) geefVrij(lagen.rest); lagen.rest = null; }
 
 function toonKort() {
   soort = 'kort';
@@ -324,10 +337,10 @@ async function probeerOver() {
   los = false;
   overgang = belofte();
   const ik = beurt;
-  await opVoorraad();
+  if (!lagen.rest) await opVoorraad();
   await wacht(slotTot - performance.now());
   if (ik !== beurt) return;
-  const { film, grond, jaar, foto, regel, stand, lijn } = lagen, { doek } = kijker, zon = kijker.weer();
+  const { film, grond, jaar, foto, regel, stand, lijn, rest } = lagen, { doek } = kijker, zon = kijker.weer();
   pas();
   kijker.weer(1);
   doek.style.filter = GRIJS;
@@ -338,9 +351,10 @@ async function probeerOver() {
   tempo = soort === 'kort' ? 1.6 : 1;
   klok = laat(film, [], 0, 12000);
   weg(stand, 0, 250); weg(lijn.parentElement, 0, 250); weg(regel, 0, 300);
-  weg(grond, 1100, 1300);
+  if (rest) weg(grond, 2000, 2200); else weg(grond, 1100, 1300);
   weg(jaar, 1200, 800);
   weg(foto, 2000, 2200);
+  if (rest) weg(rest, 2000, 2200);
   const kleurt = laat(doek, [{ filter: GRIJS }, { filter: KLEUR }], 3600, 2200);
   klaart(3200, 3400, zon, ik);
   if (!await tot(3300, ik)) return;
@@ -364,6 +378,7 @@ async function probeerOver() {
   html.style.background = '';
   if (!await tot(6700, ik)) return;
   kleurt.cancel(); doek.style.filter = '';
+  zonderRest();
   overgang.los();
   await Promise.race([wacht(2600), kijktRond]);
   if (ik !== beurt) return;
