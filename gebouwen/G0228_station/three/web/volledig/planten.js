@@ -10,6 +10,7 @@ import { BEELD, KLASSEKLEUR, SCHADUW, zonSchaduw } from './shaders.js';
 import { glad, vlakkenVan, bedekt, NIETS } from './wiskunde.js';
 
 const VER = 24, RIJ = VER + 5, STUK = 256, VIER = 16384;
+const HEEL = 16, RB = 12;            // van ver is een plant één stuk met een zestiende van zijn bladeren; getallen per stuk in I
 const SOORT = { Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Float32Array };
 
 export function leesPlanten(buf) {
@@ -221,7 +222,11 @@ export class Planten {
   /** d: leesPlanten(); gras: gras.bin uitgepakt; st: de stand (hoeveel er in beeld mag). */
   constructor(motor, inhoud, d, gras, st) {
     Object.assign(this, { motor, inhoud, st });
-    const { device } = motor, G = GPUBufferUsage, zet = (a, extra = G.STORAGE) => { const b = motor.buffer(a.byteLength, extra | G.COPY_DST); device.queue.writeBuffer(b, 0, a.buffer, a.byteOffset, Math.ceil(a.byteLength / 4) * 4); this.bytes += b.size; return b; };
+    const { device } = motor, G = GPUBufferUsage, zet = (a, extra = G.STORAGE, erbij = null) => {
+      const b = motor.buffer(a.byteLength + (erbij?.byteLength || 0), extra | G.COPY_DST);
+      device.queue.writeBuffer(b, 0, a.buffer, a.byteOffset, Math.ceil(a.byteLength / 4) * 4); if (erbij?.length) device.queue.writeBuffer(b, a.byteLength, erbij);
+      this.bytes += b.size; return b;
+    };
     this.bytes = 0; this.meting = { driehoeken: 0, blad: 0, hout: 0, gras: 0 };
     this.vier = zet(Uint16Array.from({ length: VIER * 6 }, (_, i) => Math.floor(i / 6) * 4 + [0, 1, 2, 0, 2, 3][i % 6]), G.INDEX);
 
@@ -238,15 +243,29 @@ export class Planten {
     this.plek = { soort0: nV, omtrek0: nV + nS };
     const P = d.planten, nP = P.length / 16, plant = Float32Array.from(P);
     for (let i = 0; i < nP; i++) plant.set([P[i * 16 + 12], P[i * 16 + 13], P[i * 16 + 14], 0], i * 16 + 12);
-    this.b = { tabel: zet(T), plant: zet(plant), blad: zet(d.blad), spriet: zet(d.gras.spriet), masker: zet(d.gras.maskers) };
 
-    // blokken bladeren per plant, met hun plaats in de wereld
+    // de blokken bladeren per vorm. Heeft een vorm er meer, dan ook één grof stuk voor van ver: om de beurt een blad uit elk blok, zodat elk
+    // begin van de rij gelijk over de kroon verdeeld is
     const BM = d.blokMaat, perVorm = d.vormen.map(() => []), items = [];
-    for (let i = 0; i < d.blokken.length / BM; i++) perVorm[d.blokken[i * BM]].push(i);
+    for (let i = 0; i < d.blokken.length; i += BM) perVorm[d.blokken[i]].push(d.blokken.subarray(i, i + BM));
+    const tel = (b) => Math.min(b[2], Math.ceil(b[3] / HEEL)), grof = new Uint32Array(perVorm.flat().reduce((n, b) => n + tel(b), 0) * 4);
+    let nGrof = 0;
+    const stukken = perVorm.map((rij, v) => {
+      if (rij.length < 2) return rij;
+      const begin = nGrof, volg = rij.map((b, i) => [(i * 0.618034) % 1, b]).sort((a, b) => a[0] - b[0]).map(([, b]) => b), som = (f) => rij.reduce((n, b) => n + f(b), 0);
+      for (let i = 0, was = -1; was !== nGrof; i++) { was = nGrof; for (const b of volg) if (i < tel(b)) grof.set(d.blad.subarray((b[1] + i) * 4, (b[1] + i) * 4 + 4), nGrof++ * 4); }
+      const midden = [4, 5, 6].map((k) => (Math.min(...rij.map((b) => b[k] - b[7])) + Math.max(...rij.map((b) => b[k] + b[7]))) / 2), straal = Math.max(...rij.map((b) => b[7] + Math.hypot(...midden.map((m, k) => b[4 + k] - m))));
+      return [[v, d.blad.length / 4 + begin, nGrof - begin, som((b) => b[3]), ...midden, straal, som((b) => b[8]) / rij.length, Math.min(straal, (2 * som((b) => b[7])) / rij.length)], ...rij];
+    });
+    this.b = { tabel: zet(T), plant: zet(plant), blad: zet(d.blad, G.STORAGE, grof.subarray(0, nGrof * 4)), spriet: zet(d.gras.spriet), masker: zet(d.gras.maskers) };
+
+    // de stukken van elke plant met hun plaats in de wereld: eerst het geheel, dan de blokken
     const naar = (m, x, y, z) => [0, 4, 8].map((r) => m[r] * x + m[r + 1] * y + m[r + 2] * z + m[r + 3]);
+    this.wijzer = new Uint32Array(nP + 1);                 // plant i: stuk wijzer[i] tot wijzer[i + 1]
     for (let i = 0; i < nP; i++) {
       const m = P.subarray(i * 16, i * 16 + 12), v = P[i * 16 + 12], s = Math.max(...[0, 1, 2].map((k) => Math.hypot(m[k], m[4 + k], m[8 + k]))), b = d.bladen[d.soorten[d.vormen[v].soort].blad];
-      for (const k of perVorm[v]) { const [, eerste, er, vol, x, y, z, r, maat] = d.blokken.subarray(k * BM, k * BM + BM); items.push([...naar(m, x, y, z), r * s, maat * s, eerste, er, vol, i, v, b.naald ? 2 : b.driehoeken === 8 ? 1 : 0]); }
+      for (const [, eerste, er, vol, x, y, z, r, maat, ruim = r] of stukken[v]) items.push([...naar(m, x, y, z), r * s, maat * s, eerste, er, vol, i, v, b.naald ? 2 : b.driehoeken === 8 ? 1 : 0, Math.max(1, (0.7 * ruim) / maat)]);
+      this.wijzer[i + 1] = items.length;
     }
     this.I = Float32Array.from(items.flat()); this.nI = items.length;
 
@@ -276,8 +295,8 @@ export class Planten {
     // alles staat nu op de videokaart: het grote bestand niet vasthouden, alleen de paar tabellen die elk beeld nodig zijn
     this.d = { betrouwbaarheid: d.betrouwbaarheid, gras: { cel: d.gras.cel, kleur: d.gras.kleur, zoden: d.gras.zoden, breedte_m: d.gras.breedte_m } };
 
-    const blad = Math.ceil(st.driehoeken * 0.56);
-    this.L = [new Opdrachten(motor, 6000, blad + Math.ceil(st.gras.driehoeken * 1.15)), new Opdrachten(motor, 2200, blad)];
+    const blad = Math.ceil(st.driehoeken * 0.56) + this.nI, tegels = this.grond.reduce((n, g) => n + g.lijst.length / 2, 0);
+    this.L = [new Opdrachten(motor, this.nI + tegels, blad + Math.ceil(st.gras.driehoeken * 1.15)), new Opdrachten(motor, this.nI, blad)];
     this.bytes += this.L[0].bytes + this.L[1].bytes;
     this.texturen = ['planten_blad.png', ...this.hout.filter((h) => h.schors).map((h) => `planten_schors_${h.schors}.png`), ...this.grond.flatMap((g) => { const i = inhoud.groepen[g.naam].licht; return [i.kaart, i.zon]; })];
   }
@@ -328,29 +347,36 @@ export class Planten {
 
   // ---------------------------------------------------------------- wat er in beeld komt
   kiesBlad(o, vlak, oog, perM, schaduw, dek = NIETS) {
-    const { I, nI, st } = this, nv = vlak.length, zicht = [], HOEK = [4, 8, 4];
+    const { I, st, wijzer } = this, nv = vlak.length, zicht = [], HOEK = [4, 8, 4];
+    let px = schaduw ? st.schaduwPx : st.bladPx, som = 0;
     const inBeeld = (x, y, z, r) => { for (let v = 0; v < nv; v += 4) if (vlak[v] * x + vlak[v + 1] * y + vlak[v + 2] * z + vlak[v + 3] < -r) return false; return !bedekt(dek, x, y, z, r); };
-    for (let i = 0, p = 0; i < nI; i++, p += 11) {
-      if (!inBeeld(I[p], I[p + 1], I[p + 2], I[p + 3])) continue;
-      const a = schaduw ? 1 : Math.max(0.4, Math.hypot(I[p] - oog[0], I[p + 1] - oog[1], I[p + 2] - oog[2]) - I[p + 3]);
-      zicht.push(p, (I[p + 4] * perM) / a, a);
+    const kijk = (p) => {        // hoe groot een blad van dit stuk in beeld is; 0: het stuk is niet te zien
+      if (!inBeeld(I[p], I[p + 1], I[p + 2], I[p + 3])) return 0;
+      const a = schaduw ? 1 : Math.max(0.4, Math.hypot(I[p] - oog[0], I[p + 1] - oog[1], I[p + 2] - oog[2]) - I[p + 3]), blad = (I[p + 4] * perM) / a;
+      zicht.push(p, blad, a);
+      return blad;
+    };
+    for (let i = 0; i + 1 < wijzer.length; i++) {
+      const van = wijzer[i] * RB, tot = wijzer[i + 1] * RB;
+      if (van === tot || kijk(van) * Math.sqrt(HEEL) <= px || tot - van === RB) continue;
+      zicht.length -= 3;         // van dichtbij: niet het grove geheel, maar de blokken die in beeld zijn
+      for (let p = van + RB; p < tot; p += RB) kijk(p);
     }
     // hoeveel bladeren, en hoeveel keer zo groot
-    const deel = (p, blad, px) => { const s = Math.min(Math.max(1, (0.7 * I[p + 3]) / I[p + 4]), Math.max(1, px / blad)); return Math.max(1, Math.min(I[p + 6], I[p + 7] / (s * s))); };
+    const deel = (p, blad, px) => { const s = Math.min(I[p + 11], Math.max(1, px / blad)); return Math.max(1, Math.min(I[p + 6], I[p + 7] / (s * s))); };
     const nabij = (p, blad, s) => !schaduw && blad * s > (I[p + 10] === 2 ? st.naaldPx : st.omtrekPx);
-    let px = schaduw ? st.schaduwPx : st.bladPx, som = 0;
-    for (let ronde = 0; ronde < 4; ronde++) {
+    for (let ronde = 0; ronde < 6; ronde++) {
       som = 0;
       for (let k = 0; k < zicht.length; k += 3) { const p = zicht[k], n = deel(p, zicht[k + 1], px); som += n * (nabij(p, zicht[k + 1], Math.sqrt(I[p + 7] / n)) ? HOEK[I[p + 10]] : 2); }
       if (som <= st.driehoeken * 1.05) break;
       px *= Math.max(1.03, Math.sqrt(som / st.driehoeken));
     }
-    // vier delen achter elkaar in de lijst: van ver, en van dichtbij met vier of acht driehoeken of als naaldtwijg
+    // vier delen achter elkaar in de lijst: van dichtbij met vier of acht driehoeken of als naaldtwijg, en dan van ver
     const rijen = [[], [], [], []];
     for (let k = 0; k < zicht.length; k += 3) { const p = zicht[k], n = Math.ceil(deel(p, zicht[k + 1], px)), s = Math.sqrt(I[p + 7] / n); rijen[nabij(p, zicht[k + 1], s) ? 1 + I[p + 10] : 0].push([zicht[k + 2], p, n, s]); }
-    ['ver', 'vier', 'acht', 'naald'].forEach((naam, r) => {
+    ['vier', 'acht', 'naald', 'ver'].forEach((naam, r) => {
       o.deelBegin(naam);
-      for (const [, p, n, s] of rijen[r].sort((a, b) => a[0] - b[0])) o.voeg(I[p + 8], I[p + 9], I[p + 5], n, n < I[p + 6] ? s * 1.05 : s, n < I[p + 6] ? 1 : 0, 0, 0);
+      for (const [, p, n, s] of rijen[(r + 1) % 4].sort((a, b) => a[0] - b[0])) o.voeg(I[p + 8], I[p + 9], I[p + 5], n, n < I[p + 6] ? s * 1.05 : s, n < I[p + 6] ? 1 : 0, 0, 0);
     });
     return { som, inBeeld };
   }
