@@ -1993,7 +1993,7 @@ model (`web/volledig/`). De review-agent las het issue vooraf en gaf vijf aanpas
 
 `node gereedschap/springproef.mjs <map met delen> [aantal] [map met een andere lopen.js] [deel]`, nieuw. De delen kunnen tegelijk draaien, dan is het in een halve minuut klaar.
 
-- **55.000 grillige ritten** met rennen, springen, bukken en draaien, bij 30, 60 en 120 beelden per seconde: niemand door een muur, niemand zonder vloer, niemand vast.
+- **50.000 grillige ritten** met rennen, springen, bukken en draaien, bij 30, 60 en 120 beelden per seconde: niemand door een muur, niemand zonder vloer, niemand vast.
 - **1.500 wandelingen met de oude toetsen,** naast de code van `main`: grootste verschil 0. `loopproef.mjs` geeft precies dezelfde uitkomst.
 - **1.165 lage plekken naast een rand,** vanuit stilstand tegen die rand: 1.134 keer kom je er meteen op, 31 keer moet je eromheen lopen. Die staan in `BEPERKINGEN.md`.
 - **De toetsen zelf:** Frans toetsenbord, Shift en Cmd die een letter laten hangen, spatie op een knop, en van springen, rennen en bukken over in een vlucht.
