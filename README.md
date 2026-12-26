@@ -19,6 +19,9 @@ in the browser. Documentation is in Dutch.*
   - Sleep om rond te kijken en tik om ergens heen te lopen. Op een computer kan lopen ook met de pijltjes of met W, A, S en D.
     Kies je bovenaan een plek, dan vliegt de camera erheen: door de deuren, en om muren, palen en gebouwtjes heen
     ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). Onderweg kun je altijd iets anders doen.
+  - Nog niet online, wel klaar in de code: rennen met Shift, springen met de spatiebalk, bukken met C, omhoog en omlaag kijken met R en F,
+    en met de cijfers naar de plekken bovenaan. H laat alle toetsen zien
+    ([issue 263](https://github.com/thwhendriks/oud-nijmegen/issues/263)).
   - Onder "Meer" kies je hoeveel motion blur je ziet als je beweegt, van 0 (uit) tot 10
     ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)). Hij begint op 3.
   - Vraagt je toestel om minder beweging, dan begint de motion blur op 0 en springt de camera naar een plek in plaats van te vliegen.
