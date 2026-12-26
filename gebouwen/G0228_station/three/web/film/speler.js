@@ -357,13 +357,15 @@ async function probeerOver() {
   zetRegel();
   regel.getAnimations().forEach((a) => a.cancel());
   laat(regel, [{ opacity: 0 }, { opacity: 1 }], 0, 600);
+  // wie nu al rondkijkt, hoeft de zin niet uit te zitten
+  const kijktRond = new Promise((ok) => doek.addEventListener('pointerdown', ok, { once: true }));
   bedien(true);
   if (balk) balk.content = balkEerst;
   html.style.background = '';
   if (!await tot(6700, ik)) return;
   kleurt.cancel(); doek.style.filter = '';
   overgang.los();
-  await Promise.race([wacht(2600), new Promise((ok) => doek.addEventListener('pointerdown', ok, { once: true }))]);
+  await Promise.race([wacht(2600), kijktRond]);
   if (ik !== beurt) return;
   await weg(regel, 0, 500).finished.catch(() => {});
   if (ik !== beurt) return;
