@@ -77,7 +77,8 @@ function pagina(web, naar, metFilm) {
   const v = Date.now().toString(36), bron = join(web, 'volledig'), gewoon = readFileSync(join(web, 'index.html'), 'utf8');
   // een nieuwe versie van de code moet niet uit de cache van de browser komen; de data heeft zijn eigen versie (inhoud.json)
   const vers = (f) => writeFileSync(join(naar, f), readFileSync(join(naar, f), 'utf8').replace(/(from '\.\/[\w/]+\.js|(?:src|href)="[\w/]+\.(?:js|css)|'werker\.js)/g, `$1?v=${v}`));
-  for (const f of readdirSync(bron)) { cpSync(join(bron, f), join(naar, f)); vers(f); }
+  // doorsturen.html hoort in de gewone kijker: publiceer.sh zet het daar
+  for (const f of readdirSync(bron)) if (f !== 'doorsturen.html') { cpSync(join(bron, f), join(naar, f)); vers(f); }
   vers('film/speler.js');
   // het begin van de film en het blad met de makers staan in de gewone kijker: hier dezelfde
   const neem = (wat, patroon) => { const g = gewoon.match(patroon); if (!g) throw new Error(`${wat} staat niet in web/index.html`); return g[0]; };
