@@ -331,8 +331,8 @@ def schalk(B, p, x, y, zij, onder):
     if hart:
         vakken, lagen = [hart["voet_m"]+.05, hart["kapiteel_m"][0]-.01], [hart["lagen"]]
     gestreept(B, x, y, p.z, vakken, r, lagen)
-    # Tussen de bovenste band en het kapiteeltje een glad stuk natuursteen.
-    draai(B, x, y, 0, [(p.z+vakken[-1], r, "steen"), (nek, r, "steen")], 24)
+    # Tussen de bovenste band en het kapiteeltje een glad stuk natuursteen, tot net in het kapiteeltje.
+    draai(B, x, y, 0, [(p.z+vakken[-1], r, "steen"), (nek+.01, r, "steen")], 24)
 
 
 def arcaden(B, p):

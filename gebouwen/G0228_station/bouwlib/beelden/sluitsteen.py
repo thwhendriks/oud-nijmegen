@@ -201,22 +201,9 @@ def kap(kl):
 
 # ------------------------------------------------------------------ brullende leeuw
 
-def lok(kl, pad, breedte, dik=0.016, onder=0.060, strengen=3, k=0.002):
-    """Haarlok over het voorvlak: rond van doorsnee, met groeven zodat hij uit strengen bestaat. pad = [(a, h, uit)]."""
-    L, _ = sn.kromme([plek(*q) for q in pad], 6)
-    N = np.array(vloeiend([richting(*q[:2]) for q in pad], 6), float)
-    lang = np.linalg.norm(np.diff(L, axis=0), axis=1).sum()
-    ft, fw = np.array(breedte, float).T
-    plaats = [0.0] if strengen == 2 else [-0.38, 0.30]
-
-    def vorm(t, w, h):
-        b = np.interp(t / lang, ft, fw)
-        x = w / np.maximum(b, 1e-4)
-        op = np.sqrt(np.clip(1 - np.minimum(np.abs(x), 1) ** 2.4, 0, 1))
-        d = np.minimum(dik, 0.9 * b)
-        top = d * op - 0.30 * d * sum(np.exp(-((x - m) / 0.13) ** 2) for m in plaats)
-        return np.maximum(np.maximum(h - top, -onder - h), np.abs(w) - b) * 0.75
-    kl.langs(L, N, vorm, max(fw.max() + dik, onder) + 0.004, k)
+def lok(kl, pad, breedte, **vorm):
+    """Haarlok over het voorvlak, pad = [(a, h, uit)]."""
+    sn.lok(kl, [plek(*q) for q in pad], [richting(*q[:2]) for q in pad], breedte, **vorm)
 
 
 def leeuw(kl):

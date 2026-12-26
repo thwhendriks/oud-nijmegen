@@ -449,7 +449,8 @@ def wandbundel(B, p, vlak, y, om):
     Het kapiteel is een afdruk van het kapiteeltje van de zuilen (interieur_detail). Hier alleen het stuk dat het aan de muur sluit.
     """
     g, z = p.data["gewelf"], p.z
-    onder, dek, zijkop = g["kopbundel_m"]
+    from .beelden.ribkapiteel import RUG          # pas hier: het gereedschap staat bij het perron, en dat haalt zijn lampen weer uit de hal
+    dek, zijkop = g["kopbundel_m"]
     uit = g["muraalrib_m"][1]+g["kopbundel_voor_m"]
     midden, zij = ([z+dek, z+blok, *(z+h for h in g["zij"][naam][2:])]
                    for blok, naam in zip(g["kopblok_m"], ("pijler_lagen_m", "zijpijler_lagen_m")))
@@ -457,7 +458,7 @@ def wandbundel(B, p, vlak, y, om):
     for k in (-1, 1):
         pijler(B, vlak, om, y+k*g["bundel_opzij_m"], g["zijpijler_m"], uit-g["terug_m"][1], [*zij, z+zijkop], g["schuin_m"], (k < 0, k > 0))
     muur = p.data["kopwanden"]["voor_m"]
-    omtrek = [(.11, onder+.03), (.13, onder+.20), (.22, dek-.28), (.32, dek-.23), (.352, dek-.13), (.352, dek)]
+    omtrek = [(u, dek+h) for u, h in RUG]
     rand = [(k*u, h) for k, rij in ((1, omtrek), (-1, omtrek[::-1])) for u, h in rij]
     a, b = ([(vlak+om*d, y+u, z+h) for u, h in rand] for d in (muur, muur+.03))
     B.vlak("snijwerk", b[::om])

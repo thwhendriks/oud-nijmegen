@@ -119,6 +119,24 @@ def lint(klei, punten, normaal, dik, diep, k=0.002, n=5):
     klei.langs(L, N, vorm, max(D.max(), dik) + 0.006, k)
 
 
+def lok(klei, punten, normaal, breedte, dik=0.016, onder=0.060, strengen=3, k=0.002, n=6):
+    """Haarlok langs een kromme: rond van doorsnee, met groeven zodat hij uit strengen bestaat. breedte = [(deel van de lengte, halve breedte)]."""
+    L, _ = kromme(punten, n)
+    N = np.array(vloeiend(normaal, n), float) if np.ndim(normaal) > 1 else np.repeat([normaal], len(L), axis=0)
+    lang = np.linalg.norm(np.diff(L, axis=0), axis=1).sum()
+    ft, fw = np.array(breedte, float).T
+    plaats = [0.0] if strengen == 2 else [-0.38, 0.30]
+
+    def vorm(t, w, h):
+        b = np.interp(t / lang, ft, fw)
+        x = w / np.maximum(b, 1e-4)
+        op = np.sqrt(np.clip(1 - np.minimum(np.abs(x), 1) ** 2.4, 0, 1))
+        d = np.minimum(dik, 0.9 * b)
+        top = d * op - 0.30 * d * sum(np.exp(-((x - m) / 0.13) ** 2) for m in plaats)
+        return np.maximum(np.maximum(h - top, -onder - h), np.abs(w) - b) * 0.75
+    klei.langs(L, N, vorm, max(fw.max() + dik, onder) + 0.004, k)
+
+
 def veelhoek(x, y, punten):
     """Afstand tot een veelhoek in het vlak, negatief erbinnen. Voor een gezaagde of gehakte vorm met een getekend profiel."""
     d, binnen = np.full(np.shape(x), 1e9), np.zeros(np.shape(x), bool)

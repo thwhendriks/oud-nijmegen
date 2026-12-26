@@ -4403,3 +4403,19 @@ kanten van de noordelijke rij, een brullende leeuw aan de zijbeuk en een kop met
 - **Scheurtjes in gladde vlakken** kwamen van de spiegelstand bij het uitdunnen van het gaas: die vouwt driehoeken om. Voor de nieuwe ornamenten staat hij uit, ook
   bij #251 en #252. De consoles aan het perron zijn niet veranderd: de leeuwenkop is punt voor punt dezelfde.
 - Volledig model 36.300 driehoeken per steen, was 5.162. Lichte kijker 5.140 en webmodel 1.700: allebei lichter dan het was.
+
+**Kapiteeltjes onder de ribben (#254).** Het model had 18 keer een kelk met gladde bladen. Op HUA 152535 en F65731 is het een masker: een voorhoofd als een
+schild met een V-vormige rand, een open muil met een tong tot over de ring, en aan elke kant een kraagsteen met een krul. Op de hals eronder zit een uitgehakt
+hart met een bloem.
+
+- **Drie versies.** De eerste twee waren te mager: ringen en buisjes. Zacht vergroot laten de foto's vlakken zien: het schild, twee dikke snuitkussens, platte
+  lokken met groeven en boorgaten ertussen. Daarnaar is de derde gemaakt.
+- **De hals hoort bij het kapiteel.** Het hart zit op een glad stuk steen tot 0,57 m onder de dekplaat. Het zuiltje liep daar in het model doorheen en vulde de
+  holte; het houdt nu onder de hals op.
+- **Boven de sluitstenen een kort kapiteel.** Daar begint op F65729 onder de ring meteen de baksteen. Het model drukte het hele kapiteel plat tot 73%. Nu staat er
+  een eigen uitvoering zonder hals, op ware hoogte.
+- **Niet alle kapiteeltjes waren gelijk.** Bij de noordelijke rij zit op F65731 onder de ring een waaier van blad in plaats van een hart. Het model heeft overal het
+  hart, dat het scherpst op de foto staat.
+- Toets: render naast F65731, F65733, F65729 en F65730 op negen plaatsen, en van dichtbij naast HUA 152535. Dekplaat, ring en het begin van de baksteen vallen op het
+  oog op hun plaats. Op de kopwanden nagemeten: de baksteen begon daar 1,5 cm te hoog, dat is aangepast.
+- Volledig model 22.000 driehoeken per stuk (was 1.376), lichte kijker en webmodel 1.340, de korte 1.040.

@@ -49,8 +49,9 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Gestreept zuiltje | baksteen en natuursteen om en om: vier hele banden natuursteen aan de zijbeuk, zes aan de middenbeuk | F65729, F65731 | B |
 | Sluitsteen van de middenboog | 7,17-7,85 m; halfronde dekplaat met straal 0,30 m; kader 0,60 m breed, met de oren 0,67 m; hangt voorover van 0,02 m (onder) tot 0,35 m (boven) voor de muur | F65731 en F65733 (gesneden), F65729 | B |
 | Vulling van de sluitstenen | noordelijke rij: aan beide kanten bladwerk; zuidelijke rij: brullende leeuw aan de zijbeuk, kop met krulhaar aan de middenbeuk | F65731, F65733, F65729; HUA 152534 en 152535 | B; de kop met krulhaar C |
-| Kapiteeltje op het zuiltje | zijbeuk 7,45-7,90 m, middenbeuk 8,28-8,77 m | F65731, F65729, F65730 | B |
-| Kapiteeltje boven de sluitsteen | 8,345-8,755 m, met drie lagen baksteen op een hogere voet | F65729 | B |
+| Kapiteeltje op het zuiltje | zijbeuk 7,33-7,90 m, middenbeuk 8,20-8,77 m, met de hals; dekplaat 0,72 m breed, in het midden 0,16 m verder naar voren; ring 0,385 m onder de bovenkant | F65731, F65733, F65729, F65730; HUA 152535 | B |
+| Vorm van het kapiteeltje | masker: voorhoofd als een schild met V-vormige rand, open muil, tong tot over de ring; aan elke kant een kraagsteen met een krul en blad; op de hals een uitgehakt hart met een bloem | HUA 152535, F65731, F65733 | B; ogen, manen en het fijne blad C |
+| Kapiteeltje boven de sluitsteen | 8,345-8,755 m, met drie lagen baksteen op een hogere voet; hetzelfde masker, zonder hals | F65729 | B |
 | Bundel op het kapiteeltje | drie pijlers strak tegen elkaar, samen 0,69 m; de middelste 0,275 m breed met twee schuine kanten, de zijpijlers 0,205 m en 0,14 m terug. Steenlaag op 8,75-8,95 m (zijbeuk) en 9,585-9,78 m (middenbeuk), bij alle drie gelijk | 959-3211 (gewelfplan); F65729, F65730, F65731, F65733 | A (plaats), B (lagen) |
 | Steen | Morley-steen | kranten 1894 | A |
 
@@ -64,13 +65,13 @@ eerder de onderkant.
 ## Het model nu
 
 - Code: `bouwlib/interieur_bogen.py` (`hoofdzuil`, `dekplaat`, `scheiboog`, `schalk`, `bundel`, `muurstukken`, `arcaden`)
-  en `bouwlib/interieur_detail.py` (`kapiteel`, `kapiteeltje`, `beeldhouwwerk`). De sluitstenen staan in `bouwlib/beelden/sluitsteen.py`.
+  en `bouwlib/interieur_detail.py` (`kapiteel`, `beeldhouwwerk`). De sluitstenen staan in `bouwlib/beelden/sluitsteen.py`, de kapiteeltjes in `bouwlib/beelden/ribkapiteel.py`.
   Maten in `interieur.toml` [zuilen] en [bogen], per maat verantwoord.
 - Zuilharten en schachten liggen op 959-3210 binnen 0,02 m, muurzuilen en muurstukken ook.
 - Halsring, dekplaat, bogen en lijsten vallen op F65731, F65730 en F65729 binnen 0,03 m. Eerst was dat 0,11 m: de camera van
   F65731 stond te hoog, en de maten boven de zuilen waren een gemiddelde. De drie camera's zijn samen opnieuw gepast.
-- Het beeldhouwwerk staat er als instantie: 8 kapitelen (8.784 driehoeken), 18 kapiteeltjes (1.376) en 4 sluitstenen in drie
-  vormen (36.300; in de lichte kijker 5.140 en in het webmodel 1.700).
+- Het beeldhouwwerk staat er als instantie: 8 kapitelen (8.784 driehoeken), 18 kapiteeltjes in twee lengten (22.000;
+  in de lichte kijker en het webmodel 1.340 en 1.040) en 4 sluitstenen in drie vormen (36.300; in de lichte kijker 5.140 en in het webmodel 1.700).
 
 ## Interpretatie
 
