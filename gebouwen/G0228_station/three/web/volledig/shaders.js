@@ -198,6 +198,8 @@ const KAPGLAS = { z: ['-51.04', '-63.96'], van: '4.51', tot: '5.91', deel: '0.41
 const BOOG = { top: '9.93', hart: '(-22.16)', kromming: '0.0537' };
 // De rozet boven het middelste venster aan het plein, met de driehoekjes glas onder de ring: vanaf deze hoogte, en zo ver uit het midden (m, in het model gemeten).
 const ROZET = { van: '11.77', half: '1.05' };
+// De kleur van hemellicht dat al tegen muren en vloeren kaatste, bij helderheid 1: het gemiddelde uit het lichtprogramma (licht.swift).
+const HEMELKLEUR = '0.861, 1.023, 1.177';
 const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
 
 export const RONDOM = ['buiten', 'plein', 'binnen', 'perron', 'tunnel', 'helling'];
@@ -225,9 +227,15 @@ struct Groep {
 @group(0) @binding(11) var rondomScherp: texture_cube<f32>;       // het perron nog eens, scherper: voor de ruiten
 const HAL = ${RONDOM.indexOf('binnen')}; const PERRON = ${RONDOM.indexOf('perron')}; const TUNNEL = ${RONDOM.indexOf('tunnel')}; const HELLING = ${RONDOM.indexOf('helling')};
 // Het berekende licht is opgeslagen als logaritme: in een donkere hoek is een stap dan even fijn als in de zon. Erbij staat welk deel
-// weerkaatst zonlicht is, want dat verdwijnt als het bewolkt raakt.
+// weerkaatst zonlicht is, want dat verdwijnt als het bewolkt raakt. De kleur van dat zonlicht is een gemiddelde per onderdeel. Komt bijna al
+// het licht van de zon, dan is wat er na aftrek overblijft vooral de fout in dat gemiddelde: witte muren werden bij bewolkt weer groenblauw.
+// Hoe meer zon, hoe meer het hemellicht daarom de kleur krijgt die het gemiddeld heeft. Bij elkaar blijven hemel en zon het berekende licht.
 struct Bak { hemel: vec3f, zon: vec3f };
-fn splits(totaal: vec3f, deelZon: f32) -> Bak { let z = g.zon.rgb * (dot(totaal, HELDER) * deelZon); return Bak(max(totaal - z, vec3f(0.0)), z); }
+fn splits(totaal: vec3f, deelZon: f32) -> Bak {
+  let l = dot(totaal, HELDER); let niet = 1.0 - deelZon; let zeker = niet * niet / (niet * niet + 0.5 * deelZon * deelZon);
+  let hemel = min(mix(vec3f(${HEMELKLEUR}) * (l * niet), max(totaal - g.zon.rgb * (l * deelZon), vec3f(0.0)), zeker), totaal);
+  return Bak(hemel, totaal - hemel);
+}
 fn uitKaart(v: vec3f, deelZon: f32) -> Bak { return splits(exp2(g.schaal.x + v * g.schaal.y), deelZon); }
 fn uitPunt(v: vec3f, deelZon: f32) -> Bak {      // helderheid, en het deel rood en groen van de kleur
   let k = vec3f(v.yz, max(1.0 - v.y - v.z, 0.0));

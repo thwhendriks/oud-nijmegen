@@ -1638,6 +1638,11 @@ geen verschil.
   Dezelfde binnenruiten zitten in de deuren van de wachtkamer derde klasse. Van het perron af waren die half wit; nu zie je de gordijnen erachter. Van binnen blijven ze licht,
   zoals op F33162: in het model staan de binnendeuren niet recht achter de buitendeuren, dus door helder glas keek je tegen baksteen aan. In de gewone kijker was de rozet
   in de zon ook wit; dat is met één regel in `kijker.js` hersteld.
+- **Groenblauwe muren bij bewolkt weer.** In de wachtkamer derde klasse en naast de vensters van de hal werden witte muren groenblauw. Het licht is opgeslagen als één kleur,
+  met het aandeel weerkaatst zonlicht erbij, en de kleur van dat zonlicht is een gemiddelde per onderdeel. Waar bijna al het licht van de zon komt, bleef na aftrek vooral de
+  fout in dat gemiddelde over. Hoe meer zon, hoe meer het hemellicht nu de kleur krijgt die het gemiddeld heeft (`splits` in `shaders.js`). Nagerekend met een korte ronde van
+  het lichtprogramma over 18 onderdelen: de kleur zit er gemiddeld nog 2 procent naast, eerst 6, en op de slechtste plekken (één op de twintig) 6 procent, eerst 24. De data blijft
+  gelijk en bij zon verandert er niets zichtbaars: geen beeldpunt scheelt meer dan 12 van de 255.
 - **Een klein verschil dat ik eerst over het hoofd zag.** Op een klein beeld leek de foto goed te liggen. Pas op 1600 beeldpunten breed was te zien dat de nok een
   procent te laag zat.
 
