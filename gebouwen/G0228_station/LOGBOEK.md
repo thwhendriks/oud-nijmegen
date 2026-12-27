@@ -4632,3 +4632,13 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
 | 7 | Kapiteel van de grote zuil (#256) | De zuilen verschillen onderling 1 tot 3 cm; het model is het gemiddelde. |
 | 8 | Grote rozet in het gewelf (#257) | Oogt in de kijker te glad. De rechterkant van de achterste rozet wijkt 6 cm af. |
 | 9 | Kleine knop in het gewelf (#257) | Eén blad is leesbaar, de andere drie zijn daar kopieën van (C). |
+
+## 27-12-2026: weerpaneel in de volledige kijker (#264, Claude Code)
+
+- **Wat het is.** De knop Weer opent een paneel met zes soorten weer, een schuif voor het tijdstip en de knop Nu in Nijmegen. Alleen zichtbaar met `#levend` in het adres, net als het weer zelf. Het paneel staat daar op de plek van de schuif Bewolkt.
+- **Tijd.** De schuif begint bij de zon van het gebakken model (6 februari 1937, 10.15 UTC). Het paneel wijst dan 10.35: in 1937 gold de Amsterdamse Tijd, 20 minuten voor op UTC. De zomertijd van toen telt niet mee. De balk achter de schuif is berekend uit de zonshoogte van die dag; de kleuren zijn een keuze op het oog (C).
+- **Klok.** De klok op de luifel volgt de gekozen tijd. Zonder gekozen tijd wijst hij de tijd van nu, zoals eerst.
+- **Nu in Nijmegen.** Het weer komt van Open-Meteo (CC BY 4.0), pas na een tik. In het verzoek staat alleen de plek van het station; Open-Meteo ziet wel het internetadres van de bezoeker, zoals elke website. Sneeuw kan de kijker niet tonen: dan is het droog en grijs.
+- **Verspringt de tijd,** dan volgen lucht, licht en belichting de zon anderhalve seconde lang sneller. Zonder dat werd het beeld van nacht naar ochtend even wit.
+- **Raakvlakken.** Alles in het paneel is op een staande en een liggende telefoon minstens 48 beeldpunten hoog.
+- **Nog niet geprobeerd:** Safari en een echte telefoon, en wat het schuiven daar aan rekentijd kost.
