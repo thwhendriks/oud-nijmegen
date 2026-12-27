@@ -66,7 +66,7 @@ fn weerlicht(plek: vec3f, n: vec3f, bak: Bak, hal: bool) -> vec3f {
   var s = vec4f(0.0); var lamp = 0.0;
   for (var k = 0; k < 3; k++) {
     let r = f32(k * 2) + select(0.0, 1.0, n[k] < 0.0); let p = vec3f(o.x, o.y + r * ${R_RAND[1]}.0, o.z) / atlas;
-    s += w[k] * exp2(textureSampleLevel(tRaster, klem, p, 0.0) * ${RASTER.stops}.0 + ${RASTER.onder}.0); lamp += w[k] * textureSampleLevel(tLamp, klem, p, 0.0).r;
+    s += w[k] * exp2(textureSampleLevel(tRaster, klem, p, 0.0) * ${RASTER.stops}.0 + ${RASTER.onder}.0); let deel = textureSampleLevel(tLamp, klem, p, 0.0).r; lamp += w[k] * deel * deel;
   }
   // de fijne tekening (een lijst, een hoek) komt uit de lichtkaart van de bak
   let tekening = clamp((dot(bak.zon, HELDER) + 1e-3) / (s.w + 1e-3), 0.25, 4.0);

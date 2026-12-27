@@ -234,7 +234,7 @@ def pak(map_, vorm_, uit):
         info.append(dict(naam=zone, cel=z['cel'], laag=np.round(z['laag'], 4).tolist(), maat=z['maat'].tolist(), van=van, tot=van + len(z['waar']), blokken=z['blokken'].tolist()))
         van += len(z['waar'])
     code = {k: np.concatenate(v) for k, v in code.items()}
-    schrijf('weer_vast.bin', np.concatenate([z['waar'] for z in zones.values()]).astype(np.uint32).tobytes() + np.round(np.concatenate(lamp) * 255).astype(np.uint8).tobytes() + inpak(code[nu] @ LUM).tobytes())
+    schrijf('weer_vast.bin', np.concatenate([z['waar'] for z in zones.values()]).astype(np.uint32).tobytes() + np.round(np.sqrt(np.concatenate(lamp)) * 255).astype(np.uint8).tobytes() + inpak(code[nu] @ LUM).tobytes())
     for k in namen:
         schrijf(f'weer_{k}.bin', inpak(code[k]).tobytes())
     (uit / 'weer.json').write_text(json.dumps(dict(gebouwd=vorm.v.get('gebouwd'), vakken=van, zones=info, lampDeel=deel, standen=[dict(naam=k, richting=M.richting[k].tolist(), bestand=f'weer_{k}.bin') for k in namen])))
