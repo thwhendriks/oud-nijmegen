@@ -49,6 +49,8 @@ export class Weerlaag {
   /** Beweegt er iets terwijl de zon stilstaat: wolken, regen, bladeren? Niet als iemand op zijn toestel om minder beweging vraagt. */
   get leeft() { return !this.minder?.matches; }
   get wolken() { const { lucht } = this; if (this.koepel !== lucht.welk || !this.paar) { this.koepel = lucht.welk; this.paar = lucht.tweeKoepels; } return this.paar; }
+  /** Vallen er druppels en lopen er kringen door de plassen? Alleen waar iets beweegt telt het verleden kort mee (zie `kort` in STAPEL). */
+  get valt() { return this.leeft && this.nu.regen > 0.05; }
   /** Een beeld verder. Geeft het licht voor de motor. */
   stap(dt, binnen = false, oog = null) {
     const c0 = performance.now(), { lucht, motor, inhoud, weerlicht, spiegels } = this, { device } = motor;
