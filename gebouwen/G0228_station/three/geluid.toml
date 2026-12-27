@@ -196,7 +196,7 @@ betrouwbaarheid = "C"
 [geluid.verte]                             # de stad en de wind, als stromen uit vier richtingen
 klank = "verte"
 stromen = [[0.78, 0.62, 32], [-0.35, 0.94, 31], [-0.95, -0.3, 29], [0.2, -0.98, 27]]         # richting (x, z) en dB(A). Op het plein samen 39: de grond kaatst mee
-bron = "Een rustige buitenwijk overdag: 36 tot 40 dB(A) (EPA 1971, Community Noise, LA90, https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=9101VL3H.TXT); Stockholm 35 tot 38 en Amsterdam 35 en 41 (EASA, https://www.easa.europa.eu/sites/default/files/dfu/Background_noise_report.pdf). Een meting uit de jaren dertig is niet gevonden. Aan de kant van de binnenstad iets luider dan aan de kant van de sporen: aanname"
+bron = "Een rustige buitenwijk overdag: 36 tot 40 dB(A) (EPA 1971, Community Noise, LA90, https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=9101VL3H.TXT); Stockholm 35 tot 38 en Amsterdam 35 en 41 (EASA, https://www.easa.europa.eu/sites/default/files/dfu/Background_noise_report.pdf). Een meting uit de jaren dertig is niet gevonden. Aan de kant van de binnenstad iets luider dan aan de kant van de sporen: aanname. Groei met de wind: tussen 3 en 8 m/s werd het in open veld 10 dB (Boersma 1997), 22 dB (Larsson 1982) en 34 dB (Jakobsen 1983) luider, zoals aangehaald in G.P. van den Berg, The sounds of high winds (Groningen 2006), blz. 134: https://pure.rug.nl/ws/portalfiles/portal/14548137/17_thesis.pdf. Hier 12 dB op het perron: aan de rustige kant"
 betrouwbaarheid = "C"
 
 [geluid.blad]                              # de bomen uit het model; je hoort de luidste

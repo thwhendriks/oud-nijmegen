@@ -17,7 +17,7 @@ const HARDSTE = [7, 11];                   // m/s: vanaf hier worden je stappen 
 export class Regie {
   constructor() {
     this.nr = 0; this.bronnen = new Map(); this.motor = []; this.ruimte = new Map(); this.weg = [];          // motor, ruimte en weg: wat nog verstuurd moet worden
-    this.oor = null; this.stoffen = []; this.vloer = null; this.slaan = []; this.stappen = null; this.windkracht = 3; this.bomen = null;
+    this.oor = null; this.stoffen = []; this.vloer = null; this.slaan = []; this.stappen = null; this.waait = { kracht: 3, klok: null, sinds: 0, nieuw: false }; this.bomen = null;
     this.voet = { fase: 0.6, was: null, lucht: false, val: 0, stil: 1, maat: 1, toeval: 1 };
   }
   /** Wat er in het station klinkt. geluiden: uit geluid.toml. bomen: per groep [x, y, z, breed, m2 kroon]. stoffen: de namen bij de nummers van ruimte.js. */
@@ -44,14 +44,22 @@ export class Regie {
     };
   }
   /** Alles wat een nieuwe motor moet weten. */
-  begin() { this.motor = []; this.oor = null; return [{ leeg: true, wind: this.windkracht }, ...[...this.bronnen.values()].map((bron) => ({ bron }))]; }
-  wind(kracht) { this.windkracht = kracht; this.motor.push({ wind: kracht }); }
+  begin() { this.motor = []; this.oor = null; Object.assign(this.waait, { sinds: 0, nieuw: false }); return [{ leeg: true, wind: this.waait.kracht, klok: this.waait.klok }, ...[...this.bronnen.values()].map((bron) => ({ bron }))]; }
+  /** kracht: m/s, op 10 m hoogte. klok: de tijd (s) waarop de bomen in beeld buigen, of niets als ze stilstaan. Mag elk beeld: de motor heeft een eigen klok en
+   *  krijgt alleen bericht als er iets verandert, en om de 5 s om gelijk te blijven lopen. */
+  wind(kracht, klok = null) {
+    const W = this.waait, loopt = klok !== null && W.klok !== null;
+    if (Math.abs(kracht - W.kracht) < 0.05 && (loopt ? Math.abs(klok - W.klok) < 0.1 && W.sinds < 5 : klok === W.klok)) return;
+    Object.assign(W, { kracht, klok, sinds: 0, nieuw: true });
+  }
   /** De stationsklok staat op een nieuwe minuut. m: minuten sinds 12 uur, van 0 tot 719. */
   minuut(m) { for (const [wanneer, q] of this.slaan) if (wanneer === 'minuut') q.slag(); else if (m % 60 === 0) q.slag(m / 60 || 12); }
 
   /** Elk beeld. oog: waar je bent; loopt: je voeten zijn aan de grond of in een sprong (en je vliegt niet); lucht: je springt. */
   stap(dt, { oog, yaw, pitch, loopt = false, lucht = false }) {
-    const o = this.oor, was = o?.oog;
+    const o = this.oor, was = o?.oog, W = this.waait;
+    if (W.nieuw) { W.nieuw = false; this.motor.push({ wind: W.kracht, klok: W.klok }); }
+    W.sinds += dt; if (W.klok !== null) W.klok += dt;
     if (!o || Math.abs(yaw - o.yaw) + Math.abs(pitch - o.pitch) > 5e-4 || Math.hypot(oog[0] - was[0], oog[1] - was[1], oog[2] - was[2]) > 1e-3) { this.oor = { oog: [...oog], yaw, pitch }; this.motor.push({ oor: this.oor.oog, yaw, pitch }); }
     if (dt > 0) this.lopen(dt, oog, loopt, lucht);
     this.kiesBomen(oog);
@@ -210,7 +218,8 @@ export class Geluid {
   bron(b) { return this.regie.bron(b); }
   /** Dozen die geluid tegenhouden en kunnen bewegen, zoals een deur of een wagon: zie zetDozen in ruimte.js. */
   dozen(d) { this.vraag.dozen = d; }
-  wind(kracht) { this.regie.wind(kracht); }
+  /** De wind van dit moment, en de klok van de bomen in beeld: zie Regie.wind. */
+  wind(kracht, klok) { this.regie.wind(kracht, klok); }
   minuut(m) { this.regie.minuut(m); }
 
   /** Elk beeld. loper: uit lopen.js. */
