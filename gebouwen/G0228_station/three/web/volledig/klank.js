@@ -12,8 +12,8 @@ const HOOFD = 0.0875, SNELHEID = 340.4;    // m: straal van een hoofd; m/s: gelu
 const DICHTST = 0.6;                       // m: dichterbij wordt een bron niet luider
 const TRAAG = 0.09, HARDST = 36;           // s en dB per s: zo snel mag een sterkte veranderen. Dat blijft onder 3 dB per 50 ms, dus er springt niets
 const LUID = 4;                            // van pascal naar het bereik van de luidspreker: 60 dB komt dan op -22 dB onder het hoogste uit
-// Een luidspreker kan niet van een zucht wind tot een klap in je handen: het verschil tussen zacht en hard is hier kleiner dan in het echt. Het volume volgt
-// het bed, dat is alles wat aanhoudend klinkt, zoals de stad en de bladeren. Is dat 10 dB zachter, dan gaat het volume 5,5 dB omhoog. Wat ver boven het bed
+// Een luidspreker kan niet van een stille kamer tot een klap in je handen: het verschil tussen zacht en hard is hier kleiner dan in het echt. Het volume volgt
+// het bed, dat is alles wat aanhoudend klinkt, zoals de stad en de regen. Is dat 10 dB zachter, dan gaat het volume 5,5 dB omhoog. Wat ver boven het bed
 // uitsteekt wordt getemperd: vanaf BOVEN dB blijft daar nog maar een deel van over. Je eigen stappen meer dan een vogel: die hoor je zelf ook nauwelijks
 const BED = { nul: 57.5, deel: 0.55, meest: 20 }, BOVEN = [6, 0.4], EIGEN = [0, 0.3];
 const temper = (x, [vanaf, deel]) => (x > vanaf ? (vanaf - x) * (1 - deel) : 0);          // dB erbij
@@ -25,22 +25,11 @@ function toeval(zaad) { let s = zaad | 0 || 1; return () => { s = (Math.imul(s, 
 /** Zo ver ligt een eenvoudig filter (een pool) per monster op weg naar zijn doel. */
 const pool = (hz, fs) => 1 - Math.exp((-2 * Math.PI * hz) / fs);
 
-// ---------------------------------------------------------------- de wind
-/** De vlagen waar de bomen in beeld op buigen: zoveel keer de gewone wind op tijd s. Dezelfde som als vlaag in planten.js; toets_klank.mjs wind vergelijkt ze. */
-export function vlaag(s0) { const s = s0 + 1.6 * Math.sin(s0 * 0.13); return klem(1 + 0.4 * Math.sin(s * 0.7) + 0.3 * Math.sin(s * 1.7 + 2) + 0.15 * Math.sin(s * 4.1 + 5), 0.35, 1.6); }
-/** De wind waait in vlagen over het plein. Een vlaag trekt met de wind mee: eerst ruist de ene boom, dan de volgende. */
-class Wind {
-  constructor(kans) { this.t = 0; this.klok = null; this.mis = 0; this.kracht = this.naar = 3; this.tabel = Float32Array.from({ length: 1024 }, () => kans()); this.waarheen = [0.86, 0.51]; }        // m/s; uit het zuidwesten
-  /** klok: de tijd waarop de bomen in beeld buigen, of null als ze stilstaan: dan komen de vlagen uit een tabel met toeval. Kleine verschillen lopen vanzelf bij. */
-  zet(kracht, klok = null) { this.naar = kracht; if (klok === null || this.klok === null || Math.abs(klok - this.klok) > 1) { this.klok = klok; this.mis = 0; } else this.mis = klok - this.klok; }
-  stap(dt) { this.t += dt; this.kracht += (this.naar - this.kracht) * dt; if (this.klok !== null) { const d = this.mis * Math.min(1, 2 * dt); this.klok += dt + d; this.mis -= d; } }
-  ruis(x) { const i = Math.floor(x), f = x - i, g = f * f * (3 - 2 * f), a = this.tabel[i & 1023], b = this.tabel[(i + 1) & 1023]; return a + (b - a) * g; }
-  /** Hoe hard het nu op een plek waait (m/s). Gemiddeld is dat `kracht`, in een vlaag de helft meer. */
-  op(x, z) {
-    const ver = (x * this.waarheen[0] + z * this.waarheen[1]) / 4.5; if (this.klok !== null) return this.kracht * vlaag(this.klok - ver);
-    const s = this.t - ver + 5000, v = 0.5 * this.ruis(s / 9) + 0.32 * this.ruis(s / 3.7 + 300) + 0.18 * this.ruis(s / 1.3 + 700);
-    return this.kracht * klem(1 + 2.2 * (v - 0.5), 0.35, 1.6);
-  }
+// ---------------------------------------------------------------- langzaam toeval
+/** Zwelt langzaam aan en af, van 0 tot 1: zo klinkt de stad in de verte nooit precies hetzelfde, en de regen ook niet. */
+class Deining {
+  constructor(kans) { this.tabel = Float32Array.from({ length: 1024 }, () => kans()); }
+  op(x) { const i = Math.floor(x), f = x - i, g = f * f * (3 - 2 * f), a = this.tabel[i & 1023], b = this.tabel[(i + 1) & 1023]; return a + (b - a) * g; }
 }
 
 // ---------------------------------------------------------------- de regen
@@ -259,8 +248,8 @@ const REGENKLANK = {
 };
 function neerslag(K, { knip, deel, na, vaak, korrel, dof }) {
   const { fs, kans, bui } = K, D = dof ? pool(dof, fs) : 1, F = knip.map((f) => pool(f, fs)), W = na.map((s) => Math.exp(-1 / (s * fs))), l = new Float64Array(5), e = new Float64Array(5), g = na.map((s) => korrel / Math.sqrt((3 * vaak * s))); let h = 0, t = kans() * 500, d = 0, d2 = 0;
-  return { weer: (v, mm) => REGENT(mm), vul(x, n) {
-    t += n / fs; const doel = Math.sqrt(REGENT(bui.mm)) * (0.85 + 0.3 * K.wind.ruis(t / 9 + 50)), dh = (doel - h) / n, raak = vaak / fs; if (h + doel < 1e-4) return false;
+  return { weer: REGENT, vul(x, n) {
+    t += n / fs; const doel = Math.sqrt(REGENT(bui.mm)) * (0.85 + 0.3 * K.deining.op(t / 9 + 50)), dh = (doel - h) / n, raak = vaak / fs; if (h + doel < 1e-4) return false;
     for (let i = 0; i < n; i++) {
       d += D * (kans() * 2 - 1 - d); let q = (d2 += D * (d - d2)), y = 0; h += dh;
       for (let k = 4; k >= 0; k--) { if (kans() < raak) e[k] += g[k] * tik(kans); e[k] *= W[k]; l[k] += F[k] * (q - l[k]); const laag = l[k]; if (k < 4) y += deel[k + 1] * (q - laag) * (1 + e[k + 1]); q = laag; }
@@ -272,40 +261,15 @@ function neerslag(K, { knip, deel, na, vaak, korrel, dof }) {
 
 /** De soorten geluid. Elk krijgt de motor en zijn instellingen, en geeft { vul(x, n, bron) } dat x (leeg, n monsters) vult en zegt of er iets te horen is; slag() geeft een
  *  teken om te klinken. De sterkte is zo gekozen dat 1 hoort bij het niveau dat geluid.toml noemt, op 1 m. los: klinkt maar af en toe, en hoort dus niet bij het bed.
- *  weer(v, mm): zoveel keer meer energie geeft het bij v m/s wind en mm regen per uur dan bij 3 m/s en 4 mm. */
+ *  weer(mm): zoveel keer meer energie geeft het bij mm regen per uur dan bij 4 mm. */
 export const KLANKEN = {
-  /** Alles ver weg bij elkaar: de stad, en de wind om de gebouwen. stad: hoe luid tegenover de wind bij 3 m/s. */
-  verte(K, { stad = 1, wind = 0.5 }) {
-    const { fs, kans } = K, a = pool(140, fs), b = pool(800, fs), c = pool(60, fs), zacht = pool(0.5, fs / BLOK);
-    let l1 = 0, l2 = 0, l3 = 0, l4 = 0, l5 = 0, w1 = 0, w2 = 0, s1 = stad, h = 0, u = stad, t = kans() * 500;
-    const E = (v) => 1.38 * (wind * v * v * (9 + 13 * v) / 22) ** 2;                    // hoeveel de wind erbij geeft, in dB(A) gerekend: harder waaien klinkt ook hoger
-    return { weer: (v) => (stad ** 2 + E(v / 3)) / (stad ** 2 + E(1)), vul(x, n, bron) {
-      t += n / fs; const v = K.wind.op(bron.p[0] * 0.2, bron.p[2] * 0.2) / 3, g = wind * v * v, k = pool(180 + 260 * v, fs), zwel = 0.75 + 0.5 * K.wind.ruis(t / 6 + 90);
-      s1 += (stad * zwel - s1) * zacht; const dh = (g - h) / n, du = (s1 - u) / n;
-      for (let i = 0; i < n; i++) {
-        const q = kans() * 2 - 1, r = kans() * 2 - 1; h += dh; u += du;
-        l1 += a * (q - l1); l5 += b * (q - l5); l2 += b * (l5 - l2); l3 += c * (l1 - l3); l4 += c * (l2 - l4);          // de stad: laag gerommel met wat helderder ruis erbij, zonder het allerlaagste
-        w1 += k * (r - w1); w2 += k * (w1 - w2);
-        x[i] = u * ((l1 - l3) * 20.5 + (l2 - l4) * 6.6) + h * w2 * 19.7;
-      }
+  /** De stad in de verte: laag gerommel met wat helderder ruis erbij, zonder het allerlaagste. */
+  verte({ fs, kans, deining }) {
+    const a = pool(140, fs), b = pool(800, fs), c = pool(60, fs), zacht = pool(0.5, fs / BLOK); let l1 = 0, l2 = 0, l3 = 0, l4 = 0, l5 = 0, s = 1, u = 1, t = kans() * 500;
+    return { vul(x, n) {
+      t += n / fs; s += (0.75 + 0.5 * deining.op(t / 6 + 90) - s) * zacht; const du = (s - u) / n;
+      for (let i = 0; i < n; i++) { const q = kans() * 2 - 1; u += du; l1 += a * (q - l1); l5 += b * (q - l5); l2 += b * (l5 - l2); l3 += c * (l1 - l3); l4 += c * (l2 - l4); x[i] = u * ((l1 - l3) * 23.6 + (l2 - l4) * 7.6); }
       return true;
-    } };
-  },
-  /** Bladeren in de wind. Een boom ruist niet als een kraan: elke tak heeft zijn eigen toonhoogte en zijn eigen ritme. Bij twee keer zo veel wind 10 dB luider. fijn: hoe hoog
-   *  ze ruisen (een populier hoger dan een linde). */
-  blad(K, { fijn = 1 }) {
-    const { fs, kans } = K, F = [700, 1500, 3000, 5600, 9500].map((f) => pool(f * fijn, fs)), DEEL = [0, 3.75, 3.2, 2.25, 1.5], G = new Float32Array(5).fill(0.6), naar = new Float32Array(5).fill(0.6), traag = pool(12, fs / BLOK), l = new Float64Array(5), g = new Float32Array(5), dg = new Float32Array(5);
-    let h = 0;
-    return { weer: (v) => (v / 3) ** 3.4, vul(x, n, bron) {
-      const v = K.wind.op(bron.p[0], bron.p[2]) / 4, doel = v ** 1.5, tikt = 0.03 * v, dh = (doel - h) / n;
-      for (let k = 1; k < 5; k++) { if (kans() < 0.05) naar[k] = 0.05 + 4 * kans() ** 4; const was = G[k]; G[k] += (naar[k] - was) * traag; g[k] = was * DEEL[k]; dg[k] = ((G[k] - was) * DEEL[k]) / n; }
-      for (let i = 0; i < n; i++) {
-        let q = (kans() * 2 - 1) * 0.7, y = 0; h += dh;
-        if (kans() < tikt) q += (kans() < 0.5 ? -1 : 1) / Math.sqrt(0.1 + kans());                                                   // blad dat tegen blad tikt
-        for (let k = 4; k >= 0; k--) { l[k] += F[k] * (q - l[k]); const laag = l[k]; if (k < 4) { g[k + 1] += dg[k + 1]; y += g[k + 1] * (q - laag); } q = laag; }          // elke band is wat er tussen twee grenzen overblijft
-        x[i] = h * y;
-      }
-      return doel > 1e-3;
     } };
   },
   /** Regen op de grond, alles bij elkaar tot ver weg. */
@@ -422,7 +386,7 @@ class Weg {
 class Bron {
   constructor(K, { nr, klank, p = [0, 0, 0], db = 60, eigen = false, breed = 0, zaad = 1, ...rest }) {
     this.nr = nr; this.p = [...p]; this.naar = [...p]; this.sterk = pascal(db); this.eigen = eigen; this.breed = breed;
-    this.geluid = KLANKEN[klank]({ fs: K.fs, wind: K.wind, bui: K.bui, kans: toeval(zaad * 7919 + nr * 104729) }, rest);
+    this.geluid = KLANKEN[klank]({ fs: K.fs, deining: K.deining, bui: K.bui, kans: toeval(zaad * 7919 + nr * 104729) }, rest);
     this.ring = new Float32Array(RING); this.t = 0; this.stil = 1e9; this.vers = true;      // stil: zoveel monsters geleden klonk er voor het laatst iets
     this.lo = this.mi = this.sy = this.dof = this.sch = 0; this.g = new Float32Array(3); this.r = new Float32Array(3);        // g, r: sterkte rechtstreeks en naar de galm, per toonhoogte
     this.hap = new Float64Array(4); this.sterkte = this.galm = null; this.hier = 0; this.meng = this.mengNaar = 1;       // hier: hoe luid hij bij je oor is; meng: zie BED
@@ -533,13 +497,13 @@ class Galm {
 // ---------------------------------------------------------------- de motor
 export class Klank {
   constructor(fs, zaad = 1) {
-    this.fs = fs; this.kans = toeval(zaad); this.wind = new Wind(this.kans); this.bui = new Bui(); this.spetters = new Spetters(fs, this.kans); this.bronnen = new Map();
+    this.fs = fs; this.kans = toeval(zaad); this.deining = new Deining(this.kans); this.bui = new Bui(); this.spetters = new Spetters(fs, this.kans); this.bronnen = new Map();
     this.oor = [0, 0, 0]; this.naar = [0, 0, 0]; this.yaw = this.pitch = this.yawNaar = this.pitchNaar = 0; this.H = new Float64Array(9);
     this.galm = new Galm(fs, toeval(4711)); this.in = new Float32Array(RING); this.n = 0; this.W = new Float32Array(BLOK); this.som = this.kant = null; this.vlakken = [];
     this.spiegels = Array.from({ length: 6 }, () => ({ h: [0, 0], d: [0, 0] })); this.ruw = new Float32Array(RING); this.kL = pool(KNIP[0], fs); this.kM = pool(KNIP[1], fs); this.kZ = pool(420, fs);
     this.tl = new Float32Array(BLOK); this.tr = new Float32Array(BLOK); this.zij = 0; this.mid = 0;
     this.volume = this.volumeNaar = 1; this.volumeIn = 0.15; this.open = 0; this.openNaar = 0; this.sprong = true; this.straks = null;          // open: 0 is stil, 1 klinkt
-    this.bed = 45; this.gehoor = 0; this.rem = 1; this.top = Infinity; this.gemengd = [3, 0];        // bed en gehoor: dB; top: zie speel; gemengd: bij deze wind en regen
+    this.bed = 45; this.gehoor = 0; this.rem = 1; this.top = Infinity; this.gemengd = 0;        // bed en gehoor: dB; top: zie speel; gemengd: bij zoveel regen
   }
 
   /** Wat geluid.js stuurt. */
@@ -552,7 +516,6 @@ export class Klank {
     if (m.plek) for (const [nr, p] of m.plek) { const b = this.bronnen.get(nr); if (b) b.naar = p; }
     if (m.slag) { const b = this.bronnen.get(m.slag[0]); b?.geluid.slag?.(b.eigen ? (m.slag[1] ?? 1) * 10 ** (this.eigen(b) / 20) : m.slag[1]); }
     if (m.stap) { const { db = 0, hard = 1, wat } = m.stap, kracht = 20 * Math.log10(hard * (wat === 'land' ? 1.5 : 1)); for (const b of this.bronnen.values()) if (b.eigen) b.geluid.stap?.({ ...m.stap, db: db + this.eigen(b, db + kracht) }); }
-    if (m.wind !== undefined) this.wind.zet(m.wind, m.klok);
     if (m.regen) { this.bui.naar = m.regen.mm; this.bui.sterk = m.regen.db.map(pascal); }
     if (m.volume !== undefined) { this.volumeNaar = m.volume; this.volumeIn = m.in || 0.15; this.volume = m.van ?? this.volume; }        // in: s, zo langzaam; van: begin daar
     if (m.ruimte && (!this.sprong || m.ruimte.sprong)) this.zetRuimte(m.ruimte);
@@ -569,10 +532,10 @@ export class Klank {
     if (r.druppels) this.spetters.zet(r.druppels);
     this.mengen(meteen);
   }
-  /** Hoe luid is het bed hier, en wat steekt erboven uit? Alles gaat mee met de wind en de regen, maar niet met elke vlaag: die moet je juist horen. */
+  /** Hoe luid is het bed hier, en wat steekt erboven uit? De regen telt mee zo hard als hij valt. */
   mengen(meteen) {
-    let bed = 100; const [v, mm] = (this.gemengd = [this.wind.kracht, this.bui.mm]);
-    for (const b of this.bronnen.values()) if (b.sterkte && !b.eigen) { const { w } = b.weg, ver = w.ver ? 1 : 1 / Math.max(DICHTST, Math.hypot(...w.punt.map((x, k) => x - this.naar[k])) + w.rest) ** 2; b.hier = (b.sterk ** 2 / 4e-10) * (b.sterkte[1] * ver + b.galm[1]) * (b.geluid.weer?.(v, mm) ?? 1); if (!b.geluid.los) bed += b.hier; }
+    let bed = 100; const mm = (this.gemengd = this.bui.mm);
+    for (const b of this.bronnen.values()) if (b.sterkte && !b.eigen) { const { w } = b.weg, ver = w.ver ? 1 : 1 / Math.max(DICHTST, Math.hypot(...w.punt.map((x, k) => x - this.naar[k])) + w.rest) ** 2; b.hier = (b.sterk ** 2 / 4e-10) * (b.sterkte[1] * ver + b.galm[1]) * (b.geluid.weer?.(mm) ?? 1); if (!b.geluid.los) bed += b.hier; }
     this.bed = 10 * Math.log10(bed);
     for (const b of this.bronnen.values()) if (!b.eigen) { b.mengNaar = 10 ** (temper(10 * Math.log10(b.hier + 1e-9) - this.bed, BOVEN) / 20); if (meteen) b.meng = b.mengNaar; }
     if (meteen) this.gehoor = this.volumeVoor();
@@ -586,8 +549,8 @@ export class Klank {
     if (!this.volume && !this.volumeNaar) { L.fill(0); R.fill(0); return; }              // uit, of de film speelt nog
     const { fs, W, oor, naar, H, galm, kant } = this, dt = n / fs, volg = 1 - Math.exp(-dt / 0.03), stap = { a: 1 - Math.exp(-dt / TRAAG), h: (HARDST * dt * Math.LN10) / 20, volg: 1 - Math.exp(-dt / 0.08), draai: DRAAI * dt };
     if (this.straks && this.open <= 0) { const r = this.straks; this.straks = null; this.zetRuimte(r); }
-    L.fill(0); R.fill(0); this.wind.stap(dt); this.bui.stap(dt);
-    if (Math.abs(this.wind.kracht - this.gemengd[0]) > 0.03 * this.gemengd[0] + 0.03 || Math.abs(this.bui.mm - this.gemengd[1]) > 0.05 * this.gemengd[1] + 0.01) this.mengen(false);
+    L.fill(0); R.fill(0); this.bui.stap(dt);
+    if (Math.abs(this.bui.mm - this.gemengd) > 0.05 * this.gemengd + 0.01) this.mengen(false);
     for (let k = 0; k < 3; k++) oor[k] += (naar[k] - oor[k]) * volg;
     let dy = this.yawNaar - this.yaw; dy -= 6.283185307 * Math.round(dy / 6.283185307); this.yaw += dy * volg; this.pitch += (this.pitchNaar - this.pitch) * volg;
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);

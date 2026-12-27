@@ -3,8 +3,8 @@
 //   node galm.mjs <werkmap>
 //   node galm.mjs geluiden       na een wijziging bij [geluid.*] in geluid.toml: zet alleen die opnieuw in galm.bin. Zonder videokaart, in een tel
 //
-// THREE_UIT: map met de volledige bouw (scene.json, buiten.glb, binnen.glb). THREE_DELEN: map met botsen.bin (de vloeren waar je kunt lopen) en
-// planten_l_0.bin (de bomen). Daar komen bij:
+// THREE_UIT: map met de volledige bouw (scene.json, buiten.glb, binnen.glb). THREE_DELEN: map met botsen.bin (de vloeren waar je kunt
+// lopen). Daar komen bij:
 //   klank.bin   een grof rooster van het station (klankmodel.mjs), waarmee de kijker live uitzoekt hoe een geluid bij je aankomt
 //   galm.bin    hoe het klinkt op ruim duizend plekken, vooraf uitgerekend met het volledige model op de videokaart (klank.metal)
 // De werkmap krijgt tussenresultaten, zo'n 450 MB, en mag daarna weg. Blijft hij staan, dan rekent een volgende keer alleen uit wat veranderd is.
@@ -18,7 +18,6 @@ import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 import { dunUit, kopKlank, leesGroepen, leesInstellingen, maakPlaten, pakIn, stofVan } from './klankmodel.mjs';
 import { videokaart } from './videokaart.mjs';
-import { leesPlanten } from '../delen.mjs';
 import { leesKlank, maakRuimte, nagalmtijd } from '../../web/volledig/ruimte.js';
 
 const THREE_MAP = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -26,7 +25,6 @@ const GEBIED = { van: [-112, -6, -76], tot: [112, 26, 112] };         // m: hier
 const RASTER = 2.5, OOR = 1.62, HOOGST = 1.35;                        // m: hoe dicht er gezocht wordt; oorhoogte; hoger ligt er geen vloer waar je kunt lopen (zie lopen.js)
 const KLEINST = 2, GROOTST = 10, KRAPPER = 1.7;                       // m: afstand tussen twee plekken; zoveel keer verder uit elkaar vlak bij een muur
 export const bolVan = (ruim) => Math.max(1.5, Math.min(8, 0.8 * ruim));     // m: in zo'n bol om de plek wordt de late galm gemeten
-const BOOM = 14, BOOMHOOG = 3;                                        // m: zo ver liggen de bomen van een groep hoogstens uit elkaar; lagere struiken hoor je niet
 const VAKER = [[15, 5], [40, 3], [100, 1]];                           // minder dan zoveel kaatsen per straal: doe de som nog zoveel keer
 export const REKEN = { stralen: 8192, tijd: 6, vakV: 24, bakV: 0.005 };
 export const TIJDEN = [0, 0.01, 0.02, 0.035, 0.05, 0.08, 0.12, 0.2, 0.34, 0.58, 1, 1.7, 3, 6];        // s: in deze stukken gaat het wegsterven mee
@@ -216,18 +214,6 @@ function staart(E) {
   if (T > 0) for (let k = 4; k < E.length; k++) if (E[k] < 1e-5 * som) E[k] = Math.max(E[k], (E[k - 1] * deel(k)) / Math.max(deel(k - 1), 1e-30));
   return E;
 }
-/** De bomen in groepen: daar ruist de wind door de bladeren. Per groep [x, y, z, breed, kroon]: het midden van de kronen, hoe breed de groep is (m) en hoe
- *  groot de kronen van opzij samen zijn (m2). */
-function boomgroepen(pad) {
-  const { vormen, planten: P } = leesPlanten(pad), bomen = [], groepen = [];
-  for (let i = 0; i < P.length; i += 16) { const h = vormen[P[i + 12]].hoogte * Math.hypot(P[i + 2], P[i + 6], P[i + 10]); if (h > BOOMHOOG) bomen.push([P[i + 3], P[i + 7] + 0.65 * h, P[i + 11], 0.35 * h * h, h]); }
-  for (const b of bomen.sort((a, c) => c[3] - a[3])) { const g = groepen.find((q) => Math.hypot(q[0][0] - b[0], q[0][2] - b[2]) < BOOM / 2); if (g) g.push(b); else groepen.push([b]); }
-  return groepen.map((g) => {
-    const kroon = g.reduce((s, b) => s + b[3], 0), m = [0, 1, 2].map((k) => g.reduce((s, b) => s + b[k] * b[3], 0) / kroon);
-    return [...m, Math.max(...g.map((b) => 2 * Math.hypot(b[0] - m[0], b[2] - m[2]) + 0.6 * b[4])), kroon].map((v) => Math.round(v * 10) / 10);
-  });
-}
-
 /** De geluiden uit geluid.toml, zoals de kijker ze krijgt. Verandert het model, dan kan een vaste plek ineens in een muur zitten: dan moet iemand kiezen. */
 function geluidenVan({ geluid = {} }, R) {
   return Object.fromEntries(Object.entries(geluid).map(([naam, { bron, betrouwbaarheid, ...g }]) => {
@@ -305,9 +291,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     zeg(`${wie.length} plekken met minder dan ${tot} kaatsen per straal: nog ${rondes} keer`);
   });
   const schrijf = (naam, { ruw, in: klein }) => { writeFileSync(join(DELEN, naam), klein); zeg(`${naam}: ${(klein.length / 1e3).toFixed(0)} kB, uitgepakt ${(ruw.length / 1e6).toFixed(2)} MB`); };
-  const bomen = boomgroepen(join(DELEN, 'planten_l_0.bin'));
-  zeg(`${bomen.length} groepen bomen, ${Object.keys(geluiden).length} soorten geluid`);
-  schrijf('galm.bin', pakGalm(L, buren, zone, aantal, { ...r, plek: (i) => r.plek(i, meer[i]) }, I.banden.live, { gebouwd, bomen, geluiden }));        // gebouwd: zie geluidBij in delen_site.mjs
+  zeg(`${Object.keys(geluiden).length} soorten geluid`);
+  schrijf('galm.bin', pakGalm(L, buren, zone, aantal, { ...r, plek: (i) => r.plek(i, meer[i]) }, I.banden.live, { gebouwd, geluiden }));        // gebouwd: zie geluidBij in delen_site.mjs
   const K = leesKlank(klank), dun = dunUit(K, raakPlaten(R, L, Z, K.stof.length / 2));
   zeg(`${dun.stof.length / 2} van de ${K.stof.length / 2} platen kan een straal raken`);
   schrijf('klank.bin', pakIn({ ...kop, gebouwd }, dun));
