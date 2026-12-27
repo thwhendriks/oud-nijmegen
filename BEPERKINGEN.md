@@ -229,7 +229,8 @@ computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatti
 punt 37, voor de motion blur daarin ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)) en voor de
 camerabewegingen ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). Het volledige model
 vraagt op telefoonformaat 0,6 tot 0,95 GB geheugen. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en gaat
-het nog eens mis, dan komt de gewone kijker.
+het nog eens mis, dan komt de gewone kijker. Het volledige model heeft nu een meting met één knop ("Toestel meten",
+[issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)). Die is nog niet op een telefoon gedraaid.
 
 **40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
 rekentijd. Welke versie online staat, staat in `README.md`.

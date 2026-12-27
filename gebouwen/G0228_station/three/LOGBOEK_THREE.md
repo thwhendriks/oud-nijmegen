@@ -2422,3 +2422,54 @@ vanuit de code van de pagina. In Chrome en in de motor van Safari, op 1280 x 800
 | Het geluid uitzetten en terugkomen | het blijft uit, en het geluid wordt niet opgehaald |
 
 Niet getoetst: een echte telefoon.
+
+### Online
+
+Sinds 27 december 2026, 9.19 uur: `gh-pages` 6ac049bd, gebouwd uit e6bbb4e6 (in `main` met 8978af2b). Alleen `proef-volledig/` is vervangen; het model en de film zijn gelijk gebleven. Rennen, springen en bukken
+(#263) kwamen tegelijk online. `weer.js` en `lucht.js` (#264) zijn weggelaten, want de kijker laadt ze nog niet. Teruggaan: 8122040e.
+
+Daarna op de echte pagina nagekeken:
+
+- De code, de lijst en het geluid op de pagina zijn gelijk aan wat is geplaatst.
+- `/proef/` stuurt door naar `proef-volledig/`, en `/proef/?gewoon` blijft de gewone kijker.
+- Dezelfde bezoeker als hierboven, in Chrome en in de motor van Safari, op computer- en telefoonmaat: 56 controles, geen fout.
+- Een herhaling in de motor van Safari ging halverwege mis. Een ander programma had de hele videokaart nodig, en dan stopt Safari zelf het proces waar WebGPU in draait (`WebGPU::crashGPUProcess` in het rapport van
+  macOS). De kijker laadde zichzelf opnieuw, zoals hij hoort te doen. Het geluid had er niets mee te maken.
+
+### Nog open
+
+- **"Overslaan" doet in Safari op een Mac soms niets zolang het model nog laadt.** Dit zat al in de film. `toonStand()` in `film/speler.js` schrijft de tekst van de knop bij elke laadstap opnieuw, ook als die gelijk
+  blijft. Gebeurt dat tussen het indrukken en het loslaten, dan geeft WebKit geen klik. Bij een verbinding van 100 Mbit/s gingen zo 3 van de 12 klikken verloren; nog een keer klikken helpt. In Chrome gebeurt het niet.
+  Schrijf je de tekst alleen als hij verandert, en dan in het tekstdeel dat er al staat, dan komen ze alle 12 aan. Hoe het op een iPhone gaat, is niet getoetst.
+- **In een smal venster op een computer loopt de regel met toetsen onder de geluidsknop door.** Op een telefoon staat daar een andere, kortere regel.
+
+## 27 december 2026: meten op een echt toestel, met één knop (#264, Claude Opus 5.6)
+
+De grenzen voor het weer (1,0 en 2,0 ms, 10 en 25 MB) zijn **voorlopig**: ze zijn vooraf gekozen en nooit op een telefoon gemeten. De eigenaar wil dat ze uit de praktijk komen.
+Daarom is "Rondje meten" uitgebreid tot "Toestel meten". Met `#meten` achter het adres staat het meetscherm meteen open.
+
+| Deel | Wat het doet |
+|---|---|
+| Rondje | het vaste rondje van een halve minuut, waarin de kijker zelf de scherpte kiest |
+| Steeds meer werk | dezelfde vlucht met vaste scherpte en 1, 2, 3, 4, 6, 8, 11 en 15 ms extra werk voor de videokaart per beeld, tot het beeld drie keer achter elkaar inzakt |
+| Warm | doorvliegen tot tien minuten na het begin, en dan allebei nog eens |
+
+- **Inzakken** is 8% minder beelden per seconde, of een traagste 5% die een kwart lager ligt dan in de beste stap. Dat is een keuze, geen gemeten grens van wat iemand ziet.
+- **Het extra werk wordt op het toestel zelf geijkt.** Zo werkt het ook in een browser die geen tijden van de videokaart geeft. De milliseconden zijn daardoor een schatting.
+- **De uitslag** is tekst om te kopiëren, en is er na het eerste rondje al. Er wordt niets verstuurd.
+- **Valt de pagina weg,** dan staat in de volgende uitslag waar en na hoeveel seconden. Zo blijkt uit de praktijk of het geheugen past.
+- **Geluid kost ook rekentijd.** In de uitslag staat daarom of het tijdens de meting klonk: aan, uit, of welk deel van de tijd.
+- **Haperde het ook zonder extra werk,** dan staat er "onrustig" bij.
+- **Kosten als je niet meet:** één extra aanroep per beeld die niets doet, en een klein bestand erbij.
+
+### Getoetst
+
+- `node gereedschap/meetproef.mjs`, nieuw: vindt bij nagespeelde toestellen steeds de juiste grens, ook als de eerste stap verstoord is.
+- In een browser op telefoonformaat, op de Mac mini, met de knoppen zelf: drie keer helemaal, met één minuut in plaats van tien voor het warm worden. De laatste keer met de eindversie.
+  Ook stoppen, afbreken en opnieuw openen, en een scherm van 320 x 568.
+- Op een stille computer: 60 beelden per seconde, traagste 5% ook 60, en 8 tot 11 ms ruimte. Draaide Blender van een andere sessie mee, dan was dat 2 tot 8 ms.
+  **Dit zijn getallen van een Mac en ze zeggen niets over een telefoon.**
+
+### Nog open
+
+- Niet geprobeerd in Safari, niet op een echte telefoon, en niet met de volle tien minuten.
