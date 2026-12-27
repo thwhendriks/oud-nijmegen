@@ -2573,7 +2573,7 @@ Een hele meting op telefoonformaat (780 x 1688), op een Mac mini M1 zonder ander
 - Meten op een echte telefoon en in Safari, en daarna de gemeten grenzen in het issue.
 - Het raster en de volledige berekening blind naast elkaar laten beoordelen.
 - De hal bij een lage zon, en perron, tunnel en hal in de spiegelbeelden: die worden alleen als geheel lichter of donkerder.
-- 's Nachts zijn er geen sterren en maar weinig licht buiten: de straatlantaarns verlichten het plein nauwelijks.
+- 's Nachts zijn er geen sterren. (De straatlantaarns verlichten het plein sinds de aanvulling hieronder.)
 - Regen heeft nog geen druppels en maakt de straat niet nat (ronde 3), en er is nog geen bediening voor tijd en soort weer (ronde 4).
 
 ### Hersteld: te licht na een sprong in de tijd (#264, Claude Opus 5.6)
@@ -2588,6 +2588,31 @@ de belichting zolang opnieuw. Bij aanzetten wisselt de kijker pas als het licht 
 | Nu | 2,9 na 0,1 s, 3,1 na 0,4 s | 3,2 |
 
 Ook getoetst: van avond naar nacht, van nacht naar een zomermiddag, en uit en weer aan. Alleen in Chromium op de Mac.
+
+### De lantaarns verlichten het plein (#264, Claude Opus 5.6)
+
+'s Nachts gloeiden de lampen, maar bleef de straat eronder donker. Dat had twee oorzaken:
+
+- **Straat en stoep telden niet mee.** Het lampdeel van het raster kwam alleen uit monsters op muren, daken, perron en hal. Kasseien, trottoir, trottoirband en terrein zijn nu apart berekend (hemel met lampen, en
+  alleen lampen; 512 stralen, samen 6 minuten) en gaan met `licht_raster.py grond` in het lampdeel. Alleen `weer_vast.bin` verandert; de 24 zonnestanden zijn gelijk gebleven.
+- **De nacht was te licht.** De nachthemel gaf 0,74 lux op de grond, ongeveer drie keer volle maan, en de belichting stond tegen haar grens van 9 stops. Nu 0,22 lux, ongeveer volle maan, met een grens van 10,5.
+
+**Hoe sterk waren de lampen?** De sterkte in het model is niet veranderd. Berekend geeft die onder de masten ongeveer 7 tot 12 lux, naar schatting lampen van rond de 150 watt.
+
+- Provinciale Geldersche en Nijmeegsche Courant, 19 december 1932 (http://resolver.kb.nl/resolve?urn=MMRANM02:000029868:mpeg21:a0055): in de **hele stad** worden lampen van 100, 150, 200 en 300 watt bij vervanging 75, 100, 150 en
+  200 watt; in de hoofdverkeerswegen blijft de sterkte. Het bericht gaat niet over het Stationsplein zelf. Voor het plein is dit dus een aanname: **betrouwbaarheid C**.
+- Dezelfde krant, 19 april 1939 (http://resolver.kb.nl/resolve?urn=MMRANM02:000034259:mpeg21:a0067): de raad geeft geld voor betere verlichting van het **Stationsplein**. Een lampsterkte staat er niet bij. Wel een aanwijzing dat het
+  plein in het peiljaar matig verlicht was.
+- De omrekening van modelsterkte naar lux is geschat uit de zon op 19 graden hoogte, en die van lux naar watt met een gewone gloeilamp. Het is geen meting.
+
+Getoetst: dag, schemer en de kijker zonder weer zijn gelijk gebleven (gemiddeld hoogstens 0,5 van 255 verschil). Laat in de schemering is het beeld lichter, door de ruimere belichting. Alleen in Chromium op de Mac.
+
+**Hoort het weer bij het model?** `delen_site.mjs` nam `weer.json` mee zonder te kijken. Nu stopt hij als het raster niet op dit model getoetst is, of bij een andere zon is berekend. `licht_raster.py past` doet die toets:
+liggen alle onderdelen waar het raster licht heeft, en staat er geen raster bij muren die weg zijn? Getoetst op een klein nagemaakt gebouw: een schuurtje erbij, een vleugel weg, een verdieping erop en een andere zon worden
+geweigerd; een muur die 0,1 m verschuift en nieuwe ornamenten mogen. Bij een ornament op een kale muur missen de vlakken die omlaag of opzij wijzen weerkaatst zonlicht; dat meldt hij per onderdeel. Op het echte
+model van 26 december 07:36 uur past het raster, zonder LET OP. Dat is ook het model waar het raster van gemaakt is; de eerste echte proef is het model met de nieuwe ornamenten.
+
+Nog open: er is geen maan die licht en schaduw geeft, dus elke nacht is even licht. De lantaarns branden de hele nacht; in 1932 ging de avondverlichting in de binnenstad om 23 uur uit.
 
 ## 27 december 2026: kijker en model los van elkaar plaatsen, en de hele meting (#266, Claude Opus 5.6)
 
@@ -2623,3 +2648,35 @@ De hele meting in de motor van Safari lukte niet meteen: elke pagina bleef `abou
 aanmelden wil overnemen. Die dienst gaf sinds 10.58 uur geen antwoord meer, kort nadat het geheugen van de Mac op was. Zoek de fout dan dus niet in de kijker.
 
 Een eigen proefprogramma met `WKWebView` kan die vraag overslaan: zet `extensibleSSOEnabled` uit in de `WKPreferences`. Met dezelfde pagina op hetzelfde moment: zonder blijft hij leeg, met gaat hij meteen open.
+
+## 27 december 2026: een proef in de motor van Safari zette de Mac vast (#266, Claude Opus 5.6)
+
+Tussen 10.42 en 15.52 uur ruimde macOS het geheugen van de videokaart niet meer op. Elke bouw in Blender en elke bak liet daardoor alles achter wat hij op de videokaart had staan. Dat ging naar het wisselgeheugen, en
+dat vulde de schijf. Alleen een herstart van de Mac hielp.
+
+**Waar het door kwam.** Ik speelde een bezoeker na in WebKit, terwijl een andere sessie licht bakte op de videokaart. Krijgt WebKit de videokaart dan te lang niet, dan laat het zijn eigen videokaartproces crashen
+(`WebGPU::crashGPUProcess`). Dat was die ochtend al vaker gebeurd en kwam steeds goed, dus probeerde mijn script het gewoon opnieuw. Om 10.42 uur bleef zo'n gecrasht proces in het afsluiten hangen, en ook `kill -9` hielp
+niet. Waarom juist die keer, weet ik niet.
+
+| | Voor de herstart | Erna |
+|---|---|---|
+| Gestopte programma's die nog op de videokaart stonden | 285 | 0 |
+| Toegewezen geheugen van de videokaart | 47,8 GB | 1,0 GB |
+| Wisselgeheugen in gebruik | 23 GB | 0 |
+| Een proefprogramma dat 64 MB op de videokaart zet en netjes stopt | die 64 MB blijft staan | alles wordt opgeruimd |
+
+De volle schijf bij het bakken van die middag kwam waarschijnlijk hierdoor, en de vastgelopen dienst `akd` (zie hierboven) ook. Bewezen is dat niet. Na de herstart antwoordt `akd` weer.
+
+**Zo herken je het.** Er staat dan een `(com.apple.WebKit)` in deze lijst, van een proces dat al minuten in het afsluiten hangt:
+
+```bash
+ps -axo stat,etime,command | awk '$1 ~ /E/'
+```
+
+**Zo voorkom je het:**
+
+- Test niet in WebKit zolang iemand anders de videokaart gebruikt.
+- Crasht WebKit, probeer het dan niet nog eens, maar kijk eerst of er iets hangt.
+- Hangt er iets, bouw en bak dan niet verder. Dat maakt het erger.
+
+Mijn proefprogramma dwingt de eerste twee nu af: het begint niet als er zwaar werk op de videokaart draait, en na een crash weigert het tot iemand heeft gekeken.

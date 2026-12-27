@@ -45,11 +45,16 @@ export function geluidBij(DELEN, { gebouwd } = JSON.parse(readFileSync(join(DELE
   return merk.digest('hex').slice(0, 10);
 }
 
-/** Het weerkaatste licht op andere zonnestanden (licht_raster.py). Het raster is grof, dus een kleine verbouwing mag; na een grote moet het opnieuw. */
-function weerBij(DELEN, data, lib) {
+/** Het weerkaatste licht op andere zonnestanden (licht_raster.py). Het raster is grof, dus een kleine verbouwing mag. Of het nog past toetst
+ *  `licht_raster.py past`, en die zet het model in weer.json. Staat dit model daar niet bij, dan stopt het hier. */
+export function weerBij(DELEN, data, lib, { gebouwd, zon }) {
   const f = join(DELEN, 'weer.json');
   if (!lib || !existsSync(f)) { console.log(`LET OP: geen levend weer bij dit model (${lib ? 'licht_raster.py pak' : 'npm ci in gereedschap/'}); de schakelaar blijft weg`); return undefined; }
   const w = JSON.parse(readFileSync(f, 'utf8')), merk = createHash('sha1').update(readFileSync(f));
+  const hulp = `Draai licht_raster.py past, of haal weer.json uit ${DELEN} voor een site zonder levend weer`;
+  if (!gebouwd || !w.past_op?.includes(gebouwd)) throw new Error(`weer.json is niet getoetst op dit model (${gebouwd || 'onbekend'}), wel op: ${w.past_op?.join(', ') || 'geen enkel'}. ${hulp}`);
+  const maten = (z) => [...z.richting, ...z.kleur, z.sterkte], a = w.zon && maten(w.zon), b = maten(zon);
+  if (!a || a.some((x, i) => Math.abs(x - b[i]) > 1e-3 * (1 + Math.abs(b[i])))) throw new Error(`weer.json is gemaakt bij een andere zon dan die van dit model. ${hulp}`);
   for (const n of ['weer_vast.bin', ...w.standen.map((s) => s.bestand)]) { const d = readFileSync(join(DELEN, n)); merk.update(d); writeFileSync(join(data, n), d); }
   return { ...w, merk: merk.digest('hex').slice(0, 10) };
 }
@@ -90,7 +95,7 @@ function knip(DELEN, data, lib) {
   // het geluid (geluid/galm.mjs) is er los bij te maken en heeft zijn eigen versie: wie het model al heeft, haalt dan alleen het geluid op
   inhoud.geluid = geluidBij(DELEN, inhoud);
   if (!inhoud.geluid) console.log('LET OP: er is geen geluid bij dit model (geluid/galm.mjs)');
-  inhoud.weer = weerBij(DELEN, data, lib);          // ook los bij te maken, met een eigen versie
+  inhoud.weer = weerBij(DELEN, data, lib, inhoud);          // ook los bij te maken, met een eigen versie
   schrijf('inhoud.json', JSON.stringify(inhoud));
 }
 
