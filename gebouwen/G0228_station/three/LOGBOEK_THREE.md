@@ -2623,3 +2623,35 @@ De hele meting in de motor van Safari lukte niet meteen: elke pagina bleef `abou
 aanmelden wil overnemen. Die dienst gaf sinds 10.58 uur geen antwoord meer, kort nadat het geheugen van de Mac op was. Zoek de fout dan dus niet in de kijker.
 
 Een eigen proefprogramma met `WKWebView` kan die vraag overslaan: zet `extensibleSSOEnabled` uit in de `WKPreferences`. Met dezelfde pagina op hetzelfde moment: zonder blijft hij leeg, met gaat hij meteen open.
+
+## 27 december 2026: een proef in de motor van Safari zette de Mac vast (#266, Claude Opus 5.6)
+
+Tussen 10.42 en 15.52 uur ruimde macOS het geheugen van de videokaart niet meer op. Elke bouw in Blender en elke bak liet daardoor alles achter wat hij op de videokaart had staan. Dat ging naar het wisselgeheugen, en
+dat vulde de schijf. Alleen een herstart van de Mac hielp.
+
+**Waar het door kwam.** Ik speelde een bezoeker na in WebKit, terwijl een andere sessie licht bakte op de videokaart. Krijgt WebKit de videokaart dan te lang niet, dan laat het zijn eigen videokaartproces crashen
+(`WebGPU::crashGPUProcess`). Dat was die ochtend al vaker gebeurd en kwam steeds goed, dus probeerde mijn script het gewoon opnieuw. Om 10.42 uur bleef zo'n gecrasht proces in het afsluiten hangen, en ook `kill -9` hielp
+niet. Waarom juist die keer, weet ik niet.
+
+| | Voor de herstart | Erna |
+|---|---|---|
+| Gestopte programma's die nog op de videokaart stonden | 285 | 0 |
+| Toegewezen geheugen van de videokaart | 47,8 GB | 1,0 GB |
+| Wisselgeheugen in gebruik | 23 GB | 0 |
+| Een proefprogramma dat 64 MB op de videokaart zet en netjes stopt | die 64 MB blijft staan | alles wordt opgeruimd |
+
+De volle schijf bij het bakken van die middag kwam waarschijnlijk hierdoor, en de vastgelopen dienst `akd` (zie hierboven) ook. Bewezen is dat niet. Na de herstart antwoordt `akd` weer.
+
+**Zo herken je het.** Er staat dan een `(com.apple.WebKit)` in deze lijst, van een proces dat al minuten in het afsluiten hangt:
+
+```bash
+ps -axo stat,etime,command | awk '$1 ~ /E/'
+```
+
+**Zo voorkom je het:**
+
+- Test niet in WebKit zolang iemand anders de videokaart gebruikt.
+- Crasht WebKit, probeer het dan niet nog eens, maar kijk eerst of er iets hangt.
+- Hangt er iets, bouw en bak dan niet verder. Dat maakt het erger.
+
+Mijn proefprogramma dwingt de eerste twee nu af: het begint niet als er zwaar werk op de videokaart draait, en na een crash weigert het tot iemand heeft gekeken.
