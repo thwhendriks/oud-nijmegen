@@ -2736,3 +2736,42 @@ Getoetst met het nieuwe `toets_klank.mjs wind`, zonder browser:
 Met opzet ingebouwde fouten, een andere vlaag en een volume dat de wind niet volgt, vindt de toets allebei. `toets_klank.mjs` galm, lopen, grens, geluiden en wat, en `toets_knop.mjs`, slagen ook.
 
 **Niet nagekeken:** hoe het klinkt in een browser met het levende weer erbij. Dat kan pas als de tak van #264 in `main` zit en de videokaart vrij is. Regen heeft nog geen geluid; dat is de volgende stap.
+
+## 27 december 2026: onze lucht naast die van three.js r188, en wolken met fijne randen (#264, Claude Opus 5.6)
+
+Tim vroeg wat de nieuwe lucht van three.js r188 (`SkyMesh`) kan, en hoe die zich verhoudt tot de onze. Beide zijn getekend met dezelfde zon, kijkrichting en kleurkromme.
+
+| | Onze lucht | three.js r188 |
+|---|---|---|
+| Kleur naast Blender, zes zonnestanden van 59° tot −4° | 0,13 tot 0,87 stop ernaast | 0,36 tot 1,96 stop, met de beste vaste instelling |
+| Helderheid over de dag | hoogstens 0,3 stop ernaast | 1,8 stop te licht tot 2,5 stop te donker |
+| Wolken | met volume, 44 stappen door de laag | een vlakke laag, 4 stappen |
+| Na zonsondergang | loopt door tot in de nacht | valt uit vanaf 2,3° onder de horizon |
+| Licht op het station en in de spiegelbeelden | ja | nee, het is alleen een beeld |
+| Van dichtbij | was onscherp | scherp |
+| Geheugen (computer) | 15,6 MB | een ruistextuur van 512 x 512 |
+| Rekentijd per beeld, 780 x 1688 | 0,5 tot 0,7 ms, met fijne randen 0,6 ms | 0,7 tot 1,0 ms |
+| Rekentijd per beeld, 1920 x 1080 | 0,8 tot 0,9 ms, met fijne randen 1,0 ms | 1,1 tot 1,5 ms |
+| Rekentijd per beeld, 3840 x 2160 | 2,3 tot 3,0 ms, met fijne randen 2,8 tot 2,9 ms | 4,9 tot 5,7 ms |
+
+De rekentijd is gemeten op een Mac mini M1, om en om, met 10 of 24 beelden achter elkaar in één meting. Bij ons is het tekenen en het bijwerken van de koepel samen, met een zon die stilstaat. Het is alleen de lucht, zonder
+gebouw. Op een telefoon is dit niet gemeten. Het bijwerken van het licht op het station zit er niet in: dat doet three.js niet.
+
+Blender is hier ook een model, van dezelfde familie als het onze. De kleurmeting zegt dus vooral hoe goed beide dat model volgen.
+
+**Onze lucht blijft.** De scherpte van three.js is wel overgenomen:
+
+- **Fijne randen.** Een punt van de koepel is op een computerscherm vier beeldpunten breed. `RAFEL` in `lucht.js` rafelt de randen van de lage wolken nu per beeldpunt uit, met de ruis waar ze al uit gemaakt waren. Er komt
+  dus geen textuur bij. Het vierde kanaal van de koepel, dat leeg was, houdt bij waar de lage wolken zitten.
+- **De rest blijft gelijk.** Over het hele beeld verandert de kleur hoogstens 0,002 stop, in vakjes van 32 punten gemiddeld hoogstens 0,012. Het licht op het station en de spiegelbeelden gebruiken de koepel zonder rafels.
+- **Het kost ongeveer 0,1 ms** per beeld op telefoonformaat en 0,1 tot 0,2 ms op 1920 x 1080. De ruis wordt overgeslagen waar hij niet meetelt; zonder dat was het 0,2 en 0,45 ms.
+- **In de verte dooft de ruis uit** voordat hij fijner wordt dan een beeldpunt. Zonder dat gaf de lucht laag boven de horizon een korrelig patroon.
+
+### Wat er verder uit r188 is onderzocht
+
+- **Scherpere beeldopbouw: niet overgenomen.** De weging van three.js (Lanczos) won in een simulatie 25% op het stilstaande beeld. In de echte kijker niet, gemeten tegen een beeld met vier keer zoveel punten: in beweging ligt
+  het 1,0 tot 1,5 dB verder weg, op het plein, in de hal en op het perron. Stilstaand is het gelijk of iets slechter, en scherper dan het hoort te zijn.
+- **Naden in het licht: niets aan gedaan.** Van 9,1 km naad waar het oppervlak doorloopt, verspringt de helft minder dan 0,09 stop. De ergste vijf procent, vanaf 2,5 stop, zit vooral op het dak, het terrein, het groen en
+  de rand van het model. Van de vier ergste plekken liggen er twee op het perron, waar op een paar meter afstand niets te zien is. De andere twee zijn een ruimte waar je niet kunt komen en de rand van het model.
+- **Weerkaatst licht live berekenen: nu niet.** Nagerekend met blokjes van 25 cm, zoals three.js dat nu kan. Op de muren van de hal zit het bij vier van de vijf zonnestanden verder van de volle berekening dan het raster dat
+  we hebben. De glans van een lage zon op de bestrating ontbreekt erin, en dunne raamverdeling slibt dicht. Het wordt interessant als er iets in het gebouw beweegt, zoals deuren die open kunnen.
