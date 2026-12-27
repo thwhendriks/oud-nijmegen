@@ -176,7 +176,7 @@ const geluid = new Geluid({ haal, onthoud, knop: $('geluid'), zuinig: !!navigato
 S.blur = klem(Math.round(Number(zoek.get('blur') ?? onthoud.lees('volledig-blur') ?? (minder.matches ? 0 : 3))) || 0, 0, 10);
 
 // ---------------------------------------------------------------- het weer (zie zetWeer in kijker.js)
-let weerNu = 0; S.wind = -1;
+let weerNu = 0;
 let licht, weer = null;                      // weer: het levende weer (weerlaag.js), als dat aanstaat
 function zetWeer(w) {
   if (weer && S.weer !== w) weer.zet({ dek: w, meteen: false });
@@ -322,7 +322,7 @@ function zetLevend(aan) {
   return (levendBezig = (levendBezig || Promise.resolve()).then(async () => {
     $('levend').checked = aan;
     if (aan === !!weer) return;
-    if (!aan) { weer.weg(); weer = null; S.stil = 0; S.wind = -1; geluid.wind(3 + 3 * S.weer); geluid.regen?.(0, 0, 0); return; }
+    if (!aan) { weer.weg(); weer = null; S.stil = 0; geluid.wind(3 + 3 * S.weer); geluid.regen(0, 0, 0); return; }
     $('levend').disabled = true;
     let w = null;
     try {
@@ -413,12 +413,9 @@ function lus(nu) {
   if (!stil) regel(nu);
   const dtWeer = Math.min(0.25, (nu - weerNu) / 1000); weerNu = nu;
   const zonlicht = weer ? weer.stap(dtWeer, vloer.isBinnen(loper.pos), loper.oog) : licht; if (weer?.meteen) S.direct = 6;        // na een sprong begint de belichting opnieuw, in plaats van te volgen
-  // Klinkt er iets, dan krijgt het geluid elk beeld de wind met de klok van de planten, zodat een boom ruist als hij buigt. Bij minder beweging staat die klok
-  // stil: dan waait het geluid op zijn eigen klok door. Zonder geluid is een nieuwe windkracht genoeg.
-  if (weer && (geluid.klinkt || Math.abs(weer.nu.wind - S.wind) > 0.1)) {
-    S.wind = weer.nu.wind; geluid.wind(S.wind, weer.leeft ? weer.tel : undefined);
-    geluid.regen?.(weer.nu.regen, weer.nat.stenen, weer.nat.plassen);
-  }
+  // Het geluid krijgt de wind met de klok van de planten, zodat een boom ruist als hij buigt. Bij minder beweging staan de planten stil: dan geen klok mee,
+  // en waait het geluid op zijn eigen klok. Elk beeld mag: het geluid laat zelf weg wat niet verandert.
+  if (weer) { geluid.wind(weer.nu.wind, weer.leeft ? weer.tel : undefined); geluid.regen(weer.nu.regen, weer.nat.stenen, weer.nat.plassen); }
   const kaart = zonlicht.zonDeel > 0 ? kiesSchaduw(nu, zonlicht.zon) : -1;
   if (kaart >= 0) onrustig(6);
   const druk = S.onrust > 0;

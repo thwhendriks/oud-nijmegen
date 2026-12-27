@@ -286,6 +286,9 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
   met de reden erbij in `three/geluid.toml` van het station.
 - Hoe je stappen klinken op tegel, steen en hout volgt een meting met leren zolen. Op metaal, grind en gras is het geschat, en ook
   hoe hard je kleren ritselen.
+- Regen hoor je alleen in het levende weer (beperking 47). Een meting van regen op straat is niet gevonden, dus hoe luid hij op het
+  plein is, is geschat. Regen op een dun dak volgt een meting aan golfplaat. Op het perron vloeit het getrommel door de galm samen tot
+  ruisen.
 - Het verschil tussen zacht en hard is kleiner dan in het echt. Een telefoon kan die verschillen niet laten horen.
 - Klinkt een geluid ergens anders op het terrein, buiten je zicht, dan is de galm ervan gemiddeld 2,5 dB te zacht. Buiten, vlak bij een
   muur, ontbreekt de tweede weerkaatsing.
@@ -300,7 +303,7 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 - Het staat uit tot je het aanzet ("meer", Levend weer), en nog niet online.
 - Het weer is bedacht, niet het echte weer van een dag in 1937. Alleen de stand van de zon en de maan volgt uit datum en plaats.
 - In de hal klopt het weerkaatste licht bij een lage zon maar ongeveer: vlekken zonlicht verschuiven er niet precies mee. Buiten klopt het beter.
-- Regen: hoe snel de straat nat wordt en droogt is een keuze op het oog. Plassen liggen op vaste plekken en spiegelen alleen de lucht en de gebouwen in grote lijnen. De lantaarns spiegelen ook door een gebouw heen dat ertussen staat. Vensters en klokken spiegelen niet in de straat. Er is geen geluid van regen, en geen sneeuw of onweer.
+- Regen: hoe snel de straat nat wordt en droogt is een keuze op het oog. Plassen liggen op vaste plekken en spiegelen alleen de lucht en de gebouwen in grote lijnen. De lantaarns spiegelen ook door een gebouw heen dat ertussen staat. Vensters en klokken spiegelen niet in de straat. Er is geen sneeuw of onweer.
 - Voorbij de rand van het model ligt een kale vlakte.
 - Hoe sterk de lantaarns op het Stationsplein waren is een aanname, naar een krantenbericht uit 1932 over de hele stad. Ze branden de hele nacht, en elke nacht is even licht: er is geen maan die schijnt.
 - De snelheid is alleen op een Mac gemeten, niet op een telefoon.

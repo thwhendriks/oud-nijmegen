@@ -125,6 +125,12 @@ for (const daarna of ['running', 'suspended']) {
 { await begin(); stuk.motor = true; await loop(200); stuk.motor = false; await loop(2000); klopt('de motor stopt ermee', false); await tik(); await loop(4000); klopt('de volgende tik maakt een nieuwe', true); }
 { await begin(); stuk.klok = true; const c = geluid.ctx; await loop(4000); const wacht = knop.dataset.stand === 'wacht'; await tik(); stuk.klok = false; await loop(4000); klopt('het geluid loopt vast zonder dat de browser het zegt, dan een tik', true, wacht && geluid.ctx !== c, 'de knop bleef op aan, of er kwam geen nieuwe motor'); }
 { await begin(); geluid.stop(); await loop(500); klopt('de kijker stopt met een fout', false, knop.hidden && contexten.every((c) => c.state === 'closed'), 'er loopt nog iets'); }
+{ // regen: de pagina geeft hem elk beeld door, ook als er nog geen geluid is
+  const regent = () => { const k = geluid.ctx.knoop.k, nrs = [...geluid.regie.bronnen.values()].filter((b) => b.klank.startsWith('regen')).map((b) => b.nr); return k.bui.mm > 3.5 && k.bui.sterk[0] > 0 && nrs.length === 6 && nrs.every((n) => k.bronnen.get(n)?.sterkte) && !!k.spetters.plek?.length; };
+  await bezoeker(); geluid.regen(4, 1, 1); await loop(500); await tik(); await loop(6000); klopt('het regent al voor de eerste tik', true, regent(), 'geen regen, of hij staat nog niet in galm.bin (galm.mjs geluiden)');
+  await druk(); await loop(1000); await druk(); await loop(3500); klopt('in de regen uit en weer aan', true, regent(), 'geen regen, of hij staat nog niet in galm.bin (galm.mjs geluiden)');
+  stuk.motor = true; await loop(200); stuk.motor = false; await tik(); await loop(6000); klopt('in de regen een nieuwe motor', true, regent(), 'geen regen, of hij staat nog niet in galm.bin (galm.mjs geluiden)');
+  await druk(); await loop(1000); geluid.regen(0, 1, 1); await druk(); await loop(8000); klopt('het werd droog terwijl het geluid uit stond', true, geluid.ctx.knoop.k.bui.mm < 0.01, 'het regent nog'); }
 { globalThis.AudioContext = undefined; await bezoeker(); await tik(); await loop(1000); klopt('een browser zonder Web Audio', false, knop.hidden && !geluid.kan, 'de knop staat in beeld'); }
 console.log(fout ? `\n${fout} te ver` : '\nalles binnen de grenzen');
 process.exitCode = fout ? 1 : 0;
