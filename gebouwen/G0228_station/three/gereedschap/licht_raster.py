@@ -5,7 +5,7 @@ standen samen het grove raster dat de kijker mengt naar de zon van nu (web/volle
 
   python licht_raster.py monster <map met vorm.json en licht_*.bin> <uit.npz>          een stand; de grote bestanden zijn daarna niet meer nodig
   python licht_raster.py pak <map met *.npz> <map met vorm.json en vorm.bin> <uit>     alle standen samen naar <uit>/weerlicht.bin
-  python licht_raster.py lampen <map met vorm.json en licht_*.bin> <uit.npz>           hetzelfde model zonder lampen: wat er wegvalt is lamplicht
+  python licht_raster.py lampen <map met vorm.json en licht_*.bin> <uit.npz>           hetzelfde model met een zwarte hemel: alleen lamplicht
   python licht_raster.py toets <map met *.npz> <map met vorm.*> <naam> ...                             elke genoemde stand uit de andere standen, tegen de berekening
 """
 import json, sys, zlib
@@ -225,10 +225,10 @@ def pak(map_, vorm_, uit):
         for k in namen:
             code[k].append(raster(z, p, n, M.zon(k)[wie])[z['waar']])
         if M.lampen.exists():
-            heel, zonder = M.hemel[wie] @ LUM, np.load(M.lampen)['hemel'].astype(np.float32)[wie] @ LUM
-            r = raster(z, p, n, np.stack([heel, zonder], 1))
-            lamp.append(np.clip(1 - r[:, 1] / np.maximum(r[:, 0], 1e-6), 0, 1)[z['waar']])
-            deel[zone] = round(float(np.clip(1 - zonder.sum() / heel.sum(), 0, 1)), 4)
+            heel, lampen = M.hemel[wie] @ LUM, np.load(M.lampen)['hemel'].astype(np.float32)[wie] @ LUM
+            r = raster(z, p, n, np.stack([heel, lampen], 1))
+            lamp.append(np.clip(r[:, 1] / np.maximum(r[:, 0], 1e-6), 0, 1)[z['waar']])
+            deel[zone] = round(float(np.clip(lampen.sum() / heel.sum(), 0, 1)), 4)
         else:
             lamp.append(np.zeros(len(z['waar'])))
         info.append(dict(naam=zone, cel=z['cel'], laag=np.round(z['laag'], 4).tolist(), maat=z['maat'].tolist(), van=van, tot=van + len(z['waar']), blokken=z['blokken'].tolist()))
