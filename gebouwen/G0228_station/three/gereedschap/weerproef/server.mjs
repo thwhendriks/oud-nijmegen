@@ -12,12 +12,19 @@ const zonBak = (() => { const { zon: z } = JSON.parse(readFileSync(join(SITE, 'd
 // Kandidaat B: het grove raster (vergelijk.py --raster), als map in de omgevingsvariabele RASTER.
 const R = process.env.RASTER && JSON.parse(readFileSync(join(process.env.RASTER, 'raster.json'))), v3 = (a) => `vec3f(${a.map((x) => (+x).toFixed(5)).join(', ')})`;
 const straal = (() => { const { zon: z } = JSON.parse(readFileSync(join(SITE, 'data/inhoud.json'))); return z.kleur.map((k) => k * z.sterkte); })();
+// Alleen blokken waar het model komt staan op de videokaart: BR blokken naast elkaar, elk met een rand van een vak zodat de videokaart zelf kan mengen.
+// Kleur en helderheid (alfa, bij de zon van de bak) staan in acht bits op een logaritmische schaal. tBlok zegt per blok waar het staat.
+const BR = 32, rand = R && R.blok.map((x) => x + 1), atlas = R && [BR * rand[0], rand[1] * 6, Math.ceil(R.blokken.length / BR) * rand[2]], grof = R && R.maat.map((x, k) => Math.ceil(x / R.blok[k]));
 const RASTER = R && /* wgsl */`
 @group(0) @binding(12) var tRaster: texture_3d<f32>;
+@group(0) @binding(13) var tBlok: texture_3d<f32>;
 fn rasterLicht(plek: vec3f, n: vec3f, oud: vec3f) -> vec3f {
-  let maat = ${v3(R.maat)}; let q = clamp((plek - ${v3(R.laag)}) / ${R.cel.toFixed(2)}, vec3f(0.5), maat - 0.5); let w = n * n;
+  let q = clamp((plek - ${v3(R.laag)}) / ${R.cel.toFixed(2)} - 0.5, vec3f(0.0), ${v3(R.maat.map((x) => x - 1.001))}); let blok = vec3i(q / ${v3(R.blok)});
+  let h = textureLoad(tBlok, blok, 0).xy; let nr = i32(h.x * 255.0 + 0.5) + 256 * i32(h.y * 255.0 + 0.5);
+  if (nr == 65535) { return oud * b.zonVlak.rgb / vec3f(ZONBAK); }
+  let o = q - vec3f(blok) * ${v3(R.blok)} + 0.5 + vec3f(f32(nr % ${BR}) * ${rand[0]}.0, 0.0, f32(nr / ${BR}) * ${rand[2]}.0); let w = n * n;
   var s = vec4f(0.0);
-  for (var k = 0; k < 3; k++) { let blok = f32(k * 2) + select(0.0, 1.0, n[k] < 0.0); s += w[k] * textureSampleLevel(tRaster, klem, vec3f(q.x, q.y + blok * maat.y, q.z) / (maat * vec3f(1.0, 6.0, 1.0)), 0.0); }
+  for (var k = 0; k < 3; k++) { let r = f32(k * 2) + select(0.0, 1.0, n[k] < 0.0); s += w[k] * exp2(textureSampleLevel(tRaster, klem, vec3f(o.x, o.y + r * ${rand[1]}.0, o.z) / ${v3(atlas)}, 0.0) * ${R.stops}.0 + ${R.onder}.0); }
   let tekening = clamp((dot(oud, vec3f(0.2126, 0.7152, 0.0722)) + 1e-3) / (s.w + 1e-3), 0.25, 4.0);
   return s.rgb * tekening * b.zonKleur.rgb / ${v3(straal)};
 }
@@ -31,8 +38,8 @@ const PLEISTERS = {
     ['b.rest.x, plas);', 'b.rest.x, plas) * (b.hemelDeel.rgb / b.rest.x);'],
   ],
   ...(R ? { 'motor.js': [
-    ["tex(11, 'cube')] });", "tex(11, 'cube'), tex(12, '3d')] }); this.raster = device.createTexture({ size: [" + [R.maat[0], R.maat[1] * 6, R.maat[2]] + "], dimension: '3d', format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING });"],
-    ["resource: this.scherp.createView({ dimension: 'cube' }) }] });", "resource: this.scherp.createView({ dimension: 'cube' }) }, { binding: 12, resource: this.raster.createView() }] });"],
+    ["tex(11, 'cube')] });", "tex(11, 'cube'), tex(12, '3d'), tex(13, '3d')] }); this.raster = device.createTexture({ size: [" + atlas + "], dimension: '3d', format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }); this.rasterBlok = device.createTexture({ size: [" + grof + "], dimension: '3d', format: 'rg8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });"],
+    ["resource: this.scherp.createView({ dimension: 'cube' }) }] });", "resource: this.scherp.createView({ dimension: 'cube' }) }, { binding: 12, resource: this.raster.createView() }, { binding: 13, resource: this.rasterBlok.createView() }] });"],
     ['D.set([L.glans, perRad, z.witter, 0], 156);', 'D.set([L.glans, perRad, z.witter, z.raster || 0], 156);'],
   ] } : {}),
   'index.html': [['</body>', '<script type="module" src="proef.js"></script></body>']],
@@ -44,7 +51,7 @@ createServer((q, r) => {
   const kop = { 'content-type': SOORT[extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' };
   if (PLEISTERS[pad]) {
     let t = readFileSync(f, 'utf8');
-    for (const [van, naar] of PLEISTERS[pad]) { if (t.split(van).length !== 2) console.error(`pleister past niet in ${pad}: ${van}`); t = t.replace(van, () => naar.replace('ZONBAK', zonBak)); }
+    for (const [van, naar] of PLEISTERS[pad]) { if (t.split(van).length !== 2) console.error(`pleister past niet in ${pad}: ${van}`); t = t.replace(van, () => naar.replaceAll('ZONBAK', zonBak)); }
     r.writeHead(200, kop); return r.end(t);
   }
   r.writeHead(200, { ...kop, 'content-length': statSync(f).size }); createReadStream(f).pipe(r);

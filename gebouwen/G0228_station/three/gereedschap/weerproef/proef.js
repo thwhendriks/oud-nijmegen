@@ -13,23 +13,36 @@ const sterkte = (bak.sterkte * lum(bak.kleur)) / lum(W.doorDampkring(basis, bakS
 const lucht = await Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, sterkte, breed: +zoek.get('koepel') || (window.__station.KEUZE.naam === 'telefoon' ? 1280 : 2048) });
 const oud = { teken: motor.teken.bind(motor), richt: motor.richtSchaduw.bind(motor), p: motor.luchtP, g0: motor.luchtG0, g1: motor.luchtG1, donker: model.donker.slice(), witter: LICHT.witter };
 
-// Kandidaat B: mengt het raster naar de zon van nu. In alfa staat hoe licht het raster zegt dat het bij de zon van de bak was.
+// Kandidaat B: mengt het raster naar de zon van nu, op de processor, en alleen de gevulde vakken. In alfa staat hoe licht het bij de zon van de bak was.
 const raster = motor.raster && await (async () => {
-  const m = await (await fetch('raster.json')).json(), d = await (await fetch('raster.bin')).arrayBuffer(), B = GPUBufferUsage;
-  const code = `struct M { a: u32, b: u32, t: f32, nu: u32 }; @group(0) @binding(0) var<uniform> m: M; @group(0) @binding(1) var<storage, read> s: array<vec2u>; @group(0) @binding(2) var uit: texture_storage_3d<rgba16float, write>;
-  fn van(k: u32, i: u32) -> vec3f { let x = s[k * ${m.maat[0] * m.maat[1] * 6 * m.maat[2]}u + i]; return vec3f(unpack2x16float(x.x), unpack2x16float(x.y).x); }
-  @compute @workgroup_size(8, 8, 4) fn cs(@builtin(global_invocation_id) g: vec3u) { let n = textureDimensions(uit); if (any(g >= n)) { return; } let i = g.x + n.x * (g.y + n.y * g.z);
-    textureStore(uit, g, vec4f(mix(van(m.a, i), van(m.b, i), m.t), dot(van(m.nu, i), vec3f(0.2126, 0.7152, 0.0722)))); }`;
-  const p = await device.createComputePipelineAsync({ layout: 'auto', compute: { module: device.createShaderModule({ code }), entryPoint: 'cs' } });
-  const s = device.createBuffer({ size: d.byteLength, usage: B.STORAGE | B.COPY_DST }), u = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }); device.queue.writeBuffer(s, 0, d);
-  const g = device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: u } }, { binding: 1, resource: { buffer: s } }, { binding: 2, resource: motor.raster.createView() }] });
-  let laatst = null;
-  return { bytes: d.byteLength + m.maat[0] * m.maat[1] * 6 * m.maat[2] * 8, reken(zon) {
+  const m = await (await fetch('raster.json')).json(), d = await (await fetch('raster.bin')).arrayBuffer(), n = m.vakken, waar = new Uint32Array(d, 0, n);
+  const std = m.standen.map((_, i) => new Uint8Array(d, n * 4 + i * n * 3, n * 3)), [X, Y, Z] = m.maat, rand = m.blok.map((x) => x + 1), { width: AB, height: AH, depthOrArrayLayers: AD } = motor.raster;
+  // welk vak hoort bij elk punt van het beeld; een leeg vak in een blok krijgt een gevulde buur in dezelfde richting
+  const vak = new Int32Array(X * Y * Z * 6).fill(-1); waar.forEach((w, i) => { vak[w] = i; });
+  const zoek = (x, y, z, r) => { let beste = -1, dicht = 9; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) { const a = x + i, b = y + j, c = z + k, e = i * i + j * j + k * k; if (e < dicht && a >= 0 && b >= 0 && c >= 0 && a < X && b < Y && c < Z) { const w = vak[((a * Y + b) * Z + c) * 6 + r]; if (w >= 0) { beste = w; dicht = e; } } } return beste; };
+  const punt = [], bron = [], grof = m.maat.map((x, k) => Math.ceil(x / m.blok[k])), tabel = new Uint8Array(grof[0] * grof[1] * grof[2] * 2).fill(255), BR = AB / rand[0];
+  m.blokken.forEach(([bx, by, bz], nr) => {
+    const t = (bx + grof[0] * (by + grof[1] * bz)) * 2; tabel[t] = nr & 255; tabel[t + 1] = nr >> 8;
+    for (let r = 0; r < 6; r++) for (let z = 0; z < rand[2]; z++) for (let y = 0; y < rand[1]; y++) for (let x = 0; x < rand[0]; x++) {
+      const w = zoek(bx * m.blok[0] + x, by * m.blok[1] + y, bz * m.blok[2] + z, r); if (w < 0) continue;
+      punt.push((nr % BR) * rand[0] + x + AB * (r * rand[1] + y + AH * (Math.floor(nr / BR) * rand[2] + z))); bron.push(w);
+    }
+  });
+  device.queue.writeTexture({ texture: motor.rasterBlok }, tabel, { bytesPerRow: grof[0] * 2, rowsPerImage: grof[1] }, grof);
+  const P = Uint32Array.from(punt), Q = Uint32Array.from(bron), beeld = new Uint8Array(AB * AH * AD * 4);
+  const los = Float32Array.from({ length: 256 }, (_, i) => 2 ** ((i / 255) * m.stops + m.onder)), log = (x) => Math.max(0, Math.min(255, Math.round(((Math.log2(x) - m.onder) / m.stops) * 255))), nu = std[m.nu], kleur = new Uint8Array(n * 3), wit = new Uint8Array(n);
+  for (let i = 0; i < n; i++) wit[i] = log(0.2126 * los[nu[i * 3]] + 0.7152 * los[nu[i * 3 + 1]] + 0.0722 * los[nu[i * 3 + 2]]);
+  // mengen van twee bytes op de log-schaal, zoals gewone getallen: de uitkomst hangt alleen van hun verschil af
+  let laatst = null; const tijd = [];
+  return { tijd, bytes: AB * AH * AD * 4 + grof[0] * grof[1] * grof[2] * 2, werk: d.byteLength + P.byteLength * 2 + beeld.byteLength, reken(zon) {
     if (laatst && zon.reduce((x, y, k) => x + y * laatst[k], 0) > Math.cos((0.25 * Math.PI) / 180)) return;
-    laatst = zon;
-    const rij = m.standen.map((x, i) => [Math.acos(Math.min(1, x.richting.reduce((q, y, k) => q + y * zon[k], 0))), i]).sort((x, y) => x[0] - y[0]), [a, b] = rij, w = new ArrayBuffer(16);
-    new Uint32Array(w).set([a[1], b[1], 0, m.nu]); new Float32Array(w)[2] = a[0] / (a[0] + b[0]); device.queue.writeBuffer(u, 0, w);
-    const enc = device.createCommandEncoder(), c = enc.beginComputePass(); c.setPipeline(p); c.setBindGroup(0, g); c.dispatchWorkgroups(Math.ceil(m.maat[0] / 8), Math.ceil((m.maat[1] * 6) / 8), Math.ceil(m.maat[2] / 4)); c.end(); device.queue.submit([enc.finish()]);
+    laatst = zon; const t0 = performance.now();
+    const rij = m.standen.map((x, i) => [Math.acos(Math.min(1, x.richting.reduce((q, y, k) => q + y * zon[k], 0))), i]).sort((x, y) => x[0] - y[0]), [a, b] = rij, t = a[0] / (a[0] + b[0]), A = std[a[1]], B = std[b[1]];
+    const erbij = Float32Array.from({ length: 511 }, (_, v) => (Math.log2(1 - t + t * 2 ** (((v - 255) / 255) * m.stops)) / m.stops) * 255 + 0.5);
+    for (let i = 0; i < n * 3; i++) kleur[i] = Math.max(0, A[i] + erbij[B[i] - A[i] + 255]);
+    for (let i = 0; i < P.length; i++) { const p = P[i] * 4, q = Q[i] * 3; beeld[p] = kleur[q]; beeld[p + 1] = kleur[q + 1]; beeld[p + 2] = kleur[q + 2]; beeld[p + 3] = wit[Q[i]]; }
+    device.queue.writeTexture({ texture: motor.raster }, beeld, { bytesPerRow: AB * 4, rowsPerImage: AH }, [AB, AH, AD]);
+    tijd.push(performance.now() - t0);
   } };
 })();
 // eigen klok op de videokaart, los van die van de motor
@@ -49,7 +62,7 @@ const weer = {
   weerAan() { weer.aan = true; model.donker.fill(0); for (const c of motor.kaskades) c.nr = -1; onrustig(60); },
 };
 weer.nu = { ...weer.doel };
-window.__weer = weer;
+window.__weer = weer; weer.info = () => ({ lucht: lucht.bytes, raster: raster?.bytes, werkgeheugen: raster?.werk, keren: raster?.tijd.length, ms: raster?.tijd.map((x) => +x.toFixed(2)).slice(0, 12) });
 
 let vorig = performance.now(), schaduwNr = 0, schaduwBeeld = -99, laatst = 0, L = null;
 function stap() {
