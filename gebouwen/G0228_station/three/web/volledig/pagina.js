@@ -363,7 +363,7 @@ function lus(nu) {
   if (stil !== S.wasStil) { motor.lijstNieuw = true; S.wasStil = stil; }
   const aan = S.stapelen;
   motor.teken({
-    oog: loper.pos, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.fov, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
+    oog: loper.oog, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.zicht, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
     belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter, meteen: S.direct > 0, licht, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
     hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, scherpte: stil ? 0.25 : 0.45,
     sluiter: beweegt && !S.direct ? S.blur / 480 / Math.max(dt, 1 / 240) : 0,        // in beelden: zo waait het bij 30 beelden per seconde even ver uit als bij 120
@@ -428,9 +428,10 @@ function bediening() {
   for (const p of punten) {
     const k = Object.assign(document.createElement('button'), { type: 'button', className: 'punt', textContent: p.naam });
     if (p.binnen) k.append(Object.assign(document.createElement('i'), { className: 'binnen', title: 'binnen' }));
-    k.addEventListener('click', () => { kiesPunt(p); if (minder.matches) spring(p); else loper.ga(p); });
+    k.addEventListener('click', () => gaNaar(p));
     p.knop = k; rij.append(k);
   }
+  toetsen();
   $('weer').addEventListener('input', (e) => zetWeer(+e.target.value / 100));
   $('betr').addEventListener('click', () => { S.betrDoel = S.betrDoel ? 0 : 1; $('betr').setAttribute('aria-pressed', String(!!S.betrDoel)); $('legenda').toggleAttribute('data-open', !!S.betrDoel); onrustig(20); });
   $('meer').addEventListener('toggle', toonMeting);
@@ -449,6 +450,27 @@ function bediening() {
   // vanuit de achtergrond naar de videokaart gaat.
   document.addEventListener('visibilitychange', () => { if (document.hidden || !klaar) return; motor.lijstNieuw = true; for (const c of motor.kaskades) c.vers = false; onrustig(20); });
 }
+/** De toetsen die niet bij het lopen horen (die staan in lopen.js): de cijfers voor de standpunten, en H of ? voor de uitleg. */
+function toetsen() {
+  const knop = $('toetsknop'), uitleg = $('toetsen'), toon = (aan) => { uitleg.toggleAttribute('data-open', aan); knop.setAttribute('aria-pressed', String(aan)); if (aan) $('wenk').hidden = true; };
+  const open = () => uitleg.hasAttribute('data-open'), rustig = () => { loper.rustig = minder.matches; };
+  rustig(); minder.addEventListener('change', rustig);
+  knop.addEventListener('click', () => toon(!open()));
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) $('wenk').textContent = 'WASD lopen · Shift rennen · Spatie springen · H alle toetsen';
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || film.bedekt || document.querySelector('dialog[open]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+    const cijfer = /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1], punt = cijfer && punten[(+cijfer + 9) % 10];
+    if (e.key === '?' || e.key.toLowerCase() === 'h') toon(!open());
+    else if (e.key === 'Escape' && open()) toon(false);
+    else if (punt) gaNaar(punt);
+    else return;
+    e.preventDefault();
+  });
+  // na een klik met de muis is het toetsenbord weer voor het lopen. Wie met Tab naar een knop gaat, houdt hem
+  toneel.addEventListener('click', (e) => { if (e.detail && e.target.closest('button, summary')) canvas.focus({ preventScroll: true }); });
+}
+/** Naar een van de vaste standpunten. */
+function gaNaar(p) { kiesPunt(p); p.knop.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (minder.matches) spring(p); else loper.ga(p); }
 /** Ergens anders staan zonder ernaartoe te vliegen. */
 function spring(s) { loper.zet(s); S.direct = 4; S.gewogen = false; motor.lijstNieuw = true; onrustig(12); }
 function kiesPunt(p) { for (const q of punten) q.knop?.setAttribute('aria-pressed', String(q === p)); }
@@ -471,7 +493,7 @@ const voorFilm = {
 let fotograaf = '';
 function naarFotograaf() {
   const c = film.camera(), nu = JSON.stringify(c);
-  loper.toetsen.clear();
+  loper.laatLos();
   if (c && nu !== fotograaf) { fotograaf = nu; voorFilm.zet(c); }
 }
 const overgang = () => !film.bedekt && !!film.camera();

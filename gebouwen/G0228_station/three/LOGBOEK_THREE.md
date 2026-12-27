@@ -1962,3 +1962,54 @@ Na de review gaat alleen `proef-volledig/` opnieuw online. De data van het model
 - **De kamers in de vleugels** hebben nog geen deur waar je door kunt. Zodra die er zijn, vindt de camera ze vanzelf.
 - **Een enkele keer kom je klem te zitten** of sta je boven niets, vooral in de tunnel: bij hoogstens 2 op de 100 grillige bezoekers. Dat was eerst ook zo. De knoppen bovenaan
   halen je er weg.
+
+## 27 december 2026: rennen, springen en bukken met het toetsenbord (#263, Claude Opus 5.6)
+
+Tim vroeg om meer controle met het toetsenbord, naar voorbeeld van games, en in elk geval springen en rennen. Dit gaat over de kijker met het volledige
+model (`web/volledig/`). De review-agent las het issue vooraf en gaf vijf aanpassingen, die erin verwerkt zijn.
+
+| Toets | Wat |
+|---|---|
+| Shift vasthouden | rennen: 6,4 m/s, twee keer zo snel als lopen. Het beeld wordt iets wijder, van 50 naar 55 graden |
+| Spatie | springen, 0,8 m hoog. Kort drukken geeft een lagere sprong, van ongeveer 0,4 m |
+| C vasthouden | bukken: je ogen gaan van 1,62 naar 1,0 m, en je loopt half zo snel |
+| R en F | omhoog en omlaag kijken |
+| 1 tot en met 0 | naar de tien standpunten |
+| H of ? | uitleg van de toetsen, ook met een knop op apparaten met een muis |
+
+### Hoe het werkt
+
+- **De sprong is precies uitgerekend** (`zweef` in `lopen.js`), niet per beeld opgeteld. Zo is hij bij 30, 60 en 120 beelden per seconde even hoog.
+- **De zwaartekracht is 16 m/s², niet 9,8.** Met de echte waarde hang je te lang in de lucht. Laat je spatie los terwijl je stijgt, dan trekt de grond drie keer zo hard.
+- **Optrekken aan een rand** (`pakRand`, `klimt`). Sta je stil tegen een rand, dan kom je er met een sprong alleen niet op: je hebt geen vaart. Kun je boven staan, met
+  plek voor twee voeten, dan trek je je op. Dat kan tot 1,1 m boven je voeten in de lucht.
+- **In de lucht telt ook een muur op ooghoogte.** Bij het lopen kijkt de kijker alleen op 0,55 m boven je voeten. In een sprong ging de camera zo door de muur boven een deur.
+- **Net te vroeg of te laat telt nog:** 0,12 s voor het landen, en 0,1 s nadat je over een rand liep.
+- **Bij het landen veer je door:** de vaart van de landing gaat over in de vering die er al was voor traptreden.
+- **Letters gaan op hun plek op het toetsenbord,** het vraagteken op het teken zelf.
+- **Geen bibliotheek erbij.** Rapier is 4,3 MB, tegen 0,28 MB voor alle code van deze kijker, en laat springen en optrekken aan jezelf over. three-mesh-bvh heeft
+  three.js nodig, en rekentijd is hier geen probleem: 99% van de stappen duurt minder dan 0,2 ms. Allebei op papier vergeleken, niet ingebouwd.
+- **Het gewone lopen is niet veranderd.** Zonder de nieuwe toetsen is elke stap tot op het laatste cijfer gelijk aan die van #249.
+
+### Getoetst, met de botsingen van het echte model
+
+`node gereedschap/springproef.mjs <map met delen> [aantal] [map met een andere lopen.js] [deel]`, nieuw. De delen kunnen tegelijk draaien, dan is het in een halve minuut klaar.
+
+- **50.000 grillige ritten** met rennen, springen, bukken en draaien, bij 30, 60 en 120 beelden per seconde: niemand door een muur, niemand zonder vloer, niemand vast.
+- **1.500 wandelingen met de oude toetsen,** naast de code van `main`: grootste verschil 0. `loopproef.mjs` geeft precies dezelfde uitkomst.
+- **1.165 lage plekken naast een rand,** vanuit stilstand tegen die rand: 1.134 keer kom je er meteen op, 31 keer moet je eromheen lopen. Die staan in `BEPERKINGEN.md`.
+- **De toetsen zelf:** Frans toetsenbord, Shift en Cmd die een letter laten hangen, spatie op een knop, en van springen, rennen en bukken over in een vlucht.
+
+### Wat onderweg misging
+
+- **Via een kozijn op een dak.** Door steeds op te trekken klom iemand op een gebouw en viel daar door het dak naar binnen. Klimmen kan nu tot 1,3 m; hoger ligt geen grond.
+- **Een kroonlijst als vloer.** Wat vlak boven je voeten uitstak telde als vloer. In de lucht zoekt hij nu niet hoger dan een opstapje.
+- **Onder een randsteen door.** De randsteen langs de tunneltrap heeft in de botsingen geen zijkant. Vloer die in de lucht ver boven je voeten ligt, telt nu als muur.
+- **Rennend van een rand af** zakte je schuin langs de wand. Nu val je echt.
+
+### Nog open
+
+- **De beelden per seconde bij rennen zijn nog niet gemeten.** Dat moet met het venster op de voorgrond. De review-agent bekeek deze versie wel in de echte kijker
+  (1280 x 800): lopen 3,2 m/s, rennen 6,4 m/s, sprong 0,80 m, bukken, de uitleg en een cijfer werken, zonder meldingen. De videokaart had 7 tot 12 ms per beeld nodig.
+- **Plafonds** zitten niet in de botsingen.
+- **Rondkijken met een vastgezette muis,** zoals in veel games, is niet gedaan. Dat verandert het slepen en tikken, en is een eigen keuze.

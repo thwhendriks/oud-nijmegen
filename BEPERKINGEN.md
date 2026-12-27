@@ -261,3 +261,13 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
   het station waren, is niet gevonden.
 - Foto en model vallen niet overal precies samen. De voorgevel wijkt gemiddeld 0,45 procent van de breedte van de foto af, het
   meest bij de achterste nok van het rechter hoekgebouw (2 procent).
+
+**45. Springen en rennen in het volledige model hebben grenzen** ([issue 263](https://github.com/thwhendriks/oud-nijmegen/issues/263)).
+
+- Plafonds zitten niet in de gegevens waar je tegenaan botst. Bij een sprong kan de camera dus door een laag plafond komen, vooral in de
+  tunnel. Hoe vaak is niet precies gemeten: op 46 van de 42.798 plekken ligt er een vloer of dak op minder dan 2,75 m boven je voeten.
+- Je klimt niet hoger dan 1,3 m, zodat je niet via een kozijn op een dak komt en daar doorheen valt.
+- Van 1.134 van de 1.165 lage plekken naast een rand kom je er met een sprong meteen weer op. Bij de andere 31 loop je eromheen. Die liggen
+  (x en z in de browser) rond -36, -57 en 41, -57 (helling, rand van 2,1 tot 2,2 m), -22, -25 en 6, -22 en -2, -20 (trappen van de tunnel),
+  -59, -13 en -59, -4 en -50, -1 (plein), 19, -53 en 19, -62, 113, -29 en -3, -9 (hal).
+- Bukken laat alleen de camera zakken. Je past er niet mee onder iets door.
