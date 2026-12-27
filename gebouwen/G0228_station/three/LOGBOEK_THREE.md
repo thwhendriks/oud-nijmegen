@@ -2984,3 +2984,20 @@ eigenaar. De code staat in `28be0f3f`.
 Alle geluidstoetsen slagen. `toets_klank.mjs` weigert nu een toets die niet bestaat; eerst meldde hij dan dat alles goed was.
 
 **Niet nagekeken:** in een browser en op een telefoon.
+
+## 27 december 2026: de kijker zonder wind staat online (#266, Claude Opus 5.6)
+
+Sinds 20.23 uur staat de kijker zonder wind en ruisende bomen online, als `51b9b721` op `gh-pages`. De eigenaar hoorde eerst een fragment en gaf daarna zijn ja. Terug naar de vorige stand kan met `c41c0320`.
+
+- **Alleen de kijker is geplaatst**, met `alleen-code`. Het model van 27 december en de geluidsbestanden zijn op de byte gelijk gebleven.
+- **Het levende weer zit er niet in.** De kijker komt uit `f188b832`: de code die al online stond (`02bb6eed`), met alleen `klank.js` en een regel in `geluid.js` anders.
+- Het klinkt op de bit hetzelfde als `main` zonder regen: dertien opnames en een wandeling van het plein naar het perron, met de geluidsbestanden die online staan.
+- Alle 28 openbare bestanden van de kijker, zonder de filmpjes, zijn daarna opgehaald en gelijk aan wat is geplaatst.
+
+**Nagekeken in een browser**, die van de Claude-app, op telefoonformaat, twee bezoeken:
+
+- `proef/` stuurt door, de film speelt en het model laadt. Er zijn geen foutmeldingen. Van de eerste 250 bestanden is er geen mislukt; meer onthoudt de browser er niet.
+- Voor de eerste tik is het stil, daarna klinkt het. Gemeten aan de uitgang, 7,5 seconden per plek: op het plein gemiddeld -25,9 dBFS met een piek van -10,8, in de hal -33,7 met een piek van -17,5. Er wordt niets overstuurd.
+- De geluidsknop zet het geluid uit en weer aan. Met de schuif helemaal op bewolkt klinkt het door.
+
+**Niet nagekeken:** op een telefoon, en lopen met stappen in de browser. De beeldsnelheid is hier niet te beoordelen: de app remt dit venster af tot ongeveer een beeld per seconde, met en zonder geluid.
