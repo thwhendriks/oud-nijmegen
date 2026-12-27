@@ -158,3 +158,84 @@ betrouwbaarheid = "C"
 # doen daarom niet mee. Betrouwbaarheid C: bij hoge tonen strooien ze in het echt wel iets.
 [weglaten]
 materialen = ["gietijzer", "ijzer", "staal", "draad", "rail", "rail_roest", "beslag", "messing", "brons", "lamp", "lamp_*", "mast", "steunpaal", "paal_wit", "halte_paal", "waterkraan", "uurkoper", "stam", "loof", "heester", "naaldgroen", "noord_loof", "noord_naald"]
+
+# ----------------------------------------------------------------------------------------------------------------------------------------
+# Wat er klinkt: een rustige ochtend in het voorjaar, zonder mensen, treinen of auto's. Er zitten geen opnames in, web/volledig/klank.js maakt elk
+# geluid zelf. Een nieuw geluid is een blok hieronder; de kijker leest ze uit galm.bin.
+#
+# db: hoe luid het is op 1 m, in dB(A). plekken: [x, y, z] in de assen van de kijker. Ze zijn gekozen (C), op plekken die er in het model voor zijn: een
+# goot, een spant, een struik. galm.mjs stopt als er een in een muur zit. rust: zoveel keer zo lang stil tussen twee roepen.
+
+[geluid.verte]                             # de stad en de wind, als stromen uit vier richtingen
+klank = "verte"
+stromen = [[0.78, 0.62, 32], [-0.35, 0.94, 31], [-0.95, -0.3, 29], [0.2, -0.98, 27]]         # richting (x, z) en dB(A). Op het plein samen 39: de grond kaatst mee
+bron = "Een rustige buitenwijk overdag: 36 tot 40 dB(A) (EPA 1971, Community Noise, LA90, https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=9101VL3H.TXT); Stockholm 35 tot 38 en Amsterdam 35 en 41 (EASA, https://www.easa.europa.eu/sites/default/files/dfu/Background_noise_report.pdf). Een meting uit de jaren dertig is niet gevonden. Aan de kant van de binnenstad iets luider dan aan de kant van de sporen: aanname"
+betrouwbaarheid = "C"
+
+[geluid.blad]                              # de bomen uit het model; je hoort de luidste
+klank = "blad"
+bomen = true
+hoogstens = 4
+db = 53                                    # per m2 kroon, bij 4 m/s. Bij twee keer zo veel wind 9 dB luider
+bron = "Een rij iepen van 20 m hoog: 66 dB(A) aan de rand bij 4,7 m/s (https://www.osti.gov/etdeweb/servlets/purl/20354687), omgerekend naar 1 m2 kroon. Groei met de wind: https://users.ugent.be/~tvrenter/publicaties/fieldexperiment.pdf"
+betrouwbaarheid = "B"
+
+[geluid.mus]
+klank = "vogel"
+soort = "mus"
+db = 76
+samen = 2                                  # op elke plek een paar bij elkaar
+plekken = [[-38, 9.1, -1.2], [36, 9.1, -1.2], [44.5, 1.9, 16.2], [-54.1, 1.6, 32.5]]
+bron = "Tjilp: https://research.slu.se/ws/portalfiles/portal/19217176/fulltext.pdf en https://www.researchgate.net/publication/351287282. Een gemeten sterkte is niet gevonden: iets zachter dan een merel"
+betrouwbaarheid = "C"
+
+[geluid.merel]
+klank = "vogel"
+soort = "merel"
+db = 85
+plekken = [[-75.2, 12.6, 16.5], [-8.5, 5.9, 72]]                                             # in de top van een populier en in de singel
+bron = "85 dB(A) op 1 m: https://royalsocietypublishing.org/doi/10.1098/rspb.2025.1088. Bouw van de zang: https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2017.00068/full en https://www.scirp.org/journal/paperinformation?paperid=153485"
+betrouwbaarheid = "B"
+
+[geluid.kauw]
+klank = "vogel"
+soort = "kauw"
+db = 84
+plekken = [[15.8, 24.6, -1.3], [-46.3, 24, -3.3], [107.8, 26.6, -28]]                        # op de torens
+bron = "Roep: https://link.springer.com/article/10.1007/s10071-025-02022-4 en https://www.isca-archive.org/interspeech_2016/stowell16_interspeech.pdf. Een gemeten sterkte is niet gevonden: geschat naar de merel"
+betrouwbaarheid = "C"
+
+[geluid.duif]
+klank = "vogel"
+soort = "duif"
+db = 68
+plekken = [[-25, 7.9, -22.5], [35, 7.9, -23.5], [-5, 6.4, -55.5]]                            # op de trekstangen van de kap
+bron = "Koeren: https://celiason.github.io/pdfs/coos.pdf en https://etheses.durham.ac.uk/id/eprint/8902/. Een gemeten sterkte is niet gevonden: geschat"
+betrouwbaarheid = "C"
+
+[geluid.kerkklok]                          # de Stevenskerk, 830 m verderop. Slaat op het hele uur
+klank = "luiklok"
+slaat = "uur"
+toon = 262                                 # Hz, de slagtoon
+db = 115
+plekken = [[651, 40, 516]]
+bron = "Plek: de coordinaten van de toren. De grote klok is uit 1566 (https://dbnl.org/tekst/_voo016voor02_01/_voo016voor02_01_0082.php); zijn toon is niet gevonden. Deeltonen: https://www.hibberts.co.uk/wp-content/uploads/2022/01/perrin_charnley_depont_1982.pdf. Toon en sterkte: aanname"
+betrouwbaarheid = "C"
+
+[geluid.stationsklok]                      # de klok aan de luifel verspringt elke minuut
+klank = "tik"
+slaat = "minuut"
+db = 58
+plekken = [[0, 5.65, 6.7]]                                                                   # net voor de wijzerplaat
+bron = "Een elektrische klok die elke minuut een puls krijgt; hoe hard de wijzer verspringt is geschat"
+betrouwbaarheid = "C"
+
+[geluid.voet]                              # je eigen stappen, met een leren zool
+klank = "voet"
+eigen = true
+db = 62
+vloeren = { tegel = ["tegel", 62], natuursteen = ["steen", 55], pleister = ["steen", 52], baksteen = ["straat", 52], straat = ["straat", 52], houten_vloer = ["hout", 60], hout = ["hout", 60], metaal = ["metaal", 62], golfplaat = ["metaal", 62], grind = ["grind", 60], gras = ["gras", 42] }
+anders = ["steen", 52]
+tempo = [[0.89, 1.60], [1.34, 1.89], [1.79, 2.15], [2.5, 2.69], [3.5, 2.86], [4.5, 3.06], [5.66, 3.16]]         # m/s en stappen per seconde
+bron = "Tegels 61 tot 64 en beton 46 tot 54 dB(A) op 1 m: https://veneklasenresearchfoundation.org/wp-content/uploads/2019/05/2007UHartford-Footfall-Phase1.pdf; de andere vloeren zijn geschat. Tempo: https://pmc.ncbi.nlm.nih.gov/articles/PMC6337834/ en https://peerj.com/articles/3298"
+betrouwbaarheid = "B"

@@ -179,7 +179,7 @@ function zoneKaart(L, zone, aantal, klank) {
 }
 
 /** Wat de videokaart per plek telde, in de drie toonhoogtes van de kijker en in bytes. */
-export function pakGalm(L, buren, zone, zones, r, live, bomen = []) {
+export function pakGalm(L, buren, zone, zones, r, live, meer = {}) {
   const n = L.length, B = live.length, T = TIJDEN.length - 1, V = 9, byte = (x) => Math.max(0, Math.min(255, Math.round(x))), db = (x, [van, stap]) => byte((10 * Math.log10(Math.max(x, 1e-30)) - van) / stap);
   const u = { plek: new Int16Array(n * 3), ruim: new Uint8Array(n), zone: Uint8Array.from(zone), burental: new Uint8Array(n), buren: null, verloop: new Uint8Array(T * B * n), kant: new Int8Array(3 * n),
     ver: new Uint8Array(V * B * n), verkant: new Int8Array(V * 3 * n), elders: new Uint8Array(zones * B * n) };
@@ -196,7 +196,7 @@ export function pakGalm(L, buren, zone, zones, r, live, bomen = []) {
     });
     for (let s = 0; s < V; s++) { const v = p.verKant(s), e = p.ver(s, 3); for (let k = 0; k < 3; k++) u.verkant[(s * 3 + k) * n + i] = e > 0 ? richting(v[k] / e) : 0; }
   }
-  return pakIn({ versie: 1, aantal: n, zones, schaal: SCHAAL, db: DB, dbver: VER, tijden: TIJDEN, bomen }, u);
+  return pakIn({ versie: 1, aantal: n, zones, schaal: SCHAAL, db: DB, dbver: VER, tijden: TIJDEN, ...meer }, u);
 }
 /** Energie per stuk van TIJDEN, gemiddeld over de octaven in l. Zonder wat na een kaats aankomt: dat rekent de kijker zelf uit, precies voor waar je
  *  staat. */
@@ -225,6 +225,14 @@ function boomgroepen(pad) {
     const kroon = g.reduce((s, b) => s + b[3], 0), m = [0, 1, 2].map((k) => g.reduce((s, b) => s + b[k] * b[3], 0) / kroon);
     return [...m, Math.max(...g.map((b) => 2 * Math.hypot(b[0] - m[0], b[2] - m[2]) + 0.6 * b[4])), kroon].map((v) => Math.round(v * 10) / 10);
   });
+}
+
+/** De geluiden uit geluid.toml, zoals de kijker ze krijgt. Verandert het model, dan kan een vaste plek ineens in een muur zitten: dan moet iemand kiezen. */
+function geluidenVan({ geluid = {} }, R) {
+  return Object.fromEntries(Object.entries(geluid).map(([naam, { bron, betrouwbaarheid, ...g }]) => {
+    for (const p of g.plekken || []) { const vrij = Math.min(...rondom(200).map((r) => (R.straal(...p, ...r, 1) ? R.raak.t : 1))); if (vrij < 0.12) throw new Error(`geluid "${naam}" op ${p.join(', ')} zit in een muur of dak: kies een andere plek in geluid.toml`); }
+    return [naam, g];
+  }));
 }
 
 /** Welke platen van het klankmodel kan een straal raken? Vanaf alle plekken en vanaf losse punten tot 8 m hoog, alle kanten op. */
@@ -271,10 +279,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     zeg(`${wie.length} plekken met minder dan ${tot} kaatsen per straal: nog ${rondes} keer`);
   });
   const schrijf = (naam, { ruw, in: klein }) => { writeFileSync(join(DELEN, naam), klein); zeg(`${naam}: ${(klein.length / 1e3).toFixed(0)} kB, uitgepakt ${(ruw.length / 1e6).toFixed(2)} MB`); };
-  const bomen = boomgroepen(join(DELEN, 'planten_l_0.bin'));
-  zeg(`${bomen.length} groepen bomen`);
-  schrijf('galm.bin', pakGalm(L, buren, zone, aantal, { ...r, plek: (i) => r.plek(i, meer[i]) }, I.banden.live, bomen));
-  const K = leesKlank(klank), dun = dunUit(K, raakPlaten(maakRuimte(klank), L, Z, K.stof.length / 2));
+  const bomen = boomgroepen(join(DELEN, 'planten_l_0.bin')), R = maakRuimte(klank), geluiden = geluidenVan(I, R);
+  zeg(`${bomen.length} groepen bomen, ${Object.keys(geluiden).length} soorten geluid`);
+  schrijf('galm.bin', pakGalm(L, buren, zone, aantal, { ...r, plek: (i) => r.plek(i, meer[i]) }, I.banden.live, { bomen, geluiden }));
+  const K = leesKlank(klank), dun = dunUit(K, raakPlaten(R, L, Z, K.stof.length / 2));
   zeg(`${dun.stof.length / 2} van de ${K.stof.length / 2} platen kan een straal raken`);
   schrijf('klank.bin', pakIn(kop, dun));
 }

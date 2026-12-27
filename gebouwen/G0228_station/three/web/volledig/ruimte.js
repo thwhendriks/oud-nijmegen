@@ -313,10 +313,13 @@ export function maakGalm(buf, R) {
    *    punt      waar je het vandaan hoort komen: de bron zelf, of de eerste hoek waar het geluid omheen buigt
    *    rest      m: hoe ver het vanaf punt nog is, langs de weg die het geluid aflegt
    *    sterkte   per toonhoogte, als deel van wat je zonder obstakels op die afstand zou horen (energie). Lucht en vloer tellen mee
-   *    galm      per toonhoogte: hoe sterk de galm van deze bron hier is, ten opzichte van de bron zelf op 1 m (energie) */
-  function bron(oor, q, h, bijQ, vloer = null) {
-    const d = Math.max(0.1, lengte(oor, q)), u = { soort: 0, punt: q, rest: 0, sterkte: new Float32Array(B), galm: new Float32Array(B) };
-    if (!bijQ.wie.length) return vanVer(oor, q, h, u, d);
+   *    galm      per toonhoogte: hoe sterk de galm van deze bron hier is, ten opzichte van de bron zelf op 1 m (energie)
+   *  stroom: q is geen plek maar een richting. Zo'n geluid komt van overal daar, zoals de stad, en is buiten overal even luid. */
+  function bron(oor, q, h, bijQ, vloer = null, stroom = false) {
+    const u = { soort: 0, punt: q, rest: 0, sterkte: new Float32Array(B), galm: new Float32Array(B) };
+    if (stroom) return vanVer(oor, q.map((v) => v / Math.hypot(...q)), h, u, () => 1);
+    const d = Math.max(0.1, lengte(oor, q));
+    if (!bijQ.wie.length) return vanVer(oor, q.map((v, k) => (v - oor[k]) / d), h, u, (b) => Math.exp(-R.dempt[b] * d) / d ** 2);
     const r = R.recht(oor[0], oor[1], oor[2], q[0], q[1], q[2]);
     let af = d;
     if (r) { u.soort = r; u.sterkte.set(R.door); }
@@ -343,12 +346,12 @@ export function maakGalm(buf, R) {
     const c = hoeken < 2 || dik < 0.1 ? 1 : (1 + ((5 * golf) / dik) ** 2) / (1 / 3 + ((5 * golf) / dik) ** 2);
     return Math.min(hoeken < 2 ? 20 : 25, 10 * Math.log10(3 + (20 / golf) * c * Math.max(0, om))) + 5 * Math.max(0, hoeken - 2);
   }
-  /** Een bron ver buiten het station, zoals een kerktoren: alleen de windrichting telt. Ook achter het gebouw hoor je hem nog, om het dak heen gebogen. Hier
-   *  is sterkte het deel van wat je op 1 m zou horen, en ver de richting waar het vandaan komt. */
-  function vanVer(oor, q, h, u, d) {
-    const r = q.map((v, k) => (v - oor[k]) / d), s = r[1] > 0.2588 ? 8 : Math.floor(Math.atan2(r[2], r[0]) / 0.785398163 + 8.5) % 8, vrij = R.recht(oor[0], oor[1], oor[2], oor[0] + r[0] * 300, oor[1] + r[1] * 300, oor[2] + r[2] * 300) === 2;
+  /** Geluid van ver buiten het station, zoals een kerktoren: alleen de richting r telt. Ook achter het gebouw hoor je het nog, om het dak heen gebogen. buiten:
+   *  het deel van zijn sterkte dat er in de open lucht van over is. Hier is sterkte het deel dat bij je oor aankomt, en ver de kant waar het vandaan komt. */
+  function vanVer(oor, r, h, u, buiten) {
+    const s = r[1] > 0.2588 ? 8 : Math.floor(Math.atan2(r[2], r[0]) / 0.785398163 + 8.5) % 8, vrij = R.recht(oor[0], oor[1], oor[2], oor[0] + r[0] * 300, oor[1] + r[1] * 300, oor[2] + r[2] * 300) === 2;
     u.soort = 4; u.ver = r;
-    for (let b = 0; b < B; b++) { const e = h.ver[s * B + b], om = 0.01 * [1, 0.6, 0.3][b] * Math.min(1, h.ver[8 * B + b]), k = Math.exp(-R.dempt[b] * d) / d ** 2; u.sterkte[b] = (vrij ? 1 : Math.max(e, om)) * k; u.galm[b] = (vrij ? Math.max(0, e - 1) : 0) * k; }
+    for (let b = 0; b < B; b++) { const e = h.ver[s * B + b], om = 0.01 * [1, 0.6, 0.3][b] * Math.min(1, h.ver[8 * B + b]), k = buiten(b); u.sterkte[b] = (vrij ? 1 : Math.max(e, om)) * k; u.galm[b] = (vrij ? Math.max(0, e - 1) : 0) * k; }
     if (!vrij) { const k = [0, 1, 2].map((c) => h.verkant[s * 3 + c]), l = Math.hypot(...k); if (l > 0.05) u.ver = k.map((v) => v / l); }
     return u;
   }
@@ -412,16 +415,16 @@ export function vormVan(verloop, tijden, B = 3) {
   return { kort, D, T, som };
 }
 
-/** Alles wat de geluidsmotor moet weten over een plek. bronnen: per bron { nr, p, bij }. */
+/** Alles wat de geluidsmotor moet weten over een plek. bronnen: per bron { nr, p, bij, stroom }. */
 export function rondom(G, oor, bronnen) {
   const b = G.bij(oor), h = G.hier(b), vloer = G.onder(oor), { som, ...vorm } = vormVan(h.verloop, G.kop.tijden);
   if (bronnen.length) G.wegen(b);
-  return { vorm, som, kant: h.kant, nagalm: h.nagalm, vloer, vlakken: G.vlakken(oor), wegen: bronnen.map((q) => [q.nr, G.bron(oor, q.p, h, q.bij, vloer)]) };
+  return { vorm, som, kant: h.kant, nagalm: h.nagalm, vloer, vlakken: G.vlakken(oor), wegen: bronnen.map((q) => [q.nr, G.bron(oor, q.p, h, q.bij, vloer, q.stroom)]) };
 }
 
 // ---------------------------------------------------------------- in de browser: een eigen draad
-// Erin: { klank, galm } (de ingepakte bestanden), daarna { oor, bronnen: [[nr, plek], ...], weg: [nr, ...], dozen, sprong }. Alleen wat veranderd is hoeft mee.
-// Eruit: { klaar, bomen, stoffen }, daarna telkens { ruimte, sprong, ms }.
+// Erin: { klank, galm } (de ingepakte bestanden), daarna { oor, bronnen: [[nr, plek, stroom], ...], weg: [nr, ...], dozen, sprong }. Alleen wat veranderd is
+// hoeft mee. Eruit: { klaar, geluiden, bomen, stoffen }, daarna telkens { ruimte, sprong, ms }.
 if (typeof WorkerGlobalScope === 'function' && self instanceof WorkerGlobalScope) {
   const pakUit = async (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(), bronnen = new Map();
   let R, G, vraag = null, bezig = false;
@@ -437,10 +440,10 @@ if (typeof WorkerGlobalScope === 'function' && self instanceof WorkerGlobalScope
     if (data.klank) {
       R = maakRuimte(await pakUit(data.klank)); G = maakGalm(await pakUit(data.galm), R);
       for (const q of bronnen.values()) q.bij = G.bij(q.p);
-      postMessage({ klaar: true, bomen: G.kop.bomen, stoffen: R.kop.stoffen.map((s) => s.naam) });
+      postMessage({ klaar: true, geluiden: G.kop.geluiden, bomen: G.kop.bomen, stoffen: R.kop.stoffen.map((s) => s.naam) });
     }
     if (data.dozen && R) R.zetDozen(data.dozen);
-    for (const [nr, p] of data.bronnen || []) bronnen.set(nr, { nr, p, bij: G ? G.bij(p) : null });
+    for (const [nr, p, stroom] of data.bronnen || []) bronnen.set(nr, { nr, p, stroom, bij: G && !stroom ? G.bij(p) : null });
     for (const nr of data.weg || []) bronnen.delete(nr);
     if (data.oor) vraag = { oor: data.oor, sprong: data.sprong || vraag?.sprong || 0 };
     if (vraag && G && !bezig) { bezig = true; setTimeout(reken); }          // liggen er meer vragen klaar, dan telt alleen de laatste

@@ -58,7 +58,9 @@ function knip(DELEN, data) {
     const d = Buffer.concat(delen.map(([f]) => readFileSync(join(DELEN, f)))), n = Math.ceil(d.length / PLANTEN);
     inhoud.planten[soort] = Array.from({ length: n }, (_, i) => { const s = d.subarray(i * PLANTEN, (i + 1) * PLANTEN), f = `planten_${soort}_${i}.bin`; schrijf(f, s); return [f, s.length]; });
   }
-  for (const f of readdirSync(DELEN)) if (/^(blokjes|botsen|gras|lucht|spiegel_\w+)\.bin$/.test(f)) cpSync(join(DELEN, f), join(data, f));
+  for (const f of readdirSync(DELEN)) if (/^(blokjes|botsen|gras|lucht|klank|galm|spiegel_\w+)\.bin$/.test(f)) cpSync(join(DELEN, f), join(data, f));
+  // het geluid (geluid/galm.mjs) is er los bij te maken: het merk zorgt dat de versie hieronder dan ook verandert
+  if (['klank.bin', 'galm.bin'].every((f) => existsSync(join(DELEN, f)))) inhoud.geluid = createHash('sha1').update(readFileSync(join(DELEN, 'klank.bin'))).update(readFileSync(join(DELEN, 'galm.bin'))).digest('hex').slice(0, 10);
   // de kijker zet de versie achter elke naam, en de browser haalt een naam die hij al heeft nooit opnieuw op
   inhoud.versie = createHash('sha1').update(JSON.stringify(inhoud)).digest('hex').slice(0, 10);
   schrijf('inhoud.json', JSON.stringify(inhoud));
@@ -76,7 +78,7 @@ function film(web, naar, THREE_MAP) {
 function pagina(web, naar, metFilm) {
   const v = Date.now().toString(36), bron = join(web, 'volledig'), gewoon = readFileSync(join(web, 'index.html'), 'utf8');
   // een nieuwe versie van de code moet niet uit de cache van de browser komen; de data heeft zijn eigen versie (inhoud.json)
-  const vers = (f) => writeFileSync(join(naar, f), readFileSync(join(naar, f), 'utf8').replace(/(from '\.\/[\w/]+\.js|(?:src|href)="[\w/]+\.(?:js|css)|'werker\.js)/g, `$1?v=${v}`));
+  const vers = (f) => writeFileSync(join(naar, f), readFileSync(join(naar, f), 'utf8').replace(/(from '\.\/[\w/]+\.js|(?:src|href)="[\w/]+\.(?:js|css)|'(?:werker|ruimte|klank)\.js)/g, `$1?v=${v}`));
   // doorsturen.html hoort in de gewone kijker: publiceer.sh zet het daar
   for (const f of readdirSync(bron)) if (f !== 'doorsturen.html') { cpSync(join(bron, f), join(naar, f)); vers(f); }
   vers('film/speler.js');

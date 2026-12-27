@@ -1,0 +1,589 @@
+// De geluidsmotor: maakt alles wat je hoort, zet het om je hoofd en laat het nagalmen. In de browser draait hij op een eigen draad (AudioWorklet,
+// onderaan), zodat een traag beeld geen gekraak geeft. Er zitten geen opnames in: elk geluid wordt hier gemaakt.
+//
+// Hij weet niets van het station. Wat hij moet weten komt van geluid.js: waar je oren zijn, welke bronnen er zijn, en van ruimte.js per bron de weg naar je
+// oor en hoe de ruimte om je heen klinkt. Dit bestand haalt niets op en gebruikt niets anders, zodat het ook in Node draait, voor de toetsen.
+//
+// Maten: geluidsdruk in pascal (1 Pa is 94 dB), plekken in meters met de assen van de kijker (x langs de gevel, y omhoog, z naar het plein).
+const BLOK = 128;                          // zoveel monsters gaan er tegelijk doorheen
+const KNIP = [354, 2828];                  // Hz: de grenzen tussen laag, midden en hoog; de middens van de octaven ernaast, zie [banden] in geluid.toml
+const OCTAVEN = [125, 250, 500, 1000, 2000, 4000, 8000], GROEP = [[0, 2], [2, 5], [5, 7]];      // Hz: welke octaven bij laag, midden en hoog horen
+const HOOFD = 0.0875, SNELHEID = 340.4;    // m: straal van een hoofd; m/s: geluid
+const DICHTST = 0.6;                       // m: dichterbij wordt een bron niet luider
+const TRAAG = 0.09, HARDST = 36;           // s en dB per s: zo snel mag een sterkte veranderen. Dat blijft onder 3 dB per 50 ms, dus er springt niets
+const LUID = 4;                            // van pascal naar het bereik van de luidspreker: 60 dB komt dan op -22 dB onder het hoogste uit
+// Een luidspreker kan niet van een zucht wind tot een klap in je handen: het verschil tussen zacht en hard is hier kleiner dan in het echt. Het volume volgt
+// het bed, dat is alles wat aanhoudend klinkt, zoals de stad en de bladeren. Is dat 10 dB zachter, dan gaat het volume 6,5 dB omhoog. Wat ver boven het bed
+// uitsteekt wordt getemperd: vanaf BOVEN dB blijft daar nog maar een deel van over. Je eigen stappen meer dan een vogel: die hoor je zelf ook nauwelijks
+const BED = { nul: 55.7, deel: 0.65, meest: 20 }, BOVEN = [6, 0.4], EIGEN = [3, 0.3];
+const temper = (x, [vanaf, deel]) => (x > vanaf ? (vanaf - x) * (1 - deel) : 0);          // dB erbij
+
+const klem = (x, a, b) => (x < a ? a : x > b ? b : x);
+export const pascal = (db) => 2e-5 * 10 ** (db / 20);
+/** Toeval dat je kunt herhalen: van 0 tot 1. */
+function toeval(zaad) { let s = zaad | 0 || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) | 0; return (s >>> 0) / 4294967296; }; }
+/** Zo ver ligt een eenvoudig filter (een pool) per monster op weg naar zijn doel. */
+const pool = (hz, fs) => 1 - Math.exp((-2 * Math.PI * hz) / fs);
+
+// ---------------------------------------------------------------- de wind
+/** De wind waait in vlagen over het plein. Een vlaag trekt met de wind mee: eerst ruist de ene boom, dan de volgende. */
+class Wind {
+  constructor(kans) { this.t = 0; this.kracht = this.naar = 3; this.tabel = Float32Array.from({ length: 1024 }, () => kans()); this.waarheen = [0.86, 0.51]; }        // m/s; uit het zuidwesten
+  ruis(x) { const i = Math.floor(x), f = x - i, g = f * f * (3 - 2 * f), a = this.tabel[i & 1023], b = this.tabel[(i + 1) & 1023]; return a + (b - a) * g; }
+  /** Hoe hard het nu op een plek waait (m/s). Gemiddeld is dat `kracht`, in een vlaag de helft meer. */
+  op(x, z) {
+    const s = this.t - (x * this.waarheen[0] + z * this.waarheen[1]) / 4.5 + 5000, v = 0.5 * this.ruis(s / 9) + 0.32 * this.ruis(s / 3.7 + 300) + 0.18 * this.ruis(s / 1.3 + 700);
+    return this.kracht * klem(1 + 2.2 * (v - 0.5), 0.35, 1.6);
+  }
+}
+
+// ---------------------------------------------------------------- geluiden maken
+/** Een toon die glijdt, met boventonen: het bouwsteentje van alle vogels. */
+class Toon {
+  constructor(fs, kans) { this.fs = fs; this.kans = kans; this.nog = 0; this.wacht = 0; }
+  /** na: s wachten; duur: s; f: [begin, midden, eind] in Hz; top: waar het midden ligt (0 tot 1); harm: sterkte per boventoon; op en af: s aanzwellen en wegsterven;
+   *  tril: [Hz, deel] op en neer in toonhoogte; rol: [Hz, diepte] in sterkte; ruw: hoe onregelmatig de toon is; sterk: Pa. */
+  begin({ na = 0, duur, f, top = 0.5, harm = [1], op = 0.01, af = 0.02, tril = null, rol = null, ruw = 0, sterk = 1 }) {
+    Object.assign(this, { wacht: Math.round(na * this.fs), duur: Math.round(duur * this.fs), f: f.map(Math.log), top, harm, op, af, tril, rol, ruw, sterk, i: 0, fase: this.kans(), stoor: 0, h: 0 });
+    this.nog = this.wacht + this.duur;
+  }
+  vul(x, n) {
+    let k = 0;
+    if (this.wacht) { k = Math.min(n, this.wacht); this.wacht -= k; this.nog -= k; }
+    const { fs, duur, f, top, harm, tril, rol } = this, H = harm.length;
+    while (k < n && this.i < duur) {
+      const m = Math.min(16, n - k, duur - this.i), t = this.i / duur, s = this.i / fs, rest = (duur - this.i) / fs;
+      const l = t < top ? f[0] + (f[1] - f[0]) * Math.sin((t / top) * 1.5708) : f[1] + (f[2] - f[1]) * (1 - Math.cos(((t - top) / (1 - top)) * 1.5708));
+      this.stoor += (this.kans() - 0.5 - this.stoor) * 0.4;
+      let hz = Math.exp(l) * (1 + this.ruw * this.stoor); if (tril) hz *= 1 + tril[1] * Math.sin(6.2832 * tril[0] * s);
+      let h = this.sterk * Math.min(1, s / this.op) * Math.min(1, rest / this.af); h *= h < this.sterk ? h / this.sterk : 1;
+      if (rol) h *= 1 - rol[1] * (0.5 + 0.5 * Math.cos(6.2832 * rol[0] * s));
+      const dh = (h - this.h) / m, df = hz / fs;
+      for (let q = 0; q < m; q++) {
+        this.fase += df; this.h += dh;
+        let y = 0; const p = 6.283185307 * this.fase;
+        for (let b = 0; b < H; b++) if (hz * (b + 1) < fs * 0.45) y += harm[b] * Math.sin(p * (b + 1));
+        x[k + q] += y * this.h;
+      }
+      this.fase -= Math.floor(this.fase); k += m; this.i += m; this.nog -= m;
+    }
+  }
+}
+
+/** Een vogel, of een paar bij elkaar. Elk type geeft de tonen van een roep, en hoe lang het na het begin daarvan stil is (s). De getallen staan met hun bron in
+ *  geluid.toml. */
+const VOGELS = {
+  // een mus tjilpt: twee noten die snel stijgen en dan vallen, telkens net iets anders, en vaak met een paar tegelijk in dezelfde struik
+  mus({ kans, eigen }) {
+    eigen.nog ??= 0; if (eigen.nog-- <= 0) { eigen.nog = 5 + Math.floor(kans() * 14); eigen.f = [4236, 4872, 5317][Math.floor(kans() * 3)] * (0.96 + 0.08 * kans()); eigen.tempo = 0.5 + 0.45 * kans(); eigen.deel = 0.38 + 0.2 * kans(); }
+    const f = eigen.f * (0.97 + 0.06 * kans()), duur = 0.12 + 0.03 * (kans() + kans() - 1), een = duur * eigen.deel, sterk = 0.7 + 0.4 * kans(), harm = [1, 0.2, 0.05];
+    const tonen = [{ duur: een, f: [0.62 * f, 0.94 * f, 0.72 * f], top: 0.45, harm, op: 0.004, af: 0.012, ruw: 0.03, sterk: 0.8 * sterk }, { na: een * 0.92, duur: duur - een, f: [0.7 * f, 1.04 * f, 0.55 * f], top: 0.3, harm, op: 0.004, af: 0.022, ruw: 0.04, sterk }];
+    return [tonen, eigen.nog ? eigen.tempo * (0.8 + 0.4 * kans()) : 3 + 11 * kans()];
+  },
+  // een merel fluit drie tot vijf rustige tonen, met zacht en hoog gekwetter erachteraan, en wacht dan. Hij heeft een vast rijtje strofen
+  merel({ kans, eigen }) {
+    eigen.strofen ??= Array.from({ length: 12 }, () => {
+      const n = 3 + Math.floor(kans() * 3), heel = 1.75 * (0.8 + 0.4 * kans()), uit = []; let na = 0, f = 1700 + 700 * kans();
+      const stuk = Array.from({ length: n }, () => 0.6 + 0.8 * kans()), som = stuk.reduce((a, b) => a + b, 0);
+      for (const deel of stuk) {
+        const plek = (deel / som) * heel, duur = plek * (0.62 + 0.14 * kans()), stap = [0.84, 0.89, 1.06, 1.12, 1.19, 1.26, 1.33][Math.floor(kans() * 7)]; f = klem(kans() < 0.5 ? f * stap : f / stap, 1550, 2850);
+        const buig = kans(), e = buig < 0.35 ? f : f * (buig < 0.7 ? 1.1 + 0.12 * kans() : 0.84 + 0.08 * kans());          // recht, omhoog of omlaag
+        uit.push({ na, duur, f: [f * (0.97 + 0.03 * kans()), f, e], top: 0.35 + 0.3 * kans(), harm: [1, 0.05, 0.015], op: 0.025, af: 0.045, tril: kans() < 0.22 ? [24 + 12 * kans(), 0.03] : null, sterk: 10 ** (0.0375 * Math.min(0, (f - 2500) / 50)) * (0.85 + 0.15 * kans()) });
+        na += plek;
+      }
+      const kwet = na + 0.02, eind = kwet + 0.64 * (0.6 + 0.8 * kans());
+      for (na = kwet; na < eind; ) { const g = 3950 * (0.75 + 0.6 * kans()), duur = 0.03 + 0.06 * kans(); uit.push({ na, duur, f: [g, g * (0.75 + 0.6 * kans()), g * (0.7 + 0.5 * kans())], top: 0.3 + 0.4 * kans(), harm: [1, 0.12], op: 0.006, af: 0.014, ruw: 0.07, sterk: 0.16 + 0.14 * kans() }); na += duur + 0.006 + 0.03 * kans(); }
+      return uit;
+    });
+    const s = eigen.strofen[Math.floor(kans() * 12)], w = 0.99 + 0.02 * kans();
+    return [s.map((t) => ({ ...t, f: t.f.map((f) => f * w) })), s.at(-1).na + 2.4 + 6.3 * kans() ** 1.9];
+  },
+  // een kauw roept een paar keer kort en rauw, en dan is het lang stil
+  kauw({ kans, eigen }) {
+    eigen.nog ??= 0; if (eigen.nog-- <= 0) { eigen.nog = 1 + Math.floor(kans() * 3); eigen.f = 0.88 + 0.24 * kans(); eigen.duur = 0.15 + 0.09 * kans(); }
+    const f = eigen.f * (0.97 + 0.06 * kans());
+    return [[{ duur: eigen.duur * (0.92 + 0.16 * kans()), f: [780 * f, 850 * f, 560 * f], top: 0.2, harm: [0.4, 1, 0.55, 0.42, 0.3, 0.22, 0.15, 0.1, 0.07, 0.05], op: 0.01, af: 0.06, ruw: 0.09, rol: [68, 0.3], sterk: 0.75 + 0.35 * kans() }], eigen.nog ? 0.5 + 1.5 * kans() : 8 + 30 * kans()];
+  },
+  // een stadsduif koert: laag en rollend, een paar keer achter elkaar
+  duif({ kans, eigen }) {
+    eigen.nog ??= 0; if (eigen.nog-- <= 0) { eigen.nog = 2 + Math.floor(kans() * 3); eigen.f = 0.92 + 0.16 * kans(); }
+    const f = eigen.f * (0.98 + 0.04 * kans()), harm = [1, 0.1], duur = 0.71 + 0.12 * kans();
+    return [[{ duur: duur * 0.3, f: [205 * f, 260 * f, 285 * f], harm, op: 0.07, af: 0.05, rol: [22, 0.6], sterk: 0.45 }, { na: duur * 0.32, duur: duur * 0.68, f: [290 * f, 410 * f, 330 * f], top: 0.4, harm, op: 0.06, af: 0.17, rol: [24, 0.45], sterk: 1 }], eigen.nog ? duur + 0.25 + 0.3 * kans() : 9 + 26 * kans()];
+  },
+};
+const ROEP = { mus: 2.32, merel: 2.69, kauw: 1.5, duif: 3.2 };          // brengt elke roep op hetzelfde niveau; zie KLANKEN
+/** Deeltonen van een kerkklok, als veelvoud van de slagtoon: [toon, sterkte, nagalm in s]. De eerste vijf heten bromtoon, slagtoon, kleine terts, kwint en octaaf. */
+const DEELTONEN = [[0.5, 0.5, 26], [1, 0.55, 15], [1.189, 0.6, 12], [1.4985, 0.25, 7], [2, 1, 8.5], [2.52, 0.35, 4], [3.0, 0.5, 4.2], [4.1, 0.42, 2.6], [5.35, 0.3, 1.7], [6.7, 0.2, 1.1], [8.2, 0.13, 0.7]];
+
+/** Hoe een vloer klinkt onder een schoen met een leren zool en een hak. tikken: [Hz, sterkte, nagalm in s] van wat er meetrilt; ruis: [van Hz, tot Hz, sterkte, s] van het
+ *  tikken zelf; gruis: hetzelfde voor zand en steentjes onder de zool; korrels: [aantal, van Hz, tot Hz, sterkte] losse steentjes; zacht: hoe veel doffer de teen is.
+ *  sterk brengt elke stap op hetzelfde niveau; zie KLANKEN. */
+const VLOEREN = {
+  tegel: { sterk: 13, tikken: [[190, 0.35, 0.045], [430, 0.5, 0.032], [800, 0.75, 0.024], [1250, 0.55, 0.017], [2300, 0.34, 0.012], [3700, 0.2, 0.008]], ruis: [1800, 9000, 0.45, 0.0035], gruis: [3000, 9000, 0.05, 0.03] },
+  steen: { sterk: 19.1, tikken: [[160, 0.5, 0.04], [400, 0.75, 0.028], [630, 0.55, 0.02], [1200, 0.3, 0.012], [2200, 0.14, 0.008]], ruis: [1400, 7500, 0.35, 0.004], gruis: [2500, 8500, 0.09, 0.04] },
+  straat: { sterk: 20.4, tikken: [[145, 0.55, 0.038], [390, 0.75, 0.025], [620, 0.5, 0.017], [1150, 0.24, 0.01]], ruis: [1000, 6500, 0.32, 0.005], gruis: [2200, 8000, 0.13, 0.045] },
+  hout: { sterk: 16, tikken: [[92, 0.5, 0.16], [168, 0.65, 0.12], [285, 0.6, 0.085], [510, 0.5, 0.05], [940, 0.35, 0.028], [1800, 0.15, 0.015]], ruis: [900, 5000, 0.3, 0.004], gruis: [2000, 7000, 0.04, 0.03] },
+  metaal: { sterk: 6.9, tikken: [[210, 0.4, 0.12], [780, 0.45, 0.28], [1630, 0.35, 0.22], [2890, 0.25, 0.15], [4300, 0.14, 0.1]], ruis: [1800, 9000, 0.4, 0.003], gruis: [3000, 9000, 0.04, 0.03] },
+  grind: { sterk: 21.9, tikken: [[105, 0.5, 0.035], [240, 0.25, 0.02]], ruis: [900, 5000, 0.08, 0.02], gruis: [1200, 7000, 0.12, 0.09], korrels: [75, 1100, 5600, 0.34], zacht: 1 },
+  gras: { sterk: 61, tikken: [[78, 0.4, 0.045], [150, 0.3, 0.025]], ruis: [300, 1400, 0.1, 0.02], gruis: [1500, 6500, 0.09, 0.1], zacht: 1 },
+};
+
+/** Alles wat kort klinkt en dan wegsterft: getik, gebonk, steentjes en ruis. Voor voetstappen en de stationsklok. */
+class Tikker {
+  constructor(fs, kans) { this.fs = fs; this.kans = kans; this.tonen = []; this.ruisjes = []; }
+  toon(na, hz, sterk, nagalm) { this.tonen.push({ na: Math.round(na * this.fs), c: 2 * Math.cos((6.2832 * hz) / this.fs) * 10 ** (-3 / (nagalm * this.fs)), r: 10 ** (-6 / (nagalm * this.fs)), a: 0, b: Math.sin((6.2832 * hz) / this.fs) * sterk, nog: Math.round(nagalm * 1.3 * this.fs) }); }
+  ruis(na, van, tot, sterk, duur, op = 0) { this.ruisjes.push({ na: Math.round(na * this.fs), kv: pool(van, this.fs), kt: pool(tot, this.fs), v: 0, t: 0, h: sterk, rem: Math.exp(-1 / (duur * this.fs)), op: Math.round(op * this.fs), i: 0, nog: Math.round((op + duur * 7) * this.fs) }); }
+  /** Vult x aan. Geeft false als er niets meer klinkt. */
+  vul(x, n) {
+    for (const t of this.tonen) {
+      let i = Math.min(n, t.na); t.na -= i;
+      for (const eind = Math.min(n, i + t.nog), begin = i; i < eind || ((t.nog -= i - begin), false); i++) { const y = t.b; x[i] += y; t.b = t.c * y - t.r * t.a; t.a = y; }
+    }
+    for (const r of this.ruisjes) {
+      let i = Math.min(n, r.na); r.na -= i;
+      for (; i < n && r.nog > 0; i++, r.nog--) {
+        const w = this.kans() * 2 - 1; r.t += r.kt * (w - r.t); r.v += r.kv * (r.t - r.v);
+        const h = r.i < r.op ? r.i++ / r.op : (r.h2 = (r.h2 ?? 1) * r.rem);
+        x[i] += (r.t - r.v) * h * r.h;
+      }
+    }
+    if (this.tonen.length) this.tonen = this.tonen.filter((t) => t.nog > 0);
+    if (this.ruisjes.length) this.ruisjes = this.ruisjes.filter((r) => r.nog > 0);
+    return this.tonen.length + this.ruisjes.length > 0;
+  }
+}
+
+/** De soorten geluid. Elk krijgt de motor en zijn instellingen, en geeft { vul(x, n, bron) } dat x (leeg, n monsters) vult en zegt of er iets te horen is; slag() geeft een
+ *  teken om te klinken. De sterkte is zo gekozen dat 1 hoort bij het niveau dat geluid.toml noemt, op 1 m. los: klinkt maar af en toe, en hoort dus niet bij het bed. */
+export const KLANKEN = {
+  /** Alles ver weg bij elkaar: de stad, en de wind om de gebouwen. stad: hoe luid tegenover de wind bij 3 m/s. */
+  verte(K, { stad = 1, wind = 0.5 }) {
+    const { fs, kans } = K, a = pool(140, fs), b = pool(800, fs), c = pool(60, fs), zacht = pool(0.5, fs / BLOK);
+    let l1 = 0, l2 = 0, l3 = 0, l4 = 0, w1 = 0, w2 = 0, s1 = stad, h = 0, u = stad, t = kans() * 500;
+    return { vul(x, n, bron) {
+      t += n / fs; const v = K.wind.op(bron.p[0] * 0.2, bron.p[2] * 0.2) / 3, g = wind * v * v, k = pool(180 + 260 * v, fs), zwel = 0.75 + 0.5 * K.wind.ruis(t / 6 + 90);
+      s1 += (stad * zwel - s1) * zacht; const dh = (g - h) / n, du = (s1 - u) / n;
+      for (let i = 0; i < n; i++) {
+        const q = kans() * 2 - 1, r = kans() * 2 - 1; h += dh; u += du;
+        l1 += a * (q - l1); l2 += b * (q - l2); l3 += c * (l1 - l3); l4 += c * (l2 - l4);          // de stad: laag gerommel met wat helderder ruis erbij, zonder het allerlaagste
+        w1 += k * (r - w1); w2 += k * (w1 - w2);
+        x[i] = u * ((l1 - l3) * 16.4 + (l2 - l4) * 5.3) + h * w2 * 19.7;
+      }
+      return true;
+    } };
+  },
+  /** Bladeren in de wind: even sterk in elk octaaf van 500 tot 5000 Hz. Bij twee keer zo veel wind 9 dB luider. fijn: hoe hoog ze ruisen (een populier hoger dan een linde). */
+  blad(K, { fijn = 1 }) {
+    const { fs, kans } = K, hoog = pool(240 * fijn, fs), laag = pool(6000 * fijn, fs), P = [pool(1100 * fijn, fs), pool(3300 * fijn, fs)], tril = pool(5, fs / BLOK), G = new Float32Array(3).fill(1), naar = new Float32Array(3).fill(1);
+    let t1 = 0, v1 = 0, v2 = 0, p0 = 0, p1 = 0, h = 0;
+    return { vul(x, n, bron) {
+      const v = K.wind.op(bron.p[0], bron.p[2]) / 4, doel = v ** 1.5, dh = (doel - h) / n;
+      for (let k = 0; k < 3; k++) { if (kans() < 0.02) naar[k] = 0.7 + 0.6 * kans(); G[k] += (naar[k] - G[k]) * tril; }          // takken bewegen niet gelijk op: het ene deel van de ruis zwelt aan terwijl het andere afneemt
+      const [a, b, c] = G;
+      for (let i = 0; i < n; i++) {
+        const q = kans() * 2 - 1; h += dh;
+        t1 += laag * (q - t1); p0 += P[0] * (t1 - p0); p1 += P[1] * (t1 - p1);
+        const y = a * p0 * 3 + b * (p1 - p0) * 1.7 + c * (t1 - p1) * 1.15; v1 += hoog * (y - v1); v2 += hoog * (y - v1 - v2);
+        x[i] = h * (y - v1 - v2) * 1.67;
+      }
+      return doel > 1e-3;
+    } };
+  },
+  vogel(K, { soort, rust = 1 }) {
+    const { fs, kans } = K, tonen = [], eigen = {}, V = { kans, eigen };
+    let wacht = kans() * 12 * rust;
+    return { los: true, vul(x, n) {
+      wacht -= n / fs;
+      if (wacht <= 0) {
+        const [nieuw, daarna] = VOGELS[soort](V);
+        for (const b of nieuw) { let t = tonen.find((y) => y.nog <= 0); if (!t) { if (tonen.length > 23) break; tonen.push(t = new Toon(fs, kans)); } t.begin({ ...b, sterk: b.sterk * ROEP[soort] }); }
+        wacht += daarna > 1.9 ? daarna * rust : daarna;
+      }
+      let klinkt = false;
+      for (const t of tonen) if (t.nog > 0) { t.vul(x, n); klinkt = true; }
+      return klinkt;
+    }, slag() { wacht = 0; } };
+  },
+  /** Een kerkklok die het uur slaat. */
+  luiklok(K, { toon = 262 }) {
+    const { fs, kans } = K, D = DEELTONEN.map(([m, a, nagalm]) => ({ c: 2 * Math.cos((6.2832 * m * toon) / fs) * 10 ** (-3 / (nagalm * fs)), r: 10 ** (-6 / (nagalm * fs)), s: Math.sin((6.2832 * m * toon) / fs) * a, a: 0, b: 0, los: 1 + (kans() - 0.5) * 0.002 })), T = new Tikker(fs, kans);
+    let slagen = 0, wacht = 0, nog = 0;
+    return { los: true, slag(keer = 1) { slagen = keer; wacht = 0; }, vul(x, n) {
+      if (slagen > 0 && (wacht -= n / fs) <= 0) { slagen--; wacht = 2.6; nog = 24 * fs; const h = 0.92 + 0.16 * kans(); for (const d of D) d.b += d.s * h; T.ruis(0, 700, 5000, 2.3, 0.012); T.toon(0, 380, 1.8, 0.06); }
+      if (nog <= 0) return false;
+      nog -= n;
+      for (const d of D) { let { a, b } = d; for (let i = 0; i < n; i++) { const y = b; x[i] += y * 1.62; b = d.c * y - d.r * a; a = y; } d.a = a; d.b = b; }
+      T.vul(x, n);
+      return true;
+    } };
+  },
+  /** De stationsklok: een elektromagneet trekt aan, de wijzer valt in zijn volgende stand. */
+  tik(K) {
+    const T = new Tikker(K.fs, K.kans);
+    return { los: true, slag() {
+      const { kans } = K, w = () => 0.96 + 0.08 * kans();
+      for (const [na, h] of [[0, 13.8], [0.055 + 0.012 * kans(), 8.3]]) { for (const [hz, a, s] of [[310, 0.5, 0.05], [870, 0.6, 0.03], [1720, 0.45, 0.022], [2950, 0.35, 0.014], [4600, 0.2, 0.008]]) T.toon(na, hz * w(), a * h, s); T.ruis(na, 1500, 9000, 0.5 * h, 0.003); }
+    }, vul: (x, n) => T.vul(x, n) };
+  },
+  /** Je eigen voetstappen. */
+  voet(K) {
+    const { fs, kans } = K, T = new Tikker(fs, kans);
+    /** Een voet die neerkomt. sterk: hoe hard; dof: 0 is een harde hak, 1 een zachte teen. */
+    const raakt = (V, na, sterk, dof) => {
+      const w = 0.94 + 0.12 * kans(), z = V.zacht ? 0 : dof;
+      for (const [hz, a, s] of V.tikken) T.toon(na, hz * w * (0.98 + 0.04 * kans()), a * sterk * (0.8 + 0.4 * kans()) / (1 + ((z * hz) / 700) ** 1.5), s);
+      const [v, t, a, s] = V.ruis; T.ruis(na, v, t * (1 - 0.5 * z), a * sterk * (1 - 0.55 * z), s * (1 + z));
+      const [gv, gt, ga, gs] = V.gruis; T.ruis(na + 0.004, gv, gt, ga * sterk * (0.6 + 0.8 * kans()), gs * (0.7 + 0.6 * kans()), V.zacht ? gs * 0.7 : 0.004);
+      if (V.korrels) { const [m, hv, ht, h] = V.korrels; for (let k = Math.round(m * Math.min(1.6, 0.4 + (0.6 * sterk) / V.sterk)); k--; ) T.toon(na + 0.15 * kans() ** 1.4, hv * (ht / hv) ** kans(), h * sterk * kans() ** 2.5, 0.0025 + 0.006 * kans()); }
+    };
+    return {
+      /** wat: 'stap', 'af' (je springt op) of 'land'. hard: 0,3 sluipen, 1 lopen, 1,7 rennen. db: hoeveel luider deze vloer is dan geluid.toml bij voet zegt. */
+      stap({ vloer, hard = 1, wat = 'stap', db = 0 }) {
+        const V = VLOEREN[vloer] || VLOEREN.steen, s = V.sterk * 10 ** (db / 20) * hard * (0.85 + 0.3 * kans());
+        if (wat === 'land') { raakt(V, 0, s * 1.5, 0.35); raakt(V, 0.018 + 0.02 * kans(), s * 1.25, 0.3); raakt(V, 0.09 + 0.03 * kans(), s * 0.4, 0.8); } else if (wat === 'af') { raakt(V, 0, s * 0.7, 0.75); } else {
+          // hiel en dan teen. Bij rennen komen ze bijna samen neer
+          raakt(V, 0, s, hard < 0.6 ? 0.6 : 0.05); raakt(V, (hard > 1.3 ? 0.045 : 0.12) * (0.85 + 0.3 * kans()), s * (0.35 + 0.15 * kans()), 0.75);
+        }
+      },
+      vul: (x, n) => T.vul(x, n),
+    };
+  },
+  /** Een klap in je handen: zo hoor je meteen hoe een plek nagalmt. */
+  klap(K) {
+    const T = new Tikker(K.fs, K.kans);
+    return { slag(h = 1) { const w = 0.9 + 0.2 * K.kans(); T.ruis(0, 900 * w, 4200 * w, 24 * h, 0.004); T.ruis(0.0015, 500 * w, 2300 * w, 19.5 * h, 0.0075); T.toon(0, 1050 * w, 5.1 * h, 0.022); T.toon(0.001, 1750 * w, 3.3 * h, 0.015); }, vul: (x, n) => T.vul(x, n) };
+  },
+  /** Voor de toetsen: een knal (slag), of zolang hij aan staat ruis of een toon. herhaal: na zoveel monsters begint de ruis opnieuw. */
+  proef(K, { ruis = 0, toon = 0, herhaal = 0 }) {
+    let knal = 0, fase = 0, j = 0; const vast = Float32Array.from({ length: herhaal }, () => (K.kans() * 2 - 1) * ruis);
+    return { slag(h = 1) { knal = h; }, vul(x, n) { x[0] = knal; const k = knal; knal = 0; if (herhaal) for (let i = 0; i < n; i++, j = (j + 1) % herhaal) x[i] += vast[j]; else if (ruis) for (let i = 0; i < n; i++) x[i] += (K.kans() * 2 - 1) * ruis; if (toon) for (let i = 0; i < n; i++) { fase += toon / K.fs; x[i] += Math.sin(6.283185307 * fase); } return k !== 0 || ruis > 0 || toon > 0; } };
+  },
+};
+
+// ---------------------------------------------------------------- een bron om je hoofd
+const RING = 16384, RM = RING - 1;         // monsters: zo lang blijft een geluid bewaard, 340 ms
+const BEGIN = 2048, KRAP = 64;             // monsters: zo ver ligt een geluid in het begin klaar. Loop je er 14 m naartoe, dan is dat op en begint het opnieuw
+const OVER = 0.16;                         // s: overvloeien van de ene weg naar de andere
+const DRAAI = 4;                           // rad per s: zo snel mag geluid uit de verte van een andere kant gaan komen, bijvoorbeeld als je door een deur loopt
+const ERBIJ = 0.6;                         // s: zo lang doet een geluid dat er onderweg bij komt, of weggaat, over opkomen en wegsterven
+const HAP = 0.6;                           // de hap van de oorschelp: 9 dB (het kwadraat hiervan)
+const X = new Float32Array(BLOK), DROOG = new Float32Array(BLOK), A = { x: 0, y: 0, z: 0, l: 0 };
+/** Schuift een sterkte g (amplitude) naar doel, zonder sprong. */
+function glijd(g, doel, a, hoogstens) {
+  if (doel < 1e-6) { if (g < 1e-5) return 0; doel = 1e-6; }
+  if (g < doel * 0.03) g = doel * 0.03;                 // zo zacht valt het begin niet op
+  return g * Math.exp(klem(Math.log(doel / g) * a, -hoogstens, hoogstens));
+}
+
+/** Een weg naar je oren: van de bron zelf, of van een hoek waar het geluid omheen buigt. */
+class Weg {
+  constructor(w) { this.w = w; this.punt = [...(w.ver || w.punt)]; this.rest = w.rest; this.nul = null; this.d = [0, 0]; this.x1 = [0, 0]; this.y1 = [0, 0]; }
+}
+
+class Bron {
+  constructor(K, { nr, klank, p = [0, 0, 0], db = 60, eigen = false, breed = 0, zaad = 1, ...rest }) {
+    this.nr = nr; this.p = [...p]; this.naar = [...p]; this.sterk = pascal(db); this.eigen = eigen; this.breed = breed;
+    this.geluid = KLANKEN[klank]({ fs: K.fs, wind: K.wind, kans: toeval(zaad * 7919 + nr * 104729) }, rest);
+    this.ring = new Float32Array(RING); this.t = 0; this.stil = 1e9; this.vers = true;      // stil: zoveel monsters geleden klonk er voor het laatst iets
+    this.lo = this.mi = this.sy = this.dof = this.sch = 0; this.g = new Float32Array(3); this.r = new Float32Array(3);        // g, r: sterkte rechtstreeks en naar de galm, per toonhoogte
+    this.hap = new Float64Array(4); this.sterkte = this.galm = null; this.hier = 0; this.meng = this.mengNaar = 1;       // hier: hoe luid hij bij je oor is; meng: zie BED
+    this.weg = eigen ? new Weg({ punt: p, rest: 0, soort: 2 }) : null; this.vorig = this.straks = null; this.over = 1;
+    this.op = K.sprong || eigen ? 1 : 0; this.opNaar = 1;                                    // 0 is stil, 1 klinkt. Bij 0 op weg naar 0 mag hij weg
+  }
+  /** Een nieuwe weg naar je oor, van ruimte.js: { soort, punt, rest, ver, sterkte, galm }. */
+  zetWeg(w, meteen) {
+    if (meteen) { this.vorig = null; this.over = 1; this.vers = true; this.ring.fill(0); }
+    this.sterkte = w.sterkte; this.galm = w.galm;
+    const o = this.weg?.w;
+    if (!o || meteen) { this.weg = new Weg(w); return; }
+    if (w.soort === 0) return;                             // alleen nog galm: het rechtstreekse geluid sterft weg waar het was
+    const anders = !!o.ver !== !!w.ver || (o.soort === 3) !== (w.soort === 3) || (w.soort === 3 && Math.hypot(...w.punt.map((x, k) => x - o.punt[k])) > 0.75) || Math.abs(o.rest - w.rest) > 2;
+    if (!anders) this.weg.w = w; else if (this.over < 1) this.straks = w; else this.wissel(w);
+  }
+  /** Net om de hoek komt een geluid opeens ergens anders vandaan: de oude weg sterft uit terwijl de nieuwe opkomt. */
+  wissel(w) { this.vorig = this.weg; this.weg = new Weg(w); this.over = 0; }
+}
+
+/** De ruimte om je heen: een stuk vroege weerkaatsingen op vaste tijden, en daarna een netwerk van lijnen dat steeds zachter rondgaat. Twee groepen van acht
+ *  lijnen, zodat het eerst snel en daarna langzaam kan wegsterven, zoals onder de kap. */
+const VAKKEN = [0.0015, 0.01, 0.02, 0.035, 0.05, 0.08, 0.12], AANTAL = [4, 6, 9, 9, 13, 13];       // s: grenzen van het vroege deel, en het aantal weerkaatsingen per stuk en per oor
+const LIJNEN = [29.1, 33.7, 37.9, 41.3, 46.7, 51.1, 56.9, 63.1, 31.3, 35.9, 39.7, 44.9, 48.7, 54.1, 60.3, 67.7], MAAT = 4096, SMEER = [1.13, 2.41, 4.07, 6.31];             // ms
+class Galm {
+  constructor(fs, kans) {
+    this.fs = fs; const N = (this.N = 2 ** Math.ceil(Math.log2(0.16 * fs))); this.M = N - 1; this.w = 0;
+    this.scherp = [0, 1, 2].map(() => new Float32Array(N)); this.gesmeerd = [0, 1, 2].map(() => new Float32Array(N)); this.laat = [0, 1].map(() => new Float32Array(N));
+    this.kL = pool(KNIP[0], fs); this.kM = pool(KNIP[1], fs); this.s = new Float64Array(4);
+    this.smeer = SMEER.map((ms) => ({ b: new Float32Array(Math.round((ms / 1000) * fs)), i: 0 })); const midden = SMEER.reduce((a, b) => a + b, 0) / 1000;
+    const maak = (n, k) => Array.from({ length: n }, (_, i) => ({ d: Math.round((VAKKEN[k] + ((i + 0.15 + 0.7 * kans()) / n) * (VAKKEN[k + 1] - VAKKEN[k]) - (k > 1 ? midden : 0)) * fs), t: kans() < 0.5 ? -1 : 1 }));
+    // lage tonen van een paar weerkaatsingen versterken elkaar, of doven elkaar uit. Kies uit een aantal worpen die waarbij elke toon even sterk blijft
+    const scheef = (T) => { let e = 0; for (const [van, tot] of [[88, 177], [177, 354], [354, 707], [707, 1414]]) { let s = 0; for (let q = 0; q < 7; q++) { const w = (6.2832 * van * (tot / van) ** ((q + 0.5) / 7)) / fs; let a = 0, b = 0; for (const { d, t } of T) { a += t * Math.cos(w * d); b += t * Math.sin(w * d); } s += (a * a + b * b) / T.length / 7; } e += Math.log(s) ** 2; } return e; };
+    this.tikken = AANTAL.map((n, k) => [0, 1].map(() => { let best = null, m = Infinity; for (let keer = 0; keer < 60; keer++) { const T = maak(n, k), e = scheef(T); if (e < m) { m = e; best = T; } } return best; }));
+    const priem = (n) => { for (;; n++) { let k = 2; while (k * k <= n && n % k) k++; if (k * k > n) return n; } };
+    this.lijn = LIJNEN.map((ms, j) => ({ m: priem(Math.round((ms / 1000) * fs)), b: new Float32Array(MAAT * Math.ceil(fs / 48000)), lo: 0, mi: 0, g: new Float32Array(3).fill(0.5), uit: new Float32Array(BLOK), na: Math.max(1, Math.round((0.12 - midden - (ms / 1000) * (1 - (((j * 5) % 8) + kans()) / 8)) * fs)), teken: kans() < 0.5 ? -1 : 1, golf: j % 4 === 1 ? 0.31 + 0.23 * kans() : 0, fase: kans() }));
+    this.lw = 0; this.som = [0, 1].map((h) => this.lijn.slice(h * 8, h * 8 + 8).reduce((a, l) => a + l.m, 0)); this.midden = midden * fs;          // midden: zo veel later komt het zwaartepunt van een wolkje
+    this.na = [0, 1].map((h) => this.midden + this.lijn.slice(h * 8, h * 8 + 8).reduce((a, l) => a + l.na / 8, 0));                                 // zo laat gaat het geluid gemiddeld de lijnen in
+    this.kort = new Float32Array(18); this.in = new Float32Array(6); this.doel = null; this.balans = new Float32Array(2).fill(1); this.nieuw = true;
+  }
+  /** vorm: uit vormVan in ruimte.js. kort: energie per vroeg stuk en toonhoogte; D en T: per groep en toonhoogte de energie per seconde en de nagalmtijd (s). */
+  zet(vorm, meteen) {
+    const { fs } = this, H = [], weg = (s, t) => 10 ** ((-3 * s) / (fs * klem(t, 0.12, 14)));          // zo veel zachter is het na s monsters bij nagalmtijd t
+    if (meteen) { this.nieuw = true; this.leeg(); }
+    for (let h = 0; h < 2; h++) for (let b = 0; b < 3; b++) H.push(Math.sqrt((Math.max(0, vorm.D[h * 3 + b]) * this.som[h]) / (64 * fs)) * weg(this.na[h], vorm.T[h * 3 + b]));
+    this.doel = { kort: Float32Array.from(vorm.kort, (e, i) => Math.sqrt(Math.max(0, e) / AANTAL[Math.floor(i / 3)])), in: H, T: vorm.T };
+    // de dempers in de lijnen: zo dat de octaven van elke toonhoogte samen in de gevraagde tijd wegsterven
+    const reactie = OCTAVEN.map((f) => [this.kL, this.kM].map((k) => { const c = Math.cos((6.2832 * f) / fs), s = Math.sin((6.2832 * f) / fs), re = 1 - (1 - k) * c, im = (1 - k) * s, d = re * re + im * im; return [(k * re) / d, (-k * im) / d]; }));
+    this.lijn.forEach((l, j) => {
+      const h = j >> 3, doel = [0, 1, 2].map((b) => weg(l.m, vorm.T[h * 3 + b])), g = [...doel];
+      for (let keer = 0; keer < 10; keer++) for (let b = 0; b < 3; b++) {
+        const [van, tot] = GROEP[b], macht = Math.max(1, (0.25 * vorm.T[h * 3 + b] * fs) / l.m); let e = 0;          // na zo veel rondjes, 15 dB zachter, moet het kloppen
+        for (let o = van; o < tot; o++) { const [[ar, ai], [mr, mi]] = reactie[o], re = g[0] * ar + g[1] * (mr - ar) + g[2] * (1 - mr), im = g[0] * ai + g[1] * (mi - ai) - g[2] * mi; e += (re * re + im * im) ** macht / (tot - van); }
+        g[b] = klem((g[b] * doel[b]) / e ** (0.5 / macht), 0, 1);
+      }
+      l.naar = g; l.eerder = weg(l.na + this.midden - this.na[h], vorm.T[h * 3 + 1]);
+    });
+  }
+  /** Alles eruit, voor als je ergens anders bent neergezet. */
+  leeg() { for (const a of [...this.scherp, ...this.gesmeerd, ...this.laat, ...this.smeer.map((s) => s.b), ...this.lijn.map((l) => l.b)]) a.fill(0); this.s.fill(0); for (const l of this.lijn) l.lo = l.mi = 0; }
+
+  /** W: wat de ruimte in gaat. Telt de galm bij L en R op. */
+  vul(W, L, R, n, stap) {
+    if (!this.doel) return;
+    const { M, w, scherp, gesmeerd, laat, s, kL, kM, doel, kort, balans } = this, a = this.nieuw ? 1 : stap.a, h = this.nieuw ? 1e9 : stap.h, zacht = this.nieuw ? 1 : 1 - Math.exp(-n / (this.fs * 0.12));
+    this.nieuw = false;
+    for (let i = 0; i < 18; i++) kort[i] = glijd(kort[i], doel.kort[i], a, h);
+    const u = this.in; for (let i = 0; i < 6; i++) u[i] = glijd(u[i], doel.in[i], a, h);
+    // smeren: elke tik wordt een wolkje, anders ratelt het
+    const Y = X; Y.set(W.subarray(0, n));
+    for (const f of this.smeer) { const { b } = f, m = b.length; let { i: q } = f; for (let i = 0; i < n; i++) { const v = b[q], y = v - 0.62 * Y[i]; b[q] = Y[i] + 0.62 * y; Y[i] = y; if (++q === m) q = 0; } f.i = q; }
+    {
+      const [a0, a1, a2] = scherp, [b0, b1, b2] = gesmeerd, [c0, c1] = laat;
+      let [l, m, p, q] = s;
+      for (let i = 0; i < n; i++) {
+        const k = (w + i) & M, x = W[i] + 1e-18, y = Y[i]; l += kL * (x - l); m += kM * (x - m); a0[k] = l; a1[k] = m - l; a2[k] = x - m;
+        p += kL * (y - p); q += kM * (y - q); const o = p, r = q - p, t = y - q; b0[k] = o; b1[k] = r; b2[k] = t; c0[k] = u[0] * o + u[1] * r + u[2] * t; c1[k] = u[3] * o + u[4] * r + u[5] * t;
+      }
+      s[0] = l; s[1] = m; s[2] = p; s[3] = q;
+    }
+    // het vroege deel
+    for (let k = 0; k < 6; k++) {
+      const [r0, r1, r2] = k < 2 ? scherp : gesmeerd, e0 = kort[k * 3], e1 = kort[k * 3 + 1], e2 = kort[k * 3 + 2];
+      if (e0 + e1 + e2 < 1e-5) continue;
+      for (let oor = 0; oor < 2; oor++) { const uit = oor ? R : L, b = balans[oor]; for (const { d, t } of this.tikken[k][oor]) { const x0 = e0 * t * b, x1 = e1 * t * b, x2 = e2 * t * b, van = w - d + this.N; for (let i = 0; i < n; i++) { const q = (van + i) & M; uit[i] += x0 * r0[q] + x1 * r1[q] + x2 * r2[q]; } } }
+    }
+    // het late deel: lezen en dempen, mengen, en terugschrijven met wat er nieuw bij komt
+    const B = this.lijn[0].b.length - 1, lw = this.lw;
+    for (const l of this.lijn) {
+      const { b, m, uit, g } = l; let { lo, mi } = l;
+      for (let k = 0; k < 3; k++) g[k] += (l.naar[k] - g[k]) * zacht;
+      const [g0, g1, g2] = g;
+      if (l.golf) {                                       // een paar lijnen worden heel langzaam langer en korter, anders gaat het fluiten
+        l.fase += (l.golf * n) / this.fs; l.fase -= Math.floor(l.fase); const nu = 7 * Math.sin(6.2832 * l.fase); let d = m - 8 + (l.was ?? nu); const dd = (nu - (l.was ?? nu)) / n; l.was = nu;
+        for (let i = 0; i < n; i++) { d += dd; const q = lw + i - d + b.length, j = Math.floor(q), f = q - j, x0 = b[(j - 1) & B], x1 = b[j & B], x2 = b[(j + 1) & B], x3 = b[(j + 2) & B], x = x1 + 0.5 * f * (x2 - x0 + f * (2 * x0 - 5 * x1 + 4 * x2 - x3 + f * (3 * (x1 - x2) + x3 - x0))); lo += kL * (x - lo); mi += kM * (x - mi); uit[i] = g0 * lo + g1 * (mi - lo) + g2 * (x - mi); }
+      } else for (let i = 0; i < n; i++) { const x = b[(lw + i - m + b.length) & B]; lo += kL * (x - lo); mi += kM * (x - mi); uit[i] = g0 * lo + g1 * (mi - lo) + g2 * (x - mi); }
+      l.lo = Math.abs(lo) < 1e-20 ? 0 : lo; l.mi = Math.abs(mi) < 1e-20 ? 0 : mi;
+    }
+    for (let k = 0; k < 16; k++) { const { uit } = this.lijn[k], l = k & 1 ? -balans[0] : balans[0], r = k & 2 ? -balans[1] : balans[1]; for (let i = 0; i < n; i++) { L[i] += l * uit[i]; R[i] += r * uit[i]; } }
+    for (let h2 = 0; h2 < 16; h2 += 8) for (let d = 1; d < 8; d *= 2) for (let j = 0; j < 8; j++) if (!(j & d)) { const p = this.lijn[h2 + j].uit, q = this.lijn[h2 + j + d].uit; for (let i = 0; i < n; i++) { const x = p[i], y = q[i]; p[i] = x + y; q[i] = x - y; } }
+    for (let j = 0; j < 16; j++) { const l = this.lijn[j], { b, uit } = l, c = laat[j >> 3], t = l.teken * l.eerder, van = w - l.na + this.N; for (let i = 0; i < n; i++) b[(lw + i) & B] = uit[i] * 0.35355339 + t * c[(van + i) & M]; }
+    this.lw = (lw + n) & B; this.w = (w + n) & M;
+  }
+}
+
+// ---------------------------------------------------------------- de motor
+export class Klank {
+  constructor(fs, zaad = 1) {
+    this.fs = fs; this.kans = toeval(zaad); this.wind = new Wind(this.kans); this.bronnen = new Map();
+    this.oor = [0, 0, 0]; this.naar = [0, 0, 0]; this.yaw = this.pitch = this.yawNaar = this.pitchNaar = 0; this.H = new Float64Array(9);
+    this.galm = new Galm(fs, toeval(4711)); this.in = new Float32Array(RING); this.n = 0; this.W = new Float32Array(BLOK); this.som = this.kant = null; this.vlakken = [];
+    this.spiegels = Array.from({ length: 6 }, () => ({ h: [0, 0], d: [0, 0] })); this.kL = pool(KNIP[0], fs); this.kM = pool(KNIP[1], fs); this.kZ = pool(420, fs);
+    this.tl = new Float32Array(BLOK); this.tr = new Float32Array(BLOK); this.zij = 0; this.mid = 0;
+    this.volume = this.volumeNaar = 1; this.volumeIn = 0.15; this.open = 0; this.openNaar = 0; this.sprong = true; this.straks = null;          // open: 0 is stil, 1 klinkt
+    this.bed = 45; this.gehoor = 0; this.rem = 1;                                                   // bed en gehoor: dB
+  }
+
+  /** Wat geluid.js stuurt. */
+  bericht(m) {
+    if (m.oor) { this.naar = m.oor; this.yawNaar = m.yaw; this.pitchNaar = m.pitch; }
+    if (m.sprong) { this.sprong = true; this.openNaar = 0; }                       // ergens anders neergezet: even dicht, en weer open zodra de nieuwe ruimte er is
+    if (m.leeg) this.bronnen.clear();
+    if (m.bron) this.bronnen.set(m.bron.nr, new Bron(this, m.bron));
+    if (m.weg !== undefined) { const b = this.bronnen.get(m.weg); if (b) b.opNaar = 0; }
+    if (m.plek) for (const [nr, p] of m.plek) { const b = this.bronnen.get(nr); if (b) b.naar = p; }
+    if (m.slag) { const b = this.bronnen.get(m.slag[0]); b?.geluid.slag?.(b.eigen ? (m.slag[1] ?? 1) * 10 ** (this.eigen(b) / 20) : m.slag[1]); }
+    if (m.stap) for (const b of this.bronnen.values()) if (b.eigen) b.geluid.stap?.({ ...m.stap, db: (m.stap.db || 0) + this.eigen(b, m.stap.db) });
+    if (m.wind !== undefined) this.wind.naar = m.wind;
+    if (m.volume !== undefined) { this.volumeNaar = m.volume; this.volumeIn = m.in || 0.15; this.volume = m.van ?? this.volume; }        // in: s, zo langzaam; van: begin daar
+    if (m.ruimte && (!this.sprong || m.ruimte.sprong)) this.zetRuimte(m.ruimte);
+  }
+  zetRuimte(r) {
+    const meteen = this.sprong;
+    if (meteen && this.open > 0) { this.straks = r; return; }
+    this.galm.zet(r.vorm, meteen); this.som = r.som; this.kant = r.kant; this.vlakken = r.vlakken.filter((v) => v.richting[1] > -0.9);       // de vloer zit al in het geluid van een stap
+    if (meteen) {
+      this.sprong = false; this.openNaar = 1; this.oor = [...this.naar]; this.yaw = this.yawNaar; this.pitch = this.pitchNaar; this.in.fill(0);
+      for (const b of this.bronnen.values()) { b.p = [...b.naar]; b.vers = true; b.ring.fill(0); b.ruw?.fill(0); }
+    }
+    for (const [nr, w] of r.wegen) this.bronnen.get(nr)?.zetWeg(w, meteen);
+    this.mengen(meteen);
+  }
+  /** Hoe luid is het bed hier, en wat steekt erboven uit? */
+  mengen(meteen) {
+    let bed = 100;
+    for (const b of this.bronnen.values()) if (b.sterkte && !b.eigen) { const { w } = b.weg, ver = w.ver ? 1 : 1 / Math.max(DICHTST, Math.hypot(...w.punt.map((x, k) => x - this.naar[k])) + w.rest) ** 2; b.hier = (b.sterk ** 2 / 4e-10) * (b.sterkte[1] * ver + b.galm[1]); if (!b.geluid.los) bed += b.hier; }
+    this.bed = 10 * Math.log10(bed);
+    for (const b of this.bronnen.values()) if (!b.eigen) { b.mengNaar = 10 ** (temper(10 * Math.log10(b.hier + 1e-9) - this.bed, BOVEN) / 20); if (meteen) b.meng = b.mengNaar; }
+    if (meteen) this.gehoor = this.volumeVoor();
+  }
+  volumeVoor() { return klem((BED.nul - this.bed) * BED.deel, -BED.meest, BED.meest); }
+  /** Hoeveel dB zachter een geluid dat je zelf maakt klinkt dan in het echt. */
+  eigen(b, db = 0) { return temper(10 * Math.log10((b.sterk ** 2 / 4e-10) * (1 / 1.5 ** 2 + (this.som?.[1] || 0))) + db - this.bed, EIGEN); }
+
+  /** Maakt n monsters (hoogstens 128) in L en R. */
+  vul(L, R, n = L.length) {
+    if (!this.volume && !this.volumeNaar) { L.fill(0); R.fill(0); return; }              // uit, of de film speelt nog
+    const { fs, W, oor, naar, H, galm, kant } = this, dt = n / fs, volg = 1 - Math.exp(-dt / 0.03), stap = { a: 1 - Math.exp(-dt / TRAAG), h: (HARDST * dt * Math.LN10) / 20, volg: 1 - Math.exp(-dt / 0.08), draai: DRAAI * dt };
+    if (this.straks && this.open <= 0) { const r = this.straks; this.straks = null; this.zetRuimte(r); }
+    L.fill(0); R.fill(0); this.wind.t += dt; this.wind.kracht += (this.wind.naar - this.wind.kracht) * dt;
+    for (let k = 0; k < 3; k++) oor[k] += (naar[k] - oor[k]) * volg;
+    let dy = this.yawNaar - this.yaw; dy -= 6.283185307 * Math.round(dy / 6.283185307); this.yaw += dy * volg; this.pitch += (this.pitchNaar - this.pitch) * volg;
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    H[0] = cy; H[1] = 0; H[2] = -sy; H[3] = -sy * cp; H[4] = sp; H[5] = -cy * cp; H[6] = sy * sp; H[7] = cp; H[8] = cy * sp;          // rechts, vooruit en boven, vanuit je hoofd
+    for (const b of this.bronnen.values()) this.speel(b, L, R, n, stap);
+    // de galm klinkt uit de richting waar hij vandaan komt een beetje sterker
+    if (kant) { const r = 0.7 * (kant[0] * H[0] + kant[2] * H[2]), v = galm.balans; v[0] += (Math.sqrt(1 - r) - v[0]) * stap.volg; v[1] += (Math.sqrt(1 + r) - v[1]) * stap.volg; }
+    for (let i = 0, q = this.n; i < n; i++, q = (q + 1) & RM) { W[i] = this.in[q]; this.in[q] = 0; }
+    this.n = (this.n + n) & RM;
+    const { tl, tr, kZ } = this; tl.fill(0); tr.fill(0); galm.vul(W, tl, tr, n, stap);
+    // lage tonen van de galm komen in beide oren bijna gelijk aan, hoge los van elkaar
+    let { zij, mid } = this;
+    for (let i = 0; i < n; i++) { const m = (tl[i] + tr[i]) * 0.5, s = (tl[i] - tr[i]) * 0.5; zij += kZ * (s - zij); mid += kZ * (m - mid); L[i] += m + 0.4142 * mid + s - zij; R[i] += m + 0.4142 * mid - s + zij; }
+    this.zij = Math.abs(zij) < 1e-20 ? 0 : zij; this.mid = Math.abs(mid) < 1e-20 ? 0 : mid;
+    this.eind(L, R, n, dt);
+  }
+
+  /** Waar komt geluid langs weg k vandaan? In A: de richting, en hoe ver het ging. */
+  waar(b, k, stap, vers) {
+    if (b.eigen) { A.x = A.z = 0; A.y = -1; A.l = 1.5; return; }
+    const { w, punt } = k, { oor } = this, a = vers ? 1 : stap.volg;
+    if (w.ver) {                                           // met een boog om je heen, ook als het ineens van de andere kant komt
+      const [x, y, z] = punt, [vx, vy, vz] = w.ver, mis = Math.hypot(vx - x, vy - y, vz - z), q = vers ? 1 : Math.min(a * 0.4, stap.draai / (mis + 1e-9)), om = !vers && mis > 1.9 ? stap.draai : 0;
+      punt[0] = x + (vx - x) * q - z * om; punt[1] = y + (vy - y) * q; punt[2] = z + (vz - z) * q + x * om;
+      const l = Math.hypot(...punt) || 1; A.x = punt[0] /= l; A.y = punt[1] /= l; A.z = punt[2] /= l; A.l = 0; return;
+    }
+    if (w.soort === 3) for (let i = 0; i < 3; i++) punt[i] += (w.punt[i] - punt[i]) * a; else { punt[0] = b.p[0]; punt[1] = b.p[1]; punt[2] = b.p[2]; }
+    k.rest += (w.rest - k.rest) * a;
+    const x = punt[0] - oor[0], y = punt[1] - oor[1], z = punt[2] - oor[2], l = Math.hypot(x, y, z) || 1e-3;
+    A.x = x / l; A.y = y / l; A.z = z / l; A.l = l + k.rest;
+  }
+
+  speel(b, L, R, n, stap) {
+    const { fs, H } = this;
+    X.fill(0);
+    if (b.geluid.vul(X, n, b)) b.stil = 0; else b.stil += n;
+    for (let k = 0; k < 3; k++) b.p[k] += (b.naar[k] - b.p[k]) * stap.volg;
+    if (!b.weg || b.stil > RING || (!b.op && !b.opNaar)) { b.vers = true; if (!b.opNaar) this.bronnen.delete(b.nr); return; }
+    if (b.op !== b.opNaar) { const a = b.op, h = ((b.op = klem(a + (b.opNaar > a ? 1 : -1) * (n / fs / ERBIJ), 0, 1)) - a) / n; for (let i = 0; i < n; i++) X[i] *= a + h * i; }
+    const { ring, eigen, sterk, g, r } = b, vers = b.vers; b.vers = false;
+    if (b.over >= 1 && b.straks) { const w = b.straks; b.straks = null; b.wissel(w); }
+    this.waar(b, b.weg, stap, vers);
+    const ax = A.x, ay = A.y, az = A.z, al = A.l, verte = b.weg.w.ver ? 1 : 1 / Math.max(DICHTST, al), E = eigen ? this.som : b.galm;
+
+    // in drie toonhoogtes, elk met zijn eigen sterkte: rechtstreeks (DROOG) en naar de galm (in). De galm ligt net zo ver klaar als het geluid zelf
+    let [g0, g1, g2] = g, [r0, r1, r2] = r, s = sterk * b.meng; b.meng = vers ? b.mengNaar : glijd(b.meng, b.mengNaar, stap.a * 0.25, stap.h * 0.25); if (vers) s = sterk * b.meng; const ds = (sterk * b.meng - s) / n;
+    for (let k = 0; k < 3; k++) {
+      const d = verte * (eigen ? 1 : Math.sqrt(b.sterkte[k])), e = E ? Math.sqrt(E[k]) : 0;
+      g[k] = vers ? d : glijd(g[k], d, stap.a, stap.h); r[k] = vers ? e : glijd(r[k], e, stap.a, stap.h);
+    }
+    if (vers) { [g0, g1, g2] = g; [r0, r1, r2] = r; }
+    const d0 = (g[0] - g0) / n, d1 = (g[1] - g1) / n, d2 = (g[2] - g2) / n, e0 = (r[0] - r0) / n, e1 = (r[1] - r1) / n, e2 = (r[2] - r2) / n, { kL, kM } = this, naarGalm = this.in, na = this.n + (eigen ? KRAP + 32 : BEGIN);
+    let { lo, mi } = b;
+    for (let i = 0; i < n; i++) {
+      const x = X[i] * (s += ds); lo += kL * (x - lo); mi += kM * (x - mi); const m = mi - lo, h = x - mi;
+      g0 += d0; g1 += d1; g2 += d2; r0 += e0; r1 += e1; r2 += e2;
+      DROOG[i] = g0 * lo + g1 * m + g2 * h; naarGalm[(na + i) & RM] += r0 * lo + r1 * m + r2 * h;
+    }
+    b.lo = Math.abs(lo) < 1e-20 ? 0 : lo; b.mi = Math.abs(mi) < 1e-20 ? 0 : mi;
+
+    // je oorschelp: van achteren klinkt het doffer, en uit het hoge geluid valt een hap weg. Hoe hoger de bron, hoe hoger de hap (naar Hebrank en Wright 1974)
+    const voor = ax * H[3] + ay * H[4] + az * H[5], op = ax * H[6] + ay * H[7] + az * H[8], dof = klem(-voor, 0, 1) * 0.42, hap = 7000 + 3200 * op;
+    b.dof = vers ? dof : b.dof + (dof - b.dof) * stap.volg; b.sch = vers ? hap : b.sch + (hap - b.sch) * stap.volg;
+    {
+      const w = (6.283185307 * b.sch) / fs, al2 = Math.sin(w) / 4, c = -2 * Math.cos(w), a0 = 1 + al2 / HAP, p0 = (1 + al2 * HAP) / a0, p1 = c / a0, p2 = (1 - al2 * HAP) / a0, q2 = (1 - al2 / HAP) / a0, { t, dof: D } = b;
+      let { sy } = b, [x1, x2, y1, y2] = b.hap;
+      for (let i = 0; i < n; i++) { const x = DROOG[i], y = p0 * x + p1 * (x1 - y1) + p2 * x2 - q2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; sy += kM * (y - sy); ring[(t + i) & RM] = y + D * (sy - y); }
+      const H4 = b.hap; H4[0] = x1; H4[1] = x2; H4[2] = Math.abs(y1) < 1e-20 ? 0 : y1; H4[3] = Math.abs(y2) < 1e-20 ? 0 : y2; b.sy = Math.abs(sy) < 1e-20 ? 0 : sy;
+    }
+
+    // per oor: hoeveel later, en hoeveel doffer door de schaduw van je hoofd
+    if (b.over < 1) {
+      const f0 = b.over, f1 = (b.over = Math.min(1, b.over + n / fs / OVER));
+      this.oren(b, b.weg, ax, ay, az, al, L, R, n, Math.sin(1.5707963 * f0), Math.sin(1.5707963 * f1));
+      this.waar(b, b.vorig, stap, false); this.oren(b, b.vorig, A.x, A.y, A.z, A.l, L, R, n, Math.cos(1.5707963 * f0), Math.cos(1.5707963 * f1));
+      if (f1 >= 1) b.vorig = null;
+    } else {
+      this.oren(b, b.weg, ax, ay, az, al, L, R, n, 1, 1);
+      if (b.weg.krap) { b.weg.krap = false; b.wissel(b.weg.w); }                    // bijna op: verder met een nieuwe die weer ver genoeg klaarligt
+    }
+    if (b.breed) { const deel = 0.7 * Math.min(0.7, (0.5 * b.breed) / Math.max(1, al)); for (let i = 0; i < n; i++) { const x = deel * ring[(b.t + i - 5200 + RING) & RM]; L[i] += x; R[i] -= x; } }      // van dichtbij is een boom geen punt: links en rechts ruist het los van elkaar
+    if (eigen) this.kaats(b, L, R, n, stap);
+    b.t = (b.t + n) & RM;
+  }
+
+  /** Telt een geluid bij beide oren op (het hoofd als bol, naar Brown en Duda 1998). l: hoe ver het ging. m0 en m1: sterkte aan het begin en het eind. */
+  oren(b, k, x, y, z, l, L, R, n, m0, m1) {
+    const { fs, H } = this, { ring, t } = b, rechts = klem(x * H[0] + z * H[2], -1, 1), hoofd = (HOOFD / SNELHEID) * fs, beta = (2 * SNELHEID) / HOOFD, K2 = 2 * fs, ver = (l / SNELHEID) * fs, eerst = k.nul === null, dm = (m1 - m0) / n;
+    if (eerst) k.nul = ver - (b.eigen ? KRAP : BEGIN);
+    const af = ver - k.nul, meest = 0.08 * n;
+    if ((af < KRAP && !b.eigen) || af > RING - 1024) k.krap = true;
+    for (let oor = 0; oor < 2; oor++) {
+      const c = oor ? rechts : -rechts, hoek = Math.acos(c), later = c > 0 ? 1 - c : 1 + hoek - 1.5707963, doel = klem(af, 4, RING - 512) + hoofd * later, alfa = 1.05 + 0.95 * Math.cos(hoek * 1.2), b0 = (alfa * K2 + beta) / (K2 + beta), b1 = (beta - alfa * K2) / (K2 + beta), a1 = (beta - K2) / (K2 + beta), uit = oor ? R : L;
+      let d = eerst ? doel : k.d[oor], x1 = k.x1[oor], y1 = k.y1[oor], m = m0; const dd = klem(doel - d, -meest, meest) / n;           // hoogstens 8% hoger of lager van toon
+      for (let i = 0; i < n; i++) {
+        d += dd; m += dm; const q = t + i - d + RING, j = Math.floor(q), f = q - j, p0 = ring[(j - 1) & RM], p1 = ring[j & RM], p2 = ring[(j + 1) & RM], p3 = ring[(j + 2) & RM];
+        const v = p1 + 0.5 * f * (p2 - p0 + f * (2 * p0 - 5 * p1 + 4 * p2 - p3 + f * (3 * (p1 - p2) + p3 - p0))), u = b0 * v + b1 * x1 - a1 * y1; x1 = v; y1 = u; uit[i] += u * m;
+      }
+      k.d[oor] = d; k.x1[oor] = x1; k.y1[oor] = Math.abs(y1) < 1e-20 ? 0 : y1;
+    }
+  }
+  /** De eerste weerkaatsing van je eigen geluid tegen de muren om je heen. */
+  kaats(b, L, R, n, stap) {
+    const { fs, H } = this, q = (b.ruw ??= new Float32Array(RING)), { t } = b;
+    for (let i = 0; i < n; i++) q[(t + i) & RM] = X[i] * b.sterk;
+    for (let k = 0; k < 6; k++) {
+      const s = this.spiegels[k], v = this.vlakken[k], ver = v ? 2 * Math.min(v.afstand, 28) : 0, c = v ? v.richting[0] * H[0] + v.richting[2] * H[2] : 0;
+      for (let oor = 0; oor < 2; oor++) {
+        const o = oor ? c : -c, doel = v ? (Math.sqrt(v.terug[1]) / Math.max(1, ver)) * (0.72 + 0.28 * o) : 0, d = KRAP + Math.round(((ver + HOOFD * (1 - o)) / SNELHEID) * fs);
+        // verschuift het vlak, dan eerst zacht en dan pas op de nieuwe plek
+        const zelfde = Math.abs(d - s.d[oor]) < 2, h0 = s.h[oor], h1 = h0 + ((zelfde ? doel : 0) - h0) * stap.a; s.h[oor] = h1 < 1e-6 ? 0 : h1; if (!zelfde && h1 < doel * 0.05 + 1e-6) s.d[oor] = d;
+        if (h0 < 1e-6 && h1 < 1e-6) continue;
+        const uit = oor ? R : L, dh = (h1 - h0) / n, van = t - s.d[oor] + RING; let h = h0; for (let i = 0; i < n; i++) { h += dh; uit[i] += h * q[(van + i) & RM]; }
+      }
+    }
+  }
+  /** Van pascal naar wat er uit je telefoon komt. Kom je van het plein in de stille hal, dan went je gehoor daar in een paar tellen aan. Daarna een zachte
+   *  grens. */
+  eind(L, R, n, dt) {
+    const doel = this.volumeVoor(), g0 = this.gehoor; this.gehoor += (doel - g0) * (1 - Math.exp(-dt / (doel > g0 ? 2.5 : 1)));
+    const v0 = this.volume * this.open; this.volume += (this.volumeNaar - this.volume) * (1 - Math.exp(-dt / this.volumeIn)); if (!this.volumeNaar && this.volume < 1e-4) this.volume = 0; this.open = klem(this.open + (this.openNaar > this.open ? dt / 0.35 : -dt / 0.05), 0, 1);
+    const dv = (this.volume * this.open - v0) / n, g = LUID * 10 ** (this.gehoor / 20); let v = v0, { rem } = this;
+    for (let i = 0; i < n; i++) {
+      v += dv; const l = L[i] * g * v, r = R[i] * g * v, top = Math.max(Math.abs(l), Math.abs(r)) * rem;
+      if (!(top < 1e4)) { L.fill(0); R.fill(0); break; }
+      if (top > 0.7) rem *= 0.7 / top; else rem += (1 - rem) * 1.5e-4;
+      L[i] = l * rem; R[i] = r * rem;
+    }
+    this.rem = rem;
+  }
+}
+
+// ---------------------------------------------------------------- in de browser
+if (typeof registerProcessor === 'function') {
+  registerProcessor('klank', class extends AudioWorkletProcessor {
+    constructor() { super(); this.k = new Klank(sampleRate, (Math.random() * 1e9) | 0); this.port.onmessage = ({ data }) => { for (const m of Array.isArray(data) ? data : [data]) this.k.bericht(m); }; }
+    process(_, [uit]) {
+      const [L, R = new Float32Array(L.length)] = uit;
+      for (let i = 0; i < L.length; i += BLOK) this.k.vul(L.subarray(i, i + BLOK), R.subarray(i, i + BLOK), Math.min(BLOK, L.length - i));
+      return true;
+    }
+  });
+}
