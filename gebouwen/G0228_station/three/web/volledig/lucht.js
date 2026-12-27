@@ -171,9 +171,10 @@ fn rafel(d: vec3f, w: vec4f) -> vec4f {
   let p = d * ver + vec3f(l.tijd.x, 0.0, l.tijd.y);
   // Verder weg past er meer wolk in een beeldpunt. Wordt de ruis fijner dan dat, dan gaat hij korrelen, dus daarvoor dooft hij uit.
   let punt = ver * hoek / sqrt(d.y);
-  let grof = (textureSampleLevel(ruis, rond, p / 0.83 + 0.31, 0.0).g - 0.5) * (1.0 - smoothstep(0.012, 0.035, punt));
-  let fijn = (textureSampleLevel(ruis, rond, p / 0.27 + 0.67, 0.0).g - 0.5) * (1.0 - smoothstep(0.004, 0.012, punt));
-  let r = grof * 0.62 + fijn * 0.38; let nu = clamp(laag - r * 8.0 * laag * (1.0 - laag), 0.0, 0.996);
+  if (punt > 0.035) { return w; }
+  var r = 0.62 * (textureSampleLevel(ruis, rond, p / 0.83 + 0.31, 0.0).g - 0.5) * (1.0 - smoothstep(0.012, 0.035, punt));
+  if (punt < 0.012) { r += 0.38 * (textureSampleLevel(ruis, rond, p / 0.27 + 0.67, 0.0).g - 0.5) * (1.0 - smoothstep(0.004, 0.012, punt)); }
+  let nu = clamp(laag - r * 8.0 * laag * (1.0 - laag), 0.0, 0.996);
   let deel = mix(1.0, nu / laag, clamp(laag / max(1.0 - w.b, 0.004), 0.0, 1.0));                    // ijswolken erachter houden hun licht
   return vec4f(w.r * sqrt(deel) * (1.0 - r * 0.3 * laag), w.g * deel * (1.0 - r * 0.2 * laag), w.b * (1.0 - nu) / (1.0 - laag), w.a);
 }
