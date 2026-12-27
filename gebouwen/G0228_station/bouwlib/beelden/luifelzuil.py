@@ -1,9 +1,12 @@
-"""Natuurstenen zuiltjes onder de luifel (A3), naar RAN GN11218 (1935) en HUA 152772 en 155204 (ca. 1945).
+"""Natuurstenen zuiltjes onder de luifel (A3), naar RAN GN11218 (1935), HUA 152772 en 155204 (ca. 1945) en doorsnede GH (HUA 959-3209).
 
-Twee soorten met hetzelfde kapiteel. "vleugel": gladde schacht op een band met een wrong. "ingang": de vier aan de voorkant van de
-ingangspartij hebben onder de schacht een vaasvorm, een schijf en een bol kussen. Onder allebei: een holte met bladpunten en een geribde
-halve bol. De maten staan in gebouw.toml, [bouwdeel.zuiltje].
-Assen: het hart van de schacht op x = y = 0, z = 0 aan de onderkant. De kanten kijken langs x en y.
+Twee soorten met hetzelfde kapiteel en dezelfde geribde bol. "vleugel": een gladde schacht op een trommel, met een rand waar acht
+puntjes aan hangen. "ingang": de vier aan de voorkant van de ingangspartij, met onder de schacht twee ringen, een vaas met een smalle
+hals op een schijf, en een kussen van vier lobben. Allebei staan ze half in de muur. De maten staan in gebouw.toml, [bouwdeel.zuiltje].
+Assen: het hart van de schacht op x = y = 0, z = 0 aan de onderkant, de muur aan de kant van +y.
+
+Het kapiteel is uit één massa gehakt (relief.py). Het bladwerk is dat van de leeuwconsole van dit station (HUA 156043): een dikke
+rib, lobben die onderaan in elkaar overlopen met boorgaten in de oksels, en een punt die als een schelp voor het blad hangt.
 
 roosje() is de bloem die op de houten stijl vlak boven het zuiltje is gesneden (RAN GN11218), korbeel() het S-vormige houten
 korbeel daarboven: het profiel en de voluten van doorsnede GH (HUA 959-3209), het blad op de voorkant naar GN11218.
@@ -14,147 +17,269 @@ import numpy as np
 
 from ..perron.beeldhouw import Klei
 from . import snijwerk as sn
+from .relief import Relief
 
 
-KAPITEEL = 0.188      # hoogte van het kapiteel waarop de vormen hieronder zijn uitgewerkt; met een andere maat gaat alles mee
+KAPITEEL = 0.180                # hoogte van het kapiteel waar de vormen hieronder bij horen; met een andere maat gaat alles mee
+BLOK = 0.188                    # hoogte waarop het kapiteel is gehakt; daarna gedrukt tot KAPITEEL
+RU = 0.080                      # straal waarop de breedte van het hoekblad is uitgemeten
+HALF = RU * math.pi / 4         # van de diagonaal tot het midden van de kant
+C = math.sqrt(0.5)
 
 
-def bol(r, z1, ribben, fijn=12, rijen=20):
-    """Geribde halve bol op een schijfje, tot hoogte z1: brede bolle ribben met een smal koordje ertussen en een geschulpte bovenrand."""
-    z0 = 0.016
-    prof = [(0.0, 0.0), (0.025, 0.0), (0.0305, 0.003), (0.032, 0.008), (0.029, 0.014), (0.026, z0)]
-    a0, a1 = math.radians(-75), math.radians(24)
-    h = (z1 - z0) / (math.sin(a1) - math.sin(a0))
-    for i in range(1, rijen + 1):
-        a = a0 + (a1 - a0) * i / rijen
-        prof.append((r * math.cos(a) / math.cos(max(a, 0)) ** 0.6, z0 + (math.sin(a) - math.sin(a0)) * h))
-    top = prof[-1]
-    prof += [(top[0] - 0.008, z1 + 0.003), (top[0] - 0.020, z1 + 0.002), (0.08, z1 - 0.004)]
-
-    def golf(hoek, z, straal):
-        if z < z0 + 0.0005 or straal < 0.03:
-            return 0.0
-        p = (hoek * ribben / (2 * math.pi)) % 1.0
-        x = min(p, 1 - p)                                   # 0 = op het koordje, 0.5 = midden op de rib
-        if x < 0.075:
-            d = -0.001 + 0.0012 * math.cos(x / 0.075 * math.pi / 2)
-        elif x < 0.13:
-            d = -0.0045 * math.sin((x - 0.075) / 0.055 * math.pi / 2)
-        else:
-            d = -0.0045 + 0.0070 * math.sin((x - 0.13) / 0.37 * math.pi / 2) ** 0.8
-        return d * min(1.0, (straal - 0.024) / 0.045)
-    return sn.draai(prof, ribben * fijn, golf)
+def _vloei(v, a, b):
+    t = np.clip((v - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
-@sn.bewaar
-def bladpunten(r, z0, z1, aantal, stap=0.0012, doel=500):
-    """Bladpunten die van de wrong (z1) over de holte heen op de bol (z0) vallen."""
-    hoog = z1 - z0
-    kl = Klei((0, r - 0.036, -0.016), (0.036, r + 0.014, hoog + 0.006), stap)
-    L = [(0, r - 0.012, hoog + 0.004), (0, r - 0.002, hoog - 0.004), (0, r + 0.0015, hoog * 0.55), (0, r + 0.0005, hoog * 0.15), (0, r + 0.003, -0.012)]
-    N = [(0, 0.5, 0.85), (0, 0.9, 0.4), (0, 1, 0.05), (0, 1, 0.0), (0, 1, 0.2)]
-    sn.blad(kl, L, N, [(0, 0.031), (0.25, 0.030), (0.55, 0.020), (0.85, 0.010), (1, 0.002)], dik=0.004, onder=0.0045, bol=0.10, nerf=0.0025,
-            steek=0.021, schuin=0.7, lob=0.30, diep=0.0022, k=0.001)
-    P, V = kl.gaas(doel)
-    delen = []
-    for i in range(aantal):
-        c, s = math.cos(2 * math.pi * (i + 0.5) / aantal), math.sin(2 * math.pi * (i + 0.5) / aantal)
-        delen.append(([(x * c - y * s, x * s + y * c, z + z0) for x, y, z in P], V))
-    return sn.voeg(*delen)
+def _hoekblad():
+    """Half hoekblad: x = 0 op de diagonaal, HALF in het midden van de kant. Een dikke rib naast de middenlijn, die onderaan naar buiten
+    wijkt, en drie lobben die vanaf de voet uitwaaieren."""
+    r = Relief((0, -0.012), (HALF + 0.001, 0.125), 0.0004)
+    hoog = [0.0105, 0.0125, 0.0138, 0.0145, 0.0150, 0.0150]
+    rib = [([(0.0225, -0.006), (0.0195, 0.010), (0.0135, 0.031), (0.0088, 0.050), (0.0080, 0.078), (0.0098, 0.106)],
+            [0.0070, 0.0072, 0.0074, 0.0076, 0.0084, 0.0104], [0.0130, 0.0142, 0.0152, 0.0152, 0.0142, 0.0125])]
+    a = [([(0.0305, -0.006), (0.0285, 0.016), (0.0272, 0.040), (0.0268, 0.064), (0.0285, 0.083), (0.0295, 0.0905)], [0.0050, 0.0075, 0.0104, 0.0128, 0.0136, 0.0132], hoog),
+         ([(0.0305, -0.006), (0.0288, 0.016), (0.0282, 0.040), (0.0305, 0.061), (0.0355, 0.077), (0.0395, 0.0835)], [0.0050, 0.0075, 0.0104, 0.0122, 0.0118, 0.0102], hoog)]
+    hoog = [0.0098, 0.0118, 0.0132, 0.0142, 0.0146]
+    b = [([(0.0360, -0.006), (0.0355, 0.010), (0.0375, 0.025), (0.0425, 0.0385), (0.0455, 0.0445)], [0.0046, 0.0072, 0.0104, 0.0126, 0.0124], hoog),
+         ([(0.0360, -0.006), (0.0358, 0.010), (0.0390, 0.024), (0.0465, 0.0340), (0.0530, 0.0375)], [0.0046, 0.0072, 0.0102, 0.0112, 0.0102], hoog)]
+    hoog = [0.0095, 0.0112, 0.0128, 0.0134]
+    c = [([(0.0405, -0.008), (0.0435, 0.000), (0.0490, 0.0070), (0.0540, 0.0110)], [0.0044, 0.0076, 0.0098, 0.0092], hoog),
+         ([(0.0405, -0.008), (0.0440, -0.001), (0.0510, 0.0030), (0.0580, 0.0035)], [0.0044, 0.0076, 0.0094, 0.0080], hoog)]
+    r.blad([rib, a, b, c], spiegels=(0.0, HALF))
+    r.vlak([(-0.01, -0.02), (0.021, -0.02), (0.016, 0.026), (0.0, 0.052), (-0.01, 0.052)], 0.0045)          # tussen de voeten van de ribben
+    # een holte in iedere lob, van de voet naar de inkeping: de randen staan op en vangen licht
+    r.groef([(0.0290, 0.034), (0.0295, 0.060), (0.0330, 0.0800), (0.0370, 0.0900)], [0.0030, 0.0048, 0.0056, 0.0048], [0.0, 0.0018, 0.0028, 0.0024])
+    r.groef([(0.0385, 0.018), (0.0430, 0.0310), (0.0500, 0.0425), (0.0540, 0.0470)], [0.0028, 0.0044, 0.0050, 0.0042], [0.0, 0.0018, 0.0026, 0.0020])
+    r.groef([(0.0445, 0.000), (0.0510, 0.0050), (0.0590, 0.0085)], [0.0026, 0.0040, 0.0038], [0.0, 0.0018, 0.0016])
+    for punt, straal, diep in (((0.0500, 0.0655), 0.0042, 0.008), ((HALF, 0.0235), 0.0036, 0.007), ((HALF, 0.0560), 0.0040, 0.008), ((0.0195, 0.0960), 0.0030, 0.005)):
+        r.gat(punt, straal, diep)
+    r.zacht(0.0006)
+    return r
 
 
-@sn.bewaar
-def kapiteel(H=KAPITEEL, stap=0.0013, doel=20000):
-    """Kapiteel zonder dekplaat: vier gelobde hoekbladen die onder de dekplaat omkrullen, een spits blad op elke kant met twee stelen
-    die uiteen lopen naar de krullen, en een drielob tegen de dekplaat."""
-    c = math.sqrt(0.5)
-    kl = Klei((0, 0, -0.010), (0.134, 0.134, H + 0.005), stap)
-    zz, rr = np.array([(-0.02, 0.0725), (0.0, 0.071), (0.05, 0.069), (0.10, 0.073), (0.14, 0.083), (0.17, 0.094), (0.20, 0.102)]).T
+def _stelen():
+    """De halve kant erboven: een holle steel met een dikke rand langs beide zijden, die uit het midden opkomt en naar de voluut loopt, en
+    het knopje dat in de V tussen de twee stelen staat. x = 0 in het midden van de kant."""
+    boven = [(0.0050, 0.044), (0.0054, 0.074), (0.0072, 0.090), (0.0110, 0.104), (0.0175, 0.1215), (0.0250, 0.1365), (0.0340, 0.1480), (0.0460, 0.1565), (0.0600, 0.1612), (0.0740, 0.1630)]
+    onder = [(0.0150, 0.044), (0.0190, 0.076), (0.0270, 0.0970), (0.0370, 0.1080), (0.0480, 0.1145), (0.0600, 0.1180)]
+    r, knop = (Relief((0, 0.03), (0.095, 0.175), 0.0004) for _ in range(2))
+    rand = lambda lijn: [tuple(p) for p in sn.kromme(lijn, 6)[0][:, :2]]
+    r.vlak(rand(boven) + [(0.074, 0.12)] + rand(onder)[::-1], 0.0100, 0.0042, 0.011)
+    r.rib(boven, [0.0040, 0.0040, 0.0040, 0.0040, 0.0042, 0.0043, 0.0043, 0.0042, 0.0038, 0.0034], [0.0125, 0.0128, 0.0130, 0.0132, 0.0134, 0.0135, 0.0134, 0.0130, 0.0122, 0.010])
+    r.rib(onder, [0.0034, 0.0038, 0.0042, 0.0044, 0.0044, 0.0040], [0.0110, 0.0120, 0.0130, 0.0134, 0.0134, 0.0126])
+    midden = [([(0.0, 0.070), (0.0, 0.112), (0.0, 0.128), (0.0, 0.141), (0.0, 0.1475)], [0.0030, 0.0030, 0.0052, 0.0072, 0.0060], [0.0070, 0.0085, 0.0120, 0.0150, 0.0150])]
+    opzij = [([(0.0012, 0.112), (0.0048, 0.124), (0.0100, 0.1360), (0.0142, 0.1420)], [0.0028, 0.0044, 0.0060, 0.0052], [0.0070, 0.0095, 0.0125, 0.0130])]
+    knop.blad([midden, opzij], spiegels=(0.0,), vloer=(0.8, 0.6, 0.3, 0.2))
+    knop.groef([(0.0070, 0.127), (0.0105, 0.1350), (0.0150, 0.1420)], [0.0018, 0.0024, 0.0024], [0.0, 0.0016, 0.0014])
+    r.h = np.maximum(r.h, knop.h)
+    r.zacht(0.0005)
+    return r
 
-    def kelk(P):
-        x, y, z = P[..., 0], P[..., 1], P[..., 2]
-        m = 2 + 2.6 * np.clip((z - 0.08) / 0.09, 0, 1)      # superellips: 2 = rond, 4,6 = bijna vierkant
-        d = (np.abs(x) ** m + np.abs(y) ** m) ** (1 / m) - np.interp(z, zz, rr)
-        return np.maximum(np.maximum(d, z - H - 0.003), -0.010 - z) * 0.9
-    kl.vorm((0, 0, -0.02), (0.15, 0.15, H + 0.02), kelk, k=0)
 
-    hoek = lambda rho, z: (rho * c, rho * c, z)
-    # hoekblad: van de ring langs de diagonaal omhoog, onder de hoek van de dekplaat naar buiten en in een krul weer omlaag
-    hart = (0.1105, 0.139)
-    rug = [(0.0735, 0.0), (0.0745, 0.030), (0.0770, 0.060), (0.0815, 0.090), (0.0870, 0.118), (0.0935, 0.143), (0.1005, 0.164)]
-    krul = [(hart[0] + 0.86 * (x - hart[0]), z) for x, z in sn.spiraal(hart, 0.0405, 0.0100, 78, -1.45, n=30, macht=0.85)]
-    P = np.array(rug + krul)
-    T = np.gradient(P, axis=0)
-    T /= np.linalg.norm(T, axis=1)[:, None]
-    weg = np.linalg.norm(np.diff(P, axis=0), axis=1)
-    s1 = weg[:len(rug) - 1].sum() / weg.sum()
-    sn.blad(kl, [hoek(r, z) for r, z in P], [(t[1] * c, t[1] * c, -t[0]) for t in T],
-            [(0, 0.024), (0.30 * s1, 0.033), (0.62 * s1, 0.042), (0.80 * s1, 0.036), (s1, 0.030), (s1 + 0.10, 0.028), (0.75, 0.026), (1, 0.022)],
-            dik=0.0045, onder=[(0, 0.016), (0.7 * s1, 0.016), (s1, 0.006), (s1 + 0.05, 0.0040), (1, 0.0040)], bol=0.10, nerf=0.0035, steek=0.031, schuin=0.85,
-            lob=[(0, 0.36), (0.70 * s1, 0.36), (0.90 * s1, 0.0), (1, 0.0)], diep=0.0038, k=0.002, n=1, fase=0.1, tip=0.003)
-    dwars = lambda rho, z, u: (rho * c + u * c, rho * c - u * c, z)
+def _voluut(kl):
+    """De steel rolt op tot een spiraal in het vlak van de diagonaal: zijn bovenrand wordt de buitenste krul. Binnenin een oog."""
+    hart, hoogte, breed, hoog = 0.1189, 0.1322, 0.0370, 0.0354              # langs de diagonaal, en de halve maten
+    krimp, begin = 0.42, 122.0                                             # per slag, en de hoek waar de steel binnenkomt
+    zijde = lambda c: 0.0099 + (0.1465 - c) * 0.609                        # halve dikte: naar binnen breder
 
-    def schijf(P):                                          # de krul is dicht: de windingen liggen als reliëf op de zijkant
-        rho, u, z = (P[..., 0] + P[..., 1]) * c - hart[0], np.abs(P[..., 0] - P[..., 1]) * c, P[..., 2] - hart[1]
-        return np.maximum((np.hypot(rho / 0.86, z) - 0.036) * 0.8, u - 0.0205 - 0.06 * np.maximum(0.03 - np.hypot(rho, z), 0))
-    kl.vorm((0.04, 0.04, 0.09), (0.134, 0.134, 0.186), schijf, k=0.0015)
+    def afstand(P):
+        c, e, z = (P[..., 0] + P[..., 1]) * C, np.abs(P[..., 0] - P[..., 1]) * C, P[..., 2]
+        X, Y = (c - hart) / breed, (z - hoogte) / hoog
+        R = np.maximum(np.hypot(X, Y), 1e-4)
+        slag = ((begin - np.degrees(np.arctan2(Y, X))) / 360) % 1.0         # over de top naar buiten
+        rand = krimp ** slag                                               # buitenrand van de eerste slag
+        x = np.log(R) / math.log(krimp) - slag
+        f = x - np.floor(x)                                                # 0..1 van de ene rand naar de volgende
+        diep = 0.0070 * np.sin(np.pi * np.clip((f - 0.20) / 0.66, 0, 1)) ** 0.8 * _vloei(R, 0.12, 0.20)
+        op = np.where(x < 1, _vloei(slag, 0.0, 0.08 + 0.45 * _vloei(f, 0.45, 0.9)), 1)        # de rand komt langzaam uit de steel op
+        diep = np.where(R <= rand, 0.0086 + (diep - 0.0086) * op, 0.0088 + 0.03 * (1 - _vloei(slag, 0.76, 0.86)))
+        rol = (R - np.where(slag > 0.74, 1.04, rand) + 0.09 * np.exp(-(e / 0.0055) ** 2)) * breed * 0.80      # met een dal op de diagonaal
+        return np.maximum(rol, (e - zijde(c) + diep) * 0.75)
+    kl.vorm((0.03, 0.03, 0.10), (0.126, 0.126, 0.175), afstand, k=0.0008)
+    e = zijde(hart) - 0.0010
     for s in (-1, 1):
-        kl.bol(dwars(*hart, s * 0.0225), (0.0080, 0.0080, 0.0080), k=0.0015)          # het oog van de krul
-        for u in (0.0105, 0.0195):                                                   # ribbels die met het blad meelopen over de krul
-            kl.worst([dwars(r + 0.0042 * t[1], z - 0.0042 * t[0], s * u) for (r, z), t in zip(P[len(rug) - 2:len(rug) + 15], T[len(rug) - 2:])], [0.0021] * 17, k=0.0015)
-    # spits blad op het midden van elke kant
-    sn.blad(kl, [(0, 0.071, 0.0), (0, 0.071, 0.035), (0, 0.0735, 0.070), (0, 0.080, 0.100), (0, 0.090, 0.124)], (0, 1, -0.12),
-            [(0, 0.018), (0.25, 0.027), (0.50, 0.031), (0.75, 0.024), (0.92, 0.011), (1, 0.002)], dik=0.0055, onder=0.012, bol=0.05, nerf=0.0038,
-            steek=0.026, schuin=1.0, lob=0.22, diep=0.0030, k=0.0015, tip=0.002)
-    # stelen: tussen de bladen omhoog en uiteen naar de krullen
-    steel = [(0.0285, 0.066, 0.004), (0.0300, 0.068, 0.045), (0.0330, 0.075, 0.085), (0.0420, 0.086, 0.118), (0.0580, 0.096, 0.146), (0.0720, 0.099, 0.166)]
-    kl.worst(sn.kromme(steel, 5)[0], np.interp(np.linspace(0, 1, 26), [0, 0.6, 1], [0.0036, 0.0048, 0.0060]), k=0.002)
-    # waaier van vijf vingers tegen de dekplaat, op een steel uit het spitse blad
-    kl.worst([(0, 0.084, 0.116), (0, 0.092, 0.134), (0, 0.097, 0.148)], [0.0034, 0.0042, 0.0050], k=0.002)
-    for w, lang in ((90, 0.031), (55, 0.030), (125, 0.030), (22, 0.024), (158, 0.024)):
-        x, z = math.cos(math.radians(w)), math.sin(math.radians(w))
-        lijn = [(x * lang * q, 0.0965 + 0.0040 * math.sin(math.pi * q) + 0.004 * q, 0.147 + z * lang * q) for q in np.linspace(0, 1, 7)]
-        kl.worst(lijn, np.interp(np.linspace(0, 1, 7), [0, 0.7, 1], [0.0022, 0.0054, 0.0036]), k=0.0010)
-    kl.bol((0, 0.1000, 0.147), (0.0062, 0.0062, 0.0062), k=0.001)
-    kl.strijk(0.4)
+        kl.bol(((hart + s * e) * C, (hart - s * e) * C, hoogte), (0.0060, 0.0060, 0.0062), k=0.0006)
+
+
+def _bladpunt(kl):
+    """De punt van het hoekblad krult naar buiten om en hangt als een schelp voor het blad: in het midden het laagst, met vijf golfjes
+    langs de rand. Eronder is het diep uitgehold, zodat er een donkere schaduw valt (GN11218, HUA 152772)."""
+    rug = [(0.0740, 0.058), (0.0800, 0.074), (0.0842, 0.0875), (0.0920, 0.0980), (0.1035, 0.1030), (0.1155, 0.1012), (0.1240, 0.0950), (0.1275, 0.0865), (0.1268, 0.0805)]
+    raak = sn.kromme([(r, 0, z) for r, z in rug], 1)[1]
+    lijn = sn.kromme([(r * C, r * C, z) for r, z in rug], 5)[0]
+    deel = np.linspace(0, 1, len(lijn))
+    normaal = np.stack([np.interp(deel, np.linspace(0, 1, len(rug)), a) for a in (-raak[:, 2] * C, -raak[:, 2] * C, raak[:, 0])], axis=1)
+    lang = np.linalg.norm(np.diff(lijn, axis=0), axis=1).sum()
+
+    def schelp(t, w, h):
+        f, w = t / lang, np.abs(w)
+        b = np.interp(f, [0, 0.22, 0.40, 0.60, 0.75, 1], [0.013, 0.0165, 0.0250, 0.0320, 0.0328, 0.0305])
+        x = w / b
+        golf = np.cos(np.pi * 2.5 * np.clip(w / 0.0328, 0, 1)) ** 2
+        eind = lang * (1 - 0.33 * np.clip(w / 0.0328, 0, 1.2) ** 2) - 0.0026 * (1 - golf)
+        dik = np.interp(f, [0, 0.4, 0.7, 1], [0.0066, 0.0056, 0.0050, 0.0042]) * np.sqrt(np.clip(1 - np.minimum(x, 1) ** 6, 0.02, 1))
+        buig = -0.0085 * x ** 2 * np.clip(f * 1.6 - 0.2, 0, 1)                                 # de zijkanten hangen naar achteren
+        nerf = 0.0014 * golf * np.clip(f * 2.4 - 1.1, 0, 1)
+        d = np.maximum(np.abs(h - buig) - dik - np.where(h > buig, nerf, 0), (w - b) * 0.8)
+        return np.maximum(d, t - eind) * 0.8
+    kl.langs(lijn, normaal, schelp, 0.044, k=0.0030)
+
+
+@sn.bewaar
+def kapiteel(stap=0.0009, doel=60000):
+    """Kapiteel zonder dekplaat, van de halsring (z = 0) tot KAPITEEL: een klok met op elke hoek een blad, daarboven op elke kant twee
+    stelen die uiteen lopen naar de voluten, en een kale band onder de dekplaat."""
+    kl = Klei((0, 0, -0.010), (0.126, 0.126, BLOK + 0.004), stap)
+    blad, steel = _hoekblad(), _stelen()
+    # de klok: hoogte, straal, en hoe vierkant (2 = rond)
+    zz, rr, mm = np.array([(-0.02, 0.0705, 2), (0, 0.0710, 2), (0.03, 0.0715, 2), (0.06, 0.0735, 2.1), (0.09, 0.0775, 2.7), (0.12, 0.0815, 3.6), (0.15, 0.0860, 4.6), (0.19, 0.0900, 5)]).T
+
+    def klok(P):
+        a, g, z = np.minimum(P[..., 0], P[..., 1]), np.maximum(np.maximum(P[..., 0], P[..., 1]), 1e-6), P[..., 2]
+        m = np.interp(z, zz, mm)
+        vlak = (a ** m + g ** m) ** (1 / m) - np.interp(z, zz, rr)
+        hoogte = np.maximum(blad.op((math.pi / 4 - np.arctan2(a, g)) * RU, z) * (z < 0.124), steel.op(a, z) * (z > 0.031))
+        return np.maximum((vlak - hoogte) * 0.7, np.maximum(-0.010 - z, z - BLOK - 0.002))
+    kl.vorm((0, 0, -0.02), (0.15, 0.15, BLOK + 0.02), klok, k=0)
+    kl.vorm((0, 0, 0.15), (0.12, 0.12, BLOK + 0.02),
+            lambda P: np.maximum(np.maximum(P[..., 0], P[..., 1]) - 0.0995, np.maximum(0.1645 - P[..., 2], P[..., 2] - BLOK - 0.002)), k=0.0015)
+    _voluut(kl)
+    _bladpunt(kl)
+    kl.strijk(0.30)
+    if doel < 5000:
+        kl.dicht(2)                                      # de lichte uitvoering: kieren dicht, anders is het gaas niet ver terug te brengen
     kl.vierkant()
-    return kl.gaas(doel, gelijk=False)
+    P, V = kl.gaas(doel, gelijk=False)
+    return [(x, y, z * KAPITEEL / BLOK) for x, y, z in P], V
 
 
-def dekplaat(z0, half, dik):
-    """Vierkante plaat met een holle lijst eronder."""
-    d = [(half - 0.011, z0), (half - 0.0105, z0 + 0.007), (half - 0.0085, z0 + 0.012), (half - 0.0045, z0 + 0.0165), (half - 0.004, z0 + 0.020),
-         (half, z0 + 0.0215), (half, z0 + dik)]
+def dekplaat(z0, half, dik, rand=0.0012):
+    """Vierkante plaat met een klein schuin kantje."""
+    d = [(half - rand, z0), (half, z0 + rand), (half, z0 + dik - rand), (half - rand, z0 + dik)]
     P = [q for w, z in d for q in ((-w, -w, z), (w, -w, z), (w, w, z), (-w, w, z))]
     V = [(4 * i + j, 4 * i + (j + 1) % 4, 4 * i + 4 + (j + 1) % 4, 4 * i + 4 + j) for i in range(len(d) - 1) for j in range(4)]
     return P, V + [(3, 2, 1, 0), tuple(range(4 * len(d) - 4, 4 * len(d)))]
 
 
-def wrong(r, z, b, n=6):
+def _snede(x):
+    """Hoe diep het tussen twee ribben of lobben is: 1 in de snede, 0 op de rug. x = plaats, met een hele rib van 0 tot 1 en de rug op 0."""
+    van_de_rug = abs(1 - 2 * ((x + 0.5) % 1.0))
+    return 1 - math.sqrt(max(0.0, 1 - van_de_rug ** 2.4))
+
+
+def bol(maat, schijf, ribben, fijn=16, rijen=26):
+    """Bijna een halve bol op een schijfje: bolle ribben met een scherpe snede ertussen, recht voor de kanten en de hoeken. Onder de rand
+    lopen de sneden dood. Naar onderen schuift de bol naar de muur: het schijfje staat uit het hart (959-3209 GH, GN11218).
+    maat = straal, bovenkant en de hoogte waar hij het wijdst is; schijf = straal, dikte en hoeveel hij uit het hart staat."""
+    (r, boven, wijd), (rs, hs, uit) = maat, schijf
+    grof = fijn < 6
+    prof = [(0.0, 0.0), (rs, 0.0), (rs, hs)] if grof else [(0.0, 0.0), (rs - 0.0060, 0.0), (rs - 0.0016, 0.0012), (rs, 0.0042), (rs - 0.0008, 0.0070), (rs - 0.0030, 0.0084), (rs - 0.0030, hs)]
+    diep = [0.0] * len(prof)                                                  # van de snede, als deel
+    for i in range(1, rijen + 1):
+        u = (1 - i / rijen) ** 1.15
+        q, z = r * (1 - u ** 1.76) ** (1 / 1.76), wijd - (wijd - 0.001) * u
+        if q > rs + 0.003 and z > hs + 0.0008:
+            prof.append((q, z))
+            diep.append(min(1.0, (q - rs) / 0.030 + 0.25) * min(1.0, q / (0.70 * r)) ** 0.8)
+    for a in (45, 80) if grof else range(9, 82, 9):                           # de bovenrand rolt naar binnen ...
+        w = math.radians(a)
+        prof.append((r - 0.0215 + 0.0215 * math.cos(w), wijd + (boven - wijd) * math.sin(w)))
+        diep.append(float(np.interp(a, [0, 25, 70, 90], [1, 1, 0.30, 0.12])))
+    schouder = [(r - 0.0265, boven + 0.0030), (r - 0.0365, boven + 0.0068)]   # ... en loopt door tot in de hals (GN11218, HUA 152772)
+    prof += schouder[1:] if grof else schouder
+    diep += [0.0] if grof else [0.06, 0.0]
+    T = np.gradient(np.array(prof), axis=0)
+    T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]
+    seg, P, V, rij = ribben * fijn, [], [], []
+    for (q, z), (tr, tz), f in zip(prof, T, diep):
+        dy = uit * max(0.0, (wijd - z) / wijd) ** 6
+        rij.append(range(len(P), len(P) + (seg if q else 1)))
+        for j in rij[-1]:
+            w, d = 2 * math.pi * (j - rij[-1][0]) / seg, -0.0105 * f * _snede((j - rij[-1][0]) / fijn)
+            P.append(((q + d * tz) * math.cos(w), (q + d * tz) * math.sin(w) + dy, z - d * tr) if q else (0.0, dy, z))
+    for a, b in zip(rij, rij[1:]):
+        for i in range(seg):
+            j = (i + 1) % seg
+            V.append((a[0], b[j], b[i]) if len(a) == 1 else (a[i], a[j], b[j], b[i]))
+    return P, V
+
+
+def rolrand(maat, hals, aantal):
+    """De uitstekende rand boven de holte, met V-vormige puntjes eraan, uit één stuk: de voorkant loopt door in de puntjes, die naar
+    onderen dunner worden en naar binnen buigen. Ertussen is de onderkant recht, met ronde hoeken (HUA 152772).
+    maat = straal, onderkant, bovenkant en de lengte van de puntjes; hals = straal van de holte."""
+    r, onder, boven, lang = maat
+    dik, binnen, half = min(0.0125, r - hals - 0.002), 0.0125, math.pi / aantal
+    w = np.array([0.0012, 0.0032, 0.0060, 0.0092, 0.0125, 0.0158, 0.0192, 0.0228, 0.0275]) / r
+    w = np.concatenate([w, np.linspace(w[-1], half, max(2, round((half - w[-1]) / 0.09) + 1))[1:]])
+    w = np.concatenate([-w[::-1], [0], w[:-1]])                                                # één puntje, met de helft van wat ernaast ligt
+    hoeken = np.concatenate([w + 2 * half * (k + 0.5) for k in range(aantal)])
+    diep = np.interp(np.abs(np.tile(w, aantal)) * r, [0, 0.0012, 0.0044, 0.0088, 0.0132, 0.0182, 0.0225, 0.0275], [1, 0.985, 0.85, 0.60, 0.35, 0.12, 0.025, 0])
+    vlak = lambda z: r - binnen * np.clip((onder - z) / lang, 0, 1.2) ** 1.6                   # de voorkant
+    eind, gelijk = onder - lang * diep, np.ones(len(hoeken))
+    top = boven - min(0.0115, 0.4 * (boven - onder))
+    rijen = [((r - q) * gelijk, (boven - e * (boven - top)) * gelijk) for q, e in ((0.0110, -0.035), (0.0070, 0), (0.0036, 0.17), (0.0010, 0.52), (0, 1))]
+    rijen += [(vlak(z), z) for z in (top + (eind + 0.0040 - top) * f for f in (0.35, 0.62, 0.82))]
+    rijen += [(vlak(eind + e) - q, eind + e) for q, e in ((0, 0.0040), (0.0004, 0.0022), (0.0013, 0.0009), (0.0030, 0.0001))]
+    d, z = dik * (1 - 0.42 * diep), onder + 0.0020 - (onder + 0.0004 - eind) * 0.5 * (diep > 0)
+    rijen += [(vlak(eind) - d + 0.0020, eind + 0.0002), (vlak(eind) - d, eind + 0.0016), (vlak(z) - dik * (1 - 0.2 * diep), z)]
+    rijen += [((r - dik) * gelijk, (onder + 0.0020) * gelijk), (hals * gelijk, (onder + 0.0020) * gelijk)]
+    n = len(hoeken)
+    P = [(float(q * math.cos(h)), float(q * math.sin(h)), float(z)) for Q, Z in rijen for q, z, h in zip(Q, Z, hoeken)]
+    return P, [(a * n + (k + 1) % n, a * n + k, (a + 1) * n + k, (a + 1) * n + (k + 1) % n) for a in range(len(rijen) - 1) for k in range(n)]
+
+
+def kussen(profiel, lobben=4, fijn=44):
+    """Kussen van vier lobben: een lob voor elke kant, met een diepe naad op de hoeken (HUA 152772, twee zuiltjes)."""
+    wijd, top = max(r for r, _ in profiel), profiel[-1][1]
+
+    def naad(hoek, z, r):
+        x = hoek * lobben / (2 * math.pi)
+        ver = abs(x % 1.0 - 0.5) * 2 * math.pi * r / lobben                          # afstand tot de naad
+        return -min(1.0, max(0.0, (r - 0.70 * wijd) / (0.25 * wijd))) * (0.006 * _snede(x) + 0.015 * min(1.0, (top - z) / 0.010) * math.exp(-(ver / 0.0060) ** 1.6))
+    return sn.draai(profiel, lobben * fijn, naad)
+
+
+def wrong(r, z, b, n=8):
     """Halfronde wrong om hoogte z: straal r aan de buitenkant, halve dikte b."""
-    return [(r - b * 0.8 + b * 0.8 * math.sin(math.pi * i / n), z - b * math.cos(math.pi * i / n)) for i in range(n + 1)]
+    return [(r - b + b * math.sin(math.pi * i / n), z - b * math.cos(math.pi * i / n)) for i in range(n + 1)]
+
+
+def _voor_de_muur(P, V, muur):
+    """Zonder de vlakken die helemaal in de muur zitten."""
+    houd = [q for q in V if min(P[i][1] for i in q) < muur + 0.004]
+    nieuw = {i: k for k, i in enumerate(sorted({i for q in houd for i in q}))}
+    return [P[i] for i in nieuw], [tuple(nieuw[i] for i in q) for q in houd]
 
 
 def zuiltje(m, soort, licht=False):
-    """(punten, vlakken) van een heel zuiltje. m = [bouwdeel.zuiltje] uit gebouw.toml; licht = met een tiende van de driehoeken."""
+    """(punten, vlakken) van een heel zuiltje. m = [bouwdeel.zuiltje] uit gebouw.toml; licht = met een fractie van de driehoeken."""
     q = KAPITEEL / m["kapiteel_m"]
     maat = lambda x: [maat(y) for y in x] if isinstance(x, list) else x * q
     half, dik = maat(m["dekplaat_m"])
-    rb, zb = maat(m["bol_m"])
-    rt, zt, bt = maat(m["torus_m"])
-    rs, (rr, br) = maat(m["schacht_m"]), maat(m["ring_m"])
-    hoog, voet, ringen = (maat(m[soort][k]) for k in ("hoog_m", "voet_m", "ringen_m"))
-    ztop = hoog - dik - KAPITEEL                             # onderkant van het kapiteel
-    prof = [(0.080, zb - 0.004), (0.084, zb + 0.012), (0.090, zt - bt - 0.006), (rt - 0.014, zt - bt - 0.001)] + wrong(rt, zt, bt) + [tuple(p) for p in voet]
-    for z in ringen:
-        prof += [(rs + 0.002, z - br - 0.002)] + wrong(rr, z, br)
-    prof += [(rs, prof[-1][1] + 0.004), (rs - 0.001, ztop - 2 * br - 0.004)] + wrong(rr, ztop - br, br) + [(rs - 0.002, ztop + 0.002)]
+    rs, hals, (rr, br) = maat(m["schacht_m"]), maat(m["hals_m"]), maat(m["ring_m"])
+    s = {k: maat(v) for k, v in m[soort].items()}
+    ring = s["hoog_m"] - dik - KAPITEEL - br                                                   # hart van de halsring
+    prof = [tuple(p) for p in s["voet_m"]]
+    for r, b, z in s["ringen_m"]:
+        prof += [(rs + 0.0020, z - b - 0.0025)] + wrong(r, z, b) + [(rs + 0.0010, z + b + 0.0030)]
+    prof += [(rs, prof[-1][1] + 0.0070), (rs - 0.0008, ring - br - 0.0100), (rs + 0.0006, ring - br - 0.0020)] + wrong(rr, ring, br) + [(rs - 0.004, ring + br + 0.002)]
+    bolmaat, schijf, rand = maat(m["bol_m"]), maat(m["schijf_m"]), s["rand_m"]
+    onder, boven = bolmaat[1] - 0.009, rand[1] + 0.004
+    hart = [(hals - 0.0035, onder), (hals - 0.0025, onder + 0.4 * (boven - onder)), (hals, boven)]
     if licht:
-        delen = [bol(rb, zb, m["ribben"], 2, 4), sn.draai(prof[::3] + prof[-1:], 10)]
+        r, z0, z1, _ = rand
+        prof = hart[:1] + [(hals, z0), (r, z0), (r, z1)] + [tuple(p) for p in s.get("kussen_m", [])[::3]] + prof[::3] + prof[-1:]
+        delen = [bol(bolmaat, schijf, m["ribben"], 2, 4), sn.draai(prof, 10)]
     else:
-        delen = [bol(rb, zb, m["ribben"]), sn.draai(prof, 56), bladpunten(rt - 0.004, zb - 0.002, zt - bt + 0.004, m["bladpunten"])]
-    P, V = kapiteel(KAPITEEL, *((0.0025, 800) if licht else ()))
-    P, V = sn.voeg(*delen, ([(x, y, z + ztop) for x, y, z in P], V), dekplaat(hoog - dik, half, dik))
+        delen = [bol(bolmaat, schijf, m["ribben"]), sn.draai(hart, 36), rolrand(rand, hals, m["puntjes"][soort]), sn.draai(prof, 72)]
+        if "kussen_m" in s:
+            delen.append(kussen([tuple(p) for p in s["kussen_m"]]))
+    P, V = kapiteel(*((0.0020, 1480) if licht else ()))
+    delen += [([(x, y, z + ring + br) for x, y, z in P], V), dekplaat(s["hoog_m"] - dik, half, dik)]
+    P, V = _voor_de_muur(*sn.voeg(*delen), maat(m["muur_m"]))
     return [(x / q, y / q, z / q) for x, y, z in P], V
 
 

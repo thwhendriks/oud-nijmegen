@@ -1,7 +1,7 @@
 """Kapiteeltje onder een ribbenbundel in de hal (B1.4 en B1.5, 18 keer), naar F65731 en F65733 (1892), F65729 (1895) en HUA 152535.
 
-Een masker met een open muil hangt voorover onder de middelste pijler van de bundel. Zijn tong loopt tot over de ring; daaronder zit een
-diep uitgehakt hart met een bloem, en aan elke kant van het zuiltje hangt een blad. Naast het masker draagt een kraagsteen met een grote
+Een masker met een open muil hangt voorover onder de middelste pijler van de bundel. Zijn tong loopt tot over de ring en eindigt in een
+waaier van blad; daaronder zit een diep uitgehakt hart met een bloem, en aan elke kant hangt een blad tegen het zuiltje. Naast het masker draagt een kraagsteen met een grote
 krul de zijpijler. Boven de sluitstenen is het kapiteel kort: daar begint onder de ring meteen de baksteen (F65729).
 
 Assen: a = langs de muur (gespiegeld om 0), g = uit de muur met 0 in het hart van het zuiltje, h = omhoog met 0 op de bovenkant van de
@@ -13,13 +13,15 @@ import numpy as np
 
 from ..perron.beeldhouw import Klei
 from . import snijwerk as sn
+from .blok import Blok
 
 ACHTER = -0.12                                    # tot in de muur; bij de kopwanden tot tegen de aansluitplaat
 SCHACHT = 0.1065
+HALS = -0.600                                     # onderkant van de hals: daar begint de baksteen
 DEK = 0.040
 OMTREK = [(0.095, -0.036), (0.360, -0.036), (0.362, -0.095), (0.354, -0.145), (0.333, -0.192), (0.300, -0.226), (0.255, -0.245), (0.205, -0.250), (0.150, -0.243), (0.095, -0.262)]
 OOG = np.array((0.257, -0.130))                   # hart van de krul
-RUG = [(0.100, -0.570), (0.100, -0.262), *OMTREK[-2:0:-1], (0.360, 0.0)]      # halve omtrek van onder naar boven, voor de plaat ertegenaan
+RUG = [(0.100, HALS), (0.100, -0.262), *OMTREK[-2:0:-1], (0.360, 0.0)]      # halve omtrek van onder naar boven, voor de plaat ertegenaan
 
 
 def kelk(P):
@@ -111,9 +113,9 @@ def tong(kl, kort):
     """Lange tong uit de muil over de ring, met aan elke kant een lok. In de korte uitvoering houdt hij op de ring op."""
     sn.lok(kl, [(0.040, 0.084, -0.312), (0.046, 0.116, -0.314), (0.049, 0.137, -0.330), (0.050, 0.142, -0.354), (0.047, 0.142, -0.378), (0.050, 0.142, -0.396), (0.062, 0.132, -0.404)], [(0, 0.2, 1), (0.1, 0.4, 0.9), (0.3, 1, 0.4), (0.3, 1, 0), (0.3, 1, 0), (0.35, 1, 0), (0.45, 0.9, 0)],
            [(0, 0.016), (0.25, 0.0160), (0.6, 0.0140), (0.85, 0.0100), (1, 0.0035)], dik=0.012, onder=0.040, strengen=2)
-    pad = [(0, 0.070, -0.312), (0, 0.110, -0.310), (0, 0.142, -0.321), (0, 0.150, -0.346), (0, 0.147, -0.368), (0, 0.149, -0.388), (0, 0.142, -0.412), (0, 0.126, -0.440), (0, 0.117, -0.470), (0, 0.114, -0.488)]
-    N = [(0, 0.1, 1), (0, 0.3, 1), (0, 0.8, 0.6), (0, 1, 0.1), (0, 1, 0), (0, 1, 0), (0, 1, -0.2), (0, 1, -0.3), (0, 1, 0), (0, 1, 0)]
-    breed = [(0, 0.034), (0.25, 0.036), (0.45, 0.031), (0.62, 0.030), (0.76, 0.032), (0.90, 0.021), (1, 0.005)]
+    pad = [(0, 0.070, -0.312), (0, 0.110, -0.310), (0, 0.142, -0.321), (0, 0.150, -0.346), (0, 0.147, -0.368), (0, 0.149, -0.388), (0, 0.142, -0.412), (0, 0.128, -0.440), (0, 0.120, -0.470), (0, 0.117, -0.498), (0, 0.114, -0.511)]
+    N = [(0, 0.1, 1), (0, 0.3, 1), (0, 0.8, 0.6), (0, 1, 0.1), (0, 1, 0), (0, 1, 0), (0, 1, -0.2), (0, 1, -0.3), (0, 1, 0), (0, 1, 0), (0, 1, 0)]
+    breed = [(0, 0.034), (0.25, 0.036), (0.42, 0.031), (0.58, 0.029), (0.72, 0.026), (0.88, 0.016), (1, 0.004)]
     if kort:
         pad, N, breed = [*pad[:6], (0, 0.143, -0.404)], N[:7], [(0, 0.034), (0.35, 0.036), (0.7, 0.031), (0.9, 0.027), (1, 0.012)]
     sn.lok(kl, pad, N, breed, dik=0.011, onder=0.040, strengen=3)
@@ -121,46 +123,62 @@ def tong(kl, kort):
         kl.worst([(0.036, 0.175, h), (0.035, 0.100, h - 0.004)], [r, r * 0.8], 0.002, weg=True)
 
 
+# Blad opzij van de hals, in twee lobben onder elkaar (a, h): de omtrek, de holte naast het zuiltje en de sneden tussen de lobjes in de rand
+ZIJBLAD = (([(0.092, -0.386), (0.136, -0.387), (0.147, -0.396), (0.149, -0.411), (0.142, -0.424), (0.145, -0.434), (0.141, -0.449), (0.132, -0.457), (0.133, -0.468), (0.126, -0.483), (0.114, -0.494), (0.092, -0.503)],
+            [(0.092, -0.410), (0.118, -0.409), (0.128, -0.420), (0.125, -0.442), (0.116, -0.462), (0.105, -0.476), (0.092, -0.478)],
+            [[(0.126, -0.427), (0.146, -0.424)], [(0.118, -0.456), (0.136, -0.457)]]),
+           ([(0.092, -0.510), (0.119, -0.511), (0.132, -0.518), (0.137, -0.530), (0.130, -0.541), (0.131, -0.551), (0.124, -0.567), (0.114, -0.581), (0.103, -0.592), (0.092, -0.594)],
+            [(0.092, -0.527), (0.112, -0.526), (0.119, -0.535), (0.115, -0.551), (0.106, -0.564), (0.092, -0.567)],
+            [[(0.117, -0.544), (0.134, -0.541)]]))
+# De waaier onder aan de tong, op het uitgerolde zuiltje (s = weg langs de omtrek, h), en het hart eronder
+WAAIER = [(-0.020, -0.400), (0.030, -0.402), (0.050, -0.416), (0.062, -0.436), (0.064, -0.453), (0.056, -0.465), (0.047, -0.466), (0.050, -0.480), (0.043, -0.494), (0.031, -0.497), (0.024, -0.492), (0.019, -0.503), (0.008, -0.512), (-0.020, -0.512)]
+HART = [(0.0, -0.512), (0.010, -0.505), (0.024, -0.502), (0.038, -0.506), (0.0455, -0.518), (0.0450, -0.533), (0.0385, -0.551), (0.0260, -0.570), (0.0120, -0.585), (0.0, -0.592)]
+
+
+def zijblad(kl):
+    """Blad opzij van de hals, dicht tegen het zuiltje. Op de foto's is alleen de holte tussen zijn rand en het zuiltje donker."""
+    r = Blok((0.088, -0.612), (0.165, -0.376), 0.0008, -0.11)
+    for omtrek, holte, sneden in ZIJBLAD:
+        r.plaat(omtrek, 0.014, rond=0.012, bol=0.014, ver=0.022)
+        r.boor(holte, -0.026, 0.008)
+        for lijn in sneden:
+            r.vouw(lijn, [0.004, 0.008], [0.004, 0.012])
+    r.klaar(0.0014)
+    kl.vorm((0.088, ACHTER, -0.612), (0.165, 0.040, -0.376),
+            lambda P: np.maximum((P[..., 1] - r.op(P[..., 0], P[..., 2])) * 0.6, (-0.018 - 1.3 * (0.150 - P[..., 0]) - P[..., 1]) * 0.6), k=0.004)
+
+
 def hals(kl):
-    """Hals onder de ring: een holte in de vorm van een hart met een bloem erin, waar de punt van de tong in hangt, en opzij een blad."""
-    def schild(P):
-        a, g, h = P[..., 0], P[..., 1], P[..., 2]
-        rand = np.interp(h, [-0.575, -0.553, -0.525, -0.495, -0.467, -0.440, -0.410], [0.006, 0.028, 0.050, 0.061, 0.063, 0.056, 0.050])
-        return np.maximum.reduce([(np.abs(a) - rand) * 0.8, np.hypot(a, g) - 0.1130, -g + 0.05, h + 0.40, -0.576 - h])
-    kl.vorm((0, 0.05, -0.59), (0.080, 0.130, -0.39), schild, k=0.008)
-    for lijn, b in (([(0.014, 0.120, -0.408), (0.034, 0.114, -0.424), (0.050, 0.104, -0.444), (0.060, 0.095, -0.462)], 0.0130), ([(0.010, 0.119, -0.424), (0.022, 0.116, -0.446), (0.032, 0.112, -0.466), (0.038, 0.107, -0.482)], 0.0105)):
-        sn.blad(kl, lijn, [(a, g, 0.0) for a, g, h in lijn], [(0, b * 0.5), (0.5, b), (0.8, b * 0.95), (1, b * 0.3)], dik=0.009, onder=0.020, bol=0.25, nerf=-0.0025, steek=0.05, lob=0.0, diep=0.0, k=0.002, wijd=0.16)
-    for a, g, h in ((0.040, 0.130, -0.456), (0.021, 0.136, -0.474)):
-        kl.worst([(a, g, h), (a * 0.8, g * 0.74, h)], [0.0048, 0.0040], 0.0015, weg=True)
+    """Hals onder de ring: een glad stuk zuil met een hart erin geboord, daarboven de waaier van blad waar de tong in uitloopt."""
+    zijblad(kl)
+    r = Blok((-0.006, -0.530), (0.080, -0.392), 0.0006, -0.010)
+    r.plaat(WAAIER, 0.0075, rond=0.0055, bol=0.0045, ver=0.022)
+    for lijn, b, d in (([(0.018, -0.424), (0.034, -0.442), (0.050, -0.464)], [.004, .006, .007], [0, .004, .010]), ([(0.012, -0.446), (0.018, -0.468), (0.025, -0.494)], [.004, .006, .007], [0, .004, .010]),
+                       ([(0.026, -0.420), (0.044, -0.432), (0.058, -0.450)], [.004, .005, .004], [0, .003, .001]), ([(0.020, -0.444), (0.032, -0.464), (0.039, -0.484)], [.004, .005, .004], [0, .003, .001])):
+        r.vouw(lijn, b, d)
+    r.klaar(0.0008)
+    kl.vorm((0, 0.05, -0.530), (0.080, 0.130, -0.392), lambda P: (np.hypot(P[..., 0], P[..., 1]) - SCHACHT - r.op(SCHACHT * np.arctan2(P[..., 0], P[..., 1]), P[..., 2])) * 0.8, k=0.0015)
+    omtrek = [tuple(q) for q in sn.kromme([(*q, 0) for q in HART], 4)[0][:, :2]]
 
     def hart(P):
         a, g, h = P[..., 0], P[..., 1], P[..., 2]
-        boven = np.hypot(a - 0.0190, h + 0.493) - 0.0205
-        punt = np.interp(h, [-0.562, -0.543, -0.518, -0.493], [0.0, 0.015, 0.034, 0.0395])
-        onder = np.maximum.reduce([(np.abs(a) - punt) * 0.8, h + 0.493, -0.562 - h])
-        return np.maximum(np.minimum(boven, onder), 0.070 - np.hypot(a, g))
-    kl.vorm((0, 0.06, -0.580), (0.055, 0.135, -0.470), hart, k=0.004, weg=True)
-    for q in (90, 162, 234):
-        kl.bol((abs(0.0125 * math.cos(math.radians(q))), 0.097, -0.515 + 0.0125 * math.sin(math.radians(q))), (0.0085, 0.0110, 0.0085), 0.002)
-    kl.worst([(0, 0.065, -0.515), (0, 0.100, -0.515)], [0.0120, 0.0065], 0.003)
-    # hanger opzij van het zuiltje: twee gekrulde lobben die los van de schacht staan
-    sn.blad(kl, [(0.112, 0.0, -0.392), (0.130, 0.0, -0.412), (0.139, 0.0, -0.444), (0.133, 0.0, -0.480), (0.121, 0.0, -0.504)], [(0.6, 0, 0.8), (0.9, 0, 0.4), (1, 0, -0.1), (0.95, 0, -0.35), (0.95, 0, -0.3)],
-            [(0, 0.020), (0.35, 0.034), (0.7, 0.030), (1, 0.010)], dik=0.007, onder=0.012, bol=0.35, nerf=0.003, steek=0.034, schuin=0.8, lob=0.34, diep=0.004, k=0.003)
-    sn.blad(kl, [(0.112, 0.0, -0.484), (0.126, 0.0, -0.502), (0.132, 0.0, -0.526), (0.124, 0.0, -0.556), (0.108, 0.0, -0.580)], [(0.6, 0, 0.8), (0.9, 0, 0.4), (1, 0, -0.1), (0.95, 0, -0.35), (0.9, 0, -0.45)],
-            [(0, 0.016), (0.35, 0.027), (0.7, 0.022), (1, 0.005)], dik=0.007, onder=0.012, bol=0.35, nerf=0.003, steek=0.030, schuin=0.8, lob=0.34, diep=0.004, k=0.003)
-    for h in (-0.448, -0.532):                                                                                       # de donkere gaten tussen blad en schacht
-        kl.worst([(0.1165, 0.06, h - 0.006), (0.1165, -0.06, h - 0.006)], [0.0075, 0.0075], 0.002, weg=True)
-        kl.worst([(0.1175, 0.06, h + 0.006), (0.1175, -0.06, h + 0.006)], [0.0075, 0.0075], 0.002, weg=True)
+        return np.maximum(sn.veelhoek(a, h, omtrek + [(-0.02, -0.592), (-0.02, -0.512)]), 0.066 - np.hypot(a, g))
+    kl.vorm((0, 0.04, -0.600), (0.055, 0.140, -0.495), hart, k=0.002, weg=True)
+    kl.worst([(0, 0.060, -0.543), (0, 0.092, -0.545)], [0.0140, 0.0085], 0.003)                          # de bloem: twee blaadjes boven een knop
+    kl.worst([(0.003, 0.090, -0.547), (0.011, 0.097, -0.536), (0.020, 0.094, -0.526)], [0.0070, 0.0092, 0.0050], 0.005)
+    for s_, h, ra, diep in ((0.0265, -0.4930, 0.0058, 0.024), (0.0510, -0.4650, 0.0062, 0.018)):         # boorgaten tussen de lobben
+        c = np.array((math.sin(s_ / SCHACHT), math.cos(s_ / SCHACHT), 0))
+        kl.worst([c * 0.130 + (0, 0, h), c * (SCHACHT - diep) + (0, 0, h)], [ra, ra * 0.8], 0.0015, weg=True)
 
 
 @sn.bewaar
 def beeldwerk(kort=False, stap=0.0020, doel=22000, dicht=0):
-    kl = Klei((0, ACHTER, -0.590), (0.385, 0.222, 0.0), stap)
+    kl = Klei((0, ACHTER, -0.590 if kort else HALS - 0.012), (0.385, 0.222, 0.0), stap)
 
     def schacht(P):
-        r = np.interp(P[..., 2], [-0.580, -0.540], [SCHACHT - 0.0025, SCHACHT])                # onderaan verdwijnt hij in het zuiltje, zonder naad
-        return np.maximum.reduce([np.hypot(P[..., 0], P[..., 1]) - r, (-0.405 if kort else -0.582) - P[..., 2], P[..., 2] + 0.10, ACHTER - P[..., 1]])
-    kl.vorm((0, ACHTER, -0.59), (0.13, 0.13, 0.0), schacht, k=0)
+        r = np.interp(P[..., 2], [HALS + 0.002, HALS + 0.030], [SCHACHT - 0.0025, SCHACHT])     # onderaan verdwijnt hij in het zuiltje, zonder naad
+        return np.maximum.reduce([np.hypot(P[..., 0], P[..., 1]) - r, (-0.405 if kort else HALS - 0.004) - P[..., 2], P[..., 2] + 0.10, ACHTER - P[..., 1]])
+    kl.vorm((0, ACHTER, HALS - 0.012), (0.13, 0.13, 0.0), schacht, k=0)
     kl.vorm((0, ACHTER, -0.32), (0.16, 0.19, 0.0), kelk, k=0.010)
     kraagsteen(kl)
     # blad onder de hoek van de middelste plaat, naast het masker
@@ -196,6 +214,6 @@ def dekplaat():
 
 def steen(fijnheid=2, kort=False):
     """(punten, vlakken) in het stelsel van de hal: x uit de muur, y langs, z omhoog. 2 = volledig, 1 = lichte kijker, 0 = webmodel."""
-    klei = beeldwerk(kort) if fijnheid == 2 else beeldwerk(kort, 0.0040, 1000 if kort else 1300, 2)
+    klei = beeldwerk(kort) if fijnheid == 2 else beeldwerk(kort, 0.0040, 1000 if kort else 1296, 2)
     P, V = sn.voeg(klei, dekplaat())
     return [(g, a, h) for a, g, h in P], [tuple(reversed(q)) for q in V]

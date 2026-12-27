@@ -125,7 +125,8 @@ def zuilvoet(B, mat, x, y, z, maten, voet, top, onder=0):
             B.vlak(mat, drie)
         if B.rijk:
             knop(B, *plek((a+c)/2+.004, (a+c)/2+.004, spits+.008), .014, n=8)
-    binnen = lambda t, h, k, van, tot: [(h+t*sin(v), q-dik*(1-k)-t*(1-cos(v))) for v in (van+(tot-van)*i/6 for i in range(7))]
+    n = 6 if B.rijk else 3
+    binnen = lambda t, h, k, van, tot: [(h+t*sin(v), q-dik*(1-k)-t*(1-cos(v))) for v in (van+(tot-van)*i/n for i in range(n+1))]
     prof = [(hals, a*.9), *binnen(dun, hals+dun, .35, -pi/2, pi/3), *binnen(dik, ring, 1, -pi/3, pi/2),
             (ring+dik+.006, r+.012), (begin, r), (top, r)]
     draai(B, x, y, z, [(h, w, mat) for h, w in prof], 28 if B.rijk else 18)
@@ -749,7 +750,8 @@ def afdrukken(binnen, p, klei, licht, rijk=True):
                 deel = {q: m[q][i == 1] for q in ("boog_m", "schouder_m")} if naam.startswith("midden") else m
                 kop, onder, _ = punt((b-a)/2, deel, g)
                 rozen += [Matrix.Translation(((a+b)/2+s*kop, m["hart_m"], z+onder)) @ Matrix.Rotation(s*pi/2, 4, 'Z') for s in (-1, 1)]
-            koppen += [Matrix.Translation((x, m["hart_m"], z+dek)) for x in reeks]
+            # Op F65733 zijn twee kapitelen naast elkaar (x 11,82 en 8,63) elkaars spiegelbeeld: om en om een halve slag gedraaid.
+            koppen += [Matrix.Translation((x, m["hart_m"], z+dek)) @ Matrix.Rotation(0 if abs(x) in m["zuiltjes_m"][1::2] else pi, 4, "Z") for x in reeks]
     from . import render
     for i, (half, plaatsen) in enumerate(sorted(hekken.items())):
         B = geo.Bouwer(1 if licht else 2).kies(f"hek{i+1}")

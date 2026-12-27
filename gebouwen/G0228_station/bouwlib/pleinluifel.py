@@ -81,24 +81,24 @@ def windveer(B, l, p, q, fijn):
                     st.p(*punt(u-.5*stap, -h*.15), .046), .0025)
 
 
-def zuiltje(B, m, nr, soort, x, y):
-    """Een natuurstenen zuiltje met de as op (x, y). Het webmodel krijgt een paaltje met een knop, de lichte kijker een vereenvoudigd
-    zuiltje; elk zuiltje is een afdruk van dezelfde vorm."""
+def zuiltje(B, m, nr, soort, M):
+    """Een natuurstenen zuiltje; M zet het hart van de schacht op zijn plek, met de muur aan de kant van +y. Het webmodel krijgt een paaltje
+    met een knop, de lichte kijker een vereenvoudigd zuiltje; elk zuiltje is een afdruk van dezelfde vorm."""
     voet = m["boven_m"]-m[soort]["hoog_m"]
     if B.detail < 2 or getattr(B, "web", False):
-        r, (rb, zb) = m["schacht_m"], m["bol_m"]
+        r, (rb, zb, _), (x, y, _) = m["schacht_m"], m["bol_m"], M.translation
         B.paal(STEEN, x, y, voet+.02, m["boven_m"], r, 6)
         B.ring(STEEN, x, y, 0, voet, rb, voet+zb, 6)
         return
     beeld(B, STEEN, f"luifelzuil_{soort}", lambda: luifelzuil.zuiltje(m, soort, licht=not B.rijk))
-    zet(B, f"luifel.zuiltje_{nr:02d}", f"luifelzuil_{soort}", Matrix.Translation((x, y, voet)))
+    zet(B, f"luifel.zuiltje_{nr:02d}", f"luifelzuil_{soort}", M @ Matrix.Translation((0, 0, voet)))
 
 
 def console(B, l, M, nr, soort, diepte, helling, fijn):
     """Een zuiltje met daarop de houten stijl, schoor, trekregel en korbeel. M zet hem op zijn plek: in de eigen assen wijst -y uit de
     muur en ligt de voorkant van de penant op y = -.11."""
     m, i0 = l["zuiltje"], B.merk()
-    zuiltje(B, m, nr, soort, *(M @ Vector((0, -.208, 0))).xy)
+    zuiltje(B, m, nr, soort, M @ Matrix.Translation((0, -.11-m["muur_m"], 0)))      # half in de muur (GH en GN11218)
     zr = l["hoogte_rand_m"]
     zw = zr+diepte*helling      # hoogte van het dakvlak bij de stijl
     half, diep = l["stijl_m"][0]/2, .11+l["stijl_m"][1]
@@ -153,7 +153,7 @@ def luifel(B, D):
     for p, q in zip(goot[1:-1], muur[1:-1]):
         B.staaf("zink", p+Z*.02, q+Z*.02, .055, 8)
         B.staaf(HOUT, p-Z*.21, q-Z*.21, .134)
-    # De zuiltjes staan met hun dekplaat tegen de voorkant van de penanten (GH, 3205); .208 van de stijl tot het hart.
+    # De penanten: de voorkant ligt .11 voor de lijn waar de houten stijl vanaf rekent (console).
     uit = {d["naam"]: max(a["uitsteek_m"][0] for a in d["penanten"])-.11 for d in (m, r)}
     ym, yz = y-uit["middenrisaliet"], y0-uit["middenbouw"]
     plekken = [(soort, Matrix.Translation((x, v, 0)), v-goot_y, muur_y-goot_y)

@@ -40,7 +40,7 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 | Diepte tot het wandvlak, tussen de zuilenrijen | plein 1,25 m, perron 1,40 m | 959-3211 | A |
 | Zuiltjes | hart x 5,79, 8,63, 11,82 en 14,15; schacht 0,245 m | 959-3211, F65733 | A |
 | Voet van een zuiltje | vierkant blok met groef en schuine bovenrand, achtkant met op elke hoek een spits en een knopje, dunne en dikke ring. In de open vakken van de zuilenmuur dezelfde voet, met een schacht van 0,215 m | F65731, F65729, F65730 | A (hoogte van het grote blok B: de rand zit ervoor) |
-| Kapiteel van een zuiltje | 0,38 m hoog; dekplaat 0,508 m langs de muur en 0,296 m dwars erop. Aan de korte kant een masker: spitse oren onder de dekplaat, brede neus, wijd open muil met daarin twee ogen op krullen | F65733 | A (maten), B (korte kant), C (lange kant) |
+| Kapiteel van een zuiltje | 0,38 m hoog; dekplaat 0,508 m langs de muur en 0,296 m dwars erop. Aan de korte kant een kop uit één stuk met de klok: oren als een schelp in de hoeken onder de dekplaat, dichtgeknepen ogen, een snuit die 8 cm over de onderlip steekt, een wijd open muil met een gewelfd gehemelte en daarin twee sleuven met een rand. Onder de lip een plaat met een gat, die in twee benen over de halsring uitloopt. Aan de lange kant twee stelen met een voluut, een staand blad en hangende lokken | F65733, twee kapitelen | A (maten), B (korte kant en het begin van de lange kant), C (het midden van de lange kant) |
 | Bogen op de zuiltjes | dekplaat 9,14 m, schouder tot een roos op 9,87 m, daarop een boog met straal 0,80 m, hart 10,19 m en vijf blokken; onder het hart knijpt hij iets in | F65733 (plein), F65730 (perron) | A |
 | Punt van de schouder | drie staande stroken met twee sleuven van 1 cm ertussen, van 9,80 tot 10,05 m; de voet van de grote boog steekt er met een kwartrond 0,054 m overheen | F65733 | B |
 | Roos met rolletje | op elke punt: zestien blaadjes om een knopje, straal 0,074 m, 42 graden voorover, met een liggend rolletje erboven; samen steken ze 0,18 m uit | F65733; van opzij F33161, F65729, F65730 en F65731 | B (vorm), C (hoe ver) |
@@ -83,7 +83,9 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 - Middelste boog en zoldering boven het perron tussen de zuilenrijen: geen bron, gelijk aan het plein (C).
 - Onderkant van de dwarsmuurtjes achter de zuiltjes. Het blad geeft alleen de plaats. In de middenbeuk is de muurpijler op F33161 tot
   11,6 m vrij te zien, dus het muurtje begint daarboven. In de zijbeuken staat het op 10,25 m (C).
-- De lange kant van het kapiteel staat op F65733 alleen heel schuin: de voluut, de palmet en het hangende blad daar zijn aangevuld (C).
+- De lange kant van het kapiteel staat op F65733 alleen heel schuin. De voluut met het geboorde oog, het blad eronder en de lokken langs de muil zijn er af te lezen; het staande blad in het midden en alles erachter is aangevuld (C).
+- De kop is niet symmetrisch: boven het ene oog loopt een band van het oor tot de neus, boven het andere ligt een blok met een gleuf en een haarlok. Op F65733 zit dat op twee kapitelen naast elkaar
+  andersom. In het model staan ze daarom om en om een halve slag gedraaid, ook waar geen foto het laat zien (C).
 - De kleine kapitelen in de open vakken van de zuilenmuur zijn op geen foto te lezen. Ze hebben de vorm van het grote, met het masker naar de hal (C).
 
 ## Onderdelen
