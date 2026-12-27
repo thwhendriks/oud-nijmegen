@@ -22,8 +22,8 @@ in the browser. Documentation is in Dutch.*
     ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). Onderweg kun je altijd iets anders doen.
   - Op een computer kun je ook rennen met Shift, springen met de spatiebalk, bukken met C, omhoog en omlaag kijken met R en F, en met de
     cijfers naar de plekken bovenaan. H laat alle toetsen zien ([issue 263](https://github.com/thwhendriks/oud-nijmegen/issues/263)).
-  - Je hoort geluid dat past bij de plek waar je bent. Op het plein ruisen de bomen en zingt een merel, in de hal galmen je stappen bijna
-    vijf seconden na, en door de open deuren hoor je buiten. Het begint na je eerste tik. Elk geluid wordt gemaakt terwijl je luistert, er
+  - Je hoort geluid dat past bij de plek waar je bent. Op het plein zingt een merel, in de hal galmen je stappen bijna vijf
+    seconden na, en door de open deuren hoor je buiten. Het begint na je eerste tik. Elk geluid wordt gemaakt terwijl je luistert, er
     zit geen opname in. Je zet het aan en uit met de luidspreker rechtsboven of met M. Op een iPhone moet het knopje aan de zijkant niet op
     stil staan ([issue 266](https://github.com/thwhendriks/oud-nijmegen/issues/266)).
   - Onder "Meer" kies je hoeveel motion blur je ziet als je beweegt, van 0 (uit) tot 10

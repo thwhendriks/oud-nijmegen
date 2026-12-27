@@ -2921,3 +2921,21 @@ minuten, waarvan 69 voor het licht.
 **Wordt het model nog zwaarder,** dan is de kleurstap de volgende om aan te pakken. Hij laadt voor elke portie het hele station, terwijl het vuil in de hoeken hoogstens 0,7 m ver kijkt
 (`_vuil` in `materialen.py`). Nagerekend op het vorige model: bij een stapel van een miljoen driehoeken liggen er binnen die afstand meestal nog een half tot anderhalf miljoen, in plaats van alle 6,7 miljoen.
 Alleen de lange stukken gietijzer langs het perron hebben er 3,2 miljoen om zich heen. Dat is niet gebouwd.
+
+## 27 december 2026: de wind is uit het geluid (#266, Claude Opus 5.6)
+
+De eigenaar luisterde naar de nieuwe wind uit #286. Het klonk niet als wind, maar als kleding of stof die achter je ritselt. Zijn besluit: de wind er voor nu uit, en het simpel houden.
+
+- **Weg:** het rommelen en huilen van de wind, het ruisen van de bladeren, de vlagen, en het volume dat met de wind meeging. Ook de metingen, de toets en de groepen bomen in `galm.bin` die daarbij hoorden.
+- **Gebleven:** de stad in de verte, de vogels, de klokken, je stappen, de galm en de regen.
+- **`geluid.wind()` bestaat nog, maar doet niets.** Zo hoeven de pagina en het levende weer (#264) niet te veranderen.
+- **Er is geen nieuw model nodig.** De bladeren in een oudere `galm.bin` slaat de kijker over. Dat is getoetst met de bestanden die nu online staan.
+
+Op het plein klinkt nu aanhoudend 39 dB(A) in plaats van 49. Het volume gaat daar dus bijna 6 dB omhoog. Vogels en stappen blijven ongeveer even luid, omdat die dan sterker getemperd worden; de stad in de verte hoor je wat duidelijker.
+
+**Wat dit leert.** De geluidsherkenner van macOS gaf deze wind op elke plek een hogere score dan de oude. Het oor hoorde stof. Een hogere score zegt dus niet dat iets echt klinkt. Moet de wind terug, begin dan met een kort fragment voor de
+eigenaar. De code staat in `28be0f3f`.
+
+Alle geluidstoetsen slagen. `toets_klank.mjs` weigert nu een toets die niet bestaat; eerst meldde hij dan dat alles goed was.
+
+**Niet nagekeken:** in een browser en op een telefoon.
