@@ -1,8 +1,8 @@
 """De voorgevel van het middenrisaliet met de topgevel, naar F33027 en GN8178.
 
-Opbouw van onder naar boven: deuren en hoge halvensters, een boogfries op de flanken,
+Opbouw van onder naar boven: deuren en hoge halvensters, een fries met kopjes op de flanken,
 het roosvenster in het midden, een waterlijst met daarboven vijf klimmende nissen per
-flank, in het midden een boogfries, een balkonlijst en drie vensters, bovenin een rij
+flank, in het midden een zelfde fries, een balkonlijst en drie vensters, bovenin een rij
 kleine nissen, en als bekroning een blok met medaillon, twee kruisbloemen en de leeuw.
 De omtrek heeft rechte schuine zijden met halverwege één schouder met pinakel.
 De penanten voor de gevel en de getrapte dagkanten van de ingangen staan in penanten.py.
@@ -12,6 +12,7 @@ is profilering (dikte van lijsten, breedte van zuiltjes) zonder eigen bron.
 """
 import math
 
+from . import fries
 from .beelden.bekroning import D_HART, bekroning, ezelsrug, schouder
 from .beelden.fabeldier import fabeldier
 from .beelden.klei import zet
@@ -55,6 +56,15 @@ def boogfries(B, st, u0, u1, z_top, stap=0.36, d=0.145, mat="baksteen", seg=8):
             (p, q) = boog[i], boog[i + 1]
             B.vlak(mat, [st.p(p[0], p[1], d), st.p(q[0], q[1], d), st.p(q[0], z_top, d), st.p(p[0], z_top, d)])
             B.vlak(mat, [st.p(p[0], p[1], d), st.p(p[0], p[1], 0), st.p(q[0], q[1], 0), st.p(q[0], q[1], d)])
+
+
+def topfries(B, st, a, b, n, k, t, d):
+    """Een fries op een topgevel, van a tot b en van de lichte band op k tot t, d voor de muur: dezelfde nissen met kopjes als onder de goten
+    (F4). De lichte kijker en het webmodel houden een rij rondbogen."""
+    if is_fijn(B) and B.rijk:
+        fries.rij(B, fries.naar_voren(st, d), a, b, n, k, t, d)
+    else:
+        boogfries(B, st, a, b, t, stap=(b - a) / n, d=d)
 
 
 def afdek(B, st, p0, p1, dikte=0.16, d0=-0.32, d1=0.09, mat="natuursteen"):
@@ -136,7 +146,8 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
     xa = r["voet_x_m"]
     xs, zs0, zs1, xd = r["schouder_x_m"], r["schouder_onder_m"], r["schouder_boven_m"], r["schouder_binnen_x_m"]
     tb = r["top_breedte_m"] / 2
-    xm = r["middenvak_x_m"]
+    xm, xv = r["balkonlijst_x_m"], r["middenvak_x_m"]
+    xp = r["penanten"][0]["x"][1]
     vp, dik = r["topgevel_voor_m"], r["topgevel_dik_m"]
     sb = st.__class__(st.p(0, 0, vp), st.n)
     stappen = r["dagkant_m"]
@@ -161,8 +172,11 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
                     diepte=rn["diepte_m"], dorpel=True, omlijsting=rn["omlijsting"]))
     zf, zm = r["fries_onder_top_m"], r["fries_boven_top_m"]
     i0 = B.merk()
-    for u0, u1, top in ((W0, c - xm, zf), (c - xm, c + xm, zm), (c + xm, W1, zf)):
-        gevel(B, st, "baksteen", u0, u1, 0, top, ops, band_onder)
+    hs = r["speklaag_hoogte_m"]
+    band_f, band_m = r["speklagen_m"][-1], r["speklagen_top_m"][1]         # de lichte banden waar de friezen op staan
+    onder_m = [(band_m - hs, hs, .025, "natuursteen")]
+    for u0, u1, top, banden in ((W0, c - xm, zf, []), (c - xm, c + xm, zm, onder_m), (c + xm, W1, zf, [])):
+        gevel(B, st, "baksteen", u0, u1, 0, top, ops, band_onder + banden)
     B.v[i0:] = [v for v in B.v[i0:] if v[0] != "weg"]
     if B.detail:
         roosvlak(B, sn, c, r["raam_dorpel_m"], zk, rk, rk + rm["ring_m"], rm["half_m"], rn, band_onder[2:], rm["glas_m"])
@@ -187,7 +201,6 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
         for (x, top) in r["topnissen"]:
             for s in ((-1, 1) if x > 0 else (1,)):
                 ops.append(dict(u=c + s * x, b=r["topnis_breedte_m"], z0=tv, z1=top - 0.11, boog=0.11, soort="blind", vulling="baksteen", diepte=0.15, blok=False, dorpel=False, ring=0.07, sluit=0.03))
-    hs = r["speklaag_hoogte_m"]
     lagen = [(z - hs, hs, .025, "natuursteen") for z in r["speklagen_m"][-1:] + r["speklagen_top_m"]]
     zk0, zk1 = r["kraag_m"]
     i0 = B.merk()
@@ -200,15 +213,16 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
         [(c - xd, zs1), (c + xd, zs1), (c + tb, zt), (c - tb, zt)],
     ]
     # Tussen de kraag en het fries is de topgevel alleen op de hoek breder dan de wand.
-    knip_omtrek(B, i0, sb, [[(c - W, zk1), (W0, zk1), (W0, zf), (c - W, zf)], [(W1, zk1), (c + W, zk1), (c + W, zf), (W1, zf)],
+    knip_omtrek(B, i0, sb, [[(c - W, zk1), (c - xp, zk1), (c - xp, zf), (c - W, zf)], [(c + xp, zk1), (c + W, zk1), (c + W, zf), (c + xp, zf)],
                             [(c - W, zf), (c + W, zf), (c + W, zr), (c - W, zr)]] + omtrek[1:])
     for s in (-1, 1):
         # de zijkant, de onderkant en de wang naar het lager liggende middenvak
         def zij(u, z0, z1, d0, d1):
             B.vlak("baksteen", [st.p(c + s * u, z, d) for z, d in ((z0, d0), (z1, d0), (z1, d1), (z0, d1))][::s])
         zij(W, zk1, zr, vp, -dik)
-        zij(xm, zf, zm, 0, vp)
-        B.vlak("baksteen", [st.p(c + s * u, zf, d) for u, d in ((xm, 0), (xm, vp), (W, vp), (W, 0))][::s])
+        zij(xv, zf, zm, 0, vp)
+        gevel(B, sb, "baksteen", *sorted((c + s * xv, c + s * xm)), zf, zm, [], lagen)          # de penant loopt gelijk door naast het middenvak
+        B.vlak("baksteen", [st.p(c + s * u, zf, d) for u, d in ((xv, 0), (xv, vp), (W, vp), (W, 0))][::s])
         kraag(B, st, c + s * W1, s, zk0, zk1, W - W1, dik, vp)
         # de achterkant, voor zover die boven het dwarsdak uitkomt
         xk, zk = r["dwarsdak_knik_m"]
@@ -226,11 +240,11 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
     if B.detail == 0:
         return
 
-    # flanken: boogfries boven de hoge vensters en de waterlijst waarop de nissen staan
+    # flanken: fries boven de hoge vensters en de waterlijst waarop de nissen staan
     for s in (-1, 1):
         ua, ub = sorted(c + s * x for x in r["flankfries_x_m"])
         la, lb = sorted(c + s * x for x in r["waterlijst_x_m"])
-        boogfries(B, st, ua, ub, zf, stap=(ub - ua) / 8, d=vp)
+        topfries(B, st, ua, ub, 8, band_f, zf, vp)
         B.sdoos(sb, "natuursteen", la, lb, zw, zw + 0.15, 0, 0.13)
         B.sdoos(sb, "natuursteen", la, lb, zw - 0.08, zw, 0, 0.07)
     if fijn:
@@ -261,9 +275,9 @@ def risalietgevel(B, st, r, vloer, deur_h, band_onder, onder_luifel):
                 zuil(u, nv, kop, 0.06, -0.005)
                 B.sdoos(sb, "natuursteen", u - 0.07, u + 0.07, zw + 0.15, nv + 0.12, 0, 0.08)
                 B.sdoos(sb, "natuursteen", u - 0.07, u + 0.07, min(ta, tb_) - 0.25, min(ta, tb_) - 0.13, 0, 0.08)
-    # middenvak: boogfries en lekdorpel, stijlen met natuurstenen blokken tussen de drie vensters
+    # middenvak: fries en lekdorpel, stijlen met natuurstenen blokken tussen de drie vensters
     zl = r["balkonlijst_m"]
-    boogfries(B, st, c - xm + 0.1, c + xm - 0.1, zm, stap=(2 * xm - .2) / 8, d=vp)
+    topfries(B, st, c - xv, c + xv, 8, band_m, zm, vp)
     B.sdoos(sb, "natuursteen", c - xm, c + xm, zl, zl + 0.16, 0, 0.16)
     B.sdoos(sb, "natuursteen", c - xm + .08, c + xm - .08, zl - 0.07, zl, 0, 0.08)
     if fijn:

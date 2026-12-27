@@ -125,7 +125,7 @@ sleutels = ["hoogte_vloer_m"]
 deel = ["*"]
 soort = "hoogte"
 blad = "HUA 959-3205"
-sleutels = ["hoogte_goot_m", "hoogte_knik_m", "hoogte_band_m", "speklagen_m", "topgevel_speklagen_m", "fries.voet_m", "fries.dambord_m", "fries.hol_m", "fries.goot_m", "fries.rol_m", "fries.bodem_m",
+sleutels = ["hoogte_goot_m", "hoogte_knik_m", "hoogte_band_m", "speklagen_m", "topgevel_speklagen_m", "fries.voet_m", "fries.hol_m", "fries.goot_m", "fries.rol_m", "fries.bodem_m",
   "fries_dakhuis.voet_m", "sierankers.midden_m", "sierankers.risaliet.midden_m", "sierankers.perron_midden_m", "raam_kruin_m", "raam_dorpel_m", "raam_afzaat_m", "raam_roeden_m", "raam_geboorte_m", "raam_boog_m",
   "topgevel_aanzet_m", "topgevel_schouder_m", "topgevel_hoogte_m", "topgevel_pinakel_m", "topgevel_voet_torentje_m", "topgevel_opening.dorpel_m", "topgevel_opening.boven_m", "topgevel_nissen.*.2",
   "voorgevel.voetband_m", "voorgevel.waterslag_m.0", "voorgevel.waterslag_m.1", "voorgevel.plint.hoogte_m", "voorgevel.plint.schouder_m", "voorgevel.lisenen.*.3", "voorgevel.midden.boven_m",

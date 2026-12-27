@@ -110,15 +110,6 @@ def schild(P):
     return np.maximum.reduce([np.minimum(veld, np.maximum((a - voor) * 0.75, g - rg)), (boog(a) - h) * 0.85, h - top])
 
 
-def naad(x, y, lijn):
-    """Afstand in het platte vlak tot een gebroken lijn."""
-    ver = np.full(x.shape, np.inf)
-    for (x0, y0), (x1, y1) in zip(lijn, lijn[1:]):
-        t = np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
-        ver = np.minimum(ver, np.hypot(x - x0 - t * (x1 - x0), y - y0 - t * (y1 - y0)))
-    return ver
-
-
 def glad(g, t, T):
     """Doorsnede van de hals onder het schild: hol tussen de randen, met een smal ribje in het midden en aan elke kant een flauwe graat."""
     g = g * 0.090 / T

@@ -70,7 +70,9 @@ Er is één foto, F33162. Iets beters is niet gevonden.
 | Korbeel boven het zuiltje | 14 keer, A3 | GN11218 | x 4370-4560, y 0-300 | hout, met een achtbladige rozet |
 | Kapiteeltje op het zuiltje in een dubbel venster | verdiepingsvensters, A1.3 en A2 | HUA 152772 | x 1000-1420, y 480-1000; x 1660-2020, y 760-1180 | lichte steen, rondom krullend blad |
 | | | F65727 (1893-1894) | x 1560-1740, y 1820-2060 | van voren, met het zuiltje en zijn lichte banden |
-| Kopjes in het boogjesfries | onder elke dam tussen twee nissen, F4 | HUA 152772 | x 1120-1600, y 230-500; x 1650-2170, y 440-760 | aan het plein: elke kraagsteen is anders gebeeldhouwd |
+| Kopjes in het boogjesfries | onder elke dam tussen twee nissen, F4 | HUA 152772 | middenbouw x 1120-1600, y 230-500; x 1650-2170, y 440-760; x 0-450, y 330-540; linkervleugel x 0-470, y 1690-1850; zijkant risaliet x 2780-3050, y 565-695; topgevel x 3335-3676, y 565-840 | aan het plein: elke kraagsteen is anders gebeeldhouwd |
+| | | F65727 (1893-1894) | middenbouw x 1570-1850, y 1735-1785; x 2095-2330, y 1695-1745; topgevel x 700-910, y 1685-1735; x 942-1168, y 1480-1535; x 1200-1430, y 1635-1690 | donkere blokjes op de lichte band, te klein voor een gezicht |
+| | | GN8177 (ca. 1930) | topgevel x 1500-1690, y 1125-1165; x 1715-1905, y 995-1040; x 1930-2100, y 1155-1195; rechtervleugel x 2740-3550, y 1600-1640 | dezelfde blokjes in het peiljaar |
 | | | [FakirNL, 2020](https://commons.wikimedia.org/wiki/File:Leeuw,_Emil_Bourgonjon,_Station_Nijmegen.jpg) | x 290-540, y 360-720; x 1840-2070, y 430-730; x 2310-2560, y 400-730 | aan het perron, in rode steen: een dier, een man met hoed, een vrouw met kap |
 
 Deze motieven horen bij een eigen dossier. Daar staat de bron, hier alleen de verwijzing:
@@ -96,8 +98,9 @@ Deze motieven horen bij een eigen dossier. Daar staat de bron, hier alleen de ve
 - **De zuiltjes onder de luifel zijn van steen.** De luifel is in 1944 verbrand, de zuiltjes zitten op HUA 152772 nog aan de muur.
 - **De leeuwen aan het perron staan er nog** en zijn van beeldhouwer Emil Bourgonjon. De open bek met ondertanden is dezelfde als op de zuidelijke
   sluitsteen in de hal. Van wie de sluitstenen zijn, staat in geen bron.
-- **De kopjes in het fries zijn vooroorlogs aan het plein** (HUA 152772). Aan het perron is dat waarschijnlijk, maar niet bewezen: op F65728 (1894)
-  zijn de kraagstenen te donker om er een kop in te zien, en de nissen hebben daar een spitse kop terwijl de boogjes in 2020 rond zijn.
+- **De kopjes in het fries zijn vooroorlogs, aan het plein** (HUA 152772, A) **en aan het perron** (B). Op F65728 (1894) zijn ze te donker voor een gezicht,
+  maar nagemeten is het fries laag voor laag hetzelfde als op de foto uit 2020: een blokje van 0,13 m onder een rechte voeg en een nis van 0,27 m.
+  Eerder stond hier dat de nissen in 1894 spitser waren. Dat kwam doordat F65728 van opzij is genomen.
 
 ## Waar gezocht is
 
@@ -120,7 +123,7 @@ Stand op 24 december 2026, met in de laatste kolom wat er sindsdien is gedaan.
 | Kapiteeltje onder een ribbenbundel | voluten met gladde lobben, geen kop | **gemaakt** (#254): masker met tong tussen twee kraagstenen met een krul, 16 keer met hals en 2 keer kort, zie [B1.5](../B_binnen/B1_vestibule/B1.5_zuilen/README.md) |
 | Grote hangende knop in het gewelf | grove schaal met één ring | **gemaakt** (#257), met de kleine knop: naar F65733, zie [B1.4](../B_binnen/B1_vestibule/B1.4_gewelf/README.md) |
 | Rozet onder een boogje van de gaanderij | zeven bolletjes | **gemaakt** (#257): zestien blaadjes met een rolletje, op een punt met sleuven, zie [B1.3](../B_binnen/B1_vestibule/B1.3_gaanderij/README.md) |
-| Kopjes in het boogjesfries | gladde kraagstenen | een handvol verschillende koppen maken en afwisselen |
+| Kopjes in het boogjesfries | gladde kraagstenen | **gemaakt** (#255): dier, man met hoed en vrouw met kap, met hun spiegelbeelden, 765 stuks; ook op de topgevels, zie [F4](F4_boogjesfries.md) |
 | Kapiteel op een grote zuil | opbouw klopt; bladwerk, masker en hangers zijn grof | **gemaakt** (#256): twee ontwerpen, kruislings verdeeld, en een uitvoering voor de muurzuil, zie [B1.5.2](../B_binnen/B1_vestibule/B1.5_zuilen/B1.5.2_kapitelen.md) |
 | Kapiteeltje op het zuiltje in een dubbel venster | gladde kelk met een dekblok | bijwerken: bladkrans |
 | Gietijzeren zuil in de wachtkamer | opbouw klopt; ring en kapiteel zijn te simpel | bijwerken |
@@ -136,4 +139,5 @@ De gebruiker koos in [issue 192](https://github.com/thwhendriks/oud-nijmegen/iss
 - Is er bij het Regionaal Archief een onbewerkte scan van F65729, F65730, F65731, F65733 en GN11218?
 - Doordat F65733 naar het plein kijkt, moeten twee dingen in het model worden nagelopen: de doorgang op de gaanderij aan het plein (op 959-3211
   een dichte muur, op F65729 ook dicht) en de schildrib die lager hangt (hoort bij de pleinwand).
-- Hoe ver de kopjes in het fries doorlopen: ook onder de goot van de hoekgebouwen en aan de eindgevels?
+- Zitten er ook kopjes onder de goot van de hoekgebouwen en aan de eindgevels? Het model heeft ze daar; GN8177 toont blokjes aan het noordelijke
+  hoekgebouw (x 3790-3890, y 1430-1460), van de eindgevels is geen foto van dichtbij gevonden.

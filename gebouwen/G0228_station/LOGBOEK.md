@@ -4457,3 +4457,31 @@ Drie vormen naar F65733, elk één origineel met afdrukken: tien grote rozetten,
   vooraanzicht zegt niets over de diepte. Hij is langs de kijklijn van F65733 naar voren gezet, zodat het vooraanzicht gelijk bleef.
 - Toets: render naast F65733 vanaf hetzelfde standpunt, twee rozetten, drie knoppen en de roos; de roos ook van opzij naast F33161, F65729, F65730 en F65731.
 - Volledig model: rozet 26.000 driehoeken, knop 11.000 en roos 4.250 per stuk; samen 765.000. Lichte kijker en webmodel zijn driehoek voor driehoek hetzelfde gebleven.
+
+### #255 · Kopjes in het boogjesfries (Claude Opus 5.6, 27-12-2026)
+
+Onder elke dam tussen twee nissen zat in werkelijkheid een gebeeldhouwd kopje. Het model had daar een glad kraagje.
+
+- **Drie koppen naar één foto.** De foto van FakirNL (2020) toont aan het perron drie kopjes van heel dichtbij: een dier met grote oren, een man met een platte hoed en
+  een vrouw met een kap. Meer zijn er niet scherp genoeg te vinden. Met hun spiegelbeelden staan ze in een vaste reeks onder 765 dammen. Die volgorde is
+  verzonnen (C). Alleen naast de console op x 11,95 staan ze zoals op de foto.
+- **Ze zitten overal.** HUA 152772 toont aan het plein onder elk fries kopjes: middenbouw, vleugel, zijkant van het risaliet en topgevel. F65727 (1893-1894) en
+  GN8177 (ca. 1930) laten op dezelfde plekken donkere blokjes zien. Aan het perron heeft F65728 (1894) laag voor laag dezelfde indeling als de foto
+  uit 2020.
+- **Het fries zelf klopte niet, en hier gaat de foto voor de tekening.** De bladen tekenen de nis 0,33 m hoog en de kraagsteen 0,17 m. Drie foto's geven 0,27 tot 0,30 m
+  en 0,13 m, en alles valt precies in baksteenlagen van 0,0625 m. Boven de nissen ligt geen laag met koppen om en om, maar een muizentand: stenen die
+  schuin in de muur liggen, met een laag strekken erop. De getande laag op doorsnede GH is dat ook.
+- **Twee foto's nodig voor één maat.** Uit de foto van 2020 alleen kwam een kopje van 0,16 m. Die camera kijkt bijna 50 graden omhoog: een centimeter fout in de diepte wordt
+  daar bijna twee centimeter hoogte. F65728 is van opzij genomen en gaf 0,13 m. De camera is daarna opnieuw gepast op de baksteenlagen.
+- **Rode steen.** Kopjes, ringen, de binnenkant van de nis en de staande stenen van het holle profiel zijn oranjerood (FakirNL, Nabuurs 2011), met het materiaal van de
+  ronde kraal langs de perrondeuren. Aan het eind van een rij staat de ring op een halve dam van dezelfde steen.
+- **Topgevels.** De drie friezen op de topgevel aan het plein hadden rondbogen op de verkeerde plek. Het zijn acht nissen per rij, op de lichte band, gelijk met de
+  penanten ernaast (F65727, GN8177, 959-3205). De penanten kwamen daarvoor 5 cm naar voren. Aan het perron acht, negen en acht nissen (959-3206).
+- **Buiten de bestanden van het issue:** `topgevel.py` en `station.py` (topgevels, en de kopjes van een hoekgebouw gaan mee omhoog met zijn peil), `perron/staal.py`
+  (`beeld()` uit `pleinluifel.py` staat nu hier, voor beide), `gebouw.toml` en `schaal.toml`.
+- Toets: render naast FakirNL 2020, en naast F65727 op middenbouw en topgevel, vanaf hetzelfde standpunt. Alle 765 kopjes nagerekend: elk zit onder een dam en geen
+  ring raakt de muizentand.
+- Volledig model 1.664.000 driehoeken voor de kopjes, 2.200 per stuk met één gaas per kop. Lichte kijker en webmodel krijgen ze niet. Buitenkant van de lichte kijker
+  2.330.700 driehoeken tegen 2.338.200 op `main`; webmodel 361.300 tegen 361.100, binnen is het in deze ronde 40.000 lichter geworden.
+- Niet aangepast: de lichte banden op de topgevel liggen op F65727 0,1 m hoger dan op GN8177 en in het model. En in het rechter vak van de middenbouw liggen de dammen op
+  F65727 0,16 m verder naar rechts.

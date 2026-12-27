@@ -5,6 +5,7 @@ rechtstreeks in. Vlakken wijzen altijd naar buiten, ook als het assenkruis gespi
 """
 import math
 
+import bmesh
 from mathutils import Matrix, Vector
 
 
@@ -197,6 +198,32 @@ class Kader:
             for m, keer in ((P, True), (Q, False)):
                 ring = [m + (e1 * math.cos(2 * math.pi * k / n) + e2 * math.sin(2 * math.pi * k / n)) * r for k in range(n)]
                 self.B.vlak(mat or self.mat, ring[::-1] if keer else ring)
+
+
+def beeld(B, mat, naam, maak, scherp=48):
+    """Maakt een gebeeldhouwde vorm één keer; daarna komt hij met zet() overal waar hij hoort. scherp: vanaf deze hoek (graden) blijft een
+    rand scherp."""
+    if naam in B.vormen:
+        return
+    hier = B.v
+    P, V = maak()
+    B.vorm(naam)
+    for q in V:
+        B.vlak(mat, [P[i] for i in q])
+    B.v = hier
+    B.na_objecten.append(lambda objs: _glad(objs, naam, scherp))
+
+
+def _glad(objs, naam, scherp):
+    """Last de vlakken van een vorm aan elkaar en tekent hem vloeiend, behalve over de scherpe randen."""
+    for me in {ob.data for ob in objs.values() if ob.data.name.split(".")[0] == naam}:
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00005)
+        bm.to_mesh(me)
+        bm.free()
+        me.shade_smooth()
+        me.set_sharp_from_angle(angle=math.radians(scherp))
 
 
 def zet(B, naam, vorm, matrix=None):
