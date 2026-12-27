@@ -205,7 +205,7 @@ klank = "blad"
 bomen = true
 hoogstens = 4
 db = 53                                    # per m2 kroon, bij 4 m/s. Bij twee keer zo veel wind 10 dB luider
-bron = "Een rij iepen van 20 m hoog: 66 dB(A) aan de rand bij 4,7 m/s (https://www.osti.gov/etdeweb/servlets/purl/20354687), omgerekend naar 1 m2 kroon. Groei met de wind: https://users.ugent.be/~tvrenter/publicaties/fieldexperiment.pdf. De klank, in elk octaaf ongeveer even sterk, is op het gehoor gekozen"
+bron = "Een rij iepen van 20 m hoog: 66 dB(A) aan de rand bij 4,7 m/s (https://www.osti.gov/etdeweb/servlets/purl/20354687), omgerekend naar 1 m2 kroon. Groei met de wind: https://users.ugent.be/~tvrenter/publicaties/fieldexperiment.pdf; berk en eik geven bijna hetzelfde, 11 dB (zie [meting.blad]); een esp zou 16 dB geven, maar er staan ook andere bomen. De klank: [meting.blad]. Hoe snel en hoe diep de bladeren fladderen is gekozen, daar is geen meting van gevonden"
 betrouwbaarheid = "B"
 
 [geluid.regen]                             # regen op de grond, overal om je heen
@@ -299,6 +299,11 @@ steen = [[50.5, 52.6, 52.8, 47.0, 42.7, 40.2, 40.9], [44.0, 51.1, 60.3, 58.9, 51
 hout = [[55.0, 63.7, 66.0, 63.7, 57.1, 49.3, 46.9]]                                                       # eiken planken, alleen de mannen: een vloer op balken klinkt eerder lager dan deze proefvloer
 bron = "S. Rawlings en J. Magee, Acoustic Characterization of Footfall Noise, University of Hartford (2007), bijlage A1, tertsen opgeteld tot octaven: https://veneklasenresearchfoundation.org/wp-content/uploads/2019/05/2007UHartford-Footfall-Phase1.pdf"
 betrouwbaarheid = "A"
+
+[meting.blad]                              # bladeren in de wind: dB per octaaf van 125 tot 8000 Hz. Het geheel is op 60 dB(A) gezet, het gaat om de klank
+esp = [42.8, 44.1, 46.2, 49.3, 53.3, 56.0, 51.4]
+bron = "Metingen van O. Fégeant (KTH, 1999), als formule in K. Bolin, Masking of Wind Turbine Sound by Ambient Noise, KTH 2006, artikel A, formule 6 en tabel 2, hier uitgerekend per octaaf: https://puc.sd.gov/commission/dockets/electric/2018/EL18-053/prefiledexhibits/intervenors/kilby/K28.pdf. Gemeten zijn een berk, een esp en een eik. Gekozen is de esp, een populier: die soort staat ook in het model (gebouw.toml, boomsoorten). Van iep, linde, plataan en robinia is geen meting gevonden. Berk en eik ruisen lager, met meer gebrom"
+betrouwbaarheid = "B"
 
 [meting.regendak]                          # golfplaat van 0,55 mm onder nagemaakte regen: dB per octaaf van 125 tot 4000 Hz, samen 75 dB(A). Ook dit is alleen voor de toets
 golfplaat = [59.5, 64.8, 67.6, 71.7, 70.0, 57.1]
