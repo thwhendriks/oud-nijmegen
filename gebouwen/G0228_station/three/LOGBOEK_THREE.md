@@ -2391,6 +2391,38 @@ meting mee welk programma de videokaart gebruikt, en tellen alleen de stukken wa
 `volledig.sh` doet alles. Los: `node galm.mjs <werkmap>`, dan `toets_doos.mjs`, `toets_station.mjs` en `toets_klank.mjs` in `gereedschap/geluid/`; bovenin staat wat ze doen. `toets_klank.mjs opname <map>`
 maakt van dertien plekken een geluidsbestand met overal dezelfde klap en stappen. `toets_knop.mjs` controleert de knop en de storingen.
 
+## 27 december 2026: het geluid klaar voor online (#266, Claude Opus 5.6)
+
+Tim luisterde naar het geluid en vond het goed. Aan de klank is niets veranderd. Dit stuk gaat over wat er nodig was om het online te kunnen zetten.
+
+### Wie er al was, haalt alleen het geluid op
+
+De kijker zet achter elk bestand van het model een versie, en een browser haalt een naam die hij al heeft nooit opnieuw op. Het geluid telde mee in die versie. Iedereen die al eens was geweest, had daardoor het
+hele model opnieuw opgehaald: 295 MB met een telefoon, 385 MB met een computer. `delen_site.mjs` rekent de versie van het model nu uit zonder het geluid. Het geluid heeft zijn eigen versie: het merk in
+`inhoud.geluid`, dat de kijker achter `klank.bin` en `galm.bin` zet. Verandert later alleen het geluid, dan komt ook alleen het geluid opnieuw binnen.
+
+Nagemeten in Chrome, met eerst de versie die nu online staat en daarna op hetzelfde adres de nieuwe, vanaf dezelfde plek: van de 271 bestanden van het model kwam er niet één opnieuw binnen. Wel de lijst, de code en
+het geluid, samen 1,8 MB. In de motor van Safari kon dat nu niet: die bewaart weinig als de schijf bijna vol is, en dat is hij op deze Mac. Daar kwam ook bij twee keer dezelfde versie bijna alles opnieuw.
+
+De site neemt voortaan altijd het bestand zelf mee, ook als er in de map met delen een snelkoppeling staat. Zo'n snelkoppeling werkt lokaal wel, maar was online een ontbrekend bestand geweest.
+
+### Een bezoeker nagespeeld
+
+De site zoals hij online zou komen, op een server die zich gedraagt als GitHub Pages. De browser had geen voorgeschiedenis en geen toestemming vooraf voor geluid. Klikken, tikken en toetsen waren echt, dus niet
+vanuit de code van de pagina. In Chrome en in de motor van Safari, op 1280 x 800 en 390 x 760: 84 controles, geen fout.
+
+| Wat de bezoeker doet | Wat er gebeurt |
+|---|---|
+| De hele film uitkijken en niets aanraken | het model komt in beeld en het blijft stil; de knop staat op stil |
+| Voor het eerst tikken | geluid na ongeveer 0,1 s |
+| Tijdens de film op "Naar het station" drukken | onder de film klinkt niets, daarna komt het geluid zacht op zonder nog een tik |
+| De luidspreker of M | uit na 0,4 s, en direct weer aan |
+| Naar de hal | de nagalm gaat van 1,9 naar 4,9 s |
+| Een tweede bezoek | het korte begin, en weer geluid na de eerste tik |
+| Het geluid uitzetten en terugkomen | het blijft uit, en het geluid wordt niet opgehaald |
+
+Niet getoetst: een echte telefoon.
+
 ## 27 december 2026: meten op een echt toestel, met één knop (#264, Claude Opus 5.6)
 
 De grenzen voor het weer (1,0 en 2,0 ms, 10 en 25 MB) zijn **voorlopig**: ze zijn vooraf gekozen en nooit op een telefoon gemeten. De eigenaar wil dat ze uit de praktijk komen.

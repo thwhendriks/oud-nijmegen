@@ -105,9 +105,9 @@ export class Geluid {
     this.ctx = this.poort = this.werker = this.belofte = null; this.keer = this.sprongNr = 0; this.mis = this.stopt = false;          // mis: het ophalen ging fout. stopt: de browser is hem net aan het stilzetten
     this.vraag = { t: -1e9, oog: null, bezig: false, sprong: false, dozen: null }; this.hart = { t: 0, was: -1, stil: false, stuk: false, sinds: 0 }; this.meting = { ms: 0, meest: 0, nagalm: null, bronnen: 0 };
   }
-  /** Er is geluid bij dit model: zet de knop in beeld. */
-  open() {
-    const { knop } = this;
+  /** Er is geluid bij dit model: zet de knop in beeld. merk: de versie van dat geluid. */
+  open(merk) {
+    const { knop } = this; this.merk = merk;
     if (!(globalThis.AudioContext && globalThis.AudioWorkletNode && globalThis.Worker && globalThis.DecompressionStream)) return;
     this.kan = true; knop.hidden = false; knop.addEventListener('click', () => this.wissel());
     // Een veeg telt pas bij het loslaten als tik, en ook dan niet altijd: daarom bij elke tik opnieuw, tot het lukt
@@ -154,7 +154,7 @@ export class Geluid {
 
   /** De tabellen van het station, en de werker die ermee rekent. */
   laad() {
-    return (this.belofte ??= Promise.all(['klank', 'galm'].map((n) => this.haal(`data/${n}.bin`, { rustig: true, vers: this.mis }))).then(([klank, galm]) => opTijd(new Promise((ok, mis) => {
+    return (this.belofte ??= Promise.all(['klank', 'galm'].map((n) => this.haal(`data/${n}.bin`, { rustig: true, vers: this.mis, merk: this.merk }))).then(([klank, galm]) => opTijd(new Promise((ok, mis) => {
       const w = (this.werker = new Worker('ruimte.js', { type: 'module' }));
       w.onerror = (e) => mis(new Error(e.message || 'de werker start niet'));
       w.onmessage = ({ data }) => { if (data.fout) mis(new Error(data.fout)); else if (!data.klaar) this.antwoord(data); else { this.regie.vul(data); this.klaar = true; this.mis = false; this.toon(); ok(); } };
