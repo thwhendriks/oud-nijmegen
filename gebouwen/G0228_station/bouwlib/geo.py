@@ -30,6 +30,7 @@ class Bouwer:
         self.delen = {}
         self.v = None
         self.detail = detail  # 0 = volume, 1 = gevel, 2 = alles
+        self.rijk = True       # False = eenvoudiger beeldhouwwerk, voor de lichte kijker (three_scene._bouwer)
         self.na_objecten = []  # wat er nog moet gebeuren als de objecten er zijn, zoals een UV-laag
         self.vormen = {}       # vormen die vaker voorkomen, zoals een kapspant: één gaas, veel plaatsen
         self.plaatsen = []     # (naam van het object, vorm, matrix); de naam begint met het bouwdeel en een punt
@@ -46,6 +47,13 @@ class Bouwer:
     def plaats(self, naam, vorm, matrix):
         """Zet een vorm neer als eigen object met een gedeeld gaas, bijvoorbeeld perronzijde.spant_01."""
         self.plaatsen.append((naam, vorm, matrix))
+
+    def leeg(self):
+        """Laat alle vlakken los. Elk punt is hier een los Python-object: bij het volledige model samen gigabytes, die niemand meer nodig
+        heeft als de gazen er staan."""
+        for w in (self.delen, self.vormen, self.plaatsen, self.na_objecten):
+            w.clear()
+        self.v = None
 
     def merk(self):
         return len(self.v)

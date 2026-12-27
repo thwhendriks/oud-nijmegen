@@ -35,7 +35,9 @@ def _bouwer(voluit, detail):
                 f = f.f_back
             return f is not None and wie is not None and wie not in voluit
 
-    return Bouwer(detail=detail)
+    b = Bouwer(detail=detail)
+    b.rijk = False          # de lichte kijker zit aan zijn grens: beeldhouwwerk dat zich herhaalt gaat er in de eenvoudige uitvoering in
+    return b
 
 
 def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):
@@ -61,6 +63,7 @@ def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):
     # het interieur, zoals interieur.bouw het opbouwt (volle detaillering, niet de kijkerbouwer)
     p = interieur.Plan(g)
     Bi = geo.Bouwer()
+    Bi.rijk = B.rijk                                    # alleen de volledige kijker krijgt al het beeldhouwwerk voluit
     interieur_materialen.maak(p)
     interieur.dozen(Bi, B, p)
     interieur_gewelf.gewelf(Bi, p)
@@ -75,13 +78,15 @@ def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):
     interieur.controleer(Bi, p)
     if met_kamers:
         kamers.kamers(Bi, B, p, weglaten)
+    B.leeg()                                            # het binnenwerk was de laatste die de openingen in de gevels nog nodig had
     binnen = render.maak_objecten(Bi, {k: p.data[k]["betrouwbaarheid"] for k in Bi.delen})
     for naam, ob in binnen.items():
         interieur_detail.bekleed(ob.data, Bi.delen[naam])
         if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
             interieur_detail.polijst(ob.data)
-    interieur_detail.beeldhouwwerk(binnen, p, False)
-    interieur_gaanderij.afdrukken(binnen, p, False, False)      # hekken en kapitelen
+    Bi.leeg()
+    interieur_detail.beeldhouwwerk(binnen, p, False, False, B.rijk)
+    interieur_gaanderij.afdrukken(binnen, p, False, False, B.rijk)      # hekken en kapitelen
     plaatskaartenbureau.snijwerk(binnen, p, False)      # wachtrijhekken en kuif: losse stukken die zich herhalen
     bpy.context.view_layer.update()
     three_beelden.bundel(binnen, "bord_*", "papier_hal", 4096, p.data["kleur"])
@@ -93,7 +98,7 @@ def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):
     # de hal krijgt haar licht door echt glas
     uitvoer.maak_ramen_doorlatend()
     print(f"THREE: scène gebouwd in {time.time() - t0:.0f} s: {len(buiten)} delen buiten, {len(binnen)} binnen", flush=True)
-    return scene, buiten, binnen, p, B, Bi
+    return scene, buiten, binnen, p
 
 
 def driehoeken(me):

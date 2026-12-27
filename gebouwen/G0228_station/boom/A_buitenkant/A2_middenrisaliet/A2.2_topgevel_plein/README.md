@@ -65,7 +65,7 @@ bevestigt dat. Afstanden zijn uit de as van de gevel.
 
 ## Het model nu
 
-- Code: `risalietgevel()` in `bouwlib/topgevel.py`, met `boogfries()` en `hoekbeeld()`. De rand, de schouders
+- Code: `risalietgevel()` in `bouwlib/topgevel.py`, met `topfries()` (kopjes onder de dammen, [F4](../../../F_terugkerend/F4_boogjesfries.md)) en `hoekbeeld()`. De rand, de schouders
   en de bekroning staan in `bouwlib/beelden/bekroning.py`. Maten in `gebouw.toml` [middenrisaliet].
 - Klopt: rechte deklijsten, nissen, vensters, fries en hoogten binnen de afleesfout. Dit is de enige
   topgevel die niet met `topgevel()` en treden wordt gemaakt (zie F5).

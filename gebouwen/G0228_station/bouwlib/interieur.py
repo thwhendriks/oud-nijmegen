@@ -325,7 +325,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
         interieur_detail.bekleed(ob.data, B.delen[naam])
         if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
             interieur_detail.polijst(ob.data)
-    interieur_detail.beeldhouwwerk(binnen, p, opties.klei)
+    interieur_detail.beeldhouwwerk(binnen, p, opties.klei, opties.web)
     interieur_gaanderij.afdrukken(binnen, p, opties.klei, opties.web)
     if not opties.web:
         plaatskaartenbureau.snijwerk(binnen, p, opties.klei)

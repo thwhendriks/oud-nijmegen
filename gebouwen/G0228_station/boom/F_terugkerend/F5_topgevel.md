@@ -91,6 +91,11 @@ De pleingevel A2.2 blijft het werk van `risalietgevel()`. Bij D1 en D2 kiest
   boogje tegen de hoek te onderscheiden. Links op het blad liggen hun assen
   bij x ≈ 3809, 3768, 3732, 3700 en 3670. De lijst `achter.nissen` bevat ze alle vijf.
 
+- **Fries op A2.2 en A2.3 (#255).** Dezelfde nissen met kopjes als onder de goten ([F4](F4_boogjesfries.md)), op de lichte band en gelijk met
+  de penanten ernaast (`topfries()` in `topgevel.py`). Aan het plein drie rijen van acht: F65727, GN8177 en HUA 152772 tonen ze, 959-3205 tekent
+  hetzelfde motief als onder de goten. Plaats op drie bronnen gemeten: 1,91 tot 4,74 m en 1,50 m uit de as. Aan het perron acht, negen en acht
+  (959-3206); daar is geen foto van, dus de kopjes zijn C. De lichte kijker houdt rondbogen.
+
 ## Interpretatie
 
 - De bladindeling wijst op een deur met bovenlicht, gehengen en een hek. Of de
@@ -115,6 +120,8 @@ De stenen dakkapellen A1.2 vallen buiten #54.
 
 ## Open vragen
 
+- Hoogte van de lichte banden onder de friezen van A2.2: F65727 geeft 12,58 en 14,75 m, GN8177 12,47 en 14,67 m, het model heeft 12,46 en 14,64 m
+  (gebouwde maat). De foto's schelen 0,1 m; niet aangepast.
 - Waardoor wijkt de projectie van het noordelijke dakhuis aan het perron af van GN8177?
 - Waren er hogels (kruisbloemen) langs de deklijsten? Op 1:100 is daar niets van te zien.
 - Is het middenvenster van de dakhuizen een balkondeur met hek of een venster met borstweringshek?

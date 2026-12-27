@@ -68,7 +68,7 @@ voet_hoogten_m = [0.17, 0.205, 0.48, 0.585, 0.66, 0.72]
 naden_m = [1.35, 2.0, 2.65, 3.35]
 halsring_m = 4.0
 dekplaat_m = [0.75, 0.89, 0.17]
-uitbouw_m = [0.37, 0.25]
+uitbouw_m = [0.28, 0.275]
 responds_voor_m = 0.89
 responds_achter_m = 1.14
 muurstuk_voor_m = [0.08, 0.26]
@@ -84,7 +84,8 @@ wang_banden_m = [[3.03, 3.20], [4.48, 4.66]]
 "voet_hoogten_m" = { bron = "F65730 en F65729", methode = "Bovenkant plint en afschuining, bovenkant achtkant, bovenkant dikke ring, hart dunne ring, begin schacht. Gemiddelde van twee foto's, onderling verschil tot 0,03 m", betrouwbaarheid = "B" }
 "naden_m" = { bron = "F65730", methode = "Naden in de schacht, gemeten met de camera", betrouwbaarheid = "B" }
 "halsring_m" = { bron = "F65731, F65730, F65729", methode = "4,06, 3,94 en 4,02 m, op de voorkant van de ring", betrouwbaarheid = "B" }
-"dekplaat_m, uitbouw_m" = { bron = "F65731 en F65730", methode = "Dwars, langs en dik. Rechthoekige plaat met aan beide kanten een halfronde uitbouw onder het gestreepte zuiltje (hart uit de as, straal). Hoeken en uitbouw samen opgelost uit het scheve zicht op F65730 en het rechte zicht op F65731", betrouwbaarheid = "B" }
+"dekplaat_m" = { bron = "F65731 en F65730", methode = "Dwars, langs en dik. Rechthoekige plaat met aan beide kanten een halfronde uitbouw onder het gestreepte zuiltje. Hoeken opgelost uit het scheve zicht op F65730 en het rechte zicht op F65731", betrouwbaarheid = "B" }
+"uitbouw_m" = { bron = "F65729, F65730 en F65731", methode = "Hart uit de as en straal. Hoeken, aansluiting, uitbouw, trommel en zuiltje op zes aanzichten van drie zuilen samen opgelost, restfout 0,6 cm. Ter controle: het hart van het gestreepte zuiltje komt zo op 0,38 m, gelijk aan 959-3211. De eerdere waarde (0,37 en 0,25) stak 6 cm verder uit", betrouwbaarheid = "A" }
 "responds_voor_m, responds_achter_m" = { bron = "HUA 959-3210", methode = "Hart muurzuil y 3690 en 2251 (gemiddelde van noord en zuid). De foto's geven 1,39 en 13,81 m in het model tegen 1,53 en 13,72 op de tekening. De tekening gaat voor", betrouwbaarheid = "A" }
 "muurstuk_voor_m, muurstuk_achter_m" = { bron = "HUA 959-3210", methode = "Muur tussen muurzuil en buitenmuur, van de zuilas naar de middenbeuk en naar de zijbeuk. Gemiddelde van noord en zuid", betrouwbaarheid = "A" }
 "wang_tegel_m, wang_banden_m" = { bron = "F65729", methode = "Zijmuur van het risaliet, rechtgetrokken op het muurvlak: plint, bovenkant tegels en lijstje als op de lange wanden, en twee banden. De banden van de pleinwand op 2,2 en 3,8 m lopen hier niet door", betrouwbaarheid = "B" }
@@ -359,7 +360,7 @@ voetstuk_m = 3.735
 # zuiltje: hart voor de bovenwand, halve dikte van voet en schacht, bovenkant voetblok
 zuiltje_m = [0.14, 0.145, 0.108, 4.88]
 # grenzen van baksteen en natuursteen om en om, van onder naar boven, en het aantal lagen van elk bakstenen vak
-zuiltje_vak_m = [5.01, 5.365, 5.575, 5.86, 6.06, 6.35, 6.545, 6.84, 7.03, 7.325, 7.42]
+zuiltje_vak_m = [5.01, 5.365, 5.575, 5.86, 6.06, 6.35, 6.545, 6.84, 7.03, 7.285]
 zuiltje_lagen = [6, 5, 5, 5, 5]
 # blinde bogen: geboorte en kruin van de voorrand, kruin van de rug, bovenkant van de steen tussen twee bogen
 boog_m = [5.15, 6.145, 6.44, 5.855]
@@ -395,7 +396,7 @@ kruk_m = 1.12
 "liseen_m, hoekliseen_m" = { bron = "HUA 959-3210", methode = "Lisenen 62 tot 64 px breed op de zuilenrijen (y 4,67, 7,55 en 10,43); hoeken px 3664 en 2224 tot 2292 (zuid), 3650 en 2212 tot 2276 (noord). Op de foto's 0,53 tot 0,58 m; 0,55 aangehouden", betrouwbaarheid = "A" }
 "banden_m, kapiteel_m, voeg_m" = { bron = "F65729, F65730 en F65731", methode = "Rechtgetrokken op het wandvlak; op alle drie de foto's dezelfde indeling", betrouwbaarheid = "B" }
 "console_m, voetstuk_m, zuiltje_m" = { bron = "HUA 959-3211, F65729 en F65730", methode = "3211 (zuid) tekent het zuiltje 16 px en de dekplaat 38 px voor de bovenwand. De twee foto's kijken er van twee kanten langs en geven met die diepte allebei de zuilenrij als hart, op 2 cm na. Hoogten, breedte en vorm op dat vlak rechtgetrokken en vergeleken met dezelfde bewerking van het model", betrouwbaarheid = "A" }
-"zuiltje_vak_m, zuiltje_lagen" = { bron = "F65729 en F65730", methode = "Banden en lagen geteld op het vlak van het zuiltje, op beide wanden gelijk. Het onderste vak heeft zes lagen, de andere vijf", betrouwbaarheid = "B" }
+"zuiltje_vak_m, zuiltje_lagen" = { bron = "F65729 en F65730", methode = "Banden en lagen geteld op het vlak van het zuiltje, op beide wanden gelijk. Het onderste vak heeft zes lagen, de andere vijf. De bovenste baksteen eindigt 0,575 tot 0,60 m onder de dekplaat en 0,20 tot 0,22 m onder de ring, op vier kapiteeltjes uitgerold op het zuiltje. Bij de zuilen is dat 0,22 m onder de ring: de hals is overal even lang, 0,60 m (issue 254)", betrouwbaarheid = "B" }
 "hoekconsole_m" = { bron = "F65730", methode = "Perronkant van de zuidwand zichtbaar; de pleinkant staat op geen foto en is gespiegeld naar de rand van de gaanderij (C)", betrouwbaarheid = "C" }
 "boog_m, boograand_m, boogblok" = { bron = "F65729 en F65730", methode = "Boog 2 van de noordwand (y 6,11) op volle resolutie, vergeleken met de andere vakken. Alle bogen hebben dezelfde kruin; in het brede vak aan het perron is de boog vlakker. Drie uitstekende blokken per boog", betrouwbaarheid = "B" }
 "lijst_m" = { bron = "HUA 959-3211, F65729 en F65730", methode = "Breedte van het blad: 25 px (0,21 m). Onderkant en voorkant van de foto's", betrouwbaarheid = "A" }
@@ -432,7 +433,7 @@ zuiltje_m = 0.21
 zuiltje_voet_m = [0.275, 4.94]
 # banden van het gestreepte zuiltje, baksteen en natuursteen om en om (eerst de zijbeuk, dan de middenbeuk); lagen per baksteenvak
 zuiltje_vak_m = [[5.00, 5.33, 5.51, 5.82, 6.00, 6.315, 6.49, 6.80, 6.975, 7.295], [5.00, 5.33, 5.51, 5.82, 6.00, 6.315, 6.49, 6.80, 6.975, 7.295, 7.465, 7.765, 7.93, 8.155]]
-kapiteeltje_m = [[7.45, 7.90], [8.28, 8.77]]
+kapiteeltje_m = [[7.30, 7.90], [8.17, 8.77]]
 # het korte zuiltje op de sluitsteen: bovenkant voet, onder- en bovenkant kapiteel, lagen baksteen ertussen
 hartzuiltje = { voet_m = 8.11, kapiteel_m = [8.345, 8.755], lagen = 3 }
 zuiltje_lagen = [6, 5, 5, 5, 5, 5, 4]
@@ -444,14 +445,41 @@ zuiltje_lagen = [6, 5, 5, 5, 5, 5, 4]
 "ring_m, blok_m, blok_graden" = { bron = "F65731, F65729 en F65730", methode = "Bogen langs hun straal uitgerold en daarop gemeten. Ring vanaf de dagkant, inclusief 0,10 m kraal: middenboog 0,47, 0,425 en 0,425 m, zijboog 0,41, 0,415 en 0,395 m. Blokken steken 0,10 tot 0,14 m verder uit. Graden: halve breedte van een blok en de plaatsen naast de kruin (onderling verschil tot 3 graden)", betrouwbaarheid = "B" }
 "steen_m" = { bron = "F65731 en F65729", methode = "Bovenkant van het massieve natuursteen boven de zuil, binnen 2 cm op beide foto's", betrouwbaarheid = "B" }
 "lijst_m" = { bron = "F65729, F65731, F65730", methode = "Onderkant lijst, op drie foto's binnen 3 cm. Boven de middenboog springt hij 0,98 m omhoog", betrouwbaarheid = "B" }
-"sluitsteen_m" = { bron = "F65729 en F65731", methode = "Van de kruin tot onder de lijst, 0,64 m breed, ca. 0,27 m voor de muur", betrouwbaarheid = "B" }
+"sluitsteen_m" = { bron = "F65729 en F65731", methode = "Van de kruin tot onder de lijst. De vorm staat onder [sluitsteen]", betrouwbaarheid = "B" }
 "wang_m, hoekpijler_m" = { bron = "HUA 959-3210 en F65729", methode = "Pijler op de hoek van het risaliet: begint op de tekening op y -1,21 (noord) en -1,26 (zuid), op de foto op -1,155. Het model staat ertussenin. Glad kapiteel met zes lagen, gemeten op het vlak van de zijmuur", betrouwbaarheid = "B" }
 "wang_boog_m" = { bron = "F65729", methode = "Dagkanten van de blinde boog, rechtgetrokken op de zijmuur van het risaliet (x 4,835). De groef, de buitenrand van de kraal en de achterwand (x 5,045, zoals op HUA 959-3210) geven aan de pleinkant alle drie -1,11. Kruin en lijst gelijk aan de zijbogen", betrouwbaarheid = "B" }
 "vakken" = { bron = "F65729, F65730 en F65731", methode = "Dagkant van vijf bogen uitgerold met de camera van de foto. Begin 0,22 tot 0,26, eerste vak 0,60 tot 0,63, volgende 0,53 tot 0,57, breedte 0,29 tot 0,305, dubbele lijn 0,045 tot 0,05 uit elkaar. De tussenruimte volgt uit de lengte: 0,11 en 0,14 in de zijbogen, 0,17 in het midden. Diepte van de treden geschat (C)", betrouwbaarheid = "A" }
 "zuiltje_hart_m, zuiltje_m, zuiltje_voet_m" = { bron = "HUA 959-3211; F65729, F65730, F65731", methode = "3211: hart half zuiltje 46,5 px uit de as (0,39 m); F65730 0,38 m. Dikte 0,20 tot 0,22 m, voet 0,27 tot 0,285 m tot 4,85 à 5,01 m", betrouwbaarheid = "B" }
 "zuiltje_vak_m, zuiltje_lagen" = { bron = "F65729 en F65731", methode = "Vakken afgelezen in een uitgerold beeld van elk zuiltje: vier hele banden aan de zijbeuk, zes aan de middenbeuk. Zes lagen in de onderste band, vijf in de andere, vier in de bovenste aan de middenbeuk", betrouwbaarheid = "B" }
-"kapiteeltje_m" = { bron = "F65731 (zijbeuk); F65729 en F65730 (middenbeuk)", methode = "Onder- en bovenkant, eerst de kant van de zijbeuk, dan die van de middenbeuk. Het verschil van 0,83 m staat op alle foto's", betrouwbaarheid = "B" }
+"kapiteeltje_m" = { bron = "F65731 (zijbeuk); F65729 en F65730 (middenbeuk)", methode = "Onderkant van de hals en bovenkant van de dekplaat, eerst de kant van de zijbeuk, dan die van de middenbeuk. Het verschil tussen de twee kanten, 0,83 tot 0,87 m, staat op alle foto's. De hals hoort bij het kapiteel: eerder was de onderkant 0,45 en 0,49 m onder de dekplaat genomen, nu 0,60 m, tot aan de baksteen (issue 254)", betrouwbaarheid = "B" }
 "hartzuiltje" = { bron = "F65729", methode = "Bundel y 7,55 van de noordelijke zuilenmuur, rechtgetrokken op het wandvlak naast het model: voet 0,09 m hoger dan bij de andere zuiltjes gerekend was, drie lagen baksteen en een korter kapiteel. De overkant is het spiegelbeeld", betrouwbaarheid = "B" }
+
+# De vier sluitstenen van de grote bogen. De vorm staat in bouwlib/beelden/sluitsteen.py.
+[sluitsteen]
+bron = "F65731, F65733 (1892) en F65729 (1895); HUA beeldbank 152534 en 152535"
+methode = "Eén kader met drie vullingen. Kader: een halfronde dekplaat, en een plaat die langs beide kanten omhoog loopt, bovenaan naar voren oprolt en onderaan als een oor over de kraal van de boog slaat. Zie [sluitsteen.verantwoording]."
+betrouwbaarheid = "B"
+# vulling per zuilenrij, aan de kant van de middenbeuk en aan de kant van de zijbeuk
+vulling = { noord = { midden = "blad", zij = "blad" }, zuid = { midden = "kop", zij = "leeuw" } }
+zekerheid = { blad = "B", leeuw = "B", kop = "C" }
+
+[sluitsteen.verantwoording]
+"kader" = { bron = "F65731, F65733 en F65729", methode = "F65731 en F65733 tonen dezelfde steen van links en van rechts: zestien punten met de twee camera's gesneden, daarna alle foto's op het voorvlak uitgerold en op één raster gelegd. Dekplaat 0,30 m straal en 0,04 m dik, kader 0,60 m breed, met de oren 0,67 m. De steen hangt voorover: 0,02 m voor de muur op 7,20 m, 0,13 op 7,38, 0,285 op 7,64 en 0,35 op 7,80, met de krullen tot 0,39 m. Het model had 0,25 m. Render naast F65731 en F65729: 1 tot 2 cm verschil. De krul bovenaan is op vijf zichten uitgerold op de halve cirkel van de dekplaat (F65731 en F65729 links en rechts, F65733 rechts): een band van 25 mm breed, tot 45 mm voor de muur, die in bijna twee slagen oprolt van 0,06 tot 0,19 m onder de bovenkant. Op F65733 lijkt de dekplaat 7% breder dan het model; dat valt binnen de fout van die camera en is niet aangepast. Dezelfde steen als de bogen: op beide foto's is het snijwerk even donker als de boogstenen ernaast (0,8 tot 1,0 keer zo licht), het was in het model bijna twee keer zo licht", betrouwbaarheid = "B" }
+"blad" = { bron = "F65731, F65733 en F65729", methode = "Noordelijke rij, beide kanten. Onderaan een blad over de hele breedte met aan elke kant vier lobben, daarboven aan elke kant een voluut met een opgerold blad erin en een acanthusblad langs het kader. Twee S-banden met een doek ertussen, een geboord gat, en daaronder een klokje van 0,10 m breed met een geschulpte kroon. Bovenaan een palmet en een schelp. Afgelezen in de uitgerolde foto's, met links en rechts gemiddeld: het blad vult het hele veld, donker is het alleen waar geboord is. Wat kleiner is dan 1 tot 2 cm, is ingevuld", betrouwbaarheid = "B" }
+"leeuw" = { bron = "HUA beeldbank 152534, 152535 en 156043", methode = "Zuidelijke rij, kant van de zijbeuk. ZN36252 is een gespiegelde afdruk van 152534: er zijn dus twee opnamen. Beide foto's zijn uitgerold op het voorvlak, links en rechts apart. Daar komen de plaatsen vandaan: ogen 0,046 m uit het midden op h -0,31, neuspunt -0,34, open bek van -0,38 tot -0,475, een kaak die smal toeloopt met een schaduw eronder tot -0,525, veertien boorgaten en een donkere geul tussen manen en kader. De diepte is er niet uit te halen. Hoe kop en lokken zijn opgebouwd, komt van een leeuwconsole aan het perron van hetzelfde station, die scherp op de foto staat (HUA 156043, C)", betrouwbaarheid = "B" }
+"kop" = { bron = "F65731", methode = "Zuidelijke rij, kant van de middenbeuk. Alleen klein te zien, ongeveer 90 beeldpunten hoog: een gezicht met een ronde open mond, een lichte band onder donkere streepjes op het voorhoofd en krullen ernaast. De trekken zijn ingevuld", betrouwbaarheid = "C" }
+
+# Het kapiteeltje onder een ribbenbundel, 18 keer. De vorm staat in bouwlib/beelden/ribkapiteel.py, de hoogten onder [bogen] en [gewelf].
+[ribkapiteel]
+bron = "F65731 en F65733 (1892); F65729 (1895); HUA beeldbank 152535"
+methode = "Een masker met open muil onder de middelste pijler, met aan elke kant een kraagsteen met een krul onder de zijpijler. Zie [ribkapiteel.verantwoording]."
+betrouwbaarheid = "B"
+
+[ribkapiteel.verantwoording]
+"hoofdvorm" = { bron = "F65731, F65733 en HUA beeldbank 152535", methode = "Plaats van schild, neus, muil, ring, hart en krul gemeten op drie foto's: F65733 kijkt er op gelijke hoogte naar, F65731 en HUA 152535 van onderen. Dekplaat 0,72 m breed, in het midden 0,16 m verder naar voren. Ring 0,27 m breed op 0,385 m onder de bovenkant, hals tot 0,60 m. De foto's zijn hier 80 tot 120 beeldpunten per meter: vormen kleiner dan 1 tot 2 cm zijn ingevuld", betrouwbaarheid = "B" }
+"masker" = { bron = "HUA beeldbank 152535 en F65731", methode = "Voorhoofd als een schild met een V-vormige rand, brede neus, open muil en een tong tot over de ring, met boorgaten ernaast. Ogen, manen en het blad in de krul staan er alleen als lichte en donkere vlekken op en zijn ingevuld (C)", betrouwbaarheid = "B" }
+"hals" = { bron = "HUA beeldbank 152535, F65731 en F65733", methode = "Vier zichten uitgerold op het zuiltje (HUA 152535, twee keer F65731, F65733). De tong eindigt in een waaier van blad van 0,12 m breed, met vier boorgaten. Daaronder een hart van 0,09 m breed, van 0,505 tot 0,592 m onder de bovenkant, met een bloem erin. Opzij een blad in twee lobben, tot 0,045 m uit het zuiltje: dicht, met een donkere holte naast het zuiltje. Niet alle kapiteeltjes zijn gelijk: het hart staat op HUA 152535 (zuidelijke rij); op F65731 is de hals bij y 4,99 onder de waaier glad en zit er bij y 10,60 een ander ornament, dat niet te lezen is. Het model heeft overal waaier en hart (C)", betrouwbaarheid = "B" }
+"kort" = { bron = "F65729", methode = "Boven de sluitstenen begint onder de ring meteen de baksteen: daar is het kapiteel 0,41 m hoog, zonder hals", betrouwbaarheid = "B" }
 
 [gewelf]
 bron = "HUA 959-3211, rechterhelft gewelfplan; RAN F65733, F65729, F33161 en ZN36252; HUA beeldbank 152535"
@@ -471,6 +499,8 @@ rib_m = 0.145
 gordel_m = 0.263
 kleine_sluitsteen_m = 0.39
 grote_sluitsteen_m = 0.62
+# knop in de kruin van de schildribben tegen de lange wanden, in de volledige uitvoering: breedte en hangende lengte
+eindknop_m = [0.56, 0.34]
 # zover steken gordel en rib onder de kap uit; bolling van de kap tussen twee rozetten
 steek_m = [0.18, 0.10]
 bol_m = 0.12
@@ -492,8 +522,8 @@ zijpijler_m = 0.205
 schuin_m = 0.058
 terug_m = [0.137, 0.105]
 naast_m = 0.15
-# bundels aan de kopwanden: onderkant en bovenkant kapiteel, bovenkant zijpijlers; bovenkant van het onderste blok (middelste, zij)
-kopbundel_m = [7.325, 7.885, 10.95]
+# bundels aan de kopwanden: bovenkant kapiteel en bovenkant zijpijlers; bovenkant van het onderste blok (middelste, zij)
+kopbundel_m = [7.885, 10.95]
 kopblok_m = [8.19, 8.03]
 # voorkant van de middelste pijler tot de muraalrib. De bundel staat op een vrij zuiltje en komt daar verder naar voren dan bij de zuilen
 kopbundel_voor_m = 0.30
@@ -574,7 +604,8 @@ achter = { gordel = [9.92, 4.60, 3.38, 2.05], kap_m = 13.55 }
 "hoekbundel_m, hoekpijler_m" = { bron = "F65730", methode = "Hoek van de zuidwand bij het perron. Het tweede vak baksteen loopt tot minstens 7,87 m; daarboven staat een boog ervoor en zijn de lagen van de andere bundels gevolgd. De andere drie hoeken staan op geen foto en zijn het spiegelbeeld (C). HUA 959-3211 tekent in de hoek een muurpijler op y 13,66 met één diagonaal, het model volgt de rij van de muurzuil (13,62)", betrouwbaarheid = "B" }
 "ingangsbundel_m, ingangspijler_m, ingang_zijpijler_m" = { bron = "F65729", methode = "Hoek tussen de noordelijke wang en de voorwand, foto naast model op de voorkant van de middelste pijler. Van de zijpijler zijn de linkerrand, de rib en de rechterrand omgerekend: y -0,98 tot -1,22. De andere hoek is het spiegelbeeld", betrouwbaarheid = "B" }
 "console onder een hoekbundel" = { bron = "F65731, F65729 en F65730", methode = "Bij alle hoekbundels hetzelfde type: een blok met een smalle dekrand dat naar onderen smaller en ondieper wordt. De maten van het blok zijn gemeten, het gesneden blad is op geen foto scherp en is vereenvoudigd (C)", betrouwbaarheid = "B" }
-"vorm van rozet en knop" = { bron = "F65733 en F65729", methode = "Hoofdvorm en maten naar de foto, het loofwerk is vereenvoudigd. Hangende lengte onder de rib opnieuw gemeten (issue 117): rozet 0,745 m op twee rozetten van F65733, kleine knop 0,42 m op twee knoppen van F65733 en een van F65729", betrouwbaarheid = "B" }
+"vorm van rozet en knop" = { bron = "F65733; de ring ook op HUA 959-3211", methode = "Staat in bouwlib/beelden/rozet.py, met nul op de onderkant van de rib. Een tabel met de straal per hoogte en hoek geeft de dichte massa, daarna is er alleen weggesneden. Rozet: omtrek van twee exemplaren, onderling tot 6 cm verschil; het model houdt het midden en hangt 0,76 m onder de gordel. Hij is op de foto 0,75 tot 1,05 keer zo licht als de stenen blokken in de ribben en is daarom van dezelfde steen; het model was daar 1,3 keer zo licht. Kleine knop: omtrek van drie exemplaren, onderling 3 tot 4 cm verschil; hij hangt 0,47 m onder de kruising (op 2 cm) aan een stenen ring van 0,39 m. Van de vier bladeren is er een scherp genoeg om te lezen, de andere drie zijn hetzelfde genomen (C). De krul recht van voren, het aantal lobben van de bloem en de diepte van de kleine putjes zijn C. De lichte uitvoeringen houden de eenvoudige vormen van 0,745 en 0,42 m lang", betrouwbaarheid = "B" }
+"eindknop_m" = { bron = "F33161; HUA 959-3211", methode = "Knop boven de wijzerplaat, donker tegen het lichte gewelf: 0,56 m breed waar hij uit de rib komt en 0,34 m diep. De vorm is niet te lezen, het is de kleine knop, breder en lager (C). Het blad tekent een halve rozet tegen de wand", betrouwbaarheid = "B" }
 
 # De gaanderijen op de lange wanden en de open vakken boven de lijst van de zuilen.
 # Plaatsen (x, y) zijn modelassen, hoogten zijn boven de vloer. Alles is links en rechts van x 0 gelijk.
@@ -591,18 +622,27 @@ blok_m = 0.06
 # hoe ver de rand naar voren springt boven een blok: onder een zuiltje, onder een gemetselde pijler
 blok_uit_m = [0.075, 0.145]
 tand_m = [0.050, 0.028]
-# zuiltje: dikte van de schacht, breedte van het voetblok en van de dekplaat; bovenkant blok, taille, ring en begin schacht boven de rand
-zuiltje_m = [0.28, 0.36, 0.37]
-zuiltje_voet_m = [0.19, 0.33, 0.47, 0.54]
-kapiteel_hoog_m = 0.355
-# dikte van de muur op de zuiltjes; ring en uitstek van de blokken
-muur_m = 0.21
+# zuiltje: dikte van de schacht, breedte van voetblok, ring en achtkant; bovenkant blok, top van de spitsen op de hoeken, hart van de ring
+# en begin schacht boven de rand
+zuiltje_m = [0.245, 0.36, 0.356, 0.284]
+zuiltje_voet_m = [0.11, 0.335, 0.455, 0.54]
+# het kapiteel zelf staat in bouwlib/beelden/gaanderijkapiteel.py: dekplaat 0,508 m langs de muur en 0,296 m dwars erop
+kapiteel_hoog_m = 0.38
+# dikte van de muur op de zuiltjes en halve lengte van het muurblok op de dekplaat; schuine rand aan voor- en achterkant: langs de
+# muur, in de diepte, en waar hij begint en op volle breedte is (vanaf het begin van het kwartboogje); ring en uitstek van de blokken
+muur_m = 0.255
+blok_half_m = 0.24
+schuin_m = [0.045, 0.05, -0.05, 0.04]
 ring_m = [0.245, 0.08]
+# volledige uitvoering: rechte punt van de schouder waar de roos op zit: onder- en bovenkant vanaf het eind van het kwartboogje, en hoe ver
+# de voet van de grote boog er met een kwartrond overheen steekt; twee staande sleuven in de punt: van en tot (uit het midden) en diepte
+punt_m = [-0.07, 0.183, 0.054]
+sleuf_m = [0.041, 0.051, 0.02]
 # hek: hoogte, afstand van de eindstijl tot het hart van het zuiltje, stijlen hart op hart, dikte van stijl en regel
 hek_m = [0.77, 0.31, 0.229, 0.020, 0.034]
 # muurtje van een zuiltje naar de wand: dikte, achterkant van de muur op het zuiltje, begin en straal van de ronde hoek onder de
 # latei (vanaf het hart van het zuiltje); onder- en bovenkant van latei en baksteenlijst staan per gaanderij
-dwars = { dik_m = 0.245, muur_m = 0.105, hoek_m = [0.157, 0.15] }
+dwars = { dik_m = 0.245, muur_m = 0.1275, hoek_m = [0.1275, 0.15] }
 # doorgangen op het loopvlak: geboorte, kruin en bovenkant sluitsteen
 doorgang_m = [8.15, 8.265, 8.575]
 
@@ -687,20 +727,25 @@ onderblok_breed_m = [0.14, 0.18]
 top_m = 12.1
 # dorpel +: begin helling, hals, bovenkant rol; dikte rol
 dorpel_m = [0.10, 0.44, 0.59, 0.10]
-# zuiltje: dikte schacht, breedte blok; + onderkant blok, bovenkant blok, ring, begin schacht; onderkant en bovenkant kapiteel
-zuiltje_m = [0.215, 0.30]
-zuiltje_voet_m = [0.32, 0.62, 0.86, 0.96]
+# zuiltje: dikte schacht, breedte van blok, ring en achtkant; + onderkant blok, bovenkant blok, top spitsen, hart ring, begin schacht;
+# onderkant en bovenkant kapiteel
+zuiltje_m = [0.215, 0.28, 0.31, 0.24]
+zuiltje_voet_m = [0.32, 0.62, 0.735, 0.875, 0.95]
 kapiteel_m = [10.12, 10.375]
 
 [gaanderij.verantwoording]
 "rand_m (plaats), hart_m, zuiltjes_m, muurpijler_m" = { bron = "HUA 959-3211, F65729, F65730, F65731 en F65733", methode = "Van het blad. F65730 (perron) en F65729, F65731 en F65733 (plein) geven dezelfde plaats op 5 cm. In de hoek met de kopwand tekent het blad het zuiltje op x 14,33. Daar staat in het model (en op F65730) de gemetselde pijler van het gewelf, het zuiltje schuift 0,17 m en staat er nu vlak naast", betrouwbaarheid = "A" }
-"dwars_m" = { bron = "HUA 959-3211, rechterhelft", methode = "Dikte en plaats van het blad. De onderkant staat op geen tekening. In de middenbeuk is de muurpijler op F33161 tot 11,6 m vrij te zien, dus het muurtje begint daarboven; in de zijbeuken op de geboorte van de grote boog, omdat F65733 daaronder niets toont (C)", betrouwbaarheid = "C" }
+"dwars_m" = { bron = "HUA 959-3211, rechterhelft", methode = "Dikte en plaats van het blad. De onderkant staat op geen tekening. In de middenbeuk is de muurpijler op F33161 tot 11,6 m vrij te zien, dus het muurtje begint daarboven; in de zijbeuken op de geboorte van de grote boog, omdat F65733 daaronder niets toont (C). De ronde hoek begint op de achterkant van de muur: op F65733 loopt er niets langs het zuiltje omlaag", betrouwbaarheid = "C" }
 "penant_m" = { bron = "HUA 959-3211", methode = "Breedte en uitstek van het blad, het hart op dat van het zuiltje. Op F33161 is het voorvlak te zien van het loopvlak tot 11,6 m, met de steenbanden eromheen. Daarboven doorgetrokken tot de zoldering (C)", betrouwbaarheid = "B" }
 "blok_uit_m" = { bron = "HUA 959-3211", methode = "18 en 34 px op schaal 2 voor de rand, aan het perron en aan het plein gelijk", betrouwbaarheid = "A" }
 "rand_m (hoogte), blok_m, tand_m" = { bron = "F65730, F65733, F65729 en F33161", methode = "Bovenkant 6,25 (F65730 en F65733) en 6,27 m (F65729). F33161 geeft 6,15, maar daar staat de hele wand 0,1 m te laag. Een doorlopende hoogte op alle wanden. Rand en tandlijst lopen om de blokken heen, met twee treden onder een zuiltje en drie onder een gemetselde pijler (F65730, F65733)", betrouwbaarheid = "A" }
-"zuiltje_m, zuiltje_voet_m, kapiteel_hoog_m" = { bron = "F65733, F65730 en F33161", methode = "Schacht 0,27 tot 0,30 m, vierkant blok, taille en ring; kapiteel met bladwerk, een kop en een vierkante dekplaat. Het beeldhouwwerk is naar de foto vereenvoudigd", betrouwbaarheid = "B" }
+"zuiltje_m, zuiltje_voet_m, kapiteel_hoog_m" = { bron = "F65733, F65731 en HUA 959-3211", methode = "Twee kapitelen op F65733 (x 11,82 en 8,63) samen gepast, met de zuiltjes op hun plaats in het plan: restfout 1 tot 5 beeldpunten. Dekplaat 0,508 m langs de muur en 0,296 m dwars erop, 0,03 m dik, onderkant 9,12 m boven de vloer; hoogte met halsring 0,38 m; schacht 0,245 m (F65731: 0,24, plattegrond 0,235). Eerst een vierkante dekplaat van 0,37 m en een schacht van 0,28 m, van de rechte foto's geschat. Voet: ring en achtkant als lijnen over F65731 gelegd (x 5,79 aan het plein), op 1 cm. De bovenkant van het blok gaat schuil achter de rand en volgt uit de omtrek op F65729 (x 8,63) en de lengte van de spits op F65731, op 3 cm (B)", betrouwbaarheid = "A" }
+"het kapiteel zelf" = { bron = "F65733 (1892)", methode = "Uit één blok gehakt. Oorrand, neus, muil, onderlip, sleuven en voet van de korte kant zijn op twee kapitelen tegelijk gemeten (x 11,82 en 8,63); de fijne lijnen staan in de code als beeldpunten van F65733. Hetzelfde punt op beide kapitelen valt meestal binnen 1 cm op dezelfde plaats. De bovenkaak steekt 8 cm over de onderlip. Van de lange kant zijn het oog van de voluut, het blad daaronder en de hangende lokken schuin af te lezen; het stuk achter het staande blad is aangevuld (C)", betrouwbaarheid = "B" }
+"om en om gedraaid" = { bron = "F65733 (1892)", methode = "Boven het ene oog loopt één band van het oor tot de neus, boven het andere ligt een blok met een gleuf en een haarlok. Op het kapiteel ernaast zit dat andersom. In het model staan ze om en om een halve slag gedraaid; buiten deze twee is dat een aanname (C)", betrouwbaarheid = "B" }
 "plein en perron: boog_m, schouder_m, blokken; ring_m" = { bron = "F65733 en F65730", methode = "Cirkel gepast op de rand van de boog: aan het plein (vak x 5,79 tot 8,63, F65733) hart 10,17 m en straal 0,80 m, aan het perron (F65730) hart 10,21 m en straal 0,80 m, met een fout van 0,5 cm. Kwartboog van het kapiteel naar een roos op F65733. De andere vakken met dezelfde schouder. De boog loopt onder het hart door tot op de roos en knijpt daar iets in", betrouwbaarheid = "A" }
-"muur_m" = { bron = "F65730, F65733 en F33161", methode = "Voor- en achterrand van drie bogen gesneden met een cilinder van dezelfde straal: de zichtbare dagkant is 0,157 m (perron), 0,155 m (plein) en 0,12 m (boven de ingang, onscherp) diep. Daarvóór ligt een schuine rand van ca. 0,05 m. Samen 0,21 m, een muur van één steen. Eerst 0,27 m, van één foto met een oudere camera", betrouwbaarheid = "B" }
+"punt_m, sleuf_m" = { bron = "F65733", methode = "Vak x 8,63 tot 11,82 aan het plein, met de camera van de foto op het vlak van de dagkant (x 9,25): de punt loopt van 9,80 tot 10,05 m en de voet van de grote boog steekt er 0,054 m overheen. Twee sleuven van 1 cm, 0,04 en 0,05 m uit het hart van de muur; hoe diep ze zijn is niet te zien (C). Dezelfde maten passen in de andere vakken binnen 3 cm op de schouder die er stond", betrouwbaarheid = "B" }
+"roos en rolletje" = { bron = "F65733; van opzij ook F33161, F65729, F65730 en F65731", methode = "Staat in bouwlib/beelden/rozet.py. De roos is om zijn knopje afgerold: de groeven liggen bovenaan 19 en onderaan 28 graden uit elkaar, en dat past bij zestien blaadjes op een roos die 42 graden voorover hangt. Straal 0,074 m, hart 9,87 m boven de vloer. Hoe ver hij uitsteekt is op onscherpe foto's van opzij gemeten: 0,18 m uit de dagkant (C)", betrouwbaarheid = "B" }
+"muur_m" = { bron = "F65730, F65733 en F33161", methode = "Voor- en achterrand van drie bogen gesneden met een cilinder van dezelfde straal: de zichtbare dagkant is 0,157 m (perron), 0,155 m (plein) en 0,12 m (boven de ingang, onscherp) diep. Aan beide kanten ligt een schuine rand van 0,05 m, die op 9,31 m begint en op 9,40 m zijn volle breedte heeft: het muurblok boven het kapiteel op F65733 is 0,255 m dik en 0,48 m lang, HUA 959-3211 tekent de muur 0,26 m dik. Eerst 0,21 m, met alleen aan de voorkant een schuine rand", betrouwbaarheid = "A" }
 "midden: boog_m, schouder_m, blokken" = { bron = "F33161 en F65729", methode = "Cirkels gepast op het voorvlak (y -1,275). F65729 geeft de kruin van het zijvak op 11,84 m en de dekplaat op 9,97 tot 10,04 m. F33161 staat op een andere hoogteschaal: rand 6,15 in plaats van 6,25 m en dezelfde kruin 11,955 m. Met die twee punten zijn de andere hoogten van F33161 omgerekend; de dekplaat komt dan ook uit (9,92 tot 10,03 m)", betrouwbaarheid = "B" }
 "midden_perron: boog_m, schouder_m, blokken, zoldering_m" = { bron = "F65730; middelste vak F65731", methode = "Zijvak: dekplaat 9,7 m, kwartboog tot 10,25 m en de roos op x -3,6, rechtgetrokken op y 13,56. De bovenkant valt buiten de foto. Middelste vak naar het plein, op F65731 0,37 m lager (B). Vlakke zoldering erboven zonder bron, hoog genoeg voor het raam (12,45 m)", betrouwbaarheid = "C" }
 "pijler" = { bron = "HUA 959-3211, F65733 en F65731 (zijbeuk), F65730 (middenbeuk)", methode = "De middelste pijler van de bundel loopt langs het zuiltje door tot een blok op de rand, de zijpijler aan de kant van de hal staat op een vierkante console. Rechtgetrokken op het voorvlak van de zijpijler, foto naast model (issue 117): F65731 aan plein en perron, F65730 in de middenbeuk. Het gebeeldhouwde blok is ca. 0,3 m hoog en ligt gelijk met de pijler. Onder 8,1 m liggen de lagen in zijbeuk en middenbeuk op dezelfde hoogte, binnen 3 cm; daarboven volgen ze de bundels op de zuilen", betrouwbaarheid = "A" }
@@ -710,6 +755,8 @@ kapiteel_m = [10.12, 10.375]
 "hek_m" = { bron = "F33161, F65729 en F65730", methode = "Alleen een bovenregel, stijlen los in de rand. Middenvak 12, breed zijvak 11 en smal zijvak 10 tussenruimten van 0,222 tot 0,235 m, zijvak in de middenbeuk 9. Bovenregel op 7,02 m (gemiddelde van drie foto's), met een krul en een staafje aan het zuiltje; naast de eindstijl een schoor, vlak onder de regel een bandje om elke stijl. Op F65731 en F65733 (1892) staat het hek er nog niet", betrouwbaarheid = "A" }
 "doorgang_m" = { bron = "HUA 959-3211 en F65730", methode = "Alleen aan het perron: zo tekent het blad het en zo staat het op F65730. Aan het plein tekent het blad een dichte muur en is hij op F65729 dicht. De doorgang op F65733 is die van het perron; de foto is vanaf die kant genomen (issue 117)", betrouwbaarheid = "A" }
 "vakken" = { bron = "HUA 959-3211, F65729, F65731 en F65733", methode = "Plaats en breedte van het blad, gecontroleerd op beide foto's (3 cm). Hoogten rechtgetrokken op het voorvlak van de muur (x 5,415 en 4,835) en op de schaal van F65729 en F65730 gezet (issue 117): binnen 2 cm op F65729, F65730 en F65731", betrouwbaarheid = "A" }
+"vakken: zuiltje_m, zuiltje_voet_m" = { bron = "F65729, F65730 en F65731", methode = "Schacht, blok, ring en achtkant van vijf zuiltjes gemeten, met de schaal van de camera op die plek: schacht 0,203 tot 0,229 m, blok 0,27 tot 0,28 m, ring 0,29 tot 0,325 m, achtkant 0,24 tot 0,25 m. Blok eerst 0,30 m, met een ronde taille in plaats van een achtkant", betrouwbaarheid = "A" }
+"vakken: kapiteel" = { bron = "F65729, F65731 en F65733", methode = "Te klein op de foto's om de vorm te lezen. De dekplaat is langs de muur 0,24 tot 0,30 m breed en het geheel 0,26 m hoog. Het kapiteel van de gaanderij, met de korte kant en dus het masker naar de hal, zoveel smaller als de schacht en lager", betrouwbaarheid = "C" }
 "vakken.onderblok_m, vakken.onderblok_breed_m" = { bron = "F65729, F65730, F65731 en F65733", methode = "Rechtgetrokken op het voorvlak van de muur: onderaan ligt alleen naast een opening een blok natuursteen, daarnaast pleister. Breedte 0,12 tot 0,15 m aan de lage lijst en 0,17 tot 0,23 m aan de hoge", betrouwbaarheid = "B" }
 "vakken.top_m" = { bron = "geen", methode = "Bovenkant van de muur, verborgen boven de aansluiting van de gewelven", betrouwbaarheid = "C" }
 "hoogten boven 7 m" = { bron = "F65729, F65730, F65731 en F65733", methode = "Eerst gemeten op F65733 en F65731, elk met een eigen schaal in de hoogte. Bij issue 117 zijn ze samen op één schaal gezet: op 8 m 0,13 m lager en per meter hoger nog 0,046 m. Gecontroleerd door de render punt voor punt met de foto's te vergelijken", betrouwbaarheid = "A" }
@@ -1191,15 +1238,25 @@ de onderste helft van een deur. De lamp hangt met de onderkant nabij de
 kapiteelhoogte. De betimmering van de wachtkamer volgt F33162.
 """
 
-[masker]
-bron = "F65730 (kapiteel naast loketten), F65731 (sluitsteen en zuil) en F65733 (open muil), vóór 1930"
-methode = "Vier hoekmaskers afgewisseld met voluten. De kop beslaat ongeveer de halve schachtdiameter. Poten tot de halsring, bladpunten ongeveer een halve diameter lager. Uitwerking van snuit, manen en tenen en herhaling bij de sluitsteen zijn interpretaties."
-betrouwbaarheid = "C"
-
-[voluut]
-bron = "F65730 en F65731, vóór 1930"
-methode = "Dubbele krullen met middennerf en afhangende bladpunten tussen de dierkoppen, verdeeld over de ruimte tussen halsring en dekplaat. Diameter krul ongeveer een derde schachtdiameter. Achterzijde gespiegeld."
+# Kapiteel van de acht grote zuilen. De vorm staat in bouwlib/beelden/zuilkapiteel.py.
+[zuilkapiteel]
+bron = "F65730 (1895, twee zuilen), F65731 (1892, twee zuilen), F65729 (1895) en F33161"
+methode = "Onder elke boog een dierenkop met ramshoorns, wollokken en een open bek, met een lang blad over de halsring. Aan de twee kanten van de muur een console tussen twee voluten, die als een tong over de halsring rolt. Daarvan zijn er twee ontwerpen: schild (rij schijfjes) en blad (overhangend acanthusblad), met onder de tong een slinger of een palmet. Eén kwart is geboetseerd en gespiegeld. Zie [zuilkapiteel.verantwoording]."
 betrouwbaarheid = "B"
+muur = "palmet"                                   # de vier muurzuilen: blad en palmet
+vrij = { zuid = ["palmet", "schild"], noord = ["schild", "blad"] }      # per as: de zuil aan de pleinkant en die aan de perronkant; palmet = blad met palmet
+
+[zuilkapiteel.verantwoording]
+"opbouw en hoofdmaten" = { bron = "F65730, F65731, F33161", methode = "Punten op twee of drie foto's tegelijk, met de opgeloste camera's: hoeken van de console, voluut (hart 0,345 m uit de as, 0,187 m opzij en 0,283 m onder de bovenkant van de dekplaat), neus, hoorn, mondhoek en onderkaak. Verschil tussen de foto's 1 tot 3 cm; de zuilen zijn met de hand gehakt en onderling niet gelijk", betrouwbaarheid = "A" }
+"kop" = { bron = "F65730, F65731, F33161", methode = "Zijaanzicht: gemiddelde van twee foto's. Breedte: het schuine zicht op F65730, waar de verre kant van de snuit in de omtrek ligt. Oogkas, neusvleugel, mondhoek en plooien liggen op F65730 op hun plaats. Recht van voren is er alleen F33161, en die is onscherp. De oogleden zijn daarom ingevuld", betrouwbaarheid = "B" }
+"blad op de kelk" = { bron = "F65730, F65731", methode = "Tussen de console en het dier: ronde top 0,31 m onder de bovenkant van de dekplaat, en drie lobben met inkepingen op 0,39 en 0,48 m. Dezelfde inkeping is op twee zuilen van F65730 gemeten; daarna het gemiddelde", betrouwbaarheid = "B" }
+"halsring" = { bron = "F65730, F65731", methode = "Profiel: een ronde rol van 4,9 cm hoog, een smalle holte en een lijstje van 0,9 cm. De buitenrand ligt op F65731 op dezelfde plaats als in het model (straal 0,287 m)", betrouwbaarheid = "B" }
+"vrij, muur" = { bron = "F65730, F65731, F65729", methode = "Noordas: schild op de pleinzuil (F65730, F65731, F65729), blad met slinger op de perronzuil (F65730, F65731). Zuidas: blad met palmet op de pleinzuil (F65730, recht van voren), schild op de perronzuil (F65730; daar staat een kleine palmet in het veld in plaats van de schijfjes). Muurzuilen: noordas aan het perron (F65731) en aan het plein (F65729) hebben het blad, en aan de muurkant geen dier. De twee muurzuilen op de zuidas zijn niet te zien en gelijk gehouden (C)", betrouwbaarheid = "B" }
+"blad" = { bron = "F65730, F65731", methode = "Punt van het blad 0,40 m uit de as en 0,456 m onder de bovenkant van de dekplaat, uit drie foto's met 1 cm verschil; zijlobben tot 0,43 m, bolling 0,51 m uit de as, halve breedte 0,11 m, bovenaan twee krullen met een oog op 0,04 m uit het midden. De nerven en de ronde punten zijn naar het licht en donker op de foto ingevuld", betrouwbaarheid = "B" }
+"hanger onder het dier" = { bron = "F65730, F65731", methode = "Omtrek uitgerold op de schacht, op twee zuilen van F65730: een gladde tong uit de kaak over de ring, opzij een blad met drie hoekige holle lobben, een klok met een scherpe middenrib en opzij een voluut, een lensje en een kleine klok met plooien, tot 1,13 m onder de bovenkant van de dekplaat", betrouwbaarheid = "B" }
+"slinger onder de console" = { bron = "F65731, F65730", methode = "Onder het schild twee klokjes in elkaar, van onderen hol, en daaruit een knop, tot 0,93 m onder de bovenkant van de dekplaat. Onder het blad een steel met aan elke kant een hol, omgekruld blad, een ring en een dennenappel, tot 0,985 m", betrouwbaarheid = "B" }
+"palmet" = { bron = "F65730 (recht van voren), F65729, F65731", methode = "Steel met per kant twee omgekrulde lobben met een donker oog (0,08 en 0,05 m uit het midden), van 0,68 tot 0,85 m onder de bovenkant van de dekplaat. Alleen de middenstrook van de hals loopt daar over de ring", betrouwbaarheid = "B" }
+"dikte van de schacht" = { bron = "F65730, F65731", methode = "Onder de halsring meten vier zuilen 0,44 tot 0,48 m, tegen 0,50 m in het model. De hoofdmaten van de zuil zijn hier niet veranderd; wat over de ring hangt ligt daarom 2,5 cm verder naar buiten", betrouwbaarheid = "B" }
 
 [detail]
 bron = "F65730, F65731, F65733, F33161 en F33162, vóór 1930"

@@ -4,13 +4,13 @@ Elke functie bouwt één bouwdeel. De hoofdmaten komen uit gebouw.toml; wat hier
 als getal staat is stijlinvulling (profielen, blokhoogten) zonder eigen bron.
 """
 import math
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 from . import fries, hoekgevel, kammen, kapsalon, middenbouw_dak, noordgevel, penanten, perronborden, perrongevel, sierankers, vensters
 from .pleinluifel import luifel
 from .pleinramen import halfvenster, onderopening, tweelicht
 from .dakkapel import HOUT, dakkapelletje
-from .topgevel import afdek, boogfries, knip_omtrek, kruisbloem, risalietgevel, schijf
+from .topgevel import afdek, topfries, knip_omtrek, kruisbloem, risalietgevel, schijf
 from . import perron
 from .bijgebouwen.ontdubbel import ontdubbel
 from .postingang import brievenbus, ingang, trechterpijp
@@ -399,7 +399,7 @@ def middenbouw(B, D):
     for s in (-1, 1):
         for a in r["penanten"]:
             penanten.arm(B, sr, *sorted(xm + s * x for x in a["x"]), a["uitsteek_m"], a["versnijding_m"],
-                         r["waterlijst_m"] - 0.1, lagen, r["penant_plint"])
+                         r["fries_onder_top_m"], lagen, r["penant_plint"])
     # zijwanden van het uitspringende deel: dicht, met een blinde nis en een eigen goot
     zn_, za = r["zijnis"], r["zijarm"]
     ug = r["dwarsgoot_achter_m"]
@@ -669,7 +669,7 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, vormen, z_trottoir):
     x0, x1, yv, dp = p["x_links_m"], p["x_rechts_m"], p["y_voorgevel_m"], p["diepte_m"]
     vl, zg, zn, zb = p["hoogte_vloer_m"], p["hoogte_goot_m"], p["hoogte_nok_m"], p["hoogte_band_m"]
     B.kies(naam)
-    i_peil, peil = B.merk(), p.get("peil_m", 0.0)       # dit deel is in zijn eigen hoogten gebouwd en gaat aan het eind omhoog
+    i_peil, i_plaats, peil = B.merk(), len(B.plaatsen), p.get("peil_m", 0.0)      # dit deel is in zijn eigen hoogten gebouwd en gaat aan het eind omhoog
     z_kap = B.perronmuur_m - peil                       # tot hier loopt de perrongevel door
     z_vleugel, z_trottoir = z_vleugel - peil, z_trottoir - peil
     if "speklagen_m" in p:
@@ -851,6 +851,7 @@ def paviljoen(B, p, naam, vrij, z_vleugel, y_vleugel, vormen, z_trottoir):
           r_boven=t.get("straal_boven_m", t["straal_m"] + 0.18), m=t, schild=((av[1] + v, zv), (av[1], zn)))      # beide torens staan aan de noordkant
     if peil:                    # de voet van de muren en de put van de keldertrap blijven staan
         B.v[i_peil:] = [(mat, [q if abs(q[2]) < 1e-6 or q[2] < -1 else Vector((q[0], q[1], q[2] + peil)) for q in pts]) for mat, pts in B.v[i_peil:]]
+        B.plaatsen[i_plaats:] = [(q, vorm, Matrix.Translation((0, 0, peil)) @ M) for q, vorm, M in B.plaatsen[i_plaats:]]
     if "keldertrap" in p and "voorgevel" in p:
         t = p["keldertrap"]
         hek = {**t["hek"], "boven_m": t["hek"]["boven_m"] + peil, "onderregel_m": t["hek"]["onderregel_m"] + peil}
@@ -953,10 +954,11 @@ def perronzijde(B, D):
                 for z, h, uit, mat in band:
                     B.sdoos(sg, mat, ua - 0.004, ub + 0.004, z, z + h, 0, q["voor_m"] + voor(B, uit))
             ua, ub = sorted((s * q["x_m"][0][1], s * q["x_m"][1][0]))
-            boogfries(B, sg, ua, ub, q["fries_top_m"], stap=(ub - ua) / 8, d=q["voor_m"])
+            topfries(B, sg, ua, ub, 8, rb["speklagen_m"][-1], q["fries_top_m"], q["voor_m"])
             B.sdoos(sg, "baksteen", ua, ub, q["fries_top_m"], z0, 0, q["voor_m"])
-        boogfries(B, sg, -1.4, 1.4, zl + 0.17, stap=0.35, d=q["voor_m"])
-        B.sdoos(sg, "baksteen", -1.4, 1.4, zl + 0.17, zl + 0.35, 0, q["voor_m"])
+        half = q["x_m"][0][0]
+        topfries(B, sg, -half, half, 9, rb["band_midden_m"][1], zl + 0.17, q["voor_m"])
+        B.sdoos(sg, "baksteen", -half, half, zl + 0.17, zl + 0.35, 0, q["voor_m"])
         B.sdoos(sg, "natuursteen", -1.42, 1.42, *rb["band_midden_m"], 0, voor(B, 0.025))
         B.sdoos(sg, "natuursteen", -1.7, 1.7, zl + 0.35, zl + 0.49, 0, 0.18)
         B.sdoos(sg, "natuursteen", -1.52, 1.52, zd - 0.15, zd, 0, 0.12)

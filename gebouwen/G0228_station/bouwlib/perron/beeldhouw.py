@@ -66,6 +66,59 @@ class Klei:
         if wijk is not None:
             self._meng(wijk, afstand(P), k, weg)
 
+    def langs(self, lijn, normaal, vorm, ver, k=0.01, weg=False):
+        """Vorm langs een kromme, zoals een blad of een band. normaal = per punt de richting waarin het blad naar je toe ligt.
+        vorm(t, w, h) geeft de afstand tot het oppervlak: t = weg langs de lijn (m), w = opzij, h = van het blad af; ver = zo ver reikt hij."""
+        L, N = np.array(lijn, float), np.array(normaal, float)
+        wijk, P = self._deel(L.min(axis=0) - ver - k, L.max(axis=0) + ver + k)
+        if wijk is None:
+            return
+        dichtst = np.full(P.shape[:-1], np.inf)
+        t, w, h, over = (np.zeros(P.shape[:-1]) for _ in range(4))
+        af, eerste, rand = 0.0, self.o + self.stap * np.array([q.start for q in wijk]), ver + k + 2 * self.stap
+        for i, (p, q) in enumerate(zip(L, L[1:])):
+            u = q - p
+            lang = np.linalg.norm(u)
+            if lang < 1e-9:
+                continue
+            u = u / lang
+            # alleen het blokje rond dit stuk van de lijn: verderop komt de vorm toch niet
+            van = np.maximum(np.floor((np.minimum(p, q) - rand - eerste) / self.stap), 0).astype(int)
+            tot = np.maximum(np.ceil((np.maximum(p, q) + rand - eerste) / self.stap), 0).astype(int) + 1
+            blok = tuple(slice(a, b) for a, b in zip(van, tot))
+            Q = P[blok]
+            s = (Q - p) @ u
+            r = np.clip(s, 0, lang)
+            D = Q - p - r[..., None] * u
+            d2 = np.einsum("...i,...i", D, D)
+            nu = d2 < dichtst[blok]
+            if nu.any():
+                n = N[i] + (r[nu] / lang)[:, None] * (N[i + 1] - N[i])
+                n = n - (n @ u)[:, None] * u
+                n /= np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]
+                dichtst[blok][nu] = d2[nu]
+                t[blok][nu], h[blok][nu], w[blok][nu] = af + r[nu], np.einsum("ij,ij->i", D[nu], n), np.einsum("ij,ij->i", D[nu], np.cross(u, n))
+                over[blok][nu] = np.abs(s[nu] - r[nu]) if i in (0, len(L) - 2) else 0
+            af += lang
+        raak = np.isfinite(dichtst)
+        d = np.ones(P.shape[:-1])
+        d[raak] = vorm(t[raak], w[raak], h[raak])
+        self._meng(wijk, np.where(over > 0, np.hypot(np.maximum(d, 0), over), d), k, weg)
+
+    def vierkant(self):
+        """Van een kwart (a en g vanaf 0, gespiegeld gekneed om de diagonaal) naar een stuk dat om vier hoeken gelijk is."""
+        kwart = np.minimum(self.f, self.f.transpose(1, 0, 2))
+        self.f = np.concatenate([kwart[:, :0:-1], kwart], axis=1)
+        self.o[1] -= self.stap * (self.n[1] - 1)
+        self.n[1] = self.f.shape[1]
+
+    def ook_g(self, ander=None):
+        """Spiegel ook om g = 0: van een kwart (a en g vanaf 0) naar een stuk met twee gelijke voorkanten en twee gelijke zijkanten.
+        ander = een tweede kwart op hetzelfde rooster, voor een stuk waarvan de kant g < 0 anders is."""
+        self.f = np.concatenate([(ander or self).f[:, :0:-1], self.f], axis=1)
+        self.o[1] -= self.stap * (self.n[1] - 1)
+        self.n[1] = self.f.shape[1]
+
     def voeg(self, ander, k=0.01):
         """Voeg een ander stuk klei met dezelfde stap toe; de roosters moeten op elkaar passen."""
         f, o = ander.heel()
@@ -100,8 +153,33 @@ class Klei:
         buur = (f[:-2, 1:-1, 1:-1] + f[2:, 1:-1, 1:-1] + f[1:-1, :-2, 1:-1] + f[1:-1, 2:, 1:-1] + f[1:-1, 1:-1, :-2] + f[1:-1, 1:-1, 2:]) / 6
         self.f = (1 - sterk) * self.f + sterk * buur
 
-    def gaas(self, doel=None):
-        """(punten, vlakken) van de hele vorm, met de normalen naar buiten; doel = zoveel driehoeken mogen er overblijven."""
+    def dicht(self, n=0):
+        """Maak het oppervlak eenduidig, zodat het gaas ver terug te brengen is: vul plekken waar twee stukken klei elkaar alleen met een
+        rand raken. Met n worden ook gaatjes en kieren tot 2n cellen breed dichtgesmeerd, voor een lichte uitvoering."""
+        for kies in (np.minimum, np.maximum):                 # eerst n cellen uitdijen, dan weer krimpen
+            for _ in range(n):
+                f = np.pad(self.f, 1, mode="edge")
+                if self.spiegel:
+                    f[0] = f[2]
+                self.f = kies.reduce([self.f, f[:-2, 1:-1, 1:-1], f[2:, 1:-1, 1:-1], f[1:-1, :-2, 1:-1], f[1:-1, 2:, 1:-1], f[1:-1, 1:-1, :-2], f[1:-1, 1:-1, 2:]])
+        for _ in range(n):
+            self.strijk(0.6)
+        for _ in range(20):
+            gevuld = 0
+            for as_ in range(3):
+                f = np.moveaxis(self.f, as_, 2)               # f blijft een blik op self.f
+                a, b, c, d = f[:-1, :-1], f[1:, :-1], f[1:, 1:], f[:-1, 1:]
+                for (p, q), (r, s) in (((a, c), (b, d)), ((b, d), (a, c))):
+                    scheef = (p < 0) & (q < 0) & (r >= 0) & (s >= 0)
+                    r[scheef] = -0.02 * self.stap
+                    gevuld += scheef.sum()
+            if not gevuld:
+                break
+
+    def gaas(self, doel=None, gelijk=True):
+        """(punten, vlakken) van de hele vorm, met de normalen naar buiten; doel = zoveel driehoeken mogen er overblijven. gelijk = links en
+        rechts op dezelfde manier uitdunnen. Dat vouwt op vlakke stukken driehoeken om, zichtbaar als scheurtjes: bij een stuk met grote
+        gladde vlakken kan het beter uit."""
         punten, vier = self._net()
         deel = doel / (2 * len(vier)) if doel else 1
         if deel >= 1:
@@ -111,7 +189,7 @@ class Klei:
         ob = bpy.data.objects.new("klei", me)
         bpy.context.scene.collection.objects.link(ob)
         mod = ob.modifiers.new("minder", "DECIMATE")
-        mod.ratio, mod.use_symmetry, mod.symmetry_axis = deel, self.spiegel, "X"
+        mod.ratio, mod.use_symmetry, mod.symmetry_axis = deel, self.spiegel and gelijk, "X"
         klaar = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
         dun = klaar.to_mesh()
         uit = [tuple(q.co) for q in dun.vertices], [tuple(q.vertices) for q in dun.polygons]
@@ -165,3 +243,34 @@ class Klei:
                     ring.append(nr[tuple(s.T)])
                 vier.append(np.stack(ring, axis=1))
         return punten, np.concatenate(vier)
+
+
+class Elders:
+    """Kneedt in een ander stuk klei op een andere plek: verplaatst (van -> naar), gedraaid om de as a en geschaald. Zo is een kop die
+    voor het ene beeld is gemaakt ook in een ander beeld te gebruiken. graden > 0 laat hem voorover kijken; breed rekt hem opzij uit."""
+
+    def __init__(self, klei, van, naar, graden=0.0, schaal=1.0, breed=1.0):
+        self.klei, self.van, self.naar, self.graden, self.schaal = klei, np.array(van, float), np.array(naar, float), graden, schaal
+        self.rek = np.array([schaal * breed, schaal, schaal])
+        c, s = np.cos(np.radians(graden)), np.sin(np.radians(graden))
+        self.R = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])             # rijen = richting van a, g en h in het nieuwe stuk
+
+    def punt(self, p):
+        return self.naar + ((np.array(p, float) - self.van) * self.rek) @ self.R
+
+    def terug(self, P):
+        return self.van + (P - self.naar) @ self.R.T / self.rek
+
+    def bol(self, hart, straal, k=0.01, draai=0.0, weg=False):
+        self.klei.bol(self.punt(hart), np.array(straal, float) * self.rek, k * self.schaal, draai - self.graden, weg)
+
+    def worst(self, lijn, stralen, k=0.01, weg=False):
+        self.klei.worst([self.punt(p) for p in lijn], np.array(stralen, float) * self.schaal, k * self.schaal, weg)
+
+    def vorm(self, laag, hoog, afstand, k=0.01, weg=False):
+        hoeken = np.array([self.punt([(laag, hoog)[i][0], (laag, hoog)[j][1], (laag, hoog)[m][2]]) for i in (0, 1) for j in (0, 1) for m in (0, 1)])
+        self.klei.vorm(hoeken.min(axis=0), hoeken.max(axis=0), lambda P: self.schaal * afstand(self.terug(P)), k * self.schaal, weg)
+
+    def langs(self, lijn, normaal, vorm, ver, k=0.01, weg=False):
+        s = self.schaal
+        self.klei.langs([self.punt(p) for p in lijn], np.array(normaal, float) @ self.R, lambda t, w, h: s * vorm(t / s, w / s, h / s), ver * s, k * s, weg)

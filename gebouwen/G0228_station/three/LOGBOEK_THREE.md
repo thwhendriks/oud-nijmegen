@@ -2438,7 +2438,7 @@ Daarna op de echte pagina nagekeken:
 
 ### Nog open
 
-Beide punten zijn later op de dag hersteld, zie "vier kleine fouten in de kijker hersteld". Online staan ze daarmee nog niet.
+Beide punten zijn later op de dag hersteld, zie "vier kleine fouten in de kijker hersteld". Sinds 16.08 uur staan ze online.
 
 - **"Overslaan" doet in Safari op een Mac soms niets zolang het model nog laadt.** Dit zat al in de film. `toonStand()` in `film/speler.js` schrijft de tekst van de knop bij elke laadstap opnieuw, ook als die gelijk
   blijft. Gebeurt dat tussen het indrukken en het loslaten, dan geeft WebKit geen klik. Bij een verbinding van 100 Mbit/s gingen zo 3 van de 12 klikken verloren; nog een keer klikken helpt. In Chrome gebeurt het niet.
@@ -2680,6 +2680,24 @@ ps -axo stat,etime,command | awk '$1 ~ /E/'
 - Hangt er iets, bouw en bak dan niet verder. Dat maakt het erger.
 
 Mijn proefprogramma dwingt de eerste twee nu af: het begint niet als er zwaar werk op de videokaart draait, en na een crash weigert het tot iemand heeft gekeken.
+
+## 27 december 2026: de herstelde kijker staat online (#266, Claude Opus 5.6)
+
+Sinds 16.08 uur staat de kijker uit `02bb6eed` online, als `ca3b17e8` op `gh-pages`: de vier herstelde fouten en het meetscherm van #264. Terug naar de vorige stand kan met `6ac049bd`.
+
+- **Alleen de kijker is geplaatst**, met `alleen-code`. Er veranderden twaalf bestanden. `data/`, met het model van 26 december en het geluid, is op de byte gelijk gebleven.
+- **Het levende weer zit er niet in.** Dat staat wel in `main`, dus is de kijker gebouwd uit de stand van ervoor.
+- **Vooraf geoefend** met het echte plaatsscript op een kopie van de echte website, waarbij een map op deze Mac voor GitHub speelde. De uitkomst was dezelfde als daarna op de echte site.
+
+Daarna op de openbare pagina nagekeken:
+
+- De pagina was binnen twee minuten opgebouwd. Alle 31 bestanden van de kijker zijn gelijk aan wat is geplaatst.
+- Eén bezoek in Chrome op telefoonformaat, vanaf `/proef/`: de film gaat over in het model, na de eerste tik is er geluid, uit en weer aan werkt, en in de hal is de nagalm 4,9 s tegen 1,9 s op het plein. Geen
+  fouten, en elk bestand kwam binnen.
+- Met `#meten` achter het adres gaat het meetscherm vanzelf open, maar pas als de laatste foto van de film helemaal in het model is overgelopen. De review-agent zag het binnen 18 seconden nadat de film was
+  overgeslagen, op telefoonformaat in Chromium. "Begin met meten" startte daar ook.
+
+**Niet nagekeken:** de motor van Safari, omdat de videokaart in gebruik was, en een echte telefoon.
 
 ## Levend weer, ronde 3: regen (issue 264) — 2026-12-27, Claude Opus 5.6
 
