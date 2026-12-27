@@ -2422,3 +2422,23 @@ vanuit de code van de pagina. In Chrome en in de motor van Safari, op 1280 x 800
 | Het geluid uitzetten en terugkomen | het blijft uit, en het geluid wordt niet opgehaald |
 
 Niet getoetst: een echte telefoon.
+
+### Online
+
+Sinds 27 december 2026, 9.19 uur: `gh-pages` 6ac049bd, gebouwd uit e6bbb4e6 (in `main` met 8978af2b). Alleen `proef-volledig/` is vervangen; het model en de film zijn gelijk gebleven. Rennen, springen en bukken
+(#263) kwamen tegelijk online. `weer.js` en `lucht.js` (#264) zijn weggelaten, want de kijker laadt ze nog niet. Teruggaan: 8122040e.
+
+Daarna op de echte pagina nagekeken:
+
+- De code, de lijst en het geluid op de pagina zijn gelijk aan wat is geplaatst.
+- `/proef/` stuurt door naar `proef-volledig/`, en `/proef/?gewoon` blijft de gewone kijker.
+- Dezelfde bezoeker als hierboven, in Chrome en in de motor van Safari, op computer- en telefoonmaat: 56 controles, geen fout.
+- Een herhaling in de motor van Safari ging halverwege mis. Een ander programma had de hele videokaart nodig, en dan stopt Safari zelf het proces waar WebGPU in draait (`WebGPU::crashGPUProcess` in het rapport van
+  macOS). De kijker laadde zichzelf opnieuw, zoals hij hoort te doen. Het geluid had er niets mee te maken.
+
+### Nog open
+
+- **"Overslaan" doet in Safari op een Mac soms niets zolang het model nog laadt.** Dit zat al in de film. `toonStand()` in `film/speler.js` schrijft de tekst van de knop bij elke laadstap opnieuw, ook als die gelijk
+  blijft. Gebeurt dat tussen het indrukken en het loslaten, dan geeft WebKit geen klik. Bij een verbinding van 100 Mbit/s gingen zo 3 van de 12 klikken verloren; nog een keer klikken helpt. In Chrome gebeurt het niet.
+  Schrijf je de tekst alleen als hij verandert, en dan in het tekstdeel dat er al staat, dan komen ze alle 12 aan. Hoe het op een iPhone gaat, is niet getoetst.
+- **In een smal venster op een computer loopt de regel met toetsen onder de geluidsknop door.** Op een telefoon staat daar een andere, kortere regel.
