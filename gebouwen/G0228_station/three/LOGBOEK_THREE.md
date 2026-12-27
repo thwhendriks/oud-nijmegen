@@ -2994,4 +2994,10 @@ Sinds 20.23 uur staat de kijker zonder wind en ruisende bomen online, als `51b9b
 - Het klinkt op de bit hetzelfde als `main` zonder regen: dertien opnames en een wandeling van het plein naar het perron, met de geluidsbestanden die online staan.
 - Alle 28 openbare bestanden van de kijker, zonder de filmpjes, zijn daarna opgehaald en gelijk aan wat is geplaatst.
 
-**Niet nagekeken:** in een browser en op een telefoon.
+**Nagekeken in een browser**, die van de Claude-app, op telefoonformaat, twee bezoeken:
+
+- `proef/` stuurt door, de film speelt en het model laadt. Er zijn geen foutmeldingen. Van de eerste 250 bestanden is er geen mislukt; meer onthoudt de browser er niet.
+- Voor de eerste tik is het stil, daarna klinkt het. Gemeten aan de uitgang, 7,5 seconden per plek: op het plein gemiddeld -25,9 dBFS met een piek van -10,8, in de hal -33,7 met een piek van -17,5. Er wordt niets overstuurd.
+- De geluidsknop zet het geluid uit en weer aan. Met de schuif helemaal op bewolkt klinkt het door.
+
+**Niet nagekeken:** op een telefoon, en lopen met stappen in de browser. De beeldsnelheid is hier niet te beoordelen: de app remt dit venster af tot ongeveer een beeld per seconde, met en zonder geluid.
