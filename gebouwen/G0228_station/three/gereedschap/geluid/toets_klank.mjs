@@ -184,7 +184,7 @@ export function kaal(klank, keuze, duur, teken, wind = 4) {
 export const LOS = {
   mus: ['vogel', { soort: 'mus' }, 60], merel: ['vogel', { soort: 'merel' }, 90, null, 'top', 4, 1e-5], kauw: ['vogel', { soort: 'kauw', rust: 0.3 }, 90], duif: ['vogel', { soort: 'duif', rust: 0.3 }, 90],
   luiklok: ['luiklok', {}, 30, (g, i) => { if (i === 40) g.slag(9); }], tik: ['tik', {}, 20, (g, i) => { if (i % 375 === 40) g.slag(); }], klap: ['klap', {}, 20, (g, i) => { if (i % 375 === 40) g.slag(); }],
-  kleren: ['kleren', {}, 60, (g, i) => { if (i % 200 === 0) g.stap({ duur: 0.533 }); }, 'gemiddeld'], verte: ['verte', {}, 60, null, 'gemiddeld', 3], blad: ['blad', {}, 120, null, 'gemiddeld', 4],
+  kleren: ['kleren', {}, 60, (g, i) => { if (i % 200 === 0) g.stap({ duur: 0.533 }); }, 'gemiddeld'], verte: ['verte', {}, 60, null, 'gemiddeld', 3],
   ...Object.fromEntries(['tegel', 'steen', 'straat', 'hout', 'metaal', 'grind', 'gras'].map((v) => [`voet_${v}`, ['voet', {}, 24, (g, i) => { if (i % 200 === 40) g.stap({ vloer: v }); }]])),
 };
 function geluiden() {
@@ -212,7 +212,7 @@ export function regieVoor(G) { const R = new Regie(); R.vul({ ...G.kop, stoffen:
 export const PLEKKEN = [...standpunten({ z: [0.64] }), { naam: 'Bij de open deuren', oog: [-14.1, 2.26, -1.7], yaw: -Math.PI / 2, pitch: 0 }, { naam: 'Wachtkamer', oog: VAST.wachtkamer, yaw: 1.2, pitch: 0 }, { naam: 'In de tunnel', oog: [2, -2.26, -32.5], yaw: 0, pitch: 0 }];
 /** Hoe luid is alles bij je oor op het moment dat het klinkt? Rechtstreeks en galm samen, in dB(A), voordat het volume zich aanpast. */
 function wat(G = station()) {
-  const deel = {}, kolom = { verte: 'verte', blad: 'blad', mus: 'mus', merel: 'merel', kauw: 'kauw', duif: 'duif', kerkklok: 'luiklok', stationsklok: 'tik' }, som = (l) => 10 * Math.log10(l.reduce((a, x) => a + 10 ** (x / 10), 1e-9)), wind = 3;
+  const deel = {}, kolom = { verte: 'verte', mus: 'mus', merel: 'merel', kauw: 'kauw', duif: 'duif', kerkklok: 'luiklok', stationsklok: 'tik' }, som = (l) => 10 * Math.log10(l.reduce((a, x) => a + 10 ** (x / 10), 1e-9)), wind = 3;
   for (const [naam, los] of [...Object.entries(kolom), ['stap', 'voet_steen']]) { const [klank, keuze, , teken] = LOS[los], x = weegA(kaal(klank, keuze, 30, teken)), e = LIVE.map((l) => l.reduce((a, o) => a + energie(band(x, OCT[o])), 0)), s = e.reduce((a, b) => a + b); deel[naam] = e.map((v) => v / s); }
   console.log(`dB(A) bij je oor, bij wind ${wind} m/s. Van een geluid met meer plekken de luidste; de stad en de bomen zijn alles bij elkaar\n${''.padEnd(19)}${[...Object.keys(kolom), 'eigen stap', 'nagalm (s)'].map((k) => k.padStart(13)).join('')}`);
   for (const s of PLEKKEN) {

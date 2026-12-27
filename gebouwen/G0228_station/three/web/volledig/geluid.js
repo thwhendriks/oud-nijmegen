@@ -26,7 +26,6 @@ export class Regie {
     for (const [naam, { klank, plekken = [], stromen = [], samen = 1, slaat, bomen: b, hoogstens = 4, eigen, db, vloeren, anders, tempo, wisselt = 0, ...rest }] of Object.entries(geluiden)) {
       for (const [x, z, hard] of stromen) this.bron({ klank, db: hard, p: [x * 300, 30, z * 300], stroom: true, ...rest });
       for (const p of plekken) for (let k = 0; k < samen; k++) { const q = this.bron({ klank, db, p: k ? [p[0] + 0.8 * Math.sin(k * 2.4), p[1] + 0.1 * k, p[2] + 0.8 * Math.cos(k * 2.4)] : p, naam, ...rest }); if (slaat) this.slaan.push([slaat, q]); }
-      if (b) this.bomen = { groepen: bomen.map(([x, y, z, breed, kroon]) => ({ p: [x, y, z], breed, db: db + 10 * Math.log10(kroon) })), hoogstens, klank, rest, plek: null };
       if (eigen) this.bron({ klank, db, p: [0, 0, 0], eigen: true, ...rest });
       if (vloeren) this.stappen = { db, vloeren, anders, tempo, wisselt };
     }
