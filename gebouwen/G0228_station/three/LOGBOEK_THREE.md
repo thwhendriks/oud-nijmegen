@@ -2013,3 +2013,83 @@ model (`web/volledig/`). De review-agent las het issue vooraf en gaf vijf aanpas
   (1280 x 800): lopen 3,2 m/s, rennen 6,4 m/s, sprong 0,80 m, bukken, de uitleg en een cijfer werken, zonder meldingen. De videokaart had 7 tot 12 ms per beeld nodig.
 - **Plafonds** zitten niet in de botsingen.
 - **Rondkijken met een vastgezette muis,** zoals in veel games, is niet gedaan. Dat verandert het slepen en tikken, en is een eigen keuze.
+
+## 27 december 2026: weersysteem, ronde 1, verkennen en meten (#264, Claude Opus 5.6)
+
+Een proef met zon, lucht, wolken en weer in het volledige model. **In de kijker is niets veranderd:** de proef staat in `gereedschap/weerproef/` en hangt zich om de
+kijker heen. Nieuw in `web/volledig/` zijn alleen `weer.js` en `lucht.js`, die de kijker nog niet laadt.
+
+### Uitkomst
+
+| Vraag | Antwoord |
+|---|---|
+| Klopt de zon? | Ja. Acht tijdstippen tegen een eigen berekening volgens Meeus: verschil hoogstens 0,001 graad (eis 0,5) |
+| Klopt het hemellicht? | Bij de zonnestand van nu 82, 88 en 100% (rood, groen, blauw) van dat van Blender, zonder bijstellen |
+| Past het binnen de grenzen, stilstaand? | Rekentijd ja: 0,2 tot 0,4 ms per beeld erbij |
+| Past het met een zon die 600 keer zo snel loopt? | Op de computer wel. Op telefoonformaat 0,8 tot 1,2 ms erbij: rond de grens van 1,0 |
+| Haalt een manier voor weerkaatst licht de kwaliteitseis? | **Nee.** B met kleinere stappen zit er vlak boven: 1,08 stop, waar 1,0 mag |
+
+### Weerkaatst licht
+
+Zeven onderdelen van het model (baksteen, daken, perron, muren van de hal, onderkant van de kap; 675.000 zichtbare plekken) naast de volledige berekening. In de tabel het
+verschil in stops, met het hemellicht erbij: "helft" is waar de helft van de plekken binnen blijft, "95%" waar 95% binnen blijft. Eis: 0,25 en 1,0.
+
+| Manier | Ochtend (130°, 14°): helft, 95% | Avond (250°, 13°): helft, 95% |
+|---|---|---|
+| Lichtkaart van `main`, beweegt niet mee | 0,10 en 2,11 | 0,32 en 2,21 |
+| A. schalen | 0,11 en 2,15 | 0,34 en 2,10 |
+| B. raster van 4 m, met de tekening uit de lichtkaart | 0,08 en 1,35 | 0,13 en 1,67 |
+| C. hele lichtkaarten per stand | 0,07 en 1,25 | 0,08 en 1,80 |
+| Dezelfde stand, opnieuw berekend met andere ruis | 0,01 en 0,22 | 0,01 en 0,18 |
+| B, met standen half zo ver uit elkaar | 0,06 en 1,08 | niet berekend |
+| C, met standen half zo ver uit elkaar | 0,04 en 1,03 | niet berekend |
+
+- **De meetlat zelf deugt:** twee berekeningen met andere ruis liggen 0,2 stop uit elkaar. De fout komt van de sprong tussen twee zonnestanden, die hier 59 graden was.
+- **De fout zit op donkere plekken en waar een zonnevlek verspringt.** Van de plekken die lichter zijn dan 1/8 van de felste, de helft van het totaal, zit bij B 95% binnen 0,91
+  en 0,43 stop, en met de kleinere stap binnen 0,57.
+- **Binnen scheelt het het meest.** Voor de muren van de hal en de kap is A voor de helft van de plekken 1,0 tot 1,2 stop mis, B 0,4 tot 0,6.
+- **Op het oog is het verschil groot:** bij avondzon laat A de kap blauwzwart, met strepen van het ochtendlicht. B is er nauwelijks van de volledige berekening te onderscheiden.
+- **Kosten van B:** een raster van 113 x 12 x 66 vakken met zes richtingen, waarvan 6.743 vakken gevuld. Geschat 0,16 MB per stand om te downloaden. Een stand van deze zeven
+  onderdelen kostte 4,5 tot 5 minuten; zonder de laatste, dure ronde naar schatting 3. Twintig standen zijn dan een uur en 3 MB. Die drie getallen zijn geschat.
+
+**Voorstel:** B, met standen hoogstens 30 graden uit elkaar. En een eis die telt wat je ziet: de helft binnen 0,25 stop, de lichtere plekken voor 95% binnen 1 stop, en alles
+voor 95% binnen 1,5 stop. Dit voorstel is gemaakt nadat de cijfers bekend waren, en B is met kleine stappen alleen op de ochtendstand getoetst. De oude eis blijft gelden tot
+erover beslist is.
+
+### Snelheid en geheugen
+
+Mac mini M1, om en om gemeten met en zonder weer, alleen op momenten zonder Blender of lichtprogramma. Getallen met B erin.
+
+| | Telefoonformaat (780 x 1688) | Computer (1920 x 1080) |
+|---|---|---|
+| Lucht rekenen, zon staat stil | 0,2 tot 0,3 ms | 0,3 tot 0,4 ms |
+| Lucht en schaduw, zon loopt 600 keer zo snel | 0,8 tot 1,2 ms | 0,7 tot 1,0 ms |
+| Totaal, van boven: zonder, stil, lopend | 7,4, 8,0 en 8,6 ms | 9,2, 9,6 en 9,9 ms |
+| Beelden per seconde: zonder, stil, lopend | 55 tot 60, 57 tot 59, 52 tot 60 | 60, 60 en 60 |
+| Traagste 5%: zonder, stil, lopend | 23 tot 46, 28 tot 32, 21 tot 43 | 49 tot 52, 49 tot 51, 44 tot 46 |
+| Geheugen erbij, lucht en wolken | 8,0 MB (grens 10) | 15,6 MB (grens 25) |
+| Geheugen van de kijker nu, met texturen | 322 MB | 935 MB |
+
+- **De telefoonmeting is onrustig.** Ook zonder weer haperde de computer: op het plein was het beeld zonder weer zelfs trager dan met. Daarom staat de eigen rekentijd van de lucht en
+  de schaduw apart. Of de traagste 5% de grens haalt, is op telefoonformaat dus niet vastgesteld. Op de computer haalt hij hem stilstaand, en met een lopende zon niet: 44 tot 46 tegen 49 tot 52.
+- **B past nog niet in het geheugen van een telefoon.** In de proef staan ook de lege vakken erin: 4,3 MB voor het raster en 17,2 MB voor vier standen, bovenop de 8,0. In ronde 2
+  moeten alleen de gevulde vakken mee, naar schatting 0,3 MB per stand, en moet het raster zelf zuiniger.
+- **Schaduw kost het meest als de zon loopt.** De kijker koos per kaart opnieuw welke blokjes erin horen, bijna 10 ms op de processor. Die keuze blijft nu staan tot de zon 4 graden
+  gedraaid is. Hoogstens een van de drie kaarten per zes beelden wordt ververst, vanaf 0,12 graad verschil bij een snelle zon en 0,02 bij een trage.
+
+### Hoe het werkt
+
+- **Lucht:** [webgpu-sky-atmosphere](https://github.com/JolifantoBambla/webgpu-sky-atmosphere) 1.2.0 (MIT). **Zon en maan:** [suncalc](https://github.com/mourner/suncalc) 2.1.4. Hun code staat niet in
+  de repository.
+- **Wolken:** stralen door een laag van 1,3 tot 2,6 km, over ongeveer negentig beelden verdeeld uitgerekend. Ze bewaren hoeveel zon en hemellicht ze vangen, niet de kleur. Daardoor
+  kleuren ze meteen mee als de zon zakt.
+- **Licht op de wereld:** de lucht wordt teruggelezen. Daaruit volgen het hemellicht en hoeveel zon er door de wolken komt.
+
+### Nog open, voor ronde 2 en 3
+
+- Plassen en spiegelingen houden de oude oranje lucht.
+- In de wolken zit een fijn puntpatroon.
+- De lampen zitten in het hemellicht en doven dus mee uit; ze krijgen een eigen laag.
+- Mist vervaagt de gebouwen niet, en bij regen vallen nog geen druppels.
+- Onder de horizon is geen land of stad, van boven zie je daar een leeg vlak.
+- De vergelijking met een Blender-render van hetzelfde moment, en de proef op een echte telefoon, zijn nog niet gedaan.
