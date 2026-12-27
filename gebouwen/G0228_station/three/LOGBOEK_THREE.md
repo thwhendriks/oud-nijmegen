@@ -3125,3 +3125,12 @@ Bij regen en een grijze lucht scheen de zon vlak voor zonsondergang nog oranje o
 - **Waar het geldt.** De demping zit op de zonkleur in `lucht.js`. Direct licht, het gebakken zonlicht, de spiegels en de grond gebruiken allemaal die kleur, dus ze doven samen uit. De wolkenschaduw bepaalt waar er zon valt, en dooft mee omdat er geen zon meer is.
 - **Opklaring.** De vorige ronde dempte die een beetje mee. Nu heeft hij zijn volle avondgloed terug.
 - **Rest.** Om 16.00 uur, bij een zon van ongeveer 6 graden, zijn de spitsen bij een grijze lucht nog licht warm.
+
+## 27 december 2026: weer kiezen tijdens het laden (#264, Claude Opus 5.6)
+
+Tim kreeg op zijn telefoon steeds "Het weer laden lukte niet. Probeer het nog eens". De review-agent speelde het na met een vertraagde start.
+
+- **Oorzaak in de proef.** De weerknop is er eerder dan de lucht van het model. Wie dan een soort weer koos, startte het weer te vroeg, en dat gaf een fout. Even later ging het weer alsnog aan, maar de melding bleef staan en de keuze was weg. Of dit op Tims telefoon ook de oorzaak was, is niet vastgesteld.
+- **Herstel.** Het weer wacht nu tot het model staat (`gestart` in `pagina.js`). Zolang staat er "Het weer laden", en de laatste keuze telt. Mislukt de start, dan houdt het wachten op. Een oude foutmelding verdwijnt zodra het weer er wel is.
+- **Reden af te lezen.** Onder Meer staat bij Weer of het aan is, laadt, of waarom het niet lukte. Alleen met `#levend`.
+- **Toetsen.** `toets_start.mjs` tikt in een echte browser op Regen terwijl het model nog laadt. Op de oude versie gaat dat mis, op deze goed. `toets_paneel.mjs` bedient het paneel met een nagemaakte pagina.
