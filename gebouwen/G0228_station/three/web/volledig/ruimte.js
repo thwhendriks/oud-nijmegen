@@ -209,6 +209,8 @@ export function nagalmtijd(E, tijden, van = 5, tot = 25) {
 export function maakGalm(buf, R) {
   const { kop, plek, ruim, zone, buren, burental, verloop, kant, ver, verkant, elders } = leesKlank(buf), n = kop.aantal, Z = kop.zones, S = kop.schaal, B = R.B, T = kop.tijden.length - 1;
   const X = Float32Array.from(plek, (v) => v / S), wijd = Float32Array.from(ruim, (v) => v / 10);
+  const dakVan = Float32Array.from(R.kop.stoffen, (s) => ({ golfplaat: 1, metaal: 0.63, dak: 0.63, glas: 0.63 })[s.naam] || 0);          // hoe hard een dak trommelt, naar wat erop ligt: [geluid.regendak] in geluid.toml
+  const valtOp = R.kop.stoffen.map((s) => ({ gras: 1, grind: 1, water: 2 })[s.naam] || 0);             // de soorten druppels in klank.js
   // wie ziet wie: in het bestand staat elk paar een keer, hier van beide kanten, met de afstand
   const begin = new Uint32Array(n + 1), naar = new Uint16Array(buren.length * 2), lang = new Float32Array(buren.length * 2);
   {
@@ -360,6 +362,69 @@ export function maakGalm(buf, R) {
     return u;
   }
 
+  // ---- regen
+  // Regen komt niet uit een punt. Hij klinkt overal waar hij neerkomt: op de grond om je heen, en op een dun dak boven je, dat je van onderen hoort trommelen.
+  // Tot 23 m kijken we per ring en richting of het er regent, en of je die plek kunt horen. De rest komt per windrichting van ver.
+  const RINGEN = [0, 1.4, 2.8, 5.7, 11.3, 22.6], KOMPAS = 24, WIJD = 150;                  // m; aantal richtingen; m: tot zo ver klinkt regen mee
+  const DUNDAK = 0.6, VAK = 3;                                                             // m: dikker is een dak niet als je de regen erdoorheen hoort; vakken voor nat
+  const OPENVELD = 0.5 * Math.log((WIJD ** 2 + 1.62 ** 2) / 1.62 ** 2);                    // wat er op een leeg veld bij je oor aankomt van 1 per m2
+  /** Wat is er boven een plek? 2: alleen lucht, dus het regent er. 1: een dun dak met alleen lucht erboven; R.raak zegt dan hoe hoog (t) en wat erop ligt
+   *  (stof). 0: iets anders. Altijd van onderen gekeken: een dak dat je van beneden nergens ziet zit niet in klank.bin. */
+  function lucht(x, y, z) {
+    if (!R.straal(x, y, z, 0, 1, 0, 60)) return 2;
+    const { t } = R.raak; if (R.straal(x, y + t + DUNDAK, z, 0, 1, 0, 60) || !R.straal(x, y + t + DUNDAK, z, 0, -1, 0, DUNDAK + 0.1) || !dakVan[R.raak.stof]) return 0;
+    R.raak.t = t; return 1;
+  }
+  /** Is er boven je alleen lucht? Dan word je nat, en de vloer onder je ook. */
+  const open = ([x, y, z]) => !R.straal(x, y, z, 0, 1, 0, 60);
+  let nat = null;
+  /** Hoeveel m2 er per zone nat regent: op de grond, en op dunne daken erboven. Een keer uitrekenen is genoeg. */
+  function natPerZone() {
+    if (nat) return nat;
+    const grond = new Float32Array(Z), dak = new Float32Array(Z), { van, N: [nx, , nz], C } = R.kop;
+    for (let x = van[0] + VAK / 2; x < van[0] + nx * C; x += VAK) for (let z = van[2] + VAK / 2; z < van[2] + nz * C; z += VAK) {
+      if (!R.straal(x, 1.7, z, 0, -1, 0, 3)) continue;
+      const y = 1.7 - R.raak.t, l = lucht(x, y + 0.3, z), deel = l === 1 ? dakVan[R.raak.stof] : 1;
+      if (l) for (const [i, g] of bij([x, y + 1.62, z]).wie) (l === 1 ? dak : grond)[zone[i]] += g * VAK * VAK * deel;
+    }
+    return (nat = { grond, dak });
+  }
+  /** De regen om je heen. grond: vier bronnen, een per windstreek, met samen sterkte 1 op een leeg plein. dak: twee, voor de helft links en rechts langs de
+   *  gevel; sterkte 1 is wat er vlak onder een golfplaten dak te horen is. dichtbij: plekken waar druppels vallen die je los hoort: [x, y, z, hoeveel, soort]. Soort 0
+   *  is een harde vloer, 1 een zachte, 2 water, 3 je eigen hoofd en schouders en 5 een dun dak boven je, met hoeveel in m2. Soort 4 is de druiprand van een
+   *  afdak, in m. */
+  function regen(oor, h) {
+    const [x, y, z] = oor, maak = (n) => Array.from({ length: n }, () => ({ soort: 4, rest: 0, punt: null, ver: [0, 0, 0], sterkte: new Float32Array(B), galm: new Float32Array(B) })), grond = maak(4), dak = maak(2), dichtbij = [], M = B >> 1;
+    const erbij = (u, dx, dy, dz, w, door) => { for (let b = 0; b < B; b++) u.sterkte[b] += w * (door ? door[b] : 1); const g = w * (door ? door[M] : 1); u.ver[0] += dx * g; u.ver[1] += dy * g; u.ver[2] += dz * g; };
+    for (let i = 0; i < KOMPAS; i++) for (let k = 1, was = 0; k < RINGEN.length; k++) {
+      const van = RINGEN[k - 1], tot = RINGEN[k], hoek = ((i + (k % 2) / 2) / KOMPAS) * 6.283185307, r = Math.sqrt((van * van + tot * tot) / 2), c = Math.cos(hoek), s = Math.sin(hoek), px = x + r * c, pz = z + r * s;
+      if (!R.straal(px, y, pz, 0, -1, 0, 60)) continue;
+      const vloer = y - R.raak.t, stof = R.raak.stof, l = lucht(px, vloer + 0.3, pz), hangt = l === 1 ? R.raak.t : 0, st = R.raak.stof;
+      if (tot < 12 && was + l === 3) {                                  // tussen deze ring en de vorige houdt een afdak op: daar druipt het
+        let a = r - (tot - van) * 0.75, b = r; for (let q = 0; q < 4; q++) { const m = (a + b) / 2; if (lucht(x + m * c, vloer + 0.3, z + m * s) === l) b = m; else a = m; }
+        const m = l === 2 ? b : a, qx = x + m * c, qz = z + m * s; if (R.recht(x, y, z, qx, vloer + 0.3, qz) === 2) dichtbij.push(qx, vloer, qz, (6.283185307 * m) / KOMPAS, 4);
+      }
+      was = l; if (!l) continue;
+      const hoog = l === 2 ? vloer - y : vloer + 0.3 + hangt - y, zie = R.recht(x, y, z, px, l === 2 ? vloer + 0.3 : y + hoog - 0.3, pz); if (!zie) continue;
+      const hh = Math.max(0.25, hoog * hoog), w = (0.5 * Math.log((tot * tot + hh) / (van * van + hh))) / KOMPAS, d = Math.hypot(r, hoog), door = zie === 2 ? null : R.door;
+      const m2 = ((tot * tot - van * van) * Math.PI) / KOMPAS;
+      if (l === 1) { erbij(dak[c < 0 ? 1 : 0], (r * c) / d, hoog / d, (r * s) / d, w * dakVan[st], door); if (zie === 2 && tot < 12) dichtbij.push(px, y + hoog, pz, m2 * dakVan[st], 5); }
+      else { erbij(grond[Math.round(hoek / 1.570796327) % 4], (r * c) / d, hoog / d, (r * s) / d, w / OPENVELD, door); if (zie === 2 && tot < 6) dichtbij.push(px, vloer, pz, m2, valtOp[stof]); }
+    }
+    if (open(oor)) dichtbij.push(x, y + 0.15, z, 0.1, 3);
+    const verder = (0.5 * Math.log((WIJD ** 2 + 2.6) / (RINGEN.at(-1) ** 2 + 2.6))) / OPENVELD / 8;
+    for (let s = 0; s < 8; s++) {
+      const a = s * 0.785398163, v = vanVer(oor, [Math.cos(a) * 0.995, 0.1, Math.sin(a) * 0.995], h, { sterkte: new Float32Array(B), galm: new Float32Array(B) }, () => verder);
+      for (const q of s & 1 ? [s >> 1, ((s + 1) >> 1) % 4] : [s >> 1]) erbij(grond[q], ...v.ver, s & 1 ? 0.5 : 1, v.sterkte);
+    }
+    const { grond: natG, dak: natD } = natPerZone();
+    for (const [lijst, m2, deel] of [[grond, natG, OPENVELD], [dak, natD, 1]]) lijst.forEach((u, q) => {
+      for (let o = 0; o < Z; o++) for (let b = 0; b < B; b++) u.galm[b] += (h.elders[o * B + b] * m2[o]) / (12.566370614 * deel * lijst.length);
+      const l = Math.hypot(...u.ver); u.punt = u.ver = l > 1e-9 ? u.ver.map((v) => v / l) : lijst === dak ? [q ? -0.6 : 0.6, 0.8, 0] : [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]][q];
+    });
+    return { grond, dak, dichtbij: Float32Array.from(dichtbij) };
+  }
+
   // ---- de eerste weerkaatsingen
   const AS = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0], [0, -1, 0], [1, 0, 1], [1, 0, -1], [-1, 0, 1], [-1, 0, -1], [1, 1, 0], [-1, 1, 0], [0, 1, 1], [0, 1, -1]].map((v) => { const l = Math.hypot(...v); return v.map((x) => x / l); });
   /** De vlakken om je heen die geluid dat je zelf maakt recht naar je terugkaatsen. Per vlak de richting erheen, de afstand d, en terug: wat er terugkomt is
@@ -380,7 +445,7 @@ export function maakGalm(buf, R) {
     return uit.sort((a, b) => a.afstand - b.afstand).slice(0, hoogstens);
   }
 
-  return { kop, X, zone, wijd, bij, hier, wegen, weg, omweg, onder, bron, vlakken };
+  return { kop, X, zone, wijd, bij, hier, wegen, weg, omweg, onder, open, bron, regen, natPerZone, vlakken };
 }
 
 // ---------------------------------------------------------------- voor de geluidsmotor
@@ -419,11 +484,11 @@ export function vormVan(verloop, tijden, B = 3) {
   return { kort, D, T, som };
 }
 
-/** Alles wat de geluidsmotor moet weten over een plek. bronnen: per bron { nr, p, bij, stroom }. */
+/** Alles wat de geluidsmotor moet weten over een plek. bronnen: per bron { nr, p, bij, stroom }. stroom: true, 'grond' of 'dak' (regen; p[0] is dan welke). */
 export function rondom(G, oor, bronnen) {
-  const b = G.bij(oor), h = G.hier(b), vloer = G.onder(oor), { som, ...vorm } = vormVan(h.verloop, G.kop.tijden);
+  const b = G.bij(oor), h = G.hier(b), vloer = G.onder(oor), open = G.open(oor), { som, ...vorm } = vormVan(h.verloop, G.kop.tijden), regen = bronnen.some((q) => typeof q.stroom === 'string') ? G.regen(oor, h) : null;
   if (bronnen.length) G.wegen(b);
-  return { vorm, som, kant: h.kant, nagalm: h.nagalm, vloer, vlakken: G.vlakken(oor), wegen: bronnen.map((q) => [q.nr, G.bron(oor, q.p, h, q.bij, vloer, q.stroom)]) };
+  return { vorm, som, kant: h.kant, nagalm: h.nagalm, vloer: vloer && { ...vloer, open }, vlakken: G.vlakken(oor), druppels: regen?.dichtbij, wegen: bronnen.map((q) => [q.nr, typeof q.stroom === 'string' ? regen[q.stroom][q.p[0]] : G.bron(oor, q.p, h, q.bij, vloer, q.stroom)]) };
 }
 
 // ---------------------------------------------------------------- in de browser: een eigen draad
