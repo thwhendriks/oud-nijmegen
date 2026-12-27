@@ -89,7 +89,7 @@
   .soorten svg, .soortlicht svg { flex: none; width: 26px; height: 26px; }
   .soortlicht { position: absolute; inset: 0; background: var(--inkt); color: var(--blad-licht); pointer-events: none;
     clip-path: inset(calc(var(--rij, 0) * 50%) calc((2 - var(--kol, 0)) * 100% / 3) calc((1 - var(--rij, 0)) * 50%) calc(var(--kol, 0) * 100% / 3)); transition: clip-path 240ms cubic-bezier(.77, 0, .175, 1), opacity 160ms ease; } .soortlicht[data-geen] { opacity: 0; }
-  .soorten button:focus-visible { outline-offset: -4px; z-index: 1; } .soorten button[aria-pressed="true"]:focus-visible { outline-color: var(--inkt); outline-offset: 3px; }
+  .soorten button:focus-visible { outline-offset: -4px; z-index: 1; } .soorten button[aria-pressed="true"]:focus-visible { outline-color: var(--inkt); outline-offset: 3px; z-index: auto; }
   @media (hover: hover) and (pointer: fine) { .soorten button:hover { background: rgba(44, 51, 56, .07); } .weerkop button:not([aria-pressed="true"]):hover { background: rgba(44, 51, 56, .07); } }
   .dag { position: relative; height: 60px; margin: 0 -6px; touch-action: none; cursor: pointer; }
   .dag::before { content: ""; position: absolute; inset: 16px 6px; border: 1px solid var(--inkt); background: var(--balk, var(--blad-licht)); }

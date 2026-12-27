@@ -130,7 +130,7 @@ export function maakPaneel({ knop, paneel, onder, weer, zetAan }) {
     if (!b) return;
     if (nu !== null) stopNu();
     if (!bezig) zeg();
-    soort = b.dataset.soort; toon(); pas({ soort });
+    soort = b.dataset.soort; toon(); pas({ soort, ruw: undefined });        // ruw gaat voor soort: wat nog klaarstond van het weer van nu vervalt
   });
   nuKnop.addEventListener('click', () => {
     if (nu !== null) { stopNu(); zeg(); toon(); return; }
