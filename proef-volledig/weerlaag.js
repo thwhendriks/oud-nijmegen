@@ -1,11 +1,11 @@
 // Het levende weer in de kijker (#264): één toestand (weer.js) stuurt de lucht (lucht.js), het zonlicht en de schaduw, het weerkaatste licht
 // (weerlicht.js), de spiegelbeelden en de mist. Deze module wordt pas opgehaald als het weer aangaat. Staat het uit, dan rekent de kijker als altijd.
-import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my6bqlpv';
-import { Lucht, Spiegels } from './lucht.js?v=my6bqlpv';
-import { leesLicht } from './motor.js?v=my6bqlpv';
-import { Regen } from './regen.js?v=my6bqlpv';
-import { GRENS, SOORTEN, WATER, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my6bqlpv';
-import { Weerlicht } from './weerlicht.js?v=my6bqlpv';
+import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my6ciy0m';
+import { Lucht, Spiegels } from './lucht.js?v=my6ciy0m';
+import { leesLicht } from './motor.js?v=my6ciy0m';
+import { Regen } from './regen.js?v=my6ciy0m';
+import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my6ciy0m';
+import { Weerlicht } from './weerlicht.js?v=my6ciy0m';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
 const LAMP = (() => { const k = [1.62, 0.92, 0.32], l = lum(k); return k.map((x) => x / l); })();        // gloeilicht, zoals in de bak
@@ -20,7 +20,7 @@ export class Weerlaag {
   static async maak({ motor, model, inhoud, haal, telefoon, onrustig, minder }) {
     const x = new Weerlaag(), { device } = motor, bak = inhoud.zon, zon0 = bak.richting.map((v) => v / Math.hypot(...bak.richting));
     // zo sterk is de zon buiten de dampkring, zodat hij bij de stand van de bak even fel is als daar
-    const sterkte = (bak.sterkte * lum(bak.kleur)) / lum(doorDampkring(makeEarthAtmosphere(), stand(zon0).hoogte, 0.03));
+    const sterkte = (bak.sterkte * lum(bak.kleur)) / lum(doorDampkring(dampkring(makeEarthAtmosphere(), 1), stand(zon0).hoogte, 0.03));
     Object.assign(x, { motor, model, inhoud, onrustig, minder, zon0, straal: bak.kleur.map((k) => k * bak.sterkte), tijd: null, tempo: 0, doel: { ...SOORTEN.licht }, nu: { ...SOORTEN.licht }, door: 1, hemel: null, meteen: 2, sprong: 0, gemeten: -1e9, spiegel: null, delen: inhoud.weer.lampDeel || {}, uitvoer: new Float32Array(92), cpu: 0, water: { ...DROOG }, tel: 0, vlugTot: 0 });
     const beeld = async (n) => leesLicht(new Uint8Array(await haal(`spiegel_${n}.bin`)));
     const [lucht, weerlicht, buiten, plein] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein')]);
@@ -48,7 +48,8 @@ export class Weerlaag {
     if (SOORTEN[soort]) this.doel = { ...SOORTEN[soort] };
     if (ruw) this.doel = Object.fromEntries(Object.entries(GRENS).map(([k, [laag, hoog]]) => [k, klem(ruw[k], laag, hoog)]));
     if (dek !== undefined) this.doel = meng2(SOORTEN.licht, SOORTEN.zwaar, dek);
-    if (meteen && STRAAT[soort]) this.water = { ...STRAAT[soort] };
+    // bij minder beweging ligt de straat er meteen zo bij: anders tekent een stil beeld door tot de laatste plas vol is
+    if ((meteen || !this.leeft) && STRAAT[soort]) this.water = { ...STRAAT[soort] };
     if (meteen) { this.nu = { ...this.doel }; this.lucht.haast = 3; this.meteen = 2; this.sprong++; }
     if (meteen || tijd !== undefined || !this.leeft) this.onrustig(60);
   }

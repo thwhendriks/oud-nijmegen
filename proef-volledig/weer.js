@@ -1,6 +1,6 @@
 // Zon, maan en weer als getallen: waar de zon staat en hoe de lucht eraan toe is. Zuivere functies, zonder videokaart en zonder pagina,
 // dus los te toetsen (gereedschap/weerproef/toets.mjs) en later per plek in de stad op te vragen.
-import { getMoonIllumination, getMoonPosition, getPosition } from './lib/suncalc.js?v=my6bqlpv';
+import { getMoonIllumination, getMoonPosition, getPosition } from './lib/suncalc.js?v=my6ciy0m';
 
 /** Het station, en de richting van de lengteas (graden vanaf het noorden, met de klok mee; [ligging].lengteas_graden in gebouw.toml).
  *  In de kijker loopt x langs die as en wijst z naar het plein, 90 graden verder. */
@@ -83,10 +83,14 @@ export function natheid({ laag, plas }, weer) {
 }
 
 // ---------------------------------------------------------------- de dampkring, voor de kleur van de zon
+/** Hoeveel licht ozon tegenhoudt (rood, groen, blauw, per km). De bibliotheek rekent voor rood met 680 nm, en daar doet ozon weinig. Het rood van een scherm
+ *  ligt rond 610 nm, waar ozon het sterkst is. Met het oude getal bleef er na zonsondergang rood over in de blauwe lucht, en dat geeft paars. Rood en groen
+ *  passen zo bij een berekening met 48 golflengten (LOGBOEK_THREE.md, 27 december 2026). */
+export const OZON = [0.0025, 0.00185, 0.000085];
 /** De lucht zoals webgpu-sky-atmosphere hem wil hebben. Stof schaalt de verstrooiing aan deeltjes. */
 export function dampkring(basis, stof) {
   const s = (rij) => rij.map((x) => x * stof);
-  return { ...basis, mie: { ...basis.mie, scattering: s(basis.mie.scattering), extinction: s(basis.mie.extinction) } };
+  return { ...basis, absorption: { ...basis.absorption, extinction: OZON }, mie: { ...basis.mie, scattering: s(basis.mie.scattering), extinction: s(basis.mie.extinction) } };
 }
 /** Welk deel van het zonlicht door de dampkring komt (rood, groen, blauw), voor wie op `hoog` km staat. Ook net onder de horizon. */
 export function doorDampkring(lucht, hoogte, hoog = 0.05) {
@@ -102,5 +106,8 @@ export function doorDampkring(lucht, hoogte, hoog = 0.05) {
   }
   return d.map((x) => Math.exp(-x));
 }
+/** Hoeveel van een lage zon er onder de wolken komt. Een gesloten dek heeft geen gat aan de horizon waar hij doorheen kan; bij losse wolken en een
+ *  opklaring wel. Van 55 tot 90% bewolkt loopt het over, en vanaf 10 graden telt de zon weer vol mee. Keuzes op het oog (C). */
+export const onderDek = (dek, hoogte) => 1 - glad(dek, 0.55, 0.9) * (1 - glad(hoogte, 0, 10));
 /** Welk deel van de zonneschijf boven de horizon uitkomt. */
 export const schijf = (hoogte) => glad(hoogte, -0.27, 0.27);
