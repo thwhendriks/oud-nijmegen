@@ -17,6 +17,14 @@ export function richting(azimut, hoogte, as = PLEK.as) {
 export function stand([x, y, z], as = PLEK.as) {
   return { azimut: (((Math.atan2(z, x) / RAD + as) % 360) + 360) % 360, hoogte: Math.asin(klem(y, -1, 1)) / RAD };
 }
+const NU = new Intl.DateTimeFormat('nl-NL', { timeZone: 'Europe/Amsterdam', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' });
+/** Hoe laat het dan in Nijmegen is, in minuten na middernacht. Tot mei 1940 gold de Amsterdamse Tijd, 20 minuten voor op UTC (in de zomer nog een uur
+ *  meer; die laten we weg). Zelf gerekend, want niet elke browser kent die tijd. */
+export function plaatselijk(tijd) {
+  if (tijd.getUTCFullYear() < 1940) return (((+tijd / 60000 + 20) % 1440) + 1440) % 1440;
+  const d = Object.fromEntries(NU.formatToParts(tijd).map((p) => [p.type, +p.value]));
+  return d.hour * 60 + d.minute;
+}
 /** Zon en maan op een tijdstip (Date, dus UTC: zomertijd en winteruur zijn dan al verwerkt). */
 export function hemellichamen(tijd, plek = PLEK) {
   const z = getPosition(tijd, plek.breedte, plek.lengte), m = getMoonPosition(tijd, plek.breedte, plek.lengte);
