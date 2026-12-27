@@ -2136,3 +2136,74 @@ De eis lag vast voordat de avondstand met kleine stappen werd berekend. Verschil
   over meerdere beelden, of op de videokaart.
 - **Of B per beeld iets kost is niet te zeggen.** Op telefoonformaat werden alle vijf metingen door Blender verstoord. Op de computer was er een zonder Blender, maar ook die was onrustig: zonder weer
   tussen 35 en 60 beelden per seconde. In de rustige stukken verschilde B hoogstens 0,3 ms. Dit moet over op een stille computer.
+
+## 27 december 2026: geluid, ronde 1, hoe klinkt elke plek (#266, Claude Opus 5.6)
+
+Tim vroeg om geluid dat past bij de plek waar je bent, met echte galm en echo. Deze ronde rekent uit hoe het station klinkt en maakt daar twee bestanden van. Te horen is er nog
+niets: `pagina.js` verandert pas in ronde 2.
+
+### Hoe het werkt
+
+- **Galm per plek, vooraf uitgerekend.** `gereedschap/geluid/galm.mjs` laat op 1322 plekken waar je kunt lopen geluidsstralen door het volledige model gaan, alle 3,8 miljoen driehoeken, op
+  de videokaart. Per plek blijft bewaard hoe een klap in 6 seconden wegsterft, voor lage, midden- en hoge tonen, en uit welke richting de galm komt. Dat is `galm.bin`, 285 kB.
+- **Wat beweegt, gaat live.** `klank.bin` (645 kB) is een licht model van alles wat geluid tegenhoudt, in blokjes van een halve meter. `web/volledig/ruimte.js` kijkt daarmee vijf keer per
+  seconde of je een geluid rechtstreeks hoort, door een ruit of deur, of om een hoek, en wat de muren vlak om je heen terugkaatsen.
+- **Stoffen.** `geluid.toml` zegt per bouwstof hoeveel geluid die opneemt en tegenhoudt, met bron en betrouwbaarheid. Hoeveel een stof strooit is overal geschat.
+- **Weggelaten:** spanten, hekken, lampen, draden en takken. Die zijn veel kleiner dan de golf (68 cm bij 500 Hz).
+
+### De stopregel uit het issue is ingegaan
+
+Het plan was alles live rekenen, met deze stopregel: haalt dat de grenzen niet, dan wordt de ruimte vooraf per plek berekend. Live was de nagalm in de hal 16% te kort en in de wachtkamer 22%,
+en een berekening duurde 49 ms in plaats van 15. Vooraf rekenen haalt de grenzen wel. Nadeel: komt er later een trein langs het perron te staan, dan verandert de galm daar niet door. De eerste
+weerkaatsing en de weg van een geluid veranderen wel mee (`zetDozen` in `ruimte.js`).
+
+### Klopt de methode?
+
+- **Lege dozen** (`toets_doos.mjs`): tien dozen, van 21 x 3 x 4 m tot 29 x 14 x 15 m. Hoogstens 3,0% anders dan de formule van Eyring, en hoogstens 0,3% anders dan de exacte spiegelbronnen.
+- **Een gemeten hal om mee te vergelijken is niet gevonden**, na zoeken in het Nederlands, Engels en Duits. De uitkomsten zijn dus een berekening, geen meting. Er is ook geen opname van dit
+  station bekend.
+- pyroomacoustics als extra controle is niet gebruikt: dat moet eerst geïnstalleerd worden, en dat is aan Tim.
+
+### Klopt de kijker met het volledige model?
+
+`toets_station.mjs galm`, 500 tot 2000 Hz. Elke plek is het gemiddelde van negen punten, zoals je ook een echte zaal op meer punten meet.
+
+| Plek | Nagalm, kijker en volledig | De eerste 10 dB | Sterkte |
+|---|---|---|---|
+| Hal | 5,1 en 5,2 s (-1%) | -4% | +0,3 dB |
+| Wachtkamer 3e klasse | 3,8 en 3,8 s (0%) | 0% | +0,2 dB |
+| Tunnel | 1,7 en 1,6 s (+5%) | +7% | -0,3 dB |
+| Onder de kap | 3,3 en 3,4 s (-3%) | +2% | -1,3 dB |
+| Middenperron | 2,6 en 2,6 s (-2%) | -5% | -0,5 dB |
+| *Grens* | *10%* | *15%* | *1,5 dB* |
+
+- **Op 120 willekeurige plekken** (twee keer 60): de helft zit binnen 1,1 dB, 90% binnen 4,2 dB. Waar het echt nagalmt wijkt de nagalmtijd meestal enkele procenten af, hoogstens 20%.
+- **Zwakste plekken:** vlak tegen een muur of in een hoek buiten. Daar mist de kijker de tweede kaats, een tik binnen 50 ms. De galm is er te zacht: een paar dB, en in een glazen hoek op het
+  plein 13,5 dB.
+- **Dicht of open** (`zicht`, 120.000 lijnen): 97% van de dichte lijnen is ook in de kijker dicht en 98% van de vrije lijnen vrij. Dwars door iets heen dat dicht hoort te zijn gaat 0,4 tot 0,8%.
+- **Een geluid ergens anders** (`bron`): in zicht midden 0,4 tot 0,7 dB, 90% binnen 2,3 dB. Uit zicht midden 2,3 dB, 90% binnen 8,6 dB, en gemiddeld 2 dB te zacht. Vooral vlak achter een raam
+  of deur is het binnen te zacht. Dat telt straks bij een tram voor een open deur.
+
+### Gewicht en tijd
+
+| | Gemeten | Grens |
+|---|---|---|
+| Downloaden | 0,93 MB | 1 MB |
+| Geheugen (Node, op de Mac) | 8,5 MB | 15 MB |
+| Eén keer rekenen met 16 geluiden | midden 0,9 ms, hoogste 1,9 ms | 15 ms |
+| Alles vooraf uitrekenen (Mac mini M1) | 5,6 minuten | - |
+
+### Wat niet werkte
+
+| Geprobeerd | Uitkomst |
+|---|---|
+| Eén nagalmtijd per plek | te grof: onder de kap was het begin 92% te lang en op het middenperron 67% te kort. Nu gaat het hele verloop mee, in 13 stukken |
+| Late galm gemiddeld over een hele ruimte | op het middenperron -62% in het begin. Nu gemeten in een bol van 1,5 tot 8 m om je oor |
+| Mengen tussen plekken in decibel | gemiddeld 2,0 dB te zacht. Mengen in energie: 0,2 dB |
+| Even ver uit elkaar onder lage daken als in de open lucht | middenperron -31% in het begin. Met 134 plekken extra klopt het |
+| Alle ruiten en deuren even zwaar als muren in het rooster | te veel ruiten verdwenen in de muur ernaast. Ze tellen nu dubbel |
+
+### Zo draai je het
+
+`node galm.mjs <werkmap>` in `gereedschap/geluid/`, met `THREE_UIT` (de volledige bouw) en `THREE_DELEN` (de map waar `botsen.bin` staat en de twee bestanden komen). De werkmap houdt
+tussenresultaten vast, nu 450 MB. Daarna `toets_doos.mjs` en `toets_station.mjs`; bovenin staat wat ze doen. Het vaste stappenplan `volledig.sh` krijgt er in ronde 2 een stap bij.

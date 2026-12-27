@@ -1,0 +1,160 @@
+# Geluid in de kijker met het volledige model (web/volledig/). Hoort bij issue #266.
+# Dit bestand gaat over hoe het station klinkt, niet over het gebouw zelf: maten en materialen blijven in gebouw.toml en interieur.toml.
+#
+# Er zijn geen metingen of opnames van dit station bekend. De waarden komen uit tabellen voor vergelijkbare bouwstoffen; welke stof in het
+# station het best past bij een rij uit zo'n tabel is een keuze. Betrouwbaarheid: B = gemeten waarde voor dezelfde soort stof,
+# C = afgeleid of geschat.
+
+[banden]
+hz = [125, 250, 500, 1000, 2000, 4000, 8000]
+live = [[0, 1], [2, 3, 4], [5, 6]]         # de kijker rekent met drie toonhoogtes: laag, midden en hoog. Het gereedschap met alle zeven
+
+[lucht]
+snelheid_m_s = 340.4                       # bij 15 graden: 331,3 + 0,606 per graad
+demping_db_per_km = [0.3, 1.1, 2.4, 4.1, 8.3, 23.7, 82.8]
+bron = "ISO 9613-2, tabel 2: 15 graden en 80% luchtvochtigheid, zoals aangehaald in handboeken; de norm zelf is niet ingezien"
+betrouwbaarheid = "B"
+
+[rooster]
+blokje_m = 0.5
+van_m = [-104, -6, -76]                    # assen van de kijker: x langs de gevel, y omhoog, z naar het plein. Het hele station met zijn vleugels, de kap, de
+tot_m = [120, 26, 48]                      # tunnel, de perrons en wat er op het plein vlakbij staat. Langs x een veelvoud van 32 blokjes
+grond_m = 0.0                              # buiten het rooster: een vlakke grond op deze hoogte, van de stof hieronder
+grond_stof = "straat"
+
+# Per stof: neemt_op = welk deel van het geluid bij elke kaats verdwijnt; houdt_tegen_db = hoeveel zachter het erdoorheen komt (niet
+# ingevuld: het komt er niet doorheen); strooit = welk deel alle kanten op gaat in plaats van te spiegelen. Dat gaat alleen over het
+# oppervlak: lijsten, ribben en stoepen zitten als vorm in het model.
+# strooit is overal geschat (C): de tabellen geven alleen hoeveel een stof opneemt.
+# materialen: de namen uit het model. Een * aan het eind staat voor de rest van de naam.
+
+[stof.baksteen]
+materialen = ["baksteen", "voegwerk", "voeg", "rollaag", "profielsteen", "rode_profielsteen", "rode_steen", "siersteen", "steen", "steen_zwart", "rib", "roet", "beroet"]
+neemt_op = [0.02, 0.03, 0.03, 0.04, 0.05, 0.07, 0.07]
+strooit = 0.1
+bron = "Schoon metselwerk, vlak gevoegd: 'Smooth brickwork with flush pointing', tabel Absorption coefficients van akustik.ua (https://www.acoustic.ua/st/web_absorption_data_eng.pdf); 8000 Hz gelijk gehouden"
+betrouwbaarheid = "B"
+
+[stof.pleister]
+materialen = ["kalk", "gewelfkalk", "kamerwand", "kamerplafond", "schildering_hal", "papier_hal", "mbs_wand", "bord_*", "mededeling_*", "inkt", "wijzerplaat*", "cijferlak", "wapen_*", "zwart_bord", "halte_bord", "room", "rug_mededeling_*", "rug_papier_hal"]
+neemt_op = [0.02, 0.02, 0.03, 0.04, 0.05, 0.05, 0.05]
+strooit = 0.1
+bron = "Kalkpleister op een gemetselde muur: 'Lime cement plaster on masonry wall', zelfde tabel. Ook voor kleine borden en papier op zo'n muur"
+betrouwbaarheid = "B"
+
+[stof.tegel]
+materialen = ["tegel", "ruitjes", "dorpeltegel", "glazuursteen", "marmer*", "wandtegel_*", "perron_tegel", "voet", "rug_tegel"]
+neemt_op = [0.01, 0.01, 0.01, 0.02, 0.02, 0.02, 0.02]
+strooit = 0.05
+bron = "Tegels met een glad oppervlak: 'Ceramic tiles with smooth surface', zelfde tabel"
+betrouwbaarheid = "B"
+
+[stof.natuursteen]
+materialen = ["natuursteen", "hardsteen", "snijwerk"]
+neemt_op = [0.02, 0.02, 0.03, 0.04, 0.05, 0.05, 0.05]
+strooit = 0.2
+bron = "Kalksteen: 'limestone_wall' in de tabel van pyroomacoustics (MIT, https://pyroomacoustics.readthedocs.io/en/stable/pyroomacoustics.materials.database.html)"
+betrouwbaarheid = "B"
+
+[stof.glas]
+materialen = ["glas", "ruit", "uurglas", "portaalglas", "glas_loket", "kapglas", "matglas", "opaal"]
+neemt_op = [0.08, 0.04, 0.03, 0.03, 0.02, 0.02, 0.02]
+houdt_tegen_db = [20, 18, 22, 22, 27, 25, 26]
+strooit = 0.05
+bron = "Enkel glas van 3 mm: 'glass_3mm', pyroomacoustics. Tegenhouden: een houten schuifraam met enkel glas, gewoon dicht en niet afgedicht (NBS Building Science Series 77, proef W-40-71). Een losse ruit zonder kieren houdt meer tegen: 26 tot 33 dB (NBS BMS 144, paneel 102, 1928)"
+betrouwbaarheid = "B"
+
+[stof.glas_in_lood]
+materialen = ["glas_lood"]
+neemt_op = [0.30, 0.20, 0.14, 0.10, 0.05, 0.05, 0.05]
+houdt_tegen_db = [18, 16, 20, 20, 25, 23, 24]
+strooit = 0.1
+bron = "Glas in lood: 'lead_glazing', pyroomacoustics. Tegenhouden: geschat, 2 dB minder dan het schuifraam bij glas"
+betrouwbaarheid = "C"
+
+[stof.deur]
+materialen = ["deur", "eiken"]
+neemt_op = [0.14, 0.10, 0.06, 0.08, 0.10, 0.10, 0.10]
+houdt_tegen_db = [20, 25, 28, 28, 23, 28, 32]
+strooit = 0.1
+bron = "Massieve houten deur: 'wooden_door', pyroomacoustics. Tegenhouden: een houten deur met twaalf ruitjes, gewoon dicht (NBS Building Science Series 77, proef W-94-71)"
+betrouwbaarheid = "B"
+
+[stof.hout]
+materialen = ["houtwerk", "houtwerk_licht", "kamerhout", "kozijn", "kozijn_licht", "raamhout", "luifelhout", "luifelrand", "lijst", "kap", "loketluik", "zolderhout", "eiken_bureau", "zuil", "kapper_rood", "tramhuis_hout", "windveer", "venster_wit", "dwarsligger"]
+neemt_op = [0.18, 0.12, 0.10, 0.09, 0.08, 0.07, 0.07]
+houdt_tegen_db = [20, 22, 24, 26, 24, 26, 28]
+strooit = 0.15
+bron = "Hout van 16 mm op regels: 'wood_16mm', pyroomacoustics. Tegenhouden: geschat naar de houten deur hierboven, zonder kieren rondom"
+betrouwbaarheid = "C"
+
+[stof.houten_vloer]
+materialen = ["kamervloer", "planken", "vloerhout"]
+neemt_op = [0.09, 0.06, 0.05, 0.05, 0.05, 0.04, 0.04]
+strooit = 0.05
+bron = "Houten vloer op balken: 'audience_floor', pyroomacoustics"
+betrouwbaarheid = "B"
+
+[stof.golfplaat]
+materialen = ["kapdak"]
+neemt_op = [0.13, 0.09, 0.08, 0.09, 0.11, 0.11, 0.11]
+houdt_tegen_db = [12, 13, 19, 24, 30, 32, 32]
+strooit = 0.3
+bron = "Geprofileerde staalplaat: 'Steel decking', tabel van akustik.ua. Tegenhouden: metalen dak van 0,6 mm zonder isolatie, ASTM E 90 (NAIMA, Insulation Facts 58, https://insulationinstitute.org/wp-content/uploads/2016/02/MB315.pdf). Dat het dak van golfplaat is staat in boom/C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/C1.1.5_beschot_en_dakbedekking.md"
+betrouwbaarheid = "B"
+
+[stof.metaal]
+materialen = ["zink", "lood", "lood_donker", "gootlei", "dakleer", "mbs_dak", "mbs_stijl", "putijzer", "tramhuis_dak"]
+neemt_op = [0.10, 0.07, 0.05, 0.04, 0.03, 0.03, 0.03]
+strooit = 0.2
+bron = "Geschat: zink en lood op hout, tussen hout en glas in. Ligt alleen buiten, op daken en in goten"
+betrouwbaarheid = "C"
+
+[stof.dak]
+materialen = ["lei", "lei_*", "luifeldak", "dakpan", "tramhuis_dakpan"]
+neemt_op = [0.02, 0.03, 0.03, 0.03, 0.04, 0.07, 0.07]
+strooit = 0.3
+bron = "Leien en pannen: gerekend als ruw beton, 'Rough concrete', tabel van akustik.ua"
+betrouwbaarheid = "C"
+
+[stof.straat]
+materialen = ["kassei", "trottoir", "trottoirband", "bandvoet", "perron", "perron_goot_*", "perron_helling", "perron_kei*", "perron_keper", "perron_rollaag", "perronvoeg", "putnaad", "overpad"]
+neemt_op = [0.02, 0.03, 0.03, 0.03, 0.04, 0.07, 0.07]
+strooit = 0.2
+bron = "Keien, klinkers en tegels: gerekend als ruw beton, 'Rough concrete', tabel van akustik.ua"
+betrouwbaarheid = "C"
+
+[stof.grind]
+materialen = ["ballast", "ballast_spoor", "grind"]
+neemt_op = [0.25, 0.60, 0.65, 0.70, 0.75, 0.80, 0.80]
+strooit = 0.6
+bron = "Los, vochtig grind van 10 cm: Egan, Architectural Acoustics (1988), blz. 52-53. De eerste vier waarden volgens https://groups.google.com/g/alt.sci.physics.acoustics/c/5Lo0xsekZtg, de hoogste drie doorgetrokken"
+betrouwbaarheid = "C"
+
+[stof.gras]
+materialen = ["gras", "noord_gras", "noord_grond", "perkaarde", "terrein"]
+neemt_op = [0.15, 0.23, 0.33, 0.47, 0.62, 0.76, 0.86]
+strooit = 0.4
+bron = "Gazon: berekend uit de stromingsweerstand van gras, 300 cgs rayl (FHWA, https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm), met het model van Delany en Bazley voor geluid van alle kanten"
+betrouwbaarheid = "C"
+
+[stof.water]
+materialen = ["vijverwater"]
+neemt_op = [0.01, 0.01, 0.01, 0.01, 0.02, 0.02, 0.02]
+strooit = 0.05
+bron = "Wateroppervlak: 'Water surface, ie swimming pool', tabel van akustik.ua"
+betrouwbaarheid = "B"
+
+[stof.gordijn]
+materialen = ["vitrage", "doek", "doek_streep"]
+neemt_op = [0.05, 0.06, 0.39, 0.63, 0.70, 0.73, 0.73]
+houdt_tegen_db = [0.1, 0.1, 1.1, 2.2, 2.6, 2.8, 2.8]
+hangt_los = true               # gemeten met een muur erachter; de stof zelf kaatst bijna niets terug, dus het geluid gaat erdoorheen, of blijft erin hangen
+strooit = 0.4
+bron = "Licht gordijn van 0,2 kg per m2: 'curtains_0.2', pyroomacoustics. Vitrage is dunner en neemt vermoedelijk minder op. Tegenhouden volgt uit de opname: het geluid gaat er twee keer doorheen"
+betrouwbaarheid = "C"
+
+# Geluid gaat om alles heen wat veel kleiner is dan de golf: bij 500 Hz is die 68 cm lang. IJzeren spanten, hekken, lampen, draden en takken
+# doen daarom niet mee. Betrouwbaarheid C: bij hoge tonen strooien ze in het echt wel iets.
+[weglaten]
+materialen = ["gietijzer", "ijzer", "staal", "draad", "rail", "rail_roest", "beslag", "messing", "brons", "lamp", "lamp_*", "mast", "steunpaal", "paal_wit", "halte_paal", "waterkraan", "uurkoper", "stam", "loof", "heester", "naaldgroen", "noord_loof", "noord_naald"]
