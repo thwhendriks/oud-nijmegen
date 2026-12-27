@@ -52,7 +52,7 @@ class Werker {
   zeg(data, ms) { setTimeout(() => { if (!this.weg) this.onmessage({ data }); }, ms); }
   postMessage({ klank, bronnen = [], weg = [], oor, sprong }) {
     if (klank && stuk.werker === 'hangt') return;
-    if (klank) this.zeg(stuk.bestand ? { fout: 'niet te lezen' } : { klaar: true, geluiden: GALM.kop.geluiden, bomen: GALM.kop.bomen, stoffen: RUIMTE.kop.stoffen.map((s) => s.naam) }, 60);
+    if (klank) this.zeg(stuk.bestand ? { fout: 'niet te lezen' } : { klaar: true, geluiden: GALM.kop.geluiden, stoffen: RUIMTE.kop.stoffen.map((s) => s.naam) }, 60);
     for (const [nr, p, stroom] of bronnen) this.bronnen.set(nr, { nr, p, stroom, bij: stroom ? null : GALM.bij(p) }); for (const nr of weg) this.bronnen.delete(nr);
     if (oor) this.zeg({ ruimte: structuredClone(rondom(GALM, oor, [...this.bronnen.values()])), sprong, ms: 3 }, 12);
   }

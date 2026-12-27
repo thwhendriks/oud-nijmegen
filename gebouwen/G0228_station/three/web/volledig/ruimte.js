@@ -493,7 +493,7 @@ export function rondom(G, oor, bronnen) {
 
 // ---------------------------------------------------------------- in de browser: een eigen draad
 // Erin: { klank, galm } (de ingepakte bestanden), daarna { oor, bronnen: [[nr, plek, stroom], ...], weg: [nr, ...], dozen, sprong }. Alleen wat veranderd is
-// hoeft mee. Eruit: { klaar, geluiden, bomen, stoffen } of { fout }, daarna telkens { ruimte, sprong, ms }.
+// hoeft mee. Eruit: { klaar, geluiden, stoffen } of { fout }, daarna telkens { ruimte, sprong, ms }.
 if (typeof WorkerGlobalScope === 'function' && self instanceof WorkerGlobalScope) {
   const pakUit = async (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(), bronnen = new Map();
   let R, G, vraag = null, bezig = false;
@@ -508,7 +508,7 @@ if (typeof WorkerGlobalScope === 'function' && self instanceof WorkerGlobalScope
     if (data.klank) {
       try { R = maakRuimte(await pakUit(data.klank)); G = maakGalm(await pakUit(data.galm), R); } catch (e) { postMessage({ fout: `het klankmodel is niet te lezen: ${e.message}` }); return; }
       for (const q of bronnen.values()) q.bij = q.stroom ? null : G.bij(q.p);
-      postMessage({ klaar: true, geluiden: G.kop.geluiden, bomen: G.kop.bomen, stoffen: R.kop.stoffen.map((s) => s.naam) });
+      postMessage({ klaar: true, geluiden: G.kop.geluiden, stoffen: R.kop.stoffen.map((s) => s.naam) });
     }
     if (data.dozen && R) R.zetDozen(data.dozen);
     for (const [nr, p, stroom] of data.bronnen || []) bronnen.set(nr, { nr, p, stroom, bij: G && !stroom ? G.bij(p) : null });

@@ -2966,3 +2966,21 @@ Uit het doorlopen van three.js r188, die ook op meshoptimizer 1.3 overging. Wij 
 hal en op het perron. Het verschil met het oude beeld is niet groter dan tussen twee opnamen van het oude. Dat geldt ook voor de nieuwe bestanden met de uitpakker die online staat. Niet nagekeken: Safari en een telefoon.
 
 Het grote model is hiervoor niet opnieuw gebouwd of geplaatst. De winst komt mee met de eerstvolgende levering die het model opnieuw inpakt.
+
+## 27 december 2026: de wind is uit het geluid (#266, Claude Opus 5.6)
+
+De eigenaar luisterde naar de nieuwe wind uit #286. Het klonk niet als wind, maar als kleding of stof die achter je ritselt. Zijn besluit: de wind er voor nu uit, en het simpel houden.
+
+- **Weg:** het rommelen en huilen van de wind, het ruisen van de bladeren, de vlagen, en het volume dat met de wind meeging. Ook de metingen, de toets en de groepen bomen in `galm.bin` die daarbij hoorden.
+- **Gebleven:** de stad in de verte, de vogels, de klokken, je stappen, de galm en de regen.
+- **`geluid.wind()` bestaat nog, maar doet niets.** Zo hoeven de pagina en het levende weer (#264) niet te veranderen.
+- **Er is geen nieuw model nodig.** De bladeren in een oudere `galm.bin` slaat de kijker over. Dat is getoetst met de bestanden die nu online staan.
+
+Op het plein klinkt nu aanhoudend 39 dB(A) in plaats van 49. Het volume gaat daar dus bijna 6 dB omhoog. Vogels en stappen blijven ongeveer even luid, omdat die dan sterker getemperd worden; de stad in de verte hoor je wat duidelijker.
+
+**Wat dit leert.** De geluidsherkenner van macOS gaf deze wind op elke plek een hogere score dan de oude. Het oor hoorde stof. Een hogere score zegt dus niet dat iets echt klinkt. Moet de wind terug, begin dan met een kort fragment voor de
+eigenaar. De code staat in `28be0f3f`.
+
+Alle geluidstoetsen slagen. `toets_klank.mjs` weigert nu een toets die niet bestaat; eerst meldde hij dan dat alles goed was.
+
+**Niet nagekeken:** in een browser en op een telefoon.
