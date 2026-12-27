@@ -1,14 +1,14 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film, schrijf } from './film/speler.js?v=my6ciy0m';
-import { Geluid } from './geluid.js?v=my6ciy0m';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my6ciy0m';
-import { geluidTijdens, Meting } from './meten.js?v=my6ciy0m';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my6ciy0m';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my6ciy0m';
-import { Planten, leesPlanten } from './planten.js?v=my6ciy0m';
-import { Texturen } from './texturen.js?v=my6ciy0m';
-import { Vooruit } from './vooruit.js?v=my6ciy0m';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my6ciy0m';
+import { film, schrijf } from './film/speler.js?v=my6diya7';
+import { Geluid } from './geluid.js?v=my6diya7';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my6diya7';
+import { geluidTijdens, Meting } from './meten.js?v=my6diya7';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my6diya7';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my6diya7';
+import { Planten, leesPlanten } from './planten.js?v=my6diya7';
+import { Texturen } from './texturen.js?v=my6diya7';
+import { Vooruit } from './vooruit.js?v=my6diya7';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my6diya7';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
@@ -167,6 +167,8 @@ async function ophalen(url, { rustig, naar, weg, vers, merk }) {
 // ---------------------------------------------------------------- toestand
 if (zoek.has('kaal')) toneel.classList.add('kaal');          // alleen het beeld, om te vergelijken
 let inhoud, motor, model, stroom, texturen, loper, vloer, vooraf, punten = [], begin, klaar = false;
+/** Komt goed zodra het model staat, en gaat mis als de start mislukt. */
+const gestart = (() => { let goed, mis; const p = new Promise((ok, nee) => { goed = ok; mis = nee; }); p.catch(() => {}); return Object.assign(p, { goed, mis }); })();
 const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, gewicht: 0, rust: false };
 const meet = { t: [], fps: 0, gpu: 0, gpuRij: [], laatst: 0 };
 const minder = matchMedia('(prefers-reduced-motion: reduce)');        // vraagt iemand op zijn apparaat om minder beweging
@@ -318,10 +320,10 @@ function regel(nu) {
 }
 
 // ---------------------------------------------------------------- het levende weer: zon, lucht en wolken van nu (weerlaag.js)
-let levendBezig = null, weerpaneel = null;
+let levendBezig = null, weerpaneel = null, weerStand = 'uit';        // weerStand: voor onder Meer, met de reden als het niet lukte
 /** De knop Weer met zijn paneel (weerpaneel.js), in plaats van de schuif Bewolkt. */
 async function maakWeerpaneel() {
-  const { maakPaneel } = await import('./weerpaneel.js?v=my6ciy0m');
+  const { maakPaneel } = await import('./weerpaneel.js?v=my6diya7');
   weerpaneel = maakPaneel({ knop: $('weerknop'), paneel: $('weerpaneel'), onder: document.querySelector('.onder'), weer: () => weer, zetAan: () => zetLevend(true) });
   $('weer').closest('label').hidden = true; $('weerknop').hidden = $('weerpaneel').hidden = $('weerbron').hidden = false;
 }
@@ -332,18 +334,19 @@ function zetLevend(aan) {
   return (levendBezig = (levendBezig || Promise.resolve()).then(async () => {
     $('levend').checked = aan;
     if (aan === !!weer) return;
-    if (!aan) { weer.weg(); weer = null; S.stil = 0; geluid.wind(3 + 3 * S.weer); geluid.regen(0, 0, 0); weerpaneel?.lees(); return; }
-    $('levend').disabled = true;
+    if (!aan) { weer.weg(); weer = null; weerStand = 'uit'; S.stil = 0; geluid.wind(3 + 3 * S.weer); geluid.regen(0, 0, 0); weerpaneel?.lees(); return; }
+    $('levend').disabled = true; weerStand = 'laden';
     let w = null;
     try {
-      const { Weerlaag } = await import('./weerlaag.js?v=my6ciy0m');
+      await gestart;          // de weerknop is er eerder dan de lucht van het model, en daar rekent het weer mee
+      const { Weerlaag } = await import('./weerlaag.js?v=my6diya7');
       w = await Weerlaag.maak({ motor, model, inhoud, telefoon, onrustig, minder, haal: async (n) => pakUit(await haal(`data/${n}`, n.startsWith('weer_') ? { merk: inhoud.weer.merk } : {})) });
       w.zet({ tijd: zoek.get('tijd') || undefined, soort: zoek.get('soort') || undefined, tempo: Number(zoek.get('tempo')) || 0 });
       if (!zoek.has('soort') && S.weer) w.zet({ dek: S.weer });
       await w.weerlicht.klaarVoor(w.zon);
       for (let i = 0; w.meteen && i < 300; i++) { w.stap(1 / 60); await new Promise((ok) => setTimeout(ok, 16)); }          // pas wisselen als het licht klopt
-      w.begin(); weer = w; S.direct = 6; S.stil = 0;
-    } catch (e) { console.error('weer:', e); $('levend').checked = false; }
+      w.begin(); weer = w; S.direct = 6; S.stil = 0; weerStand = 'aan';
+    } catch (e) { console.error('weer:', e); $('levend').checked = false; weerStand = `lukte niet: ${e?.message || e}`; }
     $('levend').disabled = false;
     weerpaneel?.lees();
   }));
@@ -479,6 +482,7 @@ function toonMeting() {
   zet('m-geheugen', `${mb(s.vorm + s.textuur + s.rest)} (vorm ${mb(s.vorm)}, texturen ${mb(s.textuur)}, rest ${mb(s.rest)})`);
   const { nagalm } = geluid.meting;
   zet('m-geluid', !geluid.kan ? 'kan niet in deze browser' : !geluid.wil ? 'uit' : !geluid.gaat ? 'tik ergens om het te horen' : geluid.klinkt && nagalm ? `nagalm hier ${getal(nagalm[1], 1)} s` : 'wordt opgehaald');
+  zet('m-weer', weerStand);
   zet('m-mb', `${mb(s.opgehaald)}${!vooraf ? '' : vooraf.klaar ? ', alles is binnen' : `, ${vooraf.bij} van de ${punten.length} standpunten helemaal`}`);
 }
 
@@ -516,7 +520,7 @@ function bediening() {
   blur.addEventListener('input', () => { S.blur = +blur.value; toonBlur(); onthoud.zet('volledig-blur', String(S.blur)); });
   $('scherpte').addEventListener('change', (e) => { S.vast = +e.target.value; onrustig(10); S.stil = 0; });
   $('fijnheid').addEventListener('change', (e) => { S.drempel = +e.target.value || KEUZE.drempel; KEUZE.stilDrempel = +e.target.value ? S.drempel : telefoon ? 0.8 : 0.6; motor.lijstNieuw = true; onrustig(10); });
-  $('levend').closest('label').hidden = !weerProef();
+  $('levend').closest('label').hidden = $('m-weer').hidden = $('m-weer').previousElementSibling.hidden = !weerProef();
   if (weerProef()) maakWeerpaneel().catch((e) => console.error('weerpaneel:', e));
   $('levend').addEventListener('change', (e) => zetLevend(e.target.checked));
   maakMeting();
@@ -635,7 +639,7 @@ async function start() {
   begin = punten.find((q) => q.naam === zoek.get('plek')) || punten[0];
   loper.zet(begin); kiesPunt(begin);
   await Promise.all([bouw.then(zichtbaar).then(koppel), stroom.wortels((f) => balk.stap('vorm', 0.22, f)), texturen.begin((f) => balk.stap('texturen', 0.33, f))]);
-  klaar = true;
+  klaar = true; gestart.goed();
   stip('grove vorm en texturen');
   requestAnimationFrame(lus); requestAnimationFrame(plaatsDoel);
   toneel.classList.add('klaar');
@@ -693,7 +697,7 @@ async function laadVooruit() {
 }
 function fout(e) {
   console.error(e);
-  klaar = false;
+  klaar = false; gestart.mis(e);
   if ((e.webgpu || e.gewoon) && naarGewoon()) return;
   geluid.stop();
   toneel.classList.remove('klaar'); toneel.classList.add('mis', ...(e.webgpu ? ['geen'] : []));

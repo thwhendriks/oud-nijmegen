@@ -1,6 +1,6 @@
 // Zon, maan en weer als getallen: waar de zon staat en hoe de lucht eraan toe is. Zuivere functies, zonder videokaart en zonder pagina,
 // dus los te toetsen (gereedschap/weerproef/toets.mjs) en later per plek in de stad op te vragen.
-import { getMoonIllumination, getMoonPosition, getPosition } from './lib/suncalc.js?v=my6ciy0m';
+import { getMoonIllumination, getMoonPosition, getPosition } from './lib/suncalc.js?v=my6diya7';
 
 /** Het station, en de richting van de lengteas (graden vanaf het noorden, met de klok mee; [ligging].lengteas_graden in gebouw.toml).
  *  In de kijker loopt x langs die as en wijst z naar het plein, 90 graden verder. */
