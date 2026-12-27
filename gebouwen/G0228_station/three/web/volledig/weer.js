@@ -28,26 +28,24 @@ export function hemellichamen(tijd, plek = PLEK) {
 
 // Elke soort weer is een rij getallen, zodat elke overgang vanzelf een geldig weer is.
 //   dek: deel van de lucht met wolken; dikte: hoe dicht en hoog ze zijn; sluier: hoge ijswolken; stof: stof en vocht in de lucht (1 = gewone
-//   schone lucht); mist: hoe snel de verte verdwijnt (per km); regen: mm per uur; nat: hoe nat de straat is; wind: m/s
+//   schone lucht); mist: hoe snel de verte verdwijnt (per km); regen: mm per uur; wind: m/s. Hoe nat de straat is volgt daaruit (water, hieronder)
 export const SOORTEN = {
-  helder: { dek: 0.0, dikte: 0.3, sluier: 0.25, stof: 1.0, mist: 0.02, regen: 0, nat: 0, wind: 3 },
-  licht: { dek: 0.42, dikte: 0.5, sluier: 0.35, stof: 1.0, mist: 0.03, regen: 0, nat: 0, wind: 5 },
-  zwaar: { dek: 1.0, dikte: 0.75, sluier: 0, stof: 1.2, mist: 0.08, regen: 0, nat: 0, wind: 6 },
-  mist: { dek: 0.75, dikte: 0.35, sluier: 0, stof: 2.5, mist: 6, regen: 0, nat: 0.35, wind: 1 },
-  regen: { dek: 1.0, dikte: 1.0, sluier: 0, stof: 1.4, mist: 0.35, regen: 4, nat: 1, wind: 8 },
-  opklaring: { dek: 0.55, dikte: 0.95, sluier: 0.15, stof: 0.8, mist: 0.03, regen: 0, nat: 0.8, wind: 7 },
+  helder: { dek: 0.0, dikte: 0.3, sluier: 0.25, stof: 1.0, mist: 0.02, regen: 0, wind: 3 },
+  licht: { dek: 0.42, dikte: 0.5, sluier: 0.35, stof: 1.0, mist: 0.03, regen: 0, wind: 5 },
+  zwaar: { dek: 1.0, dikte: 0.75, sluier: 0, stof: 1.2, mist: 0.08, regen: 0, wind: 6 },
+  mist: { dek: 0.75, dikte: 0.35, sluier: 0, stof: 2.5, mist: 6, regen: 0, wind: 1 },
+  regen: { dek: 1.0, dikte: 1.0, sluier: 0, stof: 1.4, mist: 0.35, regen: 4, wind: 8 },
+  opklaring: { dek: 0.55, dikte: 0.95, sluier: 0.15, stof: 0.8, mist: 0.03, regen: 0, wind: 7 },
 };
-export const GRENS = { dek: [0, 1], dikte: [0.1, 1], sluier: [0, 1], stof: [0.3, 6], mist: [0.005, 20], regen: [0, 20], nat: [0, 1], wind: [0, 25] };
+export const GRENS = { dek: [0, 1], dikte: [0.1, 1], sluier: [0, 1], stof: [0.3, 6], mist: [0.005, 20], regen: [0, 20], wind: [0, 25] };
 
 /** Halverwege twee soorten weer. Mist en stof gaan als verhouding: van 0,02 naar 6 is halverwege 0,35 en geen 3. */
 export function meng2(a, b, t) {
   return Object.fromEntries(Object.entries(GRENS).map(([k, [laag, hoog]]) => [k, klem(k === 'mist' || k === 'stof' ? Math.exp(meng(Math.log(a[k]), Math.log(b[k]), t)) : meng(a[k], b[k], t), laag, hoog)]));
 }
-/** Laat het weer naar een doel lopen. tel: na hoeveel seconden 63% van het verschil weg is. De straat droogt trager dan hij nat wordt. */
+/** Laat het weer naar een doel lopen. tel: na hoeveel seconden 63% van het verschil weg is. */
 export function stap(nu, doel, dt, tel = 8) {
-  const t = 1 - Math.exp(-dt / tel), uit = meng2(nu, doel, t);
-  uit.nat = meng(nu.nat, doel.nat, 1 - Math.exp(-dt / (doel.nat < nu.nat ? tel * 4 : tel)));
-  return uit;
+  return meng2(nu, doel, 1 - Math.exp(-dt / tel));
 }
 
 // ---------------------------------------------------------------- water op straat

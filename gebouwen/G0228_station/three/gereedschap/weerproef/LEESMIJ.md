@@ -16,6 +16,7 @@ Nodig na een verbouwing die het licht verandert. Past het oude licht niet meer b
 4. `licht_raster.py pak <monsters> <map met vorm.*> <map van delen>`: ongeveer 2,3 MB aan `weer*`-bestanden. `delen_site.mjs` neemt ze mee.
 5. `licht_raster.py past <map met vorm.*> <map van delen>`: toetst of het raster bij het model past en zet dat model in `weer.json`. Zonder deze stap stopt `delen_site.mjs`. Doe hem ook na elke nieuwe bouw
    van het model, als je het oude raster houdt. Een site zonder levend weer: laat `weer.json` weg uit de map van delen.
+   `pak` maakt ook `weer_dak.bin` (hoe hoog ligt het dak, per halve meter: daaronder valt geen regen) en zet de lampbollen in `weer.json`, voor hun glans in een natte straat.
 6. `licht_raster.py toets <monsters> <map met vorm.*> t1 t2 ...` en `node toets_licht.mjs <delen>/weer.json <lib>`.
 
 ## Ronde 1

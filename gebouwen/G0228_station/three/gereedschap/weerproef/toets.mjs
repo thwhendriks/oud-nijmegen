@@ -1,10 +1,11 @@
-// Toetst weer.js zonder videokaart:  node toets.mjs <map met lib/ erin>
+// Toetst weer.js zonder videokaart:  node toets.mjs <map met lib/ erin> [<map met weer.json en weer_dak.bin>]
 // De zon wordt vergeleken met een eigen berekening volgens Meeus (Astronomical Algorithms, hoofdstuk 25: "lage nauwkeurigheid", 0,01 graad),
 // dus met een andere bron dan suncalc.
-import { cpSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 
 const HIER = dirname(fileURLToPath(import.meta.url)), T = mkdtempSync(join(tmpdir(), 'weer-'));
 writeFileSync(join(T, 'package.json'), '{"type":"module"}');
@@ -49,4 +50,12 @@ goed('trage beelden geven hetzelfde water', Math.abs(tot(grof) - tot(nat)) < 0.0
 let sprong = 0, vorig = null, ok = true, weer = { ...S.helder }, w = { laag: 0, plas: 0 };
 for (const n of ['regen', 'opklaring', 'mist', 'regen', 'helder']) for (let i = 0; i < 3600; i++) { weer = W.stap(weer, S[n], 1 / 60); w = W.water(w, weer, 0.4, 1 / 60); const x = W.natheid(w, weer); ok &&= Object.values(x).every((v) => v >= 0 && v <= 1); if (vorig) sprong = Math.max(sprong, Math.abs(x.stenen - vorig.stenen), Math.abs(x.plassen - vorig.plassen)); vorig = x; }
 goed('natheid tussen 0 en 1, zonder sprong', ok && sprong < 0.01, `grootste stap ${(sprong * 100).toFixed(2)}% per beeld`);
+if (process.argv[3]) {
+  // de dakkaart: waar valt regen?
+  const { dak, lampen } = JSON.parse(readFileSync(join(process.argv[3], 'weer.json'))), kaart = inflateRawSync(readFileSync(join(process.argv[3], 'weer_dak.bin')));
+  const hoogte = (x, z) => dak.hoek[1] + dak.stap * kaart[Math.floor((z - dak.hoek[2]) / dak.cel) * dak.maat[0] + Math.floor((x - dak.hoek[0]) / dak.cel)];
+  goed('dakkaart heeft de goede maat', kaart.length === dak.maat[0] * dak.maat[1]);
+  for (const [naam, x, z, laagst, hoogst] of [['plein', 0, 30, -1, 0.5], ['luifel', 0, 2.5, 4, 8], ['hal', 0, -8, 15, 30], ['hoge kap', 0, -22, 7, 13]]) goed(`dak boven ${naam}`, hoogte(x, z) >= laagst && hoogte(x, z) <= hoogst, `${hoogte(x, z).toFixed(1)} m`);
+  goed('lampbollen hangen op masthoogte', lampen.bollen.length > 0 && lampen.bollen.every(([, y, , r]) => y > 3 && y < 14 && r > 0.05 && r < 0.4), `${lampen.bollen.length} bollen`);
+}
 console.log(mis ? `${mis} fout` : 'alles goed'); process.exit(mis ? 1 : 0);

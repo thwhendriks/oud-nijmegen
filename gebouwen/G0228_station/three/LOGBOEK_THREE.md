@@ -2680,3 +2680,23 @@ ps -axo stat,etime,command | awk '$1 ~ /E/'
 - Hangt er iets, bouw en bak dan niet verder. Dat maakt het erger.
 
 Mijn proefprogramma dwingt de eerste twee nu af: het begint niet als er zwaar werk op de videokaart draait, en na een crash weigert het tot iemand heeft gekeken.
+
+## Levend weer, ronde 3: regen (issue 264) — 2026-12-27, Claude Opus 5.6
+
+Het weer kan nu regenen, en de straat reageert daarop. Zes soorten weer werken: helder, licht bewolkt, zwaar bewolkt, mist, regen en opklaring.
+
+- **Water op straat** (`water` en `natheid` in `weer.js`): regen vult eerst een laagje op de stenen en dan de kuilen. Zon en wind drogen dat weer op, de stenen eerder dan de plassen. Een keuze op het oog (C).
+- **Natte stenen** (`vast` in `shaders.js`): donkerder en gladder, op alles wat naar boven ligt en genoeg open lucht ziet. Hoeveel lucht een plek ziet stond al in de lichtkaart: de straat ziet meer dan 0,7, onder de luifel de helft, onder de perronkap hoogstens een derde. Zo blijft het daar droog.
+- **Plassen**: de plekken uit het gebakken model. Ze groeien en drogen op, met kringen van druppels tot 14 m.
+- **Vallende regen** (`regen.js`): vier gordijnen op 1,8 tot 22 m, vast in de ruimte, achter wat er staat en niet onder een dak. Daarvoor is er een dakkaart uit het model: `weer_dak.bin`, 13 kB.
+- **Lantaarns in natte keien**: de acht dichtstbijzijnde van de twintig bollen, alleen in het donker. Er wordt niet gekeken of er een gebouw tussen staat.
+
+Onderweg gevonden en hersteld, alles in het levende weer dat nog niet online staat:
+
+| Fout | Oorzaak | Oplossing |
+|---|---|---|
+| Lamplicht was groen in een bewolkte nacht (zat al in PR 279; die nacht was alleen bij helder weer bekeken) | het reliëf komt uit de verhouding van twee waarden die dan zo klein zijn dat het afronden per kleur meetelt | een ondergrens van 3e-5 |
+| Grijze waas onder de perronkap bij regen en mist | nevel kreeg ook onder een dak het volle daglicht | onder een dak nog 0,12 daarvan |
+| Oranje plassen onder een grijze lucht | muren in het spiegelbeeld hielden de avondzon van de bak | per richting het licht van nu tegen dat van toen |
+
+**Gemeten** op een Mac mini M1 in Chromium zonder scherm, 1280 x 720. De videokaart was een deel van de tijd bezet; alleen de laatste twee van vijf rondes waren rustig. Regen kostte daarin 0,1 tot 0,3 ms per beeld. Voorlopig dus; op een telefoon is niets gemeten. Zonder levend weer is het beeld gelijk: 0,04 tot 0,07 van 255 verschil, tegen 0,33 tot 0,58 tussen twee opnames van dezelfde versie.

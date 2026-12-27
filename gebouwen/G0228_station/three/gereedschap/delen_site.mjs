@@ -55,7 +55,7 @@ export function weerBij(DELEN, data, lib, { gebouwd, zon }) {
   if (!gebouwd || !w.past_op?.includes(gebouwd)) throw new Error(`weer.json is niet getoetst op dit model (${gebouwd || 'onbekend'}), wel op: ${w.past_op?.join(', ') || 'geen enkel'}. ${hulp}`);
   const maten = (z) => [...z.richting, ...z.kleur, z.sterkte], a = w.zon && maten(w.zon), b = maten(zon);
   if (!a || a.some((x, i) => Math.abs(x - b[i]) > 1e-3 * (1 + Math.abs(b[i])))) throw new Error(`weer.json is gemaakt bij een andere zon dan die van dit model. ${hulp}`);
-  for (const n of ['weer_vast.bin', ...w.standen.map((s) => s.bestand)]) { const d = readFileSync(join(DELEN, n)); merk.update(d); writeFileSync(join(data, n), d); }
+  for (const n of ['weer_vast.bin', ...(w.dak ? ['weer_dak.bin'] : []), ...w.standen.map((s) => s.bestand)]) { const d = readFileSync(join(DELEN, n)); merk.update(d); writeFileSync(join(data, n), d); }
   return { ...w, merk: merk.digest('hex').slice(0, 10) };
 }
 

@@ -14,7 +14,7 @@ import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dek
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
 
-const GEEN_WEER = Float32Array.from({ length: 36 }, (_, i) => (i > 3 && i < 11 ? 1 : 0));      // vanaf weerZon in Beeld: alles zoals het gebakken is
+const GEEN_WEER = Float32Array.from({ length: 76 }, (_, i) => ((i > 3 && i < 11) || i === 37 ? 1 : 0));      // vanaf weerZon in Beeld: alles zoals het gebakken is
 
 export async function vraagApparaat() {
   const geen = (tekst) => Object.assign(new Error(tekst), { webgpu: true });
@@ -430,7 +430,8 @@ export class Motor {
     // 6. naar het scherm
     q.writeBuffer(this.eindBuf, 0, Float32Array.of(B, H, z.scherpte, this.nr % 64, ...z.plaatselijk, ...SD.subarray(0, 16), w, h, sluiter, (2 * H) / S.VAKKEN));
     const e = enc.beginRenderPass({ colorAttachments: [{ view: this.context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }], ...tijd(4) });
-    e.setPipeline(this.eindP); e.setBindGroup(0, this.eindG[this.tel]); e.draw(3); e.end();
+    e.setPipeline(this.eindP); e.setBindGroup(0, this.eindG[this.tel]); e.draw(3);
+    z.over?.(e, { diepte: this.diepte, breed: B, hoog: H, belichting: z.belichting }); e.end();
     if (T) { enc.resolveQuerySet(this.vragen, 0, 10, this.tijdBuf, 0); enc.copyBufferToBuffer(this.tijdBuf, 0, T.b, 0, 96); T.vrij = false; }
     q.submit([enc.finish()]);
     if (T) this.leesTijd(T, kS >= 0, !lijstKlaar);
