@@ -66,7 +66,8 @@ export class Weerlaag {
     // gebouwen in een spiegelbeeld: hoeveel licht er nu op een liggend vlak valt, tegen toen
     const vlak = deel.map((_, k) => (this.hemel[k] + zonKleur[k] * sin) / (h[k] + this.straal[k] * this.zon0[1])), lampHal = this.delen.binnen ?? 0.5;
     const nieuw = [...deel, ...vlak], oud = this.spiegel;
-    if (spiegels.klaar && !this.meteen && (!oud || this.spiegelNu || inp(oud.zon, zon) < graden(0.4) || nieuw.some((v, k) => Math.abs(Math.log2((v + 1e-4) / (oud.licht[k] + 1e-4))) > 0.08) || Math.abs(oud.dek - weer.dek) > 0.05 || (this.leeft && weer.dek > 0.02 && c0 - oud.op > 3000))) {        // en om de drie tellen, want de wolken drijven ook in een plas this.spiegel = { zon, licht: nieuw, dek: weer.dek, op: c0 }; spiegels.begin(vlak, { hemel: this.hemel, straal: zonKleur, zon, hemel0: h, straal0: this.straal, zon0: this.zon0 }); }
+    // opnieuw als er iets verandert, en om de drie tellen, want de wolken drijven ook in een plas
+    if (spiegels.klaar && !this.meteen && (!oud || this.spiegelNu || inp(oud.zon, zon) < graden(0.4) || nieuw.some((v, k) => Math.abs(Math.log2((v + 1e-4) / (oud.licht[k] + 1e-4))) > 0.08) || Math.abs(oud.dek - weer.dek) > 0.05 || (this.leeft && weer.dek > 0.02 && c0 - oud.op > 3000))) { this.spiegel = { zon, licht: nieuw, dek: weer.dek, op: c0 }; spiegels.begin(vlak, { hemel: this.hemel, straal: zonKleur, zon, hemel0: h, straal0: this.straal, zon0: this.zon0 }); }
     weerlicht.reken(zon, this.meteen ? Infinity : 3);
 
     const enc = device.createCommandEncoder();

@@ -53,6 +53,7 @@ struct Stand { a: vec4f, b: vec4f, c: vec4f, eigen: vec4f };
 fn standVan(i: u32) -> Stand { return Stand(planten[i * 4u], planten[i * 4u + 1u], planten[i * 4u + 2u], planten[i * 4u + 3u]); }
 fn zetNeer(s: Stand, p: vec3f) -> vec3f { let q = vec4f(omhoog(p), 1.0); return vec3f(dot(s.a, q), dot(s.b, q), dot(s.c, q)); }
 fn draaiMee(s: Stand, n: vec3f) -> vec3f { let q = omhoog(n); return normalize(vec3f(dot(s.a.xyz, q), dot(s.b.xyz, q), dot(s.c.xyz, q))); }
+`;
 const WAAI = /* wgsl */`
 // De wind buigt een plant: de voet staat stil, en hoe hoger, hoe verder hij meegaat. Een vlaag trekt met de wind over het plein, van boom naar boom, net zo
 // snel als in het geluid (Wind in klank.js). Het geluid rekent met dezelfde som en dezelfde klok: wijzig je hier iets, dan daar ook. Bladeren en takken buigen met dezelfde som, dus een blad blijft aan zijn tak.
@@ -325,11 +326,12 @@ export class Planten {
     const { motor, d, plek } = this, { device } = motor, L = GPUShaderStage, G = GPUBufferUsage, kw = motor.keuze.schaduw;
     const buf = (binding, type, visibility = L.VERTEX) => ({ binding, visibility, buffer: { type } }), lees = (...n) => n.map((b) => buf(b, 'read-only-storage')), beeldje = (binding, visibility = L.FRAGMENT) => ({ binding, visibility, texture: {} });
     const laag = (...entries) => device.createBindGroupLayout({ entries: entries.flat() }), groep = (layout, e) => device.createBindGroup({ layout, entries: Object.entries(e).map(([b, r]) => ({ binding: +b, resource: r instanceof GPUBuffer ? { buffer: r } : r })) });
-    const l0 = laag(buf(0, 'uniform', L.VERTEX | L.FRAGMENT), { binding: 5, visibility: L.FRAGMENT, texture: { sampleType: 'depth', viewDimension: '2d-array' } }, { binding: 6, visibility: L.FRAGMENT, sampler: { type: 'comparison' } }, { binding: 8, visibility: L.FRAGMENT, sampler: {} });
+    const l0 = laag(buf(0, 'uniform', L.VERTEX | L.FRAGMENT), { binding: 5, visibility: L.FRAGMENT, texture: { sampleType: 'depth', viewDimension: '2d-array' } }, { binding: 6, visibility: L.FRAGMENT, sampler: { type: 'comparison' } }, { binding: 8, visibility: L.FRAGMENT, sampler: {} }, beeldje(15), beeldje(16));
     const l0s = laag(buf(0, 'uniform'), buf(5, 'uniform')), l0c = laag(buf(0, 'read-only-storage', L.COMPUTE), buf(1, 'storage', L.COMPUTE), buf(2, 'uniform', L.COMPUTE));
     this.l = { blad: laag(lees(0, 1, 2, 3, 4)), bladT: laag(lees(0, 1, 2, 3, 4), beeldje(5)), hout: laag(lees(0, 3, 4), buf(1, 'uniform')), houtT: laag(lees(0, 3, 4), buf(1, 'uniform'), beeldje(5)), gras: laag(lees(0, 1, 2, 3, 4), beeldje(5, L.VERTEX), beeldje(6, L.VERTEX), { binding: 7, visibility: L.VERTEX, sampler: {} }, buf(8, 'uniform')) };
     this.groep = groep;
-    this.g0 = groep(l0, { 0: motor.beeldBuf, 5: motor.schaduwTex.createView({ dimension: '2d-array' }), 6: motor.vergelijk, 8: motor.herhaal });
+    // de koepels met wolken wisselen van plaats, zie motor.teken: dan een nieuwe groep
+    this.maakG0 = () => groep(l0, { 0: motor.beeldBuf, 5: motor.schaduwTex.createView({ dimension: '2d-array' }), 6: motor.vergelijk, 8: motor.herhaal, 15: motor.wolk(0), 16: motor.wolk(1) });
     this.g0s = motor.kaskadeU.map((u) => groep(l0s, { 0: motor.beeldBuf, 5: u }));
     this.gc = this.L.map((o) => groep(l0c, { 0: o.stukken, 1: o.lijst, 2: o.deel }));
     const klasse = `const KLASSE = ${Math.max(0, ['A', 'B', 'C', 'omgeving'].indexOf(d.betrouwbaarheid)).toFixed(1)};\n`;
@@ -494,7 +496,7 @@ export class Planten {
   teken(p) {
     const { delen } = this.L[0];
     let n = 0;
-    p.setBindGroup(0, this.g0);
+    p.setBindGroup(0, this.g0 ||= this.maakG0());
     n += this.tekenHout(p, 0, this.gHoutT);
     for (const [naam, h] of [['vier', 12], ['acht', 24], ['naald', 12]]) { const [b, a] = delen[naam]; if (a) { p.setPipeline(this.p[naam]); p.setBindGroup(1, this.gBladT); p.draw(a * h, 1, 0, b); n++; } }
     if (delen.ver[1]) { p.setPipeline(this.p.ver); p.setBindGroup(1, this.gBlad[0]); n += this.tekenVer(p, delen.ver); }
