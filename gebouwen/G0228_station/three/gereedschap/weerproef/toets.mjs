@@ -10,7 +10,7 @@ import { inflateRawSync } from 'node:zlib';
 
 const HIER = dirname(fileURLToPath(import.meta.url)), T = mkdtempSync(join(tmpdir(), 'weer-'));
 writeFileSync(join(T, 'package.json'), '{"type":"module"}');
-cpSync(join(HIER, '../../web/volledig/weer.js'), join(T, 'weer.js')); cpSync(join(process.argv[2], 'suncalc.js'), join(T, 'lib/suncalc.js'));
+cpSync(join(HIER, '../../web/volledig/weer.js'), join(T, 'weer.js')); for (const f of ['suncalc.js', 'webgpu-sky-atmosphere.module.min.js']) cpSync(join(process.argv[2], f), join(T, 'lib', f));
 const W = await import(pathToFileURL(join(T, 'weer.js')));
 const RAD = Math.PI / 180, mod = (x, n) => ((x % n) + n) % n;
 let mis = 0;
@@ -65,6 +65,9 @@ for (const n of namen) {
   const { grond: g, hoog: h } = W.wind(S[n]), vg = Math.hypot(...g), vh = Math.hypot(...h), kruis = (g[0] * h[1] - g[1] * h[0]) / (vg * vh);
   goed(`wind bij ${n}`, Math.abs(vg - S[n].wind) < 1e-9 && Math.hypot(g[0] / vg - hoek[0], g[1] / vg - hoek[1]) < 1e-6 && vh > vg && kruis > 0, `straat ${vg.toFixed(1)} m/s, wolken ${vh.toFixed(1)} m/s, ${(Math.asin(kruis) / RAD).toFixed(0)} graden verder`);
 }
+// de kleur van de laagstaande zon, tegen een berekening met 48 golflengten (LOGBOEK_THREE.md, 27 december 2026): rood gedeeld door groen
+const { makeEarthAtmosphere } = await import(pathToFileURL(join(T, 'lib/webgpu-sky-atmosphere.module.min.js'))), aarde = W.dampkring(makeEarthAtmosphere(), 1);
+for (const [hoogte, moet] of [[40, 1.07], [18, 1.15], [6, 1.53], [3, 2.11]]) { const [r, g] = W.doorDampkring(aarde, hoogte); goed(`kleur van de zon op ${hoogte} graden`, Math.abs(r / g / moet - 1) < 0.08, `rood/groen ${(r / g).toFixed(2)}, spectrum ${moet}`); }
 if (process.argv[3]) {
   // de dakkaart: waar valt regen?
   const { dak, lampen } = JSON.parse(readFileSync(join(process.argv[3], 'weer.json'))), kaart = inflateRawSync(readFileSync(join(process.argv[3], 'weer_dak.bin')));

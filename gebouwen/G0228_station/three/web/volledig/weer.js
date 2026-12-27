@@ -83,10 +83,14 @@ export function natheid({ laag, plas }, weer) {
 }
 
 // ---------------------------------------------------------------- de dampkring, voor de kleur van de zon
+/** Hoeveel licht ozon tegenhoudt (rood, groen, blauw, per km). De bibliotheek rekent voor rood met 680 nm, en daar doet ozon weinig. Het rood van een scherm
+ *  ligt rond 610 nm, waar ozon het sterkst is. Met het oude getal bleef er na zonsondergang rood over in de blauwe lucht, en dat geeft paars. Rood en groen
+ *  passen zo bij een berekening met 48 golflengten (LOGBOEK_THREE.md, 27 december 2026). */
+export const OZON = [0.0025, 0.00185, 0.000085];
 /** De lucht zoals webgpu-sky-atmosphere hem wil hebben. Stof schaalt de verstrooiing aan deeltjes. */
 export function dampkring(basis, stof) {
   const s = (rij) => rij.map((x) => x * stof);
-  return { ...basis, mie: { ...basis.mie, scattering: s(basis.mie.scattering), extinction: s(basis.mie.extinction) } };
+  return { ...basis, absorption: { ...basis.absorption, extinction: OZON }, mie: { ...basis.mie, scattering: s(basis.mie.scattering), extinction: s(basis.mie.extinction) } };
 }
 /** Welk deel van het zonlicht door de dampkring komt (rood, groen, blauw), voor wie op `hoog` km staat. Ook net onder de horizon. */
 export function doorDampkring(lucht, hoogte, hoog = 0.05) {

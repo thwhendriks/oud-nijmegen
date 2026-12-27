@@ -3100,3 +3100,12 @@ Blender is hier ook een model, van dezelfde familie als het onze. De kleurmeting
   de rand van het model. Van de vier ergste plekken liggen er twee op het perron, waar op een paar meter afstand niets te zien is. De andere twee zijn een ruimte waar je niet kunt komen en de rand van het model.
 - **Weerkaatst licht live berekenen: nu niet.** Nagerekend met blokjes van 25 cm, zoals three.js dat nu kan. Op de muren van de hal zit het bij vier van de vijf zonnestanden verder van de volle berekening dan het raster dat
   we hebben. De glans van een lage zon op de bestrating ontbreekt erin, en dunne raamverdeling slibt dicht. Het wordt interessant als er iets in het gebouw beweegt, zoals deuren die open kunnen.
+
+## 27 december 2026: schemering zonder paars (#264, Claude Opus 5.6)
+
+Na zonsondergang was de lucht fel paars, en bij regen of mist roze. Dat waren twee fouten.
+
+- **Ozon.** De bibliotheek voor de dampkring rekent voor rood met 680 nm. Daar houdt ozon weinig licht tegen. Het rood van een scherm ligt rond 610 nm, en daar is ozon het sterkst. Zo bleef er rood over in een blauwe lucht. Alleen het ozongetal is aangepast (`OZON` in `weer.js`): rood van 0,00065 naar 0,0025 per km, groen van 0,00188 naar 0,00185.
+- **Hoe getoetst.** `gereedschap/weerproef/spectrum.py` rekent met 48 golflengten. Rood gedeeld door groen, met de zon op 5 graden onder de horizon, recht boven je: 0,73 volgens het spectrum, 1,76 met het oude getal en 0,77 met het nieuwe. Dat is met alleen enkelvoudige verstrooiing. In de kijker zelf, met alles erbij, ging het van 1,23 naar 0,60. De lage zon was ook te rood; op 3 graden ging hij van 2,97 naar 2,25, tegen 2,11 volgens het spectrum. `toets.mjs` bewaakt de kleur van de zon.
+- **Dicht wolkendek.** De onderkant werd rood beschenen door een zon op de horizon. In het echt is er bij een gesloten dek geen gat waar die zon doorheen kan. Nu dooft dat uit onder 10 graden, naar hoe dicht het dek is. Die 10 graden zijn een keuze op het oog (C).
+- **Gebleven.** Overdag is het verschil klein. De oranje wolkenranden bij losse wolken zijn er nog, iets minder rood. Bij de opklaring is de gloed zwakker. Zonder `#levend` verandert er niets.
