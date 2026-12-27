@@ -3100,3 +3100,10 @@ Blender is hier ook een model, van dezelfde familie als het onze. De kleurmeting
   de rand van het model. Van de vier ergste plekken liggen er twee op het perron, waar op een paar meter afstand niets te zien is. De andere twee zijn een ruimte waar je niet kunt komen en de rand van het model.
 - **Weerkaatst licht live berekenen: nu niet.** Nagerekend met blokjes van 25 cm, zoals three.js dat nu kan. Op de muren van de hal zit het bij vier van de vijf zonnestanden verder van de volle berekening dan het raster dat
   we hebben. De glans van een lage zon op de bestrating ontbreekt erin, en dunne raamverdeling slibt dicht. Het wordt interessant als er iets in het gebouw beweegt, zoals deuren die open kunnen.
+
+## 27 december 2026: weer bij minder beweging (#264, Claude Opus 5.6)
+
+Vraagt een toestel om minder beweging, dan staan wolken en bomen stil en vallen er geen druppels.
+
+- **Straat meteen nat of droog.** Bij het kiezen van een soort weer werd de straat langzaam nat, en zolang tekende de kijker door: 11 s na het kiezen nog 60 beelden per seconde. Nu ligt de straat er meteen zo bij, en tekent hij na 16 s niets meer.
+- **Het paneel zegt het.** Kies je regen, dan staat er "beweging staat uit op je toestel" in plaats van de datum. Verschuif je de tijd, kies je iets anders of open je het paneel opnieuw, dan staat de datum er weer. Getoetst op 320 en 394 breed; de hoogte blijft gelijk.
