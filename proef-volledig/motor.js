@@ -7,12 +7,14 @@
 //   3. het beeld zelf, kleiner dan het scherm en elke keer een fractie verschoven
 //   4. stapelen met de vorige beelden tot een scherp beeld op ware grootte
 //   5. kleurkromme van de renders, en naar het scherm
-import * as S from './shaders.js?v=my68e0p7';
-import { zichtbaar } from './model.js?v=my68e0p7';
-import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan } from './wiskunde.js?v=my68e0p7';
+import * as S from './shaders.js?v=my6aiggi';
+import { zichtbaar } from './model.js?v=my6aiggi';
+import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan } from './wiskunde.js?v=my6aiggi';
 
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
+
+const GEEN_WEER = Float32Array.from({ length: 92 }, (_, i) => ((i > 3 && i < 11) || i === 37 ? 1 : 0));      // vanaf weerZon in Beeld: alles zoals het gebakken is
 
 export async function vraagApparaat() {
   const geen = (tekst) => Object.assign(new Error(tekst), { webgpu: true });
@@ -40,7 +42,7 @@ export class Motor {
     const G = GPUBufferUsage;
     this.beeldData = new Float32Array(S.BEELD_MAAT);
     this.beeldBuf = this.buffer(S.BEELD_MAAT * 4, G.UNIFORM | G.COPY_DST);
-    this.stapelBuf = this.buffer(128, G.UNIFORM | G.COPY_DST);
+    this.stapelBuf = this.buffer(160, G.UNIFORM | G.COPY_DST);
     this.eindBuf = this.buffer(112, G.UNIFORM | G.COPY_DST);
     this.meetBuf = this.buffer(16, G.STORAGE | G.COPY_SRC);
     this.meetLees = Array.from({ length: 3 }, () => ({ b: this.buffer(16, G.MAP_READ | G.COPY_DST), vrij: true }));
@@ -56,8 +58,9 @@ export class Motor {
     this.meting = { gpu: 0, delen: {} };
     this.leeg1 = this.effen([255, 255, 255, 255]);
     this.leegLm = this.effen([178, 178, 178, 255]);
-    this.leegZon = this.effen([0, 255, 0, 255]);          // geen weerkaatst zonlicht, geen plas
+    this.wolken = null; this.leegZon = this.effen([0, 255, 0, 255]);          // geen weerkaatst zonlicht, geen plas
     this.leegNr = this.effen([128, 128, 160, 255]);
+    this.leeg3 = device.createTexture({ size: [1, 1, 1], dimension: '3d', format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING }).createView();
     this.schaduwTex = device.createTexture({ size: [S.SCHADUW, S.SCHADUW, S.KASKADES], format: 'depth16unorm', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
     this.schaduwLagen = this.kaskades.map((_, k) => this.schaduwTex.createView({ dimension: '2d', baseArrayLayer: k, arrayLayerCount: 1 }));
     // de glanstabel
@@ -73,6 +76,8 @@ export class Motor {
   }
 
   buffer(size, usage) { return this.device.createBuffer({ size: Math.ceil(size / 16) * 16, usage }); }
+  /** Een van de twee koepels met wolken waar de zon doorheen schijnt. Zonder levend weer een wit punt. */
+  wolk(i) { return this.wolken ? this.wolken[i].createView() : this.leegLm; }
   effen(rgba) {
     const t = this.device.createTexture({ size: [1, 1], format: 'rgba8unorm', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     this.device.queue.writeTexture({ texture: t }, new Uint8Array(rgba), { bytesPerRow: 4 }, [1, 1]);
@@ -141,7 +146,8 @@ export class Motor {
         if (l.kaart) { s.lm = l.kaart; s.lmZon = l.zon; }
         s.soort = { vc: info.soort === 'vc', lm: info.soort === 'lm', uv: g.uv, tegel: t ? (t.coord === 'lm' ? 'lm' : 'uv') : '', stenen: !!t?.stenen && this.keuze.stenen, nat: !!l.nat, rug: g.naam === 'buiten_lei_lm', wijzer: !!info.wijzer };
       }
-      zet(10, S.RONDOM.indexOf(g.zone === 'binnen' ? 'binnen' : !isGlas && ['kassei', 'trottoir'].includes(info.mat) ? 'plein' : 'buiten'));
+      // wat op het plein ligt spiegelt het station. Een stoeprand ook: met het beeld van 'buiten' spiegelde hij lucht, en lichtte hij in de regen wit op
+      zet(10, S.RONDOM.indexOf(g.zone === 'binnen' ? 'binnen' : !isGlas && ['kassei', 'trottoir', 'trottoirband', 'bandvoet'].includes(info.mat) ? 'plein' : 'buiten'));
       return s;
     });
     this.groepData = gd;
@@ -152,11 +158,11 @@ export class Motor {
     // indelingen
     const buf = (binding, visibility, type) => ({ binding, visibility, buffer: { type } }), tex = (binding, viewDimension = '2d', sampleType = 'float') => ({ binding, visibility: L.FRAGMENT, texture: { sampleType, viewDimension } });
     const opslag = [1, 2, 3, 4].map((i) => buf(i, L.VERTEX, 'read-only-storage'));
-    this.laag0 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), ...opslag, tex(5, '2d-array', 'depth'), { binding: 6, visibility: L.FRAGMENT, sampler: { type: 'comparison' } }, tex(7), { binding: 8, visibility: L.FRAGMENT, sampler: {} }, { binding: 9, visibility: L.FRAGMENT, sampler: {} }, tex(10, 'cube-array'), tex(11, 'cube')] });
+    this.laag0 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), ...opslag, tex(5, '2d-array', 'depth'), { binding: 6, visibility: L.FRAGMENT, sampler: { type: 'comparison' } }, tex(7), { binding: 8, visibility: L.FRAGMENT, sampler: {} }, { binding: 9, visibility: L.FRAGMENT, sampler: {} }, tex(10, 'cube-array'), tex(11, 'cube'), tex(12, '3d'), tex(13, '3d'), tex(14, '3d'), tex(15), tex(16)] });
     this.laag1 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), tex(1), tex(2), tex(3), tex(4)] });
     this.laagS = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX, 'uniform'), ...opslag, buf(5, L.VERTEX, 'uniform')] });
     const opslag0 = [this.paginaBuf, this.blokBuf, this.zichtBuf, this.vormBuf].map((buffer, i) => ({ binding: i + 1, resource: { buffer } }));
-    this.maakGroep0 = () => device.createBindGroup({ layout: this.laag0, entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }, ...opslag0, { binding: 5, resource: this.schaduwTex.createView({ dimension: '2d-array' }) }, { binding: 6, resource: this.vergelijk }, { binding: 7, resource: this.dfg.createView() }, { binding: 8, resource: this.herhaal }, { binding: 9, resource: this.klem }, { binding: 10, resource: this.rondom.createView({ dimension: 'cube-array' }) }, { binding: 11, resource: this.scherp.createView({ dimension: 'cube' }) }] });
+    this.maakGroep0 = () => device.createBindGroup({ layout: this.laag0, entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }, ...opslag0, { binding: 5, resource: this.schaduwTex.createView({ dimension: '2d-array' }) }, { binding: 6, resource: this.vergelijk }, { binding: 7, resource: this.dfg.createView() }, { binding: 8, resource: this.herhaal }, { binding: 9, resource: this.klem }, { binding: 10, resource: this.rondom.createView({ dimension: 'cube-array' }) }, { binding: 11, resource: this.scherp.createView({ dimension: 'cube' }) }, ...['raster', 'tabel', 'lampen'].map((k, i) => ({ binding: 12 + i, resource: this.weerlicht ? this.weerlicht[k].createView() : this.leeg3 })), ...[0, 1].map((i) => ({ binding: 15 + i, resource: this.wolk(i) }))] });
     this.kaskadeU = this.kaskades.map((_, k) => { const b = this.buffer(16, G.UNIFORM | G.COPY_DST); device.queue.writeBuffer(b, 0, Uint32Array.of(k, 0, 0, 0)); return b; });
     this.groepS = this.kaskadeU.map((b) => device.createBindGroup({ layout: this.laagS, entries: [{ binding: 0, resource: { buffer: this.beeldBuf } }, ...opslag0, { binding: 5, resource: { buffer: b } }] }));
 
@@ -225,9 +231,12 @@ export class Motor {
     nevel(data, breed, hoog, S.VERTE.hoogte);
     const { device } = this, t = device.createTexture({ size: [breed, hoog], format: 'rgb9e5ufloat', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     device.queue.writeTexture({ texture: t }, data, { bytesPerRow: breed * 4 }, [breed, hoog]);
-    this.luchtBytes = breed * hoog * 4;
+    this.luchtBytes = breed * hoog * 4; this.luchtTex = t;
     this.luchtG1 = device.createBindGroup({ layout: this.luchtP.getBindGroupLayout(1), entries: [{ binding: 0, resource: t.createView() }, { binding: 1, resource: this.luchtKlem }] });
   }
+
+  /** De zon of wat schaduw geeft is veranderd: alle schaduwkaarten opnieuw. */
+  nieuweZon() { for (const c of this.kaskades) { c.nr = -1; c.vers = false; c.gekozen = null; } this.lijstNieuw = true; }
 
   // ---------------------------------------------------------------- rondom-beelden: van glad naar ruw
   async maakKubussen(bronnen) {
@@ -301,7 +310,7 @@ export class Motor {
     const ver = 340, op = [0, 1, 0], U = uitprod(op, zon), l = Math.hypot(...U), u = U.map((x) => x / l), w = uitprod(zon, u), px = maat / S.SCHADUW;
     const x = Math.round(inprod(u, midden) / px) * px, y = Math.round(inprod(w, midden) / px) * px, z = inprod(zon, midden);
     // rijen: naar rechts, omlaag en van de zon af
-    this.kaskades[k] = { ...this.kaskades[k], maat, midden, ver, vers: false, m: Float64Array.of(u[0] / maat, -w[0] / maat, -zon[0] / ver, 0, u[1] / maat, -w[1] / maat, -zon[1] / ver, 0, u[2] / maat, -w[2] / maat, -zon[2] / ver, 0, 0.5 - x / maat, 0.5 + y / maat, 0.5 + z / ver, 1) };
+    this.kaskades[k] = { ...this.kaskades[k], zon, maat, midden, ver, vers: false, m: Float64Array.of(u[0] / maat, -w[0] / maat, -zon[0] / ver, 0, u[1] / maat, -w[1] / maat, -zon[1] / ver, 0, u[2] / maat, -w[2] / maat, -zon[2] / ver, 0, 0.5 - x / maat, 0.5 + y / maat, 0.5 + z / ver, 1) };
   }
   schaduwVp(k) {       // dezelfde kaart als schermmatrix, voor het kiezen van de blokjes
     const m = this.kaskades[k].m, r = Float64Array.from(m);
@@ -324,7 +333,7 @@ export class Motor {
     const [B, H] = this.uit;
     return { oog, vp: keer(perspectief(fov, B / H, DICHTBIJ), kijk(oog, yaw, pitch)), perRad: this.perRadBij(fov) };
   }
-  /** z: { oog, yaw, pitch, rol, schuif, fov, schaal, belichting, plaatselijk, licht, stil, hoogstens, grens, scherpte, schaduwKaart, kies } */
+  /** z: { oog, yaw, pitch, rol, schuif, fov, schaal, belichting, plaatselijk, licht, stil, hoogstens, grens, kort, scherpte, schaduwKaart, kies } */
   teken(z) {
     const { device, model } = this, q = device.queue, [B, H] = this.uit, D = this.beeldData;
     if (!this.stapelG) this.maakStapel();
@@ -347,10 +356,13 @@ export class Motor {
       if (this.keus.nB) q.writeBuffer(this.zichtBuf, 0, this.keus.lijst, 0, this.keus.nB * 2);
       this.lijstNieuw = false;
     }
-    const kS = z.schaduwKaart;
+    const kS = z.schaduwKaart, L0 = z.licht.zon;
     if (kS >= 0) {
       const c = this.kaskades[kS], k = { vp: this.schaduwVp(kS), fout: (c.maat / S.SCHADUW) * (kS ? 0.5 : 0.8) };
-      this.kiesPassend(k, this.keusS, () => { k.fout *= 1.4; });
+      // Loopt de zon, dan verandert nauwelijks welke blokjes schaduw geven: kiezen kost bijna 10 ms, dus dat gaat pas opnieuw na vier graden.
+      const g = z.loopt && c.gekozen, zelfde = g && g.maat === c.maat && Math.hypot(g.midden[0] - c.midden[0], g.midden[2] - c.midden[2]) < c.maat * 0.06 && inprod(g.zon, L0) > 0.99756, s = this.keusS;
+      if (zelfde) { s.lijst.set(g.lijst, s.beginB * 2); s.nB = g.nB; s.nH = g.nH; s.trek.length = 0; for (const x of g.trek) s.trek.push(x); }
+      else { this.kiesPassend(k, s, () => { k.fout *= 1.4; }); c.gekozen = z.loopt ? { midden: c.midden, maat: c.maat, zon: L0, lijst: s.lijst.slice(s.beginB * 2, (s.beginB + s.nB) * 2), nB: s.nB, nH: s.nH, trek: s.trek.slice() } : null; }
       if (this.keusS.nB) q.writeBuffer(this.zichtBuf, this.keusS.beginB * 8, this.keusS.lijst, this.keusS.beginB * 2, this.keusS.nB * 2);
       c.vers = true; c.nr = this.nr;
     }
@@ -363,7 +375,7 @@ export class Motor {
     D.set([...z.oog, z.belichting], 124); D.set([...L.zon, L.zonDeel], 128); D.set([...L.zonKleur, L.zacht], 132); D.set([...L.hemelDeel, L.grijs], 136); D.set([...L.hemelVlak, z.betr], 140);
     D.set([...L.zonVlak, 0], 144); D.set(L.lucht, 148);
     const verh = w / B;
-    D.set([w, h, Math.min(1, verh) * (z.stil ? 0.7 : 0.8), this.nr % 4096], 152); D.set([L.glans, perRad, z.witter, 0], 156);
+    D.set([w, h, Math.min(1, verh) * (z.stil ? 0.7 : 0.8), this.nr % 4096], 152); D.set([L.glans, perRad, z.witter, 0], 156); D.set(L.weer || GEEN_WEER, 160);
     q.writeBuffer(this.beeldBuf, 0, D);
 
     const enc = device.createCommandEncoder(), T = this.vragen && this.tijdLees.find((t) => t.vrij);
@@ -390,20 +402,24 @@ export class Motor {
     // 3. het beeld
     const p = enc.beginRenderPass({ colorAttachments: [{ view: this.kleur.createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'store' }], depthStencilAttachment: { view: this.diepte.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' }, ...tijd(2) });
     p.setViewport(0, 0, w, h, 0, 1); p.setScissorRect(0, 0, w, h);
+    // de koepels met wolken wisselen elke paar seconden van plaats; per stand één bindgroep
+    if (this.wolken !== (z.wolken || null)) { this.wolken = z.wolken || null; this.groep0 = null; if (this.planten) this.planten.g0 = null; }
     p.setBindGroup(0, this.groep0 ||= this.maakGroep0()); p.setIndexBuffer(this.lijstBuf, 'uint32');
     const t = this.keus.trek, ruiten = [];
     let prog = null, opdrachten = 0;
     const doe = (i) => { const s = this.stof[t[i]]; if (!s.p.p || !s.groep) return; if (prog !== s.p.p) { prog = s.p.p; p.setPipeline(prog); } p.setBindGroup(1, s.groep); p.drawIndexed(t[i + 2], 1, t[i + 1]); opdrachten++; };
     for (let i = 0; i < t.length; i += 3) if (this.stof[t[i]].glas) ruiten.push(i); else doe(i);
     if (this.planten) { opdrachten += this.planten.teken(p); prog = null; }
-    if (this.luchtG1) { p.setPipeline(this.luchtP); p.setBindGroup(0, this.luchtG0); p.setBindGroup(1, this.luchtG1); p.draw(3); }
+    const [lp, l0, l1] = z.lucht || [this.luchtP, this.luchtG0, this.luchtG1];        // z.lucht: de levende lucht (lucht.js)
+    if (l1) { p.setPipeline(lp); p.setBindGroup(0, l0); p.setBindGroup(1, l1); p.draw(3); }
     p.setBindGroup(0, this.groep0); p.setIndexBuffer(this.lijstBuf, 'uint32'); prog = null;
     for (let i = ruiten.length - 1; i >= 0; i--) doe(ruiten[i]);
     p.end();
     // 4. stapelen
-    const SD = new Float32Array(28), leeg = !this.vorig;
-    SD.set(leeg ? een() : keer(this.vorig.vp, omgekeerd(vp)), 0);
+    const SD = new Float32Array(40), leeg = !this.vorig, om = omgekeerd(vp);
+    SD.set(leeg ? een() : keer(this.vorig.vp, om), 0);
     SD.set([w, h, B, H, jx, jy, ...this.groot, z.hoogstens, z.grens, leeg ? 1 : z.belichting / this.vorig.belichting, leeg ? 1 : 0], 16);
+    if (z.kort) SD.set([om[1], om[5], om[9], om[13], om[3], om[7], om[11], om[15], ...z.kort], 28);
     q.writeBuffer(this.stapelBuf, 0, SD);
     this.tel = 1 - this.tel;
     const st = enc.beginRenderPass({ colorAttachments: [{ view: this.stapel[this.tel].createView(), loadOp: 'clear', storeOp: 'store' }], ...tijd(3) });
@@ -420,7 +436,8 @@ export class Motor {
     // 6. naar het scherm
     q.writeBuffer(this.eindBuf, 0, Float32Array.of(B, H, z.scherpte, this.nr % 64, ...z.plaatselijk, ...SD.subarray(0, 16), w, h, sluiter, (2 * H) / S.VAKKEN));
     const e = enc.beginRenderPass({ colorAttachments: [{ view: this.context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }], ...tijd(4) });
-    e.setPipeline(this.eindP); e.setBindGroup(0, this.eindG[this.tel]); e.draw(3); e.end();
+    e.setPipeline(this.eindP); e.setBindGroup(0, this.eindG[this.tel]); e.draw(3);
+    z.over?.(e, { diepte: this.diepte, breed: B, hoog: H, belichting: z.belichting }); e.end();
     if (T) { enc.resolveQuerySet(this.vragen, 0, 10, this.tijdBuf, 0); enc.copyBufferToBuffer(this.tijdBuf, 0, T.b, 0, 96); T.vrij = false; }
     q.submit([enc.finish()]);
     if (T) this.leesTijd(T, kS >= 0, !lijstKlaar);

@@ -49,7 +49,8 @@ class Last {
 }
 
 /** k: wat de pagina geeft. motor, loper, S en KEUZE zijn die van de kijker; bij(naam) geeft een standpunt, spring en ga brengen je erheen, laadt() zegt
- *  of er nog iets onderweg is, geheugen() telt de bytes op de videokaart, toestel() geeft regels over het toestel, onthoud bewaart in de browser. */
+ *  of er nog iets onderweg is, geheugen() telt de bytes op de videokaart, toestel() geeft regels over het toestel, onthoud bewaart in de browser.
+ *  weer(tempo) zet het levende weer aan (0: de zon staat stil, 60: hij loopt zestig keer zo snel) of met null uit; er niet als deze site geen weer heeft. */
 export class Meting {
   constructor(k) { this.k = k; this.neemt = null; this.wacht = false; this.bezig = false; this.last = null; this.stop = false; }
   /** Wordt voor elk getekend beeld aangeroepen; ms: hoe lang het vorige duurde. */
@@ -116,17 +117,25 @@ export class Meting {
     document.addEventListener('visibilitychange', zicht); addEventListener('pagehide', dicht);
     const teller = setInterval(() => bewaar(), 2000);
     try {
-      await wakker();
+      await wakker(); await k.weer?.(null);
       k.S.blur = 0;                                                                   // voor iedereen gelijk
       stap('Alles ophalen'); for (const n of new Set([...RONDJE.flat(), ...PROEF])) { k.spring(k.bij(n)); await this.totGeladen(); }
       stap('Rondje langs plein, hal en perron'); u.koud = await this.rondje();
+      if (k.weer) {            // uit, aan, aan met een snelle zon, en weer uit: scheelt de laatste van de eerste, dan ligt het verschil niet aan het weer
+        const met = async (tempo, f) => { stap(f); await k.weer(tempo); await this.pauze(1500); return this.rondje(); };
+        u.weer = await met(0, 'Rondje met levend weer'); u.weerLoopt = await met(60, 'Rondje met een snelle zon'); u.nogeens = await met(null, 'Nog eens zonder weer');
+      }
       stap('Steeds meer werk'); u.ruimte = await this.stappen(u.koud.schaal, (m) => stap(`Steeds meer werk: ${m}`));
+      if (k.weer) { await k.weer(0); u.ruimteWeer = await this.stappen(u.koud.schaal, (m) => stap(`Met weer, steeds meer werk: ${m}`)); }
       while (performance.now() - t0 < warm) { stap(`Warm worden: nog ${Math.max(1, Math.ceil((warm - (performance.now() - t0)) / 60000))} min. Je kunt de uitslag al kopiëren`); await this.rondje(); }
+      if (k.weer) { stap('Rondje met weer, warm'); u.weerWarm = await this.rondje(); await k.weer(null); }
       stap('Hetzelfde rondje, warm'); u.warm = await this.rondje();
       stap('Steeds meer werk, warm'); u.ruimteWarm = await this.stappen(u.koud.schaal, (m) => stap(`Warm, steeds meer werk: ${m}`));
+      if (k.weer) { await k.weer(0); u.ruimteWeerWarm = await this.stappen(u.koud.schaal, (m) => stap(`Warm, met weer: ${m}`)); }
       u.klaar = true;
     } catch (e) { if (!this.stop) u.fout = e.message; } finally {
       clearInterval(teller); document.removeEventListener('visibilitychange', zicht); removeEventListener('pagehide', dicht);
+      await k.weer?.().catch(() => {});                                                 // zoals het stond
       k.S.blur = blur; this.neemt = null; this.wacht = false; this.last?.weg(); this.last = null; this.bezig = false;
       u.duur = performance.now() - t0;
       bewaar(u.fout ? '' : 'af'); slot?.release?.().catch(() => {});
@@ -148,7 +157,9 @@ export function tekst(u, k) {
     r.push(`${naam}: ${x.grens ? `${x.past ? `${x.past} ms past nog, ` : ''}bij ${x.rij.at(-1).ms} ms zakt het beeld in` : `zakte ook bij ${x.past} ms niet in`} (vaste scherpte ${getal(x.schaal * 100)}%${x.onrustig ? '; onrustig: het haperde ook zonder extra werk' : ''})`);
     r.push(`  extra ms: beelden/s, traagste 5%   ${x.rij.map((s) => `${s.ms}: ${getal(s.fps)}, ${getal(s.traagste5)}`).join('   ')}   na afloop: ${getal(x.na.fps)}, ${getal(x.na.traagste5)}`);
   };
-  rondje('Rondje', u.koud); ruimte('Extra werk', u.ruimte); rondje('Rondje, warm', u.warm); ruimte('Extra werk, warm', u.ruimteWarm);
+  rondje('Rondje', u.koud); rondje('Met weer', u.weer); rondje('Met weer, zon 60 keer zo snel', u.weerLoopt); rondje('Nog eens zonder weer', u.nogeens);
+  ruimte('Extra werk', u.ruimte); ruimte('Extra werk, met weer', u.ruimteWeer);
+  rondje('Rondje, warm', u.warm); rondje('Met weer, warm', u.weerWarm); ruimte('Extra werk, warm', u.ruimteWarm); ruimte('Extra werk, warm, met weer', u.ruimteWeerWarm);
   const v = u.vorige;
   if (v && !v.af) r.push(`LET OP: de vorige meting brak af na ${v.s} s, tijdens "${v.fase}" (${new Date(v.wanneer).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })})`);
   if (u.weg) r.push(`${u.weg} keer naar iets anders gegaan, samen ${getal(u.wegMs / 1000)} s; de pagina leefde door`);
