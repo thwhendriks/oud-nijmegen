@@ -42,7 +42,7 @@ export class Motor {
     const G = GPUBufferUsage;
     this.beeldData = new Float32Array(S.BEELD_MAAT);
     this.beeldBuf = this.buffer(S.BEELD_MAAT * 4, G.UNIFORM | G.COPY_DST);
-    this.stapelBuf = this.buffer(160, G.UNIFORM | G.COPY_DST);
+    this.stapelBuf = this.buffer(176, G.UNIFORM | G.COPY_DST);
     this.eindBuf = this.buffer(112, G.UNIFORM | G.COPY_DST);
     this.meetBuf = this.buffer(16, G.STORAGE | G.COPY_SRC);
     this.meetLees = Array.from({ length: 3 }, () => ({ b: this.buffer(16, G.MAP_READ | G.COPY_DST), vrij: true }));
@@ -416,15 +416,16 @@ export class Motor {
     for (let i = ruiten.length - 1; i >= 0; i--) doe(ruiten[i]);
     p.end();
     // 4. stapelen
-    const SD = new Float32Array(40), leeg = !this.vorig, om = omgekeerd(vp);
+    const SD = new Float32Array(44), leeg = !this.vorig, om = omgekeerd(vp);
     SD.set(leeg ? een() : keer(this.vorig.vp, om), 0);
     SD.set([w, h, B, H, jx, jy, ...this.groot, z.hoogstens, z.grens, leeg ? 1 : z.belichting / this.vorig.belichting, leeg ? 1 : 0], 16);
     if (z.kort) SD.set([om[1], om[5], om[9], om[13], om[3], om[7], om[11], om[15], ...z.kort], 28);
+    if (z.kort && z.drift && this.vorig?.drift) { const o = this.vorig.vp, [x, y] = z.drift.map((d, k) => d - this.vorig.drift[k]); SD.set([0, 1, 2, 3].map((k) => o[k] * x + o[8 + k] * y), 40); }
     q.writeBuffer(this.stapelBuf, 0, SD);
     this.tel = 1 - this.tel;
     const st = enc.beginRenderPass({ colorAttachments: [{ view: this.stapel[this.tel].createView(), loadOp: 'clear', storeOp: 'store' }], ...tijd(3) });
     st.setPipeline(this.stapelP); st.setBindGroup(0, this.stapelG[this.tel]); st.draw(3); st.end();
-    this.vorig = { vp, belichting: z.belichting };
+    this.vorig = { vp, belichting: z.belichting, drift: z.drift };
     // 5. hoe licht is het waar: voor de plaatselijke belichting, en gemeten voor het hele beeld
     const M = (z.meteen || this.nr % 4 === 0) && this.meetLees.find((x) => x.vrij), g = enc.beginComputePass();
     this.gidsP.forEach((p, i) => { g.setPipeline(p); g.setBindGroup(0, this.gidsG[this.tel][i]); g.dispatchWorkgroups(Math.ceil(this.gids[i].width / 8), Math.ceil(this.gids[i].height / 8)); });
