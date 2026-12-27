@@ -230,7 +230,8 @@ punt 37, voor de motion blur daarin ([issue 246](https://github.com/thwhendriks/
 camerabewegingen ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). Het volledige model
 vraagt op telefoonformaat 0,6 tot 0,95 GB geheugen. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en gaat
 het nog eens mis, dan komt de gewone kijker. Het volledige model heeft nu een meting met één knop ("Toestel meten",
-[issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)). Die is nog niet op een telefoon gedraaid.
+[issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)). Die staat sinds 27 december online, maar is nog niet op een
+telefoon gedraaid.
 
 **40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
 rekentijd. Welke versie online staat, staat in `README.md`.
@@ -300,4 +301,5 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 - Het weer is bedacht, niet het echte weer van een dag in 1937. Alleen de stand van de zon en de maan volgt uit datum en plaats.
 - In de hal klopt het weerkaatste licht bij een lage zon maar ongeveer: vlekken zonlicht verschuiven er niet precies mee. Buiten klopt het beter.
 - Bij regen vallen er nog geen druppels en wordt de straat niet nat. Voorbij de rand van het model ligt een kale vlakte.
+- Hoe sterk de lantaarns op het Stationsplein waren is een aanname, naar een krantenbericht uit 1932 over de hele stad. Ze branden de hele nacht, en elke nacht is even licht: er is geen maan die schijnt.
 - De snelheid is alleen op een Mac gemeten, niet op een telefoon.
