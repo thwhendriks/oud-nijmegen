@@ -311,7 +311,12 @@ ${KANT}
   // Een muur die je in deze richting ziet, kijkt naar je toe. Zoveel licht vangt hij nu, tegen toen: zo verdwijnt de oranje avondzon van de bak onder een
   // grijze lucht. De zon telt voor 0,6 mee, want een deel van de muren stond toen in de schaduw.
   let muur = -normalize(vec3f(d.x, 0.0, d.z) + vec3f(1e-5, 0.0, 0.0));
-  let nu = u.hemel.rgb * 0.5 + u.straal.rgb * (0.6 * max(dot(muur, u.zon.xyz), 0.0)); let bak = u.hemel0.rgb * 0.5 + u.straal0.rgb * (0.6 * max(dot(muur, u.zon0.xyz), 0.0));
+  // Een zijgevel kijkt niet naar je toe en ving soms wel de volle zon: die spiegelde bij regen als een oranje vlek in de straat. Daarom telt ook hoe licht het
+  // punt zelf toen was. Alles boven wat steen (weerkaatst 0,3, aanname) onder de lucht alleen kan geven, kwam van de zon. Staat de zon nu weer daar, dan telt hij weer mee.
+  let helder = vec3f(0.2126, 0.7152, 0.0722);
+  let ving = clamp((dot(k, helder) * 3.14159 / 0.3 - 0.5 * dot(u.hemel0.rgb, helder)) / max(dot(u.straal0.rgb, helder), 1e-4), 0.0, 1.0);
+  let zelfde = max(dot(u.zon.xyz, u.zon0.xyz), 0.0); let nogZo = ving * zelfde * zelfde * zelfde * zelfde;
+  let nu = u.hemel.rgb * 0.5 + u.straal.rgb * max(0.6 * max(dot(muur, u.zon.xyz), 0.0), nogZo); let bak = u.hemel0.rgb * 0.5 + u.straal0.rgb * max(0.6 * max(dot(muur, u.zon0.xyz), 0.0), ving);
   let deel = mix(u.deel.rgb, nu / max(bak, vec3f(1e-4)), smoothstep(-0.12, -0.02, d.y));
   return vec4f(min(mix(k * deel, alles(d, 10.0, false), vrij), vec3f(u.plafond)), 1.0);
 }

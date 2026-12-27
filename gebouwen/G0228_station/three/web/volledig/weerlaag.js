@@ -42,7 +42,7 @@ export class Weerlaag {
     if (dek !== undefined) this.doel = meng2(SOORTEN.licht, SOORTEN.zwaar, dek);
     if (meteen && STRAAT[soort]) this.water = { ...STRAAT[soort] };
     if (meteen) { this.nu = { ...this.doel }; this.lucht.haast = 3; this.meteen = 2; this.sprong++; }
-    this.onrustig(60);
+    if (meteen || tijd !== undefined || !this.leeft) this.onrustig(60);
   }
   get zon() { return this.tijd ? hemellichamen(this.tijd).zon.richting : this.zon0; }
   get loopt() { return this.tempo > 0; }
@@ -105,8 +105,8 @@ export class Weerlaag {
     const vrij = Math.exp((-weer.mist * 0.22) / Math.max(zon[1] + 0.02, 0.02)), opZon = lucht.zonKleur.map((v) => v * vrij);
     this.licht = { zon, zonDeel: opZon[0] > 1e-3 && (d > 1e-3 || weer.dek < 0.97) ? Math.max(d, 1e-3) : 0, zonKleur: opZon, zacht: 1 + 5 * (1 - d), grijs: 0, glans: 1, hemelDeel: deel, hemelVlak: h, zonVlak: lucht.zonKleur.map((v) => v * sin), lucht: [0, 1, 1, 1], weer: this.uitvoer };
     this.witter = 1 - 0.6 * (1 - glad(hoogte, 3, 19));       // bij een lage zon mag het beeld oranje of blauw blijven, in plaats van naar wit te trekken
-    // Drijven de wolken gewoon, dan is een nieuwe koepel geen reden om het hele beeld opnieuw te stapelen: de lucht telt zelf al kort mee (kort in pagina.js)
-    if (this.loopt || (!lucht.rustig && (!this.leeft || this.meteen)) || weerlicht.doel || anders || (!this.leeft && !spiegels.klaar)) this.onrustig(3);
+    // Drijven de wolken gewoon, dan is een nieuwe koepel of langzaam ander weer geen reden om het hele beeld opnieuw te stapelen: de lucht telt zelf al kort mee (kort in pagina.js)
+    if (this.loopt || this.meteen || weerlicht.doel || (!this.leeft && (!lucht.rustig || anders || !spiegels.klaar))) this.onrustig(3);
     this.cpu += (performance.now() - c0 - this.cpu) * 0.05;
     return this.licht;
   }
