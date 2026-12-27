@@ -98,7 +98,7 @@ export function maakPaneel({ knop, paneel, onder, weer, zetAan }) {
   function lees() {
     const w = weer();
     if (wens || bezig) return;
-    if (!w) { stopNu(); zeg(); tijd = BEGIN; soort = null; } else { tijd = w.tijd || BEGIN; soort = lijktOp(w.doel); }
+    if (!w) { stopNu(); zeg(); tijd = BEGIN; soort = null; } else { if (nu === null) zeg(); tijd = w.tijd || BEGIN; soort = lijktOp(w.doel); }        // het weer is er: een oude foutmelding gaat weg
   }
   /** Naar het weer toe. Staat het nog uit, dan gaat het eerst aan; wat je intussen nog kiest telt mee. */
   async function pas(v) {
