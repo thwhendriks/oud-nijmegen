@@ -8,7 +8,7 @@
 //
 // Wie de film al zag, minder beweging wil of data spaart, krijgt alleen het slot ('kort'). Zonder gegevens (de film is
 // niet meegepakt, zie gereedschap/pak.mjs) doet deze module niets en laadt de kijker zoals altijd.
-import gegevens from './gegevens.js?v=my5jqs2h';
+import gegevens from './gegevens.js?v=my5mh1j0';
 
 const html = document.documentElement, toneel = document.getElementById('toneel');
 const VERSIE = new URL(import.meta.url).searchParams.get('v');
@@ -159,12 +159,14 @@ function kleurOp(t) {
   kleur(oud, nieuw, +(vak.x + vak.k * (m.W - e * (m.W + 2 * m.buiten) + m.buiten)).toFixed(1));
 }
 function vooruit(d) { if (d > deel) { deel = Math.min(1, d); toonStand(); } }
+/** De tekst op zijn plaats wijzigen, en alleen als het moet. Vervang je hem tussen het indrukken en het loslaten van een knop, dan geeft Safari op een Mac geen klik. */
+export function schrijf(el, wat) { if (el.textContent === wat) return; if (el.firstChild) el.firstChild.data = wat; else el.textContent = wat; }
 function toonStand() {
   if (!lagen) return;
   const { tekst, knop, lijn } = lagen, klaar = !!kijker;
   lijn.style.transform = `scaleX(${klaar ? 1 : deel})`;
-  tekst.textContent = fout ? 'Het laden is mislukt' : klaar ? '' : zonder ? 'Geen verbinding' : `Laden ${Math.round(deel * 100)}%`;
-  knop.textContent = fout ? 'Probeer opnieuw' : fase === 'film' ? (klaar ? 'Naar het station' : 'Overslaan') : 'Bekijk de film';
+  schrijf(tekst, fout ? 'Het laden is mislukt' : klaar ? '' : zonder ? 'Geen verbinding' : `Laden ${Math.round(deel * 100)}%`);
+  schrijf(knop, fout ? 'Probeer opnieuw' : fase === 'film' ? (klaar ? 'Naar het station' : 'Overslaan') : 'Bekijk de film');
   knop.toggleAttribute('data-fout', !!fout);
   knop.toggleAttribute('data-klaar', klaar && fase === 'film');
   knop.hidden = !fout && fase === 'wacht' && klaar;

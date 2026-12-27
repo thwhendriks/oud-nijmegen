@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-film data-versie="my5jqs2h" lang="nl">
+<html data-film data-versie="my5mh1j0" lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -77,6 +77,10 @@
   .keuzes input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--inkt); }
   .schuif { display: flex; align-items: center; gap: 12px; } .schuif input { width: 150px; } .schuif output { width: 1.6em; text-align: right; }
   .rit { display: flex; align-items: center; gap: 12px; } .rit .knop { flex: none; } .rit .knop:disabled { opacity: .5; }
+  .meetkaart { position: absolute; z-index: 5; left: var(--l); right: var(--r); bottom: var(--bo); max-width: 480px; padding: 14px; background: rgba(214, 213, 208, .96); border: 1px solid var(--inkt); }
+  .meetkaart[hidden] { display: none; } .meetkaart h2 { margin: 0; font-size: 1.1rem; font-weight: 400; } .meetkaart p { margin: 6px 0 10px; font-size: .9rem; } .meetkaart .klein { margin: 10px 0 0; font-size: .8rem; }
+  .meetkaart textarea { width: 100%; box-sizing: border-box; margin: 0 0 10px; border: 1px solid var(--lijn); border-radius: 0; background: var(--blad-licht); color: inherit; font: 400 16px/1.35 var(--schrift); resize: none; }
+  .toneel.meet > :is(.onder, .punten, .wenk, .groot, .doel) { visibility: hidden; } .toneel.meet > canvas { pointer-events: none; }
   .bron { margin: 10px 0 0; font-size: .8rem; color: var(--grijs); } .bron a, .film-blad a { color: inherit; }
   .maat { position: relative; margin: 0 0 12px; padding-bottom: 7px; font-size: 1.3rem; line-height: 1.2; font-weight: 300; } .maat::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--lijn); }
   .klein { font-size: .86rem; color: var(--grijs); }
@@ -88,11 +92,11 @@
   #toetsknop { display: none; } @media (hover: hover) and (pointer: fine) { #toetsknop { display: block; } }
   .doel { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 2px solid rgba(255, 255, 255, .95); border-radius: 50%; box-shadow: 0 0 0 1px rgba(44, 51, 56, .6); pointer-events: none; opacity: 0; transition: opacity 240ms ease; }
   .doel[data-aan] { opacity: .9; transition-duration: 0ms; }
-  .wenk { position: absolute; left: 50%; top: calc(var(--t) + 54px); transform: translateX(-50%); margin: 0; color: #fff; font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; transition: opacity 400ms ease; }
+  .wenk { position: absolute; left: 50%; top: calc(var(--t) + 54px); transform: translateX(-50%); width: max-content; max-width: calc(100% - 118px); margin: 0; text-align: center; text-wrap: balance; color: #fff; font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; transition: opacity 400ms ease; }
   .kaal > :not(canvas) { display: none !important; }
   .wenk[hidden] { display: block; opacity: 0; } .toneel:not(.klaar) .wenk { opacity: 0; }
 </style>
-<link rel="stylesheet" href="film/speler.css?v=my5jqs2h" onerror="herlaad()">
+<link rel="stylesheet" href="film/speler.css?v=my5mh1j0" onerror="herlaad()">
 </head>
 <body>
 <main class="toneel" id="toneel">
@@ -129,6 +133,13 @@
   <nav class="punten" id="punten" aria-label="Standpunten"></nav>
   <button class="rond groot" id="filminfo" type="button" aria-label="Over de film en de foto's"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7M12 6.6v.01"/></svg></button>
   <button class="rond groot" id="geluid" type="button" aria-label="Geluid" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5Z"/><path class="golf" d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.7a7.5 7.5 0 0 1 0 10.6"/><path class="kruis" d="m16 9.6 4.8 4.8M20.8 9.6 16 14.4"/></svg></button>
+  <section class="meetkaart" id="meting" aria-labelledby="meet-kop" hidden>
+    <h2 id="meet-kop">Toestel meten</h2>
+    <p id="meet-fase" role="status">Duurt ongeveer 13 minuten. Na zo'n drie minuten staat het eerste deel er. Laat de pagina open; even naar iets anders en terug mag. Leg je toestel niet aan de lader en zet de spaarstand uit.</p>
+    <textarea id="uitslag" readonly rows="9" aria-label="Uitslag" hidden></textarea>
+    <div class="knoppen"><button class="knop" id="meet-begin" type="button">Begin met meten</button><button class="knop" id="meet-kopie" type="button" hidden>Kopieer de uitslag</button><button class="knop" id="meet-dicht" type="button">Sluiten</button></div>
+    <p class="klein">Er wordt niets verstuurd. De uitslag staat alleen hier, tot je hem kopieert.</p>
+  </section>
   <div class="onder paneel">
     <ul class="legenda" id="legenda"><li><span class="vlak" style="background:var(--a)"></span>Tekening of meerdere foto's</li><li><span class="vlak" style="background:var(--b)"></span>Deels afgeleid</li><li><span class="vlak" style="background:var(--c)"></span>Aanname</li><li><span class="vlak" style="background:var(--o)"></span>Omgeving, schematisch</li></ul>
     <dl class="toetsen" id="toetsen">
@@ -147,7 +158,7 @@
       <div class="meer">
         <dl><dt>Beelden</dt><dd id="m-fps"></dd><dt>Videokaart per beeld</dt><dd id="m-gpu"></dd><dt>Beeldpunten</dt><dd id="m-maat"></dd><dt>Driehoeken</dt><dd id="m-drie"></dd><dt>Model binnen</dt><dd id="m-delen"></dd><dt>Geheugen</dt><dd id="m-geheugen"></dd><dt>Geluid</dt><dd id="m-geluid"></dd><dt>Opgehaald</dt><dd id="m-mb"></dd><dt>Laden</dt><dd id="m-tijd"></dd><dt>Apparaat</dt><dd id="m-kaart"></dd></dl>
         <div class="keuzes">
-          <div class="rit"><button class="knop" id="rondje" type="button">Rondje meten</button><span id="m-rondje">Vliegt in een halve minuut langs plein, hal en perron.</span></div>
+          <div class="rit"><button class="knop" id="rondje" type="button">Toestel meten</button><span>Hoe vloeiend gaat het hier, en hoeveel past er nog bij?</span></div>
           <label>Motion blur (als je beweegt)<span class="schuif"><input id="blur" type="range" min="0" max="10" step="1" aria-label="Motion blur, van 0 (uit) tot 10"><output id="blur-stand" for="blur"></output></span></label>
           <label>Scherpte<select id="scherpte"><option value="0">regelt zichzelf</option><option value="0.5">50%</option><option value="0.67">67%</option><option value="0.8">80%</option><option value="1">100%</option></select></label>
           <label>Detail van het model<select id="fijnheid"><option value="0">zo fijn als je kunt zien</option><option value="0.4">nog fijner</option><option value="2">grover</option><option value="5">veel grover</option></select></label>
@@ -170,7 +181,7 @@
   <h2 class="maat">Het model</h2>
   <p class="klein">Bron en werkwijze: <a href="https://github.com/thwhendriks/oud-nijmegen">github.com/thwhendriks/oud-nijmegen</a>.</p>
 </dialog>
-<script type="module" src="film/speler.js?v=my5jqs2h"></script>
-<script type="module" src="pagina.js?v=my5jqs2h" onerror="herlaad() || document.getElementById('toneel').classList.add('mis')"></script>
+<script type="module" src="film/speler.js?v=my5mh1j0"></script>
+<script type="module" src="pagina.js?v=my5mh1j0" onerror="herlaad() || document.getElementById('toneel').classList.add('mis')"></script>
 </body>
 </html>
