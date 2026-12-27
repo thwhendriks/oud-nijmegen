@@ -2940,4 +2940,7 @@ Uit het doorlopen van three.js r188, die ook op meshoptimizer 1.3 overging. Wij 
 - **Na het samenvoegen eerst `npm ci`** in `gereedschap/`. Zonder dat mist `delen_site.mjs` het bestand `meshopt_decoder.cjs` en stopt het.
 - **De gewone kijker verandert niet.** Die houdt versie 0 van het formaat, want dat schrijft `EXT_meshopt_compression` voor.
 
+**Ook met het model dat nu online staat**, met het nieuwe beeldhouwwerk (6.042 pagina's): van 389,5 naar 381,8 MB, 2,0% minder. Opnieuw ingepakt, met `delen.mjs site` neergezet en in de kijker bekeken op het plein, in de
+hal en op het perron. Het verschil met het oude beeld is niet groter dan tussen twee opnamen van het oude. Dat geldt ook voor de nieuwe bestanden met de uitpakker die online staat. Niet nagekeken: Safari en een telefoon.
+
 Het grote model is hiervoor niet opnieuw gebouwd of geplaatst. De winst komt mee met de eerstvolgende levering die het model opnieuw inpakt.
