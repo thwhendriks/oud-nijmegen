@@ -7,7 +7,7 @@
 // Wat er klinkt en waar staat in geluid.toml, en komt mee in galm.bin. Iets nieuws in de wereld, zoals een tram, heeft hier geen eigen code nodig:
 //   const tram = geluid.bron({ klank: 'tram', db: 90, p: [x, y, z] });  tram.zet([x, y, z]);  tram.weg();
 // Dan klopt vanzelf hoe hij klinkt: om de hoek, door een ruit, met de galm van de plek. Nieuw is alleen hoe zo'n ding klinkt, in KLANKEN in klank.js.
-import { klem } from './wiskunde.js?v=my5mh1j0';
+import { klem } from './wiskunde.js?v=my68e0p7';
 
 const VAAK = 200, VER = 0.12;              // ms en m: zo vaak kijkt ruimte.js opnieuw, en alleen als je zoveel verschoven bent
 const SNEL = 1.5;                          // de kijker loopt harder dan een mens: zo klinkt lopen als lopen, en rennen als rennen
@@ -26,7 +26,6 @@ export class Regie {
     for (const [naam, { klank, plekken = [], stromen = [], samen = 1, slaat, bomen: b, hoogstens = 4, eigen, db, vloeren, anders, tempo, wisselt = 0, ...rest }] of Object.entries(geluiden)) {
       for (const [x, z, hard] of stromen) this.bron({ klank, db: hard, p: [x * 300, 30, z * 300], stroom: true, ...rest });
       for (const p of plekken) for (let k = 0; k < samen; k++) { const q = this.bron({ klank, db, p: k ? [p[0] + 0.8 * Math.sin(k * 2.4), p[1] + 0.1 * k, p[2] + 0.8 * Math.cos(k * 2.4)] : p, naam, ...rest }); if (slaat) this.slaan.push([slaat, q]); }
-      if (b) this.bomen = { groepen: bomen.map(([x, y, z, breed, kroon]) => ({ p: [x, y, z], breed, db: db + 10 * Math.log10(kroon) })), hoogstens, klank, rest, plek: null };
       if (eigen) this.bron({ klank, db, p: [0, 0, 0], eigen: true, ...rest });
       if (vloeren) this.stappen = { db, vloeren, anders, tempo, wisselt };
     }
@@ -156,7 +155,7 @@ export class Geluid {
   /** De tabellen van het station, en de werker die ermee rekent. */
   laad() {
     return (this.belofte ??= Promise.all(['klank', 'galm'].map((n) => this.haal(`data/${n}.bin`, { rustig: true, vers: this.mis, merk: this.merk }))).then(([klank, galm]) => opTijd(new Promise((ok, mis) => {
-      const w = (this.werker = new Worker('ruimte.js?v=my5mh1j0', { type: 'module' }));
+      const w = (this.werker = new Worker('ruimte.js?v=my68e0p7', { type: 'module' }));
       w.onerror = (e) => mis(new Error(e.message || 'de werker start niet'));
       w.onmessage = ({ data }) => { if (data.fout) mis(new Error(data.fout)); else if (!data.klaar) this.antwoord(data); else { this.regie.vul(data); this.klaar = true; this.mis = false; this.toon(); ok(); } };
       w.postMessage({ klank, galm }, [klank, galm]);
@@ -187,7 +186,7 @@ export class Geluid {
         this.toon();
       };
       ctx.resume().catch(() => {});
-      await opTijd(ctx.audioWorklet.addModule('klank.js?v=my5mh1j0'), 15);
+      await opTijd(ctx.audioWorklet.addModule('klank.js?v=my68e0p7'), 15);
       if (keer !== this.keer) return;
       const knoop = new AudioWorkletNode(ctx, 'klank', { numberOfInputs: 0, outputChannelCount: [2] });
       knoop.onprocessorerror = () => { console.warn('geluid: de motor stopte'); this.hart.stil = this.hart.stuk = true; this.toon(); };
