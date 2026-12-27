@@ -99,6 +99,8 @@ for t in op["taken"] as? [[String: Any]] ?? [] {
   for k in getallen(v["N"]) { plus(Int32(k)) }; plus(f("schoon"))
   for k in getallen(v["van"]) { plus(k) }; plus(f("genoeg"))
   for k in getallen(v["lucht"]) + getallen(v["golf"]) { plus(k) }
+  let spullen = getallen(t["spullen"]), dozen = spullen.isEmpty ? [Float](repeating: 0, count: 8) : spullen
+  plus(UInt32(spullen.count / 8))
   let bU = dev.makeBuffer(length: lengte * 4, options: .storageModeShared)!, U = bU.contents().assumingMemoryBound(to: Float.self)
   FileManager.default.createFile(atPath: uit.path, contents: nil)
   let doel = try! FileHandle(forWritingTo: uit)
@@ -114,7 +116,7 @@ for t in op["taken"] as? [[String: Any]] ?? [] {
         memset(U, 0, lengte * 4)
         var eerste = UInt32(van)
         e.setBytes(Rb, length: Rb.count, index: 0); e.setBuffer(bT, offset: 0, index: 1); e.setBuffer(bU, offset: 0, index: 6); e.setBuffer(bZ, offset: 0, index: 7)
-        e.setBytes(inhoud, length: inhoud.count * 4, index: 8); e.setBytes(Q, length: 40, index: 9); e.setBytes(&eerste, length: 4, index: 10)
+        e.setBytes(inhoud, length: inhoud.count * 4, index: 8); e.setBytes(Q, length: 40, index: 9); e.setBytes(&eerste, length: 4, index: 10); e.setBytes(dozen, length: dozen.count * 4, index: 11)
       }, { _, _ in for k in 0..<lengte { som[k] += Double(U[k]) } })
       doel.write(som.map { Float($0) }.withUnsafeBufferPointer { Data(buffer: $0) })
     }

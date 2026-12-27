@@ -46,9 +46,10 @@ export function maakRuimte(buf) {
   const { kop, bezet, tel, richtingen, richting, plek, dik, masker, stof } = leesKlank(buf), { C, N: [NX, NY, NZ], van: [X0, Y0, Z0], live: banden, snelheid } = kop, G = stof.length / 2;
   const RX = new Float32Array(richtingen.length / 3), RY = RX.slice(), RZ = RX.slice(), DX = NX / 2, DZ = NZ / 2;
   for (let i = 0; i < RX.length; i++) { const [x, y, z] = richtingen.subarray(i * 3), l = Math.hypot(x, y, z); RX[i] = x / l; RY[i] = y / l; RZ[i] = z / l; }
-  const B = banden.length, PLEK = kop.plek, D = afstanden(bezet, NX, NY, NZ), voor = new Uint32Array(bezet.length), begin = new Uint32Array(tel.length + 1);
-  for (let i = 0, n = 0; i < bezet.length; i++) { voor[i] = n; n += tel1(bezet[i]); }
-  for (let i = 0; i < tel.length; i++) begin[i + 1] = begin[i] + tel[i];
+  const B = banden.length, PLEK = kop.plek, D = afstanden(bezet, NX, NY, NZ), voor = new Uint32Array((bezet.length >> 2) + 1), begin = new Uint32Array((tel.length >> 3) + 1);
+  // hoeveel blokjes er al waren, en hoeveel platen. Alleen om de vier en om de acht: het laatste stukje tellen we er bij een treffer bij. Dat scheelt 1,6 MB
+  for (let i = 0, n = 0; i < bezet.length; i++) { if (!(i & 3)) voor[i >> 2] = n; n += tel1(bezet[i]); }
+  for (let i = 0, n = 0; i < tel.length; i++) { if (!(i & 7)) begin[i >> 3] = n; n += tel[i]; }
   const gem = (r) => banden.map((b) => b.reduce((s, k) => s + r[k], 0) / b.length), S = kop.stoffen.length;
   const blijft = new Float32Array(S * B), strooit = Float32Array.from(kop.stoffen, (s) => s.strooi), tegen = new Float32Array(S * B), dempt = Float32Array.from(gem(kop.lucht), (x) => (x / 1000) * Math.LN10 * 0.1);      // energie; dempt: per meter lucht
   const laatDoor = new Uint8Array(S);
@@ -56,15 +57,17 @@ export function maakRuimte(buf) {
   const golf = banden.map((b) => snelheid / Math.exp(b.reduce((s, k) => s + Math.log(kop.banden[k]), 0) / b.length));
 
   // ---------------------------------------------------------------- een straal
-  const raak = { t: 0, plaat: -1, stof: 0, nx: 0, ny: 0, nz: 0, doos: -1 };        // wat er geraakt is. nx, ny, nz: het vlak, naar de kant waar de straal vandaan kwam
+  const raak = { t: 0, plaat: -1, stof: 0, rug: 0, nx: 0, ny: 0, nz: 0, doos: -1 };        // wat er geraakt is. nx, ny, nz: het vlak, naar de kant waar de straal vandaan kwam
   let dozen = [];
 
   /** Welke plaat in dit blokje raakt de straal het eerst, tussen tin en tuit? g: begin van de straal, in blokjes. langs: over welke as hij het
    *  blokje binnenkwam (-1: hij begint hier). */
   function inBlokje(o, x, y, z, gx, gy, gz, dx, dy, dz, tin, tuit, langs) {
-    const c = voor[o >>> 5] + tel1(bezet[o >>> 5] & ((1 << (o & 31)) - 1)), rx = gx - x - 0.5, ry = gy - y - 0.5, rz = gz - z - 0.5;
+    const w = o >>> 5, rx = gx - x - 0.5, ry = gy - y - 0.5, rz = gz - z - 0.5;
+    let c = voor[w >> 2] + tel1(bezet[w] & ((1 << (o & 31)) - 1)); for (let i = w & ~3; i < w; i++) c += tel1(bezet[i]);
+    let k = begin[c >> 3]; for (let i = c & ~7; i < c; i++) k += tel[i];
     let best = Infinity, wie = -1, kant = 1, zij = false;
-    for (let k = begin[c]; k < begin[c + 1]; k++) {
+    for (const eind = k + tel[c]; k < eind; k++) {
       const r = richting[k], nx = RX[r], ny = RY[r], nz = RZ[r], nd = nx * dx + ny * dy + nz * dz, s0 = nx * rx + ny * ry + nz * rz, v1 = plek[k] / PLEK, v0 = v1 - dik[k] / PLEK, si = s0 + nd * tin;
       let t, richel = false;
       if (langs >= 0 && v1 - v0 > STAP && si < v1 - STAP && si > v0 + STAP) { t = tin; richel = true; }      // hij komt van opzij een dikke muur in
@@ -88,7 +91,7 @@ export function maakRuimte(buf) {
       best = t; wie = k; kant = nd < 0 ? 1 : -1; zij = richel;
     }
     if (wie < 0) return false;
-    raak.t = best * C; raak.plaat = wie; raak.stof = stof[kant > 0 ? wie : wie + G]; raak.doos = -1;
+    raak.t = best * C; raak.plaat = wie; raak.stof = stof[kant > 0 ? wie : wie + G]; raak.rug = stof[kant > 0 ? wie + G : wie]; raak.doos = -1;
     if (zij) { raak.nx = langs === 0 ? -Math.sign(dx) : 0; raak.ny = langs === 1 ? -Math.sign(dy) : 0; raak.nz = langs === 2 ? -Math.sign(dz) : 0; }
     else { const r = richting[wie]; raak.nx = kant * RX[r]; raak.ny = kant * RY[r]; raak.nz = kant * RZ[r]; }
     return true;
@@ -138,7 +141,7 @@ export function maakRuimte(buf) {
     if (dy > -1e-4 || py <= kop.grond[0]) return false;
     const t = (kop.grond[0] - py) / dy;
     if (t >= ver) return false;
-    raak.t = t; raak.plaat = -1; raak.stof = kop.grond[1]; raak.doos = -1; raak.nx = raak.nz = 0; raak.ny = 1;
+    raak.t = t; raak.plaat = -1; raak.stof = raak.rug = kop.grond[1]; raak.doos = -1; raak.nx = raak.nz = 0; raak.ny = 1;
     return true;
   }
   /** Losse dozen die kunnen bewegen, zoals een wagon. doos: { midden, half, draai (rad, om de hoogte), stof }. */
@@ -152,7 +155,7 @@ export function maakRuimte(buf) {
     }
     if (wie < 0) return false;
     const d = dozen[wie], s = raak.nx;
-    raak.t = best; raak.plaat = -1; raak.doos = wie; raak.stof = d.stof;
+    raak.t = best; raak.plaat = -1; raak.doos = wie; raak.stof = raak.rug = d.stof;
     raak.nx = as === 0 ? s * d.c : as === 2 ? -s * d.s : 0; raak.ny = as === 1 ? s : 0; raak.nz = as === 0 ? s * d.s : as === 2 ? s * d.c : 0;
     return true;
   }
@@ -166,10 +169,11 @@ export function maakRuimte(buf) {
     let af = 0, wand = -1e9, uit = 2;
     for (let k = 0; k < 24 && d - af > LOS; k++) {
       if (!straal(ax + dx * af, ay + dy * af, az + dz * af, dx, dy, dz, d - af - LOS)) break;
-      const s = raak.stof * B, ver = af + raak.t, deel = Math.min(1, (ver * Math.abs(raak.nx * dx + raak.ny * dy + raak.nz * dz)) / OPEN);
-      if (!laatDoor[raak.stof]) { door.fill(0); return 0; }
-      // voor- en achterkant van dezelfde wand tellen samen een keer: de zwaarste van de twee
-      if (ver - wand > DUN) { for (let b = 0; b < B; b++) { door[b] *= hier[b]; hier[b] = tegen[s + b] ** deel; } } else for (let b = 0; b < B; b++) hier[b] = Math.min(hier[b], tegen[s + b] ** deel);
+      const s = raak.stof * B, r = raak.rug * B, ver = af + raak.t, deel = Math.min(1, (ver * Math.abs(raak.nx * dx + raak.ny * dy + raak.nz * dz)) / OPEN);
+      if (!laatDoor[raak.stof] || !laatDoor[raak.rug]) { door.fill(0); return 0; }
+      // voor- en achterkant van dezelfde wand tellen samen een keer: de zwaarste van de twee. Een ruit met vitrage erachter is in het rooster vaak een
+      // plaat, met glas aan de ene en gordijn aan de andere kant: kijk dus altijd ook naar de rug
+      if (ver - wand > DUN) { for (let b = 0; b < B; b++) { door[b] *= hier[b]; hier[b] = Math.min(tegen[s + b], tegen[r + b]) ** deel; } } else for (let b = 0; b < B; b++) hier[b] = Math.min(hier[b], Math.min(tegen[s + b], tegen[r + b]) ** deel);
       wand = ver; af = ver + 0.02; uit = 1;
     }
     for (let b = 0; b < B; b++) door[b] *= hier[b];
@@ -313,10 +317,13 @@ export function maakGalm(buf, R) {
    *    punt      waar je het vandaan hoort komen: de bron zelf, of de eerste hoek waar het geluid omheen buigt
    *    rest      m: hoe ver het vanaf punt nog is, langs de weg die het geluid aflegt
    *    sterkte   per toonhoogte, als deel van wat je zonder obstakels op die afstand zou horen (energie). Lucht en vloer tellen mee
-   *    galm      per toonhoogte: hoe sterk de galm van deze bron hier is, ten opzichte van de bron zelf op 1 m (energie) */
-  function bron(oor, q, h, bijQ, vloer = null) {
-    const d = Math.max(0.1, lengte(oor, q)), u = { soort: 0, punt: q, rest: 0, sterkte: new Float32Array(B), galm: new Float32Array(B) };
-    if (!bijQ.wie.length) return vanVer(oor, q, h, u, d);
+   *    galm      per toonhoogte: hoe sterk de galm van deze bron hier is, ten opzichte van de bron zelf op 1 m (energie)
+   *  stroom: q is geen plek maar een richting. Zo'n geluid komt van overal daar, zoals de stad, en is buiten overal even luid. */
+  function bron(oor, q, h, bijQ, vloer = null, stroom = false) {
+    const u = { soort: 0, punt: q, rest: 0, sterkte: new Float32Array(B), galm: new Float32Array(B) };
+    if (stroom) return vanVer(oor, q.map((v) => v / Math.hypot(...q)), h, u, () => 1);
+    const d = Math.max(0.1, lengte(oor, q));
+    if (!bijQ.wie.length) return vanVer(oor, q.map((v, k) => (v - oor[k]) / d), h, u, (b) => Math.exp(-R.dempt[b] * d) / d ** 2);
     const r = R.recht(oor[0], oor[1], oor[2], q[0], q[1], q[2]);
     let af = d;
     if (r) { u.soort = r; u.sterkte.set(R.door); }
@@ -343,12 +350,12 @@ export function maakGalm(buf, R) {
     const c = hoeken < 2 || dik < 0.1 ? 1 : (1 + ((5 * golf) / dik) ** 2) / (1 / 3 + ((5 * golf) / dik) ** 2);
     return Math.min(hoeken < 2 ? 20 : 25, 10 * Math.log10(3 + (20 / golf) * c * Math.max(0, om))) + 5 * Math.max(0, hoeken - 2);
   }
-  /** Een bron ver buiten het station, zoals een kerktoren: alleen de windrichting telt. Ook achter het gebouw hoor je hem nog, om het dak heen gebogen. Hier
-   *  is sterkte het deel van wat je op 1 m zou horen, en ver de richting waar het vandaan komt. */
-  function vanVer(oor, q, h, u, d) {
-    const r = q.map((v, k) => (v - oor[k]) / d), s = r[1] > 0.2588 ? 8 : Math.floor(Math.atan2(r[2], r[0]) / 0.785398163 + 8.5) % 8, vrij = R.recht(oor[0], oor[1], oor[2], oor[0] + r[0] * 300, oor[1] + r[1] * 300, oor[2] + r[2] * 300) === 2;
+  /** Geluid van ver buiten het station, zoals een kerktoren: alleen de richting r telt. Ook achter het gebouw hoor je het nog, om het dak heen gebogen. buiten:
+   *  het deel van zijn sterkte dat er in de open lucht van over is. Hier is sterkte het deel dat bij je oor aankomt, en ver de kant waar het vandaan komt. */
+  function vanVer(oor, r, h, u, buiten) {
+    const s = r[1] > 0.2588 ? 8 : Math.floor(Math.atan2(r[2], r[0]) / 0.785398163 + 8.5) % 8, vrij = R.recht(oor[0], oor[1], oor[2], oor[0] + r[0] * 300, oor[1] + r[1] * 300, oor[2] + r[2] * 300) === 2;
     u.soort = 4; u.ver = r;
-    for (let b = 0; b < B; b++) { const e = h.ver[s * B + b], om = 0.01 * [1, 0.6, 0.3][b] * Math.min(1, h.ver[8 * B + b]), k = Math.exp(-R.dempt[b] * d) / d ** 2; u.sterkte[b] = (vrij ? 1 : Math.max(e, om)) * k; u.galm[b] = (vrij ? Math.max(0, e - 1) : 0) * k; }
+    for (let b = 0; b < B; b++) { const e = h.ver[s * B + b], om = 0.01 * [1, 0.6, 0.3][b] * Math.min(1, h.ver[8 * B + b]), k = buiten(b); u.sterkte[b] = (vrij ? 1 : Math.max(e, om)) * k; u.galm[b] = (vrij ? Math.max(0, e - 1) : 0) * k; }
     if (!vrij) { const k = [0, 1, 2].map((c) => h.verkant[s * 3 + c]), l = Math.hypot(...k); if (l > 0.05) u.ver = k.map((v) => v / l); }
     return u;
   }
@@ -412,16 +419,16 @@ export function vormVan(verloop, tijden, B = 3) {
   return { kort, D, T, som };
 }
 
-/** Alles wat de geluidsmotor moet weten over een plek. bronnen: per bron { nr, p, bij }. */
+/** Alles wat de geluidsmotor moet weten over een plek. bronnen: per bron { nr, p, bij, stroom }. */
 export function rondom(G, oor, bronnen) {
   const b = G.bij(oor), h = G.hier(b), vloer = G.onder(oor), { som, ...vorm } = vormVan(h.verloop, G.kop.tijden);
   if (bronnen.length) G.wegen(b);
-  return { vorm, som, kant: h.kant, nagalm: h.nagalm, vloer, vlakken: G.vlakken(oor), wegen: bronnen.map((q) => [q.nr, G.bron(oor, q.p, h, q.bij, vloer)]) };
+  return { vorm, som, kant: h.kant, nagalm: h.nagalm, vloer, vlakken: G.vlakken(oor), wegen: bronnen.map((q) => [q.nr, G.bron(oor, q.p, h, q.bij, vloer, q.stroom)]) };
 }
 
 // ---------------------------------------------------------------- in de browser: een eigen draad
-// Erin: { klank, galm } (de ingepakte bestanden), daarna { oor, bronnen: [[nr, plek], ...], weg: [nr, ...], dozen, sprong }. Alleen wat veranderd is hoeft mee.
-// Eruit: { klaar, bomen, stoffen }, daarna telkens { ruimte, sprong, ms }.
+// Erin: { klank, galm } (de ingepakte bestanden), daarna { oor, bronnen: [[nr, plek, stroom], ...], weg: [nr, ...], dozen, sprong }. Alleen wat veranderd is
+// hoeft mee. Eruit: { klaar, geluiden, bomen, stoffen } of { fout }, daarna telkens { ruimte, sprong, ms }.
 if (typeof WorkerGlobalScope === 'function' && self instanceof WorkerGlobalScope) {
   const pakUit = async (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(), bronnen = new Map();
   let R, G, vraag = null, bezig = false;
@@ -430,17 +437,16 @@ if (typeof WorkerGlobalScope === 'function' && self instanceof WorkerGlobalScope
     if (!vraag || !G) return;
     const { oor, sprong } = vraag, t = performance.now();
     vraag = null;
-    const ruimte = rondom(G, oor, [...bronnen.values()]);
-    postMessage({ ruimte, sprong, ms: performance.now() - t });
+    try { postMessage({ ruimte: rondom(G, oor, [...bronnen.values()]), sprong, ms: performance.now() - t }); } catch (e) { vraag ??= { oor, sprong }; console.error('geluid:', e.message); }          // de volgende plek maakt het dan af
   };
   self.onmessage = async ({ data }) => {
     if (data.klank) {
-      R = maakRuimte(await pakUit(data.klank)); G = maakGalm(await pakUit(data.galm), R);
-      for (const q of bronnen.values()) q.bij = G.bij(q.p);
-      postMessage({ klaar: true, bomen: G.kop.bomen, stoffen: R.kop.stoffen.map((s) => s.naam) });
+      try { R = maakRuimte(await pakUit(data.klank)); G = maakGalm(await pakUit(data.galm), R); } catch (e) { postMessage({ fout: `het klankmodel is niet te lezen: ${e.message}` }); return; }
+      for (const q of bronnen.values()) q.bij = q.stroom ? null : G.bij(q.p);
+      postMessage({ klaar: true, geluiden: G.kop.geluiden, bomen: G.kop.bomen, stoffen: R.kop.stoffen.map((s) => s.naam) });
     }
     if (data.dozen && R) R.zetDozen(data.dozen);
-    for (const [nr, p] of data.bronnen || []) bronnen.set(nr, { nr, p, bij: G ? G.bij(p) : null });
+    for (const [nr, p, stroom] of data.bronnen || []) bronnen.set(nr, { nr, p, stroom, bij: G && !stroom ? G.bij(p) : null });
     for (const nr of data.weg || []) bronnen.delete(nr);
     if (data.oor) vraag = { oor: data.oor, sprong: data.sprong || vraag?.sprong || 0 };
     if (vraag && G && !bezig) { bezig = true; setTimeout(reken); }          // liggen er meer vragen klaar, dan telt alleen de laatste

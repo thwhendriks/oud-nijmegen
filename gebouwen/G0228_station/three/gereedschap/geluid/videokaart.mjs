@@ -48,6 +48,7 @@ export function videokaart(werk, instellingen, groepen, { naam = 'vorm', stil = 
   }
   const demping = lucht.demping_db_per_km.map((x) => (x / 1000) * Math.LN10 * 0.1);        // energie, per meter
   const stoffen = Object.values(stof).map((s) => ({ op: s.neemt_op, door: s.houdt_tegen_db ? s.houdt_tegen_db.map((d) => 10 ** (-d / 10)) : new Array(B).fill(0), strooi: s.strooit, laat: s.houdt_tegen_db ? vanzelf(s) : 0 }));
+  const spullen = Object.values(instellingen.inrichting || {}).flatMap((d) => { const k = Object.keys(stof).indexOf(d.stof); if (k < 0) throw new Error(`inrichting van "${d.stof}": die stof staat niet in geluid.toml`); return d.dozen.flatMap(([van, tot]) => [...van, d.m2_per_m3, ...tot, k]); });
   const draai = (taken) => {
     writeFileSync(join(werk, 'opdracht.json'), JSON.stringify({ taken, stoffen }));
     execFileSync(prog, [vorm, join(werk, 'opdracht.json'), werk], { stdio: ['ignore', 'ignore', stil ? 'pipe' : 'inherit'] });
@@ -75,7 +76,7 @@ export function videokaart(werk, instellingen, groepen, { naam = 'vorm', stil = 
     plekken(plekken, kaart, { stralen = 16384, rondes = 1, tijd = 6, vakV = 24, bakV = 0.005, bakL = 0.02, tot = vakV * bakV, bolstraal = 1, zaad = 1, grond = 0, grondstof = 0, schoon = 0, golf = true, genoeg = 0.02 } = {}) {
       const d = new DataView(new ArrayBuffer(plekken.length * 40)), ruim = this.ruimte(plekken), vakL = Math.round(tijd / bakL), Z = kaart.inhoud.length;
       plekken.forEach(({ p, zone, bron = p }, i) => { p.forEach((x, k) => d.setFloat32(i * 40 + k * 4, x, true)); d.setUint32(i * 40 + 12, zone, true); bron.forEach((x, k) => d.setFloat32(i * 40 + 16 + k * 4, x, true)); d.setFloat32(i * 40 + 28, plekken[i].bol || 0, true); d.setFloat32(i * 40 + 32, ruim[i] ? 1 / ruim[i] : 0, true); });
-      const taak = { soort: 'plekken', inhoud: kaart.inhoud.map((v) => 1 / Math.max(v, 1e-3)),
+      const taak = { soort: 'plekken', spullen, inhoud: kaart.inhoud.map((v) => 1 / Math.max(v, 1e-3)),
         vast: { snelheid: lucht.snelheid_m_s, bakV, bakL, tot, verst: tijd * lucht.snelheid_m_s, bolstraal, doorgaan: 0.12, dun: 0.8, cel: kaart.cel, grond, vakV, vakL, zones: Z, stralen, rondes, zaad: zaad * 100000, grondstof, N: kaart.N, schoon, van: kaart.van, genoeg,
           lucht: demping, golf: banden.hz.map((hz) => (golf ? lucht.snelheid_m_s / hz / 2 : 0)) } };
       const merk = createHash('sha1').update(readFileSync(join(HIER, 'klank.metal'))).update(JSON.stringify([taak, stoffen, statSync(vorm).size])).update(Buffer.from(d.buffer)).update(kaart.zones).digest('hex').slice(0, 12), los = `plek_${merk}`, pad = join(werk, `${los}.bin`);

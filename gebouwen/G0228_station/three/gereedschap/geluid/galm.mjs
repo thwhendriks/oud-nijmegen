@@ -179,7 +179,7 @@ function zoneKaart(L, zone, aantal, klank) {
 }
 
 /** Wat de videokaart per plek telde, in de drie toonhoogtes van de kijker en in bytes. */
-export function pakGalm(L, buren, zone, zones, r, live, bomen = []) {
+export function pakGalm(L, buren, zone, zones, r, live, meer = {}) {
   const n = L.length, B = live.length, T = TIJDEN.length - 1, V = 9, byte = (x) => Math.max(0, Math.min(255, Math.round(x))), db = (x, [van, stap]) => byte((10 * Math.log10(Math.max(x, 1e-30)) - van) / stap);
   const u = { plek: new Int16Array(n * 3), ruim: new Uint8Array(n), zone: Uint8Array.from(zone), burental: new Uint8Array(n), buren: null, verloop: new Uint8Array(T * B * n), kant: new Int8Array(3 * n),
     ver: new Uint8Array(V * B * n), verkant: new Int8Array(V * 3 * n), elders: new Uint8Array(zones * B * n) };
@@ -196,7 +196,7 @@ export function pakGalm(L, buren, zone, zones, r, live, bomen = []) {
     });
     for (let s = 0; s < V; s++) { const v = p.verKant(s), e = p.ver(s, 3); for (let k = 0; k < 3; k++) u.verkant[(s * 3 + k) * n + i] = e > 0 ? richting(v[k] / e) : 0; }
   }
-  return pakIn({ versie: 1, aantal: n, zones, schaal: SCHAAL, db: DB, dbver: VER, tijden: TIJDEN, bomen }, u);
+  return pakIn({ versie: 1, aantal: n, zones, schaal: SCHAAL, db: DB, dbver: VER, tijden: TIJDEN, ...meer }, u);
 }
 /** Energie per stuk van TIJDEN, gemiddeld over de octaven in l. Zonder wat na een kaats aankomt: dat rekent de kijker zelf uit, precies voor waar je
  *  staat. */
@@ -227,6 +227,28 @@ function boomgroepen(pad) {
   });
 }
 
+/** De geluiden uit geluid.toml, zoals de kijker ze krijgt. Verandert het model, dan kan een vaste plek ineens in een muur zitten: dan moet iemand kiezen. */
+function geluidenVan({ geluid = {} }, R) {
+  return Object.fromEntries(Object.entries(geluid).map(([naam, { bron, betrouwbaarheid, ...g }]) => {
+    for (const p of g.plekken || []) { const vrij = Math.min(...rondom(200).map((r) => (R.straal(...p, ...r, 1) ? R.raak.t : 1))); if (vrij < 0.12) throw new Error(`geluid "${naam}" op ${p.join(', ')} zit in een muur of dak: kies een andere plek in geluid.toml`); }
+    return [naam, g];
+  }));
+}
+
+/** Staan de bedachte spullen uit geluid.toml binnen, en is het daar nog steeds leeg? Zo niet, dan is het gebouw veranderd en moet iemand kiezen. */
+function keurInrichting({ inrichting = {}, rooster }, R) {
+  for (const [naam, { dozen }] of Object.entries(inrichting)) for (const [van, tot] of dozen) {
+    let buiten = 0, vloer = 0;
+    for (let i = 0; i < 200; i++) {
+      const p = van.map((v, k) => v + (tot[k] - v) * ((i * [0.754878, 0.569840, 0.4301597][k] + 0.5) % 1)), dicht = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].filter((r) => R.straal(...p, ...r, 60)).length;
+      if (dicht < 5) buiten++;
+      if (R.straal(...p, 0, -1, 0, 12) && p[1] - R.raak.t > rooster.grond_m + 0.45) vloer++;
+    }
+    if (buiten > 10) throw new Error(`[inrichting.${naam}] in geluid.toml: de doos van ${van} tot ${tot} steekt buiten het gebouw`);
+    if (vloer > 60) throw new Error(`[inrichting.${naam}] in geluid.toml: er ligt nu een vloer in de doos van ${van} tot ${tot}. Staat de echte inrichting in het model, haal dit blok dan weg`);
+  }
+}
+
 /** Welke platen van het klankmodel kan een straal raken? Vanaf alle plekken en vanaf losse punten tot 8 m hoog, alle kanten op. */
 export function raakPlaten(R, L, Z, aantal) {
   const raak = new Uint8Array(aantal), D = rondom(3000), [NX, NY, NZ] = Z.N, bij = (p, stap, van) => { for (let k = van; k < D.length; k += stap) { let af = 0; for (let q = 0; q < 6; q++) { if (!R.straal(p[0] + D[k][0] * af, p[1] + D[k][1] * af, p[2] + D[k][2] * af, ...D[k], 300 - af)) break; if (R.raak.plaat >= 0) raak[R.raak.plaat] = 1; if (!R.laatDoor[R.raak.stof]) break; af += R.raak.t + 0.02; } } };
@@ -239,7 +261,8 @@ export function raakPlaten(R, L, Z, aantal) {
 export function bereidVoor(WERK, zeg = () => {}) {
   mkdirSync(WERK, { recursive: true });
   const UIT = resolve(process.env.THREE_UIT || join(THREE_MAP, 'uit')), DELEN = resolve(process.env.THREE_DELEN || join(THREE_MAP, 'delen'));
-  const I = leesInstellingen(), manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), stof = stofVan(I), kop = kopKlank(I);
+  const I = leesInstellingen(), manifest = JSON.parse(readFileSync(join(UIT, 'scene.json'), 'utf8')), stof = stofVan(I), kop = kopKlank(I), { gebouwd } = manifest, bij = join(DELEN, 'inhoud.json');
+  if (existsSync(bij)) { const van = JSON.parse(readFileSync(bij, 'utf8')).gebouwd; if (van !== gebouwd) throw new Error(`THREE_UIT is de bouw van ${gebouwd}, THREE_DELEN die van ${van}: die horen niet bij elkaar`); }
   const soorten = Object.values(manifest.groepen).map((g) => stof(g.mat));          // eerst alle materialen langs: een onbekend materiaal moet meteen opvallen
   // tussenresultaten krijgen een merk in hun naam: verandert het model of een instelling, dan komt er een nieuwe
   const merk = (...wat) => createHash('sha1').update(JSON.stringify([...['buiten.glb', 'binnen.glb', 'scene.json'].map((f) => { const s = statSync(join(UIT, f)); return [s.size, s.mtimeMs]; }), soorten, ...wat])).digest('hex').slice(0, 10);
@@ -253,13 +276,14 @@ export function bereidVoor(WERK, zeg = () => {}) {
   if (aantal > 254) throw new Error(`${aantal} zones, dat zijn er te veel`);
   const Z = zoneKaart(L, zone, aantal, leesKlank(klank));
   zeg(`${aantal} zones, van ${Math.round(Math.min(...Z.inhoud))} tot ${Math.round(Math.max(...Z.inhoud))} m3`);
-  return { I, kop, kaart, DELEN, klank, L, buren, zone, aantal, Z, grondstof: kop.grond[1] };
+  return { I, kop, kaart, DELEN, klank, L, buren, zone, aantal, Z, gebouwd, grondstof: kop.grond[1] };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const WERK = process.argv[2], t0 = performance.now(), zeg = (s) => console.log(`${((performance.now() - t0) / 1000).toFixed(1).padStart(6)} s  ${s}`);
   if (!WERK) throw new Error('geef een werkmap op');
-  const { I, kop, kaart, DELEN, klank, L, buren, zone, aantal, Z, grondstof } = bereidVoor(WERK, zeg);
+  const { I, kop, kaart, DELEN, klank, L, buren, zone, aantal, Z, gebouwd, grondstof } = bereidVoor(WERK, zeg), R = maakRuimte(klank), geluiden = geluidenVan(I, R);
+  keurInrichting(I, R);
   const taken = L.map((l, i) => ({ p: l.p, zone: zone[i], bol: bolVan(l.ruim) })), r = kaart.plekken(taken, Z, { ...REKEN, grondstof }), meer = L.map(() => []);
   // In een hal kaatst elke straal wel honderd keer en is het toeval klein. Buiten vliegen de meeste meteen weg: daar scheelt het meer, maar kost de som ook
   // minder. Doe hem daar dus vaker
@@ -272,9 +296,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   });
   const schrijf = (naam, { ruw, in: klein }) => { writeFileSync(join(DELEN, naam), klein); zeg(`${naam}: ${(klein.length / 1e3).toFixed(0)} kB, uitgepakt ${(ruw.length / 1e6).toFixed(2)} MB`); };
   const bomen = boomgroepen(join(DELEN, 'planten_l_0.bin'));
-  zeg(`${bomen.length} groepen bomen`);
-  schrijf('galm.bin', pakGalm(L, buren, zone, aantal, { ...r, plek: (i) => r.plek(i, meer[i]) }, I.banden.live, bomen));
-  const K = leesKlank(klank), dun = dunUit(K, raakPlaten(maakRuimte(klank), L, Z, K.stof.length / 2));
+  zeg(`${bomen.length} groepen bomen, ${Object.keys(geluiden).length} soorten geluid`);
+  schrijf('galm.bin', pakGalm(L, buren, zone, aantal, { ...r, plek: (i) => r.plek(i, meer[i]) }, I.banden.live, { gebouwd, bomen, geluiden }));        // gebouwd: zie geluidBij in delen_site.mjs
+  const K = leesKlank(klank), dun = dunUit(K, raakPlaten(R, L, Z, K.stof.length / 2));
   zeg(`${dun.stof.length / 2} van de ${K.stof.length / 2} platen kan een straal raken`);
-  schrijf('klank.bin', pakIn(kop, dun));
+  schrijf('klank.bin', pakIn({ ...kop, gebouwd }, dun));
 }
