@@ -41,9 +41,9 @@ Werkuitsneden (lokaal, niet in git): `vg_midden.jpg`, `gh_luifel_gevelprofiel.jp
 | Materiaal | natuursteen: licht als de speklagen, en na de brand blijven ze staan als de luifel weg is | HUA 152772 | A |
 | Zuiltje aan zijvak en zijkant | 1,00 m lang, schacht 0,146 m dik, bol 0,234 m (gebouwde maat) | GN11218 en HUA 152772, vier zuiltjes samen vereffend | A |
 | Plaats voor de muur | half in de muur: het hart ligt 0,063 m voor de penant, de dekplaat is gelijk met de voorkant van de houten stijl | GN11218; GH geeft hetzelfde | A |
-| Zuiltje aan de ingang | 1,12 m lang; onder de schacht twee ringen, een vaas met een smalle hals (0,08 m dik) op een schijf, en een kussen van vier lobben met een naad op de hoeken | HUA 152772 (twee), 155204 (twee) | B |
+| Zuiltje aan de ingang | 1,12 m lang; onder de schacht twee ringen, een vaas op een schijf, en een kussen van vier lobben met een naad op de hoeken. De vaas is op zijn smalst 0,14 m dik, bijna zo dik als de schacht; de rand erboven 0,205 m | HUA 155204 (drie), HUA 152772 (twee): rechterrand, zie Waarnemingen | B |
 | Kapiteel | twee lagen: op elke hoek een blad met een dikke rib en een punt die als een schelp voorover hangt, daarboven op elke kant twee holle stelen die in een voluut eindigen | GN11218, HUA 152772 | A opbouw, B het snijwerk (naar HUA 156043) |
-| Holte boven de bol | een terugliggende hals met een uitstekende rand waar acht puntjes aan hangen, die naar binnen buigen; bij de ingang vier, op de hoeken | HUA 152772; GN11218 | A, B bij de ingang |
+| Holte boven de bol | een terugliggende hals met een uitstekende rand waar acht puntjes aan hangen, die naar binnen buigen; bij de ingang vier, op de hoeken. De opening is laag: 0,025 m aan de hals, 0,03 m aan de buitenkant | HUA 152772; GN11218 | A, B bij de ingang |
 | Houten stijl | 0,15 m breed, 0,17 m voor de penant; bloem met acht blaadjes vlak boven het zuiltje | GN11218; GH 0,167 m | A |
 | Korbeel | S-vorm met een grote en een kleine voluut op de zijkant, gesneden voorkant | GH; GN11218 | A vorm, B het blad op de voorkant |
 | Klok op de rand | hart 5,90 m, doorsnede 0,87 m | GN8177, F33007 (ronde 19) | B |
@@ -59,6 +59,14 @@ Werkuitsneden (lokaal, niet in git): `vg_midden.jpg`, `gh_luifel_gevelprofiel.jp
 - **Naast de penant is het zuiltje 5% smaller dan op GN11218.** Het is gemeten met de speklagen als maat en gaat dus mee met de factor 0,958 van
   de gevelhoogten; de penant houdt zijn getekende breedte (beslispunt 0.1.9). De verhoudingen van het zuiltje zelf blijven zo die van de foto.
 - **GH tekent draaiende ribben op de bol**; op de foto's lopen ze recht omlaag.
+- **De hals van de vaas is bijna zo dik als de schacht.** Afgelezen aan de rechterrand, want links is de steen op alle foto's grijs tegen een grijze muur. Op HUA 155204 staat
+  de rechterrand van twee zuiltjes (x 3285 en 3609, y 2426-2452) scherp tegen een zwart venstergat: straal 0,075 en 0,079 m in tekenmaat, met de schacht (0,076 m) als maat. Het
+  derde (x 3895) geeft 0,068, de twee op HUA 152772 geven 0,070 en 0,080. Aangehouden: 0,072 (0,14 m dik, gebouwd). Even was hij 0,08 m dik: dat was een verkeerde lezing.
+- **De opening tussen de rand en de bol, in tekenmaat boven de onderkant.** Rand op 0,147 m op beide foto's. De bol begint op HUA 152772 op 0,118 m, op GN11218 op 0,113-0,115 m
+  (rechter zuiltje) en 0,103-0,107 m (linker). Het model heeft 0,146 en 0,120 aan de hals, 0,113 waar de bol naar buiten rolt. De puntjes staan op GN11218 waar het model ze heeft.
+- **Die opening is op GN11218 niet donker**, op de linkerkant van elk puntje na. Ook de onderkant van de bol en van het schijfje is daar licht: er valt licht van het plein onder de
+  luifel. Met licht van schuin onder geeft het model hetzelfde beeld. In een render van het gebouw is de opening wel bijna zwart. Dat komt niet van de vorm maar van het materiaal
+  `natuursteen`, dat roet legt in alles wat binnen 0,7 m onder iets anders zit (`_vuil` in `bouwlib/materialen.py`), dus op alle steen onder de luifel.
 - **Het zuiltje opzij van de ingang staat op de voorste penant, niet op de zijarm.** Doorsnede GH tekent het daar. Een camera op HUA 152772,
   gepast op de andere zuiltjes (4 tot 15 beeldpunten fout), legt het 0,22 m voor het gevelvlak: midden op de zijkant van de penant. Erboven
   zitten op die foto de resten van de stijl in het metselwerk. Daar stond dus ook een stijl met een schoor, die het zijschild van de luifel

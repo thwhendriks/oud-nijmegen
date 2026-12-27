@@ -4436,13 +4436,25 @@ beeld is gehakt. Dit zuiltje is de proef voor die manier van werken.
   boorgaten in de oksels. Alleen wat echt ondersneden is, de bladpunt en de voluut, is klei.
 - **De holte boven de bol hoort er te zijn.** HUA 152772 laat zien wat erin zit: een terugliggende hals, met een rand waar acht V-vormige puntjes aan hangen die naar binnen
   buigen. Rand en puntjes zijn nu één stuk.
-- **De voet aan de ingang was verkeerd gelezen.** Vier zuiltjes (HUA 152772 twee, HUA 155204 twee), sterk vergroot, zijn het eens: de hals van de vaas is 0,08 m dik in plaats van
-  0,14 m, de twee ringen staan 0,05 m uit elkaar, en het kussen heeft vier lobben met een naad op de hoeken. B.
+- **De voet aan de ingang opnieuw gelezen.** Op HUA 152772 en HUA 155204 staan de twee ringen 0,05 m uit elkaar en heeft het kussen vier lobben met een naad op de hoeken. B.
+  De hals van de vaas maakte ik daarbij te dun (0,08 m); hieronder staat hoe dat is hersteld.
 - **5% smaller dan op de foto, vergeleken met de penant.** Het zuiltje is gemeten met de speklagen als maat en gaat mee met de factor 0,958 van de gevelhoogten. De penant houdt
   zijn getekende breedte. Dat is het gevolg van beslispunt 0.1.9, niet van dit zuiltje.
 - **Toets:** was, nu en foto naast elkaar in pull request 262; het zuiltje staat ook in het gebouw naast GN11218 en HUA 152772. Lichte kijker buiten 2.338.777 driehoeken
   tegen 2.338.175 op `main`, webmodel 361.234 tegen 361.146: daar staan nu veertien zuiltjes met een stijl, op `main` twaalf stijlen.
   Eén zuiltje heeft 68.720 driehoeken (ingang 73.224), één gaas per soort; licht 1.906 en 2.134.
+
+**Twee punten uit de review van 27-12-2026.**
+
+- **De hals van de vaas was te dun.** De review-agent vroeg welke rand was afgelezen. Dat bleek de linker te zijn, en daar is de steen grijs tegen een grijze muur: ik las de schaduw als
+  rand. Rechts staat op HUA 155204 een zwart venstergat achter de steen. Vijf zuiltjes langs die rand gemeten, met de schacht als maat: straal 0,068 tot 0,080 m, aangehouden 0,072
+  (was 0,044). De rand boven de hals werd 0,107 in plaats van 0,0975 en de twee ringen gaan 0,007 m omhoog. De hals is nu 0,84 keer de schacht, op de foto 0,85.
+- **De opening tussen rand en bol.** Uitgerold op beide foto's: rand op 0,147 m, bol op 0,118 m (HUA 152772) en 0,103 tot 0,115 m (GN11218). Het model had 0,146 en 0,107 tot 0,113, dus
+  de hoogte klopte. Wel loopt de bol op HUA 152772 hoger door naar de hals; dat doet het model nu ook, en de opening is aan de hals 0,025 m in plaats van 0,032 m.
+- **Bijna zwart in het gebouw: dat is het materiaal.** `natuursteen` legt roet in alles wat binnen 0,7 m onder iets anders zit. Onder de luifel worden daardoor de zuiltjes en de speklagen
+  donker, terwijl ze op GN11218 en HUA 152772 licht zijn. Zonder dat roet, en met licht van het plein, lijkt de opening op GN11218. Het materiaal hoort bij de hele buitenkant; daarom is
+  het hier niet veranderd maar voorgelegd in pull request 262. In de kijker speelt het niet: daar wordt de steen op een los vlak gebakken.
+- Lichte kijker buiten 2.338.713 driehoeken, webmodel 361.234.
 
 ### Na de review: het kapiteel op de gaanderij opnieuw gehakt (#252, Claude Opus 5.6, 27-12-2026)
 

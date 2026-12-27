@@ -183,12 +183,13 @@ def bol(maat, schijf, ribben, fijn=16, rijen=26):
         if q > rs + 0.003 and z > hs + 0.0008:
             prof.append((q, z))
             diep.append(min(1.0, (q - rs) / 0.030 + 0.25) * min(1.0, q / (0.70 * r)) ** 0.8)
-    for a in (45, 90) if grof else range(9, 91, 9):                           # de bovenrand rolt naar binnen
+    for a in (45, 80) if grof else range(9, 82, 9):                           # de bovenrand rolt naar binnen ...
         w = math.radians(a)
         prof.append((r - 0.0215 + 0.0215 * math.cos(w), wijd + (boven - wijd) * math.sin(w)))
         diep.append(float(np.interp(a, [0, 25, 70, 90], [1, 1, 0.30, 0.12])))
-    prof.append((r - 0.038, boven - 0.003))
-    diep.append(0.0)
+    schouder = [(r - 0.0265, boven + 0.0030), (r - 0.0365, boven + 0.0068)]   # ... en loopt door tot in de hals (GN11218, HUA 152772)
+    prof += schouder[1:] if grof else schouder
+    diep += [0.0] if grof else [0.06, 0.0]
     T = np.gradient(np.array(prof), axis=0)
     T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]
     seg, P, V, rij = ribben * fijn, [], [], []
