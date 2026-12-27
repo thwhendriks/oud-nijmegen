@@ -46,9 +46,10 @@ export function maakRuimte(buf) {
   const { kop, bezet, tel, richtingen, richting, plek, dik, masker, stof } = leesKlank(buf), { C, N: [NX, NY, NZ], van: [X0, Y0, Z0], live: banden, snelheid } = kop, G = stof.length / 2;
   const RX = new Float32Array(richtingen.length / 3), RY = RX.slice(), RZ = RX.slice(), DX = NX / 2, DZ = NZ / 2;
   for (let i = 0; i < RX.length; i++) { const [x, y, z] = richtingen.subarray(i * 3), l = Math.hypot(x, y, z); RX[i] = x / l; RY[i] = y / l; RZ[i] = z / l; }
-  const B = banden.length, PLEK = kop.plek, D = afstanden(bezet, NX, NY, NZ), voor = new Uint32Array(bezet.length), begin = new Uint32Array(tel.length + 1);
-  for (let i = 0, n = 0; i < bezet.length; i++) { voor[i] = n; n += tel1(bezet[i]); }
-  for (let i = 0; i < tel.length; i++) begin[i + 1] = begin[i] + tel[i];
+  const B = banden.length, PLEK = kop.plek, D = afstanden(bezet, NX, NY, NZ), voor = new Uint32Array((bezet.length >> 2) + 1), begin = new Uint32Array((tel.length >> 3) + 1);
+  // hoeveel blokjes er al waren, en hoeveel platen. Alleen om de vier en om de acht: het laatste stukje tellen we er bij een treffer bij. Dat scheelt 1,6 MB
+  for (let i = 0, n = 0; i < bezet.length; i++) { if (!(i & 3)) voor[i >> 2] = n; n += tel1(bezet[i]); }
+  for (let i = 0, n = 0; i < tel.length; i++) { if (!(i & 7)) begin[i >> 3] = n; n += tel[i]; }
   const gem = (r) => banden.map((b) => b.reduce((s, k) => s + r[k], 0) / b.length), S = kop.stoffen.length;
   const blijft = new Float32Array(S * B), strooit = Float32Array.from(kop.stoffen, (s) => s.strooi), tegen = new Float32Array(S * B), dempt = Float32Array.from(gem(kop.lucht), (x) => (x / 1000) * Math.LN10 * 0.1);      // energie; dempt: per meter lucht
   const laatDoor = new Uint8Array(S);
@@ -62,9 +63,11 @@ export function maakRuimte(buf) {
   /** Welke plaat in dit blokje raakt de straal het eerst, tussen tin en tuit? g: begin van de straal, in blokjes. langs: over welke as hij het
    *  blokje binnenkwam (-1: hij begint hier). */
   function inBlokje(o, x, y, z, gx, gy, gz, dx, dy, dz, tin, tuit, langs) {
-    const c = voor[o >>> 5] + tel1(bezet[o >>> 5] & ((1 << (o & 31)) - 1)), rx = gx - x - 0.5, ry = gy - y - 0.5, rz = gz - z - 0.5;
+    const w = o >>> 5, rx = gx - x - 0.5, ry = gy - y - 0.5, rz = gz - z - 0.5;
+    let c = voor[w >> 2] + tel1(bezet[w] & ((1 << (o & 31)) - 1)); for (let i = w & ~3; i < w; i++) c += tel1(bezet[i]);
+    let k = begin[c >> 3]; for (let i = c & ~7; i < c; i++) k += tel[i];
     let best = Infinity, wie = -1, kant = 1, zij = false;
-    for (let k = begin[c]; k < begin[c + 1]; k++) {
+    for (const eind = k + tel[c]; k < eind; k++) {
       const r = richting[k], nx = RX[r], ny = RY[r], nz = RZ[r], nd = nx * dx + ny * dy + nz * dz, s0 = nx * rx + ny * ry + nz * rz, v1 = plek[k] / PLEK, v0 = v1 - dik[k] / PLEK, si = s0 + nd * tin;
       let t, richel = false;
       if (langs >= 0 && v1 - v0 > STAP && si < v1 - STAP && si > v0 + STAP) { t = tin; richel = true; }      // hij komt van opzij een dikke muur in

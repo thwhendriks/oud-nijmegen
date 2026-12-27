@@ -268,6 +268,13 @@ wisselt = 0.025                            # zoveel scheelt de ene stap in tijd 
 bron = "Tegels 61 tot 64, eiken 60 tot 61 en beton 46 tot 54 dB(A) op 1 m, zie [meting.voet]; de andere vloeren zijn geschat. Tempo: https://pmc.ncbi.nlm.nih.gov/articles/PMC6337834/ en https://peerj.com/articles/3298. Bij gezonde jonge mensen wisselt de tijd van twee stappen meestal minder dan 3%: https://pmc.ncbi.nlm.nih.gov/articles/PMC2731039; de waarde hier is daarbinnen gekozen"
 betrouwbaarheid = "B"
 
+[geluid.kleren]                            # je kleren, een wollen jas en broek, die ritselen als je loopt
+klank = "kleren"
+eigen = true
+db = 33                                    # gemiddeld tijdens het lopen
+bron = "Geschat: zacht, bijna 30 dB onder een stap op tegels. Een meting van gewone wol of katoen is niet gevonden. Zonder dit geritsel hoort een geluidsherkenner in de tunnel een trommel in plaats van voetstappen"
+betrouwbaarheid = "C"
+
 # Hoe sterk een stap per octaaf is, gemeten: geluidsvermogen in dB bij 125, 250, 500, 1000, 2000, 4000 en 8000 Hz. Per vloer het gemiddelde van lopende mannen en
 # van lopende vrouwen, met een leren zool en een harde hak. Deze waarden gaan niet mee naar de kijker: de stappen in klank.js volgen het gemiddelde ervan, en
 # toets_klank.mjs geluiden kijkt dat na.

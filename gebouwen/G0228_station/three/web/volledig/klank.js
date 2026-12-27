@@ -259,13 +259,19 @@ export const KLANKEN = {
       /** wat: 'stap', 'af' (je springt op) of 'land'. hard: 0,3 sluipen, 1 lopen, 1,7 rennen. db: hoeveel luider deze vloer is dan geluid.toml bij voet zegt. */
       stap({ vloer, hard = 1, wat = 'stap', db = 0 }) {
         const V = VLOEREN[vloer] || VLOEREN.steen, s = V.sterk * 10 ** (db / 20) * hard * (0.85 + 0.3 * kans());
-        if (wat === 'land') { raakt(V, 0, s * 1.5, 0.35); raakt(V, 0.018 + 0.02 * kans(), s * 1.25, 0.3); raakt(V, 0.09 + 0.03 * kans(), s * 0.4, 0.8); } else if (wat === 'af') { raakt(V, 0, s * 0.7, 0.75); } else {
-          // hiel en dan teen. Bij rennen komen ze bijna samen neer
-          raakt(V, 0, s, hard < 0.6 ? 0.6 : 0.05); raakt(V, (hard > 1.3 ? 0.045 : 0.12) * (0.85 + 0.3 * kans()), s * (0.5 + 0.25 * kans()), 0.5);
-        }
+        if (wat === 'land') { raakt(V, 0, s * 1.5, 0.35); raakt(V, 0.018 + 0.02 * kans(), s * 1.25, 0.3); raakt(V, 0.09 + 0.03 * kans(), s * 0.4, 0.8); } else if (wat === 'af') { raakt(V, 0, s * 0.7, 0.75); } else if (hard > 1.3) {
+          // rennen: je landt vlakker, hiel en teen komen bijna samen neer, en dan zet je je zacht af
+          const r = s * (V.zacht ? 0.9 : 1.27); raakt(V, 0, r, 0.4); raakt(V, 0.045 * (0.85 + 0.3 * kans()), r * (0.6 + 0.25 * kans()), 0.5); raakt(V, 0.16 + 0.03 * kans(), r * 0.25, 0.8);
+        } else { raakt(V, 0, s, hard < 0.6 ? 0.6 : 0.05); raakt(V, 0.12 * (0.85 + 0.3 * kans()), s * (0.5 + 0.25 * kans()), 0.5); }          // hiel en dan teen
       },
       vul: (x, n) => T.vul(x, n),
     };
+  },
+  /** Je kleren. Ze ritselen de hele stap door, en het hardst halverwege, als je armen en benen langs elkaar gaan. Zonder dat is het tussen je stappen volkomen
+   *  stil, en dan klinkt lopen in een lege gang als een trommel. duur: van de ene stap tot de volgende (s). */
+  kleren({ fs, kans }) {
+    const T = new Tikker(fs, kans);
+    return { stap: ({ hard = 1, duur = 0.5 }) => T.ruis(0, 700, 4500, 6.9 * hard * (0.7 + 0.6 * kans()), 0.35 * duur, 0.5 * duur), vul: (x, n) => T.vul(x, n) };
   },
   /** Een klap in je handen: zo hoor je meteen hoe een plek nagalmt. */
   klap(K) {
@@ -416,7 +422,7 @@ export class Klank {
     this.fs = fs; this.kans = toeval(zaad); this.wind = new Wind(this.kans); this.bronnen = new Map();
     this.oor = [0, 0, 0]; this.naar = [0, 0, 0]; this.yaw = this.pitch = this.yawNaar = this.pitchNaar = 0; this.H = new Float64Array(9);
     this.galm = new Galm(fs, toeval(4711)); this.in = new Float32Array(RING); this.n = 0; this.W = new Float32Array(BLOK); this.som = this.kant = null; this.vlakken = [];
-    this.spiegels = Array.from({ length: 6 }, () => ({ h: [0, 0], d: [0, 0] })); this.kL = pool(KNIP[0], fs); this.kM = pool(KNIP[1], fs); this.kZ = pool(420, fs);
+    this.spiegels = Array.from({ length: 6 }, () => ({ h: [0, 0], d: [0, 0] })); this.ruw = new Float32Array(RING); this.kL = pool(KNIP[0], fs); this.kM = pool(KNIP[1], fs); this.kZ = pool(420, fs);
     this.tl = new Float32Array(BLOK); this.tr = new Float32Array(BLOK); this.zij = 0; this.mid = 0;
     this.volume = this.volumeNaar = 1; this.volumeIn = 0.15; this.open = 0; this.openNaar = 0; this.sprong = true; this.straks = null;          // open: 0 is stil, 1 klinkt
     this.bed = 45; this.gehoor = 0; this.rem = 1; this.top = Infinity;                              // bed en gehoor: dB; top: zie speel
@@ -442,7 +448,7 @@ export class Klank {
     this.galm.zet(r.vorm, meteen); this.som = r.som; this.kant = r.kant; this.vlakken = r.vlakken.filter((v) => v.richting[1] > -0.9);       // de vloer zit al in het geluid van een stap
     if (meteen) {
       this.sprong = false; this.openNaar = 1; this.oor = [...this.naar]; this.yaw = this.yawNaar; this.pitch = this.pitchNaar; this.in.fill(0);
-      for (const b of this.bronnen.values()) { b.p = [...b.naar]; b.vers = true; b.ring.fill(0); b.ruw?.fill(0); }
+      for (const b of this.bronnen.values()) { b.p = [...b.naar]; b.vers = true; b.ring.fill(0); } this.ruw.fill(0);
     }
     for (const [nr, w] of r.wegen) this.bronnen.get(nr)?.zetWeg(w, meteen);
     this.mengen(meteen);
@@ -469,7 +475,9 @@ export class Klank {
     let dy = this.yawNaar - this.yaw; dy -= 6.283185307 * Math.round(dy / 6.283185307); this.yaw += dy * volg; this.pitch += (this.pitchNaar - this.pitch) * volg;
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
     H[0] = cy; H[1] = 0; H[2] = -sy; H[3] = -sy * cp; H[4] = sp; H[5] = -cy * cp; H[6] = sy * sp; H[7] = cp; H[8] = cy * sp;          // rechts, vooruit en boven, vanuit je hoofd
+    for (let i = 0; i < n; i++) this.ruw[(this.n + i) & RM] = 0;
     for (const b of this.bronnen.values()) this.speel(b, L, R, n, stap);
+    this.kaats(L, R, n, stap);
     // de galm klinkt uit de richting waar hij vandaan komt een beetje sterker
     if (kant) { const r = 0.7 * (kant[0] * H[0] + kant[2] * H[2]), v = galm.balans; v[0] += (Math.sqrt(1 - r) - v[0]) * stap.volg; v[1] += (Math.sqrt(1 + r) - v[1]) * stap.volg; }
     for (let i = 0, q = this.n; i < n; i++, q = (q + 1) & RM) { W[i] = this.in[q]; this.in[q] = 0; }
@@ -549,7 +557,7 @@ export class Klank {
       if (b.weg.krap) { b.weg.krap = false; b.wissel(b.weg.w); }                    // bijna op: verder met een nieuwe die weer ver genoeg klaarligt
     }
     if (b.breed) { const deel = 0.7 * Math.min(0.7, (0.5 * b.breed) / Math.max(1, al)); for (let i = 0; i < n; i++) { const x = deel * ring[(b.t + i - 5200 + RING) & RM]; L[i] += x; R[i] -= x; } }      // van dichtbij is een boom geen punt: links en rechts ruist het los van elkaar
-    if (eigen) this.kaats(b, L, R, n, stap);
+    if (eigen) for (let i = 0; i < n; i++) this.ruw[(this.n + i) & RM] += X[i] * sterk;
     b.t = (b.t + n) & RM;
   }
 
@@ -569,10 +577,9 @@ export class Klank {
       k.d[oor] = d; k.x1[oor] = x1; k.y1[oor] = Math.abs(y1) < 1e-20 ? 0 : y1;
     }
   }
-  /** De eerste weerkaatsing van je eigen geluid tegen de muren om je heen. */
-  kaats(b, L, R, n, stap) {
-    const { fs, H } = this, q = (b.ruw ??= new Float32Array(RING)), { t } = b;
-    for (let i = 0; i < n; i++) q[(t + i) & RM] = X[i] * b.sterk;
+  /** De eerste weerkaatsing van je eigen geluiden tegen de muren om je heen. Alles wat je zelf maakt ligt samen in ruw. */
+  kaats(L, R, n, stap) {
+    const { fs, H, ruw, n: t } = this;
     for (let k = 0; k < 6; k++) {
       const s = this.spiegels[k], v = this.vlakken[k], ver = v ? 2 * Math.min(v.afstand, 28) : 0, c = v ? v.richting[0] * H[0] + v.richting[2] * H[2] : 0;
       for (let oor = 0; oor < 2; oor++) {
@@ -580,7 +587,7 @@ export class Klank {
         // verschuift het vlak, dan eerst zacht en dan pas op de nieuwe plek
         const zelfde = Math.abs(d - s.d[oor]) < 2, h0 = s.h[oor], h1 = h0 + ((zelfde ? doel : 0) - h0) * stap.a; s.h[oor] = h1 < 1e-6 ? 0 : h1; if (!zelfde && h1 < doel * 0.05 + 1e-6) s.d[oor] = d;
         if (h0 < 1e-6 && h1 < 1e-6) continue;
-        const uit = oor ? R : L, dh = (h1 - h0) / n, van = t - s.d[oor] + RING; let h = h0; for (let i = 0; i < n; i++) { h += dh; uit[i] += h * q[(van + i) & RM]; }
+        const uit = oor ? R : L, dh = (h1 - h0) / n, van = t - s.d[oor] + RING; let h = h0; for (let i = 0; i < n; i++) { h += dh; uit[i] += h * ruw[(van + i) & RM]; }
       }
     }
   }

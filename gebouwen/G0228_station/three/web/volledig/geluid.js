@@ -27,7 +27,8 @@ export class Regie {
       for (const [x, z, hard] of stromen) this.bron({ klank, db: hard, p: [x * 300, 30, z * 300], stroom: true, ...rest });
       for (const p of plekken) for (let k = 0; k < samen; k++) { const q = this.bron({ klank, db, p: k ? [p[0] + 0.8 * Math.sin(k * 2.4), p[1] + 0.1 * k, p[2] + 0.8 * Math.cos(k * 2.4)] : p, naam, ...rest }); if (slaat) this.slaan.push([slaat, q]); }
       if (b) this.bomen = { groepen: bomen.map(([x, y, z, breed, kroon]) => ({ p: [x, y, z], breed, db: db + 10 * Math.log10(kroon) })), hoogstens, klank, rest, plek: null };
-      if (eigen) { this.bron({ klank, db, p: [0, 0, 0], eigen: true, ...rest }); this.stappen = { db, vloeren, anders, tempo, wisselt }; }
+      if (eigen) this.bron({ klank, db, p: [0, 0, 0], eigen: true, ...rest });
+      if (vloeren) this.stappen = { db, vloeren, anders, tempo, wisselt };
     }
   }
   /** Een geluid erbij. klank: een soort uit klank.js; db: dB(A) op 1 m; p: waar; stroom: p is geen plek maar een richting. De rest gaat naar die soort. */
@@ -59,7 +60,7 @@ export class Regie {
   // ---- je voeten
   /** Wat ligt er onder je? [soort vloer in klank.js, dB(A) op 1 m]. Null als je te hoog boven de grond bent. */
   onder(oog) { const v = this.vloer, s = this.stappen; return !s || !v || oog[1] - v.y > 2.3 ? null : s.vloeren[this.stoffen[v.stof]] || s.anders; }
-  zetNeer(oog, hard, wat = 'stap') { const v = this.onder(oog); if (v && hard > 0.05) this.motor.push({ stap: { vloer: v[0], hard, wat, db: v[1] - this.stappen.db } }); }
+  zetNeer(oog, hard, wat = 'stap', duur) { const v = this.onder(oog); if (v && hard > 0.05) this.motor.push({ stap: { vloer: v[0], hard, wat, duur, db: v[1] - this.stappen.db } }); }
   lopen(dt, oog, loopt, lucht) {
     const V = this.voet, was = V.was; V.was = [...oog];
     if (!was || !loopt || !this.stappen) { V.fase = 0.6; V.stil = 1; V.lucht = false; return; }
@@ -70,11 +71,11 @@ export class Regie {
     if (v < 0.3) { if (V.stil < 0.8 && V.stil > 0.25) this.zetNeer(oog, 0.4); V.stil = 1; V.fase = 0.6; return; }          // je andere voet komt erbij
     if (v > 40) return;
     const s = v / SNEL, i = Math.max(1, T.findIndex(([x]) => x >= s)), [a, b] = s >= T.at(-1)[0] ? [T.at(-1), T.at(-1)] : [T[i - 1], T[i]], deel = b[0] > a[0] ? klem((s - a[0]) / (b[0] - a[0]), 0, 1) : 0;
-    V.fase += dt * V.maat * (a[1] + (b[1] - a[1]) * deel);
+    const tempo = a[1] + (b[1] - a[1]) * deel; V.fase += dt * V.maat * tempo;
     if (V.fase >= 1) {
       const toeval = () => (V.toeval = (V.toeval * 16807) % 2147483647) / 2147483647;
       V.maat = 1 + 2.45 * this.stappen.wisselt * (toeval() + toeval() - 1);          // de ene stap duurt iets langer dan de andere
-      V.fase %= 1; V.stil = 0; this.zetNeer(oog, klem(0.2 + 0.25 * v, 0.35, 1.7) * klem((HARDSTE[1] - v) / (HARDSTE[1] - HARDSTE[0]), 0, 1));
+      V.fase %= 1; V.stil = 0; this.zetNeer(oog, klem(0.2 + 0.25 * v, 0.35, 1.7) * klem((HARDSTE[1] - v) / (HARDSTE[1] - HARDSTE[0]), 0, 1), 'stap', 1 / tempo);
     }
   }
 

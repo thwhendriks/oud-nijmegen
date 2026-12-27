@@ -2,7 +2,7 @@
 //
 //   node toets_klank.mjs hoofd      hoeveel later en zachter komt een geluid in het verste oor aan, per richting?
 //   node toets_klank.mjs galm       een klap op vaste plekken: klopt de nagalm, het begin ervan en de sterkte, en blijft er geen toon hangen?
-//   node toets_klank.mjs lopen      een wandeling met aanhoudende bronnen: springt of klikt er iets?
+//   node toets_klank.mjs lopen      een wandeling met aanhoudende bronnen: springt of klikt er iets, en storen ze elkaar?
 //   node toets_klank.mjs grens      lopen, rennen en springen met alles aan: hoe vaak wordt het geluid ingehouden, en hoor je het terugkomen?
 //   node toets_klank.mjs geluiden   elk geluid los, op 1 m: is het zo sterk als geluid.toml zegt, waar zit de meeste energie, en volgen de stappen de meting?
 //   node toets_klank.mjs wat        wat hoor je op elk standpunt van de kijker, en hoe luid is het bij je oor?
@@ -122,15 +122,16 @@ function wandeling(punten, R) {
   const lang = [0]; for (let i = 1; i < route.length; i++) lang.push(lang[i - 1] + af(route[i], route[i - 1]));
   return { lengte: lang.at(-1), op: (m) => { let i = 1; while (i < route.length - 1 && lang[i] < m) i++; const f = Math.min(1, Math.max(0, (m - lang[i - 1]) / Math.max(1e-6, lang[i] - lang[i - 1]))); return route[i - 1].map((x, k) => x + (route[i][k] - x) * f); } };
 }
-/** Loop de route en maak het geluid. bron: { klank: 'proef', ... , p of plek(t) }. Elke 0,2 s komt er een nieuwe ruimte, met de vertraging die een werker heeft. */
+/** Loop de route en maak het geluid. bron: { klank: 'proef', ... , p of plek(t) }, of een lijst ervan. Elke 0,2 s komt er een nieuwe ruimte, met de vertraging die een werker
+ *  heeft. */
 function loop(G, W, snelheid, bron, elke) {
-  const duur = Math.min(90, W.lengte / snelheid), K = new Klank(FS, 5), plek = bron.plek || (() => bron.p); K.eind = K.mengen = () => {};
+  const duur = Math.min(90, W.lengte / snelheid), K = new Klank(FS, 5), lijst = [bron].flat().map((b) => ({ nr: 1, plek: () => b.p, ...b })), vreemd = lijst.filter((b) => !b.eigen); K.eind = K.mengen = () => {};
   let straks = null, yaw = 0, heen = 0, was = W.op(0);
-  K.bericht({ bron: { nr: 1, db: 93.9794, ...bron, p: plek(0) } }); K.bericht({ oor: was, yaw, pitch: 0 });
-  const reken = (t, sprong) => ({ ...rondom(G, W.op(t * snelheid), bron.eigen ? [] : [{ nr: 1, p: plek(t), bij: G.bij(plek(t)) }]), sprong });
+  for (const { plek, ...b } of lijst) K.bericht({ bron: { db: 93.9794, ...b, p: plek(0) } }); K.bericht({ oor: was, yaw, pitch: 0 });
+  const reken = (t, sprong) => ({ ...rondom(G, W.op(t * snelheid), vreemd.map((b) => ({ nr: b.nr, p: b.plek(t), bij: G.bij(b.plek(t)) }))), sprong });
   K.bericht({ ruimte: reken(0, 1) });
   return neemOp(K, duur, (i, t) => {
-    if (i % 6 === 0) { const p = W.op(t * snelheid), dx = p[0] - was[0], dz = p[2] - was[2]; if (Math.hypot(dx, dz) > 0.01) heen = Math.atan2(-dx, -dz); was = p; const dy = heen - yaw - 2 * Math.PI * Math.round((heen - yaw) / 2 / Math.PI); yaw += Math.max(-0.05, Math.min(0.05, dy)); /* je hoofd draait hoogstens een halve slag per seconde */ K.bericht({ oor: p, yaw, pitch: 0, plek: [[1, plek(t)]] }); }
+    if (i % 6 === 0) { const p = W.op(t * snelheid), dx = p[0] - was[0], dz = p[2] - was[2]; if (Math.hypot(dx, dz) > 0.01) heen = Math.atan2(-dx, -dz); was = p; const dy = heen - yaw - 2 * Math.PI * Math.round((heen - yaw) / 2 / Math.PI); yaw += Math.max(-0.05, Math.min(0.05, dy)); /* je hoofd draait hoogstens een halve slag per seconde */ K.bericht({ oor: p, yaw, pitch: 0, plek: lijst.map((b) => [b.nr, b.plek(t)]) }); }
     if (i % 75 === 0) straks = reken(t, 0); if (i % 75 === 8 && straks) K.bericht({ ruimte: straks });
     elke?.(K, t);
   });
@@ -149,6 +150,12 @@ function lopen(G = station()) {
     console.log(`${naam.padEnd(40)} ${v} m/s: ${r1(top)} dB op ${(bij * 0.05).toFixed(2)} s, bij ${W.op(bij * 0.05 * v).map((x) => x.toFixed(1)).join(' ')}   gerucht ${r1(klik)} dB op ${waar.toFixed(2)} s${erg.length > 1 ? `   (${erg.length} keer te ver)` : ''}`);
     if (process.argv[3] === 'per') erg.forEach((e) => console.log(`        ${e}`));
     eis(top <= 3, 'sprong'); eis(klik < -40, 'klik');
+  }
+  // geluiden mogen elkaar niet storen: alles tegelijk is precies de som van elk apart
+  {
+    const kort = wandeling([VAST.hal, VAST.wachtkamer], G.R), drie = [{ toon: 440, eigen: true }, { ruis: 1, eigen: true }, { toon: 900, p: [3, 5, -5] }].map((b, i) => ({ nr: i + 1, klank: 'proef', p: [0, 0, 0], ...b }));
+    const [A] = loop(G, kort, 6.4, drie), los = drie.map((b) => loop(G, kort, 6.4, b)[0]), mis = dB(energie(A.map((x, i) => x - los.reduce((s, l) => s + l[i], 0))) / energie(A));
+    console.log(`twee eigen geluiden en een ander tegelijk, tegenover elk apart opgeteld: ${mis.toFixed(0)} dB verschil`); eis(mis < -90, 'geluiden storen elkaar');
   }
   // een vogel die zweeg terwijl jij verder liep, moet meteen op de goede toon beginnen
   for (const [van, naar] of [[6, 22], [22, 6]]) {
@@ -177,7 +184,7 @@ export function kaal(klank, keuze, duur, teken, wind = 4) {
 export const LOS = {
   mus: ['vogel', { soort: 'mus' }, 60], merel: ['vogel', { soort: 'merel' }, 90, null, 'top', 4, 1e-5], kauw: ['vogel', { soort: 'kauw', rust: 0.3 }, 90], duif: ['vogel', { soort: 'duif', rust: 0.3 }, 90],
   luiklok: ['luiklok', {}, 30, (g, i) => { if (i === 40) g.slag(9); }], tik: ['tik', {}, 20, (g, i) => { if (i % 375 === 40) g.slag(); }], klap: ['klap', {}, 20, (g, i) => { if (i % 375 === 40) g.slag(); }],
-  verte: ['verte', {}, 60, null, 'gemiddeld', 3], blad: ['blad', {}, 120, null, 'gemiddeld', 4],
+  kleren: ['kleren', {}, 60, (g, i) => { if (i % 200 === 0) g.stap({ duur: 0.533 }); }, 'gemiddeld'], verte: ['verte', {}, 60, null, 'gemiddeld', 3], blad: ['blad', {}, 120, null, 'gemiddeld', 4],
   ...Object.fromEntries(['tegel', 'steen', 'straat', 'hout', 'metaal', 'grind', 'gras'].map((v) => [`voet_${v}`, ['voet', {}, 24, (g, i) => { if (i % 200 === 40) g.stap({ vloer: v }); }]])),
 };
 function geluiden() {

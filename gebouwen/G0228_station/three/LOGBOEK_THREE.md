@@ -2283,7 +2283,8 @@ Uit `toets_klank.mjs wat`: hoe luid iets bij je oor is op het moment dat het kli
 | Stappen op tegel, steen en hout tegen een meting, per octaaf van 250 tot 2000 Hz | binnen 2 dB | 2,5 dB, eigen keuze |
 | De octaven daarbuiten | binnen 4 dB | 5 dB, eigen keuze |
 | Toon van een vogel die zweeg terwijl jij 16 m verder liep | meteen goed (1000 Hz) | 5 Hz, eigen keuze |
-| Terugkomen na een harde stap of sprong | hoogstens 0,4 dB per 50 ms | 3 dB |
+| Terugkomen na een harde stap of sprong | hoogstens 0,5 dB per 50 ms | 3 dB |
+| Storen geluiden elkaar? Drie tegelijk, tegenover elk apart opgeteld | -135 dB verschil | -90 dB, eigen keuze |
 
 Lage en hoge tonen kregen een ruimere grens dan het issue noemt. Dat is een eigen keuze: het midden, waar je oor het gevoeligst is, houdt de grens uit het issue.
 
@@ -2298,7 +2299,8 @@ Een fout in het geluid zet nooit meer het beeld stil.
 
 ### Een pauk in de tunnel
 
-Voor het filmpje met alle plekken liep mijn proef in de tunnel op een vaste hoogte, en dus deels door de grond. Op het goede pad klonk elke stap daar als een pauk. Dat kwam door twee dingen.
+Voor het filmpje met alle plekken liep mijn proef in de tunnel op een vaste hoogte, en dus deels door de grond. Op het goede pad klonk elke stap daar als een pauk, en in de
+wachtkamer ook. Dat kwam door drie dingen.
 
 - **De galm hield een toon vast.** Het late deel van de galm is een netwerk van lijnen die steeds zachter rondgaan. Met twee keer acht korte lijnen (29 tot 68 ms) bleven sommige tonen hangen. Nu zijn het
   er twee keer zestien, van 36 tot 84 ms, en de helft wordt heel langzaam langer en korter. De toets `galm` meet voortaan hoe goed je uit de galm kunt voorspellen wat er even later klinkt:
@@ -2306,6 +2308,13 @@ Voor het filmpje met alle plekken liep mijn proef in de tunnel op een vaste hoog
 - **De stappen hadden te veel laag en te weinig hoog.** Hun klank was geschat. Er bleek een meting te bestaan van 14 lopers op 11 vloeren, met leren zolen en harde hakken: S. Rawlings en J. Magee,
   *Acoustic Characterization of Footfall Noise*, University of Hartford, 2007, bijlage A1. Tegel, steen en hout volgen die nu per octaaf. De getallen staan in `[meting.voet]` in `geluid.toml`, en de toets
   `geluiden` kijkt ze na. Op hout was de toon rond 125 Hz ruim 11 dB te sterk. De sterkte per vloer klopte al en is niet veranderd. Metaal, grind en gras blijven geschat.
+- **Tussen twee stappen was het volkomen stil.** Losse klappen in een galmende gang klinken als een trommel. In het echt hoor je ook je kleren. Die ritselen nu zacht mee, de hele stap door en halverwege het
+  luidst (`[geluid.kleren]`). Hoe hard is geschat (C), want een meting van gewone wol of katoen is niet gevonden.
+
+Rennen klonk daarna in de hal als hameren (83%). Wie rent landt vlakker dan wie loopt, en zet zich daarna zacht af. Dat zit er nu in, even luid als eerst.
+
+Met de kleren erbij zijn er voor het eerst twee geluiden van jezelf. Die stoorden elkaar: de weerkaatsing tegen de muren om je heen werd per geluid bijgewerkt in plaats van één keer per stukje tijd. Nu
+gaan ze samen langs die muren, en de toets `lopen` kijkt voortaan na of alles tegelijk precies de som is van elk geluid apart. Het verschil was -21 dB en is nu -135 dB.
 
 De langere galm kost rekentijd: met 24 geluiden 7,3% van een rekenkern in Chrome (was 7,0) en 7,8% in Safari's motor (was 7,1). Hoe luid en hoe lang iets op elke plek klinkt, is gelijk gebleven.
 
@@ -2323,10 +2332,18 @@ eend 94%, krekels 96%). Hoogste zekerheid in 24 tot 30 seconden, elk geluid op z
 | Klok van de Stevenskerk | kerkklok 32% | kerkklok 75%, in de hal 91% |
 | Stationsklok | bestek 56% | klik 51% |
 | Bladeren | ruisende bladeren 17% (klonk als waterval) | wind 66%, ruisende bladeren 37% |
-| Lopen | - | plein 87%, wachtkamer 51%, onder de kap 37%, hal 32% |
-| Lopen in de tunnel | pauk 66%, trommel 66% | pauk 43%, trommel 59%, lopen 5% |
+| Lopen op het plein | lopen 75% | lopen 89% |
+| Onder de kap | lopen 47% | lopen 68% |
+| In de hal | lopen 52% | lopen 49%, hamer 49% |
+| In de wachtkamer | pauk 86%, lopen 63% | hamer 48%, lopen 45%, pauk 4% |
+| In de tunnel | pauk 66%, trommel 66%, lopen 14% | hamer 41%, schuifelen 41%, lopen 31%, pauk 4% |
+| Rennen op het plein | lopen 80%, rennen 50% | lopen 79%, rennen 50% |
+| Rennen onder de kap | lopen 35%, rennen 3% | lopen 70%, rennen 50% |
+| Rennen in de hal | hamer 34%, lopen 32%, rennen 25% | hamer 59%, lopen 50%, rennen 34% |
+| Rennen in de tunnel | trommel 72%, pauk 54%, lopen 21% | hamer 38%, lopen 36%, trommel 8% |
 
-Dat zegt of een geluid herkenbaar is, niet of het mooi is of hier past. Dat hoort Tim. De tunnel is het zwakste punt: daar hoort de herkenner nog steeds eerder een trommel dan voetstappen.
+Dat zegt of een geluid herkenbaar is, niet of het mooi is of hier past. Dat hoort Tim. Binnen is het zwakste punt: de pauk is weg, maar in de hal, de wachtkamer en de tunnel twijfelt de herkenner tussen
+lopen en hameren. Harde hakken op een harde vloer lijken daar op, maar een echte opname om dat mee te vergelijken is er niet.
 
 ### Lege bijgebouwen
 
@@ -2344,9 +2361,9 @@ hal niet nog als de oude klinkt.
 | | Gemeten | Grens |
 |---|---|---|
 | Downloaden, pas na het model | 0,93 MB | 1 MB |
-| Geheugen erbij, in Chrome, computer- en telefoonmaat | 13 tot 14 MB, in een van de vier metingen 15 | 15 MB |
+| Geheugen erbij, in Chrome, computer- en telefoonmaat | 12 tot 14 MB in vier metingen | 15 MB |
 | Hoofddraad per beeld, Chrome en Safari's motor | 0,04 ms in allebei | 0,2 ms |
-| Werker, per keer rekenen, hoogstens 5 keer per seconde | midden 2,2 en 1,8 ms, hoogste 7,0 en 6,6 ms | 15 ms |
+| Werker, per keer rekenen, hoogstens 5 keer per seconde | midden 2,2 en 1,9 ms, hoogste 10,3 en 8,1 ms | 15 ms |
 | Geluidsdraad met 24 geluiden, Chrome en Safari's motor | 7,3 en 7,8% van een rekenkern | 10% |
 | Twee minuten lopen | geen enkele hapering in Chrome, in Safari's motor loopt de klok gelijk | geen |
 | Beelden per seconde, Chrome en Safari's motor | 60 met geluid, 60 zonder, 60 op `main` | gelijk aan `main` |
@@ -2364,6 +2381,7 @@ meting mee welk programma de videokaart gebruikt, en tellen alleen de stukken wa
 | Eigen stappen even hard als in het echt | binnen overstemden ze alles. Nu worden ze het meest getemperd |
 | Stappen in een vaste maat | klonk als een metronoom. Nu wisselt de tijd per stap 2,5% |
 | Galm met twee keer acht korte lijnen | er bleef een toon hangen. Nu zijn het er twee keer zestien |
+| Stappen met niets ertussen | klonk in een lege gang als een trommel. Nu ritselen je kleren zacht mee |
 | Uitzetten door de browser meteen stil te zetten | een tik, en soms bleef het daarna stil. Nu gaat het in een kwart seconde zacht weg |
 | Stationsklok precies op de wijzerplaat | hij zat in zijn eigen plaat en was niet te horen. Nu hangt het geluid er net voor |
 | Berichten gewoon doorsturen naar het geluid | na een onderbreking kwam alles tegelijk. Nu krijgt de motor dan eenmaal de hele stand |
