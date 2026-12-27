@@ -6,13 +6,17 @@ Nog in gebruik zijn `toets.mjs`, `toets_licht.mjs` en `zonnestand.mjs`.
 
 ## Het licht opnieuw berekenen
 
-Nodig na een verbouwing die het licht verandert. Zonder deze stap blijft het oude licht staan, of verdwijnt de schakelaar.
+Nodig na een verbouwing die het licht verandert. Past het oude licht niet meer bij het model, dan stopt `delen_site.mjs`.
 
 1. Per zonnestand: `node zonnestand.mjs <map met vorm.*> <werkmap> <azimut> <hoogte>`, dan het lichtprogramma (`lichtprog bak <werkmap> 256 4 "<onderdelen>"`), dan
    `python ../licht_raster.py monster <werkmap> <monsters>/<naam>.npz`. Dat duurt 5 tot 6 minuten per stand op een M1. De standen staan in `weer.json`. Een naam met een t is alleen om te toetsen.
 2. De lampen: hetzelfde met `159 19 alleen-lampen`, en dan `licht_raster.py lampen <werkmap> <monsters>/lampen.npz`.
-3. `licht_raster.py pak <monsters> <map met vorm.*> <map van delen>`: ongeveer 2,3 MB aan `weer*`-bestanden. `delen_site.mjs` neemt ze mee.
-4. `licht_raster.py toets <monsters> <map met vorm.*> t1 t2 ...` en `node toets_licht.mjs <delen>/weer.json <lib>`.
+3. De lantaarns op straat: `zonnestand.mjs` met `159 19` en nog eens met `159 19 alleen-lampen`, het lichtprogramma met 512 stralen op `buiten_kassei_lm,buiten_trottoir_lm,buiten_terrein_lm,buiten_trottoirband_lm`, en dan
+   `licht_raster.py grond <met hemel> <alleen lampen> <monsters>/extra/grond.npz`. Zonder dit bestand blijft de straat onder de lantaarns donker.
+4. `licht_raster.py pak <monsters> <map met vorm.*> <map van delen>`: ongeveer 2,3 MB aan `weer*`-bestanden. `delen_site.mjs` neemt ze mee.
+5. `licht_raster.py past <map met vorm.*> <map van delen>`: toetst of het raster bij het model past en zet dat model in `weer.json`. Zonder deze stap stopt `delen_site.mjs`. Doe hem ook na elke nieuwe bouw
+   van het model, als je het oude raster houdt. Een site zonder levend weer: laat `weer.json` weg uit de map van delen.
+6. `licht_raster.py toets <monsters> <map met vorm.*> t1 t2 ...` en `node toets_licht.mjs <delen>/weer.json <lib>`.
 
 ## Ronde 1
 
