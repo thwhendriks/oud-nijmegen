@@ -49,7 +49,7 @@ export function stap(nu, doel, dt, tel = 8) {
 }
 
 // ---------------------------------------------------------------- water op straat
-/** Eén wind voor alles: wolken, hun schaduw, regen, bomen, gras en geluid. `wind` in het weer is die op 10 m hoogte (m/s), uit het zuidwesten zoals meestal
+/** Eén wind voor alles: wolken, hun schaduw, regen, bomen en gras. `wind` in het weer is die op 10 m hoogte (m/s), uit het zuidwesten zoals meestal
  *  in Nederland. Op wolkenhoogte remt de grond niet: daar waait het ruim twee keer zo hard, en 25 graden verder met de klok mee. Vuistregels, geen
  *  metingen (C). klim: zo snel verandert een wolk van vorm, als de snelheid waarmee lucht erin stijgt (m/s). */
 export const WIND = { uit: 225, hoog: 2.2, draai: 25, klim: 1 };

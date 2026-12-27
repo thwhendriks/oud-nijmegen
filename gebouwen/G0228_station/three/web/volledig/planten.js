@@ -55,8 +55,8 @@ fn zetNeer(s: Stand, p: vec3f) -> vec3f { let q = vec4f(omhoog(p), 1.0); return 
 fn draaiMee(s: Stand, n: vec3f) -> vec3f { let q = omhoog(n); return normalize(vec3f(dot(s.a.xyz, q), dot(s.b.xyz, q), dot(s.c.xyz, q))); }
 `;
 const WAAI = /* wgsl */`
-// De wind buigt een plant: de voet staat stil, en hoe hoger, hoe verder hij meegaat. Een vlaag trekt met de wind over het plein, van boom naar boom, net zo
-// snel als in het geluid (Wind in klank.js). Het geluid rekent met dezelfde som en dezelfde klok: wijzig je hier iets, dan daar ook. Bladeren en takken buigen met dezelfde som, dus een blad blijft aan zijn tak.
+// De wind buigt een plant: de voet staat stil, en hoe hoger, hoe verder hij meegaat. Een vlaag trekt met de wind over het plein, van boom naar boom.
+// Het geluid liet de bladeren tot 27 december 2026 met dezelfde som en klok ruisen (#266); komt dat terug, neem dan deze som weer over. Bladeren en takken buigen met dezelfde som, dus een blad blijft aan zijn tak.
 fn vlaag(plek: vec2f) -> vec3f {        // richting, en hoe hard het hier nu waait (m/s)
   let v = length(b.wind.xy); if (v < 0.01) { return vec3f(0.0); }
   let n = b.wind.xy / v; let s0 = b.wind.z - dot(plek, n) / 4.5; let s = s0 + 1.6 * sin(s0 * 0.13);        // de verschuiving maakt de vlagen grillig: anders komt er elke 9 s een gelijke
