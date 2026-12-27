@@ -2575,3 +2575,16 @@ Een hele meting op telefoonformaat (780 x 1688), op een Mac mini M1 zonder ander
 - De hal bij een lage zon, en perron, tunnel en hal in de spiegelbeelden: die worden alleen als geheel lichter of donkerder.
 - 's Nachts zijn er geen sterren en maar weinig licht buiten: de straatlantaarns verlichten het plein nauwelijks.
 - Regen heeft nog geen druppels en maakt de straat niet nat (ronde 3), en er is nog geen bediening voor tijd en soort weer (ronde 4).
+
+### Hersteld: te licht na een sprong in de tijd (#264, Claude Opus 5.6)
+
+Na een sprong, bijvoorbeeld naar 1937-03-20T17:45Z, was het beeld seconden lang overbelicht. Gevonden door de review-agent. De eerste metingen van de lucht lazen de koepel voordat die met de
+nieuwe zon was gerekend: 60 keer te donker. Daarna kroop de belichting met de trage volger terug. Nu telt een meting pas als de hele koepel klaar is, tellen metingen van vóór de sprong niet mee, en begint
+de belichting zolang opnieuw. Bij aanzetten wisselt de kijker pas als het licht klopt.
+
+| Belichting (stops) | Vlak na de sprong | Eindwaarde |
+|---|---|---|
+| Eerst | 6,4 | 3,2 na ruim 2 seconden, en langer als het toestel druk is |
+| Nu | 2,9 na 0,1 s, 3,1 na 0,4 s | 3,2 |
+
+Ook getoetst: van avond naar nacht, van nacht naar een zomermiddag, en uit en weer aan. Alleen in Chromium op de Mac.
