@@ -2770,7 +2770,8 @@ Blender is hier ook een model, van dezelfde familie als het onze. De kleurmeting
 ### Wat er verder uit r188 is onderzocht
 
 - **Scherpere beeldopbouw: niet overgenomen.** De weging van three.js (Lanczos) won in een simulatie 25% op het stilstaande beeld. In de echte kijker niet, gemeten tegen een beeld met vier keer zoveel punten: in beweging ligt
-  het 1,0 tot 1,5 dB verder weg, op het plein, in de hal en op het perron. Stilstaand is het gelijk of iets slechter, en scherper dan het hoort te zijn.
+  het 1,0 tot 1,5 dB verder weg, op het plein, in de hal en op het perron. Stilstaand loopt het van 0,3 dB beter
+  tot 2,2 dB slechter, en is het scherper dan het hoort te zijn.
 - **Naden in het licht: niets aan gedaan.** Van 9,1 km naad waar het oppervlak doorloopt, verspringt de helft minder dan 0,09 stop. De ergste vijf procent, vanaf 2,5 stop, zit vooral op het dak, het terrein, het groen en
   de rand van het model. Van de vier ergste plekken liggen er twee op het perron, waar op een paar meter afstand niets te zien is. De andere twee zijn een ruimte waar je niet kunt komen en de rand van het model.
 - **Weerkaatst licht live berekenen: nu niet.** Nagerekend met blokjes van 25 cm, zoals three.js dat nu kan. Op de muren van de hal zit het bij vier van de vijf zonnestanden verder van de volle berekening dan het raster dat
