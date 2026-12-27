@@ -26,7 +26,7 @@ const RUIMTE = maakRuimte(uitgepakt('klank.bin')), GALM = maakGalm(uitgepakt('ga
 
 class Context {
   constructor() {
-    Object.assign(this, { sampleRate: 48000, state: 'suspended', currentTime: 0, destination: {}, knoop: null, vers: true }); contexten.push(this);
+    Object.assign(this, { sampleRate: 48000, state: stuk.meteen ? 'running' : 'suspended', currentTime: 0, destination: {}, knoop: null, vers: true }); contexten.push(this);
     this.audioWorklet = { addModule: () => (stuk.module === 'hangt' ? new Promise(() => {}) : stuk.module ? Promise.reject(new Error('laadt niet')) : Promise.resolve()) };
   }
   /** De browser doet er even over, en meldt het soms pas later. */
@@ -79,7 +79,7 @@ async function loop(ms) {
     if ((beeld += KWANT) >= 1000 / 60) { beeld -= 1000 / 60; if (!document.hidden) { geluid.begin(true); geluid.stap(1 / 60, nu, loper); await adem(); } }
   }
 }
-const gebeurt = async (soort) => { for (const f of luister[soort] || []) f({ target: null }); await adem(); }, tik = () => gebeurt('pointerup'), druk = async () => { knop.druk(); await adem(); };
+const gebeurt = async (soort, wat) => { for (const f of luister[soort] || []) f({ target: null, ...wat }); await adem(); }, tik = () => gebeurt('pointerup'), druk = async () => { knop.druk(); await adem(); };
 const zicht = async (weg) => { document.hidden = weg; await gebeurt('visibilitychange'); };
 /** Een nieuwe bezoeker. haal: ms die het ophalen duurt. */
 async function bezoeker({ keuze = null, haal = 100, ...storing } = {}) {
@@ -102,6 +102,11 @@ const begin = async (keuze) => { const b = await bezoeker(keuze); await tik(); a
 { const b = await begin(); klopt('een tik, en het station klinkt', true);
   await druk(); await loop(1000); klopt('uitgezet', false, b['volledig-geluid'] === 'uit' && geluid.ctx.state === 'suspended', 'de keuze is niet bewaard of de motor loopt door');
   await druk(); await loop(2500); klopt('en weer aan', true, b['volledig-geluid'] === 'aan'); }
+for (const meteen of [false, true]) {                       // Chrome begint in een tik of toets meteen, Safari pas even later. M komt eerst hier langs, en dan via pagina.js bij wissel()
+  const m = async () => { await gebeurt('keydown', { key: 'm' }); geluid.wissel(); await adem(); }, wie = meteen ? 'de browser begint meteen' : 'de browser doet er even over';
+  await bezoeker({ meteen }); await m(); await loop(5000); klopt(`M als allereerste toets (${wie})`, true); await m(); await loop(1000); klopt('en nog een keer M', false);
+  await bezoeker({ meteen }); await gebeurt('keydown', { key: 'w' }); await loop(5000); klopt('W als allereerste toets', true); await m(); await loop(1000); klopt('en dan M', false);
+}
 { await bezoeker({ keuze: 'uit' }); await tik(); await loop(3000); klopt('had het de vorige keer uit staan: er wordt niets opgehaald', false, !gehaald.length && !contexten.length, 'er is iets opgehaald'); }
 { await bezoeker({ haal: 6000 }); await tik(); await loop(1000); await druk(); await loop(9000); klopt('uitgezet tijdens het ophalen', false); await druk(); await loop(4000); klopt('daarna toch aan', true); }
 for (const [weg, melding] of [[30, 0], [300, 0], [398, 30], [420, 0], [3000, 0], [3000, 30]]) for (const start of [5, 60, 150]) {

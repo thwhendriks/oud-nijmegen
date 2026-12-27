@@ -1,5 +1,5 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film } from './film/speler.js';
+import { film, schrijf } from './film/speler.js';
 import { Geluid } from './geluid.js';
 import { Loper, Vloer, b2t, standpunten } from './lopen.js';
 import { geluidTijdens, Meting } from './meten.js';
@@ -358,7 +358,7 @@ function maakMeting() {
     toestel: () => [`Geluid: ${geluidTijdens(gehoord)}`, ...(inhoud.weer ? [] : ['Levend weer: zit niet in deze versie']), `Browser: ${navigator.userAgent}`, `Videokaart: ${motor.kaart || 'onbekend'}; scherm ${scherm()}`, `Kijker: ${document.documentElement.dataset.versie || 'los'}, model ${versie.replace('?v=', '')}, stand ${KEUZE.naam}${ZUINIG ? ', zuinig' : ''}${motor.fouten.length ? `; ${motor.fouten.length} fouten van de videokaart, de eerste: ${motor.fouten[0].slice(0, 160)}` : ''}`],
   });
   const kaart = $('meting'), uit = $('uitslag'), begin = $('meet-begin'), kopie = $('meet-kopie');
-  const toon = ({ fase, tekst, klaar: af }) => { $('meet-fase').textContent = fase; uit.value = tekst; uit.hidden = kopie.hidden = !/^(Rondje|Ging mis)/m.test(tekst); begin.textContent = af ? 'Nog eens' : 'Stoppen'; begin.disabled = false; $('meet-dicht').hidden = !af; };
+  const toon = ({ fase, tekst, klaar: af }) => { $('meet-fase').textContent = fase; uit.value = tekst; uit.hidden = kopie.hidden = !/^(Rondje|Ging mis)/m.test(tekst); schrijf(begin, af ? 'Nog eens' : 'Stoppen'); begin.disabled = false; $('meet-dicht').hidden = !af; };
   const open = (o) => { toneel.classList.toggle('meet', o); kaart.hidden = !o; if (o) begin.focus(); };
   $('rondje').addEventListener('click', () => open(true));
   $('meet-dicht').addEventListener('click', () => open(false));
@@ -445,9 +445,9 @@ function toonMeting() {
   if (!klaar) return;
   const s = stand();
   const komt = s.tekort > 10 && stroom.onderweg ? ' · wordt nog scherper' : '', spaar = ZUINIG ? ' · zuinig' : '';
-  $('m-kort').textContent = S.rust ? `stil${komt ? '' : ': beeld af'} · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`;
+  const zet = (id, t) => schrijf($(id), t);
+  zet('m-kort', S.rust ? `stil${komt ? '' : ': beeld af'} · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`);
   if (!$('meer').open) return;
-  const zet = (id, t) => { $(id).textContent = t; };
   zet('m-fps', S.rust ? 'stil: er hoeft niets getekend te worden' : `${getal(s.fps)} per seconde`);
   zet('m-gpu', s.gpu ? `${getal(s.gpu, 1)} van de 16,7 ms die er bij 60 beelden/s zijn` : 'deze browser geeft dat niet');
   zet('m-maat', `${s.inMaat.join(' × ')} → ${s.uit.join(' × ')} (${getal(s.schaal * 100)}%)`);

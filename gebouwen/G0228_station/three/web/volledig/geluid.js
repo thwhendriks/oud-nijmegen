@@ -110,8 +110,9 @@ export class Geluid {
     const { knop } = this; this.merk = merk;
     if (!(globalThis.AudioContext && globalThis.AudioWorkletNode && globalThis.Worker && globalThis.DecompressionStream)) return;
     this.kan = true; knop.hidden = false; knop.addEventListener('click', () => this.wissel());
-    // Een veeg telt pas bij het loslaten als tik, en ook dan niet altijd: daarom bij elke tik opnieuw, tot het lukt
-    for (const soort of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(soort, (e) => { if (!knop.contains(e.target)) this.wek(true); }, { capture: true, passive: true });
+    // Een veeg telt pas bij het loslaten als tik, en ook dan niet altijd: daarom bij elke tik opnieuw, tot het lukt.
+    // Niet bij M: die zet het geluid zelf aan of uit, en zou het anders meteen weer uitzetten
+    for (const soort of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(soort, (e) => { if (!knop.contains(e.target) && e.key?.toLowerCase() !== 'm') this.wek(true); }, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.slaap(); else this.wek(); });
     this.toon();
   }
