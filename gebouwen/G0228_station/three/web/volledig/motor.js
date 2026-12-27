@@ -144,7 +144,8 @@ export class Motor {
         if (l.kaart) { s.lm = l.kaart; s.lmZon = l.zon; }
         s.soort = { vc: info.soort === 'vc', lm: info.soort === 'lm', uv: g.uv, tegel: t ? (t.coord === 'lm' ? 'lm' : 'uv') : '', stenen: !!t?.stenen && this.keuze.stenen, nat: !!l.nat, rug: g.naam === 'buiten_lei_lm', wijzer: !!info.wijzer };
       }
-      zet(10, S.RONDOM.indexOf(g.zone === 'binnen' ? 'binnen' : !isGlas && ['kassei', 'trottoir'].includes(info.mat) ? 'plein' : 'buiten'));
+      // wat op het plein ligt spiegelt het station. Een stoeprand ook: met het beeld van 'buiten' spiegelde hij lucht, en lichtte hij in de regen wit op
+      zet(10, S.RONDOM.indexOf(g.zone === 'binnen' ? 'binnen' : !isGlas && ['kassei', 'trottoir', 'trottoirband', 'bandvoet'].includes(info.mat) ? 'plein' : 'buiten'));
       return s;
     });
     this.groepData = gd;

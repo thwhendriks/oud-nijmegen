@@ -516,14 +516,14 @@ export function vast(s, kwaliteit) {
   N = normalize(T * (nxy.x * schaal) - B * (nxy.y * schaal) + Nv * sqrt(clamp(1.0 - dot(nxy, nxy), 0.0, 1.0)));` : ''}
   ${s.nat ? 'kleur *= mix(1.0, 0.35, plas); if (plas > 0.01 && b.nat.z > 0.0) { N = normalize(N + kringen(v.plek) * plas); }' : ''}
   ${s.nat ? '' : `// In volle regen ligt er op elke tegel en kassei een dun vlies water: dat volgt hierboven uit de plassenkaart, die daar 0,95 is. Een stoeprand heeft
-  // die kaart niet. Zonder vlies bleef hij doffer, spiegelde hij vooral lucht, en stond hij als een witte lijn om de stoep.
+  // die kaart niet, en krijgt het vlies hier: dan is hij even glad en donker als de tegel ernaast.
   plas = nat * smoothstep(0.97, 0.995, Nv.y) * (1.0 - smoothstep(0.2 * b.nat.y, 0.6 * max(b.nat.y, 0.01), 0.95));
   kleur *= mix(1.0, 0.35, plas);`}
-  kleur *= mix(1.0, 0.5, nat * (1.0 - plas) * smoothstep(0.15, 0.6, ruw));       // een ruwe steen wordt donker van water, een gladde nauwelijks
+  kleur *= mix(1.0, 0.4, nat * (1.0 - plas) * smoothstep(0.15, 0.6, ruw));       // een ruwe steen wordt donker van water, een gladde nauwelijks
   // Weer en roet: aan de buitenkant is een deur donkerder en doffer dan zijn tegel, aan de kant van de hal niet.
   let waar = omgeving(v.plek, Nv, V, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))); let dof = select(g.scheef.z, 0.0, waar == HAL) * (1.0 - 0.9 * nat);        // een laagje water neemt het doffe weg
   ${t ? 'kleur *= select(g.zon.w, 1.0, waar == HAL);' : ''}
-  ruw = clamp(mix(mix(mix(ruw, 1.0, dof), 0.3, nat * 0.95), 0.02, plas), 0.02, 1.0);
+  ruw = clamp(mix(mix(mix(ruw, 1.0, dof), 0.22, nat * 0.95), 0.02, plas), 0.02, 1.0);
   ruw = min(max(ruw, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
   var gebakken = bak.hemel * b.hemelDeel.rgb + bak.zon * b.zon.w;
   if (b.weerZon.w > 0.5) { gebakken = weerlicht(v.plek, Nv, bak, waar == HAL); }
