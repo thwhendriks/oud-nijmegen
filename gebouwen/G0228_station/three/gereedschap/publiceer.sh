@@ -14,6 +14,10 @@
 # Staat het er, dan stuurt proef/ elke browser die het aankan daarheen (web/volledig/doorsturen.html). Dat stukje komt er bij het
 # plaatsen van proef/ vanzelf in. Alleen dat stukje, zonder proef/ opnieuw te plaatsen:
 #           publiceer.sh "<bericht>" proef alleen-doorsturen
+# Het model staat online in proef-volledig/data/, de kijker in de rest van die map. Verandert maar een van de twee, plaats dan alleen die helft.
+# De andere helft blijft precies zoals hij op dat moment online staat, ook als iemand anders hem net ververst heeft:
+#           THREE_BRON=<map>/volledig publiceer.sh "<bericht>" proef-volledig alleen-code
+#           THREE_BRON=<map>/volledig publiceer.sh "<bericht>" proef-volledig alleen-model
 # THREE_MEDE="<modelnaam>" zet jouw naam onder de commit.
 set -e
 HIER="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,15 +31,15 @@ case "$MAP" in
 esac
 case "$MAP" in *[!a-z0-9-]*) echo "Alleen kleine letters, cijfers en streepjes: $MAP"; exit 1 ;; esac
 WAT="${3:-alles}"
-case "$MAP:$WAT" in *:alles|proef:alleen-doorsturen) ;; *) echo "Onbekend: $WAT (alleen bij proef kan alleen-doorsturen)"; exit 1 ;; esac
-[ "$WAT" != alles ] || [ -f "$SITE/index.html" ] || { echo "Geen $SITE/index.html: draai eerst pak.mjs, of delen.mjs site voor proef-volledig"; exit 1; }
+case "$MAP:$WAT" in *:alles|proef:alleen-doorsturen|proef-volledig:alleen-code|proef-volledig:alleen-model) ;; *) echo "Onbekend: $WAT (bij proef kan alleen-doorsturen, bij proef-volledig alleen-code of alleen-model)"; exit 1 ;; esac
+[ "$WAT" = alleen-doorsturen ] || [ -f "$SITE/index.html" ] || { echo "Geen $SITE/index.html: draai eerst pak.mjs, of delen.mjs site voor proef-volledig"; exit 1; }
 # het volledige model hoort in zijn eigen map, en niets anders daar
-if [ "$WAT" = alles ]; then
+if [ "$WAT" != alleen-doorsturen ]; then
   if [ -f "$SITE/data/vorm_0.bin" ]; then SOORT=proef-volledig; else SOORT=anders; fi
   case "$SOORT:$MAP" in proef-volledig:proef-volledig) ;; proef-volledig:*|anders:proef-volledig) echo "$SITE hoort niet in $MAP/."; exit 1 ;; esac
 fi
 # De film tijdens het laden bestaat uit archieffoto's. Die gaan alleen online als je dat met THREE_FILM=1 zegt.
-if [ "$WAT" = alles ] && ls "$SITE"/film/*.mp4 >/dev/null 2>&1 && [ "${THREE_FILM:-}" != 1 ]; then
+if case "$WAT" in alles|alleen-code) ;; *) false ;; esac && ls "$SITE"/film/*.mp4 >/dev/null 2>&1 && [ "${THREE_FILM:-}" != 1 ]; then
   echo "In $SITE zit de film met archieffoto's. Of die openbaar online gaat, beslist de gebruiker."
   echo "Wel online: zet THREE_FILM=1 voor deze opdracht. Niet online: draai eerst pak.mjs --alleen-web, dan is de film eruit."
   exit 1
@@ -53,15 +57,24 @@ doorsturen() {
 REPO="$(git -C "$HIER" rev-parse --show-toplevel)"
 WERK="$(mktemp -d)/gh-pages"
 BRON="$(git -C "$REPO" rev-parse --short HEAD)"
+case "$WAT" in
+  alleen-code) GEWIJZIGD="Alleen de kijker in $MAP/ is gewijzigd, het model in $MAP/data/ niet." ;;
+  alleen-model) GEWIJZIGD="Alleen het model in $MAP/data/ is gewijzigd, de kijker eromheen niet." ;;
+  *) GEWIJZIGD="Alleen de map $MAP/ is gewijzigd." ;;
+esac
 for poging in 1 2 3; do
   git -C "$REPO" fetch -q origin gh-pages
   rm -rf "$WERK"
   git -C "$REPO" worktree add -q --detach "$WERK" origin/gh-pages
-  if [ "$WAT" = alles ]; then
-    rm -rf "$WERK/$MAP"
-    mkdir -p "$WERK/$MAP"
-    cp -R "$SITE/." "$WERK/$MAP/"
-  fi
+  case "$WAT" in
+    alles) rm -rf "$WERK/$MAP"; mkdir -p "$WERK/$MAP"; cp -R "$SITE/." "$WERK/$MAP/" ;;
+    alleen-code|alleen-model)
+      if ! [ -f "$WERK/$MAP/data/inhoud.json" ]; then echo "$MAP/ staat nog niet online: plaats eerst alles."; git -C "$REPO" worktree remove --force "$WERK"; exit 1; fi
+      for f in "$WERK/$MAP"/* "$SITE"/*; do                     # eerst de oude helft weg, dan de nieuwe erin
+        case "$WAT:${f##*/}" in alleen-code:data) continue ;; alleen-code:*|alleen-model:data) ;; *) continue ;; esac
+        case "$f" in "$WERK"/*) rm -rf "$f" ;; *) cp -R "$f" "$WERK/$MAP/" ;; esac
+      done ;;
+  esac
   if [ "$MAP" = proef ]; then
     if [ -f "$WERK/proef-volledig/index.html" ]; then doorsturen "$WERK/proef/index.html"
     elif [ "$WAT" != alles ]; then echo "proef-volledig/ staat nog niet online: zet dat eerst."; git -C "$REPO" worktree remove --force "$WERK"; exit 1; fi
@@ -80,7 +93,7 @@ for poging in 1 2 3; do
   fi
   git -C "$WERK" commit -q -m "$BERICHT
 
-Gebouwd uit $BRON (map gebouwen/G0228_station/three). Alleen de map $MAP/ is gewijzigd.
+Gebouwd uit $BRON (map gebouwen/G0228_station/three). $GEWIJZIGD
 
 Co-Authored-By: ${THREE_MEDE:-Claude Code} <noreply@anthropic.com>"
   if git -C "$WERK" push -q origin HEAD:gh-pages; then
