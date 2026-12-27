@@ -32,14 +32,16 @@ export default function site({ DELEN, SITE, THREE_MAP, NM }) {
   console.log(`site: ${maten.length} bestanden, ${(maten.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB, het grootste ${(Math.max(...maten) / 1e6).toFixed(1)} MB, in ${naar}`);
 }
 
-/** Hoort het geluid bij dit model? Anders klinkt een verbouwde hal nog als de oude. Geeft het merk van klank.bin en galm.bin, of niets als er geen geluid is. */
-export function geluidBij(DELEN, { gebouwd } = JSON.parse(readFileSync(join(DELEN, 'inhoud.json'), 'utf8'))) {
+/** Hoort het geluid bij dit model? Anders klinkt een verbouwde hal nog als de oude. weer: met levend weer regent het soms, en dan moet je dat horen.
+ *  Geeft het merk van klank.bin en galm.bin, of niets als er geen geluid is. */
+export function geluidBij(DELEN, { gebouwd } = JSON.parse(readFileSync(join(DELEN, 'inhoud.json'), 'utf8')), weer = false) {
   const namen = ['klank.bin', 'galm.bin'], er = namen.filter((f) => existsSync(join(DELEN, f))), merk = createHash('sha1');
   if (!er.length) return undefined;
   if (er.length < 2) throw new Error(`in ${DELEN} staat ${er[0]} zonder de andere helft van het geluid: draai geluid/galm.mjs`);
   for (const f of namen) {
     const d = readFileSync(join(DELEN, f)), z = inflateRawSync(d), kop = JSON.parse(z.subarray(4, 4 + z.readUInt32LE(0)).toString('utf8'));
     if (kop.gebouwd !== gebouwd) throw new Error(`${f} hoort bij de bouw van ${kop.gebouwd || 'onbekend'}, het model is van ${gebouwd}: draai geluid/galm.mjs`);
+    if (weer && f === 'galm.bin' && !Object.values(kop.geluiden).some((g) => g.valt)) throw new Error('er is levend weer bij dit model, maar in galm.bin zit geen regen: draai geluid/galm.mjs geluiden (een tel, zonder videokaart)');
     merk.update(d);
   }
   return merk.digest('hex').slice(0, 10);
@@ -93,9 +95,10 @@ function knip(DELEN, data, lib) {
   // de kijker zet de versie achter elke naam, en de browser haalt een naam die hij al heeft nooit opnieuw op
   inhoud.versie = createHash('sha1').update(JSON.stringify(inhoud)).digest('hex').slice(0, 10);
   // het geluid (geluid/galm.mjs) is er los bij te maken en heeft zijn eigen versie: wie het model al heeft, haalt dan alleen het geluid op
-  inhoud.geluid = geluidBij(DELEN, inhoud);
+  const weer = weerBij(DELEN, data, lib, inhoud);          // ook los bij te maken, met een eigen versie
+  inhoud.geluid = geluidBij(DELEN, inhoud, !!weer);
   if (!inhoud.geluid) console.log('LET OP: er is geen geluid bij dit model (geluid/galm.mjs)');
-  inhoud.weer = weerBij(DELEN, data, lib, inhoud);          // ook los bij te maken, met een eigen versie
+  inhoud.weer = weer;
   schrijf('inhoud.json', JSON.stringify(inhoud));
 }
 
