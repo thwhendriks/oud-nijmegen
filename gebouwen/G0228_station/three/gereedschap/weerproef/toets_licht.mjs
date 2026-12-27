@@ -1,0 +1,27 @@
+// Toetst welke zonnestanden het weerkaatste licht samen vormen (weerlicht.js), los van de videokaart:  node toets_licht.mjs <weer.json> <lib>
+import { register } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const [bestand, lib] = process.argv.slice(2);
+register('data:text/javascript,' + encodeURIComponent(`const lib = ${JSON.stringify(pathToFileURL(resolve(lib)).href)}; export const resolve = (s, c, n) => (s.startsWith('./lib/') ? { url: lib + s.slice(5), format: 'module', shortCircuit: true } : n(s, c));`));
+const { driehoeken, mengsel, opVlak } = await import('../../web/volledig/weerlicht.js'), W = await import('../../web/volledig/weer.js');
+const { standen } = JSON.parse(readFileSync(bestand)), P = standen.map((s) => opVlak(s.richting)), D = driehoeken(P);
+let fout = 0; const eis = (goed, t) => { console.log(`${goed ? 'goed' : 'FOUT'}  ${t}`); if (!goed) fout++; };
+eis(P.every((p, i) => { const m = mengsel(p, P, D); return Math.max(...m.filter(([k]) => k === i).map(([, w]) => w)) > 0.999; }), `op elk van de ${P.length} standen telt alleen die stand (${D.length} driehoeken)`);
+let som = 0, sprong = 0, buiten = 0, tel = 0; const nodig = new Set();
+for (const dag of ['1937-06-21', '1937-05-01', '1937-03-20', '1937-02-06', '1937-12-21']) {
+  let vorig = null;
+  for (let m = 180; m < 1260; m++) {
+    const z = W.hemellichamen(new Date(+new Date(`${dag}T00:00Z`) + m * 6e4)).zon;
+    if (z.hoogte < 0) { vorig = null; continue; }
+    const q = opVlak(z.richting), rij = mengsel(q, P, D), nu = new Float64Array(P.length); rij.forEach(([i, w]) => { nu[i] += w; nodig.add(i); });
+    som = Math.max(som, Math.abs(nu.reduce((a, b) => a + b) - 1)); if (vorig) sprong = Math.max(sprong, ...nu.map((w, i) => Math.abs(w - vorig[i]))); vorig = nu; tel++;
+    const uit = rij.reduce((a, [i, w]) => [a[0] + P[i][0] * w, a[1] + P[i][1] * w], [0, 0]); buiten = Math.max(buiten, (Math.hypot(uit[0] - q[0], uit[1] - q[1]) * 180) / Math.PI);
+  }
+}
+eis(som < 1e-9, `de delen zijn samen altijd 1 (${tel} minuten op vijf dagen)`);
+eis(sprong < 0.05, `van minuut op minuut verandert een deel hoogstens ${(sprong * 100).toFixed(1)}%: nergens een sprong`);
+eis(buiten < 6, `de zon staat hoogstens ${buiten.toFixed(1)} graad buiten de berekende standen`);
+console.log(`     gebruikt: ${nodig.size} van de ${P.length} standen`);
+process.exit(fout ? 1 : 0);

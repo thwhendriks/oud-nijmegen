@@ -17,13 +17,16 @@ import { inflateRawSync } from 'node:zlib';
 const SAMEN = 8;                 // pagina's per bestand: 16% meer op te halen dan met losse pagina's, en bijna zeven keer minder verzoeken
 const EERST = 1e6, KLEIN = 1.2e6, PLANTEN = 4e6;      // bytes: de vorm die er altijd is, de kleine maten van de texturen, de beplanting
 const LIB = ['three/examples/jsm/libs/basis/basis_transcoder.js', 'three/examples/jsm/libs/basis/basis_transcoder.wasm', 'meshoptimizer/meshopt_decoder.js'];
+// voor het levende weer: [pakket, bestand, naam in lib/]. De licenties vragen dat hun tekst erbij blijft.
+const WEERLIB = [['suncalc', 'index.js', 'suncalc.js'], ['webgpu-sky-atmosphere', 'dist/1.x/webgpu-sky-atmosphere.module.min.js', 'webgpu-sky-atmosphere.module.min.js']];
 
 export default function site({ DELEN, SITE, THREE_MAP, NM }) {
   const naar = join(SITE, 'volledig'), web = join(THREE_MAP, 'web');
   rmSync(naar, { recursive: true, force: true });
   for (const m of ['lib', 'data', 'film']) mkdirSync(join(naar, m), { recursive: true });
   for (const f of LIB) cpSync(join(NM, f), join(naar, 'lib', f.split('/').pop()));
-  knip(DELEN, join(naar, 'data'));
+  if (WEERLIB.every(([p]) => existsSync(join(NM, p)))) for (const [p, f, n] of WEERLIB) { cpSync(join(NM, p, f), join(naar, 'lib', n)); cpSync(join(NM, p, 'LICENSE'), join(naar, 'lib', `${n}.LICENSE.txt`)); }
+  knip(DELEN, join(naar, 'data'), existsSync(join(naar, 'lib', 'suncalc.js')));
   pagina(web, naar, film(web, naar, THREE_MAP));
   const maten = readdirSync(naar, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => statSync(join(f.parentPath, f.name)).size);
   console.log(`site: ${maten.length} bestanden, ${(maten.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB, het grootste ${(Math.max(...maten) / 1e6).toFixed(1)} MB, in ${naar}`);
@@ -42,7 +45,16 @@ export function geluidBij(DELEN, { gebouwd } = JSON.parse(readFileSync(join(DELE
   return merk.digest('hex').slice(0, 10);
 }
 
-function knip(DELEN, data) {
+/** Het weerkaatste licht op andere zonnestanden (licht_raster.py). Het raster is grof, dus een kleine verbouwing mag; na een grote moet het opnieuw. */
+function weerBij(DELEN, data, lib) {
+  const f = join(DELEN, 'weer.json');
+  if (!lib || !existsSync(f)) { console.log(`LET OP: geen levend weer bij dit model (${lib ? 'licht_raster.py pak' : 'npm ci in gereedschap/'}); de schakelaar blijft weg`); return undefined; }
+  const w = JSON.parse(readFileSync(f, 'utf8')), merk = createHash('sha1').update(readFileSync(f));
+  for (const n of ['weer_vast.bin', ...w.standen.map((s) => s.bestand)]) { const d = readFileSync(join(DELEN, n)); merk.update(d); writeFileSync(join(data, n), d); }
+  return { ...w, merk: merk.digest('hex').slice(0, 10) };
+}
+
+function knip(DELEN, data, lib) {
   const inhoud = JSON.parse(readFileSync(join(DELEN, 'inhoud.json'), 'utf8')), schrijf = (naam, d) => writeFileSync(join(data, naam), d);
   let open = '', bytes = null;
   const uit = (naam) => { if (open !== naam) { open = naam; bytes = readFileSync(join(DELEN, naam)); } return bytes; };       // hoogstens één groot bestand tegelijk in het geheugen
@@ -78,6 +90,7 @@ function knip(DELEN, data) {
   // het geluid (geluid/galm.mjs) is er los bij te maken en heeft zijn eigen versie: wie het model al heeft, haalt dan alleen het geluid op
   inhoud.geluid = geluidBij(DELEN, inhoud);
   if (!inhoud.geluid) console.log('LET OP: er is geen geluid bij dit model (geluid/galm.mjs)');
+  inhoud.weer = weerBij(DELEN, data, lib);          // ook los bij te maken, met een eigen versie
   schrijf('inhoud.json', JSON.stringify(inhoud));
 }
 
@@ -93,7 +106,7 @@ function film(web, naar, THREE_MAP) {
 function pagina(web, naar, metFilm) {
   const v = Date.now().toString(36), bron = join(web, 'volledig'), gewoon = readFileSync(join(web, 'index.html'), 'utf8');
   // een nieuwe versie van de code moet niet uit de cache van de browser komen; de data heeft zijn eigen versie (inhoud.json)
-  const vers = (f) => writeFileSync(join(naar, f), readFileSync(join(naar, f), 'utf8').replace(/(from '\.\/[\w/]+\.js|(?:src|href)="[\w/]+\.(?:js|css)|'(?:werker|ruimte|klank)\.js)/g, `$1?v=${v}`));
+  const vers = (f) => writeFileSync(join(naar, f), readFileSync(join(naar, f), 'utf8').replace(/((?:from |import\()'\.\/[\w/.-]+\.js|(?:src|href)="[\w/]+\.(?:js|css)|'(?:werker|ruimte|klank)\.js)/g, `$1?v=${v}`));
   // doorsturen.html hoort in de gewone kijker: publiceer.sh zet het daar
   for (const f of readdirSync(bron)) if (f !== 'doorsturen.html') { cpSync(join(bron, f), join(naar, f)); vers(f); }
   vers('film/speler.js');
