@@ -4,7 +4,7 @@ import { keer } from './wiskunde.js';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
-export const BEELD_MAAT = 236;             // getallen in Beeld
+export const BEELD_MAAT = 248;             // getallen in Beeld
 const KLEUR_HOOG = 0.7;                    // zoals in licht_opslag.py
 
 const srgb = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -39,6 +39,9 @@ struct Beeld {
   nat: vec4f,                     // hoe nat de stenen zijn, hoe vol de plassen staan (1: zoals gebakken), regen (0..1), seconden
   bolGloed: vec4f,                // hoe fel de lampbollen op straat zijn; w: hoeveel er hieronder staan (0 zolang het licht is of droog)
   bol: array<vec4f, 8>,           // plek; w: straal (m)
+  wolkSchuif: vec4f,              // zie Lucht.schaduw in lucht.js: verschuiving van de twee koepels met wolken (km)
+  wolk: vec4f,                    // overvloeien tussen die twee, hoogte van de wolken (km), 1 als er wolkenschaduw is
+  wind: vec4f,                    // hoe hard het op straat waait langs x en z (m/s); z: seconden. 0: niets beweegt
 };
 @group(0) @binding(0) var<uniform> b: Beeld;
 // Waar de zon niet komt is het licht blauw van de hemel. Je oog went daaraan, een beeld niet: baksteen en hout onder de perronkap worden
@@ -146,7 +149,27 @@ export const zonSchaduw = ({ zoek, lees }) => {
   return RUIS + /* wgsl */`
 @group(0) @binding(5) var schaduwKaart: texture_depth_2d_array;
 @group(0) @binding(6) var vergelijk: sampler_comparison;
+@group(0) @binding(15) var wolken0: texture_2d<f32>;
+@group(0) @binding(16) var wolken1: texture_2d<f32>;
+fn wolkDoor(t: texture_2d<f32>, p: vec3f, ruis: vec2f) -> f32 {
+  let d = normalize(p); let maat = vec2f(textureDimensions(t));
+  let uv = vec2f(atan2(d.x, -d.z) * 0.15915494 + 0.5, sqrt(asin(clamp(d.y, 0.0, 1.0)) * 0.63661977)) * maat + ruis - 0.5;
+  return textureLoad(t, vec2i(i32(uv.x) % i32(maat.x), clamp(i32(uv.y), 0, i32(maat.y) - 1)), 0).b;
+}
+/** Wolkenschaduw: hangt er in de richting van de zon een wolk, gezien vanaf deze plek? Gelezen uit hetzelfde beeld als de lucht, dus schaduw en wolk horen
+ *  bij elkaar. Een punt van dat beeld is op de grond zo'n 8 m; ruis en het stapelen van beelden maken daar een zachte rand van. */
+fn wolkZon(plek: vec3f, draai: f32) -> f32 {
+  if (b.wolk.z < 0.5) { return 1.0; }
+  let r = 6360.0 * b.zon.y; let ver = -r + sqrt(r * r + b.wolk.y * (12720.0 + b.wolk.y));
+  let p = b.zon.xyz * ver + vec3f(plek.x, 0.0, plek.z) * 0.001; let ruis = vec2f(draai, fract(draai * 7.13));
+  return mix(wolkDoor(wolken0, p + vec3f(b.wolkSchuif.x, 0.0, b.wolkSchuif.y), ruis), wolkDoor(wolken1, p + vec3f(b.wolkSchuif.z, 0.0, b.wolkSchuif.w), ruis), b.wolk.x);
+}
 fn zonZicht(plek: vec3f, n: vec3f, scherm: vec2f, schuif: f32) -> f32 {
+  let bewolkt = wolkZon(plek, ign(scherm + 5.588238 * (b.scherm.w % 64.0)));
+  if (bewolkt < 0.004) { return 0.0; }
+  return bewolkt * zonVrij(plek, n, scherm, schuif);
+}
+fn zonVrij(plek: vec3f, n: vec3f, scherm: vec2f, schuif: f32) -> f32 {
   let draai = ign(scherm + 5.588238 * (b.scherm.w % 64.0));
   let nl = max(dot(n, b.zon.xyz), 0.06);
   var k = 0u; var s = vec3f(0.0); var maat = vec4f(0.0);

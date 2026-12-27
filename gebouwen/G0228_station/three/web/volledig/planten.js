@@ -53,12 +53,26 @@ struct Stand { a: vec4f, b: vec4f, c: vec4f, eigen: vec4f };
 fn standVan(i: u32) -> Stand { return Stand(planten[i * 4u], planten[i * 4u + 1u], planten[i * 4u + 2u], planten[i * 4u + 3u]); }
 fn zetNeer(s: Stand, p: vec3f) -> vec3f { let q = vec4f(omhoog(p), 1.0); return vec3f(dot(s.a, q), dot(s.b, q), dot(s.c, q)); }
 fn draaiMee(s: Stand, n: vec3f) -> vec3f { let q = omhoog(n); return normalize(vec3f(dot(s.a.xyz, q), dot(s.b.xyz, q), dot(s.c.xyz, q))); }
+const WAAI = /* wgsl */`
+// De wind buigt een plant: de voet staat stil, en hoe hoger, hoe verder hij meegaat. Een vlaag trekt met de wind over het plein, van boom naar boom, net zo
+// snel als in het geluid (Wind in klank.js). Bladeren en takken buigen met dezelfde som, dus een blad blijft aan zijn tak.
+fn vlaag(plek: vec2f) -> vec3f {        // richting, en hoe hard het hier nu waait (m/s)
+  let v = length(b.wind.xy); if (v < 0.01) { return vec3f(0.0); }
+  let n = b.wind.xy / v; let s = b.wind.z - dot(plek, n) / 4.5;
+  return vec3f(n, v * clamp(1.0 + 0.4 * sin(s * 0.7) + 0.3 * sin(s * 1.7 + 2.0) + 0.15 * sin(s * 4.1 + 5.0), 0.35, 1.6));
+}
+fn waai(plek: vec3f, voet: vec3f) -> vec3f {
+  let w = vlaag(voet.xz); if (w.z <= 0.0) { return plek; }
+  let h = max(plek.y - voet.y, 0.0); let fase = dot(voet.xz, vec2f(1.7, 2.3));
+  let mee = min(2.2e-5 * w.z * w.z * h * h, 0.06 * h) * (1.0 + 0.5 * sin(b.wind.z * 2.2 + fase)); let zij = mee * 0.35 * sin(b.wind.z * 1.6 + fase * 1.3);
+  return plek + vec3f(w.x * mee - w.y * zij, 0.0, w.y * mee + w.x * zij);
+}
 `;
 const EIND = (diep) => (diep ? /* wgsl */`
 @group(0) @binding(5) var<uniform> kaskade: vec4u;
 fn opKaart(p: vec3f) -> vec4f { let q = (b.schaduw[kaskade.x] * vec4f(p, 1.0)).xyz; return vec4f(q.x * 2.0 - 1.0, 1.0 - q.y * 2.0, max(q.z, 0.0), 1.0); }
 ` : '');
-const BLAD = ({ hoeken, begin, soort0, omtrek0, diep }) => BEELD + NAAR(false) + EIND(diep) + /* wgsl */`
+const BLAD = ({ hoeken, begin, soort0, omtrek0, diep }) => BEELD + NAAR(false) + WAAI + EIND(diep) + /* wgsl */`
 @group(1) @binding(0) var<storage, read> lijst: array<u32>;
 @group(1) @binding(1) var<storage, read> opdracht: array<vec4f>;
 @group(1) @binding(2) var<storage, read> blad: array<vec4u>;
@@ -87,9 +101,12 @@ fn verschuif(c: vec3f, tint: f32, vol: f32, helder: f32) -> vec3f {
   let rol = f32(w.z >> 24u) * 0.02454369;
   let dwars = cos(rol) * t + sin(rol) * cross(langs, t); var n = cross(langs, dwars);
   let p = vec3f(f32(w.x & 65535u), f32(w.x >> 16u), f32(w.y & 65535u)) / 65535.0 * v0.w + v0.xyz + maat * (langs * o.x + dwars * o.y + n * (0.22 * abs(o.y) - 0.10 * o.x * o.x));
-  let plek = zetNeer(S, p);
+  var plek = zetNeer(S, p);
   ${diep ? 'return opKaart(plek);' : /* wgsl */`
   var uit: Naar;
+  // elk blad trilt ook zelf een beetje, het ene sneller dan het andere
+  let voet = vec3f(S.a.w, S.b.w, S.c.w); let eigen = f32(w.y >> 24u) * 0.37; let tril = 0.0012 * length(b.wind.xy) * maat / max(v1.x, 1e-3) * sin(b.wind.z * (5.0 + eigen * 0.04) + eigen);
+  plek = waai(plek, voet) + draaiMee(S, n) * tril;
   uit.plek = plek; uit.pos = b.vp * vec4f(plek, 1.0); uit.uv = vec2f(o.z, 1.0 - o.w);
   ${begin === VER ? 'let kant = select(select(0.0, 1.0, hoek == 3u), -1.0, hoek == 1u);' : `let oo = tabel[rij + ${RIJ - 1}u].x; let kant = select(-oo, oo, hoek * 2u < ${hoeken}u);`}
   n = normalize(cross(langs - 0.10 * n, dwars + 0.22 * kant * n));
@@ -103,7 +120,7 @@ fn verschuif(c: vec3f, tint: f32, vol: f32, helder: f32) -> vec3f {
   return uit;`}
 }
 `;
-const HOUT = ({ diep }) => BEELD + NAAR(false) + EIND(diep) + /* wgsl */`
+const HOUT = ({ diep }) => BEELD + NAAR(false) + WAAI + EIND(diep) + /* wgsl */`
 @group(1) @binding(0) var<storage, read> wie: array<u32>;
 @group(1) @binding(1) var<uniform> maatUv: vec4f;
 @group(1) @binding(3) var<storage, read> planten: array<vec4f>;
@@ -111,15 +128,16 @@ const HOUT = ({ diep }) => BEELD + NAAR(false) + EIND(diep) + /* wgsl */`
 ${STAND}
 @vertex fn vs(@builtin(instance_index) ii: u32, @location(0) plaats: vec4f, @location(1) richting: vec4f, @location(2) uv: vec2f, @location(3) kleur: vec4f) -> ${diep ? '@builtin(position) vec4f' : 'Naar'} {
   let S = standVan(wie[ii]); let v0 = tabel[u32(S.eigen.x) * 2u];
-  let plek = zetNeer(S, plaats.xyz * v0.w + v0.xyz);
+  var plek = zetNeer(S, plaats.xyz * v0.w + v0.xyz);
   ${diep ? 'return opKaart(plek);' : /* wgsl */`
   var uit: Naar;
+  plek = waai(plek, vec3f(S.a.w, S.b.w, S.c.w));
   uit.plek = plek; uit.pos = b.vp * vec4f(plek, 1.0); uit.uv = vec2f(uv.x, -uv.y) * maatUv.x; uit.n = draaiMee(S, richting.xyz);
   uit.kleur = kleur.rgb * kleur.rgb * (1.0 + 0.14 * (S.eigen.y - 0.5)); uit.hemel = vec3f(plaats.w * S.eigen.z, richting.w, 1.0);
   return uit;`}
 }
 `;
-const GRAS = ({ hoeken, cel, kleur }) => BEELD + NAAR(true) + /* wgsl */`
+const GRAS = ({ hoeken, cel, kleur }) => BEELD + NAAR(true) + WAAI + /* wgsl */`
 @group(1) @binding(0) var<storage, read> lijst: array<u32>;
 @group(1) @binding(1) var<storage, read> opdracht: array<vec4f>;
 @group(1) @binding(2) var<storage, read> spriet: array<vec4u>;
@@ -156,7 +174,9 @@ const GRAS = ({ hoeken, cel, kleur }) => BEELD + NAAR(true) + /* wgsl */`
   if (n.z < 0.0) { n = -n; }
   n = vec3f(ca * n.x - sa * n.y, sa * n.x + ca * n.y, n.z);
   var uit: Naar;
-  uit.plek = t0.xyz + omhoog(v); uit.pos = b.vp * vec4f(uit.plek, 1.0); uit.uv = vec2f(0.0);
+  uit.plek = t0.xyz + omhoog(v);
+  let wv = vlaag(uit.plek.xz); if (wv.z > 0.0) { let mee = max(v.z, 0.0) * min(0.05 * wv.z, 0.6) * (1.0 + 0.5 * sin(b.wind.z * 5.0 + dot(uit.plek.xz, vec2f(9.0, 7.0)))); uit.plek += vec3f(wv.x * mee, 0.0, wv.y * mee); }
+  uit.pos = b.vp * vec4f(uit.plek, 1.0); uit.uv = vec2f(0.0);
   uit.n = normalize(mix(normalize(omhoog(n)), vec3f(0.0, 1.0, 0.0), 0.35 + 0.35 * l1.w));
   let tint = f32((w.z >> 8u) & 255u) / 255.0; const K = array<vec3f, 3>(${kleur.map((c) => `vec3f(${c.join(', ')})`).join(', ')});
   // tussen de sprieten schemert het; van ver telt het gemiddelde
