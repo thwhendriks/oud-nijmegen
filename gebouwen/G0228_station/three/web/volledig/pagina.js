@@ -108,13 +108,13 @@ async function andereVersie() {
 }
 const gehad = new Set(), vast = new Map();  // wat de browser al heeft, en wat nu alleen voor later binnenkomt
 /** rustig: heeft geen haast. naar: hier komt het bestand in, in plaats van in een eigen stuk geheugen. weg: alleen naar de voorraad van de browser
- *  (vooruit.js). vers: opnieuw van internet, want met wat de browser heeft is iets mis. */
+ *  (vooruit.js). vers: opnieuw van internet, want met wat de browser heeft is iets mis. merk: een eigen versie, los van die van het model. */
 async function haal(url, keuze = {}) {
   if (keuze.weg) { const p = ophalen(url, keuze).finally(() => vast.delete(url)); vast.set(url, p); return p; }
   await vast.get(url)?.catch(() => {});      // komt het al binnen voor later, dan heeft de browser het zo
   return ophalen(url, keuze);
 }
-async function ophalen(url, { rustig, naar, weg, vers }) {
+async function ophalen(url, { rustig, naar, weg, vers, merk }) {
   const lijst = url.endsWith('.json'), data = !lijst && url.startsWith('data/');
   // i: de poging. zonder: hoe vaak achter elkaar de verbinding wegviel, en dat telt niet als poging. nieuw: niet uit de voorraad van de browser
   for (let i = 1, zonder = 0, nieuw = vers, mis; ; ) {
@@ -128,7 +128,7 @@ async function ophalen(url, { rustig, naar, weg, vers }) {
       tik();
       // Een bestand met een versie in zijn naam verandert nooit. De browser hoeft dan ook niet na te vragen of dat zo is. Viel de verbinding weg, dan kan
       // hij verder waar hij was; om de drie keer begint hij toch opnieuw, voor als er in de voorraad iets niet goed staat.
-      const r = await fetch(data ? url + versie : url, { signal: stop.signal, priority: rustig || film.bedekt ? 'low' : 'auto', cache: lijst ? 'no-cache' : nieuw || zonder % 3 === 2 ? 'reload' : data ? 'force-cache' : 'default' });
+      const r = await fetch(data ? url + (merk ? `?v=${merk}` : versie) : url, { signal: stop.signal, priority: rustig || film.bedekt ? 'low' : 'auto', cache: lijst ? 'no-cache' : nieuw || zonder % 3 === 2 ? 'reload' : data ? 'force-cache' : 'default' });
       if (!r.ok) {
         ietsBinnen();
         const wacht = r.status === 429 || r.status === 503 ? geweigerd(r.status, klem(Number(r.headers.get('retry-after')) || 2 ** i, 1, 60) * 1000) : 0;
@@ -542,7 +542,7 @@ async function start() {
   const [werkers, blokjes, botsen, lucht, rondom] = await Promise.all([tel(0.1, Werkers.open(KEUZE.werkers, haal)), ...[['blokjes', 0.45], ['botsen', 0.1], ['lucht', 0.1]].map(([n, deel]) => tel(deel, lijst.then(() => haal(`data/${n}.bin`)))),
     tel(0.25, lijst.then(() => Promise.all(['buiten', 'binnen', 'plein', ...Object.keys(inhoud.omgeving.spiegel_extra_m || {})].map(async (n) => [n, leesLicht(new Uint8Array(await pakUit(await haal(`data/spiegel_${n}.bin`))))]))))]);
   stip('eerste bestanden');
-  if (inhoud.geluid) geluid.open();
+  if (inhoud.geluid) geluid.open(inhoud.geluid);
   model = new Model(inhoud, await pakUit(blokjes));
   vloer = new Vloer(await pakUit(botsen), inhoud);
   zetWeer(klem(Number(zoek.get('weer')) || 0, 0, 1));
