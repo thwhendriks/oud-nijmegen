@@ -9,6 +9,8 @@
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
     "draco3dgltf": "1.5.7",
-    "meshoptimizer": "0.25.0"
+    "meshoptimizer": "0.25.0",
+    "suncalc": "2.1.4",
+    "webgpu-sky-atmosphere": "1.2.0"
   }
 }

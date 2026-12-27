@@ -4,7 +4,7 @@ import { keer } from './wiskunde.js';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
-export const BEELD_MAAT = 176;             // getallen in Beeld
+export const BEELD_MAAT = 196;             // getallen in Beeld
 const KLEUR_HOOG = 0.7;                    // zoals in licht_opslag.py
 
 const srgb = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -27,11 +27,51 @@ struct Beeld {
   lucht: vec4f,                   // vrij, deel, top, gemiddeld
   scherm: vec4f,                  // breedte, hoogte, scherpte van de texturen, nummer van het beeld
   rest: vec4f,                    // glans, beeldpunten per meter op 1 m, witter
+  // hieronder: alleen voor het levende weer (weerlaag.js). Staat dat uit, dan is weerZon.w 0, mist.w 0, en zijn weerSpiegel en weerHal 1
+  weerZon: vec4f,                 // het zonlicht van nu tegen dat van de bak; w: 1 als het weer leeft
+  weerSpiegel: vec4f,             // zoveel lichter is een rondom-beeld dat niet meeleeft; w: de zon op een liggend vlak tegen die van de bak
+  weerHal: vec4f,                 // hetzelfde voor het rondom-beeld van de hal, waar ook lampen branden; w: 1 als je er staat
+  mist: vec4f,                    // kleur; w: dichtheid per meter
+  rasterBuiten: vec4f,            // hoek van het raster voor buiten (m); w: maat van een vak (m)
+  rasterBuitenMaat: vec4f,        // aantal vakken
+  rasterHal: vec4f, rasterHalMaat: vec4f,      // en voor de hal; maat.w: waar zijn blokken beginnen in tBlok
+  lamp: vec4f,                    // kleur van het lamplicht, bij helderheid 1
 };
 @group(0) @binding(0) var<uniform> b: Beeld;
 // Waar de zon niet komt is het licht blauw van de hemel. Je oog went daaraan, een beeld niet: baksteen en hout onder de perronkap worden
 // dan paars. Daarom gaat het licht op elke plek een eind naar wit; hoe licht het is blijft gelijk.
 fn wen(E: vec3f) -> vec3f { return mix(E, vec3f(dot(E, vec3f(0.2126, 0.7152, 0.0722))), b.rest.z); }
+/** deel: hoeveel van de verte dit vlak bedekt; een ruit laat het meeste door. binnen: in de hal hangt geen mist. */
+fn inMist(k: vec3f, plek: vec3f, deel: f32, binnen: bool) -> vec3f {
+  if (b.mist.w <= 0.0 || binnen) { return k; }
+  return mix(k, b.mist.rgb * deel, 1.0 - exp(-distance(plek, b.oog.xyz) * b.mist.w));
+}
+`;
+// Weerkaatst zonlicht en lamplicht uit het grove raster (licht_raster.py, gemengd door weerlicht.js). Alleen blokken waar het model komt staan op de
+// videokaart, elk met een rand van een vak zodat de videokaart zelf kan mengen; tBlok zegt waar. Kleur en helderheid (alfa, bij de zon van de bak)
+// staan in acht bits op een logaritmische schaal.
+export const RASTER = { blok: [4, 2, 4], naast: 32, stops: 14, onder: -9 };
+const R_RAND = RASTER.blok.map((x) => x + 1);
+const WEERLICHT = /* wgsl */`
+@group(0) @binding(12) var tRaster: texture_3d<f32>;
+@group(0) @binding(13) var tBlok: texture_3d<f32>;
+@group(0) @binding(14) var tLamp: texture_3d<f32>;
+fn weerlicht(plek: vec3f, n: vec3f, bak: Bak, hal: bool) -> vec3f {
+  let hoek = select(b.rasterBuiten, b.rasterHal, hal); let maat = select(b.rasterBuitenMaat, b.rasterHalMaat, hal);
+  let q = clamp((plek - hoek.xyz) / hoek.w - 0.5, vec3f(0.0), maat.xyz - 1.001); let blok = vec3i(q / vec3f(${RASTER.blok}));
+  let h = textureLoad(tBlok, blok + vec3i(0, 0, i32(maat.w)), 0).xy; let nr = i32(h.x * 255.0 + 0.5) + 256 * i32(h.y * 255.0 + 0.5);
+  let kaal = dot(bak.hemel, HELDER);
+  if (nr == 65535) { return bak.hemel * b.hemelDeel.rgb + bak.zon * b.weerZon.rgb * b.weerSpiegel.w; }
+  let o = q - vec3f(blok * vec3i(${RASTER.blok})) + 0.5 + vec3f(f32(nr % ${RASTER.naast}) * ${R_RAND[0]}.0, 0.0, f32(nr / ${RASTER.naast}) * ${R_RAND[2]}.0); let w = n * n; let atlas = vec3f(textureDimensions(tRaster));
+  var s = vec4f(0.0); var lamp = 0.0;
+  for (var k = 0; k < 3; k++) {
+    let r = f32(k * 2) + select(0.0, 1.0, n[k] < 0.0); let p = vec3f(o.x, o.y + r * ${R_RAND[1]}.0, o.z) / atlas;
+    s += w[k] * exp2(textureSampleLevel(tRaster, klem, p, 0.0) * ${RASTER.stops}.0 + ${RASTER.onder}.0); let deel = textureSampleLevel(tLamp, klem, p, 0.0).r; lamp += w[k] * deel * deel;
+  }
+  // de fijne tekening (een lijst, een hoek) komt uit de lichtkaart van de bak
+  let tekening = clamp((dot(bak.zon, HELDER) + 1e-3) / (s.w + 1e-3), 0.25, 4.0);
+  return mix(bak.hemel * b.hemelDeel.rgb, b.lamp.rgb * kaal, lamp) + s.rgb * tekening * b.weerZon.rgb;
+}
 `;
 
 const VORM = /* wgsl */`
@@ -264,7 +304,9 @@ fn omgeving(plek: vec3f, N: vec3f, V: vec3f, ruis: f32) -> i32 {
   let kap = max(vak(p, ${vak4('hoog')}, 1.5) * (1.0 - smoothstep(boog + 0.15, boog + 0.6, plek.y)), laag) * (1.0 - smoothstep(0.1, 0.5, N.y) * smoothstep(3.0, 4.0, plek.y));
   return select(eigen, PERRON, kap > ruis);
 }
-fn rond(r: vec3f, wazig: f32, waar: i32) -> vec3f { return textureSampleLevel(rondom, klem, r, waar, wazig).rgb; }
+/** De beelden van buiten en van het plein leven mee met de lucht (weerlaag.js); de andere worden als geheel lichter of donkerder. */
+fn weerDeel(waar: i32) -> vec3f { if (waar < ${2}) { return vec3f(1.0); } return select(b.weerSpiegel.rgb, b.weerHal.rgb, waar == HAL); }
+fn rond(r: vec3f, wazig: f32, waar: i32) -> vec3f { return textureSampleLevel(rondom, klem, r, waar, wazig).rgb * weerDeel(waar); }
 /** Onder het middenperron is de tunnel het spiegelbeeld van het deel onder het eerste perron, waar de beelden van de tunnel en de helling zijn gemaakt. */
 fn omgekeerd(plek: vec3f, waar: i32) -> vec3f { return vec3f(1.0, 1.0, select(1.0, -1.0, waar >= TUNNEL && plek.z < ${((SPOOR.van + SPOOR.tot) / 2).toFixed(2)})); }
 /** Een rondom-beeld is op één plek gemaakt (hart). Vanaf een andere plek zie je de rand van de kap of de overkant van de hal onder een andere hoek:
@@ -403,7 +445,7 @@ fn legStenen(t: vec2f, dx: vec2f, dy: vec2f, mip: f32) -> Steen {
 /** Een ondoorzichtig materiaal. s: { vc, lm, uv, tegel: '' | 'uv' | 'lm', stenen, nat, rug, wijzer } */
 export function vast(s, kwaliteit) {
   const t = !!s.tegel;
-  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + /* wgsl */`
+  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + WEERLICHT + /* wgsl */`
 @fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
   let V = normalize(b.oog.xyz - v.plek);
   let Nv = normalize(v.n);
@@ -413,7 +455,7 @@ export function vast(s, kwaliteit) {
   let tx = dpdx(tu); let ty = dpdy(tu);
   let q0 = dpdx(v.plek); let q1 = -dpdy(v.plek);` : ''}
   ${s.lm ? 'let lx = dpdx(v.a.xy) * mip; let ly = dpdy(v.a.xy) * mip;' : ''}
-  ${s.rug ? 'if (!voor) { return vec4f(0.0, 0.0, 0.0, 1.0); }' : ''}
+  ${s.rug ? 'if (!voor) { return vec4f(inMist(vec3f(0.0), v.plek, 1.0, b.weerHal.w > 0.5) * b.oog.w, 1.0); }' : ''}
   var kleur = g.kleur.rgb; var ruw = g.kleur.w; var N = Nv; var plas = 0.0;
   ${s.lm ? 'let extra = textureSampleGrad(tLmZon, klem, v.a.xy, lx, ly).rg; let bak = uitKaart(textureSampleGrad(tLm, klem, v.a.xy, lx, ly).rgb, extra.r);' : 'let bak = uitPunt(v.a.xyz, v.c);'}
   ${s.nat ? 'plas = (1.0 - smoothstep(0.2, 0.6, extra.g * 1.5)) * (1.0 - betr) * g.schaal.w;' : ''}
@@ -437,7 +479,9 @@ export function vast(s, kwaliteit) {
   ${t ? 'kleur *= select(g.zon.w, 1.0, waar == HAL);' : ''}
   ruw = clamp(mix(mix(ruw, 1.0, dof), 0.02, plas), 0.02, 1.0);
   ruw = min(max(ruw, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
-  var gebakken = wen(bak.hemel * b.hemelDeel.rgb + bak.zon * b.zon.w);
+  var gebakken = bak.hemel * b.hemelDeel.rgb + bak.zon * b.zon.w;
+  if (b.weerZon.w > 0.5) { gebakken = weerlicht(v.plek, Nv, bak, waar == HAL); }
+  gebakken = wen(gebakken);
   // Glans uit het rondom-beeld. Dat is op een vaste plek gemaakt; valt er hier minder licht op het vlak dan daar (een hoek, onder een
   // lijst), dan is er ook minder te spiegelen. In het gebakken licht zit ook het vuil; dat maakt de kleur donkerder, niet de spiegeling.
   let om = omgekeerd(v.plek, waar); let recht = rond(Nv * om, 5.0, waar);
@@ -453,7 +497,7 @@ export function vast(s, kwaliteit) {
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
   let l = beschijn(Stof(kleur, ruw, g.gloed.w, mix(0.04, 0.006, dof), mix(1.0, 0.02, dof)), N, V, gebakken, spiegel, zonlicht, dfg);
   let gloed = g.gloed.rgb * (g.scheef.w + 1.5 * (1.0 - g.scheef.w) * clamp(dot(N, V), 0.0, 1.0));      // over de hele bol gemiddeld precies g.gloed
-  let uit = min((l.diffuus + l.glans + gloed) * b.oog.w, vec3f(6e4));        // de zon in een plas is feller dan het beeld kan bewaren
+  let uit = min(inMist(l.diffuus + l.glans + gloed, v.plek, 1.0, waar == HAL && b.weerHal.w > 0.5) * b.oog.w, vec3f(6e4));        // de zon in een plas is feller dan het beeld kan bewaren
   return vec4f(mix(uit, klasseKleur(v.a.w, N, V), betr), 1.0);
 }
 `;
@@ -484,7 +528,7 @@ export function glas({ uv }, kwaliteit) {
   let ruw = min(max(g.kleur.w, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
   let waar = omgeving(v.plek, N, V, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0)));
   var spiegel = vec3f(0.0);
-  if (waar == PERRON && ruw < 0.1) { spiegel = textureSampleLevel(rondomScherp, klem, vanuit(v.plek, reflect(-V, N), waar), 0.0).rgb; } else { spiegel = spiegeling(v.plek, V, N, ruw - 0.045, waar); }
+  if (waar == PERRON && ruw < 0.1) { spiegel = textureSampleLevel(rondomScherp, klem, vanuit(v.plek, reflect(-V, N), waar), 0.0).rgb * weerDeel(waar); } else { spiegel = spiegeling(v.plek, V, N, ruw - 0.045, waar); }
   if (waar != HAL) {
     // Bij grijs weer spiegelt een ruit geen blauwe lucht en felle wolken, maar hoogstens een geheel bewolkte hemel (CIE: laag boven de grond een derde
     // van recht boven) of de grond, die 0,3 van het licht terugkaatst.
@@ -497,7 +541,7 @@ export function glas({ uv }, kwaliteit) {
   if (b.zon.w > 0.0 && dot(N, b.zon.xyz) > 0.0 && (g.gloed.w > 0.2 || lood > 0.1 || dot(reflect(-V, N), b.zon.xyz) > 0.93)) { zonlicht = zonZicht(v.plek, N, v.pos.xy, 1.0); }
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
   let l = beschijn(Stof(mix(g.kleur.rgb * g.gloed.w, vec3f(0.15), lood), ruw, 0.0, 0.04, 1.0), N, V, rond(N, 5.0, waar) * 3.14159265, spiegel * select(b.rest.x, 1.0, waar == HAL), zonlicht, dfg);
-  let F = 0.04 * dfg.x + dfg.y; let tweemaal = 2.0 / (1.0 + F);
+  let F = 0.04 * dfg.x + dfg.y; let door = g.gloed.x * heel; let tweemaal = 2.0 / (1.0 + F);
   var uitGlas = l.diffuus;
   if (g.extra.z > 0.0) {
     // Matglas in de strook langs een kap: het licht op door wat er aan de andere kant op valt. Van onder de kap gezien is dat de lucht en de zon
@@ -510,18 +554,18 @@ export function glas({ uv }, kwaliteit) {
     }
     uitGlas += wen(over) * g.kleur.rgb * (g.extra.z * 0.31830989);
   }
-  let s = (uitGlas + l.glans * tweemaal * (1.0 - lood)) * b.oog.w;
-  return vec4f(s / (1.0 + max(s.r, max(s.g, s.b)) * 0.05), 1.0 - g.gloed.x * heel * (1.0 - F * tweemaal));
+  let s = inMist(uitGlas + l.glans * tweemaal * (1.0 - lood), v.plek, 1.0 - door * (1.0 - F * tweemaal), waar == HAL && b.weerHal.w > 0.5) * b.oog.w;
+  return vec4f(s / (1.0 + max(s.r, max(s.g, s.b)) * 0.05), 1.0 - door * (1.0 - F * tweemaal));
 }
 `;
 }
 
-const VLAK = /* wgsl */`
+export const VLAK = /* wgsl */`
 @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.0, 1.0); }
 `;
 
 // Het rondom-beeld uit Blender kijkt naar +Y (in de browser -Z): de middelste kolom van het beeld ligt in die richting.
-const RONDOM_UV = /* wgsl */`
+export const RONDOM_UV = /* wgsl */`
 fn rondomUv(d: vec3f) -> vec2f { return vec2f(atan2(d.x, -d.z) * 0.15915494 + 0.5, 0.5 - asin(clamp(d.y, -1.0, 1.0)) * 0.31830989); }
 `;
 
@@ -551,13 +595,8 @@ export const LUCHT = BEELD + VLAK + RONDOM_UV + /* wgsl */`
 }
 `;
 
-// Rondom-beeld naar een kubus met zes standen, van spiegelglad naar ruw (GGX, zoals de voorfiltering van three.js).
-export const KUBUS = VLAK + RONDOM_UV + /* wgsl */`
-struct Vlak { kant: u32, ruw: f32, maat: f32, plafond: f32 };
-@group(0) @binding(0) var<uniform> u: Vlak;
-@group(0) @binding(1) var bron: texture_2d<f32>;
-@group(0) @binding(2) var lin: sampler;
-@group(0) @binding(3) var grof: texture_cube<f32>;
+/** De richting van een punt op een kant van een kubus; u.kant zegt welke. */
+export const KANT = /* wgsl */`
 fn richting(uv: vec2f) -> vec3f {
   let a = uv.x * 2.0 - 1.0; let c = 1.0 - uv.y * 2.0;
   switch (u.kant) {
@@ -566,7 +605,15 @@ fn richting(uv: vec2f) -> vec3f {
     case 4u: { return vec3f(a, c, 1.0); } default: { return vec3f(-a, c, -1.0); }
   }
 }
-@fragment fn glad(@builtin(position) p: vec4f) -> @location(0) vec4f {
+`;
+// Rondom-beeld naar een kubus met zes standen, van spiegelglad naar ruw (GGX, zoals de voorfiltering van three.js).
+export const KUBUS = VLAK + RONDOM_UV + /* wgsl */`
+struct Vlak { kant: u32, ruw: f32, maat: f32, plafond: f32 };
+@group(0) @binding(0) var<uniform> u: Vlak;
+@group(0) @binding(1) var bron: texture_2d<f32>;
+@group(0) @binding(2) var lin: sampler;
+@group(0) @binding(3) var grof: texture_cube<f32>;
+${KANT}@fragment fn glad(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let d = normalize(richting(p.xy / u.maat));
   return vec4f(min(textureSampleLevel(bron, lin, rondomUv(d), 0.0).rgb, vec3f(u.plafond)), 1.0);
 }
