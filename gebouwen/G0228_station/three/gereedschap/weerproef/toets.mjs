@@ -1,7 +1,8 @@
 // Toetst weer.js zonder videokaart:  node toets.mjs <map met lib/ erin> [<map met weer.json en weer_dak.bin>]
 // De zon wordt vergeleken met een eigen berekening volgens Meeus (Astronomical Algorithms, hoofdstuk 25: "lage nauwkeurigheid", 0,01 graad),
 // dus met een andere bron dan suncalc.
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -14,6 +15,14 @@ const W = await import(pathToFileURL(join(T, 'weer.js')));
 const RAD = Math.PI / 180, mod = (x, n) => ((x % n) + n) % n;
 let mis = 0;
 const goed = (naam, ok, tekst = '') => { if (!ok) mis++; console.log(`${ok ? 'goed' : 'FOUT'}  ${naam}  ${tekst}`); };
+
+// Is elk bestand van de kijker geldige JavaScript? Via stdin en als module: `node --check bestand.js` keurt een kapotte module zonder package.json goed.
+const WEB = join(HIER, '../../web/volledig');
+for (const f of readdirSync(WEB).filter((n) => n.endsWith('.js'))) {
+  const r = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: readFileSync(join(WEB, f)), encoding: 'utf8' });
+  if (r.status !== 0) goed(`${f} is geldige JavaScript`, false, r.stderr.split('\n').find((x) => x.includes('Error')) || `node stopt met ${r.status}`);
+}
+goed('de bestanden van de kijker zijn nagelezen', true, `${readdirSync(WEB).filter((n) => n.endsWith('.js')).length} stuks`);
 
 function meeus(d, lat, lon) {
   const JD = d / 864e5 + 2440587.5 + 71 / 86400, t = (JD - 2451545) / 36525, L0 = 280.46646 + 36000.76983 * t + 0.0003032 * t * t, M = (357.52911 + 35999.05029 * t) * RAD;
