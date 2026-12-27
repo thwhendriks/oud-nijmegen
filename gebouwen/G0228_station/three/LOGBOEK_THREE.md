@@ -3087,7 +3087,7 @@ Blender is hier ook een model, van dezelfde familie als het onze. De kleurmeting
 
 - De tijden zijn medianen op een Mac mini M1, met een langzaam draaiende camera, elk in twee rondes die hoogstens 0,02 ms verschillen. Telefoonformaat is de telefooninstelling van de kijker, niet een echte telefoon.
 - Bij de draden telt mee dat het contrast van hun zachte rand wisselt met de wolk erachter. Op de plekken waar de meting iets zag wegvallen, was de draad in het beeld heel.
-- Er zit geen sprong in terwijl de ene koepel in de andere overvloeit, bekeken over 8 seconden, zes keer, bij licht bewolkt en bij opklaring.
+- Er zit geen sprong in terwijl de ene koepel in de andere overvloeit, bekeken over ongeveer 8 seconden, zes keer, bij licht bewolkt en bij opklaring.
 - Kleur en helderheid blijven die van de koepel: over de hele lucht hoogstens 0,0004 stop verschil, in vakjes van 32 beeldpunten gemiddeld hoogstens 0,006. Het licht op het station en de spiegelbeelden gebruiken de koepel zonder rafels.
 - **Het verschil zit vooral hoog in de lucht.** Bij de gewone blik over het plein, met de wolken laag boven de daken, zie je er weinig van.
 
