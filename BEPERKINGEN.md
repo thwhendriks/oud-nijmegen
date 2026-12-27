@@ -282,6 +282,7 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 - Je hoort geen mensen, treinen, trams of auto's. In het echt was het station dus veel luider.
 - Welke vogels er zaten en waar, hoe luid de stad was en welke toon de klok van de Stevenskerk had, is niet gevonden. Dat zijn aannames,
   met de reden erbij in `three/geluid.toml` van het station.
+- Hoe je stappen klinken op tegel, steen en hout volgt een meting met leren zolen. Op metaal, grind en gras is het geschat.
 - Het verschil tussen zacht en hard is kleiner dan in het echt. Een telefoon kan die verschillen niet laten horen.
 - Klinkt een geluid ergens anders op het terrein, buiten je zicht, dan is de galm ervan gemiddeld 2,5 dB te zacht. Buiten, vlak bij een
   muur, ontbreekt de tweede weerkaatsing.

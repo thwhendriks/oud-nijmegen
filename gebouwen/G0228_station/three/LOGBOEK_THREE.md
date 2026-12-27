@@ -2236,9 +2236,9 @@ motor. **B**: alles in de eigen motor. Gemeten in Chrome en in de motor van Safa
 
 | | A, Chrome | B, Chrome | A, Safari | B, Safari |
 |---|---|---|---|---|
-| Rekentijd met 1 geluid, deel van een rekenkern | 2,6% | 2,5% | 2,9% | 3,3% |
-| met 8 geluiden | 5,1% | 4,0% | 4,8% | 4,1% |
-| met 24 geluiden | 12,3% | 7,0% | 8,4% | 7,1% |
+| Rekentijd met 1 geluid, deel van een rekenkern | 3,0% | 2,8% | 3,6% | 3,6% |
+| met 8 geluiden | 5,5% | 4,2% | 5,2% | 4,8% |
+| met 24 geluiden | 11,1% | 7,3% | 9,1% | 7,8% |
 | Gekraak bij een bron die met 12 m/s voorbijkomt | -41 dB | -78 dB | -43 dB | -78 dB |
 | Grootste sprong binnen 50 ms | 1,6 dB | 1,0 dB | 1,2 dB | 1,0 dB |
 
@@ -2273,19 +2273,22 @@ Uit `toets_klank.mjs wat`: hoe luid iets bij je oor is op het moment dat het kli
 
 | | Gemeten | Grens |
 |---|---|---|
-| Nagalm op vijf vaste plekken, middentonen | hoogstens 4% anders dan `ruimte.js` uitrekent | 10% |
-| Nagalm, lage en hoge tonen | hoogstens 9% | 15%, eigen keuze |
+| Nagalm op vijf vaste plekken, middentonen | hoogstens 6% anders dan `ruimte.js` uitrekent | 10% |
+| Nagalm, lage en hoge tonen | hoogstens 11% | 15%, eigen keuze |
 | Sterkte van de galm, middentonen | binnen 0,3 dB | 1,5 dB |
-| Grootste sprong binnen 50 ms, wandeling van 286 m langs alle ruimtes | 2,6 dB | 3 dB |
-| Gekraak, ten opzichte van het geluid zelf | -40 dB | -40 dB, eigen keuze |
+| Toon die in de galm blijft hangen (0 is ruis, 1 een zuivere toon): laag, midden, hoog | 0,10, 0,11 en 0,02 | 0,25, 0,15 en 0,10, eigen keuze |
+| Grootste sprong binnen 50 ms, wandeling van 286 m langs alle ruimtes | 2,5 dB | 3 dB |
+| Gekraak, ten opzichte van het geluid zelf | -41 dB | -40 dB, eigen keuze |
 | Elk geluid op 1 m tegen `geluid.toml` | binnen 0,5 dB | 1 dB |
+| Stappen op tegel, steen en hout tegen een meting, per octaaf van 250 tot 2000 Hz | binnen 2 dB | 2,5 dB, eigen keuze |
+| De octaven daarbuiten | binnen 4 dB | 5 dB, eigen keuze |
 | Toon van een vogel die zweeg terwijl jij 16 m verder liep | meteen goed (1000 Hz) | 5 Hz, eigen keuze |
-| Terugkomen na een harde stap of sprong | hoogstens 0,9 dB per 50 ms | 3 dB |
+| Terugkomen na een harde stap of sprong | hoogstens 0,4 dB per 50 ms | 3 dB |
 
 Lage en hoge tonen kregen een ruimere grens dan het issue noemt. Dat is een eigen keuze: het midden, waar je oor het gevoeligst is, houdt de grens uit het issue.
 
 **Rennen en springen.** Elke harde stap drukte eerst alles weg wat er verder klonk: onder de luifel tot 9 dB, driekwart van de tijd dat je rent. Nu gaan de harde randjes van je eigen stappen eraf
-voordat ze bij de rest komen. De motor houdt nog hoogstens 3,5 dB in, op het perron, 3% van de tijd.
+voordat ze bij de rest komen. De motor houdt nog hoogstens 1,9 dB in, onder de luifel, 1% van de tijd dat je rent.
 
 ### Storingen
 
@@ -2293,22 +2296,37 @@ voordat ze bij de rest komen. De motor houdt nog hoogstens 3,5 dB in, op het per
 kijkt hij of je hoort wat de knop zegt, en of er geen tik klinkt. Een onafhankelijke controle van de code vond eerst negen fouten. De versie van toen zakt voor 32 van de 46 controles, deze haalt alle 48.
 Een fout in het geluid zet nooit meer het beeld stil.
 
+### Een pauk in de tunnel
+
+Voor het filmpje met alle plekken liep mijn proef in de tunnel op een vaste hoogte, en dus deels door de grond. Op het goede pad klonk elke stap daar als een pauk. Dat kwam door twee dingen.
+
+- **De galm hield een toon vast.** Het late deel van de galm is een netwerk van lijnen die steeds zachter rondgaan. Met twee keer acht korte lijnen (29 tot 68 ms) bleven sommige tonen hangen. Nu zijn het
+  er twee keer zestien, van 36 tot 84 ms, en de helft wordt heel langzaam langer en korter. De toets `galm` meet voortaan hoe goed je uit de galm kunt voorspellen wat er even later klinkt:
+  bij ruis kan dat niet, bij een toon wel. De oude galm zakt ervoor (laag, midden, hoog: 0,26, 0,22 en 0,24), de nieuwe haalt 0,10, 0,11 en 0,02.
+- **De stappen hadden te veel laag en te weinig hoog.** Hun klank was geschat. Er bleek een meting te bestaan van 14 lopers op 11 vloeren, met leren zolen en harde hakken: S. Rawlings en J. Magee,
+  *Acoustic Characterization of Footfall Noise*, University of Hartford, 2007, bijlage A1. Tegel, steen en hout volgen die nu per octaaf. De getallen staan in `[meting.voet]` in `geluid.toml`, en de toets
+  `geluiden` kijkt ze na. Op hout was de toon rond 125 Hz ruim 11 dB te sterk. De sterkte per vloer klopte al en is niet veranderd. Metaal, grind en gras blijven geschat.
+
+De langere galm kost rekentijd: met 24 geluiden 7,3% van een rekenkern in Chrome (was 7,0) en 7,8% in Safari's motor (was 7,1). Hoe luid en hoe lang iets op elke plek klinkt, is gelijk gebleven.
+
 ### Een onafhankelijk oor
 
 Ik kan zelf niet horen. Daarom beoordeelde de geluidsherkenner van macOS (SoundAnalysis) elk geluid: herkent hij een merel in mijn merel? Eerst geijkt met echte opnames die al op de Mac staan (kerkklok 90%,
-eend 94%, krekels 96%). Hoogste zekerheid in 15 seconden:
+eend 94%, krekels 96%). Hoogste zekerheid in 24 tot 30 seconden, elk geluid op zijn eigen plek met het geruis van de stad erbij:
 
-| Geluid | Eerst | Na bijstellen |
+| Geluid | Eerst | Nu |
 |---|---|---|
-| Merel | vogel 91%, maar ook rookmelder 64% | vogel 96%, rookmelder 3% |
-| Kauw | kraai 89% | 87%, en gemiddeld hoger |
-| Duif | duif 16% (klonk als uil) | duif 72% |
-| Klok van de Stevenskerk | kerkklok 32% | kerkklok 94% |
-| Stationsklok | bestek 56% | klik 49% |
-| Bladeren | ruisende bladeren 17% (klonk als waterval) | 31% |
-| Stappen | - | op straat 65%, in de hal 51%, in de tunnel 26% |
+| Merel | vogel 91%, maar ook rookmelder 64% | op het plein vogel 94%, in de hal 67% |
+| Mussen | - | vogel 58% |
+| Kauw | - | kraai 24 tot 32%: hij roept maar af en toe. Roept hij vaker, dan 86 tot 91% |
+| Duif | duif 16% | duif 59%, maar ook uil 86% |
+| Klok van de Stevenskerk | kerkklok 32% | kerkklok 75%, in de hal 91% |
+| Stationsklok | bestek 56% | klik 51% |
+| Bladeren | ruisende bladeren 17% (klonk als waterval) | wind 66%, ruisende bladeren 37% |
+| Lopen | - | plein 87%, wachtkamer 51%, onder de kap 37%, hal 32% |
+| Lopen in de tunnel | pauk 66%, trommel 66% | pauk 43%, trommel 59%, lopen 5% |
 
-Dat zegt of een geluid herkenbaar is, niet of het mooi is of hier past. Dat hoort Tim.
+Dat zegt of een geluid herkenbaar is, niet of het mooi is of hier past. Dat hoort Tim. De tunnel is het zwakste punt: daar hoort de herkenner nog steeds eerder een trommel dan voetstappen.
 
 ### Lege bijgebouwen
 
@@ -2326,10 +2344,10 @@ hal niet nog als de oude klinkt.
 | | Gemeten | Grens |
 |---|---|---|
 | Downloaden, pas na het model | 0,93 MB | 1 MB |
-| Geheugen erbij, in Chrome, computer- en telefoonmaat | 13 MB | 15 MB |
+| Geheugen erbij, in Chrome, computer- en telefoonmaat | 13 tot 14 MB, in een van de vier metingen 15 | 15 MB |
 | Hoofddraad per beeld, Chrome en Safari's motor | 0,04 ms in allebei | 0,2 ms |
 | Werker, per keer rekenen, hoogstens 5 keer per seconde | midden 2,2 en 1,8 ms, hoogste 7,0 en 6,6 ms | 15 ms |
-| Geluidsdraad met 24 geluiden, Chrome en Safari's motor | 7,0 en 7,1% van een rekenkern | 10% |
+| Geluidsdraad met 24 geluiden, Chrome en Safari's motor | 7,3 en 7,8% van een rekenkern | 10% |
 | Twee minuten lopen | geen enkele hapering in Chrome, in Safari's motor loopt de klok gelijk | geen |
 | Beelden per seconde, Chrome en Safari's motor | 60 met geluid, 60 zonder, 60 op `main` | gelijk aan `main` |
 
@@ -2345,6 +2363,7 @@ meting mee welk programma de videokaart gebruikt, en tellen alleen de stukken wa
 | Volume dat al het geluid volgt | een klap trok de hele hal zacht. Nu volgt het alleen de stad en de bladeren |
 | Eigen stappen even hard als in het echt | binnen overstemden ze alles. Nu worden ze het meest getemperd |
 | Stappen in een vaste maat | klonk als een metronoom. Nu wisselt de tijd per stap 2,5% |
+| Galm met twee keer acht korte lijnen | er bleef een toon hangen. Nu zijn het er twee keer zestien |
 | Uitzetten door de browser meteen stil te zetten | een tik, en soms bleef het daarna stil. Nu gaat het in een kwart seconde zacht weg |
 | Stationsklok precies op de wijzerplaat | hij zat in zijn eigen plaat en was niet te horen. Nu hangt het geluid er net voor |
 | Berichten gewoon doorsturen naar het geluid | na een onderbreking kwam alles tegelijk. Nu krijgt de motor dan eenmaal de hele stand |
