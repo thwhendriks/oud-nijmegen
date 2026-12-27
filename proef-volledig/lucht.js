@@ -4,9 +4,10 @@
 // wolken worden met stralen door een laag met echte dikte gerekend. Dat is te zwaar om elk beeld te doen, dus het gebeurt vooraf in een koepelbeeld,
 // een paar rijen per beeld. In de koepel staat geen kleur, maar hoeveel zon en hoeveel hemellicht elke plek vangt: zakt de zon, dan kleuren
 // de wolken meteen mee, ook als de koepel nog niet opnieuw is gerekend.
-import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my6diya7';
-import { BEELD, KANT, KUBUS, RONDOM_UV, VERTE, VLAK } from './shaders.js?v=my6diya7';
-import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js?v=my6diya7';
+import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my6dydi3';
+import { BEELD, KANT, KUBUS, RONDOM_UV, VERTE, VLAK } from './shaders.js?v=my6dydi3';
+import { zonderOverrides } from './vast.js?v=my6dydi3';
+import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js?v=my6dydi3';
 
 export const KOEPEL = { zon: 8, voet: 1.3, top: 2.6, midden: 1.9 };        // zon: hoogste waarde in de koepel; onder- en bovenkant van de wolken (km), en de hoogte waarop ze verschuiven
 const HOOG = 0.1, R0 = 6360, MATEN = 48;                      // de tabel geldt voor wie op HOOG km staat
@@ -213,7 +214,7 @@ export class Lucht {
   static async maak(device, { formaat, beeldBuf, sterkte, breed = 2048, rondom = [256, 128] }) {
     const x = new Lucht(), F = GPUTextureUsage, B = GPUBufferUsage;
     Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], tel: 0, haast: 3, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(36), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
-    x.tabellen = await SkyAtmosphereLutRenderer.createAsync(device, { atmosphere: x.basis, lookUpTables: { transmittanceLut: { size: [256, 64] }, multiScatteringLut: { size: [32, 32] }, skyViewLut: { size: [256, 144], uniformParameterizationConfig: { isYUp: true, isRightHanded: true } }, aerialPerspectiveLut: { size: [4, 4, 4] } } });
+    x.tabellen = await SkyAtmosphereLutRenderer.createAsync(zonderOverrides(device), { atmosphere: x.basis, lookUpTables: { transmittanceLut: { size: [256, 64] }, multiScatteringLut: { size: [32, 32] }, skyViewLut: { size: [256, 144], uniformParameterizationConfig: { isYUp: true, isRightHanded: true } }, aerialPerspectiveLut: { size: [4, 4, 4] } } });
     x.buf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST }); x.wolkBuf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST });
     x.klem = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'clamp-to-edge' });
     const rond = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', addressModeW: 'repeat' });

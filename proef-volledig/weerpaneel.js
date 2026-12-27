@@ -1,6 +1,6 @@
 // Het weerpaneel (#264): een soort weer kiezen, de dag langs schuiven, of het weer van nu in Nijmegen. Dit bestand tekent en bedient alleen het
 // paneel; het weer zelf zit in weerlaag.js. Wordt pas opgehaald voor wie het weer mag zien (weerProef in pagina.js).
-import { PLEK, SOORTEN, hemellichamen, plaatselijk } from './weer.js?v=my6diya7';
+import { PLEK, SOORTEN, hemellichamen, plaatselijk } from './weer.js?v=my6dydi3';
 
 const klem = (x, a, b) => Math.min(b, Math.max(a, x)), MINUUT = 60000, DAG = 1440, STAP = 5;
 /** Op en onder: de bovenrand van de zon op de horizon. De breking van de lucht zit al in de hoogte van suncalc. */
