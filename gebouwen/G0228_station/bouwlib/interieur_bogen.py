@@ -331,8 +331,8 @@ def schalk(B, p, x, y, zij, onder):
     if hart:
         vakken, lagen = [hart["voet_m"]+.05, hart["kapiteel_m"][0]-.01], [hart["lagen"]]
     gestreept(B, x, y, p.z, vakken, r, lagen)
-    # Tussen de bovenste band en het kapiteeltje een glad stuk natuursteen.
-    draai(B, x, y, 0, [(p.z+vakken[-1], r, "steen"), (nek, r, "steen")], 24)
+    # Tussen de bovenste band en het kapiteeltje een glad stuk natuursteen, tot net in het kapiteeltje.
+    draai(B, x, y, 0, [(p.z+vakken[-1], r, "steen"), (nek+.01, r, "steen")], 24)
 
 
 def arcaden(B, p):
@@ -375,7 +375,7 @@ def arcaden(B, p):
                 bundel(B, p, x, y, s, dek, zij)
                 if y == p.hart and not zij:
                     # Hier draagt de sluitsteen de bundel zelf, met een dun plaatje onder de middelste pijler (F65731, F65733).
-                    half, voor = p.data["gewelf"]["pijler_m"]/2+.025, bundelvoor(p)+.03
+                    half, voor = p.data["gewelf"]["pijler_m"]/2+.025, bundelvoor(p)+.07
                     B.doos("steen", x+s*(d-.05), y-half, p.z+g["sluitsteen_m"][1]-.02, x+s*voor, y+half, dek)
                     continue
                 schalk(B, p, x+s*g["zuiltje_hart_m"], y, zij,

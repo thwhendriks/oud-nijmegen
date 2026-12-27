@@ -111,6 +111,12 @@ def manen(k):
 
 
 def kop(k):
+    aangezicht(k)
+    bek(k)
+
+
+def aangezicht(k):
+    """Schedel, wenkbrauwen, ogen, neus en snuit. Ook gebruikt voor de sluitsteen met de brullende leeuw in de hal (beelden/sluitsteen.py)."""
     k.bol((0, 0.418, 5.585), (0.094, 0.077, 0.085), 0.02)                          # schedel
     k.bol((0, 0.412, 5.500), (0.098, 0.078, 0.080), 0.03)                          # wangen en hals
     k.bol((0, 0.461, 5.650), (0.094, 0.068, 0.050), 0.02)                          # voorhoofd
@@ -141,7 +147,10 @@ def kop(k):
     k.worst([(0.0165, 0.5320, 5.5310), (0.0330, 0.5190, 5.5285), (0.0510, 0.4980, 5.5270)], [0.0210, 0.0165, 0.0090], 0.007)
     k.worst([(0, 0.5530, 5.5430), (0, 0.5510, 5.5250), (0, 0.5510, 5.5120)], [0.0060, 0.0056, 0.0044], 0.003, weg=True)
     k.worst([(0.0270, 0.5400, 5.5700), (0.0400, 0.5210, 5.5560), (0.0560, 0.4990, 5.5400)], [0.0030, 0.0036, 0.0024], 0.004, weg=True)
-    # bek: de onderkaak ligt 7 cm terug, de lip loopt met een ring om de mondhoek
+
+
+def bek(k):
+    # de onderkaak ligt 7 cm terug, de lip loopt met een ring om de mondhoek
     k.bol((0, 0.4900, 5.4920), (0.0580, 0.0660, 0.0300), 0.003, weg=True)
     lip = [(0.0040, 0.5430, 5.5170), (0.0200, 0.5430, 5.5160), (0.0380, 0.5290, 5.5210), (0.0540, 0.5080, 5.5230), (0.0630, 0.4920, 5.5130), (0.0660, 0.4830, 5.4950),
            (0.0600, 0.4760, 5.4780), (0.0470, 0.4710, 5.4690)]

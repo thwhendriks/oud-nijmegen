@@ -4350,3 +4350,159 @@ B1.1). Met de sprong van het blad (0,135 m) staan plaat en kozijn dan achter de 
 - De kamers gaan mee met de nieuwe hoofdmaten (#195): `schaal.toml`, `[kamers]`, omgezet in `schaal.kamers`. Daarmee geeft dezelfde toets hetzelfde beeld.
 
 **Nog te doen.** De gewone kijker laat hout en baksteen pas zien na een nieuwe bak. De kamers staan daar uit.
+
+## 26-12-2026: beeldhouwwerk en ornamenten rijker, ronde 1 (#192, Claude Opus 5.6)
+
+Tim koos bij #192 "alles volgens voorstel". Elk ornament heeft een eigen taak onder #192 (#251 tot #260) en de beelden op de topgevel staan in #261.
+
+**Hoe een ornament ontstaat.** Elk stuk is tekst: een module in `bouwlib/beelden/` met de vorm in maten. `snijwerk.py` heeft het gereedschap (blad, krul,
+draaiwerk, gezaagd profiel) bovenop de klei uit `perron/beeldhouw.py`, die er twee functies bij kreeg: een vorm langs een kromme, en een stuk dat om vier hoeken
+gelijk is. Een foto is alleen voorbeeld; er zit geen beeld in het model. Een herhaald ornament is één vorm met veel plaatsen.
+
+- Een gemaakte vorm blijft bewaard in `cache/beelden/` (niet in git), met de tekst en de maten als sleutel. Een volgende bouw is er dan niets aan kwijt.
+- `Bouwer.rijk` is uit voor de lichte kijker: die krijgt een eenvoudige uitvoering met een tiende van de driehoeken. Het webmodel houdt wat het had.
+
+**Zuiltjes onder de luifel (#251).** Het houten zuiltje met schijven is vervangen door een natuurstenen zuiltje met bladkapiteel, hoekkrullen en een geribde bol.
+
+- **Veertien in plaats van twaalf, in twee soorten.** HUA 152772 toont er ook een op de zijkant van de hoekpenant van de ingangspartij, met daarboven de resten van
+  een stijl in het metselwerk. Doorsnede GH tekent het daar ook. De vier aan de voorkant van de ingang hebben onder de schacht een vaasvorm en een kussen (HUA 155204).
+- **Afwijking van de tekening: korter.** 959-3205 en 959-3209 tekenen 1,30 en 1,27 m, met de bol onder de speklaag. Op GN11218 loopt het zuiltje over precies
+  zestien steenlagen en hangt de bol ter hoogte van de speklaag: 1,04 m in tekenmaat, 1,00 m gebouwd. De ingangszuiltjes zijn 0,1 m langer.
+- **Houten stijl smaller.** Het model had 0,22 m; GN11218 geeft 0,15 m breed en 0,17 m diep, en doorsnede GH dezelfde diepte.
+- **Korbeel volgens de tekening.** GH tekent een S-vorm met een grote en een kleine voluut; het model had een boog. Op GN11218 is de voorkant gesneden, met een
+  bloem op de stijl eronder. Dat blad is op de foto maar half te zien: C.
+- Volledig model 0,64 miljoen driehoeken erbij, lichte kijker 13.000 en webmodel 88 (de twee extra stijlen).
+
+**Kapiteel op de zuiltjes van de gaanderij (#252).** De gladde lobben zijn vervangen door het masker van F65733 (1892), de enige foto waarop het van dichtbij staat.
+
+- **Maten uit de foto teruggerekend.** Twee kapitelen op F65733 samen gepast, met de zuiltjes op hun plaats in het plan: 1 tot 5 beeldpunten fout. De dekplaat
+  is geen vierkant van 0,37 m maar 0,508 bij 0,296 m, en de schacht is 0,245 in plaats van 0,28 m.
+- **De muur erboven klopte ook niet.** Hij is 0,255 m dik en heeft aan beide kanten een schuine rand, die op 9,31 m begint. Het model had 0,21 m, met alleen aan
+  de halzijde een rand die op de dekplaat stond.
+- **Voet opnieuw.** F65731, F65729 en F65730 tonen een vierkant blok met een groef en een schuine bovenrand, een achtkant met op elke hoek een spits en een
+  knopje, en een dunne en een dikke ring. Eén functie (`zuilvoet`) voor de grote zuiltjes en voor de kleine in de open vakken van de zuilenmuur.
+- **Zelfde kapiteel, kleiner, op de acht zuiltjes in de open vakken.** Op de foto's zijn die te klein om te lezen: C.
+- **Lichte uitvoeringen zijn niet teruggerekend maar apart gemaakt.** Ver terugbrengen maakte er een verfrommeld geheel van. `Klei.dicht()` smeert eerst kieren
+  dicht; het webmodel krijgt een klok met de juiste omtrek. Webmodel: 26.600 driehoeken voor muur en kapitelen, eerst 29.500. Lichte kijker: gelijk. Volledig
+  model: 29.000 per kapiteel, 32 keer dezelfde vorm.
+- Wat afwijkt: de roos naast het kapiteel is in het model nog een te breed blok (#257), en de achterrand van de boog ligt op de foto 1 tot 2 cm verder naar binnen.
+
+**Sluitstenen van de middenbogen (#253).** Het model had vier keer dezelfde kop met een snor. De foto's tonen één kader met drie vullingen: bladwerk aan beide
+kanten van de noordelijke rij, een brullende leeuw aan de zijbeuk en een kop met krulhaar aan de middenbeuk van de zuidelijke rij.
+
+- **Diepte gemeten.** F65731 en F65733 tonen dezelfde steen van links en van rechts. Zestien punten gesneden: de steen hangt voorover, van 0,02 m voor de muur
+  onderaan tot 0,35 m bovenaan, met de krullen tot 0,39 m. Het model had 0,25 m. De dekplaat is een halve cirkel met een straal van 0,30 m. Het plaatje onder
+  de pijler erboven staat daarom 0,29 m voor de muur, was 0,25 m.
+- **Bladwerk twee keer gemaakt.** De eerste versie bestond uit losse bladvingers en leek naast de foto op buisjes. Nu ligt er eerst een vol blad, met
+  daarop lobben met een getande rand die half over elkaar liggen, en boorgaten in de oksels. Zo is het ook gehakt.
+- **De leeuw staat op twee foto's.** ZN36252 is een gespiegelde afdruk van HUA 152534; dat stond al in `interieur.toml`, het ornamentendossier zag er nog een
+  derde opname in. Met HUA 152535 is de indeling af te lezen, de diepte niet. Het gezicht gebruikt de kop van de perronleeuw (`perron/leeuw.py`, `aangezicht`),
+  iets breder: de ogen staan op HUA 152535 0,16 m uit elkaar.
+- **De kop met krulhaar is C.** Hij is op F65731 90 beeldpunten hoog. Er is niets scherpers.
+- **Dezelfde steen als de bogen.** Het snijwerk is op de foto's 0,8 tot 1,0 keer zo licht als de boogsteen ernaast. In het model was dat 1,7 tot 2,0 keer.
+- **Scheurtjes in gladde vlakken** kwamen van de spiegelstand bij het uitdunnen van het gaas: die vouwt driehoeken om. Voor de nieuwe ornamenten staat hij uit, ook
+  bij #251 en #252. De consoles aan het perron zijn niet veranderd: de leeuwenkop is punt voor punt dezelfde.
+- Volledig model 36.300 driehoeken per steen, was 5.162. Lichte kijker 5.140 en webmodel 1.700: allebei lichter dan het was.
+
+**Kapiteeltjes onder de ribben (#254).** Het model had 18 keer een kelk met gladde bladen. Op HUA 152535 en F65731 is het een masker: een voorhoofd als een
+schild met een V-vormige rand, een open muil met een tong tot over de ring, en aan elke kant een kraagsteen met een krul. Op de hals eronder zit een uitgehakt
+hart met een bloem.
+
+- **Drie versies.** De eerste twee waren te mager: ringen en buisjes. Zacht vergroot laten de foto's vlakken zien: het schild, twee dikke snuitkussens, platte
+  lokken met groeven en boorgaten ertussen. Daarnaar is de derde gemaakt.
+- **De hals hoort bij het kapiteel.** Het hart zit op een glad stuk steen tot 0,57 m onder de dekplaat. Het zuiltje liep daar in het model doorheen en vulde de
+  holte; het houdt nu onder de hals op.
+- **Boven de sluitstenen een kort kapiteel.** Daar begint op F65729 onder de ring meteen de baksteen. Het model drukte het hele kapiteel plat tot 73%. Nu staat er
+  een eigen uitvoering zonder hals, op ware hoogte.
+- **Niet alle kapiteeltjes waren gelijk.** Bij de noordelijke rij zit op F65731 onder de ring een waaier van blad in plaats van een hart. Het model heeft overal het
+  hart, dat het scherpst op de foto staat.
+- Toets: render naast F65731, F65733, F65729 en F65730 op negen plaatsen, en van dichtbij naast HUA 152535. Dekplaat, ring en het begin van de baksteen vallen op het
+  oog op hun plaats. Op de kopwanden nagemeten: de baksteen begon daar 1,5 cm te hoog, dat is aangepast.
+- Volledig model 22.000 driehoeken per stuk (was 1.376), lichte kijker en webmodel 1.340, de korte 1.040.
+
+### Na de review: het luifelzuiltje opnieuw gehakt (#251, Claude Opus 5.6, 27-12-2026)
+
+Tim vond de zuiltjes nog niet lijken. De review-agent wees de rode draad aan: het waren losse vormen op een ondergrond, en op de foto's is het één massa waaruit het
+beeld is gehakt. Dit zuiltje is de proef voor die manier van werken.
+
+- **Eerst de camera's, dan de vorm.** Vier zuiltjes op twee foto's (GN11218 links en rechts, HUA 152772 twee keer) zijn samen vereffend: plaats van de camera, hoogte en
+  stralen tegelijk. De omtrek van het model valt op GN11218 binnen 1 tot 4 beeldpunten op die van de foto.
+- **Het zuiltje staat half in de muur.** Het stond er met zijn dekplaat tegenaan. De foto's leggen het hart 0,066 m voor de penant (tekenmaat). Doorsnede GH geeft hetzelfde:
+  de voorkant van de schacht staat daar 0,141 m voor de muur, het model geeft 0,142 m. Ook het schijfje onder de bol, dat dichter bij de muur zit dan het hart, is zo getekend.
+- **Kapiteel in twee lagen.** Op elke hoek een blad met een dikke rib, waarvan de punt als een schelp voorover hangt; daarboven op elke kant twee holle stelen die in een
+  voluut eindigen, met een knopje in de V ertussen. Dat staat op GN11218 en HUA 152772. Hoe de lobben zijn gesneden, komt van de leeuwconsole aan het perron (HUA 156043, 1983,
+  CC0): zelfde station, zelfde bladtype, maar scherp en recht van voren. Daarom B.
+- **Hakken in plaats van plakken.** Het blad is een reliëf op een klok (`beelden/relief.py`): de lobben lopen onderaan in elkaar over en scheiden naar buiten steeds dieper, met
+  boorgaten in de oksels. Alleen wat echt ondersneden is, de bladpunt en de voluut, is klei.
+- **De holte boven de bol hoort er te zijn.** HUA 152772 laat zien wat erin zit: een terugliggende hals, met een rand waar acht V-vormige puntjes aan hangen die naar binnen
+  buigen. Rand en puntjes zijn nu één stuk.
+- **De voet aan de ingang opnieuw gelezen.** Op HUA 152772 en HUA 155204 staan de twee ringen 0,05 m uit elkaar en heeft het kussen vier lobben met een naad op de hoeken. B.
+  De hals van de vaas maakte ik daarbij te dun (0,08 m); hieronder staat hoe dat is hersteld.
+- **5% smaller dan op de foto, vergeleken met de penant.** Het zuiltje is gemeten met de speklagen als maat en gaat mee met de factor 0,958 van de gevelhoogten. De penant houdt
+  zijn getekende breedte. Dat is het gevolg van beslispunt 0.1.9, niet van dit zuiltje.
+- **Toets:** was, nu en foto naast elkaar in pull request 262; het zuiltje staat ook in het gebouw naast GN11218 en HUA 152772. Lichte kijker buiten 2.338.777 driehoeken
+  tegen 2.338.175 op `main`, webmodel 361.234 tegen 361.146: daar staan nu veertien zuiltjes met een stijl, op `main` twaalf stijlen.
+  Eén zuiltje heeft 68.720 driehoeken (ingang 73.224), één gaas per soort; licht 1.906 en 2.134.
+
+**Twee punten uit de review van 27-12-2026.**
+
+- **De hals van de vaas was te dun.** De review-agent vroeg welke rand was afgelezen. Dat bleek de linker te zijn, en daar is de steen grijs tegen een grijze muur: ik las de schaduw als
+  rand. Rechts staat op HUA 155204 een zwart venstergat achter de steen. Vijf zuiltjes langs die rand gemeten, met de schacht als maat: straal 0,068 tot 0,080 m, aangehouden 0,075
+  (was 0,044), bijna gelijk aan de schacht (0,076). De rand boven de hals werd 0,107 in plaats van 0,0975 en de twee ringen gaan 0,007 m omhoog.
+- **De opening tussen rand en bol.** Uitgerold op beide foto's: rand op 0,147 m, bol op 0,118 m (HUA 152772) en 0,103 tot 0,115 m (GN11218). Het model had 0,146 en 0,107 tot 0,113, dus
+  de hoogte klopte. Wel loopt de bol op HUA 152772 hoger door naar de hals; dat doet het model nu ook, en de opening is aan de hals 0,025 m in plaats van 0,032 m.
+- **Bijna zwart in het gebouw: dat is het materiaal.** `natuursteen` legt roet in alles wat binnen 0,7 m onder iets anders zit. Onder de luifel worden daardoor de zuiltjes en de speklagen
+  donker, terwijl ze op GN11218 en HUA 152772 licht zijn. Zonder dat roet, en met licht van het plein, lijkt de opening op GN11218. Het materiaal hoort bij de hele buitenkant; daarom is
+  het hier niet veranderd maar voorgelegd in pull request 262. In de kijker speelt het niet: daar wordt de steen op een los vlak gebakken.
+- Eén zuiltje heeft nu 68.724 driehoeken, dat van de ingang 72.968. Lichte kijker buiten 2.338.713, webmodel 361.234.
+- **Alles samen (#251 tot en met #254).** Het hele station met hal: 6.564.348 driehoeken, gebouwd in 149 s. De hele lichte kijker, na het verdelen: 3.633.179 tegen 3.632.738 op `main`.
+
+### Na de review: het kapiteel op de gaanderij opnieuw gehakt (#252, Claude Opus 5.6, 27-12-2026)
+
+De review-agent: de vormen zijn rond en week, de oren lang en smal, de wangen losse bolletjes en stangen met gaten ertussen. Op F65733 zijn de randen scherp en de schaduwen diep.
+
+- **Twee kapitelen samen gemeten.** Het voorste en het achterste kapiteel op F65733 zijn dezelfde vorm onder een andere hoek. Een punt dat op beide te vinden is, ligt daarmee vast in
+  de ruimte: meestal op 1 cm, een vaag punt op 2 cm. De bovenkaak steekt 8 cm over de onderlip heen; in de vorige versie was de muil een ring op een klok.
+- **Eén blok.** Kop, wangen en klok zijn nu één massa. De muil, de oren en de sleuven zijn eruit gesneden, met een gewelfd gehemelte. Er zijn geen losse bolletjes meer.
+- **De lijnen staan als beeldpunten in de code.** Nieuw gereedschap `beelden/hakken.py`: `Foto` rekent een punt op F65733 om naar meters op het kapiteel, `Vel` legt er een reliëf op. Zo is elke
+  gleuf op de foto terug te vinden. De foto zelf doet niet mee, niet als textuur en niet als hoogtekaart.
+- **De kop is niet symmetrisch.** Boven het ene oog loopt een band van het oor tot de neus, boven het andere ligt een blok met een gleuf en een haarlok. Op het tweede kapiteel is dat
+  gespiegeld. De kapitelen staan daarom om en om een halve slag gedraaid. Alleen deze twee zijn zo te zien; bij de andere is het een aanname (C).
+- **De lange kant is meer dan een aanvulling.** De voluut met zijn geboorde oog, het blad daaronder en de lokken langs de muil zijn schuin af te lezen. Het staande blad in het midden is C.
+- **Gladder oppervlak.** Alle steen in de hal had dezelfde korrel van 3,7 mm diep. Op beeldwerk drukte die de fijne lijnen weg; op F65733 is het glad gehakt. Voor `snijwerk` is de korrel nu 1,1 mm.
+- **Waar het afwijkt.** Links onder het oor is de foto donkerder dan het model. Wat daar in de schaduw zit, is op geen van beide kapitelen te lezen; het model heeft er een gladde wang.
+- **Toets:** was, nu en foto in pull request 262, met de camera van F65733 op beide kapitelen. Volledig model 49.560 driehoeken per kapiteel (was 29.032), 32 keer dezelfde vorm; kneden duurt 20 s en
+  komt daarna uit de cache. Lichte kijker 2.300 per kapiteel. De hele zaal zonder wanden en wachtkamer is 606.184 driehoeken, tegen 606.259 op `main`, met een lichtere voet onder de zuiltjes.
+  Webmodel 289.578 tegen 307.375.
+
+### Na de review: bladwerk en leeuw van de sluitstenen opnieuw gehakt (#253, Claude Opus 5.6, 27-12-2026)
+
+De review-agent: de kaders zijn goed, de vullingen nog niet. Het blad was te mager, met dunne ranken op een kale bodem, en de bek van de leeuw lag als een ring op het gezicht.
+
+- **Eerst uitrollen, dan hakken.** Elke foto is uitgerold op het gebogen voorvlak van de steen, links en rechts apart: F65731, F65733 en F65729 voor het blad, ZN36252 en HUA 152535 voor de
+  leeuw. Zo zijn de plaatsen in meters af te lezen, van alle zichten naast elkaar.
+- **Eén dicht blok.** Nieuw gereedschap `beelden/blok.py`: een plaat met een getekende omtrek, daarin vouwen en boorgaten, daaroverheen banden en knoppen. Donker is het alleen waar geboord is.
+  Blad en leeuw zijn er allebei mee gemaakt en delen het onderste blad: op HUA 152535 ligt de onderrand daarvan op dezelfde hoogte als bij de bladstenen.
+- **De knop in het midden van het bladwerk is een klokje.** F65731 en F65729 tonen een vorm van 0,10 m breed met een geschulpte bovenrand, en onderin een donkere ellips met een lichte rand
+  eronder: de opening, van onderen gezien. Het model had daar een geribde bal in een gat.
+- **De leeuw.** Op beide foto's loopt de kaak smal toe, met tanden als een licht blok in een donkere bek en een brede schaduw onder de kin. De manen lopen door tot een donkere geul langs het
+  kader. Lange hoektanden zijn er niet te zien; die zijn weg. Hoe voorhoofd, snuit en lokken zijn gesneden, komt van de leeuwconsole aan het perron (HUA 156043, 1983, CC0): C.
+- **De krul van het kader is groter.** Op vijf zichten rolt de band bijna twee slagen op, tot 0,19 m onder de bovenkant; het model hield op 0,165 m op. Dit geldt voor alle vier de stenen.
+- **De lichte uitvoering is apart gemaakt.** Uit het volle model teruggerekend werden de kleine gaten boze ogen. Nu heeft elke vulling een eigen versie met alleen de grote vormen.
+- **De kop met krulhaar is niet veranderd**, op zijn lichte uitvoering na. Hij blijft een aanname (C).
+- **Toets:** was, nu en foto in pull request 262. Volledig model 50.300 driehoeken per steen (was 36.300); met 100.000 was geen verschil te zien. Lichte kijker 5.130 en webmodel 1.700, niet zwaarder dan
+  het was. De hele zaal zonder wanden en wachtkamer: lichte kijker 606.106 driehoeken tegen 606.259 op `main`, webmodel 289.540 tegen 307.375.
+
+### Na de review: de hals van het kapiteeltje onder de ribben (#254, Claude Opus 5.6, 27-12-2026)
+
+De review-agent: goed, op één punt na. De lusjes naast de hals hangen los, met licht erachter. Op de foto is dat donker, gesloten blad tegen de steen.
+
+- **De hals uitgerold op vier zichten** (HUA 152535, twee keer F65731, F65733). Opzij zit een blad in twee lobben, dicht tegen het zuiltje aan. Donker is alleen de holte tussen de rand en het
+  zuiltje. Zo is het nu gemaakt, uit één massa en zonder licht erachter.
+- **Het hart zat 3 cm te hoog.** Het had in het model ook een opstaande rand, die er op de foto niet is. Het is nu in de gladde hals geboord: 0,09 m breed, van 0,505 tot 0,592 m onder de bovenkant.
+- **De tong loopt uit in een waaier van blad** van 0,12 m breed, met vier boorgaten (F65731, HUA 152535). Het model had daar twee losse blaadjes.
+- **De hals loopt door tot de baksteen.** Hij is 0,60 m lang; eerst was het 0,57 m met een glad stukje steen eronder. Aan de kopwanden begon de baksteen 2,5 cm hoger dan bij de zuilen. Op F65729 en
+  F65730 ligt hij daar 0,20 tot 0,22 m onder de ring, en bij de zuilen 0,22 m. Dat is nu gelijk.
+- **Elk kapiteeltje had een eigen hals.** Het hart staat op HUA 152535. Op F65731 is de hals bij y 4,99 glad onder de waaier, en zit er bij y 10,60 een ander ornament, dat niet te lezen is. Het model
+  heeft overal waaier en hart: C.
+- **Toets:** was, nu en foto in pull request 262, op alle vier de zichten. Volledig model 22.000 driehoeken, lichte kijker en webmodel 1.340: gelijk aan de vorige versie.

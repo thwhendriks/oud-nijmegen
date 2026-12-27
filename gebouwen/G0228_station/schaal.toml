@@ -346,13 +346,21 @@ sleutels = ["plint.uitsteek_m", "trapvenster", "muurhoek.x_m", "muurhoek.overste
 deel = ["luifel"]
 soort = "hoogte"
 blad = "HUA 959-3205"
-sleutels = ["hoogte_muur_m", "hoogte_rand_m", "klok_hoogte_m", "console_voet_m"]
+sleutels = ["hoogte_muur_m", "hoogte_rand_m", "klok_hoogte_m", "trekregel_m"]
+
+[[regel]]
+deel = ["luifel"]
+soort = "hoogte"
+blad = "HUA 959-3205"
+# het hele zuiltje is op foto's gemeten met de speklagen van dit blad als maat, dus ook de stralen
+sleutels = ["zuiltje.boven_m", "zuiltje.muur_m", "zuiltje.dekplaat_m", "zuiltje.kapiteel_m", "zuiltje.schacht_m", "zuiltje.ring_m", "zuiltje.hals_m", "zuiltje.bol_m", "zuiltje.schijf_m", "zuiltje.vleugel", "zuiltje.ingang"]
 
 [[regel]]
 deel = ["luifel"]
 soort = "blijft"
 reden = "uitsteek uit GH, breedte, dikte of rond onderdeel"
-sleutels = ["uitsteek_m", "uitsteek_midden_m", "uitsteek_zij_midden_m", "klok_straal_m", "klok_uren", "klok_minuten", "leirijen", "rand_stap_m", "rand_hoogte_m", "consoles_midden_m", "consoles_links_m", "consoles_rechts_m", "spoorafstand_m"]
+sleutels = ["uitsteek_m", "uitsteek_midden_m", "uitsteek_zij_midden_m", "klok_straal_m", "klok_uren", "klok_minuten", "leirijen", "rand_stap_m", "rand_hoogte_m", "consoles_midden_m", "consoles_links_m", "consoles_rechts_m", "spoorafstand_m",
+  "stijl_m", "roosje_m", "zuiltje.ribben", "zuiltje.puntjes"]
 
 # ---------------------------------------------------------------- vleugels
 [[regel]]

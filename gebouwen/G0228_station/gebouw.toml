@@ -671,18 +671,19 @@ rand_hoogte_m = 0.265
 consoles_midden_m = [-5.05, -1.7, 1.7, 5.05]
 consoles_links_m = [-14.98, -11.82, -8.63, -5.62]
 consoles_rechts_m = [5.62, 8.63, 11.69, 14.75]
-console_voet_m = 3.64
-console_breedte_m = 0.21
 spoorafstand_m = 0.46
-bronnen = ["HUA 959-3205", "HUA 959-3209", "HUA 959-3210", "HUAbeeldbank-809779", "GN11218", "GN11219", "GN8177", "GN8178", "F33007", "F45955"]
+stijl_m = [0.148, 0.166]   # houten stijl op het zuiltje: breedte en uitsteek voor de penant. GN11218: 0,143 en 0,152 breed, 0,166 diep; GH 0,167. A.
+trekregel_m = 5.46         # onderkant van de liggende regel, waar het korbeel onder zit (GH: 0,63 m boven de speklaag van 4,83). B.
+roosje_m = [0.06, 0.085]   # gesneden bloem op de stijl: straal, en hoogte van het hart boven het zuiltje (GN11218, op twee stijlen). B.
+bronnen = ["HUA 959-3205", "HUA 959-3209", "HUA 959-3210", "HUAbeeldbank-809779", "HUA 152772", "GN11218", "GN11219", "GN8177", "GN8178", "F33007", "F45955"]
 methode = """
 Afgeleid uit de schaal. 959-3205, 59 px/m, in de uitsnede vanaf (2930,2950) maaiveld y 1060,
 aanzet y 654, onderrand y 776, hart uurwerk y 700. De dakrand op 5,05 betreft de goot.
 959-3209 GH, 118 px/m, vanaf (4530,3890) muur x 150, goot x 528, buitenhoek x 905,
 dakrand y 420–461. Uitsprong en schildbreedte gecontroleerd met de plattegrond en de luchtfoto.
 De steunen zitten aan de penanten. Assen uit 3205 x 254/447/636/821 en 847/1041/1240/1433
-om de as x 1138, op de dammen van de schil gelegd. Brede voet van de hangstijl ca. 25 px op GH,
-onderzijde y 615, straat y 1040. Plaatsing van sporen geschat op de zichtbare balkkoppen (C).
+om de as x 1138, op de dammen van de schil gelegd. De zuiltjes eronder staan in [bouwdeel.zuiltje].
+Plaatsing van sporen geschat op de zichtbare balkkoppen (C).
 Leidekking geschat op 23 rijen naar het detail rechts van het uurwerk op GN11219 (C).
 Witte wijzerplaat op GN8177 ca. 62 px bij 74 px/m op het vlak van de klok, op F33007
 ca. 24 px bij 26,3 px/m. Gekozen diameter 0,87 m, hart op 5,90 m naar de twee foto's
@@ -690,6 +691,40 @@ ca. 24 px bij 26,3 px/m. Gekozen diameter 0,87 m, hart op 5,90 m naar de twee fo
 en 8 à 9 tandsteken per wijzerplaatbreedte. De rand is circa 2,4 steken hoog. Uurstand vrij
 naar GN8177. Amerikaans grenen met leien naar de kranten van 1894. Profielen en kleuren C.
 """
+betrouwbaarheid = "B"
+
+# A3, F9 (#251). De natuurstenen zuiltjes waar de houten stijlen op staan: veertien, in twee soorten met hetzelfde kapiteel en dezelfde bol.
+# 'vleugel': de acht aan de zijvakken en de twee op de zijkant van de hoekpenanten van de ingangspartij; 'ingang': de vier aan de voorkant
+# daarvan (HUA 152772 en 155204).
+# Gemeten op vier zuiltjes tegelijk (twee op GN11218, twee op HUA 152772): de plaats van de camera's en de maten zijn samen vereffend, de
+# omtrek valt op GN11218 binnen 1 tot 4 beeldpunten.
+# Hoogte: op GN11218 ligt de onderkant van allebei op de onderkant van de speklaag van 4,02 (hoogstens 0,006 m verschil) en steekt de
+# dekplaat 0,03 m boven die van 4,83 uit. De tekeningen geven 1,30 m (959-3205) en 1,27 m (959-3209 GH), met de bol onder de speklaag:
+# gebouwd is korter. Die van de ingang: 1,175 m op HUA 152772, 1,18 m op HUA 155204.
+# Ze staan half in de muur. GH tekent de voorkant van de schacht 0,141 m voor de penant, de foto's geven 0,066 + 0,076 = 0,142 m; ook het
+# schijfje onder de bol, dat dichter bij de muur zit dan het hart, staat zo op GH.
+# Alles is gemeten met de speklagen van 959-3205 als maat en gaat dus in zijn geheel mee met de factor van dat blad (schaal.toml): gebouwd is
+# het zuiltje 1,00 m en dat van de ingang 1,12 m. De penant erachter houdt zijn getekende breedte. Daardoor is het zuiltje naast de penant
+# ongeveer 5% smaller dan op GN11218: het gevolg van beslispunt 0.1.9 (hoogten x 0,958, breedten niet).
+# GH tekent draaiende ribben op de bol; op de foto's lopen ze recht omlaag. A; de voet van 'ingang' is op de foto's kleiner: B.
+[bouwdeel.zuiltje]
+boven_m = 4.86                              # bovenkant dekplaat, boven het trottoir
+muur_m = 0.066                              # van het hart tot de voorkant van de penant
+dekplaat_m = [0.110, 0.042]                 # halve breedte en dikte
+kapiteel_m = 0.180                          # van de halsring tot de dekplaat
+schacht_m = 0.076                           # straal
+ring_m = [0.0865, 0.009]                    # straal en halve dikte van de halsring
+hals_m = 0.088                              # straal van de holte tussen de rand en de bol
+bol_m = [0.122, 0.113, 0.094]               # geribde bol: straal, bovenkant, en de hoogte waar hij het wijdst is
+schijf_m = [0.0357, 0.0095, 0.020]          # schijfje eronder: straal, dikte, en hoeveel dichter bij de muur dan het hart
+ribben = 16                                 # op de bol: geteld op GN11218 (stap 21 tot 22 graden)
+puntjes = { vleugel = 8, ingang = 4 }       # aan de rand boven de holte (HUA 152772); bij de ingang op de hoeken
+# rand_m = straal, onderkant, bovenkant en de lengte van de puntjes. voet_m = profiel daarboven, tot de schacht: [straal, hoogte] vanaf de
+# onderkant. ringen_m = ringen om de schacht: straal, halve dikte, hoogte. kussen_m = profiel van de vier lobben.
+vleugel = { hoog_m = 1.04, rand_m = [0.122, 0.1461, 0.1875, 0.0241], voet_m = [[0.1118, 0.186], [0.1118, 0.2289], [0.1106, 0.2304], [0.1082, 0.2309], [0.1082, 0.2329], [0.11, 0.2335], [0.1105, 0.2344], [0.108, 0.2379], [0.104, 0.2414], [0.098, 0.2459], [0.0925, 0.2499], [0.0865, 0.2539], [0.0815, 0.2569], [0.0785, 0.2614], [0.078, 0.266]], ringen_m = [[0.0885, 0.009, 0.282]] }
+ingang = { hoog_m = 1.17, rand_m = [0.105, 0.1461, 0.183, 0.0241], kussen_m = [[0.092, 0.183], [0.108, 0.1838], [0.1165, 0.1875], [0.121, 0.194], [0.122, 0.202], [0.1205, 0.2115], [0.1165, 0.222], [0.11, 0.232], [0.1015, 0.2415], [0.094, 0.2485], [0.085, 0.251]], voet_m = [[0.085, 0.25], [0.0785, 0.2535], [0.0765, 0.262], [0.0785, 0.273], [0.0875, 0.2805], [0.0975, 0.2838], [0.1012, 0.288], [0.102, 0.2945], [0.1, 0.3015], [0.0955, 0.309], [0.0892, 0.3175], [0.0832, 0.3275], [0.0785, 0.339], [0.0757, 0.352], [0.075, 0.365], [0.0763, 0.379], [0.0808, 0.3925], [0.0878, 0.405], [0.0958, 0.4165], [0.1028, 0.4275], [0.1062, 0.4385], [0.107, 0.449], [0.1048, 0.4595], [0.098, 0.4685], [0.0875, 0.4735], [0.0785, 0.476]], ringen_m = [[0.0885, 0.012, 0.514], [0.094, 0.013, 0.565]] }
+bronnen = ["GN11218", "HUA 152772", "HUA 155204", "HUA 959-3205", "HUA 959-3209", "HUA 156043"]
+methode = "Gemeten op de foto's, met de speklagen en de steenlagen als maat. De plaats komt van de tekening (959-3205). Die op de zijkant van de hoekpenant staan niet op dat blad, wel op doorsnede GH (959-3209); op HUA 152772 midden op het stuk penant voor de gevel, dat 959-3210 0,46 m diep tekent. Het snijwerk van het blad volgt de leeuwconsole van dit station (HUA 156043)."
 betrouwbaarheid = "B"
 
 # ---------------------------------------------------------------------------
