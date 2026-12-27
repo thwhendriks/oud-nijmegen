@@ -14,7 +14,7 @@ import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dek
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
 
-const GEEN_WEER = Float32Array.from({ length: 88 }, (_, i) => ((i > 3 && i < 11) || i === 37 ? 1 : 0));      // vanaf weerZon in Beeld: alles zoals het gebakken is
+const GEEN_WEER = Float32Array.from({ length: 92 }, (_, i) => ((i > 3 && i < 11) || i === 37 ? 1 : 0));      // vanaf weerZon in Beeld: alles zoals het gebakken is
 
 export async function vraagApparaat() {
   const geen = (tekst) => Object.assign(new Error(tekst), { webgpu: true });
