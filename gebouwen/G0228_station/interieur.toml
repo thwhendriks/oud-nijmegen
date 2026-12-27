@@ -499,6 +499,8 @@ rib_m = 0.145
 gordel_m = 0.263
 kleine_sluitsteen_m = 0.39
 grote_sluitsteen_m = 0.62
+# knop in de kruin van de schildribben tegen de lange wanden, in de volledige uitvoering: breedte en hangende lengte
+eindknop_m = [0.56, 0.34]
 # zover steken gordel en rib onder de kap uit; bolling van de kap tussen twee rozetten
 steek_m = [0.18, 0.10]
 bol_m = 0.12
@@ -602,7 +604,8 @@ achter = { gordel = [9.92, 4.60, 3.38, 2.05], kap_m = 13.55 }
 "hoekbundel_m, hoekpijler_m" = { bron = "F65730", methode = "Hoek van de zuidwand bij het perron. Het tweede vak baksteen loopt tot minstens 7,87 m; daarboven staat een boog ervoor en zijn de lagen van de andere bundels gevolgd. De andere drie hoeken staan op geen foto en zijn het spiegelbeeld (C). HUA 959-3211 tekent in de hoek een muurpijler op y 13,66 met één diagonaal, het model volgt de rij van de muurzuil (13,62)", betrouwbaarheid = "B" }
 "ingangsbundel_m, ingangspijler_m, ingang_zijpijler_m" = { bron = "F65729", methode = "Hoek tussen de noordelijke wang en de voorwand, foto naast model op de voorkant van de middelste pijler. Van de zijpijler zijn de linkerrand, de rib en de rechterrand omgerekend: y -0,98 tot -1,22. De andere hoek is het spiegelbeeld", betrouwbaarheid = "B" }
 "console onder een hoekbundel" = { bron = "F65731, F65729 en F65730", methode = "Bij alle hoekbundels hetzelfde type: een blok met een smalle dekrand dat naar onderen smaller en ondieper wordt. De maten van het blok zijn gemeten, het gesneden blad is op geen foto scherp en is vereenvoudigd (C)", betrouwbaarheid = "B" }
-"vorm van rozet en knop" = { bron = "F65733 en F65729", methode = "Hoofdvorm en maten naar de foto, het loofwerk is vereenvoudigd. Hangende lengte onder de rib opnieuw gemeten (issue 117): rozet 0,745 m op twee rozetten van F65733, kleine knop 0,42 m op twee knoppen van F65733 en een van F65729", betrouwbaarheid = "B" }
+"vorm van rozet en knop" = { bron = "F65733; de ring ook op HUA 959-3211", methode = "Staat in bouwlib/beelden/rozet.py, met nul op de onderkant van de rib. Rozet: omtrek uit twee exemplaren teruggerekend, onderling 1 cm verschil; hij hangt 0,77 m onder de gordel. Kleine knop: vier exemplaren afgerold en naast elkaar gelegd; hij hangt 0,49 m onder de kruising (op 2 cm) aan een stenen ring van 0,40 m. Van de vier bladeren is er een scherp genoeg om te lezen, de andere drie zijn hetzelfde genomen (C). De lichte uitvoeringen houden de eenvoudige vormen van 0,745 en 0,42 m lang", betrouwbaarheid = "B" }
+"eindknop_m" = { bron = "F33161; HUA 959-3211", methode = "Knop boven de wijzerplaat, donker tegen het lichte gewelf: 0,56 m breed waar hij uit de rib komt en 0,34 m diep. De vorm is niet te lezen, het is de kleine knop, breder en lager (C). Het blad tekent een halve rozet tegen de wand", betrouwbaarheid = "B" }
 
 # De gaanderijen op de lange wanden en de open vakken boven de lijst van de zuilen.
 # Plaatsen (x, y) zijn modelassen, hoogten zijn boven de vloer. Alles is links en rechts van x 0 gelijk.
@@ -631,6 +634,10 @@ muur_m = 0.255
 blok_half_m = 0.24
 schuin_m = [0.045, 0.05, -0.05, 0.04]
 ring_m = [0.245, 0.08]
+# volledige uitvoering: rechte punt van de schouder waar de roos op zit: onder- en bovenkant vanaf het eind van het kwartboogje, en hoe ver
+# de voet van de grote boog er met een kwartrond overheen steekt; twee staande sleuven in de punt: van en tot (uit het midden) en diepte
+punt_m = [-0.07, 0.183, 0.054]
+sleuf_m = [0.041, 0.051, 0.02]
 # hek: hoogte, afstand van de eindstijl tot het hart van het zuiltje, stijlen hart op hart, dikte van stijl en regel
 hek_m = [0.77, 0.31, 0.229, 0.020, 0.034]
 # muurtje van een zuiltje naar de wand: dikte, achterkant van de muur op het zuiltje, begin en straal van de ronde hoek onder de
@@ -735,6 +742,8 @@ kapiteel_m = [10.12, 10.375]
 "zuiltje_m, zuiltje_voet_m, kapiteel_hoog_m" = { bron = "F65733, F65731 en HUA 959-3211", methode = "Twee kapitelen op F65733 (x 11,82 en 8,63) samen gepast, met de zuiltjes op hun plaats in het plan: restfout 1 tot 5 beeldpunten. Dekplaat 0,508 m langs de muur en 0,296 m dwars erop, 0,03 m dik, onderkant 9,12 m boven de vloer; hoogte met halsring 0,38 m; schacht 0,245 m (F65731: 0,24, plattegrond 0,235). Eerst een vierkante dekplaat van 0,37 m en een schacht van 0,28 m, van de rechte foto's geschat. Voet: ring en achtkant als lijnen over F65731 gelegd (x 5,79 aan het plein), op 1 cm. De bovenkant van het blok gaat schuil achter de rand en volgt uit de omtrek op F65729 (x 8,63) en de lengte van de spits op F65731, op 3 cm (B)", betrouwbaarheid = "A" }
 "het kapiteel zelf" = { bron = "F65733 (1892)", methode = "Neus, ogen, muil, sleuven, krullen, gat en banden van de korte kant van de foto naar meters teruggerekend en geboetseerd. De lange kant staat op F65733 alleen heel schuin: voluut, palmet en hangend blad zijn daar aangevuld (C)", betrouwbaarheid = "B" }
 "plein en perron: boog_m, schouder_m, blokken; ring_m" = { bron = "F65733 en F65730", methode = "Cirkel gepast op de rand van de boog: aan het plein (vak x 5,79 tot 8,63, F65733) hart 10,17 m en straal 0,80 m, aan het perron (F65730) hart 10,21 m en straal 0,80 m, met een fout van 0,5 cm. Kwartboog van het kapiteel naar een roos op F65733. De andere vakken met dezelfde schouder. De boog loopt onder het hart door tot op de roos en knijpt daar iets in", betrouwbaarheid = "A" }
+"punt_m, sleuf_m" = { bron = "F65733", methode = "Vak x 8,63 tot 11,82 aan het plein, met de camera van de foto op het vlak van de dagkant (x 9,25): de punt loopt van 9,80 tot 10,05 m en de voet van de grote boog steekt er 0,054 m overheen. Twee sleuven van 1 cm, 0,04 en 0,05 m uit het hart van de muur; hoe diep ze zijn is niet te zien (C). Dezelfde maten passen in de andere vakken binnen 3 cm op de schouder die er stond", betrouwbaarheid = "B" }
+"roos en rolletje" = { bron = "F65733; van opzij ook F33161, F65729, F65730 en F65731", methode = "Staat in bouwlib/beelden/rozet.py. De roos is om zijn knopje afgerold: de groeven liggen bovenaan 19 en onderaan 28 graden uit elkaar, en dat past bij zestien blaadjes op een roos die 42 graden voorover hangt. Straal 0,074 m, hart 9,87 m boven de vloer. Hoe ver hij uitsteekt is op onscherpe foto's van opzij gemeten: 0,18 m uit de dagkant (C)", betrouwbaarheid = "B" }
 "muur_m" = { bron = "F65730, F65733 en F33161", methode = "Voor- en achterrand van drie bogen gesneden met een cilinder van dezelfde straal: de zichtbare dagkant is 0,157 m (perron), 0,155 m (plein) en 0,12 m (boven de ingang, onscherp) diep. Aan beide kanten ligt een schuine rand van 0,05 m, die op 9,31 m begint en op 9,40 m zijn volle breedte heeft: het muurblok boven het kapiteel op F65733 is 0,255 m dik en 0,48 m lang, HUA 959-3211 tekent de muur 0,26 m dik. Eerst 0,21 m, met alleen aan de voorkant een schuine rand", betrouwbaarheid = "A" }
 "midden: boog_m, schouder_m, blokken" = { bron = "F33161 en F65729", methode = "Cirkels gepast op het voorvlak (y -1,275). F65729 geeft de kruin van het zijvak op 11,84 m en de dekplaat op 9,97 tot 10,04 m. F33161 staat op een andere hoogteschaal: rand 6,15 in plaats van 6,25 m en dezelfde kruin 11,955 m. Met die twee punten zijn de andere hoogten van F33161 omgerekend; de dekplaat komt dan ook uit (9,92 tot 10,03 m)", betrouwbaarheid = "B" }
 "midden_perron: boog_m, schouder_m, blokken, zoldering_m" = { bron = "F65730; middelste vak F65731", methode = "Zijvak: dekplaat 9,7 m, kwartboog tot 10,25 m en de roos op x -3,6, rechtgetrokken op y 13,56. De bovenkant valt buiten de foto. Middelste vak naar het plein, op F65731 0,37 m lager (B). Vlakke zoldering erboven zonder bron, hoog genoeg voor het raam (12,45 m)", betrouwbaarheid = "C" }

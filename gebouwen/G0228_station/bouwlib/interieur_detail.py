@@ -105,7 +105,18 @@ def op_gaanderij(zuilen, y, midden):
 
 def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
     """Snij één origineel per soort. De afdrukken delen hun mesh, ook in de GLB. licht = webmodel, rijk = False: lichte kijker."""
-    from .beelden import ribkapiteel, sluitsteen, zuilkapiteel          # pas hier: het gereedschap staat bij het perron, en dat haalt zijn lampen weer uit de hal
+    from .beelden import ribkapiteel, rozet, sluitsteen, zuilkapiteel   # pas hier: het gereedschap staat bij het perron, en dat haalt zijn lampen weer uit de hal
+    from .interieur_gewelf import knoppen
+
+    def zet(ob, matrices):
+        """Het origineel op de eerste plaats, op de andere plaatsen kopieën met hetzelfde gaas."""
+        for i, m in enumerate(matrices):
+            k = ob.copy() if i else ob
+            if i:
+                bpy.context.scene.collection.objects.link(k)
+            k.matrix_world = m
+            binnen[k.name] = k
+
     g, w = p.data["bogen"], p.data["zuilen"]
     fijn = 0 if licht else 2 if rijk else 1
     zuilen = [p.d+w["responds_voor_m"], p.voor, p.na, p.achter-w["responds_achter_m"]]
@@ -145,12 +156,11 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
         else:
             soort = naam.split("_")[1]
             ob = afdruk(naam, sluitsteen.steen(soort, fijn), p.data["sluitsteen"]["zekerheid"][soort], klei, "steen")
-        for i, (x, y, z, a) in enumerate(plaatsen[naam]):
-            k = ob if not i else ob.copy()
-            if i:
-                bpy.context.scene.collection.objects.link(k)
-            k.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(a, 4, 'Z')
-            binnen[k.name] = k
+        zet(ob, [Matrix.Translation(q[:3]) @ Matrix.Rotation(q[3], 4, 'Z') for q in plaatsen[naam]])
+    if fijn == 2:                               # de lichte uitvoeringen hebben eenvoudige knoppen, zie ribben()
+        for maak, lijst in zip((rozet.gewelfrozet, rozet.gewelfknop), knoppen(p)):
+            ob = afdruk(maak.__name__, maak(), p.data["gewelf"]["betrouwbaarheid"], klei)
+            zet(ob, [Matrix.Translation(plek) @ Matrix.Diagonal((*schaal, 1)) for plek, schaal in lijst])
 
 
 class Steenlaag(list):

@@ -44,7 +44,8 @@ Uitsneden in pixels van de scan van het archief: x van-tot, y van-tot. De eerste
 | | | F65730 | x 560-810, y 790-1040 | de voluten |
 | Grote hangende knop in het gewelf | midden van elk gewelfvak, B1.4 | F65733 | x 1000-1300, y 150-480 | twee geribde schalen onder elkaar, onderaan een kommetje |
 | | | F65733 | x 300-700, y 360-760 | een tweede, in de schaduw |
-| Rozet onder een boogje van de gaanderij | aan beide kanten van elk boogje, B1.3 | F65733 | x 2560-2760, y 920-1120 | rond, ongeveer 20 blaadjes om een knopje, een rolletje erboven |
+| Kleine knop op de kruising van twee ribben | 26 keer, B1.4 | F65733 | x 720-890, y 970-1160; x 1210-1380, y 775-970 | ring, geribde mof, een blad met twee holten met een parel, een krul en een bloem |
+| Rozet onder een boogje van de gaanderij | aan beide kanten van elk boogje, B1.3 | F65733 | x 2560-2760, y 920-1120 | rond, zestien blaadjes om een knopje, een rolletje erboven, staande sleuven ernaast |
 | Snijwerk in hout | B1.7.4, B1.7.5 en B1.8 | F65730 (1895) | zie die dossiers | al uitgewerkt; hetzelfde snijwerk zit in het bureau en het tochtportaal |
 
 ### In de wachtkamer 3e klasse (B2)
@@ -117,8 +118,8 @@ Stand op 24 december 2026, met in de laatste kolom wat er sindsdien is gedaan.
 | Zuiltje onder de luifel | hout, met ronde schijven als kapiteel | **gemaakt** (#251): steen, met bladkapiteel, zie [A3](../A_buitenkant/A3_luifel/README.md) |
 | Sluitstenen | vier keer hetzelfde masker met een snor | **gemaakt** (#253): één kader met bladwerk (2x), een brullende leeuw en een kop met krulhaar, zie [B1.5](../B_binnen/B1_vestibule/B1.5_zuilen/README.md) |
 | Kapiteeltje onder een ribbenbundel | voluten met gladde lobben, geen kop | **gemaakt** (#254): masker met tong tussen twee kraagstenen met een krul, 16 keer met hals en 2 keer kort, zie [B1.5](../B_binnen/B1_vestibule/B1.5_zuilen/README.md) |
-| Grote hangende knop in het gewelf | grove schaal met één ring | opnieuw maken |
-| Rozet onder een boogje van de gaanderij | zeven bolletjes | opnieuw maken |
+| Grote hangende knop in het gewelf | grove schaal met één ring | **gemaakt** (#257), met de kleine knop: naar F65733, zie [B1.4](../B_binnen/B1_vestibule/B1.4_gewelf/README.md) |
+| Rozet onder een boogje van de gaanderij | zeven bolletjes | **gemaakt** (#257): zestien blaadjes met een rolletje, op een punt met sleuven, zie [B1.3](../B_binnen/B1_vestibule/B1.3_gaanderij/README.md) |
 | Kopjes in het boogjesfries | gladde kraagstenen | een handvol verschillende koppen maken en afwisselen |
 | Kapiteel op een grote zuil | opbouw klopt; bladwerk, masker en hangers zijn grof | **gemaakt** (#256): twee ontwerpen, kruislings verdeeld, en een uitvoering voor de muurzuil, zie [B1.5.2](../B_binnen/B1_vestibule/B1.5_zuilen/B1.5.2_kapitelen.md) |
 | Kapiteeltje op het zuiltje in een dubbel venster | gladde kelk met een dekblok | bijwerken: bladkrans |

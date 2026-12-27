@@ -5,6 +5,7 @@ Alle maten staan in [gaanderij] van interieur.toml. Plaatsen zijn modelassen, ho
 from math import acos, asin, cos, degrees, pi, radians, sin
 import bpy
 from mathutils import Matrix, Vector
+from numpy import interp
 from . import geo
 from .geo import Stelsel
 from .interieur_bogen import bundelvoor, draai
@@ -135,10 +136,52 @@ def zuiltje(B, x, y, z, dek, maten, voet, kapiteel):
     zuilvoet(B, "steen", x, y, z, maten, voet, dek-kapiteel+.02-z)
 
 
+def punt(half, m, g):
+    """Punt van de schouder in de volledige uitvoering: afstand tot het hart van de boog, en onder- en bovenkant boven de vloer.
+
+    De voet van de boog steekt er met een kwartrond overheen (F65733, F33161).
+    """
+    hoog, hart = m["boog_m"][2:4]
+    onder, boven, over = g["punt_m"]
+    r = half-m["schouder_m"]
+    return (r*r-(hart-hoog-boven-over)**2)**.5+over, hoog+onder, hoog+boven
+
+
+def schuin(B, st, lijn, plek, midden, t, vol=True):
+    """Dagkant met aan voor- en achterkant een schuine rand, langs een lijn van (rand van de dagkant, rand op het muurvlak, hoe diep die van
+    de dagkant terugligt). midden = een punt in de opening; zonder vol alleen de schuine randen."""
+    for (a, c, q), (b, d, w) in zip(lijn, lijn[1:]):
+        zelfde = a == b                                     # in een hoek blijft de rand van de dagkant op zijn plek
+        a, b, c, d = plek(*a), plek(*b), plek(*c), plek(*d)
+        hart = st.p(midden, (a[1]+b[1])/2-.3, 0)-st.p((a[0]+b[0])/2, (a[1]+b[1])/2, 0)
+        if vol and not zelfde:
+            naar(B, "steen", [st.p(*a, q-t), st.p(*a, t-q), st.p(*b, t-w), st.p(*b, w-t)], hart)
+        for v in (-1, 1) if q or w else ():                 # waar hij inzet is het een driehoek
+            naar(B, "steen", [st.p(*a, v*(t-q)), *([] if zelfde else [st.p(*b, v*(t-w))]), st.p(*d, v*t), *([st.p(*c, v*t)] if q else [])], hart+st.n*v)
+
+
+def puntstroken(B, st, plek, half, h0, h1, sleuf, r, kant):
+    """Rechte kop van de schouder: drie stroken met twee staande sleuven ertussen, die net boven de onderrand ophouden (F65733)."""
+    s1, s2, diep = sleuf
+    laag = h0+.012
+    q = lambda d, h, terug=0: st.p(*plek(-r-terug, h), d)
+    naar(B, "steen", [q(-half, h0), q(half, h0), *(q(d, laag) for d in (half, s2, s1, -s1, -s2, -half))], kant)
+    for a, b in ((-half, -s2), (-s1, s1), (s2, half)):
+        naar(B, "steen", [q(a, laag), q(b, laag), q(b, h1), q(a, h1)], kant)
+    for w in (-1, 1):
+        a, b = w*s1, w*s2
+        naar(B, "steen", [q(a, laag, diep), q(b, laag, diep), q(b, h1, diep), q(a, h1, diep)], kant)
+        for d, uit in ((a, w), (b, -w)):
+            naar(B, "steen", [q(d, laag), q(d, laag, diep), q(d, h1, diep), q(d, h1)], st.n*uit)
+        for h, op in ((laag, 1), (h1, -1)):
+            naar(B, "steen", [q(a, h), q(b, h), q(b, h, diep), q(a, h, diep)], Vector((0, 0, op)))
+
+
 def vak(B, st, z, u0, u1, m, boven, g, fijn):
     """Muur tussen twee zuiltjes: aan elke kant een schouder tot een roos en daarop een ronde boog.
 
     Waar het muurblok op de dekplaat overgaat in de schouder beginnen aan voor- en achterkant schuine randen, die met de boog meelopen (F65733).
+    In de volledige uitvoering eindigt de schouder in een rechte punt met sleuven; de roos daarop is een afdruk, zie afdrukken().
     """
     dek, laag, hoog, hart_h, zone = (z+h for h in m["boog_m"])
     band, uit = g["ring_m"]
@@ -146,29 +189,39 @@ def vak(B, st, z, u0, u1, m, boven, g, fijn):
     hart, half = (u0+u1)/2, (u1-u0)/2
     r = half-m["schouder_m"]
     k, n = (10, 36) if fijn else (3, 10)
+    rijk = fijn and B.rijk
     e, diep, begin, vol = g["schuin_m"] if fijn else (0, 0, 0, 0)      # schuine rand: langs de muur, in de diepte, en van waar tot waar hij inzet
-    wijd, op, begin, vol = half-kant-r, hoog-laag, laag+begin, laag+vol
+    kop, eind_h, voet = r, hoog, hoog+.09                              # waar het kwartboogje eindigt en waar de grote boog begint
+    if rijk:
+        over = g["punt_m"][2]
+        kop, eind_h, top = punt(half, m, g)
+        eind_h, top = z+eind_h, z+top
+        voet = top+over
+    wijd, op, begin, vol = half-kant-kop, eind_h-laag, laag+begin, laag+vol
     vast = lambda h: (lambda u: h)
     # Onder het hart loopt de cirkel door tot op de roos: de boog knijpt daar iets in (F33161, F65733).
-    krap = 90+degrees(asin((hart_h-hoog-.09)/r)) if fijn else 90
+    krap = 90+degrees(asin((hart_h-voet)/r)) if fijn else 90
     for s in (-1, 1):
         plek = lambda u, h: (hart-s*u, h)                    # u = -half bij het zuiltje, 0 in het hart van het vak
         # Per punt: de rand van de dagkant, de rand op het muurvlak en hoe diep die van de dagkant terugligt.
         schouder = [((-half+kant, h), (-half+kant, h), 0) for h in ((dek, begin) if fijn else (dek,))]
-        booghoek = [(asin((vol-laag)/op), asin((vol-laag)/(op+e))), *((pi/2*i/k, pi/2*i/k) for i in range(1, k+1))]
-        schouder += [((-r-wijd*cos(v), laag+op*sin(v)), (-r-(wijd+e)*cos(w), laag+(op+e)*sin(w)), diep) for v, w in booghoek]
+        rond = degrees(acos(e/(wijd+e)))/90 if rijk else 1   # op de punt lopen twee schuine randen in verstek tegen elkaar
+        booghoek = [(asin((vol-laag)/op), asin((vol-laag)/(op+e))), *((pi/2*i/k, pi/2*i/k*rond) for i in range(1, k+1))]
+        schouder += [((-kop-wijd*cos(v), laag+op*sin(v)), (-kop-(wijd+e)*cos(w), laag+(op+e)*sin(w)), diep) for v, w in booghoek]
         if fijn:
             staart = [((-(r)*sin(radians(w)), hart_h+r*cos(radians(w))), (-(r+e)*sin(radians(w)), hart_h+(r+e)*cos(radians(w))), diep)
                       for w in (krap+(90-krap)*i/4 for i in range(5))]
         else:
             staart = [((-r, h), (-r, h), 0) for h in (hoog, hart_h)]
+        if rijk:
+            # De punt: drie stroken tussen schuine randen, en daarboven met een kwartrond de voet van de grote boog.
+            bovenrand = (-kop, top), (-kop-e, top+e), diep
+            schuin(B, st, [((-kop, eind_h), schouder[-1][1], diep), bovenrand], plek, hart, t, False)
+            puntstroken(B, st, plek, t-diep, eind_h, top, g["sleuf_m"], kop, st.u*-s)
+            kwartrond = [[(-kop+q*sin(pi/10*i), voet-q*cos(pi/10*i)) for q in (over, over-e)] for i in range(5)]
+            staart = [bovenrand, *((a, c, diep) for a, c in kwartrond), *staart]
         for lijn in (schouder, staart):
-            for (a, c, q), (b, d, w) in zip(lijn, lijn[1:]):
-                a, b, c, d = plek(*a), plek(*b), plek(*c), plek(*d)
-                midden = st.p(hart, (a[1]+b[1])/2-.3, 0)-st.p((a[0]+b[0])/2, (a[1]+b[1])/2, 0)
-                naar(B, "steen", [st.p(*a, q-t), st.p(*a, t-q), st.p(*b, t-w), st.p(*b, w-t)], midden)
-                for v in (-1, 1) if q or w else ():         # waar hij inzet is het een driehoek
-                    naar(B, "steen", [st.p(*a, v*(t-q)), st.p(*b, v*(t-w)), st.p(*d, v*t), *([st.p(*c, v*t)] if q else [])], midden+st.n*v)
+            schuin(B, st, lijn, plek, hart, t)
         # Het muurvlak: naast het blok op de dekplaat, daarna boven de schouder tot de voeg.
         rand = [c for _, c, _ in schouder]
         for (u, a), (v, b) in zip(rand, rand[1:]):
@@ -177,7 +230,13 @@ def vak(B, st, z, u0, u1, m, boven, g, fijn):
                     naar(B, "steen", [st.p(*plek(*q), w*t) for q in ((-half, a), (u, a), (v, b), (-half, b))], st.n*w)
         boog = [(-half, vol)]+[q for q in rand if q[1] >= vol-.0001]
         eind = [q for q in boog if q[0] <= -r-e+.0001]
-        if fijn:                                             # tot op de roos, die de aansluiting bedekt
+        if rijk:                                             # langs het kwartrond, en onder de boog door tot waar de cirkel zijn hart passeert
+            rug, ring = (sorted(c for _, c, _ in deel) for deel in (staart[:7], staart[6:]))
+            lijn = [(u, interp(u, *zip(*rug))) for u in sorted({round(q[0], 6) for q in rug+ring})]
+            voor = [q for q in lijn if q[0] <= ring[0][0]+.0001]
+            velden(B, st, "steen", sorted(plek(*q) for q in voor), vast(zone), t)
+            velden(B, st, "steen", sorted(plek(*q) for q in lijn[len(voor)-1:]), lambda u: interp(-abs(u-hart), *zip(*ring)), t)
+        elif fijn:                                           # tot op de roos, die de aansluiting bedekt
             hoogte = lambda u: laag+(op+e)*sin(acos(min(1, (-u-r)/(wijd+e))))
             eind.append((-r-e, hoogte(-r-e)))
             smal = [(-r-e+(e+.003)*i/3, hoogte(-r-e+(e+.003)*i/3)) if i < 3 else (-r, hoogte(-r)) for i in range(4)]
@@ -223,7 +282,7 @@ def vak(B, st, z, u0, u1, m, boven, g, fijn):
         a, b = (boogdeel(hart, hart_h, q, graden-w, graden+w, 1) for q in (r+.07, r+band+uit))
         plat = [a[0], a[1], b[1], b[0]]
         B.hex("steen", [st.p(*q, t) for q in plat], [st.p(*q, t+.05) for q in plat], rug=False)
-    for s in (-1, 1):
+    for s in () if rijk else (-1, 1):
         # Waar schouder en boog elkaar raken een kraagsteen met een roos op het eind, naar het midden van de boog (F65733, F65730).
         h0, h1 = hoog-.09, hoog+.09
         if not fijn:
@@ -664,7 +723,8 @@ def hekpaneel(B, half, hoog, tussen, stijl, regel):
 
 
 def afdrukken(binnen, p, klei, licht, rijk=True):
-    """Hekken en kapitelen: een origineel per soort, de rest deelt het gaas."""
+    """Hekken, kapitelen en rozen: een origineel per soort, de rest deelt het gaas."""
+    from .beelden import rozet                              # pas hier: het gereedschap staat bij het perron, en dat haalt zijn lampen weer uit de hal
     g, z = p.data["gaanderij"], p.z
     top = z+g["rand_m"][0]
 
@@ -677,15 +737,18 @@ def afdrukken(binnen, p, klei, licht, rijk=True):
             binnen[k.name] = k
 
     hoog, eind, stap, stijl, regel = g["hek_m"]
-    hekken, koppen = {}, []
+    hekken, koppen, rozen = {}, [], []
     for naam in ("plein", "perron", "midden", "midden_perron"):
         m = g[naam]
         xs = [s*x for x in m["zuiltjes_m"] for s in (-1, 1)]
         zijden = [sorted(xs)] if naam.startswith("midden") else [sorted(x for x in xs if x*s > 0) for s in (-1, 1)]
         dek = m["boog_m"][0][0] if naam.startswith("midden") else m["boog_m"][0]
         for reeks in zijden:
-            for a, b in zip(reeks, reeks[1:]):
+            for i, (a, b) in enumerate(zip(reeks, reeks[1:])):
                 hekken.setdefault(round((b-a)/2, 2), []).append(Matrix.Translation(((a+b)/2, m["hart_m"], top)))
+                deel = {q: m[q][i == 1] for q in ("boog_m", "schouder_m")} if naam.startswith("midden") else m
+                kop, onder, _ = punt((b-a)/2, deel, g)
+                rozen += [Matrix.Translation(((a+b)/2+s*kop, m["hart_m"], z+onder)) @ Matrix.Rotation(s*pi/2, 4, 'Z') for s in (-1, 1)]
             koppen += [Matrix.Translation((x, m["hart_m"], z+dek)) for x in reeks]
     from . import render
     for i, (half, plaatsen) in enumerate(sorted(hekken.items())):
@@ -701,4 +764,6 @@ def afdrukken(binnen, p, klei, licht, rijk=True):
             koppen.append(Matrix.Translation((x, (l+h)/2, z+v["kapiteel_m"][1])) @ Matrix.Diagonal((breed, breed, laag, 1)))
     ob = afdruk("gaanderijkapiteel", gaanderijkapiteel.kapiteel(0 if licht else 2 if rijk else 1), g["betrouwbaarheid"], klei)
     zet("gaanderijkapiteel", ob, koppen)
+    if rijk and not licht:                                  # de lichte uitvoeringen hebben een eenvoudig blok, zie vak()
+        zet("gaanderijroos", afdruk("gaanderijroos", rozet.gaanderijroos(), g["betrouwbaarheid"], klei, "steen"), rozen)
     print(f"gaanderij: {sum(map(len, hekken.values()))} hekken in {len(hekken)} soorten, {len(koppen)} kapitelen")

@@ -4437,3 +4437,23 @@ Tweede ronde van F9. Het kapiteel had de goede opbouw, maar het snijwerk was ter
 - Volledig model 288.000 driehoeken voor acht kapitelen (was 70.000). Lichte kijker en webmodel 47.000, met het schild op alle zuilen.
 - Nagekomen bij #251: het zuiltje onder de luifel staat 0,14 m verder naar voren dan doorsnede GH (959-3209) tekent. HUA 152772 geeft 0,22 m voor het gevelvlak, en
   de foto ging voor.
+
+### #257 · Rozetten in het gewelf en de roos van de gaanderij (Claude Opus 5.6, 27-12-2026)
+
+Drie vormen naar F65733, elk één origineel met afdrukken: tien grote rozetten, 32 kleine knoppen en 36 rozen in de gaanderij.
+
+- **Grote rozet.** Het model had een kelk met twaalf grove punten. De foto toont drie delen onder elkaar: een schelp van vier lobben die van onderen hol zijn en een
+  omgerolde rand hebben, een ronde schaal met een brede lip en een kommetje. De omtrek is uit twee exemplaren teruggerekend; die komen op 1 cm overeen. Vier lobben in
+  de onderste schaal, die eerst op de foto leken te staan, bleken lichtval: bij het tweede exemplaar zitten ze ergens anders.
+- **Kleine knop.** Een geribde mof met vier bladeren, met in elk blad twee diepe holten schuin boven elkaar en daarin een parel. Vier exemplaren zijn afgerold
+  (hoek tegen hoogte) en naast elkaar gelegd. Eén blad is scherp genoeg; de andere drie zijn hetzelfde genomen (C). Hij hangt 0,49 m in plaats van 0,42 m, en de
+  stenen ring van 959-3211 zit er nu als vorm omheen.
+- **Lage knop tegen de lange wanden.** Op F33161 nagemeten: 0,56 m breed en 0,34 m diep. De vorm is niet te lezen (C).
+- **Roos in de gaanderij.** Afgerold om het knopje zijn het zestien blaadjes, geen twintig. Ze staan bovenaan dichter opeen dan onderaan en het knopje ligt onder het
+  midden: de roos hangt 42 graden voorover. Erboven een liggend rolletje.
+- **De schouder eronder klopte niet.** Hij eindigt op de foto in een rechte punt met drie stroken en twee sleuven, en de voet van de grote boog steekt daar met een
+  kwartrond overheen. Het model had een schuin blok.
+- **Van voren goed, van opzij niet.** De eerste roos lag van voren op de foto, maar stak op de andere foto's, schuin van opzij, 5 tot 9 cm te weinig uit. Eén mooi
+  vooraanzicht zegt niets over de diepte. Hij is langs de kijklijn van F65733 naar voren gezet, zodat het vooraanzicht gelijk bleef.
+- Toets: render naast F65733 vanaf hetzelfde standpunt, twee rozetten, drie knoppen en de roos; de roos ook van opzij naast F33161, F65729, F65730 en F65731.
+- Volledig model: rozet 26.000 driehoeken, knop 11.000 en roos 4.250 per stuk; samen 765.000. Lichte kijker en webmodel zijn driehoek voor driehoek hetzelfde gebleven.
