@@ -3053,18 +3053,41 @@ Tim vroeg wat de nieuwe lucht van three.js r188 (`SkyMesh`) kan, en hoe die zich
 | Rekentijd per beeld, 1920 x 1080 | 0,8 tot 0,9 ms, met fijne randen 1,0 ms | 1,1 tot 1,5 ms |
 | Rekentijd per beeld, 3840 x 2160 | 2,3 tot 3,0 ms, met fijne randen 2,8 tot 2,9 ms | 4,9 tot 5,7 ms |
 
-De rekentijd is gemeten op een Mac mini M1, om en om, met 10 of 24 beelden achter elkaar in één meting. Bij ons is het tekenen en het bijwerken van de koepel samen, met een zon die stilstaat. Het is alleen de lucht, zonder
-gebouw. Op een telefoon is dit niet gemeten. Het bijwerken van het licht op het station zit er niet in: dat doet three.js niet.
+De rekentijd in deze tabel is gemeten op een Mac mini M1, om en om, met 10 of 24 beelden achter elkaar in één meting, vóór de wind (#293). Bij ons is het tekenen en het bijwerken van de koepel samen, met een zon die
+stilstaat. Het is alleen de lucht, zonder gebouw. Op een telefoon is dit niet gemeten. Het bijwerken van het licht op het station zit er niet in: dat doet three.js niet. Wat de fijne randen in de hele kijker kosten, met
+drijvende wolken, staat hieronder.
 
 Blender is hier ook een model, van dezelfde familie als het onze. De kleurmeting zegt dus vooral hoe goed beide dat model volgen.
 
-**Onze lucht blijft.** De scherpte van three.js is wel overgenomen:
+**Onze lucht blijft.** De scherpte van three.js is wel overgenomen, op twee plekken:
 
-- **Fijne randen.** Een punt van de koepel is op een computerscherm vier beeldpunten breed. `RAFEL` in `lucht.js` rafelt de randen van de lage wolken nu per beeldpunt uit, met de ruis waar ze al uit gemaakt waren. Er komt
-  dus geen textuur bij. Het vierde kanaal van de koepel, dat leeg was, houdt bij waar de lage wolken zitten.
-- **De rest blijft gelijk.** Over het hele beeld verandert de kleur hoogstens 0,002 stop, in vakjes van 32 punten gemiddeld hoogstens 0,012. Het licht op het station en de spiegelbeelden gebruiken de koepel zonder rafels.
-- **Het kost ongeveer 0,1 ms** per beeld op telefoonformaat en 0,1 tot 0,2 ms op 1920 x 1080. De ruis wordt overgeslagen waar hij niet meetelt; zonder dat was het 0,2 en 0,45 ms.
-- **In de verte dooft de ruis uit** voordat hij fijner wordt dan een beeldpunt. Zonder dat gaf de lucht laag boven de horizon een korrelig patroon.
+- **Fijne randen** (`RAFEL` in `lucht.js`). Een punt van de koepel is op een computerscherm vier beeldpunten breed. De randen van de wolken worden nu per beeldpunt uitgerafeld, met de ruis waar ze al uit gemaakt waren. Er
+  komt dus geen textuur bij. De ruis hangt in de lucht die met de wind meeschuift, dus de rafels drijven mee.
+- **Stapelen dat meedrijft** (`STAPEL` in `shaders.js`). De kijker telt van de lucht 32 beelden mee, alsof die stilstaat. In die tijd schuift een wolk een paar beeldpunten op, en veegden de randen weer uit. Het verleden
+  schuift nu met de wolken mee. Past dat niet bij wat er nu te zien is, dan zit er iets voor dat stilstaat, zoals een draad of de zon, en telt het verleden van de plek zelf.
+
+**Gevonden bij het bekijken, en hersteld:**
+
+| Wat er te zien was | Oorzaak | Nu |
+|---|---|---|
+| Een wit stipje midden in een donkere wolk | de rafels lieten altijd 0,4% licht door, en de zon is zo fel dat je haar dan door elke wolk heen ziet | een dichte wolk blijft dicht |
+| Liggende streepjes laag aan de hemel, het sterkst op telefoonformaat | daar kijk je schuin langs de wolk, en wordt de ruis plat gedrukt | de rafels doven uit tussen 40 en 17 graden boven de horizon; daaronder is de lucht als voorheen |
+
+**Gemeten**, voor en na op hetzelfde moment, met drijvende wolken:
+
+| | Voor | Na |
+|---|---|---|
+| Heel beeld, 1280 x 720, gewone blik op het plein | 4,78 ms | 4,81 ms |
+| Heel beeld, 1280 x 720, blik omhoog | 2,06 ms | 2,14 ms |
+| Heel beeld, telefoonformaat, gewone blik | 5,57 ms | 5,62 ms |
+| Heel beeld, telefoonformaat, blik omhoog | 2,70 ms | 2,82 ms |
+| Draden die goed te zien zijn (contrast vanaf 25 van de 255), blik omhoog, valt weg | 0,00% | hoogstens 0,10% |
+
+- De tijden zijn medianen op een Mac mini M1, met een langzaam draaiende camera, elk in twee rondes die hoogstens 0,02 ms verschillen. Telefoonformaat is de telefooninstelling van de kijker, niet een echte telefoon.
+- Bij de draden telt mee dat het contrast van hun zachte rand wisselt met de wolk erachter. Op de plekken waar de meting iets zag wegvallen, was de draad in het beeld heel.
+- Er zit geen sprong in terwijl de ene koepel in de andere overvloeit, bekeken over 8 seconden, zes keer, bij licht bewolkt en bij opklaring.
+- Kleur en helderheid blijven die van de koepel: over de hele lucht hoogstens 0,0004 stop verschil, in vakjes van 32 beeldpunten gemiddeld hoogstens 0,006. Het licht op het station en de spiegelbeelden gebruiken de koepel zonder rafels.
+- **Het verschil zit vooral hoog in de lucht.** Bij de gewone blik over het plein, met de wolken laag boven de daken, zie je er weinig van.
 
 ### Wat er verder uit r188 is onderzocht
 
