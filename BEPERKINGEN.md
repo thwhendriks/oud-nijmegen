@@ -192,9 +192,10 @@ een paar deuren en vitrage. De indeling volgt waar het kan de plattegrond, de re
 in de renders zijn deze kamers nog leeg.
 
 **34. In de gewone kijker kijk je op veel plekken door het gebouw heen.** Dat komt door de lege kamers van punt 33. De
-kijker laat ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten. In het volledige model (punt 37) is dit
-opgelost ([issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)). De gewone kijker krijgt de kamers pas als
-hij opnieuw wordt gebouwd.
+kijker laat ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten. In het volledige model (punt 37)
+is dit opgelost ([issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)), op één plek na: kijk je in een
+zijbeuk van de hal recht omhoog, dan zie je boven de gaanderij een zwarte spleet tussen het plafond en de buitenmuur. De
+gewone kijker krijgt de kamers pas als hij opnieuw wordt gebouwd.
 
 **35. De omgeving is nog niet als geheel getoetst.** Buiten het gebouw valt niet alles samen met de luchtfoto's
 ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)). Het terras van de restauratie ontbreekt
@@ -203,19 +204,31 @@ helling naar het erf van de gasfabriek. De meeste bomen en struiken daarop zijn 
 houdt daar op. In de gewone kijker is het terrein er nog vlak. Voorbij de rand van het model toont het volledige model
 nevel. Wat daar in het echt lag, staat er niet in.
 
-**36. Beeldhouwwerk en ornamenten zijn deels vereenvoudigd**
-([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)).
+**36. Het beeldhouwwerk is deels nieuw en deels nog eenvoudig**
+([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)). In het volledige model (punt 37) zijn sinds 27
+december opnieuw gemaakt: de zuiltjes onder de luifel, de kapitelen op de gaanderij, onder de ribben en op de grote
+zuilen, de sluitstenen, de rozetten in het gewelf en de kopjes in het boogjesfries.
+- Scherpe foto's van dichtbij zijn er bijna niet. Waar een foto onscherp is, zijn de fijne vormen ingevuld: het blad van de
+  luifelzuiltjes, het gezicht en de lokken van de leeuw op de sluitsteen, en de kop met krulhaar.
+- De kopjes van man en vrouw zijn groter, dieper en scherper dan op de foto uit 2020. De volgorde van de kopjes is verzonnen.
+- Nog eenvoudig: het vensterkapiteel ([issue 258](https://github.com/thwhendriks/oud-nijmegen/issues/258)), de zuil in
+  de wachtkamer ([issue 259](https://github.com/thwhendriks/oud-nijmegen/issues/259)), het geschilderde fries
+  ([issue 260](https://github.com/thwhendriks/oud-nijmegen/issues/260)) en de beelden op de topgevel
+  ([issue 261](https://github.com/thwhendriks/oud-nijmegen/issues/261)).
+- De gewone kijker heeft de oude vormen.
 
 **37. Het volledige model online vraagt een recente browser en veel data.** Sinds 26 december staat het volledige model op de
 openbare pagina ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/240)). Het laadt in delen, terwijl de film speelt.
 - Het werkt alleen in browsers met WebGPU: Safari vanaf iOS 26 of macOS 26, en recente versies van Chrome en Edge. Andere browsers
   krijgen de gewone kijker. Die toont minder dan het model: aan de perronzijde zijn onder meer de consoles, de hekken en de tunnel
   lichter gemaakt, en een telefoon krijgt een nog lichtere uitvoering.
-- Een eerste bezoek haalt ongeveer 295 MB op met een telefoon en 385 MB met een computer. Chrome op Android laadt op mobiel
+- Een eerste bezoek haalt ongeveer 377 MB op met een telefoon en 386 MB met een computer. Chrome op Android laadt op mobiel
   internet alleen wat je ziet. Een iPhone vertelt de pagina niet of hij op wifi zit, en haalt dus altijd alles op.
 - De browser bewaart de bestanden. Heeft het toestel weinig vrije ruimte, dan lukt dat niet en komt alles de volgende keer opnieuw.
-- GitHub Pages is bedoeld voor hoogstens 100 GB verkeer per maand. Dat zijn ongeveer 300 eerste bezoeken. Voor meer bezoekers is een
+- GitHub Pages is bedoeld voor hoogstens 100 GB verkeer per maand. Dat zijn ongeveer 260 eerste bezoeken. Voor meer bezoekers is een
   andere hosting nodig.
+- GitHub Pages neemt een site aan van hoogstens 1.074 MB, ingepakt geteld. Deze site is nu 930 MB. Er kan dus nog ongeveer
+  143 MB bij.
 
 **38. Het licht in de kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
 stil. In de gewone kijker is het onder de perronkap en in de tunnel te donker. Een deel van de oorzaak is bekend: het
@@ -223,15 +236,16 @@ licht van lange, smalle vlakken is alleen op hun hoeken berekend. De planken van
 hoeken zitten tegen de eindmuren aan, waar bijna geen licht komt. Het volledige model (punt 37) heeft eigen licht
 en past de belichting per plek aan. Daar is dit opgelost.
 
-**39. De kijkers zijn niet op een echte telefoon gemeten.** De gewone kijker van 25 december liep goed op de telefoon van de
-beheerder, maar dat is één toestel. Snelheid en geheugen zijn alleen gemeten op telefoonformaat, in browsers op de
-computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting. Dat geldt ook voor het volledige model uit
-punt 37, voor de motion blur daarin ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)) en voor de
-camerabewegingen ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). Het volledige model
-vraagt op telefoonformaat 0,6 tot 0,95 GB geheugen. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en gaat
-het nog eens mis, dan komt de gewone kijker. Het volledige model heeft nu een meting met één knop ("Toestel meten",
-[issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)). Die staat sinds 27 december online, maar is nog niet op een
-telefoon gedraaid.
+**39. De kijkers zijn maar op één echte telefoon gemeten.** Dat is de telefoon van de beheerder, een iPhone. De gewone
+kijker van 25 december liep er goed op. Het volledige model (punt 37) haalde er op 27 december 60 beelden per seconde,
+met 426 MB geheugen voor de videokaart. Dat was nog zonder het nieuwe beeldhouwwerk. Dat zwaardere model is alleen
+gemeten op telefoonformaat, in een browser op de computer: ook 60 beelden per seconde, met 429 MB. De hele pagina
+gebruikt daar 0,6 GB, en tijdens het laden even 0,94 GB. Voor andere telefoons zijn de grenzen voor geheugen en
+driehoeken een eigen schatting. De motion blur ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)) en
+de camerabewegingen ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)) zijn alleen op de computer
+nagekeken. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en gaat het nog eens mis, dan komt
+de gewone kijker. Iedereen kan zijn eigen toestel meten met de knop "Toestel meten"
+([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)).
 
 **40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
 rekentijd. Welke versie online staat, staat in `README.md`.

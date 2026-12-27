@@ -2827,3 +2827,95 @@ bladeren, of zeven losse banden in plaats van drie, maakten het niet beter.
 - `toets_klank.mjs geluiden` bewaakt de klank van de bladeren, en `wind` ook windstil weer. Zeven met opzet ingebouwde fouten vinden ze allemaal. Alle andere geluidstoetsen slagen, op het nieuwe model.
 
 **Niet nagekeken:** in een browser en op een telefoon.
+
+## 27 december 2026: het volledige model met het nieuwe beeldhouwwerk online (#192, Claude Opus 5.6)
+
+Tim vroeg het werk aan de ornamenten nu af te ronden en live te zetten. Het model is opnieuw gebakken uit 182c6e59, met de ornamenten van #251 tot en met #257. Alleen de laatste bouwstap, het inpakken in
+delen, is daarna nog eens gedaan met c0d8dc82 (zie "Een zwarte streep in de hal"). Aan de kijker is niets veranderd: op de site is alleen `proef-volledig/data` vervangen (`publiceer.sh ... alleen-model`).
+Het levende weer (#264) is niet meegegaan: daar beslist Tim nog over.
+
+### Wat het beeldhouwwerk kost
+
+| | Vorige model (c2dcf4f7) | Nu (c0d8dc82) |
+|---|---|---|
+| Driehoeken in het model | 6,66 miljoen | 13,41 miljoen |
+| Vorm, in blokjes met alle niveaus | 214,0 MB | 389,5 MB |
+| Licht en textuur | 130,5 MB | 131,3 MB |
+| Eerste bezoek met een telefoon | 294 MB | 377 MB |
+| Eerste bezoek met een computer | 383 MB | 386 MB |
+| De hele site | 847 MB | 1.027 MB |
+| De hele site zoals GitHub hem telt (ingepakt) | 750 MB | 930 MB |
+
+Het zwaarst zijn wat vaak terugkomt: de 765 kopjes in het fries (1,66 miljoen driehoeken), de 32 kapitelen op de gaanderij (1,59 miljoen) en de 32 knoppen in het gewelf (0,77 miljoen). Elk exemplaar telt
+helemaal mee, want elk heeft zijn eigen gebakken licht.
+
+**De grens van GitHub Pages** is 1 GB. In de code van de plaatsing (actions/deploy-pages) staat hoe er geteld wordt: het ingepakte geheel mag hoogstens 1.073.741.824 bytes zijn. Dat getal staat na elke
+plaatsing in het log van "pages build and deployment" ("Final size is ... bytes"). Er kan nu nog ongeveer 143 MB bij.
+
+### Snelheid en geheugen
+
+Gemeten op de Mac, in Chrome zonder venster, op telefoonformaat (402 x 874 punten, dpr 3) en computerformaat (2434 x 1520). Oud en nieuw model met dezelfde kijker.
+
+| | Telefoon oud | Telefoon nieuw | Computer oud | Computer nieuw |
+|---|---|---|---|---|
+| Eerste beeld | 1,0 s | 0,9 s | 1,3 s | 1,1 s |
+| Rondje langs alle standpunten | 60 beelden/s | 60 beelden/s | 60 beelden/s | 60 beelden/s |
+| De traagste 5% daarvan | 60 beelden/s | 60 beelden/s | 57 beelden/s | 57 beelden/s |
+| Scherpte (als het druk wordt tekent de kijker iets minder beeldpunten) | 99% | 99% | 87% | 84% |
+| Videokaart per beeld | 6,9 ms | 7,1 ms | 13,5 ms | 13,4 ms |
+| Geheugen voor de videokaart | 426 MB | 429 MB | 1.019 MB | 1.168 MB |
+| Kiezen wat er getekend wordt (processor) | 1,7 ms | 1,8 ms | | |
+
+De kijker houdt op een telefoon hoogstens 131 MB vorm vast, hoe zwaar het model ook is. Daarom kost dubbel zoveel detail bijna geen geheugen, maar wel meer om op te halen. In de motor van Safari op de Mac,
+als telefoon geopend, gebruikt de pagina na het laden evenveel als eerst (556 MB) en tijdens het laden even wat meer (939 tegen 871 MB). Op een echte telefoon is het nieuwe model nog niet gemeten.
+
+### Een zwarte streep in de hal
+
+Bij het vergelijken van het oude en het nieuwe model bleek de natuurstenen lijst onder de gaanderij van de hal zwart te worden zodra je er een paar meter vandaan staat. Van dichtbij was hij goed.
+
+- **Oorzaak.** De lijst loopt door de kapitelen en achter de sluitsteen langs. De hoekpunten die daar in het steen zitten kregen bij het bakken bijna geen licht. Normaal herkent de bakker zo'n punt, omdat
+  de stralen op achterkanten stuiten, en dan krijgt het later het licht van zijn buren. Het nieuwe kapiteel bestaat uit losse bladeren, en daartussen zien de stralen ook voorkanten. Je ziet die punten zelf
+  niet, maar de kijker tekent op afstand een eenvoudigere versie met minder hoekpunten. Daarin bleven juist de zwarte punten over, en dan kleurt de hele lijst mee. Het vereenvoudigen merkt dat nauwelijks: een
+  lijst van 5,6 m bij 4 cm die van normaal licht naar zwart gaat, telt maar als 2 mm afwijking.
+- **Herstel.** `verstopt` in `delen.mjs`. Het lichtprogramma telt al per driehoek of een bezoeker hem ooit ziet (`kanten.bin`, voor de achterkanten). Een hoekpunt aan een driehoek van 8 cm of langer die
+  niemand ziet, krijgt nu het licht van wat ernaast wel te zien is, als dat lichter is. Dat zijn 90.794 hoekpunten in de hal. Geen enkel punt wordt er donkerder van. Buiten staat de regel uit: daar is deze fout
+  niet te zien, en het donkere randje waar een dwarsligger in het grind ligt hoort daar juist.
+- **Uitslag.** Van wat je van de lijst ziet was op afstand 24 tot 40% meer dan één stop te donker, nu 7 tot 12%. Ook in de browser is hij weg. In 24 standpunten,
+  waarvan 21 in de hal, is het gewone beeld naast hetzelfde beeld op zijn fijnst gelegd: 0,39 promille van de beeldpunten wijkt nog zichtbaar af. Voor het herstel was dat 2,22, en in het vorige model 0,82.
+- **Eerst geprobeerd:** alleen de helemaal zwarte punten vullen. Dat hielp te weinig (20 tot 33% bleef te donker), want veel verstopte punten krijgen nog een heel klein beetje licht. Het licht vijf keer zo zwaar
+  laten tellen bij het vereenvoudigen hielp ook, maar kost ongeveer 10% meer driehoeken in beeld. Dat is niet gedaan.
+- **Geleerd.** Een fout die alleen op afstand te zien is, valt niet op in een beeld van dichtbij. Vergelijk dus ook de versies met elkaar: `KEUZE.stilDrempel` op 0,12 in de kijker geeft alles op zijn fijnst.
+
+Lopen, vliegen en springen gaan net zo goed als in het vorige model (`loopproef.mjs` en `springproef.mjs`).
+
+Er vallen ook een paar extra strepen zon op de vloer bij de loketten. Die kloppen: nagerekend met een lijn van elke plek op de vloer naar de zon valt er in totaal 0,08 m2 zon bij, langs het slankere zuiltje
+van de luifel.
+
+### Gevonden, niet hersteld: een open spleet boven de gaanderij
+
+Kijk je in een zijbeuk van de hal recht omhoog, dan zie je boven de gaanderij een zwarte strook met een randje lucht. Het plafond boven die gang loopt daar niet door tot aan de buitenmuur. Een lijn vanaf de
+vloer van de hal door de spleet raakt niets meer: aan het perron gaat hij op 12 m hoogte door y 12,8 tot 14,3, bij x -11 tot -7. Aan het plein is de spleet smaller, bij x -10 en y 1,4. In de noordelijke
+zijbeuk is het hetzelfde. In het middenschip is het wel dicht. De spleet zat ook al in het vorige model en heeft niets met de ornamenten te maken.
+
+### Twee keer liep de schijf vol
+
+De eerste twee pogingen om te bakken stopten omdat de schijf volliep: Blender vroeg 7,8 en 8,9 GB geheugen, en de Mac (16 GB) schreef dat weg naar de schijf. Er speelden twee dingen.
+
+**Op de Mac zelf** was iets vastgelopen. De review-agent vond een proces van WebKit dat hing, waardoor macOS geen videogeheugen meer opruimde: elke Blender liet geheugen achter. Er stond 24 GB aan
+wisselbestand, terwijl alle programma's samen er ongeveer 10 GB van gebruikten. Na een herstart was er 32 GB vrij en geen wisselbestand meer. Zakt de vrije ruimte zonder reden, kijk dan daar eerst naar.
+
+**In de bouwstap** stond het model dubbel in het geheugen. Dat is hersteld in 182c6e59:
+
+- De bouwer (`geo.Bouwer`) bewaart elk hoekpunt als los Python-object. Die lijsten bleven de hele bouwstap staan, terwijl niemand ze nog gebruikt als de gazen er zijn. `Bouwer.leeg()` laat ze nu los.
+- De oorspronkelijke bouwdelen bleven staan naast de groepen waarin `verdeel` ze opdeelt. Hun gaas gaat nu weg zodra het verdeeld is.
+- De kleur per plek werd voor een hele zone in één keer gebakken, met een kopie van alles in het geheugen. Dat gaat nu in porties van drie miljoen driehoeken (`porties`).
+
+Aan het model verandert dit niets: met de oude en de nieuwe code zijn het 263 groepen en 13.410.017 driehoeken, en per groep evenveel driehoeken en vierkante meters. De kleur per hoekpunt verschilt in onderdelen die niet veranderden
+gemiddeld 0,0006 (op een schaal van 0 tot 1), en 123 van de 134 kleurkaarten zijn precies gelijk.
+
+Geheugen van Blender in de geslaagde ronde: hoogstens 12 GB. Er bleef steeds minstens 20,9 GB schijf vrij, en het wisselbestand groeide van 1,06 naar 1,66 GB. De hele ronde duurde 1 uur en 48
+minuten, waarvan 69 voor het licht.
+
+**Wordt het model nog zwaarder,** dan is de kleurstap de volgende om aan te pakken. Hij laadt voor elke portie het hele station, terwijl het vuil in de hoeken hoogstens 0,7 m ver kijkt
+(`_vuil` in `materialen.py`). Nagerekend op het vorige model: bij een stapel van een miljoen driehoeken liggen er binnen die afstand meestal nog een half tot anderhalf miljoen, in plaats van alle 6,7 miljoen.
+Alleen de lange stukken gietijzer langs het perron hebben er 3,2 miljoen om zich heen. Dat is niet gebouwd.

@@ -9,12 +9,13 @@ in the browser. Documentation is in Dutch.*
 
 ## Bekijk het station
 
-- **[Nieuwste versie](https://thwhendriks.github.io/oud-nijmegen/proef/)** (27 december): het volledige model, met geluid. Loop over het
+- **[Nieuwste versie](https://thwhendriks.github.io/oud-nijmegen/proef/)** (27 december): het volledige model, met geluid en met nieuw
+  beeldhouwwerk in de hal en aan de gevels ([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)). Loop over het
   Stationsplein, door de hal en over het perron, en zet het weer van zonnig naar bewolkt. Eerst speelt een film van bijna
   anderhalve minuut: van het station van nu jaar voor jaar terug tot 1894, en dan vooruit tot vlak voor de oorlog
   ([issue 236](https://github.com/thwhendriks/oud-nijmegen/issues/236)). Intussen laadt het hele model, en de laatste foto
   gaat erin over ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/240)). Wie de foto's maakte, staat achter de knop met de i.
-  - Het eerste bezoek haalt ongeveer 295 MB op met een telefoon en 385 MB met een computer. Doe dat dus op wifi. De browser bewaart het,
+  - Het eerste bezoek haalt ongeveer 377 MB op met een telefoon en 386 MB met een computer. Doe dat dus op wifi. De browser bewaart het,
     zodat een volgend bezoek snel begint.
   - Sleep om rond te kijken en tik om ergens heen te lopen. Op een computer kan lopen ook met de pijltjes of met W, A, S en D.
     Kies je bovenaan een plek, dan vliegt de camera erheen: door de deuren, en om muren, palen en gebouwtjes heen
@@ -36,12 +37,12 @@ in the browser. Documentation is in Dutch.*
 - [De vorige versie van die gewone kijker](https://thwhendriks.github.io/oud-nijmegen/three/) en
   [de eerste demo](https://thwhendriks.github.io/oud-nijmegen/), om te vergelijken.
 
-De pagina's worden met de hand bijgewerkt en lopen achter op `main`. Het volledige model is van 26 december
-([`c2dcf4f7`](https://github.com/thwhendriks/oud-nijmegen/commit/c2dcf4f7)). Het model in de gewone kijker is ouder: dat van
+De pagina's worden met de hand bijgewerkt en lopen achter op `main`. Het volledige model is van 27 december
+([`182c6e59`](https://github.com/thwhendriks/oud-nijmegen/commit/182c6e59)). Het model in de gewone kijker is ouder: dat van
 [24 december, 15:06](https://github.com/thwhendriks/oud-nijmegen/commit/be50f8a2). Het licht is vooraf berekend, dus opnieuw
 bouwen kost anderhalf tot enkele uren.
 
-## Stand van zaken (26 december 2026)
+## Stand van zaken (27 december 2026)
 
 **Het eerste gebouw staat: het station van 1894 (G0228)**, ontworpen door C.H. Peters, in
 `gebouwen/G0228_station/`. Het is een proef voor de werkwijze van het hele project.
@@ -74,8 +75,9 @@ bouwen kost anderhalf tot enkele uren.
   vaste set foto's ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
 - **De gasfabriek ontbreekt.** Onder aan de helling ligt een leeg erf, en daar houdt het model op. De meeste bomen en
   struiken op de helling zijn een aanname.
-- **Beeldhouwwerk en ornamenten zijn deels vereenvoudigd**
-  ([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)).
+- **Het beeldhouwwerk is deels nieuw en deels nog eenvoudig** ([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)). De zuiltjes onder de luifel, de kapitelen,
+  sluitstenen en rozetten in de hal en de kopjes onder de dakrand zijn opnieuw gemaakt naar de foto's. Waar een foto onscherp is, zijn fijne
+  vormen ingevuld. Het vensterkapiteel, de zuil in de wachtkamer, het geschilderde fries en de beelden op de topgevel zijn nog eenvoudig.
 - **Het terras van de restauratie aan het plein ontbreekt**
   ([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)).
 - **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
@@ -90,10 +92,10 @@ bouwen kost anderhalf tot enkele uren.
   controleren en sturen bij. Het eerste model was uit foto's afgeleid en bleek 13 procent te klein.
   Daarom is het op 20 december opnieuw opgezet volgens de tekeningen.
 - **Het werk is opgedeeld in een boom.** Elk onderdeel van het station heeft een dossier
-  (`gebouwen/G0228_station/boom/`) en een eigen issue: ruim 100, waarvan er 89 zijn afgerond op 26 december.
+  (`gebouwen/G0228_station/boom/`) en een eigen issue: 131, waarvan er 96 zijn afgerond op 27 december.
 - **AI-agents bouwen en controleren, een mens beslist.** Claude en Codex werken elk aan één taak op een eigen
   branch en leveren een pull request met vergelijkingsbeelden. Een aparte review-agent bewaakt of alles bij elkaar past
-  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 133 pull requests samengevoegd.
+  en voegt samen; belangrijke keuzes gaan naar de beheerder. Er zijn 153 pull requests samengevoegd.
 - **Het model heeft geen maximum aan detail.** Alleen de versies voor het web worden lichter gemaakt.
 - **Uitvoer:** renders, een GLB-model, drie kijkers voor de browser, waarvan de nieuwste het volledige model laat zien, een film voor
   tijdens het laden, en een fotoreeks.
