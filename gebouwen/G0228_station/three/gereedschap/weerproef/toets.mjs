@@ -68,6 +68,7 @@ for (const n of namen) {
 // de kleur van de laagstaande zon, tegen een berekening met 48 golflengten (LOGBOEK_THREE.md, 27 december 2026): rood gedeeld door groen
 const { makeEarthAtmosphere } = await import(pathToFileURL(join(T, 'lib/webgpu-sky-atmosphere.module.min.js'))), aarde = W.dampkring(makeEarthAtmosphere(), 1);
 for (const [hoogte, moet] of [[40, 1.07], [18, 1.15], [6, 1.53], [3, 2.11]]) { const [r, g] = W.doorDampkring(aarde, hoogte); goed(`kleur van de zon op ${hoogte} graden`, Math.abs(r / g / moet - 1) < 0.08, `rood/groen ${(r / g).toFixed(2)}, spectrum ${moet}`); }
+goed('een lage zon komt niet onder een gesloten dek', ['regen', 'zwaar'].every((n) => W.onderDek(S[n].dek, 1.4) < 0.2) && ['helder', 'licht', 'opklaring'].every((n) => W.onderDek(S[n].dek, 1.4) === 1) && namen.every((n) => W.onderDek(S[n].dek, 12) === 1), `mist ${W.onderDek(S.mist.dek, 1.4).toFixed(2)}`);
 if (process.argv[3]) {
   // de dakkaart: waar valt regen?
   const { dak, lampen } = JSON.parse(readFileSync(join(process.argv[3], 'weer.json'))), kaart = inflateRawSync(readFileSync(join(process.argv[3], 'weer_dak.bin')));
