@@ -88,7 +88,7 @@
   #toetsknop { display: none; } @media (hover: hover) and (pointer: fine) { #toetsknop { display: block; } }
   .doel { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border: 2px solid rgba(255, 255, 255, .95); border-radius: 50%; box-shadow: 0 0 0 1px rgba(44, 51, 56, .6); pointer-events: none; opacity: 0; transition: opacity 240ms ease; }
   .doel[data-aan] { opacity: .9; transition-duration: 0ms; }
-  .wenk { position: absolute; left: 50%; top: calc(var(--t) + 54px); transform: translateX(-50%); margin: 0; color: #fff; font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; transition: opacity 400ms ease; }
+  .wenk { position: absolute; left: 50%; top: calc(var(--t) + 54px); transform: translateX(-50%); width: max-content; max-width: calc(100% - 118px); margin: 0; text-align: center; text-wrap: balance; color: #fff; font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; transition: opacity 400ms ease; }
   .kaal > :not(canvas) { display: none !important; }
   .wenk[hidden] { display: block; opacity: 0; } .toneel:not(.klaar) .wenk { opacity: 0; }
 </style>

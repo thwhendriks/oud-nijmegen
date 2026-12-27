@@ -397,9 +397,10 @@ function toonMeting() {
   if (!klaar) return;
   const s = stand();
   const komt = s.tekort > 10 && stroom.onderweg ? ' · wordt nog scherper' : '', spaar = ZUINIG ? ' · zuinig' : '';
-  $('m-kort').textContent = S.rust ? `stil${komt ? '' : ': beeld af'} · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`;
+  // de tekst op zijn plaats wijzigen: vervang je hem terwijl iemand op de balk klikt, dan geeft Safari op een Mac geen klik
+  const zet = (id, t) => { const e = $(id); if (e.firstChild) e.firstChild.data = t; else e.textContent = t; };
+  zet('m-kort', S.rust ? `stil${komt ? '' : ': beeld af'} · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`);
   if (!$('meer').open) return;
-  const zet = (id, t) => { $(id).textContent = t; };
   zet('m-fps', S.rust ? 'stil: er hoeft niets getekend te worden' : `${getal(s.fps)} per seconde`);
   zet('m-gpu', s.gpu ? `${getal(s.gpu, 1)} van de 16,7 ms die er bij 60 beelden/s zijn` : 'deze browser geeft dat niet');
   zet('m-maat', `${s.inMaat.join(' × ')} → ${s.uit.join(' × ')} (${getal(s.schaal * 100)}%)`);

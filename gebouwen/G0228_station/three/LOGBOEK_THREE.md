@@ -2438,7 +2438,28 @@ Daarna op de echte pagina nagekeken:
 
 ### Nog open
 
+Beide punten zijn later op de dag hersteld, zie het volgende stuk. Online staan ze daarmee nog niet.
+
 - **"Overslaan" doet in Safari op een Mac soms niets zolang het model nog laadt.** Dit zat al in de film. `toonStand()` in `film/speler.js` schrijft de tekst van de knop bij elke laadstap opnieuw, ook als die gelijk
   blijft. Gebeurt dat tussen het indrukken en het loslaten, dan geeft WebKit geen klik. Bij een verbinding van 100 Mbit/s gingen zo 3 van de 12 klikken verloren; nog een keer klikken helpt. In Chrome gebeurt het niet.
   Schrijf je de tekst alleen als hij verandert, en dan in het tekstdeel dat er al staat, dan komen ze alle 12 aan. Hoe het op een iPhone gaat, is niet getoetst.
 - **In een smal venster op een computer loopt de regel met toetsen onder de geluidsknop door.** Op een telefoon staat daar een andere, kortere regel.
+
+## 27 december 2026: vier kleine fouten in de kijker hersteld (#266, Claude Opus 5.6)
+
+De review-agent vroeg om de fouten die bij het nakijken van de openbare pagina bleken in één keer te herstellen. De balk "Meer" kwam daar bij het herstellen nog bij. De klank, het model en de beelden van de film zijn
+niet veranderd.
+
+| Wat er misging | Waar het door kwam | Voor | Na |
+|---|---|---|---|
+| "Overslaan" bij de film deed in Safari op een Mac soms niets zolang het model laadde | de tekst van de knop werd bij elke laadstap vervangen | 3 van de 12 klikken kwijt | 0 van de 16 |
+| De balk onderin met "Meer" ging daar soms niet open | de tekst in de balk werd twee keer per seconde vervangen | 12 van de 60 klikken kwijt | 0 van de 60 |
+| M als allereerste toets zette het geluid in Chrome uit in plaats van aan | elke toets maakt het geluid wakker, en M zette het daarna meteen weer uit | uit | aan |
+| In een smal venster liep de regel onder de knoppen onder de geluidsknop door | de regel mocht niet op twee regels staan | mis bij 480 beeldpunten en smaller, op een telefoon bij 320 | twee regels, vrij van de knop |
+
+De tekst wordt nu op zijn plaats gewijzigd (`schrijf()` in `film/speler.js`, `zet()` in `pagina.js`). Een kale proefpagina laat zien dat dat het verschil maakt: vervang je de tekst van een knop terwijl de muisknop
+ingedrukt is, dan komen in WebKit 0 van de 12 klikken aan, ook als er dezelfde tekst terugkomt. Wijzig je hem op zijn plaats, dan 12 van de 12. In Chrome maakt het niet uit. Bij de vijf gemiste
+klikken op "Meer" die ik nakeek, was de tekst inderdaad tussen het indrukken en het loslaten vervangen.
+
+`gereedschap/geluid/toets_knop.mjs` speelt nu ook M en W als allereerste toets na, in een browser die het geluid meteen begint en in een die er even over doet. Op de code die online staat, geeft hij voor M twee fouten; op
+de herstelde code geen.
