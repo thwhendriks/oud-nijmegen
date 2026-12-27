@@ -321,7 +321,7 @@ function zetLevend(aan) {
   return (levendBezig = (levendBezig || Promise.resolve()).then(async () => {
     $('levend').checked = aan;
     if (aan === !!weer) return;
-    if (!aan) { weer.weg(); weer = null; S.stil = 0; return; }
+    if (!aan) { weer.weg(); weer = null; S.stil = 0; geluid.regen(0, 0, 0); return; }
     $('levend').disabled = true;
     let w = null;
     try {
@@ -395,7 +395,7 @@ function lus(nu) {
   if (beweegt) { if (S.stil > 2) meet.t.length = meet.gpuRij.length = 0; S.stil = 0; S.gewicht = 0; S.rust = false; } else S.stil++;
   if (went || klok) onrustig(3);
   // Achter de film is het model niet te zien. Dan is een beeld per seconde genoeg: zo staat alles vast op de videokaart, en blijft de film vloeiend.
-  if (S.rust || (bedekt && nu - getekend < 1000)) {
+  if ((S.rust && !weer?.valt) || (bedekt && nu - getekend < 1000)) {
     meet.t.length = 0;
     if (nu - nodigLaatst > 160) { nodigLaatst = nu; stroom.vraag(stroom.drempel); texturenNodig(); }
     if (nu - meet.laatst > 500) { meet.laatst = nu; toonMeting(); }
@@ -407,7 +407,8 @@ function lus(nu) {
 
   const stil = S.stil > 2;
   if (!stil) regel(nu);
-  const zonlicht = weer ? weer.stap(dt, vloer.isBinnen(loper.pos)) : licht; if (weer?.meteen) S.direct = 6;        // na een sprong begint de belichting opnieuw, in plaats van te volgen
+  const zonlicht = weer ? weer.stap(dt, vloer.isBinnen(loper.pos), loper.oog) : licht; if (weer?.meteen) S.direct = 6;        // na een sprong begint de belichting opnieuw, in plaats van te volgen
+  if (weer) geluid.regen(weer.nu.regen, weer.nat.stenen, weer.nat.plassen);
   const kaart = zonlicht.zonDeel > 0 ? kiesSchaduw(nu, zonlicht.zon) : -1;
   if (kaart >= 0) onrustig(6);
   const druk = S.onrust > 0;
@@ -417,8 +418,8 @@ function lus(nu) {
   const aan = S.stapelen;
   motor.teken({
     oog: loper.oog, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.zicht, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
-    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, loopt: weer?.loopt, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
-    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, scherpte: stil ? 0.25 : 0.45,
+    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, loopt: weer?.loopt, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
+    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: weer?.valt ? 9 : 0, scherpte: stil ? 0.25 : 0.45,
     sluiter: beweegt && !S.direct ? S.blur / 480 / Math.max(dt, 1 / 240) : 0,        // in beelden: zo waait het bij 30 beelden per seconde even ver uit als bij 120
   });
   S.gewicht++;

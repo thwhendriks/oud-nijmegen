@@ -2699,6 +2699,28 @@ Daarna op de openbare pagina nagekeken:
 
 **Niet nagekeken:** de motor van Safari, omdat de videokaart in gebruik was, en een echte telefoon.
 
+## Levend weer, ronde 3: regen (issue 264) — 2026-12-27, Claude Opus 5.6
+
+Het weer kan nu regenen, en de straat reageert daarop. Zes soorten weer werken: helder, licht bewolkt, zwaar bewolkt, mist, regen en opklaring.
+
+- **Water op straat** (`water` en `natheid` in `weer.js`): regen vult eerst een laagje op de stenen en dan de kuilen. Zon en wind drogen dat weer op, de stenen eerder dan de plassen. Een keuze op het oog (C).
+- **Natte stenen** (`vast` in `shaders.js`): donkerder en gladder, op alles wat naar boven ligt en genoeg open lucht ziet. Hoeveel lucht een plek ziet stond al in de lichtkaart: de straat ziet meer dan 0,7, onder de luifel de helft, onder de perronkap hoogstens een derde. Zo blijft het daar droog.
+- **Plassen**: de plekken uit het gebakken model. Ze groeien en drogen op, met kringen van druppels tot 14 m.
+- **Vallende regen** (`regen.js`): vier gordijnen op 1,8 tot 22 m, vast in de ruimte, achter wat er staat en niet onder een dak. Daarvoor is er een dakkaart uit het model: `weer_dak.bin`, 13 kB.
+- **Lantaarns in natte keien**: de acht dichtstbijzijnde van de twintig bollen, alleen in het donker. Er wordt niet gekeken of er een gebouw tussen staat.
+
+Onderweg gevonden en hersteld, alles in het levende weer dat nog niet online staat:
+
+| Fout | Oorzaak | Oplossing |
+|---|---|---|
+| Lamplicht was groen in een bewolkte nacht (zat al in PR 279; die nacht was alleen bij helder weer bekeken) | het reliëf komt uit de verhouding van twee waarden die dan zo klein zijn dat het afronden per kleur meetelt | een ondergrens van 3e-5 |
+| Dunne draden vielen bij regen in stukjes uiteen (gezien door de review-agent) | bij regen gold het hele beeld als veranderlijk, en telden er maar 9 beelden mee in plaats van 400 | alleen de straat binnen 14 m, waar kringen in de plassen lopen, telt kort mee; de rest stapelt door. In beeld gecontroleerd |
+| Stoepranden lichtten bij regen op als een witte lijn (gezien door de review-agent) | tegels en kasseien spiegelen het rondom-beeld van het plein, met het station erin; de stoeprand gebruikte het algemene buitenbeeld, met vooral lucht. Gemeten op dezelfde plek: 0,195 tegen 0,039. Een eerdere verklaring, een ontbrekend vlies water, bleek in beeld niet de oorzaak | `trottoirband` en `bandvoet` gebruiken nu ook het beeld van het plein (`motor.js`) |
+| Grijze waas onder de perronkap bij regen en mist | nevel kreeg ook onder een dak het volle daglicht | onder een dak nog 0,12 daarvan |
+| Oranje plassen onder een grijze lucht | muren in het spiegelbeeld hielden de avondzon van de bak | per richting het licht van nu tegen dat van toen |
+
+**Gemeten** op een Mac mini M1 in Chromium zonder scherm, 1280 x 720, met het model van 27 december (16.47 uur) en een vrije videokaart: vijf rondes om en om, mediaan per beeld. Zonder levend weer 7,8 ms; zwaar bewolkt overdag 7,1 en 's avonds 7,4; regen overdag 7,7 en 's avonds 7,6. Regen kost dus 0,3 tot 0,6 ms. Zwaar bewolkt is goedkoper dan het gewone beeld, vermoedelijk doordat er dan geen zonneschaduw is. Geheugen voor het weer: 24,3 MB. Op een telefoon is het nog niet gemeten. Zonder levend weer is het plein gelijk aan main: 0,12 tot 0,17 van 255 verschil, tegen 0,12 tussen twee opnames van main.
+
 ## 27 december 2026: het volume volgt de wind, en de bomen ruisen op de vlagen in beeld (#266, Claude Opus 5.6)
 
 De sessie van het levende weer (#264) vroeg of het windgeluid goed klinkt tot 8 m/s. Dat was niet zo. Online speelt het niet: daar waait het hoogstens 6 m/s.

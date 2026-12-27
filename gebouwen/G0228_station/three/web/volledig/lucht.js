@@ -277,7 +277,7 @@ const EEN = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 // Een plas en een ruit spiegelen de lucht. In het rondom-beeld uit Blender staat die van de bak: elk punt dat daar precies de kleur van die lucht heeft,
 // krijgt de lucht van nu. Gebouwen en grond worden als geheel lichter of donkerder.
 const LEVEND = KLEUR + VLAK + RONDOM_UV + /* wgsl */`
-struct Vlak { kant: u32, ruw: f32, maat: f32, plafond: f32, deel: vec4f };
+struct Vlak { kant: u32, ruw: f32, maat: f32, plafond: f32, deel: vec4f, hemel: vec4f, straal: vec4f, zon: vec4f, hemel0: vec4f, straal0: vec4f, zon0: vec4f };      // deel: grond; daarna het licht van nu en dat van de bak, voor muren
 @group(0) @binding(0) var<uniform> u: Vlak;
 @group(0) @binding(1) var bron: texture_2d<f32>;
 @group(0) @binding(2) var rondLin: sampler;
@@ -288,7 +288,12 @@ ${KANT}
   if (u.deel.w < 0.5) { return vec4f(min(k, vec3f(u.plafond)), 1.0); }
   let maat = vec2f(textureDimensions(toen)); let oud = textureSampleLevel(toen, rondLin, uv * vec2f(1.0, 0.5 * maat.x / maat.y), 0.0).rgb;
   let v = abs(log2((k + 1e-4) / (oud + 1e-4))); let vrij = (1.0 - smoothstep(0.12, 0.3, max(v.x, max(v.y, v.z)))) * step(0.0, d.y);
-  return vec4f(min(mix(k * u.deel.rgb, alles(d, 10.0, false), vrij), vec3f(u.plafond)), 1.0);
+  // Een muur die je in deze richting ziet, kijkt naar je toe. Zoveel licht vangt hij nu, tegen toen: zo verdwijnt de oranje avondzon van de bak onder een
+  // grijze lucht. De zon telt voor 0,6 mee, want een deel van de muren stond toen in de schaduw.
+  let muur = -normalize(vec3f(d.x, 0.0, d.z) + vec3f(1e-5, 0.0, 0.0));
+  let nu = u.hemel.rgb * 0.5 + u.straal.rgb * (0.6 * max(dot(muur, u.zon.xyz), 0.0)); let bak = u.hemel0.rgb * 0.5 + u.straal0.rgb * (0.6 * max(dot(muur, u.zon0.xyz), 0.0));
+  let deel = mix(u.deel.rgb, nu / max(bak, vec3f(1e-4)), smoothstep(-0.12, -0.02, d.y));
+  return vec4f(min(mix(k * deel, alles(d, 10.0, false), vrij), vec3f(u.plafond)), 1.0);
 }
 `;
 export class Spiegels {
@@ -308,7 +313,7 @@ export class Spiegels {
       device.queue.writeTexture({ texture: bron }, data, { bytesPerRow: breed * 4 }, [breed, hoog]);
       x.los.push(bron); x.bytes += breed * hoog * 4;
       const zes = [0, 1, 2, 3, 4, 5], taak = (p, doel, mip, k, bindt, wolken) => ({ p, doel: kant(doel, (doel === x.glad ? 0 : laag * 6) + k, mip), g: device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: bindt }), wolken });
-      const lucht6 = (doel) => zes.map((k) => taak(levend, doel, 0, k, [{ binding: 0, resource: { buffer: x.deel, offset: k * 256, size: 32 } }, { binding: 1, resource: bron.createView() }, { binding: 2, resource: motor.luchtKlem }, { binding: 3, resource: motor.luchtTex.createView() }], true));
+      const lucht6 = (doel) => zes.map((k) => taak(levend, doel, 0, k, [{ binding: 0, resource: { buffer: x.deel, offset: k * 256, size: 128 } }, { binding: 1, resource: bron.createView() }, { binding: 2, resource: motor.luchtKlem }, { binding: 3, resource: motor.luchtTex.createView() }], true));
       const uit = (mip, n) => ({ binding: 3, resource: x.glad.createView({ dimension: 'cube', ...(n ? { baseMipLevel: mip, mipLevelCount: n } : {}) }) });
       x.werk.push([...lucht6(x.glad), ...lucht6(motor.rondom)]);
       for (let mip = 1; mip < maten; mip++) x.werk.push(zes.map((k) => taak(halveer, x.glad, mip, k, [{ binding: 0, resource: klein(k, 0, N >> mip) }, { binding: 2, resource: motor.luchtKlem }, uit(mip - 1, 1)])));
@@ -316,10 +321,10 @@ export class Spiegels {
     }
     return x;
   }
-  /** Opnieuw beginnen: deel is hoeveel lichter gebouwen en grond nu zijn, of null voor het beeld van de bak. */
-  begin(deel) {
+  /** Opnieuw beginnen: deel is hoeveel lichter de grond nu is, of null voor het beeld van de bak; l: het licht op muren, nu en toen. */
+  begin(deel, l) {
     const d = new ArrayBuffer(256 * 6), f = new Float32Array(d), u = new Uint32Array(d);
-    for (let k = 0; k < 6; k++) { u[k * 64] = k; f.set([0, 256, 60000, ...(deel || [1, 1, 1]), deel ? 1 : 0], k * 64 + 1); }
+    for (let k = 0; k < 6; k++) { u[k * 64] = k; f.set([0, 256, 60000, ...(deel || [1, 1, 1]), deel ? 1 : 0, ...(l ? [l.hemel, l.straal, l.zon, l.hemel0, l.straal0, l.zon0].flatMap((v) => [...v, 0]) : [])], k * 64 + 1); }
     this.device.queue.writeBuffer(this.deel, 0, d); this.stap = 0; this.klaar = false;
   }
   /** Een paar stukken per beeld: alles in één keer kost een telefoon meerdere beelden tijd. */
