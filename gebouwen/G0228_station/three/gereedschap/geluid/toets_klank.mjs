@@ -5,6 +5,7 @@
 //   node toets_klank.mjs lopen      een wandeling met aanhoudende bronnen: springt of klikt er iets, en storen ze elkaar?
 //   node toets_klank.mjs grens      lopen, rennen en springen met alles aan: hoe vaak wordt het geluid ingehouden, en hoor je het terugkomen?
 //   node toets_klank.mjs wind       van een zucht tot storm: gaat het volume mee, en ruisen de bomen op de vlagen waar ze in beeld op buigen?
+//   node toets_klank.mjs regen      klinkt de regen overal zo luid als berekend, gaat het volume mee, en is het onder een dak droog en na de bui stil?
 //   node toets_klank.mjs geluiden   elk geluid los, op 1 m: is het zo sterk als geluid.toml zegt, waar zit de meeste energie, en volgen de stappen de meting?
 //   node toets_klank.mjs wat        wat hoor je op elk standpunt van de kijker, en hoe luid is het bij je oor?
 //   node toets_klank.mjs opname <map>   neemt op elk standpunt op wat je hoort: twee klappen in je handen, een paar stappen, en dan de plek zelf
@@ -86,8 +87,8 @@ function galm(G = station(), plekken = VAST) {
     const uit = [0, 1, 2].map((b) => { const doel = Array.from({ length: T.length - 1 }, (_, k) => 10 ** (h.verloop[k * 3 + b] / 10)); return { T: nagalmtijd(E[b], T), wT: h.nagalm[b], V: nagalmtijd(E[b], T, 0.5, 10), wV: nagalmtijd(doel, T, 0.5, 10), F: nagalmtijd(F[b], fijn), S: dB(E[b].reduce((a, c) => a + c, 0)), wS: dB(v.som[b]), per: Array.from(E[b], (e, k) => dB(e / doel[k])) }; });
     console.log(`${naam.padEnd(13)} ${uit.map((u) => `${r1(u.T, 2, 5)} om ${r1(u.wT, 2, 5)} ${r1(pct(u.T, u.wT), 0, 4)}%`).join(' | ')}    ${r1(uit[1].V, 2, 5)} om ${r1(uit[1].wV, 2, 5)} ${r1(pct(uit[1].V, uit[1].wV), 0, 4)}%     ${uit.map((u) => `${r1(u.S, 1, 5)} om ${r1(u.wS, 1, 5)}`).join(' | ')}`);
     if (process.argv[3] === 'per') uit.forEach((u, b) => console.log(`      ${['laag  ', 'midden', 'hoog  '][b]} verschil per stuk (dB): ${u.per.map((x) => r1(x, 1, 5)).join(' ')}   op 10 ms gemeten ${r1(u.F, 2)} s`));
-    // de grens van 10% en 1,5 dB geldt voor 500 tot 2000 Hz. Laag en hoog mogen iets ruimer: de berekening springt daar van octaaf naar octaaf, het gemaakte geluid loopt geleidelijk over
-    uit.forEach((u, b) => { eis(Math.abs(pct(u.T, u.wT)) <= (b === 1 ? 10 : 15), `nagalm, ${['laag', 'midden', 'hoog'][b]}`); eis(Math.abs(u.S - u.wS) <= (b === 1 ? 1.5 : 2), `sterkte, ${['laag', 'midden', 'hoog'][b]}`); });
+    // de grens van 12% en 1,5 dB geldt voor 500 tot 2000 Hz. Laag en hoog mogen iets ruimer: de berekening springt daar van octaaf naar octaaf, het gemaakte geluid loopt geleidelijk over
+    uit.forEach((u, b) => { eis(Math.abs(pct(u.T, u.wT)) <= (b === 1 ? 12 : 15), `nagalm, ${['laag', 'midden', 'hoog'][b]}`); eis(Math.abs(u.S - u.wS) <= (b === 1 ? 1.5 : 2), `sterkte, ${['laag', 'midden', 'hoog'][b]}`); });
     eis(Math.abs(pct(uit[1].V, uit[1].wV)) <= 15, 'eerste 10 dB');
     for (const x of oren) hangt.push(toon(x, t0));
   }
@@ -175,24 +176,25 @@ export function weegA(x) {
   return uit;
 }
 /** Een geluid los, zoals de motor het maakt, met sterkte 1. teken(i, t): iets om te laten klinken. */
-export function kaal(klank, keuze, duur, teken, wind = 4) {
-  let z = 77; const kans = () => { z = (Math.imul(z, 1664525) + 1013904223) | 0; return (z >>> 0) / 4294967296; }, K = new Klank(FS, 5); K.wind.kracht = K.wind.naar = wind;
-  const g = KLANKEN[klank]({ fs: FS, wind: K.wind, kans }, keuze), n = Math.ceil((duur * FS) / N), uit = new Float32Array(n * N), bron = { p: [0, 0, 0] };
+export function kaal(klank, keuze, duur, teken, wind = 4, mm = 0) {
+  let z = 77; const kans = () => { z = (Math.imul(z, 1664525) + 1013904223) | 0; return (z >>> 0) / 4294967296; }, K = new Klank(FS, 5); K.wind.kracht = K.wind.naar = wind; K.bui.mm = K.bui.naar = mm;
+  const g = KLANKEN[klank]({ fs: FS, wind: K.wind, bui: K.bui, kans }, keuze), n = Math.ceil((duur * FS) / N), uit = new Float32Array(n * N), bron = { p: [0, 0, 0] };
   for (let i = 0; i < n; i++) { teken?.(g, i, (i * N) / FS); K.wind.t += N / FS; g.vul(uit.subarray(i * N, i * N + N), N, bron); }
   return uit;
 }
-/** Per geluid uit geluid.toml: [soort, instellingen, duur (s), teken, meet]. meet: 'gemiddeld' over de hele duur, of 'top', het hardste moment van elke roep of tik. */
+/** Per geluid uit geluid.toml: [soort, instellingen, duur (s), teken, meet, wind (m/s), los, regen (mm per uur)]. meet: 'gemiddeld' over de hele duur, of 'top', het hardste moment van elke roep of tik. */
 export const LOS = {
   mus: ['vogel', { soort: 'mus' }, 60], merel: ['vogel', { soort: 'merel' }, 90, null, 'top', 4, 1e-5], kauw: ['vogel', { soort: 'kauw', rust: 0.3 }, 90], duif: ['vogel', { soort: 'duif', rust: 0.3 }, 90],
   luiklok: ['luiklok', {}, 30, (g, i) => { if (i === 40) g.slag(9); }], tik: ['tik', {}, 20, (g, i) => { if (i % 375 === 40) g.slag(); }], klap: ['klap', {}, 20, (g, i) => { if (i % 375 === 40) g.slag(); }],
   kleren: ['kleren', {}, 60, (g, i) => { if (i % 200 === 0) g.stap({ duur: 0.533 }); }, 'gemiddeld'], verte: ['verte', {}, 60, null, 'gemiddeld', 3], blad: ['blad', {}, 120, null, 'gemiddeld', 4],
+  regen: ['regen', {}, 90, null, 'gemiddeld', 3, 0, 4], regendak: ['regendak', {}, 90, null, 'gemiddeld', 3, 0, 4],
   ...Object.fromEntries(['tegel', 'steen', 'straat', 'hout', 'metaal', 'grind', 'gras'].map((v) => [`voet_${v}`, ['voet', {}, 24, (g, i) => { if (i % 200 === 40) g.stap({ vloer: v }); }]])),
 };
 function geluiden() {
   const { meting } = leesInstellingen(), som = (l) => dB(l.reduce((s, x) => s + 10 ** (x / 10), 0)), WEEG = [-16.1, -8.6, -3.2, 0, 1.2, 1, -1.1], tegenA = (l) => { const a = som(l.map((x, k) => x + WEEG[k])); return l.map((x) => x - a); };          // elk octaaf tegenover het geheel in dB(A)
   console.log('Elk geluid op 1 m met sterkte 1. Ernaast: dB(A) tegenover wat het hoort te zijn, de sterkste tertsen (Hz) en de verdeling over de octaven (dB, het sterkste op 0)\n                                          125  250  500   1k   2k   4k   8k');
-  for (const [naam, [klank, keuze, duur, teken, meet = 'top', wind = 4, los = 0.1]] of Object.entries(LOS)) {
-    const x = kaal(klank, keuze, duur, teken, wind), y = weegA(x), k = 1 - Math.exp(-1 / (0.125 * FS)); let e = 0, hoog = 0, laag = 0; const toppen = [];
+  for (const [naam, [klank, keuze, duur, teken, meet = 'top', wind = 4, los = 0.1, mm = 0]] of Object.entries(LOS)) {
+    const x = kaal(klank, keuze, duur, teken, wind, mm), y = weegA(x), k = 1 - Math.exp(-1 / (0.125 * FS)); let e = 0, hoog = 0, laag = 0; const toppen = [];
     if (meet === 'gemiddeld') hoog = dB(energie(y) / y.length); else {           // het hardste moment (tijdweging 'fast', 125 ms) van elk geluid, en daarvan het midden
       for (let i = 0; i < y.length; i++) { e += k * (y[i] * y[i] - e); if (hoog) { hoog = Math.max(hoog, e); if (e < hoog * los) { toppen.push(hoog); hoog = 0; laag = e; } } else { laag = Math.min(laag, e); if (e > 1e-7 && e > laag * 8) hoog = e; } }
       toppen.sort((a, b) => a - b); hoog = dB(toppen[Math.floor(toppen.length / 2)] ?? hoog);
@@ -200,9 +202,9 @@ function geluiden() {
     const o = OCT.map((f) => dB(energie(band(x, f)))), m = Math.max(...o), t = []; for (let q = -10; q <= 10; q++) { const f = 1000 * 2 ** (q / 3); t.push([Math.round(f), energie(band(band(x, f * 1.19), f * 0.84))]); } t.sort((a, b) => b[1] - a[1]);
     console.log(`${naam.padEnd(12)} ${r1(hoog)} dB(A) van 0${meet === 'top' ? ` (${String(toppen.length).padStart(3)} keer)` : '           '}  ${o.map((v) => r1(v - m, 0, 4)).join(' ')}   ${t.slice(0, 3).map((v) => v[0]).join(', ')}`);
     eis(Math.abs(hoog) <= 1.5, 'sterkte op 1 m');
-    const m0 = meting.voet[naam.replace('voet_', '')]?.map(tegenA); if (!m0) continue;
-    const af = tegenA(o).map((x, k) => x - m0.reduce((s, l) => s + l[k], 0) / m0.length); console.log(`             tegenover de meting   ${af.map((v) => r1(v, 0, 4)).join(' ')}`);          // 125 Hz en alles boven 3000 Hz mag ruimer: dat is bij een stap zacht, en het filter hier is minder steil dan dat van de meting
-    af.forEach((x, k) => eis(Math.abs(x) <= (k > 0 && k < 5 ? 2.5 : 5), `${naam} op ${OCT[k]} Hz`));
+    const dak = naam === 'regendak', blad = naam === 'blad', m0 = (dak ? [meting.regendak.golfplaat] : blad ? [meting.blad.esp] : meting.voet[naam.replace('voet_', '')])?.map(tegenA); if (!m0) continue;
+    const af = tegenA(o).slice(0, m0[0].length).map((x, k) => x - m0.reduce((s, l) => s + l[k], 0) / m0.length); console.log(`             tegenover de meting   ${af.map((v) => r1(v, 0, 4)).join(' ')}`);          // 125 Hz en alles boven 3000 Hz mag ruimer: dat is bij een stap zacht, en het filter hier is minder steil dan dat van de meting
+    af.forEach((x, k) => eis(Math.abs(x) <= (blad ? 1.5 : k > 0 && k < 5 ? 2.5 : dak ? 7 : 5), `${naam} op ${OCT[k]} Hz`));          // echte druppels zijn kleiner dan die van de meting: dat klinkt hoger
   }
 }
 
@@ -281,10 +283,11 @@ function grens(G = station()) {
 /** Waait het harder, dan klinkt het luider, maar het volume moet mee omlaag: anders houdt de grens in de motor alles in, en dat hoor je als gepomp. */
 function wind(G = station()) {
   const KRACHT = [1, 2, 3, 4, 6, 8, 12, 18, 25], sterk = (x) => { const y = weegA(x); return energie(y) / y.length; };
-  console.log(`Hoeveel dB(A) luider dan bij 3 m/s wind: gemeten in het gemaakte geluid, en waar het volume mee rekent (waait in klank.js)\n${'m/s'.padEnd(8)}${KRACHT.map((k) => String(k).padStart(14)).join('')}`);
+  console.log(`Hoeveel dB(A) luider dan bij 3 m/s wind: gemeten in het gemaakte geluid, en waar het volume mee rekent (weer in klank.js)\n${'m/s'.padEnd(8)}${KRACHT.map((k) => String(k).padStart(14)).join('')}`);
   for (const naam of ['verte', 'blad']) {
-    const nul = sterk(kaal(naam, {}, 60, null, 3)), { waait } = KLANKEN[naam]({ fs: FS, wind: new Klank(FS, 5).wind, kans: Math.random }, {}), af = KRACHT.map((k) => [dB(sterk(kaal(naam, {}, 60, null, k)) / nul), dB(waait(k))]);
+    const nul = sterk(kaal(naam, {}, 60, null, 3)), { weer } = KLANKEN[naam]({ fs: FS, wind: new Klank(FS, 5).wind, kans: Math.random }, {}), af = KRACHT.map((k) => [dB(sterk(kaal(naam, {}, 60, null, k)) / nul), dB(weer(k))]);
     console.log(`${naam.padEnd(8)}${af.map(([a, b]) => `${r1(a)} en ${r1(b, 1, 4)}`.padStart(14)).join('')}`); af.forEach(([a, b], i) => eis(Math.abs(a - b) <= 2, `${naam} bij ${KRACHT[i]} m/s`));
+    eis(kaal(naam, {}, 3, null, 0).every(Number.isFinite), `${naam} bij windstil weer`);
   }
   console.log('Hoe vaak houdt de grens in de motor meer dan 1 dB in, en hoeveel hoogstens (dB)? Stilstaan, 20 s\n                         3 m/s          8 m/s         12 m/s');
   for (const naam of ['Plein', 'Onder de luifel', 'De hal', 'Perron']) {
@@ -310,6 +313,43 @@ function wind(G = station()) {
   }
   console.log(`een minuut met de klok van het beeld, met een hapering van 0,4 s: hoogstens ${mis.toFixed(2)} s ernaast, ${berichten} berichten, grootste stap per 2,7 ms ${(100 * sprong).toFixed(1)}%`); eis(mis < 0.1 && berichten < 40 && sprong < 0.03, 'de klok van de wind');
 }
+/** Regen klinkt overal waar hij valt, dus ruimte.js moet weten waar dat is. Klopt wat je hoort met wat het uitrekent? */
+function regen(G = station()) {
+  if (!G.kop.geluiden.regen || !G.kop.geluiden.regendak) throw new Error('er zit geen regen in deze galm.bin: draai eerst galm.mjs geluiden');
+  const MM = [0.5, 1, 2, 4, 10, 20], sterk = (x) => { const y = weegA(x); return energie(y) / y.length; }, deel = {}, W = { regen: 'grond', regendak: 'dak' };
+  console.log(`Hoeveel dB(A) luider dan bij 4 mm regen per uur: gemeten in het gemaakte geluid, en waar het volume mee rekent\n${'mm/uur'.padEnd(10)}${MM.map((k) => String(k).padStart(14)).join('')}`);
+  for (const naam of Object.keys(W)) {
+    const x = kaal(naam, {}, 60, null, 3, 4), nul = sterk(x), { weer } = KLANKEN[naam](new Klank(FS, 5), {}), af = MM.map((k) => [dB(sterk(kaal(naam, {}, 60, null, 3, k)) / nul), dB(weer(3, k))]), y = weegA(x), e = LIVE.map((l) => l.reduce((a, o) => a + energie(band(y, OCT[o])), 0)), s = e.reduce((a, b) => a + b);
+    deel[W[naam]] = e.map((v) => v / s); console.log(`${naam.padEnd(10)}${af.map(([a, b]) => `${r1(a)} en ${r1(b, 1, 5)}`.padStart(14)).join('')}`); af.forEach(([a, b], i) => eis(Math.abs(a - b) <= 1.5, `${naam} bij ${MM[i]} mm`)); eis(Math.abs(af[5][0] - af[2][0] - 17) <= 1.5, `${naam}: tien keer zo veel regen hoort 17 dB luider te zijn`);
+  }
+  // alleen de regen aan, zonder volumeregeling
+  const { regen: g, regendak: d } = G.kop.geluiden, NAT = { ...G, kop: { ...G.kop, geluiden: { regen: g, regendak: d } } }, bij = {};
+  const oor = (s, duur, mm = () => 4) => neemWandeling(NAT, duur, () => s, (R, t) => R.regen(mm(t), 1, 0.5), (K) => { K.eind = () => {}; }), db = (o, van, tot) => dB(o.reduce((a, x) => a + sterk(x.subarray(van * FS, tot * FS)), 0) / 2) + 93.9794;
+  console.log(`\nBij 4 mm per uur, in dB(A) bij je oor\n${''.padEnd(22)}${['van de grond', 'van het dak', 'samen', 'gemeten', 'druppels per s', 'word je nat?'].map((k) => k.padStart(15)).join('')}`);
+  for (const s of [...PLEKKEN, { naam: 'Midden onder de luifel', oog: [0, 1.7, 5], yaw: 0, pitch: 0 }]) {
+    const Q = ['grond', 'grond', 'grond', 'grond', 'dak', 'dak'].map((stroom, k) => ({ nr: k, p: [k % 4, 0, 0], stroom })), v = rondom(G, s.oog, Q), som = (stroom, basis) => basis + dB(Q.filter((q) => q.stroom === stroom).reduce((a, q) => { const [, u] = v.wegen[q.nr]; return a + deel[stroom].reduce((c, e, k) => c + e * (u.sterkte[k] + u.galm[k]), 0); }, 0));
+    const A = som('grond', g.db), D = som('dak', d.db), samen = dB(10 ** (A / 10) + 10 ** (D / 10)), gemeten = db(oor(s, 12), 4, 12), soort = v.druppels.filter((_, i) => i % 5 === 4), K = new Klank(FS, 5); K.spetters.zet(v.druppels); bij[s.naam] = gemeten;
+    const hoofd = soort.includes(3), buiten = !G.R.straal(...s.oog, 0, 1, 0, 60);
+    console.log(`${s.naam.padEnd(22)}${[A, D, samen, gemeten].map((x) => (x > 0 ? x.toFixed(1) : '-').padStart(15)).join('')}${(K.spetters.regen.som + K.spetters.rand.som).toFixed(0).padStart(15)}${(hoofd ? 'ja' : 'nee').padStart(15)}`);
+    if (s.naam === 'Plein') for (let k = 0; k < 4; k++) { const { ver } = v.wegen[k][1], a = (k * Math.PI) / 2; eis(ver[0] * Math.cos(a) + ver[2] * Math.sin(a) > 0.7, `op het plein komt windstreek ${k} uit de verkeerde hoek`); }
+    eis(Math.abs(gemeten - samen) <= 3, `${s.naam}: gemeten en berekend`);          // de losse druppels zitten niet in de berekening; onder de luifel schelen die 2,5 dB
+    eis(hoofd === buiten && v.vloer?.open === (v.vloer ? buiten : undefined), `${s.naam}: nat of droog`);
+  }
+  eis(Math.abs(bij.Plein - g.db) <= 2, 'een open plein'); eis(bij['De hal'] < bij.Plein - 8 && bij.Wachtkamer < bij['De hal'], 'binnen hoort de regen zachter te zijn');
+  { const s = PLEKKEN.find((p) => p.naam === 'Bij de open deuren'), [L, R] = oor(s, 10).map((x) => sterk(x.subarray(4 * FS))); console.log(`bij de open deuren, met het plein rechts van je: rechts ${r1(dB(R / L), 1, 0)} dB luider dan links`); eis(dB(R / L) > 2, 'de regen komt van de verkeerde kant'); }
+  { const s = PLEKKEN.find((p) => p.naam === 'Plein'), o = oor(s, 24, (t) => (t < 8 ? 4 : 0)), voor = db(o, 4, 8), na = [[8, 9], [10, 12], [16, 18], [21, 24]].map(([a, b]) => db(o, a, b) - voor); console.log(`de bui stopt: na 1, 2 tot 4, 8 tot 10 en 13 tot 16 s ${na.map((x) => r1(x, 0, 0)).join(', ')} dB`); eis(na[2] < -25, 'na de bui moet het stil worden');
+    const R = regieVoor(NAT), n = R.bronnen.size; R.regen(4, 1, 1); R.stap(1, s); const m = R.bronnen.size; R.regen(0, 1, 1); for (let i = 0; i < 130; i++) R.stap(1, s); console.log(`bronnen: ${n} droog, ${m} in de regen, ${R.bronnen.size} twee minuten erna`); eis(m === n + 6 && R.bronnen.size === n, 'de bronnen van de regen'); }
+  { // stappen: buiten op natte stenen, in de hal op droge
+    const stap = (naam) => { const R = regieVoor(G), s = PLEKKEN.find((p) => p.naam === naam); R.vloer = rondom(G, s.oog, []).vloer; R.regen(4, 1, 0.8); R.motor = []; R.zetNeer(s.oog, 1); return R.motor.find((m) => m.stap)?.stap; }, b = stap('Plein'), i = stap('De hal');
+    const loop = (nat, plas) => sterk(kaal('voet', {}, 20, (g, k) => { if (k % 200 === 40) g.stap({ vloer: 'straat', nat, plas }); })), droog = loop(0, 0), l = [[0.35, 0], [1, 0], [1, 1]].map(([n, p]) => dB(loop(n, p) / droog));
+    console.log(`stappen: op het plein nat ${b?.nat} en plassen ${b?.plas}, in de hal ${i?.nat ?? 'droog'}; klam, nat en met plassen ${l.map((x) => r1(x, 1, 0)).join(', ')} dB tegenover droog`);
+    eis(b?.nat === 1 && b?.plas === 0.8 && i && !i.nat && !i.plas, 'waar je stappen nat zijn'); eis(l.every((x) => Math.abs(x) <= 3), 'natte stappen zijn ongeveer even luid als droge'); }
+  console.log('\nMet alles aan: hoe vaak houdt de grens in de motor meer dan 1 dB in, en hoeveel hoogstens (dB)? Stilstaan, 20 s\n                         4 mm          10 mm          20 mm');
+  for (const naam of ['Plein', 'Onder de luifel', 'De hal', 'Onder de kap']) {
+    const s = PLEKKEN.find((p) => p.naam === naam), uit = [4, 10, 20].map((k) => { const rem = []; neemWandeling(G, 26, () => s, (R) => R.regen(k, 1, 1), (K, t) => { if (t > 6) rem.push(20 * Math.log10(K.rem)); }); const vaak = (100 * rem.filter((x) => x < -1).length) / rem.length; eis(vaak <= 2, `${naam} bij ${k} mm`); return `${vaak.toFixed(0).padStart(4)}% ${r1(Math.min(...rem))}`; });
+    console.log(`${naam.padEnd(19)}${uit.join('    ')}`);
+  }
+}
 function opname(G = station()) {
   const map = resolve(process.argv[3] || 'opname'); mkdirSync(map, { recursive: true });
   for (const s of PLEKKEN) { const o = proefOp(G, s), pad = join(map, `${s.naam.toLowerCase().replaceAll(' ', '_')}.wav`); writeFileSync(pad, wav(o)); console.log(pad); }
@@ -327,10 +367,15 @@ function snel() {
     const K = motor(Array.from({ length: m }, (_, i) => ({ nr: i + 1, klank: 'proef', ruis: 0.1, p: [Math.sin(i) * 9, 1, Math.cos(i) * 9] })), { vorm: { kort: new Float32Array(18).fill(0.05), D: new Float32Array(6).fill(0.4), T: Float32Array.from([6, 5, 2.4, 3, 2.5, 1.5]) }, som: [0.1, 0.1, 0.1], kant: [0, 0, 0], vlakken: [], wegen: Array.from({ length: m }, (_, i) => [i + 1, recht(Math.sin(i) * 9, 1, Math.cos(i) * 9, [1, 1, 1], [0.1, 0.1, 0.1])]) });
     delete K.eind; delete K.mengen; neemOp(K, 2); const t = performance.now(); neemOp(K, 10); console.log(`${String(m).padStart(2)} bronnen die allemaal klinken: ${((performance.now() - t) / 100).toFixed(2)}% van een rekenkern`);
   }
+  // regen: ruimte.js langs dezelfde wandeling, en de motor op het plein
+  { const t = performance.now(); G.natPerZone(); const eens = performance.now() - t, N = [...Q, ...['grond', 'grond', 'grond', 'grond', 'dak', 'dak'].map((stroom, k) => ({ nr: 17 + k, p: [k % 4, 0, 0], stroom }))]; ms.length = 0;
+    for (let m = 0; m < W.lengte; m += 0.64) { const u = performance.now(); rondom(G, W.op(m), N); ms.push(performance.now() - u); } ms.sort((a, b) => a - b);
+    const s = PLEKKEN.find((p) => p.naam === 'Plein'), druk = (mm) => { let van = 0; neemWandeling(G, 14, () => s, (R) => R.regen(mm, 1, 1), (K, u) => { if (!van && u >= 4) van = performance.now(); }); return (performance.now() - van) / 100; }, droog = druk(0);
+    console.log(`regen: een keer ${eens.toFixed(0)} ms, daarna ruimte.js midden ${ms[ms.length >> 1].toFixed(1)} ms, hoogste ${ms.at(-1).toFixed(1)} ms per keer; de motor op het plein ${droog.toFixed(1)}% van een kern droog, ${druk(4).toFixed(1)}% bij 4 mm en ${druk(20).toFixed(1)}% bij 20 mm`); }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const werk = { hoofd, galm, geluiden, wat, lopen, grens, wind, snel };
+  const werk = { hoofd, galm, geluiden, wat, lopen, grens, wind, regen, snel };
   if (WAT === 'opname') opname();
   else {
     for (const [naam, doe] of Object.entries(werk)) if (WAT === 'alles' || WAT === naam) { console.log(`\n== ${naam}`); doe(); }

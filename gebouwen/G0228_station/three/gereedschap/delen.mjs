@@ -8,7 +8,8 @@
 //   node delen.mjs keur              hoort het geluid (geluid/galm.mjs) bij dit model? Zo niet, dan stopt hij; "site" kijkt er ook naar
 //   node delen.mjs site              zet de pagina met die data in THREE_SITE/volledig, geknipt in kleine bestanden (delen_site.mjs)
 //
-// In:  THREE_UIT (de volledige bouw: scene.json, *.glb, tex/ en licht/ van licht_opslag.py) en THREE_SITE/data (planten.bin van pak.mjs)
+// In:  THREE_UIT (de volledige bouw: scene.json, *.glb, tex/ en licht/ van licht_opslag.py), THREE_LICHT (kanten.bin van het lichtprogramma) en
+//      THREE_SITE/data (planten.bin van pak.mjs)
 // Uit: THREE_DELEN (standaard three/delen) en THREE_SITE/volledig
 //
 // De gewone kijker laadt het model in één keer. Hier staat het in pagina's van 128 kB, met daarin blokjes van hoogstens 128
@@ -33,6 +34,7 @@ const THREE_MAP = join(HIER, '..');
 const UIT = resolve(process.env.THREE_UIT || join(THREE_MAP, 'uit'));
 const SITE = resolve(process.env.THREE_SITE || join(THREE_MAP, 'site'));
 const DELEN = resolve(process.env.THREE_DELEN || join(THREE_MAP, 'delen'));
+const LICHT = resolve(process.env.THREE_LICHT || join(THREE_MAP, 'licht'));      // van het lichtprogramma: kanten.bin, welke driehoeken een bezoeker ziet
 const TUSSEN = join(DELEN, 'tussen');           // per groep de blokjes, zodat het verdelen over pagina's los te herhalen is
 
 export const PAGINA = 128 * 1024;               // bytes op de videokaart
@@ -59,12 +61,62 @@ export function leesPlanten(pad) {
 const macht2 = (x) => 2 ** Math.ceil(Math.log2(x));
 
 // ---------------------------------------------------------------- vorm: blokjes en niveaus per groep
+/**
+ * Geeft hoekpunten die in ander steen verstopt zitten het licht van wat ernaast te zien is. Bij het bakken krijgt zo'n punt meestal "geen licht bekend",
+ * en dan vult licht_opslag.py het aan. Tussen de losse bladeren van een kapiteel lukt dat niet: daar telt het als een plek waar bijna geen licht is. Het
+ * punt zelf zie je niet, maar de lijst onder de gaanderij van de hal loopt door het kapiteel heen. Op elk grover niveau, met minder punten, werd die lijst
+ * daardoor over zijn hele lengte zwart (27-12-2026).
+ * Verstopt is een punt aan een driehoek die niemand ooit ziet (kanten.bin van achterkanten.mjs) en die minstens RAND lang is: een kleinere kan bij dat
+ * tellen gemist zijn. Van de driehoeken die wel te zien zijn gaat het licht stap voor stap naar binnen, alleen waar het lichter is dan wat er stond.
+ * gezien: per driehoek of iemand hem ziet.
+ */
+const RAND = 0.08;      // m
+function verstopt(naam, vc, idx, pos, gezien) {
+  const n = vc.length, uit = vc.slice(), dicht = new Uint8Array(n), bron = new Uint8Array(n);
+  const ver = (a, b) => Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]);
+  for (let t = 0; t < idx.length; t += 3) {
+    const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]];
+    if (gezien[t / 3]) bron[a] = bron[b] = bron[c] = 1;
+    else if (Math.max(ver(a, b), ver(b, c), ver(c, a)) >= RAND) dicht[a] = dicht[b] = dicht[c] = 1;
+  }
+  // de buren van elk verstopt punt, langs de randen van de driehoeken
+  const begin = new Uint32Array(n + 1);
+  for (const v of idx) if (dicht[v]) begin[v + 1] += 2;
+  for (let i = 0; i < n; i++) { begin[i + 1] += begin[i]; if (dicht[i]) bron[i] = 0; }
+  const vol = begin.slice(), lijst = new Uint32Array(begin[n]), buren = (a) => lijst.subarray(begin[a], begin[a + 1]);
+  for (let t = 0; t < idx.length; t += 3) for (let h = 0; h < 3; h++) {
+    const a = idx[t + h];
+    if (dicht[a]) { lijst[vol[a]++] = idx[t + ((h + 1) % 3)]; lijst[vol[a]++] = idx[t + ((h + 2) % 3)]; }
+  }
+  let punten = 0, rand = [];
+  for (let i = 0; i < n; i++) if (dicht[i] && buren(i).some((b) => bron[b])) rand.push(i);
+  while (rand.length) {
+    // het gemiddelde van de buren die al licht hebben. De helderheid is een logaritme, net als in de kijker
+    const nieuw = rand.map((a) => {
+      const l = [...buren(a)].filter((b) => bron[b]).map((b) => uit[b]), midden = (schuif, m) => Math.round(l.reduce((som, x) => som + ((x >>> schuif) & m), 0) / l.length) << schuif;
+      return midden(0, 511) > (uit[a] & 511) ? (midden(0, 511) | midden(9, 127) | midden(16, 127) | midden(23, 127)) >>> 0 : uit[a];
+    });
+    const verder = new Set();
+    rand.forEach((a, i) => { if (uit[a] !== nieuw[i]) punten++; uit[a] = nieuw[i]; bron[a] = 1; });
+    for (const a of rand) for (const b of buren(a)) if (dicht[b] && !bron[b]) verder.add(b);
+    rand = [...verder];
+  }
+  if (punten) console.log(`  ${naam}: ${punten} verstopte punten kregen het licht van wat ernaast te zien is`);
+  return uit;
+}
+
 async function vorm(zone) {
   const { MeshoptClusterizer } = await import('meshoptimizer');
   const { maakPerVak, metErbij, bijFout, klaar } = await import('./niveaus.mjs'), { leesZone } = await import('./vorm_lezen.mjs');
   await klaar;
   const manifest = manifestVan(), detail = manifest.detail || {}, licht = JSON.parse(readFileSync(join(UIT, 'licht', 'licht.json'), 'utf8'));
   mkdirSync(TUSSEN, { recursive: true });
+  const K = JSON.parse(readFileSync(join(LICHT, 'kanten.json'), 'utf8')).groepen, geteld = readFileSync(join(LICHT, 'kanten.bin'));
+  const kanten = (naam, aantal) => {      // per driehoek of een bezoeker hem ooit van voren ziet; de achterkanten erachter zijn er juist omdat je ze ziet
+    const k = K.findIndex((q) => q.naam === naam), van = K.slice(0, Math.max(k, 0)).reduce((s, q) => s + q.drie, 0), uit = new Uint8Array(aantal).fill(1);
+    if (k >= 0) for (let t = 0; t < K[k].drie; t++) uit[t] = geteld.readUInt32LE((van + t) * 8) ? 1 : 0;
+    return uit;
+  };
   const pl = leesPlanten(join(SITE, 'data', 'planten.bin'));      // de echte bomen en struiken; de lichte beplanting uit het model gaat eruit
   for (const g of await leesZone(UIT, zone, manifest)) {
     const { naam, info, pos, nor, uv1, betr } = g, n = pos.length / 3, doel = join(TUSSEN, `${naam}.json`);
@@ -78,6 +130,8 @@ async function vorm(zone) {
       const b = readFileSync(join(UIT, 'licht', `vc_${naam}.bin`));
       vc = new Uint32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length));
       if (vc.length !== n) throw new Error(`${naam}: het licht hoort bij een andere vorm`);
+      // alleen in de hal: buiten is deze fout niet te zien, en het donkere randje waar een dwarsligger in het grind ligt hoort daar juist
+      if (zone === 'binnen') vc = verstopt(naam, vc, g.idx, pos, kanten(naam, g.idx.length / 3));
     }
     // wat op zijn plek bovenop een ander vlak hoort (voorrang.py): in eigen blokjes, zonder niveaus
     const pad = join(UIT, 'licht', `voor_${naam}.bin`), voor = existsSync(pad) ? readFileSync(pad) : null, apart = new Map(), houd = voor && new Uint8Array(n);
