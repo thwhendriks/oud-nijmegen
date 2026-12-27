@@ -3,6 +3,8 @@
 import { PLEK, SOORTEN, hemellichamen, plaatselijk } from './weer.js';
 
 const klem = (x, a, b) => Math.min(b, Math.max(a, x)), MINUUT = 60000, DAG = 1440, STAP = 5;
+/** Op en onder: de bovenrand van de zon op de horizon. De breking van de lucht zit al in de hoogte van suncalc. */
+const RAND = -0.27;
 /** De zon van het gebakken model (zie tempo in weerlaag.js): hier begint de schuif. */
 export const BEGIN = new Date('1937-02-06T10:15Z');
 
@@ -34,8 +36,7 @@ function luchtKleur(h) {
 /** De dag van `tijd`: wanneer de zon op- en ondergaat (minuten), en de balk als CSS-verloop. */
 export function dagloop(tijd) {
   const hoog = Array.from({ length: DAG / 10 + 1 }, (_, i) => hemellichamen(opMinuut(tijd, i * 10)).zon.hoogte), stops = hoog.map((h, i) => (i % 3 ? '' : `rgb(${luchtKleur(h)}) ${((i / (hoog.length - 1)) * 100).toFixed(1)}%`)).filter(Boolean);
-  // 0,83 graden onder de horizon: de rand van de zon, met de breking van de lucht
-  const over = (op) => { const i = hoog.findIndex((h, k) => k && (op ? hoog[k - 1] < -0.83 && h >= -0.83 : hoog[k - 1] >= -0.83 && h < -0.83)); return i < 0 ? null : Math.round((i - 1 + (-0.83 - hoog[i - 1]) / (hoog[i] - hoog[i - 1])) * 10); };
+  const over = (op) => { const i = hoog.findIndex((h, k) => k && (op ? hoog[k - 1] < RAND && h >= RAND : hoog[k - 1] >= RAND && h < RAND)); return i < 0 ? null : Math.round((i - 1 + (RAND - hoog[i - 1]) / (hoog[i] - hoog[i - 1])) * 10); };
   return { op: over(true), onder: over(false), balk: `linear-gradient(90deg, ${stops.join(', ')})` };
 }
 /** Welke soort het meest op dit weer lijkt. */
@@ -82,7 +83,7 @@ export function maakPaneel({ knop, paneel, onder, weer, zetAan }) {
     }
     uur.textContent = klok(m); regel.textContent = bericht || `${wat} · ${dag}`;
     schuif.firstElementChild.style.transform = `translateX(${(m / (DAG - 1)) * 100}%)`;
-    schuif.toggleAttribute('data-nacht', hemellichamen(tijd).zon.hoogte < -0.83);
+    schuif.toggleAttribute('data-nacht', hemellichamen(tijd).zon.hoogte < RAND);
     invoer.value = Math.round(m); invoer.setAttribute('aria-valuetext', `${klok(m)} uur`);
     for (const b of soorten.children) b.setAttribute('aria-pressed', String(b.dataset.soort === soort));
     licht.toggleAttribute('data-geen', i < 0);
