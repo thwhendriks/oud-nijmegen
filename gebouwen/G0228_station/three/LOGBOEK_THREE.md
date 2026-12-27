@@ -2438,6 +2438,8 @@ Daarna op de echte pagina nagekeken:
 
 ### Nog open
 
+Beide punten zijn later op de dag hersteld, zie "vier kleine fouten in de kijker hersteld". Online staan ze daarmee nog niet.
+
 - **"Overslaan" doet in Safari op een Mac soms niets zolang het model nog laadt.** Dit zat al in de film. `toonStand()` in `film/speler.js` schrijft de tekst van de knop bij elke laadstap opnieuw, ook als die gelijk
   blijft. Gebeurt dat tussen het indrukken en het loslaten, dan geeft WebKit geen klik. Bij een verbinding van 100 Mbit/s gingen zo 3 van de 12 klikken verloren; nog een keer klikken helpt. In Chrome gebeurt het niet.
   Schrijf je de tekst alleen als hij verandert, en dan in het tekstdeel dat er al staat, dan komen ze alle 12 aan. Hoe het op een iPhone gaat, is niet getoetst.
@@ -2473,3 +2475,36 @@ Daarom is "Rondje meten" uitgebreid tot "Toestel meten". Met `#meten` achter het
 ### Nog open
 
 - Niet geprobeerd in Safari, niet op een echte telefoon, en niet met de volle tien minuten.
+
+## 27 december 2026: vier kleine fouten in de kijker hersteld (#266, Claude Opus 5.6)
+
+De review-agent vroeg om de fouten die bij het nakijken van de openbare pagina bleken in één keer te herstellen. De balk "Meer" kwam daar bij het herstellen nog bij. De klank, het model en de beelden van de film zijn
+niet veranderd.
+
+| Wat er misging | Waar het door kwam | Voor | Na |
+|---|---|---|---|
+| "Overslaan" bij de film deed in Safari op een Mac soms niets zolang het model laadde | de tekst van de knop werd bij elke laadstap vervangen | 3 van de 12 klikken kwijt | 0 van de 16 |
+| De balk onderin met "Meer" ging daar soms niet open | de tekst in de balk werd twee keer per seconde vervangen | 12 van de 60 klikken kwijt | 0 van de 60 |
+| M als allereerste toets zette het geluid in Chrome uit in plaats van aan | elke toets maakt het geluid wakker, en M zette het daarna meteen weer uit | uit | aan |
+| In een smal venster liep de regel onder de knoppen onder de geluidsknop door | de regel mocht niet op twee regels staan | mis bij 480 beeldpunten en smaller, op een telefoon bij 320 | twee regels, vrij van de knop |
+
+De tekst wordt nu op zijn plaats gewijzigd, met `schrijf()` uit `film/speler.js`. Ook de knop "Stoppen" van het meetscherm gebruikt die. Een kale proefpagina laat zien dat dat het verschil maakt: vervang je de tekst van een knop terwijl de muisknop
+ingedrukt is, dan komen in WebKit 0 van de 12 klikken aan, ook als er dezelfde tekst terugkomt. Wijzig je hem op zijn plaats, dan 12 van de 12. In Chrome maakt het niet uit. Bij de vijf gemiste
+klikken op "Meer" die ik nakeek, was de tekst inderdaad tussen het indrukken en het loslaten vervangen.
+
+`gereedschap/geluid/toets_knop.mjs` speelt nu ook M en W als allereerste toets na, in een browser die het geluid meteen begint en in een die er even over doet. Op de code die online staat, geeft hij voor M twee fouten; op
+de herstelde code geen.
+
+### Getoetst, met het meetscherm van #264 erbij
+
+De site zoals hij online zou komen: `main` met deze herstellingen. Het model en de film zijn gelijk aan wat er nu online staat; alleen `index.html`, `pagina.js`, `geluid.js`, `film/speler.js` en het nieuwe `meten.js` verschillen.
+
+- **Een bezoeker nagespeeld**, net als vanochtend, in Chrome en in de motor van Safari, op 1280 x 800 en 390 x 760: 84 controles, geen fout. Nieuw erbij: M als eerste toets, en zestig keer klikken op "Meer".
+- **In de motor van Safari moesten vijf ritten over.** Andere programma's gebruikten de videokaart, en dan stopt WebKit het proces waar WebGPU in draait. Bij vier ligt een rapport van macOS met
+  `WebGPU::crashGPUProcess`; bij de vijfde meldde de pagina zelf dat hij de videokaart kwijt was. Vanochtend gebeurde dat ook met de versie die online staat. De kijker laadt zichzelf dan opnieuw; gebeurt het vlak achter elkaar, dan stapt hij over op de gewone kijker.
+- **Het meetscherm met echt geluid**, in Chrome en in de motor van Safari, in de telefoonstand: met `#meten` staat het open, na het eerste rondje is de uitslag er, en daarin staat juist of het geluid aan of uit
+  was. Kopiëren, stoppen (na 2 tot 3 seconden) en sluiten werken. Alleen het eerste deel is gedraaid, niet de hele meting van dertien minuten.
+- **Geluid kost geen beelden**, gemeten met dat meetscherm in de motor van Safari, in de telefoonstand, met een videokaart die niemand anders gebruikte: 60 beelden per seconde met geluid, en twee keer 60 zonder. De
+  traagste 5% was 49 met geluid, en 52 en 54 zonder. De vierde meting brak af: macOS sloot de pagina, omdat het geheugen van deze Mac op was (`JETSAM_REASON_MEMORY_IDLE_EXIT`).
+
+Niet getoetst: een echte telefoon. De getallen hierboven komen van een Mac mini en zeggen niets over een telefoon.
