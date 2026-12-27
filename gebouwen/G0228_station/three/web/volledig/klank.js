@@ -274,36 +274,36 @@ function neerslag(K, { knip, deel, na, vaak, korrel, dof }) {
  *  teken om te klinken. De sterkte is zo gekozen dat 1 hoort bij het niveau dat geluid.toml noemt, op 1 m. los: klinkt maar af en toe, en hoort dus niet bij het bed.
  *  weer(v, mm): zoveel keer meer energie geeft het bij v m/s wind en mm regen per uur dan bij 3 m/s en 4 mm. */
 export const KLANKEN = {
-  /** Alles ver weg bij elkaar: de stad, en de wind om de gebouwen. stad: hoe luid tegenover de wind bij 3 m/s. */
+  /** Alles ver weg bij elkaar: de stad, en de wind om de gebouwen. De wind rommelt laag en huilt: langs een draad of een dakrand klinkt hij hol, met een toon die in een vlaag
+   *  iets omhoog gaat. stad: hoe luid tegenover de wind bij 3 m/s. */
   verte(K, { stad = 1, wind = 0.5 }) {
-    const { fs, kans } = K, a = pool(140, fs), b = pool(800, fs), c = pool(60, fs), zacht = pool(0.5, fs / BLOK);
-    let l1 = 0, l2 = 0, l3 = 0, l4 = 0, l5 = 0, w1 = 0, w2 = 0, s1 = stad, h = 0, u = stad, t = kans() * 500;
-    const E = (v) => 1.38 * (wind * v * v * (9 + 13 * v) / 22) ** 2;                    // hoeveel de wind erbij geeft, in dB(A) gerekend: harder waaien klinkt ook hoger
+    const { fs, kans } = K, a = pool(140, fs), b = pool(800, fs), c = pool(60, fs), w = pool(90, fs), zacht = pool(0.5, fs / BLOK), hz = [540, 740].map((f) => f * (0.92 + 0.16 * kans()));
+    let l1 = 0, l2 = 0, l3 = 0, l4 = 0, l5 = 0, w1 = 0, w2 = 0, w3 = 0, p1 = 0, q1 = 0, p2 = 0, q2 = 0, s1 = stad, h = 0, u = stad, t = kans() * 500;
+    const hard = (v) => (wind * v * v * (9 + 13 * v)) / 22, E = (v) => 1.38 * hard(v) ** 2;                    // hoeveel de wind erbij geeft, in dB(A) gerekend
     return { weer: (v) => (stad ** 2 + E(v / 3)) / (stad ** 2 + E(1)), vul(x, n, bron) {
-      t += n / fs; const v = K.wind.op(bron.p[0] * 0.2, bron.p[2] * 0.2) / 3, g = wind * v * v, k = pool(180 + 260 * v, fs), zwel = 0.75 + 0.5 * K.wind.ruis(t / 6 + 90);
-      s1 += (stad * zwel - s1) * zacht; const dh = (g - h) / n, du = (s1 - u) / n;
+      t += n / fs; const v = (K.wind.op(bron.p[0] * 0.2, bron.p[2] * 0.2) / 3) * 2 ** (K.wind.ruis(t * 2.3) - 0.5), zwel = 0.75 + 0.5 * K.wind.ruis(t / 6 + 90), hoog = (Math.max(v, 0.1) / 2.7) ** 0.2, [f1, f2] = hz.map((f) => 2 * Math.sin((Math.PI * f * hoog) / fs));
+      s1 += (stad * zwel - s1) * zacht; const dh = (hard(v) / Math.sqrt(hoog) - h) / n, du = (s1 - u) / n;
       for (let i = 0; i < n; i++) {
         const q = kans() * 2 - 1, r = kans() * 2 - 1; h += dh; u += du;
         l1 += a * (q - l1); l5 += b * (q - l5); l2 += b * (l5 - l2); l3 += c * (l1 - l3); l4 += c * (l2 - l4);          // de stad: laag gerommel met wat helderder ruis erbij, zonder het allerlaagste
-        w1 += k * (r - w1); w2 += k * (w1 - w2);
-        x[i] = u * ((l1 - l3) * 20.5 + (l2 - l4) * 6.6) + h * w2 * 19.7;
+        w1 += w * (r - w1); w2 += w * (w1 - w2); w3 += c * (w2 - w3); p1 += f1 * q1; q1 += f1 * (r - p1 - 0.3 * q1); p2 += f2 * q2; q2 += f2 * (r - p2 - 0.4 * q2);          // gerommel, en twee holle tonen
+        x[i] = u * ((l1 - l3) * 20.5 + (l2 - l4) * 6.6) + h * ((w2 - w3) * 14 + q1 * 2.7 + q2 * 1.35);
       }
       return true;
     } };
   },
-  /** Bladeren in de wind. Een boom ruist niet als een kraan: elke tak heeft zijn eigen toonhoogte en zijn eigen ritme. Bij twee keer zo veel wind 10 dB luider. fijn: hoe hoog
-   *  ze ruisen (een populier hoger dan een linde). */
-  blad(K, { fijn = 1 }) {
-    const { fs, kans } = K, F = [700, 1500, 3000, 5600, 9500].map((f) => pool(f * fijn, fs)), DEEL = [0, 3.75, 3.2, 2.25, 1.5], G = new Float32Array(5).fill(0.6), naar = new Float32Array(5).fill(0.6), traag = pool(12, fs / BLOK), l = new Float64Array(5), g = new Float32Array(5), dg = new Float32Array(5);
-    let h = 0;
+  /** Bladeren in de wind. De klank volgt een meting aan een esp ([meting.blad] in geluid.toml): het sterkst rond 4 kHz, met het zachte ruisen van de takken eronder. Hoe ze fladderen is
+   *  gekozen: zeventien keer per seconde, en laag, midden en hoog bijna helemaal elk op hun eigen manier, zodat je losse takken hoort. Bij twee keer zo veel wind 10 dB luider. */
+  blad(K) {
+    const { fs, kans } = K, top = 2 * Math.sin((Math.PI * 4430) / fs), [f0, f1, f2, f3] = [90, 623, 1700, 3800].map((f) => pool(f, fs)), DEEL = [2.2, 1.92, 1.14, 0.91], g = new Float64Array(4), dg = new Float64Array(4);
+    let t = kans() * 1000, y = 0, s = 0, l0 = 0, l1 = 0, l2 = 0, l3 = 0;
     return { weer: (v) => (v / 3) ** 3.4, vul(x, n, bron) {
-      const v = K.wind.op(bron.p[0], bron.p[2]) / 4, doel = v ** 1.5, tikt = 0.03 * v, dh = (doel - h) / n;
-      for (let k = 1; k < 5; k++) { if (kans() < 0.05) naar[k] = 0.05 + 4 * kans() ** 4; const was = G[k]; G[k] += (naar[k] - was) * traag; g[k] = was * DEEL[k]; dg[k] = ((G[k] - was) * DEEL[k]) / n; }
+      const v = K.wind.op(bron.p[0], bron.p[2]) / 4, doel = v ** 1.7, los = (q) => K.wind.ruis(q) - 0.5; t += (17 * n) / fs;
+      for (let k = 0; k < 4; k++) dg[k] = (doel * DEEL[k] * 10 ** (((k ? 24 : 5) * (0.1 * los(t) + 0.9 * los(t + 211 * (k + 1))) + 10 * los(t / 6)) / 20) - g[k]) / n;
       for (let i = 0; i < n; i++) {
-        let q = (kans() * 2 - 1) * 0.7, y = 0; h += dh;
-        if (kans() < tikt) q += (kans() < 0.5 ? -1 : 1) / Math.sqrt(0.1 + kans());                                                   // blad dat tegen blad tikt
-        for (let k = 4; k >= 0; k--) { l[k] += F[k] * (q - l[k]); const laag = l[k]; if (k < 4) { g[k + 1] += dg[k + 1]; y += g[k + 1] * (q - laag); } q = laag; }          // elke band is wat er tussen twee grenzen overblijft
-        x[i] = h * y;
+        y += top * s; s += top * (kans() * 2 - 1 - y - 0.617 * s); l1 += f1 * (y - l1); l0 += f0 * (l1 - l0); let r = y - l1; l2 += f2 * (r - l2); r -= l2; l3 += f3 * (r - l3);          // boven 6 kHz valt het snel weg
+        for (let k = 0; k < 4; k++) g[k] += dg[k];
+        x[i] = (l1 + 1.1 * l0) * g[0] + l2 * g[1] + l3 * g[2] + (r - l3) * g[3];
       }
       return doel > 1e-3;
     } };

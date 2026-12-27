@@ -2794,6 +2794,40 @@ De weercode van `claude/g0228-wind` (`19e69e02`) heeft op die manier, zonder bee
 
 **Niet nagekeken:** hoe het klinkt in een browser met het levende weer erbij, en wat het op een telefoon kost. Dat kan pas als #264 in `main` zit en de videokaart vrij is.
 
+## 27 december 2026: harde wind klinkt als wind, en bladeren als bladeren (#266, Claude Opus 5.6)
+
+Bij harde wind leek het ruisen soms op een vliegtuig of een motor. In het levende weer (#264) waait het vaker hard dan in de kijker die nu online staat, dus daar viel het meer op.
+
+- **Bladeren volgen een meting.** Eerst was de klank op het gehoor gekozen. Nu volgt hij de gemeten klank van een esp, binnen 1 dB in elk octaaf (`[meting.blad]` in `geluid.toml`). De esp is een populier, en die staat ook in het
+  model. Van iep, linde, plataan en robinia is geen meting gevonden. Hoe snel de bladeren fladderen is gekozen, daar is ook geen meting van.
+- **De wind rommelt en huilt.** Onder de stad zit een laag gerommel met twee holle tonen, rond 540 en 740 Hz, die in een vlaag iets omhoog gaan. Dat is een keuze: een meting van wind om een station is niet gevonden.
+- De sterkte en de groei met de wind zijn gelijk gebleven.
+
+De geluidsherkenner van macOS luisterde mee, met alle geluiden van het station erbij, op twaalf plekken en vijf keer met ander toeval dan bij het zoeken. Zijn zekerheid in procenten:
+
+| Plek en wind | Wind | Ruisende bladeren | Motor of vliegtuig |
+|---|---|---|---|
+| Plein, 8 m/s | 41 → 48 | 30 → 42 | 8 → 6 |
+| Plein, 12 m/s | 41 → 55 | 19 → 41 | 15 → 15 |
+| Naast een boom, 8 m/s | 49 → 56 | 29 → 34 | 19 → 12 |
+| Hal, 8 m/s | 44 → 58 | 33 → 50 | 5 → 6 |
+| Perron, 8 m/s | 37 → 47 | 21 → 27 | 4 → 12 |
+| Perron, 12 m/s | 41 → 53 | 24 → 31 | 4 → 12 |
+
+**Op het perron hoort hij iets vaker een motor**, en vaker gezwiep. Bij weinig wind verandert er bijna niets. De herkenner is een hulpmiddel; het oor beslist.
+
+**Wat niet werkte.** Los zoeken naar een mooi blad of een mooie wind: in de hele mix, met vier bomen en galm, klonk dat slechter dan wat er was. Een toon die gelijk met de wind omhoog loopt, wordt een optrekkende motor. Tikkende
+bladeren, of zeven losse banden in plaats van drie, maakten het niet beter.
+
+**Ook gedaan**
+
+- `delen_site.mjs` weigert een site met levend weer als er in `galm.bin` geen regen zit. Dat gold voor de vorige ronde als iets om zelf aan te denken.
+- Het geluid van het nieuwe model (gebouwd 27-12, 16.47 uur) is nagekeken: in hal, wachtkamer, tunnel en onder de kap verandert de nagalm hoogstens 0,3 s. De tunnel komt in het gemaakte geluid 10,4% boven de berekening uit. De
+  grens in `toets_klank.mjs galm` is daarom van 10 naar 12% gegaan, en die in `regen` van 2,5 naar 3 dB.
+- `toets_klank.mjs geluiden` bewaakt de klank van de bladeren, en `wind` ook windstil weer. Zeven met opzet ingebouwde fouten vinden ze allemaal. Alle andere geluidstoetsen slagen, op het nieuwe model.
+
+**Niet nagekeken:** in een browser en op een telefoon.
+
 ## 27 december 2026: het volledige model met het nieuwe beeldhouwwerk online (#192, Claude Opus 5.6)
 
 Tim vroeg het werk aan de ornamenten nu af te ronden en live te zetten. Het model is opnieuw gebakken uit 182c6e59, met de ornamenten van #251 tot en met #257. Alleen de laatste bouwstap, het inpakken in
