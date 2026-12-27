@@ -5,6 +5,7 @@
 //   node delen.mjs pagina            verdeelt ze over pagina's en schrijft vorm_*.bin en blokjes.bin
 //   node delen.mjs ktx               zet de beelden om naar KTX2, voor de videokaart; wat niet veranderd is komt uit three/cache/ktx2
 //   node delen.mjs texturen          bundelt die beelden, de planten en de rondom-beelden, en schrijft inhoud.json
+//   node delen.mjs keur              hoort het geluid (geluid/galm.mjs) bij dit model? Zo niet, dan stopt hij; "site" kijkt er ook naar
 //   node delen.mjs site              zet de pagina met die data in THREE_SITE/volledig, geknipt in kleine bestanden (delen_site.mjs)
 //
 // In:  THREE_UIT (de volledige bouw: scene.json, *.glb, tex/ en licht/ van licht_opslag.py) en THREE_SITE/data (planten.bin van pak.mjs)
@@ -394,6 +395,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   else if (taak === 'ktx') await (await import('./delen_ktx2.mjs')).default({ UIT, SITE, CACHE: join(THREE_MAP, 'cache', 'ktx2') });
   else if (taak === 'texturen') await (await import('./delen_beeld.mjs')).default({ UIT, SITE, DELEN, BESTAND, leesPlanten });
   else if (taak === 'site') (await import('./delen_site.mjs')).default({ DELEN, SITE, THREE_MAP, NM: join(HIER, 'node_modules') });
+  else if (taak === 'keur') { if (!(await import('./delen_site.mjs')).geluidBij(DELEN)) throw new Error(`er is geen geluid in ${DELEN}: draai geluid/galm.mjs`); }
   // elk in een eigen proces: het rekenen aan de buitenkant vraagt veel werkgeheugen
   else if (taak === 'alles') {
     for (const t of ['vorm binnen --opnieuw', 'vorm buiten --opnieuw', 'pagina', 'ktx', 'texturen']) execFileSync(process.execPath, ['--max-old-space-size=3000', fileURLToPath(import.meta.url), ...t.split(' ')], { stdio: 'inherit' });

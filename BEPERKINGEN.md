@@ -229,7 +229,8 @@ computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatti
 punt 37, voor de motion blur daarin ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)) en voor de
 camerabewegingen ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). Het volledige model
 vraagt op telefoonformaat 0,6 tot 0,95 GB geheugen. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en gaat
-het nog eens mis, dan komt de gewone kijker.
+het nog eens mis, dan komt de gewone kijker. Het volledige model heeft nu een meting met één knop ("Toestel meten",
+[issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)). Die is nog niet op een telefoon gedraaid.
 
 **40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
 rekentijd. Welke versie online staat, staat in `README.md`.
@@ -261,3 +262,42 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
   het station waren, is niet gevonden.
 - Foto en model vallen niet overal precies samen. De voorgevel wijkt gemiddeld 0,45 procent van de breedte van de foto af, het
   meest bij de achterste nok van het rechter hoekgebouw (2 procent).
+
+**45. Springen en rennen in het volledige model hebben grenzen** ([issue 263](https://github.com/thwhendriks/oud-nijmegen/issues/263)).
+
+- Plafonds zitten niet in de gegevens waar je tegenaan botst. Bij een sprong kan de camera dus door een laag plafond komen, vooral in de
+  tunnel. Hoe vaak is niet precies gemeten: op 46 van de 42.798 plekken ligt er een vloer of dak op minder dan 2,75 m boven je voeten.
+- Je klimt niet hoger dan 1,3 m, zodat je niet via een kozijn op een dak komt en daar doorheen valt.
+- Van 1.134 van de 1.165 lage plekken naast een rand kom je er met een sprong meteen weer op. Bij de andere 31 loop je eromheen. Die liggen
+  (x en z in de browser) rond -36, -57 en 41, -57 (helling, rand van 2,1 tot 2,2 m), -22, -25 en 6, -22 en -2, -20 (trappen van de tunnel),
+  -59, -13 en -59, -4 en -50, -1 (plein), 19, -53 en 19, -62, 113, -29 en -3, -9 (hal).
+- Bukken laat alleen de camera zakken. Je past er niet mee onder iets door.
+
+**46. Het geluid in het volledige model is berekend en gemaakt, niet gemeten of opgenomen** ([issue 266](https://github.com/thwhendriks/oud-nijmegen/issues/266)).
+
+- Er is geen opname of meting van het station bekend. Hoe lang het ergens nagalmt, volgt uit het model en uit wat elke bouwstof in een
+  laboratorium opneemt. Een gemeten hal die erop lijkt, om mee te vergelijken, is niet gevonden.
+- De kamers staan leeg, en een lege kamer galmt langer dan een ingerichte. Komt er een inrichting in het model, dan verandert de galm mee.
+- Drie bijgebouwen (douane, bestelgoederen en ketelhuis) zijn van binnen nog een lege schil. Daar rekent het geluid met een bedachte
+  hoeveelheid spullen. Zonder die spullen galmde het er tot acht seconden na, nu twee tot drie.
+- Je hoort geen mensen, treinen, trams of auto's. In het echt was het station dus veel luider.
+- Welke vogels er zaten en waar, hoe luid de stad was en welke toon de klok van de Stevenskerk had, is niet gevonden. Dat zijn aannames,
+  met de reden erbij in `three/geluid.toml` van het station.
+- Hoe je stappen klinken op tegel, steen en hout volgt een meting met leren zolen. Op metaal, grind en gras is het geschat, en ook
+  hoe hard je kleren ritselen.
+- Het verschil tussen zacht en hard is kleiner dan in het echt. Een telefoon kan die verschillen niet laten horen.
+- Klinkt een geluid ergens anders op het terrein, buiten je zicht, dan is de galm ervan gemiddeld 2,5 dB te zacht. Buiten, vlak bij een
+  muur, ontbreekt de tweede weerkaatsing.
+- De galm van een plek ligt vast. Komt er later een trein langs het perron te staan, dan houdt die wel geluid tegen, maar de galm
+  verandert niet.
+- Je kunt door dichte deuren en ruiten heen lopen. Vanaf een meter ervoor gaan ze voor je oren langzaam open.
+- Alleen de volledige kijker heeft geluid, de gewone kijker niet.
+- Het geluid is getest op een Mac, in Chrome en in de motor van Safari. Op een echte telefoon is het nog niet geprobeerd.
+
+**47. Het levende weer in het volledige model is een proef** ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)).
+
+- Het staat uit tot je het aanzet ("meer", Levend weer), en nog niet online.
+- Het weer is bedacht, niet het echte weer van een dag in 1937. Alleen de stand van de zon en de maan volgt uit datum en plaats.
+- In de hal klopt het weerkaatste licht bij een lage zon maar ongeveer: vlekken zonlicht verschuiven er niet precies mee. Buiten klopt het beter.
+- Bij regen vallen er nog geen druppels en wordt de straat niet nat. Voorbij de rand van het model ligt een kale vlakte.
+- De snelheid is alleen op een Mac gemeten, niet op een telefoon.

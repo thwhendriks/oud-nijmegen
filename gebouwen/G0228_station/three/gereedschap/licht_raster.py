@@ -1,0 +1,277 @@
+"""Weerkaatst zonlicht op andere zonnestanden, voor het weer in de kijker (#264).
+
+Het lichtprogramma (licht/) berekent een zonnestand op zeven grote onderdelen. Dit gereedschap neemt daar monsters van, en maakt van alle
+standen samen het grove raster dat de kijker mengt naar de zon van nu (web/volledig/weerlicht.js).
+
+  python licht_raster.py monster <map met vorm.json en licht_*.bin> <uit.npz>          een stand; de grote bestanden zijn daarna niet meer nodig
+  python licht_raster.py pak <map met *.npz> <map met vorm.json en vorm.bin> <uit>     alle standen samen naar <uit>/weerlicht.bin
+  python licht_raster.py lampen <map met vorm.json en licht_*.bin> <uit.npz>           hetzelfde model met een zwarte hemel: alleen lamplicht
+  python licht_raster.py toets <map met *.npz> <map met vorm.*> <naam> ...                             elke genoemde stand uit de andere standen, tegen de berekening
+"""
+import json, sys, zlib
+from pathlib import Path
+import numpy as np
+
+GROEPEN = ['buiten_baksteen_lm', 'buiten_kapdak_lm', 'buiten_perron_lm', 'buiten_perron_keper_lm', 'binnen_kalk_lm', 'binnen_kap_lm', 'buiten_perron_vc']
+TEL = 160_000
+LUM = np.array([0.2126, 0.7152, 0.0722])
+
+
+class Vorm:
+    def __init__(self, map_):
+        self.v = json.loads((map_ / 'vorm.json').read_text())
+        self.b = np.memmap(map_ / 'vorm.bin', dtype=np.uint8, mode='r')
+        self.groepen = {g['naam']: g for g in self.v['groepen']}
+
+    def tabel(self, van, vorm, soort):
+        return np.frombuffer(self.b[van:van + int(np.prod(vorm)) * 4].tobytes(), dtype=soort).reshape(vorm)
+
+    def hoeken(self, g):
+        return self.tabel(g['pos'], (g['nv'], 3), np.float32), self.tabel(g['nor'], (g['nv'], 3), np.float32), self.tabel(g['idx'], (g['ni'] // 3, 3), np.uint32)
+
+    def plekken(self, g, tel, rng):
+        """Willekeurige plekken op de driehoeken, gelijk verdeeld over het oppervlak."""
+        pos, nor, idx = self.hoeken(g)
+        a, b, c = (pos[idx[:, k]] for k in range(3))
+        opp = np.linalg.norm(np.cross(b - a, c - a), axis=1)
+        if tel is None:
+            tel = int(min(1e6, max(2e4, opp.sum() * 4)))
+        t = rng.choice(len(idx), tel, p=opp / opp.sum())
+        r1, r2 = np.sqrt(rng.random(tel)), rng.random(tel)
+        w = np.stack([1 - r1, r1 * (1 - r2), r1 * r2], 1)[:, :, None]
+        p, n = (pos[idx[t]] * w).sum(1), (nor[idx[t]] * w).sum(1)
+        return p, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6), idx[t], w
+
+
+def neem(map_):
+    vorm, rng = Vorm(map_), np.random.default_rng(7)                     # altijd dezelfde plekken, dan zijn de standen te vergelijken
+    P, N, G, zon, hemel, goed = [], [], [], [], [], []
+    for i, naam in enumerate(GROEPEN):
+        g = vorm.groepen[naam]
+        p, n, hoek, w = vorm.plekken(g, TEL, rng)
+        d = np.fromfile(map_ / f'licht_{naam}.bin', np.float16).reshape(-1, 8).astype(np.float32)
+        if g['soort'] == 'lm':
+            uv = (vorm.tabel(g['uv'], (g['nv'], 2), np.float32)[hoek] * w).sum(1)
+            q = np.clip((uv * g['px']).astype(int), 0, g['px'] - 1)
+            v = d[q[:, 1] * g['px'] + q[:, 0]]
+        else:
+            v = (d[hoek] * w).sum(1)
+        P.append(p); N.append(n); G.append(np.full(TEL, i, np.uint8)); goed.append(v[:, 3] > 0.99); zon.append(v[:, 4:7]); hemel.append(v[:, :3])
+    return vorm, *(np.concatenate(x) for x in (P, N, G, zon, hemel, goed))
+
+
+def monster(map_, uit):
+    vorm, P, N, G, zon, hemel, goed = neem(map_)
+    z = vorm.v['zon']
+    vast = Path(uit).with_name('plekken.npz')                            # wat voor elke stand gelijk is staat er één keer
+    if not vast.exists():
+        np.savez(vast, plek=P.astype(np.float32), normaal=N.astype(np.float16), groep=G, hemel=hemel.astype(np.float16))
+    np.savez(uit, goed=goed, zon=zon.astype(np.float16), richting=np.array(z['richting']) / np.linalg.norm(z['richting']))
+    print(uit, f"{goed.mean() * 100:.1f}% geldig")
+
+
+def lampen(map_, uit):
+    _, _, _, _, _, hemel, _ = neem(map_)
+    np.savez(uit, hemel=hemel.astype(np.float16))
+
+
+STOPS, ONDER = 14, -9                                                      # zoals RASTER in shaders.js: 2^-9 tot 2^5, in stappen van 0,055 stop
+BLOK = np.array([4, 2, 4])
+ZONES = {'buiten': 4.0, 'binnen': 2.0}                                     # maat van een vak (m); in de hal is alles kleiner
+
+
+def zone_van(naam):
+    return 'binnen' if naam.startswith('binnen_') else 'buiten'
+
+
+def inpak(v):
+    return np.clip(np.round((np.log2(np.maximum(v, 1e-9)) - ONDER) / STOPS * 255), 0, 255).astype(np.uint8)
+
+
+def uitpak(c):
+    return np.exp2(c / 255 * STOPS + ONDER)
+
+
+def acht(plek, z):
+    """De acht vakken om een plek, met hun gewicht."""
+    q = (plek - z['laag']) / z['cel'] - 0.5
+    i0 = np.floor(q).astype(int)
+    f = q - i0
+    for h in range(8):
+        o = np.array([h & 1, h >> 1 & 1, h >> 2])
+        yield np.ravel_multi_index(tuple((i0 + o).T), z['maat']) * 6, np.prod(np.where(o, f, 1 - f), 1)
+
+
+def zes(n):
+    return np.stack([np.maximum(n, 0), np.maximum(-n, 0)], 2).reshape(-1, 6) ** 2
+
+
+def maak_zones(vorm):
+    """Per zone: waar het raster ligt, welke vakken en richtingen het hele model raakt, en in welke blokken een plek kan liggen."""
+    rng, uit = np.random.default_rng(3), {}
+    for naam, cel in ZONES.items():
+        groepen = [g for g in vorm.v['groepen'] if g['ni'] and zone_van(g['naam']) == naam]
+        grens = [vorm.hoeken(g)[0] for g in groepen]
+        laag = np.min([p.min(0) for p in grens], 0) - cel
+        z = dict(cel=cel, laag=laag, maat=(np.ceil((np.max([p.max(0) for p in grens], 0) - laag) / cel).astype(int) + 2))
+        vol, begin = np.zeros(z['maat'].prod() * 6, bool), []
+        for g in groepen:
+            p, n, _, _ = vorm.plekken(g, None, rng)
+            begin.append(np.unique(np.floor((p - laag) / cel - 0.5).astype(int) // BLOK, axis=0))
+            for c, w in acht(p, z):
+                for r in range(6):
+                    vol[c[w * zes(n)[:, r] > 1e-2] + r] = True
+        z['waar'], z['blokken'] = np.flatnonzero(vol), np.unique(np.concatenate(begin), axis=0)
+        uit[naam] = z
+    return uit
+
+
+def raster(z, plek, normaal, e):
+    """Gemiddelde van de monsters per vak en richting. Wat geen monster heeft krijgt het gemiddelde van de buren."""
+    k, a = e.shape[1], zes(normaal)
+    som, gew = np.zeros((z['maat'].prod() * 6, k)), np.zeros(z['maat'].prod() * 6)
+    for c, w in acht(plek, z):
+        for r in range(6):
+            ww = w * a[:, r]
+            gew += np.bincount(c + r, ww, len(gew))
+            for i in range(k):
+                som[:, i] += np.bincount(c + r, ww * e[:, i], len(gew))
+    v, vol = (som / np.maximum(gew, 1e-9)[:, None]).reshape(*z['maat'], 6, k), (gew > 1e-3).reshape(*z['maat'], 6)
+    v[~vol] = 0
+    for _ in range(24):
+        s, n = np.zeros_like(v), np.zeros(vol.shape)
+        for as_ in range(3):
+            for d in (-1, 1):
+                s += np.roll(v * vol[..., None], d, as_); n += np.roll(vol, d, as_)
+        nieuw = ~vol & (n > 0)
+        v[nieuw] = s[nieuw] / n[nieuw][:, None]; vol |= nieuw
+    return v.reshape(-1, k)
+
+
+def lees_uit(code, z, plek, normaal):
+    """Zoals de videokaart het doet: per richting mengen op de logaritmische schaal, dan pas optellen."""
+    a, uit = zes(normaal), np.zeros((len(plek), code.shape[1]))
+    som = [np.zeros_like(uit) for _ in range(6)]
+    for c, w in acht(plek, z):
+        for r in range(6):
+            som[r] += code[c + r] * w[:, None]
+    for r in range(6):
+        uit += uitpak(som[r]) * a[:, r, None]
+    return uit
+
+
+class Monsters:
+    def __init__(self, map_):
+        v = np.load(map_ / 'plekken.npz')
+        self.plek, self.normaal, self.groep, self.hemel = v['plek'], v['normaal'].astype(np.float32), v['groep'], v['hemel'].astype(np.float32)
+        self.normaal /= np.maximum(np.linalg.norm(self.normaal, axis=1, keepdims=True), 1e-6)
+        self.standen = {f.stem: np.load(f) for f in sorted(map_.glob('*.npz')) if f.stem not in ('plekken', 'lampen')}
+        self.richting = {k: s['richting'] for k, s in self.standen.items()}
+        self.goed = np.all([s['goed'] for s in self.standen.values()], 0)
+        self.binnen = np.array([zone_van(g) == 'binnen' for g in GROEPEN])[self.groep]
+        self.lampen = map_ / 'lampen.npz'
+
+    def zon(self, naam):
+        return self.standen[naam]['zon'].astype(np.float32)
+
+    def zone(self, naam):
+        return self.goed & (self.binnen == (naam == 'binnen'))
+
+
+# ---------------------------------------------------------------- welke standen (hetzelfde als in weerlicht.js)
+def op_vlak(r):
+    x, y, z = r
+    l, h = np.hypot(x, z), np.arccos(np.clip(y, -1, 1))
+    return np.array([x / l * h, z / l * h]) if l > 1e-9 else np.zeros(2)
+
+
+def kruis(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def mengsel(q, P):
+    n, beste, ver = len(P), None, np.inf
+    for a in range(n):
+        for b in range(a + 1, n):
+            for c in range(b + 1, n):
+                o = kruis(P[a], P[b], P[c])
+                if abs(o) < 1e-6:
+                    continue
+                m = np.linalg.solve(2 * np.array([P[b] - P[a], P[c] - P[a]]), [P[b] @ P[b] - P[a] @ P[a], P[c] @ P[c] - P[a] @ P[a]])
+                r = np.linalg.norm(P[a] - m)
+                if any(np.linalg.norm(P[i] - m) < r - 1e-9 for i in range(n) if i not in (a, b, c)):
+                    continue
+                w = np.array([kruis(q, P[b], P[c]), kruis(P[a], q, P[c]), kruis(P[a], P[b], q)]) / o
+                if (w >= -1e-9).all():
+                    return [(i, x) for i, x in zip((a, b, c), w) if x > 1e-6]
+                for i, j in ((a, b), (b, c), (c, a)):
+                    d = P[j] - P[i]; t = np.clip((q - P[i]) @ d / (d @ d), 0, 1); v = np.linalg.norm(P[i] + d * t - q)
+                    if v < ver - 1e-12:
+                        ver, beste = v, [(k, x) for k, x in ((i, 1 - t), (j, t)) if x > 1e-6]
+    return beste
+
+
+def pak(map_, vorm_, uit):
+    M, vorm = Monsters(map_), Vorm(vorm_)
+    bak = np.array(vorm.v['zon']['richting']); bak /= np.linalg.norm(bak)
+    namen = [k for k in M.richting if not k.startswith('t')]               # t1, t2 ...: alleen om te toetsen
+    nu = next(k for k in namen if M.richting[k] @ bak > 0.9999)
+    zones, uit = maak_zones(vorm), Path(uit)
+    uit.mkdir(parents=True, exist_ok=True)
+    schrijf = lambda naam, d: (uit / naam).write_bytes((lambda c: c.compress(d) + c.flush())(zlib.compressobj(9, zlib.DEFLATED, -15)))
+    code, lamp, deel, van, info = {k: [] for k in namen}, [], {}, 0, []
+    for zone, z in zones.items():
+        wie = M.zone(zone); p, n = M.plek[wie], M.normaal[wie]
+        for k in namen:
+            code[k].append(raster(z, p, n, M.zon(k)[wie])[z['waar']])
+        if M.lampen.exists():
+            heel, lampen = M.hemel[wie] @ LUM, np.load(M.lampen)['hemel'].astype(np.float32)[wie] @ LUM
+            r = raster(z, p, n, np.stack([heel, lampen], 1))
+            lamp.append(np.clip(r[:, 1] / np.maximum(r[:, 0], 1e-6), 0, 1)[z['waar']])
+            deel[zone] = round(float(np.clip(lampen.sum() / heel.sum(), 0, 1)), 4)
+        else:
+            lamp.append(np.zeros(len(z['waar'])))
+        info.append(dict(naam=zone, cel=z['cel'], laag=np.round(z['laag'], 4).tolist(), maat=z['maat'].tolist(), van=van, tot=van + len(z['waar']), blokken=z['blokken'].tolist()))
+        van += len(z['waar'])
+    code = {k: np.concatenate(v) for k, v in code.items()}
+    schrijf('weer_vast.bin', np.concatenate([z['waar'] for z in zones.values()]).astype(np.uint32).tobytes() + np.round(np.sqrt(np.concatenate(lamp)) * 255).astype(np.uint8).tobytes() + inpak(code[nu] @ LUM).tobytes())
+    for k in namen:
+        schrijf(f'weer_{k}.bin', inpak(code[k]).tobytes())
+    (uit / 'weer.json').write_text(json.dumps(dict(gebouwd=vorm.v.get('gebouwd'), vakken=van, zones=info, lampDeel=deel, standen=[dict(naam=k, richting=M.richting[k].tolist(), bestand=f'weer_{k}.bin') for k in namen])))
+    print(f"{len(namen)} standen, {van} vakken, blokken {[len(z['blokken']) for z in info]}, lampen {deel}, {sum(f.stat().st_size for f in uit.glob('weer*')) / 1e6:.1f} MB")
+
+
+def toets(map_, vorm_, wie):
+    """Hoeveel stop scheelt het gemengde raster met de volledige berekening, met het hemellicht van de bak erbij?"""
+    M, zones = Monsters(map_), maak_zones(Vorm(vorm_))
+    bak = max(M.richting, key=lambda k: M.richting[k] @ np.array(json.loads((vorm_ / 'vorm.json').read_text())['zon']['richting']))
+    vakken = {}
+    def vak(zone, k):
+        if (zone, k) not in vakken:
+            q = M.zone(zone); q = q & HELFT; vakken[zone, k] = inpak(raster(zones[zone], M.plek[q], M.normaal[q], M.zon(k)[q]))
+        return vakken[zone, k]
+    HELFT = np.random.default_rng(1).random(len(M.plek)) < 0.5                # de ene helft vult het raster, de andere toetst
+    for m in wie:
+        namen = [k for k in M.richting if k != m and k not in wie]
+        mix = [(namen[i], w) for i, w in mengsel(op_vlak(M.richting[m]), [op_vlak(M.richting[k]) for k in namen])]
+        print(m, 'uit', ', '.join(f'{k} {w:.2f}' for k, w in mix))
+        for zone, z in zones.items():
+            q = M.zone(zone) & ~HELFT; echt, h, nu = M.zon(m)[q], M.hemel[q], M.zon(bak)[q]
+            c = inpak(sum(uitpak(vak(zone, k)) * w for k, w in mix)); p, n = M.plek[q], M.normaal[q]
+            grond = lees_uit(inpak(uitpak(vak(zone, bak)) @ LUM)[:, None], z, p, n)[:, 0]
+            e = lees_uit(c, z, p, n) * np.clip((nu @ LUM + 1e-3) / (grond + 1e-3), 0.25, 4)[:, None]
+            tot = (echt + h) @ LUM; s = np.abs(np.log2((e + h) @ LUM + 2e-3) - np.log2(tot + 2e-3)); zie = tot > 0.01; fel = tot > np.quantile(tot[zie], .9) / 8
+            nietsdoen = np.abs(np.log2((nu + h) @ LUM + 2e-3) - np.log2(tot + 2e-3))
+            print(f'   {zone:7} helft binnen {np.median(s[zie]):.2f}, lichte plekken 95% {np.quantile(s[fel], .95):.2f}, alles 95% {np.quantile(s[zie], .95):.2f} stop   (lichtkaart van nu laten staan: {np.quantile(nietsdoen[zie], .95):.2f})')
+
+
+if __name__ == '__main__':
+    doe, *w = sys.argv[1:]
+    if doe == 'monster':
+        monster(Path(w[0]), w[1])
+    elif doe == 'lampen':
+        lampen(Path(w[0]), w[1])
+    elif doe == 'pak':
+        pak(Path(w[0]), Path(w[1]), w[2])
+    elif doe == 'toets':
+        toets(Path(w[0]), Path(w[1]), w[2:])

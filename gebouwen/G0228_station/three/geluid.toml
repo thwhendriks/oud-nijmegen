@@ -1,0 +1,286 @@
+# Geluid in de kijker met het volledige model (web/volledig/). Hoort bij issue #266.
+# Dit bestand gaat over hoe het station klinkt, niet over het gebouw zelf: maten en materialen blijven in gebouw.toml en interieur.toml.
+#
+# Er zijn geen metingen of opnames van dit station bekend. De waarden komen uit tabellen voor vergelijkbare bouwstoffen; welke stof in het
+# station het best past bij een rij uit zo'n tabel is een keuze. Betrouwbaarheid: B = gemeten waarde voor dezelfde soort stof,
+# C = afgeleid of geschat.
+
+[banden]
+hz = [125, 250, 500, 1000, 2000, 4000, 8000]
+live = [[0, 1], [2, 3, 4], [5, 6]]         # de kijker rekent met drie toonhoogtes: laag, midden en hoog. Het gereedschap met alle zeven
+
+[lucht]
+snelheid_m_s = 340.4                       # bij 15 graden: 331,3 + 0,606 per graad
+demping_db_per_km = [0.3, 1.1, 2.4, 4.1, 8.3, 23.7, 82.8]
+bron = "ISO 9613-2, tabel 2: 15 graden en 80% luchtvochtigheid, zoals aangehaald in handboeken; de norm zelf is niet ingezien"
+betrouwbaarheid = "B"
+
+[rooster]
+blokje_m = 0.5
+van_m = [-104, -6, -76]                    # assen van de kijker: x langs de gevel, y omhoog, z naar het plein. Het hele station met zijn vleugels, de kap, de
+tot_m = [120, 26, 48]                      # tunnel, de perrons en wat er op het plein vlakbij staat. Langs x een veelvoud van 32 blokjes
+grond_m = 0.0                              # buiten het rooster: een vlakke grond op deze hoogte, van de stof hieronder
+grond_stof = "straat"
+
+# Per stof: neemt_op = welk deel van het geluid bij elke kaats verdwijnt; houdt_tegen_db = hoeveel zachter het erdoorheen komt (niet
+# ingevuld: het komt er niet doorheen); strooit = welk deel alle kanten op gaat in plaats van te spiegelen. Dat gaat alleen over het
+# oppervlak: lijsten, ribben en stoepen zitten als vorm in het model.
+# strooit is overal geschat (C): de tabellen geven alleen hoeveel een stof opneemt.
+# materialen: de namen uit het model. Een * aan het eind staat voor de rest van de naam.
+
+[stof.baksteen]
+materialen = ["baksteen", "voegwerk", "voeg", "rollaag", "profielsteen", "rode_profielsteen", "rode_steen", "siersteen", "steen", "steen_zwart", "rib", "roet", "beroet"]
+neemt_op = [0.02, 0.03, 0.03, 0.04, 0.05, 0.07, 0.07]
+strooit = 0.1
+bron = "Schoon metselwerk, vlak gevoegd: 'Smooth brickwork with flush pointing', tabel Absorption coefficients van akustik.ua (https://www.acoustic.ua/st/web_absorption_data_eng.pdf); 8000 Hz gelijk gehouden"
+betrouwbaarheid = "B"
+
+[stof.pleister]
+materialen = ["kalk", "gewelfkalk", "kamerwand", "kamerplafond", "schildering_hal", "papier_hal", "mbs_wand", "bord_*", "mededeling_*", "inkt", "wijzerplaat*", "cijferlak", "wapen_*", "zwart_bord", "halte_bord", "room", "rug_mededeling_*", "rug_papier_hal"]
+neemt_op = [0.02, 0.02, 0.03, 0.04, 0.05, 0.05, 0.05]
+strooit = 0.1
+bron = "Kalkpleister op een gemetselde muur: 'Lime cement plaster on masonry wall', zelfde tabel. Ook voor kleine borden en papier op zo'n muur"
+betrouwbaarheid = "B"
+
+[stof.tegel]
+materialen = ["tegel", "ruitjes", "dorpeltegel", "glazuursteen", "marmer*", "wandtegel_*", "perron_tegel", "voet", "rug_tegel"]
+neemt_op = [0.01, 0.01, 0.01, 0.02, 0.02, 0.02, 0.02]
+strooit = 0.05
+bron = "Tegels met een glad oppervlak: 'Ceramic tiles with smooth surface', zelfde tabel"
+betrouwbaarheid = "B"
+
+[stof.natuursteen]
+materialen = ["natuursteen", "hardsteen", "snijwerk"]
+neemt_op = [0.02, 0.02, 0.03, 0.04, 0.05, 0.05, 0.05]
+strooit = 0.2
+bron = "Kalksteen: 'limestone_wall' in de tabel van pyroomacoustics (MIT, https://pyroomacoustics.readthedocs.io/en/stable/pyroomacoustics.materials.database.html)"
+betrouwbaarheid = "B"
+
+[stof.glas]
+materialen = ["glas", "ruit", "uurglas", "portaalglas", "glas_loket", "kapglas", "matglas", "opaal"]
+neemt_op = [0.08, 0.04, 0.03, 0.03, 0.02, 0.02, 0.02]
+houdt_tegen_db = [20, 18, 22, 22, 27, 25, 26]
+strooit = 0.05
+bron = "Enkel glas van 3 mm: 'glass_3mm', pyroomacoustics. Tegenhouden: een houten schuifraam met enkel glas, gewoon dicht en niet afgedicht (NBS Building Science Series 77, proef W-40-71). Een losse ruit zonder kieren houdt meer tegen: 26 tot 33 dB (NBS BMS 144, paneel 102, 1928)"
+betrouwbaarheid = "B"
+
+[stof.glas_in_lood]
+materialen = ["glas_lood"]
+neemt_op = [0.30, 0.20, 0.14, 0.10, 0.05, 0.05, 0.05]
+houdt_tegen_db = [18, 16, 20, 20, 25, 23, 24]
+strooit = 0.1
+bron = "Glas in lood: 'lead_glazing', pyroomacoustics. Tegenhouden: geschat, 2 dB minder dan het schuifraam bij glas"
+betrouwbaarheid = "C"
+
+[stof.deur]
+materialen = ["deur", "eiken"]
+neemt_op = [0.14, 0.10, 0.06, 0.08, 0.10, 0.10, 0.10]
+houdt_tegen_db = [20, 25, 28, 28, 23, 28, 32]
+strooit = 0.1
+bron = "Massieve houten deur: 'wooden_door', pyroomacoustics. Tegenhouden: een houten deur met twaalf ruitjes, gewoon dicht (NBS Building Science Series 77, proef W-94-71)"
+betrouwbaarheid = "B"
+
+[stof.hout]
+materialen = ["houtwerk", "houtwerk_licht", "kamerhout", "kozijn", "kozijn_licht", "raamhout", "luifelhout", "luifelrand", "lijst", "kap", "loketluik", "zolderhout", "eiken_bureau", "zuil", "kapper_rood", "tramhuis_hout", "windveer", "venster_wit", "dwarsligger"]
+neemt_op = [0.18, 0.12, 0.10, 0.09, 0.08, 0.07, 0.07]
+houdt_tegen_db = [20, 22, 24, 26, 24, 26, 28]
+strooit = 0.15
+bron = "Hout van 16 mm op regels: 'wood_16mm', pyroomacoustics. Tegenhouden: geschat naar de houten deur hierboven, zonder kieren rondom"
+betrouwbaarheid = "C"
+
+[stof.houten_vloer]
+materialen = ["kamervloer", "planken", "vloerhout"]
+neemt_op = [0.09, 0.06, 0.05, 0.05, 0.05, 0.04, 0.04]
+strooit = 0.05
+bron = "Houten vloer op balken: 'audience_floor', pyroomacoustics"
+betrouwbaarheid = "B"
+
+[stof.golfplaat]
+materialen = ["kapdak"]
+neemt_op = [0.13, 0.09, 0.08, 0.09, 0.11, 0.11, 0.11]
+houdt_tegen_db = [12, 13, 19, 24, 30, 32, 32]
+strooit = 0.3
+bron = "Geprofileerde staalplaat: 'Steel decking', tabel van akustik.ua. Tegenhouden: metalen dak van 0,6 mm zonder isolatie, ASTM E 90 (NAIMA, Insulation Facts 58, https://insulationinstitute.org/wp-content/uploads/2016/02/MB315.pdf). Dat het dak van golfplaat is staat in boom/C_perron/C1_overkapping_hoofdperron/C1.1_hoge_kap/C1.1.5_beschot_en_dakbedekking.md"
+betrouwbaarheid = "B"
+
+[stof.metaal]
+materialen = ["zink", "lood", "lood_donker", "gootlei", "dakleer", "mbs_dak", "mbs_stijl", "putijzer", "tramhuis_dak"]
+neemt_op = [0.10, 0.07, 0.05, 0.04, 0.03, 0.03, 0.03]
+strooit = 0.2
+bron = "Geschat: zink en lood op hout, tussen hout en glas in. Ligt alleen buiten, op daken en in goten"
+betrouwbaarheid = "C"
+
+[stof.dak]
+materialen = ["lei", "lei_*", "luifeldak", "dakpan", "tramhuis_dakpan"]
+neemt_op = [0.02, 0.03, 0.03, 0.03, 0.04, 0.07, 0.07]
+strooit = 0.3
+bron = "Leien en pannen: gerekend als ruw beton, 'Rough concrete', tabel van akustik.ua"
+betrouwbaarheid = "C"
+
+[stof.straat]
+materialen = ["kassei", "trottoir", "trottoirband", "bandvoet", "perron", "perron_goot_*", "perron_helling", "perron_kei*", "perron_keper", "perron_rollaag", "perronvoeg", "putnaad", "overpad"]
+neemt_op = [0.02, 0.03, 0.03, 0.03, 0.04, 0.07, 0.07]
+strooit = 0.2
+bron = "Keien, klinkers en tegels: gerekend als ruw beton, 'Rough concrete', tabel van akustik.ua"
+betrouwbaarheid = "C"
+
+[stof.grind]
+materialen = ["ballast", "ballast_spoor", "grind"]
+neemt_op = [0.25, 0.60, 0.65, 0.70, 0.75, 0.80, 0.80]
+strooit = 0.6
+bron = "Los, vochtig grind van 10 cm: Egan, Architectural Acoustics (1988), blz. 52-53. De eerste vier waarden volgens https://groups.google.com/g/alt.sci.physics.acoustics/c/5Lo0xsekZtg, de hoogste drie doorgetrokken"
+betrouwbaarheid = "C"
+
+[stof.gras]
+materialen = ["gras", "noord_gras", "noord_grond", "perkaarde", "terrein"]
+neemt_op = [0.15, 0.23, 0.33, 0.47, 0.62, 0.76, 0.86]
+strooit = 0.4
+bron = "Gazon: berekend uit de stromingsweerstand van gras, 300 cgs rayl (FHWA, https://www.fhwa.dot.gov/Environment/noise/resources/ground_and_pavement_effects/gpeffects02.cfm), met het model van Delany en Bazley voor geluid van alle kanten"
+betrouwbaarheid = "C"
+
+[stof.water]
+materialen = ["vijverwater"]
+neemt_op = [0.01, 0.01, 0.01, 0.01, 0.02, 0.02, 0.02]
+strooit = 0.05
+bron = "Wateroppervlak: 'Water surface, ie swimming pool', tabel van akustik.ua"
+betrouwbaarheid = "B"
+
+[stof.gordijn]
+materialen = ["vitrage", "doek", "doek_streep"]
+neemt_op = [0.05, 0.06, 0.39, 0.63, 0.70, 0.73, 0.73]
+houdt_tegen_db = [0.1, 0.1, 1.1, 2.2, 2.6, 2.8, 2.8]
+hangt_los = true               # gemeten met een muur erachter; de stof zelf kaatst bijna niets terug, dus het geluid gaat erdoorheen, of blijft erin hangen
+strooit = 0.4
+bron = "Licht gordijn van 0,2 kg per m2: 'curtains_0.2', pyroomacoustics. Vitrage is dunner en neemt vermoedelijk minder op. Tegenhouden volgt uit de opname: het geluid gaat er twee keer doorheen"
+betrouwbaarheid = "C"
+
+# Geluid gaat om alles heen wat veel kleiner is dan de golf: bij 500 Hz is die 68 cm lang. IJzeren spanten, hekken, lampen, draden en takken
+# doen daarom niet mee. Betrouwbaarheid C: bij hoge tonen strooien ze in het echt wel iets.
+[weglaten]
+materialen = ["gietijzer", "ijzer", "staal", "draad", "rail", "rail_roest", "beslag", "messing", "brons", "lamp", "lamp_*", "mast", "steunpaal", "paal_wit", "halte_paal", "waterkraan", "uurkoper", "stam", "loof", "heester", "naaldgroen", "noord_loof", "noord_naald"]
+
+# Drie gebouwen naast het station zijn in het model van binnen nog leeg: geen vloer, geen wanden, geen spullen. Zo'n bakstenen schil galmt acht seconden
+# na, en dat hoor je ook door de deuren en ramen. Je kunt er ook naar binnen lopen. Hier krijgen ze bedachte spullen: wanden, balies, kasten, kisten. Komt
+# de echte inrichting in het model, haal dan het blok hier weg; galm.mjs stopt als er een vloer in een doos ligt.
+# dozen: [van, tot], elk [x, y, z] in de assen van de kijker, binnen de muren. m2_per_m3: hoeveel oppervlak de spullen hebben per m3 van zo'n doos.
+# De kamers van het hoofdgebouw hebben wel een vloer, wanden en een plafond (interieur.toml, [kamers]). Die klinken zoals je ze ziet: leeg.
+
+[inrichting.douanegebouw]
+dozen = [[[-91.2, 0.2, -28.2], [-58.4, 7.2, -16.1]], [[-95.1, 0.2, -28.2], [-91.8, 4.5, -16.2]], [[-91.3, 0.2, -15.8], [-85.4, 7.2, -9.3]], [[-78.1, 0.2, -15.5], [-65.2, 4.3, -12.6]]]
+stof = "hout"
+m2_per_m3 = 0.6
+bron = "HUA 959-3214: visitatiezaal met een balie van 22,8 m, wanden om zeven kamers, houten vloer, pakketpost (boom/D_bijgebouwen/D1_douanegebouw). Oppervlak van wanden, vloer, balie, beschot en banken bij elkaar: geschat"
+betrouwbaarheid = "C"
+
+[inrichting.bestelgoederengebouw]
+dozen = [[[54.9, 0.2, -28.2], [88.9, 7.2, -16.1]], [[81.3, 0.2, -16.0], [88.8, 6.5, -9.1]]]
+stof = "hout"
+m2_per_m3 = 0.6
+bron = "HUA 959-3213: twee zalen voor bestelgoederen, kantoren, stovenlokaal en lampenlokaal, en een uitbouw met een woning (boom/D_bijgebouwen/D2_bestelgoederengebouw). Hoeveel kisten er stonden is geschat"
+betrouwbaarheid = "C"
+
+[inrichting.ketelhuis]
+dozen = [[[95.2, 0.4, -28.2], [104.6, 5.4, -9.4]]]
+stof = "metaal"
+m2_per_m3 = 0.6
+bron = "HUA 959-3215: ketel, machines en een smederij (boom/D_bijgebouwen/D3_machine_en_ketelgebouw). Hun oppervlak is geschat"
+betrouwbaarheid = "C"
+
+# ----------------------------------------------------------------------------------------------------------------------------------------
+# Wat er klinkt: een rustige ochtend in het voorjaar, zonder mensen, treinen of auto's. Er zitten geen opnames in, web/volledig/klank.js maakt elk
+# geluid zelf. Een nieuw geluid is een blok hieronder; de kijker leest ze uit galm.bin.
+#
+# db: hoe luid het is op 1 m, in dB(A). plekken: [x, y, z] in de assen van de kijker. Ze zijn gekozen (C), op plekken die er in het model voor zijn: een
+# goot, een spant, een struik. galm.mjs stopt als er een in een muur zit. rust: zoveel keer zo lang stil tussen twee roepen.
+
+[geluid.verte]                             # de stad en de wind, als stromen uit vier richtingen
+klank = "verte"
+stromen = [[0.78, 0.62, 32], [-0.35, 0.94, 31], [-0.95, -0.3, 29], [0.2, -0.98, 27]]         # richting (x, z) en dB(A). Op het plein samen 39: de grond kaatst mee
+bron = "Een rustige buitenwijk overdag: 36 tot 40 dB(A) (EPA 1971, Community Noise, LA90, https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=9101VL3H.TXT); Stockholm 35 tot 38 en Amsterdam 35 en 41 (EASA, https://www.easa.europa.eu/sites/default/files/dfu/Background_noise_report.pdf). Een meting uit de jaren dertig is niet gevonden. Aan de kant van de binnenstad iets luider dan aan de kant van de sporen: aanname"
+betrouwbaarheid = "C"
+
+[geluid.blad]                              # de bomen uit het model; je hoort de luidste
+klank = "blad"
+bomen = true
+hoogstens = 4
+db = 53                                    # per m2 kroon, bij 4 m/s. Bij twee keer zo veel wind 9 dB luider
+bron = "Een rij iepen van 20 m hoog: 66 dB(A) aan de rand bij 4,7 m/s (https://www.osti.gov/etdeweb/servlets/purl/20354687), omgerekend naar 1 m2 kroon. Groei met de wind: https://users.ugent.be/~tvrenter/publicaties/fieldexperiment.pdf. De klank, in elk octaaf ongeveer even sterk, is op het gehoor gekozen"
+betrouwbaarheid = "B"
+
+[geluid.mus]
+klank = "vogel"
+soort = "mus"
+db = 76
+samen = 2                                  # op elke plek een paar bij elkaar
+plekken = [[-38, 9.1, -1.2], [36, 9.1, -1.2], [44.5, 1.9, 16.2], [-54.1, 1.6, 32.5]]
+bron = "Tjilp: https://research.slu.se/ws/portalfiles/portal/19217176/fulltext.pdf en https://www.researchgate.net/publication/351287282. Een gemeten sterkte is niet gevonden: iets zachter dan een merel"
+betrouwbaarheid = "C"
+
+[geluid.merel]
+klank = "vogel"
+soort = "merel"
+db = 85
+plekken = [[-75.2, 12.6, 16.5], [-8.5, 5.9, 72]]                                             # in de top van een populier en in de singel
+bron = "85 dB(A) op 1 m: https://royalsocietypublishing.org/doi/10.1098/rspb.2025.1088. Bouw van de zang: https://www.frontiersin.org/journals/ecology-and-evolution/articles/10.3389/fevo.2017.00068/full en https://www.scirp.org/journal/paperinformation?paperid=153485"
+betrouwbaarheid = "B"
+
+[geluid.kauw]
+klank = "vogel"
+soort = "kauw"
+db = 84
+plekken = [[15.8, 24.6, -1.3], [-46.3, 24, -3.3], [107.8, 26.6, -28]]                        # op de torens
+bron = "Roep: https://link.springer.com/article/10.1007/s10071-025-02022-4 en https://www.isca-archive.org/interspeech_2016/stowell16_interspeech.pdf. Een gemeten sterkte is niet gevonden: geschat naar de merel"
+betrouwbaarheid = "C"
+
+[geluid.duif]
+klank = "vogel"
+soort = "duif"
+db = 68
+plekken = [[-25, 7.9, -22.5], [35, 7.9, -23.5], [-5, 6.4, -55.5]]                            # op de trekstangen van de kap
+bron = "Koeren: https://celiason.github.io/pdfs/coos.pdf en https://etheses.durham.ac.uk/id/eprint/8902/. Een gemeten sterkte is niet gevonden: geschat. Hoe lang een roep duurt (1,3 tot 1,6 s) is op het gehoor gekozen, met een geluidsherkenner ernaast"
+betrouwbaarheid = "C"
+
+[geluid.kerkklok]                          # de Stevenskerk, 830 m verderop. Slaat op het hele uur
+klank = "luiklok"
+slaat = "uur"
+toon = 262                                 # Hz, de slagtoon
+db = 115
+plekken = [[651, 40, 516]]
+bron = "Plek: de coordinaten van de toren. De grote klok is uit 1566 (https://dbnl.org/tekst/_voo016voor02_01/_voo016voor02_01_0082.php); zijn toon is niet gevonden. Deeltonen: https://www.hibberts.co.uk/wp-content/uploads/2022/01/perrin_charnley_depont_1982.pdf. Toon en sterkte: aanname. Hoe sterk de hoge deeltonen zijn en hoe lang ze naklinken is op het gehoor gekozen, met een geluidsherkenner ernaast"
+betrouwbaarheid = "C"
+
+[geluid.stationsklok]                      # de klok aan de luifel verspringt elke minuut
+klank = "tik"
+slaat = "minuut"
+db = 58
+plekken = [[0, 5.65, 6.7]]                                                                   # net voor de wijzerplaat
+bron = "Een elektrische klok die elke minuut een puls krijgt; hoe hard de wijzer verspringt is geschat"
+betrouwbaarheid = "C"
+
+[geluid.voet]                              # je eigen stappen, met een leren zool
+klank = "voet"
+eigen = true
+db = 62
+vloeren = { tegel = ["tegel", 62], natuursteen = ["steen", 55], pleister = ["steen", 52], baksteen = ["straat", 52], straat = ["straat", 52], houten_vloer = ["hout", 60], hout = ["hout", 60], metaal = ["metaal", 62], golfplaat = ["metaal", 62], grind = ["grind", 60], gras = ["gras", 42] }
+anders = ["steen", 52]
+tempo = [[0.89, 1.60], [1.34, 1.89], [1.79, 2.15], [2.5, 2.69], [3.5, 2.86], [4.5, 3.06], [5.66, 3.16]]         # m/s en stappen per seconde
+wisselt = 0.025                            # zoveel scheelt de ene stap in tijd met de andere (standaardafwijking, deel van een stap)
+bron = "Tegels 61 tot 64, eiken 60 tot 61 en beton 46 tot 54 dB(A) op 1 m, zie [meting.voet]; de andere vloeren zijn geschat. Tempo: https://pmc.ncbi.nlm.nih.gov/articles/PMC6337834/ en https://peerj.com/articles/3298. Bij gezonde jonge mensen wisselt de tijd van twee stappen meestal minder dan 3%: https://pmc.ncbi.nlm.nih.gov/articles/PMC2731039; de waarde hier is daarbinnen gekozen"
+betrouwbaarheid = "B"
+
+[geluid.kleren]                            # je kleren, een wollen jas en broek, die ritselen als je loopt
+klank = "kleren"
+eigen = true
+db = 33                                    # gemiddeld tijdens het lopen
+bron = "Geschat: zacht, bijna 30 dB onder een stap op tegels. Een meting van gewone wol of katoen is niet gevonden. Zonder dit geritsel hoort een geluidsherkenner in de tunnel een trommel in plaats van voetstappen"
+betrouwbaarheid = "C"
+
+# Hoe sterk een stap per octaaf is, gemeten: geluidsvermogen in dB bij 125, 250, 500, 1000, 2000, 4000 en 8000 Hz. Per vloer het gemiddelde van lopende mannen en
+# van lopende vrouwen, met een leren zool en een harde hak. Deze waarden gaan niet mee naar de kijker: de stappen in klank.js volgen het gemiddelde ervan, en
+# toets_klank.mjs geluiden kijkt dat na.
+[meting.voet]
+tegel = [[56.2, 64.9, 67.9, 65.3, 55.4, 43.5, 43.4], [49.5, 58.8, 66.5, 69.8, 61.8, 48.1, 43.3]]          # porseleinen tegels van 30 cm
+steen = [[50.5, 52.6, 52.8, 47.0, 42.7, 40.2, 40.9], [44.0, 51.1, 60.3, 58.9, 51.4, 45.2, 44.1]]          # gestort beton
+hout = [[55.0, 63.7, 66.0, 63.7, 57.1, 49.3, 46.9]]                                                       # eiken planken, alleen de mannen: een vloer op balken klinkt eerder lager dan deze proefvloer
+bron = "S. Rawlings en J. Magee, Acoustic Characterization of Footfall Noise, University of Hartford (2007), bijlage A1, tertsen opgeteld tot octaven: https://veneklasenresearchfoundation.org/wp-content/uploads/2019/05/2007UHartford-Footfall-Phase1.pdf"
+betrouwbaarheid = "A"

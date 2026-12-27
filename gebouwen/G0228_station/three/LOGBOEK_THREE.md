@@ -1962,3 +1962,629 @@ Na de review gaat alleen `proef-volledig/` opnieuw online. De data van het model
 - **De kamers in de vleugels** hebben nog geen deur waar je door kunt. Zodra die er zijn, vindt de camera ze vanzelf.
 - **Een enkele keer kom je klem te zitten** of sta je boven niets, vooral in de tunnel: bij hoogstens 2 op de 100 grillige bezoekers. Dat was eerst ook zo. De knoppen bovenaan
   halen je er weg.
+
+## 27 december 2026: rennen, springen en bukken met het toetsenbord (#263, Claude Opus 5.6)
+
+Tim vroeg om meer controle met het toetsenbord, naar voorbeeld van games, en in elk geval springen en rennen. Dit gaat over de kijker met het volledige
+model (`web/volledig/`). De review-agent las het issue vooraf en gaf vijf aanpassingen, die erin verwerkt zijn.
+
+| Toets | Wat |
+|---|---|
+| Shift vasthouden | rennen: 6,4 m/s, twee keer zo snel als lopen. Het beeld wordt iets wijder, van 50 naar 55 graden |
+| Spatie | springen, 0,8 m hoog. Kort drukken geeft een lagere sprong, van ongeveer 0,4 m |
+| C vasthouden | bukken: je ogen gaan van 1,62 naar 1,0 m, en je loopt half zo snel |
+| R en F | omhoog en omlaag kijken |
+| 1 tot en met 0 | naar de tien standpunten |
+| H of ? | uitleg van de toetsen, ook met een knop op apparaten met een muis |
+
+### Hoe het werkt
+
+- **De sprong is precies uitgerekend** (`zweef` in `lopen.js`), niet per beeld opgeteld. Zo is hij bij 30, 60 en 120 beelden per seconde even hoog.
+- **De zwaartekracht is 16 m/s², niet 9,8.** Met de echte waarde hang je te lang in de lucht. Laat je spatie los terwijl je stijgt, dan trekt de grond drie keer zo hard.
+- **Optrekken aan een rand** (`pakRand`, `klimt`). Sta je stil tegen een rand, dan kom je er met een sprong alleen niet op: je hebt geen vaart. Kun je boven staan, met
+  plek voor twee voeten, dan trek je je op. Dat kan tot 1,1 m boven je voeten in de lucht.
+- **In de lucht telt ook een muur op ooghoogte.** Bij het lopen kijkt de kijker alleen op 0,55 m boven je voeten. In een sprong ging de camera zo door de muur boven een deur.
+- **Net te vroeg of te laat telt nog:** 0,12 s voor het landen, en 0,1 s nadat je over een rand liep.
+- **Bij het landen veer je door:** de vaart van de landing gaat over in de vering die er al was voor traptreden.
+- **Letters gaan op hun plek op het toetsenbord,** het vraagteken op het teken zelf.
+- **Geen bibliotheek erbij.** Rapier is 4,3 MB, tegen 0,28 MB voor alle code van deze kijker, en laat springen en optrekken aan jezelf over. three-mesh-bvh heeft
+  three.js nodig, en rekentijd is hier geen probleem: 99% van de stappen duurt minder dan 0,2 ms. Allebei op papier vergeleken, niet ingebouwd.
+- **Het gewone lopen is niet veranderd.** Zonder de nieuwe toetsen is elke stap tot op het laatste cijfer gelijk aan die van #249.
+
+### Getoetst, met de botsingen van het echte model
+
+`node gereedschap/springproef.mjs <map met delen> [aantal] [map met een andere lopen.js] [deel]`, nieuw. De delen kunnen tegelijk draaien, dan is het in een halve minuut klaar.
+
+- **50.000 grillige ritten** met rennen, springen, bukken en draaien, bij 30, 60 en 120 beelden per seconde: niemand door een muur, niemand zonder vloer, niemand vast.
+- **1.500 wandelingen met de oude toetsen,** naast de code van `main`: grootste verschil 0. `loopproef.mjs` geeft precies dezelfde uitkomst.
+- **1.165 lage plekken naast een rand,** vanuit stilstand tegen die rand: 1.134 keer kom je er meteen op, 31 keer moet je eromheen lopen. Die staan in `BEPERKINGEN.md`.
+- **De toetsen zelf:** Frans toetsenbord, Shift en Cmd die een letter laten hangen, spatie op een knop, en van springen, rennen en bukken over in een vlucht.
+
+### Wat onderweg misging
+
+- **Via een kozijn op een dak.** Door steeds op te trekken klom iemand op een gebouw en viel daar door het dak naar binnen. Klimmen kan nu tot 1,3 m; hoger ligt geen grond.
+- **Een kroonlijst als vloer.** Wat vlak boven je voeten uitstak telde als vloer. In de lucht zoekt hij nu niet hoger dan een opstapje.
+- **Onder een randsteen door.** De randsteen langs de tunneltrap heeft in de botsingen geen zijkant. Vloer die in de lucht ver boven je voeten ligt, telt nu als muur.
+- **Rennend van een rand af** zakte je schuin langs de wand. Nu val je echt.
+
+### Nog open
+
+- **De beelden per seconde bij rennen zijn nog niet gemeten.** Dat moet met het venster op de voorgrond. De review-agent bekeek deze versie wel in de echte kijker
+  (1280 x 800): lopen 3,2 m/s, rennen 6,4 m/s, sprong 0,80 m, bukken, de uitleg en een cijfer werken, zonder meldingen. De videokaart had 7 tot 12 ms per beeld nodig.
+- **Plafonds** zitten niet in de botsingen.
+- **Rondkijken met een vastgezette muis,** zoals in veel games, is niet gedaan. Dat verandert het slepen en tikken, en is een eigen keuze.
+
+## 27 december 2026: weersysteem, ronde 1, verkennen en meten (#264, Claude Opus 5.6)
+
+Een proef met zon, lucht, wolken en weer in het volledige model. **In de kijker is niets veranderd:** de proef staat in `gereedschap/weerproef/` en hangt zich om de
+kijker heen. Nieuw in `web/volledig/` zijn alleen `weer.js` en `lucht.js`, die de kijker nog niet laadt.
+
+### Uitkomst
+
+| Vraag | Antwoord |
+|---|---|
+| Klopt de zon? | Ja. Acht tijdstippen tegen een eigen berekening volgens Meeus: verschil hoogstens 0,001 graad (eis 0,5) |
+| Klopt het hemellicht? | Bij de zonnestand van nu 82, 88 en 100% (rood, groen, blauw) van dat van Blender, zonder bijstellen |
+| Past het binnen de grenzen, stilstaand? | Rekentijd ja: 0,2 tot 0,4 ms per beeld erbij |
+| Past het met een zon die 600 keer zo snel loopt? | Op de computer wel. Op telefoonformaat 0,8 tot 1,2 ms erbij: rond de grens van 1,0 |
+| Haalt een manier voor weerkaatst licht de kwaliteitseis? | **Nee.** B met kleinere stappen zit er vlak boven: 1,08 stop, waar 1,0 mag |
+
+### Weerkaatst licht
+
+Zeven onderdelen van het model (baksteen, daken, perron, muren van de hal, onderkant van de kap; 675.000 zichtbare plekken) naast de volledige berekening. In de tabel het
+verschil in stops, met het hemellicht erbij: "helft" is waar de helft van de plekken binnen blijft, "95%" waar 95% binnen blijft. Eis: 0,25 en 1,0.
+
+| Manier | Ochtend (130°, 14°): helft, 95% | Avond (250°, 13°): helft, 95% |
+|---|---|---|
+| Lichtkaart van `main`, beweegt niet mee | 0,10 en 2,11 | 0,32 en 2,21 |
+| A. schalen | 0,11 en 2,15 | 0,34 en 2,10 |
+| B. raster van 4 m, met de tekening uit de lichtkaart | 0,08 en 1,35 | 0,13 en 1,67 |
+| C. hele lichtkaarten per stand | 0,07 en 1,25 | 0,08 en 1,80 |
+| Dezelfde stand, opnieuw berekend met andere ruis | 0,01 en 0,22 | 0,01 en 0,18 |
+| B, met standen half zo ver uit elkaar | 0,06 en 1,08 | niet berekend |
+| C, met standen half zo ver uit elkaar | 0,04 en 1,03 | niet berekend |
+
+- **De meetlat zelf deugt:** twee berekeningen met andere ruis liggen 0,2 stop uit elkaar. De fout komt van de sprong tussen twee zonnestanden, die hier 59 graden was.
+- **De fout zit op donkere plekken en waar een zonnevlek verspringt.** Van de plekken die lichter zijn dan 1/8 van de felste, de helft van het totaal, zit bij B 95% binnen 0,91
+  en 0,43 stop, en met de kleinere stap binnen 0,57.
+- **Binnen scheelt het het meest.** Voor de muren van de hal en de kap is A voor de helft van de plekken 1,0 tot 1,2 stop mis, B 0,4 tot 0,6.
+- **Op het oog is het verschil groot:** bij avondzon laat A de kap blauwzwart, met strepen van het ochtendlicht. B is er nauwelijks van de volledige berekening te onderscheiden.
+- **Kosten van B:** een raster van 113 x 12 x 66 vakken met zes richtingen, waarvan 6.743 vakken gevuld. Geschat 0,16 MB per stand om te downloaden. Een stand van deze zeven
+  onderdelen kostte 4,5 tot 5 minuten; zonder de laatste, dure ronde naar schatting 3. Twintig standen zijn dan een uur en 3 MB. Die drie getallen zijn geschat.
+
+**Voorstel:** B, met standen hoogstens 30 graden uit elkaar. En een eis die telt wat je ziet: de helft binnen 0,25 stop, de lichtere plekken voor 95% binnen 1 stop, en alles
+voor 95% binnen 1,5 stop. Dit voorstel is gemaakt nadat de cijfers bekend waren, en B is met kleine stappen alleen op de ochtendstand getoetst. De oude eis blijft gelden tot
+erover beslist is.
+
+### Snelheid en geheugen
+
+Mac mini M1, om en om gemeten met en zonder weer, alleen op momenten zonder Blender of lichtprogramma. Getallen met B erin.
+
+| | Telefoonformaat (780 x 1688) | Computer (1920 x 1080) |
+|---|---|---|
+| Lucht rekenen, zon staat stil | 0,2 tot 0,3 ms | 0,3 tot 0,4 ms |
+| Lucht en schaduw, zon loopt 600 keer zo snel | 0,8 tot 1,2 ms | 0,7 tot 1,0 ms |
+| Totaal, van boven: zonder, stil, lopend | 7,4, 8,0 en 8,6 ms | 9,2, 9,6 en 9,9 ms |
+| Beelden per seconde: zonder, stil, lopend | 55 tot 60, 57 tot 59, 52 tot 60 | 60, 60 en 60 |
+| Traagste 5%: zonder, stil, lopend | 23 tot 46, 28 tot 32, 21 tot 43 | 49 tot 52, 49 tot 51, 44 tot 46 |
+| Geheugen erbij, lucht en wolken | 8,0 MB (grens 10) | 15,6 MB (grens 25) |
+| Geheugen van de kijker nu, met texturen | 322 MB | 935 MB |
+
+- **De telefoonmeting is onrustig.** Ook zonder weer haperde de computer: op het plein was het beeld zonder weer zelfs trager dan met. Daarom staat de eigen rekentijd van de lucht en
+  de schaduw apart. Of de traagste 5% de grens haalt, is op telefoonformaat dus niet vastgesteld. Op de computer haalt hij hem stilstaand, en met een lopende zon niet: 44 tot 46 tegen 49 tot 52.
+- **B past nog niet in het geheugen van een telefoon.** In de proef staan ook de lege vakken erin: 4,3 MB voor het raster en 17,2 MB voor vier standen, bovenop de 8,0. In ronde 2
+  moeten alleen de gevulde vakken mee, naar schatting 0,3 MB per stand, en moet het raster zelf zuiniger.
+- **Schaduw kost het meest als de zon loopt.** De kijker koos per kaart opnieuw welke blokjes erin horen, bijna 10 ms op de processor. Die keuze blijft nu staan tot de zon 4 graden
+  gedraaid is. Hoogstens een van de drie kaarten per zes beelden wordt ververst, vanaf 0,12 graad verschil bij een snelle zon en 0,02 bij een trage.
+
+### Hoe het werkt
+
+- **Lucht:** [webgpu-sky-atmosphere](https://github.com/JolifantoBambla/webgpu-sky-atmosphere) 1.2.0 (MIT). **Zon en maan:** [suncalc](https://github.com/mourner/suncalc) 2.1.4. Hun code staat niet in
+  de repository.
+- **Wolken:** stralen door een laag van 1,3 tot 2,6 km, over ongeveer negentig beelden verdeeld uitgerekend. Ze bewaren hoeveel zon en hemellicht ze vangen, niet de kleur. Daardoor
+  kleuren ze meteen mee als de zon zakt.
+- **Licht op de wereld:** de lucht wordt teruggelezen. Daaruit volgen het hemellicht en hoeveel zon er door de wolken komt.
+
+### Nog open, voor ronde 2 en 3
+
+- Plassen en spiegelingen houden de oude oranje lucht.
+- In de wolken zit een fijn puntpatroon.
+- De lampen zitten in het hemellicht en doven dus mee uit; ze krijgen een eigen laag.
+- Mist vervaagt de gebouwen niet, en bij regen vallen nog geen druppels.
+- Onder de horizon is geen land of stad, van boven zie je daar een leeg vlak.
+- De vergelijking met een Blender-render van hetzelfde moment, en de proef op een echte telefoon, zijn nog niet gedaan.
+
+## 27 december 2026: weerkaatst licht, avondstand en zuinige opslag (#264, Claude Opus 5.6)
+
+Vervolg op ronde 1, gevraagd door de review-agent. In de kijker verandert nog niets.
+
+### B haalt de aangepaste eis, 's avonds met weinig speling
+
+De eis lag vast voordat de avondstand met kleine stappen werd berekend. Verschil met de volledige berekening in stops, zonnestanden ongeveer 30 graden uit elkaar:
+
+| | De helft (0,25) | Lichte plekken, 95% (1,0) | Alles, 95% (1,5) | |
+|---|---|---|---|---|
+| B zuinig, ochtend | 0,06 | 0,54 | 1,07 | gehaald |
+| B zuinig, avond | 0,10 | 0,35 | **1,47** | gehaald, net |
+| C hele lichtkaarten, avond | 0,05 | 0,17 | 1,56 | niet gehaald |
+| A schalen, avond | 0,34 | 1,26 | 2,10 | niet gehaald |
+| `main` nu, avond | 0,32 | 1,31 | 2,21 | niet gehaald |
+
+- **Met vier andere trekkingen van meetplekken blijft het 1,47 tot 1,48.** De uitkomst hangt dus niet aan de toevallige keuze van plekken.
+- **Vakken van 3 m in plaats van 4 m helpen nauwelijks:** 1,46. De fout komt van de stap tussen twee standen. Rond een lage avondzon kunnen de standen dichter op elkaar.
+- Op de muren van de hal zit 95% 's avonds binnen 1,87 stop; dat is het zwakste onderdeel.
+- **Nog te toetsen:** een stand die nog nergens voor is gebruikt, midden op de dag.
+
+### Lucht en raster samen: 9,3 MB op de telefoon (grens 10)
+
+- **Het hele model telt 18.781 vakken**, bijna drie keer zoveel als de zeven onderdelen van ronde 1. Dat getal van 6.743 was voor de opslag dus te gunstig.
+- **Alleen blokken waar het model komt staan op de videokaart:** 711 blokken van 4 x 2 x 4 vakken, met een rand van een vak zodat de videokaart zelf vloeiend mengt.
+- **Vier bytes per vak:** kleur en helderheid in acht bits op een logaritmische schaal, in stappen van 0,055 stop. Dat kost geen nauwkeurigheid (1,07 tegen 1,11 zonder).
+
+| | Ronde 1 | Nu |
+|---|---|---|
+| Raster op de videokaart | 21,5 MB | 1,3 MB |
+| Met de lucht erbij, telefoonformaat | 29,5 MB | 9,3 MB |
+| Met de lucht erbij, computer (grens 25) | 37,1 MB | 17,0 MB |
+
+- **Gewoon werkgeheugen:** 4,6 MB met vijf standen, naar schatting 7,9 MB met twintig. Dat telt niet mee in de grens, maar op een telefoon is het hetzelfde geheugen.
+- **Downloaden:** ingepakt 66 tot 82 kB per stand. Met alle onderdelen echt berekend wordt dat meer; onverpakt is het 218 kB, dus voor twintig standen hoogstens 4,4 MB.
+
+### Snelheid: nog niet vastgesteld
+
+- **Mengen kost 1,8 tot 8,8 ms op de processor**, elke 0,25 graad zon. Op echte snelheid is dat ongeveer eens per minuut. Bij een snelle zon is het te veel voor een beeld: verdelen
+  over meerdere beelden, of op de videokaart.
+- **Of B per beeld iets kost is niet te zeggen.** Op telefoonformaat werden alle vijf metingen door Blender verstoord. Op de computer was er een zonder Blender, maar ook die was onrustig: zonder weer
+  tussen 35 en 60 beelden per seconde. In de rustige stukken verschilde B hoogstens 0,3 ms. Dit moet over op een stille computer.
+
+## 27 december 2026: geluid, ronde 1, hoe klinkt elke plek (#266, Claude Opus 5.6)
+
+Tim vroeg om geluid dat past bij de plek waar je bent, met echte galm en echo. Deze ronde rekent uit hoe het station klinkt en maakt daar twee bestanden van. Te horen is er nog
+niets: `pagina.js` verandert pas in ronde 2.
+
+### Hoe het werkt
+
+- **Galm per plek, vooraf uitgerekend.** `gereedschap/geluid/galm.mjs` laat op 1322 plekken waar je kunt lopen geluidsstralen door het volledige model gaan, alle 3,8 miljoen driehoeken, op
+  de videokaart. Per plek blijft bewaard hoe een klap in 6 seconden wegsterft, voor lage, midden- en hoge tonen, en uit welke richting de galm komt. Dat is `galm.bin`, 285 kB.
+- **Wat beweegt, gaat live.** `klank.bin` (645 kB) is een licht model van alles wat geluid tegenhoudt, in blokjes van een halve meter. `web/volledig/ruimte.js` kijkt daarmee vijf keer per
+  seconde of je een geluid rechtstreeks hoort, door een ruit of deur, of om een hoek, en wat de muren vlak om je heen terugkaatsen.
+- **Stoffen.** `geluid.toml` zegt per bouwstof hoeveel geluid die opneemt en tegenhoudt, met bron en betrouwbaarheid. Hoeveel een stof strooit is overal geschat.
+- **Weggelaten:** spanten, hekken, lampen, draden en takken. Die zijn veel kleiner dan de golf (68 cm bij 500 Hz).
+
+### De stopregel uit het issue is ingegaan
+
+Het plan was alles live rekenen, met deze stopregel: haalt dat de grenzen niet, dan wordt de ruimte vooraf per plek berekend. Live was de nagalm in de hal 16% te kort en in de wachtkamer 22%,
+en een berekening duurde 49 ms in plaats van 15. Vooraf rekenen haalt de grenzen wel. Nadeel: komt er later een trein langs het perron te staan, dan verandert de galm daar niet door. De eerste
+weerkaatsing en de weg van een geluid veranderen wel mee (`zetDozen` in `ruimte.js`).
+
+### Klopt de methode?
+
+- **Lege dozen** (`toets_doos.mjs`): tien dozen, van 21 x 3 x 4 m tot 29 x 14 x 15 m. Hoogstens 3,0% anders dan de formule van Eyring, en hoogstens 0,3% anders dan de exacte spiegelbronnen.
+- **Een gemeten hal om mee te vergelijken is niet gevonden**, na zoeken in het Nederlands, Engels en Duits. De uitkomsten zijn dus een berekening, geen meting. Er is ook geen opname van dit
+  station bekend.
+- pyroomacoustics als extra controle is niet gebruikt: dat moet eerst geïnstalleerd worden, en dat is aan Tim.
+
+### Klopt de kijker met het volledige model?
+
+`toets_station.mjs galm`, 500 tot 2000 Hz. Elke plek is het gemiddelde van negen punten, zoals je ook een echte zaal op meer punten meet.
+
+| Plek | Nagalm, kijker en volledig | De eerste 10 dB | Sterkte |
+|---|---|---|---|
+| Hal | 5,1 en 5,2 s (-1%) | -4% | +0,3 dB |
+| Wachtkamer 3e klasse | 3,8 en 3,8 s (0%) | 0% | +0,2 dB |
+| Tunnel | 1,7 en 1,6 s (+5%) | +7% | -0,3 dB |
+| Onder de kap | 3,3 en 3,4 s (-3%) | +2% | -1,3 dB |
+| Middenperron | 2,6 en 2,6 s (-2%) | -5% | -0,5 dB |
+| *Grens* | *10%* | *15%* | *1,5 dB* |
+
+- **Op 120 willekeurige plekken** (twee keer 60): de helft zit binnen 1,1 dB, 90% binnen 4,2 dB. Waar het echt nagalmt wijkt de nagalmtijd meestal enkele procenten af, hoogstens 20%.
+- **Zwakste plekken:** vlak tegen een muur of in een hoek buiten. Daar mist de kijker de tweede kaats, een tik binnen 50 ms. De galm is er te zacht: een paar dB, en in een glazen hoek op het
+  plein 13,5 dB.
+- **Dicht of open** (`zicht`, 120.000 lijnen): 97% van de dichte lijnen is ook in de kijker dicht en 98% van de vrije lijnen vrij. Dwars door iets heen dat dicht hoort te zijn gaat 0,4 tot 0,8%.
+- **Een geluid ergens anders** (`bron`): in zicht midden 0,4 tot 0,7 dB, 90% binnen 2,3 dB. Uit zicht midden 2,3 dB, 90% binnen 8,6 dB, en gemiddeld 2 dB te zacht. Vooral vlak achter een raam
+  of deur is het binnen te zacht. Dat telt straks bij een tram voor een open deur.
+
+### Gewicht en tijd
+
+| | Gemeten | Grens |
+|---|---|---|
+| Downloaden | 0,93 MB | 1 MB |
+| Geheugen (Node, op de Mac) | 8,5 MB | 15 MB |
+| Eén keer rekenen met 16 geluiden | midden 0,9 ms, hoogste 1,9 ms | 15 ms |
+| Alles vooraf uitrekenen (Mac mini M1) | 5,6 minuten | - |
+
+### Wat niet werkte
+
+| Geprobeerd | Uitkomst |
+|---|---|
+| Eén nagalmtijd per plek | te grof: onder de kap was het begin 92% te lang en op het middenperron 67% te kort. Nu gaat het hele verloop mee, in 13 stukken |
+| Late galm gemiddeld over een hele ruimte | op het middenperron -62% in het begin. Nu gemeten in een bol van 1,5 tot 8 m om je oor |
+| Mengen tussen plekken in decibel | gemiddeld 2,0 dB te zacht. Mengen in energie: 0,2 dB |
+| Even ver uit elkaar onder lage daken als in de open lucht | middenperron -31% in het begin. Met 134 plekken extra klopt het |
+| Alle ruiten en deuren even zwaar als muren in het rooster | te veel ruiten verdwenen in de muur ernaast. Ze tellen nu dubbel |
+
+### Zo draai je het
+
+`node galm.mjs <werkmap>` in `gereedschap/geluid/`, met `THREE_UIT` (de volledige bouw) en `THREE_DELEN` (de map waar `botsen.bin` staat en de twee bestanden komen). De werkmap houdt
+tussenresultaten vast, nu 450 MB. Daarna `toets_doos.mjs` en `toets_station.mjs`; bovenin staat wat ze doen. Het vaste stappenplan `volledig.sh` krijgt er in ronde 2 een stap bij.
+
+## 27 december 2026: geluid, ronde 2, te horen in de kijker (#266, Claude Opus 5.6)
+
+Je hoort nu waar je bent. Op het plein ruisen de bomen, zingt een merel en klinkt zacht de stad. In de hal galmen je stappen bijna vijf seconden na, in de tunnel kort en dicht om je heen. Mensen,
+treinen en auto's hoor je niet: het station is nog leeg. Er zit geen enkele opname in, elk geluid wordt gemaakt terwijl je luistert. Online staat het nog niet: dat beslist Tim na het luisteren.
+
+### Hoe het werkt
+
+- **`web/volledig/klank.js` maakt het geluid**, op de geluidsdraad van de browser (AudioWorklet). Een traag beeld geeft zo geen gekraak. Elk oor hoort een geluid iets eerder of later, en doffer aan de
+  kant waar je hoofd ervoor zit. Daar komt de galm van de plek bij.
+- **`ruimte.js` kijkt hoe elk geluid bij je komt**, in een werker: rechtstreeks, door een ruit of deur, of om een hoek. Hoogstens vijf keer per seconde. Sta je stil en beweegt er niets, dan rust hij.
+- **`geluid.js` weet wat er klinkt**: welke bronnen er zijn, wanneer je voet de grond raakt, wanneer een klok verspringt. Hij bedient ook de knop.
+- **`geluid.toml` zegt wat, waar en hoe hard**, met een bron erbij. Een nieuw geluid is een blok in dat bestand.
+- **Iets dat beweegt, zoals later een tram**, is één regel: `const tram = geluid.bron({ klank, db, p })`, en daarna `tram.zet(p)`. Afstand, richting, galm, demping door een ruit en de toon die zakt bij
+  het voorbijrijden komen er vanzelf bij. Alleen hoe een tram klinkt moet er dan nog in, in `KLANKEN` in `klank.js`.
+- **Het volume past zich aan.** Een telefoon kan niet van een zucht wind tot een klap in je handen. Het volume volgt daarom wat aanhoudend klinkt: is dat 10 dB zachter, dan gaat het 5,5 dB omhoog. Wat er
+  ver boven uitsteekt wordt getemperd, en je eigen stappen het meest.
+- **Laden.** De 0,93 MB komt pas binnen als het model er is, en alleen als het geluid aan staat.
+- **De knop** staat rechtsboven en onthoudt je keuze; M doet hetzelfde. Een browser laat pas geluid toe na een tik. Is er nog niet getikt, dan staat de knop op uit. Bij een ander tabblad, een
+  telefoongesprek of een vergrendeld scherm stopt het geluid, en daarna komt het zacht terug. Wil de browser dat niet, dan bij de volgende tik.
+- **iPhone:** het geluid speelt naast je eigen muziek, en zwijgt als het knopje aan de zijkant op stil staat.
+
+### Twee manieren naast elkaar
+
+Het issue vroeg om deze vergelijking. **A**: de ingebouwde onderdelen van de browser, met per geluid een vertraging, vier filters en een `PannerNode` met HRTF; alleen de galm komt uit een eigen
+motor. **B**: alles in de eigen motor. Gemeten in Chrome en in de motor van Safari (WebKit op de Mac), met de galm erbij.
+
+| | A, Chrome | B, Chrome | A, Safari | B, Safari |
+|---|---|---|---|---|
+| Rekentijd met 1 geluid, deel van een rekenkern | 3,0% | 2,8% | 3,6% | 3,6% |
+| met 8 geluiden | 5,5% | 4,2% | 5,2% | 4,8% |
+| met 24 geluiden | 11,1% | 7,3% | 9,1% | 7,8% |
+| Gekraak bij een bron die met 12 m/s voorbijkomt | -41 dB | -78 dB | -43 dB | -78 dB |
+| Grootste sprong binnen 50 ms | 1,6 dB | 1,0 dB | 1,2 dB | 1,0 dB |
+
+Het is B geworden. Bij A verspringt de vertraging van een bewegend geluid een beetje, en dat hoor je als gekraak. Straks bij een tram telt dat. B klinkt ook in elke browser hetzelfde en is in Node na
+te meten zonder browser.
+
+### Een fout uit ronde 1: vitrage zonder ruit
+
+In het klankmodel zitten een ruit en de vitrage erachter vaak samen in een blokje van een halve meter, met glas aan de ene kant en stof aan de andere. Van buiten telde het glas, van binnen alleen de
+vitrage. In de wachtkamer kwam geluid van het plein daardoor maar 2 dB zachter binnen in plaats van 24. De toets `zicht` keek alleen of er iets in de weg zat, niet hoeveel het tegenhield. Nu tellen beide
+kanten mee, en meet de toets het ook: door een ruit, deur of gordijn zit 90% van de lijnen binnen 2,7 dB van het volledige model (het was 6,5), en heen is gelijk aan terug.
+
+In `toets_doos.mjs` stonden twee eisen, voor de nagalm en voor lekken, sinds ronde 1 achter een opmerking. Ze telden dus niet mee. Dat is hersteld, en de uitkomsten voldoen.
+
+### Wat je waar hoort
+
+Uit `toets_klank.mjs wat`: hoe luid iets bij je oor is op het moment dat het klinkt, in dB(A), bij een zuchtje wind. Van de vogels telt de luidste plek.
+
+| Plek | Stad | Bomen | Merel | Mussen | Kauw | Duif | Stevenskerk | Eigen stap | Nagalm |
+|---|---|---|---|---|---|---|---|---|---|
+| Plein | 39 | 44 | 63 | 44 | 50 | 11 | 56 | 49 | 1,9 s, zwak |
+| Onder de luifel | 40 | 41 | 53 | 49 | 56 | 15 | 57 | 49 | 1,0 s |
+| Bij de open deuren | 36 | 37 | 48 | 42 | 51 | 31 | 53 | 62 | 4,9 s |
+| Hal | 27 | 24 | 39 | 27 | 39 | 34 | 44 | 63 | 4,9 s |
+| Wachtkamer | 19 | 26 | 39 | 28 | 40 | 29 | 34 | 63 | 3,8 s |
+| Perron | 31 | 18 | 29 | 25 | 43 | 58 | 44 | 49 | 2,9 s |
+| Tunnel | 31 | 1 | - | 22 | 37 | 50 | 45 | 54 | 1,7 s |
+
+### Klopt het gemaakte geluid?
+
+`toets_klank.mjs` meet het geluid zelf na, zonder browser.
+
+| | Gemeten | Grens |
+|---|---|---|
+| Nagalm op vijf vaste plekken, middentonen | hoogstens 6% anders dan `ruimte.js` uitrekent | 10% |
+| Nagalm, lage en hoge tonen | hoogstens 11% | 15%, eigen keuze |
+| Sterkte van de galm, middentonen | binnen 0,3 dB | 1,5 dB |
+| Toon die in de galm blijft hangen (0 is ruis, 1 een zuivere toon): laag, midden, hoog | 0,10, 0,11 en 0,02 | 0,25, 0,15 en 0,10, eigen keuze |
+| Grootste sprong binnen 50 ms, wandeling van 286 m langs alle ruimtes | 2,5 dB | 3 dB |
+| Gekraak, ten opzichte van het geluid zelf | -41 dB | -40 dB, eigen keuze |
+| Elk geluid op 1 m tegen `geluid.toml` | binnen 0,5 dB | 1 dB |
+| Stappen op tegel, steen en hout tegen een meting, per octaaf van 250 tot 2000 Hz | binnen 2 dB | 2,5 dB, eigen keuze |
+| De octaven daarbuiten | binnen 4 dB | 5 dB, eigen keuze |
+| Toon van een vogel die zweeg terwijl jij 16 m verder liep | meteen goed (1000 Hz) | 5 Hz, eigen keuze |
+| Terugkomen na een harde stap of sprong | hoogstens 0,5 dB per 50 ms | 3 dB |
+| Storen geluiden elkaar? Drie tegelijk, tegenover elk apart opgeteld | -135 dB verschil | -90 dB, eigen keuze |
+
+Lage en hoge tonen kregen een ruimere grens dan het issue noemt. Dat is een eigen keuze: het midden, waar je oor het gevoeligst is, houdt de grens uit het issue.
+
+**Rennen en springen.** Elke harde stap drukte eerst alles weg wat er verder klonk: onder de luifel tot 9 dB, driekwart van de tijd dat je rent. Nu gaan de harde randjes van je eigen stappen eraf
+voordat ze bij de rest komen. De motor houdt nog hoogstens 1,9 dB in, onder de luifel, 1% van de tijd dat je rent.
+
+### Storingen
+
+`toets_knop.mjs` speelt 40 situaties na met een nagemaakte browser: uitzetten tijdens het ophalen, een ander tabblad, een telefoongesprek, een kapot bestand, een geluidsmotor die ermee stopt. Elke keer
+kijkt hij of je hoort wat de knop zegt, en of er geen tik klinkt. Een onafhankelijke controle van de code vond eerst negen fouten. De versie van toen zakt voor 32 van de 46 controles, deze haalt alle 48.
+Een fout in het geluid zet nooit meer het beeld stil.
+
+### Een pauk in de tunnel
+
+Voor het filmpje met alle plekken liep mijn proef in de tunnel op een vaste hoogte, en dus deels door de grond. Op het goede pad klonk elke stap daar als een pauk, en in de
+wachtkamer ook. Dat kwam door drie dingen.
+
+- **De galm hield een toon vast.** Het late deel van de galm is een netwerk van lijnen die steeds zachter rondgaan. Met twee keer acht korte lijnen (29 tot 68 ms) bleven sommige tonen hangen. Nu zijn het
+  er twee keer zestien, van 36 tot 84 ms, en de helft wordt heel langzaam langer en korter. De toets `galm` meet voortaan hoe goed je uit de galm kunt voorspellen wat er even later klinkt:
+  bij ruis kan dat niet, bij een toon wel. De oude galm zakt ervoor (laag, midden, hoog: 0,26, 0,22 en 0,24), de nieuwe haalt 0,10, 0,11 en 0,02.
+- **De stappen hadden te veel laag en te weinig hoog.** Hun klank was geschat. Er bleek een meting te bestaan van 14 lopers op 11 vloeren, met leren zolen en harde hakken: S. Rawlings en J. Magee,
+  *Acoustic Characterization of Footfall Noise*, University of Hartford, 2007, bijlage A1. Tegel, steen en hout volgen die nu per octaaf. De getallen staan in `[meting.voet]` in `geluid.toml`, en de toets
+  `geluiden` kijkt ze na. Op hout was de toon rond 125 Hz ruim 11 dB te sterk. De sterkte per vloer klopte al en is niet veranderd. Metaal, grind en gras blijven geschat.
+- **Tussen twee stappen was het volkomen stil.** Losse klappen in een galmende gang klinken als een trommel. In het echt hoor je ook je kleren. Die ritselen nu zacht mee, de hele stap door en halverwege het
+  luidst (`[geluid.kleren]`). Hoe hard is geschat (C), want een meting van gewone wol of katoen is niet gevonden.
+
+Rennen klonk daarna in de hal als hameren (83%). Wie rent landt vlakker dan wie loopt, en zet zich daarna zacht af. Dat zit er nu in, even luid als eerst.
+
+Met de kleren erbij zijn er voor het eerst twee geluiden van jezelf. Die stoorden elkaar: de weerkaatsing tegen de muren om je heen werd per geluid bijgewerkt in plaats van één keer per stukje tijd. Nu
+gaan ze samen langs die muren, en de toets `lopen` kijkt voortaan na of alles tegelijk precies de som is van elk geluid apart. Het verschil was -21 dB en is nu -135 dB.
+
+De langere galm kost rekentijd: met 24 geluiden 7,3% van een rekenkern in Chrome (was 7,0) en 7,8% in Safari's motor (was 7,1). Hoe luid en hoe lang iets op elke plek klinkt, is gelijk gebleven.
+
+### Een onafhankelijk oor
+
+Ik kan zelf niet horen. Daarom beoordeelde de geluidsherkenner van macOS (SoundAnalysis) elk geluid: herkent hij een merel in mijn merel? Eerst geijkt met echte opnames die al op de Mac staan (kerkklok 90%,
+eend 94%, krekels 96%). Hoogste zekerheid in 24 tot 30 seconden, elk geluid op zijn eigen plek met het geruis van de stad erbij:
+
+| Geluid | Eerst | Nu |
+|---|---|---|
+| Merel | vogel 91%, maar ook rookmelder 64% | op het plein vogel 94%, in de hal 67% |
+| Mussen | - | vogel 58% |
+| Kauw | - | kraai 24 tot 32%: hij roept maar af en toe. Roept hij vaker, dan 86 tot 91% |
+| Duif | duif 16% | duif 59%, maar ook uil 86% |
+| Klok van de Stevenskerk | kerkklok 32% | kerkklok 75%, in de hal 91% |
+| Stationsklok | bestek 56% | klik 51% |
+| Bladeren | ruisende bladeren 17% (klonk als waterval) | wind 66%, ruisende bladeren 37% |
+| Lopen op het plein | lopen 75% | lopen 89% |
+| Onder de kap | lopen 47% | lopen 68% |
+| In de hal | lopen 52% | lopen 49%, hamer 49% |
+| In de wachtkamer | pauk 86%, lopen 63% | hamer 48%, lopen 45%, pauk 4% |
+| In de tunnel | pauk 66%, trommel 66%, lopen 14% | hamer 41%, schuifelen 41%, lopen 31%, pauk 4% |
+| Rennen op het plein | lopen 80%, rennen 50% | lopen 79%, rennen 50% |
+| Rennen onder de kap | lopen 35%, rennen 3% | lopen 70%, rennen 50% |
+| Rennen in de hal | hamer 34%, lopen 32%, rennen 25% | hamer 59%, lopen 50%, rennen 34% |
+| Rennen in de tunnel | trommel 72%, pauk 54%, lopen 21% | hamer 38%, lopen 36%, trommel 8% |
+
+Dat zegt of een geluid herkenbaar is, niet of het mooi is of hier past. Dat hoort Tim. Binnen is het zwakste punt: de pauk is weg, maar in de hal, de wachtkamer en de tunnel twijfelt de herkenner tussen
+lopen en hameren. Harde hakken op een harde vloer lijken daar op, maar een echte opname om dat mee te vergelijken is er niet.
+
+### Lege bijgebouwen
+
+Het douanegebouw, het bestelgoederengebouw en het ketelhuis zijn in het model lege schillen. Je kunt erin, want je loopt door dichte deuren heen. `[inrichting]` in `geluid.toml` zet er voor het geluid
+bedachte spullen in (C). Nagalm voor en na: douane 7,7 en 2,1 s, bestelgoederen 7,9 en 2,1 s, ketelhuis 4,4 en 2,8 s. De kamers in het hoofdgebouw hebben al wanden, een vloer en een plafond in het model en
+klinken zoals ze er staan: leeg.
+
+### Een nieuwe levering van het gebouw
+
+`galm.bin` en `klank.bin` onthouden bij welke bouw ze horen. `volledig.sh` rekent ze opnieuw uit bij een nieuwe levering. `delen.mjs` stopt als ze bij een andere bouw horen of ontbreken, zodat een verbouwde
+hal niet nog als de oude klinkt.
+
+### Gewicht en tijd
+
+| | Gemeten | Grens |
+|---|---|---|
+| Downloaden, pas na het model | 0,93 MB | 1 MB |
+| Geheugen erbij, in Chrome, computer- en telefoonmaat | 12 tot 14 MB in vier metingen | 15 MB |
+| Hoofddraad per beeld, Chrome en Safari's motor | 0,04 ms in allebei | 0,2 ms |
+| Werker, per keer rekenen, hoogstens 5 keer per seconde | midden 2,2 en 1,9 ms, hoogste 10,3 en 8,1 ms | 15 ms |
+| Geluidsdraad met 24 geluiden, Chrome en Safari's motor | 7,3 en 7,8% van een rekenkern | 10% |
+| Twee minuten lopen | geen enkele hapering in Chrome, in Safari's motor loopt de klok gelijk | geen |
+| Beelden per seconde, Chrome en Safari's motor | 60 met geluid, 60 zonder, 60 op `main` | gelijk aan `main` |
+
+Gemeten op de Mac mini M1, 1280 x 800. Op een echte telefoon is niets gemeten: dat kan alleen Tim.
+
+Eerst leek het beeld in Safari's motor met geluid terug te vallen naar 30. Dat kwam door Blender en een browser die tegelijk de videokaart gebruikten: zonder geluid gebeurde het ook. Sindsdien schrijft de
+meting mee welk programma de videokaart gebruikt, en tellen alleen de stukken waarin de kijker hem voor zich alleen had.
+
+### Wat niet werkte
+
+| Geprobeerd | Uitkomst |
+|---|---|
+| Volume dat al het geluid volgt | een klap trok de hele hal zacht. Nu volgt het alleen de stad en de bladeren |
+| Eigen stappen even hard als in het echt | binnen overstemden ze alles. Nu worden ze het meest getemperd |
+| Stappen in een vaste maat | klonk als een metronoom. Nu wisselt de tijd per stap 2,5% |
+| Galm met twee keer acht korte lijnen | er bleef een toon hangen. Nu zijn het er twee keer zestien |
+| Stappen met niets ertussen | klonk in een lege gang als een trommel. Nu ritselen je kleren zacht mee |
+| Uitzetten door de browser meteen stil te zetten | een tik, en soms bleef het daarna stil. Nu gaat het in een kwart seconde zacht weg |
+| Stationsklok precies op de wijzerplaat | hij zat in zijn eigen plaat en was niet te horen. Nu hangt het geluid er net voor |
+| Berichten gewoon doorsturen naar het geluid | na een onderbreking kwam alles tegelijk. Nu krijgt de motor dan eenmaal de hele stand |
+
+### Zo draai je het
+
+`volledig.sh` doet alles. Los: `node galm.mjs <werkmap>`, dan `toets_doos.mjs`, `toets_station.mjs` en `toets_klank.mjs` in `gereedschap/geluid/`; bovenin staat wat ze doen. `toets_klank.mjs opname <map>`
+maakt van dertien plekken een geluidsbestand met overal dezelfde klap en stappen. `toets_knop.mjs` controleert de knop en de storingen.
+
+## 27 december 2026: het geluid klaar voor online (#266, Claude Opus 5.6)
+
+Tim luisterde naar het geluid en vond het goed. Aan de klank is niets veranderd. Dit stuk gaat over wat er nodig was om het online te kunnen zetten.
+
+### Wie er al was, haalt alleen het geluid op
+
+De kijker zet achter elk bestand van het model een versie, en een browser haalt een naam die hij al heeft nooit opnieuw op. Het geluid telde mee in die versie. Iedereen die al eens was geweest, had daardoor het
+hele model opnieuw opgehaald: 295 MB met een telefoon, 385 MB met een computer. `delen_site.mjs` rekent de versie van het model nu uit zonder het geluid. Het geluid heeft zijn eigen versie: het merk in
+`inhoud.geluid`, dat de kijker achter `klank.bin` en `galm.bin` zet. Verandert later alleen het geluid, dan komt ook alleen het geluid opnieuw binnen.
+
+Nagemeten in Chrome, met eerst de versie die nu online staat en daarna op hetzelfde adres de nieuwe, vanaf dezelfde plek: van de 271 bestanden van het model kwam er niet één opnieuw binnen. Wel de lijst, de code en
+het geluid, samen 1,8 MB. In de motor van Safari kon dat nu niet: die bewaart weinig als de schijf bijna vol is, en dat is hij op deze Mac. Daar kwam ook bij twee keer dezelfde versie bijna alles opnieuw.
+
+De site neemt voortaan altijd het bestand zelf mee, ook als er in de map met delen een snelkoppeling staat. Zo'n snelkoppeling werkt lokaal wel, maar was online een ontbrekend bestand geweest.
+
+### Een bezoeker nagespeeld
+
+De site zoals hij online zou komen, op een server die zich gedraagt als GitHub Pages. De browser had geen voorgeschiedenis en geen toestemming vooraf voor geluid. Klikken, tikken en toetsen waren echt, dus niet
+vanuit de code van de pagina. In Chrome en in de motor van Safari, op 1280 x 800 en 390 x 760: 84 controles, geen fout.
+
+| Wat de bezoeker doet | Wat er gebeurt |
+|---|---|
+| De hele film uitkijken en niets aanraken | het model komt in beeld en het blijft stil; de knop staat op stil |
+| Voor het eerst tikken | geluid na ongeveer 0,1 s |
+| Tijdens de film op "Naar het station" drukken | onder de film klinkt niets, daarna komt het geluid zacht op zonder nog een tik |
+| De luidspreker of M | uit na 0,4 s, en direct weer aan |
+| Naar de hal | de nagalm gaat van 1,9 naar 4,9 s |
+| Een tweede bezoek | het korte begin, en weer geluid na de eerste tik |
+| Het geluid uitzetten en terugkomen | het blijft uit, en het geluid wordt niet opgehaald |
+
+Niet getoetst: een echte telefoon.
+
+### Online
+
+Sinds 27 december 2026, 9.19 uur: `gh-pages` 6ac049bd, gebouwd uit e6bbb4e6 (in `main` met 8978af2b). Alleen `proef-volledig/` is vervangen; het model en de film zijn gelijk gebleven. Rennen, springen en bukken
+(#263) kwamen tegelijk online. `weer.js` en `lucht.js` (#264) zijn weggelaten, want de kijker laadt ze nog niet. Teruggaan: 8122040e.
+
+Daarna op de echte pagina nagekeken:
+
+- De code, de lijst en het geluid op de pagina zijn gelijk aan wat is geplaatst.
+- `/proef/` stuurt door naar `proef-volledig/`, en `/proef/?gewoon` blijft de gewone kijker.
+- Dezelfde bezoeker als hierboven, in Chrome en in de motor van Safari, op computer- en telefoonmaat: 56 controles, geen fout.
+- Een herhaling in de motor van Safari ging halverwege mis. Een ander programma had de hele videokaart nodig, en dan stopt Safari zelf het proces waar WebGPU in draait (`WebGPU::crashGPUProcess` in het rapport van
+  macOS). De kijker laadde zichzelf opnieuw, zoals hij hoort te doen. Het geluid had er niets mee te maken.
+
+### Nog open
+
+Beide punten zijn later op de dag hersteld, zie "vier kleine fouten in de kijker hersteld". Online staan ze daarmee nog niet.
+
+- **"Overslaan" doet in Safari op een Mac soms niets zolang het model nog laadt.** Dit zat al in de film. `toonStand()` in `film/speler.js` schrijft de tekst van de knop bij elke laadstap opnieuw, ook als die gelijk
+  blijft. Gebeurt dat tussen het indrukken en het loslaten, dan geeft WebKit geen klik. Bij een verbinding van 100 Mbit/s gingen zo 3 van de 12 klikken verloren; nog een keer klikken helpt. In Chrome gebeurt het niet.
+  Schrijf je de tekst alleen als hij verandert, en dan in het tekstdeel dat er al staat, dan komen ze alle 12 aan. Hoe het op een iPhone gaat, is niet getoetst.
+- **In een smal venster op een computer loopt de regel met toetsen onder de geluidsknop door.** Op een telefoon staat daar een andere, kortere regel.
+
+## 27 december 2026: meten op een echt toestel, met één knop (#264, Claude Opus 5.6)
+
+De grenzen voor het weer (1,0 en 2,0 ms, 10 en 25 MB) zijn **voorlopig**: ze zijn vooraf gekozen en nooit op een telefoon gemeten. De eigenaar wil dat ze uit de praktijk komen.
+Daarom is "Rondje meten" uitgebreid tot "Toestel meten". Met `#meten` achter het adres staat het meetscherm meteen open.
+
+| Deel | Wat het doet |
+|---|---|
+| Rondje | het vaste rondje van een halve minuut, waarin de kijker zelf de scherpte kiest |
+| Steeds meer werk | dezelfde vlucht met vaste scherpte en 1, 2, 3, 4, 6, 8, 11 en 15 ms extra werk voor de videokaart per beeld, tot het beeld drie keer achter elkaar inzakt |
+| Warm | doorvliegen tot tien minuten na het begin, en dan allebei nog eens |
+
+- **Inzakken** is 8% minder beelden per seconde, of een traagste 5% die een kwart lager ligt dan in de beste stap. Dat is een keuze, geen gemeten grens van wat iemand ziet.
+- **Het extra werk wordt op het toestel zelf geijkt.** Zo werkt het ook in een browser die geen tijden van de videokaart geeft. De milliseconden zijn daardoor een schatting.
+- **De uitslag** is tekst om te kopiëren, en is er na het eerste rondje al. Er wordt niets verstuurd.
+- **Valt de pagina weg,** dan staat in de volgende uitslag waar en na hoeveel seconden. Zo blijkt uit de praktijk of het geheugen past.
+- **Geluid kost ook rekentijd.** In de uitslag staat daarom of het tijdens de meting klonk: aan, uit, of welk deel van de tijd.
+- **Haperde het ook zonder extra werk,** dan staat er "onrustig" bij.
+- **Kosten als je niet meet:** één extra aanroep per beeld die niets doet, en een klein bestand erbij.
+
+### Getoetst
+
+- `node gereedschap/meetproef.mjs`, nieuw: vindt bij nagespeelde toestellen steeds de juiste grens, ook als de eerste stap verstoord is.
+- In een browser op telefoonformaat, op de Mac mini, met de knoppen zelf: drie keer helemaal, met één minuut in plaats van tien voor het warm worden. De laatste keer met de eindversie.
+  Ook stoppen, afbreken en opnieuw openen, en een scherm van 320 x 568.
+- Op een stille computer: 60 beelden per seconde, traagste 5% ook 60, en 8 tot 11 ms ruimte. Draaide Blender van een andere sessie mee, dan was dat 2 tot 8 ms.
+  **Dit zijn getallen van een Mac en ze zeggen niets over een telefoon.**
+
+### Nog open
+
+- Niet geprobeerd in Safari, niet op een echte telefoon, en niet met de volle tien minuten.
+
+## 27 december 2026: vier kleine fouten in de kijker hersteld (#266, Claude Opus 5.6)
+
+De review-agent vroeg om de fouten die bij het nakijken van de openbare pagina bleken in één keer te herstellen. De balk "Meer" kwam daar bij het herstellen nog bij. De klank, het model en de beelden van de film zijn
+niet veranderd.
+
+| Wat er misging | Waar het door kwam | Voor | Na |
+|---|---|---|---|
+| "Overslaan" bij de film deed in Safari op een Mac soms niets zolang het model laadde | de tekst van de knop werd bij elke laadstap vervangen | 3 van de 12 klikken kwijt | 0 van de 16 |
+| De balk onderin met "Meer" ging daar soms niet open | de tekst in de balk werd twee keer per seconde vervangen | 12 van de 60 klikken kwijt | 0 van de 60 |
+| M als allereerste toets zette het geluid in Chrome uit in plaats van aan | elke toets maakt het geluid wakker, en M zette het daarna meteen weer uit | uit | aan |
+| In een smal venster liep de regel onder de knoppen onder de geluidsknop door | de regel mocht niet op twee regels staan | mis bij 480 beeldpunten en smaller, op een telefoon bij 320 | twee regels, vrij van de knop |
+
+De tekst wordt nu op zijn plaats gewijzigd, met `schrijf()` uit `film/speler.js`. Ook de knop "Stoppen" van het meetscherm gebruikt die. Een kale proefpagina laat zien dat dat het verschil maakt: vervang je de tekst van een knop terwijl de muisknop
+ingedrukt is, dan komen in WebKit 0 van de 12 klikken aan, ook als er dezelfde tekst terugkomt. Wijzig je hem op zijn plaats, dan 12 van de 12. In Chrome maakt het niet uit. Bij de vijf gemiste
+klikken op "Meer" die ik nakeek, was de tekst inderdaad tussen het indrukken en het loslaten vervangen.
+
+`gereedschap/geluid/toets_knop.mjs` speelt nu ook M en W als allereerste toets na, in een browser die het geluid meteen begint en in een die er even over doet. Op de code die online staat, geeft hij voor M twee fouten; op
+de herstelde code geen.
+
+### Getoetst, met het meetscherm van #264 erbij
+
+De site zoals hij online zou komen: `main` met deze herstellingen. Het model en de film zijn gelijk aan wat er nu online staat; alleen `index.html`, `pagina.js`, `geluid.js`, `film/speler.js` en het nieuwe `meten.js` verschillen.
+
+- **Een bezoeker nagespeeld**, net als vanochtend, in Chrome en in de motor van Safari, op 1280 x 800 en 390 x 760: 84 controles, geen fout. Nieuw erbij: M als eerste toets, en zestig keer klikken op "Meer".
+- **In de motor van Safari moesten vijf ritten over.** Andere programma's gebruikten de videokaart, en dan stopt WebKit het proces waar WebGPU in draait. Bij vier ligt een rapport van macOS met
+  `WebGPU::crashGPUProcess`; bij de vijfde meldde de pagina zelf dat hij de videokaart kwijt was. Vanochtend gebeurde dat ook met de versie die online staat. De kijker laadt zichzelf dan opnieuw; gebeurt het vlak achter elkaar, dan stapt hij over op de gewone kijker.
+- **Het meetscherm met echt geluid**, in Chrome en in de motor van Safari, in de telefoonstand: met `#meten` staat het open, na het eerste rondje is de uitslag er, en daarin staat juist of het geluid aan of uit
+  was. Kopiëren, stoppen (na 2 tot 3 seconden) en sluiten werken. Alleen het eerste deel is gedraaid, niet de hele meting van dertien minuten.
+- **Geluid kost geen beelden**, gemeten met dat meetscherm in de motor van Safari, in de telefoonstand, met een videokaart die niemand anders gebruikte: 60 beelden per seconde met geluid, en twee keer 60 zonder. De
+  traagste 5% was 49 met geluid, en 52 en 54 zonder. De vierde meting brak af: macOS sloot de pagina, omdat het geheugen van deze Mac op was (`JETSAM_REASON_MEMORY_IDLE_EXIT`).
+
+Niet getoetst: een echte telefoon. De getallen hierboven komen van een Mac mini en zeggen niets over een telefoon.
+
+## 27 december 2026: het levende weer in de volledige kijker, als proef (#264, Claude Opus 5.6)
+
+Zon, lucht, wolken, schaduw, weerkaatst licht, spiegelbeelden, lampen en mist volgen nu één moment en één soort weer. **De schakelaar staat uit.** Hij zit in "meer": Levend weer
+(proef). Pas als je hem aanzet, haalt de pagina de code en het licht op (ongeveer 2,3 MB). In het adres kan het ook: `#levend&tijd=1937-06-21T19:15Z&soort=licht&tempo=60`. De tijd is
+wereldtijd, de soort een van de zes uit `weer.js`, en tempo is hoeveel keer zo snel de zon loopt; zonder tempo staat hij stil.
+
+### Hoe het werkt
+
+- **Weerkaatst licht** (`weerlicht.js`, `gereedschap/licht_raster.py`): een grof raster, 4 m buiten en 2 m in de hal, van 24 berekende zonnestanden. Voor elke zon mengt de kijker hoogstens
+  drie standen, verdeeld over een paar beelden. De fijne tekening komt uit de lichtkaart die er al was.
+- **Lampen** zijn apart berekend, met een zwarte hemel. Een eerste poging trok twee berekeningen van elkaar af; de ruis daarvan liet 's nachts het dak oplichten.
+- **Spiegelbeelden:** in het rondom-beeld uit Blender krijgt elk punt met precies de kleur van de oude lucht de lucht van nu. Gebouwen en grond worden als geheel lichter of donkerder.
+- **Mist** ligt over de gebouwen, niet over de hal als je daar staat. **Onder de horizon** ligt nu land dat meekleurt en donker wordt, zonder huizen of bomen.
+- **Meten:** "Toestel meten" doet het rondje zonder weer, met weer, met een snelle zon en nog eens zonder, en zoekt met en zonder weer hoeveel werk erbij past. Dat duurt ongeveer 16 minuten.
+
+### Hoe goed klopt het weerkaatste licht?
+
+Verschil met de volledige berekening in stops, met het hemellicht erbij. Elke stand is getoetst zonder dat hij zelf meedeed, dus met grotere gaten dan in de kijker. Alleen t1 zit ook in de
+kijker niet in het raster. De eis uit ronde 1 is 0,25, 1,0 en 1,5, en gold voor alle onderdelen samen. Hier staan buiten en hal apart.
+
+| Zon (azimut, hoogte) | Buiten: helft, lichte plekken 95%, alles 95% | Hal: helft, lichte plekken 95%, alles 95% |
+|---|---|---|
+| t1: 150, 48 (middag) | 0,03, 0,43, 0,82 | 0,22, 0,88, 0,89 |
+| h3: 180, 38 | 0,02, 0,35, 0,79 | 0,05, 0,56, 0,55 |
+| k6: 145, 16,5 | 0,02, 0,31, 0,42 | **0,35, 1,88, 1,81** |
+| l5: 180, 13 | 0,05, 0,28, 0,56 | **0,44, 1,36**, 1,34 |
+| m1: 130, 14 | 0,02, 0,25, 0,41 | **0,39, 1,73, 1,64** |
+| m2: 250, 13 | 0,04, 0,35, 1,07 | **0,34, 1,65, 1,64** |
+| k8: 264, 8 | 0,04, 0,31, 0,82 | 0,23, **1,08**, 1,08 |
+
+- **Buiten haalt de eis overal, de hal niet bij een lage zon.** Daar vallen vlekken zonlicht door de ramen, en die verschuiven meters tussen twee standen. Een raster van 1 m hielp nauwelijks.
+  Het is wel steeds beter dan de lichtkaart van nu laten staan: die zit er in dezelfde toetsen 1,06 tot 3,25 naast (alles, 95%).
+- **De zon loopt zonder sprong:** over vijf dagen is de grootste verandering 0,2% per halve seconde, en die krimpt mee met de tijdstap. Hij staat hoogstens 7,8 graden buiten de berekende
+  standen, bij zonsopkomst op 21 juni.
+
+### Wat kost het?
+
+Een hele meting op telefoonformaat (780 x 1688), op een Mac mini M1 zonder ander werk op de videokaart, met één minuut warm worden in plaats van tien:
+
+| | Beelden per seconde, traagste 5% | Scherpte | Past er nog bij |
+|---|---|---|---|
+| Zonder weer | 60, 60 | 100% | 11 ms |
+| Met weer | 60, 60 | 100% | 6 ms |
+| Met weer, zon 60 keer zo snel | 60, 60 | 100% | niet gemeten |
+| Nog eens zonder weer | 60, 60 | 100% | |
+| Warm, zonder en met weer | 55, 25 en 60, 60 | 75% en 100% | 8 en 6 ms |
+
+- **Voorlopig:** dit is een Mac, geen telefoon. Het weer neemt een deel van de speelruimte. Of een telefoon die heeft, moet daar blijken.
+- **Warm zonder weer haperde het**, terwijl het met weer goed ging. Dat komt dus niet door het weer; waardoor wel, is niet uitgezocht.
+- **Geheugen:** 23,8 MB erbij (lucht 15,6, spiegelbeelden 6,3, weerkaatst licht 1,9), plus ongeveer 5 MB werkgeheugen. De grenzen uit ronde 1 waren 25 en voor een telefoon 10 MB. Een telefoon krijgt een
+  kleinere koepel, maar dat totaal is niet gemeten.
+- **Eén keer viel de videokaart weg** tijdens een meting, terwijl Blender en het lichtprogramma ernaast draaiden en het geheugen krap was. Twee hele metingen daarna gingen goed, en vijftien keer aan- en uitzetten
+  ook: alle texturen worden vrijgegeven. De oorzaak is niet gevonden.
+
+### Getoetst
+
+- **Uit is gelijk aan `main`:** op plein, hal, onder de kap en van boven, met vaste scherpte. Het verschil is niet groter dan tussen twee keer dezelfde pagina openen.
+- `toets.mjs`, `toets_licht.mjs` (nieuw) en `meetproef.mjs` (uitgebreid) gaan goed. De schakelaar is bediend op 390 x 844.
+
+### Nog open
+
+- Meten op een echte telefoon en in Safari, en daarna de gemeten grenzen in het issue.
+- Het raster en de volledige berekening blind naast elkaar laten beoordelen.
+- De hal bij een lage zon, en perron, tunnel en hal in de spiegelbeelden: die worden alleen als geheel lichter of donkerder.
+- 's Nachts zijn er geen sterren en maar weinig licht buiten: de straatlantaarns verlichten het plein nauwelijks.
+- Regen heeft nog geen druppels en maakt de straat niet nat (ronde 3), en er is nog geen bediening voor tijd en soort weer (ronde 4).
+
+### Hersteld: te licht na een sprong in de tijd (#264, Claude Opus 5.6)
+
+Na een sprong, bijvoorbeeld naar 1937-03-20T17:45Z, was het beeld seconden lang overbelicht. Gevonden door de review-agent. De eerste metingen van de lucht lazen de koepel voordat die met de
+nieuwe zon was gerekend: 60 keer te donker. Daarna kroop de belichting met de trage volger terug. Nu telt een meting pas als de hele koepel klaar is, tellen metingen van vóór de sprong niet mee, en begint
+de belichting zolang opnieuw. Bij aanzetten wisselt de kijker pas als het licht klopt.
+
+| Belichting (stops) | Vlak na de sprong | Eindwaarde |
+|---|---|---|
+| Eerst | 6,4 | 3,2 na ruim 2 seconden, en langer als het toestel druk is |
+| Nu | 2,9 na 0,1 s, 3,1 na 0,4 s | 3,2 |
+
+Ook getoetst: van avond naar nacht, van nacht naar een zomermiddag, en uit en weer aan. Alleen in Chromium op de Mac.

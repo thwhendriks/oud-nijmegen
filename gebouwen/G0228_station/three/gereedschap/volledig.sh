@@ -65,6 +65,7 @@ achterkant() {   # vlakken die je van achteren ziet krijgen een achterkant; daar
 licht() { export LICHT_METAL="$G/licht/licht.metal"; "$BAK/lichtprog" dubbel "$LICHT" && "${PY[1]}" -W ignore "$G/voorrang.py" "$LICHT" "$UIT" && caffeinate -i "$BAK/lichtprog" bak "$LICHT" 1024 6; }
 opslag() { "${PY[1]}" -W ignore "$G/licht_opslag.py" "$LICHT" "$UIT" && rm -f "$LICHT"/licht_*.bin "$LICHT/vorm.bin" "$LICHT/dubbel.bin"; }     # licht_vorm.mjs maakt de vorm in 10 s opnieuw
 delen() { THREE_UIT="$UIT" THREE_SITE="$SITE" THREE_DELEN="$DELEN" caffeinate -i node "$G/delen.mjs" alles; }
+geluid() { THREE_UIT="$UIT" THREE_DELEN="$DELEN" caffeinate -i node "$G/geluid/galm.mjs" "$BAK/geluid" && rm -rf "$BAK/geluid"; }      # hoe het station klinkt: 6 min op de videokaart
 
 zeg "volledig model van versie ${COMMIT[1,8]}, uitvoer in $BAK"
 stap bouw bouw
@@ -75,5 +76,8 @@ stap achterkant achterkant
 stap licht licht
 stap opslag opslag
 stap delen delen
+stap geluid geluid
 [ "$DROOG" = "--droog" ] && exit 0
+# klank.bin en galm.bin zijn uitgerekend met een bouw: van een andere bouw klinkt een verbouwde hal nog als de oude
+THREE_DELEN="$DELEN" node "$G/delen.mjs" keur > "$LOG/keur.log" 2>&1 || { grep '^Error' "$LOG/keur.log"; stop "het geluid hoort niet bij dit model. Haal $BAK/geluid.klaar weg en geef dezelfde opdracht nog eens"; }
 zeg "KLAAR. Niet gepubliceerd: de data staat in $DELEN. Met \"node delen.mjs site\" komt de pagina erbij, in $SITE/volledig"

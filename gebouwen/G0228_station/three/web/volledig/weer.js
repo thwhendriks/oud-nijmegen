@@ -1,0 +1,74 @@
+// Zon, maan en weer als getallen: waar de zon staat en hoe de lucht eraan toe is. Zuivere functies, zonder videokaart en zonder pagina,
+// dus los te toetsen (gereedschap/weerproef/toets.mjs) en later per plek in de stad op te vragen.
+import { getMoonIllumination, getMoonPosition, getPosition } from './lib/suncalc.js';
+
+/** Het station, en de richting van de lengteas (graden vanaf het noorden, met de klok mee; [ligging].lengteas_graden in gebouw.toml).
+ *  In de kijker loopt x langs die as en wijst z naar het plein, 90 graden verder. */
+export const PLEK = { breedte: 51.8434, lengte: 5.8532, as: 14 };
+const RAD = Math.PI / 180, klem = (x, a, b) => Math.min(b, Math.max(a, x)), meng = (a, b, t) => a + (b - a) * t;
+export const glad = (x, a, b) => { const t = klem((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+/** Azimut en hoogte (graden) naar een richting in de assen van de kijker. */
+export function richting(azimut, hoogte, as = PLEK.as) {
+  const a = (azimut - as) * RAD, h = hoogte * RAD;
+  return [Math.cos(a) * Math.cos(h), Math.sin(h), Math.sin(a) * Math.cos(h)];
+}
+/** En terug: { azimut, hoogte }. */
+export function stand([x, y, z], as = PLEK.as) {
+  return { azimut: (((Math.atan2(z, x) / RAD + as) % 360) + 360) % 360, hoogte: Math.asin(klem(y, -1, 1)) / RAD };
+}
+/** Zon en maan op een tijdstip (Date, dus UTC: zomertijd en winteruur zijn dan al verwerkt). */
+export function hemellichamen(tijd, plek = PLEK) {
+  const z = getPosition(tijd, plek.breedte, plek.lengte), m = getMoonPosition(tijd, plek.breedte, plek.lengte);
+  return {
+    zon: { azimut: z.azimuth, hoogte: z.altitude, richting: richting(z.azimuth, z.altitude, plek.as) },
+    maan: { azimut: m.azimuth, hoogte: m.altitude, richting: richting(m.azimuth, m.altitude, plek.as), deel: getMoonIllumination(tijd).fraction },
+  };
+}
+
+// Elke soort weer is een rij getallen, zodat elke overgang vanzelf een geldig weer is.
+//   dek: deel van de lucht met wolken; dikte: hoe dicht en hoog ze zijn; sluier: hoge ijswolken; stof: stof en vocht in de lucht (1 = gewone
+//   schone lucht); mist: hoe snel de verte verdwijnt (per km); regen: mm per uur; nat: hoe nat de straat is; wind: m/s
+export const SOORTEN = {
+  helder: { dek: 0.0, dikte: 0.3, sluier: 0.25, stof: 1.0, mist: 0.02, regen: 0, nat: 0, wind: 3 },
+  licht: { dek: 0.42, dikte: 0.5, sluier: 0.35, stof: 1.0, mist: 0.03, regen: 0, nat: 0, wind: 5 },
+  zwaar: { dek: 1.0, dikte: 0.75, sluier: 0, stof: 1.2, mist: 0.08, regen: 0, nat: 0, wind: 6 },
+  mist: { dek: 0.75, dikte: 0.35, sluier: 0, stof: 2.5, mist: 6, regen: 0, nat: 0.35, wind: 1 },
+  regen: { dek: 1.0, dikte: 1.0, sluier: 0, stof: 1.4, mist: 0.35, regen: 4, nat: 1, wind: 8 },
+  opklaring: { dek: 0.55, dikte: 0.95, sluier: 0.15, stof: 0.8, mist: 0.03, regen: 0, nat: 0.8, wind: 7 },
+};
+export const GRENS = { dek: [0, 1], dikte: [0.1, 1], sluier: [0, 1], stof: [0.3, 6], mist: [0.005, 20], regen: [0, 20], nat: [0, 1], wind: [0, 25] };
+
+/** Halverwege twee soorten weer. Mist en stof gaan als verhouding: van 0,02 naar 6 is halverwege 0,35 en geen 3. */
+export function meng2(a, b, t) {
+  return Object.fromEntries(Object.entries(GRENS).map(([k, [laag, hoog]]) => [k, klem(k === 'mist' || k === 'stof' ? Math.exp(meng(Math.log(a[k]), Math.log(b[k]), t)) : meng(a[k], b[k], t), laag, hoog)]));
+}
+/** Laat het weer naar een doel lopen. tel: na hoeveel seconden 63% van het verschil weg is. De straat droogt trager dan hij nat wordt. */
+export function stap(nu, doel, dt, tel = 8) {
+  const t = 1 - Math.exp(-dt / tel), uit = meng2(nu, doel, t);
+  uit.nat = meng(nu.nat, doel.nat, 1 - Math.exp(-dt / (doel.nat < nu.nat ? tel * 4 : tel)));
+  return uit;
+}
+
+// ---------------------------------------------------------------- de dampkring, voor de kleur van de zon
+/** De lucht zoals webgpu-sky-atmosphere hem wil hebben. Stof schaalt de verstrooiing aan deeltjes. */
+export function dampkring(basis, stof) {
+  const s = (rij) => rij.map((x) => x * stof);
+  return { ...basis, mie: { ...basis.mie, scattering: s(basis.mie.scattering), extinction: s(basis.mie.extinction) } };
+}
+/** Welk deel van het zonlicht door de dampkring komt (rood, groen, blauw), voor wie op `hoog` km staat. Ook net onder de horizon. */
+export function doorDampkring(lucht, hoogte, hoog = 0.05) {
+  const R = lucht.bottomRadius, top = R + lucht.height, r = R + hoog, mu = Math.sin(hoogte * RAD);
+  const grond = r * r * (mu * mu - 1) + R * R;
+  if (mu < 0 && grond > 0) return [0, 0, 0];
+  const eind = -r * mu + Math.sqrt(Math.max(0, r * r * (mu * mu - 1) + top * top)), n = 64, d = [0, 0, 0], o = lucht.absorption;
+  for (let i = 0; i < n; i++) {
+    // kleine stappen dichtbij, waar de lucht dik is
+    const a = eind * (i / n) ** 2, b = eind * ((i + 1) / n) ** 2, t = (a + b) / 2, h = Math.max(0, Math.sqrt(r * r + t * t + 2 * r * mu * t) - R), l = h < o.layer0.height ? o.layer0 : o.layer1;
+    const ray = Math.exp(h * lucht.rayleigh.densityExpScale), mie = Math.exp(h * lucht.mie.densityExpScale), oz = klem(l.linearTerm * h + l.constantTerm, 0, 1);
+    for (let k = 0; k < 3; k++) d[k] += (b - a) * (lucht.rayleigh.scattering[k] * ray + lucht.mie.extinction[k] * mie + o.extinction[k] * oz);
+  }
+  return d.map((x) => Math.exp(-x));
+}
+/** Welk deel van de zonneschijf boven de horizon uitkomt. */
+export const schijf = (hoogte) => glad(hoogte, -0.27, 0.27);
