@@ -2884,6 +2884,7 @@ Bij het vergelijken van het oude en het nieuwe model bleek de natuurstenen lijst
   waarvan 21 in de hal, is het gewone beeld naast hetzelfde beeld op zijn fijnst gelegd: 0,39 promille van de beeldpunten wijkt nog zichtbaar af. Voor het herstel was dat 2,22, en in het vorige model 0,82.
 - **Eerst geprobeerd:** alleen de helemaal zwarte punten vullen. Dat hielp te weinig (20 tot 33% bleef te donker), want veel verstopte punten krijgen nog een heel klein beetje licht. Het licht vijf keer zo zwaar
   laten tellen bij het vereenvoudigen hielp ook, maar kost ongeveer 10% meer driehoeken in beeld. Dat is niet gedaan.
+- **Bewaren.** `delen.mjs` heeft nu altijd `kanten.json` en `kanten.bin` van het lichtprogramma nodig (`THREE_LICHT`). Ruim die na het bakken dus niet op.
 - **Geleerd.** Een fout die alleen op afstand te zien is, valt niet op in een beeld van dichtbij. Vergelijk dus ook de versies met elkaar: `KEUZE.stilDrempel` op 0,12 in de kijker geeft alles op zijn fijnst.
 
 Lopen, vliegen en springen gaan net zo goed als in het vorige model (`loopproef.mjs` en `springproef.mjs`).
@@ -2891,11 +2892,12 @@ Lopen, vliegen en springen gaan net zo goed als in het vorige model (`loopproef.
 Er vallen ook een paar extra strepen zon op de vloer bij de loketten. Die kloppen: nagerekend met een lijn van elke plek op de vloer naar de zon valt er in totaal 0,08 m2 zon bij, langs het slankere zuiltje
 van de luifel.
 
-### Gevonden, niet hersteld: een open spleet boven de gaanderij
+### Gevonden, niet hersteld: een open spleet boven de gaanderij (#288)
 
-Kijk je in een zijbeuk van de hal recht omhoog, dan zie je boven de gaanderij een zwarte strook met een randje lucht. Het plafond boven die gang loopt daar niet door tot aan de buitenmuur. Een lijn vanaf de
-vloer van de hal door de spleet raakt niets meer: aan het perron gaat hij op 12 m hoogte door y 12,8 tot 14,3, bij x -11 tot -7. Aan het plein is de spleet smaller, bij x -10 en y 1,4. In de noordelijke
-zijbeuk is het hetzelfde. In het middenschip is het wel dicht. De spleet zat ook al in het vorige model en heeft niets met de ornamenten te maken.
+Kijk je in een zijbeuk van de hal omhoog, dan zie je boven de gaanderij een zwarte strook met een randje lucht. Het plafond en de muur raken elkaar daar niet. Aan het perron is het 20 cm breed en 40 cm
+hoog open, aan het plein 7 bij 14 cm, in alle twaalf vakken van de twee zijbeuken. In het middenschip is het dicht. Oorzaak: `onder_dak()` in `bouwlib/interieur.py` snijdt het binnenwerk af langs het
+steile dakvlak, doorgetrokken tot aan de muur. Het echte dak heeft daar een holle voet en ligt 27 tot 49 cm boven het plafond, dus er hoeft niets weg. De spleet zat ook al in het vorige model en heeft
+niets met de ornamenten te maken.
 
 ### Twee keer liep de schijf vol
 
