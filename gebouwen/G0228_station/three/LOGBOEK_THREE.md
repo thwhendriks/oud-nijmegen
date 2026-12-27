@@ -2698,3 +2698,41 @@ Daarna op de openbare pagina nagekeken:
   overgeslagen, op telefoonformaat in Chromium. "Begin met meten" startte daar ook.
 
 **Niet nagekeken:** de motor van Safari, omdat de videokaart in gebruik was, en een echte telefoon.
+
+## 27 december 2026: het volume volgt de wind, en de bomen ruisen op de vlagen in beeld (#266, Claude Opus 5.6)
+
+De sessie van het levende weer (#264) vroeg of het windgeluid goed klinkt tot 8 m/s. Dat was niet zo. Online speelt het niet: daar waait het hoogstens 6 m/s.
+
+**De fout.** Het volume volgt alles wat aanhoudend klinkt, zoals de stad en de bladeren (`mengen` in `klank.js`). Daarbij rekende het met een vaste wind. Bij harde wind werden de bladeren en de verte dus luider,
+maar ging het volume niet omlaag. De grens in de motor moest het dan inhouden, en dat klinkt geknepen.
+
+Hoe vaak de grens meer dan 1 dB inhoudt, en hoeveel hoogstens, stilstaand:
+
+| Wind | Plein, eerst | Plein, nu | Perron, eerst | Perron, nu |
+|---|---|---|---|---|
+| 3 m/s | nooit | nooit | nooit | nooit |
+| 6 m/s | 1%, 1,9 dB | nooit | nooit | nooit |
+| 8 m/s | 19%, 6,1 dB | nooit | 9%, 4,0 dB | nooit |
+| 12 m/s | 100%, 9,5 dB | nooit | 100%, 11,5 dB | nooit |
+| 18 m/s | 100%, 17,9 dB | 1%, 1,7 dB | 100%, 20,2 dB | 0%, 0,9 dB |
+| 25 m/s, het meeste dat het weer kan geven | 100%, 23,4 dB | 20%, 4,2 dB | 100%, 26,4 dB | 6%, 3,2 dB |
+
+Bij 3 m/s klinkt alles precies als eerst. Bij 6 m/s, de stand "bewolkt" online, gaat het volume op het plein nu 5,6 dB omlaag: de bladeren blijven voorop, de vogels en je eigen stappen worden zachter. Een vlaag hoor je nog
+helemaal: het volume volgt de gewone wind, niet elke vlaag.
+
+**Wordt het niet te hard of te zacht?** Van 3 naar 8 m/s wordt het bij je oor op het perron 12 dB luider en op het plein 8,5 dB, waar bij weinig wind de vogels al meetellen. Drie veldmetingen geven 10, 22 en 34 dB; de bron
+staat bij `[geluid.verte]` in `geluid.toml`.
+
+**Dezelfde vlagen als in beeld.** In het levende weer buigen de bomen op vlagen die over het plein trekken. `geluid.wind(m/s, klok)` neemt nu de klok van die bomen aan, en rekent dan met dezelfde som. Zo ruist een boom als hij
+buigt. Zonder klok, zoals online, komen de vlagen uit een tabel met toeval, net als eerst. De motor heeft een eigen klok en krijgt om de 5 seconden bericht om gelijk te blijven, geen bericht per beeld.
+
+Getoetst met het nieuwe `toets_klank.mjs wind`, zonder browser:
+
+- wat `klank.js` denkt dat harder waaien doet, klopt binnen 1,5 dB met het gemaakte geluid, van 1 tot 25 m/s
+- tot en met 12 m/s hoeft de grens op het plein, onder de luifel, in de hal en op het perron nooit in te grijpen
+- de som van de vlagen is gelijk aan die op de tak van het levende weer (`claude/g0228-wind`, `19e69e02`): 0 verschil. Zodra die in `main` zit, kijkt de toets dat elke keer na
+- een minuut met een hapering van 0,4 s in het beeld: binnen 3 s lopen de klok van het beeld en die van het geluid weer gelijk, verder zijn ze hoogstens 0,02 s van elkaar. Het ruisen verspringt niet
+
+Met opzet ingebouwde fouten, een andere vlaag en een volume dat de wind niet volgt, vindt de toets allebei. `toets_klank.mjs` galm, lopen, grens, geluiden en wat, en `toets_knop.mjs`, slagen ook.
+
+**Niet nagekeken:** hoe het klinkt in een browser met het levende weer erbij. Dat kan pas als de tak van #264 in `main` zit en de videokaart vrij is. Regen heeft nog geen geluid; dat is de volgende stap.

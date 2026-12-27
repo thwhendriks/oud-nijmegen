@@ -4,6 +4,7 @@
 //   node toets_klank.mjs galm       een klap op vaste plekken: klopt de nagalm, het begin ervan en de sterkte, en blijft er geen toon hangen?
 //   node toets_klank.mjs lopen      een wandeling met aanhoudende bronnen: springt of klikt er iets, en storen ze elkaar?
 //   node toets_klank.mjs grens      lopen, rennen en springen met alles aan: hoe vaak wordt het geluid ingehouden, en hoor je het terugkomen?
+//   node toets_klank.mjs wind       van een zucht tot storm: gaat het volume mee, en ruisen de bomen op de vlagen waar ze in beeld op buigen?
 //   node toets_klank.mjs geluiden   elk geluid los, op 1 m: is het zo sterk als geluid.toml zegt, waar zit de meeste energie, en volgen de stappen de meting?
 //   node toets_klank.mjs wat        wat hoor je op elk standpunt van de kijker, en hoe luid is het bij je oor?
 //   node toets_klank.mjs opname <map>   neemt op elk standpunt op wat je hoort: twee klappen in je handen, een paar stappen, en dan de plek zelf
@@ -15,7 +16,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 import { Regie } from '../../web/volledig/geluid.js';
-import { KLANKEN, Klank } from '../../web/volledig/klank.js';
+import { KLANKEN, Klank, vlaag } from '../../web/volledig/klank.js';
 import { standpunten } from '../../web/volledig/lopen.js';
 import { leesKlank, maakGalm, maakRuimte, nagalmtijd, rondom } from '../../web/volledig/ruimte.js';
 import { leesInstellingen } from './klankmodel.mjs';
@@ -277,6 +278,38 @@ function grens(G = station()) {
     console.log(`${naam.padEnd(19)}${uit.join('    ')}`);
   }
 }
+/** Waait het harder, dan klinkt het luider, maar het volume moet mee omlaag: anders houdt de grens in de motor alles in, en dat hoor je als gepomp. */
+function wind(G = station()) {
+  const KRACHT = [1, 2, 3, 4, 6, 8, 12, 18, 25], sterk = (x) => { const y = weegA(x); return energie(y) / y.length; };
+  console.log(`Hoeveel dB(A) luider dan bij 3 m/s wind: gemeten in het gemaakte geluid, en waar het volume mee rekent (waait in klank.js)\n${'m/s'.padEnd(8)}${KRACHT.map((k) => String(k).padStart(14)).join('')}`);
+  for (const naam of ['verte', 'blad']) {
+    const nul = sterk(kaal(naam, {}, 60, null, 3)), { waait } = KLANKEN[naam]({ fs: FS, wind: new Klank(FS, 5).wind, kans: Math.random }, {}), af = KRACHT.map((k) => [dB(sterk(kaal(naam, {}, 60, null, k)) / nul), dB(waait(k))]);
+    console.log(`${naam.padEnd(8)}${af.map(([a, b]) => `${r1(a)} en ${r1(b, 1, 4)}`.padStart(14)).join('')}`); af.forEach(([a, b], i) => eis(Math.abs(a - b) <= 2, `${naam} bij ${KRACHT[i]} m/s`));
+  }
+  console.log('Hoe vaak houdt de grens in de motor meer dan 1 dB in, en hoeveel hoogstens (dB)? Stilstaan, 20 s\n                         3 m/s          8 m/s         12 m/s');
+  for (const naam of ['Plein', 'Onder de luifel', 'De hal', 'Perron']) {
+    const s = PLEKKEN.find((p) => p.naam === naam), uit = [3, 8, 12].map((k) => {
+      const rem = []; neemWandeling(G, 26, () => s, (R) => R.wind(k), (K, t) => { if (t > 6) rem.push(20 * Math.log10(K.rem)); });
+      const vaak = (100 * rem.filter((x) => x < -1).length) / rem.length; eis(vaak <= 2, `${naam} bij ${k} m/s`); return `${vaak.toFixed(0).padStart(4)}% ${r1(Math.min(...rem))}`;
+    });
+    console.log(`${naam.padEnd(19)}${uit.join('    ')}`);
+  }
+  // de vlagen in beeld staan in planten.js, als code voor de videokaart: dezelfde som moet er hetzelfde uit laten komen
+  const [, schuif, som] = readFileSync(new URL('../../web/volledig/planten.js', import.meta.url), 'utf8').match(/let s0 = [^;]+; let s = ([^;]+);[\s\S]*?v \* (clamp\(.+\))\);/) ?? [];
+  if (som) {
+    const beeld = new Function('s0', `const { sin } = Math, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), s = ${schuif}; return ${som};`); let af = 0; for (let s = -500; s < 5000; s += 0.37) af = Math.max(af, Math.abs(beeld(s) - vlaag(s)));
+    console.log(`de vlagen in beeld en in het geluid: hoogstens ${af.toExponential(1)} verschil`); eis(af < 1e-9, 'de vlagen van planten.js en klank.js zijn niet dezelfde');
+  } else console.log('in planten.js buigen de bomen nog niet op vlagen: niets te vergelijken');
+  // de motor heeft een eigen klok. Loopt die van het beeld iets anders, of hapert het beeld, dan moet hij bijblijven, en zonder dat het ruisen verspringt
+  const R = new Regie(), K = new Klank(FS, 5), q = { oog: [0, 1.6, 0], yaw: 0, pitch: 0 }; let klok = 40, nu = 0, blok = 0, mis = 0, berichten = 0, was = null, sprong = 0;
+  for (const m of R.begin()) K.bericht(m);
+  for (let i = 0; i < 3600; i++) {
+    const dt = i === 1800 ? 0.4 : 1 / 60; klok += Math.min(0.25, dt) * 1.001; nu += dt; R.wind(8, klok); R.stap(dt, q); berichten += R.motor.filter((m) => m.wind !== undefined).length; for (const m of R.motor) K.bericht(m); R.motor = [];
+    for (; blok < (nu * FS) / N; blok++) { K.wind.stap(N / FS); const x = K.wind.op(0, 0); if (was !== null && nu > 6) sprong = Math.max(sprong, Math.abs(x / was - 1)); was = x; }
+    if (nu > 6 && (i < 1800 || i > 1980)) mis = Math.max(mis, Math.abs(K.wind.klok - klok));
+  }
+  console.log(`een minuut met de klok van het beeld, met een hapering van 0,4 s: hoogstens ${mis.toFixed(2)} s ernaast, ${berichten} berichten, grootste stap per 2,7 ms ${(100 * sprong).toFixed(1)}%`); eis(mis < 0.1 && berichten < 40 && sprong < 0.03, 'de klok van de wind');
+}
 function opname(G = station()) {
   const map = resolve(process.argv[3] || 'opname'); mkdirSync(map, { recursive: true });
   for (const s of PLEKKEN) { const o = proefOp(G, s), pad = join(map, `${s.naam.toLowerCase().replaceAll(' ', '_')}.wav`); writeFileSync(pad, wav(o)); console.log(pad); }
@@ -297,7 +330,7 @@ function snel() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const werk = { hoofd, galm, geluiden, wat, lopen, grens, snel };
+  const werk = { hoofd, galm, geluiden, wat, lopen, grens, wind, snel };
   if (WAT === 'opname') opname();
   else {
     for (const [naam, doe] of Object.entries(werk)) if (WAT === 'alles' || WAT === naam) { console.log(`\n== ${naam}`); doe(); }
