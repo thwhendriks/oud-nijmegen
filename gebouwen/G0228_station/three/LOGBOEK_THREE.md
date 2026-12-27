@@ -2599,8 +2599,10 @@ de laatste de helft van de eerste terug. Nu kan het ook per helft:
 | `alleen-code` | de kijker en de film; het model blijft zoals het op dat moment online staat |
 | `alleen-model` | alleen `data/`; de kijker eromheen blijft staan |
 
-Was iemand anders net eerder, dan haalt het script op wat er dan staat en doet het opnieuw. Getoetst op een nagemaakte website, dus zonder iets online te zetten: 16 controles, geen fout. Een ervan plaatst een ander model
-precies tussen het ophalen en het pushen; daarna staan het nieuwe model en de nieuwe kijker er allebei.
+Was iemand anders net eerder, dan haalt het script op wat er dan staat en doet het opnieuw. Het geluid staat ook in `data/`. Klinkt de site, dan weigert het script daarom een model zonder geluid, ook als je alles plaatst.
+
+Getoetst op een nagemaakte website, dus zonder iets online te zetten: 22 controles, geen fout. Een ervan plaatst een ander model precies tussen het ophalen en het pushen; daarna staan het nieuwe model en de nieuwe
+kijker er allebei.
 
 ### De hele meting van "Toestel meten"
 
