@@ -2607,6 +2607,11 @@ Ook getoetst: van avond naar nacht, van nacht naar een zomermiddag, en uit en we
 
 Getoetst: dag, schemer en de kijker zonder weer zijn gelijk gebleven (gemiddeld hoogstens 0,5 van 255 verschil). Laat in de schemering is het beeld lichter, door de ruimere belichting. Alleen in Chromium op de Mac.
 
+**Hoort het weer bij het model?** `delen_site.mjs` nam `weer.json` mee zonder te kijken. Nu stopt hij als het raster niet op dit model getoetst is, of bij een andere zon is berekend. `licht_raster.py past` doet die toets:
+liggen alle onderdelen waar het raster licht heeft, en staat er geen raster bij muren die weg zijn? Getoetst op een klein nagemaakt gebouw: een schuurtje erbij, een vleugel weg, een verdieping erop en een andere zon worden
+geweigerd; een muur die 0,1 m verschuift en nieuwe ornamenten mogen. Bij een ornament op een kale muur missen de vlakken die omlaag of opzij wijzen weerkaatst zonlicht; dat meldt hij per onderdeel. Op het echte
+model is de toets nog niet gedraaid: `weer.json` is van voor deze controle en moet eerst opnieuw worden ingepakt.
+
 Nog open: er is geen maan die licht en schaduw geeft, dus elke nacht is even licht. De lantaarns branden de hele nacht; in 1932 ging de avondverlichting in de binnenstad om 23 uur uit.
 
 ## 27 december 2026: kijker en model los van elkaar plaatsen, en de hele meting (#266, Claude Opus 5.6)
