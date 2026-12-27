@@ -2390,3 +2390,33 @@ meting mee welk programma de videokaart gebruikt, en tellen alleen de stukken wa
 
 `volledig.sh` doet alles. Los: `node galm.mjs <werkmap>`, dan `toets_doos.mjs`, `toets_station.mjs` en `toets_klank.mjs` in `gereedschap/geluid/`; bovenin staat wat ze doen. `toets_klank.mjs opname <map>`
 maakt van dertien plekken een geluidsbestand met overal dezelfde klap en stappen. `toets_knop.mjs` controleert de knop en de storingen.
+
+## 27 december 2026: meten op een echt toestel, met één knop (#264, Claude Opus 5.6)
+
+De grenzen voor het weer (1,0 en 2,0 ms, 10 en 25 MB) zijn **voorlopig**: ze zijn vooraf gekozen en nooit op een telefoon gemeten. De eigenaar wil dat ze uit de praktijk komen.
+Daarom is "Rondje meten" uitgebreid tot "Toestel meten". Met `#meten` achter het adres staat het meetscherm meteen open.
+
+| Deel | Wat het doet |
+|---|---|
+| Rondje | het vaste rondje van een halve minuut, waarin de kijker zelf de scherpte kiest |
+| Steeds meer werk | dezelfde vlucht met vaste scherpte en 1, 2, 3, 4, 6, 8, 11 en 15 ms extra werk voor de videokaart per beeld, tot het beeld drie keer achter elkaar inzakt |
+| Warm | doorvliegen tot tien minuten na het begin, en dan allebei nog eens |
+
+- **Inzakken** is 8% minder beelden per seconde, of een traagste 5% die een kwart lager ligt dan in de beste stap. Dat is een keuze, geen gemeten grens van wat iemand ziet.
+- **Het extra werk wordt op het toestel zelf geijkt.** Zo werkt het ook in een browser die geen tijden van de videokaart geeft. De milliseconden zijn daardoor een schatting.
+- **De uitslag** is tekst om te kopiëren, en is er na het eerste rondje al. Er wordt niets verstuurd.
+- **Valt de pagina weg,** dan staat in de volgende uitslag waar en na hoeveel seconden. Zo blijkt uit de praktijk of het geheugen past.
+- **Haperde het ook zonder extra werk,** dan staat er "onrustig" bij.
+- **Kosten als je niet meet:** één extra aanroep per beeld die niets doet, en een klein bestand erbij.
+
+### Getoetst
+
+- `node gereedschap/meetproef.mjs`, nieuw: vindt bij nagespeelde toestellen steeds de juiste grens, ook als de eerste stap verstoord is.
+- In een browser op telefoonformaat, op de Mac mini, met de knoppen zelf: drie keer helemaal, met één minuut in plaats van tien voor het warm worden. De laatste keer met de eindversie.
+  Ook stoppen, afbreken en opnieuw openen, en een scherm van 320 x 568.
+- Op een stille computer: 60 beelden per seconde, traagste 5% ook 60, en 8 tot 11 ms ruimte. Draaide Blender van een andere sessie mee, dan was dat 2 tot 8 ms.
+  **Dit zijn getallen van een Mac en ze zeggen niets over een telefoon.**
+
+### Nog open
+
+- Niet geprobeerd in Safari, niet op een echte telefoon, en niet met de volle tien minuten.
