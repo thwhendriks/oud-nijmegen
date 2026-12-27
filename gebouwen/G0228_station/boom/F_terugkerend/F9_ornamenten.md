@@ -130,7 +130,7 @@ Stand op 24 december 2026, met in de laatste kolom wat er sindsdien is gedaan.
 |---|---|---|
 | Kapiteel op een zuiltje van de gaanderij | gladde lobben, geen kop | **gemaakt** (#252), en na de review opnieuw gehakt uit één massa: kop met open muil naar F65733, zie [B1.3](../B_binnen/B1_vestibule/B1.3_gaanderij/README.md) |
 | Zuiltje onder de luifel | hout, met ronde schijven als kapiteel | **gemaakt** (#251), en na de review opnieuw gehakt uit één massa: steen, met bladkapiteel in twee lagen, zie [A3](../A_buitenkant/A3_luifel/README.md) |
-| Sluitstenen | vier keer hetzelfde masker met een snor | **gemaakt** (#253): één kader met bladwerk (2x), een brullende leeuw en een kop met krulhaar, zie [B1.5](../B_binnen/B1_vestibule/B1.5_zuilen/README.md) |
+| Sluitstenen | vier keer hetzelfde masker met een snor | **gemaakt** (#253), en blad en leeuw na de review opnieuw gehakt uit één massa: één kader met bladwerk (2x), een brullende leeuw en een kop met krulhaar, zie [B1.5](../B_binnen/B1_vestibule/B1.5_zuilen/README.md) |
 | Kapiteeltje onder een ribbenbundel | voluten met gladde lobben, geen kop | **gemaakt** (#254): masker met tong tussen twee kraagstenen met een krul, 16 keer met hals en 2 keer kort, zie [B1.5](../B_binnen/B1_vestibule/B1.5_zuilen/README.md) |
 | Grote hangende knop in het gewelf | grove schaal met één ring | opnieuw maken |
 | Rozet onder een boogje van de gaanderij | zeven bolletjes | opnieuw maken |

@@ -106,6 +106,12 @@ class Blok(Relief):
             lijf = lijf - groef * np.exp(-((x - m) * strengen / 0.62) ** 2) * np.clip(t * 8, 0, 1)
         self.h = np.maximum(self.h, np.where(q < 1, lijf, self.bodem))
 
+    def zak(self, begin, eind, diep):
+        """Laat wat er al staat van begin naar eind geleidelijk weglopen, tot diep lager: blad dat in de schaduw verdwijnt."""
+        dx, dy = eind[0] - begin[0], eind[1] - begin[1]
+        t = np.clip(((self.X - begin[0]) * dx + (self.Y - begin[1]) * dy) / (dx * dx + dy * dy), 0, 1)
+        self.h = np.maximum(self.h - diep * t * t * (3 - 2 * t), self.bodem)
+
     def klaar(self, zacht):
         self.h = np.maximum(self.h, self.bodem)
         self.zacht(zacht)
