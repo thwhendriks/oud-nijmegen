@@ -137,6 +137,28 @@ def lok(klei, punten, normaal, breedte, dik=0.016, onder=0.060, strengen=3, k=0.
     klei.langs(L, N, vorm, max(fw.max() + dik, onder) + 0.004, k)
 
 
+def veld(u, v, tabel, stap=0.003, glad=0.006):
+    """Glad hoogteveld uit een tabel met de hand: tabel[i][j] hoort bij v[i] en u[j] (allebei oplopend). Geeft f(x, y) met x langs u en y
+    langs v. stap en glad (hoe ver de overgangen uitvloeien) mogen per richting verschillen: (u, v)."""
+    u, v, tabel = (np.array(q, float) for q in (u, v, tabel))
+    (du, dv), (gu, gv) = np.broadcast_to(stap, 2), np.broadcast_to(glad, 2)
+    U, V = np.arange(u[0], u[-1] + du, du), np.arange(v[0], v[-1] + dv, dv)
+    G = np.stack([np.interp(U, u, rij) for rij in tabel])
+    G = np.stack([np.interp(V, v, kolom) for kolom in G.T], axis=1)
+
+    def zacht(A, X, s):
+        W = np.exp(-0.5 * ((X[:, None] - X[None]) / s) ** 2)
+        return (W / W.sum(axis=1, keepdims=True)) @ A
+    G = zacht(zacht(G, V, gv).T, U, gu).T
+
+    def f(x, y):
+        j, i = np.clip((x - U[0]) / du, 0, len(U) - 1.001), np.clip((y - V[0]) / dv, 0, len(V) - 1.001)
+        a, b = i.astype(int), j.astype(int)
+        i, j = i - a, j - b
+        return (G[a, b] * (1 - j) + G[a, b + 1] * j) * (1 - i) + (G[a + 1, b] * (1 - j) + G[a + 1, b + 1] * j) * i
+    return f
+
+
 def veelhoek(x, y, punten):
     """Afstand tot een veelhoek in het vlak, negatief erbinnen. Voor een gezaagde of gehakte vorm met een getekend profiel."""
     d, binnen = np.full(np.shape(x), 1e9), np.zeros(np.shape(x), bool)

@@ -4419,3 +4419,21 @@ hart met een bloem.
 - Toets: render naast F65731, F65733, F65729 en F65730 op negen plaatsen, en van dichtbij naast HUA 152535. Dekplaat, ring en het begin van de baksteen vallen op het
   oog op hun plaats. Op de kopwanden nagemeten: de baksteen begon daar 1,5 cm te hoog, dat is aangepast.
 - Volledig model 22.000 driehoeken per stuk (was 1.376), lichte kijker en webmodel 1.340, de korte 1.040.
+
+### #256 · Kapiteel van de grote zuilen (Claude Opus 5.6, 27-12-2026)
+
+Tweede ronde van F9. Het kapiteel had de goede opbouw, maar het snijwerk was teruggebracht tot 5.000 driehoeken.
+
+- **Twee ontwerpen, niet één.** Eerst is één vorm gemaakt uit alle foto's samen. Naast de foto's bleek dat een mengsel: de console heeft op de ene zuil een glad
+  schild met een rij schijfjes en op de andere een overhangend blad. Ze wisselen kruislings af. Alle zuilen op alle foto's zijn daarna op dezelfde schaal naast
+  elkaar gelegd voordat er verder is gebouwd.
+- **Muurzuilen hebben één dier.** F65731 en F65729 tonen aan de muurkant een gladde kelk. Het model had daar ook een kop.
+- **Uitbouw van de dekplaat 6 cm terug.** Zes aanzichten van drie zuilen samen opgelost: hart 0,28 m uit de as en straal 0,275 m, was 0,37 en 0,25 m. Het hart
+  van het gestreepte zuiltje komt in dezelfde berekening uit op 0,38 m, gelijk aan 959-3211.
+- **Onder de ring** hangt een slinger van twee kelken of een palmet. Bij de palmet loopt alleen de middenstrook van de hals over de ring.
+- **Hoofdmaten niet veranderd.** De schacht en de halsring zijn op de foto's 2,5 tot 5 cm dunner dan in het model, en naast de muurzuilen zit natuursteen in plaats
+  van pleister. Allebei staan als open vraag in B1.5.2.
+- Toets: render naast F65730, F65731 en F65729 op acht plaatsen, met de camera van de foto. De voluten en de punt van het blad vallen binnen 1 tot 2 cm.
+- Volledig model 288.000 driehoeken voor acht kapitelen (was 70.000). Lichte kijker en webmodel 47.000, met het schild op alle zuilen.
+- Nagekomen bij #251: het zuiltje onder de luifel staat 0,14 m verder naar voren dan doorsnede GH (959-3209) tekent. HUA 152772 geeft 0,22 m voor het gevelvlak, en
+  de foto ging voor.

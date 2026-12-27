@@ -68,7 +68,7 @@ voet_hoogten_m = [0.17, 0.205, 0.48, 0.585, 0.66, 0.72]
 naden_m = [1.35, 2.0, 2.65, 3.35]
 halsring_m = 4.0
 dekplaat_m = [0.75, 0.89, 0.17]
-uitbouw_m = [0.37, 0.25]
+uitbouw_m = [0.28, 0.275]
 responds_voor_m = 0.89
 responds_achter_m = 1.14
 muurstuk_voor_m = [0.08, 0.26]
@@ -84,7 +84,8 @@ wang_banden_m = [[3.03, 3.20], [4.48, 4.66]]
 "voet_hoogten_m" = { bron = "F65730 en F65729", methode = "Bovenkant plint en afschuining, bovenkant achtkant, bovenkant dikke ring, hart dunne ring, begin schacht. Gemiddelde van twee foto's, onderling verschil tot 0,03 m", betrouwbaarheid = "B" }
 "naden_m" = { bron = "F65730", methode = "Naden in de schacht, gemeten met de camera", betrouwbaarheid = "B" }
 "halsring_m" = { bron = "F65731, F65730, F65729", methode = "4,06, 3,94 en 4,02 m, op de voorkant van de ring", betrouwbaarheid = "B" }
-"dekplaat_m, uitbouw_m" = { bron = "F65731 en F65730", methode = "Dwars, langs en dik. Rechthoekige plaat met aan beide kanten een halfronde uitbouw onder het gestreepte zuiltje (hart uit de as, straal). Hoeken en uitbouw samen opgelost uit het scheve zicht op F65730 en het rechte zicht op F65731", betrouwbaarheid = "B" }
+"dekplaat_m" = { bron = "F65731 en F65730", methode = "Dwars, langs en dik. Rechthoekige plaat met aan beide kanten een halfronde uitbouw onder het gestreepte zuiltje. Hoeken opgelost uit het scheve zicht op F65730 en het rechte zicht op F65731", betrouwbaarheid = "B" }
+"uitbouw_m" = { bron = "F65729, F65730 en F65731", methode = "Hart uit de as en straal. Hoeken, aansluiting, uitbouw, trommel en zuiltje op zes aanzichten van drie zuilen samen opgelost, restfout 0,6 cm. Ter controle: het hart van het gestreepte zuiltje komt zo op 0,38 m, gelijk aan 959-3211. De eerdere waarde (0,37 en 0,25) stak 6 cm verder uit", betrouwbaarheid = "A" }
 "responds_voor_m, responds_achter_m" = { bron = "HUA 959-3210", methode = "Hart muurzuil y 3690 en 2251 (gemiddelde van noord en zuid). De foto's geven 1,39 en 13,81 m in het model tegen 1,53 en 13,72 op de tekening. De tekening gaat voor", betrouwbaarheid = "A" }
 "muurstuk_voor_m, muurstuk_achter_m" = { bron = "HUA 959-3210", methode = "Muur tussen muurzuil en buitenmuur, van de zuilas naar de middenbeuk en naar de zijbeuk. Gemiddelde van noord en zuid", betrouwbaarheid = "A" }
 "wang_tegel_m, wang_banden_m" = { bron = "F65729", methode = "Zijmuur van het risaliet, rechtgetrokken op het muurvlak: plint, bovenkant tegels en lijstje als op de lange wanden, en twee banden. De banden van de pleinwand op 2,2 en 3,8 m lopen hier niet door", betrouwbaarheid = "B" }
@@ -1227,15 +1228,23 @@ de onderste helft van een deur. De lamp hangt met de onderkant nabij de
 kapiteelhoogte. De betimmering van de wachtkamer volgt F33162.
 """
 
-[masker]
-bron = "F65730 (kapiteel naast loketten), F65731 (sluitsteen en zuil) en F65733 (open muil), vóór 1930"
-methode = "Vier hoekmaskers afgewisseld met voluten. De kop beslaat ongeveer de halve schachtdiameter. Poten tot de halsring, bladpunten ongeveer een halve diameter lager. Uitwerking van snuit, manen en tenen en herhaling bij de sluitsteen zijn interpretaties."
-betrouwbaarheid = "C"
-
-[voluut]
-bron = "F65730 en F65731, vóór 1930"
-methode = "Dubbele krullen met middennerf en afhangende bladpunten tussen de dierkoppen, verdeeld over de ruimte tussen halsring en dekplaat. Diameter krul ongeveer een derde schachtdiameter. Achterzijde gespiegeld."
+# Kapiteel van de acht grote zuilen. De vorm staat in bouwlib/beelden/zuilkapiteel.py.
+[zuilkapiteel]
+bron = "F65730 (1895, twee zuilen), F65731 (1892, twee zuilen), F65729 (1895) en F33161"
+methode = "Onder elke boog een dierenkop met ramshoorns, wollokken en een open bek, met een lang blad over de halsring. Aan de twee kanten van de muur een console tussen twee voluten, die als een tong over de halsring rolt. Daarvan zijn er twee ontwerpen: schild (rij schijfjes) en blad (overhangend acanthusblad), met onder de tong een slinger of een palmet. Eén kwart is geboetseerd en gespiegeld. Zie [zuilkapiteel.verantwoording]."
 betrouwbaarheid = "B"
+muur = "palmet"                                   # de vier muurzuilen: blad en palmet
+vrij = { zuid = ["palmet", "schild"], noord = ["schild", "blad"] }      # per as: de zuil aan de pleinkant en die aan de perronkant; palmet = blad met palmet
+
+[zuilkapiteel.verantwoording]
+"opbouw en hoofdmaten" = { bron = "F65730, F65731, F33161", methode = "Punten op twee of drie foto's tegelijk, met de opgeloste camera's: hoeken van de console, voluut (hart 0,345 m uit de as, 0,187 m opzij en 0,283 m onder de bovenkant van de dekplaat), neus, hoorn, mondhoek en onderkaak. Verschil tussen de foto's 1 tot 3 cm; de zuilen zijn met de hand gehakt en onderling niet gelijk", betrouwbaarheid = "A" }
+"kop" = { bron = "F65730, F65731, F33161", methode = "Zijaanzicht: gemiddelde van twee foto's. Breedte: het schuine zicht op F65730. Recht van voren is er alleen F33161, en die is onscherp. Oogleden en neusgaten zijn daarom ingevuld", betrouwbaarheid = "B" }
+"vrij, muur" = { bron = "F65730, F65731, F65729", methode = "Noordas: schild op de pleinzuil (F65730, F65731, F65729), blad met slinger op de perronzuil (F65730, F65731). Zuidas: blad met palmet op de pleinzuil (F65730, recht van voren), schild op de perronzuil (F65730; daar staat een kleine palmet in het veld in plaats van de schijfjes). Muurzuilen: noordas aan het perron (F65731) en aan het plein (F65729) hebben het blad, en aan de muurkant geen dier. De twee muurzuilen op de zuidas zijn niet te zien en gelijk gehouden (C)", betrouwbaarheid = "B" }
+"blad" = { bron = "F65730, F65731", methode = "Punt van het blad 0,40 m uit de as en 0,456 m onder de bovenkant van de dekplaat, uit drie foto's met 1 cm verschil; zijlobben tot 0,43 m, bolling 0,51 m uit de as, halve breedte 0,11 m, bovenaan twee krullen met een oog op 0,04 m uit het midden. De nerven en de ronde punten zijn naar het licht en donker op de foto ingevuld", betrouwbaarheid = "B" }
+"hanger onder het dier" = { bron = "F65730, F65731", methode = "Omtrek op de schacht: blad met twee lobben, klok, knop en kleine klok, tot 1,12 m onder de bovenkant van de dekplaat. Nerven en plooien naar het licht en donker op de foto", betrouwbaarheid = "B" }
+"slinger onder de console" = { bron = "F65731, F65730", methode = "Twee kelken in elkaar, van onderen hol, en een knop in een krans van bladpunten, tot 0,94 m onder de bovenkant van de dekplaat", betrouwbaarheid = "B" }
+"palmet" = { bron = "F65730 (recht van voren), F65729, F65731", methode = "Steel met per kant twee omgekrulde lobben met een donker oog (0,08 en 0,05 m uit het midden), van 0,69 tot 0,86 m onder de bovenkant van de dekplaat. Alleen de middenstrook van de hals loopt daar over de ring", betrouwbaarheid = "B" }
+"dikte van de schacht" = { bron = "F65730, F65731", methode = "Onder de halsring meten vier zuilen 0,44 tot 0,48 m, tegen 0,50 m in het model, en de ring 0,52 tegen 0,57 m. De hoofdmaten van de zuil zijn hier niet veranderd; wat over de ring hangt ligt daarom 2,5 cm verder naar buiten", betrouwbaarheid = "B" }
 
 [detail]
 bron = "F65730, F65731, F65733, F33161 en F33162, vóór 1930"

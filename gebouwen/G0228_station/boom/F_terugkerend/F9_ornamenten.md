@@ -25,7 +25,8 @@ Uitsneden in pixels van de scan van het archief: x van-tot, y van-tot. De eerste
 |---|---|---|---|---|
 | Kapiteel op een zuiltje van de gaanderij | 32 keer, B1.3 | F65733 (1892) | x 1900-2640, y 560-1300 | van onderen: een kop met opengesperde muil waarin twee knoppen, oren op de hoeken, bladwerk opzij, gekruiste banden onderaan |
 | | | F65733 | x 2580-2800, y 1440-1760 | hetzelfde kapiteel recht van voren |
-| Kapiteel op een grote zuil | 8 keer, B1.5 | F65730 (1895) | x 820-1360, y 430-1050 | schild met voluten boven en onder, gaatjesrij in het schild, een masker als hangend trosje, hangers langs de schacht |
+| Kapiteel op een grote zuil | 8 keer, B1.5 | F65730 (1895) | x 820-1360, y 430-1050 | eerste ontwerp: schild met voluten boven en onder, gaatjesrij in het schild, een hangend trosje, hangers langs de schacht |
+| | | F65730 | x 390-580, y 1040-1330 | tweede ontwerp recht van voren: een blad over het schild, een hals met een rib van schulpen, een palmet onder de ring |
 | | | F65730 | x 2690-3160, y 650-1230 | de dierenkop op de hoek, met open bek, en de hanger eronder |
 | | | F65731 (1892) | x 2130-2440, y 1530-1870 | zelfde kapiteel in fel licht: het reliëf van kop en bladwerk |
 | | | F65729 (1895) | x 900-1170, y 1420-1740 | van opzij |
@@ -119,7 +120,7 @@ Stand op 24 december 2026, met in de laatste kolom wat er sindsdien is gedaan.
 | Grote hangende knop in het gewelf | grove schaal met één ring | opnieuw maken |
 | Rozet onder een boogje van de gaanderij | zeven bolletjes | opnieuw maken |
 | Kopjes in het boogjesfries | gladde kraagstenen | een handvol verschillende koppen maken en afwisselen |
-| Kapiteel op een grote zuil | opbouw klopt; bladwerk, masker en hangers zijn grof | bijwerken |
+| Kapiteel op een grote zuil | opbouw klopt; bladwerk, masker en hangers zijn grof | **gemaakt** (#256): twee ontwerpen, kruislings verdeeld, en een uitvoering voor de muurzuil, zie [B1.5.2](../B_binnen/B1_vestibule/B1.5_zuilen/B1.5.2_kapitelen.md) |
 | Kapiteeltje op het zuiltje in een dubbel venster | gladde kelk met een dekblok | bijwerken: bladkrans |
 | Gietijzeren zuil in de wachtkamer | opbouw klopt; ring en kapiteel zijn te simpel | bijwerken |
 | Geschilderd fries in de wachtkamer | tulpen en ruiten | bijwerken |

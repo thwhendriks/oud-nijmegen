@@ -112,9 +112,10 @@ class Klei:
         self.o[1] -= self.stap * (self.n[1] - 1)
         self.n[1] = self.f.shape[1]
 
-    def ook_g(self):
-        """Spiegel ook om g = 0: van een kwart (a en g vanaf 0) naar een stuk met twee gelijke voorkanten en twee gelijke zijkanten."""
-        self.f = np.concatenate([self.f[:, :0:-1], self.f], axis=1)
+    def ook_g(self, ander=None):
+        """Spiegel ook om g = 0: van een kwart (a en g vanaf 0) naar een stuk met twee gelijke voorkanten en twee gelijke zijkanten.
+        ander = een tweede kwart op hetzelfde rooster, voor een stuk waarvan de kant g < 0 anders is."""
+        self.f = np.concatenate([(ander or self).f[:, :0:-1], self.f], axis=1)
         self.o[1] -= self.stap * (self.n[1] - 1)
         self.n[1] = self.f.shape[1]
 

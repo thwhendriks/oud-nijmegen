@@ -68,7 +68,8 @@ def hoofdzuil(B, p, x, y):
     ring[0] = (kant, .30)
     profiel = ring+[(dik+.012, .31), (dik+.03, .289), (dun-.02, .286), (dun-.012, .296),
                     (dun, .301), (dun+.013, .296), (dun+.02, .283), (begin, r)]
-    draai(B, x, y, z, [(h, b, "zuil") for h, b in profiel], 48)
+    rond = 96 if B.rijk else 48
+    draai(B, x, y, z, [(h, b, "zuil") for h, b in profiel], rond)
 
     def straal(h):
         # Op de foto's 0,55 m tot 1 m hoogte, 0,535 op 1,9 m, 0,52 op 3 m en 0,50 onder de halsring.
@@ -80,18 +81,18 @@ def hoofdzuil(B, p, x, y):
         w = straal(h)
         schacht += [(h-.005, w), (h-.002, w-.004), (h+.002, w-.004), (h+.005, w)]
     schacht.append((hals-.03, boven))
-    draai(B, x, y, z, [(h, b, "zuil") for h, b in schacht], 48)
+    draai(B, x, y, z, [(h, b, "zuil") for h, b in schacht], rond)
     top = p.data["peilen"]["kapiteel_m"]
     draai(B, x, y, z, [(h, b, "snijwerk") for h, b in
           [(hals-.03, boven), (hals-.026, boven+.024), (hals, boven+.037), (hals+.022, boven+.026),
-           (hals+.028, boven+.004), (top-.1, boven)]], 32)
+           (hals+.028, boven+.004), (hals+.030, .19), (top-.1, .19)]], 96 if B.rijk else 32)      # daarboven zit het beeldhouwwerk eromheen (zuilkapiteel.py)
     dekplaat(B, x, y, z+top, g)
 
 
 def dekplaat(B, x, y, z, g):
     """Rechthoekige plaat met aan beide kanten een halfronde uitbouw voor het gestreepte zuiltje."""
     (dwars, langs, dik), (hart, r) = g["dekplaat_m"], g["uitbouw_m"]
-    n = 5 if B.detail == 1 else 8
+    n = 5 if B.detail == 1 else 24 if B.rijk else 8
 
     def omtrek(h, t):
         a, b, s = dwars/2-t, langs/2-t, r-t
