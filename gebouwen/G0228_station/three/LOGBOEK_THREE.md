@@ -2093,3 +2093,46 @@ Mac mini M1, om en om gemeten met en zonder weer, alleen op momenten zonder Blen
 - Mist vervaagt de gebouwen niet, en bij regen vallen nog geen druppels.
 - Onder de horizon is geen land of stad, van boven zie je daar een leeg vlak.
 - De vergelijking met een Blender-render van hetzelfde moment, en de proef op een echte telefoon, zijn nog niet gedaan.
+
+## 27 december 2026: weerkaatst licht, avondstand en zuinige opslag (#264, Claude Opus 5.6)
+
+Vervolg op ronde 1, gevraagd door de review-agent. In de kijker verandert nog niets.
+
+### B haalt de aangepaste eis, 's avonds met weinig speling
+
+De eis lag vast voordat de avondstand met kleine stappen werd berekend. Verschil met de volledige berekening in stops, zonnestanden ongeveer 30 graden uit elkaar:
+
+| | De helft (0,25) | Lichte plekken, 95% (1,0) | Alles, 95% (1,5) | |
+|---|---|---|---|---|
+| B zuinig, ochtend | 0,06 | 0,54 | 1,07 | gehaald |
+| B zuinig, avond | 0,10 | 0,35 | **1,47** | gehaald, net |
+| C hele lichtkaarten, avond | 0,05 | 0,17 | 1,56 | niet gehaald |
+| A schalen, avond | 0,34 | 1,26 | 2,10 | niet gehaald |
+| `main` nu, avond | 0,32 | 1,31 | 2,21 | niet gehaald |
+
+- **Met vier andere trekkingen van meetplekken blijft het 1,47 tot 1,48.** De uitkomst hangt dus niet aan de toevallige keuze van plekken.
+- **Vakken van 3 m in plaats van 4 m helpen nauwelijks:** 1,46. De fout komt van de stap tussen twee standen. Rond een lage avondzon kunnen de standen dichter op elkaar.
+- Op de muren van de hal zit 95% 's avonds binnen 1,87 stop; dat is het zwakste onderdeel.
+- **Nog te toetsen:** een stand die nog nergens voor is gebruikt, midden op de dag.
+
+### Lucht en raster samen: 9,3 MB op de telefoon (grens 10)
+
+- **Het hele model telt 18.781 vakken**, bijna drie keer zoveel als de zeven onderdelen van ronde 1. Dat getal van 6.743 was voor de opslag dus te gunstig.
+- **Alleen blokken waar het model komt staan op de videokaart:** 711 blokken van 4 x 2 x 4 vakken, met een rand van een vak zodat de videokaart zelf vloeiend mengt.
+- **Vier bytes per vak:** kleur en helderheid in acht bits op een logaritmische schaal, in stappen van 0,055 stop. Dat kost geen nauwkeurigheid (1,07 tegen 1,11 zonder).
+
+| | Ronde 1 | Nu |
+|---|---|---|
+| Raster op de videokaart | 21,5 MB | 1,3 MB |
+| Met de lucht erbij, telefoonformaat | 29,5 MB | 9,3 MB |
+| Met de lucht erbij, computer (grens 25) | 37,1 MB | 17,0 MB |
+
+- **Gewoon werkgeheugen:** 4,6 MB met vijf standen, naar schatting 7,9 MB met twintig. Dat telt niet mee in de grens, maar op een telefoon is het hetzelfde geheugen.
+- **Downloaden:** ingepakt 66 tot 82 kB per stand. Met alle onderdelen echt berekend wordt dat meer; onverpakt is het 218 kB, dus voor twintig standen hoogstens 4,4 MB.
+
+### Snelheid: nog niet vastgesteld
+
+- **Mengen kost 1,8 tot 8,8 ms op de processor**, elke 0,25 graad zon. Op echte snelheid is dat ongeveer eens per minuut. Bij een snelle zon is het te veel voor een beeld: verdelen
+  over meerdere beelden, of op de videokaart.
+- **Of B per beeld iets kost is niet te zeggen.** Op telefoonformaat werden alle vijf metingen door Blender verstoord. Op de computer was er een zonder Blender, maar ook die was onrustig: zonder weer
+  tussen 35 en 60 beelden per seconde. In de rustige stukken verschilde B hoogstens 0,3 ms. Dit moet over op een stille computer.
