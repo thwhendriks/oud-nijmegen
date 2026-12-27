@@ -140,7 +140,7 @@ Stand op 24 december 2026, met in de laatste kolom wat er sindsdien is gedaan.
 | Grote hangende knop in het gewelf | grove schaal met één ring | **gemaakt** (#257), met de kleine knop: naar F65733, zie [B1.4](../B_binnen/B1_vestibule/B1.4_gewelf/README.md) |
 | Rozet onder een boogje van de gaanderij | zeven bolletjes | **gemaakt** (#257): zestien blaadjes met een rolletje, op een punt met sleuven, zie [B1.3](../B_binnen/B1_vestibule/B1.3_gaanderij/README.md) |
 | Kopjes in het boogjesfries | gladde kraagstenen | **gemaakt** (#255): dier, man met hoed en vrouw met kap, met hun spiegelbeelden, 765 stuks; ook op de topgevels, zie [F4](F4_boogjesfries.md) |
-| Kapiteel op een grote zuil | opbouw klopt; bladwerk, masker en hangers zijn grof | **gemaakt** (#256): twee ontwerpen, kruislings verdeeld, en een uitvoering voor de muurzuil, zie [B1.5.2](../B_binnen/B1_vestibule/B1.5_zuilen/B1.5.2_kapitelen.md) |
+| Kapiteel op een grote zuil | opbouw klopt; bladwerk, masker en hangers zijn grof | **gemaakt** (#256), en daarna opnieuw gehakt uit één massa: twee ontwerpen, kruislings verdeeld, en een uitvoering voor de muurzuil, zie [B1.5.2](../B_binnen/B1_vestibule/B1.5_zuilen/B1.5.2_kapitelen.md) |
 | Kapiteeltje op het zuiltje in een dubbel venster | gladde kelk met een dekblok | bijwerken: bladkrans |
 | Gietijzeren zuil in de wachtkamer | opbouw klopt; ring en kapiteel zijn te simpel | bijwerken |
 | Geschilderd fries in de wachtkamer | tulpen en ruiten | bijwerken |

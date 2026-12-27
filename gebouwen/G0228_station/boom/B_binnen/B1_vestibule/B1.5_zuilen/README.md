@@ -39,7 +39,7 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Voet (achtkant, twee treden) | 0,77 en 0,70 m | 959-3210, F65730 | A |
 | Muurzuilen, hart | y 1,53 en 13,72 m | 959-3210 | A |
 | Muur achter de muurzuil aan het perron | tot 0,78 m uit de wand, daarna een nek van 0,34 m | 959-3210 | A |
-| Halsring | 4,0 m | F65731 4,06, F65730 3,94, F65729 4,02 | B |
+| Halsring | 4,0 m; ronde rol van 4,9 cm met een lijstje van 0,9 cm eronder | F65731 4,06, F65730 3,94, F65729 4,02 | B |
 | Bovenkant dekplaat (`kapiteel_m`) | 4,62 m | F65731 4,68, F65729 4,62, F65730 4,54 | B |
 | Uitbouw van de dekplaat | hart 0,28 m uit de as, straal 0,275 m | F65729, F65730, F65731, samen opgelost | A |
 | Kapitelen | twee ontwerpen voor de console, kruislings verdeeld; muurzuilen zonder dier aan de muurkant. Zie [B1.5.2](B1.5.2_kapitelen.md) | F65730, F65731, F65729 | A |

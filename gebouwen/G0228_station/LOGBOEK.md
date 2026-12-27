@@ -4523,6 +4523,25 @@ Tweede ronde van F9. Het kapiteel had de goede opbouw, maar het snijwerk was ter
 - Toets: render naast F65730, F65731 en F65729 op acht plaatsen, met de camera van de foto. De voluten en de punt van het blad vallen binnen 1 tot 2 cm.
 - Volledig model 288.000 driehoeken voor acht kapitelen (was 70.000). Lichte kijker en webmodel 47.000, met het schild op alle zuilen.
 
+### #256 · Het kapiteel opnieuw, gehakt uit één massa (Claude Opus 5.6, 27-12-2026)
+
+De eerste ronde bestond uit losse vormen op een kelk. De rode draad uit de review van pull request 262 geldt hier ook: begin met de massa en snijd daaruit weg.
+
+- **Kop.** Een smal blok met een breed voorhoofd, een stompe snuit en een onderkaak die er los onder hangt. De bek stopt in een plooi om de mondhoek. Oogkas, neusvleugel en
+  plooien zijn op die massa getekend in beeldpunten van F65730.
+- **Tussen console en dier zit een blad.** Daar stak in het model een kale balk uit. Op twee zuilen van F65730 is het een blad met een ronde top en drie lobben. Door dezelfde
+  inkeping op beide zuilen aan te wijzen, kwam de plaats in de ruimte eruit.
+- **Drie slingers.** Onder het schild twee klokjes en een knop, onder het blad een kelk met een dennenappel, op de zuidelijke rij en de muurzuilen een palmet. In de eerste ronde
+  waren het er twee.
+- **Hanger onder het dier.** Uitgerold op de schacht: een gladde tong uit de kaak, een blad met drie holle lobben, een klok met een scherpe middenrib en een kleine klok.
+- **Halsring.** Een ronde rol van 4,9 cm met een lijstje eronder; het model had een schuine band. De straal klopt met F65731. In de eerste ronde stond hier dat de ring te dik was:
+  dat was een meetfout.
+- **Twee stenen, één model.** De twee scherpste zuilen verschillen 1 tot 2 cm, soms 3. Het model volgt het gemiddelde. Verder verfijnen op één foto maakt het op de andere slechter.
+- **Lichte uitvoering.** Eerst was dat de fijne vorm, ver teruggebracht. Ogen, boorgaten en klokjes scheurden daarbij open. Nu wordt een eigen grove vorm gekneed met alleen de grote
+  delen. Bij evenveel driehoeken is dat heel.
+- Toets: render naast F65730 (twee zuilen) en F65731 (twee zuilen), los en in de hal, met de camera en het licht van de foto.
+- Volledig model 785.000 driehoeken voor acht kapitelen. Lichte kijker en webmodel 47.000, gelijk aan de eerste ronde; op `main` 70.000.
+
 ### #257 · Rozetten in het gewelf en de roos van de gaanderij (Claude Opus 5.6, 27-12-2026)
 
 Drie vormen naar F65733, elk één origineel met afdrukken: tien grote rozetten, 32 kleine knoppen en 36 rozen in de gaanderij.

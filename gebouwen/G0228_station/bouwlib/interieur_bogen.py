@@ -83,9 +83,14 @@ def hoofdzuil(B, p, x, y):
     schacht.append((hals-.03, boven))
     draai(B, x, y, z, [(h, b, "zuil") for h, b in schacht], rond)
     top = p.data["peilen"]["kapiteel_m"]
-    draai(B, x, y, z, [(h, b, "snijwerk") for h, b in
-          [(hals-.03, boven), (hals-.026, boven+.024), (hals, boven+.037), (hals+.022, boven+.026),
-           (hals+.028, boven+.004), (hals+.030, .19), (top-.1, .19)]], 96 if B.rijk else 32)      # daarboven zit het beeldhouwwerk eromheen (zuilkapiteel.py)
+    if B.rijk:
+        # Halsring: een halfronde rol van 4,9 cm hoog, een smalle holte en een lijstje van 0,9 cm (F65730, F65731).
+        rol = [(.0035+.0245*sin(q*pi/12), .0125+.0245*cos(q*pi/12)) for q in range(-5, 7)]
+        ring = [(-.034, 0), (-.0325, .014), (-.030, .0175), (-.0265, .0175), (-.0240, .0145), (-.0225, .0080), *rol]
+    else:
+        ring = [(-.03, 0), (-.026, .024), (0, .037), (.022, .026), (.028, .004)]
+    draai(B, x, y, z, [(hals+h, boven+b, "snijwerk") for h, b in ring]+[(hals+.030, .19, "snijwerk"), (top-.1, .19, "snijwerk")],
+          96 if B.rijk else 32)      # daarboven zit het beeldhouwwerk eromheen (zuilkapiteel.py)
     dekplaat(B, x, y, z+top, g)
 
 
