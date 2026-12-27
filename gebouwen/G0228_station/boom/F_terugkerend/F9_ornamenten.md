@@ -63,8 +63,9 @@ Er is één foto, F33162. Iets beters is niet gevonden.
 
 | Motief | Komt voor | Foto | Uitsnede | Wat je ziet |
 |---|---|---|---|---|
-| Zuiltje onder de luifel | 14 keer, A3 | GN11218 (1935) | x 2130-2500, y 0-900; x 4260-4640, y 0-1060 | vierkante dekplaat, kapiteel met krullen op de hoeken en blad ertussen, gladde schacht, geribde halve bol met een bladkrans. Het is **natuursteen**, geen hout |
+| Zuiltje onder de luifel | 14 keer, A3 | GN11218 (1935) | x 2130-2500, y 0-900; x 4260-4640, y 0-1060 | vierkante dekplaat, kapiteel met krullen op de hoeken en blad ertussen, gladde schacht, geribde halve bol onder een holte met puntjes. Het is **natuursteen**, geen hout |
 | | | HUA 152772 (ca. 1945) | x 1590-1770, y 2350-2760; nog vier op dezelfde foto | hetzelfde zuiltje schuin van opzij, na de brand: de houten luifel is weg, de zuiltjes staan er nog |
+| | | HUA 152772 | x 3405-3505, y 2490-2830; x 3805-3905, y 2555-2870 | de soort aan de ingang: vaas, twee ringen en een kussen van vier lobben |
 | Korbeel boven het zuiltje | 14 keer, A3 | GN11218 | x 4370-4560, y 0-300 | hout, met een achtbladige rozet |
 | Kapiteeltje op het zuiltje in een dubbel venster | verdiepingsvensters, A1.3 en A2 | HUA 152772 | x 1000-1420, y 480-1000; x 1660-2020, y 760-1180 | lichte steen, rondom krullend blad |
 | | | F65727 (1893-1894) | x 1560-1740, y 1820-2060 | van voren, met het zuiltje en zijn lichte banden |
@@ -97,6 +98,17 @@ Deze motieven horen bij een eigen dossier. Daar staat de bron, hier alleen de ve
 - **De kopjes in het fries zijn vooroorlogs aan het plein** (HUA 152772). Aan het perron is dat waarschijnlijk, maar niet bewezen: op F65728 (1894)
   zijn de kraagstenen te donker om er een kop in te zien, en de nissen hebben daar een spitse kop terwijl de boogjes in 2020 rond zijn.
 
+## Voorbeeld voor de manier van hakken
+
+[HUA 156043](https://commons.wikimedia.org/wiki/File:HUA-156043-Afbeelding_van_een_stenen_console_voorstellende_een_zittende_leeuw_in_het_NS_station_Nijmegen_te_Nijmegen.jpg) (Nederlandse Spoorwegen, 1983, CC0)
+toont een van de leeuwconsoles aan het perron ([C1.2](../C_perron/C1_overkapping_hoofdperron/C1.2_consoles_leeuwenkop.md)), scherp en recht van voren. Het is geen bron voor de maat van een ander ornament, wel voor hoe het beeldhouwwerk hier is opgebouwd:
+
+- één dichte massa waar de vorm uit is gesneden, geen losse stukken op een ondergrond;
+- brede, volle bladlobben die onderaan in elkaar overlopen en naar buiten diep van elkaar los komen, met boorgaten in de oksels;
+- een snuit die zonder naad overgaat in de kaken, en manen in lagen van dikke S-vormige lokken.
+
+Wat van dit voorbeeld komt en niet op de foto van het ornament zelf te zien is, is hoogstens B.
+
 ## Waar gezocht is
 
 | Wat | Uitkomst |
@@ -113,7 +125,7 @@ Stand op 24 december 2026, met in de laatste kolom wat er sindsdien is gedaan.
 | Motief | In het model op 24 december | Voorstel en stand |
 |---|---|---|
 | Kapiteel op een zuiltje van de gaanderij | gladde lobben, geen kop | **gemaakt** (#252): masker naar F65733, zie [B1.3](../B_binnen/B1_vestibule/B1.3_gaanderij/README.md) |
-| Zuiltje onder de luifel | hout, met ronde schijven als kapiteel | **gemaakt** (#251): steen, met bladkapiteel, zie [A3](../A_buitenkant/A3_luifel/README.md) |
+| Zuiltje onder de luifel | hout, met ronde schijven als kapiteel | **gemaakt** (#251), en na de review opnieuw gehakt uit één massa: steen, met bladkapiteel in twee lagen, zie [A3](../A_buitenkant/A3_luifel/README.md) |
 | Sluitstenen | vier keer hetzelfde masker met een snor | **gemaakt** (#253): één kader met bladwerk (2x), een brullende leeuw en een kop met krulhaar, zie [B1.5](../B_binnen/B1_vestibule/B1.5_zuilen/README.md) |
 | Kapiteeltje onder een ribbenbundel | voluten met gladde lobben, geen kop | **gemaakt** (#254): masker met tong tussen twee kraagstenen met een krul, 16 keer met hals en 2 keer kort, zie [B1.5](../B_binnen/B1_vestibule/B1.5_zuilen/README.md) |
 | Grote hangende knop in het gewelf | grove schaal met één ring | opnieuw maken |
