@@ -2984,3 +2984,14 @@ eigenaar. De code staat in `28be0f3f`.
 Alle geluidstoetsen slagen. `toets_klank.mjs` weigert nu een toets die niet bestaat; eerst meldde hij dan dat alles goed was.
 
 **Niet nagekeken:** in een browser en op een telefoon.
+
+## 27 december 2026: de kijker zonder wind staat online (#266, Claude Opus 5.6)
+
+Sinds 20.23 uur staat de kijker zonder wind en ruisende bomen online, als `51b9b721` op `gh-pages`. De eigenaar hoorde eerst een fragment en gaf daarna zijn ja. Terug naar de vorige stand kan met `c41c0320`.
+
+- **Alleen de kijker is geplaatst**, met `alleen-code`. Het model van 27 december en de geluidsbestanden zijn op de byte gelijk gebleven.
+- **Het levende weer zit er niet in.** De kijker komt uit `f188b832`: de code die al online stond (`02bb6eed`), met alleen `klank.js` en een regel in `geluid.js` anders.
+- Het klinkt op de bit hetzelfde als `main` zonder regen: dertien opnames en een wandeling van het plein naar het perron, met de geluidsbestanden die online staan.
+- Alle 28 openbare bestanden van de kijker, zonder de filmpjes, zijn daarna opgehaald en gelijk aan wat is geplaatst.
+
+**Niet nagekeken:** in een browser en op een telefoon.
