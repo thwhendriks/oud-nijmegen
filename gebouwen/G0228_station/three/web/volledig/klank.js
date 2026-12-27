@@ -13,9 +13,9 @@ const DICHTST = 0.6;                       // m: dichterbij wordt een bron niet 
 const TRAAG = 0.09, HARDST = 36;           // s en dB per s: zo snel mag een sterkte veranderen. Dat blijft onder 3 dB per 50 ms, dus er springt niets
 const LUID = 4;                            // van pascal naar het bereik van de luidspreker: 60 dB komt dan op -22 dB onder het hoogste uit
 // Een luidspreker kan niet van een zucht wind tot een klap in je handen: het verschil tussen zacht en hard is hier kleiner dan in het echt. Het volume volgt
-// het bed, dat is alles wat aanhoudend klinkt, zoals de stad en de bladeren. Is dat 10 dB zachter, dan gaat het volume 6,5 dB omhoog. Wat ver boven het bed
+// het bed, dat is alles wat aanhoudend klinkt, zoals de stad en de bladeren. Is dat 10 dB zachter, dan gaat het volume 5,5 dB omhoog. Wat ver boven het bed
 // uitsteekt wordt getemperd: vanaf BOVEN dB blijft daar nog maar een deel van over. Je eigen stappen meer dan een vogel: die hoor je zelf ook nauwelijks
-const BED = { nul: 55.7, deel: 0.65, meest: 20 }, BOVEN = [6, 0.4], EIGEN = [3, 0.3];
+const BED = { nul: 57.5, deel: 0.55, meest: 20 }, BOVEN = [6, 0.4], EIGEN = [2, 0.35];
 const temper = (x, [vanaf, deel]) => (x > vanaf ? (vanaf - x) * (1 - deel) : 0);          // dB erbij
 
 const klem = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -41,19 +41,26 @@ class Wind {
 /** Een toon die glijdt, met boventonen: het bouwsteentje van alle vogels. */
 class Toon {
   constructor(fs, kans) { this.fs = fs; this.kans = kans; this.nog = 0; this.wacht = 0; }
-  /** na: s wachten; duur: s; f: [begin, midden, eind] in Hz; top: waar het midden ligt (0 tot 1); harm: sterkte per boventoon; op en af: s aanzwellen en wegsterven;
-   *  tril: [Hz, deel] op en neer in toonhoogte; rol: [Hz, diepte] in sterkte; ruw: hoe onregelmatig de toon is; sterk: Pa. */
-  begin({ na = 0, duur, f, top = 0.5, harm = [1], op = 0.01, af = 0.02, tril = null, rol = null, ruw = 0, sterk = 1 }) {
-    Object.assign(this, { wacht: Math.round(na * this.fs), duur: Math.round(duur * this.fs), f: f.map(Math.log), top, harm, op, af, tril, rol, ruw, sterk, i: 0, fase: this.kans(), stoor: 0, h: 0 });
+  /** na: s wachten; duur: s; f: [begin, midden, eind] in Hz, of een rij [waar (0 tot 1), Hz]; top: waar het midden ligt; harm: sterkte per boventoon; op en af: s
+   *  aanzwellen en wegsterven; tril: [Hz, deel] op en neer in toonhoogte; rol: [Hz, diepte] in sterkte; ruw: hoe onregelmatig de toon is; hees: hoe schor; sterk: Pa. */
+  begin({ na = 0, duur, f, top = 0.5, harm = [1], op = 0.01, af = 0.02, tril = null, rol = null, ruw = 0, hees = 0, sterk = 1 }) {
+    Object.assign(this, { wacht: Math.round(na * this.fs), duur: Math.round(duur * this.fs), rij: f[0].length ? f.map(([t, hz]) => [t, Math.log(hz)]) : null, f: f[0].length ? null : f.map(Math.log), top, harm, op, af, tril, rol, ruw, hees, sterk, i: 0, fase: this.kans(), stoor: 0, h: 0, s1: 0 });
     this.nog = this.wacht + this.duur;
+  }
+  /** Hoe hoog is de toon op t (0 tot 1)? De logaritme van Hz. */
+  hoog(t) {
+    const { rij, f, top } = this;
+    if (!rij) return t < top ? f[0] + (f[1] - f[0]) * Math.sin((t / top) * 1.5708) : f[1] + (f[2] - f[1]) * (1 - Math.cos(((t - top) / (1 - top)) * 1.5708));
+    let i = 1; while (i < rij.length - 1 && t > rij[i][0]) i++;
+    const [a, x] = rij[i - 1], [b, y] = rij[i], u = klem((t - a) / (b - a), 0, 1); return x + (y - x) * u * u * (3 - 2 * u);
   }
   vul(x, n) {
     let k = 0;
     if (this.wacht) { k = Math.min(n, this.wacht); this.wacht -= k; this.nog -= k; }
-    const { fs, duur, f, top, harm, tril, rol } = this, H = harm.length;
+    const { fs, duur, harm, tril, rol, hees } = this, H = harm.length;
     while (k < n && this.i < duur) {
       const m = Math.min(16, n - k, duur - this.i), t = this.i / duur, s = this.i / fs, rest = (duur - this.i) / fs;
-      const l = t < top ? f[0] + (f[1] - f[0]) * Math.sin((t / top) * 1.5708) : f[1] + (f[2] - f[1]) * (1 - Math.cos(((t - top) / (1 - top)) * 1.5708));
+      const l = this.hoog(t);
       this.stoor += (this.kans() - 0.5 - this.stoor) * 0.4;
       let hz = Math.exp(l) * (1 + this.ruw * this.stoor); if (tril) hz *= 1 + tril[1] * Math.sin(6.2832 * tril[0] * s);
       let h = this.sterk * Math.min(1, s / this.op) * Math.min(1, rest / this.af); h *= h < this.sterk ? h / this.sterk : 1;
@@ -63,6 +70,7 @@ class Toon {
         this.fase += df; this.h += dh;
         let y = 0; const p = 6.283185307 * this.fase;
         for (let b = 0; b < H; b++) if (hz * (b + 1) < fs * 0.45) y += harm[b] * Math.sin(p * (b + 1));
+        if (hees) { this.s1 += 0.07 * (this.kans() * 2 - 1 - this.s1); y *= 1 + hees * 9 * this.s1; }          // een schorre stem: de sterkte trilt snel en ongelijk
         x[k + q] += y * this.h;
       }
       this.fase -= Math.floor(this.fase); k += m; this.i += m; this.nog -= m;
@@ -80,52 +88,58 @@ const VOGELS = {
     const tonen = [{ duur: een, f: [0.62 * f, 0.94 * f, 0.72 * f], top: 0.45, harm, op: 0.004, af: 0.012, ruw: 0.03, sterk: 0.8 * sterk }, { na: een * 0.92, duur: duur - een, f: [0.7 * f, 1.04 * f, 0.55 * f], top: 0.3, harm, op: 0.004, af: 0.022, ruw: 0.04, sterk }];
     return [tonen, eigen.nog ? eigen.tempo * (0.8 + 0.4 * kans()) : 3 + 11 * kans()];
   },
-  // een merel fluit drie tot vijf rustige tonen, met zacht en hoog gekwetter erachteraan, en wacht dan. Hij heeft een vast rijtje strofen
+  // een merel fluit een strofe van vijf tot negen klanken die bijna aan elkaar vastzitten, met zacht en hoog gekwetter erachteraan, en wacht dan. Hij heeft een
+  // vast rijtje strofen. Geen enkele toon staat stil: hij zwiept erin, buigt, en zwiept er weer uit
   merel({ kans, eigen }) {
-    eigen.strofen ??= Array.from({ length: 12 }, () => {
-      const n = 3 + Math.floor(kans() * 3), heel = 1.75 * (0.8 + 0.4 * kans()), uit = []; let na = 0, f = 1700 + 700 * kans();
-      const stuk = Array.from({ length: n }, () => 0.6 + 0.8 * kans()), som = stuk.reduce((a, b) => a + b, 0);
-      for (const deel of stuk) {
-        const plek = (deel / som) * heel, duur = plek * (0.62 + 0.14 * kans()), stap = [0.84, 0.89, 1.06, 1.12, 1.19, 1.26, 1.33][Math.floor(kans() * 7)]; f = klem(kans() < 0.5 ? f * stap : f / stap, 1550, 2850);
-        const buig = kans(), e = buig < 0.35 ? f : f * (buig < 0.7 ? 1.1 + 0.12 * kans() : 0.84 + 0.08 * kans());          // recht, omhoog of omlaag
-        uit.push({ na, duur, f: [f * (0.97 + 0.03 * kans()), f, e], top: 0.35 + 0.3 * kans(), harm: [1, 0.05, 0.015], op: 0.025, af: 0.045, tril: kans() < 0.22 ? [24 + 12 * kans(), 0.03] : null, sterk: 10 ** (0.0375 * Math.min(0, (f - 2500) / 50)) * (0.85 + 0.15 * kans()) });
-        na += plek;
+    eigen.strofen ??= Array.from({ length: 14 }, () => {
+      const heel = 1.75 * (0.75 + 0.5 * kans()), uit = []; let na = 0, f = 1750 + 600 * kans();
+      const om = (a, b) => (kans() < 0.5 ? 1 + a + b * kans() : 1 / (1 + a + b * kans()));                 // zoveel erboven of eronder
+      while (na < heel) {
+        f = klem(f * om(0.06, 0.3), 1550, 2850); const soort = kans(), zwiep = f * om(0.15, 0.3), uitzwiep = f * om(0.08, 0.35), harm = [1, 0.05 + 0.05 * kans(), 0.02]; let duur, k;
+        if (soort < 0.2) { duur = 0.12 + 0.16 * kans(); k = { f: [[0, zwiep], [0.02 / duur, f * om(0, 0.03)], [0.5, f * om(0.01, 0.05)], [1 - 0.035 / duur, f * om(0, 0.05)], [1, uitzwiep]] }; }          // een volle fluittoon
+        else if (soort < 0.52) { duur = 0.09 + 0.12 * kans(); k = { f: [f * om(0.12, 0.2), f, f * om(0.15, 0.3)], top: 0.25 + 0.5 * kans() }; }                                                        // een boog
+        else if (soort < 0.78) { duur = 0.05 + 0.05 * kans(); k = { f: [f, f * om(0.1, 0.2), f * om(0.3, 0.4)], top: 0.4 }; }                                                                      // een korte haal
+        else if (soort < 0.94) { duur = 0.16 + 0.16 * kans(); k = { f: [f * om(0, 0.1), f, f * om(0, 0.15)], tril: [17 + 14 * kans(), 0.06 + 0.07 * kans()] }; }                                    // een triller
+        else { duur = 0.07 + 0.07 * kans(); k = { f: [f, f * 1.05, f * 0.95], rol: [90 + 60 * kans(), 0.8], hees: 0.3 }; }                                                                         // een schorre
+        uit.push({ na, duur, harm, op: 0.012 + 0.012 * kans(), af: 0.02 + 0.02 * kans(), ruw: 0.02, hees: 0.08, ...k, sterk: 10 ** (0.0375 * Math.min(0, (f - 2500) / 50)) * (0.6 + 0.4 * kans()) });
+        na += duur + (kans() < 0.2 ? 0.07 + 0.08 * kans() : 0.008 + 0.035 * kans());
       }
       const kwet = na + 0.02, eind = kwet + 0.64 * (0.6 + 0.8 * kans());
       for (na = kwet; na < eind; ) { const g = 3950 * (0.75 + 0.6 * kans()), duur = 0.03 + 0.06 * kans(); uit.push({ na, duur, f: [g, g * (0.75 + 0.6 * kans()), g * (0.7 + 0.5 * kans())], top: 0.3 + 0.4 * kans(), harm: [1, 0.12], op: 0.006, af: 0.014, ruw: 0.07, sterk: 0.16 + 0.14 * kans() }); na += duur + 0.006 + 0.03 * kans(); }
       return uit;
     });
-    const s = eigen.strofen[Math.floor(kans() * 12)], w = 0.99 + 0.02 * kans();
-    return [s.map((t) => ({ ...t, f: t.f.map((f) => f * w) })), s.at(-1).na + 2.4 + 6.3 * kans() ** 1.9];
+    const s = eigen.strofen[Math.floor(kans() * 14)], w = 0.99 + 0.02 * kans();
+    return [s.map((t) => ({ ...t, f: t.f.map((f) => (f.length ? [f[0], f[1] * w] : f * w)) })), s.at(-1).na + 2.4 + 6.3 * kans() ** 1.9];
   },
   // een kauw roept een paar keer kort en rauw, en dan is het lang stil
   kauw({ kans, eigen }) {
     eigen.nog ??= 0; if (eigen.nog-- <= 0) { eigen.nog = 1 + Math.floor(kans() * 3); eigen.f = 0.88 + 0.24 * kans(); eigen.duur = 0.15 + 0.09 * kans(); }
     const f = eigen.f * (0.97 + 0.06 * kans());
-    return [[{ duur: eigen.duur * (0.92 + 0.16 * kans()), f: [780 * f, 850 * f, 560 * f], top: 0.2, harm: [0.4, 1, 0.55, 0.42, 0.3, 0.22, 0.15, 0.1, 0.07, 0.05], op: 0.01, af: 0.06, ruw: 0.09, rol: [68, 0.3], sterk: 0.75 + 0.35 * kans() }], eigen.nog ? 0.5 + 1.5 * kans() : 8 + 30 * kans()];
+    return [[{ duur: eigen.duur * (0.92 + 0.16 * kans()), f: [700 * f, 880 * f, 540 * f], top: 0.22, harm: [0.4, 1, 0.6, 0.45, 0.32, 0.22, 0.15, 0.1, 0.07, 0.05], op: 0.008, af: 0.06, ruw: 0.2, hees: 0.5, rol: [68, 0.5], sterk: 0.75 + 0.35 * kans() }], eigen.nog ? 0.5 + 1.5 * kans() : 8 + 30 * kans()];
   },
   // een stadsduif koert: laag en rollend, een paar keer achter elkaar
   duif({ kans, eigen }) {
     eigen.nog ??= 0; if (eigen.nog-- <= 0) { eigen.nog = 2 + Math.floor(kans() * 3); eigen.f = 0.92 + 0.16 * kans(); }
-    const f = eigen.f * (0.98 + 0.04 * kans()), harm = [1, 0.1], duur = 0.71 + 0.12 * kans();
-    return [[{ duur: duur * 0.3, f: [205 * f, 260 * f, 285 * f], harm, op: 0.07, af: 0.05, rol: [22, 0.6], sterk: 0.45 }, { na: duur * 0.32, duur: duur * 0.68, f: [290 * f, 410 * f, 330 * f], top: 0.4, harm, op: 0.06, af: 0.17, rol: [24, 0.45], sterk: 1 }], eigen.nog ? duur + 0.25 + 0.3 * kans() : 9 + 26 * kans()];
+    const f = eigen.f * (0.98 + 0.04 * kans()), harm = [1, 0.1], duur = 1.3 + 0.3 * kans();
+    return [[{ duur: duur * 0.2, f: [230 * f, 280 * f, 270 * f], harm, op: 0.04, af: 0.05, rol: [22, 0.7], sterk: 0.6 }, { na: duur * 0.24, duur: duur * 0.4, f: [280 * f, 400 * f, 340 * f], top: 0.35, harm, op: 0.05, af: 0.08, rol: [24, 0.7], sterk: 1 }, { na: duur * 0.68, duur: duur * 0.32, f: [310 * f, 320 * f, 250 * f], harm, op: 0.04, af: 0.1, rol: [22, 0.5], sterk: 0.7 }], eigen.nog ? duur + 0.25 + 0.3 * kans() : 9 + 26 * kans()];
   },
 };
-const ROEP = { mus: 2.32, merel: 2.69, kauw: 1.5, duif: 3.2 };          // brengt elke roep op hetzelfde niveau; zie KLANKEN
+const ROEP = { mus: 2.32, merel: 1.6, kauw: 1.4, duif: 3.51 };          // brengt elke roep op hetzelfde niveau; zie KLANKEN
 /** Deeltonen van een kerkklok, als veelvoud van de slagtoon: [toon, sterkte, nagalm in s]. De eerste vijf heten bromtoon, slagtoon, kleine terts, kwint en octaaf. */
-const DEELTONEN = [[0.5, 0.5, 26], [1, 0.55, 15], [1.189, 0.6, 12], [1.4985, 0.25, 7], [2, 1, 8.5], [2.52, 0.35, 4], [3.0, 0.5, 4.2], [4.1, 0.42, 2.6], [5.35, 0.3, 1.7], [6.7, 0.2, 1.1], [8.2, 0.13, 0.7]];
+const DEELTONEN = [[0.5, 0.4, 26], [1, 0.5, 16], [1.189, 0.65, 13], [1.4985, 0.25, 8], [2, 1, 10], [2.52, 0.9, 5.5], [2.66, 0.8, 5], [3.0, 1.4, 6], [4.1, 1.5, 4.5], [5.35, 1.4, 3.5], [6.7, 1.1, 2.9], [8.2, 0.42, 2.4], [9.8, 0.3, 2], [11.4, 0.22, 1.7], [13.1, 0.16, 1.4]];
 
-/** Hoe een vloer klinkt onder een schoen met een leren zool en een hak. tikken: [Hz, sterkte, nagalm in s] van wat er meetrilt; ruis: [van Hz, tot Hz, sterkte, s] van het
+/** Hoe een vloer klinkt onder een schoen met een leren zool en een hak. tikken: [Hz, sterkte, nagalm in s] van wat er meetrilt, waar raakt() er telkens een bosje van
+ *  maakt, want een enkele toon klinkt als een trommel; ruis: [van Hz, tot Hz, sterkte, s] van het
  *  tikken zelf; gruis: hetzelfde voor zand en steentjes onder de zool; korrels: [aantal, van Hz, tot Hz, sterkte] losse steentjes; zacht: hoe veel doffer de teen is.
  *  sterk brengt elke stap op hetzelfde niveau; zie KLANKEN. */
 const VLOEREN = {
-  tegel: { sterk: 13, tikken: [[190, 0.35, 0.045], [430, 0.5, 0.032], [800, 0.75, 0.024], [1250, 0.55, 0.017], [2300, 0.34, 0.012], [3700, 0.2, 0.008]], ruis: [1800, 9000, 0.45, 0.0035], gruis: [3000, 9000, 0.05, 0.03] },
-  steen: { sterk: 19.1, tikken: [[160, 0.5, 0.04], [400, 0.75, 0.028], [630, 0.55, 0.02], [1200, 0.3, 0.012], [2200, 0.14, 0.008]], ruis: [1400, 7500, 0.35, 0.004], gruis: [2500, 8500, 0.09, 0.04] },
-  straat: { sterk: 20.4, tikken: [[145, 0.55, 0.038], [390, 0.75, 0.025], [620, 0.5, 0.017], [1150, 0.24, 0.01]], ruis: [1000, 6500, 0.32, 0.005], gruis: [2200, 8000, 0.13, 0.045] },
-  hout: { sterk: 16, tikken: [[92, 0.5, 0.16], [168, 0.65, 0.12], [285, 0.6, 0.085], [510, 0.5, 0.05], [940, 0.35, 0.028], [1800, 0.15, 0.015]], ruis: [900, 5000, 0.3, 0.004], gruis: [2000, 7000, 0.04, 0.03] },
-  metaal: { sterk: 6.9, tikken: [[210, 0.4, 0.12], [780, 0.45, 0.28], [1630, 0.35, 0.22], [2890, 0.25, 0.15], [4300, 0.14, 0.1]], ruis: [1800, 9000, 0.4, 0.003], gruis: [3000, 9000, 0.04, 0.03] },
-  grind: { sterk: 21.9, tikken: [[105, 0.5, 0.035], [240, 0.25, 0.02]], ruis: [900, 5000, 0.08, 0.02], gruis: [1200, 7000, 0.12, 0.09], korrels: [75, 1100, 5600, 0.34], zacht: 1 },
-  gras: { sterk: 61, tikken: [[78, 0.4, 0.045], [150, 0.3, 0.025]], ruis: [300, 1400, 0.1, 0.02], gruis: [1500, 6500, 0.09, 0.1], zacht: 1 },
+  tegel: { sterk: 19.9, tikken: [[190, 0.35, 0.045], [430, 0.5, 0.032], [800, 0.75, 0.024], [1250, 0.55, 0.017], [2300, 0.34, 0.012], [3700, 0.2, 0.008]], ruis: [1800, 9000, 0.04, 0.0035], gruis: [3000, 9000, 0.048, 0.048] },
+  steen: { sterk: 24.9, tikken: [[160, 0.5, 0.04], [400, 0.75, 0.028], [630, 0.55, 0.02], [1200, 0.3, 0.012], [2200, 0.14, 0.008]], ruis: [1400, 7500, 0.03, 0.004], gruis: [2500, 8500, 0.087, 0.064] },
+  straat: { sterk: 27.5, tikken: [[145, 0.55, 0.038], [390, 0.75, 0.025], [620, 0.5, 0.017], [1150, 0.24, 0.01]], ruis: [1000, 6500, 0.03, 0.005], gruis: [2200, 8000, 0.126, 0.07] },
+  hout: { sterk: 20.8, tikken: [[100, 0.2, 0.07], [175, 0.45, 0.06], [285, 0.6, 0.05], [510, 0.6, 0.036], [940, 0.45, 0.024], [1800, 0.2, 0.013]], ruis: [900, 5000, 0.03, 0.004], gruis: [2000, 7000, 0.05, 0.05] },
+  metaal: { sterk: 17.1, tikken: [[210, 0.4, 0.06], [460, 0.4, 0.07], [900, 0.45, 0.09], [1700, 0.4, 0.09], [2900, 0.4, 0.07], [4300, 0.4, 0.05]], ruis: [1800, 9000, 0.04, 0.003], gruis: [3000, 9000, 0.042, 0.05] },
+  grind: { sterk: 20, tikken: [[105, 0.5, 0.035], [240, 0.25, 0.02]], ruis: [900, 5000, 0.08, 0.02], gruis: [1200, 7000, 0.12, 0.09], korrels: [75, 1100, 5600, 0.34], zacht: 1 },
+  gras: { sterk: 63.9, tikken: [[78, 0.4, 0.045], [150, 0.3, 0.025]], ruis: [300, 1400, 0.1, 0.02], gruis: [1500, 6500, 0.09, 0.1], zacht: 1 },
 };
 
 /** Alles wat kort klinkt en dan wegsterft: getik, gebonk, steentjes en ruis. Voor voetstappen en de stationsklok. */
@@ -159,32 +173,32 @@ export const KLANKEN = {
   /** Alles ver weg bij elkaar: de stad, en de wind om de gebouwen. stad: hoe luid tegenover de wind bij 3 m/s. */
   verte(K, { stad = 1, wind = 0.5 }) {
     const { fs, kans } = K, a = pool(140, fs), b = pool(800, fs), c = pool(60, fs), zacht = pool(0.5, fs / BLOK);
-    let l1 = 0, l2 = 0, l3 = 0, l4 = 0, w1 = 0, w2 = 0, s1 = stad, h = 0, u = stad, t = kans() * 500;
+    let l1 = 0, l2 = 0, l3 = 0, l4 = 0, l5 = 0, w1 = 0, w2 = 0, s1 = stad, h = 0, u = stad, t = kans() * 500;
     return { vul(x, n, bron) {
       t += n / fs; const v = K.wind.op(bron.p[0] * 0.2, bron.p[2] * 0.2) / 3, g = wind * v * v, k = pool(180 + 260 * v, fs), zwel = 0.75 + 0.5 * K.wind.ruis(t / 6 + 90);
       s1 += (stad * zwel - s1) * zacht; const dh = (g - h) / n, du = (s1 - u) / n;
       for (let i = 0; i < n; i++) {
         const q = kans() * 2 - 1, r = kans() * 2 - 1; h += dh; u += du;
-        l1 += a * (q - l1); l2 += b * (q - l2); l3 += c * (l1 - l3); l4 += c * (l2 - l4);          // de stad: laag gerommel met wat helderder ruis erbij, zonder het allerlaagste
+        l1 += a * (q - l1); l5 += b * (q - l5); l2 += b * (l5 - l2); l3 += c * (l1 - l3); l4 += c * (l2 - l4);          // de stad: laag gerommel met wat helderder ruis erbij, zonder het allerlaagste
         w1 += k * (r - w1); w2 += k * (w1 - w2);
-        x[i] = u * ((l1 - l3) * 16.4 + (l2 - l4) * 5.3) + h * w2 * 19.7;
+        x[i] = u * ((l1 - l3) * 20.5 + (l2 - l4) * 6.6) + h * w2 * 19.7;
       }
       return true;
     } };
   },
-  /** Bladeren in de wind: even sterk in elk octaaf van 500 tot 5000 Hz. Bij twee keer zo veel wind 9 dB luider. fijn: hoe hoog ze ruisen (een populier hoger dan een linde). */
+  /** Bladeren in de wind. Een boom ruist niet als een kraan: elke tak heeft zijn eigen toonhoogte en zijn eigen ritme. Bij twee keer zo veel wind 9 dB luider. fijn: hoe hoog
+   *  ze ruisen (een populier hoger dan een linde). */
   blad(K, { fijn = 1 }) {
-    const { fs, kans } = K, hoog = pool(240 * fijn, fs), laag = pool(6000 * fijn, fs), P = [pool(1100 * fijn, fs), pool(3300 * fijn, fs)], tril = pool(5, fs / BLOK), G = new Float32Array(3).fill(1), naar = new Float32Array(3).fill(1);
-    let t1 = 0, v1 = 0, v2 = 0, p0 = 0, p1 = 0, h = 0;
+    const { fs, kans } = K, F = [700, 1500, 3000, 5600, 9500].map((f) => pool(f * fijn, fs)), DEEL = [0, 3.75, 3.2, 2.25, 1.5], G = new Float32Array(5).fill(0.6), naar = new Float32Array(5).fill(0.6), traag = pool(12, fs / BLOK), l = new Float64Array(5), g = new Float32Array(5), dg = new Float32Array(5);
+    let h = 0;
     return { vul(x, n, bron) {
-      const v = K.wind.op(bron.p[0], bron.p[2]) / 4, doel = v ** 1.5, dh = (doel - h) / n;
-      for (let k = 0; k < 3; k++) { if (kans() < 0.02) naar[k] = 0.7 + 0.6 * kans(); G[k] += (naar[k] - G[k]) * tril; }          // takken bewegen niet gelijk op: het ene deel van de ruis zwelt aan terwijl het andere afneemt
-      const [a, b, c] = G;
+      const v = K.wind.op(bron.p[0], bron.p[2]) / 4, doel = v ** 1.5, tikt = 0.03 * v, dh = (doel - h) / n;
+      for (let k = 1; k < 5; k++) { if (kans() < 0.05) naar[k] = 0.05 + 4 * kans() ** 4; const was = G[k]; G[k] += (naar[k] - was) * traag; g[k] = was * DEEL[k]; dg[k] = ((G[k] - was) * DEEL[k]) / n; }
       for (let i = 0; i < n; i++) {
-        const q = kans() * 2 - 1; h += dh;
-        t1 += laag * (q - t1); p0 += P[0] * (t1 - p0); p1 += P[1] * (t1 - p1);
-        const y = a * p0 * 3 + b * (p1 - p0) * 1.7 + c * (t1 - p1) * 1.15; v1 += hoog * (y - v1); v2 += hoog * (y - v1 - v2);
-        x[i] = h * (y - v1 - v2) * 1.67;
+        let q = (kans() * 2 - 1) * 0.7, y = 0; h += dh;
+        if (kans() < tikt) q += (kans() < 0.5 ? -1 : 1) / Math.sqrt(0.1 + kans());                                                   // blad dat tegen blad tikt
+        for (let k = 4; k >= 0; k--) { l[k] += F[k] * (q - l[k]); const laag = l[k]; if (k < 4) { g[k + 1] += dg[k + 1]; y += g[k + 1] * (q - laag); } q = laag; }          // elke band is wat er tussen twee grenzen overblijft
+        x[i] = h * y;
       }
       return doel > 1e-3;
     } };
@@ -205,14 +219,18 @@ export const KLANKEN = {
     }, slag() { wacht = 0; } };
   },
   /** Een kerkklok die het uur slaat. */
-  luiklok(K, { toon = 262 }) {
-    const { fs, kans } = K, D = DEELTONEN.map(([m, a, nagalm]) => ({ c: 2 * Math.cos((6.2832 * m * toon) / fs) * 10 ** (-3 / (nagalm * fs)), r: 10 ** (-6 / (nagalm * fs)), s: Math.sin((6.2832 * m * toon) / fs) * a, a: 0, b: 0, los: 1 + (kans() - 0.5) * 0.002 })), T = new Tikker(fs, kans);
-    let slagen = 0, wacht = 0, nog = 0;
+  luiklok(K, { toon = 262, echo = 8 }) {
+    // een klok is nooit helemaal rond: elke deeltoon bestaat uit twee die net niet gelijk zijn. Daardoor zweeft hij
+    const { fs, kans } = K, D = DEELTONEN.flatMap(([m, a, nagalm]) => [0, (0.4 + 1.3 * kans()) / toon].map((los, k) => { const hz = m * toon + los * toon; return { c: 2 * Math.cos((6.2832 * hz) / fs) * 10 ** (-3 / (nagalm * fs)), r: 10 ** (-6 / (nagalm * fs)), s: Math.sin((6.2832 * hz) / fs) * a * (k ? 0.45 : 0.8), a: 0, b: 0 }; })), T = new Tikker(fs, kans);
+    let slagen = 0, wacht = 0, nog = 0, na = [];
     return { los: true, slag(keer = 1) { slagen = keer; wacht = 0; }, vul(x, n) {
-      if (slagen > 0 && (wacht -= n / fs) <= 0) { slagen--; wacht = 2.6; nog = 24 * fs; const h = 0.92 + 0.16 * kans(); for (const d of D) d.b += d.s * h; T.ruis(0, 700, 5000, 2.3, 0.012); T.toon(0, 380, 1.8, 0.06); }
+      // het geluid komt ook langs de huizen onderweg: elke slag heeft een sliert echo's
+      if (slagen > 0 && (wacht -= n / fs) <= 0) { slagen--; wacht = 2.6; nog = 24 * fs; const h = 0.92 + 0.16 * kans(); na.push([0, h]); for (let k = 0; k < echo; k++) na.push([0.03 + 0.5 * kans() ** 2, h * 0.32 * (kans() - 0.5) * 2]); T.ruis(0, 700, 5000, 0.74, 0.012); T.toon(0, 380, 0.58, 0.06); }
+      for (const q of na) if ((q[0] -= n / fs) <= 0) for (const d of D) d.b += d.s * q[1] * (q[1] > 0.8 ? 1 : 0.4 + 1.2 * kans());
+      if (na.length) na = na.filter((q) => q[0] > 0);
       if (nog <= 0) return false;
       nog -= n;
-      for (const d of D) { let { a, b } = d; for (let i = 0; i < n; i++) { const y = b; x[i] += y * 1.62; b = d.c * y - d.r * a; a = y; } d.a = a; d.b = b; }
+      for (const d of D) { let { a, b } = d; for (let i = 0; i < n; i++) { const y = b; x[i] += y * 0.52; b = d.c * y - d.r * a; a = y; } d.a = a; d.b = b; }
       T.vul(x, n);
       return true;
     } };
@@ -222,7 +240,7 @@ export const KLANKEN = {
     const T = new Tikker(K.fs, K.kans);
     return { los: true, slag() {
       const { kans } = K, w = () => 0.96 + 0.08 * kans();
-      for (const [na, h] of [[0, 13.8], [0.055 + 0.012 * kans(), 8.3]]) { for (const [hz, a, s] of [[310, 0.5, 0.05], [870, 0.6, 0.03], [1720, 0.45, 0.022], [2950, 0.35, 0.014], [4600, 0.2, 0.008]]) T.toon(na, hz * w(), a * h, s); T.ruis(na, 1500, 9000, 0.5 * h, 0.003); }
+      for (const [na, h] of [[0, 13.8], [0.11 + 0.02 * kans(), 7]]) { for (const [hz, a, s] of [[420, 0.3, 0.03], [830, 0.6, 0.022], [1300, 0.5, 0.016], [2100, 0.35, 0.011], [3300, 0.2, 0.007]]) T.toon(na, hz * w(), a * h, s); T.ruis(na, 1200, 7000, 1.6 * h, 0.0025); }
     }, vul: (x, n) => T.vul(x, n) };
   },
   /** Je eigen voetstappen. */
@@ -230,10 +248,10 @@ export const KLANKEN = {
     const { fs, kans } = K, T = new Tikker(fs, kans);
     /** Een voet die neerkomt. sterk: hoe hard; dof: 0 is een harde hak, 1 een zachte teen. */
     const raakt = (V, na, sterk, dof) => {
-      const w = 0.94 + 0.12 * kans(), z = V.zacht ? 0 : dof;
-      for (const [hz, a, s] of V.tikken) T.toon(na, hz * w * (0.98 + 0.04 * kans()), a * sterk * (0.8 + 0.4 * kans()) / (1 + ((z * hz) / 700) ** 1.5), s);
+      const z = V.zacht ? 0 : dof;
+      for (const [hz, a, s] of V.tikken) for (let k = 0; k < 8; k++) { const f = hz * 2 ** (1.1 * (kans() - 0.5)); T.toon(na + 0.01 * kans() ** 2, f, ((kans() < 0.5 ? -0.354 : 0.354) * a * sterk * (0.4 + 1.2 * kans())) / (1 + ((z * f) / 700) ** 1.5) / (1 + (f / 1500) ** 2), s * (0.45 + 0.6 * kans())); }
       const [v, t, a, s] = V.ruis; T.ruis(na, v, t * (1 - 0.5 * z), a * sterk * (1 - 0.55 * z), s * (1 + z));
-      const [gv, gt, ga, gs] = V.gruis; T.ruis(na + 0.004, gv, gt, ga * sterk * (0.6 + 0.8 * kans()), gs * (0.7 + 0.6 * kans()), V.zacht ? gs * 0.7 : 0.004);
+      const [gv, gt, ga, gs] = V.gruis; T.ruis(na + 0.004, gv, gt, ga * sterk * (0.6 + 0.8 * kans()), gs * (0.7 + 0.6 * kans()), V.zacht ? gs * 0.7 : 0.02);
       if (V.korrels) { const [m, hv, ht, h] = V.korrels; for (let k = Math.round(m * Math.min(1.6, 0.4 + (0.6 * sterk) / V.sterk)); k--; ) T.toon(na + 0.15 * kans() ** 1.4, hv * (ht / hv) ** kans(), h * sterk * kans() ** 2.5, 0.0025 + 0.006 * kans()); }
     };
     return {
@@ -242,7 +260,7 @@ export const KLANKEN = {
         const V = VLOEREN[vloer] || VLOEREN.steen, s = V.sterk * 10 ** (db / 20) * hard * (0.85 + 0.3 * kans());
         if (wat === 'land') { raakt(V, 0, s * 1.5, 0.35); raakt(V, 0.018 + 0.02 * kans(), s * 1.25, 0.3); raakt(V, 0.09 + 0.03 * kans(), s * 0.4, 0.8); } else if (wat === 'af') { raakt(V, 0, s * 0.7, 0.75); } else {
           // hiel en dan teen. Bij rennen komen ze bijna samen neer
-          raakt(V, 0, s, hard < 0.6 ? 0.6 : 0.05); raakt(V, (hard > 1.3 ? 0.045 : 0.12) * (0.85 + 0.3 * kans()), s * (0.35 + 0.15 * kans()), 0.75);
+          raakt(V, 0, s, hard < 0.6 ? 0.6 : 0.05); raakt(V, (hard > 1.3 ? 0.045 : 0.12) * (0.85 + 0.3 * kans()), s * (0.5 + 0.25 * kans()), 0.5);
         }
       },
       vul: (x, n) => T.vul(x, n),
