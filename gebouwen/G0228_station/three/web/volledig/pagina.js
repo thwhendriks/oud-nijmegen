@@ -330,7 +330,8 @@ function zetLevend(aan) {
       w.zet({ tijd: zoek.get('tijd') || undefined, soort: zoek.get('soort') || undefined, tempo: Number(zoek.get('tempo')) || 0 });
       if (!zoek.has('soort') && S.weer) w.zet({ dek: S.weer });
       await w.weerlicht.klaarVoor(w.zon);
-      w.begin(); weer = w; S.direct = 4; S.stil = 0;
+      for (let i = 0; w.meteen && i < 300; i++) { w.stap(1 / 60); await new Promise((ok) => setTimeout(ok, 16)); }          // pas wisselen als het licht klopt
+      w.begin(); weer = w; S.direct = 6; S.stil = 0;
     } catch (e) { console.error('weer:', e); $('levend').checked = false; }
     $('levend').disabled = false;
   }));
@@ -406,7 +407,8 @@ function lus(nu) {
 
   const stil = S.stil > 2;
   if (!stil) regel(nu);
-  const zonlicht = weer ? weer.stap(dt, vloer.isBinnen(loper.pos)) : licht, kaart = zonlicht.zonDeel > 0 ? kiesSchaduw(nu, zonlicht.zon) : -1;
+  const zonlicht = weer ? weer.stap(dt, vloer.isBinnen(loper.pos)) : licht; if (weer?.meteen) S.direct = 6;        // na een sprong begint de belichting opnieuw, in plaats van te volgen
+  const kaart = zonlicht.zonDeel > 0 ? kiesSchaduw(nu, zonlicht.zon) : -1;
   if (kaart >= 0) onrustig(6);
   const druk = S.onrust > 0;
   if (druk) { S.onrust--; S.gewicht = Math.min(S.gewicht, 10); }
