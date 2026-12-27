@@ -287,8 +287,8 @@ function dozen(g, bytes, basis, doos) {
 }
 
 async function pagina() {
-  const { MeshoptEncoder } = await import('meshoptimizer');
-  await MeshoptEncoder.ready;
+  const { MeshoptDecoder, MeshoptEncoder } = await import('meshoptimizer');
+  await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
   const { zonkant } = await import('./zonkant.mjs');
   const manifest = manifestVan();
   const namen = readdirSync(TUSSEN).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
@@ -355,7 +355,15 @@ async function pagina() {
       hoeken.push(d);
     }
     if (plek > PAGINA) throw new Error('pagina te vol');
-    const delen = stromen.map((s) => (s ? Buffer.from(MeshoptEncoder.encodeVertexBuffer(s.ruw, s.n, s.w * 4)) : Buffer.alloc(0)));
+    const delen = stromen.map((s) => {
+      if (!s) return Buffer.alloc(0);
+      // Stand 2, versie 1: 2,6% minder te downloaden dan versie 0. Neem geen stand 3: die wint niets, en de uitpakker van meshoptimizer 0.25 maakte
+      // daar fouten in. Zo'n fout zie je pas als er een muur ontbreekt. Daarom gaat elke stroom hier meteen weer open.
+      const c = MeshoptEncoder.encodeVertexBufferLevel(s.ruw, s.n, s.w * 4, 2, 1), terug = new Uint8Array(s.ruw.length);
+      MeshoptDecoder.decodeVertexBuffer(terug, s.n, s.w * 4, c);
+      if (s.ruw.compare(terug)) throw new Error('een pagina komt anders uit het inpakken dan hij erin ging');
+      return Buffer.from(c);
+    });
     const H = Buffer.concat(hoeken), code = deflateRawSync(Buffer.concat([...delen, H]), { level: 9 });
     ruw += plek; gecodeerd += code.length;
     for (const b of p.blokken) {

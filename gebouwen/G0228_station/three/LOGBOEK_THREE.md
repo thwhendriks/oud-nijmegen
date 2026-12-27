@@ -2698,3 +2698,21 @@ Daarna op de openbare pagina nagekeken:
   overgeslagen, op telefoonformaat in Chromium. "Begin met meten" startte daar ook.
 
 **Niet nagekeken:** de motor van Safari, omdat de videokaart in gebruik was, en een echte telefoon.
+
+## 27 december 2026: het model compacter ingepakt, met meshoptimizer 1.3 (#230, Claude Opus 5.6)
+
+Uit het doorlopen van three.js r188, die ook op meshoptimizer 1.3 overging. Wij gebruikten 0.25.
+
+| Het model van 26 december, 3.482 pagina's | 0.25 | 1.3 |
+|---|---|---|
+| Op te halen vorm | 214,0 MB | 208,4 MB (2,6% minder) |
+| Altijd nodig bij het openen | 7,1 MB | 6,9 MB |
+| Alle pagina's uitpakken en nalopen (Node) | 1,80 s | 1,61 s |
+
+- **Het model blijft hetzelfde.** Alle 3.482 pagina's komen na het uitpakken tot op de byte gelijk terug.
+- **Ook het vereenvoudigen is gelijk gebleven:** 284 van de 285 groepen zijn tot op de byte gelijk. Alleen het gietijzer, 3 miljoen driehoeken, kreeg een blokje minder op de 42.068.
+- **Het inpakken controleert zichzelf nu.** `delen.mjs` pakt elke stroom meteen weer uit en stopt bij een verschil. Dat is nodig: op stand 3 maakte de uitpakker van 0.25 fouten in 461 van de 4.104 stromen.
+- **Oud en nieuw werken door elkaar.** De nieuwe uitpakker leest de oude data. Plaatsen met `alleen-code` kan dus gewoon.
+- **De gewone kijker verandert niet.** Die houdt versie 0 van het formaat, want dat schrijft `EXT_meshopt_compression` voor.
+
+Het grote model is hiervoor niet opnieuw gebouwd of geplaatst. De winst komt mee met de eerstvolgende levering die het model opnieuw inpakt.
