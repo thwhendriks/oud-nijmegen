@@ -281,7 +281,7 @@ def steen(k, bs, v, rgb, p, naam):
         donker = f("ADD", f("MULTIPLY", hand, .262), f("MULTIPLY", k.ramp(klein, .42, .72), .195))
         slag = ruis(k, rek(k, v, (1, 1, 6)), 27, 2)
         klein = f("ADD", klein, f("MULTIPLY", slag, .373))
-        diep = .0037
+        diep = .0011 if naam == "snijwerk" else .0037         # gehakt beeldwerk is op F65733 glad: de korrel mag de fijne lijnen niet wegdrukken
     donker = f("ADD", donker, f("MULTIPLY", k.ramp(vlek, .22, .75), .211))
     donker = f("ADD", donker, f("MULTIPLY", k.ramp(korrel, .37, .711), .154))
     c = k.mix(donker, (*rgb, 1), tuple(v*.242 for v in rgb)+(1,))

@@ -4443,3 +4443,21 @@ beeld is gehakt. Dit zuiltje is de proef voor die manier van werken.
 - **Toets:** was, nu en foto naast elkaar in pull request 262; het zuiltje staat ook in het gebouw naast GN11218 en HUA 152772. Lichte kijker buiten 2.338.777 driehoeken
   tegen 2.338.175 op `main`, webmodel 361.234 tegen 361.146: daar staan nu veertien zuiltjes met een stijl, op `main` twaalf stijlen.
   Eén zuiltje heeft 68.720 driehoeken (ingang 73.224), één gaas per soort; licht 1.906 en 2.134.
+
+### Na de review: het kapiteel op de gaanderij opnieuw gehakt (#252, Claude Opus 5.6, 27-12-2026)
+
+De review-agent: de vormen zijn rond en week, de oren lang en smal, de wangen losse bolletjes en stangen met gaten ertussen. Op F65733 zijn de randen scherp en de schaduwen diep.
+
+- **Twee kapitelen samen gemeten.** Het voorste en het achterste kapiteel op F65733 zijn dezelfde vorm onder een andere hoek. Een punt dat op beide te vinden is, ligt daarmee vast in
+  de ruimte: meestal op 1 cm, een vaag punt op 2 cm. De bovenkaak steekt 8 cm over de onderlip heen; in de vorige versie was de muil een ring op een klok.
+- **Eén blok.** Kop, wangen en klok zijn nu één massa. De muil, de oren en de sleuven zijn eruit gesneden, met een gewelfd gehemelte. Er zijn geen losse bolletjes meer.
+- **De lijnen staan als beeldpunten in de code.** Nieuw gereedschap `beelden/hakken.py`: `Foto` rekent een punt op F65733 om naar meters op het kapiteel, `Vel` legt er een reliëf op. Zo is elke
+  gleuf op de foto terug te vinden. De foto zelf doet niet mee, niet als textuur en niet als hoogtekaart.
+- **De kop is niet symmetrisch.** Boven het ene oog loopt een band van het oor tot de neus, boven het andere ligt een blok met een gleuf en een haarlok. Op het tweede kapiteel is dat
+  gespiegeld. De kapitelen staan daarom om en om een halve slag gedraaid. Alleen deze twee zijn zo te zien; bij de andere is het een aanname (C).
+- **De lange kant is meer dan een aanvulling.** De voluut met zijn geboorde oog, het blad daaronder en de lokken langs de muil zijn schuin af te lezen. Het staande blad in het midden is C.
+- **Gladder oppervlak.** Alle steen in de hal had dezelfde korrel van 3,7 mm diep. Op beeldwerk drukte die de fijne lijnen weg; op F65733 is het glad gehakt. Voor `snijwerk` is de korrel nu 1,1 mm.
+- **Waar het afwijkt.** Links onder het oor is de foto donkerder dan het model. Wat daar in de schaduw zit, is op geen van beide kapitelen te lezen; het model heeft er een gladde wang.
+- **Toets:** was, nu en foto in pull request 262, met de camera van F65733 op beide kapitelen. Volledig model 49.560 driehoeken per kapiteel (was 29.032), 32 keer dezelfde vorm; kneden duurt 20 s en
+  komt daarna uit de cache. Lichte kijker 2.300 per kapiteel. De hele zaal zonder wanden en wachtkamer is 606.184 driehoeken, tegen 606.259 op `main`, met een lichtere voet onder de zuiltjes.
+  Webmodel 289.578 tegen 307.375.
