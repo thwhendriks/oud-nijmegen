@@ -3,6 +3,7 @@
 //   node toets_klank.mjs hoofd      hoeveel later en zachter komt een geluid in het verste oor aan, per richting?
 //   node toets_klank.mjs galm       een klap op vaste plekken: klopt de nagalm, het begin ervan en de sterkte?
 //   node toets_klank.mjs lopen      een wandeling met aanhoudende bronnen: springt of klikt er iets?
+//   node toets_klank.mjs grens      lopen, rennen en springen met alles aan: hoe vaak wordt het geluid ingehouden, en hoor je het terugkomen?
 //   node toets_klank.mjs geluiden   elk geluid los, op 1 m: is het zo sterk als geluid.toml zegt, en waar zit de meeste energie?
 //   node toets_klank.mjs wat        wat hoor je op elk standpunt van de kijker, en hoe luid is het bij je oor?
 //   node toets_klank.mjs opname <map>   neemt op elk standpunt op wat je hoort: twee klappen in je handen, een paar stappen, en dan de plek zelf
@@ -132,6 +133,14 @@ function lopen(G = station()) {
     if (process.argv[3] === 'per') erg.forEach((e) => console.log(`        ${e}`));
     eis(top <= 3, 'sprong'); eis(klik < -40, 'klik');
   }
+  // een vogel die zweeg terwijl jij verder liep, moet meteen op de goede toon beginnen
+  for (const [van, naar] of [[6, 22], [22, 6]]) {
+    const K = motor([{ nr: 1, klank: 'proef', p: [0, 0, 0] }], { ...STIL, wegen: [[1, recht(0, 0, 0)]] }); let fase = 0, aan = false, eerst = 0, laatst = 0, keer = 0;
+    K.bronnen.get(1).geluid = { vul: (x, n) => { if (aan) for (let i = 0; i < n; i++) x[i] = Math.sin((fase += (2 * Math.PI * 1000) / FS)); return aan; } };
+    const [L] = neemOp(K, 1.4, (i, t) => { aan = t < 0.2 || t > 1.2; K.bericht({ oor: [0, 0, t < 0.4 ? van : naar], yaw: 0, pitch: 0 }); });
+    for (let i = Math.round((1.21 + BEGIN / FS) * FS); i < Math.round((1.27 + BEGIN / FS) * FS); i++) if (L[i - 1] < 0 && L[i] >= 0) { const w = i - L[i] / (L[i] - L[i - 1]); if (!keer++) eerst = w; laatst = w; }
+    const hz = ((keer - 1) * FS) / (laatst - eerst); console.log(`een toon van 1000 Hz na een stilte, terwijl je van ${van} naar ${naar} m ging: begint op ${hz.toFixed(0)} Hz`); eis(Math.abs(hz - 1000) < 5, 'toon na een stilte');
+  }
 }
 
 /** A-weging: zo hoort een oor de lage en hoge tonen minder (IEC 61672), als filter voor 48 kHz. */
@@ -195,8 +204,8 @@ function wat(G = station()) {
 }
 
 /** Neemt op wat je hoort, met dezelfde regie, berekening en motor als de kijker, en met zijn volumeregeling. waar(t): waar je bent en waar je kijkt, zie
- *  Regie.stap. doe(R, t): iets extra's laten klinken. Elke 0,2 s rekent ruimte.js opnieuw, net als in de browser. */
-export function neemWandeling(G, duur, waar, doe) {
+ *  Regie.stap. doe(R, t): iets extra's laten klinken. elke(K, t): meekijken met de motor. Elke 0,2 s rekent ruimte.js opnieuw, net als in de browser. */
+export function neemWandeling(G, duur, waar, doe, elke) {
   const R = regieVoor(G), K = new Klank(FS, 5), W = new Map(), dt = (6 * N) / FS; let straks = null, nr = 0;
   const naarMotor = () => { for (const m of R.motor) K.bericht(m); R.motor = []; }, reken = (oog, sprong) => {
     for (const [q, p, stroom] of R.ruimte.values()) W.set(q, { nr: q, p, stroom, bij: stroom ? null : G.bij(p) }); for (const q of R.weg) W.delete(q); R.ruimte.clear(); R.weg = [];
@@ -206,6 +215,7 @@ export function neemWandeling(G, duur, waar, doe) {
   return neemOp(K, duur, (i, t) => {
     if (i % 6 === 0) { const s = waar(t); if (doe) doe(R, t, dt); R.stap(i ? dt : 0, s); naarMotor(); if (nr++ % 12 === 0) straks = reken(s.oog, nr === 1); }
     if (straks && (i === 0 || i % 72 === 8)) { K.bericht({ ruimte: straks }); straks = null; }
+    elke?.(K, t);
   });
 }
 export function wav([L, R]) {
@@ -218,6 +228,24 @@ export function proefOp(G, s, stil = 7, voor = 6) {
   const loop = (t) => 1.35 * Math.max(0, Math.min(3, t - voor - 4)), v = [-Math.sin(s.yaw), 0, -Math.cos(s.yaw)]; let klap = null, n = 0;          // je klapt zelf
   const [L, R] = neemWandeling(G, voor + 8 + stil, (t) => ({ ...s, oog: s.oog.map((x, k) => x + v[k] * loop(t)), loopt: true }), (R, t) => { klap ??= R.bron({ klank: 'klap', db: 84, p: s.oog, eigen: true }); if (t > voor + 1 + n && n < 2) { n++; klap.slag(1); } });
   return [L.subarray(voor * FS), R.subarray(voor * FS)];
+}
+/** Lopen, rennen en springen met alles aan: hoe vaak moet de grens ingrijpen, hoe diep, en hoe snel komt het geluid daarna terug? Dat laatste mag je niet horen. */
+function grens(G = station()) {
+  console.log('De grens in de motor: deel van de tijd dat hij meer dan 1 dB inhoudt, het meeste dat hij inhoudt, en hoe snel het geluid daarna terugkomt (dB per 50 ms)');
+  const MANIER = { lopen: [3.2, 0], rennen: [6.4, 0], springen: [3.2, 1.6] };
+  for (const naam of ['Plein', 'Onder de luifel', 'De hal', 'Wachtkamer', 'Perron', 'In de tunnel']) {
+    const s = PLEKKEN.find((p) => p.naam === naam), v = [-Math.sin(s.yaw), 0, -Math.cos(s.yaw)], uit = [];
+    for (const [hoe, [snel, elke]] of Object.entries(MANIER)) {
+      const rem = [], waar = (t) => {
+        const heen = 2 * Math.abs(((t * snel) / 4) % 2 - 1) - 1, sprong = elke ? t % elke : 9, hoog = sprong < 0.62 ? 3.04 * sprong - 4.905 * sprong * sprong : 0;          // 4 m heen en weer; een sprong van een halve meter
+        return { ...s, oog: s.oog.map((x, k) => x + v[k] * heen * 2 + (k === 1 ? Math.max(0, hoog) : 0)), loopt: true, lucht: hoog > 0 };
+      };
+      neemWandeling(G, 20, waar, null, (K, t) => { if (t > 5) rem.push(20 * Math.log10(K.rem)); });
+      const n = Math.round(0.05 * FS / N); let terug = 0; for (let i = n; i < rem.length; i++) terug = Math.max(terug, rem[i] - rem[i - n]);
+      uit.push(`${hoe} ${((100 * rem.filter((x) => x < -1).length) / rem.length).toFixed(0).padStart(3)}% ${r1(Math.min(...rem))} ${r1(terug)}`); eis(terug <= 3, `${naam}, ${hoe}`);
+    }
+    console.log(`${naam.padEnd(19)}${uit.join('    ')}`);
+  }
 }
 function opname(G = station()) {
   const map = resolve(process.argv[3] || 'opname'); mkdirSync(map, { recursive: true });
@@ -239,7 +267,7 @@ function snel() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const werk = { hoofd, galm, geluiden, wat, lopen, snel };
+  const werk = { hoofd, galm, geluiden, wat, lopen, grens, snel };
   if (WAT === 'opname') opname();
   else {
     for (const [naam, doe] of Object.entries(werk)) if (WAT === 'alles' || WAT === naam) { console.log(`\n== ${naam}`); doe(); }

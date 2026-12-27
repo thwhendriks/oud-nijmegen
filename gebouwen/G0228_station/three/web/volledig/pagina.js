@@ -338,7 +338,7 @@ function lus(nu) {
   const bedekt = film.bedekt;
   if (bedekt) naarFotograaf(); else fotograaf = '';
   const beweegt = loper.stap(dt), went = belicht(dt), klok = stapKlok(dt, nu);
-  geluid.begin(!bedekt); geluid.stap(dt, nu, loper);        // ook als er niets getekend hoeft te worden
+  if (geluid.kan) try { geluid.begin(!bedekt); geluid.stap(dt, nu, loper); } catch (e) { geluid.stop(e); }        // ook als er niets getekend hoeft te worden. Gaat het mis, dan loopt het beeld door
   if (Math.abs(S.betr - S.betrDoel) > 1e-3) { S.betr += (S.betrDoel - S.betr) * (1 - Math.exp(-dt * 10)); onrustig(4); } else S.betr = S.betrDoel;
   const nieuw = stroom.leeg(KEUZE.perBeeld);
   if (nieuw === 2) { motor.lijstNieuw = true; for (const c of motor.kaskades) c.vers = false; onrustig(8); } else if (nieuw) S.schaduwLater = true;
@@ -407,7 +407,7 @@ function toonMeting() {
   zet('m-delen', `${getal(s.paginas)} van ${getal(model.paginas.length)} delen${s.tekort ? `, ${getal(s.tekort)} ${stroom.komt ? 'onderweg' : 'passen er niet bij'}` : ''}`);
   zet('m-geheugen', `${mb(s.vorm + s.textuur + s.rest)} (vorm ${mb(s.vorm)}, texturen ${mb(s.textuur)}, rest ${mb(s.rest)})`);
   const { nagalm } = geluid.meting;
-  zet('m-geluid', !geluid.kan ? 'kan niet in deze browser' : !geluid.wil ? 'uit' : !geluid.klinkt ? 'tik ergens om het te horen' : nagalm ? `nagalm hier ${getal(nagalm[1], 1)} s` : 'wordt opgehaald');
+  zet('m-geluid', !geluid.kan ? 'kan niet in deze browser' : !geluid.wil ? 'uit' : !geluid.gaat ? 'tik ergens om het te horen' : geluid.klinkt && nagalm ? `nagalm hier ${getal(nagalm[1], 1)} s` : 'wordt opgehaald');
   zet('m-mb', `${mb(s.opgehaald)}${!vooraf ? '' : vooraf.klaar ? ', alles is binnen' : `, ${vooraf.bij} van de ${punten.length} standpunten helemaal`}`);
 }
 
@@ -467,7 +467,7 @@ function toetsen() {
     const cijfer = /^(?:Digit|Numpad)(\d)$/.exec(e.code)?.[1], punt = cijfer && punten[(+cijfer + 9) % 10];
     if (e.key === '?' || e.key.toLowerCase() === 'h') toon(!open());
     else if (e.key === 'Escape' && open()) toon(false);
-    else if (e.key.toLowerCase() === 'm') geluid.zet(!geluid.klinkt);
+    else if (e.key.toLowerCase() === 'm') geluid.wissel();
     else if (punt) gaNaar(punt);
     else return;
     e.preventDefault();
@@ -620,6 +620,7 @@ function fout(e) {
   console.error(e);
   klaar = false;
   if ((e.webgpu || e.gewoon) && naarGewoon()) return;
+  geluid.stop();
   toneel.classList.remove('klaar'); toneel.classList.add('mis', ...(e.webgpu ? ['geen'] : []));
   $('ladentekst').textContent = e.webgpu ? e.message : `Dat lukte niet: ${e.message}`;
   film.mislukt(e.message);

@@ -37,7 +37,7 @@ export class Regie {
     if (!b.eigen) this.ruimte.set(nr, [nr, b.p, stroom]);
     return {
       nr, naam,
-      zet: (p) => { heel.p = p; this.motor.push({ plek: [[nr, p]] }); this.ruimte.set(nr, [nr, p, stroom]); },
+      zet: (p) => { if (!this.bronnen.has(nr)) return; heel.p = p; this.motor.push({ plek: [[nr, p]] }); this.ruimte.set(nr, [nr, p, stroom]); },
       slag: (wat) => this.motor.push({ slag: [nr, wat] }),
       weg: () => { if (this.bronnen.delete(nr)) { this.motor.push({ weg: nr }); this.ruimte.delete(nr); this.weg.push(nr); } },
     };
@@ -90,6 +90,9 @@ export class Regie {
 }
 
 // ---------------------------------------------------------------- in de browser
+/** Duurt iets te lang (s), dan telt het als mislukt. Valt de verbinding stil, dan zegt een telefoon dat namelijk niet uit zichzelf. */
+const opTijd = (werk, s) => { let klok; return Promise.race([werk, new Promise((_, mis) => { klok = setTimeout(() => mis(new Error('duurt te lang')), s * 1000); })]).finally(() => clearTimeout(klok)); };
+
 /** Zet het geluid aan en uit, en houdt het in leven. Een browser laat pas geluid toe na een tik of een toets, en een telefoon kan het elk moment afnemen: een
  *  gesprek, een vergrendeld scherm, een koptelefoon die eraf gaat. Bij elke tik daarna komt het terug, zo nodig met een nieuwe motor. */
 export class Geluid {
@@ -98,71 +101,99 @@ export class Geluid {
     Object.assign(this, { haal, onthoud, knop, kan: false });                         // kan: er is geluid bij dit model, en de browser kan het laten horen
     this.wil = (onthoud.lees('volledig-geluid') ?? (zuinig ? 'uit' : 'aan')) === 'aan';
     this.regie = new Regie(); this.klaar = this.mag = this.loopt = false;            // klaar: de tabellen zijn er. mag: de film is voorbij, het model is in beeld. loopt: zie stap
-    this.ctx = this.poort = this.werker = this.belofte = null; this.keer = this.sprongNr = 0;
+    this.ctx = this.poort = this.werker = this.belofte = null; this.keer = this.sprongNr = 0; this.mis = this.stopt = false;          // mis: het ophalen ging fout. stopt: de browser is hem net aan het stilzetten
     this.vraag = { t: -1e9, oog: null, bezig: false, sprong: false, dozen: null }; this.hart = { t: 0, was: -1, stil: false, stuk: false, sinds: 0 }; this.meting = { ms: 0, meest: 0, nagalm: null, bronnen: 0 };
   }
   /** Er is geluid bij dit model: zet de knop in beeld. */
   open() {
     const { knop } = this;
     if (!(globalThis.AudioContext && globalThis.AudioWorkletNode && globalThis.Worker && globalThis.DecompressionStream)) return;
-    this.kan = true; knop.hidden = false; knop.addEventListener('click', () => this.zet(!this.klinkt));
+    this.kan = true; knop.hidden = false; knop.addEventListener('click', () => this.wissel());
     // Een veeg telt pas bij het loslaten als tik, en ook dan niet altijd: daarom bij elke tik opnieuw, tot het lukt
     for (const soort of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(soort, (e) => { if (!knop.contains(e.target)) this.wek(true); }, { capture: true, passive: true });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.ctx?.suspend().catch(() => {}); else this.wek(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.slaap(); else this.wek(); });
     this.toon();
   }
-  get klinkt() { return this.wil && this.ctx?.state === 'running' && !this.hart.stil; }
+  /** De browser laat geluid toe: je hoort het, of het komt eraan. */
+  get gaat() { return this.wil && this.ctx?.state === 'running' && !this.hart.stil; }
+  get klinkt() { return this.gaat && this.klaar && !!this.poort; }
+  /** Een druk op de knop. Ook tijdens het ophalen kun je het zo uitzetten. */
+  wissel() { this.zet(!this.gaat); }
   /** Aan of uit, door de bezoeker. */
   zet(aan) {
     if (!this.kan) return;
     this.wil = aan; this.onthoud.zet('volledig-geluid', aan ? 'aan' : 'uit');
-    if (aan) this.wek(true); else { this.volume(0.1); setTimeout(() => { if (!this.wil) this.ctx?.suspend().catch(() => {}); }, 500); }
+    if (aan) this.wek(true); else this.slaap();
     this.toon();
+  }
+  /** Eerst zacht weg en dan pas stilzetten, anders hoor je een tik. */
+  slaap() {
+    this.volume(0.05); clearTimeout(this.slaapt);
+    this.slaapt = setTimeout(() => {
+      const c = this.ctx; if (!c || (this.wil && !document.hidden)) return;
+      this.stopt = true; this.loopt = false;                                          // wil de bezoeker intussen toch weer geluid, dan begint dat pas als dit klaar is
+      opTijd(c.suspend(), 1).catch(() => {}).then(() => { if (c === this.ctx) { this.stopt = false; this.wek(); } });
+    }, 400);
+  }
+  /** De kijker is gestopt, of er ging iets mis: geen geluid meer, en geen knop. De keuze van de bezoeker blijft bewaard. */
+  stop(e) {
+    if (e) console.error('geluid:', e);
+    this.kan = this.wil = this.loopt = false; this.keer++; this.knop.hidden = true; this.ctx?.close().catch(() => {}); this.werker?.terminate(); this.ctx = this.poort = null; this.toon();
   }
   /** mag: het model is in beeld, en niet de film. */
   begin(mag) { if (this.mag === mag) return; this.mag = mag; if (mag && this.kan && this.wil) this.laad(); this.volume(mag ? 1.2 : 0.3); }
-  volume(traag, meer = {}) { this.poort?.postMessage({ volume: this.wil && this.mag ? 1 : 0, in: traag, ...meer }); }
+  volume(traag, meer = {}) { this.poort?.postMessage({ volume: this.wil && this.mag && !document.hidden ? 1 : 0, in: traag, ...meer }); }
   /** De knop: aan, uit, of wacht. Bij wacht wil de bezoeker geluid, maar moet hij van de browser eerst ergens tikken. */
   toon() {
     const stand = !this.wil ? 'uit' : this.klinkt ? 'aan' : 'wacht', { knop } = this;
+    knop.title = this.gaat ? 'Geluid uit (M)' : 'Geluid aan (M)';
     if (knop.dataset.stand === stand) return;
-    knop.dataset.stand = stand; knop.setAttribute('aria-pressed', String(stand === 'aan')); knop.title = stand === 'aan' ? 'Geluid uit (M)' : 'Geluid aan (M)';
+    knop.dataset.stand = stand; knop.setAttribute('aria-pressed', String(stand === 'aan'));
   }
 
   /** De tabellen van het station, en de werker die ermee rekent. */
   laad() {
-    return (this.belofte ??= Promise.all(['klank', 'galm'].map((n) => this.haal(`data/${n}.bin`, { rustig: true }))).then(([klank, galm]) => new Promise((ok, mis) => {
+    return (this.belofte ??= Promise.all(['klank', 'galm'].map((n) => this.haal(`data/${n}.bin`, { rustig: true, vers: this.mis }))).then(([klank, galm]) => opTijd(new Promise((ok, mis) => {
       const w = (this.werker = new Worker('ruimte.js', { type: 'module' }));
       w.onerror = (e) => mis(new Error(e.message || 'de werker start niet'));
-      w.onmessage = ({ data }) => { if (!data.klaar) { this.antwoord(data); return; } this.regie.vul(data); this.klaar = true; ok(); };
+      w.onmessage = ({ data }) => { if (data.fout) mis(new Error(data.fout)); else if (!data.klaar) this.antwoord(data); else { this.regie.vul(data); this.klaar = true; this.mis = false; this.toon(); ok(); } };
       w.postMessage({ klank, galm }, [klank, galm]);
-    })).catch((e) => { console.warn('geluid:', e.message); this.werker?.terminate(); this.werker = this.belofte = null; }));
+    }), 30)).catch((e) => { console.warn('geluid:', e.message); this.mis = true; this.werker?.terminate(); this.werker = this.belofte = null; }));
   }
   /** Laat het geluid (weer) lopen. tik: dit gebeurt in een tik of toets, en alleen dan mag er iets beginnen. */
   wek(tik = false) {
-    const { ctx: c, hart: H } = this, nu = performance.now();
+    const { ctx: c, hart: H } = this, nu = performance.now(), aan = c?.state === 'running' && !this.stopt;
     if (!this.wil || document.hidden) return;
     if (tik && this.mag) this.laad();
-    if (tik && (!c || c.state === 'closed' || H.stil || (c.state !== 'running' && H.sinds && nu - H.sinds > 1500))) { this.maak(); return; }          // anderhalve tel na een tik nog niets: een nieuwe
-    if (!c || c.state === 'running') return;
-    if (tik) H.sinds ||= nu;
-    c.resume().catch(() => {});
+    if (tik && (!c || c.state === 'closed' || H.stil || (!aan && H.sinds && nu - H.sinds > 1500))) { this.maak(); return; }          // anderhalve tel na een tik nog niets: een nieuwe
+    if (!c) return;
+    if (this.loopt) this.volume(0.3);                                                 // hij was nog niet stil: gewoon weer harder
+    if (tik && !aan) H.sinds ||= nu;
+    if (!this.stopt) c.resume().catch(() => {});
   }
   /** Een nieuwe motor. */
   async maak() {
     const keer = ++this.keer;
-    this.ctx?.close().catch(() => {}); this.poort = null; this.hart = { t: 0, was: -1, stil: false, stuk: false, sinds: performance.now() };
+    this.ctx?.close().catch(() => {}); this.poort = null; this.stopt = false; this.hart = { t: 0, was: -1, stil: false, stuk: false, sinds: performance.now() };
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'ambient';            // iPhone: naast je eigen muziek, en stil als het knopje aan de zijkant op stil staat
       let ctx; try { ctx = new AudioContext({ latencyHint: 'balanced', sampleRate: 48000 }); } catch { ctx = new AudioContext(); }
-      this.ctx = ctx; ctx.onstatechange = () => { if (ctx === this.ctx) this.toon(); };
+      this.ctx = ctx; ctx.onstatechange = () => {
+        if (ctx !== this.ctx) return;
+        // onderbroken: straks begint de motor stil, en krijgt hij alles opnieuw (zie koppel). Vroeg niemand daarom, dan gaat het vanzelf weer aan
+        if (ctx.state !== 'running') { this.loopt = false; this.volume(0.1, { volume: 0, van: 0 }); if (ctx.state === 'suspended') setTimeout(() => this.wek(), 300); }
+        this.toon();
+      };
       ctx.resume().catch(() => {});
-      await ctx.audioWorklet.addModule('klank.js');
+      await opTijd(ctx.audioWorklet.addModule('klank.js'), 15);
       if (keer !== this.keer) return;
       const knoop = new AudioWorkletNode(ctx, 'klank', { numberOfInputs: 0, outputChannelCount: [2] });
       knoop.onprocessorerror = () => { console.warn('geluid: de motor stopte'); this.hart.stil = this.hart.stuk = true; this.toon(); };
       knoop.connect(ctx.destination); this.poort = knoop.port;
-    } catch (e) { console.warn('geluid:', e.message); }
+    } catch (e) {                                                                     // bij de volgende tik nog een keer
+      console.warn('geluid:', e.message);
+      if (keer === this.keer) { this.ctx?.close().catch(() => {}); this.ctx = null; }
+    }
     this.toon();
   }
   /** Begin, of begin opnieuw: de motor krijgt alles in een keer, en komt zacht op. De eerste keer rustig, daarna vlot. */
@@ -183,7 +214,7 @@ export class Geluid {
   /** Elk beeld. loper: uit lopen.js. */
   stap(dt, nu, loper) {
     const { regie: R, vraag: V, hart: H, ctx: c, poort } = this, oog = loper.oog, vlucht = loper.vlucht, was = this.loopt;
-    this.loopt = this.klaar && this.wil && !!poort && c.state === 'running' && !H.stuk;
+    this.loopt = this.klaar && !!poort && c.state === 'running' && !this.stopt && !H.stuk;
     if (!this.loopt) { R.motor.length = 0; return; }                               // bewaar niets: na een onderbreking krijgt de motor toch alles opnieuw
     if (!was) this.koppel(nu);
     if (V.sprong) poort.postMessage({ oor: oog, yaw: loper.yaw, pitch: loper.pitch, sprong: true });

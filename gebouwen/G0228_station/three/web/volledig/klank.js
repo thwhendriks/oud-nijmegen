@@ -15,7 +15,7 @@ const LUID = 4;                            // van pascal naar het bereik van de 
 // Een luidspreker kan niet van een zucht wind tot een klap in je handen: het verschil tussen zacht en hard is hier kleiner dan in het echt. Het volume volgt
 // het bed, dat is alles wat aanhoudend klinkt, zoals de stad en de bladeren. Is dat 10 dB zachter, dan gaat het volume 5,5 dB omhoog. Wat ver boven het bed
 // uitsteekt wordt getemperd: vanaf BOVEN dB blijft daar nog maar een deel van over. Je eigen stappen meer dan een vogel: die hoor je zelf ook nauwelijks
-const BED = { nul: 57.5, deel: 0.55, meest: 20 }, BOVEN = [6, 0.4], EIGEN = [2, 0.35];
+const BED = { nul: 57.5, deel: 0.55, meest: 20 }, BOVEN = [6, 0.4], EIGEN = [0, 0.3];
 const temper = (x, [vanaf, deel]) => (x > vanaf ? (vanaf - x) * (1 - deel) : 0);          // dB erbij
 
 const klem = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -310,7 +310,7 @@ class Bron {
   }
   /** Een nieuwe weg naar je oor, van ruimte.js: { soort, punt, rest, ver, sterkte, galm }. */
   zetWeg(w, meteen) {
-    if (meteen) { this.vorig = null; this.over = 1; this.vers = true; this.ring.fill(0); }
+    if (meteen) { this.vorig = this.straks = null; this.over = 1; this.vers = true; this.ring.fill(0); }
     this.sterkte = w.sterkte; this.galm = w.galm;
     const o = this.weg?.w;
     if (!o || meteen) { this.weg = new Weg(w); return; }
@@ -416,7 +416,7 @@ export class Klank {
     this.spiegels = Array.from({ length: 6 }, () => ({ h: [0, 0], d: [0, 0] })); this.kL = pool(KNIP[0], fs); this.kM = pool(KNIP[1], fs); this.kZ = pool(420, fs);
     this.tl = new Float32Array(BLOK); this.tr = new Float32Array(BLOK); this.zij = 0; this.mid = 0;
     this.volume = this.volumeNaar = 1; this.volumeIn = 0.15; this.open = 0; this.openNaar = 0; this.sprong = true; this.straks = null;          // open: 0 is stil, 1 klinkt
-    this.bed = 45; this.gehoor = 0; this.rem = 1;                                                   // bed en gehoor: dB
+    this.bed = 45; this.gehoor = 0; this.rem = 1; this.top = Infinity;                              // bed en gehoor: dB; top: zie speel
   }
 
   /** Wat geluid.js stuurt. */
@@ -428,7 +428,7 @@ export class Klank {
     if (m.weg !== undefined) { const b = this.bronnen.get(m.weg); if (b) b.opNaar = 0; }
     if (m.plek) for (const [nr, p] of m.plek) { const b = this.bronnen.get(nr); if (b) b.naar = p; }
     if (m.slag) { const b = this.bronnen.get(m.slag[0]); b?.geluid.slag?.(b.eigen ? (m.slag[1] ?? 1) * 10 ** (this.eigen(b) / 20) : m.slag[1]); }
-    if (m.stap) for (const b of this.bronnen.values()) if (b.eigen) b.geluid.stap?.({ ...m.stap, db: (m.stap.db || 0) + this.eigen(b, m.stap.db) });
+    if (m.stap) { const { db = 0, hard = 1, wat } = m.stap, kracht = 20 * Math.log10(hard * (wat === 'land' ? 1.5 : 1)); for (const b of this.bronnen.values()) if (b.eigen) b.geluid.stap?.({ ...m.stap, db: db + this.eigen(b, db + kracht) }); }
     if (m.wind !== undefined) this.wind.naar = m.wind;
     if (m.volume !== undefined) { this.volumeNaar = m.volume; this.volumeIn = m.in || 0.15; this.volume = m.van ?? this.volume; }        // in: s, zo langzaam; van: begin daar
     if (m.ruimte && (!this.sprong || m.ruimte.sprong)) this.zetRuimte(m.ruimte);
@@ -499,10 +499,13 @@ export class Klank {
     X.fill(0);
     if (b.geluid.vul(X, n, b)) b.stil = 0; else b.stil += n;
     for (let k = 0; k < 3; k++) b.p[k] += (b.naar[k] - b.p[k]) * stap.volg;
+    // de harde randjes van je eigen stappen gaan eraf. Anders duwt elke stap even alles weg wat er verder klinkt
+    if (b.eigen && b.stil === 0) { const top = this.top / b.sterk; for (let i = 0; i < n; i++) { const a = Math.abs(X[i]); if (a > top) X[i] *= (top / a) * (2 - top / a); } }
     if (!b.weg || b.stil > RING || (!b.op && !b.opNaar)) { b.vers = true; if (!b.opNaar) this.bronnen.delete(b.nr); return; }
     if (b.op !== b.opNaar) { const a = b.op, h = ((b.op = klem(a + (b.opNaar > a ? 1 : -1) * (n / fs / ERBIJ), 0, 1)) - a) / n; for (let i = 0; i < n; i++) X[i] *= a + h * i; }
     const { ring, eigen, sterk, g, r } = b, vers = b.vers; b.vers = false;
-    if (b.over >= 1 && b.straks) { const w = b.straks; b.straks = null; b.wissel(w); }
+    // na een stilte begint hij meteen op de goede afstand, ook als je intussen verder liep. Anders klinkt hij eerst te hoog of te laag
+    if (vers) { if (b.straks) b.weg = new Weg(b.straks); b.straks = b.vorig = null; b.over = 1; b.weg.nul = null; } else if (b.over >= 1 && b.straks) { const w = b.straks; b.straks = null; b.wissel(w); }
     this.waar(b, b.weg, stap, vers);
     const ax = A.x, ay = A.y, az = A.z, al = A.l, verte = b.weg.w.ver ? 1 : 1 / Math.max(DICHTST, al), E = eigen ? this.som : b.galm;
 
@@ -523,7 +526,7 @@ export class Klank {
     b.lo = Math.abs(lo) < 1e-20 ? 0 : lo; b.mi = Math.abs(mi) < 1e-20 ? 0 : mi;
 
     // je oorschelp: van achteren klinkt het doffer, en uit het hoge geluid valt een hap weg. Hoe hoger de bron, hoe hoger de hap (naar Hebrank en Wright 1974)
-    const voor = ax * H[3] + ay * H[4] + az * H[5], op = ax * H[6] + ay * H[7] + az * H[8], dof = klem(-voor, 0, 1) * 0.42, hap = 7000 + 3200 * op;
+    const voor = ax * H[3] + ay * H[4] + az * H[5], op = ax * H[6] + ay * H[7] + az * H[8], dof = klem(-voor, 0, 1) * 0.42, hap = Math.min(7000 + 3200 * op, 0.45 * fs);
     b.dof = vers ? dof : b.dof + (dof - b.dof) * stap.volg; b.sch = vers ? hap : b.sch + (hap - b.sch) * stap.volg;
     {
       const w = (6.283185307 * b.sch) / fs, al2 = Math.sin(w) / 4, c = -2 * Math.cos(w), a0 = 1 + al2 / HAP, p0 = (1 + al2 * HAP) / a0, p1 = c / a0, p2 = (1 - al2 * HAP) / a0, q2 = (1 - al2 / HAP) / a0, { t, dof: D } = b;
@@ -586,11 +589,11 @@ export class Klank {
     const dv = (this.volume * this.open - v0) / n, g = LUID * 10 ** (this.gehoor / 20); let v = v0, { rem } = this;
     for (let i = 0; i < n; i++) {
       v += dv; const l = L[i] * g * v, r = R[i] * g * v, top = Math.max(Math.abs(l), Math.abs(r)) * rem;
-      if (!(top < 1e4)) { L.fill(0); R.fill(0); break; }
-      if (top > 0.7) rem *= 0.7 / top; else rem += (1 - rem) * 1.5e-4;
+      if (!(top < 1e4)) throw new Error('ongeldig geluid');                          // een getal dat geen getal is blijft in de filters hangen. De browser zet de motor nu uit, en bij de volgende tik komt er een nieuwe
+      if (top > 0.7) rem *= 0.7 / top; else rem += (1 - rem) * 1e-4;
       L[i] = l * rem; R[i] = r * rem;
     }
-    this.rem = rem;
+    this.rem = rem; this.top = 0.35 / (0.55 * LUID * 10 ** (this.gehoor / 20));          // twee keer dit is de grens hierboven; 0.55: zo veel komt er van je voeten bij je oor aan
   }
 }
 
