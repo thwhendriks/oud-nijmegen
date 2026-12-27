@@ -399,7 +399,8 @@ function lus(nu) {
   const leeft = !!weer?.leeft, volgt = leeft && S.stil > 60;        // volgt: het beeld telt al kort mee, en loopt vanzelf mee met de belichting en de zon
   if ((went && !volgt) || klok) onrustig(3);
   const traag = leeft && S.stil > 30 && !S.onrust && !weer.loopt && !meting?.bezig;
-  if (traag && nu - getekend < 30) return;
+  // In de hal zie je de lucht alleen door de vensters: daar zijn tien beelden per seconde genoeg, en dat spaart de batterij
+  if (traag && nu - getekend < (vloer.isBinnen(loper.pos) ? 95 : 30)) return;
   if ((S.rust && !leeft) || (bedekt && nu - getekend < 1000)) {
     meet.t.length = 0;
     if (nu - nodigLaatst > 160) { nodigLaatst = nu; stroom.vraag(stroom.drempel); texturenNodig(); }
@@ -457,7 +458,7 @@ function toonMeting() {
   const s = stand();
   const komt = s.tekort > 10 && stroom.onderweg ? ' · wordt nog scherper' : '', spaar = ZUINIG ? ' · zuinig' : '';
   const zet = (id, t) => schrijf($(id), t);
-  zet('m-kort', S.rust ? `stil${komt ? '' : ': beeld af'} · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`);
+  zet('m-kort', S.rust ? `stil${weer?.leeft ? ', de lucht beweegt' : komt ? '' : ': beeld af'} · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`);
   if (!$('meer').open) return;
   zet('m-fps', S.rust ? 'stil: er hoeft niets getekend te worden' : `${getal(s.fps)} per seconde`);
   zet('m-gpu', s.gpu ? `${getal(s.gpu, 1)} van de 16,7 ms die er bij 60 beelden/s zijn` : 'deze browser geeft dat niet');
