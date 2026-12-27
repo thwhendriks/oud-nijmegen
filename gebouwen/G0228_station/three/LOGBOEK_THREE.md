@@ -2608,3 +2608,36 @@ Ook getoetst: van avond naar nacht, van nacht naar een zomermiddag, en uit en we
 Getoetst: dag, schemer en de kijker zonder weer zijn gelijk gebleven (gemiddeld hoogstens 0,5 van 255 verschil). Laat in de schemering is het beeld lichter, door de ruimere belichting. Alleen in Chromium op de Mac.
 
 Nog open: er is geen maan die licht en schaduw geeft, dus elke nacht is even licht. De lantaarns branden de hele nacht; in 1932 ging de avondverlichting in de binnenstad om 23 uur uit.
+
+## 27 december 2026: kijker en model los van elkaar plaatsen, en de hele meting (#266, Claude Opus 5.6)
+
+Het model staat online in `proef-volledig/data/`, de kijker in de rest van die map. `publiceer.sh` verving altijd alles tegelijk. Werken twee sessies eraan, de een aan het model en de ander aan de kijker, dan zette
+de laatste de helft van de eerste terug. Nu kan het ook per helft:
+
+| Achter `publiceer.sh "<bericht>" proef-volledig` | Wat er verandert |
+|---|---|
+| `alleen-code` | de kijker en de film; het model blijft zoals het op dat moment online staat |
+| `alleen-model` | alleen `data/`; de kijker eromheen blijft staan |
+
+Was iemand anders net eerder, dan haalt het script op wat er dan staat en doet het opnieuw. Getoetst op een nagemaakte website, dus zonder iets online te zetten: 16 controles, geen fout. Een ervan plaatst een ander model
+precies tussen het ophalen en het pushen; daarna staan het nieuwe model en de nieuwe kijker er allebei.
+
+### De hele meting van "Toestel meten"
+
+Voor het eerst met de volle tien minuten, op de site zoals hij online zou komen, in Chrome in de telefoonstand en met het geluid aan. Hij loopt in 12,5 minuten uit. Het geluid is 375 keer gecontroleerd en was nooit stil,
+de uitslag laat zich kopiëren, en er waren geen fouten.
+
+| | Beelden per seconde | Traagste 5% | Scherpte | Op de videokaart |
+|---|---|---|---|---|
+| Rondje | 60 | 60 | 90% | 421 MB |
+| Rondje, warm | 34 | 15 | 52% | 419 MB |
+
+Dat geheugen is wat de kijker zelf op de videokaart heeft staan, en dat blijft gelijk. Hoeveel de browser als geheel gebruikt, is hier niet gemeten. Dat het beeld halverwege inzakte, kwam waarschijnlijk door een ander
+programma dat de videokaart gebruikte: zonder iets te veranderen haalde hij kort daarna weer 60, ook met 15 ms extra werk. Dat is niet nagemeten. Dit zijn getallen van een Mac en ze zeggen niets over een telefoon.
+
+### Opent WebKit op de Mac geen enkele pagina?
+
+De hele meting in de motor van Safari lukte niet meteen: elke pagina bleef `about:blank`, zonder verzoek aan de server. WebKit vraagt vóór elk nieuw adres aan `akd`, de dienst van macOS voor het Apple-account, of die het
+aanmelden wil overnemen. Die dienst gaf sinds 10.58 uur geen antwoord meer, kort nadat het geheugen van de Mac op was. Zoek de fout dan dus niet in de kijker.
+
+Een eigen proefprogramma met `WKWebView` kan die vraag overslaan: zet `extensibleSSOEnabled` uit in de `WKPreferences`. Met dezelfde pagina op hetzelfde moment: zonder blijft hij leeg, met gaat hij meteen open.
