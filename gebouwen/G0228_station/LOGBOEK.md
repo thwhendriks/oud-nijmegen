@@ -4447,14 +4447,14 @@ beeld is gehakt. Dit zuiltje is de proef voor die manier van werken.
 **Twee punten uit de review van 27-12-2026.**
 
 - **De hals van de vaas was te dun.** De review-agent vroeg welke rand was afgelezen. Dat bleek de linker te zijn, en daar is de steen grijs tegen een grijze muur: ik las de schaduw als
-  rand. Rechts staat op HUA 155204 een zwart venstergat achter de steen. Vijf zuiltjes langs die rand gemeten, met de schacht als maat: straal 0,068 tot 0,080 m, aangehouden 0,072
-  (was 0,044). De rand boven de hals werd 0,107 in plaats van 0,0975 en de twee ringen gaan 0,007 m omhoog. De hals is nu 0,84 keer de schacht, op de foto 0,85.
+  rand. Rechts staat op HUA 155204 een zwart venstergat achter de steen. Vijf zuiltjes langs die rand gemeten, met de schacht als maat: straal 0,068 tot 0,080 m, aangehouden 0,075
+  (was 0,044), bijna gelijk aan de schacht (0,076). De rand boven de hals werd 0,107 in plaats van 0,0975 en de twee ringen gaan 0,007 m omhoog.
 - **De opening tussen rand en bol.** Uitgerold op beide foto's: rand op 0,147 m, bol op 0,118 m (HUA 152772) en 0,103 tot 0,115 m (GN11218). Het model had 0,146 en 0,107 tot 0,113, dus
   de hoogte klopte. Wel loopt de bol op HUA 152772 hoger door naar de hals; dat doet het model nu ook, en de opening is aan de hals 0,025 m in plaats van 0,032 m.
 - **Bijna zwart in het gebouw: dat is het materiaal.** `natuursteen` legt roet in alles wat binnen 0,7 m onder iets anders zit. Onder de luifel worden daardoor de zuiltjes en de speklagen
   donker, terwijl ze op GN11218 en HUA 152772 licht zijn. Zonder dat roet, en met licht van het plein, lijkt de opening op GN11218. Het materiaal hoort bij de hele buitenkant; daarom is
   het hier niet veranderd maar voorgelegd in pull request 262. In de kijker speelt het niet: daar wordt de steen op een los vlak gebakken.
-- Lichte kijker buiten 2.338.713 driehoeken, webmodel 361.234.
+- Eén zuiltje heeft nu 68.724 driehoeken, dat van de ingang 72.968. Lichte kijker buiten 2.338.713, webmodel 361.234.
 
 ### Na de review: het kapiteel op de gaanderij opnieuw gehakt (#252, Claude Opus 5.6, 27-12-2026)
 

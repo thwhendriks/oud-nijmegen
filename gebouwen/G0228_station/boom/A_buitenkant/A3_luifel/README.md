@@ -61,7 +61,8 @@ Werkuitsneden (lokaal, niet in git): `vg_midden.jpg`, `gh_luifel_gevelprofiel.jp
 - **GH tekent draaiende ribben op de bol**; op de foto's lopen ze recht omlaag.
 - **De hals van de vaas is bijna zo dik als de schacht.** Afgelezen aan de rechterrand, want links is de steen op alle foto's grijs tegen een grijze muur. Op HUA 155204 staat
   de rechterrand van twee zuiltjes (x 3285 en 3609, y 2426-2452) scherp tegen een zwart venstergat: straal 0,075 en 0,079 m in tekenmaat, met de schacht (0,076 m) als maat. Het
-  derde (x 3895) geeft 0,068, de twee op HUA 152772 geven 0,070 en 0,080. Aangehouden: 0,072 (0,14 m dik, gebouwd). Even was hij 0,08 m dik: dat was een verkeerde lezing.
+  derde (x 3895) geeft 0,068, de twee op HUA 152772 geven 0,070 en 0,080; daar is de achtergrond grijzer. Aangehouden: 0,075 (0,14 m dik, gebouwd). Even was hij 0,08 m dik: dat was een
+  verkeerde lezing.
 - **De opening tussen de rand en de bol, in tekenmaat boven de onderkant.** Rand op 0,147 m op beide foto's. De bol begint op HUA 152772 op 0,118 m, op GN11218 op 0,113-0,115 m
   (rechter zuiltje) en 0,103-0,107 m (linker). Het model heeft 0,146 en 0,120 aan de hals, 0,113 waar de bol naar buiten rolt. De puntjes staan op GN11218 waar het model ze heeft.
 - **Die opening is op GN11218 niet donker**, op de linkerkant van elk puntje na. Ook de onderkant van de bol en van het schijfje is daar licht: er valt licht van het plein onder de
