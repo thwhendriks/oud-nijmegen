@@ -2494,3 +2494,14 @@ klikken op "Meer" die ik nakeek, was de tekst inderdaad tussen het indrukken en 
 
 `gereedschap/geluid/toets_knop.mjs` speelt nu ook M en W als allereerste toets na, in een browser die het geluid meteen begint en in een die er even over doet. Op de code die online staat, geeft hij voor M twee fouten; op
 de herstelde code geen.
+
+### Getoetst, met het meetscherm van #264 erbij
+
+De site zoals hij online zou komen: `main` met deze herstellingen. Het model en de film zijn gelijk aan wat er nu online staat; alleen `index.html`, `pagina.js`, `geluid.js`, `film/speler.js` en het nieuwe `meten.js` verschillen.
+
+- **Een bezoeker nagespeeld**, net als vanochtend, in Chrome en in de motor van Safari, op 1280 x 800 en 390 x 760: 84 controles, geen fout. Nieuw erbij: M als eerste toets, en zestig keer klikken op "Meer".
+- **In de motor van Safari moesten vier ritten over.** Andere programma's gebruikten de videokaart, en dan stopt WebKit het proces waar WebGPU in draait. Bij al die ritten ligt een rapport van macOS met
+  `WebGPU::crashGPUProcess`. Vanochtend gebeurde dat ook met de versie die online staat. De kijker laadt zichzelf dan opnieuw; gebeurt het vlak achter elkaar, dan stapt hij over op de gewone kijker.
+- **Het meetscherm met echt geluid**, in Chrome en in de motor van Safari, in de telefoonstand: met `#meten` staat het open, na het eerste rondje is de uitslag er, en daarin staat juist of het geluid aan of uit
+  was. Kopiëren, stoppen (na 2 tot 3 seconden) en sluiten werken. Alleen het eerste deel is gedraaid, niet de hele meting van dertien minuten.
+Niet getoetst: een echte telefoon.
