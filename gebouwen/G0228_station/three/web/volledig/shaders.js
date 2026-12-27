@@ -455,7 +455,7 @@ export function vast(s, kwaliteit) {
   let tx = dpdx(tu); let ty = dpdy(tu);
   let q0 = dpdx(v.plek); let q1 = -dpdy(v.plek);` : ''}
   ${s.lm ? 'let lx = dpdx(v.a.xy) * mip; let ly = dpdy(v.a.xy) * mip;' : ''}
-  ${s.rug ? 'if (!voor) { return vec4f(0.0, 0.0, 0.0, 1.0); }' : ''}
+  ${s.rug ? 'if (!voor) { return vec4f(inMist(vec3f(0.0), v.plek, 1.0, b.weerHal.w > 0.5) * b.oog.w, 1.0); }' : ''}
   var kleur = g.kleur.rgb; var ruw = g.kleur.w; var N = Nv; var plas = 0.0;
   ${s.lm ? 'let extra = textureSampleGrad(tLmZon, klem, v.a.xy, lx, ly).rg; let bak = uitKaart(textureSampleGrad(tLm, klem, v.a.xy, lx, ly).rgb, extra.r);' : 'let bak = uitPunt(v.a.xyz, v.c);'}
   ${s.nat ? 'plas = (1.0 - smoothstep(0.2, 0.6, extra.g * 1.5)) * (1.0 - betr) * g.schaal.w;' : ''}

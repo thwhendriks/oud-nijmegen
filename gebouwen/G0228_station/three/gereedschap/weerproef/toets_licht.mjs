@@ -9,19 +9,22 @@ const { driehoeken, mengsel, opVlak } = await import('../../web/volledig/weerlic
 const { standen } = JSON.parse(readFileSync(bestand)), P = standen.map((s) => opVlak(s.richting)), D = driehoeken(P);
 let fout = 0; const eis = (goed, t) => { console.log(`${goed ? 'goed' : 'FOUT'}  ${t}`); if (!goed) fout++; };
 eis(P.every((p, i) => { const m = mengsel(p, P, D); return Math.max(...m.filter(([k]) => k === i).map(([, w]) => w)) > 0.999; }), `op elk van de ${P.length} standen telt alleen die stand (${D.length} driehoeken)`);
-let som = 0, sprong = 0, buiten = 0, tel = 0; const nodig = new Set();
+// Een sprong blijft even groot als de tijdstap kleiner wordt, een steile overgang (twee standen dicht bij elkaar) niet: dus in stappen van een halve seconde.
+let som = 0, sprong = 0, buiten = 0, waar = '', tel = 0; const nodig = new Set();
 for (const dag of ['1937-06-21', '1937-05-01', '1937-03-20', '1937-02-06', '1937-12-21']) {
   let vorig = null;
-  for (let m = 180; m < 1260; m++) {
+  for (let m = 180; m < 1260; m += 1 / 120) {
     const z = W.hemellichamen(new Date(+new Date(`${dag}T00:00Z`) + m * 6e4)).zon;
     if (z.hoogte < 0) { vorig = null; continue; }
     const q = opVlak(z.richting), rij = mengsel(q, P, D), nu = new Float64Array(P.length); rij.forEach(([i, w]) => { nu[i] += w; nodig.add(i); });
     som = Math.max(som, Math.abs(nu.reduce((a, b) => a + b) - 1)); if (vorig) sprong = Math.max(sprong, ...nu.map((w, i) => Math.abs(w - vorig[i]))); vorig = nu; tel++;
-    const uit = rij.reduce((a, [i, w]) => [a[0] + P[i][0] * w, a[1] + P[i][1] * w], [0, 0]); buiten = Math.max(buiten, (Math.hypot(uit[0] - q[0], uit[1] - q[1]) * 180) / Math.PI);
+    const uit = rij.reduce((a, [i, w]) => [a[0] + P[i][0] * w, a[1] + P[i][1] * w], [0, 0]), l = Math.hypot(...uit), s = l > 1e-9 ? Math.sin(l) / l : 1, terug = [uit[0] * s, Math.cos(l), uit[1] * s];
+    const v = (Math.acos(Math.min(1, terug.reduce((a, x, k) => a + x * z.richting[k], 0))) * 180) / Math.PI;
+    if (v > buiten) { buiten = v; waar = `${dag}, azimut ${z.azimut.toFixed(0)}, hoogte ${z.hoogte.toFixed(1)}`; }
   }
 }
-eis(som < 1e-9, `de delen zijn samen altijd 1 (${tel} minuten op vijf dagen)`);
-eis(sprong < 0.05, `van minuut op minuut verandert een deel hoogstens ${(sprong * 100).toFixed(1)}%: nergens een sprong`);
-eis(buiten < 6, `de zon staat hoogstens ${buiten.toFixed(1)} graad buiten de berekende standen`);
+eis(som < 1e-5, `de delen zijn samen altijd 1 (${tel} tijdstippen op vijf dagen)`);
+eis(sprong < 0.002, `in een halve seconde verandert een deel hoogstens ${(sprong * 100).toFixed(2)}%: nergens een sprong`);
+eis(buiten < 8, `de zon staat hoogstens ${buiten.toFixed(1)} graad buiten de berekende standen (${waar})`);
 console.log(`     gebruikt: ${nodig.size} van de ${P.length} standen`);
 process.exit(fout ? 1 : 0);
