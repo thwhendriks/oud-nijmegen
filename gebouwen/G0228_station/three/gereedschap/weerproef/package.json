@@ -1,0 +1,10 @@
+{
+  "name": "station-weerproef",
+  "private": true,
+  "type": "module",
+  "description": "Proef met zon, lucht en weer in het volledige model (#264, ronde 1). Niet nodig om de kijker te bouwen.",
+  "dependencies": {
+    "suncalc": "2.1.4",
+    "webgpu-sky-atmosphere": "1.2.0"
+  }
+}
