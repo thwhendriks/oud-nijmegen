@@ -192,19 +192,34 @@ betrouwbaarheid = "C"
 #
 # db: hoe luid het is op 1 m, in dB(A). plekken: [x, y, z] in de assen van de kijker. Ze zijn gekozen (C), op plekken die er in het model voor zijn: een
 # goot, een spant, een struik. galm.mjs stopt als er een in een muur zit. rust: zoveel keer zo lang stil tussen twee roepen.
+# valt: regen, op de grond of op een dun dak. Waar dat is zoekt ruimte.js uit, en db geldt bij 4 mm per uur.
 
 [geluid.verte]                             # de stad en de wind, als stromen uit vier richtingen
 klank = "verte"
 stromen = [[0.78, 0.62, 32], [-0.35, 0.94, 31], [-0.95, -0.3, 29], [0.2, -0.98, 27]]         # richting (x, z) en dB(A). Op het plein samen 39: de grond kaatst mee
-bron = "Een rustige buitenwijk overdag: 36 tot 40 dB(A) (EPA 1971, Community Noise, LA90, https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=9101VL3H.TXT); Stockholm 35 tot 38 en Amsterdam 35 en 41 (EASA, https://www.easa.europa.eu/sites/default/files/dfu/Background_noise_report.pdf). Een meting uit de jaren dertig is niet gevonden. Aan de kant van de binnenstad iets luider dan aan de kant van de sporen: aanname"
+bron = "Een rustige buitenwijk overdag: 36 tot 40 dB(A) (EPA 1971, Community Noise, LA90, https://nepis.epa.gov/Exe/ZyPURL.cgi?Dockey=9101VL3H.TXT); Stockholm 35 tot 38 en Amsterdam 35 en 41 (EASA, https://www.easa.europa.eu/sites/default/files/dfu/Background_noise_report.pdf). Een meting uit de jaren dertig is niet gevonden. Aan de kant van de binnenstad iets luider dan aan de kant van de sporen: aanname. Groei met de wind: tussen 3 en 8 m/s werd het in open veld 10 dB (Boersma 1997), 22 dB (Larsson 1982) en 34 dB (Jakobsen 1983) luider, zoals aangehaald in G.P. van den Berg, The sounds of high winds (Groningen 2006), blz. 134: https://pure.rug.nl/ws/portalfiles/portal/14548137/17_thesis.pdf. Hier 12 dB op het perron: aan de rustige kant"
 betrouwbaarheid = "C"
 
 [geluid.blad]                              # de bomen uit het model; je hoort de luidste
 klank = "blad"
 bomen = true
 hoogstens = 4
-db = 53                                    # per m2 kroon, bij 4 m/s. Bij twee keer zo veel wind 9 dB luider
+db = 53                                    # per m2 kroon, bij 4 m/s. Bij twee keer zo veel wind 10 dB luider
 bron = "Een rij iepen van 20 m hoog: 66 dB(A) aan de rand bij 4,7 m/s (https://www.osti.gov/etdeweb/servlets/purl/20354687), omgerekend naar 1 m2 kroon. Groei met de wind: https://users.ugent.be/~tvrenter/publicaties/fieldexperiment.pdf. De klank, in elk octaaf ongeveer even sterk, is op het gehoor gekozen"
+betrouwbaarheid = "B"
+
+[geluid.regen]                             # regen op de grond, overal om je heen
+klank = "regen"
+valt = "grond"
+db = 54                                    # op een leeg plein bij 4 mm per uur. Bij tien keer zo veel regen 17 dB luider
+bron = "Het midden van twee waarden. In een kaal loofbos bij langdurige regen, gemiddeld 1,9 mm per uur: 52,2 dB (Lengagne en Slater 2002, https://www.fws.gov/sites/default/files/documents/LenganeSlater.2002.pdf), omgerekend naar 4 mm bijna 58. En 50 dB(A) voor matige regen in een lijst met alledaagse geluiden, die de Noise Navigator van 3M als bron noemt (https://helpingyoucommunicate.org/article/noise-and-hearing-loss-prevention). Een meting op straat is niet gevonden. De groei met de regen is gemeten op daken (zie regendak) en geldt hier als aanname ook voor de grond. De klank, van 500 Hz tot 4 kHz in elk octaaf ongeveer even sterk, is een keuze. Dat vogels in de regen stiller zijn: gemeten bij bosuilen (Lengagne en Slater), voor de vogels hier een aanname"
+betrouwbaarheid = "C"
+
+[geluid.regendak]                          # regen op een dun dak, van onderen: de kap, het middenperron en de luifel
+klank = "regendak"
+valt = "dak"
+db = 43                                    # vlak onder golfplaat, bij 4 mm per uur. Leien, zink en glas 2 dB minder, zie dakVan in ruimte.js
+bron = "Golfplaat van 0,55 mm geeft 75 dB(A) per m2 bij nagemaakte regen die zo luid is als ongeveer 300 mm echte regen per uur, en multiplex 73. Echte regen wordt 17 dB luider bij tien keer zo veel. Griffin en Ballagh, A Consolidated Theory for Predicting Rain Noise, Building Acoustics 19-4 (2012), https://www.insul.co.nz/media/15802/BA-19-4_griffin.pdf. Past bij 57 dB(A) in een schuur met een metalen dak bij 4 mm (Dubout 1969, alleen gelezen in een samenvatting). Leien, zink en glas: aanname, als multiplex. Dat het dak van golfplaat is: zie [stof.golfplaat]"
 betrouwbaarheid = "B"
 
 [geluid.mus]
@@ -284,3 +299,8 @@ steen = [[50.5, 52.6, 52.8, 47.0, 42.7, 40.2, 40.9], [44.0, 51.1, 60.3, 58.9, 51
 hout = [[55.0, 63.7, 66.0, 63.7, 57.1, 49.3, 46.9]]                                                       # eiken planken, alleen de mannen: een vloer op balken klinkt eerder lager dan deze proefvloer
 bron = "S. Rawlings en J. Magee, Acoustic Characterization of Footfall Noise, University of Hartford (2007), bijlage A1, tertsen opgeteld tot octaven: https://veneklasenresearchfoundation.org/wp-content/uploads/2019/05/2007UHartford-Footfall-Phase1.pdf"
 betrouwbaarheid = "A"
+
+[meting.regendak]                          # golfplaat van 0,55 mm onder nagemaakte regen: dB per octaaf van 125 tot 4000 Hz, samen 75 dB(A). Ook dit is alleen voor de toets
+golfplaat = [59.5, 64.8, 67.6, 71.7, 70.0, 57.1]
+bron = "Griffin en Ballagh 2012, figuur 7 (zie [geluid.regendak]), afgelezen en opgeteld tot octaven. Alle druppels waren daar even groot, bijna 6 mm; echte zijn kleiner en klinken iets hoger"
+betrouwbaarheid = "B"

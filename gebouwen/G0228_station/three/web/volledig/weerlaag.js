@@ -81,7 +81,7 @@ export class Weerlaag {
     }
 
     this.water = water(this.water, weer, sin * d, dt); this.tel = (this.tel + dt) % 600; this.regen?.zet(dt, weer);
-    const nat = natheid(this.water, weer), w = this.natGetekend;
+    const nat = (this.nat = natheid(this.water, weer)), w = this.natGetekend;
     if (!w || Math.abs(w.stenen - nat.stenen) > 0.01 || Math.abs(w.plassen - nat.plassen) > 0.01) { this.natGetekend = nat; this.onrustig(20); }
     const [bu, bi = bu] = [weerlicht.gegevens.subarray(0, 8), weerlicht.gegevens.subarray(8, 16)], mist = lucht.mistKleur;
     this.uitvoer.set([...zonKleur.map((v, k) => v / this.straal[k]), 1, ...deel, sin / this.zon0[1], ...deel.map((v) => lampHal + (1 - lampHal) * v), binnen ? 1 : 0, ...mist, weer.mist / 1000, ...bu, ...bi, ...LAMP, oog && this.regen?.onderDak(oog) ? 1 : 0, nat.stenen, 2 * nat.plassen, Math.min(1, weer.regen / 5), this.tel]);

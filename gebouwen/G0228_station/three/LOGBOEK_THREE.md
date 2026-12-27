@@ -2720,3 +2720,98 @@ Onderweg gevonden en hersteld, alles in het levende weer dat nog niet online sta
 | Oranje plassen onder een grijze lucht | muren in het spiegelbeeld hielden de avondzon van de bak | per richting het licht van nu tegen dat van toen |
 
 **Gemeten** op een Mac mini M1 in Chromium zonder scherm, 1280 x 720. De videokaart was een deel van de tijd bezet; alleen de laatste twee van vijf rondes waren rustig. Regen kostte daarin 0,1 tot 0,3 ms per beeld. Voorlopig dus; op een telefoon is niets gemeten. Zonder levend weer is het beeld gelijk: 0,04 tot 0,07 van 255 verschil, tegen 0,33 tot 0,58 tussen twee opnames van dezelfde versie.
+
+## 27 december 2026: het volume volgt de wind, en de bomen ruisen op de vlagen in beeld (#266, Claude Opus 5.6)
+
+De sessie van het levende weer (#264) vroeg of het windgeluid goed klinkt tot 8 m/s. Dat was niet zo. Online speelt het niet: daar waait het hoogstens 6 m/s.
+
+**De fout.** Het volume volgt alles wat aanhoudend klinkt, zoals de stad en de bladeren (`mengen` in `klank.js`). Daarbij rekende het met een vaste wind. Bij harde wind werden de bladeren en de verte dus luider,
+maar ging het volume niet omlaag. De grens in de motor moest het dan inhouden, en dat klinkt geknepen.
+
+Hoe vaak de grens meer dan 1 dB inhoudt, en hoeveel hoogstens, stilstaand:
+
+| Wind | Plein, eerst | Plein, nu | Perron, eerst | Perron, nu |
+|---|---|---|---|---|
+| 3 m/s | nooit | nooit | nooit | nooit |
+| 6 m/s | 1%, 1,9 dB | nooit | nooit | nooit |
+| 8 m/s | 19%, 6,1 dB | nooit | 9%, 4,0 dB | nooit |
+| 12 m/s | 100%, 9,5 dB | nooit | 100%, 11,5 dB | nooit |
+| 18 m/s | 100%, 17,9 dB | 1%, 1,7 dB | 100%, 20,2 dB | 0%, 0,9 dB |
+| 25 m/s, het meeste dat het weer kan geven | 100%, 23,4 dB | 20%, 4,2 dB | 100%, 26,4 dB | 6%, 3,2 dB |
+
+Bij 3 m/s klinkt alles precies als eerst. Bij 6 m/s, de stand "bewolkt" online, gaat het volume op het plein nu 5,6 dB omlaag: de bladeren blijven voorop, de vogels en je eigen stappen worden zachter. Een vlaag hoor je nog
+helemaal: het volume volgt de gewone wind, niet elke vlaag.
+
+**Wordt het niet te hard of te zacht?** Van 3 naar 8 m/s wordt het bij je oor op het perron 12 dB luider en op het plein 8,5 dB, waar bij weinig wind de vogels al meetellen. Drie veldmetingen geven 10, 22 en 34 dB; de bron
+staat bij `[geluid.verte]` in `geluid.toml`.
+
+**Dezelfde vlagen als in beeld.** In het levende weer buigen de bomen op vlagen die over het plein trekken. `geluid.wind(m/s, klok)` neemt nu de klok van die bomen aan, en rekent dan met dezelfde som. Zo ruist een boom als hij
+buigt. Zonder klok, zoals online, komen de vlagen uit een tabel met toeval, net als eerst. De motor heeft een eigen klok en krijgt om de 5 seconden bericht om gelijk te blijven, geen bericht per beeld.
+
+Getoetst met het nieuwe `toets_klank.mjs wind`, zonder browser:
+
+- wat `klank.js` denkt dat harder waaien doet, klopt binnen 1,5 dB met het gemaakte geluid, van 1 tot 25 m/s
+- tot en met 12 m/s hoeft de grens op het plein, onder de luifel, in de hal en op het perron nooit in te grijpen
+- de som van de vlagen is gelijk aan die op de tak van het levende weer (`claude/g0228-wind`, `19e69e02`): 0 verschil. Zodra die in `main` zit, kijkt de toets dat elke keer na
+- een minuut met een hapering van 0,4 s in het beeld: binnen 3 s lopen de klok van het beeld en die van het geluid weer gelijk, verder zijn ze hoogstens 0,02 s van elkaar. Het ruisen verspringt niet
+
+Met opzet ingebouwde fouten, een andere vlaag en een volume dat de wind niet volgt, vindt de toets allebei. `toets_klank.mjs` galm, lopen, grens, geluiden en wat, en `toets_knop.mjs`, slagen ook.
+
+**Niet nagekeken:** hoe het klinkt in een browser met het levende weer erbij. Dat kan pas als de tak van #264 in `main` zit en de videokaart vrij is. Regen heeft nog geen geluid; dat is de volgende stap.
+
+## 27 december 2026: regen (#266, Claude Opus 5.6)
+
+Het levende weer (#264) krijgt regen in beeld, met druppels en een natte straat. Nu heeft die regen ook geluid: `geluid.regen(mm per uur, stenen, plassen)`, zoals de pagina op `claude/g0228-wind` het al
+aanroept. Online verandert er niets: daar regent het nog niet.
+
+**Regen komt niet uit een punt, maar klinkt overal waar hij neerkomt.** `ruimte.js` kijkt daarom op 120 plekken om je heen, tot 23 m ver, of het er regent en of je die plek kunt horen. Verder weg kijkt het per
+windrichting. Wat je hoort, zijn drie dingen:
+
+- **de grond**, tot 150 m ver: vier bronnen, een per windstreek. In de hal komt de regen dus door de open deuren naar binnen, en van die kant
+- **een dun dak boven je**, van onderen: de kap, het middenperron en de luifel. Of een dak dun is volgt uit het model: hoogstens 0,6 m dik, met niets dan lucht erboven. Samen rekent het met bijna 8.000 m²
+- **losse druppels** dichtbij, elk op zijn eigen plek: tot 6 m op steen, op gras en in water, tot 11 m op een dun dak en van de rand van een afdak, en op je eigen hoofd en schouders als je buiten staat. Een rand druipt nog
+  ongeveer een minuut na
+
+Verder smakken je stappen op natte stenen en plonzen ze soms in een plas, alleen waar de lucht open is. Vogels roepen in de regen veel minder vaak, en het volume gaat mee met de regen, net als met de wind.
+
+**Hoe luid.** Bij 4 mm per uur, wat het levende weer "regen" noemt, een minuut lang gemeten in het gemaakte geluid, in dB(A) bij je oor:
+
+| Plek | Droog | Regen |
+|---|---|---|
+| Stationsplein | 51 | 56 |
+| Hal, bij de open deuren | 45 | 51 |
+| Hal, midden | 35 | 41 |
+| Wachtkamer | 33 | 35 |
+| Tunnel naar de perrons | 37 | 51 |
+| Perron | 39 | 54 |
+
+Bij tien keer zo veel regen wordt het 17 dB luider. Dat is gemeten aan daken, net als de klank van het getrommel op golfplaat; de bronnen staan in `geluid.toml`. **Een meting van regen op straat is niet gevonden**, dus het
+niveau op het plein is een schatting tussen twee waarden, met betrouwbaarheid C.
+
+**Wat niet werkte**, voor wie hier verder aan werkt. De geluidsherkenner van macOS luisterde steeds mee:
+
+- Gladde ruis hoort hij als een waterval. Pas met korrels erin, een kort ruisje per dikke druppel, wordt het regen.
+- Een druppel op een dak als toon klinkt als een trein. Een plaat trilt in honderden tonen tegelijk, dus ook daar is elke tik nu ruis.
+- Een plons van alleen ruis klinkt als een rotje. Met losse luchtbelletjes die elk een toontje geven, hoort hij lopen door water.
+
+Op het plein hoort hij nu regen, met 75% zekerheid. **Onder de kap en op het perron hoort hij eerder "water" of "zee".** Daar is de nagalm van al dat dak samen sterker dan de tikken vlak boven je, en vloeit het in elkaar over. Dat
+volgt uit de berekening. Of het in het echt ook zo klonk, is niet na te gaan.
+
+**Opnieuw in `galm.bin`.** De regen klinkt pas als `galm.bin` hem kent. Dat kan zonder videokaart en in een tel: `THREE_DELEN=<map> node galm.mjs geluiden`. Hoe het station galmt verandert daar niet van. De volgorde van plaatsen maakt niet uit:
+oude code met een nieuwe `galm.bin` en nieuwe code met een oude hebben gewoon geen regen. Een volledige bouw doet het vanzelf goed.
+
+Getoetst met het nieuwe `toets_klank.mjs regen`, zonder browser en zonder videokaart:
+
+- op veertien plekken klopt het gemaakte geluid binnen 2,5 dB met de berekening, en word je alleen nat waar de lucht open is
+- harder regenen maakt het zo veel luider als de bron zegt, en het volume rekent met hetzelfde
+- stopt de bui, dan is het op het plein na 8 s stil, en na twee minuten zijn ook de bronnen weg
+- de grens in de motor hoeft tot en met 20 mm per uur nergens vaker dan 2% van de tijd in te houden
+- op een M1 kost de regen de motor ongeveer 2% van een rekenkern extra, en `ruimte.js` 0,2 ms per keer
+
+Elf met opzet ingebouwde fouten vindt de toets allemaal, zoals een dak dat niets tegenhoudt of regen die uit de verkeerde windstreek komt. `toets_klank.mjs` hoofd, galm, lopen, grens, wind, geluiden en wat, en `toets_knop.mjs`,
+slagen ook. Zonder regen klinkt alles op de bit gelijk aan eerst.
+
+De weercode van `claude/g0228-wind` (`19e69e02`) heeft op die manier, zonder beeld, een bui van vijf minuten gemaakt. Dat gaf geen fouten, en ongeveer één bericht per seconde naar de motor.
+`toets_knop.mjs` speelt nu ook na dat het al regent als je het geluid aanzet, dat je het in de regen uit en weer aan zet, en dat de motor in de regen opnieuw begint.
+
+**Niet nagekeken:** hoe het klinkt in een browser met het levende weer erbij, en wat het op een telefoon kost. Dat kan pas als #264 in `main` zit en de videokaart vrij is.

@@ -321,7 +321,7 @@ function zetLevend(aan) {
   return (levendBezig = (levendBezig || Promise.resolve()).then(async () => {
     $('levend').checked = aan;
     if (aan === !!weer) return;
-    if (!aan) { weer.weg(); weer = null; S.stil = 0; return; }
+    if (!aan) { weer.weg(); weer = null; S.stil = 0; geluid.regen(0, 0, 0); return; }
     $('levend').disabled = true;
     let w = null;
     try {
@@ -408,6 +408,7 @@ function lus(nu) {
   const stil = S.stil > 2;
   if (!stil) regel(nu);
   const zonlicht = weer ? weer.stap(dt, vloer.isBinnen(loper.pos), loper.oog) : licht; if (weer?.meteen) S.direct = 6;        // na een sprong begint de belichting opnieuw, in plaats van te volgen
+  if (weer) geluid.regen(weer.nu.regen, weer.nat.stenen, weer.nat.plassen);
   const kaart = zonlicht.zonDeel > 0 ? kiesSchaduw(nu, zonlicht.zon) : -1;
   if (kaart >= 0) onrustig(6);
   const druk = S.onrust > 0;
