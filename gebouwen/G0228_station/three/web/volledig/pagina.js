@@ -197,7 +197,7 @@ function zetWeer(w) {
 // helemaal: in de hal blijft het iets donkerder dan op het plein. Binnen een beeld krijgt elke plek daarna nog zijn eigen belichting:
 // schaduw omhoog en fel licht omlaag, als [deel dat eraf gaat, hoogstens zoveel stops].
 // Het licht waar de zon niet komt gaat een eind naar wit (witter: 0 zoals gemeten, 1 helemaal), zie wen in shaders.js.
-const OVERDAG = -0.5, LICHT = { witter: 0.7, nul: 0, deel: 0.85, laagst: -1.5, hoogst: 9, plaatselijk: [0.45, 2.6, 0.3, 1.6] };
+const OVERDAG = -0.5, LICHT = { witter: 0.7, nul: 0, deel: 0.85, laagst: -1.5, hoogst: 10.5, plaatselijk: [0.45, 2.6, 0.3, 1.6] };
 function gemeten(licht, belichting) {
   // De klassekleuren trekken zich niets van de belichting aan en zeggen er dus ook niets over. De lucht en de ruiten krijgen dan die van overdag.
   S.doel = S.betrDoel || S.betr > 0.01 ? OVERDAG : klem(LICHT.nul - LICHT.deel * (licht - Math.log2(belichting)), LICHT.laagst, LICHT.hoogst);

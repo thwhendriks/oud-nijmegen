@@ -219,7 +219,7 @@ export class Lucht {
     const vol = this.licht.helder.map((x, k) => x * 0.85 + wolk[k] * z0), wit = vol[0] * 0.2126 + vol[1] * 0.7152 + vol[2] * 0.0722, dof = 0.65 - 0.35 * weer.dikte;
     const h = this.licht.helder.map((x, k) => (x + ((vol[k] * 0.45 + wit * [0.97, 1, 1.05][k] * 0.55) * dof - x) * zwaar) / Math.PI);
     this.mistKleur = h.map((x, k) => x * 0.95 + wolk[k] * 0.012);
-    this.nacht = [0.00012, 0.00019, 0.00036].map((x) => x * q * 0.02);
+    this.nacht = [0.00012, 0.00019, 0.00036].map((x) => x * q * 0.006);      // samen 0,22 lux op de grond: volle maan. Lichter, en de lantaarns vallen weg
     this.gegevens.set([...zon, op, ...this.zonKleur, this.licht.door, ...wolk, 0, ...h, q, weer.dek, weer.dikte, weer.sluier, weer.mist, ...this.wind, 0, 0, ...this.nacht, 0]);
   }
 

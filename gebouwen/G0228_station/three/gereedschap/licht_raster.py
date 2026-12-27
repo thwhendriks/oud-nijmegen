@@ -6,6 +6,7 @@ standen samen het grove raster dat de kijker mengt naar de zon van nu (web/volle
   python licht_raster.py monster <map met vorm.json en licht_*.bin> <uit.npz>          een stand; de grote bestanden zijn daarna niet meer nodig
   python licht_raster.py pak <map met *.npz> <map met vorm.json en vorm.bin> <uit>     alle standen samen naar <uit>/weerlicht.bin
   python licht_raster.py lampen <map met vorm.json en licht_*.bin> <uit.npz>           hetzelfde model met een zwarte hemel: alleen lamplicht
+  python licht_raster.py grond <map met hemel> <map met alleen lampen> <uit.npz>       hoeveel van het licht op straat en stoep van de lantaarns komt
   python licht_raster.py toets <map met *.npz> <map met vorm.*> <naam> ...                             elke genoemde stand uit de andere standen, tegen de berekening
 """
 import json, sys, zlib
@@ -13,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 GROEPEN = ['buiten_baksteen_lm', 'buiten_kapdak_lm', 'buiten_perron_lm', 'buiten_perron_keper_lm', 'binnen_kalk_lm', 'binnen_kap_lm', 'buiten_perron_vc']
+GROND = ['buiten_kassei_lm', 'buiten_trottoir_lm', 'buiten_terrein_lm', 'buiten_trottoirband_lm']   # alleen voor het lamplicht (grond)
 TEL = 160_000
 LUM = np.array([0.2126, 0.7152, 0.0722])
 
@@ -43,10 +45,10 @@ class Vorm:
         return p, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6), idx[t], w
 
 
-def neem(map_):
+def neem(map_, groepen=GROEPEN):
     vorm, rng = Vorm(map_), np.random.default_rng(7)                     # altijd dezelfde plekken, dan zijn de standen te vergelijken
     P, N, G, zon, hemel, goed = [], [], [], [], [], []
-    for i, naam in enumerate(GROEPEN):
+    for i, naam in enumerate(groepen):
         g = vorm.groepen[naam]
         p, n, hoek, w = vorm.plekken(g, TEL, rng)
         d = np.fromfile(map_ / f'licht_{naam}.bin', np.float16).reshape(-1, 8).astype(np.float32)
@@ -73,6 +75,13 @@ def monster(map_, uit):
 def lampen(map_, uit):
     _, _, _, _, _, hemel, _ = neem(map_)
     np.savez(uit, hemel=hemel.astype(np.float16))
+
+
+def grond(heel, lampen_, uit):
+    _, P, N, _, _, hemel, goed = neem(heel, GROND)
+    lamp = neem(lampen_, GROND)[5]
+    np.savez(uit, plek=P[goed].astype(np.float32), normaal=N[goed].astype(np.float16), hemel=hemel[goed].astype(np.float16), lampen=lamp[goed].astype(np.float32))
+    print(uit, f"{goed.mean() * 100:.1f}% geldig")
 
 
 STOPS, ONDER = 14, -9                                                      # zoals RASTER in shaders.js: 2^-9 tot 2^5, in stappen van 0,055 stop
@@ -226,7 +235,12 @@ def pak(map_, vorm_, uit):
             code[k].append(raster(z, p, n, M.zon(k)[wie])[z['waar']])
         if M.lampen.exists():
             heel, lampen = M.hemel[wie] @ LUM, np.load(M.lampen)['hemel'].astype(np.float32)[wie] @ LUM
-            r = raster(z, p, n, np.stack([heel, lampen], 1))
+            q, m, e = p, n, np.stack([heel, lampen], 1)
+            if zone == 'buiten' and (map_ / 'extra' / 'grond.npz').exists():
+                g = np.load(map_ / 'extra' / 'grond.npz')
+                q, m = np.concatenate([p, g['plek']]), np.concatenate([n, g['normaal'].astype(np.float32)])
+                e = np.concatenate([e, np.stack([g['hemel'].astype(np.float32) @ LUM, g['lampen'] @ LUM], 1)])
+            r = raster(z, q, m, e)
             lamp.append(np.clip(r[:, 1] / np.maximum(r[:, 0], 1e-6), 0, 1)[z['waar']])
             deel[zone] = round(float(np.clip(lampen.sum() / heel.sum(), 0, 1)), 4)
         else:
@@ -271,6 +285,8 @@ if __name__ == '__main__':
         monster(Path(w[0]), w[1])
     elif doe == 'lampen':
         lampen(Path(w[0]), w[1])
+    elif doe == 'grond':
+        grond(Path(w[0]), Path(w[1]), w[2])
     elif doe == 'pak':
         pak(Path(w[0]), Path(w[1]), w[2])
     elif doe == 'toets':
