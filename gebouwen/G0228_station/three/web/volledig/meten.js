@@ -136,6 +136,8 @@ export class Meting {
   }
 }
 
+/** Klonk er geluid tijdens de meting? Zonder dit zijn twee uitslagen niet eerlijk te vergelijken. */
+export function geluidTijdens({ aan, alles }) { const d = alles ? aan / alles : 0; return d > 0.95 ? 'aan' : d < 0.02 ? 'uit' : `${Math.round(d * 100)}% van de tijd aan`; }
 /** De uitslag als gewone tekst. */
 export function tekst(u, k) {
   const r = [`Oud-Nijmegen, meting van ${u.begin.toLocaleString('nl-NL', { dateStyle: 'long', timeStyle: 'short' })}`];

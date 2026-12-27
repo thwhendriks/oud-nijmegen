@@ -1,6 +1,6 @@
 // Toetst de rekenkant van meten.js zonder videokaart: vindt de meting de grens van een nagespeeld toestel?
 //   node gereedschap/meetproef.mjs
-import { Meting, tekst, vaart, zaktIn } from '../web/volledig/meten.js';
+import { geluidTijdens, Meting, tekst, vaart, zaktIn } from '../web/volledig/meten.js';
 let fout = 0; const eis = (goed, t) => { console.log(`${goed ? 'goed' : 'FOUT'}  ${t}`); if (!goed) fout++; };
 const v = vaart([...Array(95).fill(16), ...Array(5).fill(32)]);
 eis(Math.abs(v.fps - 1000 / 16.8) < 0.01 && Math.abs(v.traagste5 - 31.25) < 0.01, 'gemiddelde en traagste 5%'); eis(vaart([]).fps === 0, 'geen beelden geeft nul');
@@ -17,5 +17,6 @@ for (const [ruimte, past] of [[0, 0], [1.5, 1], [3.2, 3], [6.5, 6], [12, 11]]) {
 { const r = await toestel(3.2, [0]); eis(r.past === 3 && r.onrustig, 'een verstoorde eerste stap legt de lat niet lager, en wordt gemeld'); }
 { const r = await toestel(6.5, [2, 5]); eis(r.past === 6 && !r.onrustig, 'een enkele hapering telt niet als grens'); }
 { const u = { begin: new Date(), vorige: { af: '', s: 41, fase: 'Rondje', wanneer: 0 }, ruimte: await toestel(3.2) }, t = tekst(u, { toestel: () => ['toestel'] }); eis(/brak af na 41 s/.test(t) && /3 ms past nog, bij 4 ms zakt het beeld in/.test(t), 'de uitslag noemt een afgebroken meting en de grens'); }
+eis([[0, 0], [0, 900], [890, 900], [450, 900]].map(([aan, alles]) => geluidTijdens({ aan, alles })).join() === 'uit,uit,aan,50% van de tijd aan', 'de uitslag zegt of er geluid klonk');
 eis(!/brak af/.test(tekst({ begin: new Date(), vorige: { af: 'gesloten' } }, { toestel: () => [] })), 'gewoon gesloten is geen afgebroken meting');
 console.log(fout ? `${fout} fout` : 'alles goed'); process.exit(fout ? 1 : 0);

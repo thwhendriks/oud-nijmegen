@@ -2438,6 +2438,7 @@ Daarom is "Rondje meten" uitgebreid tot "Toestel meten". Met `#meten` achter het
 - **Het extra werk wordt op het toestel zelf geijkt.** Zo werkt het ook in een browser die geen tijden van de videokaart geeft. De milliseconden zijn daardoor een schatting.
 - **De uitslag** is tekst om te kopiëren, en is er na het eerste rondje al. Er wordt niets verstuurd.
 - **Valt de pagina weg,** dan staat in de volgende uitslag waar en na hoeveel seconden. Zo blijkt uit de praktijk of het geheugen past.
+- **Geluid kost ook rekentijd.** In de uitslag staat daarom of het tijdens de meting klonk: aan, uit, of welk deel van de tijd.
 - **Haperde het ook zonder extra werk,** dan staat er "onrustig" bij.
 - **Kosten als je niet meet:** één extra aanroep per beeld die niets doet, en een klein bestand erbij.
 

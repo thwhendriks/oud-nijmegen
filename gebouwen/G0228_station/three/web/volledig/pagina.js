@@ -2,7 +2,7 @@
 import { film } from './film/speler.js';
 import { Geluid } from './geluid.js';
 import { Loper, Vloer, b2t, standpunten } from './lopen.js';
-import { Meting } from './meten.js';
+import { geluidTijdens, Meting } from './meten.js';
 import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js';
 import { Motor, leesLicht, vraagApparaat } from './motor.js';
 import { Planten, leesPlanten } from './planten.js';
@@ -309,19 +309,20 @@ function regel(nu) {
 
 // ---------------------------------------------------------------- meten op dit toestel (meten.js)
 let meting = null;
+const gehoord = { aan: 0, alles: 0 };              // in hoeveel beelden van de meting er geluid klonk: ook dat kost rekentijd
 function maakMeting() {
   const scherm = () => `${screen.width} × ${screen.height}, ${getal(devicePixelRatio, 2)} beeldpunten per punt; tekent ${motor.uit.join(' × ')}`;
   meting = new Meting({
     motor, loper, S, KEUZE, onthoud, spring, bij: (naam) => punten.find((p) => p.naam === naam), ga: (p) => { kiesPunt(p); loper.ga(p); },
     laadt: () => planten.nog > 0 || stroom.onderweg > 0 || texturen.onderweg > 0 || stroom.binnen.length > 0, geheugen: () => { const s = stand(); return s.vorm + s.textuur + s.rest; },
-    toestel: () => [`Browser: ${navigator.userAgent}`, `Videokaart: ${motor.kaart || 'onbekend'}; scherm ${scherm()}`, `Kijker: ${document.documentElement.dataset.versie || 'los'}, model ${versie.replace('?v=', '')}, stand ${KEUZE.naam}${ZUINIG ? ', zuinig' : ''}${motor.fouten.length ? `; ${motor.fouten.length} fouten van de videokaart, de eerste: ${motor.fouten[0].slice(0, 160)}` : ''}`],
+    toestel: () => [`Geluid: ${geluidTijdens(gehoord)}`, `Browser: ${navigator.userAgent}`, `Videokaart: ${motor.kaart || 'onbekend'}; scherm ${scherm()}`, `Kijker: ${document.documentElement.dataset.versie || 'los'}, model ${versie.replace('?v=', '')}, stand ${KEUZE.naam}${ZUINIG ? ', zuinig' : ''}${motor.fouten.length ? `; ${motor.fouten.length} fouten van de videokaart, de eerste: ${motor.fouten[0].slice(0, 160)}` : ''}`],
   });
   const kaart = $('meting'), uit = $('uitslag'), begin = $('meet-begin'), kopie = $('meet-kopie');
   const toon = ({ fase, tekst, klaar: af }) => { $('meet-fase').textContent = fase; uit.value = tekst; uit.hidden = kopie.hidden = !/^(Rondje|Ging mis)/m.test(tekst); begin.textContent = af ? 'Nog eens' : 'Stoppen'; begin.disabled = false; $('meet-dicht').hidden = !af; };
   const open = (o) => { toneel.classList.toggle('meet', o); kaart.hidden = !o; if (o) begin.focus(); };
   $('rondje').addEventListener('click', () => open(true));
   $('meet-dicht').addEventListener('click', () => open(false));
-  begin.addEventListener('click', () => { if (meting.bezig) { meting.stop = true; begin.disabled = true; } else meting.alles(toon, zoek.get('meten') > 0 ? { warm: zoek.get('meten') * 60000 } : {}); });       // #meten=3: al na drie minuten warm
+  begin.addEventListener('click', () => { if (meting.bezig) { meting.stop = true; begin.disabled = true; } else { gehoord.aan = gehoord.alles = 0; meting.alles(toon, zoek.get('meten') > 0 ? { warm: zoek.get('meten') * 60000 } : {}); } });       // #meten=3: al na drie minuten warm
   kopie.addEventListener('click', async () => {
     let goed = true;
     try { await navigator.clipboard.writeText(uit.value); } catch { uit.focus(); uit.setSelectionRange(0, uit.value.length); goed = document.execCommand('copy'); }
@@ -344,6 +345,7 @@ function lus(nu) {
   if (bedekt) naarFotograaf(); else fotograaf = '';
   const beweegt = loper.stap(dt), went = belicht(dt), klok = stapKlok(dt, nu);
   if (geluid.kan) try { geluid.begin(!bedekt); geluid.stap(dt, nu, loper); } catch (e) { geluid.stop(e); }        // ook als er niets getekend hoeft te worden. Gaat het mis, dan loopt het beeld door
+  if (meting?.bezig) { gehoord.alles++; if (geluid.klinkt) gehoord.aan++; }
   if (Math.abs(S.betr - S.betrDoel) > 1e-3) { S.betr += (S.betrDoel - S.betr) * (1 - Math.exp(-dt * 10)); onrustig(4); } else S.betr = S.betrDoel;
   const nieuw = stroom.leeg(KEUZE.perBeeld);
   if (nieuw === 2) { motor.lijstNieuw = true; for (const c of motor.kaskades) c.vers = false; onrustig(8); } else if (nieuw) S.schaduwLater = true;
