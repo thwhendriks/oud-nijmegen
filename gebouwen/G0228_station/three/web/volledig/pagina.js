@@ -322,7 +322,7 @@ function zetLevend(aan) {
   return (levendBezig = (levendBezig || Promise.resolve()).then(async () => {
     $('levend').checked = aan;
     if (aan === !!weer) return;
-    if (!aan) { weer.weg(); weer = null; S.stil = 0; S.wind = -1; geluid.wind(3 + 3 * S.weer); return; }
+    if (!aan) { weer.weg(); weer = null; S.stil = 0; S.wind = -1; geluid.wind(3 + 3 * S.weer); geluid.regen?.(0, 0, 0); return; }
     $('levend').disabled = true;
     let w = null;
     try {
@@ -413,7 +413,12 @@ function lus(nu) {
   if (!stil) regel(nu);
   const dtWeer = Math.min(0.25, (nu - weerNu) / 1000); weerNu = nu;
   const zonlicht = weer ? weer.stap(dtWeer, vloer.isBinnen(loper.pos), loper.oog) : licht; if (weer?.meteen) S.direct = 6;        // na een sprong begint de belichting opnieuw, in plaats van te volgen
-  if (weer && Math.abs(weer.nu.wind - S.wind) > 0.1) { S.wind = weer.nu.wind; geluid.wind(S.wind); }
+  // Klinkt er iets, dan krijgt het geluid elk beeld de wind met de klok van de planten, zodat een boom ruist als hij buigt. Bij minder beweging staat die klok
+  // stil: dan waait het geluid op zijn eigen klok door. Zonder geluid is een nieuwe windkracht genoeg.
+  if (weer && (geluid.klinkt || Math.abs(weer.nu.wind - S.wind) > 0.1)) {
+    S.wind = weer.nu.wind; geluid.wind(S.wind, weer.leeft ? weer.tel : undefined);
+    geluid.regen?.(weer.nu.regen, weer.nat.stenen, weer.nat.plassen);
+  }
   const kaart = zonlicht.zonDeel > 0 ? kiesSchaduw(nu, zonlicht.zon) : -1;
   if (kaart >= 0) onrustig(6);
   const druk = S.onrust > 0;
