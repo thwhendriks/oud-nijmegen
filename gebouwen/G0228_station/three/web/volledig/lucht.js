@@ -5,7 +5,7 @@
 // een paar rijen per beeld. In de koepel staat geen kleur, maar hoeveel zon en hoeveel hemellicht elke plek vangt: zakt de zon, dan kleuren
 // de wolken meteen mee, ook als de koepel nog niet opnieuw is gerekend.
 import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
-import { BEELD, KANT, KUBUS, RONDOM_UV, VERTE, VLAK } from './shaders.js';
+import { BEELD, KANT, KUBUS, RASTER_LEES, RONDOM_UV, VERTE, VLAK, halMaten } from './shaders.js';
 import { zonderOverrides } from './vast.js';
 import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js';
 
@@ -87,15 +87,18 @@ fn dicht(p0: vec3f, fijn: bool) -> f32 {
   let d = vec3f(sin(a) * cos(el), sin(el), -cos(a) * cos(el));
   let t0 = schil(d, VOET); let t1 = min(schil(d, TOP), t0 + 14.0);
   let sigma = mix(8.0, 26.0, l.weer.y); let c = dot(d, l.zon.xyz);
-  let stappen = 44; var over = 1.0; var zon = 0.0; var hem = 0.0;
-  let begin = fract(52.9829189 * fract(dot(vec2f(id), vec2f(0.06711056, 0.00583715))) + l.tijd.w);
+  let stappen = 88; var over = 1.0; var tau = 0.0; var tel = 0; var zon = 0.0; var hem = 0.0;
+  // Vier punten naast elkaar beginnen elk op een ander kwart van een stap. Het scherm telt ze bij elkaar op (zacht), en dan is er van de stappen niets
+  // te zien. Met ruis per punt stond er van dichtbij een weefpatroon in de wolken.
+  let begin = fract((f32((id.x & 1u) * 2u + (id.y & 1u) * 3u - (id.x & id.y & 1u) * 4u) + 0.5) / 4.0 + l.tijd.w);
   if (l.weer.x > 0.01 && t0 < 90.0) {
     let ds = (t1 - t0) / f32(stappen);
     for (var i = 0; i < stappen; i++) {
       let p = d * (t0 + (f32(i) + begin) * ds); let v = dicht(p, true);
       if (v <= 0.0) { continue; }
-      var tau = 0.0; var van = 0.0;
-      for (var j = 0; j < 5; j++) { let naar = 0.05 * pow(2.1, f32(j)); tau += dicht(p + l.zon.xyz * (van + naar) * 0.5, j < 2) * (naar - van) * sigma; van = naar; }
+      // hoeveel wolk er tussen hier en de zon zit verandert langzaam: om de andere stap is genoeg
+      if (tel % 2 == 0) { tau = 0.0; var van = 0.0; for (var j = 0; j < 5; j++) { let naar = 0.05 * pow(2.1, f32(j)); tau += dicht(p + l.zon.xyz * (van + naar) * 0.5, j < 2) * (naar - van) * sigma; van = naar; } }
+      tel++;
       // meervoudige verstrooiing, bij benadering: elke orde zwakker, minder gedempt en minder gericht
       var licht = 0.0; var f = 1.0;
       for (var k = 0; k < 4; k++) { licht += f * exp(-tau * f) * mix(hg(c, 0.78 * f), hg(c, -0.22 * f), 0.32); f *= 0.52; }
@@ -172,25 +175,44 @@ fn alles(d: vec3f, oogHoog: f32, metZon: bool) -> vec3f {
 // Een punt van de koepel is op een computerscherm vier beeldpunten breed. Dit rafelt de randen van de wolken per beeldpunt uit, met dezelfde ruis waar ze uit
 // gemaakt zijn. Die ruis hangt in de lucht die met de wind meeschuift, dus de rafels drijven mee. Waar een wolk dicht is of ontbreekt verandert niets: vorm,
 // kleur en licht blijven die van de koepel.
+// Van dichtbij is een punt van de koepel ook op een telefoon breed. Rechte overgangen tussen de punten gaven zaagtandjes langs de randen; dit is een vloeiende
+// kromme door zestien punten (kubische B-spline), met vier keer opzoeken.
 const RAFEL = /* wgsl */`
+struct Web { a: vec2f, b: vec2f, deel: vec2f };
+fn web(uv: vec2f) -> Web {
+  let maat = vec2f(textureDimensions(koepel0)); let q = vec2f(uv.x, clamp(uv.y, 2.0 / maat.y, 1.0 - 2.0 / maat.y)) * maat - 0.5; let i = floor(q); let f = q - i; let g = 1.0 - f;
+  let w0 = g * g * g / 6.0; let w1 = 2.0 / 3.0 - f * f * (2.0 - f) * 0.5; let w3 = f * f * f / 6.0; let w2 = 1.0 - w0 - w1 - w3;
+  return Web((i - 0.5 + w1 / (w0 + w1)) / maat, (i + 1.5 + w3 / (w2 + w3)) / maat, w2 + w3);
+}
+fn zacht(d: vec3f) -> vec4f {
+  let p = d * schil(d, ${KOEPEL.midden}); let u = web(opKoepel(p + vec3f(l.schuif.x, 0.0, l.schuif.y))); let v = web(opKoepel(p + vec3f(l.schuif.z, 0.0, l.schuif.w)));
+  let oud = mix(mix(textureSampleLevel(koepel0, lin, u.a, 0.0), textureSampleLevel(koepel0, lin, vec2f(u.b.x, u.a.y), 0.0), u.deel.x), mix(textureSampleLevel(koepel0, lin, vec2f(u.a.x, u.b.y), 0.0), textureSampleLevel(koepel0, lin, u.b, 0.0), u.deel.x), u.deel.y);
+  let nieuw = mix(mix(textureSampleLevel(koepel1, lin, v.a, 0.0), textureSampleLevel(koepel1, lin, vec2f(v.b.x, v.a.y), 0.0), v.deel.x), mix(textureSampleLevel(koepel1, lin, vec2f(v.a.x, v.b.y), 0.0), textureSampleLevel(koepel1, lin, v.b, 0.0), v.deel.x), v.deel.y);
+  return mix(oud, nieuw, l.zonWolk.w);
+}
 var<private> hoek: f32;              // hoeveel van de lucht er in een beeldpunt past (rad)
 fn rafel(d: vec3f, w: vec4f) -> vec4f {
   let vol = 1.0 - w.b;
   if (vol < 0.006 || d.y < 0.012) { return w; }
   // Verder weg past er meer wolk in een beeldpunt. Wordt de ruis fijner dan dat, dan gaat hij korrelen, dus daarvoor dooft hij uit. Laag aan de hemel kijk je
-  // schuin langs de wolk. Dan wordt de ruis plat gedrukt tot liggende streepjes, dus daar blijft de koepel zoals hij is.
+  // schuin langs de wolk. Dan wordt de ruis plat gedrukt tot liggende streepjes. Daar komt hij van een bol om je heen: elke keer dat de wolk twee keer zo
+  // ver is een bol die twee keer zo groot is, en daartussen vloeien ze over.
   let ver = schil(d, ${KOEPEL.midden}); let punt = ver * hoek / d.y; let plat = smoothstep(0.3, 0.65, d.y);
-  if (punt > 0.035 || plat <= 0.0) { return w; }
-  let p = d * ver + vec3f(l.tijd.x, -l.vorm.x * 1.5, l.tijd.y);
+  let wind = vec3f(l.tijd.x, -l.vorm.x * 1.5, l.tijd.y); let p = d * ver + wind;
   var r = 0.62 * (textureSampleLevel(ruis, rond, p / 0.83 + 0.31, 0.0).g - 0.5) * (1.0 - smoothstep(0.012, 0.035, punt));
   if (punt < 0.012) { r += 0.38 * (textureSampleLevel(ruis, rond, p / 0.27 + 0.67, 0.0).g - 0.5) * (1.0 - smoothstep(0.004, 0.012, punt)); }
-  r *= plat;
+  if (plat < 1.0) {
+    let maat = log2(ver); let bol = exp2(floor(maat)); let op = smoothstep(0.0, 1.0, fract(maat)); let smal = ver * hoek; let q = d * bol + wind * 0.7; let q2 = d * bol * 2.0 + wind * 0.7;
+    var s = 0.62 * (mix(textureSampleLevel(ruis, rond, q / 0.83 + 0.31, 0.0).g, textureSampleLevel(ruis, rond, q2 / 0.83 + 0.31, 0.0).g, op) - 0.5) * (1.0 - smoothstep(0.012, 0.035, smal));
+    if (smal < 0.012) { s += 0.38 * (mix(textureSampleLevel(ruis, rond, q / 0.27 + 0.67, 0.0).g, textureSampleLevel(ruis, rond, q2 / 0.27 + 0.67, 0.0).g, op) - 0.5) * (1.0 - smoothstep(0.004, 0.012, smal)); }
+    r = mix(s * 0.6 * smoothstep(0.09, 0.22, d.y), r, plat);        // vlak boven de horizon zijn wolken te ver weg voor rafels
+  }
   // een dichte wolk blijft dicht: de zon is zo fel dat je haar anders door de kleinste kier ziet
   let nu = clamp(vol - r * (1.0 - smoothstep(0.9, 0.99, vol)) * 8.0 * vol * (1.0 - vol), 0.0, 1.0); let deel = nu / vol;
   return vec4f(w.r * sqrt(deel) * (1.0 - r * 0.3 * vol), w.g * deel * (1.0 - r * 0.2 * vol), 1.0 - nu, w.a);
 }
 `;
-const SCHERM = BEELD + KLEUR.replace('let w = wolk(d);', 'let w = rafel(d, wolk(d));') + RAFEL + VLAK + /* wgsl */`
+const SCHERM = BEELD + KLEUR.replace('let w = wolk(d);', 'let w = rafel(d, zacht(d));') + RAFEL + VLAK + /* wgsl */`
 @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = b.richting * vec4f(p.x / b.scherm.x * 2.0 - 1.0, 1.0 - p.y / b.scherm.y * 2.0, 0.0, 1.0);
   let d = normalize(q.xyz); hoek = length(dpdy(d));
@@ -347,28 +369,72 @@ ${KANT}
   return vec4f(min(mix(k * deel, alles(d, 10.0, false), vrij), vec3f(u.plafond)), 1.0);
 }
 `;
+// De hal. In zijn rondom-beeld uit Blender schijnt de ochtendzon door de ramen, ook 's nachts. Elk punt krijgt hier het licht van nu:
+// - een raam of open deur: de lucht van nu in die richting, zoveel als er toen doorheen kwam;
+// - een lampbol: die brandt altijd;
+// - muur, vloer en gewelf: hemel, lamplicht en weerkaatste zon uit het raster van de hal, net als het model zelf (weerlicht in shaders.js);
+// - een vlek zon op de vloer of het bureau: weg, tot de zon weer zo staat als toen. De vlekken van nu staan niet in dit beeld.
+const HAL = { raam: [0.035, 0.08], gewoon: 0.006, steen: 0.4, lampen: [[-0.8843, 0.467, 0], [0.8843, 0.467, 0]] };       // helderheid in het beeld van de bak: gemeten. steen: weerkaatst deel (aanname). lampen: richting, gemeten in het beeld
+const LEVEND_HAL = (inhoud) => KLEUR + VLAK + RONDOM_UV + halMaten(inhoud) + 'const HELDER = vec3f(0.2126, 0.7152, 0.0722);\n' + RASTER_LEES + /* wgsl */`
+struct Vlak { kant: u32, ruw: f32, maat: f32, plafond: f32, deel: vec4f, hemel: vec4f, straal: vec4f, zon: vec4f, hemel0: vec4f, straal0: vec4f, zon0: vec4f };
+@group(0) @binding(0) var<uniform> u: Vlak;
+@group(0) @binding(1) var bron: texture_2d<f32>;
+@group(0) @binding(2) var klem: sampler;
+@group(0) @binding(3) var toen: texture_2d<f32>;
+struct Zaal { hoek: vec4f, maat: vec4f, lamp: vec4f };
+@group(0) @binding(4) var<uniform> zaal: Zaal;
+${KANT}
+@fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  let d = normalize(richting(p.xy / u.maat)); let uv = rondomUv(d); let k = min(textureSampleLevel(bron, klem, uv, 0.0).rgb, vec3f(1.0)); let l0 = dot(k, HELDER);
+  if (u.deel.w < 0.5 || max(${HAL.lampen.map((v) => `dot(d, vec3f(${v.map((x) => x.toFixed(4)).join(', ')}))`).join(', ')}) > 0.9993) { return vec4f(k, 1.0); }
+  // waar deze blik de wand van de hal raakt
+  let q = select(d, vec3f(1e-4), abs(d) < vec3f(1e-4)); let t = (select(HAL_VAN, HAL_TOT, q > vec3f(0.0)) - HAL_HART) / q; let ver = min(t.x, min(t.y, t.z));
+  let n = -sign(q) * select(vec3f(0.0), vec3f(1.0), t == vec3f(ver)); let plek = HAL_HART + d * ver * 0.94;
+  let v = uitRaster(plek, n, zaal.hoek, zaal.maat); let hemelDeel = u.hemel.rgb / max(u.hemel0.rgb, vec3f(1e-5)); let zonDeel = u.straal.rgb / max(u.straal0.rgb, vec3f(1e-5));
+  let warm = smoothstep(1.2, 1.6, k.r / max(k.b, 1e-5)); let open = smoothstep(${HAL.raam[0]}, ${HAL.raam[1]}, l0);
+  // binnen
+  let vlek = select(warm, 1.0, n.y > 0.5) * smoothstep(${(HAL.gewoon * 2).toFixed(3)}, ${(HAL.gewoon * 4).toFixed(3)}, l0) * step(d.z, select(0.0, 2.0, n.y > 0.5));
+  let vol = l0 * 3.14159 / ${HAL.steen}; let kaal = max(min(vol, ${HAL.gewoon} * 2.0 * 3.14159 / ${HAL.steen}) - v.zon.w, 0.3 * min(vol, ${HAL.gewoon} * 3.14159 / ${HAL.steen}));
+  let deel = select((mix(hemelDeel * kaal, zaal.lamp.rgb * kaal, v.lamp) + v.zon.rgb * zonDeel) / (kaal + v.zon.w), mix(hemelDeel, zaal.lamp.rgb, 0.5), v.leeg);
+  let zelfde = max(dot(u.zon.xyz, u.zon0.xyz), 0.0); let nogZo = zelfde * zelfde * zelfde * zelfde * min(dot(zonDeel, HELDER), 1.0);
+  let binnen = k * deel * mix(1.0, mix(min(${HAL.gewoon} / max(l0, 1e-5), 1.0), 1.0, nogZo), vlek);
+  // buiten
+  let maat = vec2f(textureDimensions(toen)); let oud = dot(textureSampleLevel(toen, klem, uv * vec2f(1.0, 0.5 * maat.x / maat.y), 0.0).rgb, HELDER);
+  let lucht = alles(d, 10.0, false) * min(l0 / max(oud, 1e-4), 1.0); let buiten = select(vec3f(l0) * u.deel.rgb, lucht, d.y > 0.0);
+  return vec4f(min(mix(binnen, buiten, open * (1.0 - vlek)), vec3f(1.0)), 1.0);
+}
+`;
+// Bij een sprong in de tijd klapte de spiegelvlek op de halvloer in één beeld om. Daarom wordt het beeld van de hal apart klaargezet, en vloeit het in OVER ms in.
+const OVER = 400, INVLOEI = VLAK + /* wgsl */`
+@group(0) @binding(0) var nieuw: texture_2d<f32>;
+@fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f { return textureLoad(nieuw, vec2i(p.xy), 0); }
+`;
 export class Spiegels {
-  /** bronnen: [[laag in motor.rondom, beeld uit leesLicht], ...] */
-  static async maak(motor, lucht, bronnen) {
+  /** bronnen: [[laag in motor.rondom, beeld uit leesLicht], ...]. hal: { laag, inhoud, weerlicht, lamp }, voor de laag die het licht van de hal krijgt. */
+  static async maak(motor, lucht, bronnen, hal) {
     const x = new Spiegels(), { device } = motor, F = GPUTextureUsage, B = GPUBufferUsage, formaat = motor.formaat;
-    const programma = (code, entryPoint) => { const module = device.createShaderModule({ code }); return device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint, targets: [{ format: formaat }] }, primitive: { topology: 'triangle-list' } }); };
-    const [levend, halveer, ruwer] = await Promise.all([programma(LEVEND, 'fs'), programma(KUBUS, 'halveer'), programma(KUBUS, 'ruwer')]), N = 256, maten = Math.log2(N) + 1;
+    const programma = (code, entryPoint, blend) => { const module = device.createShaderModule({ code }); return device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint, targets: [{ format: formaat, ...(blend && { blend }) }] }, primitive: { topology: 'triangle-list' } }); };
+    const meng = { srcFactor: 'constant', dstFactor: 'one-minus-constant' }, [levend, levendHal, halveer, ruwer, invloei] = await Promise.all([programma(LEVEND, 'fs'), programma(LEVEND_HAL(hal.inhoud), 'fs'), programma(KUBUS, 'halveer'), programma(KUBUS, 'ruwer'), programma(INVLOEI, 'fs', { color: meng, alpha: meng })]), N = 256, maten = Math.log2(N) + 1;
     Object.assign(x, { motor, device, lucht, stap: 0, klaar: true, deel: device.createBuffer({ size: 256 * 12, usage: B.UNIFORM | B.COPY_DST }), los: [] });
     x.glad = device.createTexture({ size: [N, N, 6], format: formaat, mipLevelCount: maten, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT });
-    x.wolk = [0, 1, 2].map((k) => lucht.groepVoor(levend, k));
+    x.wolk = [0, 1, 2].map((k) => lucht.groepVoor(levend, k)); x.wolkHal = [0, 1, 2].map((k) => lucht.groepVoor(levendHal, k));
+    const zaal = device.createBuffer({ size: 48, usage: B.UNIFORM | B.COPY_DST }); device.queue.writeBuffer(zaal, 0, Float32Array.of(...hal.weerlicht.gegevens.subarray(8, 16), ...hal.lamp, 0)); x.los.push(zaal);
+    const raster = [{ binding: 4, resource: { buffer: zaal } }, ...['raster', 'tabel', 'lampen'].map((k, i) => ({ binding: 12 + i, resource: hal.weerlicht[k].createView() }))];
     const kant = (t, laag, mip) => t.createView({ dimension: '2d', baseArrayLayer: laag, arrayLayerCount: 1, baseMipLevel: mip, mipLevelCount: 1 });
     const klein = (k, ruw, maat) => { const b = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }), d = new ArrayBuffer(16); new Uint32Array(d)[0] = k; new Float32Array(d).set([ruw, maat, 60000], 1); device.queue.writeBuffer(b, 0, d); x.los.push(b); return { buffer: b }; };
-    x.werk = []; x.bytes = N * N * 6 * 1.33 * (formaat === 'rgba16float' ? 8 : 4);
+    x.zaal = device.createTexture({ size: [N, N, 6], format: formaat, mipLevelCount: 6, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT }); x.los.push(x.zaal); x.invloei = invloei;
+    x.over = Array.from({ length: 36 }, (_, i) => { const k = i % 6, mip = Math.floor(i / 6); return { doel: kant(motor.rondom, hal.laag * 6 + k, mip), g: device.createBindGroup({ layout: invloei.getBindGroupLayout(0), entries: [{ binding: 0, resource: kant(x.zaal, k, mip) }] }) }; });
+    x.werk = []; x.bytes = 2 * N * N * 6 * 1.33 * (formaat === 'rgba16float' ? 8 : 4);
     for (const [laag, { breed, hoog, data }] of bronnen) {
       const bron = device.createTexture({ size: [breed, hoog], format: 'rgb9e5ufloat', usage: F.TEXTURE_BINDING | F.COPY_DST });
       device.queue.writeTexture({ texture: bron }, data, { bytesPerRow: breed * 4 }, [breed, hoog]);
       x.los.push(bron); x.bytes += breed * hoog * 4;
-      const zes = [0, 1, 2, 3, 4, 5], taak = (p, doel, mip, k, bindt, wolken) => ({ p, doel: kant(doel, (doel === x.glad ? 0 : laag * 6) + k, mip), g: device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: bindt }), wolken });
-      const lucht6 = (doel) => zes.map((k) => taak(levend, doel, 0, k, [{ binding: 0, resource: { buffer: x.deel, offset: k * 256, size: 128 } }, { binding: 1, resource: bron.createView() }, { binding: 2, resource: motor.luchtKlem }, { binding: 3, resource: motor.luchtTex.createView() }], true));
+      const naar = laag === hal.laag ? x.zaal : motor.rondom, zes = [0, 1, 2, 3, 4, 5], taak = (p, doel, mip, k, bindt, wolken) => ({ p, doel: kant(doel, (doel === motor.rondom ? laag * 6 : 0) + k, mip), g: device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: bindt }), wolken });
+      const binnen = laag === hal.laag, lucht6 = (doel) => zes.map((k) => taak(binnen ? levendHal : levend, doel, 0, k, [...(binnen ? raster : []), { binding: 0, resource: { buffer: x.deel, offset: k * 256, size: 128 } }, { binding: 1, resource: bron.createView() }, { binding: 2, resource: motor.luchtKlem }, { binding: 3, resource: motor.luchtTex.createView() }], binnen ? 'wolkHal' : 'wolk'));
       const uit = (mip, n) => ({ binding: 3, resource: x.glad.createView({ dimension: 'cube', ...(n ? { baseMipLevel: mip, mipLevelCount: n } : {}) }) });
-      x.werk.push([...lucht6(x.glad), ...lucht6(motor.rondom)]);
+      x.werk.push([...lucht6(x.glad), ...lucht6(naar)]);
       for (let mip = 1; mip < maten; mip++) x.werk.push(zes.map((k) => taak(halveer, x.glad, mip, k, [{ binding: 0, resource: klein(k, 0, N >> mip) }, { binding: 2, resource: motor.luchtKlem }, uit(mip - 1, 1)])));
-      for (let mip = 1; mip < 6; mip++) for (const k of zes) x.werk.push([taak(ruwer, motor.rondom, mip, k, [{ binding: 0, resource: klein(k, 1 - Math.sqrt(1 - mip / 5), N >> mip) }, { binding: 2, resource: motor.luchtKlem }, uit()])]);
+      for (let mip = 1; mip < 6; mip++) for (const k of zes) x.werk.push([taak(ruwer, naar, mip, k, [{ binding: 0, resource: klein(k, 1 - Math.sqrt(1 - mip / 5), N >> mip) }, { binding: 2, resource: motor.luchtKlem }, uit()])]);
     }
     return x;
   }
@@ -376,17 +442,29 @@ export class Spiegels {
   begin(deel, l) {
     const d = new ArrayBuffer(256 * 6), f = new Float32Array(d), u = new Uint32Array(d);
     for (let k = 0; k < 6; k++) { u[k * 64] = k; f.set([0, 256, 60000, ...(deel || [1, 1, 1]), deel ? 1 : 0, ...(l ? [l.hemel, l.straal, l.zon, l.hemel0, l.straal0, l.zon0].flatMap((v) => [...v, 0]) : [])], k * 64 + 1); }
-    this.device.queue.writeBuffer(this.deel, 0, d); this.stap = 0; this.klaar = false;
+    this.device.queue.writeBuffer(this.deel, 0, d); this.stap = 0; this.klaar = false; this.sinds = null;
   }
   /** Een paar stukken per beeld: alles in één keer kost een telefoon meerdere beelden tijd. */
   reken(enc, stukken = 1) {
-    for (; stukken > 0 && !this.klaar; stukken--) {
+    if (this.klaar) return;
+    const nu = performance.now();
+    for (; stukken > 0 && this.stap < this.werk.length; stukken--) {
       for (const { p, doel, g, wolken } of this.werk[this.stap]) {
         const r = enc.beginRenderPass({ colorAttachments: [{ view: doel, loadOp: 'clear', storeOp: 'store' }] });
-        r.setPipeline(p); r.setBindGroup(0, g); if (wolken) r.setBindGroup(1, this.wolk[this.lucht.welk]); r.draw(3); r.end();
+        r.setPipeline(p); r.setBindGroup(0, g); if (wolken) r.setBindGroup(1, this[wolken][this.lucht.welk]); r.draw(3); r.end();
       }
-      if (++this.stap === this.werk.length) this.klaar = true;
+      this.stap++;
     }
+    if (this.klaar || this.stap < this.werk.length) return;
+    // Telkens zoveel van wat er nog moet dat het gelijkmatig gaat. Het laatste beeld zet precies het nieuwe neer
+    const was = this.sinds === null ? 0 : (this.vorig - this.sinds) / OVER; this.sinds ??= nu; this.vorig = nu;
+    const af = stukken === Infinity ? 1 : Math.min((nu - this.sinds) / OVER, 1), deel = af >= 1 ? 1 : (af - was) / (1 - was);
+    if (deel <= 0) return;
+    for (const { doel, g } of this.over) {
+      const r = enc.beginRenderPass({ colorAttachments: [{ view: doel, loadOp: 'load', storeOp: 'store' }] });
+      r.setPipeline(this.invloei); r.setBlendConstant([deel, deel, deel, deel]); r.setBindGroup(0, g); r.draw(3); r.end();
+    }
+    this.klaar = af >= 1;
   }
   weg() { this.glad.destroy(); this.deel.destroy(); for (const x of this.los) x.destroy(); }
 }

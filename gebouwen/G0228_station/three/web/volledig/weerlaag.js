@@ -21,10 +21,10 @@ export class Weerlaag {
     const x = new Weerlaag(), { device } = motor, bak = inhoud.zon, zon0 = bak.richting.map((v) => v / Math.hypot(...bak.richting));
     // zo sterk is de zon buiten de dampkring, zodat hij bij de stand van de bak even fel is als daar
     const sterkte = (bak.sterkte * lum(bak.kleur)) / lum(doorDampkring(dampkring(makeEarthAtmosphere(), 1), stand(zon0).hoogte, 0.03));
-    Object.assign(x, { motor, model, inhoud, onrustig, minder, zon0, straal: bak.kleur.map((k) => k * bak.sterkte), tijd: null, tempo: 0, doel: { ...SOORTEN.licht }, nu: { ...SOORTEN.licht }, door: 1, hemel: null, meteen: 2, sprong: 0, gemeten: -1e9, spiegel: null, delen: inhoud.weer.lampDeel || {}, uitvoer: new Float32Array(92), cpu: 0, water: { ...DROOG }, tel: 0, vlugTot: 0 });
+    Object.assign(x, { motor, model, inhoud, onrustig, minder, zon0, straal: bak.kleur.map((k) => k * bak.sterkte), tijd: null, tempo: 0, doel: { ...SOORTEN.licht }, nu: { ...SOORTEN.licht }, door: 1, hemel: null, meteen: 2, sprong: 0, gemeten: -1e9, spiegel: null, uitvoer: new Float32Array(92), cpu: 0, water: { ...DROOG }, tel: 0, vlugTot: 0 });
     const beeld = async (n) => leesLicht(new Uint8Array(await haal(`spiegel_${n}.bin`)));
-    const [lucht, weerlicht, buiten, plein] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein')]);
-    Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein]]), donker: model.donker.slice() });
+    const [lucht, weerlicht, buiten, plein, binnen] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein'), beeld('binnen')]);
+    Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein], [2, binnen]], { laag: 2, inhoud, weerlicht, lamp: LAMP }), donker: model.donker.slice() });
     if (inhoud.weer.dak) x.regen = await Regen.maak(device, { beeldBuf: motor.beeldBuf, formaat: motor.schermFormaat, dak: new Uint8Array(await haal('weer_dak.bin')), info: inhoud.weer.dak });
     x.over = (pas, z) => x.leeft && x.regen?.teken(pas, { ...z, helder: x.hemel.map((v) => { const l = (v / Math.PI) * z.belichting; return l / (l + 0.2); }) });        // een druppel laat de lucht zien, zo licht als die op het scherm is
     weerlicht.bijNieuw = () => onrustig(20);
@@ -76,17 +76,22 @@ export class Weerlaag {
     this.hemel = (this.hemel || h).map((v, k) => v + (m.hemel[k] - v) * t); this.door += ((m.door ?? 1) - this.door) * t;
     const sin = Math.max(0, zon[1]), d = this.door, deel = this.hemel.map((v, k) => v / h[k]), zonKleur = lucht.zonKleur.map((v) => v * d);
     // gebouwen in een spiegelbeeld: hoeveel licht er nu op een liggend vlak valt, tegen toen
-    const vlak = deel.map((_, k) => (this.hemel[k] + zonKleur[k] * sin) / (h[k] + this.straal[k] * this.zon0[1])), lampHal = this.delen.binnen ?? 0.5;
+    const vlak = deel.map((_, k) => (this.hemel[k] + zonKleur[k] * sin) / (h[k] + this.straal[k] * this.zon0[1]));
     const nieuw = [...deel, ...vlak], oud = this.spiegel;
+    // Na een sprong in tijd of weer moet het nieuwe spiegelbeeld er vlot zijn: anders staat er in een donkere hal nog daglicht in de ruiten
+    const ver = !!oud && (inp(oud.zon, zon) < graden(3) || nieuw.some((v, k) => Math.abs(Math.log2((v + 1e-4) / (oud.licht[k] + 1e-4))) > 0.4) || Math.abs(oud.dek - weer.dek) > 0.2);
+    if (vlug || anders || ver) this.spiegelHaast = true; else if (spiegels.klaar) this.spiegelHaast = false;
     // opnieuw als er iets verandert, en om de drie tellen, want de wolken drijven ook in een plas
-    if (spiegels.klaar && !this.meteen && (!oud || this.spiegelNu || inp(oud.zon, zon) < graden(0.4) || nieuw.some((v, k) => Math.abs(Math.log2((v + 1e-4) / (oud.licht[k] + 1e-4))) > 0.08) || Math.abs(oud.dek - weer.dek) > 0.05 || (this.leeft && weer.dek > 0.02 && c0 - oud.op > 3000))) { this.spiegel = { zon, licht: nieuw, dek: weer.dek, op: c0 }; spiegels.begin(vlak, { hemel: this.hemel, straal: zonKleur, zon, hemel0: h, straal0: this.straal, zon0: this.zon0 }); }
+    if (spiegels.klaar && !this.meteen && (!oud || this.spiegelNu || oud.raster !== weerlicht.laatst || inp(oud.zon, zon) < graden(0.4) || nieuw.some((v, k) => Math.abs(Math.log2((v + 1e-4) / (oud.licht[k] + 1e-4))) > 0.08) || Math.abs(oud.dek - weer.dek) > 0.05 || (this.leeft && weer.dek > 0.02 && c0 - oud.op > 3000))) { this.spiegel = { raster: weerlicht.laatst, zon, licht: nieuw, dek: weer.dek, op: c0 }; spiegels.begin(vlak, { hemel: this.hemel, straal: zonKleur, zon, hemel0: h, straal0: this.straal, zon0: this.zon0 }); }
     weerlicht.reken(zon, this.meteen ? Infinity : 3);
 
     const enc = device.createCommandEncoder();
     // Een nieuwe koepel als de wolken 100 m verder zijn: bij gewone wind om de 6 tot 8 s. Verandert het weer, of gaat de tijd snel, dan om de 1,5 s
     const snel = Math.hypot(...waait.hoog) * haast;
     lucht.reken(enc, { deel: dtLucht || anders || vlug ? dt / (vlug ? 0.4 : anders ? 1.5 : klem(100 / Math.max(snel, 0.1), 1.5, 8)) : 0 });
-    spiegels.reken(enc, this.spiegelNu && !this.meteen ? Infinity : 1);
+    // Het tempo hangt aan de klok en niet aan het aantal beelden: wie stilstaat krijgt er maar tien per seconde. Rustig 60 stukken per seconde, na een sprong 300
+    spiegels.reken(enc, this.spiegelNu && !this.meteen ? Infinity : klem(Math.round(dt * (this.spiegelHaast ? 300 : 60)), 1, 24));
+    if (this.spiegelHaast && !spiegels.klaar) this.onrustig(3);
     if (!this.meteen) this.spiegelNu = false;
     device.queue.submit([enc.finish()]);
     if (c0 - this.gemeten > (vlug ? 80 : this.tempo || anders ? 250 : 1000) || this.meteen) {
@@ -104,7 +109,7 @@ export class Weerlaag {
     const nat = (this.nat = natheid(this.water, weer)), w = this.natGetekend;
     if (!w || Math.abs(w.stenen - nat.stenen) > 0.01 || Math.abs(w.plassen - nat.plassen) > 0.01) { this.natGetekend = nat; if (!this.leeft) this.onrustig(20); }        // leeft de lucht, dan telt het verleden al kort mee en volgt het beeld vanzelf
     const [bu, bi = bu] = [weerlicht.gegevens.subarray(0, 8), weerlicht.gegevens.subarray(8, 16)], mist = lucht.mistKleur;
-    this.uitvoer.set([...zonKleur.map((v, k) => v / this.straal[k]), 1, ...deel, sin / this.zon0[1], ...deel.map((v) => lampHal + (1 - lampHal) * v), binnen ? 1 : 0, ...mist, weer.mist / 1000, ...bu, ...bi, ...LAMP, oog && this.regen?.onderDak(oog) ? 1 : 0, nat.stenen, 2 * nat.plassen, this.leeft ? Math.min(1, weer.regen / 5) : 0, this.tel % 600]);
+    this.uitvoer.set([...zonKleur.map((v, k) => v / this.straal[k]), 1, ...deel, sin / this.zon0[1], 1, 1, 1, binnen ? 1 : 0, ...mist, weer.mist / 1000, ...bu, ...bi, ...LAMP, oog && this.regen?.onderDak(oog) ? 1 : 0, nat.stenen, 2 * nat.plassen, this.leeft ? Math.min(1, weer.regen / 5) : 0, this.tel % 600]);
     // lampbollen in de natte straat: de acht dichtstbijzijnde. Overdag vallen ze weg tegen de lucht en kosten ze niets
     const { lampen } = inhoud.weer, lucht0 = lum(this.hemel);
     this.uitvoer.fill(0, 40);

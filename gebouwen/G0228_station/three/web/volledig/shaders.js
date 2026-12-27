@@ -27,10 +27,10 @@ struct Beeld {
   lucht: vec4f,                   // vrij, deel, top, gemiddeld
   scherm: vec4f,                  // breedte, hoogte, scherpte van de texturen, nummer van het beeld
   rest: vec4f,                    // glans, beeldpunten per meter op 1 m, witter
-  // hieronder: alleen voor het levende weer (weerlaag.js). Staat dat uit, dan is weerZon.w 0, mist.w 0, en zijn weerSpiegel en weerHal 1
+  // hieronder: alleen voor het levende weer (weerlaag.js). Staat dat uit, dan is weerZon.w 0, mist.w 0, en is weerSpiegel 1
   weerZon: vec4f,                 // het zonlicht van nu tegen dat van de bak; w: 1 als het weer leeft
   weerSpiegel: vec4f,             // zoveel lichter is een rondom-beeld dat niet meeleeft; w: de zon op een liggend vlak tegen die van de bak
-  weerHal: vec4f,                 // hetzelfde voor het rondom-beeld van de hal, waar ook lampen branden; w: 1 als je er staat
+  weerHal: vec4f,                 // w: 1 als je in de hal staat
   mist: vec4f,                    // kleur; w: dichtheid per meter
   rasterBuiten: vec4f,            // hoek van het raster voor buiten (m); w: maat van een vak (m)
   rasterBuitenMaat: vec4f,        // aantal vakken
@@ -59,25 +59,31 @@ fn inMist(k: vec3f, plek: vec3f, deel: f32, binnen: bool) -> vec3f {
 // staan in acht bits op een logaritmische schaal.
 export const RASTER = { blok: [4, 2, 4], naast: 32, stops: 14, onder: -9 };
 const R_RAND = RASTER.blok.map((x) => x + 1);
-const WEERLICHT = /* wgsl */`
+export const RASTER_LEES = /* wgsl */`
 @group(0) @binding(12) var tRaster: texture_3d<f32>;
 @group(0) @binding(13) var tBlok: texture_3d<f32>;
 @group(0) @binding(14) var tLamp: texture_3d<f32>;
-fn weerlicht(plek: vec3f, n: vec3f, bak: Bak, hal: bool) -> vec3f {
-  let hoek = select(b.rasterBuiten, b.rasterHal, hal); let maat = select(b.rasterBuitenMaat, b.rasterHalMaat, hal);
+struct Vak { zon: vec4f, lamp: f32, leeg: bool };       // weerkaatst zonlicht van nu, w: hoe licht dat in de bak was; welk deel van het andere licht van lampen komt
+fn uitRaster(plek: vec3f, n: vec3f, hoek: vec4f, maat: vec4f) -> Vak {
   let q = clamp((plek - hoek.xyz) / hoek.w - 0.5, vec3f(0.0), maat.xyz - 1.001); let blok = vec3i(q / vec3f(${RASTER.blok}));
   let h = textureLoad(tBlok, blok + vec3i(0, 0, i32(maat.w)), 0).xy; let nr = i32(h.x * 255.0 + 0.5) + 256 * i32(h.y * 255.0 + 0.5);
-  let kaal = dot(bak.hemel, HELDER);
-  if (nr == 65535) { return bak.hemel * b.hemelDeel.rgb + bak.zon * b.weerZon.rgb * b.weerSpiegel.w; }
+  if (nr == 65535) { return Vak(vec4f(0.0), 0.0, true); }
   let o = q - vec3f(blok * vec3i(${RASTER.blok})) + 0.5 + vec3f(f32(nr % ${RASTER.naast}) * ${R_RAND[0]}.0, 0.0, f32(nr / ${RASTER.naast}) * ${R_RAND[2]}.0); let w = n * n; let atlas = vec3f(textureDimensions(tRaster));
   var s = vec4f(0.0); var lamp = 0.0;
   for (var k = 0; k < 3; k++) {
     let r = f32(k * 2) + select(0.0, 1.0, n[k] < 0.0); let p = vec3f(o.x, o.y + r * ${R_RAND[1]}.0, o.z) / atlas;
     s += w[k] * exp2(textureSampleLevel(tRaster, klem, p, 0.0) * ${RASTER.stops}.0 + ${RASTER.onder}.0); let deel = textureSampleLevel(tLamp, klem, p, 0.0).r; lamp += w[k] * deel * deel;
   }
+  return Vak(s, lamp, false);
+}
+`;
+const WEERLICHT = RASTER_LEES + /* wgsl */`
+fn weerlicht(plek: vec3f, n: vec3f, bak: Bak, hal: bool) -> vec3f {
+  let v = uitRaster(plek, n, select(b.rasterBuiten, b.rasterHal, hal), select(b.rasterBuitenMaat, b.rasterHalMaat, hal));
+  if (v.leeg) { return bak.hemel * b.hemelDeel.rgb + bak.zon * b.weerZon.rgb * b.weerSpiegel.w; }
   // de fijne tekening (een lijst, een hoek) komt uit de lichtkaart van de bak
-  let tekening = clamp((dot(bak.zon, HELDER) + 1e-3) / (s.w + 1e-3), 0.25, 4.0);
-  return mix(bak.hemel * b.hemelDeel.rgb, b.lamp.rgb * kaal, lamp) + s.rgb * tekening * b.weerZon.rgb;
+  let tekening = clamp((dot(bak.zon, HELDER) + 1e-3) / (v.zon.w + 1e-3), 0.25, 4.0);
+  return mix(bak.hemel * b.hemelDeel.rgb, b.lamp.rgb * dot(bak.hemel, HELDER), v.lamp) + v.zon.rgb * tekening * b.weerZon.rgb;
 }
 `;
 
@@ -336,8 +342,8 @@ fn nevelDeel(plek: vec3f, V: vec3f) -> f32 {
   if (b.mist.w <= 0.0 || b.lamp.w < 0.5) { return 1.0; }
   return select(1.0, 0.03, omgeving(plek + V * 2.5, V, V, 0.5) >= HAL);        // ook in de tunnel, en in de hal achter een deur. 0,03 op het oog (C)
 }
-/** De beelden van buiten en van het plein leven mee met de lucht (weerlaag.js); de andere worden als geheel lichter of donkerder. */
-fn weerDeel(waar: i32) -> vec3f { if (waar < ${2}) { return vec3f(1.0); } return select(b.weerSpiegel.rgb, b.weerHal.rgb, waar == HAL); }
+/** De beelden van buiten, van het plein en van de hal leven mee (Spiegels in lucht.js); de andere worden als geheel lichter of donkerder. */
+fn weerDeel(waar: i32) -> vec3f { return select(b.weerSpiegel.rgb, vec3f(1.0), waar <= HAL); }
 /** Onder de kap staat in het spiegelbeeld een perron in de avondzon. Wat daar warm van kleur is en lichter dan steen onder de lucht alleen kan zijn, ving die
  *  zon: dat deel gaat eraf, en komt terug als de zon weer zo staat. Dezelfde som als LEVEND in lucht.js. De lucht zelf is koel van kleur en telt niet mee. */
 fn naarNu(k: vec3f, waar: i32) -> vec3f {
