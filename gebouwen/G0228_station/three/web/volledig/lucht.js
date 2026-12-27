@@ -6,6 +6,7 @@
 // de wolken meteen mee, ook als de koepel nog niet opnieuw is gerekend.
 import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
 import { BEELD, KANT, KUBUS, RONDOM_UV, VERTE, VLAK } from './shaders.js';
+import { zonderOverrides } from './vast.js';
 import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js';
 
 export const KOEPEL = { zon: 8, voet: 1.3, top: 2.6, midden: 1.9 };        // zon: hoogste waarde in de koepel; onder- en bovenkant van de wolken (km), en de hoogte waarop ze verschuiven
@@ -213,7 +214,7 @@ export class Lucht {
   static async maak(device, { formaat, beeldBuf, sterkte, breed = 2048, rondom = [256, 128] }) {
     const x = new Lucht(), F = GPUTextureUsage, B = GPUBufferUsage;
     Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], tel: 0, haast: 3, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(36), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
-    x.tabellen = await SkyAtmosphereLutRenderer.createAsync(device, { atmosphere: x.basis, lookUpTables: { transmittanceLut: { size: [256, 64] }, multiScatteringLut: { size: [32, 32] }, skyViewLut: { size: [256, 144], uniformParameterizationConfig: { isYUp: true, isRightHanded: true } }, aerialPerspectiveLut: { size: [4, 4, 4] } } });
+    x.tabellen = await SkyAtmosphereLutRenderer.createAsync(zonderOverrides(device), { atmosphere: x.basis, lookUpTables: { transmittanceLut: { size: [256, 64] }, multiScatteringLut: { size: [32, 32] }, skyViewLut: { size: [256, 144], uniformParameterizationConfig: { isYUp: true, isRightHanded: true } }, aerialPerspectiveLut: { size: [4, 4, 4] } } });
     x.buf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST }); x.wolkBuf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST });
     x.klem = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'clamp-to-edge' });
     const rond = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', addressModeW: 'repeat' });

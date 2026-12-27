@@ -3134,3 +3134,12 @@ Tim kreeg op zijn telefoon steeds "Het weer laden lukte niet. Probeer het nog ee
 - **Herstel.** Het weer wacht nu tot het model staat (`gestart` in `pagina.js`). Zolang staat er "Het weer laden", en de laatste keuze telt. Mislukt de start, dan houdt het wachten op. Een oude foutmelding verdwijnt zodra het weer er wel is.
 - **Reden af te lezen.** Onder Meer staat bij Weer of het aan is, laadt, of waarom het niet lukte. Alleen met `#levend`.
 - **Toetsen.** `toets_start.mjs` tikt in een echte browser op Regen terwijl het model nog laadt. Op de oude versie gaat dat mis, op deze goed. `toets_paneel.mjs` bedient het paneel met een nagemaakte pagina.
+
+## 27 december 2026: het weer op een iPhone (#264, Claude Opus 5.6)
+
+Tim las op zijn telefoon onder Meer af waarom het weer niet aanging: "Failed to evaluate override value".
+
+- **Oorzaak.** De bibliotheek voor de dampkring (webgpu-sky-atmosphere 1.2.0) laat getallen pas bij het bouwen van een programma uitrekenen (`override` in WGSL). De Safari op Tims telefoon kan dat hier niet. Bij WebKit staan meer fouten met `override` gemeld, zoals 299364 en 302750; deze precieze melding vonden we daar niet. Chromium en WebKit op de Mac doen het wel, dus geen enkele proef liet het zien.
+- **Herstel.** `vast.js` rekent die getallen zelf uit en zet ze als vaste waarden in de code, voordat de videokaart hem krijgt. De bibliotheek zelf is niet veranderd.
+- **Toets.** `toets.mjs` controleert dat er in de vier programma's geen `override` meer staat en dat de waarden kloppen. In Chromium is het beeld gelijk gebleven (gemiddeld hoogstens 0,09 van 255 verschil).
+- **Onzeker.** Of het weer nu aangaat op de telefoon, weten we pas als Tim het probeert. Er kan nog een volgende fout achter zitten. Die staat dan weer onder Meer.
