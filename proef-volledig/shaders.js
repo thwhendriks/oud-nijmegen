@@ -1,6 +1,6 @@
 // De programma's voor de videokaart (WGSL). De kleuring volgt die van de gewone kijker (three.js r188 met de aanpassingen in
 // kijker.js), zodat beide hetzelfde station laten zien.
-import { keer } from './wiskunde.js?v=my6aiggi';
+import { keer } from './wiskunde.js?v=my6bqlpv';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
@@ -736,8 +736,9 @@ ${KANT}@fragment fn glad(@builtin(position) p: vec4f) -> @location(0) vec4f {
 export const STAPEL = VLAK + /* wgsl */`
 struct Stapel { vorige: mat4x4f, maatIn: vec2f, maatUit: vec2f, schuif: vec2f, texIn: vec2f, hoogstens: f32, grens: f32, belicht: f32, leeg: f32,
   hoogte: vec4f, diep: vec4f,      // van een punt op het scherm naar zijn hoogte in de wereld en 1 / afstand: twee rijen van de omgekeerde matrix
-  kort: vec4f };                   // x: zoveel beelden telt de straat vlakbij hoogstens mee, want daar lopen kringen door de plassen (0: geen regen).
+  kort: vec4f,                     // x: zoveel beelden telt de straat vlakbij hoogstens mee, want daar lopen kringen door de plassen (0: geen regen).
                                    // y: hetzelfde voor de lucht, want de wolken drijven. z: voor al het andere, want daar trekt wolkenschaduw overheen (0: niets beweegt)
+  wind: vec4f };                   // zoveel schuift de lucht recht boven je sinds het vorige beeld, op het scherm van toen
 @group(0) @binding(0) var<uniform> t: Stapel;
 @group(0) @binding(1) var nu: texture_2d<f32>;
 @group(0) @binding(2) var diepte: texture_depth_2d;
@@ -787,7 +788,17 @@ fn oudBeeld(uv: vec2f) -> vec4f {
     let c = vec4f(pu.x * 2.0 - 1.0, 1.0 - pu.y * 2.0, dichtst, 1.0); let w = dot(t.diep, c); let ver = smoothstep(8.0, 14.0, 1.0 / max(w, 1e-6));
     if (dot(t.hoogte, c) < 0.3 * w && ver < 1.0) { hoogstens = min(hoogstens, mix(t.kort.x, 400.0, ver)); if (grens == 0.0) { grens = 1.15 + 8.0 * ver; } }
   }
-  let h = oudBeeld(was); var k = h.rgb; var tel = min(h.a, hoogstens);
+  var h = vec4f(0.0); var mee = false;
+  if (dichtst <= 0.0 && any(t.wind != vec4f(0.0))) {
+    // De wolken drijven: haal hun verleden waar ze toen hingen, anders vegen hun randen uit. Past dat niet bij wat hier nu te zien is, dan zit er iets voor
+    // dat stilstaat (een draad dunner dan een beeldpunt, de zonneschijf), en telt het verleden van deze plek zelf.
+    let c = vec4f(pu.x * 2.0 - 1.0, 1.0 - pu.y * 2.0, 0.0, 1.0); let l = v + t.wind * max(dot(t.hoogte, c), 0.0); let toen = uv + vec2f(l.x / l.w * 0.5 + 0.5, 0.5 - l.y / l.w * 0.5) - pu;
+    if (l.w > 0.0 && all(toen > vec2f(0.0)) && all(toen < vec2f(1.0))) {
+      h = oudBeeld(toen); let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * 1.5 + 0.004; mee = all(abs(h.rgb - gem) < spr);
+    }
+  }
+  if (!mee) { h = oudBeeld(was); }
+  var k = h.rgb; var tel = min(h.a, hoogstens);
   if (grens > 0.0) {
     let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * grens + 0.0015;
     let af = k - gem; let r = abs(af / spr); let verst = max(r.x, max(r.y, r.z));

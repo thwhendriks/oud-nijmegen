@@ -1,14 +1,14 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film, schrijf } from './film/speler.js?v=my6aiggi';
-import { Geluid } from './geluid.js?v=my6aiggi';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my6aiggi';
-import { geluidTijdens, Meting } from './meten.js?v=my6aiggi';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my6aiggi';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my6aiggi';
-import { Planten, leesPlanten } from './planten.js?v=my6aiggi';
-import { Texturen } from './texturen.js?v=my6aiggi';
-import { Vooruit } from './vooruit.js?v=my6aiggi';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my6aiggi';
+import { film, schrijf } from './film/speler.js?v=my6bqlpv';
+import { Geluid } from './geluid.js?v=my6bqlpv';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my6bqlpv';
+import { geluidTijdens, Meting } from './meten.js?v=my6bqlpv';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my6bqlpv';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my6bqlpv';
+import { Planten, leesPlanten } from './planten.js?v=my6bqlpv';
+import { Texturen } from './texturen.js?v=my6bqlpv';
+import { Vooruit } from './vooruit.js?v=my6bqlpv';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my6bqlpv';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
@@ -222,10 +222,12 @@ function zetWijzers(minuten) {
   });
 }
 function stapKlok(dt, nu) {
-  if (!klokSprong && nu - klokGekeken < 500) return false;
+  const gekozen = weer?.minuten;               // de tijd van het levende weer: de klok hoort bij het licht
+  if (!klokSprong && nu - klokGekeken < (gekozen === undefined ? 500 : 60)) return false;
   klokGekeken = nu;
-  const d = Object.fromEntries(klokTijd.formatToParts(new Date()).map((p) => [p.type, +p.value])), m = (d.hour % 12) * 60 + d.minute;
-  if (klokNu < 0) { klokNu = m; zetWijzers(m); return true; }
+  const d = Object.fromEntries(klokTijd.formatToParts(new Date()).map((p) => [p.type, +p.value])), m = (gekozen ?? d.hour * 60 + d.minute) % 720;
+  // schuift iemand door de dag, dan springt de klok mee: zonder tik en zonder slag
+  if (klokNu < 0 || (m !== klokNu && !klokSprong && (m - klokNu + 720) % 720 !== 1)) { klokNu = m; zetWijzers(m); for (const c of motor.kaskades) c.vers = c.maat > 60 && c.vers; return true; }
   if (m !== klokNu && !klokSprong) { klokSprong = { van: m < klokNu ? klokNu - 720 : klokNu, naar: m, t: 0 }; klokNu = m; geluid.minuut(m); }
   if (!klokSprong) return false;
   const t = (klokSprong.t = Math.min(1, klokSprong.t + dt / 0.35)), k = 1 - (1 - t) ** 3 + Math.sin(t * Math.PI) * 0.08 * (1 - t);
@@ -316,7 +318,13 @@ function regel(nu) {
 }
 
 // ---------------------------------------------------------------- het levende weer: zon, lucht en wolken van nu (weerlaag.js)
-let levendBezig = null;
+let levendBezig = null, weerpaneel = null;
+/** De knop Weer met zijn paneel (weerpaneel.js), in plaats van de schuif Bewolkt. */
+async function maakWeerpaneel() {
+  const { maakPaneel } = await import('./weerpaneel.js?v=my6bqlpv');
+  weerpaneel = maakPaneel({ knop: $('weerknop'), paneel: $('weerpaneel'), onder: document.querySelector('.onder'), weer: () => weer, zetAan: () => zetLevend(true) });
+  $('weer').closest('label').hidden = true; $('weerknop').hidden = $('weerpaneel').hidden = $('weerbron').hidden = false;
+}
 /** Het weer is nog een proef: alleen wie #levend in het adres heeft, ziet de schakelaar en meet het mee. */
 const weerProef = () => !!inhoud.weer && zoek.has('levend');
 /** Staat uit tot iemand het aanzet, en wordt dan pas opgehaald. In het adres: #levend&tijd=1937-06-21T19:15Z&soort=licht&tempo=60 (alle drie mogen weg). */
@@ -324,11 +332,11 @@ function zetLevend(aan) {
   return (levendBezig = (levendBezig || Promise.resolve()).then(async () => {
     $('levend').checked = aan;
     if (aan === !!weer) return;
-    if (!aan) { weer.weg(); weer = null; S.stil = 0; geluid.wind(3 + 3 * S.weer); geluid.regen(0, 0, 0); return; }
+    if (!aan) { weer.weg(); weer = null; S.stil = 0; geluid.wind(3 + 3 * S.weer); geluid.regen(0, 0, 0); weerpaneel?.lees(); return; }
     $('levend').disabled = true;
     let w = null;
     try {
-      const { Weerlaag } = await import('./weerlaag.js?v=my6aiggi');
+      const { Weerlaag } = await import('./weerlaag.js?v=my6bqlpv');
       w = await Weerlaag.maak({ motor, model, inhoud, telefoon, onrustig, minder, haal: async (n) => pakUit(await haal(`data/${n}`, n.startsWith('weer_') ? { merk: inhoud.weer.merk } : {})) });
       w.zet({ tijd: zoek.get('tijd') || undefined, soort: zoek.get('soort') || undefined, tempo: Number(zoek.get('tempo')) || 0 });
       if (!zoek.has('soort') && S.weer) w.zet({ dek: S.weer });
@@ -337,6 +345,7 @@ function zetLevend(aan) {
       w.begin(); weer = w; S.direct = 6; S.stil = 0;
     } catch (e) { console.error('weer:', e); $('levend').checked = false; }
     $('levend').disabled = false;
+    weerpaneel?.lees();
   }));
 }
 
@@ -416,7 +425,7 @@ function lus(nu) {
   const stil = S.stil > 2;
   if (!stil) regel(nu);
   const dtWeer = Math.min(0.25, (nu - weerNu) / 1000); weerNu = nu;
-  const zonlicht = weer ? weer.stap(dtWeer, vloer.isBinnen(loper.pos), loper.oog) : licht; if (weer?.meteen) S.direct = 6;        // na een sprong begint de belichting opnieuw, in plaats van te volgen
+  const zonlicht = weer ? weer.stap(dtWeer, vloer.isBinnen(loper.pos), loper.oog) : licht; if (weer?.meteen || weer?.vlug) S.direct = 6;        // na een sprong begint de belichting opnieuw, in plaats van te volgen
   // Het geluid krijgt de wind met de klok van de planten, zodat een boom ruist als hij buigt. Bij minder beweging staan de planten stil: dan geen klok mee,
   // en waait het geluid op zijn eigen klok. Elk beeld mag: het geluid laat zelf weg wat niet verandert.
   if (weer) { geluid.wind(weer.nu.wind, weer.leeft ? weer.tel : undefined); geluid.regen(weer.nu.regen, weer.nat.stenen, weer.nat.plassen); }
@@ -429,7 +438,7 @@ function lus(nu) {
   const aan = S.stapelen;
   motor.teken({
     oog: loper.oog, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.zicht, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
-    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, wolken: weer?.wolken, loopt: weer?.loopt, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
+    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, wolken: weer?.wolken, drift: weer?.lucht.drift, loopt: weer?.loopt, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
     hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: leeft && [weer.valt ? 9 : 0, 32, 60], scherpte: stil ? 0.25 : 0.45,
     sluiter: beweegt && !S.direct ? S.blur / 480 / Math.max(dt, 1 / 240) : 0,        // in beelden: zo waait het bij 30 beelden per seconde even ver uit als bij 120
   });
@@ -508,6 +517,7 @@ function bediening() {
   $('scherpte').addEventListener('change', (e) => { S.vast = +e.target.value; onrustig(10); S.stil = 0; });
   $('fijnheid').addEventListener('change', (e) => { S.drempel = +e.target.value || KEUZE.drempel; KEUZE.stilDrempel = +e.target.value ? S.drempel : telefoon ? 0.8 : 0.6; motor.lijstNieuw = true; onrustig(10); });
   $('levend').closest('label').hidden = !weerProef();
+  if (weerProef()) maakWeerpaneel().catch((e) => console.error('weerpaneel:', e));
   $('levend').addEventListener('change', (e) => zetLevend(e.target.checked));
   maakMeting();
   $('geheugen').value = ZUINIG ? 'zuinig' : 'ruim';

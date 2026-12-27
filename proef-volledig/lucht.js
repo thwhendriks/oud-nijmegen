@@ -4,9 +4,9 @@
 // wolken worden met stralen door een laag met echte dikte gerekend. Dat is te zwaar om elk beeld te doen, dus het gebeurt vooraf in een koepelbeeld,
 // een paar rijen per beeld. In de koepel staat geen kleur, maar hoeveel zon en hoeveel hemellicht elke plek vangt: zakt de zon, dan kleuren
 // de wolken meteen mee, ook als de koepel nog niet opnieuw is gerekend.
-import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my6aiggi';
-import { BEELD, KANT, KUBUS, RONDOM_UV, VERTE, VLAK } from './shaders.js?v=my6aiggi';
-import { WIND, dampkring, doorDampkring, schijf, stand, wind } from './weer.js?v=my6aiggi';
+import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my6bqlpv';
+import { BEELD, KANT, KUBUS, RONDOM_UV, VERTE, VLAK } from './shaders.js?v=my6bqlpv';
+import { WIND, dampkring, doorDampkring, schijf, stand, wind } from './weer.js?v=my6bqlpv';
 
 export const KOEPEL = { zon: 8, voet: 1.3, top: 2.6, midden: 1.9 };        // zon: hoogste waarde in de koepel; onder- en bovenkant van de wolken (km), en de hoogte waarop ze verschuiven
 const HOOG = 0.1, R0 = 6360, MATEN = 48;                      // de tabel geldt voor wie op HOOG km staat
@@ -168,10 +168,32 @@ fn alles(d: vec3f, oogHoog: f32, metZon: bool) -> vec3f {
   return mix(land, hemelKleur(vlak, metZon), smoothstep(-0.006, 0.012, d.y));
 }
 `;
-const SCHERM = BEELD + KLEUR + VLAK + /* wgsl */`
+// Een punt van de koepel is op een computerscherm vier beeldpunten breed. Dit rafelt de randen van de wolken per beeldpunt uit, met dezelfde ruis waar ze uit
+// gemaakt zijn. Die ruis hangt in de lucht die met de wind meeschuift, dus de rafels drijven mee. Waar een wolk dicht is of ontbreekt verandert niets: vorm,
+// kleur en licht blijven die van de koepel.
+const RAFEL = /* wgsl */`
+var<private> hoek: f32;              // hoeveel van de lucht er in een beeldpunt past (rad)
+fn rafel(d: vec3f, w: vec4f) -> vec4f {
+  let vol = 1.0 - w.b;
+  if (vol < 0.006 || d.y < 0.012) { return w; }
+  // Verder weg past er meer wolk in een beeldpunt. Wordt de ruis fijner dan dat, dan gaat hij korrelen, dus daarvoor dooft hij uit. Laag aan de hemel kijk je
+  // schuin langs de wolk. Dan wordt de ruis plat gedrukt tot liggende streepjes, dus daar blijft de koepel zoals hij is.
+  let ver = schil(d, ${KOEPEL.midden}); let punt = ver * hoek / d.y; let plat = smoothstep(0.3, 0.65, d.y);
+  if (punt > 0.035 || plat <= 0.0) { return w; }
+  let p = d * ver + vec3f(l.tijd.x, -l.vorm.x * 1.5, l.tijd.y);
+  var r = 0.62 * (textureSampleLevel(ruis, rond, p / 0.83 + 0.31, 0.0).g - 0.5) * (1.0 - smoothstep(0.012, 0.035, punt));
+  if (punt < 0.012) { r += 0.38 * (textureSampleLevel(ruis, rond, p / 0.27 + 0.67, 0.0).g - 0.5) * (1.0 - smoothstep(0.004, 0.012, punt)); }
+  r *= plat;
+  // een dichte wolk blijft dicht: de zon is zo fel dat je haar anders door de kleinste kier ziet
+  let nu = clamp(vol - r * (1.0 - smoothstep(0.9, 0.99, vol)) * 8.0 * vol * (1.0 - vol), 0.0, 1.0); let deel = nu / vol;
+  return vec4f(w.r * sqrt(deel) * (1.0 - r * 0.3 * vol), w.g * deel * (1.0 - r * 0.2 * vol), 1.0 - nu, w.a);
+}
+`;
+const SCHERM = BEELD + KLEUR.replace('let w = wolk(d);', 'let w = rafel(d, wolk(d));') + RAFEL + VLAK + /* wgsl */`
 @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = b.richting * vec4f(p.x / b.scherm.x * 2.0 - 1.0, 1.0 - p.y / b.scherm.y * 2.0, 0.0, 1.0);
-  return vec4f(min(alles(normalize(q.xyz), b.oog.y, true) * b.oog.w, vec3f(6e4)), 1.0);
+  let d = normalize(q.xyz); hoek = length(dpdy(d));
+  return vec4f(min(alles(d, b.oog.y, true) * b.oog.w, vec3f(6e4)), 1.0);
 }
 `;
 // De lucht rondom als klein beeld, om er het hemellicht uit op te tellen en de spiegelbeelden mee bij te werken.
@@ -261,6 +283,8 @@ export class Lucht {
   get rustig() { return !this.haast; }
   /** Voor de wolkenschaduw (wolkZon in shaders.js): de verschuiving van de twee koepels in beeld, hoever de ene in de andere overgaat, en de hoogte. */
   get schaduw() { return [...this.gegevens.subarray(28, 32), this.gegevens[11], KOEPEL.midden, 1, 0]; }
+  /** Zover zijn de wolken gedreven, in delen van hun hoogte: zo schuift bij het stapelen hun verleden mee (STAPEL in shaders.js). */
+  get drift() { return this.wind.map((x) => x / KOEPEL.midden); }
   get tweeKoepels() { return [1, 2].map((k) => this.koepels[(this.welk + k) % 3]); }
   get schermGroep() { return this.schermG[this.welk]; }
 
