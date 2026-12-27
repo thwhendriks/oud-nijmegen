@@ -78,6 +78,9 @@ export class Weerlaag {
     // gebouwen in een spiegelbeeld: hoeveel licht er nu op een liggend vlak valt, tegen toen
     const vlak = deel.map((_, k) => (this.hemel[k] + zonKleur[k] * sin) / (h[k] + this.straal[k] * this.zon0[1]));
     const nieuw = [...deel, ...vlak], oud = this.spiegel;
+    // Na een sprong in tijd of weer moet het nieuwe spiegelbeeld er vlot zijn: anders staat er in een donkere hal nog daglicht in de ruiten
+    const ver = !!oud && (inp(oud.zon, zon) < graden(3) || nieuw.some((v, k) => Math.abs(Math.log2((v + 1e-4) / (oud.licht[k] + 1e-4))) > 0.4) || Math.abs(oud.dek - weer.dek) > 0.2);
+    if (vlug || anders || ver) this.spiegelHaast = true; else if (spiegels.klaar) this.spiegelHaast = false;
     // opnieuw als er iets verandert, en om de drie tellen, want de wolken drijven ook in een plas
     if (spiegels.klaar && !this.meteen && (!oud || this.spiegelNu || oud.raster !== weerlicht.laatst || inp(oud.zon, zon) < graden(0.4) || nieuw.some((v, k) => Math.abs(Math.log2((v + 1e-4) / (oud.licht[k] + 1e-4))) > 0.08) || Math.abs(oud.dek - weer.dek) > 0.05 || (this.leeft && weer.dek > 0.02 && c0 - oud.op > 3000))) { this.spiegel = { raster: weerlicht.laatst, zon, licht: nieuw, dek: weer.dek, op: c0 }; spiegels.begin(vlak, { hemel: this.hemel, straal: zonKleur, zon, hemel0: h, straal0: this.straal, zon0: this.zon0 }); }
     weerlicht.reken(zon, this.meteen ? Infinity : 3);
@@ -86,7 +89,9 @@ export class Weerlaag {
     // Een nieuwe koepel als de wolken 100 m verder zijn: bij gewone wind om de 6 tot 8 s. Verandert het weer, of gaat de tijd snel, dan om de 1,5 s
     const snel = Math.hypot(...waait.hoog) * haast;
     lucht.reken(enc, { deel: dtLucht || anders || vlug ? dt / (vlug ? 0.4 : anders ? 1.5 : klem(100 / Math.max(snel, 0.1), 1.5, 8)) : 0 });
-    spiegels.reken(enc, this.spiegelNu && !this.meteen ? Infinity : 1);
+    // Het tempo hangt aan de klok en niet aan het aantal beelden: wie stilstaat krijgt er maar tien per seconde. Rustig 60 stukken per seconde, na een sprong 300
+    spiegels.reken(enc, this.spiegelNu && !this.meteen ? Infinity : klem(Math.round(dt * (this.spiegelHaast ? 300 : 60)), 1, 24));
+    if (this.spiegelHaast && !spiegels.klaar) this.onrustig(3);
     if (!this.meteen) this.spiegelNu = false;
     device.queue.submit([enc.finish()]);
     if (c0 - this.gemeten > (vlug ? 80 : this.tempo || anders ? 250 : 1000) || this.meteen) {
