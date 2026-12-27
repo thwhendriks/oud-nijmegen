@@ -3001,3 +3001,37 @@ Sinds 20.23 uur staat de kijker zonder wind en ruisende bomen online, als `51b9b
 - De geluidsknop zet het geluid uit en weer aan. Met de schuif helemaal op bewolkt klinkt het door.
 
 **Niet nagekeken:** op een telefoon, en lopen met stappen in de browser. De beeldsnelheid is hier niet te beoordelen: de app remt dit venster af tot ongeveer een beeld per seconde, met en zonder geluid.
+
+## 27 december 2026: levend weer, wolken en wind (#264, Claude Opus 5.6)
+
+Eén wind (`wind` in `weer.js`) stuurt de wolken, hun schaduw, de regen, de bomen en het gras. De wolken drijven op ware snelheid, ook als de tijd stilstaat, en
+veranderen langzaam van vorm. Vraagt iemand op zijn toestel om minder beweging, dan staat alles stil.
+
+| Getal | Waarde | Herkomst |
+|---|---|---|
+| Windrichting | uit 225 graden | zuidwest, de meest voorkomende wind in Nederland; vuistregel (C) |
+| Wind op wolkenhoogte | 2,2 keer zo hard, 25 graden met de klok mee | vuistregel (C) |
+| Vormverandering van een wolk | 1 m/s stijgende lucht | aanname (C) |
+| Weerkaatsing van een gevel in het spiegelbeeld | 0,3 | aanname (C) |
+
+**Gevonden bij het bekijken, en hersteld:**
+
+| Wat er te zien was | Oorzaak | Nu |
+|---|---|---|
+| Bovenleiding en windwijzer vielen in stukjes uiteen | een nieuwe wolkenkoepel, het drogen van de straat, de belichting en de schaduwkaart lieten het stapelen steeds opnieuw beginnen; en de lucht werd elk beeld bijgeknipt | leeft de lucht en sta je stil, dan loopt het stapelen door: de lucht telt 32 beelden mee, de rest 60 |
+| Boomtoppen smeerden uit in een vlaag | bladeren telden even lang mee als muren | groen telt 12 beelden mee. Dat gaat op kleur, dus groen houtwerk ook |
+| Een oranje vlek op de natte straat bij regen (zat ook al in ronde 3) | het spiegelbeeld bevat een zijgevel in de avondzon van de bak, en de kijker dacht dat die toen in de schaduw stond | hoe licht het punt toen was, zegt nu hoeveel zon erop viel (`LEVEND` in `lucht.js`) |
+
+**Gemeten** op een Mac mini M1 in Chromium zonder scherm, vier rondes om en om, mediaan. Telefoonformaat is de telefooninstelling van de kijker op 402 x 874
+(getekend op 788 x 1714), niet een echte telefoon.
+
+| ms per beeld | zonder weer | licht bewolkt | zwaar bewolkt | regen |
+|---|---|---|---|---|
+| Telefoonformaat, in beweging | 7,4 | 7,4 | 7,5 | 7,6 |
+| Telefoonformaat, stilstaand | tekent niet | 8,7, 30 keer per seconde | 8,6, 30 keer per seconde | 9,0, 30 keer per seconde |
+| 1280 x 720, in beweging | 7,7 | 7,6 | 7,3 | 7,4 |
+
+Stilstaand telt de meting hoger uit, vermoedelijk doordat de videokaart dan langzamer loopt. Het weer kost 16,6 MB op telefoonformaat en 24,3 MB op een computer.
+Zonder weer stopt de kijker met tekenen als je stilstaat; met drijvende wolken niet. Dat kost op een telefoon batterij, en is nog niet op een echte telefoon gemeten.
+
+De bomen ruisen niet mee: de wind is uit het geluid (#266).

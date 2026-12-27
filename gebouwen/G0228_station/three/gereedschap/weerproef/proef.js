@@ -102,7 +102,7 @@ function teken(z) {
   if (!weer.aan) return oud.teken({ ...z, licht: { ...z.licht, zonVlak: z.licht.zonVlak } });
   const c0 = performance.now(); stap();
   const enc = device.createCommandEncoder(), T = klok && klok.lees.find((x) => x.vrij);
-  lucht.reken(enc, { beelden: weer.beelden, tijd: T ? { timestampWrites: { querySet: klok.q, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : {} });
+  lucht.reken(enc, { deel: 1 / weer.beelden, tijd: T ? { timestampWrites: { querySet: klok.q, beginningOfPassWriteIndex: 0, endOfPassWriteIndex: 1 } } : {} });
   if (T) { enc.resolveQuerySet(klok.q, 0, 2, klok.b, 0); enc.copyBufferToBuffer(klok.b, 0, T.b, 0, 16); T.vrij = false; }
   device.queue.submit([enc.finish()]);
   if (T) T.b.mapAsync(GPUMapMode.READ).then(() => { const t = new BigUint64Array(T.b.getMappedRange()); meting.reken.push(Number(t[1] - t[0]) / 1e6); T.b.unmap(); T.vrij = true; });

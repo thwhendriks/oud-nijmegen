@@ -55,14 +55,15 @@ export class Regen {
   }
   /** Ligt er een dak boven deze plek? */
   onderDak([x, y, z]) { const { hoek, cel, stap, maat } = this.info, i = Math.floor((x - hoek[0]) / cel), j = Math.floor((z - hoek[2]) / cel); return i >= 0 && j >= 0 && i < maat[0] && j < maat[1] && hoek[1] + this.hoogte[j * maat[0] + i] * stap > y + 0.5; }
-  zet(dt, weer) { this.weer = weer; this.t = (this.t + dt) % 600; }
+  zet(dt, weer, waait) { this.weer = weer; this.waait = waait; this.t = (this.t + dt) % 600; }
   /** In de laatste stap van het beeld, over alles heen. helder: hoe licht een druppel op het scherm is (0..1). */
   teken(pas, { diepte, breed, hoog, helder }) {
     const { weer, info, device } = this;
     if (!(weer?.regen > 0.05)) return;
     if (this.van !== diepte) { this.van = diepte; this.g1 = device.createBindGroup({ layout: this.p.getBindGroupLayout(1), entries: [{ binding: 0, resource: { buffer: this.buf } }, { binding: 1, resource: diepte.createView() }, { binding: 2, resource: this.dak.createView() }] }); }
-    const scheef = weer.wind * 0.035, snel = 7.5;
-    device.queue.writeBuffer(this.buf, 0, Float32Array.of(...helder, Math.min(0.9, 0.12 + 0.11 * weer.regen), this.t * snel, scheef, scheef * 0.4, 0.28, ...info.hoek, info.cel, info.stap, breed, hoog, 0));
+    // Een druppel van anderhalve millimeter valt met zo'n 5,5 m/s. Op straat waait het minder dan op 10 m: ongeveer 0,6 daarvan (vuistregels, C)
+    const snel = 5.5, scheef = this.waait.map((v) => (v * 0.6) / snel);
+    device.queue.writeBuffer(this.buf, 0, Float32Array.of(...helder, Math.min(0.9, 0.12 + 0.11 * weer.regen), this.t * snel, ...scheef, 0.24, ...info.hoek, info.cel, info.stap, breed, hoog, 0));
     pas.setPipeline(this.p); pas.setBindGroup(0, this.g0); pas.setBindGroup(1, this.g1); pas.draw(3);
   }
   weg() { this.dak.destroy(); this.buf.destroy(); }

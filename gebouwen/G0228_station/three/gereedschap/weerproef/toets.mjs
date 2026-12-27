@@ -59,6 +59,12 @@ goed('trage beelden geven hetzelfde water', Math.abs(tot(grof) - tot(nat)) < 0.0
 let sprong = 0, vorig = null, ok = true, weer = { ...S.helder }, w = { laag: 0, plas: 0 };
 for (const n of ['regen', 'opklaring', 'mist', 'regen', 'helder']) for (let i = 0; i < 3600; i++) { weer = W.stap(weer, S[n], 1 / 60); w = W.water(w, weer, 0.4, 1 / 60); const x = W.natheid(w, weer); ok &&= Object.values(x).every((v) => v >= 0 && v <= 1); if (vorig) sprong = Math.max(sprong, Math.abs(x.stenen - vorig.stenen), Math.abs(x.plassen - vorig.plassen)); vorig = x; }
 goed('natheid tussen 0 en 1, zonder sprong', ok && sprong < 0.01, `grootste stap ${(sprong * 100).toFixed(2)}% per beeld`);
+// één wind: op straat overal uit dezelfde hoek, en op wolkenhoogte harder en met de klok mee gedraaid
+const eerste = W.wind(S.licht).grond, hoek = eerste.map((v) => v / Math.hypot(...eerste));
+for (const n of namen) {
+  const { grond: g, hoog: h } = W.wind(S[n]), vg = Math.hypot(...g), vh = Math.hypot(...h), kruis = (g[0] * h[1] - g[1] * h[0]) / (vg * vh);
+  goed(`wind bij ${n}`, Math.abs(vg - S[n].wind) < 1e-9 && Math.hypot(g[0] / vg - hoek[0], g[1] / vg - hoek[1]) < 1e-6 && vh > vg && kruis > 0, `straat ${vg.toFixed(1)} m/s, wolken ${vh.toFixed(1)} m/s, ${(Math.asin(kruis) / RAD).toFixed(0)} graden verder`);
+}
 if (process.argv[3]) {
   // de dakkaart: waar valt regen?
   const { dak, lampen } = JSON.parse(readFileSync(join(process.argv[3], 'weer.json'))), kaart = inflateRawSync(readFileSync(join(process.argv[3], 'weer_dak.bin')));

@@ -319,6 +319,7 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 - Het weer is bedacht, niet het echte weer van een dag in 1937. Alleen de stand van de zon en de maan volgt uit datum en plaats.
 - In de hal klopt het weerkaatste licht bij een lage zon maar ongeveer: vlekken zonlicht verschuiven er niet precies mee. Buiten klopt het beter.
 - Regen: hoe snel de straat nat wordt en droogt is een keuze op het oog. Plassen liggen op vaste plekken en spiegelen alleen de lucht en de gebouwen in grote lijnen. De lantaarns spiegelen ook door een gebouw heen dat ertussen staat. Vensters en klokken spiegelen niet in de straat. Er is geen sneeuw of onweer.
+- Wolken en wind: de wind komt altijd uit het zuidwesten, en hoe hard hij op wolkenhoogte waait is een vuistregel. Vlaggen, draden en hangende lampen bewegen niet mee, en de bomen hoor je niet. Met drijvende wolken blijft de kijker ook tekenen als je stilstaat, 30 keer per seconde. Dat kost op een telefoon batterij.
 - Voorbij de rand van het model ligt een kale vlakte.
 - Hoe sterk de lantaarns op het Stationsplein waren is een aanname, naar een krantenbericht uit 1932 over de hele stad. Ze branden de hele nacht, en elke nacht is even licht: er is geen maan die schijnt.
 - De snelheid is alleen op een Mac gemeten, niet op een telefoon.
