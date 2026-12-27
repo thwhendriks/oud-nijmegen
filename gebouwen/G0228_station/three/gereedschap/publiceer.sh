@@ -18,6 +18,7 @@
 # De andere helft blijft precies zoals hij op dat moment online staat, ook als iemand anders hem net ververst heeft:
 #           THREE_BRON=<map>/volledig publiceer.sh "<bericht>" proef-volledig alleen-code
 #           THREE_BRON=<map>/volledig publiceer.sh "<bericht>" proef-volledig alleen-model
+# Het geluid hoort bij het model en staat ook in data/. Klinkt de site nu, dan gaat er geen model zonder geluid overheen.
 # THREE_MEDE="<modelnaam>" zet jouw naam onder de commit.
 set -e
 HIER="$(cd "$(dirname "$0")/.." && pwd)"
@@ -54,6 +55,7 @@ doorsturen() {
   mv "$1.nieuw" "$1"
   [ "$(grep -c 'doorsturen: begin' "$1")" = 1 ] || { echo "Het stukje dat doorstuurt kon niet in $1"; exit 1; }
 }
+klinkt() { grep -q '"geluid":"' "$1/data/inhoud.json" 2>/dev/null; }          # zit er geluid bij dit model? Zie geluidBij in delen_site.mjs
 REPO="$(git -C "$HIER" rev-parse --show-toplevel)"
 WERK="$(mktemp -d)/gh-pages"
 BRON="$(git -C "$REPO" rev-parse --short HEAD)"
@@ -66,6 +68,11 @@ for poging in 1 2 3; do
   git -C "$REPO" fetch -q origin gh-pages
   rm -rf "$WERK"
   git -C "$REPO" worktree add -q --detach "$WERK" origin/gh-pages
+  if [ "$WAT" != alleen-code ] && [ "$WAT" != alleen-doorsturen ] && klinkt "$WERK/$MAP" && ! klinkt "$SITE"; then
+    echo "Online klinkt het station, maar bij het model in $SITE zit geen geluid. Draai eerst geluid/galm.mjs, en dan opnieuw delen.mjs site."
+    git -C "$REPO" worktree remove --force "$WERK"
+    exit 1
+  fi
   case "$WAT" in
     alles) rm -rf "$WERK/$MAP"; mkdir -p "$WERK/$MAP"; cp -R "$SITE/." "$WERK/$MAP/" ;;
     alleen-code|alleen-model)
