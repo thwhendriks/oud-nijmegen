@@ -10,7 +10,7 @@
 // Met THREE_FILM=1 komt de film ervoor, uit three/uit/film of THREE_FILM_UIT (van film/maak.sh). Er zitten archieffoto's in: of die openbaar
 // online gaan beslist de gebruiker.
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 
@@ -72,12 +72,12 @@ function knip(DELEN, data) {
     const d = Buffer.concat(delen.map(([f]) => readFileSync(join(DELEN, f)))), n = Math.ceil(d.length / PLANTEN);
     inhoud.planten[soort] = Array.from({ length: n }, (_, i) => { const s = d.subarray(i * PLANTEN, (i + 1) * PLANTEN), f = `planten_${soort}_${i}.bin`; schrijf(f, s); return [f, s.length]; });
   }
-  for (const f of readdirSync(DELEN)) if (/^(blokjes|botsen|gras|lucht|klank|galm|spiegel_\w+)\.bin$/.test(f)) cpSync(join(DELEN, f), join(data, f));
-  // het geluid (geluid/galm.mjs) is er los bij te maken: het merk zorgt dat de versie hieronder dan ook verandert
-  inhoud.geluid = geluidBij(DELEN, inhoud);
-  if (!inhoud.geluid) console.log('LET OP: er is geen geluid bij dit model (geluid/galm.mjs)');
+  for (const f of readdirSync(DELEN)) if (/^(blokjes|botsen|gras|lucht|klank|galm|spiegel_\w+)\.bin$/.test(f)) copyFileSync(join(DELEN, f), join(data, f));       // altijd het bestand zelf: een snelkoppeling werkt online niet
   // de kijker zet de versie achter elke naam, en de browser haalt een naam die hij al heeft nooit opnieuw op
   inhoud.versie = createHash('sha1').update(JSON.stringify(inhoud)).digest('hex').slice(0, 10);
+  // het geluid (geluid/galm.mjs) is er los bij te maken en heeft zijn eigen versie: wie het model al heeft, haalt dan alleen het geluid op
+  inhoud.geluid = geluidBij(DELEN, inhoud);
+  if (!inhoud.geluid) console.log('LET OP: er is geen geluid bij dit model (geluid/galm.mjs)');
   schrijf('inhoud.json', JSON.stringify(inhoud));
 }
 
