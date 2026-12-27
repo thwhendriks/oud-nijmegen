@@ -27,6 +27,9 @@ in the browser. Documentation is in Dutch.*
     stil staan ([issue 266](https://github.com/thwhendriks/oud-nijmegen/issues/266)).
   - Onder "Meer" kies je hoeveel motion blur je ziet als je beweegt, van 0 (uit) tot 10
     ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)). Hij begint op 3.
+  - Benieuwd hoe goed het op jouw telefoon of computer draait? [Toestel meten](https://thwhendriks.github.io/oud-nijmegen/proef/#meten)
+    zoekt het uit, ook te vinden onder "Meer". Het duurt ongeveer dertien minuten en na drie minuten is er al een eerste uitslag. Er wordt niets
+    verstuurd: je kopieert de uitslag zelf ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)).
   - Vraagt je toestel om minder beweging, dan begint de motion blur op 0 en springt de camera naar een plek in plaats van te vliegen.
   - Er is een recente browser voor nodig: Safari vanaf iOS 26 of macOS 26, of een nieuwe Chrome of Edge. Een andere browser krijgt
     vanzelf [de gewone kijker](https://thwhendriks.github.io/oud-nijmegen/proef/?gewoon), met een lichtere uitvoering van het model.
@@ -78,7 +81,8 @@ bouwen kost anderhalf tot enkele uren.
 - **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
 - **Onder de perronkap en in de tunnel is het te donker** in de gewone kijker. In het volledige model is dat opgelost.
 - **De kijkers zijn niet op een echte telefoon gemeten.** De snelheid en het geheugen zijn alleen op telefoonformaat gemeten, in
-  browsers op de computer. Met "Toestel meten" in het volledige model kan dat straks met één knop. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en daarna met de gewone kijker.
+  browsers op de computer. Met "Toestel meten" kan dat nu met één knop, maar er is nog geen uitslag van een telefoon. Loopt een
+  telefoon vast, dan begint de pagina de volgende keer zuiniger, en daarna met de gewone kijker.
 
 **Hoe het gemaakt wordt**
 
