@@ -25,6 +25,7 @@ grond_stof = "straat"
 # Per stof: neemt_op = welk deel van het geluid bij elke kaats verdwijnt; houdt_tegen_db = hoeveel zachter het erdoorheen komt (niet
 # ingevuld: het komt er niet doorheen); strooit = welk deel alle kanten op gaat in plaats van te spiegelen. Dat gaat alleen over het
 # oppervlak: lijsten, ribben en stoepen zitten als vorm in het model.
+# strooit is overal geschat (C): de tabellen geven alleen hoeveel een stof opneemt.
 # materialen: de namen uit het model. Een * aan het eind staat voor de rest van de naam.
 
 [stof.baksteen]

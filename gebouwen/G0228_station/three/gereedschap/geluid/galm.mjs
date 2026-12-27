@@ -6,7 +6,7 @@
 // planten_l_0.bin (de bomen). Daar komen bij:
 //   klank.bin   een grof rooster van het station (klankmodel.mjs), waarmee de kijker live uitzoekt hoe een geluid bij je aankomt
 //   galm.bin    hoe het klinkt op ruim duizend plekken, vooraf uitgerekend met het volledige model op de videokaart (klank.metal)
-// De werkmap krijgt tussenresultaten, zo'n 300 MB, en mag daarna weg. Blijft hij staan, dan rekent een volgende keer alleen uit wat veranderd is.
+// De werkmap krijgt tussenresultaten, zo'n 450 MB, en mag daarna weg. Blijft hij staan, dan rekent een volgende keer alleen uit wat veranderd is.
 //
 // Per plek: hoe lang en hoe sterk het nagalmt, uit welke richting, wat er van heel ver komt per windrichting, en hoe luid elk ander deel van het station
 // er klinkt. Plekken liggen dicht bij elkaar waar het klein is (2 m in een gang) en ver uiteen waar het open is (10 m op het plein).
