@@ -49,8 +49,8 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Gestreept zuiltje | baksteen en natuursteen om en om: vier hele banden natuursteen aan de zijbeuk, zes aan de middenbeuk | F65729, F65731 | B |
 | Sluitsteen van de middenboog | 7,17-7,85 m; halfronde dekplaat met straal 0,30 m; kader 0,60 m breed, met de oren 0,67 m; hangt voorover van 0,02 m (onder) tot 0,35 m (boven) voor de muur | F65731 en F65733 (gesneden), F65729 | B |
 | Vulling van de sluitstenen | noordelijke rij: aan beide kanten bladwerk; zuidelijke rij: brullende leeuw aan de zijbeuk, kop met krulhaar aan de middenbeuk | F65731, F65733, F65729; HUA 152534 en 152535 | B; de kop met krulhaar C |
-| Kapiteeltje op het zuiltje | zijbeuk 7,33-7,90 m, middenbeuk 8,20-8,77 m, met de hals; dekplaat 0,72 m breed, in het midden 0,16 m verder naar voren; ring 0,385 m onder de bovenkant | F65731, F65733, F65729, F65730; HUA 152535 | B |
-| Vorm van het kapiteeltje | masker: voorhoofd als een schild met V-vormige rand, open muil, tong tot over de ring; aan elke kant een kraagsteen met een krul en blad; op de hals een uitgehakt hart met een bloem | HUA 152535, F65731, F65733 | B; ogen, manen en het fijne blad C |
+| Kapiteeltje op het zuiltje | zijbeuk 7,30-7,90 m, middenbeuk 8,17-8,77 m, met de hals; dekplaat 0,72 m breed, in het midden 0,16 m verder naar voren; ring 0,385 m onder de bovenkant | F65731, F65733, F65729, F65730; HUA 152535 | B |
+| Vorm van het kapiteeltje | masker: voorhoofd als een schild met V-vormige rand, open muil, tong tot over de ring; aan elke kant een kraagsteen met een krul en blad; op de hals een waaier van blad onder de tong, daaronder een uitgehakt hart met een bloem (0,09 m), en opzij een dicht blad in twee lobben | HUA 152535, F65731, F65733 | B; ogen, manen en het fijne blad C |
 | Kapiteeltje boven de sluitsteen | 8,345-8,755 m, met drie lagen baksteen op een hogere voet; hetzelfde masker, zonder hals | F65729 | B |
 | Bundel op het kapiteeltje | drie pijlers strak tegen elkaar, samen 0,69 m; de middelste 0,275 m breed met twee schuine kanten, de zijpijlers 0,205 m en 0,14 m terug. Steenlaag op 8,75-8,95 m (zijbeuk) en 9,585-9,78 m (middenbeuk), bij alle drie gelijk | 959-3211 (gewelfplan); F65729, F65730, F65731, F65733 | A (plaats), B (lagen) |
 | Steen | Morley-steen | kranten 1894 | A |
@@ -71,7 +71,7 @@ eerder de onderkant.
 - Halsring, dekplaat, bogen en lijsten vallen op F65731, F65730 en F65729 binnen 0,03 m. Eerst was dat 0,11 m: de camera van
   F65731 stond te hoog, en de maten boven de zuilen waren een gemiddelde. De drie camera's zijn samen opnieuw gepast.
 - Het beeldhouwwerk staat er als instantie: 8 kapitelen (8.784 driehoeken), 18 kapiteeltjes in twee lengten (22.000;
-  in de lichte kijker en het webmodel 1.340 en 1.040) en 4 sluitstenen in drie vormen (36.300; in de lichte kijker 5.140 en in het webmodel 1.700).
+  in de lichte kijker en het webmodel 1.340 en 1.040) en 4 sluitstenen in drie vormen (50.300; in de lichte kijker 5.130 en in het webmodel 1.700).
 
 ## Interpretatie
 
@@ -81,8 +81,8 @@ eerder de onderkant.
   de hoeken 15 px (ca. 7 cm). Op F65730 en F65729 staan de dieren ook in profiel naast de console.
 - **Trekken van het dier op het kapiteel:** de foto's tonen de hoofdvorm: brede nek met geschulpte rand, overhangende kop,
   open bek, oorring en krulhaar (B). De voorkant van de kop staat op geen foto (C).
-- **Koppen op de zuidelijke sluitstenen.** De leeuw staat op twee foto's; de indeling is daarvan afgelezen (B). De fijne vorm van zijn
-  gezicht komt van de leeuwen aan het perron, die van dichtbij te fotograferen zijn (C). De kop aan de middenbeuk is op F65731 maar 90
+- **Koppen op de zuidelijke sluitstenen.** De leeuw staat op twee foto's; de plaats van ogen, neus, bek, kaak en boorgaten is daarvan
+  afgelezen (B). Hoe de kop en de lokken zijn opgebouwd, komt van een leeuwconsole aan het perron (HUA 156043, C). De kop aan de middenbeuk is op F65731 maar 90
   beeldpunten hoog: een ronde open mond, een lichte band op het voorhoofd en krulhaar (C).
 - **Geen zuiltje aan de zijbeukkant van de muurzuilen:** op F65731 komen daar de bogen van de wanden samen.
 - **Blinde boog op de zijmuur van het risaliet:** staat op F65729, met een pijler onder het andere eind. 959-3210 tekent

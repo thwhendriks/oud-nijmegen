@@ -50,7 +50,7 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 | Muraalbogen | geboorte 10,64 m, kruin 11,70 en 11,90 m; het bredere vak bij de ingang 10,45 en 12,00 m | F65733, F65729, F65730 | A; B |
 | Aan de pleinwand, zijbeuken | 0,45 m lager dan in het midden | F65733 | B |
 | Aan de perronwand | middenbeuk 0,43 m lager dan in het midden; zijbeuken gelijk gehouden aan de pleinkant | F65731 | B; C |
-| Bundels op de kopwanden | bovenkant kapiteel 7,885 m, daaronder baksteen vanaf 7,31 m; daarboven dezelfde lagen als bij de zuilen. Het kapiteeltje is dat van [B1.5](../B1.5_zuilen/README.md) | F65729, F65730 | A |
+| Bundels op de kopwanden | bovenkant kapiteel 7,885 m, daaronder baksteen vanaf 7,285 m; daarboven dezelfde lagen als bij de zuilen. Het kapiteeltje is dat van [B1.5](../B1.5_zuilen/README.md) | F65729, F65730 | A |
 | Bundel bij de ingang | console 8,35-8,86 m tegen de zijmuur van het risaliet, middelste pijler tot op de gaanderij, zijpijler 0,24 m breed | F65729 | B |
 
 De kranten van 1894 noemen een hal van 30 bij 15 bij 15 m. Een kruin op 15,0 m boven de vloer past niet: het dak

@@ -4461,3 +4461,35 @@ De review-agent: de vormen zijn rond en week, de oren lang en smal, de wangen lo
 - **Toets:** was, nu en foto in pull request 262, met de camera van F65733 op beide kapitelen. Volledig model 49.560 driehoeken per kapiteel (was 29.032), 32 keer dezelfde vorm; kneden duurt 20 s en
   komt daarna uit de cache. Lichte kijker 2.300 per kapiteel. De hele zaal zonder wanden en wachtkamer is 606.184 driehoeken, tegen 606.259 op `main`, met een lichtere voet onder de zuiltjes.
   Webmodel 289.578 tegen 307.375.
+
+### Na de review: bladwerk en leeuw van de sluitstenen opnieuw gehakt (#253, Claude Opus 5.6, 27-12-2026)
+
+De review-agent: de kaders zijn goed, de vullingen nog niet. Het blad was te mager, met dunne ranken op een kale bodem, en de bek van de leeuw lag als een ring op het gezicht.
+
+- **Eerst uitrollen, dan hakken.** Elke foto is uitgerold op het gebogen voorvlak van de steen, links en rechts apart: F65731, F65733 en F65729 voor het blad, ZN36252 en HUA 152535 voor de
+  leeuw. Zo zijn de plaatsen in meters af te lezen, van alle zichten naast elkaar.
+- **Eén dicht blok.** Nieuw gereedschap `beelden/blok.py`: een plaat met een getekende omtrek, daarin vouwen en boorgaten, daaroverheen banden en knoppen. Donker is het alleen waar geboord is.
+  Blad en leeuw zijn er allebei mee gemaakt en delen het onderste blad: op HUA 152535 ligt de onderrand daarvan op dezelfde hoogte als bij de bladstenen.
+- **De knop in het midden van het bladwerk is een klokje.** F65731 en F65729 tonen een vorm van 0,10 m breed met een geschulpte bovenrand, en onderin een donkere ellips met een lichte rand
+  eronder: de opening, van onderen gezien. Het model had daar een geribde bal in een gat.
+- **De leeuw.** Op beide foto's loopt de kaak smal toe, met tanden als een licht blok in een donkere bek en een brede schaduw onder de kin. De manen lopen door tot een donkere geul langs het
+  kader. Lange hoektanden zijn er niet te zien; die zijn weg. Hoe voorhoofd, snuit en lokken zijn gesneden, komt van de leeuwconsole aan het perron (HUA 156043, 1983, CC0): C.
+- **De krul van het kader is groter.** Op vijf zichten rolt de band bijna twee slagen op, tot 0,19 m onder de bovenkant; het model hield op 0,165 m op. Dit geldt voor alle vier de stenen.
+- **De lichte uitvoering is apart gemaakt.** Uit het volle model teruggerekend werden de kleine gaten boze ogen. Nu heeft elke vulling een eigen versie met alleen de grote vormen.
+- **De kop met krulhaar is niet veranderd.** Die blijft een aanname (C).
+- **Toets:** was, nu en foto in pull request 262. Volledig model 50.300 driehoeken per steen (was 36.300); met 100.000 was geen verschil te zien. Lichte kijker 5.130 en webmodel 1.700, niet zwaarder dan
+  het was. De hele zaal zonder wanden en wachtkamer: lichte kijker 606.106 driehoeken tegen 606.259 op `main`, webmodel 289.540 tegen 307.375.
+
+### Na de review: de hals van het kapiteeltje onder de ribben (#254, Claude Opus 5.6, 27-12-2026)
+
+De review-agent: goed, op één punt na. De lusjes naast de hals hangen los, met licht erachter. Op de foto is dat donker, gesloten blad tegen de steen.
+
+- **De hals uitgerold op vier zichten** (HUA 152535, twee keer F65731, F65733). Opzij zit een blad in twee lobben, dicht tegen het zuiltje aan. Donker is alleen de holte tussen de rand en het
+  zuiltje. Zo is het nu gemaakt, uit één massa en zonder licht erachter.
+- **Het hart zat 3 cm te hoog.** Het had in het model ook een opstaande rand, die er op de foto niet is. Het is nu in de gladde hals geboord: 0,09 m breed, van 0,505 tot 0,592 m onder de bovenkant.
+- **De tong loopt uit in een waaier van blad** van 0,12 m breed, met vier boorgaten (F65731, HUA 152535). Het model had daar twee losse blaadjes.
+- **De hals loopt door tot de baksteen.** Hij is 0,60 m lang; eerst was het 0,57 m met een glad stukje steen eronder. Aan de kopwanden begon de baksteen 2,5 cm hoger dan bij de zuilen. Op F65729 en
+  F65730 ligt hij daar 0,20 tot 0,22 m onder de ring, en bij de zuilen 0,22 m. Dat is nu gelijk.
+- **Elk kapiteeltje had een eigen hals.** Het hart staat op HUA 152535. Op F65731 is de hals bij y 4,99 glad onder de waaier, en zit er bij y 10,60 een ander ornament, dat niet te lezen is. Het model
+  heeft overal waaier en hart: C.
+- **Toets:** was, nu en foto in pull request 262, op alle vier de zichten. Volledig model 22.000 driehoeken, lichte kijker en webmodel 1.340: gelijk aan de vorige versie.
