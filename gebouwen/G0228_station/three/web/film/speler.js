@@ -159,8 +159,8 @@ function kleurOp(t) {
   kleur(oud, nieuw, +(vak.x + vak.k * (m.W - e * (m.W + 2 * m.buiten) + m.buiten)).toFixed(1));
 }
 function vooruit(d) { if (d > deel) { deel = Math.min(1, d); toonStand(); } }
-// De tekst op zijn plaats wijzigen, en alleen als het moet. Vervang je hem tussen het indrukken en het loslaten van een knop, dan geeft Safari op een Mac geen klik
-function schrijf(el, wat) { if (el.textContent === wat) return; if (el.firstChild) el.firstChild.data = wat; else el.textContent = wat; }
+/** De tekst op zijn plaats wijzigen, en alleen als het moet. Vervang je hem tussen het indrukken en het loslaten van een knop, dan geeft Safari op een Mac geen klik. */
+export function schrijf(el, wat) { if (el.textContent === wat) return; if (el.firstChild) el.firstChild.data = wat; else el.textContent = wat; }
 function toonStand() {
   if (!lagen) return;
   const { tekst, knop, lijn } = lagen, klaar = !!kijker;

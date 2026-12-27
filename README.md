@@ -78,7 +78,7 @@ bouwen kost anderhalf tot enkele uren.
 - **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
 - **Onder de perronkap en in de tunnel is het te donker** in de gewone kijker. In het volledige model is dat opgelost.
 - **De kijkers zijn niet op een echte telefoon gemeten.** De snelheid en het geheugen zijn alleen op telefoonformaat gemeten, in
-  browsers op de computer. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en daarna met de gewone kijker.
+  browsers op de computer. Met "Toestel meten" in het volledige model kan dat straks met één knop. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en daarna met de gewone kijker.
 
 **Hoe het gemaakt wordt**
 
