@@ -34,4 +34,19 @@ goed('alle soorten binnen de grenzen', namen.every((n) => binnen(W.SOORTEN[n])))
 let grootst = 0, geldig = true;
 for (const a of namen) for (const b of namen) { let w = { ...W.SOORTEN[a] }; for (let i = 0; i < 3600; i++) { const v = w; w = W.stap(w, W.SOORTEN[b], 1 / 60); geldig &&= binnen(w) && Object.values(w).every(Number.isFinite); grootst = Math.max(grootst, ...Object.keys(W.GRENS).map((k) => Math.abs(w[k] - v[k]) / (W.GRENS[k][1] - W.GRENS[k][0]))); } }
 goed('elke overgang geldig en zonder sprong', geldig && grootst < 0.005, `grootste stap ${(grootst * 100).toFixed(3)}% van het bereik per beeld`);
+// water op straat
+const loop = (w, weer, zon, sec, dt = 1 / 60) => { const rij = [w]; for (let t = 0; t < sec; t += dt) rij.push(W.water(rij.at(-1), weer, zon, dt)); return rij; }, S = W.SOORTEN;
+const tot = (w) => w.laag + w.plas, klopt = (rij) => rij.every((w) => w.laag >= 0 && w.laag <= W.WATER.laag + 1e-9 && w.plas >= 0 && w.plas <= W.WATER.plas + 1e-9);
+const leeg = { laag: 0, plas: 0 }, bui = loop(leeg, S.regen, 0, 60), nat = bui.at(-1), droog = loop(nat, S.licht, 0.5, 900), nacht = loop(nat, S.licht, 0, 3600);
+const tijdTot = (rij, eis) => { const i = rij.findIndex(eis); return i < 0 ? Infinity : i / 60; };
+goed('water blijft binnen de grenzen', [bui, droog, nacht].every(klopt), `na een minuut regen ${nat.laag.toFixed(2)} mm op de stenen en ${nat.plas.toFixed(2)} mm in de kuilen`);
+goed('er komt niet meer water bij dan er valt', bui.every((w, i) => i === 0 || tot(w) - tot(bui[i - 1]) <= (S.regen.regen * W.WATER.haast) / 3600 / 60 + 1e-9));
+goed('zonder regen wordt het nooit natter', droog.every((w, i) => i === 0 || (w.laag <= droog[i - 1].laag && w.plas <= droog[i - 1].plas)));
+const tSteen = tijdTot(droog, (w) => w.laag === 0), tPlas = tijdTot(droog, (w) => w.plas === 0), tNacht = tijdTot(nacht, (w) => w.plas === 0);
+goed('stenen drogen eerder dan plassen, en in de zon sneller dan bij nacht', tSteen < tPlas && tPlas < tNacht, `stenen ${tSteen.toFixed(0)} s, plassen ${tPlas.toFixed(0)} s, bij nacht ${tNacht.toFixed(0)} s`);
+const grof = loop(leeg, S.regen, 0, 60, 0.5).at(-1);
+goed('trage beelden geven hetzelfde water', Math.abs(tot(grof) - tot(nat)) < 0.05, `verschil ${Math.abs(tot(grof) - tot(nat)).toFixed(3)} mm`);
+let sprong = 0, vorig = null, ok = true, weer = { ...S.helder }, w = { laag: 0, plas: 0 };
+for (const n of ['regen', 'opklaring', 'mist', 'regen', 'helder']) for (let i = 0; i < 3600; i++) { weer = W.stap(weer, S[n], 1 / 60); w = W.water(w, weer, 0.4, 1 / 60); const x = W.natheid(w, weer); ok &&= Object.values(x).every((v) => v >= 0 && v <= 1); if (vorig) sprong = Math.max(sprong, Math.abs(x.stenen - vorig.stenen), Math.abs(x.plassen - vorig.plassen)); vorig = x; }
+goed('natheid tussen 0 en 1, zonder sprong', ok && sprong < 0.01, `grootste stap ${(sprong * 100).toFixed(2)}% per beeld`);
 console.log(mis ? `${mis} fout` : 'alles goed'); process.exit(mis ? 1 : 0);

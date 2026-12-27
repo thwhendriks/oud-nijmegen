@@ -50,6 +50,24 @@ export function stap(nu, doel, dt, tel = 8) {
   return uit;
 }
 
+// ---------------------------------------------------------------- water op straat
+/** Hoeveel er op straat blijft staan (mm): een laagje op de stenen, en daarna de kuilen. Wat er nog bij komt loopt weg. Een keuze op het oog (C). */
+export const WATER = { laag: 0.4, plas: 3, haast: 60 };        // haast: nat worden en drogen gaat zoveel keer sneller dan in het echt, anders ziet niemand het
+/** Water op straat (mm), dt seconden later. Regen vult eerst het laagje en dan de plassen; drogen gaat andersom, dus plassen blijven het langst.
+ *  zon: de sinus van de zonshoogte, maal het deel dat door de wolken komt. */
+export function water({ laag = 0, plas = 0 } = {}, weer, zon, dt) {
+  const uur = (dt * WATER.haast) / 3600, komt = weer.regen * uur;
+  const droogt = weer.regen > 0.05 ? 0 : (0.04 + 0.35 * klem(zon, 0, 1) + 0.02 * weer.wind) * (weer.mist > 1 ? 0.1 : 1) * uur;
+  const vol = laag + komt, over = Math.max(0, vol - WATER.laag), nat = Math.min(vol, WATER.laag);
+  // het laagje eerst; wat er dan nog verdampt gaat van de plassen af, die ook zelf al wat verliezen
+  const weg = Math.min(nat, droogt), rest = droogt - weg;
+  return { laag: nat - weg, plas: klem(plas + over - rest - weg * 0.25, 0, WATER.plas) };
+}
+/** Voor de shaders: hoe nat de stenen zijn en hoe vol de plassen staan, van 0 tot 1. Mist maakt stenen klam, zonder plassen. */
+export function natheid({ laag, plas }, weer) {
+  return { stenen: Math.max(glad(laag, 0, WATER.laag), 0.35 * glad(Math.log10(Math.max(weer.mist, 1e-3)), -0.3, 0.8)), plassen: glad(plas, 0, WATER.plas) };
+}
+
 // ---------------------------------------------------------------- de dampkring, voor de kleur van de zon
 /** De lucht zoals webgpu-sky-atmosphere hem wil hebben. Stof schaalt de verstrooiing aan deeltjes. */
 export function dampkring(basis, stof) {
