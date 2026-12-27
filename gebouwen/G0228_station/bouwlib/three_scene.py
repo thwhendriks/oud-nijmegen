@@ -78,11 +78,13 @@ def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):
     interieur.controleer(Bi, p)
     if met_kamers:
         kamers.kamers(Bi, B, p, weglaten)
+    B.leeg()                                            # het binnenwerk was de laatste die de openingen in de gevels nog nodig had
     binnen = render.maak_objecten(Bi, {k: p.data[k]["betrouwbaarheid"] for k in Bi.delen})
     for naam, ob in binnen.items():
         interieur_detail.bekleed(ob.data, Bi.delen[naam])
         if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
             interieur_detail.polijst(ob.data)
+    Bi.leeg()
     interieur_detail.beeldhouwwerk(binnen, p, False, False, B.rijk)
     interieur_gaanderij.afdrukken(binnen, p, False, False, B.rijk)      # hekken en kapitelen
     plaatskaartenbureau.snijwerk(binnen, p, False)      # wachtrijhekken en kuif: losse stukken die zich herhalen
@@ -96,7 +98,7 @@ def bouw(g, detail=2, voluit=(), weglaten=(), met_kamers=False):
     # de hal krijgt haar licht door echt glas
     uitvoer.maak_ramen_doorlatend()
     print(f"THREE: scène gebouwd in {time.time() - t0:.0f} s: {len(buiten)} delen buiten, {len(binnen)} binnen", flush=True)
-    return scene, buiten, binnen, p, B, Bi
+    return scene, buiten, binnen, p
 
 
 def driehoeken(me):
