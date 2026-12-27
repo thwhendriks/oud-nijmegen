@@ -286,6 +286,9 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
   met de reden erbij in `three/geluid.toml` van het station.
 - Hoe je stappen klinken op tegel, steen en hout volgt een meting met leren zolen. Op metaal, grind en gras is het geschat, en ook
   hoe hard je kleren ritselen.
+- Regen hoor je alleen in het levende weer (beperking 47). Een meting van regen op straat is niet gevonden, dus hoe luid hij op het
+  plein is, is geschat. Regen op een dun dak volgt een meting aan golfplaat. Op het perron vloeit het getrommel door de galm samen tot
+  ruisen.
 - Het verschil tussen zacht en hard is kleiner dan in het echt. Een telefoon kan die verschillen niet laten horen.
 - Klinkt een geluid ergens anders op het terrein, buiten je zicht, dan is de galm ervan gemiddeld 2,5 dB te zacht. Buiten, vlak bij een
   muur, ontbreekt de tweede weerkaatsing.

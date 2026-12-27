@@ -1,6 +1,7 @@
 // Maakt wat de kijker nodig heeft om het station te laten klinken. Dit is de enige opdracht; de rest in deze map hoort erbij.
 //
 //   node galm.mjs <werkmap>
+//   node galm.mjs geluiden       na een wijziging bij [geluid.*] in geluid.toml: zet alleen die opnieuw in galm.bin. Zonder videokaart, in een tel
 //
 // THREE_UIT: map met de volledige bouw (scene.json, buiten.glb, binnen.glb). THREE_DELEN: map met botsen.bin (de vloeren waar je kunt lopen) en
 // planten_l_0.bin (de bomen). Daar komen bij:
@@ -279,7 +280,16 @@ export function bereidVoor(WERK, zeg = () => {}) {
   return { I, kop, kaart, DELEN, klank, L, buren, zone, aantal, Z, gebouwd, grondstof: kop.grond[1] };
 }
 
+/** Zet de geluiden uit geluid.toml opnieuw in galm.bin. Hoe het station galmt verandert daar niet van. */
+function ververs(DELEN) {
+  const pad = join(DELEN, 'galm.bin'), G = leesKlank(uitgepakt(pad)), { velden, geluiden: was, ...kop } = G.kop, geluiden = geluidenVan(leesInstellingen(), maakRuimte(uitgepakt(join(DELEN, 'klank.bin'))));
+  writeFileSync(pad, pakIn({ ...kop, geluiden }, Object.fromEntries(Object.keys(velden).map((naam) => [naam, G[naam]]))).in);
+  const anders = [...new Set([...Object.keys(was), ...Object.keys(geluiden)])].filter((n) => JSON.stringify(was[n]) !== JSON.stringify(geluiden[n]));
+  console.log(anders.length ? `opnieuw in galm.bin: ${anders.join(', ')}` : 'er is niets veranderd');
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv[2] === 'geluiden') { ververs(resolve(process.env.THREE_DELEN || join(THREE_MAP, 'delen'))); process.exit(); }
   const WERK = process.argv[2], t0 = performance.now(), zeg = (s) => console.log(`${((performance.now() - t0) / 1000).toFixed(1).padStart(6)} s  ${s}`);
   if (!WERK) throw new Error('geef een werkmap op');
   const { I, kop, kaart, DELEN, klank, L, buren, zone, aantal, Z, gebouwd, grondstof } = bereidVoor(WERK, zeg), R = maakRuimte(klank), geluiden = geluidenVan(I, R);
