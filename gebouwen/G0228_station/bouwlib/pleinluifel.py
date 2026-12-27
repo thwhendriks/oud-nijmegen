@@ -2,13 +2,12 @@
 
 De houten stijlen staan op natuurstenen zuiltjes (beelden/luifelzuil.py): acht aan de zijvakken, vier aan de voorkant van de
 ingangspartij en twee op de zijkanten daarvan."""
-from math import cos, sin, pi, radians
+from math import cos, sin, pi
 
-import bmesh
 from mathutils import Matrix, Vector
 from .beelden import luifelzuil
 from .geo import Stelsel, Z
-from .perron.staal import zet
+from .perron.staal import beeld, zet
 from .schaal import gevelfactor
 from .uurwerk import luifelklok, rond, vlak
 
@@ -82,18 +81,6 @@ def windveer(B, l, p, q, fijn):
                     st.p(*punt(u-.5*stap, -h*.15), .046), .0025)
 
 
-def beeld(B, mat, naam, maak):
-    """Maakt een vorm één keer; daarna komt hij met zet() overal waar hij hoort."""
-    if naam in B.vormen:
-        return
-    hier = B.v
-    P, V = maak()
-    B.vorm(naam)
-    for q in V:
-        B.vlak(mat, [P[i] for i in q])
-    B.v = hier
-
-
 def zuiltje(B, m, nr, soort, M):
     """Een natuurstenen zuiltje; M zet het hart van de schacht op zijn plek, met de muur aan de kant van +y. Het webmodel krijgt een paaltje
     met een knop, de lichte kijker een vereenvoudigd zuiltje; elk zuiltje is een afdruk van dezelfde vorm."""
@@ -105,17 +92,6 @@ def zuiltje(B, m, nr, soort, M):
         return
     beeld(B, STEEN, f"luifelzuil_{soort}", lambda: luifelzuil.zuiltje(m, soort, licht=not B.rijk))
     zet(B, f"luifel.zuiltje_{nr:02d}", f"luifelzuil_{soort}", M @ Matrix.Translation((0, 0, voet)))
-
-
-def _glad(objs):
-    for me in {ob.data for n, ob in objs.items() if n.startswith("luifel.")}:
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.00005)
-        bm.to_mesh(me)
-        bm.free()
-        me.shade_smooth()
-        me.set_sharp_from_angle(angle=radians(48))
 
 
 def console(B, l, M, nr, soort, diepte, helling, fijn):
@@ -189,5 +165,4 @@ def luifel(B, D):
     plekken += [("vleugel", Matrix.Translation((s*uit, v, 0)) @ Matrix.Rotation(s*pi/2, 4, "Z"), breed+abs(x)-uit, breed) for s, x in ((-1, ml), (1, mr))]
     for nr, (soort, M, diepte, schild) in enumerate(plekken, 1):
         console(B, l, M, nr, soort, diepte, (zw-zr)/schild, fijn)
-    B.na_objecten.append(_glad)
     luifelklok(B, l, (ml+mr)/2, voor)

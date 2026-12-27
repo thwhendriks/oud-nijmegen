@@ -39,8 +39,10 @@ twee consoles met voluten onder de gestreepte zuiltjes.
 | Voet (achtkant, twee treden) | 0,77 en 0,70 m | 959-3210, F65730 | A |
 | Muurzuilen, hart | y 1,53 en 13,72 m | 959-3210 | A |
 | Muur achter de muurzuil aan het perron | tot 0,78 m uit de wand, daarna een nek van 0,34 m | 959-3210 | A |
-| Halsring | 4,0 m | F65731 4,06, F65730 3,94, F65729 4,02 | B |
+| Halsring | 4,0 m; ronde rol van 4,9 cm met een lijstje van 0,9 cm eronder | F65731 4,06, F65730 3,94, F65729 4,02 | B |
 | Bovenkant dekplaat (`kapiteel_m`) | 4,62 m | F65731 4,68, F65729 4,62, F65730 4,54 | B |
+| Uitbouw van de dekplaat | hart 0,28 m uit de as, straal 0,275 m | F65729, F65730, F65731, samen opgelost | A |
+| Kapitelen | twee ontwerpen voor de console, kruislings verdeeld; muurzuilen zonder dier aan de muurkant. Zie [B1.5.2](B1.5.2_kapitelen.md) | F65730, F65731, F65729 | A |
 | Kruin zijboog / middenboog | 6,175 / 7,20 m | F65729, F65730, F65731 | B |
 | Onderkant lijst | 6,89 / 7,87 m | F65729, F65730, F65731 | B |
 | Vakken in de dagkant | zijboog drie per helft, middenboog vijf per helft met een roos in de kruin; begin 0,24 m boven de dekplaat, eerste vak 0,615 m lang, de andere 0,555 m, 0,30 m breed, dubbele rand van 0,045 m | F65729, F65730, F65731 | B |
@@ -65,12 +67,13 @@ eerder de onderkant.
 ## Het model nu
 
 - Code: `bouwlib/interieur_bogen.py` (`hoofdzuil`, `dekplaat`, `scheiboog`, `schalk`, `bundel`, `muurstukken`, `arcaden`)
-  en `bouwlib/interieur_detail.py` (`kapiteel`, `beeldhouwwerk`). De sluitstenen staan in `bouwlib/beelden/sluitsteen.py`, de kapiteeltjes in `bouwlib/beelden/ribkapiteel.py`.
+  en `bouwlib/interieur_detail.py` (`beeldhouwwerk`). De kapitelen staan in `bouwlib/beelden/zuilkapiteel.py`, de sluitstenen in `bouwlib/beelden/sluitsteen.py`,
+  de kapiteeltjes in `bouwlib/beelden/ribkapiteel.py`.
   Maten in `interieur.toml` [zuilen] en [bogen], per maat verantwoord.
 - Zuilharten en schachten liggen op 959-3210 binnen 0,02 m, muurzuilen en muurstukken ook.
 - Halsring, dekplaat, bogen en lijsten vallen op F65731, F65730 en F65729 binnen 0,03 m. Eerst was dat 0,11 m: de camera van
   F65731 stond te hoog, en de maten boven de zuilen waren een gemiddelde. De drie camera's zijn samen opnieuw gepast.
-- Het beeldhouwwerk staat er als instantie: 8 kapitelen (8.784 driehoeken), 18 kapiteeltjes in twee lengten (22.000;
+- Het beeldhouwwerk staat er als instantie: 8 kapitelen in vier vormen (40.500 en 31.600 driehoeken; in de lichte kijker en het webmodel 6.700 en 5.100), 18 kapiteeltjes in twee lengten (22.000;
   in de lichte kijker en het webmodel 1.340 en 1.040) en 4 sluitstenen in drie vormen (50.300; in de lichte kijker 5.130 en in het webmodel 1.700).
 
 ## Interpretatie
@@ -100,12 +103,11 @@ eerder de onderkant.
 | Code | Onderdeel | Dossier | Status |
 |---|---|---|---|
 | B1.5.1 | Voet en schacht | [dossier](B1.5.1_voet_en_schacht.md) | gedaan (#117) |
-| B1.5.2 | Kapitelen: leeuwenkoppen en voluten | [dossier](B1.5.2_kapitelen.md) | gedaan (#117); de tekst daar noemt nog vier hoekmaskers |
+| B1.5.2 | Kapitelen: dierenkoppen en consoles | [dossier](B1.5.2_kapitelen.md) | gedaan (#256) |
 
 ## Open vragen
 
 - Waaruit bestond Morley-steen precies, en welke kleur had die? Zie 0.3. Het Rotterdamsch Nieuwsblad van
   2-5-1894 noemt de vier vrijstaande zuilen "grijsgeel" (zie 0.2.8).
 - De muurzuilen staan op de foto's op y 1,39 en 13,81 m, op de tekening op 1,53 en 13,72 m. Het model volgt de tekening.
-- De kapitelen verschilden onderling: op F65730 en F65731 hangt aan de console van de zuil bij het plaatskaartenbureau
-  (x 5,13; y 10,43) een bladmasker met een slinger, op de zuil aan de pleinkant een rij parels. Het model heeft overal parels.
+- De schacht onder de halsring en het blok natuursteen naast de muurzuil: zie de open vragen van [B1.5.2](B1.5.2_kapitelen.md).

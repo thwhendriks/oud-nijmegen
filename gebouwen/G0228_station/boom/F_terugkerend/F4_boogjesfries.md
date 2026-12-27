@@ -5,14 +5,15 @@
 
 ## Wat het is
 
-Een rij spitse nissen in baksteen tussen de lisenen, direct onder de goot. De dammen tussen de nissen lopen onderaan hol terug
-op een kraagje. Boven elke nis liggen twee schuine stenen, als een dakje. Daarboven een laag met koppen die om en om naar voren
-steken, een hol profiel van staande stenen en de goot. De goot van de middenbouw en van de vleugels aan het plein is bekleed met
-twee rijen zeshoekige leien; die van de hoekgebouwen is glad.
+Een rij spitse nissen in baksteen tussen de lisenen, direct onder de goot. Onder elke dam tussen twee nissen zit een gebeeldhouwd
+kopje: een dier, een man met hoed, een vrouw met kap. Boven elke nis liggen twee stenen als een dakje. Daarboven een laag baksteen, een
+muizentand (stenen die schuin in de muur liggen, met de punt naar voren), een laag strekken, een hol profiel van staande stenen en de
+goot. De goot van de middenbouw en van de vleugels aan het plein is bekleed met twee rijen zeshoekige leien; die van de hoekgebouwen is
+glad.
 
 Het fries loopt onder alle goten van het hoofdgebouw door: middenbouw, vleugels en hoekgebouwen, aan het plein, op de eindgevels en
-over de volle lengte van het perron. Ook de topgevels en de ring van de torens hebben een boogjesfries (zie [F5](F5_topgevel.md) en
-[F7](F7_torenspits.md)).
+over de volle lengte van het perron. De topgevels van het risaliet hebben dezelfde nissen met kopjes, zonder muizentand en goot (zie
+[F5](F5_topgevel.md)). De ring van de torens heeft een eigen fries (zie [F7](F7_torenspits.md)).
 
 Komt voor in: [A1](../A_buitenkant/A1_middenbouw/README.md), [A5](../A_buitenkant/A5_linkervleugel/README.md),
 [A6](../A_buitenkant/A6_rechtervleugel/README.md), [A7](../A_buitenkant/A7_zuidelijk_hoekgebouw/README.md),
@@ -36,8 +37,10 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 | Foto | Jaar | Wat je ziet | Gebruik |
 |---|---|---|---|
 | GN8177 | ca. 1930 | doorlopende boogjesfries onder de goten van middenbouw en rechtervleugel | bevestigt het element in het peiljaar |
-| F65727 | 1893-1894 | het fries van de middenbouw van dichtbij: nissen, kraagjes, koppen, staande stenen en leien | vorm, diepte en aantallen |
-| F65728 | 1894 | het fries aan het perron langs de zuidvleugel, onder de kap; scherp tot op de voeg | hoogten, aantal nissen en lagen aan het perron |
+| F65727 | 1893-1894 | het fries van de middenbouw van dichtbij: nissen, blokjes onder de dammen, muizentand, staande stenen en leien; ook de drie friezen op de topgevel | vorm, diepte en aantallen |
+| F65728 | 1894 | het fries aan het perron langs de zuidvleugel, onder de kap; scherp tot op de voeg | hoogten, aantal nissen en de indeling in baksteenlagen aan het perron |
+| HUA 152772 | ca. 1945 | middenbouw, linkervleugel en topgevel na de brand, van onderen: x 1120-1600, y 230-500; x 1650-2170, y 440-760; topgevel x 3335-3676, y 565-840 | de kopjes en de muizentand aan het plein |
+| [FakirNL](https://commons.wikimedia.org/wiki/File:Leeuw,_Emil_Bourgonjon,_Station_Nijmegen.jpg) (CC BY-SA 4.0) | 2020 | het fries aan het perron naast een leeuwenconsole, van heel dichtbij: drie kopjes, ringen, muizentand en strekken, x 200-2592, y 150-780 | vorm en kleur; de maten zijn die van F65728 |
 | F45949 | 1895 | hetzelfde langs de noordvleugel en het eerste vak van de middenbouw | bevestigt F65728 op 0,02 m |
 | F65726 | 1894-1895 | rechtervleugel en noordelijk hoekgebouw | aantallen; zes nissen in plaats van zeven aan de voorkant van het hoekgebouw |
 | GN8178 | ca. 1930 | linkervleugel naast de middenbouw | aantal nissen, leien op de goot |
@@ -46,8 +49,12 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 
 | Gegeven | Waarde | Bron | Betrouwbaarheid |
 |---|---|---|---|
-| Nis | 0,21 tot 0,31 m breed, 0,33 m hoog, spitse kop vanaf 0,14 m; 0,12 m diep | 3205, 3209, F65727 | A, diepte B |
-| Dam tussen twee nissen | 0,11 m, onderaan 0,11 m hoog terug naar het veld | 3205, F65727 | A |
+| Nis | 0,21 tot 0,31 m breed; spitse kop vanaf 0,13 m, 1,25 keer zo hoog als de halve breedte. Dat maakt hem 0,27 m hoog aan het perron en 0,30 m aan de middenbouw; 0,12 m diep. De bladen tekenen 0,33 m | breedte 3205, 3206; hoogte F65728, FakirNL 2020 en F65727 | A, diepte B |
+| Dam tussen twee nissen | 0,11 m breed, met onderaan een kopje van 0,13 m hoog en 0,12 m diep | 3205; F65728, FakirNL 2020 | A, diepte B |
+| Kopjes | onder elke dam. Aan het plein onder alle friezen die HUA 152772 toont (middenbouw, vleugel, zijkant van het risaliet, topgevel); aan het perron op F65728 en FakirNL 2020 | HUA 152772, F65727, GN8177, F65728 | plein A, perron en hoekgebouwen B |
+| Lagen baksteen vanaf de voet, 0,0625 m per laag | kopje tot 2, stenen van twee nissen raken elkaar op 3, ring tot 5, baksteen tot 6, muizentand tot 7, strekken tot 8 (perron); aan de middenbouw is het een laag hoger | F65728, FakirNL 2020, F65727 | A |
+| Muizentand | een punt per 0,155 m, dat is een kop van 0,11 m onder 45 graden; punten en strekken ca. 0,03 m voor de muur | FakirNL 2020; ook te zien op F65727, F65728 en HUA 152772 | steek A, uitsteek B |
+| Kleur | kopjes, ringen, de binnenkant van de nis en de staande stenen zijn oranjerood, muizentand en strekken als de muur | FakirNL 2020, Nabuurs 2011 | B |
 | Hart op hart | 0,32 tot 0,42 m: de nissen vullen het vak tussen twee lisenen | 3205, 3206, 3207 | A |
 | Vleugels aan het plein | nissen vanaf 6,67 m, bovenkant goot 7,72 m | 3205, 3209 | A |
 | Middenbouw | nissen vanaf 12,09 m, bovenkant goot 13,20 m (3205: 13,26) | 3205, 3209, F65727 | A |
@@ -74,13 +81,23 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
   de dakhuizen van de hoekgebouwen (sleutel `fries_dakhuis`).
 - Maten: `[boogjesfries]` in `gebouw.toml` heeft de vorm die overal gelijk is; elk bouwdeel heeft onder `fries` de eigen hoogten,
   uitsteken en aantallen nissen.
-- Webversie: nis met driehoekige kop, zonder kraagjes, voegen en losse leien; 37 driehoeken per strekkende meter.
-- `kroonlijst()` in `geo.py` is alleen nog voor de bijgebouwen, `boogfries()` in `topgevel.py` voor de topgevels.
+- Kopjes (#255): `bouwlib/beelden/frieskop.py`. Drie koppen en hun spiegelbeelden, 2.200 driehoeken per stuk en één gaas per kop; 765 plaatsen
+  in een vaste reeks. Alleen in het volledige model. De lichte kijker houdt een glad kraagje onder de dam.
+- `topfries()` in `topgevel.py` zet dezelfde nissen met kopjes op de topgevels van het risaliet. De lichte kijker en het webmodel houden daar
+  de rondbogen van `boogfries()`.
+- Webversie: nis met driehoekige kop, zonder kopjes, voegen en losse leien; 37 driehoeken per strekkende meter.
+- `kroonlijst()` in `geo.py` is alleen nog voor de bijgebouwen.
 
 ## Interpretatie
 
 - Alles is baksteen en profielsteen: op F65727 lopen de lagen en voegen door in nissen, dammen en holle lijst. (A)
-- De "druppels" op 3205 zijn de kraagjes onder de dammen met de schaduw eronder (F65727). (A)
+- De "druppels" op 3205 zijn de kopjes onder de dammen (HUA 152772). Doorsnede GH tekent er een kraagsteen met drie lijsten. (A)
+- De nis is lager gebouwd dan getekend, en de kraagsteen ook (0,13 m, op GH 0,17 m). Drie foto's geven dat, twee ervan van vlak na de bouw. De
+  getande laag op GH is de muizentand. (A)
+- Welke kop waar zat is onbekend. De vorm is van de drie koppen op de foto uit 2020; op HUA 152772 zijn aan het plein dezelfde soorten te zien. De
+  volgorde is verzonnen, met één vast punt: naast de console op x 11,95 staan dier, man en vrouw zoals op die foto. (C)
+- Elke rij eindigt naast een liseen met een halve dam van de rode steen, zonder kopje. Aan het perron is dat te zien (FakirNL 2020, B), aan het
+  plein is het overgenomen (C).
 - Aan het perron zijn hoogte en aantal nissen anders gemaakt dan 3206 tekent. Boven het perron ligt het fries op de foto's ca. 0,15 m lager,
   precies onder de gootligger van de kap (3221). De hoogte is in #47 0,09 m naar boven bijgesteld, met de betere camera's uit #27. Tussen de lichte banden zitten op de foto tien lagen baksteen van samen 0,61 m; de schaal van de rechtgezette
   foto klopt dus. (A)
@@ -92,6 +109,8 @@ Werkuitsnede (lokaal, niet in git): `vg_vleugelraam_strook_x1420_y3520_x2.png`.
 
 ## Open vragen
 
+- HUA 152772 toont aan het plein meer soorten koppen dan drie, te klein om na te maken. Een foto van dichtbij van vóór de sloop zou helpen.
+- In het meest rechtse vak van de middenbouw liggen de dammen op F65727 0,16 m verder naar rechts dan in het model. Niet aangepast.
 - Aantal nissen onder de dakhuizen aan het perron: geen foto toont ze. Het model heeft er zeven, zoals aan het plein; 3206 tekent er acht (C).
 - Aantal nissen in de zijgevels van de hoekgebouwen naar de vleugels: geen blad tekent ze, het aantal is afgeleid (C).
 - De traveeën aan het perron zijn op de foto's en op 959-3217 3,33 m lang, in het model 3,29 m (959-3205 en 3206). Daardoor ligt het fries van

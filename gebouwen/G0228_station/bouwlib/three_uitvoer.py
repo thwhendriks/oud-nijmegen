@@ -420,6 +420,7 @@ def verdeel(buiten, binnen, cfg, g):
     # Een materiaal met een eigen beeld ([uniek]) leest dat op de plaatsen van de lichtkaart. Ook zijn smalle vlakken horen dus daarop; zonder die
     # plaatsen kregen de drempels in de hal en de randen van de leien op de luifel een willekeurig stukje van het beeld.
     uniek = {m.name for m in bpy.data.materials if any(fnmatch.fnmatch(m.name, k) for k in cfg.get("uniek", {}))}
+    leeg = bpy.data.meshes.new("leeg")
     for zone, naam, ob in bronnen:
         basis = naam.split(".")[0]
         if basis in vooraf:
@@ -477,6 +478,9 @@ def verdeel(buiten, binnen, cfg, g):
             stukken.setdefault(sleutel, []).append(o2)
         bm.free()
         bpy.data.meshes.remove(me)
+        gaas, ob.data = ob.data, leeg       # het deel zit nu in de groepen; bleef zijn eigen gaas staan, dan stond het hele gebouw dubbel in het geheugen
+        if gaas.users == 0:
+            bpy.data.meshes.remove(gaas)
         ob.hide_render = True
         ob.hide_viewport = True
     groepen = {}
@@ -1045,6 +1049,23 @@ def _samenvoegen(groepen):
         me.attributes[naam].data.foreach_get("value", a)
         lees.append(a)
     return ob, lees[0], lees[1]
+
+
+PORTIE = 9_000_000          # hoeken van vlakken (drie miljoen driehoeken) die in één opdracht gebakken worden
+
+
+def porties(groepen):
+    """Verdeelt groepen in porties van hoogstens PORTIE hoeken; een groep die zelf al groter is gaat alleen. Van alles wat in één opdracht
+    gebakken wordt staat een kopie in het geheugen (_samenvoegen), en bij het volledige model past het geheel er niet dubbel in."""
+    uit, som = [], 0
+    for gr in sorted(groepen, key=lambda q: -len(q["ob"].data.loops)):
+        n = len(gr["ob"].data.loops)
+        if not uit or som + n > PORTIE:
+            uit.append([])
+            som = 0
+        uit[-1].append(gr)
+        som += n
+    return uit
 
 
 def bak_licht(scene, bakker, groepen, lc, monsters, lamp, tussen=None, alleen_kleur=False):
@@ -1816,7 +1837,7 @@ def maak(g, a, hier):
         alleen = {een_zone + "_"}
 
     from . import render
-    scene, buiten, binnen, p, B, Bi = three_scene.bouw(g, voluit=cfg["perronzijde"]["voluit"], weglaten=cfg["weglaten"]["binnen"], met_kamers=cfg["kamers"]["aan"])
+    scene, buiten, binnen, p = three_scene.bouw(g, voluit=cfg["perronzijde"]["voluit"], weglaten=cfg["weglaten"]["binnen"], met_kamers=cfg["kamers"]["aan"])
     three_kanten.richt(buiten, binnen, p, cfg.get("achterkant"), set(cfg["glas"]["materialen"]))
     render.cycles(scene, 640, 360, 16)
     render.wereld(scene, g["licht"])
@@ -1969,21 +1990,21 @@ def maak(g, a, hier):
     if volledig:
         os.makedirs(os.path.join(uit, "kleur"), exist_ok=True)
         for zone, soort in (("binnen", "lm"), ("binnen", "vc"), ("buiten", "lm"), ("buiten", "vc")):
-            stel = [gr for gr in actief if (gr["zone"], gr["soort"]) == (zone, soort)]
-            kleuren = bak_licht(scene, bakker, stel, lc, monsters, lamp, alleen_kleur=True) if stel else {}
-            for gr in stel:
-                t = kleuren[gr["naam"]]
-                if soort == "lm":
-                    np.savez_compressed(os.path.join(uit, "kleur", gr["naam"] + ".npz"), **t)
-                    gr["lm"] = {"px": gr["lm_px"]}
-                    if "ruw" in t:
-                        gr["lm_ruw"] = True
-                else:       # met het gaas mee: bij het wegschrijven krijgen punten op een scherpe rand er een nummer bij
-                    k = np.concatenate([np.clip(t["kleur"].astype(np.float32), 0, 1), np.ones((len(t["kleur"]), 1), dtype=np.float32)], axis=1)
-                    laag = bakker.laag(gr["ob"].data)
-                    laag.data.foreach_set("color", np.ascontiguousarray(k, dtype=np.float32).ravel())
-                    gr["ob"].data.color_attributes.active_color = laag
-                    gr["vc"] = {}
+            for stel in porties([gr for gr in actief if (gr["zone"], gr["soort"]) == (zone, soort)]):
+                kleuren = bak_licht(scene, bakker, stel, lc, monsters, lamp, alleen_kleur=True)
+                for gr in stel:
+                    t = kleuren.pop(gr["naam"])
+                    if soort == "lm":
+                        np.savez_compressed(os.path.join(uit, "kleur", gr["naam"] + ".npz"), **t)
+                        gr["lm"] = {"px": gr["lm_px"]}
+                        if "ruw" in t:
+                            gr["lm_ruw"] = True
+                    else:       # met het gaas mee: bij het wegschrijven krijgen punten op een scherpe rand er een nummer bij
+                        k = np.concatenate([np.clip(t["kleur"].astype(np.float32), 0, 1), np.ones((len(t["kleur"]), 1), dtype=np.float32)], axis=1)
+                        laag = bakker.laag(gr["ob"].data)
+                        laag.data.foreach_set("color", np.ascontiguousarray(k, dtype=np.float32).ravel())
+                        gr["ob"].data.color_attributes.active_color = laag
+                        gr["vc"] = {}
         stap("kleur per plek")
     tussen = {}
     for zone in () if volledig else ("binnen", "buiten"):

@@ -48,6 +48,13 @@ class Bouwer:
         """Zet een vorm neer als eigen object met een gedeeld gaas, bijvoorbeeld perronzijde.spant_01."""
         self.plaatsen.append((naam, vorm, matrix))
 
+    def leeg(self):
+        """Laat alle vlakken los. Elk punt is hier een los Python-object: bij het volledige model samen gigabytes, die niemand meer nodig
+        heeft als de gazen er staan."""
+        for w in (self.delen, self.vormen, self.plaatsen, self.na_objecten):
+            w.clear()
+        self.v = None
+
     def merk(self):
         return len(self.v)
 

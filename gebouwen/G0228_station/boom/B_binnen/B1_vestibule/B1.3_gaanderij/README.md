@@ -42,6 +42,8 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 | Voet van een zuiltje | vierkant blok met groef en schuine bovenrand, achtkant met op elke hoek een spits en een knopje, dunne en dikke ring. In de open vakken van de zuilenmuur dezelfde voet, met een schacht van 0,215 m | F65731, F65729, F65730 | A (hoogte van het grote blok B: de rand zit ervoor) |
 | Kapiteel van een zuiltje | 0,38 m hoog; dekplaat 0,508 m langs de muur en 0,296 m dwars erop. Aan de korte kant een kop uit één stuk met de klok: oren als een schelp in de hoeken onder de dekplaat, dichtgeknepen ogen, een snuit die 8 cm over de onderlip steekt, een wijd open muil met een gewelfd gehemelte en daarin twee sleuven met een rand. Onder de lip een plaat met een gat, die in twee benen over de halsring uitloopt. Aan de lange kant twee stelen met een voluut, een staand blad en hangende lokken | F65733, twee kapitelen | A (maten), B (korte kant en het begin van de lange kant), C (het midden van de lange kant) |
 | Bogen op de zuiltjes | dekplaat 9,14 m, schouder tot een roos op 9,87 m, daarop een boog met straal 0,80 m, hart 10,19 m en vijf blokken; onder het hart knijpt hij iets in | F65733 (plein), F65730 (perron) | A |
+| Punt van de schouder | drie staande stroken met twee sleuven van 1 cm ertussen, van 9,80 tot 10,05 m; de voet van de grote boog steekt er met een kwartrond 0,054 m overheen | F65733 | B |
+| Roos met rolletje | op elke punt: zestien blaadjes om een knopje, straal 0,074 m, 42 graden voorover, met een liggend rolletje erboven; samen steken ze 0,18 m uit | F65733; van opzij F33161, F65729, F65730 en F65731 | B (vorm), C (hoe ver) |
 | Muur op de zuiltjes | 0,255 m dik: een dagkant van 0,155 m en aan beide kanten een schuine rand van 0,05 m, die op 9,31 m begint | F65730, F65733, F33161; 959-3211 | A |
 | Middenbeuk, plein | drie bogen, dekplaat 9,98 m, kruin 11,84 en 13,01 m; onder de rand drie voorbogen, kruin 5,65 m | F33161, F65729 | B |
 | Gemetselde pijler naast de zuilenmuur | loopt door tot op de rand; aan het plein op y 1,62 | 959-3211, F65731, F65733, F65730 | A |
@@ -88,7 +90,8 @@ Alle maten staan in `interieur.toml` onder [gaanderij], met bron en methode per 
 
 ## Onderdelen
 
-- Niet opgedeeld. Het hek en het kapiteel zijn afdrukken van één origineel.
+- Niet opgedeeld. Het hek, het kapiteel en de roos zijn afdrukken van één origineel. De lichte kijker en het webmodel hebben in
+  plaats van de roos een eenvoudig blok.
 
 ## Beantwoorde vragen
 

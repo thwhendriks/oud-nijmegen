@@ -1,4 +1,4 @@
-"""Draaiwerk, gebogen profielen en in steen gehouwen maskers van de hal."""
+"""Draaiwerk, gebogen profielen en de plaatsen van het beeldhouwwerk in de hal."""
 from math import cos, pi, radians, sin
 from random import Random
 import bmesh
@@ -81,191 +81,6 @@ def knop(B, x, y, z, rx, ry=None, rz=None, n=10):
             for t in [i*pi/2/m for i in range(-m, m+1)]], n)
 
 
-def krul(B, hart, u, r, breed, dik=.016, slagen=1.35, begin=pi, om=-1, aanloop=(), stap=14):
-    """Voluut: een platte band die om hart oprolt, met een oog in het midden.
-
-    u is de horizontale richting in het vlak van de krul, breed de maat van de band dwars daarop.
-    De aanloop is de band die naar de krul toe komt; om = -1 rolt rechtsom.
-    """
-    hart, u, v = Vector(hart), Vector(u).normalized(), Vector((0, 0, 1))
-    dwars = u.cross(v)
-    n = round(slagen*stap)
-    pad = [Vector(q) for q in aanloop]
-    for i in range(n+1):
-        a, w = begin+om*2*pi*slagen*i/n, r*(1-.72*i/n)
-        pad.append(hart+u*w*cos(a)+v*w*sin(a))
-    randen = []
-    for i, p in enumerate(pad):
-        t = (pad[min(i+1, len(pad)-1)]-pad[max(i-1, 0)]).normalized()
-        d = dwars.cross(t).normalized()
-        randen.append([p+dwars*breed*k/2+d*dik*m/2 for k, m in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    huid(B, randen)
-    knop(B, *(hart+dwars*breed*.30), r*.30, n=8)
-
-
-def leeuw(B, plaats):
-    """Dier onder de boog, in meters. Snuit naar +Y, z = 0 bovenkant dekplaat (F65731, F65730).
-
-    Een brede gladde nek ligt om de kelk, buigt bovenaan naar buiten en hangt als kop met open bek over.
-    Een losse onderkaak, krulhaar op het voorhoofd, een ringvormig oor en een geschulpte rand langs de nek.
-    """
-    def om(x, y, w=1):
-        """Leg een punt om de ronde kelk."""
-        return y-w*(.30-(.30**2-min(abs(x), .27)**2)**.5)
-
-    def streng(pad, dikte, w=1, n=8):
-        buis(B, "snijwerk", [plaats((x, om(x, y, w), z)) for x, y, z in pad], dikte, n)
-
-    def bol(x, y, z, rx, ry, rz, w=1):
-        n, y = 12, om(x, y, w)
-        huid(B, [[plaats((x+max(.001, cos(t))*rx*cos(j*2*pi/n), y+max(.001, cos(t))*ry*sin(j*2*pi/n), z+rz*sin(t)))
-                  for j in range(n)] for t in [i*pi/8 for i in range(-4, 5)]])
-
-    def romp(lagen, n=24):
-        """Brede, platte vorm langs een lijn in het vlak x = 0. lagen: (y, z, halve breedte, halve dikte, kromming)."""
-        randen = []
-        for i, (y, z, b, d, w) in enumerate(lagen):
-            (y0, z0), (y1, z1) = lagen[max(i-1, 0)][:2], lagen[min(i+1, len(lagen)-1)][:2]
-            lang = ((y1-y0)**2+(z1-z0)**2)**.5
-            ny, nz = -(z1-z0)/lang, (y1-y0)/lang
-            rand = []
-            for q in [k*2*pi/n for k in range(n)]:
-                a, c = (abs(v)**.75*(1 if v > 0 else -1) for v in (cos(q), sin(q)))
-                rand.append(plaats((b*a, om(b*a, y+d*c*ny, w), z+d*c*nz)))
-            randen.append(rand)
-        huid(B, randen)
-
-    # Nek en kop in een doorgaande boog, de snuit hangt over de bek.
-    romp([(.240, -.60, .190, .032, 1), (.246, -.575, .212, .046, 1), (.248, -.52, .212, .052, 1), (.248, -.45, .204, .055, 1),
-          (.252, -.38, .190, .062, .9), (.270, -.325, .164, .066, .7), (.305, -.292, .135, .060, .5), (.340, -.302, .115, .055, .4),
-          (.363, -.340, .096, .047, .3), (.372, -.39, .080, .038, .2), (.372, -.435, .062, .026, .2), (.367, -.460, .042, .012, .2)])
-    romp([(.250, -.505, .085, .030, .3), (.285, -.528, .078, .026, .2), (.315, -.548, .064, .020, .2), (.338, -.556, .048, .015, .1),
-          (.350, -.547, .030, .009, .1)])
-    bol(0, .398, -.405, .038, .020, .027, 0)             # neus
-    for k in (-1, 1):
-        # Mondhoek: van de bovenlip rond de bek naar de onderkaak.
-        streng([(k*.055, .368, -.44), (k*.080, .328, -.418), (k*.092, .292, -.44), (k*.088, .274, -.485), (k*.070, .294, -.53)],
-               [.013, .021, .023, .021, .014], .2)
-        streng([(k*.014, .386, -.325), (k*.052, .384, -.298), (k*.094, .352, -.288), (k*.118, .312, -.312)], [.016, .024, .022, .012], .3)
-        bol(k*.056, .390, -.345, .018, .013, .013, .2)   # oog
-        # Oor: een ring achter het voorhoofd.
-        streng([(k*(.150+.012*sin(q)), .285+.036*cos(q), -.248+.036*sin(q)) for q in [i*2*pi/14 for i in range(15)]], .016, 0)
-        # Geschulpte rand langs de nek, tegen de console, en een krul op de flank.
-        for i in range(8):
-            q = i/7
-            bol(k*(.212-.026*q), .272+.012*q, -.580+.250*q, .022, .034, .021)
-        streng([(k*.108, .290, -.565), (k*.138, .291, -.545), (k*.146, .292, -.505), (k*.122, .293, -.482), (k*.103, .293, -.50),
-                (k*.114, .293, -.52)], [.013, .016, .016, .014, .012, .009])
-        streng([(k*.150, .285, -.46), (k*.158, .29, -.42), (k*.140, .30, -.39)], [.010, .015, .008])
-    # Krulhaar op het voorhoofd, tegen de onderkant van de plaat.
-    for x, y, z in ((-.105, .325, -.232), (-.056, .365, -.222), (0, .380, -.218), (.056, .365, -.222), (.105, .325, -.232),
-                    (-.082, .300, -.200), (-.028, .325, -.192), (.030, .327, -.194), (.084, .300, -.200)):
-        streng([(x*.92, y-.040, z-.045), (x, y, z-.002), (x*1.06, y+.032, z-.012), (x*1.04, y+.034, z-.042), (x, y+.014, z-.04)],
-               [.026, .029, .023, .016, .009], 0)
-
-
-def kapiteel(zacht, strak):
-    """Kapiteel zonder dekplaat, in meters. x dwars op de bogen, y langs de bogen, z = 0 bovenkant dekplaat.
-
-    Twee dieren, elk onder een boog, en daartussen aan de twee kanten van de muur een console met voluten
-    onder het gestreepte zuiltje. Trossen en ranken hangen over de halsring (F65730, F65731, F65729).
-    Op F65731 staat bij de schuin geziene zuil links van de console maar een kop, in profiel. Nagerekend met de
-    camera wijken twee dieren langs de bogen hooguit 6 px af (ca. 3 cm), vier koppen op de hoeken 15 px (ca. 7 cm).
-    """
-    # Slanke kelk van de halsring tot de plaat, met een blok onder de plaat (F65731).
-    mof(strak, [(0, 0, -.62, .25, .25), (0, 0, -.50, .25, .25), (0, 0, -.36, .252, .252), (0, 0, -.15, .262, .262)], 24)
-    huid(strak, [[(-.25, -k, z), (.25, -k, z), (.25, k, z), (-.25, k, z)] for z, k in ((-.222, .325), (-.205, .345), (-.15, .345))])
-    for s in (-1, 1):
-        leeuw(zacht, lambda q: Vector((-s*q[0], s*q[1], q[2])))
-    for s in (-1, 1):
-        # Trommel onder de uitbouw van de plaat.
-        mof(strak, [(s*.37, 0, -.262, .15, .15), (s*.37, 0, -.25, .185, .185), (s*.37, 0, -.225, .198, .198),
-                    (s*.37, 0, -.15, .20, .20)], 20)
-        # Console: loopt van de trommel taps toe naar de halsring en krult er als een tong overheen.
-        randen = []
-        for z, uit, half, b, hol in ((-.215, .556, .178, .058, .022), (-.255, .55, .172, .06, .026), (-.30, .522, .152, .06, .026),
-                                     (-.35, .478, .126, .056, .024), (-.40, .43, .104, .05, .018), (-.45, .388, .094, .044, .008),
-                                     (-.51, .355, .092, .036, -.004), (-.575, .335, .096, .03, -.010), (-.615, .33, .10, .03, -.012),
-                                     (-.655, .338, .10, .03, -.012), (-.69, .332, .098, .03, -.010), (-.715, .30, .095, .03, 0)):
-            m = half-b
-            rand = [(.20, -half), (uit-.012, -half), (uit+.010, -half+b*.28), (uit+.010, -half+b*.72), (uit-.006, -m),
-                    (uit-hol, -m*.92), (uit-hol-(.006 if hol < 0 else 0), -m*.45), (uit-hol+(.006 if hol < 0 else 0), 0)]
-            rand += [(x, -y) for x, y in rand[-2::-1]]
-            randen.append([(s*x, s*y, z) for x, y in rand])
-        huid(strak, randen[::-1])
-        for k in (-1, 1):
-            # De randbanden krullen boven naar buiten, en onder de ring nog een keer klein.
-            krul(strak, (s*.515, k*.212, -.285), (-s*.55, k*.83, 0), .062, .062, .019, 1.45, pi, -1,
-                 [(s*.42, k*.088, -.42), (s*.47, k*.11, -.36), (s*.52, k*.138, -.315)])
-            krul(strak, (s*.312, k*.122, -.685), (-s*.3, k, 0), .03, .045, .013, 1.2, pi, 1,
-                 [(s*.327, k*.09, -.63)], 10)
-        for i, (x, z) in enumerate(((.532, -.245), (.522, -.28), (.50, -.312), (.473, -.342), (.444, -.37))):
-            knop(strak, s*x, 0, z, .014, .017-.002*i, .013, 8)
-        # Korte tros onder de tong: drie lagen vruchten en een punt.
-        for z, r, m in ((-.742, .030, 3), (-.80, .032, 3), (-.853, .027, 2), (-.893, .022, 1), (-.92, .012, 1)):
-            for i in range(m):
-                y = (i-(m-1)/2)*r*1.75
-                knop(zacht, s*(.285-abs(y)*.2), y, z-abs(y)*.12, r*.92)
-        buis(zacht, "snijwerk", [(s*.262, 0, -.70), (s*.262, 0, -.80), (s*.258, 0, -.90)], [.045, .036, .015], 8)
-        # Onder het dier hangt een lange rank over de halsring.
-        for pad, d in (
-                ([(0, .275, -.575), (0, .302, -.60), (.01, .306, -.65), (.03, .285, -.72)], [.032, .036, .034, .02]),
-                ([(-.035, .29, -.66), (-.05, .285, -.71), (-.03, .285, -.755)], [.022, .026, .012]),
-                ([(.03, .29, -.71), (.0, .287, -.765), (-.035, .287, -.81), (-.035, .287, -.86), (.005, .287, -.885),
-                  (.035, .287, -.86), (.02, .287, -.83)], [.026, .03, .028, .026, .024, .02, .01]),
-                ([(0, .283, -.88), (.02, .28, -.94), (.0, .277, -1.01), (-.018, .274, -1.07), (-.005, .268, -1.15)],
-                 [.022, .028, .026, .024, .008])):
-            buis(zacht, "snijwerk", [(x, s*y, z) for x, y, z in pad], d, 8)
-        for x, z, r in ((.055, -.665, .026), (.058, -.77, .024), (-.045, -.93, .022), (.045, -.99, .021), (-.042, -1.035, .02),
-                        (.022, -1.085, .018)):
-            knop(zacht, x, s*.277, z, r)
-
-
-def gebeeld(naam, vorm, korrel, driehoeken, betrouwbaarheid, klei):
-    """Eén licht gaas per soort.
-
-    De lobben van het zachte snijwerk worden tot één steenmassa verenigd en teruggebracht tot het
-    gevraagde aantal driehoeken. Het strakke werk (lijsten, consoles, voluten) houdt zijn randen.
-    """
-    zacht, strak = geo.Bouwer().kies(naam), geo.Bouwer().kies(naam+"_strak")
-    vorm(zacht, strak)
-    delen = []
-    if zacht.v:
-        ob = render.maak_objecten(zacht, {naam: betrouwbaarheid}, klei)[naam]
-        me = ob.data
-        polijst(me)
-        bpy.context.view_layer.objects.active = ob
-        me.remesh_voxel_size = korrel
-        bpy.ops.object.voxel_remesh()
-        for soort in ("SMOOTH", "DECIMATE"):
-            mod = ob.modifiers.new(soort, soort)
-            if soort == "SMOOTH":
-                mod.iterations, mod.factor = 1, .5
-            else:
-                mod.ratio = min(1, driehoeken/max(1, sum(len(f.vertices)-2 for f in me.polygons)))
-            bpy.ops.object.modifier_apply(modifier=mod.name)
-        for f in me.polygons:
-            f.use_smooth = True
-        delen.append(ob)
-    ob = render.maak_objecten(strak, {naam+"_strak": betrouwbaarheid}, klei)[naam+"_strak"]
-    bm = bmesh.new()
-    bm.from_mesh(ob.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00005)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    bm.to_mesh(ob.data)
-    bm.free()
-    polijst(ob.data)
-    delen.append(ob)
-    if len(delen) > 1:
-        bpy.ops.object.select_all(action="DESELECT")
-        for ob in delen:
-            ob.select_set(True)
-        bpy.context.view_layer.objects.active = delen[0]
-        bpy.ops.object.join()
-    delen[0].name = delen[0].data.name = naam
-    return delen[0]
-
-
 def afdruk(naam, vorm, betrouwbaarheid, klei, stof="snijwerk"):
     """Origineel uit (punten, vlakken) van bouwlib/beelden: glad, met scherpe randen waar de steen een hoek maakt."""
     B = geo.Bouwer().kies(naam)
@@ -290,12 +105,28 @@ def op_gaanderij(zuilen, y, midden):
 
 def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
     """Snij één origineel per soort. De afdrukken delen hun mesh, ook in de GLB. licht = webmodel, rijk = False: lichte kijker."""
-    from .beelden import ribkapiteel, sluitsteen          # pas hier: het gereedschap staat bij het perron, en dat haalt zijn lampen weer uit de hal
+    from .beelden import ribkapiteel, rozet, sluitsteen, zuilkapiteel   # pas hier: het gereedschap staat bij het perron, en dat haalt zijn lampen weer uit de hal
+    from .interieur_gewelf import knoppen
+
+    def zet(ob, matrices):
+        """Het origineel op de eerste plaats, op de andere plaatsen kopieën met hetzelfde gaas."""
+        for i, m in enumerate(matrices):
+            k = ob.copy() if i else ob
+            if i:
+                bpy.context.scene.collection.objects.link(k)
+            k.matrix_world = m
+            binnen[k.name] = k
+
     g, w = p.data["bogen"], p.data["zuilen"]
     fijn = 0 if licht else 2 if rijk else 1
     zuilen = [p.d+w["responds_voor_m"], p.voor, p.na, p.achter-w["responds_achter_m"]]
     half = g["dikte_m"]/2
-    plaatsen = {"kapiteel": [(x, y, p.kapiteel, 0) for x in p.assen for y in zuilen], "kapiteeltje": [], "kapiteeltje_kort": []}
+    plaatsen = {}
+    # De vier vrije zuilen wisselen kruislings: schild of blad (F65730, F65731). De lichte uitvoeringen hebben één kapiteel.
+    for x, y, ontwerp in zip([a for a in p.assen for _ in (0, 1)], zuilen[1:-1]*2, p.data["zuilkapiteel"]["vrij"]["zuid"]+p.data["zuilkapiteel"]["vrij"]["noord"]):
+        plaatsen.setdefault("kapiteel_"+(ontwerp if fijn == 2 else "schild"), []).append((x, y, p.kapiteel, 0))
+    plaatsen["kapiteel_muur"] = [(x, y, p.kapiteel, hoek) for x in p.assen for y, hoek in ((zuilen[0], 0), (zuilen[-1], pi))]
+    plaatsen.update(kapiteeltje=[], kapiteeltje_kort=[])
     vulling = p.data["sluitsteen"]["vulling"]
     for x in p.assen:
         midden = -1 if x > 0 else 1
@@ -316,23 +147,21 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
     for x, s in ((p.l, 1), (p.h, -1)):
         for y in (p.voor, p.hart, p.na):
             plaatsen["kapiteeltje"].append((x+s*(k["vlak_m"]+k["voor_m"]+k["zuiltje_m"][0]), y, p.z+p.data["gewelf"]["kopbundel_m"][0], 0 if s > 0 else pi))
-    # driehoeken = alleen het zachte snijwerk; het strakke werk komt erbij.
-    kneed = {"kapiteel": (kapiteel, .006, 5000, "masker")}
     for naam in plaatsen:
-        if naam in kneed:
-            vorm, korrel, driehoeken, bron = kneed[naam]
-            ob = gebeeld(naam, vorm, korrel, driehoeken, p.data[bron]["betrouwbaarheid"], klei)
+        if naam.startswith("kapiteel_"):
+            muur = naam == "kapiteel_muur"
+            ob = afdruk(naam, zuilkapiteel.steen(fijn, p.data["zuilkapiteel"]["muur"] if muur else naam.split("_")[1], muur), p.data["zuilkapiteel"]["betrouwbaarheid"], klei)
         elif naam.startswith("kapiteeltje"):        # deze en de sluitstenen zijn op F65729 en F65731 zo donker als de bogen
             ob = afdruk(naam, ribkapiteel.steen(fijn, naam.endswith("kort")), p.data["ribkapiteel"]["betrouwbaarheid"], klei, "steen")
         else:
             soort = naam.split("_")[1]
             ob = afdruk(naam, sluitsteen.steen(soort, fijn), p.data["sluitsteen"]["zekerheid"][soort], klei, "steen")
-        for i, (x, y, z, a) in enumerate(plaatsen[naam]):
-            k = ob if not i else ob.copy()
-            if i:
-                bpy.context.scene.collection.objects.link(k)
-            k.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(a, 4, 'Z')
-            binnen[k.name] = k
+        zet(ob, [Matrix.Translation(q[:3]) @ Matrix.Rotation(q[3], 4, 'Z') for q in plaatsen[naam]])
+    if fijn == 2:                               # de lichte uitvoeringen hebben eenvoudige knoppen, zie ribben()
+        # Op F65733 is de grote rozet zo donker als de stenen blokken in de ribben, en de kleine knop iets lichter.
+        for maak, stof, lijst in zip((rozet.gewelfrozet, rozet.gewelfknop), ("steen", "snijwerk"), knoppen(p)):
+            ob = afdruk(maak.__name__, maak(), p.data["gewelf"]["betrouwbaarheid"], klei, stof)
+            zet(ob, [Matrix.Translation(plek) @ Matrix.Diagonal((*schaal, 1)) for plek, schaal in lijst])
 
 
 class Steenlaag(list):
