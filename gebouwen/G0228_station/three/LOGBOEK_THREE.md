@@ -2207,3 +2207,149 @@ weerkaatsing en de weg van een geluid veranderen wel mee (`zetDozen` in `ruimte.
 
 `node galm.mjs <werkmap>` in `gereedschap/geluid/`, met `THREE_UIT` (de volledige bouw) en `THREE_DELEN` (de map waar `botsen.bin` staat en de twee bestanden komen). De werkmap houdt
 tussenresultaten vast, nu 450 MB. Daarna `toets_doos.mjs` en `toets_station.mjs`; bovenin staat wat ze doen. Het vaste stappenplan `volledig.sh` krijgt er in ronde 2 een stap bij.
+
+## 27 december 2026: geluid, ronde 2, te horen in de kijker (#266, Claude Opus 5.6)
+
+Je hoort nu waar je bent. Op het plein ruisen de bomen, zingt een merel en klinkt zacht de stad. In de hal galmen je stappen bijna vijf seconden na, in de tunnel kort en dicht om je heen. Mensen,
+treinen en auto's hoor je niet: het station is nog leeg. Er zit geen enkele opname in, elk geluid wordt gemaakt terwijl je luistert. Online staat het nog niet: dat beslist Tim na het luisteren.
+
+### Hoe het werkt
+
+- **`web/volledig/klank.js` maakt het geluid**, op de geluidsdraad van de browser (AudioWorklet). Een traag beeld geeft zo geen gekraak. Elk oor hoort een geluid iets eerder of later, en doffer aan de
+  kant waar je hoofd ervoor zit. Daar komt de galm van de plek bij.
+- **`ruimte.js` kijkt hoe elk geluid bij je komt**, in een werker: rechtstreeks, door een ruit of deur, of om een hoek. Hoogstens vijf keer per seconde. Sta je stil en beweegt er niets, dan rust hij.
+- **`geluid.js` weet wat er klinkt**: welke bronnen er zijn, wanneer je voet de grond raakt, wanneer een klok verspringt. Hij bedient ook de knop.
+- **`geluid.toml` zegt wat, waar en hoe hard**, met een bron erbij. Een nieuw geluid is een blok in dat bestand.
+- **Iets dat beweegt, zoals later een tram**, is één regel: `const tram = geluid.bron({ klank, db, p })`, en daarna `tram.zet(p)`. Afstand, richting, galm, demping door een ruit en de toon die zakt bij
+  het voorbijrijden komen er vanzelf bij. Alleen hoe een tram klinkt moet er dan nog in, in `KLANKEN` in `klank.js`.
+- **Het volume past zich aan.** Een telefoon kan niet van een zucht wind tot een klap in je handen. Het volume volgt daarom wat aanhoudend klinkt: is dat 10 dB zachter, dan gaat het 5,5 dB omhoog. Wat er
+  ver boven uitsteekt wordt getemperd, en je eigen stappen het meest.
+- **Laden.** De 0,93 MB komt pas binnen als het model er is, en alleen als het geluid aan staat.
+- **De knop** staat rechtsboven en onthoudt je keuze; M doet hetzelfde. Een browser laat pas geluid toe na een tik. Is er nog niet getikt, dan staat de knop op uit. Bij een ander tabblad, een
+  telefoongesprek of een vergrendeld scherm stopt het geluid, en daarna komt het zacht terug. Wil de browser dat niet, dan bij de volgende tik.
+- **iPhone:** het geluid speelt naast je eigen muziek, en zwijgt als het knopje aan de zijkant op stil staat.
+
+### Twee manieren naast elkaar
+
+Het issue vroeg om deze vergelijking. **A**: de ingebouwde onderdelen van de browser, met per geluid een vertraging, vier filters en een `PannerNode` met HRTF; alleen de galm komt uit een eigen
+motor. **B**: alles in de eigen motor. Gemeten in Chrome en in de motor van Safari (WebKit op de Mac), met de galm erbij.
+
+| | A, Chrome | B, Chrome | A, Safari | B, Safari |
+|---|---|---|---|---|
+| Rekentijd met 1 geluid, deel van een rekenkern | 2,6% | 2,5% | 2,9% | 3,3% |
+| met 8 geluiden | 5,1% | 4,0% | 4,8% | 4,1% |
+| met 24 geluiden | 12,3% | 7,0% | 8,4% | 7,1% |
+| Gekraak bij een bron die met 12 m/s voorbijkomt | -41 dB | -78 dB | -43 dB | -78 dB |
+| Grootste sprong binnen 50 ms | 1,6 dB | 1,0 dB | 1,2 dB | 1,0 dB |
+
+Het is B geworden. Bij A verspringt de vertraging van een bewegend geluid een beetje, en dat hoor je als gekraak. Straks bij een tram telt dat. B klinkt ook in elke browser hetzelfde en is in Node na
+te meten zonder browser.
+
+### Een fout uit ronde 1: vitrage zonder ruit
+
+In het klankmodel zitten een ruit en de vitrage erachter vaak samen in een blokje van een halve meter, met glas aan de ene kant en stof aan de andere. Van buiten telde het glas, van binnen alleen de
+vitrage. In de wachtkamer kwam geluid van het plein daardoor maar 2 dB zachter binnen in plaats van 24. De toets `zicht` keek alleen of er iets in de weg zat, niet hoeveel het tegenhield. Nu tellen beide
+kanten mee, en meet de toets het ook: door een ruit, deur of gordijn zit 90% van de lijnen binnen 2,7 dB van het volledige model (het was 6,5), en heen is gelijk aan terug.
+
+In `toets_doos.mjs` stonden twee eisen, voor de nagalm en voor lekken, sinds ronde 1 achter een opmerking. Ze telden dus niet mee. Dat is hersteld, en de uitkomsten voldoen.
+
+### Wat je waar hoort
+
+Uit `toets_klank.mjs wat`: hoe luid iets bij je oor is op het moment dat het klinkt, in dB(A), bij een zuchtje wind. Van de vogels telt de luidste plek.
+
+| Plek | Stad | Bomen | Merel | Mussen | Kauw | Duif | Stevenskerk | Eigen stap | Nagalm |
+|---|---|---|---|---|---|---|---|---|---|
+| Plein | 39 | 44 | 63 | 44 | 50 | 11 | 56 | 49 | 1,9 s, zwak |
+| Onder de luifel | 40 | 41 | 53 | 49 | 56 | 15 | 57 | 49 | 1,0 s |
+| Bij de open deuren | 36 | 37 | 48 | 42 | 51 | 31 | 53 | 62 | 4,9 s |
+| Hal | 27 | 24 | 39 | 27 | 39 | 34 | 44 | 63 | 4,9 s |
+| Wachtkamer | 19 | 26 | 39 | 28 | 40 | 29 | 34 | 63 | 3,8 s |
+| Perron | 31 | 18 | 29 | 25 | 43 | 58 | 44 | 49 | 2,9 s |
+| Tunnel | 31 | 1 | - | 22 | 37 | 50 | 45 | 54 | 1,7 s |
+
+### Klopt het gemaakte geluid?
+
+`toets_klank.mjs` meet het geluid zelf na, zonder browser.
+
+| | Gemeten | Grens |
+|---|---|---|
+| Nagalm op vijf vaste plekken, middentonen | hoogstens 4% anders dan `ruimte.js` uitrekent | 10% |
+| Nagalm, lage en hoge tonen | hoogstens 9% | 15%, eigen keuze |
+| Sterkte van de galm, middentonen | binnen 0,3 dB | 1,5 dB |
+| Grootste sprong binnen 50 ms, wandeling van 286 m langs alle ruimtes | 2,6 dB | 3 dB |
+| Gekraak, ten opzichte van het geluid zelf | -40 dB | -40 dB, eigen keuze |
+| Elk geluid op 1 m tegen `geluid.toml` | binnen 0,5 dB | 1 dB |
+| Toon van een vogel die zweeg terwijl jij 16 m verder liep | meteen goed (1000 Hz) | 5 Hz, eigen keuze |
+| Terugkomen na een harde stap of sprong | hoogstens 0,9 dB per 50 ms | 3 dB |
+
+Lage en hoge tonen kregen een ruimere grens dan het issue noemt. Dat is een eigen keuze: het midden, waar je oor het gevoeligst is, houdt de grens uit het issue.
+
+**Rennen en springen.** Elke harde stap drukte eerst alles weg wat er verder klonk: onder de luifel tot 9 dB, driekwart van de tijd dat je rent. Nu gaan de harde randjes van je eigen stappen eraf
+voordat ze bij de rest komen. De motor houdt nog hoogstens 3,5 dB in, op het perron, 3% van de tijd.
+
+### Storingen
+
+`toets_knop.mjs` speelt 40 situaties na met een nagemaakte browser: uitzetten tijdens het ophalen, een ander tabblad, een telefoongesprek, een kapot bestand, een geluidsmotor die ermee stopt. Elke keer
+kijkt hij of je hoort wat de knop zegt, en of er geen tik klinkt. Een onafhankelijke controle van de code vond eerst negen fouten. De versie van toen zakt voor 32 van de 46 controles, deze haalt alle 48.
+Een fout in het geluid zet nooit meer het beeld stil.
+
+### Een onafhankelijk oor
+
+Ik kan zelf niet horen. Daarom beoordeelde de geluidsherkenner van macOS (SoundAnalysis) elk geluid: herkent hij een merel in mijn merel? Eerst geijkt met echte opnames die al op de Mac staan (kerkklok 90%,
+eend 94%, krekels 96%). Hoogste zekerheid in 15 seconden:
+
+| Geluid | Eerst | Na bijstellen |
+|---|---|---|
+| Merel | vogel 91%, maar ook rookmelder 64% | vogel 96%, rookmelder 3% |
+| Kauw | kraai 89% | 87%, en gemiddeld hoger |
+| Duif | duif 16% (klonk als uil) | duif 72% |
+| Klok van de Stevenskerk | kerkklok 32% | kerkklok 94% |
+| Stationsklok | bestek 56% | klik 49% |
+| Bladeren | ruisende bladeren 17% (klonk als waterval) | 31% |
+| Stappen | - | op straat 65%, in de hal 51%, in de tunnel 26% |
+
+Dat zegt of een geluid herkenbaar is, niet of het mooi is of hier past. Dat hoort Tim.
+
+### Lege bijgebouwen
+
+Het douanegebouw, het bestelgoederengebouw en het ketelhuis zijn in het model lege schillen. Je kunt erin, want je loopt door dichte deuren heen. `[inrichting]` in `geluid.toml` zet er voor het geluid
+bedachte spullen in (C). Nagalm voor en na: douane 7,7 en 2,1 s, bestelgoederen 7,9 en 2,1 s, ketelhuis 4,4 en 2,8 s. De kamers in het hoofdgebouw hebben al wanden, een vloer en een plafond in het model en
+klinken zoals ze er staan: leeg.
+
+### Een nieuwe levering van het gebouw
+
+`galm.bin` en `klank.bin` onthouden bij welke bouw ze horen. `volledig.sh` rekent ze opnieuw uit bij een nieuwe levering. `delen.mjs` stopt als ze bij een andere bouw horen of ontbreken, zodat een verbouwde
+hal niet nog als de oude klinkt.
+
+### Gewicht en tijd
+
+| | Gemeten | Grens |
+|---|---|---|
+| Downloaden, pas na het model | 0,93 MB | 1 MB |
+| Geheugen erbij, in Chrome, computer- en telefoonmaat | 13 MB | 15 MB |
+| Hoofddraad per beeld, Chrome en Safari's motor | 0,04 ms in allebei | 0,2 ms |
+| Werker, per keer rekenen, hoogstens 5 keer per seconde | midden 2,2 en 1,8 ms, hoogste 7,0 en 6,6 ms | 15 ms |
+| Geluidsdraad met 24 geluiden, Chrome en Safari's motor | 7,0 en 7,1% van een rekenkern | 10% |
+| Twee minuten lopen | geen enkele hapering in Chrome, in Safari's motor loopt de klok gelijk | geen |
+| Beelden per seconde, Chrome en Safari's motor | 60 met geluid, 60 zonder, 60 op `main` | gelijk aan `main` |
+
+Gemeten op de Mac mini M1, 1280 x 800. Op een echte telefoon is niets gemeten: dat kan alleen Tim.
+
+Eerst leek het beeld in Safari's motor met geluid terug te vallen naar 30. Dat kwam door Blender en een browser die tegelijk de videokaart gebruikten: zonder geluid gebeurde het ook. Sindsdien schrijft de
+meting mee welk programma de videokaart gebruikt, en tellen alleen de stukken waarin de kijker hem voor zich alleen had.
+
+### Wat niet werkte
+
+| Geprobeerd | Uitkomst |
+|---|---|
+| Volume dat al het geluid volgt | een klap trok de hele hal zacht. Nu volgt het alleen de stad en de bladeren |
+| Eigen stappen even hard als in het echt | binnen overstemden ze alles. Nu worden ze het meest getemperd |
+| Stappen in een vaste maat | klonk als een metronoom. Nu wisselt de tijd per stap 2,5% |
+| Uitzetten door de browser meteen stil te zetten | een tik, en soms bleef het daarna stil. Nu gaat het in een kwart seconde zacht weg |
+| Stationsklok precies op de wijzerplaat | hij zat in zijn eigen plaat en was niet te horen. Nu hangt het geluid er net voor |
+| Berichten gewoon doorsturen naar het geluid | na een onderbreking kwam alles tegelijk. Nu krijgt de motor dan eenmaal de hele stand |
+
+### Zo draai je het
+
+`volledig.sh` doet alles. Los: `node galm.mjs <werkmap>`, dan `toets_doos.mjs`, `toets_station.mjs` en `toets_klank.mjs` in `gereedschap/geluid/`; bovenin staat wat ze doen. `toets_klank.mjs opname <map>`
+maakt van dertien plekken een geluidsbestand met overal dezelfde klap en stappen. `toets_knop.mjs` controleert de knop en de storingen.

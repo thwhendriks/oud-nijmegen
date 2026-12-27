@@ -289,3 +289,4 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
   verandert niet.
 - Je kunt door dichte deuren en ruiten heen lopen. Vanaf een meter ervoor gaan ze voor je oren langzaam open.
 - Alleen de volledige kijker heeft geluid, de gewone kijker niet.
+- Het geluid is getest op een Mac, in Chrome en in de motor van Safari. Op een echte telefoon is het nog niet geprobeerd.
