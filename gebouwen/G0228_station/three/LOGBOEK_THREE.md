@@ -2750,7 +2750,9 @@ Uit het doorlopen van three.js r188, die ook op meshoptimizer 1.3 overging. Wij 
 - **Het model blijft hetzelfde.** Alle 3.482 pagina's komen na het uitpakken tot op de byte gelijk terug.
 - **Ook het vereenvoudigen is gelijk gebleven:** 284 van de 285 groepen zijn tot op de byte gelijk. Alleen het gietijzer, 3 miljoen driehoeken, kreeg een blokje minder op de 42.068.
 - **Het inpakken controleert zichzelf nu.** `delen.mjs` pakt elke stroom meteen weer uit en stopt bij een verschil. Dat is nodig: op stand 3 maakte de uitpakker van 0.25 fouten in 461 van de 4.104 stromen.
-- **Oud en nieuw werken door elkaar.** De nieuwe uitpakker leest de oude data. Plaatsen met `alleen-code` kan dus gewoon.
+- **Oud en nieuw werken door elkaar, beide kanten op.** De uitpakker die online staat (`ca3b17e8`) leest alle 3.482 nieuwe pagina's goed, en de nieuwe leest alle oude. Nagerekend in Node, met en zonder SIMD. Kijker en
+  model hoeven dus niet samen geplaatst te worden, en `alleen-code` kan gewoon.
+- **Na het samenvoegen eerst `npm ci`** in `gereedschap/`. Zonder dat mist `delen_site.mjs` het bestand `meshopt_decoder.cjs` en stopt het.
 - **De gewone kijker verandert niet.** Die houdt versie 0 van het formaat, want dat schrijft `EXT_meshopt_compression` voor.
 
 Het grote model is hiervoor niet opnieuw gebouwd of geplaatst. De winst komt mee met de eerstvolgende levering die het model opnieuw inpakt.
