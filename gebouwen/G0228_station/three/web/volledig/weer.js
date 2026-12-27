@@ -106,5 +106,8 @@ export function doorDampkring(lucht, hoogte, hoog = 0.05) {
   }
   return d.map((x) => Math.exp(-x));
 }
+/** Hoeveel van een lage zon er onder de wolken komt. Een gesloten dek heeft geen gat aan de horizon waar hij doorheen kan; bij losse wolken en een
+ *  opklaring wel. Van 55 tot 90% bewolkt loopt het over, en vanaf 10 graden telt de zon weer vol mee. Keuzes op het oog (C). */
+export const onderDek = (dek, hoogte) => 1 - glad(dek, 0.55, 0.9) * (1 - glad(hoogte, 0, 10));
 /** Welk deel van de zonneschijf boven de horizon uitkomt. */
 export const schijf = (hoogte) => glad(hoogte, -0.27, 0.27);

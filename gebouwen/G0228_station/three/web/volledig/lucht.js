@@ -6,7 +6,7 @@
 // de wolken meteen mee, ook als de koepel nog niet opnieuw is gerekend.
 import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
 import { BEELD, KANT, KUBUS, RONDOM_UV, VERTE, VLAK } from './shaders.js';
-import { WIND, dampkring, doorDampkring, glad, schijf, stand, wind } from './weer.js';
+import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js';
 
 export const KOEPEL = { zon: 8, voet: 1.3, top: 2.6, midden: 1.9 };        // zon: hoogste waarde in de koepel; onder- en bovenkant van de wolken (km), en de hoogte waarop ze verschuiven
 const HOOG = 0.1, R0 = 6360, MATEN = 48;                      // de tabel geldt voor wie op HOOG km staat
@@ -246,14 +246,13 @@ export class Lucht {
     if (!v || Math.abs(v.dek - weer.dek) > 0.15 || Math.abs(v.dikte - weer.dikte) > 0.2) { this.haast = 3; this.weer = weer; }
     this.nu = weer; const { hoog } = wind(weer);        // de wolken gaan met de wind mee, dus wat er boven een plek hangt komt van de andere kant
     this.wind[0] -= (hoog[0] * dt) / 1000; this.wind[1] -= (hoog[1] * dt) / 1000; this.vorm += (WIND.klim * dt) / 1000;
-    const op = schijf(hoogte);
-    this.zonKleur = doorDampkring(this.lucht, Math.max(hoogte, 0.05), 0.03).map((x) => x * q * op);
+    const op = schijf(hoogte), laag = onderDek(weer.dek, hoogte);       // rechtstreekse zon dooft sneller uit dan het licht dat in de wolken blijft hangen
+    this.zonKleur = doorDampkring(this.lucht, Math.max(hoogte, 0.05), 0.03).map((x) => x * q * op * laag * laag);
     const wolk = doorDampkring(this.lucht, hoogte, 1.9).map((x) => x * q * schijf(hoogte + 1.2)), zwaar = weer.dek ** 2, z0 = Math.max(0.02, zon[1]);
     // onder een gesloten dek komt het zonlicht van alle kanten: hoe dikker de wolken, hoe minder
     const vol = this.licht.helder.map((x, k) => x * 0.85 + wolk[k] * z0), wit = vol[0] * 0.2126 + vol[1] * 0.7152 + vol[2] * 0.0722, dof = 0.65 - 0.35 * weer.dikte;
     const h = this.licht.helder.map((x, k) => (x + ((vol[k] * 0.45 + wit * [0.97, 1, 1.05][k] * 0.55) * dof - x) * zwaar) / Math.PI);
-    // Een gesloten dek heeft geen gat aan de horizon waar een lage zon doorheen kan: de onderkant kleurt dan niet rood. Vanaf 10 graden (C) telt de zon weer vol mee.
-    const laag = 1 - zwaar * (1 - glad(hoogte, -1, 10)), wolkZon = wolk.map((x) => x * laag);
+    const wolkZon = wolk.map((x) => x * laag);
     this.mistKleur = h.map((x, k) => x * 0.95 + wolkZon[k] * 0.012);
     this.nacht = [0.00012, 0.00019, 0.00036].map((x) => x * q * 0.006);      // samen 0,22 lux op de grond: volle maan. Lichter, en de lantaarns vallen weg
     this.gegevens.set([...zon, op, ...this.zonKleur, this.licht.door, ...wolkZon, 0, ...h, q, weer.dek, weer.dikte, weer.sluier, weer.mist, ...this.wind, 0, 0, ...this.nacht, 0, 0, 0, 0, 0, this.vorm, 0, 0, 0]);

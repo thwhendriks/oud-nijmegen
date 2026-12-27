@@ -3116,3 +3116,12 @@ Na zonsondergang was de lucht fel paars, en bij regen of mist roze. Dat waren tw
 - **Hoe getoetst.** `gereedschap/weerproef/spectrum.py` rekent met 48 golflengten. Rood gedeeld door groen, met de zon op 5 graden onder de horizon, recht boven je: 0,73 volgens het spectrum, 1,76 met het oude getal en 0,77 met het nieuwe. Dat is met alleen enkelvoudige verstrooiing. In de kijker zelf, met alles erbij, ging het van 1,23 naar 0,60. De lage zon was ook te rood; op 3 graden ging hij van 2,97 naar 2,25, tegen 2,11 volgens het spectrum. `toets.mjs` bewaakt de kleur van de zon.
 - **Dicht wolkendek.** De onderkant werd rood beschenen door een zon op de horizon. In het echt is er bij een gesloten dek geen gat waar die zon doorheen kan. Nu dooft dat uit onder 10 graden, naar hoe dicht het dek is. Die 10 graden zijn een keuze op het oog (C).
 - **Gebleven.** Overdag is het verschil klein. De oranje wolkenranden bij losse wolken zijn er nog, iets minder rood. Bij de opklaring is de gloed zwakker. Zonder `#levend` verandert er niets.
+
+## 27 december 2026: geen avondzon onder een dicht wolkendek (#264, Claude Opus 5.6)
+
+Bij regen en een grijze lucht scheen de zon vlak voor zonsondergang nog oranje op het hoekgebouw en op het perron. De review-agent zag het op het plein.
+
+- **Demping.** `onderDek` in `weer.js` geeft hoeveel van een lage zon er onder de wolken komt. Tot 55% bewolkt alles, vanaf 90% bijna niets, en vanaf 10 graden hoogte telt de zon weer vol mee. Rechtstreekse zon dooft in het kwadraat, het licht in de wolken gewoon. Die getallen zijn keuzes op het oog (C).
+- **Waar het geldt.** De demping zit op de zonkleur in `lucht.js`. Direct licht, het gebakken zonlicht, de spiegels en de grond gebruiken allemaal die kleur, dus ze doven samen uit. De wolkenschaduw bepaalt waar er zon valt, en dooft mee omdat er geen zon meer is.
+- **Opklaring.** De vorige ronde dempte die een beetje mee. Nu heeft hij zijn volle avondgloed terug.
+- **Rest.** Om 16.00 uur, bij een zon van ongeveer 6 graden, zijn de spitsen bij een grijze lucht nog licht warm.
