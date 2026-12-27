@@ -17,6 +17,11 @@ def deel(t, rij):
     return np.interp(t, np.linspace(0, 1, len(rij)), rij)
 
 
+def beide(omtrek):
+    """Omtrek die op de middellijn (x = 0) begint en eindigt, aangevuld met zijn spiegelbeeld."""
+    return list(omtrek) + [(-x, y) for x, y in reversed(omtrek[1:-1])]
+
+
 class Blok(Relief):
     def __init__(self, laag, hoog, stap, bodem):
         """laag, hoog = hoeken van het vlak; bodem = zo diep (negatief) reiken de boorgaten."""
@@ -73,15 +78,19 @@ class Blok(Relief):
         lijf = hoog - dik * (1 - np.sqrt(np.clip(1 - np.clip(q, 0, 1) ** 2.2, 0, 1))) - hol * np.clip(1 - (np.hypot(x - kom[0], y - kom[1]) / wijd) ** 2, 0, 1)
         self.h = np.maximum(self.h, np.where(q < 1, lijf, self.bodem))
 
-    def berg(self, hart, maat, top, draai=0.0, k=0.010, rond=2.2):
-        """Bolle massa die vloeiend overloopt in wat er al staat, zoals een wang of een wenkbrauw."""
-        q, _, _ = self.ovaal(hart, maat, draai)
-        self.vloei(np.where(q < 1, self.bodem + (top - self.bodem) * np.clip(1 - np.clip(q, 0, 1) ** rond, 0, 1) ** (1 / rond), self.bodem), k)
+    def berg(self, hart, maat, top, draai=0.0, k=0.010, rond=2.2, voet=None):
+        """Bolle massa die vloeiend overloopt in wat er al staat, zoals een wang of een voorhoofd. voet = de hoogte waar hij begint: zonder voet
+        komt hij steil uit de bodem omhoog, met een voet vlak onder het oppervlak wordt het een flauwe bult."""
+        self._bult(self.ovaal(hart, maat, draai)[0], top, k, rond, voet)
 
-    def wal(self, lijn, breed, hoog, k=0.010, rond=2.2):
-        """Hetzelfde langs een lijn: een neusrug, een lip."""
+    def wal(self, lijn, breed, hoog, k=0.010, rond=2.2, voet=None):
+        """Hetzelfde langs een lijn: een neusrug, een kaak."""
         q, t, _ = self._bij(lijn, breed)
-        self.vloei(np.where(q < 1, self.bodem + (deel(t, hoog) - self.bodem) * np.clip(1 - np.clip(q, 0, 1) ** rond, 0, 1) ** (1 / rond), self.bodem), k)
+        self._bult(q, deel(t, hoog), k, rond, voet)
+
+    def _bult(self, q, top, k, rond, voet):
+        voet = self.bodem if voet is None else voet
+        self.vloei(np.where(q < 1, voet + (top - voet) * np.clip(1 - np.clip(q, 0, 1) ** rond, 0, 1) ** (1 / rond), self.bodem), k)
 
     def vloei(self, h, k):
         a, b = self.h, h
