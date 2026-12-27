@@ -394,10 +394,11 @@ function lus(nu) {
   if (nieuw === 2) { motor.lijstNieuw = true; for (const c of motor.kaskades) c.vers = false; onrustig(8); } else if (nieuw) S.schaduwLater = true;
   if (S.schaduwLater && (beweegt || stroom.aantal === model.paginas.length)) { S.schaduwLater = false; for (const c of motor.kaskades) c.vers = false; }
   if (beweegt) { if (S.stil > 2) meet.t.length = meet.gpuRij.length = 0; S.stil = 0; S.gewicht = 0; S.rust = false; } else S.stil++;
-  if (went || klok) onrustig(3);
   // Achter de film is het model niet te zien. Dan is een beeld per seconde genoeg: zo staat alles vast op de videokaart, en blijft de film vloeiend.
   // Leeft de lucht, dan is het beeld nooit af. Sta je stil, dan is dertig keer per seconde genoeg: wolken schuiven dan minder dan een beeldpunt per beeld.
-  const leeft = !!weer?.leeft, traag = leeft && S.stil > 30 && !S.onrust && !weer.loopt && !meting?.bezig;
+  const leeft = !!weer?.leeft, volgt = leeft && S.stil > 60;        // volgt: het beeld telt al kort mee, en loopt vanzelf mee met de belichting en de zon
+  if ((went && !volgt) || klok) onrustig(3);
+  const traag = leeft && S.stil > 30 && !S.onrust && !weer.loopt && !meting?.bezig;
   if (traag && nu - getekend < 30) return;
   if ((S.rust && !leeft) || (bedekt && nu - getekend < 1000)) {
     meet.t.length = 0;
@@ -417,7 +418,7 @@ function lus(nu) {
   // en waait het geluid op zijn eigen klok. Elk beeld mag: het geluid laat zelf weg wat niet verandert.
   if (weer) { geluid.wind(weer.nu.wind, weer.leeft ? weer.tel : undefined); geluid.regen(weer.nu.regen, weer.nat.stenen, weer.nat.plassen); }
   const kaart = zonlicht.zonDeel > 0 ? kiesSchaduw(nu, zonlicht.zon) : -1;
-  if (kaart >= 0) onrustig(6);
+  if (kaart >= 0 && !volgt) onrustig(6);
   const druk = S.onrust > 0;
   if (druk) { S.onrust--; S.gewicht = Math.min(S.gewicht, 10); }
   const drempel = stil ? Math.min(S.drempel, KEUZE.stilDrempel) : S.drempel * R.grover;
@@ -426,7 +427,7 @@ function lus(nu) {
   motor.teken({
     oog: loper.oog, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.zicht, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
     belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, wolken: weer?.wolken, loopt: weer?.loopt, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
-    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: leeft && [weer.valt ? 9 : 0, 16, 60], scherpte: stil ? 0.25 : 0.45,
+    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: leeft && [weer.valt ? 9 : 0, 32, 60], scherpte: stil ? 0.25 : 0.45,
     sluiter: beweegt && !S.direct ? S.blur / 480 / Math.max(dt, 1 / 240) : 0,        // in beelden: zo waait het bij 30 beelden per seconde even ver uit als bij 120
   });
   S.gewicht++;

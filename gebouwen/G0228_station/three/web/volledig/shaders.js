@@ -766,8 +766,10 @@ fn oudBeeld(uv: vec2f) -> vec4f {
   // Regen beweegt alleen op straat, tot 14 m ver (KRINGEN). Alleen daar telt het verleden kort mee. De rest staat stil en stapelt door, ook al wordt er
   // elk beeld opnieuw getekend: een dunne draad heeft honderden beelden nodig, anders valt hij in stukjes uiteen.
   var hoogstens = t.hoogstens; var grens = t.grens;
-  if (t.kort.z > 0.0) { hoogstens = min(hoogstens, t.kort.z); }
-  if (t.kort.y > 0.0 && dichtst <= 0.0) { hoogstens = min(hoogstens, t.kort.y); if (grens == 0.0) { grens = 1.15; } }
+  // Bladeren en gras waaien, en smeren uit als ze even lang meetellen als een muur. Ze zijn aan hun groen te herkennen: een eigen laag ervoor kost
+  // geheugen. Groen houtwerk telt daardoor ook korter mee; dat is niet te zien.
+  if (t.kort.z > 0.0) { hoogstens = min(hoogstens, mix(t.kort.z, 12.0, smoothstep(0.06, 0.15, m1.z / max(m1.x, 1e-4)))); }
+  if (t.kort.y > 0.0 && dichtst <= 0.0) { hoogstens = min(hoogstens, t.kort.y); }        // niet bijknippen: een draad dunner dan een beeldpunt telt hier als lucht, en viel dan in stukjes uiteen
   if (t.kort.x > 0.0 && dichtst > 0.0) {
     let c = vec4f(pu.x * 2.0 - 1.0, 1.0 - pu.y * 2.0, dichtst, 1.0); let w = dot(t.diep, c); let ver = smoothstep(8.0, 14.0, 1.0 / max(w, 1e-6));
     if (dot(t.hoogte, c) < 0.3 * w && ver < 1.0) { hoogstens = min(hoogstens, mix(t.kort.x, 400.0, ver)); if (grens == 0.0) { grens = 1.15 + 8.0 * ver; } }
