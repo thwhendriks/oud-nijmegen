@@ -131,12 +131,13 @@ const DEELTONEN = [[0.5, 0.4, 26], [1, 0.5, 16], [1.189, 0.65, 13], [1.4985, 0.2
 /** Hoe een vloer klinkt onder een schoen met een leren zool en een hak. tikken: [Hz, sterkte, nagalm in s] van wat er meetrilt, waar raakt() er telkens een bosje van
  *  maakt, want een enkele toon klinkt als een trommel; ruis: [van Hz, tot Hz, sterkte, s] van het
  *  tikken zelf; gruis: hetzelfde voor zand en steentjes onder de zool; korrels: [aantal, van Hz, tot Hz, sterkte] losse steentjes; zacht: hoe veel doffer de teen is.
- *  sterk brengt elke stap op hetzelfde niveau; zie KLANKEN. */
+ *  sterk brengt elke stap op hetzelfde niveau; zie KLANKEN. Tegel, steen en hout volgen per octaaf een meting, zie [meting.voet] in geluid.toml; straat is steen
+ *  met meer zand. De andere vloeren zijn geschat. */
 const VLOEREN = {
-  tegel: { sterk: 19.9, tikken: [[190, 0.35, 0.045], [430, 0.5, 0.032], [800, 0.75, 0.024], [1250, 0.55, 0.017], [2300, 0.34, 0.012], [3700, 0.2, 0.008]], ruis: [1800, 9000, 0.04, 0.0035], gruis: [3000, 9000, 0.048, 0.048] },
-  steen: { sterk: 24.9, tikken: [[160, 0.5, 0.04], [400, 0.75, 0.028], [630, 0.55, 0.02], [1200, 0.3, 0.012], [2200, 0.14, 0.008]], ruis: [1400, 7500, 0.03, 0.004], gruis: [2500, 8500, 0.087, 0.064] },
-  straat: { sterk: 27.5, tikken: [[145, 0.55, 0.038], [390, 0.75, 0.025], [620, 0.5, 0.017], [1150, 0.24, 0.01]], ruis: [1000, 6500, 0.03, 0.005], gruis: [2200, 8000, 0.126, 0.07] },
-  hout: { sterk: 20.8, tikken: [[100, 0.2, 0.07], [175, 0.45, 0.06], [285, 0.6, 0.05], [510, 0.6, 0.036], [940, 0.45, 0.024], [1800, 0.2, 0.013]], ruis: [900, 5000, 0.03, 0.004], gruis: [2000, 7000, 0.05, 0.05] },
+  tegel: { sterk: 32.8, tikken: [[260, 0.065, 0.026], [500, 0.434, 0.02], [1000, 0.75, 0.014], [2000, 0.484, 0.0085], [4000, 0.046, 0.005]], ruis: [1800, 9000, 0.0134, 0.0035], gruis: [3000, 9000, 0.0161, 0.048] },
+  steen: { sterk: 29.8, tikken: [[125, 0.093, 0.025], [250, 0.119, 0.021], [500, 0.66, 0.017], [1000, 0.658, 0.011], [2000, 0.75, 0.007], [4000, 0.228, 0.0045]], ruis: [1400, 7500, 0.0241, 0.004], gruis: [2500, 8500, 0.0707, 0.064] },
+  straat: { sterk: 29.8, tikken: [[125, 0.093, 0.025], [250, 0.119, 0.021], [500, 0.66, 0.017], [1000, 0.658, 0.011], [2000, 0.75, 0.007], [4000, 0.228, 0.0045]], ruis: [1000, 6500, 0.0241, 0.005], gruis: [2200, 8000, 0.0948, 0.07] },
+  hout: { sterk: 20.7, tikken: [[260, 0.277, 0.05], [500, 0.542, 0.038], [1000, 0.676, 0.025], [2000, 0.75, 0.014], [4000, 0.519, 0.008]], ruis: [900, 5000, 0.0356, 0.004], gruis: [2000, 7000, 0.059, 0.05] },
   metaal: { sterk: 17.1, tikken: [[210, 0.4, 0.06], [460, 0.4, 0.07], [900, 0.45, 0.09], [1700, 0.4, 0.09], [2900, 0.4, 0.07], [4300, 0.4, 0.05]], ruis: [1800, 9000, 0.04, 0.003], gruis: [3000, 9000, 0.042, 0.05] },
   grind: { sterk: 20, tikken: [[105, 0.5, 0.035], [240, 0.25, 0.02]], ruis: [900, 5000, 0.08, 0.02], gruis: [1200, 7000, 0.12, 0.09], korrels: [75, 1100, 5600, 0.34], zacht: 1 },
   gras: { sterk: 63.9, tikken: [[78, 0.4, 0.045], [150, 0.3, 0.025]], ruis: [300, 1400, 0.1, 0.02], gruis: [1500, 6500, 0.09, 0.1], zacht: 1 },
@@ -322,14 +323,15 @@ class Bron {
   wissel(w) { this.vorig = this.weg; this.weg = new Weg(w); this.over = 0; }
 }
 
-/** De ruimte om je heen: een stuk vroege weerkaatsingen op vaste tijden, en daarna een netwerk van lijnen dat steeds zachter rondgaat. Twee groepen van acht
- *  lijnen, zodat het eerst snel en daarna langzaam kan wegsterven, zoals onder de kap. */
+/** De ruimte om je heen: een stuk vroege weerkaatsingen op vaste tijden, en daarna een netwerk van lijnen dat steeds zachter rondgaat. Twee groepen van
+ *  zestien lijnen, zodat het eerst snel en daarna langzaam kan wegsterven, zoals onder de kap. Met acht korte lijnen bleef er een toon hangen, als van een
+ *  pauk; zie galm in toets_klank.mjs. */
 const VAKKEN = [0.0015, 0.01, 0.02, 0.035, 0.05, 0.08, 0.12], AANTAL = [4, 6, 9, 9, 13, 13];       // s: grenzen van het vroege deel, en het aantal weerkaatsingen per stuk en per oor
-const LIJNEN = [29.1, 33.7, 37.9, 41.3, 46.7, 51.1, 56.9, 63.1, 31.3, 35.9, 39.7, 44.9, 48.7, 54.1, 60.3, 67.7], MAAT = 4096, SMEER = [1.13, 2.41, 4.07, 6.31];             // ms
+const PER = 16, LIJNEN = [0.2, 0.7].flatMap((x) => Array.from({ length: PER }, (_, i) => 36 * (84 / 36) ** ((i + x) / PER))), MAAT = 4096, SMEER = [1.13, 2.41, 4.07, 6.31];             // ms
 class Galm {
   constructor(fs, kans) {
     this.fs = fs; const N = (this.N = 2 ** Math.ceil(Math.log2(0.16 * fs))); this.M = N - 1; this.w = 0;
-    this.scherp = [0, 1, 2].map(() => new Float32Array(N)); this.gesmeerd = [0, 1, 2].map(() => new Float32Array(N)); this.laat = [0, 1].map(() => new Float32Array(N));
+    this.vroeg = AANTAL.map(() => new Float32Array(N)); this.laat = [0, 1].map(() => new Float32Array(N));
     this.kL = pool(KNIP[0], fs); this.kM = pool(KNIP[1], fs); this.s = new Float64Array(4);
     this.smeer = SMEER.map((ms) => ({ b: new Float32Array(Math.round((ms / 1000) * fs)), i: 0 })); const midden = SMEER.reduce((a, b) => a + b, 0) / 1000;
     const maak = (n, k) => Array.from({ length: n }, (_, i) => ({ d: Math.round((VAKKEN[k] + ((i + 0.15 + 0.7 * kans()) / n) * (VAKKEN[k + 1] - VAKKEN[k]) - (k > 1 ? midden : 0)) * fs), t: kans() < 0.5 ? -1 : 1 }));
@@ -337,21 +339,21 @@ class Galm {
     const scheef = (T) => { let e = 0; for (const [van, tot] of [[88, 177], [177, 354], [354, 707], [707, 1414]]) { let s = 0; for (let q = 0; q < 7; q++) { const w = (6.2832 * van * (tot / van) ** ((q + 0.5) / 7)) / fs; let a = 0, b = 0; for (const { d, t } of T) { a += t * Math.cos(w * d); b += t * Math.sin(w * d); } s += (a * a + b * b) / T.length / 7; } e += Math.log(s) ** 2; } return e; };
     this.tikken = AANTAL.map((n, k) => [0, 1].map(() => { let best = null, m = Infinity; for (let keer = 0; keer < 60; keer++) { const T = maak(n, k), e = scheef(T); if (e < m) { m = e; best = T; } } return best; }));
     const priem = (n) => { for (;; n++) { let k = 2; while (k * k <= n && n % k) k++; if (k * k > n) return n; } };
-    this.lijn = LIJNEN.map((ms, j) => ({ m: priem(Math.round((ms / 1000) * fs)), b: new Float32Array(MAAT * Math.ceil(fs / 48000)), lo: 0, mi: 0, g: new Float32Array(3).fill(0.5), uit: new Float32Array(BLOK), na: Math.max(1, Math.round((0.12 - midden - (ms / 1000) * (1 - (((j * 5) % 8) + kans()) / 8)) * fs)), teken: kans() < 0.5 ? -1 : 1, golf: j % 4 === 1 ? 0.31 + 0.23 * kans() : 0, fase: kans() }));
-    this.lw = 0; this.som = [0, 1].map((h) => this.lijn.slice(h * 8, h * 8 + 8).reduce((a, l) => a + l.m, 0)); this.midden = midden * fs;          // midden: zo veel later komt het zwaartepunt van een wolkje
-    this.na = [0, 1].map((h) => this.midden + this.lijn.slice(h * 8, h * 8 + 8).reduce((a, l) => a + l.na / 8, 0));                                 // zo laat gaat het geluid gemiddeld de lijnen in
+    this.lijn = LIJNEN.map((ms, j) => ({ m: priem(Math.round((ms / 1000) * fs)), b: new Float32Array(MAAT * Math.ceil(fs / 48000)), lo: 0, mi: 0, g: new Float32Array(3).fill(0.5), uit: new Float32Array(BLOK), na: Math.max(1, Math.round((0.12 - midden - (ms / 1000) * (1 - (((j * 5) % PER) + kans()) / PER)) * fs)), teken: kans() < 0.5 ? -1 : 1, golf: j % 2 ? 0.31 + 0.23 * kans() : 0, fase: kans() }));
+    this.lw = 0; const groep = (h) => this.lijn.slice(h * PER, h * PER + PER); this.som = [0, 1].map((h) => groep(h).reduce((a, l) => a + l.m, 0)); this.midden = midden * fs;          // midden: zo veel later komt het zwaartepunt van een wolkje
+    this.na = [0, 1].map((h) => this.midden + groep(h).reduce((a, l) => a + l.na / PER, 0));                                 // zo laat gaat het geluid gemiddeld de lijnen in
     this.kort = new Float32Array(18); this.in = new Float32Array(6); this.doel = null; this.balans = new Float32Array(2).fill(1); this.nieuw = true;
   }
   /** vorm: uit vormVan in ruimte.js. kort: energie per vroeg stuk en toonhoogte; D en T: per groep en toonhoogte de energie per seconde en de nagalmtijd (s). */
   zet(vorm, meteen) {
     const { fs } = this, H = [], weg = (s, t) => 10 ** ((-3 * s) / (fs * klem(t, 0.12, 14)));          // zo veel zachter is het na s monsters bij nagalmtijd t
     if (meteen) { this.nieuw = true; this.leeg(); }
-    for (let h = 0; h < 2; h++) for (let b = 0; b < 3; b++) H.push(Math.sqrt((Math.max(0, vorm.D[h * 3 + b]) * this.som[h]) / (64 * fs)) * weg(this.na[h], vorm.T[h * 3 + b]));
+    for (let h = 0; h < 2; h++) for (let b = 0; b < 3; b++) H.push(Math.sqrt((Math.max(0, vorm.D[h * 3 + b]) * this.som[h]) / (PER * PER * fs)) * weg(this.na[h], vorm.T[h * 3 + b]));
     this.doel = { kort: Float32Array.from(vorm.kort, (e, i) => Math.sqrt(Math.max(0, e) / AANTAL[Math.floor(i / 3)])), in: H, T: vorm.T };
     // de dempers in de lijnen: zo dat de octaven van elke toonhoogte samen in de gevraagde tijd wegsterven
     const reactie = OCTAVEN.map((f) => [this.kL, this.kM].map((k) => { const c = Math.cos((6.2832 * f) / fs), s = Math.sin((6.2832 * f) / fs), re = 1 - (1 - k) * c, im = (1 - k) * s, d = re * re + im * im; return [(k * re) / d, (-k * im) / d]; }));
     this.lijn.forEach((l, j) => {
-      const h = j >> 3, doel = [0, 1, 2].map((b) => weg(l.m, vorm.T[h * 3 + b])), g = [...doel];
+      const h = j < PER ? 0 : 1, doel = [0, 1, 2].map((b) => weg(l.m, vorm.T[h * 3 + b])), g = [...doel];
       for (let keer = 0; keer < 10; keer++) for (let b = 0; b < 3; b++) {
         const [van, tot] = GROEP[b], macht = Math.max(1, (0.25 * vorm.T[h * 3 + b] * fs) / l.m); let e = 0;          // na zo veel rondjes, 15 dB zachter, moet het kloppen
         for (let o = van; o < tot; o++) { const [[ar, ai], [mr, mi]] = reactie[o], re = g[0] * ar + g[1] * (mr - ar) + g[2] * (1 - mr), im = g[0] * ai + g[1] * (mi - ai) - g[2] * mi; e += (re * re + im * im) ** macht / (tot - van); }
@@ -361,12 +363,12 @@ class Galm {
     });
   }
   /** Alles eruit, voor als je ergens anders bent neergezet. */
-  leeg() { for (const a of [...this.scherp, ...this.gesmeerd, ...this.laat, ...this.smeer.map((s) => s.b), ...this.lijn.map((l) => l.b)]) a.fill(0); this.s.fill(0); for (const l of this.lijn) l.lo = l.mi = 0; }
+  leeg() { for (const a of [...this.vroeg, ...this.laat, ...this.smeer.map((s) => s.b), ...this.lijn.map((l) => l.b)]) a.fill(0); this.s.fill(0); for (const l of this.lijn) l.lo = l.mi = 0; }
 
   /** W: wat de ruimte in gaat. Telt de galm bij L en R op. */
   vul(W, L, R, n, stap) {
     if (!this.doel) return;
-    const { M, w, scherp, gesmeerd, laat, s, kL, kM, doel, kort, balans } = this, a = this.nieuw ? 1 : stap.a, h = this.nieuw ? 1e9 : stap.h, zacht = this.nieuw ? 1 : 1 - Math.exp(-n / (this.fs * 0.12));
+    const { M, w, vroeg, laat, s, kL, kM, doel, kort, balans } = this, a = this.nieuw ? 1 : stap.a, h = this.nieuw ? 1e9 : stap.h, zacht = this.nieuw ? 1 : 1 - Math.exp(-n / (this.fs * 0.12));
     this.nieuw = false;
     for (let i = 0; i < 18; i++) kort[i] = glijd(kort[i], doel.kort[i], a, h);
     const u = this.in; for (let i = 0; i < 6; i++) u[i] = glijd(u[i], doel.in[i], a, h);
@@ -374,35 +376,36 @@ class Galm {
     const Y = X; Y.set(W.subarray(0, n));
     for (const f of this.smeer) { const { b } = f, m = b.length; let { i: q } = f; for (let i = 0; i < n; i++) { const v = b[q], y = v - 0.62 * Y[i]; b[q] = Y[i] + 0.62 * y; Y[i] = y; if (++q === m) q = 0; } f.i = q; }
     {
-      const [a0, a1, a2] = scherp, [b0, b1, b2] = gesmeerd, [c0, c1] = laat;
+      const [v0, v1, v2, v3, v4, v5] = vroeg, [c0, c1] = laat, [a0, a1, a2, b0, b1, b2, d0, d1, d2, e0, e1, e2, f0, f1, f2, g0, g1, g2] = kort;          // per stuk meteen op sterkte, dan hoeft dat niet bij elke weerkaatsing
       let [l, m, p, q] = s;
       for (let i = 0; i < n; i++) {
-        const k = (w + i) & M, x = W[i] + 1e-18, y = Y[i]; l += kL * (x - l); m += kM * (x - m); a0[k] = l; a1[k] = m - l; a2[k] = x - m;
-        p += kL * (y - p); q += kM * (y - q); const o = p, r = q - p, t = y - q; b0[k] = o; b1[k] = r; b2[k] = t; c0[k] = u[0] * o + u[1] * r + u[2] * t; c1[k] = u[3] * o + u[4] * r + u[5] * t;
+        const k = (w + i) & M, x = W[i] + 1e-18, y = Y[i]; l += kL * (x - l); m += kM * (x - m); const n1 = m - l, n2 = x - m; v0[k] = a0 * l + a1 * n1 + a2 * n2; v1[k] = b0 * l + b1 * n1 + b2 * n2;
+        p += kL * (y - p); q += kM * (y - q); const r = q - p, t = y - q; v2[k] = d0 * p + d1 * r + d2 * t; v3[k] = e0 * p + e1 * r + e2 * t; v4[k] = f0 * p + f1 * r + f2 * t; v5[k] = g0 * p + g1 * r + g2 * t;
+        c0[k] = u[0] * p + u[1] * r + u[2] * t; c1[k] = u[3] * p + u[4] * r + u[5] * t;
       }
       s[0] = l; s[1] = m; s[2] = p; s[3] = q;
     }
-    // het vroege deel
-    for (let k = 0; k < 6; k++) {
-      const [r0, r1, r2] = k < 2 ? scherp : gesmeerd, e0 = kort[k * 3], e1 = kort[k * 3 + 1], e2 = kort[k * 3 + 2];
-      if (e0 + e1 + e2 < 1e-5) continue;
-      for (let oor = 0; oor < 2; oor++) { const uit = oor ? R : L, b = balans[oor]; for (const { d, t } of this.tikken[k][oor]) { const x0 = e0 * t * b, x1 = e1 * t * b, x2 = e2 * t * b, van = w - d + this.N; for (let i = 0; i < n; i++) { const q = (van + i) & M; uit[i] += x0 * r0[q] + x1 * r1[q] + x2 * r2[q]; } } }
+    // het vroege deel, met de weerkaatsingen in tweetallen: dat rekent sneller
+    for (let k = 0; k < 6; k++) for (let oor = 0; oor < 2; oor++) {
+      const uit = oor ? R : L, r = vroeg[k], T = this.tikken[k][oor], g = balans[oor], nu = w + this.N; let j = 0;
+      for (; j + 1 < T.length; j += 2) { const x = T[j].t * g, y = T[j + 1].t * g, a = nu - T[j].d, b = nu - T[j + 1].d; for (let i = 0; i < n; i++) uit[i] += x * r[(a + i) & M] + y * r[(b + i) & M]; }
+      if (j < T.length) { const x = T[j].t * g, a = nu - T[j].d; for (let i = 0; i < n; i++) uit[i] += x * r[(a + i) & M]; }
     }
     // het late deel: lezen en dempen, mengen, en terugschrijven met wat er nieuw bij komt
     const B = this.lijn[0].b.length - 1, lw = this.lw;
     for (const l of this.lijn) {
       const { b, m, uit, g } = l; let { lo, mi } = l;
       for (let k = 0; k < 3; k++) g[k] += (l.naar[k] - g[k]) * zacht;
-      const [g0, g1, g2] = g;
-      if (l.golf) {                                       // een paar lijnen worden heel langzaam langer en korter, anders gaat het fluiten
-        l.fase += (l.golf * n) / this.fs; l.fase -= Math.floor(l.fase); const nu = 7 * Math.sin(6.2832 * l.fase); let d = m - 8 + (l.was ?? nu); const dd = (nu - (l.was ?? nu)) / n; l.was = nu;
-        for (let i = 0; i < n; i++) { d += dd; const q = lw + i - d + b.length, j = Math.floor(q), f = q - j, x0 = b[(j - 1) & B], x1 = b[j & B], x2 = b[(j + 1) & B], x3 = b[(j + 2) & B], x = x1 + 0.5 * f * (x2 - x0 + f * (2 * x0 - 5 * x1 + 4 * x2 - x3 + f * (3 * (x1 - x2) + x3 - x0))); lo += kL * (x - lo); mi += kM * (x - mi); uit[i] = g0 * lo + g1 * (mi - lo) + g2 * (x - mi); }
-      } else for (let i = 0; i < n; i++) { const x = b[(lw + i - m + b.length) & B]; lo += kL * (x - lo); mi += kM * (x - mi); uit[i] = g0 * lo + g1 * (mi - lo) + g2 * (x - mi); }
+      const g2 = g[2], g1 = g[1] - g2, g0 = g[0] - g[1];           // laag, midden en hoog zijn verschillen van lo, mi en x: zo hoeft dat niet per monster
+      if (l.golf) {                                       // de helft van de lijnen wordt heel langzaam langer en korter, anders gaat het fluiten
+        l.fase += (l.golf * n) / this.fs; l.fase -= Math.floor(l.fase); const nu = 12 * Math.sin(6.2832 * l.fase); let d = m + (l.was ?? nu); const dd = (nu - (l.was ?? nu)) / n; l.was = nu;
+        for (let i = 0; i < n; i++) { d += dd; const q = lw + i - d + b.length, j = Math.floor(q), f = q - j, x0 = b[(j - 1) & B], x1 = b[j & B], x2 = b[(j + 1) & B], x3 = b[(j + 2) & B], x = x1 + 0.5 * f * (x2 - x0 + f * (2 * x0 - 5 * x1 + 4 * x2 - x3 + f * (3 * (x1 - x2) + x3 - x0))); lo += kL * (x - lo); mi += kM * (x - mi); uit[i] = g0 * lo + g1 * mi + g2 * x; }
+      } else for (let i = 0; i < n; i++) { const x = b[(lw + i - m + b.length) & B]; lo += kL * (x - lo); mi += kM * (x - mi); uit[i] = g0 * lo + g1 * mi + g2 * x; }
       l.lo = Math.abs(lo) < 1e-20 ? 0 : lo; l.mi = Math.abs(mi) < 1e-20 ? 0 : mi;
     }
-    for (let k = 0; k < 16; k++) { const { uit } = this.lijn[k], l = k & 1 ? -balans[0] : balans[0], r = k & 2 ? -balans[1] : balans[1]; for (let i = 0; i < n; i++) { L[i] += l * uit[i]; R[i] += r * uit[i]; } }
-    for (let h2 = 0; h2 < 16; h2 += 8) for (let d = 1; d < 8; d *= 2) for (let j = 0; j < 8; j++) if (!(j & d)) { const p = this.lijn[h2 + j].uit, q = this.lijn[h2 + j + d].uit; for (let i = 0; i < n; i++) { const x = p[i], y = q[i]; p[i] = x + y; q[i] = x - y; } }
-    for (let j = 0; j < 16; j++) { const l = this.lijn[j], { b, uit } = l, c = laat[j >> 3], t = l.teken * l.eerder, van = w - l.na + this.N; for (let i = 0; i < n; i++) b[(lw + i) & B] = uit[i] * 0.35355339 + t * c[(van + i) & M]; }
+    for (let k = 0; k < 2 * PER; k++) { const { uit } = this.lijn[k], l = k & 1 ? -balans[0] : balans[0], r = k & 2 ? -balans[1] : balans[1]; for (let i = 0; i < n; i++) { L[i] += l * uit[i]; R[i] += r * uit[i]; } }
+    for (let h2 = 0; h2 < 2 * PER; h2 += PER) for (let d = 1; d < PER; d *= 2) for (let j = 0; j < PER; j++) if (!(j & d)) { const p = this.lijn[h2 + j].uit, q = this.lijn[h2 + j + d].uit; for (let i = 0; i < n; i++) { const x = p[i], y = q[i]; p[i] = x + y; q[i] = x - y; } }
+    for (let j = 0; j < 2 * PER; j++) { const l = this.lijn[j], { b, uit } = l, c = laat[j < PER ? 0 : 1], t = l.teken * l.eerder, van = w - l.na + this.N; for (let i = 0; i < n; i++) b[(lw + i) & B] = uit[i] / 4 + t * c[(van + i) & M]; }
     this.lw = (lw + n) & B; this.w = (w + n) & M;
   }
 }

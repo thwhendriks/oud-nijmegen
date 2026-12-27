@@ -1,10 +1,10 @@
 // Doet de geluidsmotor (web/volledig/klank.js) wat ruimte.js uitrekent? Meet het gemaakte geluid zelf na, zonder browser.
 //
 //   node toets_klank.mjs hoofd      hoeveel later en zachter komt een geluid in het verste oor aan, per richting?
-//   node toets_klank.mjs galm       een klap op vaste plekken: klopt de nagalm, het begin ervan en de sterkte?
+//   node toets_klank.mjs galm       een klap op vaste plekken: klopt de nagalm, het begin ervan en de sterkte, en blijft er geen toon hangen?
 //   node toets_klank.mjs lopen      een wandeling met aanhoudende bronnen: springt of klikt er iets?
 //   node toets_klank.mjs grens      lopen, rennen en springen met alles aan: hoe vaak wordt het geluid ingehouden, en hoor je het terugkomen?
-//   node toets_klank.mjs geluiden   elk geluid los, op 1 m: is het zo sterk als geluid.toml zegt, en waar zit de meeste energie?
+//   node toets_klank.mjs geluiden   elk geluid los, op 1 m: is het zo sterk als geluid.toml zegt, waar zit de meeste energie, en volgen de stappen de meting?
 //   node toets_klank.mjs wat        wat hoor je op elk standpunt van de kijker, en hoe luid is het bij je oor?
 //   node toets_klank.mjs opname <map>   neemt op elk standpunt op wat je hoort: twee klappen in je handen, een paar stappen, en dan de plek zelf
 //   node toets_klank.mjs snel       hoeveel rekentijd en geheugen kost het? Voor het geheugen: node --expose-gc
@@ -18,6 +18,7 @@ import { Regie } from '../../web/volledig/geluid.js';
 import { KLANKEN, Klank } from '../../web/volledig/klank.js';
 import { standpunten } from '../../web/volledig/lopen.js';
 import { leesKlank, maakGalm, maakRuimte, nagalmtijd, rondom } from '../../web/volledig/ruimte.js';
+import { leesInstellingen } from './klankmodel.mjs';
 
 const FS = 48000, N = 128, BEGIN = 2048, [, , WAT = 'alles'] = process.argv, dB = (x) => 10 * Math.log10(Math.max(x, 1e-30)), r1 = (x, n = 1, l = 6) => x.toFixed(n).padStart(l);
 let fout = 0;
@@ -76,7 +77,7 @@ function hoofd() {
 }
 
 function galm(G = station(), plekken = VAST) {
-  const T = G.kop.tijden, fijn = Array.from({ length: 801 }, (_, k) => k * 0.01), pct = (a, b) => (a / b - 1) * 100;
+  const T = G.kop.tijden, fijn = Array.from({ length: 801 }, (_, k) => k * 0.01), pct = (a, b) => (a / b - 1) * 100, hangt = [];
   console.log('Een klap van 1 pascal op 1 m. Gemaakt geluid om uitgerekend, zonder het rechtstreekse geluid\n               nagalm (s) laag | midden | hoog                                 eerste 10 dB (s), midden   sterkte (dB) laag | midden | hoog');
   for (const [naam, oor] of Object.entries(plekken)) {
     const v = rondom(G, oor, []), h = G.hier(G.bij(oor)), K = motor([{ nr: 1, klank: 'proef', p: [0, 0, -1] }], { ...v, vlakken: [], wegen: [[1, recht(0, 0, -1, [0, 0, 0], v.som)]] });
@@ -87,7 +88,23 @@ function galm(G = station(), plekken = VAST) {
     // de grens van 10% en 1,5 dB geldt voor 500 tot 2000 Hz. Laag en hoog mogen iets ruimer: de berekening springt daar van octaaf naar octaaf, het gemaakte geluid loopt geleidelijk over
     uit.forEach((u, b) => { eis(Math.abs(pct(u.T, u.wT)) <= (b === 1 ? 10 : 15), `nagalm, ${['laag', 'midden', 'hoog'][b]}`); eis(Math.abs(u.S - u.wS) <= (b === 1 ? 1.5 : 2), `sterkte, ${['laag', 'midden', 'hoog'][b]}`); });
     eis(Math.abs(pct(uit[1].V, uit[1].wV)) <= 15, 'eerste 10 dB');
+    for (const x of oren) hangt.push(toon(x, t0));
   }
+  const h = [0, 1, 2].map((b) => hangt.reduce((s, x) => s + x[b], 0) / hangt.length); console.log(`Blijft er een toon hangen? Samenhang laag | midden | hoog, gemiddeld over de plekken: ${h.map((x) => r1(x, 2, 5)).join(' | ')}. Ruis geeft 0`);
+  h.forEach((x, b) => eis(x <= [0.25, 0.15, 0.1][b], `een toon in de galm, ${['laag', 'midden', 'hoog'][b]}`));
+}
+
+/** Blijft er een toon hangen? In een echte ruimte ziet het spectrum van de galm er elk moment anders uit, net als bij ruis. Blijft het gelijk, dan hoor je een toon,
+ *  als van een pauk. Geeft per toonhoogte de samenhang tussen twee stukken van 0,34 s, die 0,35 s na elkaar beginnen: 0 bij ruis, 1 bij een vaste toon. */
+function toon(x, van) {
+  const n = 16384, stuk = (a) => Float64Array.from({ length: n }, (_, i) => (x[a + i] || 0) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / n))), S = [0.15, 0.5].map((t) => stuk(van + Math.round(t * FS)));
+  return [[90, 354], [354, 1414], [1414, 2828]].map(([f0, f1]) => {
+    const k0 = Math.ceil((f0 * n) / FS), m = Math.floor((f1 * n) / FS) - k0, D = S.map((s) => {
+      const l = Array.from({ length: m }, (_, k) => { const c = 2 * Math.cos((2 * Math.PI * (k0 + k)) / n); let a = 0, b = 0; for (let i = 0; i < n; i++) { const y = s[i] + c * b - a; a = b; b = y; } return dB(a * a + b * b - c * a * b); }), r = Math.max(6, Math.round(m / 12));
+      const u = l.map((v, k) => { let e = 0, q = 0; for (let j = Math.max(0, k - r); j <= Math.min(m - 1, k + r); j++, q++) e += 10 ** (l[j] / 10); return Math.max(-25, v - dB(e / q)); }), g = u.reduce((p, q) => p + q, 0) / m; return u.map((v) => v - g);
+    });
+    const som = (a, b) => a.reduce((s, v, k) => s + v * b[k], 0); return som(D[0], D[1]) / Math.sqrt(som(D[0], D[0]) * som(D[1], D[1]));
+  });
 }
 
 /** Een wandeling langs luisterplekken, zo kort mogelijk van punt naar punt, ook door dichte deuren. Geeft de plek van het oor na s meter. */
@@ -164,6 +181,7 @@ export const LOS = {
   ...Object.fromEntries(['tegel', 'steen', 'straat', 'hout', 'metaal', 'grind', 'gras'].map((v) => [`voet_${v}`, ['voet', {}, 24, (g, i) => { if (i % 200 === 40) g.stap({ vloer: v }); }]])),
 };
 function geluiden() {
+  const { meting } = leesInstellingen(), som = (l) => dB(l.reduce((s, x) => s + 10 ** (x / 10), 0)), WEEG = [-16.1, -8.6, -3.2, 0, 1.2, 1, -1.1], tegenA = (l) => { const a = som(l.map((x, k) => x + WEEG[k])); return l.map((x) => x - a); };          // elk octaaf tegenover het geheel in dB(A)
   console.log('Elk geluid op 1 m met sterkte 1. Ernaast: dB(A) tegenover wat het hoort te zijn, de sterkste tertsen (Hz) en de verdeling over de octaven (dB, het sterkste op 0)\n                                          125  250  500   1k   2k   4k   8k');
   for (const [naam, [klank, keuze, duur, teken, meet = 'top', wind = 4, los = 0.1]] of Object.entries(LOS)) {
     const x = kaal(klank, keuze, duur, teken, wind), y = weegA(x), k = 1 - Math.exp(-1 / (0.125 * FS)); let e = 0, hoog = 0, laag = 0; const toppen = [];
@@ -174,6 +192,9 @@ function geluiden() {
     const o = OCT.map((f) => dB(energie(band(x, f)))), m = Math.max(...o), t = []; for (let q = -10; q <= 10; q++) { const f = 1000 * 2 ** (q / 3); t.push([Math.round(f), energie(band(band(x, f * 1.19), f * 0.84))]); } t.sort((a, b) => b[1] - a[1]);
     console.log(`${naam.padEnd(12)} ${r1(hoog)} dB(A) van 0${meet === 'top' ? ` (${String(toppen.length).padStart(3)} keer)` : '           '}  ${o.map((v) => r1(v - m, 0, 4)).join(' ')}   ${t.slice(0, 3).map((v) => v[0]).join(', ')}`);
     eis(Math.abs(hoog) <= 1.5, 'sterkte op 1 m');
+    const m0 = meting.voet[naam.replace('voet_', '')]?.map(tegenA); if (!m0) continue;
+    const af = tegenA(o).map((x, k) => x - m0.reduce((s, l) => s + l[k], 0) / m0.length); console.log(`             tegenover de meting   ${af.map((v) => r1(v, 0, 4)).join(' ')}`);          // 125 Hz en alles boven 3000 Hz mag ruimer: dat is bij een stap zacht, en het filter hier is minder steil dan dat van de meting
+    af.forEach((x, k) => eis(Math.abs(x) <= (k > 0 && k < 5 ? 2.5 : 5), `${naam} op ${OCT[k]} Hz`));
   }
 }
 
@@ -181,7 +202,7 @@ function geluiden() {
 export function regieVoor(G) { const R = new Regie(); R.vul({ ...G.kop, stoffen: G.R.kop.stoffen.map((s) => s.naam) }); return R; }
 // De standpunten van de kijker (zonder inhoud.json erbij: de vloer van de hal ligt op 0,64) en drie plekken binnen. Bij de open deuren loop je er binnen
 // langs, met het plein rechts van je
-export const PLEKKEN = [...standpunten({ z: [0.64] }), { naam: 'Bij de open deuren', oog: [-14.1, 2.26, -1.7], yaw: -Math.PI / 2, pitch: 0 }, { naam: 'Wachtkamer', oog: VAST.wachtkamer, yaw: 1.2, pitch: 0 }, { naam: 'In de tunnel', oog: VAST.tunnel, yaw: 0, pitch: 0 }];
+export const PLEKKEN = [...standpunten({ z: [0.64] }), { naam: 'Bij de open deuren', oog: [-14.1, 2.26, -1.7], yaw: -Math.PI / 2, pitch: 0 }, { naam: 'Wachtkamer', oog: VAST.wachtkamer, yaw: 1.2, pitch: 0 }, { naam: 'In de tunnel', oog: [2, -2.26, -32.5], yaw: 0, pitch: 0 }];
 /** Hoe luid is alles bij je oor op het moment dat het klinkt? Rechtstreeks en galm samen, in dB(A), voordat het volume zich aanpast. */
 function wat(G = station()) {
   const deel = {}, kolom = { verte: 'verte', blad: 'blad', mus: 'mus', merel: 'merel', kauw: 'kauw', duif: 'duif', kerkklok: 'luiklok', stationsklok: 'tik' }, som = (l) => 10 * Math.log10(l.reduce((a, x) => a + 10 ** (x / 10), 1e-9)), wind = 3;
@@ -225,8 +246,10 @@ export function wav([L, R]) {
 }
 /** Overal hetzelfde: na 1 en 2 tellen een klap, van 4 tot 7 een paar stappen heen, dan stil. Het begin, waarin het gehoor went, valt eraf. */
 export function proefOp(G, s, stil = 7, voor = 6) {
-  const loop = (t) => 1.35 * Math.max(0, Math.min(3, t - voor - 4)), v = [-Math.sin(s.yaw), 0, -Math.cos(s.yaw)]; let klap = null, n = 0;          // je klapt zelf
-  const [L, R] = neemWandeling(G, voor + 8 + stil, (t) => ({ ...s, oog: s.oog.map((x, k) => x + v[k] * loop(t)), loopt: true }), (R, t) => { klap ??= R.bron({ klank: 'klap', db: 84, p: s.oog, eigen: true }); if (t > voor + 1 + n && n < 2) { n++; klap.slag(1); } });
+  const v = [-Math.sin(s.yaw), 0, -Math.cos(s.yaw)], op = (m, y) => s.oog.map((x, k) => (k === 1 ? y : x + v[k] * m)), grond = (m, y) => rondom(G, op(m, y), []).vloer?.y, hoog = [s.oog[1]];
+  for (let i = 0; i < 17; i++) { const y = hoog[i], a = grond(i / 4, y), b = grond((i + 1) / 4, y); hoog.push(Math.abs(b - a) < 0.3 ? y + b - a : y); }          // om de kwart meter. Je oog volgt de vloer: die helt in de tunnel
+  const waar = (t) => { const m = 1.35 * Math.max(0, Math.min(3, t - voor - 4)), i = Math.floor(m * 4); return { ...s, oog: op(m, hoog[i] + (hoog[i + 1] - hoog[i]) * (m * 4 - i)), loopt: true }; }; let klap = null, n = 0;          // je klapt zelf
+  const [L, R] = neemWandeling(G, voor + 8 + stil, waar, (R, t) => { klap ??= R.bron({ klank: 'klap', db: 84, p: s.oog, eigen: true }); if (t > voor + 1 + n && n < 2) { n++; klap.slag(1); } });
   return [L.subarray(voor * FS), R.subarray(voor * FS)];
 }
 /** Lopen, rennen en springen met alles aan: hoe vaak moet de grens ingrijpen, hoe diep, en hoe snel komt het geluid daarna terug? Dat laatste mag je niet horen. */
