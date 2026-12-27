@@ -170,12 +170,14 @@ function geluiden() {
 
 /** De regie van de kijker, met alles wat er in het station klinkt. */
 export function regieVoor(G) { const R = new Regie(); R.vul({ ...G.kop, stoffen: G.R.kop.stoffen.map((s) => s.naam) }); return R; }
-export const PLEKKEN = standpunten({ z: [0.64] });          // zonder inhoud.json erbij: de vloer van de hal ligt op 0,64
+// De standpunten van de kijker (zonder inhoud.json erbij: de vloer van de hal ligt op 0,64) en drie plekken binnen. Bij de open deuren loop je er binnen
+// langs, met het plein rechts van je
+export const PLEKKEN = [...standpunten({ z: [0.64] }), { naam: 'Bij de open deuren', oog: [-14.1, 2.26, -1.7], yaw: -Math.PI / 2, pitch: 0 }, { naam: 'Wachtkamer', oog: VAST.wachtkamer, yaw: 1.2, pitch: 0 }, { naam: 'In de tunnel', oog: VAST.tunnel, yaw: 0, pitch: 0 }];
 /** Hoe luid is alles bij je oor op het moment dat het klinkt? Rechtstreeks en galm samen, in dB(A), voordat het volume zich aanpast. */
 function wat(G = station()) {
   const deel = {}, kolom = { verte: 'verte', blad: 'blad', mus: 'mus', merel: 'merel', kauw: 'kauw', duif: 'duif', kerkklok: 'luiklok', stationsklok: 'tik' }, som = (l) => 10 * Math.log10(l.reduce((a, x) => a + 10 ** (x / 10), 1e-9)), wind = 3;
   for (const [naam, los] of [...Object.entries(kolom), ['stap', 'voet_steen']]) { const [klank, keuze, , teken] = LOS[los], x = weegA(kaal(klank, keuze, 30, teken)), e = LIVE.map((l) => l.reduce((a, o) => a + energie(band(x, OCT[o])), 0)), s = e.reduce((a, b) => a + b); deel[naam] = e.map((v) => v / s); }
-  console.log(`dB(A) bij je oor, bij wind ${wind} m/s. Van een geluid met meer plekken de luidste; de stad en de bomen zijn alles bij elkaar\n${''.padEnd(16)}${[...Object.keys(kolom), 'eigen stap', 'nagalm (s)'].map((k) => k.padStart(13)).join('')}`);
+  console.log(`dB(A) bij je oor, bij wind ${wind} m/s. Van een geluid met meer plekken de luidste; de stad en de bomen zijn alles bij elkaar\n${''.padEnd(19)}${[...Object.keys(kolom), 'eigen stap', 'nagalm (s)'].map((k) => k.padStart(13)).join('')}`);
   for (const s of PLEKKEN) {
     const R = regieVoor(G); R.stap(0, s); const lijst = [...R.ruimte.values()].map(([nr, p, stroom]) => ({ nr, p, stroom, bij: stroom ? null : G.bij(p) })), v = rondom(G, s.oog, lijst), W = new Map(v.wegen), uit = {};
     for (const [naam, g] of Object.entries(G.kop.geluiden)) {
@@ -188,7 +190,7 @@ function wat(G = station()) {
     }
     R.vloer = v.vloer; const vloer = R.onder(s.oog);
     uit.stap = vloer ? vloer[1] + 10 * Math.log10(deel.stap.reduce((a, d, k) => a + d * (1 / 1.5 ** 2 + v.som[k]), 0)) : NaN;
-    console.log(`${s.naam.padEnd(16)}${[...Object.keys(kolom), 'stap'].map((k) => (Number.isFinite(uit[k]) && uit[k] > 0 ? uit[k].toFixed(0) : '-').padStart(13)).join('')}${r1(v.nagalm[1], 1, 13)}`);
+    console.log(`${s.naam.padEnd(19)}${[...Object.keys(kolom), 'stap'].map((k) => (Number.isFinite(uit[k]) && uit[k] > 0 ? uit[k].toFixed(0) : '-').padStart(13)).join('')}${r1(v.nagalm[1], 1, 13)}`);
   }
 }
 
@@ -219,7 +221,7 @@ export function proefOp(G, s, stil = 7, voor = 6) {
 }
 function opname(G = station()) {
   const map = resolve(process.argv[3] || 'opname'); mkdirSync(map, { recursive: true });
-  for (const s of [...PLEKKEN, { naam: 'Wachtkamer', oog: VAST.wachtkamer, yaw: 1.2, pitch: 0 }, { naam: 'In de tunnel', oog: VAST.tunnel, yaw: 0, pitch: 0 }]) { const o = proefOp(G, s), pad = join(map, `${s.naam.toLowerCase().replaceAll(' ', '_')}.wav`); writeFileSync(pad, wav(o)); console.log(pad); }
+  for (const s of PLEKKEN) { const o = proefOp(G, s), pad = join(map, `${s.naam.toLowerCase().replaceAll(' ', '_')}.wav`); writeFileSync(pad, wav(o)); console.log(pad); }
 }
 
 function snel() {

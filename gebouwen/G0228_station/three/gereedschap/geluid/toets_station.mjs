@@ -5,6 +5,7 @@
 //                                                  van stap tot stap een paar dB, en ook in het echt meet je een ruimte op een aantal punten (ISO 3382)
 //   node toets_station.mjs <werkmap> zicht [zaad]  ziet de kijker door dichte muren, of juist niet door open deuren?
 //   node toets_station.mjs <werkmap> bron [zaad]   hoe sterk is de galm van een bron ergens anders, tegen een berekening met die bron
+//   node toets_station.mjs <werkmap> deur          hetzelfde, maar dan in de hal bij de twee open deuren, met bronnen buiten
 //
 // De werkmap is die van galm.mjs. THREE_UIT en THREE_DELEN zoals daar. De nieuwe berekeningen hangen niet van de kijker af en blijven in de werkmap staan: na een
 // verandering in ruimte.js of in galm.mjs kost een toets alleen nog de vergelijking. Een ander zaad geeft andere willekeurige plekken.
@@ -83,9 +84,12 @@ if (WAT === 'zicht') {
   for (const [a, b] of [[0, 2], [2, 0], [0, 1], [1, 0]]) { const l = fout.filter((f) => f[0] === a && f[1] === b); if (l.length) console.log(`${naam[a]} -> ${naam[b]}: ${l.slice(0, 5).map((f) => `${f[2].map((x) => x.toFixed(1))} naar ${f[3].map((x) => x.toFixed(1))}`).join('; ')}`); }
 }
 
-if (WAT === 'bron') {
+if (WAT === 'bron' || WAT === 'deur') {
   const A = losse(400), paren = [];
-  for (let k = 0; paren.length < 160 && k < 1e5; k++) { const a = A[Math.floor(kans() * A.length)], q = A[Math.floor(kans() * A.length)], d = Math.hypot(...a.map((x, i) => q[i] - x)), ver = paren.length % 2 ? 12 : 45; if (d > (paren.length % 2 ? 3 : 12) && d < ver) paren.push([a, q, d]); }
+  // langs de deuren, van 0,8 tot 6 m naar binnen, en buiten op het plein, onder de luifel en hoog in de lucht
+  if (WAT === 'deur') for (const [x, z] of [[-13.4, -0.8], [-10.1, -0.8], [-13.4, -1.7], [-12, -1.7], [-10.1, -1.7], [-8, -1.7], [-13.4, -3], [-10.1, -3], [-12, -6], [-8, -6]])
+    for (const q of [[-10.1, 1.7, 6], [-13, 1.2, 14], [4, 1.7, 9], [-19, 1.7, 26], [-8.5, 5.9, 40], [-10, 8, 26]]) paren.push([[x, 2.26, z], q, Math.hypot(q[0] - x, q[1] - 2.26, q[2] - z)]);
+  else for (let k = 0; paren.length < 160 && k < 1e5; k++) { const a = A[Math.floor(kans() * A.length)], q = A[Math.floor(kans() * A.length)], d = Math.hypot(...a.map((x, i) => q[i] - x)), ver = paren.length % 2 ? 12 : 45; if (d > (paren.length % 2 ? 3 : 12) && d < ver) paren.push([a, q, d]); }
   const b = paren.map(([p]) => G.bij(p)), r = kaart.plekken(paren.map(([p, bron]) => ({ p, bron, zone: 0 })), LEEG, { ...REKEN, stralen: 32768, grondstof, zaad: 11, vakV: 200, bakV: 0.02, tijd: 6, tot: 4 }), V = { dicht: [], om: [] };
   console.log('oor -> bron                                               afstand  hoe        sterkte (dB t.o.v. 1 m, 500-2000 Hz): kijker om nieuw');
   paren.forEach(([p, q, d], i) => {
@@ -95,7 +99,7 @@ if (WAT === 'bron') {
     // in zicht telt alles bij elkaar: rechtstreeks, via de vloer en als galm. Uit zicht alleen de galm, want om een hoek buigen doet de berekening niet
     const zicht = u.soort === 2, nieuw = dB(e * 4 * Math.PI + (zicht ? 1 / d ** 2 : 0)), ons = dB(u.galm[1] + (zicht ? u.sterkte[1] / d ** 2 : 0));
     if (nieuw > -40) (zicht ? V.dicht : V.om).push(ons - nieuw);
-    if (i < 40) console.log(`${p.map((x) => x.toFixed(1).padStart(6)).join('')} -> ${q.map((x) => x.toFixed(1).padStart(6)).join('')}  ${rond(d, 1)} m  ${['alleen galm', 'door glas', 'vrij', 'om de hoek', 'ver'][u.soort].padEnd(11)} ${rond(ons, 1)} om ${rond(nieuw, 1)}  ${rond(ons - nieuw, 1)}`);
+    if (i < 40 || WAT === 'deur') console.log(`${p.map((x) => x.toFixed(1).padStart(6)).join('')} -> ${q.map((x) => x.toFixed(1).padStart(6)).join('')}  ${rond(d, 1)} m  ${['alleen galm', 'door glas', 'vrij', 'om de hoek', 'ver'][u.soort].padEnd(11)} ${rond(ons, 1)} om ${rond(nieuw, 1)}  ${rond(ons - nieuw, 1)}`);
   });
   console.log(`bron in zicht (dB): ${verdeling(V.dicht)}\nbron uit zicht (dB): ${verdeling(V.om)}`);
 }

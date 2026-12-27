@@ -12,6 +12,7 @@
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { inflateRawSync } from 'node:zlib';
 
 const SAMEN = 8;                 // pagina's per bestand: 16% meer op te halen dan met losse pagina's, en bijna zeven keer minder verzoeken
 const EERST = 1e6, KLEIN = 1.2e6, PLANTEN = 4e6;      // bytes: de vorm die er altijd is, de kleine maten van de texturen, de beplanting
@@ -26,6 +27,19 @@ export default function site({ DELEN, SITE, THREE_MAP, NM }) {
   pagina(web, naar, film(web, naar, THREE_MAP));
   const maten = readdirSync(naar, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => statSync(join(f.parentPath, f.name)).size);
   console.log(`site: ${maten.length} bestanden, ${(maten.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB, het grootste ${(Math.max(...maten) / 1e6).toFixed(1)} MB, in ${naar}`);
+}
+
+/** Hoort het geluid bij dit model? Anders klinkt een verbouwde hal nog als de oude. Geeft het merk van klank.bin en galm.bin, of niets als er geen geluid is. */
+export function geluidBij(DELEN, { gebouwd } = JSON.parse(readFileSync(join(DELEN, 'inhoud.json'), 'utf8'))) {
+  const namen = ['klank.bin', 'galm.bin'], er = namen.filter((f) => existsSync(join(DELEN, f))), merk = createHash('sha1');
+  if (!er.length) return undefined;
+  if (er.length < 2) throw new Error(`in ${DELEN} staat ${er[0]} zonder de andere helft van het geluid: draai geluid/galm.mjs`);
+  for (const f of namen) {
+    const d = readFileSync(join(DELEN, f)), z = inflateRawSync(d), kop = JSON.parse(z.subarray(4, 4 + z.readUInt32LE(0)).toString('utf8'));
+    if (kop.gebouwd !== gebouwd) throw new Error(`${f} hoort bij de bouw van ${kop.gebouwd || 'onbekend'}, het model is van ${gebouwd}: draai geluid/galm.mjs`);
+    merk.update(d);
+  }
+  return merk.digest('hex').slice(0, 10);
 }
 
 function knip(DELEN, data) {
@@ -60,7 +74,8 @@ function knip(DELEN, data) {
   }
   for (const f of readdirSync(DELEN)) if (/^(blokjes|botsen|gras|lucht|klank|galm|spiegel_\w+)\.bin$/.test(f)) cpSync(join(DELEN, f), join(data, f));
   // het geluid (geluid/galm.mjs) is er los bij te maken: het merk zorgt dat de versie hieronder dan ook verandert
-  if (['klank.bin', 'galm.bin'].every((f) => existsSync(join(DELEN, f)))) inhoud.geluid = createHash('sha1').update(readFileSync(join(DELEN, 'klank.bin'))).update(readFileSync(join(DELEN, 'galm.bin'))).digest('hex').slice(0, 10);
+  inhoud.geluid = geluidBij(DELEN, inhoud);
+  if (!inhoud.geluid) console.log('LET OP: er is geen geluid bij dit model (geluid/galm.mjs)');
   // de kijker zet de versie achter elke naam, en de browser haalt een naam die hij al heeft nooit opnieuw op
   inhoud.versie = createHash('sha1').update(JSON.stringify(inhoud)).digest('hex').slice(0, 10);
   schrijf('inhoud.json', JSON.stringify(inhoud));

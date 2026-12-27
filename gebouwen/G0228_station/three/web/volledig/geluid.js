@@ -18,16 +18,16 @@ export class Regie {
   constructor() {
     this.nr = 0; this.bronnen = new Map(); this.motor = []; this.ruimte = new Map(); this.weg = [];          // motor, ruimte en weg: wat nog verstuurd moet worden
     this.oor = null; this.stoffen = []; this.vloer = null; this.slaan = []; this.stappen = null; this.windkracht = 3; this.bomen = null;
-    this.voet = { fase: 0.6, was: null, lucht: false, val: 0, stil: 1 };
+    this.voet = { fase: 0.6, was: null, lucht: false, val: 0, stil: 1, maat: 1, toeval: 1 };
   }
   /** Wat er in het station klinkt. geluiden: uit geluid.toml. bomen: per groep [x, y, z, breed, m2 kroon]. stoffen: de namen bij de nummers van ruimte.js. */
   vul({ geluiden = {}, bomen = [], stoffen = [] }) {
     this.stoffen = stoffen;
-    for (const [naam, { klank, plekken = [], stromen = [], samen = 1, slaat, bomen: b, hoogstens = 4, eigen, db, vloeren, anders, tempo, ...rest }] of Object.entries(geluiden)) {
+    for (const [naam, { klank, plekken = [], stromen = [], samen = 1, slaat, bomen: b, hoogstens = 4, eigen, db, vloeren, anders, tempo, wisselt = 0, ...rest }] of Object.entries(geluiden)) {
       for (const [x, z, hard] of stromen) this.bron({ klank, db: hard, p: [x * 300, 30, z * 300], stroom: true, ...rest });
       for (const p of plekken) for (let k = 0; k < samen; k++) { const q = this.bron({ klank, db, p: k ? [p[0] + 0.8 * Math.sin(k * 2.4), p[1] + 0.1 * k, p[2] + 0.8 * Math.cos(k * 2.4)] : p, naam, ...rest }); if (slaat) this.slaan.push([slaat, q]); }
       if (b) this.bomen = { groepen: bomen.map(([x, y, z, breed, kroon]) => ({ p: [x, y, z], breed, db: db + 10 * Math.log10(kroon) })), hoogstens, klank, rest, plek: null };
-      if (eigen) { this.bron({ klank, db, p: [0, 0, 0], eigen: true, ...rest }); this.stappen = { db, vloeren, anders, tempo }; }
+      if (eigen) { this.bron({ klank, db, p: [0, 0, 0], eigen: true, ...rest }); this.stappen = { db, vloeren, anders, tempo, wisselt }; }
     }
   }
   /** Een geluid erbij. klank: een soort uit klank.js; db: dB(A) op 1 m; p: waar; stroom: p is geen plek maar een richting. De rest gaat naar die soort. */
@@ -70,8 +70,12 @@ export class Regie {
     if (v < 0.3) { if (V.stil < 0.8 && V.stil > 0.25) this.zetNeer(oog, 0.4); V.stil = 1; V.fase = 0.6; return; }          // je andere voet komt erbij
     if (v > 40) return;
     const s = v / SNEL, i = Math.max(1, T.findIndex(([x]) => x >= s)), [a, b] = s >= T.at(-1)[0] ? [T.at(-1), T.at(-1)] : [T[i - 1], T[i]], deel = b[0] > a[0] ? klem((s - a[0]) / (b[0] - a[0]), 0, 1) : 0;
-    V.fase += dt * (a[1] + (b[1] - a[1]) * deel);
-    if (V.fase >= 1) { V.fase %= 1; V.stil = 0; this.zetNeer(oog, klem(0.2 + 0.25 * v, 0.35, 1.7) * klem((HARDSTE[1] - v) / (HARDSTE[1] - HARDSTE[0]), 0, 1)); }
+    V.fase += dt * V.maat * (a[1] + (b[1] - a[1]) * deel);
+    if (V.fase >= 1) {
+      const toeval = () => (V.toeval = (V.toeval * 16807) % 2147483647) / 2147483647;
+      V.maat = 1 + 2.45 * this.stappen.wisselt * (toeval() + toeval() - 1);          // de ene stap duurt iets langer dan de andere
+      V.fase %= 1; V.stil = 0; this.zetNeer(oog, klem(0.2 + 0.25 * v, 0.35, 1.7) * klem((HARDSTE[1] - v) / (HARDSTE[1] - HARDSTE[0]), 0, 1));
+    }
   }
 
   // ---- de bomen

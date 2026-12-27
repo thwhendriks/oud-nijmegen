@@ -78,4 +78,6 @@ stap opslag opslag
 stap delen delen
 stap geluid geluid
 [ "$DROOG" = "--droog" ] && exit 0
+# klank.bin en galm.bin zijn uitgerekend met een bouw: van een andere bouw klinkt een verbouwde hal nog als de oude
+THREE_DELEN="$DELEN" node "$G/delen.mjs" keur > "$LOG/keur.log" 2>&1 || { grep '^Error' "$LOG/keur.log"; stop "het geluid hoort niet bij dit model. Haal $BAK/geluid.klaar weg en geef dezelfde opdracht nog eens"; }
 zeg "KLAAR. Niet gepubliceerd: de data staat in $DELEN. Met \"node delen.mjs site\" komt de pagina erbij, in $SITE/volledig"
