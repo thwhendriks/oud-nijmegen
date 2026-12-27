@@ -68,6 +68,17 @@ for (const n of namen) {
 // de kleur van de laagstaande zon, tegen een berekening met 48 golflengten (LOGBOEK_THREE.md, 27 december 2026): rood gedeeld door groen
 const { makeEarthAtmosphere } = await import(pathToFileURL(join(T, 'lib/webgpu-sky-atmosphere.module.min.js'))), aarde = W.dampkring(makeEarthAtmosphere(), 1);
 for (const [hoogte, moet] of [[40, 1.07], [18, 1.15], [6, 1.53], [3, 2.11]]) { const [r, g] = W.doorDampkring(aarde, hoogte); goed(`kleur van de zon op ${hoogte} graden`, Math.abs(r / g / moet - 1) < 0.08, `rood/groen ${(r / g).toFixed(2)}, spectrum ${moet}`); }
+// Safari op een iPhone kan niet met override overweg. Alle programma's van de dampkring moeten dus zonder: hier met een nagemaakte videokaart
+{
+  Object.assign(globalThis, { GPUBufferUsage: {}, GPUTextureUsage: {}, GPUShaderStage: {} });
+  const { zonderOverrides } = await import(pathToFileURL(join(WEB, 'vast.js'))), { SkyAtmosphereLutRenderer } = await import(pathToFileURL(join(T, 'lib/webgpu-sky-atmosphere.module.min.js'))), gebouwd = [];
+  const ding = (q = {}) => ({ ...q, createView: () => ({}), destroy() {} }), kaart = new Proxy({ features: new Set(), limits: {}, queue: { writeBuffer() {} }, createShaderModule: (q) => q, createComputePipelineAsync: async (q) => { gebouwd.push(q.compute); return {}; } }, { get: (o, k) => (k in o ? o[k] : k === 'then' ? undefined : ding) });
+  const bouw = readFileSync(join(WEB, 'lucht.js'), 'utf8').match(/SkyAtmosphereLutRenderer\.createAsync\(zonderOverrides\(device\), \{ atmosphere: x\.basis, (.*) \}\);/)?.[1];
+  await SkyAtmosphereLutRenderer.createAsync(zonderOverrides(kaart), { atmosphere: makeEarthAtmosphere(), ...new Function(`return { ${bouw} }`)() }).catch((e) => console.log(e.message));
+  const tekst = gebouwd.map((c) => c.module.code).join('\n'), waarde = (n) => tekst.match(new RegExp(`const ${n}: \\w+ = ([^;]+);`))?.[1];
+  goed('geen override meer in de programma\'s van de dampkring', gebouwd.length === 4 && !/\boverride\b/.test(tekst) && gebouwd.every((c) => !c.constants), `${gebouwd.length} programma's`);
+  goed('de vaste getallen kloppen', waarde('SKY_VIEW_LUT_RES_X') === '256.0' && waarde('IS_Y_UP') === 'true' && waarde('USE_MOON') === 'false' && waarde('SAMPLE_COUNT') === '40' && Math.abs(waarde('HG_DRAINE_G_HG') - Math.exp(-(0.0990567 / (3.4 - 1.67154)))) < 1e-6, `druppel ${waarde('HG_DRAINE_G_HG')}`);
+}
 goed('een lage zon komt niet onder een gesloten dek', ['regen', 'zwaar'].every((n) => W.onderDek(S[n].dek, 1.4) < 0.2) && ['helder', 'licht', 'opklaring'].every((n) => W.onderDek(S[n].dek, 1.4) === 1) && namen.every((n) => W.onderDek(S[n].dek, 12) === 1), `mist ${W.onderDek(S.mist.dek, 1.4).toFixed(2)}`);
 if (process.argv[3]) {
   // de dakkaart: waar valt regen?
