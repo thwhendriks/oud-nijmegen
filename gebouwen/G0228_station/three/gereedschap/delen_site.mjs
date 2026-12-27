@@ -16,7 +16,7 @@ import { inflateRawSync } from 'node:zlib';
 
 const SAMEN = 8;                 // pagina's per bestand: 16% meer op te halen dan met losse pagina's, en bijna zeven keer minder verzoeken
 const EERST = 1e6, KLEIN = 1.2e6, PLANTEN = 4e6;      // bytes: de vorm die er altijd is, de kleine maten van de texturen, de beplanting
-const LIB = ['three/examples/jsm/libs/basis/basis_transcoder.js', 'three/examples/jsm/libs/basis/basis_transcoder.wasm', 'meshoptimizer/meshopt_decoder.js'];
+const LIB = ['three/examples/jsm/libs/basis/basis_transcoder.js', 'three/examples/jsm/libs/basis/basis_transcoder.wasm', 'meshoptimizer/meshopt_decoder.cjs'];     // .cjs: de vorm die ook als gewoon script werkt (werker.js)
 // voor het levende weer: [pakket, bestand, naam in lib/]. De licenties vragen dat hun tekst erbij blijft.
 const WEERLIB = [['suncalc', 'index.js', 'suncalc.js'], ['webgpu-sky-atmosphere', 'dist/1.x/webgpu-sky-atmosphere.module.min.js', 'webgpu-sky-atmosphere.module.min.js']];
 
@@ -24,7 +24,7 @@ export default function site({ DELEN, SITE, THREE_MAP, NM }) {
   const naar = join(SITE, 'volledig'), web = join(THREE_MAP, 'web');
   rmSync(naar, { recursive: true, force: true });
   for (const m of ['lib', 'data', 'film']) mkdirSync(join(naar, m), { recursive: true });
-  for (const f of LIB) cpSync(join(NM, f), join(naar, 'lib', f.split('/').pop()));
+  for (const f of LIB) cpSync(join(NM, f), join(naar, 'lib', f.split('/').pop().replace('.cjs', '.js')));        // niet elke webserver geeft .cjs als script
   if (WEERLIB.every(([p]) => existsSync(join(NM, p)))) for (const [p, f, n] of WEERLIB) { cpSync(join(NM, p, f), join(naar, 'lib', n)); cpSync(join(NM, p, 'LICENSE'), join(naar, 'lib', `${n}.LICENSE.txt`)); }
   knip(DELEN, join(naar, 'data'), existsSync(join(naar, 'lib', 'suncalc.js')));
   pagina(web, naar, film(web, naar, THREE_MAP));
@@ -57,7 +57,7 @@ export function weerBij(DELEN, data, lib, { gebouwd, zon }) {
   if (!gebouwd || !w.past_op?.includes(gebouwd)) throw new Error(`weer.json is niet getoetst op dit model (${gebouwd || 'onbekend'}), wel op: ${w.past_op?.join(', ') || 'geen enkel'}. ${hulp}`);
   const maten = (z) => [...z.richting, ...z.kleur, z.sterkte], a = w.zon && maten(w.zon), b = maten(zon);
   if (!a || a.some((x, i) => Math.abs(x - b[i]) > 1e-3 * (1 + Math.abs(b[i])))) throw new Error(`weer.json is gemaakt bij een andere zon dan die van dit model. ${hulp}`);
-  for (const n of ['weer_vast.bin', ...w.standen.map((s) => s.bestand)]) { const d = readFileSync(join(DELEN, n)); merk.update(d); writeFileSync(join(data, n), d); }
+  for (const n of ['weer_vast.bin', ...(w.dak ? ['weer_dak.bin'] : []), ...w.standen.map((s) => s.bestand)]) { const d = readFileSync(join(DELEN, n)); merk.update(d); writeFileSync(join(data, n), d); }
   return { ...w, merk: merk.digest('hex').slice(0, 10) };
 }
 

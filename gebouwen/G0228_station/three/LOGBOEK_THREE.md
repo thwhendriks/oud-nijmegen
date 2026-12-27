@@ -2699,6 +2699,28 @@ Daarna op de openbare pagina nagekeken:
 
 **Niet nagekeken:** de motor van Safari, omdat de videokaart in gebruik was, en een echte telefoon.
 
+## Levend weer, ronde 3: regen (issue 264) — 2026-12-27, Claude Opus 5.6
+
+Het weer kan nu regenen, en de straat reageert daarop. Zes soorten weer werken: helder, licht bewolkt, zwaar bewolkt, mist, regen en opklaring.
+
+- **Water op straat** (`water` en `natheid` in `weer.js`): regen vult eerst een laagje op de stenen en dan de kuilen. Zon en wind drogen dat weer op, de stenen eerder dan de plassen. Een keuze op het oog (C).
+- **Natte stenen** (`vast` in `shaders.js`): donkerder en gladder, op alles wat naar boven ligt en genoeg open lucht ziet. Hoeveel lucht een plek ziet stond al in de lichtkaart: de straat ziet meer dan 0,7, onder de luifel de helft, onder de perronkap hoogstens een derde. Zo blijft het daar droog.
+- **Plassen**: de plekken uit het gebakken model. Ze groeien en drogen op, met kringen van druppels tot 14 m.
+- **Vallende regen** (`regen.js`): vier gordijnen op 1,8 tot 22 m, vast in de ruimte, achter wat er staat en niet onder een dak. Daarvoor is er een dakkaart uit het model: `weer_dak.bin`, 13 kB.
+- **Lantaarns in natte keien**: de acht dichtstbijzijnde van de twintig bollen, alleen in het donker. Er wordt niet gekeken of er een gebouw tussen staat.
+
+Onderweg gevonden en hersteld, alles in het levende weer dat nog niet online staat:
+
+| Fout | Oorzaak | Oplossing |
+|---|---|---|
+| Lamplicht was groen in een bewolkte nacht (zat al in PR 279; die nacht was alleen bij helder weer bekeken) | het reliëf komt uit de verhouding van twee waarden die dan zo klein zijn dat het afronden per kleur meetelt | een ondergrens van 3e-5 |
+| Dunne draden vielen bij regen in stukjes uiteen (gezien door de review-agent) | bij regen gold het hele beeld als veranderlijk, en telden er maar 9 beelden mee in plaats van 400 | alleen de straat binnen 14 m, waar kringen in de plassen lopen, telt kort mee; de rest stapelt door. In beeld gecontroleerd |
+| Stoepranden lichtten bij regen op als een witte lijn (gezien door de review-agent) | tegels en kasseien spiegelen het rondom-beeld van het plein, met het station erin; de stoeprand gebruikte het algemene buitenbeeld, met vooral lucht. Gemeten op dezelfde plek: 0,195 tegen 0,039. Een eerdere verklaring, een ontbrekend vlies water, bleek in beeld niet de oorzaak | `trottoirband` en `bandvoet` gebruiken nu ook het beeld van het plein (`motor.js`) |
+| Grijze waas onder de perronkap bij regen en mist | nevel kreeg ook onder een dak het volle daglicht | onder een dak nog 0,12 daarvan |
+| Oranje plassen onder een grijze lucht | muren in het spiegelbeeld hielden de avondzon van de bak | per richting het licht van nu tegen dat van toen |
+
+**Gemeten** op een Mac mini M1 in Chromium zonder scherm, 1280 x 720, met het model van 27 december (16.47 uur) en een vrije videokaart: vijf rondes om en om, mediaan per beeld. Zonder levend weer 7,8 ms; zwaar bewolkt overdag 7,1 en 's avonds 7,4; regen overdag 7,7 en 's avonds 7,6. Regen kost dus 0,3 tot 0,6 ms. Zwaar bewolkt is goedkoper dan het gewone beeld, vermoedelijk doordat er dan geen zonneschaduw is. Geheugen voor het weer: 24,3 MB. Op een telefoon is het nog niet gemeten. Zonder levend weer is het plein gelijk aan main: 0,12 tot 0,17 van 255 verschil, tegen 0,12 tussen twee opnames van main.
+
 ## 27 december 2026: het volume volgt de wind, en de bomen ruisen op de vlagen in beeld (#266, Claude Opus 5.6)
 
 De sessie van het levende weer (#264) vroeg of het windgeluid goed klinkt tot 8 m/s. Dat was niet zo. Online speelt het niet: daar waait het hoogstens 6 m/s.
@@ -2921,6 +2943,29 @@ minuten, waarvan 69 voor het licht.
 **Wordt het model nog zwaarder,** dan is de kleurstap de volgende om aan te pakken. Hij laadt voor elke portie het hele station, terwijl het vuil in de hoeken hoogstens 0,7 m ver kijkt
 (`_vuil` in `materialen.py`). Nagerekend op het vorige model: bij een stapel van een miljoen driehoeken liggen er binnen die afstand meestal nog een half tot anderhalf miljoen, in plaats van alle 6,7 miljoen.
 Alleen de lange stukken gietijzer langs het perron hebben er 3,2 miljoen om zich heen. Dat is niet gebouwd.
+
+## 27 december 2026: het model compacter ingepakt, met meshoptimizer 1.3 (#230, Claude Opus 5.6)
+
+Uit het doorlopen van three.js r188, die ook op meshoptimizer 1.3 overging. Wij gebruikten 0.25.
+
+| Het model van 26 december, 3.482 pagina's | 0.25 | 1.3 |
+|---|---|---|
+| Op te halen vorm | 214,0 MB | 208,4 MB (2,6% minder) |
+| Altijd nodig bij het openen | 7,1 MB | 6,9 MB |
+| Alle pagina's uitpakken en nalopen (Node) | 1,80 s | 1,61 s |
+
+- **Het model blijft hetzelfde.** Alle 3.482 pagina's komen na het uitpakken tot op de byte gelijk terug.
+- **Ook het vereenvoudigen is gelijk gebleven:** 284 van de 285 groepen zijn tot op de byte gelijk. Alleen het gietijzer, 3 miljoen driehoeken, kreeg een blokje minder op de 42.068.
+- **Het inpakken controleert zichzelf nu.** `delen.mjs` pakt elke stroom meteen weer uit en stopt bij een verschil. Dat is nodig: op stand 3 maakte de uitpakker van 0.25 fouten in 461 van de 4.104 stromen.
+- **Oud en nieuw werken door elkaar, beide kanten op.** De uitpakker die online staat (`ca3b17e8`) leest alle 3.482 nieuwe pagina's goed, en de nieuwe leest alle oude. Nagerekend in Node, met en zonder SIMD. Kijker en
+  model hoeven dus niet samen geplaatst te worden, en `alleen-code` kan gewoon.
+- **Na het samenvoegen eerst `npm ci`** in `gereedschap/`. Zonder dat mist `delen_site.mjs` het bestand `meshopt_decoder.cjs` en stopt het.
+- **De gewone kijker verandert niet.** Die houdt versie 0 van het formaat, want dat schrijft `EXT_meshopt_compression` voor.
+
+**Ook met het model dat nu online staat**, met het nieuwe beeldhouwwerk (6.042 pagina's): van 389,5 naar 381,8 MB, 2,0% minder. Opnieuw ingepakt, met `delen.mjs site` neergezet en in de kijker bekeken op het plein, in de
+hal en op het perron. Het verschil met het oude beeld is niet groter dan tussen twee opnamen van het oude. Dat geldt ook voor de nieuwe bestanden met de uitpakker die online staat. Niet nagekeken: Safari en een telefoon.
+
+Het grote model is hiervoor niet opnieuw gebouwd of geplaatst. De winst komt mee met de eerstvolgende levering die het model opnieuw inpakt.
 
 ## 27 december 2026: de wind is uit het geluid (#266, Claude Opus 5.6)
 

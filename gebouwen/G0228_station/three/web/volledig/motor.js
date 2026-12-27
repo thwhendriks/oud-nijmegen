@@ -14,7 +14,7 @@ import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dek
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
 
-const GEEN_WEER = Float32Array.from({ length: 36 }, (_, i) => (i > 3 && i < 11 ? 1 : 0));      // vanaf weerZon in Beeld: alles zoals het gebakken is
+const GEEN_WEER = Float32Array.from({ length: 76 }, (_, i) => ((i > 3 && i < 11) || i === 37 ? 1 : 0));      // vanaf weerZon in Beeld: alles zoals het gebakken is
 
 export async function vraagApparaat() {
   const geen = (tekst) => Object.assign(new Error(tekst), { webgpu: true });
@@ -42,7 +42,7 @@ export class Motor {
     const G = GPUBufferUsage;
     this.beeldData = new Float32Array(S.BEELD_MAAT);
     this.beeldBuf = this.buffer(S.BEELD_MAAT * 4, G.UNIFORM | G.COPY_DST);
-    this.stapelBuf = this.buffer(128, G.UNIFORM | G.COPY_DST);
+    this.stapelBuf = this.buffer(160, G.UNIFORM | G.COPY_DST);
     this.eindBuf = this.buffer(112, G.UNIFORM | G.COPY_DST);
     this.meetBuf = this.buffer(16, G.STORAGE | G.COPY_SRC);
     this.meetLees = Array.from({ length: 3 }, () => ({ b: this.buffer(16, G.MAP_READ | G.COPY_DST), vrij: true }));
@@ -144,7 +144,8 @@ export class Motor {
         if (l.kaart) { s.lm = l.kaart; s.lmZon = l.zon; }
         s.soort = { vc: info.soort === 'vc', lm: info.soort === 'lm', uv: g.uv, tegel: t ? (t.coord === 'lm' ? 'lm' : 'uv') : '', stenen: !!t?.stenen && this.keuze.stenen, nat: !!l.nat, rug: g.naam === 'buiten_lei_lm', wijzer: !!info.wijzer };
       }
-      zet(10, S.RONDOM.indexOf(g.zone === 'binnen' ? 'binnen' : !isGlas && ['kassei', 'trottoir'].includes(info.mat) ? 'plein' : 'buiten'));
+      // wat op het plein ligt spiegelt het station. Een stoeprand ook: met het beeld van 'buiten' spiegelde hij lucht, en lichtte hij in de regen wit op
+      zet(10, S.RONDOM.indexOf(g.zone === 'binnen' ? 'binnen' : !isGlas && ['kassei', 'trottoir', 'trottoirband', 'bandvoet'].includes(info.mat) ? 'plein' : 'buiten'));
       return s;
     });
     this.groepData = gd;
@@ -330,7 +331,7 @@ export class Motor {
     const [B, H] = this.uit;
     return { oog, vp: keer(perspectief(fov, B / H, DICHTBIJ), kijk(oog, yaw, pitch)), perRad: this.perRadBij(fov) };
   }
-  /** z: { oog, yaw, pitch, rol, schuif, fov, schaal, belichting, plaatselijk, licht, stil, hoogstens, grens, scherpte, schaduwKaart, kies } */
+  /** z: { oog, yaw, pitch, rol, schuif, fov, schaal, belichting, plaatselijk, licht, stil, hoogstens, grens, kort, scherpte, schaduwKaart, kies } */
   teken(z) {
     const { device, model } = this, q = device.queue, [B, H] = this.uit, D = this.beeldData;
     if (!this.stapelG) this.maakStapel();
@@ -411,9 +412,10 @@ export class Motor {
     for (let i = ruiten.length - 1; i >= 0; i--) doe(ruiten[i]);
     p.end();
     // 4. stapelen
-    const SD = new Float32Array(28), leeg = !this.vorig;
-    SD.set(leeg ? een() : keer(this.vorig.vp, omgekeerd(vp)), 0);
+    const SD = new Float32Array(40), leeg = !this.vorig, om = omgekeerd(vp);
+    SD.set(leeg ? een() : keer(this.vorig.vp, om), 0);
     SD.set([w, h, B, H, jx, jy, ...this.groot, z.hoogstens, z.grens, leeg ? 1 : z.belichting / this.vorig.belichting, leeg ? 1 : 0], 16);
+    if (z.kort) SD.set([om[1], om[5], om[9], om[13], om[3], om[7], om[11], om[15], z.kort], 28);
     q.writeBuffer(this.stapelBuf, 0, SD);
     this.tel = 1 - this.tel;
     const st = enc.beginRenderPass({ colorAttachments: [{ view: this.stapel[this.tel].createView(), loadOp: 'clear', storeOp: 'store' }], ...tijd(3) });
@@ -430,7 +432,8 @@ export class Motor {
     // 6. naar het scherm
     q.writeBuffer(this.eindBuf, 0, Float32Array.of(B, H, z.scherpte, this.nr % 64, ...z.plaatselijk, ...SD.subarray(0, 16), w, h, sluiter, (2 * H) / S.VAKKEN));
     const e = enc.beginRenderPass({ colorAttachments: [{ view: this.context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }], ...tijd(4) });
-    e.setPipeline(this.eindP); e.setBindGroup(0, this.eindG[this.tel]); e.draw(3); e.end();
+    e.setPipeline(this.eindP); e.setBindGroup(0, this.eindG[this.tel]); e.draw(3);
+    z.over?.(e, { diepte: this.diepte, breed: B, hoog: H, belichting: z.belichting }); e.end();
     if (T) { enc.resolveQuerySet(this.vragen, 0, 10, this.tijdBuf, 0); enc.copyBufferToBuffer(this.tijdBuf, 0, T.b, 0, 96); T.vrij = false; }
     q.submit([enc.finish()]);
     if (T) this.leesTijd(T, kS >= 0, !lijstKlaar);

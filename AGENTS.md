@@ -200,3 +200,6 @@ Blender leest TOML met `tomllib`; installeer daarvoor niets.
 - Betrouwbaarheid: A = meerdere foto's of tekeningen, B = deels afgeleid,
   C = afgeleid uit kaart, stijl en buurdelen.
 - De inventaris controleer je met `python3 scripts/controleer_inventaris.py inventaris`.
+- Schrijf je code met three.js, lees dan eerst <https://threejs.org/docs/llms-full.txt>: uitleg van de makers voor
+  AI-agents, met per versie wat er veranderde. Hij gaat over de nieuwste versie. De onze staat in
+  `gebouwen/G0228_station/three/gereedschap/package.json`.
