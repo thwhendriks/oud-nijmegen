@@ -48,7 +48,8 @@ export class Weerlaag {
     if (SOORTEN[soort]) this.doel = { ...SOORTEN[soort] };
     if (ruw) this.doel = Object.fromEntries(Object.entries(GRENS).map(([k, [laag, hoog]]) => [k, klem(ruw[k], laag, hoog)]));
     if (dek !== undefined) this.doel = meng2(SOORTEN.licht, SOORTEN.zwaar, dek);
-    if (meteen && STRAAT[soort]) this.water = { ...STRAAT[soort] };
+    // bij minder beweging ligt de straat er meteen zo bij: anders tekent een stil beeld door tot de laatste plas vol is
+    if ((meteen || !this.leeft) && STRAAT[soort]) this.water = { ...STRAAT[soort] };
     if (meteen) { this.nu = { ...this.doel }; this.lucht.haast = 3; this.meteen = 2; this.sprong++; }
     if (meteen || tijd !== undefined || !this.leeft) this.onrustig(60);
   }
