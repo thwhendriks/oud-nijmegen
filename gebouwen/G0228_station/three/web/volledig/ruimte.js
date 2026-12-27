@@ -56,7 +56,7 @@ export function maakRuimte(buf) {
   const golf = banden.map((b) => snelheid / Math.exp(b.reduce((s, k) => s + Math.log(kop.banden[k]), 0) / b.length));
 
   // ---------------------------------------------------------------- een straal
-  const raak = { t: 0, plaat: -1, stof: 0, nx: 0, ny: 0, nz: 0, doos: -1 };        // wat er geraakt is. nx, ny, nz: het vlak, naar de kant waar de straal vandaan kwam
+  const raak = { t: 0, plaat: -1, stof: 0, rug: 0, nx: 0, ny: 0, nz: 0, doos: -1 };        // wat er geraakt is. nx, ny, nz: het vlak, naar de kant waar de straal vandaan kwam
   let dozen = [];
 
   /** Welke plaat in dit blokje raakt de straal het eerst, tussen tin en tuit? g: begin van de straal, in blokjes. langs: over welke as hij het
@@ -88,7 +88,7 @@ export function maakRuimte(buf) {
       best = t; wie = k; kant = nd < 0 ? 1 : -1; zij = richel;
     }
     if (wie < 0) return false;
-    raak.t = best * C; raak.plaat = wie; raak.stof = stof[kant > 0 ? wie : wie + G]; raak.doos = -1;
+    raak.t = best * C; raak.plaat = wie; raak.stof = stof[kant > 0 ? wie : wie + G]; raak.rug = stof[kant > 0 ? wie + G : wie]; raak.doos = -1;
     if (zij) { raak.nx = langs === 0 ? -Math.sign(dx) : 0; raak.ny = langs === 1 ? -Math.sign(dy) : 0; raak.nz = langs === 2 ? -Math.sign(dz) : 0; }
     else { const r = richting[wie]; raak.nx = kant * RX[r]; raak.ny = kant * RY[r]; raak.nz = kant * RZ[r]; }
     return true;
@@ -138,7 +138,7 @@ export function maakRuimte(buf) {
     if (dy > -1e-4 || py <= kop.grond[0]) return false;
     const t = (kop.grond[0] - py) / dy;
     if (t >= ver) return false;
-    raak.t = t; raak.plaat = -1; raak.stof = kop.grond[1]; raak.doos = -1; raak.nx = raak.nz = 0; raak.ny = 1;
+    raak.t = t; raak.plaat = -1; raak.stof = raak.rug = kop.grond[1]; raak.doos = -1; raak.nx = raak.nz = 0; raak.ny = 1;
     return true;
   }
   /** Losse dozen die kunnen bewegen, zoals een wagon. doos: { midden, half, draai (rad, om de hoogte), stof }. */
@@ -152,7 +152,7 @@ export function maakRuimte(buf) {
     }
     if (wie < 0) return false;
     const d = dozen[wie], s = raak.nx;
-    raak.t = best; raak.plaat = -1; raak.doos = wie; raak.stof = d.stof;
+    raak.t = best; raak.plaat = -1; raak.doos = wie; raak.stof = raak.rug = d.stof;
     raak.nx = as === 0 ? s * d.c : as === 2 ? -s * d.s : 0; raak.ny = as === 1 ? s : 0; raak.nz = as === 0 ? s * d.s : as === 2 ? s * d.c : 0;
     return true;
   }
@@ -166,10 +166,11 @@ export function maakRuimte(buf) {
     let af = 0, wand = -1e9, uit = 2;
     for (let k = 0; k < 24 && d - af > LOS; k++) {
       if (!straal(ax + dx * af, ay + dy * af, az + dz * af, dx, dy, dz, d - af - LOS)) break;
-      const s = raak.stof * B, ver = af + raak.t, deel = Math.min(1, (ver * Math.abs(raak.nx * dx + raak.ny * dy + raak.nz * dz)) / OPEN);
-      if (!laatDoor[raak.stof]) { door.fill(0); return 0; }
-      // voor- en achterkant van dezelfde wand tellen samen een keer: de zwaarste van de twee
-      if (ver - wand > DUN) { for (let b = 0; b < B; b++) { door[b] *= hier[b]; hier[b] = tegen[s + b] ** deel; } } else for (let b = 0; b < B; b++) hier[b] = Math.min(hier[b], tegen[s + b] ** deel);
+      const s = raak.stof * B, r = raak.rug * B, ver = af + raak.t, deel = Math.min(1, (ver * Math.abs(raak.nx * dx + raak.ny * dy + raak.nz * dz)) / OPEN);
+      if (!laatDoor[raak.stof] || !laatDoor[raak.rug]) { door.fill(0); return 0; }
+      // voor- en achterkant van dezelfde wand tellen samen een keer: de zwaarste van de twee. Een ruit met vitrage erachter is in het rooster vaak een
+      // plaat, met glas aan de ene en gordijn aan de andere kant: kijk dus altijd ook naar de rug
+      if (ver - wand > DUN) { for (let b = 0; b < B; b++) { door[b] *= hier[b]; hier[b] = Math.min(tegen[s + b], tegen[r + b]) ** deel; } } else for (let b = 0; b < B; b++) hier[b] = Math.min(hier[b], Math.min(tegen[s + b], tegen[r + b]) ** deel);
       wand = ver; af = ver + 0.02; uit = 1;
     }
     for (let b = 0; b < B; b++) door[b] *= hier[b];
@@ -424,7 +425,7 @@ export function rondom(G, oor, bronnen) {
 
 // ---------------------------------------------------------------- in de browser: een eigen draad
 // Erin: { klank, galm } (de ingepakte bestanden), daarna { oor, bronnen: [[nr, plek, stroom], ...], weg: [nr, ...], dozen, sprong }. Alleen wat veranderd is
-// hoeft mee. Eruit: { klaar, geluiden, bomen, stoffen }, daarna telkens { ruimte, sprong, ms }.
+// hoeft mee. Eruit: { klaar, geluiden, bomen, stoffen } of { fout }, daarna telkens { ruimte, sprong, ms }.
 if (typeof WorkerGlobalScope === 'function' && self instanceof WorkerGlobalScope) {
   const pakUit = async (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(), bronnen = new Map();
   let R, G, vraag = null, bezig = false;
@@ -433,13 +434,12 @@ if (typeof WorkerGlobalScope === 'function' && self instanceof WorkerGlobalScope
     if (!vraag || !G) return;
     const { oor, sprong } = vraag, t = performance.now();
     vraag = null;
-    const ruimte = rondom(G, oor, [...bronnen.values()]);
-    postMessage({ ruimte, sprong, ms: performance.now() - t });
+    try { postMessage({ ruimte: rondom(G, oor, [...bronnen.values()]), sprong, ms: performance.now() - t }); } catch (e) { vraag ??= { oor, sprong }; console.error('geluid:', e.message); }          // de volgende plek maakt het dan af
   };
   self.onmessage = async ({ data }) => {
     if (data.klank) {
-      R = maakRuimte(await pakUit(data.klank)); G = maakGalm(await pakUit(data.galm), R);
-      for (const q of bronnen.values()) q.bij = G.bij(q.p);
+      try { R = maakRuimte(await pakUit(data.klank)); G = maakGalm(await pakUit(data.galm), R); } catch (e) { postMessage({ fout: `het klankmodel is niet te lezen: ${e.message}` }); return; }
+      for (const q of bronnen.values()) q.bij = q.stroom ? null : G.bij(q.p);
       postMessage({ klaar: true, geluiden: G.kop.geluiden, bomen: G.kop.bomen, stoffen: R.kop.stoffen.map((s) => s.naam) });
     }
     if (data.dozen && R) R.zetDozen(data.dozen);

@@ -3,7 +3,8 @@
 //   node toets_station.mjs <werkmap> galm [zaad]   op vaste en willekeurige plekken: gemengd uit de plekken eromheen, tegen een nieuwe berekening op de plek zelf.
 //                                                  De vijf vaste plekken zijn elk het gemiddelde van negen punten, op 1 m van elkaar: onder de kap scheelt de galm
 //                                                  van stap tot stap een paar dB, en ook in het echt meet je een ruimte op een aantal punten (ISO 3382)
-//   node toets_station.mjs <werkmap> zicht [zaad]  ziet de kijker door dichte muren, of juist niet door open deuren?
+//   node toets_station.mjs <werkmap> zicht [zaad]  ziet de kijker door dichte muren, of juist niet door open deuren? En komt er door een ruit of deur evenveel
+//                                                  geluid als in het volledige model, en heen evenveel als terug?
 //   node toets_station.mjs <werkmap> bron [zaad]   hoe sterk is de galm van een bron ergens anders, tegen een berekening met die bron
 //   node toets_station.mjs <werkmap> deur          hetzelfde, maar dan in de hal bij de twee open deuren, met bronnen buiten
 //
@@ -67,20 +68,31 @@ if (WAT === 'zicht') {
   // lijnen tussen twee willekeurige plekken, in het volledige model en in het rooster van de kijker
   const A = losse(700), paren = [];
   for (let k = 0; paren.length < 60000 && k < 3e6; k++) { const a = A[Math.floor(kans() * A.length)], q = A[Math.floor(kans() * A.length)], b = [q[0], q[1] + (kans() - 0.4) * 2.5, q[2]], d = Math.hypot(...a.map((x, i) => b[i] - x)); if (d > 1.5 && d < 35) paren.push([a, b, d]); }
-  const af = new Float32Array(paren.length), soort = new Uint8Array(paren.length).fill(2);
+  const af = new Float32Array(paren.length), soort = new Uint8Array(paren.length).fill(2), door = new Float32Array(paren.length).fill(1), wand = new Float32Array(paren.length).fill(-9), doek = new Uint8Array(paren.length), eerst = new Float32Array(paren.length).fill(1e9);
   let bezig = paren.map((_, i) => i);
-  const laat = Object.values(I.stof).map((s) => !!s.houdt_tegen_db);
+  const laat = Object.values(I.stof).map((s) => !!s.houdt_tegen_db), hangt = Object.values(I.stof).map((s) => (s.hangt_los ? 1 : 0)), tegen = Object.values(I.stof).map((s) => (s.houdt_tegen_db ? 10 ** (-live[1].reduce((a, b) => a + s.houdt_tegen_db[b], 0) / live[1].length / 10) : 0));
   for (let ronde = 0; ronde < 24 && bezig.length; ronde++) {
     const S = new Float32Array(bezig.length * 8);
     bezig.forEach((i, k) => { const [a, b, d] = paren[i], r = a.map((x, q) => (b[q] - x) / d); S.set([...a.map((x, q) => x + r[q] * af[i]), Math.max(1e-3, d - af[i] - 0.25), ...r, 0], k * 8); });
     const r = kaart.raak(S);
-    bezig = bezig.filter((i, k) => { if (r.t(k) < 0) return false; if (!laat[r.stof(k)]) { soort[i] = 0; return false; } soort[i] = 1; af[i] += r.t(k) + 1e-3; return paren[i][2] - af[i] > 0.25; });
+    bezig = bezig.filter((i, k) => { if (r.t(k) < 0) return false; const s = r.stof(k); if (!laat[s]) { soort[i] = 0; return false; }
+      // de andere kant van dezelfde ruit of deur telt niet nog eens; een gordijn ervoor wel. Zo gaat het ook in klank.metal
+      soort[i] = 1; af[i] += r.t(k) + 1e-3; eerst[i] = Math.min(eerst[i], af[i]); if (af[i] > wand[i] || doek[i] !== hangt[s]) { door[i] *= tegen[s]; wand[i] = af[i] + 0.8; doek[i] = hangt[s]; } return paren[i][2] - af[i] > 0.25; });
   }
   const tel = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], fout = [];
-  paren.forEach(([a, b], i) => { const k = R.recht(...a, ...b); tel[soort[i]][k]++; if (k !== soort[i]) fout.push([soort[i], k, a, b]); });
+  const ruit = [], om = [], half = R.B >> 1;
+  paren.forEach(([a, b, d], i) => {
+    const k = R.recht(...a, ...b), heen = R.door[half]; tel[soort[i]][k]++; if (k !== soort[i]) fout.push([soort[i], k, a, b]);
+    if (k !== 1 || eerst[i] < 3 || d - af[i] < 3) return;                             // vlak voor je neus gaat een deur of ruit half open: dat hoort zo
+    if (soort[i] === 1) ruit.push(dB(heen) - dB(door[i]));
+    if (R.recht(...b, ...a) === 1) om.push(dB(heen) - dB(R.door[half]));
+  });
   const naam = ['dicht', 'door glas of deur', 'vrij'];
   console.log(`${paren.length} lijnen.  in het echt:           kijker: ${naam.join(' | ')}`);
   tel.forEach((t, i) => console.log(`${naam[i].padStart(35)}  ${t.map((x) => `${String(x).padStart(6)} (${((x / t.reduce((p, q) => p + q, 0)) * 100).toFixed(2)}%)`).join('  ')}`));
+  console.log(`door een ruit, deur of gordijn (dB): ${verdeling(ruit)}, over ${ruit.length} lijnen\nheen tegen terug (dB): ${verdeling(om)}, over ${om.length} lijnen`);
+  const op90 = (a) => a.map(Math.abs).sort((x, y) => x - y)[Math.floor(0.9 * a.length)];
+  if (op90(ruit) > 4 || op90(om) > 1) { console.log('TE VER: door een ruit hoort 90% binnen 4 dB te zitten, en heen tegen terug binnen 1 dB'); process.exitCode = 1; }
   for (const [a, b] of [[0, 2], [2, 0], [0, 1], [1, 0]]) { const l = fout.filter((f) => f[0] === a && f[1] === b); if (l.length) console.log(`${naam[a]} -> ${naam[b]}: ${l.slice(0, 5).map((f) => `${f[2].map((x) => x.toFixed(1))} naar ${f[3].map((x) => x.toFixed(1))}`).join('; ')}`); }
 }
 
