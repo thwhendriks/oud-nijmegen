@@ -223,15 +223,15 @@ licht van lange, smalle vlakken is alleen op hun hoeken berekend. De planken van
 hoeken zitten tegen de eindmuren aan, waar bijna geen licht komt. Het volledige model (punt 37) heeft eigen licht
 en past de belichting per plek aan. Daar is dit opgelost.
 
-**39. De kijkers zijn niet op een echte telefoon gemeten.** De gewone kijker van 25 december liep goed op de telefoon van de
-beheerder, maar dat is één toestel. Snelheid en geheugen zijn alleen gemeten op telefoonformaat, in browsers op de
-computer. De grenzen voor geheugen en driehoeken zijn daardoor een eigen schatting. Dat geldt ook voor het volledige model uit
-punt 37, voor de motion blur daarin ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)) en voor de
-camerabewegingen ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). Het volledige model
-vraagt op telefoonformaat 0,6 tot 0,95 GB geheugen. Loopt een telefoon vast, dan begint de pagina de volgende keer zuiniger, en gaat
-het nog eens mis, dan komt de gewone kijker. Het volledige model heeft nu een meting met één knop ("Toestel meten",
-[issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)). Die staat sinds 27 december online, maar is nog niet op een
-telefoon gedraaid.
+**39. Het volledige model is op één echte telefoon gemeten.** Op een iPhone haalde het op 27 december 60 beelden per seconde op
+volle scherpte, met geluid aan. De traagste 5% zat op 57, de videokaart deed 10,3 ms over een beeld en de kijker had daar 426 MB
+in gebruik ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)). Hoe het gaat als het toestel warm wordt, is nog
+niet bekend, en andere telefoons zijn niet gemeten. De gewone kijker is op geen enkele telefoon gemeten. Verder zijn snelheid en
+geheugen alleen gemeten op telefoonformaat, in browsers op de computer. De grenzen voor geheugen en driehoeken zijn daardoor nog
+een eigen schatting, ook voor de motion blur ([issue 246](https://github.com/thwhendriks/oud-nijmegen/issues/246)) en voor de
+camerabewegingen ([issue 249](https://github.com/thwhendriks/oud-nijmegen/issues/249)). In een browser op de computer, op
+telefoonformaat, vraagt de hele pagina 0,6 tot 0,95 GB geheugen. Loopt een telefoon vast, dan begint de pagina de volgende keer
+zuiniger, en gaat het nog eens mis, dan komt de gewone kijker. Meten kan iedereen, met "Toestel meten" onder "Meer".
 
 **40. De pagina's lopen achter op `main`.** Ze worden met de hand gebouwd en gepubliceerd, en dat kost enkele uren
 rekentijd. Welke versie online staat, staat in `README.md`.
@@ -293,7 +293,8 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
   verandert niet.
 - Je kunt door dichte deuren en ruiten heen lopen. Vanaf een meter ervoor gaan ze voor je oren langzaam open.
 - Alleen de volledige kijker heeft geluid, de gewone kijker niet.
-- Het geluid is getest op een Mac, in Chrome en in de motor van Safari. Op een echte telefoon is het nog niet geprobeerd.
+- Het geluid is getest op een Mac, in Chrome en in de motor van Safari. Op een iPhone stond het aan tijdens de meting van punt 39.
+  Of het daar terugkomt na een andere app, een telefoontje of een vergrendeld scherm, is nog niet nagekeken.
 
 **47. Het levende weer in het volledige model is een proef** ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)).
 

@@ -80,9 +80,9 @@ bouwen kost anderhalf tot enkele uren.
   ([issue 213](https://github.com/thwhendriks/oud-nijmegen/issues/213)).
 - **De kleuren zijn een interpretatie:** alle bronnen zijn zwart-wit.
 - **Onder de perronkap en in de tunnel is het te donker** in de gewone kijker. In het volledige model is dat opgelost.
-- **De kijkers zijn niet op een echte telefoon gemeten.** De snelheid en het geheugen zijn alleen op telefoonformaat gemeten, in
-  browsers op de computer. Met "Toestel meten" kan dat nu met één knop, maar er is nog geen uitslag van een telefoon. Loopt een
-  telefoon vast, dan begint de pagina de volgende keer zuiniger, en daarna met de gewone kijker.
+- **Het volledige model is op één echte telefoon gemeten, een iPhone.** Daar haalt het 60 beelden per seconde op volle scherpte, met
+  geluid. Hoe het gaat als het toestel warm wordt, is nog niet bekend, en andere telefoons zijn niet gemeten. Loopt een telefoon
+  vast, dan begint de pagina de volgende keer zuiniger, en daarna met de gewone kijker.
 
 **Hoe het gemaakt wordt**
 
