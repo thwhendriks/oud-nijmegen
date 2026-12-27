@@ -3021,6 +3021,8 @@ veranderen langzaam van vorm. Vraagt iemand op zijn toestel om minder beweging, 
 | Bovenleiding en windwijzer vielen in stukjes uiteen | een nieuwe wolkenkoepel, het drogen van de straat, de belichting en de schaduwkaart lieten het stapelen steeds opnieuw beginnen; en de lucht werd elk beeld bijgeknipt | leeft de lucht en sta je stil, dan loopt het stapelen door: de lucht telt 32 beelden mee, de rest 60 |
 | Boomtoppen smeerden uit in een vlaag | bladeren telden even lang mee als muren | groen telt 12 beelden mee. Dat gaat op kleur, dus groen houtwerk ook |
 | Een oranje vlek op de natte straat bij regen (zat ook al in ronde 3) | het spiegelbeeld bevat een zijgevel in de avondzon van de bak, en de kijker dacht dat die toen in de schaduw stond | hoe licht het punt toen was, zegt nu hoeveel zon erop viel (`LEVEND` in `lucht.js`) |
+| Deurruiten op het perron spiegelden bij regen een zonnig perron (gezien door de review-agent) | het spiegelbeeld van het perron werd als geheel lichter of donkerder, met de avondzon er nog in | dezelfde som, nu bij het lezen van het beeld (`naarNu` in `shaders.js`). Warme, lichte plekken verliezen ook hun meeste kleur (0,8 op het oog, C) |
+| Bij regen en mist een dikke waas onder de kap, een wit trapgat en melkachtige ruiten | alleen onder de perronkap zelf telde nevel minder mee; in de tunnel en in de hal achter de deuren gold de volle buitenlucht | binnen telt nevel overal voor 0,03 (was 0,12 onder de kap; op het oog, C) |
 
 **Gemeten** op een Mac mini M1 in Chromium zonder scherm, vier rondes om en om, mediaan. Telefoonformaat is de telefooninstelling van de kijker op 402 x 874
 (getekend op 788 x 1714), niet een echte telefoon.

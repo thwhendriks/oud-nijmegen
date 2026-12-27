@@ -4,7 +4,7 @@ import { keer } from './wiskunde.js';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
-export const BEELD_MAAT = 248;             // getallen in Beeld
+export const BEELD_MAAT = 252;             // getallen in Beeld
 const KLEUR_HOOG = 0.7;                    // zoals in licht_opslag.py
 
 const srgb = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -42,6 +42,7 @@ struct Beeld {
   wolkSchuif: vec4f,              // zie Lucht.schaduw in lucht.js: verschuiving van de twee koepels met wolken (km)
   wolk: vec4f,                    // overvloeien tussen die twee, hoogte van de wolken (km), 1 als er wolkenschaduw is
   wind: vec4f,                    // hoe hard het op straat waait langs x en z (m/s); z: seconden. 0: niets beweegt
+  bakZon: vec4f,                  // het zonlicht van de bak; w: 1 als de zon nu op dezelfde plek staat als toen
 };
 @group(0) @binding(0) var<uniform> b: Beeld;
 // Waar de zon niet komt is het licht blauw van de hemel. Je oog went daaraan, een beeld niet: baksteen en hout onder de perronkap worden
@@ -330,14 +331,26 @@ fn omgeving(plek: vec3f, N: vec3f, V: vec3f, ruis: f32) -> i32 {
   let kap = max(vak(p, ${vak4('hoog')}, 1.5) * (1.0 - smoothstep(boog + 0.15, boog + 0.6, plek.y)), laag) * (1.0 - smoothstep(0.1, 0.5, N.y) * smoothstep(3.0, 4.0, plek.y));
   return select(eigen, PERRON, kap > ruis);
 }
-/** Onder een dak vangt nevel bijna geen daglicht: kijk je van onder een kap naar iets onder de kap (of naar de muur aan het eind), dan is hij donker. */
+/** Onder een dak vangt nevel bijna geen daglicht: kijk je van onder een kap naar iets onder de kap (of naar de muur aan het eind), dan is hij donker. HAL en hoger zijn alle beelden van binnen, zie RONDOM. */
 fn nevelDeel(plek: vec3f, V: vec3f) -> f32 {
   if (b.mist.w <= 0.0 || b.lamp.w < 0.5) { return 1.0; }
-  return select(1.0, 0.12, omgeving(plek + V * 2.5, V, V, 0.5) == PERRON);
+  return select(1.0, 0.03, omgeving(plek + V * 2.5, V, V, 0.5) >= HAL);        // ook in de tunnel, en in de hal achter een deur. 0,03 op het oog (C)
 }
 /** De beelden van buiten en van het plein leven mee met de lucht (weerlaag.js); de andere worden als geheel lichter of donkerder. */
 fn weerDeel(waar: i32) -> vec3f { if (waar < ${2}) { return vec3f(1.0); } return select(b.weerSpiegel.rgb, b.weerHal.rgb, waar == HAL); }
-fn rond(r: vec3f, wazig: f32, waar: i32) -> vec3f { return textureSampleLevel(rondom, klem, r, waar, wazig).rgb * weerDeel(waar); }
+/** Onder de kap staat in het spiegelbeeld een perron in de avondzon. Wat daar warm van kleur is en lichter dan steen onder de lucht alleen kan zijn, ving die
+ *  zon: dat deel gaat eraf, en komt terug als de zon weer zo staat. Dezelfde som als LEVEND in lucht.js. De lucht zelf is koel van kleur en telt niet mee. */
+fn naarNu(k: vec3f, waar: i32) -> vec3f {
+  if (b.weerZon.w < 0.5 || waar < PERRON) { return k * weerDeel(waar); }
+  let l = dot(k, HELDER); let warm = smoothstep(0.0, 0.3, (k.r - k.b) / max(l, 1e-5)); let hemel = b.hemelVlak.rgb * 0.5;
+  let ving = warm * clamp((l * 3.14159 / 0.3 - dot(hemel, HELDER)) / max(dot(b.bakZon.rgb, HELDER), 1e-4), 0.0, 1.0);
+  let nu = k * (hemel * b.weerSpiegel.rgb + b.bakZon.rgb * b.weerZon.rgb * (ving * b.bakZon.w)) / (hemel + b.bakZon.rgb * ving);
+  // de lage zon kleurde ook wat zijn licht weer van de stenen kreeg: haal daar de meeste kleur weg (0,8 op het oog, C). Donkere
+  // stenen onder de kap houden hun kleur
+  let zonNu = b.bakZon.w * min(dot(b.weerZon.rgb, HELDER), 1.0);
+  return mix(nu, vec3f(dot(nu, HELDER)), 0.8 * warm * smoothstep(0.1, 0.5, l * 3.14159 / 0.3 / dot(hemel, HELDER)) * (1.0 - zonNu));
+}
+fn rond(r: vec3f, wazig: f32, waar: i32) -> vec3f { return naarNu(textureSampleLevel(rondom, klem, r, waar, wazig).rgb, waar); }
 /** Onder het middenperron is de tunnel het spiegelbeeld van het deel onder het eerste perron, waar de beelden van de tunnel en de helling zijn gemaakt. */
 fn omgekeerd(plek: vec3f, waar: i32) -> vec3f { return vec3f(1.0, 1.0, select(1.0, -1.0, waar >= TUNNEL && plek.z < ${((SPOOR.van + SPOOR.tot) / 2).toFixed(2)})); }
 /** Een rondom-beeld is op één plek gemaakt (hart). Vanaf een andere plek zie je de rand van de kap of de overkant van de hal onder een andere hoek:
@@ -600,7 +613,7 @@ export function glas({ uv }, kwaliteit) {
   let ruw = min(max(g.kleur.w, 0.045) + max(max(dn.x, dn.y), dn.z), 1.0);
   let waar = omgeving(v.plek, N, V, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0)));
   var spiegel = vec3f(0.0);
-  if (waar == PERRON && ruw < 0.1) { spiegel = textureSampleLevel(rondomScherp, klem, vanuit(v.plek, reflect(-V, N), waar), 0.0).rgb * weerDeel(waar); } else { spiegel = spiegeling(v.plek, V, N, ruw - 0.045, waar); }
+  if (waar == PERRON && ruw < 0.1) { spiegel = naarNu(textureSampleLevel(rondomScherp, klem, vanuit(v.plek, reflect(-V, N), waar), 0.0).rgb, waar); } else { spiegel = spiegeling(v.plek, V, N, ruw - 0.045, waar); }
   if (waar != HAL) {
     // Bij grijs weer spiegelt een ruit geen blauwe lucht en felle wolken, maar hoogstens een geheel bewolkte hemel (CIE: laag boven de grond een derde
     // van recht boven) of de grond, die 0,3 van het licht terugkaatst.

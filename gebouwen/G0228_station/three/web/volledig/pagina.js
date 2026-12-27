@@ -317,6 +317,8 @@ function regel(nu) {
 
 // ---------------------------------------------------------------- het levende weer: zon, lucht en wolken van nu (weerlaag.js)
 let levendBezig = null;
+/** Het weer is nog een proef: alleen wie #levend in het adres heeft, ziet de schakelaar en meet het mee. */
+const weerProef = () => !!inhoud.weer && zoek.has('levend');
 /** Staat uit tot iemand het aanzet, en wordt dan pas opgehaald. In het adres: #levend&tijd=1937-06-21T19:15Z&soort=licht&tempo=60 (alle drie mogen weg). */
 function zetLevend(aan) {
   return (levendBezig = (levendBezig || Promise.resolve()).then(async () => {
@@ -356,8 +358,8 @@ function maakMeting() {
   meting = new Meting({
     motor, loper, S, KEUZE, onthoud, spring, bij: (naam) => punten.find((p) => p.naam === naam), ga: (p) => { kiesPunt(p); loper.ga(p); },
     laadt: () => planten.nog > 0 || stroom.onderweg > 0 || texturen.onderweg > 0 || stroom.binnen.length > 0, geheugen: () => { const s = stand(); return s.vorm + s.textuur + s.rest; },
-    weer: inhoud.weer && meetWeer,
-    toestel: () => [`Geluid: ${geluidTijdens(gehoord)}`, ...(inhoud.weer ? [] : ['Levend weer: zit niet in deze versie']), `Browser: ${navigator.userAgent}`, `Videokaart: ${motor.kaart || 'onbekend'}; scherm ${scherm()}`, `Kijker: ${document.documentElement.dataset.versie || 'los'}, model ${versie.replace('?v=', '')}, stand ${KEUZE.naam}${ZUINIG ? ', zuinig' : ''}${motor.fouten.length ? `; ${motor.fouten.length} fouten van de videokaart, de eerste: ${motor.fouten[0].slice(0, 160)}` : ''}`],
+    weer: weerProef() && meetWeer,
+    toestel: () => [`Geluid: ${geluidTijdens(gehoord)}`, ...(weerProef() ? [] : ['Levend weer: niet gemeten']), `Browser: ${navigator.userAgent}`, `Videokaart: ${motor.kaart || 'onbekend'}; scherm ${scherm()}`, `Kijker: ${document.documentElement.dataset.versie || 'los'}, model ${versie.replace('?v=', '')}, stand ${KEUZE.naam}${ZUINIG ? ', zuinig' : ''}${motor.fouten.length ? `; ${motor.fouten.length} fouten van de videokaart, de eerste: ${motor.fouten[0].slice(0, 160)}` : ''}`],
   });
   const kaart = $('meting'), uit = $('uitslag'), begin = $('meet-begin'), kopie = $('meet-kopie');
   const toon = ({ fase, tekst, klaar: af }) => { $('meet-fase').textContent = fase; uit.value = tekst; uit.hidden = kopie.hidden = !/^(Rondje|Ging mis)/m.test(tekst); schrijf(begin, af ? 'Nog eens' : 'Stoppen'); begin.disabled = false; $('meet-dicht').hidden = !af; };
@@ -370,7 +372,7 @@ function maakMeting() {
     try { await navigator.clipboard.writeText(uit.value); } catch { uit.focus(); uit.setSelectionRange(0, uit.value.length); goed = document.execCommand('copy'); }
     kopie.textContent = goed ? 'Gekopieerd' : 'Houd de tekst vast om te kopiëren'; setTimeout(() => { kopie.textContent = 'Kopieer de uitslag'; }, 2500);
   });
-  if (inhoud.weer) $('meet-fase').textContent = $('meet-fase').textContent.replace('13 minuten', '16 minuten');
+  if (weerProef()) $('meet-fase').textContent = $('meet-fase').textContent.replace('13 minuten', '16 minuten');
   if (zoek.has('meten')) film.voorbij.then(() => open(true));
 }
 /** Alleen het vaste rondje, voor het gereedschap. */
@@ -399,7 +401,8 @@ function lus(nu) {
   const leeft = !!weer?.leeft, volgt = leeft && S.stil > 60;        // volgt: het beeld telt al kort mee, en loopt vanzelf mee met de belichting en de zon
   if ((went && !volgt) || klok) onrustig(3);
   const traag = leeft && S.stil > 30 && !S.onrust && !weer.loopt && !meting?.bezig;
-  if (traag && nu - getekend < 30) return;
+  // In de hal zie je de lucht alleen door de vensters: daar zijn tien beelden per seconde genoeg, en dat spaart de batterij
+  if (traag && nu - getekend < (vloer.isBinnen(loper.pos) ? 95 : 30)) return;
   if ((S.rust && !leeft) || (bedekt && nu - getekend < 1000)) {
     meet.t.length = 0;
     if (nu - nodigLaatst > 160) { nodigLaatst = nu; stroom.vraag(stroom.drempel); texturenNodig(); }
@@ -457,7 +460,7 @@ function toonMeting() {
   const s = stand();
   const komt = s.tekort > 10 && stroom.onderweg ? ' · wordt nog scherper' : '', spaar = ZUINIG ? ' · zuinig' : '';
   const zet = (id, t) => schrijf($(id), t);
-  zet('m-kort', S.rust ? `stil${komt ? '' : ': beeld af'} · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`);
+  zet('m-kort', S.rust ? `stil${weer?.leeft ? ', de lucht beweegt' : komt ? '' : ': beeld af'} · ${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}` : `${getal(s.fps)} beelden/s · ${s.gpu && !komt ? `${getal(s.gpu, 1)} ms · ` : ''}${getal(s.driehoeken / 1e6, 2)} mln driehoeken${komt || spaar}`);
   if (!$('meer').open) return;
   zet('m-fps', S.rust ? 'stil: er hoeft niets getekend te worden' : `${getal(s.fps)} per seconde`);
   zet('m-gpu', s.gpu ? `${getal(s.gpu, 1)} van de 16,7 ms die er bij 60 beelden/s zijn` : 'deze browser geeft dat niet');
@@ -504,7 +507,7 @@ function bediening() {
   blur.addEventListener('input', () => { S.blur = +blur.value; toonBlur(); onthoud.zet('volledig-blur', String(S.blur)); });
   $('scherpte').addEventListener('change', (e) => { S.vast = +e.target.value; onrustig(10); S.stil = 0; });
   $('fijnheid').addEventListener('change', (e) => { S.drempel = +e.target.value || KEUZE.drempel; KEUZE.stilDrempel = +e.target.value ? S.drempel : telefoon ? 0.8 : 0.6; motor.lijstNieuw = true; onrustig(10); });
-  $('levend').closest('label').hidden = !inhoud.weer;
+  $('levend').closest('label').hidden = !weerProef();
   $('levend').addEventListener('change', (e) => zetLevend(e.target.checked));
   maakMeting();
   $('geheugen').value = ZUINIG ? 'zuinig' : 'ruim';

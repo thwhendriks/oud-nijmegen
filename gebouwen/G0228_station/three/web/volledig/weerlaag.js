@@ -19,7 +19,7 @@ export class Weerlaag {
     const x = new Weerlaag(), { device } = motor, bak = inhoud.zon, zon0 = bak.richting.map((v) => v / Math.hypot(...bak.richting));
     // zo sterk is de zon buiten de dampkring, zodat hij bij de stand van de bak even fel is als daar
     const sterkte = (bak.sterkte * lum(bak.kleur)) / lum(doorDampkring(makeEarthAtmosphere(), stand(zon0).hoogte, 0.03));
-    Object.assign(x, { motor, model, inhoud, onrustig, minder, zon0, straal: bak.kleur.map((k) => k * bak.sterkte), tijd: null, tempo: 0, doel: { ...SOORTEN.licht }, nu: { ...SOORTEN.licht }, door: 1, hemel: null, meteen: 2, sprong: 0, gemeten: -1e9, spiegel: null, delen: inhoud.weer.lampDeel || {}, uitvoer: new Float32Array(88), cpu: 0, water: { ...DROOG }, tel: 0 });
+    Object.assign(x, { motor, model, inhoud, onrustig, minder, zon0, straal: bak.kleur.map((k) => k * bak.sterkte), tijd: null, tempo: 0, doel: { ...SOORTEN.licht }, nu: { ...SOORTEN.licht }, door: 1, hemel: null, meteen: 2, sprong: 0, gemeten: -1e9, spiegel: null, delen: inhoud.weer.lampDeel || {}, uitvoer: new Float32Array(92), cpu: 0, water: { ...DROOG }, tel: 0 });
     const beeld = async (n) => leesLicht(new Uint8Array(await haal(`spiegel_${n}.bin`)));
     const [lucht, weerlicht, buiten, plein] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein')]);
     Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein]]), donker: model.donker.slice() });
@@ -100,7 +100,8 @@ export class Weerlaag {
       const dicht = lampen.bollen.map((l) => [Math.hypot(l[0] - oog[0], l[2] - oog[2]), l]).sort((a, b) => a[0] - b[0]).slice(0, 8);
       this.uitvoer.set([...LAMP.map((v) => v * lum(lampen.gloed) * (1 - glad(lucht0, 0.25, 0.5))), dicht.length, ...dicht.flatMap((l) => l[1])], 40);
     }
-    this.uitvoer.set([...lucht.schaduw, ...(this.leeft ? waait.grond : [0, 0]), this.tel, 0], 76);
+    this.uitvoer.set([...lucht.schaduw, ...(this.leeft ? waait.grond : [0, 0]), this.tel, 0,
+      ...this.straal, Math.max(0, inp(zon, this.zon0)) ** 4], 76);
     // Waar de zon precies door de wolken komt, rekent de videokaart per plek uit (wolkZon). Alleen mist geldt overal. d is het gemiddelde rond de zon, voor weerkaatst licht.
     const vrij = Math.exp((-weer.mist * 0.22) / Math.max(zon[1] + 0.02, 0.02)), opZon = lucht.zonKleur.map((v) => v * vrij);
     this.licht = { zon, zonDeel: opZon[0] > 1e-3 && (d > 1e-3 || weer.dek < 0.97) ? Math.max(d, 1e-3) : 0, zonKleur: opZon, zacht: 1 + 5 * (1 - d), grijs: 0, glans: 1, hemelDeel: deel, hemelVlak: h, zonVlak: lucht.zonKleur.map((v) => v * sin), lucht: [0, 1, 1, 1], weer: this.uitvoer };
