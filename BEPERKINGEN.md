@@ -271,3 +271,21 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
   (x en z in de browser) rond -36, -57 en 41, -57 (helling, rand van 2,1 tot 2,2 m), -22, -25 en 6, -22 en -2, -20 (trappen van de tunnel),
   -59, -13 en -59, -4 en -50, -1 (plein), 19, -53 en 19, -62, 113, -29 en -3, -9 (hal).
 - Bukken laat alleen de camera zakken. Je past er niet mee onder iets door.
+
+**46. Het geluid in het volledige model is berekend en gemaakt, niet gemeten of opgenomen** ([issue 266](https://github.com/thwhendriks/oud-nijmegen/issues/266)).
+
+- Er is geen opname of meting van het station bekend. Hoe lang het ergens nagalmt, volgt uit het model en uit wat elke bouwstof in een
+  laboratorium opneemt. Een gemeten hal die erop lijkt, om mee te vergelijken, is niet gevonden.
+- De kamers staan leeg, en een lege kamer galmt langer dan een ingerichte. Komt er een inrichting in het model, dan verandert de galm mee.
+- Drie bijgebouwen (douane, bestelgoederen en ketelhuis) zijn van binnen nog een lege schil. Daar rekent het geluid met een bedachte
+  hoeveelheid spullen. Zonder die spullen galmde het er tot acht seconden na, nu twee tot drie.
+- Je hoort geen mensen, treinen, trams of auto's. In het echt was het station dus veel luider.
+- Welke vogels er zaten en waar, hoe luid de stad was en welke toon de klok van de Stevenskerk had, is niet gevonden. Dat zijn aannames,
+  met de reden erbij in `three/geluid.toml` van het station.
+- Het verschil tussen zacht en hard is kleiner dan in het echt. Een telefoon kan die verschillen niet laten horen.
+- Klinkt een geluid ergens anders op het terrein, buiten je zicht, dan is de galm ervan gemiddeld 2,5 dB te zacht. Buiten, vlak bij een
+  muur, ontbreekt de tweede weerkaatsing.
+- De galm van een plek ligt vast. Komt er later een trein langs het perron te staan, dan houdt die wel geluid tegen, maar de galm
+  verandert niet.
+- Je kunt door dichte deuren en ruiten heen lopen. Vanaf een meter ervoor gaan ze voor je oren langzaam open.
+- Alleen de volledige kijker heeft geluid, de gewone kijker niet.
