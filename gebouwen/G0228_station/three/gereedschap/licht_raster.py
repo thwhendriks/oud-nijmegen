@@ -225,6 +225,49 @@ def mengsel(q, P):
     return beste
 
 
+DAK = 0.5                                                                  # maat van een vak in de dakkaart (m)
+GEEN_DAK = ('draad', 'mast', 'loof', 'naald', 'gras', 'heester', 'rail', 'bord', 'paal', 'lamp', 'stam')
+
+
+def dakkaart(vorm):
+    """Van boven gezien: hoe hoog ligt het dak? Daaronder valt geen regen. Elk vak is verdeeld in 16 stukjes, en het dak ligt waar de helft daarvan
+    minstens zo hoog reikt: een draad of een mast houdt niets tegen. Geeft de kaart in stappen van 1/4 m, en zijn hoek."""
+    rng, groepen = np.random.default_rng(5), [g for g in vorm.v['groepen'] if g['ni'] and not any(x in g['naam'] for x in GEEN_DAK)]
+    grens = [vorm.hoeken(g)[0] for g in groepen]
+    laag, hoog = np.floor(np.min([p.min(0) for p in grens], 0)) - 1, np.ceil(np.max([p.max(0) for p in grens], 0)) + 1
+    fijn = DAK / 4
+    maat = np.ceil((hoog - laag)[[0, 2]] / DAK).astype(int)
+    top = np.full(maat * 4, laag[1], np.float32)
+    for g in groepen:
+        a = vorm.vlak(g)
+        for _ in range(int(np.ceil(a * 200 / 1e6))):                        # 200 plekken per m2, dus ruim 3 per stukje
+            p, n, _, _ = vorm.plekken(g, 1_000_000 if a * 200 > 1e6 else int(a * 200) + 1000, rng)
+            p = p[np.abs(n[:, 1]) > 0.15]
+            i = np.floor((p[:, [0, 2]] - laag[[0, 2]]) / fijn).astype(int)
+            np.maximum.at(top, (i[:, 0], i[:, 1]), p[:, 1])
+    vak = np.sort(top.reshape(maat[0], 4, maat[1], 4).transpose(0, 2, 1, 3).reshape(*maat, 16), 2)[:, :, 8]
+    return np.clip(np.round((vak - laag[1]) * 4), 0, 255).astype(np.uint8), laag
+
+
+def bollen(vorm):
+    """De lampbollen aan de masten: plek, straal en hoe fel ze zijn. Een natte straat weerspiegelt ze."""
+    uit, gloed = [], [0, 0, 0]
+    for g in vorm.v['groepen']:
+        if not g['naam'].startswith('buiten_lamp_') or 'opaal' in g['naam'] or not g['ni'] or not max(g['gloed'] or [0]):
+            continue
+        bol, gloed = [], g['gloed']
+        for q in np.unique(np.round(vorm.hoeken(g)[0], 2), axis=0):
+            for b in bol:
+                if np.linalg.norm(b[0] / b[1] - q) < 0.6:
+                    b[0] += q; b[1] += 1
+                    break
+            else:
+                bol.append([q.astype(float), 1])
+        straal = float(np.sqrt(vorm.vlak(g) / len(bol) / (4 * np.pi)))
+        uit += [np.round([*(b[0] / b[1]), straal], 3).tolist() for b in bol]
+    return dict(gloed=[round(float(x), 3) for x in gloed], bollen=uit)
+
+
 def pak(map_, vorm_, uit):
     M, vorm = Monsters(map_), Vorm(vorm_)
     bak = np.array(vorm.v['zon']['richting']); bak /= np.linalg.norm(bak)
@@ -256,7 +299,9 @@ def pak(map_, vorm_, uit):
     schrijf('weer_vast.bin', np.concatenate([z['waar'] for z in zones.values()]).astype(np.uint32).tobytes() + np.round(np.sqrt(np.concatenate(lamp)) * 255).astype(np.uint8).tobytes() + inpak(code[nu] @ LUM).tobytes())
     for k in namen:
         schrijf(f'weer_{k}.bin', inpak(code[k]).tobytes())
-    (uit / 'weer.json').write_text(json.dumps(dict(past_op=[], zon=vorm.v['zon'], vakken=van, zones=info, lampDeel=deel, standen=[dict(naam=k, richting=M.richting[k].tolist(), bestand=f'weer_{k}.bin') for k in namen])))
+    dak, hoek = dakkaart(vorm)
+    schrijf('weer_dak.bin', dak.T.tobytes())                                # rijen langs x, zoals een textuur
+    (uit / 'weer.json').write_text(json.dumps(dict(past_op=[], lampen=bollen(vorm), dak=dict(hoek=hoek.tolist(), cel=DAK, maat=list(dak.shape), stap=0.25), zon=vorm.v['zon'], vakken=van, zones=info, lampDeel=deel, standen=[dict(naam=k, richting=M.richting[k].tolist(), bestand=f'weer_{k}.bin') for k in namen])))
     print(f"{len(namen)} standen, {van} vakken, blokken {[len(z['blokken']) for z in info]}, lampen {deel}, {sum(f.stat().st_size for f in uit.glob('weer*')) / 1e6:.1f} MB")
 
 

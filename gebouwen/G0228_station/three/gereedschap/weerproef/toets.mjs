@@ -1,10 +1,12 @@
-// Toetst weer.js zonder videokaart:  node toets.mjs <map met lib/ erin>
+// Toetst weer.js zonder videokaart:  node toets.mjs <map met lib/ erin> [<map met weer.json en weer_dak.bin>]
 // De zon wordt vergeleken met een eigen berekening volgens Meeus (Astronomical Algorithms, hoofdstuk 25: "lage nauwkeurigheid", 0,01 graad),
 // dus met een andere bron dan suncalc.
-import { cpSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 
 const HIER = dirname(fileURLToPath(import.meta.url)), T = mkdtempSync(join(tmpdir(), 'weer-'));
 writeFileSync(join(T, 'package.json'), '{"type":"module"}');
@@ -13,6 +15,14 @@ const W = await import(pathToFileURL(join(T, 'weer.js')));
 const RAD = Math.PI / 180, mod = (x, n) => ((x % n) + n) % n;
 let mis = 0;
 const goed = (naam, ok, tekst = '') => { if (!ok) mis++; console.log(`${ok ? 'goed' : 'FOUT'}  ${naam}  ${tekst}`); };
+
+// Is elk bestand van de kijker geldige JavaScript? Via stdin en als module: `node --check bestand.js` keurt een kapotte module zonder package.json goed.
+const WEB = join(HIER, '../../web/volledig');
+for (const f of readdirSync(WEB).filter((n) => n.endsWith('.js'))) {
+  const r = spawnSync(process.execPath, ['--input-type=module', '--check', '-'], { input: readFileSync(join(WEB, f)), encoding: 'utf8' });
+  if (r.status !== 0) goed(`${f} is geldige JavaScript`, false, r.stderr.split('\n').find((x) => x.includes('Error')) || `node stopt met ${r.status}`);
+}
+goed('de bestanden van de kijker zijn nagelezen', true, `${readdirSync(WEB).filter((n) => n.endsWith('.js')).length} stuks`);
 
 function meeus(d, lat, lon) {
   const JD = d / 864e5 + 2440587.5 + 71 / 86400, t = (JD - 2451545) / 36525, L0 = 280.46646 + 36000.76983 * t + 0.0003032 * t * t, M = (357.52911 + 35999.05029 * t) * RAD;
@@ -34,4 +44,33 @@ goed('alle soorten binnen de grenzen', namen.every((n) => binnen(W.SOORTEN[n])))
 let grootst = 0, geldig = true;
 for (const a of namen) for (const b of namen) { let w = { ...W.SOORTEN[a] }; for (let i = 0; i < 3600; i++) { const v = w; w = W.stap(w, W.SOORTEN[b], 1 / 60); geldig &&= binnen(w) && Object.values(w).every(Number.isFinite); grootst = Math.max(grootst, ...Object.keys(W.GRENS).map((k) => Math.abs(w[k] - v[k]) / (W.GRENS[k][1] - W.GRENS[k][0]))); } }
 goed('elke overgang geldig en zonder sprong', geldig && grootst < 0.005, `grootste stap ${(grootst * 100).toFixed(3)}% van het bereik per beeld`);
+// water op straat
+const loop = (w, weer, zon, sec, dt = 1 / 60) => { const rij = [w]; for (let t = 0; t < sec; t += dt) rij.push(W.water(rij.at(-1), weer, zon, dt)); return rij; }, S = W.SOORTEN;
+const tot = (w) => w.laag + w.plas, klopt = (rij) => rij.every((w) => w.laag >= 0 && w.laag <= W.WATER.laag + 1e-9 && w.plas >= 0 && w.plas <= W.WATER.plas + 1e-9);
+const leeg = { laag: 0, plas: 0 }, bui = loop(leeg, S.regen, 0, 60), nat = bui.at(-1), droog = loop(nat, S.licht, 0.5, 900), nacht = loop(nat, S.licht, 0, 3600);
+const tijdTot = (rij, eis) => { const i = rij.findIndex(eis); return i < 0 ? Infinity : i / 60; };
+goed('water blijft binnen de grenzen', [bui, droog, nacht].every(klopt), `na een minuut regen ${nat.laag.toFixed(2)} mm op de stenen en ${nat.plas.toFixed(2)} mm in de kuilen`);
+goed('er komt niet meer water bij dan er valt', bui.every((w, i) => i === 0 || tot(w) - tot(bui[i - 1]) <= (S.regen.regen * W.WATER.haast) / 3600 / 60 + 1e-9));
+goed('zonder regen wordt het nooit natter', droog.every((w, i) => i === 0 || (w.laag <= droog[i - 1].laag && w.plas <= droog[i - 1].plas)));
+const tSteen = tijdTot(droog, (w) => w.laag === 0), tPlas = tijdTot(droog, (w) => w.plas === 0), tNacht = tijdTot(nacht, (w) => w.plas === 0);
+goed('stenen drogen eerder dan plassen, en in de zon sneller dan bij nacht', tSteen < tPlas && tPlas < tNacht, `stenen ${tSteen.toFixed(0)} s, plassen ${tPlas.toFixed(0)} s, bij nacht ${tNacht.toFixed(0)} s`);
+const grof = loop(leeg, S.regen, 0, 60, 0.5).at(-1);
+goed('trage beelden geven hetzelfde water', Math.abs(tot(grof) - tot(nat)) < 0.05, `verschil ${Math.abs(tot(grof) - tot(nat)).toFixed(3)} mm`);
+let sprong = 0, vorig = null, ok = true, weer = { ...S.helder }, w = { laag: 0, plas: 0 };
+for (const n of ['regen', 'opklaring', 'mist', 'regen', 'helder']) for (let i = 0; i < 3600; i++) { weer = W.stap(weer, S[n], 1 / 60); w = W.water(w, weer, 0.4, 1 / 60); const x = W.natheid(w, weer); ok &&= Object.values(x).every((v) => v >= 0 && v <= 1); if (vorig) sprong = Math.max(sprong, Math.abs(x.stenen - vorig.stenen), Math.abs(x.plassen - vorig.plassen)); vorig = x; }
+goed('natheid tussen 0 en 1, zonder sprong', ok && sprong < 0.01, `grootste stap ${(sprong * 100).toFixed(2)}% per beeld`);
+// één wind: op straat overal uit dezelfde hoek, en op wolkenhoogte harder en met de klok mee gedraaid
+const eerste = W.wind(S.licht).grond, hoek = eerste.map((v) => v / Math.hypot(...eerste));
+for (const n of namen) {
+  const { grond: g, hoog: h } = W.wind(S[n]), vg = Math.hypot(...g), vh = Math.hypot(...h), kruis = (g[0] * h[1] - g[1] * h[0]) / (vg * vh);
+  goed(`wind bij ${n}`, Math.abs(vg - S[n].wind) < 1e-9 && Math.hypot(g[0] / vg - hoek[0], g[1] / vg - hoek[1]) < 1e-6 && vh > vg && kruis > 0, `straat ${vg.toFixed(1)} m/s, wolken ${vh.toFixed(1)} m/s, ${(Math.asin(kruis) / RAD).toFixed(0)} graden verder`);
+}
+if (process.argv[3]) {
+  // de dakkaart: waar valt regen?
+  const { dak, lampen } = JSON.parse(readFileSync(join(process.argv[3], 'weer.json'))), kaart = inflateRawSync(readFileSync(join(process.argv[3], 'weer_dak.bin')));
+  const hoogte = (x, z) => dak.hoek[1] + dak.stap * kaart[Math.floor((z - dak.hoek[2]) / dak.cel) * dak.maat[0] + Math.floor((x - dak.hoek[0]) / dak.cel)];
+  goed('dakkaart heeft de goede maat', kaart.length === dak.maat[0] * dak.maat[1]);
+  for (const [naam, x, z, laagst, hoogst] of [['plein', 0, 30, -1, 0.5], ['luifel', 0, 2.5, 4, 8], ['hal', 0, -8, 15, 30], ['hoge kap', 0, -22, 7, 13]]) goed(`dak boven ${naam}`, hoogte(x, z) >= laagst && hoogte(x, z) <= hoogst, `${hoogte(x, z).toFixed(1)} m`);
+  goed('lampbollen hangen op masthoogte', lampen.bollen.length > 0 && lampen.bollen.every(([, y, , r]) => y > 3 && y < 14 && r > 0.05 && r < 0.4), `${lampen.bollen.length} bollen`);
+}
 console.log(mis ? `${mis} fout` : 'alles goed'); process.exit(mis ? 1 : 0);

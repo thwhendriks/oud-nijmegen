@@ -28,26 +28,50 @@ export function hemellichamen(tijd, plek = PLEK) {
 
 // Elke soort weer is een rij getallen, zodat elke overgang vanzelf een geldig weer is.
 //   dek: deel van de lucht met wolken; dikte: hoe dicht en hoog ze zijn; sluier: hoge ijswolken; stof: stof en vocht in de lucht (1 = gewone
-//   schone lucht); mist: hoe snel de verte verdwijnt (per km); regen: mm per uur; nat: hoe nat de straat is; wind: m/s
+//   schone lucht); mist: hoe snel de verte verdwijnt (per km); regen: mm per uur; wind: m/s. Hoe nat de straat is volgt daaruit (water, hieronder)
 export const SOORTEN = {
-  helder: { dek: 0.0, dikte: 0.3, sluier: 0.25, stof: 1.0, mist: 0.02, regen: 0, nat: 0, wind: 3 },
-  licht: { dek: 0.42, dikte: 0.5, sluier: 0.35, stof: 1.0, mist: 0.03, regen: 0, nat: 0, wind: 5 },
-  zwaar: { dek: 1.0, dikte: 0.75, sluier: 0, stof: 1.2, mist: 0.08, regen: 0, nat: 0, wind: 6 },
-  mist: { dek: 0.75, dikte: 0.35, sluier: 0, stof: 2.5, mist: 6, regen: 0, nat: 0.35, wind: 1 },
-  regen: { dek: 1.0, dikte: 1.0, sluier: 0, stof: 1.4, mist: 0.35, regen: 4, nat: 1, wind: 8 },
-  opklaring: { dek: 0.55, dikte: 0.95, sluier: 0.15, stof: 0.8, mist: 0.03, regen: 0, nat: 0.8, wind: 7 },
+  helder: { dek: 0.0, dikte: 0.3, sluier: 0.25, stof: 1.0, mist: 0.02, regen: 0, wind: 3 },
+  licht: { dek: 0.42, dikte: 0.5, sluier: 0.35, stof: 1.0, mist: 0.03, regen: 0, wind: 5 },
+  zwaar: { dek: 1.0, dikte: 0.75, sluier: 0, stof: 1.2, mist: 0.08, regen: 0, wind: 6 },
+  mist: { dek: 0.75, dikte: 0.35, sluier: 0, stof: 2.5, mist: 6, regen: 0, wind: 1 },
+  regen: { dek: 1.0, dikte: 1.0, sluier: 0, stof: 1.4, mist: 0.35, regen: 4, wind: 8 },
+  opklaring: { dek: 0.55, dikte: 0.95, sluier: 0.15, stof: 0.8, mist: 0.03, regen: 0, wind: 7 },
 };
-export const GRENS = { dek: [0, 1], dikte: [0.1, 1], sluier: [0, 1], stof: [0.3, 6], mist: [0.005, 20], regen: [0, 20], nat: [0, 1], wind: [0, 25] };
+export const GRENS = { dek: [0, 1], dikte: [0.1, 1], sluier: [0, 1], stof: [0.3, 6], mist: [0.005, 20], regen: [0, 20], wind: [0, 25] };
 
 /** Halverwege twee soorten weer. Mist en stof gaan als verhouding: van 0,02 naar 6 is halverwege 0,35 en geen 3. */
 export function meng2(a, b, t) {
   return Object.fromEntries(Object.entries(GRENS).map(([k, [laag, hoog]]) => [k, klem(k === 'mist' || k === 'stof' ? Math.exp(meng(Math.log(a[k]), Math.log(b[k]), t)) : meng(a[k], b[k], t), laag, hoog)]));
 }
-/** Laat het weer naar een doel lopen. tel: na hoeveel seconden 63% van het verschil weg is. De straat droogt trager dan hij nat wordt. */
+/** Laat het weer naar een doel lopen. tel: na hoeveel seconden 63% van het verschil weg is. */
 export function stap(nu, doel, dt, tel = 8) {
-  const t = 1 - Math.exp(-dt / tel), uit = meng2(nu, doel, t);
-  uit.nat = meng(nu.nat, doel.nat, 1 - Math.exp(-dt / (doel.nat < nu.nat ? tel * 4 : tel)));
-  return uit;
+  return meng2(nu, doel, 1 - Math.exp(-dt / tel));
+}
+
+// ---------------------------------------------------------------- water op straat
+/** Eén wind voor alles: wolken, hun schaduw, regen, bomen en gras. `wind` in het weer is die op 10 m hoogte (m/s), uit het zuidwesten zoals meestal
+ *  in Nederland. Op wolkenhoogte remt de grond niet: daar waait het ruim twee keer zo hard, en 25 graden verder met de klok mee. Vuistregels, geen
+ *  metingen (C). klim: zo snel verandert een wolk van vorm, als de snelheid waarmee lucht erin stijgt (m/s). */
+export const WIND = { uit: 225, hoog: 2.2, draai: 25, klim: 1 };
+export function wind(weer) {
+  const g = richting(WIND.uit + 180, 0), h = richting(WIND.uit + 180 + WIND.draai, 0), v = weer.wind;
+  return { grond: [g[0] * v, g[2] * v], hoog: [h[0] * v * WIND.hoog, h[2] * v * WIND.hoog] };
+}
+/** Hoeveel er op straat blijft staan (mm): een laagje op de stenen, en daarna de kuilen. Wat er nog bij komt loopt weg. Een keuze op het oog (C). */
+export const WATER = { laag: 0.4, plas: 3, haast: 60 };        // haast: nat worden en drogen gaat zoveel keer sneller dan in het echt, anders ziet niemand het
+/** Water op straat (mm), dt seconden later. Regen vult eerst het laagje en dan de plassen; drogen gaat andersom, dus plassen blijven het langst.
+ *  zon: de sinus van de zonshoogte, maal het deel dat door de wolken komt. */
+export function water({ laag = 0, plas = 0 } = {}, weer, zon, dt) {
+  const uur = (dt * WATER.haast) / 3600, komt = weer.regen * uur;
+  const droogt = weer.regen > 0.05 ? 0 : (0.04 + 0.35 * klem(zon, 0, 1) + 0.02 * weer.wind) * (weer.mist > 1 ? 0.1 : 1) * uur;
+  const vol = laag + komt, over = Math.max(0, vol - WATER.laag), nat = Math.min(vol, WATER.laag);
+  // het laagje eerst; wat er dan nog verdampt gaat van de plassen af, die ook zelf al wat verliezen
+  const weg = Math.min(nat, droogt), rest = droogt - weg;
+  return { laag: nat - weg, plas: klem(plas + over - rest - weg * 0.25, 0, WATER.plas) };
+}
+/** Voor de shaders: hoe nat de stenen zijn en hoe vol de plassen staan, van 0 tot 1. Mist maakt stenen klam, zonder plassen. */
+export function natheid({ laag, plas }, weer) {
+  return { stenen: Math.max(glad(laag, 0, WATER.laag), 0.35 * glad(Math.log10(Math.max(weer.mist, 1e-3)), -0.3, 0.8)), plassen: glad(plas, 0, WATER.plas) };
 }
 
 // ---------------------------------------------------------------- de dampkring, voor de kleur van de zon

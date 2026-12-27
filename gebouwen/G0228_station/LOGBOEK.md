@@ -4613,3 +4613,22 @@ Onder elke dam tussen twee nissen zat in werkelijkheid een gebeeldhouwd kopje. H
   2.330.700 driehoeken tegen 2.338.200 op `main`; webmodel 361.300 tegen 361.100, binnen is het in deze ronde 40.000 lichter geworden.
 - Niet aangepast: de lichte banden op de topgevel liggen op F65727 0,1 m hoger dan op GN8177 en in het model. En in het rechter vak van de middenbouw liggen de dammen op
   F65727 0,16 m verder naar rechts.
+
+### Afronding van deze ronde (#192, Claude Opus 5.6, 27-12-2026)
+
+Tim vroeg het werk aan de ornamenten nu af te ronden, is er nog niet helemaal tevreden over en ziet problemen in de aanpak die eerst opgelost moeten worden. Wat er is (#251 tot en met #257) staat live in de
+volledige kijker. #258 (vensterkapiteel), #259 (zuil in de wachtkamer), #260 (geschilderd fries) en #261 (topgevel) zijn niet begonnen.
+
+Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten zien:
+
+| | Ornament | Nog niet goed |
+|---|---|---|
+| 1 | Zuiltje onder de luifel (#251) | Het blad is op geen enkele foto scherp en dus ingevuld (C). |
+| 2 | Kapiteel op de gaanderij (#252) | De linkerwang is te glad. |
+| 3 | Sluitsteen met leeuw (#253) | Voorhoofd, snuit en lokken zijn geleend van een andere leeuw aan het station. |
+| 4 | Sluitsteen met bladwerk (#253) | De gaten zijn donkerder en scherper dan op de foto. |
+| 5 | Kapiteel onder de ribben (#254) | Op één zuil zit in werkelijkheid een ander ornament. |
+| 6 | Kopjes in het fries (#255) | Man en vrouw zijn te groot, te diep en te scherp; de volgorde is verzonnen (C). |
+| 7 | Kapiteel van de grote zuil (#256) | De zuilen verschillen onderling 1 tot 3 cm; het model is het gemiddelde. |
+| 8 | Grote rozet in het gewelf (#257) | Oogt in de kijker te glad. De rechterkant van de achterste rozet wijkt 6 cm af. |
+| 9 | Kleine knop in het gewelf (#257) | Eén blad is leesbaar, de andere drie zijn daar kopieën van (C). |

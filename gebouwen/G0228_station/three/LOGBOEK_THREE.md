@@ -2699,6 +2699,28 @@ Daarna op de openbare pagina nagekeken:
 
 **Niet nagekeken:** de motor van Safari, omdat de videokaart in gebruik was, en een echte telefoon.
 
+## Levend weer, ronde 3: regen (issue 264) — 2026-12-27, Claude Opus 5.6
+
+Het weer kan nu regenen, en de straat reageert daarop. Zes soorten weer werken: helder, licht bewolkt, zwaar bewolkt, mist, regen en opklaring.
+
+- **Water op straat** (`water` en `natheid` in `weer.js`): regen vult eerst een laagje op de stenen en dan de kuilen. Zon en wind drogen dat weer op, de stenen eerder dan de plassen. Een keuze op het oog (C).
+- **Natte stenen** (`vast` in `shaders.js`): donkerder en gladder, op alles wat naar boven ligt en genoeg open lucht ziet. Hoeveel lucht een plek ziet stond al in de lichtkaart: de straat ziet meer dan 0,7, onder de luifel de helft, onder de perronkap hoogstens een derde. Zo blijft het daar droog.
+- **Plassen**: de plekken uit het gebakken model. Ze groeien en drogen op, met kringen van druppels tot 14 m.
+- **Vallende regen** (`regen.js`): vier gordijnen op 1,8 tot 22 m, vast in de ruimte, achter wat er staat en niet onder een dak. Daarvoor is er een dakkaart uit het model: `weer_dak.bin`, 13 kB.
+- **Lantaarns in natte keien**: de acht dichtstbijzijnde van de twintig bollen, alleen in het donker. Er wordt niet gekeken of er een gebouw tussen staat.
+
+Onderweg gevonden en hersteld, alles in het levende weer dat nog niet online staat:
+
+| Fout | Oorzaak | Oplossing |
+|---|---|---|
+| Lamplicht was groen in een bewolkte nacht (zat al in PR 279; die nacht was alleen bij helder weer bekeken) | het reliëf komt uit de verhouding van twee waarden die dan zo klein zijn dat het afronden per kleur meetelt | een ondergrens van 3e-5 |
+| Dunne draden vielen bij regen in stukjes uiteen (gezien door de review-agent) | bij regen gold het hele beeld als veranderlijk, en telden er maar 9 beelden mee in plaats van 400 | alleen de straat binnen 14 m, waar kringen in de plassen lopen, telt kort mee; de rest stapelt door. In beeld gecontroleerd |
+| Stoepranden lichtten bij regen op als een witte lijn (gezien door de review-agent) | tegels en kasseien spiegelen het rondom-beeld van het plein, met het station erin; de stoeprand gebruikte het algemene buitenbeeld, met vooral lucht. Gemeten op dezelfde plek: 0,195 tegen 0,039. Een eerdere verklaring, een ontbrekend vlies water, bleek in beeld niet de oorzaak | `trottoirband` en `bandvoet` gebruiken nu ook het beeld van het plein (`motor.js`) |
+| Grijze waas onder de perronkap bij regen en mist | nevel kreeg ook onder een dak het volle daglicht | onder een dak nog 0,12 daarvan |
+| Oranje plassen onder een grijze lucht | muren in het spiegelbeeld hielden de avondzon van de bak | per richting het licht van nu tegen dat van toen |
+
+**Gemeten** op een Mac mini M1 in Chromium zonder scherm, 1280 x 720, met het model van 27 december (16.47 uur) en een vrije videokaart: vijf rondes om en om, mediaan per beeld. Zonder levend weer 7,8 ms; zwaar bewolkt overdag 7,1 en 's avonds 7,4; regen overdag 7,7 en 's avonds 7,6. Regen kost dus 0,3 tot 0,6 ms. Zwaar bewolkt is goedkoper dan het gewone beeld, vermoedelijk doordat er dan geen zonneschaduw is. Geheugen voor het weer: 24,3 MB. Op een telefoon is het nog niet gemeten. Zonder levend weer is het plein gelijk aan main: 0,12 tot 0,17 van 255 verschil, tegen 0,12 tussen twee opnames van main.
+
 ## 27 december 2026: het volume volgt de wind, en de bomen ruisen op de vlagen in beeld (#266, Claude Opus 5.6)
 
 De sessie van het levende weer (#264) vroeg of het windgeluid goed klinkt tot 8 m/s. Dat was niet zo. Online speelt het niet: daar waait het hoogstens 6 m/s.
@@ -2736,6 +2758,283 @@ Getoetst met het nieuwe `toets_klank.mjs wind`, zonder browser:
 Met opzet ingebouwde fouten, een andere vlaag en een volume dat de wind niet volgt, vindt de toets allebei. `toets_klank.mjs` galm, lopen, grens, geluiden en wat, en `toets_knop.mjs`, slagen ook.
 
 **Niet nagekeken:** hoe het klinkt in een browser met het levende weer erbij. Dat kan pas als de tak van #264 in `main` zit en de videokaart vrij is. Regen heeft nog geen geluid; dat is de volgende stap.
+
+## 27 december 2026: regen (#266, Claude Opus 5.6)
+
+Het levende weer (#264) krijgt regen in beeld, met druppels en een natte straat. Nu heeft die regen ook geluid: `geluid.regen(mm per uur, stenen, plassen)`, zoals de pagina op `claude/g0228-wind` het al
+aanroept. Online verandert er niets: daar regent het nog niet.
+
+**Regen komt niet uit een punt, maar klinkt overal waar hij neerkomt.** `ruimte.js` kijkt daarom op 120 plekken om je heen, tot 23 m ver, of het er regent en of je die plek kunt horen. Verder weg kijkt het per
+windrichting. Wat je hoort, zijn drie dingen:
+
+- **de grond**, tot 150 m ver: vier bronnen, een per windstreek. In de hal komt de regen dus door de open deuren naar binnen, en van die kant
+- **een dun dak boven je**, van onderen: de kap, het middenperron en de luifel. Of een dak dun is volgt uit het model: hoogstens 0,6 m dik, met niets dan lucht erboven. Samen rekent het met bijna 8.000 m²
+- **losse druppels** dichtbij, elk op zijn eigen plek: tot 6 m op steen, op gras en in water, tot 11 m op een dun dak en van de rand van een afdak, en op je eigen hoofd en schouders als je buiten staat. Een rand druipt nog
+  ongeveer een minuut na
+
+Verder smakken je stappen op natte stenen en plonzen ze soms in een plas, alleen waar de lucht open is. Vogels roepen in de regen veel minder vaak, en het volume gaat mee met de regen, net als met de wind.
+
+**Hoe luid.** Bij 4 mm per uur, wat het levende weer "regen" noemt, een minuut lang gemeten in het gemaakte geluid, in dB(A) bij je oor:
+
+| Plek | Droog | Regen |
+|---|---|---|
+| Stationsplein | 51 | 56 |
+| Hal, bij de open deuren | 45 | 51 |
+| Hal, midden | 35 | 41 |
+| Wachtkamer | 33 | 35 |
+| Tunnel naar de perrons | 37 | 51 |
+| Perron | 39 | 54 |
+
+Bij tien keer zo veel regen wordt het 17 dB luider. Dat is gemeten aan daken, net als de klank van het getrommel op golfplaat; de bronnen staan in `geluid.toml`. **Een meting van regen op straat is niet gevonden**, dus het
+niveau op het plein is een schatting tussen twee waarden, met betrouwbaarheid C.
+
+**Wat niet werkte**, voor wie hier verder aan werkt. De geluidsherkenner van macOS luisterde steeds mee:
+
+- Gladde ruis hoort hij als een waterval. Pas met korrels erin, een kort ruisje per dikke druppel, wordt het regen.
+- Een druppel op een dak als toon klinkt als een trein. Een plaat trilt in honderden tonen tegelijk, dus ook daar is elke tik nu ruis.
+- Een plons van alleen ruis klinkt als een rotje. Met losse luchtbelletjes die elk een toontje geven, hoort hij lopen door water.
+
+Op het plein hoort hij nu regen, met 75% zekerheid. **Onder de kap en op het perron hoort hij eerder "water" of "zee".** Daar is de nagalm van al dat dak samen sterker dan de tikken vlak boven je, en vloeit het in elkaar over. Dat
+volgt uit de berekening. Of het in het echt ook zo klonk, is niet na te gaan.
+
+**Opnieuw in `galm.bin`.** De regen klinkt pas als `galm.bin` hem kent. Dat kan zonder videokaart en in een tel: `THREE_DELEN=<map> node galm.mjs geluiden`. Hoe het station galmt verandert daar niet van. De volgorde van plaatsen maakt niet uit:
+oude code met een nieuwe `galm.bin` en nieuwe code met een oude hebben gewoon geen regen. Een volledige bouw doet het vanzelf goed.
+
+Getoetst met het nieuwe `toets_klank.mjs regen`, zonder browser en zonder videokaart:
+
+- op veertien plekken klopt het gemaakte geluid binnen 2,5 dB met de berekening, en word je alleen nat waar de lucht open is
+- harder regenen maakt het zo veel luider als de bron zegt, en het volume rekent met hetzelfde
+- stopt de bui, dan is het op het plein na 8 s stil, en na twee minuten zijn ook de bronnen weg
+- de grens in de motor hoeft tot en met 20 mm per uur nergens vaker dan 2% van de tijd in te houden
+- op een M1 kost de regen de motor ongeveer 2% van een rekenkern extra, en `ruimte.js` 0,2 ms per keer
+
+Elf met opzet ingebouwde fouten vindt de toets allemaal, zoals een dak dat niets tegenhoudt of regen die uit de verkeerde windstreek komt. `toets_klank.mjs` hoofd, galm, lopen, grens, wind, geluiden en wat, en `toets_knop.mjs`,
+slagen ook. Zonder regen klinkt alles op de bit gelijk aan eerst.
+
+De weercode van `claude/g0228-wind` (`19e69e02`) heeft op die manier, zonder beeld, een bui van vijf minuten gemaakt. Dat gaf geen fouten, en ongeveer één bericht per seconde naar de motor.
+`toets_knop.mjs` speelt nu ook na dat het al regent als je het geluid aanzet, dat je het in de regen uit en weer aan zet, en dat de motor in de regen opnieuw begint.
+
+**Niet nagekeken:** hoe het klinkt in een browser met het levende weer erbij, en wat het op een telefoon kost. Dat kan pas als #264 in `main` zit en de videokaart vrij is.
+
+## 27 december 2026: harde wind klinkt als wind, en bladeren als bladeren (#266, Claude Opus 5.6)
+
+Bij harde wind leek het ruisen soms op een vliegtuig of een motor. In het levende weer (#264) waait het vaker hard dan in de kijker die nu online staat, dus daar viel het meer op.
+
+- **Bladeren volgen een meting.** Eerst was de klank op het gehoor gekozen. Nu volgt hij de gemeten klank van een esp, binnen 1 dB in elk octaaf (`[meting.blad]` in `geluid.toml`). De esp is een populier, en die staat ook in het
+  model. Van iep, linde, plataan en robinia is geen meting gevonden. Hoe snel de bladeren fladderen is gekozen, daar is ook geen meting van.
+- **De wind rommelt en huilt.** Onder de stad zit een laag gerommel met twee holle tonen, rond 540 en 740 Hz, die in een vlaag iets omhoog gaan. Dat is een keuze: een meting van wind om een station is niet gevonden.
+- De sterkte en de groei met de wind zijn gelijk gebleven.
+
+De geluidsherkenner van macOS luisterde mee, met alle geluiden van het station erbij, op twaalf plekken en vijf keer met ander toeval dan bij het zoeken. Zijn zekerheid in procenten:
+
+| Plek en wind | Wind | Ruisende bladeren | Motor of vliegtuig |
+|---|---|---|---|
+| Plein, 8 m/s | 41 → 48 | 30 → 42 | 8 → 6 |
+| Plein, 12 m/s | 41 → 55 | 19 → 41 | 15 → 15 |
+| Naast een boom, 8 m/s | 49 → 56 | 29 → 34 | 19 → 12 |
+| Hal, 8 m/s | 44 → 58 | 33 → 50 | 5 → 6 |
+| Perron, 8 m/s | 37 → 47 | 21 → 27 | 4 → 12 |
+| Perron, 12 m/s | 41 → 53 | 24 → 31 | 4 → 12 |
+
+**Op het perron hoort hij iets vaker een motor**, en vaker gezwiep. Bij weinig wind verandert er bijna niets. De herkenner is een hulpmiddel; het oor beslist.
+
+**Wat niet werkte.** Los zoeken naar een mooi blad of een mooie wind: in de hele mix, met vier bomen en galm, klonk dat slechter dan wat er was. Een toon die gelijk met de wind omhoog loopt, wordt een optrekkende motor. Tikkende
+bladeren, of zeven losse banden in plaats van drie, maakten het niet beter.
+
+**Ook gedaan**
+
+- `delen_site.mjs` weigert een site met levend weer als er in `galm.bin` geen regen zit. Dat gold voor de vorige ronde als iets om zelf aan te denken.
+- Het geluid van het nieuwe model (gebouwd 27-12, 16.47 uur) is nagekeken: in hal, wachtkamer, tunnel en onder de kap verandert de nagalm hoogstens 0,3 s. De tunnel komt in het gemaakte geluid 10,4% boven de berekening uit. De
+  grens in `toets_klank.mjs galm` is daarom van 10 naar 12% gegaan, en die in `regen` van 2,5 naar 3 dB.
+- `toets_klank.mjs geluiden` bewaakt de klank van de bladeren, en `wind` ook windstil weer. Zeven met opzet ingebouwde fouten vinden ze allemaal. Alle andere geluidstoetsen slagen, op het nieuwe model.
+
+**Niet nagekeken:** in een browser en op een telefoon.
+
+## 27 december 2026: het volledige model met het nieuwe beeldhouwwerk online (#192, Claude Opus 5.6)
+
+Tim vroeg het werk aan de ornamenten nu af te ronden en live te zetten. Het model is opnieuw gebakken uit 182c6e59, met de ornamenten van #251 tot en met #257. Alleen de laatste bouwstap, het inpakken in
+delen, is daarna nog eens gedaan met c0d8dc82 (zie "Een zwarte streep in de hal"). Aan de kijker is niets veranderd: op de site is alleen `proef-volledig/data` vervangen (`publiceer.sh ... alleen-model`).
+Het levende weer (#264) is niet meegegaan: daar beslist Tim nog over.
+
+### Wat het beeldhouwwerk kost
+
+| | Vorige model (c2dcf4f7) | Nu (c0d8dc82) |
+|---|---|---|
+| Driehoeken in het model | 6,66 miljoen | 13,41 miljoen |
+| Vorm, in blokjes met alle niveaus | 214,0 MB | 389,5 MB |
+| Licht en textuur | 130,5 MB | 131,3 MB |
+| Eerste bezoek met een telefoon | 294 MB | 377 MB |
+| Eerste bezoek met een computer | 383 MB | 386 MB |
+| De hele site | 847 MB | 1.027 MB |
+| De hele site zoals GitHub hem telt (ingepakt) | 750 MB | 930 MB |
+
+Het zwaarst zijn wat vaak terugkomt: de 765 kopjes in het fries (1,66 miljoen driehoeken), de 32 kapitelen op de gaanderij (1,59 miljoen) en de 32 knoppen in het gewelf (0,77 miljoen). Elk exemplaar telt
+helemaal mee, want elk heeft zijn eigen gebakken licht.
+
+**De grens van GitHub Pages** is 1 GB. In de code van de plaatsing (actions/deploy-pages) staat hoe er geteld wordt: het ingepakte geheel mag hoogstens 1.073.741.824 bytes zijn. Dat getal staat na elke
+plaatsing in het log van "pages build and deployment" ("Final size is ... bytes"). Er kan nu nog ongeveer 143 MB bij.
+
+### Snelheid en geheugen
+
+Gemeten op de Mac, in Chrome zonder venster, op telefoonformaat (402 x 874 punten, dpr 3) en computerformaat (2434 x 1520). Oud en nieuw model met dezelfde kijker.
+
+| | Telefoon oud | Telefoon nieuw | Computer oud | Computer nieuw |
+|---|---|---|---|---|
+| Eerste beeld | 1,0 s | 0,9 s | 1,3 s | 1,1 s |
+| Rondje langs alle standpunten | 60 beelden/s | 60 beelden/s | 60 beelden/s | 60 beelden/s |
+| De traagste 5% daarvan | 60 beelden/s | 60 beelden/s | 57 beelden/s | 57 beelden/s |
+| Scherpte (als het druk wordt tekent de kijker iets minder beeldpunten) | 99% | 99% | 87% | 84% |
+| Videokaart per beeld | 6,9 ms | 7,1 ms | 13,5 ms | 13,4 ms |
+| Geheugen voor de videokaart | 426 MB | 429 MB | 1.019 MB | 1.168 MB |
+| Kiezen wat er getekend wordt (processor) | 1,7 ms | 1,8 ms | | |
+
+De kijker houdt op een telefoon hoogstens 131 MB vorm vast, hoe zwaar het model ook is. Daarom kost dubbel zoveel detail bijna geen geheugen, maar wel meer om op te halen. In de motor van Safari op de Mac,
+als telefoon geopend, gebruikt de pagina na het laden evenveel als eerst (556 MB) en tijdens het laden even wat meer (939 tegen 871 MB). Op een echte telefoon is het nieuwe model nog niet gemeten.
+
+### Een zwarte streep in de hal
+
+Bij het vergelijken van het oude en het nieuwe model bleek de natuurstenen lijst onder de gaanderij van de hal zwart te worden zodra je er een paar meter vandaan staat. Van dichtbij was hij goed.
+
+- **Oorzaak.** De lijst loopt door de kapitelen en achter de sluitsteen langs. De hoekpunten die daar in het steen zitten kregen bij het bakken bijna geen licht. Normaal herkent de bakker zo'n punt, omdat
+  de stralen op achterkanten stuiten, en dan krijgt het later het licht van zijn buren. Het nieuwe kapiteel bestaat uit losse bladeren, en daartussen zien de stralen ook voorkanten. Je ziet die punten zelf
+  niet, maar de kijker tekent op afstand een eenvoudigere versie met minder hoekpunten. Daarin bleven juist de zwarte punten over, en dan kleurt de hele lijst mee. Het vereenvoudigen merkt dat nauwelijks: een
+  lijst van 5,6 m bij 4 cm die van normaal licht naar zwart gaat, telt maar als 2 mm afwijking.
+- **Herstel.** `verstopt` in `delen.mjs`. Het lichtprogramma telt al per driehoek of een bezoeker hem ooit ziet (`kanten.bin`, voor de achterkanten). Een hoekpunt aan een driehoek van 8 cm of langer die
+  niemand ziet, krijgt nu het licht van wat ernaast wel te zien is, als dat lichter is. Dat zijn 90.794 hoekpunten in de hal. Geen enkel punt wordt er donkerder van. Buiten staat de regel uit: daar is deze fout
+  niet te zien, en het donkere randje waar een dwarsligger in het grind ligt hoort daar juist.
+- **Uitslag.** Van wat je van de lijst ziet was op afstand 24 tot 40% meer dan één stop te donker, nu 7 tot 12%. Ook in de browser is hij weg. In 24 standpunten,
+  waarvan 21 in de hal, is het gewone beeld naast hetzelfde beeld op zijn fijnst gelegd: 0,39 promille van de beeldpunten wijkt nog zichtbaar af. Voor het herstel was dat 2,22, en in het vorige model 0,82.
+- **Eerst geprobeerd:** alleen de helemaal zwarte punten vullen. Dat hielp te weinig (20 tot 33% bleef te donker), want veel verstopte punten krijgen nog een heel klein beetje licht. Het licht vijf keer zo zwaar
+  laten tellen bij het vereenvoudigen hielp ook, maar kost ongeveer 10% meer driehoeken in beeld. Dat is niet gedaan.
+- **Bewaren.** `delen.mjs` heeft nu altijd `kanten.json` en `kanten.bin` van het lichtprogramma nodig (`THREE_LICHT`). Ruim die na het bakken dus niet op.
+- **Geleerd.** Een fout die alleen op afstand te zien is, valt niet op in een beeld van dichtbij. Vergelijk dus ook de versies met elkaar: `KEUZE.stilDrempel` op 0,12 in de kijker geeft alles op zijn fijnst.
+
+Lopen, vliegen en springen gaan net zo goed als in het vorige model (`loopproef.mjs` en `springproef.mjs`).
+
+Er vallen ook een paar extra strepen zon op de vloer bij de loketten. Die kloppen: nagerekend met een lijn van elke plek op de vloer naar de zon valt er in totaal 0,08 m2 zon bij, langs het slankere zuiltje
+van de luifel.
+
+### Gevonden, niet hersteld: een open spleet boven de gaanderij (#288)
+
+Kijk je in een zijbeuk van de hal omhoog, dan zie je boven de gaanderij een zwarte strook met een randje lucht. Het plafond en de muur raken elkaar daar niet. Aan het perron is het 20 cm breed en 40 cm
+hoog open, aan het plein 7 bij 14 cm, in alle twaalf vakken van de twee zijbeuken. In het middenschip is het dicht. Oorzaak: `onder_dak()` in `bouwlib/interieur.py` snijdt het binnenwerk af langs het
+steile dakvlak, doorgetrokken tot aan de muur. Het echte dak heeft daar een holle voet en ligt 27 tot 49 cm boven het plafond, dus er hoeft niets weg. De spleet zat ook al in het vorige model en heeft
+niets met de ornamenten te maken.
+
+### Twee keer liep de schijf vol
+
+De eerste twee pogingen om te bakken stopten omdat de schijf volliep: Blender vroeg 7,8 en 8,9 GB geheugen, en de Mac (16 GB) schreef dat weg naar de schijf. Er speelden twee dingen.
+
+**Op de Mac zelf** was iets vastgelopen. De review-agent vond een proces van WebKit dat hing, waardoor macOS geen videogeheugen meer opruimde: elke Blender liet geheugen achter. Er stond 24 GB aan
+wisselbestand, terwijl alle programma's samen er ongeveer 10 GB van gebruikten. Na een herstart was er 32 GB vrij en geen wisselbestand meer. Zakt de vrije ruimte zonder reden, kijk dan daar eerst naar.
+
+**In de bouwstap** stond het model dubbel in het geheugen. Dat is hersteld in 182c6e59:
+
+- De bouwer (`geo.Bouwer`) bewaart elk hoekpunt als los Python-object. Die lijsten bleven de hele bouwstap staan, terwijl niemand ze nog gebruikt als de gazen er zijn. `Bouwer.leeg()` laat ze nu los.
+- De oorspronkelijke bouwdelen bleven staan naast de groepen waarin `verdeel` ze opdeelt. Hun gaas gaat nu weg zodra het verdeeld is.
+- De kleur per plek werd voor een hele zone in één keer gebakken, met een kopie van alles in het geheugen. Dat gaat nu in porties van drie miljoen driehoeken (`porties`).
+
+Aan het model verandert dit niets: met de oude en de nieuwe code zijn het 263 groepen en 13.410.017 driehoeken, en per groep evenveel driehoeken en vierkante meters. De kleur per hoekpunt verschilt in onderdelen die niet veranderden
+gemiddeld 0,0006 (op een schaal van 0 tot 1), en 123 van de 134 kleurkaarten zijn precies gelijk.
+
+Geheugen van Blender in de geslaagde ronde: hoogstens 12 GB. Er bleef steeds minstens 20,9 GB schijf vrij, en het wisselbestand groeide van 1,06 naar 1,66 GB. De hele ronde duurde 1 uur en 48
+minuten, waarvan 69 voor het licht.
+
+**Wordt het model nog zwaarder,** dan is de kleurstap de volgende om aan te pakken. Hij laadt voor elke portie het hele station, terwijl het vuil in de hoeken hoogstens 0,7 m ver kijkt
+(`_vuil` in `materialen.py`). Nagerekend op het vorige model: bij een stapel van een miljoen driehoeken liggen er binnen die afstand meestal nog een half tot anderhalf miljoen, in plaats van alle 6,7 miljoen.
+Alleen de lange stukken gietijzer langs het perron hebben er 3,2 miljoen om zich heen. Dat is niet gebouwd.
+
+## 27 december 2026: het model compacter ingepakt, met meshoptimizer 1.3 (#230, Claude Opus 5.6)
+
+Uit het doorlopen van three.js r188, die ook op meshoptimizer 1.3 overging. Wij gebruikten 0.25.
+
+| Het model van 26 december, 3.482 pagina's | 0.25 | 1.3 |
+|---|---|---|
+| Op te halen vorm | 214,0 MB | 208,4 MB (2,6% minder) |
+| Altijd nodig bij het openen | 7,1 MB | 6,9 MB |
+| Alle pagina's uitpakken en nalopen (Node) | 1,80 s | 1,61 s |
+
+- **Het model blijft hetzelfde.** Alle 3.482 pagina's komen na het uitpakken tot op de byte gelijk terug.
+- **Ook het vereenvoudigen is gelijk gebleven:** 284 van de 285 groepen zijn tot op de byte gelijk. Alleen het gietijzer, 3 miljoen driehoeken, kreeg een blokje minder op de 42.068.
+- **Het inpakken controleert zichzelf nu.** `delen.mjs` pakt elke stroom meteen weer uit en stopt bij een verschil. Dat is nodig: op stand 3 maakte de uitpakker van 0.25 fouten in 461 van de 4.104 stromen.
+- **Oud en nieuw werken door elkaar, beide kanten op.** De uitpakker die online staat (`ca3b17e8`) leest alle 3.482 nieuwe pagina's goed, en de nieuwe leest alle oude. Nagerekend in Node, met en zonder SIMD. Kijker en
+  model hoeven dus niet samen geplaatst te worden, en `alleen-code` kan gewoon.
+- **Na het samenvoegen eerst `npm ci`** in `gereedschap/`. Zonder dat mist `delen_site.mjs` het bestand `meshopt_decoder.cjs` en stopt het.
+- **De gewone kijker verandert niet.** Die houdt versie 0 van het formaat, want dat schrijft `EXT_meshopt_compression` voor.
+
+**Ook met het model dat nu online staat**, met het nieuwe beeldhouwwerk (6.042 pagina's): van 389,5 naar 381,8 MB, 2,0% minder. Opnieuw ingepakt, met `delen.mjs site` neergezet en in de kijker bekeken op het plein, in de
+hal en op het perron. Het verschil met het oude beeld is niet groter dan tussen twee opnamen van het oude. Dat geldt ook voor de nieuwe bestanden met de uitpakker die online staat. Niet nagekeken: Safari en een telefoon.
+
+Het grote model is hiervoor niet opnieuw gebouwd of geplaatst. De winst komt mee met de eerstvolgende levering die het model opnieuw inpakt.
+
+## 27 december 2026: de wind is uit het geluid (#266, Claude Opus 5.6)
+
+De eigenaar luisterde naar de nieuwe wind uit #286. Het klonk niet als wind, maar als kleding of stof die achter je ritselt. Zijn besluit: de wind er voor nu uit, en het simpel houden.
+
+- **Weg:** het rommelen en huilen van de wind, het ruisen van de bladeren, de vlagen, en het volume dat met de wind meeging. Ook de metingen, de toets en de groepen bomen in `galm.bin` die daarbij hoorden.
+- **Gebleven:** de stad in de verte, de vogels, de klokken, je stappen, de galm en de regen.
+- **`geluid.wind()` bestaat nog, maar doet niets.** Zo hoeven de pagina en het levende weer (#264) niet te veranderen.
+- **Er is geen nieuw model nodig.** De bladeren in een oudere `galm.bin` slaat de kijker over. Dat is getoetst met de bestanden die nu online staan.
+
+Op het plein klinkt nu aanhoudend 39 dB(A) in plaats van 49. Het volume gaat daar dus bijna 6 dB omhoog. Vogels en stappen blijven ongeveer even luid, omdat die dan sterker getemperd worden; de stad in de verte hoor je wat duidelijker.
+
+**Wat dit leert.** De geluidsherkenner van macOS gaf deze wind op elke plek een hogere score dan de oude. Het oor hoorde stof. Een hogere score zegt dus niet dat iets echt klinkt. Moet de wind terug, begin dan met een kort fragment voor de
+eigenaar. De code staat in `28be0f3f`.
+
+Alle geluidstoetsen slagen. `toets_klank.mjs` weigert nu een toets die niet bestaat; eerst meldde hij dan dat alles goed was.
+
+**Niet nagekeken:** in een browser en op een telefoon.
+
+## 27 december 2026: de kijker zonder wind staat online (#266, Claude Opus 5.6)
+
+Sinds 20.23 uur staat de kijker zonder wind en ruisende bomen online, als `51b9b721` op `gh-pages`. De eigenaar hoorde eerst een fragment en gaf daarna zijn ja. Terug naar de vorige stand kan met `c41c0320`.
+
+- **Alleen de kijker is geplaatst**, met `alleen-code`. Het model van 27 december en de geluidsbestanden zijn op de byte gelijk gebleven.
+- **Het levende weer zit er niet in.** De kijker komt uit `f188b832`: de code die al online stond (`02bb6eed`), met alleen `klank.js` en een regel in `geluid.js` anders.
+- Het klinkt op de bit hetzelfde als `main` zonder regen: dertien opnames en een wandeling van het plein naar het perron, met de geluidsbestanden die online staan.
+- Alle 28 openbare bestanden van de kijker, zonder de filmpjes, zijn daarna opgehaald en gelijk aan wat is geplaatst.
+
+**Nagekeken in een browser**, die van de Claude-app, op telefoonformaat, twee bezoeken:
+
+- `proef/` stuurt door, de film speelt en het model laadt. Er zijn geen foutmeldingen. Van de eerste 250 bestanden is er geen mislukt; meer onthoudt de browser er niet.
+- Voor de eerste tik is het stil, daarna klinkt het. Gemeten aan de uitgang, 7,5 seconden per plek: op het plein gemiddeld -25,9 dBFS met een piek van -10,8, in de hal -33,7 met een piek van -17,5. Er wordt niets overstuurd.
+- De geluidsknop zet het geluid uit en weer aan. Met de schuif helemaal op bewolkt klinkt het door.
+
+**Niet nagekeken:** op een telefoon, en lopen met stappen in de browser. De beeldsnelheid is hier niet te beoordelen: de app remt dit venster af tot ongeveer een beeld per seconde, met en zonder geluid.
+
+## 27 december 2026: levend weer, wolken en wind (#264, Claude Opus 5.6)
+
+Eén wind (`wind` in `weer.js`) stuurt de wolken, hun schaduw, de regen, de bomen en het gras. De wolken drijven op ware snelheid, ook als de tijd stilstaat, en
+veranderen langzaam van vorm. Vraagt iemand op zijn toestel om minder beweging, dan staat alles stil.
+
+| Getal | Waarde | Herkomst |
+|---|---|---|
+| Windrichting | uit 225 graden | zuidwest, de meest voorkomende wind in Nederland; vuistregel (C) |
+| Wind op wolkenhoogte | 2,2 keer zo hard, 25 graden met de klok mee | vuistregel (C) |
+| Vormverandering van een wolk | 1 m/s stijgende lucht | aanname (C) |
+| Weerkaatsing van een gevel in het spiegelbeeld | 0,3 | aanname (C) |
+
+**Gevonden bij het bekijken, en hersteld:**
+
+| Wat er te zien was | Oorzaak | Nu |
+|---|---|---|
+| Bovenleiding en windwijzer vielen in stukjes uiteen | een nieuwe wolkenkoepel, het drogen van de straat, de belichting en de schaduwkaart lieten het stapelen steeds opnieuw beginnen; en de lucht werd elk beeld bijgeknipt | leeft de lucht en sta je stil, dan loopt het stapelen door: de lucht telt 32 beelden mee, de rest 60 |
+| Boomtoppen smeerden uit in een vlaag | bladeren telden even lang mee als muren | groen telt 12 beelden mee. Dat gaat op kleur, dus groen houtwerk ook |
+| Een oranje vlek op de natte straat bij regen (zat ook al in ronde 3) | het spiegelbeeld bevat een zijgevel in de avondzon van de bak, en de kijker dacht dat die toen in de schaduw stond | hoe licht het punt toen was, zegt nu hoeveel zon erop viel (`LEVEND` in `lucht.js`) |
+
+**Gemeten** op een Mac mini M1 in Chromium zonder scherm, vier rondes om en om, mediaan. Telefoonformaat is de telefooninstelling van de kijker op 402 x 874
+(getekend op 788 x 1714), niet een echte telefoon.
+
+| ms per beeld | zonder weer | licht bewolkt | zwaar bewolkt | regen |
+|---|---|---|---|---|
+| Telefoonformaat, in beweging | 7,4 | 7,4 | 7,5 | 7,6 |
+| Telefoonformaat, stilstaand | tekent niet | 8,7, 30 keer per seconde | 8,6, 30 keer per seconde | 9,0, 30 keer per seconde |
+| 1280 x 720, in beweging | 7,7 | 7,6 | 7,3 | 7,4 |
+
+Stilstaand telt de meting hoger uit, vermoedelijk doordat de videokaart dan langzamer loopt. Het weer kost 16,6 MB op telefoonformaat en 24,3 MB op een computer.
+Zonder weer stopt de kijker met tekenen als je stilstaat; met drijvende wolken niet. Dat kost op een telefoon batterij, en is nog niet op een echte telefoon gemeten.
+
+De bomen ruisen niet mee: de wind is uit het geluid (#266).
 
 ## 27 december 2026: onze lucht naast die van three.js r188, en wolken met fijne randen (#264, Claude Opus 5.6)
 
