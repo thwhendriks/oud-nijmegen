@@ -102,6 +102,7 @@ fn hg(c: f32, g: f32) -> f32 { let k = 1.0 + g * g - 2.0 * g * c; return (1.0 - 
       if (over < 0.01) { over = 0.0; break; }
     }
   }
+  let laag = 1.0 - over;                              // alleen de lage wolken: die krijgen op het scherm fijne randen (RAFEL)
   // hoge ijswolken: een dun vlak op 8 km, in slierten met de wind mee
   let q = d.xz * schil(d, 8.0) + l.tijd.xy * 1.6; let kr = textureSampleLevel(ruis, rond, vec3f(q.x / 60.0, 0.4, q.y / 23.0), 0.0).b;
   let sl = textureSampleLevel(ruis, rond, vec3f(q.x / 21.0 + kr * 0.5, 0.7, q.y / 5.5 + kr), 0.0);
@@ -111,7 +112,7 @@ fn hg(c: f32, g: f32) -> f32 { let k = 1.0 + g * g - 2.0 * g * c; return (1.0 - 
   let ver = exp(-max(t0 - 6.0, 0.0) / 34.0);
   // acht bits per kleur geeft trapjes in een zacht verloop; een beetje ruis van een halve stap maakt ze onzichtbaar
   let korrel = (fract(52.9829189 * fract(dot(vec2f(id) + 5.7, vec2f(0.06711056, 0.00583715))) + l.tijd.w * 7.0) - 0.5) / 255.0;
-  textureStore(uit, id, vec4f(sqrt(clamp(zon * ver / ${KOEPEL.zon.toFixed(1)}, 0.0, 1.0)) + korrel, hem * ver + korrel, 1.0 - (1.0 - over) * ver + korrel, 1.0));
+  textureStore(uit, id, vec4f(sqrt(clamp(zon * ver / ${KOEPEL.zon.toFixed(1)}, 0.0, 1.0)) + korrel, hem * ver + korrel, 1.0 - (1.0 - over) * ver + korrel, laag * ver + korrel));
 }
 `;
 
@@ -157,10 +158,31 @@ fn alles(d: vec3f, oogHoog: f32, metZon: bool) -> vec3f {
   return mix(land, hemelKleur(vlak, metZon), smoothstep(-0.006, 0.012, d.y));
 }
 `;
-const SCHERM = BEELD + KLEUR + VLAK + /* wgsl */`
+// Een punt van de koepel is op een computerscherm vier beeldpunten breed. Dit rafelt de randen van de lage wolken per beeldpunt uit, met dezelfde ruis
+// waar ze uit gemaakt zijn. Waar een wolk dicht is of ontbreekt verandert niets: vorm, kleur en licht blijven die van de koepel.
+const RAFEL = /* wgsl */`
+@group(0) @binding(1) var ruis: texture_3d<f32>;
+@group(0) @binding(2) var rond: sampler;
+var<private> hoek: f32;              // hoeveel van de lucht er in een beeldpunt past (rad)
+fn rafel(d: vec3f, w: vec4f) -> vec4f {
+  let laag = min(w.a, 0.996);
+  if (laag < 0.006 || d.y < 0.012) { return w; }
+  let t = d.y * ${R0}.0; let ver = sqrt(t * t + ${(2 * R0 * 1.8).toFixed(1)}) - t;            // tot het midden van de wolken (km)
+  let p = d * ver + vec3f(l.tijd.x, 0.0, l.tijd.y);
+  // Verder weg past er meer wolk in een beeldpunt. Wordt de ruis fijner dan dat, dan gaat hij korrelen, dus daarvoor dooft hij uit.
+  let punt = ver * hoek / sqrt(d.y);
+  let grof = (textureSampleLevel(ruis, rond, p / 0.83 + 0.31, 0.0).g - 0.5) * (1.0 - smoothstep(0.012, 0.035, punt));
+  let fijn = (textureSampleLevel(ruis, rond, p / 0.27 + 0.67, 0.0).g - 0.5) * (1.0 - smoothstep(0.004, 0.012, punt));
+  let r = grof * 0.62 + fijn * 0.38; let nu = clamp(laag - r * 8.0 * laag * (1.0 - laag), 0.0, 0.996);
+  let deel = mix(1.0, nu / laag, clamp(laag / max(1.0 - w.b, 0.004), 0.0, 1.0));                    // ijswolken erachter houden hun licht
+  return vec4f(w.r * sqrt(deel) * (1.0 - r * 0.3 * laag), w.g * deel * (1.0 - r * 0.2 * laag), w.b * (1.0 - nu) / (1.0 - laag), w.a);
+}
+`;
+const SCHERM = BEELD + RAFEL + KLEUR.replace('let w = wolk(d);', 'let w = rafel(d, wolk(d));') + VLAK + /* wgsl */`
 @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = b.richting * vec4f(p.x / b.scherm.x * 2.0 - 1.0, 1.0 - p.y / b.scherm.y * 2.0, 0.0, 1.0);
-  return vec4f(min(alles(normalize(q.xyz), b.oog.y, true) * b.oog.w, vec3f(6e4)), 1.0);
+  let d = normalize(q.xyz); hoek = length(dpdy(d));
+  return vec4f(min(alles(d, b.oog.y, true) * b.oog.w, vec3f(6e4)), 1.0);
 }
 `;
 // De lucht rondom als klein beeld, om er het hemellicht uit op te tellen en de spiegelbeelden mee bij te werken.
@@ -198,7 +220,7 @@ export class Lucht {
     // welk = de koepel waaraan gewerkt wordt; de twee ervoor zijn in beeld
     x.groepVoor = (p, k) => device.createBindGroup({ layout: p.getBindGroupLayout(1), entries: [{ binding: 0, resource: { buffer: x.buf } }, { binding: 1, resource: x.tabellen.resources.skyViewLut.view }, { binding: 2, resource: x.klem }, { binding: 3, resource: x.koepels[(k + 1) % 3].createView() }, { binding: 4, resource: x.koepels[(k + 2) % 3].createView() }] });
     const groep = (p) => [0, 1, 2].map((k) => x.groepVoor(p, k));
-    x.schermG0 = device.createBindGroup({ layout: schermP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: beeldBuf } }] }); x.schermG = groep(schermP);
+    x.schermG0 = device.createBindGroup({ layout: schermP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: beeldBuf } }, { binding: 1, resource: x.ruis.createView() }, { binding: 2, resource: rond }] }); x.schermG = groep(schermP);
     const m = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }); device.queue.writeBuffer(m, 0, Float32Array.of(...rondom, 0, 0));
     x.rondG0 = device.createBindGroup({ layout: rondP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: m } }] }); x.rondG = groep(rondP);
     x.licht = { hemel: [1, 1, 1], helder: [1, 1, 1], door: 1 };
