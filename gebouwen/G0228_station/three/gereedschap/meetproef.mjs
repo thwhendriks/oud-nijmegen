@@ -18,5 +18,14 @@ for (const [ruimte, past] of [[0, 0], [1.5, 1], [3.2, 3], [6.5, 6], [12, 11]]) {
 { const r = await toestel(6.5, [2, 5]); eis(r.past === 6 && !r.onrustig, 'een enkele hapering telt niet als grens'); }
 { const u = { begin: new Date(), vorige: { af: '', s: 41, fase: 'Rondje', wanneer: 0 }, ruimte: await toestel(3.2) }, t = tekst(u, { toestel: () => ['toestel'] }); eis(/brak af na 41 s/.test(t) && /3 ms past nog, bij 4 ms zakt het beeld in/.test(t), 'de uitslag noemt een afgebroken meting en de grens'); }
 eis([[0, 0], [0, 900], [890, 900], [450, 900]].map(([aan, alles]) => geluidTijdens({ aan, alles })).join() === 'uit,uit,aan,50% van de tijd aan', 'de uitslag zegt of er geluid klonk');
+{ // de hele meting met weer: in welke volgorde gaat het aan en uit, en staat alles in de uitslag?
+  globalThis.document = { addEventListener() {}, removeEventListener() {}, hidden: false }; globalThis.addEventListener = globalThis.removeEventListener = () => {};
+  const rij = [], m = new Meting({ S: { vast: 0, blur: 1 }, KEUZE: { laagst: 0.5 }, motor: {}, geheugen: () => 4e8, laadt: () => false, onthoud: { lees: () => null, zet() {} }, bij: (n) => n, spring() {}, toestel: () => [], weer: async (t) => { rij.push(t); } });
+  m.pauze = async () => {}; m.totGeladen = async () => {}; m.vlieg = async (_, n) => { for (let i = 0; i < 100; i++) n.t.push(16.7); n.maat.push(0.7); };
+  m.stappen = async () => ({ rij: [{ ms: 0, fps: 60, traagste5: 60 }], past: 15, na: { fps: 60, traagste5: 60 }, schaal: 0.7 });
+  let t = ''; const u = await m.alles((x) => { t = x.tekst; }, { warm: 0 });
+  eis(u.klaar && rij.map(String).join() === 'null,0,60,null,0,null,0,undefined', 'met weer: uit, aan, snelle zon, uit, en na afloop zoals het stond');
+  eis(['Rondje:', 'Met weer:', 'Met weer, zon 60 keer zo snel:', 'Nog eens zonder weer:', 'Extra werk, warm, met weer:'].every((x) => t.includes(`\n${x}`)), 'elk deel staat in de uitslag');
+}
 eis(!/brak af/.test(tekst({ begin: new Date(), vorige: { af: 'gesloten' } }, { toestel: () => [] })), 'gewoon gesloten is geen afgebroken meting');
 console.log(fout ? `${fout} fout` : 'alles goed'); process.exit(fout ? 1 : 0);

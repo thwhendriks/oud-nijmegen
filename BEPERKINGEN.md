@@ -293,3 +293,11 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 - Je kunt door dichte deuren en ruiten heen lopen. Vanaf een meter ervoor gaan ze voor je oren langzaam open.
 - Alleen de volledige kijker heeft geluid, de gewone kijker niet.
 - Het geluid is getest op een Mac, in Chrome en in de motor van Safari. Op een echte telefoon is het nog niet geprobeerd.
+
+**47. Het levende weer in het volledige model is een proef** ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)).
+
+- Het staat uit tot je het aanzet ("meer", Levend weer), en nog niet online.
+- Het weer is bedacht, niet het echte weer van een dag in 1937. Alleen de stand van de zon en de maan volgt uit datum en plaats.
+- In de hal klopt het weerkaatste licht bij een lage zon maar ongeveer: vlekken zonlicht verschuiven er niet precies mee. Buiten klopt het beter.
+- Bij regen vallen er nog geen druppels en wordt de straat niet nat. Voorbij de rand van het model ligt een kale vlakte.
+- De snelheid is alleen op een Mac gemeten, niet op een telefoon.

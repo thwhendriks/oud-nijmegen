@@ -1,4 +1,20 @@
-# Weerproef (#264, ronde 1)
+# Weerproef (#264)
+
+**Sinds ronde 2 zit het weer in de kijker zelf** (`web/volledig/weerlaag.js`, `weerlicht.js` en `lucht.js`): paneel "meer", Levend weer, of `#levend` achter het adres.
+`proef.js`, `server.mjs`, `meet.mjs` en `vergelijk.py` horen bij ronde 1. Ze plakken stukken in de shaders van toen en werken alleen met de stand van 27 december (8978af2b).
+Nog in gebruik zijn `toets.mjs`, `toets_licht.mjs` en `zonnestand.mjs`.
+
+## Het licht opnieuw berekenen
+
+Nodig na een verbouwing die het licht verandert. Zonder deze stap blijft het oude licht staan, of verdwijnt de schakelaar.
+
+1. Per zonnestand: `node zonnestand.mjs <map met vorm.*> <werkmap> <azimut> <hoogte>`, dan het lichtprogramma (`lichtprog bak <werkmap> 256 4 "<onderdelen>"`), dan
+   `python ../licht_raster.py monster <werkmap> <monsters>/<naam>.npz`. Dat duurt 5 tot 6 minuten per stand op een M1. De standen staan in `weer.json`. Een naam met een t is alleen om te toetsen.
+2. De lampen: hetzelfde met `159 19 alleen-lampen`, en dan `licht_raster.py lampen <werkmap> <monsters>/lampen.npz`.
+3. `licht_raster.py pak <monsters> <map met vorm.*> <map van delen>`: ongeveer 2,3 MB aan `weer*`-bestanden. `delen_site.mjs` neemt ze mee.
+4. `licht_raster.py toets <monsters> <map met vorm.*> t1 t2 ...` en `node toets_licht.mjs <delen>/weer.json <lib>`.
+
+## Ronde 1
 
 Hangt zon, lucht en weer om de volledige kijker heen, zonder die te wijzigen. De proefserver voegt toe wat de shaders nodig hebben.
 

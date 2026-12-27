@@ -5,7 +5,7 @@
 // een paar rijen per beeld. In de koepel staat geen kleur, maar hoeveel zon en hoeveel hemellicht elke plek vangt: zakt de zon, dan kleuren
 // de wolken meteen mee, ook als de koepel nog niet opnieuw is gerekend.
 import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
-import { BEELD, VERTE } from './shaders.js';
+import { BEELD, KANT, KUBUS, RONDOM_UV, VERTE, VLAK } from './shaders.js';
 import { dampkring, doorDampkring, schijf, stand } from './weer.js';
 
 export const KOEPEL = { zon: 8, voet: 1.3, top: 2.6 };        // zon: hoogste waarde in de koepel; onder- en bovenkant van de wolken (km)
@@ -14,7 +14,7 @@ const HOOG = 0.1, R0 = 6360, MATEN = 48;                      // de tabel geldt 
 const GEGEVENS = /* wgsl */`
 struct Lucht {
   zon: vec4f,          // richting; w: hoe ver de zonneschijf boven de horizon uitkomt
-  zonKleur: vec4f,     // op de grond, zonder wolken
+  zonKleur: vec4f,     // op de grond, zonder wolken; w: welk deel door de wolken komt
   zonWolk: vec4f,      // ter hoogte van de wolken; w: overvloeien tussen de koepels
   hemel: vec4f,        // gemiddelde straling van de hemel, voor de wolken; w: sterkte van de zon buiten de dampkring
   weer: vec4f,         // dek, dikte, sluier, mist
@@ -151,12 +151,11 @@ fn alles(d: vec3f, oogHoog: f32, metZon: bool) -> vec3f {
   if (d.y > 0.012) { return hemelKleur(vlak, metZon); }
   // De verte is een nevel in de kleur van de lucht erboven, zonder de wolken: die zouden als strepen naar beneden lopen.
   let nevel = mist(mix(dampkring(vlak), l.hemel.rgb * 0.8, l.weer.x * l.weer.x), vlak); let ver = max(oogHoog, 2.0) / max(-d.y, 1e-5);
-  let land = nevel * mix(vec3f(1.0), vec3f(${VERTE.land.join(', ')}), exp(-ver / ${VERTE.zicht.toFixed(1)}));
+  // velden en stad kaatsen een deel van het licht terug dat er nu op valt: zakt de zon, dan wordt het land donker en blijft alleen de nevel licht
+  let grond = (l.hemel.rgb + l.zonKleur.rgb * (max(l.zon.y, 0.0) * 0.31830989 * l.zonKleur.w)) * vec3f(${VERTE.land.map((x) => (x * 0.4).toFixed(3)).join(', ')});
+  let land = mix(l.hemel.rgb * 0.95 + l.zonWolk.rgb * 0.012, mix(nevel, grond, exp(-ver / 3500.0)), exp(-ver * l.weer.w * 0.001));
   return mix(land, hemelKleur(vlak, metZon), smoothstep(-0.006, 0.012, d.y));
 }
-`;
-const VLAK = /* wgsl */`
-@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.0, 1.0); }
 `;
 const SCHERM = BEELD + KLEUR + VLAK + /* wgsl */`
 @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
@@ -197,7 +196,8 @@ export class Lucht {
     device.queue.submit([enc.finish()]);
     x.wolkG = x.koepels.map((t) => device.createBindGroup({ layout: wolkP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: x.wolkBuf } }, { binding: 1, resource: x.ruis.createView() }, { binding: 2, resource: rond }, { binding: 3, resource: t.createView() }] }));
     // welk = de koepel waaraan gewerkt wordt; de twee ervoor zijn in beeld
-    const groep = (p) => [0, 1, 2].map((k) => device.createBindGroup({ layout: p.getBindGroupLayout(1), entries: [{ binding: 0, resource: { buffer: x.buf } }, { binding: 1, resource: x.tabellen.resources.skyViewLut.view }, { binding: 2, resource: x.klem }, { binding: 3, resource: x.koepels[(k + 1) % 3].createView() }, { binding: 4, resource: x.koepels[(k + 2) % 3].createView() }] }));
+    x.groepVoor = (p, k) => device.createBindGroup({ layout: p.getBindGroupLayout(1), entries: [{ binding: 0, resource: { buffer: x.buf } }, { binding: 1, resource: x.tabellen.resources.skyViewLut.view }, { binding: 2, resource: x.klem }, { binding: 3, resource: x.koepels[(k + 1) % 3].createView() }, { binding: 4, resource: x.koepels[(k + 2) % 3].createView() }] });
+    const groep = (p) => [0, 1, 2].map((k) => x.groepVoor(p, k));
     x.schermG0 = device.createBindGroup({ layout: schermP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: beeldBuf } }] }); x.schermG = groep(schermP);
     const m = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }); device.queue.writeBuffer(m, 0, Float32Array.of(...rondom, 0, 0));
     x.rondG0 = device.createBindGroup({ layout: rondP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: m } }] }); x.rondG = groep(rondP);
@@ -218,8 +218,9 @@ export class Lucht {
     // onder een gesloten dek komt het zonlicht van alle kanten: hoe dikker de wolken, hoe minder
     const vol = this.licht.helder.map((x, k) => x * 0.85 + wolk[k] * z0), wit = vol[0] * 0.2126 + vol[1] * 0.7152 + vol[2] * 0.0722, dof = 0.65 - 0.35 * weer.dikte;
     const h = this.licht.helder.map((x, k) => (x + ((vol[k] * 0.45 + wit * [0.97, 1, 1.05][k] * 0.55) * dof - x) * zwaar) / Math.PI);
+    this.mistKleur = h.map((x, k) => x * 0.95 + wolk[k] * 0.012);
     this.nacht = [0.00012, 0.00019, 0.00036].map((x) => x * q * 0.02);
-    this.gegevens.set([...zon, op, ...this.zonKleur, 0, ...wolk, 0, ...h, q, weer.dek, weer.dikte, weer.sluier, weer.mist, ...this.wind, 0, 0, ...this.nacht, 0]);
+    this.gegevens.set([...zon, op, ...this.zonKleur, this.licht.door, ...wolk, 0, ...h, q, weer.dek, weer.dikte, weer.sluier, weer.mist, ...this.wind, 0, 0, ...this.nacht, 0]);
   }
 
   /** Het rekenwerk voor dit beeld. beelden: over zoveel beelden wordt een koepel opgebouwd. */
@@ -240,6 +241,7 @@ export class Lucht {
     gegevens[11] = this.haast ? 1 : this.rij / this.hoog;
     device.queue.writeBuffer(this.buf, 0, gegevens);
   }
+  weg() { for (const t of [this.ruis, ...this.koepels, ...this.klein, this.buf, this.wolkBuf]) t.destroy(); this.tabellen.resources && Object.values(this.tabellen.resources).forEach((r) => r?.texture?.destroy?.()); }
   get rustig() { return !this.haast; }
   get schermGroep() { return this.schermG[this.welk]; }
 
@@ -270,3 +272,65 @@ export class Lucht {
   get bytes() { return 64 ** 3 * 8 + this.breed * this.hoog * 12 + (256 * 64 + 32 * 32 + 256 * 144 + 64 + this.rondMaat[0] * this.rondMaat[1] * 2) * 8; }
 }
 const EEN = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+
+// ---------------------------------------------------------------- spiegelbeelden met de lucht van nu
+// Een plas en een ruit spiegelen de lucht. In het rondom-beeld uit Blender staat die van de bak: elk punt dat daar precies de kleur van die lucht heeft,
+// krijgt de lucht van nu. Gebouwen en grond worden als geheel lichter of donkerder.
+const LEVEND = KLEUR + VLAK + RONDOM_UV + /* wgsl */`
+struct Vlak { kant: u32, ruw: f32, maat: f32, plafond: f32, deel: vec4f };
+@group(0) @binding(0) var<uniform> u: Vlak;
+@group(0) @binding(1) var bron: texture_2d<f32>;
+@group(0) @binding(2) var rondLin: sampler;
+@group(0) @binding(3) var toen: texture_2d<f32>;
+${KANT}
+@fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
+  let d = normalize(richting(p.xy / u.maat)); let uv = rondomUv(d); let k = textureSampleLevel(bron, rondLin, uv, 0.0).rgb;
+  if (u.deel.w < 0.5) { return vec4f(min(k, vec3f(u.plafond)), 1.0); }
+  let maat = vec2f(textureDimensions(toen)); let oud = textureSampleLevel(toen, rondLin, uv * vec2f(1.0, 0.5 * maat.x / maat.y), 0.0).rgb;
+  let v = abs(log2((k + 1e-4) / (oud + 1e-4))); let vrij = (1.0 - smoothstep(0.12, 0.3, max(v.x, max(v.y, v.z)))) * step(0.0, d.y);
+  return vec4f(min(mix(k * u.deel.rgb, alles(d, 10.0, false), vrij), vec3f(u.plafond)), 1.0);
+}
+`;
+export class Spiegels {
+  /** bronnen: [[laag in motor.rondom, beeld uit leesLicht], ...] */
+  static async maak(motor, lucht, bronnen) {
+    const x = new Spiegels(), { device } = motor, F = GPUTextureUsage, B = GPUBufferUsage, formaat = motor.formaat;
+    const programma = (code, entryPoint) => { const module = device.createShaderModule({ code }); return device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint, targets: [{ format: formaat }] }, primitive: { topology: 'triangle-list' } }); };
+    const [levend, halveer, ruwer] = await Promise.all([programma(LEVEND, 'fs'), programma(KUBUS, 'halveer'), programma(KUBUS, 'ruwer')]), N = 256, maten = Math.log2(N) + 1;
+    Object.assign(x, { motor, device, lucht, stap: 0, klaar: true, deel: device.createBuffer({ size: 256 * 12, usage: B.UNIFORM | B.COPY_DST }), los: [] });
+    x.glad = device.createTexture({ size: [N, N, 6], format: formaat, mipLevelCount: maten, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT });
+    x.wolk = [0, 1, 2].map((k) => lucht.groepVoor(levend, k));
+    const kant = (t, laag, mip) => t.createView({ dimension: '2d', baseArrayLayer: laag, arrayLayerCount: 1, baseMipLevel: mip, mipLevelCount: 1 });
+    const klein = (k, ruw, maat) => { const b = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }), d = new ArrayBuffer(16); new Uint32Array(d)[0] = k; new Float32Array(d).set([ruw, maat, 60000], 1); device.queue.writeBuffer(b, 0, d); x.los.push(b); return { buffer: b }; };
+    x.werk = []; x.bytes = N * N * 6 * 1.33 * (formaat === 'rgba16float' ? 8 : 4);
+    for (const [laag, { breed, hoog, data }] of bronnen) {
+      const bron = device.createTexture({ size: [breed, hoog], format: 'rgb9e5ufloat', usage: F.TEXTURE_BINDING | F.COPY_DST });
+      device.queue.writeTexture({ texture: bron }, data, { bytesPerRow: breed * 4 }, [breed, hoog]);
+      x.los.push(bron); x.bytes += breed * hoog * 4;
+      const zes = [0, 1, 2, 3, 4, 5], taak = (p, doel, mip, k, bindt, wolken) => ({ p, doel: kant(doel, (doel === x.glad ? 0 : laag * 6) + k, mip), g: device.createBindGroup({ layout: p.getBindGroupLayout(0), entries: bindt }), wolken });
+      const lucht6 = (doel) => zes.map((k) => taak(levend, doel, 0, k, [{ binding: 0, resource: { buffer: x.deel, offset: k * 256, size: 32 } }, { binding: 1, resource: bron.createView() }, { binding: 2, resource: motor.luchtKlem }, { binding: 3, resource: motor.luchtTex.createView() }], true));
+      const uit = (mip, n) => ({ binding: 3, resource: x.glad.createView({ dimension: 'cube', ...(n ? { baseMipLevel: mip, mipLevelCount: n } : {}) }) });
+      x.werk.push([...lucht6(x.glad), ...lucht6(motor.rondom)]);
+      for (let mip = 1; mip < maten; mip++) x.werk.push(zes.map((k) => taak(halveer, x.glad, mip, k, [{ binding: 0, resource: klein(k, 0, N >> mip) }, { binding: 2, resource: motor.luchtKlem }, uit(mip - 1, 1)])));
+      for (let mip = 1; mip < 6; mip++) for (const k of zes) x.werk.push([taak(ruwer, motor.rondom, mip, k, [{ binding: 0, resource: klein(k, 1 - Math.sqrt(1 - mip / 5), N >> mip) }, { binding: 2, resource: motor.luchtKlem }, uit()])]);
+    }
+    return x;
+  }
+  /** Opnieuw beginnen: deel is hoeveel lichter gebouwen en grond nu zijn, of null voor het beeld van de bak. */
+  begin(deel) {
+    const d = new ArrayBuffer(256 * 6), f = new Float32Array(d), u = new Uint32Array(d);
+    for (let k = 0; k < 6; k++) { u[k * 64] = k; f.set([0, 256, 60000, ...(deel || [1, 1, 1]), deel ? 1 : 0], k * 64 + 1); }
+    this.device.queue.writeBuffer(this.deel, 0, d); this.stap = 0; this.klaar = false;
+  }
+  /** Een paar stukken per beeld: alles in één keer kost een telefoon meerdere beelden tijd. */
+  reken(enc, stukken = 1) {
+    for (; stukken > 0 && !this.klaar; stukken--) {
+      for (const { p, doel, g, wolken } of this.werk[this.stap]) {
+        const r = enc.beginRenderPass({ colorAttachments: [{ view: doel, loadOp: 'clear', storeOp: 'store' }] });
+        r.setPipeline(p); r.setBindGroup(0, g); if (wolken) r.setBindGroup(1, this.wolk[this.lucht.welk]); r.draw(3); r.end();
+      }
+      if (++this.stap === this.werk.length) this.klaar = true;
+    }
+  }
+  weg() { this.glad.destroy(); this.deel.destroy(); for (const x of this.los) x.destroy(); }
+}
