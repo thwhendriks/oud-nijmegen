@@ -109,7 +109,9 @@ fn hg(c: f32, g: f32) -> f32 { let k = 1.0 + g * g - 2.0 * g * c; return (1.0 - 
   zon += over * dun * (hg(c, 0.7) * 1.3 + 0.045); hem += over * dun * 0.7; over *= 1.0 - dun * 0.8;
   // ver weg lossen wolken op in de lucht ervoor
   let ver = exp(-max(t0 - 6.0, 0.0) / 34.0);
-  textureStore(uit, id, vec4f(sqrt(clamp(zon * ver / ${KOEPEL.zon.toFixed(1)}, 0.0, 1.0)), hem * ver, 1.0 - (1.0 - over) * ver, 1.0));
+  // acht bits per kleur geeft trapjes in een zacht verloop; een beetje ruis van een halve stap maakt ze onzichtbaar
+  let korrel = (fract(52.9829189 * fract(dot(vec2f(id) + 5.7, vec2f(0.06711056, 0.00583715))) + l.tijd.w * 7.0) - 0.5) / 255.0;
+  textureStore(uit, id, vec4f(sqrt(clamp(zon * ver / ${KOEPEL.zon.toFixed(1)}, 0.0, 1.0)) + korrel, hem * ver + korrel, 1.0 - (1.0 - over) * ver + korrel, 1.0));
 }
 `;
 
@@ -137,7 +139,9 @@ fn hemelKleur(d: vec3f, metZon: bool) -> vec3f {
     let c = dot(d, l.zon.xyz); let rand = clamp((c - 0.9999892) / (1.0 - 0.9999892), 0.0, 1.0);
     k += l.zonKleur.rgb * (smoothstep(0.0, 0.12, rand) * mix(0.6, 1.0, sqrt(rand)) * 11000.0 * w.b);
   }
-  k = k * w.b + l.zonWolk.rgb * (w.r * w.r * ${KOEPEL.zon.toFixed(1)}) + l.hemel.rgb * w.g;
+  return mist(k * w.b + l.zonWolk.rgb * (w.r * w.r * ${KOEPEL.zon.toFixed(1)}) + l.hemel.rgb * w.g, d);
+}
+fn mist(k: vec3f, d: vec3f) -> vec3f {
   // mist: de lucht verdwijnt in een egale kleur, het eerst vlak boven de horizon
   let m = 1.0 - exp(-l.weer.w * 0.22 / max(d.y + 0.02, 0.02));
   return mix(k, l.hemel.rgb * 0.95 + l.zonWolk.rgb * 0.012, m);
@@ -145,9 +149,10 @@ fn hemelKleur(d: vec3f, metZon: bool) -> vec3f {
 fn alles(d: vec3f, oogHoog: f32, metZon: bool) -> vec3f {
   let vlak = normalize(vec3f(d.x, max(d.y, 0.012), d.z));
   if (d.y > 0.012) { return hemelKleur(vlak, metZon); }
-  let nevel = hemelKleur(vlak, false); let ver = max(oogHoog, 2.0) / max(-d.y, 1e-5);
+  // De verte is een nevel in de kleur van de lucht erboven, zonder de wolken: die zouden als strepen naar beneden lopen.
+  let nevel = mist(mix(dampkring(vlak), l.hemel.rgb * 0.8, l.weer.x * l.weer.x), vlak); let ver = max(oogHoog, 2.0) / max(-d.y, 1e-5);
   let land = nevel * mix(vec3f(1.0), vec3f(${VERTE.land.join(', ')}), exp(-ver / ${VERTE.zicht.toFixed(1)}));
-  return mix(land, nevel, smoothstep(-0.012, 0.012, d.y));
+  return mix(land, hemelKleur(vlak, metZon), smoothstep(-0.006, 0.012, d.y));
 }
 `;
 const VLAK = /* wgsl */`

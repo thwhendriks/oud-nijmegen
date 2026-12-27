@@ -38,6 +38,7 @@ try {
   for (const s of JSON.parse(readFileSync(plan))) {
     if (s.plek && s.plek !== plek) { plek = s.plek; await reken(`__station.ga(${JSON.stringify(plek)})`); await wacht(6000); }
     await reken(s.uit ? '__weer.uit()' : `__weer.aan || __weer.weerAan(); __weer.zet(${JSON.stringify(s.zet || {})})`);
+    if (s.doe) console.log('doe:', JSON.stringify(await reken(s.doe)));
     if (s.oog) await reken(`Object.assign(__station.loper, ${JSON.stringify(s.oog)}); __station.S.stil = 0; __station.S.rust = false; __station.onrustig(60)`);
     await wacht(s.wacht || 3500);
     const r = { naam: s.naam, ...(await reken('({ stops: __station.S.stops, ...__weer.uitleg })')) };
