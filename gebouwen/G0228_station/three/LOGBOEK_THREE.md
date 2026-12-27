@@ -2508,3 +2508,70 @@ De site zoals hij online zou komen: `main` met deze herstellingen. Het model en 
   traagste 5% was 49 met geluid, en 52 en 54 zonder. De vierde meting brak af: macOS sloot de pagina, omdat het geheugen van deze Mac op was (`JETSAM_REASON_MEMORY_IDLE_EXIT`).
 
 Niet getoetst: een echte telefoon. De getallen hierboven komen van een Mac mini en zeggen niets over een telefoon.
+
+## 27 december 2026: het levende weer in de volledige kijker, als proef (#264, Claude Opus 5.6)
+
+Zon, lucht, wolken, schaduw, weerkaatst licht, spiegelbeelden, lampen en mist volgen nu één moment en één soort weer. **De schakelaar staat uit.** Hij zit in "meer": Levend weer
+(proef). Pas als je hem aanzet, haalt de pagina de code en het licht op (ongeveer 2,3 MB). In het adres kan het ook: `#levend&tijd=1937-06-21T19:15Z&soort=licht&tempo=60`. De tijd is
+wereldtijd, de soort een van de zes uit `weer.js`, en tempo is hoeveel keer zo snel de zon loopt; zonder tempo staat hij stil.
+
+### Hoe het werkt
+
+- **Weerkaatst licht** (`weerlicht.js`, `gereedschap/licht_raster.py`): een grof raster, 4 m buiten en 2 m in de hal, van 24 berekende zonnestanden. Voor elke zon mengt de kijker hoogstens
+  drie standen, verdeeld over een paar beelden. De fijne tekening komt uit de lichtkaart die er al was.
+- **Lampen** zijn apart berekend, met een zwarte hemel. Een eerste poging trok twee berekeningen van elkaar af; de ruis daarvan liet 's nachts het dak oplichten.
+- **Spiegelbeelden:** in het rondom-beeld uit Blender krijgt elk punt met precies de kleur van de oude lucht de lucht van nu. Gebouwen en grond worden als geheel lichter of donkerder.
+- **Mist** ligt over de gebouwen, niet over de hal als je daar staat. **Onder de horizon** ligt nu land dat meekleurt en donker wordt, zonder huizen of bomen.
+- **Meten:** "Toestel meten" doet het rondje zonder weer, met weer, met een snelle zon en nog eens zonder, en zoekt met en zonder weer hoeveel werk erbij past. Dat duurt ongeveer 16 minuten.
+
+### Hoe goed klopt het weerkaatste licht?
+
+Verschil met de volledige berekening in stops, met het hemellicht erbij. Elke stand is getoetst zonder dat hij zelf meedeed, dus met grotere gaten dan in de kijker. Alleen t1 zit ook in de
+kijker niet in het raster. De eis uit ronde 1 is 0,25, 1,0 en 1,5, en gold voor alle onderdelen samen. Hier staan buiten en hal apart.
+
+| Zon (azimut, hoogte) | Buiten: helft, lichte plekken 95%, alles 95% | Hal: helft, lichte plekken 95%, alles 95% |
+|---|---|---|
+| t1: 150, 48 (middag) | 0,03, 0,43, 0,82 | 0,22, 0,88, 0,89 |
+| h3: 180, 38 | 0,02, 0,35, 0,79 | 0,05, 0,56, 0,55 |
+| k6: 145, 16,5 | 0,02, 0,31, 0,42 | **0,35, 1,88, 1,81** |
+| l5: 180, 13 | 0,05, 0,28, 0,56 | **0,44, 1,36**, 1,34 |
+| m1: 130, 14 | 0,02, 0,25, 0,41 | **0,39, 1,73, 1,64** |
+| m2: 250, 13 | 0,04, 0,35, 1,07 | **0,34, 1,65, 1,64** |
+| k8: 264, 8 | 0,04, 0,31, 0,82 | 0,23, **1,08**, 1,08 |
+
+- **Buiten haalt de eis overal, de hal niet bij een lage zon.** Daar vallen vlekken zonlicht door de ramen, en die verschuiven meters tussen twee standen. Een raster van 1 m hielp nauwelijks.
+  Het is wel steeds beter dan de lichtkaart van nu laten staan: die zit er in dezelfde toetsen 1,06 tot 3,25 naast (alles, 95%).
+- **De zon loopt zonder sprong:** over vijf dagen is de grootste verandering 0,2% per halve seconde, en die krimpt mee met de tijdstap. Hij staat hoogstens 7,8 graden buiten de berekende
+  standen, bij zonsopkomst op 21 juni.
+
+### Wat kost het?
+
+Een hele meting op telefoonformaat (780 x 1688), op een Mac mini M1 zonder ander werk op de videokaart, met één minuut warm worden in plaats van tien:
+
+| | Beelden per seconde, traagste 5% | Scherpte | Past er nog bij |
+|---|---|---|---|
+| Zonder weer | 60, 60 | 100% | 11 ms |
+| Met weer | 60, 60 | 100% | 6 ms |
+| Met weer, zon 60 keer zo snel | 60, 60 | 100% | niet gemeten |
+| Nog eens zonder weer | 60, 60 | 100% | |
+| Warm, zonder en met weer | 55, 25 en 60, 60 | 75% en 100% | 8 en 6 ms |
+
+- **Voorlopig:** dit is een Mac, geen telefoon. Het weer neemt een deel van de speelruimte. Of een telefoon die heeft, moet daar blijken.
+- **Warm zonder weer haperde het**, terwijl het met weer goed ging. Dat komt dus niet door het weer; waardoor wel, is niet uitgezocht.
+- **Geheugen:** 23,8 MB erbij (lucht 15,6, spiegelbeelden 6,3, weerkaatst licht 1,9), plus ongeveer 5 MB werkgeheugen. De grenzen uit ronde 1 waren 25 en voor een telefoon 10 MB. Een telefoon krijgt een
+  kleinere koepel, maar dat totaal is niet gemeten.
+- **Eén keer viel de videokaart weg** tijdens een meting, terwijl Blender en het lichtprogramma ernaast draaiden en het geheugen krap was. Twee hele metingen daarna gingen goed, en vijftien keer aan- en uitzetten
+  ook: alle texturen worden vrijgegeven. De oorzaak is niet gevonden.
+
+### Getoetst
+
+- **Uit is gelijk aan `main`:** op plein, hal, onder de kap en van boven, met vaste scherpte. Het verschil is niet groter dan tussen twee keer dezelfde pagina openen.
+- `toets.mjs`, `toets_licht.mjs` (nieuw) en `meetproef.mjs` (uitgebreid) gaan goed. De schakelaar is bediend op 390 x 844.
+
+### Nog open
+
+- Meten op een echte telefoon en in Safari, en daarna de gemeten grenzen in het issue.
+- Het raster en de volledige berekening blind naast elkaar laten beoordelen.
+- De hal bij een lage zon, en perron, tunnel en hal in de spiegelbeelden: die worden alleen als geheel lichter of donkerder.
+- 's Nachts zijn er geen sterren en maar weinig licht buiten: de straatlantaarns verlichten het plein nauwelijks.
+- Regen heeft nog geen druppels en maakt de straat niet nat (ronde 3), en er is nog geen bediening voor tijd en soort weer (ronde 4).
