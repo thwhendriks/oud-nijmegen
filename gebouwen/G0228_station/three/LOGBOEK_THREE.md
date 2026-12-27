@@ -2714,6 +2714,8 @@ Onderweg gevonden en hersteld, alles in het levende weer dat nog niet online sta
 | Fout | Oorzaak | Oplossing |
 |---|---|---|
 | Lamplicht was groen in een bewolkte nacht (zat al in PR 279; die nacht was alleen bij helder weer bekeken) | het reliëf komt uit de verhouding van twee waarden die dan zo klein zijn dat het afronden per kleur meetelt | een ondergrens van 3e-5 |
+| Dunne draden vielen bij regen in stukjes uiteen (gezien door de review-agent) | bij regen gold het hele beeld als veranderlijk, en telden er maar 9 beelden mee in plaats van 400 | alleen de straat binnen 14 m, waar kringen in de plassen lopen, telt kort mee; de rest stapelt door. **Nog niet in beeld gecontroleerd** |
+| Stoepranden lichtten bij regen op als een witte lijn (gezien door de review-agent) | waarschijnlijk: tegels krijgen in volle regen een dun vlies water uit de plassenkaart, de rand heeft die kaart niet en spiegelde vooral lucht | alles wat plat en nat ligt krijgt hetzelfde vlies. **Nog niet in beeld gecontroleerd** |
 | Grijze waas onder de perronkap bij regen en mist | nevel kreeg ook onder een dak het volle daglicht | onder een dak nog 0,12 daarvan |
 | Oranje plassen onder een grijze lucht | muren in het spiegelbeeld hielden de avondzon van de bak | per richting het licht van nu tegen dat van toen |
 

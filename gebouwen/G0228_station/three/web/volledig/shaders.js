@@ -515,6 +515,10 @@ export function vast(s, kwaliteit) {
   let schaal = select(inverseSqrt(det), 0.0, det == 0.0) * (1.0 - betr) * (1.0 - plas);
   N = normalize(T * (nxy.x * schaal) - B * (nxy.y * schaal) + Nv * sqrt(clamp(1.0 - dot(nxy, nxy), 0.0, 1.0)));` : ''}
   ${s.nat ? 'kleur *= mix(1.0, 0.35, plas); if (plas > 0.01 && b.nat.z > 0.0) { N = normalize(N + kringen(v.plek) * plas); }' : ''}
+  ${s.nat ? '' : `// In volle regen ligt er op elke tegel en kassei een dun vlies water: dat volgt hierboven uit de plassenkaart, die daar 0,95 is. Een stoeprand heeft
+  // die kaart niet. Zonder vlies bleef hij doffer, spiegelde hij vooral lucht, en stond hij als een witte lijn om de stoep.
+  plas = nat * smoothstep(0.97, 0.995, Nv.y) * (1.0 - smoothstep(0.2 * b.nat.y, 0.6 * max(b.nat.y, 0.01), 0.95));
+  kleur *= mix(1.0, 0.35, plas);`}
   kleur *= mix(1.0, 0.5, nat * (1.0 - plas) * smoothstep(0.15, 0.6, ruw));       // een ruwe steen wordt donker van water, een gladde nauwelijks
   // Weer en roet: aan de buitenkant is een deur donkerder en doffer dan zijn tegel, aan de kant van de hal niet.
   let waar = omgeving(v.plek, Nv, V, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))); let dof = select(g.scheef.z, 0.0, waar == HAL) * (1.0 - 0.9 * nat);        // een laagje water neemt het doffe weg
@@ -694,7 +698,9 @@ ${KANT}@fragment fn glad(@builtin(position) p: vec4f) -> @location(0) vec4f {
 // punt verschoven; hier komen ze samen in een groter, scherp beeld. In beweging wordt het vorige beeld meegeschoven en
 // begrensd door wat er nu te zien is; sta je stil, dan telt alles gewoon op en wordt het beeld steeds fijner.
 export const STAPEL = VLAK + /* wgsl */`
-struct Stapel { vorige: mat4x4f, maatIn: vec2f, maatUit: vec2f, schuif: vec2f, texIn: vec2f, hoogstens: f32, grens: f32, belicht: f32, leeg: f32 };
+struct Stapel { vorige: mat4x4f, maatIn: vec2f, maatUit: vec2f, schuif: vec2f, texIn: vec2f, hoogstens: f32, grens: f32, belicht: f32, leeg: f32,
+  hoogte: vec4f, diep: vec4f,      // van een punt op het scherm naar zijn hoogte in de wereld en 1 / afstand: twee rijen van de omgekeerde matrix
+  kort: vec4f };                   // x: zoveel beelden telt de straat vlakbij hoogstens mee, want daar lopen kringen door de plassen. 0: geen regen
 @group(0) @binding(0) var<uniform> t: Stapel;
 @group(0) @binding(1) var nu: texture_2d<f32>;
 @group(0) @binding(2) var diepte: texture_depth_2d;
@@ -733,9 +739,16 @@ fn oudBeeld(uv: vec2f) -> vec4f {
   let v = t.vorige * vec4f(pu.x * 2.0 - 1.0, 1.0 - pu.y * 2.0, dichtst, 1.0);
   let was = uv + vec2f(v.x / v.w * 0.5 + 0.5, 0.5 - v.y / v.w * 0.5) - pu;
   if (t.leeg > 0.5 || any(was < vec2f(0.0)) || any(was > vec2f(1.0)) || v.w <= 0.0) { return vec4f(terug(vers), min(gew, 1.0) * 0.5); }
-  let h = oudBeeld(was); var k = h.rgb; var tel = min(h.a, t.hoogstens);
-  if (t.grens > 0.0) {
-    let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * t.grens + 0.0015;
+  // Regen beweegt alleen op straat, tot 14 m ver (KRINGEN). Alleen daar telt het verleden kort mee. De rest staat stil en stapelt door, ook al wordt er
+  // elk beeld opnieuw getekend: een dunne draad heeft honderden beelden nodig, anders valt hij in stukjes uiteen.
+  var hoogstens = t.hoogstens; var grens = t.grens;
+  if (t.kort.x > 0.0 && dichtst > 0.0) {
+    let c = vec4f(pu.x * 2.0 - 1.0, 1.0 - pu.y * 2.0, dichtst, 1.0); let w = dot(t.diep, c); let ver = smoothstep(8.0, 14.0, 1.0 / max(w, 1e-6));
+    if (dot(t.hoogte, c) < 0.3 * w && ver < 1.0) { hoogstens = min(hoogstens, mix(t.kort.x, 400.0, ver)); if (grens == 0.0) { grens = 1.15 + 8.0 * ver; } }
+  }
+  let h = oudBeeld(was); var k = h.rgb; var tel = min(h.a, hoogstens);
+  if (grens > 0.0) {
+    let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * grens + 0.0015;
     let af = k - gem; let r = abs(af / spr); let verst = max(r.x, max(r.y, r.z));
     if (verst > 1.0) { k = gem + af / verst; tel *= mix(1.0, 0.55, clamp(verst - 1.0, 0.0, 1.0)); }
   }

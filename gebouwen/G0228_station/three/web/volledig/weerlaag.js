@@ -45,7 +45,9 @@ export class Weerlaag {
     this.onrustig(60);
   }
   get zon() { return this.tijd ? hemellichamen(this.tijd).zon.richting : this.zon0; }
-  get loopt() { return this.tempo > 0 || this.nu.regen > 0.05; }
+  get loopt() { return this.tempo > 0; }
+  /** Valt er regen, dan moet er elk beeld getekend worden. Maar het beeld eronder verandert niet, dus het stapelen gaat gewoon door (zie `kort` in STAPEL). */
+  get valt() { return this.nu.regen > 0.05; }
   /** Een beeld verder. Geeft het licht voor de motor. */
   stap(dt, binnen = false, oog = null) {
     const c0 = performance.now(), { lucht, motor, inhoud, weerlicht, spiegels } = this, { device } = motor;
