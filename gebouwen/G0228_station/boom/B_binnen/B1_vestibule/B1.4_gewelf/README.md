@@ -42,8 +42,8 @@ Werkuitsneden (lokaal, niet in git): `t11_gewelf_achter.jpg`, `t11_gewelf_voor.j
 | Begin van de gordel | de middelste pijler van de bundel buigt al met de kromme mee, vanaf 8,95 m (zijbeuk) en 9,78 m (middenbeuk); een stenen blok op 9,59-9,88 en 10,54-10,86 m gaat over in de drie staven | F65733, F65731, F65729 | B |
 | Verdeling van een gordel | acht vakken baksteen tussen het blok en de rozet | F65733, drie gordels geteld | A |
 | Sluitringen | 0,39 en 0,62 m | 959-3211 (46 en 73 px) | A |
-| Grote rozet | hangt 0,77 m onder de gordel: een geribde schelp van vier lobben die van onderen hol zijn, een ronde schaal met een brede lip en een geschulpt kommetje | F65733, twee rozetten | B |
-| Kleine knop | hangt 0,49 m onder de kruising van de ribben, aan een stenen ring van 0,40 m: een geribde mof met vier bladeren, in elk blad twee holten met een parel, en onderaan een bloem | F65733, vier knoppen | B |
+| Grote rozet | hangt 0,76 m onder de gordel: een schelp waar de gordel en de vier schuine ribben overheen lopen, met een krans van bladlobben ertussen en in de lengte van de beuk een diepe holte onder een kap; dan een ronde schaal met een brede geribde lip en twaalf blaadjes, en een geschulpt kommetje met een korrelig hart | F65733, twee rozetten | B |
+| Kleine knop | hangt 0,47 m onder de kruising van de ribben, aan een stenen ring van 0,39 m: een geribde hals, vier bladeren die naar buiten omkrullen met elk twee diepe holten en een parel, daartussen om en om een krul en een steel, en onderaan een bloem | F65733, drie knoppen | B |
 | Knop tegen de lange wanden | 0,56 m breed en 0,34 m diep; de vorm is niet te lezen | F33161; 959-3211 tekent een halve rozet | B (maten), C (vorm) |
 | Gordel zijbeuk | onderkant in de kruin 12,75 m | F65733, F65729, F65730 | A |
 | Gordel middenbeuk | onderkant in de kruin 13,72 m | F65731, F65729, F33161, ZN36252 | B |
@@ -74,8 +74,9 @@ Eerst volgde het model hier F65733, maar die foto is van de andere kant genomen 
 - Code: `bouwlib/interieur_gewelf.py` (`Beuk`, `vak`, `ribben`, `gordelvorm`, `pijler`, `knoppen`,
   `wandbundel`, `hoekbundel`, `gewelf`). Maten in `interieur.toml` [gewelf].
 - De rozet en de knop staan in `bouwlib/beelden/rozet.py` (#257): tien rozetten en 32 knoppen, waarvan zes lage tegen de lange
-  wanden, als afdruk van één origineel per soort. De lichte kijker en het webmodel houden de eenvoudige vormen (`rozet` en
-  `knop_klein` in `interieur_gewelf.py`).
+  wanden, als afdruk van één origineel per soort. Ze zijn elk uit één dichte massa gehakt: eerst de omtrek van de foto, daarna alleen
+  wegsnijden. De lichte kijker en het webmodel houden de eenvoudige vormen (`rozet` en `knop_klein` in `interieur_gewelf.py`).
+- De grote rozet is van de steen van de blokken in de ribben: op F65733 is hij even donker.
 - De rib in de lengte is weg. Het aanzicht van onderen ligt op het gewelfplan van 959-3211.
 - Het oude gewelf stond verkeerd om: de kleine knoppen waren het hoogste punt, en de middenbeuk stak door het dak.
   Nu liggen de rozetten in de kruin en blijft het hele gewelf onder het dak.
@@ -86,7 +87,10 @@ Eerst volgde het model hier F65733, maar die foto is van de andere kant genomen 
 
 - Van de kleine knop is op F65733 één blad scherp genoeg om te lezen. De andere drie zijn hetzelfde blad, een kwart gedraaid (C).
 - De lage knop tegen de lange wanden heeft de vorm van de kleine knop, breder en minder diep (C).
-- Hoe diep de lobben van de grote rozet van onderen hol zijn, is geschat: op de foto ligt de holte in de schaduw (C).
+- De krul van de kleine knop staat op geen foto recht van voren; de voorkant is aangevuld vanaf de zijkant (C). Ook het aantal lobben van de
+  bloem en de diepte van de kleine putjes zijn C.
+- Hoe diep de holten in de grote rozet zijn, is geschat: op de foto liggen ze in de schaduw (C). De twaalf blaadjes in de schaal volgen uit de
+  afstand tussen de vingers, ongeveer 10 graden (C).
 - De eindvakken van de zijbeuken aan het perron (C).
 - De vlakke zoldering boven de gaanderij aan perron- en pleinkant is een aanname: daar hoorden kleine eigen
   gewelven (W27, zie B1.3).
@@ -98,4 +102,7 @@ Eerst volgde het model hier F65733, maar die foto is van de andere kant genomen 
 ## Open vragen
 
 - Hoe zagen de kleine gewelven boven de gaanderij eruit (W27)? Dat hoort bij de gaanderij.
+- Naast de grote rozetten ligt de onderkant van de gordel op F65733 niet overal waar het model hem heeft. Aan de kant van de camera ligt hij op de
+  foto lager: 7 tot 11 cm bij de rozet op y 7,79 en 16 tot 23 cm bij die op y 10,60, aan de rand van de foto. Aan de andere kant klopt hij binnen
+  3 cm, en ligt hij bij de voorste 5 tot 9 cm hoger. Dat kan de lens zijn of een kruin die steiler is. Nog na te gaan op een tweede foto.
 - Hing het gewelf van de zijbeuken aan het perron ook lager, net als aan het plein?

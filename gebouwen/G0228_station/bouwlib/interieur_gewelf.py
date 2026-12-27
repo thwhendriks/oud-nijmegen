@@ -10,7 +10,7 @@ from mathutils import Vector
 from .interieur_detail import VOEGVRIJ, Steenlaag, verspring
 
 LAAG = .067                                 # hoogte van een laag baksteen met voeg; het voegbeeld telt er acht
-KNOP = .40, .49                             # breedte van de sluitring en hangende lengte van gewelfknop() in beelden/rozet.py
+KNOP = .39, .47                             # breedte van de sluitring en hangende lengte van gewelfknop() in beelden/rozet.py
 
 
 def welving(vorm, r, om=0):
@@ -360,31 +360,31 @@ def kelk(B, x, y, z, profiel, n, stof="snijwerk"):
     B.vlak(stof, randen[0][::-1])
 
 
-def blad(B, x, y, z, hoek, punten, breed):
+def blad(B, x, y, z, hoek, punten, breed, stof="snijwerk"):
     """Blad dat tegen de kelk ligt, met de nerf hoger dan de randen: (afstand uit het hart, hoogte), halve breedte per punt."""
     rijen = []
     for (r, h), w in zip(punten, breed):
         rijen.append([Vector((x+q*cos(hoek+k*w/r), y+q*sin(hoek+k*w/r), z+h)) for k, q in ((-1, r-.05), (0, r), (1, r-.05))])
     for a, b in zip(rijen, rijen[1:]):
         for i in (0, 1):
-            B.vlak("snijwerk", [a[i], a[i+1], b[i+1], b[i]])
+            B.vlak(stof, [a[i], a[i+1], b[i+1], b[i]])
 
 
 def rozet(B, x, y, z, breed):
-    """Grote hangende rozet in de kruin van een gordel: een kelk van loofwerk, een geribde schaal en een holle dop (F65733)."""
+    """Grote hangende rozet in de kruin van een gordel: een kelk van loofwerk, een geribde schaal en een holle dop, van de steen van de ribben (F65733)."""
     s = breed/.62
     n = 24 if B.detail == 1 else 36
     kelk(B, x, y, z, [(h*s, r*s, k, d) for h, r, k, d in [
         (-.725, .068, 1, 0), (-.745, .085, 1, 0), (-.737, .107, 1, 0), (-.705, .113, 1, 0), (-.68, .097, 1, 0),
         (-.674, .125, 12, .10), (-.654, .19, 12, .16), (-.606, .236, 12, .16), (-.55, .246, 12, .13), (-.50, .204, 12, .12),
         (-.459, .145, 12, .06), (-.435, .135, 1, 0), (-.385, .165, 6, .10), (-.305, .215, 6, .14), (-.24, .235, 6, .10),
-        (-.18, .265, 6, .10), (-.08, .32, 6, .12), (0, .345, 12, .08), (.12, .36, 12, .08), (.26, .34, 1, 0)]], n)
+        (-.18, .265, 6, .10), (-.08, .32, 6, .12), (0, .345, 12, .08), (.12, .36, 12, .08), (.26, .34, 1, 0)]], n, "steen")
     for i in range(6):
         # Twee kransen blad, dicht tegen de kelk; de punten steken iets uit.
         for draai, punten, breedten in (
                 (.5, ((.15, -.425), (.205, -.35), (.255, -.27), (.285, -.20), (.265, -.16)), (.03, .085, .125, .10, .02)),
                 (0, ((.235, -.24), (.30, -.16), (.355, -.07), (.39, .01), (.37, .05)), (.05, .13, .17, .14, .03))):
-            blad(B, x, y, z, (i+draai)*pi/3, [(q*s, h*s) for q, h in punten], [w*s for w in breedten])
+            blad(B, x, y, z, (i+draai)*pi/3, [(q*s, h*s) for q, h in punten], [w*s for w in breedten], "steen")
 
 
 def knop_klein(B, x, y, z, breed, diep=1):

@@ -158,8 +158,9 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
             ob = afdruk(naam, sluitsteen.steen(soort, fijn), p.data["sluitsteen"]["zekerheid"][soort], klei, "steen")
         zet(ob, [Matrix.Translation(q[:3]) @ Matrix.Rotation(q[3], 4, 'Z') for q in plaatsen[naam]])
     if fijn == 2:                               # de lichte uitvoeringen hebben eenvoudige knoppen, zie ribben()
-        for maak, lijst in zip((rozet.gewelfrozet, rozet.gewelfknop), knoppen(p)):
-            ob = afdruk(maak.__name__, maak(), p.data["gewelf"]["betrouwbaarheid"], klei)
+        # Op F65733 is de grote rozet zo donker als de stenen blokken in de ribben, en de kleine knop iets lichter.
+        for maak, stof, lijst in zip((rozet.gewelfrozet, rozet.gewelfknop), ("steen", "snijwerk"), knoppen(p)):
+            ob = afdruk(maak.__name__, maak(), p.data["gewelf"]["betrouwbaarheid"], klei, stof)
             zet(ob, [Matrix.Translation(plek) @ Matrix.Diagonal((*schaal, 1)) for plek, schaal in lijst])
 
 

@@ -4562,6 +4562,30 @@ Drie vormen naar F65733, elk één origineel met afdrukken: tien grote rozetten,
 - Toets: render naast F65733 vanaf hetzelfde standpunt, twee rozetten, drie knoppen en de roos; de roos ook van opzij naast F33161, F65729, F65730 en F65731.
 - Volledig model: rozet 26.000 driehoeken, knop 11.000 en roos 4.250 per stuk; samen 765.000. Lichte kijker en webmodel zijn driehoek voor driehoek hetzelfde gebleven.
 
+### #257 · Rozet en knop opnieuw, gehakt uit één massa (Claude Opus 5.6, 27-12-2026)
+
+De review op #251 gaf de rode draad: begin met de dichte massa en snijd daaruit weg. De eerste rozet en knop waren losse vormen op een kern. Beide zijn overgedaan. De roos in de
+gaanderij is gebleven.
+
+- **Eerst de omtrek.** Van twee rozetten en drie knoppen is de omtrek per hoogte afgelezen, in meters door de as. Een tabel met de straal per hoogte en hoek geeft de massa. Pas daarna
+  zijn er plooien en holten uitgesneden, op een tekening die om die massa gerold ligt.
+- **De schelp heeft geen vier gelijke lobben.** Dat stond hier eerst. De ribben van het gewelf lopen over de rozet door: de gordel links en rechts, en vier diagonalen. Daartussen
+  hangt een krans van bladlobben. Alleen in de lengte van de beuk komt geen rib aan, en daar zit een diepe holte onder een kap. Dat is de donkere plek op de foto, en op beide
+  rozetten zit hij op dezelfde hoek.
+- **De schaal** is een breed bord met een geribde lip, een scherpe kam en daarbinnen twaalf blaadjes. Fijne groeven van rand tot kom maakten er een paddenstoel van; het zijn bladeren
+  met een oog ertussen.
+- **De kleine knop is een krullend blad, geen kelk met gaten.** Het blad buigt 7 cm onder de rib al naar buiten en rolt om: de lip ligt 16 cm lager dan de rib en
+  16,5 cm uit het hart. Tussen de bladeren zit om en om een krul en een steel; de krul ligt 4 tot 5 cm terug.
+- **Nagemeten waar de omtrek vandaan komt.** Per beeldregel is teruggerekend welk deel van het model de rand maakt. Zo bleek de hals van de rozet 5 cm te breed, op een plek waar je
+  het niet zoekt. Nu ligt de omtrek 1 tot 3 cm van de foto. De rechterkant van de achterste rozet wijkt 6 cm af: links en rechts zijn daar op de foto ongelijk, en het model houdt
+  het midden.
+- **Steen.** De grote rozet was in het model 1,3 keer zo licht als de blokken in de ribben, op de foto 0,75 tot 1,05 keer. Hij is nu van dezelfde steen, ook in de lichte uitvoeringen. De
+  kleine knop is op de foto iets lichter dan de blokken en houdt zijn eigen steen.
+- **Maten:** rozet 0,76 m onder de gordel (was 0,77), knop 0,47 m onder de kruising (was 0,49), ring 0,39 m (was 0,40).
+- Niet aangepast: vlak naast de rozet ligt de gordel op F65733 aan de kant van de camera lager dan in het model. Zie de open vragen in B1.4.
+- Toets: render naast F65733 vanaf hetzelfde standpunt, twee rozetten en drie knoppen, los en in de hal; de lage knop naast F33161.
+- Volledig model: rozet 34.000 driehoeken en knop 24.000 per stuk, met de rozen samen 1.261.000 (was 765.000). Lichte kijker en webmodel zijn driehoek voor driehoek hetzelfde.
+
 ### #255 · Kopjes in het boogjesfries (Claude Opus 5.6, 27-12-2026)
 
 Onder elke dam tussen twee nissen zat in werkelijkheid een gebeeldhouwd kopje. Het model had daar een glad kraagje.
