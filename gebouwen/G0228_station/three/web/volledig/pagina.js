@@ -2,6 +2,7 @@
 import { film } from './film/speler.js';
 import { Geluid } from './geluid.js';
 import { Loper, Vloer, b2t, standpunten } from './lopen.js';
+import { geluidTijdens, Meting } from './meten.js';
 import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js';
 import { Motor, leesLicht, vraagApparaat } from './motor.js';
 import { Planten, leesPlanten } from './planten.js';
@@ -306,26 +307,31 @@ function regel(nu) {
   S.schaal = klem(S.schaal, KEUZE.laagst, KEUZE.grootst);
 }
 
-// ---------------------------------------------------------------- een vast rondje, om apparaten te vergelijken
-let rondje = null;
-async function meetRondje() {
-  if (rondje) return;
-  const knop = $('rondje'), bij = Object.fromEntries(punten.map((p) => [p.naam, p]));
-  rondje = { t: [], gpu: [], maat: [], drie: 0 };
-  knop.disabled = true; knop.textContent = 'bezig…'; $('m-rondje').textContent = '';
-  for (const stuk of [['Van boven', 'Plein', 'Onder de luifel', 'De hal', 'Loketten', 'Voorwand'], ['Naar de tunnel', 'Onder de kap', 'Perron']]) {
-    spring(bij[stuk[0]]);
-    await pauze(1500);
-    rondje.aan = true;
-    for (const n of stuk.slice(1)) { kiesPunt(bij[n]); loper.ga(bij[n]); while (loper.vlucht) await pauze(60); }
-    rondje.aan = false;
-  }
-  const { t, gpu, maat, drie } = rondje, r = [...t].sort((x, y) => x - y), gem = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-  rondje = null;
-  knop.disabled = false; knop.textContent = 'opnieuw';
-  meet.rondje = { fps: 1000 / gem(t), traagste5: 1000 / gem(r.slice(Math.floor(r.length * 0.95))), gpu: gem(gpu), schaal: gem(maat), beelden: t.length, driehoeken: drie, geheugen: motor.bytes.vorm + texturen.som };
-  $('m-rondje').textContent = `gemiddeld ${getal(meet.rondje.fps)} beelden/s, traagste 5%: ${getal(meet.rondje.traagste5)}; scherpte ${getal(meet.rondje.schaal * 100)}%; tot ${getal(drie / 1e6, 2)} mln driehoeken`;
+// ---------------------------------------------------------------- meten op dit toestel (meten.js)
+let meting = null;
+const gehoord = { aan: 0, alles: 0 };              // in hoeveel beelden van de meting er geluid klonk: ook dat kost rekentijd
+function maakMeting() {
+  const scherm = () => `${screen.width} × ${screen.height}, ${getal(devicePixelRatio, 2)} beeldpunten per punt; tekent ${motor.uit.join(' × ')}`;
+  meting = new Meting({
+    motor, loper, S, KEUZE, onthoud, spring, bij: (naam) => punten.find((p) => p.naam === naam), ga: (p) => { kiesPunt(p); loper.ga(p); },
+    laadt: () => planten.nog > 0 || stroom.onderweg > 0 || texturen.onderweg > 0 || stroom.binnen.length > 0, geheugen: () => { const s = stand(); return s.vorm + s.textuur + s.rest; },
+    toestel: () => [`Geluid: ${geluidTijdens(gehoord)}`, `Browser: ${navigator.userAgent}`, `Videokaart: ${motor.kaart || 'onbekend'}; scherm ${scherm()}`, `Kijker: ${document.documentElement.dataset.versie || 'los'}, model ${versie.replace('?v=', '')}, stand ${KEUZE.naam}${ZUINIG ? ', zuinig' : ''}${motor.fouten.length ? `; ${motor.fouten.length} fouten van de videokaart, de eerste: ${motor.fouten[0].slice(0, 160)}` : ''}`],
+  });
+  const kaart = $('meting'), uit = $('uitslag'), begin = $('meet-begin'), kopie = $('meet-kopie');
+  const toon = ({ fase, tekst, klaar: af }) => { $('meet-fase').textContent = fase; uit.value = tekst; uit.hidden = kopie.hidden = !/^(Rondje|Ging mis)/m.test(tekst); begin.textContent = af ? 'Nog eens' : 'Stoppen'; begin.disabled = false; $('meet-dicht').hidden = !af; };
+  const open = (o) => { toneel.classList.toggle('meet', o); kaart.hidden = !o; if (o) begin.focus(); };
+  $('rondje').addEventListener('click', () => open(true));
+  $('meet-dicht').addEventListener('click', () => open(false));
+  begin.addEventListener('click', () => { if (meting.bezig) { meting.stop = true; begin.disabled = true; } else { gehoord.aan = gehoord.alles = 0; meting.alles(toon, zoek.get('meten') > 0 ? { warm: zoek.get('meten') * 60000 } : {}); } });       // #meten=3: al na drie minuten warm
+  kopie.addEventListener('click', async () => {
+    let goed = true;
+    try { await navigator.clipboard.writeText(uit.value); } catch { uit.focus(); uit.setSelectionRange(0, uit.value.length); goed = document.execCommand('copy'); }
+    kopie.textContent = goed ? 'Gekopieerd' : 'Houd de tekst vast om te kopiëren'; setTimeout(() => { kopie.textContent = 'Kopieer de uitslag'; }, 2500);
+  });
+  if (zoek.has('meten')) film.voorbij.then(() => open(true));
 }
+/** Alleen het vaste rondje, voor het gereedschap. */
+async function meetRondje() { if (!meting || meting.bezig) return; meting.stop = false; meting.bezig = true; try { return (meet.rondje = await meting.rondje()); } finally { meting.bezig = false; } }
 
 // ---------------------------------------------------------------- de lus
 let vorige = performance.now(), getekend = -1e9;
@@ -333,12 +339,13 @@ function lus(nu) {
   requestAnimationFrame(lus);
   const dt = Math.min(0.1, (nu - vorige) / 1000), ms = nu - vorige;
   vorige = nu;
-  if (!klaar || document.hidden) return;
+  if (!klaar || document.hidden || meting?.wacht) return;
   if (maatNieuw) { maatNieuw = false; maatAan(); }
   const bedekt = film.bedekt;
   if (bedekt) naarFotograaf(); else fotograaf = '';
   const beweegt = loper.stap(dt), went = belicht(dt), klok = stapKlok(dt, nu);
   if (geluid.kan) try { geluid.begin(!bedekt); geluid.stap(dt, nu, loper); } catch (e) { geluid.stop(e); }        // ook als er niets getekend hoeft te worden. Gaat het mis, dan loopt het beeld door
+  if (meting?.bezig) { gehoord.alles++; if (geluid.klinkt) gehoord.aan++; }
   if (Math.abs(S.betr - S.betrDoel) > 1e-3) { S.betr += (S.betrDoel - S.betr) * (1 - Math.exp(-dt * 10)); onrustig(4); } else S.betr = S.betrDoel;
   const nieuw = stroom.leeg(KEUZE.perBeeld);
   if (nieuw === 2) { motor.lijstNieuw = true; for (const c of motor.kaskades) c.vers = false; onrustig(8); } else if (nieuw) S.schaduwLater = true;
@@ -354,7 +361,7 @@ function lus(nu) {
   }
   getekend = nu;
   if (ms < 200) { meet.t.push(ms); if (meet.t.length > 60) meet.t.shift(); }
-  if (rondje?.aan && ms < 1000) { rondje.t.push(ms); rondje.maat.push(motor.inMaat[0] / motor.uit[0]); rondje.gpu.push(motor.meting.gpu); rondje.drie = Math.max(rondje.drie, motor.meting.driehoeken); }
+  meting?.beeld(ms);
 
   const stil = S.stil > 2;
   if (!stil) regel(nu);
@@ -445,7 +452,7 @@ function bediening() {
   blur.addEventListener('input', () => { S.blur = +blur.value; toonBlur(); onthoud.zet('volledig-blur', String(S.blur)); });
   $('scherpte').addEventListener('change', (e) => { S.vast = +e.target.value; onrustig(10); S.stil = 0; });
   $('fijnheid').addEventListener('change', (e) => { S.drempel = +e.target.value || KEUZE.drempel; KEUZE.stilDrempel = +e.target.value ? S.drempel : telefoon ? 0.8 : 0.6; motor.lijstNieuw = true; onrustig(10); });
-  $('rondje').addEventListener('click', meetRondje);
+  maakMeting();
   $('geheugen').value = ZUINIG ? 'zuinig' : 'ruim';
   $('geheugen').addEventListener('change', (e) => { onthoud.zet('volledig-geheugen', e.target.value); onthoud.zet('volledig-spoor', null); for (const k of ['ruim', 'zuinig']) zoek.delete(k); location.hash = String(zoek); location.reload(); });
   $('stapelen').addEventListener('change', (e) => { S.stapelen = e.target.checked; onrustig(4); S.stil = 0; });
@@ -625,6 +632,6 @@ function fout(e) {
   $('ladentekst').textContent = e.webgpu ? e.message : `Dat lukte niet: ${e.message}`;
   film.mislukt(e.message);
 }
-window.__station = { get motor() { return motor; }, get model() { return model; }, get stroom() { return stroom; }, get texturen() { return texturen; }, get loper() { return loper; }, get inhoud() { return inhoud; }, get klaar() { return klaar; }, get vooraf() { return vooraf; }, film, voorFilm, geluid, net, gehad, planten, S, R, KEUZE, LICHT, meet, tijden, stand, zetWeer, onrustig, meetRondje, ga: (n) => spring(punten.find((p) => p.naam === n)) };
+window.__station = { get motor() { return motor; }, get model() { return model; }, get stroom() { return stroom; }, get texturen() { return texturen; }, get loper() { return loper; }, get inhoud() { return inhoud; }, get klaar() { return klaar; }, get vooraf() { return vooraf; }, film, voorFilm, geluid, net, gehad, planten, S, R, KEUZE, LICHT, meet, tijden, stand, zetWeer, onrustig, meetRondje, get meting() { return meting; }, ga: (n) => spring(punten.find((p) => p.naam === n)) };
 // een telefoon die ook in de zuinige stand vastliep, kan dit model niet aan
 if (!(vastgelopen && alZuinig && naarGewoon())) start().catch(fout);
