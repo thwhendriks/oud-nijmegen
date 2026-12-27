@@ -372,7 +372,7 @@ export const KLANKEN = {
       /** wat: 'stap', 'af' (je springt op) of 'land'. hard: 0,3 sluipen, 1 lopen, 1,7 rennen. db: hoeveel luider deze vloer is dan geluid.toml bij voet zegt.
        *  n en p: hoe nat de vloer is en hoe vol de plassen staan, van 0 tot 1. */
       stap({ vloer, hard = 1, wat = 'stap', db = 0, nat: n = 0, plas: p = 0 }) {
-        nat = n; plas = kans() < 0.7 * p; const V = VLOEREN[vloer] || VLOEREN.steen, s = V.sterk * 10 ** (db / 20) * hard * (0.85 + 0.3 * kans());
+        nat = n; plas = p > 0 && kans() < 0.7 * p; const V = VLOEREN[vloer] || VLOEREN.steen, s = V.sterk * 10 ** (db / 20) * hard * (0.85 + 0.3 * kans());
         if (wat === 'land') { raakt(V, 0, s * 1.5, 0.35); raakt(V, 0.018 + 0.02 * kans(), s * 1.25, 0.3); raakt(V, 0.09 + 0.03 * kans(), s * 0.4, 0.8); } else if (wat === 'af') { raakt(V, 0, s * 0.7, 0.75); } else if (hard > 1.3) {
           // rennen: je landt vlakker, hiel en teen komen bijna samen neer, en dan zet je je zacht af
           const r = s * (V.zacht ? 0.9 : 1.27); raakt(V, 0, r, 0.4); raakt(V, 0.045 * (0.85 + 0.3 * kans()), r * (0.6 + 0.25 * kans()), 0.5); raakt(V, 0.16 + 0.03 * kans(), r * 0.25, 0.8);
