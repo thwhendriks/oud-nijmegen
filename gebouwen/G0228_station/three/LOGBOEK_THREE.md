@@ -3143,3 +3143,13 @@ Tim las op zijn telefoon onder Meer af waarom het weer niet aanging: "Failed to 
 - **Herstel.** `vast.js` rekent die getallen zelf uit en zet ze als vaste waarden in de code, voordat de videokaart hem krijgt. De bibliotheek zelf is niet veranderd.
 - **Toets.** `toets.mjs` controleert dat er in de vier programma's geen `override` meer staat en dat de waarden kloppen. In Chromium is het beeld gelijk gebleven (gemiddeld hoogstens 0,09 van 255 verschil).
 - **Onzeker.** Of het weer nu aangaat op de telefoon, weten we pas als Tim het probeert. Er kan nog een volgende fout achter zitten. Die staat dan weer onder Meer.
+
+## 27 december 2026: fijnere wolken, en de hal spiegelt het weer van nu (#264, Claude Opus 5.6)
+
+Het weer werkt nu op Tims telefoon: de fout met `override` was de oorzaak. Tim zag daarna twee dingen: een gekke textuur in de wolken van dichtbij, en spiegelingen binnen die niet bij het weer en het tijdstip pasten.
+
+- **Wolken.** Elk punt van de koepel begon op een willekeurige plek met rekenen. Dat gaf een weefpatroon, en laag aan de hemel zaagtandjes. Nu beginnen vier buren elk op een kwart stap, zijn er 88 stappen in plaats van 44, en leest het scherm de koepel met een vloeiende kromme (`zacht` in `lucht.js`). Ook laag aan de hemel krijgen de randen nu fijne rafels.
+- **Hal.** Het spiegelbeeld van de hal was vast: ochtendzon door de ramen, ook 's nachts. Het rekent nu mee (`LEVEND_HAL`). Ramen krijgen de lucht van nu, lampbollen blijven branden, en muren en vloer krijgen hetzelfde licht als het model. Oude zonvlekken gaan weg.
+- **Kosten op de Mac mini.** Een beeld vol lucht (1100 x 700): 2,2 naar 2,9 ms. Een hele koepel: 11 naar 19 ms, verdeeld over 1,5 tot 8 seconden. Geheugen: 2 MB erbij. Op een telefoon niet gemeten.
+- **Aannames.** Steen in de hal weerkaatst 0,4. De wand waar een blik op valt is een rechte doos, niet de echte vorm.
+- **Nog niet.** De zonvlekken van dit moment staan niet in het spiegelbeeld van de hal. Het perron en de tunnel worden als geheel lichter of donkerder; in de ruiten daar staan nog de wolken van de bak.
