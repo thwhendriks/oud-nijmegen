@@ -4455,6 +4455,7 @@ beeld is gehakt. Dit zuiltje is de proef voor die manier van werken.
   donker, terwijl ze op GN11218 en HUA 152772 licht zijn. Zonder dat roet, en met licht van het plein, lijkt de opening op GN11218. Het materiaal hoort bij de hele buitenkant; daarom is
   het hier niet veranderd maar voorgelegd in pull request 262. In de kijker speelt het niet: daar wordt de steen op een los vlak gebakken.
 - Eén zuiltje heeft nu 68.724 driehoeken, dat van de ingang 72.968. Lichte kijker buiten 2.338.713, webmodel 361.234.
+- **Alles samen (#251 tot en met #254).** Het hele station met hal: 6.564.348 driehoeken, gebouwd in 149 s. De hele lichte kijker, na het verdelen: 3.633.179 tegen 3.632.738 op `main`.
 
 ### Na de review: het kapiteel op de gaanderij opnieuw gehakt (#252, Claude Opus 5.6, 27-12-2026)
 
@@ -4488,7 +4489,7 @@ De review-agent: de kaders zijn goed, de vullingen nog niet. Het blad was te mag
   kader. Lange hoektanden zijn er niet te zien; die zijn weg. Hoe voorhoofd, snuit en lokken zijn gesneden, komt van de leeuwconsole aan het perron (HUA 156043, 1983, CC0): C.
 - **De krul van het kader is groter.** Op vijf zichten rolt de band bijna twee slagen op, tot 0,19 m onder de bovenkant; het model hield op 0,165 m op. Dit geldt voor alle vier de stenen.
 - **De lichte uitvoering is apart gemaakt.** Uit het volle model teruggerekend werden de kleine gaten boze ogen. Nu heeft elke vulling een eigen versie met alleen de grote vormen.
-- **De kop met krulhaar is niet veranderd.** Die blijft een aanname (C).
+- **De kop met krulhaar is niet veranderd**, op zijn lichte uitvoering na. Hij blijft een aanname (C).
 - **Toets:** was, nu en foto in pull request 262. Volledig model 50.300 driehoeken per steen (was 36.300); met 100.000 was geen verschil te zien. Lichte kijker 5.130 en webmodel 1.700, niet zwaarder dan
   het was. De hele zaal zonder wanden en wachtkamer: lichte kijker 606.106 driehoeken tegen 606.259 op `main`, webmodel 289.540 tegen 307.375.
 
