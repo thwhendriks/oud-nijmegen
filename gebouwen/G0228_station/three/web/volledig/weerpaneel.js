@@ -67,7 +67,7 @@ export function maakPaneel({ knop, paneel, onder, weer, zetAan }) {
   const $ = (n) => paneel.querySelector(`[data-deel="${n}"]`), [soorten, licht, schuif, invoer, uur, regel, zonOp, zonOnder, nuKnop, dicht, bron] = ['soorten', 'licht', 'schuif', 'invoer', 'uur', 'regel', 'op', 'onder', 'nu', 'dicht', 'bron'].map($);
   const vorm = (zone) => new Intl.DateTimeFormat('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: zone }), oud = vorm('UTC'), nieuw = vorm('Europe/Amsterdam');
   const datum = (t) => (t.getUTCFullYear() < 1940 ? oud.format(+t + 20 * MINUUT) : nieuw.format(t));          // zie plaatselijk in weer.js
-  let tijd = BEGIN, soort = null, nu = null, dagKlaar = '', wens = null, beurt = 0, bezig = 0, bericht = '';      // nu: de wekker die het weer van nu bijhoudt
+  let tijd = BEGIN, soort = null, nu = null, dagKlaar = '', wens = null, beurt = 0, bezig = 0, bericht = '', uitleg = false;      // nu: de wekker die het weer van nu bijhoudt
 
   soorten.innerHTML = KEUS.map((k) => `<button type="button" data-soort="${k[0]}" aria-pressed="false" aria-label="${k[2]}">${plaatje(k)}<span>${k[1]}</span></button>`).join('');
   // Dezelfde rij nog eens, donker. Alleen het gekozen vak is uitgeknipt: schuift dat, dan kleuren plaatje en letters precies op de rand mee.
@@ -81,7 +81,8 @@ export function maakPaneel({ knop, paneel, onder, weer, zetAan }) {
       dagKlaar = dag; schuif.style.setProperty('--balk', d.balk);
       zonOp.textContent = d.op === null ? '' : `Zon op ${klok(d.op)}`; zonOnder.textContent = d.onder === null ? '' : `Zon onder ${klok(d.onder)}`;
     }
-    uur.textContent = klok(m); regel.textContent = bericht || `${wat} · ${dag}`;
+    // vraagt het toestel om minder beweging, dan vallen er geen druppels: zeg dat bij het kiezen van regen, en daarna staat de datum er weer
+    uur.textContent = klok(m); regel.textContent = bericht || `${wat} · ${uitleg && soort === 'regen' && weer()?.leeft === false ? 'beweging staat uit op je toestel' : dag}`;
     schuif.firstElementChild.style.transform = `translateX(${(m / (DAG - 1)) * 100}%)`;
     schuif.toggleAttribute('data-nacht', hemellichamen(tijd).zon.hoogte < RAND);
     invoer.value = Math.round(m); invoer.setAttribute('aria-valuetext', `${klok(m)} uur`);
@@ -130,7 +131,7 @@ export function maakPaneel({ knop, paneel, onder, weer, zetAan }) {
     if (!b) return;
     if (nu !== null) stopNu();
     if (!bezig) zeg();
-    soort = b.dataset.soort; toon(); pas({ soort, ruw: undefined });        // ruw gaat voor soort: wat nog klaarstond van het weer van nu vervalt
+    soort = b.dataset.soort; uitleg = true; toon(); pas({ soort, ruw: undefined });        // ruw gaat voor soort: wat nog klaarstond van het weer van nu vervalt
   });
   nuKnop.addEventListener('click', () => {
     if (nu !== null) { stopNu(); zeg(); toon(); return; }
@@ -144,7 +145,7 @@ export function maakPaneel({ knop, paneel, onder, weer, zetAan }) {
   let vinger = null, straks = 0;
   const zetMinuut = (m) => {
     if (nu !== null) { stopNu(); zeg(); }
-    tijd = opMinuut(tijd, klem(Math.round(m / STAP) * STAP, 0, DAG - 1)); toon();
+    uitleg = false; tijd = opMinuut(tijd, klem(Math.round(m / STAP) * STAP, 0, DAG - 1)); toon();
     straks ||= requestAnimationFrame(() => { straks = 0; pas({ tijd }); });
   };
   const volg = (e) => { const r = schuif.getBoundingClientRect(), k = schuif.lastElementChild.offsetWidth; zetMinuut(((e.clientX - r.left - k / 2) / (r.width - k)) * DAG); };
@@ -156,7 +157,7 @@ export function maakPaneel({ knop, paneel, onder, weer, zetAan }) {
   /** Met het toetsenbord gaat het zonder beweging, en dan gaat de focus mee. */
   function open(aan, toets = false) {
     if (aan === !paneel.inert) return;
-    if (aan) { lees(); toon(); }
+    if (aan) { uitleg = false; lees(); toon(); }
     paneel.toggleAttribute('data-direct', toets); paneel.toggleAttribute('data-open', aan); paneel.inert = !aan;
     onder.inert = aan; onder.toggleAttribute('data-weg', aan); knop.setAttribute('aria-expanded', String(aan));
     if (toets) (aan ? soorten.querySelector('[aria-pressed="true"]') || soorten.firstElementChild : knop).focus({ preventScroll: true });
