@@ -26,7 +26,7 @@ struct Beeld {
   zonVlak: vec4f,
   lucht: vec4f,                   // vrij, deel, top, gemiddeld
   scherm: vec4f,                  // breedte, hoogte, scherpte van de texturen, nummer van het beeld
-  rest: vec4f,                    // glans, beeldpunten per meter op 1 m, witter
+  rest: vec4f,                    // glans, beeldpunten per meter op 1 m, witter; w: 1 als er al zoveel beelden gemiddeld zijn dat fijne golven geen kringen meer trekken, -1 in een spiegelbeeld
   // hieronder: alleen voor het levende weer (weerlaag.js). Staat dat uit, dan is weerZon.w 0, mist.w 0, en is weerSpiegel 1
   weerZon: vec4f,                 // het zonlicht van nu tegen dat van de bak; w: 1 als het weer leeft
   weerSpiegel: vec4f,             // zoveel lichter is een rondom-beeld dat niet meeleeft; w: de zon op een liggend vlak tegen die van de bak
@@ -365,12 +365,16 @@ export const LAMP = (() => { const k = [1.62, 0.92, 0.32], l = k[0] * 0.2126 + k
 export const RONDOM = ['buiten', 'plein', 'binnen', 'perron', 'tunnel', 'helling'];
 // De ruimten achter het station krijgen in het levende weer een beeld van nu (ruimten.js). Daarvoor zijn er drie lagen meer: het spoor, het middenperron, en een vrije.
 export const RUIMTEN = ['perron', 'tunnel', 'helling', 'spoor', 'midden'], LAGEN = RONDOM.length + 3;
+/** Golfplaat: zoveel golven gaan er in de breedte van een tegel. Bij de kappen twee platen van 0,638 m met elk zeven golven ([bouwdeel.kappen.dek] in gebouw.toml, kapdak in instellingen.toml). */
+export const GOLVEN = { kapdak: 14 };
+/** Zo schuin staat een golf van 91 mm breed en 32 mm diep gemiddeld: de sinus, in het kwadraat. Dat is 35 graden, en zo is het ook in de textuur gemeten. */
+const GOLF = (1 - 1 / Math.sqrt(1 + (Math.PI * 0.032 / 0.0911) ** 2)).toFixed(4);
 const GROEP = /* wgsl */`
 struct Groep {
   kleur: vec4f,       // w: ruwheid
   gloed: vec4f,       // w: metaal
   schaal: vec4f,      // opslag van het licht: donkerste waarde en bereik (stops); welk rondom-beeld, textuur aanwezig
-  maat: vec4f,        // tegel (m), aantal stenen langs en omhoog
+  maat: vec4f,        // tegel (m), aantal stenen langs en omhoog. Zonder stenen: aantal golven langs, van golfplaat (GOLVEN)
   steen: vec4f,       // lengte, rijhoogte (m), even rijen, stenen per blok keperverband
   onrust: vec4f,      // golf (m), spreiding van rijhoogte, steenlengte en verband. Zonder stenen: 1 voor een lampbol buiten, 2 voor een wijzerplaat
   scheef: vec4f,      // scheve zijden (m), fijnheid van de golf (per m), dof (0: glanst als gebakken, 1: kaatst niet als een vlak, zoals gras), gloed aan de rand van een lampbol
@@ -725,7 +729,7 @@ fn kringen(p: vec3f) -> vec3f {
 `;
 /** Een ondoorzichtig materiaal. s: { vc, lm, uv, tegel: '' | 'uv' | 'lm', stenen, nat, rug, wijzer } */
 export function vast(s, kwaliteit) {
-  const t = !!s.tegel;
+  const t = !!s.tegel, golf = t && !s.stenen;
   return BEELD + MIST + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + (s.nat ? KRINGEN + ZONDER_PLAS : '') + LAMPGLANS + WEERLICHT + /* wgsl */`
 @fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
   let V = normalize(b.oog.xyz - v.plek);
@@ -751,12 +755,27 @@ export function vast(s, kwaliteit) {
   }
   if (g.schaal.w > 0.5) { kleur *= g.extra.y; }
   ruw = mix(nr.b, ruw, betr);
-  let nxy = nr.xy * 2.0 - 1.0;
+  var nxy = nr.xy * 2.0 - 1.0;
+  ${golf ? `// Verderop liggen de golven van golfplaat maar twee of drie beeldpunten uit elkaar, en dan trekken ze kringen (moire). Ze vervagen daarom voordat het zover is.
+  // Sta je stil, dan komen ze terug (b.rest.w): over tientallen beelden gemiddeld zijn ze wel zuiver. vlak: zoveel van hun spreiding is eruit.
+  var vlak = 0.0;
+  if (g.maat.z > 0.0) { let rust = max(b.rest.w, 0.0); let deel = 1.0 - smoothstep(mix(0.22, 0.4, rust), mix(0.42, 0.65, rust), length(vec2f(tx.x, ty.x)) * g.maat.z); nxy *= deel; vlak = 1.0 - deel * deel; }` : ''}
   let q1p = cross(q1, Nv); let q0p = cross(Nv, q0);
   let T = q1p * tx.x - q0p * ty.x; let B = q1p * tx.y - q0p * ty.y;
   let det = max(dot(T, T), dot(B, B));
   let schaal = select(inverseSqrt(det), 0.0, det == 0.0) * (1.0 - betr) * (1.0 - plas);
-  N = normalize(T * (nxy.x * schaal) - B * (nxy.y * schaal) + Nv * sqrt(clamp(1.0 - dot(nxy, nxy), 0.0, 1.0)));` : ''}
+  N = normalize(T * (nxy.x * schaal) - B * (nxy.y * schaal) + Nv * sqrt(clamp(1.0 - dot(nxy, nxy), 0.0, 1.0)));
+  ${golf ? `// Het licht op de schuine kanten blijft meetellen, anders verkleurt het dak waar de golven ophouden. Elk beeldpunt neemt daarvoor
+  // een van vier standen van een golf, en elk beeld een andere: STAPEL middelt ze. Per beeldpunt twee kanten uitrekenen geeft hetzelfde, maar kost onder de kap bijna 1 ms.
+  // De zon is te fel om zo te middelen: die valt op het gladde vlak, en zon is wat beide kanten samen ervan vangen.
+  let glad = N; var zon = 1.0;
+  if (vlak > 0.0 && b.rest.w >= 0.0) {
+    let opzij = T * inverseSqrt(max(dot(T, T), 1e-30)); let schuin = sqrt(vlak * ${GOLF}); let op = N * sqrt(1.0 - schuin * schuin);
+    zon = (max(dot(op + opzij * schuin, b.zon.xyz), 0.0) + max(dot(op - opzij * schuin, b.zon.xyz), 0.0)) * 0.5 / max(dot(N, b.zon.xyz), 0.02);
+    let beurt = u32(ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0)) * 4.0);        // geen vaste volgorde: die loopt gelijk op met de verschuiving van het beeld, en dan blijft er een weefpatroon staan
+    let stand = schuin * select(0.541, 1.307, beurt > 1u) * select(-1.0, 1.0, (beurt & 1u) == 1u);        // de cosinus van 67,5 en 22,5 graden, maal wortel 2: zo is het gemiddelde dat van een hele golf
+    N = normalize(N * sqrt(1.0 - stand * stand) + opzij * stand);
+  }` : ''}` : ''}
   ${s.nat ? 'kleur *= mix(1.0, mix(0.17, 0.35, smoothstep(0.1, 0.6, extra.g * 1.5)), plas); if (plas > 0.01 && b.nat.z > 0.0) { N = normalize(N + kringen(v.plek) * plas); }' : ''}
   ${s.nat ? '' : `// In volle regen ligt er op elke tegel en kassei een dun vlies water: dat volgt hierboven uit de plassenkaart, die daar 0,95 is. Een stoeprand heeft
   // die kaart niet, en krijgt het vlies hier: dan is hij even glad en donker als de tegel ernaast.
@@ -784,9 +803,9 @@ export function vast(s, kwaliteit) {
   spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85);
   let echt = vloerspiegel(v.plek, V, N, Nv, ruw, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))); spiegel = mix(spiegel, mix(echt.rgb, wen(echt.rgb), ruw), echt.w);
   var zonlicht = 0.0;
-  if (dot(N, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0) * doorGlas(v.plek, waar); }
+  if (dot(${golf ? 'glad' : 'N'}, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0) * doorGlas(v.plek, waar)${golf ? ' * zon' : ''}; }
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
-  let l = beschijn(Stof(kleur, ruw, g.gloed.w, mix(0.04, 0.006, dof), mix(1.0, 0.02, dof)), N, V, gebakken, spiegel, zonlicht, dfg);
+  let l = beschijn(Stof(kleur, ruw, g.gloed.w, mix(0.04, 0.006, dof), mix(1.0, 0.02, dof)), ${golf ? 'glad' : 'N'}, V, gebakken, spiegel, zonlicht, dfg);
   let gloed = ${s.tegel ? 'g.gloed.rgb' : 'gloedNu()'} * (g.scheef.w + 1.5 * (1.0 - g.scheef.w) * clamp(dot(N, V), 0.0, 1.0));      // over de hele bol gemiddeld precies g.gloed
   var bollen = vec3f(0.0); let water = max(nat, plas);
   if (b.bolGloed.w > 0.5 && water > 0.05) { bollen = lampglans(v.plek, N, V, ruw) * water * smoothstep(0.9, 0.98, Nv.y) * (1.0 - echt.w); }        // alleen op wat plat ligt: een ronde draad is dunner dan een beeldpunt en gaat fonkelen
