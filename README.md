@@ -11,7 +11,8 @@ in the browser. Documentation is in Dutch.*
 
 - **[Nieuwste versie](https://thwhendriks.github.io/oud-nijmegen/proef/)** (27 december): het volledige model, met geluid en met nieuw
   beeldhouwwerk in de hal en aan de gevels ([issue 192](https://github.com/thwhendriks/oud-nijmegen/issues/192)). Loop over het
-  Stationsplein, door de hal en over het perron, en zet het weer van zonnig naar bewolkt. Eerst speelt een film van bijna
+  Stationsplein, door de hal en over het perron, en kies met de knop Weer het weer en het uur van de dag,
+  van een heldere ochtend tot regen in de nacht ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)). Eerst speelt een film van bijna
   anderhalve minuut: van het station van nu jaar voor jaar terug tot 1894, en dan vooruit tot vlak voor de oorlog
   ([issue 236](https://github.com/thwhendriks/oud-nijmegen/issues/236)). Intussen laadt het hele model, en de laatste foto
   gaat erin over ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/240)). Wie de foto's maakte, staat achter de knop met de i.

@@ -37,8 +37,8 @@ export class Weerlaag {
     motor.weerlicht = this.weerlicht; motor.groep0 = null; motor.nieuweZon();
   }
   /** Zet tijd (Date, of null: de zon van de bak), soort weer of tempo (zoveel keer de echte snelheid; 0 is stil).
-   *  ruw: het weer als getallen, zoals in SOORTEN. duur: na hoeveel seconden 63% van een verandering er is (zie stap in weer.js). */
-  zet({ tijd, soort, ruw, tempo, dek, duur, meteen = true }) {
+   *  ruw: het weer als getallen, zoals in SOORTEN. dek: van (halfbewolkt, of dit weer) bij 0 tot grijs bij 1. duur: na hoeveel seconden 63% van een verandering er is (zie stap in weer.js). */
+  zet({ tijd, soort, ruw, tempo, dek, van = SOORTEN.licht, duur, meteen = true }) {
     if (duur) this.duur = duur;
     const was = +(this.tijd || BAKTIJD);
     if (tijd !== undefined) { this.tijd = tijd && new Date(tijd); if (this.tijd && Number.isNaN(+this.tijd)) this.tijd = null; }
@@ -47,7 +47,7 @@ export class Weerlaag {
     if (!meteen && Math.abs(+(this.tijd || BAKTIJD) - was) > 120000) this.vlugTot = performance.now() + 1500;
     if (SOORTEN[soort]) this.doel = { ...SOORTEN[soort] };
     if (ruw) this.doel = Object.fromEntries(Object.entries(GRENS).map(([k, [laag, hoog]]) => [k, klem(ruw[k], laag, hoog)]));
-    if (dek !== undefined) this.doel = meng2(SOORTEN.licht, SOORTEN.zwaar, dek);
+    if (dek !== undefined) this.doel = meng2(van, SOORTEN.zwaar, dek);
     // bij minder beweging ligt de straat er meteen zo bij: anders tekent een stil beeld door tot de laatste plas vol is
     if ((meteen || !this.leeft) && STRAAT[soort]) this.water = { ...STRAAT[soort] };
     if (meteen) { this.nu = { ...this.doel }; this.lucht.haast = 3; this.meteen = 2; this.sprong++; }
