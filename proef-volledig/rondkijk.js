@@ -3,8 +3,8 @@
 // Een ruit laat zien wat je oog aan de andere kant van het glas zou zien, even ver erachter als het er nu voor zit. Daar wordt het beeld gemaakt, zonder alles wat achter
 // het glas ligt. De richting klopt dan vanzelf. Elke kant krijgt ook de afstand mee: daarmee zoeken ruiten in een ander vlak op wat zij zien (omzicht in shaders.js).
 // Er zijn er twee: het ene is te zien, het andere wordt kant voor kant bijgewerkt en vloeit dan in.
-import { VLAK } from './shaders.js?v=my79d4f1';
-import { een, keer, omgekeerd, perspectief } from './wiskunde.js?v=my79d4f1';
+import { VLAK } from './shaders.js?v=my7bc12g';
+import { een, keer, omgekeerd, perspectief } from './wiskunde.js?v=my7bc12g';
 
 const DICHTBIJ = 0.05, K = 0.9;
 const OVER = 0.35;                  // s: zo lang vloeit het nieuwe beeld in
@@ -23,10 +23,10 @@ const SNIJ = 0.04;
 // vorige beeld voor dit deel meetellen. Eén los beeld maakt van een draad die dunner is dan een beeldpunt een rij streepjes: dan blijven de draden eruit.
 const RONDEN = 8, MEE = 0.7, STIL = 0.25;       // STIL: s
 // Per kant: waar hij heen kijkt, en wat er in het beeld naar rechts en naar boven ligt. Zelfde volgorde als KANT in shaders.js
-const KANTEN = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
+export const KANTEN = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
 const inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], verte = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 /** De camera voor een kant. Een kubus wordt van binnenuit bekeken, dus in spiegelbeeld. De camera tekent gewoon, en KLAAR draait links en rechts om. */
-const camera = ([voor, rechts, op], p) => { const r = rechts.map((v) => -v); return Float64Array.of(r[0], op[0], -voor[0], 0, r[1], op[1], -voor[1], 0, r[2], op[2], -voor[2], 0, -inp(r, p), -inp(op, p), inp(voor, p), 1); };
+export const camera = ([voor, rechts, op], p) => { const r = rechts.map((v) => -v); return Float64Array.of(r[0], op[0], -voor[0], 0, r[1], op[1], -voor[1], 0, r[2], op[2], -voor[2], 0, -inp(r, p), -inp(op, p), inp(voor, p), 1); };
 
 /** Voor welk vlak met ruiten wordt het beeld gemaakt? Kijken er ruiten twee kanten op, zoals de loketten en de voorwand in de hal, dan telt de kant die het breedst in beeld is.
  *  Daarvan het voorste vlak: wat uitsteekt, zoals het portaal, staat anders in de weg. Geeft [z, kant], of null als je nergens een ruit voor je hebt: dan geldt de plek van je oog
@@ -85,7 +85,7 @@ export class Rondkijk {
   /** Voor elk beeld, voordat de motor aan het beeld zelf begint: hij gebruikt even diens lijsten en tekenvlak. */
   stap(z) {
     const nu = performance.now(), dt = Math.min(0.1, (nu - this.vorige) / 1000), binnen = z.licht.weer[11] > 0.5, { laag } = this;
-    this.vorige = nu;
+    this.vorige = nu; this.bezig = false;
     // Na een sprong in plaats, tijd of weer klopt er niets meer van
     if (z.meteen) { this.heeft = false; this.sterk = 0; this.over = 1; this.ronde = null; return; }
     const [B, H] = this.motor.uit, vlak = vlakVoor(z.oog, z.yaw, Math.atan((Math.tan((z.fov * Math.PI) / 360) * B) / H), binnen, this.vlak), hart = vlak ? [z.oog[0], z.oog[1], 2 * vlak[0] - z.oog[2]] : z.oog, ander = vlak?.[0] !== this.vlak?.[0] || vlak?.[1] !== this.vlak?.[1];
@@ -111,6 +111,7 @@ export class Rondkijk {
     this.over = klopt ? 0 : 1; this.heeft = true; this.ronde = null; this.op = nu;
   }
   teken(z, r) {
+    this.bezig = true;
     const { motor: m, N } = this, { device } = m, k = r.k++, M = Math.min(2 * N, ...m.groot), P = perspectief(90, 1, DICHTBIJ), J = een();
     J[12] = ((((this.nr * 0.618) % 1) - 0.5) * 2) / M; J[13] = ((((this.nr * 0.755) % 1) - 0.5) * 2) / M;
     const as = camera(KANTEN[k], r.hart), vp = keer(P, as), schud = keer(J, vp), terug = omgekeerd(keer(J, keer(P, camera(KANTEN[k], [0, 0, 0]))));

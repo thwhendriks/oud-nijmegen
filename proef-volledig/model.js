@@ -4,7 +4,7 @@
 // Een blokje is goed genoeg als zijn eigen fout op het scherm kleiner is dan de drempel en die van de ouder niet. Dat geeft
 // overal precies een laag, zonder gaten. Een pagina die nog niet binnen is telt als "nog niet mogelijk": dan blijft het
 // grovere niveau staan tot de fijne er is.
-import { vlakkenVan, bedekt, dekVan, muurVan, NIETS } from './wiskunde.js?v=my79d4f1';
+import { vlakkenVan, bedekt, dekVan, muurVan, NIETS } from './wiskunde.js?v=my7bc12g';
 
 const KLEIN = 0.25;              // van een wortel: is zijn straal minder dan dit deel van de drempel, dan zie je hem niet
 const GROF = 24;                 // beeldpunten: zolang iets zover naast zijn plek staat, zie je gaten en scherven
@@ -342,9 +342,9 @@ export class Stroom {
 /** Een paar werkers met een rij. */
 export class Werkers {
   static async open(aantal, haal) {
-    const [meshopt, basis, eigen, wasm] = await Promise.all(['lib/meshopt_decoder.js', 'lib/basis_transcoder.js', 'werker.js?v=my79d4f1', 'lib/basis_transcoder.wasm'].map((u) => haal(u)));
+    const [meshopt, basis, eigen, wasm] = await Promise.all(['lib/meshopt_decoder.js', 'lib/basis_transcoder.js', 'werker.js?v=my7bc12g', 'lib/basis_transcoder.wasm'].map((u) => haal(u)));
     const samen = URL.createObjectURL(new Blob([meshopt, '\n', basis, '\n', eigen], { type: 'text/javascript' }));
-    for (const pad of [samen, 'werker.js?v=my79d4f1']) {
+    for (const pad of [samen, 'werker.js?v=my7bc12g']) {
       try {
         const w = new Werkers(aantal, pad), te_laat = new Promise((_, mis) => { setTimeout(() => mis(new Error('de werkers starten niet')), 10000); });
         await Promise.race([te_laat, ...w.w.map((x) => new Promise((_, mis) => { x.addEventListener('error', () => mis(new Error('de werker start niet'))); })), Promise.all(w.w.map((x) => w.doe({ taak: 'begin', wasm: wasm.slice(0) }, [], x)))]);

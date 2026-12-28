@@ -7,10 +7,10 @@
 //   3. het beeld zelf, kleiner dan het scherm en elke keer een fractie verschoven
 //   4. stapelen met de vorige beelden tot een scherp beeld op ware grootte
 //   5. kleurkromme van de renders, en naar het scherm
-import * as S from './shaders.js?v=my79d4f1';
-import { zichtbaar } from './model.js?v=my79d4f1';
-import { Spiegel } from './spiegel.js?v=my79d4f1';
-import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan, NIETS } from './wiskunde.js?v=my79d4f1';
+import * as S from './shaders.js?v=my7bc12g';
+import { zichtbaar } from './model.js?v=my7bc12g';
+import { Spiegel } from './spiegel.js?v=my7bc12g';
+import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan, NIETS } from './wiskunde.js?v=my7bc12g';
 
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
@@ -247,14 +247,16 @@ export class Motor {
   nieuweZon() { for (const c of this.kaskades) { c.nr = -1; c.vers = false; c.gekozen = null; } this.lijstNieuw = true; }
 
   // ---------------------------------------------------------------- rondom-beelden: van glad naar ruw
-  async maakKubussen(bronnen) {
+  /** namen: welke lagen. Zonder: alle, de eerste keer. De lagen na RONDOM zijn voor ruimten.js. */
+  async maakKubussen(bronnen, namen) {
     const { device } = this, F = GPUTextureUsage, module = device.createShaderModule({ code: S.KUBUS }), formaat = this.formaat;
-    const p = Object.fromEntries(await Promise.all(['glad', 'halveer', 'ruwer'].map(async (n) => [n, await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: n, targets: [{ format: formaat }] }, primitive: { topology: 'triangle-list' } })])));
-    const kubus = (N, maten, lagen = 6) => device.createTexture({ size: [N, N, lagen], format: formaat, mipLevelCount: maten, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT });
-    const uit = this.rondom = kubus(256, 6, 6 * S.RONDOM.length);
-    this.scherp = kubus(512, 1);                      // in de ruiten aan het perron zie je de kap en de overkant
+    const p = this.kubusP ||= Object.fromEntries(await Promise.all(['glad', 'halveer', 'ruwer'].map(async (n) => [n, await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: n, targets: [{ format: formaat }] }, primitive: { topology: 'triangle-list' } })])));
+    const kubus = (N, maten, lagen = 6) => device.createTexture({ size: [N, N, lagen], format: formaat, mipLevelCount: maten, usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT | F.COPY_DST });
+    const uit = this.rondom ||= kubus(256, 6, 6 * S.LAGEN);
+    this.scherp ||= kubus(512, 1);                      // in de ruiten aan het perron zie je de kap en de overkant
     await zichtbaar();
     for (const [laag, naam] of S.RONDOM.entries()) {
+      if (namen && !namen.includes(naam)) continue;
       const { breed, hoog, data, plafond } = bronnen[naam] || bronnen.buiten, N = breed > 1024 ? 512 : 256;
       const bron = device.createTexture({ size: [breed, hoog], format: 'rgb9e5ufloat', usage: F.TEXTURE_BINDING | F.COPY_DST });
       device.queue.writeTexture({ texture: bron }, data, { bytesPerRow: breed * 4 }, [breed, hoog]);
@@ -275,7 +277,7 @@ export class Motor {
       teken('glad', glad, 0, 0, { binding: 1, resource: bron.createView() });
       for (let mip = 1; mip <= Math.log2(N); mip++) teken('halveer', glad, mip, 0, los(mip - 1));
       teken('glad', uit, 0, 0, { binding: 1, resource: bron.createView() });
-      if (naam === 'perron') teken('glad', this.scherp, 0, 0, { binding: 1, resource: bron.createView() });
+      if (naam === 'perron' && !this.scherpWeg) teken('glad', this.scherp, 0, 0, { binding: 1, resource: bron.createView() });
       for (let mip = 1; mip < 6; mip++) teken('ruwer', uit, mip, 1 - Math.sqrt(1 - mip / 5), { binding: 3, resource: glad.createView({ dimension: 'cube' }) });
       device.queue.submit([enc.finish()]);
       await device.queue.onSubmittedWorkDone();           // een voor een: anders staan er even 50 MB aan tussenbeelden naast elkaar
@@ -351,7 +353,7 @@ export class Motor {
     const { device, model } = this, q = device.queue, [B, H] = this.uit, D = this.beeldData;
     if (!this.stapelG) this.maakStapel();
     if (this.wolken !== (z.wolken || null)) { this.wolken = z.wolken || null; this.nieuweGroepen(); }        // de koepels met wolken wisselen elke paar seconden van plaats; per stand één bindgroep
-    if (this.rond && this.vorig) this.rond.stap(z);
+    if (this.rond && this.vorig) { this.rond.stap(z); this.ruimteHaast = this.ruimten.stap(z, this.rond.bezig); }
     const w = Math.min(this.groot[0], Math.max(64, Math.round(B * z.schaal))), h = Math.min(this.groot[1], Math.max(64, Math.round(H * z.schaal)));
     const P = perspectief(z.fov, B / H, DICHTBIJ, z.schuif), V = kijk(z.oog, z.yaw, z.pitch, z.rol), vp = keer(P, V);
     this.nr++;
@@ -401,6 +403,7 @@ export class Motor {
     D.set([w, h, Math.min(1, verh) * (z.stil ? 0.7 : 0.8), this.nr % 4096], 152); D.set([L.glans, perRad, z.witter, 0], 156); D.set(L.weer || GEEN_WEER, 160);
     D.set(spiegelt ? [vloer, z.vloer.deel ?? 1, sp.perRad, z.vloer.ruw] : [0, 0, 0, 0], 268);
     D.set(this.rond ? this.rond.gegevens : [0, 0, 0, this.scherpWeg ? 0 : -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], 272);
+    if (this.ruimten) D.set(this.ruimten.gegevens, 288); else D.fill(0, 288);
     if (spiegelt) { D.set(sp.recht, 252); const E = this.spiegelData; E.set(D); E.set(sp.vp, 0); E.set(sp.terug, 16); E.set(sp.oog, 124); E.set([this.vloer.w, this.vloer.h, 1], 152); E[157] = sp.perRad; E[269] = 2; q.writeBuffer(this.spiegelBuf, 0, E); }
     q.writeBuffer(this.beeldBuf, 0, D);
 
@@ -485,12 +488,12 @@ export class Motor {
     return opdrachten;
   }
   /** Een kant van wat de ruiten spiegelen, in het tekenvlak van het beeld zelf. Met het licht en de schaduw van het vorige beeld: die staan nu op de videokaart. */
-  tekenRond(enc, z, { vlak, vp, schud, terug, oog, maat, perRad, belichting, binnen, draden }) {
+  tekenRond(enc, z, { vlak, vp, schud, terug, oog, maat, perRad, belichting, binnen, draden, dak }) {
     const { device, model, keusR: s } = this, q = device.queue, E = this.rondData, T = this.vragen && this.tijdLees.find((t) => t.vrij);
     const k = { vp, oog, perRad, drempel: 1.5, grover: z.grover, dek: vlak ? NIETS : dekVan(model, oog), voor: vlak && [0, 0, vlak[1], -vlak[1] * vlak[0]] };
     this.kiesPassend(k, s, () => { k.drempel *= 1.25; });
     if (s.nB) q.writeBuffer(this.zichtBuf, s.beginB * 8, s.lijst, s.beginB * 2, s.nB * 2);
-    E.set(this.beeldData); E.set(schud, 0); E.set(terug, 16); E.set([...oog, belichting], 124); E.set([maat, maat, 1], 152); E[157] = perRad; E[171] = binnen ? 1 : 0; E.set([0, 3, 0, 0], 268); E[275] = 0; E.set(vlak ? [vlak[1], vlak[1] * vlak[0]] : [0, 0], 276);
+    E.set(this.beeldData); E.set(schud, 0); E.set(terug, 16); E.set([...oog, belichting], 124); E.set([maat, maat, 1], 152); E[157] = perRad; E[171] = binnen ? 1 : 0; if (dak !== undefined) E[195] = dak; E.set([0, 3, 0, 0], 268); E[275] = 0; E.set(vlak ? [vlak[1], vlak[1] * vlak[0]] : [0, 0], 276);
     q.writeBuffer(this.rondBuf, 0, E);
     this.planten?.kiesRond(vp, oog, perRad);
     const c = enc.beginComputePass();
@@ -535,7 +538,7 @@ export class Motor {
 
   /** Bytes op de videokaart die deze motor zelf vasthoudt (zonder texturen van het model). */
   get bytes() {
-    return { vorm: this.paginaBuf.size, lijsten: this.blokBuf.size + this.zichtBuf.size + this.lijstBuf.size + this.lijstSchaduw.size, schaduw: S.SCHADUW ** 2 * 2 * S.KASKADES, beeld: this.doelBytes, spiegel: this.vloer?.bytes || 0, lucht: this.luchtBytes || 0, rondom: 6 * (S.RONDOM.length * 256 * 256 * 1.33 + (this.scherpWeg ? 0 : 512 * 512)) * (this.formaat === 'rgba16float' ? 8 : 4) };
+    return { vorm: this.paginaBuf.size, lijsten: this.blokBuf.size + this.zichtBuf.size + this.lijstBuf.size + this.lijstSchaduw.size, schaduw: S.SCHADUW ** 2 * 2 * S.KASKADES, beeld: this.doelBytes, spiegel: this.vloer?.bytes || 0, lucht: this.luchtBytes || 0, rondom: 6 * (S.LAGEN * 256 * 256 * 1.33 + (this.scherpWeg ? 0 : 512 * 512)) * (this.formaat === 'rgba16float' ? 8 : 4) };
   }
 }
 
