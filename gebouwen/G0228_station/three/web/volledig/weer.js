@@ -59,8 +59,9 @@ export function stap(nu, doel, dt, tel = 8) {
 // ---------------------------------------------------------------- water op straat
 /** Eén wind voor alles: wolken, hun schaduw, regen, bomen en gras. `wind` in het weer is die op 10 m hoogte (m/s), uit het zuidwesten zoals meestal
  *  in Nederland. Op wolkenhoogte remt de grond niet: daar waait het ruim twee keer zo hard, en 25 graden verder met de klok mee. Vuistregels, geen
- *  metingen (C). klim: zo snel verandert een wolk van vorm, als de snelheid waarmee lucht erin stijgt (m/s). */
-export const WIND = { uit: 225, hoog: 2.2, draai: 25, klim: 1 };
+ *  metingen (C). klim: zo snel verandert een wolk van vorm, als de snelheid waarmee lucht erin stijgt (m/s). vlot: zoveel keer sneller dan echt gaan
+ *  de wolken en hun schaduw in beeld. Op ware snelheid lijken ze stil te staan. Een keuze op het oog; straat, bomen en regen houden de echte wind. */
+export const WIND = { uit: 225, hoog: 2.2, draai: 25, klim: 1, vlot: 2 };
 export function wind(weer) {
   const g = richting(WIND.uit + 180, 0), h = richting(WIND.uit + 180 + WIND.draai, 0), v = weer.wind;
   return { grond: [g[0] * v, g[2] * v], hoog: [h[0] * v * WIND.hoog, h[2] * v * WIND.hoog] };

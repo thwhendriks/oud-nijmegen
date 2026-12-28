@@ -4,7 +4,7 @@ import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
 import { Lucht, Spiegels } from './lucht.js';
 import { leesLicht } from './motor.js';
 import { Regen } from './regen.js';
-import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js';
+import { GRENS, SOORTEN, WATER, WIND, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js';
 import { Weerlicht } from './weerlicht.js';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
@@ -69,8 +69,8 @@ export class Weerlaag {
     if (this.tempo) this.tijd = new Date(+this.tijd + dt * 1000 * this.tempo);
     this.nu = stapWeer(this.nu, this.doel, dt, this.duur);
     const zon = this.zon, hoogte = stand(zon).hoogte, h = inhoud.hemel_vlak, weer = this.nu;
-    // De wolken drijven op ware snelheid, ook als de tijd stilstaat. Loopt de tijd sneller, dan gaan ze mee, tot veertig keer.
-    const haast = klem(this.tempo, 1, 40), { vlug } = this, dtLucht = this.leeft || this.tempo ? dt * haast : 0, anders = Object.keys(this.doel).some((k) => Math.abs(this.doel[k] - weer[k]) > 0.01 * Math.max(1, this.doel[k])), waait = wind(weer);
+    // De wolken drijven iets sneller dan echt (WIND.vlot), ook als de tijd stilstaat. Loopt de tijd sneller, dan gaan ze mee, tot veertig keer.
+    const haast = klem(this.tempo, WIND.vlot, 40), { vlug } = this, dtLucht = this.leeft || this.tempo ? dt * haast : 0, anders = Object.keys(this.doel).some((k) => Math.abs(this.doel[k] - weer[k]) > 0.01 * Math.max(1, this.doel[k])), waait = wind(weer);
     lucht.zet(zon, weer, dtLucht);
     const m = this.meet || lucht.licht, t = 1 - Math.exp(-dt * (vlug ? 8 : 1.5));
     this.hemel = (this.hemel || h).map((v, k) => v + (m.hemel[k] - v) * t); this.door += ((m.door ?? 1) - this.door) * t;
@@ -86,7 +86,7 @@ export class Weerlaag {
     weerlicht.reken(zon, this.meteen ? Infinity : 3);
 
     const enc = device.createCommandEncoder();
-    // Een nieuwe koepel als de wolken 100 m verder zijn: bij gewone wind om de 6 tot 8 s. Verandert het weer, of gaat de tijd snel, dan om de 1,5 s
+    // Een nieuwe koepel als de wolken 100 m verder zijn: bij gewone wind om de 3 tot 8 s. Verandert het weer, of gaat de tijd snel, dan om de 1,5 s
     const snel = Math.hypot(...waait.hoog) * haast;
     lucht.reken(enc, { deel: dtLucht || anders || vlug ? dt / (vlug ? 0.4 : anders ? 1.5 : klem(100 / Math.max(snel, 0.1), 1.5, 8)) : 0 });
     // Het tempo hangt aan de klok en niet aan het aantal beelden: wie stilstaat krijgt er maar tien per seconde. Rustig 60 stukken per seconde, na een sprong 300

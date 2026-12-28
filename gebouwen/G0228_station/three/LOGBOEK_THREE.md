@@ -3154,3 +3154,12 @@ Het weer werkt nu op Tims telefoon: de fout met `override` was de oorzaak. Tim z
 - **Grote sprong in de tijd.** De review-agent zag de spiegelvlek op de halvloer in één beeld omklappen. Het nieuwe spiegelbeeld van de hal vloeit nu in 0,4 seconde in. Op dezelfde plek was de sprong 40 en 69 van 255; nu staat hij niet meer bij de grootste drie. Wat overblijft komt direct na de tik en zat er al. Daarna bleek het nieuwe beeld er pas na tien seconden te staan: het rekende een vast stukje per beeld, en wie stilstaat krijgt maar tien beelden per seconde. Het tempo hangt nu aan de klok, en is na een sprong vijf keer zo hoog. Gemeten in Chromium: het eerste nieuwe beeld na 0,5 tot 0,7 seconde, het laatste na 2,1 tot 2,3.
 - **Aannames.** Steen in de hal weerkaatst 0,4. De wand waar een blik op valt is een rechte doos, niet de echte vorm.
 - **Nog niet.** De zonvlekken van dit moment staan niet in het spiegelbeeld van de hal. Het perron en de tunnel worden als geheel lichter of donkerder; in de ruiten daar staan nog de wolken van de bak.
+
+## 28 december 2026: de wolken drijven sneller (#264, Claude Opus 5.6)
+
+Tim vond de wolken iets te langzaam. Ze dreven op ware snelheid: bij lichte bewolking 11 m/s, op bijna 2 km hoogte. Dat zie je nauwelijks bewegen.
+
+- **Nu.** Wolken en hun schaduw gaan twee keer zo snel als echt, en veranderen ook twee keer zo snel van vorm (`WIND.vlot` in `weer.js`). Een keuze op het oog, geen meting (C). Regen, bomen, gras en geluid houden de echte wind.
+- **Loopt de tijd sneller**, dan gaan de wolken zoals eerst mee tot veertig keer, met twee als ondergrens.
+- **Gemeten in Chromium, telefoonformaat, 10 s.** Licht bewolkt 110 naar 221 m gedreven, opklaring 155 naar 309 m. De lucht verspringt nergens: de grootste verandering tussen twee beelden is hoogstens 0,02 van 255 meer dan de gewone.
+- **Kosten.** De koepel wordt twee keer zo vaak ververst, bij lichte bewolking om de 4,5 in plaats van 8 seconden. Op een telefoon niet gemeten.
