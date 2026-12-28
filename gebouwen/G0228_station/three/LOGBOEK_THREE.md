@@ -3242,3 +3242,16 @@ Tim zag dat de mist zich vreemd gedroeg als je van het ene naar het andere perro
 - **Bekeken.** Van perron naar middenperron en terug, langs beide perrons, de ruiten van de wachtkamer en de hal, tunnel, helling en trapgat; bij mist (dag, schemering, nacht), regen (dag, nacht), zwaar bewolkt en helder weer. Bij helder weer en in een regennacht verandert er bijna niets (gemiddeld 0,3 en 0,1 van 255).
 - **Kosten op de Mac mini, mediaan per beeld, voor en na.** Er draaide een Blender van een andere sessie op één processorkern. Telefoonformaat (390 x 844, drie punten per beeldpunt): perron lopen op een gewone dag 12,3 en 11,8 ms, in de mist 12,2 en 12,4, middenperron in de mist 10,4 en 10,7. Op 1440 x 900: 8,1 en 8,4, 8,4 en 8,8, 7,3 en 7,4. Overal 60 beelden per seconde. Op een echte telefoon niet gemeten.
 - **Nog niet.** De mist hangt stil en is overal even dicht: geen flarden. Hoogte telt niet mee, dus vlak onder de lage kap is hij iets te licht. Lampen verlichten de mist 's nachts niet.
+
+## 28 december 2026: geen kringen meer in de golfplaat (#311, Claude Opus 5.6)
+
+In de hoge kap stonden kringen en vlekken in de golfplaat (moiré): het sterkst vlak na een sprong naar een andere plek, en ook als je rondkijkt. De review-agent zag ze bij #310.
+
+- **Oorzaak.** Een golf is 91 mm breed. Verderop in de kap vallen er maar twee of drie beeldpunten op een golf, en de textuur wordt iets te scherp gelezen. Tientallen beelden samen geven het juiste gemiddelde, maar na een sprong en onder het lopen zijn er hoogstens tien.
+- **Vervagen.** Tussen 4,5 en 2,4 beeldpunten per golf verdwijnen de golven. Sta je langer stil dan 40 beelden, dan komen ze in anderhalve seconde terug, tot 1,5 beeldpunt per golf. Loop je weer, dan zijn ze in 0,2 seconde weg.
+- **Het licht blijft kloppen.** Een golf staat gemiddeld 35 graden schuin en vangt daardoor ander licht dan een vlakke plaat. Laat je dat weg, dan wordt het verre dak paars en 0,3 stop te donker. Elk beeldpunt neemt daarom steeds een van vier standen van een golf, en het stapelen van de beelden middelt ze.
+- **Nagemeten.** Tegen dezelfde plek op drie keer zo veel beeldpunten, op vier plekken in het dak: helderheid 0,04 tot 0,19 stop te donker (was 0,13 tot 0,18), kleur 0,02 tot 0,08 stop ernaast (was 0,01 tot 0,10). De verre kap in de zon, van boven gezien, was te donker en klopt nu met het gemiddelde van de golven vlakbij.
+- **Wat niet werkte.** Het licht uit een wazigere trap van het rondom-beeld halen: 0,4 stop te donker. Twee kanten per beeldpunt uitrekenen: goed, maar 0,9 ms duurder. De standen in een vaste volgorde afwisselen: die loopt gelijk op met de verschuiving van de beelden, en dan blijft er een weefpatroon staan.
+- **Bekeken.** Hoge kap, lage kap, middenperron en van boven, bij licht bewolkt, opklaring, zon, avondzon, regen en nacht.
+- **Kosten op de Mac mini, mediaan per beeld, voor en na,** lopend onder de hoge kap met het dak groot in beeld. Telefoonformaat (390 x 844, drie punten per beeldpunt): 10,3 en 10,5 ms. Op 1440 x 900: 7,4 en 7,5. Overal 60 beelden per seconde.
+- **Nog niet.** In de eerste zes tot tien beelden na een sprong is er heel lichte korrel in het verre dak. In spiegelbeelden is het verre dak vlak, zonder het licht op de schuine kanten.
