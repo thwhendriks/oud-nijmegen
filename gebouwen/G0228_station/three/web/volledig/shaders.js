@@ -35,7 +35,7 @@ struct Beeld {
   rasterBuiten: vec4f,            // hoek van het raster voor buiten (m); w: maat van een vak (m)
   rasterBuitenMaat: vec4f,        // aantal vakken
   rasterHal: vec4f, rasterHalMaat: vec4f,      // en voor de hal; maat.w: waar zijn blokken beginnen in tBlok
-  lamp: vec4f,                    // kleur van het lamplicht, bij helderheid 1; w: 1 als je onder een dak staat
+  lamp: vec4f,                    // kleur van het lamplicht, bij helderheid 1
   nat: vec4f,                     // hoe nat de stenen zijn, hoe vol de plassen staan (1: zoals gebakken), regen (0..1), seconden
   bolGloed: vec4f,                // hoe fel de lampbollen op straat zijn; w: hoeveel er hieronder staan (0 zolang het licht is of droog)
   bol: array<vec4f, 8>,           // plek; w: straal (m)
@@ -60,14 +60,6 @@ struct Beeld {
 // Waar de zon niet komt is het licht blauw van de hemel. Je oog went daaraan, een beeld niet: baksteen en hout onder de perronkap worden
 // dan paars. Daarom gaat het licht op elke plek een eind naar wit; hoe licht het is blijft gelijk.
 fn wen(E: vec3f) -> vec3f { return mix(E, vec3f(dot(E, vec3f(0.2126, 0.7152, 0.0722))), b.rest.z); }
-/** deel: hoeveel van de verte dit vlak bedekt; een ruit laat het meeste door. binnen: in de hal hangt geen mist. */
-fn inMist(k: vec3f, plek: vec3f, deel: f32, binnen: bool) -> vec3f {
-  if (b.mist.w <= 0.0 || binnen) { return k; }
-  // In het spiegelbeeld telt alleen de weg boven de vloer: die van het oog naar de vloer komt er in het gewone beeld bij
-  var weg = select(1.0, clamp((plek.y - b.vlak.x) / max(plek.y - b.oog.y, 1e-3), 0.0, 1.0), b.vlak.y > 1.5 && b.vlak.y < 2.5);
-  if (b.vlak.y > 2.5 && b.rondHartOud.x != 0.0) { let h = plek.z * b.rondHartOud.x - b.rondHartOud.y; weg = clamp(h / max(h + b.rondHartOud.y - b.oog.z * b.rondHartOud.x, 1e-3), 0.0, 1.0); }
-  return mix(k, b.mist.rgb * deel, 1.0 - exp(-distance(plek, b.oog.xyz) * weg * b.mist.w));
-}
 `;
 // Weerkaatst zonlicht en lamplicht uit het grove raster (licht_raster.py, gemengd door weerlicht.js). Alleen blokken waar het model komt staan op de
 // videokaart, elk met een rand van een vak zodat de videokaart zelf kan mengen; tBlok zegt waar. Kleur en helderheid (alfa, bij de zon van de bak)
@@ -293,6 +285,74 @@ const PLAAT = { hart: '0.0, 12.98', glas: '1.89', straal: '1.1', diep: '0.1' };
 // De kleur van hemellicht dat al tegen muren en vloeren kaatste, bij helderheid 1: het gemiddelde uit het lichtprogramma (licht.swift).
 const HEMELKLEUR = '0.861, 1.023, 1.177';
 const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
+// Hoeveel daglicht mist vangt achter het station, tegen 1 in de open lucht: `vast` diep onder de kappen, en daarbij drie vloeiende stappen (hart en breedte in m, langs z): op naar het
+// spoor, neer onder het middenperron, en op naar het land erachter. Gemeten in het model: de gemiddelde helderheid rondom op 155 plekken, met de lucht van een mistige dag. De
+// kromme wijkt daar gemiddeld 0,01 van af. In de tunnel is het 0,004. Langs het perron is het verloop bijna overal gelijk, dus x telt niet mee.
+const KAPLICHT = { vast: 0.032, sterk: [1.05, -0.91, 1.138], hart: [-38.275, -48.25, -66.649], breed: [3.978, 3.213, 4.146], tunnel: 0.004 };
+// Waar dat geldt (x, z van en tot, en de hoogte van de kap): onder de lage kap en boven het spoor, onder het middenperron en vlak erachter, en onder de hoge kap. Hoger is het open lucht.
+const KAPRUIMTE = [[-165, -50.5, 185, -28, 6], [-165, -69, 185, -50.5, 8.7], [-58, -28, 54.6, -15.1, 9.93]];
+// De tunnel met zijn trap en hellingen, van onder de vloer tot het perron. Boven de tunnel ligt ook het spoor: wat daar hoger dan `grond` ligt is buiten.
+const TUNNELRUIMTE = [[-41.3, -6, -64.2], [12.3, -0.1, -18.7]], GROND = { rails: -1, spoor: -1.3, perron: -0.1 };
+// De vleugels van het station, van gevel tot gevel en tot de dakgoot (gemeten in het hoogteraster): net als in de hal hangt daar geen mist, dus ook niet achter hun ruiten.
+const VLEUGELS = [[-57.5, -1, -15.1], [54.2, 7.2, -1.8]];
+const getallen = (a) => `vec3f(${a.map((x) => x.toFixed(3)).join(', ')})`;
+/** Mist langs een kijklijn. De mist zelf is overal even dicht, maar wat hij aan licht vangt niet: boven het spoor is hij wit, onder een kap bijna donker. */
+export const MISTWEG = /* wgsl */`
+fn kapStap(z: f32) -> vec3f { return (${getallen(KAPLICHT.hart)} - z) / ${getallen(KAPLICHT.breed)}; }
+fn kapLicht(z: f32) -> f32 { let u = kapStap(z); return ${KAPLICHT.vast} + dot(${getallen(KAPLICHT.sterk)}, 0.5 + 0.5 * u / sqrt(1.0 + u * u)); }
+/** Opgeteld langs z: het verschil tussen twee plekken, gedeeld door hun afstand, is het gemiddelde ertussen. */
+fn kapSom(z: f32) -> f32 { let u = kapStap(z); return ${KAPLICHT.vast} * z - dot(${getallen(KAPLICHT.sterk.map((s, k) => 0.5 * s * KAPLICHT.breed[k]))}, u + sqrt(1.0 + u * u)); }
+/** Het stuk (m, van en tot) van de lijn vanuit het oog in richting d dat in deze doos ligt. Ligt hij ernaast, dan is het einde niet verder dan het begin. */
+fn inDoos(d: vec3f, van: vec3f, tot: vec3f, eind: vec2f) -> vec2f {
+  let q = select(d, vec3f(1e-5), abs(d) < vec3f(1e-5)); let s = (van - b.oog.xyz) / q; let t = (tot - b.oog.xyz) / q; let voor = min(s, t); let na = max(s, t);
+  return vec2f(max(max(voor.x, max(voor.y, voor.z)), eind.x), min(min(na.x, min(na.y, na.z)), eind.y));
+}
+/** Zoveel licht mist de mist in dit stuk tegen mist in de open lucht. Zonder mist tellen de eerste zoveel meters (vrij). In twee helften: wat dichtbij is telt zwaarder. */
+fn kapTekort(d: vec3f, stuk: vec2f, vrij: f32) -> f32 {
+  if (stuk.y <= stuk.x) { return 0.0; }
+  let half = 0.5 * (stuk.x + stuk.y); let z = b.oog.z + d.z * vec3f(stuk.x, half, stuk.y); let dz = 0.5 * d.z * (stuk.y - stuk.x);
+  let blijft = exp(-max(vec3f(stuk.x, half, stuk.y) - vrij, vec3f(0.0)) * b.mist.w);
+  var licht: vec2f;
+  if (abs(dz) > 0.5) { let som = vec3f(kapSom(z.x), kapSom(z.y), kapSom(z.z)); licht = (som.yz - som.xy) / dz; } else { licht = vec2f(kapLicht(z.y)); }
+  return dot(1.0 - licht, blijft.xy - blijft.yz);
+}
+/** Ligt dit punt in de tunnel? */
+fn inTunnel(p: vec3f) -> bool {
+  return all(p > ${getallen(TUNNELRUIMTE[0])}) && all(p < ${getallen(TUNNELRUIMTE[1])}) && (p.y < ${GROND.spoor.toFixed(1)} || p.z < ${(SPOOR.van - 0.15).toFixed(2)} || p.z > ${(SPOOR.tot + 0.15).toFixed(2)});
+}
+/** Alles bij elkaar, tussen deze afstanden van het oog. */
+fn mistTekort(d: vec3f, eind: vec2f, vrij: f32) -> f32 {
+  let telt = smoothstep(0.001, 0.003, (eind.y - eind.x) * b.mist.w);        // bij helder weer is er dichtbij niets van te zien, en dan hoeft de som niet
+  if (telt <= 0.0) { return 0.0; }
+  let ver = b.oog.xyz + d * eind.y; var som = 0.0; var bodem = ${GROND.rails.toFixed(1)};
+  if (ver.z > ${KAPRUIMTE[2][3]} && b.oog.z > ${KAPRUIMTE[2][3]}) { return 0.0; }       // aan de pleinkant
+  if (inTunnel(b.oog.xyz) || inTunnel(ver)) {
+    let t = inDoos(d, ${TUNNELRUIMTE.map(getallen).join(', ')}, eind); bodem = ${GROND.perron.toFixed(1)};
+    som = ${(1 - KAPLICHT.tunnel).toFixed(3)} * max(exp(-max(t.x - vrij, 0.0) * b.mist.w) - exp(-max(t.y - vrij, 0.0) * b.mist.w), 0.0);
+  }
+  ${KAPRUIMTE.map(([x0, z0, x1, z1, top]) => `som += kapTekort(d, inDoos(d, vec3f(${x0.toFixed(1)}, bodem, ${z0.toFixed(1)}), ${getallen([x1, top, z1])}, eind), vrij);`).join(' ')}
+  return som * telt;
+}
+/** Vanaf hier telt de mist (m vanaf het oog). In een spiegelbeeld is dat pas vanaf de vloer of de ruit: de weg daarheen komt er in het gewone beeld bij. */
+fn mistBegin(d: vec3f) -> f32 {
+  if (b.vlak.y > 1.5 && b.vlak.y < 2.5) { return max((b.vlak.x - b.oog.y) / max(d.y, 1e-4), 0.0); }
+  if (b.vlak.y > 2.5 && b.rondHartOud.x != 0.0) { let q = d.z * b.rondHartOud.x; return max((b.rondHartOud.y - b.oog.z * b.rondHartOud.x) / max(q, 1e-4), 0.0); }
+  return 0.0;
+}
+`;
+/** Een punt van het model in de mist; heeft halMaten nodig. deel: hoeveel van de verte dit vlak bedekt; een ruit laat het meeste door. In de hal en de vleugels hangt geen mist. */
+export const MIST = MISTWEG + /* wgsl */`
+fn inMist(k: vec3f, plek: vec3f, deel: f32) -> vec3f {
+  if (b.mist.w <= 0.0) { return k; }
+  let ver = distance(plek, b.oog.xyz); let d = (plek - b.oog.xyz) / max(ver, 1e-4); let eind = vec2f(min(mistBegin(d), ver), ver);
+  var droog = 0.0;
+  if (max(plek.z, b.oog.z) > HAL_VAN.z) {
+    let hal = inDoos(d, HAL_VAN, HAL_TOT, eind); let vleugel = inDoos(d, ${VLEUGELS.map(getallen).join(', ')}, eind); droog = max(max(hal.y - hal.x, vleugel.y - vleugel.x), 0.0);
+  }
+  let door = exp(-(ver - eind.x - droog) * b.mist.w);
+  return k * door + b.mist.rgb * (deel * max(1.0 - door - mistTekort(d, eind, eind.x + select(0.0, droog, b.oog.z > HAL_VAN.z)), 0.0));
+}
+`;
 
 /** De kleur van gloeilicht, bij helderheid 1. Dezelfde als in de bak. */
 export const LAMP = (() => { const k = [1.62, 0.92, 0.32], l = k[0] * 0.2126 + k[1] * 0.7152 + k[2] * 0.0722; return k.map((x) => x / l); })();
@@ -358,11 +418,6 @@ fn omgeving(plek: vec3f, N: vec3f, V: vec3f, ruis: f32) -> i32 {
   if (b.ruimteStand.z < 0.5) { return select(eigen, PERRON, kap > ruis); }
   // hoog aan een dak of een muur is wat er bij de rails te zien is niet meer wat je daar ziet
   return select(select(eigen, SPOOR, plek.y < 8.0), select(PERRON, MIDDEN, p.y < ${((SPOOR.van + SPOOR.tot) / 2).toFixed(2)}), kap > ruis);
-}
-/** Onder een dak vangt nevel bijna geen daglicht: kijk je van onder een kap naar iets onder de kap (of naar de muur aan het eind), dan is hij donker. HAL en hoger zijn alle beelden van onder een dak, op het spoor na. */
-fn nevelDeel(plek: vec3f, V: vec3f) -> f32 {
-  if (b.mist.w <= 0.0 || b.lamp.w < 0.5) { return 1.0; }
-  let waar = omgeving(plek + V * 2.5, V, V, 0.5); return select(1.0, 0.03, waar >= HAL && waar != SPOOR);        // ook in de tunnel, en in de hal achter een deur. 0,03 op het oog (C)
 }
 /** De beelden van buiten, van het plein en van de hal leven mee (Spiegels in lucht.js); de andere worden als geheel lichter of donkerder. */
 fn weerDeel(waar: i32) -> vec3f { return select(b.weerSpiegel.rgb, vec3f(1.0), waar <= HAL); }
@@ -665,7 +720,7 @@ fn kringen(p: vec3f) -> vec3f {
 /** Een ondoorzichtig materiaal. s: { vc, lm, uv, tegel: '' | 'uv' | 'lm', stenen, nat, rug, wijzer } */
 export function vast(s, kwaliteit) {
   const t = !!s.tegel;
-  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + (s.nat ? KRINGEN + ZONDER_PLAS : '') + LAMPGLANS + WEERLICHT + /* wgsl */`
+  return BEELD + MIST + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + (s.nat ? KRINGEN + ZONDER_PLAS : '') + LAMPGLANS + WEERLICHT + /* wgsl */`
 @fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
   let V = normalize(b.oog.xyz - v.plek);
   let Nv = normalize(v.n);
@@ -675,7 +730,7 @@ export function vast(s, kwaliteit) {
   let tx = dpdx(tu); let ty = dpdy(tu);
   let q0 = dpdx(v.plek); let q1 = -dpdy(v.plek);` : ''}
   ${s.lm ? 'let lx = dpdx(v.a.xy) * mip; let ly = dpdy(v.a.xy) * mip;' : ''}
-  ${s.rug ? 'if (!voor) { return vec4f(inMist(vec3f(0.0), v.plek, 1.0, b.weerHal.w > 0.5) * b.oog.w, 1.0); }' : ''}
+  ${s.rug ? 'if (!voor) { return vec4f(inMist(vec3f(0.0), v.plek, 1.0) * b.oog.w, 1.0); }' : ''}
   var kleur = g.kleur.rgb; var ruw = g.kleur.w; var N = Nv; var plas = 0.0;
   ${s.lm ? 'let extra = textureSampleGrad(tLmZon, klem, v.a.xy, lx, ly).rg; let bak = uitKaart(' + (s.nat ? 'zonderPlas(' : '(') + 'textureSampleGrad(tLm, klem, v.a.xy, lx, ly).rgb' + (s.nat ? ', v.a.xy, log2(max(length(lx), length(ly)) / g.extra.z)' : '') + '), extra.r);' : 'let bak = uitPunt(v.a.xyz, v.c);'}
   ${s.nat ? 'plas = (1.0 - smoothstep(0.2 * b.nat.y, 0.6 * max(b.nat.y, 0.01), extra.g * 1.5)) * (1.0 - betr) * g.schaal.w * min(b.nat.y * 4.0, 1.0);' : ''}
@@ -729,7 +784,7 @@ export function vast(s, kwaliteit) {
   let gloed = ${s.tegel ? 'g.gloed.rgb' : 'gloedNu()'} * (g.scheef.w + 1.5 * (1.0 - g.scheef.w) * clamp(dot(N, V), 0.0, 1.0));      // over de hele bol gemiddeld precies g.gloed
   var bollen = vec3f(0.0); let water = max(nat, plas);
   if (b.bolGloed.w > 0.5 && water > 0.05) { bollen = lampglans(v.plek, N, V, ruw) * water * smoothstep(0.9, 0.98, Nv.y) * (1.0 - echt.w); }        // alleen op wat plat ligt: een ronde draad is dunner dan een beeldpunt en gaat fonkelen
-  let uit = min(inMist(l.diffuus + l.glans + gloed + bollen, v.plek, nevelDeel(v.plek, V), waar == HAL && b.weerHal.w > 0.5) * b.oog.w, vec3f(6e4));        // de zon in een plas is feller dan het beeld kan bewaren
+  let uit = min(inMist(l.diffuus + l.glans + gloed + bollen, v.plek, 1.0) * b.oog.w, vec3f(6e4));        // de zon in een plas is feller dan het beeld kan bewaren
   return vec4f(mix(uit, klasseKleur(v.a.w, N, V), betr), 1.0);
 }
 `;
@@ -737,7 +792,7 @@ export function vast(s, kwaliteit) {
 
 /** Glas. Er gaat licht doorheen, een deel kaatst terug (aan de voorkant en aan de achterkant van de ruit), en aanslag of melkglas licht zelf op. */
 export function glas({ uv }, kwaliteit) {
-  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER({ uv, glas: true }) + /* wgsl */`
+  return BEELD + MIST + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER({ uv, glas: true }) + /* wgsl */`
 @fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
   let V = normalize(b.oog.xyz - v.plek);
   let Nr = normalize(v.n);
@@ -790,7 +845,7 @@ export function glas({ uv }, kwaliteit) {
     }
     uitGlas += wen(over) * g.kleur.rgb * (g.extra.z * 0.31830989);
   }
-  let s = inMist(uitGlas + l.glans * tweemaal * (1.0 - lood), v.plek, (1.0 - door * (1.0 - F * tweemaal)) * nevelDeel(v.plek, V), waar == HAL && b.weerHal.w > 0.5) * b.oog.w;
+  let s = inMist(uitGlas + l.glans * tweemaal * (1.0 - lood), v.plek, 1.0 - door * (1.0 - F * tweemaal)) * b.oog.w;
   return vec4f(s / (1.0 + max(s.r, max(s.g, s.b)) * 0.05), 1.0 - door * (1.0 - F * tweemaal));
 }
 `;

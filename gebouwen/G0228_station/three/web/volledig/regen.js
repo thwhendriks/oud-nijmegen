@@ -44,7 +44,7 @@ fn gordijn(d: vec3f, plat: f32, ver: f32, vak: f32, z: f32, punt: f32) -> f32 {
 export class Regen {
   static async maak(device, { beeldBuf, formaat, dak, info }) {
     const x = new Regen(), module = device.createShaderModule({ code: CODE }), over = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' };
-    x.device = device; x.info = info; x.hoogte = dak; x.t = 0;
+    x.device = device; x.info = info; x.t = 0;
     x.p = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: [{ format: formaat, blend: { color: over, alpha: over } }] }, primitive: { topology: 'triangle-list' } });
     x.dak = device.createTexture({ size: info.maat, format: 'r8uint', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     device.queue.writeTexture({ texture: x.dak }, dak, { bytesPerRow: info.maat[0] }, info.maat);
@@ -53,8 +53,6 @@ export class Regen {
     x.bytes = info.maat[0] * info.maat[1];
     return x;
   }
-  /** Ligt er een dak boven deze plek? */
-  onderDak([x, y, z]) { const { hoek, cel, stap, maat } = this.info, i = Math.floor((x - hoek[0]) / cel), j = Math.floor((z - hoek[2]) / cel); return i >= 0 && j >= 0 && i < maat[0] && j < maat[1] && hoek[1] + this.hoogte[j * maat[0] + i] * stap > y + 0.5; }
   zet(dt, weer, waait) { this.weer = weer; this.waait = waait; this.t = (this.t + dt) % 600; }
   /** In de laatste stap van het beeld, over alles heen. helder: hoe licht een druppel op het scherm is (0..1). */
   teken(pas, { diepte, breed, hoog, helder }) {
