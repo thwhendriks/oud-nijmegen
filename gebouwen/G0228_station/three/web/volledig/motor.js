@@ -356,7 +356,7 @@ export class Motor {
     let lijstKlaar = !z.kies && !this.lijstNieuw;
     // Het spiegelbeeld in de vloer kiest eerst: wat model.kies onthoudt over het beeld zelf (weeg) moet van het beeld zelf zijn
     const vloer = z.vloer?.hoogte, spiegelt = vloer !== undefined && z.oog[1] > vloer + 0.2, sp = spiegelt && this.vloer.camera(z, vloer, B / H, [jx, jy]);
-    const vloerNieuw = spiegelt && (!lijstKlaar || this.vloerWas !== vloer); this.vloerWas = spiegelt ? vloer : null;
+    const vloerNieuw = spiegelt && (!lijstKlaar || this.vloerWas !== vloer); this.vloerWas = spiegelt ? vloer : null; if (!spiegelt && this.vloer) this.vloer.vorig = null;
     if (vloerNieuw) {
       const k = { vp: sp.recht, oog: sp.oog, perRad: sp.perRad, drempel: z.drempel * 1.5, grover: z.grover, dek: dekVan({ dekkers: model.dekkers, muren: model.muren.filter((m) => m.as !== 1) }, sp.oog) };
       this.kiesPassend(k, this.keusV, () => { k.drempel *= 1.25; });
@@ -391,7 +391,7 @@ export class Motor {
     const verh = w / B;
     D.set([w, h, Math.min(1, verh) * (z.stil ? 0.7 : 0.8), this.nr % 4096], 152); D.set([L.glans, perRad, z.witter, 0], 156); D.set(L.weer || GEEN_WEER, 160);
     D.set(spiegelt ? [vloer, z.vloer.deel ?? 1, sp.perRad, z.vloer.ruw] : [0, 0, 0, 0], 268);
-    if (spiegelt) { D.set(sp.uvVp, 252); const E = this.spiegelData; E.set(D); E.set(sp.vp, 0); E.set(sp.terug, 16); E.set(sp.oog, 124); E.set([this.vloer.w, this.vloer.h, 1], 152); E[157] = sp.perRad; E[269] = 2; q.writeBuffer(this.spiegelBuf, 0, E); }
+    if (spiegelt) { D.set(sp.recht, 252); const E = this.spiegelData; E.set(D); E.set(sp.vp, 0); E.set(sp.terug, 16); E.set(sp.oog, 124); E.set([this.vloer.w, this.vloer.h, 1], 152); E[157] = sp.perRad; E[269] = 2; q.writeBuffer(this.spiegelBuf, 0, E); }
     q.writeBuffer(this.beeldBuf, 0, D);
 
     const enc = device.createCommandEncoder(), T = this.vragen && this.tijdLees.find((t) => t.vrij);
