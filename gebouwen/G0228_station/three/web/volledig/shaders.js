@@ -1038,7 +1038,7 @@ fn oudBeeld(uv: vec2f) -> vec4f {
     if (l.w > 0.0 && all(toen > vec2f(0.0)) && all(toen < vec2f(1.0))) {
       h = oudBeeld(toen); let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * 1.5 + 0.004; let af = abs(h.rgb - gem) - spr; mee = 1.0 - smoothstep(0.01, 0.05, max(af.x, max(af.y, af.z)));
       // Een ster drijft niet mee met de wolken: met hun verleden zou hij uitvegen tot een streepje. Hij is te herkennen aan een sprong tussen buren die een wolk 's nachts niet heeft.
-      if (t.kort.w > 0.0) { mee *= 1.0 - smoothstep(0.03, 0.12, sqrt(max(m2.x / 9.0 - gem.x * gem.x, 0.0)) / max(gem.x, 1e-4)); }
+      if (t.kort.w > 0.0) { mee *= 1.0 - smoothstep(0.015, 0.05, sqrt(max(m2.x / 9.0 - gem.x * gem.x, 0.0)) / max(gem.x, 1e-4)); }
     }
   }
   if (mee < 1.0) { h = mix(oudBeeld(was), h, mee); if (dichtst <= 0.0 && any(t.wind != vec4f(0.0))) { hoogstens = min(hoogstens, mix(10.0, 32.0, mee)); } }

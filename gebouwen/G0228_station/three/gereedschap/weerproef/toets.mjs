@@ -87,7 +87,7 @@ goed('een lage zon komt niet onder een gesloten dek', ['regen', 'zwaar'].every((
   cpSync(join(process.argv[2], 'astronomy.browser.min.js'), join(T, 'lib/astronomy.browser.min.js'));
   await import(pathToFileURL(join(T, 'lib/astronomy.browser.min.js')));
   const A = globalThis.Astronomy, { draaiing, planeten, sterKleur } = await import(pathToFileURL(join(T, 'sterren.js'))), { STERREN, MELKWEG } = await import(pathToFileURL(join(T, 'sterren_data.js')));
-  const naar = (R, v) => [0, 1, 2].map((k) => R[0][k] * v[0] + R[1][k] * v[1] + R[2][k] * v[2]), hoekMet = (a, b) => Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) / RAD, bol = (ra, dec) => [Math.cos(dec * RAD) * Math.cos(ra * RAD), Math.cos(dec * RAD) * Math.sin(ra * RAD), Math.sin(dec * RAD)];
+  const naar = (R, v) => [0, 1, 2].map((k) => R[0][k] * v[0] + R[1][k] * v[1] + R[2][k] * v[2]), hoekMet = (a, b) => Math.acos(Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / Math.hypot(...a) / Math.hypot(...b))) / RAD, bol = (ra, dec) => [Math.cos(dec * RAD) * Math.cos(ra * RAD), Math.cos(dec * RAD) * Math.sin(ra * RAD), Math.sin(dec * RAD)];
   for (const t of ['1937-02-06T10:15Z', '1937-06-21T03:00Z', '2026-12-28T20:00Z']) for (const [n, wie] of [['Sun', 'zon'], ['Moon', 'maan']]) {
     const d = new Date(t), v = A.GeoVector(n, A.MakeTime(d), true), l = Math.hypot(v.x, v.y, v.z), af = hoekMet(naar(draaiing(A, d), [v.x / l, v.y / l, v.z / l]), W.hemellichamen(d)[wie].richting);
     goed(`hemelbol: ${wie} ${t}`, af < (wie === 'zon' ? 0.6 : 1.1), `verschil met suncalc ${af.toFixed(2)} graad`);        // de maan staat vanaf het middelpunt van de aarde tot een graad anders
