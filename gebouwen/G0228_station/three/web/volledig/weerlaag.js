@@ -4,11 +4,11 @@ import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
 import { Lucht, Spiegels } from './lucht.js';
 import { leesLicht } from './motor.js';
 import { Regen } from './regen.js';
+import { LAMP } from './shaders.js';
 import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js';
 import { Weerlicht } from './weerlicht.js';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
-const LAMP = (() => { const k = [1.62, 0.92, 0.32], l = lum(k); return k.map((x) => x / l); })();        // gloeilicht, zoals in de bak
 
 const DROOG = { laag: 0, plas: WATER.plas / 2 };        // bij aanzetten staan er plassen zoals in het gebakken model; zonder regen drogen die op
 const STRAAT = { regen: { laag: WATER.laag, plas: WATER.plas }, opklaring: { laag: WATER.laag * 0.6, plas: WATER.plas }, helder: { laag: 0, plas: 0 } };       // zo ligt de straat erbij als je dit weer kiest
@@ -23,7 +23,7 @@ export class Weerlaag {
     const sterkte = (bak.sterkte * lum(bak.kleur)) / lum(doorDampkring(dampkring(makeEarthAtmosphere(), 1), stand(zon0).hoogte, 0.03));
     Object.assign(x, { motor, model, inhoud, onrustig, minder, zon0, straal: bak.kleur.map((k) => k * bak.sterkte), tijd: null, tempo: 0, doel: { ...SOORTEN.licht }, nu: { ...SOORTEN.licht }, door: 1, hemel: null, meteen: 2, sprong: 0, gemeten: -1e9, spiegel: null, uitvoer: new Float32Array(92), cpu: 0, water: { ...DROOG }, tel: 0, vlugTot: 0 });
     const beeld = async (n) => leesLicht(new Uint8Array(await haal(`spiegel_${n}.bin`)));
-    const [lucht, weerlicht, buiten, plein, binnen] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein'), beeld('binnen')]);
+    const [lucht, weerlicht, buiten, plein, binnen] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, spiegelBuf: motor.spiegelBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein'), beeld('binnen')]);
     Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein], [2, binnen]], { laag: 2, inhoud, weerlicht, lamp: LAMP }), donker: model.donker.slice() });
     if (inhoud.weer.dak) x.regen = await Regen.maak(device, { beeldBuf: motor.beeldBuf, formaat: motor.schermFormaat, dak: new Uint8Array(await haal('weer_dak.bin')), info: inhoud.weer.dak });
     x.over = (pas, z) => x.leeft && x.regen?.teken(pas, { ...z, helder: x.hemel.map((v) => { const l = (v / Math.PI) * z.belichting; return l / (l + 0.2); }) });        // een druppel laat de lucht zien, zo licht als die op het scherm is
@@ -129,7 +129,7 @@ export class Weerlaag {
     this.cpu += (performance.now() - c0 - this.cpu) * 0.05;
     return this.licht;
   }
-  get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep]; }
+  get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS]; }
   get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + (this.regen?.bytes || 0); }
   /** Ruimt alles op en zet de kijker terug zoals hij gebakken is. */
   weg() {

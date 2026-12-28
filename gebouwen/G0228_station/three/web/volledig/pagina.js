@@ -444,7 +444,7 @@ function lus(nu) {
   const aan = S.stapelen;
   motor.teken({
     oog: loper.oog, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.zicht, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
-    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, wolken: weer?.wolken, drift: weer?.lucht.drift, loopt: weer?.loopt, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
+    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, vloer: spiegelVloer(dt), wolken: weer?.wolken, drift: weer?.lucht.drift, loopt: weer?.loopt, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
     hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: leeft && [weer.valt ? 9 : 0, 32, 60], scherpte: stil ? 0.25 : 0.45,
     sluiter: beweegt && !S.direct ? S.blur / 480 / Math.max(dt, 1 / 240) : 0,        // in beelden: zo waait het bij 30 beelden per seconde even ver uit als bij 120
   });
@@ -558,6 +558,28 @@ function toetsen() {
 }
 /** Naar een van de vaste standpunten. */
 function gaNaar(p) { kiesPunt(p); p.knop.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (minder.matches) spring(p); else loper.ga(p); }
+/** Hoe hoog ligt de vloer die spiegelt (spiegel.js)? In de hal de tegelvloer, op het plein de straat als die nat is. Droge stenen en de klinkers van de perrons zijn te ruw. */
+/** De voet van de muren van de hal, 3 cm naar binnen: x van en tot, z van en tot naast het portaal, tot in het portaal, en hoe breed dat aan elke kant is.
+ *  Naast het portaal staat de muur tussen de pilasters 23 cm voor de deuren (gemeten).
+ *  Sta je in de hal, dan houdt de vloer op bij de binnenste deuren van het portaal. */
+const halRand = () => { const { h, deurZ } = vloer; return [h.min[0] + 0.03, h.max[0] - 0.03, h.min[2] + 0.03, deurZ[0] - 0.26, loper.oog[2] > deurZ[0] ? deurZ[1] - 0.03 : -0.67, 4.98]; };
+function vloerHier() {
+  const [, y, z] = loper.oog;
+  if (vloer.isBinnen(loper.pos)) return { hoogte: inhoud.hal.z[0], ruw: 0.75, grens: halRand() };        // versleten tegels zijn hoogstens 0,5 ruw
+  const nat = weer ? weer.nat : { stenen: 0, plassen: 1 };        // zonder levend weer staan de plassen er zoals ze zijn berekend
+  return z > 3.1 && y < 15 && nat.stenen + nat.plassen > 0.005 ? { hoogte: 0, ruw: 0.56 } : null;         // droge straat (0,60) valt erbuiten: zo gaat het vloeiend aan en uit
+}
+/** Loop je van het plein de hal in, dan vloeit het ene spiegelbeeld weg en het andere in, elk in 0,2 s. Na een sprong staat het er meteen. */
+let spiegelt = null;
+function spiegelVloer(dt) {
+  const hier = vloerHier(), zelfde = spiegelt?.hoogte === hier?.hoogte;
+  if (S.direct > 0 || (!spiegelt && !hier)) return (spiegelt = hier && { ...hier, deel: 1 });
+  if (!spiegelt) spiegelt = { ...hier, deel: 0 };
+  spiegelt.deel = Math.min(1, spiegelt.deel + ((hier && zelfde) || spiegelt.deel === 0 ? dt : -dt) / 0.2);
+  if (spiegelt.deel <= 0) spiegelt = hier && { ...hier, deel: 0 };
+  if (spiegelt && spiegelt.deel < 1) onrustig(3);
+  return spiegelt;
+}
 /** Ergens anders staan zonder ernaartoe te vliegen. */
 function spring(s) { loper.zet(s); geluid.sprong(); S.direct = 4; S.gewogen = false; motor.lijstNieuw = true; onrustig(12); }
 function kiesPunt(p) { for (const q of punten) q.knop?.setAttribute('aria-pressed', String(q === p)); }

@@ -331,7 +331,7 @@ export class Planten {
     this.l = { blad: laag(lees(0, 1, 2, 3, 4)), bladT: laag(lees(0, 1, 2, 3, 4), beeldje(5)), hout: laag(lees(0, 3, 4), buf(1, 'uniform')), houtT: laag(lees(0, 3, 4), buf(1, 'uniform'), beeldje(5)), gras: laag(lees(0, 1, 2, 3, 4), beeldje(5, L.VERTEX), beeldje(6, L.VERTEX), { binding: 7, visibility: L.VERTEX, sampler: {} }, buf(8, 'uniform')) };
     this.groep = groep;
     // de koepels met wolken wisselen van plaats, zie motor.teken: dan een nieuwe groep
-    this.maakG0 = () => groep(l0, { 0: motor.beeldBuf, 5: motor.schaduwTex.createView({ dimension: '2d-array' }), 6: motor.vergelijk, 8: motor.herhaal, 15: motor.wolk(0), 16: motor.wolk(1) });
+    this.maakG0 = (spiegel) => groep(l0, { 0: spiegel ? motor.spiegelBuf : motor.beeldBuf, 5: motor.schaduwTex.createView({ dimension: '2d-array' }), 6: motor.vergelijk, 8: motor.herhaal, 15: motor.wolk(0), 16: motor.wolk(1) });
     this.g0s = motor.kaskadeU.map((u) => groep(l0s, { 0: motor.beeldBuf, 5: u }));
     this.gc = this.L.map((o) => groep(l0c, { 0: o.stukken, 1: o.lijst, 2: o.deel }));
     const klasse = `const KLASSE = ${Math.max(0, ['A', 'B', 'C', 'omgeving'].indexOf(d.betrouwbaarheid)).toFixed(1)};\n`;
@@ -493,14 +493,15 @@ export class Planten {
     const d = this.L[1].delen.ver;
     if (d[1]) { s.setPipeline(this.p.verS); s.setBindGroup(1, this.gBlad[1]); this.tekenVer(s, d); }
   }
-  teken(p) {
+  /** spiegel: in het spiegelbeeld van de vloer. Daar telt gras niet mee, dat staat er te laag voor. */
+  teken(p, spiegel) {
     const { delen } = this.L[0];
     let n = 0;
-    p.setBindGroup(0, this.g0 ||= this.maakG0());
+    p.setBindGroup(0, spiegel ? (this.g0V ||= this.maakG0(true)) : (this.g0 ||= this.maakG0()));
     n += this.tekenHout(p, 0, this.gHoutT);
     for (const [naam, h] of [['vier', 12], ['acht', 24], ['naald', 12]]) { const [b, a] = delen[naam]; if (a) { p.setPipeline(this.p[naam]); p.setBindGroup(1, this.gBladT); p.draw(a * h, 1, 0, b); n++; } }
     if (delen.ver[1]) { p.setPipeline(this.p.ver); p.setBindGroup(1, this.gBlad[0]); n += this.tekenVer(p, delen.ver); }
-    this.grond.forEach((_, k) => [['grasNabij', 12, k * 2], ['grasVer', 3, k * 2 + 1]].forEach(([prog, h, q]) => { const [b, a] = delen[`gras${q}`]; if (a) { p.setPipeline(this.p[prog]); p.setBindGroup(1, this.gGras[k]); p.draw(a * h, 1, 0, b); n++; } }));
+    if (!spiegel) this.grond.forEach((_, k) => [['grasNabij', 12, k * 2], ['grasVer', 3, k * 2 + 1]].forEach(([prog, h, q]) => { const [b, a] = delen[`gras${q}`]; if (a) { p.setPipeline(this.p[prog]); p.setBindGroup(1, this.gGras[k]); p.draw(a * h, 1, 0, b); n++; } }));
     return n;
   }
 }
