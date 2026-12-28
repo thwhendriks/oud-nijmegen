@@ -7,10 +7,10 @@
 //   3. het beeld zelf, kleiner dan het scherm en elke keer een fractie verschoven
 //   4. stapelen met de vorige beelden tot een scherp beeld op ware grootte
 //   5. kleurkromme van de renders, en naar het scherm
-import * as S from './shaders.js?v=my7ucfvi';
-import { zichtbaar } from './model.js?v=my7ucfvi';
-import { Spiegel } from './spiegel.js?v=my7ucfvi';
-import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan, NIETS } from './wiskunde.js?v=my7ucfvi';
+import * as S from './shaders.js?v=my7un8fi';
+import { zichtbaar } from './model.js?v=my7un8fi';
+import { Spiegel } from './spiegel.js?v=my7un8fi';
+import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan, NIETS } from './wiskunde.js?v=my7un8fi';
 
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg

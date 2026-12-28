@@ -1,14 +1,14 @@
 // Het levende weer in de kijker (#264): één toestand (weer.js) stuurt de lucht (lucht.js), het zonlicht en de schaduw, het weerkaatste licht
 // (weerlicht.js), de spiegelbeelden en de mist. Deze module wordt pas opgehaald als het weer aangaat. Staat het uit, dan rekent de kijker als altijd.
-import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my7ucfvi';
-import { KLEUR, Lucht, Spiegels } from './lucht.js?v=my7ucfvi';
-import { leesLicht } from './motor.js?v=my7ucfvi';
-import { Rondkijk } from './rondkijk.js?v=my7ucfvi';
-import { Ruimten } from './ruimten.js?v=my7ucfvi';
-import { Regen } from './regen.js?v=my7ucfvi';
-import { LAMP } from './shaders.js?v=my7ucfvi';
-import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my7ucfvi';
-import { Weerlicht } from './weerlicht.js?v=my7ucfvi';
+import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my7un8fi';
+import { KLEUR, Lucht, Spiegels } from './lucht.js?v=my7un8fi';
+import { leesLicht } from './motor.js?v=my7un8fi';
+import { Rondkijk } from './rondkijk.js?v=my7un8fi';
+import { Ruimten } from './ruimten.js?v=my7un8fi';
+import { Regen } from './regen.js?v=my7un8fi';
+import { LAMP } from './shaders.js?v=my7un8fi';
+import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my7un8fi';
+import { Weerlicht } from './weerlicht.js?v=my7un8fi';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
 
@@ -135,9 +135,9 @@ export class Weerlaag {
   /** De sterren (sterren.js) komen erbij zodra het schemert. Lukt dat niet, dan blijft het een nacht zonder sterren. */
   nachthemel(hoogte) {
     const { lucht, motor, sterren } = this;
-    if (hoogte < -2) this.haaltSterren ??= import('./sterren.js?v=my7ucfvi').then(({ Sterren }) => Sterren.maak(motor.device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, kleur: KLEUR, groepLucht: (p, k) => lucht.groepVoor(p, k, 1), sterkte: lucht.sterkte }))
+    if (hoogte < -2) this.haaltSterren ??= import('./sterren.js?v=my7un8fi').then(({ Sterren }) => Sterren.maak(motor.device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, kleur: KLEUR, groepLucht: (p, k) => lucht.groepVoor(p, k, 1), sterkte: lucht.sterkte }))
       .then((s) => { if (!this.voorbij) { this.sterren = s; this.onrustig(20); } else s.weg(); }).catch((e) => console.warn('geen sterren:', e));
-    sterren?.zet(this.tijd || new Date(BAKTIJD), hoogte, this.nu, lucht.nacht, this.leeft ? this.tel : null);
+    sterren?.zet(this.tijd || new Date(BAKTIJD), hoogte, this.nu, lucht.nachtBoven, this.leeft ? this.tel : null);
   }
   get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS, this.sterren && ((p) => this.sterren.teken(p, this.lucht.welk))]; }
   get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.rond.bytes + this.ruimten.bytes + (this.regen?.bytes || 0) + (this.sterren?.bytes || 0); }
