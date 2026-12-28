@@ -1,14 +1,14 @@
 // Het levende weer in de kijker (#264): één toestand (weer.js) stuurt de lucht (lucht.js), het zonlicht en de schaduw, het weerkaatste licht
 // (weerlicht.js), de spiegelbeelden en de mist. Deze module wordt pas opgehaald als het weer aangaat. Staat het uit, dan rekent de kijker als altijd.
-import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my72vms1';
-import { Lucht, Spiegels } from './lucht.js?v=my72vms1';
-import { leesLicht } from './motor.js?v=my72vms1';
-import { Regen } from './regen.js?v=my72vms1';
-import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my72vms1';
-import { Weerlicht } from './weerlicht.js?v=my72vms1';
+import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my75t28j';
+import { Lucht, Spiegels } from './lucht.js?v=my75t28j';
+import { leesLicht } from './motor.js?v=my75t28j';
+import { Regen } from './regen.js?v=my75t28j';
+import { LAMP } from './shaders.js?v=my75t28j';
+import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my75t28j';
+import { Weerlicht } from './weerlicht.js?v=my75t28j';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
-const LAMP = (() => { const k = [1.62, 0.92, 0.32], l = lum(k); return k.map((x) => x / l); })();        // gloeilicht, zoals in de bak
 
 const DROOG = { laag: 0, plas: WATER.plas / 2 };        // bij aanzetten staan er plassen zoals in het gebakken model; zonder regen drogen die op
 const STRAAT = { regen: { laag: WATER.laag, plas: WATER.plas }, opklaring: { laag: WATER.laag * 0.6, plas: WATER.plas }, helder: { laag: 0, plas: 0 } };       // zo ligt de straat erbij als je dit weer kiest
@@ -23,7 +23,7 @@ export class Weerlaag {
     const sterkte = (bak.sterkte * lum(bak.kleur)) / lum(doorDampkring(dampkring(makeEarthAtmosphere(), 1), stand(zon0).hoogte, 0.03));
     Object.assign(x, { motor, model, inhoud, onrustig, minder, zon0, straal: bak.kleur.map((k) => k * bak.sterkte), tijd: null, tempo: 0, doel: { ...SOORTEN.licht }, nu: { ...SOORTEN.licht }, door: 1, hemel: null, meteen: 2, sprong: 0, gemeten: -1e9, spiegel: null, uitvoer: new Float32Array(92), cpu: 0, water: { ...DROOG }, tel: 0, vlugTot: 0 });
     const beeld = async (n) => leesLicht(new Uint8Array(await haal(`spiegel_${n}.bin`)));
-    const [lucht, weerlicht, buiten, plein, binnen] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein'), beeld('binnen')]);
+    const [lucht, weerlicht, buiten, plein, binnen] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, spiegelBuf: motor.spiegelBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein'), beeld('binnen')]);
     Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein], [2, binnen]], { laag: 2, inhoud, weerlicht, lamp: LAMP }), donker: model.donker.slice() });
     if (inhoud.weer.dak) x.regen = await Regen.maak(device, { beeldBuf: motor.beeldBuf, formaat: motor.schermFormaat, dak: new Uint8Array(await haal('weer_dak.bin')), info: inhoud.weer.dak });
     x.over = (pas, z) => x.leeft && x.regen?.teken(pas, { ...z, helder: x.hemel.map((v) => { const l = (v / Math.PI) * z.belichting; return l / (l + 0.2); }) });        // een druppel laat de lucht zien, zo licht als die op het scherm is
@@ -37,8 +37,8 @@ export class Weerlaag {
     motor.weerlicht = this.weerlicht; motor.groep0 = null; motor.nieuweZon();
   }
   /** Zet tijd (Date, of null: de zon van de bak), soort weer of tempo (zoveel keer de echte snelheid; 0 is stil).
-   *  ruw: het weer als getallen, zoals in SOORTEN. duur: na hoeveel seconden 63% van een verandering er is (zie stap in weer.js). */
-  zet({ tijd, soort, ruw, tempo, dek, duur, meteen = true }) {
+   *  ruw: het weer als getallen, zoals in SOORTEN. dek: van (halfbewolkt, of dit weer) bij 0 tot grijs bij 1. duur: na hoeveel seconden 63% van een verandering er is (zie stap in weer.js). */
+  zet({ tijd, soort, ruw, tempo, dek, van = SOORTEN.licht, duur, meteen = true }) {
     if (duur) this.duur = duur;
     const was = +(this.tijd || BAKTIJD);
     if (tijd !== undefined) { this.tijd = tijd && new Date(tijd); if (this.tijd && Number.isNaN(+this.tijd)) this.tijd = null; }
@@ -47,7 +47,7 @@ export class Weerlaag {
     if (!meteen && Math.abs(+(this.tijd || BAKTIJD) - was) > 120000) this.vlugTot = performance.now() + 1500;
     if (SOORTEN[soort]) this.doel = { ...SOORTEN[soort] };
     if (ruw) this.doel = Object.fromEntries(Object.entries(GRENS).map(([k, [laag, hoog]]) => [k, klem(ruw[k], laag, hoog)]));
-    if (dek !== undefined) this.doel = meng2(SOORTEN.licht, SOORTEN.zwaar, dek);
+    if (dek !== undefined) this.doel = meng2(van, SOORTEN.zwaar, dek);
     // bij minder beweging ligt de straat er meteen zo bij: anders tekent een stil beeld door tot de laatste plas vol is
     if ((meteen || !this.leeft) && STRAAT[soort]) this.water = { ...STRAAT[soort] };
     if (meteen) { this.nu = { ...this.doel }; this.lucht.haast = 3; this.meteen = 2; this.sprong++; }
@@ -129,7 +129,7 @@ export class Weerlaag {
     this.cpu += (performance.now() - c0 - this.cpu) * 0.05;
     return this.licht;
   }
-  get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep]; }
+  get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS]; }
   get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + (this.regen?.bytes || 0); }
   /** Ruimt alles op en zet de kijker terug zoals hij gebakken is. */
   weg() {
