@@ -287,7 +287,7 @@ venster = { dorpel_onder_m = 3.735, onder_m = 1.745, rollaag_m = [[1.745, -0.1],
 [bouwdeel.onder_luifel.deurblad]
 dik_m = 0.062                               # dikte van het blad: de kopse kant is op beide deuren te zien. A.
 hoogte_m = 2.843                            # het blad waarop de indeling hieronder is gemeten. In het model vult het blad de opening en rekt de indeling mee. A.
-naad_boven_m = 0.007                        # tussen blad en latei. C.
+naad_boven_m = 0.016                        # tussen blad en latei: een open blad blijft zo vrij van de lijst boven de smalle deuren. C.
 speling_m = 0.003                           # tussen blad en omlijsting, en de helft van de naad. C.
 as_diep_m = 0.104                           # het hart van de scharnieren. B.
 scharnier_uit_m = 0.008                     # zo ver ligt het voor de buitenkant van het blad. B.
@@ -336,7 +336,8 @@ roeden_m = [3.925, 0.187]
 voet_m = [0.0, 0.17]                        # hier loopt de spitse voet door tot op de dorpel
 
 # De deuren van links naar rechts, gezien vanaf het plein. stand_graden: linker en rechter blad, 0 is dicht en 90 haaks op de gevel naar
-# buiten. De twee linker deuren staan open zoals op GN11218 (112,0 / 104,2 en 111,2 / 106,0, op 1 tot 2 graden); de andere zijn dicht. borden:
+# buiten. De twee linker deuren staan open zoals op GN11218 (112,0 / 104,2 en 111,2 / 106,0, op 1 tot 2 graden); de andere
+# staan open omdat de eigenaar dat koos (#308): op GN11219 (1935) zijn de middendeuren dicht. Hun hoek is een aanname (C), rechts gespiegeld naar links_2. borden:
 # het bord GEEN TOEGANG in de opening en de kleine witte borden op de bladen.
 [[bouwdeel.onder_luifel.deur]]
 naam = "links_1"
@@ -354,22 +355,22 @@ borden = true
 naam = "midden_1"
 x_m = -3.3
 soort = "risaliet"
-stand_graden = [0, 0]
+stand_graden = [104.0, 104.0]
 [[bouwdeel.onder_luifel.deur]]
 naam = "midden_2"
 x_m = 0.0
 soort = "risaliet"
-stand_graden = [0, 0]
+stand_graden = [104.0, 104.0]
 [[bouwdeel.onder_luifel.deur]]
 naam = "midden_3"
 x_m = 3.3
 soort = "risaliet"
-stand_graden = [0, 0]
+stand_graden = [104.0, 104.0]
 [[bouwdeel.onder_luifel.deur]]
 naam = "rechts_1"
 x_m = 10.2
 soort = "deur_breed"
-stand_graden = [0, 0]
+stand_graden = [106.0, 111.2]
 
 # Het bord GEEN TOEGANG (GN11218, 1935): een witte plaat in een lijst van geribde latten, aan twee haken onder het kozijn. Twee gelijke borden,
 # de maten verschillen onderling 0,01 m. A.
@@ -1857,6 +1858,10 @@ velden_rechts = ["vlecht", "ruitster", "vlecht", "schub", "ruitster", "schub", "
 # De deuren en vensters van de hal: drie of twee getoogde lichten onder een boog, met een latei. Hoogten van de deur op 13,42 (F45949). A.
 [bouwdeel.benedenzone.hal]
 # [x, halve opening, halve deurbreedte]; een venster heeft geen deurbreedte. Gespiegeld. Breedten uit 959-3206 en 959-3210. B; 13,42 A.
+# stand_graden: per opening hierboven hoe ver beide bladen openstaan, 90 is haaks naar het perron. Open is een keuze van de eigenaar (#308), geen vondst.
+# Naar het perron: de draaicirkels op 959-3210. A. De hoek: geen foto toont een open haldeur. Op 100 gaat de bovenkant vrij langs de console onder de latei, op 105 niet. C.
+# Dicht: de deur op 0 komt uit achter de loketten, waar niemand bij kan. Op 3,35 zit een venster.
+stand_graden = [0, 0, 100, 100, 100]
 openingen_m = [[0.0, 1.045, 0.835], [3.35, 1.03, 0.0], [7.16, 0.97, 0.78], [10.28, 1.10, 0.91], [13.42, 0.98, 0.79]]
 boog_m = [6.305, 5.903, 0.078, 0.203]
 blokken_graden = [[0.0, 4.05], [19.1, 27.7]]

@@ -4663,3 +4663,16 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
   buitenkant, nu geen enkele. De pasproef slaagt.
 - **W27 verbeterd:** boven de gaanderij horen geen eigen ribgewelfjes. Het vlakke plafond blijft, als aanname (C).
 - **Nog te doen.** Het licht van de hal opnieuw bakken, samen met de open deuren van #308.
+
+## 28-12-2026: deuren van de hal open (#308, Claude Code)
+
+- **Wat open staat.** Alle zes deuren aan het plein, de zes klapdeuren van het tochtportaal aan de kant van de hal, en de zes deuren naar het perron waar je vanuit de hal bij kunt.
+  Dicht blijven: de deur achter de loketten, de deuren in de noordwand, de twee klapdeuren in de zijschotten van het portaal en alle deuren van de kamers.
+- **Een keuze, geen vondst.** Alleen de twee deuren links aan het plein stonden in 1935 open (GN11218). Op GN11219 zijn de middendeuren dicht. De rest staat open
+  omdat de eigenaar dat koos. De draairichting naar het perron en die van de klapdeuren komt van 959-3210 (A); de hoeken zijn een aanname (C).
+- **Losse bladen.** De haldeuren aan het perron en de klapdeuren waren één geheel met hun kozijn. Elk open blad is nu een eigen voorwerp met dikte, twee
+  uitgewerkte kanten en de oorsprong op de hengsels. De stand staat in graden in `gebouw.toml` en `interieur.toml`; met 0 is de deur weer dicht.
+- **Toets.** Elk blad is vergeleken met alles eromheen: er is alleen nog contact bij de hengsels. Daarvoor zijn de perronbladen 2 cm korter, zit er 16 mm boven de
+  pleinbladen en hangen de portaalbladen 8 mm vrij van de vloer. Smalste doorgang: 1,26 m bij de deur uiterst links aan het plein.
+  Bij de deuren is de enige hoogtesprong 3,6 cm, van de hal naar het perron.
+- **Nog te doen.** De wachtkamer 3e klasse (wacht op een besluit van de eigenaar), en licht, botsingen en geluid in de volledige kijker.

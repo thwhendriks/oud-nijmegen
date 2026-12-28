@@ -33,6 +33,7 @@ class Bouwer:
         self.rijk = True       # False = eenvoudiger beeldhouwwerk, voor de lichte kijker (three_scene._bouwer)
         self.na_objecten = []  # wat er nog moet gebeuren als de objecten er zijn, zoals een UV-laag
         self.vormen = {}       # vormen die vaker voorkomen, zoals een kapspant: één gaas, veel plaatsen
+        self.openingen = {}    # per bouwdeel het vlak van een opening waar een deur openstaat: daar zit geen glas, maar het interieur heeft de plek nodig
         self.plaatsen = []     # (naam van het object, vorm, matrix); de naam begint met het bouwdeel en een punt
 
     def kies(self, naam):
@@ -51,7 +52,7 @@ class Bouwer:
     def leeg(self):
         """Laat alle vlakken los. Elk punt is hier een los Python-object: bij het volledige model samen gigabytes, die niemand meer nodig
         heeft als de gazen er staan."""
-        for w in (self.delen, self.vormen, self.plaatsen, self.na_objecten):
+        for w in (self.delen, self.vormen, self.openingen, self.plaatsen, self.na_objecten):
             w.clear()
         self.v = None
 

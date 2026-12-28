@@ -150,7 +150,7 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None, nissen=None
     de schuine dagkanten van 959-3210; de negge loopt van daar naar het buitenglas.
     """
     gaten = []
-    vlakken = schil.delen[deel]
+    vlakken = schil.delen[deel] + schil.openingen.get(deel, [])
     grenzen = {0, lengte}
     if achter:
         # Boven de middelste drie perrondeuren ligt het glas in een eigen topgevel.
@@ -321,10 +321,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
     controleer(B, p)
     binnen = render.maak_objecten(B, {k: p.data[k]["betrouwbaarheid"] for k in B.delen},
                                   klei=opties.klei)
-    for naam, ob in binnen.items():
-        interieur_detail.bekleed(ob.data, B.delen[naam])
-        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
-            interieur_detail.polijst(ob.data)
+    interieur_detail.werk_af(binnen, B)
     interieur_detail.beeldhouwwerk(binnen, p, opties.klei, opties.web)
     interieur_gaanderij.afdrukken(binnen, p, opties.klei, opties.web)
     if not opties.web:

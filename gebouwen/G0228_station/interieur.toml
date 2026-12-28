@@ -817,6 +817,10 @@ zijstijlen_m = [2.59, 4.20]
 zijeinde_m = 5.0
 # hart van een deurblad vanaf de middenstijl: zijdeuren, middendeuren
 bladhart_m = [0.365, 0.41]
+# Hoe ver de zes vleugels aan de hal openstaan, het portaal in; 0 is dicht. Klapdeuren naar twee kanten: 959-3210 tekent aan beide kanten bogen (A). Open is een
+# keuze van de eigenaar (#308); de hoek en de kant zijn een aanname (C). De bovenlichten blijven staan: op F33161 staat een vleugel op een kier, en de
+# lichte streep begint op 2,17 m, onder de lijst. De twee klapdeuren in de zijschotten blijven dicht.
+stand_graden = 90
 # stijlen in het zijschot, gemeten vanaf het zijfront
 schotstijlen_m = [0.595, 1.585, 2.075]
 # breedte van een licht, van een licht in de schuine kant, en van de stijl ertussen
