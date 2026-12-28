@@ -3292,6 +3292,8 @@ een halve meter, loopt hij de kijklijn na. Ziet een plek langs die lijn minder d
 - De doorgang bij x 90 tot 95 is van boven open, maar zo smal dat er maar 0,2 tot 0,5 van de hemel te zien is. Het donkere vak zit daar dichter bij dan het licht van buiten.
 - **Bekende afwijking:** aan de uiteinden van de perrons (x -155 en x 155) is het vak langer of breder dan het dak. Daar hangt iets te weinig mist. De toets meldt die twee apart.
 - De toets gaat af op de stand van main, en is goed op deze.
-- Rekentijd in de telefoonstand, om en om gemeten op de Mac: 6,6 ms was het, 6,7 tot 6,8 ms is het. Een derde ronde telt niet: toen gebruikte iets anders de videokaart. Niet gemeten op een echte telefoon.
-- Bekeken in Chrome en WebKit, beide zonder fouten.
+- Rekentijd in de telefoonstand op de Mac, twee rondes om en om op het perron in de mist: 6,6 en 9,1 ms was het, 6,8 en 6,7 ms is het. Latere rondes tellen niet: toen liep er een lichtberekening op de
+  videokaart. Twee rondes zijn te weinig voor een harde uitspraak. Niet gemeten op een echte telefoon.
+- Bekeken in Chrome en WebKit, beide zonder fouten: hoge kap, kopgevels, tunnel, hellingen, doorgangen, gevel boven de kap, hal en plein; onder de hoge kap ook met zwaar bewolkt en helder weer.
+  De tunnel was ook bij regen wit, en is dat nu niet meer.
 - `d.z < 0.0, d.z > 0.0` tussen haakjes leest WGSL als `d.z<...>`. Dan werkt geen enkele shader meer.
