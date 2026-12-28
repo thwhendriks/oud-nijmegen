@@ -4,10 +4,10 @@
 // wolken worden met stralen door een laag met echte dikte gerekend. Dat is te zwaar om elk beeld te doen, dus het gebeurt vooraf in een koepelbeeld,
 // een paar rijen per beeld. In de koepel staat geen kleur, maar hoeveel zon en hoeveel hemellicht elke plek vangt: zakt de zon, dan kleuren
 // de wolken meteen mee, ook als de koepel nog niet opnieuw is gerekend.
-import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my7bc12g';
-import { BEELD, KANT, KUBUS, RASTER_LEES, RONDOM_UV, VERTE, VLAK, halMaten } from './shaders.js?v=my7bc12g';
-import { zonderOverrides } from './vast.js?v=my7bc12g';
-import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js?v=my7bc12g';
+import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my7f9f5l';
+import { BEELD, KANT, KUBUS, MISTWEG, RASTER_LEES, RONDOM_UV, VERTE, VLAK, halMaten } from './shaders.js?v=my7f9f5l';
+import { zonderOverrides } from './vast.js?v=my7f9f5l';
+import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js?v=my7f9f5l';
 
 // zon: hoogste waarde in de koepel. voet en dik: onderkant en dikte van gewone wolken (km); midden: op dat deel van hun dikte verschuiven ze.
 export const KOEPEL = { zon: 8, voet: 1.3, dik: 1.3, midden: 6 / 13 };
@@ -216,11 +216,13 @@ fn rafel(d: vec3f, w: vec4f) -> vec4f {
   return vec4f(w.r * sqrt(deel) * (1.0 - r * 0.3 * vol), w.g * deel * (1.0 - r * 0.2 * vol), 1.0 - nu, w.a);
 }
 `;
-const SCHERM = BEELD + KLEUR.replace('let w = wolk(d);', 'let w = rafel(d, zacht(d));') + RAFEL + VLAK + /* wgsl */`
+const SCHERM = BEELD + MISTWEG + KLEUR.replace('let w = wolk(d);', 'let w = rafel(d, zacht(d));') + RAFEL + VLAK + /* wgsl */`
 @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = b.richting * vec4f(p.x / b.scherm.x * 2.0 - 1.0, 1.0 - p.y / b.scherm.y * 2.0, 0.0, 1.0);
   let d = normalize(q.xyz); hoek = length(dpdy(d));
-  return vec4f(min(alles(d, b.oog.y, b.vlak.y < 1.5) * b.oog.w, vec3f(6e4)), 1.0);        // in het spiegelbeeld in de vloer staat de zon niet: die glans rekent beschijn uit
+  // De mist zit al in de lucht, alsof hij overal evenveel licht vangt. Onder een kap is dat minder.
+  let k = max(alles(d, b.oog.y, b.vlak.y < 1.5) - b.mist.rgb * mistTekort(d, vec2f(mistBegin(d), 2e3), mistBegin(d)), vec3f(0.0));
+  return vec4f(min(k * b.oog.w, vec3f(6e4)), 1.0);        // in het spiegelbeeld in de vloer staat de zon niet: die glans rekent beschijn uit
 }
 `;
 // De lucht rondom als klein beeld, om er het hemellicht uit op te tellen en de spiegelbeelden mee bij te werken.

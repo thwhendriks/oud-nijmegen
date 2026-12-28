@@ -3,9 +3,9 @@
 // was er geen: de rails spiegelden de voorkant van het station, en het ijzer van het middenperron het eerste perron.
 // Langs de perrons en het spoor loopt de plek van het beeld met je mee, in de tunnel ligt hij vast. Elk beeld wordt kant voor kant gemaakt, daarna van glad naar ruw gezet
 // (KUBUS in shaders.js) en vloeit dan in. Er is één laag meer dan er ruimten zijn: daarin komt het nieuwe beeld, en de laag van het oude is daarna de vrije.
-import { LAGEN, RUIMTEN, SPOOR, VLAK } from './shaders.js?v=my7bc12g';
-import { camera, KANTEN } from './rondkijk.js?v=my7bc12g';
-import { een, keer, omgekeerd, perspectief } from './wiskunde.js?v=my7bc12g';
+import { LAGEN, RUIMTEN, SPOOR, VLAK } from './shaders.js?v=my7f9f5l';
+import { camera, KANTEN } from './rondkijk.js?v=my7f9f5l';
+import { een, keer, omgekeerd, perspectief } from './wiskunde.js?v=my7f9f5l';
 
 const N = 256, MATEN = 6, DICHTBIJ = 0.05;
 const OVER = 0.4;                   // s: zo lang vloeit een nieuw beeld in
@@ -13,13 +13,13 @@ const TEMPO = 45;                   // ms tussen twee stukken werk als er geen h
 const OPNIEUW = { ver: 3, licht: 0.1, na: 8, elders: 0.4 };        // na zoveel meter lopen, zoveel stops ander licht of zoveel seconden (de wolken drijven); elders: stops, voor ruimten waar je niet bent
 const HAAST = { ver: 12, licht: 0.5, elders: 2 };        // klopt er zoveel niet, dan elk beeld een stuk
 const klem = (x, a, b) => Math.min(b, Math.max(a, x));
-/** Waar het beeld van elke ruimte wordt gemaakt (m), bij dit oog. Op deze lijnen staat nergens een kolom, een trap of een muur: gemeten in botsen.bin. dak: er hangt een kap of een perron boven. */
+/** Waar het beeld van elke ruimte wordt gemaakt (m), bij dit oog. Op deze lijnen staat nergens een kolom, een trap of een muur: gemeten in botsen.bin. */
 const PLEK = {
-  perron: { hart: ([x]) => [klem(x, -150, 170), 2.4, -31], dak: 1 },
-  tunnel: { hart: () => [2, -2, -32.5], dak: 1 },
-  helling: { hart: () => [-8, -1.3, -26], dak: 1 },
-  spoor: { hart: ([x]) => [klem(x, -150, 170), 0.9, (SPOOR.van + SPOOR.tot) / 2 + 0.45], dak: 0 },
-  midden: { hart: ([x, , z]) => [klem(x, -150, 170), 2.4, z < -57.5 ? -62.5 : -52.5], dak: 1 },
+  perron: { hart: ([x]) => [klem(x, -150, 170), 2.4, -31] },
+  tunnel: { hart: () => [2, -2, -32.5] },
+  helling: { hart: () => [-8, -1.3, -26] },
+  spoor: { hart: ([x]) => [klem(x, -150, 170), 0.9, (SPOOR.van + SPOOR.tot) / 2 + 0.45] },
+  midden: { hart: ([x, , z]) => [klem(x, -150, 170), 2.4, z < -57.5 ? -62.5 : -52.5] },
 };
 const GEVEL = -15.1;                // m: hier begint het perron
 
@@ -100,7 +100,7 @@ export class Ruimten {
   }
   teken(z, { hart, k, s, belichting }) {
     const { motor: m } = this, { device } = m, M = Math.min(2 * N, ...m.groot), P = perspectief(90, 1, DICHTBIJ), vp = keer(P, camera(KANTEN[k], hart)), enc = device.createCommandEncoder();
-    m.tekenRond(enc, z, { vp, schud: vp, terug: omgekeerd(keer(P, camera(KANTEN[k], [0, 0, 0]))), oog: hart, maat: M, perRad: N / 2, belichting, binnen: false, dak: PLEK[s.naam].dak });
+    m.tekenRond(enc, z, { vp, schud: vp, terug: omgekeerd(keer(P, camera(KANTEN[k], [0, 0, 0]))), oog: hart, maat: M, perRad: N / 2, belichting, binnen: false });
     device.queue.writeBuffer(this.u, 0, Float32Array.of(M, N, belichting, 0));
     this.pas(enc, this.p, vlak(this.glad, k, 0), device.createBindGroup({ layout: this.p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.u } }, { binding: 1, resource: m.kleur.createView() }, { binding: 2, resource: m.lin }] }));
     device.queue.submit([enc.finish()]);

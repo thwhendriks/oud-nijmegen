@@ -1,7 +1,7 @@
 // Vallende regen over het beeld (#264). Vier gordijnen om je heen, op 1,5 tot 22 m. Elke streep hangt vast in de wereld, dus als je loopt of kijkt schuift hij
 // goed mee. Een gordijn valt weg achter wat er staat (de diepte van het beeld) en onder een dak (weer_dak.bin, van licht_raster.py).
 // Wordt pas opgehaald met het levende weer, en alleen getekend als het regent.
-import { BEELD, VLAK } from './shaders.js?v=my7bc12g';
+import { BEELD, VLAK } from './shaders.js?v=my7f9f5l';
 
 const LAGEN = [[1.8, 0.09, 0.3], [4.5, 0.09, 0.42], [10, 0.11, 0.6], [22, 0.18, 0.9]];        // afstand (m), breedte van een vak (m), hoe goed zichtbaar
 const CODE = BEELD + VLAK + /* wgsl */`
@@ -44,7 +44,7 @@ fn gordijn(d: vec3f, plat: f32, ver: f32, vak: f32, z: f32, punt: f32) -> f32 {
 export class Regen {
   static async maak(device, { beeldBuf, formaat, dak, info }) {
     const x = new Regen(), module = device.createShaderModule({ code: CODE }), over = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' };
-    x.device = device; x.info = info; x.hoogte = dak; x.t = 0;
+    x.device = device; x.info = info; x.t = 0;
     x.p = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: [{ format: formaat, blend: { color: over, alpha: over } }] }, primitive: { topology: 'triangle-list' } });
     x.dak = device.createTexture({ size: info.maat, format: 'r8uint', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     device.queue.writeTexture({ texture: x.dak }, dak, { bytesPerRow: info.maat[0] }, info.maat);
@@ -53,8 +53,6 @@ export class Regen {
     x.bytes = info.maat[0] * info.maat[1];
     return x;
   }
-  /** Ligt er een dak boven deze plek? */
-  onderDak([x, y, z]) { const { hoek, cel, stap, maat } = this.info, i = Math.floor((x - hoek[0]) / cel), j = Math.floor((z - hoek[2]) / cel); return i >= 0 && j >= 0 && i < maat[0] && j < maat[1] && hoek[1] + this.hoogte[j * maat[0] + i] * stap > y + 0.5; }
   zet(dt, weer, waait) { this.weer = weer; this.waait = waait; this.t = (this.t + dt) % 600; }
   /** In de laatste stap van het beeld, over alles heen. helder: hoe licht een druppel op het scherm is (0..1). */
   teken(pas, { diepte, breed, hoog, helder }) {

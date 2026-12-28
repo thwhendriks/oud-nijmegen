@@ -1,14 +1,14 @@
 // Het levende weer in de kijker (#264): één toestand (weer.js) stuurt de lucht (lucht.js), het zonlicht en de schaduw, het weerkaatste licht
 // (weerlicht.js), de spiegelbeelden en de mist. Deze module wordt pas opgehaald als het weer aangaat. Staat het uit, dan rekent de kijker als altijd.
-import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my7bc12g';
-import { Lucht, Spiegels } from './lucht.js?v=my7bc12g';
-import { leesLicht } from './motor.js?v=my7bc12g';
-import { Rondkijk } from './rondkijk.js?v=my7bc12g';
-import { Ruimten } from './ruimten.js?v=my7bc12g';
-import { Regen } from './regen.js?v=my7bc12g';
-import { LAMP } from './shaders.js?v=my7bc12g';
-import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my7bc12g';
-import { Weerlicht } from './weerlicht.js?v=my7bc12g';
+import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my7f9f5l';
+import { Lucht, Spiegels } from './lucht.js?v=my7f9f5l';
+import { leesLicht } from './motor.js?v=my7f9f5l';
+import { Rondkijk } from './rondkijk.js?v=my7f9f5l';
+import { Ruimten } from './ruimten.js?v=my7f9f5l';
+import { Regen } from './regen.js?v=my7f9f5l';
+import { LAMP } from './shaders.js?v=my7f9f5l';
+import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my7f9f5l';
+import { Weerlicht } from './weerlicht.js?v=my7f9f5l';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
 
@@ -113,7 +113,7 @@ export class Weerlaag {
     const nat = (this.nat = natheid(this.water, weer)), w = this.natGetekend;
     if (!w || Math.abs(w.stenen - nat.stenen) > 0.01 || Math.abs(w.plassen - nat.plassen) > 0.01) { this.natGetekend = nat; if (!this.leeft) this.onrustig(20); }        // leeft de lucht, dan telt het verleden al kort mee en volgt het beeld vanzelf
     const [bu, bi = bu] = [weerlicht.gegevens.subarray(0, 8), weerlicht.gegevens.subarray(8, 16)], mist = lucht.mistKleur;
-    this.uitvoer.set([...zonKleur.map((v, k) => v / this.straal[k]), 1, ...deel, sin / this.zon0[1], 1, 1, 1, binnen ? 1 : 0, ...mist, weer.mist / 1000, ...bu, ...bi, ...LAMP, oog && this.regen?.onderDak(oog) ? 1 : 0, nat.stenen, 2 * nat.plassen, this.leeft ? Math.min(1, weer.regen / 5) : 0, this.tel % 600]);
+    this.uitvoer.set([...zonKleur.map((v, k) => v / this.straal[k]), 1, ...deel, sin / this.zon0[1], 1, 1, 1, binnen ? 1 : 0, ...mist, weer.mist / 1000, ...bu, ...bi, ...LAMP, 0, nat.stenen, 2 * nat.plassen, this.leeft ? Math.min(1, weer.regen / 5) : 0, this.tel % 600]);
     // lampbollen in de natte straat: de acht dichtstbijzijnde. Overdag vallen ze weg tegen de lucht en kosten ze niets
     const { lampen } = inhoud.weer, lucht0 = lum(this.hemel);
     this.uitvoer.fill(0, 40);

@@ -5,9 +5,9 @@
 // vlieger van twee driehoeken (vier punten), van dichtbij krijgt het de omtrek en de textuur van de soort.
 //
 // Modellen: vinish.dev, CC BY 4.0.
-import { zichtbaar } from './model.js?v=my7bc12g';
-import { BEELD, KLASSEKLEUR, SCHADUW, zonSchaduw } from './shaders.js?v=my7bc12g';
-import { glad, vlakkenVan, bedekt, NIETS } from './wiskunde.js?v=my7bc12g';
+import { zichtbaar } from './model.js?v=my7f9f5l';
+import { BEELD, KLASSEKLEUR, MIST, SCHADUW, halMaten, zonSchaduw } from './shaders.js?v=my7f9f5l';
+import { glad, vlakkenVan, bedekt, NIETS } from './wiskunde.js?v=my7f9f5l';
 
 const VER = 24, RIJ = VER + 5, STUK = 256, VIER = 16384;
 const HEEL = 16, RB = 12;            // van ver is een plant één stuk met een zestiende van zijn bladeren; getallen per stuk in I
@@ -213,7 +213,7 @@ fn glansDeel(nk: f32) -> f32 { let l = 1.0 - nk; let l2 = l * l; return ${glans}
   let boven = mix(grond, hemel, 0.5 + 0.5 * n.y); let onder = mix(grond, hemel, 0.5 - 0.5 * n.y);
   uit += (boven * KAATST + onder * VLIES * GEEL) * kleur * 0.31830989;
   uit += mix(grond, hemel, 0.5 + 0.5 * reflect(-V, n).y) * (0.31830989 * glansDeel(nk)${gras ? ' * v.hemel.x' : ''});
-  return vec4f(mix(inMist(uit, v.plek, 1.0, false) * b.oog.w, klasseKleur(KLASSE, n, V), b.hemelVlak.w), 1.0);
+  return vec4f(mix(inMist(uit, v.plek, 1.0) * b.oog.w, klasseKleur(KLASSE, n, V), b.hemelVlak.w), 1.0);
 }
 `;
 
@@ -337,7 +337,7 @@ export class Planten {
     const klasse = `const KLASSE = ${Math.max(0, ['A', 'B', 'C', 'omgeving'].indexOf(d.betrouwbaarheid)).toFixed(1)};\n`;
     const houtPunten = [['unorm16x4', 8], ['snorm8x4', 4], ['snorm16x2', 4], ['unorm8x4', 4]].map(([format, arrayStride], i) => ({ arrayStride, attributes: [{ shaderLocation: i, offset: 0, format }] }));
     const bouw = (laag1, code, licht, buffers) => {
-      const module = device.createShaderModule({ code: licht ? klasse + code + LICHT(licht, kw) : code });
+      const module = device.createShaderModule({ code: licht ? klasse + halMaten(this.inhoud) + code + MIST + LICHT(licht, kw) : code });
       return device.createRenderPipelineAsync({
         layout: device.createPipelineLayout({ bindGroupLayouts: [licht ? l0 : l0s, laag1] }), vertex: { module, entryPoint: 'vs', buffers }, primitive: { topology: 'triangle-list' },
         ...(licht ? { fragment: { module, entryPoint: 'fs', targets: [{ format: motor.formaat }] }, depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'greater-equal' } } : { depthStencil: { format: 'depth16unorm', depthWriteEnabled: true, depthCompare: 'less-equal' } }),

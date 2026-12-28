@@ -7,10 +7,10 @@
 //   3. het beeld zelf, kleiner dan het scherm en elke keer een fractie verschoven
 //   4. stapelen met de vorige beelden tot een scherp beeld op ware grootte
 //   5. kleurkromme van de renders, en naar het scherm
-import * as S from './shaders.js?v=my7bc12g';
-import { zichtbaar } from './model.js?v=my7bc12g';
-import { Spiegel } from './spiegel.js?v=my7bc12g';
-import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan, NIETS } from './wiskunde.js?v=my7bc12g';
+import * as S from './shaders.js?v=my7f9f5l';
+import { zichtbaar } from './model.js?v=my7f9f5l';
+import { Spiegel } from './spiegel.js?v=my7f9f5l';
+import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan, NIETS } from './wiskunde.js?v=my7f9f5l';
 
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
@@ -488,12 +488,12 @@ export class Motor {
     return opdrachten;
   }
   /** Een kant van wat de ruiten spiegelen, in het tekenvlak van het beeld zelf. Met het licht en de schaduw van het vorige beeld: die staan nu op de videokaart. */
-  tekenRond(enc, z, { vlak, vp, schud, terug, oog, maat, perRad, belichting, binnen, draden, dak }) {
+  tekenRond(enc, z, { vlak, vp, schud, terug, oog, maat, perRad, belichting, binnen, draden }) {
     const { device, model, keusR: s } = this, q = device.queue, E = this.rondData, T = this.vragen && this.tijdLees.find((t) => t.vrij);
     const k = { vp, oog, perRad, drempel: 1.5, grover: z.grover, dek: vlak ? NIETS : dekVan(model, oog), voor: vlak && [0, 0, vlak[1], -vlak[1] * vlak[0]] };
     this.kiesPassend(k, s, () => { k.drempel *= 1.25; });
     if (s.nB) q.writeBuffer(this.zichtBuf, s.beginB * 8, s.lijst, s.beginB * 2, s.nB * 2);
-    E.set(this.beeldData); E.set(schud, 0); E.set(terug, 16); E.set([...oog, belichting], 124); E.set([maat, maat, 1], 152); E[157] = perRad; E[171] = binnen ? 1 : 0; if (dak !== undefined) E[195] = dak; E.set([0, 3, 0, 0], 268); E[275] = 0; E.set(vlak ? [vlak[1], vlak[1] * vlak[0]] : [0, 0], 276);
+    E.set(this.beeldData); E.set(schud, 0); E.set(terug, 16); E.set([...oog, belichting], 124); E.set([maat, maat, 1], 152); E[157] = perRad; E[171] = binnen ? 1 : 0; E.set([0, 3, 0, 0], 268); E[275] = 0; E.set(vlak ? [vlak[1], vlak[1] * vlak[0]] : [0, 0], 276);
     q.writeBuffer(this.rondBuf, 0, E);
     this.planten?.kiesRond(vp, oog, perRad);
     const c = enc.beginComputePass();
