@@ -1,6 +1,6 @@
 // Rondkijken en lopen: dezelfde bediening, standpunten en botsingen als in de gewone kijker (kijker.js).
-import { LENS, Lijn, Rit, fovVan, lens } from './beweging.js?v=my7f9f5l';
-import { eenheid, glad, inprod, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js?v=my7f9f5l';
+import { LENS, Lijn, Rit, fovVan, lens } from './beweging.js?v=my7i0muk';
+import { eenheid, glad, inprod, klem, lengte, meng, min, plus, rad, tussen } from './wiskunde.js?v=my7i0muk';
 
 export const OOG = 1.62;
 const DEUR_X = 10.25;                      // m: de deuren naast de loketten, gemeten in het model (botsen.bin)
