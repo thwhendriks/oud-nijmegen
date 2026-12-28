@@ -4675,4 +4675,16 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
 - **Toets.** Elk blad is vergeleken met alles eromheen: er is alleen nog contact bij de hengsels. Daarvoor zijn de perronbladen 2 cm korter, zit er 16 mm boven de
   pleinbladen en hangen de portaalbladen 8 mm vrij van de vloer. Smalste doorgang: 1,26 m bij de deur uiterst links aan het plein.
   Bij de deuren is de enige hoogtesprong 3,6 cm, van de hal naar het perron.
-- **Nog te doen.** De wachtkamer 3e klasse (wacht op een besluit van de eigenaar), en licht, botsingen en geluid in de volledige kijker.
+- **Nog te doen.** Licht, botsingen en geluid in de volledige kijker.
+
+## 28-12-2026: deuren van de wachtkamer 3e klasse open (#308, Claude Code)
+
+- **Besluit van de eigenaar.** De drie deuren binnen schuiven 67, 38 en 30 cm op, zodat ze uitkomen bij de deuren in de gevel. Er blijft 2, 19 en 12 cm verschil over.
+  Dat wijkt af van F33162. Verder kan niet: het kader staat dan al tegen de zuidwand of een muurpijler.
+- **Open.** De bladen van de gevel zijn losse voorwerpen, zoals bij de hal, met een licht geschilderde binnenkant (F65728). De dichte bladen die er binnen tegenaan
+  zaten, zijn weg.
+- **Stand: 92 graden (C).** Op F65728 staan beide bladen van een gelijke deur ongeveer 120 graden open, nagemeten met de camera uit #27. Het dossier zei: plat tegen de
+  pijler; dat is verbeterd. In het model raakt een blad vanaf 94 graden een steenblok op de plint.
+- **Achterkanten.** Kozijn en kalf binnen hadden geen achterkant. Achter een dichte deur viel dat niet op, vanaf het perron nu wel. Hersteld.
+- **Toets.** Elk blad raakt alleen iets binnen 3 cm van zijn scharnieren. Vrije doorgang 1,49, 1,41 en 1,49 m; de enige sprongen zijn de dorpel van 2 cm en 3,6 cm naar
+  het perron.

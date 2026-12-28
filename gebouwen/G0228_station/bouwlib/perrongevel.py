@@ -799,14 +799,14 @@ def _haldeur(B, st, m, banden, jamb, half, naad, voor_, la, dicht=True):
         _deur(B, st, q, _halstijlen(q, half), q["regels_m"], d, top, q["hoek_m"], q["ruithoek_m"], d - DIK / 2)
 
 
-def deurbladen(B, st, deel, naam, soort, q, half, d, top, stijlen, graden, hoeken=((0.0, 0.0), None), binnenverf=DEUR):
+def deurbladen(B, st, deel, naam, soort, q, half, d, top, stijlen, graden, hoeken=(None, None), binnenverf=DEUR):
     """Zet de twee bladen van een deur aan het perron open neer, elk als eigen voorwerp met de oorsprong op de scharnieren: aan de voorkant van het blad,
     bij het kozijn.
 
     st: het muurvlak met de as van de deur op u = 0; graden: per blad (links, rechts, van het perron af gezien), 90 is haaks naar het perron.
     soort: hal of vleugel; d: de voorkant van het dichte blad; hoeken: de schuine bovenhoek van het blad en van de ruit; binnenverf: de kleur van de binnenkant.
     Een blad is DIK dik, met aan de binnenkant hetzelfde snijwerk (C). Het hangt een centimeter boven de dorpel, zodat het vrij draait."""
-    (hb, hh), ruithoek = hoeken
+    hb, hh = hoeken[0] or (0.0, 0.0)
     regels = [[max(BLAD_ONDER, a), min(b, top)] for a, b in q["regels_m"]]
     z0, oud = regels[0][0], B.v
     for s, open_ in zip((-1, 1), graden):
@@ -819,7 +819,7 @@ def deurbladen(B, st, deel, naam, soort, q, half, d, top, stijlen, graden, hoeke
             i = B.merk()
             _deur(B, achter, q, stijlen, regels, DIK - d, top, *hoeken, DIK / 2 - d, binnen=KOPER, bladen=(-s,))
             B.v[i:] = [(binnenverf if mat == DEUR else mat, punten) for mat, punten in B.v[i:]]
-            rand = [(0.0, z0), (half, z0), (half, top - hh), (half - hb, top), (0.0, top)]
+            rand = [(0.0, z0), (half, z0), (half, top - hh), *([(half - hb, top)] if hb else []), (0.0, top)]
             for (u0, a), (u1, b) in zip(rand, rand[1:] + rand[:1]):
                 _rij(B, voor_, DEUR, [(s * u0, a, d), (s * u0, a, d - DIK)], [(s * u1, b, d), (s * u1, b, d - DIK)], -s)
             # Aan elke kant valt een lat over de naad: aan het perron op de linkervleugel, in de hal op de andere. Hier de achterkant van het overstek.

@@ -594,8 +594,8 @@ def deurkader(B, st, u, z, w):
             rond(m, 3.42, r, d, mat)
         B.sdoos(st, "steen", m-h-.012, m+h+.012, z+lijst, z+boven, 0, .10)
         pinakel(B, st, m, z, boven, top, .10)
-    B.sdoos(st, "steen", u-b, u+b, z+lijst-.02, z+boven-.03, -.10, .055)
-    B.sdoos(st, "steen", u-b, u+b, z+boven-.03, z+boven, -.10, .09)
+    B.sdoos(st, "steen", u-b, u+b, z+lijst-.02, z+boven-.03, -.10, .055, rug=True)
+    B.sdoos(st, "steen", u-b, u+b, z+boven-.03, z+boven, -.10, .09, rug=True)
 
 
 def perrondeur(B, st, u, z, w, los=False):
@@ -605,24 +605,27 @@ def perrondeur(B, st, u, z, w, los=False):
     k0, k1, k2 = w["kalf_m"]
     hart, half, glas = w["bovenlicht_m"]
     lijst = w["kader_m"][0]
+    def doos(*q):           # staat de deur open, dan zie je vanaf het perron ook de achterkant
+        B.sdoos(*q, rug=los)
+    achter = -.085 if los else -.10       # een open blad draait net achter het kozijn langs
     laag = k1 if los else w["ruiten_h_m"][0][0]-.05
     B.vlak("uurglas", [st.p(u-v, z+laag, -.06), st.p(u+v, z+laag, -.06), st.p(u+v, z+glas+.05, -.06), st.p(u-v, z+glas+.05, -.06)])
-    B.sdoos(st, "voet", u-v, u+v, z, z+.02, -.09 if los else -.10, .012)
+    doos(st, "voet", u-v, u+v, z, z+.02, achter, .012)
     for s in (-1, 1):
-        B.sdoos(st, "steen", u+s*v, u+s*b, z, z+lijst, -.10, .012)
+        doos(st, "steen", u+s*v, u+s*b, z, z+lijst, achter, .012)
         if los:             # de deur buiten staat iets verschoven: naast het kozijn kijk je anders achter de wand
-            B.sdoos(st, "steen", u+s*b, u+s*(b+.21), z, z+lijst, -.10, -.002)
+            doos(st, "steen", u+s*b, u+s*(b+.21), z, z+lijst, achter, -.002)
         if B.detail > 1:
-            B.sdoos(st, "steen", u+s*(v+.045), u+s*(v+.065), z, z+k0, .012, .022)
-    B.sdoos(st, "steen", u-b, u+b, z+k0, z+k1, -.10, .03)
-    B.sdoos(st, "steen", u-b, u+b, z+k0+.045, z+k0+.085, .03, .06)
-    B.sdoos(st, "steen", u-v, u+v, z+k1, z+k2, -.09, -.015)
-    B.sdoos(st, "steen", u-v, u+v, z+glas, z+lijst, -.09, -.015)
+            doos(st, "steen", u+s*(v+.045), u+s*(v+.065), z, z+k0, .012, .022)
+    doos(st, "steen", u-b, u+b, z+k0, z+k1, achter, .03)
+    doos(st, "steen", u-b, u+b, z+k0+.045, z+k0+.085, .03, .06)
+    doos(st, "steen", u-v, u+v, z+k1, z+k2, -.09, -.015)
+    doos(st, "steen", u-v, u+v, z+glas, z+lijst, -.09, -.015)
     rand = [-v, -hart-half, -hart+half, -half, half, hart-half, hart+half, v]
     for q, r in zip(rand[::2], rand[1::2]):
-        B.sdoos(st, "steen", u+q, u+r, z+k2, z+glas, -.09, -.015)
+        doos(st, "steen", u+q, u+r, z+k2, z+glas, -.09, -.015)
     for q in (-hart/2, hart/2):
-        B.sdoos(st, "steen", u+q-.03, u+q+.03, z+k1, z+glas, -.015, .012)
+        doos(st, "steen", u+q-.03, u+q+.03, z+k1, z+glas, -.015, .012)
     if los:
         return
     for s in (-1, 1):
