@@ -289,9 +289,12 @@ const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
 // spoor, neer onder het middenperron, en op naar het land erachter. Gemeten in het model: de gemiddelde helderheid rondom op 155 plekken, met de lucht van een mistige dag. De
 // kromme wijkt daar gemiddeld 0,01 van af. In de tunnel is het 0,004. Langs het perron is het verloop bijna overal gelijk, dus x telt niet mee.
 const KAPLICHT = { vast: 0.032, sterk: [1.05, -0.91, 1.138], hart: [-38.275, -48.25, -66.649], breed: [3.978, 3.213, 4.146], tunnel: 0.004 };
-// Waar dat geldt (x, z van en tot, en de hoogte van de kap): onder de lage kap en boven het spoor, onder het middenperron en vlak erachter, en onder de hoge kap. Hoger is het open lucht.
-const KAPRUIMTE = [[-165, -50.5, 185, -28, 6], [-165, -69, 185, -50.5, 8.7], [-58, -28, 54.6, -15.1, 9.93]];
-const kapRij = (k) => `vec3f(${KAPRUIMTE.map((r) => r[k].toFixed(2)).join(', ')})`;
+// Waar dat geldt (x, z van en tot, en de hoogte van de kap): boven het spoor en onder de lage kap, tot achter in de portalen die erop uitkomen; onder het middenperron en vlak erachter;
+// onder de hoge kap, tot in de kopgevels; en in de gebouwen aan weerszijden daarvan. Hoger is het open lucht. Neem de vakken nooit krapper dan de nissen en portalen: wat er net buiten
+// valt telt als open lucht, en dan staat daar wit licht. Aan het plein begint het vak van de gebouwen een halve meter achter de gevel, want in die nissen is het wel buiten.
+// Het dak van het middenperron begint pas bij x -155,5. Toch begint zijn vak gelijk met dat ernaast: anders staat er aan het eind een rechte rand in de lucht.
+const KAPRUIMTE = [[-165, -50.5, 185, -25.9, 6], [-165, -69, 185, -50.5, 8.7], [-58.5, -28, 55.2, -15.1, 9.93], [-92, -28, 89.5, -16.2, 7.2]];
+const kapRij = (k) => `vec4f(${KAPRUIMTE.map((r) => r[k].toFixed(2)).join(', ')})`;
 // De tunnel met zijn trap en hellingen, van onder de vloer tot het perron. Boven de tunnel ligt ook het spoor: wat daar hoger dan `grond` ligt is buiten.
 const TUNNELRUIMTE = [[-41.3, -6, -64.2], [12.3, -0.1, -18.7]], GROND = { rails: -1, spoor: -1.3, perron: -0.1 };
 // De vleugels van het station, van gevel tot gevel en tot de dakgoot (gemeten in het hoogteraster): net als in de hal hangt daar geen mist, dus ook niet achter hun ruiten.
@@ -315,21 +318,19 @@ fn inDoos(d: vec3f, van: vec3f, tot: vec3f, eind: vec2f) -> vec2f {
 fn inTunnel(p: vec3f) -> bool {
   return all(p > ${getallen(TUNNELRUIMTE[0])}) && all(p < ${getallen(TUNNELRUIMTE[1])}) && (p.y < ${GROND.spoor.toFixed(1)} || p.z < ${(SPOOR.van - 0.15).toFixed(2)} || p.z > ${(SPOOR.tot + 0.15).toFixed(2)});
 }
-/** Alles bij elkaar, tussen deze afstanden van het oog. */
+/** Alles bij elkaar, tussen deze afstanden van het oog. Sla dit ook bij helder weer of dichtbij niet over: onder een kap is het zo donker dat een duizendste van het licht buiten al een waas geeft. */
 fn mistTekort(d: vec3f, eind: vec2f, vrij: f32) -> f32 {
-  let telt = smoothstep(0.001, 0.003, (eind.y - eind.x) * b.mist.w);        // bij helder weer is er dichtbij niets van te zien, en dan hoeft de som niet
-  if (telt <= 0.0) { return 0.0; }
   let ver = b.oog.xyz + d * eind.y; var som = 0.0; var bodem = ${GROND.rails.toFixed(1)};
   if (ver.z > ${KAPRUIMTE[2][3]} && b.oog.z > ${KAPRUIMTE[2][3]}) { return 0.0; }       // aan de pleinkant
   if (inTunnel(b.oog.xyz) || inTunnel(ver)) {
     let t = inDoos(d, ${TUNNELRUIMTE.map(getallen).join(', ')}, eind); bodem = ${GROND.perron.toFixed(1)};
     som = ${(1 - KAPLICHT.tunnel).toFixed(3)} * max(exp(-max(t.x - vrij, 0.0) * b.mist.w) - exp(-max(t.y - vrij, 0.0) * b.mist.w), 0.0);
   }
-  // De drie kappen in een keer. Onder een kap door kom je zonder open stuk ertussen bij de volgende, dus het is een lijn van de eerste tot de laatste.
+  // De vier vakken in een keer. Onder een kap door kom je zonder open stuk ertussen bij de volgende, dus het is een lijn van de eerste tot de laatste.
   let q = 1.0 / select(d, vec3f(1e-5), abs(d) < vec3f(1e-5)); let o = b.oog.xyz;
-  let x0 = (${kapRij(0)} - o.x) * q.x; let x1 = (${kapRij(2)} - o.x) * q.x; let y0 = vec3f((bodem - o.y) * q.y); let y1 = (${kapRij(4)} - o.y) * q.y; let z0 = (${kapRij(1)} - o.z) * q.z; let z1 = (${kapRij(3)} - o.z) * q.z;
-  let voor = max(max(min(x0, x1), min(y0, y1)), max(min(z0, z1), vec3f(eind.x))); let na = min(min(max(x0, x1), max(y0, y1)), min(max(z0, z1), vec3f(eind.y)));
-  let begin = select(vec3f(1e9), voor, na > voor); let slot = select(vec3f(0.0), na, na > voor); let van = min(begin.x, min(begin.y, begin.z)); let lang = max(slot.x, max(slot.y, slot.z)) - van;
+  let x0 = (${kapRij(0)} - o.x) * q.x; let x1 = (${kapRij(2)} - o.x) * q.x; let y0 = vec4f((bodem - o.y) * q.y); let y1 = (${kapRij(4)} - o.y) * q.y; let z0 = (${kapRij(1)} - o.z) * q.z; let z1 = (${kapRij(3)} - o.z) * q.z;
+  let voor = max(max(min(x0, x1), min(y0, y1)), max(min(z0, z1), vec4f(eind.x))); let na = min(min(max(x0, x1), max(y0, y1)), min(max(z0, z1), vec4f(eind.y)));
+  let begin = select(vec4f(1e9), voor, na > voor); let slot = select(vec4f(0.0), na, na > voor); let van = min(min(begin.x, begin.y), min(begin.z, begin.w)); let lang = max(max(slot.x, slot.y), max(slot.z, slot.w)) - van;
   if (lang > 0.0) {
     // in drie stukken: wat dichtbij is telt zwaarder
     let t = van + lang * vec4f(0.0, 0.2, 0.5, 1.0); let z = o.z + d.z * t; let blijft = exp(-max(t - vrij, vec4f(0.0)) * b.mist.w);
@@ -337,7 +338,7 @@ fn mistTekort(d: vec3f, eind: vec2f, vrij: f32) -> f32 {
     if (abs(d.z) * lang > 0.2) { let s = kapSom(z); licht = (s.yzw - s.xyz) / (z.yzw - z.xyz); } else { licht = vec3f(kapLicht(z.y)); }
     som += dot(1.0 - licht, blijft.xyz - blijft.yzw);
   }
-  return som * telt;
+  return som;
 }
 /** Vanaf hier telt de mist (m vanaf het oog). In een spiegelbeeld is dat pas vanaf de vloer of de ruit: de weg daarheen komt er in het gewone beeld bij. */
 fn mistBegin(d: vec3f) -> f32 {
