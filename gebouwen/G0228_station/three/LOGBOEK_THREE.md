@@ -3154,3 +3154,16 @@ Het weer werkt nu op Tims telefoon: de fout met `override` was de oorzaak. Tim z
 - **Grote sprong in de tijd.** De review-agent zag de spiegelvlek op de halvloer in één beeld omklappen. Het nieuwe spiegelbeeld van de hal vloeit nu in 0,4 seconde in. Op dezelfde plek was de sprong 40 en 69 van 255; nu staat hij niet meer bij de grootste drie. Wat overblijft komt direct na de tik en zat er al. Daarna bleek het nieuwe beeld er pas na tien seconden te staan: het rekende een vast stukje per beeld, en wie stilstaat krijgt maar tien beelden per seconde. Het tempo hangt nu aan de klok, en is na een sprong vijf keer zo hoog. Gemeten in Chromium: het eerste nieuwe beeld na 0,5 tot 0,7 seconde, het laatste na 2,1 tot 2,3.
 - **Aannames.** Steen in de hal weerkaatst 0,4. De wand waar een blik op valt is een rechte doos, niet de echte vorm.
 - **Nog niet.** De zonvlekken van dit moment staan niet in het spiegelbeeld van de hal. Het perron en de tunnel worden als geheel lichter of donkerder; in de ruiten daar staan nog de wolken van de bak.
+
+## 28 december 2026: lage wolken bij opklaring (#264, Claude Opus 5.6)
+
+Tim vond de wolken iets te langzaam. Ze dreven op ware snelheid, maar hingen allemaal op bijna 2 km. Eerst stond hier een versie met alle wolken twee keer zo snel als echt. Tim had een beter idee: geef een van de weertypes lagere wolken, dan zie je ze vanzelf sneller voorbijkomen. En laat ze zich onderweg ontwikkelen.
+
+- **Hoogte per weertype.** `voet` in `SOORTEN` is de onderkant van de wolken in km. Bij opklaring 0,5, bij de rest zoals eerst 1,3. De wind blijft echt. Van de grond af gaan de lage wolken 2,4 keer zo snel als eerst.
+- **Kleiner en levendiger.** Een lage wolk is ongeveer half zo groot (`wolkMaat` in `lucht.js`), en verandert zes keer zo snel van vorm. Schaduw, spiegelbeelden en de kleur van de zon volgen de hoogte.
+- **Meer blauw.** Opklaring was vanaf het plein bijna dicht, en dan zie je niets bewegen. Daarom 38% wolken in plaats van 55%, en iets minder dik.
+- **Scherfjes.** Van dichtbij kwamen er bij snelle wolken scherfjes in de rand. Het stapelen koos per punt tussen het meegeschoven en het stilstaande verleden. Dat vloeit nu over, en waar het niet past telt het korter mee (`STAPEL` in `shaders.js`).
+- **Omslaan zonder klap.** De review-agent zag de lucht van opklaring naar regen in één beeld dichtklappen. Een nieuwe koepel vloeit nu altijd in, bij een weersomslag in 0,4 seconde. Alleen bij een sprong (`meteen`) staat hij er direct. Grootste verandering per opname, in vakken van 12 bij 20: naar regen van 37 naar 7, naar helder van 34 naar 7 (van 255, ongeveer 15 opnamen per seconde).
+- **Aannames (C).** 500 m, 38%, de maat en de groei zijn keuzes op het oog.
+- **Gemeten in Chromium.** Licht bewolkt is bij een stilstaande lucht gelijk aan eerst (0,003 en 0,02 van 255). Opklaring, 1100 x 700, lucht vol in beeld: 2,9 en nu 2,7 ms. De koepel wordt bij opklaring om de 3 in plaats van 6 seconden ververst. Op een telefoon niet gemeten.
+- **Nog niet.** Het weer van nu in Nijmegen gebruikt nog altijd wolken op 1,3 km.

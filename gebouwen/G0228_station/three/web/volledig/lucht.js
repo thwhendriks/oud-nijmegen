@@ -9,7 +9,11 @@ import { BEELD, KANT, KUBUS, RASTER_LEES, RONDOM_UV, VERTE, VLAK, halMaten } fro
 import { zonderOverrides } from './vast.js';
 import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js';
 
-export const KOEPEL = { zon: 8, voet: 1.3, top: 2.6, midden: 1.9 };        // zon: hoogste waarde in de koepel; onder- en bovenkant van de wolken (km), en de hoogte waarop ze verschuiven
+// zon: hoogste waarde in de koepel. voet en dik: onderkant en dikte van gewone wolken (km); midden: op dat deel van hun dikte verschuiven ze.
+export const KOEPEL = { zon: 8, voet: 1.3, dik: 1.3, midden: 6 / 13 };
+/** Hoe hoog hangen wolken met hun onderkant op `voet` km, en hoe groot zijn ze (maat, 1 = gewoon)? Een lage wolk is ook kleiner, maar niet zoveel als hij
+ *  lager hangt: van de grond af lijkt hij dus groter. En een kleine wolk groeit en lost sneller op (klim, zie WIND). Keuzes op het oog (C). */
+export function wolkMaat(voet) { const maat = (voet / KOEPEL.voet) ** 0.75; return { voet, maat, klim: WIND.klim / maat ** 2.5, midden: voet + KOEPEL.dik * maat * KOEPEL.midden }; }
 const HOOG = 0.1, R0 = 6360, MATEN = 48;                      // de tabel geldt voor wie op HOOG km staat
 
 const GEGEVENS = /* wgsl */`
@@ -19,10 +23,10 @@ struct Lucht {
   zonWolk: vec4f,      // ter hoogte van de wolken; w: overvloeien tussen de koepels
   hemel: vec4f,        // gemiddelde straling van de hemel, voor de wolken; w: sterkte van de zon buiten de dampkring
   weer: vec4f,         // dek, dikte, sluier, mist
-  tijd: vec4f,         // verschuiving door de wind (km, x en z), rij in de koepel, zaad
+  tijd: vec4f,         // verschuiving door de wind (in wolkenmaat, x en z). Voor de koepel: rij en zaad; voor het scherm: de verschuiving in km
   nacht: vec4f,        // straling van de nachtlucht
   schuif: vec4f,       // zoveel wind (km, x en z) is er bij gekomen sinds elke koepel werd gerekend: eerst de oude, dan de nieuwe
-  vorm: vec4f,         // x: zoveel km is de lucht in de wolken gestegen: zo veranderen ze van vorm
+  vorm: vec4f,         // x: zover is de lucht in de wolken gestegen (in wolkenmaat): zo veranderen ze van vorm; onderkant en midden (km); maat, zie wolkMaat
 };
 const PI = 3.14159265;
 fn schil(d: vec3f, h: f32) -> f32 { let b = 6360.0 * d.y; return -b + sqrt(b * b + h * (2.0 * 6360.0 + h)); }        // afstand (km) tot hoogte h
@@ -61,10 +65,10 @@ const WOLKEN = GEGEVENS + /* wgsl */`
 @group(0) @binding(1) var ruis: texture_3d<f32>;
 @group(0) @binding(2) var rond: sampler;
 @group(0) @binding(3) var uit: texture_storage_2d<rgba8unorm, write>;
-const VOET = ${KOEPEL.voet}; const TOP = ${KOEPEL.top}; const R = ${R0}.0;
-fn hoogte(p: vec3f) -> f32 { return p.y + dot(p.xz, p.xz) / (2.0 * R); }
+// Alles hier is in wolkenmaat: km gedeeld door l.vorm.w. Zo is een lage, kleine wolk dezelfde som als een gewone, alleen dichterbij.
+fn laag(p: vec3f) -> f32 { return (p.y + dot(p.xz, p.xz) * l.vorm.w / ${2 * R0}.0 - l.vorm.y / l.vorm.w) / ${KOEPEL.dik}; }        // 0: onderkant, 1: bovenkant
 fn dicht(p0: vec3f, fijn: bool) -> f32 {
-  let h = (hoogte(p0) - VOET) / (TOP - VOET);
+  let h = laag(p0);
   if (h <= 0.0 || h >= 1.0) { return 0.0; }
   let p = p0 + vec3f(l.tijd.x, 0.0, l.tijd.y); let dek = l.weer.x;
   let veld = textureSampleLevel(ruis, rond, vec3f(p.x, 7.3 + l.vorm.x, p.z) / 34.0, 0.0).b;
@@ -85,13 +89,13 @@ fn dicht(p0: vec3f, fijn: bool) -> f32 {
   let uv = (vec2f(id) + 0.5) / maat; let a = (uv.x - 0.5) * 2.0 * PI;
   let el = uv.y * uv.y * PI * 0.5;                    // laag boven de horizon staan de rijen dichter op elkaar
   let d = vec3f(sin(a) * cos(el), sin(el), -cos(a) * cos(el));
-  let t0 = schil(d, VOET); let t1 = min(schil(d, TOP), t0 + 14.0);
+  let t0 = schil(d, l.vorm.y) / l.vorm.w; let t1 = min(schil(d, l.vorm.y + ${KOEPEL.dik} * l.vorm.w) / l.vorm.w, t0 + 14.0);
   let sigma = mix(8.0, 26.0, l.weer.y); let c = dot(d, l.zon.xyz);
   let stappen = 88; var over = 1.0; var tau = 0.0; var tel = 0; var zon = 0.0; var hem = 0.0;
   // Vier punten naast elkaar beginnen elk op een ander kwart van een stap. Het scherm telt ze bij elkaar op (zacht), en dan is er van de stappen niets
   // te zien. Met ruis per punt stond er van dichtbij een weefpatroon in de wolken.
   let begin = fract((f32((id.x & 1u) * 2u + (id.y & 1u) * 3u - (id.x & id.y & 1u) * 4u) + 0.5) / 4.0 + l.tijd.w);
-  if (l.weer.x > 0.01 && t0 < 90.0) {
+  if (l.weer.x > 0.01 && t0 * l.vorm.w < 90.0) {
     let ds = (t1 - t0) / f32(stappen);
     for (var i = 0; i < stappen; i++) {
       let p = d * (t0 + (f32(i) + begin) * ds); let v = dicht(p, true);
@@ -102,14 +106,14 @@ fn dicht(p0: vec3f, fijn: bool) -> f32 {
       // meervoudige verstrooiing, bij benadering: elke orde zwakker, minder gedempt en minder gericht
       var licht = 0.0; var f = 1.0;
       for (var k = 0; k < 4; k++) { licht += f * exp(-tau * f) * mix(hg(c, 0.78 * f), hg(c, -0.22 * f), 0.32); f *= 0.52; }
-      let h = clamp((hoogte(p) - VOET) / (TOP - VOET), 0.0, 1.0); let weg = 1.0 - exp(-v * sigma * ds);
+      let h = clamp(laag(p), 0.0, 1.0); let weg = 1.0 - exp(-v * sigma * ds);
       zon += over * weg * licht * (1.0 - exp(-(tau + 0.35) * 3.0)); hem += over * weg * mix(0.5, 1.0, h) * mix(1.0, 0.45, clamp(v * l.weer.x, 0.0, 1.0));
       over *= 1.0 - weg;
       if (over < 0.01) { over = 0.0; break; }
     }
   }
   // ver weg lossen wolken op in de lucht ervoor
-  let ver = exp(-max(t0 - 6.0, 0.0) / 34.0);
+  let ver = exp(-max(t0 * l.vorm.w - 6.0, 0.0) / 34.0);
   // acht bits per kleur geeft trapjes in een zacht verloop; een beetje ruis van een halve stap maakt ze onzichtbaar
   let korrel = (fract(52.9829189 * fract(dot(vec2f(id) + 5.7, vec2f(0.06711056, 0.00583715))) + l.tijd.w * 7.0) - 0.5) / 255.0;
   textureStore(uit, id, vec4f(sqrt(clamp(zon * ver / ${KOEPEL.zon.toFixed(1)}, 0.0, 1.0)) + korrel, hem * ver + korrel, 1.0 - (1.0 - over) * ver + korrel, 1.0));
@@ -135,14 +139,14 @@ fn opKoepel(p: vec3f) -> vec2f { let d = normalize(p); return vec2f(atan2(d.x, -
 // Een koepel is al even geleden gerekend. Wat daar toen boven een plek hing, is intussen met de wind verder: zoek dus op waar het toen was. Zo drijven de
 // wolken elk beeld precies mee, en vloeit alleen het verschil in vorm over van de ene koepel in de andere.
 fn wolk(d: vec3f) -> vec4f {
-  let p = d * schil(d, ${KOEPEL.midden});
+  let p = d * schil(d, l.vorm.z);
   return mix(textureSampleLevel(koepel0, lin, opKoepel(p + vec3f(l.schuif.x, 0.0, l.schuif.y)), 0.0), textureSampleLevel(koepel1, lin, opKoepel(p + vec3f(l.schuif.z, 0.0, l.schuif.w)), 0.0), l.zonWolk.w);
 }
 // Hoge ijswolken: een dun vlak op 8 km, in slierten. Die drijven op een andere hoogte dan de wolken in de koepel, dus ze worden per beeldpunt gerekend.
 // Geeft het deel van de zon, het deel van de hemel, en hoeveel ze tegenhouden.
 fn ijs(d: vec3f) -> vec3f {
   if (l.weer.z < 0.01) { return vec3f(0.0); }
-  let ver = schil(d, 8.0); let q = d.xz * ver + l.tijd.xy * 1.6; let kr = textureSampleLevel(ruis, rond, vec3f(q.x / 60.0, 0.4, q.y / 23.0), 0.0).b;
+  let ver = schil(d, 8.0); let q = d.xz * ver + l.tijd.zw * 1.6; let kr = textureSampleLevel(ruis, rond, vec3f(q.x / 60.0, 0.4, q.y / 23.0), 0.0).b;
   let sl = textureSampleLevel(ruis, rond, vec3f(q.x / 21.0 + kr * 0.5, 0.7, q.y / 5.5 + kr), 0.0);
   let dun = l.weer.z * smoothstep(0.42, 0.95, sl.r * 0.55 + kr * 0.6) * 0.42 * exp(-max(ver - 20.0, 0.0) / 60.0);
   return vec3f(dun * (hg(dot(d, l.zon.xyz), 0.7) * 1.3 + 0.045), dun * 0.7, dun * 0.8);
@@ -185,7 +189,7 @@ fn web(uv: vec2f) -> Web {
   return Web((i - 0.5 + w1 / (w0 + w1)) / maat, (i + 1.5 + w3 / (w2 + w3)) / maat, w2 + w3);
 }
 fn zacht(d: vec3f) -> vec4f {
-  let p = d * schil(d, ${KOEPEL.midden}); let u = web(opKoepel(p + vec3f(l.schuif.x, 0.0, l.schuif.y))); let v = web(opKoepel(p + vec3f(l.schuif.z, 0.0, l.schuif.w)));
+  let p = d * schil(d, l.vorm.z); let u = web(opKoepel(p + vec3f(l.schuif.x, 0.0, l.schuif.y))); let v = web(opKoepel(p + vec3f(l.schuif.z, 0.0, l.schuif.w)));
   let oud = mix(mix(textureSampleLevel(koepel0, lin, u.a, 0.0), textureSampleLevel(koepel0, lin, vec2f(u.b.x, u.a.y), 0.0), u.deel.x), mix(textureSampleLevel(koepel0, lin, vec2f(u.a.x, u.b.y), 0.0), textureSampleLevel(koepel0, lin, u.b, 0.0), u.deel.x), u.deel.y);
   let nieuw = mix(mix(textureSampleLevel(koepel1, lin, v.a, 0.0), textureSampleLevel(koepel1, lin, vec2f(v.b.x, v.a.y), 0.0), v.deel.x), mix(textureSampleLevel(koepel1, lin, vec2f(v.a.x, v.b.y), 0.0), textureSampleLevel(koepel1, lin, v.b, 0.0), v.deel.x), v.deel.y);
   return mix(oud, nieuw, l.zonWolk.w);
@@ -197,7 +201,7 @@ fn rafel(d: vec3f, w: vec4f) -> vec4f {
   // Verder weg past er meer wolk in een beeldpunt. Wordt de ruis fijner dan dat, dan gaat hij korrelen, dus daarvoor dooft hij uit. Laag aan de hemel kijk je
   // schuin langs de wolk. Dan wordt de ruis plat gedrukt tot liggende streepjes. Daar komt hij van een bol om je heen: elke keer dat de wolk twee keer zo
   // ver is een bol die twee keer zo groot is, en daartussen vloeien ze over.
-  let ver = schil(d, ${KOEPEL.midden}); let punt = ver * hoek / d.y; let plat = smoothstep(0.3, 0.65, d.y);
+  let ver = schil(d, l.vorm.z) / l.vorm.w; let punt = ver * hoek / d.y; let plat = smoothstep(0.3, 0.65, d.y);
   let wind = vec3f(l.tijd.x, -l.vorm.x * 1.5, l.tijd.y); let p = d * ver + wind;
   var r = 0.62 * (textureSampleLevel(ruis, rond, p / 0.83 + 0.31, 0.0).g - 0.5) * (1.0 - smoothstep(0.012, 0.035, punt));
   if (punt < 0.012) { r += 0.38 * (textureSampleLevel(ruis, rond, p / 0.27 + 0.67, 0.0).g - 0.5) * (1.0 - smoothstep(0.004, 0.012, punt)); }
@@ -235,7 +239,7 @@ export class Lucht {
   /** sterkte: hoe sterk de zon is buiten de dampkring, in de eenheden van de kijker. breed: punten rondom in de koepel. */
   static async maak(device, { formaat, beeldBuf, sterkte, breed = 2048, rondom = [256, 128] }) {
     const x = new Lucht(), F = GPUTextureUsage, B = GPUBufferUsage;
-    Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], tel: 0, haast: 3, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(36), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
+    Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], veeg: [0, 0], drift: [0, 0], hang: wolkMaat(KOEPEL.voet), begon: [0, 0], tel: 0, haast: 3, vlot: 0, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(36), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
     x.tabellen = await SkyAtmosphereLutRenderer.createAsync(zonderOverrides(device), { atmosphere: x.basis, lookUpTables: { transmittanceLut: { size: [256, 64] }, multiScatteringLut: { size: [32, 32] }, skyViewLut: { size: [256, 144], uniformParameterizationConfig: { isYUp: true, isRightHanded: true } }, aerialPerspectiveLut: { size: [4, 4, 4] } } });
     x.buf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST }); x.wolkBuf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST });
     x.klem = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'clamp-to-edge' });
@@ -266,19 +270,24 @@ export class Lucht {
     const { hoogte } = stand(zon, 0), q = this.sterkte, v = this.weer;
     if (Math.abs(weer.stof - this.stof) > 0.01 * weer.stof) { this.stof = weer.stof; this.lucht = dampkring(this.basis, weer.stof); this.nieuweLucht = true; }
     if (!this.zonLaatst || zon.reduce((s, x, k) => s + x * this.zonLaatst[k], 0) < Math.cos((0.05 * Math.PI) / 180)) { this.zonLaatst = zon; this.nieuweZon = true; }
-    if (!v || Math.abs(v.dek - weer.dek) > 0.15 || Math.abs(v.dikte - weer.dikte) > 0.2) { this.haast = 3; this.weer = weer; }
+    if (!v || Math.abs(v.dek - weer.dek) > 0.15 || Math.abs(v.dikte - weer.dikte) > 0.2) { if (!this.haast) this.vlot = 3; this.weer = weer; }      // ander weer: de volgende koepels volgen elkaar vlot op, zie Weerlaag.stap
     this.nu = weer; const { hoog } = wind(weer);        // de wolken gaan met de wind mee, dus wat er boven een plek hangt komt van de andere kant
-    this.wind[0] -= (hoog[0] * dt) / 1000; this.wind[1] -= (hoog[1] * dt) / 1000; this.vorm += (WIND.klim * dt) / 1000;
+    // wind: in km. veeg: in wolkenmaat, want verandert de maat, dan mogen de wolken niet verspringen. drift: in delen van hun hoogte, zo schuift bij het
+    // stapelen hun verleden mee (STAPEL in shaders.js)
+    const { maat, midden, klim } = (this.hang = wolkMaat(weer.voet));
+    for (const k of [0, 1]) { const km = (hoog[k] * dt) / 1000; this.wind[k] -= km; this.veeg[k] -= km / maat; }
+    this.drift = this.drift.map((x, k) => x - (hoog[k] * dt) / 1000 / midden);        // een nieuwe rij: de motor bewaart de vorige
+    this.vorm += (klim * dt) / 1000 / maat;
     const op = schijf(hoogte), laag = onderDek(weer.dek, hoogte);       // rechtstreekse zon dooft sneller uit dan het licht dat in de wolken blijft hangen
     this.zonKleur = doorDampkring(this.lucht, Math.max(hoogte, 0.05), 0.03).map((x) => x * q * op * laag * laag);
-    const wolk = doorDampkring(this.lucht, hoogte, 1.9).map((x) => x * q * schijf(hoogte + 1.2)), zwaar = weer.dek ** 2, z0 = Math.max(0.02, zon[1]);
+    const wolk = doorDampkring(this.lucht, hoogte, midden).map((x) => x * q * schijf(hoogte + 0.87 * Math.sqrt(midden))), zwaar = weer.dek ** 2, z0 = Math.max(0.02, zon[1]);
     // onder een gesloten dek komt het zonlicht van alle kanten: hoe dikker de wolken, hoe minder
     const vol = this.licht.helder.map((x, k) => x * 0.85 + wolk[k] * z0), wit = vol[0] * 0.2126 + vol[1] * 0.7152 + vol[2] * 0.0722, dof = 0.65 - 0.35 * weer.dikte;
     const h = this.licht.helder.map((x, k) => (x + ((vol[k] * 0.45 + wit * [0.97, 1, 1.05][k] * 0.55) * dof - x) * zwaar) / Math.PI);
     const wolkZon = wolk.map((x) => x * laag);
     this.mistKleur = h.map((x, k) => x * 0.95 + wolkZon[k] * 0.012);
     this.nacht = [0.00012, 0.00019, 0.00036].map((x) => x * q * 0.006);      // samen 0,22 lux op de grond: volle maan. Lichter, en de lantaarns vallen weg
-    this.gegevens.set([...zon, op, ...this.zonKleur, this.licht.door, ...wolkZon, 0, ...h, q, weer.dek, weer.dikte, weer.sluier, weer.mist, ...this.wind, 0, 0, ...this.nacht, 0, 0, 0, 0, 0, this.vorm, 0, 0, 0]);
+    this.gegevens.set([...zon, op, ...this.zonKleur, this.licht.door, ...wolkZon, 0, ...h, q, weer.dek, weer.dikte, weer.sluier, weer.mist, ...this.veeg, ...this.wind, ...this.nacht, 0, 0, 0, 0, 0, this.vorm, weer.voet, midden, maat]);
   }
 
   /** Het rekenwerk voor dit beeld. deel: zoveel van een koepel erbij, 0 tot 1 (hoeveel dat moet zijn: zie Weerlaag.stap). */
@@ -290,7 +299,7 @@ export class Lucht {
       tabellen.renderSkyViewLut(c);
     }
     this.nieuweLucht = this.nieuweZon = false;
-    if (this.rij === 0) { this.wolkGegevens = gegevens.slice(); this.wolkGegevens[23] = (this.tel++ * 0.618) % 1; }
+    if (this.rij === 0) { this.wolkGegevens = gegevens.slice(); this.begon = [...this.wind]; this.wolkGegevens[23] = (this.tel++ * 0.618) % 1; }
     this.nog += this.hoog * (this.haast ? 1 / 6 : deel);
     const w = this.wolkGegevens, rijen = Math.min(this.hoog - this.rij, 8 * Math.floor(this.nog / 8));
     if (rijen) {
@@ -298,7 +307,8 @@ export class Lucht {
       c.setPipeline(this.wolkP); c.setBindGroup(0, this.wolkG[this.welk]); c.dispatchWorkgroups(this.breed / 8, Math.ceil(rijen / 8));
     }
     c.end(); this.rij += rijen; this.nog -= rijen;
-    if (this.rij >= this.hoog) { this.rij = this.nog = 0; this.van[this.welk] = [w[20], w[21]]; this.welk = (this.welk + 1) % 3; if (this.haast) this.haast--; }
+    if (this.rij >= this.hoog) { this.rij = this.nog = 0; this.van[this.welk] = this.begon; this.welk = (this.welk + 1) % 3; if (this.haast) this.haast--; else if (this.vlot) this.vlot--; }
+    // haast is er alleen na een sprong: dan staat de nieuwe koepel er in één keer. Anders vloeit hij altijd in, ook als het weer omslaat
     gegevens[11] = this.haast ? 1 : (this.rij + this.nog) / this.hoog;
     gegevens.set([1, 2].flatMap((k) => this.van[(this.welk + k) % 3].map((x, i) => this.wind[i] - x)), 28);
     device.queue.writeBuffer(this.buf, 0, gegevens);
@@ -306,9 +316,7 @@ export class Lucht {
   weg() { for (const t of [this.ruis, ...this.koepels, ...this.klein, this.buf, this.wolkBuf]) t.destroy(); this.tabellen.resources && Object.values(this.tabellen.resources).forEach((r) => r?.texture?.destroy?.()); }
   get rustig() { return !this.haast; }
   /** Voor de wolkenschaduw (wolkZon in shaders.js): de verschuiving van de twee koepels in beeld, hoever de ene in de andere overgaat, en de hoogte. */
-  get schaduw() { return [...this.gegevens.subarray(28, 32), this.gegevens[11], KOEPEL.midden, 1, 0]; }
-  /** Zover zijn de wolken gedreven, in delen van hun hoogte: zo schuift bij het stapelen hun verleden mee (STAPEL in shaders.js). */
-  get drift() { return this.wind.map((x) => x / KOEPEL.midden); }
+  get schaduw() { return [...this.gegevens.subarray(28, 32), this.gegevens[11], this.hang.midden, 1, 0]; }
   get tweeKoepels() { return [1, 2].map((k) => this.koepels[(this.welk + k) % 3]); }
   get schermGroep() { return this.schermG[this.welk]; }
 
@@ -322,7 +330,7 @@ export class Lucht {
     p.setPipeline(this.rondP); p.setBindGroup(0, this.rondG0); p.setBindGroup(1, this.rondG[this.welk]); p.draw(3); p.end();
     this.klein.forEach((texture, k) => enc.copyTextureToBuffer({ texture }, { buffer: buf, offset: een * k, bytesPerRow: rij }, [b, h]));
     // een blokje van de nieuwste koepel rond de zon: zoveel zon komt er door de wolken
-    const [zx, zy, zz] = this.gegevens, van = this.van[(this.welk + 2) % 3], b6 = 6360 * zy, ver = -b6 + Math.sqrt(b6 * b6 + KOEPEL.midden * (2 * 6360 + KOEPEL.midden));
+    const [zx, zy, zz] = this.gegevens, van = this.van[(this.welk + 2) % 3], { midden } = this.hang, b6 = 6360 * zy, ver = -b6 + Math.sqrt(b6 * b6 + midden * (2 * 6360 + midden));
     const px = zx * ver + this.wind[0] - van[0], pz = zz * ver + this.wind[1] - van[1], lang = Math.hypot(px, zy * ver, pz), x = px / lang, y = (zy * ver) / lang, z = pz / lang, kx = Math.floor((Math.atan2(x, -z) / (2 * Math.PI) + 0.5) * this.breed), ky = Math.floor(Math.sqrt(Math.max(0, Math.asin(y)) / (Math.PI / 2)) * this.hoog);
     enc.copyTextureToBuffer({ texture: this.koepels[(this.welk + 2) % 3], origin: [Math.min(this.breed - 8, Math.max(0, kx - 4)), Math.min(this.hoog - 8, Math.max(0, ky - 4))] }, { buffer: buf, offset: een * 2, bytesPerRow: 256 }, [8, 8]);
     device.queue.submit([enc.finish()]);

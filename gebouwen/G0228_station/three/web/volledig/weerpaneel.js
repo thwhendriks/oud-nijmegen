@@ -52,7 +52,7 @@ export function weerVan(c) {
   const getal = (x, anders) => (Number.isFinite(x) ? x : anders), dek = klem(getal(c.cloud_cover, 50) / 100, 0, 1), code = getal(c.weather_code, 0), sneeuw = (code >= 71 && code <= 77) || code === 85 || code === 86;
   const regen = sneeuw ? 0 : klem((getal(c.precipitation, 0) * 3600) / getal(c.interval, 3600), 0, 20), km = getal(c.visibility, 24000) / 1000;
   // zicht en mist: op die afstand is nog 2% van het contrast over (Koschmieder, 3,9 gedeeld door het zicht)
-  return { dek, dikte: regen > 0.05 ? 1 : 0.3 + 0.45 * dek, sluier: dek < 0.7 ? 0.3 : 0, stof: 1 + 0.4 * dek, mist: km < 10 ? klem(3.9 / Math.max(km, 0.1), 0.05, 8) : 0.04, regen, wind: klem(getal(c.wind_speed_10m, 4), 0, 25) };
+  return { dek, dikte: regen > 0.05 ? 1 : 0.3 + 0.45 * dek, sluier: dek < 0.7 ? 0.3 : 0, stof: 1 + 0.4 * dek, mist: km < 10 ? klem(3.9 / Math.max(km, 0.1), 0.05, 8) : 0.04, regen, wind: klem(getal(c.wind_speed_10m, 4), 0, 25), voet: SOORTEN.licht.voet };
 }
 async function haalNu() {
   const r = await fetch(BRON, { signal: AbortSignal.timeout(8000), credentials: 'omit', referrerPolicy: 'no-referrer' });

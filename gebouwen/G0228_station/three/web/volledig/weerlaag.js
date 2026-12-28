@@ -86,9 +86,10 @@ export class Weerlaag {
     weerlicht.reken(zon, this.meteen ? Infinity : 3);
 
     const enc = device.createCommandEncoder();
-    // Een nieuwe koepel als de wolken 100 m verder zijn: bij gewone wind om de 6 tot 8 s. Verandert het weer, of gaat de tijd snel, dan om de 1,5 s
+    // Een nieuwe koepel als de wolken 100 m verder zijn, en lage wolken eerder: bij gewone wind om de 3 tot 8 s. Verandert het weer, of gaat de tijd snel, dan om de 1,5 s. Slaat het weer
+    // om, dan om de 0,4 s
     const snel = Math.hypot(...waait.hoog) * haast;
-    lucht.reken(enc, { deel: dtLucht || anders || vlug ? dt / (vlug ? 0.4 : anders ? 1.5 : klem(100 / Math.max(snel, 0.1), 1.5, 8)) : 0 });
+    lucht.reken(enc, { deel: dtLucht || anders || vlug || lucht.vlot ? dt / (vlug || lucht.vlot ? 0.4 : anders ? 1.5 : klem((100 * lucht.hang.maat) / Math.max(snel, 0.1), 1.5, 8)) : 0 });
     // Het tempo hangt aan de klok en niet aan het aantal beelden: wie stilstaat krijgt er maar tien per seconde. Rustig 60 stukken per seconde, na een sprong 300
     spiegels.reken(enc, this.spiegelNu && !this.meteen ? Infinity : klem(Math.round(dt * (this.spiegelHaast ? 300 : 60)), 1, 24));
     if (this.spiegelHaast && !spiegels.klaar) this.onrustig(3);
