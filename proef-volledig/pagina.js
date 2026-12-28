@@ -1,14 +1,14 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film, schrijf } from './film/speler.js?v=my6g1glg';
-import { Geluid } from './geluid.js?v=my6g1glg';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my6g1glg';
-import { geluidTijdens, Meting } from './meten.js?v=my6g1glg';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my6g1glg';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my6g1glg';
-import { Planten, leesPlanten } from './planten.js?v=my6g1glg';
-import { Texturen } from './texturen.js?v=my6g1glg';
-import { Vooruit } from './vooruit.js?v=my6g1glg';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my6g1glg';
+import { film, schrijf } from './film/speler.js?v=my72vms1';
+import { Geluid } from './geluid.js?v=my72vms1';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my72vms1';
+import { geluidTijdens, Meting } from './meten.js?v=my72vms1';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my72vms1';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my72vms1';
+import { Planten, leesPlanten } from './planten.js?v=my72vms1';
+import { Texturen } from './texturen.js?v=my72vms1';
+import { Vooruit } from './vooruit.js?v=my72vms1';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my72vms1';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
@@ -323,7 +323,7 @@ function regel(nu) {
 let levendBezig = null, weerpaneel = null, weerStand = 'uit';        // weerStand: voor onder Meer, met de reden als het niet lukte
 /** De knop Weer met zijn paneel (weerpaneel.js), in plaats van de schuif Bewolkt. */
 async function maakWeerpaneel() {
-  const { maakPaneel } = await import('./weerpaneel.js?v=my6g1glg');
+  const { maakPaneel } = await import('./weerpaneel.js?v=my72vms1');
   weerpaneel = maakPaneel({ knop: $('weerknop'), paneel: $('weerpaneel'), onder: document.querySelector('.onder'), weer: () => weer, zetAan: () => zetLevend(true) });
   $('weer').closest('label').hidden = true; $('weerknop').hidden = $('weerpaneel').hidden = $('weerbron').hidden = false;
 }
@@ -339,7 +339,7 @@ function zetLevend(aan) {
     let w = null;
     try {
       await gestart;          // de weerknop is er eerder dan de lucht van het model, en daar rekent het weer mee
-      const { Weerlaag } = await import('./weerlaag.js?v=my6g1glg');
+      const { Weerlaag } = await import('./weerlaag.js?v=my72vms1');
       w = await Weerlaag.maak({ motor, model, inhoud, telefoon, onrustig, minder, haal: async (n) => pakUit(await haal(`data/${n}`, n.startsWith('weer_') ? { merk: inhoud.weer.merk } : {})) });
       w.zet({ tijd: zoek.get('tijd') || undefined, soort: zoek.get('soort') || undefined, tempo: Number(zoek.get('tempo')) || 0 });
       if (!zoek.has('soort') && S.weer) w.zet({ dek: S.weer });

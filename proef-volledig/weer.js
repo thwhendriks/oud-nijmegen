@@ -1,6 +1,6 @@
 // Zon, maan en weer als getallen: waar de zon staat en hoe de lucht eraan toe is. Zuivere functies, zonder videokaart en zonder pagina,
 // dus los te toetsen (gereedschap/weerproef/toets.mjs) en later per plek in de stad op te vragen.
-import { getMoonIllumination, getMoonPosition, getPosition } from './lib/suncalc.js?v=my6g1glg';
+import { getMoonIllumination, getMoonPosition, getPosition } from './lib/suncalc.js?v=my72vms1';
 
 /** Het station, en de richting van de lengteas (graden vanaf het noorden, met de klok mee; [ligging].lengteas_graden in gebouw.toml).
  *  In de kijker loopt x langs die as en wijst z naar het plein, 90 graden verder. */
@@ -36,16 +36,17 @@ export function hemellichamen(tijd, plek = PLEK) {
 
 // Elke soort weer is een rij getallen, zodat elke overgang vanzelf een geldig weer is.
 //   dek: deel van de lucht met wolken; dikte: hoe dicht en hoog ze zijn; sluier: hoge ijswolken; stof: stof en vocht in de lucht (1 = gewone
-//   schone lucht); mist: hoe snel de verte verdwijnt (per km); regen: mm per uur; wind: m/s. Hoe nat de straat is volgt daaruit (water, hieronder)
+//   schone lucht); mist: hoe snel de verte verdwijnt (per km); regen: mm per uur; wind: m/s; voet: hoe hoog de onderkant van de wolken hangt (km).
+//   Hoe nat de straat is volgt daaruit (water, hieronder). Lage wolken trekken bij dezelfde wind sneller voorbij: bij opklaring is dat goed te zien.
 export const SOORTEN = {
-  helder: { dek: 0.0, dikte: 0.3, sluier: 0.25, stof: 1.0, mist: 0.02, regen: 0, wind: 3 },
-  licht: { dek: 0.42, dikte: 0.5, sluier: 0.35, stof: 1.0, mist: 0.03, regen: 0, wind: 5 },
-  zwaar: { dek: 1.0, dikte: 0.75, sluier: 0, stof: 1.2, mist: 0.08, regen: 0, wind: 6 },
-  mist: { dek: 0.75, dikte: 0.35, sluier: 0, stof: 2.5, mist: 6, regen: 0, wind: 1 },
-  regen: { dek: 1.0, dikte: 1.0, sluier: 0, stof: 1.4, mist: 0.35, regen: 4, wind: 8 },
-  opklaring: { dek: 0.55, dikte: 0.95, sluier: 0.15, stof: 0.8, mist: 0.03, regen: 0, wind: 7 },
+  helder: { dek: 0.0, dikte: 0.3, sluier: 0.25, stof: 1.0, mist: 0.02, regen: 0, wind: 3, voet: 1.3 },
+  licht: { dek: 0.42, dikte: 0.5, sluier: 0.35, stof: 1.0, mist: 0.03, regen: 0, wind: 5, voet: 1.3 },
+  zwaar: { dek: 1.0, dikte: 0.75, sluier: 0, stof: 1.2, mist: 0.08, regen: 0, wind: 6, voet: 1.3 },
+  mist: { dek: 0.75, dikte: 0.35, sluier: 0, stof: 2.5, mist: 6, regen: 0, wind: 1, voet: 1.3 },
+  regen: { dek: 1.0, dikte: 1.0, sluier: 0, stof: 1.4, mist: 0.35, regen: 4, wind: 8, voet: 1.3 },
+  opklaring: { dek: 0.38, dikte: 0.8, sluier: 0.15, stof: 0.8, mist: 0.03, regen: 0, wind: 7, voet: 0.5 },
 };
-export const GRENS = { dek: [0, 1], dikte: [0.1, 1], sluier: [0, 1], stof: [0.3, 6], mist: [0.005, 20], regen: [0, 20], wind: [0, 25] };
+export const GRENS = { dek: [0, 1], dikte: [0.1, 1], sluier: [0, 1], stof: [0.3, 6], mist: [0.005, 20], regen: [0, 20], wind: [0, 25], voet: [0.3, 2.5] };
 
 /** Halverwege twee soorten weer. Mist en stof gaan als verhouding: van 0,02 naar 6 is halverwege 0,35 en geen 3. */
 export function meng2(a, b, t) {

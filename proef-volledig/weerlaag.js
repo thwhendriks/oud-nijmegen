@@ -1,11 +1,11 @@
 // Het levende weer in de kijker (#264): één toestand (weer.js) stuurt de lucht (lucht.js), het zonlicht en de schaduw, het weerkaatste licht
 // (weerlicht.js), de spiegelbeelden en de mist. Deze module wordt pas opgehaald als het weer aangaat. Staat het uit, dan rekent de kijker als altijd.
-import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my6g1glg';
-import { Lucht, Spiegels } from './lucht.js?v=my6g1glg';
-import { leesLicht } from './motor.js?v=my6g1glg';
-import { Regen } from './regen.js?v=my6g1glg';
-import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my6g1glg';
-import { Weerlicht } from './weerlicht.js?v=my6g1glg';
+import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my72vms1';
+import { Lucht, Spiegels } from './lucht.js?v=my72vms1';
+import { leesLicht } from './motor.js?v=my72vms1';
+import { Regen } from './regen.js?v=my72vms1';
+import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my72vms1';
+import { Weerlicht } from './weerlicht.js?v=my72vms1';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
 const LAMP = (() => { const k = [1.62, 0.92, 0.32], l = lum(k); return k.map((x) => x / l); })();        // gloeilicht, zoals in de bak
@@ -86,9 +86,10 @@ export class Weerlaag {
     weerlicht.reken(zon, this.meteen ? Infinity : 3);
 
     const enc = device.createCommandEncoder();
-    // Een nieuwe koepel als de wolken 100 m verder zijn: bij gewone wind om de 6 tot 8 s. Verandert het weer, of gaat de tijd snel, dan om de 1,5 s
+    // Een nieuwe koepel als de wolken 100 m verder zijn, en lage wolken eerder: bij gewone wind om de 3 tot 8 s. Verandert het weer, of gaat de tijd snel, dan om de 1,5 s. Slaat het weer
+    // om, dan om de 0,4 s
     const snel = Math.hypot(...waait.hoog) * haast;
-    lucht.reken(enc, { deel: dtLucht || anders || vlug ? dt / (vlug ? 0.4 : anders ? 1.5 : klem(100 / Math.max(snel, 0.1), 1.5, 8)) : 0 });
+    lucht.reken(enc, { deel: dtLucht || anders || vlug || lucht.vlot ? dt / (vlug || lucht.vlot ? 0.4 : anders ? 1.5 : klem((100 * lucht.hang.maat) / Math.max(snel, 0.1), 1.5, 8)) : 0 });
     // Het tempo hangt aan de klok en niet aan het aantal beelden: wie stilstaat krijgt er maar tien per seconde. Rustig 60 stukken per seconde, na een sprong 300
     spiegels.reken(enc, this.spiegelNu && !this.meteen ? Infinity : klem(Math.round(dt * (this.spiegelHaast ? 300 : 60)), 1, 24));
     if (this.spiegelHaast && !spiegels.klaar) this.onrustig(3);

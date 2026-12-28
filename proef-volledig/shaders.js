@@ -1,6 +1,6 @@
 // De programma's voor de videokaart (WGSL). De kleuring volgt die van de gewone kijker (three.js r188 met de aanpassingen in
 // kijker.js), zodat beide hetzelfde station laten zien.
-import { keer } from './wiskunde.js?v=my6g1glg';
+import { keer } from './wiskunde.js?v=my72vms1';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
@@ -794,16 +794,18 @@ fn oudBeeld(uv: vec2f) -> vec4f {
     let c = vec4f(pu.x * 2.0 - 1.0, 1.0 - pu.y * 2.0, dichtst, 1.0); let w = dot(t.diep, c); let ver = smoothstep(8.0, 14.0, 1.0 / max(w, 1e-6));
     if (dot(t.hoogte, c) < 0.3 * w && ver < 1.0) { hoogstens = min(hoogstens, mix(t.kort.x, 400.0, ver)); if (grens == 0.0) { grens = 1.15 + 8.0 * ver; } }
   }
-  var h = vec4f(0.0); var mee = false;
+  var h = vec4f(0.0); var mee = 0.0;
   if (dichtst <= 0.0 && any(t.wind != vec4f(0.0))) {
     // De wolken drijven: haal hun verleden waar ze toen hingen, anders vegen hun randen uit. Past dat niet bij wat hier nu te zien is, dan zit er iets voor
-    // dat stilstaat (een draad dunner dan een beeldpunt, de zonneschijf), en telt het verleden van deze plek zelf.
+    // dat stilstaat (een draad dunner dan een beeldpunt, de zonneschijf), en telt het verleden van deze plek zelf. Dat vloeit over: een wolk die van vorm
+    // verandert past nooit precies, en met een harde grens kwamen er scherfjes in zijn rand. En het telt dan
+    // korter mee, anders blijft er een vlek van de oude vorm hangen.
     let c = vec4f(pu.x * 2.0 - 1.0, 1.0 - pu.y * 2.0, 0.0, 1.0); let l = v + t.wind * max(dot(t.hoogte, c), 0.0); let toen = uv + vec2f(l.x / l.w * 0.5 + 0.5, 0.5 - l.y / l.w * 0.5) - pu;
     if (l.w > 0.0 && all(toen > vec2f(0.0)) && all(toen < vec2f(1.0))) {
-      h = oudBeeld(toen); let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * 1.5 + 0.004; mee = all(abs(h.rgb - gem) < spr);
+      h = oudBeeld(toen); let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * 1.5 + 0.004; let af = abs(h.rgb - gem) - spr; mee = 1.0 - smoothstep(0.01, 0.05, max(af.x, max(af.y, af.z)));
     }
   }
-  if (!mee) { h = oudBeeld(was); }
+  if (mee < 1.0) { h = mix(oudBeeld(was), h, mee); if (dichtst <= 0.0 && any(t.wind != vec4f(0.0))) { hoogstens = min(hoogstens, mix(10.0, 32.0, mee)); } }
   var k = h.rgb; var tel = min(h.a, hoogstens);
   if (grens > 0.0) {
     let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * grens + 0.0015;
