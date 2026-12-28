@@ -3,6 +3,7 @@
 import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
 import { Lucht, Spiegels } from './lucht.js';
 import { leesLicht } from './motor.js';
+import { Rondkijk } from './rondkijk.js';
 import { Regen } from './regen.js';
 import { LAMP } from './shaders.js';
 import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js';
@@ -27,6 +28,7 @@ export class Weerlaag {
     Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein], [2, binnen]], { laag: 2, inhoud, weerlicht, lamp: LAMP }), donker: model.donker.slice() });
     if (inhoud.weer.dak) x.regen = await Regen.maak(device, { beeldBuf: motor.beeldBuf, formaat: motor.schermFormaat, dak: new Uint8Array(await haal('weer_dak.bin')), info: inhoud.weer.dak });
     x.over = (pas, z) => x.leeft && x.regen?.teken(pas, { ...z, helder: x.hemel.map((v) => { const l = (v / Math.PI) * z.belichting; return l / (l + 0.2); }) });        // een druppel laat de lucht zien, zo licht als die op het scherm is
+    x.rond = await Rondkijk.maak(motor, telefoon ? 512 : 768);
     weerlicht.bijNieuw = () => onrustig(20);
     return x;
   }
@@ -34,7 +36,7 @@ export class Weerlaag {
   begin() {
     const { model, motor } = this;
     model.donker.fill(0);                       // zonkant.mjs liet weg wat bij de zon van de bak geen schaduw geeft
-    motor.weerlicht = this.weerlicht; motor.groep0 = null; motor.nieuweZon();
+    motor.weerlicht = this.weerlicht; motor.zetRond(this.rond); motor.nieuweZon();
   }
   /** Zet tijd (Date, of null: de zon van de bak), soort weer of tempo (zoveel keer de echte snelheid; 0 is stil).
    *  ruw: het weer als getallen, zoals in SOORTEN. dek: van (halfbewolkt, of dit weer) bij 0 tot grijs bij 1. duur: na hoeveel seconden 63% van een verandering er is (zie stap in weer.js). */
@@ -130,13 +132,13 @@ export class Weerlaag {
     return this.licht;
   }
   get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS]; }
-  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + (this.regen?.bytes || 0); }
+  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.rond.bytes + (this.regen?.bytes || 0); }
   /** Ruimt alles op en zet de kijker terug zoals hij gebakken is. */
   weg() {
     const { motor, spiegels } = this, enc = motor.device.createCommandEncoder();
     spiegels.begin(null); spiegels.reken(enc, Infinity); motor.device.queue.submit([enc.finish()]);
-    this.model.donker.set(this.donker); motor.weerlicht = null; motor.groep0 = null; motor.nieuweZon();
-    spiegels.weg(); this.regen?.weg(); this.lucht.weg(); this.weerlicht.weg();
+    this.model.donker.set(this.donker); motor.weerlicht = null; motor.zetRond(null); motor.nieuweZon();
+    spiegels.weg(); this.rond.weg(); this.regen?.weg(); this.lucht.weg(); this.weerlicht.weg();
     this.onrustig(60);
   }
 }

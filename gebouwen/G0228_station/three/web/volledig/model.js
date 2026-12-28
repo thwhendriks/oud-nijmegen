@@ -79,9 +79,11 @@ export class Model {
   /** Kiest de blokjes voor een beeld (z.oog, z.perRad, z.drempel in beeldpunten, z.grover voor [buiten, binnen], z.dek: wat achter een gebouw
    *  schuilgaat) of voor een schaduwkaart (z.fout in meters). */
   kies(z, uit) {
-    const { G, dag, goed, open, px, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig, donker } = this, nG = this.groepen.length;
+    const { G, dag, open, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig, donker } = this, nG = this.groepen.length;
+    const { px = this.px, goed = this.goed } = uit;        // een ander beeld onthoudt het zijne apart: weeg() gaat over het beeld zelf
     const telB = (uit.telB ||= new Uint32Array(nG)), telH = (uit.telH ||= new Uint32Array(nG)), dichtst = (uit.dichtst ||= new Float32Array(nG));
-    const v = vlakkenVan(z.vp, !!z.fout), nv = v.length, [X, Y, Z] = z.oog || [0, 0, 0];
+    let v = vlakkenVan(z.vp, !!z.fout); if (z.voor) v = Float64Array.of(...v, ...z.voor);        // voor: alleen wat aan deze kant van een vlak ligt (rondkijk.js)
+    const nv = v.length, [X, Y, Z] = z.oog || [0, 0, 0];
     if (z.fout) for (let g = 1; g < G; g++) goed[g] = dag[g * 7 + 6] <= z.fout || !open[g] ? 1 : 0;
     else {
       const kB = z.perRad / z.grover[0], kH = z.perRad / z.grover[1];
