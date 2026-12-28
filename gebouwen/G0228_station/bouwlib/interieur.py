@@ -408,25 +408,36 @@ def onder_dak(B, p, marge=.12):
     """Snijd het hoge gewelf af waar het door de kap zou steken, en sluit het met een schuin vlak onder het dak.
 
     Bij de voorgevel en bij het perron begint het hoofddak nog laag. Daar ligt de zijkant van de middenstrook
-    onder de dakvoet van het dwarsdak (959-3209, goot op 13,95 m), lager dan de kruin van het gewelf."""
+    onder de dakvoet van het dwarsdak (959-3209, goot op 13,95 m), lager dan de kruin van het gewelf.
+
+    Alleen in de middenstrook. In de zijbeuken past alles onder het echte dak: dat heeft een holle voet en ligt aan de rand hoger dan het
+    doorgetrokken steile vlak waarlangs hier gesneden wordt (#288)."""
     d = dakvlakken(p)
     midden, half = (p.a+p.b)/2, (p.y0+p.y1)/2
     (z1, h1), (z2, h2) = d["steil"], d["flauw"]
+    strook = p.assen[1]-midden+.02      # tot de scheibogen
+    dak = Dak(p.m, p.r)
     for zijde in (-1, 1):
         for y0, dy, eind in ((p.y0, 1, p.v), (p.y1, -1, p.achter)):
             zm, hm = d["hoofd"][dy]
             # Normaal naar buiten van het stuk boven het dak: naar beneden, dus de dakvlakken omgekeerd.
             boven = [((midden, 0, z1-marge), (-zijde*h1, 0, -1)), ((midden, 0, z2-marge), (-zijde*h2, 0, -1)),
                      ((0, y0, zm-marge), (0, dy*hm, -1)), ((midden, 0, 0), (-zijde, 0, 0)), ((0, half, 0), (0, dy, 0))]
+            # Naast de middenstrook alleen de muur boven de zuilen, en pas boven de laagste plek van het echte dak: het plafond ligt daaronder.
+            laag = min(dak.hoogte(midden+zijde*strook, y) for y in (p.d, p.achter))-.05
+            grens = (midden+zijde*strook, 0, 0)
+            weg = [boven+[(grens, (zijde, 0, 0))],
+                   boven+[(grens, (-zijde, 0, 0)), ((midden+zijde*(p.b-midden), 0, 0), (zijde, 0, 0)), ((0, 0, laag), (0, 0, -1))]]
             geknipt = 0
             for naam, vlakken in B.delen.items():
                 uit = []
                 for v in vlakken:
-                    if max(q.z for q in v[1]) > d["dwars"](half)-marge and raakt(v, boven):
-                        uit += buiten_volume(v, boven)
-                        geknipt += 1
-                    else:
-                        uit.append(v)
+                    stukken = [v]
+                    for volume in weg if max(q.z for q in v[1]) > d["dwars"](half)-marge else ():
+                        if raakt(v, volume):
+                            stukken = [r for q in stukken for r in buiten_volume(q, volume)]
+                            geknipt += 1
+                    uit += stukken
                 vlakken[:] = uit
             # De muur boven de zuilen is iets breder dan het risaliet. Waar hij boven het hoofddak uitkomt
             # houdt hij op achter de zijwand van het dwarsdak.
@@ -440,7 +451,7 @@ def onder_dak(B, p, marge=.12):
                 continue
             B.kies("gewelf")
             # De nis van het risaliet is smaller dan de middenstrook, die tot de scheibogen loopt.
-            top, xs = p.midtop, (0, d["knik"], p.b-p.kop-midden, p.assen[1]-midden+.02)
+            top, xs = p.midtop, (0, d["knik"], p.b-p.kop-midden, strook)
             def z(x, y):
                 return d["dwars"](x)-marge, zm+(y-y0)*dy*hm-marge
             diep = y0+dy*(top+marge-zm)/hm

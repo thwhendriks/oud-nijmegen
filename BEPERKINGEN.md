@@ -193,9 +193,10 @@ in de renders zijn deze kamers nog leeg.
 
 **34. In de gewone kijker kijk je op veel plekken door het gebouw heen.** Dat komt door de lege kamers van punt 33. De
 kijker laat ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten. In het volledige model (punt 37)
-is dit opgelost ([issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)), op één plek na: kijk je in een
-zijbeuk van de hal recht omhoog, dan zie je boven de gaanderij een zwarte spleet tussen het plafond en de buitenmuur
-([issue 288](https://github.com/thwhendriks/oud-nijmegen/issues/288)). De gewone kijker krijgt de kamers pas als hij
+is dit opgelost ([issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)). De zwarte spleet boven de gaanderij,
+die je zag als je in een zijbeuk van de hal recht omhoog keek, is in het model dicht
+([issue 288](https://github.com/thwhendriks/oud-nijmegen/issues/288)); in de kijkers verdwijnt hij pas als die opnieuw
+worden gebouwd. De gewone kijker krijgt de kamers pas als hij
 opnieuw wordt gebouwd.
 
 **35. De omgeving is nog niet als geheel getoetst.** Buiten het gebouw valt niet alles samen met de luchtfoto's

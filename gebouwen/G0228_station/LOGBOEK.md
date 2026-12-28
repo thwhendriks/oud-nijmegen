@@ -4653,3 +4653,13 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
 - **Beslag.** Kruk 0,08 m (hal) en 0,11 m (vleugels) hoger; hengsels naar de foto. Het onderste hengsel van de haldeur is te donker om te zien (B).
 - **Geldt ook voor de vleugels en voor de halkant** van de deuren, die uit dezelfde functie komen. De halkant blijft een aanname (C).
 - **Toets.** Renders vanaf de camera's van beide foto's, naast de foto. Buitenkant bouwen 139 s.
+
+## 28-12-2026: spleet boven de gaanderij dicht (#288, Claude Code)
+
+- **Oorzaak.** `onder_dak()` sneed in de zijbeuken plafond en muur af langs het doorgetrokken steile dakvlak. Het echte dak heeft een holle voet en ligt daar hoger.
+- **Oplossing.** Het afsnijden gebeurt alleen nog in de middenstrook, en bij de muur boven de zuilen pas boven de laagste plek van het echte dak.
+  Zonder dat tweede stuk stak die muur door het dak; de pasproef vond dat.
+- **Toets.** 76.800 stralen vanaf de vloer van beide zijbeuken naar de naad tussen plafond en muur. In het vorige model bereikten 2.922 ervan de
+  buitenkant, nu geen enkele. De pasproef slaagt.
+- **W27 verbeterd:** boven de gaanderij horen geen eigen ribgewelfjes. Het vlakke plafond blijft, als aanname (C).
+- **Nog te doen.** Het licht van de hal opnieuw bakken, samen met de open deuren van #308.

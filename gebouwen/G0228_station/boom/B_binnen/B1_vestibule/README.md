@@ -95,7 +95,7 @@ Elke waarneming staat in het dossier van het onderdeel waar ze bij hoort:
 | W20, W21 | gekanteelde kroon van het tochtportaal; de lambrisering loopt erachter door (F65729) | B1.8 |
 | W22, W23 | gaanderij boven de deuren diep, voor het hoge raam ondiep (F65729) | B1.3 |
 | W24, W25, W29, W30, W34 | verdiepte panelen onder de bogen, kraagstenen, geschilderd wapen, glas in de ramen, nis (F65729) | B1.1 |
-| W26, W27 | hangende ornamenten waar de ribben samenkomen; gewelfjes boven gaanderij en nissen (F65729) | B1.4 |
+| W26, W27 | hangende ornamenten waar de ribben samenkomen; gewelfjes boven de nissen (F65729); boven de gaanderij niet, zie B1.4 | B1.4 |
 | W28 | grote bogen licht, kleine bogen in twee tinten (F65729) | B1.12 |
 | W31 | trossen onder de halsring van de kapitelen (F65729) | B1.5.2 |
 | W32 | benedenzone van de noordwand: blinde bogen, deuren, lambrisering (F65729) | B1.2 |
