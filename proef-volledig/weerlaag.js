@@ -1,12 +1,13 @@
 // Het levende weer in de kijker (#264): één toestand (weer.js) stuurt de lucht (lucht.js), het zonlicht en de schaduw, het weerkaatste licht
 // (weerlicht.js), de spiegelbeelden en de mist. Deze module wordt pas opgehaald als het weer aangaat. Staat het uit, dan rekent de kijker als altijd.
-import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my75t28j';
-import { Lucht, Spiegels } from './lucht.js?v=my75t28j';
-import { leesLicht } from './motor.js?v=my75t28j';
-import { Regen } from './regen.js?v=my75t28j';
-import { LAMP } from './shaders.js?v=my75t28j';
-import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my75t28j';
-import { Weerlicht } from './weerlicht.js?v=my75t28j';
+import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my79d4f1';
+import { Lucht, Spiegels } from './lucht.js?v=my79d4f1';
+import { leesLicht } from './motor.js?v=my79d4f1';
+import { Rondkijk } from './rondkijk.js?v=my79d4f1';
+import { Regen } from './regen.js?v=my79d4f1';
+import { LAMP } from './shaders.js?v=my79d4f1';
+import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my79d4f1';
+import { Weerlicht } from './weerlicht.js?v=my79d4f1';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
 
@@ -27,6 +28,7 @@ export class Weerlaag {
     Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein], [2, binnen]], { laag: 2, inhoud, weerlicht, lamp: LAMP }), donker: model.donker.slice() });
     if (inhoud.weer.dak) x.regen = await Regen.maak(device, { beeldBuf: motor.beeldBuf, formaat: motor.schermFormaat, dak: new Uint8Array(await haal('weer_dak.bin')), info: inhoud.weer.dak });
     x.over = (pas, z) => x.leeft && x.regen?.teken(pas, { ...z, helder: x.hemel.map((v) => { const l = (v / Math.PI) * z.belichting; return l / (l + 0.2); }) });        // een druppel laat de lucht zien, zo licht als die op het scherm is
+    x.rond = await Rondkijk.maak(motor, telefoon ? 512 : 768);
     weerlicht.bijNieuw = () => onrustig(20);
     return x;
   }
@@ -34,7 +36,7 @@ export class Weerlaag {
   begin() {
     const { model, motor } = this;
     model.donker.fill(0);                       // zonkant.mjs liet weg wat bij de zon van de bak geen schaduw geeft
-    motor.weerlicht = this.weerlicht; motor.groep0 = null; motor.nieuweZon();
+    motor.weerlicht = this.weerlicht; motor.zetRond(this.rond); motor.nieuweZon();
   }
   /** Zet tijd (Date, of null: de zon van de bak), soort weer of tempo (zoveel keer de echte snelheid; 0 is stil).
    *  ruw: het weer als getallen, zoals in SOORTEN. dek: van (halfbewolkt, of dit weer) bij 0 tot grijs bij 1. duur: na hoeveel seconden 63% van een verandering er is (zie stap in weer.js). */
@@ -130,13 +132,13 @@ export class Weerlaag {
     return this.licht;
   }
   get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS]; }
-  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + (this.regen?.bytes || 0); }
+  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.rond.bytes + (this.regen?.bytes || 0); }
   /** Ruimt alles op en zet de kijker terug zoals hij gebakken is. */
   weg() {
     const { motor, spiegels } = this, enc = motor.device.createCommandEncoder();
     spiegels.begin(null); spiegels.reken(enc, Infinity); motor.device.queue.submit([enc.finish()]);
-    this.model.donker.set(this.donker); motor.weerlicht = null; motor.groep0 = null; motor.nieuweZon();
-    spiegels.weg(); this.regen?.weg(); this.lucht.weg(); this.weerlicht.weg();
+    this.model.donker.set(this.donker); motor.weerlicht = null; motor.zetRond(null); motor.nieuweZon();
+    spiegels.weg(); this.rond.weg(); this.regen?.weg(); this.lucht.weg(); this.weerlicht.weg();
     this.onrustig(60);
   }
 }

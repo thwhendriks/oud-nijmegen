@@ -1,7 +1,7 @@
 // Het spiegelbeeld in een vloer: het model nog eens getekend, vanaf een oog dat even diep onder de vloer zit als het echte oog erboven. Dat klopt op elke plek:
 // in een plas staat het station waar het hoort, en in de halvloer de lampen en de ramen. Een rondom-beeld (RONDOM in shaders.js) is op één plek gemaakt, en
-// klopt alleen daar. Voor ruiten, muren en ijzer blijft dat rondom-beeld in gebruik.
-import { een, keer, kijk, omgekeerd, perspectief } from './wiskunde.js?v=my75t28j';
+// klopt alleen daar. Ruiten hebben hun eigen beeld (rondkijk.js); muren en ijzer gebruiken het vaste beeld nog.
+import { een, keer, kijk, omgekeerd, perspectief } from './wiskunde.js?v=my79d4f1';
 
 export const DEEL = 0.5;            // breedte van het spiegelbeeld tegen die van het scherm
 const RUIMER = [1.25, 1.12];        // wijder dan het beeld zelf, opzij en in de hoogte: een golfje of een schuine steen kijkt net naast de rand

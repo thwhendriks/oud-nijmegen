@@ -3,7 +3,7 @@
 //
 // Per vak staat er hoeveel licht een vlak vangt dat naar x, -x, y, -y, z of -z kijkt. Alleen de standen rond de zon van nu staan in het geheugen. Het
 // mengen gaat plak voor plak, een paar per beeld: een heel raster in één keer duurt op een Mac al tot 9 ms, en dan hapert het beeld.
-import { RASTER } from './shaders.js?v=my75t28j';
+import { RASTER } from './shaders.js?v=my79d4f1';
 
 const { blok: BLOK, naast: NAAST, stops: STOPS, onder: ONDER } = RASTER, RAND = BLOK.map((x) => x + 1);
 

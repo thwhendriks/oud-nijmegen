@@ -4,10 +4,10 @@
 // wolken worden met stralen door een laag met echte dikte gerekend. Dat is te zwaar om elk beeld te doen, dus het gebeurt vooraf in een koepelbeeld,
 // een paar rijen per beeld. In de koepel staat geen kleur, maar hoeveel zon en hoeveel hemellicht elke plek vangt: zakt de zon, dan kleuren
 // de wolken meteen mee, ook als de koepel nog niet opnieuw is gerekend.
-import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my75t28j';
-import { BEELD, KANT, KUBUS, RASTER_LEES, RONDOM_UV, VERTE, VLAK, halMaten } from './shaders.js?v=my75t28j';
-import { zonderOverrides } from './vast.js?v=my75t28j';
-import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js?v=my75t28j';
+import { SkyAtmosphereLutRenderer, makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my79d4f1';
+import { BEELD, KANT, KUBUS, RASTER_LEES, RONDOM_UV, VERTE, VLAK, halMaten } from './shaders.js?v=my79d4f1';
+import { zonderOverrides } from './vast.js?v=my79d4f1';
+import { WIND, dampkring, doorDampkring, onderDek, schijf, stand, wind } from './weer.js?v=my79d4f1';
 
 // zon: hoogste waarde in de koepel. voet en dik: onderkant en dikte van gewone wolken (km); midden: op dat deel van hun dikte verschuiven ze.
 export const KOEPEL = { zon: 8, voet: 1.3, dik: 1.3, midden: 6 / 13 };
