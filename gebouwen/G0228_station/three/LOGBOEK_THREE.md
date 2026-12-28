@@ -3167,3 +3167,17 @@ Tim vond de wolken iets te langzaam. Ze dreven op ware snelheid, maar hingen all
 - **Aannames (C).** 500 m, 38%, de maat en de groei zijn keuzes op het oog.
 - **Gemeten in Chromium.** Licht bewolkt is bij een stilstaande lucht gelijk aan eerst (0,003 en 0,02 van 255). Opklaring, 1100 x 700, lucht vol in beeld: 2,9 en nu 2,7 ms. De koepel wordt bij opklaring om de 3 in plaats van 6 seconden ververst. Op een telefoon niet gemeten.
 - **Nog niet.** Het weer van nu in Nijmegen gebruikt nog altijd wolken op 1,3 km.
+
+## 28 december 2026: spiegelingen in de vloeren (#304, stap 1, Claude Opus 5.6)
+
+Tim zag dat de plassen op het stationsplein niet klopten, en dat er 's nachts in de hal een gekke textuur in de weerspiegeling zat. Beide kwamen van hetzelfde: het spiegelbeeld was op één vaste plek gemaakt, en klopt alleen daar.
+
+- **Echt spiegelbeeld.** `spiegel.js` tekent het model nog eens, vanaf een oog dat even diep onder de vloer zit als jij erboven. In een plas staat het station nu waar het hoort, en in de halvloer de ramen en de lampen. Het beeld is half zo breed en half zo hoog als het scherm. Er is er één tegelijk: buiten voor de straat, binnen voor de hal. Bij de deur vloeit het ene in 0,2 seconde weg voordat het andere opkomt.
+- **Ruwe steen.** Eén straal is alleen goed voor water. Natte steen middelt acht stralen, verdeeld zoals de ruwheid het vraagt (GGX). Zo wordt een verlicht raam in de natte straat een lange streep.
+- **Lampen en klokken in het donker.** De bollen en de wijzerplaten gaven 's nachts nog wit daglicht. Dat viel niet op, tot ze in de straat spiegelden. Bollen geven nu gloeilicht. Een wijzerplaat is een paar keer zo licht als een verlicht raam (aanname, C).
+- **Donkere veeg na het opdrogen.** Toen het licht werd berekend lagen er al plassen, en daar was de steen bijna zwart. Die kleur zat in de lichtkaart van de kasseien: midden in een plas was 1/26 van het licht over. `zonderPlas` in `shaders.js` deelt dat eruit met de plassenkaart, tot hoogstens het licht op de straat eromheen. Gemeten op zes plassen. De stenen rond een plas worden daardoor in de regen ook gewoon nat.
+- **Geen licht onder de muren door.** Vlak voor een muur keek het wazige spiegelbeeld onder de muurvoet door naar buiten: witte randjes langs de plint. Het houdt nu op bij de muren van de hal. Waar die staan is gemeten in het model.
+- **Bekeken.** Plein en hal, elk bij negen standen: heldere ochtend, wolken, grijs, mist, regen, opklaring in de avond, schemer, heldere nacht en regen in de nacht. Lopen door de deur, heen en terug: het verschil per beeld is hoogstens 9% van het spiegelbeeld.
+- **Kosten op de Mac mini, mediaan per beeld.** 1440 x 900: hal van 7,6 naar 8,5 ms, plein bij regen in de nacht van 8,1 naar 9,9 ms. Telefoonformaat (390 x 844, drie punten per beeldpunt): hal van 8,1 naar 10,7 ms, plein van 13,1 naar 16,9 ms. Geheugen op telefoonformaat: 14 MB erbij. Op een echte telefoon niet gemeten.
+- **Bij droog weer** wordt het spiegelbeeld van het plein niet getekend: droge steen is te ruw om iets te laten zien.
+- **Nog niet.** Ruiten, ijzer en tegels gebruiken de vaste beelden nog (stap 2 en 3). Bomen staan in het spiegelbeeld, gras niet.
