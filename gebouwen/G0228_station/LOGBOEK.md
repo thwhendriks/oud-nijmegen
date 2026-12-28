@@ -4699,3 +4699,5 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
 - **Schroten.** De naden liggen nu om de 11,85 cm, onder elk klaverblad, zoals op F33162. Dat was een geschatte 10,5 cm.
 - **Vloer.** Elk vloerdeel is een eigen vlak, in drie tinten.
 - **Een restauratie met AI** van F33162 gaf de richting voor de kleur, maar is geen bron. Ze tekent de schroten glad en maakt van de bovenste rij van het fries klavers.
+- **Alleen in de kijker, en al langer zo.** De vloer van de kamer boven de zaal zakte 38 cm door het plafond en bedekte balken en gewelfjes. Die vloer ligt nu net
+  boven het gewelf. De vitrage aan het perron stak door het houtwerk; in deze zaal is ze weg, want F33162 toont geen gordijnen en de deuren staan open.

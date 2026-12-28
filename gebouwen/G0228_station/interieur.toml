@@ -1666,6 +1666,7 @@ deuren = [["plein", 51.2, 52.1]]
 # Vitrage en gordijnen achter het glas. Een soort is een lijst delen [van, tot, onder, boven], elk als deel van het raam (0 = links en onder).
 # ramen: [hart van het raam, laag, soort], aan het plein. Aan het perron hangt in een kamer die van gevel tot gevel loopt overal vitrage: anders
 # kijk je van het perron door twee ramen naar het plein, en dat wil de gebruiker niet (24 en 25-12-2026). Dat laatste staat op geen foto. C.
+# Uitzondering: de wachtkamer 3e klasse. Die is uitgewerkt en de deuren staan open (#308); F33162 toont daar geen gordijnen.
 [kamers.vitrage]
 bron = "F33189 (1935): zuidelijk hoekgebouw, beneden lichte vitrage onderin, boven gordijnen opzij; F33035 (1930): restauratie, vitrage onder en boven; GN8178 en GN8177 (1940): kapsalon, vitrage onder en boven, en bij de gang en de chef witte onderste ruiten"
 methode = "Soort en plaats van de foto's, hoogte op het oog. De assen zonder foto zijn gelijk aan hun buren (C)."
