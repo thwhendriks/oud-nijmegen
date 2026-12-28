@@ -397,9 +397,8 @@ fn spiegeling(plek: vec3f, V: vec3f, N: vec3f, ruw: f32, waar: i32) -> vec3f {
 /** Zoekt langs een straal wat er te zien is in een van de twee beelden van rondkijk.js. rgb: hoe fel; w: hoe zeker. */
 fn verteRond(a: f32) -> f32 { return 4.0 / max(a * a, 1e-5) - 4.0; }
 fn zoekRond(p: vec3f, r: vec3f, laag: i32, licht: f32, ruis: f32) -> vec4f {
-  // Ligt deze ruit voor dat beeld achter iets anders, dan weet het niet wat hij ziet
-  let hier = length(p); let zicht = 1.0 - smoothstep(0.4, 1.2, hier * 0.95 - verteRond(textureSampleLevel(rondomScherp, klem, p, laag, 0.0).a));
-  if (zicht <= 0.0) { return vec4f(0.0); }
+  // Ligt deze ruit voor dat beeld achter iets anders, zoals het portaal, volg de straal dan tot hij daarachter vandaan komt
+  let hier = length(p); var vrij = hier * 0.95 - verteRond(textureSampleLevel(rondomScherp, klem, p, laag, 0.0).a) < mix(0.4, 1.2, ruis);
   // Vanaf de ruit tot oneindig ver draait de blik vanuit het hart van p naar r. Ga dat in gelijke hoeken langs, tot de straal ergens achter verdwijnt
   let a = p / hier; let hoek = acos(clamp(dot(a, r), -0.9999, 1.0)); var q = r; var raak = false;
   if (hoek > 0.001) {
@@ -407,7 +406,8 @@ fn zoekRond(p: vec3f, r: vec3f, laag: i32, licht: f32, ruis: f32) -> vec4f {
     for (var i = 0.0; i < n; i += 1.0) {
       let f = hoek * (i + mix(0.5, 1.0, ruis)) / n; if (f >= hoek) { break; }
       let w = a * sin(hoek - f) + r * sin(f); let d = hier * s / sin(hoek - f); let t = verteRond(textureSampleLevel(rondomScherp, klem, w, laag, 0.0).a);
-      if (d > t) {
+      if (!vrij) { vrij = d < t; }
+      else if (d > t) {
         let eerder = hier * s / sin(hoek - van);
         if (d - t < 0.5 + 1.2 * (d - eerder)) {
           var x = van; var z = f;
@@ -420,8 +420,8 @@ fn zoekRond(p: vec3f, r: vec3f, laag: i32, licht: f32, ruis: f32) -> vec4f {
   }
   let k = textureSampleLevel(rondomScherp, klem, q, laag, 0.0); let c = min(k.rgb, vec3f(0.997)); let c2 = c * c;
   // Niets geraakt: dan is het de lucht of iets heel ver weg. Staat er in het beeld toch iets dichtbij voor, dan is niet bekend wat erachter zit
-  let zeker = select(mix(1.0, smoothstep(40.0, 120.0, verteRond(k.a)), smoothstep(0.004, 0.02, hoek)), 1.0, raak);
-  return vec4f(c2 / (1.0 - c2) * licht, zicht * zeker);
+  let zeker = select(mix(1.0, smoothstep(40.0, 120.0, verteRond(k.a)), select(1.0, smoothstep(0.004, 0.02, hoek), vrij)), 1.0, raak);
+  return vec4f(c2 / (1.0 - c2) * licht, zeker);
 }
 /** Wat een ruit spiegelt, uit het rondom-beeld van nu. w: hoeveel dat telt; de rest komt uit het beeld uit Blender. */
 fn omzicht(plek: vec3f, r: vec3f, ruis: f32) -> vec4f {

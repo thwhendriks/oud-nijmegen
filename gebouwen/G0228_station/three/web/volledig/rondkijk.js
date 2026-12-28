@@ -9,11 +9,13 @@ import { een, keer, omgekeerd, perspectief } from './wiskunde.js';
 const DICHTBIJ = 0.05, K = 0.9;
 const OVER = 0.35;                  // s: zo lang vloeit het nieuwe beeld in
 const OPNIEUW = { ver: 1.5, licht: 0.1, na: 3 };       // na zoveel meter lopen, zoveel stops ander licht, of zoveel seconden (de wolken drijven)
+const VER_WEG = 150;                // m: verder weg is van een ruit niets meer te zien
 const TE_VER = 12;                  // m: verder weg klopt er te weinig van, en geldt het beeld uit Blender
-/** De vlakken waar de ruiten in liggen: z (m), welke kant ze op kijken, en van en tot welke x. Gemeten in het model, op 0,1 m. */
+/** De vlakken waar de ruiten in liggen: z (m), welke kant ze op kijken, en van en tot welke x. Gemeten in het model, op 1 cm: vlak achter het glas hangen gordijnen. Liggen er
+ *  een paar vlak achter elkaar, dan telt het voorste. */
 const VLAKKEN = {
-  buiten: [[1.9, 1, -5.3, 5.3], [-0.85, 1, -15, 15], [-2.3, 1, -100, 100], [-15.05, -1, -100, 100], [-28.5, 1, -100, 100]],
-  hal: [[-0.95, -1, -15, 15], [-9.5, 1, -7, 7], [-15.05, 1, -15, 15]],
+  buiten: [[1.98, 1, -5.3, 5.3], [-0.78, 1, -15, 15], [-2.26, 1, -100, 100], [-15.12, -1, -100, 100], [-28.58, 1, -100, 100]],
+  hal: [[-0.94, -1, -15, 15], [-9.62, 1, -7, 7], [-15.08, 1, -15, 15]],
 };
 const MEE = 0.5;                    // sta je stil, dan telt het vorige beeld voor dit deel mee: zo worden de randen glad
 // Per kant: waar hij heen kijkt, en wat er in het beeld naar rechts en naar boven ligt. Zelfde volgorde als KANT in shaders.js
@@ -22,13 +24,14 @@ const inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], verte = (a, b) =>
 /** De camera voor een kant. Een kubus wordt van binnenuit bekeken, dus in spiegelbeeld. De camera tekent gewoon, en KLAAR draait links en rechts om. */
 const camera = ([voor, rechts, op], p) => { const r = rechts.map((v) => -v); return Float64Array.of(r[0], op[0], -voor[0], 0, r[1], op[1], -voor[1], 0, r[2], op[2], -voor[2], 0, -inp(r, p), -inp(op, p), inp(voor, p), 1); };
 
-/** In welk vlak ligt de ruit waar je naar kijkt? Geeft [z, kant], of null als je nergens een ruit voor je hebt: dan geldt de plek van je oog zelf. */
-function vlakVoor([x, y, z], yaw, binnen) {
-  let beste = null, dichtst = 60;
-  const rx = -Math.sin(yaw), rz = -Math.cos(yaw);
+/** Voor welk vlak met ruiten wordt het beeld gemaakt? Het voorste dat in beeld is: wat uitsteekt, zoals het portaal, staat anders in de weg. Geeft [z, kant], of null als je
+ *  nergens een ruit voor je hebt: dan geldt de plek van je oog zelf. half: halve kijkhoek opzij. nu: het vlak van dit moment, dat iets langer blijft gelden. */
+function vlakVoor([x, , z], yaw, half, binnen, nu) {
+  let beste = null, dichtst = VER_WEG;
   for (const [plek, kant, van, tot] of VLAKKEN[binnen ? 'hal' : 'buiten']) {
-    const voor = (z - plek) * kant, t = voor / Math.max(-rz * kant, 1e-3), hier = x + rx * t;
-    if (voor > 0.3 && -rz * kant > 0.25 && t < dichtst && hier > van && hier < tot) { dichtst = t; beste = [plek, kant]; }
+    const voor = (z - plek) * kant, rand = half + (nu?.[0] === plek ? 0.1 : 0), a = yaw - (kant > 0 ? 0 : Math.PI), hier = a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+    const [p, q] = [van, tot].map((v) => Math.atan2((x - v) * kant, voor)).sort((v, w) => v - w);
+    if (voor > 0.3 && voor < dichtst && q > hier - rand && p < hier + rand) { dichtst = voor; beste = [plek, kant]; }
   }
   return beste;
 }
@@ -48,7 +51,8 @@ struct Kant { maat: vec4f, vlak: vec4f };       // maat: beeldpunten van het get
     let d = textureLoad(diepte, q, 0); let c = min(textureSampleLevel(kleur, lin, w / vec2f(textureDimensions(kleur)), 0.0).rgb, vec3f(60.0));
     let r = vec3f((vec2f(q) + 0.5) / u.x * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), 1.0);
     let onder = select(d, dot(k.vlak.xyz, r) - (1.0 - d) / max(k.vlak.w, 1e-3), k.vlak.w > 0.0);        // de diepte telt vanaf het glas, zoals in spiegel.js vanaf de vloer
-    let ver = select(1e5, min(u.z / max(onder, 1e-7) * length(r), 1e5), d > 0.0);
+    var ver = select(1e5, min(u.z / max(onder, 1e-7) * length(r), 1e5), d > 0.0);
+    if (k.vlak.w > 0.0 && dot(k.vlak.xyz, r) <= 0.0) { ver = 0.0; }        // van het glas af: onbekend
     som += vec4f(sqrt(c / (1.0 + c)), 1.0 / sqrt(1.0 + ver * 0.25));
   }
   return mix(som * 0.25, textureLoad(oud, vec2i(p.xy), 0), u.w);
@@ -76,7 +80,7 @@ export class Rondkijk {
     this.vorige = nu;
     // Na een sprong in plaats, tijd of weer klopt er niets meer van
     if (z.meteen) { this.heeft = false; this.sterk = 0; this.over = 1; this.ronde = null; return; }
-    const vlak = vlakVoor(z.oog, z.yaw, binnen), hart = vlak ? [z.oog[0], z.oog[1], 2 * vlak[0] - z.oog[2]] : z.oog, ander = vlak?.[0] !== this.vlak?.[0] || vlak?.[1] !== this.vlak?.[1];
+    const [B, H] = this.motor.uit, vlak = vlakVoor(z.oog, z.yaw, Math.atan((Math.tan((z.fov * Math.PI) / 360) * B) / H), binnen, this.vlak), hart = vlak ? [z.oog[0], z.oog[1], 2 * vlak[0] - z.oog[2]] : z.oog, ander = vlak?.[0] !== this.vlak?.[0] || vlak?.[1] !== this.vlak?.[1];
     const ver = ander ? 0 : verte(hart, this.hart[laag]), klopt = this.heeft && this.binnen === binnen && ver < TE_VER;
     this.sterk = Math.min(1, Math.max(0, this.sterk + (klopt ? dt : -dt) / 0.2));
     if (this.over < 1) { this.over = Math.min(1, this.over + dt / OVER); return; }
@@ -90,8 +94,8 @@ export class Rondkijk {
       r = this.ronde = { hart: zelfde ? this.hart[laag] : [...hart], vlak, binnen, helder, belichting: zelfde && !anders ? this.licht[laag] : z.belichting, mee: zelfde && !anders ? MEE : 0, haast: !klopt, k: 0 };
       this.nr++;
     }
-    // de kant die van het glas af kijkt, het gebouw in, is leeg
-    if (r.vlak && r.k === (r.vlak[1] > 0 ? 5 : 4)) r.k++;
+    // De kant die van het glas af kijkt, het gebouw in, is onbekend: afstand nul
+    if (r.vlak && r.k === (r.vlak[1] > 0 ? 5 : 4)) this.leeg(r.k++);
     if (r.k < 6 && (r.haast || this.tel++ % 3 === 0)) this.teken(z, r);
     if (r.k < 6) return;
     this.laag = 1 - laag; this.hart[this.laag] = r.hart; this.licht[this.laag] = r.belichting; this.binnen = r.binnen; this.vlak = r.vlak; this.helder = r.helder;
@@ -111,6 +115,11 @@ export class Rondkijk {
     e.setPipeline(this.p);
     e.setBindGroup(0, device.createBindGroup({ layout: this.p.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.u } }, { binding: 1, resource: m.kleur.createView() }, { binding: 2, resource: m.diepte.createView() }, { binding: 3, resource: this.kant[this.laag * 6 + k] }, { binding: 4, resource: m.lin }] }));
     e.draw(3); e.end();
+    device.queue.submit([enc.finish()]);
+  }
+  leeg(k) {
+    const { device } = this.motor, enc = device.createCommandEncoder();
+    enc.beginRenderPass({ colorAttachments: [{ view: this.kant[(1 - this.laag) * 6 + k], loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'store' }] }).end();
     device.queue.submit([enc.finish()]);
   }
   weg() { this.tex.destroy(); this.u.destroy(); }
