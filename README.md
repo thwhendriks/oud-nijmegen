@@ -72,6 +72,7 @@ bouwen kost anderhalf tot enkele uren.
   helling naar het erf van de gasfabriek.
 - **De perrondeuren van de wachtkamer 3e klasse staan binnen niet helemaal recht achter de deuren buiten.** Het verschil
   is nog 2 tot 19 cm. Daarvoor zijn ze binnen 30 tot 67 cm opgeschoven ten opzichte van de foto.
+  De kleuren van het hout en de verf in deze zaal zijn een aanname: er is alleen een zwart-witfoto.
 - **Buiten het gebouw valt nog niet alles samen met de luchtfoto's.** Het hele model wordt later getoetst met een
   vaste set foto's ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
 - **De gasfabriek ontbreekt.** Onder aan de helling ligt een leeg erf, en daar houdt het model op. De meeste bomen en

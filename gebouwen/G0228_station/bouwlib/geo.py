@@ -25,6 +25,21 @@ class Stelsel:
 WERELD = Stelsel((0, 0, 0), (0, -1, 0))  # u = x, d = -y
 
 
+def houtrichting(vlakken):
+    """Laat de nerf met het hout meelopen: een liggend stuk krijgt eiken_licht_liggend, een staand stuk houdt eiken_licht."""
+    uit = []
+    for mat, pts in vlakken:
+        if mat == "eiken_licht":
+            lengte, breedte, hoogte = (max(q[i] for q in pts)-min(q[i] for q in pts) for i in range(3))
+            if hoogte < .002:
+                liggend = lengte > breedte          # plat vlak: de nerf van eiken_licht loopt langs y
+            else:
+                liggend = hoogte < .5 and (lengte**2+breedte**2)**.5 > hoogte
+            mat = "eiken_licht_liggend" if liggend else mat
+        uit.append((mat, pts))
+    return uit
+
+
 class Bouwer:
     def __init__(self, detail=2):
         self.delen = {}

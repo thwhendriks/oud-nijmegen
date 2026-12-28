@@ -261,6 +261,8 @@ en tekeningen. Of daar binnen een trede of een helling zat, laat geen bron zien 
 is 2, 19 en 12 cm. Om erdoor te kunnen lopen zijn de deuren binnen 30 tot 67 cm opgeschoven; ze staan dus niet meer op de plek
 van foto F33162 ([issue 308](https://github.com/thwhendriks/oud-nijmegen/issues/308)). De zuidelijke eindmuur ligt in het model ongeveer 66 cm te dicht bij de laatste deur
 ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
+De kleuren in deze zaal zijn een aanname. Er is één foto, zwart-wit en van vóór de opening. De grijsgroene schroten en het lichte
+eiken van deuren en toonbank zijn een keuze van de eigenaar. Of er later een andere kleur op zat, is niet bekend.
 
 **43. Het tramhuisje is van binnen een aanname.** Er is geen plattegrond gevonden. Het plafond, de tussenwanden en de
 schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.

@@ -307,7 +307,7 @@ spiegel_binnen_m = [0.0, 7.6, 3.0]
 [achterkant]
 # De browser tekent alleen de voorkant van een vlak. Deze materialen staan op plekken in de hal met hun rug naar de
 # bezoeker; bouwlib/three_kanten.py draait ze om, of geeft ze een binnenkant als je beide kanten kunt zien.
-binnen = ["gewelfkalk", "kalk", "steen", "kap", "eiken", "eiken_bureau"]
+binnen = ["gewelfkalk", "kalk", "steen", "kap", "eiken", "eiken_bureau", "eiken_licht", "eiken_licht_liggend", "wandverf"]
 buiten = ["deur", "kozijn"]
 raster_m = 3.6                       # afstand tussen de punten waar vandaan gekeken wordt
 rand_m = 0.9

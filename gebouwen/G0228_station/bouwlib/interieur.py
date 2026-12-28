@@ -233,8 +233,15 @@ def dozen(B, schil, p):
         B.kies("tegels" if naam == "hal" else naam)
         # Aan het perron ligt het wandvlak van 959-3210 iets dieper dan de omtrek; de vloer loopt tot dat vlak.
         perron = p.achter-p.data["wandpijlers"]["perron"]["vlak_m"]
-        B.vlak("tegel" if naam == "hal" else "planken",
-               [(x, perron if naam == "hal" and y == p.achter else y, z+.001) for x, y in omtrek])
+        if naam == "wachtkamer":          # deel voor deel: elk vloerdeel heeft een iets andere tint
+            (links, voor), (rechts, achter) = omtrek[0], omtrek[2]
+            breed = p.data["wachtkamer"]["vloerdeel_m"]
+            for i in range(int((rechts-links)/breed)+1):
+                x0, x1 = links+i*breed, min(rechts, links+(i+1)*breed)
+                if x1-x0 > .001:
+                    B.vlak(f"planken_{(i*7+i//3) % 3}", [(x0, voor, z+.001), (x1, voor, z+.001), (x1, achter, z+.001), (x0, achter, z+.001)])
+        else:
+            B.vlak("tegel", [(x, perron if y == p.achter else y, z+.001) for x, y in omtrek])
         B.kies(naam)
         if naam == "wachtkamer":
             B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])

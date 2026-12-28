@@ -88,7 +88,9 @@ scheiden haar van de restauratie; een gang aan de perronzijde verbindt beide.
 | Kelder | onder de pleinhelft van de zaal, met gewelven; toegang via de keldertrap | 959-3202 (doorsnede A-B) | A |
 | Hoogte van de zaal | 5,87 m boven de vloer (kruin van de gewelfjes); onderkant balken 5,75, onderkant liggers 5,43 | F33162. Er is geen doorsnede. De verdiepingsband buiten ligt op 5,30 m boven de vloer, dus het plafond ligt erboven | A |
 | Plafond | twee geklonken liggers op de zuilen, daarover 25 ijzeren balken om de 0,54 m met troggewelfjes ertussen | F33162 (balken geteld en gemeten op de noordwand) | A |
-| Lambrisering | houten schroten tot 1,22 m, lijst tot 1,30, tegelfries tot 1,79 met een rij klavers en een rij lelies om de 0,1185 m | F33162 | A |
+| Lambrisering | houten schroten tot 1,22 m, lijst tot 1,30, fries tot 1,79 met een rij klavers en een rij lelies om de 0,1185 m | F33162 | A |
+| Naden van de schroten | om de 0,1185 m, steeds onder een klaver (fase 0,45 tot 0,50 van een motief); het ritme zit over de hele hoogte van de schroten en niet in het pleister erboven | F33162, x 2344-2591, y 1536-1650 | B |
+| Toon van hout en schroten | ongeveer even donker als elkaar; ze kaatsen 0,55 tot 0,65 keer zoveel licht terug als het pleister. Geen foto toont de zaal na de opening | F33162 | B |
 | Muurpijlers | onder de vier einden van de liggers, 0,35 m breed, 0,09 m diep, met een donker kapiteel | F33162 (perronwand), 959-3203 (beide wanden) | A |
 | Vloer | planken | F33162 | B |
 
@@ -125,7 +127,14 @@ Nog geen. De opsomming bij Foto's is een beschrijving, geen waarneming van een w
 
 ## Interpretatie
 
-- Kleuren en houtsoort: C. Liggers, balken en kapitelen zijn donker geverfd: op de foto zijn ze bijna zwart, de tint
+- Houtwerk (C): deuren, kozijnen, kaders, raamlijsten en toonbank zijn licht eiken, de schroten met lijst en fries zijn grijsgroen geschilderd, de vloer is dof
+  grijsbruin. Dat is een keuze van de eigenaar (28-12-2026), na een ingekleurde bewerking van F33162. Een zwart-witfoto toont alleen licht en donker; dat klopt met
+  beide. Eerst was bijna al het houtwerk hier per vergissing van het materiaal `steen`.
+  - Voor geverfd of licht hout pleit: *De Ingenieur* van juli 1893 noemt een aparte aanbesteding van verfwerk; de binnenkant van een gelijke deur op F65728 is licht;
+    het *Algemeen Handelsblad* van 8-8-1894 noemt eiken alleen bij de loketten in de hal.
+  - Andere stations: in Medemblik had de wachtkamer 3e klasse vuren delen tot 1,2 m, vermoedelijk geschilderd als licht eiken; in Maastricht was de lambrisering
+    in de restauraties volgens kleuronderzoek donkerbruin. Donker hout is hier dus niet uitgesloten.
+- Liggers, balken en kapitelen zijn donker geverfd: op de foto zijn ze bijna zwart, de tint
   zelf is onbekend. Het patroon van de tegelfries komt van de foto, de tekening per tegel is vereenvoudigd.
 - Het snijwerk van de zuilen volgt de omtrek op de foto; de vorm binnen een blad is vrij getekend (C).
 - De pleinwand en de zuidwand staan niet op de foto. De lambrisering loopt er door tot onder de vensters (C).

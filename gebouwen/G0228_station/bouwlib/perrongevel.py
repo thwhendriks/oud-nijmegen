@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from mathutils import Matrix
 
 from . import fries, sierankers
-from .geo import Stelsel, boogdeling, boogstenen, fijn, voor
+from .geo import Stelsel, boogdeling, boogstenen, fijn, houtrichting, voor
 from .perron.staal import zet
 from .pleindeuren import KOPER
 from .vensters import _knip
@@ -818,7 +818,7 @@ def deurbladen(B, st, deel, naam, soort, q, half, d, top, stijlen, graden, hoeke
             _deur(B, voor_, q, stijlen, regels, d, top, *hoeken, d - DIK / 2, bladen=(s,))
             i = B.merk()
             _deur(B, achter, q, stijlen, regels, DIK - d, top, *hoeken, DIK / 2 - d, binnen=KOPER, bladen=(-s,))
-            B.v[i:] = [(binnenverf if mat == DEUR else mat, punten) for mat, punten in B.v[i:]]
+            B.v[i:] = houtrichting([(binnenverf if mat == DEUR else mat, punten) for mat, punten in B.v[i:]])
             rand = [(0.0, z0), (half, z0), (half, top - hh), *([(half - hb, top)] if hb else []), (0.0, top)]
             for (u0, a), (u1, b) in zip(rand, rand[1:] + rand[:1]):
                 _rij(B, voor_, DEUR, [(s * u0, a, d), (s * u0, a, d - DIK)], [(s * u1, b, d), (s * u1, b, d - DIK)], -s)
@@ -1004,10 +1004,10 @@ def bouw(B, D, xa, xb):
                 _dorpel(B, st, -x, vl["half_m"], hp, m, dg)
             onder = vl["regels_m"][1][0] + 0.02 if any(stand) else hp      # bij een open deur zit het glas van de deur in de bladen
             _plat(B, st, "glas", [(-x - h, onder), (-x + h, onder), (-x + h, vl["latei_m"][0]), (-x - h, vl["latei_m"][0])], dg)
-            if any(stand):          # van binnen is het blad licht geschilderd, zoals het kozijn (F65728)
+            if any(stand):          # van binnen licht hout, zoals het kozijn: licht op F65728 en F33162, eiken is keuze van de eigenaar
                 q = vl["deur"]
                 deurbladen(B, Stelsel(st.p(-x, 0), st.n), "perronzijde", f"{i + 1:02d}", "vleugel", q, h, vl["kozijn_d_m"] - 0.025, q["top_m"] - BLAD_SPELING,
-                           q["stijlen_m"], stand, binnenverf=KOZIJN)
+                           q["stijlen_m"], stand, binnenverf="eiken_licht")
         else:
             zet(B, f"perronzijde.hal_{i + 1:02d}", f"perronhal_{abs(x):.2f}", plaats)
             b = openingen[x]

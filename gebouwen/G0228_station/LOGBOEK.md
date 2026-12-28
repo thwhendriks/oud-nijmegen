@@ -4688,3 +4688,14 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
 - **Achterkanten.** Kozijn en kalf binnen hadden geen achterkant. Achter een dichte deur viel dat niet op, vanaf het perron nu wel. Hersteld.
 - **Toets.** Elk blad raakt alleen iets binnen 3 cm van zijn scharnieren. Vrije doorgang 1,49, 1,41 en 1,49 m; de enige sprongen zijn de dorpel van 2 cm en 3,6 cm naar
   het perron.
+
+## 28-12-2026: houtwerk van de wachtkamer 3e klasse is van hout (#308, Claude Code)
+
+- **Aanleiding.** De eigenaar zag dat het houtwerk lichtgrijs was. Bijna al het hout in deze zaal bleek van het materiaal `steen`, ook deuren, kozijnen en schroten.
+- **Besluit van de eigenaar.** De schroten met lijst en fries zijn grijsgroen geschilderd. Deuren, kaders, kozijnen en toonbank zijn licht eiken, de vloer is dof en
+  grijsbruin. F33162 is zwart-wit en toont alleen licht en donker; de kleuren zijn een aanname (C).
+- **Nieuwe houtstof.** Het eiken van het loket paste niet: de nerf werd op licht hout grof en vlekkerig, liep overal verticaal en had slijtplekken op handhoogte.
+  `fijn_hout` heeft een fijne nerf die met elk onderdeel meeloopt.
+- **Schroten.** De naden liggen nu om de 11,85 cm, onder elk klaverblad, zoals op F33162. Dat was een geschatte 10,5 cm.
+- **Vloer.** Elk vloerdeel is een eigen vlak, in drie tinten.
+- **Een restauratie met AI** van F33162 gaf de richting voor de kleur, maar is geen bron. Ze tekent de schroten glad en maakt van de bovenste rij van het fries klavers.
