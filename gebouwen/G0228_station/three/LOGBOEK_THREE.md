@@ -3312,8 +3312,9 @@ als bij volle maan.
   kent geen sterren en planeten. Het bestand (116 kB) en de sterren worden pas opgehaald als de zon onder is.
 - Ze worden bij de lucht opgeteld. Daardoor komen in de schemering de felste het eerst, verdwijnen ze achter wolken en in mist, en zijn ze vlak boven de horizon zwakker en roder. De kleur volgt uit de
   gemeten B-V. Ze fonkelen, planeten niet, en niets fonkelt als het toestel om minder beweging vraagt.
-- **De basislucht** is recht boven je nog ongeveer een derde van wat hij was, en naar de horizon toe lichter (`NACHT` in `lucht.js`). Onder een gesloten wolkendek is hij lichter, anders viel het station bij regen
-  weg tegen de lucht.
+- **De basislucht** is recht boven je nog ongeveer een derde van wat hij was; aan de horizon blijft hij gelijk (`NACHT` in `lucht.js`). Onder een gesloten wolkendek verandert er niets.
+- **Het licht op de grond is niet veranderd.** Tim keurde dat op 27 december goed (PR 279). Alleen de lucht die je ziet is donkerder; het licht op het station, de mist en de spiegelbeelden rekenen
+  met dezelfde nachtlucht als eerst. In een eerste versie werd ook het plein 15 tot 35% donkerder in beeld. De andere sessies wezen daarop.
 
 **Wat er misging.** Het stapelen van beelden schuift het verleden van de lucht met de wolken mee. Een ster vlak naast donkere lucht paste daar altijd bij, en veegde dus uit tot een flauw streepje. Nu telt bij
 een ster het verleden van zijn eigen plek, en zonder wolken schuift er niets mee.

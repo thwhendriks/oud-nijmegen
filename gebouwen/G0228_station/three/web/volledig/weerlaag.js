@@ -137,7 +137,7 @@ export class Weerlaag {
     const { lucht, motor, sterren } = this;
     if (hoogte < -2) this.haaltSterren ??= import('./sterren.js').then(({ Sterren }) => Sterren.maak(motor.device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, kleur: KLEUR, groepLucht: (p, k) => lucht.groepVoor(p, k, 1), sterkte: lucht.sterkte }))
       .then((s) => { if (!this.voorbij) { this.sterren = s; this.onrustig(20); } else s.weg(); }).catch((e) => console.warn('geen sterren:', e));
-    sterren?.zet(this.tijd || new Date(BAKTIJD), hoogte, this.nu, lucht.nacht, this.leeft ? this.tel : null);
+    sterren?.zet(this.tijd || new Date(BAKTIJD), hoogte, this.nu, lucht.nachtBoven, this.leeft ? this.tel : null);
   }
   get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS, this.sterren && ((p) => this.sterren.teken(p, this.lucht.welk))]; }
   get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.rond.bytes + this.ruimten.bytes + (this.regen?.bytes || 0) + (this.sterren?.bytes || 0); }
