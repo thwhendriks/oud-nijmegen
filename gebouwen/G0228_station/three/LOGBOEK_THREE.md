@@ -3257,3 +3257,16 @@ In de hoge kap stonden kringen en vlekken in de golfplaat (moiré): het sterkst 
 - **Bekeken.** Hoge kap, lage kap, middenperron en van boven, bij licht bewolkt, opklaring, zon, avondzon, regen en nacht.
 - **Kosten op de Mac mini, mediaan per beeld, voor en na,** lopend onder de hoge kap met het dak groot in beeld. Telefoonformaat (390 x 844, drie punten per beeldpunt): 10,3 en 10,5 ms. Op 1440 x 900: 7,4 en 7,5. Overal 60 beelden per seconde.
 - **Nog niet.** In de eerste zes tot tien beelden na een sprong is er heel lichte korrel in het verre dak. In spiegelbeelden is het verre dak vlak, zonder het licht op de schuine kanten.
+
+**De lichte streep in het dak was zonlicht dat door het dak lekte (na de review).** Op `main` stond in de hoge kap een lichte streep, die in deze tak verderop
+verdween. Het is geen weerkaatsing: hij heeft een rechte rand, is laat in de middag goudkleurig, en de bovenranden van de bogen lichtten mee op. In de schaduwkaart
+stond een te grove uitvoering van het dak: rechte stukken die onder de boog liggen. Het echte dak stak er bovenuit en ving zon.
+
+- Het gebeurt in de telefoonstand: daar past minder in de schaduwlijst, en mocht het dak bij jou in de buurt 0,265 m afwijken. Op de computer is dat 0,097 m, en
+  daar was de streep er niet. Tot 0,2 m lekte er niets, bij 0,265 en 0,4 m wel.
+- Golfplaat (`kapdak`) wijkt in de schaduw nu nooit meer dan 0,1 m af (`STRAK` in `model.js`). Dat kost 0,2% meer schaduw in de buurt (1.631.439 naar 1.634.262
+  hoeken).
+- Geprobeerd en niet nodig: geen zon op een plaat als de zon erachter staat. Dan blijven de bogen oplichten.
+- Bekeken in de telefoonstand: hoge kap (beide kanten), lage kap, middenperron, gevel en spoorkant om 9.00, 12.40 en 15.40 uur UTC, helder weer. De streep is ook
+  weg in WebKit. De rekentijd is na deze stap niet opnieuw gemeten.
+- Let op bij het testen: staat er een `#` in het adres, dan telt wat achter het `?` staat niet mee. `?film=uit&telefoon` werkt, `#kaal#telefoon` niet.
