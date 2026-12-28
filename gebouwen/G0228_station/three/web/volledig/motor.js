@@ -485,7 +485,7 @@ export class Motor {
     return opdrachten;
   }
   /** Een kant van wat de ruiten spiegelen, in het tekenvlak van het beeld zelf. Met het licht en de schaduw van het vorige beeld: die staan nu op de videokaart. */
-  tekenRond(enc, z, { vlak, vp, schud, terug, oog, maat, perRad, belichting, binnen }) {
+  tekenRond(enc, z, { vlak, vp, schud, terug, oog, maat, perRad, belichting, binnen, draden }) {
     const { device, model, keusR: s } = this, q = device.queue, E = this.rondData, T = this.vragen && this.tijdLees.find((t) => t.vrij);
     const k = { vp, oog, perRad, drempel: 1.5, grover: z.grover, dek: vlak ? NIETS : dekVan(model, oog), voor: vlak && [0, 0, vlak[1], -vlak[1] * vlak[0]] };
     this.kiesPassend(k, s, () => { k.drempel *= 1.25; });
@@ -500,7 +500,8 @@ export class Motor {
     if (this.luchtRvan !== lp) { this.luchtRvan = lp; this.luchtR = device.createBindGroup({ layout: lp.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.rondBuf } }] }); }
     const p = enc.beginRenderPass({ colorAttachments: [{ view: this.kleur.createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'store' }], depthStencilAttachment: { view: this.diepte.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' }, ...(T ? { timestampWrites: { querySet: this.vragen, beginningOfPassWriteIndex: 12, endOfPassWriteIndex: 13 } } : {}) });
     p.setViewport(0, 0, maat, maat, 0, 1); p.setScissorRect(0, 0, maat, maat);
-    this.tekenAlles(p, s.trek, this.groepR ||= this.maakGroep0(this.rondBuf), this.lijstSchaduw, [lp, this.luchtR, l1], 'R');
+    const trek = draden ? s.trek : s.trek.filter((_, i) => !this.stof[s.trek[i - (i % 3)]].naam.includes('_draad_'));
+    this.tekenAlles(p, trek, this.groepR ||= this.maakGroep0(this.rondBuf), this.lijstSchaduw, [lp, this.luchtR, l1], 'R');
     this.rondGetekend = !!T;
   }
 

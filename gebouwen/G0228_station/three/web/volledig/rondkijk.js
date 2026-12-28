@@ -17,7 +17,9 @@ const VLAKKEN = {
   buiten: [[1.98, 1, -5.3, 5.3], [-0.78, 1, -15, 15], [-2.26, 1, -100, 100], [-15.12, -1, -100, 100], [-28.58, 1, -100, 100]],
   hal: [[-0.94, -1, -15, 15], [-9.62, 1, -7, 7], [-15.08, 1, -15, 15]],
 };
-const MEE = 0.5;                    // sta je stil, dan telt het vorige beeld voor dit deel mee: zo worden de randen glad
+// Sta je stil, dan komen er kort na elkaar acht beelden, elk een fractie verschoven, en telt het gemiddelde: zo worden randen glad en tramdraden dunne lijnen. Daarna blijft het
+// vorige beeld voor dit deel meetellen. Eén los beeld maakt van een draad die dunner is dan een beeldpunt een rij streepjes: dan blijven de draden eruit.
+const RONDEN = 8, MEE = 0.7, STIL = 0.25;       // STIL: s
 // Per kant: waar hij heen kijkt, en wat er in het beeld naar rechts en naar boven ligt. Zelfde volgorde als KANT in shaders.js
 const KANTEN = [[[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
 const inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], verte = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -68,7 +70,7 @@ export class Rondkijk {
     x.kant = Array.from({ length: 12 }, (_, i) => x.tex.createView({ dimension: '2d', baseArrayLayer: i, arrayLayerCount: 1 }));
     x.u = device.createBuffer({ size: 32, usage: B.UNIFORM | B.COPY_DST });
     // laag: welk van de twee te zien is. hart: waar elk is gemaakt. licht: hoe fel elk is opgeslagen. sterk: hoeveel het telt tegen het beeld uit Blender
-    Object.assign(x, { motor, N, bytes: N * N * 48, laag: 0, hart: [[0, 0, 0], [0, 0, 0]], licht: [1, 1], binnen: false, heeft: false, sterk: 0, over: 1, ronde: null, vlak: null, op: 0, tel: 0, nr: 0, vorige: performance.now() });
+    Object.assign(x, { motor, N, bytes: N * N * 48, laag: 0, hart: [[0, 0, 0], [0, 0, 0]], licht: [1, 1], binnen: false, heeft: false, sterk: 0, over: 1, ronde: null, vlak: null, aantal: 0, plek: [0, 0, 0], sinds: 0, op: 0, tel: 0, nr: 0, vorige: performance.now() });
     return x;
   }
   /** Voor Beeld in shaders.js. */
@@ -83,22 +85,23 @@ export class Rondkijk {
     const [B, H] = this.motor.uit, vlak = vlakVoor(z.oog, z.yaw, Math.atan((Math.tan((z.fov * Math.PI) / 360) * B) / H), binnen, this.vlak), hart = vlak ? [z.oog[0], z.oog[1], 2 * vlak[0] - z.oog[2]] : z.oog, ander = vlak?.[0] !== this.vlak?.[0] || vlak?.[1] !== this.vlak?.[1];
     const ver = ander ? 0 : verte(hart, this.hart[laag]), klopt = this.heeft && this.binnen === binnen && ver < TE_VER;
     this.sterk = Math.min(1, Math.max(0, this.sterk + (klopt ? dt : -dt) / 0.2));
+    if (verte(z.oog, this.plek) > 1e-3) { this.plek = [...z.oog]; this.sinds = nu; }
     if (this.over < 1) { this.over = Math.min(1, this.over + dt / OVER); return; }
     let r = this.ronde;
     if (r && (r.binnen !== binnen || (r.vlak?.[0] === vlak?.[0] && verte(hart, r.hart) > TE_VER / 2))) r = this.ronde = null;
     if (!r) {
       const L = z.licht, helder = [...L.hemelDeel, ...L.zonKleur.map((v) => v * L.zonDeel)], anders = !this.helder || helder.some((v, k) => Math.abs(Math.log2((v + 1e-3) / (this.helder[k] + 1e-3))) > OPNIEUW.licht);
-      if ((klopt && !ander && ver < OPNIEUW.ver && !anders && nu - this.op < OPNIEUW.na * 1000) || !this.motor.glasInBeeld) return;
       // Loop je niet, dan blijft het hart waar het is: dan kan het vorige beeld meetellen
-      const zelfde = klopt && !ander && ver < 0.02;
-      r = this.ronde = { hart: zelfde ? this.hart[laag] : [...hart], vlak, binnen, helder, belichting: zelfde && !anders ? this.licht[laag] : z.belichting, mee: zelfde && !anders ? MEE : 0, haast: !klopt, k: 0 };
+      const zelfde = klopt && !ander && ver < 0.02, bijwerken = nu - this.sinds > STIL * 1000 && (!zelfde || this.aantal < RONDEN);
+      if ((klopt && !ander && ver < OPNIEUW.ver && !anders && !bijwerken && nu - this.op < OPNIEUW.na * 1000) || !this.motor.glasInBeeld) return;
+      r = this.ronde = { hart: zelfde ? this.hart[laag] : [...hart], vlak, binnen, helder, belichting: zelfde && !anders ? this.licht[laag] : z.belichting, mee: zelfde && !anders ? Math.min(this.aantal / (this.aantal + 1), MEE) : 0, haast: !klopt, k: 0 };
       this.nr++;
     }
     // De kant die van het glas af kijkt, het gebouw in, is onbekend: afstand nul
     if (r.vlak && r.k === (r.vlak[1] > 0 ? 5 : 4)) this.leeg(r.k++);
     if (r.k < 6 && (r.haast || this.tel++ % 3 === 0)) this.teken(z, r);
     if (r.k < 6) return;
-    this.laag = 1 - laag; this.hart[this.laag] = r.hart; this.licht[this.laag] = r.belichting; this.binnen = r.binnen; this.vlak = r.vlak; this.helder = r.helder;
+    this.laag = 1 - laag; this.hart[this.laag] = r.hart; this.licht[this.laag] = r.belichting; this.binnen = r.binnen; this.vlak = r.vlak; this.aantal = r.mee ? this.aantal + 1 : 1; this.helder = r.helder;
     this.over = klopt ? 0 : 1; this.heeft = true; this.ronde = null; this.op = nu;
   }
   teken(z, r) {
@@ -109,7 +112,7 @@ export class Rondkijk {
     let deel = [0, 0, 0, 0], voor = DICHTBIJ;
     if (r.vlak) { const [plek, kant] = r.vlak; voor = Math.abs(r.hart[2] - plek); for (let i = 0; i < 4; i++) schud[i * 4 + 2] = schud[i * 4 + 3] - (i === 2 ? K * kant : i === 3 ? -K * kant * plek : 0); deel = [as[8] * kant, as[9] * kant, -as[10] * kant, K]; }
     const enc = device.createCommandEncoder();
-    m.tekenRond(enc, z, { vlak: r.vlak, vp, schud, terug, oog: r.hart, maat: M, perRad: N / 2, belichting: r.belichting, binnen: r.binnen });
+    m.tekenRond(enc, z, { vlak: r.vlak, vp, schud, terug, oog: r.hart, maat: M, perRad: N / 2, belichting: r.belichting, binnen: r.binnen, draden: r.mee > 0 });
     device.queue.writeBuffer(this.u, 0, Float32Array.of(M, N, voor, r.mee, ...deel));
     const e = enc.beginRenderPass({ colorAttachments: [{ view: this.kant[(1 - this.laag) * 6 + k], loadOp: 'clear', storeOp: 'store' }] });
     e.setPipeline(this.p);
