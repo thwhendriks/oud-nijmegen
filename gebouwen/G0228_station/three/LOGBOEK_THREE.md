@@ -3177,7 +3177,7 @@ Tim besloot dat de versie met levend weer de standaardversie is. De andere versi
 - **Vangnet.** Sloot een telefoon de pagina af omdat ze te veel geheugen vroeg, dan blijft het weer uit zolang hij in de zuinige stand staat: een dag. Eerst was dat maar één bezoek (gevonden in de review): liep hij daarna door het weer nog eens vast, dan kwam hij bij de gewone kijker uit en was hij het hele model kwijt. Ook wie zelf voor zuinig kiest, begint zonder. Met de knop Weer kan het alsnog aan. Onder Meer staat waarom het uit is.
 - **Gemeten** in Chromium op de Mac mini, met alles lokaal: het weer is er na 1,8 seconde. Wie de film na een seconde overslaat, ziet na 2,8 seconden de overgang beginnen. Dat was bij de versie zonder weer 2,7. Het kost 2,3 MB extra om op te halen. Op een telefoon niet gemeten.
 - **Toets.** `toets_start.mjs` controleert nu ook dat het weer vanzelf aangaat, uit blijft met `#levend=uit`, en uit blijft na een vastloper en de rest van die dag.
-- **Nog niet.** Terwijl de camera na de film naar voren loopt, zijn de tramrails in de verte twee tellen een rij witte streepjes. Dat was al zo, maar onder de grijze lucht valt het meer op. Het gaat mee met de spiegelingen (#304).
+- **Nog niet.** Terwijl de camera na de film naar voren loopt, zijn de tramrails in de verte twee tellen een rij witte streepjes. Dat was al zo, maar onder de grijze lucht valt het meer op. (Met de nieuwe spiegelingen van #304 is het weg: nagespeeld op telefoonformaat, met de versie van ervoor ernaast.)
 
 ## 28 december 2026: spiegelingen in de vloeren (#304, stap 1, Claude Opus 5.6)
 
@@ -3207,4 +3207,25 @@ De ruiten aan het plein spiegelden een beeld uit Blender van een leeg plein: gee
 - **Wanneer.** Een nieuw beeld komt er na 1,5 m lopen, bij ander licht, of na 3 seconden, en alleen als er glas in beeld is. Het vloeit in 0,35 seconde in. Direct na een sprong geldt even het oude beeld uit Blender.
 - **Bekeken.** Plein, portaal, vleugels en perron bij licht bewolkt, lage zon, regen en heldere nacht; ook mist, zware bewolking, hal, loketten, van boven en topgevel. Met `#levend=uit`, in de zuinige stand en in een klein venster werkt alles zoals eerst.
 - **Kosten op de Mac mini, mediaan per beeld, overdag, voor en na.** Telefoonformaat (390 x 844, drie punten per beeldpunt): gevel 7,5 en 7,4 ms, hal 7,2 en 7,5, perron 7,0 en 7,2. In een beeld waarin een kant wordt getekend komt daar 1,7 tot 3,1 ms bij; dat is hoogstens een op de drie beelden, behalve vlak na een sprong. Op 1440 x 900 is dat 2,4 tot 4,2 ms. Geheugen: 6 MB erbij op een telefoon, 16 MB op een computer. Op een echte telefoon niet gemeten.
-- **Nog niet.** Gras staat niet in het spiegelbeeld. Wat minder dan een paar meter voor de gevel hangt, zoals het begin van de luifel, ontbreekt soms in ruiten die verder naar achteren liggen dan het portaal. IJzer, rails en tegels gebruiken de vaste beelden nog (stap 3).
+- **Nog niet.** Gras staat niet in het spiegelbeeld. Wat minder dan een paar meter voor de gevel hangt, zoals het begin van de luifel, ontbreekt soms in ruiten die verder naar achteren liggen dan het portaal. IJzer, rails en tegels gebruiken de vaste beelden nog (dat is stap 3, hieronder).
+
+## 28 december 2026: spiegelingen op het perron en in de tunnel (#304, stap 3, Claude Opus 5.6)
+
+IJzer, tegels en stenen achter het station spiegelden beelden uit Blender van één ochtend. Dat was alleen lichter of donkerder te maken: 's nachts en in de regen stond er nog een perron in de zon in. Voor het spoor en het middenperron was er geen beeld. De rails spiegelden de voorkant van het station, en het ijzer van het middenperron het eerste perron.
+
+- **Een beeld van nu per ruimte.** `ruimten.js` tekent rondom vijf beelden met het model zelf, met de lucht, het licht en de lampen van dit moment: perron, tunnel, helling, spoor en middenperron. Elk beeld wordt in zes kanten getekend en daarna van glad naar ruw gezet, zoals de beelden uit Blender. Elke kant is 256 punten.
+- **De plek loopt mee.** Langs de perrons en het spoor schuift het beeld met je mee, over lijnen waar geen kolom of trap in de weg staat (gemeten in `botsen.bin`). In de tunnel en op de helling ligt de plek vast.
+- **Wanneer.** Waar je bent komt er een nieuw beeld na 3 m lopen, bij een tiende stop ander licht, of na 8 seconden als de wolken drijven. Het vloeit in 0,4 seconde in. Per 45 ms wordt één stuk gedaan, en nooit in een beeld waarin ook een kant voor de ruiten wordt getekend. Na een sprong of een andere tijd gaat het zo snel als het kan.
+- **Nagerekend.** Vergeleken met een beeld dat pal naast het voorwerp is gemaakt. Gemiddeld verschil over het hele beeld (van 255), eerst en nu, bij helder weer:
+
+| Plek | dag | avond | nacht |
+|---|---|---|---|
+| Spoor | 6,5 en 2,0 | 6,0 en 2,6 | 0,7 en 0,1 |
+| Onder de kap | 5,3 en 3,4 | 6,1 en 3,7 | 0,6 en 0,3 |
+| Middenperron | 5,6 en 5,2 | 5,3 en 3,7 | 0,2 en 0,1 |
+
+- **Nacht.** Het beeld van overdag werd na een sprong naar de nacht te weinig verdonkerd, en het glas boven de tunnel lichtte grijs op. Een oud beeld gaat nu mee met het hemellicht tot het nieuwe er is. Op telefoonformaat klopt het perron 0,4 tot 0,6 seconde na een sprong, en zijn alle vijf er na 1,2 seconde.
+- **Rust.** Stilstaan terwijl er drie of vier beelden worden vernieuwd geeft niet meer flikkering dan eerst, lopen ook niet.
+- **Bekeken.** Perron, spoor, kap, middenperron (voor en achter), tunnel en helling bij licht bewolkt, avondzon, regen, mist, heldere nacht en regennacht; ook plein, hal, ruiten en van boven. Met het weer uit komen de beelden uit Blender terug, en met het weer aan weer die van nu.
+- **Kosten op de Mac mini, mediaan per beeld, voor en na.** Telefoonformaat (390 x 844, drie punten per beeldpunt): perron lopen 6,4 en 6,4 ms, in een regennacht 7,0 en 7,0, middenperron 6,6 en 6,7, tunnel 6,0 en 6,0. Op 1440 x 900: perron lopen 8,1 en 8,3, regennacht 8,3 en 8,5, middenperron 7,4 en 7,4, tunnel 6,5 en 6,6. Overal 60 beelden per seconde. Geheugen: ongeveer 8 MB erbij, en het dubbele op een videokaart zonder het zuinige kleurformaat (`rg11b10ufloat`). Op een echte telefoon niet gemeten.
+- **Nog niet.** Eén beeld per ruimte klopt niet precies voor wat er vlak naast staat. In een regennacht is de leuning op de helling ongeveer 7 van 255 lichter dan bij een beeld vanaf het oog; het vaste beeld zat daar toevallig dichterbij. Op het middenperron zit het verschil dat overblijft vooral in de ruiten van het gebouwtje.

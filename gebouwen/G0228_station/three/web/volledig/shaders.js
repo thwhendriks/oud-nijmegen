@@ -391,16 +391,6 @@ fn rond(r: vec3f, wazig: f32, waar: i32) -> vec3f { if (vanNu(waar)) { return ui
 fn omgekeerd(plek: vec3f, waar: i32) -> vec3f { return vec3f(1.0, 1.0, select(1.0, -1.0, (waar == TUNNEL || waar == HELLING) && plek.z < ${((SPOOR.van + SPOOR.tot) / 2).toFixed(2)})); }
 /** Een rondom-beeld is op één plek gemaakt (hart). Vanaf een andere plek zie je de rand van de kap of de overkant van de hal onder een andere hoek:
  *  volg de straal tot de doos om die ruimte (van, tot), en kijk vanuit het hart naar dat punt. */
-/** Hetzelfde voor een beeld van nu: de doos om het perron, het spoor of het middenperron, en de plek waar het beeld is gemaakt. */
-fn vanuitHart(plek: vec3f, r: vec3f, waar: i32, hart: vec3f) -> vec3f {
-  if (waar == TUNNEL || waar == HELLING) { return vanuit(plek, r, waar); }
-  var van = vec3f(-1e4, 0.6, ${vak4('laag')}.y); var tot = vec3f(1e4, 9.0, ${GEVEL});
-  if (waar == MIDDEN) { van.z = ${vak4('midden')}.y; tot = vec3f(1e4, 7.0, ${vak4('midden')}.w); }
-  if (waar == SPOOR) { van = vec3f(-1e4, -0.75, ${SPOOR.van}); tot = vec3f(1e4, 1e3, ${SPOOR.tot}); }
-  if (plek.z < van.z || plek.z > tot.z) { return r; }        // verder weg klopt die doos niet
-  let hier = clamp(plek, van + 0.02, tot - 0.02); let q = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4)); let t = (select(van, tot, q > vec3f(0.0)) - hier) / q;
-  return hier + r * max(min(t.x, min(t.y, t.z)), 0.3) - hart;
-}
 fn vanuit(plek: vec3f, r: vec3f, waar: i32) -> vec3f {
   if (waar == TUNNEL) {
     let van = vec3f(${TUNNELVAK.van}); let tot = vec3f(${TUNNELVAK.tot});
@@ -415,6 +405,16 @@ fn vanuit(plek: vec3f, r: vec3f, waar: i32) -> vec3f {
   let tot = select(HAL_TOT, vec3f(plek.x + 1e4, 9.0, ${GEVEL}), p);
   let q = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4)); let t = (select(van, tot, q > vec3f(0.0)) - plek) / q;
   return plek + r * max(min(t.x, min(t.y, t.z)), 0.3) - hart;
+}
+/** Hetzelfde voor een beeld van nu: de doos om het perron, het spoor of het middenperron, en de plek waar het beeld is gemaakt. */
+fn vanuitHart(plek: vec3f, r: vec3f, waar: i32, hart: vec3f) -> vec3f {
+  if (waar == TUNNEL || waar == HELLING) { return vanuit(plek, r, waar); }
+  var van = vec3f(-1e4, 0.6, ${vak4('laag')}.y); var tot = vec3f(1e4, 9.0, ${GEVEL});
+  if (waar == MIDDEN) { van.z = ${vak4('midden')}.y; tot = vec3f(1e4, 7.0, ${vak4('midden')}.w); }
+  if (waar == SPOOR) { van = vec3f(-1e4, -0.75, ${SPOOR.van}); tot = vec3f(1e4, 1e3, ${SPOOR.tot}); }
+  if (plek.z < van.z || plek.z > tot.z) { return r; }        // verder weg klopt die doos niet
+  let hier = clamp(plek, van + 0.02, tot - 0.02); let q = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4)); let t = (select(van, tot, q > vec3f(0.0)) - hier) / q;
+  return hier + r * max(min(t.x, min(t.y, t.z)), 0.3) - hart;
 }
 fn spiegeling(plek: vec3f, V: vec3f, N: vec3f, ruw: f32, waar: i32) -> vec3f {
   let r = normalize(mix(reflect(-V, N), N, ruw * ruw)) * omgekeerd(plek, waar);

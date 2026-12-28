@@ -140,7 +140,7 @@ export class Weerlaag {
     spiegels.begin(null); spiegels.reken(enc, Infinity); motor.device.queue.submit([enc.finish()]);
     this.model.donker.set(this.donker); motor.weerlicht = null; motor.zetRond(null); motor.ruimten = null; motor.nieuweZon();
     // de beelden uit Blender terugzetten, in de lagen waar die van nu in stonden
-    motor.herstelt = (async () => { const n = ['perron', 'tunnel', 'helling']; await motor.maakKubussen(Object.fromEntries(await Promise.all(n.map(async (v) => [v, await this.beeld(v)]))), n); })().finally(() => { motor.herstelt = null; this.onrustig(60); });
+    motor.herstelt = (async () => { const n = ['perron', 'tunnel', 'helling']; await motor.maakKubussen(Object.fromEntries(await Promise.all(n.map(async (v) => [v, await this.beeld(v)]))), n); })().catch((e) => console.warn('de spiegelbeelden uit Blender zijn niet teruggezet', e)).finally(() => { motor.herstelt = null; this.onrustig(60); });
     spiegels.weg(); this.rond.weg(); this.ruimten.weg(); this.regen?.weg(); this.lucht.weg(); this.weerlicht.weg();
     this.onrustig(60);
   }

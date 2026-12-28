@@ -68,7 +68,7 @@ export class Ruimten {
     this.vorige = nu; this.hemel = L.hemelVlak[1] * L.hemelDeel[1];
     if (this.motor.herstelt) return false;
     if (this.oud) { this.over = Math.min(1, this.over + dt / OVER); if (this.over < 1) return false; this.vrij = this.oud.laag; this.oud = null; }
-    const helder = [...L.hemelDeel, ...L.zonKleur.map((v) => v * L.zonDeel)], 
+    const helder = [...L.hemelDeel, ...L.zonKleur.map((v) => v * L.zonDeel)],
       draai = (s) => (L.zonDeel > 0 ? 0.1 * Math.acos(Math.min(1, L.zon.reduce((som, v, k) => som + v * s.zon[k], 0))) * (180 / Math.PI) : 0),        // een graad telt als 0,1 stop
       anders = (s) => (s.helder ? Math.max(draai(s), ...helder.map((v, k) => Math.abs(Math.log2((v + 1e-3) / (s.helder[k] + 1e-3))))) : Infinity);
     let r = this.ronde;
