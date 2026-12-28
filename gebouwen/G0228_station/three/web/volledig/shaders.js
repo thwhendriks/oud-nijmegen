@@ -368,7 +368,7 @@ export const RUIMTEN = ['perron', 'tunnel', 'helling', 'spoor', 'midden'], LAGEN
 /** Golfplaat: zoveel golven gaan er in de breedte van een tegel. Bij de kappen twee platen van 0,638 m met elk zeven golven ([bouwdeel.kappen.dek] in gebouw.toml, kapdak in instellingen.toml). */
 export const GOLVEN = { kapdak: 14 };
 /** Zo schuin staat een golf van 91 mm breed en 32 mm diep gemiddeld: de sinus, in het kwadraat. Dat is 35 graden, en zo is het ook in de textuur gemeten. */
-const HELLING = (Math.PI * 0.032 / 0.0911).toFixed(4), GOLF = (1 - 1 / Math.sqrt(1 + HELLING ** 2)).toFixed(4);
+const GOLF = (1 - 1 / Math.sqrt(1 + (Math.PI * 0.032 / 0.0911) ** 2)).toFixed(4);
 const GROEP = /* wgsl */`
 struct Groep {
   kleur: vec4f,       // w: ruwheid
@@ -766,15 +766,15 @@ export function vast(s, kwaliteit) {
   let schaal = select(inverseSqrt(det), 0.0, det == 0.0) * (1.0 - betr) * (1.0 - plas);
   N = normalize(T * (nxy.x * schaal) - B * (nxy.y * schaal) + Nv * sqrt(clamp(1.0 - dot(nxy, nxy), 0.0, 1.0)));
   ${golf ? `// Het licht op de schuine kanten blijft meetellen, anders verkleurt het dak waar de golven ophouden. Elk beeldpunt neemt daarvoor
-  // een plek op een golf, en elk beeld een andere: STAPEL middelt ze. Een paar vaste standen is te weinig: die springen over een smalle weerkaatsing heen, en dan breekt de lichtstreep in de kap af. Per beeldpunt twee kanten uitrekenen geeft hetzelfde, maar kost onder de kap bijna 1 ms.
+  // een van vier standen van een golf, en elk beeld een andere: STAPEL middelt ze. Per beeldpunt twee kanten uitrekenen geeft hetzelfde, maar kost onder de kap bijna 1 ms.
   // De zon is te fel om zo te middelen: die valt op het gladde vlak, en zon is wat beide kanten samen ervan vangen.
   let glad = N; var zon = 1.0;
   if (vlak > 0.0 && b.rest.w >= 0.0) {
     let opzij = T * inverseSqrt(max(dot(T, T), 1e-30)); let schuin = sqrt(vlak * ${GOLF}); let op = N * sqrt(1.0 - schuin * schuin);
     zon = (max(dot(op + opzij * schuin, b.zon.xyz), 0.0) + max(dot(op - opzij * schuin, b.zon.xyz), 0.0)) * 0.5 / max(dot(N, b.zon.xyz), 0.02);
-    // cos van een hoek die gelijk verdeeld is: zo vaak komt elke helling voor in een golf. De gulden snede verdeelt ook tien beelden al eerlijk over de golf
-    let helling = ${HELLING} * sqrt(vlak) * cos(3.14159265 * fract(ign(v.pos.xy) + 0.61803399 * (b.scherm.w % 1024.0)));
-    N = normalize(N + opzij * helling);
+    let beurt = u32(ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0)) * 4.0);        // geen vaste volgorde: die loopt gelijk op met de verschuiving van het beeld, en dan blijft er een weefpatroon staan
+    let stand = schuin * select(0.541, 1.307, beurt > 1u) * select(-1.0, 1.0, (beurt & 1u) == 1u);        // de cosinus van 67,5 en 22,5 graden, maal wortel 2: zo is het gemiddelde dat van een hele golf
+    N = normalize(N * sqrt(1.0 - stand * stand) + opzij * stand);
   }` : ''}` : ''}
   ${s.nat ? 'kleur *= mix(1.0, mix(0.17, 0.35, smoothstep(0.1, 0.6, extra.g * 1.5)), plas); if (plas > 0.01 && b.nat.z > 0.0) { N = normalize(N + kringen(v.plek) * plas); }' : ''}
   ${s.nat ? '' : `// In volle regen ligt er op elke tegel en kassei een dun vlies water: dat volgt hierboven uit de plassenkaart, die daar 0,95 is. Een stoeprand heeft
