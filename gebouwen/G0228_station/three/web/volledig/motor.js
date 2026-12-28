@@ -389,7 +389,7 @@ export class Motor {
     D.set([...L.zonVlak, 0], 144); D.set(L.lucht, 148);
     const verh = w / B;
     D.set([w, h, Math.min(1, verh) * (z.stil ? 0.7 : 0.8), this.nr % 4096], 152); D.set([L.glans, perRad, z.witter, 0], 156); D.set(L.weer || GEEN_WEER, 160);
-    D.set(spiegelt ? [vloer, 1, sp.perRad, z.vloer.ruw] : [0, 0, 0, 0], 268);
+    D.set(spiegelt ? [vloer, z.vloer.deel ?? 1, sp.perRad, z.vloer.ruw] : [0, 0, 0, 0], 268);
     if (spiegelt) { D.set(sp.uvVp, 252); const E = this.spiegelData; E.set(D); E.set(sp.vp, 0); E.set(sp.terug, 16); E.set(sp.oog, 124); E.set([this.vloer.w, this.vloer.h, 1], 152); E[157] = sp.perRad; E[269] = 2; q.writeBuffer(this.spiegelBuf, 0, E); }
     q.writeBuffer(this.beeldBuf, 0, D);
 
@@ -499,7 +499,7 @@ export class Motor {
 
   /** Bytes op de videokaart die deze motor zelf vasthoudt (zonder texturen van het model). */
   get bytes() {
-    return { vorm: this.paginaBuf.size, lijsten: this.blokBuf.size + this.zichtBuf.size + this.lijstBuf.size + this.lijstSchaduw.size, schaduw: S.SCHADUW ** 2 * 2 * S.KASKADES, beeld: this.doelBytes, lucht: this.luchtBytes || 0, rondom: 6 * (S.RONDOM.length * 256 * 256 * 1.33 + 512 * 512) * (this.formaat === 'rgba16float' ? 8 : 4) };
+    return { vorm: this.paginaBuf.size, lijsten: this.blokBuf.size + this.zichtBuf.size + this.lijstBuf.size + this.lijstSchaduw.size, schaduw: S.SCHADUW ** 2 * 2 * S.KASKADES, beeld: this.doelBytes, spiegel: this.vloer?.bytes || 0, lucht: this.luchtBytes || 0, rondom: 6 * (S.RONDOM.length * 256 * 256 * 1.33 + 512 * 512) * (this.formaat === 'rgba16float' ? 8 : 4) };
   }
 }
 

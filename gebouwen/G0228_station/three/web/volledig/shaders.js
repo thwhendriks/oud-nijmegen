@@ -44,7 +44,7 @@ struct Beeld {
   wind: vec4f,                    // hoe hard het op straat waait langs x en z (m/s); z: seconden. 0: niets beweegt
   bakZon: vec4f,                  // het zonlicht van de bak; w: 1 als de zon nu op dezelfde plek staat als toen
   spiegelVp: mat4x4f,             // wereld naar het spiegelbeeld in de vloer (spiegel.js)
-  vlak: vec4f,                    // hoogte van die vloer (m); y: 0 er is geen spiegelbeeld, 1 het is er, 2 dit ís het spiegelbeeld; z: beeldpunten per radiaal; w: vanaf deze ruwheid telt het niet meer
+  vlak: vec4f,                    // hoogte van die vloer (m); y: hoeveel het telt, 0 tot 1. 2: dit ís het spiegelbeeld; z: beeldpunten per radiaal; w: vanaf deze ruwheid telt het niet meer
 };
 @group(0) @binding(0) var<uniform> b: Beeld;
 // Waar de zon niet komt is het licht blauw van de hemel. Je oog went daaraan, een beeld niet: baksteen en hout onder de perronkap worden
@@ -399,8 +399,8 @@ fn gloedNu() -> vec3f {
 }
 /** Wat een liggende steen of een plas spiegelt, uit het echte spiegelbeeld (spiegel.js). w: hoeveel dat telt; de rest komt uit het rondom-beeld. */
 fn vloerspiegel(plek: vec3f, V: vec3f, N: vec3f, Nv: vec3f, ruw: f32, dob: f32) -> vec4f {
-  if (b.vlak.y != 1.0) { return vec4f(0.0); }
-  var past = smoothstep(0.9, 0.97, Nv.y) * (1.0 - smoothstep(0.25, 0.45, abs(plek.y - b.vlak.x))) * (1.0 - smoothstep(b.vlak.w - 0.18, b.vlak.w, ruw));
+  if (b.vlak.y <= 0.0 || b.vlak.y > 1.5) { return vec4f(0.0); }
+  var past = b.vlak.y * smoothstep(0.9, 0.97, Nv.y) * (1.0 - smoothstep(0.25, 0.45, abs(plek.y - b.vlak.x))) * (1.0 - smoothstep(b.vlak.w - 0.18, b.vlak.w, ruw));
   if (past <= 0.0) { return vec4f(0.0); }
   let onder = vec3f(b.oog.x, 2.0 * b.vlak.x - b.oog.y, b.oog.z); let heen = distance(plek, onder);
   // Hoe ver staat wat je ziet? Eerst recht gespiegeld, daarna in de richting waarin deze steen of dit golfje kaatst.
