@@ -4726,6 +4726,7 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
 
   Alleen in de wachtkamer kost het meer, ruim 1 ms: daar kijk je nu het perron op.
 - **Toetsen op deze bouw.** `loopproef.mjs`, `springproef.mjs` (4.500 ritten: nooit door een muur of vast), `toets_mist.mjs`, `toets.mjs`, `toets_paneel.mjs` en
-  `toets_start.mjs` slagen.
+  `toets_start.mjs` slagen. Geluid (`toets_station.mjs zicht`, 60.000 lijnen): 98% van de dichte lijnen is ook in de kijker dicht en 98% van de vrije lijnen vrij, zoals in
+  de vorige bouw.
 - **'s Nachts.** De wachtkamer is donker: daar brandt geen lamp. Uit de verlichte hal valt geen zichtbare lichtvlek naar buiten. Dat was met dichte deuren ook zo, maar
   het valt nu op.
