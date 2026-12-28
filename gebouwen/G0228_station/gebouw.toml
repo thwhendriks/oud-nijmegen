@@ -1842,7 +1842,13 @@ kozijn_d_m = -0.18             # voorkant van het kozijn; uit twee camera's teru
 latei_m = [5.398, 5.463]       # donkere geprofileerde latei onder het boogveld
 regels_m = [[5.304, 5.398], [3.555, 3.67]]         # bovenregel, en kalf met onderregel
 stijlen_m = [0.80, 0.86, 0.295, 0.092, 0.05]       # binnenkant buitenstijl bij het bovenlicht en bij de deur, hart en breedte van de middenstijl, breedte tussen de afschuiningen
-deur = { half_m = 0.862, top_m = 3.555, stijlen_m = [[0.028, 0.155], [0.405, 0.465], [0.71, 0.862]], regels_m = [[0.55, 0.878], [1.374, 1.48], [1.752, 1.834], [3.014, 3.088], [3.421, 3.555]] }
+# Snijwerk van beide soorten deuren, gemeten op het voorvlak van het blad met de camera's uit #27 (#308). afschuining_m: [langs de panelen, langs de
+# ruiten]; op F65728 (schuinte 1,389) is de band 0,043 en 0,053 m breed, dus 0,018 en 0,022 m. stop_m: per rij van onder naar boven [boven de
+# onderste regel, onder de bovenste regel]. lat_m: [breedte, diepte] van de lat op de sluiting; F65728 en F45949 kijken van weerskanten en geven allebei
+# 0,046 en 0,031 m. De donkere baan van 0,1 m op F45949 is de lat met zijn zijkant in de schaduw. A; de twee kralen op de lat B.
+# roede_m: vlakke voorkant van de dunne regels tussen de ruiten; erboven en eronder zijn ze afgeschuind. Op F65728 een lichte streep van 0,014 m. B.
+# kruk_m en hengsels_m: F65728. A.
+deur = { half_m = 0.862, top_m = 3.555, afschuining_m = [0.018, 0.022], stop_m = [[0.072, 0.093], [0.15, 0.08], [0.125, 0.09], [0.127, 0.114]], lat_m = [0.046, 0.031], roede_m = 0.014, kruk_m = 1.71, hengsels_m = [1.08, 2.17, 3.27], stijlen_m = [[0.028, 0.155], [0.405, 0.465], [0.71, 0.862]], regels_m = [[0.55, 0.878], [1.374, 1.48], [1.752, 1.834], [3.014, 3.088], [3.421, 3.555]] }
 # Siermetselwerk in de boogvelden, van zuid naar noord per vak. Van de foto's afgelezen: -40,0 ster, -36,67 blok en -33,33 schub (F65728);
 # 16,67 vlecht, 20,0 ruitster, 23,33 vlecht, 26,67 schub, 30,0 ruitster en 33,33 schub (F45949). De andere vakken herhalen die reeks. C.
 velden_links = ["vlecht", "schub", "ster", "blok", "vlecht", "ster", "blok", "schub", "ruitster", "schub", "vlecht", "ruitster", "vlecht"]
@@ -1869,7 +1875,9 @@ lichtboog_m = 0.15
 console_m = [0.2, 3.552]       # onder de latei: uitsteek en onderkant
 roeden_m = [4.01, 0.1933]     # eerste rij van het glas in lood en hoogte van een rij; om de andere rij een bindroede
 lood_m = 0.066
-deur = { d_m = -0.262, top_m = 3.663, hoek_m = [0.142, 0.183], ruithoek_m = [0.095, 0.15], stijlen_m = [0.028, 0.13, 0.07, 0.12], regels_m = [[0.55, 0.868], [1.414, 1.529], [1.811, 1.891], [3.096, 3.173], [3.511, 3.663]] }
+# Snijwerk als bij de vleugels; op F45949 zijn de stops van de middenstijl te herkennen (1,73 en 1,94 m). kruk_m en de bovenste twee hengsels: F45949. A.
+# Het onderste hengsel is daar te donker: overgenomen van de vleugels, waar de andere twee op dezelfde hoogte zitten. B.
+deur = { d_m = -0.262, top_m = 3.663, afschuining_m = [0.018, 0.022], stop_m = [[0.072, 0.093], [0.15, 0.08], [0.125, 0.09], [0.127, 0.114]], lat_m = [0.046, 0.031], roede_m = 0.014, kruk_m = 1.68, hengsels_m = [1.07, 2.16, 3.25], hoek_m = [0.142, 0.183], ruithoek_m = [0.095, 0.15], stijlen_m = [0.028, 0.13, 0.07, 0.12], regels_m = [[0.55, 0.868], [1.414, 1.529], [1.811, 1.891], [3.096, 3.173], [3.511, 3.663]] }
 # Het venster heeft twee lichten boven en onder een tussendorpel, en een borstwering met een rond rooster (959-3206). De hoogten liggen
 # 0,13 m lager dan op het blad staat, net als bij de deur ernaast: het perron ligt ook lager. B.
 venster = { tussendorpel_m = [3.819, 3.978], onderdorpel_m = 2.477, borstwering_m = 1.881, rooster_m = [2.159, 0.12], dorpel_m = [[1.881, -0.22], [1.841, -0.13], [1.772, -0.13], [1.752, -0.07], [1.682, -0.07], [1.662, -0.01], [1.545, -0.01], [1.545, 0.0]], blok_m = [0.17, 1.831] }

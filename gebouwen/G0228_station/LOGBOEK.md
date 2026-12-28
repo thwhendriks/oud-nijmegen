@@ -4642,3 +4642,14 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
 - **Verspringt de tijd,** dan volgen lucht, licht en belichting de zon anderhalve seconde lang sneller. Zonder dat werd het beeld van nacht naar ochtend even wit.
 - **Raakvlakken.** Alles in het paneel is op een staande en een liggende telefoon minstens 48 beeldpunten hoog.
 - **Nog niet geprobeerd:** Safari en een echte telefoon, en wat het schuiven daar aan rekentijd kost.
+
+## 28-12-2026: snijwerk van de perrondeuren (#308, Claude Code)
+
+- **Aanleiding.** De eigenaar vroeg naar de vorm van de houten deuren tussen hal en perron: het snijwerk was te vlak. De maten van de bladen zelf klopten.
+- **Meting.** F45949 en F65728 zijn met de camera's uit #27 rechtgezet op het voorvlak van het blad. Afschuining 0,022 m langs de ruiten en 0,018 m langs de
+  onderpanelen, met stops van 0,07 tot 0,15 m; de dunne regels zijn boven en onder afgeschuind; de buitenste ruit heeft een licht gebogen bovenhoek.
+- **Lat op de sluiting: smaller, niet breder.** Op F45949 lijkt hij 0,1 m breed. De twee foto's kijken van weerskanten en geven allebei 0,046 m breed en 0,031 m
+  dik; de rest van de donkere baan is de zijkant in de schaduw.
+- **Beslag.** Kruk 0,08 m (hal) en 0,11 m (vleugels) hoger; hengsels naar de foto. Het onderste hengsel van de haldeur is te donker om te zien (B).
+- **Geldt ook voor de vleugels en voor de halkant** van de deuren, die uit dezelfde functie komen. De halkant blijft een aanname (C).
+- **Toets.** Renders vanaf de camera's van beide foto's, naast de foto. Buitenkant bouwen 139 s.
