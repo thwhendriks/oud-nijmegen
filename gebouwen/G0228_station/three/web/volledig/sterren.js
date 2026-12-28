@@ -61,7 +61,7 @@ struct Punt { @builtin(position) p: vec4f, @location(0) uv: vec2f, @location(1) 
   uit.kleur = ster.kleur.rgb * overBlijft(d) * (s.stand.x * fonkel / (6.2832 * hoek * hoek) * b.oog.w);
   return uit;
 }
-@fragment fn fsSter(v: Punt) -> @location(0) vec4f { return vec4f(min(v.kleur * exp(-0.5 * dot(v.uv, v.uv)), vec3f(64.0)), 0.0); }
+@fragment fn fsSter(v: Punt) -> @location(0) vec4f { return vec4f(min(v.kleur * exp(-0.5 * dot(v.uv, v.uv)), vec3f(24.0)), 0.0); }
 @fragment fn fsMelk(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = b.richting * vec4f(p.x / b.scherm.x * 2.0 - 1.0, 1.0 - p.y / b.scherm.y * 2.0, 0.0, 1.0); let d = normalize(q.xyz);
   if (d.y < 0.01) { return vec4f(0.0); }
@@ -98,7 +98,7 @@ export class Sterren {
   zetSter(i, plek, mag, bv, ster) {
     // een ster van helderheid 0 geeft 2,54 microlux; de zon buiten de dampkring 128000 lux
     const licht = (2.54e-6 / 128000) * 10 ** (-STER.trap * mag);
-    this.rij.set([...plek, ster, ...sterKleur(bv).map((k) => k * licht), 1 + 0.16 * Math.max(0, 2 - mag)], i * 8);        // een felle ster straalt in je oog wat uit
+    this.rij.set([...plek, ster, ...sterKleur(bv).map((k) => k * licht), 1 + 0.16 * Math.min(2.5, Math.max(0, 2 - mag))], i * 8);        // een felle ster straalt in je oog wat uit, maar ook Venus blijft een punt
   }
   /** tijd: Date. hoogte: van de zon, in graden. weer: zie weer.js. nacht: straling van de nachtlucht. tel: seconden voor het fonkelen, of null als er niets mag bewegen. */
   zet(tijd, hoogte, weer, nacht, tel) {
