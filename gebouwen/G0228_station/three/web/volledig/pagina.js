@@ -556,11 +556,13 @@ function toetsen() {
 /** Naar een van de vaste standpunten. */
 function gaNaar(p) { kiesPunt(p); p.knop.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (minder.matches) spring(p); else loper.ga(p); }
 /** Hoe hoog ligt de vloer die spiegelt (spiegel.js)? In de hal de tegelvloer, op het plein de straat als die nat is. Droge stenen en de klinkers van de perrons zijn te ruw. */
+/** De voet van de muren van de hal, 3 cm naar binnen: x van en tot, z van en tot naast het portaal, tot in het portaal, en hoe breed dat aan elke kant is. */
+const halRand = () => { const { h, deurZ } = vloer; return [h.min[0] + 0.03, h.max[0] - 0.03, h.min[2] + 0.03, deurZ[0] - 0.03, deurZ[1] - 0.03, 5.8]; };
 function vloerHier() {
   const [, y, z] = loper.oog;
-  if (vloer.isBinnen(loper.pos)) return { hoogte: inhoud.hal.z[0], ruw: 0.75 };        // versleten tegels zijn hoogstens 0,5 ruw
-  const nat = weer?.nat;
-  return z > 3.1 && y < 15 && nat && nat.stenen + nat.plassen > 0.005 ? { hoogte: 0, ruw: 0.56 } : null;         // droge straat (0,60) valt erbuiten: zo gaat het vloeiend aan en uit
+  if (vloer.isBinnen(loper.pos)) return { hoogte: inhoud.hal.z[0], ruw: 0.75, grens: halRand() };        // versleten tegels zijn hoogstens 0,5 ruw
+  const nat = weer ? weer.nat : { stenen: 0, plassen: 1 };        // zonder levend weer staan de plassen er zoals ze zijn berekend
+  return z > 3.1 && y < 15 && nat.stenen + nat.plassen > 0.005 ? { hoogte: 0, ruw: 0.56 } : null;         // droge straat (0,60) valt erbuiten: zo gaat het vloeiend aan en uit
 }
 /** Loop je van het plein de hal in, dan vloeit het ene spiegelbeeld weg en het andere in, elk in 0,2 s. Na een sprong staat het er meteen. */
 let spiegelt = null;

@@ -10,15 +10,25 @@ export const TRAPPEN = 7;           // van scherp naar wazig, voor ruwe steen
 const VOL = '@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.0, 1.0); }\n';
 /** Het beeld, met in alfa hoe ver weg het is: 1 / (1 + meters vanaf het oog onder de vloer). Zo kan het verkleinen ook de afstand middelen. */
 const EERST = VOL + /* wgsl */`
-struct Oog { richting: mat4x4f, maat: vec4f };      // maat: 1 / breedte, 1 / hoogte, hoe diep het oog zit, k (zie camera)
+struct Oog { richting: mat4x4f, maat: vec4f, vp: mat4x4f, oog: vec4f, grens: vec4f, deur: vec4f };      // maat: 1 / breedte, 1 / hoogte, hoe diep het oog zit, k (zie camera)
 @group(0) @binding(0) var<uniform> u: Oog;
 @group(0) @binding(1) var kleur: texture_2d<f32>;
 @group(0) @binding(2) var diepte: texture_depth_2d;
-@fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
-  let q = u.richting * vec4f(p.x * u.maat.x * 2.0 - 1.0, 1.0 - p.y * u.maat.y * 2.0, 0.0, 1.0); let d = textureLoad(diepte, vec2i(p.xy), 0);
+fn kijkt(p: vec2f) -> vec3f { return (u.richting * vec4f(p.x * u.maat.x * 2.0 - 1.0, 1.0 - p.y * u.maat.y * 2.0, 0.0, 1.0)).xyz; }
+/** Binnen houdt de vloer op bij de muren. Voorbij een muurvoet kijkt het oog onder de muur door naar buiten, en in een wazige spiegeling lekte dat licht de hal in.
+ *  Daar geldt wat er precies aan de voet te zien is. */
+fn binnen(p: vec2f) -> vec2f {
+  if (u.oog.w < 0.5) { return p; }
+  let q = kijkt(p); let c = u.oog.xz + q.xz * (u.maat.z / max(q.y, 1e-4)); let x = clamp(c.x, u.grens.x, u.grens.y);
+  let k = vec2f(x, clamp(c.y, u.grens.z, select(u.grens.w, u.deur.x, abs(x) < u.deur.y))); if (all(k == c)) { return p; }
+  let v = u.vp * vec4f(k.x, u.oog.y + u.maat.z, k.y, 1.0); if (v.w < 1e-3) { return p; }
+  return clamp((v.xy / v.w * vec2f(0.5, -0.5) + 0.5) / u.maat.xy, vec2f(0.5), 1.0 / u.maat.xy - 0.5);
+}
+@fragment fn fs(@builtin(position) hier: vec4f) -> @location(0) vec4f {
+  let p = binnen(hier.xy); let q = kijkt(p); let d = textureLoad(diepte, vec2i(p), 0);
   // richting is zo lang dat zijn deel langs de kijkas 1 is; de diepte is 1 - k * (hoogte boven de vloer / afstand langs de kijkas)
   var ver = 1e4; let helling = q.y - (1.0 - d) / u.maat.w; if (d > 0.0 && helling > 1e-5) { ver = min(u.maat.z / helling * length(q.xyz), 1e4); }
-  return vec4f(textureLoad(kleur, vec2i(p.xy), 0).rgb, 1.0 / (1.0 + ver));
+  return vec4f(textureLoad(kleur, vec2i(p), 0).rgb, 1.0 / (1.0 + ver));
 }
 `;
 const KLEINER = VOL + /* wgsl */`
@@ -35,7 +45,7 @@ const KLEINER = VOL + /* wgsl */`
 export class Spiegel {
   static async maak(device, formaat) {
     const x = new Spiegel(), prog = (code) => { const module = device.createShaderModule({ code }); return device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: [{ format: 'rgba16float' }] }, primitive: { topology: 'triangle-list' } }); };
-    Object.assign(x, { device, formaat, buf: device.createBuffer({ size: 80, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }), lin: device.createSampler({ magFilter: 'linear', minFilter: 'linear' }) });
+    Object.assign(x, { device, formaat, buf: device.createBuffer({ size: 192, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }), lin: device.createSampler({ magFilter: 'linear', minFilter: 'linear' }) });
     [x.eerstP, x.kleinP] = await Promise.all([prog(EERST), prog(KLEINER)]);
     return x;
   }
@@ -64,7 +74,7 @@ export class Spiegel {
     const k = 0.9 / Math.max(0.1, ...hoek);
     const uvVp = Float64Array.from(vp); vp[2] = vp[3]; vp[6] = vp[7] - k; vp[10] = vp[11]; vp[14] = vp[15] + k * vloer;
     const q = [0, 1, 2].map((i) => terug[12 + i]), lang = -(as[2] * q[0] + as[6] * q[1] + as[10] * q[2]);
-    this.device.queue.writeBuffer(this.buf, 0, Float32Array.of(...terug.map((v) => v / lang), 1 / this.w, 1 / this.h, diep, k));
+    this.device.queue.writeBuffer(this.buf, 0, Float32Array.of(...terug.map((v) => v / lang), 1 / this.w, 1 / this.h, diep, k, ...uvVp, ...oog, z.vloer.grens ? 1 : 0, ...(z.vloer.grens || [0, 0, 0, 0, 0, 0]), 0, 0));
     return { oog, recht, vp, uvVp, terug, perRad: this.h / 2 / Math.tan((fov * Math.PI) / 360) };
   }
   /** Na het tekenen: de afstand erbij, en steeds halve beelden voor ruwere steen. */
