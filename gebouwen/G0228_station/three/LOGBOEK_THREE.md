@@ -3244,3 +3244,56 @@ Tim zag dat de mist zich vreemd gedroeg als je van het ene naar het andere perro
 - **Bekeken.** Van perron naar middenperron en terug, langs beide perrons, de ruiten van de wachtkamer en de hal, tunnel, helling en trapgat; bij mist (dag, schemering, nacht), regen (dag, nacht), zwaar bewolkt en helder weer. Bij helder weer en in een regennacht verandert er bijna niets (gemiddeld 0,3 en 0,1 van 255).
 - **Kosten op de Mac mini, mediaan per beeld, voor en na.** Er draaide een Blender van een andere sessie op één processorkern. Telefoonformaat (390 x 844, drie punten per beeldpunt): perron lopen op een gewone dag 12,3 en 11,8 ms, in de mist 12,2 en 12,4, middenperron in de mist 10,4 en 10,7. Op 1440 x 900: 8,1 en 8,4, 8,4 en 8,8, 7,3 en 7,4. Overal 60 beelden per seconde. Op een echte telefoon niet gemeten.
 - **Nog niet.** De mist hangt stil en is overal even dicht: geen flarden. Hoogte telt niet mee, dus vlak onder de lage kap is hij iets te licht. Lampen verlichten de mist 's nachts niet.
+
+## 28 december 2026: geen kringen meer in de golfplaat (#311, Claude Opus 5.6)
+
+In de hoge kap stonden kringen en vlekken in de golfplaat (moiré): het sterkst vlak na een sprong naar een andere plek, en ook als je rondkijkt. De review-agent zag ze bij #310.
+
+- **Oorzaak.** Een golf is 91 mm breed. Verderop in de kap vallen er maar twee of drie beeldpunten op een golf, en de textuur wordt iets te scherp gelezen. Tientallen beelden samen geven het juiste gemiddelde, maar na een sprong en onder het lopen zijn er hoogstens tien.
+- **Vervagen.** Tussen 4,5 en 2,4 beeldpunten per golf verdwijnen de golven. Sta je langer stil dan 40 beelden, dan komen ze in anderhalve seconde terug, tot 1,5 beeldpunt per golf. Loop je weer, dan zijn ze in 0,2 seconde weg.
+- **Het licht blijft kloppen.** Een golf staat gemiddeld 35 graden schuin en vangt daardoor ander licht dan een vlakke plaat. Laat je dat weg, dan wordt het verre dak paars en 0,3 stop te donker. Elk beeldpunt neemt daarom steeds een van vier standen van een golf, en het stapelen van de beelden middelt ze.
+- **Nagemeten.** Tegen dezelfde plek op drie keer zo veel beeldpunten, op vier plekken in het dak: helderheid 0,04 tot 0,19 stop te donker (was 0,13 tot 0,18), kleur 0,02 tot 0,08 stop ernaast (was 0,01 tot 0,10). De verre kap in de zon, van boven gezien, was te donker en klopt nu met het gemiddelde van de golven vlakbij.
+- **Wat niet werkte.** Het licht uit een wazigere trap van het rondom-beeld halen: 0,4 stop te donker. Twee kanten per beeldpunt uitrekenen: goed, maar 0,9 ms duurder. De standen in een vaste volgorde afwisselen: die loopt gelijk op met de verschuiving van de beelden, en dan blijft er een weefpatroon staan.
+- **Bekeken.** Hoge kap, lage kap, middenperron en van boven, bij licht bewolkt, opklaring, zon, avondzon, regen en nacht.
+- **Kosten op de Mac mini, mediaan per beeld, voor en na,** lopend onder de hoge kap met het dak groot in beeld. Telefoonformaat (390 x 844, drie punten per beeldpunt): 10,3 en 10,5 ms. Op 1440 x 900: 7,4 en 7,5. Overal 60 beelden per seconde.
+- **Nog niet.** In de eerste zes tot tien beelden na een sprong is er heel lichte korrel in het verre dak. In spiegelbeelden is het verre dak vlak, zonder het licht op de schuine kanten.
+
+**De lichte streep in het dak was zonlicht dat door het dak lekte (na de review).** Op `main` stond in de hoge kap een lichte streep, die in deze tak verderop
+verdween. Het is geen weerkaatsing: hij heeft een rechte rand, is laat in de middag goudkleurig, en de bovenranden van de bogen lichtten mee op. In de schaduwkaart
+stond een te grove uitvoering van het dak: rechte stukken die onder de boog liggen. Het echte dak stak er bovenuit en ving zon.
+
+- Het gebeurt in de telefoonstand: daar past minder in de schaduwlijst, en mocht het dak bij jou in de buurt 0,265 m afwijken. Op de computer is dat 0,097 m, en
+  daar was de streep er niet. Tot 0,2 m lekte er niets, bij 0,265 en 0,4 m wel.
+- Golfplaat (`kapdak`) wijkt in de schaduw nu nooit meer dan 0,1 m af (`STRAK` in `model.js`). Dat kost 0,2% meer schaduw in de buurt (1.631.439 naar 1.634.262
+  hoeken).
+- Geprobeerd en niet nodig: geen zon op een plaat als de zon erachter staat. Dan blijven de bogen oplichten.
+- Bekeken in de telefoonstand: hoge kap (beide kanten), lage kap, middenperron, gevel en spoorkant om 9.00, 12.40 en 15.40 uur UTC, helder weer. De streep is ook
+  weg in WebKit. De rekentijd is na deze stap niet opnieuw gemeten.
+- Let op bij het testen: staat er een `#` in het adres, dan telt wat achter het `?` staat niet mee. `?film=uit&telefoon` werkt, `#kaal#telefoon` niet.
+
+## 28 december 2026: alle randen van de mist nagelopen met een meting (#264, Claude Opus 5.6)
+
+Tim zag in de mist een witte baan boven de hoge ruiten van de hoge kap, aan de kant van het spoor. Dat was de derde rand waar het vak van de mist te krap was. Daarom zijn nu alle randen in een keer
+nagelopen, met `gereedschap/weerproef/toets_mist.mjs` in plaats van met foto's.
+
+**Hoe de toets werkt.** Hij leest de vorm uit de site (2,3 miljoen driehoeken, 5 cm nauwkeurig) en zoekt uit waar je vanaf de perrons kunt komen. Van elk vlak dat je daar ziet, een punt per vakje van
+een halve meter, loopt hij de kijklijn na. Ziet een plek langs die lijn minder dan 15% van de hemel, dan is het daar donker; boven 60% is het open lucht. Samen 78.687 vlakken en de lucht.
+
+**Wat hij vond op main:**
+
+| Plek | Wat je zag | Oplossing |
+|---|---|---|
+| boven de hoge ruiten van de hoge kap | witte baan (de melding) | vak tot z -29 in plaats van -28, en iets hoger |
+| tunnel onder het middenperron, naar de zuidelijke helling | een verblindend wit vlak | tunnelvak tot x 58 in plaats van 12,3 |
+| noordelijke helling van het middenperron | witte waas onderaan | tunnelvak tot x -54 in plaats van -41,3 |
+| doorgangen bij x -95 en x 90 tot 95 | witte waas tussen de muren | vak van de gebouwen tot x -95,2 en 95,2 |
+| gevel en torens boven de kap, gezien vanaf het middenperron | een rechte schuine lijn, met te weinig mist eronder | een kijklijn die boven de dakrand binnenkomt gaat over het dak heen (`KAPRAND`) |
+
+- De doorgang bij x 90 tot 95 is van boven open, maar zo smal dat er maar 0,2 tot 0,5 van de hemel te zien is. Het donkere vak zit daar dichter bij dan het licht van buiten.
+- **Bekende afwijking:** aan de uiteinden van de perrons (x -155 en x 155) is het vak langer of breder dan het dak. Daar hangt iets te weinig mist. De toets meldt die twee apart.
+- De toets gaat af op de stand van main, en is goed op deze.
+- Rekentijd in de telefoonstand op de Mac, twee rondes om en om op het perron in de mist: 6,6 en 9,1 ms was het, 6,8 en 6,7 ms is het. Latere rondes tellen niet: toen liep er een lichtberekening op de
+  videokaart. Twee rondes zijn te weinig voor een harde uitspraak. Niet gemeten op een echte telefoon.
+- Bekeken in Chrome en WebKit, beide zonder fouten: hoge kap, kopgevels, tunnel, hellingen, doorgangen, gevel boven de kap, hal en plein; onder de hoge kap ook met zwaar bewolkt en helder weer.
+  De tunnel was ook bij regen wit, en is dat nu niet meer.
+- `d.z < 0.0, d.z > 0.0` tussen haakjes leest WGSL als `d.z<...>`. Dan werkt geen enkele shader meer.

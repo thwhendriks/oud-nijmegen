@@ -2,7 +2,7 @@
 
 **Sinds ronde 2 zit het weer in de kijker zelf** (`web/volledig/weerlaag.js`, `weerlicht.js` en `lucht.js`): paneel "meer", Levend weer, of `#levend` achter het adres.
 `proef.js`, `server.mjs`, `meet.mjs` en `vergelijk.py` horen bij ronde 1. Ze plakken stukken in de shaders van toen en werken alleen met de stand van 27 december (8978af2b).
-Nog in gebruik zijn `toets.mjs`, `toets_licht.mjs` en `zonnestand.mjs`.
+Nog in gebruik zijn `toets.mjs`, `toets_licht.mjs`, `toets_mist.mjs` en `zonnestand.mjs`.
 
 ## Het licht opnieuw berekenen
 
@@ -18,6 +18,12 @@ Nodig na een verbouwing die het licht verandert. Past het oude licht niet meer b
    van het model, als je het oude raster houdt. Een site zonder levend weer: laat `weer.json` weg uit de map van delen.
    `pak` maakt ook `weer_dak.bin` (hoe hoog ligt het dak, per halve meter: daaronder valt geen regen) en zet de lampbollen in `weer.json`, voor hun glans in een natte straat.
 6. `licht_raster.py toets <monsters> <map met vorm.*> t1 t2 ...` en `node toets_licht.mjs <delen>/weer.json <lib>`.
+
+## Klopt de mist overal?
+
+`node toets_mist.mjs <site/volledig>` (anderhalve minuut, zonder videokaart). Onder een kap is mist bijna donker en buiten wit. Waar het donker is staat in vakken in `web/volledig/shaders.js`
+(`KAPRUIMTE`, `KAPRAND` en `TUNNELRUIMTE`). De toets berekent uit het model hoeveel hemel een plek ziet, en loopt alle vlakken na die je vanaf een beloopbare plek ziet. Hij zegt waar wit licht hangt
+in het donker, en waar mist ontbreekt in de open lucht, met de plek en het standpunt erbij. Draai hem na elke bouw waarin een kap, muur, deur of helling verandert, en na elke wijziging aan de vakken.
 
 ## Ronde 1
 
