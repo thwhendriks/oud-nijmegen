@@ -1000,6 +1000,9 @@ bron = "RAN F33162 en HUA 959-3203"
 methode = "Drie gelijke deuren in de perrongevel. Assen uit de foto 1,74, 4,91 en 8,09 m vanaf de zuidwand; 959-3203 geeft 1,75, 4,93 en 8,13. De openingen in de schil (stramien van 959-3206) liggen tot 0,14 m verder. Glasroeden uit de rechtgetrokken foto."
 betrouwbaarheid = "A"
 assen_m = [1.74, 4.92, 8.09]
+# Zo ver staan ze in het model zuidelijker dan op de foto, om bij de deuren in de gevel uit te komen: de kamer ligt in het model 0,4 tot 0,7 m te ver naar het
+# noorden. Verder kan niet: dan raakt het kader de zuidwand of een pijler. Keuze van de eigenaar, 28-12-2026 (#308).
+schuif_m = [-0.668, -0.381, -0.295]
 dagmaat_m = 0.87          # halve breedte tussen de deurstijlen
 stijl_m = 1.06            # buitenkant van de deurstijl
 vleugel_m = 0.745

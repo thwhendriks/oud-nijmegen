@@ -1850,6 +1850,10 @@ stijlen_m = [0.80, 0.86, 0.295, 0.092, 0.05]       # binnenkant buitenstijl bij 
 # roede_m: vlakke voorkant van de dunne regels tussen de ruiten; erboven en eronder zijn ze afgeschuind. Op F65728 een lichte streep van 0,014 m. B.
 # kruk_m en hengsels_m: F65728. A.
 deur = { half_m = 0.862, top_m = 3.555, afschuining_m = [0.018, 0.022], stop_m = [[0.072, 0.093], [0.15, 0.08], [0.125, 0.09], [0.127, 0.114]], lat_m = [0.046, 0.031], roede_m = 0.014, kruk_m = 1.71, hengsels_m = [1.08, 2.17, 3.27], stijlen_m = [[0.028, 0.155], [0.405, 0.465], [0.71, 0.862]], regels_m = [[0.55, 0.878], [1.374, 1.48], [1.752, 1.834], [3.014, 3.088], [3.421, 3.555]] }
+# De drie deuren van de wachtkamer 3e klasse staan open: een keuze van de eigenaar (#308), geen vondst. [hart, blad links, blad rechts], van het perron af gezien;
+# 90 is haaks naar het perron. Op F65728 staan beide bladen van een gelijke deur ongeveer 120 graden open (nagemeten met de camera van #27, 117 tot 125). B.
+# Zo ver kan in het model niet: dan raakt een blad de plint in de opening.
+open = [[-56.63, 104, 104], [-53.33333, 104, 104], [-50.0, 104, 104]]
 # Siermetselwerk in de boogvelden, van zuid naar noord per vak. Van de foto's afgelezen: -40,0 ster, -36,67 blok en -33,33 schub (F65728);
 # 16,67 vlecht, 20,0 ruitster, 23,33 vlecht, 26,67 schub, 30,0 ruitster en 33,33 schub (F45949). De andere vakken herhalen die reeks. C.
 velden_links = ["vlecht", "schub", "ster", "blok", "vlecht", "ster", "blok", "schub", "ruitster", "schub", "vlecht", "ruitster", "vlecht"]

@@ -110,9 +110,10 @@ Nog geen. De opsomming bij Foto's is een beschrijving, geen waarneming van een w
 - Wijkt af:
   - de buffetkast staat 0,43 m achter de wand in plaats van in een nis van 1,74 m diep. Die nis hoort bij B3
     (#76); `controleer()` in `interieur.py` laat nu niets toe voorbij x −47,6;
-  - de drie openingen in de buitenschil liggen 0,41, 0,57 en 0,69 m zuidelijker dan de deuren binnen (hart buiten op
-    x −50,00, −53,33 en −56,63, binnen op −49,59, −52,76 en −55,94). Het was 0,14 m; sinds #47 volgt de schil de
-    pijlers op F65728 en F45949. Op de renders is daardoor de helft van de ruiten donker. Hangt aan 0.1.9;
+  - de drie deuren naar het perron staan 0,30 tot 0,67 m zuidelijker dan op F33162, om uit te komen bij de deuren in de gevel (besluit van de eigenaar, #308;
+    `schuif_m` in `interieur.toml`). Het hart ligt binnen op x −56,61, −53,14 en −49,89 en buiten op −56,63, −53,33 en −50,00. Verder schuiven kan niet: het kader
+    van de linkerdeur staat tegen de zuidwand, dat van de andere twee tegen een muurpijler. De oorzaak, een kamer die te noordelijk ligt, hangt aan 0.1.9;
+  - de drie deuren staan open naar het perron. Dat is een keuze van de eigenaar; op F33162 zijn ze dicht. De bladen horen bij de gevel (A9.1);
   - het standpunt "F33162" in `interieur.py` is nog het oude, geschatte standpunt;
   - de drie vensters in de zuidgevel liggen in de buitenschil tot 0,5 m verder naar het perron dan op 959-3203
     (hoort bij A7.5);

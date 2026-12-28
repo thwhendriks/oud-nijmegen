@@ -70,8 +70,8 @@ bouwen kost anderhalf tot enkele uren.
   het volledige model is dat hersteld: de scans van de bouwtekeningen bleken in de hoogte uitgerekt
   ([beslispunt 0.1.9](gebouwen/G0228_station/boom/0_algemeen/0.1_beslispunten.md)), en naast het machinegebouw ligt nu de
   helling naar het erf van de gasfabriek.
-- **De perrondeuren van de wachtkamer 3e klasse staan binnen niet recht achter de deuren buiten.** Het verschil is 40
-  tot 70 cm.
+- **De perrondeuren van de wachtkamer 3e klasse staan binnen niet helemaal recht achter de deuren buiten.** Het verschil
+  is nog 2 tot 19 cm. Daarvoor zijn ze binnen 30 tot 67 cm opgeschoven ten opzichte van de foto.
 - **Buiten het gebouw valt nog niet alles samen met de luchtfoto's.** Het hele model wordt later getoetst met een
   vaste set foto's ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
 - **De gasfabriek ontbreekt.** Onder aan de helling ligt een leeg erf, en daar houdt het model op. De meeste bomen en

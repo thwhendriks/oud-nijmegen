@@ -525,8 +525,8 @@ def _middenstijl(B, st, uc, z0, z1, breed, smal, d, diep):
             _rij(B, st, KOZIJN, A, C, -s)
 
 
-def _vleugeldeur(B, st, m, banden, boog):
-    """Alles in de opening van een vleugelvak, op het boogveld en het glas na."""
+def _vleugeldeur(B, st, m, banden, boog, dicht=True):
+    """Alles in de opening van een vleugelvak, op het boogveld en het glas na. dicht: anders alleen het kozijn; de bladen staan dan open (deurbladen)."""
     vol = fijn(B)
     d = m["kozijn_d_m"]
     achter = d - 0.065
@@ -563,8 +563,9 @@ def _vleugeldeur(B, st, m, banden, boog):
     for a, b in ((-licht, -hart - breed / 2), (-hart + breed / 2, hart - breed / 2), (hart + breed / 2, licht)):
         for u0, u1, z0, z1 in ((a, a + 0.045, k1, r0), (b - 0.045, b, k1, r0), (a + 0.045, b - 0.045, k1, k1 + 0.1), (a + 0.045, b - 0.045, r0 - 0.05, r0)):
             _doos(B, st, RAAM, u0, u1, z0, z1, da, dv, zij=vol)
-    q = m["deur"]
-    _deur(B, st, q, q["stijlen_m"], q["regels_m"], d - 0.025, top)
+    if dicht:
+        q = m["deur"]
+        _deur(B, st, q, q["stijlen_m"], q["regels_m"], d - 0.025, top)
 
 
 # ------------------------------------------------------------ hal
@@ -778,7 +779,7 @@ def _dagkant_recht(B, st, m, lagen, u, s, d1):
 
 def _haldeur(B, st, m, banden, jamb, half, naad, voor_, la, dicht=True):
     """Deur en kozijn onder de latei: schuine bovenhoeken in kozijn, vleugel en buitenste ruit. Het kozijn is zo donker als de deur (F45949).
-    dicht: anders alleen het kozijn; de bladen staan dan als eigen voorwerpen open (haldeurbladen)."""
+    dicht: anders alleen het kozijn; de bladen staan dan als eigen voorwerpen open (deurbladen)."""
     q, vol = m["deur"], fijn(B)
     draam, d, top = m["raam_d_m"], q["d_m"], q["top_m"]
     hb, hh = q["hoek_m"]
@@ -798,22 +799,26 @@ def _haldeur(B, st, m, banden, jamb, half, naad, voor_, la, dicht=True):
         _deur(B, st, q, _halstijlen(q, half), q["regels_m"], d, top, q["hoek_m"], q["ruithoek_m"], d - DIK / 2)
 
 
-def haldeurbladen(B, st, deel, naam, q, half, graden):
-    """Zet de twee bladen van een haldeur open neer, elk als eigen voorwerp met de oorsprong op de scharnieren: aan de voorkant van het blad, bij het kozijn.
+def deurbladen(B, st, deel, naam, soort, q, half, d, top, stijlen, graden, hoeken=((0.0, 0.0), None), binnenverf=DEUR):
+    """Zet de twee bladen van een deur aan het perron open neer, elk als eigen voorwerp met de oorsprong op de scharnieren: aan de voorkant van het blad,
+    bij het kozijn.
 
     st: het muurvlak met de as van de deur op u = 0; graden: per blad (links, rechts, van het perron af gezien), 90 is haaks naar het perron.
-    Een blad is DIK dik, met aan de kant van de hal hetzelfde snijwerk (C). Het hangt een centimeter boven de dorpel, zodat het vrij draait."""
-    d, top, (hb, hh) = q["d_m"], q["top_m"] - BLAD_SPELING, q["hoek_m"]
-    stijlen, regels = _halstijlen(q, half), [[max(BLAD_ONDER, a), min(b, top)] for a, b in q["regels_m"]]
+    soort: hal of vleugel; d: de voorkant van het dichte blad; hoeken: de schuine bovenhoek van het blad en van de ruit; binnenverf: de kleur van de binnenkant.
+    Een blad is DIK dik, met aan de binnenkant hetzelfde snijwerk (C). Het hangt een centimeter boven de dorpel, zodat het vrij draait."""
+    (hb, hh), ruithoek = hoeken
+    regels = [[max(BLAD_ONDER, a), min(b, top)] for a, b in q["regels_m"]]
     z0, oud = regels[0][0], B.v
     for s, open_ in zip((-1, 1), graden):
-        vorm = f"haldeurblad_{half:.3f}_{s}"
+        vorm = f"deurblad_{soort}_{half:.3f}_{s}"
         if vorm not in B.vormen:
             B.vorm(vorm)
             o = -st.u * (s * half) - st.n * d
             voor_, achter = Stelsel(o, st.n), Stelsel(o, -st.n)
-            _deur(B, voor_, q, stijlen, regels, d, top, q["hoek_m"], q["ruithoek_m"], d - DIK / 2, bladen=(s,))
-            _deur(B, achter, q, stijlen, regels, DIK - d, top, q["hoek_m"], q["ruithoek_m"], DIK / 2 - d, binnen=KOPER, bladen=(-s,))
+            _deur(B, voor_, q, stijlen, regels, d, top, *hoeken, d - DIK / 2, bladen=(s,))
+            i = B.merk()
+            _deur(B, achter, q, stijlen, regels, DIK - d, top, *hoeken, DIK / 2 - d, binnen=KOPER, bladen=(-s,))
+            B.v[i:] = [(binnenverf if mat == DEUR else mat, punten) for mat, punten in B.v[i:]]
             rand = [(0.0, z0), (half, z0), (half, top - hh), (half - hb, top), (0.0, top)]
             for (u0, a), (u1, b) in zip(rand, rand[1:] + rand[:1]):
                 _rij(B, voor_, DEUR, [(s * u0, a, d), (s * u0, a, d - DIK)], [(s * u1, b, d), (s * u1, b, d - DIK)], -s)
@@ -963,6 +968,8 @@ def bouw(B, D, xa, xb):
     B.vorm("perrondeur")
     if B.detail:
         _vleugeldeur(B, st, vl, banden, boog_vl)
+        B.vorm("perrondeur_open")
+        _vleugeldeur(B, st, vl, banden, boog_vl, False)
     else:
         _van_ver(B, st, vl, boog_vl, "vleugel", True)
     if fijn(B):
@@ -989,12 +996,18 @@ def bouw(B, D, xa, xb):
     for i, (x, soort, wat) in enumerate(vakken):
         plaats = Matrix.Translation((x, 0, 0))
         if soort == "vleugel":
-            zet(B, f"perronzijde.deur_{i + 1:02d}", "perrondeur", plaats)
+            stand = next((q[1:] for q in vl["open"] if abs(q[0] - x) < 0.001), (0, 0)) if B.detail else (0, 0)
+            zet(B, f"perronzijde.deur_{i + 1:02d}", "perrondeur_open" if any(stand) else "perrondeur", plaats)
             zet(B, f"perronzijde.veld_{i + 1:02d}", f"perronveld_{wat}" if fijn(B) else "perronveld", plaats)
             h, dg = vl["deur"]["half_m"], vl["kozijn_d_m"] - 0.07
             if B.detail:
                 _dorpel(B, st, -x, vl["half_m"], hp, m, dg)
-            _plat(B, st, "glas", [(-x - h, hp), (-x + h, hp), (-x + h, vl["latei_m"][0]), (-x - h, vl["latei_m"][0])], dg)
+            onder = vl["regels_m"][1][0] + 0.02 if any(stand) else hp      # bij een open deur zit het glas van de deur in de bladen
+            _plat(B, st, "glas", [(-x - h, onder), (-x + h, onder), (-x + h, vl["latei_m"][0]), (-x - h, vl["latei_m"][0])], dg)
+            if any(stand):          # van binnen is het blad licht geschilderd, zoals het kozijn (F65728)
+                q = vl["deur"]
+                deurbladen(B, Stelsel(st.p(-x, 0), st.n), "perronzijde", f"{i + 1:02d}", "vleugel", q, h, vl["kozijn_d_m"] - 0.025, q["top_m"] - BLAD_SPELING,
+                           q["stijlen_m"], stand, binnenverf=KOZIJN)
         else:
             zet(B, f"perronzijde.hal_{i + 1:02d}", f"perronhal_{abs(x):.2f}", plaats)
             b = openingen[x]
@@ -1011,7 +1024,9 @@ def bouw(B, D, xa, xb):
                 _plat(B, st, "glas", [(-x - h, hp), (-x + h, hp), (-x + h, onder), (-x - h, onder)], hal["deur"]["d_m"] - DIK / 2)
                 B.v = deel
                 if open_:
-                    haldeurbladen(B, Stelsel(st.p(-x, 0), st.n), "perronzijde", f"{i + 1:02d}", hal["deur"], wat[1], (open_, open_))
+                    q = hal["deur"]
+                    deurbladen(B, Stelsel(st.p(-x, 0), st.n), "perronzijde", f"{i + 1:02d}", "hal", q, wat[1], q["d_m"], q["top_m"] - BLAD_SPELING,
+                               _halstijlen(q, wat[1]), (open_, open_), (q["hoek_m"], q["ruithoek_m"]))
 
     # de muur tussen de lisenen; zonder fries iets hoger, zodat hij achter de muur erboven doorloopt
     zmuur = ztop + (0.0 if B.detail else 0.2)

@@ -240,6 +240,9 @@ def wachtkamer(B, p):
     k, w = p.data["wachtkamer"], p.data["buffet"]
     l, r, v, a, z = p.wl, p.wr, p.wv, p.wa, p.wz
     top, lam, deur = k["hoogte_m"], w["lambrisering"], w["deuren"]
+    assen = [x+s for x, s in zip(deur["assen_m"], deur["schuif_m"], strict=True)]
+    open_ = [min(p.perron["benedenzone"]["vleugel"]["open"], key=lambda q: abs(q[0]-l-x)) for x in assen]
+    open_ = [abs(q[0]-l-x) < .5 and any(q[1:]) for q, x in zip(open_, assen)]
     for i in range(1, int((r-l)/k["vloerdeel_m"])+1):          # voegen tussen de vloerdelen, naar het perron toe
         x = l+i*k["vloerdeel_m"]
         B.vlak("inkt", [(x-.002, v, z+.0024), (x+.002, v, z+.0024), (x+.002, a, z+.0024), (x-.002, a, z+.0024)])
@@ -251,28 +254,30 @@ def wachtkamer(B, p):
     # perrongevel
     st = Stelsel((l, a, 0), (0, -1, 0))
     b, c, boven = deur["dagmaat_m"], deur["stijl_m"], deur["kader_m"][1]
-    rand = [0]+[x+s*b for x in deur["assen_m"] for s in (-1, 1)]+[r-l]
+    rand = [0]+[x+s*b for x in assen for s in (-1, 1)]+[r-l]
     for u0, u1 in zip(rand[::2], rand[1::2]):
         B.vlak("kalk", [st.p(u0, z), st.p(u1, z), st.p(u1, z+boven), st.p(u0, z+boven)])
     B.vlak("kalk", [st.p(0, z+boven), st.p(r-l, z+boven), st.p(r-l, z+top), st.p(0, z+top)])
-    for x in deur["assen_m"]:
+    for x, los in zip(assen, open_):
         deurkader(B, st, x, z, deur)
-        perrondeur(B, st, x, z, deur)
+        perrondeur(B, st, x, z, deur, los)
     pijler = lam["muurpijler_m"][0]/2+.03
     stukken = [0]
-    for x in deur["assen_m"]:
+    for x in assen:
         stukken += [x-c, x+c]
     stukken.append(r-l)
     for u0, u1 in zip(stukken[::2], stukken[1::2]):
         delen = [u0, *(x+s*pijler for x in k["zuilen_x_m"] if u0 < x < u1 for s in (-1, 1)), u1]
         for q0, q1 in zip(delen[::2], delen[1::2]):
-            lambris(B, st, q0, q1, z, lam)
+            if q1-q0 > .02:         # anders staat het kader tegen de pijler of de zuidwand
+                lambris(B, st, q0, q1, z, lam)
     for x in k["zuilen_x_m"]:
         muurpijler(B, st, x, z, w, lam)
     leiding = w["leiding"]
     q0, q1 = (x+s*lam["muurpijler_m"][0]/2 for x, s in zip(k["zuilen_x_m"], (1, -1)))
     B.staaf("voet", st.p(q0, z+leiding["h_m"][0], .02), st.p(q1, z+leiding["h_m"][1], .02), .011, 6)
     q0, h1, h0 = leiding["tak_m"]
+    q0 += deur["schuif_m"][1]                                   # de aftakking hangt boven de middelste deur
     B.staaf("voet", st.p(q0, z+h0, .02), st.p(q0, z+h1, .02), .011, 6)
 
     st = Stelsel((r, a, 0), (-1, 0, 0))
@@ -593,17 +598,20 @@ def deurkader(B, st, u, z, w):
     B.sdoos(st, "steen", u-b, u+b, z+boven-.03, z+boven, -.10, .09)
 
 
-def perrondeur(B, st, u, z, w):
-    """Dubbele glasdeur met driedelig bovenlicht, in de gevel zelf. Helder glas: op de foto kijk je door de ruiten."""
+def perrondeur(B, st, u, z, w, los=False):
+    """Dubbele glasdeur met driedelig bovenlicht, in de gevel zelf. Helder glas: op de foto kijk je door de ruiten.
+    los: de bladen staan open en zijn eigen voorwerpen aan het perron (perrongevel.deurbladen); hier blijven kozijn en bovenlicht over."""
     b, v = w["dagmaat_m"], w["vleugel_m"]
     k0, k1, k2 = w["kalf_m"]
     hart, half, glas = w["bovenlicht_m"]
     lijst = w["kader_m"][0]
-    laag = w["ruiten_h_m"][0][0]-.05
+    laag = k1 if los else w["ruiten_h_m"][0][0]-.05
     B.vlak("uurglas", [st.p(u-v, z+laag, -.06), st.p(u+v, z+laag, -.06), st.p(u+v, z+glas+.05, -.06), st.p(u-v, z+glas+.05, -.06)])
-    B.sdoos(st, "voet", u-v, u+v, z, z+.02, -.10, .012)
+    B.sdoos(st, "voet", u-v, u+v, z, z+.02, -.09 if los else -.10, .012)
     for s in (-1, 1):
         B.sdoos(st, "steen", u+s*v, u+s*b, z, z+lijst, -.10, .012)
+        if los:             # de deur buiten staat iets verschoven: naast het kozijn kijk je anders achter de wand
+            B.sdoos(st, "steen", u+s*b, u+s*(b+.21), z, z+lijst, -.10, -.002)
         if B.detail > 1:
             B.sdoos(st, "steen", u+s*(v+.045), u+s*(v+.065), z, z+k0, .012, .022)
     B.sdoos(st, "steen", u-b, u+b, z+k0, z+k1, -.10, .03)
@@ -615,6 +623,8 @@ def perrondeur(B, st, u, z, w):
         B.sdoos(st, "steen", u+q, u+r, z+k2, z+glas, -.09, -.015)
     for q in (-hart/2, hart/2):
         B.sdoos(st, "steen", u+q-.03, u+q+.03, z+k1, z+glas, -.015, .012)
+    if los:
+        return
     for s in (-1, 1):
         def blok(a, c, h0, h1, d0=-.07, d1=-.02):
             B.sdoos(st, "steen", u+s*a, u+s*c, z+h0, z+h1, d0, d1)

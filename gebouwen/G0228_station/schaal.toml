@@ -594,8 +594,8 @@ sleutels = ["*.profiel_m.*.0", "*.profiel_m.*.3", "*.ring_m", "*.boogblokken_m",
 # ---------------------------------------------------------------- open punten buiten gebouw.toml. Ze komen onderaan de matenlijst en houden het rekenen niet tegen.
 [[open_punt]]
 waar = "wachtkamer 3e klasse, perrondeuren (interieur.toml)"
-punt = "De drie binnendeuren staan 0,41, 0,57 en 0,69 m noordelijker dan hun opening buiten. Alleen de deuren verplaatsen past niet: het kader botst dan 0,15 en 0,07 m met de muurpijlers onder de liggers en raakt de zuidwand"
-nu = "niet meenemen in deze ronde; zie 0.1.9"
+punt = "De kamer ligt 0,4 tot 0,7 m te noordelijk tegenover de gevel. De drie binnendeuren zijn zo ver opgeschoven als past (#308): ze staan nog 0,02, 0,19 en 0,12 m noordelijker dan hun opening buiten"
+nu = "de deuren zijn opgeschoven; zuilen, pijlers en eindmuur blijven staan, zie 0.1.9"
 
 [[open_punt]]
 waar = "latei van de pleindeuren"

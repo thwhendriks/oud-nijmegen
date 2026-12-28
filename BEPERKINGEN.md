@@ -257,8 +257,9 @@ ligt sinds 24 december 0,64 m boven het trottoir. Dat is een keuze: de foto's en
 De drempels van de postingang (0,76 m), de zuidtoren (0,71 m) en de kapsalon (0,69 m) liggen hoger, zoals op de foto's
 en tekeningen. Of daar binnen een trede of een helling zat, laat geen bron zien (beslispunt 0.1.4).
 
-**42. De perrondeuren van de wachtkamer 3e klasse staan binnen niet recht achter de deuren buiten.** Het verschil is 40
-tot 70 cm. De zuidelijke eindmuur ligt in het model ongeveer 66 cm te dicht bij de laatste deur
+**42. De perrondeuren van de wachtkamer 3e klasse staan binnen niet helemaal recht achter de deuren buiten.** Het verschil
+is 2, 19 en 12 cm. Om erdoor te kunnen lopen zijn de deuren binnen 30 tot 67 cm opgeschoven; ze staan dus niet meer op de plek
+van foto F33162 ([issue 308](https://github.com/thwhendriks/oud-nijmegen/issues/308)). De zuidelijke eindmuur ligt in het model ongeveer 66 cm te dicht bij de laatste deur
 ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
 
 **43. Het tramhuisje is van binnen een aanname.** Er is geen plattegrond gevonden. Het plafond, de tussenwanden en de
@@ -310,7 +311,9 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
   muur, ontbreekt de tweede weerkaatsing.
 - De galm van een plek ligt vast. Komt er later een trein langs het perron te staan, dan houdt die wel geluid tegen, maar de galm
   verandert niet.
-- Je kunt door dichte deuren en ruiten heen lopen. Vanaf een meter ervoor gaan ze voor je oren langzaam open.
+- De deuren van de hal en van de wachtkamer 3e klasse staan open omdat de eigenaar dat koos
+  ([issue 308](https://github.com/thwhendriks/oud-nijmegen/issues/308)). Op foto GN11219 uit 1935 zijn de middelste deuren aan het plein dicht.
+- Je kunt door deuren die dicht zijn en door ruiten heen lopen. Vanaf een meter ervoor gaan ze voor je oren langzaam open.
 - Alleen de volledige kijker heeft geluid, de gewone kijker niet.
 - Het geluid is getest op een Mac, in Chrome en in de motor van Safari. Op een echte telefoon is het nog niet geprobeerd.
 
