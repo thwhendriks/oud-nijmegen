@@ -328,8 +328,10 @@ async function maakWeerpaneel() {
   $('weer').closest('label').hidden = true; $('weerknop').hidden = $('weerpaneel').hidden = $('weerbron').hidden = false;
 }
 const heeftWeer = () => !!inhoud.weer;
-/** Het weer gaat vanzelf aan. Niet met #levend=uit, en ook niet als de telefoon de pagina net afsloot: dan eerst zonder, en met de weerknop kan het alsnog. */
-const weerVanzelf = () => heeftWeer() && zoek.get('levend') !== 'uit' && !vastgelopen;
+/** Het weer gaat vanzelf aan. Niet met #levend=uit, en niet op een telefoon die zuinig met geheugen is (na een vastloper een dag lang). Liep hij door het weer nog
+ *  eens vast, dan kwam hij bij de gewone kijker uit en was hij het hele model kwijt. Met de weerknop kan het alsnog. */
+const weerNiet = vastgelopen ? 'uit: de pagina liep net vast' : telefoon && ZUINIG ? 'uit: zuinig met geheugen' : '';
+const weerVanzelf = () => heeftWeer() && zoek.get('levend') !== 'uit' && !weerNiet;
 /** In het adres: #tijd=1937-06-21T19:15Z&soort=licht&tempo=60 (alle drie mogen weg). */
 function zetLevend(aan) {
   return (levendBezig = (levendBezig || Promise.resolve()).then(async () => {
@@ -657,7 +659,7 @@ async function start() {
   film.voorbij.then(() => setTimeout(() => { $('wenk').hidden = true; }, 9000));
   const groen = zoek.get('planten') === 'uit' ? null : plantenErbij();
   // Het weer erbij voordat de film overgaat in het model: anders springt de lucht om waar je bij staat. Lukt dat niet op tijd, dan komt het erna.
-  if (vastgelopen) weerStand = 'uit: de pagina liep net vast';
+  if (weerNiet) weerStand = weerNiet;
   const levend = weerVanzelf() && zetLevend(true);
   if (film.bedekt) { await wachtOpBegin(); await Promise.race([levend, pauze(4000)]); }
   stip('begin');

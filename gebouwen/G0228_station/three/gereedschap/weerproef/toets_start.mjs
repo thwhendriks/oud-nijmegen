@@ -38,15 +38,17 @@ try {
   await b.tot(knop, 20); await b.reken(tik).catch(() => {});
   goed('mislukt de start, dan houdt het wachten op', await b.tot("!document.getElementById('levend').disabled && !document.getElementById('weerpaneel').hasAttribute('data-bezig')", 15) && !(await b.reken('!!__station.weer')), await b.reken(regel).catch(() => 'andere pagina'));
   await b.dicht();
-  // zonder te tikken: vanzelf aan, tenzij het adres anders zegt of een telefoon de pagina net afsloot
+  // zonder te tikken: vanzelf aan, tenzij het adres anders zegt of een telefoon zuinig is, zoals na een vastloper
   const stand = "document.getElementById('meer').open = true, document.getElementById('m-weer').textContent";
   for (const [naam, adres, vooraf, aan, tekst] of [['het weer gaat vanzelf aan', '?film=uit', '', true, 'aan'], ['met #levend=uit blijft het uit', '?film=uit#levend=uit', '', false, 'uit'],
-    ['liep een telefoon net vast, dan eerst zonder weer', '?film=uit#telefoon', "localStorage.setItem('volledig-spoor', JSON.stringify({ laatst: Date.now(), keer: 1 }))", false, 'uit: de pagina liep net vast']]) {
+    ['liep een telefoon net vast, dan eerst zonder weer', '?film=uit#telefoon', "localStorage.setItem('volledig-spoor', JSON.stringify({ laatst: Date.now(), keer: 1 }))", false, 'uit: de pagina liep net vast'],
+    ['de rest van die dag blijft het weer uit', '?film=uit#telefoon', "localStorage.setItem('volledig-geheugen', JSON.stringify(Date.now() + 8e7))", false, 'uit: zuinig met geheugen'],
+    ['koos iemand zelf ruim, dan gaat het weer aan', '?film=uit#telefoon', "localStorage.setItem('volledig-geheugen', JSON.stringify('ruim'))", true, 'aan']]) {
     const c = await pagina(adres, true, 0, vooraf);
     await c.tot('__station.klaar', 20); await (aan ? c.tot('!!__station.weer', 15) : wacht(3500));
     await c.reken(stand); await wacht(1200);
     goed(naam, (await c.reken('!!__station.weer')) === aan && (await c.reken(stand)) === tekst, await c.reken(stand));
-    if (tekst.includes('vast')) { await c.reken(tik); goed('en met de weerknop kan het dan toch aan', await c.tot('!!__station.weer', 15)); }
+    if (vooraf && !aan) { await c.reken(tik); goed('en met de weerknop kan het dan toch aan', await c.tot('!!__station.weer', 15)); }
     await c.dicht();
   }
 } catch (e) { goed('de proef zelf', false, e.message); }

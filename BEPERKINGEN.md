@@ -315,7 +315,7 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 
 **47. Het levende weer in het volledige model** ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)).
 
-- Het gaat vanzelf aan. Sloot een telefoon de pagina net af omdat ze te veel geheugen vroeg, dan start ze een keer zonder; met de knop Weer kan het dan alsnog aan. Uitzetten kan bij "meer".
+- Het gaat vanzelf aan. Sloot een telefoon de pagina af omdat ze te veel geheugen vroeg, dan blijft het weer daar een dag lang uit, net zo lang als de zuinige stand duurt. Ook wie op een telefoon zelf voor zuinig kiest, begint zonder. Met de knop Weer kan het dan alsnog aan. Uitzetten kan bij "meer".
 - Het weer is bedacht, niet het echte weer van een dag in 1937. Alleen de stand van de zon en de maan volgt uit datum en plaats.
 - In de hal klopt het weerkaatste licht bij een lage zon maar ongeveer: vlekken zonlicht verschuiven er niet precies mee. Buiten klopt het beter.
 - Regen: hoe snel de straat nat wordt en droogt is een keuze op het oog. Plassen liggen op vaste plekken en spiegelen alleen de lucht en de gebouwen in grote lijnen. De lantaarns spiegelen ook door een gebouw heen dat ertussen staat. Vensters en klokken spiegelen niet in de straat. Er is geen sneeuw of onweer.
