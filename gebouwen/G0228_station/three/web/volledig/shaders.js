@@ -4,7 +4,7 @@ import { keer } from './wiskunde.js';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
-export const BEELD_MAAT = 288;             // getallen in Beeld
+export const BEELD_MAAT = 324;             // getallen in Beeld
 const KLEUR_HOOG = 0.7;                    // zoals in licht_opslag.py
 
 const srgb = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -50,6 +50,11 @@ struct Beeld {
   rondHartOud: vec4f,             // w: zoveel telt het nieuwe tegen het oude. Terwijl het wordt getekend: x: kant van het glasvlak op (1, -1 of geen), y: waar dat ligt (z * kant)
   rondLicht: vec4f,               // laag van het nieuwe; 1 / belichting van het nieuwe en van het oude; w: 1 als het in de hal is gemaakt
   rondKant: vec4f,                // welke kant de ruiten op kijken waar het nieuwe en het oude beeld voor zijn: 1 naar +z, -1 naar -z, 0 geen
+  // wat ijzer, rails, tegels en stenen achter het station spiegelen (ruimten.js), in de volgorde van RUIMTEN
+  ruimte: array<vec4f, 5>,        // waar het beeld is gemaakt; w: in welke laag van rondom het staat
+  ruimteOud: vec4f,               // hetzelfde voor het beeld dat plaatsmaakt
+  ruimteStand: vec4f,             // welke ruimte net een nieuw beeld krijgt (-1: geen), hoeveel dat al telt, 1 als deze beelden er zijn, en hoeveel lichter het oude nu zou zijn
+  ruimteDeel: array<vec4f, 2>,    // zoveel lichter dan toen het werd gemaakt zou elk beeld nu zijn
 };
 @group(0) @binding(0) var<uniform> b: Beeld;
 // Waar de zon niet komt is het licht blauw van de hemel. Je oog went daaraan, een beeld niet: baksteen en hout onder de perronkap worden
@@ -272,7 +277,7 @@ const HAL_HART = vec3f(${f(...omgeving.spiegel_binnen_m)}); const HAL_VAN = vec3
 `;
 }
 // De muren van de perrons aan weerszijden van het spoor (z), en hoe diep de tunnel daar begint: de rails en het ballastbed liggen erboven.
-const SPOOR = { van: -49.95, tot: -36.95, tunnel: -1.5 };
+export const SPOOR = { van: -49.95, tot: -36.95, tunnel: -1.5 };
 // Het deel van de tunnel onder het eerste perron, van muur tot muur (m): x, y, z van en tot. Onder het middenperron is het hetzelfde in spiegelbeeld,
 // met de muren van de perrons (SPOOR) als spiegel; daartussen ligt het spoor erboven.
 const TUNNELVAK = { van: '-0.5, -4.0, -36.95', tot: '4.5, -0.05, -28.0' };
@@ -292,6 +297,8 @@ const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
 /** De kleur van gloeilicht, bij helderheid 1. Dezelfde als in de bak. */
 export const LAMP = (() => { const k = [1.62, 0.92, 0.32], l = k[0] * 0.2126 + k[1] * 0.7152 + k[2] * 0.0722; return k.map((x) => x / l); })();
 export const RONDOM = ['buiten', 'plein', 'binnen', 'perron', 'tunnel', 'helling'];
+// De ruimten achter het station krijgen in het levende weer een beeld van nu (ruimten.js). Daarvoor zijn er drie lagen meer: het spoor, het middenperron, en een vrije.
+export const RUIMTEN = ['perron', 'tunnel', 'helling', 'spoor', 'midden'], LAGEN = RONDOM.length + 3;
 const GROEP = /* wgsl */`
 struct Groep {
   kleur: vec4f,       // w: ruwheid
@@ -315,7 +322,7 @@ struct Groep {
 @group(0) @binding(10) var rondom: texture_cube_array<f32>;      // in de volgorde van RONDOM
 @group(0) @binding(11) var rondomScherp: texture_cube_array<f32>; // wat de ruiten spiegelen, twee keer (rondkijk.js). Zonder levend weer: het perron nog eens, scherper
 @group(0) @binding(17) var tVloer: texture_2d<f32>;               // het spiegelbeeld in de vloer (spiegel.js), van scherp naar wazig; alfa: 1 / (1 + afstand)
-const HAL = ${RONDOM.indexOf('binnen')}; const PERRON = ${RONDOM.indexOf('perron')}; const TUNNEL = ${RONDOM.indexOf('tunnel')}; const HELLING = ${RONDOM.indexOf('helling')};
+const HAL = ${RONDOM.indexOf('binnen')}; const PERRON = ${RONDOM.indexOf('perron')}; const TUNNEL = ${RONDOM.indexOf('tunnel')}; const HELLING = ${RONDOM.indexOf('helling')}; const SPOOR = ${RONDOM.length}; const MIDDEN = ${RONDOM.length + 1};
 // Het berekende licht is opgeslagen als logaritme: in een donkere hoek is een stap dan even fijn als in de zon. Erbij staat welk deel
 // weerkaatst zonlicht is, want dat verdwijnt als het bewolkt raakt. De kleur van dat zonlicht is een gemiddelde per onderdeel. Komt bijna al
 // het licht van de zon, dan is wat er na aftrek overblijft vooral de fout in dat gemiddelde: witte muren werden bij bewolkt weer groenblauw.
@@ -348,12 +355,14 @@ fn omgeving(plek: vec3f, N: vec3f, V: vec3f, ruis: f32) -> i32 {
   let boog = max(${BOOG.top} - ${BOOG.kromming} * (p.y - ${BOOG.hart}) * (p.y - ${BOOG.hart}), 7.4);      // onderkant van de hoge kap: rond, van muur tot spoor
   let laag = max(vak(p, ${vak4('laag')}, 1.5), vak(p, ${vak4('midden')}, 1.5)) * (1.0 - smoothstep(8.0, 9.5, plek.y));
   let kap = max(vak(p, ${vak4('hoog')}, 1.5) * (1.0 - smoothstep(boog + 0.15, boog + 0.6, plek.y)), laag) * (1.0 - smoothstep(0.1, 0.5, N.y) * smoothstep(3.0, 4.0, plek.y));
-  return select(eigen, PERRON, kap > ruis);
+  if (b.ruimteStand.z < 0.5) { return select(eigen, PERRON, kap > ruis); }
+  // hoog aan een dak of een muur is wat er bij de rails te zien is niet meer wat je daar ziet
+  return select(select(eigen, SPOOR, plek.y < 8.0), select(PERRON, MIDDEN, p.y < ${((SPOOR.van + SPOOR.tot) / 2).toFixed(2)}), kap > ruis);
 }
-/** Onder een dak vangt nevel bijna geen daglicht: kijk je van onder een kap naar iets onder de kap (of naar de muur aan het eind), dan is hij donker. HAL en hoger zijn alle beelden van binnen, zie RONDOM. */
+/** Onder een dak vangt nevel bijna geen daglicht: kijk je van onder een kap naar iets onder de kap (of naar de muur aan het eind), dan is hij donker. HAL en hoger zijn alle beelden van onder een dak, op het spoor na. */
 fn nevelDeel(plek: vec3f, V: vec3f) -> f32 {
   if (b.mist.w <= 0.0 || b.lamp.w < 0.5) { return 1.0; }
-  return select(1.0, 0.03, omgeving(plek + V * 2.5, V, V, 0.5) >= HAL);        // ook in de tunnel, en in de hal achter een deur. 0,03 op het oog (C)
+  let waar = omgeving(plek + V * 2.5, V, V, 0.5); return select(1.0, 0.03, waar >= HAL && waar != SPOOR);        // ook in de tunnel, en in de hal achter een deur. 0,03 op het oog (C)
 }
 /** De beelden van buiten, van het plein en van de hal leven mee (Spiegels in lucht.js); de andere worden als geheel lichter of donkerder. */
 fn weerDeel(waar: i32) -> vec3f { return select(b.weerSpiegel.rgb, vec3f(1.0), waar <= HAL); }
@@ -369,9 +378,17 @@ fn naarNu(k: vec3f, waar: i32) -> vec3f {
   let zonNu = b.bakZon.w * min(dot(b.weerZon.rgb, HELDER), 1.0);
   return mix(nu, vec3f(dot(nu, HELDER)), 0.8 * warm * smoothstep(0.1, 0.5, l * 3.14159 / 0.3 / dot(hemel, HELDER)) * (1.0 - zonNu));
 }
-fn rond(r: vec3f, wazig: f32, waar: i32) -> vec3f { return naarNu(textureSampleLevel(rondom, klem, r, waar, wazig).rgb, waar); }
+/** Heeft deze ruimte een beeld van nu? */
+fn vanNu(waar: i32) -> bool { return waar >= PERRON && b.ruimteStand.z > 0.5; }
+/** Zo'n beeld in richting r. Is er net een nieuw beeld, dan telt het oude nog even mee, in zijn eigen richting (oud): het is ergens anders gemaakt. */
+fn uitRuimte(r: vec3f, oud: vec3f, wazig: f32, waar: i32) -> vec3f {
+  let i = waar - PERRON; let nu = textureSampleLevel(rondom, klem, r, i32(b.ruimte[i].w), wazig).rgb * b.ruimteDeel[i / 4][i % 4];
+  if (i != i32(b.ruimteStand.x)) { return nu; }
+  return mix(textureSampleLevel(rondom, klem, oud, i32(b.ruimteOud.w), wazig).rgb * b.ruimteStand.w, nu, b.ruimteStand.y);
+}
+fn rond(r: vec3f, wazig: f32, waar: i32) -> vec3f { if (vanNu(waar)) { return uitRuimte(r, r, wazig, waar); } return naarNu(textureSampleLevel(rondom, klem, r, waar, wazig).rgb, waar); }
 /** Onder het middenperron is de tunnel het spiegelbeeld van het deel onder het eerste perron, waar de beelden van de tunnel en de helling zijn gemaakt. */
-fn omgekeerd(plek: vec3f, waar: i32) -> vec3f { return vec3f(1.0, 1.0, select(1.0, -1.0, waar >= TUNNEL && plek.z < ${((SPOOR.van + SPOOR.tot) / 2).toFixed(2)})); }
+fn omgekeerd(plek: vec3f, waar: i32) -> vec3f { return vec3f(1.0, 1.0, select(1.0, -1.0, (waar == TUNNEL || waar == HELLING) && plek.z < ${((SPOOR.van + SPOOR.tot) / 2).toFixed(2)})); }
 /** Een rondom-beeld is op één plek gemaakt (hart). Vanaf een andere plek zie je de rand van de kap of de overkant van de hal onder een andere hoek:
  *  volg de straal tot de doos om die ruimte (van, tot), en kijk vanuit het hart naar dat punt. */
 fn vanuit(plek: vec3f, r: vec3f, waar: i32) -> vec3f {
@@ -389,11 +406,27 @@ fn vanuit(plek: vec3f, r: vec3f, waar: i32) -> vec3f {
   let q = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4)); let t = (select(van, tot, q > vec3f(0.0)) - plek) / q;
   return plek + r * max(min(t.x, min(t.y, t.z)), 0.3) - hart;
 }
+/** Hetzelfde voor een beeld van nu: de doos om het perron, het spoor of het middenperron, en de plek waar het beeld is gemaakt. */
+fn vanuitHart(plek: vec3f, r: vec3f, waar: i32, hart: vec3f) -> vec3f {
+  if (waar == TUNNEL || waar == HELLING) { return vanuit(plek, r, waar); }
+  var van = vec3f(-1e4, 0.6, ${vak4('laag')}.y); var tot = vec3f(1e4, 9.0, ${GEVEL});
+  if (waar == MIDDEN) { van.z = ${vak4('midden')}.y; tot = vec3f(1e4, 7.0, ${vak4('midden')}.w); }
+  if (waar == SPOOR) { van = vec3f(-1e4, -0.75, ${SPOOR.van}); tot = vec3f(1e4, 1e3, ${SPOOR.tot}); }
+  if (plek.z < van.z || plek.z > tot.z) { return r; }        // verder weg klopt die doos niet
+  let hier = clamp(plek, van + 0.02, tot - 0.02); let q = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4)); let t = (select(van, tot, q > vec3f(0.0)) - hier) / q;
+  return hier + r * max(min(t.x, min(t.y, t.z)), 0.3) - hart;
+}
 fn spiegeling(plek: vec3f, V: vec3f, N: vec3f, ruw: f32, waar: i32) -> vec3f {
   let r = normalize(mix(reflect(-V, N), N, ruw * ruw)) * omgekeerd(plek, waar);
   // Een dof vlak vangt licht uit een brede bundel. Die in zijn geheel verschuiven naar één punt op de rand van de ruimte legt hem te vaak op de
   // open lucht aan de horizon: onder de kappen en tegen het plafond van de tunnel glansde het dan tot acht keer te sterk (gemeten tegen Blender).
-  return rond(normalize(mix(normalize(vanuit(plek, r, waar)), r, smoothstep(0.2, 0.5, ruw))), 5.0 * ruw * (2.0 - ruw), waar);
+  let recht = smoothstep(0.2, 0.5, ruw); let wazig = 5.0 * ruw * (2.0 - ruw);
+  if (vanNu(waar)) {
+    let nu = normalize(mix(normalize(vanuitHart(plek, r, waar, b.ruimte[waar - PERRON].xyz)), r, recht)); var oud = nu;
+    if (waar - PERRON == i32(b.ruimteStand.x)) { oud = normalize(mix(normalize(vanuitHart(plek, r, waar, b.ruimteOud.xyz)), r, recht)); }
+    return uitRuimte(nu, oud, wazig, waar);
+  }
+  return rond(normalize(mix(normalize(vanuit(plek, r, waar)), r, recht)), wazig, waar);
 }
 /** Zoekt langs een straal wat er te zien is in een van de twee beelden van rondkijk.js. w: hoe zeker; rgb: hoe fel, al vermenigvuldigd met w. Zo'n beeld kent alleen wat er voor zijn ruiten ligt (kant):
  *  een ruit die de andere kant op kijkt heeft er niets aan. */

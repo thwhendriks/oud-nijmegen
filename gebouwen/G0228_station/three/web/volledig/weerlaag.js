@@ -4,6 +4,7 @@ import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
 import { Lucht, Spiegels } from './lucht.js';
 import { leesLicht } from './motor.js';
 import { Rondkijk } from './rondkijk.js';
+import { Ruimten } from './ruimten.js';
 import { Regen } from './regen.js';
 import { LAMP } from './shaders.js';
 import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js';
@@ -28,7 +29,7 @@ export class Weerlaag {
     Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein], [2, binnen]], { laag: 2, inhoud, weerlicht, lamp: LAMP }), donker: model.donker.slice() });
     if (inhoud.weer.dak) x.regen = await Regen.maak(device, { beeldBuf: motor.beeldBuf, formaat: motor.schermFormaat, dak: new Uint8Array(await haal('weer_dak.bin')), info: inhoud.weer.dak });
     x.over = (pas, z) => x.leeft && x.regen?.teken(pas, { ...z, helder: x.hemel.map((v) => { const l = (v / Math.PI) * z.belichting; return l / (l + 0.2); }) });        // een druppel laat de lucht zien, zo licht als die op het scherm is
-    x.rond = await Rondkijk.maak(motor, telefoon ? 512 : 768);
+    x.rond = await Rondkijk.maak(motor, telefoon ? 512 : 768); x.ruimten = await Ruimten.maak(motor); x.beeld = beeld;
     weerlicht.bijNieuw = () => onrustig(20);
     return x;
   }
@@ -36,7 +37,7 @@ export class Weerlaag {
   begin() {
     const { model, motor } = this;
     model.donker.fill(0);                       // zonkant.mjs liet weg wat bij de zon van de bak geen schaduw geeft
-    motor.weerlicht = this.weerlicht; motor.zetRond(this.rond); motor.nieuweZon();
+    motor.weerlicht = this.weerlicht; motor.zetRond(this.rond); motor.ruimten = this.ruimten; motor.nieuweZon();
   }
   /** Zet tijd (Date, of null: de zon van de bak), soort weer of tempo (zoveel keer de echte snelheid; 0 is stil).
    *  ruw: het weer als getallen, zoals in SOORTEN. dek: van (halfbewolkt, of dit weer) bij 0 tot grijs bij 1. duur: na hoeveel seconden 63% van een verandering er is (zie stap in weer.js). */
@@ -94,7 +95,7 @@ export class Weerlaag {
     lucht.reken(enc, { deel: dtLucht || anders || vlug || lucht.vlot ? dt / (vlug || lucht.vlot ? 0.4 : anders ? 1.5 : klem((100 * lucht.hang.maat) / Math.max(snel, 0.1), 1.5, 8)) : 0 });
     // Het tempo hangt aan de klok en niet aan het aantal beelden: wie stilstaat krijgt er maar tien per seconde. Rustig 60 stukken per seconde, na een sprong 300
     spiegels.reken(enc, this.spiegelNu && !this.meteen ? Infinity : klem(Math.round(dt * (this.spiegelHaast ? 300 : 60)), 1, 24));
-    if (this.spiegelHaast && !spiegels.klaar) this.onrustig(3);
+    if ((this.spiegelHaast && !spiegels.klaar) || motor.ruimteHaast) this.onrustig(3);
     if (!this.meteen) this.spiegelNu = false;
     device.queue.submit([enc.finish()]);
     if (c0 - this.gemeten > (vlug ? 80 : this.tempo || anders ? 250 : 1000) || this.meteen) {
@@ -132,13 +133,15 @@ export class Weerlaag {
     return this.licht;
   }
   get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS]; }
-  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.rond.bytes + (this.regen?.bytes || 0); }
+  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.rond.bytes + this.ruimten.bytes + (this.regen?.bytes || 0); }
   /** Ruimt alles op en zet de kijker terug zoals hij gebakken is. */
   weg() {
     const { motor, spiegels } = this, enc = motor.device.createCommandEncoder();
     spiegels.begin(null); spiegels.reken(enc, Infinity); motor.device.queue.submit([enc.finish()]);
-    this.model.donker.set(this.donker); motor.weerlicht = null; motor.zetRond(null); motor.nieuweZon();
-    spiegels.weg(); this.rond.weg(); this.regen?.weg(); this.lucht.weg(); this.weerlicht.weg();
+    this.model.donker.set(this.donker); motor.weerlicht = null; motor.zetRond(null); motor.ruimten = null; motor.nieuweZon();
+    // de beelden uit Blender terugzetten, in de lagen waar die van nu in stonden
+    motor.herstelt = (async () => { const n = ['perron', 'tunnel', 'helling']; await motor.maakKubussen(Object.fromEntries(await Promise.all(n.map(async (v) => [v, await this.beeld(v)]))), n); })().catch((e) => console.warn('de spiegelbeelden uit Blender zijn niet teruggezet', e)).finally(() => { motor.herstelt = null; this.onrustig(60); });
+    spiegels.weg(); this.rond.weg(); this.ruimten.weg(); this.regen?.weg(); this.lucht.weg(); this.weerlicht.weg();
     this.onrustig(60);
   }
 }
