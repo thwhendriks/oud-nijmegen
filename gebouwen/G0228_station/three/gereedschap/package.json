@@ -4,13 +4,14 @@
   "type": "module",
   "description": "Bouwt de three.js-kijker van het station (G0228) uit de uitvoer van bouw.py -- --three",
   "dependencies": {
-    "three": "0.188.0",
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
+    "astronomy-engine": "2.1.19",
     "draco3dgltf": "1.5.7",
     "meshoptimizer": "1.3.0",
     "suncalc": "2.1.4",
+    "three": "0.188.0",
     "webgpu-sky-atmosphere": "1.2.0"
   }
 }

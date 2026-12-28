@@ -976,7 +976,8 @@ export const STAPEL = VLAK + /* wgsl */`
 struct Stapel { vorige: mat4x4f, maatIn: vec2f, maatUit: vec2f, schuif: vec2f, texIn: vec2f, hoogstens: f32, grens: f32, belicht: f32, leeg: f32,
   hoogte: vec4f, diep: vec4f,      // van een punt op het scherm naar zijn hoogte in de wereld en 1 / afstand: twee rijen van de omgekeerde matrix
   kort: vec4f,                     // x: zoveel beelden telt de straat vlakbij hoogstens mee, want daar lopen kringen door de plassen (0: geen regen).
-                                   // y: hetzelfde voor de lucht, want de wolken drijven. z: voor al het andere, want daar trekt wolkenschaduw overheen (0: niets beweegt)
+                                   // y: hetzelfde voor de lucht, want de wolken drijven. z: voor al het andere, want daar trekt wolkenschaduw overheen (0: niets beweegt).
+                                   // w: 1 als er sterren staan
   wind: vec4f };                   // zoveel schuift de lucht recht boven je sinds het vorige beeld, op het scherm van toen
 @group(0) @binding(0) var<uniform> t: Stapel;
 @group(0) @binding(1) var nu: texture_2d<f32>;
@@ -1036,6 +1037,8 @@ fn oudBeeld(uv: vec2f) -> vec4f {
     let c = vec4f(pu.x * 2.0 - 1.0, 1.0 - pu.y * 2.0, 0.0, 1.0); let l = v + t.wind * max(dot(t.hoogte, c), 0.0); let toen = uv + vec2f(l.x / l.w * 0.5 + 0.5, 0.5 - l.y / l.w * 0.5) - pu;
     if (l.w > 0.0 && all(toen > vec2f(0.0)) && all(toen < vec2f(1.0))) {
       h = oudBeeld(toen); let gem = m1 / 9.0; let spr = sqrt(max(m2 / 9.0 - gem * gem, vec3f(0.0))) * 1.5 + 0.004; let af = abs(h.rgb - gem) - spr; mee = 1.0 - smoothstep(0.01, 0.05, max(af.x, max(af.y, af.z)));
+      // Een ster drijft niet mee met de wolken: met hun verleden zou hij uitvegen tot een streepje. Hij is te herkennen aan een sprong tussen buren die een wolk 's nachts niet heeft.
+      if (t.kort.w > 0.0) { mee *= 1.0 - smoothstep(0.015, 0.05, sqrt(max(m2.x / 9.0 - gem.x * gem.x, 0.0)) / max(gem.x, 1e-4)); }
     }
   }
   if (mee < 1.0) { h = mix(oudBeeld(was), h, mee); if (dichtst <= 0.0 && any(t.wind != vec4f(0.0))) { hoogstens = min(hoogstens, mix(10.0, 32.0, mee)); } }

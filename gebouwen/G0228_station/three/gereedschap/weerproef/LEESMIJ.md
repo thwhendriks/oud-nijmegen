@@ -38,8 +38,8 @@ Hangt zon, lucht en weer om de volledige kijker heen, zonder die te wijzigen. De
 | `toets.mjs` | toetst `weer.js`, met de zon tegen een eigen berekening volgens Meeus |
 | `zonnestand.mjs`, `vergelijk.py` | zet het lichtprogramma op een andere zonnestand, en vergelijkt de kandidaten met de volledige berekening |
 
-Nodig: een gebouwde `site/volledig` (`delen.mjs site`) en een map met `suncalc.js` (`index.js` uit het pakket) en
-`webgpu-sky-atmosphere.module.min.js` (uit `dist/1.x`). De versies staan vast in `package.json`; installeer met `--ignore-scripts`.
+Nodig: een gebouwde `site/volledig` (`delen.mjs site`) en een map met `suncalc.js` (`index.js` uit het pakket),
+`webgpu-sky-atmosphere.module.min.js` (uit `dist/1.x`) en `astronomy.browser.min.js` (voor de sterren). In een gebouwde site staan ze in `volledig/lib`. De versies staan vast in `package.json`; installeer met `--ignore-scripts`.
 
 ```
 node toets.mjs <lib>

@@ -1,7 +1,7 @@
 // Het levende weer in de kijker (#264): één toestand (weer.js) stuurt de lucht (lucht.js), het zonlicht en de schaduw, het weerkaatste licht
 // (weerlicht.js), de spiegelbeelden en de mist. Deze module wordt pas opgehaald als het weer aangaat. Staat het uit, dan rekent de kijker als altijd.
 import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
-import { Lucht, Spiegels } from './lucht.js';
+import { KLEUR, Lucht, Spiegels } from './lucht.js';
 import { leesLicht } from './motor.js';
 import { Rondkijk } from './rondkijk.js';
 import { Ruimten } from './ruimten.js';
@@ -74,7 +74,7 @@ export class Weerlaag {
     const zon = this.zon, hoogte = stand(zon).hoogte, h = inhoud.hemel_vlak, weer = this.nu;
     // De wolken drijven op ware snelheid, ook als de tijd stilstaat. Loopt de tijd sneller, dan gaan ze mee, tot veertig keer.
     const haast = klem(this.tempo, 1, 40), { vlug } = this, dtLucht = this.leeft || this.tempo ? dt * haast : 0, anders = Object.keys(this.doel).some((k) => Math.abs(this.doel[k] - weer[k]) > 0.01 * Math.max(1, this.doel[k])), waait = wind(weer);
-    lucht.zet(zon, weer, dtLucht);
+    lucht.zet(zon, weer, dtLucht); this.nachthemel(hoogte);
     const m = this.meet || lucht.licht, t = 1 - Math.exp(-dt * (vlug ? 8 : 1.5));
     this.hemel = (this.hemel || h).map((v, k) => v + (m.hemel[k] - v) * t); this.door += ((m.door ?? 1) - this.door) * t;
     const sin = Math.max(0, zon[1]), d = this.door, deel = this.hemel.map((v, k) => v / h[k]), zonKleur = lucht.zonKleur.map((v) => v * d);
@@ -132,8 +132,15 @@ export class Weerlaag {
     this.cpu += (performance.now() - c0 - this.cpu) * 0.05;
     return this.licht;
   }
-  get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS]; }
-  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.rond.bytes + this.ruimten.bytes + (this.regen?.bytes || 0); }
+  /** De sterren (sterren.js) komen erbij zodra het schemert. Lukt dat niet, dan blijft het een nacht zonder sterren. */
+  nachthemel(hoogte) {
+    const { lucht, motor, sterren } = this;
+    if (hoogte < -2) this.haaltSterren ??= import('./sterren.js').then(({ Sterren }) => Sterren.maak(motor.device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, kleur: KLEUR, groepLucht: (p, k) => lucht.groepVoor(p, k, 1), sterkte: lucht.sterkte }))
+      .then((s) => { if (!this.voorbij) { this.sterren = s; this.onrustig(20); } else s.weg(); }).catch((e) => console.warn('geen sterren:', e));
+    sterren?.zet(this.tijd || new Date(BAKTIJD), hoogte, this.nu, lucht.nacht, this.leeft ? this.tel : null);
+  }
+  get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS, this.sterren && ((p) => this.sterren.teken(p, this.lucht.welk))]; }
+  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.rond.bytes + this.ruimten.bytes + (this.regen?.bytes || 0) + (this.sterren?.bytes || 0); }
   /** Ruimt alles op en zet de kijker terug zoals hij gebakken is. */
   weg() {
     const { motor, spiegels } = this, enc = motor.device.createCommandEncoder();
@@ -141,7 +148,7 @@ export class Weerlaag {
     this.model.donker.set(this.donker); motor.weerlicht = null; motor.zetRond(null); motor.ruimten = null; motor.nieuweZon();
     // de beelden uit Blender terugzetten, in de lagen waar die van nu in stonden
     motor.herstelt = (async () => { const n = ['perron', 'tunnel', 'helling']; await motor.maakKubussen(Object.fromEntries(await Promise.all(n.map(async (v) => [v, await this.beeld(v)]))), n); })().catch((e) => console.warn('de spiegelbeelden uit Blender zijn niet teruggezet', e)).finally(() => { motor.herstelt = null; this.onrustig(60); });
-    spiegels.weg(); this.rond.weg(); this.ruimten.weg(); this.regen?.weg(); this.lucht.weg(); this.weerlicht.weg();
+    spiegels.weg(); this.rond.weg(); this.ruimten.weg(); this.regen?.weg(); this.sterren?.weg(); this.voorbij = true; this.lucht.weg(); this.weerlicht.weg();
     this.onrustig(60);
   }
 }
