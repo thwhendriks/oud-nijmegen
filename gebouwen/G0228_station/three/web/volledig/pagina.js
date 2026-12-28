@@ -327,9 +327,12 @@ async function maakWeerpaneel() {
   weerpaneel = maakPaneel({ knop: $('weerknop'), paneel: $('weerpaneel'), onder: document.querySelector('.onder'), weer: () => weer, zetAan: () => zetLevend(true) });
   $('weer').closest('label').hidden = true; $('weerknop').hidden = $('weerpaneel').hidden = $('weerbron').hidden = false;
 }
-/** Het weer is nog een proef: alleen wie #levend in het adres heeft, ziet de schakelaar en meet het mee. */
-const weerProef = () => !!inhoud.weer && zoek.has('levend');
-/** Staat uit tot iemand het aanzet, en wordt dan pas opgehaald. In het adres: #levend&tijd=1937-06-21T19:15Z&soort=licht&tempo=60 (alle drie mogen weg). */
+const heeftWeer = () => !!inhoud.weer;
+/** Het weer gaat vanzelf aan. Niet met #levend=uit, en niet op een telefoon die zuinig met geheugen is (na een vastloper een dag lang). Liep hij door het weer nog
+ *  eens vast, dan kwam hij bij de gewone kijker uit en was hij het hele model kwijt. Met de weerknop kan het alsnog. */
+const weerNiet = vastgelopen ? 'uit: de pagina liep net vast' : telefoon && ZUINIG ? 'uit: zuinig met geheugen' : '';
+const weerVanzelf = () => heeftWeer() && zoek.get('levend') !== 'uit' && !weerNiet;
+/** In het adres: #tijd=1937-06-21T19:15Z&soort=licht&tempo=60 (alle drie mogen weg). */
 function zetLevend(aan) {
   return (levendBezig = (levendBezig || Promise.resolve()).then(async () => {
     $('levend').checked = aan;
@@ -370,8 +373,8 @@ function maakMeting() {
   meting = new Meting({
     motor, loper, S, KEUZE, onthoud, spring, bij: (naam) => punten.find((p) => p.naam === naam), ga: (p) => { kiesPunt(p); loper.ga(p); },
     laadt: () => planten.nog > 0 || stroom.onderweg > 0 || texturen.onderweg > 0 || stroom.binnen.length > 0, geheugen: () => { const s = stand(); return s.vorm + s.textuur + s.rest; },
-    weer: weerProef() && meetWeer,
-    toestel: () => [`Geluid: ${geluidTijdens(gehoord)}`, ...(weerProef() ? [] : ['Levend weer: niet gemeten']), `Browser: ${navigator.userAgent}`, `Videokaart: ${motor.kaart || 'onbekend'}; scherm ${scherm()}`, `Kijker: ${document.documentElement.dataset.versie || 'los'}, model ${versie.replace('?v=', '')}, stand ${KEUZE.naam}${ZUINIG ? ', zuinig' : ''}${motor.fouten.length ? `; ${motor.fouten.length} fouten van de videokaart, de eerste: ${motor.fouten[0].slice(0, 160)}` : ''}`],
+    weer: heeftWeer() && meetWeer,
+    toestel: () => [`Geluid: ${geluidTijdens(gehoord)}`, ...(heeftWeer() ? [] : ['Levend weer: niet gemeten']), `Browser: ${navigator.userAgent}`, `Videokaart: ${motor.kaart || 'onbekend'}; scherm ${scherm()}`, `Kijker: ${document.documentElement.dataset.versie || 'los'}, model ${versie.replace('?v=', '')}, stand ${KEUZE.naam}${ZUINIG ? ', zuinig' : ''}${motor.fouten.length ? `; ${motor.fouten.length} fouten van de videokaart, de eerste: ${motor.fouten[0].slice(0, 160)}` : ''}`],
   });
   const kaart = $('meting'), uit = $('uitslag'), begin = $('meet-begin'), kopie = $('meet-kopie');
   const toon = ({ fase, tekst, klaar: af }) => { $('meet-fase').textContent = fase; uit.value = tekst; uit.hidden = kopie.hidden = !/^(Rondje|Ging mis)/m.test(tekst); schrijf(begin, af ? 'Nog eens' : 'Stoppen'); begin.disabled = false; $('meet-dicht').hidden = !af; };
@@ -384,7 +387,7 @@ function maakMeting() {
     try { await navigator.clipboard.writeText(uit.value); } catch { uit.focus(); uit.setSelectionRange(0, uit.value.length); goed = document.execCommand('copy'); }
     kopie.textContent = goed ? 'Gekopieerd' : 'Houd de tekst vast om te kopiëren'; setTimeout(() => { kopie.textContent = 'Kopieer de uitslag'; }, 2500);
   });
-  if (weerProef()) $('meet-fase').textContent = $('meet-fase').textContent.replace('13 minuten', '16 minuten');
+  if (heeftWeer()) $('meet-fase').textContent = $('meet-fase').textContent.replace('13 minuten', '16 minuten');
   if (zoek.has('meten')) film.voorbij.then(() => open(true));
 }
 /** Alleen het vaste rondje, voor het gereedschap. */
@@ -520,8 +523,8 @@ function bediening() {
   blur.addEventListener('input', () => { S.blur = +blur.value; toonBlur(); onthoud.zet('volledig-blur', String(S.blur)); });
   $('scherpte').addEventListener('change', (e) => { S.vast = +e.target.value; onrustig(10); S.stil = 0; });
   $('fijnheid').addEventListener('change', (e) => { S.drempel = +e.target.value || KEUZE.drempel; KEUZE.stilDrempel = +e.target.value ? S.drempel : telefoon ? 0.8 : 0.6; motor.lijstNieuw = true; onrustig(10); });
-  $('levend').closest('label').hidden = $('m-weer').hidden = $('m-weer').previousElementSibling.hidden = !weerProef();
-  if (weerProef()) maakWeerpaneel().catch((e) => console.error('weerpaneel:', e));
+  $('levend').closest('label').hidden = $('m-weer').hidden = $('m-weer').previousElementSibling.hidden = !heeftWeer();
+  if (heeftWeer()) maakWeerpaneel().catch((e) => console.error('weerpaneel:', e));
   $('levend').addEventListener('change', (e) => zetLevend(e.target.checked));
   maakMeting();
   $('geheugen').value = ZUINIG ? 'zuinig' : 'ruim';
@@ -560,10 +563,17 @@ function spring(s) { loper.zet(s); geluid.sprong(); S.direct = 4; S.gewogen = fa
 function kiesPunt(p) { for (const q of punten) q.knop?.setAttribute('aria-pressed', String(q === p)); }
 
 // ---------------------------------------------------------------- van de film naar het model (film/speler.js)
+// De film begint grijs, zoals de laatste foto, en klaart op tot het weer van ervoor. Bij het levende weer is dat weerVoorFilm.
+let weerVoorFilm = null;
 const voorFilm = {
   doek: canvas,
   weer(w) {                    // zonder getal: hoe het weer nu is
-    if (w === undefined) return S.weer;
+    if (w === undefined) { weerVoorFilm = weer && { van: { ...weer.doel }, duur: weer.duur || 8 }; return S.weer; }
+    if (weer && weerVoorFilm) {
+      const grijs = w === 1;   // achter het papier: meteen
+      weer.zet({ van: weerVoorFilm.van, dek: w, meteen: grijs, duur: w ? 0.5 : weerVoorFilm.duur });
+      return;
+    }
     $('weer').value = String(Math.round(w * 100));
     zetWeer(w);
   },
@@ -648,11 +658,14 @@ async function start() {
   $('m-kaart').textContent = `${motor.kaart || 'onbekend'} · stand ${KEUZE.naam}${ZUINIG ? ', zuinig met geheugen' : ''}`;
   film.voorbij.then(() => setTimeout(() => { $('wenk').hidden = true; }, 9000));
   const groen = zoek.get('planten') === 'uit' ? null : plantenErbij();
-  if (film.bedekt) await wachtOpBegin();
+  // Het weer erbij voordat de film overgaat in het model: anders springt de lucht om waar je bij staat. Lukt dat niet op tijd, dan komt het erna.
+  if (weerNiet) weerStand = weerNiet;
+  const levend = weerVanzelf() && zetLevend(true);
+  if (film.bedekt) { await wachtOpBegin(); await Promise.race([levend, pauze(4000)]); }
   stip('begin');
   film.klaar(voorFilm);
   if (geluid.kan && geluid.wil) geluid.laad();
-  if (zoek.has('levend') && inhoud.weer) await zetLevend(true);
+  await levend;
   await groen;
   await laadVooruit();
 }

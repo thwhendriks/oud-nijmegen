@@ -3167,3 +3167,14 @@ Tim vond de wolken iets te langzaam. Ze dreven op ware snelheid, maar hingen all
 - **Aannames (C).** 500 m, 38%, de maat en de groei zijn keuzes op het oog.
 - **Gemeten in Chromium.** Licht bewolkt is bij een stilstaande lucht gelijk aan eerst (0,003 en 0,02 van 255). Opklaring, 1100 x 700, lucht vol in beeld: 2,9 en nu 2,7 ms. De koepel wordt bij opklaring om de 3 in plaats van 6 seconden ververst. Op een telefoon niet gemeten.
 - **Nog niet.** Het weer van nu in Nijmegen gebruikt nog altijd wolken op 1,3 km.
+
+## 28 december 2026: levend weer is de standaard (#264, Claude Opus 5.6)
+
+Tim besloot dat de versie met levend weer de standaardversie is. De andere versies worden niet meer bijgewerkt. Tot nu toe ging het weer alleen aan met `#levend` in het adres.
+
+- **Vanzelf aan.** Het weer laadt terwijl de film nog speelt (`weerVanzelf` in `pagina.js`). De bezoeker wacht er hoogstens 4 seconden op; daarna komt het erbij als het er is. `#levend=uit` laat het uit, en onder Meer staat een schakelaar. Oude adressen met `#levend` werken nog.
+- **De film klaart nu echt op.** De laatste foto is grijs. Het model staat daarachter klaar onder een grijze lucht, en die trekt open tot het weer van ervoor. Koos iemand Regen en kijkt die de film nog eens, dan regent het daarna weer (`weerVoorFilm`).
+- **Vangnet.** Sloot een telefoon de pagina af omdat ze te veel geheugen vroeg, dan blijft het weer uit zolang hij in de zuinige stand staat: een dag. Eerst was dat maar één bezoek (gevonden in de review): liep hij daarna door het weer nog eens vast, dan kwam hij bij de gewone kijker uit en was hij het hele model kwijt. Ook wie zelf voor zuinig kiest, begint zonder. Met de knop Weer kan het alsnog aan. Onder Meer staat waarom het uit is.
+- **Gemeten** in Chromium op de Mac mini, met alles lokaal: het weer is er na 1,8 seconde. Wie de film na een seconde overslaat, ziet na 2,8 seconden de overgang beginnen. Dat was bij de versie zonder weer 2,7. Het kost 2,3 MB extra om op te halen. Op een telefoon niet gemeten.
+- **Toets.** `toets_start.mjs` controleert nu ook dat het weer vanzelf aangaat, uit blijft met `#levend=uit`, en uit blijft na een vastloper en de rest van die dag.
+- **Nog niet.** Terwijl de camera na de film naar voren loopt, zijn de tramrails in de verte twee tellen een rij witte streepjes. Dat was al zo, maar onder de grijze lucht valt het meer op. Het gaat mee met de spiegelingen (#304).

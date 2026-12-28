@@ -231,8 +231,8 @@ openbare pagina ([issue 240](https://github.com/thwhendriks/oud-nijmegen/issues/
 - GitHub Pages neemt een site aan van hoogstens 1.074 MB, ingepakt geteld. Deze site is nu 930 MB. Er kan dus nog ongeveer
   143 MB bij.
 
-**38. Het licht in de kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
-stil. In de gewone kijker is het onder de perronkap en in de tunnel te donker. Een deel van de oorzaak is bekend: het
+**38. Het licht in de gewone kijker is vooraf berekend.** Je kunt het weer van zonnig naar bewolkt zetten, maar de zon staat
+stil. Het volledige model heeft levend weer (punt 47). In de gewone kijker is het onder de perronkap en in de tunnel te donker. Een deel van de oorzaak is bekend: het
 licht van lange, smalle vlakken is alleen op hun hoeken berekend. De planken van de kap zijn in het model 112 m lang en hun
 hoeken zitten tegen de eindmuren aan, waar bijna geen licht komt. Het volledige model (punt 37) heeft eigen licht
 en past de belichting per plek aan. Daar is dit opgelost.
@@ -313,9 +313,9 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 - Alleen de volledige kijker heeft geluid, de gewone kijker niet.
 - Het geluid is getest op een Mac, in Chrome en in de motor van Safari. Op een echte telefoon is het nog niet geprobeerd.
 
-**47. Het levende weer in het volledige model is een proef** ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)).
+**47. Het levende weer in het volledige model** ([issue 264](https://github.com/thwhendriks/oud-nijmegen/issues/264)).
 
-- Het staat uit tot je het aanzet ("meer", Levend weer), en nog niet online.
+- Het gaat vanzelf aan. Sloot een telefoon de pagina af omdat ze te veel geheugen vroeg, dan blijft het weer daar een dag lang uit, net zo lang als de zuinige stand duurt. Ook wie op een telefoon zelf voor zuinig kiest, begint zonder. Met de knop Weer kan het dan alsnog aan. Uitzetten kan bij "meer".
 - Het weer is bedacht, niet het echte weer van een dag in 1937. Alleen de stand van de zon en de maan volgt uit datum en plaats.
 - In de hal klopt het weerkaatste licht bij een lage zon maar ongeveer: vlekken zonlicht verschuiven er niet precies mee. Buiten klopt het beter.
 - Regen: hoe snel de straat nat wordt en droogt is een keuze op het oog. Plassen liggen op vaste plekken en spiegelen alleen de lucht en de gebouwen in grote lijnen. De lantaarns spiegelen ook door een gebouw heen dat ertussen staat. Vensters en klokken spiegelen niet in de straat. Er is geen sneeuw of onweer.
