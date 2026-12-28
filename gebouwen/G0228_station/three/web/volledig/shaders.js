@@ -296,7 +296,7 @@ struct Groep {
   onrust: vec4f,      // golf (m), spreiding van rijhoogte, steenlengte en verband. Zonder stenen: 1 voor een lampbol buiten, 2 voor een wijzerplaat
   scheef: vec4f,      // scheve zijden (m), fijnheid van de golf (per m), dof (0: glanst als gebakken, 1: kaatst niet als een vlak, zoals gras), gloed aan de rand van een lampbol
   zon: vec4f,         // kleur van het weerkaatste zonlicht, bij helderheid 1; w: zoveel van de kleur van zijn tegel houdt een verweerd vlak over
-  extra: vec4f,       // 1 / het deel van de kleur dat vuil en roet gemiddeld overlaten; van matte kleur naar hele kleur (metaal); matglas: deel dat erdoorheen schijnt; bij glas 1: tweede ruit, bij ijzer 1 of 2: hier zit de wijzerplaat van de rozet bij, die van de hal of die van de gevel
+  extra: vec4f,       // 1 / het deel van de kleur dat vuil en roet gemiddeld overlaten; van matte kleur naar hele kleur (metaal); matglas: deel dat erdoorheen schijnt; bij glas 1: tweede ruit, bij ijzer 1 of 2: hier zit de wijzerplaat van de rozet bij, die van de hal of die van de gevel. z bij bestrating met plassen: de maat van een punt van de lichtkaart
 };
 @group(1) @binding(0) var<uniform> g: Groep;
 @group(1) @binding(1) var tKleur: texture_2d<f32>;
@@ -553,6 +553,25 @@ fn lampglans(plek: vec3f, N: vec3f, V: vec3f, ruw: f32) -> vec3f {
 }
 `;
 /** Kringen van druppels in een plas, tot 14 m ver: in elk vakje van 0,3 m valt er steeds een op een andere plek. */
+/** Toen het licht werd berekend lagen er al plassen, en daar was de steen bijna zwart. Die kleur zit in de lichtkaart, uitgesmeerd door het gladstrijken: het midden van
+ *  een plas houdt 1/26 van het licht over. Daardoor bleef er na het opdrogen een donkere veeg achter, en telden de stenen rond een plas niet als open straat: die werden
+ *  in de regen niet nat. Hier gaat het eruit: deel door wat de plassenkaart, even wazig, nog overlaat, tot hoogstens het licht op de straat eromheen (4 m). Gemeten
+ *  op zes plassen. kaart: uit de lichtkaart, als logaritme. */
+const ZONDER_PLAS = /* wgsl */`
+fn zonderPlas(kaart: vec3f, uv: vec2f, lod: f32) -> vec3f {
+  let s = g.extra.z; var som = 0.0;
+  for (var i = 0; i < 9; i++) {
+    let h = vec2f(f32(i % 3), f32(i / 3)) - 1.0;
+    som += textureSampleLevel(tLmZon, klem, uv + h * 2.5 * s, max(lod, 1.0)).g * (2.0 - abs(h.x)) * (2.0 - abs(h.y));
+  }
+  let over = clamp((som * 0.09375 - 0.035) / 0.965, 0.0, 1.0);        // 1.5 / 16: in de kaart is 1 anderhalf keer zo ruw als gemiddeld
+  if (over > 0.96) { return kaart; }
+  var open = 0.0;
+  for (var i = 0; i < 8; i++) { let a = f32(i) * 0.7853982; open = max(open, textureSampleLevel(tLm, klem, uv + vec2f(cos(a), sin(a)) * 20.0 * s, max(lod, 2.0)).g); }
+  let meer = -log2(mix(vec3f(0.030, 0.037, 0.048), vec3f(1.0), over * over)) / g.schaal.y;
+  return max(kaart, kaart + meer - max(kaart.g + meer.g - open, 0.0));
+}
+`;
 const KRINGEN = /* wgsl */`
 fn kringen(p: vec3f) -> vec3f {
   let ver = distance(p, b.oog.xyz); if (ver > 14.0) { return vec3f(0.0); }
@@ -570,7 +589,7 @@ fn kringen(p: vec3f) -> vec3f {
 /** Een ondoorzichtig materiaal. s: { vc, lm, uv, tegel: '' | 'uv' | 'lm', stenen, nat, rug, wijzer } */
 export function vast(s, kwaliteit) {
   const t = !!s.tegel;
-  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + (s.nat ? KRINGEN : '') + LAMPGLANS + WEERLICHT + /* wgsl */`
+  return BEELD + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + (s.nat ? KRINGEN + ZONDER_PLAS : '') + LAMPGLANS + WEERLICHT + /* wgsl */`
 @fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
   let V = normalize(b.oog.xyz - v.plek);
   let Nv = normalize(v.n);
@@ -582,7 +601,7 @@ export function vast(s, kwaliteit) {
   ${s.lm ? 'let lx = dpdx(v.a.xy) * mip; let ly = dpdy(v.a.xy) * mip;' : ''}
   ${s.rug ? 'if (!voor) { return vec4f(inMist(vec3f(0.0), v.plek, 1.0, b.weerHal.w > 0.5) * b.oog.w, 1.0); }' : ''}
   var kleur = g.kleur.rgb; var ruw = g.kleur.w; var N = Nv; var plas = 0.0;
-  ${s.lm ? 'let extra = textureSampleGrad(tLmZon, klem, v.a.xy, lx, ly).rg; let bak = uitKaart(textureSampleGrad(tLm, klem, v.a.xy, lx, ly).rgb, extra.r);' : 'let bak = uitPunt(v.a.xyz, v.c);'}
+  ${s.lm ? 'let extra = textureSampleGrad(tLmZon, klem, v.a.xy, lx, ly).rg; let bak = uitKaart(' + (s.nat ? 'zonderPlas(' : '(') + 'textureSampleGrad(tLm, klem, v.a.xy, lx, ly).rgb' + (s.nat ? ', v.a.xy, log2(max(length(lx), length(ly)) / g.extra.z)' : '') + '), extra.r);' : 'let bak = uitPunt(v.a.xyz, v.c);'}
   ${s.nat ? 'plas = (1.0 - smoothstep(0.2 * b.nat.y, 0.6 * max(b.nat.y, 0.01), extra.g * 1.5)) * (1.0 - betr) * g.schaal.w * min(b.nat.y * 4.0, 1.0);' : ''}
   // Nat wordt wat naar boven ligt en genoeg open lucht ziet: straat ziet meer dan 0,7 van de hemel, onder de luifel de helft, onder de kap hoogstens een derde.
   var nat = 0.0;
@@ -601,7 +620,7 @@ export function vast(s, kwaliteit) {
   let det = max(dot(T, T), dot(B, B));
   let schaal = select(inverseSqrt(det), 0.0, det == 0.0) * (1.0 - betr) * (1.0 - plas);
   N = normalize(T * (nxy.x * schaal) - B * (nxy.y * schaal) + Nv * sqrt(clamp(1.0 - dot(nxy, nxy), 0.0, 1.0)));` : ''}
-  ${s.nat ? 'kleur *= mix(1.0, 0.35, plas); if (plas > 0.01 && b.nat.z > 0.0) { N = normalize(N + kringen(v.plek) * plas); }' : ''}
+  ${s.nat ? 'kleur *= mix(1.0, mix(0.17, 0.35, smoothstep(0.1, 0.6, extra.g * 1.5)), plas); if (plas > 0.01 && b.nat.z > 0.0) { N = normalize(N + kringen(v.plek) * plas); }' : ''}
   ${s.nat ? '' : `// In volle regen ligt er op elke tegel en kassei een dun vlies water: dat volgt hierboven uit de plassenkaart, die daar 0,95 is. Een stoeprand heeft
   // die kaart niet, en krijgt het vlies hier: dan is hij even glad en donker als de tegel ernaast.
   plas = nat * smoothstep(0.97, 0.995, Nv.y) * (1.0 - smoothstep(0.2 * b.nat.y, 0.6 * max(b.nat.y, 0.01), 0.95));
