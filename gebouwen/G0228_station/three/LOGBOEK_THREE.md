@@ -3270,3 +3270,28 @@ stond een te grove uitvoering van het dak: rechte stukken die onder de boog ligg
 - Bekeken in de telefoonstand: hoge kap (beide kanten), lage kap, middenperron, gevel en spoorkant om 9.00, 12.40 en 15.40 uur UTC, helder weer. De streep is ook
   weg in WebKit. De rekentijd is na deze stap niet opnieuw gemeten.
 - Let op bij het testen: staat er een `#` in het adres, dan telt wat achter het `?` staat niet mee. `?film=uit&telefoon` werkt, `#kaal#telefoon` niet.
+
+## 28 december 2026: alle randen van de mist nagelopen met een meting (#264, Claude Opus 5.6)
+
+Tim zag in de mist een witte baan boven de hoge ruiten van de hoge kap, aan de kant van het spoor. Dat was de derde rand waar het vak van de mist te krap was. Daarom zijn nu alle randen in een keer
+nagelopen, met `gereedschap/weerproef/toets_mist.mjs` in plaats van met foto's.
+
+**Hoe de toets werkt.** Hij leest de vorm uit de site (2,3 miljoen driehoeken, 5 cm nauwkeurig) en zoekt uit waar je vanaf de perrons kunt komen. Van elk vlak dat je daar ziet, een punt per vakje van
+een halve meter, loopt hij de kijklijn na. Ziet een plek langs die lijn minder dan 15% van de hemel, dan is het daar donker; boven 60% is het open lucht. Samen 78.687 vlakken en de lucht.
+
+**Wat hij vond op main:**
+
+| Plek | Wat je zag | Oplossing |
+|---|---|---|
+| boven de hoge ruiten van de hoge kap | witte baan (de melding) | vak tot z -29 in plaats van -28, en iets hoger |
+| tunnel onder het middenperron, naar de zuidelijke helling | een verblindend wit vlak | tunnelvak tot x 58 in plaats van 12,3 |
+| noordelijke helling van het middenperron | witte waas onderaan | tunnelvak tot x -54 in plaats van -41,3 |
+| doorgangen bij x -95 en x 90 tot 95 | witte waas tussen de muren | vak van de gebouwen tot x -95,2 en 95,2 |
+| gevel en torens boven de kap, gezien vanaf het middenperron | een rechte schuine lijn, met te weinig mist eronder | een kijklijn die boven de dakrand binnenkomt gaat over het dak heen (`KAPRAND`) |
+
+- De doorgang bij x 90 tot 95 is van boven open, maar zo smal dat er maar 0,2 tot 0,5 van de hemel te zien is. Het donkere vak zit daar dichter bij dan het licht van buiten.
+- **Bekende afwijking:** aan de uiteinden van de perrons (x -155 en x 155) is het vak langer of breder dan het dak. Daar hangt iets te weinig mist. De toets meldt die twee apart.
+- De toets gaat af op de stand van main, en is goed op deze.
+- Rekentijd in de telefoonstand, om en om gemeten op de Mac: 6,6 ms was het, 6,7 tot 6,8 ms is het. Een derde ronde telt niet: toen gebruikte iets anders de videokaart. Niet gemeten op een echte telefoon.
+- Bekeken in Chrome en WebKit, beide zonder fouten.
+- `d.z < 0.0, d.z > 0.0` tussen haakjes leest WGSL als `d.z<...>`. Dan werkt geen enkele shader meer.

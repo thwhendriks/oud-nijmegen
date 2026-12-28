@@ -288,17 +288,21 @@ const vak4 = (n) => `vec4f(${OVERDEKT[n].map((x) => x.toFixed(2)).join(', ')})`;
 // Hoeveel daglicht mist vangt achter het station, tegen 1 in de open lucht: `vast` diep onder de kappen, en daarbij drie vloeiende stappen (hart en breedte in m, langs z): op naar het
 // spoor, neer onder het middenperron, en op naar het land erachter. Gemeten in het model: de gemiddelde helderheid rondom op 155 plekken, met de lucht van een mistige dag. De
 // kromme wijkt daar gemiddeld 0,01 van af. In de tunnel is het 0,004. Langs het perron is het verloop bijna overal gelijk, dus x telt niet mee.
-const KAPLICHT = { vast: 0.032, sterk: [1.05, -0.91, 1.138], hart: [-38.275, -48.25, -66.649], breed: [3.978, 3.213, 4.146], tunnel: 0.004 };
-// Waar dat geldt (x, z van en tot, en de hoogte van de kap): boven het spoor en onder de lage kap, tot achter in de portalen die erop uitkomen; onder het middenperron en vlak erachter;
-// onder de hoge kap, tot in de kopgevels; en in de gebouwen aan weerszijden daarvan. Hoger is het open lucht. Neem de vakken nooit krapper dan de nissen en portalen: wat er net buiten
-// valt telt als open lucht, en dan staat daar wit licht. Aan het plein begint het vak van de gebouwen een halve meter achter de gevel, want in die nissen is het wel buiten.
-// Het dak van het middenperron begint pas bij x -155,5. Toch begint zijn vak gelijk met dat ernaast: anders staat er aan het eind een rechte rand in de lucht.
-const KAPRUIMTE = [[-165, -50.5, 185, -25.9, 6], [-165, -69, 185, -50.5, 8.7], [-58.5, -28, 55.2, -15.1, 9.93], [-92, -28, 89.5, -16.2, 7.2]];
+export const KAPLICHT = { vast: 0.032, sterk: [1.05, -0.91, 1.138], hart: [-38.275, -48.25, -66.649], breed: [3.978, 3.213, 4.146], tunnel: 0.004 };
+// Waar dat geldt (x, z van en tot, en de hoogte van de kap): boven het spoor en onder de lage kap; onder het middenperron en vlak erachter; onder de hoge kap, met zijn ruitenwand en de nissen
+// in de kopgevels; en in de gebouwen aan weerszijden daarvan, met de doorgang bij x 90 tot 95. Hoger is het open lucht. Neem de vakken liever te ruim dan te krap: wat er net buiten valt telt
+// als open lucht, en dan staat daar wit licht. gereedschap/weerproef/toets_mist.mjs loopt alle randen na. Het dak van het middenperron begint pas bij x -155,5. Toch begint zijn vak gelijk
+// met dat ernaast: anders staat er aan het eind een rechte rand in de lucht. Aan de zuidkant is het vak van de lage kap 2,7 m te breed, want aan de noordkant is die kap dat ook.
+export const KAPRUIMTE = [[-165, -50.5, 185, -25.9, 6.2], [-165, -69, 185, -50.5, 8.7], [-58.5, -29, 55.2, -15.1, 10.1], [-95.2, -29, 95.2, -15.6, 7.6]];
+// Hoe hoog de rand van het dak ligt aan de kant van het spoor (m): van het middenperron, van de hoge kap en van de gebouwen ernaast. Komt een kijklijn daar hoger binnen, dan gaat hij over het dak heen
+// en niet eronderdoor. Zonder dat stond er een rechte schuine lijn in de mist op de gevel en de torens erachter.
+export const KAPRAND = { midden: 6, hoog: 7.45, naast: 6.2 };
 const kapRij = (k) => `vec4f(${KAPRUIMTE.map((r) => r[k].toFixed(2)).join(', ')})`;
-// De tunnel met zijn trap en hellingen, van onder de vloer tot het perron. Boven de tunnel ligt ook het spoor: wat daar hoger dan `grond` ligt is buiten.
-const TUNNELRUIMTE = [[-41.3, -6, -64.2], [12.3, -0.1, -18.7]], GROND = { rails: -1, spoor: -1.3, perron: -0.1 };
+// De tunnel met zijn trap en hellingen, van onder de vloer tot het perron. Boven de tunnel ligt ook het spoor: wat daar hoger dan `grond` ligt is buiten. Het vak loopt door tot het eind van de hellingen op het
+// middenperron. Naast de tunnel van het eerste perron zit daar alleen grond in.
+export const TUNNELRUIMTE = [[-54, -6, -64.2], [58, -0.1, -18.7]], GROND = { rails: -1, spoor: -1.3, perron: -0.1 };
 // De vleugels van het station, van gevel tot gevel en tot de dakgoot (gemeten in het hoogteraster): net als in de hal hangt daar geen mist, dus ook niet achter hun ruiten.
-const VLEUGELS = [[-57.5, -1, -15.1], [54.2, 7.2, -1.8]];
+export const VLEUGELS = [[-57.5, -1, -15.1], [54.2, 7.2, -1.8]];
 const getallen = (a) => `vec3f(${a.map((x) => x.toFixed(3)).join(', ')})`;
 /** Mist langs een kijklijn. De mist zelf is overal even dicht, maar wat hij aan licht vangt niet: boven het spoor is hij wit, onder een kap bijna donker. */
 export const MISTWEG = /* wgsl */`
@@ -329,7 +333,10 @@ fn mistTekort(d: vec3f, eind: vec2f, vrij: f32) -> f32 {
   // De vier vakken in een keer. Onder een kap door kom je zonder open stuk ertussen bij de volgende, dus het is een lijn van de eerste tot de laatste.
   let q = 1.0 / select(d, vec3f(1e-5), abs(d) < vec3f(1e-5)); let o = b.oog.xyz;
   let x0 = (${kapRij(0)} - o.x) * q.x; let x1 = (${kapRij(2)} - o.x) * q.x; let y0 = vec4f((bodem - o.y) * q.y); let y1 = (${kapRij(4)} - o.y) * q.y; let z0 = (${kapRij(1)} - o.z) * q.z; let z1 = (${kapRij(3)} - o.z) * q.z;
-  let voor = max(max(min(x0, x1), min(y0, y1)), max(min(z0, z1), vec4f(eind.x))); let na = min(min(max(x0, x1), max(y0, y1)), min(max(z0, z1), vec4f(eind.y)));
+  let voor = max(max(min(x0, x1), min(y0, y1)), max(min(z0, z1), vec4f(eind.x))); var na = min(min(max(x0, x1), max(y0, y1)), min(max(z0, z1), vec4f(eind.y)));
+  // over het dak heen: van het spoor af gezien komt de lijn boven de dakrand binnen
+  let rand = vec3f(z1.y, z0.zw); let over = (rand > vec3f(eind.x)) & (rand < vec3f(eind.y)) & (o.y + d.y * rand > ${getallen([KAPRAND.midden, KAPRAND.hoog, KAPRAND.naast])}) & (vec3f(-1.0, 1.0, 1.0) * d.z > vec3f(0.0));
+  na = select(na, vec4f(-1.0), vec4<bool>(false, over));
   let begin = select(vec4f(1e9), voor, na > voor); let slot = select(vec4f(0.0), na, na > voor); let van = min(min(begin.x, begin.y), min(begin.z, begin.w)); let lang = max(max(slot.x, slot.y), max(slot.z, slot.w)) - van;
   if (lang > 0.0) {
     // in drie stukken: wat dichtbij is telt zwaarder
