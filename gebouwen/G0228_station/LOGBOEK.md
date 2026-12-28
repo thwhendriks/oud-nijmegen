@@ -4701,3 +4701,13 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
 - **Een restauratie met AI** van F33162 gaf de richting voor de kleur, maar is geen bron. Ze tekent de schroten glad en maakt van de bovenste rij van het fries klavers.
 - **Alleen in de kijker, en al langer zo.** De vloer van de kamer boven de zaal zakte 38 cm door het plafond en bedekte balken en gewelfjes. Die vloer ligt nu net
   boven het gewelf. De vitrage aan het perron stak door het houtwerk; in deze zaal is ze weg, want F33162 toont geen gordijnen en de deuren staan open.
+
+## 28-12-2026: open deuren in de volledige kijker (#308, #288, Claude Code)
+
+- **Lopen (bouw de60a59f).** Elke open deur is heen en terug te lopen: 6 aan het plein, 6 van de hal naar het perron en 3 van de wachtkamer. De loopproef geeft tussen de
+  standpunten geen enkele fout. `toets_mist.mjs`: alles goed.
+- **Geluid.** Rekent vanzelf met de open deuren. Van de hal naar het perron, 12 m: van -34 dB door glas naar -15 dB vrij. Nagalm in de hal van 5,3 naar 4,2 s en in de
+  wachtkamer van 3,7 naar 2,7 s; onder de kap gelijk. Berekend, niet beluisterd.
+- **Nog zichtbaar fout.** Van het perron gezien bedekt het eiken binnenkozijn een deel van elke ruit in de bovenlichten van de wachtkamer. Dat is het restant van 2, 19 en 12 cm:
+  de zaal ligt in het model te ver naar het noorden (dossier 0.1.9). Het gaat pas weg als de zaal zelf verschuift.
+- **Levend weer.** Het raster paste niet meer: 2% van de perrondeuren lag waar het raster geen licht had. Daarom is het opnieuw berekend.
