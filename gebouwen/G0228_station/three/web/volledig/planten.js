@@ -331,7 +331,7 @@ export class Planten {
     this.l = { blad: laag(lees(0, 1, 2, 3, 4)), bladT: laag(lees(0, 1, 2, 3, 4), beeldje(5)), hout: laag(lees(0, 3, 4), buf(1, 'uniform')), houtT: laag(lees(0, 3, 4), buf(1, 'uniform'), beeldje(5)), gras: laag(lees(0, 1, 2, 3, 4), beeldje(5, L.VERTEX), beeldje(6, L.VERTEX), { binding: 7, visibility: L.VERTEX, sampler: {} }, buf(8, 'uniform')) };
     this.groep = groep;
     // de koepels met wolken wisselen van plaats, zie motor.teken: dan een nieuwe groep
-    this.maakG0 = (spiegel) => groep(l0, { 0: spiegel ? motor.spiegelBuf : motor.beeldBuf, 5: motor.schaduwTex.createView({ dimension: '2d-array' }), 6: motor.vergelijk, 8: motor.herhaal, 15: motor.wolk(0), 16: motor.wolk(1) });
+    this.maakG0 = (buf) => groep(l0, { 0: buf, 5: motor.schaduwTex.createView({ dimension: '2d-array' }), 6: motor.vergelijk, 8: motor.herhaal, 15: motor.wolk(0), 16: motor.wolk(1) });
     this.g0s = motor.kaskadeU.map((u) => groep(l0s, { 0: motor.beeldBuf, 5: u }));
     this.gc = this.L.map((o) => groep(l0c, { 0: o.stukken, 1: o.lijst, 2: o.deel }));
     const klasse = `const KLASSE = ${Math.max(0, ['A', 'B', 'C', 'omgeving'].indexOf(d.betrouwbaarheid)).toFixed(1)};\n`;
@@ -368,7 +368,7 @@ export class Planten {
   }
 
   // ---------------------------------------------------------------- wat er in beeld komt
-  kiesBlad(o, vlak, oog, perM, schaduw, dek = NIETS) {
+  kiesBlad(o, vlak, oog, perM, schaduw, dek = NIETS, grof = false) {
     const { I, st, wijzer } = this, nv = vlak.length, zicht = [], HOEK = [4, 8, 4];
     let px = schaduw ? st.schaduwPx : st.bladPx, som = 0;
     const inBeeld = (x, y, z, r) => { for (let v = 0; v < nv; v += 4) if (vlak[v] * x + vlak[v + 1] * y + vlak[v + 2] * z + vlak[v + 3] < -r) return false; return !bedekt(dek, x, y, z, r); };
@@ -386,7 +386,7 @@ export class Planten {
     }
     // hoeveel bladeren, en hoeveel keer zo groot
     const deel = (p, blad, px) => { const s = Math.min(I[p + 11], Math.max(1, px / blad)); return Math.max(1, Math.min(I[p + 6], I[p + 7] / (s * s))); };
-    const nabij = (p, blad, s) => !schaduw && blad * s > (I[p + 10] === 2 ? st.naaldPx : st.omtrekPx);
+    const nabij = (p, blad, s) => !schaduw && !grof && blad * s > (I[p + 10] === 2 ? st.naaldPx : st.omtrekPx);
     for (let ronde = 0; ronde < 6; ronde++) {
       som = 0;
       for (let k = 0; k < zicht.length; k += 3) { const p = zicht[k], n = deel(p, zicht[k + 1], px); som += n * (nabij(p, zicht[k + 1], Math.sqrt(I[p + 7] / n)) ? HOEK[I[p + 10]] : 2); }
@@ -468,6 +468,15 @@ export class Planten {
       o.klaar(); this.reken_[1] = o.s;
     }
   }
+  /** Voor wat de ruiten spiegelen (rondkijk.js): alle bomen als kaarten van ver, geen gras. Leent de lijst van de schaduw. */
+  kiesRond(vp, oog, perRad) {
+    const o = this.L[1];
+    o.begin();
+    const { inBeeld } = this.kiesBlad(o, vlakkenVan(vp), oog, perRad, false, NIETS, true);
+    this.kiesHout(1, inBeeld, oog, perRad, false);
+    o.klaar();
+  }
+  rekenRond(c) { const { s } = this.L[1]; if (s) { c.setPipeline(this.p.lijst); c.setBindGroup(0, this.gc[1]); c.dispatchWorkgroups(s); } }
   reken(c) {
     this.reken_.forEach((n, k) => { if (n) { c.setPipeline(this.p.lijst); c.setBindGroup(0, this.gc[k]); c.dispatchWorkgroups(n); } });
   }
@@ -476,12 +485,12 @@ export class Planten {
     for (let k = 0; k < n; k += VIER) p.drawIndexed(Math.min(VIER, n - k) * 6, 1, 0, 0, begin + k);
     return Math.ceil(n / VIER);
   }
-  tekenHout(p, w, groepen) {
+  tekenHout(p, w, groepen, kleur = !w) {
     this.houtBuf.forEach((b, i) => p.setVertexBuffer(i, b));
     p.setIndexBuffer(this.houtHoek, 'uint32');
     let was = null;
     for (const [k, start, tel, basis, eerste, n] of this.houtTrek[w]) {
-      const T = groepen && groepen[k], prog = w ? this.p.houtS : T ? this.p.houtT : this.p.hout;
+      const T = groepen && groepen[k], prog = !kleur ? this.p.houtS : T ? this.p.houtT : this.p.hout;
       if (prog !== was) { was = prog; p.setPipeline(prog); }
       p.setBindGroup(1, T || this.gHout[w][k]); p.drawIndexed(tel, n, start, basis, eerste);
     }
@@ -493,15 +502,16 @@ export class Planten {
     const d = this.L[1].delen.ver;
     if (d[1]) { s.setPipeline(this.p.verS); s.setBindGroup(1, this.gBlad[1]); this.tekenVer(s, d); }
   }
-  /** spiegel: in het spiegelbeeld van de vloer. Daar telt gras niet mee, dat staat er te laag voor. */
-  teken(p, spiegel) {
+  /** voor: '' het beeld, 'V' het spiegelbeeld in de vloer, 'R' wat de ruiten spiegelen. In een spiegelbeeld telt gras niet mee, dat staat er te laag voor. */
+  teken(p, voor) {
+    if (voor === 'R') { p.setBindGroup(0, this.g0R ||= this.maakG0(this.motor.rondBuf)); const d = this.L[1].delen.ver; let n = this.tekenHout(p, 1, null, true); if (d[1]) { p.setPipeline(this.p.ver); p.setBindGroup(1, this.gBlad[1]); n += this.tekenVer(p, d); } return n; }
     const { delen } = this.L[0];
     let n = 0;
-    p.setBindGroup(0, spiegel ? (this.g0V ||= this.maakG0(true)) : (this.g0 ||= this.maakG0()));
+    p.setBindGroup(0, voor ? (this.g0V ||= this.maakG0(this.motor.spiegelBuf)) : (this.g0 ||= this.maakG0(this.motor.beeldBuf)));
     n += this.tekenHout(p, 0, this.gHoutT);
     for (const [naam, h] of [['vier', 12], ['acht', 24], ['naald', 12]]) { const [b, a] = delen[naam]; if (a) { p.setPipeline(this.p[naam]); p.setBindGroup(1, this.gBladT); p.draw(a * h, 1, 0, b); n++; } }
     if (delen.ver[1]) { p.setPipeline(this.p.ver); p.setBindGroup(1, this.gBlad[0]); n += this.tekenVer(p, delen.ver); }
-    if (!spiegel) this.grond.forEach((_, k) => [['grasNabij', 12, k * 2], ['grasVer', 3, k * 2 + 1]].forEach(([prog, h, q]) => { const [b, a] = delen[`gras${q}`]; if (a) { p.setPipeline(this.p[prog]); p.setBindGroup(1, this.gGras[k]); p.draw(a * h, 1, 0, b); n++; } }));
+    if (!voor) this.grond.forEach((_, k) => [['grasNabij', 12, k * 2], ['grasVer', 3, k * 2 + 1]].forEach(([prog, h, q]) => { const [b, a] = delen[`gras${q}`]; if (a) { p.setPipeline(this.p[prog]); p.setBindGroup(1, this.gGras[k]); p.draw(a * h, 1, 0, b); n++; } }));
     return n;
   }
 }
