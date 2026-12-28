@@ -1,14 +1,14 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film, schrijf } from './film/speler.js?v=my7kz2qo';
-import { Geluid } from './geluid.js?v=my7kz2qo';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my7kz2qo';
-import { geluidTijdens, Meting } from './meten.js?v=my7kz2qo';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my7kz2qo';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my7kz2qo';
-import { Planten, leesPlanten } from './planten.js?v=my7kz2qo';
-import { Texturen } from './texturen.js?v=my7kz2qo';
-import { Vooruit } from './vooruit.js?v=my7kz2qo';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my7kz2qo';
+import { film, schrijf } from './film/speler.js?v=my7ucfvi';
+import { Geluid } from './geluid.js?v=my7ucfvi';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my7ucfvi';
+import { geluidTijdens, Meting } from './meten.js?v=my7ucfvi';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my7ucfvi';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my7ucfvi';
+import { Planten, leesPlanten } from './planten.js?v=my7ucfvi';
+import { Texturen } from './texturen.js?v=my7ucfvi';
+import { Vooruit } from './vooruit.js?v=my7ucfvi';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my7ucfvi';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
@@ -323,7 +323,7 @@ function regel(nu) {
 let levendBezig = null, weerpaneel = null, weerStand = 'uit';        // weerStand: voor onder Meer, met de reden als het niet lukte
 /** De knop Weer met zijn paneel (weerpaneel.js), in plaats van de schuif Bewolkt. */
 async function maakWeerpaneel() {
-  const { maakPaneel } = await import('./weerpaneel.js?v=my7kz2qo');
+  const { maakPaneel } = await import('./weerpaneel.js?v=my7ucfvi');
   weerpaneel = maakPaneel({ knop: $('weerknop'), paneel: $('weerpaneel'), onder: document.querySelector('.onder'), weer: () => weer, zetAan: () => zetLevend(true) });
   $('weer').closest('label').hidden = true; $('weerknop').hidden = $('weerpaneel').hidden = $('weerbron').hidden = false;
 }
@@ -342,7 +342,7 @@ function zetLevend(aan) {
     let w = null;
     try {
       await gestart;          // de weerknop is er eerder dan de lucht van het model, en daar rekent het weer mee
-      const { Weerlaag } = await import('./weerlaag.js?v=my7kz2qo');
+      const { Weerlaag } = await import('./weerlaag.js?v=my7ucfvi');
       w = await Weerlaag.maak({ motor, model, inhoud, telefoon, onrustig, minder, haal: async (n) => pakUit(await haal(`data/${n}`, n.startsWith('weer_') ? { merk: inhoud.weer.merk } : {})) });
       w.zet({ tijd: zoek.get('tijd') || undefined, soort: zoek.get('soort') || undefined, tempo: Number(zoek.get('tempo')) || 0 });
       if (!zoek.has('soort') && S.weer) w.zet({ dek: S.weer });
@@ -446,8 +446,8 @@ function lus(nu) {
   S.fijn = S.direct > 0 || !aan ? 0 : stil && S.gewicht > 40 ? Math.min(1, S.fijn + dt / 1.5) : Math.max(0, S.fijn - dt / 0.2);
   motor.teken({
     oog: loper.oog, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.zicht, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
-    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, vloer: spiegelVloer(dt), wolken: weer?.wolken, drift: weer?.lucht.drift, loopt: weer?.loopt, betr: S.betr, stil, fijn: S.fijn, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
-    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: leeft && [weer.valt ? 9 : 0, 32, 60], scherpte: stil ? 0.25 : 0.45,
+    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, vloer: spiegelVloer(dt), wolken: weer?.wolken, drift: weer?.sterren?.sterk && weer.nu.dek < 0.02 ? undefined : weer?.lucht.drift, loopt: weer?.loopt, betr: S.betr, stil, fijn: S.fijn, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
+    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: leeft && [weer.valt ? 9 : 0, 32, 60, weer.sterren?.sterk ? 1 : 0], scherpte: stil ? 0.25 : 0.45,
     sluiter: beweegt && !S.direct ? S.blur / 480 / Math.max(dt, 1 / 240) : 0,        // in beelden: zo waait het bij 30 beelden per seconde even ver uit als bij 120
   });
   S.gewicht++;

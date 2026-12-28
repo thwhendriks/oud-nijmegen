@@ -7,10 +7,10 @@
 //   3. het beeld zelf, kleiner dan het scherm en elke keer een fractie verschoven
 //   4. stapelen met de vorige beelden tot een scherp beeld op ware grootte
 //   5. kleurkromme van de renders, en naar het scherm
-import * as S from './shaders.js?v=my7kz2qo';
-import { zichtbaar } from './model.js?v=my7kz2qo';
-import { Spiegel } from './spiegel.js?v=my7kz2qo';
-import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan, NIETS } from './wiskunde.js?v=my7kz2qo';
+import * as S from './shaders.js?v=my7ucfvi';
+import { zichtbaar } from './model.js?v=my7ucfvi';
+import { Spiegel } from './spiegel.js?v=my7ucfvi';
+import { een, inprod, keer, keerPunt, kijk, omgekeerd, perspectief, uitprod, dekVan, NIETS } from './wiskunde.js?v=my7ucfvi';
 
 const halton = (i, g) => { let f = 1, r = 0; while (i > 0) { f /= g; r += f * (i % g); i = Math.floor(i / g); } return r; };
 export const DICHTBIJ = 0.08;              // m: wat dichterbij is valt weg
@@ -430,9 +430,9 @@ export class Motor {
       s.end();
     }
     // 3. het beeld, met eerst het spiegelbeeld in de vloer
-    const [lp, l0, l1, lS] = z.lucht || [this.luchtP, this.luchtG0, this.luchtG1, this.luchtGS];        // z.lucht: de levende lucht (lucht.js)
+    const [lp, l0, l1, lS, na] = z.lucht || [this.luchtP, this.luchtG0, this.luchtG1, this.luchtGS];        // z.lucht: de levende lucht (lucht.js); na: wat daar nog overheen gaat (sterren.js)
     let opdrachten = 0;
-    const alles = (p, t, groep0, hoeken, lucht0, voor) => { opdrachten += this.tekenAlles(p, t, groep0, hoeken, [lp, lucht0, l1], voor); };
+    const alles = (p, t, groep0, hoeken, lucht0, voor) => { opdrachten += this.tekenAlles(p, t, groep0, hoeken, [lp, lucht0, l1, voor ? null : na], voor); };
     const doel = (kleur, diepte, deel) => enc.beginRenderPass({ colorAttachments: [{ view: kleur.createView(), loadOp: 'clear', clearValue: [0, 0, 0, 1], storeOp: 'store' }], depthStencilAttachment: { view: diepte.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' }, ...tijd(deel) });
     if (spiegelt) { alles(doel(this.vloer.kleur, this.vloer.diepte, 5), this.keusV.trek, this.groepV ||= this.maakGroep0(this.spiegelBuf), this.lijstVloer, lS, 'V'); this.vloer.verklein(enc); }
     const p = doel(this.kleur, this.diepte, 2);
@@ -473,7 +473,7 @@ export class Motor {
   }
 
   /** Tekent een keuze: alles wat dicht is, de planten, de lucht, en dan de ruiten van ver naar dichtbij. voor: '' het beeld, 'V' de vloer, 'R' de ruiten. */
-  tekenAlles(p, t, groep0, hoeken, [lp, l0, l1], voor) {
+  tekenAlles(p, t, groep0, hoeken, [lp, l0, l1, na], voor) {
     let opdrachten = 0;
     p.setBindGroup(0, groep0); p.setIndexBuffer(hoeken, 'uint32');
     const ruiten = [];
@@ -481,7 +481,7 @@ export class Motor {
     const doe = (i) => { const s = this.stof[t[i]]; if (!s.p.p || !s.groep) return; if (prog !== s.p.p) { prog = s.p.p; p.setPipeline(prog); } p.setBindGroup(1, s.groep); p.drawIndexed(t[i + 2], 1, t[i + 1]); opdrachten++; };
     for (let i = 0; i < t.length; i += 3) if (this.stof[t[i]].glas) ruiten.push(i); else doe(i);
     if (this.planten) { opdrachten += this.planten.teken(p, voor); prog = null; }
-    if (l1) { p.setPipeline(lp); p.setBindGroup(0, l0); p.setBindGroup(1, l1); p.draw(3); }
+    if (l1) { p.setPipeline(lp); p.setBindGroup(0, l0); p.setBindGroup(1, l1); p.draw(3); opdrachten += na?.(p) || 0; }
     p.setBindGroup(0, groep0); p.setIndexBuffer(hoeken, 'uint32'); prog = null;
     for (let i = ruiten.length - 1; i >= 0; i--) doe(ruiten[i]);
     p.end();

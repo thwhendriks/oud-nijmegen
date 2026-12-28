@@ -1,7 +1,7 @@
 // Vallende regen over het beeld (#264). Vier gordijnen om je heen, op 1,5 tot 22 m. Elke streep hangt vast in de wereld, dus als je loopt of kijkt schuift hij
 // goed mee. Een gordijn valt weg achter wat er staat (de diepte van het beeld) en onder een dak (weer_dak.bin, van licht_raster.py).
 // Wordt pas opgehaald met het levende weer, en alleen getekend als het regent.
-import { BEELD, VLAK } from './shaders.js?v=my7kz2qo';
+import { BEELD, VLAK } from './shaders.js?v=my7ucfvi';
 
 const LAGEN = [[1.8, 0.09, 0.3], [4.5, 0.09, 0.42], [10, 0.11, 0.6], [22, 0.18, 0.9]];        // afstand (m), breedte van een vak (m), hoe goed zichtbaar
 const CODE = BEELD + VLAK + /* wgsl */`
