@@ -264,6 +264,8 @@ van foto F33162 ([issue 308](https://github.com/thwhendriks/oud-nijmegen/issues/
 Van het perron zie je het aan de ruiten boven de deuren: het eikenhout binnen bedekt een deel van elke ruit.
 De kleuren in deze zaal zijn een aanname. Er is één foto, zwart-wit en van vóór de opening. De grijsgroene schroten en het lichte
 eiken van deuren en toonbank zijn een keuze van de eigenaar. Of er later een andere kleur op zat, is niet bekend.
+'s Nachts brandt er in deze zaal geen lamp, dus door de open deuren kijk je in het donker. Uit de verlichte hal valt 's nachts ook geen
+zichtbare lichtvlek op de stoep of het perron.
 
 **43. Het tramhuisje is van binnen een aanname.** Er is geen plattegrond gevonden. Het plafond, de tussenwanden en de
 schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.

@@ -4710,4 +4710,22 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
   wachtkamer van 3,7 naar 2,7 s; onder de kap gelijk. Berekend, niet beluisterd.
 - **Nog zichtbaar fout.** Van het perron gezien bedekt het eiken binnenkozijn een deel van elke ruit in de bovenlichten van de wachtkamer. Dat is het restant van 2, 19 en 12 cm:
   de zaal ligt in het model te ver naar het noorden (dossier 0.1.9). Het gaat pas weg als de zaal zelf verschuift.
-- **Levend weer.** Het raster paste niet meer: 2% van de perrondeuren lag waar het raster geen licht had. Daarom is het opnieuw berekend.
+- **Levend weer.** Het raster paste niet meer: 2% van de perrondeuren lag waar het raster geen licht had. Daarom is het opnieuw berekend,
+  met 24 standen van de zon. Nu raakt het raster nergens meer het model (`licht_raster.py past`: 0,0% binnen en buiten). `toets_licht.mjs` slaagt.
+- **Rekentijd.** Mac mini M1, losse Chromium, 1400 x 900, 60 beelden per seconde, 6 februari 1937 om 11.15 uur, helder. Som van de stappen op de videokaart in ms,
+  twee rondes om en om, ruim 125 metingen per getal. Vóór: het model dat online staat, met dezelfde code.
+
+  | Plek | Vóór | Na |
+  |---|---|---|
+  | Plein | 19,4 en 19,1 | 19,3 en 19,0 |
+  | Voor de open deur | 21,3 en 21,5 | 21,6 en 21,6 |
+  | Hal, naar het perron | 21,0 en 21,1 | 21,2 en 21,3 |
+  | Hal, naar het plein | 27,4 en 27,6 | 27,5 en 27,6 |
+  | Perron | 20,2 en 19,9 | 20,6 en 20,0 |
+  | Wachtkamer 3e klasse | 17,9 en 17,6 | 19,6 en 18,9 |
+
+  Alleen in de wachtkamer kost het meer, ruim 1 ms: daar kijk je nu het perron op.
+- **Toetsen op deze bouw.** `loopproef.mjs`, `springproef.mjs` (4.500 ritten: nooit door een muur of vast), `toets_mist.mjs`, `toets.mjs`, `toets_paneel.mjs` en
+  `toets_start.mjs` slagen.
+- **'s Nachts.** De wachtkamer is donker: daar brandt geen lamp. Uit de verlichte hal valt geen zichtbare lichtvlek naar buiten. Dat was met dichte deuren ook zo, maar
+  het valt nu op.
