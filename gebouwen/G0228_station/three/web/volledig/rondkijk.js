@@ -11,12 +11,14 @@ const OVER = 0.35;                  // s: zo lang vloeit het nieuwe beeld in
 const OPNIEUW = { ver: 1.5, licht: 0.1, na: 3 };       // na zoveel meter lopen, zoveel stops ander licht, of zoveel seconden (de wolken drijven)
 const VER_WEG = 150;                // m: verder weg is van een ruit niets meer te zien
 const TE_VER = 12;                  // m: verder weg klopt er te weinig van, en geldt het beeld uit Blender
-/** De vlakken waar de ruiten in liggen: z (m), welke kant ze op kijken, en van en tot welke x. Gemeten in het model, op 1 cm: vlak achter het glas hangen gordijnen. Liggen er
+/** De vlakken waar de ruiten in liggen: z (m), welke kant ze op kijken, en van en tot welke x. Gemeten in het model, op 1 cm. Liggen er
  *  een paar vlak achter elkaar, dan telt het voorste. */
 const VLAKKEN = {
-  buiten: [[1.98, 1, -5.3, 5.3], [-0.78, 1, -15, 15], [-2.26, 1, -100, 100], [-15.12, -1, -100, 100], [-28.58, 1, -100, 100]],
-  hal: [[-0.94, -1, -15, 15], [-9.62, 1, -7, 7], [-15.08, 1, -15, 15]],
+  buiten: [[1.97, 1, -5.3, 5.3], [-0.78, 1, -15, 15], [-2.26, 1, -100, 100], [-15.13, -1, -100, 100], [-28.58, 1, -100, 100]],
+  hal: [[-0.95, -1, -15, 15], [-9.62, 1, -7, 7], [-15.08, 1, -15, 15]],
 };
+// m: zo ver voor het glas wordt alles weggesneden. Een venster heeft soms twee ruiten, tot 2 cm uit elkaar. Bleef er een staan, dan zag een ruit zichzelf van achteren
+const SNIJ = 0.04;
 // Sta je stil, dan komen er kort na elkaar acht beelden, elk een fractie verschoven, en telt het gemiddelde: zo worden randen glad en tramdraden dunne lijnen. Daarna blijft het
 // vorige beeld voor dit deel meetellen. Eén los beeld maakt van een draad die dunner is dan een beeldpunt een rij streepjes: dan blijven de draden eruit.
 const RONDEN = 8, MEE = 0.7, STIL = 0.25;       // STIL: s
@@ -26,16 +28,20 @@ const inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], verte = (a, b) =>
 /** De camera voor een kant. Een kubus wordt van binnenuit bekeken, dus in spiegelbeeld. De camera tekent gewoon, en KLAAR draait links en rechts om. */
 const camera = ([voor, rechts, op], p) => { const r = rechts.map((v) => -v); return Float64Array.of(r[0], op[0], -voor[0], 0, r[1], op[1], -voor[1], 0, r[2], op[2], -voor[2], 0, -inp(r, p), -inp(op, p), inp(voor, p), 1); };
 
-/** Voor welk vlak met ruiten wordt het beeld gemaakt? Het voorste dat in beeld is: wat uitsteekt, zoals het portaal, staat anders in de weg. Geeft [z, kant], of null als je
- *  nergens een ruit voor je hebt: dan geldt de plek van je oog zelf. half: halve kijkhoek opzij. nu: het vlak van dit moment, dat iets langer blijft gelden. */
+/** Voor welk vlak met ruiten wordt het beeld gemaakt? Kijken er ruiten twee kanten op, zoals de loketten en de voorwand in de hal, dan telt de kant die het breedst in beeld is.
+ *  Daarvan het voorste vlak: wat uitsteekt, zoals het portaal, staat anders in de weg. Geeft [z, kant], of null als je nergens een ruit voor je hebt: dan geldt de plek van je oog
+ *  zelf. half: halve kijkhoek opzij. nu: het vlak van dit moment, dat iets langer blijft gelden. */
 function vlakVoor([x, , z], yaw, half, binnen, nu) {
-  let beste = null, dichtst = VER_WEG;
+  const per = { 1: { breed: 0, dichtst: VER_WEG }, [-1]: { breed: 0, dichtst: VER_WEG } };
   for (const [plek, kant, van, tot] of VLAKKEN[binnen ? 'hal' : 'buiten']) {
     const voor = (z - plek) * kant, rand = half + (nu?.[0] === plek ? 0.1 : 0), a = yaw - (kant > 0 ? 0 : Math.PI), hier = a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
     const [p, q] = [van, tot].map((v) => Math.atan2((x - v) * kant, voor)).sort((v, w) => v - w);
-    if (voor > 0.3 && voor < dichtst && q > hier - rand && p < hier + rand) { dichtst = voor; beste = [plek, kant]; }
+    const breed = Math.min(q, hier + rand) - Math.max(p, hier - rand), k = per[kant];
+    if (voor < 0.3 || voor > VER_WEG || breed <= 0) continue;
+    k.breed = Math.max(k.breed, breed * (nu?.[1] === kant ? 1.3 : 1));
+    if (voor < k.dichtst) { k.dichtst = voor; k.vlak = [plek, kant]; }
   }
-  return beste;
+  return (per[1].breed > per[-1].breed ? per[1] : per[-1]).vlak || null;
 }
 
 /** Verkleint het getekende beeld, zet het in acht bits (de wortel van x / (1 + x), zodat een lamp en de nachtlucht er allebei in passen) en de afstand in alfa. */
@@ -69,12 +75,12 @@ export class Rondkijk {
     x.tex = device.createTexture({ size: [N, N, 12], format: 'rgba8unorm', usage: F.TEXTURE_BINDING | F.RENDER_ATTACHMENT });
     x.kant = Array.from({ length: 12 }, (_, i) => x.tex.createView({ dimension: '2d', baseArrayLayer: i, arrayLayerCount: 1 }));
     x.u = device.createBuffer({ size: 32, usage: B.UNIFORM | B.COPY_DST });
-    // laag: welk van de twee te zien is. hart: waar elk is gemaakt. licht: hoe fel elk is opgeslagen. sterk: hoeveel het telt tegen het beeld uit Blender
-    Object.assign(x, { motor, N, bytes: N * N * 48, laag: 0, hart: [[0, 0, 0], [0, 0, 0]], licht: [1, 1], binnen: false, heeft: false, sterk: 0, over: 1, ronde: null, vlak: null, aantal: 0, plek: [0, 0, 0], sinds: 0, op: 0, tel: 0, nr: 0, vorige: performance.now() });
+    // laag: welk van de twee te zien is. hart: waar elk is gemaakt. kanten: welke kant de ruiten op kijken waar elk voor is (1, -1, of 0: geen). licht: hoe fel elk is opgeslagen. sterk: hoeveel het telt tegen het beeld uit Blender
+    Object.assign(x, { motor, N, bytes: N * N * 48, laag: 0, hart: [[0, 0, 0], [0, 0, 0]], kanten: [0, 0], licht: [1, 1], binnen: false, heeft: false, sterk: 0, over: 1, ronde: null, vlak: null, aantal: 0, plek: [0, 0, 0], sinds: 0, op: 0, tel: 0, nr: 0, vorige: performance.now() });
     return x;
   }
   /** Voor Beeld in shaders.js. */
-  get gegevens() { const { laag, hart, licht } = this, oud = 1 - laag, g = (t) => t * t * (3 - 2 * t); return [...hart[laag], g(this.sterk), ...hart[oud], g(this.over), laag, 1 / licht[laag], 1 / licht[oud], this.binnen ? 1 : 0]; }
+  get gegevens() { const { laag, hart, licht } = this, oud = 1 - laag, g = (t) => t * t * (3 - 2 * t); return [...hart[laag], g(this.sterk), ...hart[oud], g(this.over), laag, 1 / licht[laag], 1 / licht[oud], this.binnen ? 1 : 0, this.kanten[laag], this.kanten[oud], 0, 0]; }
 
   /** Voor elk beeld, voordat de motor aan het beeld zelf begint: hij gebruikt even diens lijsten en tekenvlak. */
   stap(z) {
@@ -101,7 +107,7 @@ export class Rondkijk {
     if (r.vlak && r.k === (r.vlak[1] > 0 ? 5 : 4)) this.leeg(r.k++);
     if (r.k < 6 && (r.haast || this.tel++ % 3 === 0)) this.teken(z, r);
     if (r.k < 6) return;
-    this.laag = 1 - laag; this.hart[this.laag] = r.hart; this.licht[this.laag] = r.belichting; this.binnen = r.binnen; this.vlak = r.vlak; this.aantal = r.mee ? this.aantal + 1 : 1; this.helder = r.helder;
+    this.laag = 1 - laag; this.hart[this.laag] = r.hart; this.kanten[this.laag] = r.vlak ? r.vlak[1] : 0; this.licht[this.laag] = r.belichting; this.binnen = r.binnen; this.vlak = r.vlak; this.aantal = r.mee ? this.aantal + 1 : 1; this.helder = r.helder;
     this.over = klopt ? 0 : 1; this.heeft = true; this.ronde = null; this.op = nu;
   }
   teken(z, r) {
@@ -110,9 +116,10 @@ export class Rondkijk {
     const as = camera(KANTEN[k], r.hart), vp = keer(P, as), schud = keer(J, vp), terug = omgekeerd(keer(J, keer(P, camera(KANTEN[k], [0, 0, 0]))));
     // Achter het glas staat de muur ervoor. Daarom telt de diepte vanaf het glasvlak: wat erachter ligt valt weg. K: zo groot dat ook de steilste hoek van een kant past
     let deel = [0, 0, 0, 0], voor = DICHTBIJ;
-    if (r.vlak) { const [plek, kant] = r.vlak; voor = Math.abs(r.hart[2] - plek); for (let i = 0; i < 4; i++) schud[i * 4 + 2] = schud[i * 4 + 3] - (i === 2 ? K * kant : i === 3 ? -K * kant * plek : 0); deel = [as[8] * kant, as[9] * kant, -as[10] * kant, K]; }
+    const snij = r.vlak && [r.vlak[0] + r.vlak[1] * SNIJ, r.vlak[1]];
+    if (snij) { const [plek, kant] = snij; voor = Math.abs(r.hart[2] - plek); for (let i = 0; i < 4; i++) schud[i * 4 + 2] = schud[i * 4 + 3] - (i === 2 ? K * kant : i === 3 ? -K * kant * plek : 0); deel = [as[8] * kant, as[9] * kant, -as[10] * kant, K]; }
     const enc = device.createCommandEncoder();
-    m.tekenRond(enc, z, { vlak: r.vlak, vp, schud, terug, oog: r.hart, maat: M, perRad: N / 2, belichting: r.belichting, binnen: r.binnen, draden: r.mee > 0 });
+    m.tekenRond(enc, z, { vlak: snij, vp, schud, terug, oog: r.hart, maat: M, perRad: N / 2, belichting: r.belichting, binnen: r.binnen, draden: r.mee > 0 });
     device.queue.writeBuffer(this.u, 0, Float32Array.of(M, N, voor, r.mee, ...deel));
     const e = enc.beginRenderPass({ colorAttachments: [{ view: this.kant[(1 - this.laag) * 6 + k], loadOp: 'clear', storeOp: 'store' }] });
     e.setPipeline(this.p);

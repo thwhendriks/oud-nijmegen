@@ -4,7 +4,7 @@ import { keer } from './wiskunde.js';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
-export const BEELD_MAAT = 284;             // getallen in Beeld
+export const BEELD_MAAT = 288;             // getallen in Beeld
 const KLEUR_HOOG = 0.7;                    // zoals in licht_opslag.py
 
 const srgb = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -49,6 +49,7 @@ struct Beeld {
   rondHart: vec4f,                // waar het is gemaakt; w: hoeveel het telt, 0 tot 1. -1: het is er niet
   rondHartOud: vec4f,             // w: zoveel telt het nieuwe tegen het oude. Terwijl het wordt getekend: x: kant van het glasvlak op (1, -1 of geen), y: waar dat ligt (z * kant)
   rondLicht: vec4f,               // laag van het nieuwe; 1 / belichting van het nieuwe en van het oude; w: 1 als het in de hal is gemaakt
+  rondKant: vec4f,                // welke kant de ruiten op kijken waar het nieuwe en het oude beeld voor zijn: 1 naar +z, -1 naar -z, 0 geen
 };
 @group(0) @binding(0) var<uniform> b: Beeld;
 // Waar de zon niet komt is het licht blauw van de hemel. Je oog went daaraan, een beeld niet: baksteen en hout onder de perronkap worden
@@ -394,9 +395,11 @@ fn spiegeling(plek: vec3f, V: vec3f, N: vec3f, ruw: f32, waar: i32) -> vec3f {
   // open lucht aan de horizon: onder de kappen en tegen het plafond van de tunnel glansde het dan tot acht keer te sterk (gemeten tegen Blender).
   return rond(normalize(mix(normalize(vanuit(plek, r, waar)), r, smoothstep(0.2, 0.5, ruw))), 5.0 * ruw * (2.0 - ruw), waar);
 }
-/** Zoekt langs een straal wat er te zien is in een van de twee beelden van rondkijk.js. rgb: hoe fel; w: hoe zeker. */
+/** Zoekt langs een straal wat er te zien is in een van de twee beelden van rondkijk.js. w: hoe zeker; rgb: hoe fel, al vermenigvuldigd met w. Zo'n beeld kent alleen wat er voor zijn ruiten ligt (kant):
+ *  een ruit die de andere kant op kijkt heeft er niets aan. */
 fn verteRond(a: f32) -> f32 { return 4.0 / max(a * a, 1e-5) - 4.0; }
-fn zoekRond(p: vec3f, r: vec3f, laag: i32, licht: f32, ruis: f32) -> vec4f {
+fn zoekRond(p: vec3f, r: vec3f, laag: i32, licht: f32, kant: f32, ruis: f32) -> vec4f {
+  let kent = select(smoothstep(0.0, 0.1, r.z * kant), 1.0, kant == 0.0); if (kent <= 0.0) { return vec4f(0.0); }
   // Ligt deze ruit voor dat beeld achter iets anders, zoals het portaal, volg de straal dan tot hij daarachter vandaan komt
   let hier = length(p); var vrij = hier * 0.95 - verteRond(textureSampleLevel(rondomScherp, klem, p, laag, 0.0).a) < mix(0.4, 1.2, ruis);
   // Vanaf de ruit tot oneindig ver draait de blik vanuit het hart van p naar r. Ga dat in gelijke hoeken langs, tot de straal ergens achter verdwijnt
@@ -421,13 +424,13 @@ fn zoekRond(p: vec3f, r: vec3f, laag: i32, licht: f32, ruis: f32) -> vec4f {
   let k = textureSampleLevel(rondomScherp, klem, q, laag, 0.0); let c = min(k.rgb, vec3f(0.997)); let c2 = c * c;
   // Niets geraakt: dan is het de lucht of iets heel ver weg. Staat er in het beeld toch iets dichtbij voor, dan is niet bekend wat erachter zit
   let zeker = select(mix(1.0, smoothstep(40.0, 120.0, verteRond(k.a)), select(1.0, smoothstep(0.004, 0.02, hoek), vrij)), 1.0, raak);
-  return vec4f(c2 / (1.0 - c2) * licht, zeker);
+  return vec4f(c2 / (1.0 - c2) * licht, 1.0) * (zeker * kent);
 }
-/** Wat een ruit spiegelt, uit het rondom-beeld van nu. w: hoeveel dat telt; de rest komt uit het beeld uit Blender. */
+/** Wat een ruit spiegelt, uit het rondom-beeld van nu. w: hoeveel dat telt (rgb is er al mee vermenigvuldigd); de rest komt uit het beeld uit Blender. */
 fn omzicht(plek: vec3f, r: vec3f, ruis: f32) -> vec4f {
-  let laag = i32(b.rondLicht.x); var uit = zoekRond(plek - b.rondHart.xyz, r, laag, b.rondLicht.y, ruis);
-  if (b.rondHartOud.w < 1.0) { uit = mix(zoekRond(plek - b.rondHartOud.xyz, r, 1 - laag, b.rondLicht.z, ruis), uit, b.rondHartOud.w); }
-  return vec4f(uit.rgb, uit.w * b.rondHart.w);
+  let laag = i32(b.rondLicht.x); var uit = zoekRond(plek - b.rondHart.xyz, r, laag, b.rondLicht.y, b.rondKant.x, ruis);
+  if (b.rondHartOud.w < 1.0) { uit = mix(zoekRond(plek - b.rondHartOud.xyz, r, 1 - laag, b.rondLicht.z, b.rondKant.y, ruis), uit, b.rondHartOud.w); }
+  return uit * b.rondHart.w;
 }
 /** Hoe fel een lampbol en een wijzerplaat zelf zijn. In de bak is het dag en zijn ze wit. In het donker geeft een bol gloeilicht. Een wijzerplaat heeft dan alleen
  *  een lamp erachter: een paar keer zo licht als een verlicht raam (0,008; aanname). Recht gezien is alles boven 1 wit, maar in een natte straat telt het verschil. */
@@ -728,7 +731,7 @@ export function glas({ uv }, kwaliteit) {
   if (echt.w < 1.0) {
     if (waar == PERRON && ruw < 0.1 && b.rondHart.w < 0.0) { spiegel = naarNu(textureSampleLevel(rondomScherp, klem, vanuit(v.plek, reflect(-V, N), waar), 0, 0.0).rgb, waar); } else { spiegel = spiegeling(v.plek, V, N, ruw - 0.045, waar); }
   }
-  spiegel = mix(spiegel, echt.rgb, echt.w);
+  spiegel = spiegel * (1.0 - echt.w) + echt.rgb;
   if (waar != HAL) {
     // Bij grijs weer spiegelt een ruit geen blauwe lucht en felle wolken, maar hoogstens een geheel bewolkte hemel (CIE: laag boven de grond een derde
     // van recht boven) of de grond, die 0,3 van het licht terugkaatst.
