@@ -3,8 +3,8 @@
 // Een ruit laat zien wat je oog aan de andere kant van het glas zou zien, even ver erachter als het er nu voor zit. Daar wordt het beeld gemaakt, zonder alles wat achter
 // het glas ligt. De richting klopt dan vanzelf. Elke kant krijgt ook de afstand mee: daarmee zoeken ruiten in een ander vlak op wat zij zien (omzicht in shaders.js).
 // Er zijn er twee: het ene is te zien, het andere wordt kant voor kant bijgewerkt en vloeit dan in.
-import { VLAK } from './shaders.js?v=my7i0muk';
-import { een, keer, omgekeerd, perspectief } from './wiskunde.js?v=my7i0muk';
+import { VLAK } from './shaders.js?v=my7kz2qo';
+import { een, keer, omgekeerd, perspectief } from './wiskunde.js?v=my7kz2qo';
 
 const DICHTBIJ = 0.05, K = 0.9;
 const OVER = 0.35;                  // s: zo lang vloeit het nieuwe beeld in

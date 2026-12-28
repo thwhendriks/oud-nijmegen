@@ -1,14 +1,14 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film, schrijf } from './film/speler.js?v=my7i0muk';
-import { Geluid } from './geluid.js?v=my7i0muk';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my7i0muk';
-import { geluidTijdens, Meting } from './meten.js?v=my7i0muk';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my7i0muk';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my7i0muk';
-import { Planten, leesPlanten } from './planten.js?v=my7i0muk';
-import { Texturen } from './texturen.js?v=my7i0muk';
-import { Vooruit } from './vooruit.js?v=my7i0muk';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my7i0muk';
+import { film, schrijf } from './film/speler.js?v=my7kz2qo';
+import { Geluid } from './geluid.js?v=my7kz2qo';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my7kz2qo';
+import { geluidTijdens, Meting } from './meten.js?v=my7kz2qo';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my7kz2qo';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my7kz2qo';
+import { Planten, leesPlanten } from './planten.js?v=my7kz2qo';
+import { Texturen } from './texturen.js?v=my7kz2qo';
+import { Vooruit } from './vooruit.js?v=my7kz2qo';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my7kz2qo';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
@@ -169,7 +169,7 @@ if (zoek.has('kaal')) toneel.classList.add('kaal');          // alleen het beeld
 let inhoud, motor, model, stroom, texturen, loper, vloer, vooraf, punten = [], begin, klaar = false;
 /** Komt goed zodra het model staat, en gaat mis als de start mislukt. */
 const gestart = (() => { let goed, mis; const p = new Promise((ok, nee) => { goed = ok; mis = nee; }); p.catch(() => {}); return Object.assign(p, { goed, mis }); })();
-const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, gewicht: 0, rust: false };
+const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, gewicht: 0, fijn: 0, rust: false };
 const meet = { t: [], fps: 0, gpu: 0, gpuRij: [], laatst: 0 };
 const minder = matchMedia('(prefers-reduced-motion: reduce)');        // vraagt iemand op zijn apparaat om minder beweging
 const onrustig = (n = 10) => { S.onrust = Math.max(S.onrust, n); S.rust = false; };
@@ -323,7 +323,7 @@ function regel(nu) {
 let levendBezig = null, weerpaneel = null, weerStand = 'uit';        // weerStand: voor onder Meer, met de reden als het niet lukte
 /** De knop Weer met zijn paneel (weerpaneel.js), in plaats van de schuif Bewolkt. */
 async function maakWeerpaneel() {
-  const { maakPaneel } = await import('./weerpaneel.js?v=my7i0muk');
+  const { maakPaneel } = await import('./weerpaneel.js?v=my7kz2qo');
   weerpaneel = maakPaneel({ knop: $('weerknop'), paneel: $('weerpaneel'), onder: document.querySelector('.onder'), weer: () => weer, zetAan: () => zetLevend(true) });
   $('weer').closest('label').hidden = true; $('weerknop').hidden = $('weerpaneel').hidden = $('weerbron').hidden = false;
 }
@@ -342,7 +342,7 @@ function zetLevend(aan) {
     let w = null;
     try {
       await gestart;          // de weerknop is er eerder dan de lucht van het model, en daar rekent het weer mee
-      const { Weerlaag } = await import('./weerlaag.js?v=my7i0muk');
+      const { Weerlaag } = await import('./weerlaag.js?v=my7kz2qo');
       w = await Weerlaag.maak({ motor, model, inhoud, telefoon, onrustig, minder, haal: async (n) => pakUit(await haal(`data/${n}`, n.startsWith('weer_') ? { merk: inhoud.weer.merk } : {})) });
       w.zet({ tijd: zoek.get('tijd') || undefined, soort: zoek.get('soort') || undefined, tempo: Number(zoek.get('tempo')) || 0 });
       if (!zoek.has('soort') && S.weer) w.zet({ dek: S.weer });
@@ -442,9 +442,11 @@ function lus(nu) {
   const drempel = stil ? Math.min(S.drempel, KEUZE.stilDrempel) : S.drempel * R.grover;
   if (stil !== S.wasStil) { motor.lijstNieuw = true; S.wasStil = stil; }
   const aan = S.stapelen;
+  // Fijne golven in de kap komen pas terug als er genoeg beelden gemiddeld zijn, en rustig aan. Loop je weer, dan zijn ze zo weg.
+  S.fijn = S.direct > 0 || !aan ? 0 : stil && S.gewicht > 40 ? Math.min(1, S.fijn + dt / 1.5) : Math.max(0, S.fijn - dt / 0.2);
   motor.teken({
     oog: loper.oog, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.zicht, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
-    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, vloer: spiegelVloer(dt), wolken: weer?.wolken, drift: weer?.lucht.drift, loopt: weer?.loopt, betr: S.betr, stil, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
+    belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, vloer: spiegelVloer(dt), wolken: weer?.wolken, drift: weer?.lucht.drift, loopt: weer?.loopt, betr: S.betr, stil, fijn: S.fijn, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
     hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: leeft && [weer.valt ? 9 : 0, 32, 60], scherpte: stil ? 0.25 : 0.45,
     sluiter: beweegt && !S.direct ? S.blur / 480 / Math.max(dt, 1 / 240) : 0,        // in beelden: zo waait het bij 30 beelden per seconde even ver uit als bij 120
   });
@@ -460,7 +462,7 @@ function lus(nu) {
   // Blijft er iets te wensen over (het geheugen is vol), dan is wat er staat het beste wat gaat. Komt er een tijd niets binnen, dan
   // hoeft er ook niet getekend te worden: wat later komt maakt hem weer wakker.
   const komtNog = texturen.onderweg > 0 || (stroom.tekort > 0 && stroom.komt > 0);
-  S.rust = stil && !druk && aan && S.gewicht > (komtNog ? 400 : 150) && motor.kaskades.every((c) => c.vers || !zonlicht.zonDeel);
+  S.rust = stil && !druk && aan && S.fijn >= 1 && S.gewicht > (komtNog ? 400 : 150) && motor.kaskades.every((c) => c.vers || !zonlicht.zonDeel);
   if (nu - meet.laatst > 500) { meet.laatst = nu; toonMeting(); }
 }
 

@@ -3,9 +3,9 @@
 // was er geen: de rails spiegelden de voorkant van het station, en het ijzer van het middenperron het eerste perron.
 // Langs de perrons en het spoor loopt de plek van het beeld met je mee, in de tunnel ligt hij vast. Elk beeld wordt kant voor kant gemaakt, daarna van glad naar ruw gezet
 // (KUBUS in shaders.js) en vloeit dan in. Er is één laag meer dan er ruimten zijn: daarin komt het nieuwe beeld, en de laag van het oude is daarna de vrije.
-import { LAGEN, RUIMTEN, SPOOR, VLAK } from './shaders.js?v=my7i0muk';
-import { camera, KANTEN } from './rondkijk.js?v=my7i0muk';
-import { een, keer, omgekeerd, perspectief } from './wiskunde.js?v=my7i0muk';
+import { LAGEN, RUIMTEN, SPOOR, VLAK } from './shaders.js?v=my7kz2qo';
+import { camera, KANTEN } from './rondkijk.js?v=my7kz2qo';
+import { een, keer, omgekeerd, perspectief } from './wiskunde.js?v=my7kz2qo';
 
 const N = 256, MATEN = 6, DICHTBIJ = 0.05;
 const OVER = 0.4;                   // s: zo lang vloeit een nieuw beeld in

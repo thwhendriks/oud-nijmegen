@@ -1,14 +1,14 @@
 // Het levende weer in de kijker (#264): één toestand (weer.js) stuurt de lucht (lucht.js), het zonlicht en de schaduw, het weerkaatste licht
 // (weerlicht.js), de spiegelbeelden en de mist. Deze module wordt pas opgehaald als het weer aangaat. Staat het uit, dan rekent de kijker als altijd.
-import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my7i0muk';
-import { Lucht, Spiegels } from './lucht.js?v=my7i0muk';
-import { leesLicht } from './motor.js?v=my7i0muk';
-import { Rondkijk } from './rondkijk.js?v=my7i0muk';
-import { Ruimten } from './ruimten.js?v=my7i0muk';
-import { Regen } from './regen.js?v=my7i0muk';
-import { LAMP } from './shaders.js?v=my7i0muk';
-import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my7i0muk';
-import { Weerlicht } from './weerlicht.js?v=my7i0muk';
+import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js?v=my7kz2qo';
+import { Lucht, Spiegels } from './lucht.js?v=my7kz2qo';
+import { leesLicht } from './motor.js?v=my7kz2qo';
+import { Rondkijk } from './rondkijk.js?v=my7kz2qo';
+import { Ruimten } from './ruimten.js?v=my7kz2qo';
+import { Regen } from './regen.js?v=my7kz2qo';
+import { LAMP } from './shaders.js?v=my7kz2qo';
+import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js?v=my7kz2qo';
+import { Weerlicht } from './weerlicht.js?v=my7kz2qo';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
 

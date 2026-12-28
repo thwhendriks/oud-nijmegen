@@ -4,7 +4,7 @@
 // Een blokje is goed genoeg als zijn eigen fout op het scherm kleiner is dan de drempel en die van de ouder niet. Dat geeft
 // overal precies een laag, zonder gaten. Een pagina die nog niet binnen is telt als "nog niet mogelijk": dan blijft het
 // grovere niveau staan tot de fijne er is.
-import { vlakkenVan, bedekt, dekVan, muurVan, NIETS } from './wiskunde.js?v=my7i0muk';
+import { vlakkenVan, bedekt, dekVan, muurVan, NIETS } from './wiskunde.js?v=my7kz2qo';
 
 const KLEIN = 0.25;              // van een wortel: is zijn straal minder dan dit deel van de drempel, dan zie je hem niet
 const GROF = 24;                 // beeldpunten: zolang iets zover naast zijn plek staat, zie je gaten en scherven
@@ -22,6 +22,10 @@ function buitenBeeld(v, nv, d, o) {
   return false;
 }
 
+/** Zo grof mag een materiaal in de schaduw hoogstens zijn (m), hoe weinig er ook in de lijst past. Een gewelf van golfplaat wordt grover van rechte stukken, en die
+ *  liggen onder de boog: het echte dak stak er vanaf 0,2 m boven uit, en daar scheen de zon in strepen op de onderkant en op de bogen. Dit kost 0,2% meer schaduw. */
+const STRAK = { kapdak: 0.1 };
+
 export class Model {
   constructor(inhoud, buf) {
     const { kop, groepen, paginas, pagina } = inhoud.vorm;
@@ -31,6 +35,7 @@ export class Model {
     this.binnen = Uint8Array.from(groepen, (g) => (g.zone === 'binnen' ? 1 : 0));
     this.tweekantig = Uint8Array.from(groepen, (g) => (inhoud.groepen[g.naam].soort === 'glas' || g.naam === 'buiten_lei_lm' || inhoud.groepen[g.naam].wijzer ? 1 : 0));
     this.verborgen = new Uint8Array(nG);
+    this.strak = Float32Array.from(groepen, (g) => STRAK[inhoud.groepen[g.naam].mat] ?? Infinity);
     this.dekkers = (inhoud.detail?.dekkers || []).map(([x0, x1, y, hoog, half]) => [x0, x1, -5, hoog, -y, half]);      // van tekenmaten naar de kijker: Y omhoog
     this.muren = (inhoud.detail?.muren || []).map(muurVan);
     this.straal = Float32Array.from({ length: G }, (_, g) => Math.hypot(this.dag[g * 7 + 3], this.dag[g * 7 + 4], this.dag[g * 7 + 5]));
@@ -79,12 +84,12 @@ export class Model {
   /** Kiest de blokjes voor een beeld (z.oog, z.perRad, z.drempel in beeldpunten, z.grover voor [buiten, binnen], z.dek: wat achter een gebouw
    *  schuilgaat) of voor een schaduwkaart (z.fout in meters). */
   kies(z, uit) {
-    const { G, dag, open, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig, donker } = this, nG = this.groepen.length;
+    const { G, dag, open, zoneG, zelf, bol, groep, nd, kegel, nr, verborgen, tweekantig, donker, strak, eenB, eenN } = this, nG = this.groepen.length;
     const { px = this.px, goed = this.goed } = uit;        // een ander beeld onthoudt het zijne apart: weeg() gaat over het beeld zelf
     const telB = (uit.telB ||= new Uint32Array(nG)), telH = (uit.telH ||= new Uint32Array(nG)), dichtst = (uit.dichtst ||= new Float32Array(nG));
     let v = vlakkenVan(z.vp, !!z.fout); if (z.voor) v = Float64Array.of(...v, ...z.voor);        // voor: alleen wat aan deze kant van een vlak ligt (rondkijk.js)
     const nv = v.length, [X, Y, Z] = z.oog || [0, 0, 0];
-    if (z.fout) for (let g = 1; g < G; g++) goed[g] = dag[g * 7 + 6] <= z.fout || !open[g] ? 1 : 0;
+    if (z.fout) for (let g = 1; g < G; g++) goed[g] = dag[g * 7 + 6] <= Math.min(z.fout, strak[groep[eenB[g]]]) || !open[g] ? 1 : 0;
     else {
       const kB = z.perRad / z.grover[0], kH = z.perRad / z.grover[1];
       for (let g = 1, o = 7; g < G; g++, o += 7) {
@@ -111,10 +116,10 @@ export class Model {
         if (!tweekantig[g] && dx * kegel[o] + dy * kegel[o + 1] + dz * kegel[o + 2] >= kegel[o + 3] * l + r * 32767) return;
         if (bedekt(z.dek, x, y, zz, r)) return;
         if (l - r < dichtst[g]) dichtst[g] = l - r;
-      } else if (donker[i] || (wortel && r < z.fout)) return;       // donker: de zon ziet het niet, of er ligt niets achter (zonkant.mjs)
+      } else if (donker[i] || (wortel && r < Math.min(z.fout, strak[g]))) return;       // donker: de zon ziet het niet, of er ligt niets achter (zonkant.mjs)
       nr[n++] = i; telB[g]++; telH[g] += (nd[i] + 1) * 3;
     };
-    const { wortels, eenB, eenN, straal } = this;
+    const { wortels, straal } = this;
     for (let i = 0; i < wortels.length; i++) neem(wortels[i], true);
     for (let g = 1; g < G; g++) {
       const o = g * 7;
@@ -342,9 +347,9 @@ export class Stroom {
 /** Een paar werkers met een rij. */
 export class Werkers {
   static async open(aantal, haal) {
-    const [meshopt, basis, eigen, wasm] = await Promise.all(['lib/meshopt_decoder.js', 'lib/basis_transcoder.js', 'werker.js?v=my7i0muk', 'lib/basis_transcoder.wasm'].map((u) => haal(u)));
+    const [meshopt, basis, eigen, wasm] = await Promise.all(['lib/meshopt_decoder.js', 'lib/basis_transcoder.js', 'werker.js?v=my7kz2qo', 'lib/basis_transcoder.wasm'].map((u) => haal(u)));
     const samen = URL.createObjectURL(new Blob([meshopt, '\n', basis, '\n', eigen], { type: 'text/javascript' }));
-    for (const pad of [samen, 'werker.js?v=my7i0muk']) {
+    for (const pad of [samen, 'werker.js?v=my7kz2qo']) {
       try {
         const w = new Werkers(aantal, pad), te_laat = new Promise((_, mis) => { setTimeout(() => mis(new Error('de werkers starten niet')), 10000); });
         await Promise.race([te_laat, ...w.w.map((x) => new Promise((_, mis) => { x.addEventListener('error', () => mis(new Error('de werker start niet'))); })), Promise.all(w.w.map((x) => w.doe({ taak: 'begin', wasm: wasm.slice(0) }, [], x)))]);
