@@ -16,6 +16,11 @@ export const KOEPEL = { zon: 8, voet: 1.3, dik: 1.3, midden: 6 / 13 };
 export function wolkMaat(voet) { const maat = (voet / KOEPEL.voet) ** 0.75; return { voet, maat, klim: WIND.klim / maat ** 2.5, midden: voet + KOEPEL.dik * maat * KOEPEL.midden }; }
 const HOOG = 0.1, R0 = 6360, MATEN = 48;                      // de tabel geldt voor wie op HOOG km staat
 
+/** De lucht zonder zon: straling tegen de zon buiten de dampkring. kleur: wat het station verlicht, samen 0,22 lux op de grond. Dat is volle maan; lichter, en de
+ *  lantaarns vallen weg. weg: dat deel gaat recht boven je van de zichtbare lucht af, zodat de sterren ertegen afsteken. Aan de horizon blijft hij gelijk: daar kijk je
+ *  door meer lucht heen. Onder een gesloten wolkendek gaat er niets af, anders valt het station weg tegen de lucht. Keuze op het oog (C). */
+export const NACHT = { kleur: [7.2e-7, 11.4e-7, 21.6e-7], weg: 0.66 };
+
 const GEGEVENS = /* wgsl */`
 struct Lucht {
   zon: vec4f,          // richting; w: hoe ver de zonneschijf boven de horizon uitkomt
@@ -27,6 +32,7 @@ struct Lucht {
   nacht: vec4f,        // straling van de nachtlucht
   schuif: vec4f,       // zoveel wind (km, x en z) is er bij gekomen sinds elke koepel werd gerekend: eerst de oude, dan de nieuwe
   vorm: vec4f,         // x: zover is de lucht in de wolken gestegen (in wolkenmaat): zo veranderen ze van vorm; onderkant en midden (km); maat, zie wolkMaat
+  donker: vec4f,       // zoveel donkerder is de zichtbare nachtlucht recht boven je; alleen voor het scherm
 };
 const PI = 3.14159265;
 fn schil(d: vec3f, h: f32) -> f32 { let b = 6360.0 * d.y; return -b + sqrt(b * b + h * (2.0 * 6360.0 + h)); }        // afstand (km) tot hoogte h
@@ -120,7 +126,7 @@ fn dicht(p0: vec3f, fijn: bool) -> f32 {
 }
 `;
 
-const KLEUR = GEGEVENS + /* wgsl */`
+export const KLEUR = GEGEVENS + /* wgsl */`
 @group(1) @binding(0) var<uniform> l: Lucht;
 @group(1) @binding(1) var tabel: texture_2d<f32>;
 @group(1) @binding(2) var lin: sampler;
@@ -216,7 +222,7 @@ fn rafel(d: vec3f, w: vec4f) -> vec4f {
   return vec4f(w.r * sqrt(deel) * (1.0 - r * 0.3 * vol), w.g * deel * (1.0 - r * 0.2 * vol), 1.0 - nu, w.a);
 }
 `;
-const SCHERM = BEELD + MISTWEG + KLEUR.replace('let w = wolk(d);', 'let w = rafel(d, zacht(d));') + RAFEL + VLAK + /* wgsl */`
+const SCHERM = BEELD + MISTWEG + KLEUR.replace('let w = wolk(d);', 'let w = rafel(d, zacht(d));').replace('l.nacht.rgb;', 'l.nacht.rgb - l.donker.rgb * (1.0 - exp(-5.0 * max(d.y, 0.0)));').replace('+ l.hemel.rgb * (w.g', '+ max(l.hemel.rgb - l.donker.rgb, l.hemel.rgb * 0.2) * (w.g') + RAFEL + VLAK + /* wgsl */`
 @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = b.richting * vec4f(p.x / b.scherm.x * 2.0 - 1.0, 1.0 - p.y / b.scherm.y * 2.0, 0.0, 1.0);
   let d = normalize(q.xyz); hoek = length(dpdy(d));
@@ -241,9 +247,9 @@ export class Lucht {
   /** sterkte: hoe sterk de zon is buiten de dampkring, in de eenheden van de kijker. breed: punten rondom in de koepel. */
   static async maak(device, { formaat, beeldBuf, spiegelBuf = beeldBuf, sterkte, breed = 2048, rondom = [256, 128] }) {
     const x = new Lucht(), F = GPUTextureUsage, B = GPUBufferUsage;
-    Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], veeg: [0, 0], drift: [0, 0], hang: wolkMaat(KOEPEL.voet), begon: [0, 0], tel: 0, haast: 3, vlot: 0, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(36), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
+    Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], veeg: [0, 0], drift: [0, 0], hang: wolkMaat(KOEPEL.voet), begon: [0, 0], tel: 0, haast: 3, vlot: 0, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(40), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
     x.tabellen = await SkyAtmosphereLutRenderer.createAsync(zonderOverrides(device), { atmosphere: x.basis, lookUpTables: { transmittanceLut: { size: [256, 64] }, multiScatteringLut: { size: [32, 32] }, skyViewLut: { size: [256, 144], uniformParameterizationConfig: { isYUp: true, isRightHanded: true } }, aerialPerspectiveLut: { size: [4, 4, 4] } } });
-    x.buf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST }); x.wolkBuf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST });
+    x.buf = device.createBuffer({ size: 160, usage: B.UNIFORM | B.COPY_DST }); x.wolkBuf = device.createBuffer({ size: 160, usage: B.UNIFORM | B.COPY_DST });
     x.klem = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'clamp-to-edge' });
     const rond = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat', addressModeW: 'repeat' });
     x.ruis = device.createTexture({ size: [64, 64, 64], dimension: '3d', format: 'rgba16float', usage: F.STORAGE_BINDING | F.TEXTURE_BINDING });
@@ -258,7 +264,8 @@ export class Lucht {
     device.queue.submit([enc.finish()]);
     x.wolkG = x.koepels.map((t) => device.createBindGroup({ layout: wolkP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: x.wolkBuf } }, { binding: 1, resource: x.ruis.createView() }, { binding: 2, resource: rond }, { binding: 3, resource: t.createView() }] }));
     // welk = de koepel waaraan gewerkt wordt; de twee ervoor zijn in beeld
-    x.groepVoor = (p, k) => device.createBindGroup({ layout: p.getBindGroupLayout(1), entries: [{ binding: 0, resource: { buffer: x.buf } }, { binding: 1, resource: x.tabellen.resources.skyViewLut.view }, { binding: 2, resource: x.klem }, { binding: 3, resource: x.koepels[(k + 1) % 3].createView() }, { binding: 4, resource: x.koepels[(k + 2) % 3].createView() }, { binding: 5, resource: x.ruis.createView() }, { binding: 6, resource: rond }] });
+    // zonder: wat een pijplijn niet gebruikt, mag er niet bij zitten (sterren.js)
+    x.groepVoor = (p, k, zonder = -1) => device.createBindGroup({ layout: p.getBindGroupLayout(1), entries: [{ binding: 0, resource: { buffer: x.buf } }, { binding: 1, resource: x.tabellen.resources.skyViewLut.view }, { binding: 2, resource: x.klem }, { binding: 3, resource: x.koepels[(k + 1) % 3].createView() }, { binding: 4, resource: x.koepels[(k + 2) % 3].createView() }, { binding: 5, resource: x.ruis.createView() }, { binding: 6, resource: rond }].filter((e) => e.binding !== zonder) });
     const groep = (p) => [0, 1, 2].map((k) => x.groepVoor(p, k));
     x.schermG0 = device.createBindGroup({ layout: schermP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: beeldBuf } }] }); x.schermG = groep(schermP); x.schermS = device.createBindGroup({ layout: schermP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: spiegelBuf } }] });
     const m = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }); device.queue.writeBuffer(m, 0, Float32Array.of(...rondom, 0, 0));
@@ -288,8 +295,8 @@ export class Lucht {
     const h = this.licht.helder.map((x, k) => (x + ((vol[k] * 0.45 + wit * [0.97, 1, 1.05][k] * 0.55) * dof - x) * zwaar) / Math.PI);
     const wolkZon = wolk.map((x) => x * laag);
     this.mistKleur = h.map((x, k) => x * 0.95 + wolkZon[k] * 0.012);
-    this.nacht = [0.00012, 0.00019, 0.00036].map((x) => x * q * 0.006);      // samen 0,22 lux op de grond: volle maan. Lichter, en de lantaarns vallen weg
-    this.gegevens.set([...zon, op, ...this.zonKleur, this.licht.door, ...wolkZon, 0, ...h, q, weer.dek, weer.dikte, weer.sluier, weer.mist, ...this.veeg, ...this.wind, ...this.nacht, 0, 0, 0, 0, 0, this.vorm, weer.voet, midden, maat]);
+    this.nacht = NACHT.kleur.map((x) => x * q); const donker = this.nacht.map((x) => x * NACHT.weg * (1 - weer.dek ** 2)); this.nachtBoven = this.nacht.map((x, k) => x - donker[k]);
+    this.gegevens.set([...zon, op, ...this.zonKleur, this.licht.door, ...wolkZon, 0, ...h, q, weer.dek, weer.dikte, weer.sluier, weer.mist, ...this.veeg, ...this.wind, ...this.nacht, 0, 0, 0, 0, 0, this.vorm, weer.voet, midden, maat, ...donker, 0]);
   }
 
   /** Het rekenwerk voor dit beeld. deel: zoveel van een koepel erbij, 0 tot 1 (hoeveel dat moet zijn: zie Weerlaag.stap). */

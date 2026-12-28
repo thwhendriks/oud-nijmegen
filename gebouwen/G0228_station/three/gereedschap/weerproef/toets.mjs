@@ -80,6 +80,28 @@ for (const [hoogte, moet] of [[40, 1.07], [18, 1.15], [6, 1.53], [3, 2.11]]) { c
   goed('de vaste getallen kloppen', waarde('SKY_VIEW_LUT_RES_X') === '256.0' && waarde('IS_Y_UP') === 'true' && waarde('USE_MOON') === 'false' && waarde('SAMPLE_COUNT') === '40' && Math.abs(waarde('HG_DRAINE_G_HG') - Math.exp(-(0.0990567 / (3.4 - 1.67154)))) < 1e-6, `druppel ${waarde('HG_DRAINE_G_HG')}`);
 }
 goed('een lage zon komt niet onder een gesloten dek', ['regen', 'zwaar'].every((n) => W.onderDek(S[n].dek, 1.4) < 0.2) && ['helder', 'licht', 'opklaring'].every((n) => W.onderDek(S[n].dek, 1.4) === 1) && namen.every((n) => W.onderDek(S[n].dek, 12) === 1), `mist ${W.onderDek(S.mist.dek, 1.4).toFixed(2)}`);
+// De sterrenhemel (sterren.js). Zon en maan door dezelfde draaiing moeten uitkomen waar suncalc ze ziet, op de straalbreking na: dat zijn twee losse berekeningen. De Poolster staat
+// op de breedtegraad van Nijmegen in het noorden, en op 6 februari 1937 om 21.00 uur (UTC) staat Orion in het zuidwesten.
+{
+  for (const f of ['shaders.js', 'wiskunde.js', 'sterren.js', 'sterren_data.js']) cpSync(join(WEB, f), join(T, f));
+  cpSync(join(process.argv[2], 'astronomy.browser.min.js'), join(T, 'lib/astronomy.browser.min.js'));
+  await import(pathToFileURL(join(T, 'lib/astronomy.browser.min.js')));
+  const A = globalThis.Astronomy, { draaiing, planeten, sterKleur } = await import(pathToFileURL(join(T, 'sterren.js'))), { STERREN, MELKWEG } = await import(pathToFileURL(join(T, 'sterren_data.js')));
+  const naar = (R, v) => [0, 1, 2].map((k) => R[0][k] * v[0] + R[1][k] * v[1] + R[2][k] * v[2]), hoekMet = (a, b) => Math.acos(Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / Math.hypot(...a) / Math.hypot(...b))) / RAD, bol = (ra, dec) => [Math.cos(dec * RAD) * Math.cos(ra * RAD), Math.cos(dec * RAD) * Math.sin(ra * RAD), Math.sin(dec * RAD)];
+  for (const t of ['1937-02-06T10:15Z', '1937-06-21T03:00Z', '2026-12-28T20:00Z']) for (const [n, wie] of [['Sun', 'zon'], ['Moon', 'maan']]) {
+    const d = new Date(t), v = A.GeoVector(n, A.MakeTime(d), true), l = Math.hypot(v.x, v.y, v.z), af = hoekMet(naar(draaiing(A, d), [v.x / l, v.y / l, v.z / l]), W.hemellichamen(d)[wie].richting);
+    goed(`hemelbol: ${wie} ${t}`, af < (wie === 'zon' ? 0.6 : 1.1), `verschil met suncalc ${af.toFixed(2)} graad`);        // de maan staat vanaf het middelpunt van de aarde tot een graad anders
+  }
+  const R = draaiing(A, new Date('1937-02-06T21:00Z')), pool = W.stand(naar(R, bol(37.95, 89.264))), orion = W.stand(naar(R, bol(88.79, 7.407)));
+  goed('de Poolster staat in het noorden', Math.abs(pool.hoogte - W.PLEK.breedte) < 1.2 && Math.min(pool.azimut, 360 - pool.azimut) < 2.5, `azimut ${pool.azimut.toFixed(1)}, hoogte ${pool.hoogte.toFixed(1)}`);
+  goed('Betelgeuze staat waar hij hoort', orion.azimut > 180 && orion.azimut < 210 && orion.hoogte > 40 && orion.hoogte < 47, `azimut ${orion.azimut.toFixed(1)}, hoogte ${orion.hoogte.toFixed(1)}`);
+  const d = Buffer.from(STERREN, 'base64'), aantal = d.length / 8, lang = Array.from({ length: aantal }, (_, i) => Math.hypot(d.readInt16LE(i * 8), d.readInt16LE(i * 8 + 2), d.readInt16LE(i * 8 + 4)) / 32767);
+  const sirius = [0, 2, 4].map((k) => d.readInt16LE(k) / 32767);
+  goed('de sterren zijn heel', Number.isInteger(aantal) && aantal > 3500 && lang.every((l) => Math.abs(l - 1) < 1e-3) && hoekMet(sirius, bol(101.287, -16.716)) < 0.05, `${aantal} sterren, de helderste is Sirius`);
+  goed('de Melkweg is heel', Buffer.from(MELKWEG.data, 'base64').length === MELKWEG.breed * MELKWEG.hoog);
+  const venus = planeten(A, new Date('1937-02-06T18:00Z'))[1]; goed('Venus is avondster in februari 1937', venus[1] < -4 && venus[1] > -5, `helderheid ${venus[1].toFixed(1)}`);
+  const [rood, blauw] = [sterKleur(1.6), sterKleur(-0.2)]; goed('rode sterren zijn rood en blauwe blauw', rood[0] > rood[2] && blauw[2] > blauw[0] && [...rood, ...blauw].every((k) => k > 0 && k < 3));
+}
 if (process.argv[3]) {
   // de dakkaart: waar valt regen?
   const { dak, lampen } = JSON.parse(readFileSync(join(process.argv[3], 'weer.json'))), kaart = inflateRawSync(readFileSync(join(process.argv[3], 'weer_dak.bin')));

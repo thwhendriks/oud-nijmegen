@@ -3297,3 +3297,29 @@ een halve meter, loopt hij de kijklijn na. Ziet een plek langs die lijn minder d
 - Bekeken in Chrome en WebKit, beide zonder fouten: hoge kap, kopgevels, tunnel, hellingen, doorgangen, gevel boven de kap, hal en plein; onder de hoge kap ook met zwaar bewolkt en helder weer.
   De tunnel was ook bij regen wit, en is dat nu niet meer.
 - `d.z < 0.0, d.z > 0.0` tussen haakjes leest WGSL als `d.z<...>`. Dan werkt geen enkele shader meer.
+
+## 28 december 2026: sterren en een donkerdere nacht (#264, Claude Opus 5.6)
+
+Tim vond de nacht te vlak: "specifiek realistische sterren aan de lucht en een wat donkerdere basislucht", met externe libraries waar dat logisch is. De nachtlucht was één egale blauwe kleur, zo licht
+als bij volle maan.
+
+**Wat er staat (`sterren.js`):**
+
+- **3896 echte sterren**, tot helderheid 6: wat je met het blote oog kunt zien. Uit [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35 (BSD-3-Clause), dat ze uit XHIP haalt, een bewerking van de
+  catalogus van Hipparcos. `gereedschap/sterren.mjs` maakt er `sterren_data.js` van (87 kB, met de licentie erin). Het pakket zelf is 51 MB en dus geen afhankelijkheid.
+- **De Melkweg** uit hetzelfde pakket: vijf omtrekken, vervaagd tot een gloed van 256 bij 128 punten. De donkere stofband in de Zwaan zit er nog in.
+- **Hoe de hemel gedraaid staat** en waar Mercurius, Venus, Mars, Jupiter en Saturnus staan, rekent [astronomy-engine](https://github.com/cosinekitty/astronomy) 2.1.19 (MIT) uit, voor de gekozen tijd. suncalc
+  kent geen sterren en planeten. Het bestand (116 kB) en de sterren worden pas opgehaald als de zon onder is.
+- Ze worden bij de lucht opgeteld. Daardoor komen in de schemering de felste het eerst, verdwijnen ze achter wolken en in mist, en zijn ze vlak boven de horizon zwakker en roder. De kleur volgt uit de
+  gemeten B-V. Ze fonkelen, planeten niet, en niets fonkelt als het toestel om minder beweging vraagt.
+- **De basislucht** is recht boven je nog ongeveer een derde van wat hij was; aan de horizon blijft hij gelijk (`NACHT` in `lucht.js`). Onder een gesloten wolkendek verandert er niets.
+- **Het licht op de grond is niet veranderd.** Tim keurde dat op 27 december goed (PR 279). Alleen de lucht die je ziet is donkerder; het licht op het station, de mist en de spiegelbeelden rekenen
+  met dezelfde nachtlucht als eerst. In een eerste versie werd ook het plein 15 tot 35% donkerder in beeld. De andere sessies wezen daarop.
+
+**Wat er misging.** Het stapelen van beelden schuift het verleden van de lucht met de wolken mee. Een ster vlak naast donkere lucht paste daar altijd bij, en veegde dus uit tot een flauw streepje. Nu telt bij
+een ster het verleden van zijn eigen plek, en zonder wolken schuift er niets mee.
+
+**Getoetst** (`weerproef/toets.mjs`): zon en maan door dezelfde draaiing komen binnen 0,8 graad uit waar suncalc ze ziet (het verschil is straalbreking, en bij de maan ook dat je niet in het midden van de aarde
+staat). De Poolster staat op 52 graden in het noorden. Op 6 februari 1937 was Venus avondster: 's avonds staat hij links boven het station.
+
+**Keuzes op het oog (C):** hoe fel de sterren en de Melkweg zijn, en hoe donker de lucht is. **Niet gedaan:** de maan tekenen, en sterren in plassen en ruiten.

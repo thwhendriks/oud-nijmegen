@@ -332,4 +332,7 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
 - Mist is overal even dicht en hangt stil: er drijven geen flarden. Onder de kappen en boven het spoor vangt hij het licht dat daar overdag is gemeten; hoe hoog je kijkt en waar langs het perron telt niet mee. Lampen verlichten de mist 's nachts niet. In de hal en de vleugels hangt geen mist.
 - Voorbij de rand van het model ligt een kale vlakte.
 - Hoe sterk de lantaarns op het Stationsplein waren is een aanname, naar een krantenbericht uit 1932 over de hele stad. Ze branden de hele nacht, en elke nacht is even licht: er is geen maan die schijnt.
+- De sterren, de planeten en de Melkweg staan waar ze op dat tijdstip boven Nijmegen stonden. Hoe fel ze zijn en hoe donker de lucht is, zijn keuzes op het oog: de lucht is nog altijd lichter dan
+  in een echte nacht, en de zwakste sterren zijn wat feller. Een scherm kan het verschil met de lantaarns anders niet aan.
+- De maan zelf is niet te zien. In spiegelbeelden, zoals een plas of een ruit, staan geen sterren en is de lucht zo licht als eerst.
 - De snelheid is alleen op een Mac gemeten, niet op een telefoon.
