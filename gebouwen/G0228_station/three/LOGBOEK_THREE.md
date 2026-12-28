@@ -3155,11 +3155,14 @@ Het weer werkt nu op Tims telefoon: de fout met `override` was de oorzaak. Tim z
 - **Aannames.** Steen in de hal weerkaatst 0,4. De wand waar een blik op valt is een rechte doos, niet de echte vorm.
 - **Nog niet.** De zonvlekken van dit moment staan niet in het spiegelbeeld van de hal. Het perron en de tunnel worden als geheel lichter of donkerder; in de ruiten daar staan nog de wolken van de bak.
 
-## 28 december 2026: de wolken drijven sneller (#264, Claude Opus 5.6)
+## 28 december 2026: lage wolken bij opklaring (#264, Claude Opus 5.6)
 
-Tim vond de wolken iets te langzaam. Ze dreven op ware snelheid: bij lichte bewolking 11 m/s, op bijna 2 km hoogte. Dat zie je nauwelijks bewegen.
+Tim vond de wolken iets te langzaam. Ze dreven op ware snelheid, maar hingen allemaal op bijna 2 km. Eerst stond hier een versie met alle wolken twee keer zo snel als echt. Tim had een beter idee: geef een van de weertypes lagere wolken, dan zie je ze vanzelf sneller voorbijkomen. En laat ze zich onderweg ontwikkelen.
 
-- **Nu.** Wolken en hun schaduw gaan twee keer zo snel als echt, en veranderen ook twee keer zo snel van vorm (`WIND.vlot` in `weer.js`). Een keuze op het oog, geen meting (C). Regen, bomen, gras en geluid houden de echte wind.
-- **Loopt de tijd sneller**, dan gaan de wolken zoals eerst mee tot veertig keer, met twee als ondergrens.
-- **Gemeten in Chromium, telefoonformaat, 10 s.** Licht bewolkt 110 naar 221 m gedreven, opklaring 155 naar 309 m. De lucht verspringt nergens: de grootste verandering tussen twee beelden is hoogstens 0,02 van 255 meer dan de gewone.
-- **Kosten.** De koepel wordt twee keer zo vaak ververst, bij lichte bewolking om de 4,5 in plaats van 8 seconden. Op een telefoon niet gemeten.
+- **Hoogte per weertype.** `voet` in `SOORTEN` is de onderkant van de wolken in km. Bij opklaring 0,5, bij de rest zoals eerst 1,3. De wind blijft echt. Van de grond af gaan de lage wolken 2,4 keer zo snel als eerst.
+- **Kleiner en levendiger.** Een lage wolk is ongeveer half zo groot (`wolkMaat` in `lucht.js`), en verandert zes keer zo snel van vorm. Schaduw, spiegelbeelden en de kleur van de zon volgen de hoogte.
+- **Meer blauw.** Opklaring was vanaf het plein bijna dicht, en dan zie je niets bewegen. Daarom 38% wolken in plaats van 55%, en iets minder dik.
+- **Scherfjes.** Van dichtbij kwamen er bij snelle wolken scherfjes in de rand. Het stapelen koos per punt tussen het meegeschoven en het stilstaande verleden. Dat vloeit nu over, en waar het niet past telt het korter mee (`STAPEL` in `shaders.js`).
+- **Aannames (C).** 500 m, 38%, de maat en de groei zijn keuzes op het oog.
+- **Gemeten in Chromium.** Licht bewolkt is bij een stilstaande lucht gelijk aan eerst (0,003 en 0,02 van 255). Opklaring, 1100 x 700, lucht vol in beeld: 2,9 en nu 2,7 ms. De koepel wordt bij opklaring om de 3 in plaats van 6 seconden ververst. Op een telefoon niet gemeten.
+- **Nog niet.** Het weer van nu in Nijmegen gebruikt nog altijd wolken op 1,3 km.
