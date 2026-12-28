@@ -558,9 +558,9 @@ function gaNaar(p) { kiesPunt(p); p.knop.scrollIntoView({ block: 'nearest', inli
 /** Hoe hoog ligt de vloer die spiegelt (spiegel.js)? In de hal de tegelvloer, op het plein de straat als die nat is. Droge stenen en de klinkers van de perrons zijn te ruw. */
 function spiegelVloer() {
   const [, y, z] = loper.oog;
-  if (vloer.isBinnen(loper.pos)) return inhoud.hal.z[0];
+  if (vloer.isBinnen(loper.pos)) return { hoogte: inhoud.hal.z[0], ruw: 0.75 };        // versleten tegels zijn hoogstens 0,5 ruw
   const nat = weer?.nat;
-  return z > 3.1 && y < 15 && nat && nat.stenen + nat.plassen > 0.005 ? 0 : null;
+  return z > 3.1 && y < 15 && nat && nat.stenen + nat.plassen > 0.005 ? { hoogte: 0, ruw: 0.56 } : null;         // droge straat (0,60) valt erbuiten: zo gaat het vloeiend aan en uit
 }
 /** Ergens anders staan zonder ernaartoe te vliegen. */
 function spring(s) { loper.zet(s); geluid.sprong(); S.direct = 4; S.gewogen = false; motor.lijstNieuw = true; onrustig(12); }

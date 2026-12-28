@@ -142,6 +142,7 @@ export class Motor {
         zet(8, l.laag, l.hoog - l.laag); zet(28, ...l.zonkleur, m.tint ?? 1);
         zet(12, ...(t?.maat_m || [1, 1]), ...(t?.stenen?.stenen || [1, 1]));
         if (t?.stenen) { const q = t.stenen; zet(16, q.lengte_m, q.rij_m, q.even_rijen ? 1 : 0, q.keper); zet(20, 2 * q.golf_m, 2 * q.rij_spreiding, 2 * q.lengte_spreiding, q.verband_spreiding); zet(24, 2 * q.scheef_m, q.golf_schaal, 0, 0); }
+        if (!t) gd[o + 20] = { lamp: 1, wijzerplaat_wit: 2 }[info.mat] ?? 0;        // zie gloedNu in shaders.js
         gd[o + 26] = ['gras', 'noord_gras'].includes(info.mat) ? 1 : m.dof ?? 0;
         gd[o + 27] = m.gloed_rand ?? 1;
         if (t) { s.kleur = t.kleur; s.nr = t.nr; }
@@ -353,13 +354,13 @@ export class Motor {
     const perRad = (this.perRad = this.perRadBij(z.fov));
     let lijstKlaar = !z.kies && !this.lijstNieuw;
     // Het spiegelbeeld in de vloer kiest eerst: wat model.kies onthoudt over het beeld zelf (weeg) moet van het beeld zelf zijn
-    const spiegelt = z.vloer !== null && z.vloer !== undefined && z.oog[1] > z.vloer + 0.2, sp = spiegelt && this.vloer.camera(z, z.vloer, B / H, [jx, jy]);
-    if (spiegelt && (!lijstKlaar || this.vloerWas !== z.vloer)) {
+    const vloer = z.vloer?.hoogte, spiegelt = vloer !== undefined && z.oog[1] > vloer + 0.2, sp = spiegelt && this.vloer.camera(z, vloer, B / H, [jx, jy]);
+    const vloerNieuw = spiegelt && (!lijstKlaar || this.vloerWas !== vloer); this.vloerWas = spiegelt ? vloer : null;
+    if (vloerNieuw) {
       const k = { vp: sp.recht, oog: sp.oog, perRad: sp.perRad, drempel: z.drempel * 1.5, grover: z.grover, dek: dekVan({ dekkers: model.dekkers, muren: model.muren.filter((m) => m.as !== 1) }, sp.oog) };
       this.kiesPassend(k, this.keusV, () => { k.drempel *= 1.25; });
       if (this.keusV.nB) q.writeBuffer(this.zichtBuf, this.keusV.beginB * 8, this.keusV.lijst, this.keusV.beginB * 2, this.keusV.nB * 2);
     }
-    const vloerNieuw = spiegelt && (!lijstKlaar || this.vloerWas !== z.vloer); this.vloerWas = spiegelt ? z.vloer : null;
     if (!lijstKlaar) {
       this.dek = dekVan(model, z.oog);
       const k = { vp, oog: z.oog, perRad, drempel: z.drempel, grover: z.grover, dek: this.dek };
@@ -388,7 +389,7 @@ export class Motor {
     D.set([...L.zonVlak, 0], 144); D.set(L.lucht, 148);
     const verh = w / B;
     D.set([w, h, Math.min(1, verh) * (z.stil ? 0.7 : 0.8), this.nr % 4096], 152); D.set([L.glans, perRad, z.witter, 0], 156); D.set(L.weer || GEEN_WEER, 160);
-    D.set([z.vloer ?? 0, spiegelt ? 1 : 0, spiegelt ? sp.perRad : 0, 0], 268); 
+    D.set(spiegelt ? [vloer, 1, sp.perRad, z.vloer.ruw] : [0, 0, 0, 0], 268);
     if (spiegelt) { D.set(sp.uvVp, 252); const E = this.spiegelData; E.set(D); E.set(sp.vp, 0); E.set(sp.terug, 16); E.set(sp.oog, 124); E.set([this.vloer.w, this.vloer.h, 1], 152); E[157] = sp.perRad; E[269] = 2; q.writeBuffer(this.spiegelBuf, 0, E); }
     q.writeBuffer(this.beeldBuf, 0, D);
 

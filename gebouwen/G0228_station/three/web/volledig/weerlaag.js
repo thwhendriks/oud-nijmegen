@@ -4,11 +4,11 @@ import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
 import { Lucht, Spiegels } from './lucht.js';
 import { leesLicht } from './motor.js';
 import { Regen } from './regen.js';
+import { LAMP } from './shaders.js';
 import { GRENS, SOORTEN, WATER, dampkring, doorDampkring, glad, hemellichamen, meng2, natheid, plaatselijk, stand, stap as stapWeer, water, wind } from './weer.js';
 import { Weerlicht } from './weerlicht.js';
 
 const HELDER = [0.2126, 0.7152, 0.0722], lum = (v) => v[0] * HELDER[0] + v[1] * HELDER[1] + v[2] * HELDER[2], inp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], klem = (x, a, b) => Math.min(b, Math.max(a, x)), graden = (x) => Math.cos((x * Math.PI) / 180);
-const LAMP = (() => { const k = [1.62, 0.92, 0.32], l = lum(k); return k.map((x) => x / l); })();        // gloeilicht, zoals in de bak
 
 const DROOG = { laag: 0, plas: WATER.plas / 2 };        // bij aanzetten staan er plassen zoals in het gebakken model; zonder regen drogen die op
 const STRAAT = { regen: { laag: WATER.laag, plas: WATER.plas }, opklaring: { laag: WATER.laag * 0.6, plas: WATER.plas }, helder: { laag: 0, plas: 0 } };       // zo ligt de straat erbij als je dit weer kiest

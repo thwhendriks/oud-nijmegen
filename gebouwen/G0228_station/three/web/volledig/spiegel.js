@@ -5,7 +5,7 @@ import { een, keer, kijk, omgekeerd, perspectief } from './wiskunde.js';
 
 export const DEEL = 0.5;            // breedte van het spiegelbeeld tegen die van het scherm
 const RUIMER = 1.12;                // iets wijder dan het beeld zelf: een golfje of een schuine steen kijkt net naast de rand
-export const TRAPPEN = 6;           // van scherp naar wazig, voor ruwe steen
+export const TRAPPEN = 7;           // van scherp naar wazig, voor ruwe steen
 
 const VOL = '@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.0, 1.0); }\n';
 /** Het beeld, met in alfa hoe ver weg het is: 1 / (1 + meters vanaf het oog onder de vloer). Zo kan het verkleinen ook de afstand middelen. */
