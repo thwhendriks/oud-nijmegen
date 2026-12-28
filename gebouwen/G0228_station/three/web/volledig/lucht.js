@@ -239,7 +239,7 @@ export class Lucht {
   /** sterkte: hoe sterk de zon is buiten de dampkring, in de eenheden van de kijker. breed: punten rondom in de koepel. */
   static async maak(device, { formaat, beeldBuf, sterkte, breed = 2048, rondom = [256, 128] }) {
     const x = new Lucht(), F = GPUTextureUsage, B = GPUBufferUsage;
-    Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], veeg: [0, 0], drift: [0, 0], hang: wolkMaat(KOEPEL.voet), begon: [0, 0], tel: 0, haast: 3, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(36), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
+    Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], veeg: [0, 0], drift: [0, 0], hang: wolkMaat(KOEPEL.voet), begon: [0, 0], tel: 0, haast: 3, vlot: 0, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(36), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
     x.tabellen = await SkyAtmosphereLutRenderer.createAsync(zonderOverrides(device), { atmosphere: x.basis, lookUpTables: { transmittanceLut: { size: [256, 64] }, multiScatteringLut: { size: [32, 32] }, skyViewLut: { size: [256, 144], uniformParameterizationConfig: { isYUp: true, isRightHanded: true } }, aerialPerspectiveLut: { size: [4, 4, 4] } } });
     x.buf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST }); x.wolkBuf = device.createBuffer({ size: 144, usage: B.UNIFORM | B.COPY_DST });
     x.klem = device.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'clamp-to-edge' });
@@ -270,7 +270,7 @@ export class Lucht {
     const { hoogte } = stand(zon, 0), q = this.sterkte, v = this.weer;
     if (Math.abs(weer.stof - this.stof) > 0.01 * weer.stof) { this.stof = weer.stof; this.lucht = dampkring(this.basis, weer.stof); this.nieuweLucht = true; }
     if (!this.zonLaatst || zon.reduce((s, x, k) => s + x * this.zonLaatst[k], 0) < Math.cos((0.05 * Math.PI) / 180)) { this.zonLaatst = zon; this.nieuweZon = true; }
-    if (!v || Math.abs(v.dek - weer.dek) > 0.15 || Math.abs(v.dikte - weer.dikte) > 0.2) { this.haast = 3; this.weer = weer; }
+    if (!v || Math.abs(v.dek - weer.dek) > 0.15 || Math.abs(v.dikte - weer.dikte) > 0.2) { if (!this.haast) this.vlot = 3; this.weer = weer; }      // ander weer: de volgende koepels volgen elkaar vlot op, zie Weerlaag.stap
     this.nu = weer; const { hoog } = wind(weer);        // de wolken gaan met de wind mee, dus wat er boven een plek hangt komt van de andere kant
     // wind: in km. veeg: in wolkenmaat, want verandert de maat, dan mogen de wolken niet verspringen. drift: in delen van hun hoogte, zo schuift bij het
     // stapelen hun verleden mee (STAPEL in shaders.js)
@@ -307,7 +307,8 @@ export class Lucht {
       c.setPipeline(this.wolkP); c.setBindGroup(0, this.wolkG[this.welk]); c.dispatchWorkgroups(this.breed / 8, Math.ceil(rijen / 8));
     }
     c.end(); this.rij += rijen; this.nog -= rijen;
-    if (this.rij >= this.hoog) { this.rij = this.nog = 0; this.van[this.welk] = this.begon; this.welk = (this.welk + 1) % 3; if (this.haast) this.haast--; }
+    if (this.rij >= this.hoog) { this.rij = this.nog = 0; this.van[this.welk] = this.begon; this.welk = (this.welk + 1) % 3; if (this.haast) this.haast--; else if (this.vlot) this.vlot--; }
+    // haast is er alleen na een sprong: dan staat de nieuwe koepel er in één keer. Anders vloeit hij altijd in, ook als het weer omslaat
     gegevens[11] = this.haast ? 1 : (this.rij + this.nog) / this.hoog;
     gegevens.set([1, 2].flatMap((k) => this.van[(this.welk + k) % 3].map((x, i) => this.wind[i] - x)), 28);
     device.queue.writeBuffer(this.buf, 0, gegevens);

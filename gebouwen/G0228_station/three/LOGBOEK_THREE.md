@@ -3163,6 +3163,7 @@ Tim vond de wolken iets te langzaam. Ze dreven op ware snelheid, maar hingen all
 - **Kleiner en levendiger.** Een lage wolk is ongeveer half zo groot (`wolkMaat` in `lucht.js`), en verandert zes keer zo snel van vorm. Schaduw, spiegelbeelden en de kleur van de zon volgen de hoogte.
 - **Meer blauw.** Opklaring was vanaf het plein bijna dicht, en dan zie je niets bewegen. Daarom 38% wolken in plaats van 55%, en iets minder dik.
 - **Scherfjes.** Van dichtbij kwamen er bij snelle wolken scherfjes in de rand. Het stapelen koos per punt tussen het meegeschoven en het stilstaande verleden. Dat vloeit nu over, en waar het niet past telt het korter mee (`STAPEL` in `shaders.js`).
+- **Omslaan zonder klap.** De review-agent zag de lucht van opklaring naar regen in één beeld dichtklappen. Een nieuwe koepel vloeit nu altijd in, bij een weersomslag in 0,4 seconde. Alleen bij een sprong (`meteen`) staat hij er direct. Grootste verandering per opname, in vakken van 12 bij 20: naar regen van 37 naar 7, naar helder van 34 naar 7 (van 255, ongeveer 15 opnamen per seconde).
 - **Aannames (C).** 500 m, 38%, de maat en de groei zijn keuzes op het oog.
 - **Gemeten in Chromium.** Licht bewolkt is bij een stilstaande lucht gelijk aan eerst (0,003 en 0,02 van 255). Opklaring, 1100 x 700, lucht vol in beeld: 2,9 en nu 2,7 ms. De koepel wordt bij opklaring om de 3 in plaats van 6 seconden ververst. Op een telefoon niet gemeten.
 - **Nog niet.** Het weer van nu in Nijmegen gebruikt nog altijd wolken op 1,3 km.
