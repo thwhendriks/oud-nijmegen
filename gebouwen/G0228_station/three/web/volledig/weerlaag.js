@@ -113,7 +113,7 @@ export class Weerlaag {
     const nat = (this.nat = natheid(this.water, weer)), w = this.natGetekend;
     if (!w || Math.abs(w.stenen - nat.stenen) > 0.01 || Math.abs(w.plassen - nat.plassen) > 0.01) { this.natGetekend = nat; if (!this.leeft) this.onrustig(20); }        // leeft de lucht, dan telt het verleden al kort mee en volgt het beeld vanzelf
     const [bu, bi = bu] = [weerlicht.gegevens.subarray(0, 8), weerlicht.gegevens.subarray(8, 16)], mist = lucht.mistKleur;
-    this.uitvoer.set([...zonKleur.map((v, k) => v / this.straal[k]), 1, ...deel, sin / this.zon0[1], 1, 1, 1, binnen ? 1 : 0, ...mist, weer.mist / 1000, ...bu, ...bi, ...LAMP, oog && this.regen?.onderDak(oog) ? 1 : 0, nat.stenen, 2 * nat.plassen, this.leeft ? Math.min(1, weer.regen / 5) : 0, this.tel % 600]);
+    this.uitvoer.set([...zonKleur.map((v, k) => v / this.straal[k]), 1, ...deel, sin / this.zon0[1], 1, 1, 1, binnen ? 1 : 0, ...mist, weer.mist / 1000, ...bu, ...bi, ...LAMP, 0, nat.stenen, 2 * nat.plassen, this.leeft ? Math.min(1, weer.regen / 5) : 0, this.tel % 600]);
     // lampbollen in de natte straat: de acht dichtstbijzijnde. Overdag vallen ze weg tegen de lucht en kosten ze niets
     const { lampen } = inhoud.weer, lucht0 = lum(this.hemel);
     this.uitvoer.fill(0, 40);
