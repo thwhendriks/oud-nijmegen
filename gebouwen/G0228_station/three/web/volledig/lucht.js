@@ -237,7 +237,7 @@ const half = (() => { const t = new Float32Array(65536); for (let i = 0; i < 655
 
 export class Lucht {
   /** sterkte: hoe sterk de zon is buiten de dampkring, in de eenheden van de kijker. breed: punten rondom in de koepel. */
-  static async maak(device, { formaat, beeldBuf, spiegelBuf, sterkte, breed = 2048, rondom = [256, 128] }) {
+  static async maak(device, { formaat, beeldBuf, spiegelBuf = beeldBuf, sterkte, breed = 2048, rondom = [256, 128] }) {
     const x = new Lucht(), F = GPUTextureUsage, B = GPUBufferUsage;
     Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], veeg: [0, 0], drift: [0, 0], hang: wolkMaat(KOEPEL.voet), begon: [0, 0], tel: 0, haast: 3, vlot: 0, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(36), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
     x.tabellen = await SkyAtmosphereLutRenderer.createAsync(zonderOverrides(device), { atmosphere: x.basis, lookUpTables: { transmittanceLut: { size: [256, 64] }, multiScatteringLut: { size: [32, 32] }, skyViewLut: { size: [256, 144], uniformParameterizationConfig: { isYUp: true, isRightHanded: true } }, aerialPerspectiveLut: { size: [4, 4, 4] } } });

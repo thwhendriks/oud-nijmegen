@@ -388,24 +388,33 @@ fn spiegeling(plek: vec3f, V: vec3f, N: vec3f, ruw: f32, waar: i32) -> vec3f {
   return rond(normalize(mix(normalize(vanuit(plek, r, waar)), r, smoothstep(0.2, 0.5, ruw))), 5.0 * ruw * (2.0 - ruw), waar);
 }
 /** Wat een liggende steen of een plas spiegelt, uit het echte spiegelbeeld (spiegel.js). w: hoeveel dat telt; de rest komt uit het rondom-beeld. */
-fn vloerspiegel(plek: vec3f, V: vec3f, N: vec3f, Nv: vec3f, ruw: f32) -> vec4f {
+fn vloerspiegel(plek: vec3f, V: vec3f, N: vec3f, Nv: vec3f, ruw: f32, dob: f32) -> vec4f {
   if (b.vlak.y != 1.0) { return vec4f(0.0); }
-  var past = smoothstep(0.9, 0.97, Nv.y) * (1.0 - smoothstep(0.25, 0.45, abs(plek.y - b.vlak.x))) * (1.0 - smoothstep(0.5, 0.75, ruw));
+  var past = smoothstep(0.9, 0.97, Nv.y) * (1.0 - smoothstep(0.25, 0.45, abs(plek.y - b.vlak.x))) * (1.0 - smoothstep(0.38, 0.56, ruw));      // droge kasseien en tegels (0,60) dus nooit
   if (past <= 0.0) { return vec4f(0.0); }
-  let onder = vec3f(b.oog.x, 2.0 * b.vlak.x - b.oog.y, b.oog.z); let heen = distance(plek, onder); let kleur = vec2f(textureDimensions(tVloer));
+  let onder = vec3f(b.oog.x, 2.0 * b.vlak.x - b.oog.y, b.oog.z); let heen = distance(plek, onder);
   // Hoe ver staat wat je ziet? Eerst recht gespiegeld, daarna in de richting waarin deze steen of dit golfje kaatst.
-  var r = reflect(-V, Nv); var ver = 1.0; var uv = vec2f(0.0); var p = vec4f(0.0);
-  for (var i = 0; i < 3; i++) {
-    p = b.spiegelVp * vec4f(plek + r * ver, 1.0); uv = vec2f(0.5, -0.5) * p.xy / p.w + 0.5;
-    if (i < 2) { ver = max(1.0 / max(textureSampleLevel(tVloer, klem, uv, select(1.0, 2.0, i == 0)).a, 1e-4) - 1.0 - heen, 0.02); }
-    if (i == 0) { r = reflect(-V, N); r = normalize(vec3f(r.x, max(r.y, 0.01), r.z)); }
+  var ver = 1.0;
+  for (var i = 0; i < 2; i++) {
+    var r = reflect(-V, select(N, Nv, i == 0)); r = normalize(vec3f(r.x, max(r.y, 0.01), r.z));
+    let uv = opSpiegel(plek + r * ver).xy;
+    ver = max(1.0 / max(textureSampleLevel(tVloer, klem, uv, select(1.0, 2.0, i == 0)).a, 1e-4) - 1.0 - heen, 0.02);
   }
-  let rand = min(uv, 1.0 - uv); past *= smoothstep(0.0, 0.03, min(rand.x, rand.y)) * step(0.0, p.w);
   // Een ruwe steen kaatst een bundel terug: hoe verder weg iets staat, hoe waziger het wordt. Laag over de straat gekeken is die bundel veel hoger dan breed: dat
-  // geeft de lange strepen onder een lamp. Het verschil laat de videokaart zelf middelen.
-  let hoog = clamp(1.28 * ruw * ruw * ver / (ver + heen) * b.vlak.z * 2.0, 1.0, 0.4 * kleur.y); let breed = clamp(hoog * dot(Nv, V), 1.0, hoog);
-  return vec4f(textureSampleGrad(tVloer, klem, uv, vec2f(breed, 0.0) / kleur, vec2f(0.0, hoog) / kleur).rgb / b.oog.w, past);
+  // geeft de lange strepen onder een lamp. In de hoogte daarom acht metingen, verdeeld zoals ruwe steen kaatst (GGX), en in de breedte een waziger beeld.
+  let a = ruw * ruw; let punten = 2.0 * ver / (ver + heen) * b.vlak.z; let keer = select(8, 1, a * punten < 0.7);
+  let T = normalize(V - N * dot(N, V) + vec3f(1e-5, 0.0, 0.0)); var som = vec4f(0.0); var binnen = 0.0;
+  for (var i = 0; i < keer; i++) {
+    let u = select((f32(i) + dob) / 4.0 - 1.0, 0.0, keer == 1); let x = a * u / sqrt(max(1.0 - u * u, 0.02));
+    let H = normalize(N + T * x); let r = reflect(-V, H); let telt = max(dot(r, Nv), 0.0) * step(0.001, r.y); if (telt <= 0.0) { continue; }
+    let q = opSpiegel(plek + r * ver); let rand = min(q.xy, 1.0 - q.xy); let s = sqrt(a * a + x * x);
+    let trap = log2(max(max(1.28 * s * max(dot(V, H), 0.0), 0.15 * s * s * s / (a * a)) * punten, 1.0));
+    som += vec4f(textureSampleLevel(tVloer, klem, q.xy, trap).rgb, 1.0) * telt; binnen += telt * smoothstep(0.0, 0.03, min(rand.x, rand.y)) * q.z;
+  }
+  return vec4f(som.rgb / max(som.w * b.oog.w, 1e-6), past * binnen / max(som.w, 1e-4));
 }
+/** Waar een punt in het spiegelbeeld staat. z: 1 als het voor de camera ligt. */
+fn opSpiegel(p: vec3f) -> vec3f { let q = b.spiegelVp * vec4f(p, 1.0); return vec3f(vec2f(0.5, -0.5) * q.xy / q.w + 0.5, step(0.0, q.w)); }
 /** Licht van achter het eigen vlak telt niet mee, ook als het reliëf een kantje daarheen draait. */
 fn horizon(V: vec3f, N: vec3f, Nv: vec3f) -> f32 { let h = clamp(1.0 + dot(reflect(-V, N), Nv), 0.0, 1.0); return h * h; }
 /** De schaduwkaart kent alleen open of dicht. Glas houdt een deel van de zon tegen: het glas-in-lood van de hal, en de ruiten langs de middenkap. */
@@ -605,7 +614,7 @@ export function vast(s, kwaliteit) {
   var spiegel = spiegeling(v.plek, V, N, ruw, waar) * mix(hier * horizon(V, N, Nv), b.rest.x, plas);
   spiegel = mix(spiegel, wen(spiegel), ruw);        // een ruit spiegelt de blauwe lucht zelf; dof ijzer kleurt alleen mee met het licht
   spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85);
-  let echt = vloerspiegel(v.plek, V, N, Nv, ruw); spiegel = mix(spiegel, mix(echt.rgb, wen(echt.rgb), ruw), echt.w);
+  let echt = vloerspiegel(v.plek, V, N, Nv, ruw, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))); spiegel = mix(spiegel, mix(echt.rgb, wen(echt.rgb), ruw), echt.w);
   var zonlicht = 0.0;
   if (dot(N, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0) * doorGlas(v.plek, waar); }
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;

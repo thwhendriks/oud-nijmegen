@@ -555,10 +555,12 @@ function toetsen() {
 }
 /** Naar een van de vaste standpunten. */
 function gaNaar(p) { kiesPunt(p); p.knop.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (minder.matches) spring(p); else loper.ga(p); }
-/** Hoe hoog ligt de vloer die spiegelt (spiegel.js)? In de hal de tegelvloer, op het plein de straat met zijn plassen. De ruwe klinkers van de perrons spiegelen niet. */
+/** Hoe hoog ligt de vloer die spiegelt (spiegel.js)? In de hal de tegelvloer, op het plein de straat als die nat is. Droge stenen en de klinkers van de perrons zijn te ruw. */
 function spiegelVloer() {
   const [, y, z] = loper.oog;
-  return vloer.isBinnen(loper.pos) ? inhoud.hal.z[0] : z > 3.1 && y < 15 ? 0 : null;
+  if (vloer.isBinnen(loper.pos)) return inhoud.hal.z[0];
+  const nat = weer?.nat;
+  return z > 3.1 && y < 15 && nat && nat.stenen + nat.plassen > 0.005 ? 0 : null;
 }
 /** Ergens anders staan zonder ernaartoe te vliegen. */
 function spring(s) { loper.zet(s); geluid.sprong(); S.direct = 4; S.gewogen = false; motor.lijstNieuw = true; onrustig(12); }
