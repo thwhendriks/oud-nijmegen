@@ -23,7 +23,7 @@ export class Weerlaag {
     const sterkte = (bak.sterkte * lum(bak.kleur)) / lum(doorDampkring(dampkring(makeEarthAtmosphere(), 1), stand(zon0).hoogte, 0.03));
     Object.assign(x, { motor, model, inhoud, onrustig, minder, zon0, straal: bak.kleur.map((k) => k * bak.sterkte), tijd: null, tempo: 0, doel: { ...SOORTEN.licht }, nu: { ...SOORTEN.licht }, door: 1, hemel: null, meteen: 2, sprong: 0, gemeten: -1e9, spiegel: null, uitvoer: new Float32Array(92), cpu: 0, water: { ...DROOG }, tel: 0, vlugTot: 0 });
     const beeld = async (n) => leesLicht(new Uint8Array(await haal(`spiegel_${n}.bin`)));
-    const [lucht, weerlicht, buiten, plein, binnen] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein'), beeld('binnen')]);
+    const [lucht, weerlicht, buiten, plein, binnen] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, spiegelBuf: motor.spiegelBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein'), beeld('binnen')]);
     Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein], [2, binnen]], { laag: 2, inhoud, weerlicht, lamp: LAMP }), donker: model.donker.slice() });
     if (inhoud.weer.dak) x.regen = await Regen.maak(device, { beeldBuf: motor.beeldBuf, formaat: motor.schermFormaat, dak: new Uint8Array(await haal('weer_dak.bin')), info: inhoud.weer.dak });
     x.over = (pas, z) => x.leeft && x.regen?.teken(pas, { ...z, helder: x.hemel.map((v) => { const l = (v / Math.PI) * z.belichting; return l / (l + 0.2); }) });        // een druppel laat de lucht zien, zo licht als die op het scherm is
@@ -129,7 +129,7 @@ export class Weerlaag {
     this.cpu += (performance.now() - c0 - this.cpu) * 0.05;
     return this.licht;
   }
-  get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep]; }
+  get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS]; }
   get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + (this.regen?.bytes || 0); }
   /** Ruimt alles op en zet de kijker terug zoals hij gebakken is. */
   weg() {

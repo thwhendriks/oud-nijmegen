@@ -220,7 +220,7 @@ const SCHERM = BEELD + KLEUR.replace('let w = wolk(d);', 'let w = rafel(d, zacht
 @fragment fn fs(@builtin(position) p: vec4f) -> @location(0) vec4f {
   let q = b.richting * vec4f(p.x / b.scherm.x * 2.0 - 1.0, 1.0 - p.y / b.scherm.y * 2.0, 0.0, 1.0);
   let d = normalize(q.xyz); hoek = length(dpdy(d));
-  return vec4f(min(alles(d, b.oog.y, true) * b.oog.w, vec3f(6e4)), 1.0);
+  return vec4f(min(alles(d, b.oog.y, b.vlak.y < 1.5) * b.oog.w, vec3f(6e4)), 1.0);        // in het spiegelbeeld in de vloer staat de zon niet: die glans rekent beschijn uit
 }
 `;
 // De lucht rondom als klein beeld, om er het hemellicht uit op te tellen en de spiegelbeelden mee bij te werken.
@@ -237,7 +237,7 @@ const half = (() => { const t = new Float32Array(65536); for (let i = 0; i < 655
 
 export class Lucht {
   /** sterkte: hoe sterk de zon is buiten de dampkring, in de eenheden van de kijker. breed: punten rondom in de koepel. */
-  static async maak(device, { formaat, beeldBuf, sterkte, breed = 2048, rondom = [256, 128] }) {
+  static async maak(device, { formaat, beeldBuf, spiegelBuf, sterkte, breed = 2048, rondom = [256, 128] }) {
     const x = new Lucht(), F = GPUTextureUsage, B = GPUBufferUsage;
     Object.assign(x, { device, sterkte, breed, hoog: breed / 4, basis: makeEarthAtmosphere(), rij: 0, welk: 0, vol: 0, wind: [0, 0], veeg: [0, 0], drift: [0, 0], hang: wolkMaat(KOEPEL.voet), begon: [0, 0], tel: 0, haast: 3, vlot: 0, stof: -1, zonLaatst: null, rondMaat: rondom, gegevens: new Float32Array(36), van: [[0, 0], [0, 0], [0, 0]], vorm: 0, nog: 0 });
     x.tabellen = await SkyAtmosphereLutRenderer.createAsync(zonderOverrides(device), { atmosphere: x.basis, lookUpTables: { transmittanceLut: { size: [256, 64] }, multiScatteringLut: { size: [32, 32] }, skyViewLut: { size: [256, 144], uniformParameterizationConfig: { isYUp: true, isRightHanded: true } }, aerialPerspectiveLut: { size: [4, 4, 4] } } });
@@ -258,7 +258,7 @@ export class Lucht {
     // welk = de koepel waaraan gewerkt wordt; de twee ervoor zijn in beeld
     x.groepVoor = (p, k) => device.createBindGroup({ layout: p.getBindGroupLayout(1), entries: [{ binding: 0, resource: { buffer: x.buf } }, { binding: 1, resource: x.tabellen.resources.skyViewLut.view }, { binding: 2, resource: x.klem }, { binding: 3, resource: x.koepels[(k + 1) % 3].createView() }, { binding: 4, resource: x.koepels[(k + 2) % 3].createView() }, { binding: 5, resource: x.ruis.createView() }, { binding: 6, resource: rond }] });
     const groep = (p) => [0, 1, 2].map((k) => x.groepVoor(p, k));
-    x.schermG0 = device.createBindGroup({ layout: schermP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: beeldBuf } }] }); x.schermG = groep(schermP);
+    x.schermG0 = device.createBindGroup({ layout: schermP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: beeldBuf } }] }); x.schermG = groep(schermP); x.schermS = device.createBindGroup({ layout: schermP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: spiegelBuf } }] });
     const m = device.createBuffer({ size: 16, usage: B.UNIFORM | B.COPY_DST }); device.queue.writeBuffer(m, 0, Float32Array.of(...rondom, 0, 0));
     x.rondG0 = device.createBindGroup({ layout: rondP.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: m } }] }); x.rondG = groep(rondP);
     x.licht = { hemel: [1, 1, 1], helder: [1, 1, 1], door: 1 };

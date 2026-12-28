@@ -4,7 +4,7 @@ import { keer } from './wiskunde.js';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
-export const BEELD_MAAT = 252;             // getallen in Beeld
+export const BEELD_MAAT = 272;             // getallen in Beeld
 const KLEUR_HOOG = 0.7;                    // zoals in licht_opslag.py
 
 const srgb = (h) => [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
@@ -43,6 +43,8 @@ struct Beeld {
   wolk: vec4f,                    // overvloeien tussen die twee, hoogte van de wolken (km), 1 als er wolkenschaduw is
   wind: vec4f,                    // hoe hard het op straat waait langs x en z (m/s); z: seconden. 0: niets beweegt
   bakZon: vec4f,                  // het zonlicht van de bak; w: 1 als de zon nu op dezelfde plek staat als toen
+  spiegelVp: mat4x4f,             // wereld naar het spiegelbeeld in de vloer (spiegel.js)
+  vlak: vec4f,                    // hoogte van die vloer (m); y: 0 er is geen spiegelbeeld, 1 het is er, 2 dit ís het spiegelbeeld; z: beeldpunten per radiaal; w: vrij
 };
 @group(0) @binding(0) var<uniform> b: Beeld;
 // Waar de zon niet komt is het licht blauw van de hemel. Je oog went daaraan, een beeld niet: baksteen en hout onder de perronkap worden
@@ -51,7 +53,9 @@ fn wen(E: vec3f) -> vec3f { return mix(E, vec3f(dot(E, vec3f(0.2126, 0.7152, 0.0
 /** deel: hoeveel van de verte dit vlak bedekt; een ruit laat het meeste door. binnen: in de hal hangt geen mist. */
 fn inMist(k: vec3f, plek: vec3f, deel: f32, binnen: bool) -> vec3f {
   if (b.mist.w <= 0.0 || binnen) { return k; }
-  return mix(k, b.mist.rgb * deel, 1.0 - exp(-distance(plek, b.oog.xyz) * b.mist.w));
+  // In het spiegelbeeld telt alleen de weg boven de vloer: die van het oog naar de vloer komt er in het gewone beeld bij
+  let weg = select(1.0, clamp((plek.y - b.vlak.x) / max(plek.y - b.oog.y, 1e-3), 0.0, 1.0), b.vlak.y > 1.5);
+  return mix(k, b.mist.rgb * deel, 1.0 - exp(-distance(plek, b.oog.xyz) * weg * b.mist.w));
 }
 `;
 // Weerkaatst zonlicht en lamplicht uit het grove raster (licht_raster.py, gemengd door weerlicht.js). Alleen blokken waar het model komt staan op de
@@ -302,6 +306,7 @@ struct Groep {
 @group(0) @binding(9) var klem: sampler;
 @group(0) @binding(10) var rondom: texture_cube_array<f32>;      // in de volgorde van RONDOM
 @group(0) @binding(11) var rondomScherp: texture_cube<f32>;       // het perron nog eens, scherper: voor de ruiten
+@group(0) @binding(17) var tVloer: texture_2d<f32>;               // het spiegelbeeld in de vloer (spiegel.js), van scherp naar wazig; alfa: 1 / (1 + afstand)
 const HAL = ${RONDOM.indexOf('binnen')}; const PERRON = ${RONDOM.indexOf('perron')}; const TUNNEL = ${RONDOM.indexOf('tunnel')}; const HELLING = ${RONDOM.indexOf('helling')};
 // Het berekende licht is opgeslagen als logaritme: in een donkere hoek is een stap dan even fijn als in de zon. Erbij staat welk deel
 // weerkaatst zonlicht is, want dat verdwijnt als het bewolkt raakt. De kleur van dat zonlicht is een gemiddelde per onderdeel. Komt bijna al
@@ -381,6 +386,25 @@ fn spiegeling(plek: vec3f, V: vec3f, N: vec3f, ruw: f32, waar: i32) -> vec3f {
   // Een dof vlak vangt licht uit een brede bundel. Die in zijn geheel verschuiven naar één punt op de rand van de ruimte legt hem te vaak op de
   // open lucht aan de horizon: onder de kappen en tegen het plafond van de tunnel glansde het dan tot acht keer te sterk (gemeten tegen Blender).
   return rond(normalize(mix(normalize(vanuit(plek, r, waar)), r, smoothstep(0.2, 0.5, ruw))), 5.0 * ruw * (2.0 - ruw), waar);
+}
+/** Wat een liggende steen of een plas spiegelt, uit het echte spiegelbeeld (spiegel.js). w: hoeveel dat telt; de rest komt uit het rondom-beeld. */
+fn vloerspiegel(plek: vec3f, V: vec3f, N: vec3f, Nv: vec3f, ruw: f32) -> vec4f {
+  if (b.vlak.y != 1.0) { return vec4f(0.0); }
+  var past = smoothstep(0.9, 0.97, Nv.y) * (1.0 - smoothstep(0.25, 0.45, abs(plek.y - b.vlak.x))) * (1.0 - smoothstep(0.5, 0.75, ruw));
+  if (past <= 0.0) { return vec4f(0.0); }
+  let onder = vec3f(b.oog.x, 2.0 * b.vlak.x - b.oog.y, b.oog.z); let heen = distance(plek, onder); let kleur = vec2f(textureDimensions(tVloer));
+  // Hoe ver staat wat je ziet? Eerst recht gespiegeld, daarna in de richting waarin deze steen of dit golfje kaatst.
+  var r = reflect(-V, Nv); var ver = 1.0; var uv = vec2f(0.0); var p = vec4f(0.0);
+  for (var i = 0; i < 3; i++) {
+    p = b.spiegelVp * vec4f(plek + r * ver, 1.0); uv = vec2f(0.5, -0.5) * p.xy / p.w + 0.5;
+    if (i < 2) { ver = max(1.0 / max(textureSampleLevel(tVloer, klem, uv, select(1.0, 2.0, i == 0)).a, 1e-4) - 1.0 - heen, 0.02); }
+    if (i == 0) { r = reflect(-V, N); r = normalize(vec3f(r.x, max(r.y, 0.01), r.z)); }
+  }
+  let rand = min(uv, 1.0 - uv); past *= smoothstep(0.0, 0.03, min(rand.x, rand.y)) * step(0.0, p.w);
+  // Een ruwe steen kaatst een bundel terug: hoe verder weg iets staat, hoe waziger het wordt. Laag over de straat gekeken is die bundel veel hoger dan breed: dat
+  // geeft de lange strepen onder een lamp. Het verschil laat de videokaart zelf middelen.
+  let hoog = clamp(1.28 * ruw * ruw * ver / (ver + heen) * b.vlak.z * 2.0, 1.0, 0.4 * kleur.y); let breed = clamp(hoog * dot(Nv, V), 1.0, hoog);
+  return vec4f(textureSampleGrad(tVloer, klem, uv, vec2f(breed, 0.0) / kleur, vec2f(0.0, hoog) / kleur).rgb / b.oog.w, past);
 }
 /** Licht van achter het eigen vlak telt niet mee, ook als het reliëf een kantje daarheen draait. */
 fn horizon(V: vec3f, N: vec3f, Nv: vec3f) -> f32 { let h = clamp(1.0 + dot(reflect(-V, N), Nv), 0.0, 1.0); return h * h; }
@@ -581,13 +605,14 @@ export function vast(s, kwaliteit) {
   var spiegel = spiegeling(v.plek, V, N, ruw, waar) * mix(hier * horizon(V, N, Nv), b.rest.x, plas);
   spiegel = mix(spiegel, wen(spiegel), ruw);        // een ruit spiegelt de blauwe lucht zelf; dof ijzer kleurt alleen mee met het licht
   spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85);
+  let echt = vloerspiegel(v.plek, V, N, Nv, ruw); spiegel = mix(spiegel, mix(echt.rgb, wen(echt.rgb), ruw), echt.w);
   var zonlicht = 0.0;
   if (dot(N, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0) * doorGlas(v.plek, waar); }
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
   let l = beschijn(Stof(kleur, ruw, g.gloed.w, mix(0.04, 0.006, dof), mix(1.0, 0.02, dof)), N, V, gebakken, spiegel, zonlicht, dfg);
   let gloed = g.gloed.rgb * (g.scheef.w + 1.5 * (1.0 - g.scheef.w) * clamp(dot(N, V), 0.0, 1.0));      // over de hele bol gemiddeld precies g.gloed
   var bollen = vec3f(0.0); let water = max(nat, plas);
-  if (b.bolGloed.w > 0.5 && water > 0.05) { bollen = lampglans(v.plek, N, V, ruw) * water * smoothstep(0.9, 0.98, Nv.y); }        // alleen op wat plat ligt: een ronde draad is dunner dan een beeldpunt en gaat fonkelen
+  if (b.bolGloed.w > 0.5 && water > 0.05) { bollen = lampglans(v.plek, N, V, ruw) * water * smoothstep(0.9, 0.98, Nv.y) * (1.0 - echt.w); }        // alleen op wat plat ligt: een ronde draad is dunner dan een beeldpunt en gaat fonkelen
   let uit = min(inMist(l.diffuus + l.glans + gloed + bollen, v.plek, nevelDeel(v.plek, V), waar == HAL && b.weerHal.w > 0.5) * b.oog.w, vec3f(6e4));        // de zon in een plas is feller dan het beeld kan bewaren
   return vec4f(mix(uit, klasseKleur(v.a.w, N, V), betr), 1.0);
 }
