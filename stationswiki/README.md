@@ -1,18 +1,22 @@
 # Stationswiki Nijmegen · 1935–1939
 
-[Open de plattegrond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/) · [Bronnenregister](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#bronnen) · [Onderzoek](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#onderzoek) · [3D-model](https://thwhendriks.github.io/oud-nijmegen/proef/)
+[Open de plattegrond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/) · [Foto’s en bronnen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#bronnen) · [Onderzoek](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#onderzoek) · [3D-model](https://thwhendriks.github.io/oud-nijmegen/proef/)
 
-De stationswiki verbindt 215 kaarten met 373 openbare broncodes en 27 hoofdstukken. De kleuren gelden voor de 156 interieurkaarten van 1935–1939. Bijgebouwen, zoekposten en eerdere indelingen hebben hun eigen beschrijving. Lees de [toelichting bij de kaartlagen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/leeswijzer) voor de betekenis van de kleuren en de grenzen van de reconstructie.
+Kies een ruimte of gebouw op de kaart. Onder **Foto’s** kun je opnamen uit Nijmegen en voorbeelden van elders apart bekijken. Onder **Andere bronnen** vind je onder meer bouwtekeningen en kranten. De kleuren geven aan wat er bekend is over de 156 binnenruimtes uit 1935–1939. Lees de [toelichting bij de kaartlagen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/leeswijzer) voor de betekenis van de kleuren en de grenzen van de reconstructie.
 
 ## Kies een niveau
 
-[−1 Ondergronds](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/ondergronds) · [0 Begane grond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/begane-grond) · [+1 Verdieping](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/verdieping) · [Kap en zolders](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/kap) · [Torens](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/torens)
+[−1 Kelders en tunnels](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/ondergronds) · [0 Begane grond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/begane-grond) · [+1 Eerste verdieping](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/verdieping) · [Daken en zolders](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/kap) · [Torens](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/torens)
 
-Kies bijvoorbeeld **Zuidvleugel** bij **Hele station**. Wissel tussen **Ondergronds**, **Begane grond** en **Verdieping** om de kelder, de wachtkamer derde klasse en de restaurateurswoning boven elkaar te zien. Ook na inzoomen en slepen blijft dezelfde uitsnede in beeld. De lichte contouren geven de begane grond aan.
+Kies bijvoorbeeld **Zuidvleugel** bij **Inzoomen op**. Wissel tussen **Kelders en tunnels**, **Begane grond** en **Eerste verdieping** om de kelder, de wachtkamer derde klasse en de restaurateurswoning boven elkaar te zien. Ook na inzoomen en slepen blijft dezelfde uitsnede in beeld. De lichte contouren geven de begane grond aan.
 
-**Detailblad openen** onder de kaart toont losse tekeningen met een eigen schaal. Met **Terug naar vaste schaal** keer je terug naar je uitsnede. Bij **Torens** kun je per bouwdeel wisselen of alle hoogtes op één detailblad bekijken.
+**Detailtekening kiezen** onder de kaart toont losse tekeningen met een eigen schaal. Met **Terug naar de kaart** keer je terug naar je uitsnede. Bij **Torens** kun je per bouwdeel wisselen of alle hoogtes op één detailblad bekijken.
 
 De lijst en de legenda volgen het gekozen blad. Via de niveaus boven een kamernaam zie je waar de ruimte ligt. Een trap of opening kan op twee niveaus voorkomen. De kaart is schematisch. De omvang van enkele kelders, de indeling van de machinistenwoning na 1934 en de aanwezigheid van vloeren en doorgangen in de torens blijven onzeker.
+
+## Wat betekenen de kleuren?
+
+Kies **Alleen station Nijmegen** om te zien wat de Nijmeegse bronnen laten zien. Met **Nijmegen en andere stations** tel je ook vergelijkingen mee. **Beschikbare foto’s** laat zien of er een binnenfoto, een detail of alleen vergelijkingsmateriaal is. **Andere gebouwen** toont wat we over de 24 minst bekende ruimtes kunnen afleiden uit bijvoorbeeld woningen en hotels. Kies een kleur om de lijst te filteren.
 
 ## Begin bij een vraag
 

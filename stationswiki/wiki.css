@@ -456,9 +456,53 @@ aside {
   flex: 1.25;
   max-width: 330px;
 }
-#mode {
+.mapfield {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
   flex: 1;
-  max-width: 245px;
+  min-width: 0;
+  max-width: 316px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--sub);
+}
+.mapfield select {
+  width: 100%;
+  color: var(--ink);
+  font-weight: 450;
+}
+#modeField {
+  flex: 1.28;
+}
+#mapHelp {
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 550;
+}
+#map .bar {
+  align-items: flex-end;
+}
+.legendIntro {
+  display: flex;
+  align-items: baseline;
+  gap: 2px 14px;
+  flex-wrap: wrap;
+  width: 100%;
+  font-size: 13px;
+}
+.legendIntro span {
+  color: var(--sub);
+  font-size: 12px;
+}
+#legendBlock {
+  gap: 2px;
+}
+#count {
+  white-space: nowrap;
+}
+#map #mapinfo {
+  flex-basis: 160px;
 }
 #fold,
 .foot button {
@@ -1400,14 +1444,15 @@ figcaption .links {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 7px;
   }
-  .bar select {
+  .bar select,
+  .mapfield {
     width: 100%;
-  }
-  #view,
-  #mode {
     max-width: none;
   }
-  #mode {
+  #view {
+    max-width: none;
+  }
+  #modeField {
     grid-row: 2;
     grid-column: span 2;
   }
@@ -1500,6 +1545,7 @@ figcaption .links {
   font-weight: 550;
 }
 #levels a {
+  overflow-wrap: normal;
   gap: 6px;
   padding: 8px 6px;
   border-radius: 8px;
@@ -1609,7 +1655,7 @@ figcaption .links {
     font-size: 10px;
   }
 }
-@media (max-width: 720px), (min-width: 841px) and (max-width: 925px) {
+@media (max-width: 720px), (min-width: 841px) and (max-width: 1000px) {
   #levels {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
@@ -1630,6 +1676,25 @@ figcaption .links {
   #levels a {
     gap: 3px;
     font-size: 11.5px;
+  }
+  header nav {
+    gap: 15px;
+    justify-content: space-between;
+  }
+  #fixedhint svg {
+    display: none;
+  }
+  .sidehead .line {
+    gap: 6px;
+  }
+  .sidehead .line strong {
+    font-size: 14px;
+  }
+  .sidehead {
+    padding-inline: 10px;
+  }
+  #alignBack {
+    line-height: 1.2;
   }
   #levels a span {
     min-width: 17px;
@@ -1698,14 +1763,12 @@ figcaption .links {
   font-weight: 600;
   background-color: var(--wash);
   color: var(--teal);
-  flex: 1.25;
-  max-width: 330px;
 }
 #map #view {
-  max-width: min(220px, 100%);
+  max-width: min(245px, 100%);
   font-size: 13px;
   font-weight: 520;
-  flex: 0 1 199px;
+  flex: 0 1 219px;
   min-height: 34px;
   background-color: var(--paper);
 }
@@ -1773,6 +1836,9 @@ figcaption .links {
   #map #region {
     max-width: none;
   }
+  #mapHelp {
+    font-size: 13px;
+  }
   #fixedhint {
     font-size: 12px;
     gap: 5px;
@@ -1825,4 +1891,46 @@ figcaption .links {
 #drawing .zoomLabels text,
 #drawing .zoomLabels {
   pointer-events: none;
+}
+@media (min-width: 841px) and (max-width: 1075px) {
+  .sidehead .line {
+    gap: 6px;
+  }
+  .sidehead .line strong {
+    font-size: 15px;
+  }
+}
+@media (min-width: 601px) and (max-width: 680px) {
+  .bar select {
+    font-size: 13px;
+  }
+  #map .bar {
+    gap: 7px;
+  }
+}
+@media (max-width: 365px) {
+  header nav {
+    gap: 7px;
+  }
+  header nav a {
+    font-size: 13px;
+  }
+  .sidehead .line strong {
+    font-size: 13px;
+  }
+  #filters {
+    font-size: 12px;
+  }
+  #levels a {
+    padding: 5px 1px;
+  }
+  #map #region {
+    padding-left: 6px;
+    padding-right: 24px;
+    background-position: right 6px center;
+    font-size: 14px;
+  }
+  .comparebar .zoom button {
+    padding-inline: 3px;
+  }
 }

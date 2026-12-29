@@ -842,11 +842,12 @@ function teken() {
 const floors = {
   overzicht: {
     short: 'Overzicht',
-    name: 'Alle niveaus',
-    description: 'Alle kaartbladen en historische indelingen.',
+    name: 'Station en Stationsplein',
+    description:
+      'Kies een ruimte of gebouw om de foto’s en bronnen te bekijken. Wissel bovenaan van verdieping om te zien wat er boven of onder die plek ligt.',
   },
   ondergronds: {
-    short: 'Ondergronds',
+    short: 'Kelders en tunnels',
     nr: '−1',
     name: 'Kelders en tunnels',
     views: {
@@ -879,7 +880,7 @@ const floors = {
     sources: ['3201', '3203', '3210', '3217', 'N2'],
   },
   verdieping: {
-    short: 'Verdieping',
+    short: 'Eerste verdieping',
     nr: '+1',
     name: 'Eerste verdieping',
     views: {
@@ -895,8 +896,8 @@ const floors = {
     extra: ['X-08'],
   },
   kap: {
-    short: 'Kap en zolders',
-    name: 'Kap en zolders',
+    short: 'Daken en zolders',
+    name: 'Daken en zolders',
     views: {
       daken: 'Alle kapruimtes',
       vleugels: 'Hoofdgebouw en vleugels',
@@ -915,10 +916,10 @@ const floors = {
       voet: 'Voet en trap',
       bordes: 'Bovenbordes',
       spits: 'Spits',
-      torenplan: 'Torenvergelijking · alle hoogtes',
+      torenplan: 'Alle torens en hoogtes',
     },
     description:
-      'Kies de voet, het bordes, de bovenbouw of de spits om die op de torenassen te bekijken. De vorm is schematisch. Voor de bovenbouw en de spits zijn vloeren, ladders en doorgangen niet overal aangetoond.',
+      'Kies de voet, het bordes, de bovenbouw of de spits om dat deel van de drie torens te bekijken. De vorm is schematisch. Voor de bovenbouw en de spits zijn vloeren, ladders en doorgangen niet overal aangetoond.',
     sources: ['3204', '3205', '3208', '3211'],
   },
 }
@@ -1277,10 +1278,10 @@ function stationPlan(level, plate, w, parts, stage) {
       p.line(8.5, target, 26 - 41 / p.scale, 42.2, 'lead')
       p.circle(8.5, target, 1.7 / p.scale, 'var(--sign)')
     }
-    label('D2-10', 'Twee vakken', 64.6, 26.8, 66, 42.2)
-    label('D3-09', 'Spiltrap', 93.6, 17.1, 97, 42.2)
+    label('D2-10', 'Tussenruimte', 64.6, 26.8, 66, 42.2)
+    label('D3-09', 'Wenteltrap', 93.6, 17.1, 97, 42.2)
     bottom('D1-01', 'Douane', -80, 22, 0.074)
-    bottom('B2-01', 'Wachtzaal III', -53, 7, 0.21)
+    bottom('B2-01', 'Wachtzaal 3e kl.', -53, 7, 0.21)
     bottom('B4-01', 'Restauratie', -36, 6, 0.35)
     bottom('B1-04', 'Hal', 0, 6, 0.465)
     bottom('B9-06', 'Post', 40, 5, 0.641)
@@ -1329,7 +1330,7 @@ function stationPlan(level, plate, w, parts, stage) {
     p.poly('B3-04', p.oct(-47.55, 4.6, 1.01))
     p.spiral(-47.55, 4.6, 0.79)
     for (const x of [-54.2, -50.9]) p.circle(x, 4.8, 0.22)
-    bottom('B3-05', 'Wachtkelder', -54, 5, 0.16)
+    bottom('B3-05', 'Kelder wachtzaal', -54, 5, 0.16)
     bottom('B3-08', 'Onder buffet?', -44.3, 8, 0.33)
     bottom('C4-03', 'Tunneltrap', 1.5, 21, 0.49)
     // De loodskelder en de overwelving zijn gelokaliseerd bij de trappen.
@@ -1385,7 +1386,7 @@ function stationPlan(level, plate, w, parts, stage) {
     p.r('M-05', x, y, x + 5.04, y + 3.8)
     p.r('M-01', x + 5.04, y, x + 7.6, y + 3.8)
     p.steps(x + 5.04, y + 1.05, x + 6.06, y + 2.54, 8)
-    bottom('M-01', 'Machinist · 1892', x + 6.4, y + 2, 0.895)
+    bottom('M-01', 'Woning · 1892', x + 6.4, y + 2, 0.895)
   }
   if (level === 'kap') {
     p.r('Z-18', -40.85, 1.3, -15, 15.4)
