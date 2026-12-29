@@ -3294,6 +3294,8 @@ een halve meter, loopt hij de kijklijn na. Ziet een plek langs die lijn minder d
 - De toets gaat af op de stand van main, en is goed op deze.
 - Rekentijd in de telefoonstand op de Mac, twee rondes om en om op het perron in de mist: 6,6 en 9,1 ms was het, 6,8 en 6,7 ms is het. Latere rondes tellen niet: toen liep er een lichtberekening op de
   videokaart. Twee rondes zijn te weinig voor een harde uitspraak. Niet gemeten op een echte telefoon.
+  Later overgedaan met vier rondes op een rustige videokaart ([PR 314](https://github.com/thwhendriks/oud-nijmegen/pull/314)), ms voor en na: perron helder 7,31 en 7,38, perron in de mist 7,00 en 7,11,
+  middenperron helder 7,40 en 7,39. Zonder mist zou het 7,08, 6,98 en 7,11 zijn. De mist kost dus hoogstens 0,3 ms.
 - Bekeken in Chrome en WebKit, beide zonder fouten: hoge kap, kopgevels, tunnel, hellingen, doorgangen, gevel boven de kap, hal en plein; onder de hoge kap ook met zwaar bewolkt en helder weer.
   De tunnel was ook bij regen wit, en is dat nu niet meer.
 - `d.z < 0.0, d.z > 0.0` tussen haakjes leest WGSL als `d.z<...>`. Dan werkt geen enkele shader meer.
@@ -3323,3 +3325,37 @@ een ster het verleden van zijn eigen plek, en zonder wolken schuift er niets mee
 staat). De Poolster staat op 52 graden in het noorden. Op 6 februari 1937 was Venus avondster: 's avonds staat hij links boven het station.
 
 **Keuzes op het oog (C):** hoe fel de sterren en de Melkweg zijn, en hoe donker de lucht is. **Niet gedaan:** de maan tekenen, en sterren in plassen en ruiten.
+
+## 29 december 2026: spiegelingen bij open deuren (#264, #308, Claude Opus 5.6)
+
+In [PR 317](https://github.com/thwhendriks/oud-nijmegen/pull/317) staan de deuren open. Die bouw is nagelopen op mist, regen en spiegelingen, overdag en 's nachts. De mist en de regen kloppen: in de hal en
+de wachtkamer hangt niets, en `toets_mist.mjs` slaagt. De vaste vlakken waar ruiten in liggen (`VLAKKEN` in `rondkijk.js`) kloppen nog. Vier dingen in de spiegelingen klopten niet.
+
+| Plek | Wat je zag | Oplossing |
+|---|---|---|
+| open deuren aan het plein | de ruiten waren blauw van een lege lucht, 's nachts donkerblauw | de ruit spiegelt nu de muur ernaast of de hal |
+| open deuren aan het perron | witte vlekken en een grof wit blokje van een lamp | idem |
+| bovenlichten van de wachtkamer, 's nachts | ze gloeiden fel beige in een donkere kamer | ze rekenen met het licht van het perron in plaats van met de lampen van de hal |
+| balken in de portalen, overdag | blauwe strepen | ze spiegelen het plafond waar ze aan hangen, in plaats van de hoge ramen van de hal |
+
+- **Waarom het bij deuren misging.** De ruiten spiegelen een beeld van wat er vóór de gevel ligt. Een open deur staat dwars op de gevel en kijkt langs de muur of naar binnen. Dat staat niet in dat beeld, en dan
+  bleef er lege lucht over.
+- **Zoeken in het beeld zelf** (`inBeeld` in `shaders.js`). Wat een open deur spiegelt staat bijna altijd ook zelf in beeld. De ruit volgt de straal door de diepte van nu en leest de kleur uit het vorige beeld.
+  Daarvoor worden de ruiten in een eigen stap getekend, alleen als je binnen 40 m van de deuren bent (`DEUREN` in `rondkijk.js`).
+- **Wat er misging.** In een eerste versie liep er tijdens het lopen een weefpatroon over de ruiten. Op foto's van een stilstaand beeld was dat niet te zien, want dan middelt de kijker het weg. Of een straal iets
+  raakte hing af van waar de zoekstappen vielen. Nu zoekt hij eerst precies op waar de straal ergens achter verdwijnt, en beslist daarna of dat raak is.
+- **Staat het niet in beeld,** dan telt waar de straal de gevel raakt (`achterDeur`): in een deuropening is het de hal of de wachtkamer, ernaast baksteen. De plaats van de openingen is gemeten in het model.
+  De kleur van de muur en van de donkere kamer is een schatting (C).
+- **De versie met dichte deuren** verandert niet, op de wachtkamer 's nachts en het hout binnen in de portalen na.
+- **Rekentijd:** geen meetbaar verschil. Vier rondes om en om, telefoonstand op de Mac, bij gelijke scherpte (mediaan). Niet gemeten op een echte telefoon.
+
+| ms per beeld, helder weer | voor | na |
+|---|---|---|
+| plein, recht voor de deuren | 7,09 | 6,95 |
+| plein, vlak bij een open deur | 6,77 | 6,78 |
+| perron, langs de deuren | 7,79 | 7,62 |
+| middenperron, ver van de deuren | 7,55 | 7,50 |
+
+  De verschillen vallen binnen de spreiding tussen de rondes (tot 0,6 ms).
+- Bekeken in Chrome (dag, nacht, regen, mist) en in WebKit in de telefoonstand, zonder fouten.
+- **Nog niet:** 's nachts valt er door de open deuren geen licht uit de hal op de stoep en het perron. Dat hoort in het gebakken licht. In de wachtkamer 3e klasse hangt nog geen lamp, dus die is 's nachts donker.

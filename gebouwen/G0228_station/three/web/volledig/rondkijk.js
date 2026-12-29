@@ -14,9 +14,12 @@ const TE_VER = 12;                  // m: verder weg klopt er te weinig van, en 
 /** De vlakken waar de ruiten in liggen: z (m), welke kant ze op kijken, en van en tot welke x. Gemeten in het model, op 1 cm. Liggen er
  *  een paar vlak achter elkaar, dan telt het voorste. */
 const VLAKKEN = {
-  buiten: [[1.97, 1, -5.3, 5.3], [-0.78, 1, -15, 15], [-2.26, 1, -100, 100], [-15.13, -1, -100, 100], [-28.58, 1, -100, 100]],
+  buiten: [[1.97, 1, -5.3, 5.3], [-0.78, 1, -15, 15], [-2.26, 1, -100, 100], [-15.13, -1, -100, 100], [-15.14, 1, -57.5, -49], [-28.58, 1, -100, 100]],
   hal: [[-0.95, -1, -15, 15], [-9.62, 1, -7, 7], [-15.08, 1, -15, 15]],
 };
+/** Waar de open deuren staan: van en tot x, van en tot z (m). Hun ruiten staan dwars op die vlakken: die zoeken op wat ze spiegelen in het beeld zelf (inBeeld in shaders.js). */
+const DEUREN = [[-14.4, 14.4, -1.4, 2.6], [-14.4, 14.4, -16, -15.2], [-57.6, -49, -16, -15.2]], DEUR_VER = 40;
+export const bijDeur = ([x, y, z]) => DEUREN.some(([a, b, c, d]) => Math.hypot(Math.max(a - x, x - b, 0), y - 2, Math.max(c - z, z - d, 0)) < DEUR_VER);
 // m: zo ver voor het glas wordt alles weggesneden. Een venster heeft soms twee ruiten, tot 2 cm uit elkaar. Bleef er een staan, dan zag een ruit zichzelf van achteren
 const SNIJ = 0.04;
 // Sta je stil, dan komen er kort na elkaar acht beelden, elk een fractie verschoven, en telt het gemiddelde: zo worden randen glad en tramdraden dunne lijnen. Daarna blijft het

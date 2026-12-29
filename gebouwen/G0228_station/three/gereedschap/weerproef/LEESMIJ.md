@@ -24,6 +24,7 @@ Nodig na een verbouwing die het licht verandert. Past het oude licht niet meer b
 `node toets_mist.mjs <site/volledig>` (anderhalve minuut, zonder videokaart). Onder een kap is mist bijna donker en buiten wit. Waar het donker is staat in vakken in `web/volledig/shaders.js`
 (`KAPRUIMTE`, `KAPRAND` en `TUNNELRUIMTE`). De toets berekent uit het model hoeveel hemel een plek ziet, en loopt alle vlakken na die je vanaf een beloopbare plek ziet. Hij zegt waar wit licht hangt
 in het donker, en waar mist ontbreekt in de open lucht, met de plek en het standpunt erbij. Draai hem na elke bouw waarin een kap, muur, deur of helling verandert, en na elke wijziging aan de vakken.
+Het model komt uit de site die je opgeeft, de vakken komen uit de werkmap waar het script staat: niet uit de `shaders.js` van die site.
 
 ## Ronde 1
 
