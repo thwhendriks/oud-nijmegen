@@ -93,21 +93,7 @@
         <section class="box" id="map" aria-label="Plattegrond">
           <nav id="levels" aria-label="Niveaus van het station"></nav>
           <div class="bar">
-            <select id="view" aria-label="Kies plattegrond">
-              <option value="all">Hele station</option>
-              <option value="ground">Hoofdgebouw</option>
-              <option value="west">Wachtkamers en buffet</option>
-              <option value="east">Dienst en post</option>
-              <option value="upper">Bovenwoningen en zolders</option>
-              <option value="towers">Traptorens en kelders</option>
-              <option value="customs">Douane en pakketpost</option>
-              <option value="goods">Snelgoederenloods</option>
-              <option value="flat">Machinistenwoning boven de loods</option>
-              <option value="engine">Ketelhuis en werkplaatsen</option>
-              <option value="rail">Perrons en tunnels</option>
-              <option value="plein">Bijgebouwen en Stationsplein</option>
-              <option value="oud">Vroegere bijgebouwen</option>
-            </select>
+            <select id="region" aria-label="Inzoomen op een gebied"></select>
             <select id="mode" aria-label="Kleur de kamers op basis van">
               <option value="recon">Met andere stations</option>
               <option value="local">Alleen station Nijmegen</option>
@@ -117,18 +103,22 @@
             <button id="fold" aria-expanded="true" aria-controls="mapbody">Kaart inklappen</button>
           </div>
           <div id="mapbody">
-            <div id="mapscroll">
-              <div id="drawing">
-                <div id="sheet"></div>
-                <div id="fore"></div>
+            <div class="comparebar">
+              <div id="fixedhint">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 18 18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M1 5 9 1 17 5 9 9Z M1 9 9 13 17 9 M1 13 9 17 17 13" /></svg
+                ><span>Vaste schaal en positie</span>
               </div>
-            </div>
-            <div class="maptools">
-              <div
-                id="legend"
-                role="group"
-                aria-label="Filter de onderdelen op de bewijskracht van de bronnen"
-              ></div>
+              <button id="alignBack" class="plain" hidden>Terug naar vaste schaal</button>
               <div class="zoom" role="group" aria-label="Kaartschaal">
                 <button id="smaller" aria-label="Kaart verkleinen" title="Kaart verkleinen">−</button
                 ><button id="fit" title="Toon het hele blad" aria-label="Toon het hele blad">
@@ -146,11 +136,40 @@
                 ><button id="bigger" aria-label="Kaart vergroten" title="Kaart vergroten">+</button>
               </div>
             </div>
+            <div id="mapscroll" aria-label="Plattegrond van het station">
+              <div id="drawing">
+                <div id="sheet"></div>
+                <div id="fore"></div>
+              </div>
+            </div>
+            <div id="towerStages" role="group" aria-label="Bouwdeel van de toren" hidden></div>
+            <div class="maptools">
+              <div
+                id="legend"
+                role="group"
+                aria-label="Filter de onderdelen op de bewijskracht van de bronnen"
+              ></div>
+            </div>
             <details id="areas">
               <summary></summary>
               <div id="uncertain" class="tags"></div>
             </details>
             <div class="line foot">
+              <select id="view" aria-label="Los detailblad met eigen schaal">
+                <option value="all">Hele station</option>
+                <option value="ground">Hoofdgebouw</option>
+                <option value="west">Wachtkamers en buffet</option>
+                <option value="east">Dienst en post</option>
+                <option value="upper">Bovenwoningen en zolders</option>
+                <option value="towers">Traptorens en kelders</option>
+                <option value="customs">Douane en pakketpost</option>
+                <option value="goods">Snelgoederenloods</option>
+                <option value="flat">Machinistenwoning boven de loods</option>
+                <option value="engine">Ketelhuis en werkplaatsen</option>
+                <option value="rail">Perrons en tunnels</option>
+                <option value="plein">Bijgebouwen en Stationsplein</option>
+                <option value="oud">Vroegere bijgebouwen</option>
+              </select>
               <span id="mapinfo"></span><button class="plain" id="onmap">Toon in lijst</button>
             </div>
           </div>

@@ -8,7 +8,11 @@ De stationswiki verbindt 215 kaarten met 373 openbare broncodes en 27 hoofdstukk
 
 [−1 Ondergronds](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/ondergronds) · [0 Begane grond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/begane-grond) · [+1 Verdieping](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/verdieping) · [Kap en zolders](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/kap) · [Torens](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/torens)
 
-De lijst en de legenda volgen het gekozen blad. Via de niveaus boven een kamernaam zie je waar de ruimte ligt. Een trap of opening kan op twee niveaus voorkomen. De keldertekeningen zijn afzonderlijke uitsneden en de dakruimtes liggen op verschillende hoogten. De vier rijen bij de torens tonen bouwdelen. De aanwezigheid van een vloer of doorgang blijft op verschillende plekken onzeker.
+Kies bijvoorbeeld **Zuidvleugel** bij **Hele station**. Wissel tussen **Ondergronds**, **Begane grond** en **Verdieping** om de kelder, de wachtkamer derde klasse en de restaurateurswoning boven elkaar te zien. Ook na inzoomen en slepen blijft dezelfde uitsnede in beeld. De lichte contouren geven de begane grond aan.
+
+**Detailblad openen** onder de kaart toont losse tekeningen met een eigen schaal. Met **Terug naar vaste schaal** keer je terug naar je uitsnede. Bij **Torens** kun je per bouwdeel wisselen of alle hoogtes op één detailblad bekijken.
+
+De lijst en de legenda volgen het gekozen blad. Via de niveaus boven een kamernaam zie je waar de ruimte ligt. Een trap of opening kan op twee niveaus voorkomen. De kaart is schematisch. De omvang van enkele kelders, de indeling van de machinistenwoning na 1934 en de aanwezigheid van vloeren en doorgangen in de torens blijven onzeker.
 
 ## Begin bij een vraag
 

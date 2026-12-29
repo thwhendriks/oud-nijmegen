@@ -27,7 +27,7 @@ function teken() {
   }
   let visible = new Set(),
     serial = 0
-  function render(level = 'overzicht', mark = chosen) {
+  function render(level = 'overzicht', mark = chosen, aligned = false) {
     const w = Math.round(sheet.getBoundingClientRect().width) || 680
     visible = new Set()
     serial = 0
@@ -187,6 +187,8 @@ function teken() {
         stamps.forEach((d) => draw(d, zones[chosen] ? 'selected zone' : 'selected'))
       }
       return {
+        svg,
+        g,
         r,
         poly,
         shape,
@@ -402,8 +404,8 @@ function teken() {
       const x1 = -58,
         x2 = 55
       r('C2-01', x1, 15.71, x2, 28.64)
-      const start = view.value === 'all' ? -98 : -62,
-        end = view.value === 'all' ? 114 : 66
+      const start = aligned || view.value === 'all' ? -98 : -62,
+        end = aligned || view.value === 'all' ? 114 : 66
       for (let y of [31.3, 38.2, 46.6]) {
         line(start, y - 0.7, end, y - 0.7, 'rails')
         line(start, y + 0.7, end, y + 0.7, 'rails')
@@ -524,7 +526,15 @@ function teken() {
       p.textAt('', t, w / 2, p.height - 10, { muted: true, size: 11.2 })
     }
     const mode = view.value
-    if (level !== 'overzicht' && level !== 'begane-grond') {
+    if (aligned) {
+      stationPlan(
+        level,
+        plate,
+        w,
+        { main, douane, goederen, ketel, sporen, woningZ, woningN },
+        view.value,
+      )
+    } else if (level !== 'overzicht' && level !== 'begane-grond') {
       drawFloor(level, mode, plate, w, woningZ, woningN)
     } else if (mode === 'all') {
       const p = plate(-99, 115, 66, -4, 40, 67, compact ? 1.54 : 1.24, 285)
@@ -845,7 +855,7 @@ const floors = {
       kelders: 'Wachtkamer, loods en ketelhuis',
     },
     description:
-      'De bovenste tekening volgt de tunnels tussen hoofdperron en middenperron. De keldertekeningen zijn afzonderlijke uitsneden. De stippellijn en het vraagteken markeren een onzekere begrenzing of toegang.',
+      'De tunnels liggen onder de sporen. De kelder aan het plein is ingepast op de twee trappen bij de wachtkamer. Bij de loods en het ketelhuis markeren de stippellijnen de opgangen. De omvang van deze kelders en een onderlinge verbinding blijven onzeker.',
     sources: ['3202', '3219', '3220', 'N1', 'N2', '3215'],
     extra: ['B4-02'],
   },
@@ -880,7 +890,7 @@ const floors = {
       machinist: 'Machinistenwoning · loods',
     },
     description:
-      'De gaanderijen lopen langs de open hal. De woningen liggen aan de uiteinden van het hoofdgebouw. De machinistenwoning is apart getekend volgens het plan uit 1892. De indeling na de brand van 1934 is onzeker.',
+      'De gaanderijen lopen langs de open hal. De woningen liggen aan de uiteinden van het hoofdgebouw. De machinistenwoning is bij benadering boven de uitbouw van de goederenloods geplaatst volgens het plan uit 1892. De indeling na de brand van 1934 is onzeker.',
     sources: ['3208', '3211', '3213', 'N2'],
     extra: ['X-08'],
   },
@@ -893,7 +903,7 @@ const floors = {
       loodskap: 'Zolder van de loods',
     },
     description:
-      'De zolders liggen op verschillende hoogten. De hoge kappen boven de woningen en de ruimte bij de gevelklok zijn afzonderlijk aangegeven. Een kap of balklaag bewijst geen begaanbare vliering.',
+      'De zolders liggen op verschillende hoogten. De stippellijn toont de omtrek van de loods als zoekgebied. De hoge kappen boven de woningen en de ruimte bij de gevelklok zijn afzonderlijk aangegeven. Een kap of balklaag bewijst geen begaanbare vliering.',
     sources: ['3204', '3208', '3209', '3211', 'N1'],
     extra: ['M-07', 'M-08', 'M-09'],
   },
@@ -901,14 +911,14 @@ const floors = {
     short: 'Torens',
     name: 'De drie traptorens',
     views: {
-      torenplan: 'Voet tot spits',
+      bovenbouw: 'Bovenbouw',
       voet: 'Voet en trap',
       bordes: 'Bovenbordes',
-      bovenbouw: 'Bovenbouw',
       spits: 'Spits',
+      torenplan: 'Torenvergelijking · alle hoogtes',
     },
     description:
-      'Lees elke toren van onder naar boven. De vier rijen vergelijken bouwdelen. De hoogten zijn schematisch. Voor de bovenbouw en de spits zijn vloeren, ladders en doorgangen niet overal aangetoond.',
+      'Kies de voet, het bordes, de bovenbouw of de spits om die op de torenassen te bekijken. De vorm is schematisch. Voor de bovenbouw en de spits zijn vloeren, ladders en doorgangen niet overal aangetoond.',
     sources: ['3204', '3205', '3208', '3211'],
   },
 }
@@ -1200,6 +1210,218 @@ function drawFloor(level, mode, plate, w, woningZ, woningN) {
     }
     p.finish()
   }
+}
+
+// Gemeenschappelijk assenstelsel van de schematische atlas. De voorgevel van de hal
+// ligt op y=0. Het midden van de hal ligt op x=0. Noord is rechts op alle kaarten.
+const cuts = {
+  station: ['Hele station', 9, 30, 218, 101],
+  hoofdgebouw: ['Hoofdgebouw', -1, 7, 125, 34],
+  zuidvleugel: ['Zuidvleugel', -39, 7, 53, 28],
+  hal: ['Hal en gaanderijen', 1, 7, 48, 27],
+  noordvleugel: ['Noordvleugel', 36, 7, 52, 29],
+  perrons: ['Perrons en tunnels', 4, 39, 133, 61],
+  douanegebouw: ['Douanegebouw', -77, 19, 49, 32],
+  dienstgebouwen: ['Loods en ketelhuis', 83, 18, 70, 34],
+}
+const stages = { voet: 'Voet', bordes: 'Bordes', bovenbouw: 'Bovenbouw', spits: 'Spits' }
+const towerStage = (k) => Object.keys(stages)[Number(k.split('-')[1]) - 1] || 'bovenbouw'
+const firstLayer = (fl) => (fl === 'overzicht' ? 'all' : Object.keys(floors[fl].views)[0])
+const isLayer = (fl, id) => id === firstLayer(fl) || (fl === 'torens' && Object.hasOwn(stages, id))
+function stationPlan(level, plate, w, parts, stage) {
+  const { main, douane, goederen, ketel, sporen, woningZ, woningN } = parts
+  // Op alle lagen dezelfde marge en een gelijke schaal voor x en y.
+  const p = plate(-100, 116, 67, -5, 36, 55, 1, 1e6)
+  const { px, py, inside, note, height } = p
+  const alignedGroup = p.g
+  p.svg.setAttribute('data-aligned', 'true')
+  alignedGroup.setAttribute('data-station', '')
+  const top = (k, label, x, y, f) => note(k, label, x, y, w * f, 14)
+  const bottom = (k, label, x, y, f) => note(k, label, x, y, w * f, height - 32)
+  const label = (k, t, x, y, l, m) => note(k, t, x, y, px(l), py(m))
+  const context = (x, y, X, Y) => p.draw(p.box(x, y, X, Y), 'trace')
+  p.textAt('', 'N →', w - 10, 15, { muted: true, size: 11, anchor: 'end' })
+  p.textAt('', 'STATIONSPLEIN', px(0), height - 9, { size: 11.2, muted: true })
+  // De begane grond blijft als lichtgrijze onderlegger herkenbaar. Deze lijnen
+  // zijn geen onderdelen van de actieve laag en ontvangen geen klik of focus.
+  const trace = {
+    ...p,
+    r: (_, x, y, X, Y) => context(x, y, X, Y),
+    poly: (_, points) => p.draw('M' + points.map((pt) => pt.join(' ')).join('L') + 'Z', 'trace'),
+    shape: (_, d) => p.draw(d, 'trace'),
+    draw() {},
+    wall() {},
+    steps() {},
+    line() {},
+    circle() {},
+    spiral() {},
+  }
+  const ground = level === 'overzicht' || level === 'begane-grond'
+  if (ground) {
+    sporen(p)
+    douane(p)
+    goederen(p)
+    ketel(p)
+    main(p)
+    top('C5-04', 'Wachthuisjes', -29, 58, 0.32)
+    top('C5-08', 'Seinhuis', 17, 58, 0.55)
+    top('C5-09', 'Toiletten', 29, 58, 0.74)
+    inside('', 'Middenperron', -74, 57.5, 0, 11.8)
+    inside('', 'Hoofdperron', 31, 22.3, 0, 11.8)
+    if (level === 'overzicht') {
+      inside('C4-04', 'Tunnel', -11, 42.2, 0, 11.5)
+      p.line(-3, 42.2, -0.5, 42.2)
+    }
+    inside('', 'Liftopeningen', 26, 42.2, 0, 11.5)
+    for (const target of [55.1, 20.8]) {
+      p.line(8.5, target, 26 - 41 / p.scale, 42.2, 'lead')
+      p.circle(8.5, target, 1.7 / p.scale, 'var(--sign)')
+    }
+    label('D2-10', 'Twee vakken', 64.6, 26.8, 66, 42.2)
+    label('D3-09', 'Spiltrap', 93.6, 17.1, 97, 42.2)
+    bottom('D1-01', 'Douane', -80, 22, 0.074)
+    bottom('B2-01', 'Wachtzaal III', -53, 7, 0.21)
+    bottom('B4-01', 'Restauratie', -36, 6, 0.35)
+    bottom('B1-04', 'Hal', 0, 6, 0.465)
+    bottom('B9-06', 'Post', 40, 5, 0.641)
+    bottom('D2-11', 'Goederenloods', 72, 21, 0.794)
+    bottom('D3-01', 'Ketelhuis', 100, 26, 0.94)
+  } else {
+    context(-98, 49.5, 114, 65.4)
+    context(-58, 15.71, 55, 28.64)
+    for (const y of [31.3, 38.2, 46.6]) {
+      for (const a of [-0.7, 0.7]) p.line(-98, y + a, 114, y + a, 'faintRail')
+    }
+    main(trace)
+    douane(trace)
+    goederen(trace)
+    ketel(trace)
+    inside('', 'Middenperron', -74, 57.5, 0, 11.6)
+    if (level !== 'ondergronds') inside('', 'Hoofdperron', 29, 22, 0, 11.6)
+  }
+  if (level === 'ondergronds') {
+    // Hergebruik de oorspronkelijke perronassen, trappen en hellingen zonder de opstallen.
+    const underground = { ...trace }
+    for (const method of ['r', 'poly', 'shape']) {
+      underground[method] = (id, ...coords) => {
+        if (levelsFor(id).includes('ondergronds')) p[method](id, ...coords)
+      }
+    }
+    sporen(underground)
+    p.steps(-26.1, 21.5, -22.2, 24.1, 5)
+    p.steps(-1, 19, 4.5, 24.1, 9)
+    p.steps(-8.2, 56.3, -0.5, 60, 8, true)
+    top('C5-02', 'Zuidhelling', -33, 58, 0.24)
+    top('C5-01', 'Perrontrap', -4, 58, 0.39)
+    top('C5-06', 'Liftopening', 9, 55, 0.55)
+    top('C5-03', 'Noordhelling', 37, 58, 0.72)
+    label('C4-01', 'Helling', -32, 26, -54, 40)
+    label('C4-04', 'Reizigers', 1.8, 38, -17, 40)
+    label('C4-05', 'Bagage', 7, 38, 23, 40)
+    label('C4-06', 'Liftopening', 8.5, 20.5, 30, 7)
+    // 3202 en 3203. De keldertrap en spiltrap geven de plek aan, niet de
+    // begaanbaarheid van de vakken aan de perronzijde of onder het buffet.
+    p.r('B3-05', -58, 0.3, -47.5, 9.1)
+    p.r('B3-07', -58, 9.1, -47.5, 15.4)
+    p.r('B3-08', -47.5, 4.4, -41, 15.4)
+    p.r('B3-06', -53.6, -0.85, -49.6, 0.3)
+    p.steps(-52.4, -0.85, -49.6, 0.3, 7, true)
+    p.poly('B3-04', p.oct(-47.55, 4.6, 1.01))
+    p.spiral(-47.55, 4.6, 0.79)
+    for (const x of [-54.2, -50.9]) p.circle(x, 4.8, 0.22)
+    bottom('B3-05', 'Wachtkelder', -54, 5, 0.16)
+    bottom('B3-08', 'Onder buffet?', -44.3, 8, 0.33)
+    bottom('C4-03', 'Tunneltrap', 1.5, 21, 0.49)
+    // De loodskelder en de overwelving zijn gelokaliseerd bij de trappen.
+    // Een vraagteken als verwijzing voorkomt een verzonnen plattegrond.
+    p.r('D2-19', 84.25, 13.85, 87.3, 15.71)
+    p.steps(84.25, 13.85, 87.3, 15.71, 8, true)
+    p.r('D3-09', 92.4, 16, 94.76, 18.4)
+    p.spiral(93.58, 17.22, 0.84)
+    for (const [id, x, y, f, t] of [
+      ['D2-20', 85.8, 14.8, 0.75, 'Loodskelder?'],
+      ['D3-02', 93.58, 17.22, 0.91, 'Ketelhuis?'],
+    ]) {
+      const symbol = p.poly(id, p.oct(x, y, 3.05))
+      symbol.setAttribute('data-locator', '')
+      bottom(id, t, x, y, f)
+    }
+  }
+  if (level === 'verdieping') {
+    woningZ(p)
+    woningN(p)
+    p.r('Z-18', -37.4, 1.3, -15, 15.4)
+    p.r('N-14', 15, 1.3, 40, 15.4)
+    p.r('B1-09', -15, 14.1, 15, 15.4)
+    p.r('B1-10', -15, 0, 15, 1)
+    p.poly('A4-02', p.oct(16.55, 0.2, 1.91))
+    p.spiral(16.55, 0.2, 1.3)
+    inside('', 'Open hal', 0, 7.6, 0, 11.6)
+    label('Z-06', 'Keuken', -52.8, 12, -60, 40)
+    label('B1-09', 'Perrongaanderij', 0, 14.75, 0, 40)
+    label('N-07', 'Perronkamer', 47.55, 13, 51, 40)
+    bottom('Z-01', 'Zuidtoren', -45.87, 2.19, 0.18)
+    bottom('Z-18', 'Zuidzolder', -28, 8, 0.32)
+    bottom('B1-10', 'Pleingaanderij', 0, 0.5, 0.456)
+    bottom('A4-02', 'Traptoren', 16.55, 0.2, 0.585)
+    bottom('N-14', 'Noordzolder', 29, 8, 0.71)
+    // 3213. Het ontwerp van 1892 staat bij de uitbouw van D2. De opgemeten
+    // trap uit 1937 geeft een aanknopingspunt, geen bewijs voor de oude indeling.
+    const x = 81.3,
+      y = 8.77
+    p.r('M-02', x, y + 3.8, x + 3.8, y + 7.3)
+    p.r('M-03', x, y + 7.3, x + 2.52, y + 8.18)
+    p.poly(
+      'M-04',
+      [
+        [3.8, 3.8],
+        [7.6, 3.8],
+        [7.6, 7.3],
+        [5.06, 7.3],
+        [5.06, 6.51],
+        [3.8, 6.51],
+      ].map(([u, v]) => [x + u, y + v]),
+    )
+    p.r('M-05', x, y, x + 5.04, y + 3.8)
+    p.r('M-01', x + 5.04, y, x + 7.6, y + 3.8)
+    p.steps(x + 5.04, y + 1.05, x + 6.06, y + 2.54, 8)
+    bottom('M-01', 'Machinist · 1892', x + 6.4, y + 2, 0.895)
+  }
+  if (level === 'kap') {
+    p.r('Z-18', -40.85, 1.3, -15, 15.4)
+    p.r('N-14', 15, 1.3, 44.3, 15.4)
+    p.r('Z-19', -58, 0.3, -40.85, 15.4)
+    p.r('N-15', 44.3, 0.3, 54.55, 15.4)
+    p.r('B1-11', -15, 0, 15, 15.4)
+    label('Z-19', 'Kap zuidwoning', -49, 12, -57, 40)
+    label('B1-11', 'Halkap', 0, 12, 0, 40)
+    label('N-15', 'Kap noordwoning', 49, 12, 54, 40)
+    bottom('Z-18', 'Zuidzolder', -28, 8, 0.32)
+    bottom('N-14', 'Noordzolder', 29, 8, 0.625)
+    bottom('B1-11', 'Gevelklok', 0, 0, 0.465)
+    // Alleen de loods als zoekgebied. De zoldervloer en schotten zijn niet ingemeten.
+    p.r('M-06', 54.56, 15.71, 88.95, 28.64).setAttribute('data-locator', '')
+    bottom('M-06', 'Loods · zolderzone', 72, 21, 0.83)
+  }
+  if (level === 'torens') {
+    const i = Object.keys(stages).indexOf(stage)
+    for (const [prefix, x, y, r, t] of [
+      ['Z', -45.87, 2.19, 1.76, 'Zuidtoren'],
+      ['A4', 16.55, 0.2, 1.91, 'Hoge traptoren'],
+      ['N', 53.5, 5.4, 2.1, 'Noordtoren'],
+    ]) {
+      const k = prefix + '-0' + (i + 1)
+      if (i === 0 && prefix === 'N') p.r(k, 51, 3.6, 56, 7.25)
+      else if (i === 0 && prefix === 'Z') p.r(k, -47.5, 0.4, -44.3, 4.4)
+      else p.poly(k, p.oct(x, y, r))
+      if (i < 2 && prefix !== 'N') p.spiral(x, y, 1.3)
+      if (i < 2 && prefix === 'N') p.steps(52.2, 4.1, 55, 6.6, 7, true)
+      if (i === 2) p.circle(x, y, r * 0.75, 'none')
+      bottom(k, t, x, y, px(x) / w)
+      label(k, stages[stage] + ' · ' + k, x, y, x, 40)
+    }
+  }
+  p.finish()
 }
 
 const plekken = [

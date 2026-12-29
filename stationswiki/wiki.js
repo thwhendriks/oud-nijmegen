@@ -68,6 +68,7 @@ const onLevel = () => floor !== 'overzicht'
 const levelPath = (level, detail = '', room = '') =>
   '#niveau/' + level + (detail ? '/' + detail : '') + (room ? '/' + room : '')
 function setFloor(level, detail = '') {
+  keepFrame()
   if (!originalViews) originalViews = Object.fromEntries([...view.options].map((o) => [o.value, o.text]))
   const options = floors[level].views || originalViews
   $('scope').options[0].text = level === 'overzicht' ? 'Hele station en plein' : 'Alles op dit blad'
@@ -76,7 +77,7 @@ function setFloor(level, detail = '') {
     floor = level
   }
   view.value = has(options, detail) ? detail : Object.keys(options)[0]
-  scale = 1
+  scale = isLayer(floor, view.value) ? camera.zoom : 1
   tint = ''
   mapped = false
   for (const a of $('levels').querySelectorAll('a')) {
@@ -98,6 +99,7 @@ function initLevels() {
         '</a>',
     )
     .join('')
+  prepareCompare()
   setFloor('overzicht')
 }
 function roomLevels(id) {
@@ -106,9 +108,11 @@ function roomLevels(id) {
       const f = floors[level]
       const detail = isFront(id)
         ? 'plein'
-        : level === floor && shown.has(id)
-          ? view.value
-          : Object.keys(f.views)[0]
+        : level === 'torens'
+          ? towerStage(id)
+          : level === floor && shown.has(id)
+            ? view.value
+            : Object.keys(f.views)[0]
       return (
         '<a href="' +
         levelPath(level, detail, id) +
@@ -135,7 +139,12 @@ async function shareLink(text) {
 function indexOfFloor() {
   const f = floors[floor],
     first = Object.keys(f.views || originalViews)[0] === view.value
-  const title = first ? f.name : view.options[view.selectedIndex].text
+  const title =
+    floor === 'torens' && isLayer(floor, view.value)
+      ? f.name + ' · ' + stages[view.value]
+      : first
+        ? f.name
+        : view.options[view.selectedIndex].text
   const visible = order.filter((k) => shown.has(k))
   const sourceLinks = (f.sources || [])
     .map((k) => '<a href="#bronnen/' + k + '">' + esc(S[k].title) + '</a>')
@@ -185,6 +194,8 @@ function indexOfFloor() {
   $('shareLevel').onclick = () => shareLink(location.href.split('#')[0] + levelPath(floor, view.value))
 }
 function openFloor(level, detail, id) {
+  if (level === 'torens' && id && levelsFor(id).includes('torens') && detail !== 'torenplan')
+    detail = towerStage(id)
   setFloor(level, detail)
   $('scope').value = $('narrow').value = ''
   browsing = true
@@ -203,15 +214,18 @@ function openFloor(level, detail, id) {
   if (browsing) indexOfFloor()
   else renderCard()
   document.title = $('card').querySelector('h1').textContent + ' · Station Nijmegen'
-  if ($('map').getBoundingClientRect().top < 0) window.scrollTo(0, 0)
+  if ($('levels').getBoundingClientRect().bottom <= 0) window.scrollTo(0, 0)
 }
 function floorNotice() {
   if (!onLevel()) return ''
+  if (aligned && floor === 'ondergronds')
+    return 'Stippellijnen bij de loods en het ketelhuis markeren de opgangen. De omvang van de kelders is onzeker.'
   if (view.value === 'plein')
     return 'Schematische ligging van de bijgebouwen. Lichte vormen zijn onderzoeksgebieden.'
   if (floor === 'torens')
     return 'Bouwdelen per toren. Vloeren en toegang boven de bordessen zijn onzeker.'
-  if (floor === 'kap') return 'Verschillende kaphoogten. Niet overal is een vloer aangetoond.'
+  if (floor === 'kap')
+    return 'Verschillende kaphoogten. De stippellijn markeert de loods als zoekgebied.'
   if (floor === 'ondergronds')
     return view.value === 'tunnels'
       ? 'Grijze contouren tonen de perrons erboven.'
@@ -521,7 +535,7 @@ $('onmap').onclick = () => {
   sidebar()
   if (innerWidth <= 840) $('mobile').focus()
 }
-function plaza(compact = false) {
+function plaza(compact = false, ghost = false) {
   const historic = view.value === 'oud'
   const items = historic ? vroeger : compact ? plekken.slice(0, 5) : plekken
   let result = compact
@@ -535,6 +549,10 @@ function plaza(compact = false) {
     result +=
       '<a href="#B1-04"><path fill="#e0ded0" stroke="#9e9d8b" d="M278 17h549v126h-58v-11H636v28H484v-28H336v11h-58z"/><text x="552" y="77" text-anchor="middle" letter-spacing="2">HOOFDGEBOUW</text><text x="552" y="107" text-anchor="middle">Naar de hal →</text></a><text x="540" y="197" text-anchor="middle" letter-spacing="2">STATIONSPLEIN</text><text x="1092" y="113">N →</text>'
   for (const [k, t, x, y, l, m, w, v] of items) {
+    if (ghost) {
+      result += '<path d="' + v + '" class="trace"/>'
+      continue
+    }
     shown.add(k)
     result +=
       '<a href="#' +
@@ -572,6 +590,7 @@ function plaza(compact = false) {
       '</text></a>'
   }
   $('fore').innerHTML = result + '</svg>'
+  if (ghost) $('fore').querySelector('svg').setAttribute('aria-hidden', 'true')
 }
 function legend() {
   const front = ['plein', 'oud'].includes(view.value)
@@ -630,38 +649,352 @@ const viewsFor = (k) =>
                 ? ['towers']
                 : ['ground', 'west', 'east']
 let scale = 1
+// Bewaar het kijkvenster van de gezamenlijke kaart, onafhankelijk van een los detailblad.
+const camera = { zoom: 1, x: 0.5, y: 0.5, area: 'station' }
+let aligned = false,
+  drag = null,
+  squelch = false
+function prepareCompare() {
+  $('region').replaceChildren(
+    ...Object.entries(cuts).map(([id, [label]]) => new Option(label, id)),
+    new Option('Eigen uitsnede', 'custom'),
+  )
+  $('region').lastElementChild.disabled = true
+  $('towerStages').innerHTML = Object.entries(stages)
+    .map(([id, title]) => '<button data-stage="' + id + '">' + title + '</button>')
+    .join('')
+  $('towerStages').onclick = (e) => {
+    const s = e.target.closest('button')?.dataset.stage
+    if (s) location.hash = levelPath('torens', s)
+  }
+  $('alignBack').onclick = () => {
+    location.hash = levelPath(floor)
+  }
+  const panel = $('mapscroll')
+  panel.addEventListener('scroll', () => {
+    if (!aligned || scale <= 1 || !panel.clientHeight) return
+    const x = panel.scrollLeft + panel.clientWidth / 2 - camera.x * panel.scrollWidth
+    const y = panel.scrollTop + panel.clientHeight / 2 - camera.y * panel.scrollHeight
+    if (Math.abs(x) > 1 || Math.abs(y) > 1) {
+      camera.area = 'custom'
+      $('region').value = 'custom'
+      keepFrame()
+    }
+  })
+  $('region').onchange = () => {
+    const area = $('region').value
+    if (!cuts[area]) return
+    if ($('mapbody').hidden) unfold(true, false)
+    if (!aligned) {
+      camera.area = area
+      camera.request = area
+      location.hash = levelPath(floor)
+    } else frameArea(area)
+  }
+  panel.addEventListener(
+    'click',
+    (e) => {
+      if (squelch) {
+        e.preventDefault()
+        e.stopPropagation()
+        squelch = false
+        return
+      }
+    },
+    true,
+  )
+  panel.addEventListener('pointerdown', (e) => {
+    squelch = false
+    if (e.pointerType !== 'mouse' || e.button !== 0 || scale <= 1) return
+    drag = { startX: e.clientX, startY: e.clientY, x: panel.scrollLeft, y: panel.scrollTop }
+  })
+  panel.addEventListener('pointermove', (e) => {
+    if (!drag || !(e.buttons & 1)) return
+    const dx = e.clientX - drag.startX,
+      dy = e.clientY - drag.startY
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return
+    if (!drag.moved) {
+      panel.setPointerCapture(e.pointerId)
+      drag.moved = true
+      panel.classList.add('dragging')
+    }
+    panel.scrollLeft = drag.x - dx
+    panel.scrollTop = drag.y - dy
+  })
+  const end = () => {
+    squelch = !!drag?.moved
+    if (squelch && aligned) {
+      camera.area = 'custom'
+      $('region').value = 'custom'
+      keepFrame()
+    }
+    drag = null
+    panel.classList.remove('dragging')
+  }
+  window.addEventListener('pointerup', end)
+  window.addEventListener('pointercancel', end)
+}
+function keepFrame() {
+  const panel = $('mapscroll')
+  if (!aligned || !panel.clientWidth || !panel.clientHeight) return
+  camera.zoom = parseFloat($('drawing').style.width) / 100 || scale
+  camera.x = (panel.scrollLeft + panel.clientWidth / 2) / panel.scrollWidth
+  camera.y = (panel.scrollTop + panel.clientHeight / 2) / panel.scrollHeight
+}
+function setZoom(next, x, y) {
+  const panel = $('mapscroll')
+  scale = Math.max(1, Math.min(aligned ? 7 : 4, next))
+  $('drawing').style.width = scale * 100 + '%'
+  $('smaller').disabled = $('fit').disabled = scale === 1
+  $('bigger').disabled = scale >= (aligned ? 7 : 4)
+  panel.classList.toggle('zoomed', scale > 1)
+  panel.scrollLeft = x * panel.scrollWidth - panel.clientWidth / 2
+  panel.scrollTop = y * panel.scrollHeight - panel.clientHeight / 2
+  if (aligned) {
+    keepFrame()
+    labelRooms()
+  }
+}
+function frameArea(area) {
+  const [label, x, y, span, h] = cuts[area],
+    panel = $('mapscroll')
+  camera.area = area
+  $('region').value = area
+  if (area === 'station') {
+    setZoom(1, 0.5, 0.5)
+    return
+  }
+  const g = sheet.querySelector('[data-station]'),
+    m = g.getScreenCTM()
+  const pos = new DOMPoint(x, y).matrixTransform(m),
+    r = $('drawing').getBoundingClientRect()
+  const zoom = Math.min(
+    (panel.clientWidth * scale) / (m.a * span),
+    (panel.clientHeight * scale) / (-m.d * h),
+  )
+  setZoom(zoom, (pos.x - r.left) / r.width, (pos.y - r.top) / r.height)
+}
+const mapNames = {
+  'B1-04': 'Vestibule',
+  'B1-05': 'Loketten',
+  'B1-09': 'Perrongaanderij',
+  'B1-10': 'Pleingaanderij',
+  'B1-11': 'Halkap',
+  'B2-01': 'Wachtzaal III',
+  'B3-01': 'Buffet',
+  'B3-02': 'Buffetkamer',
+  'B3-05': 'Kelder',
+  'B3-07': 'Onderbouw?',
+  'B3-08': 'Buffetkelder?',
+  'B4-01': 'Restauratie',
+  'B5-01': 'Wachtzaal I/II',
+  'B6-01': 'Damessalon',
+  'B6-02': 'Kapper',
+  'B7-01': 'Garderobe',
+  'B8-01': 'Telegraaf',
+  'B8-04': 'Conducteurs',
+  'B8-07': 'Chef',
+  'B9-05': 'Wachtkamer',
+  'B9-06': 'Post',
+  'B10-01': 'Sortering',
+  'Z-05': 'Portaal',
+  'Z-06': 'Keuken',
+  'Z-08': 'Provisie',
+  'Z-11': 'Middenkamer',
+  'Z-12': 'Voorkamer',
+  'Z-13': 'Kamer',
+  'Z-16': 'Berging',
+  'Z-18': 'Zuidzolder',
+  'Z-19': 'Kap zuidwoning',
+  'N-05': 'Portaal',
+  'N-06': 'Keuken',
+  'N-07': 'Perronkamer',
+  'N-08': 'Kamer',
+  'N-10': 'Voorkamer',
+  'N-11': 'Kabinet',
+  'N-14': 'Noordzolder',
+  'N-15': 'Kap noordwoning',
+  'D1-01': 'Visitatiezaal',
+  'D1-02': 'Portaal',
+  'D1-06': 'Pakketpost',
+  'D2-01': 'Stationschef',
+  'D2-07': 'Verzending',
+  'D2-11': 'Snelgoederenloods',
+  'D2-12': 'Werklieden',
+  'D2-13': 'Seinwezen',
+  'D3-01': 'Ketelhuis',
+  'D3-03': 'Kolenpark',
+  'D3-06': 'Schaftlokaal',
+  'D3-07': 'Smederij',
+  'M-01': 'Overloop',
+  'M-02': 'Kamer',
+  'M-04': 'Keuken?',
+  'M-05': 'Voorkamer',
+  'M-06': 'Zolderzone?',
+  'C2-01': 'Perronhal',
+  'C4-01': 'Helling',
+  'C4-04': 'Reizigers',
+  'C4-05': 'Bagage',
+  'C5-02': 'Zuidhelling',
+  'C5-03': 'Noordhelling',
+  'C5-04': 'Wacht I/II',
+  'C5-05': 'Wacht III',
+  'C5-08': 'Seinhuis',
+}
+// Bij inzoomen blijven de letters in schermpixels leesbaar. Genereer alleen
+// binnenschriften die geheel in één van de zichtbare ruimtevakken passen.
+function labelRooms() {
+  const svg = sheet.querySelector('[data-aligned]')
+  if (!svg) return
+  svg.querySelector('.zoomLabels')?.remove()
+  const enlarged = scale > 1.65
+  svg.classList.toggle('enlarged', enlarged)
+  if (!enlarged) return
+  const g = svg.querySelector('[data-station]'),
+    m = g.transform.baseVal.consolidate().matrix,
+    px = g.getScreenCTM().a
+  const size = 12.4 / svg.getScreenCTM().a
+  const ns = 'http://www.w3.org/2000/svg',
+    layer = document.createElementNS(ns, 'g')
+  layer.classList.add('zoomLabels')
+  const write = (text, x, y) => {
+    const t = document.createElementNS(ns, 'text')
+    t.setAttribute('x', m.a * x + m.e)
+    t.setAttribute('y', m.d * y + m.f + size * 0.33)
+    t.setAttribute('font-size', size)
+    t.setAttribute('text-anchor', 'middle')
+    t.textContent = text
+    layer.append(t)
+  }
+  if (floor === 'verdieping' && px * 30 > 75) write('Open hal', 0, 7.6)
+  const space = [...g.querySelectorAll('path.space')].reverse()
+  const placed = [],
+    named = new Set()
+  const canvas = document.createElement('canvas').getContext('2d')
+  canvas.font = '550 12.4px -apple-system, system-ui, sans-serif'
+  for (const shape of space) {
+    const k = shape.dataset.room,
+      b = shape.getBBox()
+    if (named.has(k)) continue
+    if (b.width * px < 35 || b.height * px < 16 || ['D2-20', 'D3-02'].includes(k)) continue
+    const label = mapNames[k] || C[k].title
+    const text = [label, k].find((s) => canvas.measureText(s).width + 8 < b.width * px)
+    if (!text) continue
+    const half = (canvas.measureText(text).width + 5) / (2 * px),
+      v = 7.5 / px
+    for (const [a, d] of [
+      [0.5, 0.5],
+      [0.5, 0.68],
+      [0.5, 0.32],
+      [0.27, 0.5],
+      [0.73, 0.5],
+    ]) {
+      const x = b.x + b.width * a,
+        y = b.y + b.height * d
+      if (placed.some(([i, j, r]) => Math.abs(x - i) < half + r && Math.abs(y - j) < 2 * v)) continue
+      const samples = [
+        [0, 0],
+        [half, v],
+        [half, -v],
+        [-half, v],
+        [-half, -v],
+      ]
+      if (
+        !samples.every(
+          ([dx, dy]) => space.find((s) => s.isPointInFill(new DOMPoint(x + dx, y + dy))) === shape,
+        )
+      )
+        continue
+      write(text, x, y)
+      placed.push([x, y, half])
+      named.add(k)
+      break
+    }
+  }
+  svg.append(layer)
+}
+function showFrame(seek) {
+  const panel = $('mapscroll')
+  aligned = !!sheet.querySelector('[data-station]')
+  // De torenhoogtes hebben hun eigen knoppen. De lijst bevat alleen de losse bladen.
+  for (const option of view.options) {
+    if (!isLayer(floor, option.value)) continue
+    option.hidden = aligned || option.index !== 0
+    option.text = aligned ? 'Detailblad openen…' : 'Terug naar vaste schaal'
+  }
+  $('alignBack').hidden = aligned
+  $('fixedhint').querySelector('span').textContent = aligned
+    ? 'Vaste schaal en positie'
+    : 'Detailblad · eigen schaal'
+  $('towerStages').hidden = floor !== 'torens' || !aligned
+  for (const button of $('towerStages').querySelectorAll('button'))
+    button.setAttribute('aria-pressed', String(button.dataset.stage === view.value))
+  $('region').value = camera.area
+  // Meet eerst zonder zoom. Zo blijft de bovenrand van de kaart bij elk niveau gelijk.
+  $('drawing').style.width = '100%'
+  panel.style.height = aligned ? Math.ceil($('drawing').getBoundingClientRect().height) + 'px' : ''
+  if (aligned) {
+    const area = camera.request
+    camera.request = ''
+    if (area) frameArea(area)
+    else setZoom(camera.zoom, camera.x, camera.y)
+  } else {
+    setZoom(scale, 0.5, 0.5)
+  }
+  if (seek && !browsing && scale > 1) {
+    const shape = $('fore').querySelector('.open rect') || sheet.querySelector('.selected')
+    if (!shape) return
+    const r = shape.getBoundingClientRect(),
+      v = panel.getBoundingClientRect()
+    if (r.right < v.left || r.left > v.right || r.bottom < v.top || r.top > v.bottom) {
+      panel.scrollLeft += r.left + r.width / 2 - v.left - v.width / 2
+      panel.scrollTop += r.top + r.height / 2 - v.top - v.height / 2
+      if (aligned) {
+        camera.area = 'custom'
+        $('region').value = 'custom'
+        keepFrame()
+      }
+    }
+  }
+}
 function scaleMap(next) {
   const panel = $('mapscroll')
-  const center = (panel.scrollLeft + panel.clientWidth / 2) / panel.scrollWidth
-  scale = Math.max(1, Math.min(4, next))
-  layout()
-  panel.scrollLeft = center * panel.scrollWidth - panel.clientWidth / 2
+  const x = (panel.scrollLeft + panel.clientWidth / 2) / panel.scrollWidth
+  const y = (panel.scrollTop + panel.clientHeight / 2) / panel.scrollHeight
+  if (aligned) {
+    camera.area = next <= 1 ? 'station' : 'custom'
+    $('region').value = camera.area
+  }
+  setZoom(next, x, y)
 }
 $('smaller').onclick = () => scaleMap(scale / 1.5)
 $('bigger').onclick = () => scaleMap(scale * 1.5)
 $('fit').onclick = () => scaleMap(1)
 function layout(seek = false) {
   if ($('mapbody').hidden || $('atlas').hidden) return
+  keepFrame()
   const width = $('mapscroll').clientWidth
   $('drawing').style.width = Math.max(690, width) + 'px'
-  $('smaller').disabled = $('fit').disabled = scale === 1
-  $('bigger').disabled = scale === 4
   grades = gradesByMode[mode.value]
   const draw = () => {
     shown = new Set()
     sheet.replaceChildren()
     $('fore').replaceChildren()
+    const layer = isLayer(floor, view.value)
+    $('map').classList.toggle('aligned', layer)
     if (dirs.includes(view.value) || (onLevel() && !['plein', 'oud'].includes(view.value)))
-      shown = render(floor, browsing ? '' : chosen)
-    if (view.value === 'all') plaza(true)
-    else if (['plein', 'oud'].includes(view.value)) plaza()
+      shown = render(floor, browsing ? '' : chosen, layer)
+    if (layer) {
+      sheet
+        .querySelector('svg')
+        .setAttribute('aria-label', floors[floor].short + ' · schematische plattegrond op vaste schaal')
+      plaza(true, view.value !== 'all')
+    } else if (['plein', 'oud'].includes(view.value)) plaza()
   }
   draw()
   if (seek && !browsing && onLevel() && !shown.has(chosen)) {
-    setFloor(
-      levelsFor(chosen).includes(floor) ? floor : levelsFor(chosen)[0] || 'overzicht',
-      isFront(chosen) ? 'plein' : '',
-    )
+    const fl = levelsFor(chosen).includes(floor) ? floor : levelsFor(chosen)[0] || 'overzicht'
+    setFloor(fl, isFront(chosen) ? 'plein' : fl === 'torens' ? towerStage(chosen) : '')
     draw()
   }
   if (seek && !browsing && !onLevel() && !shown.has(chosen)) {
@@ -681,7 +1014,7 @@ function layout(seek = false) {
       }
     }
   }
-  $('drawing').style.width = scale * 100 + '%'
+  showFrame(seek)
   const accessible = new Set()
   for (const p of sheet.querySelectorAll('path[data-room]')) {
     const k = p.dataset.room
@@ -713,14 +1046,6 @@ function layout(seek = false) {
           : 'Schematische kaart · aantallen voor alle 156 binnenruimtes.')
   legend()
   if (mapped || onLevel()) sidebar()
-  if (seek && !browsing && $('mapscroll').scrollWidth > $('mapscroll').clientWidth) {
-    const scroll = $('mapscroll'),
-      target = $('fore').querySelector('.open rect') || sheet.querySelector('.selected')
-    const delta = target
-      ? target.getBoundingClientRect().left - scroll.getBoundingClientRect().left + scroll.scrollLeft
-      : scroll.scrollWidth / 2
-    scroll.scrollLeft = delta - scroll.clientWidth / 2
-  }
 }
 function selectCard(k) {
   if (location.hash === '#' + k) route()
@@ -745,11 +1070,12 @@ function unfold(flag, seek = true) {
 }
 $('fold').onclick = () => unfold($('mapbody').hidden)
 view.onchange = () => {
+  keepFrame()
   if (onLevel() || browsing) {
     location.hash = levelPath(floor, view.value)
     return
   }
-  scale = 1
+  if (!isLayer(floor, view.value)) scale = 1
   tint = ''
   mapped = false
   unfold(true, false)
