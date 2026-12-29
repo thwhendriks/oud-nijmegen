@@ -863,17 +863,19 @@ fn achterDeur(plek: vec3f, r: vec3f) -> i32 {
 }
 fn opScherm(c: vec4f) -> vec2f { return c.xy / c.w * vec2f(0.5, -0.5) + 0.5; }
 fn hoeDiep(c: vec4f) -> f32 { return textureLoad(tDiepte, vec2i(opScherm(c) * b.scherm.xy), 0); }
-fn inBeeld(plek: vec3f, r: vec3f, ruis: f32) -> vec4f {
-  let c0 = b.vp * vec4f(plek, 1.0); let c1 = b.vp * vec4f(r, 0.0); var van = 0.0; var t = 0.03 * (1.0 + ruis); var raak = -1.0;
+fn inBeeld(plek: vec3f, r: vec3f) -> vec4f {
+  let c0 = b.vp * vec4f(plek, 1.0); let c1 = b.vp * vec4f(r, 0.0); var van = 0.0; var t = 0.045; var raak = -1.0; var ervoor = true;
   for (var i = 0; i < 36; i++) {
     let c = c0 + c1 * t; if (c.w < b.deur.y || any(abs(c.xy) >= vec2f(c.w))) { break; }
-    let achter = c.w - b.deur.y / max(hoeDiep(c), 1e-7);
-    if (achter > 0.0 && achter < 0.12 + 1.5 * (t - van)) {
+    let achter = c.w > b.deur.y / max(hoeDiep(c), 1e-7);
+    if (achter && ervoor) {
+      // Zoek eerst op waar hij erachter verdwijnt, en kijk daar pas of hij iets raakt of achter een rand langs gaat. Andersom hangt het antwoord af van waar de
+      // stappen toevallig vallen. Om die reden ook geen ruis op het begin: dat gaf een weefpatroon op de ruit zolang je loopt.
       var x = van; var y = t;
-      for (var k = 0; k < 5; k++) { let m = (x + y) * 0.5; let e = c0 + c1 * m; if (e.w > b.deur.y / max(hoeDiep(e), 1e-7)) { y = m; } else { x = m; } }
-      raak = y; break;
+      for (var k = 0; k < 7; k++) { let m = (x + y) * 0.5; let e = c0 + c1 * m; if (e.w > b.deur.y / max(hoeDiep(e), 1e-7)) { y = m; } else { x = m; } }
+      let e = c0 + c1 * y; if (e.w - b.deur.y / max(hoeDiep(e), 1e-7) < 0.04 + 0.012 * y) { raak = y; break; }
     }
-    van = t; t = t * 1.2 + 0.03;
+    ervoor = !achter; van = t; t = t * 1.2 + 0.03;
   }
   // Niets geraakt: kijkt hij naar een stuk open lucht dat in beeld is, dan is het dat
   var punt = vec4f(plek + r * raak, 1.0);
@@ -906,7 +908,7 @@ fn inBeeld(plek: vec3f, r: vec3f, ruis: f32) -> vec4f {
   let kamer = g.extra.w > 0.5 && v.plek.x < -40.0; let R = reflect(-V, N); let ruis = ign(v.pos.yx + 5.588238 * (b.scherm.w % 64.0));
   var waar = select(omgeving(v.plek, N, V, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))), PERRON, kamer);
   let hal = waar == HAL; let dwars = abs(Nr.z) < ${DWARS}; var spiegel = vec3f(0.0); var echt = vec4f(0.0);
-  if (dwars && b.deur.x > 0.0 && ruw < 0.2) { echt = inBeeld(v.plek, R, ruis); }
+  if (dwars && b.deur.x > 0.0 && ruw < 0.2) { echt = inBeeld(v.plek, R); }
   if (echt.w < 1.0 && b.rondHart.w > 0.0 && ruw < 0.2 && hal == (b.rondLicht.w > 0.5)) { echt += omzicht(v.plek, R, ruis) * (1.0 - echt.w); }
   let achter = select(0, achterDeur(v.plek, R), dwars); let eigen = waar; if (achter == 1) { waar = HAL; }
   if (echt.w < 1.0) {

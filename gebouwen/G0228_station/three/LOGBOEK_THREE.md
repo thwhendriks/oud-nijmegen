@@ -3342,6 +3342,8 @@ de wachtkamer hangt niets, en `toets_mist.mjs` slaagt. De vaste vlakken waar rui
   bleef er lege lucht over.
 - **Zoeken in het beeld zelf** (`inBeeld` in `shaders.js`). Wat een open deur spiegelt staat bijna altijd ook zelf in beeld. De ruit volgt de straal door de diepte van nu en leest de kleur uit het vorige beeld.
   Daarvoor worden de ruiten in een eigen stap getekend, alleen als je binnen 40 m van de deuren bent (`DEUREN` in `rondkijk.js`).
+- **Wat er misging.** In een eerste versie liep er tijdens het lopen een weefpatroon over de ruiten. Op foto's van een stilstaand beeld was dat niet te zien, want dan middelt de kijker het weg. Of een straal iets
+  raakte hing af van waar de zoekstappen vielen. Nu zoekt hij eerst precies op waar de straal ergens achter verdwijnt, en beslist daarna of dat raak is.
 - **Staat het niet in beeld,** dan telt waar de straal de gevel raakt (`achterDeur`): in een deuropening is het de hal of de wachtkamer, ernaast baksteen. De plaats van de openingen is gemeten in het model.
   De kleur van de muur en van de donkere kamer is een schatting (C).
 - **De versie met dichte deuren** verandert niet, op de wachtkamer 's nachts en het hout binnen in de portalen na.
@@ -3349,11 +3351,11 @@ de wachtkamer hangt niets, en `toets_mist.mjs` slaagt. De vaste vlakken waar rui
 
 | ms per beeld, helder weer | voor | na |
 |---|---|---|
-| plein, recht voor de deuren | 7,12 | 7,01 |
-| plein, vlak bij een open deur | 6,89 | 6,76 |
-| perron, langs de deuren | 7,57 | 7,64 |
-| middenperron, ver van de deuren | 7,54 | 7,71 |
+| plein, recht voor de deuren | 7,09 | 6,95 |
+| plein, vlak bij een open deur | 6,77 | 6,78 |
+| perron, langs de deuren | 7,79 | 7,62 |
+| middenperron, ver van de deuren | 7,55 | 7,50 |
 
-  De verschillen vallen binnen de spreiding tussen de rondes (0,3 ms).
+  De verschillen vallen binnen de spreiding tussen de rondes (tot 0,6 ms).
 - Bekeken in Chrome (dag, nacht, regen, mist) en in WebKit in de telefoonstand, zonder fouten.
 - **Nog niet:** 's nachts valt er door de open deuren geen licht uit de hal op de stoep en het perron. Dat hoort in het gebakken licht. In de wachtkamer 3e klasse hangt nog geen lamp, dus die is 's nachts donker.
