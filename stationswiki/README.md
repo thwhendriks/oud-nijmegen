@@ -4,6 +4,12 @@
 
 De stationswiki verbindt 215 kaarten met 373 openbare broncodes en 27 hoofdstukken. De kleuren gelden voor de 156 interieurkaarten van 1935–1939. Bijgebouwen, zoekposten en eerdere indelingen hebben hun eigen beschrijving. Lees de [toelichting bij de kaartlagen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/leeswijzer) voor de betekenis van de kleuren en de grenzen van de reconstructie.
 
+## Kies een niveau
+
+[−1 Ondergronds](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/ondergronds) · [0 Begane grond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/begane-grond) · [+1 Verdieping](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/verdieping) · [Kap en zolders](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/kap) · [Torens](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#niveau/torens)
+
+De lijst en de legenda volgen het gekozen blad. Via de niveaus boven een kamernaam zie je waar de ruimte ligt. Een trap of opening kan op twee niveaus voorkomen. De keldertekeningen zijn afzonderlijke uitsneden en de dakruimtes liggen op verschillende hoogten. De vier rijen bij de torens tonen bouwdelen. De aanwezigheid van een vloer of doorgang blijft op verschillende plekken onzeker.
+
 ## Begin bij een vraag
 
 - [Wat zag je bij binnenkomst in de hal?](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#B1-04/vergelijk)

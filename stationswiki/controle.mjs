@@ -26,6 +26,11 @@ const element = () => ({
   add() {},
   replaceChildren() {},
   append() {},
+  appendChild() {},
+  setAttribute() {},
+  getBoundingClientRect() {
+    return { width: 920 }
+  },
   addEventListener() {},
 })
 const env = {
@@ -33,6 +38,7 @@ const env = {
   location: { href: root.href },
   window: { addEventListener() {} },
   document: {
+    createElementNS: element,
     getElementById(id) {
       return (elements[id] ??= element())
     },
@@ -47,7 +53,13 @@ assert.ok(code.trim().endsWith('route()'))
 runInNewContext(
   code.slice(0, code.lastIndexOf('route()')) +
     `
-this.app={C,S,D,entries,canonical,has,prose,byTerm,allText,sourcesMatching,norm,publicSite,
+this.app={C,S,D,entries,canonical,has,prose,byTerm,allText,sourcesMatching,norm,publicSite,floors,levelsFor,
+ rooms(level,detail){
+   view.value=detail
+   view.selectedIndex=0
+   mode.value='recon'
+   return [...render(level,'')]
+ },
  render(id,tab){
    chosen=id
    section=tab
@@ -76,6 +88,33 @@ assert.ok(publicSite)
 assert.equal(entries.length, 215)
 assert.equal(entries.filter((d) => d.grades.recon === 'r').length, 24)
 assert.equal(entries.filter((d) => d.grades.extra === 'r').length, 4)
+const { floors, levelsFor, rooms } = env.app
+const mapped = new Set()
+for (const [level, meta] of Object.entries(floors)) {
+  if (!meta.views) continue
+  for (const k of meta.sources) assert.ok(has(S, k), k)
+  for (const k of meta.extra || []) assert.ok(has(C, k), k)
+  const found = new Set()
+  for (const detail of Object.keys(meta.views)) {
+    if (detail === 'plein') continue
+    const ids = rooms(level, detail)
+    assert.ok(ids.length, detail)
+    for (const id of ids) {
+      assert.ok(levelsFor(id).includes(level), id + ' op ' + level)
+      found.add(id)
+      mapped.add(id)
+    }
+  }
+  for (const d of entries.filter((d) => d.grades.recon && levelsFor(d.id).includes(level))) {
+    assert.ok(found.has(d.id), d.id + ' ontbreekt op ' + level)
+  }
+}
+assert.equal(mapped.size, 156)
+assert.ok(!rooms('begane-grond', 'all').includes('C4-04'))
+assert.ok(rooms('ondergronds', 'tunnels').includes('C4-04'))
+assert.equal(rooms('torens', 'torenplan').length, 12)
+assert.deepEqual([...levelsFor('B1-06')], ['begane-grond'])
+assert.deepEqual([...levelsFor('C4-03')], ['begane-grond', 'ondergronds'])
 
 function links(markup) {
   assert.doesNotMatch(markup, /undefined|<iframe|Kopieer voor agent|href=""/)
@@ -86,9 +125,12 @@ function links(markup) {
       continue
     }
     assert.ok(url.startsWith('#'), url)
-    const [page, part] = url.slice(1).split('/').map(decodeURIComponent)
+    const [page, part, detail, id] = url.slice(1).split('/').map(decodeURIComponent)
     if (page === 'lees') assert.ok(has(D, part), url)
-    else if (page === 'bronnen') assert.ok(!part || has(C, part) || has(S, part), url)
+    else if (page === 'niveau') {
+      assert.ok(has(floors, part) && (!detail || has(floors[part].views, detail)), url)
+      if (id) assert.ok(has(C, id) && levelsFor(id).includes(part), url)
+    } else if (page === 'bronnen') assert.ok(!part || has(C, part) || has(S, part), url)
     else if (page !== 'onderzoek') assert.ok(has(C, page), url)
   }
 }
