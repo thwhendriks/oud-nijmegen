@@ -108,4 +108,15 @@ Alleen voor PEN2 en PEN3 toont de foto deze wisseling.</p>
 </tbody></table></div>
 <p><a href="metingen/plaatsen.json">Alle plaatsen, schalen en richtingen in JSON</a></p>
 </section>
-</main></body></html>
+</main>
+<script>
+// Het vaste bijschrift uit de collectie neemt een windrichting aan. Deze twee links geven een ooghoogte.
+for (const [stand, naam] of [['loopvlak', 'Vanaf de gaanderij'], ['hal', 'Vanaf de halvloer']]) {
+  const link = document.querySelector('a[href$="aanzicht=pen2-' + stand + '"]');
+  if (link) {
+    link.textContent = naam + ' ↗';
+    link.setAttribute('aria-label', 'PEN2 · ' + naam);
+  }
+}
+</script>
+</body></html>

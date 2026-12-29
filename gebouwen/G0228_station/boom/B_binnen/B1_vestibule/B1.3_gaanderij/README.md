@@ -105,6 +105,25 @@ lokken ertussen volgen de foto. Op het plaatsblad kun je de twee koppen over elk
 De uitvoertoets vergelijkt de posities en de draairichting van de driehoeken na spiegeling.
 Bij de vlakke plaat en de gedraaide profielen worden alleen de punten vergeleken.
 
+**Meting van de proef.** Aan weerszijden van de muil ligt de bovenkaak 78,8 mm voor de
+opstaande liprand. Halverwege de muil liggen beide sleuven 31,3 mm achter de brug
+ertussen. Die diepte volgt uit het model. De opname bevestigt de twee openingen.
+Op 72 mm links van het midden ligt de huid 6,4 mm dieper dan voorheen op 100 mm onder
+de plaat en 4,2 mm verder naar voren op 140 mm eronder. Zo vangt de rug onder het oog
+strijklicht. Vanaf de halvloer op 1,67 m ooghoogte verkort de muil sterk en verdwijnt
+de onderrand grotendeels achter de halsring. De foto vanaf de gaanderij laat meer zien.
+
+**Kaart C als vormproef.** Dit schetsblad van ChatGPT Images combineert de twee
+foto-uitsneden en het voor- en zijaanzicht van ronde één. Het is dus afhankelijk van het
+model. De overloop van oor naar jukbeen en de schaduw van de bovenlip zijn in Blender
+apart beproefd onder bewolking bij PEN2 en PEN3 en van dichtbij onder strijklicht. Een
+extra terugligging tot 6,5 mm onder de wenkbrauw en een rug tot 3,5 mm verder naar voren
+maken de donkere buitenhoek van het oog breder. De scan laat er een korte plooi zien.
+Een tot 4,5 mm hogere welving achter de lip verandert de slagschaduw nauwelijks.
+Deze extra ingrepen vervallen. Ook de scherpe ooglidsnede uit de vergroting, de
+versmalde schacht (op de kaart circa 67% van de plaatbreedte, in het model 82,8%)
+en de invulling van het middenblad leveren geen nieuwe brongegevens op.
+
 **Verdeling.** De [plaatskaart](../../../../ornamenten/gaanderijkapiteel-plaatsen.html) hoort
 bij de lokale collectie. De 16 grote kapitelen aan de zijbeuken en de 8 aan de middenbeuk staan
 per halve rij om en om gedraaid. De 8 kleine hebben geen draaiing. Buiten PEN2 en PEN3 is
@@ -134,8 +153,9 @@ het gebruik per plaats volgt na de beeldvergelijking en de beoordeling door Tim.
 
 ## Onderdelen
 
-- Niet opgedeeld. Het hek, het kapiteel en de roos zijn afdrukken van één origineel. De lichte kijker en het webmodel hebben in
-  plaats van de roos een eenvoudig blok.
+- Het hek en de roos worden herhaald. De kapitelen delen één gaas per uitvoering.
+  In de proefstand van #319 heeft PEN2 een eigen gaas. De lichte kijker en het webmodel
+  hebben in plaats van de roos een eenvoudig blok.
 
 ## Beantwoorde vragen
 

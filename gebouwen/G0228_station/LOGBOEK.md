@@ -4790,3 +4790,58 @@ van de steen niet zien. De spiegeling naar de achterzijde is een reconstructieke
 toets op de driehoeken vond 17 vlakken in de naad die na de spiegeling dubbel lagen.
 Ze liggen met alle drie de punten in het spiegelvlak. Daarom haalt ronde drie ze vóór het
 spiegelen uit de halve kelk, samen met eventuele verweesde punten.
+
+### #319 · Ronde drie · Codex GPT-6 · 29 december 2026
+
+De bouw duurde 76 s. In de drie nieuwe GLB's heeft elk punt op een raster van 1 µm een
+spiegelpunt. Elke getoetste driehoek in het snijwerk heeft een gespiegeld vlak met
+omgekeerde puntvolgorde. Geen losse punten en
+geen randfouten buiten de aansluitingen in de plaat en de schacht. De uitgangsvorm geeft
+een waarschuwing van de GLB-exporteur en 392 randfouten. De GLB van de oude steen heeft
+vier driehoeken minder dan het Blender-model. Vergelijking zonder schacht en aanzetsteen
+(afzonderlijk 1.340 driehoeken, 29.600 bytes).
+
+| GLB | Driehoeken | Bytes | Punten gemeten | p95 in mm |
+|---|---:|---:|---:|---:|
+| main | 49.560 | 1.096.880 | — | — |
+| proef | 97.658 | 1.855.348 | — | — |
+| gelijk | 49.518 | 986.784 | 27.322 | 0,200 |
+| licht | 1.998 | 74.820 | 27.322 | 6,020 |
+
+Eenzijdige kortste afstand vanaf punten van de twee volledige koppen naar het vereenvoudigde
+oppervlak. Dit is een maat voor het verlies bij uitdunnen. De lichte vorm verliest bij de
+mondhoek tot 9 mm overstek. De twee sleuven blijven afzonderlijk open. De oude lichte vorm
+heeft in de controle-export 2.300 driehoeken en 83.068 bytes, inclusief de langere objectnaam.
+De allerkleinste omtrek blijft 3.968 driehoeken voor de hele rij. De inbouwtoets verifieert
+alle 32 naam-, draai- en schaalcombinaties en de export in wereldassen van PEN2, PEN3 en KN4.
+
+De proef naar kaart C van ChatGPT Images kostte 26 s voor acht opnamen. Zie de afweging
+in [B1.3](boom/B_binnen/B1_vestibule/B1.3_gaanderij/README.md). De extra uitholling vervalt.
+Uit deze enkele proef is geen tijdwinst af te leiden.
+
+**Beelden.** De 56 Cycles-opnamen vergden samen 599 s rendertijd op Metal, exclusief
+opbouw en wachtrij. Dezelfde camera en steen per paar. Op de twee uitsneden uit F65733
+sluit de brede wenkbrauw zachter op het oor aan. Onder strijklicht volgt de rand van
+de linkerwang het jukbeen. De ooghoek blijft dieper beschaduwd dan bij diffuus licht.
+Bij regenlucht is de wang vlakker, in de avond valt het licht onder de bovenlip.
+De schaduw in de muil is op de bewolkte proef donkerder dan op de scan. Vanaf 1,67 m
+boven de halvloer zijn de veranderingen klein, ook in de zon. Op KN4 blijven de twee
+sleuven los van elkaar. De lichte versie is van dichtbij duidelijk hoekig.
+
+**Collectie en station.** De lokale collectie doorliep 29 beeldvergelijkingen op elk
+van de twee schermbreedtes (390 en 1380 px), de schuif voor de spiegeling, vier modellen
+en vijf lichtstanden in WebGL 2. In de eigen volledige kijker is alleen PEN2 vervangen.
+De bestaande groepen van ram12 zijn hergebruikt. Het licht van de oude steen is bij
+benadering overgedragen op de nieuwe. De plaatsproef bevat geen nieuwe lichtberekening
+van het station, wisselend weer of geluid. Voor de schaduw gelden de Cycles-opnamen.
+
+De export van PEN2 heeft `ornament = "gaanderijkapiteel"` en `ornament_plek = "pen2"`.
+Na verdeling van lange randen telt de groep 99.618 driehoeken op het fijnste en 95 op
+het grofste niveau. Het positieraster is 0,0153 mm. De twee WebGPU-standpunten op de
+korte kanten laadden alle 16 pagina's van het fijnste niveau zonder tekort.
+`toets_ornament.mjs` slaagde in de eigen kijker voor gaanderijkapiteel en ramshoorn.
+
+**Besluit open.** Alleen PEN2 is voorgesteld voor de gezamenlijke proef.
+PEN3, de overige 22 grote en alle 8 kleine kapitelen houden hun bestaande vorm.
+Tim beoordeelt eerst de wang, de spiegeling en de kleine maat. De hoofdthread legt
+de keuze per plaats vast na die beoordeling.
