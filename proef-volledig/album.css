@@ -1,0 +1,563 @@
+/* Een album op schoot. Alle typografie en textuur blijven lokaal. */
+#losAlbum {margin:0;background:#282219}
+#routeboek,#routeboek * {box-sizing:border-box}
+#routeboek {
+  --hand:"Bradley Hand","Segoe Print",cursive;
+  --druk:Georgia,"Times New Roman",serif;
+  --klein:"Avenir Next Condensed","Gill Sans","Arial Narrow",sans-serif;
+  --stempel:"American Typewriter","Courier New",monospace;
+  --roest:#88482c;
+  position:fixed;inset:0;margin:auto;max-width:none;max-height:none;width:100%;height:100%;
+  border:0;background:transparent;z-index:16;
+  padding:max(12px,env(safe-area-inset-top)) max(18px,4vw) max(20px,env(safe-area-inset-bottom));
+  font:17px/1.35 var(--klein);color:#fff3dc;overflow:hidden;overscroll-behavior:contain;
+  text-align:left;-webkit-font-smoothing:antialiased
+}
+#routeboek[open],#routeboek.afdalen,#losAlbum #routeboek {
+  display:grid;grid-template-rows:54px minmax(0,1fr);justify-items:center;gap:12px;
+}
+#routeboek.meerbladen {grid-template-rows:54px minmax(0,1fr) 76px}
+#routeboek::backdrop {background:transparent}
+#routeboek.afdalen,#routeboek.afdalen * {pointer-events:none}
+#routeboek .boekwaas {
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,#251c1240,#0e0b09aa),#140f0a75;
+  backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)
+}
+#routeboek :is(.boekbalk,.boekbladen) {position:relative;z-index:2}
+#routeboek [hidden] {display:none!important}
+#routeboek :is(button,a,summary) {color:inherit;cursor:pointer;touch-action:manipulation;text-underline-offset:3px}
+#routeboek button {display:grid;place-items:center;min-width:40px;min-height:40px;padding:0;border:0;background:none;margin:0;font:inherit}
+#routeboek svg {height:24px;width:24px;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#routeboek :is(button,a,summary,article):focus-visible {outline:2px solid currentColor;outline-offset:3px}
+#routeboek :is(h1,h2,p) {margin:0}
+#routeboek .boekbalk {display:flex;gap:16px;align-items:center;width:100%;text-shadow:0 2px 6px #150b03}
+#routeboek .boekbalk h1 {font:normal clamp(27px,2.4vw,36px)/1.2 var(--hand)}
+#routeboek .boekaantal {font-size:16px;opacity:.8}
+#routeboek .boekterug {margin-left:auto}
+#routeboek :is(button.boekterug,.boekvorige,.boekvolgende) {background:#1b150f61;border:1px solid #fff4d82e;border-radius:50%;width:44px;height:44px}
+#routeboek .boekleeg {text-align:center;margin:auto;max-width:340px;padding:8px;overflow:auto;max-height:100%}
+#routeboek .boekleeg svg {width:86px;height:76px;margin:0 0 16px}
+#routeboek .boekleeg h2 {font:normal 32px var(--druk);letter-spacing:-.03em}
+#routeboek .boekleeg p {margin:14px 0 24px;text-wrap:pretty;line-height:1.5;font-size:19px}
+#routeboek .boekloop {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;background:#53331e;color:#fff4dc;border-radius:25px;text-decoration:none}
+/* Band, snede en katernen. De buitenrand van het papier blijft vrij van de band. */
+#routeboek {
+  --vezels:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.61 .84' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h224v224H0z' filter='url(%23n)' opacity='.85'/%3E%3C/svg%3E");
+  --marmer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='350' height='350'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014' numOctaves='6' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0h350v350H0z' filter='url(%23n)'/%3E%3C/svg%3E");
+  --overhang:clamp(20px,2vw,26px);
+  --overhoogte:clamp(17px,2.85vh,22px);
+  --rug:0px;
+  --nerf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cfilter id='nerf' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.3 .36' numOctaves='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting surfaceScale='1.15' diffuseConstant='.84' lighting-color='white'%3E%3CfeDistantLight azimuth='230' elevation='38'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Cpath d='M0 0h224v224H0z' filter='url(%23nerf)'/%3E%3C/svg%3E");
+}
+#routeboek .boekpodium {
+  width:min(1220px,100%,166vh);height:min(740px,100%,66vw);align-self:center;position:relative;
+}
+/* Hier ligt alleen het opengeslagen vel. Leer en papier hebben elk hun eigen diepte. */
+#routeboek .boekstel {width:100%;height:100%;position:relative;color:#382917}
+#routeboek .boekopen {
+  position:absolute;inset:var(--overhoogte) var(--overhang);
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%;isolation:isolate;
+  touch-action:pan-y;
+}
+/* Ook de net uitstekende randen van de onderliggende vellen zijn beet te pakken. */
+#routeboek.meerbladen .boekopen::before,#routeboek.meerbladen .boekopen::after {
+  content:"";position:absolute;top:0;bottom:0;width:8px;cursor:grab;
+}
+#routeboek.meerbladen .boekopen::before {right:100%}
+#routeboek.meerbladen .boekopen::after {left:100%}
+#routeboek .bladzijde {
+  position:relative;height:100%;min-width:0;min-height:0;
+  background:linear-gradient(var(--naar),#260f06c9,#54280f80 1.7%,#92642f32 5%,#fff9e2a8 10%,#fff9e226 18%,transparent 27%,transparent 89%,#b3894933 99%,#71512e80),
+    radial-gradient(ellipse at 38% 30%,#fff7dd61,transparent 65%),
+    radial-gradient(ellipse at 78% 110%,#b77d3329,transparent 34%),
+    var(--pulp),var(--vezels),var(--marmer),#f6e8cd;
+  background-blend-mode:normal,normal,normal,soft-light,soft-light,soft-light,normal;
+  box-shadow:inset 1px 2px 3px #fff9dc70,inset -2px -3px 6px #8c4c153d;
+}
+#routeboek .bladzijde::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--sporen) center/100% 100%,var(--pulp),var(--vezels);opacity:.34;mix-blend-mode:multiply;
+}
+#routeboek .boeklinks::after {transform:scaleX(-1)}
+#routeboek .boeklinks .boekhouder {z-index:1}
+#routeboek .boeklinks {
+  --naar:270deg;border-radius:4px 0 0 4px;display:flex;flex-direction:column;align-items:center;
+  padding:7% 9% 9% 7%;gap:clamp(10px,2vh,19px);
+}
+#routeboek .boektekst {--naar:90deg;border-radius:0 4px 4px 0;padding:8% 6.8% 9% 10%}
+#routeboek .boekdraad {
+  position:absolute;left:50%;top:0;bottom:0;width:2px;transform:translateX(-1px);
+  display:flex;flex-direction:column;justify-content:space-around;align-items:center;pointer-events:none;
+  background:#391d0696;box-shadow:2px 1px 6px 1px #47240a52;
+}
+#routeboek .boekdraad i {
+  width:18px;height:4px;border-radius:40%;transform:rotate(-5deg);
+  background:repeating-linear-gradient(69deg,#bca67a47 0 1px,#21110842 1px 2px),linear-gradient(#8d5f30,#e4cb98 28%,#835534);
+  box-shadow:1px 2px 2px #341c0ba8,-3px 0 1px -1px #150903,3px 0 1px -1px #150903;
+}
+#routeboek .boekdraad i:nth-child(even) {transform:rotate(3deg)}
+#routeboek .boekfolio {position:absolute;pointer-events:none;bottom:3.1%;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px;color:#876642;font:italic 15px var(--druk)}
+#routeboek .boekfolio:not(:empty)::before,#routeboek .boekfolio:not(:empty)::after {content:"";width:22px;border-bottom:1px solid #a08863a1}
+/* Opgeplakte afdruk met vier losse, gevouwen fotohoekjes. */
+#routeboek .boeklinks.metpaar {padding-top:5%;padding-bottom:8%}
+#routeboek .boekmontage {flex:1 1 0;min-height:0;min-width:0;width:100%;container-type:size;display:grid;place-items:center;user-select:none}
+#routeboek .boekhouder {position:relative;width:fit-content;transform:rotate(-1.7deg);box-shadow:2px 5px 7px #47240961,1px 1px 2px #64391591}
+#routeboek .boekpapier,.reispapier {
+  position:relative;padding:12px 12px 0;color:#583d2b;
+  background:linear-gradient(152deg,#fff8eb,#ffefd8 72%,#ead3b0);
+  clip-path:var(--snijrand,none);box-shadow:inset 0 0 14px #91633752;
+}
+#routeboek .boekpapier::after,.reispapier::after {content:"";position:absolute;inset:0;background:var(--vezels);opacity:.25;pointer-events:none;mix-blend-mode:multiply}
+#routeboek .boekhoek {
+  position:absolute;pointer-events:none;display:block;width:clamp(24px,8cqw,39px);aspect-ratio:1;
+  background:linear-gradient(135deg,#151312 1%,#4a4034 36%,#211b16 42%,#c2a677 43% 45%,#221c17 46%,#13110d 49%,#7546239c 50%,transparent 54%);
+  border-radius:2px;
+}
+#routeboek .lb {left:-4px;top:-4px}
+#routeboek .rb {right:-4px;top:-4px;transform:rotate(90deg)}
+#routeboek .lo {left:-4px;bottom:-4px;transform:rotate(-90deg)}
+#routeboek .ro {right:-4px;bottom:-4px;transform:rotate(180deg)}
+#routeboek .boekfoto {position:relative;display:block;cursor:zoom-in;overflow:hidden;touch-action:pan-y}
+#routeboek .boekfoto[aria-pressed=true] {cursor:zoom-out}
+#routeboek .boekfoto img {display:block;width:auto;height:auto;max-width:calc(100cqw - 25px);max-height:calc(100cqh - 58px);transition:transform 300ms cubic-bezier(.23,1,.32,1)}
+#routeboek .boekdetail {position:absolute;right:9px;bottom:9px;font:14px/1.1 var(--klein);padding:7px 11px;background:#1a110bb8;color:#fff4db;border-radius:20px}
+#routeboek .boekvoet,#routeboek .boekregel,#routeboek .boekbron {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#routeboek .boekvoet {height:43px;padding:2px 8px 4px;container:bijschrift / inline-size;white-space:nowrap;overflow:hidden}
+#routeboek .boekvoet span {font:clamp(15px,4.7cqw,24px)/1.15 var(--hand)}
+#routeboek .boekvoet i {font:clamp(10px,2.7cqw,13px)/1.3 var(--stempel);letter-spacing:.02em}
+#routeboek .boekextra {width:100%;max-width:510px;max-height:51%;overflow:auto;scrollbar-width:thin}
+#routeboek .boekpaar {display:flex;gap:21px;justify-content:center;margin:0 auto 3px;border-bottom:1px solid #79502a57}
+#routeboek .boekpaar button {padding:0 9px 4px;min-height:36px;opacity:.73}
+#routeboek .boekpaar [aria-pressed=true] {opacity:1;box-shadow:0 1.5px #864726}
+#routeboek .boekbron {font-size:16px}
+#routeboek .boekbron button {min-height:32px;text-decoration:underline;text-underline-offset:4px}
+#routeboek .boekextra p {font:italic 16px/1.35 var(--druk);min-height:2.7em;margin-top:3px}
+#routeboek :is(.boekrechts,.boekinhoud){
+  height:100%;min-width:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+  scrollbar-color:#81572f80 transparent;scrollbar-width:thin;padding:4px 3.5% 0 3px;
+}
+#routeboek .boektekst .boeklees {
+  position:absolute;bottom:1%;right:9%;font:15px/1 var(--klein);min-height:32px;
+  color:#734325;display:flex;align-items:center;
+}
+#routeboek .boektekst:has(.boeklees:not([hidden])) .boekrechts {mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+#routeboek .boekregel {margin-bottom:clamp(15px,2.3vh,26px);color:#745337}
+#routeboek .boekregel span {font:clamp(20px,1.8vw,27px)/1.15 var(--hand)}
+#routeboek .boekregel i {font:14px/1.3 var(--stempel);letter-spacing:.04em;border:1.5px solid var(--roest);padding:3px 8px;color:var(--roest);transform:rotate(3deg)}
+#routeboek .boekrechts h2 {font:normal clamp(27px,min(2.85vw,4.7vh),42px)/1.07 var(--druk);letter-spacing:-.035em;text-wrap:balance;margin:0 0 .58em}
+#routeboek .boekverhaal p {font:clamp(16px,min(1.37vw,2.23vh),19px)/1.46 var(--druk);margin-bottom:1em}
+#routeboek details {border:0;background:none;border-block:1px solid #7d50344a;font:17px/1.3 var(--klein);color:#673c25}
+#routeboek summary {display:flex;align-items:center;justify-content:space-between;padding:13px 0;list-style:none}
+#routeboek summary::-webkit-details-marker {display:none}
+#routeboek details summary::after {content:"+";font:21px/1 var(--druk);color:inherit;letter-spacing:normal}
+#routeboek details[open] summary::after {content:"−"}
+#routeboek details small {display:block;margin-bottom:8px;line-height:1.45}
+#routeboek details a {display:block;padding:6px 0}
+#routeboek details a:last-child {margin-bottom:10px}
+/* Schutblad en register. Alleen al gevonden afdrukken krijgen een regel. */
+#routeboek .schutblad {
+  background:linear-gradient(90deg,transparent 80%,#150e0675),var(--vezels),var(--marmer),
+    repeating-radial-gradient(ellipse at 50% 50%,#41483a 0 2px,#444c3f 2px 6px);
+  background-blend-mode:normal,overlay,soft-light,normal;box-shadow:inset 0 0 34px #170f09b8
+}
+#routeboek .boekexlibris {display:grid;place-items:center;height:100%;width:100%}
+#routeboek .boeketiket {
+  text-align:center;display:grid;justify-items:center;gap:clamp(7px,2vh,20px);
+  background:linear-gradient(156deg,#fff1ce,#dbc399);color:#4a3421;
+  box-shadow:inset 0 0 18px #95632d85,1px 3px 4px #110d07a1;
+  border:7px solid #ead3ac;outline:3px double #806038;outline-offset:-10px;
+  padding:clamp(18px,4.2vh,53px) 7%;width:94%;transform:rotate(-.75deg);
+}
+#routeboek .boeketiket svg {width:53%;height:auto}
+#routeboek .boeketiket span {font:14px var(--stempel);text-transform:uppercase;letter-spacing:.24em}
+#routeboek .boeketiket b {font:normal clamp(22px,2.6vw,37px)/1.1 var(--druk);letter-spacing:-.03em}
+#routeboek .boeketiket em {font:clamp(16px,1.66vw,22px) var(--hand)}
+#routeboek .boekinhoud h2 {margin-bottom:6%;font:clamp(30px,3vw,44px) var(--hand);color:#653b26;transform:rotate(-1deg)}
+#routeboek .boekinhoud button {display:flex;align-items:baseline;width:100%;padding:8px 0;gap:7px;text-align:left;font:clamp(19px,1.8vw,25px)/1.3 var(--hand)}
+#routeboek .boekinhoud button i {flex:auto;border-bottom:1px dotted #9d815c;min-width:12px}
+#routeboek .boekinhoud button span:last-child {color:#783d24}
+/* De bladzijden blijven in de normale leesvolgorde onder het omslaande blad. */
+#routeboek :is(.boekbeweging,.boeklens,.boekvel) {position:absolute;inset:0;pointer-events:none}
+/* De draad blijft op de vouw liggen. Alleen het omkrullende vel en zijn
+   schaduw gaan eroverheen. De houder zelf vormt geen eigen stapelcontext. */
+#routeboek .boekvast {z-index:2;width:50%}
+#routeboek .boekdraad {z-index:3}
+#routeboek .boekval {
+  position:absolute;inset:0;z-index:4;overflow:hidden;
+  clip-path:polygon(0 1.7%,36% 0,45% .55%,50% 2.7%,55% .55%,64% 0,100% 1.7%,100% 98.2%,64% 100%,55% 99.45%,50% 97.3%,45% 99.45%,36% 100%,0 98.2%);
+}
+#routeboek .boekschaduw {
+  left:50%;width:50%;transform-origin:0 50%;
+  background:linear-gradient(90deg,#31180490,#3b210f57 62%,#4624102e 84%,transparent);
+}
+@media(max-width:760px),(max-aspect-ratio:4/5) {
+  #routeboek .boekval {clip-path:none}
+  #routeboek .boekval.vanlinks {transform:scaleX(-1)}
+  #routeboek .boekschaduw {left:0;width:100%}
+}
+#routeboek .boeklens {z-index:5}
+#routeboek .boekvel,#routeboek .boekstrook {transform-style:preserve-3d}
+#routeboek :is(.boekvast,.boekschaduw,.boekstrook,.boekuitsnede) {position:absolute;top:0;height:100%}
+#routeboek .boekvlak {position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;contain:layout paint}
+#routeboek .keerzijde {transform:rotateY(180deg)}
+#routeboek .boekschakering {position:absolute;inset:0;background:linear-gradient(var(--lichtkant),#331a0b,#452512a6 56%,#3e200d47) no-repeat}
+#routeboek :is(.bladert,.kaftbinnen) .boekfoto img {transition:none}
+#routeboek .bladert>.bladzijde {pointer-events:none}
+.albumreis {
+  position:fixed;pointer-events:none;z-index:10;transform-origin:center;filter:drop-shadow(3px 9px 10px #27110560);
+  font:clamp(18px,min(2.4vw,3.8vh),32px)/1 "Bradley Hand","Segoe Print",cursive;
+}
+.albumreis .reispapier {display:grid;height:100%}
+.albumreis img {display:block;width:100%;height:100%;min-height:0;min-width:0}
+.albumreis span {align-self:center;padding:0 6px}
+#routeboek .boekbladen,#routeboek .boekrij {display:flex;align-items:center;justify-content:center;gap:12px;min-width:0}
+#routeboek .boekbladen {max-width:100%;margin-top:8px}
+#routeboek .boekrij {overflow-x:auto;justify-content:start;padding:9px 5px;scrollbar-width:none}
+#routeboek .boekrij button {flex:none;width:66px;height:51px;opacity:.66;background:#fff2d6;padding:3px 3px 6px;transform:rotate(-2deg);box-shadow:0 3px 6px #0005}
+#routeboek .boekrij button:nth-child(even) {transform:rotate(2deg)}
+#routeboek .boekrij button[aria-pressed=true] {opacity:1;transform:translateY(-3px);outline:1.3px solid #ffedd5;outline-offset:3px}
+#routeboek .boekrij :is(img,canvas) {display:block;width:100%;height:100%;max-height:42px;object-fit:cover}
+#routeboek .boekbladen>button {flex:none}
+#routeboek .boekbladen button:disabled {opacity:.33;cursor:default}
+@media(prefers-reduced-motion:no-preference) {
+  #routeboek .boekbladen button {transition:scale 120ms cubic-bezier(.23,1,.32,1)}
+  #routeboek .boekbladen button:enabled:active {scale:.97}
+}
+#routeboek .boekbegin {border-radius:50%;width:42px;height:42px}
+#routeboek .boekbegin svg {width:22px}
+#routeboek .boekbegin[aria-pressed=true] {background:#fff1dc31}
+#routeboek .boekzijde {font-size:16px;border-bottom:1px solid #fff3dc8c;padding:0 4px}
+@media(hover:hover) and (pointer:fine) {
+  #routeboek :is(button.boekterug,.boekvorige,.boekvolgende,.boekbegin):enabled:hover {background:#1b150fd1}
+  #routeboek .boekrij button:hover {opacity:1}
+  #routeboek .boekinhoud button:hover {color:#843612;text-decoration:underline}
+  #routeboek .boekmontage {cursor:grab}
+  #routeboek .boekopen:active {cursor:grabbing}
+}
+@container bijschrift (max-width:315px) {
+  #routeboek .boekvoet i {display:none}
+  #routeboek .boekvoet span {font-size:clamp(11px,8cqw,20px);margin:auto}
+}
+@container (max-height:345px) or (max-width:330px) {
+  #routeboek .boekvoet i {display:none}
+  #routeboek .boekvoet {justify-content:center;height:33px;padding:0}
+  #routeboek .boekvoet span {font-size:min(19px,8cqw,6cqh)}
+  #routeboek .boekfoto img {max-height:calc(100cqh - 48px)}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5) {
+  #routeboek {padding:8px 10px max(11px,env(safe-area-inset-bottom))}
+  #routeboek .boekpodium {width:min(100%,610px);height:min(100%,800px)}
+  #routeboek .boekopen {grid-template-columns:100%}
+  #routeboek .boekdraad {left:0}
+  #routeboek .boekdraad i {width:10px}
+  #routeboek .boeklinks {--naar:90deg;padding:7% 6.5% 10% 8%;gap:16px}
+  #routeboek .boeklinks.metpaar {padding-bottom:max(46px,6.5vh)}
+  #routeboek .boektekst {padding:9% 5% max(46px,6.5vh) 8%}
+  #routeboek .boekrij button {width:51px;height:43px}
+  #routeboek .boekrij :is(img,canvas) {max-height:34px}
+  #routeboek .boekbladen,#routeboek .boekrij {gap:6px}
+  #routeboek .boekextra p {font-size:15px}
+  #routeboek .boekbron {font-size:15px}
+  #routeboek .boekbalk {gap:8px}
+  #routeboek .boekbalk a {font-size:14px}
+}
+@media(max-height:650px) {
+  #routeboek {padding-block:5px;row-gap:5px}
+  #routeboek.meerbladen {grid-template-rows:44px minmax(0,1fr) 58px;gap:5px}
+  #routeboek .boekbladen {margin:0}
+  #routeboek .boekrij button {height:40px;width:50px}
+  #routeboek .boekrij :is(img,canvas) {max-height:31px}
+  #routeboek :is(.boeklinks,.boektekst) {padding-block:4vh 6.5vh}
+  #routeboek .boeklinks {gap:9px}
+  #routeboek .boekfolio {bottom:1.6%;font-size:13px}
+  #routeboek .boektekst .boeklees {min-height:25px;bottom:0}
+}
+@media(max-height:490px) {
+  #routeboek .boekextra {max-height:40%}
+  #routeboek .boekvoet {display:none}
+  #routeboek .boekpapier {padding:6px}
+  #routeboek .boekfoto img {max-height:calc(100cqh - 12px)}
+  #routeboek .boeketiket svg {display:none}
+  #routeboek .boekdetail {font-size:12px;padding:4px 8px}
+}
+@media(prefers-reduced-motion:reduce){#routeboek .boekfoto img {transition:none}}
+/* Voorplat, scharnier en binnenzijde. De rug blijft op dezelfde as draaien. */
+#routeboek .boektekst:has(.boekleeg:not([hidden])) {display:flex}
+#routeboek .boekbasis {position:absolute;inset:0;pointer-events:auto}
+#routeboek .klapt>.boekbasis {left:50%;overflow:hidden;transform-origin:0 50%}
+#routeboek .klapt>.boekbasis>.boekstel {width:200%;left:-100%}
+#routeboek .kaft,#routeboek .kaftschaduw {
+  position:absolute;left:50%;right:0;top:0;bottom:0;pointer-events:none;
+  transform-origin:left center;
+}
+#routeboek .kaft {transform-style:preserve-3d}
+#routeboek .kaftschaduw>div {position:absolute;inset:var(--overhoogte) var(--overhang) var(--overhoogte) var(--rug);transform-origin:0 50%;background:linear-gradient(90deg,#2c1408c9,#36110779 70%,#1d0b0400);border-radius:0 12px 12px 0}
+#routeboek .kaftvoor,#routeboek .kaftbinnen {position:absolute;inset:0;backface-visibility:hidden}
+#routeboek .kaftbinnen {transform-origin:0 50%;transform:rotateY(180deg) translateX(-100%);overflow:hidden}
+#routeboek .kaftbinnen .boekstel {width:200%}
+#routeboek .kaftvoor {
+  container-type:size;isolation:isolate;border-radius:7px var(--ronding) var(--ronding) 7px;
+  background:linear-gradient(94deg,#1c090483,transparent 11%,#f6b97f14 39%,transparent 60%),
+    radial-gradient(ellipse at 38% 25%,#995c3d73,transparent 64%),var(--vezels),var(--marmer),
+    linear-gradient(128deg,#713520,#582616 46%,#432014 82%,#62301d);
+  background-blend-mode:normal,normal,overlay,soft-light,normal;
+  box-shadow:inset 1px 2px 2px #f4cf97b3,inset -2px -3px 4px #180904ee,inset 0 0 12px #200a04a8,
+    0 2px 0 #31120a,0 3px 4px #1a0805ae;
+  color:#e7c386;
+}
+#routeboek .kaftvoor::before {content:"";position:absolute;inset:1.55% 1.65%;border-radius:7px;border:1px dashed #dba365a6;box-shadow:0 0 0 1px #230f0759}
+#routeboek .kaftvoor::after {content:"";position:absolute;inset:0;border-radius:inherit;background:var(--nerf);mix-blend-mode:soft-light;opacity:.62}
+#routeboek .kaftband {
+  position:absolute;inset:0 auto 0 0;width:8%;border-radius:9px 0 0 9px;
+  display:flex;flex-direction:column;justify-content:space-between;padding-block:12%;
+  background:linear-gradient(90deg,#18080492,#ba754959 21%,#eed09b29 36%,#42140a26 70%,#190805ce 84%,#edbb753a 93%,transparent);
+}
+#routeboek .kaftband i {height:4%;width:81%;border-radius:4px;background:linear-gradient(#1b0704a6,#f5bd843b 21%,#300e030f 48%,#19060091 87%,#f0aa613b);box-shadow:0 1px 1px #1c080490}
+#routeboek .kaftkader {
+  position:absolute;inset:5.8% 6.3% 5.8% 11.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid #deb87bab;outline:1px solid #deb47487;outline-offset:4px;box-shadow:0 0 0 2px #39160882,inset 0 0 3px #150601ab;
+  text-shadow:0 -1px 1px #160903,0 1px 0 #371406;
+}
+#routeboek .kaftkader>i {position:absolute;width:min(11cqw,11cqh);aspect-ratio:1}
+#routeboek .kaftkader>i:nth-of-type(1) {top:2%;left:2%}
+#routeboek .kaftkader>i:nth-of-type(2) {top:2%;right:2%;transform:rotate(90deg)}
+#routeboek .kaftkader>i:nth-of-type(3) {bottom:2%;right:2%;transform:rotate(180deg)}
+#routeboek .kaftkader>i:nth-of-type(4) {bottom:2%;left:2%;transform:rotate(-90deg)}
+#routeboek .kaftkader i svg {width:100%;height:100%}
+#routeboek .kaftkader svg {filter:drop-shadow(0 1px .4px #240e06);stroke-width:1.25}
+#routeboek .kaftkader span {margin:5cqh 0 1.6cqh;text-transform:uppercase;text-indent:.42em;font:normal min(3cqw,3cqh)/1.1 var(--druk);letter-spacing:.42em}
+#routeboek .kaftkader b {font:normal min(8.15cqw,8.5cqh)/1.12 var(--druk);letter-spacing:-.04em;color:#f5d69c}
+#routeboek .kaftgevel {width:82%;height:auto;max-height:25cqh}
+#routeboek .kaftwiel {margin-top:5.8cqh;display:flex;align-items:center;justify-content:center;gap:4%;width:72%}
+#routeboek .kaftwiel svg {width:42%;height:auto;max-height:8cqh}
+#routeboek .kaftwiel::before,#routeboek .kaftwiel::after {content:"";flex:1;height:1px;background:currentColor;opacity:.8}
+#routeboek .boekruimte.plakt .kaftbinnen .boekhouder {visibility:hidden}
+@media(max-width:760px),(max-aspect-ratio:4/5) {
+  #routeboek .boekbasis {transform-origin:0 50%}
+  #routeboek .klapt>.boekbasis {left:0}
+  #routeboek .klapt>.boekbasis>.boekstel {width:100%;left:0}
+  #routeboek .kaft,#routeboek .kaftschaduw {left:0}
+  #routeboek .kaftbinnen {inset:var(--overhoogte) var(--overhang);background:var(--marmer),#e2cbac;background-blend-mode:soft-light;border-radius:3px}
+}
+
+/* Het kijkpunt blijft boven de rug. Het boek ligt onder een kleine hoek
+   en beweegt als één voorwerp. Tekst en bediening blijven op hun vlak. */
+#routeboek .boekpodium {
+  perspective:clamp(2400px,320vw,4300px);perspective-origin:50% 60%;
+  --dikte:calc(var(--stapel) + var(--karton));
+  --karton:clamp(5px,.55vw,7px);
+  --ronding:12px;
+  --stapel:1px;
+  --rust:translate3d(0,-1%,0) rotateZ(-.35deg) rotateX(13deg) rotateY(-.8deg) scale(.989) translateX(0%);
+}
+#routeboek .boekruimte {
+  position:absolute;inset:0;transform-style:preserve-3d;transform:var(--rust);pointer-events:none;
+}
+#routeboek .boekhelft,#routeboek .boekblok,#routeboek .boekplat,#routeboek .papierstapel {
+  position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none;
+}
+#routeboek .boekhelft {left:50%}
+#routeboek .boekhelft.rechts .boekblok {transform:rotateX(180deg)}
+#routeboek .boekhelft.links {transform:rotateY(-180deg)}
+#routeboek .klapt>.boekhelft.links {display:none}
+#routeboek .boekrug {
+  display:none;position:absolute;top:2px;bottom:2px;left:50%;width:calc(2 * var(--dikte));
+  transform-origin:0 50%;pointer-events:none;border-radius:2px;
+  background:var(--nerf),linear-gradient(90deg,#250e07,#69351d 28%,#87492c 51%,#58291a 88%,#281007);
+  background-blend-mode:soft-light,normal;
+  box-shadow:inset 0 2px 2px #d3915d8a,inset 0 -3px 4px #210c05;
+}
+/* De rug werd tijdens de draaiing voor ieder beeld opnieuw getekend. */
+#routeboek .klapt>.boekrug {display:block;will-change:transform}
+
+/* Het plat begint pas onder de laatste vellen. De omslag heeft rondom een
+   eigen rand, ook wanneer we bijna evenwijdig langs het papier kijken. */
+#routeboek .boekplat {--diepte:var(--karton);transform:translateZ(var(--stapel))}
+#routeboek .binnenleer {
+  position:absolute;inset:0;transform:rotateY(180deg);border-radius:var(--ronding) 3px 3px var(--ronding);backface-visibility:hidden;
+  --inval:153deg;--randlicht:inset 2px 3px 4px #f4bf8066,inset -2px -3px 5px #2a0f07a1;
+  background:linear-gradient(90deg,transparent 90%,#27100888 94%,#d89b6059 96%,#210c07ad),
+    var(--nerf),var(--marmer),linear-gradient(var(--inval),#905338,#602c1b 54%,#723722 80%,#522414);
+  background-blend-mode:normal,soft-light,soft-light,normal;
+  box-shadow:inset 0 0 0 1px #35160b,var(--randlicht);
+}
+#routeboek .boekhelft.rechts .binnenleer {
+  --inval:333deg;--randlicht:inset -2px -3px 4px #f4bf8066,inset 2px 3px 5px #2a0f07a1;
+}
+#routeboek .binnenleer::before {
+  content:"";position:absolute;inset:5px 0 5px 5px;border:1px dashed #d59a5fa8;
+  border-right:none;border-radius:6px 0 0 6px;box-shadow:-1px 0 2px #2c0f059e;
+}
+/* Het papier sluit aan op het leer. Alleen de van het licht af
+   gekeerde randen werpen een zichtbare schaduw op de binnenkant. */
+#routeboek .papierval {
+  position:absolute;inset:calc(var(--overhoogte) + 4px) var(--rug) calc(var(--overhoogte) - 3px) calc(var(--overhang) - 3px);
+  transform-origin:0 50%;border-radius:3px;background:#30130480;
+  box-shadow:1px 2px 4px -1px #190c07a8,2px 4px 7px -2px #200f0870;
+}
+#routeboek .boekhelft.rechts .papierval {
+  top:calc(var(--overhoogte) - 3px);bottom:calc(var(--overhoogte) + 4px);
+  box-shadow:-1px -2px 4px -1px #190c07a8,-2px -4px 7px -2px #200f0870;
+}
+#routeboek .boekkant {
+  position:absolute;backface-visibility:hidden;transform-origin:0 0;
+}
+#routeboek .onderkant,#routeboek .bovenkant {
+  --as:bottom;--langs:right;left:0;width:100%;height:var(--diepte);
+}
+#routeboek .onderkant {top:100%;transform:translateZ(var(--diepte)) rotateX(-90deg)}
+#routeboek .bovenkant {top:0;transform:rotateX(90deg)}
+#routeboek .boeksnee,#routeboek .rugkant {
+  --as:right;--langs:bottom;top:0;height:100%;width:var(--diepte);
+}
+#routeboek .boeksnee {left:100%;transform:translateZ(var(--diepte)) rotateY(90deg)}
+#routeboek .rugkant {left:0;transform:rotateY(-90deg);backface-visibility:visible}
+#routeboek .boekplat .boekkant {
+  background:var(--vezels),linear-gradient(to var(--as),#271007,#7a4329 23%,#5b2b1c 57%,#351409 85%,#210b05);
+  background-blend-mode:overlay,normal;
+}
+#routeboek .boekplat :is(.onderkant,.bovenkant) {width:calc(100% - var(--ronding) + .4px)}
+#routeboek .boekplat .boeksnee {top:calc(var(--ronding) - .4px);height:calc(100% - 2 * var(--ronding) + .8px)}
+#routeboek .platronding {
+  --as:right;left:calc(100% - var(--ronding));top:var(--ronding);width:var(--karton);
+  /* Vier koorden van 22,5 graden, met een kleine overlap tegen subpixelkieren. */
+  height:calc(2 * var(--ronding) * sin(11.25deg) + .8px);
+  transform:translateZ(var(--karton)) rotateZ(var(--hoek))
+    translate(calc(var(--ronding) * cos(11.25deg)), -50%) rotateY(90deg);
+}
+#routeboek .platronding.onderboog {top:calc(100% - var(--ronding))}
+#routeboek .papierstapel {
+  --diepte:var(--stapel);inset:var(--overhoogte) var(--overhang) var(--overhoogte) var(--rug);
+}
+#routeboek .papierstapel .boekkant {
+  background:linear-gradient(to var(--langs),#48240f96,transparent 12%,#fff5cd1f 57%,#552b104a 94%,#46260c99),
+    var(--vezels),linear-gradient(to var(--as),#7755358f,#fff3cc 22%,#d1b88a 60%,#96754e) center / var(--snede,100% var(--velbreedte)),#ceb186;
+  background-blend-mode:normal,soft-light,normal,normal;
+}
+#routeboek .papierstapel .boeksnee {
+  --snede:var(--velbreedte) 100%;left:calc(100% + 5px);
+  top:-5px;height:calc(100% + 10px);
+  clip-path:polygon(0 0,100% calc(1.7% + 5px),100% calc(98.3% - 5px),0 100%);
+}
+#routeboek .papierstapel :is(.bovenkant,.onderkant) {width:calc(100% + 5px)}
+#routeboek .papierstapel .bovenkant {top:-5px}
+#routeboek .papierstapel .onderkant {top:calc(100% + 5px)}
+/* Alleen tijdens het klappen kijk je tegen deze dwarsvlakken aan.
+   In leesstand zouden hun dunne randen door een gebogen vel kunnen steken.
+   De rugkant houdt haar maat voor het meten van de papierdikte. */
+#routeboek .boekruimte:not(.klapt) .boekhelft :is(.bovenkant,.onderkant,.rugkant) {visibility:hidden}
+#routeboek .boekruimte:not(.klapt) .binnenleer {outline:1px solid #351609}
+#routeboek .papierstapel .rugkant {
+  background:var(--vezels),linear-gradient(90deg,#2c1109,#743820 12%,#9f6037 38%,#522414 90%,#2d1109);
+  background-blend-mode:overlay,normal;
+}
+#routeboek .katern {
+  position:absolute;left:0;top:calc(-1 * var(--kop));width:calc(100% + var(--snij));
+  height:calc(100% + var(--kop) + var(--voet));
+  transform-origin:0 50%;visibility:hidden;backface-visibility:hidden;
+  fill:hsl(37 45% var(--tint));stroke:#57330a68;stroke-width:.65;
+}
+#routeboek .kaftvoor {transform:translateZ(var(--dikte));overflow:hidden}
+#routeboek .kaftlicht {
+  position:absolute;inset:-10% -55%;pointer-events:none;opacity:0;
+  background:linear-gradient(101deg,transparent 30%,#ffda9140 44%,#fff4c96e 49%,#ffedb71f 55%,transparent 70%);
+  mix-blend-mode:soft-light;
+}
+#routeboek .kaftkader {filter:drop-shadow(0 -1px .4px #341808d9) drop-shadow(0 1px .4px #ffcd834f)}
+#routeboek .kaftkader b {
+  background:linear-gradient(105deg,#dbad60,#ffebac 26%,#ecbe7c 53%,#ffe4a0 78%,#e0ad63);
+  background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none;
+}
+/* De bovenste vellen lichten bij de vouw iets op. */
+#routeboek .boeklinks {
+  clip-path:polygon(0 1.7%,48% .85%,72% 0,80% .05%,86% .25%,90% .55%,94% 1.05%,97.2% 1.7%,100% 2.7%,100% 97.3%,97.2% 98.3%,94% 98.95%,90% 99.45%,86% 99.75%,80% 99.95%,72% 100%,48% 99.15%,0 98.2%);
+}
+#routeboek .boektekst {
+  clip-path:polygon(0 2.7%,2.8% 1.7%,6% 1.05%,10% .55%,14% .25%,20% .05%,28% 0,52% .85%,100% 1.7%,100% 98.2%,52% 99.15%,28% 100%,20% 99.95%,14% 99.75%,10% 99.45%,6% 98.95%,2.8% 98.3%,0 97.3%);
+}
+#routeboek .boekdraad {top:2.6%;bottom:2.6%}
+#routeboek .boektekst .boeklees {bottom:1.75%}
+#routeboek .boekfolio {bottom:3.4%}
+@media(max-width:760px),(max-aspect-ratio:4/5) {
+  #routeboek .boekpodium {
+    --karton:4px;perspective:2500px;
+    --overhang:14px;--overhoogte:14px;--rug:var(--overhang);
+    --rust:translate3d(0,-.32%,0) rotateZ(0deg) rotateX(5deg) rotateY(0deg) scale(.993) translateX(0%);
+  }
+  #routeboek .boekhelft.links {display:none}
+  #routeboek .boekhelft.rechts {left:0}
+  #routeboek .boekrug {left:0}
+  #routeboek .katern {border-radius:3px;background:hsl(37 45% var(--tint))}
+  #routeboek .katern path {display:none}
+  #routeboek .papierstapel .boeksnee,#routeboek .boeklinks,#routeboek .boektekst {clip-path:none}
+}
+@media(max-height:650px) {
+  #routeboek .boekfolio {bottom:2.4%}
+  #routeboek .boektekst .boeklees {min-height:22px;bottom:1.6%}
+}
+
+#routeboek .boekdruk {position:absolute;left:0;top:0;z-index:-1;pointer-events:none;color:#382917}
+#routeboek .boekproef {position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:100%}
+@media(max-width:760px),(max-aspect-ratio:4/5) {
+  #routeboek .boekproef {grid-template-columns:100%}
+}
+#routeboek :is(.boekvast,.boekvlak)>canvas {display:block;width:100%;height:100%;position:static}
+
+#routeboek div.boekdruk {opacity:0}
+#routeboek :is(canvas.boekonder,canvas.boekboog) {display:block;position:absolute;pointer-events:none}
+#routeboek canvas.boekonder {inset:0;width:100%;height:100%;z-index:2}
+#routeboek canvas.boekboog {left:-2%;top:-13%;width:104%;height:126%;z-index:5}
+/* De opkomst van het 3D-station geldt alleen voor het canvas van de wandeling. */
+#routeboek canvas {opacity:1;transition:none;touch-action:inherit}
+/* Zodra het ondervel de leesstand overneemt, hoeven de grote foto's
+   erachter niet opnieuw te worden gerasterd bij het kantelen. */
+#routeboek .boekopen:has(>canvas.boekonder)>.bladzijde {opacity:0}
+
+/* Beide hoofdstukken zitten in dezelfde band. */
+#routeboek .boekdelen {
+  position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;
+  align-items:center;padding:3px;background:#1f170f75;border:1px solid #fff4d82e;border-radius:28px
+}
+#routeboek .boekdelen button {
+  display:flex;gap:8px;align-items:center;min-height:37px;padding:0 16px;
+  color:#fff3dcdd;border-radius:24px;font:16px var(--klein)
+}
+#routeboek .boekdelen button:disabled {opacity:.55;cursor:default}
+#routeboek .boekdelen span {font:13px var(--stempel);opacity:.75}
+#routeboek .boekdelen [aria-pressed=true] {color:#352112;background:#fae9c9}
+#routeboek .boekdelen button:enabled:hover:not([aria-pressed=true]) {background:#fff3dc1a}
+#routeboek .boekinhoud h3 {margin:1em 0 .45em;color:#78442c;font:14px var(--stempel);text-transform:uppercase;letter-spacing:.1em}
+#routeboek .boekinhoud h2 {margin-bottom:3%}
+#routeboek .boekrij button.eerstefoto {margin-left:18px}
+#routeboek .boekrij button.eerstefoto::before {
+  content:"";position:absolute;left:-16px;top:10%;height:80%;border-left:1px solid #fff4d870
+}
+#routeboek .boekvergelijk,#routeboek .opnamedata :is(a,button) {
+  display:inline-flex;align-items:center;gap:8px;min-height:37px;border:1px solid #81482670;
+  padding:0 12px;border-radius:5px;font:16px var(--klein);color:#71391c;
+  text-decoration:none;margin:0 9px 1em 0;background:#f8ecd166;
+}
+#routeboek .boekvergelijk svg {width:19px;height:19px}
+#routeboek :is(.boekvergelijk,.opnamedata a,.boekcamera):hover {background:#a8622a1c}
+#routeboek .opnamedata p {font:clamp(18px,2.1vw,26px) var(--hand);color:#7a4c30}
+#routeboek .opnamedata dl {
+  margin:clamp(16px,3.8vh,35px) 0 1.15em;display:grid;grid-template-columns:1fr auto;
+  font:clamp(16px,1.35vw,22px) var(--druk);border-bottom:1px solid #80523e45
+}
+#routeboek .opnamedata :is(dt,dd) {margin:0;padding:clamp(7px,1.25vh,14px) 0;border-top:1px solid #80523e45}
+#routeboek .opnamedata dd {font: .9em var(--stempel);text-align:right;align-content:center;color:#73381e}
+#routeboek .opnamedata small {display:block;color:#734b33;font:15px var(--klein)}
+@media(max-width:850px){
+  #routeboek .boekaantal{display:none}
+  #routeboek .boekdelen {position:static;transform:none;margin-left:auto}
+  #routeboek .boekterug {flex-shrink:0;margin-left:4px}
+  #routeboek .boekdelen button {font-size:15px;padding:0 11px;gap:5px}
+}
+@media(max-width:590px){
+  #routeboek .boekbalk h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #routeboek .boekdelen {margin-left:0}
+  #routeboek .boekterug {margin-left:auto}
+  #routeboek .boekbalk a.boekterug {font-size:0;width:38px;display:grid;place-items:center}
+  #routeboek .boekterug[href]::after {content:"×";font:26px var(--klein)}
+}

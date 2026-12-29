@@ -3,9 +3,9 @@
 // was er geen: de rails spiegelden de voorkant van het station, en het ijzer van het middenperron het eerste perron.
 // Langs de perrons en het spoor loopt de plek van het beeld met je mee, in de tunnel ligt hij vast. Elk beeld wordt kant voor kant gemaakt, daarna van glad naar ruw gezet
 // (KUBUS in shaders.js) en vloeit dan in. Er is één laag meer dan er ruimten zijn: daarin komt het nieuwe beeld, en de laag van het oude is daarna de vrije.
-import { LAGEN, RUIMTEN, SPOOR, VLAK } from './shaders.js?v=my808ae6';
-import { camera, KANTEN } from './rondkijk.js?v=my808ae6';
-import { een, keer, omgekeerd, perspectief } from './wiskunde.js?v=my808ae6';
+import { LAGEN, RUIMTEN, SPOOR, VLAK } from './shaders.js?v=my99tw9q';
+import { camera, KANTEN } from './rondkijk.js?v=my99tw9q';
+import { keer, omgekeerd, perspectief } from './wiskunde.js?v=my99tw9q';
 
 const N = 256, MATEN = 6, DICHTBIJ = 0.05;
 const OVER = 0.4;                   // s: zo lang vloeit een nieuw beeld in
@@ -53,7 +53,12 @@ export class Ruimten {
    *  licht: na een sprong van nacht naar dag zouden de lampen erin anders fel oplichten. */
   get gegevens() {
     const { stand, oud, over } = this, deel = (s) => Math.min(this.hemel / Math.max(s.hemel, 1e-7), 4), t = over * over * (3 - 2 * over);
-    return [...stand.flatMap((s) => [...s.hart, s.laag]), ...(oud ? [...oud.hart, oud.laag] : [0, 0, 0, 0]), oud ? oud.i : -1, t, this.leeft ? 1 : 0, oud ? deel(oud) : 1, ...stand.map(deel), 0, 0, 0];
+    // Een laag wordt pas vrij als het bijbehorende beeld helemaal is
+    // overgegaan. Tot de eerste opname zien we hier nog de gebakken versie.
+    const was = oud && !oud.helder && oud.naam === 'midden' ? stand[0] : oud;
+    const laag = was?.naam === 'spoor' && !was.helder ? 0 : was?.laag;
+    return [...stand.flatMap((s) => [...s.hart, s.helder ? s.laag : -1]), ...(was ? [...was.hart, laag] : [0, 0, 0, 0]),
+      oud ? oud.i : -1, t, 1, was?.helder ? deel(was) : -1, ...stand.map(deel), oud && !oud.helder ? 1 : 0, 0, 0];
   }
   /** In welke volgorde de beelden nodig zijn, en welke daarvan bij deze plek horen. */
   static volgorde([x, y, z]) {
@@ -67,7 +72,14 @@ export class Ruimten {
     const nu = performance.now(), dt = Math.min(0.1, (nu - this.vorige) / 1000), L = z.licht;
     this.vorige = nu; this.hemel = L.hemelVlak[1] * L.hemelDeel[1];
     if (this.motor.herstelt) return false;
-    if (this.oud) { this.over = Math.min(1, this.over + dt / OVER); if (this.over < 1) return false; this.vrij = this.oud.laag; this.oud = null; }
+    // Een ronde kost twaalf deelstappen. Beoordeel ook tijdens zo'n
+    // ronde of de kijker alweer naar een ander perronvak is gesprongen.
+    if (this.ronde) {
+      const { s, hart } = this.ronde, doel = PLEK[s.naam].hart(z.oog);
+      if ((z.meteen && !this.sprong) || Math.hypot(doel[0] - hart[0], doel[2] - hart[2]) > HAAST.ver) this.ronde = null;
+    }
+    this.sprong = z.meteen;
+    if (this.oud) { this.over = Math.min(1, this.over + dt / this.duur); if (this.over < 1) return false; this.vrij = this.oud.laag; this.oud = null; }
     const helder = [...L.hemelDeel, ...L.zonKleur.map((v) => v * L.zonDeel)],
       draai = (s) => (L.zonDeel > 0 ? 0.1 * Math.acos(Math.min(1, L.zon.reduce((som, v, k) => som + v * s.zon[k], 0))) * (180 / Math.PI) : 0),        // een graad telt als 0,1 stop
       anders = (s) => (s.helder ? Math.max(draai(s), ...helder.map((v, k) => Math.abs(Math.log2((v + 1e-3) / (s.helder[k] + 1e-3))))) : Infinity);
@@ -77,7 +89,7 @@ export class Ruimten {
       let beste = null;
       for (const [k, naam] of namen.entries()) {
         const s = this.stand.find((v) => v.naam === naam), hart = PLEK[naam].hart(z.oog), ver = Math.hypot(...hart.map((v, i) => v - s.hart[i])), stops = anders(s), hier = k < bij;
-        const nodig = !this.leeft ? !s.helder : hier ? ver > OPNIEUW.ver || stops > OPNIEUW.licht || (z.kort && nu - s.op > OPNIEUW.na * 1000) : stops > OPNIEUW.elders;
+        const nodig = !this.leeft ? !s.helder || (hier && ver > HAAST.ver) : hier ? ver > OPNIEUW.ver || stops > OPNIEUW.licht || (z.kort && nu - s.op > OPNIEUW.na * 1000) : stops > OPNIEUW.elders;
         if (!nodig) continue;
         const haast = !this.leeft || (hier && ver > HAAST.ver) || stops > (hier ? HAAST.licht : HAAST.elders), punt = (haast ? 1e6 : 0) + (hier ? 1e3 * Math.max(ver / OPNIEUW.ver, stops / OPNIEUW.licht) : 0) + (nu - s.op) / 1000 - k * (haast ? 1e4 : 0);
         if (!beste || punt > beste.punt) beste = { punt, s, hart, haast };
@@ -85,15 +97,15 @@ export class Ruimten {
       if (!beste) return false;
       r = this.ronde = { ...beste, helder, zon: [...L.zon], hemel: this.hemel, belichting: z.belichting, k: 0 };
     }
-    if ((bezig && !r.haast) || (!r.haast && nu - this.laatst < TEMPO)) return r.haast;
+    if (bezig || (!r.haast && nu - this.laatst < TEMPO)) return r.haast;
     this.laatst = nu;
     if (r.k < 6) this.teken(z, r); else this.zetRuwer(r.k - 6);
     if (++r.k < 6 + MATEN) return r.haast;
     const { s } = r;
-    // Het eerste beeld en een sprong vloeien niet in: dan klopte er van het vorige niets
-    this.oud = this.leeft ? { ...s, hart: s.hart } : null; this.over = r.haast ? 1 : 0;
+    // Ook bij haast blijft de overgang vloeiend, bijvoorbeeld halverwege
+    // het middenperron waar het opnamepunt tien meter opschuift.
+    this.oud = { ...s }; this.over = 0; this.duur = r.haast ? 0.18 : OVER;
     const laag = this.vrij;
-    if (!this.oud) this.vrij = s.laag;
     Object.assign(s, { hart: r.hart, laag, hemel: r.hemel, helder: r.helder, zon: r.zon, op: nu });
     this.ronde = null; this.leeft ||= this.stand.every((v) => v.helder);
     return r.haast;

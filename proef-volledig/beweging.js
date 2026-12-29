@@ -1,6 +1,6 @@
 // Hoe de camera beweegt als hij zelf ergens heen gaat: langs welke lijn, hoe snel, en waar hij onderweg naar kijkt. Dat ligt vast voordat hij vertrekt.
 // Nergens zit een sprong in de snelheid, ook niet aan het begin: ging de camera al ergens heen, dan loopt die beweging over in de nieuwe.
-import { eenheid, inprod, klem, lengte, meng, min, plus, rad } from './wiskunde.js?v=my808ae6';
+import { eenheid, inprod, klem, lengte, meng, min, plus, rad } from './wiskunde.js?v=my99tw9q';
 
 const OP = 11, REM = 9, ZIJ = 13;          // m/s²: zo hard mag hij optrekken, remmen en door een bocht gaan
 const LANGST = (weg) => 6 + weg / 60;      // s: duurt een rit van zoveel meter langer, dan gaat alles naar verhouding sneller,

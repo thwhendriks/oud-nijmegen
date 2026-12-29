@@ -1,14 +1,14 @@
 // De pagina rond de motor: laden terwijl de film speelt, licht en weer, de regelaar voor snelheid en scherpte, en het paneel met metingen.
-import { film, schrijf } from './film/speler.js?v=my808ae6';
-import { Geluid } from './geluid.js?v=my808ae6';
-import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my808ae6';
-import { geluidTijdens, Meting } from './meten.js?v=my808ae6';
-import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my808ae6';
-import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my808ae6';
-import { Planten, leesPlanten } from './planten.js?v=my808ae6';
-import { Texturen } from './texturen.js?v=my808ae6';
-import { Vooruit } from './vooruit.js?v=my808ae6';
-import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my808ae6';
+import { film, schrijf } from './film/speler.js?v=my99tw9q';
+import { Geluid } from './geluid.js?v=my99tw9q';
+import { Loper, Vloer, b2t, standpunten } from './lopen.js?v=my99tw9q';
+import { geluidTijdens, Meting } from './meten.js?v=my99tw9q';
+import { Model, Stroom, Werkers, pakUit, zichtbaar } from './model.js?v=my99tw9q';
+import { Motor, leesLicht, vraagApparaat } from './motor.js?v=my99tw9q';
+import { Planten, leesPlanten } from './planten.js?v=my99tw9q';
+import { Texturen } from './texturen.js?v=my99tw9q';
+import { Vooruit } from './vooruit.js?v=my99tw9q';
+import { draaiOm, eenheid, glad, inprod, keer, keerPunt, klem, meng, plus, rad, schuif, vooruit } from './wiskunde.js?v=my99tw9q';
 
 const $ = (id) => document.getElementById(id), toneel = $('toneel'), canvas = $('beeld'), zoek = new URLSearchParams(location.hash.slice(1) || location.search);
 const HELDER = [0.2126, 0.7152, 0.0722], t0 = performance.now();
@@ -115,7 +115,7 @@ async function haal(url, keuze = {}) {
   await vast.get(url)?.catch(() => {});      // komt het al binnen voor later, dan heeft de browser het zo
   return ophalen(url, keuze);
 }
-async function ophalen(url, { rustig, naar, weg, vers, merk }) {
+async function ophalen(url, { rustig, naar, weg, vers, merk, ingepakt }) {
   const lijst = url.endsWith('.json'), data = !lijst && url.startsWith('data/');
   // i: de poging. zonder: hoe vaak achter elkaar de verbinding wegviel, en dat telt niet als poging. nieuw: niet uit de voorraad van de browser
   for (let i = 1, zonder = 0, nieuw = vers, mis; ; ) {
@@ -135,15 +135,21 @@ async function ophalen(url, { rustig, naar, weg, vers, merk }) {
         const wacht = r.status === 429 || r.status === 503 ? geweigerd(r.status, klem(Number(r.headers.get('retry-after')) || 2 ** i, 1, 60) * 1000) : 0;
         throw Object.assign(new Error(`${url}: ${r.status}`), { wacht });
       }
-      const stukken = [], lezer = r.body.getReader();
+      // Blijf voor de laadsnelheid de werkelijke netwerkbytes tellen, ook bij het uitpakken.
+      const tel = (deel) => { tik(); net.bytes += deel.length; ietsBinnen(); meetNet(); };
+      const bron = ingepakt ? r.body.pipeThrough(new TransformStream({
+        transform(deel, uit) { tel(deel); uit.enqueue(deel); },
+      })).pipeThrough(new DecompressionStream('deflate-raw')) : r.body;
+      const stukken = [], lezer = bron.getReader();
       let p = 0;
       for (let s; !(s = await lezer.read()).done; ) {
-        tik(); if (naar) naar.set(s.value, n); else if (!weg) stukken.push(s.value); n += s.value.length; net.bytes += s.value.length; ietsBinnen(); meetNet();
+        if (!ingepakt) tel(s.value);
+        if (naar) naar.set(s.value, n); else if (!weg) stukken.push(s.value); n += s.value.length;
         while (naar && stroom?.grof > 3 && !document.hidden) { tik(); await pauze(60); }        // eerst de vorm waar je staat
       }
       clearTimeout(klok);
-      if (!gehad.has(url)) { gehad.add(url); opgehaald += n; }
       if (naar && n !== naar.length) throw new Error(`${url}: ${n} van ${naar.length} bytes`);
+      if (!gehad.has(url)) { gehad.add(url); opgehaald += ingepakt ?? n; }
       if (naar || weg) return naar;
       const b = new Uint8Array(n);
       for (const s of stukken) { b.set(s, p); p += s.length; }
@@ -169,7 +175,8 @@ if (zoek.has('kaal')) toneel.classList.add('kaal');          // alleen het beeld
 let inhoud, motor, model, stroom, texturen, loper, vloer, vooraf, punten = [], begin, klaar = false;
 /** Komt goed zodra het model staat, en gaat mis als de start mislukt. */
 const gestart = (() => { let goed, mis; const p = new Promise((ok, nee) => { goed = ok; mis = nee; }); p.catch(() => {}); return Object.assign(p, { goed, mis }); })();
-const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, gewicht: 0, fijn: 0, rust: false };
+const S = { schaal: KEUZE.begin, vast: 0, drempel: KEUZE.drempel, stil: 0, onrust: 0, schaduwLater: false, stops: -0.5, doel: -0.5, went: false, direct: 4, weer: 0, betr: 0, betrDoel: 0, stapelen: true, contact: zoek.get('contact') === 'uit' ? 0 : 1, vastContact: zoek.get('contact') !== 'scherm', ruimteContact: !ZUINIG && zoek.get('contact') !== 'vloer',
+  autoContact: zoek.get('contact') !== 'fijn', fijnContact: zoek.get('contact') !== 'ruimte', schermContact: zoek.get('contact') !== 'vast', gewicht: 0, fijn: 0, rust: false };
 const meet = { t: [], fps: 0, gpu: 0, gpuRij: [], laatst: 0 };
 const minder = matchMedia('(prefers-reduced-motion: reduce)');        // vraagt iemand op zijn apparaat om minder beweging
 const onrustig = (n = 10) => { S.onrust = Math.max(S.onrust, n); S.rust = false; };
@@ -241,12 +248,24 @@ function stapKlok(dt, nu) {
 // ---------------------------------------------------------------- schaduw: drie bewaarde kaarten, hoogstens een per beeld opnieuw
 let schaduwLaatst = 0;
 let schaduwBeurt = 0, schaduwBeeld = -99;
+// Kortste afstand tot de twee rechthoeken van de halvloer, ook aan de buitenkant.
+// De bol om een hele rij platen komt meters voorbij de gevel en is hiervoor te ruim.
+function afstandHal([x, y, z]) {
+  const h = inhoud.hal, breed = Math.abs(x), [zij, deur] = h.deur_z;
+  const zaal = Math.hypot(Math.max(0, breed - h.x[1]), Math.max(0, z - zij, -h.y[1] - z));
+  const portaal = Math.hypot(Math.max(0, breed - 5.8), Math.max(0, z - deur, zij - z));
+  return Math.hypot(Math.min(zaal, portaal), y - h.z[0]);
+}
 function kiesSchaduw(nu, zon) {
-  const binnen = vloer.isBinnen(loper.pos), kijk = vooruit(loper.yaw), maten = [binnen ? 44 : 46, 130, 420];
+  // Houd bij het passeren van een deur hetzelfde schaduwraster. Alleen het richtpunt
+  // schuift geleidelijk verder naar voren als we de hal achter ons laten.
+  const ver = glad(afstandHal(loper.oog), 4, 12), kijk = vooruit(loper.yaw), maten = [ver < 0.5 ? 44 : 46, 130, 420];
   let oudst = -1;
   for (let k = 0; k < maten.length; k++) {
-    const maat = maten[k], c = motor.kaskades[k], p = plus(loper.pos, kijk, binnen && !k ? 6 : maat * 0.3), midden = [p[0], binnen && !k ? inhoud.hal_three.min[1] + 6 : 6, p[2]];
-    if (c.nr < 0 || c.maat !== maat || Math.hypot(midden[0] - c.midden[0], midden[2] - c.midden[2]) > maat * 0.18) { motor.richtSchaduw(k, midden, maat, zon); schaduwLaatst = nu; return k; }
+    const maat = maten[k], c = motor.kaskades[k], p = plus(loper.pos, kijk, k ? maat * 0.3 : meng(6, 46 * 0.3, ver));
+    const midden = [p[0], k ? 6 : meng(inhoud.hal_three.min[1] + 6, 6, ver), p[2]];
+    // Wissel de maat pas wanneer de kaart toch al moet opschuiven.
+    if (c.nr < 0 || Math.hypot(midden[0] - c.midden[0], midden[2] - c.midden[2]) > c.maat * 0.18) { motor.richtSchaduw(k, midden, maat, zon); schaduwLaatst = nu; return k; }
     if (!c.vers && oudst < 0) oudst = k;
   }
   // Beweegt de zon, dan draaien de kaarten een voor een mee. Een kaart per zes beelden is genoeg: de zachte rand en het stapelen vangen de stapjes op.
@@ -268,7 +287,7 @@ function grover([x, y, z] = loper.pos) {
   return binnen ? [f, 1] : [1, f];
 }
 /** Welke maat van welke textuur hoort daarbij? dichtst: hoe ver het dichtstbijzijnde stuk van elk materiaal is. Geeft per naam [maat, belang]. */
-function texturenBij(dichtst, f, perRad) {
+function texturenBij(dichtst, f, perRad, oog = loper.oog) {
   // hoe dichterbij hoe belangrijker, en wat achter de gevel staat komt daarna
   const nodig = new Map(), vraag = (naam, perMeter, d, telt) => {
     const t = texturen.t.get(naam);
@@ -276,11 +295,27 @@ function texturenBij(dichtst, f, perRad) {
     const maat = Math.floor(Math.log2(Math.max(1e-6, (perMeter * d) / perRad)) + 0.15), oud = nodig.get(naam);
     nodig.set(naam, [Math.max(0, Math.min(maat, oud ? oud[0] : 99)), Math.max(telt, oud ? oud[1] : 0)]);
   };
+  const hal = afstandHal(oog);
   motor.stof.forEach((s, g) => {
-    if (dichtst[g] === Infinity) return;
-    const d = Math.max(dichtst[g], 0.6) * f[model.binnen[g]], telt = 1 / f[model.binnen[g]] ** 2 / Math.max(d, 1);
+    const steen = s.soort.halvloer, zichtbaar = dichtst[g] !== Infinity;
+    if (!zichtbaar && !(steen && hal < 6)) return;
+    // Door een deur telt de vloer even zwaar als binnen. Houd vlakbij ook bij omdraaien
+    // een tussenmaat klaar, zonder alle fijne kaarten van het interieur op te vragen.
+    const factor = steen ? 1 : f[model.binnen[g]];
+    const d = steen ? Math.max(0.6, hal - 2) : Math.max(dichtst[g], 0.6) * factor;
+    const telt = (steen && hal < 10 ? 3 : 1) / (factor * factor * Math.max(d, 1));
     const t = s.m?.tegel, l = inhoud.dicht[s.naam] || 0;
-    if (s.kleur && t) for (const n of [s.kleur, s.nr]) { const x = texturen.t.get(n); if (x) vraag(n, t.coord === 'lm' ? l * x.b : x.b / t.maat_m[0], d, telt); }
+    if (s.kleur && t) for (const n of [s.kleur, s.nr]) {
+      const x = texturen.t.get(n);
+      if (!x) continue;
+      if (steen && !zichtbaar) nodig.set(n, [x.tussen, 0.5]);
+      else {
+        // Op telefoonformaat kost de stap van 1024 naar 2048 voor de kleur 3 MiB.
+        // Geef het dambord nabij de deur voorrang boven het fijne reliëf, binnen hetzelfde budget.
+        const belang = steen && n === s.kleur && x.ruim ? telt * meng(8, 1, glad(hal, 4, 8)) : telt;
+        vraag(n, t.coord === 'lm' ? l * x.b : x.b / t.maat_m[0], d, belang);
+      }
+    }
     // licht telt zwaarder: op een kleine maat loopt het licht van het ene vlak door in het andere
     if (s.lm) for (const n of [s.lm, s.lmZon]) { const x = texturen.t.get(n); if (x) vraag(n, l * x.b, d, telt * 4); }
     if (s.glas && s.kleur) nodig.set(s.kleur, [0, 5]);      // het patroon van het glas in lood is klein en zie je overal
@@ -323,7 +358,7 @@ function regel(nu) {
 let levendBezig = null, weerpaneel = null, weerStand = 'uit';        // weerStand: voor onder Meer, met de reden als het niet lukte
 /** De knop Weer met zijn paneel (weerpaneel.js), in plaats van de schuif Bewolkt. */
 async function maakWeerpaneel() {
-  const { maakPaneel } = await import('./weerpaneel.js?v=my808ae6');
+  const { maakPaneel } = await import('./weerpaneel.js?v=my99tw9q');
   weerpaneel = maakPaneel({ knop: $('weerknop'), paneel: $('weerpaneel'), onder: document.querySelector('.onder'), weer: () => weer, zetAan: () => zetLevend(true) });
   $('weer').closest('label').hidden = true; $('weerknop').hidden = $('weerpaneel').hidden = $('weerbron').hidden = false;
 }
@@ -342,7 +377,7 @@ function zetLevend(aan) {
     let w = null;
     try {
       await gestart;          // de weerknop is er eerder dan de lucht van het model, en daar rekent het weer mee
-      const { Weerlaag } = await import('./weerlaag.js?v=my808ae6');
+      const { Weerlaag } = await import('./weerlaag.js?v=my99tw9q');
       w = await Weerlaag.maak({ motor, model, inhoud, telefoon, onrustig, minder, haal: async (n) => pakUit(await haal(`data/${n}`, n.startsWith('weer_') ? { merk: inhoud.weer.merk } : {})) });
       w.zet({ tijd: zoek.get('tijd') || undefined, soort: zoek.get('soort') || undefined, tempo: Number(zoek.get('tempo')) || 0 });
       if (!zoek.has('soort') && S.weer) w.zet({ dek: S.weer });
@@ -447,7 +482,7 @@ function lus(nu) {
   motor.teken({
     oog: loper.oog, yaw: loper.yaw, pitch: loper.pitch, rol: loper.rol, schuif: loper.schuif, fov: loper.zicht, schaal: stil && aan ? Math.max(S.schaal, S.vast || Math.min(KEUZE.grootst, 0.9)) : aan ? S.schaal : S.vast || 1,
     belichting: 2 ** S.stops, plaatselijk: LICHT.plaatselijk.map((x, i) => (i % 2 ? x : x * (1 - S.betr))), witter: LICHT.witter * (weer?.witter ?? 1), meteen: S.direct > 0, licht: zonlicht, lucht: weer?.tekenLucht, over: weer?.over, vloer: spiegelVloer(dt), wolken: weer?.wolken, drift: weer?.sterren?.sterk && weer.nu.dek < 0.02 ? undefined : weer?.lucht.drift, loopt: weer?.loopt, betr: S.betr, stil, fijn: S.fijn, drempel, grover: grover(), kies: beweegt || bedekt, schaduwKaart: kaart,
-    hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: leeft && [weer.valt ? 9 : 0, 32, 60, weer.sterren?.sterk ? 1 : 0], scherpte: stil ? 0.25 : 0.45,
+    contact: S.contact, vastContact: S.vastContact, ruimteContact: S.ruimteContact, autoContact: S.autoContact, fijnContact: S.fijnContact, schermContact: S.schermContact, hoogstens: !aan ? 0 : stil && !druk ? 400 : 9, grens: !aan ? 0.01 : stil && !druk ? 0 : 1.15, kort: leeft && [weer.valt ? 9 : 0, 32, 60, weer.sterren?.sterk ? 1 : 0], scherpte: stil ? 0.25 : 0.45,
     sluiter: beweegt && !S.direct ? S.blur / 480 / Math.max(dt, 1 / 240) : 0,        // in beelden: zo waait het bij 30 beelden per seconde even ver uit als bij 120
   });
   S.gewicht++;
@@ -495,6 +530,12 @@ let maatNieuw = false;
 function maatAan() {
   const b = toneel.clientWidth, h = toneel.clientHeight, dpr = Math.min(devicePixelRatio || 1, 3), k = Math.min(dpr, Math.sqrt(KEUZE.punten / Math.max(1, b * h)));
   if (!motor || !b || !h) return;
+  // Bij een detail geldt de beeldhoek voor de korte zijde. Zo blijft het ook op een staand scherm in beeld.
+  for (const p of punten) if (p.detailFov) {
+    const fov = Math.min(80, Math.atan(Math.tan(rad(p.detailFov / 2)) * Math.max(1, h / b)) * 360 / Math.PI);
+    if (p.knop?.getAttribute('aria-pressed') === 'true' && !loper.vlucht && loper.fov === p.fov) loper.fov = fov;
+    p.fov = fov;
+  }
   motor.zetMaat(Math.max(16, Math.round((b * k) / 2) * 2), Math.max(16, Math.round((h * k) / 2) * 2));
   motor.lijstNieuw = true; S.stil = 0; onrustig(8);
 }
@@ -560,27 +601,16 @@ function toetsen() {
 }
 /** Naar een van de vaste standpunten. */
 function gaNaar(p) { kiesPunt(p); p.knop.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (minder.matches) spring(p); else loper.ga(p); }
-/** Hoe hoog ligt de vloer die spiegelt (spiegel.js)? In de hal de tegelvloer, op het plein de straat als die nat is. Droge stenen en de klinkers van de perrons zijn te ruw. */
-/** De voet van de muren van de hal, 3 cm naar binnen: x van en tot, z van en tot naast het portaal, tot in het portaal, en hoe breed dat aan elke kant is.
- *  Naast het portaal staat de muur tussen de pilasters 23 cm voor de deuren (gemeten).
- *  Sta je in de hal, dan houdt de vloer op bij de binnenste deuren van het portaal. */
-const halRand = () => { const { h, deurZ } = vloer; return [h.min[0] + 0.03, h.max[0] - 0.03, h.min[2] + 0.03, deurZ[0] - 0.26, loper.oog[2] > deurZ[0] ? deurZ[1] - 0.03 : -0.67, 4.98]; };
-function vloerHier() {
-  const [, y, z] = loper.oog;
-  if (vloer.isBinnen(loper.pos)) return { hoogte: inhoud.hal.z[0], ruw: 0.75, grens: halRand() };        // versleten tegels zijn hoogstens 0,5 ruw
-  const nat = weer ? weer.nat : { stenen: 0, plassen: 1 };        // zonder levend weer staan de plassen er zoals ze zijn berekend
-  return z > 3.1 && y < 15 && nat.stenen + nat.plassen > 0.005 ? { hoogte: 0, ruw: 0.56 } : null;         // droge straat (0,60) valt erbuiten: zo gaat het vloeiend aan en uit
-}
-/** Loop je van het plein de hal in, dan vloeit het ene spiegelbeeld weg en het andere in, elk in 0,2 s. Na een sprong staat het er meteen. */
-let spiegelt = null;
+// Alleen de natte straat krijgt een eigen spiegelbeeld. De steen in de hal en het portaal
+// gebruikt overal het licht van de hal, onafhankelijk van de positie van de bezoeker.
+let straatDeel = 0;
 function spiegelVloer(dt) {
-  const hier = vloerHier(), zelfde = spiegelt?.hoogte === hier?.hoogte;
-  if (S.direct > 0 || (!spiegelt && !hier)) return (spiegelt = hier && { ...hier, deel: 1 });
-  if (!spiegelt) spiegelt = { ...hier, deel: 0 };
-  spiegelt.deel = Math.min(1, spiegelt.deel + ((hier && zelfde) || spiegelt.deel === 0 ? dt : -dt) / 0.2);
-  if (spiegelt.deel <= 0) spiegelt = hier && { ...hier, deel: 0 };
-  if (spiegelt && spiegelt.deel < 1) onrustig(3);
-  return spiegelt;
+  const [, y, z] = loper.oog;
+  const nat = weer ? weer.nat : { stenen: 0, plassen: 1 };        // zonder levend weer staan de plassen er zoals ze zijn berekend
+  const aan = z > 3.1 && y < 15 && nat.stenen + nat.plassen > 0.005;
+  straatDeel = S.direct > 0 ? Number(aan) : klem(straatDeel + (aan ? dt : -dt) / 0.2, 0, 1);
+  if (straatDeel > 0 && straatDeel < 1) onrustig(3);
+  return straatDeel > 0 ? { hoogte: 0, ruw: 0.56, deel: straatDeel } : null;
 }
 /** Ergens anders staan zonder ernaartoe te vliegen. */
 function spring(s) { loper.zet(s); geluid.sprong(); S.direct = 4; S.gewogen = false; motor.lijstNieuw = true; onrustig(12); }
@@ -654,6 +684,53 @@ async function start() {
   const [werkers, blokjes, botsen, lucht, rondom] = await Promise.all([tel(0.1, Werkers.open(KEUZE.werkers, haal)), ...[['blokjes', 0.45], ['botsen', 0.1], ['lucht', 0.1]].map(([n, deel]) => tel(deel, lijst.then(() => haal(`data/${n}.bin`)))),
     tel(0.25, lijst.then(() => Promise.all(['buiten', 'binnen', 'plein', ...Object.keys(inhoud.omgeving.spiegel_extra_m || {})].map(async (n) => [n, leesLicht(new Uint8Array(await pakUit(await haal(`data/spiegel_${n}.bin`))))]))))]);
   stip('eerste bestanden');
+  // Optioneel en onafhankelijk van het eerste beeld. Bij een fout werkt de diepteberekening door.
+  if (inhoud.contact && S.contact && S.vastContact) {
+    const kop = inhoud.contact;
+    haal('data/contact.bin', { merk: kop.merk, rustig: true }).then(pakUit).then((bytes) => {
+      motor.zetContact(kop, bytes);
+      S.gewicht = 0; onrustig(16);
+    }).catch((e) => console.warn('Vaste contactschaduw overgeslagen', e.message));
+  }
+  if (inhoud.contact3d && S.contact && S.vastContact && S.ruimteContact) {
+    // De drie delen na elkaar, met lage prioriteit. De zuinige stand houdt alleen de vloerkaart.
+    const leesVeld = async () => {
+      const delen = [];
+      for (const [k, kop] of inhoud.contact3d.entries()) {
+        const bron = await haal('data/contact3d_' + k + '.bin', { merk: kop.merk, rustig: true });
+        delen.push(await pakUit(bron));
+      }
+      motor.zetVeld(inhoud.contact3d, delen);
+      S.gewicht = 0; onrustig(16);
+      // De hal kan meteen worden getoond. Als een uitsnede ontbreekt of niet
+      // bij het model past, blijft de ruime kaart gewoon geldig.
+      if (!S.fijnContact) return;
+      async function extra(kop, pad) {
+        if (!kop) return null;
+        const bron = await pakUit(await haal('data/'+pad, { merk: kop.merk, rustig: true }));
+        return { kop, bron };
+      }
+      let fijn = null;
+      try {
+        fijn = await extra(inhoud.contactFijn,'contact_fijn.bin');
+        if (fijn) {
+          motor.zetVeld(inhoud.contact3d, delen, fijn);
+          S.gewicht = 0; onrustig(16);
+        }
+      } catch (e) {
+        fijn = null;
+        console.warn('Fijn snijwerk overgeslagen', e.message);
+      }
+      if (inhoud.contactAuto && S.autoContact) {
+        try {
+          const auto = await extra(inhoud.contactAuto,'contact_auto.bin');
+          motor.zetVeld(inhoud.contact3d, delen, fijn, auto);
+          S.gewicht = 0; onrustig(16);
+        } catch (e) { console.warn('Automatische verfijning overgeslagen',e.message); }
+      }
+    };
+    leesVeld().catch((e) => console.warn('Ruimtelijke contactschaduw overgeslagen', e.message));
+  }
   if (inhoud.geluid) geluid.open(inhoud.geluid);
   model = new Model(inhoud, await pakUit(blokjes));
   vloer = new Vloer(await pakUit(botsen), inhoud);
@@ -667,11 +744,12 @@ async function start() {
   const bouw = Promise.all([motor.zetModel(model, inhoud, (f) => balk.stap('programma', 0.1, f)), motor.maakKubussen({ ...bronnen, binnen: { ...bronnen.binnen, plafond: 1 } })]);
   stroom = new Stroom({ model, plekken, haal, werkers, zet: (...a) => motor.zetPagina(...a), tegelijk: telefoon ? 10 : 16, voorraad: plekken < model.paginas.length ? KEUZE.voorraad : 0, bijKapot: () => andereVersie().catch(() => {}) });
   texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (t) => { if (!motor.gebouwd) return; for (const g of texturen.gebruikers.get(t.naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(t.naam)) motor.planten.koppel(texturen); if (t.belang) onrustig(6); } });
-  punten = standpunten(inhoud.hal);
+  punten = standpunten(inhoud.hal, inhoud.groepen, zoek.get('aanzicht'));
   loper = new Loper({ el: canvas, vloer, hal: inhoud.hal, plekOp: (x, y) => motor.plekOp(x, y), bijTik: (q) => { doelPlek = q; $('doel').toggleAttribute('data-aan', !!q); if (q) $('wenk').hidden = true; }, bijZelf: () => kiesPunt(null) });
   bediening(); maatAan();
   begin = punten.find((q) => q.naam === zoek.get('plek')) || punten[0];
   loper.zet(begin); kiesPunt(begin);
+  if (begin !== punten[0]) begin.knop.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   await Promise.all([bouw.then(zichtbaar).then(koppel), stroom.wortels((f) => balk.stap('vorm', 0.22, f)), texturen.begin((f) => balk.stap('texturen', 0.33, f))]);
   klaar = true; gestart.goed();
   stip('grove vorm en texturen');
@@ -681,6 +759,12 @@ async function start() {
   $('m-tijd').textContent = `eerste beeld na ${getal((performance.now() - t0) / 1000, 1)} s`;
   $('m-kaart').textContent = `${motor.kaart || 'onbekend'} · stand ${KEUZE.naam}${ZUINIG ? ', zuinig met geheugen' : ''}`;
   film.voorbij.then(() => setTimeout(() => { $('wenk').hidden = true; }, 9000));
+  // Een losse fotomodus na de film. Een ingebedde kijker kan zelf al een zoeker hebben.
+  if (!zoek.has('kaal') && !zoek.has('meten') && zoek.get('fotomodus') !== 'uit' && !$('fotomodus')) {
+    film.voorbij.then(() => import('./fotomodus.js?v=my99tw9q'))
+      .then(({ fotomodus }) => fotomodus({ toneel, motor, loper, geluid, onrustig, meteen: zoek.get('fotomodus') === 'aan' }))
+      .catch(e => console.warn('Fotoknop niet beschikbaar', e));
+  }
   const groen = zoek.get('planten') === 'uit' ? null : plantenErbij();
   // Het weer erbij voordat de film overgaat in het model: anders springt de lucht om waar je bij staat. Lukt dat niet op tijd, dan komt het erna.
   if (weerNiet) weerStand = weerNiet;
@@ -702,12 +786,15 @@ async function plantenErbij() {
 }
 async function ladePlanten() {
   const delen = inhoud.planten[KEUZE.plantenSoort], maat = delen.reduce((s, [, n]) => s + n, 0);
-  planten.nog = maat;
+  // Ook oudere modellen zonder ingepakte plantendelen blijven leesbaar.
+  planten.nog = delen.reduce((s, [, n, z]) => s + (z ?? n), 0);
   for (let i = 0; i < 80 && (i < 4 || stroom.tekort > 40); i++) await pauze(250);
   // meteen op hun plek in één stuk geheugen: een telefoon heeft geen ruimte om dat twee keer vast te houden
   const heel = new Uint8Array(maat);
   let plek = 0;
-  const [gras] = await Promise.all([haal('data/gras.bin').then(pakUit), ...delen.map(([f, n]) => haal(`data/${f}`, { rustig: true, naar: heel.subarray(plek, (plek += n)) }).then(() => { planten.nog -= n; }))]);
+  const [gras] = await Promise.all([haal('data/gras.bin').then(pakUit), ...delen.map(([f, n, z]) =>
+    haal(`data/${f}`, { rustig: true, ingepakt: z, naar: heel.subarray(plek, (plek += n)) })
+      .then(() => { planten.nog -= z ?? n; }))]);
   planten.nog = 1;                         // nu nog uitpakken, maar niet midden in de overgang
   do await zichtbaar(); while (overgang() && await pauze(200) === undefined);
   const p = new Planten(motor, inhoud, leesPlanten(heel.buffer), gras, KEUZE.planten);
@@ -725,7 +812,7 @@ async function laadVooruit() {
   const bij = (p) => ({ oog: p.oog, perRad: motor.perRadBij(p.fov), grover: grover(p.oog), drempel: KEUZE.stilDrempel });
   vooraf = new Vooruit({
     model, stroom, texturen, haal, punten: [begin, ...punten.filter((p) => p !== begin)], drempel: KEUZE.stilDrempel, gehad: (url) => gehad.has(url),
-    rond: (p) => model.rondom(bij(p)), scherp: (dichtst, p) => texturenBij(dichtst, grover(p.oog), motor.perRadBij(p.fov)),
+    rond: (p) => model.rondom(bij(p)), scherp: (dichtst, p) => texturenBij(dichtst, grover(p.oog), motor.perRadBij(p.fov), p.oog),
     // Wat je nu ziet gaat voor, en de overgang van de film mag niet haperen. Achter de film mag het hard, daarna rustiger.
     mag: (baan) => !document.hidden && performance.now() > net.rust && !stroom.onderweg && !(texturen.tekort && texturen.onderweg) && stroom.binnen.length < 24 && !overgang() && baan < (kalm() ? 3 : film.bedekt ? 12 : 4),
   });

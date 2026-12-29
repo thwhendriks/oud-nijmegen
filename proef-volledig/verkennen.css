@@ -1,0 +1,457 @@
+/* Alleen tijdens het verkennen neemt de wandeling de bediening over. */
+html.ontdekken #toneel > :is(.onder,.punten,.wenk,.groot,.weerpaneel) { visibility:hidden; pointer-events:none }
+html.stilbeeld { --ease-out:cubic-bezier(.23,1,.32,1); --ease-blad:cubic-bezier(.32,.72,0,1); background:#31261c }
+.stilbeeld body { margin:0; overflow:hidden }
+#achtergrond { position:fixed; inset:0; overflow:hidden; user-select:none }
+#decor { display:block;position:absolute;max-width:none;transform-origin:0 0;width:100%;height:100%;object-fit:cover }
+#ontdek { --inkt:#fff7e6; --rand:max(18px,env(safe-area-inset-left)); --boven:max(16px,env(safe-area-inset-top)); --onder:max(20px,env(safe-area-inset-bottom)); --rechts:max(18px,env(safe-area-inset-right)); --schaduw:0 1px 2px #170e08,0 1px 9px #110c07de; --pen:"Bradley Hand","Segoe Print","Snell Roundhand",cursive; --boek:Georgia,"Times New Roman",serif; --machine:"American Typewriter","Courier New",monospace; --letters:"Avenir Next Condensed","Gill Sans","Arial Narrow",sans-serif;
+  position:fixed;inset:0;z-index:6;pointer-events:none;font:400 17px/1.35 var(--letters);color:var(--inkt);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100% }
+#ontdek *,#ontdek *::before,#ontdek *::after { box-sizing:border-box }
+#ontdek [hidden],#ontdek:has(dialog[open]) #wandeling,.stilbeeld #vrij { display:none!important }
+#ontdek p,#ontdek h2 {margin:0}
+#ontdek button,#ontdek a { color:inherit;pointer-events:auto;font:inherit;letter-spacing:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation }
+#ontdek button { padding:0;background:none;cursor:pointer;border:none;user-select:none;-webkit-user-select:none }
+#ontdek :focus-visible {outline:2px solid currentColor;outline-offset:3px}
+#ontdek svg { width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none }
+#ontdek .sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#ontdek .hand,#ontdek .actie { display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;min-width:44px;position:relative;text-shadow:var(--schaduw);white-space:nowrap;transition:opacity 160ms ease,transform 140ms var(--ease-out) }
+#ontdek .hand {padding:0 9px}
+#ontdek .hand:active,#ontdek #merk:active .actie { transform:scale(.97) }
+#ontdek kbd { font:500 .84em/1 var(--letters);width:1.75em;height:1.75em;padding:0;background:#21190e85;display:inline-grid;place-items:center;border:1.3px solid currentColor;border-radius:50%;box-shadow:0 1px 4px #18130855,inset 0 0 4px #18130833 }
+#hoek { position:absolute;display:flex;justify-content:space-between;align-items:center;top:var(--boven);left:var(--rand);right:var(--rechts) }
+#ontdek #hoek .hand,#ontdek #sluit,#ontdek #hervat { font-size:16px;background:rgba(23,19,15,.36);border-radius:24px;padding:0 16px;box-shadow:0 1px 6px #160e0914,inset 0 0 0 1px #fffaed24;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background 160ms ease,transform 140ms var(--ease-out) }
+#ontdek #hervat { position:absolute;right:var(--rechts);bottom:var(--onder);background:rgba(28,25,22,.76) }
+#ontdek #merk { position:absolute;top:0;left:0;display:block;width:46px;height:46px;opacity:0;pointer-events:none;transition:opacity 160ms var(--ease-out);font-size:clamp(16px,1.3vw,20px) }
+#ontdek #merk[data-zicht] {opacity:1;pointer-events:auto}
+#merk .puntje { display:block;position:absolute;left:20px;top:20px;width:6px;height:6px;border-radius:50%;background:#fff3d4;box-shadow:0 0 0 1px #5f493456,0 0 9px #ffe4a8cc,0 1px 4px #2c201ccc }
+#ontdek #merk svg { position:absolute;left:22px;top:22px;width:64px;height:45px;filter:drop-shadow(0 1px 2px #110901aa);stroke-width:1.35 }
+#ontdek #merk .actie { position:absolute;left:85px;top:44px;pointer-events:inherit;padding-right:10px;gap:7px;isolation:isolate }
+#merk .actie:before { content:"";position:absolute;inset:-14px -24px;z-index:-1;background:radial-gradient(ellipse,#22160c55,transparent 71%) }
+#ontdek #merk.links svg {transform:scaleX(-1);left:auto;right:22px}
+#ontdek #merk.links .actie { left:auto;right:85px;padding:0 0 0 10px;flex-direction:row-reverse }
+#ontdek #wenkje { position:absolute;bottom:var(--onder);left:50%;width:max-content;max-width:90vw;text-align:center;transform:translateX(-50%);text-shadow:var(--schaduw);font-size:16px;opacity:0;transition:opacity 200ms var(--ease-out);padding:10px 20px;border-radius:24px;background:#1a110b69 }
+#ontdek #wenkje.zicht {opacity:1}
+#ontdek #moment { inset:0;position:fixed;pointer-events:auto;border:0;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden;margin:0;padding:0;background:none;color:var(--inkt);font:inherit }
+#moment::backdrop {background:transparent}
+#moment #sluit {position:absolute;right:var(--rechts);top:var(--boven);z-index:5}
+#ontdek #moment #sluit {padding:0;background:#1f170f99}
+#moment section {position:absolute;inset:0}
+#moment .acties {position:absolute;left:0;right:0;bottom:var(--onder);display:flex;align-items:center;justify-content:center;gap:clamp(14px,2vw,40px);font-size:clamp(17px,1.45vw,22px)}
+#moment .acties .hand {background:radial-gradient(ellipse,#1c130a50,transparent 73%)}
+#moment .hoofd {font-weight:500}
+#ontdek #verder::after {content:"→";font:20px Georgia,serif}
+#camera {background:linear-gradient(to top,#0a0603ad,transparent 19%,transparent 86%,#1009026b);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#camera:active {cursor:grabbing}
+#kader {position:absolute;box-shadow:0 0 0 100vmax #10090036}
+#oud {display:block;width:100%;height:100%;opacity:.36;transition:opacity 250ms var(--ease-out);pointer-events:none}
+#camera.scherp #oud {opacity:.55}
+#camera.gemaakt #oud {opacity:1}
+#camera.gemaakt {cursor:default}
+#camera.gemaakt #kader {outline:1px solid #fff4d69e}
+.hoeken {position:absolute;inset:0;pointer-events:none;color:#fff4d8;filter:drop-shadow(0 1px 2px #21180699)}
+.hoeken:before,.hoeken:after {content:"";position:absolute;top:0;left:0;width:clamp(16px,2vw,32px);aspect-ratio:1;border:2px solid;border-right:0;border-bottom:0}
+.hoeken:after {left:auto;right:0;transform:scaleX(-1)}
+.hoeken+.hoeken {transform:rotate(180deg)}
+#roos,#stip {position:absolute;top:50%;left:50%;border:1.5px solid var(--inkt);width:34px;height:34px;border-radius:100%;margin:-17px;box-shadow:0 1px 6px #26130077;pointer-events:none}
+#stip {background:var(--inkt);width:8px;height:8px;margin:-4px;box-shadow:0 1px 4px #170600,0 0 0 6px #311b0d55}
+#camera.scherp #roos {outline:1px solid #fffa;outline-offset:4px}
+#camera:not(.gemaakt) #snede,#camera.gemaakt :is(#roos,#stip,.hoeken) { display:none }
+#ontdek #vergelijk {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:ew-resize;touch-action:none}
+#snede {position:absolute;top:0;bottom:0;width:1px;background:#fff3d9;box-shadow:0 0 4px #0e0508aa;pointer-events:none}
+#snede span {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#211b14c2;border:1px solid;display:grid;place-items:center;line-height:1;font-family:Georgia,serif;font-size:21px;padding-bottom:3px}
+#kader:has(input:focus-visible) #snede span {outline:2px solid white;outline-offset:4px}
+#ontdek #plaatinfo {position:absolute;left:10%;width:80%;text-align:center;top:var(--boven);padding:9px 0;font-size:clamp(15px,1.25vw,19px);text-shadow:var(--schaduw)}
+#plaatinfo span {margin-left:1em;font-size:.75em;letter-spacing:.1em}
+#papier {background:linear-gradient(0deg,#150c05a8,transparent 22%),radial-gradient(ellipse at 30% 52%,#21120658,#14080319);perspective:1600px;--maat:min(79vw,77vh,590px)}
+#blad {position:absolute;left:28%;top:46%;width:var(--maat);aspect-ratio:1.18;transform:translate(-50%,-50%) rotate(-4deg);transition:transform 300ms var(--ease-blad),opacity 250ms var(--ease-out);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#blad {perspective:1500px}
+#blad:active {cursor:grabbing}
+#papier[data-soort=loket] #blad {left:68%;transform:translate(-50%,-50%) rotate(3deg)}
+#papier[data-soort=foto] #blad {left:50%;transform:translate(-50%,-50%) rotate(-2.5deg)}
+#ontdek #papier #blad.om {transform:translate(-50%,-50%) rotate(1deg);user-select:text;-webkit-user-select:text;touch-action:pan-y;cursor:auto}
+#kantel {position:absolute;inset:0;transform-style:preserve-3d;transition:transform 460ms var(--ease-blad);box-shadow:0 30px 46px -14px #150b0299,0 10px 26px -9px #21130788,0 3px 4px #1c10076e}
+.om #kantel {transform:rotateY(-180deg)}
+.om.rechts #kantel {transform:rotateY(180deg)}
+#kantel.slepen {transition:none}
+.vel {position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(ellipse at 35% 20%,#fff5de 2%,#eddbbd 66%,#d1af81 110%);color:#403224;box-shadow:inset 1px 1px 1px #fff9ec,inset -2px -2px 3px #ab815f, inset 0 0 18px #98663770;clip-path:var(--snijrand);container-type:inline-size}
+.vel:after {content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--vezels),radial-gradient(ellipse farthest-side at 6% 96%,#a4713559,transparent 15%),radial-gradient(ellipse farthest-side at 89% 3%,#bc80452e,transparent 22%),linear-gradient(97deg,transparent 14%,#82522f11 14.3%,#fff8ed77 14.45%,transparent 15.1%);mix-blend-mode:multiply;opacity:.67}
+.voorkant {transform:translateZ(.45px);padding:3.3% 3.3% 0}
+.opname {position:relative;width:100%;height:85%;overflow:hidden;background:#3c2a22;outline:1px solid #78543266}
+.opname img {display:block;position:absolute;max-width:none}
+.opname:after {content:"";position:absolute;inset:0;box-shadow:inset 0 0 16px #2c130e3d, inset 0 0 0 1px #fff3da66;background:linear-gradient(150deg,#fff5df23,transparent 45%)}
+.bijschrift,.kop {display:flex;align-items:center;justify-content:space-between}
+.bijschrift {height:15%;padding:0 1%;font:5.8cqw var(--pen);letter-spacing:.018em;color:#493734;white-space:nowrap}
+.bijschrift span {transform:rotate(-1.6deg) skewX(-9deg)}
+.bijschrift small,.nummer {font:2.6cqw var(--machine);letter-spacing:.17em}
+.achterkant {transform:rotateY(180deg) translateZ(.45px);background:linear-gradient(84deg,#dec59f,#f4e5ca 19%,#f6ead1 59%,#ead4ad 100%)}
+#verhaal {position:absolute;inset:6.5% 7%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 .7%}
+#verhaal .kop {font:4.7cqw/1.2 var(--pen);color:#60482f;border-bottom:1px solid #77573c60;padding:0 0 3%}
+.nummer {transform:rotate(-3deg);border:1px solid;padding:1% 2%;color:#894336}
+#ontdek #naam {margin:4.3% 0 2.5%;font:normal 6.7cqw/1.07 var(--boek);letter-spacing:-.04em}
+#ontdek #tekst {font:clamp(15px,3.55cqw,20px)/1.44 var(--boek);color:#362717}
+#bronnen {margin-top:4%;border-top:1px solid #84623a66;padding-top:2.2%;display:flex;flex-flow:column;align-items:start;gap:2px}
+#ontdek #bronnen a {color:#624535;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8f6446a3;font:clamp(13px,2.85cqw,16px)/1.4 var(--letters);padding:4px 0}
+#bronnen a:after {content:" ↗";font:14px sans-serif}
+#album {display:grid;place-items:center;background:rgba(20,15,12,.73);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:auto;padding:62px 5vw 36px}
+.boek {width:min(780px,100%);margin:auto;text-align:center}
+.register {font:12px var(--machine);letter-spacing:.15em;text-transform:uppercase}
+#ontdek .boek h2 {font:normal clamp(32px,5vw,56px)/1.15 var(--boek);letter-spacing:-.045em;margin-top:8px}
+#afdrukkenrij,.bestemmingen {display:flex;flex-wrap:wrap;justify-content:center;gap:20px}
+#afdrukkenrij {margin:32px 0 44px}
+#ontdek .mini {flex:0 1 200px;max-width:40%;background:#f5e6ca;color:#36291e;box-shadow:0 8px 20px #0005,inset 0 0 12px #9f61364a;padding:7px 7px 2px;font:18px/1.7 var(--pen);transform:rotate(-3deg);transition:transform 180ms var(--ease-out)}
+#ontdek .mini:nth-child(even) {transform:rotate(2deg)}
+.mini .opname {display:block;height:auto;aspect-ratio:1.36}
+.bestemmingen {margin:12px 0 25px;gap:10px}
+#ontdek .bestemmingen button {border:1px solid #fff6dd70;padding:0 18px;border-radius:30px}
+#ontdek .uitleg {max-width:52ch;margin:auto;color:#f6ead3de;font-size:16px}
+@media(min-width:861px) {#papier {--maat:min(42vw,75vh,610px)} #papier[data-soort=foto]{--maat:min(72vw,78vh,730px)}}
+@media(max-width:860px) {#ontdek #moment #papier #blad {left:50%} }
+@media(max-width:600px){
+ #ontdek {--rand:12px;--rechts:12px;--onder:max(12px,env(safe-area-inset-bottom));--boven:max(10px,env(safe-area-inset-top))}
+ #papier {--maat:min(87vw,75vh)}
+ #blad {aspect-ratio:.86}
+ .opname {height:85%}
+ .bijschrift {font-size:7.3cqw}
+ .bijschrift small,.nummer {font-size:3.6cqw}
+ #ontdek #naam {font-size:8cqw}
+ #verhaal .kop {font-size:6cqw}
+ #ontdek #plaatinfo {left:4%;width:80%;text-align:left}
+ #moment .acties {font-size:16px;gap:6px}
+ #moment .acties .hand {padding:0 6px;gap:6px}
+ #ontdek #wenkje {font-size:14px}
+ #ontdek .bestemmingen button {padding:0 12px}
+}
+@media(max-height:520px) {
+ #ontdek {--onder:4px;--boven:4px}
+ #ontdek #moment #papier #blad {aspect-ratio:1.32;left:50%}
+ #papier {--maat:min(74vw,86vh)}
+ #moment .acties {font-size:16px}
+ #ontdek #naam {font-size:24px}
+}
+@media(pointer:coarse){#ontdek kbd {display:none} #ontdek #merk .actie {padding:0 12px;background:#1810086b;border-radius:23px}}
+@media(hover:hover) and (pointer:fine){
+ #ontdek .hand:hover {text-decoration:underline;text-underline-offset:5px}
+ #ontdek #hoek .hand:hover,#ontdek #sluit:hover {background:#271f17ad}
+ #ontdek .mini:hover {transform:rotate(0) translateY(-4px)}
+ #ontdek #merk:hover .actie {transform:scale(1.05)}
+}
+@media(prefers-reduced-motion:reduce){
+ #ontdek *,#ontdek *::before,#ontdek *::after {transition-duration:0s!important}
+ #ontdek #oud,#ontdek #wenkje,#ontdek #merk {transition:opacity 150ms ease!important}
+}
+#ontdek #merk.kort svg {width:34px;height:24px}
+#ontdek #merk.kort .actie {left:55px;top:23px}
+#ontdek #merk.links.kort .actie {left:auto;right:55px}
+#hervat.knop { display:inline-flex;align-items:center;gap:8px }
+#hervat.knop[hidden] {display:none}
+#hervat.knop svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.55}
+.opname.heel {outline:0}
+.opname.heel:after {display:none}
+#papier[data-soort=foto] .opname {height:86%}
+@media(max-width:600px) {
+  #papier[data-soort=foto] #blad {aspect-ratio:1.13}
+}
+/* In de losse proef is de foto smaller dan sommige schermen. Houd de randen
+   rustig, terwijl de hele opname op hoge én brede schermen zichtbaar blijft. */
+.stilbeeld #achtergrond {background:#171411}
+.stilbeeld #achtergrond.zoekbeeld {background:radial-gradient(ellipse,#443729,#15110f)}
+.stilbeeld #achtergrond.zoekbeeld img {
+  mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 93%,transparent), linear-gradient(to right,transparent,#000 10%,#000 90%,transparent);
+  mask-composite:intersect;
+}
+#ontdek button.hand:focus-visible {outline:none;text-decoration:underline;text-underline-offset:6px}
+#ontdek #sluit:focus-visible {outline:1px solid currentColor}
+#ontdek #merk .actie {font-weight:500}
+@media(max-width:600px){
+  #verhaal {inset:5% 6%}
+}
+
+/* De afdruk draait om het midden van de foto. Onder de afbeelding is de
+   strook papier voor de datering iets breder dan aan de andere drie zijden. */
+#wandeling:has(#speuren:not([hidden])) :is(#hoek,#wenkje,#merk) {display:none}
+#speuren {position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none}
+#ontdek #meedragen {
+  position:absolute;left:-384px;top:-303px;width:768px;height:658px;transform-origin:384px 303px;
+  transform:translate3d(-500px,110vh,0) scale(.3);transition:transform 370ms var(--ease-blad);
+  touch-action:manipulation;isolation:isolate
+}
+#pols,#omslag {display:block;position:absolute;inset:0;transform-origin:384px 303px;transform-style:preserve-3d}
+#omslag {transition:transform 400ms var(--ease-blad);box-shadow:0 12px 14px -6px #160f0c77,0 40px 70px -24px #21120477}
+#speuren.notitie #omslag {transform:rotateY(-180deg)}
+#speuren .handvoor {transform:translateZ(.45px);padding:24px}
+.handvoor img {display:block;object-fit:fill;width:720px;height:558px;outline:1px solid #502f1c59;pointer-events:none}
+#speuren .bijschrift {height:70px;font-size:43px;padding:0 9px}
+#speuren .bijschrift small {font-size:22px}
+#speuren .handrug {
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:8%;
+  transform:rotateY(180deg) translateZ(.45px);text-align:left;
+  background:linear-gradient(112deg,#ddc6a4,#f8ebd3 25%,#f3e4c9 80%,#dfc198)
+}
+#speuren .nummer {position:absolute;bottom:7%;right:7%;font-size:28px}
+#krabbel {font:48px/1.26 var(--pen);transform:rotate(-2deg);color:#372e29}
+#speuren.hoog #meedragen {pointer-events:none}
+#speuren.hoog #omslag {box-shadow:0 5px 16px -6px #1508067a}
+#speuren .handvoor {transition:opacity 220ms var(--ease-out)}
+#speuren.hoog .handvoor {opacity:.46}
+#speuren.gevonden.hoog .handvoor {opacity:.62}
+#speuren #kijktip,#speuren #opbergen,#speuren #handacties {
+  position:absolute;z-index:2;background:#18120da1;border-radius:26px;
+  box-shadow:inset 0 0 0 1px #fff3e32e,0 1px 5px #0f08051c;
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)
+}
+#speuren #kijktip {left:var(--rand);top:var(--boven);padding:0 15px}
+#speuren #opbergen {right:var(--rechts);top:var(--boven);padding:0}
+#speuren #handacties {display:flex;align-items:center;bottom:var(--onder);left:50%;transform:translateX(-50%);padding:1px 8px;transition:background-color 200ms var(--ease-out)}
+#speuren.gevonden #handacties {background-color:#2a1c0cdb;box-shadow:inset 0 0 0 1px #ffebc1ac,0 1px 15px #27190724}
+#speuren #zak {font-size:15px;opacity:.87}
+#speuren #aanwijzing {
+  position:absolute;top:var(--boven);left:50%;transform:translateX(-50%);z-index:1;
+  width:max-content;max-width:min(38ch,100vw - 245px);padding:9px 16px;text-align:center;
+  text-shadow:var(--schaduw);background:radial-gradient(ellipse at center,#1a120b98,transparent 71%);text-wrap:balance
+}
+#aanwijzing:empty {display:none}
+@media (max-width:680px) {
+  #speuren #aanwijzing {top:calc(var(--boven) + 43px);max-width:90vw;font-size:16px}
+  #speuren:not(.hoog):not(.notitie) #handacties {left:auto;right:var(--rechts);transform:none}
+  #speuren #handacties {padding:0 4px;font-size:16px}
+}
+@media (max-height:480px) and (min-width:540px) {
+  #speuren #aanwijzing {font-size:15px;max-width:calc(100vw - 230px)}
+  #speuren #handacties {bottom:6px}
+}
+#speuren.pasvorm #meedragen {transition:none}
+
+/* Drie alternatieven op dezelfde plek. Alleen de vergelijking heeft een keuzebalk. */
+#wandeling:has(#vondsten:not([hidden])) :is(#wenkje,#merk) {display:none}
+#vondsten {pointer-events:none;position:absolute;inset:0;overflow:hidden}
+#keuzes,#nader {display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:2}
+#keuzes {top:var(--boven);height:44px;background:#1e150dd4;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #fff4d936;border-radius:28px;padding:3px;box-shadow:0 2px 6px #16090429}
+#ontdek #keuzes button {height:100%;padding:0 16px;font-size:16px;border-radius:24px;display:grid;place-items:center}
+#ontdek #keuzes button[aria-pressed=true] {background:#f8eedc;color:#35271c}
+#ontdek #keuzes #nogmaals {padding:0 12px;color:#fcefd9}
+#ontdek #nogmaals svg {width:17px}
+#ontdek .wereld {transform-origin:0 0;position:absolute;left:0;top:0;width:512px;display:block;touch-action:manipulation}
+#ontdek #plekkring use {stroke-width:1.75}
+#ontdek #toonbank {height:440px;perspective:1500px;user-select:none;-webkit-user-select:none}
+#toonbank .staand {display:block;position:absolute;inset:0;transform-origin:50% 100%}
+#toonbank .afhaal {padding:16px 16px 0}
+#toonbank img {display:block;width:480px;height:372px;pointer-events:none}
+#toonbank .bijschrift {height:49px;font-size:29px}
+#toonbank .bijschrift small {font-size:14px}
+[data-proef="2"] #toonbank .staand {transform:rotate(-6deg);box-shadow:0 18px 34px -6px #140b06b3,0 0 42px -4px #fff2bd99}
+[data-proef="3"] #toonbank .staand {box-shadow:0 14px 9px -5px #16090076,0 0 2px 2px #27170a59}
+[data-proef="3"] #toonbank .voet {position:absolute;height:23px;bottom:-3px;left:-5%;width:110%;border-radius:7px 7px 1px 3px;box-shadow:0 9px 10px 0 #1b0e05bb,0 -2px 1px 0 #5c371f70; background:linear-gradient(to bottom,#8c602e,#e5b775 10%,#694023 17%,#50311c 37%,#7d4829 52%,#472817 58%,#382218 84%,#211206)}
+[data-proef="3"] #toonbank .bijschrift {height:29px;font-size:23px}
+[data-proef="3"] .voet:before,[data-proef="3"] .voet:after {content:"";position:absolute;bottom:15%;width:8%;height:100%;background:linear-gradient(90deg,#693a1c,#bc8f49,#f9df97,#c28f3f,#774822);border-radius:5px 5px 1px 1px}
+[data-proef="3"] .voet:before {left:6%}
+[data-proef="3"] .voet:after {right:6%}
+#nader {top:0;left:0;transform:none}
+#ontdek #ontvang {padding:0 14px;border-radius:28px;background:#21170db3;box-shadow:inset 0 0 0 1px #fff5e524,0 3px 7px #1a100b30;font-size:16px}
+#ontdek #ontvang kbd {background:transparent}
+#vondsten.bijdoel :is(#keuzes,#nader,#toonbank) {display:none!important}
+#vondsten.bijdoel #plekkring {pointer-events:none;opacity:.85}
+@media (hover:hover) {
+  #ontdek #keuzes button:not([aria-pressed=true]):hover {background:#ffffff24}
+  #ontdek #plekkring:hover {color:white}
+  #ontdek #toonbank:hover .afhaal {filter:brightness(1.09)}
+  #ontdek #ontvang:hover {background:#21170de0}
+}
+@media (max-width:760px) {
+  #keuzes {top:calc(var(--boven) + 52px)}
+  #ontdek #keuzes button {padding:0 13px}
+}
+@media (max-height:460px) {
+  #keuzes {top:var(--boven)}
+  #ontdek #keuzes button {padding:0 10px;font-size:15px}
+  #wandeling:has(#vondsten:not([hidden])) #hoek {top:auto;bottom:var(--onder)}
+}
+
+/* De vloer en de afdruk hebben vaste wereldcoördinaten. Alleen de
+   zichtbaarheid verandert geleidelijk, nooit de geprojecteerde positie. */
+#ontdek #plekkring {position:absolute;transform-origin:0 0;filter:none;border-radius:0;color:#ffefce;isolation:isolate}
+#ontdek #plekkring #vloerkring {position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1.35px #281909b8)}
+#buitenrand {stroke-linecap:round;stroke-linejoin:round}
+#ontdek #plekkring #kringsymbool {position:absolute;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 2px #1f1205) drop-shadow(0 0 4px #21100275);stroke-width:1.55}
+#ontdek #plekkring:hover {color:#fffefa}
+#ontdek #plekkring,#vondsten[data-proef="4"] #toonbank,#vondsten:is([data-proef="1"],[data-proef="4"]) #nader {
+  transition:opacity 210ms cubic-bezier(.22,.72,.3,1)
+}
+#vondsten:is([data-proef="1"],[data-proef="4"]) #nader {top:auto;bottom:var(--onder);left:50%;transform:translateX(-50%)}
+#ontdek #vondsten .wereld[inert],#ontdek #vondsten #nader[inert] button,#ontdek #vondsten.bijdoel #plekkring {pointer-events:none!important}
+#ontdek #vondsten.bijdoel #plekkring {cursor:default}
+@starting-style {
+  #ontdek #plekkring,#vondsten[data-proef="4"] #toonbank,#vondsten:is([data-proef="1"],[data-proef="4"]) #nader {opacity:0!important}
+}
+[data-proef="4"] #toonbank .staand {transform-origin:center;transform:rotate(-6deg);box-shadow:0 12px 28px #28120088,0 0 12px #fff3d5,0 0 42px #ffcf7e9c}
+[data-proef="4"] #toonbank:before,#fotorand::before {content:"";position:absolute;inset:-74% -75%;pointer-events:none;background:radial-gradient(ellipse,#fff5cfe3 8%,#ffda88a3 28%,#ffbd6240 45%,transparent 69%);opacity:var(--warmte,1)}
+[data-proef="4"] #toonbank .afhaal {outline:3px solid #fff4d8}
+@keyframes wieg {
+  0%,100% {transform:translateY(-5%) rotateZ(-6deg)}
+  50% {transform:translateY(5%) rotateZ(-5deg)}
+}
+@keyframes schijn {0%,100% {opacity:calc(.76 * var(--warmte,1));transform:scale(.94)}50% {opacity:var(--warmte,1);transform:scale(1.04)}}
+@media (prefers-reduced-motion:no-preference) {
+  [data-proef="4"] #toonbank .staand {animation:wieg 4.2s ease-in-out infinite}
+  [data-proef="4"] #toonbank:before {animation:schijn 4.2s ease-in-out infinite}
+}
+#camera.rondkijken :is(#stip,#roos) {display:none}
+#camera.rondkijken:not(.gemaakt) #oud {opacity:var(--dubbel,.29);transition:opacity 180ms ease-out}
+#camera.rondkijken.scherp:not(.gemaakt) #oud {opacity:.57}
+#camera.rondkijken.scherp .hoeken {color:#ffebbe;filter:drop-shadow(0 0 6px #ffde8e)}
+#camera.rondkijken:not(.gemaakt) #kader {outline:1px solid #fff2d75c}
+#camera.rondkijken.scherp:not(.gemaakt) #kader {outline:1px solid #ffebc5c7}
+#ontdek #camera.rondkijken:not(.gemaakt) .acties button {background:#28180791;border-radius:28px;padding:0 18px;box-shadow:inset 0 0 0 1px #ffebbf57}
+#ontdek #vergelijk, #ontdek #kader { -webkit-touch-callout:none }
+@media (max-width:440px) {
+  #ontdek #keuzes button {padding:0 9px;font-size:15px}
+  #ontdek #keuzes #nogmaals {padding:0 8px}
+}
+@media (max-width:350px) {
+  #ontdek #keuzes button {padding:0 7px;font-size:14px}
+}
+
+/* De papieren rand sluit precies aan op de foto in de zoeker. */
+#fotorand {display:none}
+#camera.optillen #fotorand {
+  display:block;position:absolute;inset:-4.30108% -3.33333% -13.97849%;
+  opacity:var(--papier);pointer-events:none;
+  box-shadow:0 12px 28px #28120088,0 0 12px rgb(255 243 213 / var(--gloed)),0 0 42px rgb(255 207 126 / calc(.61 * var(--gloed)))
+}
+#fotorand::before {opacity:var(--gloed)}
+#fotorand .bijschrift {position:absolute;bottom:.7%;height:11%;left:3.125%;right:3.125%;font-size:5.66cqw}
+#fotorand .bijschrift small {font-size:2.73cqw}
+#camera.rondkijken:not(.gemaakt) :is(#kader,#plaatinfo,#zoekhulp) {opacity:var(--open,1)}
+#ontdek #camera.optillen #kader {
+  transform-origin:0 0;opacity:var(--zicht);will-change:transform;
+  outline:1px solid rgb(255 242 215 / calc(.36 * var(--glas)));
+  box-shadow:0 0 0 100vmax rgb(16 9 0 / calc(.212 * var(--glas)))
+}
+#camera.rondkijken.optillen #oud {position:relative;opacity:calc(1 - (1 - var(--dubbel)) * var(--glas));transition:none}
+#camera.optillen .hoeken {opacity:var(--glas)}
+#ontdek #kader:focus {outline-offset:0}
+#zoekhulp {position:absolute;left:50%;bottom:var(--onder);transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:92%;padding:10px 20px;color:#fff4db;font-size:clamp(16px,1.4vw,21px);text-align:center;text-shadow:var(--schaduw);background:#21160caa;border-radius:26px;pointer-events:none}
+#zoekhulp svg {color:#ffd698}
+#sluiter {position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:6}
+#sluiter i {position:absolute;left:0;top:0;width:100%;height:51%;background:#130f0a;transform:translateY(-101%)}
+#sluiter i+i {top:auto;bottom:0;transform:translateY(101%)}
+
+/* In het venster van de afdruk staat hetzelfde 3D-beeld als in de zoeker. */
+#camera.gemaakt {touch-action:auto;user-select:text;-webkit-user-select:text;background:none}
+/* Alleen de hal buiten het papier valt uit focus. De uitsparing verhuist
+   met de afdruk wanneer je het verhaal in- of uitklapt. */
+#achterlens,#lensbeeld {display:none}
+#camera.gemaakt #achterlens {
+  display:block;position:absolute;inset:0;pointer-events:none;
+  mask:linear-gradient(#000 0 0) 0 0/100% 100% no-repeat, linear-gradient(#000 0 0) var(--scherp-vlak) no-repeat;
+  mask-composite:exclude;
+  transition:opacity 260ms ease-out
+}
+@starting-style {#camera.gemaakt #achterlens {opacity:0}}
+#camera.gemaakt.metlens #lensbeeld {display:block;width:100%;height:100%;opacity:1;transition:none}
+/* Alleen op stilstaande beelden en als WebGPU nog geen lens heeft. */
+#camera.gemaakt:not(.metlens) #achterlens {
+  --lens:contrast(1.09) saturate(1.14) blur(clamp(8px,1.55vmin,22px));
+  -webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens)
+}
+#achterlens::after {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,#2516083d 30%,#1b100963 66%,#100a07ab 100%)}
+#diafragma {position:absolute;top:var(--boven);left:var(--rand);z-index:4;font-variant-numeric:tabular-nums}
+#ontdek #lensknop {height:44px;display:flex;align-items:center;gap:8px;min-width:88px;padding:0 12px;border-radius:26px;background:#1f170f99;font:16px var(--letters)}
+#ontdek #lensknop:hover,#ontdek #lensknop[aria-expanded=true] {background:#20170feb}
+#ontdek #lensknop svg {width:19px;height:19px;stroke-width:1.35}
+#lensklep {position:absolute;top:50px;left:0;min-width:min(246px,80vw);border:1px solid #fff2d526;padding:15px 18px 13px;border-radius:14px;background:#201910f5;box-shadow:0 8px 36px #160e0944}
+#lensklep label {font-size:18px}
+#lensklep input {display:block;width:100%;height:34px;margin:2px 0 0;accent-color:#ffe4b2;cursor:ew-resize;touch-action:none}
+#lensklep .stops {display:flex;justify-content:space-between;font-size:14px}
+#ontdek #lensklep p {margin-top:11px;padding-top:10px;border-top:1px solid #ffeecc30;color:#eadac0;font-size:15px}
+@media(max-width:670px) {
+  #ontdek #camera.metlens #plaatinfo {left:106px;right:60px;width:auto;text-align:center;line-height:1.15;padding:6px 0;text-wrap:balance}
+  #ontdek #lensknop {min-width:76px;padding:0 9px;gap:5px}
+}
+#camera.gemaakt #kader {box-shadow:0 0 0 1px #54351f66;outline:none}
+#camera.gemaakt #oud {transition:none}
+#afdrukvel {position:absolute;color:#443221;box-shadow:0 16px 56px #10070380,0 3px 12px #1007034d}
+#afdrukvel>.vel {
+  mask:linear-gradient(#000 0 0) 0 0/100% 100% no-repeat, linear-gradient(#000 0 0) var(--gat) no-repeat;
+  mask-composite:exclude
+}
+#onderschrift {position:absolute;display:flex;align-items:center;justify-content:space-between;padding:1.2% 1% 0;font:clamp(20px,min(2.4vw,3.8vh),32px)/1 var(--pen);color:#4b3525}
+#onderschrift span {transform:rotate(-1.5deg)}
+#onderschrift small {font:12px var(--machine);letter-spacing:.13em;color:#664b34}
+#notablad {position:absolute;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#81684a70 transparent;padding:12px 4px 4px;border-top:1px solid #73532d4d}
+#afdrukvel.naast #notablad {border-top:none;border-left:1px solid #73532d4d;padding:clamp(6px,2vh,27px) 7px 4px clamp(15px,2vw,34px);display:flex;flex-direction:column;justify-content:safe center}
+#notablad .kop {font:clamp(18px,1.6vw,24px)/1.1 var(--pen);color:#715034;margin-bottom:clamp(10px,2.1vh,28px)}
+#notablad .nummer {font:12px/1.35 var(--machine);letter-spacing:.08em}
+#ontdek #notatitel {font:normal clamp(23px,2.14vw,34px)/1.08 var(--boek);letter-spacing:-.025em;text-wrap:balance}
+#ontdek #notatekst {font:normal clamp(16px,1.34vw,21px)/1.44 var(--boek);margin:clamp(10px,1.7vh,19px) 0 clamp(14px,2.6vh,28px)}
+#notabronnen {display:grid;border-top:1px solid #72523455;padding:9px 0 4px}
+#ontdek #notabronnen a {display:flex;align-items:baseline;justify-content:space-between;gap:8px;font:500 clamp(14px,1.12vw,18px)/1.3 var(--letters);color:#683b26;text-underline-offset:3px;text-decoration-color:#80442980;padding:5px 0}
+#ontdek #notabronnen a:hover {color:#351806;text-decoration-color:currentColor}
+#notabronnen a:after {content:"↗";text-decoration:none;font:15px/1 Georgia,serif}
+#camera.gemaakt .acties {text-shadow:var(--schaduw)}
+#ontdek #camera.gemaakt .acties .hand {border-radius:24px;padding:0 15px;background:#1a110b87}
+#ontdek #camera.gemaakt .acties .hand:hover {background:#20170fd9}
+@media (max-width:740px),(max-height:520px) {
+  #ontdek #camera.gemaakt .acties {font-size:15px;gap:4px}
+  #ontdek #camera.gemaakt .acties .hand {padding:0 8px;gap:3px}
+  #ontdek #camera.gemaakt .acties kbd {display:none}
+  #zoekhulp {gap:6px;padding:8px 12px;font-size:15px}
+  #notablad .kop {display:none}
+  #onderschrift {font-size:18px}
+  #onderschrift small {font-size:10px}
+  #ontdek #notatekst {line-height:1.35}
+}
+@media (max-width:385px) {
+  #ontdek #camera.gemaakt .acties {font-size:14px}
+  #ontdek #camera.gemaakt .acties .hand {padding:0 5px}
+  #ontdek #fotoDoor span {display:none}
+}
+
+/* De vrije camera laat de invoer voor lopen, kijken en zoomen bij het station. */
+#fotoknoppen {display:flex;gap:8px}
+@media (min-width:761px) and (max-width:1000px),(max-width:390px) {
+  #ontdek #hoek #collectie {padding:0}
+  #fotoknoppen #collectie span {display:none}
+}
+@media (min-width:761px) and (max-width:880px),(max-width:330px) {
+  #ontdek #hoek #openFoto {padding:0}
+  #fotoknoppen #openFoto span {display:none}
+}
+/* De ontdekkingen blijven onderdeel van de wandeling. */
+#ontdek #vondsten[data-route] #toonbank img {object-fit:cover}
+#ontdek #fotogloed {position:absolute;aspect-ratio:1;pointer-events:none;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff6c2e8 0%,#ffe4a0a6 9%,#ffc26d58 32%,#ffb5451c 53%,transparent 71%)}
+#ontdek #plekkring[data-bewaard] {color:#fff3db}
+#ontdek #plaatinfo .albumstatus {display:inline-flex;font:500 1em var(--letters);letter-spacing:normal;color:#ffebbf;margin:0 15px 0 0;padding-right:15px;border-right:1px solid #fff3d858}
+@media (max-width:760px){
+  #ontdek #plaatinfo .albumstatus {display:block;margin:0;padding:0;border:0}
+}
+/* De afdruk houdt dezelfde papieren rand bij het landen in de knoppen. */
+#ontdek .albumprent, #fotomodus .albumprent {display:block;width:31px;height:26px;object-fit:cover;padding:2px 2px 4px;box-sizing:border-box;background:#fff2da;transform:rotate(-5deg);box-shadow:1px 2px 4px #0006}
+#fotomodus #opnamen {
+  position:absolute;right:calc(100% + 13px);width:54px;height:54px;display:grid;place-items:center;
+  border-radius:50%;background:var(--glas);box-shadow:0 0 0 1px #fff3dc48;
+}
+#fotomodus #opnamen img {width:34px;height:28px}
+#ontdek #camera.gemaakt .acties #fotoDoor.inplakken {
+  background:#f6e5c7;color:#37200f;text-shadow:none;gap:8px;
+  box-shadow:inset 0 0 0 1px #fff2dd70,0 2px 5px #1c110b48
+}
+#ontdek #camera.gemaakt .acties #fotoDoor.inplakken:hover {background:#fff1d7}
+#ontdek #fotoDoor.inplakken::before {content:"";width:13px;height:10px;border:1px solid currentColor;border-bottom-width:3px;transform:rotate(-8deg)}
+@media(max-width:620px){
+  #fotomodus #opnamen {right:auto;left:0;bottom:calc(100% + 12px);height:43px;width:43px}
+  #fotomodus #opnamen img {width:28px;height:24px}
+  #fotobediening:has(#opnamen:not([hidden])) #fototip {opacity:0}
+  #ontdek #camera.gemaakt #fotoDoor.inplakken::before {display:none}
+}
+#ontdek #wandeling #wenkje.bewaarhint.zicht {display:block;bottom:calc(var(--onder) + 60px);text-wrap:balance;pointer-events:none}
+
+#fotomodus #opnamen {cursor:pointer;border:none;padding:0}
+#fotomodus #opnamen[hidden] {display:none}
+#hervat.knop {white-space:nowrap}
+html.ontdekken #toneel .onder * {pointer-events:none}
+/* Herstel alleen de verkenningslaag na de film. Met :where() houden de verbergregels hieronder voorrang. */
+html[data-film][data-album] body > :where(#toneel.klaar) ~ #ontdek:not([hidden]) {display:block}
+#toneel:is(.meet,.film-aan,.film-na,.kaal,.mis) ~ #ontdek {display:none}
+
+html:has(#moment[open]) #toneel > :is(.onder,.punten,.wenk,.groot,.weerpaneel,.doel) {visibility:hidden;pointer-events:none}
+#toneel .onder:has(#hervat:not([hidden])) > .knoppen > :is(.knop,.weer) {padding-inline:9px}

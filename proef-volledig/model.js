@@ -4,7 +4,7 @@
 // Een blokje is goed genoeg als zijn eigen fout op het scherm kleiner is dan de drempel en die van de ouder niet. Dat geeft
 // overal precies een laag, zonder gaten. Een pagina die nog niet binnen is telt als "nog niet mogelijk": dan blijft het
 // grovere niveau staan tot de fijne er is.
-import { vlakkenVan, bedekt, dekVan, muurVan, NIETS } from './wiskunde.js?v=my808ae6';
+import { vlakkenVan, bedekt, dekVan, muurVan, NIETS } from './wiskunde.js?v=my99tw9q';
 
 const KLEIN = 0.25;              // van een wortel: is zijn straal minder dan dit deel van de drempel, dan zie je hem niet
 const GROF = 24;                 // beeldpunten: zolang iets zover naast zijn plek staat, zie je gaten en scherven
@@ -25,6 +25,18 @@ function buitenBeeld(v, nv, d, o) {
 /** Zo grof mag een materiaal in de schaduw hoogstens zijn (m), hoe weinig er ook in de lijst past. Een gewelf van golfplaat wordt grover van rechte stukken, en die
  *  liggen onder de boog: het echte dak stak er vanaf 0,2 m boven uit, en daar scheen de zon in strepen op de onderkant en op de bogen. Dit kost 0,2% meer schaduw. */
 const STRAK = { kapdak: 0.1 };
+
+// Van dichtbij krijgen de fijne sneden voorrang op de omgeving, ook als niet alles in het geheugen past.
+// Het extra gewicht loopt tot nul op 3 m. De echte fout blijft gelden voor de schaduwkaart.
+// Het licht op vitrage zit in de hoekpunten. Ook de laatste millimeter
+// vereenvoudiging verandert de plooien en daarmee hun helderheid.
+// Houd alle stappen van het doek bij elkaar tot ver voorbij de ruit,
+// ook als de drempel na stilstand omlaag gaat.
+const SNIJWERK = 1, VITRAGE = 2;
+const beeldFout = (fout, d, detail) => {
+  if (detail === VITRAGE) return Math.max(fout, 0.30 + 0.5 * fout);
+  return detail === SNIJWERK && d < 3 ? Math.max(fout, (3 - d) * 0.004) : fout;
+};
 
 export class Model {
   constructor(inhoud, buf) {
@@ -64,6 +76,10 @@ export class Model {
     this.boven = Uint32Array.from(lijst);
 
     this.binnenG = this.zoneG;
+    this.detailG = Uint8Array.from(this.eenB, (i) => {
+      const info = inhoud.groepen[groepen[this.groep[i]].naam];
+      return info.mat === 'vitrage' ? VITRAGE : info.ornament ? SNIJWERK : 0;
+    });
     this.aanwezig = new Uint8Array(paginas.length);
     this.open = new Uint8Array(G); this.goed = new Uint8Array(G); this.px = new Float32Array(G);
     this.belang = new Float32Array(paginas.length);
@@ -96,7 +112,7 @@ export class Model {
         // de afstand tot de doos: het midden (3), de halve maat (3) en de fout
         let dx = Math.abs(dag[o] - X) - dag[o + 3], dy = Math.abs(dag[o + 1] - Y) - dag[o + 4], dz = Math.abs(dag[o + 2] - Z) - dag[o + 5];
         if (dx < 0) dx = 0; if (dy < 0) dy = 0; if (dz < 0) dz = 0;
-        const d = Math.sqrt(dx * dx + dy * dy + dz * dz), p = (dag[o + 6] * (zoneG[g] ? kH : kB)) / (d > 0.25 ? d : 0.25);
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz), p = (beeldFout(dag[o + 6], d, this.detailG[g]) * (zoneG[g] ? kH : kB)) / (d > 0.25 ? d : 0.25);
         px[g] = p;
         goed[g] = p <= z.drempel || !open[g] ? 1 : 0;
       }
@@ -166,7 +182,8 @@ export class Model {
       const w = vlakkenVan(straks.vp), k = straks.grover.map((f) => straks.perRad / f);
       for (let g = 1; g < G; g++) {
         if (!eenN[g]) continue;
-        let p = (dag[g * 7 + 6] * k[this.zoneG[g]]) / Math.max(0.25, this.ver(g, straks.oog));
+        const d = Math.max(0.25, this.ver(g, straks.oog));
+        let p = (beeldFout(dag[g * 7 + 6], d, this.detailG[g]) * k[this.zoneG[g]]) / d;
         if (p <= belang[eenP[g]]) continue;
         if (buitenBeeld(w, 16, dag, g * 7)) p *= 0.1;
         if (p > belang[eenP[g]]) belang[eenP[g]] = p;
@@ -188,7 +205,8 @@ export class Model {
     for (let g = 1; g < G; g++) {
       if (!eenN[g]) continue;
       const o = g * 7;
-      let p = (dag[o + 6] * k[zoneG[g]]) / Math.max(0.25, this.ver(g, oog));
+      const d = Math.max(0.25, this.ver(g, oog));
+      let p = (beeldFout(dag[o + 6], d, this.detailG[g]) * k[zoneG[g]]) / d;
       fijn[g] = p <= drempel ? 1 : 0;
       if (p <= belang[eenP[g]]) continue;
       if (bedekt(dek, dag[o], dag[o + 1], dag[o + 2], straal[g])) p *= 0.1;
@@ -347,9 +365,9 @@ export class Stroom {
 /** Een paar werkers met een rij. */
 export class Werkers {
   static async open(aantal, haal) {
-    const [meshopt, basis, eigen, wasm] = await Promise.all(['lib/meshopt_decoder.js', 'lib/basis_transcoder.js', 'werker.js?v=my808ae6', 'lib/basis_transcoder.wasm'].map((u) => haal(u)));
+    const [meshopt, basis, eigen, wasm] = await Promise.all(['lib/meshopt_decoder.js', 'lib/basis_transcoder.js', 'werker.js?v=my99tw9q', 'lib/basis_transcoder.wasm'].map((u) => haal(u)));
     const samen = URL.createObjectURL(new Blob([meshopt, '\n', basis, '\n', eigen], { type: 'text/javascript' }));
-    for (const pad of [samen, 'werker.js?v=my808ae6']) {
+    for (const pad of [samen, 'werker.js?v=my99tw9q']) {
       try {
         const w = new Werkers(aantal, pad), te_laat = new Promise((_, mis) => { setTimeout(() => mis(new Error('de werkers starten niet')), 10000); });
         await Promise.race([te_laat, ...w.w.map((x) => new Promise((_, mis) => { x.addEventListener('error', () => mis(new Error('de werker start niet'))); })), Promise.all(w.w.map((x) => w.doe({ taak: 'begin', wasm: wasm.slice(0) }, [], x)))]);
