@@ -20,6 +20,8 @@ for (const file of ['index.html', 'wiki.css', ...scripts]) {
 }
 
 const elements = {}
+let frame
+const paths = new Map()
 const element = () => ({
   value: '',
   options: [{}],
@@ -27,7 +29,11 @@ const element = () => ({
   replaceChildren() {},
   append() {},
   appendChild() {},
-  setAttribute() {},
+  setAttribute(key, value) {
+    if (key === 'transform' || key === 'd') this[key] = value
+    if (key === 'data-station') frame = this.transform
+    if (key === 'data-room' && this.d) paths.set(value, this.d)
+  },
   getBoundingClientRect() {
     return { width: 920 }
   },
@@ -53,12 +59,12 @@ assert.ok(code.trim().endsWith('route()'))
 runInNewContext(
   code.slice(0, code.lastIndexOf('route()')) +
     `
-this.app={C,S,D,entries,canonical,has,prose,byTerm,allText,sourcesMatching,norm,publicSite,floors,levelsFor,
+this.app={C,S,D,entries,canonical,has,prose,byTerm,allText,sourcesMatching,norm,publicSite,floors,levelsFor,isLayer,
  rooms(level,detail){
    view.value=detail
    view.selectedIndex=0
    mode.value='recon'
-   return [...render(level,'')]
+   return [...render(level,'',isLayer(level,detail))]
  },
  render(id,tab){
    chosen=id
@@ -90,6 +96,11 @@ assert.equal(entries.filter((d) => d.grades.recon === 'r').length, 24)
 assert.equal(entries.filter((d) => d.grades.extra === 'r').length, 4)
 const { floors, levelsFor, rooms } = env.app
 const mapped = new Set()
+const layers = new Set()
+rooms('overzicht', 'all')
+const baseFrame = frame
+assert.match(baseFrame, /^translate\(.+\) scale\(.+\)$/)
+const ground = new Map(paths)
 for (const [level, meta] of Object.entries(floors)) {
   if (!meta.views) continue
   for (const k of meta.sources) assert.ok(has(S, k), k)
@@ -97,8 +108,21 @@ for (const [level, meta] of Object.entries(floors)) {
   const found = new Set()
   for (const detail of Object.keys(meta.views)) {
     if (detail === 'plein') continue
+    frame = undefined
+    paths.clear()
     const ids = rooms(level, detail)
     assert.ok(ids.length, detail)
+    if (env.app.isLayer(level, detail)) {
+      assert.equal(frame, baseFrame, 'Verschoven kaart bij ' + level + '/' + detail)
+      for (const id of ids) layers.add(id)
+      if (level === 'torens') assert.equal(ids.length, 3)
+      if (level === 'ondergronds') {
+        for (const id of ['B3-04', 'B3-06', 'D2-19', 'D3-09', 'C4-03', 'C4-06', 'C5-01', 'C5-06']) {
+          assert.ok(ground.has(id), id)
+          assert.equal(paths.get(id), ground.get(id), 'Verschoven opgang ' + id)
+        }
+      }
+    }
     for (const id of ids) {
       assert.ok(levelsFor(id).includes(level), id + ' op ' + level)
       found.add(id)
@@ -110,6 +134,7 @@ for (const [level, meta] of Object.entries(floors)) {
   }
 }
 assert.equal(mapped.size, 156)
+assert.deepEqual(layers, mapped)
 assert.ok(!rooms('begane-grond', 'all').includes('C4-04'))
 assert.ok(rooms('ondergronds', 'tunnels').includes('C4-04'))
 assert.equal(rooms('torens', 'torenplan').length, 12)
