@@ -340,7 +340,7 @@ export class Planten {
       const module = device.createShaderModule({ code: licht ? klasse + halMaten(this.inhoud) + code + MIST + LICHT(licht, kw) : code });
       return device.createRenderPipelineAsync({
         layout: device.createPipelineLayout({ bindGroupLayouts: [licht ? l0 : l0s, laag1] }), vertex: { module, entryPoint: 'vs', buffers }, primitive: { topology: 'triangle-list' },
-        ...(licht ? { fragment: { module, entryPoint: 'fs', targets: [{ format: motor.formaat }] }, depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'greater-equal' } } : { depthStencil: { format: 'depth16unorm', depthWriteEnabled: true, depthCompare: 'less-equal' } }),
+        ...(licht ? { fragment: { module, entryPoint: 'fs', targets: [{ format: motor.beeldFormaat }] }, depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'greater-equal' } } : { depthStencil: { format: 'depth16unorm', depthWriteEnabled: true, depthCompare: 'less-equal' } }),
       });
     };
     const B = { vlies: 0.34, glans: 0.024 }, H = { vlies: 0, glans: 0.01 }, R = { gras: true, vlies: 0.35, glans: 0.016 }, l = this.l, cel = d.gras.cel, kleur = d.gras.kleur;

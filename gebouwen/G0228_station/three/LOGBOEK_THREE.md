@@ -3386,3 +3386,114 @@ de wachtkamer hangt niets, en `toets_mist.mjs` slaagt. De vaste vlakken waar rui
   Bij willekeurige wandelingen meldt de loopproef negen muurpassages en bij willekeurige vluchten drie
   onbereikbare routes en twee snelheidssprongen. Met dezelfde standpunten en de oude botsingsgegevens
   zijn die aantallen gelijk. Geen afwijking in de bereikte doelen.
+
+## 29-12-2026 · Glas en spiegelingen tijdens het lopen (Codex GPT-6)
+
+- De kijker leest bij het laden de vlakken van de heldere ruiten, ook van de zijgevels en de deuren.
+  Hij kiest er hoogstens drie op grond van hun geschatte grootte in beeld en de diepte uit de lichtmeting.
+  Ruiten in hetzelfde vlak delen een opname. Wat buiten die opnamen valt gebruikt het omgevingsbeeld.
+  Bij dwars glas blijft ook het zoeken in de diepte van het scherm beschikbaar.
+- De camera spiegelt in het vlak van de ruit. Tussen opnamen volgt de weerkaatste straal de beweging
+  van het oog met de opgeslagen diepte. De oude opname vloeit over in de nieuwe. De glasvlakken en
+  de kubussen van de ruimten delen één extra tekenbeurt per beeld. De vorige laag van een ruimte
+  blijft tot het einde van de overgang bezet, ook bij het opstarten en bij een grote verplaatsing.
+- De brekingsindex van 1,46 komt uit de materiaalbeschrijving. De twee grensvlakken tellen samen één
+  keer mee bij als plaat gemodelleerde ruiten. Golving ligt vast op het glas. De sterkte is een schatting
+  naar RAN F65730 en F65731. Het lood heeft het patroon van tegelbeeld en wordt gefilterd op pixelmaat.
+  De kap en de achterliggende ruiten van de wachtkamer verstrooien licht. De rozet houdt blank glas.
+- Getoetst met `node gereedschap/toets_glas.mjs` en in Chromium met WebGPU, ook met vast licht en
+  met mobiel schermformaat op de Mac. In een eerste bewegingsproef van 66 beelden per plek schoof
+  het oog 2,5 mm per beeld naar de ruit bij 1280 × 720, tekenschaal 0,8. Gemiddelde absolute tweede
+  verschillen in het groene kanaal van een vaste uitsnede, na de aanloop, in stappen van 1/255.
+
+  | Plek | Voor | Eerste proef |
+  |---|---:|---:|
+  | Loket | 1,397 | 1,270 |
+  | Perron | 1,266 | 1,102 |
+  | Glas-in-lood | 1,149 | 1,175 |
+
+  Hierin tellen ook parallax, lichtveranderingen en het bewegen van de loodlijnen mee. Na deze meting
+  is bij lage beeldsnelheid minstens één tussenbeeld voor de overgang toegevoegd en rekenkundig
+  getoetst. De onderstaande eindproef bevat deze laatste aanpassing.
+
+### Eindproef op model 44eaecbfaa
+
+Twee geïsoleerde kopieën van de kijker verschilden alleen in motor, shaders, rondkijk, ruimten
+en weerlaag. De modelgegevens waren voor beide gelijk. Een eerdere, door een modelwisseling
+onderbroken proef telt hier niet mee. Chromium met WebGPU op de Mac, 1280 × 720, tekenmaat
+1024 × 576, levend weer op 21 juni 1937 om 15.00 UTC en bewegingsonscherpte uit.
+Geen gemelde fouten van WebGPU. Het hoofdbeeld en de meetuitsneden zijn apart gemeten.
+
+| Route | Beelden na aanloop | Gemiddelde fps oud / nieuw | Frametime p95 oud / nieuw in ms |
+|---|---:|---:|---:|
+| Vleugel | 168 | 60 / 60 | 17,5 / 17,5 |
+| Glas-in-lood | 168 | 60 / 60 | 17,5 / 17,6 |
+| Deuren | 133 | 60 / 60 | 17,6 / 17,5 |
+| Hal | 138 | 60 / 60 | 17,5 / 17,6 |
+| Perron | 153 | 60 / 60 | 17,5 / 17,4 |
+
+De langste van 760 frametijden was 19,5 ms met de oude en 18,7 ms met de nieuwe ruiten.
+De browser begrenst deze proef op 60 beelden per seconde. Dit geeft geen maximum voor andere
+schermmaten of apparaten. Er is geen echte telefoon gemeten.
+
+Gemiddeld absoluut tweede verschil in groen, in stappen van 1/255, als in de eerste proef.
+Tijdens het naderen schoof het oog 2,5 mm per beeld. Bij rust stond de camera stil en bleef de
+kijker tekenen. Na de eerste tien verschillen zijn de gemiddelden berekend.
+
+| Uitsnede | Naderen oud / nieuw | Stilstand oud / nieuw |
+|---|---:|---:|
+| Glas-in-lood | 1,256 / 1,188 | 0,694 / 0,573 |
+| Perron | 1,286 / 1,018 | 0,471 / 0,206 |
+| Loket met randen | 1,605 / 1,543 | 0,831 / 0,940 |
+
+De schommelingen bij het loket verschillen per plek. De oorspronkelijke kleine uitsnede gaf
+1,413 en 1,462 tijdens het naderen (66 beelden). De bredere meting met de glasranden en
+minder hout gaf 1,605 en 1,543 (105 beelden). In rust (80 beelden) steeg het verschil bij dit
+loket met 0,109 op een schaal van 255. De meting omvat ook de doorkijk en de automatische
+belichting. Het is één rit per variant en geen afzonderlijke meting van uitsluitend de spiegeling.
+
+## 29-12-2026 · Zuilvoeten en contactschaduw (Codex GPT-6)
+
+De onderzochte zuil in de hal staat op de vloer. In de webgegevens liggen beide op
+0,640625 m. De drie schaduwkaarten van de zon en het vooraf berekende omgevingslicht
+(op hoekpunten en lichtkaarten) lieten bij deze aansluiting maar weinig contrast zien.
+
+- De volledige WebGPU-kijker berekent daarom bij ieder getekend beeld hoeveel van de
+  nabije omgeving is afgeschermd. `web/volledig/contact.js` gebruikt de bestaande
+  dieptekaart. Op een vlak bepaalt de kleinste dieptesprong aan weerszijden de helling.
+  Vier draaiende richtingen met elk vier stappen (telefoon drie) zoeken de hoogste
+  beschutte hoek. De invloed valt snel af met de afstand in 3D, tot maximaal 38 cm
+  en 96 beeldpunten. Dit zijn instellingen op het oog. Een verre muur achter een
+  smalle poot hoort geen donkere rand te geven. Buiten beeld en achter het eerste
+  zichtbare oppervlak ontbreekt de diepte voor deze aanvulling.
+- `shaders.js` schat het aandeel omgevingslicht en doffe glans. Zo telt de schaduw
+  minder mee bij direct zonlicht, lampen en spiegelingen. `motor.js` gebruikt het
+  alfakanaal van het hoofdbeeld voor dat onderscheid en daarna voor de afscherming.
+  De bestaande stapeling middelt die samen met de kleur. De betrouwbaarheidsweergave
+  blijft vrij van de extra schaduw. Met `?contact=uit` of `&contact=uit` vervalt de
+  extra tekenstap. De beeldformaten blijven bij die vergelijking gelijk.
+- Hoofdbeeld en het tussenbeeld van de vloerspiegel gebruiken RGBA16F. Tegenover de
+  compacte variant kost dat bij 1280 × 720 samen circa 4,7 MB extra. Geen tweede
+  geometriepassage, aangepaste modellen of opnieuw gebakken kaarten nodig.
+
+### Controle op de Mac
+
+Geïsoleerd vergeleken op model `44eaecbfaa` met dezelfde glasversie en dezelfde camera
+en belichting voor beide standen. Beelden van zuilvoet, perron, rij kolommen, loketten
+en hal in de lokale vergelijking. Op een vlak en bij een grote dieptesprong was de
+afscherming in de rekentoets nul. Ook glas- en ornamenttoets geslaagd.
+
+Tijdens het lopen bij 1024 × 576 intern waren er vier korte metingen van 52 beelden
+per plek, in de volgorde uit, aan, aan, uit. De eerste twaalf beelden zijn overgeslagen.
+Hieronder het gemiddelde van de twee medianen per stand in milliseconden.
+
+| Plek | Beeld uit | Beeld aan | GPU uit | GPU aan |
+|---|---:|---:|---:|---:|
+| Zuil in de hal | 16,60 | 16,65 | 7,39 | 8,12 |
+| IJzer op het perron | 16,70 | 16,70 | 6,53 | 6,23 |
+
+De korte GPU-metingen variëren. Bij de eindcontrole van de lokale kijker op 1280 × 720
+was de mediane GPU-tijd met de laag bij zuil, ijzer en hal respectievelijk 0,55, 0,97 en
+0,75 ms hoger. Geen WebGPU-fouten bij de vaste belichting, regen in de nacht, zwaar
+bewolkt weer en de proef op telefoonformaat (390 × 844, tweemaal zoveel pixels per as,
+op de Mac). Op een fysieke telefoon is de snelheid niet gemeten.

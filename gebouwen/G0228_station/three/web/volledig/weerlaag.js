@@ -3,7 +3,6 @@
 import { makeEarthAtmosphere } from './lib/webgpu-sky-atmosphere.module.min.js';
 import { KLEUR, Lucht, Spiegels } from './lucht.js';
 import { leesLicht } from './motor.js';
-import { Rondkijk } from './rondkijk.js';
 import { Ruimten } from './ruimten.js';
 import { Regen } from './regen.js';
 import { LAMP } from './shaders.js';
@@ -25,11 +24,11 @@ export class Weerlaag {
     const sterkte = (bak.sterkte * lum(bak.kleur)) / lum(doorDampkring(dampkring(makeEarthAtmosphere(), 1), stand(zon0).hoogte, 0.03));
     Object.assign(x, { motor, model, inhoud, onrustig, minder, zon0, straal: bak.kleur.map((k) => k * bak.sterkte), tijd: null, tempo: 0, doel: { ...SOORTEN.licht }, nu: { ...SOORTEN.licht }, door: 1, hemel: null, meteen: 2, sprong: 0, gemeten: -1e9, spiegel: null, uitvoer: new Float32Array(92), cpu: 0, water: { ...DROOG }, tel: 0, vlugTot: 0 });
     const beeld = async (n) => leesLicht(new Uint8Array(await haal(`spiegel_${n}.bin`)));
-    const [lucht, weerlicht, buiten, plein, binnen] = await Promise.all([Lucht.maak(device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, spiegelBuf: motor.spiegelBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein'), beeld('binnen')]);
+    const [lucht, weerlicht, buiten, plein, binnen] = await Promise.all([Lucht.maak(device, { formaat: motor.beeldFormaat, beeldBuf: motor.beeldBuf, spiegelBuf: motor.spiegelBuf, sterkte, breed: telefoon ? 1280 : 2048 }), Weerlicht.maak({ motor, info: inhoud.weer, haal }), beeld('buiten'), beeld('plein'), beeld('binnen')]);
     Object.assign(x, { lucht, weerlicht, spiegels: await Spiegels.maak(motor, lucht, [[0, buiten], [1, plein], [2, binnen]], { laag: 2, inhoud, weerlicht, lamp: LAMP }), donker: model.donker.slice() });
     if (inhoud.weer.dak) x.regen = await Regen.maak(device, { beeldBuf: motor.beeldBuf, formaat: motor.schermFormaat, dak: new Uint8Array(await haal('weer_dak.bin')), info: inhoud.weer.dak });
     x.over = (pas, z) => x.leeft && x.regen?.teken(pas, { ...z, helder: x.hemel.map((v) => { const l = (v / Math.PI) * z.belichting; return l / (l + 0.2); }) });        // een druppel laat de lucht zien, zo licht als die op het scherm is
-    x.rond = await Rondkijk.maak(motor, telefoon ? 512 : 768); x.ruimten = await Ruimten.maak(motor); x.beeld = beeld;
+    x.ruimten = await Ruimten.maak(motor); x.beeld = beeld;
     weerlicht.bijNieuw = () => onrustig(20);
     return x;
   }
@@ -37,7 +36,7 @@ export class Weerlaag {
   begin() {
     const { model, motor } = this;
     model.donker.fill(0);                       // zonkant.mjs liet weg wat bij de zon van de bak geen schaduw geeft
-    motor.weerlicht = this.weerlicht; motor.zetRond(this.rond); motor.ruimten = this.ruimten; motor.nieuweZon();
+    motor.weerlicht = this.weerlicht; motor.nieuweGroepen(); motor.ruimten = this.ruimten; motor.nieuweZon();
   }
   /** Zet tijd (Date, of null: de zon van de bak), soort weer of tempo (zoveel keer de echte snelheid; 0 is stil).
    *  ruw: het weer als getallen, zoals in SOORTEN. dek: van (halfbewolkt, of dit weer) bij 0 tot grijs bij 1. duur: na hoeveel seconden 63% van een verandering er is (zie stap in weer.js). */
@@ -135,20 +134,20 @@ export class Weerlaag {
   /** De sterren (sterren.js) komen erbij zodra het schemert. Lukt dat niet, dan blijft het een nacht zonder sterren. */
   nachthemel(hoogte) {
     const { lucht, motor, sterren } = this;
-    if (hoogte < -2) this.haaltSterren ??= import('./sterren.js').then(({ Sterren }) => Sterren.maak(motor.device, { formaat: motor.formaat, beeldBuf: motor.beeldBuf, kleur: KLEUR, groepLucht: (p, k) => lucht.groepVoor(p, k, 1), sterkte: lucht.sterkte }))
+    if (hoogte < -2) this.haaltSterren ??= import('./sterren.js').then(({ Sterren }) => Sterren.maak(motor.device, { formaat: motor.beeldFormaat, beeldBuf: motor.beeldBuf, kleur: KLEUR, groepLucht: (p, k) => lucht.groepVoor(p, k, 1), sterkte: lucht.sterkte }))
       .then((s) => { if (!this.voorbij) { this.sterren = s; this.onrustig(20); } else s.weg(); }).catch((e) => console.warn('geen sterren:', e));
     sterren?.zet(this.tijd || new Date(BAKTIJD), hoogte, this.nu, lucht.nachtBoven, this.leeft ? this.tel : null);
   }
   get tekenLucht() { return [this.lucht.schermP, this.lucht.schermG0, this.lucht.schermGroep, this.lucht.schermS, this.sterren && ((p) => this.sterren.teken(p, this.lucht.welk))]; }
-  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.rond.bytes + this.ruimten.bytes + (this.regen?.bytes || 0) + (this.sterren?.bytes || 0); }
+  get bytes() { return this.lucht.bytes + this.weerlicht.bytes + this.spiegels.bytes + this.ruimten.bytes + (this.regen?.bytes || 0) + (this.sterren?.bytes || 0); }
   /** Ruimt alles op en zet de kijker terug zoals hij gebakken is. */
   weg() {
     const { motor, spiegels } = this, enc = motor.device.createCommandEncoder();
     spiegels.begin(null); spiegels.reken(enc, Infinity); motor.device.queue.submit([enc.finish()]);
-    this.model.donker.set(this.donker); motor.weerlicht = null; motor.zetRond(null); motor.ruimten = null; motor.nieuweZon();
+    this.model.donker.set(this.donker); motor.weerlicht = null; motor.nieuweGroepen(); motor.ruimten = null; motor.nieuweZon();
     // de beelden uit Blender terugzetten, in de lagen waar die van nu in stonden
     motor.herstelt = (async () => { const n = ['perron', 'tunnel', 'helling']; await motor.maakKubussen(Object.fromEntries(await Promise.all(n.map(async (v) => [v, await this.beeld(v)]))), n); })().catch((e) => console.warn('de spiegelbeelden uit Blender zijn niet teruggezet', e)).finally(() => { motor.herstelt = null; this.onrustig(60); });
-    spiegels.weg(); this.rond.weg(); this.ruimten.weg(); this.regen?.weg(); this.sterren?.weg(); this.voorbij = true; this.lucht.weg(); this.weerlicht.weg();
+    spiegels.weg(); this.ruimten.weg(); this.regen?.weg(); this.sterren?.weg(); this.voorbij = true; this.lucht.weg(); this.weerlicht.weg();
     this.onrustig(60);
   }
 }

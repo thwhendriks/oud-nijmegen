@@ -2,6 +2,7 @@
 from math import asin, cos, pi, radians, sin
 from mathutils import Vector
 from .geo import Stelsel
+from . import makkum
 from .interieur_detail import buis, metsel, op_gaanderij, verspring, vloeiend
 from .interieur_gewelf import pijler
 from functools import lru_cache
@@ -390,6 +391,12 @@ def arcaden(B, p):
         lamp(B, x, p.hart, p.z+g["kruin_m"][1], p.data["lampen"])
 
 
+def wanglagen(p, plint, tegel, rand):
+    """Hetzelfde tegelveld naast het tochtportaal (F65729)."""
+    return [*makkum.lagen(p, plint, tegel, rand),
+            *[(*q, "steen", .006) for q in p.data["zuilen"]["wang_banden_m"]]]
+
+
 def muurstukken(B, p, x, zuilen, naar_midden):
     """De muur tussen de muurzuil en de buitenmuur (959-3210).
 
@@ -415,8 +422,7 @@ def muurstukken(B, p, x, zuilen, naar_midden):
     # Vanaf de voorgevel is het muurstuk zelf het vlak: twee vlakken op dezelfde plek worden zwart.
     grens = st.u.y*(p.d-.01)
     B.sdoos(st, "kalk", *sorted((st.u.y*-b["wang_m"], grens)), p.z, p.z+b["lijst_m"][0], -.2, 0)
-    for laag, hoog, stof, uit in [(0, plint, "voet", .03), (plint, tegel-rand, "ruitjes", .008), (tegel-rand, tegel, "voet", .04),
-                                  *[(*q, "steen", .006) for q in g["wang_banden_m"]]]:
+    for laag, hoog, stof, uit in wanglagen(p, plint, tegel, rand):
         B.sdoos(st, stof, u0, u1, p.z+laag, p.z+hoog, -.1, uit)
 
 
@@ -443,8 +449,7 @@ def hoekpijler(B, p, x, naar_midden):
     # De muur erachter, met plint, tegels en de banden die F65729 naast en boven het tochtportaal laat zien.
     achter = begin-b["aanzet_m"]
     blok("kalk", achter+.01, p.v-.02, p.z, top, -.002)
-    for laag, hoog, stof, uit in [(0, plint, "voet", .03), (plint, tegel-rand, "ruitjes", .008), (tegel-rand, tegel, "voet", .04),
-                                  *[(*q, "steen", .006) for q in g["wang_banden_m"]]]:
+    for laag, hoog, stof, uit in wanglagen(p, plint, tegel, rand):
         blok(stof, achter-.001, p.v-.02, p.z+laag, p.z+hoog, uit, d-.05)
 
 

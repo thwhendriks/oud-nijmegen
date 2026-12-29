@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1280 1280" width="2048" height="2048" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Eigen tekening in tegelmaten van 160 eenheden. HUA 172199, RAN F65729 en F65731.
+       De takken vormen de ruiten. De voegen komen afzonderlijk over dit schilderwerk. -->
+  <defs>
+    <g id="paar" transform="translate(0 11) scale(1.14 1.14)">
+      <!-- De donkere vrucht met de twee omhoog krullende bladeren volgt de baliefoto. -->
+      <path d="M0 -73 C-10 -81 -22 -83 -21 -101 Q-20 -114 -9 -119 L-3 -124 L0 -132 L4 -125 L11 -119 Q20 -115 21 -100 C21 -83 10 -81 0 -73Z" fill="#30524c"/>
+      <path d="M0 -117 Q13 -113 14 -100 C15 -88 5 -87 0 -83 C-6 -86 -14 -90 -14 -100 Q-13 -114 0 -117Z" fill="#52573d"/>
+      <path d="M-12 -103 Q-9 -113 -4 -111 M-7 -91 Q-1 -85 6 -92" fill="none" stroke="#bb9356" stroke-width="2.8"/>
+      <path id="kelk" d="M-4 -74 C-27 -82 -36 -104 -29 -117 Q-28 -109 -24 -103 C-20 -100 -27 -93 -4 -74 M-20 -83 Q-29 -86 -39 -96 Q-42 -104 -36 -102 C-31 -101 -32 -93 -20 -83" fill="#31554e"/>
+      <use xlink:href="#kelk" transform="scale(-1 1)"/>
+      <circle cx="-42" cy="-105" r="3" fill="#385e50"/>
+      <circle cx="42" cy="-105" r="3" fill="#385e50"/>
+    </g>
+    <g id="arm">
+      <!-- Een sluitend bladpaar, de vrucht met kelk en de punten in de binnenhoek. -->
+      <path d="M0 -158 Q-48 -145 -81 -81 Q-146 -48 -158 0" fill="none" stroke="#2a4d47" stroke-width="3.6"/>
+      <path d="M0 -150 Q-44 -139 -75 -75 Q-139 -44 -150 0" fill="none" stroke="#bb9356" stroke-width="2.7"/>
+      <use xlink:href="#paar"/>
+      <path d="M0 -75 Q-5 -65 -12 -58 C-11 -50 -7 -50 0 -45 C7 -50 11 -50 12 -58 Q5 -65 0 -75" fill="#2d524c"/>
+      <path d="M0 -66 L-4 -59 L0 -53 L4 -59Z" fill="#b88e51"/>
+      <path d="M-65 -65 C-53 -61 -43 -69 -38 -56 Q-30 -53 -31 -42 L-24 -25 L-44 -30 Q-60 -33 -63 -46Z" fill="#30524c"/>
+      <path id="hoekblad" d="M-9 -76 C-16 -65 -21 -56 -15 -46 C-28 -41 -34 -55 -32 -66 Q-22 -75 -9 -76 M-76 -9 C-65 -16 -56 -21 -46 -15 C-41 -28 -55 -34 -66 -32 Q-75 -22 -76 -9 M-67 -67 Q-51 -65 -41 -58 Q-42 -44 -32 -30 Q-45 -43 -58 -41 Q-67 -52 -67 -67" fill="#30524c"/>
+      <path d="M-37 -37 L-50 -48 M-53 -62 L-42 -55 L-44 -49 M-61 -53 L-54 -43 L-50 -43" fill="none" stroke="#bb9356" stroke-width="2.5"/>
+      <path d="M-76 -76 L-58 -66 L-62 -60 L-67 -58Z" fill="#a87d45"/>
+    </g>
+    <g id="bloemblad">
+      <path d="M0 -5 C-9 -9 -16 -17 -9 -25 L0 -37 L9 -25 C16 -17 9 -9 0 -5" fill="#2d514a"/>
+      <path d="M-1 -11 Q-5 -19 0 -26 Q5 -19 -1 -11" fill="#bb9356"/>
+    </g>
+    <g id="sterhelft">
+      <use xlink:href="#bloemblad"/>
+      <use xlink:href="#bloemblad" transform="rotate(45) scale(.92 1.06)"/>
+      <path d="M12 -36 Q15 -42 20 -41 Q22 -34 12 -36" fill="#365f54"/>
+    </g>
+    <g id="bloem">
+      <path d="M0 -159 Q-48 -145 -83 -83 Q-145 -48 -159 0 Q-145 48 -83 83 Q-48 145 0 159 Q48 145 83 83 Q145 48 159 0 Q145 -48 83 -83 Q48 -145 0 -159" fill="#c4b08c"/>
+      <use xlink:href="#arm"/>
+      <use xlink:href="#arm" transform="rotate(90)"/>
+      <use xlink:href="#arm" transform="rotate(180)"/>
+      <use xlink:href="#arm" transform="rotate(270)"/>
+      <use xlink:href="#sterhelft"/>
+      <use xlink:href="#sterhelft" transform="rotate(90)"/>
+      <use xlink:href="#sterhelft" transform="rotate(180)"/>
+      <use xlink:href="#sterhelft" transform="rotate(270)"/>
+      <circle r="11" fill="#c99647" stroke="#2a4e48" stroke-width="4"/>
+      <circle r="4" fill="#694d2e"/>
+    </g>
+    <g id="klaver" fill="#c7b48e">
+      <path d="M0 -151 Q14 -127 30 -117 Q47 -97 59 -83 L46 -72 L24 -72 L0 -79 L-24 -72 L-46 -72 L-59 -83 Q-47 -97 -30 -117 Q-14 -127 0 -151Z" fill="#30524c"/>
+      <path d="M0 -142 Q14 -127 12 -111 Q27 -115 31 -102 Q28 -94 22 -95 Q36 -91 44 -80 L5 -78 H-5 L-44 -80 Q-36 -91 -22 -95 Q-28 -94 -31 -102 Q-27 -115 -12 -111 Q-14 -127 0 -142" />
+      <path d="M0 -127 L6 -114 L0 -107 L-6 -114Z" fill="#385e50"/>
+      <path d="M-21 -99 Q-16 -108 -5 -98 L0 -85 L5 -98 Q17 -108 21 -99 Q11 -99 8 -88 L-8 -88 Q-11 -98 -21 -99" fill="#b88e51"/>
+    </g>
+    <g id="schild">
+      <use xlink:href="#klaver"/>
+      <use xlink:href="#klaver" transform="rotate(90)"/>
+      <use xlink:href="#klaver" transform="rotate(180)"/>
+      <use xlink:href="#klaver" transform="rotate(270)"/>
+      <path d="M0 -80 L-28 -70 L-64 -64 L-70 -28 L-80 0 L-70 28 L-64 64 L-28 70 L0 80 L28 70 L64 64 L70 28 L80 0 L70 -28 L64 -64 L28 -70Z" fill="#c4b08c" stroke="#997137" stroke-width="2.1"/>
+      <path id="rand" d="M0 -80 L-25 -60 L-56 -56 L-60 -25 L-80 0 L-60 25 L-56 56 L-25 60 L0 80 L25 60 L56 56 L60 25 L80 0 L60 -25 L56 -56 L25 -60Z"
+            fill="#c4b08c" stroke="#c4b08c" stroke-width="7"/>
+      <use xlink:href="#rand" transform="scale(.915)" style="stroke:#2a5549"/>
+      <path d="M0 -73 L-24 -55 L-51 -51 L-55 -24 L-73 0 L-55 24 L-51 51 L-24 55 L0 73 L24 55 L51 51 L55 24 L73 0 L55 -24 L51 -51 L24 -55Z"
+            stroke="#426253" stroke-width="3.9" fill="none"/>
+      <path d="M0 -65 L-22 -49 L-45 -45 L-49 -22 L-65 0 L-49 22 L-45 45 L-22 49 L0 65 L22 49 L45 45 L49 22 L65 0 L49 -22 L45 -45 L22 -49Z"
+            stroke="#b48545" stroke-width="3.7" fill="#c8b58f"/>
+      <g fill="#365b4e">
+        <path id="hoek" d="M33 37 Q34 29 40 27 L38 38 L27 40 Q29 34 33 37"/>
+        <use xlink:href="#hoek" transform="rotate(90)"/><use xlink:href="#hoek" transform="rotate(180)"/>
+        <use xlink:href="#hoek" transform="rotate(270)"/>
+      </g>
+    </g>
+    <g id="kroon" fill="#2f524b">
+      <path d="M-33 -5 L-12 -5 L-12 -2 L-17 0 L-10 24 L-2 -1 L-6 -2 L-6 -5 L9 -5 L9 -2 L5 0 L13 24 L21 1 Q21 -2 16 -2 L16 -5 L32 -5 L32 -2 L27 0 L15 36 L9 36 L0 10 L-9 36 L-15 36 L-27 0 L-33 -2Z"/>
+      <path d="M-19 -14 L-25 -34 L-13 -23 L-10 -34 L-4 -24 L0 -39 L5 -24 L11 -33 L14 -23 L25 -34 L19 -14 Z" stroke="#2a5346" stroke-width="3" fill="#bd8841"/>
+      <path d="M-18 -11 Q0 -15 18 -11 M-2 -40 L2 -40 M0 -37 V-46 M-5 -43 H5" stroke="#2f524b" stroke-width="3.6" fill="none"/>
+      <circle cx="-25" cy="-34" r="3"/><circle cx="25" cy="-34" r="3"/><circle cy="-19" r="3"/>
+      <path id="krul" d="M-26 7 Q-43 -4 -43 10 C-43 17 -32 18 -34 10 C-51 25 -31 36 -20 27 Q-37 30 -32 21 Q-24 18 -24 23" />
+      <use xlink:href="#krul" transform="scale(-1 1)"/>
+      <path d="M0 37 L6 44 L0 49 L-6 44Z" fill="#bc8844"/>
+    </g>
+    <g id="wiel" transform="scale(1.05)">
+      <path id="vleugel" d="M-22 -1 Q-38 -12 -55 -8 Q-51 -4 -37 -1 L-22 5 M-48 0 Q-41 4 -22 9 M-37 7 L-22 13" fill="#2f524b" stroke="#2f524b" stroke-width="3.8"/>
+      <use xlink:href="#vleugel" transform="scale(-1 1)"/>
+      <circle r="28" fill="#cfaa6b" stroke="#2f524b" stroke-width="4"/>
+      <circle r="21.5" fill="#cab691" stroke="#33584d" stroke-width="3"/>
+      <path d="M0 -21 V21 M-21 0 H21 M-15 -15 L15 15 M-15 15 L15 -15" fill="none" stroke="#345949" stroke-width="3.5"/>
+      <circle r="7" stroke="#2f524b" stroke-width="4" fill="#c59346"/>
+      <path d="M0 -45 L4 -39 L0 -35 L-4 -39Z M0 45 L4 39 L0 35 L-4 39Z" fill="#997137"/>
+    </g>
+    <g id="appel">
+      <path d="M-1 -16 Q5 -33 -4 -43 M1 -21 Q-19 -15 -31 -32 Q-12 -37 1 -21 M0 -22 Q17 -45 31 -32 Q18 -16 0 -22"
+            fill="#33584d" stroke="#30524c" stroke-width="2.8"/>
+      <path d="M0 -17 C-21 -23 -34 -8 -29 12 C-25 34 -7 37 0 35 C10 37 26 33 29 12 C33 -9 19 -23 0 -17Z"
+            stroke="#2d514a" stroke-width="3.1" fill="#c38f4c"/>
+      <path d="M-20 -2 Q-18 -9 -12 -9 M-21 17 Q-15 26 -6 26" fill="none" stroke="#d9bc83" stroke-width="3.5"/>
+      <path d="M23 7 Q22 24 7 28 Q16 22 17 10 M-7 -16 L0 -13 L8 -17 L2 -20Z" fill="#996439"/>
+      <path d="M0 39 L4 44 L0 49 L-4 44Z" fill="#31554e"/>
+    </g>
+    <g id="vak">
+      <use xlink:href="#bloem"/>
+      <use xlink:href="#schild" x="160" y="160"/>
+    </g>
+  </defs>
+  <rect width="1280" height="1280" fill="#c4b08c"/>
+  <!-- Vier dubbele rijen. De afwisseling is geschat uit de kopwand op F65731.
+       De precieze volgorde is op de afdruk niet overal leesbaar. -->
+  <use xlink:href="#vak" x="0" y="0"/><use xlink:href="#wiel" x="160" y="160"/>
+  <use xlink:href="#vak" x="320" y="0"/><use xlink:href="#kroon" x="480" y="160"/>
+  <use xlink:href="#vak" x="640" y="0"/><use xlink:href="#appel" x="800" y="160"/>
+  <use xlink:href="#vak" x="960" y="0"/><use xlink:href="#wiel" x="1120" y="160"/>
+  <use xlink:href="#vak" x="0" y="320"/><use xlink:href="#wiel" x="160" y="480"/>
+  <use xlink:href="#vak" x="320" y="320"/><use xlink:href="#wiel" x="480" y="480"/>
+  <use xlink:href="#vak" x="640" y="320"/><use xlink:href="#kroon" x="800" y="480"/>
+  <use xlink:href="#vak" x="960" y="320"/><use xlink:href="#appel" x="1120" y="480"/>
+  <use xlink:href="#vak" x="0" y="640"/><use xlink:href="#appel" x="160" y="800"/>
+  <use xlink:href="#vak" x="320" y="640"/><use xlink:href="#kroon" x="480" y="800"/>
+  <use xlink:href="#vak" x="640" y="640"/><use xlink:href="#wiel" x="800" y="800"/>
+  <use xlink:href="#vak" x="960" y="640"/><use xlink:href="#kroon" x="1120" y="800"/>
+  <use xlink:href="#vak" x="0" y="960"/><use xlink:href="#kroon" x="160" y="1120"/>
+  <use xlink:href="#vak" x="320" y="960"/><use xlink:href="#appel" x="480" y="1120"/>
+  <use xlink:href="#vak" x="640" y="960"/><use xlink:href="#wiel" x="800" y="1120"/>
+  <use xlink:href="#vak" x="960" y="960"/><use xlink:href="#appel" x="1120" y="1120"/>
+  <use xlink:href="#bloem" x="1280" y="0"/><use xlink:href="#bloem" x="0" y="1280"/>
+  <use xlink:href="#bloem" x="1280" y="320"/><use xlink:href="#bloem" x="320" y="1280"/>
+  <use xlink:href="#bloem" x="1280" y="640"/><use xlink:href="#bloem" x="640" y="1280"/>
+  <use xlink:href="#bloem" x="1280" y="960"/><use xlink:href="#bloem" x="960" y="1280"/>
+  <use xlink:href="#bloem" x="1280" y="1280"/>
+</svg>

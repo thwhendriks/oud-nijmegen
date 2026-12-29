@@ -29,7 +29,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from . import three_kanten, three_scene
+from . import makkum, three_kanten, three_scene
 from .materialen import STEEN_M, VERBAND_LAGEN, VERBAND_M, VERBAND_STENEN, steenwerk
 from .three_tussen import Tussen
 
@@ -1945,7 +1945,11 @@ def maak(g, a, hier):
         if gr["mat"] in uniek:
             materialen[gr["mat"]] = e
             continue
-        if not e["effen"]:
+        if gr["mat"] == "ruitjes":
+            # De geschilderde wand is al naadloos, opnieuw bemonsteren vervaagt het penseelwerk.
+            e["tegel"] = makkum.webtegel(tc["maat_m"]["ruitjes"], tex)
+            e["kleur"] = e["tegel"]["gemiddeld"]
+        elif not e["effen"]:
             tb = time.time()
             # De torenspitsen (F7) hebben elk een eigen leimateriaal, lei_spits_<toren>, dat de leien rond de
             # as van die toren legt (materialen.leispits met spits=...). Op het bakvlak, ver van die as, worden
@@ -2194,6 +2198,10 @@ def maak(g, a, hier):
                      "spiegel_buiten_m": _naar_three(oc["spiegel_buiten_m"]), "spiegel_binnen_m": _naar_three(halmidden),
                      "spiegel_extra_m": {naam: _naar_three(plek) for naam, plek in oc.get("spiegel_extra_m", {}).items()}},
     }
+    if "binnen_ruitjes_lm" in manifest["groepen"]:
+        # Kijk naar het raam van F33161. Gebruik de detailknop zonder de tien bestaande plekken te verplaatsen.
+        manifest["groepen"]["binnen_ruitjes_lm"].update(ornament="makkum", standpunt={
+            "naam": "Tegelwand", "pos": [-6.46, 3.38, 1.98], "doel": [-7.41, 1.09, 1.345], "fov": 39, "binnen": True})
     with open(os.path.join(uit, "scene.json"), "w") as f:
         json.dump(manifest, f, indent=1, ensure_ascii=False)
     _log(f"KLAAR in {time.time() - t0:.0f} s; uitvoer in {uit}")

@@ -4795,3 +4795,31 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
   Bij de grote opname op 2100 × 1400 met extra detail waren alle 68 geladen.
 - Ter beoordeling blijven de overeenkomst met de foto's, het snijwerk naast de koppen en de
   aanname aan de zuidmuur. Er is niets online gezet.
+
+## 29-12-2026 · Glas en spiegelingen in de volledige webkijker (Codex GPT-6)
+
+- Ruiten in hetzelfde vlak delen een spiegelcamera. De keuze volgt uit de geladen geometrie en het zicht.
+  Het portaalglas golft minder dan het loketglas, overeenkomstig RAN F65731 en F65730. De sterkte van
+  de golving is geschat. Het lood volgt het bestaande patroon. Het glas van de rozet blijft blank.
+- De lokale kijker is bijgewerkt. De bewegingsproef en de snelheidsmeting op vijf routes staan in het
+  [logboek van de webkijker](three/LOGBOEK_THREE.md).
+
+## 29-12-2026 · Tegellambrisering in de vestibule (GPT-6 Codex)
+
+- Het ruitpatroon zit in de beschildering op een recht raster. Vier herhalingen op de hoge velden
+  en twee onder de ramen aan het plein. Het muurvlak, de raamopeningen en de dorpelhoogten blijven gelijk.
+  De bies, plintkop en afgeronde dekking zijn langs de velden doorgezet.
+- [Eigen tekening en bronvergelijking](texturen/makkum/README.md) op grond van RAN F33161, F65729,
+  F65730 en F65731, HUA 172199 en de krantenbeschrijving van 1894. De kleurstelling is aangehouden.
+  De precieze penseelvoering, de verdeling van de schilden en de kromming zijn benaderingen.
+- De tegel en de voegen zijn met de bestaande modelcoördinaten gecontroleerd. De webuitvoer deelt
+  de kleur- en reliëfkaart met Blender. De nieuwe vorm van de lijst wacht nog op een volledige bouw.
+
+## 29-12-2026 · Zuilvoeten en contactschaduw (Codex GPT-6)
+
+- In de hal sluiten de gemeten zuilvoet en tegelvloer op dezelfde hoogte aan. De vorm
+  en maatvoering zijn behouden. De volledige webkijker berekent nu tijdens het lopen
+  een extra zachte schaduw op plekken waar oppervlakken dicht bij elkaar komen.
+- Vergeleken bij de zuil, hekjes van de loketten en ijzeren perronkolommen. De
+  twee korte loopproeven bleven op de Mac rond 60 beelden per seconde. Zie het
+  [logboek van de kijker](three/LOGBOEK_THREE.md) voor de metingen en beperkingen.

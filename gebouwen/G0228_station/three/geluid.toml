@@ -43,7 +43,7 @@ bron = "Kalkpleister op een gemetselde muur: 'Lime cement plaster on masonry wal
 betrouwbaarheid = "B"
 
 [stof.tegel]
-materialen = ["tegel", "ruitjes", "dorpeltegel", "glazuursteen", "marmer*", "wandtegel_*", "perron_tegel", "voet", "rug_tegel"]
+materialen = ["tegel", "ruitjes", "tegellijst", "dorpeltegel", "glazuursteen", "marmer*", "wandtegel_*", "perron_tegel", "voet", "rug_tegel"]
 neemt_op = [0.01, 0.01, 0.01, 0.02, 0.02, 0.02, 0.02]
 strooit = 0.05
 bron = "Tegels met een glad oppervlak: 'Ceramic tiles with smooth surface', zelfde tabel"

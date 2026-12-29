@@ -1,5 +1,5 @@
 """Gebruikssporen in meters. Kleur, glans en microreliëf zijn aparte signalen."""
-from . import materialen as m
+from . import materialen as m, makkum
 
 
 def ruis(k, v, schaal, detail=4):
@@ -170,23 +170,14 @@ def vloerplan(k, x, y, p):
 
 def raster(p, wand):
     """Plaatzijde, glazuur en voegen. Elke plaat heeft een vaste eigen ruisbasis."""
-    naam = "ruitjes" if wand else "tegel"
+    if wand:
+        return makkum.materiaal(p)
+    naam = "tegel"
     mat, k, bs = m._basis(naam)
     f = k.math
-    v, assen = m._gevelcoord(k, plat=not wand)
+    v, assen = m._gevelcoord(k, plat=True)
     x, y = assen.outputs[0], assen.outputs[1]
-    if wand:
-        maat = p.data["tegels"]["ruit_m"]
-        v = k.n("ShaderNodeVectorRotate", {"rotation_type": "Z_AXIS"},
-                {"Vector": v, "Angle": .785398}).outputs[0]
-        uv = rek(k, v, (1/maat, 1/maat, 0))
-        nummer = k.n("ShaderNodeVectorMath", {"operation": "FLOOR"}, {0: uv}).outputs[0]
-        delen = k.n("ShaderNodeSeparateXYZ", ins={0: uv}).outputs
-        a, b = [afstand(k, f("FRACT", q), .5) for q in (delen[0], delen[1])]
-        rand = f("MULTIPLY", f("SUBTRACT", .5, f("MAXIMUM", a, b)), maat)
-        tand = k.n("ShaderNodeTexChecker", ins={"Vector": v, "Scale": 1/maat}).outputs["Fac"]
-    else:
-        nummer, rand, tand = vloerplan(k, x, y, p)
+    nummer, rand, tand = vloerplan(k, x, y, p)
     toeval = k.n("ShaderNodeTexWhiteNoise", ins={"Vector": nummer})
     zaad = toeval.outputs[0]
     lokaal = k.n("ShaderNodeVectorMath", {"operation": "ADD"},
@@ -194,44 +185,24 @@ def raster(p, wand):
     korrel = ruis(k, v, 69)
     voeg = f("ADD", f("MULTIPLY", korrel, .24), f("MULTIPLY", zaad, .18))
     rand = f("SUBTRACT", rand, f("MULTIPLY", voeg, .004))
-    naad = k.ramp(rand, .0029 if wand else .0021, -.00012)
-    if wand:
-        # Makkumer ruiten met kleine vierpas, penseelrand en stip in het hart.
-        mat.diffuse_color = (.32, .238, .129, 1)
-        donker, licht = (.025, .09, .079, 1), (.621, .492, .30, 1)
-        c = k.mix(tand, donker, licht)
-        radius = f("SQRT", f("ADD", f("MULTIPLY", a, a), f("MULTIPLY", b, b)))
-        lob = f("ADD", f("MULTIPLY", f("MINIMUM", a, b), .95), radius)
-        motief = f("MAXIMUM", k.ramp(lob, .282, .234), k.ramp(afstand(k, radius, .367), .027, .015))
-        c = k.mix(motief, c, k.mix(tand, (.573, .335, .104, 1), (.116, .183, .157, 1)))
-        c = k.mix(k.ramp(radius, .084, .064), c, (.274, .117, .045, 1))
-        nieuw = f("GREATER_THAN", zaad, .988)
-        c = k.mix(f("MULTIPLY", nieuw, .39), c, (.72, .689, .506, 1))
-        web = k.n("ShaderNodeTexVoronoi", {"feature": "DISTANCE_TO_EDGE"},
-                  {"Vector": lokaal, "Scale": 34}).outputs[0]
-        barst = f("MULTIPLY", k.ramp(web, .009, .0005), k.ramp(ruis(k, lokaal, 7), .48, .70))
-        c = k.mix(f("MULTIPLY", barst, .46), c, (.061, .044, .029, 1))
-        h = f("SUBTRACT", f("MULTIPLY", ruis(k, lokaal, 14), .29), f("MULTIPLY", barst, .055))
-        ruw = f("ADD", .185, f("MULTIPLY", zaad, .154))
-        bs.inputs["Coat Weight"].default_value = .18
-    else:
-        mat.diffuse_color = (.417, .398, .334, 1)
-        # Dezelfde ader loopt niet door in de volgende plaat.
-        ader = ruis(k, rek(k, lokaal, (1.63, .73, 1)), 4.7, 7)
-        draad = k.ramp(afstand(k, ader, .52), .11, 0)
-        licht, blauw = p.data["tegels"]["marmer"], p.data["tegels"]["blauwe_steen"]
-        marmer = k.mix(f("MULTIPLY", draad, .17), (*licht, 1), (*(.42*q for q in licht), 1))
-        steen_ = k.mix(k.ramp(ader, .24, .69), (*(.80*q for q in blauw), 1), (*(1.16*q for q in blauw), 1))
-        c = k.mix(tand, marmer, steen_)
-        spoor = f("MULTIPLY", pad(k, x, y, p), f("ADD", .45, ruis(k, v, 1.61)))
-        c = k.mix(f("MULTIPLY", spoor, .218), c, (.705, .655, .544, 1))
-        h = f("ADD", f("MULTIPLY", ader, .13), f("MULTIPLY", korrel, .084))
-        ruw = f("ADD", f("ADD", .219, f("MULTIPLY", zaad, .128)), f("MULTIPLY", spoor, .276))
+    naad = k.ramp(rand, .0021, -.00012)
+    mat.diffuse_color = (.417, .398, .334, 1)
+    # Dezelfde ader loopt niet door in de volgende plaat.
+    ader = ruis(k, rek(k, lokaal, (1.63, .73, 1)), 4.7, 7)
+    draad = k.ramp(afstand(k, ader, .52), .11, 0)
+    licht, blauw = p.data["tegels"]["marmer"], p.data["tegels"]["blauwe_steen"]
+    marmer = k.mix(f("MULTIPLY", draad, .17), (*licht, 1), (*(.42*q for q in licht), 1))
+    steen_ = k.mix(k.ramp(ader, .24, .69), (*(.80*q for q in blauw), 1), (*(1.16*q for q in blauw), 1))
+    c = k.mix(tand, marmer, steen_)
+    spoor = f("MULTIPLY", pad(k, x, y, p), f("ADD", .45, ruis(k, v, 1.61)))
+    c = k.mix(f("MULTIPLY", spoor, .218), c, (.705, .655, .544, 1))
+    h = f("ADD", f("MULTIPLY", ader, .13), f("MULTIPLY", korrel, .084))
+    ruw = f("ADD", f("ADD", .219, f("MULTIPLY", zaad, .128)), f("MULTIPLY", spoor, .276))
     c = k.mix(f("MULTIPLY", zaad, .153), c, (.082, .061, .041, 1))
     c = k.mix(naad, c, k.mix(korrel, (.042, .036, .029, 1), (.238, .219, .181, 1)))
     # De voegen van de vloer liggen bijna vlak: op F33161 zijn ze ook tegen het licht in nauwelijks te zien.
-    ruw = f("ADD", ruw, f("MULTIPLY", naad, .45 if wand else .10))
-    afwerken(k, bs, c, ruw, f("SUBTRACT", h, naad if wand else f("MULTIPLY", naad, .25)), .0036)
+    ruw = f("ADD", ruw, f("MULTIPLY", naad, .10))
+    afwerken(k, bs, c, ruw, f("SUBTRACT", h, f("MULTIPLY", naad, .25)), .0036)
 
 
 def eiken(k, bs, vec, rgb, p):
