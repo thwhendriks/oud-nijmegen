@@ -449,6 +449,8 @@ html.stilbeeld { --ease-out:cubic-bezier(.23,1,.32,1); --ease-blad:cubic-bezier(
 #fotomodus #opnamen[hidden] {display:none}
 #hervat.knop {white-space:nowrap}
 html.ontdekken #toneel .onder * {pointer-events:none}
+/* Herstel alleen de verkenningslaag na de film. Met :where() houden de verbergregels hieronder voorrang. */
+html[data-film][data-album] body > :where(#toneel.klaar) ~ #ontdek:not([hidden]) {display:block}
 #toneel:is(.meet,.film-aan,.film-na,.kaal,.mis) ~ #ontdek {display:none}
 
 html:has(#moment[open]) #toneel > :is(.onder,.punten,.wenk,.groot,.weerpaneel,.doel) {visibility:hidden;pointer-events:none}
