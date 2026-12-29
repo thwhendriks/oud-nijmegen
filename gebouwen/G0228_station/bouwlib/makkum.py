@@ -13,6 +13,12 @@ STROOK_LINKS, STROOK_RECHTS = -9.32, -7.94
 STROOK_Y, SPELING, STROOK_DU = 1.1468, .0015, .085
 
 
+# Bij tegengestelde wanden kijkt de bezoeker in tegengestelde richting.
+# Keer U om een tegelhart. Tweede kolom schilden blijft op dezelfde as.
+# 12 hele herhalingen minus tweemaal de verschuiving in makkum.mjs.
+KEER_U = 12 * 1.047 - 2 * 6.1062
+
+
 def tegel(maat):
     d = json.loads((BRON / "tegel.json").read_text())
     if any(abs(a-b) > 1e-6 for a, b in zip(d["maat_m"], maat, strict=True)):
@@ -46,7 +52,14 @@ def materiaal(p):
     positie = f("LESS_THAN", f("ABSOLUTE", f("SUBTRACT", y, STROOK_Y)), SPELING)
     binnen = f("MULTIPLY", f("GREATER_THAN", x, STROOK_LINKS), f("LESS_THAN", x, STROOK_RECHTS))
     du = f("MULTIPLY", f("MULTIPLY", positie, binnen), STROOK_DU)
-    extra = k.n("ShaderNodeCombineXYZ", ins={0: du}).outputs[0]
+    # De houding van de leeuw en de vruchttak volgt de voorkant van de tegel.
+    # Onder de ramen blijft de aanzet op hetzelfde raster als op de hoge velden.
+    n = k.n("ShaderNodeNewGeometry").outputs["Normal"]
+    nx, ny, _ = k.n("ShaderNodeSeparateXYZ", ins={0: n}).outputs
+    keer = f("MAXIMUM", f("LESS_THAN", nx, -.5), f("GREATER_THAN", ny, .5))
+    u0 = f("ADD", f("ADD", x, y), du)
+    extra_u = f("ADD", du, f("MULTIPLY", keer, f("SUBTRACT", KEER_U, f("MULTIPLY", 2, u0))))
+    extra = k.n("ShaderNodeCombineXYZ", ins={0: extra_u}).outputs[0]
     pos = k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: pos, 1: extra}).outputs[0]
     # De V van de glTF-laag Detail is 1-z in meters. Dezelfde registratie in
     # Blender, dat de textuur vanaf de onderkant leest. De muur zelf blijft staan.
@@ -62,10 +75,9 @@ def materiaal(p):
     k.nt.links.new(kaart("kleur", "sRGB"), bs.inputs["Base Color"])
     r, g, ruw = k.n("ShaderNodeSeparateXYZ", ins={0: kaart("nr", "Non-Color")}).outputs
     k.nt.links.new(ruw, bs.inputs["Roughness"])
-    # Normaal in het vlak (x+y, z). De tegels liggen op vier loodrechte wanden.
-    n = k.n("ShaderNodeNewGeometry").outputs["Normal"]
-    nx, ny, _ = k.n("ShaderNodeSeparateXYZ", ins={0: n}).outputs
+    # Draai de horizontale helling van het glazuur met de tekening mee.
     u, v = (f("SUBTRACT", f("MULTIPLY", q, 2), 1) for q in (r, g))
+    u = f("MULTIPLY", u, f("SUBTRACT", 1., f("MULTIPLY", 2., keer)))
     dz = f("SQRT", f("MAXIMUM", 0, f("SUBTRACT", 1, f("ADD", f("MULTIPLY", u, u), f("MULTIPLY", v, v)))))
     helling = k.n("ShaderNodeCombineXYZ", ins={0: f("MULTIPLY", u, f("ABSOLUTE", ny)),
                  1: f("MULTIPLY", u, f("ABSOLUTE", nx)), 2: v}).outputs[0]

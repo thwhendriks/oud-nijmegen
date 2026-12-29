@@ -128,8 +128,9 @@ en de invulling van het middenblad leveren geen nieuwe brongegevens op.
 bij de lokale collectie. De 16 grote kapitelen aan de zijbeuken en de 8 aan de middenbeuk staan
 per halve rij om en om gedraaid. De 8 kleine hebben geen draaiing. Buiten PEN2 en PEN3 is
 dit ritme C. De instelling `gaanderij.dierenkop` heeft drie standen. `proef` wijzigt alleen PEN2,
-`uit` herstelt alle oude vormen en `alle` dient om de herhaling te toetsen. Een besluit over
-het gebruik per plaats volgt na de beeldvergelijking en de beoordeling door Tim.
+`uit` herstelt alle oude vormen en `alle` dient om de herhaling te toetsen. Op 29 december 2026 keurde Tim de getoonde proef op
+PEN2 goed voor opname in de gezamenlijke versie. Op de overige 31 plaatsen blijft de bestaande
+vorm behouden. De keuze voor herhaling staat nog open.
 
 ## Waar bronnen elkaar tegenspreken
 

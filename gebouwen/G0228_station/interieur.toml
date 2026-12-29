@@ -886,8 +886,8 @@ roedeneus = { velden = "roedeneus_m", bron = "F65731 en F65729; tussenregel van 
 tandtrede = { velden = "tandtrede_m", bron = "F65731; tandjes van het plaatskaartenbureau", methode = "Tandlijst van de schuine kant rechtgevouwen en per tandje over elkaar gelegd (hart op hart 0,075 m). Onder elk tandje ligt een tweede, zwakkere lichte plek die verder terug ligt. Het bureau heeft daar een trede. Diepte uit de zijwaartse verschuiving: ca. 0,09 m, met een speling van 0,01 m", betrouwbaarheid = "C" }
 
 [lambrisering]
-bron = "RAN F65731, F33161, F65729 en F65730, HUA 172199, Algemeen Handelsblad 8-8-1894"
-methode = "Vier herhalingen tussen de lichte biezen. Recht tegelverband met geschilderde ruiten. Contouren van bladwerk, rozetten en sterschilden naar een AI-vergroting van het detail op HUA 172199. Gekroonde W en oranjeappel naar de krant, rond teken mogelijk het wiel van de stoomdienst. Figuur mogelijk een leeuw. Identificatie, spreiding, penseelstreken, profiel en kleur C."
+bron = "RAN F65731, F33161, F65729 en F65730, HUA 172199, Algemeen Handelsblad 8-8-1894, OKS BCT 2129"
+methode = "Vier dubbele rijen tussen lichte biezen, twee onder de ramen. Werktekening met bloem 120, bogen 121, leeuw 122, gekroonde W en vruchttak 126 uit de Makkumer voorbeeldkist. Het ronde teken volgt de oudere overtrek op basis van HUA 172199. De lage en hoge velden houden dezelfde tegelmaat. Kleuren naar de voorbeelden, met iets donkerder glazuurgrond en meer verschil tussen geel en lichtblauw naar F33161. Verdeling, kleur, duiding van het ronde teken en profiel C."
 betrouwbaarheid = "C"
 bies_m = 0.014       # B. F33161 en F65731, smalle lichte zoom boven en onder het veld
 lijst_rgb = [0.057, 0.050, 0.040]   # C. Donkere rand, veel donkerder dan de plint, HUA 172199

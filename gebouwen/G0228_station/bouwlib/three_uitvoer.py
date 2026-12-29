@@ -675,6 +675,10 @@ def detail_uv(gr, coord):
         strook = ((np.abs(pos[:, 1] - makkum.STROOK_Y) < makkum.SPELING) &
                   (pos[:, 0] > makkum.STROOK_LINKS) & (pos[:, 0] < makkum.STROOK_RECHTS))
         uv[strook, 0] += makkum.STROOK_DU
+        # Vanaf de hal steeds dezelfde leesrichting. Keer alleen verticale
+        # tegelvlakken om. De tegelharten en de voegmaat blijven op hun plaats.
+        keer = (ny > .5) | (nx < -.5)
+        uv[keer, 0] = makkum.KEER_U - uv[keer, 0]
     laag.data.foreach_set("uv", uv.ravel())
 
 

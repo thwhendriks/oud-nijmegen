@@ -1592,15 +1592,22 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
                 B.kies("betimmering")
             # Borstwering met tegels in de nis, gelijk met de raamplaat.
             strip("voet", a, b, z, z+plint-kop, voor+uit, voor)
-            strip("voet", a, b, z+plint-kop, z+plint, voor+uit+.015, voor)
+            strip("voet", a, b, z+plint-kop, z+plint, voor+uit+.015, voor, onder=voor+uit)
             # Twee herhalingen onder het raam aan het plein (F33161). De
             # resterende hoogte hoort bij de steen onder het kozijn.
             rand = voet-.18
             if "drempel_m" in m:
                 rand = min(rand, z+plint+2*bies+4*p.data["tegels"]["ruit_m"])
             tegelvak(a, b, z+plint, rand, voor+.004)
-            strip("steen", a, b, rand, voet-.055, voor+.012, voor)
-            strip("voet", a, b, voet-.055, voet, voor+.04, d)
+            # Bij het plein sluit de onderkant van de bank met een schuine
+            # neus op de opstand aan. Werkmaat naar F33161, geen wijziging aan glas of tegelvak.
+            neus = "drempel_m" in m
+            aanzet = voet-.095 if neus else voet-.055
+            strip("steen", a, b, rand, aanzet, voor+.012, voor, onder=voor+.004)
+            if neus:
+                B.vlak("steen", [st.p(a, aanzet, voor+.012), st.p(b, aanzet, voor+.012),
+                                 st.p(b, voet-.055, voor+.028), st.p(a, voet-.055, voor+.028)])
+            strip("voet", a, b, voet-.055, voet, voor+.04, d, onder=voor+(.028 if neus else .012))
         elif soort == "deur":
             kroonlijst = m["deur_m"][1]
             if "drempel_m" in m:                # aan het plein
@@ -1672,8 +1679,21 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
         for u, v in zip([0, *(r for _, r in vrij)], [*(l for l, _ in vrij), lengte]):
             B.vlak("steen", [st.p(u, a, .006), st.p(v, a, .006), st.p(v, b, .006), st.p(u, b, .006)])
     lijstje, vlak = z+tegel-m["lijst_m"], m["lijstvlak_m"]
+
+    # De dagkant stopt aan de muur. De dikte van het tegelpakket blijft
+    # zichtbaar, evenals het trapje naar de vlakke afsluiter onder de lijst.
+    def dagkant_tegel(u, v, links, rechts):
+        for x, open_, s in ((u, links, 1), (v, rechts, -1)):
+            if not open_:
+                continue
+            for onder, boven, d in ((z+plint, lijstje-vlak, .012), (lijstje-vlak, lijstje, .014)):
+                B.vlak("voet", [st.p(x, onder), st.p(x, onder, d), st.p(x, boven, d), st.p(x, boven)][::s])
+        B.vlak("steen", [st.p(u, lijstje-vlak, .012), st.p(v, lijstje-vlak, .012),
+                         st.p(v, lijstje-vlak, .014), st.p(u, lijstje-vlak, .014)])
+
     for u, v, links, rechts in laagste:
         omloop("voet", u, v, links, rechts, z, z+plint-kop, uit)
+        dagkant_tegel(u, v, links, rechts)
         omloop("voet", u, v, links, rechts, z+plint-kop, z+plint, uit+.015)
         makkum.lijst(B, st, u, v, lijstje, z+tegel, lam["lijstprofiel"], links, rechts, sprong)
         B.vlak("steen", [st.p(u, lijstje-vlak, .014), st.p(v, lijstje-vlak, .014), st.p(v, lijstje, .014), st.p(u, lijstje, .014)])

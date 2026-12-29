@@ -2,8 +2,8 @@
 
 De plint en de dekking volgen de bestaande maten van de wandpijlers. Het wandvlak, de kozijnen
 en de dorpels blijven op hun plaats. De tegel heeft een eigen werktekening met overgetrokken contouren.
-De eindjaren dertig zijn het uitgangspunt. De vroege foto's bepalen de verdeling op de wand.
-De latere detailopname helpt bij de penseelstreken en het glazuur.
+De eindjaren dertig zijn het uitgangspunt. De vroege foto's geven de maat en het ritme.
+De latere detailopname geeft de overgetrokken vormen en hun plaatsing binnen het herhaalde fragment.
 
 ## Hoe de maat is gevonden
 
@@ -35,71 +35,66 @@ van 50 mm. Dat geeft een rekenmaat van 130,875 mm per tegel inclusief voeg, hist
 Het kleine verschil tot de raamplaat is aan de stenen strook toegevoegd. De randvorm volgt het
 lichtstreepje en de afgeronde beëindiging op HUA 172199. Het precieze profiel is geschat.
 
-## Motieven en materiaal
+## Beschildering volgens de voorbeelden uit Makkum
+
+De [inventaris van Tichelaar](https://www.oks.nl/collectie/bedrijfscollectie-tichelaar/#tegels-13-x-13)
+plaatst de vroege voorbeelden van het getekende tegelboek in kisten 1–10. De decoraties
+van [BCT 2129, kist 9](https://collectie.oks.nl/collection-detail/20002096bct-2129/kist-nummer-9)
+vormen de basis van de werktekening. De positie op de achterzijde correspondeert met
+die op de voorzijde. Links staan onder de posthoorn achtereenvolgens de Nederlandse
+leeuw (122), de vruchten tussen bogen (121) en de bloem (120). In de tweede kolom
+staan onderaan de gekroonde W en de tak (126). Het nummer van de W is lastig leesbaar.
+De losse [leeuwtegel NO 08437.A](https://collectie.oks.nl/collection-detail/11811no-08437a/tegel-met-een-polychroom-ornamentdecor-postkantoorsteen)
+is later gedateerd. De kist is een selectie en bewijst geen levering aan dit gebouw.
+
+De [werktekening](beschildering.svg) bevat alleen gesloten vectorpaden en herhaalde
+motieven. Per glazuurkleur volgen lagen van verschillende dekking de gemeten contouren
+van de zichtbare penseelstreken. Een afgebroken hoekje van de leeuw is aangevuld uit de
+tegenoverliggende hoek van dezelfde omlijsting. De vormen en dekkingen van de
+overtrek zijn bewaard. De grond is getemperd van #F1EEE1 tot #DFDDD1. De vruchten hebben
+dieper geel (#D9AA37) en de bogen iets lichter blauw (#98B2C4). Het goud en de oranje
+schaduw zijn donkerder. De blauwe en donkere contouren zijn iets zachter. Het palet
+volgt de geschilderde voorbeelden met een tonale correctie op grond van de afdrukken.
+De historische tinten in Nijmegen blijven onzeker. Er zit geen foto in de textuur.
 
 Het [Algemeen Handelsblad van 8 augustus 1894](https://resolver.kb.nl/resolve?urn=ddd:010147448:mpeg21:a0009)
-noemt Makkum, een gekroonde W, het zinnebeeld van de stoomdienst en een oranjeappel. Op F65729 is op de wang de W te onderscheiden.
-De plaatsing van de emblemen, de kleine details van de kroon, vrucht en bladeren, het glazuur
-en de kleuren blijven interpretaties. De donkere vlek bij de balie kan een leeuw voorstellen.
-Het ronde teken met de puntige uitloper kan een wiel zijn. Zie de afweging hieronder.
+noemt bij de wanden in de hal een gekroonde W, een oranjeappel en een verwijzing naar
+de stoomdienst. Alleen het ronde teken komt uit de bestaande overtrek van de vergrote
+Utrechtse baliefoto. De rechteruitloper is aangevuld door spiegeling, de kleur en de
+rand zijn aan de W-tegel ontleend. De posthoorn van 123 is niet gebruikt.
 
-De [werktekening](beschildering.svg) bevat acht bij acht tegelmaten. Vanuit de gebouwmap maakt
-`node three/gereedschap/makkum.mjs` met de bestaande afhankelijkheden de naadloze kleurkaart,
-de kaart met twee normaalcomponenten en ruwheid, en `tegel.json`. De randen, de tussenliggende
-voeg en kleine variaties in plaatsing en glans volgen uit vaste rekenregels. De kaarten worden in
-Blender en de volledige kijker uit dezelfde bestanden gelezen. De oorsprong van het geschilderde
-veld ligt in het model op 0,904 m boven het nulpunt.
+In het werkveld van acht bij acht tegelmaten wisselen bloemen en dwars liggende bogen af
+met staande bogen en schilden. Bloemen en schilden liggen in afzonderlijke rijen.
+De vier rijen met emblemen vormen een voorstel. De ruiten tussen de affiches van F65730
+zijn gevolgd voor de reeks W, tak en tweemaal een leeuw. De derde ruit is minder duidelijk.
+Naast de balie van 1941 staat een rond teken meteen onder de leeuw. Het doorgaande verband
+van de vroege hal wijkt daar af. Het informatiebureau werd pas na de modelperiode geplaatst.
 
-## Doorgaand patroon uit de contouren
+Vanuit de gebouwmap genereert `node three/gereedschap/makkum.mjs` de kleur, normaal en
+ruwheid en de gemiddelde waarden. De veldhoogte is 1,047 m, het lage veld 0,5235 m.
+Het patroon begint op 0,904 m boven het nulpunt. Op naar +y en −x gekeerde wanden wordt
+u na de aanzet vervangen door 0,3516 − u om de leeuw voor de bezoeker steeds naar links
+te laten kijken. Deze spiegelas volgt uit de verschuiving in de generator en twaalfmaal
+de veldbreedte. De aanzet en de voegen blijven daarbij op dezelfde plaats.
 
-De vergroting van HUA 172199 uit 1941 met ChatGPT Images is gebruikt als leeshulp.
-De helderheidsgrenzen op die vergroting zijn als gesloten vectorpaden overgetrokken.
-De vormen in de vergroting kunnen afwijken van de werkelijke schildering.
-De archieffoto en de vergroting zijn geen onderdeel van de kleurkaart.
+## Toets op de afdrukken
 
-De bloem, twee paren kelken, dubbele schildlijnen, de onzekere figuur en het ronde teken
-zijn losgemaakt van de voegen en glansstrepen. Kleine ruiseilandjes zijn weggelaten.
-Waar de afsluitlijst een vorm aan de rand afdekte, is de tegenoverliggende zijde gebruikt.
-De wisselende streekbreedte, ongelijke lobben en lichte openingen binnen de vormen blijven
-zichtbaar in de vectorlagen. De W en oranjeappel zijn bewerkingen van de eerdere tekening.
-De ondergrond is gebroken wit (#f2f0e5), met donkergroen en spaarzaam oker. De glazuurkaart
-en kleine verschillen tussen de tegels worden door de bestaande generator gemaakt.
+De proef in de volledige kijker vergelijkt dezelfde camera, belichting en afwerking met
+drie kleurkaarten. Alleen de vulkleuren van de getraceerde paden en de grond verschillen.
+De voegen, ruwheid en helling van het glazuur blijven identiek. Bij het pleinraam zijn de
+twee vlakken in de overlay afzonderlijk op de bouwranden geprojecteerd. De afbeeldingsmaat
+en de plaatsing van het materiaal in 3D veranderen daardoor niet.
 
-Per veld van acht bij acht tegelmaten staan zestien bloemharten en zestien schilden.
-De kelken volgen de diagonale verdeling uit de zaalopnamen. De figuur uit de baliefoto staat
-op twee van de zestien schilden. De twee schilden recht boven elkaar uit diezelfde opname
-zijn als aparte variant getoetst. In de zeven overzichtsvakken schelen beide verdelingen
-gemiddeld 0,002 in correlatie. De balie geeft onvoldoende grond om deze afwijkende schikking
-overal te herhalen. De regelmatige diagonalen zijn daarom behouden.
+In de gewone grijsomzetting liggen de vruchten in het lage veld op F33161 gemiddeld
+12,0 grijsstappen onder de booglijnen. De eerdere museumkleuren geven 1,7 en het
+aangepaste palet 10,3. Op de hoge strook zijn dat 13,9, 1,8 en 11,0 op een schaal
+van 0 tot 255. De vorm is ook getoetst op F65729, F65730 en F65731. Op de afdrukken
+kan de gevoeligheid voor blauw hebben meegespeeld. Het blauwe kanaal is bruikbaar om
+het ritme te herkennen maar vergroot het contrast van de gele vruchten te sterk.
+Tussen de affiches blijven ook de muur en de zuil in het model lichter dan op de foto.
+De precieze invulling van de schilden en de oorspronkelijke kleuren zijn onbekend.
 
-Dezelfde acht uitsneden als bij de tweede fototoets geven de volgende correlaties voor het
-licht en donker in de tekeningen, bij een vaste plaatsing en dezelfde vervaging. Een hogere
-waarde wijst op een betere overeenkomst van het patroon, zonder uitspraak over kleur of herkomst.
-
-| Uitsnede | Eerdere tekening | Opgeschoonde contouren |
-|---|---:|---:|
-| F33161 raam | 0,566 | 0,579 |
-| F33161 pijler | 0,471 | 0,497 |
-| F65731 kopwand | 0,648 | 0,645 |
-| F65731 tweede deel | 0,461 | 0,458 |
-| F65731 zijwand | 0,584 | 0,607 |
-| F65729 wang | 0,528 | 0,564 |
-| F65730 perron | 0,652 | 0,698 |
-| HUA 172199 balie | 0,269 | 0,440 |
-| Gemiddeld | 0,522 | 0,561 |
-
-De grootste verbetering zit bij de balie, die tevens de vormbron is. De twee delen van de
-kopwand scoren iets lager. Bij de afzonderlijke toets van de gerenderde 3D-wand op F33161
-blijft de overeenkomst nagenoeg gelijk. Onder het raam gaat de correlatie van 0,5447 naar
-0,5454 en op de pijler van 0,5334 naar 0,5353. De projectie en werkwijze staan onderaan.
-
-## Voorgaande proeven met de foto's
-
-Bij de eerste vergelijking was de donkere omlijsting van de ster te zwaar. De gewijzigde
-tekening houdt het schild lichter en maakt het onderscheid tussen bladparen, vruchtvormen en
-bloemhart duidelijker. Bij dezelfde meetpunten komt de verdeling van licht en donker in acht
-uitsneden dichter bij de foto. Dat is een hulp bij het tekenen. Dezelfde opnamen zijn gebruikt
-bij het ontwerp en bewijzen de kleuren en de volgorde van de schilden niet.
+## Eerdere uitlijning van de wandvlakken
 
 **Pleinraam.** Op [F33161](https://hdl.handle.net/21.12122/201178) liggen twee afgelezen punten
 van de dorpel bij (1703, 2188) en (2071, 2195). De plintkop ligt bij (1704, 2338) en (2072, 2346).
@@ -109,32 +104,6 @@ uit de modelmaat, zonder ze afzonderlijk uit te lijnen. Dat geeft midden onder h
 horizontaal tegen circa 57,1 px op de foto. Midden boven ligt de beschildering bij y 2234,1 in
 plaats van 2231,5. Midden onder is het verschil minder dan een pixel. Het aflezen van de wat
 wazige rand en het uitsteeksel van de dorpel beïnvloeden deze uitkomst. De tegelmaat is behouden.
-
-**Balie.** In de uitsnede van HUA 172199 uit 1941 staan twee stervormige schilden boven
-elkaar. Naast het bloemhart ligt een rond teken met een puntige uitloper links (circa 237, 492).
-De dubbele rand, het donkere hart en de op spaken lijkende lijnen passen bij een wiel. De lichte
-vakjes doen ook aan een doorgesneden citrusvrucht denken. Het donkere teken erboven
-(circa 238, 352) kan een klimmende leeuw voorstellen. De foto laat de kop, poten en staart
-onvoldoende scherp zien om een bepaald wapen te identificeren. Het krantenverslag noemt
-geen leeuw op de tegels. Er is een aparte proef van deze schikking bij het inlichtingenbureau.
-Voor een herhaling door de hele hal in de jaren dertig is geen aanwijzing gevonden.
-
-## Tweede fototoets van de 3D-wand vóór het overtrekken
-
-De drie blaadjes in de hoeken en de openingen tussen de sprieten naast de knop volgen het detail van het
-inlichtingenbureau. Waar bronnen verschillen, wegen de eerdere zaalopnamen zwaarder voor
-het doorgaande patroon. De lichte baan tussen bloem en sterschild blijft op grotere afstand
-zichtbaar. Bij dezelfde acht uitsneden en meetpunten is de gemiddelde correlatie van de
-lichtverdeling in de tekening gestegen van 0,260 naar 0,522. De opnamen zijn ook gebruikt bij
-het ontwerpen. Deze vergelijking is geen onafhankelijke datering of kleurmeting.
-
-De werkwijze uit het onderzoek naar de ornamenten is hier op het schilderwerk toegepast.
-Een beeldstudie met ChatGPT Images hielp om de openingen naast de knop en de rondgaande
-bogen te onderscheiden. De zijblaadjes zijn losser getekend na controle op HUA 172199.
-De zwaardere dubbele boog verminderde de overeenkomst met de eerdere overzichtsfoto’s.
-F33161 en F65730 waren buiten de beeldopdracht gehouden. De plaatsing van het wiel op
-de kaart week af van de baliefoto. Er zijn geen beeldpixels of maten van de gegenereerde
-kaart in de textuur of in de metingen gebruikt.
 
 **Strook rechts van het raam op F33161.** Op de foto ligt de hoek van de nis bij x 2083.
 Het bovenste schild staat rond x 2115–2116. De randen van de voorste strook zijn voor de

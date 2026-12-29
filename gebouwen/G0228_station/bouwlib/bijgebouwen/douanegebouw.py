@@ -424,7 +424,7 @@ def _krulconsole(B, st, s, hp, half, diep, r, top):
 
 
 def _kapveld(v, q, k):
-    """Het veld onder de segmentboog van de hoge kap: een rij klimmende nissen, in het midden drie vensters."""
+    """De rij klimmende nissen onder de segmentboog van de hoge kap."""
     B, st = v.B, v.st
     b, z, h, r = k["breedte_m"], k["geboorte_m"], k["boog_m"], k["ring_m"]
     m = k.get("du_m", 0.0)                             # hart van de segmentboog naast het hart van de gevel

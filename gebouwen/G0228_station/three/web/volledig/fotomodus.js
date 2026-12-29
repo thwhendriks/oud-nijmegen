@@ -117,6 +117,16 @@ export function fotomodus({ toneel, motor, loper, geluid, onrustig, meteen }) {
   const focus = () => beeld.focus({ preventScroll: true });
   let sessie = null, lens, tipTimer, statusTimer, frame;
 
+  // Alleen de uitgave met archiefbeelden heeft een album. Bij een fout blijft
+  // de gewone camera werken. Ook de eerste snelle opname kan op de import wachten.
+  let boek;
+  const album = document.documentElement.hasAttribute('data-album')
+    ? import('./verkennen.js').then(({ verkennen }) => {
+        boek = verkennen({ open, sluit, status, sessie: () => sessie });
+        return boek;
+      }).catch(e => console.warn('Album niet beschikbaar', e))
+    : null;
+
   function beweeg(el, stappen, duur) {
     if (!minder.matches) el.animate(stappen, { duration: duur, easing: 'cubic-bezier(.23,1,.32,1)' });
   }
@@ -151,6 +161,7 @@ export function fotomodus({ toneel, motor, loper, geluid, onrustig, meteen }) {
     toneel.toggleAttribute('data-foto', true);
     knop.setAttribute('aria-expanded', 'true');
     zoeker.hidden = ui.hidden = false;
+    boek?.camera(s);
     sluiter.disabled = true;
     bericht.textContent = '';
     tip.textContent = matchMedia('(pointer: fine)').matches
@@ -180,6 +191,7 @@ export function fotomodus({ toneel, motor, loper, geluid, onrustig, meteen }) {
     loper.fov = sessie.hoek;
     stil();
     sessie = null;
+    boek?.camera(null);
     lens?.los();
     zoeker.hidden = live.hidden = punt.hidden = true;
     toneel.removeAttribute('data-foto');
@@ -252,6 +264,10 @@ export function fotomodus({ toneel, motor, loper, geluid, onrustig, meteen }) {
     return 1 / ((1 - t) / s.van + t / s.naar);
   }
   function volg(nu) {
+    if (document.getElementById('routeboek')?.open) {
+      frame = requestAnimationFrame(volg);
+      return;
+    }
     if (!beschikbaar()) { sluit(); return; }
     frame = requestAnimationFrame(volg);
     if (document.hidden || !motor.vp || !motor.diepte) return;
@@ -294,15 +310,32 @@ export function fotomodus({ toneel, motor, loper, geluid, onrustig, meteen }) {
     const s = sessie;
     if (sluiter.disabled || live.hidden || !teken(performance.now(), true)) return;
     sluiter.disabled = true;
-    const klaar = blob => {
-      if (s === sessie) sluiter.disabled = false;
-      if (!blob) { if (s === sessie) status('Foto bewaren is niet gelukt.'); return; }
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'Station-Nijmegen-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-      if (s === sessie) status('Foto gemaakt  ·  PNG');
+    const datum = Date.now();
+    const opname = album && {
+      datum, positie: [...loper.pos], diafragma: deel('fstop').textContent, brandpunt: mm.textContent,
+      afstand: afstand.textContent, formaat: live.width + ' × ' + live.height, ratio: live.width / live.height,
+    };
+    s.bezig = true;
+    const klaar = async blob => {
+      try {
+        if (!blob) { if (s === sessie) status('Foto bewaren is niet gelukt.'); return; }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'Station-Nijmegen-' + new Date(datum).toISOString().replace(/[:.]/g, '-') + '.png';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        const lezen = album && await album;
+        if (lezen) await lezen.bewaar(s, {...opname, bestand: link.download, blob});
+        else if (s === sessie) status('Foto gemaakt  ·  PNG');
+      } catch {
+        if (s === sessie) status('Opslaan in het album is niet gelukt. Controleer je download.');
+      } finally {
+        s.bezig = false;
+        if (s === sessie) {
+          sluiter.disabled = false;
+          if (s.openAlbum) { s.openAlbum = false; boek?.openOpnamen(); }
+        }
+      }
     };
     // Nog voor de browser het beeld presenteert. De bediening staat buiten dit canvas.
     try { live.toBlob(klaar, 'image/png'); } catch { klaar(null); return; }
@@ -317,7 +350,7 @@ export function fotomodus({ toneel, motor, loper, geluid, onrustig, meteen }) {
   deel('sluitFoto').addEventListener('click', sluit);
   sluiter.addEventListener('click', maakFoto);
   window.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing || document.querySelector('dialog[open]')) return;
     const k = e.key.toLowerCase();
     if (!sessie) {
       if (k !== 'k' || !beschikbaar() || e.target.closest?.('input,textarea,select,[contenteditable]')) return;

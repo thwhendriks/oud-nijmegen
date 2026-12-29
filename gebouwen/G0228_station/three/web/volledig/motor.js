@@ -162,6 +162,9 @@ export class Motor {
         if (t) { s.kleur = t.kleur; s.nr = t.nr; }
         if (l.kaart) { s.lm = l.kaart; s.lmZon = l.zon; }
         s.soort = { vc: info.soort === 'vc', lm: info.soort === 'lm', uv: g.uv, tegel: t ? (t.coord === 'lm' ? 'lm' : 'uv') : '', stenen: !!t?.stenen && this.keuze.stenen, nat: !!l.nat, rug: g.naam === 'buiten_lei_lm', wijzer: !!info.wijzer };
+        if (g.zone === 'binnen' && ['steen', 'voet', 'kalk', 'tegellijst', 'snijwerk'].includes(info.mat)) s.soort.wand = info.mat;
+        if (g.zone === 'binnen' && info.mat === 'ruitjes') s.soort.schildering = true;
+        if (s.soort.wand === 'voet') s.zijkaart = inhoud.materialen.ruitjes.tegel;
         if (info.mat === 'tegel' && g.zone === 'binnen' && t?.coord === 'lm') s.soort.halvloer = true;
       }
       // wat op het plein ligt spiegelt het station. Een stoeprand ook: met het beeld van 'buiten' spiegelde hij lucht, en lichtte hij in de regen wit op
@@ -178,6 +181,8 @@ export class Motor {
     const opslag = [1, 2, 3, 4].map((i) => buf(i, L.VERTEX, 'read-only-storage'));
     this.laag0 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), ...opslag, tex(5, '2d-array', 'depth'), { binding: 6, visibility: L.FRAGMENT, sampler: { type: 'comparison' } }, tex(7), { binding: 8, visibility: L.FRAGMENT, sampler: {} }, { binding: 9, visibility: L.FRAGMENT, sampler: {} }, tex(10, 'cube-array'), tex(11, '2d-array'), tex(12, '3d'), tex(13, '3d'), tex(14, '3d'), tex(15), tex(16), tex(17)] });
     this.laag1 = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), tex(1), tex(2), tex(3), tex(4)] });
+    this.laagZij = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), tex(1), tex(2), tex(3), tex(4), tex(5), tex(6)] });
+    const indelingZij = device.createPipelineLayout({ bindGroupLayouts: [this.laag0, this.laagZij] });
     this.laagG = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX | L.FRAGMENT, 'uniform'), tex(1), tex(2), tex(3, '2d', 'depth')] });        // ruiten: zie inBeeld in shaders.js
     this.laagS = device.createBindGroupLayout({ entries: [buf(0, L.VERTEX, 'uniform'), ...opslag, buf(5, L.VERTEX, 'uniform')] });
     const opslag0 = [this.paginaBuf, this.blokBuf, this.zichtBuf, this.vormBuf].map((buffer, i) => ({ binding: i + 1, resource: { buffer } }));
@@ -196,7 +201,7 @@ export class Motor {
         cache.set(sleutel, p);
         const module = device.createShaderModule({ code: S.halMaten(inhoud) + (s.glas ? S.glas : S.vast)(s.soort, this.keuze.schaduw) });
         taken.push(device.createRenderPipelineAsync({
-          layout: s.glas ? indelingG : indeling, vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: kleurDoel(s.glas && DOOR) },
+          layout: s.glas ? indelingG : s.zijkaart ? indelingZij : indeling, vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: kleurDoel(s.glas && DOOR) },
           primitive: { topology: 'triangle-list', cullMode: s.glas || s.soort.rug ? 'none' : 'back' },
           depthStencil: { format: 'depth32float', depthWriteEnabled: !s.glas, depthCompare: 'greater-equal' },
         }).then((x) => { p.p = x; }));
@@ -253,7 +258,8 @@ export class Motor {
     if (this.groepData[i * 64 + 11] !== heeft) { this.groepData[i * 64 + 11] = heeft; device.queue.writeBuffer(this.groepBuf, (i * 64 + 11) * 4, Float32Array.of(heeft)); }
     const eerste = [{ binding: 0, resource: { buffer: this.groepBuf, offset: i * 256, size: 256 } }, { binding: 1, resource: z(s.kleur, this.leeg1) }];
     if (s.glas) { s.metBeeld = (beeld, diepte) => device.createBindGroup({ layout: this.laagG, entries: [...eerste, { binding: 2, resource: beeld }, { binding: 3, resource: diepte }] }); s.groep = s.metBeeld(this.leeg1, this.leegDiepte); s.groepen = []; return; }
-    s.groep = device.createBindGroup({ layout: this.laag1, entries: [...eerste, { binding: 2, resource: z(s.nr, this.leegNr) }, { binding: 3, resource: z(s.lm, this.leegLm) }, { binding: 4, resource: z(s.lmZon, this.leegZon) }] });
+    if (s.zijkaart) eerste.push({ binding: 5, resource: z(s.zijkaart.kleur, this.leeg1) }, { binding: 6, resource: z(s.zijkaart.nr, this.leegNr) });
+    s.groep = device.createBindGroup({ layout: s.zijkaart ? this.laagZij : this.laag1, entries: [...eerste, { binding: 2, resource: z(s.nr, this.leegNr) }, { binding: 3, resource: z(s.lm, this.leegLm) }, { binding: 4, resource: z(s.lmZon, this.leegZon) }] });
   }
   /** De lucht, als beeld uit leesLicht. Ongecomprimeerd: in het zachte verloop zie je de blokjes van elke compressie. */
   zetLucht({ breed, hoog, data }) {

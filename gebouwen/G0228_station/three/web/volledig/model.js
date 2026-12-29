@@ -28,7 +28,15 @@ const STRAK = { kapdak: 0.1 };
 
 // Van dichtbij krijgen de fijne sneden voorrang op de omgeving, ook als niet alles in het geheugen past.
 // Het extra gewicht loopt tot nul op 3 m. De echte fout blijft gelden voor de schaduwkaart.
-const beeldFout = (fout, d, detail) => detail && d < 3 ? Math.max(fout, (3 - d) * 0.004) : fout;
+// Het licht op vitrage zit in de hoekpunten. Ook de laatste millimeter
+// vereenvoudiging verandert de plooien en daarmee hun helderheid.
+// Houd alle stappen van het doek bij elkaar tot ver voorbij de ruit,
+// ook als de drempel na stilstand omlaag gaat.
+const SNIJWERK = 1, VITRAGE = 2;
+const beeldFout = (fout, d, detail) => {
+  if (detail === VITRAGE) return Math.max(fout, 0.30 + 0.5 * fout);
+  return detail === SNIJWERK && d < 3 ? Math.max(fout, (3 - d) * 0.004) : fout;
+};
 
 export class Model {
   constructor(inhoud, buf) {
@@ -68,7 +76,10 @@ export class Model {
     this.boven = Uint32Array.from(lijst);
 
     this.binnenG = this.zoneG;
-    this.detailG = Uint8Array.from(this.eenB, (i) => inhoud.groepen[groepen[this.groep[i]].naam].ornament ? 1 : 0);
+    this.detailG = Uint8Array.from(this.eenB, (i) => {
+      const info = inhoud.groepen[groepen[this.groep[i]].naam];
+      return info.mat === 'vitrage' ? VITRAGE : info.ornament ? SNIJWERK : 0;
+    });
     this.aanwezig = new Uint8Array(paginas.length);
     this.open = new Uint8Array(G); this.goed = new Uint8Array(G); this.px = new Float32Array(G);
     this.belang = new Float32Array(paginas.length);

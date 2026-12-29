@@ -14,7 +14,7 @@ export class Texturen {
     };
     this.t = new Map(Object.entries(inhoud.texturen).map(([naam, [b, h, u, bytes, begin, plekB, eind, k0, nr, maten]]) => [naam, { naam, b, h, bytes, begin, plekB, eind, k0, nr, maten, nu: -1, wil: k0, belang: 0, bezig: false, gebruikt: 0, ruim: grootst ? Math.max(0, Math.ceil(Math.log2(Math.max(b, h) / grootst))) : 0 }]));
     this.gebruikers = new Map();
-    motor.stof.forEach((s, i) => { for (const n of [s.kleur, s.nr, s.lm, s.lmZon]) if (n) { if (!this.gebruikers.has(n)) this.gebruikers.set(n, []); this.gebruikers.get(n).push(i); } });
+    motor.stof.forEach((s, i) => { for (const n of [s.kleur, s.nr, s.lm, s.lmZon, s.zijkaart?.kleur, s.zijkaart?.nr]) if (n) { if (!this.gebruikers.has(n)) this.gebruikers.set(n, []); this.gebruikers.get(n).push(i); } });
     // De twee kaarten van de halvloer zijn samen ruim 18 MB. Bij binnenkomst
     // eerst de volledige tekening op 1024 px (1,3 MB), ook bij vooruitladen.
     const vloer = motor.stof.find((s) => s.soort.halvloer);

@@ -4956,3 +4956,92 @@ korte kanten laadden alle 16 pagina's van het fijnste niveau zonder tekort.
 PEN3, de overige 22 grote en alle 8 kleine kapitelen houden hun bestaande vorm.
 Tim beoordeelt eerst de wang, de spiegeling en de kleine maat. De hoofdthread legt
 de keuze per plaats vast na die beoordeling.
+
+## 29 december 2026 · B1.1 · Beschildering naar de Makkumer voorbeeldtegels
+
+De vroege halfoto’s (F65729, F65730 en F65731) geven een terugkerend patroon van
+rozetten en vruchten tussen bogen, afwisselend liggend en staand. De voorbeelden in
+[OKS BCT 2129](https://collectie.oks.nl/collection-detail/20002096bct-2129/kist-nummer-9)
+geven de contouren van de bloem, bogen, leeuw, vruchttak en gekroonde W. Het ronde teken
+volgt de eerdere overtrek van de vergrote strook bij het latere inlichtingenbureau.
+Het verband is doorgezet over de hal. De leesrichting van de schildering is per wand
+gecorrigeerd. De kleuren komen van museumvoorbeelden. Het precieze verband, de kleuren
+in Nijmegen en de invulling van de emblemen blijven een interpretatie. Zie de
+[werktekening en fotoverantwoording](texturen/makkum/README.md).
+
+## 29 december 2026 · B1.1 · Verf en glazuur bij het pleinraam
+
+De overgetrokken vormen uit kist 9 en de plaatsing op alle vier de wanden zijn gelijk
+gebleven. De kleur van de gebroken witte grond is getemperd en het verschil tussen geel
+en lichtblauw is vergroot. Vergelijk bij de vruchtenparen de donkere plekken met de
+dubbele bogen op RAN F33161. De grijswaarden geven geen uitsluitsel over de historische
+pigmenten. De vier halopnamen zijn bij gelijke camerastanden en belichting getoetst.
+De beschildering, het verband, de eigen aanzet op de hoge strook en het ronde teken blijven
+een reconstructie. Zie [beschildering en bronnen](texturen/makkum/README.md).
+
+### 29 december 2026 · B1.1 · Afwerking bij vensterbank en plint
+
+Onder de drie banken aan het plein loopt de steen met een afschuining van 40 mm
+hoog en 16 mm diep terug. De opstand bestaat uit 115 mm steen en een donkere glazuurrand van
+25 mm boven de lichte bies, met de bestaande voegassen. Het verloop
+van de schaduw verzacht de overgang naar de steen. Werkmaten naar F33161. Geen
+verschuiving van het glas of van de vier beschilderde rijen. De twee ramen
+aan het perron behouden hun eigen hoogte. De vijf banken zijn aan de onderzijde
+gesloten en de 36 dagkanten van de hoge bekleding sluiten aan op de nis.
+
+Onder de afgeronde lijst komen de voegen van de geglazuurde strook uit op die
+van het tegelveld. De bestaande plintkop van 65 mm boven 185 mm steen is als
+smalle rij uitgevoerd. Donker en licht naar F65729 en F65731, controle F65730.
+De maat van de plint, het lijstprofiel en de positie van de nissen blijven gelijk.
+Bij de hoge ramen toont F65733 een andere betegelde dorpel. Vergelijk ook de
+glanslijn en de voeg op HUA 172199 uit 1941. C voor de precieze opbouw van de
+randtegels, het blauwzwart, de lijnen in de biezen en de geslepen steen. Geen
+bevestiging van de steensoort of afzonderlijke leverancier in de krant uit 1894.
+
+De randtegels gebruiken één diepe inktblauwe basistoon (#23293e), afgestemd
+op de donkerste lijnen van de bestaande kist 9-tekening. De oplichting bij het raam,
+op de plintkop en in de nis is uit de basiskleur gehaald. Onder de ronde lijst heeft elk tegeltje een licht gebogen vlak.
+Het glazuur reflecteert vooral langs de randen. Het cement blijft matter. In de
+36 dagkanten lopen de bies en de beschildering mee om de buitenhoek.
+De steen onder de plintkop is iets donkerder dan in de vorige proef. De voegen in de stenen pijlers bij het plein
+blijven vrij. C voor de kleur van de steen en de beschildering om de hoek. F33161 en F65729
+geven hier geen uitsluitsel over een motief, kleur of materiaal. De bestaande
+kleurkaart en het reliëf blijven behouden. De kijker tempert de felste
+raamreflecties op het geschilderde veld naar het licht ter plekke.
+
+
+Bij de herijkte camera voor RAN F33161 begint de donkere rand nu op
+y 2228 tegen 2230,5 in de scan. De glas- en bankmaten, plinthoogte
+(185 mm steen plus 65 mm glazuur), vier rijen met motieven en positie
+van beide biezen zijn behouden. Het lichtere glazuur van de 14 mm
+onderbies verstrooit de weerspiegeling zonder extra penseelstrepen of
+korrel in de normaal. De vaste lichte verflijn op de blauwe rij is
+vervallen. De ronde bovenkant en het horizontale vlak vangen meer
+raamlicht dan de voorkant. De overgang naar de donkere plint ligt in
+de proef nog circa 7 scanpixels lager dan op F33161. De vloerrand
+schuift bijna 4 pixels mee. De precieze opbouw blijft een aanname (C).
+
+## 29 december 2026 · Gezamenlijke stationsversie (Codex GPT-6)
+
+- Tim keurde de getoonde dierenkop uit #319 goed voor PEN2. De overige 31
+  gaanderijkapitelen houden hun bestaande vorm. De twaalf ramshoorns hebben
+  elk een eigen aanzicht in de kijker. De vier blinde muurzijdes blijven dicht.
+- De segmentbogen van de [noordkop](boom/D_bijgebouwen/D1_douanegebouw/D1.5_noordkop.md)
+  en de [zuidkop](boom/D_bijgebouwen/D2_bestelgoederengebouw/D2.4_zuidkop.md) krijgen
+  elk zeventien blinde nissen. De drie middelste per boog werden in HUA 959-3214
+  en 959-3213 eerder als vensters gelezen. Op aanwijzing van Tim zijn ze in beide
+  gevels gemetseld zoals de aangrenzende nissen (C). De drielichten blijven van glas.
+- De kijker kiest bij het lopen en draaien de reflectie van de eerst zichtbare ruit.
+  De vloer van de hal kreeg op verzoek van Tim meer glans. De helderheid van
+  weerspiegelde ramen wordt begrensd. De mate van glans is een schatting naar
+  RAN F65730 en F33161. De afwerking van de vensterbank blijft apart instelbaar.
+- De schermschaduw wordt aangevuld met contactkaarten van de ingepakte vorm.
+  De zuinige stand beperkt de extra kaarten tot de vloer.
+- De zelfstandige fotomodus ondersteunt scherpstellen, diafragma en opslaan.
+  Met de optionele archiefset komen daar acht fotoplekken, vergelijking en
+  een eigen album bij. Eigen opnamen blijven in de browser van de bezoeker.
+
+De bron en de webuitgave worden afzonderlijk bijgehouden. De gewijzigde nissen,
+vensterbanken en tegelrichting vragen bij een volgende webbouw controle van de
+geometrie, belichting, contactkaarten en galm. De bouw van vóór dit besluit
+toont nog de oude nissen en vensterbanken.

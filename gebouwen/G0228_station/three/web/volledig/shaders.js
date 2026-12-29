@@ -5,7 +5,7 @@ import { keer } from './wiskunde.js';
 
 export const KASKADES = 3;
 export const SCHADUW = 2048;               // beeldpunten van elke schaduwkaart
-export const SPIEGELS = 3;                 // gedeelde glasvlakken, ieder met het vorige beeld
+export const SPIEGELS = 4;                 // glasvlakken met een gedeelde voorraad van zes lagen
 export const BEELD_MAAT = 344 + SPIEGELS * 40;             // getallen in Beeld
 const KLEUR_HOOG = 0.7;                    // zoals in licht_opslag.py
 
@@ -597,6 +597,7 @@ struct Naar {
   @location(1) n: vec3f,
   @location(2) uv: vec2f,
   @location(3) a: vec4f,          // lichtkaart: plek in xy; licht per punt: zie uitPunt; w: betrouwbaarheid
+  ${extra.wand === 'voet' ? '@location(6) plintkop: f32, @location(7) plintsteen: f32,' : extra.wand === 'kalk' ? '@location(6) bies: f32,' : extra.wand === 'steen' ? '@location(6) strook: f32,' : ''}
   @location(4) c: f32,            // licht per punt: deel weerkaatst zonlicht
 };
 @vertex fn vs(@builtin(vertex_index) vi: u32) -> Naar {
@@ -608,6 +609,12 @@ struct Naar {
   var plek = vec4f(plekVan(k.o, w0, w1, s.stap), 1.0); var n = uitOct(w1 >> 16u);
   ${extra.wijzer ? 'let M = b.wijzers[s.wijzer - 1u]; plek = M * plek; n = (M * vec4f(n, 0.0)).xyz;' : ''}
   uit.plek = plek.xyz; uit.n = n;
+  ${extra.wand === 'voet' ? `
+  uit.plintsteen = select(0.0,1.0,abs(abs(plek.y-0.7325)-0.0925)<0.00055);
+  uit.plintkop = select(0.0,1.0,abs(abs(plek.y-0.8575)-0.0325)<0.00055);` : extra.wand === 'kalk' ? `
+  let zoom0 = abs(plek.y - vec4f(0.897, 1.4345, 1.663, 1.958));
+  uit.bies = select(0.0,1.0,any(abs(zoom0 - 0.007) < vec4f(0.00055)));` : extra.wand === 'steen' ? `
+  uit.strook = select(0.0,1.0,abs(plek.y-1.965)<0.00055 || abs(plek.y-2.010)<0.00055 || abs(plek.y-2.0)<0.00055);` : ''}
   // Liggen op deze plek twee onderdelen in hetzelfde vlak, dan komt het bovenste iets naar de kijker toe, langs de kijklijn: het blijft op
   // dezelfde plek in beeld, en ze flikkeren niet meer door elkaar. Welk blokje hoeveel stappen van 0,5 mm: zie voorrang.py.
   let voor = f32((k.rest >> 8u) & 255u) * 0.0005;
@@ -750,9 +757,371 @@ const ONDER_PLAFOND = ((P) => `fn onderPlafond(plek: vec3f, N: vec3f, r: vec3f, 
   let zacht = 0.05 + ruw * ver; return smoothstep(-zacht, zacht, p.y + r.y * ver - ${P.y});
 }
 `)(PORTAAL_DAK);
+// B1.1 • F33161, F65729 en HUA 172199. Maten in meters, absolute hoogten
+// boven aanlegpeil. Alleen de onderbouw van de binnenwanden van de vestibule.
+// De korrel zit vast aan het materiaal en vervaagt onder de pixelmaat.
+const WANDSTOF = /* wgsl */`
+// Diep inktblauw (#23293e) bij de donkere contour van kist 9, ook op de dagkanten.
+// Lineair licht. De geschilderde kaart zelf verandert niet.
+const WAND_BLAUW = vec3f(0.0168074,0.0221739,0.0481718);
+fn wandZaad(p: vec2f) -> vec3f {
+  let i = bitcast<vec2u>(vec2i(p));
+  var a = vec3u(i.x * 1597334677u + i.y * 3812015801u) + vec3u(17u, 4427u, 10369u);
+  a = (a ^ (a >> vec3u(16u))) * 2246822519u;
+  a = (a ^ (a >> vec3u(13u))) * 3266489917u;
+  return vec3f(a >> vec3u(9u)) * (2.0 / 8388608.0) - 1.0;
+}
+fn wandNerf(p: vec2f) -> vec3f {
+  let o = floor(p); let r = fract(p); let u = r*r*(vec2f(3.0)-2.0*r);
+  return mix(mix(wandZaad(o), wandZaad(o+vec2f(1,0)), u.x),
+             mix(wandZaad(o+vec2f(0,1)), wandZaad(o+vec2f(1,1)), u.x), u.y);
+}
+// Afstand tot een lip, met afnemend contrast bij verkleining.
+fn wandRand(x: f32, breed: f32, px: f32) -> f32 {
+  let maat = max(breed, px);
+  return (breed / maat) * (1.0 - smoothstep(0.0, maat, abs(x)));
+}
+`;
+
+const WANDLAAG = (soort) => /* wgsl */`
+  let wp = v.plek;
+  let wh = wp.y;
+  var voetzoom = false;
+  let wpx = max(length(dpdx(wp)), length(dpdy(wp)));
+  // De losse zuilen, meubelen, houten deuren en de vloer hebben andere materialen.
+  let buitenrand = abs(wp.x) > 14.14 || wp.z < -14.05 || wp.z > -1.60 ||
+                   (abs(wp.x) > 4.65 && abs(wp.x) < 5.58 && wp.z > -2.02);
+  let inHal = abs(wp.x) < 14.929 && wp.z > -15.105 && wp.z < 1.716;
+  let invl = (1.0 - smoothstep(2.28, 2.67, wh)) * (1.0 - smoothstep(0.018, 0.045, wpx)) * (1.0 - betr);
+  // Alleen de open einden van de betegelde dammen, niet de lichte stenen stijlen.
+  ${soort === 'voet' || soort === 'tegellijst' ? `
+  let zijSchaal = vec2f(-sign(Nv.x),-1.0)/1.047;
+  let zijDx = dpdx(wp.zy)*zijSchaal*mip;
+  let zijDy = dpdy(wp.zy)*zijSchaal*mip;
+  let wandZij = abs(Nv.x)>0.996 && wh>=0.8904 && wh<2.0101 && (
+      (wp.z > -1.1492 && wp.z< -1.0245 && (
+          any(abs(vec4f(abs(wp.x))-vec4f(6.295,7.975,9.280,9.285))<vec4f(0.0005)) ||
+          any(abs(vec4f(abs(wp.x))-vec4f(11.155,11.19,12.475,14.165))<vec4f(0.0005)))) ||
+      (wp.z> -15.0273 && wp.z< -14.9557 && abs(wp.x)<14.31 && (abs(wp.x)<4.26 || abs(wp.x)>6.09)) ||
+      (wp.z>1.6296 && wp.z<1.7143 && abs(wp.x)<4.38));` : ''}
+  if (buitenrand && inHal && wh >= 0.639 && invl > 0.0) {
+    let c0 = kleur; let n0 = N; let r0 = ruw;
+    let vlakN = abs(Nv.y) > 0.91;
+    let wt = normalize(select(vec3f(-Nv.z, 0.0, Nv.x), vec3f(1,0,0), vlakN));
+    let wb = cross(wt, Nv);
+    let stang = select(vec2f(dot(wt,wp),wh),wp.xz,vlakN);
+    let blok = wandNerf(stang*vec2f(12.0, 23.0));
+    let porie = wandNerf(stang*vec2f(107.0, 166.0) + 0.51*blok.yz) * (1.0-smoothstep(0.002,0.008,wpx));
+    let fijnW = wandNerf(stang*vec2f(556.0, 673.0) + 1.2*porie.xy) * (1.0-smoothstep(0.00055,0.0026,wpx));
+    let kalkpit = smoothstep(0.46,0.93, fijnW.x + 0.16*porie.z);
+    let grondtoon = 1.0 + dot(vec3f(blok.x,porie.x,fijnW.x), vec3f(0.038,0.050,0.083));
+    let wkorrel = wt * (fijnW.y+0.38*porie.y) + wb * (fijnW.z+0.38*porie.z);
+    let plint = wh < 0.8904;
+    let venster = abs(Nv.x)<0.05 && ((abs(wp.z+1.0648)<0.044 && wh>1.6211 && wh<1.6769) ||
+                   (abs(wp.z+14.987)<0.044 && wh>1.7946 && wh<1.8504));
+    let boven = select(1.6765,1.850,wp.z < -14.0);
+    let randlaag = wh >= 1.9646 && wh <= 2.0104;
+    let opstand = (abs(wp.z+1.0368)<0.002 && wh>1.4411 && wh<1.6219) ||
+                  (abs(wp.z+15.015)<0.002 && wh>1.6696 && wh<1.7954);
+    // De strip onder de kraal heeft dezelfde voegassen als het schilderwerk.
+    // 85 mm is de gemeten aanzet op de smalle dam bij het zuidelijke pleinraam.
+    let portaal = abs(wp.x)>4.65 && abs(wp.x)<5.60;
+    let onderRaam = abs(wp.z+1.0748)<0.001 || abs(wp.z+14.977)<0.001;
+    let zuidDam = abs(wp.z+1.1488)<0.003 || abs(wp.z+1.1848)<0.003;
+    let du = select(0.0,0.085,zuidDam && wp.x > -9.34 && wp.x < -7.92);
+    // Herleid de vooruitstekende stroken tot het vlak van de beschildering.
+    let kort = portaal && abs(Nv.x)>0.9;
+    let uitKop = select(0.037,0.042,wp.z < -14.0 || abs(abs(wp.x)-5.01)<0.001 || abs(abs(wp.x)-5.44)<0.001);
+    let einde = portaal && abs(Nv.z)>0.9 && (
+      abs(wp.z+1.9245)<0.001 || abs(wp.z-0.7177)<0.001 || abs(wp.z+1.0548)<0.001 ||
+      abs(wp.z-1.644)<0.001 || abs(wp.z-1.0537)<0.001 || abs(wp.z-1.664)<0.001 ||
+      abs(wp.z+1.4998)<0.001 || abs(wp.z+14.15)<0.001 || abs(wp.z+15.07)<0.001);
+    let kopUit = select(select(0.038,uitKop,kort),0.046,onderRaam);
+    let lijstUit = select(0.002,0.006,kort);
+    let terug = select(select(select(lijstUit,0.008,opstand),kopUit,plint),0.0,einde);
+    // Laat de naden bij de vensters en op de rechte wanden doorlopen op het bovenvlak.
+    var asW = wp.x-wp.z + (Nv.x+Nv.z)*terug + du;
+    var platW = false;
+    if (plint && Nv.y>0.999 && abs(wh-0.890)<0.0004) {
+      let xW = abs(wp.x);
+      let laagW = ((xW>6.295 && xW<7.975) || (wp.x>12.475 && wp.x<14.165));
+      if (abs(wp.z+1.0498)<0.0252 && laagW) {
+        asW = wp.x+1.0288; platW = true;
+      } else if (abs(wp.z+1.1598)<0.0252) {
+        asW = wp.x+1.1468+select(0.0,0.085,wp.x > -9.34 && wp.x < -7.92); platW = true;
+      } else if (abs(wp.z+15.002)<0.0252 && xW>2.35 && xW<4.23) {
+        asW = wp.x+15.023; platW = true;
+      } else if (abs(wp.z+14.945)<0.0252) {
+        asW = wp.x+14.958; platW = true;
+      } else if (abs(wp.z-1.619)<0.0252) {
+        asW = wp.x-1.632; platW = true;
+      } else if (abs(xW-14.805)<0.0252) {
+        asW = sign(wp.x)*14.818-wp.z; platW = true;
+      }
+    }
+    let aslijn = (asW + 6.1062) / 0.130875;
+    let zijde = (fract(aslijn)-0.5)*0.130875;
+    let voegW = wandRand(zijde,0.00185,wpx);
+    let vaktoon = wandZaad(vec2f(floor(aslijn+0.5),12)).x;
+    let steil = abs(Nv.y)<0.14;
+    ${soort === 'tegellijst' ? KRAAL : soort === 'voet' ? VOET : soort === 'kalk' ? KALKRAND : soort === 'steen' ? NATUUR : DAGKANT}
+    kleur = mix(c0,kleur,invl);
+    N = normalize(mix(n0,N,invl));
+    ruw = mix(r0,ruw,invl);
+  }
+`;
+
+// Boven de plint en onder de lijst liggen korte glazuurstukken.
+// Breek de spiegeling op de stootvoegen. Eén verloop per gebakken stuk.
+const RANDTEGEL = /* wgsl */`
+    let voetR = wh < 0.90;
+    let raamR = !voetR && wh < 1.50;
+    let onderR = select(select(1.965,1.4415,raamR),0.825,voetR);
+    let laagR = kort && wp.z > -2.0 && (abs(wp.x)<5.04 || abs(abs(wp.x)-5.124)<0.001);
+    let bovenR = select(select(select(2.010,2.0,laagR),1.4665,raamR),0.890,voetR);
+    let lipR = select(0.0,wandRand(wh-bovenR,0.0040,wpx),steil);
+    let teenR = wandRand(wh-onderR,0.0038,wpx);
+    let randR = wandRand(zijde,0.0034,wpx);
+    let glazuurR = 1.0 + 0.076*vaktoon + 0.058*blok.y + 0.028*porie.x + 0.023*fijnW.x;
+    // Gedempt blauwzwart van het lijnwerk. De reflectie wordt in de kijker berekend.
+    kleur = WAND_BLAUW * glazuurR;
+    // De lichte rand boven de plint hoort bij de bies. Geen witte verf op het blauw.
+    if (!voetR && !raamR && steil) {
+      let lijnR = wandRand(wh-onderR+0.00026*blok.y-0.0047,0.0015,wpx);
+      kleur = mix(kleur,vec3f(0.19,0.17,0.14),lijnR);
+    }
+    kleur = mix(kleur,vec3f(0.165,0.143,0.111),voegW*(1.0+0.07*porie.x));
+    kleur *= 1.0 - 0.14*randR - 0.17*teenR - 0.12*lipR;
+    if (!voetR && !raamR) { kleur *= 1.0 - 0.30*wandRand(wh-bovenR,0.015,wpx); }
+    let bollingR = clamp((wh-onderR)/(bovenR-onderR),0.0,1.0)-0.5;
+    ruw = mix(select(0.189,0.247,voetR)+0.011*vaktoon+0.013*blok.y+0.007*porie.z,0.685,voegW);
+    // Kleine afronding in het glazuur. De glans volgt de stand van de tegel en het raam.
+    let rondingR = select(0.72*lipR,0.53*wandRand(wh-bovenR,0.009,wpx),voetR);
+    let hellingR = select(0.0,rondingR - 0.85*teenR + 0.019*blok.z + 0.127*bollingR + 0.011*vaktoon,steil);
+    if (voetR) {
+      ruw = mix(ruw,select(0.292,0.204,steil)+0.01*vaktoon,(1.0-voegW)*select(1.0,lipR,steil));
+    }
+    if (raamR) { ruw = mix(0.328+0.012*vaktoon,0.685,voegW); }
+    let tekenR = sign(-Nv.z-Nv.x);
+    let middenR = (fract(aslijn+0.5)-0.5)*0.130875;
+    N = normalize(Nv + wkorrel*0.006 + wt*(blok.y*0.013 + tekenR*(0.58*middenR - sign(zijde)*randR*0.31))
+                 + vec3f(0.0,hellingR,0.0));
+`;
+
+// Onderrand van de drie vensterbanken aan het plein. De schuinte is een echt vlak.
+const BANKNEUS = /* wgsl */`
+    if (abs(Nv.y+0.37139)<0.008 && Nv.z < -0.91 && wh>1.581 && wh<1.622 &&
+        abs(wp.z+1.0448)<0.009) {
+      let teenN = wandRand(wh-1.5815,0.0040,wpx);
+      // De velling loopt vanaf de voorrand terug in de steen van de opstand.
+      let neusN = smoothstep(1.5815,1.6215,wh);
+      kleur = mix(vec3f(0.292,0.270,0.234),vec3f(0.163,0.153,0.140),neusN)*grondtoon;
+      N = normalize(Nv + wkorrel*0.021 - vec3f(0.0,0.17*teenN,0.0));
+      ruw = 0.49 + 0.039*porie.y;
+    }
+`;
+
+const KALKRAND = /* wgsl */`
+  // Alleen de smalle lichte biezen, herkend aan beide uiteinden van het vlak.
+  if (v.bies > 0.9998 && steil) {
+    let voetB = wh < 0.91;
+    let mid = select(select(select(1.958,1.663,wh<1.69),1.4345,wh<1.5),0.897,voetB);
+    let hoogteB = wh-mid;
+    let aanzet = wandRand(abs(hoogteB)-0.007,0.0021,wpx);
+    if (voetB || (abs(mid-1.4345)<0.0001 && abs(wp.z+1.0288)<0.0015)) {
+      // De doorlopende lichte zoom op F33161, boven de donkere rij.
+      // Een brede glans volgt de tegel, zonder extra penseelstrepen of korrel in de normaal.
+      voetzoom = true;
+      let lipB = wandRand(select(-hoogteB,hoogteB,voetB)+0.007,0.005,wpx);
+      kleur = select(vec3f(0.492,0.446,0.376),vec3f(0.786,0.742,0.654),voetB) * (1.0+0.012*blok.z+0.006*porie.y);
+      kleur *= 1.0-0.145*aanzet-0.09*lipB;
+      ruw = 0.35+0.005*blok.y+0.072*aanzet;
+      N = normalize(Nv+vec3f(0.0,select(-0.035,0.33,voetB)+0.048*aanzet*sign(hoogteB),0.0));
+    } else {
+      kleur = vec3f(0.572,0.529,0.436) * (1.0+0.052*blok.z+0.033*porie.y+0.044*fijnW.z);
+      kleur *= 1.0-0.29*aanzet-0.19*wandRand(hoogteB-0.007,0.011,wpx);
+      // Lichte bies met twee fijne penseelstreken, binnen de bestaande 14 mm.
+      let penseel = abs(hoogteB + 0.00021*blok.x);
+      let streepB = wandRand(penseel-0.0032,0.00115,wpx);
+      kleur = mix(kleur,WAND_BLAUW,0.77*streepB);
+      ruw = 0.267+0.035*porie.z+0.15*aanzet;
+      N = normalize(Nv + wkorrel*0.014 + vec3f(0.0,0.15*aanzet*sign(hoogteB),0.0));
+    }
+  } else {
+    kleur *= 1.0 + 0.044*porie.z + 0.054*fijnW.x;
+    N = normalize(N + wkorrel*0.029);
+    ruw = 0.68+0.04*porie.x;
+  }
+`;
+
+// Beide kaarten zijn dezelfde als op de voorzijde. De lichtkaart blijft die van de nis.
+const ZIJSTOF = /* wgsl */`
+@group(1) @binding(5) var zijKleur: texture_2d<f32>;
+@group(1) @binding(6) var zijRelief: texture_2d<f32>;
+`;
+
+// Vouw de bestaande motieven om de buitenhoek, zonder ze op de nisbreedte te rekken.
+// Het teken van de normaal bepaalt de leesrichting en de oriëntatie van het reliëf.
+const ZIJTEGEL = /* wgsl */`
+    let naarZ = select(-1.0,1.0,wp.z < -14.0);
+    let frontZ = select(select(-1.1468,1.632,wp.z>0.0),-14.958,wp.z < -14.0);
+    let bovenZ = wh>=1.965;
+    let diepteZ = naarZ*(frontZ-wp.z)+select(0.0,0.002,bovenZ);
+    let hoekZ = wandRand(diepteZ,0.0040,wpx);
+    if (wh>=0.904 && wh<1.951) {
+      // Gelijk aan de Detail-laag op de hoge velden, inclusief de dam van F33161.
+      let duZ = select(0.0,0.085,frontZ< -1.14 && frontZ> -1.15 && wp.x > -9.32 && wp.x < -7.94);
+      let uZ = wp.x-frontZ+duZ + sign(Nv.x)*diepteZ;
+      let uvZ = vec2f(select(0.3516-uZ,uZ,naarZ>0.0),1.0-wh)/1.047;
+      let verfZ = textureSampleGrad(zijKleur,herhaal,uvZ,zijDx,zijDy).rgb;
+      let nrZ = textureSampleGrad(zijRelief,herhaal,uvZ,zijDx,zijDy).rgb;
+      let klaarZ = textureDimensions(zijKleur).x>1u && textureDimensions(zijRelief).x>1u;
+      let richtingZ = vec3f(0.0,0.0,-sign(Nv.x));
+      let golfZ = wandNerf(vec2f(dot(wp,richtingZ),wh)*16.0);
+      let glansZ = 1.0-smoothstep(0.33,0.60,nrZ.z);
+      let hoogteZ = nrZ.xy*2.0-1.0;
+      let hellingZ = hoogteZ*mix(1.0,0.84,glansZ) + 0.009*golfZ.yz*glansZ;
+      let lipZ = 0.25*(wandRand(wh-1.951,0.003,wpx)-wandRand(wh-0.904,0.003,wpx));
+      let snedeZ = vec3f(0.0,lipZ,naarZ*hoekZ*0.41);
+      kleur = select(vec3f(0.341,0.316,0.280),verfZ,klaarZ)*(1.0-0.105*hoekZ);
+      N = normalize(Nv*sqrt(max(0.01,1.0-dot(hellingZ,hellingZ)))+richtingZ*hellingZ.x+vec3f(0.0,hellingZ.y,0.0)+snedeZ);
+      ruw = mix(nrZ.z,clamp(nrZ.z-0.022+0.010*golfZ.x,0.185,0.33),glansZ);
+    } else if (bovenZ) {
+      let stukZ = wandZaad(vec2f(8.0,round(wp.x*100.0))).x;
+      let teenZ = wandRand(wh-1.965,0.0038,wpx);
+      let lipZ = wandRand(wh-2.010,0.0040,wpx);
+      kleur = WAND_BLAUW * (1.0+0.068*stukZ+0.056*blok.y+0.028*porie.x+0.021*fijnW.x);
+      kleur = mix(kleur,vec3f(0.19,0.17,0.14),wandRand(wh-1.9697+0.00026*blok.y,0.0015,wpx));
+      kleur *= (1.0-0.30*wandRand(wh-2.010,0.015,wpx))*(1.0-0.17*teenZ-0.12*lipZ-0.09*hoekZ);
+      ruw = 0.209+0.012*stukZ+0.014*blok.y+0.009*porie.z;
+      N = normalize(Nv+wkorrel*0.006+vec3f(0.0,0.72*lipZ-0.85*teenZ+0.014*blok.z+2.82*(wh-1.9875),
+                    naarZ*(0.012*blok.y+0.41*hoekZ+0.56*(0.05-diepteZ))));
+    }
+    if (wh<0.904 || (wh>=1.951 && wh<1.965)) {
+      ${KALKRAND.replace('v.bies > 0.9998 && steil','true')}
+    }
+`;
+
+const KRAAL = /* wgsl */`
+  // De glans komt van de lichtbron en de echte profielnormaal.
+  // De meetpunten van het ronde profiel blijven staan. Verzacht de
+  // overgangen tussen de profielvlakken in de weerspiegeling.
+  if (wh>2.010 && wh<2.0564 && abs(Nv.y)<0.996) {
+    let h = clamp((wh-2.010)*20.0,0.0,1.0);
+    let helling = (h-0.47)*0.90 + pow(h,6.0)*2.12 - pow(1.0-h,6.0)*2.16;
+    let boogN = normalize(vec3f(normalize(Nv.xz).x,helling,normalize(Nv.xz).y));
+    N = normalize(mix(N,boogN,0.68));
+  }
+  kleur = WAND_BLAUW * 0.55 * (1.0 + 0.079*blok.z + 0.038*porie.x + 0.024*fijnW.x);
+  ruw = 0.218 + 0.014*blok.x + 0.009*porie.z;
+  N = normalize(N + wkorrel * 0.0025 + (wt*blok.y + wb*blok.z) * 0.007);
+  kleur *= 1.0 - 0.27*wandRand(wh-2.010,0.005,wpx);
+`;
+
+const VOET = /* wgsl */`
+  if (plint || venster) {
+    // Gezoete steen, iets lichter langs de tastkant. Geen zon of raam in de kleur.
+    let kop = wh > 0.8246 && plint;
+    let onderlip = select(boven-0.055,select(0.64,0.825,kop),plint);
+    let bovenlip = select(boven,select(0.825,0.890,kop),plint);
+    let lip = select(0.0,wandRand(wh-bovenlip,0.0040,wpx),steil);
+    let teen = select(0.0,wandRand(wh-onderlip,0.0030,wpx),steil);
+    let langs = wandNerf(stang*vec2f(3.6,70.0)+0.87*blok.yz);
+    let kristal = smoothstep(0.45,0.94,porie.x*0.68+fijnW.x*0.52+langs.y*0.25);
+    let insluiting = smoothstep(0.43,0.90,-porie.y*0.75-fijnW.y*0.52);
+    kleur = mix(kleur, vec3f(0.137,0.144,0.149),0.64) *
+            (grondtoon+0.042*langs.x+0.25*kristal-0.152*insluiting);
+    kleur *= 1.0 + select(0.0,0.072,kop) + 0.146*lip - 0.13*teen;
+    ruw = select(0.475,0.398,kop||venster) + 0.044*porie.y - 0.074*lip;
+    // De naad tussen beide stroken en de aansluiting met de vloer.
+    if (!kop && plint) {
+      // De onderste 185 mm direct onder de smalle rij. Spaar dorpels, pijlers en deurposten.
+      if (v.plintsteen>0.9998 && steil) { kleur *= 0.76; }
+      kleur *= 1.0 - 0.33*wandRand(wh-0.825,0.015,wpx);
+      kleur *= 1.0 - (0.32+0.06*blok.x)*wandRand(wh-0.642,0.025,wpx);
+    }
+    N = normalize(mix(Nv,N,0.34) + wkorrel*0.025 + vec3f(0.0,0.39*lip-0.31*teen,0.0));
+    if (kop && v.plintkop>0.9998 && (steil || platW)) {
+      ${RANDTEGEL}
+    }
+  } else if (wandZij) {
+    ${ZIJTEGEL}
+  } else if (wh < 2.0601) {
+    // De steen in de zijkant van de nis blijft mat.
+    kleur *= vec3f(0.985,1.005,1.04)*grondtoon;
+    N = normalize(mix(Nv,N,0.55)+wkorrel*0.035);
+    ruw = 0.535 + 0.037*porie.x;
+  }
+`;
+
+const NATUUR = /* wgsl */`
+  let randRaam = opstand && wp.z > -2.0 && wh <= 1.4665;
+  if (steil && (randRaam || (randlaag && v.strook > 0.9998))) {
+    ${RANDTEGEL}
+  } else {
+    // Fijne kalksteen met een zwakke gelaagdheid. De diagonale velling
+    // krijgt een lokaal vlak, want x+y in de oude gevel-UV kan constant zijn.
+    let schuinW = smoothstep(0.12,0.52,min(abs(Nv.x),abs(Nv.z)));
+    let laagW = wandNerf(stang*vec2f(6.7,51.0)+0.43*blok.xz);
+    let voetW = 1.0-smoothstep(0.958,1.034,wh);
+    let korst = smoothstep(0.43,0.92,0.60*porie.x + 0.66*fijnW.z);
+    kleur = mix(kleur,g.kleur.rgb,schuinW);
+    kleur *= vec3f(1.0,1.015,1.034) * (grondtoon+0.045*laagW.x+0.107*kalkpit-0.12*korst);
+    kleur *= 1.0-0.16*voetW-0.23*wandRand(wh-0.641,0.020,wpx);
+    ruw = 0.608 - 0.075*voetW + 0.069*porie.x;
+    N = normalize(mix(N,Nv,0.43+0.57*schuinW)+wkorrel*0.038+wb*0.019*laagW.z);
+    if (opstand && steil) {
+      // Aan het plein blijft onder de afschuining 20 mm zachte schaduw,
+      // 95 mm vrije steen en een smalle glazuurrand van 25 mm (C).
+      let pleinW = wp.z > -2.0;
+      let lipW = wandRand(wh-select(1.795,1.5815,pleinW),select(0.032,0.047,pleinW),wpx);
+      let beginW = wandRand(wh-select(1.67,1.4665,pleinW),select(0.003,0.006,pleinW),wpx);
+      kleur *= (1.0-select(0.37,0.30,pleinW)*lipW-0.20*beginW);
+      if (pleinW) {
+        let vellingW = wandRand(wh-1.563,0.019,wpx);
+        N = normalize(N-vec3f(0.0,0.14*vellingW,0.0));
+        ruw = mix(ruw,0.49,vellingW);
+      }
+      N = normalize(N - vec3f(0.0,0.32*beginW,0.0));
+    }
+  }
+  ${BANKNEUS}
+`;
+
+const DAGKANT = /* wgsl */`
+  // Alleen de lichte stenen raamstijlen in de lage nissen.
+  if ((abs(wp.z+1.00)<0.050 && wh>1.675 && abs(Nv.x)>0.05 && abs(wp.x)>6.26)
+       || (abs(wp.z+15.03)<0.06 && wh>1.849 && abs(Nv.x)>0.05 && abs(wp.x)<4.24)) {
+    let schuinS = smoothstep(0.15,0.54,min(abs(Nv.x),abs(Nv.z)));
+    kleur = mix(kleur,g.kleur.rgb,schuinS) * (grondtoon+0.12*kalkpit);
+    N = normalize(mix(N,Nv,schuinS)+wkorrel*0.037);
+    ruw = 0.559 + 0.053*porie.x;
+  }
+`;
+
+// Alleen het verticale schilderwerk. Het tegelreliëf, de verf en de
+// ruwheid van het cement komen uit de oorspronkelijke kaarten van kist 9.
+const SCHILDERING = /* wgsl */`
+  let posV = v.plek;
+  let maatV = max(length(dpdx(posV)),length(dpdy(posV)));
+  let maxV = select(select(1.951,1.4275,abs(posV.z+1.0288)<0.0015 && abs(Nv.z)>0.99),
+                    1.656,abs(posV.z+15.023)<0.0015 && abs(Nv.z)>0.99);
+  let vlakV = abs(Nv.y)<0.14 && posV.y>=0.904 && posV.y<=maxV;
+  let deelV = select(0.0,(1.0-betr)*(1.0-smoothstep(0.018,0.045,maatV)),vlakV);
+  if (deelV>0.0) {
+    let vernisV = deelV*(1.0-smoothstep(0.33,0.60,ruw));
+    let asV = vec3f(-Nv.z,0.0,Nv.x);
+    let golfV = wandNerf(vec2f(dot(posV,asV),posV.y)*16.0);
+    N = normalize(mix(N,normalize(Nv*0.16+N*0.84+0.009*(asV*golfV.y+vec3f(0.0,golfV.z,0.0))),vernisV));
+    ruw = mix(ruw,clamp(ruw-0.022+0.010*golfV.x,0.185,0.33),vernisV);
+  }
+`;
+
 export function vast(s, kwaliteit) {
   const t = !!s.tegel, golf = t && !s.stenen && !s.halvloer;
   return BEELD + MIST + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + (s.nat ? KRINGEN + ZONDER_PLAS : '') + LAMPGLANS + WEERLICHT + ONDER_PLAFOND + /* wgsl */`
+${s.wand === 'voet' ? ZIJSTOF : ''}
+${s.wand || s.schildering ? WANDSTOF : ''}
 @fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
   let V = normalize(b.oog.xyz - v.plek);
   let Nv = normalize(v.n);
@@ -780,7 +1149,7 @@ export function vast(s, kwaliteit) {
   var nxy = nr.xy * 2.0 - 1.0;
   ${s.halvloer ? `// RAN F65730 en F33161. Vlakke voegen, een brede glans en geen scherp spiegelbeeld.
   // De kaart bewaart de onderlinge verschillen en de loopsporen. Ruwheid is een schatting.
-  ruw = 0.46 + 0.34 * ruw;
+  ruw = max(0.27, 0.20 + 0.38 * ruw);
   nxy *= 0.48;` : ''}
   ${golf ? `// Verderop liggen de golven van golfplaat maar twee of drie beeldpunten uit elkaar, en dan trekken ze kringen (moire). Ze vervagen daarom voordat het zover is.
   // Sta je stil, dan komen ze terug (b.rest.w): over tientallen beelden gemiddeld zijn ze wel zuiver. vlak: zoveel van hun spreiding is eruit.
@@ -808,6 +1177,8 @@ export function vast(s, kwaliteit) {
   plas = nat * smoothstep(0.97, 0.995, Nv.y) * (1.0 - smoothstep(0.2 * b.nat.y, 0.6 * max(b.nat.y, 0.01), 0.95));
   kleur *= mix(1.0, 0.35, plas);`}
   kleur *= mix(1.0, 0.4, nat * (1.0 - plas) * smoothstep(0.15, 0.6, ruw));       // een ruwe steen wordt donker van water, een gladde nauwelijks
+  ${s.wand ? WANDLAAG(s.wand) : ''}
+  ${s.schildering ? SCHILDERING : ''}
   // Weer en roet: aan de buitenkant is een deur donkerder en doffer dan zijn tegel, aan de kant van de hal niet.
   let waar = omgeving(v.plek, Nv, V, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))); let dof = select(g.scheef.z, 0.0, waar == HAL) * (1.0 - 0.9 * nat);        // een laagje water neemt het doffe weg
   ${t ? 'kleur *= select(g.zon.w, 1.0, waar == HAL);' : ''}
@@ -828,9 +1199,46 @@ export function vast(s, kwaliteit) {
   if (waar == HAL) { spiegel = mix(spiegel, gebakken * vec3f(0.18, 0.09, 0.045) * 0.318, onderPlafond(v.plek, Nv, reflect(-V, N), ruw)); }        // eiken (C), in het licht van hier
   spiegel = mix(spiegel, wen(spiegel), ruw);        // een ruit spiegelt de blauwe lucht zelf; dof ijzer kleurt alleen mee met het licht
   spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85);
-  ${s.halvloer ? `// Dezelfde gefilterde hal, ook vanaf het plein en het perron. Schaal met het plaatselijke
-  // licht zodat een raam in de omgevingskaart geen lichtbron wordt in een beschutte nis.
-  spiegel = mix(gebakken * 0.31830989, spiegel, 0.65);` : `let echt = vloerspiegel(v.plek, V, N, Nv, ruw, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))); spiegel = mix(spiegel, mix(echt.rgb, wen(echt.rgb), ruw), echt.w);`}
+  ${s.halvloer ? `// Dezelfde gefilterde hal, ook vanaf het plein en het perron. Laat de steen
+  // schuin in het licht glanzen. Begrens felle ramen naar het licht op de tegel zelf.
+  let plaatselijk = gebakken * 0.31830989;
+  let fel = dot(spiegel, HELDER) / max(4.0 * dot(plaatselijk, HELDER), 1e-5);
+  spiegel = mix(plaatselijk, spiegel * inverseSqrt(1.0 + fel * fel), 0.84);` : `let echt = vloerspiegel(v.plek, V, N, Nv, ruw, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))); spiegel = mix(spiegel, mix(echt.rgb, wen(echt.rgb), ruw), echt.w);`}
+  ${s.wand === 'tegellijst' ? `
+  // De lichte nis kan bij strijklicht de hele donkere lijst overstralen.
+  let zijlicht = dot(spiegel, HELDER) / max(0.46 * dot(gebakken, HELDER), 1e-5);
+  spiegel *= mix(1.0, inverseSqrt(1.0 + zijlicht*zijlicht), 1.0-smoothstep(0.24,0.64,abs(dot(V,Nv))));` : s.wand === 'voet' ? `
+  // De onderste rij vangt het nabije raam. Houd het spiegelbeeld in verhouding
+  // tot het plaatselijke licht, ook op het bovenkantje van de plint.
+  if (v.plintkop>0.9998 && wh>=0.8246 && wh<=0.8904 && inHal && buitenrand) {
+    // Houd de donkere voorzijde rustig. Langs de ronde rand en op de
+    // horizontale kop mag de reflectie van de hoge ramen doorlopen.
+    let kopglans = smoothstep(0.881,0.889,wh)*(1.0-smoothstep(0.32,0.64,ruw));
+    let raamlicht = dot(spiegel, HELDER) / max(mix(0.31,2.4,kopglans) * dot(gebakken, HELDER), 1e-5);
+    spiegel *= mix(1.0, inverseSqrt(1.0 + raamlicht*raamlicht), invl);
+  }` : s.wand === 'steen' ? `
+  // Op de zijwand van het portaal valt de reflectie van de hoge ramen
+  // precies in de vlakke strook. Voorkom dat die de voegen wegdrukt.
+  if (v.strook>0.9998 && wh>=1.9646 && wh<=2.0104 && abs(Nv.y)<0.14 &&
+      abs(wp.x)>4.65 && abs(wp.x)<5.60 && inHal && buitenrand) {
+    let portaallicht = dot(spiegel, HELDER) / max(0.65 * dot(gebakken, HELDER), 1e-5);
+    spiegel *= mix(1.0, inverseSqrt(1.0 + portaallicht*portaallicht), invl);
+  }` : ''}
+  ${s.schildering ? `
+  // De felle vensters vallen in dezelfde kleine omgevingskaart als de hele wand.
+  // Laat de helderheid van de reflectie geleidelijk afvlakken bij overstraling.
+  let vensterV = dot(spiegel,HELDER)/max(mix(2.28,1.22,smoothstep(0.17,0.31,ruw))*dot(gebakken,HELDER),1e-5);
+  spiegel *= mix(1.0,inverseSqrt(1.0+vensterV*vensterV),deelV);` :
+  s.wand === 'voet' || s.wand === 'tegellijst' ? `
+  if (wandZij) {
+    let nisZ = dot(spiegel,HELDER)/max(mix(0.115,0.82,smoothstep(0.14,0.67,abs(dot(V,Nv)))) * dot(gebakken,HELDER),1e-5);
+    spiegel *= mix(1.0,inverseSqrt(1.0+nisZ*nisZ),invl);
+  }` : ''}
+  ${s.wand ? `
+  if (voetzoom) {
+    let glansB = dot(spiegel, HELDER) / max(select(0.38,2.1,wh<0.91) * dot(gebakken, HELDER), 1e-5);
+    spiegel *= mix(1.0, inverseSqrt(1.0 + glansB*glansB), invl);
+  }` : ''}
   var zonlicht = 0.0;
   if (dot(${golf ? 'glad' : 'N'}, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0) * doorGlas(v.plek, waar)${golf ? ' * zon' : ''}; }
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
@@ -849,6 +1257,8 @@ export function vast(s, kwaliteit) {
 
 /** Een ruit waarvan de normaal minder dan dit langs z ligt, staat dwars op de gevel. Buiten het gedeelde beeld kan hij in het scherm zelf spiegelen. */
 export const DWARS = 0.6;
+// Doorsnede van de twee gesloten kopgevels onder de hoge kap (m).
+export const KOPGEVEL = { links: -58.469, rechts: 55.025, spoor: -28.0, hal: -16.5 };
 // Buiten beide beelden telt waar de straal de gevel raakt: in een open deur ligt de hal of de wachtkamer, ernaast baksteen. Van en tot welke x
 // (m, links en rechts gelijk), gemeten in het model. De wachtkamer heeft geen lamp: daar valt alleen licht van buiten in.
 const OPEN = { portaal: [[0, 0.86], [2.4, 4.17]], zij: [[9.3, 11.15], [12.55, 14.15]], perron: [[6.3, 8], [9.25, 11.3], [12.55, 14.3]], kamer: [[49.14, 50.86], [52.47, 54.2], [55.78, 57.5]] };
@@ -884,25 +1294,45 @@ fn uitRuit(m: mat4x4f, laag: i32, p: vec3f, r: vec3f) -> vec4f {
   let deel = smoothstep(0.0, 0.045, min(rand.x, rand.y));
   return vec4f(mix(k2.rgb, k1.rgb, onzeker), 1.0) * deel;
 }
-fn glasbeeld(p: vec3f, N: vec3f, r: vec3f) -> vec4f {
-  var beste = 0.0; var nr = 0;
-  for (var i = 0; i < ${SPIEGELS}; i++) {
-    let f = b.glas[i].vlak;
-    let past = smoothstep(0.998, 0.9998, dot(f.xyz, N)) * (1.0 - smoothstep(0.023, 0.05, abs(dot(p, f.xyz) - f.w)));
-    let w = b.glas[i].stand.y * past;
-    if (w > beste) { beste = w; nr = i; }
-  }
-  if (beste == 0.0) { return vec4f(0.0); }
-  let s = b.glas[nr].stand; let laag = i32(s.x);
-  var nieuw = uitRuit(b.glas[nr].nu, laag, p, r);
+fn inKopgevel(yz: vec2f) -> bool {
+  return yz.x > 0.0 && yz.x < ${BOOG.top} && yz.y > ${KOPGEVEL.spoor.toFixed(1)} && yz.y < ${KOPGEVEL.hal};
+}
+fn uitGlasvlak(nr: i32, p: vec3f, r: vec3f) -> vec4f {
+  let s = b.glas[nr].stand; let lagen = i32(s.x);
+  var nieuw = uitRuit(b.glas[nr].nu, lagen & 7, p, r);
   if (s.z < 1.0) {
-    let oud = uitRuit(b.glas[nr].oud, laag ^ 1, p, r);
+    let oud = uitRuit(b.glas[nr].oud, lagen >> 3u, p, r);
     // Bij draaien valt één opname eerder buiten beeld. Gebruik daar de
     // andere, zodat het algemene omgevingsbeeld er niet even doorheen komt.
-    let f = mix(s.z, smoothstep(0.0, 0.3, s.z), (1.0 - oud.w) * nieuw.w);
-    nieuw = mix(oud, nieuw, mix(f, smoothstep(0.7, 1.0, s.z), (1.0 - nieuw.w) * oud.w));
+    // Een nieuwe strook groeit mee met de gewone overgang. De oude
+    // strook blijft langer staan waar het nieuwe beeld nog ontbreekt.
+    nieuw = mix(oud, nieuw, mix(s.z, smoothstep(0.45, 1.0, s.z), (1.0 - nieuw.w) * oud.w));
   }
-  return nieuw * beste;
+  return nieuw;
+}
+fn glasbeeld(p: vec3f, N: vec3f, r: vec3f) -> vec4f {
+  var som = vec4f(0.0); var gewicht = 0.0; var dekking = 0.0;
+  for (var i = 0; i < ${SPIEGELS}; i++) {
+    let stand = b.glas[i].stand;
+    let f = b.glas[i].vlak;
+    let hoek = dot(f.xyz, N);
+    if (stand.y <= 0.0 || hoek <= 0.998) { continue; }
+    // Alleen bijna evenwijdige ruiten kunnen een dieptebeeld delen.
+    // Lees vanaf het werkelijke glaspunt, ook voor terugliggende ruiten.
+    let ruimte = stand.w * smoothstep(0.99998, 0.99999, hoek);
+    let verschil = abs(dot(p, f.xyz) - f.w);
+    let past = 1.0 - smoothstep(0.023 + ruimte, 0.05 + 1.4 * ruimte, verschil);
+    if (past <= 0.0) { continue; }
+    // Bij het naderen gaat een gedeelde opname over in een eigen opname.
+    // Meng in de overlap op diepte zodat de volgorde geen sprong geeft.
+    let k = uitGlasvlak(i, p, r);
+    let deel = stand.y * past * smoothstep(0.998, 0.9998, hoek);
+    let w = deel / (1.0 + 8.0 * verschil);
+    som += k * w;
+    gewicht += k.w * w;
+    dekking = min(1.0, dekking + k.w * deel);
+  }
+  return som * (dekking / max(gewicht, 1e-6));
 }
 /** 0: de straal gaat van het gebouw af. 1: de hal in, 2: de wachtkamer in, 3: tegen de muur. */
 fn achterDeur(plek: vec3f, r: vec3f) -> i32 {
@@ -951,9 +1381,19 @@ fn inBeeld(plek: vec3f, r: vec3f) -> vec4f {
   let Nv = select(-Nr, Nr, dot(Nr, V) >= 0.0);
   if (g.extra.w > 0.5 && (v.plek.x > -40.0 || b.oog.z < -15.1)) { return vec4f(0.0); }
 
+  let p = v.plek;
+  let kopX = select(${KOPGEVEL.links}, ${KOPGEVEL.rechts}, p.x > 0.0);
+  let voorbij = (p.x - kopX) * sign(p.x);
+  let helder = g.gloed.x > 0.9 && i32(g.schaal.z) != HAL;
+  // Ruiten schrijven geen diepte. Een kier langs het hulpvlak laat
+  // anders de achterkant van een zijruit over de kopgevel heen spiegelen.
+  if (!voor && helder && voorbij > 0.05) {
+    let afstand = (p.x - b.oog.x) * sign(p.x);
+    if (afstand > voorbij && inKopgevel(mix(p.yz, b.oog.yz, voorbij / afstand))) { return vec4f(0.0); }
+  }
+
   // Getrokken glas: lange, zwakke golven in meters op de ruit. Onder de
   // resolutie verdwijnen ze geleidelijk. Geen ruis in schermcoördinaten.
-  let p = v.plek;
   let golf = sin(vec3f(dot(p, vec3f(17.2, 2.7, 9.3)), dot(p, vec3f(8.6, -4.5, 23.1)), dot(p, vec3f(30.1, 6.8, -15.5))));
   let fijn = 1.0 - smoothstep(0.016, 0.09, maat);
   var helling = vec2f(golf.x + 0.52 * golf.z, 0.45 * golf.y - 0.16 * golf.x) * (g.maat.x * fijn);
@@ -981,8 +1421,14 @@ fn inBeeld(plek: vec3f, r: vec3f) -> vec4f {
   let N = select(-boog, boog, dot(Nr, V) >= 0.0);
   let ruw = min(max(g.kleur.w + dof, 0.045) + max(max(dn.x, dn.y), dn.z) + 0.025 * (1.0 - fijn), 1.0);
   let kamer = g.extra.w > 0.5 && p.x < -40.0; let R = reflect(-V, N);
-  var waar = select(omgeving(p, Nv, V, 0.5), PERRON, kamer);
-  let dwars = abs(Nr.z) < ${DWARS} && abs(Nr.y) < 0.02; var spiegel = vec3f(0.0); var echt = vec4f(0.0);
+  let dwars = abs(Nr.z) < ${DWARS} && abs(Nr.y) < 0.02;
+  // De ruit in een kopgevel staat net buiten de dakrand. Neem aan de
+  // kijkzijde een punt voorbij het metselwerk voor de keuze van de ruimte.
+  let kop = dwars && helder;
+  let nis = kop && p.x * Nv.x < 0.0 && inKopgevel(p.yz) && abs(voorbij) < 0.025;
+  let zijde = p + vec3f(select(0.0, Nv.x, kop), 0.0, 0.0);
+  var waar = select(omgeving(zijde, Nv, V, 0.5), PERRON, kamer);
+  var spiegel = vec3f(0.0); var echt = vec4f(0.0);
   if (ruw < 0.2 && lood < 1.0 && b.vlak.y < 2.5) {
     echt = glasbeeld(p, Nv, R);
     // Een schermtreffer op een verre kopwand springt bij elke spijl naar
@@ -993,10 +1439,46 @@ fn inBeeld(plek: vec3f, r: vec3f) -> vec4f {
     }
   }
   let achter = select(0, achterDeur(v.plek, R), dwars); let eigen = waar; if (achter == 1) { waar = HAL; }
-  // Bij hoge snelheid zijn de kleinste details van het omgevingsbeeld
-  // onbetrouwbaar. Gebruik dan de bestaande zachtere laag voor het deel
-  // van de reflectie dat niet door de spiegelcamera wordt gedekt.
-  if (echt.w < 1.0) { spiegel = spiegeling(v.plek, V, N, max(ruw - 0.045, 0.15 * b.deur.w), waar); }
+  // Elke ruit houdt een plaatselijk spiegelbeeld bij iedere kijkhoek.
+  // Ook als meer dan vier richtingen tegelijk in beeld zijn, bepalen
+  // glas en pixelgrootte de scherpte in plaats van de loopsnelheid.
+  if (echt.w < 1.0) {
+    // De opname langs het spoor ziet aan de horizon soms open lucht
+    // waar de straal vanaf de ruit onder de kap blijft. Kijk 14 m
+    // vooruit en laat de correctie naar de open zijkant toe verdwijnen.
+    var binnen = 0.0;
+    if (kop && (waar == PERRON || waar == MIDDEN)) {
+      let dak = select(${vak4('hoog')}, ${vak4('midden')}, waar == MIDDEN);
+      binnen = vak((p + 14.0 * R).xz, dak, 2.0) * smoothstep(0.65, 0.95, abs(R.x));
+    }
+    let wazig = max(ruw - 0.045, 0.065 * (1.0 - fijn));
+    // Een te brede bundel mengt op de kopramen de heldere hemel langs
+    // het spoor door het hele spiegelbeeld, ook midden onder de kap.
+    // Vlakbij neemt de spiegelcamera het over. Laat ook tijdens een
+    // snelle nadering de vervangende glans naar dat lichtniveau toegroeien.
+    let veraf = select(0.0, smoothstep(8.0, 29.0, abs(p.x - b.oog.x)), nis);
+    let bundel = select(0.10, mix(0.49, 0.30, veraf), nis);
+    spiegel = spiegeling(v.plek, V, N, max(wazig, bundel * binnen), waar);
+    if (binnen > 0.0) {
+      // Zachte bovengrens voor het omgevingsbeeld, evenredig met het
+      // daglicht. De echte spiegelopname en direct zonlicht komen erna.
+      let grens = max(0.0001, b.hemelVlak.y * b.hemelDeel.y * 0.032);
+      let licht = dot(spiegel, HELDER);
+      let fel = licht / grens;
+      if (nis) {
+        // Het omgevingsbeeld is opgenomen naast de hoge kap. Schat
+        // aan de hand van de straal waar de open spoorzijde in beeld
+        // komt. Onder het dak blijft veel minder daglicht over. Laat
+        // de scherpe opname en de zon hun eigen helderheid houden.
+        let totRand = p.z + 20.0 * R.z - ${KOPGEVEL.spoor.toFixed(1)};
+        let openZijde = 1.0 - smoothstep(-1.0, 7.0, totRand);
+        let deel = mix(0.55, mix(0.025, 0.16, openZijde), veraf);
+        spiegel = mix(spiegel, vec3f(licht), (1.0 - 0.3 * veraf) * binnen) * mix(1.0, deel / (deel + fel), binnen);
+      } else {
+        spiegel *= mix(1.0, inverseSqrt(1.0 + fel * fel), binnen);
+      }
+    }
+  }
   if (achter > 1) { spiegel = rond(vec3f(0.0, 0.0, sign(-R.z)), 5.0, eigen) * select(vec3f(0.3, 0.27, 0.22), vec3f(0.21, 0.095, 0.07), achter == 3) * 0.5; }        // half zo licht: het ligt in de schaduw (C)
   spiegel = spiegel * (1.0 - echt.w) + echt.rgb;
   if (waar != HAL) {
@@ -1027,8 +1509,25 @@ fn inBeeld(plek: vec3f, r: vec3f) -> vec4f {
     }
     uitGlas += wen(over) * g.kleur.rgb * (g.extra.z * 0.31830989);
   }
-  let s = inMist(uitGlas + l.glans * tweemaal * (1.0 - lood), v.plek, 1.0 - door * (1.0 - F * tweemaal)) * b.oog.w;
-  return vec4f(s / (1.0 + max(s.r, max(s.g, s.b)) * 0.05), 1.0 - door * (1.0 - F * tweemaal));
+  var glans = l.glans * tweemaal * (1.0 - lood);
+  ${!uv ? `// In helder gevelglas kan een glimp lucht het zicht op de stof
+  // achter de ruit heel even overstralen. Rol alleen de pieken boven
+  // de middentonen af. Onder een strijkhoek blijft het glas spiegelen.
+  if (helder) {
+    let piek = max(0.0, dot(glans, HELDER) * b.oog.w - 0.45);
+    let demping = 0.6 * (1.0 - smoothstep(0.10, 0.35, F));
+    glans *= 1.0 - demping * (piek * piek / (0.72 + piek * piek));
+  }` : ''}
+  var doorzicht = door * (1.0 - F * tweemaal);
+  if (nis) {
+    // De kamer ontbreekt. Achter het glas staat een te smal hulpvlak
+    // of metselwerk. Benader het diffuse licht in de nis met een deel
+    // van het strooilicht onder de kap. Ruit en nis delen één mistweg.
+    uitGlas = vec3f(dot(l.diffuus, HELDER) * 0.45 * doorzicht);
+    doorzicht = 0.0;
+  }
+  let s = inMist(uitGlas + glans, v.plek, 1.0 - doorzicht) * b.oog.w;
+  return vec4f(s / (1.0 + max(s.r, max(s.g, s.b)) * 0.05), 1.0 - doorzicht);
 }
 `;
 }
