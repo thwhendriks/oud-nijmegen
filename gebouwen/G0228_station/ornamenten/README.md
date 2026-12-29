@@ -38,6 +38,12 @@ Houd de hele studiemap lokaal. Voor een versie zonder foto's gebruik je een lege
 en importeer je uit `$HOME/Studie/ramshoorn` zonder die optie. In Git staan de code, bronverwijzingen,
 meetmethode en instellingen. De modellen, afbeeldingen en rekencaches blijven erbuiten.
 
+Bij een herhaald ornament kun je een overzicht naast de kaart opslaan als `<id>-plaatsen.html`.
+Zie [de kop met ramshoorns](ramshoorn-plaatsen.html). Gebruik relatieve paden naar de foto's
+in `bronnen/` en onderscheid de plekken in het model van de details die op de foto's leesbaar zijn.
+Met `--met-fotos` verschijnt het overzicht in de collectie en onder **Bronnen**. Het blijft
+bij `--alleen-site` beschikbaar. Zonder lokale foto's vervalt de verwijzing.
+
 ## Van tekening naar steen
 
 1. **Bepaal plaats en maat.** Uit HUA 959-3210 komen de zuilas, de achtkant en de schacht.

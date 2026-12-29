@@ -68,12 +68,18 @@ def bundel(uit, sleutel, kaart, fotos, referenties):
             shutil.copyfile(referenties / f"{nr}.jpg", lokaal / f"{nr}.jpg")
     elif lokaal.exists():
         raise ValueError("In deze map staan lokale bronnen. Gebruik --met-fotos of kies een schone uitvoermap.")
+    overzicht = HIER / f"{sleutel}-plaatsen.html"
     gegevens = dict(id=sleutel, kaart=kaart, r=rapport, maten=maten, reeks=reeks, lokaal=bool(referenties))
+    plaatsen = ""
+    if referenties and overzicht.is_file():
+        shutil.copyfile(overzicht, map_ / "plaatsen.html")
+        gegevens["plaatsen"] = "plaatsen.html"
+        plaatsen = '<p><a href="plaatsen.html">Bekijk alle plekken in de hal →</a></p>'
     if (map_ / "station.png").is_file():
         gegevens["stationbeeld"] = afmetingen(map_ / "station.png")
     js = json.dumps(gegevens, ensure_ascii=False, indent=2)
     (map_ / "dossier.json").write_text(js + "\n")
-    html = (HIER / "dossier.html").read_text().replace("__DATA__", js.replace("<", "\\u003c"))
+    html = (HIER / "dossier.html").read_text().replace("__PLAATSEN__", plaatsen).replace("__DATA__", js.replace("<", "\\u003c"))
     (map_ / "index.html").write_text(html.replace("__TITEL__", escape(kaart["titel"])))
     for f in ("stijl.css", "dossier.js", "kijker.js"):
         shutil.copyfile(HIER / f, uit / f)
@@ -92,6 +98,9 @@ def catalogus(uit):
         beeld = f'{escape(sleutel)}/beelden/{escape(next(iter(kaart["standpunten"])))}-bewolkt-proef.png'
         url = escape(sleutel) + "/index.html"
         station = ""
+        plaatsen = ""
+        if d.get("plaatsen"):
+            plaatsen = f'<a href="{escape(sleutel)}/plaatsen.html">Plekken in de hal</a>'
         if "kijker" in kaart:
             station = f'<a href="{escape(kaart["kijker"])}" target="_blank" rel="noopener">In het station ↗</a>'
         delen.append(f"""<article class="kaart">
@@ -100,7 +109,7 @@ def catalogus(uit):
           <p>{escape(kaart["plek"])}</p><p>{escape(kaart["omschrijving"])}</p>
           <div class="kader"><a class="open" href="{url}#vorm">Draai in 3D</a>
           <a href="{url}#licht">Vergelijk beelden</a><a href="{url}#bron">Bronnen</a>
-          <a href="{url}#metingen">Bestanden en maten</a>{station}</div></div></article>""")
+          {plaatsen}<a href="{url}#metingen">Bestanden en maten</a>{station}</div></div></article>""")
     (uit / "collectie.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n")
     (uit / "index.html").write_text(f"""<!doctype html>
 <html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

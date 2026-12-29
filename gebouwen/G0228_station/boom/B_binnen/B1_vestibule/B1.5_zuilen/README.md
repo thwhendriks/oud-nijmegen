@@ -5,8 +5,9 @@
 ## Wat het is
 
 De vier vrijstaande zuilen van de vestibule, met twee muurzuilen (responds) per zuillijn, en de bogen die erop staan. Volgens de kranten van
-1894 van Morley-steen. Elk kapiteel draagt twee dieren met open bek, onder de bogen, en
-twee consoles met voluten onder de gestreepte zuiltjes.
+1894 van Morley-steen. Onder de bogen draagt elke vrije zuil twee dieren met open bek.
+Op de muurzuilen zit alleen aan de boogkant een dier. Het model telt zo twaalf koppen.
+De [controle per kapiteel](B1.5.2_kapitelen.md#de-twaalf-plekken) onderscheidt wat de foto's laten zien en wat op symmetrie berust.
 
 ## Tekeningen
 
