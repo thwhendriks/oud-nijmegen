@@ -111,7 +111,7 @@ bron = "Geschat: zink en lood op hout, tussen hout en glas in. Ligt alleen buite
 betrouwbaarheid = "C"
 
 [stof.dak]
-materialen = ["lei", "lei_*", "luifeldak", "dakpan", "tramhuis_dakpan"]
+materialen = ["lei", "lei_*", "luifeldak", "rug_luifeldak", "dakpan", "tramhuis_dakpan"]
 neemt_op = [0.02, 0.03, 0.03, 0.03, 0.04, 0.07, 0.07]
 strooit = 0.3
 bron = "Leien en pannen: gerekend als ruw beton, 'Rough concrete', tabel van akustik.ua"
