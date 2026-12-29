@@ -5053,3 +5053,16 @@ luifeldak een zichtbare achterkant. De geluidscontrole herkende de aparte
 materiaalnaam `rug_luifeldak` niet. Die valt nu net als `luifeldak` onder
 `stof.dak` in three/geluid.toml. De coëfficiënten blijven gelijk. De controle
 met de 315 groepen uit de nieuwe bouw geeft voor elke groep één indeling.
+
+## 29 december 2026 · Verkennen na de openingsfilm (Codex GPT-6)
+
+In de gecombineerde versie van #340 verborg de filmopmaak bij Verkennen
+ook de knoppen van het album. Alleen in de combinatie van film en album
+mag het paneel weer zichtbaar worden zodra de kijker klaar is. Tijdens
+de film, na de film op het eindscherm, bij metingen, zonder bediening
+en bij fouten houden de bestaande verbergregels voorrang.
+
+Alle 27 opmaakcontroles zijn geslaagd. In Chromium met WebGPU op 1280 × 720
+en op gesimuleerd telefoonformaat 390 × 844 kon ik na de start van beide
+filmvarianten de film overslaan, geluid starten, een eigen foto maken,
+het album openen en teruggaan naar het station. Geen nieuwe modelbouw.
