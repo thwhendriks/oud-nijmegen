@@ -449,6 +449,8 @@ def verdeel(buiten, binnen, cfg, g):
         bm.from_mesh(me)
         namen = [m.name if m else "-" for m in me.materials]
         smal = lc.get("lm_min_breedte_perron_m", lc["lm_min_breedte_m"]) if basis == "perronzijde" else lc["lm_min_breedte_m"]
+        # Bewaar fijn snijwerk apart. De punten zijn bij de afdruk al met de juiste afstand gelast.
+        ornament = ob.get("ornament")
         sleutels = {}
         for f in bm.faces:
             mat = namen[f.material_index]
@@ -456,13 +458,15 @@ def verdeel(buiten, binnen, cfg, g):
                 continue
             if mat in glas:
                 soort = "glas"
+            elif ornament:
+                soort = "vc"       # ook de vlakke sneden, zodat het ornament één doorlopend gaas blijft
             else:
                 opp = f.calc_area()
                 lang = max((e.calc_length() for e in f.edges), default=0.0)
                 breed = opp / lang if lang > 0 else 0.0
                 smalst = lc.get("lm_min_breedte_per_materiaal_m", {}).get(mat, smal)
                 soort = "lm" if (opp >= lc["lm_min_opp_m2"] and breed >= smalst) or (mat in uniek and opp > 0) else "vc"
-            sleutels.setdefault((zone, mat, soort), []).append(f.index)
+            sleutels.setdefault((zone, mat, soort, ornament), []).append(f.index)
         for sleutel, idx in sleutels.items():
             houd = set(idx)
             b2 = bm.copy()
@@ -484,7 +488,7 @@ def verdeel(buiten, binnen, cfg, g):
         ob.hide_render = True
         ob.hide_viewport = True
     groepen = {}
-    for (zone, mat, soort), obs in stukken.items():
+    for (zone, mat, soort, ornament), obs in stukken.items():
         for o in bpy.context.view_layer.objects:
             o.select_set(False)
         for o in obs:
@@ -493,7 +497,7 @@ def verdeel(buiten, binnen, cfg, g):
         if len(obs) > 1:
             bpy.ops.object.join()
         ob = bpy.context.view_layer.objects.active
-        naam = f"{zone}_{mat}_{soort}"
+        naam = f"{zone}_{mat}_{ornament}_{soort}" if ornament else f"{zone}_{mat}_{soort}"
         ob.name = naam
         ob.data.name = naam
         # alleen het eigen materiaal houden
@@ -503,11 +507,12 @@ def verdeel(buiten, binnen, cfg, g):
         if m is not None:
             me.materials.append(m)
         me.polygons.foreach_set("material_index", np.zeros(len(me.polygons), dtype=np.int32))
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)
-        bm.to_mesh(me)
-        bm.free()
+        if not ornament:
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0004)
+            bm.to_mesh(me)
+            bm.free()
         me.shade_smooth()
         try:
             me.set_sharp_from_angle(angle=math.radians(32))
@@ -515,6 +520,11 @@ def verdeel(buiten, binnen, cfg, g):
             pass
         me.update()
         groepen[naam] = {"naam": naam, "zone": zone, "mat": mat, "soort": soort, "ob": ob}
+        if ornament:
+            groepen[naam]["ornament"] = ornament
+            pad = os.path.join(os.path.dirname(__file__), "..", "ornamenten", ornament + ".toml")
+            with open(pad, "rb") as f:
+                groepen[naam]["standpunt"] = tomllib.load(f)["station"]
     wijzers_los(groepen, g)
     for gr in sorted(groepen.values(), key=lambda x: x["naam"]):
         me = gr["ob"].data
@@ -1547,7 +1557,8 @@ def inklap_licht(groepen, lv):
     deel, heel = {}, {}
     for gr in groepen:
         n = len(gr["ob"].data.polygons)
-        if gr["soort"] != "vc" or n <= 2000:
+        # Het ornament komt hier al uit zijn afzonderlijk getoetste lichte vorm.
+        if gr["soort"] != "vc" or n <= 2000 or gr.get("ornament"):
             continue
         deel[gr["naam"]] = eigen("inklap_vc_per_materiaal", gr["mat"], lv["inklap_vc_groot"] if n > 100000 else lv["inklap_vc"])
         grens = eigen("heel_tot_driehoeken", gr["mat"], 0)
@@ -2173,7 +2184,7 @@ def maak(g, a, hier):
         "hal_three": {"min": _naar_three((p.l, p.achter, p.z - 0.5)), "max": _naar_three((p.h, p.v - 3.2, p.midtop))},
         "halmidden": _naar_three(halmidden),
         "materialen": materialen,
-        "groepen": {gr["naam"]: {k: v for k, v in gr.items() if k in ("zone", "mat", "soort", "lm", "vc", "lm_ruw", "wijzer")} for gr in actief},
+        "groepen": {gr["naam"]: {k: v for k, v in gr.items() if k in ("zone", "mat", "soort", "lm", "vc", "lm_ruw", "wijzer", "ornament", "standpunt")} for gr in actief},
         "standpunten_blender": {k: {kk: vv for kk, vv in v.items() if isinstance(vv, (int, float, list, str))} for k, v in standpunten.items()},
         "omgeving": {"hemel": "hemel.png", "hemel_schaal": hemel_schaal, "spiegel_buiten": "spiegel_buiten.hdr", "spiegel_binnen": "spiegel_binnen.hdr", "spiegel_plein": "spiegel_plein.hdr",
                      "spiegel_buiten_m": _naar_three(oc["spiegel_buiten_m"]), "spiegel_binnen_m": _naar_three(halmidden),

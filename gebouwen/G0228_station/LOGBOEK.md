@@ -4730,3 +4730,45 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
   de vorige bouw.
 - **'s Nachts.** De wachtkamer is donker: daar brandt geen lamp. Uit de verlichte hal valt geen zichtbare lichtvlek naar buiten. Dat was met dichte deuren ook zo, maar
   het valt nu op.
+
+## 29-12-2026 · Proef B, dierenkop met ramshoorns op het bladkapiteel (#256, Codex GPT-6)
+
+- Gebaseerd op `f66bcda5`. Alleen het dier onder de middenboog op de vrije noordelijke zuil aan de perronkant is
+  opnieuw gehakt. De console en de andere kop gebruiken hun bestaande ontwerp. Stand van de proef in
+  [B1.5.2](boom/B_binnen/B1_vestibule/B1.5_zuilen/B1.5.2_kapitelen.md). De schakelaar `ramshoorn_middenboog` staat aan.
+- Na de eerste lichtproef de hoornribben ondieper gemaakt, de binnenbocht teruggebogen en de sneden in de krullen
+  op het lokale oppervlak gelegd. F65730 en F65731 tonen de omtrek en schaduw, de fijnste lijnen blijven invulling.
+  De schaalcontrole tegen HUA 959-3210 geeft dezelfde schacht en voet.
+- Volledig kapiteel zonder schacht en dekplaat, in driehoeken. De oude Blender-vorm telt 110.584 (GLB 110.580), de proef 244.542,
+  de vereenvoudigde proef 110.544 en de lichte proef 26.292. Bij 95% van 23.604 punten op de kop blijft de afstand
+  tot de vereenvoudigde proef binnen 0,30 mm, tot de lichte proef binnen 1,43 mm. Dit meet het effect van vereenvoudigen.
+- Inbouw getoetst met proef aan en uit en in de twee lichte standen. Acht kapitelen per keer. Bij de proef moest de
+  lasafstand van 0,05 naar 0,001 mm om afzonderlijke punten te behouden. Nu nul niet-manifolde of verkeerd aansluitende
+  randen in het nieuwe kapiteel, ook na inbouw en verdeling over de webgroepen.
+- 48 opnamen. Beide koppen vanaf drie gelijke standpunten in vijf lichtstanden, plus referenties, andere aanzichten
+  en lichtere uitvoeringen. Bij koele regenlucht blijven de binnenbocht en de bek zichtbaar. Bij laag licht tekenen
+  de ribbels sterk. Op 1,67 m ooghoogte vallen de fijne lipgroeven grotendeels weg. De proef in de hal gebruikt
+  de wanden, gaanderij, bogen en gewelven van het project en gesimuleerd invallend licht.
+- Op de Mac mini M1 duurde opbouw van de volle proef met de ondergrond al berekend circa 11 s. De twintig losse
+  opnamen van 1280 px op Metal duurden samen 326 s inclusief bouw. De tien opnamen van 1100 px in de hal duurden
+  439 s inclusief bouw, deels tegelijk met een tweede renderreeks.
+- Lokaal in WebGL 2 bij 960 × 720, alleen het kapiteel met schacht en plaat. Mediaan van vijf metingen van 32 beelden
+  per model, in vier wisselende rondes per meting, inclusief uitlezen van één pixel. Huidig 2,40 ms, volledig 2,85 ms,
+  vereenvoudigd 2,20 ms, licht 1,70 ms. Deze meting geldt alleen voor het losse model.
+  Voor de volledige kijker is vanwege de gewenste scherpte de volledige proef gekozen.
+
+### Inbouw en hergebruik in de webversie (#256, Codex GPT-6)
+
+- [Recept, commando's en bestandsindeling](ornamenten/README.md) en [kaart van de ram](ornamenten/ramshoorn.toml).
+  De import is byte voor byte vergeleken met de 48 oorspronkelijke PNG's, de zes modelbestanden en de vijf
+  bestanden met metingen en aanzichten. De lokale studiemap bevat de twee bronfoto's. De gewone uitvoer
+  gebruikt archieflinks. Getest met en zonder foto's.
+- Bij een nieuwe opbouw van de volle sculptuur met dezelfde code en instellingen kunnen de vlakken na
+  vereenvoudigen lokaal anders vallen. Van 121.855 punten op de opnieuw berekende huid lagen er 44 meer dan
+  0,1 mm van de vorige huid, maximaal 0,344 mm. De maten en projecties bleven gelijk op de gemeten precisie.
+  Het station gebruikt de opnieuw berekende vorm. De collectie bewaart de eerste ronde als geheel.
+- De schakelaar werkt voor het volledige model en voor de lichte uitvoeringen. Zes inbouwcontroles met
+  acht kapitelen per opstelling. Het lichte kapiteel blijft bij de telefoonexport op 26.292 driehoeken.
+  In de volledige kijker krijgt het ornament een afzonderlijke groep, fijne posities en licht per punt.
+  Het detailstandpunt kijkt langs de lampkabel. De tien bestaande sneltoetsen houden hun betekenis.
+- De [webcontroles](three/LOGBOEK_THREE.md) zijn uitgevoerd op een lokale stationsbouw. Er is niets gepubliceerd.

@@ -81,7 +81,7 @@ def knop(B, x, y, z, rx, ry=None, rz=None, n=10):
             for t in [i*pi/2/m for i in range(-m, m+1)]], n)
 
 
-def afdruk(naam, vorm, betrouwbaarheid, klei, stof="snijwerk"):
+def afdruk(naam, vorm, betrouwbaarheid, klei, stof="snijwerk", lasafstand=.00005):
     """Origineel uit (punten, vlakken) van bouwlib/beelden: glad, met scherpe randen waar de steen een hoek maakt."""
     B = geo.Bouwer().kies(naam)
     punten = [Vector(q) for q in vorm[0]]
@@ -90,7 +90,7 @@ def afdruk(naam, vorm, betrouwbaarheid, klei, stof="snijwerk"):
     ob = render.maak_objecten(B, {naam: betrouwbaarheid}, klei)[naam]
     bm = bmesh.new()
     bm.from_mesh(ob.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00005)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=lasafstand)
     bm.to_mesh(ob.data)
     bm.free()
     ob.data.shade_smooth()
@@ -122,9 +122,12 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
     zuilen = [p.d+w["responds_voor_m"], p.voor, p.na, p.achter-w["responds_achter_m"]]
     half = g["dikte_m"]/2
     plaatsen = {}
-    # De vier vrije zuilen wisselen kruislings: schild of blad (F65730, F65731). De lichte uitvoeringen hebben één kapiteel.
-    for x, y, ontwerp in zip([a for a in p.assen for _ in (0, 1)], zuilen[1:-1]*2, p.data["zuilkapiteel"]["vrij"]["zuid"]+p.data["zuilkapiteel"]["vrij"]["noord"]):
-        plaatsen.setdefault("kapiteel_"+(ontwerp if fijn == 2 else "schild"), []).append((x, y, p.kapiteel, 0))
+    # De vier vrije zuilen wisselen kruislings. Alleen de noordelijke zuil aan het perron krijgt de nieuwe kop.
+    regels = p.data["zuilkapiteel"]
+    for x, y, ontwerp in zip([a for a in p.assen for _ in (0, 1)], zuilen[1:-1]*2, regels["vrij"]["zuid"]+regels["vrij"]["noord"]):
+        ram = (x == p.assen[1] and y == p.na and ontwerp == "blad" and regels.get("ramshoorn_middenboog", False))
+        soort = "blad_ram" if ram else ontwerp if fijn == 2 else "schild"
+        plaatsen.setdefault("kapiteel_"+soort, []).append((x, y, p.kapiteel, 0))
     plaatsen["kapiteel_muur"] = [(x, y, p.kapiteel, hoek) for x in p.assen for y, hoek in ((zuilen[0], 0), (zuilen[-1], pi))]
     plaatsen.update(kapiteeltje=[], kapiteeltje_kort=[])
     vulling = p.data["sluitsteen"]["vulling"]
@@ -150,7 +153,15 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
     for naam in plaatsen:
         if naam.startswith("kapiteel_"):
             muur = naam == "kapiteel_muur"
-            ob = afdruk(naam, zuilkapiteel.steen(fijn, p.data["zuilkapiteel"]["muur"] if muur else naam.split("_")[1], muur), p.data["zuilkapiteel"]["betrouwbaarheid"], klei)
+            if naam == "kapiteel_blad_ram":
+                from .beelden import ramshoorn
+                # De gebruikelijke lasafstand raakt ook twee paar afzonderlijke punten van het fijnste gaas.
+                vorm = ramshoorn.steen(fijn)
+                ob = afdruk(naam, vorm, regels["betrouwbaarheid"], klei, lasafstand=.000001)
+                ob["ornament"] = "ramshoorn"
+            else:
+                ontwerp = regels["muur"] if muur else naam.split("_")[1]
+                ob = afdruk(naam, zuilkapiteel.steen(fijn, ontwerp, muur), regels["betrouwbaarheid"], klei)
         elif naam.startswith("kapiteeltje"):        # deze en de sluitstenen zijn op F65729 en F65731 zo donker als de bogen
             ob = afdruk(naam, ribkapiteel.steen(fijn, naam.endswith("kort")), p.data["ribkapiteel"]["betrouwbaarheid"], klei, "steen")
         else:

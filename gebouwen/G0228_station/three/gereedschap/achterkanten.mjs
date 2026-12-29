@@ -30,7 +30,7 @@ async function ogen() {
   }
   const buf = new ArrayBuffer(12 + (vloer.length + muur.length) * 2);
   new Uint32Array(buf, 0, 3).set([vloer.length / 9, muur.length / 9, S]); new Int16Array(buf, 12).set(vloer); new Int16Array(buf, 12 + vloer.length * 2).set(muur);
-  const V = new Vloer(buf, manifest), punten = standpunten(manifest.hal).map((p) => p.oog), gezien = new Set(), rij = [], STAP = 1;
+  const V = new Vloer(buf, manifest), punten = standpunten(manifest.hal, manifest.groepen).map((p) => p.oog), gezien = new Set(), rij = [], STAP = 1;
   const bij = (x, z, oog) => {
     const h = V.hoogte(x, z, oog - 0.6), s = `${Math.round(x / STAP)},${Math.round(z / STAP)},${Math.round(h * 2)}`;
     if (h < -1e8 || gezien.has(s) || Math.abs(x) > 130 || z < -75 || z > 125) return;

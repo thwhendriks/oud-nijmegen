@@ -89,7 +89,7 @@ export async function leesZone(map, zone, manifest, metAchterkant = true) {
     const nor = alle('NORMAL', 3);
     for (let i = 0; i < n; i++) { const l = Math.hypot(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) nor[i * 3 + k] /= l; }
     const vorm = { naam, zone, info, pos, nor, uv: alle('TEXCOORD_0', 2), uv1: info.soort === 'lm' ? alle('TEXCOORD_1', 2) : null, kleur: info.soort === 'vc' ? alle('COLOR_0', 3) : null, betr: alle('_BETR', 1) || new Float32Array(n), idx: new Uint32Array(prim.getIndices().getArray()) };
-    uit.push(info.soort === 'vc' && !info.wijzer ? verdeel(metAchter(vorm, achter[naam]), naam) : vorm);
+    uit.push(info.soort === 'vc' && !info.wijzer ? verdeel(metAchter(vorm, achter[naam]), naam, info.ornament ? 0.06 : undefined) : vorm);
     delete achter[naam];
   }
   for (const [naam, d] of Object.entries(achter)) uit.push(verdeel({ naam, zone, info: manifest.groepen[naam], uv1: null, ...d }, naam));      // groepen met alleen achterkanten

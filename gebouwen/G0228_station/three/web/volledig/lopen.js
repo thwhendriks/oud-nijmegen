@@ -176,7 +176,10 @@ export function kijkNaar(van, naar) { const d = min(naar, van); return { yaw: Ma
 /** Het deel van de weg naar een doel dat je in dt seconden aflegt, als je er in `tau` seconden voor tweederde bent. */
 const deel = (dt, tau) => 1 - Math.exp(-dt / tau);
 
-export function standpunten(hal) {
+export function standpunten(hal, groepen = {}) {
+  // Na de tien cijfertoetsen. Alleen ingebouwde ornamenten krijgen een eigen standpunt.
+  const extra = new Map();
+  for (const g of Object.values(groepen)) if (g.ornament && g.standpunt) extra.set(g.ornament, { ...g.standpunt, detailFov: g.standpunt.fov });
   const zv = hal.z[0];
   return [
     { naam: 'Plein', pos: [-15, -58, 1.7], doel: [0, 0, 8.5], fov: 50 },
@@ -189,6 +192,7 @@ export function standpunten(hal) {
     { naam: 'Onder de kap', pos: [-50, 25.5, 2.2], doel: [-10, 19, 4.6], fov: 52 },
     { naam: 'Naar de tunnel', pos: [-46.5, 25.6, 2.8], doel: [-22, 26, -0.6], fov: 56 },
     { naam: 'Van boven', pos: [-75, -105, 48], doel: [0, 4, 11], fov: 40 },
+    ...extra.values(),
   ].map((s) => ({ ...s, oog: b2t(s.pos), ...kijkNaar(b2t(s.pos), b2t(s.doel)) }));
 }
 

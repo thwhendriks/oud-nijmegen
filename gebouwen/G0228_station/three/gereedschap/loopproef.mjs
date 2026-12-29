@@ -41,7 +41,7 @@ const doorMuur = (a, b, voet) => { const d = [b[0] - a[0], 0, b[2] - a[2]], ver 
 
 // beginplekken: waar je vanaf de standpunten met de toetsen komt, stap voor stap van een meter
 const plekken = [], geweest = new Set(), bij = (x, z, oog) => { const h = V.hoogte(x, z, oog - 0.6), s = [x, z, h].map(Math.round).join(); if (h < -1e8 || geweest.has(s) || Math.abs(x) > 130 || z < -75 || z > 125) return; geweest.add(s); plekken.push([x, h + OOG, z]); };
-for (const p of standpunten(inhoud.hal)) if (p.pos[2] < 10) bij(p.oog[0], p.oog[2], p.oog[1]);
+for (const p of standpunten(inhoud.hal, inhoud.groepen)) if (p.pos[2] < 10) bij(p.oog[0], p.oog[2], p.oog[1]);
 for (let i = 0; i < plekken.length; i++) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const [x, y, z] = plekken[i]; if (V.muurAfstand([x, y - OOG + 0.55, z], [dx, 0, dz], 1.35) === Infinity) bij(x + dx, z + dz, y); }
 const start = plekken.map((p) => V.vrij(p, p)).filter(Boolean);
 
@@ -66,7 +66,7 @@ console.log(`${start.length} beginplekken`); for (const [k, n] of Object.entries
 // De vluchten. Een sprong is een verschil in snelheid van meer dan 1 m/s tussen twee beelden, van 1/60 s. Staat iemand in een ruimte zonder open deur, dan
 // is er geen weg, en gaat de vlucht rechtdoor. Vanaf een willekeurige plek mag een bocht krapper zijn, dus daar telt een sprong niet.
 let dicht = false; const omweg = V.omweg; V.omweg = function (...a) { const weg = omweg.apply(this, a); dicht ||= !weg; return weg; };
-const P = standpunten(inhoud.hal), hoogste = { sprong: 0, draai: 0, reken: 0 };
+const P = standpunten(inhoud.hal, inhoud.groepen), hoogste = { sprong: 0, draai: 0, reken: 0 };
 function vlieg(van, naar) {
   const mis = new Set(); dicht = false; L.zet(van);
   const t = performance.now(); L.ga(naar); hoogste.reken = Math.max(hoogste.reken, performance.now() - t);

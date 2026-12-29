@@ -154,7 +154,7 @@ async function vorm(zone) {
       // een hoekpunt mag weg als het licht er ongeveer hetzelfde is: 4 mm afwijking per stop licht, 1 cm voor alles of niets aan zon
       const attr = new Float32Array(n * 5), stops = licht.groepen[naam].hoog - licht.groepen[naam].laag;
       for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) attr[i * 5 + k] = nor[i * 3 + k]; attr[i * 5 + 3] = ((vc[i] & 511) / 511) * stops; attr[i * 5 + 4] = ((vc[i] >>> 23) & 127) / 127; }
-      const r = maakPerVak({ indices: idx, pos, attr, nAttr: 5, rondes: RONDES, gewichten: [0.006, 0.006, 0.006, 0.004, 0.01], blok: MAX_DRIE, fijnsteFout: (detail.fijnste_fout_mm ?? 0.4) / 1000, verlies: detail.verlies ?? 0, open: detail.open ?? 0, houd });
+      const r = maakPerVak({ indices: idx, pos, attr, nAttr: 5, rondes: RONDES, gewichten: [0.006, 0.006, 0.006, 0.004, 0.01], blok: MAX_DRIE, fijnsteFout: info.ornament ? 0 : (detail.fijnste_fout_mm ?? 0.4) / 1000, verlies: detail.verlies ?? 0, open: detail.open ?? 0, houd });
       groepen = r.groepen; lijst = r.indices; fijnst = r.fijnst; erbij = r.erbij;
       blokjes = r.blokjes.map((b) => ({ hoeken: lijst.subarray(b.start, b.start + b.tel), zelf: b.zelf, ouder: b.ouder, voor: 0 }));
       console.log(`  ${naam}: ${idx.length / 3} driehoeken, fijnst ${r.fijnst}, bij 10/30/100 mm ${[0.01, 0.03, 0.1].map((x) => bijFout(r, x)).join('/')}`);
@@ -251,7 +251,9 @@ function schrijfGroep({ naam, zone, info, tegel, groepen, fijnst, bounds, ...in_
     for (let k = 0; k < 3; k++) { const [lo, hi] = grens(b.hoeken, pos, k, 3); maat[k] = Math.max(maat[k], hi - lo); }
     if (uv) for (let k = 0; k < 2; k++) { const [lo, hi] = grens(b.hoeken, uv, k, 2); maatUv[k] = Math.max(maatUv[k], hi - lo); }
   }
-  const stap = maat.map((m) => Math.max(STAP, macht2(Math.max(1e-9, m / 65000)))), stapUv = maatUv.map((m) => Math.max(STAP_UV, macht2(Math.max(1e-9, m / 65000))));
+  // Kleine ornamenten hebben een eigen groep. Ook op het fijnste niveau blijven hun sneden gescheiden.
+  const minimum = info.ornament ? 1 / 65536 : STAP;
+  const stap = maat.map((m) => Math.max(minimum, macht2(Math.max(1e-9, m / 65000)))), stapUv = maatUv.map((m) => Math.max(STAP_UV, macht2(Math.max(1e-9, m / 65000))));
   const woorden = 2 + (uv ? 1 : 0) + (uv1 || vc ? 1 : 0);
   const n = pos.length / 3;
   const R = new Int32Array(n * 3), RU = uv ? new Int32Array(n * 2) : null, O = new Uint16Array(n), L = new Uint32Array(n);

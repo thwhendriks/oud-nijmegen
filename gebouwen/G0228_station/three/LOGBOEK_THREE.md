@@ -3359,3 +3359,30 @@ de wachtkamer hangt niets, en `toets_mist.mjs` slaagt. De vaste vlakken waar rui
   De verschillen vallen binnen de spreiding tussen de rondes (tot 0,6 ms).
 - Bekeken in Chrome (dag, nacht, regen, mist) en in WebKit in de telefoonstand, zonder fouten.
 - **Nog niet:** 's nachts valt er door de open deuren geen licht uit de hal op de stoep en het perron. Dat hoort in het gebakken licht. In de wachtkamer 3e klasse hangt nog geen lamp, dus die is 's nachts donker.
+
+## 29-12-2026 · De ramshoorns van de middenboog (#256, Codex GPT-6)
+
+- De [ornamentkaart](../ornamenten/ramshoorn.toml) bepaalt het standpunt. Open de volledige kijker met
+  `?plek=Ramshoorns`. Het oog staat op (5,92, 9,12, 4,64) m in Blender-assen. De beeldhoek is 29 graden over
+  de korte kant. Vanaf de eerste positie liep de lampkabel voor de linkerhoorn. Vijf posities vergeleken.
+- De groep `binnen_snijwerk_ramshoorn_vc` houdt alle 244.542 driehoeken bij de export uit Blender.
+  Voor het licht worden lange zijden verdeeld bij 6 cm. In de webbestanden blijft het fijnste niveau op
+  251.372 driehoeken, het grofste telt er 88. Positiestappen van 0,0153 en 0,0305 mm. De gebruikelijke
+  extra vereenvoudiging van 0,4 mm vervalt voor ornamenten. Binnen 3 m krijgen de fijne vlakken meer
+  gewicht bij het laden en tekenen. De grens voor het geheugen van de telefoon blijft gelijk.
+- Voor de lokale controle is de bestaande stationsbouw van de60a59f hergebruikt voor de ongewijzigde delen.
+  In de hal is het oude bladkapiteel vervangen door de nieuwe export. Zichtbaarheid en voorrang zijn opnieuw
+  berekend. Zes rondes indirect licht over de hele vorm, daarna alleen de drie groepen snijwerk met gemiddeld
+  1.024 stralen per punt. Voor de ram zijn dat 186.366 punten. De omgeving, overige lichtgegevens en het
+  weerraster zijn hergebruikt. De toets van het raster slaagt. De galm is opnieuw berekend met de aangepaste
+  hal. De 23.538 mogelijke luisterplekken uit de oude en nieuwe vloer zijn identiek.
+  Een volgende bouw uit de broncode loopt via [volledig.sh](gereedschap/volledig.sh) zoals beschreven in
+  [het recept](../ornamenten/README.md).
+- `toets_ornament.mjs` leest de ingepakte vorm met de modellezer van de kijker. Gecontroleerd in Chromium
+  op 1440 × 940 en met een gesimuleerd telefoonscherm van 390 × 844 bij dubbele pixeldichtheid. Beide
+  laden alle 45 pagina's van het fijnste niveau voor dit kapiteel. Op de telefoon blijven delen van de
+  omgeving grover. De lokale stationsversie inclusief weer en geluid beslaat 573,3 MB op schijf.
+- Alle 110 vluchten tussen de vaste standpunten slagen, evenals de springproef (50 ritten per instelling).
+  Bij willekeurige wandelingen meldt de loopproef negen muurpassages en bij willekeurige vluchten drie
+  onbereikbare routes en twee snelheidssprongen. Met dezelfde standpunten en de oude botsingsgegevens
+  zijn die aantallen gelijk. Geen afwijking in de bereikte doelen.

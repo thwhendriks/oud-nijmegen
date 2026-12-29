@@ -495,6 +495,12 @@ let maatNieuw = false;
 function maatAan() {
   const b = toneel.clientWidth, h = toneel.clientHeight, dpr = Math.min(devicePixelRatio || 1, 3), k = Math.min(dpr, Math.sqrt(KEUZE.punten / Math.max(1, b * h)));
   if (!motor || !b || !h) return;
+  // Bij een detail geldt de beeldhoek voor de korte zijde. Zo blijft het ook op een staand scherm in beeld.
+  for (const p of punten) if (p.detailFov) {
+    const fov = Math.min(80, Math.atan(Math.tan(rad(p.detailFov / 2)) * Math.max(1, h / b)) * 360 / Math.PI);
+    if (p.knop?.getAttribute('aria-pressed') === 'true' && !loper.vlucht && loper.fov === p.fov) loper.fov = fov;
+    p.fov = fov;
+  }
   motor.zetMaat(Math.max(16, Math.round((b * k) / 2) * 2), Math.max(16, Math.round((h * k) / 2) * 2));
   motor.lijstNieuw = true; S.stil = 0; onrustig(8);
 }
@@ -667,11 +673,12 @@ async function start() {
   const bouw = Promise.all([motor.zetModel(model, inhoud, (f) => balk.stap('programma', 0.1, f)), motor.maakKubussen({ ...bronnen, binnen: { ...bronnen.binnen, plafond: 1 } })]);
   stroom = new Stroom({ model, plekken, haal, werkers, zet: (...a) => motor.zetPagina(...a), tegelijk: telefoon ? 10 : 16, voorraad: plekken < model.paginas.length ? KEUZE.voorraad : 0, bijKapot: () => andereVersie().catch(() => {}) });
   texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (t) => { if (!motor.gebouwd) return; for (const g of texturen.gebruikers.get(t.naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(t.naam)) motor.planten.koppel(texturen); if (t.belang) onrustig(6); } });
-  punten = standpunten(inhoud.hal);
+  punten = standpunten(inhoud.hal, inhoud.groepen);
   loper = new Loper({ el: canvas, vloer, hal: inhoud.hal, plekOp: (x, y) => motor.plekOp(x, y), bijTik: (q) => { doelPlek = q; $('doel').toggleAttribute('data-aan', !!q); if (q) $('wenk').hidden = true; }, bijZelf: () => kiesPunt(null) });
   bediening(); maatAan();
   begin = punten.find((q) => q.naam === zoek.get('plek')) || punten[0];
   loper.zet(begin); kiesPunt(begin);
+  if (begin !== punten[0]) begin.knop.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   await Promise.all([bouw.then(zichtbaar).then(koppel), stroom.wortels((f) => balk.stap('vorm', 0.22, f)), texturen.begin((f) => balk.stap('texturen', 0.33, f))]);
   klaar = true; gestart.goed();
   stip('grove vorm en texturen');

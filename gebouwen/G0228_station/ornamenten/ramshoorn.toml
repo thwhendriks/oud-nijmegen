@@ -1,0 +1,102 @@
+titel = "De kop met ramshoorns"
+code = "B1.5.2"
+ruimte = "Vestibule"
+plek = "Noordelijke zuil aan de perronkant · onder de middenboog"
+basis = "f66bcda5"
+onderdeel = "bladkapiteel"
+blend = "Ramshoorns.blend"
+context = "zuil"
+omschrijving = "Het fabeldier steekt zijn snuit naar voren. Onder de gebogen wenkbrauw ligt het oog diep in de steen. De bladconsole en de tweede kop aan de achterkant volgen het eerdere ontwerp."
+onzeker = "F33161 toont het gezicht bijna recht van voren, maar onscherp. De precieze oogleden, liprand, lokken en hoornribben blijven een interpretatie. De verre gezichtshelft is grotendeels gespiegeld."
+maat = "HUA 959-3210 bepaalt de plaats en de schaal van de schacht. Op F65730 verschuiven de buitenranden van de hoorns, neus en kin minder dan twee pixels ten opzichte van het vorige model. De grootste verandering zit in het reliëf binnen die omtrek."
+materiaal = "Voor de losse modellen is matte grijsgele kalksteen nagebootst. In de hal zie je de materialen van het station, vanaf 1,67 m ooghoogte. Bij regen verandert het licht door de ramen en blijft de steen droog."
+
+# De oorspronkelijke meting telde 110.584 vóór de GLB-export. Blender ruimde vier driehoeken op.
+[referentiemodel]
+main = 110580
+
+# Opstelling in Blender-assen (meters). De kijker voegt de knop alleen toe als dit ornament is ingebouwd.
+[station]
+naam = "Ramshoorns"
+pos = [5.92, 9.12, 4.64]
+doel = [5.13, 10.247, 4.914]
+fov = 29
+binnen = true
+
+# De losse GLB heeft Y omhoog. Het nulpunt ligt midden op de bovenkant van de dekplaat.
+[weergave]
+detail = [0.025, -0.333, 0.316]
+geheel = [0.0, -0.54, 0.05]
+breedte = 0.74
+breedte_geheel = 1.47
+hoek = 0.51
+helling = -0.17
+
+[opbouw]
+model = "proef_ram.py"
+toets = "toets_ram.py"
+aanzichten = "ram_aanzichten.toml"
+omgeving = "ram_hal.py"
+naam_omgeving = "hal"
+# Eén reeks maakt het cartesisch product van standpunten, licht en versies.
+[[opbouw.reeks]]
+stand = ["driekwart", "front"]
+licht = ["bewolkt", "zon", "strijklicht", "regen", "avond"]
+versies = ["main", "proef"]
+maat = 1280
+samples = 36
+
+[[opbouw.reeks]]
+stand = ["F65730", "F65731", "profiel", "onder", "detail", "geheel"]
+licht = ["bewolkt"]
+versies = ["main", "proef"]
+maat = 1100
+samples = 26
+
+[[opbouw.reeks]]
+stand = ["driekwart"]
+licht = ["bewolkt", "zon", "strijklicht", "regen", "avond"]
+versies = ["gelijk"]
+maat = 1280
+samples = 36
+
+[[opbouw.reeks]]
+stand = ["driekwart"]
+licht = ["bewolkt"]
+versies = ["licht"]
+maat = 1280
+samples = 36
+
+[standpunten]
+driekwart = "Schuin voor"
+front = "Recht voor"
+hal = "Vanuit de hal"
+onder = "Van onderen"
+profiel = "Zijaanzicht"
+detail = "Oog en bek"
+geheel = "Hele kapiteel"
+
+[waarnemingen]
+bewolkt = "Kijk naar de schaduw onder de wenkbrauw en volg de bovenlip tot aan de mondhoek."
+zon = "Het licht van links tekent de kam van de hoorn af. De neusvleugel en de twee groeven boven de lip vangen elk een eigen schaduw."
+strijklicht = "Volg de ribbels langs de buitenbocht van de hoorn en de gebogen snede onder het oog. Het lage licht maakt de randen van de lokken zichtbaar."
+regen = "In het koele, verstrooide licht vervagen de ondiepe sneden. De opening in de hoorn, de oogkas en de bek blijven zichtbaar."
+avond = "Warm licht valt schuin van onderen op het ooglid en de kaak. De lokken vallen dieper in de schaduw."
+onder = "Van onderaf is de diepte van de mond goed te zien. Op de foto’s zijn geen tanden of tong te onderscheiden."
+profiel = "De bovenlip steekt uit boven de terugwijkende kaak. De lichtlijn langs de wang loopt door tot de hals."
+geheel = "Beide versies staan op dezelfde schacht. Alleen de kop aan de middenboog is opnieuw gesneden."
+detail = "De oogkas, neusgaten, geul in de bovenlip en mondplooi zijn rechtstreeks in het steenoppervlak aangebracht."
+
+[bronnen.F65730]
+jaar = 1895
+archief = "RAN"
+link = "https://hdl.handle.net/21.12122/210581"
+uitsnede = [2740, 686, 210, 240, 3307]
+tekst = "Beide hoorns zijn zichtbaar. Let op de donkere binnenbocht van de rechter hoorn, de schuine oogkas en de diepe plooi achter de bek. De lichte, rafelige streep rechts loopt over de foto."
+
+[bronnen.F65731]
+jaar = 1892
+archief = "RAN"
+link = "https://hdl.handle.net/21.12122/203051"
+uitsnede = [2160, 1520, 176, 200, 3252]
+tekst = "Vanuit deze hoek kun je de uitstekende snuit en de terugliggende kin vergelijken met het profiel van de console."

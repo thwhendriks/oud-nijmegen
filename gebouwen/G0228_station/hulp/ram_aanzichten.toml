@@ -1,0 +1,28 @@
+# Nulpunt midden op de bovenkant van het kapiteel. Schacht op 90 cm boven de vloer.
+[[aanzicht]]
+naam = "schacht"
+camera = [0.0, 0.0, -3.70]
+kijkt = "-z"
+knip = 0.02
+maat_m = [1.2542373,1.2542373]
+px_per_m = 354
+verberg = ["B • main", "B • licht", "B • gelijk"]
+toelichting = "HUA 959-3210, hart op 4572 / 2640, 148 bij 148 pixels op driemaal de scanmaat. Controle van voet en schacht."
+
+[[aanzicht]]
+naam = "voor"
+camera = [0.0, -2.0, -0.56]
+kijkt = "+y"
+maat_m = [1.25, 1.25]
+px_per_m = 1000
+verberg = ["B • main", "B • licht", "B • gelijk"]
+toelichting = "Proef B van voren. 1 pixel per millimeter, neus aan de zijde van de middenboog."
+
+[[aanzicht]]
+naam = "zij"
+camera = [2.0, 0.0, -0.56]
+kijkt = "-x"
+maat_m = [1.25, 1.25]
+px_per_m = 1000
+verberg = ["B • main", "B • licht", "B • gelijk"]
+toelichting = "Langs de bladconsole. Links de proef, rechts de oorspronkelijke kop. 1 pixel per millimeter."
