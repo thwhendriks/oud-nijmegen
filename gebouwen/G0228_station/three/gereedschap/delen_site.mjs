@@ -9,10 +9,14 @@
 //
 // Met THREE_FILM=1 komt de film ervoor, uit three/uit/film of THREE_FILM_UIT (van film/maak.sh). Er zitten archieffoto's in: of die openbaar
 // online gaan beslist de gebruiker.
+import { bakAuto } from './contact_auto.mjs';
+import { bakFijn } from './contact_fijn.mjs';
+import { bakRuimte } from './contact3d.mjs';
+import { bakContact } from './contact_bak.mjs';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { inflateRawSync } from 'node:zlib';
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
 const SAMEN = 8;                 // pagina's per bestand: 16% meer op te halen dan met losse pagina's, en bijna zeven keer minder verzoeken
 const EERST = 1e6, KLEIN = 1.2e6, PLANTEN = 4e6;      // bytes: de vorm die er altijd is, de kleine maten van de texturen, de beplanting
@@ -89,7 +93,14 @@ function knip(DELEN, data, lib) {
 
   for (const [soort, delen] of Object.entries(inhoud.planten)) {
     const d = Buffer.concat(delen.map(([f]) => readFileSync(join(DELEN, f)))), n = Math.ceil(d.length / PLANTEN);
-    inhoud.planten[soort] = Array.from({ length: n }, (_, i) => { const s = d.subarray(i * PLANTEN, (i + 1) * PLANTEN), f = `planten_${soort}_${i}.bin`; schrijf(f, s); return [f, s.length]; });
+    // Per stuk inpakken, zodat de browser direct in de definitieve buffer kan uitpakken.
+    // De derde kolom bevat het aantal bytes op de lijn. De tweede blijft de maat in het geheugen.
+    inhoud.planten[soort] = Array.from({ length: n }, (_, i) => {
+      const s = d.subarray(i * PLANTEN, (i + 1) * PLANTEN), f = `planten_${soort}_${i}.bin`;
+      const z = deflateRawSync(s, { level: 9 });
+      schrijf(f, z);
+      return [f, s.length, z.length];
+    });
   }
   for (const f of readdirSync(DELEN)) if (/^(blokjes|botsen|gras|lucht|klank|galm|spiegel_\w+)\.bin$/.test(f)) copyFileSync(join(DELEN, f), join(data, f));       // altijd het bestand zelf: een snelkoppeling werkt online niet
   // de kijker zet de versie achter elke naam, en de browser haalt een naam die hij al heeft nooit opnieuw op
@@ -99,6 +110,10 @@ function knip(DELEN, data, lib) {
   inhoud.geluid = geluidBij(DELEN, inhoud, !!weer);
   if (!inhoud.geluid) console.log('LET OP: er is geen geluid bij dit model (geluid/galm.mjs)');
   inhoud.weer = weer;
+  inhoud.contact = bakContact(data, inhoud);
+  inhoud.contact3d = bakRuimte(data, inhoud);
+  inhoud.contactFijn = bakFijn(data, inhoud);
+  inhoud.contactAuto = bakAuto(data, inhoud);
   schrijf('inhoud.json', JSON.stringify(inhoud));
 }
 
@@ -118,6 +133,8 @@ function pagina(web, naar, metFilm) {
   // doorsturen.html hoort in de gewone kijker: publiceer.sh zet het daar
   for (const f of readdirSync(bron)) if (f !== 'doorsturen.html') { cpSync(join(bron, f), join(naar, f)); vers(f); }
   vers('film/speler.js');
+  const metAlbum = !!process.env.THREE_ALBUM;
+  if (metAlbum) archiefbeelden(resolve(process.env.THREE_ALBUM), naar);
   // het begin van de film en het blad met de makers staan in de gewone kijker: hier dezelfde
   const neem = (wat, patroon) => { const g = gewoon.match(patroon); if (!g) throw new Error(`${wat} staat niet in web/index.html`); return g[0]; };
   const vast = "'station3-vastgelopen'", script = neem('het begin van de film', /<script>\s*\/\/ Hoort er een film bij[\s\S]*?<\/script>/);
@@ -126,5 +143,34 @@ function pagina(web, naar, metFilm) {
   const stukken = { 'film: begin': script.replace(vast, "'volledig-spoor'"), 'film: blad': neem('het blad van de film', /<dialog class="film-blad"[\s\S]*?<\/dialog>/) };
   let html = readFileSync(join(naar, 'index.html'), 'utf8');
   for (const [merk, tekst] of Object.entries(stukken)) { if (html.split(`<!-- ${merk} -->`).length !== 2) throw new Error(`<!-- ${merk} --> hoort één keer in volledig/index.html te staan`); html = html.replace(`<!-- ${merk} -->`, () => tekst); }
+  if (metAlbum) {
+    html = html.replace('<html ', '<html data-album ').replace('</head>',
+      `<link rel="stylesheet" href="verkennen.css?v=${v}"><link rel="stylesheet" href="album.css?v=${v}"></head>`);
+  }
   writeFileSync(join(naar, 'index.html'), html.replace('<html ', `<html ${metFilm ? 'data-film ' : ''}data-versie="${v}" `));
+}
+
+// THREE_ALBUM is de map met de los aangeleverde afdrukken. De originelen blijven
+// buiten de bronboom. Kopieer ook bij een volle map nooit privéfoto's of proeven.
+function archiefbeelden(bron, naar) {
+  const fotos = {
+    F33007: '5f5694c5827665a7cb2936900dea7386c2e8fb96cc581fa985c6df639b1da79a',
+    F45949: '2b39d374c3e3edb556b1b7e52d9c19099ff88691430f4dfefa1ee4e33e537d97',
+    F52464: '4be9bb3f3a47ef9196f86a34ecb2e3589ede71c4ca7a8609366d0857fda762a9',
+    F52465: '268c9f8b80645139c653dd7965b999cac0b34483bddf91f9f900d0771b775c35',
+    F65728: 'df92b276229d9393fbf2c8128328f293d5b8f4133c48144c4159cfea755232f2',
+    F65729: 'cd25ea5acd91c314c09f798ac482edbed2773bcf8c08b72ca3ddd378c842272f',
+    F65730: 'fc0e93bcac1c0a605b82a480418cca0fbfd255e54b0b9bdb2160a64124f3dcaf',
+    GN11218: 'd72c1600005802f9722fefcb23b9a0af7e7cbb1834f8557fdc251e3eec8cf5df',
+    GN11219: 'e178c74d4757e4b1e98e49f96217baf284a45e8bfea4d0d0cae0547899483eca',
+    GN8177: 'ef27defbd0aebca12a2f35182f9b2914c37cdcfdd2e2e7ec8ef8e2f7e18c7b36',
+    HUA154648: 'fda6144d8a1a5155326d0d247333f576b906c40f32e21f38a095c47cebd297eb',
+  };
+  const bestemming = join(naar, 'archief');
+  mkdirSync(bestemming, {recursive:true});
+  for (const [id, sha] of Object.entries(fotos)) {
+    const naam = id + '.jpg', bytes = readFileSync(join(bron, naam));
+    if (createHash('sha256').update(bytes).digest('hex') !== sha) throw Error('Onverwacht archiefbeeld ' + naam);
+    writeFileSync(join(bestemming, naam), bytes);
+  }
 }

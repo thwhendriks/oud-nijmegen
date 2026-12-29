@@ -178,8 +178,12 @@ in plaats van vanaf het wandvlak.
   wordt of de perrongevel opschuift. Dat raakt alle hoofdmaten en is hier niet gedaan.
 - Het Algemeen Handelsblad van 8-8-1894 schrijft, direct na de loketten in de hal: "het beneden gedeelte
   der wanden is met geschilderde tegels bekleed", met een gekroonde W, het zinnebeeld van de stoomdienst en
-  een oranjeappel; de tegels kwamen uit Makkum (zie 0.2.8). Waar dat tegelwerk zat en hoe hoog het liep, is
-  onbekend: na te gaan op 152534 en F65730 en in de bestektekst.
+  een oranjeappel. Het tegelwerk uit Makkum (zie 0.2.8) is te zien op F65731, F65730, F65729 en F33161.
+  Op het volle vlak zitten vier herhalingen, onder het pleinraam twee. De maatvoering volgt de bestaande
+  plint, lijsten en nissen van de wandpijlers. [HUA 172199](https://hetutrechtsarchief.nl/beeldmateriaal/detail/ff433b1f-5688-59fa-e053-8f04000a0542)
+  uit 1941 toont links van de balie de rechte voegen, de geschilderde bladranden en de donkere ronde lijst.
+  De precieze beschildering, kleuren en verdeling van de emblemen blijven onzeker. Zie
+  [de verantwoording bij de tegel](../../../../texturen/makkum/README.md).
 
 - Twee deuren of raam en deur aan de zuidkant van het plein: beslispunt 0.1.3.
 - Voor de buitenkant (A2.1): de voorwand van het risaliet ligt binnen op 2,16 m van de gevel, op 959-3210 en 959-3211 op 2,21 m. De tabel met alle maten

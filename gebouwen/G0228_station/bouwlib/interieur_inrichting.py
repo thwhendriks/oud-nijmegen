@@ -1,6 +1,7 @@
 """Windvang, plaatsbewijzen en wachtkamer. Sierprofielen zijn invulling C."""
 from math import acos, cos, hypot, pi, sin
 from .geo import Stelsel, houtrichting
+from . import makkum
 from math import acos
 from mathutils import Vector
 from .interieur_detail import buis as sierbuis, metsel
@@ -1459,10 +1460,8 @@ def wandpijlers(B, p, st, lengte, gaten, m, lijst, rand):
                 B.sdoos(st, "steen", u0-.02, u1+.02, z+laag, z+hoog, tot, diep+.01)
             B.sdoos(st, "kalk", u0, u1, z, muurtop, -.15, eind)
             B.sdoos(st, "steen", u0-.012, u1+.012, z, muurtop, eind, diep)
-            for laag, hoog, stof, uit in [(0, m["plint_m"], "voet", m["plint_uit_m"]),
-                    (m["plint_m"], m["tegel_m"]-m["lijst_m"], "ruitjes", .008),
-                    (m["tegel_m"]-m["lijst_m"], m["tegel_m"], "voet", .04),
-                    *[(*band, "steen", .006) for band in banden]]:
+            lagen = makkum.lagen(p, m["plint_m"], m["tegel_m"], m["lijst_m"], m["plint_uit_m"])
+            for laag, hoog, stof, uit in [*lagen, *[(*band, "steen", .006) for band in banden]]:
                 B.sdoos(st, stof, u0-uit, u1+uit, z+laag, z+hoog, -.1, eind)
     bogenrij(B, p, st, lengte, v, m["bloklijst_m"], dragers, m["schot_m"]/2, voor, boven, m["muurzuil_m"][:2])
 
@@ -1470,6 +1469,8 @@ def wandpijlers(B, p, st, lengte, gaten, m, lijst, rand):
 def langewand(B, p, st, lengte, gaten, m, lijst):
     """Tegels, banden, deuren en ramen van de lange wanden, met de wandpijlers ervoor."""
     z, n, sprong = p.z, m["negge_m"], m["sprong_m"]
+    lam = p.data["lambrisering"]
+    bies = lam["bies_m"]
     tegel, plint, uit = m["tegel_m"], m["plint_m"], m["plint_uit_m"]
     schuin, terug = m["nishoek_m"][:2]
 
@@ -1554,7 +1555,7 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
 
     def tegelvak(a, b, laag, hoog, d):
         """Tegels met onder en boven een lichte rand."""
-        for mat, u, v in (("kalk", laag, laag+.014), ("ruitjes", laag+.014, hoog-.014), ("kalk", hoog-.014, hoog)):
+        for mat, u, v in (("kalk", laag, laag+bies), ("ruitjes", laag+bies, hoog-bies), ("kalk", hoog-bies, hoog)):
             B.vlak(mat, [st.p(a, u, d), st.p(b, u, d), st.p(b, v, d), st.p(a, v, d)])
 
     laag = sorted((o for o in gaten if o[4] in ("deur", "raam")), key=lambda o: o[0])
@@ -1591,10 +1592,22 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
                 B.kies("betimmering")
             # Borstwering met tegels in de nis, gelijk met de raamplaat.
             strip("voet", a, b, z, z+plint-kop, voor+uit, voor)
-            strip("voet", a, b, z+plint-kop, z+plint, voor+uit+.015, voor)
-            tegelvak(a, b, z+plint, voet-.18, voor+.004)
-            strip("steen", a, b, voet-.18, voet-.055, voor+.012, voor)
-            strip("voet", a, b, voet-.055, voet, voor+.04, d)
+            strip("voet", a, b, z+plint-kop, z+plint, voor+uit+.015, voor, onder=voor+uit)
+            # Twee herhalingen onder het raam aan het plein (F33161). De
+            # resterende hoogte hoort bij de steen onder het kozijn.
+            rand = voet-.18
+            if "drempel_m" in m:
+                rand = min(rand, z+plint+2*bies+4*p.data["tegels"]["ruit_m"])
+            tegelvak(a, b, z+plint, rand, voor+.004)
+            # Bij het plein sluit de onderkant van de bank met een schuine
+            # neus op de opstand aan. Werkmaat naar F33161, geen wijziging aan glas of tegelvak.
+            neus = "drempel_m" in m
+            aanzet = voet-.095 if neus else voet-.055
+            strip("steen", a, b, rand, aanzet, voor+.012, voor, onder=voor+.004)
+            if neus:
+                B.vlak("steen", [st.p(a, aanzet, voor+.012), st.p(b, aanzet, voor+.012),
+                                 st.p(b, voet-.055, voor+.028), st.p(a, voet-.055, voor+.028)])
+            strip("voet", a, b, voet-.055, voet, voor+.04, d, onder=voor+(.028 if neus else .012))
         elif soort == "deur":
             kroonlijst = m["deur_m"][1]
             if "drempel_m" in m:                # aan het plein
@@ -1666,10 +1679,23 @@ def langewand(B, p, st, lengte, gaten, m, lijst):
         for u, v in zip([0, *(r for _, r in vrij)], [*(l for l, _ in vrij), lengte]):
             B.vlak("steen", [st.p(u, a, .006), st.p(v, a, .006), st.p(v, b, .006), st.p(u, b, .006)])
     lijstje, vlak = z+tegel-m["lijst_m"], m["lijstvlak_m"]
+
+    # De dagkant stopt aan de muur. De dikte van het tegelpakket blijft
+    # zichtbaar, evenals het trapje naar de vlakke afsluiter onder de lijst.
+    def dagkant_tegel(u, v, links, rechts):
+        for x, open_, s in ((u, links, 1), (v, rechts, -1)):
+            if not open_:
+                continue
+            for onder, boven, d in ((z+plint, lijstje-vlak, .012), (lijstje-vlak, lijstje, .014)):
+                B.vlak("voet", [st.p(x, onder), st.p(x, onder, d), st.p(x, boven, d), st.p(x, boven)][::s])
+        B.vlak("steen", [st.p(u, lijstje-vlak, .012), st.p(v, lijstje-vlak, .012),
+                         st.p(v, lijstje-vlak, .014), st.p(u, lijstje-vlak, .014)])
+
     for u, v, links, rechts in laagste:
         omloop("voet", u, v, links, rechts, z, z+plint-kop, uit)
+        dagkant_tegel(u, v, links, rechts)
         omloop("voet", u, v, links, rechts, z+plint-kop, z+plint, uit+.015)
-        omloop("voet", u, v, links, rechts, lijstje, z+tegel, .04, True)
+        makkum.lijst(B, st, u, v, lijstje, z+tegel, lam["lijstprofiel"], links, rechts, sprong)
         B.vlak("steen", [st.p(u, lijstje-vlak, .014), st.p(v, lijstje-vlak, .014), st.p(v, lijstje, .014), st.p(u, lijstje, .014)])
         tegelvak(u, v, z+plint, lijstje-vlak, .012)
 
@@ -1855,12 +1881,15 @@ def kopwand(B, p, st, hoog):
         """Plint, tegels en tegellijst van [wandpijlers], tussen twee lisenen of tot een deur."""
         plint, tegel, kop, uit = w["plint_m"], w["tegel_m"], w["plintkop_m"], w["plint_uit_m"]
         lijst, vlak = tegel-w["lijst_m"], w["lijstvlak_m"]
-        for mat, laag, hoog_, d in (("voet", 0, plint-kop, uit), ("voet", plint-kop, plint, uit+.015), ("ruitjes", plint, lijst-vlak, .012),
-                                    ("steen", lijst-vlak, lijst, .014), ("voet", lijst, tegel, .04)):
+        bies = p.data["lambrisering"]["bies_m"]
+        makkum.lijst(B, st, a, b, z+lijst, z+tegel, p.data["lambrisering"]["lijstprofiel"])
+        for mat, laag, hoog_, d in (("voet", 0, plint-kop, uit), ("voet", plint-kop, plint, uit+.015),
+                                    ("kalk", plint, plint+bies, .012), ("ruitjes", plint+bies, lijst-vlak-bies, .012),
+                                    ("kalk", lijst-vlak-bies, lijst-vlak, .012), ("steen", lijst-vlak, lijst, .014)):
             recht(mat, a, b, laag, hoog_, d)
-        for h, d, e in ((plint-kop, uit+.015, uit), (plint, uit+.015, 0), (tegel, .04, 0), (lijst, .04, 0)):
+        for h, d, e in ((plint-kop, uit+.015, uit), (plint, uit+.015, 0)):
             hoek = [st.p(a, z+h, d), st.p(b, z+h, d), st.p(b, z+h, e), st.p(a, z+h, e)]
-            B.vlak("voet", hoek if h in (plint, tegel) else hoek[::-1])
+            B.vlak("voet", hoek if h == plint else hoek[::-1])
 
     muren = p.d+w["plein"]["vlak_m"], p.achter-w["perron"]["vlak_m"]
     assen = [p.voor, p.hart, p.na]
@@ -2032,8 +2061,8 @@ def wandwerk(B, p, st, lengte, gaten, naam, nissen=None):
         return
     if not laag and not nissen:
         # De wang van het tochtportaal, met hoogstens een hoog zijraam.
-        for mat, a, b in (("voet", 0, .18), ("ruitjes", .18, 1.25), ("steen", 1.25, 1.34)):
-            B.sdoos(st, mat, 0, lengte, z+a, z+b, -.01, .05)
+        for a, b, mat, uit in makkum.lagen(p, *p.data["zuilen"]["wang_tegel_m"]):
+            B.sdoos(st, mat, 0, lengte, z+a, z+b, -.01, .042+uit)
         return
     # De gaanderij zelf (rand, zuiltjes, bogen en hek) staat in interieur_gaanderij.
     if nissen:
@@ -2044,8 +2073,9 @@ def wandwerk(B, p, st, lengte, gaten, naam, nissen=None):
             return
         wandpijlers(B, p, st, lengte, openingen, nissen, lijst, abs(rand-st.o.y))
         return
-    for a, b, mat, uit in [(0, .18, "voet", .085), (.18, 1.25, "ruitjes", .042),
-                           (1.25, 1.34, "steen", .075), (2.68, 2.81, "steen", .023),
+    lagen = makkum.lagen(p, *p.data["zuilen"]["wang_tegel_m"])
+    for a, b, mat, uit in [*((a, b, mat, .034+uit) for a, b, mat, uit in lagen),
+                           (2.68, 2.81, "steen", .023),
                            (3.99, 4.12, "steen", .023), (5.66, 5.79, "steen", .024)]:
         start = 0
         for l, r, voet, top in sorted(laag):

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="nl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITEL__ · Station Nijmegen</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../stijl.css"></head>
+<body>
+<header>
+<div class="start">
+<svg class="logo" viewBox="0 0 62 56" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 3h56M7 7h48M12 43h38M14 48h34M17 53h28"/>
+<g id="helft"><path d="M30 19C21 11 15 27 9 25 0 24 2 11 9 12c6 0 6 9 1 9-3 0-3-4-1-4M13 24q4 4 4 15M18 22q4 5 4 17M21 25l5 2M29 32q-4 0-4-3M28 17c-8-1-4-10 0-6q1 2-1 2M16 31q-4 0-5-3"/></g>
+<use href="#helft" transform="translate(62 0) scale(-1 1)"/>
+<path d="M27 36l4-1.6 4 1.6-4 3z"/></svg>
+<div><div class="mini"><a href="../index.html">← Ornamenten</a> &nbsp; / &nbsp; <span id="ruimtecode"></span></div>
+<h1>__TITEL__</h1></div></div>
+<nav aria-label="Onderdelen">
+<button data-blad="licht" aria-pressed="true">Lichtproef</button><button data-blad="bron">Bronnen</button>
+<button data-blad="vorm">3D-model</button><button data-blad="metingen">Bestanden en maten</button>
+</nav></header>
+<main>
+<section id="tab-licht">
+<div class="regel"><div class="lichtgroep" id="weer" aria-label="Licht en weer"></div>
+<div class="kader"><select id="hoek" aria-label="Standpunt"></select>
+<button id="schuifknop" aria-pressed="false"><svg viewBox="0 0 24 24" class="icoon"><path d="M12 1v22M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h5m6 0h5"/></svg>Schuiven</button></div></div>
+<div class="regel" style="margin-top:0"><span class="klein" id="toelichting"></span>
+<select id="keuze" aria-label="Uitvoering"></select></div>
+<div class="twee" id="paar">
+<figure><figcaption>Vorige versie<span id="oudgetal"></span></figcaption><button class="klik" aria-label="Vergroot vorige versie"><img id="oud" alt="Vorige uitvoering"></button></figure>
+<figure><figcaption><b id="nieuwtitel"></b><span id="aantal"></span></figcaption><button class="klik" aria-label="Vergroot nieuwe versie"><img id="nieuw" alt="Nieuwe uitvoering"></button></figure>
+</div>
+<div id="delen" hidden>
+<figcaption><b>Vorige versie</b><b id="proefnaam"></b></figcaption>
+<div id="veeg"><img id="onderlegger" alt="Vorige uitvoering"><img id="over" alt="Nieuwe versie rechts van de scheidslijn"><span id="lijn"></span></div>
+<input type="range" min="0" max="100" step=".1" value="50" id="schuif" aria-label="Aandeel van de vorige versie">
+</div>
+<div id="ondertekst" aria-live="polite"><b id="weernaam"></b><p id="kijk"></p></div>
+</section>
+<section id="tab-bron" hidden>
+<div class="regel"><div class="kader" id="bronnen"></div><a id="archief" target="_blank" rel="noopener">Open het archief ↗</a></div>
+<div id="drie">
+<figure id="origineel"><figcaption>Archieffoto<span id="bronnaam"></span></figcaption><button class="klik" aria-label="Vergroot de historische foto"><div id="bronbeeld" class="snede"><img id="foto" alt="Uitsnede van de archieffoto"></div></button></figure>
+<figure><figcaption>Vorige versie<span id="basis"></span></figcaption><button class="klik" aria-label="Vergroot de vorige versie"><img id="brona" alt="Vorige versie vanuit de historische camerahoek"></button></figure>
+<figure><figcaption>Nieuw model<span>Volledig detail</span></figcaption><button class="klik" aria-label="Vergroot het nieuwe model"><img id="bronb" alt="Nieuw model vanuit de historische camerahoek"></button></figure>
+</div>
+<div id="broninfo"><p id="bronzin"></p><p id="duiding"></p>
+<p class="klein" id="bronregel"></p>__PLAATSEN__</div>
+</section>
+<section id="tab-vorm" hidden>
+<div id="houder"><div class="regel">
+<div class="kader"><select id="model" aria-label="Kies model"></select><select id="lamp" aria-label="Kies licht"></select></div>
+<div class="kader"><button id="reset">Detail</button><button id="heel">Geheel</button><button id="min" aria-label="Verder weg">−</button><button id="plus" aria-label="Dichterbij">+</button></div></div>
+<div style="position:relative"><canvas id="ruimte" width="1040" height="680" tabindex="0" aria-label="Draaibaar model. Sleep of gebruik de pijltjestoetsen om te draaien."></canvas><div id="toon3" role="status">Model laden…</div></div>
+<p id="fout" role="alert" hidden></p>
+<div class="regel"><span>Sleep om te draaien. Zoom met twee vingers of het muiswiel.</span><button id="wissel">Vergelijk met vorige versie</button></div>
+<p class="klein">De kijkhoek blijft staan als je van model wisselt. Het licht en de steen in deze interactieve weergave benaderen de Blender-opnamen.</p>
+<div id="test"><div class="kader"><button id="meet" disabled>Meet snelheid</button><output id="tijden"></output></div><p class="klein">Mediaan van 32 beelden per model bij 960 × 720 pixels. Vier rondes, steeds dezelfde draaiing in bewolkt licht. De meting geldt voor het losse ornament op dit apparaat.</p></div>
+</div></section>
+<section id="tab-metingen" hidden>
+<div class="twee">
+<article id="metinginfo"><h2>Uitvoeringen</h2>
+<p>Kies een model om het GLB-bestand te downloaden. De volledige stationskijker gebruikt de detailversie als basis en past het detail aan de kijkafstand aan.</p>
+<div id="tabel"><table><thead><tr><th>Model · GLB ↓</th><th>Driehoeken</th><th>MB</th><th>95% binnen</th></tr></thead><tbody id="waarden"></tbody></table></div>
+<p class="klein" id="meetwijze"></p><div class="kader">
+<a id="blend" download>Blender-scène ↓</a> · <a href="metingen/model.json" download>Metingen ↓</a> · <a href="dossier.json" download>Dossier ↓</a></div>
+<h3>Wat de bronnen bevestigen</h3><p id="maat"></p><p id="onzeker"></p>
+<h3>Licht en materiaal</h3><p id="materiaal"></p>
+<p class="klein">Blender 5.3.1 · Cycles · AgX. De tijdlijn begint bij beeld 1, 5, 9, 13 en 17 met een nieuwe lichtstand. Elke groep toont achtereenvolgens de vorige, volledige, vergelijkbare en lichte uitvoering.</p>
+</article>
+<aside>
+<figure><button class="klik" id="plaat" aria-label="Vergroot het aanzicht"><img id="orthofoto" alt="Maatvast aanzicht"></button>
+<figcaption><div id="plank"></div><span id="schaal"></span></figcaption></figure>
+<p id="orthotekst" class="klein"></p>
+<figure id="stationbeeld" hidden>
+<button class="klik" aria-label="Vergroot het beeld uit de stationskijker"><img id="stationfoto" loading="lazy" alt="Het ornament in de volledige stationskijker"></button>
+<figcaption>In het station <span>WebGPU</span></figcaption></figure>
+</aside>
+</div></section>
+</main>
+<footer><span id="plek"></span><a id="kijker" hidden target="_blank" rel="noopener">In het station ↗</a><span id="nummer"></span></footer>
+<dialog id="groot"><button id="sluit">Sluiten ×</button><div id="beeldgroot"></div><div id="beeldnaam"></div></dialog>
+<script>const data=__DATA__;</script>
+<script src="../kijker.js"></script><script src="../dossier.js"></script></body></html>

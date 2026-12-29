@@ -4730,3 +4730,318 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
   de vorige bouw.
 - **'s Nachts.** De wachtkamer is donker: daar brandt geen lamp. Uit de verlichte hal valt geen zichtbare lichtvlek naar buiten. Dat was met dichte deuren ook zo, maar
   het valt nu op.
+
+## 29-12-2026 · Proef B, dierenkop met ramshoorns op het bladkapiteel (#256, Codex GPT-6)
+
+- Gebaseerd op `f66bcda5`. Alleen het dier onder de middenboog op de vrije noordelijke zuil aan de perronkant is
+  opnieuw gehakt. De console en de andere kop gebruiken hun bestaande ontwerp. Stand van de proef in
+  [B1.5.2](boom/B_binnen/B1_vestibule/B1.5_zuilen/B1.5.2_kapitelen.md). De schakelaar `ramshoorn_middenboog` staat aan.
+- Na de eerste lichtproef de hoornribben ondieper gemaakt, de binnenbocht teruggebogen en de sneden in de krullen
+  op het lokale oppervlak gelegd. F65730 en F65731 tonen de omtrek en schaduw, de fijnste lijnen blijven invulling.
+  De schaalcontrole tegen HUA 959-3210 geeft dezelfde schacht en voet.
+- Volledig kapiteel zonder schacht en dekplaat, in driehoeken. De oude Blender-vorm telt 110.584 (GLB 110.580), de proef 244.542,
+  de vereenvoudigde proef 110.544 en de lichte proef 26.292. Bij 95% van 23.604 punten op de kop blijft de afstand
+  tot de vereenvoudigde proef binnen 0,30 mm, tot de lichte proef binnen 1,43 mm. Dit meet het effect van vereenvoudigen.
+- Inbouw getoetst met proef aan en uit en in de twee lichte standen. Acht kapitelen per keer. Bij de proef moest de
+  lasafstand van 0,05 naar 0,001 mm om afzonderlijke punten te behouden. Nu nul niet-manifolde of verkeerd aansluitende
+  randen in het nieuwe kapiteel, ook na inbouw en verdeling over de webgroepen.
+- 48 opnamen. Beide koppen vanaf drie gelijke standpunten in vijf lichtstanden, plus referenties, andere aanzichten
+  en lichtere uitvoeringen. Bij koele regenlucht blijven de binnenbocht en de bek zichtbaar. Bij laag licht tekenen
+  de ribbels sterk. Op 1,67 m ooghoogte vallen de fijne lipgroeven grotendeels weg. De proef in de hal gebruikt
+  de wanden, gaanderij, bogen en gewelven van het project en gesimuleerd invallend licht.
+- Op de Mac mini M1 duurde opbouw van de volle proef met de ondergrond al berekend circa 11 s. De twintig losse
+  opnamen van 1280 px op Metal duurden samen 326 s inclusief bouw. De tien opnamen van 1100 px in de hal duurden
+  439 s inclusief bouw, deels tegelijk met een tweede renderreeks.
+- Lokaal in WebGL 2 bij 960 × 720, alleen het kapiteel met schacht en plaat. Mediaan van vijf metingen van 32 beelden
+  per model, in vier wisselende rondes per meting, inclusief uitlezen van één pixel. Huidig 2,40 ms, volledig 2,85 ms,
+  vereenvoudigd 2,20 ms, licht 1,70 ms. Deze meting geldt alleen voor het losse model.
+  Voor de volledige kijker is vanwege de gewenste scherpte de volledige proef gekozen.
+
+### Inbouw en hergebruik in de webversie (#256, Codex GPT-6)
+
+- [Recept, commando's en bestandsindeling](ornamenten/README.md) en [kaart van de ram](ornamenten/ramshoorn.toml).
+  De import is byte voor byte vergeleken met de 48 oorspronkelijke PNG's, de zes modelbestanden en de vijf
+  bestanden met metingen en aanzichten. De lokale studiemap bevat de twee bronfoto's. De gewone uitvoer
+  gebruikt archieflinks. Getest met en zonder foto's.
+- Bij een nieuwe opbouw van de volle sculptuur met dezelfde code en instellingen kunnen de vlakken na
+  vereenvoudigen lokaal anders vallen. Van 121.855 punten op de opnieuw berekende huid lagen er 44 meer dan
+  0,1 mm van de vorige huid, maximaal 0,344 mm. De maten en projecties bleven gelijk op de gemeten precisie.
+  Het station gebruikt de opnieuw berekende vorm. De collectie bewaart de eerste ronde als geheel.
+- De schakelaar werkt voor het volledige model en voor de lichte uitvoeringen. Zes inbouwcontroles met
+  acht kapitelen per opstelling. Het lichte kapiteel blijft bij de telefoonexport op 26.292 driehoeken.
+  In de volledige kijker krijgt het ornament een afzonderlijke groep, fijne posities en licht per punt.
+  Het detailstandpunt kijkt langs de lampkabel. De tien bestaande sneltoetsen houden hun betekenis.
+- De [webcontroles](three/LOGBOEK_THREE.md) zijn uitgevoerd op een lokale stationsbouw. Er is niets gepubliceerd.
+
+### 29-12-2026 · De twaalf koppen onder de zes bogen (#256, Codex GPT-6)
+
+- Vier vrije zuilen met twee koppen en vier muurzuilen met één kop. Het bestaande schild,
+  blad en de hangers zijn per zuil behouden. Z4 is afgeleid van N4. De twaalf gezichten zijn
+  dezelfde reconstructie. Zie [de verschillen en de meetgrenzen](boom/B_binnen/B1_vestibule/B1.5_zuilen/B1.5.2_kapitelen.md).
+- De volle acht kapitelen uit 97169890 vervangen het vorige snijwerk in de lokale stationsbouw.
+  De ongewijzigde omgeving komt uit de60a59f. Licht voor de nieuwe groepen met gemiddeld
+  1024 stralen per punt (1204 s), passend weerraster en opnieuw berekende galm (452 s).
+  De lokale webmap bevat ook het glas en de tegeltexturen van de andere werkronde.
+- Na het inpakken opnieuw gemeten aan alle zestien zijden. Op de twaalf open zijden komt de snuit
+  418 mm uit de as en zijn de hoorns samen 636 mm breed. Op de vier blinde zijden blijft het
+  midden op 247 mm. De acht groepen bevatten samen 2.514.834 driehoeken op het fijnste niveau.
+- [De twaalf webopnamen](ornamenten/webbeelden.cjs) met vaste belichting op 1200 × 900 in
+  Chromium met WebGPU geladen en visueel vergeleken. Alle fijne modeldelen van het betreffende
+  kapiteel zaten per opname in het geheugen. Onder [Plekken in de hal](ornamenten/ramshoorn-plaatsen.html)
+  kan de lezer bij elke zuil de foto, de lokale opname en het standpunt in 3D kiezen.
+- De normale bediening, het weer en het starten van geluid werkten bij 1440 × 940 en op
+  gesimuleerd telefoonformaat 390 × 844. Automatisch laadde N3 in beide gevallen 67 van de 68
+  fijnste gegevensblokken. Op telefoonformaat begrenst de kijker de hele scène op 1000 blokken.
+  Bij de grote opname op 2100 × 1400 met extra detail waren alle 68 geladen.
+- Ter beoordeling blijven de overeenkomst met de foto's, het snijwerk naast de koppen en de
+  aanname aan de zuidmuur. Er is niets online gezet.
+
+## 29-12-2026 · Glas en spiegelingen in de volledige webkijker (Codex GPT-6)
+
+- Ruiten in hetzelfde vlak delen een spiegelcamera. De keuze volgt uit de geladen geometrie en het zicht.
+  Het portaalglas golft minder dan het loketglas, overeenkomstig RAN F65731 en F65730. De sterkte van
+  de golving is geschat. Het lood volgt het bestaande patroon. Het glas van de rozet blijft blank.
+- De lokale kijker is bijgewerkt. De bewegingsproef en de snelheidsmeting op vijf routes staan in het
+  [logboek van de webkijker](three/LOGBOEK_THREE.md).
+
+## 29-12-2026 · Tegellambrisering in de vestibule (GPT-6 Codex)
+
+- Het ruitpatroon zit in de beschildering op een recht raster. Vier herhalingen op de hoge velden
+  en twee onder de ramen aan het plein. Het muurvlak, de raamopeningen en de dorpelhoogten blijven gelijk.
+  De bies, plintkop en afgeronde dekking zijn langs de velden doorgezet.
+- [Eigen tekening en bronvergelijking](texturen/makkum/README.md) op grond van RAN F33161, F65729,
+  F65730 en F65731, HUA 172199 en de krantenbeschrijving van 1894. De kleurstelling is aangehouden.
+  De precieze penseelvoering, de verdeling van de schilden en de kromming zijn benaderingen.
+- De tegel en de voegen zijn met de bestaande modelcoördinaten gecontroleerd. De webuitvoer deelt
+  de kleur- en reliëfkaart met Blender. De gebogen lijst is in Blender op de pleinwand getest.
+- [Fototoets](texturen/makkum/README.md) op vijf archieffoto’s. De lichtere omlijsting van de sterren
+  en duidelijker bladparen passen beter bij de afdrukken. De projectie van het lage veld op F33161
+  geeft 57,4 pixels per herhaling tegen 57,1 op de foto. De lokale kijker is met de nieuwe kaarten
+  gecontroleerd. De gewijzigde geometrie komt mee bij de gezamenlijke bouw.
+
+- Vervolg op F33161. De donkere kelken en bladgroepen zijn opnieuw getekend. Een vaste projectie
+  van twee Blender-proeven laat zien dat het schilderwerk op de hoge strook rechts van het raam
+  te vroeg begon. Alleen daar schuift de horizontale textuurcoördinaat 85 mm op. Het schild
+  valt nu rond x 2116 op de scan in plaats van 2097. De ligging van de muren, plint en dorpel
+  en het aantal tegelrijen blijven gelijk. Zie de [tweede fototoets](texturen/makkum/README.md).
+
+## 29-12-2026 · Getraceerde tegelmotieven in de vestibule (Codex GPT-6)
+
+De beschildering op alle tegelvlakken van de hal komt uit de [opgeschoonde werktekening](texturen/makkum/beschildering.svg).
+De contouren van de bloem, kelken en schilden volgen een AI-vergroting van het detail op HUA 172199.
+De oude zaalopnamen bepalen de verdeling. Het [onderzoek](texturen/makkum/README.md) scheidt de
+zichtbare vormen van de onzekere figuur, kleur en volgorde. De maat, voegen, ruwheid en ronde lijst
+zijn behouden. De kleurkaart en de gemiddelde kleur zijn opnieuw berekend.
+
+## 29-12-2026 · Zuilvoeten en contactschaduw (Codex GPT-6)
+
+- In de hal sluiten de gemeten zuilvoet en tegelvloer op dezelfde hoogte aan. De vorm
+  en maatvoering zijn behouden. De volledige webkijker berekent nu tijdens het lopen
+  een extra zachte schaduw op plekken waar oppervlakken dicht bij elkaar komen.
+- Vergeleken bij de zuil, hekjes van de loketten en ijzeren perronkolommen. De
+  twee korte loopproeven bleven op de Mac rond 60 beelden per seconde. Zie het
+  [logboek van de kijker](three/LOGBOEK_THREE.md) voor de metingen en beperkingen.
+
+## 29-12-2026 · Gaanderijkapiteel, bron- en profielcontrole (#319, Codex GPT-6)
+
+B1.3, ornament 01. Uitgangsmodel `f66bcda5`, lokale ornamentenproef `97169890`. De taakbranch
+bevat alleen het werk aan #319. De proefkaart, camera's, schaalbeelden en metingen gebruiken
+de opbouw van de ramshoornproef. De scan blijft lokaal.
+
+- **Tekening en foto.** De maatlat van HUA 959-3211 bevestigt 118 px/m. De twee overeenkomstige
+  assen op het gaanderijplan liggen 3,19 m uiteen. De camera voor beide uitsneden van RAN F65733
+  volgt de projectie `FOTO` van #252, inclusief helling, rol en verticale rek. De voorste steen
+  staat op 11,82 m. De tweede staat op 8,63 m, een halve slag gedraaid.
+- **Steen.** De eerste snede onder de band ging aan de buitenkant door de dunne wang heen.
+  Daarom volgt het reliëf nu de bestaande huid. Op de bemonsterde lijnen wijkt de wang tot
+  ongeveer 9,5 mm terug en komt de rug tot 5,2 mm naar voren. Deze diepten zijn C. De brede
+  aanzet van het oor en de ongelijkheid van de wenkbrauwen zijn B. Dekplaat en schacht zijn A.
+  De matte grijsgele kalksteen is een materiaalproef (C).
+- **Meting vóór de bouw.** Op 67 mm uit het hart van de kop raakt de meetlijn de bodem van
+  de muil. Op 72 mm snijdt hij de rand van de onderlip. Daar geeft het basisprofiel een
+  overstek van 78,8 mm, gemeten op 175 en 205 mm onder de dekplaat. De toets meet dit
+  opnieuw aan de twee korte kanten van het geëxporteerde model.
+- **Plaatsing.** De berekende plaatsen, schalen en hoeken van alle 32 stenen komen overeen
+  met de inventaris bij `c10b15c7`. De zes standpunten zijn met de standpuntfunctie van de
+  kijker nagelopen. In de hal staat de proef alleen op PEN2. De eenvoudigste webvorm blijft
+  ongewijzigd. De verdeling en onzekerheden staan in [B1.3](boom/B_binnen/B1_vestibule/B1.3_gaanderij/README.md).
+- **Nog te toetsen.** Blender, schaalbeelden, GLB-tellingen en afstanden, vijf lichtstanden,
+  losse collectie en volledige kijker wachten op rekencapaciteit. Bij deze voorbereiding
+  is geen bouw- of rendertijd gemeten. Toepassing per plaats blijft open tot de beoordeling.
+
+### #319 · Eerste vergelijking · Codex GPT-6 · 29 december 2026
+
+De eerste bouw duurde 84 s. De aanzichten tonen de aansluiting onder de dekplaat en op de
+schacht. Op de overeenkomstige planhelft van HUA 959-3211 ligt het hart van de schacht
+binnen de inktlijn. Het verschil van circa 10 mm in de eerdere passing is 1,2 px in de scan.
+De schacht blijft 245 mm. In de twee uitsneden uit F65733 vallen de oren, neus en sleuven
+op dezelfde plaatsen als bij #252. De gleuf aan de rechteroorvoet is minder diep. Bij
+bewolking kreeg links de wang te veel licht van de tweede lamp. In de volgende ronde valt
+meer van het licht van rechts, voor oud en nieuw gelijk. Deze belichting blijft een schatting.
+
+De eerste GLB met een vergelijkbaar aantal driehoeken zat 132 boven de 49.560 van de oude
+steen. Daarom gaat het doel voor de kelk van 48.000 naar 47.868. Het eerste lichte gaas had
+2.080 driehoeken en 84.456 bytes, tegen 2.300 en 83.028 van het oude lichte model. De
+ondergrens voor de sleuven werd in de oude lichte vorm nergens gehaald. In de nieuwe zijn
+ze open. Drie tussenproeven op dezelfde meetpunten lieten zien dat vooral weglaten van
+de haarlok en de sneden vóór het uitdunnen veel vorm kost. Met de fijnere uitgangsvorm op
+2 mm en daarna uitdunnen zakte p95 van 10,136 naar 5,745 mm en de GLB naar 74.404 bytes.
+De eindtoets telt de verborgen aansluitranden in de dekplaat en schacht apart en toetst
+ook de bytes van de oude en de nieuwe lichte export.
+
+**Symmetrie op verzoek van Tim.** De eerste proef spiegelde de klei. Na vereenvoudiging
+hadden 47.012 van de 49.147 verschillende punten in de GLB geen exact spiegelpunt op 1 µm.
+Het verschil in vorm was klein, maar de vlakverdeling verschilde per kop. De tweede proef
+spiegelt het uitgedunde gaas en deelt de punten op de naad. De wang krijgt links en rechts
+hetzelfde profiel. Binnen één gezicht blijft het verschil tussen de twee wenkbrauwen behouden.
+Dat verschil wisselt op de twee zuiltjes in F65733 van kant. De foto laat de achterste kop
+van de steen niet zien. De spiegeling naar de achterzijde is een reconstructiekeuze.
+
+**Tweede ronde.** Bouw 60 s. De proef had nul ontbrekende spiegelpunten. De strengere
+toets op de driehoeken vond 17 vlakken in de naad die na de spiegeling dubbel lagen.
+Ze liggen met alle drie de punten in het spiegelvlak. Daarom haalt ronde drie ze vóór het
+spiegelen uit de halve kelk, samen met eventuele verweesde punten.
+
+### #319 · Ronde drie · Codex GPT-6 · 29 december 2026
+
+De bouw duurde 76 s. In de drie nieuwe GLB's heeft elk punt op een raster van 1 µm een
+spiegelpunt. Elke getoetste driehoek in het snijwerk heeft een gespiegeld vlak met
+omgekeerde puntvolgorde. Geen losse punten en
+geen randfouten buiten de aansluitingen in de plaat en de schacht. De uitgangsvorm geeft
+een waarschuwing van de GLB-exporteur en 392 randfouten. De GLB van de oude steen heeft
+vier driehoeken minder dan het Blender-model. Vergelijking zonder schacht en aanzetsteen
+(afzonderlijk 1.340 driehoeken, 29.600 bytes).
+
+| GLB | Driehoeken | Bytes | Punten gemeten | p95 in mm |
+|---|---:|---:|---:|---:|
+| main | 49.560 | 1.096.880 | — | — |
+| proef | 97.658 | 1.855.348 | — | — |
+| gelijk | 49.518 | 986.784 | 27.322 | 0,200 |
+| licht | 1.998 | 74.820 | 27.322 | 6,020 |
+
+Eenzijdige kortste afstand vanaf punten van de twee volledige koppen naar het vereenvoudigde
+oppervlak. Dit is een maat voor het verlies bij uitdunnen. De lichte vorm verliest bij de
+mondhoek tot 9 mm overstek. De twee sleuven blijven afzonderlijk open. De oude lichte vorm
+heeft in de controle-export 2.300 driehoeken en 83.068 bytes, inclusief de langere objectnaam.
+De allerkleinste omtrek blijft 3.968 driehoeken voor de hele rij. De inbouwtoets verifieert
+alle 32 naam-, draai- en schaalcombinaties en de export in wereldassen van PEN2, PEN3 en KN4.
+
+De proef naar kaart C van ChatGPT Images kostte 26 s voor acht opnamen. Zie de afweging
+in [B1.3](boom/B_binnen/B1_vestibule/B1.3_gaanderij/README.md). De extra uitholling vervalt.
+Uit deze enkele proef is geen tijdwinst af te leiden.
+
+**Beelden.** De 56 Cycles-opnamen vergden samen 599 s rendertijd op Metal, exclusief
+opbouw en wachtrij. Dezelfde camera en steen per paar. Op de twee uitsneden uit F65733
+sluit de brede wenkbrauw zachter op het oor aan. Onder strijklicht volgt de rand van
+de linkerwang het jukbeen. De ooghoek blijft dieper beschaduwd dan bij diffuus licht.
+Bij regenlucht is de wang vlakker, in de avond valt het licht onder de bovenlip.
+De schaduw in de muil is op de bewolkte proef donkerder dan op de scan. Vanaf 1,67 m
+boven de halvloer zijn de veranderingen klein, ook in de zon. Op KN4 blijven de twee
+sleuven los van elkaar. De lichte versie is van dichtbij duidelijk hoekig.
+
+**Collectie en station.** De lokale collectie doorliep 29 beeldvergelijkingen op elk
+van de twee schermbreedtes (390 en 1380 px), de schuif voor de spiegeling, vier modellen
+en vijf lichtstanden in WebGL 2. In de eigen volledige kijker is alleen PEN2 vervangen.
+De bestaande groepen van ram12 zijn hergebruikt. Het licht van de oude steen is bij
+benadering overgedragen op de nieuwe. De plaatsproef bevat geen nieuwe lichtberekening
+van het station, wisselend weer of geluid. Voor de schaduw gelden de Cycles-opnamen.
+
+De export van PEN2 heeft `ornament = "gaanderijkapiteel"` en `ornament_plek = "pen2"`.
+Na verdeling van lange randen telt de groep 99.618 driehoeken op het fijnste en 95 op
+het grofste niveau. Het positieraster is 0,0153 mm. De twee WebGPU-standpunten op de
+korte kanten laadden alle 16 pagina's van het fijnste niveau zonder tekort.
+`toets_ornament.mjs` slaagde in de eigen kijker voor gaanderijkapiteel en ramshoorn.
+
+**Besluit open.** Alleen PEN2 is voorgesteld voor de gezamenlijke proef.
+PEN3, de overige 22 grote en alle 8 kleine kapitelen houden hun bestaande vorm.
+Tim beoordeelt eerst de wang, de spiegeling en de kleine maat. De hoofdthread legt
+de keuze per plaats vast na die beoordeling.
+
+## 29 december 2026 · B1.1 · Beschildering naar de Makkumer voorbeeldtegels
+
+De vroege halfoto’s (F65729, F65730 en F65731) geven een terugkerend patroon van
+rozetten en vruchten tussen bogen, afwisselend liggend en staand. De voorbeelden in
+[OKS BCT 2129](https://collectie.oks.nl/collection-detail/20002096bct-2129/kist-nummer-9)
+geven de contouren van de bloem, bogen, leeuw, vruchttak en gekroonde W. Het ronde teken
+volgt de eerdere overtrek van de vergrote strook bij het latere inlichtingenbureau.
+Het verband is doorgezet over de hal. De leesrichting van de schildering is per wand
+gecorrigeerd. De kleuren komen van museumvoorbeelden. Het precieze verband, de kleuren
+in Nijmegen en de invulling van de emblemen blijven een interpretatie. Zie de
+[werktekening en fotoverantwoording](texturen/makkum/README.md).
+
+## 29 december 2026 · B1.1 · Verf en glazuur bij het pleinraam
+
+De overgetrokken vormen uit kist 9 en de plaatsing op alle vier de wanden zijn gelijk
+gebleven. De kleur van de gebroken witte grond is getemperd en het verschil tussen geel
+en lichtblauw is vergroot. Vergelijk bij de vruchtenparen de donkere plekken met de
+dubbele bogen op RAN F33161. De grijswaarden geven geen uitsluitsel over de historische
+pigmenten. De vier halopnamen zijn bij gelijke camerastanden en belichting getoetst.
+De beschildering, het verband, de eigen aanzet op de hoge strook en het ronde teken blijven
+een reconstructie. Zie [beschildering en bronnen](texturen/makkum/README.md).
+
+### 29 december 2026 · B1.1 · Afwerking bij vensterbank en plint
+
+Onder de drie banken aan het plein loopt de steen met een afschuining van 40 mm
+hoog en 16 mm diep terug. De opstand bestaat uit 115 mm steen en een donkere glazuurrand van
+25 mm boven de lichte bies, met de bestaande voegassen. Het verloop
+van de schaduw verzacht de overgang naar de steen. Werkmaten naar F33161. Geen
+verschuiving van het glas of van de vier beschilderde rijen. De twee ramen
+aan het perron behouden hun eigen hoogte. De vijf banken zijn aan de onderzijde
+gesloten en de 36 dagkanten van de hoge bekleding sluiten aan op de nis.
+
+Onder de afgeronde lijst komen de voegen van de geglazuurde strook uit op die
+van het tegelveld. De bestaande plintkop van 65 mm boven 185 mm steen is als
+smalle rij uitgevoerd. Donker en licht naar F65729 en F65731, controle F65730.
+De maat van de plint, het lijstprofiel en de positie van de nissen blijven gelijk.
+Bij de hoge ramen toont F65733 een andere betegelde dorpel. Vergelijk ook de
+glanslijn en de voeg op HUA 172199 uit 1941. C voor de precieze opbouw van de
+randtegels, het blauwzwart, de lijnen in de biezen en de geslepen steen. Geen
+bevestiging van de steensoort of afzonderlijke leverancier in de krant uit 1894.
+
+De randtegels gebruiken één diepe inktblauwe basistoon (#23293e), afgestemd
+op de donkerste lijnen van de bestaande kist 9-tekening. De oplichting bij het raam,
+op de plintkop en in de nis is uit de basiskleur gehaald. Onder de ronde lijst heeft elk tegeltje een licht gebogen vlak.
+Het glazuur reflecteert vooral langs de randen. Het cement blijft matter. In de
+36 dagkanten lopen de bies en de beschildering mee om de buitenhoek.
+De steen onder de plintkop is iets donkerder dan in de vorige proef. De voegen in de stenen pijlers bij het plein
+blijven vrij. C voor de kleur van de steen en de beschildering om de hoek. F33161 en F65729
+geven hier geen uitsluitsel over een motief, kleur of materiaal. De bestaande
+kleurkaart en het reliëf blijven behouden. De kijker tempert de felste
+raamreflecties op het geschilderde veld naar het licht ter plekke.
+
+
+Bij de herijkte camera voor RAN F33161 begint de donkere rand nu op
+y 2228 tegen 2230,5 in de scan. De glas- en bankmaten, plinthoogte
+(185 mm steen plus 65 mm glazuur), vier rijen met motieven en positie
+van beide biezen zijn behouden. Het lichtere glazuur van de 14 mm
+onderbies verstrooit de weerspiegeling zonder extra penseelstrepen of
+korrel in de normaal. De vaste lichte verflijn op de blauwe rij is
+vervallen. De ronde bovenkant en het horizontale vlak vangen meer
+raamlicht dan de voorkant. De overgang naar de donkere plint ligt in
+de proef nog circa 7 scanpixels lager dan op F33161. De vloerrand
+schuift bijna 4 pixels mee. De precieze opbouw blijft een aanname (C).
+
+## 29 december 2026 · Gezamenlijke stationsversie (Codex GPT-6)
+
+- Tim keurde de getoonde dierenkop uit #319 goed voor PEN2. De overige 31
+  gaanderijkapitelen houden hun bestaande vorm. De twaalf ramshoorns hebben
+  elk een eigen aanzicht in de kijker. De vier blinde muurzijdes blijven dicht.
+- De segmentbogen van de [noordkop](boom/D_bijgebouwen/D1_douanegebouw/D1.5_noordkop.md)
+  en de [zuidkop](boom/D_bijgebouwen/D2_bestelgoederengebouw/D2.4_zuidkop.md) krijgen
+  elk zeventien blinde nissen. De drie middelste per boog werden in HUA 959-3214
+  en 959-3213 eerder als vensters gelezen. Op aanwijzing van Tim zijn ze in beide
+  gevels gemetseld zoals de aangrenzende nissen (C). De drielichten blijven van glas.
+- De kijker kiest bij het lopen en draaien de reflectie van de eerst zichtbare ruit.
+  De vloer van de hal kreeg op verzoek van Tim meer glans. De helderheid van
+  weerspiegelde ramen wordt begrensd. De mate van glans is een schatting naar
+  RAN F65730 en F33161. De afwerking van de vensterbank blijft apart instelbaar.
+- De schermschaduw wordt aangevuld met contactkaarten van de ingepakte vorm.
+  De zuinige stand beperkt de extra kaarten tot de vloer.
+- De zelfstandige fotomodus ondersteunt scherpstellen, diafragma en opslaan.
+  Met de optionele archiefset komen daar acht fotoplekken, vergelijking en
+  een eigen album bij. Eigen opnamen blijven in de browser van de bezoeker.
+
+De bron en de webuitgave worden afzonderlijk bijgehouden. De gewijzigde nissen,
+vensterbanken en tegelrichting vragen bij een volgende webbouw controle van de
+geometrie, belichting, contactkaarten en galm. De bouw van vóór dit besluit
+toont nog de oude nissen en vensterbanken.

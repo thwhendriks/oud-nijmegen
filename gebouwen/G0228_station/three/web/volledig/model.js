@@ -26,6 +26,18 @@ function buitenBeeld(v, nv, d, o) {
  *  liggen onder de boog: het echte dak stak er vanaf 0,2 m boven uit, en daar scheen de zon in strepen op de onderkant en op de bogen. Dit kost 0,2% meer schaduw. */
 const STRAK = { kapdak: 0.1 };
 
+// Van dichtbij krijgen de fijne sneden voorrang op de omgeving, ook als niet alles in het geheugen past.
+// Het extra gewicht loopt tot nul op 3 m. De echte fout blijft gelden voor de schaduwkaart.
+// Het licht op vitrage zit in de hoekpunten. Ook de laatste millimeter
+// vereenvoudiging verandert de plooien en daarmee hun helderheid.
+// Houd alle stappen van het doek bij elkaar tot ver voorbij de ruit,
+// ook als de drempel na stilstand omlaag gaat.
+const SNIJWERK = 1, VITRAGE = 2;
+const beeldFout = (fout, d, detail) => {
+  if (detail === VITRAGE) return Math.max(fout, 0.30 + 0.5 * fout);
+  return detail === SNIJWERK && d < 3 ? Math.max(fout, (3 - d) * 0.004) : fout;
+};
+
 export class Model {
   constructor(inhoud, buf) {
     const { kop, groepen, paginas, pagina } = inhoud.vorm;
@@ -64,6 +76,10 @@ export class Model {
     this.boven = Uint32Array.from(lijst);
 
     this.binnenG = this.zoneG;
+    this.detailG = Uint8Array.from(this.eenB, (i) => {
+      const info = inhoud.groepen[groepen[this.groep[i]].naam];
+      return info.mat === 'vitrage' ? VITRAGE : info.ornament ? SNIJWERK : 0;
+    });
     this.aanwezig = new Uint8Array(paginas.length);
     this.open = new Uint8Array(G); this.goed = new Uint8Array(G); this.px = new Float32Array(G);
     this.belang = new Float32Array(paginas.length);
@@ -96,7 +112,7 @@ export class Model {
         // de afstand tot de doos: het midden (3), de halve maat (3) en de fout
         let dx = Math.abs(dag[o] - X) - dag[o + 3], dy = Math.abs(dag[o + 1] - Y) - dag[o + 4], dz = Math.abs(dag[o + 2] - Z) - dag[o + 5];
         if (dx < 0) dx = 0; if (dy < 0) dy = 0; if (dz < 0) dz = 0;
-        const d = Math.sqrt(dx * dx + dy * dy + dz * dz), p = (dag[o + 6] * (zoneG[g] ? kH : kB)) / (d > 0.25 ? d : 0.25);
+        const d = Math.sqrt(dx * dx + dy * dy + dz * dz), p = (beeldFout(dag[o + 6], d, this.detailG[g]) * (zoneG[g] ? kH : kB)) / (d > 0.25 ? d : 0.25);
         px[g] = p;
         goed[g] = p <= z.drempel || !open[g] ? 1 : 0;
       }
@@ -166,7 +182,8 @@ export class Model {
       const w = vlakkenVan(straks.vp), k = straks.grover.map((f) => straks.perRad / f);
       for (let g = 1; g < G; g++) {
         if (!eenN[g]) continue;
-        let p = (dag[g * 7 + 6] * k[this.zoneG[g]]) / Math.max(0.25, this.ver(g, straks.oog));
+        const d = Math.max(0.25, this.ver(g, straks.oog));
+        let p = (beeldFout(dag[g * 7 + 6], d, this.detailG[g]) * k[this.zoneG[g]]) / d;
         if (p <= belang[eenP[g]]) continue;
         if (buitenBeeld(w, 16, dag, g * 7)) p *= 0.1;
         if (p > belang[eenP[g]]) belang[eenP[g]] = p;
@@ -188,7 +205,8 @@ export class Model {
     for (let g = 1; g < G; g++) {
       if (!eenN[g]) continue;
       const o = g * 7;
-      let p = (dag[o + 6] * k[zoneG[g]]) / Math.max(0.25, this.ver(g, oog));
+      const d = Math.max(0.25, this.ver(g, oog));
+      let p = (beeldFout(dag[o + 6], d, this.detailG[g]) * k[zoneG[g]]) / d;
       fijn[g] = p <= drempel ? 1 : 0;
       if (p <= belang[eenP[g]]) continue;
       if (bedekt(dek, dag[o], dag[o + 1], dag[o + 2], straal[g])) p *= 0.1;

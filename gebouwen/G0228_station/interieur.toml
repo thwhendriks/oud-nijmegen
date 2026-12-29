@@ -628,6 +628,8 @@ zuiltje_m = [0.245, 0.36, 0.356, 0.284]
 zuiltje_voet_m = [0.11, 0.335, 0.455, 0.54]
 # het kapiteel zelf staat in bouwlib/beelden/gaanderijkapiteel.py: dekplaat 0,508 m langs de muur en 0,296 m dwars erop
 kapiteel_hoog_m = 0.38
+# #319. Eén groot exemplaar voor de beoordeling. Andere standen zijn "uit" en "alle".
+dierenkop = "proef"
 # dikte van de muur op de zuiltjes en halve lengte van het muurblok op de dekplaat; schuine rand aan voor- en achterkant: langs de
 # muur, in de diepte, en waar hij begint en op volle breedte is (vanaf het begin van het kwartboogje); ring en uitstek van de blokken
 muur_m = 0.255
@@ -734,6 +736,7 @@ zuiltje_voet_m = [0.32, 0.62, 0.735, 0.875, 0.95]
 kapiteel_m = [10.12, 10.375]
 
 [gaanderij.verantwoording]
+"dierenkop" = { bron = "RAN F65733 (1892), HUA 959-3211", methode = "Proef op x 11,82 aan het perron. De band loopt in het oor over. Bij x 8,63 wisselt hij van kant met de gegroefde wenkbrauw (B). Ondersnijding en wangrug onder de band, precieze diepte van de groef, tegenoverliggende kop en herhaling bij de kleinere maat zijn interpretaties.", betrouwbaarheid = "C" }
 "rand_m (plaats), hart_m, zuiltjes_m, muurpijler_m" = { bron = "HUA 959-3211, F65729, F65730, F65731 en F65733", methode = "Van het blad. F65730 (perron) en F65729, F65731 en F65733 (plein) geven dezelfde plaats op 5 cm. In de hoek met de kopwand tekent het blad het zuiltje op x 14,33. Daar staat in het model (en op F65730) de gemetselde pijler van het gewelf, het zuiltje schuift 0,17 m en staat er nu vlak naast", betrouwbaarheid = "A" }
 "dwars_m" = { bron = "HUA 959-3211, rechterhelft", methode = "Dikte en plaats van het blad. De onderkant staat op geen tekening. In de middenbeuk is de muurpijler op F33161 tot 11,6 m vrij te zien, dus het muurtje begint daarboven; in de zijbeuken op de geboorte van de grote boog, omdat F65733 daaronder niets toont (C). De ronde hoek begint op de achterkant van de muur: op F65733 loopt er niets langs het zuiltje omlaag", betrouwbaarheid = "C" }
 "penant_m" = { bron = "HUA 959-3211", methode = "Breedte en uitstek van het blad, het hart op dat van het zuiltje. Op F33161 is het voorvlak te zien van het loopvlak tot 11,6 m, met de steenbanden eromheen. Daarboven doorgetrokken tot de zoldering (C)", betrouwbaarheid = "B" }
@@ -883,9 +886,15 @@ roedeneus = { velden = "roedeneus_m", bron = "F65731 en F65729; tussenregel van 
 tandtrede = { velden = "tandtrede_m", bron = "F65731; tandjes van het plaatskaartenbureau", methode = "Tandlijst van de schuine kant rechtgevouwen en per tandje over elkaar gelegd (hart op hart 0,075 m). Onder elk tandje ligt een tweede, zwakkere lichte plek die verder terug ligt. Het bureau heeft daar een trede. Diepte uit de zijwaartse verschuiving: ca. 0,09 m, met een speling van 0,01 m", betrouwbaarheid = "C" }
 
 [lambrisering]
-bron = "F33161 en F65730, kranten van 1894"
-methode = "Voor de kijker los van de betimmering. Hoogte tot circa de helft van de deuropening. Makkumer glazuur, patroon en kleuren geïnterpreteerd."
+bron = "RAN F65731, F33161, F65729 en F65730, HUA 172199, Algemeen Handelsblad 8-8-1894, OKS BCT 2129"
+methode = "Vier dubbele rijen tussen lichte biezen, twee onder de ramen. Werktekening met bloem 120, bogen 121, leeuw 122, gekroonde W en vruchttak 126 uit de Makkumer voorbeeldkist. Het ronde teken volgt de oudere overtrek op basis van HUA 172199. De lage en hoge velden houden dezelfde tegelmaat. Kleuren naar de voorbeelden, met iets donkerder glazuurgrond en meer verschil tussen geel en lichtblauw naar F33161. Verdeling, kleur, duiding van het ronde teken en profiel C."
 betrouwbaarheid = "C"
+bies_m = 0.014       # B. F33161 en F65731, smalle lichte zoom boven en onder het veld
+lijst_rgb = [0.057, 0.050, 0.040]   # C. Donkere rand, veel donkerder dan de plint, HUA 172199
+lijst_ruw = 0.265    # C. De smalle doorlopende lichtstreep op de ronding
+# Fractie van de hoogte en uitsteek in m. Silhouet HUA 172199 (x 280-332, y 2075-2127).
+# Bestaande hoogte 5 cm en uitsteek 4 cm aangehouden. De ronding tussen de meetpunten is C.
+lijstprofiel = [[0, 0], [0, 0.027], [0.045, 0.032], [0.13, 0.037], [0.27, 0.039], [0.47, 0.040], [0.66, 0.039], [0.81, 0.036], [0.90, 0.031], [0.93, 0.023], [1, 0.020], [1, 0]]
 
 [betimmering]
 bron = "F33161, F65731, ZN36252 en F65730"
@@ -1119,7 +1128,7 @@ petroleum_schijf_m = "F65730. Op F65729 is de rand onscherp, 0,41 m of meer (B).
 
 [kleur]
 bron = "Tonen van F65730, F65729 en F33162; kleur van de zuilen: Rotterdamsch Nieuwsblad 2-5-1894 (grijsgeel); verder kleurinterpretatie C"
-methode = "Licht kalkpleister, donkere grijze steen voor banden en bogen, grijsgele zuilen, lichte steen voor de ringen van de zuiltjes en roomwit schilderwerk. Licht en donker van de steen zijn gemeten ten opzichte van de pleister ernaast op F65730 en F65729, met het model omgerekend naar een plaat die rood niet ziet. De baksteen is sinds 25-12-2026 op verzoek van de gebruiker precies die van de buitenkant: zelfde kleuren, zelfde stenen, zelfde vuil (materialen.baksteen met verband). Op F65731 staan de ribben ook heel donker tegen de pleister. Warme bruine beits naar de donkere kozijnen in gebouw.toml. Gepatineerd metaal, melkglas en okerkleurig papier. Wit marmer ivoor, blauwe steen koel grijsblauw. Makkumer vierpas in gedempt groen, oker en roomwit, enkele blekere vervanging. Bruine vernis met honingkleurige slijtranden. Gewelf lichter dan wand met grijsbruin vuil. Glas licht grijsgroen met warmer en koeler gekleurde ruitjes. Kleuren, verwering en motieven zijn invulling C. Lineair RGB."
+methode = "Licht kalkpleister, donkere grijze steen voor banden en bogen, grijsgele zuilen, lichte steen voor de ringen van de zuiltjes en roomwit schilderwerk. Licht en donker van de steen zijn gemeten ten opzichte van de pleister ernaast op F65730 en F65729, met het model omgerekend naar een plaat die rood niet ziet. De baksteen is sinds 25-12-2026 op verzoek van de gebruiker precies die van de buitenkant: zelfde kleuren, zelfde stenen, zelfde vuil (materialen.baksteen met verband). Op F65731 staan de ribben ook heel donker tegen de pleister. Warme bruine beits naar de donkere kozijnen in gebouw.toml. Gepatineerd metaal, melkglas en okerkleurig papier. Wit marmer ivoor, blauwe steen koel grijsblauw. Makkumer blad- en stermotief in gedempt groen, oker en roomwit. Bruine vernis met honingkleurige slijtranden. Gewelf lichter dan wand met grijsbruin vuil. Glas licht grijsgroen met warmer en koeler gekleurde ruitjes. Kleuren, verwering en motieven zijn invulling C. Lineair RGB."
 betrouwbaarheid = "C"
 gewelfkalk = [0.68, 0.617, 0.514]
 kalk = [0.615, 0.552, 0.455]
@@ -1154,9 +1163,9 @@ vloerdeel = [0.105, 0.072, 0.049]         # dof en grijsbruin
 
 [tegels]
 bron = "HUA 959-3210, F65730, F65731, F33161 en beschrijving 1894"
-methode = "Afgeleid uit de schaal. De indeling van de vloer staat in [tegels.vloer]. Wit marmer, blauwe steen en Makkumer tegels uit de kranten. Maat van het ruitmotief geschat uit de deur op F33161."
+methode = "Afgeleid uit de schaal. De indeling van de vloer staat in [tegels.vloer]. Wit marmer, blauwe steen en Makkumer tegels uit de kranten. Vier dubbele rijen op F65731, F65730, F65729 en F33161. Haakse voegen op HUA 172199. Nominale tegelmaat uit (1,420 - 0,050 - 0,045 - 0,250 - 2 × 0,014) / 8 m."
 betrouwbaarheid = "B"
-ruit_m = 0.135
+ruit_m = 0.130875   # B. Circa 13 cm inclusief voeg, rekenmaat voor het volledige veld
 # grondkleur van de vloerplaten; ader en slijtage komen er in de shader bij
 marmer = [0.58, 0.55, 0.475]
 blauwe_steen = [0.355, 0.365, 0.36]
@@ -1254,6 +1263,8 @@ kapiteelhoogte. De betimmering van de wachtkamer volgt F33162.
 
 # Kapiteel van de acht grote zuilen. De vorm staat in bouwlib/beelden/zuilkapiteel.py.
 [zuilkapiteel]
+ramshoorn_middenboog = true                      # Hoofdschakelaar voor de nieuwe kop
+ramshoorn_alle = true                            # Uit voor alleen de oorspronkelijke proef op N3
 bron = "F65730 (1895, twee zuilen), F65731 (1892, twee zuilen), F65729 (1895) en F33161"
 methode = "Onder elke boog een dierenkop met ramshoorns, wollokken en een open bek, met een lang blad over de halsring. Aan de twee kanten van de muur een console tussen twee voluten, die als een tong over de halsring rolt. Daarvan zijn er twee ontwerpen: schild (rij schijfjes) en blad (overhangend acanthusblad), met onder de tong een slinger of een palmet. Eén kwart is geboetseerd en gespiegeld. Zie [zuilkapiteel.verantwoording]."
 betrouwbaarheid = "B"
@@ -1261,11 +1272,13 @@ muur = "palmet"                                   # de vier muurzuilen: blad en 
 vrij = { zuid = ["palmet", "schild"], noord = ["schild", "blad"] }      # per as: de zuil aan de pleinkant en die aan de perronkant; palmet = blad met palmet
 
 [zuilkapiteel.verantwoording]
+"ramshoorn_alle" = { bron = "F65730, F65731, F65729 en HUA 959-3210", methode = "Per rij één dier op elke muurzuil en twee op elke vrije zuil. De kapiteelvarianten volgen vrij en muur. Dezelfde kop op alle twaalf plekken is een reconstructiekeuze. Z4 achter de loketten is afgeleid van N4.", betrouwbaarheid = "C" }
+"ramshoorn_middenboog" = { bron = "RAN F65730 en F65731, F33161 als breedtecontrole", methode = "Proef B aan de middenboog. De hoofdvorm, hoornwinding en positie van de mond volgen de foto’s (B). Oogleden, liprand, ritme van de groeven en verschillen links en rechts zijn interpretaties (C). In de losse proef komt de andere kop uit het bestaande kwart.", betrouwbaarheid = "B" }
 "opbouw en hoofdmaten" = { bron = "F65730, F65731, F33161", methode = "Punten op twee of drie foto's tegelijk, met de opgeloste camera's: hoeken van de console, voluut (hart 0,345 m uit de as, 0,187 m opzij en 0,283 m onder de bovenkant van de dekplaat), neus, hoorn, mondhoek en onderkaak. Verschil tussen de foto's 1 tot 3 cm; de zuilen zijn met de hand gehakt en onderling niet gelijk", betrouwbaarheid = "A" }
 "kop" = { bron = "F65730, F65731, F33161", methode = "Zijaanzicht: gemiddelde van twee foto's. Breedte: het schuine zicht op F65730, waar de verre kant van de snuit in de omtrek ligt. Oogkas, neusvleugel, mondhoek en plooien liggen op F65730 op hun plaats. Recht van voren is er alleen F33161, en die is onscherp. De oogleden zijn daarom ingevuld", betrouwbaarheid = "B" }
 "blad op de kelk" = { bron = "F65730, F65731", methode = "Tussen de console en het dier: ronde top 0,31 m onder de bovenkant van de dekplaat, en drie lobben met inkepingen op 0,39 en 0,48 m. Dezelfde inkeping is op twee zuilen van F65730 gemeten; daarna het gemiddelde", betrouwbaarheid = "B" }
 "halsring" = { bron = "F65730, F65731", methode = "Profiel: een ronde rol van 4,9 cm hoog, een smalle holte en een lijstje van 0,9 cm. De buitenrand ligt op F65731 op dezelfde plaats als in het model (straal 0,287 m)", betrouwbaarheid = "B" }
-"vrij, muur" = { bron = "F65730, F65731, F65729", methode = "Noordas: schild op de pleinzuil (F65730, F65731, F65729), blad met slinger op de perronzuil (F65730, F65731). Zuidas: blad met palmet op de pleinzuil (F65730, recht van voren), schild op de perronzuil (F65730; daar staat een kleine palmet in het veld in plaats van de schijfjes). Muurzuilen: noordas aan het perron (F65731) en aan het plein (F65729) hebben het blad, en aan de muurkant geen dier. De twee muurzuilen op de zuidas zijn niet te zien en gelijk gehouden (C)", betrouwbaarheid = "B" }
+"vrij, muur" = { bron = "F65730, F65731, F65729", methode = "Noordas: schild op de pleinzuil (F65730, F65731, F65729), blad met slinger op de perronzuil (F65730, F65731). Zuidas: blad met palmet op de pleinzuil (F65730, recht van voren), schild op de perronzuil (F65730; daar staat een kleine palmet in het veld in plaats van de schijfjes). Muurzuilen: noordas aan het perron (F65731) en aan het plein (F65729) hebben het blad, en aan de muurkant geen dier. Zuidas aan het plein op F65731 links achterin (x 723–973, y 1730–1955): kop in profiel aan de boogkant (B), hoornkrul ingevuld (C). Aan de perronkant gaat het kapiteel schuil achter het loketdak en volgt het model de noordas (C)", betrouwbaarheid = "B" }
 "blad" = { bron = "F65730, F65731", methode = "Punt van het blad 0,40 m uit de as en 0,456 m onder de bovenkant van de dekplaat, uit drie foto's met 1 cm verschil; zijlobben tot 0,43 m, bolling 0,51 m uit de as, halve breedte 0,11 m, bovenaan twee krullen met een oog op 0,04 m uit het midden. De nerven en de ronde punten zijn naar het licht en donker op de foto ingevuld", betrouwbaarheid = "B" }
 "hanger onder het dier" = { bron = "F65730, F65731", methode = "Omtrek uitgerold op de schacht, op twee zuilen van F65730: een gladde tong uit de kaak over de ring, opzij een blad met drie hoekige holle lobben, een klok met een scherpe middenrib en opzij een voluut, een lensje en een kleine klok met plooien, tot 1,13 m onder de bovenkant van de dekplaat", betrouwbaarheid = "B" }
 "slinger onder de console" = { bron = "F65731, F65730", methode = "Onder het schild twee klokjes in elkaar, van onderen hol, en daaruit een knop, tot 0,93 m onder de bovenkant van de dekplaat. Onder het blad een steel met aan elke kant een hol, omgekruld blad, een ring en een dennenappel, tot 0,985 m", betrouwbaarheid = "B" }

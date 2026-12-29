@@ -5258,7 +5258,7 @@ ring_m = 0.61
 banden_m = [[7.49, 7.68], [8.07, 8.22]]
 gordingkoppen_m = [1.37, 3.88]
 nissen_m = [[0.0, 0.55, 9.30], [0.703, 0.53, 9.26], [1.348, 0.46, 9.16], [1.917, 0.40, 9.03], [2.442, 0.37, 8.87], [2.94, 0.35, 8.69], [3.42, 0.33, 8.49], [3.87, 0.29, 8.24], [4.27, 0.27, 7.99]]   # hart, breedte, kruin
-vensters = 2                       # in de middelste nis en die ernaast
+vensters = 0                       # alle zeventien nissen zijn blind
 venster_m = [0.27, 7.43, 8.66]
 [bouwdeel.noordkop.trapgevel]
 voet_m = 7.05
@@ -5659,7 +5659,7 @@ ring_m = 0.60
 banden_m = [[7.49, 7.68], [8.07, 8.22]]
 gordingkoppen_m = [1.38, 3.90]
 nissen_m = [[0.0, 0.55, 9.15], [0.68, 0.51, 9.12], [1.33, 0.45, 9.03], [1.93, 0.43, 8.92], [2.50, 0.38, 8.78], [3.00, 0.32, 8.58], [3.48, 0.31, 8.37], [3.92, 0.29, 8.13], [4.30, 0.26, 7.85]]
-vensters = 2
+vensters = 0                       # alle zeventien nissen zijn blind
 venster_m = [0.25, 7.40, 8.70]
 [bouwdeel.zuidkop.trapgevel]
 voet_m = 7.00
