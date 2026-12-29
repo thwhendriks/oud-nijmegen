@@ -1636,3 +1636,193 @@ figcaption .links {
     font-size: 10px;
   }
 }
+/* Eén kijkvenster voor de gestapelde bouwlagen */
+:root {
+  scrollbar-gutter: stable;
+}
+#mapscroll {
+  overflow-anchor: none;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+#mapscroll::-webkit-scrollbar {
+  display: none;
+}
+#mapscroll.zoomed {
+  cursor: grab;
+}
+#mapscroll.dragging,
+#mapscroll.dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+#drawing {
+  position: relative;
+  user-select: none;
+}
+.aligned #drawing {
+  padding: 0;
+}
+#drawing .trace,
+#drawing .faintRail {
+  stroke: #adbbb1;
+  stroke-width: 0.9;
+  vector-effect: non-scaling-stroke;
+  fill: #edf0e9;
+  pointer-events: none;
+}
+#drawing .faintRail {
+  stroke: #c7cfc5;
+  fill: none;
+}
+#drawing [data-locator] {
+  fill-opacity: 0.48;
+  stroke-width: 1.55;
+  stroke-dasharray: 4 3;
+}
+#drawing :is([data-room='D2-20'], [data-room='D3-02'])[data-locator] {
+  fill: none;
+  pointer-events: stroke;
+}
+#drawing [data-room^='M-'] {
+  stroke-dasharray: 3 2;
+}
+#drawing .selected {
+  stroke-width: 2.4;
+}
+#map .bar {
+  border-bottom: 0;
+  padding-bottom: 8px;
+}
+#map #region {
+  font-weight: 600;
+  background-color: var(--wash);
+  color: var(--teal);
+  flex: 1.25;
+  max-width: 330px;
+}
+#map #view {
+  max-width: min(220px, 100%);
+  font-size: 13px;
+  font-weight: 520;
+  flex: 0 1 199px;
+  min-height: 34px;
+  background-color: var(--paper);
+}
+.comparebar {
+  padding: 0 15px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.comparebar .zoom {
+  margin: 0;
+}
+#fixedhint {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  line-height: 1.35;
+}
+#fixedhint {
+  font-size: 13px;
+  color: var(--sub);
+  margin-right: auto;
+}
+#fixedhint svg {
+  color: var(--teal);
+  flex: none;
+}
+#towerStages button[aria-pressed='true'] {
+  background: var(--teal);
+  color: white;
+  border-color: var(--teal);
+}
+#towerStages {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 10px 6px;
+  border-top: 1px solid var(--rule);
+}
+#towerStages button {
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 34px;
+}
+@media (hover: hover) and (pointer: fine) {
+  #towerStages button[aria-pressed='true']:hover {
+    background-color: var(--dark);
+  }
+}
+@media (max-width: 840px) {
+  .comparebar {
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  #map #view {
+    flex-basis: 100%;
+    max-width: 100%;
+    font-size: 16px;
+    min-height: 42px;
+  }
+}
+@media (max-width: 600px) {
+  #map #region {
+    max-width: none;
+  }
+  #fixedhint {
+    font-size: 12px;
+    gap: 5px;
+  }
+  #map .comparebar .zoom {
+    margin: 0;
+  }
+  #map .zoom button {
+    min-width: 34px;
+  }
+  #towerStages {
+    gap: 4px;
+  }
+  #towerStages button {
+    font-size: 12px;
+    padding: 5px 7px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 385px) {
+  #fixedhint svg {
+    display: none;
+  }
+  .comparebar {
+    gap: 6px;
+  }
+  #map .zoom button {
+    min-width: 32px;
+  }
+}
+#drawing .space:focus {
+  outline: none;
+}
+#drawing .space:focus-visible {
+  stroke: #92360f;
+  stroke-width: 3px;
+}
+#drawing svg.enlarged > g:not([data-station], .zoomLabels),
+#drawing svg.enlarged > :is(path, circle) {
+  display: none;
+}
+#drawing .zoomLabels text {
+  fill: #122e2b;
+  paint-order: stroke;
+  stroke: #fffef9ad;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  letter-spacing: 0;
+}
+#drawing .zoomLabels text,
+#drawing .zoomLabels {
+  pointer-events: none;
+}
