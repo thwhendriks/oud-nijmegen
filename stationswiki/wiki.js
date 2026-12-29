@@ -60,6 +60,169 @@ const isFront = (k) => !!C[k]?.outside,
   grade = (k) => C[k].grades[mode.value] || 'n'
 const frontView = (k) => (C[k].phase === 'Eerder' ? 'oud' : 'plein')
 const { render, zones } = teken()
+// Niveau en detailblad hebben eigen deelbare adressen. Bestaande kamercodes blijven werken.
+let floor = 'overzicht',
+  browsing = false,
+  originalViews
+const onLevel = () => floor !== 'overzicht'
+const levelPath = (level, detail = '', room = '') =>
+  '#niveau/' + level + (detail ? '/' + detail : '') + (room ? '/' + room : '')
+function setFloor(level, detail = '') {
+  if (!originalViews) originalViews = Object.fromEntries([...view.options].map((o) => [o.value, o.text]))
+  const options = floors[level].views || originalViews
+  $('scope').options[0].text = level === 'overzicht' ? 'Hele station en plein' : 'Alles op dit blad'
+  if (level !== floor) {
+    view.replaceChildren(...Object.entries(options).map(([id, t]) => new Option(t, id)))
+    floor = level
+  }
+  view.value = has(options, detail) ? detail : Object.keys(options)[0]
+  scale = 1
+  tint = ''
+  mapped = false
+  for (const a of $('levels').querySelectorAll('a')) {
+    if (a.dataset.level === level) a.setAttribute('aria-current', 'page')
+    else a.removeAttribute('aria-current')
+  }
+}
+function initLevels() {
+  $('levels').innerHTML = Object.entries(floors)
+    .map(
+      ([slug, f]) =>
+        '<a href="' +
+        levelPath(slug) +
+        '" data-level="' +
+        slug +
+        '">' +
+        (f.nr ? '<span>' + f.nr + '</span>' : '') +
+        esc(f.short) +
+        '</a>',
+    )
+    .join('')
+  setFloor('overzicht')
+}
+function roomLevels(id) {
+  return levelsFor(id)
+    .map((level) => {
+      const f = floors[level]
+      const detail = isFront(id)
+        ? 'plein'
+        : level === floor && shown.has(id)
+          ? view.value
+          : Object.keys(f.views)[0]
+      return (
+        '<a href="' +
+        levelPath(level, detail, id) +
+        '" title="Toon op de kaart">' +
+        (f.nr ? f.nr + ' · ' : '') +
+        esc(f.short) +
+        '</a>'
+      )
+    })
+    .join('')
+}
+async function shareLink(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    msg('Link gekopieerd.')
+  } catch {
+    const box = $('copytext')
+    box.value = text
+    box.hidden = false
+    box.select()
+    msg('Kopieer de geselecteerde link.')
+  }
+}
+function indexOfFloor() {
+  const f = floors[floor],
+    first = Object.keys(f.views || originalViews)[0] === view.value
+  const title = first ? f.name : view.options[view.selectedIndex].text
+  const visible = order.filter((k) => shown.has(k))
+  const sourceLinks = (f.sources || [])
+    .map((k) => '<a href="#bronnen/' + k + '">' + esc(S[k].title) + '</a>')
+    .join('')
+  const groupList = uniq(visible.map((k) => C[k].group))
+    .map((group) => {
+      const list = visible.filter((k) => C[k].group === group)
+      return (
+        '<section><h3>' +
+        esc(group) +
+        '</h3>' +
+        list
+          .map((k) => '<a href="#' + k + '"><span>' + k + '</span>' + esc(C[k].title) + '</a>')
+          .join('') +
+        '</section>'
+      )
+    })
+    .join('')
+  const extra =
+    first && f.extra
+      ? block(
+          'Nog te lokaliseren',
+          '<div class="tags">' + f.extra.map((k) => keyLink(k)).join('') + '</div>',
+        )
+      : ''
+  const description = first
+    ? f.description
+    : floor === 'ondergronds' && view.value === 'kelders'
+      ? 'De tekeningen tonen afzonderlijke locaties. Vraagtekens markeren een onzekere omvang of toegang.'
+      : floor === 'verdieping' && view.value === 'machinist'
+        ? 'Plattegrond uit 1892. De indeling na de brand van 1934 is onzeker.'
+        : floor === 'torens'
+          ? f.description
+          : 'Kies een onderdeel op de kaart of in de lijst voor de bronnen en de toelichting.'
+  $('card').innerHTML =
+    '<div class="head"><div><div class="eyebrow">Plattegrond · ' +
+    visible.length +
+    ' onderdelen</div><h1>' +
+    esc(title) +
+    '</h1></div><button class="primary" id="shareLevel">Kopieer kaartlink</button></div><textarea hidden readonly id="copytext" aria-label="Kaartlink"></textarea><p>' +
+    esc(description) +
+    '</p><div class="floorlist">' +
+    groupList +
+    '</div>' +
+    extra +
+    block('Tekeningen bij dit niveau', sourceLinks ? '<div class="tags">' + sourceLinks + '</div>' : '')
+  $('shareLevel').onclick = () => shareLink(location.href.split('#')[0] + levelPath(floor, view.value))
+}
+function openFloor(level, detail, id) {
+  setFloor(level, detail)
+  $('scope').value = $('narrow').value = ''
+  browsing = true
+  section = ''
+  activeGroup = ''
+  unfold(true, false)
+  if (id && shown.has(id)) {
+    chosen = id
+    browsing = false
+    layout(true)
+  }
+  const path = levelPath(floor, view.value, browsing ? '' : chosen)
+  $('tabMap').href = path
+  $('items').scrollTop = 0
+  sidebar(!browsing)
+  if (browsing) indexOfFloor()
+  else renderCard()
+  document.title = $('card').querySelector('h1').textContent + ' · Station Nijmegen'
+  if ($('map').getBoundingClientRect().top < 0) window.scrollTo(0, 0)
+}
+function floorNotice() {
+  if (!onLevel()) return ''
+  if (view.value === 'plein')
+    return 'Schematische ligging van de bijgebouwen. Lichte vormen zijn onderzoeksgebieden.'
+  if (floor === 'torens')
+    return 'Bouwdelen per toren. Vloeren en toegang boven de bordessen zijn onzeker.'
+  if (floor === 'kap') return 'Verschillende kaphoogten. Niet overal is een vloer aangetoond.'
+  if (floor === 'ondergronds')
+    return view.value === 'tunnels'
+      ? 'Grijze contouren tonen de perrons erboven.'
+      : 'Losse uitsneden. Een vraagteken markeert een onzekere ruimte.'
+  if (floor === 'verdieping')
+    return ['boven', 'machinist'].includes(view.value)
+      ? 'Machinistenwoning volgens het ontwerp van 1892. Indeling na 1934 onzeker.'
+      : 'De hoogte van de zolders verschilt van die van de woningen.'
+  return 'Plein, perrons en ingangen op straatniveau.'
+}
+
 const keyLink = (k, title) => '<a href="#' + k + '">' + esc(title || k + ' · ' + C[k].title) + '</a>'
 const ext = (u, t) =>
   u ? '<a target="_blank" rel="noopener" href="' + esc(u) + '">' + esc(t) + ' ↗</a>' : ''
@@ -232,20 +395,30 @@ function sidebar(scroll = false) {
     const d = C[k]
     return (
       (!scope || [d.group, d.part].includes(scope)) &&
-      (!mapped || shown.has(k)) &&
+      (!(mapped || onLevel()) || shown.has(k)) &&
       (!tint || (has(facts, k) && grade(k) === tint))
     )
   })
-  $('count').textContent = filtered.length + ' / ' + keys.length
+  $('count').textContent =
+    onLevel() && filtered.length === shown.size
+      ? shown.size + ' op dit blad'
+      : filtered.length + ' / ' + (onLevel() ? shown.size : keys.length)
   $('mobile').replaceChildren(
     new Option('Kies een onderdeel…', ''),
     ...filtered.map((k) => new Option(k + ' · ' + C[k].title, k)),
   )
-  $('mobile').value = filtered.includes(chosen) ? chosen : ''
+  $('mobile').value = !browsing && filtered.includes(chosen) ? chosen : ''
   let list = ''
   for (const g of uniq(filtered.map((k) => C[k].group))) {
     const ks = filtered.filter((k) => C[k].group === g)
-    const opened = q || scope || mapped || tint || groupsOpen.has(g) || ks.includes(chosen)
+    const opened =
+      q ||
+      scope ||
+      mapped ||
+      tint ||
+      groupsOpen.has(g) ||
+      (!browsing && ks.includes(chosen)) ||
+      (onLevel() && shown.size < 40)
     list +=
       '<details data-group="' +
       esc(g) +
@@ -262,7 +435,7 @@ function sidebar(scroll = false) {
             '<a href="#' +
             k +
             '" ' +
-            (chosen === k ? 'aria-current="page"' : '') +
+            (!browsing && chosen === k ? 'aria-current="page"' : '') +
             '><span class="num">' +
             k +
             '</span><span>' +
@@ -273,12 +446,19 @@ function sidebar(scroll = false) {
       '</details>'
   }
   $('items').innerHTML =
-    list || '<p class="hint">Geen resultaat. Probeer een andere zoekterm of herstel de filters.</p>'
+    list ||
+    (onLevel()
+      ? '<p class="hint">Geen resultaat op dit blad. <a href="#niveau/overzicht">Naar alle niveaus</a></p>'
+      : '<p class="hint">Geen resultaat. Probeer een andere zoekterm of herstel de filters.</p>')
   $('reset').hidden = !(q || scope || mapped || tint)
   $('mobile').disabled = !filtered.length
   if (!filtered.length) $('mobile').options[0].text = 'Geen onderdelen gevonden'
   if (innerWidth <= 840 && (q || scope)) openFilters(true)
-  $('onmap').textContent = mapped ? 'Alle onderdelen' : 'Toon kaartselectie in lijst'
+  $('onmap').textContent = onLevel()
+    ? 'Alle niveaus'
+    : mapped
+      ? 'Alle onderdelen'
+      : 'Toon kaartselectie in lijst'
   const cur = $('items').querySelector('[aria-current]')
   if (scroll && cur) {
     const box = $('items').getBoundingClientRect(),
@@ -295,7 +475,8 @@ $('items').addEventListener(
       $('scope').value ||
       $('narrow').value ||
       tint ||
-      mapped
+      mapped ||
+      onLevel()
     )
       return
     const g = e.target.dataset.group
@@ -330,6 +511,10 @@ $('mobile').onchange = (e) => {
   if (e.target.value) selectCard(e.target.value)
 }
 $('onmap').onclick = () => {
+  if (onLevel()) {
+    location.hash = 'niveau/overzicht'
+    return
+  }
   const v = !mapped
   resetSide()
   mapped = v
@@ -355,7 +540,7 @@ function plaza(compact = false) {
       '<a href="#' +
       k +
       '" class="' +
-      (chosen === k ? 'open' : '') +
+      (!browsing && chosen === k ? 'open' : '') +
       '" aria-label="' +
       esc(C[k].title) +
       '"><title>' +
@@ -394,20 +579,26 @@ function legend() {
   $('legend').innerHTML = front
     ? ''
     : Object.entries(grades)
-        .map(
-          ([v, t]) =>
+        .map(([v, t]) => {
+          const n = Object.keys(facts).filter(
+            (k) => (!onLevel() || shown.has(k)) && grade(k) === v,
+          ).length
+          return (
             '<button data-tint="' +
             v +
             '" aria-pressed="' +
             (v === tint) +
-            '"><i class="dot ' +
+            '" ' +
+            (n ? '' : 'disabled') +
+            '><i class="dot ' +
             v +
             '"></i>' +
             t +
             ' · ' +
-            Object.keys(facts).filter((k) => grade(k) === v).length +
-            '</button>',
-        )
+            n +
+            '</button>'
+          )
+        })
         .join('') + (view.value === 'all' ? '<span><i class="dot o"></i> Plein</span>' : '')
 }
 $('legend').onclick = (e) => {
@@ -460,12 +651,20 @@ function layout(seek = false) {
     shown = new Set()
     sheet.replaceChildren()
     $('fore').replaceChildren()
-    if (dirs.includes(view.value)) shown = render()
+    if (dirs.includes(view.value) || (onLevel() && !['plein', 'oud'].includes(view.value)))
+      shown = render(floor, browsing ? '' : chosen)
     if (view.value === 'all') plaza(true)
     else if (['plein', 'oud'].includes(view.value)) plaza()
   }
   draw()
-  if (seek && !shown.has(chosen)) {
+  if (seek && !browsing && onLevel() && !shown.has(chosen)) {
+    setFloor(
+      levelsFor(chosen).includes(floor) ? floor : levelsFor(chosen)[0] || 'overzicht',
+      isFront(chosen) ? 'plein' : '',
+    )
+    draw()
+  }
+  if (seek && !browsing && !onLevel() && !shown.has(chosen)) {
     if (isFront(chosen)) {
       view.value = frontView(chosen)
       draw()
@@ -500,19 +699,21 @@ function layout(seek = false) {
     (areas.length === 1 ? 'onderdeel met onzekere ligging' : 'onderdelen met onzekere ligging')
   $('uncertain').innerHTML = areas.map((k) => keyLink(k, C[k].title)).join('')
   $('mapinfo').textContent =
-    (!shown.has(chosen)
+    (!browsing && !shown.has(chosen)
       ? 'Gekozen onderdeel niet op dit blad. '
-      : zones[chosen]
+      : !browsing && zones[chosen]
         ? zones[chosen][1] + ' '
         : '') +
-    (view.value === 'oud'
-      ? 'Vroegere aanleg, schematisch.'
-      : view.value === 'plein'
-        ? 'Schematisch · lichtere vormen zijn onderzoeksgebieden.'
-        : 'Schematische kaart · aantallen voor alle 156 binnenruimtes.')
+    (onLevel()
+      ? floorNotice()
+      : view.value === 'oud'
+        ? 'Vroegere aanleg, schematisch.'
+        : view.value === 'plein'
+          ? 'Schematisch · lichtere vormen zijn onderzoeksgebieden.'
+          : 'Schematische kaart · aantallen voor alle 156 binnenruimtes.')
   legend()
-  if (mapped) sidebar()
-  if (seek && $('mapscroll').scrollWidth > $('mapscroll').clientWidth) {
+  if (mapped || onLevel()) sidebar()
+  if (seek && !browsing && $('mapscroll').scrollWidth > $('mapscroll').clientWidth) {
     const scroll = $('mapscroll'),
       target = $('fore').querySelector('.open rect') || sheet.querySelector('.selected')
     const delta = target
@@ -544,6 +745,10 @@ function unfold(flag, seek = true) {
 }
 $('fold').onclick = () => unfold($('mapbody').hidden)
 view.onchange = () => {
+  if (onLevel() || browsing) {
+    location.hash = levelPath(floor, view.value)
+    return
+  }
   scale = 1
   tint = ''
   mapped = false
@@ -999,7 +1204,9 @@ function renderCard() {
     esc(d.group) +
     '<span>' +
     esc(d.phase) +
-    '</span></div><h1 tabindex="-1">' +
+    '</span>' +
+    roomLevels(chosen) +
+    '</div><h1 tabindex="-1">' +
     esc(d.title) +
     '</h1><p class="status">' +
     (has(facts, chosen) ? '<i class="dot ' + d.grades.recon + '"></i>' : '') +
@@ -1042,16 +1249,7 @@ function renderCard() {
     $('share').onclick = async () => {
       const text =
         location.href.split('#')[0] + '#' + chosen + (section ? '/' + encodeURIComponent(section) : '')
-      try {
-        await navigator.clipboard.writeText(text)
-        msg('Link naar dit onderdeel gekopieerd.')
-      } catch {
-        const box = $('copytext')
-        box.value = text
-        box.hidden = false
-        box.select()
-        msg('Kopieer de geselecteerde link.')
-      }
+      await shareLink(location.hash.startsWith('#niveau/') ? location.href : text)
     }
 }
 $('card').onchange = (e) => {
@@ -1196,7 +1394,9 @@ function reader(k, anchor = '') {
   const table = k.endsWith('.csv')
   $('reader').innerHTML =
     '<div class="links"><a href="#onderzoek">← Onderzoek</a>' +
-    keyLink(chosen, 'Terug naar ' + C[chosen].title) +
+    (browsing
+      ? '<a href="' + esc($('tabMap').getAttribute('href')) + '">Terug naar de kaart</a>'
+      : keyLink(chosen, 'Terug naar ' + C[chosen].title)) +
     (publicSite ? '' : ext(u, 'Afzonderlijk openen')) +
     '</div><h1>' +
     esc(d.title) +
@@ -1353,6 +1553,7 @@ document.addEventListener('click', (e) => {
   }
 })
 function route() {
+  if (!originalViews) initLevels()
   const parts = location.hash
     .slice(1)
     .split('/')
@@ -1391,6 +1592,11 @@ function route() {
       ' · Station Nijmegen'
     return
   }
+  if (k === 'niveau' && has(floors, part)) {
+    openFloor(part, extra, parts[3])
+    return
+  }
+  browsing = false
   k = (k || 'B1-04').toUpperCase()
   if (!has(C, k)) {
     msg('Onbekende kaart. De hal is geopend.')
@@ -1403,10 +1609,17 @@ function route() {
   activeGroup = ''
   $('tabMap').href = '#' + chosen
   document.title = chosen + ' · ' + C[k].title + ' · Station Nijmegen'
+  const possible = levelsFor(k)
+  if (onLevel() && !possible.includes(floor))
+    setFloor(possible[0] || 'overzicht', isFront(k) ? frontView(k) : '')
+  else if (!onLevel() && !shown.has(k) && possible.length && possible[0] !== 'begane-grond')
+    setFloor(possible[0])
   if (!filtered.includes(chosen)) resetSide()
   if (isFront(k) && !shown.has(k)) view.value = frontView(k)
-  if (!isFront(k) && !dirs.includes(view.value)) view.value = has(facts, k) ? viewsFor(k)[0] : 'all'
-  if (!part && old === 'atlas' && change && $('mapbody').hidden) $('mapinfo').textContent = ''
+  if (!onLevel() && !isFront(k) && !dirs.includes(view.value))
+    view.value = has(facts, k) ? viewsFor(k)[0] : 'all'
+  if ($('mapbody').hidden && change) unfold(true)
+
   layout(true)
   sidebar(true)
   renderCard()
