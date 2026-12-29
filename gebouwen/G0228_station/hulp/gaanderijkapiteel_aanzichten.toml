@@ -1,0 +1,38 @@
+# Hart 2565 / 2062, planhelft met de overeenkomstige zuil op x = -11,82 m.
+# 118 bronpixels (1 m) op 4× de scanschaal. De camera snijdt onder de halsring.
+[[aanzicht]]
+naam = "schacht"
+camera = [0.0, 0.0, -0.55]
+kijkt = "-z"
+knip = 0.01
+maat_m = [1.0, 1.0]
+px_per_m = 472
+verberg = ["Kop main", "Kop gelijk", "Kop licht"]
+toelichting = "HUA 959-3211, planhelft links, uitsnede (2506, 2003), 118 × 118 px op viermaal de scanmaat. Vergelijk het hart en de doorsnede van de schacht. Rechts op het blad staat het gewelfplan."
+
+[[aanzicht]]
+naam = "voor"
+camera = [1.0, 0.0, -0.19]
+kijkt = "-x"
+maat_m = [0.52, 0.62]
+px_per_m = 2000
+verberg = ["Kop main", "Kop gelijk", "Kop licht"]
+toelichting = "Korte kant naar +X. De dekplaat is 296 mm breed en de schacht 245 mm. Twee pixels per millimeter."
+
+[[aanzicht]]
+naam = "achter"
+camera = [-1.0, 0.0, -0.19]
+kijkt = "+x"
+maat_m = [0.52, 0.62]
+px_per_m = 2000
+verberg = ["Kop main", "Kop gelijk", "Kop licht"]
+toelichting = "Korte kant naar −X. De doorlopende band staat nu rechts. Twee pixels per millimeter."
+
+[[aanzicht]]
+naam = "zij"
+camera = [0.0, -1.0, -0.19]
+kijkt = "+y"
+maat_m = [0.66, 0.62]
+px_per_m = 2000
+verberg = ["Kop main", "Kop gelijk", "Kop licht"]
+toelichting = "Beide snuiten, dekplaat van 508 mm, halsring en schacht. Het blad in het midden is aangevuld. Twee pixels per millimeter."

@@ -5,7 +5,7 @@ met een opengesperde muil: oren als schelpen in de hoeken van de dekplaat, een h
 met een rand. Onder de muil staat een plaat met een gat, die in twee benen over de halsring uitloopt. Op de lange kant rollen twee stelen
 uit in voluten, met een staand blad ervoor en dikke lokken langs de muil.
 
-Uit één blok gehakt (hakken.py). F65733 toont hetzelfde kapiteel twee keer, van dichtbij en verderop. Daaruit komen neus, oorrand, muil,
+Uit één blok gehakt (hakken.py). F65733 toont twee verschillende kapitelen, van dichtbij en verderop. Daaruit komen neus, oorrand, muil,
 lip, sleuven en voet in meters. De fijne lijnen staan hier in beeldpunten van F65733: na te meten op de foto, die zelf niet meedoet.
 De lange kant is op de foto alleen schuin te zien. Wat daar achter het blad verdwijnt is aangevuld (C).
 Assen: a = dwars op de muur, g = langs de muur, h = omhoog, met h = 0 op de bovenkant van de dekplaat.
@@ -16,7 +16,7 @@ import numpy as np
 
 from ..perron.beeldhouw import Klei
 from . import snijwerk as sn
-from .hakken import Foto, Vel, gat, glad, rol, ronde_kant, tabel, trap, uitklappen
+from .hakken import Foto, Vel, gat, glad, monster, rol, ronde_kant, tabel, trap, uitklappen
 from .relief import Relief
 
 HOOG = 0.380
@@ -148,7 +148,34 @@ def _wenkbrauw(kl):
     rol(kl, [(.0340, .2445, -.1000), (.0500, .2440, -.0900), (.0680, .2405, -.0790), (.0860, .2375, -.0695), (.1030, .2380, -.0605)], [.0160, .0172, .0172, .0150, .0085], k=0.010)
 
 
-def _voorhoofd(kl):
+def _ooraanzet(kl):
+    """Het dikke binnenblad loopt van het oor over in de band. Hol de schelp pas hierna uit."""
+    rol(kl, [(.063, .238, -.084), (.080, .238, -.073), (.093, .237, -.066),
+             (.103, .238, -.059), (.116, .242, -.049)],
+        [.015, .017, .0155, .012, .007], k=.008)
+
+
+def _wangprofiel(a, g, h):
+    """Reliëf onder de band, links in F65733. Verloop en diepte zijn ingevuld (C)."""
+    x = -a
+    zijde = trap((x-.042)/.023) * trap((.106-x)/.024)
+    voor = trap((g-.154)/.040) * trap((.285-g)/.022)
+    hoog = trap((h+.170)/.013) * trap((-.078-h)/.012)
+    # Schuin oplopende ondersnijding, dan een brede kom en een rug naar de mondhoek.
+    onder_band = -.0075 * np.exp(-((h+.104-.48*(x-.075))/.010)**2)
+    kom = -.004 * np.exp(-((h+.121)/.016)**2)
+    rug = .0055 * np.exp(-((h+.144+.50*(x-.075))/.011)**2)
+    return zijde * voor * hoog * (onder_band+kom+rug)
+
+
+def _wang(kl):
+    """Verplaats de bestaande huid langs g. Zo blijft de dunne buitenwang heel."""
+    wijk, P = kl._deel((-.108, .152, -.172), (-.040, .287, -.076))
+    P[..., 1] -= _wangprofiel(P[..., 0], P[..., 1], P[..., 2])
+    kl.f[wijk] = monster(kl, P)
+
+
+def _voorhoofd(kl, nieuw=False):
     """Aan één kant is het voorhoofd een vlak blok tot onder de haarlok, met een smalle gleuf naar het oor. Op het achterste kapiteel van
     F65733 zit dat blok aan de andere kant."""
     omtrek, voor = glad(BLOK + BLOK[:1])[:-1], glad(BLOK_G, 8)
@@ -158,7 +185,17 @@ def _voorhoofd(kl):
         voorkant = g - tabel(voor, a) - 0.10 * np.minimum(h + 0.085, 0) + 0.12 * np.maximum(h + 0.085, 0)
         return np.maximum(ronde_kant(sn.veelhoek(a, h, omtrek) * 0.95, voorkant, 0.013), 0.19 - g)
     kl.vorm((0.005, 0.18, -0.125), (0.10, 0.275, -0.035), blok, k=0.006)
-    gat(kl, FOTO.prik(kl, [(2473, 556), (2479, 552), (2483, 566), (2485, 584), (2488, 602), (2481, 608), (2475, 596), (2473, 577)]), NAAR, 0.014, schuin=0.20, k=0.004)
+    if nieuw:
+        # Op de blokzijde eindigt de gleuf boven de oorvoet. Geen diepe, rechte
+        # spleet door de hele aanzet. Positie op de scan B, diepte C.
+        lijn = [(2479, 558), (2476, 569), (2478, 582), (2483, 595), (2489, 601)]
+        vel = Vel(FOTO, 2458, 540, 2512, 620)
+        vel.dal(lijn, [2, 5, 6, 5, 2], [0, .003, .005, .003, 0])
+        vel.snede(lijn, [1, 3, 3, 2, 1], [0, .002, .003, .001, 0])
+        vel.zacht(.0007)
+        vel.leg(kl, (.060, .207, -.112), (.125, .280, -.030), recht=(.1, .4))
+    else:
+        gat(kl, FOTO.prik(kl, [(2473, 556), (2479, 552), (2483, 566), (2485, 584), (2488, 602), (2481, 608), (2475, 596), (2473, 577)]), NAAR, 0.014, schuin=0.20, k=0.004)
 
 
 def _langs(L, breed, bodem, a, h):
@@ -194,9 +231,11 @@ def _muil(kl):
     kl.worst([(0, 0.103, -0.215), (0, 0.1025, -0.245), (0, 0.1035, -0.270), (0, 0.108, -0.295)], [0.0100, 0.0125, 0.0155, 0.0200], k=0.010)                      # tussen de sleuven door naar de plaat met het gat
 
 
-def _in_de_muil(kl):
+def _in_de_muil(kl, licht=False):
     """Twee sleuven met een rand, daaronder een half ingebed bolletje, twee sikkels en de rand van de onderlip."""
     gat(kl, FOTO.prik(kl, [(2436, 833), (2441, 841), (2443, 853), (2441, 867), (2438, 880), (2424, 880), (2425, 862), (2426, 848), (2430, 838)]), (0, 1, 0), 0.032, schuin=0.03, k=0.0008)
+    if licht:
+        return
     kl.bol(FOTO.prik(kl, [(2437, 892)])[0] + (0.0005, -0.0025, 0), (0.0116, 0.0088, 0.0120), k=0.0035)
     R = Vel(FOTO, 2392, 808, 2500, 976)
     R.richel([(2421, 882), (2420, 862), (2422, 845), (2427, 834), (2434, 828), (2441, 833), (2445, 845)], [3.0, 3.0, 3.0, 3.0, 2.8, 2.4, 1.8], [.0035, .0048, .0048, .0048, .0044, .0028, .0008])
@@ -393,28 +432,36 @@ def _haar(kl):
 
 
 @sn.bewaar
-def beeldwerk(stap=0.0013, doel=48000, licht=False):
+def beeldwerk(stap=0.0013, doel=48000, licht=False, nieuw=False):
     """De gebeeldhouwde kelk tussen dekplaat en halsring. licht = alleen de grote vormen, met de kieren dicht, voor weinig driehoeken."""
     kl = _massa(stap)
     _zijkant(kl)
     holte = _oor(kl)
     _wenkbrauw(kl)
+    if nieuw:
+        _ooraanzet(kl)
     holte()
     _muil(kl)
-    if not licht:
-        _in_de_muil(kl)
+    if not licht or nieuw:
+        _in_de_muil(kl, licht)
     _snuit(kl, licht)
     if not licht:
         _ogen(kl)
     _voet(kl, licht)
-    if licht:
+    if licht and not nieuw:
         kl.dicht(2)
     else:
-        _hoek(kl)
+        if not licht:
+            _hoek(kl)
         uitklappen(kl)                                                        # vanaf hier verschillen links en rechts
-        _voorhoofd(kl)
-        _haar(kl)
+        _voorhoofd(kl, nieuw)
+        if nieuw:
+            _wang(kl)
+        if not licht:
+            _haar(kl)
         kl.strijk(0.30)
+        if nieuw:
+            kl.dicht(1 if licht else 0)
     kl.ook_g()                                                                # de andere korte kant is het spiegelbeeld
     P, V = kl.gaas(doel, gelijk=False)
     return [(g, a, h) for a, g, h in P], [tuple(reversed(q)) for q in V]
@@ -431,8 +478,13 @@ def klok(seg=12):
     return P, [(r * seg + i, r * seg + (i + 1) % seg, r * seg + seg + (i + 1) % seg, r * seg + seg + i) for r in range(3) for i in range(seg)]
 
 
-def kapiteel(fijnheid=2):
+def kapiteel(fijnheid=2, *, nieuw=False, vergelijk=False):
     """(punten, vlakken) van het hele kapiteel, x langs de muur, z = 0 op de bovenkant van de dekplaat. fijnheid: 2 = volledig, 1 = lichte
     kijker, 0 = webmodel."""
-    stuk = beeldwerk() if fijnheid == 2 else beeldwerk(0.0030, 2080, True) if fijnheid else klok()
+    if fijnheid == 2:
+        stuk = beeldwerk(doel=48000 if vergelijk else 96000, nieuw=True) if nieuw else beeldwerk()
+    elif fijnheid:
+        stuk = beeldwerk(.0030, 1860, True, nieuw=True) if nieuw else beeldwerk(.0030, 2080, True)
+    else:
+        stuk = klok()
     return sn.voeg(stuk, dekplaat(fijnheid > 0), halsring((7, 16, 64)[fijnheid]))

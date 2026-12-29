@@ -4730,3 +4730,30 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
   de vorige bouw.
 - **'s Nachts.** De wachtkamer is donker: daar brandt geen lamp. Uit de verlichte hal valt geen zichtbare lichtvlek naar buiten. Dat was met dichte deuren ook zo, maar
   het valt nu op.
+
+## 29-12-2026 · Gaanderijkapiteel, bron- en profielcontrole (#319, Codex GPT-6)
+
+B1.3, ornament 01. Uitgangsmodel `f66bcda5`, lokale ornamentenproef `97169890`. De taakbranch
+bevat alleen het werk aan #319. De proefkaart, camera's, schaalbeelden en metingen gebruiken
+de opbouw van de ramshoornproef. De scan blijft lokaal.
+
+- **Tekening en foto.** De maatlat van HUA 959-3211 bevestigt 118 px/m. De twee overeenkomstige
+  assen op het gaanderijplan liggen 3,19 m uiteen. De camera voor beide uitsneden van RAN F65733
+  volgt de projectie `FOTO` van #252, inclusief helling, rol en verticale rek. De voorste steen
+  staat op 11,82 m. De tweede staat op 8,63 m, een halve slag gedraaid.
+- **Steen.** De eerste snede onder de band ging aan de buitenkant door de dunne wang heen.
+  Daarom volgt het reliëf nu de bestaande huid. Op de bemonsterde lijnen wijkt de wang tot
+  ongeveer 9,5 mm terug en komt de rug tot 5,2 mm naar voren. Deze diepten zijn C. De brede
+  aanzet van het oor en de ongelijkheid van de wenkbrauwen zijn B. Dekplaat en schacht zijn A.
+  De matte grijsgele kalksteen is een materiaalproef (C).
+- **Meting vóór de bouw.** Op 67 mm uit het hart van de kop raakt de meetlijn de bodem van
+  de muil. Op 72 mm snijdt hij de rand van de onderlip. Daar geeft het basisprofiel een
+  overstek van 78,8 mm, gemeten op 175 en 205 mm onder de dekplaat. De toets meet dit
+  opnieuw aan de twee korte kanten van het geëxporteerde model.
+- **Plaatsing.** De berekende plaatsen, schalen en hoeken van alle 32 stenen komen overeen
+  met de inventaris bij `c10b15c7`. De zes standpunten zijn met de standpuntfunctie van de
+  kijker nagelopen. In de hal staat de proef alleen op PEN2. De eenvoudigste webvorm blijft
+  ongewijzigd. De verdeling en onzekerheden staan in [B1.3](boom/B_binnen/B1_vestibule/B1.3_gaanderij/README.md).
+- **Nog te toetsen.** Blender, schaalbeelden, GLB-tellingen en afstanden, vijf lichtstanden,
+  losse collectie en volledige kijker wachten op rekencapaciteit. Bij deze voorbereiding
+  is geen bouw- of rendertijd gemeten. Toepassing per plaats blijft open tot de beoordeling.

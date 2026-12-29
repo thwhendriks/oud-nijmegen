@@ -1,0 +1,109 @@
+titel = "De dierenkop met open muil"
+code = "B1.3"
+ruimte = "Vestibule · Gaanderij"
+plek = "Noordelijke zijbeuk aan het perron · x = 11,82 m"
+basis = "f66bcda5"
+onderdeel = "gaanderijkapiteel"
+blend = "Gaanderijkapiteel.blend"
+context = "zuil"
+omschrijving = "Onder de band van oor naar neus ligt de wang in de schaduw. Volg het lichte randje naar de mondhoek. Eén steen draagt twee koppen. Op de andere korte kant wisselen de ongelijke wenkbrauwen van plaats."
+onzeker = "De schaduw links op F65733 verbergt de vorm van de wang. De rug onder het oog, de diepte van de sneden en het midden van de lange kant zijn ingevuld. Alleen op de twee voorste zuiltjes is de wisseling van de wenkbrauwen te zien."
+maat = "HUA 959-3211 geeft de assen en de schacht. De dekplaat meet 508 × 296 mm. De schacht is 245 mm breed, ongeveer 10 mm meer dan op het plan. In de kleine openingen is dat 215 mm. De bovenkaak steekt ongeveer 80 mm over de onderlip."
+materiaal = "Beide opnamen gebruiken dezelfde matte, grijsgele kalksteen. Steensoort en kleur zijn schattingen. In de hal heeft het kapiteel het materiaal van het overige snijwerk. Bij regen verandert het licht en blijft het binnen droog."
+
+[zekerheid]
+A = "Zuilassen, schacht en hoofdmaat van de dekplaat uit HUA 959-3211 en de gepaste kapitelen op F65733."
+B = "Twee typen wenkbrauw op één gezicht, oorvorm, vooruitstekende bovenkaak, twee sleuven, gekruiste banden en begin van de voluut op F65733."
+C = "Wang in de schaduw, exacte diepte bij het oor, midden van de lange kant, achterkant, ritme buiten de twee waarnemingen, kleine koppen, steensoort en kleur."
+
+[station]
+naam = "Gaanderijkapiteel"
+pos = [12.93, 14.035, 9.30]
+doel = [12.025, 13.7776, 9.59]
+fov = 31
+binnen = true
+
+[station.aanzichten]
+pen2-noorden = { pos = [12.93, 14.035, 9.30], doel = [12.025, 13.7776, 9.59] }
+pen2-zuiden = { pos = [10.71, 13.52, 9.30], doel = [11.615, 13.7776, 9.59] }
+pen3-noorden = { pos = [9.74, 14.035, 9.30], doel = [8.835, 13.7776, 9.59] }
+kn4-noorden = { pos = [5.99, 12.26, 10.74], doel = [5.305, 12.1328, 10.89] }
+pen2-loopvlak = { pos = [13.998, 14.1746, 8.56], doel = [12.025, 13.7776, 9.59], fov = 22 }
+pen2-hal = { pos = [14.10, 12.00, 2.31], doel = [12.025, 13.7776, 9.59], fov = 12 }
+
+[weergave]
+detail = [0.202, -0.19, 0.0]
+geheel = [0.0, -0.195, 0.0]
+breedte = 0.485
+breedte_geheel = 0.79
+hoek = 1.81
+helling = -0.32
+
+[opbouw]
+model = "proef_gaanderijkapiteel.py"
+toets = "toets_gaanderijkapiteel.py"
+aanzichten = "gaanderijkapiteel_aanzichten.toml"
+omgeving = "gaanderijkapiteel_omgeving.py"
+naam_omgeving = "hal"
+
+[[opbouw.reeks]]
+stand = ["schuin", "front"]
+licht = ["bewolkt", "zon", "strijklicht", "regen", "avond"]
+versies = ["main", "proef"]
+maat = 960
+samples = 32
+
+[[opbouw.reeks]]
+stand = ["F65733", "tweede"]
+licht = ["bewolkt"]
+versies = ["main", "proef"]
+maat = 1000
+samples = 32
+
+[[opbouw.reeks]]
+stand = ["wang", "keerzijde", "klein", "profiel"]
+licht = ["bewolkt", "strijklicht"]
+versies = ["main", "proef"]
+maat = 960
+samples = 32
+
+[[opbouw.reeks]]
+stand = ["schuin"]
+licht = ["bewolkt", "strijklicht"]
+versies = ["gelijk", "licht"]
+maat = 960
+samples = 32
+
+[standpunten]
+schuin = "Schuin van onderen"
+front = "Recht voor"
+wang = "Oor en wang"
+profiel = "Overstek van de kaak"
+keerzijde = "Andere korte kant"
+tweede = "F65733 · x = 8,63 m"
+klein = "Klein kapiteel · KN4"
+hal = "Van de vloer van de hal"
+
+[waarnemingen]
+bewolkt = "Vergelijk het donkere vlak links onder het oor en de aansluiting van het rechteroor op de brede wenkbrauw."
+zon = "Volg de slagschaduw van de wenkbrauw naar de mondhoek."
+strijklicht = "Kijk waar de lichtlijn op het jukbeen begint en waar de band in het oor verdwijnt."
+regen = "Controleer of de twee sleuven in het gehemelte bij zacht licht afzonderlijk te zien zijn."
+avond = "Van onderen valt licht onder de bovenkaak en op de gekruiste banden boven de halsring."
+profiel = "De bovenkaak steekt vóór de onderlip uit. Het midden van de lange kant is een reconstructie."
+keerzijde = "Op de tweede korte kant ligt de doorlopende band rechts in beeld. Deze kant staat niet vrij op de foto."
+tweede = "Een ander kapiteel, op dezelfde opname. De brede wenkbrauw zit nu links. Bekijk de uitsnede bij de plekken in de hal."
+klein = "Proef met de verhoudingen van het vierde noordelijke vak. Bij dezelfde beeldschaal is de kop lager en iets smaller."
+hal = "Het oog staat 1,67 m boven de vloer van de hal. Kijk wat er van de muil zichtbaar blijft tussen de rand en het muurblok."
+
+[bronnen.F65733]
+jaar = 1892
+archief = "RAN"
+link = "https://hdl.handle.net/21.12122/201168"
+uitsnede = [2120, 385, 575, 730, 3156]
+tekst = "Op het voorste kapiteel loopt de band links naar het oor. De schaduw daaronder loopt door tot de wang. De twee sleuven in de muil zitten achter de vooruitstekende bovenkaak."
+
+# Dezelfde scan. Het plaatsblad toont deze tweede uitsnede zonder tweede kopie van de foto.
+[tweede]
+bron = "F65733"
+uitsnede = [2570, 1430, 250, 265, 3156]
