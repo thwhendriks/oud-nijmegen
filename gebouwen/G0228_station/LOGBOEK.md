@@ -4772,3 +4772,26 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
   In de volledige kijker krijgt het ornament een afzonderlijke groep, fijne posities en licht per punt.
   Het detailstandpunt kijkt langs de lampkabel. De tien bestaande sneltoetsen houden hun betekenis.
 - De [webcontroles](three/LOGBOEK_THREE.md) zijn uitgevoerd op een lokale stationsbouw. Er is niets gepubliceerd.
+
+### 29-12-2026 · De twaalf koppen onder de zes bogen (#256, Codex GPT-6)
+
+- Vier vrije zuilen met twee koppen en vier muurzuilen met één kop. Het bestaande schild,
+  blad en de hangers zijn per zuil behouden. Z4 is afgeleid van N4. De twaalf gezichten zijn
+  dezelfde reconstructie. Zie [de verschillen en de meetgrenzen](boom/B_binnen/B1_vestibule/B1.5_zuilen/B1.5.2_kapitelen.md).
+- De volle acht kapitelen uit 97169890 vervangen het vorige snijwerk in de lokale stationsbouw.
+  De ongewijzigde omgeving komt uit de60a59f. Licht voor de nieuwe groepen met gemiddeld
+  1024 stralen per punt (1204 s), passend weerraster en opnieuw berekende galm (452 s).
+  De lokale webmap bevat ook het glas en de tegeltexturen van de andere werkronde.
+- Na het inpakken opnieuw gemeten aan alle zestien zijden. Op de twaalf open zijden komt de snuit
+  418 mm uit de as en zijn de hoorns samen 636 mm breed. Op de vier blinde zijden blijft het
+  midden op 247 mm. De acht groepen bevatten samen 2.514.834 driehoeken op het fijnste niveau.
+- [De twaalf webopnamen](ornamenten/webbeelden.cjs) met vaste belichting op 1200 × 900 in
+  Chromium met WebGPU geladen en visueel vergeleken. Alle fijne modeldelen van het betreffende
+  kapiteel zaten per opname in het geheugen. Onder [Plekken in de hal](ornamenten/ramshoorn-plaatsen.html)
+  kan de lezer bij elke zuil de foto, de lokale opname en het standpunt in 3D kiezen.
+- De normale bediening, het weer en het starten van geluid werkten bij 1440 × 940 en op
+  gesimuleerd telefoonformaat 390 × 844. Automatisch laadde N3 in beide gevallen 67 van de 68
+  fijnste gegevensblokken. Op telefoonformaat begrenst de kijker de hele scène op 1000 blokken.
+  Bij de grote opname op 2100 × 1400 met extra detail waren alle 68 geladen.
+- Ter beoordeling blijven de overeenkomst met de foto's, het snijwerk naast de koppen en de
+  aanname aan de zuidmuur. Er is niets online gezet.

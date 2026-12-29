@@ -3,6 +3,7 @@ import base64
 from html import escape
 import json
 from pathlib import Path
+import re
 import shutil
 import struct
 from urllib.parse import urlencode
@@ -74,14 +75,33 @@ def bundel(uit, sleutel, kaart, fotos, referenties):
     plaatsen = ""
     if referenties and overzicht.is_file():
         pagina = overzicht.read_text()
+        opnamen = []
         for naam in kaart["station"].get("aanzichten", {}):
-            link = ""
+            if not re.fullmatch(r"[a-z0-9_]+-[a-z0-9_]+", naam):
+                raise ValueError(f"Ongeldige sleutel voor een aanzicht: {naam}")
+            zuil, _, kant = naam.partition("-")
+            label = f"{zuil.upper()} · Naar het {kant}"
+            link = open_3d = ""
             if "kijker" in kaart:
-                url = kaart["kijker"] + "&" + urlencode({"aanzicht": naam})
-                zuil, _, kant = naam.partition("-")
-                label = f"{zuil.upper()} · Naar het {kant}"
-                link = f'<a href="{escape(url)}" aria-label="{escape(label)}" target="_blank" rel="noopener">Naar het {escape(kant)} ↗</a>'
+                url = escape(kaart["kijker"] + "&" + urlencode({"aanzicht": naam}))
+                doel = f'href="{url}" target="_blank" rel="noopener"'
+                link = f'<a {doel} aria-label="{label}">Naar het {kant} ↗</a>'
+                open_3d = f'<a {doel} aria-label="{label} in 3D">3D ↗</a>'
             pagina = pagina.replace(f"<!--{naam}-->", link)
+            beeld = f"webbeelden/{naam}.png"
+            if (map_ / beeld).is_file():
+                b, h = afmetingen(map_ / beeld)
+                gegevens.setdefault("webbeelden", {})[naam] = beeld
+                opnamen.append(f"""<figure>
+                  <a class="klik" href="{beeld}"><img width="{b}" height="{h}" loading="lazy"
+                     src="{beeld}" alt="{label} in de stationskijker"></a>
+                  <figcaption><a href="#{zuil}">{label}</a>{open_3d}</figcaption>
+                </figure>""")
+        if opnamen:
+            spring = '<a href="#webbeelden">Bekijk de webbeelden ↓</a>'
+            beelden = '<section id="webbeelden"><h2>In het webmodel</h2><p>Kies een beeld om het te vergroten of de naam van de zuil voor de archieffoto.</p>'
+            beelden += '<div class="opnamen">' + "".join(opnamen) + '</div></section>'
+            pagina = pagina.replace("<!--naar-webbeelden-->", spring).replace("<!--webbeelden-->", beelden)
         (map_ / "plaatsen.html").write_text(pagina)
         gegevens["plaatsen"] = "plaatsen.html"
         plaatsen = '<p><a href="plaatsen.html">Bekijk alle plekken in de hal →</a></p>'

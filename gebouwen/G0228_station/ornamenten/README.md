@@ -178,3 +178,35 @@ De volledige bouw en de lokale server publiceren niets.
 Geef bij het maken van de collectie ook `--station http://127.0.0.1:8028/` mee om vanuit de
 index en het dossier naar het juiste standpunt te springen. Dit adres werkt zolang de server draait.
 Een schermafbeelding in `<id>/station.png` komt na `--alleen-site` bij de schaalbeelden te staan.
+
+### De ingebouwde exemplaren naast elkaar bekijken
+
+Met de lokale kijker aan en een dossier dat met `--station` is gemaakt, kan
+[webbeelden.cjs](webbeelden.cjs) alle standpunten een voor een opnemen. Hiervoor heb je Node,
+de optionele module `playwright-core` en Chromium met WebGPU nodig. Gebruik `NODE_PATH` voor een
+reeds geïnstalleerde module buiten het project en `CHROMIUM` voor een eigen browserpad.
+
+```sh
+node ornamenten/webbeelden.cjs "$HOME/Studie/ramshoorn/dossier.json"
+python3 ornamenten/maak.py ramshoorn --uit "$HOME/Studie" --alleen-site --met-fotos \
+  --station http://127.0.0.1:8028/
+```
+
+De opname gebruikt 1200 × 900 pixels, vaste belichting, 100% scherpte en de fijnste detailkeuze.
+Elke zuil moet in het webmodel dezelfde `ornament_plek` hebben als in de kaart. Het script toetst
+het oogpunt, de schaal, het laden en de modelversie. Het schrijft de reeks met `metingen.json` in
+de lege map `webbeelden/` naast het dossier. Een tweede argument kiest een eigen lege uitvoermap.
+
+Handmatig kan het ook. Open de links onder de archieffoto's bij **Plekken in de hal**. Wacht tot het fijne
+model geladen is. Gebruik dezelfde venstergrootte, lichtstand en scherpte en verberg de bediening
+voor de opname. Bewaar de PNG's onder `<id>/webbeelden/` met precies de sleutel van het aanzicht
+als naam, bijvoorbeeld `ramshoorn/webbeelden/n3-perron.png`. Houd de beelden van één bouw bij elkaar.
+Maak daarna de pagina's opnieuw met `--alleen-site --met-fotos`. Met `--station` erbij opent
+**3D** de bijbehorende camera. De beelden zelf en de links terug naar de archieffoto blijven
+ook zonder server werken.
+
+Neem in een nieuw plaatsenoverzicht `<!--naar-webbeelden-->` en `<!--webbeelden-->` over van
+het voorbeeld. De eerste markering krijgt de snelkoppeling en de tweede de opnamen in de volgorde
+van de kaart. Gebruik voor elk aanzicht `<zuil>-<richting>` en geef het bijbehorende fotovak de
+zuilcode als HTML-id. Alleen aanwezige opnamen verschijnen in het overzicht. Hun paden staan
+ook onder `webbeelden` in `dossier.json`.

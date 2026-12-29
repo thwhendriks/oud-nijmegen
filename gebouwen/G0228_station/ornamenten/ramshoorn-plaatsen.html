@@ -35,6 +35,13 @@ h2 span{font:500 14px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;color:var(
 .rij .kader:empty{display:none}
 .rij figure{display:flex;flex-direction:column}
 .rij .snede{width:100%}
+#webbeelden{border-top:1px solid var(--streep);padding-top:22px;scroll-margin:20px}
+#webbeelden p{margin:8px 0 15px;color:var(--sec)}
+.opnamen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px}
+.opnamen figcaption{padding:7px 0 0;font-size:14px;flex-wrap:wrap;gap:4px 8px}
+.opnamen figcaption a:first-child{color:var(--inkt);font-weight:500}
+@media(max-width:800px){.opnamen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.opnamen{grid-template-columns:1fr}}
 details{padding-top:14px;margin-top:26px;border-top:1px solid var(--streep)}
 summary{font-weight:600;cursor:pointer}
 details p{max-width:88ch;margin-top:9px}
@@ -46,7 +53,7 @@ details p{max-width:88ch;margin-top:9px}
 <header>
 <div><div class="mini"><a href="../index.html">← Ornamenten</a> &nbsp; / &nbsp; B1.5.2 &nbsp; / &nbsp; Vestibule</div>
 <h1>De twaalf koppen met ramshoorns</h1></div>
-<a href="index.html#vorm">Draai de proef in 3D →</a>
+<div class="kader"><!--naar-webbeelden--><a href="index.html#vorm">Draai de proef in 3D →</a></div>
 </header>
 <main>
 <p class="intro">Vier vrije zuilen dragen elk twee koppen. Op de vier muurzuilen zit er één, aan de kant van de boog. Alle twaalf koppen in de stationskijker zijn vernieuwd. N3 was de eerste proef.</p>
@@ -111,6 +118,7 @@ details p{max-width:88ch;margin-top:9px}
 </figure>
 </div>
 </section>
+<!--webbeelden-->
 <details>
 <summary>Hoe zijn de koppen geteld?</summary>
 <p>De plattegrond HUA 959-3210 geeft de zuilassen. Ik heb aan beide kanten van de acht kapitelen de snuit en de breedte over de hoorns gemeten in Blender en in de uitgepakte webversie. Op twaalf plekken steekt de snuit ongeveer 42 cm uit de zuilas. Op de vier muurzijdes komt de steen daar tot ongeveer 25 cm.</p>
