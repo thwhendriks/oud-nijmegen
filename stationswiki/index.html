@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#153e3b" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Verken de plattegrond, historische foto’s en het bronnenonderzoek van station Nijmegen in de jaren dertig."
+    />
+    <title>Stationswiki · Nijmegen</title>
+    <link rel="stylesheet" href="wiki.css" />
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <a class="brand" href="#B1-04" aria-label="Stationswiki Nijmegen, naar de hal">
+          <svg
+            width="51"
+            height="42"
+            viewBox="0 0 64 48"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              d="M1 43H63M4 43V26H14V43M50 43V26H60V43M4 26L8 21H14M60 26L56 21H50M14 43V16L17 4L20 16V43M44 43V16L47 4L50 16V43M14 16H20M44 16H50M20 20L32 6L44 20M20 25H44M20 28H44M17 5V1M47 5V1M32 6V1"
+            />
+            <path
+              d="M23 43V34a2.8 2.8 0 0 1 5.6 0V43M29.2 43V34a2.8 2.8 0 0 1 5.6 0V43M35.4 43V34a2.8 2.8 0 0 1 5.6 0V43M7.5 31V39M11 31V39M53 31V39M56.5 31V39M17 20V25M47 20V25"
+            />
+            <circle cx="32" cy="18" r="4" />
+          </svg>
+          <span>Station Nijmegen<small>STATIONSWIKI　·　1935–1939</small></span></a
+        >
+        <nav aria-label="Hoofdnavigatie">
+          <a id="tabMap" href="#B1-04">Plattegrond</a><a id="tabSources" href="#bronnen">Bronnen</a
+          ><a id="tabDocs" href="#onderzoek">Onderzoek</a>
+        </nav>
+        <button id="searchBtn" aria-label="Doorzoek de hele wiki">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 22 22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <circle cx="9" cy="9" r="6.8" />
+            <path d="M14 14L21 21" /></svg
+          ><span>Zoek in de wiki</span><kbd>⌘ K</kbd>
+        </button>
+      </div>
+    </header>
+    <noscript>Schakel JavaScript in om de interactieve kaarten en het register te bekijken.</noscript>
+    <main id="atlas">
+      <aside id="side" aria-label="Onderdelen van het station">
+        <div class="sidehead">
+          <div class="line">
+            <strong>Onderdelen</strong><small id="count" role="status"></small
+            ><button class="plain" id="filters" aria-expanded="false" aria-controls="filtervelden">
+              Filteren</button
+            ><button class="plain" id="reset">Herstel</button>
+          </div>
+          <div id="filtervelden">
+            <input
+              type="search"
+              id="narrow"
+              aria-label="Zoek een onderdeel"
+              placeholder="Naam, code of bron…"
+              autocomplete="off"
+            />
+            <select id="scope" aria-label="Filter onderdelen">
+              <option value="">Hele station en plein</option>
+              <optgroup label="Soort kaart">
+                <option>Binnenruimtes</option>
+                <option>Bijgebouwen</option>
+                <option>Zoekpost</option>
+                <option>Eerder</option>
+              </optgroup>
+              <optgroup id="groups" label="Gebouwdeel"></optgroup>
+            </select>
+          </div>
+          <select id="mobile" aria-label="Selecteer een onderdeel"></select>
+        </div>
+        <div id="items"></div>
+      </aside>
+      <div id="main">
+        <section class="box" id="map" aria-label="Plattegrond">
+          <div class="bar">
+            <select id="view" aria-label="Kies plattegrond">
+              <option value="all">Hele station</option>
+              <option value="ground">Hoofdgebouw</option>
+              <option value="west">Wachtkamers en buffet</option>
+              <option value="east">Dienst en post</option>
+              <option value="upper">Bovenwoningen en zolders</option>
+              <option value="towers">Traptorens en kelders</option>
+              <option value="customs">Douane en pakketpost</option>
+              <option value="goods">Snelgoederenloods</option>
+              <option value="flat">Machinistenwoning boven de loods</option>
+              <option value="engine">Ketelhuis en werkplaatsen</option>
+              <option value="rail">Perrons en tunnels</option>
+              <option value="plein">Bijgebouwen en Stationsplein</option>
+              <option value="oud">Vroegere bijgebouwen</option>
+            </select>
+            <select id="mode" aria-label="Kleur de kamers op basis van">
+              <option value="recon">Met andere stations</option>
+              <option value="local">Alleen station Nijmegen</option>
+              <option value="photo">Fotobewijs</option>
+              <option value="extra">24 buiten het spoor</option>
+            </select>
+            <button id="fold" aria-expanded="true" aria-controls="mapbody">Kaart inklappen</button>
+          </div>
+          <div id="mapbody">
+            <div id="mapscroll">
+              <div id="drawing">
+                <div id="sheet"></div>
+                <div id="fore"></div>
+              </div>
+            </div>
+            <div class="maptools">
+              <div
+                id="legend"
+                role="group"
+                aria-label="Filter de onderdelen op de bewijskracht van de bronnen"
+              ></div>
+              <div class="zoom" role="group" aria-label="Kaartschaal">
+                <button id="smaller" aria-label="Kaart verkleinen" title="Kaart verkleinen">−</button
+                ><button id="fit" title="Toon het hele blad" aria-label="Toon het hele blad">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                  >
+                    <path d="M1 6V1H6M10 1H15V6M15 10V15H10M6 15H1V10" />
+                  </svg></button
+                ><button id="bigger" aria-label="Kaart vergroten" title="Kaart vergroten">+</button>
+              </div>
+            </div>
+            <details id="areas">
+              <summary></summary>
+              <div id="uncertain" class="tags"></div>
+            </details>
+            <div class="line foot">
+              <span id="mapinfo"></span><button class="plain" id="onmap">Toon in lijst</button>
+            </div>
+          </div>
+        </section>
+        <article id="card" class="box"></article>
+      </div>
+    </main>
+    <section class="page" hidden id="catalog">
+      <div class="eyebrow">REGISTER</div>
+      <h1>Bronnen</h1>
+      <p>
+        Bekijk het origineel of ga naar de onderdelen waar de bron wordt gebruikt. Voorvertoningen komen
+        van de beeldbanken. Open de vindplaats voor de originele scan en de gebruiksvoorwaarden.
+      </p>
+      <div class="inputs">
+        <input
+          id="sq"
+          type="search"
+          aria-label="Bronnen doorzoeken"
+          placeholder="Zoek op nummer, naam, jaar of onderwerp…"
+        /><select id="kind" aria-label="Soort bron"></select
+        ><select id="origin" aria-label="Herkomst"></select
+        ><select id="local" aria-label="Beschikbaarheid">
+          <option value="">Alle vindplaatsen</option>
+          <option value="img">Met voorvertoning</option>
+          <option value="link">Zonder voorvertoning</option>
+        </select>
+      </div>
+      <div class="line counter">
+        <strong id="scnt" role="status"></strong><button class="plain" id="srst">Herstel filters</button>
+      </div>
+      <div id="sources"></div>
+      <div id="pager"></div>
+    </section>
+    <section class="page" id="library" hidden>
+      <div class="eyebrow">VERDIEPING</div>
+      <h1>Onderzoek</h1>
+      <p>
+        Lees over de hal, de rijwielbewaarplaats en de ondergrondse ruimtes. Bekijk per gebouwdeel wat de
+        bronnen vertellen.
+      </p>
+      <div class="inputs">
+        <input
+          id="dq"
+          type="search"
+          aria-label="Doorzoek dossiers"
+          placeholder="Zoek een onderzoek of gebouwdeel…"
+        /><select id="dg" aria-label="Soort dossier"></select>
+      </div>
+      <div id="documents"></div>
+    </section>
+    <section class="page" id="reader" hidden></section>
+    <dialog id="find" aria-labelledby="findlabel">
+      <div class="line">
+        <label id="findlabel" for="q">Doorzoek de hele wiki</label><button data-close>Sluit</button>
+      </div>
+      <input
+        id="q"
+        type="search"
+        autocomplete="off"
+        placeholder="Bijv. rijwielstalling, inlichtingenbureau, B1-04…"
+        aria-label="Zoek in alle onderdelen, bronnen en dossiers"
+      />
+      <div id="results"></div>
+    </dialog>
+    <dialog id="viewer" aria-labelledby="vtitle">
+      <div class="line"><strong id="vtitle"></strong><button data-close>Sluit</button></div>
+      <div id="canvas"></div>
+      <div class="line tools">
+        <button id="prev" aria-label="Vorig beeld">←</button
+        ><span id="progress" aria-live="polite"></span
+        ><button id="next" aria-label="Volgend beeld">→</button
+        ><button id="less" aria-label="Verklein">−</button
+        ><button id="more" aria-label="Vergroot">+</button><button id="whole">Hele blad</button>
+        <div id="vlinks"></div>
+      </div>
+      <div id="desc"></div>
+    </dialog>
+    <footer>
+      <span>Station Nijmegen · 1935–1939</span><a href="#onderzoek">Onderzoek</a
+      ><a href="#bronnen">Bronnenregister</a><a href="../proef/">Bekijk het 3D-model ↗</a
+      ><a href="https://github.com/thwhendriks/oud-nijmegen/tree/main/stationswiki">GitHub ↗</a>
+    </footer>
+    <div id="message" role="status" hidden></div>
+    <script src="register.js"></script>
+    <script src="kaart.js"></script>
+    <script src="wiki.js"></script>
+  </body>
+</html>

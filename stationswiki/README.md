@@ -1,0 +1,33 @@
+# Stationswiki Nijmegen · 1935–1939
+
+[Open de plattegrond](https://thwhendriks.github.io/oud-nijmegen/stationswiki/) · [Bronnenregister](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#bronnen) · [Onderzoek](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#onderzoek) · [3D-model](https://thwhendriks.github.io/oud-nijmegen/proef/)
+
+De stationswiki verbindt 215 kaarten met 373 openbare broncodes en 27 hoofdstukken. De kleuren gelden voor de 156 interieurkaarten van 1935–1939. Bijgebouwen, zoekposten en eerdere indelingen hebben hun eigen beschrijving. Lees de [toelichting bij de kaartlagen](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/leeswijzer) voor de betekenis van de kleuren en de grenzen van de reconstructie.
+
+## Begin bij een vraag
+
+- [Wat zag je bij binnenkomst in de hal?](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#B1-04/vergelijk)
+- [Waar stond de rijwielbewaarplaats?](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/noordeiland)
+- [Waren er werkende bagageliften?](https://thwhendriks.github.io/oud-nijmegen/stationswiki/#lees/kelders)
+
+Met ⌘ K of Ctrl K doorzoek je onderdelen, broncodes en hoofdstukken. Met de pijltjestoetsen kies je een zoekresultaat. Enter opent het resultaat en Escape sluit het zoekvenster. Klik op een kleur in de legenda om de bijbehorende onderdelen te vinden.
+
+## Beelden en brongebruik
+
+De webeditie koppelt aan de vindplaatsen van de archieven. Waar mogelijk laadt de browser een voorbeeld rechtstreeks bij de beeldbank. Van 163 broncodes is zo'n voorvertoning beschikbaar. Een uitsnede kan op meer dan één kaart staan. Raadpleeg de originele bron voor de resolutie, maker, datering en gebruiksvoorwaarden. De [projectlicenties](../LICENSE.md) gelden voor het eigen werk. Voor de beelden van de collecties gelden de bijbehorende bronvermeldingen.
+
+## Onderhoud
+
+Open `index.html` in een browser. De wiki werkt zonder server of bouwstap. De archieven vereisen internettoegang. De vijf webbestanden vormen samen één versie.
+
+| Bestand | Functie |
+| --- | --- |
+| `index.html` | Paginastructuur, zoekvenster en beeldvergelijker |
+| `wiki.css` | Typografie, legenda, interactiestaten en schermformaten |
+| `kaart.js` | Schematische geometrie en zoekgebieden |
+| `register.js` | Onderdelen, bronverwijzingen, uitsneden en hoofdstukken |
+| `wiki.js` | Navigatie, filters, beeldweergave en zoeken |
+
+Draai vanuit de projecthoofdmap `node stationswiki/controle.mjs`. De controle test alle kaartweergaven, onderlinge verwijzingen, uitsneden en interne links zonder netwerk. Controleer daarnaast de beeldbanken in een browser. Houd kaartcodes en bestaande bladnummers stabiel om oude links bruikbaar te houden.
+
+Bij een nieuwe uitgave gaan alleen de vijf geteste webbestanden uit `main` naar `stationswiki/` op de actuele tak `gh-pages`. Laat de andere mappen op die tak intact. Scans, werknotities, interne documenten en lokale paden blijven buiten de webeditie.
