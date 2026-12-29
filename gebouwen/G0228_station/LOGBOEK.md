@@ -4777,3 +4777,16 @@ de haarlok en de sneden vóór het uitdunnen veel vorm kost. Met de fijnere uitg
 2 mm en daarna uitdunnen zakte p95 van 10,136 naar 5,745 mm en de GLB naar 74.404 bytes.
 De eindtoets telt de verborgen aansluitranden in de dekplaat en schacht apart en toetst
 ook de bytes van de oude en de nieuwe lichte export.
+
+**Symmetrie op verzoek van Tim.** De eerste proef spiegelde de klei. Na vereenvoudiging
+hadden 47.012 van de 49.147 verschillende punten in de GLB geen exact spiegelpunt op 1 µm.
+Het verschil in vorm was klein, maar de vlakverdeling verschilde per kop. De tweede proef
+spiegelt het uitgedunde gaas en deelt de punten op de naad. De wang krijgt links en rechts
+hetzelfde profiel. Binnen één gezicht blijft het verschil tussen de twee wenkbrauwen behouden.
+Dat verschil wisselt op de twee zuiltjes in F65733 van kant. De foto laat de achterste kop
+van de steen niet zien. De spiegeling naar de achterzijde is een reconstructiekeuze.
+
+**Tweede ronde.** Bouw 60 s. De proef had nul ontbrekende spiegelpunten. De strengere
+toets op de driehoeken vond 17 vlakken in de naad die na de spiegeling dubbel lagen.
+Ze liggen met alle drie de punten in het spiegelvlak. Daarom haalt ronde drie ze vóór het
+spiegelen uit de halve kelk, samen met eventuele verweesde punten.

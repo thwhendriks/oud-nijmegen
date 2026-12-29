@@ -90,12 +90,20 @@ ofwel 3,19 m. De rechterhelft toont het gewelfplan. De schacht van 245 mm blijft
 behouden hun profiel. In gebouwassen ligt de dekplaat van PEN2 op (11,82, 13,7776, 9,78) m.
 De fotoprojectie van #252 gebruikt 9,7835 m. Alleen de camera neemt dat verschil van 3,5 mm over.
 
-**Vorm (B en C).** Bij de doorlopende band krijgt de wang een holte onder de wenkbrauw en een
-brede rug naar de mondhoek. Aan de blokzijde eindigt de groef boven de oorvoet. Het verloop van
+**Vorm (B en C).** Beide wangen krijgen dezelfde holte onder het oog en een brede rug naar de
+mondhoek. Aan de blokzijde eindigt de groef boven de oorvoet. Het verloop van
 de schaduw en de ongelijke wenkbrauwen volgen de opname (B). De diepte van de sneden, de wang in
 de schaduw, de afgewende kop en het midden van de lange kant blijven interpretaties (C). De
 bovenkaak, beide sleuven, gekruiste banden en halsring behouden de maten van #252. De foto
 is uitsluitend gebruikt om de vorm te beoordelen.
+
+**Symmetrie.** De spiegeling in het hart van de steen staat loodrecht op de lange as.
+Eén korte kant wordt tot het gewenste aantal vlakken teruggebracht. Pas daarna wordt het
+gaas gespiegeld. Zo staat bij het omlopen de band aan de andere kant van de neus. De twee
+wangen krijgen hetzelfde reliëf. De ongelijkheid van de wenkbrauwen binnen één kop en de
+lokken ertussen volgen de foto. Op het plaatsblad kun je de twee koppen over elkaar schuiven.
+De uitvoertoets vergelijkt de posities en de draairichting van de driehoeken na spiegeling.
+Bij de vlakke plaat en de gedraaide profielen worden alleen de punten vergeleken.
 
 **Verdeling.** De [plaatskaart](../../../../ornamenten/gaanderijkapiteel-plaatsen.html) hoort
 bij de lokale collectie. De 16 grote kapitelen aan de zijbeuken en de 8 aan de middenbeuk staan

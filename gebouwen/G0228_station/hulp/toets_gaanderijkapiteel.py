@@ -105,6 +105,9 @@ def exporteer(ob, pad, steen):
         kop_, versie, grootte, n, soort = struct.unpack("<4sIII4s", f.read(20))
         assert (kop_, versie, grootte, soort) == (b"glTF", 2, pad.stat().st_size, b"JSON")
         doc = json.loads(f.read(n))
+        lengte, blok = struct.unpack("<I4s", f.read(8))
+        assert blok == b"BIN\0"
+        data = f.read(lengte)
     mesh, = doc["meshes"]
     deel, = mesh["primitives"]
     node, = [v for v in doc["nodes"] if "mesh" in v]
@@ -112,7 +115,34 @@ def exporteer(ob, pad, steen):
     assert {"POSITION", "NORMAL"} <= set(deel["attributes"])
     aantal = doc["accessors"][deel["indices"]]["count"]
     assert aantal > 0 and aantal % 3 == 0
-    return dict(bytes=grootte, driehoeken_glb=aantal//3)
+    resultaat = dict(bytes=grootte, driehoeken_glb=aantal//3)
+    if pad.stem in ("proef", "gelijk", "licht"):
+        def lees(i):
+            acc = doc["accessors"][i]
+            view = doc["bufferViews"][acc["bufferView"]]
+            offset = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+            assert "byteStride" not in view
+            k = {"SCALAR": 1, "VEC3": 3}[acc["type"]]
+            return np.frombuffer(data, {5121: "u1", 5123: "<u2", 5125: "<u4", 5126: "<f4"}[acc["componentType"]],
+                                 acc["count"]*k, offset).reshape(-1, k)
+
+        # Toets de geëxporteerde steen zelf. In GLB wijst Y omhoog. Een vlakke
+        # plaat en een gedraaide ring mogen verschillende diagonalen hebben.
+        xyz = lees(deel["attributes"]["POSITION"])
+        punten = [tuple(q) for q in np.rint(xyz.astype(float)*1e6).astype(int).tolist()]
+        spiegel = [(-x, y, z) for x, y, z in punten]
+        assert set(punten) == set(spiegel)
+        drie = lees(deel["indices"]).reshape(-1, 3)
+        koppen = drie[(xyz[drie, 1].max(1) < -.028) & (xyz[drie, 1].min(1) > -.35)].tolist()
+
+        def sleutel(a, b, c):
+            return min((a, b, c), (b, c, a), (c, a, b))
+
+        origineel = {sleutel(punten[a], punten[b], punten[c]) for a, b, c in koppen}
+        assert origineel == {sleutel(spiegel[c], spiegel[b], spiegel[a]) for a, b, c in koppen}
+        resultaat["spiegeling_x"] = dict(unieke_punten=len(set(punten)), driehoeken_snijwerk=len(koppen),
+                                         raster_mm=.001, ontbrekende_spiegelbeelden=0)
+    return resultaat
 
 
 def plaatsen(p):

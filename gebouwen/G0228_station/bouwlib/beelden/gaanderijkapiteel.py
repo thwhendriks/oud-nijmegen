@@ -156,8 +156,8 @@ def _ooraanzet(kl):
 
 
 def _wangprofiel(a, g, h):
-    """Reliëf onder de band, links in F65733. Verloop en diepte zijn ingevuld (C)."""
-    x = -a
+    """Reliëf onder de ogen. Gebruik voor de beschaduwde wang hetzelfde verloop (C)."""
+    x = np.abs(a)
     zijde = trap((x-.042)/.023) * trap((.106-x)/.024)
     voor = trap((g-.154)/.040) * trap((.285-g)/.022)
     hoog = trap((h+.170)/.013) * trap((-.078-h)/.012)
@@ -170,7 +170,7 @@ def _wangprofiel(a, g, h):
 
 def _wang(kl):
     """Verplaats de bestaande huid langs g. Zo blijft de dunne buitenwang heel."""
-    wijk, P = kl._deel((-.108, .152, -.172), (-.040, .287, -.076))
+    wijk, P = kl._deel((-.108, .152, -.172), (.108, .287, -.076))
     P[..., 1] -= _wangprofiel(P[..., 0], P[..., 1], P[..., 2])
     kl.f[wijk] = monster(kl, P)
 
@@ -431,6 +431,46 @@ def _haar(kl):
     R.leg(kl, (-.075, .17, -.125), (.080, .30, -.018), ver=0.05, recht=(0.05, 0.25))
 
 
+def _spiegel_steen(kl, doel):
+    """Dun één korte kant uit, trianguleer en spiegel dan in het midden van de steen.
+
+    De eerste rij van het celnet ligt een halve stap naast g = 0. De vrije rand
+    tussen schacht en dekplaat hoort op het spiegelvlak. Deel die punten aan de
+    naad en draai de vlakvolgorde om. Zo kiezen beide koppen dezelfde diagonalen.
+    """
+    import bmesh
+    import bpy
+
+    punten, vlakken = kl.gaas(doel // 2, gelijk=False)
+    me = bpy.data.meshes.new("Halve kelk")
+    me.from_pydata(punten, [], vlakken)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00005)
+    naad = {v for v in bm.verts if v.is_boundary and v.co.y < .020 and -.385 < v.co.z < -.024}
+    # Neem ook de uiteinden binnen de aansluitingen mee.
+    for v in naad | {e.other_vert(v) for v in naad for e in v.link_edges if e.is_boundary}:
+        v.co.y = 0
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.00005)
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    # Een driehoek met drie randpunten ligt nu geheel in het spiegelvlak.
+    # Bij herhaling zou hij een dubbele binnenwand vormen.
+    midden = [f for f in bm.faces if all(v.co.y == 0 for v in f.verts)]
+    bmesh.ops.delete(bm, geom=midden, context="FACES")
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.verts.index_update()
+    P = [(v.co.y, v.co.x, v.co.z) for v in bm.verts]
+    V = [tuple(v.index for v in reversed(list(f.verts))) for f in bm.faces]
+    bm.free()
+    ander = []
+    for i, (g, a, h) in enumerate(P[:]):
+        ander.append(i if g == 0 else len(P))
+        if g != 0:
+            P.append((-g, a, h))
+    return P, V + [tuple(ander[i] for i in reversed(q)) for q in V]
+
+
 @sn.bewaar
 def beeldwerk(stap=0.0013, doel=48000, licht=False, nieuw=False):
     """De gebeeldhouwde kelk tussen dekplaat en halsring. licht = alleen de grote vormen, met de kieren dicht, voor weinig driehoeken."""
@@ -463,6 +503,7 @@ def beeldwerk(stap=0.0013, doel=48000, licht=False, nieuw=False):
         kl.strijk(0.30)
         if nieuw:
             kl.dicht(2 if licht else 0)
+            return _spiegel_steen(kl, doel)
     kl.ook_g()                                                                # de andere korte kant is het spiegelbeeld
     P, V = kl.gaas(doel, gelijk=False)
     return [(g, a, h) for a, g, h in P], [tuple(reversed(q)) for q in V]
@@ -484,7 +525,7 @@ def kapiteel(fijnheid=2, *, nieuw=False, vergelijk=False):
     kijker, 0 = webmodel."""
     if fijnheid == 2:
         # Na het lassen en de GLB-export heeft de oude steen 49.560 driehoeken.
-        # Behalve de kelk komen er nog 1.692 van de twee gedraaide profielen en de plaat bij.
+        # Behalve de kelk komen er nog 1.692 van de halsring en de plaat bij.
         stuk = beeldwerk(doel=47868 if vergelijk else 96000, nieuw=True) if nieuw else beeldwerk()
     elif fijnheid:
         stuk = beeldwerk(.0020, 1780, True, nieuw=True) if nieuw else beeldwerk(.0030, 2080, True)

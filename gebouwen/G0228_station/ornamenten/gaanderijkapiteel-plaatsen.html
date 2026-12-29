@@ -13,6 +13,13 @@ p{max-width:78ch;margin:.7em 0 1.1em}
 .rij{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .rij img,.rij svg{width:100%;height:auto;display:block;border-radius:3px}
 .rij svg{overflow:hidden}
+.spiegel{max-width:740px;margin:1.2em auto}
+.spiegel input{width:100%;margin:1em 0;accent-color:var(--rood)}
+.over{position:relative}
+.over img{display:block;width:100%}
+.schuif{position:absolute;inset:0;clip-path:inset(0 0 0 var(--naad,50%))}
+.schuif img{transform:scaleX(-1)}
+.over::after{content:"";position:absolute;top:0;bottom:0;left:var(--naad,50%);border-left:1px solid #fff9}
 figcaption{font-size:14px}
 .kader{gap:16px}
 .kader:empty{display:none}
@@ -71,6 +78,19 @@ De vorm van het snijwerk daar blijft een aanname.</p>
 <figure><figcaption>Klein · KN4</figcaption><img src="beelden/klein-bewolkt-proef.png" alt="Lagere en smallere aanname"></figure>
 </div>
 <div class="kader"><!--kn4-noorden--></div>
+</section>
+<section>
+<h2>Vallen de twee koppen samen?</h2>
+<p>Schuif de scheiding over het oor, de wenkbrauw en de muil. Links zie je de kop naar het noorden.
+Rechts staat de kop naar het zuiden teruggespiegeld. Het venster is mee gespiegeld. De korrel
+van de steen kan verschillen. De ongelijke wenkbrauwen horen bij dezelfde kop.</p>
+<figure class="spiegel">
+<div class="over"><img src="beelden/front-bewolkt-proef.png" alt="Noordelijke kop">
+<div class="schuif"><img src="beelden/spiegel-bewolkt-proef.png" alt="Teruggespiegelde zuidelijke kop"></div></div>
+<input type="range" min="0" max="100" value="50" aria-label="Scheiding tussen beide koppen"
+oninput="this.parentElement.style.setProperty('--naad',this.value+'%')">
+<figcaption>Zelfde camera-afstand en schaal. De meting controleert de spiegeling van de punten en driehoeken in de GLB.</figcaption>
+</figure>
 </section>
 <section>
 <h2>24 grote en 8 kleine kapitelen</h2>

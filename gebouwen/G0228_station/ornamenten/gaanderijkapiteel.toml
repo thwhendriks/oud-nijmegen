@@ -6,7 +6,7 @@ basis = "f66bcda5"
 onderdeel = "gaanderijkapiteel"
 blend = "Gaanderijkapiteel.blend"
 context = "zuil"
-omschrijving = "Onder de band van oor naar neus ligt de wang in de schaduw. Volg het lichte randje naar de mondhoek. Eén steen draagt twee koppen. Op de andere korte kant wisselen de ongelijke wenkbrauwen van plaats."
+omschrijving = "Onder de band van oor naar neus ligt de wang in de schaduw. Volg het lichte randje naar de mondhoek. De twee koppen zijn elkaars spiegelbeeld. Op de andere korte kant wisselen de ongelijke wenkbrauwen van plaats."
 onzeker = "De schaduw links op F65733 verbergt de vorm van de wang. De rug onder het oog, de diepte van de sneden en het midden van de lange kant zijn ingevuld. Alleen op de twee voorste zuiltjes is de wisseling van de wenkbrauwen te zien."
 maat = "HUA 959-3211 geeft de assen en de schacht. De dekplaat meet 508 × 296 mm. De schacht is 245 mm breed, ongeveer 10 mm meer dan op het plan. In de kleine openingen is dat 215 mm. De bovenkaak steekt ongeveer 80 mm over de onderlip."
 materiaal = "Beide opnamen gebruiken dezelfde matte, grijsgele kalksteen. Steensoort en kleur zijn schattingen. In de hal heeft het kapiteel het materiaal van het overige snijwerk. Bij regen verandert het licht en blijft het binnen droog."
@@ -68,6 +68,13 @@ maat = 960
 samples = 32
 
 [[opbouw.reeks]]
+stand = ["spiegel"]
+licht = ["bewolkt"]
+versies = ["main", "proef"]
+maat = 960
+samples = 32
+
+[[opbouw.reeks]]
 stand = ["schuin"]
 licht = ["bewolkt", "strijklicht"]
 versies = ["gelijk", "licht"]
@@ -77,6 +84,7 @@ samples = 32
 [standpunten]
 schuin = "Schuin van onderen"
 front = "Recht voor"
+spiegel = "Recht voor de andere kop"
 wang = "Oor en wang"
 profiel = "Overstek van de kaak"
 keerzijde = "Andere korte kant"
@@ -85,6 +93,7 @@ klein = "Klein kapiteel · KN4"
 hal = "Van de vloer van de hal"
 
 [waarnemingen]
+spiegel = "Dezelfde afstand en kijkhoogte als recht voor de eerste kop. Camera en licht zijn gespiegeld. De smalle band zit nu rechts."
 bewolkt = "Vergelijk het donkere vlak links onder het oor en de aansluiting van het rechteroor op de brede wenkbrauw."
 zon = "Volg de slagschaduw van de wenkbrauw naar de mondhoek."
 strijklicht = "Kijk waar de lichtlijn op het jukbeen begint en waar de band in het oor verdwijnt."

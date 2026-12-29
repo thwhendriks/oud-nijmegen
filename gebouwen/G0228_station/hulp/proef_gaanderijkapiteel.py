@@ -31,6 +31,7 @@ FOTOS = {"F65733": KAART["bronnen"]["F65733"], "tweede": KAART["tweede"]}
 STAND = {
     "schuin": ((1.38, .44, -.72), (.177, 0, -.19), .55),
     "front": ((1.65, 0, -.30), (.19, 0, -.19), .53),
+    "spiegel": ((-1.65, 0, -.30), (-.19, 0, -.19), .53),
     "klein": ((1.65, 0, -.30), (.19, 0, -.1275), .53),
     "keerzijde": ((-1.38, -.44, -.72), (-.177, 0, -.19), .55),
     "wang": ((.93, -.34, -.28), (.218, -.056, -.123), .239),
@@ -114,14 +115,14 @@ def camera(naam, breed, kolom, plaatsen):
     return ob
 
 
-def licht(weer, lampen, keer=False, offset=(0, 0, 0), beeld=None):
+def licht(weer, lampen, keer=False, offset=(0, 0, 0), beeld=None, spiegel=False):
     """De vijf opstellingen van de ram, gedraaid naar de korte kant. Venster rechts."""
     werk.licht(weer, lampen, stand=beeld)
     teken = -1 if keer else 1
     doel = Vector((teken*.20, 0, -.15))
     for ob in lampen.objects:
         x, y, z = ob.location
-        plek = Vector((-teken*y, -teken*x, z))
+        plek = Vector((-teken*y, -x if spiegel else -teken*x, z))
         ob.location = plek + Vector(offset)
         ob.rotation_euler = (doel-plek).to_track_quat("-Z", "Y").to_euler()
         if beeld is not None:
@@ -182,7 +183,7 @@ def hoofd():
     for stand in standen:
         camera(stand, args.maat, kolom, plaatsen)
         for weer in args.licht.split(","):
-            licht(weer, lampen, stand in ("keerzijde", "tweede"))
+            licht(weer, lampen, stand in ("keerzijde", "tweede", "spiegel"), spiegel=stand == "spiegel")
             for k in versies:
                 toon(k, stand == "klein")
                 pad = args.uit/"beelden"/f"{stand}-{weer}-{k}.png"
