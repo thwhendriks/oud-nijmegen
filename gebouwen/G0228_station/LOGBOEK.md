@@ -4813,7 +4813,25 @@ Wat er per ornament nog niet klopt, met foto en model naast elkaar aan Tim laten
   F65730 en F65731, HUA 172199 en de krantenbeschrijving van 1894. De kleurstelling is aangehouden.
   De precieze penseelvoering, de verdeling van de schilden en de kromming zijn benaderingen.
 - De tegel en de voegen zijn met de bestaande modelcoördinaten gecontroleerd. De webuitvoer deelt
-  de kleur- en reliëfkaart met Blender. De nieuwe vorm van de lijst wacht nog op een volledige bouw.
+  de kleur- en reliëfkaart met Blender. De gebogen lijst is in Blender op de pleinwand getest.
+- [Fototoets](texturen/makkum/README.md) op vijf archieffoto’s. De lichtere omlijsting van de sterren
+  en duidelijker bladparen passen beter bij de afdrukken. De projectie van het lage veld op F33161
+  geeft 57,4 pixels per herhaling tegen 57,1 op de foto. De lokale kijker is met de nieuwe kaarten
+  gecontroleerd. De gewijzigde geometrie komt mee bij de gezamenlijke bouw.
+
+- Vervolg op F33161. De donkere kelken en bladgroepen zijn opnieuw getekend. Een vaste projectie
+  van twee Blender-proeven laat zien dat het schilderwerk op de hoge strook rechts van het raam
+  te vroeg begon. Alleen daar schuift de horizontale textuurcoördinaat 85 mm op. Het schild
+  valt nu rond x 2116 op de scan in plaats van 2097. De ligging van de muren, plint en dorpel
+  en het aantal tegelrijen blijven gelijk. Zie de [tweede fototoets](texturen/makkum/README.md).
+
+## 29-12-2026 · Getraceerde tegelmotieven in de vestibule (Codex GPT-6)
+
+De beschildering op alle tegelvlakken van de hal komt uit de [opgeschoonde werktekening](texturen/makkum/beschildering.svg).
+De contouren van de bloem, kelken en schilden volgen een AI-vergroting van het detail op HUA 172199.
+De oude zaalopnamen bepalen de verdeling. Het [onderzoek](texturen/makkum/README.md) scheidt de
+zichtbare vormen van de onzekere figuur, kleur en volgorde. De maat, voegen, ruwheid en ronde lijst
+zijn behouden. De kleurkaart en de gemiddelde kleur zijn opnieuw berekend.
 
 ## 29-12-2026 · Zuilvoeten en contactschaduw (Codex GPT-6)
 

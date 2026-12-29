@@ -72,7 +72,12 @@ export class Ruimten {
     const nu = performance.now(), dt = Math.min(0.1, (nu - this.vorige) / 1000), L = z.licht;
     this.vorige = nu; this.hemel = L.hemelVlak[1] * L.hemelDeel[1];
     if (this.motor.herstelt) return false;
-    if (z.meteen && !this.sprong) this.ronde = null;
+    // Een ronde kost twaalf deelstappen. Beoordeel ook tijdens zo'n
+    // ronde of de kijker alweer naar een ander perronvak is gesprongen.
+    if (this.ronde) {
+      const { s, hart } = this.ronde, doel = PLEK[s.naam].hart(z.oog);
+      if ((z.meteen && !this.sprong) || Math.hypot(doel[0] - hart[0], doel[2] - hart[2]) > HAAST.ver) this.ronde = null;
+    }
     this.sprong = z.meteen;
     if (this.oud) { this.over = Math.min(1, this.over + dt / this.duur); if (this.over < 1) return false; this.vrij = this.oud.laag; this.oud = null; }
     const helder = [...L.hemelDeel, ...L.zonKleur.map((v) => v * L.zonDeel)],
@@ -84,7 +89,7 @@ export class Ruimten {
       let beste = null;
       for (const [k, naam] of namen.entries()) {
         const s = this.stand.find((v) => v.naam === naam), hart = PLEK[naam].hart(z.oog), ver = Math.hypot(...hart.map((v, i) => v - s.hart[i])), stops = anders(s), hier = k < bij;
-        const nodig = !this.leeft ? !s.helder : hier ? ver > OPNIEUW.ver || stops > OPNIEUW.licht || (z.kort && nu - s.op > OPNIEUW.na * 1000) : stops > OPNIEUW.elders;
+        const nodig = !this.leeft ? !s.helder || (hier && ver > HAAST.ver) : hier ? ver > OPNIEUW.ver || stops > OPNIEUW.licht || (z.kort && nu - s.op > OPNIEUW.na * 1000) : stops > OPNIEUW.elders;
         if (!nodig) continue;
         const haast = !this.leeft || (hier && ver > HAAST.ver) || stops > (hier ? HAAST.licht : HAAST.elders), punt = (haast ? 1e6 : 0) + (hier ? 1e3 * Math.max(ver / OPNIEUW.ver, stops / OPNIEUW.licht) : 0) + (nu - s.op) / 1000 - k * (haast ? 1e4 : 0);
         if (!beste || punt > beste.punt) beste = { punt, s, hart, haast };

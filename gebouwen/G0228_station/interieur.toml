@@ -884,7 +884,7 @@ tandtrede = { velden = "tandtrede_m", bron = "F65731; tandjes van het plaatskaar
 
 [lambrisering]
 bron = "RAN F65731, F33161, F65729 en F65730, HUA 172199, Algemeen Handelsblad 8-8-1894"
-methode = "Vier herhalingen tussen de lichte biezen. Recht tegelverband met ruiten in de schildering, rozetten, bladparen en stervormige schilden met gekroonde W, gevleugeld wiel of oranjeappel. HUA 172199 links naast de balie geeft glazuur, voegen en ronde dekking. Symbolen naar de krant en de foto. Verdeling van de symbolen, penseelstreken, profiel en kleur C."
+methode = "Vier herhalingen tussen de lichte biezen. Recht tegelverband met geschilderde ruiten. Contouren van bladwerk, rozetten en sterschilden naar een AI-vergroting van het detail op HUA 172199. Gekroonde W en oranjeappel naar de krant, rond teken mogelijk het wiel van de stoomdienst. Figuur mogelijk een leeuw. Identificatie, spreiding, penseelstreken, profiel en kleur C."
 betrouwbaarheid = "C"
 bies_m = 0.014       # B. F33161 en F65731, smalle lichte zoom boven en onder het veld
 lijst_rgb = [0.057, 0.050, 0.040]   # C. Donkere rand, veel donkerder dan de plint, HUA 172199

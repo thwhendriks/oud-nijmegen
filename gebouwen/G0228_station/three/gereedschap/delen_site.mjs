@@ -9,10 +9,14 @@
 //
 // Met THREE_FILM=1 komt de film ervoor, uit three/uit/film of THREE_FILM_UIT (van film/maak.sh). Er zitten archieffoto's in: of die openbaar
 // online gaan beslist de gebruiker.
+import { bakAuto } from './contact_auto.mjs';
+import { bakFijn } from './contact_fijn.mjs';
+import { bakRuimte } from './contact3d.mjs';
+import { bakContact } from './contact_bak.mjs';
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { inflateRawSync } from 'node:zlib';
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
 const SAMEN = 8;                 // pagina's per bestand: 16% meer op te halen dan met losse pagina's, en bijna zeven keer minder verzoeken
 const EERST = 1e6, KLEIN = 1.2e6, PLANTEN = 4e6;      // bytes: de vorm die er altijd is, de kleine maten van de texturen, de beplanting
@@ -89,7 +93,14 @@ function knip(DELEN, data, lib) {
 
   for (const [soort, delen] of Object.entries(inhoud.planten)) {
     const d = Buffer.concat(delen.map(([f]) => readFileSync(join(DELEN, f)))), n = Math.ceil(d.length / PLANTEN);
-    inhoud.planten[soort] = Array.from({ length: n }, (_, i) => { const s = d.subarray(i * PLANTEN, (i + 1) * PLANTEN), f = `planten_${soort}_${i}.bin`; schrijf(f, s); return [f, s.length]; });
+    // Per stuk inpakken, zodat de browser direct in de definitieve buffer kan uitpakken.
+    // De derde kolom bevat het aantal bytes op de lijn. De tweede blijft de maat in het geheugen.
+    inhoud.planten[soort] = Array.from({ length: n }, (_, i) => {
+      const s = d.subarray(i * PLANTEN, (i + 1) * PLANTEN), f = `planten_${soort}_${i}.bin`;
+      const z = deflateRawSync(s, { level: 9 });
+      schrijf(f, z);
+      return [f, s.length, z.length];
+    });
   }
   for (const f of readdirSync(DELEN)) if (/^(blokjes|botsen|gras|lucht|klank|galm|spiegel_\w+)\.bin$/.test(f)) copyFileSync(join(DELEN, f), join(data, f));       // altijd het bestand zelf: een snelkoppeling werkt online niet
   // de kijker zet de versie achter elke naam, en de browser haalt een naam die hij al heeft nooit opnieuw op
@@ -99,6 +110,10 @@ function knip(DELEN, data, lib) {
   inhoud.geluid = geluidBij(DELEN, inhoud, !!weer);
   if (!inhoud.geluid) console.log('LET OP: er is geen geluid bij dit model (geluid/galm.mjs)');
   inhoud.weer = weer;
+  inhoud.contact = bakContact(data, inhoud);
+  inhoud.contact3d = bakRuimte(data, inhoud);
+  inhoud.contactFijn = bakFijn(data, inhoud);
+  inhoud.contactAuto = bakAuto(data, inhoud);
   schrijf('inhoud.json', JSON.stringify(inhoud));
 }
 

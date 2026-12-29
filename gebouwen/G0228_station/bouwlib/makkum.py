@@ -6,6 +6,13 @@ import shutil
 BRON = Path(__file__).resolve().parents[1] / "texturen" / "makkum"
 
 
+# F33161, de strook tussen de raamnis bij x -7,135 en de deur bij -10,22.
+# De grenzen liggen net in de openingen, zodat de hele strook dezelfde verschuiving krijgt.
+# De schilden beginnen circa 0,15 m na de hoek, zie texturen/makkum/README.md.
+STROOK_LINKS, STROOK_RECHTS = -9.32, -7.94
+STROOK_Y, SPELING, STROOK_DU = 1.1468, .0015, .085
+
+
 def tegel(maat):
     d = json.loads((BRON / "tegel.json").read_text())
     if any(abs(a-b) > 1e-6 for a, b in zip(d["maat_m"], maat, strict=True)):
@@ -32,7 +39,15 @@ def materiaal(p):
     mat.diffuse_color = (*d["gemiddeld"], 1)
     bs.inputs["Coat Weight"].default_value = .18
     f = k.math
-    pos, _ = m._gevelcoord(k)
+    pos, xyz = m._gevelcoord(k)
+    # Op F33161 loopt het verband opnieuw aan op de strook naast de raamnis.
+    # De extra sprong in u is onafhankelijk van de breedte van de tegels.
+    x, y = xyz.outputs[0], xyz.outputs[1]
+    positie = f("LESS_THAN", f("ABSOLUTE", f("SUBTRACT", y, STROOK_Y)), SPELING)
+    binnen = f("MULTIPLY", f("GREATER_THAN", x, STROOK_LINKS), f("LESS_THAN", x, STROOK_RECHTS))
+    du = f("MULTIPLY", f("MULTIPLY", positie, binnen), STROOK_DU)
+    extra = k.n("ShaderNodeCombineXYZ", ins={0: du}).outputs[0]
+    pos = k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: pos, 1: extra}).outputs[0]
     # De V van de glTF-laag Detail is 1-z in meters. Dezelfde registratie in
     # Blender, dat de textuur vanaf de onderkant leest. De muur zelf blijft staan.
     verschoven = k.n("ShaderNodeVectorMath", {"operation": "ADD"}, {0: pos, 1: (0, -1, 0)}).outputs[0]

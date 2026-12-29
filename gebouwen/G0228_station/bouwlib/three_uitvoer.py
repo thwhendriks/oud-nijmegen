@@ -670,6 +670,11 @@ def detail_uv(gr, coord):
     # 'langs': het patroon hangt alleen aan x, zoals de golven van de perronkap, hoe steil het vlak ook ligt
     uv[:, 0] = pos[:, 0] if coord == "langs" else np.where(plat, pos[:, 0], langs)
     uv[:, 1] = np.where(plat, pos[:, 1], pos[:, 2])
+    if gr.get("mat") == "ruitjes" and gr["zone"] == "binnen":
+        # Dezelfde aanzet als op de pleinwand in Blender. Verplaats kleur en voeg samen.
+        strook = ((np.abs(pos[:, 1] - makkum.STROOK_Y) < makkum.SPELING) &
+                  (pos[:, 0] > makkum.STROOK_LINKS) & (pos[:, 0] < makkum.STROOK_RECHTS))
+        uv[strook, 0] += makkum.STROOK_DU
     laag.data.foreach_set("uv", uv.ravel())
 
 

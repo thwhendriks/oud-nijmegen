@@ -1,6 +1,5 @@
-// Het spiegelbeeld in een vloer: het model nog eens getekend, vanaf een oog dat even diep onder de vloer zit als het echte oog erboven. Dat klopt op elke plek:
-// in een plas staat het station waar het hoort, en in de halvloer de lampen en de ramen. Een rondom-beeld (RONDOM in shaders.js) is op één plek gemaakt, en
-// klopt alleen daar. Ruiten hebben hun eigen beeld (rondkijk.js); muren en ijzer gebruiken het vaste beeld nog.
+// Het spiegelbeeld van het station in de natte straat, vanuit een oog onder het straatpeil.
+// De halvloer gebruikt het zachte licht uit de omgevingskaart (vast in shaders.js).
 import { een, keer, kijk, omgekeerd, perspectief } from './wiskunde.js';
 
 export const DEEL = 0.5;            // breedte van het spiegelbeeld tegen die van het scherm
@@ -11,7 +10,7 @@ export const TRAPPEN = 7;           // van scherp naar wazig, voor ruwe steen
 const VOL = '@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32((i << 1u) & 2u) * 2.0 - 1.0, f32(i & 2u) * 2.0 - 1.0, 0.0, 1.0); }\n';
 /** Het beeld, gemiddeld met de vorige beelden, met in alfa hoe ver weg het is: 1 / (1 + meters vanaf het oog onder de vloer). Zo kan het verkleinen ook de afstand middelen. */
 const EERST = VOL + /* wgsl */`
-struct Oog { richting: mat4x4f, maat: vec4f, vp: mat4x4f, oog: vec4f, grens: vec4f, deur: vec4f,      // maat: 1 / breedte, 1 / hoogte, hoe diep het oog zit, k (zie camera)
+struct Oog { richting: mat4x4f, maat: vec4f, oog: vec4f,      // maat: 1 / breedte, 1 / hoogte, hoe diep het oog zit, k (zie camera)
   nu: mat4x4f, was: mat4x4f, toen: vec4f, marge: vec4f };      // nu, was: zonder schudden, dit beeld en het vorige. toen: het oog van toen, w: zoveel telt het verleden. marge: buiten het scherm, z: belichting tegen toen
 @group(0) @binding(0) var<uniform> u: Oog;
 @group(0) @binding(1) var kleur: texture_2d<f32>;
@@ -19,15 +18,6 @@ struct Oog { richting: mat4x4f, maat: vec4f, vp: mat4x4f, oog: vec4f, grens: vec
 @group(0) @binding(3) var oud: texture_2d<f32>;
 @group(0) @binding(4) var lin: sampler;
 fn kijkt(p: vec2f) -> vec3f { return (u.richting * vec4f(p.x * u.maat.x * 2.0 - 1.0, 1.0 - p.y * u.maat.y * 2.0, 0.0, 1.0)).xyz; }
-/** Binnen houdt de vloer op bij de muren. Voorbij een muurvoet kijkt het oog onder de muur door naar buiten, en in een wazige spiegeling lekte dat licht de hal in.
- *  Daar geldt wat er precies aan de voet te zien is. */
-fn binnen(p: vec2f) -> vec2f {
-  if (u.oog.w < 0.5) { return p; }
-  let q = kijkt(p); let c = u.oog.xz + q.xz * (u.maat.z / max(q.y, 1e-4)); let x = clamp(c.x, u.grens.x, u.grens.y);
-  let k = vec2f(x, clamp(c.y, u.grens.z, select(u.grens.w, u.deur.x, abs(x) < u.deur.y))); if (all(k == c)) { return p; }
-  let v = u.vp * vec4f(k.x, u.oog.y + u.maat.z, k.y, 1.0); if (v.w < 1e-3) { return p; }
-  return clamp((v.xy / v.w * vec2f(0.5, -0.5) + 0.5) / u.maat.xy, vec2f(0.5), 1.0 / u.maat.xy - 0.5);
-}
 /** Hoe ver weg staat wat hier te zien is (m)? richting is zo lang dat zijn deel langs de kijkas 1 is; de diepte is 1 - k * (hoogte boven de vloer / afstand langs de kijkas). */
 fn verte(i: vec2i, q: vec3f) -> f32 {
   let d = textureLoad(diepte, clamp(i, vec2i(0), vec2i(textureDimensions(diepte)) - 1), 0); let helling = q.y - (1.0 - d) / u.maat.w;
@@ -35,7 +25,7 @@ fn verte(i: vec2i, q: vec3f) -> f32 {
 }
 fn plek(m: mat4x4f, p: vec3f) -> vec3f { let v = m * vec4f(p, 1.0); return vec3f(v.xy / v.w * vec2f(0.5, -0.5) + 0.5, v.w); }
 @fragment fn fs(@builtin(position) hier: vec4f) -> @location(0) vec4f {
-  let i = vec2i(binnen(hier.xy)); let p = vec2f(i) + 0.5; let q = kijkt(p); let ver = verte(i, q); let uv = p * u.maat.xy;
+  let i = vec2i(hier.xy); let p = vec2f(i) + 0.5; let q = kijkt(p); let ver = verte(i, q); let uv = p * u.maat.xy;
   var c = textureLoad(kleur, i, 0).rgb;
   // In de strook buiten het scherm dooft een felle lamp uit: anders is zijn gloed op ruwe steen in één klap weg als hij uit het spiegelbeeld valt
   let r = min(uv, 1.0 - uv) / u.marge.xy; let f = clamp(min(r.x, r.y), 0.0, 1.0); c *= min(1.0, exp2(f * 12.0) * select(1.0, 1e6, f >= 1.0) / max(max(c.r, max(c.g, c.b)), 1e-6));
@@ -65,7 +55,7 @@ const KLEINER = VOL + /* wgsl */`
 export class Spiegel {
   static async maak(device, formaat) {
     const x = new Spiegel(), prog = (code) => { const module = device.createShaderModule({ code }); return device.createRenderPipelineAsync({ layout: 'auto', vertex: { module, entryPoint: 'vs' }, fragment: { module, entryPoint: 'fs', targets: [{ format: 'rgba16float' }] }, primitive: { topology: 'triangle-list' } }); };
-    Object.assign(x, { device, formaat, buf: device.createBuffer({ size: 352, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }), lin: device.createSampler({ magFilter: 'linear', minFilter: 'linear' }) });
+    Object.assign(x, { device, formaat, buf: device.createBuffer({ size: 256, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }), lin: device.createSampler({ magFilter: 'linear', minFilter: 'linear' }) });
     [x.eerstP, x.kleinP] = await Promise.all([prog(EERST), prog(KLEINER)]);
     return x;
   }
@@ -92,10 +82,10 @@ export class Spiegel {
     // stuk van het beeld boven nul blijft, want nul is de lucht. De richting uit terug heeft als deel langs de kijkas 1 / dichtbij.
     const as = kijk([0, 0, 0], ...kijkt), hoek = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => { const q = [0, 1, 2].map((i) => terug[i] * x + terug[4 + i] * y + terug[12 + i]), l = -(as[2] * q[0] + as[6] * q[1] + as[10] * q[2]); return q[1] / l; });
     const k = 0.9 / Math.max(0.1, ...hoek);
-    const metSchud = Float64Array.from(vp); vp[2] = vp[3]; vp[6] = vp[7] - k; vp[10] = vp[11]; vp[14] = vp[15] + k * vloer;
+    vp[2] = vp[3]; vp[6] = vp[7] - k; vp[10] = vp[11]; vp[14] = vp[15] + k * vloer;
     const q = [0, 1, 2].map((i) => terug[12 + i]), lang = -(as[2] * q[0] + as[6] * q[1] + as[10] * q[2]);
     const v = this.vorig?.vloer === vloer && !z.meteen ? this.vorig : null; this.vorig = { vp: recht, oog, vloer, belichting: z.belichting };
-    this.device.queue.writeBuffer(this.buf, 0, Float32Array.of(...terug.map((x) => x / lang), 1 / this.w, 1 / this.h, diep, k, ...metSchud, ...oog, z.vloer.grens ? 1 : 0, ...(z.vloer.grens || [0, 0, 0, 0, 0, 0]), 0, 0,
+    this.device.queue.writeBuffer(this.buf, 0, Float32Array.of(...terug.map((x) => x / lang), 1 / this.w, 1 / this.h, diep, k, ...oog, 0,
       ...recht, ...(v || this.vorig).vp, ...(v || this.vorig).oog, v ? 1 - MEE : 0, ...RUIMER.map((x) => 0.5 - 0.5 / x), v ? z.belichting / v.belichting : 1, 0));
     return { oog, recht, vp, terug, perRad: this.h / 2 / Math.tan((fov * Math.PI) / 360) };
   }

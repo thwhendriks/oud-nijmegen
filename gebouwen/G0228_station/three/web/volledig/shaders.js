@@ -60,7 +60,7 @@ struct Beeld {
   ruimteStand: vec4f,             // welke ruimte net een nieuw beeld krijgt (-1: geen), hoeveel dat al telt, 1 als deze beelden er zijn, en hoeveel lichter het oude nu zou zijn (-1 voor gebakken licht)
   ruimteDeel: array<vec4f, 2>,    // zoveel lichter dan toen het werd gemaakt zou elk beeld nu zijn
   vorigVp: mat4x4f,               // wereld naar het vorige beeld: daarin zoekt een ruit in een open deur op wat hij spiegelt (inBeeld)
-  deur: vec4f,                    // x: 1 / de belichting van dat beeld, of 0 als er geen open deur dichtbij is; y: tot hoe dichtbij wordt getekend (m)
+  deur: vec4f,                    // x: 1 / de belichting van dat beeld, of 0 als er geen open deur dichtbij is; y: nabijgrens (m), z: aandeel bij verplaatsing, w: snelle beweging
   glas: array<Glasbeeld, ${SPIEGELS}>,
 };
 @group(0) @binding(0) var<uniform> b: Beeld;
@@ -503,7 +503,12 @@ fn vanuitHart(plek: vec3f, r: vec3f, waar: i32, hart: vec3f) -> vec3f {
   if (waar == SPOOR) { van = vec3f(-1e4, -0.75, ${SPOOR.van}); tot = vec3f(1e4, 1e3, ${SPOOR.tot}); }
   if (plek.z < van.z || plek.z > tot.z) { return r; }        // verder weg klopt die doos niet
   let hier = clamp(plek, van + 0.02, tot - 0.02); let q = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4)); let t = (select(van, tot, q > vec3f(0.0)) - hier) / q;
-  return hier + r * max(min(t.x, min(t.y, t.z)), 0.3) - hart;
+  // Lange perronkappen herhalen zich langs x. Een opname van ver weg
+  // zou vrijwel de hele kap in één streep aan de horizon trekken. Beperk
+  // daarom de verschuiving langs het spoor geleidelijk tot zes meter.
+  var vanaf = hier - hart;
+  vanaf.x *= inverseSqrt(1.0 + vanaf.x * vanaf.x / 36.0);
+  return vanaf + r * max(min(t.x, min(t.y, t.z)), 0.3);
 }
 fn spiegeling(plek: vec3f, V: vec3f, N: vec3f, ruw: f32, waar: i32) -> vec3f {
   let r = normalize(mix(reflect(-V, N), N, ruw * ruw)) * omgekeerd(plek, waar);
@@ -543,6 +548,17 @@ fn vloerspiegel(plek: vec3f, V: vec3f, N: vec3f, Nv: vec3f, ruw: f32, dob: f32) 
     let uv = opSpiegel(plek + r * ver).xy;
     ver = max(1.0 / max(textureSampleLevel(tVloer, klem, uv, select(1.0, 2.0, i == 0)).a, 1e-4) - 1.0 - heen, 0.02);
   }
+  // Bij een zuilvoet in de hal mengt een verkleinde spiegelkaart de zuil met
+  // ramen erachter. Neem daar de echte diepte. Een kleine stap naar het oog
+  // houdt de meting voor de snijrand van het spiegelvlak met de voet.
+  var raak = vec4f(0.0);
+  if (b.vlak.x > 0.5) {
+    let vlakbij = textureSampleLevel(tVloer, klem, opSpiegel(plek + vec3f(V.x, 0.0, V.z) * 0.012).xy, 0.0);
+    let afstand = max(1.0 / max(vlakbij.a, 1e-4) - 1.0 - heen, 0.0);
+    let deel = 1.0 - smoothstep(0.055, 0.17, afstand);
+    ver = mix(ver, min(ver, afstand), deel);
+    raak = vec4f(vlakbij.rgb, deel);
+  }
   // Een ruwe steen kaatst een bundel terug: hoe verder weg iets staat, hoe waziger het wordt. Laag over de straat gekeken is die bundel veel hoger dan breed: dat
   // geeft de lange strepen onder een lamp. In de hoogte daarom acht metingen, verdeeld zoals ruwe steen kaatst (GGX), en in de breedte een waziger beeld.
   let a = ruw * ruw; let punten = 2.0 * ver / (ver + heen) * b.vlak.z; let keer = select(8, 1, a * punten < 0.7);
@@ -556,7 +572,8 @@ fn vloerspiegel(plek: vec3f, V: vec3f, N: vec3f, Nv: vec3f, ruw: f32, dob: f32) 
     let trap = log2(max(max(1.28 * s * vh, 0.16 * s * s * s / (a * a)) * punten, 1.0));
     som += vec4f(textureSampleLevel(tVloer, klem, q.xy, trap).rgb, 1.0) * telt; binnen += telt * smoothstep(0.0, 0.03, min(rand.x, rand.y)) * q.z;
   }
-  return vec4f(som.rgb / max(som.w * b.oog.w, 1e-6), past * binnen / max(som.w, 1e-4));
+  let rgb = mix(som.rgb / max(som.w, 1e-6), raak.rgb, raak.a);
+  return vec4f(rgb / b.oog.w, past * binnen / max(som.w, 1e-4));
 }
 /** Waar een punt in het spiegelbeeld staat. z: 1 als het voor de camera ligt. */
 fn opSpiegel(p: vec3f) -> vec3f { let q = b.spiegelVp * vec4f(p, 1.0); return vec3f(vec2f(0.5, -0.5) * q.xy / q.w + 0.5, step(0.0, q.w)); }
@@ -719,7 +736,7 @@ fn kringen(p: vec3f) -> vec3f {
   return vec3f(h.x, 0.0, h.y) * 0.22 * smoothstep(14.0, 7.0, ver);
 }
 `;
-/** Een ondoorzichtig materiaal. s: { vc, lm, uv, tegel: '' | 'uv' | 'lm', stenen, nat, rug, wijzer } */
+/** Een ondoorzichtig materiaal. s: { vc, lm, uv, tegel: '' | 'uv' | 'lm', stenen, nat, rug, wijzer, halvloer } */
 // De drie portalen aan het plein, van bovenaf (m, gemeten in het model): hun wand aan de hal staat op z = wand, en springt in het midden met schuine kanten uit tot
 // z = punt. breed: halve breedte van dat uitspringende deel, bij de punt en bij de wand. y: hoogte van het plafond.
 const PORTAAL_DAK = { x: 5.2, plein: 1.68, wand: -0.65, punt: -1.4, breed: [1.05, 1.62], y: 3.55 };
@@ -734,7 +751,7 @@ const ONDER_PLAFOND = ((P) => `fn onderPlafond(plek: vec3f, N: vec3f, r: vec3f, 
 }
 `)(PORTAAL_DAK);
 export function vast(s, kwaliteit) {
-  const t = !!s.tegel, golf = t && !s.stenen;
+  const t = !!s.tegel, golf = t && !s.stenen && !s.halvloer;
   return BEELD + MIST + VORM + GROEP + LICHT + zonSchaduw(kwaliteit) + VERVOER(s) + (s.stenen ? STENEN : '') + (s.nat ? KRINGEN + ZONDER_PLAS : '') + LAMPGLANS + WEERLICHT + ONDER_PLAFOND + /* wgsl */`
 @fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
   let V = normalize(b.oog.xyz - v.plek);
@@ -751,7 +768,7 @@ export function vast(s, kwaliteit) {
   ${s.nat ? 'plas = (1.0 - smoothstep(0.2 * b.nat.y, 0.6 * max(b.nat.y, 0.01), extra.g * 1.5)) * (1.0 - betr) * g.schaal.w * min(b.nat.y * 4.0, 1.0);' : ''}
   // Nat wordt wat naar boven ligt en genoeg open lucht ziet: straat ziet meer dan 0,7 van de hemel, onder de luifel de helft, onder de kap hoogstens een derde.
   var nat = 0.0;
-  if (b.nat.x > 0.0) { nat = b.nat.x * smoothstep(0.2, 0.7, Nv.y) * smoothstep(0.55, 0.72, dot(bak.hemel, HELDER) / (dot(b.hemelVlak.rgb, HELDER) + 1e-4)) * (1.0 - betr); }
+  ${s.halvloer ? '' : 'if (b.nat.x > 0.0) { nat = b.nat.x * smoothstep(0.2, 0.7, Nv.y) * smoothstep(0.55, 0.72, dot(bak.hemel, HELDER) / (dot(b.hemelVlak.rgb, HELDER) + 1e-4)) * (1.0 - betr); }'}
   ${t ? `var nr = vec3f(0.5, 0.5, ruw);
   if (g.schaal.w > 0.5) {
     ${s.stenen ? 'let st = legStenen(tu, tx, ty, mip); kleur = st.kleur; nr = st.nr;' : `
@@ -761,6 +778,10 @@ export function vast(s, kwaliteit) {
   if (g.schaal.w > 0.5) { kleur *= g.extra.y; }
   ruw = mix(nr.b, ruw, betr);
   var nxy = nr.xy * 2.0 - 1.0;
+  ${s.halvloer ? `// RAN F65730 en F33161. Vlakke voegen, een brede glans en geen scherp spiegelbeeld.
+  // De kaart bewaart de onderlinge verschillen en de loopsporen. Ruwheid is een schatting.
+  ruw = 0.46 + 0.34 * ruw;
+  nxy *= 0.48;` : ''}
   ${golf ? `// Verderop liggen de golven van golfplaat maar twee of drie beeldpunten uit elkaar, en dan trekken ze kringen (moire). Ze vervagen daarom voordat het zover is.
   // Sta je stil, dan komen ze terug (b.rest.w): over tientallen beelden gemiddeld zijn ze wel zuiver. vlak: zoveel van hun spreiding is eruit.
   var vlak = 0.0;
@@ -782,7 +803,7 @@ export function vast(s, kwaliteit) {
     N = normalize(N * sqrt(1.0 - stand * stand) + opzij * stand);
   }` : ''}` : ''}
   ${s.nat ? 'kleur *= mix(1.0, mix(0.17, 0.35, smoothstep(0.1, 0.6, extra.g * 1.5)), plas); if (plas > 0.01 && b.nat.z > 0.0) { N = normalize(N + kringen(v.plek) * plas); }' : ''}
-  ${s.nat ? '' : `// In volle regen ligt er op elke tegel en kassei een dun vlies water: dat volgt hierboven uit de plassenkaart, die daar 0,95 is. Een stoeprand heeft
+  ${s.nat || s.halvloer ? '' : `// In volle regen ligt er op elke tegel en kassei een dun vlies water: dat volgt hierboven uit de plassenkaart, die daar 0,95 is. Een stoeprand heeft
   // die kaart niet, en krijgt het vlies hier: dan is hij even glad en donker als de tegel ernaast.
   plas = nat * smoothstep(0.97, 0.995, Nv.y) * (1.0 - smoothstep(0.2 * b.nat.y, 0.6 * max(b.nat.y, 0.01), 0.95));
   kleur *= mix(1.0, 0.35, plas);`}
@@ -807,14 +828,16 @@ export function vast(s, kwaliteit) {
   if (waar == HAL) { spiegel = mix(spiegel, gebakken * vec3f(0.18, 0.09, 0.045) * 0.318, onderPlafond(v.plek, Nv, reflect(-V, N), ruw)); }        // eiken (C), in het licht van hier
   spiegel = mix(spiegel, wen(spiegel), ruw);        // een ruit spiegelt de blauwe lucht zelf; dof ijzer kleurt alleen mee met het licht
   spiegel = mix(spiegel, vec3f(dot(spiegel, HELDER)), b.hemelDeel.w * 0.85);
-  let echt = vloerspiegel(v.plek, V, N, Nv, ruw, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))); spiegel = mix(spiegel, mix(echt.rgb, wen(echt.rgb), ruw), echt.w);
+  ${s.halvloer ? `// Dezelfde gefilterde hal, ook vanaf het plein en het perron. Schaal met het plaatselijke
+  // licht zodat een raam in de omgevingskaart geen lichtbron wordt in een beschutte nis.
+  spiegel = mix(gebakken * 0.31830989, spiegel, 0.65);` : `let echt = vloerspiegel(v.plek, V, N, Nv, ruw, ign(v.pos.xy + 5.588238 * (b.scherm.w % 64.0))); spiegel = mix(spiegel, mix(echt.rgb, wen(echt.rgb), ruw), echt.w);`}
   var zonlicht = 0.0;
   if (dot(${golf ? 'glad' : 'N'}, b.zon.xyz) > 0.0 && b.zon.w > 0.0) { zonlicht = zonZicht(v.plek, Nv, v.pos.xy, 1.0) * doorGlas(v.plek, waar)${golf ? ' * zon' : ''}; }
   let dfg = textureSampleLevel(tDfg, klem, vec2f(ruw, clamp(dot(N, V), 0.0, 1.0)), 0.0).xy;
   let l = beschijn(Stof(kleur, ruw, g.gloed.w, mix(0.04, 0.006, dof), mix(1.0, 0.02, dof)), ${golf ? 'glad' : 'N'}, V, gebakken, spiegel, zonlicht, dfg);
   let gloed = ${s.tegel ? 'g.gloed.rgb' : 'gloedNu()'} * (g.scheef.w + 1.5 * (1.0 - g.scheef.w) * clamp(dot(N, V), 0.0, 1.0));      // over de hele bol gemiddeld precies g.gloed
   var bollen = vec3f(0.0); let water = max(nat, plas);
-  if (b.bolGloed.w > 0.5 && water > 0.05) { bollen = lampglans(v.plek, N, V, ruw) * water * smoothstep(0.9, 0.98, Nv.y) * (1.0 - echt.w); }        // alleen op wat plat ligt: een ronde draad is dunner dan een beeldpunt en gaat fonkelen
+  ${s.halvloer ? '' : 'if (b.bolGloed.w > 0.5 && water > 0.05) { bollen = lampglans(v.plek, N, V, ruw) * water * smoothstep(0.9, 0.98, Nv.y) * (1.0 - echt.w); }'}        // alleen op wat plat ligt: een ronde draad is dunner dan een beeldpunt en gaat fonkelen
   let uit = min(inMist(l.diffuus + l.glans + gloed + bollen, v.plek, 1.0) * b.oog.w, vec3f(6e4));        // de zon in een plas is feller dan het beeld kan bewaren
   // De gebruikelijke menging van glas verhoogt deze alfa vanzelf met de
   // ondoorzichtige fractie van de ruit. Wat de ruit spiegelt blijft zo staan.
@@ -841,30 +864,44 @@ export function glas({ uv }, kwaliteit) {
  *  de nabije gevel het oog, zonder zoeken in stappen of wisselende ruis. */
 fn uitRuit(m: mat4x4f, laag: i32, p: vec3f, r: vec3f) -> vec4f {
   let a = m * vec4f(p, 1.0); let d = m * vec4f(r, 0.0);
-  if (d.w <= 0.01) { return vec4f(0.0); }
+  if (d.w <= 0.01 || a.w <= 0.0) { return vec4f(0.0); }
   let richting = d.xy / d.w; let stap = vec2f(0.5, -0.5);
   let verschil = (a.xy - richting * a.w) * stap; let ver = richting * stap + 0.5;
-  var uv = ver + verschil / max(0.5, a.w + 6.0);
-  for (var i = 0; i < 2; i++) {
-    let inv = textureSampleLevel(tRuit, klem, uv, laag, 0.0).a;
-    uv = ver + verschil * min(inv, 1.0 / max(a.w, 0.08));
-  }
-  let rand = min(uv, 1.0 - uv);
-  let deel = smoothstep(0.0, 0.055, min(rand.x, rand.y));
-  return vec4f(textureSampleLevel(tRuit, klem, uv, laag, 0.0).rgb, 1.0) * deel;
+  let grens = 1.0 / max(a.w, 0.08);
+  let u0 = ver + verschil / max(0.5, a.w + 6.0);
+  let u1 = ver + verschil * min(textureSampleLevel(tRuit, klem, u0, laag, 0.0).a, grens);
+  let k1 = textureSampleLevel(tRuit, klem, u1, laag, 0.0);
+  let u2 = ver + verschil * min(k1.a, grens);
+  let k2 = textureSampleLevel(tRuit, klem, u2, laag, 0.0);
+  // Bij een rand kan de straal heen en weer springen tussen bijvoorbeeld
+  // een kolom en de lucht. Bij een vaste diepte komen we weer op u2 uit.
+  // Geef bij twijfel beide kanten van de rand gewicht, zonder extra lezing.
+  let afwijking = (min(k2.a, grens) - min(k1.a, grens)) * verschil * vec2f(textureDimensions(tRuit));
+  let onzeker = 0.5 * smoothstep(0.25, 9.0, dot(afwijking, afwijking));
+  // Twee ongeldige treffers kunnen samen een geldig midden lijken.
+  // Laat een tot aan de textuurrand uitgerekte kleur niet meetellen.
+  let rand = min(min(u1, 1.0 - u1), min(u2, 1.0 - u2));
+  let deel = smoothstep(0.0, 0.045, min(rand.x, rand.y));
+  return vec4f(mix(k2.rgb, k1.rgb, onzeker), 1.0) * deel;
 }
 fn glasbeeld(p: vec3f, N: vec3f, r: vec3f) -> vec4f {
   var beste = 0.0; var nr = 0;
   for (var i = 0; i < ${SPIEGELS}; i++) {
     let f = b.glas[i].vlak;
-    let past = smoothstep(0.998, 0.9998, dot(f.xyz, N)) * (1.0 - smoothstep(0.023, 0.11, abs(dot(p, f.xyz) - f.w)));
+    let past = smoothstep(0.998, 0.9998, dot(f.xyz, N)) * (1.0 - smoothstep(0.023, 0.05, abs(dot(p, f.xyz) - f.w)));
     let w = b.glas[i].stand.y * past;
     if (w > beste) { beste = w; nr = i; }
   }
   if (beste == 0.0) { return vec4f(0.0); }
   let s = b.glas[nr].stand; let laag = i32(s.x);
   var nieuw = uitRuit(b.glas[nr].nu, laag, p, r);
-  if (s.z < 1.0) { nieuw = mix(uitRuit(b.glas[nr].oud, laag ^ 1, p, r), nieuw, s.z); }
+  if (s.z < 1.0) {
+    let oud = uitRuit(b.glas[nr].oud, laag ^ 1, p, r);
+    // Bij draaien valt één opname eerder buiten beeld. Gebruik daar de
+    // andere, zodat het algemene omgevingsbeeld er niet even doorheen komt.
+    let f = mix(s.z, smoothstep(0.0, 0.3, s.z), (1.0 - oud.w) * nieuw.w);
+    nieuw = mix(oud, nieuw, mix(f, smoothstep(0.7, 1.0, s.z), (1.0 - nieuw.w) * oud.w));
+  }
   return nieuw * beste;
 }
 /** 0: de straal gaat van het gebouw af. 1: de hal in, 2: de wachtkamer in, 3: tegen de muur. */
@@ -898,7 +935,7 @@ fn inBeeld(plek: vec3f, r: vec3f) -> vec4f {
   var punt = vec4f(plek + r * raak, 1.0);
   if (raak < 0.0) { if (c1.w <= 0.0 || any(abs(c1.xy) >= vec2f(c1.w)) || hoeDiep(c1) > 0.0) { return vec4f(0.0); } punt = vec4f(r, 0.0); }
   let o = b.vorigVp * punt; if (o.w <= 0.0) { return vec4f(0.0); }
-  let rand = smoothstep(vec2f(0.0), vec2f(0.08), 1.0 - abs(o.xy / o.w)); let w = rand.x * rand.y;
+  let rand = smoothstep(vec2f(0.0), vec2f(0.08), 1.0 - abs(o.xy / o.w)); let w = rand.x * rand.y * b.deur.z;
   return vec4f(textureSampleLevel(tVorig, klem, opScherm(o), 0.0).rgb * b.deur.x * w, w);
 }
 @fragment fn fs(v: Naar, @builtin(front_facing) voor: bool) -> @location(0) vec4f {
@@ -945,13 +982,21 @@ fn inBeeld(plek: vec3f, r: vec3f) -> vec4f {
   let ruw = min(max(g.kleur.w + dof, 0.045) + max(max(dn.x, dn.y), dn.z) + 0.025 * (1.0 - fijn), 1.0);
   let kamer = g.extra.w > 0.5 && p.x < -40.0; let R = reflect(-V, N);
   var waar = select(omgeving(p, Nv, V, 0.5), PERRON, kamer);
-  let dwars = abs(Nr.z) < ${DWARS}; var spiegel = vec3f(0.0); var echt = vec4f(0.0);
+  let dwars = abs(Nr.z) < ${DWARS} && abs(Nr.y) < 0.02; var spiegel = vec3f(0.0); var echt = vec4f(0.0);
   if (ruw < 0.2 && lood < 1.0 && b.vlak.y < 2.5) {
     echt = glasbeeld(p, Nv, R);
-    if (dwars && b.deur.x > 0.0 && echt.w < 1.0) { echt += inBeeld(p, R) * (1.0 - echt.w); }
+    // Een schermtreffer op een verre kopwand springt bij elke spijl naar
+    // een andere diepte. Reserveer deze aanvulling voor glas vlakbij.
+    if (dwars && b.deur.x > 0.0 && echt.w < 1.0) {
+      let nabij = 1.0 - smoothstep(1.75, 5.0, distance(b.oog.xyz, p));
+      if (nabij > 0.0) { echt += inBeeld(p, R) * ((1.0 - echt.w) * nabij); }
+    }
   }
   let achter = select(0, achterDeur(v.plek, R), dwars); let eigen = waar; if (achter == 1) { waar = HAL; }
-  if (echt.w < 1.0) { spiegel = spiegeling(v.plek, V, N, ruw - 0.045, waar); }
+  // Bij hoge snelheid zijn de kleinste details van het omgevingsbeeld
+  // onbetrouwbaar. Gebruik dan de bestaande zachtere laag voor het deel
+  // van de reflectie dat niet door de spiegelcamera wordt gedekt.
+  if (echt.w < 1.0) { spiegel = spiegeling(v.plek, V, N, max(ruw - 0.045, 0.15 * b.deur.w), waar); }
   if (achter > 1) { spiegel = rond(vec3f(0.0, 0.0, sign(-R.z)), 5.0, eigen) * select(vec3f(0.3, 0.27, 0.22), vec3f(0.21, 0.095, 0.07), achter == 3) * 0.5; }        // half zo licht: het ligt in de schaduw (C)
   spiegel = spiegel * (1.0 - echt.w) + echt.rgb;
   if (waar != HAL) {
@@ -1085,6 +1130,8 @@ struct Stapel { vorige: mat4x4f, maatIn: vec2f, maatUit: vec2f, schuif: vec2f, t
   wind: vec4f,                     // zoveel schuift de lucht recht boven je sinds het vorige beeld, op het scherm van toen
   lens: vec4f,                     // optisch midden en brandpuntsafstand in beeldpunten, nabijvlak in meters
   contact: vec4f,                  // sterkte, draaiing, bereik in meters, stapverschuiving
+  wereldX: vec4f, wereldY: vec4f, wereldZ: vec4f,  // van camera naar wereld, met het oog in w
+  kaarten: vec4f,                  // ruimte, vloer, snijwerk en realtime actief
 };
 `;
 export const contactSchaduw = (stappen) => VLAK + STAPEL_MAAT + contact(stappen);

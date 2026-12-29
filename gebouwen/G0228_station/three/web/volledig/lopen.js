@@ -549,6 +549,7 @@ export class Loper {
 
   /** Tikken om ergens heen te lopen: de plek komt uit de diepte van het beeld. */
   async tik(e) {
+    if (this.vangTik?.(e)) return;  // de fotomodus kan deze tik voor scherpstellen gebruiken
     const r = this.el.getBoundingClientRect(), p = await this.plekOp((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     if (!p) return;
     const voet = this.pos[1] - OOG;

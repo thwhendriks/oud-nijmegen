@@ -15,6 +15,13 @@ export class Texturen {
     this.t = new Map(Object.entries(inhoud.texturen).map(([naam, [b, h, u, bytes, begin, plekB, eind, k0, nr, maten]]) => [naam, { naam, b, h, bytes, begin, plekB, eind, k0, nr, maten, nu: -1, wil: k0, belang: 0, bezig: false, gebruikt: 0, ruim: grootst ? Math.max(0, Math.ceil(Math.log2(Math.max(b, h) / grootst))) : 0 }]));
     this.gebruikers = new Map();
     motor.stof.forEach((s, i) => { for (const n of [s.kleur, s.nr, s.lm, s.lmZon]) if (n) { if (!this.gebruikers.has(n)) this.gebruikers.set(n, []); this.gebruikers.get(n).push(i); } });
+    // De twee kaarten van de halvloer zijn samen ruim 18 MB. Bij binnenkomst
+    // eerst de volledige tekening op 1024 px (1,3 MB), ook bij vooruitladen.
+    const vloer = motor.stof.find((s) => s.soort.halvloer);
+    for (const naam of [vloer?.kleur, vloer?.nr]) {
+      const t = this.t.get(naam);
+      if (t) t.tussen = Math.max(0, Math.ceil(Math.log2(t.b / 1024)));
+    }
     this.som = 0; this.onderweg = 0; this.opgehaald = 0;
     this.alles = false;              // haal ook op wat je nu niet ziet (vooruit.js)
     this.tekort = 0; this.nog = 0;   // hoeveel texturen in beeld scherper moeten, en hoeveel bytes dat nog is
@@ -106,7 +113,8 @@ export class Texturen {
     wil.sort((a, b) => b.belang * (b.nu - b.wil) - a.belang * (a.nu - a.wil));
     for (const t of wil) {
       if (this.onderweg >= (t.belang ? tegelijk : Math.min(4, tegelijk - 1))) break;
-      let k = t.wil, bij = this.omvang(t, k) - t.groot;
+      let k = t.tussen && t.nu > t.tussen ? Math.max(t.wil, t.tussen) : t.wil;
+      let bij = this.omvang(t, k) - t.groot;
       while (k < t.nu && this.som + this.beloofd() + bij > this.budget && !this.ruimOp(bij, t)) { k++; bij = this.omvang(t, k) - t.groot; }
       if (k < t.nu) this.haalOp(t, k, bij);
     }
