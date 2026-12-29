@@ -3,9 +3,9 @@
 // De sterren komen uit de catalogus van Hipparcos (sterren_data.js, gemaakt door gereedschap/sterren.mjs). Hoe de hemel gedraaid staat en waar de planeten
 // zijn, rekent astronomy-engine uit (MIT, Don Cross). Alles wordt bij de lucht opgeteld, dus in de schemering komen de helderste het eerst tevoorschijn,
 // achter een wolk of in de mist verdwijnen ze, en vlak boven de horizon zijn ze zwakker en roder. Wordt pas opgehaald als het donker wordt.
-import { BEELD, VLAK } from './shaders.js?v=my7un8fi';
-import { MELKWEG, STERREN } from './sterren_data.js?v=my7un8fi';
-import { PLEK, glad } from './weer.js?v=my7un8fi';
+import { BEELD, VLAK } from './shaders.js?v=my808ae6';
+import { MELKWEG, STERREN } from './sterren_data.js?v=my808ae6';
+import { PLEK, glad } from './weer.js?v=my808ae6';
 
 const RAD = Math.PI / 180;
 // zon: tussen deze standen van de zon (graden) verschijnen ze. kracht: zoveel feller dan in het echt tegen de zon van de kijker; de nachtlucht en de lantaarns
@@ -77,7 +77,7 @@ struct Punt { @builtin(position) p: vec4f, @location(0) uv: vec2f, @location(1) 
 export class Sterren {
   /** kleur: het deel van lucht.js dat de wolken opzoekt. groepLucht(pijplijn, k): dezelfde gegevens als voor de lucht. telefoon: alleen wat zonder verrekijker opvalt. */
   static async maak(device, { formaat, beeldBuf, kleur, groepLucht, sterkte }) {
-    await import('./lib/astronomy.browser.min.js?v=my7un8fi');
+    await import('./lib/astronomy.browser.min.js?v=my808ae6');
     const x = new Sterren(), F = GPUTextureUsage, B = GPUBufferUsage, A = globalThis.Astronomy, d = bytes(STERREN), v = new DataView(d.buffer);
     if (!A?.Rotation_EQJ_HOR) throw new Error('astronomy-engine geeft geen Rotation_EQJ_HOR');
     Object.assign(x, { device, A, sterkte, vast: d.length / 8, gegevens: new Float32Array(20), draaiOp: NaN, planeetOp: NaN, sterk: 0 });
