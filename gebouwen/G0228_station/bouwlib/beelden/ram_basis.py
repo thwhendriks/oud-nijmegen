@@ -1,6 +1,4 @@
-"""Ondergrond van proef B. Uitsluitend het dier aan de middenboog van het noordelijke bladkapiteel.
-De overige drie zijden komen uit de ongewijzigde bouwcode. De afstandsvelden zijn een lokale rekencache.
-"""
+"""Ondergrond uit het gekozen kapiteel. Behoud de bijbehorende console en hanger."""
 import hashlib
 import os
 from pathlib import Path
@@ -9,8 +7,23 @@ from . import zuilkapiteel as z
 from . import snijwerk as sn
 
 
-def ondergrond():
-    """Twee kwarten, het ene als op main, het andere zonder snuit, manen, hoorns en kaak."""
+def bouwkwart(ontwerp):
+    """Het bestaande kwart zonder het dier. De hals, het tussenblad en beide hangers blijven staan."""
+    console, onder = z.ONTWERP[ontwerp]
+    kl = z.Steen((0, 0, z.ONDER), z.HOOG, .0025)
+    kl.vorm((0, 0, -.67), (.34, .37, -.19), z.kelk, k=0)
+    for deel in (z.blad, z.hals, console, z.zijkant, z.hanger, onder):
+        deel(kl)
+    kl.strijk(.42)
+    return kl.f.astype('f')
+
+
+def ondergrond(ontwerp=None, muur=False):
+    """Zonder ontwerp bouwen we de losse proef met één oude kop op de rug."""
+    if ontwerp:
+        basis = bouwkwart(ontwerp)
+        rug = z.kwart(.0025, 0, ontwerp, False).f.astype('f') if muur else basis
+        return basis, rug
     sleutel = hashlib.sha256(Path(__file__).read_bytes())
     for bestand in sn._bronnen(z.beeldwerk.__wrapped__):
         sleutel.update(bestand.read_bytes())

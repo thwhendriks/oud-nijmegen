@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import struct
+from urllib.parse import urlencode
 
 HIER = Path(__file__).resolve().parent
 
@@ -72,7 +73,16 @@ def bundel(uit, sleutel, kaart, fotos, referenties):
     gegevens = dict(id=sleutel, kaart=kaart, r=rapport, maten=maten, reeks=reeks, lokaal=bool(referenties))
     plaatsen = ""
     if referenties and overzicht.is_file():
-        shutil.copyfile(overzicht, map_ / "plaatsen.html")
+        pagina = overzicht.read_text()
+        for naam in kaart["station"].get("aanzichten", {}):
+            link = ""
+            if "kijker" in kaart:
+                url = kaart["kijker"] + "&" + urlencode({"aanzicht": naam})
+                zuil, _, kant = naam.partition("-")
+                label = f"{zuil.upper()} · Naar het {kant}"
+                link = f'<a href="{escape(url)}" aria-label="{escape(label)}" target="_blank" rel="noopener">Naar het {escape(kant)} ↗</a>'
+            pagina = pagina.replace(f"<!--{naam}-->", link)
+        (map_ / "plaatsen.html").write_text(pagina)
         gegevens["plaatsen"] = "plaatsen.html"
         plaatsen = '<p><a href="plaatsen.html">Bekijk alle plekken in de hal →</a></p>'
     if (map_ / "station.png").is_file():

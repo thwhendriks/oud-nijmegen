@@ -103,6 +103,77 @@ def toets():
         assert 475<r['kin_onder_dekplaat_mm']<504
 
 
+def toets_rijen(p, licht):
+    """Tel in wereldassen. Vergelijk elke kop met de proef en elke console met zijn eigen oude vorm."""
+    from bouwlib import interieur_detail, render, three_uitvoer
+    from bouwlib.beelden import ramshoorn
+    render.leeg_scene()
+    bpy.data.materials.new('klei')
+    binnen = {}
+    interieur_detail.beeldhouwwerk(binnen, p, True, licht=licht)
+    bpy.context.view_layer.update()
+    obs = {naam: ob for naam, ob in binnen.items() if naam.startswith("kapiteel_")}
+    plekken = {ob["ornament_plek"]: ob for ob in obs.values()}
+    assert len(obs) == 8 and set(plekken) == {r + n for r in 'nz' for n in '1234'}
+    assert len({ob.data.name for ob in obs.values()}) == 4
+    fijn = 0 if licht else 2
+    def mal(vorm):
+        punten, vlakken = vorm
+        return BVHTree.FromPolygons(punten, vlakken)
+    proef = mal(ramshoorn.steen(fijn))
+    getoetst, aantal, drie = set(), 0, {}
+    for plek, ob in sorted(plekken.items()):
+        me = ob.data
+        muur = plek[1] in '14'
+        ontwerp = {'n2':'schild', 'z3':'schild', 'z2':'palmet', 'n3':'blad'}.get(plek, 'palmet')
+        assert ob.name.startswith('kapiteel_muur' if muur else 'kapiteel_' + ontwerp + '_ram')
+        drie[plek] = len(me.loop_triangles)
+        punten = np.empty((len(me.vertices), 3), dtype='f')
+        me.vertices.foreach_get("co", punten.ravel())
+        a, y, h = (punten @ np.array(ob.matrix_world.to_3x3()).T).T
+        for teken in (-1, 1):
+            g = teken * y
+            neus = g[(abs(a)<.031) & (h>-.375) & (h<-.346)].max()
+            blind = (plek[1]=='1' and teken<0) or (plek[1]=='4' and teken>0)
+            if blind:
+                # De rand van het blad reikt tot 31 cm. Test de neus en het gebied van de hoorns.
+                assert neus < .27 and not np.any((g>.338) & (h>-.338) & (h<-.23))
+                continue
+            assert .41 < neus < .43
+            span = np.ptp(a[(g>.338) & (h>-.338) & (h<-.212)])
+            assert .624 < span < .65
+            # Draai de tegenoverliggende kop een halve slag om dezelfde beitelsneden te meten.
+            kop = (g>.265) & (abs(a)<.33) & (h>-.50) & (h<-.123)
+            d = [proef.find_nearest(v)[3] * 1000 for v in np.column_stack((-teken*a, -g, h))[kop]]
+            p95 = np.percentile(d, 95)
+            print(plek, teken, len(d), 'punten op de kop, p95', round(p95, 3), 'mm', flush=True)
+            assert p95 < (1.5 if licht else .4)
+            aantal += 1
+        if me.name in getoetst:
+            continue
+        getoetst.add(me.name)
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        assert bm.calc_volume(signed=True)>0 and all(e.is_contiguous and e.is_manifold for e in bm.edges)
+        bm.free()
+        if not licht:
+            oud = mal(z.steen(2, ontwerp, muur))
+            x, g, h = punten.T
+            for deel, masker in [('console', (abs(x)>.344) & (abs(g)<.172) & (h<-.221)), ('hangers',h<-.625)]:
+                d = [oud.find_nearest(v)[3] * 1000 for v in punten[masker]]
+                p95 = np.percentile(d, 95)
+                print(plek, deel, 'p95', round(p95, 3), 'mm', flush=True)
+                assert p95 < .7
+    assert aantal == 12
+    cfg = three_uitvoer.lees_instellingen(str(ROOT))
+    groepen = three_uitvoer.verdeel({}, obs, cfg, {})
+    assert len(groepen) == 8
+    for gr in groepen.values():
+        assert gr['ornament'] == 'ramshoorn' and gr['soort'] == 'vc'
+        assert len(gr['ob'].data.loop_triangles) == drie[gr['ornament_plek']]
+    print('Licht' if licht else 'Volledig', aantal, 'koppen en', sum(drie.values()), 'driehoeken', flush=True)
+
+
 def inbouw():
     """Controleer de echte bouwfunctie met en zonder proef en met de twee lichte instellingen."""
     from bouw import lees_gebouw
@@ -112,6 +183,10 @@ def inbouw():
     moet = Vector((p.assen[1],p.na,p.kapiteel))
     assert p.data['zuilkapiteel']['ramshoorn_middenboog']
     from bouwlib import three_uitvoer
+    assert p.data['zuilkapiteel']['ramshoorn_alle']
+    toets_rijen(p, False)
+    toets_rijen(p, True)
+    p.data['zuilkapiteel']['ramshoorn_alle'] = False
     for mode in ('vol','uit','kijker','licht','web','web_uit'):
         render.leeg_scene()
         bpy.data.materials.new('klei')

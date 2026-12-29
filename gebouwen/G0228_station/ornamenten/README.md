@@ -57,8 +57,10 @@ bij `--alleen-site` beschikbaar. Zonder lokale foto's vervalt de verwijzing.
    de bron op dezelfde uitsnede. De maker van het historische beeld is onbekend. Oogleden,
    liprand, de verdeling van de ribbels en de verre gezichtshelft zijn invulling.
 3. **Behoud wat vaststaat.** [ram_basis.py](../bouwlib/beelden/ram_basis.py) maakt twee velden
-   uit het bestaande bladkapiteel. Aan de kant van de middenboog blijft plaats vrij voor de kop.
-   De andere kant behoudt de oude kop. Console, hals en hangers komen uit dezelfde bouwcode.
+   uit het bestaande bladkapiteel voor de losse proef. Aan de kant van de middenboog blijft
+   plaats vrij voor de kop. De andere kant behoudt in die proef de oude kop. Bij hergebruik in
+   de hal kiest `bouwkwart` de console en hanger van het betreffende kapiteel. De muurzuil
+   krijgt het bestaande blinde kwart tegen de muur. De vrije zuil krijgt twee nieuwe koppen.
    De cache in `cache/beelden` heeft een sleutel op basis van de bronbestanden.
 4. **Snijd de vorm.** [ramshoorn.py](../bouwlib/beelden/ramshoorn.py) voegt volumes samen en
    snijdt groeven uit een afstandsveld. Werk in de volgorde blok, kaak, neus, ogen, hoorn, manen,
@@ -133,9 +135,15 @@ plaatselijk iets anders uitvallen. Bewaar daarom modellen, opnamen en meetrappor
 
 ## In het volledige webstation
 
-De ram staat aan via `[zuilkapiteel].ramshoorn_middenboog` in `interieur.toml`.
-[Bouwfunctie](../bouwlib/interieur_detail.py) markeert alleen die steen met
-`ob["ornament"] = "ramshoorn"`. Voor een nieuw exemplaar moeten de bouwfunctie en de
+De [bouwfunctie](../bouwlib/interieur_detail.py) gebruikt twee schakelaars onder
+`[zuilkapiteel]` in `interieur.toml`. Beide staan standaard aan. Met `ramshoorn_alle = false`
+blijft alleen de proef op N3 over. Met `ramshoorn_middenboog = false` vervallen alle nieuwe
+koppen. De losse lichtproef blijft ook bij een volledige herbouw de oorspronkelijke vergelijking tonen.
+
+Bij herhaling delen de acht kapitelen vier mallen. Elk object krijgt `ob["ornament"] = "ramshoorn"`
+en een eigen `ornament_plek` van n1 tot z4. Daardoor krijgen de acht stenen ieder hun eigen
+positieraster, licht en detailniveaus. Elke plek behoudt de bijbehorende hangers. Voor een nieuw
+ornament moeten de bouwfunctie en de
 overeenkomstige TOML-kaart dezelfde sleutel gebruiken. Kies in `[station]` een unieke naam,
 oog en doel in Blender-assen in meters en een beeldhoek in graden voor de korte schermzijde.
 
@@ -154,13 +162,17 @@ three/gereedschap/volledig.sh "$versie"
 bak="$PWD/three/cache/volledig/$versie"
 export THREE_DELEN="$bak/delen" THREE_SITE="$bak/site"
 node three/gereedschap/delen.mjs site
-node three/gereedschap/toets_ornament.mjs "$bak/site/volledig/data" ramshoorn 244542
+node three/gereedschap/toets_ornament.mjs "$bak/site/volledig/data" ramshoorn 2460160
 node three/gereedschap/loopproef.mjs "$bak/delen"
 python3 -m http.server 8028 --bind 127.0.0.1 --directory "$bak/site/volledig"
 ```
 
 Open [het standpunt in WebGPU](http://127.0.0.1:8028/?plek=Ramshoorns).
-Voor een ander ornament gebruik je de naam van het standpunt en het eigen aantal driehoeken.
+De detailkeuzes in `[station.aanzichten]` gebruiken de code van de zuil en de richting van de kop.
+Met `?plek=Ramshoorns&aanzicht=n3-perron` zie je de andere kant van het proefkapiteel.
+Voor elke keuze plaatst `collectie.py` in het foto-overzicht een link op de plek van het
+gelijknamige HTML-commentaar, bijvoorbeeld `<!--n3-perron-->`. De kijker houdt één knop.
+Voor een ander ornament gebruik je de naam van het standpunt en het totale aantal driehoeken.
 De volledige bouw en de lokale server publiceren niets.
 
 Geef bij het maken van de collectie ook `--station http://127.0.0.1:8028/` mee om vanuit de

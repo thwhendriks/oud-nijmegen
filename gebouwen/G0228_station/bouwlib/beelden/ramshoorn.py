@@ -380,8 +380,8 @@ def lokken(b):
 
 
 @sn.bewaar
-def gesneden(fijn=True,doel=244000):
-    basis, achterkant, veld = ram_net.begin(fijn)
+def gesneden(fijn=True,doel=244000,ontwerp=None,muur=False):
+    basis, achterkant, veld = ram_net.begin(fijn,ontwerp,muur)
     b = Hak(veld,1.25 if fijn else 2.5)
     for stap in (blok,kaak,neus,ogen,hoorn,manen,lokken):
         stap(b)
@@ -391,7 +391,7 @@ def gesneden(fijn=True,doel=244000):
         v = np.moveaxis(f,i,0)
         v[1:-1] += .084*(v[:-2]-2*v[1:-1]+v[2:])
         if i==0: v[0] += .168*(v[1]-v[0])
-    data = ram_net.huid(basis,achterkant,f,fijn)
+    data = ram_net.huid(basis,achterkant,f,fijn,dubbel=bool(ontwerp) and not muur)
     return ram_net.net(data,doel)
 
 
@@ -401,3 +401,15 @@ def steen(fijnheid=2, *, vergelijk=False):
         doel = 110000 if vergelijk else 244000
         return sn.voeg(gesneden(True,doel),z.strak(48))
     return sn.voeg(gesneden(False,26000),z.strak(24))
+
+
+def kapiteel(fijnheid, ontwerp, muur=False):
+    """Halversie met de nieuwe kop onder iedere boog. Het losse proefmodel blijft reproduceerbaar."""
+    fijn = fijnheid == 2
+    doel = (224000 if muur else 390000) if fijn else (24000 if muur else 42000)
+    klei = gesneden(fijn, doel, ontwerp, muur)
+    if muur:
+        # De plaatsing in de hal verwacht het dier op +Y en de blinde rug op -Y.
+        punten, vlakken = klei
+        klei = ([(-a, -g, h) for a, g, h in punten], vlakken)
+    return sn.voeg(klei, z.strak(48 if fijn else 24))

@@ -29,6 +29,8 @@ def hal():
     interieur_gaanderij.gaanderijen(b,p)
     binnen = render.maak_objecten(b,{k:p.data[k]["betrouwbaarheid"] for k in b.delen})
     interieur_detail.werk_af(binnen,b)
+    # De lichtproef vergelijkt één kop, onafhankelijk van de uitrol in het station.
+    p.data["zuilkapiteel"]["ramshoorn_alle"] = False
     interieur_detail.beeldhouwwerk(binnen,p,False)
     proefstuk = binnen['kapiteel_blad_ram']
     ander = interieur_detail.afdruk('kapiteel_main',proef.model('main'),'B',False)

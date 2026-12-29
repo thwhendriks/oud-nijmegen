@@ -24,8 +24,8 @@ def tussen(a, as_, n, m):
     return np.moveaxis(b, 0, as_)
 
 
-def begin(fijn):
-    basis, achterkant = ondergrond()
+def begin(fijn, ontwerp=None, muur=False):
+    basis, achterkant = ondergrond(ontwerp, muur)
     stuk = basis[tuple(slice(i,j+1) for i,j in zip(I0,I1))].copy()
     if fijn:
         for i in range(3):
@@ -33,7 +33,7 @@ def begin(fijn):
     return basis, achterkant, stuk*1000
 
 
-def huid(basis, achterkant, stuk, fijn):
+def huid(basis, achterkant, stuk, fijn, dubbel=False):
     """Maak één rooster voor het hele ornament. De verspringing in stapgrootte valt buiten de snijvlakken.
     Slechts een dunne band rond de huid wordt in OpenVDB bewaard. Geen volumebestand in het project.
     """
@@ -47,6 +47,10 @@ def huid(basis, achterkant, stuk, fijn):
         if fijn:
             p = tussen(p,0,lo[i],hi[i])
         assen.append(p)
+    if dubbel:
+        # Eén aaneengesloten raster over beide dieren, zonder dubbel vlak op de as.
+        midden = n + (hi[1]-lo[1] if fijn else 0)
+        assen[1] = np.r_[assen[1][:midden], -assen[1][midden::-1]]
     assen[0] = np.r_[-assen[0][:0:-1], assen[0]]
     grid = openvdb.FloatGrid(1.)
     # Trek het halve blok in stroken over de x-as. Spiegel aan die as, met precies één middellaag.
@@ -68,6 +72,8 @@ def huid(basis, achterkant, stuk, fijn):
         if first < len(stuk):
             j = min(stop,len(stuk))
             b[:j-first,lo[1]:lo[1]+stuk.shape[1],lo[2]:lo[2]+stuk.shape[2]] = stuk[first:j,::-1,:]*.001
+        if dubbel:
+            b = np.concatenate((b[:,:midden], b[:,midden::-1]),axis=1)
         b[b>.005] = 1.
         b[b<-.005] = -1.
         b = np.ascontiguousarray(b)
@@ -79,10 +85,12 @@ def huid(basis, achterkant, stuk, fijn):
     punten,drie,vier = grid.convertToPolygons(isovalue=0.,adaptivity=.012 if fijn else .005)
     for i,p in enumerate(assen):
         punten[:,i] = .001*np.interp(punten[:,i],np.arange(len(p)),p)
-    # De buitenzijde van dit ene dier mag iets van het spiegelvlak afwijken.
+    # Gebruik voor beide dieren dezelfde lokale beitelsneden, 180 graden om de as gedraaid.
     # Een samenhangende afwijking van de snede, nergens meer dan 1,6 mm per as (C).
     # Samenhang op drie schalen voorkomt geknikte normalen en laat de aanhechting ongemoeid.
     x,y,h = punten.T * 1000
+    draai = np.where(y>0, -1., 1.).astype('f') if dubbel else 1.
+    x, y = x*draai, y*draai
     def rand(t):
         u = np.clip(t,0.,1.)
         return u*u*(3-2*u)
@@ -93,7 +101,7 @@ def huid(basis, achterkant, stuk, fijn):
     dx = 1.16*np.sin(.018*x+.023*h)+.32*np.sin(b+1.4)+.083*np.sin(2.42*c)
     dy = 1.04*np.sin(.014*x-.022*h+.008*y)+.35*np.sin(a)+.11*np.sin(2.3*b)
     dh = 1.06*np.sin(.019*x+.008*h+.013*y)+.38*np.sin(c+.64)+.095*np.sin(2.75*a)
-    punten += .001*gewicht[:,None]*np.column_stack([dx,dy,dh])
+    punten += .001*gewicht[:,None]*np.column_stack([dx*draai,dy*draai,dh])
     return punten,drie,vier
 
 

@@ -115,6 +115,12 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
             if i:
                 bpy.context.scene.collection.objects.link(k)
             k.matrix_world = m
+            if k.get("ornament") == "ramshoorn":
+                # Klein eigen positieraster per kapiteel, ook voor gedeelde mallen.
+                x, y, _ = m.translation
+                rij = "n" if x > 0 else "z"
+                nr = min(range(len(zuilen)), key=lambda j: abs(zuilen[j]-y)) + 1
+                k["ornament_plek"] = f"{rij}{nr}"
             binnen[k.name] = k
 
     g, w = p.data["bogen"], p.data["zuilen"]
@@ -122,11 +128,16 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
     zuilen = [p.d+w["responds_voor_m"], p.voor, p.na, p.achter-w["responds_achter_m"]]
     half = g["dikte_m"]/2
     plaatsen = {}
-    # De vier vrije zuilen wisselen kruislings. Alleen de noordelijke zuil aan het perron krijgt de nieuwe kop.
+    # De vier vrije zuilen wisselen kruislings. De losse proef heeft één nieuwe kop op N3.
     regels = p.data["zuilkapiteel"]
+    proef = regels.get("ramshoorn_middenboog", False)
+    alle = proef and regels.get("ramshoorn_alle", False)
     for x, y, ontwerp in zip([a for a in p.assen for _ in (0, 1)], zuilen[1:-1]*2, regels["vrij"]["zuid"]+regels["vrij"]["noord"]):
-        ram = (x == p.assen[1] and y == p.na and ontwerp == "blad" and regels.get("ramshoorn_middenboog", False))
-        soort = "blad_ram" if ram else ontwerp if fijn == 2 else "schild"
+        soort = ontwerp if fijn == 2 else "schild"
+        if alle:
+            soort = ontwerp + "_ram"
+        elif proef and x == p.assen[1] and y == p.na and ontwerp == "blad":
+            soort = "blad_ram"
         plaatsen.setdefault("kapiteel_"+soort, []).append((x, y, p.kapiteel, 0))
     plaatsen["kapiteel_muur"] = [(x, y, p.kapiteel, hoek) for x in p.assen for y, hoek in ((zuilen[0], 0), (zuilen[-1], pi))]
     plaatsen.update(kapiteeltje=[], kapiteeltje_kort=[])
@@ -153,10 +164,11 @@ def beeldhouwwerk(binnen, p, klei, licht=False, rijk=True):
     for naam in plaatsen:
         if naam.startswith("kapiteel_"):
             muur = naam == "kapiteel_muur"
-            if naam == "kapiteel_blad_ram":
+            if alle or naam == "kapiteel_blad_ram":
                 from .beelden import ramshoorn
                 # De gebruikelijke lasafstand raakt ook twee paar afzonderlijke punten van het fijnste gaas.
-                vorm = ramshoorn.steen(fijn)
+                ontwerp = regels["muur"] if muur else naam.split("_")[1]
+                vorm = ramshoorn.kapiteel(fijn, ontwerp, muur) if alle else ramshoorn.steen(fijn)
                 ob = afdruk(naam, vorm, regels["betrouwbaarheid"], klei, lasafstand=.000001)
                 ob["ornament"] = "ramshoorn"
             else:

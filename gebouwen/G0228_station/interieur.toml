@@ -1254,7 +1254,8 @@ kapiteelhoogte. De betimmering van de wachtkamer volgt F33162.
 
 # Kapiteel van de acht grote zuilen. De vorm staat in bouwlib/beelden/zuilkapiteel.py.
 [zuilkapiteel]
-ramshoorn_middenboog = true                      # Alleen de noordelijke bladconsole aan het perron
+ramshoorn_middenboog = true                      # Hoofdschakelaar voor de nieuwe kop
+ramshoorn_alle = true                            # Uit voor alleen de oorspronkelijke proef op N3
 bron = "F65730 (1895, twee zuilen), F65731 (1892, twee zuilen), F65729 (1895) en F33161"
 methode = "Onder elke boog een dierenkop met ramshoorns, wollokken en een open bek, met een lang blad over de halsring. Aan de twee kanten van de muur een console tussen twee voluten, die als een tong over de halsring rolt. Daarvan zijn er twee ontwerpen: schild (rij schijfjes) en blad (overhangend acanthusblad), met onder de tong een slinger of een palmet. Eén kwart is geboetseerd en gespiegeld. Zie [zuilkapiteel.verantwoording]."
 betrouwbaarheid = "B"
@@ -1262,7 +1263,8 @@ muur = "palmet"                                   # de vier muurzuilen: blad en 
 vrij = { zuid = ["palmet", "schild"], noord = ["schild", "blad"] }      # per as: de zuil aan de pleinkant en die aan de perronkant; palmet = blad met palmet
 
 [zuilkapiteel.verantwoording]
-"ramshoorn_middenboog" = { bron = "RAN F65730 en F65731, F33161 als breedtecontrole", methode = "Proef B aan de middenboog. De hoofdvorm, hoornwinding en positie van de mond volgen de foto’s (B). Oogleden, liprand, ritme van de groeven en verschillen links en rechts zijn interpretaties (C). De andere kop komt uit het bestaande kwart.", betrouwbaarheid = "B" }
+"ramshoorn_alle" = { bron = "F65730, F65731, F65729 en HUA 959-3210", methode = "Per rij één dier op elke muurzuil en twee op elke vrije zuil. De kapiteelvarianten volgen vrij en muur. Dezelfde kop op alle twaalf plekken is een reconstructiekeuze. Z4 achter de loketten is afgeleid van N4.", betrouwbaarheid = "C" }
+"ramshoorn_middenboog" = { bron = "RAN F65730 en F65731, F33161 als breedtecontrole", methode = "Proef B aan de middenboog. De hoofdvorm, hoornwinding en positie van de mond volgen de foto’s (B). Oogleden, liprand, ritme van de groeven en verschillen links en rechts zijn interpretaties (C). In de losse proef komt de andere kop uit het bestaande kwart.", betrouwbaarheid = "B" }
 "opbouw en hoofdmaten" = { bron = "F65730, F65731, F33161", methode = "Punten op twee of drie foto's tegelijk, met de opgeloste camera's: hoeken van de console, voluut (hart 0,345 m uit de as, 0,187 m opzij en 0,283 m onder de bovenkant van de dekplaat), neus, hoorn, mondhoek en onderkaak. Verschil tussen de foto's 1 tot 3 cm; de zuilen zijn met de hand gehakt en onderling niet gelijk", betrouwbaarheid = "A" }
 "kop" = { bron = "F65730, F65731, F33161", methode = "Zijaanzicht: gemiddelde van twee foto's. Breedte: het schuine zicht op F65730, waar de verre kant van de snuit in de omtrek ligt. Oogkas, neusvleugel, mondhoek en plooien liggen op F65730 op hun plaats. Recht van voren is er alleen F33161, en die is onscherp. De oogleden zijn daarom ingevuld", betrouwbaarheid = "B" }
 "blad op de kelk" = { bron = "F65730, F65731", methode = "Tussen de console en het dier: ronde top 0,31 m onder de bovenkant van de dekplaat, en drie lobben met inkepingen op 0,39 en 0,48 m. Dezelfde inkeping is op twee zuilen van F65730 gemeten; daarna het gemiddelde", betrouwbaarheid = "B" }

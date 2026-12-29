@@ -673,7 +673,7 @@ async function start() {
   const bouw = Promise.all([motor.zetModel(model, inhoud, (f) => balk.stap('programma', 0.1, f)), motor.maakKubussen({ ...bronnen, binnen: { ...bronnen.binnen, plafond: 1 } })]);
   stroom = new Stroom({ model, plekken, haal, werkers, zet: (...a) => motor.zetPagina(...a), tegelijk: telefoon ? 10 : 16, voorraad: plekken < model.paginas.length ? KEUZE.voorraad : 0, bijKapot: () => andereVersie().catch(() => {}) });
   texturen = new Texturen({ motor, inhoud, haal, werkers, budget: KEUZE.textuur, grootst: KEUZE.grootsteTextuur, bijNieuw: (t) => { if (!motor.gebouwd) return; for (const g of texturen.gebruikers.get(t.naam) || []) motor.koppel(g, texturen); if (motor.planten?.texturen.includes(t.naam)) motor.planten.koppel(texturen); if (t.belang) onrustig(6); } });
-  punten = standpunten(inhoud.hal, inhoud.groepen);
+  punten = standpunten(inhoud.hal, inhoud.groepen, zoek.get('aanzicht'));
   loper = new Loper({ el: canvas, vloer, hal: inhoud.hal, plekOp: (x, y) => motor.plekOp(x, y), bijTik: (q) => { doelPlek = q; $('doel').toggleAttribute('data-aan', !!q); if (q) $('wenk').hidden = true; }, bijZelf: () => kiesPunt(null) });
   bediening(); maatAan();
   begin = punten.find((q) => q.naam === zoek.get('plek')) || punten[0];
