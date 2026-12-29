@@ -25,6 +25,21 @@ class Stelsel:
 WERELD = Stelsel((0, 0, 0), (0, -1, 0))  # u = x, d = -y
 
 
+def houtrichting(vlakken):
+    """Laat de nerf met het hout meelopen: een liggend stuk krijgt eiken_licht_liggend, een staand stuk houdt eiken_licht."""
+    uit = []
+    for mat, pts in vlakken:
+        if mat == "eiken_licht":
+            lengte, breedte, hoogte = (max(q[i] for q in pts)-min(q[i] for q in pts) for i in range(3))
+            if hoogte < .002:
+                liggend = lengte > breedte          # plat vlak: de nerf van eiken_licht loopt langs y
+            else:
+                liggend = hoogte < .5 and (lengte**2+breedte**2)**.5 > hoogte
+            mat = "eiken_licht_liggend" if liggend else mat
+        uit.append((mat, pts))
+    return uit
+
+
 class Bouwer:
     def __init__(self, detail=2):
         self.delen = {}
@@ -33,6 +48,7 @@ class Bouwer:
         self.rijk = True       # False = eenvoudiger beeldhouwwerk, voor de lichte kijker (three_scene._bouwer)
         self.na_objecten = []  # wat er nog moet gebeuren als de objecten er zijn, zoals een UV-laag
         self.vormen = {}       # vormen die vaker voorkomen, zoals een kapspant: één gaas, veel plaatsen
+        self.openingen = {}    # per bouwdeel het vlak van een opening waar een deur openstaat: daar zit geen glas, maar het interieur heeft de plek nodig
         self.plaatsen = []     # (naam van het object, vorm, matrix); de naam begint met het bouwdeel en een punt
 
     def kies(self, naam):
@@ -51,7 +67,7 @@ class Bouwer:
     def leeg(self):
         """Laat alle vlakken los. Elk punt is hier een los Python-object: bij het volledige model samen gigabytes, die niemand meer nodig
         heeft als de gazen er staan."""
-        for w in (self.delen, self.vormen, self.plaatsen, self.na_objecten):
+        for w in (self.delen, self.vormen, self.openingen, self.plaatsen, self.na_objecten):
             w.clear()
         self.v = None
 

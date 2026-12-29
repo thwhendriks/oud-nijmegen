@@ -1,5 +1,5 @@
 """Procedurele afwerking. Kleurkeuzes zijn interpretaties van toonwaarden."""
-from math import cos, radians, sin
+from math import cos, pi, radians, sin
 from pathlib import Path
 from types import SimpleNamespace
 import bpy
@@ -40,10 +40,59 @@ def hout(naam, rgb, vloer, dof=0, donker=1):
         mat["tint"] = float(donker)
 
 
+WACHTKAMERHOUT = ("eiken_licht", "eiken_donker", "wandverf", "wandnaad", "vloerdeel")
+
+
+def fijn_hout(naam, rgb, ruw=.4, liggend=False, nerf=1.0):
+    """Hout met een fijne, rustige nerf. liggend: de nerf loopt langs u in plaats van v (gevels: u = x + y, v = z; plat: x en y),
+    dezelfde richtingen als de tegels van de kijker (three_uitvoer.detail_uv). nerf: 1 is vernist hout, bij verf schemert hij alleen door."""
+    mat, k, bs = m._basis(naam)
+    mat.diffuse_color = (*rgb, 1)
+    f = k.math
+    wand, s = m._gevelcoord(k)
+    nz = k.n("ShaderNodeSeparateXYZ", ins={0: k.n("ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[2]
+    plat = f("GREATER_THAN", f("ABSOLUTE", nz), .7)
+    vloer = k.n("ShaderNodeCombineXYZ", ins={0: s.outputs[0], 1: s.outputs[1], 2: 0.0}).outputs[0]
+    vec = k.n("ShaderNodeMix", {"data_type": "VECTOR"}, {0: plat, 4: wand, 5: vloer}).outputs[1]
+    dwars, langs, _ = k.n("ShaderNodeSeparateXYZ", ins={0: vec}).outputs
+    if liggend:
+        dwars, langs = langs, dwars
+
+    def ruis(a, b, detail, w):
+        plek = k.n("ShaderNodeCombineXYZ", ins={0: f("MULTIPLY", dwars, a), 1: f("MULTIPLY", langs, b), 2: w}).outputs[0]
+        return k.n("ShaderNodeTexNoise", ins={"Vector": plek, "Scale": 1.0, "Detail": detail}).outputs[0]
+
+    # jaarringen van 23 mm die meegolven, vezels van 2 mm en een heel flauw verloop; samen hoogstens een paar tienden
+    ring = f("SINE", f("MULTIPLY", f("ADD", f("DIVIDE", dwars, .023), f("MULTIPLY", ruis(6.0, .5, 2.0, 0.0), 7.0)), 2*pi))
+    ring = f("POWER", f("ADD", f("MULTIPLY", ring, .5), .5), 2.2)
+    vezel, breed = ruis(420.0, 7.0, 3.0, 7.0), ruis(38.0, 1.1, 2.0, 13.0)
+    h = f("SUBTRACT", 1+.05*nerf, f("MULTIPLY", ring, f("MULTIPLY", breed, .15*nerf)))
+    h = f("ADD", h, f("MULTIPLY", f("SUBTRACT", vezel, .5), .34*nerf))
+    h = f("ADD", h, f("MULTIPLY", f("SUBTRACT", breed, .5), .16*nerf))
+    tint = k.n("ShaderNodeCombineXYZ", ins={0: f("POWER", h, .9), 1: h, 2: f("POWER", h, 1.25)}).outputs[0]
+    k.nt.links.new(k.n("ShaderNodeVectorMath", {"operation": "MULTIPLY"}, {0: rgb, 1: tint}).outputs[0], bs.inputs["Base Color"])
+    k.nt.links.new(f("ADD", ruw, f("MULTIPLY", vezel, .12)), bs.inputs["Roughness"])
+    bs.inputs["Specular IOR Level"].default_value = .35
+    bump = k.n("ShaderNodeBump", ins={"Height": vezel, "Strength": .54, "Distance": .00016})
+    k.nt.links.new(bump.outputs[0], bs.inputs["Normal"])
+
+
+def wachtkamerhout(kleur):
+    """Het houtwerk van de wachtkamer derde klasse: licht eiken, geschilderde schroten en een doffe vloer ([kleur] in interieur.toml)."""
+    fijn_hout("eiken_licht", kleur["eiken_licht"])
+    fijn_hout("eiken_licht_liggend", kleur["eiken_licht"], liggend=True)
+    fijn_hout("wandverf", kleur["wandverf"], .42, nerf=.16)
+    for i, helder in enumerate((1.0, .93, 1.06)):
+        fijn_hout(f"planken_{i}", [q*helder for q in kleur["vloerdeel"]], .6)
+    for naam in ("eiken_donker", "wandnaad"):
+        m.effen(naam, (*kleur[naam], 1), .55)
+    naad = m.effen("planken_naad", (*[q*.22 for q in kleur["vloerdeel"]], 1), 1.0)       # vuil in de naad: spiegelt niet
+    naad.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .05
+
+
 def maak(p):
     afwerking.raster(p, False)
     afwerking.raster(p, True)
-    hout("planken", (.21, .111, .049), p.z)
     verband("matglas")
     melkglas()
     m.effen("uurglas", (.934, .913, .812, 1), .28, gloed=2.1)
@@ -55,6 +104,8 @@ def maak(p):
         m.effen(naam, *stof)
     for naam, rgb in p.data["kleur"].items():
         if not isinstance(rgb, list):
+            continue
+        if naam in WACHTKAMERHOUT:            # staat al klaar uit materialen.maak_alle: ook de deuren buiten gebruiken het
             continue
         if naam in ("lijst", "eiken", "kap", "eiken_bureau"):
             hout(naam, rgb, p.z)

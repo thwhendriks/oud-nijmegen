@@ -193,9 +193,10 @@ in de renders zijn deze kamers nog leeg.
 
 **34. In de gewone kijker kijk je op veel plekken door het gebouw heen.** Dat komt door de lege kamers van punt 33. De
 kijker laat ook de wachtkamer 3e klasse en het buffet weg, die wel in het model zitten. In het volledige model (punt 37)
-is dit opgelost ([issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)), op één plek na: kijk je in een
-zijbeuk van de hal recht omhoog, dan zie je boven de gaanderij een zwarte spleet tussen het plafond en de buitenmuur
-([issue 288](https://github.com/thwhendriks/oud-nijmegen/issues/288)). De gewone kijker krijgt de kamers pas als hij
+is dit opgelost ([issue 232](https://github.com/thwhendriks/oud-nijmegen/issues/232)). De zwarte spleet boven de gaanderij,
+die je zag als je in een zijbeuk van de hal recht omhoog keek, is in het model dicht
+([issue 288](https://github.com/thwhendriks/oud-nijmegen/issues/288)); in de kijkers verdwijnt hij pas als die opnieuw
+worden gebouwd. De gewone kijker krijgt de kamers pas als hij
 opnieuw wordt gebouwd.
 
 **35. De omgeving is nog niet als geheel getoetst.** Buiten het gebouw valt niet alles samen met de luchtfoto's
@@ -256,9 +257,15 @@ ligt sinds 24 december 0,64 m boven het trottoir. Dat is een keuze: de foto's en
 De drempels van de postingang (0,76 m), de zuidtoren (0,71 m) en de kapsalon (0,69 m) liggen hoger, zoals op de foto's
 en tekeningen. Of daar binnen een trede of een helling zat, laat geen bron zien (beslispunt 0.1.4).
 
-**42. De perrondeuren van de wachtkamer 3e klasse staan binnen niet recht achter de deuren buiten.** Het verschil is 40
-tot 70 cm. De zuidelijke eindmuur ligt in het model ongeveer 66 cm te dicht bij de laatste deur
+**42. De perrondeuren van de wachtkamer 3e klasse staan binnen niet helemaal recht achter de deuren buiten.** Het verschil
+is 2, 19 en 12 cm. Om erdoor te kunnen lopen zijn de deuren binnen 30 tot 67 cm opgeschoven; ze staan dus niet meer op de plek
+van foto F33162 ([issue 308](https://github.com/thwhendriks/oud-nijmegen/issues/308)). De zuidelijke eindmuur ligt in het model ongeveer 66 cm te dicht bij de laatste deur
 ([issue 195](https://github.com/thwhendriks/oud-nijmegen/issues/195)).
+Van het perron zie je het aan de ruiten boven de deuren: het eikenhout binnen bedekt een deel van elke ruit.
+De kleuren in deze zaal zijn een aanname. Er is één foto, zwart-wit en van vóór de opening. De grijsgroene schroten en het lichte
+eiken van deuren en toonbank zijn een keuze van de eigenaar. Of er later een andere kleur op zat, is niet bekend.
+'s Nachts brandt er in deze zaal geen lamp, dus door de open deuren kijk je in het donker. Uit de verlichte hal valt 's nachts ook geen
+zichtbare lichtvlek op de stoep of het perron.
 
 **43. Het tramhuisje is van binnen een aanname.** Er is geen plattegrond gevonden. Het plafond, de tussenwanden en de
 schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
@@ -309,7 +316,9 @@ schoorsteen tot op de vloer zijn gemaakt zodat je er niet doorheen kijkt.
   muur, ontbreekt de tweede weerkaatsing.
 - De galm van een plek ligt vast. Komt er later een trein langs het perron te staan, dan houdt die wel geluid tegen, maar de galm
   verandert niet.
-- Je kunt door dichte deuren en ruiten heen lopen. Vanaf een meter ervoor gaan ze voor je oren langzaam open.
+- De deuren van de hal en van de wachtkamer 3e klasse staan open omdat de eigenaar dat koos
+  ([issue 308](https://github.com/thwhendriks/oud-nijmegen/issues/308)). Op foto GN11219 uit 1935 zijn de middelste deuren aan het plein dicht.
+- Je kunt door deuren die dicht zijn en door ruiten heen lopen. Vanaf een meter ervoor gaan ze voor je oren langzaam open.
 - Alleen de volledige kijker heeft geluid, de gewone kijker niet.
 - Het geluid is getest op een Mac, in Chrome en in de motor van Safari. Op een echte telefoon is het nog niet geprobeerd.
 

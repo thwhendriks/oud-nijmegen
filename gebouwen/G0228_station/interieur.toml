@@ -817,6 +817,10 @@ zijstijlen_m = [2.59, 4.20]
 zijeinde_m = 5.0
 # hart van een deurblad vanaf de middenstijl: zijdeuren, middendeuren
 bladhart_m = [0.365, 0.41]
+# Hoe ver de zes vleugels aan de hal openstaan, het portaal in; 0 is dicht. Klapdeuren naar twee kanten: 959-3210 tekent aan beide kanten bogen (A). Open is een
+# keuze van de eigenaar (#308); de hoek en de kant zijn een aanname (C). De bovenlichten blijven staan: op F33161 staat een vleugel op een kier, en de
+# lichte streep begint op 2,17 m, onder de lijst. De twee klapdeuren in de zijschotten blijven dicht.
+stand_graden = 90
 # stijlen in het zijschot, gemeten vanaf het zijfront
 schotstijlen_m = [0.595, 1.585, 2.075]
 # breedte van een licht, van een licht in de schuine kant, en van de stijl ertussen
@@ -996,6 +1000,9 @@ bron = "RAN F33162 en HUA 959-3203"
 methode = "Drie gelijke deuren in de perrongevel. Assen uit de foto 1,74, 4,91 en 8,09 m vanaf de zuidwand; 959-3203 geeft 1,75, 4,93 en 8,13. De openingen in de schil (stramien van 959-3206) liggen tot 0,14 m verder. Glasroeden uit de rechtgetrokken foto."
 betrouwbaarheid = "A"
 assen_m = [1.74, 4.92, 8.09]
+# Zo ver staan ze in het model zuidelijker dan op de foto, om bij de deuren in de gevel uit te komen: de kamer ligt in het model 0,4 tot 0,7 m te ver naar het
+# noorden. Verder kan niet: dan raakt het kader de zuidwand of een pijler. Keuze van de eigenaar, 28-12-2026 (#308).
+schuif_m = [-0.668, -0.381, -0.295]
 dagmaat_m = 0.87          # halve breedte tussen de deurstijlen
 stijl_m = 1.06            # buitenkant van de deurstijl
 vleugel_m = 0.745
@@ -1029,13 +1036,13 @@ betrouwbaarheid = "C"
 
 [buffet.lambrisering]
 bron = "RAN F33162"
-methode = "Rechtgetrokken noordwand en ronde wand: schroten tot 1,215, lijst tot 1,30, fries tot 1,785. Motief om de 0,1185 m (13 stuks geteld tussen y 3,86 en 2,33). Schrootbreedte 0,105 m geschat (C). Doorlopend op de pleinwand en de zuidwand (C)."
+methode = "Rechtgetrokken noordwand en ronde wand: schroten tot 1,215, lijst tot 1,30, fries tot 1,785. Motief om de 0,1185 m (13 stuks geteld tussen y 3,86 en 2,33). Naden om de 0,1185 m, steeds onder een klaverblad: dat ritme zit over de hele hoogte van de schroten en niet in het pleister erboven (B). Doorlopend op de pleinwand en de zuidwand (C)."
 betrouwbaarheid = "A"
 hoogten_m = [1.215, 1.30, 1.785]
 motief_m = 0.1185
 klaver_m = 1.452
 lelie_m = 1.548
-schroot_m = 0.105
+schroot_m = 0.1185
 muurpijler_m = [0.35, 0.093, 4.77, 5.30]     # breedte, diepte, onderkant en bovenkant kapiteel
 
 [buffet.toonbank]
@@ -1137,6 +1144,13 @@ messing = [0.55, 0.31, 0.092]
 papier = [0.83, 0.72, 0.52]
 marmer = [0.71, 0.65, 0.53]
 kap = [0.118, 0.057, 0.028]
+# Wachtkamer derde klasse. Licht en donker naar F33162: hout en schroten kaatsen daar 0,55 tot 0,65 keer zoveel licht terug als het pleister.
+# Dat het hout licht eiken is en de schroten grijsgroen geschilderd zijn, is een keuze van de eigenaar (28-12-2026). De tinten zelf: C.
+eiken_licht = [0.37, 0.225, 0.115]
+eiken_donker = [0.11, 0.058, 0.028]     # groeven en rozetten
+wandverf = [0.235, 0.247, 0.178]
+wandnaad = [0.072, 0.077, 0.052]         # naden, en de donkere figuren van het fries
+vloerdeel = [0.105, 0.072, 0.049]         # dof en grijsbruin
 
 [tegels]
 bron = "HUA 959-3210, F65730, F65731, F33161 en beschrijving 1894"
@@ -1652,6 +1666,7 @@ deuren = [["plein", 51.2, 52.1]]
 # Vitrage en gordijnen achter het glas. Een soort is een lijst delen [van, tot, onder, boven], elk als deel van het raam (0 = links en onder).
 # ramen: [hart van het raam, laag, soort], aan het plein. Aan het perron hangt in een kamer die van gevel tot gevel loopt overal vitrage: anders
 # kijk je van het perron door twee ramen naar het plein, en dat wil de gebruiker niet (24 en 25-12-2026). Dat laatste staat op geen foto. C.
+# Uitzondering: de wachtkamer 3e klasse. Die is uitgewerkt en de deuren staan open (#308); F33162 toont daar geen gordijnen.
 [kamers.vitrage]
 bron = "F33189 (1935): zuidelijk hoekgebouw, beneden lichte vitrage onderin, boven gordijnen opzij; F33035 (1930): restauratie, vitrage onder en boven; GN8178 en GN8177 (1940): kapsalon, vitrage onder en boven, en bij de gang en de chef witte onderste ruiten"
 methode = "Soort en plaats van de foto's, hoogte op het oog. De assen zonder foto zijn gelijk aan hun buren (C)."

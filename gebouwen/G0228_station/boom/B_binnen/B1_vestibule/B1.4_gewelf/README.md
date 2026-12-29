@@ -67,7 +67,7 @@ Eerst volgde het model hier F65733, maar die foto is van de andere kant genomen 
 | Nr | Wat | Foto en plek | Waarom |
 |---|---|---|---|
 | W26 | Waar de ribben van donkere baksteen samenkomen, achterin bovenin, hangen uitgehakte knoppen met loofwerk naar beneden. | F65729, x 590-790, y 110-330 en x 760-920, y 440-640 | staat nu in het model |
-| W27 | De traveeën van de gaanderij hebben eigen kleine ribgewelven, achter de zuiltjes op de rand. Ook de beschilderde nissen van de kopwand hebben een klein ribgewelf (W33). | F65729, x 600-950, y 80-560 | vorm van de gewelven boven gaanderij en nissen |
+| W27 | **Verbeterd (#288).** Achter de zuiltjes op de rand van de gaanderij zie je het grote gewelf van de zijbeuk, met zijn ribben, knop en rozet. Eerst gelezen als eigen kleine ribgewelven boven de gaanderij; 959-3211 tekent daar geen ribben. De beschilderde nissen van de kopwand hebben wel een klein ribgewelf (W33). | F65729, x 600-950, y 80-560 | boven de gaanderij hoeft geen gewelf |
 
 ## Het model nu
 
@@ -92,8 +92,8 @@ Eerst volgde het model hier F65733, maar die foto is van de andere kant genomen 
 - Hoe diep de holten in de grote rozet zijn, is geschat: op de foto liggen ze in de schaduw (C). De twaalf blaadjes in de schaal volgen uit de
   afstand tussen de vingers, ongeveer 10 graden (C).
 - De eindvakken van de zijbeuken aan het perron (C).
-- De vlakke zoldering boven de gaanderij aan perron- en pleinkant is een aanname: daar hoorden kleine eigen
-  gewelven (W27, zie B1.3).
+- De vlakke zoldering boven de gaanderij aan perron- en pleinkant is een aanname (C). 959-3211 tekent er geen
+  ribben (W27); een tekening of foto van de hoogte is niet gevonden.
 
 ## Onderdelen
 
@@ -101,7 +101,6 @@ Eerst volgde het model hier F65733, maar die foto is van de andere kant genomen 
 
 ## Open vragen
 
-- Hoe zagen de kleine gewelven boven de gaanderij eruit (W27)? Dat hoort bij de gaanderij.
 - Naast de grote rozetten ligt de onderkant van de gordel op F65733 niet overal waar het model hem heeft. Aan de kant van de camera ligt hij op de
   foto lager: 7 tot 11 cm bij de rozet op y 7,79 en 16 tot 23 cm bij die op y 10,60, aan de rand van de foto. Aan de andere kant klopt hij binnen
   3 cm, en ligt hij bij de voorste 5 tot 9 cm hoger. Dat kan de lens zijn of een kruin die steiler is. Nog na te gaan op een tweede foto.

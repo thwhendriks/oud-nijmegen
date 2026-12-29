@@ -1,5 +1,7 @@
 """De driedelige tochtpui op HUA 959-3210, en de aanroep van het plaatskaartenbureau."""
-from mathutils import Vector
+from math import radians
+
+from mathutils import Matrix, Vector
 
 from .geo import Stelsel
 from .plaatskaartenbureau.kast import HOUT, OP, boogkop, paneel, profiel, strook
@@ -115,8 +117,9 @@ def windvang(B, p):
             if not open_:
                 B.vlak(HOUT, [lijn.p(i, t, h0, d), lijn.p(i, w, h0, q), lijn.p(i, w, h1, q), lijn.p(i, t, h1, d)])
 
-    def vak(lijn, i, t0, t1, n=2, hart=None, breedte=licht, sier=True):
-        """Vak met n lichten: panelen, glas met een roede, regel met lijst en bovenlichten."""
+    def vak(lijn, i, t0, t1, n=2, hart=None, breedte=licht, sier=True, deel=None):
+        """Vak met n lichten: panelen, glas met een roede, regel met lijst en bovenlichten.
+        deel: "blad" is alleen het stuk onder de lijst, het deurblad; "boven" alleen wat erboven vast blijft staan."""
         hart = (t0+t1)/2 if hart is None else hart
         eerste = hart-(n*breedte+(n-1)*tussen)/2
         ramen = [(eerste+k*(breedte+tussen), eerste+k*(breedte+tussen)+breedte) for k in range(n)]
@@ -125,50 +128,81 @@ def windvang(B, p):
         kop = pijl+.006 if sier else 0
         onderkant, neus0, neus1 = g["regellijst_m"]
         neus_r = g["roedeneus_m"]
+        blad, boven_ = deel != "boven", deel != "blad"
         for k, (a, e) in enumerate(zip(randen[::2], randen[1::2])):
             if not sier:
                 lijn.blok(HOUT, i, a, e, 0, glas1, -.036, .030)
                 lijn.blok(HOUT, i, a, e, boven0, boven1, -.036, .030)
                 continue
-            uitgesneden(lijn, i, a, e, paneelreeks, (k > 0, k < n), d0, .030)
+            if blad:
+                uitgesneden(lijn, i, a, e, paneelreeks, (k > 0, k < n), d0, .030)
             laag, hoog = ([(h+m, c, q) for m, c, q in voetreeks] for h in (glas0, boven0))
             midden_ = [(roede0-m, c, q) for m, c, q in om_roede]+[(roede1+m, c, q) for m, c, q in reversed(om_roede)]
             koppen = [[(h-m, c, q) for m, c, q in kopreeks] for h in (glas1, boven1)]
-            uitgesneden(lijn, i, a, e, laag+midden_+koppen[0]+[(onderkant, 0, 0)], (k > 0, k < n))
-            uitgesneden(lijn, i, a, e, hoog+koppen[1]+[(voet+.004, 0, 0)], (k > 0, k < n))
+            if blad:
+                uitgesneden(lijn, i, a, e, laag+midden_+koppen[0]+[(onderkant, 0, 0)], (k > 0, k < n))
+            if boven_:
+                uitgesneden(lijn, i, a, e, hoog+koppen[1]+[(voet+.004, 0, 0)], (k > 0, k < n))
         for a, e in ramen:
-            B.vlak(HOUT, [lijn.p(i, t, h, -.012) for t, h in ((a, onder[0]), (e, onder[0]), (e, onder[1]), (a, onder[1]))])
-            if sier:
-                paneel(B, Raam(lijn, i), [-e, -a], *onder, -.005, .014, .014)      # steile rand: die blijft scherp
-            else:
-                lijn.blok(HOUT, i, a, e, *onder, -.006, .008, False)
-            lijn.blok(HOUT, i, a, e, 0, onder[0], -.033, .027)
-            lijn.blok(HOUT, i, a, e, onder[1], glas0, -.033, .027)
-            if sier:                            # roede met een neus, zoals de tussenregel van het bureau
-                profiel(B, HOUT, Raam(lijn, i), [-e, -a], [(d1-.004, roede0), (d1+neus_r, roede0+.012), (d1+neus_r, roede1-.012),
-                                                           (d1-.020, roede1), (-.022, roede1), (-.022, roede0)])
-            else:
-                lijn.blok(HOUT, i, a, e, roede0, roede1, -.022, .022)
-            for h0, h1 in ((glas0, glas1), (boven0, boven1)):
+            if blad:
+                B.vlak(HOUT, [lijn.p(i, t, h, -.012) for t, h in ((a, onder[0]), (e, onder[0]), (e, onder[1]), (a, onder[1]))])
+                if sier:
+                    paneel(B, Raam(lijn, i), [-e, -a], *onder, -.005, .014, .014)      # steile rand: die blijft scherp
+                else:
+                    lijn.blok(HOUT, i, a, e, *onder, -.006, .008, False)
+                lijn.blok(HOUT, i, a, e, 0, onder[0], -.033, .027)
+                lijn.blok(HOUT, i, a, e, onder[1], glas0, -.033, .027)
+                if sier:                            # roede met een neus, zoals de tussenregel van het bureau
+                    profiel(B, HOUT, Raam(lijn, i), [-e, -a], [(d1-.004, roede0), (d1+neus_r, roede0+.012), (d1+neus_r, roede1-.012),
+                                                               (d1-.020, roede1), (-.022, roede1), (-.022, roede0)])
+                else:
+                    lijn.blok(HOUT, i, a, e, roede0, roede1, -.022, .022)
+            for h0, h1 in ((glas0, glas1),)*blad+((boven0, boven1),)*boven_:
                 lijn.blok("portaalglas", i, a-.012, e+.012, h0-.004, h1+.004, -.003, .001)   # randen in de sponning
                 if sier:
                     lijn.blok(HOUT, i, a, e, h1, h1+kop, d0, .008)
                     boogkop(B, Raam(lijn, i), -e, -a, h1, onderkant if h1 == glas1 else voet+.004, pijl, .008, d1-.003,
                             B.detail != 1)
-        lijn.blok(HOUT, i, t0, t1, glas1+kop, boven0, -.039, .033)
-        lijn.blok(HOUT, i, t0, t1, boven1+kop, voet+.01, -.039, .033)
-        if sier:
+        in_ = .002 if deel == "blad" else 0             # een los blad laat zijn kopse kant zien: daar valt de regel net binnen de stijlen
+        lijn.blok(HOUT, i, t0+in_, t1-in_, glas1+kop if blad else onderkant, boven0 if boven_ else onderkant, -.039, .033)
+        if boven_:
+            lijn.blok(HOUT, i, t0, t1, boven1+kop, voet+.01, -.039, .033)
+        if sier and boven_:
             lijn.blok(HOUT, i, t0, t1, onderkant, onderkant+.012, .030, d1+.006)
             # Dorpels waar de stijlen op staan, met een schuine bovenkant. Onder de bovenste een lijst met een neus.
             raam, us = Raam(lijn, i), [-t1, -t0]
             profiel(B, HOUT, raam, us, [(d1, neus0-.012), (d1+.016, neus0-.008), (d1+.022, neus0+.002), (d1+.030, neus0+.006),
                                         (d1+.030, neus1-.014), (d1+.020, neus1-.003), (d1+.020, neus1), (d1+.022, neus1),
                                         (d1+.022, boven0-.012), (d1, boven0), (.030, boven0), (.030, neus0-.012)])
-            profiel(B, HOUT, raam, us, [(d1+.014, onder[1]), (d1+.014, glas0-.014), (d1, glas0), (.025, glas0), (.025, onder[1])])
+        if sier and blad:
+            raam, us = Raam(lijn, i), [-t1, -t0]
+            dorpel = [(d1+.014, onder[1]), (d1+.014, glas0-.014), (d1, glas0), (.025, glas0), (.025, onder[1])]
+            profiel(B, HOUT, raam, us, dorpel)
+            if deel == "blad":                          # de kopse kanten van de dorpel
+                for t, rij in ((t0, dorpel), (t1, dorpel[::-1])):
+                    B.vlak(HOUT, [lijn.p(i, t, h, d) for d, h in rij])
 
     def aanslag(lijn, i, t):
         """Lat in de naad van een dubbele deur: de naad blijft te zien, maar je kijkt er niet doorheen."""
-        lijn.blok(HOUT, i, t-.012, t+.012, 0, voet, -.026, .014)
+        lijn.blok(HOUT, i, t-.012, t+.012, g["regellijst_m"][0] if g["stand_graden"] else 0, voet, -.026, .014)
+
+    def deurblad(naam, i, vrij, as_t, hart):
+        """Een vleugel van een klapdeur, van de sluiting (vrij) tot de stijl waar hij aan hangt (as_t). Open is hij een eigen voorwerp met de oorsprong op
+        zijn as. Die ligt een halve bladdikte in het blad: open blijft er zo een naad van 6 tot 9 mm naast de stijl. Hij draait het portaal in."""
+        t0, t1 = sorted((vrij, as_t))
+        if not g["stand_graden"]:
+            vak(front, i, t0, t1, hart=hart)
+            return
+        vak(front, i, t0, t1, hart=hart, deel="boven")
+        as_ = Vector(front.p(i, as_t+(.045 if vrij > as_t else -.045), 0, 0))
+        B.vorm("portaalblad_"+naam)
+        vak(front, i, t0, t1, hart=hart, deel="blad")
+        for _, punten in B.v:
+            punten[:] = [Vector((q[0], q[1], min(max(q[2], vloer+.008), vloer+g["regellijst_m"][0]-.006)))-as_ for q in punten]      # vrij van de vloer en van de lijst
+        kant = 1 if front.p(i, vrij, 0, 0)[0] > as_.x else -1
+        B.plaats(f"windvang.deurblad_{naam}", "portaalblad_"+naam,
+                 Matrix.Translation(as_) @ Matrix.Rotation(radians(-kant*g["stand_graden"]), 4, "Z"))
+        B.kies("windvang")
 
     front = Lijn([(-breed, y), (-zij, y), (-b, neus), (b, neus), (zij, y), (breed, y)])
     half, dikte = (m/2 for m in g["stijl_m"])
@@ -185,8 +219,8 @@ def windvang(B, p):
             uitgesneden(front, i, *sorted((om(x-half), om(x+half))), postreeks, (True, True), rug, voor)
         uitgesneden(front, i, *sorted((om(einde-.03), om(breed))), postreeks, (i == 4, i == 0), rug, voor)
         zijvak(zij+half, s1-half, (zij+s1)/2+.045)
-        zijvak(s1+half, deur-.004, deur-g["bladhart_m"][0])
-        zijvak(deur+.004, s2-half, deur+g["bladhart_m"][0])
+        for k, kant, s in ((s1+half, "binnen", -1), (s2-half, "buiten", 1)):
+            deurblad(f"{'zuid' if i == 0 else 'noord'}_{kant}", i, om(deur+s*.004), om(k), om(deur+s*g["bladhart_m"][0]))
         zijvak(s2+half, einde-.03, (s2+einde)/2)
         aanslag(front, i, om(deur))
     # Schuine kanten met drie lichten en het middenfront met een dubbele deur.
@@ -194,7 +228,7 @@ def windvang(B, p):
         l = front.l[i]
         vak(front, i, half, l-half, 3, breedte=g["licht_schuin_m"])
     for s in (-1, 1):
-        vak(front, 2, *sorted((b+s*.004, b+s*(b-half))), hart=b+s*g["bladhart_m"][1])
+        deurblad(f"midden_{'zuid' if s < 0 else 'noord'}", 2, b+s*.004, b+s*(b-half), b+s*g["bladhart_m"][1])
     aanslag(front, 2, b)
 
     # Kroon: lijsten, hangende tandjes en een fries. Daarboven dunne kantelen; onder elke opening een schuin vlak.

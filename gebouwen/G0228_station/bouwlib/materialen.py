@@ -975,6 +975,7 @@ def maak_alle(kleuren=None, schil=None, luifel=None, vloer=0.0):
     # uit de hal: de booglamp hangt ook op het perron, en de deuren zijn van het hout van de ingangen en het loket
     from . import interieur_bogen, interieur_materialen
     interieur_materialen.lampstoffen(interieur_bogen.kleuren())
+    interieur_materialen.wachtkamerhout(interieur_bogen.kleuren())      # de open deuren naar het perron zijn aan de binnenkant van hetzelfde hout
     deur = kl.get("deur", {})
     interieur_materialen.hout("deur", interieur_bogen.kleuren()[deur.get("hout", "eiken_bureau")], vloer, deur.get("dof", 0), deur.get("donker", 1))
     effen("houtwerk", (0.035, 0.055, 0.04, 1), 0.45, vuil=0.2)

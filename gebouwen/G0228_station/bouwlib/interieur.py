@@ -150,7 +150,7 @@ def wand(B, schil, deel, st, lengte, vloer, top, dikte, achter=None, nissen=None
     de schuine dagkanten van 959-3210; de negge loopt van daar naar het buitenglas.
     """
     gaten = []
-    vlakken = schil.delen[deel]
+    vlakken = schil.delen[deel] + schil.openingen.get(deel, [])
     grenzen = {0, lengte}
     if achter:
         # Boven de middelste drie perrondeuren ligt het glas in een eigen topgevel.
@@ -233,8 +233,15 @@ def dozen(B, schil, p):
         B.kies("tegels" if naam == "hal" else naam)
         # Aan het perron ligt het wandvlak van 959-3210 iets dieper dan de omtrek; de vloer loopt tot dat vlak.
         perron = p.achter-p.data["wandpijlers"]["perron"]["vlak_m"]
-        B.vlak("tegel" if naam == "hal" else "planken",
-               [(x, perron if naam == "hal" and y == p.achter else y, z+.001) for x, y in omtrek])
+        if naam == "wachtkamer":          # deel voor deel: elk vloerdeel heeft een iets andere tint
+            (links, voor), (rechts, achter) = omtrek[0], omtrek[2]
+            breed = p.data["wachtkamer"]["vloerdeel_m"]
+            for i in range(int((rechts-links)/breed)+1):
+                x0, x1 = links+i*breed, min(rechts, links+(i+1)*breed)
+                if x1-x0 > .001:
+                    B.vlak(f"planken_{(i*7+i//3) % 3}", [(x0, voor, z+.001), (x1, voor, z+.001), (x1, achter, z+.001), (x0, achter, z+.001)])
+        else:
+            B.vlak("tegel", [(x, perron if y == p.achter else y, z+.001) for x, y in omtrek])
         B.kies(naam)
         if naam == "wachtkamer":
             B.vlak("kalk", [(x, y, top) for x, y in reversed(omtrek)])
@@ -321,10 +328,7 @@ def bouw(scene, g, schil, buiten, opties, breed):
     controleer(B, p)
     binnen = render.maak_objecten(B, {k: p.data[k]["betrouwbaarheid"] for k in B.delen},
                                   klei=opties.klei)
-    for naam, ob in binnen.items():
-        interieur_detail.bekleed(ob.data, B.delen[naam])
-        if naam in ("zuilen", "lampen", "bogen", "buffet", "gewelf", "betimmering", "loketten", "windvang", "gaanderij"):
-            interieur_detail.polijst(ob.data)
+    interieur_detail.werk_af(binnen, B)
     interieur_detail.beeldhouwwerk(binnen, p, opties.klei, opties.web)
     interieur_gaanderij.afdrukken(binnen, p, opties.klei, opties.web)
     if not opties.web:
@@ -408,25 +412,36 @@ def onder_dak(B, p, marge=.12):
     """Snijd het hoge gewelf af waar het door de kap zou steken, en sluit het met een schuin vlak onder het dak.
 
     Bij de voorgevel en bij het perron begint het hoofddak nog laag. Daar ligt de zijkant van de middenstrook
-    onder de dakvoet van het dwarsdak (959-3209, goot op 13,95 m), lager dan de kruin van het gewelf."""
+    onder de dakvoet van het dwarsdak (959-3209, goot op 13,95 m), lager dan de kruin van het gewelf.
+
+    Alleen in de middenstrook. In de zijbeuken past alles onder het echte dak: dat heeft een holle voet en ligt aan de rand hoger dan het
+    doorgetrokken steile vlak waarlangs hier gesneden wordt (#288)."""
     d = dakvlakken(p)
     midden, half = (p.a+p.b)/2, (p.y0+p.y1)/2
     (z1, h1), (z2, h2) = d["steil"], d["flauw"]
+    strook = p.assen[1]-midden+.02      # tot de scheibogen
+    dak = Dak(p.m, p.r)
     for zijde in (-1, 1):
         for y0, dy, eind in ((p.y0, 1, p.v), (p.y1, -1, p.achter)):
             zm, hm = d["hoofd"][dy]
             # Normaal naar buiten van het stuk boven het dak: naar beneden, dus de dakvlakken omgekeerd.
             boven = [((midden, 0, z1-marge), (-zijde*h1, 0, -1)), ((midden, 0, z2-marge), (-zijde*h2, 0, -1)),
                      ((0, y0, zm-marge), (0, dy*hm, -1)), ((midden, 0, 0), (-zijde, 0, 0)), ((0, half, 0), (0, dy, 0))]
+            # Naast de middenstrook alleen de muur boven de zuilen, en pas boven de laagste plek van het echte dak: het plafond ligt daaronder.
+            laag = min(dak.hoogte(midden+zijde*strook, y) for y in (p.d, p.achter))-.05
+            grens = (midden+zijde*strook, 0, 0)
+            weg = [boven+[(grens, (zijde, 0, 0))],
+                   boven+[(grens, (-zijde, 0, 0)), ((midden+zijde*(p.b-midden), 0, 0), (zijde, 0, 0)), ((0, 0, laag), (0, 0, -1))]]
             geknipt = 0
             for naam, vlakken in B.delen.items():
                 uit = []
                 for v in vlakken:
-                    if max(q.z for q in v[1]) > d["dwars"](half)-marge and raakt(v, boven):
-                        uit += buiten_volume(v, boven)
-                        geknipt += 1
-                    else:
-                        uit.append(v)
+                    stukken = [v]
+                    for volume in weg if max(q.z for q in v[1]) > d["dwars"](half)-marge else ():
+                        if raakt(v, volume):
+                            stukken = [r for q in stukken for r in buiten_volume(q, volume)]
+                            geknipt += 1
+                    uit += stukken
                 vlakken[:] = uit
             # De muur boven de zuilen is iets breder dan het risaliet. Waar hij boven het hoofddak uitkomt
             # houdt hij op achter de zijwand van het dwarsdak.
@@ -440,7 +455,7 @@ def onder_dak(B, p, marge=.12):
                 continue
             B.kies("gewelf")
             # De nis van het risaliet is smaller dan de middenstrook, die tot de scheibogen loopt.
-            top, xs = p.midtop, (0, d["knik"], p.b-p.kop-midden, p.assen[1]-midden+.02)
+            top, xs = p.midtop, (0, d["knik"], p.b-p.kop-midden, strook)
             def z(x, y):
                 return d["dwars"](x)-marge, zm+(y-y0)*dy*hm-marge
             diep = y0+dy*(top+marge-zm)/hm
